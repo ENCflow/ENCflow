@@ -662,8 +662,8 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "760d841abdc0a7db74913baa6f8b38d42232d14cb90d290207a7940953efd385",
-      "target_sha256": "36fd34251b92daca4df9f8dc91693de6708ad0017c9901058dbd1f36c82be3be",
+      "source_sha256": "4796b8a9846d890e72514138806a30950a2fd77ec9c23c85461650694a524fba",
+      "target_sha256": "8c750d74a5d93ecd346a14386c2925eb855f096127e3754fa162615f8014bc59",
       "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -671,8 +671,8 @@
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "cf8c8f9bfd1935360248afc8f69648019d27365e5badb02e225348e9474b831c",
-      "target_sha256": "ed38f4c5a4b603e3c12b68d12563d9dad68ff15dbf66518db7f31e48f8ea317a",
+      "source_sha256": "441af7e28589f341767d1c31c889734babea021edb99a65fbf96a25d7cb9d3ff",
+      "target_sha256": "c03f0148924d6ffc3ed907507584d6c6f2dd3b6682994722d98b83ce36bfc178",
       "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -6557,11 +6557,11 @@
     {
       "source": "test/damwq/README.md",
       "target": "test/damwq/en/README.md",
-      "source_sha256": "756f882fb0339041d5139651fa1a2be57f39e2f1e5a05b87364096a7a660c38f",
-      "target_sha256": "c61617ac9cb05ad24ee7521302147658957651a9afd417d633da85cc94146f26",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "0dd6cca8b587dac0b402995fb57db41934d44a88b54bd9895e7aed509071b08a",
+      "target_sha256": "ee268ad4b05eaf7442e57664e37068c466db2b71420cefea086312a3e99221d0",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/damwq/figs/damwq.webp",

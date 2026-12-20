@@ -20,15 +20,15 @@ in [Water-quality models](wq_models.md).
 
 - [Substance properties](#substance-properties)
 - [How loads are given (superposable)](#how-loads-are-given-superposable)
-- [Single-phase settling (wq_vs)](#single-phase-settling-wq_vs)
 - [Horizontal mixing (wq_diff)](#horizontal-mixing-wq_diff)
-- [Concentration by evaporation, precipitation and dissolution (wq_csat, wq_kdis)](#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis)
+- [Single-phase settling (wq_vs)](#single-phase-settling-wq_vs)
 - [Two-phase partitioning of sorbing substances (Kd; e.g. heavy metals)](#two-phase-partitioning-of-sorbing-substances-kd-eg-heavy-metals)
+- [Surface buildup + washoff (nonlinear L-Q)](#surface-buildup--washoff-nonlinear-l-q)
+- [Concentration by evaporation, precipitation and dissolution (wq_csat, wq_kdis)](#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis)
 - [Transport through groundwater (infiltration → lateral flow → seepage)](#transport-through-groundwater-infiltration--lateral-flow--seepage)
 - [Reservoirs and retention ponds](#reservoirs-and-retention-ponds)
 - [Combination with paddy-field storage](#combination-with-paddy-field-storage)
 - [Transfer by structures and withdrawals](#transfer-by-structures-and-withdrawals)
-- [Surface buildup + washoff (nonlinear L-Q)](#surface-buildup--washoff-nonlinear-l-q)
 - [Sanitary risk of sewer surcharge (with the conduit continuum layer)](#sanitary-risk-of-sewer-surcharge-with-the-conduit-continuum-layer)
 - [Output and monitoring](#output-and-monitoring)
 - [Tests and examples](#tests-and-examples)
@@ -47,48 +47,29 @@ The minimal input to "just try it" is **fn_wq with one initial
 concentration or one load** (without decay, settling or partitioning the
 substance is a conservative tracer = extent and dilution).
 
-How to read the results is summarized in [Output and
-monitoring](#output-and-monitoring) at the end of this page (the
-concentration field C, the subsurface pool field Cg, the surface buildup
-pool field B, the mass budget ledger `result/wq.csv`, and the probe /
-transect columns). Each feature section below also ends with a short note
-on just the outputs that concern that feature.
-
 ```
 &list_wq
   wq_c0 = 100.0                  ! a 100 mg/L tracer on the initial water everywhere
 /
 ```
 
-![Substance budget of water quality (surface water, groundwater pool, buildup pool, reservoirs)](../../figs/wq_budget_en.svg)
+How to read the results is summarized in [Output and
+monitoring](#output-and-monitoring) at the end of this page (the [fields](#fields) of the
+concentration C, the subsurface pool Cg and the surface buildup pool B, the [ledger](#ledger)
+`result/wq.csv`, the columns of [probes and transects](#probes-and-transects),
+[restart](#restart) and [checking the budget](#checking-the-budget)). Each feature section
+also has a short note on the outputs that concern that feature.
 
-(a) Main pathways by which a single substance enters surface water and moves
-to the buildup pool, groundwater, storage-type dams/lakes and retention ponds.
-Orange arrows are external inputs, blue arrows transfer mass out of surface
-water into stores, green arrows return it to the surface, and the grey dashed
-arrow removes mass from the tracked stores. Sewer surcharge is a fixed-
-concentration input; it does not return mass transported through pipes from
-inlets. First-order decay acts in all five stores shown and in the pools of
-the paddy-field tanks.
+![Substance budget of water quality (inputs, stores, transfers and removal)](../../figs/wq_budget_en.svg)
 
-(b) Single-phase settling with `wq_vs` and dissolved/particulate partitioning
-with `wq_kd` are mutually exclusive. Convert Kd from the input unit L/kg to
-m³/kg. Both treatments use `f_wq_settle` to select the destination. (c) explains
-the ledger: `settle_g` also counts transfers into the buildup pool, and
-`to_dam_g` combines capture by storage-type and fixed-level lakes. Do not
-double-count internal transfers as losses from the whole system.
-
-The `_g` names are mass columns [g] in `result/wq.csv`. Concentration `C`
-[mg/L] and `mass_surface_g` (current total surface mass [g]) are different
-quantities. Outflow to sea cells, the exchange through open edges and the
-exchange with water-level cells are recorded in the columns
-`out_sea_g`, `out_edge_g`, `in_edge_g`, `out_stage_g` and `in_stage_g`, and
-the mass taken out of the system by withdrawals (pumps without an outlet,
-out-of-domain diversions, sinks of internal sources and well pumping) in the
-next column `out_intake_g` (after it, columns are added only in runs that
-specify paddy-field storage, a solubility or the concentration of water
-entering from the sea). There is no separate column for the budget
-residual (see "Output and monitoring").
+**Figure 1:** Where a single substance enters and where it moves (a), the two settling treatments
+(b) and how to read the ledger (c). Orange marks external inputs, blue transfers from the surface
+into the stores, green returns to the surface, and the grey dashed arrows removal from the system.
+The `_g` names are mass columns [g] of `result/wq.csv`; the concentration C [mg/L] and the current
+surface mass `mass_surface_g` [g] are different quantities. Conduit water is a fixed-concentration
+input, not a path that carries mass from the inlets through the pipes and back. There is no
+residual column; the closure is checked by adding and subtracting the columns
+([checking the budget](#checking-the-budget)).
 
 ## Substance properties
 
@@ -98,19 +79,24 @@ Equations of decay, settling, partitioning, mixing and precipitation and the sou
 |---|---|---|
 | f_wq | 1 | 0 temporarily disables while keeping the file |
 | wq_c0 | 0 | Initial concentration (mg/L, uniform) |
-| fn_wq_c0 | "" | Map file of the initial concentration (mg/L). Exclusive with wq_c0 ("Initial concentration" below) |
+| fn_wq_c0 | "" | Map file of the initial concentration (mg/L). Exclusive with wq_c0 ([initial concentration](#initial-concentration)) |
 | wq_thalf / wq_k20 | - | Decay: half-life (day) or first-order decay coefficient (1/day). Mutually exclusive |
-| wq_vs | — | Settling velocity (m/day). Single-phase treatment of total mass; mutually exclusive with wq_kd. Select the destination with f_wq_settle |
-| wq_kd | - | Equilibrium partition coefficient (L/kg). Two-phase dissolved/particulate partitioning (below; requires f_suspend) |
-| wq_diff | — | Horizontal mixing coefficient (m²/s). Adds a diffusion proportional to the concentration difference between wet cells ("Horizontal mixing" below). No mixing when omitted |
-| wq_csat | — | Solubility (mg/L). The excess, and the substance of cells that dry up, precipitate into the surface buildup pool and dissolve into unsaturated water ("Concentration by evaporation, precipitation and dissolution" below). No upper limit on the concentration when omitted |
+| wq_vs | — | Settling velocity (m/day). Single-phase treatment of total mass ([single-phase settling](#single-phase-settling-wq_vs)); mutually exclusive with wq_kd. Select the destination with f_wq_settle |
+| wq_kd | - | Equilibrium partition coefficient (L/kg). Two-phase dissolved/particulate partitioning ([two-phase partitioning](#two-phase-partitioning-of-sorbing-substances-kd-eg-heavy-metals); requires f_suspend) |
+| wq_diff | — | Horizontal mixing coefficient (m²/s). Adds a diffusion proportional to the concentration difference between wet cells ([horizontal mixing](#horizontal-mixing-wq_diff)). No mixing when omitted |
+| wq_csat | — | Solubility (mg/L). The excess, and the substance of cells that dry up, precipitate into the surface buildup pool and dissolve into unsaturated water ([concentration by evaporation, precipitation and dissolution](#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis)). No upper limit on the concentration when omitted |
 | wq_kdis | — | Mass-transfer coefficient of the dissolution of the precipitate (m/day). Needs wq_csat. When omitted, precipitate touched by water dissolves instantly up to saturation |
 | f_wq_settle | 0 | Destination of settling. 0: lost to the riverbed, 1: to the surface buildup pool (resuspension cycle). 1 needs a positive wq_vs or wq_kd (stops at initialization otherwise) |
 | f_wq_infil | 1 | Behavior at infiltration. 0: remains on the surface (for particulate substances), 1: entrained at the current concentration into the subsurface pool (for dissolved substances) |
-| wq_rg | 1 | Retardation factor R (>= 1) for subsurface transport. Reduces the effective concentration of groundwater advection and seepage return to 1/R (see "Transport through groundwater" below). Specifying it explicitly requires f_wq_infil=1 (combining it with 0 is stopped at initialisation with an error) |
+| wq_rg | 1 | Retardation factor R (>= 1) for subsurface transport. Reduces the effective concentration of groundwater advection and seepage return to 1/R ([retardation factor](#retardation-factor-wq_rg)). Specifying it explicitly requires f_wq_infil=1 (combining it with 0 is stopped at initialisation with an error) |
 
-**Representative values by substance (a starting point)** - because
-water-quality properties differ by orders of magnitude between
+**Outputs for this section**: `decay_g` (decay) and `settle_g` (settling) of the [ledger](#ledger).
+The concentration [field](#fields) `C0001...` is the value after decay and settling and, with
+two-phase partitioning, the sum of the dissolved and particulate phases.
+
+### Representative values by substance (a starting point)
+
+Because water-quality properties differ by orders of magnitude between
 substances, ENCflow sets no defaults (with no decay, settling or
 partitioning the substance runs as a conservative tracer) and lists
 representative values instead. All of them span 1-2 orders of
@@ -121,43 +107,41 @@ approach (sources in developer.md §66; for the salt rows §145.3 and
 | Substance type | Decay | Settling / partitioning | Subsurface | Notes |
 |---|---|---|---|---|
 | Conservative tracer (salinity, dye, turbidity index) | none | none | f_wq_infil=1, wq_rg=1 | Extent and dilution; the first thing to run |
-| Salt (sodium chloride; lakes, reclaimed land and irrigated fields concentrated by evaporation) | none | wq_csat 3.6e5 mg/L (about 360 g dissolve in 1 L of water). Omit wq_kdis (dissolves at once when wetted) | f_wq_infil=1, wq_rg=1 | Give the mixing of lakes and bays with wq_diff. Seawater is about 35 g/L (wq_sea_conc). See "Concentration by evaporation, precipitation and dissolution" below |
+| Salt (sodium chloride; lakes, reclaimed land and irrigated fields concentrated by evaporation) | none | wq_csat 3.6e5 mg/L (about 360 g dissolve in 1 L of water). Omit wq_kdis (dissolves at once when wetted) | f_wq_infil=1, wq_rg=1 | Give the mixing of lakes and bays with wq_diff. Seawater is about 35 g/L (wq_sea_conc). See [concentration by evaporation, precipitation and dissolution](#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis) |
 | Sparingly soluble salts (gypsum and the like) | none | wq_csat 2–3e3 mg/L (gypsum roughly 2-2.6 g/L) | same as above | Precipitates early during evaporation, and dissolves only up to the saturation concentration when the water returns |
-| Coliforms / pathogen indicators (sewer surcharge, CSO) | wq_k20 1-5 /day (T90 = ln 10 / k gives 0.5-2.3 days; faster still, a few hours, in strong summer sunshine, slower, several days, in cloudy, rainy or winter weather) | none (wq_kd 1e3-1e4 to see attachment to turbidity) | f_wq_infil=0 (stays on the surface) | Concentrations in "Sanitary risk of sewer surcharge" below |
+| Coliforms / pathogen indicators (sewer surcharge, CSO) | wq_k20 1-5 /day (T90 = ln 10 / k gives 0.5-2.3 days; faster still, a few hours, in strong summer sunshine, slower, several days, in cloudy, rainy or winter weather) | none (wq_kd 1e3-1e4 to see attachment to turbidity) | f_wq_infil=0 (stays on the surface) | Concentrations in the [representative values for sewer surcharge](#representative-values-a-starting-point) |
 | Organic pollution (BOD), ammonia | wq_k20 0.1-0.5 /day (Streeter-Phelps deoxygenation coefficient) | none | f_wq_infil=1 | Dissolved oxygen is not solved |
 | Nutrients (nitrate), dissolved salts | none to 0.01 /day | none | f_wq_infil=1, wq_rg=1 | Returns through groundwater seepage |
 | Turbidity / SS (particulate) | none | wq_vs 0.3-10 m/day (clay 2 um 0.3, silt 10 um 8; Stokes) | f_wq_infil=0 | f_wq_settle=1 for the resuspension cycle |
-| Heavy metals (Zn, Cu, Pb; mainly particulate) | none | wq_kd 1e3-1e5 L/kg (Zn 1e3, Cu 3e3, Pb 1e4-1e5; requires f_suspend) | f_wq_infil=1, wq_rg 1e2-1e4 | Two-phase partitioning (below) |
+| Heavy metals (Zn, Cu, Pb; mainly particulate) | none | wq_kd 1e3-1e5 L/kg (Zn 1e3, Cu 3e3, Pb 1e4-1e5; requires f_suspend) | f_wq_infil=1, wq_rg 1e2-1e4 | [Two-phase partitioning](#two-phase-partitioning-of-sorbing-substances-kd-eg-heavy-metals) |
 | Radiocesium (Cs-137) | wq_thalf 11019 day (30.17 yr) | wq_kd 1e3-1e4 L/kg (strong sorption to clay; requires f_suspend) | f_wq_infil=1, wq_rg 1e3-1e4 (R = 1 + rho_b Kd / theta; rho_b [kg/L], Kd [L/kg]) | Long-term catchment behavior |
 | Pesticides, dissolved organics | wq_thalf 10-60 day | wq_kd 1-100 L/kg (Koc x organic-carbon fraction) | f_wq_infil=1, wq_rg 2-100 | Degradation rate depends on temperature and radiation |
-
-**Outputs for this section**: the cumulative mass lost by decay is the `decay_g` column of `wq.csv`, by settling the `settle_g` column. The concentration field `C0001...` (mg/L) is the value after decay and settling and, with Kd partitioning, the sum of the dissolved and particulate phases ([Output and monitoring](#output-and-monitoring)).
 
 ## How loads are given (superposable)
 
 The input paths are **superposed**, not mutually exclusive (they can be
-combined, e.g. background load + specific sources). The cell set of each
-group can also be given by file (`fn_wq_pt_cell`, `fn_wq_ar_cell`; one
-cell per line as "i j"; exclusive with inline entry), and cell
-coordinates (i, j) are **1-based** (beware of 0-based GIS numbering; see
-[the coordinate systems chapter](coordinates.md)). Times in the load and
-concentration time series are **elapsed days** from t=0. Number the
-point- and area-source groups from 1 without gaps (a gap in the
-numbering and a load on a group without cells stop the run at
-initialization), and give loads and concentrations of 0 or more, in time
-series too. The sea cells of the sea mask hold no mass, so no load is
-put into them: a point or area source whose cells include a sea cell
-stops the run at initialization, and the distributed source, the
-rainfall concentration and surface buildup skip sea cells.
+combined, e.g. background load + specific sources). The input paths and their ledger
+columns are summarized in the top row of Figure 1(a).
 
-Time series are interpolated linearly, and outside their range the end
-values are used. Point sources, area sources and the rainfall
-concentration are read at the end of the step, and the segment-inflow
-concentration and the boundary concentration of water-level cells at the
-start of the step. The input limits are 20 groups each for point and area
-sources, 400 cells per group by inline entry (no limit when given by
-file), 400 points per time series, 40 segment inflows and 50 water-level
-cell groups.
+Number the point- and area-source groups from 1 without gaps (a gap in the numbering and a load
+on a group without cells stop the run at initialization). Give loads and concentrations of 0 or
+more, in time series too (negative values stop the run at initialization). The sea cells of the
+sea mask hold no mass, so no load is put into them: a point or area source whose cells include a
+sea cell stops the run at initialization, and the distributed source, the rainfall concentration
+and surface buildup skip sea cells.
+
+**Outputs for this section**: the input columns of the [ledger](#ledger) (point sources
+`in_point_g`, area sources `in_area_g`, distributed source `in_map_g`, rain `in_rain_g`, segment
+inflows and side-Neumann edges `in_edge_g`, water-level cells `in_stage_g`, the sea `in_sea_g`).
+`in_sea_g` is added only in runs that give `wq_sea_conc`. The spreading of the substance that
+entered is seen in the [field](#fields) `C0001...`.
+
+### Point and area sources
+
+The cell set of each group can also be given by file (`fn_wq_pt_cell`, `fn_wq_ar_cell`; one
+cell per line as "i j"; exclusive with inline entry), and cell coordinates (i, j) are
+**1-based** (beware of 0-based GIS numbering; see
+[the coordinate systems chapter](coordinates.md)).
 
 **Point sources (outfalls etc.)** - cell group + load (g/s, total over
 the group)
@@ -177,8 +161,9 @@ the group)
   !wq_ar_series(:,1,1) = 0.0, 0.5     ! or a time series (elapsed days, kg/ha/day)
 ```
 
-**Distributed diffuse source (unit loads by land use)** - a cell-wise
-distribution over the whole domain
+### Distributed diffuse source (unit loads by land use)
+
+Given as a cell-wise distribution over the whole domain.
 
 | Parameter | Default | Meaning |
 |---|---|---|
@@ -186,14 +171,17 @@ distribution over the whole domain
 | wq_map_factor | 1 | Multiplier on the distribution (for calibration) |
 | f_wq_map | 0 | Interpretation of the distribution. 0: injected directly into surface water, 1: buildup rate into the surface buildup pool |
 
-**Rainfall concentration (wet deposition)** - domain-wide input as
-"rainfall reaching the surface x concentration": `wq_rain_conc`
+### Rainfall concentration (wet deposition)
+
+Domain-wide input as "rainfall reaching the surface x concentration": `wq_rain_conc`
 (constant, mg/L) or `wq_rain_series` (elapsed days, mg/L). The substance
 rides on liquid rain only. Snowfall carries none, and snowmelt is clean
 water ([snowpack and snowmelt](forcing.md#snowpack-and-snowmelt-list_snow)).
 The substance of rain intercepted by the canopy
 ([rainfall interception](forcing.md#rainfall-interception-list_intercept))
 leaves the system with the water and is not counted as a ledger input either.
+
+### Concentration of water entering from boundaries and the sea
 
 **Boundary inflow concentration** - per segment-inflow number of
 [Boundary conditions](boundary.md), `wq_in_conc(n)` (constant) or
@@ -223,7 +211,9 @@ only in the subsurface saltwater zone of the [fresh-salt two-layer model](salt.m
 (`f_salt_gw = 1`), and carries no substance there either, so this concentration only affects
 water that enters over the surface.
 
-**Initial concentration** - a uniform value is given by `wq_c0`, values that differ by place
+### Initial concentration
+
+A uniform value is given by `wq_c0`, values that differ by place
 by the map file `fn_wq_c0` (mg/L; the same format and orientation as the terrain); give one
 of the two. The initial water (the depth of the initial condition) carries that concentration.
 Use it, for example, to put a salt lake and fresh rivers in one run. Nothing is placed on sea
@@ -234,25 +224,15 @@ with a cross-section shape has initial water, the column amount is set to concen
 depth (not the rectangular-equivalent depth of the section), so the initial concentration and
 mass differ from the given values (a known compromise).
 
-**Outputs for this section**: the cumulative input of each route is recorded in the `in_point_g` (point), `in_area_g` (area), `in_map_g` (distributed) and `in_rain_g` (rain concentration) columns of `wq.csv`. Input through boundary inflow concentrations is recorded in the `in_edge_g` column, together with inflow through side-Neumann edges, and the inflow from water-level cells in the `in_stage_g` column. The inflow from the sea is recorded in the `in_sea_g` column, which is added at the end only in runs that specify `wq_sea_conc`. The spreading after input is seen in the concentration field `C0001...` ([Output and monitoring](#output-and-monitoring)).
+### Time series and input limits
 
-## Single-phase settling (wq_vs)
-
-Equation: [supplement](wq_models.md#3-settling).
-
-`wq_vs` [m/day] applies settling to the total substance mass in surface water.
-The implementation converts it to `v_s = wq_vs / 86400` [m/s] and removes
-the fraction `min(v_s × Δt / v_h, 1)` of the column mass cq per step.
-Here v_h is the section-equivalent rectangular water depth; no settling is
-applied when it is at or below the dry threshold.
-
-`f_wq_settle=0` removes mass to the untracked bed; `1` transfers it to the
-surface buildup pool. `settle_g` records cumulative settling for either
-destination. With destination 1, this is an internal transfer and must not
-be added as a system loss when checking the combined mass in all stores.
-Specifying `wq_kd` at the same time is an error.
-
-**Outputs for this section**: the cumulative settled mass is the `settle_g` column of `wq.csv`. With `f_wq_settle=1` the settled mass moves to the surface buildup pool, so it also appears in the pool field `B0001...` (kg/ha) and the `mass_pool_g` column ([Output and monitoring](#output-and-monitoring)).
+Times in the load and concentration time series are **elapsed days** from t=0. Time series are
+interpolated linearly, and outside their range the end values are used. Point sources, area
+sources and the rainfall concentration are read at the end of the step, and the segment-inflow
+concentration and the boundary concentration of water-level cells at the start of the step. The
+input limits are 20 groups each for point and area sources, 400 cells per group by inline entry
+(no limit when given by file), 400 points per time series, 40 segment inflows and 50 water-level
+cell groups.
 
 ## Horizontal mixing (wq_diff)
 
@@ -279,8 +259,19 @@ horizontal mixing by wind and eddies in lakes, bays and wide rivers.
 - The value is a calibrated quantity. Guide values: transverse mixing in rivers is
   0.15–0.6 × depth × shear velocity (straight channels to gently meandering natural rivers);
   horizontal mixing in lakes and the sea grows with the size of the patch, about 0.6 m²/s at
-  1 km, 8 m²/s at 10 km and 100 m²/s at 100 km (sources in the supplement).
+  1 km, 8 m²/s at 10 km and 100 m²/s at 100 km (sources in the supplement; Figure 2).
 - When computing with [time compression](time.md#time-compression-long-term-water-and-salt-balances), multiply D by the same factor.
+
+![Guide values of the mixing coefficient and the size of the numerical diffusion of the transport](../../figs/wq_mixing_en.svg)
+
+**Figure 2:** Guide values of the mixing coefficient D (transverse mixing in rivers, horizontal
+mixing in lakes and the sea) compared with the numerical diffusion of the transport (first-order
+upwind and the default MUSCL, along and across the flow), plotted against velocity × grid spacing
+uΔx. A D smaller than the numerical diffusion barely changes the concentration field. For a river
+on a 10 m grid, the transverse numerical diffusion of MUSCL is 4–14 times the transverse mixing of
+the river, so adding wq_diff changes the transverse spread little. In a lake, mixing at 1–10 km
+scales exceeds the numerical diffusion and wq_diff works. The MUSCL lines extend ratios measured in
+one channel of test/tracer as a guide.
 
 **What it cannot do, and limits of accuracy**
 
@@ -292,106 +283,40 @@ horizontal mixing by wind and eddies in lakes, bays and wide rivers.
   fractions and porosities of the two sides (a rough guide). The shape of a cell with a
   cross-section shape enters only through the face depth (the rectangular-equivalent depth).
 - Numerical diffusion remains even with the default transport scheme (per-link MUSCL), so a
-  small D is buried in it (compare with the estimate in [supplement](wq_models.md) §1).
+  small D is buried in it (Figure 2; compare with the estimate in §1.2 of the
+  [supplement](wq_models.md#12-numerical-diffusion)).
 
 Examples: [test/wqsalt](../../../test/wqsalt/en/README.md) (the variance of a substance in still
 water grows as 2·D·t; virtual walls pass no mixing),
 [examples/terminal_lake](../../../examples/terminal_lake/en/README.md) (the salinity distribution
 of a lake with and without mixing).
 
-**Outputs for this section**: the concentration field `C0001...`. The adopted D and the stability number (1 or less) are printed at the start of the run ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: the [field](#fields) `C0001...`. The adopted D and the stability
+number (1 or less) are printed at the start of the run.
 
-## Concentration by evaporation, precipitation and dissolution (wq_csat, wq_kdis)
+## Single-phase settling (wq_vs)
 
-Equations and the sources of the representative values: [supplement](wq_models.md#8-concentration-by-evaporation-precipitation-and-dissolution).
+Equation: [supplement](wq_models.md#31-single-phase-settling-wq_vs).
 
-[Evapotranspiration](forcing.md) removes water only, so the substance of the water column
-stays and its concentration rises (no setting needed). Without `wq_csat`, the concentration
-has no upper limit, the substance of a cell that dries up stays there as the column amount of
-the water column (it does not appear in the concentration field C; check the cq column of a
-probe and the ledger), and all of it dissolves instantly when water returns.
+`wq_vs` [m/day] applies settling to the total substance mass in surface water.
+The implementation converts it to `v_s = wq_vs / 86400` [m/s] and removes
+the fraction `min(v_s × Δt / v_h, 1)` of the column mass cq per step.
+Here v_h is the section-equivalent rectangular water depth; no settling is
+applied when it is at or below the dry threshold.
 
-With `wq_csat` (solubility, mg/L), the part that cannot stay dissolved is kept as a
-**precipitate** in the [surface buildup pool](#surface-buildup--washoff-nonlinear-l-q) (field
-B) and dissolved when water returns.
+`f_wq_settle=0` removes mass to the untracked bed; `1` transfers it to the
+surface buildup pool. `settle_g` records cumulative settling for either
+destination. With destination 1, this is an internal transfer and must not
+be added as a system loss when checking the combined mass in all stores.
+Specifying `wq_kd` ([next section](#two-phase-partitioning-of-sorbing-substances-kd-eg-heavy-metals))
+at the same time is an error.
 
-- **Precipitation**: in a wet cell, the excess of the concentration over the solubility moves
-  to the pool. In a cell that has dried up (depth at or below the limit depth dd), all the
-  substance of the water column moves to the pool.
-- **Dissolution**: where a cell with precipitate has unsaturated water, it dissolves. Without
-  `wq_kdis`, it dissolves instantly up to saturation (or until the precipitate is used up).
-  With `wq_kdis` (mass-transfer coefficient k [m/day]), the concentration of water of depth h
-  approaches saturation as dC/dt = (k/h)(Csat − C) (time constant h/k).
-- **Infiltrating water**: water soaking into the ground (rain, ponded water) dissolves the
-  precipitate by the room left up to saturation (at the rate of `wq_kdis` when it is given)
-  and carries it to the subsurface mass pool (with f_wq_infil = 1 and a
-  [groundwater](gwflow.md) model, which counts the infiltration; the path by which the
-  precipitate of dry ground enters the soil with rain).
-- **Groundwater**: the concentration that moves with groundwater (lateral flow, seepage, well
-  pumping) is capped at the solubility. The part above the solubility, left when evaporation
-  removed water only, stays in the soil and does not move.
-
-The distribution of the substance left on an exposed lake bed or a dried-up field is seen in
-the field `B0001...` (kg/ha).
-
-**How to give easy and hard dissolution** - the difference between substances is given by the
-solubility, and the difference in the state of the precipitate (hardened or covered) by
-`wq_kdis`. Run one calculation per substance (a single substance). The concentration is the
-mass per volume of water and the volume added by the dissolved substance is not counted, so
-give the solubility as the amount that dissolves in 1 L of water.
-
-| Target | wq_csat | wq_kdis | When water returns |
-|---|---|---|---|
-| Sodium chloride (halite) | 3.6e5 mg/L | omit | Dissolves at once where wetted; the salinity of the water jumps and then dilutes |
-| Gypsum | 2–3e3 mg/L | omit | The water stays capped at the saturation concentration (roughly 2-2.6 g/L) and the precipitate remains for a long time |
-| Hardened or covered precipitate | value of the substance | 1e-4–1e-2 m/day (calibrated) | Dissolves with a time constant of 100 days to 30 years in water 1 m deep |
-
-**What it cannot do, and limits of accuracy**
-
-- Reactions between substances, the order of precipitation (carbonates → gypsum → halite and
-  so on), the change of solubility by other ions, and the change of solubility with
-  temperature (mirabilite precipitating in winter, for example) are not represented. The
-  solubility is a single constant.
-- The concentration does not act on the flow (the sinking and stratification of dense water,
-  and the reduction of evaporation by salinity, are not represented). Seawater and fresh
-  water separated by density are the task of the [fresh-salt two-layer model](salt.md).
-- Evapotranspiration acts after the water-quality step, so the output concentration can exceed
-  the solubility by the evaporation of one step.
-- The subsurface mass pool is one fully mixed soil layer, separate from the precipitate on the
-  surface (B). Substance in soil under water returns to the surface only with water
-  overflowing from the saturated soil layer (seepage); release by diffusion from the sediment
-  is not represented. The dissolution rate (wq_kdis) is not applied to the subsurface pool.
-- The scattering of the precipitate by wind (salt dust) and its burial by sediment are not
-  represented.
-- The surface buildup pool is shared with buildup (wq_bd_*), washoff (wq_wash_*) and the
-  settling destination (f_wq_settle = 1); used together they enter the same pool. The
-  substance of the pool, including what entered by buildup and settling, is treated as
-  precipitate and dissolves into unsaturated water and infiltrating water (without `wq_kdis`,
-  settling with f_wq_settle = 1 dissolves back in the same step in unsaturated water). It
-  cannot be combined with two-phase partitioning `wq_kd` (stops at initialization). It does not
-  act inside the fully mixed pools of dams and lakes, retention ponds, or the tanks of
-  paddy-field dams.
-- An initial concentration or a load above the solubility precipitates its excess within the
-  step it enters.
-- The substance of a thin water film at or below the limit depth moves to the precipitate, so
-  in runs with `wq_kdis` the release of the substance is delayed in cells at the wet-dry edge.
-- The boundary concentration of water-level cells and the concentration of water entering
-  from the sea must not exceed the solubility (stops at initialization otherwise).
-
-Examples: [test/wqsalt](../../../test/wqsalt/en/README.md) (evaporation → precipitation →
-drying up, instantaneous dissolution and dissolution with a rate, dissolution by infiltrating
-water and the cap on the subsurface concentration),
-[examples/terminal_lake](../../../examples/terminal_lake/en/README.md) (the shrinking of a lake
-whose inflow decreased, the rise of its salinity, the salt left on the exposed bed, and how it
-dissolves when the level recovers),
-[examples/irrigation_salt](../../../examples/irrigation_salt/en/README.md) (salt accumulating in
-the soil of an irrigated field and the effect of a drain).
-
-**Outputs for this section**: the precipitate field `B0001...` (kg/ha), `mass_pool_g` of `wq.csv` (current mass of the precipitate), and the columns `precip_g` (cumulative precipitation) and `dissol_g` (cumulative dissolution, including the part that infiltrating water dissolved and carried underground), which are added at the end only in runs that specify `wq_csat` ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: `settle_g` of the [ledger](#ledger). With `f_wq_settle = 1` the
+settled mass also appears in the [field](#fields) `B0001...` and in `mass_pool_g` of the ledger.
 
 ## Two-phase partitioning of sorbing substances (Kd; e.g. heavy metals)
 
-Dissolved fraction, particulate settling and sources of Kd: [supplement](wq_models.md#3-settling).
+Dissolved fraction, particulate settling and sources of Kd: [supplement](wq_models.md#32-kd-two-phase-partitioning-wq_kd).
 
 Substances that sorb strongly onto suspended sediment, such as heavy
 metals, are treated as an equilibrium two-phase (dissolved +
@@ -442,13 +367,153 @@ the water chemistry (pH etc.). Literature orders of magnitude are
 roughly Pb: 10⁴–10⁶, Cu/Zn/Cd: 10³–10⁵, As: 10¹–10³ L/kg, but
 **back-calculating from observed particulate/dissolved ratios in the
 target basin is more reliable**. Sorption retardation in groundwater
-is given separately by `wq_rg` (below).
+is given separately by `wq_rg` ([retardation factor](#retardation-factor-wq_rg)).
 
 Worked example: [test/kdpart](../../../test/kdpart/en/README.md) (a suspended-
 sediment dam break plus a point source, with built-in checks of the
 ledger closure and the monotonic response to increasing Kd).
 
-**Outputs for this section**: the concentration field `C0001...` is the sum of the dissolved and particulate phases (there is no per-phase field). Particulate settling goes to the `settle_g` column; only the dissolved phase infiltrates, so the transfer to the subsurface is followed with the `to_gw_g` column and the subsurface pool field `Cg0001...` (needs `f_out_hg=1`) ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: the [field](#fields) `C0001...` is the sum of the dissolved and
+particulate phases (there is no per-phase field). Particulate settling is followed with
+`settle_g` of the [ledger](#ledger), and the infiltration of the dissolved phase with `to_gw_g`
+and the [field](#fields) `Cg0001...` (`f_out_hg = 1`).
+
+## Surface buildup + washoff (nonlinear L-Q)
+
+Buildup and washoff equations and the correspondence with SWMM: [supplement](wq_models.md#5-surface-buildup-and-washoff).
+
+A buildup-washoff mechanism where the load accumulated on the surface
+is washed off by rainfall. It can represent a nonlinear
+L-Q relation between discharge and load, and first flush. Buildup
+proceeds every step regardless of weather and ponding (during rain it
+acts together with washoff), and washoff acts only on cells with water
+(cells where no water stays on the surface, such as the capture cells of
+dams and lakes, are not washed and fill up to the limit). This pool (field B) is shared with
+the settling destination (`f_wq_settle = 1`) and the precipitate (`wq_csat`;
+[next section](#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis)):
+used together, they enter the same pool.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| wq_bd_rate | — | Uniform buildup rate (kg/ha/day) (mutually exclusive with the distributed form f_wq_map=1) |
+| wq_bd_max | — (unlimited) | Buildup limit (kg/ha). Omit for linear, unlimited buildup. Needs a buildup rate (wq_bd_rate or f_wq_map=1) |
+| wq_bd0 / fn_wq_bd0 | — / "" | Initial pool (kg/ha) (uniform value / distribution; mutually exclusive) |
+| wq_wash_kr | — | Raindrop washoff coefficient (1/m; corresponds to 1000 x the exponential washoff coefficient c1 [1/mm] customary in urban drainage models) |
+| wq_wash_kf / wq_wash_tauc | — / — | Shear washoff coefficient (1/s) and critical shear stress (N/m^2) (required with kf) |
+
+Washoff (`wq_wash_*`) needs a source for the pool (a buildup rate, an
+initial pool or `f_wq_settle = 1`; stops at initialization otherwise).
+The raindrop term is proportional to the intensity of rain reaching the
+ground (the exponential washoff of the urban drainage model SWMM is
+proportional to the runoff rate, so the two correspond on impervious
+surfaces where runoff nearly equals rainfall).
+
+**Outputs for this section**: the [field](#fields) `B0001...` (the load still lying on the
+surface) and `in_bldup_g` (cumulative buildup), `wash_g` (cumulative washoff) and `mass_pool_g`
+(current pool mass) of the [ledger](#ledger). A first flush is seen by overlaying the load `L` of a
+[transect](#probes-and-transects) with the discharge time series.
+
+## Concentration by evaporation, precipitation and dissolution (wq_csat, wq_kdis)
+
+Equations and the sources of the representative values: [supplement](wq_models.md#8-concentration-by-evaporation-precipitation-and-dissolution).
+
+[Evapotranspiration](forcing.md) removes water only, so the substance of the water column
+stays and its concentration rises (no setting needed). Without `wq_csat`, the concentration
+has no upper limit, the substance of a cell that dries up stays there as the column amount of
+the water column (it does not appear in the concentration field C; check the cq column of a
+probe and the ledger), and all of it dissolves instantly when water returns.
+
+With `wq_csat` (solubility, mg/L), the part that cannot stay dissolved is kept as a
+**precipitate** in the [surface buildup pool](#surface-buildup--washoff-nonlinear-l-q) (field
+B) and dissolved when water returns.
+
+- **Precipitation**: in a wet cell, the excess of the concentration over the solubility moves
+  to the pool. In a cell that has dried up (depth at or below the limit depth dd), all the
+  substance of the water column moves to the pool.
+- **Dissolution**: where a cell with precipitate has unsaturated water, it dissolves. Without
+  `wq_kdis`, it dissolves instantly up to saturation (or until the precipitate is used up).
+  With `wq_kdis` (mass-transfer coefficient k [m/day]), the concentration of water of depth h
+  approaches saturation as dC/dt = (k/h)(Csat − C) (time constant h/k).
+- **Infiltrating water**: water soaking into the ground (rain, ponded water) dissolves the
+  precipitate by the room left up to saturation (at the rate of `wq_kdis` when it is given)
+  and carries it to the subsurface mass pool (with f_wq_infil = 1 and a
+  [groundwater](gwflow.md) model, which counts the infiltration; the path by which the
+  precipitate of dry ground enters the soil with rain).
+- **Groundwater**: the concentration that moves with groundwater (lateral flow, seepage, well
+  pumping) is capped at the solubility. The part above the solubility, left when evaporation
+  removed water only, stays in the soil and does not move.
+
+The distribution of the substance left on an exposed lake bed or a dried-up field is seen in
+the field `B0001...` (kg/ha).
+
+![Concentration, precipitation and drying out by evaporation, and dissolution when water returns](../../figs/wq_evap_en.svg)
+
+**Figure 3:** Concentration by evaporation (①), precipitation (②), drying out (③) and dissolution
+when water returns (④), with a solubility `wq_csat`. In the example, water 1 m deep at half the
+solubility dries out at an evaporation of 10 mm/day and 0.3 m of water returns on day 120; the
+solid lines omit `wq_kdis` (dissolution up to saturation at once) and the dashed lines use
+`wq_kdis = 0.01` m/day (time constant h/k = 30 days). The returning water can dissolve only up to
+saturation, so 40 % of the precipitate stays undissolved in this example. The curves solve the
+equations of §8 of the [supplement](wq_models.md#8-concentration-by-evaporation-precipitation-and-dissolution);
+they are not model output.
+
+**How to give easy and hard dissolution** - the difference between substances is given by the
+solubility, and the difference in the state of the precipitate (hardened or covered) by
+`wq_kdis`. Run one calculation per substance (a single substance). The concentration is the
+mass per volume of water and the volume added by the dissolved substance is not counted, so
+give the solubility as the amount that dissolves in 1 L of water.
+
+| Target | wq_csat | wq_kdis | When water returns |
+|---|---|---|---|
+| Sodium chloride (halite) | 3.6e5 mg/L | omit | Dissolves at once where wetted; the salinity of the water jumps and then dilutes |
+| Gypsum | 2–3e3 mg/L | omit | The water stays capped at the saturation concentration (roughly 2-2.6 g/L) and the precipitate remains for a long time |
+| Hardened or covered precipitate | value of the substance | 1e-4–1e-2 m/day (calibrated) | Dissolves with a time constant of 100 days to 30 years in water 1 m deep |
+
+**What it cannot do, and limits of accuracy**
+
+- Reactions between substances, the order of precipitation (carbonates → gypsum → halite and
+  so on), the change of solubility by other ions, and the change of solubility with
+  temperature (mirabilite precipitating in winter, for example) are not represented. The
+  solubility is a single constant.
+- The concentration does not act on the flow (the sinking and stratification of dense water,
+  and the reduction of evaporation by salinity, are not represented). Seawater and fresh
+  water separated by density are the task of the [fresh-salt two-layer model](salt.md).
+- Evapotranspiration acts after the water-quality step, so the output concentration can exceed
+  the solubility by the evaporation of one step.
+- The subsurface mass pool is one fully mixed soil layer, separate from the precipitate on the
+  surface (B). Substance in soil under water returns to the surface only with water
+  overflowing from the saturated soil layer (seepage); release by diffusion from the sediment
+  is not represented. The dissolution rate (wq_kdis) is not applied to the subsurface pool.
+- The scattering of the precipitate by wind (salt dust) and its burial by sediment are not
+  represented.
+- The surface buildup pool is shared with buildup (wq_bd_*), washoff (wq_wash_*) and the
+  settling destination (f_wq_settle = 1); used together they enter the same pool. The
+  substance of the pool, including what entered by buildup and settling, is treated as
+  precipitate and dissolves into unsaturated water and infiltrating water (without `wq_kdis`,
+  settling with f_wq_settle = 1 dissolves back in the same step in unsaturated water). It
+  cannot be combined with two-phase partitioning `wq_kd` (stops at initialization). It does not
+  act inside the fully mixed pools of dams and lakes, retention ponds, or the tanks of
+  paddy-field storage.
+- An initial concentration or a load above the solubility precipitates its excess within the
+  step it enters.
+- The substance of a thin water film at or below the limit depth moves to the precipitate, so
+  in runs with `wq_kdis` the release of the substance is delayed in cells at the wet-dry edge.
+- The boundary concentration of water-level cells and the concentration of water entering
+  from the sea must not exceed the solubility (stops at initialization otherwise).
+
+Examples: [test/wqsalt](../../../test/wqsalt/en/README.md) (evaporation → precipitation →
+drying up, instantaneous dissolution and dissolution with a rate, dissolution by infiltrating
+water and the cap on the subsurface concentration),
+[examples/terminal_lake](../../../examples/terminal_lake/en/README.md) (the shrinking of a lake
+whose inflow decreased, the rise of its salinity, the salt left on the exposed bed, and how it
+dissolves when the level recovers),
+[examples/irrigation_salt](../../../examples/irrigation_salt/en/README.md) (salt accumulating in
+the soil of an irrigated field and the effect of a drain).
+
+**Outputs for this section**: the [field](#fields) `B0001...` (precipitate) and `mass_pool_g`,
+`precip_g` (cumulative precipitation) and `dissol_g` (cumulative dissolution, including the part
+that infiltrating water dissolved and carried underground) of the [ledger](#ledger). `precip_g`
+and `dissol_g` are added only in runs that give `wq_csat`.
 
 ## Transport through groundwater (infiltration → lateral flow → seepage)
 
@@ -465,7 +530,15 @@ both water quality and lateral flow activates it. This closes the
 the dry-weather river quality dominated by baseflow can be handled in
 one run.
 
-The **retardation factor `wq_rg`** (R >= 1, default 1 = no
+- Only the dissolved treatment (`f_wq_infil=1`) is transported. Decay
+  (wq_thalf / wq_k20) acts on the subsurface pool as well.
+- Substance entering by infiltration joins the subsurface pool after the
+  lateral flow and pumping of the same step (a lag of one step; a bias of
+  the order of 1e-4 relative in test/gwseep and test/wqstruct).
+
+### Retardation factor wq_rg
+
+`wq_rg` (R >= 1, default 1 = no
 retardation) lumps the delay caused by equilibrium sorption in the
 soil. The substance moves at 1/R of the groundwater velocity (and the
 seepage water carries the dissolved 1/R side of the concentration).
@@ -477,50 +550,62 @@ sorbing substances such as heavy metals have R of the order of
 10²–10⁴, which effectively immobilizes the groundwater pathway — give
 that judgement through R.
 
-- Only the dissolved treatment (`f_wq_infil=1`) is transported. Decay
-  (wq_thalf / wq_k20) acts on the subsurface pool as well.
-- With R > 1, the subsurface pool concentration Cg/Hg includes the sorbed
-  part, and the concentration that moves with the water is Cg/(R·Hg).
-- Substance entering by infiltration joins the subsurface pool after the
-  lateral flow and pumping of the same step (a lag of one step; a bias of
-  the order of 1e-4 relative in test/gwseep and test/wqstruct).
-- The subsurface budget can be verified in `result/wq.csv` with
-  `to_gw_g` (infiltrated into the ground), `seep_g` (cumulative mass
-  returned by seepage) and `mass_gw_g` (current subsurface storage).
-  `to_gw_g − seep_g = mass_gw_g` holds with zero initial groundwater mass,
-  no subsurface decay and no other groundwater mass exchange. Otherwise,
-  include those terms. `decay_g` combines losses from all stores; it does
-  not provide the groundwater component separately.
-- Only the lateral flow and the saturation-excess seepage of layer 1
-  (the soil layer) and pumping from layer 1 (f_gwpump; it takes the same fraction of the
-  dissolved part 1/R as of the water out of the system and records it in the
-  ledger column `out_intake_g`) carry mass. On the following pathways water
-  moves and the substance does not: percolation into the weathered-bedrock
-  layer (f_gwlayer2) and wells drawing from layer 2 (`gwp_layer = 2`; not
-  counted in `out_intake_g`), infiltration water into the conduit layer
-  (gwc_leak_layer=1) and leakage from the conduits into layer 1 (clean water
-  enters), the exchange between dams/lakes and groundwater, the exchange with
-  the sea in the subsurface saltwater zone of the
-  [fresh-salt two-layer model](salt.md) (`f_salt_gw = 1`), and the seepage of
-  the part by which landform change reduced the subsurface capacity and the
-  retained water taken in by deposition.
-  Evapotranspiration also removes pure water only (which is the physically
-  correct behavior, and raises the concentration of the soil water; with a
-  solubility `wq_csat`, the concentration that moves with the water is capped
-  at the solubility). Two consequences follow: (a) the layer-1 concentration
-  Cg/Hg appears higher on pathways where water leaves and lower on pathways
-  where water enters, and (b) water that returns to the
-  surface through layer 2 or the conduits is clean water, so a configuration
-  that reproduces baseflow with f_gwlayer2 can underestimate the load
-  carried through groundwater. The ledger closure (the relation above) is
-  not broken by any of these pathways.
+With R > 1, the subsurface pool concentration Cg/Hg includes the sorbed part, and the
+concentration that moves with the water is Cg/(R·Hg).
+
+### Paths that carry matter and paths that do not
+
+![Groundwater paths that carry matter and paths that move only water](../../figs/wq_gwpaths_en.svg)
+
+**Figure 4:** Groundwater paths that carry matter (①–④) and paths that move only water (⑤–⑩). The
+carrying paths move the same fraction of matter as of the water that flows or is pumped, at the
+concentration that moves with the water underground, Cg/(R·Hg). Paths that move only water change
+the layer-1 concentration in appearance, and water returning to the surface through layer 2 or the
+conduits is clean. The ledger closes on every path.
+
+Only the lateral flow (②) and the saturation-excess seepage (③) of layer 1 (the soil layer) and
+pumping from layer 1 (④; f_gwpump; it takes the same fraction of the dissolved part 1/R as of the
+water out of the system and records it in the ledger column `out_intake_g`) carry mass. On the
+following pathways water moves and the substance does not.
+
+- ⑤ Percolation into the weathered-bedrock layer (f_gwlayer2), lateral flow in layer 2, and water
+  returning from layer 2 to layer 1 (clean water enters)
+- ⑥ Wells drawing from layer 2 (`gwp_layer = 2`; not counted in `out_intake_g`)
+- ⑦ Infiltration water into the conduit layer (gwc_leak_layer=1) and leakage from the conduits into
+  layer 1 (clean water enters)
+- ⑧ The exchange between dams/lakes and groundwater
+- ⑨ The exchange with the sea in the subsurface saltwater zone of the
+  [fresh-salt two-layer model](salt.md) (`f_salt_gw = 1`)
+- ⑩ Evapotranspiration (removes pure water only; this is the physically correct behavior and
+  raises the concentration of the soil water; with a solubility `wq_csat`, the concentration that
+  moves with the water is capped at the solubility)
+- The seepage of the part by which landform change reduced the subsurface capacity, and the
+  retained water taken in by deposition
+
+Two consequences follow: (a) the layer-1 concentration Cg/Hg appears higher on pathways where
+water leaves and lower on pathways where water enters, and (b) water that returns to the surface
+through layer 2 or the conduits is clean water, so a configuration that reproduces baseflow with
+f_gwlayer2 can underestimate the load carried through groundwater. The closure of the ledger is
+not broken by any of these pathways.
+
+### Checking the subsurface budget
+
+The subsurface budget can be verified in `result/wq.csv` with
+`to_gw_g` (infiltrated into the ground), `seep_g` (cumulative mass
+returned by seepage) and `mass_gw_g` (current subsurface storage).
+`to_gw_g − seep_g = mass_gw_g` holds with zero initial groundwater mass,
+no subsurface decay and no other groundwater mass exchange. Otherwise,
+include those terms. `decay_g` combines losses from all stores; it does
+not provide the groundwater component separately. The budget of the whole system is in
+[checking the budget](#checking-the-budget).
 
 Worked example: [test/gwseep](../../../test/gwseep/en/README.md) (a closed sloping
 domain cycling infiltration → lateral groundwater flow → seepage →
 re-infiltration, with built-in checks of the ledger closure and the
 immobilization at wq_rg=1e12).
 
-**Outputs for this section**: the subsurface pool field `Cg0001...` (g/m²; written with Hg by `f_out_hg=1`) and the `to_gw_g`, `seep_g` and `mass_gw_g` columns of `wq.csv` ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: the [field](#fields) `Cg0001...` (g/m²; written with Hg by
+`f_out_hg = 1`) and `to_gw_g`, `seep_g` and `mass_gw_g` of the [ledger](#ledger).
 
 ## Reservoirs and retention ponds
 
@@ -557,7 +642,11 @@ retention-pond patch and a constant-release dam, with built-in checks
 of the ledger closure and the end-to-end preservation of a uniform
 concentration).
 
-**Outputs for this section**: the fully mixed pool of dams/lakes and the retention-pond pool are lumped quantities, so there is no raster output; follow them with the `to_dam_g` (trapped), `rel_dam_g` (released), `mass_dam_g` (current lake pool mass), `to_rs_g` (absorbed by ponds) and `mass_rs_g` (current pond pool mass) columns of `wq.csv`. The concentration of released water is read from a probe C column downstream of the outlet cells ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: the pools are lumped quantities, so there is no field; follow them
+with `to_dam_g` (captured), `rel_dam_g` (released), `mass_dam_g` (current mass of the lake pool),
+`to_rs_g` (absorbed by ponds) and `mass_rs_g` (current mass of the pond pool) of the
+[ledger](#ledger). The concentration of the released water is read from C of a
+[probe](#probes-and-transects) downstream of the release cells.
 
 ## Combination with paddy-field storage
 
@@ -577,11 +666,13 @@ No setting is needed; it works automatically when [paddy-field storage](paddy.md
   substance out of the system at the concentration of the plot cells.
 - The concentration of the ponding before the rain is given by `pd_wq_c0` in `&list_paddy`.
 
-Details and limits are in "Combination with water quality" of the paddy-field storage chapter.
+Details and limits are in
+["Combination with water quality" of the paddy-field storage chapter](paddy.md#combination-with-water-quality-fn_wq).
 
-**Outputs for this section**: the 2 columns added after the basic columns of `wq.csv`, `mass_paddy_g` (current mass of the pools of the tanks of
-A) and `out_paddy_perc_g` (cumulative mass that left the system with the decrease in depth), and the mean concentration of
-each class `c1`, `c2` in `paddy.csv` ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: `mass_paddy_g` (current mass of the pools of the tanks of A) and
+`out_paddy_perc_g` (cumulative mass that left the system with the decrease in depth) of the
+[ledger](#ledger), both added only in runs that give `fn_paddy`, and the mean concentration of each
+class `c1`, `c2` in `paddy.csv`.
 
 ## Transfer by structures and withdrawals
 
@@ -644,36 +735,9 @@ compartments joined by structures and withdrawals; checks that water at
 1 mg/L stays at 1 wherever it moves, the closure of the ledger and
 `out_intake_g` = volume of water leaving the system × concentration).
 
-**Outputs for this section**: `out_intake_g` of `wq.csv` (cumulative withdrawals out of the system) and the concentration fields `C0001...` and the subsurface `Cg0001...` on the destination and intake sides ([Output and monitoring](#output-and-monitoring)).
-
-## Surface buildup + washoff (nonlinear L-Q)
-
-Buildup and washoff equations and the correspondence with SWMM: [supplement](wq_models.md#5-surface-buildup-and-washoff).
-
-A buildup-washoff mechanism where the load accumulated on the surface
-is washed off by rainfall. It can represent a nonlinear
-L-Q relation between discharge and load, and first flush. Buildup
-proceeds every step regardless of weather and ponding (during rain it
-acts together with washoff), and washoff acts only on cells with water
-(cells where no water stays on the surface, such as the capture cells of
-dams and lakes, are not washed and fill up to the limit).
-
-| Parameter | Default | Meaning |
-|---|---|---|
-| wq_bd_rate | — | Uniform buildup rate (kg/ha/day) (mutually exclusive with the distributed form f_wq_map=1) |
-| wq_bd_max | — (unlimited) | Buildup limit (kg/ha). Omit for linear, unlimited buildup. Needs a buildup rate (wq_bd_rate or f_wq_map=1) |
-| wq_bd0 / fn_wq_bd0 | — / "" | Initial pool (kg/ha) (uniform value / distribution; mutually exclusive) |
-| wq_wash_kr | — | Raindrop washoff coefficient (1/m; corresponds to 1000 x the exponential washoff coefficient c1 [1/mm] customary in urban drainage models) |
-| wq_wash_kf / wq_wash_tauc | — / — | Shear washoff coefficient (1/s) and critical shear stress (N/m^2) (required with kf) |
-
-Washoff (`wq_wash_*`) needs a source for the pool (a buildup rate, an
-initial pool or `f_wq_settle = 1`; stops at initialization otherwise).
-The raindrop term is proportional to the intensity of rain reaching the
-ground (the exponential washoff of the urban drainage model SWMM is
-proportional to the runoff rate, so the two correspond on impervious
-surfaces where runoff nearly equals rainfall).
-
-**Outputs for this section**: the surface buildup pool field `B0001...` (kg/ha; automatic when the pool is enabled) shows the load still lying on the surface, and the `in_bldup_g` (cumulative buildup), `wash_g` (cumulative washoff) and `mass_pool_g` (current pool mass) columns of `wq.csv` give the budget. To check a first flush, overlay the transect load column `L` (g/s) with the discharge time series ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: `out_intake_g` (cumulative withdrawals out of the system) of the
+[ledger](#ledger), and the [fields](#fields) `C0001...` and the subsurface `Cg0001...` on the
+destination and intake sides.
 
 ## Sanitary risk of sewer surcharge (with the conduit continuum layer)
 
@@ -695,6 +759,17 @@ Dilution and transport inside the pipes are not solved, but since the
 sewage concentration itself varies over 1-2 orders of magnitude, this
 approximation is adequate for the practical questions "where, when, and
 at what order of magnitude is the contamination".
+
+![Fixed supply-side concentration approximation of sewer surcharge, and E. coli under decay alone](../../figs/wq_sewer_en.svg)
+
+**Figure 5:** (a) The fixed supply-side concentration approximation. Conduit water is taken to have
+a constant concentration `wq_gwc_conc`, and the water volume of surcharge, land-side outfalls and
+pumps drawing from the conduits × that concentration goes onto the surface (ledger `in_gwc_g`). The
+matter entering inlets is removed from the surface (`to_gwc_g`), and sewage that leaves to the sea
+through sea-side outfalls is not counted. (b) How E. coli falls by first-order decay alone (no
+dilution). Sewage at 10^6 CFU/100mL takes about 3.5 times T90 to fall to the B class of the
+bathing-water criteria (300 CFU/100mL) by decay alone; actual concentrations fall faster by dilution
+with stormwater and flood water. The curves in (b) plot the formula; they are not model output.
 
 ### Setup steps
 
@@ -747,8 +822,8 @@ To convert the output concentration field C (nominal mg/L = units/m3)
 back to CFU/100mL, use **C x 100** (1 unit/m3 = 10^6 CFU/m3 =
 100 CFU/100mL). For example C = 50 means 5x10^3 CFU/100mL. The
 bathing-water quality criteria of the Ministry of the Environment of
-Japan (source in §6 of the
-[supplement](wq_models.md#6-reservoirs-ponds-and-sewer-surcharge)) use
+Japan (source in §6.2 of the
+[supplement](wq_models.md#62-sewer-surcharge-wq_gwc_conc)) use
 E. coli counts: a maximum of 20 CFU/100mL or less is quality AA, 100 or
 less A, 300 or less B (all "suitable"); a maximum above 300 with a
 geometric mean of 100 or less is C ("acceptable"), and a geometric mean
@@ -782,7 +857,8 @@ concentration).
   (surcharge, land-side outfalls and pumps drawing from the conduits),
   `to_gwc_g` = removed to the conduit side by
   inlets, `decay_g` = mass lost by die-off. Include initial mass, other
-  inputs/exchanges and current storage when checking closure. The CSV has
+  inputs/exchanges and current storage when checking closure
+  ([checking the budget](#checking-the-budget)). The CSV has
   no separate residual column (the exchange with the sea, open edges and
   water-level cells is in the five columns `out_sea_g` to `in_stage_g`).
 - The concentration column C of the probe CSVs monitors the time series
@@ -814,7 +890,9 @@ network was built: [examples/sewer_hybrid](../../../examples/sewer_hybrid/)).
 
 The three ways a field gets written (automatic / flag / riding on a flag) and the area basis of column quantities are explained in [Input and output formats](io.md#how-state-variables-are-written); a reverse lookup from the quantity you want to the output is at the end of that section.
 
-**Fields** (rasters in `result/`, every `dt_file`)
+### Fields
+
+Rasters in `result/`, written every `dt_file`.
 
 | File | How | Contents |
 |---|---|---|
@@ -822,48 +900,22 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 | B0001... | automatic (when there is a surface buildup pool: a buildup rate, an initial pool, f_wq_settle = 1 or wq_csat is specified) | surface buildup pool (kg/ha; geometric area basis). Includes the precipitate when wq_csat is specified |
 | Cg0001... | rides on f_out_hg (with infiltration entrainment f_wq_infil=1) | subsurface mass pool (g/m²; geometric area basis = mass in the cell is Cg × A); groundwater concentration = Cg / Hg (mg/L; Hg is a column-equivalent water depth, so do not divide by θ; in cells with building porosity gv < 1 an approximation of order gv applies; with a retardation factor R > 1 it includes the sorbed part, and the concentration moving with the water is Cg/(R·Hg)) |
 
-**Ledgers and log** (budget checks)
+- Concentration `C = cq / v_h` [mg/L = g/m³] is a wet-cell quantity. cq is
+  the column substance mass [g/m²]; the total surface mass is
+  `Σ(cq × gv × wfrac × A)` [g] (A geometric cell area, gv effective area
+  fraction, wfrac channel-width factor, 1 without the width feature).
+  Summing concentrations does not give mass. Dry cells write C = 0; check
+  residual mass in the ledger.
+- There is no run-maximum concentration field; if needed, refine
+  `dt_file` and take the maximum of the C series in post-processing.
 
-- `result/wq.csv`: time `time_s` [s] and the mass columns [g] below.
-  `mass_*_g` are current stores at the record time; the others are
-  cumulative (every `dt_recrd`).
-- The screen and Log.txt have no water-quality column (the storage column S
-  of the water budget is unchanged).
-- The exchange with the outside of the system is recorded cumulatively in
-  the five columns `out_sea_g` to `in_stage_g`: outflow to the sea cells of the sea mask
-  (fn_sw) `out_sea_g`, outflow through open edges (free outflow, long-wave
-  radiation, side Neumann and inflow-segment faces) `out_edge_g`, inflow
-  through the same faces `in_edge_g` (mass entering at the boundary inflow
-  concentration of an inflow segment and at the mirror-cell concentration of
-  a side-Neumann edge), outflow to water-level cells `out_stage_g` and inflow
-  from water-level cells `in_stage_g`. The transport computation counts the
-  mass crossing each face with the same flux that updates the concentration,
-  so the ledger closes (see "How to read and check" below). Water-level cells
-  are outside water: every step their column mass is reset to the boundary
-  concentration times the water depth, and the mass exchanged by the reset
-  is counted (the current content of the water-level cells is included in
-  `mass_surface_g`, which is 0 when the boundary concentration is 0). Groundwater exchanges
-  water with the sea only in the subsurface saltwater zone of the
-  [fresh-salt two-layer model](salt.md) (`f_salt_gw = 1`), and carries no substance there
-  either, so there is no path by which subsurface mass leaves directly to the sea.
-- The mass taken out of the system by withdrawals (pumps without an outlet,
-  out-of-domain diversions, sinks of internal sources and well pumping)
-  accumulates in the next column `out_intake_g`
-  ([transfer by structures and withdrawals](#transfer-by-structures-and-withdrawals)).
-- Only in runs with [paddy-field storage](paddy.md) (`fn_paddy`), the 2 columns
-  `mass_paddy_g` and `out_paddy_perc_g` follow `out_intake_g`
-  ([combination with paddy-field storage](#combination-with-paddy-field-storage)). The
-  columns of runs without them do not change.
-- Only in runs that specify the solubility `wq_csat`, the 2 columns `precip_g` and `dissol_g`
-  follow, and only in runs that specify the concentration of water entering from the sea
-  `wq_sea_conc`, the 1 column `in_sea_g` follows (in the order paddy fields → precipitation and
-  dissolution → inflow from the sea). The columns of runs without them do not change.
-- Sea cells hold no mass (a sea area with an initial concentration
-  is zeroed and no load is put into sea cells; sea cells are excluded
-  from decay and from the ledger). Water
-  that flows from the sea onto land is clean water (concentration 0) by default.
-  Give the concentration of seawater with `wq_sea_conc` (the sea cells of the field C
-  then show that concentration).
+### Ledger
+
+`result/wq.csv` has the time `time_s` [s] and the mass columns [g] of the table below, written every
+`dt_recrd`. `mass_*_g` are current stores at the record time; the others are cumulative. The
+columns are in the order of the table (the last 3 rows are columns added only in runs that specify
+them; the columns of runs without them do not change). The screen and Log.txt have no
+water-quality column (the storage column S of the water budget is unchanged).
 
 | Columns | Meaning |
 |---|---|
@@ -881,7 +933,40 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 | precip_g, dissol_g | only in runs that specify the solubility (`wq_csat`): cumulative precipitation into the surface buildup pool, cumulative dissolution of the precipitate (the part dissolved into the water column and the part that infiltrating water dissolved and carried underground; the latter is also counted in `to_gw_g`) |
 | in_sea_g | only in runs that specify the concentration of water entering from the sea (`wq_sea_conc`): cumulative inflow from sea cells onto land |
 
-**Measurements** (probe and transect columns)
+- The exchange with the outside of the system is recorded cumulatively in
+  the five columns `out_sea_g` to `in_stage_g`: outflow to the sea cells of the sea mask
+  (fn_sw) `out_sea_g`, outflow through open edges (free outflow, long-wave
+  radiation, side Neumann and inflow-segment faces) `out_edge_g`, inflow
+  through the same faces `in_edge_g` (mass entering at the boundary inflow
+  concentration of an inflow segment and at the mirror-cell concentration of
+  a side-Neumann edge), outflow to water-level cells `out_stage_g` and inflow
+  from water-level cells `in_stage_g`. The transport computation counts the
+  mass crossing each face with the same flux that updates the concentration,
+  so the ledger closes ([checking the budget](#checking-the-budget)). Water-level cells
+  are outside water: every step their column mass is reset to the boundary
+  concentration times the water depth, and the mass exchanged by the reset
+  is counted (the current content of the water-level cells is included in
+  `mass_surface_g`, which is 0 when the boundary concentration is 0). Groundwater exchanges
+  water with the sea only in the subsurface saltwater zone of the
+  [fresh-salt two-layer model](salt.md) (`f_salt_gw = 1`), and carries no substance there
+  either, so there is no path by which subsurface mass leaves directly to the sea.
+- The mass taken out of the system by withdrawals (pumps without an outlet,
+  out-of-domain diversions, sinks of internal sources and well pumping)
+  accumulates in `out_intake_g`
+  ([transfer by structures and withdrawals](#transfer-by-structures-and-withdrawals)).
+- The conditional columns follow `out_intake_g` in this order: `mass_paddy_g` and
+  `out_paddy_perc_g` of [paddy-field storage](paddy.md) (`fn_paddy`;
+  [combination with paddy-field storage](#combination-with-paddy-field-storage)), `precip_g` and
+  `dissol_g` of the solubility `wq_csat`, and `in_sea_g` of the concentration of water entering
+  from the sea `wq_sea_conc`.
+- Sea cells hold no mass (a sea area with an initial concentration
+  is zeroed and no load is put into sea cells; sea cells are excluded
+  from decay and from the ledger). Water
+  that flows from the sea onto land is clean water (concentration 0) by default.
+  Give the concentration of seawater with `wq_sea_conc` (the sea cells of the field C
+  then show that concentration).
+
+### Probes and transects
 
 - The probe CSV gains the concentration `C` (mg/L) and the surface load
   `cq` (g/m²).
@@ -893,7 +978,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   Lcum is an approximation that adds up L at each recording interval, so it
   does not match the ledger.
 
-**Restart**
+### Restart
 
 - The surface cq, subsurface cg, surface-pool bp and pond-pool crs masses
   and the dam/lake pool masses are saved in the private file `wq.dat`;
@@ -910,50 +995,48 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   a restart. Criterion 6 of [test/wqbound](../../../test/wqbound/en/README.md) confirms
   that the state of a restarted run is bit-identical to the straight run.
 
-**How to read and check**
+### Checking the budget
 
-- Concentration `C = cq / v_h` [mg/L = g/m³] is a wet-cell quantity. cq is
-  the column substance mass [g/m²]; the total surface mass is
-  `Σ(cq × gv × wfrac × A)` [g] (A geometric cell area, gv effective area
-  fraction, wfrac channel-width factor, 1 without the width feature).
-  Summing concentrations does not give mass. Dry cells write C = 0; check
-  residual mass in the ledger.
-- The current mass of the whole system is the sum of the five `mass_*_g`
-  columns. The budget closes as "mass of the whole system at the start of
-  the run (at the restart time after a restart) + cumulative inputs (`in_point_g` to `in_gwc_g`, `in_bldup_g`,
-  `in_edge_g`, `in_stage_g`) − removals from the system (`decay_g`,
-  `settle_g` with `f_wq_settle=0`, `to_gwc_g`, `out_sea_g`, `out_edge_g`,
-  `out_stage_g`, `out_intake_g`, capture by fixed-level lakes) = current mass of the whole
-  system". In runs with paddy-field storage, add `mass_paddy_g` to the mass of
-  the whole system and `out_paddy_perc_g` to the removals. In runs that specify the
-  concentration of water entering from the sea, add `in_sea_g` to the inputs. In runs with
-  paddy-field storage and `f_wq_settle = 1`, the paddy part of `settle_g` (settling inside the
-  tanks and the particulate part dropped onto the field surface) is a removal from the system
-  (there is no column for the breakdown). Precipitation
-  (`precip_g`) and dissolution (`dissol_g`) are internal transfers (their difference is the
-  increase of the precipitate). Internal transfers
-  (`wash_g`, `to_gw_g`, `seep_g`, `rel_dam_g`, `to_rs_g`, `settle_g` to the
-  pool, and `to_dam_g` of storage-type lakes) are not counted twice.
-  `to_dam_g` is the sum of the captures by storage-type and fixed-level
+There is no separate residual column; check the closure by adding and subtracting the following.
+
+- **Mass of the whole system**: the sum of the five `mass_*_g` columns (in runs with paddy-field
+  storage, add `mass_paddy_g`). Its value at the start of the run (at the restart time after a
+  restart) is the initial mass.
+- **Cumulative inputs**: `in_point_g` to `in_gwc_g`, `in_bldup_g`, `in_edge_g`, `in_stage_g` (in
+  runs that specify the concentration of water entering from the sea, add `in_sea_g`).
+- **Cumulative removals from the system**: `decay_g`, `settle_g` with `f_wq_settle=0`,
+  `to_gwc_g`, `out_sea_g`, `out_edge_g`, `out_stage_g`, `out_intake_g` and capture by fixed-level
+  lakes (in runs with paddy-field storage, add `out_paddy_perc_g`).
+- **Closure**: initial mass + cumulative inputs − cumulative removals = current mass of the whole
+  system.
+
+Points to note:
+
+- In runs with paddy-field storage and `f_wq_settle = 1`, the paddy part of `settle_g` (settling
+  inside the tanks and the particulate part dropped onto the field surface) is a removal from the
+  system (there is no column for the breakdown).
+- Precipitation (`precip_g`) and dissolution (`dissol_g`) are internal transfers (their difference
+  is the increase of the precipitate). Internal transfers (`wash_g`, `to_gw_g`, `seep_g`,
+  `rel_dam_g`, `to_rs_g`, `settle_g` to the pool, and `to_dam_g` of storage-type lakes) are not
+  counted twice.
+- `to_dam_g` is the sum of the captures by storage-type and fixed-level
   lakes, so with a fixed-level lake read its part as a removal from the
-  system. There is no separate residual column.
-- There is no run-maximum concentration field; if needed, refine
-  `dt_file` and take the maximum of the C series in post-processing.
+  system.
 
 ## Tests and examples
 
+- [test/wqbound](../../../test/wqbound/en/README.md): check that the ledger counts all the substance exchanged with the outside through sea cells, open edges and water-level cells (closure), that backflow from a water-level cell brings in water at the boundary concentration, and that the distributed source does not enter sea cells.
+- [test/tracer](../../../test/tracer/en/README.md): measurement of the numerical diffusion of the scalar transport (first-order upwind and MUSCL): the spreading of a clean-water front and the lateral variance of a steady plume, compared with the values of the modified equation.
+- [test/wqsalt](../../../test/wqsalt/en/README.md): checks of horizontal mixing (the variance grows as 2·D·t), precipitation by evaporation and dissolution of the precipitate (instantaneous and with a rate), dissolution by infiltrating water and the cap on the subsurface concentration, the concentration of water entering from the sea, and the map of the initial concentration.
 - [test/kdpart](../../../test/kdpart/en/README.md): Kd two-phase partitioning in a suspended-sediment dam break with a point source.
 - [test/gwseep](../../../test/gwseep/en/README.md): budget check of transport through infiltration and lateral groundwater flow.
 - [test/damwq](../../../test/damwq/en/README.md): check that completely mixed dam release and pond entrainment close the ledger and keep a uniform concentration uniform.
-- [test/wqbound](../../../test/wqbound/en/README.md): check that the ledger counts all the substance exchanged with the outside through sea cells, open edges and water-level cells (closure), that backflow from a water-level cell brings in water at the boundary concentration, and that the distributed source does not enter sea cells.
-- [test/tracer](../../../test/tracer/en/README.md): measurement of the numerical diffusion of the scalar transport (first-order upwind and MUSCL): the spreading of a clean-water front and the lateral variance of a steady plume, compared with the values of the modified equation.
-- [test/sewer_wq](../../../test/sewer_wq/en/README.md): regression of sewer surcharge in a town with a conduit network (agreement with the reference results; how the network was built: [examples/sewer_hybrid](../../../examples/sewer_hybrid/)).
-- [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) (supplementary cases): a conservative tracer with a concentration of 1 on the surcharged water (`wq_gwc_conc = 1`), used to read the share of the flood water that came through the sewers (the surface concentration C) and the volume of surcharged water (`in_gwc_g`).
-- [test/wqstruct](../../../test/wqstruct/en/README.md): checks that pumps, culverts, diversions, sinks of internal sources and well pumping carry the substance with the water (concentration, closure of the ledger, `out_intake_g`).
 - [test/paddy](../../../test/paddy/en/README.md): checks of the pools of the paddy tanks (exact solution of first-order decay of the concentration, rain substance, concentration of the water entering by backflow in the two-way mode, settling and two-phase partitioning, save → restart) and of the substance taken out by the decrease in depth of resolved plots (closure of the ledger).
-- [test/wqsalt](../../../test/wqsalt/en/README.md): checks of horizontal mixing (the variance grows as 2·D·t), precipitation by evaporation and dissolution of the precipitate (instantaneous and with a rate), dissolution by infiltrating water and the cap on the subsurface concentration, the concentration of water entering from the sea, and the map of the initial concentration.
+- [test/wqstruct](../../../test/wqstruct/en/README.md): checks that pumps, culverts, diversions, sinks of internal sources and well pumping carry the substance with the water (concentration, closure of the ledger, `out_intake_g`).
+- [test/sewer_wq](../../../test/sewer_wq/en/README.md): regression of sewer surcharge in a town with a conduit network (agreement with the reference results; how the network was built: [examples/sewer_hybrid](../../../examples/sewer_hybrid/)).
 - [examples/terminal_lake](../../../examples/terminal_lake/en/README.md): the shrinking of a lake whose inflow decreased and the rise of its salinity, the salt left on the exposed lake bed, and how it dissolves when the level recovers (comparison of mixing, solubility and dissolution rate).
 - [examples/irrigation_salt](../../../examples/irrigation_salt/en/README.md): salt accumulating in the soil of an irrigated field and the effect of a drain (decades computed with time compression).
+- [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) (supplementary cases): a conservative tracer with a concentration of 1 on the surcharged water (`wq_gwc_conc = 1`), used to read the share of the flood water that came through the sewers (the surface concentration C) and the volume of surcharged water (`in_gwc_g`).
 - Worked example of the format: [examples/List_samples/en/list_wq.txt](../../../examples/List_samples/en/list_wq.txt)
 - Combined with groundwater, infiltration entrainment and the
   subsurface pool can be tracked

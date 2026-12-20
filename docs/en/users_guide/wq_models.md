@@ -22,7 +22,7 @@ developer.md §30, §145 and docs/wq_metal_plan.md.
 3. [Settling](#3-settling)
 4. [Infiltration and transport through groundwater](#4-infiltration-and-transport-through-groundwater)
 5. [Surface buildup and washoff](#5-surface-buildup-and-washoff)
-6. [Reservoirs, ponds and sewer surcharge](#6-reservoirs-ponds-and-sewer-surcharge)
+6. [Reservoirs, ponds, sewer surcharge, structures and withdrawals](#6-reservoirs-ponds-sewer-surcharge-structures-and-withdrawals)
 7. [Horizontal mixing](#7-horizontal-mixing)
 8. [Concentration by evaporation, precipitation and dissolution](#8-concentration-by-evaporation-precipitation-and-dissolution)
 9. [Parameters and the basis of their defaults](#9-parameters-and-the-basis-of-their-defaults)
@@ -31,6 +31,8 @@ developer.md §30, §145 and docs/wq_metal_plan.md.
 
 ## 1. State variables and transport
 
+### 1.1 Column mass and transport
+
 The substance in the surface water is a **column mass** $`c_q`$ (g/m²; mass
 in the cell = $`c_q\,g_v\,w\,A`$) and the concentration is $`C = c_q/v_h`$
 (mg/L = g/m³; $`v_h`$ is the rectangular-equivalent depth that accounts for
@@ -38,7 +40,16 @@ the cross-section shape σ). The horizontal transport uses the same
 conservative kernel as suspended sediment, upwind with the same edge
 fluxes as the water inside the shallow water step
 ([ENC grid](encgrid.md) §3): a uniform concentration stays uniform and the
-mass is conserved to machine precision. With first-order upwind transport
+mass is conserved to machine precision. A groundwater mass pool $`c_g`$
+(geometric-area basis), a surface buildup pool $`B`$ (g/m²), reservoir
+pools, retention-pond pools and the pools of the paddy-field tanks
+exchange with the surface water. All sources (point g/s, areal and
+distributed kg/ha/day, rain concentration mg/L, boundary inflow
+concentration) are additive and can be superposed.
+
+### 1.2 Numerical diffusion
+
+With first-order upwind transport
 (`f_scalar_scheme = 1`) the numerical diffusion is large: longitudinally
 $`D \approx u\,\Delta x\,(1 - Cr)/2`$
 (with the shallow-water dt, Cr = uΔt/Δx is 0.1–0.2, so 0.8–0.9 times
@@ -51,11 +62,12 @@ through the outlet, and 0.93 times laterally).
 The default `f_scalar_scheme = 3` (link-wise MUSCL; [Advection](advection.md)
 §7) reduces this to 1/5–1/14 longitudinally and 1/14 laterally; where the
 arrival time or the peak of a concentration front still matters, refine the
-grid. Integrated quantities are unaffected. A groundwater mass pool $`c_g`$
-(geometric-area basis), a surface buildup pool $`B`$ (g/m²), reservoir
-pools and retention-pond pools exchange with the surface water. All
-sources (point g/s, areal and distributed kg/ha/day, rain concentration
-mg/L, boundary inflow concentration) are additive and can be superposed.
+grid. Integrated quantities are unaffected. How this compares with the
+guide values of the horizontal mixing coefficient is shown in
+[Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff).
+
+### 1.3 Boundaries with the outside (sea cells, open edges, water-level cells)
+
 The sea cells of the sea mask (fn_sw) hold no mass (a sea area with the
 initial concentration is zeroed and no load is put into sea cells; a point
 or area source whose cells include a sea cell stops the run at
@@ -105,7 +117,9 @@ pesticide properties database[^wauchope92].
 
 ## 3. Settling
 
-**Single phase (wq_vs).** The whole substance in the surface water settles
+### 3.1 Single-phase settling (wq_vs)
+
+The whole substance in the surface water settles
 at the speed $`v_s`$:
 
 ```math
@@ -119,7 +133,9 @@ counted in the ledger column `settle_g`. Representative values of particles
 follow Stokes' law $`v_s = (\rho_s - \rho)g d^2/(18\mu)`$ (clay 2 µm
 0.3 m/day, silt 10 µm 8 m/day).
 
-**Kd two-phase partitioning (wq_kd).** The dissolved fraction is computed
+### 3.2 Kd two-phase partitioning (wq_kd)
+
+The dissolved fraction is computed
 every step from the mass concentration of the suspended sediment
 (`f_suspend`) $`C_{ss} = \rho_s h_s/v_h`$ (kg/m³; $`\rho_s = (1 + s)\rho_w`$
 with $`s`$ = `fluv_sgrav`) and the partition
@@ -138,7 +154,7 @@ water, and the ratio of the phases is set again every step from the suspended
 sediment in place), the minimal configuration. The transport of suspended
 sediment by waves and secondary flow and the horizontal mixing do not act on
 the other phase. The phases separate horizontally only at structures and
-withdrawals (which carry the dissolved part only; §6) and in the two-way inflow
+withdrawals (which carry the dissolved part only; §6.3) and in the two-way inflow
 of paddy-field storage (the particulate part drops onto the field surface);
 capture by dams and lakes, absorption by ponds and pumps drawing from a pond
 move the full amount, including the particulate part. $`f_d`$ is 1 in cells
@@ -158,9 +174,19 @@ particulate/dissolved ratio of the catchment is the reliable way.
 
 ![Dissolved fraction of the Kd partitioning and surface buildup/washoff](../../figs/wq_models_en.svg)
 
+**Figure 1:** (a) The dissolved fraction $`f_d`$ of Kd two-phase partitioning against the
+concentration of suspended sediment (guide values of $`K_d`$ for Zn, Cs and Pb). The richer the
+suspended sediment, the larger the particulate share $`1 - f_d`$ that settles with it. (b) An
+example of surface buildup and washoff over time (5 dry days → 1 day of rain → 2 dry days; §5).
+During rain washoff outpaces buildup and the pool falls; buildup continues during rain, so the
+cumulative washoff can exceed the pool before the rain. Both are curves of the formulas, not model
+output.
+
 ## 4. Infiltration and transport through groundwater
 
-**Accompanying infiltration (f_wq_infil = 1).** The infiltrated amount
+### 4.1 Accompanying infiltration (f_wq_infil = 1)
+
+The infiltrated amount
 $`f_x`$ of the groundwater model carries the column mass at the same rate
 (the dissolved part $`f_d`$ only when Kd is active):
 
@@ -169,8 +195,9 @@ $`f_x`$ of the groundwater model carries the column mass at the same rate
 \qquad c_g \mathrel{+}= -\Delta c_q\,g_v\,w
 ```
 
-**Underground transport and seepage (automatic with f_gwlateral = 1).** The
-mass flux, the upwind volumetric concentration times the lateral
+### 4.2 Underground transport and seepage (automatic with f_gwlateral = 1)
+
+The mass flux, the upwind volumetric concentration times the lateral
 groundwater flux $`q`$, is carried together with the water, and the
 exfiltration $`f_s`$ of the saturation excess returns mass to the surface
 at the same rate. The retardation factor $`R`$ (`wq_rg`) lumps the delay by
@@ -193,7 +220,7 @@ $`\rho_b`$ in kg/m³ use $`K_d`$ in m³/kg). Decay also acts on the groundwater
 pool. With $`R > 1`$, $`c_g/h_g`$ includes the sorbed part, and the
 concentration that moves with the water is $`c_g/(R\,h_g)`$. Only the
 lateral flow and the saturation-excess seepage of layer 1 and pumping from
-layer 1 (out of the system in the same form as seepage; §6) carry mass;
+layer 1 (out of the system in the same form as seepage; §6.3) carry mass;
 percolation into the weathered bedrock layer and wells in layer 2,
 infiltration water into the conduit layer and leakage from the conduits into
 layer 1, the exchange between dams/lakes and groundwater, the exchange with
@@ -201,7 +228,7 @@ the sea in the subsurface saltwater zone of the fresh-salt two-layer model,
 and the seepage and retained water taken in by landform change move water
 only (the layer-1 concentration becomes apparently higher or lower, and the
 return water through layer 2 or the conduits is clean water;
-[transport through groundwater in the chapter](wq.md#transport-through-groundwater-infiltration--lateral-flow--seepage)).
+[Figure 4 of the chapter](wq.md#paths-that-carry-matter-and-paths-that-do-not)).
 The substance entering by infiltration joins the groundwater pool after the
 lateral flow and pumping of the same step (a lag of one step; of the order of
 1e-4 relative).
@@ -215,7 +242,7 @@ Accumulation on the surface and rain washoff represent mechanistically the
 nonlinear load–discharge relation and the first flush (the same framework
 as the buildup–washoff of the urban drainage model SWMM[^rossman15]).
 Buildup proceeds every step regardless of weather and ponding, and during
-rain it acts together with washoff.
+rain it acts together with washoff (Figure 1 (b)).
 
 ```math
 \frac{dB}{dt} = r\left(1 - \frac{B}{B_{\max}}\right)
@@ -242,9 +269,11 @@ otherwise the run stops at initialization. A deposition
 map of radionuclides is represented as "rate 0 + initial pool `fn_wq_bd0` +
 washoff + decay".
 
-## 6. Reservoirs, ponds and sewer surcharge
+## 6. Reservoirs, ponds, sewer surcharge, structures and withdrawals
 
-**Reservoirs (completely mixed).** The mass $`M`$ captured by a dam or lake
+### 6.1 Reservoirs and ponds (full mixing)
+
+The mass $`M`$ captured by a dam or lake
 of the [structures](structure.md) enters a completely mixed pool of volume
 $`V`$ and the released water (spill included) carries the concentration
 $`M/V`$. Settling inside the pool is not implemented. Mass entering a
@@ -260,13 +289,17 @@ particulate part, enters. Verification:
 preservation of a uniform concentration; the values of the analytical
 solution are kept by agreement with the reference results).
 
-**Sewer surcharge (wq_gwc_conc).** The surcharge and land-side outfall
+### 6.2 Sewer surcharge (wq_gwc_conc)
+
+The surcharge and land-side outfall
 discharge $`q_{out}`$ of the
 [conduit continuum layer](gwflow_models.md#6-conduit-continuum-layer-f_gwconduit--1)
 is multiplied by a fixed concentration $`C_{sew}`$ and the load
 $`q_{out}C_{sew}`$ is injected on the surface: a **supply-side fixed
 concentration approximation** that does not solve the budget or the
-dilution inside the pipes. Loads swallowed by inlets are removed to the
+dilution inside the pipes
+([Figure 5 of the chapter](wq.md#sanitary-risk-of-sewer-surcharge-with-the-conduit-continuum-layer)).
+Loads swallowed by inlets are removed to the
 sewer side with `f_wq_gwc_in = 1` (ledger `to_gwc_g`; with 0 the substance
 stays on the surface). The discharge of pumps drawing from the conduits
 (`f_pump_src = 1`) enters at the same concentration (ledger `in_gwc_g`), and
@@ -287,7 +320,9 @@ that "unsuitable". Verification:
 [test/sewer_wq](../../../test/sewer_wq/en/README.md) (a regression that
 checks agreement with the reference results).
 
-**Structures and withdrawals (proportional transfer).** When a pump, culvert
+### 6.3 Structures and withdrawals (proportional transfer)
+
+When a pump, culvert
 or diversion of [structures](structure.md) or the sink of an internal source
 takes $`\Delta h`$ from a cell with depth $`h`$, the same fraction of the
 column mass (only the dissolved part $`f_d`$ with Kd) is taken out, and that
@@ -324,6 +359,8 @@ of the concentration, integrated over the depth, is added to the advection.
  = \nabla\!\cdot\left(D\,v_h\,\nabla C\right)
 ```
 
+### 7.1 Discretization and stability condition
+
 The discretization uses the same 8-neighbour links as the advection: the flux of link $`k`$
 (passing width $`l_k`$, centre distance $`\Delta r_k`$) is
 $`D\,h_e\,(C_i - C_n)\,l_k/\Delta r_k`$. The interface depth $`h_e`$ is the shallower of the
@@ -357,6 +394,8 @@ The shape of a cell with a cross-section shape enters only through the face dept
 rectangular-equivalent depth). Mixing also acts towards water-level cells (water outside the
 system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
 
+### 7.2 Guide values of the mixing coefficient
+
 $`D`$ is a calibrated quantity that represents the mixing by wind, eddies, secondary flow and
 the non-uniformity of the velocity with one coefficient. As a guide, transverse mixing in
 rivers is $`\varepsilon_t \approx 0.15\,h\,u_*`$ (straight channels) to $`0.6\,h\,u_*`$ (gently
@@ -364,14 +403,20 @@ meandering natural rivers, ±50 %; $`u_*`$ is the shear velocity)[^fischer79], a
 lakes and the sea grows with the size of the patch $`\ell`$: the empirical law compiled from dye
 diffusion experiments, $`K_a = 0.0103\,\ell^{1.15}`$ (cm²/s, $`\ell`$ in cm)[^okubo71], gives
 about 0.6 m²/s at 1 km, 8 m²/s at 10 km and 100 m²/s at 100 km. Values smaller than the
-numerical diffusion (§1) have no effect. Wind-driven currents and density-driven circulation
-are not solved, so the speed at which a whole lake mixes is set by the choice of $`D`$.
+numerical diffusion (§1.2) have no effect
+([Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff)). Wind-driven currents and
+density-driven circulation are not solved, so the speed at which a whole lake mixes is set by
+the choice of $`D`$.
 
 ## 8. Concentration by evaporation, precipitation and dissolution
 
 Evapotranspiration removes water only (from the surface water, ponds and groundwater alike).
 The substance stays, so the concentration of a water column of depth $`h`$ rises as
-$`C = c_q/h`$. With `wq_csat` (solubility $`C_s`$), the following is done cell by cell every
+$`C = c_q/h`$ ([Figure 3 of the chapter](wq.md#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis)).
+
+### 8.1 Precipitation and dissolution
+
+With `wq_csat` (solubility $`C_s`$), the following is done cell by cell every
 step (the precipitate is kept in the surface buildup pool $`B`$).
 
 ```math
@@ -398,6 +443,8 @@ the same step in unsaturated water). The substance of a thin water film at or be
 depth moves to the precipitate, so with `wq_kdis` the release is delayed in cells at the wet-dry
 edge.
 
+### 8.2 Dissolution by infiltrating water
+
 Water soaking into the ground dissolves, on its way through the precipitate, as much as the
 room up to saturation allows and carries it to the subsurface mass pool (when a groundwater
 model that counts the infiltration is used).
@@ -411,6 +458,8 @@ water (the surface water before the infiltration; 0 for rain soaking into dry gr
 Underground, the concentration that moves with the water (lateral flow, seepage and well
 pumping; §4) is $`\min(c_g/h_g,\ C_s)`$ (the part above the solubility, left when evaporation
 removed water only, stays in the soil).
+
+### 8.3 Simplifications and representative solubilities
 
 Judging precipitation only by comparing the concentration of the water column with the
 solubility, using the limit depth to judge drying up, and assuming that infiltrating water
