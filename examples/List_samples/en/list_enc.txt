@@ -261,6 +261,19 @@
                             !   the bed beside or below the inflow moves and
                             !   for narrow inflows (users_guide/advection.md
                             !   section 4.4)
+  !f_front_velocity = 0     ! velocity of the edges of a front advancing onto
+                            !   a dry bed (only one of the two cells below
+                            !   dd) (0: the edge velocity of the previous
+                            !   step and the advective term = default,
+                            !   1: start from the velocity of the wet cell
+                            !   projected onto the edge direction, without
+                            !   the advective term). 1 reduces the lag of
+                            !   fronts advancing onto a dry bed and its
+                            !   dependence on the grid direction (a lag
+                            !   remains; test/dryfront). Needs
+                            !   f_advection_scheme = 2 or 3 and
+                            !   f_govequation = 0 (users_guide/encgrid.md
+                            !   section 5.3)
   !p_adv_upwind_index = 0.5 ! upwinding index of the advection term (0-1.
                             !   0: central difference, 1: first-order upwind)
   !p_adv_donor_eps = 0.1    ! threshold eps of f_advection_donor = 3 or 4

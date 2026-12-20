@@ -1,0 +1,45 @@
+!======================================================================
+! test/dryfront: 乾いた水平な床のダム崩壊(格子の軸に沿う水路。f_front_velocity = 1(前縁のエッジは濡れた側のセルの流速から始める))
+!   水深 0.2 m の静水を t = 0 に放す。地盤は水平(z = 0)、摩擦なし(n = 0)、格子 1 cm。
+!   幅 20 セル(0.2 m)の水路。x = -2〜4 m(600 列)、ダムは x = 0(列 200 と 201 の境)。側壁は領域の端
+!   (既定の不透過の壁)。t = 0.5・1 s の水深と流速を Ritter の解と比べる(Check_dryfront.py)
+!   入力(data_axis/)は make_init.py が作る
+!======================================================================
+&list_sysparam
+  dt = 0.002                ! 時間刻み (s)。Cn_max は 0.5 前後
+  t0 = 0
+  tt = 1
+  dt_disp = 0.25
+  dt_file = 0.25            ! 分布の出力の間隔 (s)。H0001 = 0.25 s、H0002 = 0.5 s ...
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_boundary = '-'
+  dir_data = 'data_axis'
+  dir_result = 'result_axis_fv1'
+  dir_save = 'save_axis_fv1'
+  f_state_save = 1          ! 逐次と MPI の結果のバイト比較(Run_MPI.sh)に使う
+  f_output_mode = 2         ! bil(float32)。Check_dryfront.py が読む
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+/
+
+&list_enc
+  f_front_velocity = 1      ! ほかの項目は既定値
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'hinit.txt'    ! 初期水深(貯水 0.2 m、ほかは 0)
+/
+
+&list_geoinfo
+  nx = 600
+  ny = 20
+  dx = 0.01
+  dy = 0.01
+  f_ztype = 0               ! 地盤高は一様な z0 = 0
+  f_rntype = 0
+  rn0 = 0                   ! 摩擦なし
+/

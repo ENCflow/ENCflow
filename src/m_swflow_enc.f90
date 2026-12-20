@@ -99,6 +99,8 @@ module m_swflow_enc
     integer :: f_adaptive_runge != 1           ! 適応的ルンゲクッタ
     integer :: f_time_center = 0              ! 時間中心 (0: なし, 1: 移流項と連続式のエッジ水深を半ステップ先の値に
                                             !   する。§166)
+    integer :: f_front_velocity = 0           ! 乾いた床へ進む前縁のエッジの流速 (0: 従来, 1: 前ステップのエッジ流速と
+                                            !   移流項の代わりに、濡れた側のセルの流速の射影を使う。calc_kth_momentum。§192)
     integer :: f_friction_fastmath != 0        ! 摩擦項計算の高速化
     type(t_ffactor) :: ff                     ! 摩擦項の係数 1/h^(4/3) の状態(べき指数と表。m_ffactor。init が設定)
     integer :: f_advection_scheme             ! 移流項のスキーム (1: セル中心勾配 v1,
@@ -1192,6 +1194,25 @@ subroutine m_swflow_enc_init(p, g, b, s)
     case default
       call par_stop("list_enc: f_time_center must be 0(none) or 1(time-centered advective terms " // &
                     "and edge depths)")
+  end select
+  ! 乾いた床へ進む前縁のエッジの流速(§192)。運動量保存形の移流項の、前縁のエッジの検査体積の扱いを置き換えるもの
+  ! なので、スキーム 2・3 と、移流項のある基礎式(f_govequation = 0)でだけ受ける
+  opt%f_front_velocity = list%f_front_velocity
+  select case (opt%f_front_velocity)
+    case (0)      ! ほかのエッジと同じ(既定)
+    case (1)
+      if (opt%f_advection_scheme < 2) then
+        call par_stop("list_enc: f_front_velocity = 1 requires f_advection_scheme = 2 or 3")
+      end if
+      if (p%f_govequation /= 0) then
+        call par_stop("list_enc: f_front_velocity = 1 requires the dynamic wave equation " // &
+                      "(f_govequation = 0)")
+      end if
+      call par_info("swflow_enc: f_front_velocity = 1 (edges with one dry side start from the wet " // &
+                    "cell velocity, without the advective term)")
+    case default
+      call par_stop("list_enc: f_front_velocity must be 0(same as other edges) or 1(wet cell velocity " // &
+                    "at edges with one dry side)")
   end select
   opt%f_rivermouth_drop = list%f_rivermouth_drop
   opt%f_diffusion_term = list%f_diffusion_term
@@ -3045,6 +3066,21 @@ subroutine calc_kth_momentum(p, g, s, sx, i, j, k, have_exflux, have_runge, have
     tae = adv_edge(s, sx, i, j, k, in, jn, ie, je)
     if (chn%adv_drop_rw) then
       if (g%rw(i,j) > 0 .or. g%rw(in,jn) > 0) tae = 0
+    end if
+    ! 乾いた床へ進む前縁のエッジ(片側のセルだけ dd 未満。f_front_velocity = 1。§192): 前ステップのエッジ流速と
+    !   移流項の代わりに、濡れた側(送り手)のセルの流速(時刻 n。ステップの頭に幅 2 で交換済み)を辺の向きへ
+    !   射影した値から始め、圧力・摩擦などの項だけで更新する。運動量保存形の移流は、前縁のエッジの検査体積へ
+    !   入る流束の一部を、それ自身が前縁にある連結から取るので、斜めのエッジは前縁で軸のエッジの半分ほどしか
+    !   加速しない(§192.1)。濡れた側のセルの流速は、前縁へ運ばれてくる水の速さの近似(ENCflow 独自の簡略化)
+    if (opt%f_front_velocity > 0) then
+      if ((s%h(i,j) < p%dd) .neqv. (s%h(in,jn) < p%dd)) then
+        if (s%h(i,j) >= p%dd) then
+          uve = s%u(i,j) * geo%n8x(k) + s%v(i,j) * geo%n8y(k)
+        else
+          uve = s%u(in,jn) * geo%n8x(k) + s%v(in,jn) * geo%n8y(k)
+        end if
+        tae = 0
+      end if
     end if
   else
     tae = 0

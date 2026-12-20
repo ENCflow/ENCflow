@@ -122,11 +122,11 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "5fe33a8cadb5a69718ace9875738356084261e6baeffd836910d47f4e41cdf25",
-      "target_sha256": "fb0d8b8f387b29bc44e25aa94b7de3a6468a3a88fab8d5d3f8ca319c9b6f13a9",
-      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §188) compared between the two files: same content, values and links, text translated)",
+      "source_sha256": "86ee5c4a942ed85b6c768dc70746465707a2dc4cc47e290a52c013e79093bc79",
+      "target_sha256": "845af9a96208175c32620b41fb34638fbcba15994150987fc819a14f8b514f5c",
+      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §192); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -293,9 +293,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "2e352febd6c48a3f67e81c4edc40119e8b6942e2f3cc48181a1c1d896921ac86",
-      "target_sha256": "e7c2374cc3102ba0ab06a0694860523de0f251dc372daa4a15ee215c8eb1eba5",
-      "reviewer": "Claude (Claude Code session; merging main into the vegetation-drag branch: checked by script that both files are the exact union of the two sides' recorded changes, and that main's added rows and notes sit in the same places in both languages)",
+      "source_sha256": "57a08320107f41a1e830fc5ad882a66849b9daa20948f13d469dec0ab19eb86d",
+      "target_sha256": "fa9dae17939088395885634f5c1e43cc79e46e44eeb6347b2163c875a3822d1e",
+      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §192); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -473,9 +473,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "1efb10ca7ce005b36b7c1a39f54c55269ffe038b9d933fda0890329904624231",
-      "target_sha256": "c3e42e5b9c0819067f8a638ab44811f5d6efe3869f04b4489db28d4ce75536bc",
-      "reviewer": "Claude (Claude Code session; merging main into the vegetation-drag branch: checked by script that both files are the exact union of the two sides' recorded changes, and that main's added rows and notes sit in the same places in both languages)",
+      "source_sha256": "b74404117e7f86b0fca32c707df21b11a7c4140104c91e0d63d034e4bee25a22",
+      "target_sha256": "844692b752b1b3024480dd65a1eef801a73317ca15dd9feecdc829db882d3a39",
+      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §192); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -572,9 +572,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "b99fe14f73f486b34e70e1c7cb1b12286f8d6c09867552487f4f8adc9ab6fec0",
-      "target_sha256": "92dd94dbb57ecb261b608d03d390130671c8a4109c06bcd8072cc511fec812d4",
-      "reviewer": "Claude (Claude Code session; checked the non-hydrostatic summary (breaking, restrictions, cost) and the margin/visc parameter rows against the Japanese source)",
+      "source_sha256": "c9572baf536b62e56c2c31de04fb8855a07643e4bf157b57be67f98723ca6fba",
+      "target_sha256": "c82788d8b25b561d45c4dd58b41618e9f6e05191e81f8dbc556019dbfbc9c05f",
+      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §192); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -743,11 +743,11 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "586bd5a5a721c1a15c67a240e98628c3ab380292e47ec97060dbab58a94cc6ff",
-      "target_sha256": "e1e9e513670d423785f1268419e68cb3169e2857c49abffc4452a4c72a14cf46",
-      "reviewer": "Claude (Claude Code session; comment of f_time_center only; values, identifiers and commented-out state unchanged)",
+      "source_sha256": "29ca8872e0d8db81c631bbc5c9bce208876b1560ba06e0badff4affde1a68fe5",
+      "target_sha256": "0e3b2aa2c3d155056ef4c06adf5da911d1fe525bcce60c1749325bba02faecbe",
+      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §192); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-06"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/List_samples/list_evap.txt",
@@ -5729,9 +5729,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "a6de7f47cf8d537e181d57c280c976c82a70bc1b5f1b9dc19c9dee6b21c5df5c",
-      "target_sha256": "5e5850a33cc318fc354542de6db42c0153dfba9461f7c26deebdd28bfadb9600",
-      "reviewer": "Claude (Claude Code session; merging main into the vegetation-drag branch: checked by script that both files are the exact union of the two sides' recorded changes, and that main's added rows and notes sit in the same places in both languages)",
+      "source_sha256": "ca8be66ed4a5bda4e814b44f881c2d58b54faca45a0e67c2a886ed37d3105ba3",
+      "target_sha256": "e9ffc59ac1f9995f5bc7ecb0a5cdc3110c87df52297187863d08e37cca5c19c1",
+      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §192); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -7039,6 +7039,42 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/dryfront/README.md",
+      "target": "test/dryfront/en/README.md",
+      "source_sha256": "0c14a78d7daa176adbeaa9eda729bc2c2f91747e3b3a21c107e946923dc1c828",
+      "target_sha256": "405ba75dbaa90d8cb77e458eba8553c565a332ec5e8f0c36d24cfbc465070e7e",
+      "reviewer": "Claude (Claude Code session; new English mirror written from the Japanese master in the same session; checked section by section: same headings, tables, formulas, figures, footnotes and numbers (counted by script), text translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "test/dryfront/figs/circle.webp",
+      "target": "test/dryfront/en/figs/circle.webp",
+      "source_sha256": "719183d999fcef7f7971b821d91c2747121c97eb8779133f390dca6eb649d588",
+      "target_sha256": "ab647765c32dcadb16daa62e8ba53189ac3f8cf4b9967b47c03d0f0a909ff93a",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same results and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "test/dryfront/figs/result.svg",
+      "target": "test/dryfront/en/figs/result.svg",
+      "source_sha256": "2f530b38807f9441545be0a397f8fb98fcb6e5db8c1faa5d0bc07ced23bd4e0a",
+      "target_sha256": "ce0ba5f2a15e83489fdc9c06394fa1b16a9a60902c68ebaa7c980a1d67b38fe7",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same results and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "test/dryfront/figs/setup.svg",
+      "target": "test/dryfront/en/figs/setup.svg",
+      "source_sha256": "31f12b3cad0f374c6e6d13f1b8060934a3c67e9334252cd97dbef99ff6e7a6e7",
+      "target_sha256": "effda923e88dd0d57ebdedea65de4cd315c3a2a6da60a99892a3b8808343dbc7",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same results and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/evapdry/README.md",
