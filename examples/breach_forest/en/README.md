@@ -31,8 +31,8 @@ houses (10 and 25 cm), with the houses represented by porosity and size.
   forest widens the flooded area beside the partition by 0.26 m and raises the depth at point a by 11.6 mm, while the
   computation gives 0.02 m and 0.9 mm. The sensitivity runs with 4 neighbours, a threshold depth of movement of
   1e-5 m, a 0.5 cm grid and other drag of the forest do not give them either. The computation with houses only
-  (Case 1) concentrates the flow too much on the gate axis and gives half the measured depth at point e (the
-  computation of the paper is close to the measurements).
+  (Case 1) concentrates the flow too much on the gate axis and gives half the measured depth at point e (60 %
+  on the 0.5 cm grid and with 4 neighbours; the computation of the paper is close to the measurements).
 - **The front advancing over the dry floor lags behind the measurements.** The tip on the centre line at 1.25–1.75 s is
   0.6–0.8 m behind the measured one, and the flooded area is 73–76 % of the measured one. In a one-dimensional dam
   break on a horizontal floor too, the front advances only two thirds of the way of the theoretical solution, and
@@ -178,10 +178,10 @@ make sens         # the 16 cases of the sensitivity and the coarse grids ("Sensi
 ```
 
 `make run` and `make sens` can compute cases side by side with `make -j`. On a 4-core computer, computing 2 cases at a
-time with 2 threads each (`OMP_NUM_THREADS=2 make -j2 run`), `make run` takes about 45 minutes. `make sens` takes about
-TODO hours in all: the 2 cases with other drag of the forest on the 1 cm grid 45 minutes, the 2 cases with 4 neighbours
-20 minutes, the 2 cases on the 0.5 cm grid (up to 10 s) TODO minutes, the 2 cases with `dd` = 1e-5 m (up to 10 s)
-about 15 minutes, and the 8 cases on the coarse grids less than a minute in all.
+time with 2 threads each (`OMP_NUM_THREADS=2 make -j2 run`), `make run` takes about 45 minutes. `make sens` takes
+a little over 3 hours in all: the 2 cases with other drag of the forest on the 1 cm grid 45 minutes, the 2 cases with
+4 neighbours 20 minutes, the 2 cases on the 0.5 cm grid (up to 10 s) 1 hour 50 minutes, the 2 cases with `dd` = 1e-5 m
+(up to 10 s) about 15 minutes, and the 8 cases on the coarse grids less than a minute in all.
 
 The results are written to `result_<case>/`, and the screen output to `Screen_<case>.log`. `plot_results.py` uses only
 the cases whose computation has finished for the figures and tables. `data_shigeeda/` is included in the example, so
@@ -329,7 +329,8 @@ the same depth.
 
 - **The lag does not change with a finer grid.** The computed front takes the form of a bore (depth 1.1 to 1.6 cm and
   velocity 1.6 to 1.9 m/s just behind the front) and does not become thinner and faster toward the tip as in theory
-  (velocity → $`2\sqrt{g h_0}`$ = 2.8 m/s).
+  (velocity → $`2\sqrt{g h_0}`$ = 2.8 m/s). In the two-dimensional computation of this example too, the tip at 1.25 s
+  on the 0.5 cm grid is only 0.02 m ahead of that on the 1 cm grid ("Sensitivity").
 - **It depends strongly on the weight of the diagonal edges `p_diagratio`.** With 4 neighbours (0), the front reaches
   about 90 % of the theory. The choices of the advection term, the cap of the edge depth for dry cells and the outflow
   reduction hardly change the front.
@@ -373,7 +374,7 @@ forest in Table 7.
 | Measured | 2.49 / 2.36 | −1.04 / −1.09 | 2.84 / 2.75 | 0.63 / 0.89 | 0.62 / 0.74 |
 | Reference | 1.80 / 1.67 | −0.99 / −0.98 | 2.13 / 2.05 | 0.63 / 0.65 | 0.90 / 1.00 |
 | 4 neighbours | 2.13 / 1.97 | −0.98 / −1.00 | 2.41 / 2.30 | 0.54 / 0.56 | 0.80 / 0.85 |
-| Grid 0.5 cm | TODO | TODO | TODO | TODO | TODO |
+| Grid 0.5 cm | 1.82 / 1.69 | −1.01 / −1.01 | 2.14 / 2.05 | 0.56 / 0.57 | 0.90 / 1.00 |
 | `dd` = 1e-5 m | 1.97 / 1.87 | −1.00 / −1.02 | 2.39 / 2.34 | 0.80 / 0.80 | 0.80 / 0.85 |
 
 Table 6 Sensitivity of the errors at the measuring points (2 to 10 s; RMSE / bias of computed − measured; the depth
@@ -387,8 +388,8 @@ over the 5 points and the velocity over the 4 points)
 | C_D·a doubled | Case 2 | 4.7 / −0.5 | 0.11 / −0.07 | 0.19 / +0.14 | 3.4 / +3.1 |
 | 4 neighbours | Case 1 | 5.3 / +0.2 | 0.08 / +0.04 | 0.12 / +0.06 | 8.7 / −7.5 |
 | 4 neighbours | Case 2 | 3.9 / +0.1 | 0.10 / +0.01 | 0.14 / +0.08 | 3.3 / +2.9 |
-| Grid 0.5 cm | Case 1 | TODO | TODO | TODO | TODO |
-| Grid 0.5 cm | Case 2 | TODO | TODO | TODO | TODO |
+| Grid 0.5 cm | Case 1 | 5.3 / −0.8 | 0.10 / +0.05 | 0.12 / +0.05 | 9.8 / −8.3 |
+| Grid 0.5 cm | Case 2 | 4.3 / −0.6 | 0.10 / +0.01 | 0.14 / +0.08 | 3.4 / +3.0 |
 | `dd` = 1e-5 m | Case 1 | 6.2 / −1.0 | 0.09 / +0.06 | 0.15 / +0.08 | 11.6 / −11.1 |
 | `dd` = 1e-5 m | Case 2 | 4.2 / −0.5 | 0.10 / +0.01 | 0.16 / +0.09 | 4.0 / +2.4 |
 
@@ -397,13 +398,13 @@ reference Case 1.
 
 | Item | Measured | Reference | C_D = 1.0 | C_D·a doubled | 4 neighbours | Grid 0.5 cm | `dd` = 1e-5 m |
 |---|---|---|---|---|---|---|---|
-| Tip 1.25 s (m) | −0.126 | −0.130 | −0.100 | −0.220 | −0.160 | TODO | −0.100 |
-| Area 1.25 s (m²) | −0.097 | −0.078 | −0.063 | −0.131 | −0.116 | TODO | −0.055 |
-| Side width 1.25 s (m) | +0.257 | +0.020 | +0.020 | +0.000 | +0.020 | TODO | +0.000 |
-| Depth at point a (mm) | +11.6 | +0.9 | +0.9 | +0.4 | +0.6 | TODO | +0.9 |
-| u at point a (m/s) | −0.204 | −0.183 | −0.149 | −0.289 | −0.180 | TODO | −0.183 |
-| v at point e (m/s) | −0.123 | −0.100 | −0.090 | −0.068 | −0.059 | TODO | −0.098 |
-| Depth at point b (mm) | −3.7 | −4.8 | −4.1 | −7.3 | −4.4 | TODO | −4.8 |
+| Tip 1.25 s (m) | −0.126 | −0.130 | −0.100 | −0.220 | −0.160 | −0.130 | −0.100 |
+| Area 1.25 s (m²) | −0.097 | −0.078 | −0.063 | −0.131 | −0.116 | −0.090 | −0.055 |
+| Side width 1.25 s (m) | +0.257 | +0.020 | +0.020 | +0.000 | +0.020 | +0.015 | +0.000 |
+| Depth at point a (mm) | +11.6 | +0.9 | +0.9 | +0.4 | +0.6 | +1.0 | +0.9 |
+| u at point a (m/s) | −0.204 | −0.183 | −0.149 | −0.289 | −0.180 | −0.188 | −0.183 |
+| v at point e (m/s) | −0.123 | −0.100 | −0.090 | −0.068 | −0.059 | −0.077 | −0.098 |
+| Depth at point b (mm) | −3.7 | −4.8 | −4.1 | −7.3 | −4.4 | −3.8 | −4.8 |
 
 - **The effect of the forest grows with C_D·a.** With the value for a single cylinder, C_D = 1.0 (C_D·a 0.78 times
   the reference), the delay of the tip, the decrease of the velocity at point a and the decrease of the depth at
@@ -422,7 +423,15 @@ reference Case 1.
   area becomes 84 to 85 % of the measured one, and the arrival at point b comes earlier. The error of the depth at
   point e with houses only (Case 1) also becomes smaller (RMSE 11.6 → 8.7 mm). The widening beside the partition and
   the rise of the depth at point a caused by the forest do not appear with 4 neighbours either.
-- TODO grid
+- **Refining the grid to 0.5 cm does not change the lag of the front.** The tip on the axis at 1.25 s is at 1.82 and
+  1.69 m (1.80 and 1.67 m in the reference), and the area and the arrival at point b are almost the same as in the
+  reference (as in the one-dimensional computation in "Lag of the front"). The depth at point e with houses only
+  (Case 1) rises to about 60 % of the measurement as an average over 2 to 10 s (11.1 mm; reference 8.2 mm, measured
+  19.3 mm), about the same as with 4 neighbours. Of the effects of the forest, the delay of the tip and the decrease
+  of the velocity at point a are almost the same as in the reference, the decreases of the area (0.090 m²) and of the
+  depth at point b (3.8 mm) come closer to the measurement (0.097 m² and 3.7 mm), and the increase of the southward
+  velocity at point e (0.08 m/s) moves away from the measurement (0.12 m/s). The widening beside the partition and
+  the rise of the depth at point a do not appear.
 - **Setting `dd` to 1e-5 m, the threshold of the paper, advances the tip by 0.17 to 0.20 m** (0.49 to 0.52 m behind the
   measurement at 1.25 s). Thin water less than 1 mm deep spreads beside the partition, and the side width becomes
   0.80 m in both cases (measured 0.63 and 0.89 m). No difference in the side width due to the forest appears. The point
@@ -555,8 +564,9 @@ houses; point values are averages over 2 to 10 s)
   surface and the wake around each cylinder and the detailed shape of the water surface at the front edge of the forest
   are not represented.
 - **The computation with houses only (Case 1) gathers the flow too much on the axis of the gate.** As an average over
-  2 to 10 s, the depth at the southern point e is half the measurement. The cause is not known. The computation of the
-  paper gives a depth at point e close to the measurement.
+  2 to 10 s, the depth at the southern point e is half the measurement (60 % on the 0.5 cm grid and with
+  4 neighbours). The cause is not known. The computation of the paper gives a depth at point e close to the
+  measurement.
 - **The southward velocities at points e and d come out weak in both cases** (by 0.24 to 0.28 m/s at point e and by
   0.09 m/s at point d).
 - **On coarse grids that do not resolve the houses, the effects of the forest away from it and the flow just outside the

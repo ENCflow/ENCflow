@@ -1551,6 +1551,15 @@
       "reviewed_on": "2026-11-23"
     },
     {
+      "source": "examples/breach_forest/README.md",
+      "target": "examples/breach_forest/en/README.md",
+      "source_sha256": "1f7b83ae58d34117b72bb4b1b5d670c7ac89f7330f5c6b5c0bbb80941a6ce038",
+      "target_sha256": "1057e33f94267309e3c6c24c288ba353b4e2aeee91c7573edaf48b93b2c1c818",
+      "reviewer": "Claude (Claude Code session; the whole page compared block by block (258 paragraphs, list items and table rows) for meaning, and the numbers of every block checked by script)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
       "source": "examples/bridge_wood_jam/README.md",
       "target": "examples/bridge_wood_jam/en/README.md",
       "source_sha256": "a6f87e683d3210f107e5e8d5f5b0c8399e61097e1226a510362e7e2788d77013",
