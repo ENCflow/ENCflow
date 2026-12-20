@@ -210,6 +210,10 @@ object 部に `~grid<k>` を付けます(`surface_water~grid1__depth` = 格子 1
 - 比 3・5 の双方向ネストで界面を横切る波の検証例は [examples/nest_reflect](../../examples/nest_reflect/)
   (一様細格子との比較。水位・誤差・一方向の帯と Flather・非静水圧の帯の
   図は同 README)。[test/nest_identity](../../test/nest_identity/) の README に恒等ケースの一覧があります。
+- 界面を確かめたのは、平らな底の閉じた水域を波が 1 つ通る場合だけです。界面に地形の段差や乾湿の境が
+  掛かる場合、界面を通る流れが続く場合、比 5 を超える構成、双方向と Flather 放射の併用は確かめて
+  いません(examples/nest_reflect の
+  [この例題で確かめていないこと・精度の限界](../../examples/nest_reflect/README.md#この例題で確かめていないこと精度の限界))。
 
 ## 検証・例題
 

@@ -419,11 +419,11 @@
     {
       "source": "docs/users_guide/nest.md",
       "target": "docs/en/users_guide/nest.md",
-      "source_sha256": "2c45ca85318c4806c3ce65b0e64a5f66274bcf7b9feb4023193c3345286d43ef",
-      "target_sha256": "c8a7930fdc95e3a2e160f20ef6054768e4d62a39b695ce3679c73b90a68e6889",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "a1e3ac50822170cf4d740e4600b75decd85cd91d8757b0f905ad4b55084ca408",
+      "target_sha256": "2eb633652b676c2c47c3c6d2e5eb4dfbadd0d5664ed531fedb2125350c9347e0",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/nest_models.md",
