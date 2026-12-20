@@ -617,11 +617,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "7901524e26f82b0ec3abea3a3f311b95864ae22a2a82a1bab3ea31f8f2dbf7b2",
-      "target_sha256": "eb71b6ac7aa35daa860928409190176b9a29054477c17fefdaeab18fcbf00686",
-      "reviewer": "Claude (Claude Code session; rows and key points for examples/sediment_bypass added to both languages and compared)",
+      "source_sha256": "a8813a00ec658a84c9399df21054be38aada69c7f94469e474fe79e2ff8ac82b",
+      "target_sha256": "175305b0c7f0b9bd33f1fcc99be8789a9d748364cfa1595f99a6e1b6a5db7904",
+      "reviewer": "Claude (Claude Code session; row and key points for new volcanic islands lost to waves (uc-volcanic-island) added to both languages and compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/user_routines.md",

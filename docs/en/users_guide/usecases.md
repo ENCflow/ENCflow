@@ -895,6 +895,7 @@ in Part I of the user's guide.
 | [Eruption columns and ash dispersal](#uc-tephra) | Not supported | — |
 | [Pyroclastic surges (dilute flows)](#uc-pyroclastic-surge) | Not supported | — |
 | [Interaction of lava and water (such as phreatic explosions)](#uc-lava-water) | Not supported | — |
+| [Formation of new islands by submarine volcanoes and their loss to waves](#uc-volcanic-island) | Not supported | — |
 
 **Key points**
 
@@ -940,6 +941,17 @@ in Part I of the user's guide.
 <a id="uc-lava-water"></a>**Interaction of lava and water (such as phreatic explosions)**
 - Not planned. Heat exchange between lava and water is not solved.
 - What can be done now: rain and floods over solidified lava in the same run ([lava flows](#uc-lava)).
+
+<a id="uc-volcanic-island"></a>**Formation of new islands by submarine volcanoes and their loss to waves (islands of pumice and other clastics)**
+- Not planned. There is no supply that deposits clastics from an eruption (submarine eruptions, fallout, pyroclastic flows
+  entering the sea), and waves do not erode steep slopes or cliffs (prescribed bed motion moves z but does not change the
+  erodible soil depth sd).
+- What can be done now: add the island deposits to z and sd in preprocessing (uplift by prescribed bed motion), and estimate
+  how the island is eroded as a beach with wave-driven sediment transport f_wfsed, swash-zone transport f_wfswash, cliff
+  collapse f_rockfall and angle-of-repose collapse f_repose ([longshore transport, beach erosion and recovery](#uc-coastal-sediment)).
+- Limits: the formulas for transport by waves are based on observations of sandy beaches gentler than a slope of 1/30, and the
+  steep slopes of a volcanic island are outside them. Only one representative grain size works with waves, and the fining of
+  pumice by abrasion, floating pumice (pumice rafts) and the consolidation of deposits are not represented.
 
 ## Snow and ice
 
