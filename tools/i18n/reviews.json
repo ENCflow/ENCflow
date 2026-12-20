@@ -527,8 +527,8 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "7ff1187ad4af847f3f07d37ce44ce7ac61721aa9b4fe7350b049615135a502cc",
-      "target_sha256": "4fdb0816909b9c62a75d2ede1ce334287c22d2c1a497f6c06223f3f56a7996d7",
+      "source_sha256": "832e102f28c14804aef00663dbb3162397d6c2a4d0211a9157e96d16a8225db0",
+      "target_sha256": "94eb5ca37e0d51bd260ef4c8d98e1ae754e86e3244cdc8790ed57095610890c4",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -3371,8 +3371,8 @@
     {
       "source": "examples/mesa/README.md",
       "target": "examples/mesa/en/README.md",
-      "source_sha256": "cde8b934c60aefc55f2092eabe95d99d1ab012e27d79110ce90803fce7a07bc8",
-      "target_sha256": "2a8f7933bcf5ef84ce309c0ce13a73e3f603e4d1ad58de5f5a3b7e313c3057e2",
+      "source_sha256": "85c27584bb7c63afe14d6b37e3a6424ebe9550c316fba4ed8a25af5f47437127",
+      "target_sha256": "5bb199703e5daec83f79d55e06993c4e645ff56b52b3313f8f024d61af870948",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -3407,11 +3407,11 @@
     {
       "source": "examples/mesa/figs/mechanism.png",
       "target": "examples/mesa/en/figs/mechanism.png",
-      "source_sha256": "3911ba19d37ecd1ddf9ee0082254116202fb53fb556f4c504acac6e46512d090",
-      "target_sha256": "09d0b43cbdaa1c6d9e49ce6b71e2a5c13111cde76cc9cc4c3ef9cb1c0a2d6b56",
-      "reviewer": "Claude (Claude Code session; schematic and setup figure drawn by plot_setup.py from input files only, Japanese and English images compared side by side: same data and layout, labels translated; no model execution)",
+      "source_sha256": "ed0fc34b4069866f7afc3e8d9a972340407bc184f208efa008be469ac680bf4c",
+      "target_sha256": "9a93094d84fbeec767212750ec8dce018e6397c171c35c342f5cc934d9e1570e",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-02"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/mesa/figs/sections.png",
@@ -3443,29 +3443,29 @@
     {
       "source": "examples/mesa/figs/sections_face.png",
       "target": "examples/mesa/en/figs/sections_face.png",
-      "source_sha256": "58e6f42481230c88967c11611668600c5c6e053ebc306a30a7afa2bab6183012",
-      "target_sha256": "8761cc0d958503bcb809a06ed4fad599d2adc306b014f9df1c6d061fc7db9999",
-      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
+      "source_sha256": "a15db5ccecb7bc96c6d49fbd391b6a53fdcdfa8f63a7a6c465965805f07242a3",
+      "target_sha256": "56bde3dfa94c557a0f0735a6c64d05e3d1390913c45481d25dc041602b8443b6",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/mesa/figs/sections_face8.png",
       "target": "examples/mesa/en/figs/sections_face8.png",
-      "source_sha256": "340b7442637c5d7c5fa996515af96083fc1112d7c1a1ad7905bc13eb0a7994b9",
-      "target_sha256": "9492e269b0c3b6925836f474533c2d1d6bc6df0f7998708aa8c52a4fcf7e87c1",
-      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
+      "source_sha256": "9afc6b7ef428bc525312a94c8eda64582c7df4a51526d7d5346236f24c65d588",
+      "target_sha256": "4f0223efe99b98a61bcde8db6b66898c5c13bb84260a336d0604f1f133c189ea",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/mesa/figs/sections_rc.png",
       "target": "examples/mesa/en/figs/sections_rc.png",
-      "source_sha256": "10c4b8e1c865bc0994d2f94f72f90ddef0559bd22bc674e511a8c22374e3ce81",
-      "target_sha256": "8808757bec51b3dd1b36a4216e0073402b11d970338cfe0f288ce358acd4b374",
-      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
+      "source_sha256": "5be9c112bafd15db294313fadc8a297e6214b8ec32b04711f699c20c9dc57053",
+      "target_sha256": "daba59b1b202a1b795135c32233edbb9baf0fa2ef9ba8b2d48e15ac532f1c9be",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/mesa/figs/sections_rock.png",
@@ -3533,11 +3533,11 @@
     {
       "source": "examples/mesa/figs/talus_rc.png",
       "target": "examples/mesa/en/figs/talus_rc.png",
-      "source_sha256": "3c9322b1d530b1261cd9a8525055e9d02e47e1ff0258c3f3d6162b2eacf0dfce",
-      "target_sha256": "5c254fdc948bcf069b75f247389d1538196035940ee284459ba03e372e36015a",
-      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
+      "source_sha256": "eec5997653e91d36e2d9edf07cdd1a5e87a217be64f6f9d18ef9a5610455e0ad",
+      "target_sha256": "be03a1a28344ee96fa9011aa54257d890ca17009cf72b88435017418e940991d",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/mountain_valley/README.md",

@@ -61,7 +61,7 @@ faster and undercuts the cap rock, and the cap rock, having lost its support, fa
 forms talus that covers the foot. (b) A plateau shrinks to a mesa → butte → pinnacle and
 disappears. (c) Rules of rockfall and talus: a raster (grid) cannot hold overhangs, so collapse is
 approximated by rules on the heights of columns (cells) (from the left: drop to the neighbouring
-cell, drop to the lowest point within a window, protection of a face whose foot is covered by
+cell, drop to the lowest point within a disc, protection of a face whose foot is covered by
 talus, undercutting of a soft foot).
 
 | Real phenomenon | Mechanism in the model | Setting |
@@ -103,8 +103,8 @@ white noise ±0.5 m on the edge positions, fixed seed).
   $`h`$ = 1.5, $`c_b`$ = 32 m, ℓ = 2 m). Weak creep D = 3×10⁻⁷ m²/s is added (soil movement at the
   foot).
 - **Time**: dt = 2 s; the landform is updated every 2 s with morfac = 500. 48 hours = T_geo
-  8.6×10⁷ s. Z is written every 4 hours (T_geo 7.2×10⁶ s). About 8 to 9 minutes per case (11 to 13
-  minutes for the rc, face and uc series, which use the window; about 30 seconds for Δx = 4 m).
+  8.6×10⁷ s. Z is written every 4 hours (T_geo 7.2×10⁶ s). About 8 to 9 minutes per case (14 to 16
+  minutes for the rc, face and uc series, which use the window version; 30 to 40 seconds for Δx = 4 m).
 
 | Series | Cases (param_<name>.txt) | Content |
 |---|---|---|
@@ -113,7 +113,7 @@ white noise ±0.5 m on the edge positions, fixed seed).
 | Supplement 2: saturation of amplification | sat2 / sat | bench2 with spl_ksat = 0.2 / 0.05 (amplification capped at 7.4× / 2.6×) |
 | Supplement 3: collapse (step rule) | rock2 / rock4 / rock3 / rock5, rock | bench2 with collapse (drop to the neighbouring cell > H_c = 4 m). Talus erodibility 0.1 / 0.02 / 0.02 + κ_s 0.2 / 0.005 + κ_s 0.2; rock is 0.3 |
 | Supplement 3: Δx = 4 m | dx4 / dx4_rock / dx4_rock2 | the terrain of bench2 with Δx = 4 m. No collapse / H_c = 6 m, talus 0.1 / 0.01 |
-| Supplement 3: window version | rc / rc2, dx4_rc / dx4_rc2 | drop within a window (radius r_c = 8 m) > H_c = 15 m. Talus 0.1 / 0.01 + κ_s 0.2 (Δx = 1 m / 4 m) |
+| Supplement 3: window version | rc / rc2, dx4_rc / dx4_rc2 | drop within a disc (radius r_c = 8 m) > H_c = 15 m. Talus 0.1 / 0.01 + κ_s 0.2 (Δx = 1 m / 4 m) |
 | Supplement 3: support scheme | face / face2 / face3, face4 / face5 | rc2 with the support scheme (rf_fface = 0). Talus 0.01 / 0.1 / 0.3; face4 and face5 have H_c = 8 m, talus 0.01 / 0.1 |
 | Supplement 3: undercutting | uc / uc2 / uc3 | face with undercutting u_c = 0.5 m. Talus 0.1 / 0.3 / 1 |
 | Supplement 3: options for both | uc_cap / uc_slow | cap rock of uc2 made 7 m (z ≥ 13 m) / talus of uc at 0.03× and the run doubled (T_geo 1.7×10⁸ s) |
@@ -132,13 +132,13 @@ make sat                                     # supplement 2 (sat, sat2; also use
 python3 plot_results.py sat                  # figs/maps_sat.png, sections_sat.png
 make rock                                    # supplement 3, step rule (rock to rock5)
 python3 plot_results.py rock                 # figs/sections_rock.png (tables of rock and rock2: python3 plot_results.py rock4)
-make dx4                                     # supplement 3, Δx = 4 m (5 cases using z_dx4.txt; 30 s each)
+make dx4                                     # supplement 3, Δx = 4 m (5 cases using z_dx4.txt; 30 to 40 s each)
 python3 plot_results.py dx4                  # figs/sections_dx4.png, talus_dx4.png (tables of the window version: python3 plot_results.py dx4rc)
 make rc                                      # supplement 3, window version (rc, rc2)
 python3 plot_results.py rc                   # figs/sections_rc.png, talus_rc.png
 make face                                    # supplement 3, support scheme (face to face5)
 python3 plot_results.py face                 # figs/sections_face.png (sections_face8.png for H_c = 8 m: python3 plot_results.py face8)
-make uc                                      # supplement 3, undercutting and the options (uc to uc3, uc_cap; uc_slow about 24 min)
+make uc                                      # supplement 3, undercutting and the options (uc to uc3, uc_cap; uc_slow about 30 min)
 python3 plot_results.py uc                   # figs/sections_uc.png (sections_ucx.png for the options: python3 plot_results.py ucx)
 ```
 
@@ -342,10 +342,11 @@ compared with H_c·√2 = 8.5 m) and talus erodibility 0.1 / 0.01.
 
 ### Making the critical height independent of the grid spacing (window version rf_rc)
 
-A rule that measures the height of a free face as "the drop H_w within a window of radius r_c" (`rf_rc`;
-the drop to a cell farther than r_c is counted times r_c/distance) and moves the excess of H_w > H_c
-across edges steeper than the angle of repose of talus. H_c = 15 m and r_c = 8 m are given for both
-Δx = 1 m and 4 m, with talus erodibility 0.1 and 0.01 (+ κ_s = 0.2).
+A rule that measures the height of a free face as "the drop H_w within a disc of radius r_c" (`rf_rc`;
+the largest drop to the cells within the disc and to points on the circle of radius r_c, read by
+bilinear interpolation of the 4 surrounding cells; the default `rf_iso` = 2) and moves the excess of
+H_w > H_c across edges steeper than the angle of repose of talus. H_c = 15 m and r_c = 8 m are given
+for both Δx = 1 m and 4 m, with talus erodibility 0.1 and 0.01 (+ κ_s = 0.2).
 
 ![Sections with the window version](figs/sections_rc.png)
 
@@ -355,55 +356,59 @@ across edges steeper than the angle of repose of talus. H_c = 15 m and r_c = 8 m
 |---|---|---|---|---|---|---|---|---|
 | Δx = 1 m | bench2 | none | – | – | – | 65° / 73° / 73° | 77° / 71° / 71° | 3.3×10⁻⁷ |
 | Δx = 1 m | rock2 | step > 4 m | 0.1 | 772 | < 0.1 | 65° / 58° / 65° | 71° / 65° / 65° | 2.4×10⁻⁷ |
-| Δx = 1 m | rc | window 8 m, H_w > 15 m | 0.1 | 49617 | 316 | 52° / 52° / 47° | 77° / 77° / 77° | 2.1×10⁻⁷ |
-| Δx = 1 m | rc2 | same | 0.01, κ_s 0.2 | 11510 | 602 | 58° / 52° / 39° | 60° / 65° / 60° | 1.6×10⁻⁷ |
+| Δx = 1 m | rc | disc 8 m, H_w > 15 m | 0.1 | 48544 | 289 | 52° / 52° / 47° | 77° / 77° / 77° | 2.1×10⁻⁷ |
+| Δx = 1 m | rc2 | same | 0.01, κ_s 0.2 | 11741 | 558 | 58° / 52° / 52° | 60° / 65° / 65° | 1.3×10⁻⁷ |
 | Δx = 4 m | dx4 | none | – | – | – | 65° / 58° / 58° | 65° / 60° / 47° | 1.7×10⁻⁷ |
-| Δx = 4 m | dx4_rc | window 8 m, H_w > 15 m | 0.1 | 1908 | 83 | 65° / 52° / 52° | 51° / 51° / 47° | 1.7×10⁻⁷ |
-| Δx = 4 m | dx4_rc2 | same | 0.01, κ_s 0.2 | 1280 | 318 | 65° / 58° / 52° | 47° / 38° / 33° | 1.7×10⁻⁷ |
+| Δx = 4 m | dx4_rc | disc 8 m, H_w > 15 m | 0.1 | 1776 | 95 | 65° / 52° / 52° | 51° / 51° / 47° | 1.7×10⁻⁷ |
+| Δx = 4 m | dx4_rc2 | same | 0.01, κ_s 0.2 | 1379 | 349 | 65° / 58° / 52° | 47° / 38° / 33° | 1.7×10⁻⁷ |
 
 - **With the window version, collapse acts even with Δx = 1 m and rounds the edge of the cap rock into
   a shoulder.** The drop from the edge of the cap rock to the foot of the lower cliff (about 20 m)
-  exceeds 15 m within the window, so the edge cells keep collapsing (volume moved 50,000 m³, 60 times
-  that of the step rule), and the edge becomes a convex shoulder whose drop within the window stays
-  within 15 m (in the section 19 → 12 m over a horizontal 7 m, 43 to 45°; 60 to 65° without collapse).
+  exceeds 15 m within the disc, so the edge cells keep collapsing (volume moved 49,000 m³, 60 times
+  that of the step rule), and the edge becomes a convex shoulder whose drop within the disc stays
+  within 15 m (in the section 19 → 12 m over a horizontal 7 m, 44 to 46°; 60 to 65° without collapse).
   The lower cliff is kept at 76 to 80° by the amplification at the base of the cliff, and no step
   remains. The retreat is slower than without collapse (2.1×10⁻⁷ m/s).
 - **Talus remains only from the first collapse, around the outer edge of the plateau.** The debris of
   the initial 20 m face that collapses in the first 7×10⁶ s remains at the initial foot (39 to 42 m
   from the centre of the large plateau) as a ring up to 2 m thick; the debris of later collapses is
-  eroded at the foot and hardly remains in front of the lower cliff. The total talus (rc 316 m³, rc2
-  602 m³) is almost all this ring.
-- **In rc2 (talus 0.01 times + κ_s = 0.2), the outline of the cap rock becomes a star that bulges along
-  the grid axes** (red line in the talus figure = z = 17 m at the end). From about 4×10⁷ s on, collapse
-  continues in the x and y directions and the edge becomes a rounded shoulder 14 to 16 m wide that
-  shrinks slowly. In the diagonal directions collapse stops, and the edge becomes the same steep step as
-  without collapse (19 → 12 m over a horizontal 3 m) with a step below it (top of the hard bed, 7 to
-  8 m wide at 8.6×10⁷ s), which retreats fast (the radius of the cap rock at 8.6×10⁷ s is 22 m along
-  the axes and 13 m on the diagonals). Once the step widens to about r_c, the foot of the lower cliff
-  leaves the window seen from the edge and collapse stops, so the edge splits into two states, a
-  shoulder that keeps collapsing and a step where collapse has stopped, and whether the drop in the
-  window just reaches H_c decides which. The window measure keeps a direction difference of 1 to 2 %
-  on curved profiles such as a convex shoulder above a steep cliff (on this profile the axis directions
-  measure more; below 1 % on a planar slope), and that difference stops collapse on the diagonals. The
-  section (y = 50 m) passes through the shoulder along an axis, and the angles and the retreat rate in
-  the table average this difference over the azimuth.
-  Run with `rf_iso` = 2, the measure that limits the window to the disc of radius r_c (the default is 1;
-  a run that is not a Makefile target; developer.md sec. 176.11), the same set-up gives no star, and the
-  cap rock stays close to a circle (the radius of z = 17 m at 8.6×10⁷ s is 20.0 to 21.6 m in 13 of the 16
-  directions 22.5° apart). At one place in the northeast, however, collapse stops and the step retreats
-  fast, cutting in to a radius of 13.5 m, so the split into two states remains.
-- **With Δx = 4 m the window collapse acts only on the initial cliff.** The drop within the window
+  eroded at the foot and hardly remains in front of the lower cliff. The total talus (rc 289 m³, rc2
+  558 m³) is almost all this ring.
+- **In rc2 (talus 0.01 times + κ_s = 0.2), the edge splits into two states, a shoulder that keeps
+  collapsing and a step where collapse has stopped** (red line in the talus figure = z = 17 m at the
+  end). In most directions collapse continues, and the edge becomes a rounded shoulder (in the section
+  19 → 12 m over a horizontal 8 m, 42 to 43°) that shrinks slowly (the radius of z = 17 m at 8.6×10⁷ s,
+  measured from the centre of the large plateau in 16 directions 22.5° apart, is 20.1 to 21.7 m in 12
+  of them). From about 5×10⁷ s on, collapse stops on the diagonal at the upper right of the figure
+  (45°), and the edge becomes the same steep step as without collapse (19 → 12 m over a horizontal
+  3 m) with a step below it (top of the hard bed, 7 m wide at 8.6×10⁷ s), which retreats fast and
+  cuts in to a radius of 13.6 m by 8.6×10⁷ s. The diagonal at the upper left (135°) has also begun to
+  cut in, later (17.8 m). Once the step widens to about r_c, the foot of the lower cliff leaves the
+  disc seen from the edge and collapse stops, so whether the drop in the disc just reaches H_c decides
+  which state the edge takes. Even the disc measures the drop slightly smaller on the diagonals of a
+  profile where a steep cliff lies below the shoulder, because there it reads the height of the foot
+  of the cliff by interpolation (on an axisymmetric surface with this profile, about 1 % less than
+  along the axes at the edge where the drop is close to H_c; on the axes the points on the circle lie
+  on grid points and are not interpolated), and that difference stops collapse on the diagonals first
+  (the other two diagonals also have slightly smaller radii, 20.1 and 21.0 m). The section (y = 50 m)
+  passes through a shoulder that keeps collapsing, and the angles and the retreat rate in the table
+  are averaged over the azimuth. Run with `rf_iso` = 1, which measures the drops to the cells of a
+  square window scaled to the distance r_c (a run that is not a Makefile target; developer.md
+  sec. 176.11), the same set-up stops collapse on all four diagonals, and the outline of the cap rock
+  becomes a star that bulges along the grid axes (the radius of the cap rock at 8.6×10⁷ s is 22 m along
+  the axes and 13 m on the diagonals).
+- **With Δx = 4 m the window collapse acts only on the initial cliff.** The drop within the disc
   exceeds 15 m only at the edge of the initial cliff (gradient 2; below 15 m from 1.4×10⁷ s on, at most
-  8 m at 8.6×10⁷ s). The moved volume is 1908 m³ for dx4_rc and 1280 m³ for dx4_rc2 (1/26 and 1/9 of rc
-  and rc2), the talus is 83 and 318 m³, and the retreat rate is 1.7×10⁻⁷ m/s, the same as without
-  collapse. With Δx = 1 m dry erosion keeps the lower cliff at 71 to 80°, so the drop in the window at the
+  8 m at 8.6×10⁷ s). The moved volume is 1776 m³ for dx4_rc and 1379 m³ for dx4_rc2 (1/27 and 1/9 of rc
+  and rc2), the talus is 95 and 349 m³, and the retreat rate is 1.7×10⁻⁷ m/s, the same as without
+  collapse. With Δx = 1 m dry erosion keeps the lower cliff at 71 to 80°, so the drop in the disc at the
   edge of the cap rock keeps exceeding 15 m, but with Δx = 4 m the section made by dry erosion is gentle
   even without collapse (lower cliff 47 to 65°). The window version gives the critical gradient H_c/r_c
   independently of the grid, but whether collapse happens depends on how steep the section made by dry
   erosion is, which depends on the grid, so the amount and form of collapse change much with the grid.
-- The window rule collapses faces whose drop within the window exceeds H_c, so a steep step at the edge
+- The window rule collapses faces whose drop within the disc exceeds H_c, so a steep step at the edge
   of the cap rock survives only where the step in front of it is about r_c wide and the foot of the lower
-  cliff is outside the window (the diagonal directions of rc2). Collapse plus protection by talus alone
+  cliff is outside the disc (the notch at the upper right of rc2). Collapse plus protection by talus alone
   cannot give "vertical cliffs + a retreat controlled by talus"; that needs another rule that makes the
   erosion of the cliff face wait for the removal of talus (the support scheme below).
 
@@ -424,41 +429,42 @@ above the step is also a target of column collapse) is compared.
 | Case | H_c | Talus erodibility | Volume moved by collapse (m³) | Total talus (m³, final) | Area of the step (top of hard bed ±0.5 m) (m², 4.3×10⁷ / 8.6×10⁷ s) | Retreat rate of the edge (m/s) |
 |---|---|---|---|---|---|---|
 | bench2 (no collapse) | – | – | – | – | 70 / 32 | 3.3×10⁻⁷ |
-| rc2 (window version) | 15 | 0.01 | 11510 | 602 | 83 / 276 | 1.6×10⁻⁷ |
-| face | 15 | 0.01 | 14623 | 1390 | 819 / 563 | 3.1×10⁻⁷ |
-| face2 | 15 | 0.1 | 14455 | 562 | 655 / 419 | 3.1×10⁻⁷ |
-| face3 | 15 | 0.3 | 14291 | 46 | 438 / 293 | 3.1×10⁻⁷ |
-| face4 | 8 | 0.01 | 104014 | 8950 | 726 / 1074 | 2.0×10⁻⁷ |
-| face5 | 8 | 0.1 | 105120 | 4698 | 933 / 1084 | 2.8×10⁻⁷ |
+| rc2 (window version) | 15 | 0.01 | 11741 | 558 | 73 / 135 | 1.3×10⁻⁷ |
+| face | 15 | 0.01 | 13859 | 1328 | 783 / 535 | 3.1×10⁻⁷ |
+| face2 | 15 | 0.1 | 13650 | 540 | 621 / 407 | 3.1×10⁻⁷ |
+| face3 | 15 | 0.3 | 13341 | 44 | 415 / 292 | 3.1×10⁻⁷ |
+| face4 | 8 | 0.01 | 102631 | 8849 | 683 / 1085 | 1.8×10⁻⁷ |
+| face5 | 8 | 0.1 | 104151 | 4625 | 951 / 1092 | 2.8×10⁻⁷ |
 
 - **A steep face at the edge and a wide step coexist (H_c = 15 m).** In the section (y = 50 m), the
-  edge of the cap rock (19 → 12 m) is a face of 45 to 60° over a horizontal 4 to 6.5 m, and the step in
-  front of it (top of the hard bed, z ≈ 10.5 to 12 m) widens from 2 m to 6.5 to 9 m while retreating in
+  edge of the cap rock (19 → 12 m) is a face of 44 to 61° over a horizontal 4 to 7 m, and the step in
+  front of it (top of the hard bed, z ≈ 10.5 to 12 m) widens from 2 m to 7 to 9 m while retreating in
   parallel (in the section of rc2 with the window version, the edge is a rounded shoulder with no step).
-  The step area is 6 to 18 times that without collapse (4.3×10⁷ / 8.6×10⁷ s), and the azimuthally
+  The step area is 6 to 17 times that without collapse (4.3×10⁷ / 8.6×10⁷ s), and the azimuthally
   averaged "angle of the upper cliff" averages the step and the edge and comes out at 31 to 58°. The
   lower cliff (the hard bed and below) is 51 to 66° in the section (steeper with more erodible talus),
   with a gentle apron 1 to 2 m thick (not talus) 2 to 10 m wide at its foot (the azimuthally averaged
-  "angle of the lower cliff" includes this apron and comes out at 30 to 55°).
+  "angle of the lower cliff" includes this apron and comes out at 31 to 55°).
 - **However, the retreat of the edge is not controlled by the talus.** Raising the talus erodibility
   from 0.01 to 0.3 leaves the retreat rate of the edge at 3.1×10⁻⁷ m/s (almost the same as
-  3.3×10⁻⁷ without collapse); only the total talus falls, 1390 → 46 m³. The drop from the edge of the
+  3.3×10⁻⁷ without collapse); only the total talus falls, 1328 → 44 m³. The drop from the edge of the
   cap rock to the step (about 8 m) is below H_c = 15 m, so column collapse acts only at first, while the
-  window reaches the lower slope (the ring of talus around the plateau), and afterwards the edge
+  disc reaches the lower slope (the ring of talus around the plateau), and afterwards the edge
   retreats by dry erosion (cap factor 0.05). No debris remains just below the edge (on the face of the
   step; Ht = 0 in the section), so the edge cells do not become "supported faces" and are not protected.
 - **With H_c = 8 m, talus covers the lower slope and a steep edge retreats above it (face4 / face5).**
   The initial 20 m face collapses column by column in the first 7×10⁶ s, and about 9000 m³ of talus
-  covers the lower slope (36 to 46 m from the centre of the large plateau) up to 5.5 m thick, so the
-  lower slope becomes 26 to 37°. That slope then hardly moves, the edge of the cap rock retreats as a
-  steep face (19 → 12 m over a horizontal 4 to 7 m, 46 to 57°), and the step in front of the edge
-  (z ≈ 10 to 12 m) widens to 11 to 12 m by 8.6×10⁷ s. With talus erodibility 0.01 → 0.1 the retreat of
-  the edge goes from 2.0 to 2.8×10⁻⁷ m/s, 1.4 times, a dependence on the talus (much weaker than
-  proportional).
+  covers the lower slope (37 to 46 m from the centre of the large plateau) to a thickness of about 4.5 m,
+  so the lower slope becomes 26 to 37°. The shape of that slope then hardly changes (in face5, erosion
+  reduces the talus from 8700 to 4600 m³, but the slope keeps the same angle as in face4), the edge of the
+  cap rock retreats as a steep face (19 → 12 m over a horizontal 4.5 to 6.5 m, 47 to 58°), and the step in
+  front of the edge (z ≈ 10.5 to 12 m) widens to 7 m (face4) and 12 m (face5) by 8.6×10⁷ s. With talus
+  erodibility 0.01 → 0.1 the retreat of the edge goes from 1.8 to 2.8×10⁻⁷ m/s, 1.5 times, a dependence
+  on the talus (much weaker than proportional).
 - Summary: instead of the rounded shoulder of the window version, the support scheme gives "a steep
   edge + a widening step". The retreat of the edge does not depend on the talus with H_c = 15 m and
   depends weakly on the talus erodibility with H_c = 8 m. In neither case does the edge become vertical;
-  it is 45 to 60° in the section.
+  it is 44 to 61° in the section.
 
 ### Letting the talus control the retreat by collapse after undercutting (rf_uc)
 
@@ -474,7 +480,7 @@ intermediate hard bed (0.02); steps between soft beds are not targets. Talus ero
 | Case | Talus erodibility | Columns fallen by undercutting | Volume moved by collapse (m³) | Total talus (m³, final) | Area of the step (m², 4.3×10⁷ / 8.6×10⁷ s) | Retreat rate of the edge (m/s, R₀ = 30 / 12 m) |
 |---|---|---|---|---|---|---|
 | bench2 (no collapse) | – | – | – | – | 70 / 32 | 3.3×10⁻⁷ / 3.0×10⁻⁷ |
-| face (no undercutting) | 0.01 | – | 14623 | 1390 | 819 / 563 | 3.1×10⁻⁷ / 2.4×10⁻⁷ |
+| face (no undercutting) | 0.01 | – | 13859 | 1328 | 783 / 535 | 3.1×10⁻⁷ / 2.4×10⁻⁷ |
 | uc | 0.1 | 9179 | 42500 | 705 | 305 / 564 | 1.6×10⁻⁷ / 2.5×10⁻⁷ |
 | uc2 | 0.3 | 14720 | 59408 | 101 | 275 / 278 | 1.9×10⁻⁷ / 2.7×10⁻⁷ |
 | uc3 | 1 | 17677 | 85547 | 14 | 147 / 123 | 2.5×10⁻⁷ / 3.2×10⁻⁷ |
@@ -489,7 +495,7 @@ intermediate hard bed (0.02); steps between soft beds are not targets. Talus ero
   erodibility (even uc3, with the fastest removal of talus, takes 4.0×10⁶ s = 4000 updates).
 - **However, the cliff does not become vertical, and the step is narrower.** The section (y = 50 m) is
   "a rounded top of the cap rock + a 35 to 45° bedrock slope of the soft bed + a step 1 to 3 m wide on
-  the top of the hard bed + the lower slope", gentler than face (an edge of 45 to 60° and a step that
+  the top of the hard bed + the lower slope", gentler than face (an edge of 47 to 61° and a step that
   widens to 9 m). The debris of a column does not stay on the slope of the soft bed below the cap rock
   (steeper than the angle of repose of 35°) and flows down to the foot, so the face of the soft bed is
   not supported by talus and is kept by dry erosion (the only talus in the section is what remains of
@@ -548,13 +554,13 @@ which debris accumulates at the foot and supports the face of the soft bed.
   undercutting) satisfies "vertical cliffs" and "retreat controlled by talus" at the same time
   (summary of supplement 3). Talus sticking to a steep face and covering it, or debris as high as the
   face falling at once, are not represented.
-- **Direction difference left in the window measure**: the drop in the window is measured independently
-  of direction on a planar slope (difference below 1 %), but a difference of 1 to 2 % can remain on curved
-  profiles such as a convex shoulder above a steep cliff. In set-ups where the shape splits depending on
-  whether collapse continues or stops right at H_c, this small difference can grow into a bias along the
-  grid axes (the star-shaped cap rock of rc2; supplement 3). The disc measure `rf_iso` = 2 removes this
-  difference, and the cap rock of rc2 does not become a star, but the split between continuing and
-  stopped collapse remains, and a stopped step grows at one place (supplement 3).
+- **Direction difference left in the window measure**: the drop in the disc (the default `rf_iso` = 2)
+  depends on direction by 0.5 % or less on a planar slope, but on a curved profile where a steep cliff
+  lies below a shoulder, the disc reads the height of the foot of the cliff by interpolation on the
+  diagonals and can measure about 1 % less than along the axes. In set-ups where the shape splits
+  depending on whether collapse continues or stops right at H_c, this small difference stops collapse
+  on the diagonals first, and the stopped step grows into a notch (rc2; supplement 3). With the square
+  window measure `rf_iso` = 1, this split happens on all four diagonals and the cap rock becomes a star.
 - **In the main case talus is only creep deposits at the foot**: the "talus" of the main case (no
   collapse) is soil carried to the foot by weak creep and does not protect the soft bed.
 - **The hollow amplification governs steps and the shape of the cliff**: the amplification at the foot

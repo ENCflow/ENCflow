@@ -88,7 +88,7 @@ def _rule(ax, kind):
         title = T("段差の規則:\n隣のセルとの段差 > H_c", "step rule:\ndrop to the neighbour\n> H_c")
     elif kind == "window":
         h = [10, 10, 9.0, 7.5, 5.5, 3.0, 1.0]
-        title = T("窓版:\n窓の中の最低点との落差 > H_c", "window rule: drop to\nthe lowest point in\nthe window > H_c")
+        title = T("窓版:\n円板の中の最低点との落差 > H_c", "window rule: drop to\nthe lowest point in\nthe disc > H_c")
     elif kind == "face":
         h = [10, 10, 10, 2.2, 1.6, 1.0]
         title = T("支え方式:\n脚部が崖錐に覆われた面は削れない", "support: a face whose\nfoot is buried in talus\nis not eroded")
@@ -106,7 +106,7 @@ def _rule(ax, kind):
         _arrow(ax, 2.5, 9.0, 3.5, 5.0, "0.3", lw=1.2)
     elif kind == "window":
         ax.add_patch(plt.Rectangle((0.5, -0.3), 6.0, 10.6, fill=False, ec="C0", lw=1.0, ls="--"))
-        ax.text(0.6, 10.6, T("窓(半径 r_c)", "window (radius r_c)"), color="C0", fontsize=7.5)
+        ax.text(0.6, 10.6, T("円板(半径 r_c)", "disc (radius r_c)"), color="C0", fontsize=7.5)
         ax.annotate("", xy=(6.3, 1.0), xytext=(6.3, 10), arrowprops=dict(arrowstyle="<->", color=C_ERODE))
         ax.text(7.3, 11.3, "H_w > H_c", color=C_ERODE, fontsize=8, ha="right")
     elif kind == "face":

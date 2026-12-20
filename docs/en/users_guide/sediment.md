@@ -1068,7 +1068,12 @@ overhang, so three rules approximate the process (developer.md sec. 48.7):
    the plateau with a convex shoulder in [test/rockfall](../../../test/rockfall/en/README.md) the upper contours of the
    collapsed plateau differ by at most 0.16 m with direction. On curved terrain some dependence on direction remains:
    the final slope of a conical hill is 0.976–1.000 (r_c = Δx), 0.959–1.044 (3Δx) and 0.986–1.000 (8Δx) times the
-   critical slope. The collapse takes about 1.2 to 1.3 times as long to compute as with 1.
+   critical slope. On a section with the foot of a cliff (where the steep face turns into the gentler slope below)
+   at the distance r_c, the points on the circle lie on grid points along the axes and are read without interpolation,
+   while along the diagonals they are interpolated and come out higher, so the drop along the diagonals can be read
+   about 1 % smaller (about 1 % at the edge where the drop is close to H_c, on an axisymmetric surface with the section
+   of the shoulder of rc2 in [examples/mesa](../../../examples/mesa/en/README.md)). The collapse takes about 1.2 to 1.3
+   times as long to compute as with 1.
 
    With `rf_iso` = 1 the window version takes as $`H_w`$ the largest drop to a window cell m multiplied by
    $`\min(1, r_c/d_m)`$ (the half-width of the window is n; our own simplification; developer.md sec. 176). This converts
@@ -1086,9 +1091,10 @@ overhang, so three rules approximate the process (developer.md sec. 48.7):
    diagonal direction reads 1 to 2 % less. The final slope of a conical hill is 0.984–1.024 (r_c = Δx), 0.948–1.028
    (3Δx) and 0.938–1.000 (8Δx) times the critical slope. In runs where the shape splits depending on whether collapse
    continues or stops right at H_c, such differences can grow into a bias along the grid axes. In rc2 of
-   [examples/mesa](../../../examples/mesa/en/README.md) the cap rock becomes a star with 1; with 2 it stays close to a
-   circle, but a step where collapse stopped remains at one place and retreats fast, so the split into a shoulder that
-   keeps collapsing and a step where it stopped remains.
+   [examples/mesa](../../../examples/mesa/en/README.md), with 1 collapse stops on the four diagonals and the cap rock
+   becomes a star. With 2 it stays close to a circle in most directions, but steps where collapse stopped remain on the
+   diagonals and retreat fast (two of them cut in by 8.6×10⁷ s), so the split into a shoulder that keeps collapsing and
+   a step where it stopped remains.
 
    If the window version is given r_c smaller than Δx, the step to the neighbouring cell is taken as a uniform slope over
    Δx and converted to r_c (`rf_iso` = 1 and 2), so the critical step becomes $`H_c\,\Delta x/r_c`$ (to measure the

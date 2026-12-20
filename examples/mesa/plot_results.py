@@ -74,8 +74,8 @@ elif MODE == "rock":
 elif MODE == "rc":
     CASES = [("param_bench2.txt", T("Δx = 1 m、崩落なし", "Δx = 1 m, no rockfall")),
              ("param_rock2.txt", T("Δx = 1 m + 崩落(H_c = 4 m、セル間の段差、崖錐 0.1 倍)", "Δx = 1 m + rockfall (H_c = 4 m, step between cells, talus 0.1×)")),
-             ("param_rc.txt", T("Δx = 1 m + 崩落(H_c = 15 m、窓 r_c = 8 m、崖錐 0.1 倍)", "Δx = 1 m + rockfall (H_c = 15 m, window r_c = 8 m, talus 0.1×)")),
-             ("param_rc2.txt", T("Δx = 1 m + 崩落(H_c = 15 m、窓 r_c = 8 m、崖錐 0.01 倍、κ_s = 0.2)", "Δx = 1 m + rockfall (H_c = 15 m, window r_c = 8 m, talus 0.01×, κ_s = 0.2)"))]
+             ("param_rc.txt", T("Δx = 1 m + 崩落(H_c = 15 m、円板 r_c = 8 m、崖錐 0.1 倍)", "Δx = 1 m + rockfall (H_c = 15 m, disc r_c = 8 m, talus 0.1×)")),
+             ("param_rc2.txt", T("Δx = 1 m + 崩落(H_c = 15 m、円板 r_c = 8 m、崖錐 0.01 倍、κ_s = 0.2)", "Δx = 1 m + rockfall (H_c = 15 m, disc r_c = 8 m, talus 0.01×, κ_s = 0.2)"))]
     SUF = "_rc"
 elif MODE == "face":
     CASES = [("param_bench2.txt", T("Δx = 1 m、崩落なし", "Δx = 1 m, no rockfall")),
@@ -105,8 +105,8 @@ elif MODE == "ucx":
     SUF = "_ucx"
 elif MODE == "dx4rc":
     CASES = [("param_dx4.txt", T("Δx = 4 m、崩落なし", "Δx = 4 m, no rockfall")),
-             ("param_dx4_rc.txt", T("Δx = 4 m + 崩落(H_c = 15 m、窓 r_c = 8 m、崖錐 0.1 倍)", "Δx = 4 m + rockfall (H_c = 15 m, window r_c = 8 m, talus 0.1×)")),
-             ("param_dx4_rc2.txt", T("Δx = 4 m + 崩落(H_c = 15 m、窓 r_c = 8 m、崖錐 0.01 倍、κ_s = 0.2)", "Δx = 4 m + rockfall (H_c = 15 m, window r_c = 8 m, talus 0.01×, κ_s = 0.2)"))]
+             ("param_dx4_rc.txt", T("Δx = 4 m + 崩落(H_c = 15 m、円板 r_c = 8 m、崖錐 0.1 倍)", "Δx = 4 m + rockfall (H_c = 15 m, disc r_c = 8 m, talus 0.1×)")),
+             ("param_dx4_rc2.txt", T("Δx = 4 m + 崩落(H_c = 15 m、円板 r_c = 8 m、崖錐 0.01 倍、κ_s = 0.2)", "Δx = 4 m + rockfall (H_c = 15 m, disc r_c = 8 m, talus 0.01×, κ_s = 0.2)"))]
     SUF = "_dx4rc"
 elif MODE == "dx4":
     CASES = [("param_dx4.txt", T("Δx = 4 m、崩落なし", "Δx = 4 m, no rockfall")),
