@@ -617,9 +617,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "9d5149d964a3d20ed91adf9d466fc4cd7e626a970380531b4b47c4350a3b2fdd",
-      "target_sha256": "36d55dcf44fb75df1622e8938d7b3626dd7bc982c91cc75964aee87db9ca6f3f",
-      "reviewer": "Claude (Claude Code session; merging main into the vegetation-drag branch: checked by script that both files are the exact union of the two sides' recorded changes, and that main's added rows and notes sit in the same places in both languages)",
+      "source_sha256": "e6b2a2969927020cf3ac49a8cadcbcdc0730294ff17ef26a1a57da89295310ee",
+      "target_sha256": "6b2292fb74e85263dc5239b4b8de252d086266b6e6be97c43600b93d9899c2eb",
+      "reviewer": "Claude (Claude Code session; both files changed together for test/dryfront (developer.md §192); the changed row of the dam-break table compared side by side: the same link to test/dryfront added after test/dambreak in both)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
