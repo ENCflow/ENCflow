@@ -167,11 +167,11 @@
     {
       "source": "docs/users_guide/bldgdebris.md",
       "target": "docs/en/users_guide/bldgdebris.md",
-      "source_sha256": "50e896fa0d96714473bcc08ec068eda798354853ebf903635cae53ec11c438d3",
-      "target_sha256": "c4e9c092a6367409f44836c6d0bfb2640614ff15ebe29a7aaf7848771e20e7f5",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "a2bc83c37b63de40ad2240f65dfdd7e610759b1f6c7ba8bca408814d19d63e09",
+      "target_sha256": "3e72ff8e0a694b79cf988e776d34fde610e9054b6af9f1038edcd94ccb17fd33",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/bldgdebris_models.md",
