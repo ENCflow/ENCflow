@@ -401,11 +401,11 @@
     {
       "source": "docs/users_guide/lavaflow.md",
       "target": "docs/en/users_guide/lavaflow.md",
-      "source_sha256": "13864e5d92662a9cad5683a2f7b4a4edadb3d86199993a1e66d8ab5f64780fb7",
-      "target_sha256": "fd06d3eeb39e4009f830689bdfa2a8c9d4d6b26d7a5e9f68482c39dba2ad9710",
-      "reviewer": "Claude (AI assistant; list items holding math fences rewritten as bold-led paragraphs in both files, compared source and translation item by item)",
+      "source_sha256": "ec7836024682f3abbf89b424bfdfc1a745860836cbee813d7968f0026843f132",
+      "target_sha256": "025cd543619c12f7316bf650572b518dd988382f30496cd280c32019d4d77cfb",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/massflow.md",
