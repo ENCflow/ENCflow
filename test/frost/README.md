@@ -126,19 +126,19 @@ $`K_s\,t\,(1 - t/2T)`$($`T`$ = 3600 s)の 0.018 m より $`K_s\,\Delta t/2`$ = 2
 \max_{\mathrm{cells}} \bigl| h_g - S^{\mathrm{ex}}_{\mathrm{grnd}}(3600\ \mathrm{s}) \bigr| \le 5 \times 10^{-5} + 10^{-9}\ \mathrm{m}
 ```
 
-**5. 積雪モジュールなしの積雪断熱で開始時に止まる**(developer.md §188。`Run.sh` が判定)。`param_stop_swe.txt` は
+**5. 積雪モジュールなしの積雪断熱で開始時に止まる**(developer.md §192。`Run.sh` が判定)。`param_stop_swe.txt` は
 上の設定に積雪断熱の水当量 `fro_swe0 = 0.05` m を足し、積雪モジュール(`fn_snow`)を与えません。断熱は積雪水量を
 読むので、積雪がなければ黙って断熱なしになります。終了コードが 0 でなく、画面に
 `ERROR: list_gwflow_frost: fro_swe0 > 0 requires the snow model` の行が出ることを確かめます(`Run_MPI.sh` は回しません)。
 
-**6. 地下水の計算を外した再開で開始時に止まる**(developer.md §188。`Run.sh` が判定)。`param_rt1.txt` は上の設定を
+**6. 地下水の計算を外した再開で開始時に止まる**(developer.md §192。`Run.sh` が判定)。`param_rt1.txt` は上の設定を
 1800 s まで回し、状態を `save_rt/` に保存します。保存には凍結指数のファイル gwflow_frost.dat が入ります。
 `param_stop_nogw.txt` はこの保存から `fn_gwflow` を与えずに再開します。地下水を計算しなければ凍結指数は読まれずに
 捨てられ、地下の貯留も更新されなくなるので、開始時に止めます。終了コードが 0 でなく、画面に
 `ERROR: gwflow: gwflow_frost.dat exists in save_rt but fn_gwflow is not given at restart` で始まる行が出ることを
 確かめます(`Run_MPI.sh` は回しません)。
 
-**7. 再開の往復が通しの計算と一致する**(developer.md §188.4。`Run.sh` が判定)。`param_rt2.txt` は判定 6 の保存
+**7. 再開の往復が通しの計算と一致する**(developer.md §192.4。`Run.sh` が判定)。`param_rt2.txt` は判定 6 の保存
 `save_rt/`(1800 s)から再開し、3600 s まで回します(構成 R2)。凍結指数は gwflow_frost.dat から読まれ、低減係数は
 その凍結指数から計算し直されます。`Check_frost.py restart` が次の 2 つを確かめます。
 

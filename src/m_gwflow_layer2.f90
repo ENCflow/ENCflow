@@ -142,7 +142,7 @@ subroutine gwflow_layer2_init(gl2, lat, p, g, s, dts)
     call gwflow_lateral_geom_init_layer2(lat, p, g)
     call gwflow_lateral_dtcheck(lat, g, "gwflow_layer2", gl2%lay%ksh, gl2%lay%sy, &
                                 gl2%d2, dts)
-    ! 勾配(移流)の条件。層2の水頭の底 z − sd − d2 の勾配は層1と同じ。超えると警告(§188.5)
+    ! 勾配(移流)の条件。層2の水頭の底 z − sd − d2 の勾配は層1と同じ。超えると警告(§192.5)
     call gwflow_lateral_slopecheck(lat, g, s, "gwflow_layer2", gl2%lay%ksh, gl2%lay%sy, dts)
   end if
 

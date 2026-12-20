@@ -2407,7 +2407,7 @@ module subroutine m_boundary_dam_gwforce(b, p, g, s, dts)
       if (j < dcp%js .or. j > dcp%je) cycle
       cap = s%sd(i,j) * g%sy0
       hf = min(max(g%sy0 * (hlake - (s%z(i,j) - s%sd(i,j))), 0.0), cap)
-      vrow(j) = vrow(j) + real(hf - s%hg(i,j), r64) * real(acell, r64)   ! gv を掛けない(§188.3)
+      vrow(j) = vrow(j) + real(hf - s%hg(i,j), r64) * real(acell, r64)   ! gv を掛けない(§192.3)
     end do
     call par_sum_rows(vrow, vdem8)
     vdem = real(vdem8)

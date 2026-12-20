@@ -187,7 +187,7 @@ $`z - s_d`$ = −1 m より十分高いので、$`h_{g,f}`$ は土層の容量 $
 330 分まで回した計算(`wrk_param_rt2.txt`。`f_state_restore = 1`)の、7 本のダム CSV の 165 分より後の行(各 165 行)と `Log.txt` の S
 (17 行)が、通し計算と文字列として一致すること。再開時刻の行は比べません(その行の Qin・Qout は保存しない診断量です)。
 
-**湖水位の地下水頭強制(`Check_damops.py gwbal result_gw`。developer.md §188.3)。** 地下水頭強制の設定の `Log.txt` の全 34 行で、
+**湖水位の地下水頭強制(`Check_damops.py gwbal result_gw`。developer.md §192.3)。** 地下水頭強制の設定の `Log.txt` の全 34 行で、
 総水量が閉じた系の体積に合い、地下の貯留が 2 つの湖面セルの土層の容量に合うこと(t = 0 の行は 0)。
 
 ```math
@@ -315,7 +315,7 @@ reference は、人間が結果を確かめてから `./Run.sh -u` で作り直�
 - [内部水理構造物](../../docs/users_guide/structure.md#ダム湖沼list_struct_dam) — ダム・湖沼(実務の操作規則・実績の再生・複数の放流工・パラメータ)
 - [構造物と境界の水理則の解説](../../docs/users_guide/hydraulics.md#4-ダム湖沼の運転) §4 — 運転則の式と出典、できないこと
 - [内部水理構造物 — 湖水位の地下水頭強制](../../docs/users_guide/structure.md#湖水位の地下水頭強制dam_gw) — `dam_gw` の仕組みとパラメータ
-- developer.md §132(運転則の拡張。§132.4 がこの検定)・§22(ダム・湖沼の設計)・§188.3(地下水頭強制の体積の修正とこの設定)
+- developer.md §132(運転則の拡張。§132.4 がこの検定)・§22(ダム・湖沼の設計)・§192.3(地下水頭強制の体積の修正とこの設定)
 - [test/damwq](../damwq/README.md)(モード 1 のダムの水質)・[test/bmi_dam](../bmi_dam/README.md)(モード 6 の外部運転)
 
 ## 参考文献

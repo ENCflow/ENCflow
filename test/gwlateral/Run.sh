@@ -7,7 +7,7 @@
 # 構成 3・4(param_strip_open.txt・param_line_open.txt)は塞がれた斜めの配分の振り替え
 # (f_gw_opening = 1)で 3 列・1 列の帯の減衰率が D k² に戻ることを確かめる。構成 5
 # (param_slope.txt)は一様な斜面で、init が表示する安定条件の上限(拡散・勾配。層1・層2)を
-# 式と比べ、勾配の上限を超えた層1だけに警告が 1 回出ることを確かめる(§188.5)
+# 式と比べ、勾配の上限を超えた層1だけに警告が 1 回出ることを確かめる(§192.5)
 sdir=$(dirname "$(readlink -f "$0")")
 "$sdir/../Scripts/Check_mode.sh" serial || exit 1
 python3 "$sdir/make_init.py"

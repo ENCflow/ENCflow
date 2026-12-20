@@ -117,7 +117,7 @@ M_{\mathrm{rain}}(t) = \sum M(t)
 
 **Restart without the groundwater computation.** The subsurface storage $`h_g`$ is part of the saved state, so it is restored
 even when the restart gives no `fn_gwflow`. Without the groundwater computation $`h_g`$ is not updated and is not counted in
-the water ledger (S_grnd in Log.txt), so evapotranspiration skips the groundwater stage (developer.md §188). With a dry
+the water ledger (S_grnd in Log.txt), so evapotranspiration skips the groundwater stage (developer.md §192). With a dry
 surface, evapotranspiration then draws from nowhere.
 
 The total rain is 50.694 mm. It is 0.694 mm more than the 50 mm of 50 mm/h over 60 min because the intensity is evaluated
@@ -185,7 +185,7 @@ of wq.csv with $`M_{\mathrm{rain}} > 0`$.
 ```
 
 **5. A restart without the groundwater computation does not draw from the subsurface storage** (configuration N2; `Run.sh` and
-`Check_evapdry.py nogw`; developer.md §188). `Run.sh` confirms that the screen shows the line `WARNING: gwflow: the restored
+`Check_evapdry.py nogw`; developer.md §192). `Run.sh` confirms that the screen shows the line `WARNING: gwflow: the restored
 state holds groundwater storage (max hg = … m) but fn_gwflow is not given; it stays unchanged and is left out of the water
 balance`. `Check_evapdry.py nogw` confirms that the evapotranspiration in evap.csv is 0 at every row, and that every map of
 the subsurface storage (`Hg*.bil`) is byte-identical to `Hg0000.bil` at the restart time $`T_1`$ and holds positive values.

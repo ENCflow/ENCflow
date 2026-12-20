@@ -376,7 +376,7 @@ np = 1 of the same binary. The CI runs it serially and with MPI (np = 2) on ever
   `f_gwlateral`, `gw_ksh_mmh`, `gw_diagratio`, `f_gw_opening`
 - [Choosing the diagonal share d](../../../docs/en/users_guide/diagratio.md) — why d = 1/3 for the lateral flow
 - developer.md §16.1 (design of the lateral flow), §16.6 (this test, the wall conductance deficit, implementation of
-  the transfer), §98 (passage widths shared by the groundwater layers), §188.5 (the slope-limit warning and
+  the transfer), §98 (passage widths shared by the groundwater layers), §192.5 (the slope-limit warning and
   configuration 5)
 - [test/gwtani](../../gwtani/en/README.md), [test/gwmound](../../gwmound/en/README.md),
   [test/uniflow](../../uniflow/en/README.md) (transfer in the shallow-water flow)

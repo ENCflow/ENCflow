@@ -2,7 +2,7 @@
 # frost: 逐次実行 + 回帰テスト + 解析検定(凍土による浸透抑制の線形低減)+ 開始時の停止
 #   ./Run.sh [-u]
 # reference 比較(Log.txt)のあと Check_frost.py で貯留・低減係数・地下貯留の分布を解析値と比べ、
-# 開始時に止まるはずの設定が止まることを確かめる(developer.md §188):
+# 開始時に止まるはずの設定が止まることを確かめる(developer.md §192):
 #   param_stop_swe.txt   積雪モジュールなしで積雪断熱を求める(判定の 5)
 #   param_stop_nogw.txt  構成 R1(param_rt1.txt)の保存から fn_gwflow を外して再開する(判定の 6)
 # 続けて、構成 R1 の保存から再開した構成 R2(param_rt2.txt)の出力と Log の行が、通しの計算(result/)の

@@ -20,7 +20,7 @@ module m_gwflow_lateral
   !   (gwflow_lateral_geom_init。冪等。通過幅を共有する層 = 層1・層2・淡塩2層の塩水は
   !   同じ斜めの配分比でなければならず、違えば停止する。§98)。安定条件の検査は層ごとに
   !   gwflow_lateral_dtcheck(拡散。超えると停止)と gwflow_lateral_slopecheck(水頭の底の
-  !   勾配による移流。超えると警告。§188.5)で行う
+  !   勾配による移流。超えると警告。§192.5)で行う
   !
   ! 【管路連続体層カーネル(2026-08-18。gwconduit_plan.md §10)】
   !   下水道網・岩盤亀裂網などを表す等価連続体管路層のための第2カーネル
@@ -90,7 +90,7 @@ module m_gwflow_lateral
   !   - 上流側 h_gw <= eps で流量ゼロ
   !   - 過大流出の抑制: 1エッジの流出で上流側が eps を割る場合は縮小
   !     (exflux_reduction 相当。辺ごとの判定なので複数エッジの同時流出は抑えず、
-  !      粗い dts の急斜面では負になりうる。浅水側は §94 でセル合計の抑制を足した。handoff 00bx)
+  !      粗い dts の急斜面では負になりうる。浅水側は §94 でセル合計の抑制を足した。handoff 00cb)
   !   - 陽解法の安定条件は h_gw <= 層厚 の構造的上界から静的に評価できる:
   !     dt <= 0.5 * sy * dx*dy / (K_sh * 層厚上界 * Σ_k l_k/dr_k)。
   !     init で検査し、実効時間刻み dts が超えるときは par_stop
@@ -474,7 +474,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 水頭の底の勾配による移流の安定条件の静的検査(層ごと。§188.5)。
+! 水頭の底の勾配による移流の安定条件の静的検査(層ごと。§192.5)。
 !   エッジ流量 q = K·h_e·(H_c − H_n)·l_k/Δs_k の水頭差のうち、水頭の底の差の項
 !   K·h_e·S_k·l_k(S_k = (zb_c − zb_n)/Δs_k、zb = z − sd − dbot)は上流側の飽和帯厚に比例
 !   して流れ出す移流で、下り勾配のエッジの合計が 1 歩でセルの貯留を出し切らない条件は
@@ -660,7 +660,7 @@ subroutine gwflow_lateral_init(glt, lay1, p, g, s, dts)
   end do
   call par_allreduce_max(sdmax)
   call gwflow_lateral_dtcheck(glt, g, "gwflow_lateral", lay1%ksh, lay1%sy, sdmax(1), dts)
-  ! 勾配(移流)の条件。超えると警告(§188.5)
+  ! 勾配(移流)の条件。超えると警告(§192.5)
   call gwflow_lateral_slopecheck(glt, g, s, "gwflow_lateral", lay1%ksh, lay1%sy, dts)
 
   glt%initialized = .true.

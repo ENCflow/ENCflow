@@ -14,7 +14,7 @@
 #                        AREA = 有効セルの総面積 m2。相対 1e-6 = es15.7 の精度)
 #   ledger DIR           : 水質の台帳が閉じる(閉領域: 入力 = 現在の質量。蒸発では
 #                        物質が残る。相対 1e-6)
-#   nogw DIR             : fn_gwflow を外した再開(構成 N2。developer.md §188.2)で、
+#   nogw DIR             : fn_gwflow を外した再開(構成 N2。developer.md §192.2)で、
 #                        蒸発散を地下の貯留 hg から引かず(evap.csv の ev_gw_m3 と
 #                        ev_total_m3 が全行 0。地表は乾いている)、Hg の分布が再開の
 #                        時刻(Hg0000)から終了(Hg9998)までバイト一致し、正の値を持つ

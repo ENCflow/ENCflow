@@ -207,7 +207,7 @@ all 330 rows except the row at t = 0 are checked.
 in the seven dam CSV files (165 rows each) and S in `Log.txt` (17 rows) must match the straight run as strings. The row at the restart
 time is not compared (its Qin and Qout are diagnostics that are not saved).
 
-**Lake-level groundwater forcing (`Check_damops.py gwbal result_gw`; developer.md §188.3).** In all 34 rows of `Log.txt` of the
+**Lake-level groundwater forcing (`Check_damops.py gwbal result_gw`; developer.md §192.3).** In all 34 rows of `Log.txt` of the
 groundwater-forcing setting, the total water must match the volume of the closed system, and the groundwater storage must match the
 soil capacity of the two lake cells (0 in the row at t = 0).
 
@@ -347,7 +347,7 @@ build.
 - [Internal hydraulic structures](../../../docs/en/users_guide/structure.md#dams-and-lakes-list_struct_dam) — dams and lakes (operating rules from practice, replaying operation records, multiple release works, parameters)
 - [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md#4-operation-of-dams-and-lakes) §4 — the rule formulas and their sources, what cannot be done
 - [Internal hydraulic structures — forcing the groundwater head to the lake level](../../../docs/en/users_guide/structure.md#forcing-the-groundwater-head-to-the-lake-level-dam_gw) — how `dam_gw` works and its parameters
-- developer.md §132 (extension of the operation rules; §132.4 is this verification), §22 (design of dams and lakes) and §188.3
+- developer.md §132 (extension of the operation rules; §132.4 is this verification), §22 (design of dams and lakes) and §192.3
   (fix of the groundwater-forcing volume and this setting)
 - [test/damwq](../../damwq/en/README.md) (water quality of a mode-1 dam) and [test/bmi_dam](../../bmi_dam/en/README.md) (external operation in mode 6)
 

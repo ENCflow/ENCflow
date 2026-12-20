@@ -195,7 +195,7 @@ S_{grnd}^{k+1} \ge S_{grnd}^{k} - 10^{-13},
 `Hgc0003.txt`; 21 × 21), $`\lvert H - h_{eq}\rvert \le 5\times10^{-5} + 10^{-9}`$ and $`\lvert Hgc - h_{gc,eq}\rvert \le 5\times10^{-5} + 10^{-9}`$
 (the distributions are written with 4 decimals, so the tolerance is half a quantum plus a margin).
 
-**S1, S2. Input errors stop the run at start-up** (developer.md §188). `Run.sh` runs two settings that must stop and
+**S1, S2. Input errors stop the run at start-up** (developer.md §192). `Run.sh` runs two settings that must stop and
 checks that each ends with a nonzero exit code and prints the `ERROR:` line below.
 
 - S1 (`param_stop_inlet.txt`): there is no inlet-density map and the uniform inlet density is negative

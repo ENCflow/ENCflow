@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # frost(凍土による浸透抑制 f_gwfrost)の解析検定(developer.md §16.4)
 #   使い方: Check_frost.py [resdir]   (既定 result)
-#           Check_frost.py restart <result> <result_rt2>   (再開の往復。判定の 7。developer.md §188.4)
+#           Check_frost.py restart <result> <result_rt2>   (再開の往復。判定の 7。developer.md §192.4)
 #   読むもの: resdir/Log.txt、resdir/Ff000k.txt(低減係数)、resdir/Hg0002.txt(3600 s の地下貯留)
 #
 #   restart: 構成 R1(0 → 1800 s で保存)から再開した構成 R2(1800 → 3600 s)の出力の分布

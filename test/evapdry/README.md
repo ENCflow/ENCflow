@@ -105,7 +105,7 @@ M_{\mathrm{rain}}(t) = \sum M(t)
 
 **地下水の計算を外した再開。** 地下の貯留 $`h_g`$ は保存の状態に入っているので、`fn_gwflow` を与えずに再開しても復元
 されます。地下水を計算しないときの $`h_g`$ は更新されず、水の台帳(Log.txt の S_grnd)にも数えないので、蒸発散は地下水の
-段を飛ばします(developer.md §188)。地表が乾いていれば、蒸発散はどこからも引きません。
+段を飛ばします(developer.md §192)。地表が乾いていれば、蒸発散はどこからも引きません。
 
 雨の総量は 50.694 mm です。50 mm/h を 60 分降らせた 50 mm より 0.694 mm 多いのは、強度を `dt_prupdate`(1 分)ごとに更新
 ステップの終わりの時刻で評価して保つためです(developer.md §82.2)。
@@ -169,7 +169,7 @@ S_{\mathrm{surf}}(T_1) = 0
 \max_{t}\frac{\left\lvert M_{\mathrm{rain}}(t) - \sum M(t)\right\rvert}{M_{\mathrm{rain}}(t)} \le 10^{-6}
 ```
 
-**5. 地下水の計算を外した再開で地下の貯留を引かない**(構成 N2。`Run.sh` と `Check_evapdry.py nogw`。developer.md §188)。
+**5. 地下水の計算を外した再開で地下の貯留を引かない**(構成 N2。`Run.sh` と `Check_evapdry.py nogw`。developer.md §192)。
 画面に `WARNING: gwflow: the restored state holds groundwater storage (max hg = … m) but fn_gwflow is not given; it stays
 unchanged and is left out of the water balance` の行が出ることを `Run.sh` が確かめます。`Check_evapdry.py nogw` は、
 evap.csv の全ての行で蒸発散が 0 であること、地下の貯留の分布(`Hg*.bil`)が再開の時刻 $`T_1`$ の `Hg0000.bil` と全て

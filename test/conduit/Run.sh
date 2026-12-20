@@ -2,7 +2,7 @@
 # conduit: 逐次実行 + 回帰テスト + 解析検定(模式実験 A: 一様・解析平衡)+ 開始時の停止
 #   ./Run.sh [-u]
 # reference 比較(Log.txt)のあと Check_conduit.py A で貯留の平衡値・単調性・分布を解析値と比べ、
-# 入力の誤りを含む 2 つの設定(param_stop_*.txt)が開始時に止まることを確かめる(判定の S1・S2。developer.md §188)
+# 入力の誤りを含む 2 つの設定(param_stop_*.txt)が開始時に止まることを確かめる(判定の S1・S2。developer.md §192)
 ../Scripts/Run_case.sh serial "$@" || exit 1
 echo ""
 python3 ./Check_conduit.py A result || exit 1

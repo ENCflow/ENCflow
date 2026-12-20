@@ -153,7 +153,7 @@ end function
 !----------------------------------------------------------------------
 ! 地下水モジュールを初期化する
 !   fn_gwflow 未指定、またはモデルがすべて無効なら計算しない(enabled = .false.)。
-!   保存状態から再開するときは、その前に設定齟齬を検査する(§188.2)
+!   保存状態から再開するときは、その前に設定齟齬を検査する(§192.2)
 !   g は m_geoinfo_require_sd(土層厚の遅延確保)のため inout
 !----------------------------------------------------------------------
 subroutine m_gwflow_init(gw, p, g, s)
@@ -167,7 +167,7 @@ subroutine m_gwflow_init(gw, p, g, s)
   integer :: i, j
 
   if (len_trim(p%fn_gwflow) == 0) then
-    ! fn_gwflow を外して保存状態から再開する設定齟齬(§188.2)。各モデルの init(restore_state)が
+    ! fn_gwflow を外して保存状態から再開する設定齟齬(§192.2)。各モデルの init(restore_state)が
     ! 走らないので、私有ファイル(層2・管路・凍土)の貯留は黙って捨てられ、state.dat に常に載る
     ! 層1の貯留 hg は更新されないまま台帳(S_grnd)から外れる。前者は止め、後者は警告する
     if (p%f_state_restore > 0) then
@@ -280,7 +280,7 @@ subroutine m_gwflow_init(gw, p, g, s)
   end if
   if (list%f_gwvertical == 0 .and. .not. gw%lat_enabled .and. .not. gw%l2_enabled &
       .and. .not. gw%c_enabled .and. .not. gw%pump_enabled) then
-    ! 一時無効化のまま再開しても、層1の貯留 hg は更新されず台帳から外れる(§188.2)
+    ! 一時無効化のまま再開しても、層1の貯留 hg は更新されず台帳から外れる(§192.2)
     if (p%f_state_restore > 0) call warn_frozen_hg(s, "all groundwater models are disabled")
     return
   end if
@@ -418,7 +418,7 @@ end subroutine
 !----------------------------------------------------------------------
 ! fn_gwflow を外した再開で、モデルの私有状態ファイルが dir_save に残っていれば停止する
 !   (stop_if_orphan_state と同じ門番。fn_gwflow がないとモデルの init が走らないので
-!   ここで見る。§188.2)。inquire は全ランク同一の判定(collective 安全)
+!   ここで見る。§192.2)。inquire は全ランク同一の判定(collective 安全)
 !----------------------------------------------------------------------
 subroutine stop_if_state_without_gwflow(p, fname, flag)
   type(t_sysparam), intent(in) :: p
@@ -434,7 +434,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 地下水を計算しない再開で、復元した層1の貯留 hg が残っていれば警告する(§188.2)
+! 地下水を計算しない再開で、復元した層1の貯留 hg が残っていれば警告する(§192.2)
 !   hg は gwflow の有無によらず state.dat に載る。計算しなければ更新されず(蒸発も引かない。
 !   m_evap の (4) は s%gw_active のときだけ)、台帳の S_grnd にも数えない。最大値の
 !   allreduce は全ランクで呼ぶ collective。警告は全域の値で決まるので rank 0 だけが出す(§4.4)

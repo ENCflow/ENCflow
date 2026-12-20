@@ -18,7 +18,7 @@
 #     (result_rt2)のダム CSV の行と Log.txt の S が、再開時刻より後で
 #     通し計算と一致する(再開の最初の行の Qin・Qout は保存しない診断量
 #     なので比べない)
-#   gwbal <result_gw>    : 湖水位の地下水頭強制(dam_gw。developer.md §188.3)の設定
+#   gwbal <result_gw>    : 湖水位の地下水頭強制(dam_gw。developer.md §192.3)の設定
 #     (Run.sh の wrk_param_gw.txt。ダム 1・3 の湖面セルの家屋の空隙率 gv が 0.5・0.8)で
 #     - Log.txt の S_total × 有効セル面積 = 初期貯水量 + ソースの累計体積(全行。湖と地下水の
 #       やり取りで水が増減しない)

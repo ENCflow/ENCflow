@@ -1,5 +1,5 @@
 !======================================================================
-! frost: 開始時に止まる設定 = fn_gwflow を外した再開(判定の 6。developer.md §188)
+! frost: 開始時に止まる設定 = fn_gwflow を外した再開(判定の 6。developer.md §192)
 !   構成 R1(param_rt1.txt)の保存 save_rt から再開し、fn_gwflow を与えない。地下水の
 !   計算をしないと凍土の私有ファイル gwflow_frost.dat の凍結指数が黙って捨てられる
 !   ので、それを「gwflow_frost.dat exists in save_rt but fn_gwflow is not given」で

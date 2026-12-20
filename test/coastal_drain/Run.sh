@@ -2,7 +2,7 @@
 # coastal_drain: 逐次実行 + 回帰テスト(海抜下ポルダーの排水。§46.5 (7)(8))+ 開始時の停止
 #   ./Run.sh [-u]
 # reference 比較(Log.txt)のあと、吐口を海域セルに置いた設定(param_stop_sea.txt)が開始時に
-# 止まることを確かめる(判定の 2。developer.md §188)
+# 止まることを確かめる(判定の 2。developer.md §192)
 ../Scripts/Run_case.sh serial "$@" || exit 1
 echo ""
 if ./encflow param_stop_sea.txt > Screen_stop_sea.log 2>&1; then

@@ -137,13 +137,13 @@ the 4 printed decimals (half a quantum, 5e-5) plus a margin of 1e-9.
 \max_{\mathrm{cells}} \bigl| h_g - S^{\mathrm{ex}}_{\mathrm{grnd}}(3600\ \mathrm{s}) \bigr| \le 5 \times 10^{-5} + 10^{-9}\ \mathrm{m}
 ```
 
-**5. Snow insulation without the snow module stops the run at start-up** (developer.md §188; judged by `Run.sh`).
+**5. Snow insulation without the snow module stops the run at start-up** (developer.md §192; judged by `Run.sh`).
 `param_stop_swe.txt` adds the snow-insulation water equivalent `fro_swe0 = 0.05` m to the setting above and gives no
 snow module (`fn_snow`). The insulation reads the snow water equivalent, so without snow it would silently do nothing.
 The run must end with a nonzero exit code and print the line
 `ERROR: list_gwflow_frost: fro_swe0 > 0 requires the snow model` (`Run_MPI.sh` does not run it).
 
-**6. A restart without groundwater stops the run at start-up** (developer.md §188; judged by `Run.sh`).
+**6. A restart without groundwater stops the run at start-up** (developer.md §192; judged by `Run.sh`).
 `param_rt1.txt` runs the setting above to 1800 s and saves the state to `save_rt/`. The save includes the
 freezing-index file gwflow_frost.dat. `param_stop_nogw.txt` restarts from this save without `fn_gwflow`. Without the
 groundwater computation the freezing index would be dropped unread and the subsurface storage would no longer be
@@ -151,7 +151,7 @@ updated, so the run stops at start-up. The run must end with a nonzero exit code
 `ERROR: gwflow: gwflow_frost.dat exists in save_rt but fn_gwflow is not given at restart` (`Run_MPI.sh` does not run
 it).
 
-**7. A restart round trip matches the straight run** (developer.md §188.4; judged by `Run.sh`). `param_rt2.txt`
+**7. A restart round trip matches the straight run** (developer.md §192.4; judged by `Run.sh`). `param_rt2.txt`
 restarts from the save `save_rt/` of criterion 6 (1800 s) and runs to 3600 s (configuration R2). The freezing index is
 read from gwflow_frost.dat, and the reduction factor is recomputed from it. `Check_frost.py restart` checks two things.
 

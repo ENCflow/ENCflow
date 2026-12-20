@@ -275,7 +275,7 @@ When a limit is exceeded, lower dt or dt_gwflow, or K_sh.
   downstream; `slope dt limit`): exceeding it only gives a warning and the run continues. The outflow is only
   capped edge by edge at the upstream storage, so in cells of steep slopes beyond the condition the flow is
   held back, and a cell that drains through several edges can get a negative Hg. A negative Hg is not counted
-  in `S_grnd`, so `S_total` appears to increase by that amount (developer.md §188.5, in Japanese).
+  in `S_grnd`, so `S_total` appears to increase by that amount (developer.md §192.5, in Japanese).
 
 **Boundaries** -- There is no flow to the outside of the domain (outside the mask) or to sea cells (fn_sw)
 (no flux). Exchange between the aquifer and the sea is done by f_salt_gw = 1 of the

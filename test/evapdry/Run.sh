@@ -8,7 +8,7 @@
 #   param_b.txt  evap_hglim = 0.1 m(雨の後の貯留より大きい): はじめから指数減衰
 #   param_c.txt  evap_hglim なし: 速さ PET で線形に 0 まで(従来のあるだけ引く)
 #   param_nogw1.txt → param_nogw2.txt  1.5 時間で保存し、fn_gwflow を外して再開する: 開始時に
-#                警告し、地下の貯留 hg は変わらず、蒸発散を hg から引かない(判定 5。§188.2)
+#                警告し、地下の貯留 hg は変わらず、蒸発散を hg から引かない(判定 5。§192.2)
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt evap.csv"
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1

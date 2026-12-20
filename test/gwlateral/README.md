@@ -339,7 +339,7 @@ reference は持たず、合否は `Check_gwlateral.py` の検定で決まりま
   `gw_diagratio`、`f_gw_opening`
 - [斜めの配分比 d の決め方](../../docs/users_guide/diagratio.md) — 側方流の d = 1/3 の理由
 - developer.md §16.1(側方流動の設計)・§16.6(この検定、壁沿いの通水能の欠け、振り替えの実装)・§98(地下水の層が
-  共有する通過幅)・§188.5(勾配の上限の警告と構成 5)
+  共有する通過幅)・§192.5(勾配の上限の警告と構成 5)
 - [test/gwtani](../gwtani/README.md)・[test/gwmound](../gwmound/README.md)・[test/uniflow](../uniflow/README.md)(浅水流の振り替え)
 
 ## 参考文献

@@ -6,7 +6,7 @@
 #                           閉じた系の体積保存(Log の S)
 #   リスタート            : 165 分で保存して再開した継続が、通し計算とダム CSV・S で一致する
 #   湖水位の地下水頭強制  : dam_gw の湖面セルの家屋の空隙率 gv < 1 でも、湖と地下水のやり取りで
-#                           総水量(Log の S_total)が増減しない(developer.md §188.3)
+#                           総水量(Log の S_total)が増減しない(developer.md §192.3)
 #   不正な設定            : モードと合わないパラメータなど 9 通りが起動時に止まる
 # 派生の設定(wrk_param_*.txt)と保存(wrk_save_rt)は param.txt の文字列置換で毎回作る。
 sdir=$(dirname "$(readlink -f "$0")")

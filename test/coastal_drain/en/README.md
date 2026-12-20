@@ -181,7 +181,7 @@ on N ranks (default 2) with the same serial reference under the same condition (
 seiche period of Theory are not part of the criteria of `Run.sh` (they are seen in Figure 2). `Run_stiff.sh` only runs
 the stiff variant and judges nothing.
 
-**2. An outfall placed on a sea cell stops the run at start-up** (developer.md §188). `param_stop_sea.txt` places the
+**2. An outfall placed on a sea cell stops the run at start-up** (developer.md §192). `param_stop_sea.txt` places the
 outfall on the sea cell (27, 8). The outfall computation looks at land cells only, so a value on a sea cell never
 receives any discharge. `Run.sh` runs this setting and checks that it ends with a nonzero exit code and prints the line
 `ERROR: gwflow_conduit: outfall on a sea cell` (`Run_MPI.sh` does not run it).

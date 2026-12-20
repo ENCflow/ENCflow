@@ -318,7 +318,7 @@ subroutine m_evap_calc(ev, p, g, b, s, ic, mt, it)
       end if
       ! (4) 地下水 hg(地下水を計算するときだけ。計算しないときの hg は 0 か、fn_gwflow を
       !     外した再開で復元したまま更新されない値で、台帳の S_grnd に数えないので引かない。
-      !     §188.2)。evap_hglim を与えたときは土の乾き具合で抑える(§27.2)
+      !     §192.2)。evap_hglim を与えたときは土の乾き具合で抑える(§27.2)
       if (s%gw_active .and. s%hg(i,j) > 0.0) then
         if (s%gv_gw) then
           ! 家屋の空隙率(fn_gv): hg はセルの面積あたり(§148.7)。gv 面積あたりの要求を gv 倍してセルの
