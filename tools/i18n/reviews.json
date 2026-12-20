@@ -266,11 +266,11 @@
     {
       "source": "docs/users_guide/driftwood.md",
       "target": "docs/en/users_guide/driftwood.md",
-      "source_sha256": "17c6f2009c53d2cf10ac2f7dc36b1786af3cacfa46f20a5ebec756ce98ac6fae",
-      "target_sha256": "0c659785adb30acee36e1371f4c1cc6324adce9d56527c5a19b630e0ac497c13",
-      "reviewer": "Claude (AI assistant; list items holding math fences rewritten as bold-led paragraphs in both files, compared source and translation item by item)",
+      "source_sha256": "870df7ac2122442e466075054cca52788d08c5d6553348f4c9f31655af703eae",
+      "target_sha256": "be0578909bdfc83d749297be2b6ab15cdac5a079e3bbee07c6f877a0631fb561",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",

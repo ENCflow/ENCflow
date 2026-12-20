@@ -22,7 +22,7 @@ driftwood, and where and how much of it arrives and deposits".
 - [Verification cases](#verification-cases)
 - [Worked example: backwater and bypass flooding from driftwood jammed at a bridge](#worked-example-backwater-and-bypass-flooding-from-driftwood-jammed-at-a-bridge)
 - [Worked example: timber influx from a coastal log yard by storm surge](#worked-example-timber-influx-from-a-coastal-log-yard-by-storm-surge)
-- [What is not modeled](#what-is-not-modeled)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 Wood is represented by three ledgers: **standing stock `wst`, moving wood
 `hd`, and deposited wood `wd`**. Only `hd` is advected conservatively with
@@ -516,23 +516,42 @@ versus the final frame Wd9998, a comparison of the deposition parameters
 (`dw_vstop`, `dw_wfloat`; supplement), and the postprocessing recipe for
 timber impact forces.
 
-## What is not modeled
+## What it cannot do, and the limits of accuracy
 
-Trajectories, orientation and rotation of individual logs, geometric
-jamming at bridge piers and slit dams (whether a log of a given length is caught
-by an opening of a given width), and impact forces are out of scope (an explicit
-limit of the raster representation policy). The **effect** of blockage is estimated,
-with the capture ratio as a given, by
-[capture and jamming at structures](#capture-and-jamming-at-structures-fn_dwtrap) (its limits
-are under "What it cannot do" in that section). The blockage of openings narrower than a cell
-(culverts) is estimated by `culv_jam = 1` of the culvert.
-**Impact forces** are evaluated in postprocessing: feeding the maximum
-velocity V9999 (or velocity frames) and the representative log properties
-into the practical impact formula gives a standard-consistent impact-force
-map (the source of the formula and the recipe are in
-[the explanation](driftwood_models.md) §4 and the example README). Use
-F9999 (= u²h) for the fluid force of the water itself. Implementation
-details: developer.md §50 (Japanese).
+- **Not represented**: trajectories, orientation and rotation of individual logs, geometric
+  jamming at bridge piers and slit dams (whether a log of a given length is caught
+  by an opening of a given width), and impact forces are out of scope (an explicit
+  limit of the raster representation policy). The effect of blockage is estimated,
+  with the capture ratio as a given, by
+  [capture and jamming at structures](#capture-and-jamming-at-structures-fn_dwtrap) (its limits
+  are under "What it cannot do" in that section). The blockage of openings narrower than a cell
+  (culverts) is estimated by `culv_jam = 1` of the culvert.
+  Impact forces are evaluated in postprocessing: feeding the maximum
+  velocity V9999 (or velocity frames) and the representative log properties
+  into the practical impact formula gives a standard-consistent impact-force
+  map (the source of the formula and the recipe are in
+  [the explanation](driftwood_models.md) §4 and the example README). Use
+  F9999 (= u²h) for the fluid force of the water itself. Implementation
+  details: developer.md §50 (Japanese).
+- **Only jammed driftwood acts on the flow**: moving driftwood `hd` and deposited driftwood `wd` do not act on the flow
+  (they have neither resistance nor volume); only jammed driftwood with `f_dwjam = 1` does (the resistance of capture
+  cells and the loss at the inlet of culverts with `culv_jam = 1`). The resistance of a flow laden with driftwood itself
+  is not represented ([combinations and restrictions](#combinations-and-restrictions)).
+- **Driftwood is a volume of one representative log**: diameter and specific gravity are one set for a representative
+  log, and the distribution of lengths and thicknesses and branches and leaves are not distinguished. Whether wood is
+  mobilized, stops or refloats is decided by the draft of the representative log and by thresholds of depth and velocity
+  with rates. The thresholds and the rate of hydraulic mobilization have no standard value in practice and are
+  quantities to calibrate ([explanation §4](driftwood_models.md#4-sources-of-the-practical-values)).
+- **The capture ratio and the jam coefficients are given values and placeholders**: the fraction caught at a structure is
+  not computed but set by the given capture ratio. The drag coefficient and packing fraction of jams (1.0 and 0.3 by
+  default) are provisional values, not yet checked against measured backwater. The example
+  [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) shows the range of results when the capture
+  assumptions and the packing fraction are varied.
+- **What has been verified**: the test [test/driftwood](../../../test/driftwood/en/README.md) checks the conservation of
+  wood volume and deposition, that wood from hydraulic mobilization is carried past a knickpoint, the backwater from
+  the resistance of jams (the solution of the gradually varied flow equation), the capture ratio and the loss at culvert
+  inlets (the flow law). The transport of wood from erosional entrainment is not checked. No test or example compares
+  with the amount or reach of driftwood in real floods, and the values of the examples are model values.
 
 ## References
 
