@@ -1562,11 +1562,11 @@
     {
       "source": "examples/catchment_metal/README.md",
       "target": "examples/catchment_metal/en/README.md",
-      "source_sha256": "630a7c69103e5fc1d63aa53ad10a6ab706b1b237249d5194515af51024fed890",
-      "target_sha256": "fbe56ef51e2d7e078d6e6e10ca47c3837fca193d36e95cd91c6d40067934819e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "15d7ee286105b1277c827039cc1578896c9022de4b16d6d52473e65cd2e5b9b9",
+      "target_sha256": "184b838c956b3bbed2b2c0d5093df922e42aa60135d28cf1d8bce9d161dbec86",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/catchment_metal/figs/mechanism.png",
