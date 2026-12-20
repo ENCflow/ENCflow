@@ -105,6 +105,12 @@ claim about statistics, entire logs, or every combination of features.
   restored step is computed without the extrapolation from the previous step,
   so the run differs from an uninterrupted run by that much
   ([nonhydrostatic](nonhydrostatic.md) §7).
+- The nonhydrostatic breaking eddy viscosity, `nh_break_visc > 0`, does not
+  save the eddy viscosity $`\nu_b`$. $`\nu_b`$ is computed after the projection
+  and added to the diffusion term of the next step, so the first restored step
+  runs without $`\nu_b`$, and the run does not agree with an uninterrupted run
+  if any cell carried the eddy viscosity at the saved time
+  ([nonhydrostatic](nonhydrostatic.md) §6).
 - The time centering, `f_time_center = 1`, saves the advective terms and the
   depths of the previous step and reads them on restart (the run agrees with
   an uninterrupted run). Restarting with `f_time_center = 1` from a state

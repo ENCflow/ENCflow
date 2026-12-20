@@ -437,11 +437,11 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "3a52a125868ba472106df440756641b074e96d4d0435d0850d5a02c428d416d0",
-      "target_sha256": "d1da0cbefe8224b234986d567c7167f8f61e0660797dc324296ee5eaa7fa301b",
-      "reviewer": "Claude (Claude Code session; checked the added §9 row against the Japanese source)",
+      "source_sha256": "2f698457ffa3c5eb65aca0dd9227029d41eb1b4290491dd3ca391f7cbade39b4",
+      "target_sha256": "e144c48fb1c90c8b0a248b4d0d212ae825ce9d2815780b50077b70a1ec7ab69d",
+      "reviewer": "Claude (Claude Code session; checked the 32 corrected passages of §2–§10 (dispersion errors, discrete form, condition number, iterations and cost, mask, active set, breaking, slope limits, restrictions, side walls, parameter and comparison tables, bibliography) against the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -500,11 +500,11 @@
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "99df3a3c1c198f557616870e7455e855cae99a2313d68eab8879776caf4625bf",
-      "target_sha256": "defa4f26ec9a8f49731f9eec5f1a8bc18f2feac2580d49714df5a36241b99221",
-      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
+      "source_sha256": "b99c66f3c02e707ca367384b468de3799b56e5fb8559ab344b8d5e9789420a5e",
+      "target_sha256": "bda817ee6b86533a1fd7b286c59d68285c9273f49e5d080cdc5b9e604f99b206",
+      "reviewer": "Claude (Claude Code session; checked the added breaking eddy-viscosity item against the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/salt.md",
@@ -572,11 +572,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "5a5c0528056267fac4555008c7272bd46580ac2f91452161dbfe36e4b3531280",
-      "target_sha256": "a0ab654afc9e3bf4f472f59897fe9ff10728abb282bef24e713448ac60b7d527",
-      "reviewer": "Claude (Claude Code session; developer.md §185.1: the seawall edges added to the NH edge row of §4, a wallpond row in the verification table and a results-change row in §9 (nonhydrostatic.md), the seawall walls added to the hydrostatic-fallback item (swflow.md) and the wallpond index row (test/README); the changed passages compared between Japanese and English sentence by sentence)",
+      "source_sha256": "b99fe14f73f486b34e70e1c7cb1b12286f8d6c09867552487f4f8adc9ab6fec0",
+      "target_sha256": "92dd94dbb57ecb261b608d03d390130671c8a4109c06bcd8072cc511fec812d4",
+      "reviewer": "Claude (Claude Code session; checked the non-hydrostatic summary (breaking, restrictions, cost) and the margin/visc parameter rows against the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -8024,11 +8024,11 @@
     {
       "source": "test/nhsolitary/README.md",
       "target": "test/nhsolitary/en/README.md",
-      "source_sha256": "73474862864668949d27af3d4a70ff75def773c4effe7c9837ab4d21fd9dcab0",
-      "target_sha256": "5f2d947a14066be24ed4cf787b33427f259b82be6b1d5e41a8ab53cbad192f08",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "5c63dd6c046c480be182fb2bc3c7bb7239cc5e3b8e87302cc222930d436d9ef2",
+      "target_sha256": "626a0a7c12d66a18232a10f2faf753396d9a2a94d181cf80579afc6c76a14488",
+      "reviewer": "Claude (Claude Code session; checked the corrected Jacobi-with-slope paragraph against the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/nhsolitary/figs/profiles.webp",
@@ -8096,11 +8096,11 @@
     {
       "source": "test/nhwave_nh/README.md",
       "target": "test/nhwave_nh/en/README.md",
-      "source_sha256": "52eeb1c239abfce2ceaf14d27c05a0a2a9e3489542c5bdd8a93b5354690b9262",
-      "target_sha256": "d44f2565db9dbfcf7edf5a7456088429a070f73973954dd9f835d68a566149d2",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "233a4ddc881f17ad8e41a99b375c8a7aebbe1b358b3812f4b102b570bd3f3c54",
+      "target_sha256": "a2645bc76d51c6220f5a37f9260c6dfe499027f607c22b1ae118ac4199a9a4dd",
+      "reviewer": "Claude (Claude Code session; checked the corrected condition number, epsilon values and Jacobi-with-slope item against the Japanese source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/nhwave_nh/figs/result.webp",
