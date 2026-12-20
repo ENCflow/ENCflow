@@ -36,6 +36,7 @@ flows, lahars, snow avalanches, sabo facilities, natural dams) are on the [appli
 - [Output and monitoring](#output-and-monitoring)
 - [Recommended values by pattern](#recommended-values-by-pattern)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 | Process | Flag | Content |
 |---|---|---|
@@ -1599,6 +1600,84 @@ how eight and four neighbours differ on coarse grids) is in the example
 [examples/joganji_flume](../../../examples/joganji_flume/en/README.md), which compares with a published model experiment.
 Debris flow combined with mixed grain sizes is covered by [test/dbmix](../../../test/dbmix/en/README.md) (the
 equal-size limit, conservation per class, the composition of fluidised and inflowing sediment, alternating runs).
+
+## What it cannot do, and the limits of accuracy
+
+The details of each process are in its section and in the explanation pages (for example, "What it cannot do" under
+[Mixed grain sizes](#mixed-grain-sizes-f_bedmix), "Limits" under
+[Wave-driven longshore transport](#wave-driven-longshore-transport-fn_wave), the bias of the shear stress on steep slopes
+in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the chemistry that
+[Limestone dissolution](#limestone-dissolution-f_dissol) does not solve). The limits that concern the whole chapter are:
+
+- **The transport and erosion laws are empirical, and their coefficients need calibration**: the Ashida–Michiue and MPM
+  bedload formulas, the equilibrium concentration of suspended sediment, the coefficients of hillslope erosion, dry-slope
+  erosion, bedrock incision and dissolution, and the erosion/deposition and resistance laws of debris flows are laws and
+  values fitted to flume experiments and observations; no value holds everywhere. The defaults are middle values that get
+  a run going, and the [recommended values by pattern](#recommended-values-by-pattern) are starting points as well. The
+  dimensionless shear stress comes from the bed shear stress closed with Manning's law, and its critical value 0.05 is
+  representative of coarse sand to gravel ([explanation §1](sediment.md#1-common-framework)). Bedload is taken to reach
+  equilibrium within a cell (no adaptation length), and the default Ashida–Michiue formula overestimates the transport
+  rate on beds with ripples and dunes ([explanation §3](sediment.md#bed-load-formula)).
+- **It solves one depth-averaged layer**: suspended sediment is carried as a concentration uniform over the depth, and
+  the concentration does not act on the flow, so plunging turbid water (density currents) and stratification are not
+  represented ([use cases](usecases.md#uc-density-current)). Mud is handled by giving an effective settling velocity and
+  erosion coefficients; flocculation and consolidation are not solved
+  ([applications §1](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)).
+  Debris flows are solved as a mixture of water and sediment, but without the vertical motion of particles in the flow
+  (large boulders gathering at the front), and since they cannot be combined with suspended sediment, fines in
+  suspension are not represented either
+  ([examples/debris_fan_flume](../../../examples/debris_fan_flume/en/README.md)).
+- **Each process uses one representative grain size**: by default, bedload is computed with one size `fluv_d50` and
+  suspended sediment with one size `susp_d50` (for mud, the settling velocity `susp_wf`), so bed coarsening (armouring)
+  and the selective removal of fines are not represented. The fines ledger `f_bedfines` separates only the thickness of
+  the suspendable component. Mixed grain sizes `f_bedmix` split the bed into size classes, but the substrate is one
+  uniform mixed layer with no vertical stratigraphy, only size class 1 goes into suspension, and the debris-flow laws keep
+  one representative size ("What it cannot do" under [Mixed grain sizes](#mixed-grain-sizes-f_bedmix)).
+- **The results depend on the size and orientation of the grid**: the terrain has one ground elevation per cell, so
+  channels, cliff faces and bank shapes narrower than a cell are not resolved, and overhangs cannot be represented. The
+  free-face height of rockfall (with the default `rf_rc = 0`, the step between neighbouring cells) and the curvature of
+  dry-slope erosion (with the default `spl_lc = 0`, the grid Laplacian) change with the grid spacing; in
+  [test/splashlc](../../../test/splashlc/en/README.md), with the grid curvature a perturbation of wavelength 4 m grows
+  faster than one of 20 m. The difference with the orientation to the grid nearly vanishes for creep and curvature with
+  the default 9-point stencils ([test/stencil9](../../../test/stencil9/en/README.md)), and the default `rf_iso = 2`
+  measures the free-face height of rockfall independently of direction. On the other hand, in lateral dissolution by
+  ponded water, diagonal walls retreat faster than walls along the axes
+  ([Limestone dissolution](#limestone-dissolution-f_dissol)), and the uphill-step cap `fluv_stepcap` treats a diagonal
+  edge as a step at 1/√2 of the slope of an axis edge ([explanation §3](sediment.md#bed-update-exner-equation)). For the
+  runout and deposits of debris flows, with 8 neighbours the differences among grids of 10 to 2.5 m and three valley
+  orientations stay within ±8 % of the reference, and with 4 neighbours the difference due to the valley orientation is
+  more than twice that with 8 neighbours (22 % against 9 % on the 5 m grid;
+  [examples/debris_fan](../../../examples/debris_fan/en/README.md)). Check how the results depend on the grid by
+  comparing them with runs that change the grid spacing and orientation.
+- **Accelerating morphological time (`morfac`) is an approximation**: the clocks of the hydraulics, rainfall and
+  boundary conditions are not accelerated; one hydraulic run is taken to give the landform change of the same event
+  repeated `morfac` times. The history of the forcing over the accelerated period is not represented, and with
+  `morfac` > 1 the total solids are not conserved, because the exchange of suspended sediment and hillslope erosion
+  accelerates only the bed side. All processes share one `morfac`, and it must be 1 with debris flows and the moving bed
+  layer and in combination with driftwood, building debris and lava flows
+  ([Run control](#run-control-common-to-all-processes), [explanation §1](sediment.md#1-common-framework)).
+- **The ground under houses moves at the same height as the rest of the cell**: in cells with a building porosity
+  `fn_gv`, erosion and deposition are spread over the whole cell, including under the houses (a simplification of
+  ENCflow). Houses being buried or undermined by sediment, and the resulting damage, are not represented. Creep, dry-slope
+  erosion, bank erosion, rockfall, bedrock incision and weathering do not see houses
+  ([explanation §1](sediment.md#1-common-framework)).
+- **Verified range**: the tests compare with analytic solutions and theory (diffusion by creep, soil produced by
+  weathering, self-cover in bedrock incision and in rock erosion by debris flows, dissolution, the shape of dry-slope
+  erosion, equilibrium and adaptation of suspended sediment, uniform debris flows, the velocity of the moving bed layer,
+  and the linear theory of longshore transport, where the growth of shoreline instability under high-angle waves is 0.5
+  to 0.8 times the theory) and check that the total sediment is conserved ([Tests and examples](#tests-and-examples)
+  above, and §9 of the [explanation](sediment.md#9-verification-cases) and
+  [§7 of the debris-flow explanation](massflow.md#7-verification-cases)). Two examples compare with measurements from
+  flume experiments. In [joganji_flume](../../../examples/joganji_flume/en/README.md) (the NILIM 1/100 movable-bed model
+  of the Joganji River), with mixed grain sizes the area of bed change and the eroded volume are close to the
+  measurements, while the correlation of where the bed changes is 0.1 to 0.25, and the flow does not gather into a
+  thread and incise it. In [debris_fan_flume](../../../examples/debris_fan_flume/en/README.md) (Takahashi, Nakagawa and
+  Yamashiki 1991), the length of the fan is within the experimental range, and its width and the thickness at the apex
+  are too large. Observations are compared only as ranges
+  ([reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) compares the shape of reservoir deposits, and
+  its foreset slope is several times steeper than observed;
+  [snow_avalanche](../../../examples/snow_avalanche/en/README.md) compares the entrainment rate of avalanches); no test
+  or example compares with surveyed landform change of a real river or slope.
 
 ## References
 
