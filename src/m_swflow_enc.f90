@@ -5,7 +5,7 @@ module m_swflow_enc
   use m_boundary, only : t_boundary, e_struct_dam, e_bc_wall
   use m_state, only : t_state
   use m_ffactor, only : t_ffactor, m_ffactor_init, m_ffactor_calc
-  use m_vegdrag, only : vegdrag_coef        ! 樹木・樹林の抵抗(§184)
+  use m_vegdrag, only : vegdrag_coef        ! 樹木・樹林の抵抗(§188)
   use list_enc, only : t_list_enc, list_enc_read
   use list_channel, only : t_list_channel, list_channel_read
   use m_parallel, only : par_info, par_warn, par_stop, dcp, is_root, &
@@ -3862,7 +3862,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     !   いて、次元が合わなかった(developer.md §107)
     tfe = tfe - p%kk * p%cd / bbe * (1 - gve) * vve / 2
 
-    ! 樹木・樹林の抵抗(fn_vegdrag1〜3。§184)
+    ! 樹木・樹林の抵抗(fn_vegdrag1〜3。§188)
     !   辺の両側のセルの係数 R (1/m) を、摩擦と同じ辺の水深 hhe と辺の Manning の n で計算して
     !   平均し、半陰の抗力 R_e·|V| を足す。家屋の抗力と同じく gv を掛けない(単位面積あたりの
     !   力を ρh で割った項)。無効のときは配列がなく、この判定だけが増える

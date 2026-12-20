@@ -313,7 +313,7 @@ The computed flooded area spreads later than in the experiment ("Results"). To t
 example is built or from a property of the shallow water computation, a one-dimensional dam break over a horizontal
 dry bed was compared with the theoretical solution (Ritter 1892). The channel is 0.2 m wide and 5 m long, the grid
 1 cm, the reservoir 1 m long with a depth h0 = 0.2 m, and dt = 0.002 s, and the front after 1 s (the tip with a depth
-of 1 mm or more) is compared (the steps and all the numbers are in developer.md §187.5). For the setting that changes
+of 1 mm or more) is compared (the steps and all the numbers are in developer.md §191.5). For the setting that changes
 `dd`, the front is counted as the tip with a depth of that `dd` or more and compared with the theoretical position at
 the same depth.
 

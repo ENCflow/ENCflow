@@ -54,7 +54,7 @@ module list_geoinfo
     character(len=maxpathlen) :: fn_bb = ""    ! 家屋の平均寸法ファイル名
     character(len=maxpathlen) :: fn_rscap = "" ! ため池の限界貯留高ファイル名
     character(len=maxpathlen) :: fn_sd = ""    ! 土層厚ファイル名
-    ! ---- 樹木・樹林の抵抗(植生の抗力。fn_vegdrag1 を与えると有効。§184)----
+    ! ---- 樹木・樹林の抵抗(植生の抗力。fn_vegdrag1 を与えると有効。§188)----
     character(len=maxpathlen) :: fn_vegdrag1 = ""  ! 層 1 の抵抗の密度 C_D·a (1/m)
     character(len=maxpathlen) :: fn_vegdrag2 = ""  ! 層 2 の C_D·a(任意)
     character(len=maxpathlen) :: fn_vegdrag3 = ""  ! 層 3 の C_D·a(任意)

@@ -117,7 +117,7 @@ subroutine m_swflow_stg_init(p, g, b, s)
     call par_stop("list_geoinfo: ponds (fn_rscap) are not supported with STG (f_gridsystem=1)")
   end if
 
-  ! 樹木・樹林の抵抗(§184)は ENC 専用。STG の運動量は植生の層を見ないので、止めないと樹林が
+  ! 樹木・樹林の抵抗(§188)は ENC 専用。STG の運動量は植生の層を見ないので、止めないと樹林が
   ! ないのと同じに計算する(黙った劣化)。nveg は namelist 由来で全ランク同値
   if (g%nveg > 0) then
     call par_stop("list_geoinfo: vegetation drag (fn_vegdrag1) is not supported with STG (f_gridsystem=1)")

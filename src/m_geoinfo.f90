@@ -25,7 +25,7 @@ module m_geoinfo
   public :: m_geoinfo_dispose
 
 
-  ! 樹木・樹林の抵抗(植生の抗力。fn_vegdrag1〜3。§184)の 1 層。ラスタは係数と同じ扱い
+  ! 樹木・樹林の抵抗(植生の抗力。fn_vegdrag1〜3。§188)の 1 層。ラスタは係数と同じ扱い
   ! (rank0 が窓形で読み、m_geoinfo_scatter_coeffs で帯+ハロへ配布する。方式2)
   type t_veglayer
     real, allocatable :: cda(:,:)                     ! 抵抗の密度 C_D·a (1/m)
@@ -77,7 +77,7 @@ module m_geoinfo
                                                       ! fn_width 指定。全ランク同値)
     logical :: gv_active = .false.                    ! 家屋の空隙率分布 fn_gv が与えられた(namelist
                                                       ! 由来 = 全ランク同値。実効面積率 A0000 の出力判定)
-    ! ---- 樹木・樹林の抵抗(§184)。層の数と式は namelist 由来 = 全ランク同値 ----
+    ! ---- 樹木・樹林の抵抗(§188)。層の数と式は namelist 由来 = 全ランク同値 ----
     integer :: nveg = 0                               ! 層の数(0 = 無効。fn_vegdrag1 を与えると 1 以上)
     integer :: nvegtop = 0                            ! 上端を与えた層の数(nveg か nveg − 1)
     integer :: f_vegsub = 1                           ! 全層が水没したときの式(1: Baptist ら 2007、
@@ -314,7 +314,7 @@ subroutine m_geoinfo_scatter_coeffs(g)
   if (g%swall_active) call scatter_band_r(g%zswall)
   if (g%width_active) call scatter_band_r(g%wrw)
   if (g%drw_active) call scatter_band_r(g%drw)
-  ! 樹木・樹林の抵抗(§184。nveg・nvegtop は namelist 由来で全ランク同一)
+  ! 樹木・樹林の抵抗(§188。nveg・nvegtop は namelist 由来で全ランク同一)
   do k = 1, g%nveg
     call scatter_band_r(g%veg(k)%cda)
     if (k <= g%nvegtop) call scatter_band_r(g%veg(k)%top)
@@ -711,7 +711,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 樹木・樹林の抵抗(植生の抗力。§184)の指定を検証し、層の数を決める
+! 樹木・樹林の抵抗(植生の抗力。§188)の指定を検証し、層の数を決める
 !   判定材料は全ランク同一の namelist 値だけ(par_stop は collective 安全)。
 !   有効化は fn_vegdrag1 の有無。層は下から詰めて与える(層 k を与えるには層 1〜k−1 の
 !   C_D·a と上端が要る。層 k の下端は層 k−1 の上端)。最も上の層の上端(fn_vegtop)は
@@ -786,7 +786,7 @@ subroutine allocate_window(g)
   ! 土層厚は分布指定が有効なときだけ確保する(固定値運用の遅延確保は
   ! m_geoinfo_require_sd。gwflow が使わなければ一切確保しない)
   if (g%sd_dist) allocate(g%sd(i1:i2, j1:j2), source = 0.0)
-  ! 樹木・樹林の抵抗(§184)は与えた層とその上端の分だけ確保する
+  ! 樹木・樹林の抵抗(§188)は与えた層とその上端の分だけ確保する
   do k = 1, g%nveg
     allocate(g%veg(k)%cda(i1:i2, j1:j2), source = 0.0)
     if (k <= g%nvegtop) allocate(g%veg(k)%top(i1:i2, j1:j2), source = 0.0)
@@ -1113,7 +1113,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 樹木・樹林の抵抗(植生の抗力。§184)のラスタを読み込み、検査する(rank0 のみ。方式2)
+! 樹木・樹林の抵抗(植生の抗力。§188)のラスタを読み込み、検査する(rank0 のみ。方式2)
 !   領域の中のセルで、C_D·a は 0 以上、抵抗のある最も上の層までの上端は 0 以上で層の順に
 !   減らず、抵抗のある層は下の層の上端より高い(層 k は z_{k−1} < z ≤ z_k。z_0 = 0)。
 !   抵抗のない層の上端も、上の層の下端になるので検査する(欠測の値で上の層が地面の下まで

@@ -60,7 +60,7 @@
       "target": "docs/en/comparison.md",
       "source_sha256": "652eff3bb89c9c9143b119787520a32b2dac0b7b709af6ab88259fbb810a4386",
       "target_sha256": "345b85172fc9752e254c1670af21f91417f517bf560ef169012f09c08238151f",
-      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §188) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -124,7 +124,7 @@
       "target": "docs/en/users_guide.md",
       "source_sha256": "5fe33a8cadb5a69718ace9875738356084261e6baeffd836910d47f4e41cdf25",
       "target_sha256": "fb0d8b8f387b29bc44e25aa94b7de3a6468a3a88fab8d5d3f8ca319c9b6f13a9",
-      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §188) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -293,9 +293,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "2a68810b4fb6ae20319bcd3cbddbf3b96acced0a258c041643faa1e25c928f2c",
-      "target_sha256": "058e8ff981d14130df5b6a71839abdc7574d0c70ba77ffe5be534b8cdc39080e",
-      "reviewer": "Claude (Claude Code session; the lines added for the breach_forest example (dry-bed front and drop notes, example rows, coarse-grid and drag results) compared in both files)",
+      "source_sha256": "45aba20be9f401759fb475008253337a5b79a0c6e4bc346ff2c1d961dbd80a9f",
+      "target_sha256": "83931529296f3c780880a2e3c70fea54247d412f1b52decb2e46879a2683ea74",
+      "reviewer": "Claude (Claude Code session; only the renumbered developer.md section references (§184 → §188, §187 → §191, made before merging main) compared in both files; the rest of the pair was reviewed before)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -475,7 +475,7 @@
       "target": "docs/en/users_guide/params_index.md",
       "source_sha256": "b9dfa2591229a075586fe00378533301f10fcf7a04e936da9ac74b0c26c65ea4",
       "target_sha256": "cc934a20acd33f5d035a45e3455dce8c8da46b2491633a55b811d1a6092d65d3",
-      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §188) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -635,9 +635,9 @@
     {
       "source": "docs/users_guide/vegetation.md",
       "target": "docs/en/users_guide/vegetation.md",
-      "source_sha256": "416406c18d334691f6ab576f29d3c75f1af17f4510b1c795d2f273ee5267ee91",
-      "target_sha256": "0e5483f8063ab3cf787e9edb381f90b28f32722fc47511f43f4307fe3a9c9cc5",
-      "reviewer": "Claude (Claude Code session; the lines added for the breach_forest example (dry-bed front and drop notes, example rows, coarse-grid and drag results) compared in both files)",
+      "source_sha256": "cd170165c3e5fcc5a1e524ce52cd67246cc8e186efb1b47dd3254eb1fa504db3",
+      "target_sha256": "62061756151314f0505c028a43fe4bfbd63aa8981a2e4ae3a629836d7dad120b",
+      "reviewer": "Claude (Claude Code session; only the renumbered developer.md section references (§184 → §188, §187 → §191, made before merging main) compared in both files; the rest of the pair was reviewed before)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -763,7 +763,7 @@
       "target": "examples/List_samples/en/list_geoinfo.txt",
       "source_sha256": "fd5f88202c7f58f9830c4f1d362a2a007193f7627869f486340ea586e9a3004b",
       "target_sha256": "294e78d22f5edfa0bb334780b2d9af0d234bc430f358ce4386bd9b6d0e16d380",
-      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §188) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -1553,9 +1553,9 @@
     {
       "source": "examples/breach_forest/README.md",
       "target": "examples/breach_forest/en/README.md",
-      "source_sha256": "1f7b83ae58d34117b72bb4b1b5d670c7ac89f7330f5c6b5c0bbb80941a6ce038",
-      "target_sha256": "1057e33f94267309e3c6c24c288ba353b4e2aeee91c7573edaf48b93b2c1c818",
-      "reviewer": "Claude (Claude Code session; the whole page compared block by block (258 paragraphs, list items and table rows) for meaning, and the numbers of every block checked by script)",
+      "source_sha256": "81ef3bdb75742412a163291868ca18e3d1c3cf034d9b7eaaff59a9bec9c28432",
+      "target_sha256": "2f1032abf7f49e9a16953441fd1198f090f598cd49567077d69d538334b0eef5",
+      "reviewer": "Claude (Claude Code session; only the renumbered developer.md section references (§184 → §188, §187 → §191, made before merging main) compared in both files; the rest of the pair was reviewed before)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -5684,11 +5684,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "93866f4442d1a578fad4f76c11b46d3491176a316d47049a8ce10db1abc13c3b",
-      "target_sha256": "13e1ae770e45a04acf86a653e914a50809163d750b0581d2b666364379aa5672",
-      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
+      "source_sha256": "b286ab9b160f31cb0829064c0e5b7c48655e3de2b382fca9e68f6e287a24e7e0",
+      "target_sha256": "1f6db09bc07a0702ee126523dbf809eb83b2ec08c6c176e792a08d971fc80cc4",
+      "reviewer": "Claude (Claude Code session; only the renumbered developer.md section references (§184 → §188, §187 → §191, made before merging main) compared in both files; the rest of the pair was reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/avalanche/README.md",
@@ -9446,11 +9446,11 @@
     {
       "source": "test/vegdrag/README.md",
       "target": "test/vegdrag/en/README.md",
-      "source_sha256": "21bfffb1ad25873bcc07458074157fd1eb0e664b700e8acc736b5a39a76bb814",
-      "target_sha256": "2d49759aa8b5b34f0790131459dde594a93ab474da8b66f028a1874ae5e34b6a",
-      "reviewer": "Claude (Claude Code session; new page; both files read through section by section: same headings, formulas, tables, numbers, footnotes and links (to the English mirrors), text translated; the result numbers checked against the output of Check_vegdrag.py)",
+      "source_sha256": "f0e0372cb268db82eb3ba09e791d7c849934b280af71d23194d659d1626c52fd",
+      "target_sha256": "e48769b8f8543e4dfb681e989bcbd2251ebc4478392822ac4a7be9b875c8f989",
+      "reviewer": "Claude (Claude Code session; only the renumbered developer.md section references (§184 → §188, §187 → §191, made before merging main) compared in both files; the rest of the pair was reviewed before)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/vegdrag/figs/result.svg",

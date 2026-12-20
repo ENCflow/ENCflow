@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# vegdrag 検定(樹木・樹林の抵抗。developer.md §184)
+# vegdrag 検定(樹木・樹林の抵抗。developer.md §188)
 #   等流の 6 構成(emergent・layers・baptist・s1・porous・house)は、result_<構成> の出力 H, V の x = X1〜X2 を読み、
 #     (1) 定常: 最後の 2 回の出力(80 分・120 分)の水深の差が TOL_STEADY 以内
 #     (2) 等流: 水面勾配が河床勾配 S に ±2 % で一致

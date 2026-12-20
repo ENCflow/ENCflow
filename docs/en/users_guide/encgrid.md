@@ -431,7 +431,7 @@ tries to use up the water of a cell within one step (a time step that is too lar
 structure, and so on; developer.md §94).
 
 **A front advancing over a dry bed, and a drop into an empty cell (limits of accuracy).** In the following two cases
-the flux comes out smaller than theory (the test setups and numbers are in developer.md §187.5 and §187.6).
+the flux comes out smaller than theory (the test setups and numbers are in developer.md §191.5 and §191.6).
 
 - A front advancing over a dry bed lags behind the theoretical solution. In a dam break over a horizontal,
   frictionless dry bed (1 cm grid, a reservoir 0.2 m deep), the front after 1 s (the tip with a depth of 1 mm or

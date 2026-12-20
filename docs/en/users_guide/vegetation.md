@@ -8,7 +8,7 @@ This page gives the steps to set the values of the drag of trees and forests (`f
 `fn_vegtop1`–`3`, `f_vegsub`) of the [geographic information chapter](geoinfo.md#drag-of-trees-and-forests)
 from the stand data of the trees (stem density, diameter at breast height, tree height, crown base height and so
 on). It has in mind flood-defence forests, riparian forests in channels, and coastal forests against tsunamis. The
-implementation is in `src/m_vegdrag.f90` and `src/m_geoinfo.f90`; the design history is in developer.md §184 (in
+implementation is in `src/m_vegdrag.f90` and `src/m_geoinfo.f90`; the design history is in developer.md §188 (in
 Japanese).
 
 **Contents**

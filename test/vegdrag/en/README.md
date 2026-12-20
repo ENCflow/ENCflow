@@ -389,7 +389,7 @@ configurations byte for byte with the serial results (`save_<configuration>_seri
 
 - [Choosing the drag of trees and forests](../../../docs/en/users_guide/vegetation.md) — making $`C_D a`$ from stand data, the formulas for submerged vegetation, porosity, limitations
 - [Geographic information](../../../docs/en/users_guide/geoinfo.md#drag-of-trees-and-forests) — how to give `fn_vegdrag1` to `3`, `fn_vegtop1` to `3` and `f_vegsub`
-- developer.md §184 (implementation of the drag of trees and forests, and the design of this test)
+- developer.md §188 (implementation of the drag of trees and forests, and the design of this test)
 - [test/bldgdrag](../../bldgdrag/en/README.md) (uniform flow with building drag), [test/uniflow](../../uniflow/en/README.md) (uniform flow in a channel of the same shape without vegetation or buildings)
 
 ## References

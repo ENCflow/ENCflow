@@ -335,7 +335,7 @@ reference との比較はしません。合否は `Check_vegdrag.py` が理論�
 
 - [樹木・樹林の抵抗の決め方](../../docs/users_guide/vegetation.md) — 諸元から $`C_D a`$ を作る手順・水没したときの式・空隙率・限界
 - [地理情報](../../docs/users_guide/geoinfo.md#樹木樹林の抵抗) — `fn_vegdrag1`〜`3`・`fn_vegtop1`〜`3`・`f_vegsub` の与え方
-- developer.md §184(樹木・樹林の抵抗の実装と、この検定の設計)
+- developer.md §188(樹木・樹林の抵抗の実装と、この検定の設計)
 - [test/bldgdrag](../bldgdrag/README.md)(家屋の抗力の等流)・[test/uniflow](../uniflow/README.md)(植生も家屋もない同じ形の水路の等流)
 
 ## 参考文献

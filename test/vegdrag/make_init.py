@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # test/vegdrag の入力生成と理論値(Check_vegdrag.py・Fig.py・param_*.txt と定数を対で保守)
-#   樹木・樹林の抵抗(fn_vegdrag1〜3・fn_vegtop1〜3・f_vegsub。developer.md §184)の検定。
+#   樹木・樹林の抵抗(fn_vegdrag1〜3・fn_vegtop1〜3・f_vegsub。developer.md §188)の検定。
 #
 #   等流の構成(emergent・layers・baptist・s1・porous・house): 乾いた高い地盤(+BANK)に挟まれた幅 W セルの
 #   直線水路(勾配 S、西が高い、Δx = 5 m)の全体に植生を置く。西端の区間流入 Q = q·W·Δx、東辺は自由流出。
