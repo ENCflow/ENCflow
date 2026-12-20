@@ -9914,11 +9914,11 @@
     {
       "source": "tutorials/chichibu/README.md",
       "target": "tutorials/chichibu/en/README.md",
-      "source_sha256": "e5ef7f8537411a7ffda5ec89b6154ef5980462269c7b5b49024de8e5882c220c",
-      "target_sha256": "f7dbf20fd6fff31480be93819a5d9a03bfb4a8f02d579737208cdd784700fbe5",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, after the opening paragraphs and the Step list; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "7bec93d3f19453917cd3e69ec1037dcaebaaa4a16f89e65c398a24982530f861",
+      "target_sha256": "09bbba564fb388ff39d8e5ed2d109c868fdaedc6fda3228969b92ddea005d469",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "tutorials/chichibu/figs/step1_hend.png",
@@ -10094,38 +10094,38 @@
     {
       "source": "tutorials/chichibu/param_step3.txt",
       "target": "tutorials/chichibu/en/param_step3.txt",
-      "source_sha256": "3a4b627aaa46b71fd515f2881a153c0138e851bff6cb4f710825039f5d4aaeff",
-      "target_sha256": "927f0c05176b4d3b5b880c5afd51b919e24c2f8cb41320ccf59657fa3faeff62",
-      "reviewer": "Claude (Claude Code session; comment lines compared side by side; values, identifiers and active settings unchanged)",
+      "source_sha256": "0c66c1385307b8400fe52e4c303509e896cbae42842e941ec62bfae454debd53",
+      "target_sha256": "ce30294a6a91a4fbafd9c470c7c504cbeb439be07d496ec16814f09dbdda0597",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "tutorials/chichibu/param_step4.txt",
       "target": "tutorials/chichibu/en/param_step4.txt",
-      "source_sha256": "aa9c0606df3d9d72678e3060c6133a1eb252bb5cae8cc54070865e99242740fa",
-      "target_sha256": "39ff8a876bba08929564034f52f3f8ffc2caa6d706898ca38430fab3f0d0626e",
-      "reviewer": "Claude (Claude Code session; comment lines compared side by side; values, identifiers and active settings unchanged)",
+      "source_sha256": "5e7a15d71bd0c4d900f5a314f4b1ce6fd697033e74368805f63f4c4531c707fe",
+      "target_sha256": "7c1ac0803992e32b43169db4a6c04b1e31d0f4df2be68bbc7a81da1feb6e5bb9",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "tutorials/chichibu/param_step5.txt",
       "target": "tutorials/chichibu/en/param_step5.txt",
-      "source_sha256": "9e4c256c333b461d6747ede8852e040bc6c6a420229144ceb548090ff0514d5c",
-      "target_sha256": "e93c30bad775fccc862a0d793528fcc78b979dce46492b9383528afebb51365a",
-      "reviewer": "Claude (Claude Code session; comment lines compared side by side; values, identifiers and active settings unchanged)",
+      "source_sha256": "41d78eb1dc35767e6ee106fe44f8d3f189c09c2aec1dd9fb2f23e380db77edd7",
+      "target_sha256": "1651cdfa76b6f5fa71d5f9b1875b75e366b4b7ae65b9f076151dfe9e26fb940f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "tutorials/chichibu/param_step6.txt",
       "target": "tutorials/chichibu/en/param_step6.txt",
-      "source_sha256": "60a120d9820e4207ab8fe057fc50a8bd52000fa23f09be44db326259ba890509",
-      "target_sha256": "fc7d6c563896c373e20fb07dea54943bd7b50b135466c6b50c7e19b96efb72c3",
-      "reviewer": "Claude (Claude Code session; comment lines compared side by side; values, identifiers and active settings unchanged)",
+      "source_sha256": "13dd756aca37ed3f1fc0d0fcdf39416ea639da30d178b80c7ed68c4a29801b44",
+      "target_sha256": "4027cc45a3966194fad50b6be533bda813b667173c1cef74c419011f4cb97937",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "tutorials/wave/README.md",

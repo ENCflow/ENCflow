@@ -339,7 +339,7 @@ and 4 transects along the main river.
 /
 
 &list_record
-  ! probe position type (0: cell indices, 1: real coordinates (m))
+  ! probe position type (0: cell indices, 1: real coordinates (degrees, as this grid is in longitude and latitude))
   ! probe positions (x, y)
   pbxytype = 0
   pbxy(:,1) =  82, 105
@@ -347,7 +347,7 @@ and 4 transects along the main river.
   pbxy(:,3) = 147, 104
   pbxy(:,4) = 216,  39
 
-  ! flux transect coordinate type (0: cell indices, 1: real coordinates (m))
+  ! flux transect coordinate type (0: cell indices, 1: real coordinates (degrees, as this grid is in longitude and latitude))
   ! flux transect endpoints (right-bank x, right-bank y, left-bank x, left-bank y)
   flxytype = 0
   flxy(:,1) =  82, 107,   82, 103
@@ -368,8 +368,11 @@ are missing from the results, so it is easy to overlook. When the measurement is
 Cell numbers start from 1. The row and column numbers of a raster in QGIS start from 0, so add 1 when you use cell
 numbers looked up in GIS. For a transect, flow toward the right of the direction from the start point to the end
 point counts as positive. Writing it from the right bank to the left bank makes the downstream discharge positive;
-the right bank is the bank on your right when you face downstream. Instead of cell numbers, coordinates (m) can also
-be used. For details, see the [measurement chapter](../../../docs/en/users_guide/record.md) of the users guide.
+the right bank is the bank on your right when you face downstream. Instead of cell numbers, real coordinates can
+also be used (`pbxytype = 1`, `flxytype = 1`). The GeoTIFF terrain of this step is a longitude–latitude grid, so
+the real coordinates are written in degrees, with the east longitude as x and the north latitude as y. For example,
+the centre of the cell (82, 105) of probe 1 is 138.806111, 35.934444. For details, see the
+[measurement chapter](../../../docs/en/users_guide/record.md) of the users guide.
 
 Overlaying the transects and probes on the channel mask of Step 2 gives the following figure. The top shows the
 whole area and the bottom the surroundings of each transect enlarged. The axes of the enlargements are **cell

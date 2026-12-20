@@ -66,7 +66,7 @@
 ! Record settings
 !======================================================================
 &list_record
-  ! probe position type (0: cell indices, 1: real coordinates (m))
+  ! probe position type (0: cell indices, 1: real coordinates (degrees, as this grid is in longitude and latitude))
   ! probe positions (x, y)
   pbxytype = 0
   pbxy(:,1) =  82, 105
@@ -74,7 +74,7 @@
   pbxy(:,3) = 147, 104
   pbxy(:,4) = 216,  39
 
-  ! flux transect coordinate type (0: cell indices, 1: real coordinates (m))
+  ! flux transect coordinate type (0: cell indices, 1: real coordinates (degrees, as this grid is in longitude and latitude))
   ! flux transect endpoints (right-bank x, right-bank y, left-bank x, left-bank y)
   flxytype = 0
   flxy(:,1) =  82, 107,   82, 103
