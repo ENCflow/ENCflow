@@ -204,7 +204,9 @@ z = 0 で、[初期条件](initial.md)の水深がそのまま固定の海面に
 家屋と同じ代表寸法で埋めてください。辺の抗力は、辺の両側のセルの空隙率と寸法をそれぞれ平均して計算するので、
 代表寸法で埋めると、家屋群の縁の辺の抗力は両側のセルの抗力の平均(内側の辺の半分)になります。家屋のないセルを
 0 や欠測にすると(min_bb になる)縁の辺の抗力が内側の辺と同じになり、大きな値にするとほぼ 0 になります。水理実験との比べは
-[examples/toce_urban](../../examples/toce_urban/README.md) の「建物を空隙率で表す粗い格子」にあります。
+[examples/toce_urban](../../examples/toce_urban/README.md) の「建物を空隙率で表す粗い格子」と、
+[examples/breach_forest](../../examples/breach_forest/README.md) の「家屋を解像しない粗い格子」(家屋の群れと樹林の抵抗の
+組み合わせ)にあります。
 地形変化(fn_geomorph)と併用すると、掃流砂の辺の流量に水と同じ通過率が掛かり、流れと河床の土砂の交換は
 家屋の下も含めてセル全体の地盤を動かします([土砂の解説](sediment.md) §1)。
 
@@ -451,6 +453,7 @@ $`C_D a`$ で表します。流速の式に $`-R(h)\,\lvert V\rvert\,V`$ の項�
 - [test/salt](../../test/salt/): 淡塩2層の検定の 1 つ(D2)で、海側マスク(fn_seaside)と海岸堤防(seawall0)が塩水の重力流を止める。
 - [test/stg](../../test/stg/): 旧互換の STG 格子が、領域の外のセルを持つマスク・ため池・海岸堤防で起動時に止まることを確かめる。
 - [examples/toce_urban](../../examples/toce_urban/): 市街地を模した水理実験で、建物を領域マスクの穴で表す格子と、家屋の空隙率・寸法(fn_gv・fn_bb)で表す粗い格子を計測と比べる例題。
+- [examples/breach_forest](../../examples/breach_forest/): 破堤の氾濫流と水害防備林の水理実験で、樹林を C_D·a(fn_vegdrag1)で与え、家屋を領域マスクの穴で表す格子と、家屋の空隙率・寸法で表す粗い格子を計測と比べる例題。
 - [examples/coastal_compound_flood](../../examples/coastal_compound_flood/): 海域マスクと一律の海岸堤防(seawall0)の内側で、雨と高潮が重なって町が浸水する例題。
 - [examples/tsunami_town](../../examples/tsunami_town/): 海域マスクから領域マスクを自動生成し(f_masktype = 2)、家屋を空隙率(fn_gv)で表す津波の例題。
 - 全パラメータの注釈付き一覧: [examples/List_samples/list_geoinfo.txt](../../examples/List_samples/list_geoinfo.txt)

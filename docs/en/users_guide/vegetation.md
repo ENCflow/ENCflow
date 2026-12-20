@@ -72,7 +72,9 @@ There are four ways to represent trees, to be used according to the target.
 - It is added independently of the drag of building clusters. When buildings and forest share a cell, give both.
   The porosity does not multiply the drag of trees and forests ([7](#7-porosity)).
 - The extent of the trees is represented in units of raster cells. Give a forest belt narrower than a cell as the
-  average $`C_D a`$ over the cell (the value times the fraction of the cell covered by forest).
+  average $`C_D a`$ over the cell (the value times the fraction of the cell covered by forest). A check on grids on
+  which the forest is little more than one cell along the flow is in "Coarse grids that do not resolve the houses" of
+  the [breach_forest example](../../../examples/breach_forest/en/README.md#coarse-grids-that-do-not-resolve-the-houses).
 
 ## 2. Making C_D·a from stand data
 
@@ -320,6 +322,10 @@ resistance of the trees in n, and using it together with the drag of trees and f
 - The array of cylinders in the field-scale flume is computed by the
   [floodplain_forest example](../../../examples/floodplain_forest/en/README.md) with $`C_D a = 0.278`$ /m (one
   layer, $`C_D = 1`$), comparing the water levels and the lateral distributions of velocity with the measurements.
+- The model of a flood-defence forest is computed by the
+  [breach_forest example](../../../examples/breach_forest/en/README.md) with $`C_D a = 1.49`$ /m (one layer,
+  $`C_D = 1.29`$ of the paper), comparing the spread of the flooded area and the depths and velocities with the
+  measurements.
 
 ## 10. Combination with driftwood
 
@@ -347,7 +353,14 @@ resistance of the trees in n, and using it together with the drag of trees and f
   data ("Mismatch of the velocity in the forest" of the example). In the flume experiment of model
   mangroves and a tsunami (the [tsunami_mangrove example](../../../examples/tsunami_mangrove/en/README.md)), the
   values set from the dimensions give a time variation of the depth behind the forest that agrees with the
-  measurements, with the maximum depth 6 to 17 % smaller.
+  measurements, with the maximum depth 6 to 17 % smaller. In the experiment with a levee-breach flood flow and a
+  model flood-defence forest (the [breach_forest example](../../../examples/breach_forest/en/README.md)),
+  $`C_D a`$ of the paper reproduces the delay of the tip of the flooded area and the reduction of the velocity
+  downstream of the forest caused by the forest (with $`C_D = 1`$ of a single cylinder they are about 20 % smaller,
+  and with $`C_D a`$ doubled 1.5 to 1.7 times as large). It does not reproduce the increase of the depth downstream of
+  the forest or the flow spreading sideways near the gate. On 10 and 25 cm grids with the houses represented by porosity, the delay of
+  the tip and the reduction of the velocity still appear, but the effects of the forest on the flow away from it
+  hardly appear.
 - **Vertical structure**: the turbulence of the trunk wakes and the flow beneath the crowns (flow with velocities
   separated in the vertical) are not represented.
 - **Sediment in submerged vegetation**: the bed shear is computed with the depth-averaged velocity, so it is
@@ -394,5 +407,5 @@ resistance of the trees in n, and using it together with the drag of trees and f
 [^tanaka12]: Tanaka, N. (2012): Journal of JSCE, Ser. B1 (Hydraulic Engineering), 68(4), II_7–II_15. doi:10.2208/jscejhe.68.II_7. (Coastal forests on the Sendai plain in 2011, C_d = 0.2 of broken trees.)
 [^mangoku]: Kofu River and National Highway Office, Kanto Regional Development Bureau, MLIT: description page and booklet of Mangokurin (in Japanese; about 500 trees, about 15 ha).
 [^ji26]: Ji et al. (2026): data of vegetation experiments in a field-scale compound channel of KICT. Zenodo, doi:10.5281/zenodo.19063367 (CC BY 4.0; the paper is under review).
-[^shigeeda02]: Shigeeda, M., Akiyama, J. and Kobayashi, T. (2002): Effects of flood-defence forests on the control of flood flows. Advances in River Engineering (河川技術論文集), 8, 133–138. (In Japanese.)
+[^shigeeda02]: Shigeeda, M., Akiyama, J. and Kobayashi, T. (2002): Control of flood flows by placing flood retarding plantations. Advances in River Engineering (河川技術論文集), 8, 133–138. doi:10.11532/river.8.0_133 (In Japanese.)
 [^tomiczek20]: Tomiczek, T., Wargula, A., Lomonaco, P., Goodwin, S., Cox, D., Kennedy, A. and Lynett, P. (2020): Physical model investigation of mid-scale mangrove effects on flow hydrodynamics and pressures and loads in the built environment. *Coastal Engineering*, 162, 103791. doi:10.1016/j.coastaleng.2020.103791. (Data: DesignSafe PRJ-3218, doi:10.17603/ds2-j0j1-5827.)

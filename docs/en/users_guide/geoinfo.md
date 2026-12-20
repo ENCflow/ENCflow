@@ -242,9 +242,12 @@ porosity and of the size over the two cells of the edge, so with the representat
 size everywhere the drag on an edge at the margin of a building group is the average
 of the drags of the two cells (half that of an inner edge). With 0 or missing values
 in cells without buildings (they become min_bb), an edge at the margin gets the same
-drag as an inner edge; with a large value, almost none. A comparison with a flume
-experiment is in "Coarse grids with the buildings as porosity" of
-[examples/toce_urban](../../../examples/toce_urban/en/README.md).
+drag as an inner edge; with a large value, almost none. Comparisons with flume
+experiments are in "Coarse grids with the buildings as porosity" of
+[examples/toce_urban](../../../examples/toce_urban/en/README.md) and in "Coarse grids
+that do not resolve the houses" of
+[examples/breach_forest](../../../examples/breach_forest/en/README.md) (a group of
+houses together with the drag of a forest).
 Combined with the landform model (fn_geomorph), the edge discharge of bed load is
 multiplied by the same passage ratio as the water, and an exchange of sediment between
 the flow and the bed moves the ground of the whole cell, including under the buildings
@@ -529,6 +532,7 @@ defaults. The basis of soil thickness and specific yield is also in
 - [test/salt](../../../test/salt/en/README.md): in one of the two-layer fresh/salt water tests (D2), a seaside mask (fn_seaside) and a seawall (seawall0) stop a gravity current of salt water.
 - [test/stg](../../../test/stg/en/README.md): checks that the legacy STG grid stops at start-up with a mask that has cells outside the domain, with ponds and with seawalls.
 - [examples/toce_urban](../../../examples/toce_urban/en/README.md): an example comparing, against a flume experiment of an idealised city, grids with the buildings as holes in the domain mask and coarse grids with the buildings as building porosity and size (fn_gv, fn_bb).
+- [examples/breach_forest](../../../examples/breach_forest/en/README.md): an example comparing, against a flume experiment of a levee-breach flood flow and a flood-defence forest, with the forest given as C_D·a (fn_vegdrag1), a grid with the houses as holes in the domain mask and coarse grids with the houses as building porosity and size.
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md): an example in which rain and a storm surge together flood a town behind a sea mask and a uniform seawall (seawall0).
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): a tsunami example that auto-generates the domain mask from the sea mask (f_masktype = 2) and represents the buildings by porosity (fn_gv).
 - Annotated list of all parameters: [examples/List_samples/list_geoinfo.txt](../../../examples/List_samples/en/list_geoinfo.txt)

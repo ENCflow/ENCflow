@@ -185,11 +185,11 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "e9e4615536c21601cf4335a1f7a8fed7e90479ee372a5d4af24296246dc87d6f",
-      "target_sha256": "dcd9908111758da65db0cb43d6213f36680cbf274dbb2d191d1d291cdf658678",
-      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
+      "source_sha256": "c73b8a525cb6dc423b4b8cf058529bedac41ca428276c8be55bfc607f83c5745",
+      "target_sha256": "7741398dc655c9659d8f68338f0e78ecfd1eb5a46ce8a663a5e9d78c3faca406",
+      "reviewer": "Claude (Claude Code session; the lines added for the breach_forest example (dry-bed front and drop notes, example rows, coarse-grid and drag results) compared in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/channel.md",
@@ -293,11 +293,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "781767726b844e91b22b197ad5216c088932a704730425ecb38f2041a0022323",
-      "target_sha256": "98b51bda29724989d2673060d85e0ae40ffd667a35bcd8050a12a69b5a37abdf",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "2a68810b4fb6ae20319bcd3cbddbf3b96acced0a258c041643faa1e25c928f2c",
+      "target_sha256": "058e8ff981d14130df5b6a71839abdc7574d0c70ba77ffe5be534b8cdc39080e",
+      "reviewer": "Claude (Claude Code session; the lines added for the breach_forest example (dry-bed front and drop notes, example rows, coarse-grid and drag results) compared in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -320,11 +320,11 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "b99b592d47ef856a7c13489e5c19d1a0a1ea4af9bc4bf317f8484687568a4068",
-      "target_sha256": "e72715f5e00b57e7ea843373e1eb7b1a8f456e4d15b7127cb80015ba53f1e379",
-      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §184) compared between the two files: same content, values and links, text translated)",
+      "source_sha256": "cd2fecbd907109fd627a074e7735020e78678c92907a510bf089bba261be2c19",
+      "target_sha256": "412a5ffce1005779732462e8f20509d0df33176c5da22c06593b8d073ab9926e",
+      "reviewer": "Claude (Claude Code session; the lines added for the breach_forest example (dry-bed front and drop notes, example rows, coarse-grid and drag results) compared in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/geomorph.md",
@@ -617,9 +617,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "fe3606ebec60eec0293dd6d58b837722f1bd9944a8510bf54bec64f83cd75fed",
-      "target_sha256": "fbd1eaf909e9310d76ce627a85f5141549e7b0a64b3444d9cefef38bd78af98d",
-      "reviewer": "Claude (Claude Code session; the example floodplain_forest added to the row of flood-defence and riparian forests in both files; the changed lines compared)",
+      "source_sha256": "4153817a742049be71f35d04c10fdfe45dd661dfd12ee3bfef0a5695097e4c46",
+      "target_sha256": "3c85041ce75992e47fc39c91fb92f2c0df01c161e42da6670ff3e76d306abc11",
+      "reviewer": "Claude (Claude Code session; the lines added for the breach_forest example (dry-bed front and drop notes, example rows, coarse-grid and drag results) compared in both files)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -635,9 +635,9 @@
     {
       "source": "docs/users_guide/vegetation.md",
       "target": "docs/en/users_guide/vegetation.md",
-      "source_sha256": "93b4c8103d51347972d9fa04f8d92db0d693297e6bb2ded157b77d5187fb56fa",
-      "target_sha256": "f5b0f809891edfe01ae6ed5c976b5ecb670d52a397cad13a62b8125dda48cf53",
-      "reviewer": "Claude (Claude Code session; in section 11 (limitations), a sentence on the effect of the eddy-viscosity coefficient in the example floodplain_forest added to the bullet on mixing at the forest margin, and the bullet on checks of the resistance set from stand data put in the present tense, in both files; the changed lines compared)",
+      "source_sha256": "416406c18d334691f6ab576f29d3c75f1af17f4510b1c795d2f273ee5267ee91",
+      "target_sha256": "0e5483f8063ab3cf787e9edb381f90b28f32722fc47511f43f4307fe3a9c9cc5",
+      "reviewer": "Claude (Claude Code session; the lines added for the breach_forest example (dry-bed front and drop notes, example rows, coarse-grid and drag results) compared in both files)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -968,9 +968,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "c61821eef263f51de0a44b22eeae89666e1ba3b31a9fabc9414ce534827d9b90",
-      "target_sha256": "5adfaa9787ebe7c49bdd0d61aefa39300b64da1cd6faa88d098c0616e6ee8dfe",
-      "reviewer": "Claude (Claude Code session; the row of the example floodplain_forest in the river part of the table and its entry in the chains of processes added to both files; the changed lines compared)",
+      "source_sha256": "1df4a4040c5fea845633b7720ea0497ae84ee7e18fc136aa777d1f0592194049",
+      "target_sha256": "2e201f96218d16aace10c12e27471484820fbb9038f07a38407d070567ec1532",
+      "reviewer": "Claude (Claude Code session; the lines added for the breach_forest example (dry-bed front and drop notes, example rows, coarse-grid and drag results) compared in both files)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },

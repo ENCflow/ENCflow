@@ -430,6 +430,27 @@ computation, such as infiltration, evapotranspiration or a boundary water level,
 tries to use up the water of a cell within one step (a time step that is too large, an oscillating flux of a
 structure, and so on; developer.md §94).
 
+**A front advancing over a dry bed, and a drop into an empty cell (limits of accuracy).** In the following two cases
+the flux comes out smaller than theory (the test setups and numbers are in developer.md §187.5 and §187.6).
+
+- A front advancing over a dry bed lags behind the theoretical solution. In a dam break over a horizontal,
+  frictionless dry bed (1 cm grid, a reservoir 0.2 m deep), the front after 1 s (the tip with a depth of 1 mm or
+  more) is at 1.66 m against 2.50 m of Ritter's solution, and a finer grid or time step does not change it. The front
+  takes the form of a bore and does not become thinner and faster toward the tip as in theory. Setting the weight of
+  the diagonal edges `p_diagratio` to 0 (4 neighbours) brings it to 2.23 m. Lowering the threshold depth of movement
+  `dd` to 1e-5 m moves the front (the tip with a depth of 1e-5 m or more) to 1.86 m, but the theoretical position at the
+  same depth (2.77 m) also moves forward, so the ratio to the theory stays at 2/3. Read the tip of a flood spreading
+  over dry land as arriving late and spreading narrowly (the example
+  [breach_forest](../../../examples/breach_forest/en/README.md)).
+- When the cell below a drop is empty, the flux over the drop is about 40 % of the critical flow. The edge depth is
+  the average of the depths of the two cells (capped by the upwind depth), so at an edge to an empty cell it is half
+  the upwind depth. Once water collects in the cell below the drop, its depth enters the average even though its
+  surface is lower than the ground above the drop, and the flux returns to the critical flow. `f_hcap_upwind = 2`,
+  which takes the upwind depth as the edge depth, passes the critical flow, but it also makes flood waves faster
+  and sharper ([advection schemes](advection.md#5-properties-and-choice)). For the caution about placing
+  always-empty prescribed-level cells on ground lower than their surroundings, see
+  [boundary conditions](boundary.md#prescribed-water-level-cells-list_bound_stage).
+
 ## 6. Time integration and the adaptive Runge-Kutta scheme
 
 The default time integration is explicit Euler per edge (semi-implicit for the friction), and only the edges whose

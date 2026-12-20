@@ -140,6 +140,8 @@ examples/tsunami_mangrove/input_*/
 examples/tsunami_mangrove/param_*.txt
 examples/floodplain_forest/input_*/
 examples/floodplain_forest/param_*.txt
+examples/breach_forest/input_*/
+examples/breach_forest/param_*.txt
 
 # --- BMI adapter (bmi/) ---
 bmi/test_encflow_bmi

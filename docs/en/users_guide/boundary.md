@@ -238,6 +238,14 @@ inflow volume is not preserved in that cell's budget.
 - For the **outlet of a catchment-clipped computation** (drainage out
   of the catchment), set eta below the bed -- the cells become
   permanently empty perfect drains.
+- If an always-empty drain is placed on **ground lower than its surroundings**, the flux dropping into the empty
+  cells is throttled to about 40 % of the critical flow and water collects in front of them (the edge depth is the
+  average of the depths of the two cells, so at an edge to an empty cell it is half the upwind depth;
+  [ENC grid](encgrid.md#53-flux-and-wetdry-rules) §5.3). Put the outlet cells on the same ground as their
+  surroundings. Where water leaves over a drop, such as the edge of a platform, a terrace or an excavation, make the
+  cells below the drop ordinary low cells and let the water out of them through the free outflow of an
+  [edge boundary](#edge-boundaries-list_bound_edge). Once water collects in the cells below the drop, the flux over
+  the drop returns to the critical flow (the example [breach_forest](../../../examples/breach_forest/en/README.md)).
 - For **tidal reaches and backwater**, use a water level time series
   `stage_val(:,k,n) = t, eta`.
 - On a **restart** (`f_state_restore = 1`), a stage time series continues
