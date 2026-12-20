@@ -302,8 +302,8 @@
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "9ecd1d4c9936ea256d20a66e1556aa7303300e29787a55c40dd372e4b7215d9b",
-      "target_sha256": "f12a4e833fda24fdd287ca47a0592d7cb17cb3ec56391c2a8f097a93decb61ed",
+      "source_sha256": "ce386c47919f225aa2445968cf3479da7dc46bb9b9cc39c6ce9d4825bd12f52f",
+      "target_sha256": "006fc2dde22947ff990c8608cc0080f7a0f9f78645fb330dfb4148126b345c49",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -311,11 +311,11 @@
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "dd7270ff7de1bc9f72a3dbe58191675af1080935714a0eb5c2677fe723d6ddd1",
-      "target_sha256": "7de833a16788d8ef3e896430ac5b0859be88321732257869b99bcc47a5008196",
-      "reviewer": "Claude (Claude Code session; interception checks of handoff 4 added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
+      "source_sha256": "ce962146658a9e587a730db9c83f330deefb850f1eb48d72bceac6935dab87e0",
+      "target_sha256": "6478a43790ed059dfc2d3bddbf587390adb5bb8c50bd64180ef6487f1a6ba245",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/geoinfo.md",

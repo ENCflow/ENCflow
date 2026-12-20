@@ -144,7 +144,10 @@ The Hamon formula[^hamon61] is a temperature method using only the
 saturation vapour density (Tetens formula) and the daylight hours; the
 Thornthwaite formula[^thornthwaite48] is a climatological one whose heat
 index $`I`$ comes from the monthly normal temperatures, the monthly value
-being divided by 30 for a daily rate. Neither uses radiation, wind or
+being divided by 30 for a daily rate. Thornthwaite's method uses different
+values for mean monthly temperatures above 26.5 °C; this correction is
+omitted, and the same formula is used at high temperatures as well (our own
+simplification; developer.md §27). Neither uses radiation, wind or
 humidity; calibrate with `evap_kc`. Modes 3 and 4 evaluate the PET of a day
 from the temperature at the start of that calendar day and keep it
 constant within the day (a daily-mean temperature series is recommended).

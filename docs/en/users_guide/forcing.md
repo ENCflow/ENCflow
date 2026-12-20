@@ -483,7 +483,8 @@ list_meteo / list_evap / list_snow in
   give it instead.
 - **Potential evapotranspiration comes from a temperature formula or a given value**: the Hamon and
   Thornthwaite formulas (`f_evmodel` = 3 and 4) are simple methods that use no radiation, wind or
-  humidity, and are meant to be calibrated with `evap_kc`. The temperature at the start of each
+  humidity, and are meant to be calibrated with `evap_kc`. The Thornthwaite formula omits the
+  correction for mean monthly temperatures above 26.5 °C. The temperature at the start of each
   calendar day sets that day's value, which stays constant within the day. There is no
   Penman-Monteith or similar formula. Evapotranspiration is taken, as far as water is available,
   from the canopy storage, then surface water, then storage, then groundwater; the vertical
