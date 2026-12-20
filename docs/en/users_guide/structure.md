@@ -27,6 +27,7 @@ right below it overestimates the overflow ("Weirs and dams built from the terrai
 - [Output and monitoring](#output-and-monitoring)
 - [Format samples](#format-samples)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 The four types share a common skeleton: **two cell sets (intake side ->
 outlet side or out of the domain) + a hydraulic rule Q (a function of a
@@ -1039,6 +1040,40 @@ For levee overtopping and breach and channel conveyance, see the
 - [examples/retention_basin](../../../examples/retention_basin/en/README.md): the drain gate of a retention basin as two culverts with flaps; the water of the basin returns to the river after the river level has fallen.
 - [examples/detention_infiltration](../../../examples/detention_infiltration/en/README.md): detention ponds of development sites and a regional pond at the outlet as dams and lakes in mode 3 with an orifice (capture rows and release beside the stream). The orifice and the area are set by a storage calculation from the pre-development peak and the post-development runoff.
 - [test/wqstruct](../../../test/wqstruct/en/README.md): checks that pumps (in the domain, out of the domain, from a pond, from the conduit layer), culverts (forward and reverse flow), diversions (in and out of the domain), sinks of internal sources and well pumping carry the water-quality substance with the water (water at 1 mg/L stays at 1 wherever it moves, closure of the ledger, `out_intake_g` = volume of water leaving the system × concentration).
+
+## What it cannot do, and the limits of accuracy
+
+Details for each type are in "What it cannot do (limits)" of the
+[operating rules from practice](#operating-rules-from-practice-modes-1-and-2) for dams and lakes, in the sections on
+[joining several floors](#joining-several-floors-underground-malls-and-parking-garages) and
+[rivers crossing at different levels](#rivers-crossing-at-different-levels-inverted-siphons-aqueducts), and for the jam of
+driftwood at culverts in [the driftwood explanation](driftwood_models.md#6-capture-and-jamming-at-structures) §6. Those
+that concern the whole chapter are the following.
+
+- **A transfer moves a volume of water**: the water entering the outlet side has no momentum, and a jet from the outlet is
+  not represented. There is no travel time or storage in the pipe either; the transfer is completed within the step.
+- **The discharge is set by the water level of the reference cells**: the flow laws ([the hydraulics supplement](hydraulics.md)
+  §1 to §3) are evaluated with the water level (depth) of the reference cells on the intake and outlet sides, so the
+  discharge depends on the cell size as far as the level drops in the flow towards the inlet (0.4 % from the analytic
+  solution in [test/floors](../../../test/floors/en/README.md)).
+- **Operating rules depend only on present values**: the operating rules of pumps, gates and dams are functions of the
+  present reference value (and of time in the time-series modes) and have no history. Operation with separate start and
+  stop levels (hysteresis), a rule that releases a constant discharge after the peak, and releases in advance based on a
+  flood forecast are not represented (except through [external operation](#external-operation-mode-6), which gives the
+  release from outside).
+- **Sediment, driftwood and debris are not carried**: a transfer carries only water and the water-quality substances in the
+  same proportion (and the salt-water layer if specified); suspended sediment, driftwood and debris stay on the intake
+  side ("What a transfer carries" at the beginning of this chapter). For substances that are mostly particulate, the load
+  downstream of a structure is underestimated.
+- **The sea and stacked water surfaces**: structure cells cannot be placed in the sea mask, and water sent to the sea is
+  represented by discharge out of the domain (removed from the system). Two rivers cannot be held in the same cell as two
+  stacked water surfaces.
+- **What has been verified**: the tests check the operating rules of dams (damops) and external operation (bmi_dam), lakes
+  (lake), the culvert flow law (culvert; the pipe, submerged-inlet and weir regimes) and the loss from driftwood at the
+  inlet (configurations 6 to 6h of driftwood), the discharge of stairs (floors), crossings (crossing; still rivers only),
+  the transfer of substances (wqstruct, damwq) and pumping stations drawing from conduits (coastal_drain). The values of
+  the examples are model values, and no test or example compares with the operation records or measured discharges of
+  real structures.
 
 ## References
 

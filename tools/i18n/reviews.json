@@ -563,11 +563,11 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "0626d8180fbec58602e1958b68e7f1b30f2228bfecb19bb7352d2b9830c5f4b3",
-      "target_sha256": "50dc4190f90ce891cfe79ae705ffb83e7740c87cd1de7f520ba72288d9b8b7f9",
+      "source_sha256": "77cbef4619067167c02ecef68836eac5afc54442589cdd0ac8df6eba9194a270",
+      "target_sha256": "7ff761b739357e10a9bb1cdafc95bafeea2bf111eceb1b3e47fd4bfba0615bd0",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/swflow.md",
