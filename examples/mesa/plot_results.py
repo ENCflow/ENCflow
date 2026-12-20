@@ -9,6 +9,7 @@
   python3 plot_results.py face8    # 同、H_c = 8 m(上の崖も柱の崩落の対象: bench2 / face / face4 / face5): figs/*_face8.png
   python3 plot_results.py uc       # 張り出しによる崩落 rf_uc(崖錐律速: bench2 / face / uc / uc2 / uc3): figs/*_uc.png
   python3 plot_results.py ucx      # 両立の案 1・2(厚いキャップ uc_cap、遅い崖錐 uc_slow: uc2 / uc_cap / uc / uc_slow): figs/*_ucx.png
+  python3 plot_results.py rf       # 補足 3 の比較の図(方式ごとの代表 8 ケースの横断を縦横同じ縮尺で): figs/sections_rf.svg
   python3 plot_results.py [tag] en # 英語ラベル版を en/figs/ に描く(tag は上と同じ)
   python3 plot_results.py [tag] all # README に載せていない図も描く
 図は README に載せるもの(README_FIGS)だけを書き出し、ほかの図(系列ごとの maps・series・talus、
@@ -38,8 +39,7 @@ matplotlib.rcParams["axes.unicode_minus"] = False
 os.makedirs(FIGDIR, exist_ok=True)
 # README に載せる図。既定ではこれだけを書き出す(引数 all でほかの図も)
 README_FIGS = {"maps", "sections", "series", "maps_bench", "sections_bench", "maps_sat", "sections_sat",
-               "sections_rock", "sections_dx4", "talus_dx4", "sections_rc", "talus_rc",
-               "sections_face", "sections_face8", "sections_uc", "sections_ucx"}
+               "sections_rf", "talus_rc"}
 WRITTEN = []
 
 
@@ -103,6 +103,16 @@ elif MODE == "ucx":
              ("param_uc.txt", T("張り出し u_c = 0.5 m、キャップ 3 m、崖錐 0.1 倍", "undercut u_c = 0.5 m, cap 3 m, talus 0.1×")),
              ("param_uc_slow.txt", T("同、崖錐 0.03 倍、run 2 倍(案 2)", "same, talus 0.03×, run 2× (option 2)"))]
     SUF = "_ucx"
+elif MODE == "rf":
+    CASES = [("param_bench2.txt", T("崩落なし(補足 1・2 の基準)", "no rockfall (reference of Supplements 1 and 2)")),
+             ("param_rock2.txt", T("段差の規則(H_c = 4 m、Δx = 1 m、崖錐 0.1 倍)", "step rule (H_c = 4 m, Δx = 1 m, talus 0.1×)")),
+             ("param_dx4_rock.txt", T("段差の規則(H_c = 6 m、Δx = 4 m、崖錐 0.1 倍)", "step rule (H_c = 6 m, Δx = 4 m, talus 0.1×)")),
+             ("param_rc2.txt", T("窓版(H_c = 15 m、r_c = 8 m、崖錐 0.01 倍、κ_s = 0.2)", "window version (H_c = 15 m, r_c = 8 m, talus 0.01×, κ_s = 0.2)")),
+             ("param_face.txt", T("支え方式(rc2 + rf_fface = 0、H_c = 15 m)", "support scheme (rc2 + rf_fface = 0, H_c = 15 m)")),
+             ("param_face4.txt", T("支え方式(H_c = 8 m)", "support scheme (H_c = 8 m)")),
+             ("param_uc2.txt", T("張り出し(face + u_c = 0.5 m、崖錐 0.3 倍)", "undercutting (face + u_c = 0.5 m, talus 0.3×)")),
+             ("param_uc_cap.txt", T("両立の案 1(uc2 の帽岩を 7 m に)", "option 1 for both (uc2 with a 7 m cap rock)"))]
+    SUF = "_rf"
 elif MODE == "dx4rc":
     CASES = [("param_dx4.txt", T("Δx = 4 m、崩落なし", "Δx = 4 m, no rockfall")),
              ("param_dx4_rc.txt", T("Δx = 4 m + 崩落(H_c = 15 m、円板 r_c = 8 m、崖錐 0.1 倍)", "Δx = 4 m + rockfall (H_c = 15 m, disc r_c = 8 m, talus 0.1×)")),
@@ -164,6 +174,47 @@ def load(fn):
     return dict(name=fn[6:-4], snaps=snaps, export=float(m.group(1)) if m else np.nan,
                 ssurf=max((float(r[2]) for r in rows), default=np.nan), sgrnd=float(rows[-1][3]) if rows else np.nan, tt=float(p["tt"]))
 
+
+if MODE == "rf":
+    # 補足 3 の比較の図: 方式ごとの代表のケースの横断(y = 50 m、大きい台地の左半分)。縦横を同じ縮尺にして
+    # 崖の角度をそのまま見せる。線は初期(破線)と 3 時刻(青の濃さが時刻の順)、塗りは最終の崖錐
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "test", "Scripts"))
+    import figsave
+    from matplotlib.patches import Patch
+    TIMES = [(2, "#84b9f3"), (6, "#257de0"), (12, "#0f4a96")]     # 1.4×10⁷ / 4.3×10⁷ / 8.6×10⁷ s
+    fig, axes = plt.subplots(4, 2, figsize=(13, 10.2), sharex=True, sharey=True)
+    for ax, (fn, lab) in zip(axes.flat, CASES):
+        c, p = load(fn), read_param(fn)
+        dxc = float(p["lx"]) / int(p["nx"])
+        xs = (np.arange(c["snaps"][0][1].shape[1]) + 0.5) * dxc
+        jr, sel = int(YC / dxc), xs <= 62.0
+        for z1, z2 in HARD[c["name"]]:
+            ax.axhspan(z1, z2, color="#e6e6e6", lw=0, zorder=0)
+        ax.plot(xs[sel], c["snaps"][0][1][jr, sel], "--", color="#333333", lw=1.0)
+        for i, col in TIMES:
+            ax.plot(xs[sel], c["snaps"][i][1][jr, sel], color=col, lw=1.6)
+        t, z = c["snaps"][12]
+        fh = os.path.join(p["dir_result"], "Ht0012.txt")
+        if os.path.exists(fh):
+            ht = np.loadtxt(fh)[jr, sel]
+            ax.fill_between(xs[sel], z[jr, sel] - ht, z[jr, sel], where=ht > 0, color="#f47230", lw=0, zorder=3)
+        ax.set_title("%s: %s" % (c["name"], lab), fontsize=9.5, loc="left")
+        ax.set_aspect("equal"); ax.set_xlim(8, 62); ax.set_ylim(0, 21); ax.grid(alpha=0.3)
+        ax.set_yticks([0, 5, 10, 15, 20])
+    for ax in axes[:, 0]:
+        ax.set_ylabel("z (m)")
+    for ax in axes[-1, :]:
+        ax.set_xlabel(T("x (m)(y = 50 m。大きい台地の中心は x = 60 m)", "x (m) (y = 50 m; the centre of the large plateau is at x = 60 m)"))
+    handles = [plt.Line2D([], [], ls="--", color="#333333", lw=1.0, label=T("初期", "initial"))]
+    handles += [plt.Line2D([], [], color=col, lw=1.6, label="T_geo = %.1e s" % (i * 7.2e6)) for i, col in TIMES]
+    handles += [Patch(color="#f47230", label=T("崖錐(最終)", "talus (final)")),
+                Patch(color="#e6e6e6", label=T("帽岩と中間の硬い層", "cap rock and hard intermediate layer"))]
+    fig.legend(handles=handles, loc="lower center", ncol=6, fontsize=9, frameon=False)
+    fig.tight_layout(rect=(0, 0.035, 1, 1), h_pad=0.6, w_pad=1.0)
+    figsave.save(fig, "%s/sections_rf.svg" % FIGDIR, dpi=110)
+    plt.close(fig)
+    print("%s/ に書き出した図: sections_rf.svg" % FIGDIR)
+    sys.exit(0)
 
 cases = [load(f) for f, _ in CASES]
 _p0 = read_param(CASES[0][0])

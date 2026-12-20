@@ -3371,8 +3371,8 @@
     {
       "source": "examples/mesa/README.md",
       "target": "examples/mesa/en/README.md",
-      "source_sha256": "342bc7946a09dd8c808ae680be7eb57d73ca1f246eeec2427777b5e8fb0e6dee",
-      "target_sha256": "0744ba6ee8022bcb662c7ab7480fe8b9cbbecdf64eebe8be0121261a06f50e00",
+      "source_sha256": "8f876928229c01a001abf4da4e1f963bd773e7f9f34c44ee0c1d9ec540fe27c1",
+      "target_sha256": "2a5a022f33e0451945625f3f3b4ae09eab19f75281ba4def57d6eeb93d1dc68b",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
@@ -3432,49 +3432,13 @@
       "reviewed_on": "2026-11-10"
     },
     {
-      "source": "examples/mesa/figs/sections_dx4.png",
-      "target": "examples/mesa/en/figs/sections_dx4.png",
-      "source_sha256": "9587fdedef3cfdb0a3a68a5c0794ac14603685c06e593bcd2d1ea15f7c2177ac",
-      "target_sha256": "77bdd63fa6f12c1dd72d63ddd94ead1cc2c2682e8c16891897ff0e941068be1f",
-      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-18"
-    },
-    {
-      "source": "examples/mesa/figs/sections_face.png",
-      "target": "examples/mesa/en/figs/sections_face.png",
-      "source_sha256": "a15db5ccecb7bc96c6d49fbd391b6a53fdcdfa8f63a7a6c465965805f07242a3",
-      "target_sha256": "56bde3dfa94c557a0f0735a6c64d05e3d1390913c45481d25dc041602b8443b6",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source": "examples/mesa/figs/sections_rf.svg",
+      "target": "examples/mesa/en/figs/sections_rf.svg",
+      "source_sha256": "54efcfa0a8b6eb570658bba015460f953936dacb7ce371072bed742108b72f4f",
+      "target_sha256": "31907c8663d1c3956d583fb078aa190220e17378ca183d502ee24d9f3c32a5b3",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
-    },
-    {
-      "source": "examples/mesa/figs/sections_face8.png",
-      "target": "examples/mesa/en/figs/sections_face8.png",
-      "source_sha256": "9afc6b7ef428bc525312a94c8eda64582c7df4a51526d7d5346236f24c65d588",
-      "target_sha256": "4f0223efe99b98a61bcde8db6b66898c5c13bb84260a336d0604f1f133c189ea",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-20"
-    },
-    {
-      "source": "examples/mesa/figs/sections_rc.png",
-      "target": "examples/mesa/en/figs/sections_rc.png",
-      "source_sha256": "5be9c112bafd15db294313fadc8a297e6214b8ec32b04711f699c20c9dc57053",
-      "target_sha256": "daba59b1b202a1b795135c32233edbb9baf0fa2ef9ba8b2d48e15ac532f1c9be",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-20"
-    },
-    {
-      "source": "examples/mesa/figs/sections_rock.png",
-      "target": "examples/mesa/en/figs/sections_rock.png",
-      "source_sha256": "e179582ef69be317fcfdc071062e4e59940d776808c460454f9fed8dd93ccedb",
-      "target_sha256": "d373519f86363e525e1d4196b6429934a71c1fb7501bc7816c3a04bf7d270f76",
-      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/mesa/figs/sections_sat.png",
@@ -3484,24 +3448,6 @@
       "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-11-10"
-    },
-    {
-      "source": "examples/mesa/figs/sections_uc.png",
-      "target": "examples/mesa/en/figs/sections_uc.png",
-      "source_sha256": "aa98425c50ee6d88acd7f76f96ba0490be0a2f602eac621120facfb84c8f84ed",
-      "target_sha256": "f676b2b59ee2489b73808190082c9941da9def353a3bb3c785a4ad932bbfed42",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-20"
-    },
-    {
-      "source": "examples/mesa/figs/sections_ucx.png",
-      "target": "examples/mesa/en/figs/sections_ucx.png",
-      "source_sha256": "611470988df20b0c7fc756addb8b9a28ad1cafbe4e903704f07ebcbafb7c9ecf",
-      "target_sha256": "5e2653a3e16765a39fee634a61d87940c3edcef4843ae3e0ea8cb7bfc0272b4e",
-      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/mesa/figs/series.png",
@@ -3520,15 +3466,6 @@
       "reviewer": "Claude (Claude Code session; regenerated both from the same inputs and compared every label)",
       "method": "assistant",
       "reviewed_on": "2026-11-08"
-    },
-    {
-      "source": "examples/mesa/figs/talus_dx4.png",
-      "target": "examples/mesa/en/figs/talus_dx4.png",
-      "source_sha256": "12d5136b90beaf33d11d9d3d0f06dfda5cdc037f875ea01f6cf9784718011a53",
-      "target_sha256": "3a2cbf87cec1159cc3568de2597f03653daf6e9bed5b6dde72bab8a99271912b",
-      "reviewer": "Claude (AI assistant; compared source and translation, figures viewed side by side)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-18"
     },
     {
       "source": "examples/mesa/figs/talus_rc.png",

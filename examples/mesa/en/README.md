@@ -131,15 +131,16 @@ python3 plot_results.py bench                # figs/maps_bench.png, sections_ben
 make sat                                     # supplement 2 (sat, sat2; also uses bench2 and bench3)
 python3 plot_results.py sat                  # figs/maps_sat.png, sections_sat.png
 make rock                                    # supplement 3, step rule (rock to rock5)
-python3 plot_results.py rock                 # figs/sections_rock.png (tables of rock and rock2: python3 plot_results.py rock4)
+python3 plot_results.py rock                 # tables (tables of rock and rock2: python3 plot_results.py rock4)
 make dx4                                     # supplement 3, Δx = 4 m (5 cases using z_dx4.txt; 30 to 40 s each)
-python3 plot_results.py dx4                  # figs/sections_dx4.png, talus_dx4.png (tables of the window version: python3 plot_results.py dx4rc)
+python3 plot_results.py dx4                  # tables (tables of the window version: python3 plot_results.py dx4rc)
 make rc                                      # supplement 3, window version (rc, rc2)
-python3 plot_results.py rc                   # figs/sections_rc.png, talus_rc.png
+python3 plot_results.py rc                   # figs/talus_rc.png and tables
 make face                                    # supplement 3, support scheme (face to face5)
-python3 plot_results.py face                 # figs/sections_face.png (sections_face8.png for H_c = 8 m: python3 plot_results.py face8)
+python3 plot_results.py face                 # tables (tables for H_c = 8 m: python3 plot_results.py face8)
 make uc                                      # supplement 3, undercutting and the options (uc to uc3, uc_cap; uc_slow about 30 min)
-python3 plot_results.py uc                   # figs/sections_uc.png (sections_ucx.png for the options: python3 plot_results.py ucx)
+python3 plot_results.py uc                   # tables (tables of the options: python3 plot_results.py ucx)
+python3 plot_results.py rf                   # figs/sections_rf.svg (comparison figure of supplement 3; uses the results of the five series above)
 ```
 
 The cases used for comparison in the figures (bench2, rc2, face and so on) are computed by the
@@ -147,8 +148,8 @@ targets before each series. Besides the azimuthally averaged measures, the table
 of the supplementary series give the shape in the section (y = 50 m), namely the edge of the cap rock, the step,
 the lower cliff and the apron, and the directional bias of the outline of the cap rock (largest radius along the
 axes and the diagonals). Only the figures shown here are drawn. To draw the others as well (maps,
-series and talus of each series, and the figures of rock4 and dx4rc), add the argument `all`
-(`python3 plot_results.py rock4 all` and so on). With the argument `en` the figures are drawn with
+sections, series and talus of each series), add the argument `all`
+(`python3 plot_results.py face all` and so on). With the argument `en` the figures are drawn with
 English labels into en/figs/ (`python3 plot_setup.py en`, `python3 plot_results.py [series] en`).
 
 ## Results
@@ -278,7 +279,50 @@ Collapse of the cap rock and protection by talus are added with `f_rockfall`. Th
 exceeding the critical height H_c is moved from the higher to the lower side (volume conserved),
 the moved part is stacked as talus of thickness ht (output Ht), and dry erosion on cells covered by
 talus is reduced to rf_ftalus times ("talus erodibility" below). Talus spreads at an angle of repose
-of 35°.
+of 35°. Five schemes for judging collapse and handling talus are compared on top of the bench2 set-up
+(supplement 1). The key points, the comparison figure and the table come first, and the results of
+each scheme follow in the subsections.
+
+- **No scheme makes the cliff vertical.** In the section (y = 50 m), the angle of the edge of the cap
+  rock (19 → 12 m) is 38 to 60° (4.3×10⁷ and 8.6×10⁷ s) in the seven cases with collapse in the table
+  below (65° and 60° without collapse).
+- **The support scheme makes a steep edge with a wide step, and undercutting makes the retreat
+  controlled by the removal of talus; no setting satisfies both at the same time.** The support scheme
+  (H_c = 15 m) widens the step in front of the edge to up to 9 m, but the retreat of the edge does not
+  depend on the talus erodibility. With undercutting the retreat depends on the talus erodibility
+  (10 times the erodibility gives 1.6 times), but the edge is a bedrock slope of 37 to 50° and the step
+  stays at 1 to 3 m. A thicker cap rock or slower removal of talus (the options for both) does not
+  change this.
+- The cause comes down to two points of the rules. (i) A falling column falls only to the height of its
+  lower neighbour, so if the foot is partway down a slope, the remaining bedrock becomes a step of a
+  ramp. (ii) Debris cannot stay on faces steeper than the angle of repose, so the debris of one column
+  cannot cover the face and flows down to the foot.
+- **The amount and the form of collapse depend on the grid.** The rule that judges the step to the
+  neighbouring cell works only on a coarse grid (Δx = 4 m) where the cliff is a step of 1 or 2 cells,
+  and H_c becomes a calibration quantity that changes with the grid spacing. The window version, which
+  judges the drop within a disc, gives the critical gradient H_c/r_c independently of the grid, but
+  whether collapse happens is decided by how steep the section made by dry erosion is, and with
+  Δx = 4 m only the initial cliff collapses.
+
+![Comparison in supplement 3: sections of a representative case of each scheme](figs/sections_rf.svg)
+
+| Scheme | Case | Angle of the edge of the cap rock (section 19 → 12 m; 4.3×10⁷ / 8.6×10⁷ s) | Width of the step (section 12 → 10.5 m; same) | Total talus (m³, final) | Retreat rate of the edge (m/s) | Dependence of the retreat on the talus erodibility |
+|---|---|---|---|---|---|---|
+| No collapse (supplement 1) | bench2 | 65° / 60° | 0.7 / 0.9 m | – | 3.3×10⁻⁷ | – |
+| Step rule (Δx = 1 m) | rock2 | 57° / 55° | 1.2 / 1.2 m | < 0.1 | 2.4×10⁻⁷ | none (same as rock4) |
+| Step rule (Δx = 4 m) | dx4_rock | 47° / 41° | 2.7 / 2.1 m | 965 | 1.7×10⁻⁷ | none (same as dx4_rock2) |
+| Window version | rc2 | 43° / 42° | 0.7 / 0.7 m | 558 | 1.3×10⁻⁷ | not compared |
+| Support scheme (H_c = 15 m) | face | 60° / 47° | 5.2 / 8.9 m | 1328 | 3.1×10⁻⁷ | none (same as face2 and face3) |
+| Support scheme (H_c = 8 m) | face4 | 49° / 55° | 3.7 / 7.1 m | 8849 | 1.8×10⁻⁷ | weak (face5; 10 times the erodibility gives 1.5 times) |
+| Undercutting | uc2 | 41° / 38° | 2.1 / 2.5 m | 105 | 1.9×10⁻⁷ | yes (uc and uc3; 10 times the erodibility gives 1.6 times) |
+| Option 1 for both (cap rock 7 m) | uc_cap | 49° / 45° | 2.1 / 1.9 m | 142 | 1.3×10⁻⁷ | not compared |
+
+In the figure the lines are the surface at the start (dashed) and at three times (darker is later),
+orange is the final talus, and gray is the cap rock and the hard intermediate bed. The horizontal and
+vertical scales are the same, so the slope of a line is the angle of the cliff itself. The angles and
+step widths in the table are measured in the same section as the figure, and the retreat rate is the
+rate at which the equivalent radius of the plateau surface (z ≥ 17 m) of the large plateau decreases,
+the same as in the tables of the subsections.
 
 ### Step rule (Δx = 1 m; the cliff is a slope 4 to 5 cells wide)
 
@@ -286,8 +330,6 @@ Four cases adding to the bench2 set-up (hard bed 5 to 10 m, factor 0.02, spl_cb 
 collapses the part of the step to the neighbouring cell exceeding H_c = 4 m (the 3 to 4 m steps at
 the edge are the target; a step to a diagonal neighbour is compared with H_c·√2 = 5.7 m; with
 H_c = 18 m or 6 m the steps do not reach it and nothing collapses).
-
-![Sections with the step rule](figs/sections_rock.png)
 
 | Case | Talus erodibility | κ_s | Volume moved by collapse (cumulative m³) | Total talus (m³) | Angle of the upper cliff (1.4×10⁷ / 4.3×10⁷ / 6.5×10⁷ s) | Retreat rate of the large plateau (m/s) |
 |---|---|---|---|---|---|---|
@@ -317,10 +359,6 @@ H_c = 18 m or 6 m the steps do not reach it and nothing collapses).
 The same terrain with Δx = 4 m (8 m steps at the edge), H_c = 6 m (a step to a diagonal neighbour is
 compared with H_c·√2 = 8.5 m) and talus erodibility 0.1 / 0.01.
 
-![Sections with Δx = 4 m](figs/sections_dx4.png)
-
-![Talus with Δx = 4 m](figs/talus_dx4.png)
-
 | Case | Talus erodibility | Volume moved by collapse (m³) | Total talus (m³) (1.4×10⁷ → 8.6×10⁷ s) | Angle of the lower cliff (1.4×10⁷ / 4.3×10⁷ / 6.5×10⁷ s) | Retreat rate (m/s) |
 |---|---|---|---|---|---|
 | dx4 (no collapse) | – | – | – | 65° / 60° / 47° | 1.7×10⁻⁷ |
@@ -347,8 +385,6 @@ the largest drop to the cells within the disc and to points on the circle of rad
 bilinear interpolation of the 4 surrounding cells; the default `rf_iso` = 2) and moves the excess of
 H_w > H_c across edges steeper than the angle of repose of talus. H_c = 15 m and r_c = 8 m are given
 for both Δx = 1 m and 4 m, with talus erodibility 0.1 and 0.01 (+ κ_s = 0.2).
-
-![Sections with the window version](figs/sections_rc.png)
 
 ![Talus with the window version](figs/talus_rc.png)
 
@@ -422,10 +458,6 @@ column at a time). Talus erodibility 0.01 / 0.1 / 0.3 (face / face2 / face3) sho
 rate is controlled by the removal of talus. In addition, H_c = 8 m (face4 / face5; the 10 m upper cliff
 above the step is also a target of column collapse) is compared.
 
-![Sections with the support scheme](figs/sections_face.png)
-
-![Sections with the support scheme (H_c = 8 m)](figs/sections_face8.png)
-
 | Case | H_c | Talus erodibility | Volume moved by collapse (m³) | Total talus (m³, final) | Area of the step (top of hard bed ±0.5 m) (m², 4.3×10⁷ / 8.6×10⁷ s) | Retreat rate of the edge (m/s) |
 |---|---|---|---|---|---|---|
 | bench2 (no collapse) | – | – | – | – | 70 / 32 | 3.3×10⁻⁷ |
@@ -475,8 +507,6 @@ of H_c). The targets are the soft bed (1) below the cap rock (0.05) and the soft
 intermediate hard bed (0.02); steps between soft beds are not targets. Talus erodibility 0.1 / 0.3 / 1
 (uc / uc2 / uc3) shows whether the retreat rate is controlled by the removal of talus.
 
-![Sections with undercutting](figs/sections_uc.png)
-
 | Case | Talus erodibility | Columns fallen by undercutting | Volume moved by collapse (m³) | Total talus (m³, final) | Area of the step (m², 4.3×10⁷ / 8.6×10⁷ s) | Retreat rate of the edge (m/s, R₀ = 30 / 12 m) |
 |---|---|---|---|---|---|---|
 | bench2 (no collapse) | – | – | – | – | 70 / 32 | 3.3×10⁻⁷ / 3.0×10⁻⁷ |
@@ -516,8 +546,6 @@ vertical and the soft bed below is a debris slope". Option 2 (uc_slow) lowers th
 uc (0.1 times) to 0.03 times and doubles the run (T_geo 1.7×10⁸ s) to see whether a state appears in
 which debris accumulates at the foot and supports the face of the soft bed.
 
-![Sections of the options](figs/sections_ucx.png)
-
 | Case | Cap thickness | Talus erodibility | Columns fallen by undercutting | Total talus (m³, final) | Area of the step (m², final) | Retreat rate of the edge (m/s, R₀ = 30 m) |
 |---|---|---|---|---|---|---|
 | uc2 | 3 m | 0.3 | 14813 | 105 | 279 | 1.9×10⁻⁷ |
@@ -552,8 +580,8 @@ which debris accumulates at the foot and supports the face of the soft bed.
   factor and Δx. Collapse is approximated by rules on column heights (supplement 3).
 - **The collapse rules are approximations**: none of the four rules (step, window, support,
   undercutting) satisfies "vertical cliffs" and "retreat controlled by talus" at the same time
-  (summary of supplement 3). Talus sticking to a steep face and covering it, or debris as high as the
-  face falling at once, are not represented.
+  (key points at the start of supplement 3). Talus sticking to a steep face and covering it, or
+  debris as high as the face falling at once, are not represented.
 - **Direction difference left in the window measure**: the drop in the disc (the default `rf_iso` = 2)
   depends on direction by 0.5 % or less on a planar slope, but on a curved profile where a steep cliff
   lies below a shoulder, the disc reads the height of the foot of the cliff by interpolation on the
