@@ -5216,11 +5216,11 @@
     {
       "source": "examples/vz_tani2023/README.md",
       "target": "examples/vz_tani2023/en/README.md",
-      "source_sha256": "e86d9bc60fda36435ecc6a39547deb587a4d2f09a0c2e75d0d39c333f5445617",
-      "target_sha256": "36fe823d5d1b19b18192c1749933fe36aa63f69cddc2d25ffb874ab2a9bbfc98",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "960d0088fbafb9e071d45b87a6d449e26d68eebf2f6bd7970fd9a830b5ee5c70",
+      "target_sha256": "3966161cb284e74c04cd2e2a89ae6f33b5556fbe7f5a578391455f62591d233f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/vz_tani2023/figs/setup.png",

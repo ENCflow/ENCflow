@@ -103,7 +103,7 @@
 ### 流出の指標と区画流出(土壌雨量指数・VZ・貯留関数法)
 
 - 現行: [土壌雨量指数](users_guide/swi.md)・[鉛直不飽和浸透(VZ)流出](users_guide/vz.md)・[貯留関数法の区画流出](users_guide/sfm.md)。VZ の設計の正本は docs/vz_plan.md
-- 記録: [§49](developer/049.md)・[§87](developer/087.md)・[§87.10](developer/087.md)(角屋 1979 の書誌と基底流の直線分離の記述)・[§106](developer/106.md)(m_sfm と共通基盤 m_zonerunoff)・[§106.9](developer/106.md)(test/sfzone の遮断の検定: 樹冠貯留が満ちる途中の再開、固定遮断率、保存ファイルがないときの停止)・[§117](developer/117.md)(例題 source_area での VZ・貯留関数法との比べ)
+- 記録: [§49](developer/049.md)・[§87](developer/087.md)・[§87.10](developer/087.md)(角屋 1979 の書誌と基底流の直線分離の記述)・[§87.11](developer/087.md)(例題 vz_tani2023 の表の照合: 降雨の割り当ての TY2 の p90 と KIEX のピーク時刻の差、PDF から基底流を書く経路)・[§106](developer/106.md)(m_sfm と共通基盤 m_zonerunoff)・[§106.9](developer/106.md)(test/sfzone の遮断の検定: 樹冠貯留が満ちる途中の再開、固定遮断率、保存ファイルがないときの停止)・[§117](developer/117.md)(例題 source_area での VZ・貯留関数法との比べ)
 
 ### 田んぼダム(水田の貯留と落水口)
 
