@@ -662,11 +662,11 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "5d047fb663d43835cfeef845c5e2af4d67b21c829f7868dab60a857f5be064b4",
-      "target_sha256": "b9d7fc7f3f0d31cd645eb4c71950e7d0e37e5d1e4affbd0c70fcfd8c8c2baf06",
-      "reviewer": "Claude (Claude Code session; sentences on the timing of the boundary inflow concentration and the water-level-cell boundary concentration, and one restart bullet, added to both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "3eb510d297c1b5260834795b6b70db09e170fcab5ba8d92c9e39908b0f2c70dd",
+      "target_sha256": "d98e8158c395d654bab494f4de6576671196bbdee6d91267471d670b80e3c18e",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/wq_models.md",

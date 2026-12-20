@@ -32,6 +32,7 @@ in [Water-quality models](wq_models.md).
 - [Sanitary risk of sewer surcharge (with the conduit continuum layer)](#sanitary-risk-of-sewer-surcharge-with-the-conduit-continuum-layer)
 - [Output and monitoring](#output-and-monitoring)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 ```
 &list_wq
@@ -821,6 +822,39 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - Combined with groundwater, infiltration entrainment and the
   subsurface pool can be tracked
   ([the groundwater chapter](gwflow.md)).
+
+## What it cannot do, and the limits of accuracy
+
+Details for each function are in the "what it cannot do" lists of the sections
+([horizontal mixing](#horizontal-mixing-wq_diff),
+[concentration by evaporation](#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis),
+[transfer by structures](#transfer-by-structures-and-withdrawals)) and of
+[sewer surcharge](#sanitary-risk-of-sewer-surcharge-with-the-conduit-continuum-layer). Those that concern the whole chapter
+are the following.
+
+- **One run handles one substance**: reactions between substances (BOD and dissolved oxygen, nitrification and so on) and
+  changes of chemical species are not represented. For several substances, run one computation per substance.
+- **Uniform over the depth, and the concentration does not act on the flow**: the water is taken as fully mixed over the
+  depth, and stratification, the sinking of dense water and density currents are not represented (sea water and fresh
+  water separated by density are handled by the [fresh-salt two-layer model](salt.md)).
+- **There is numerical diffusion**: numerical diffusion remains with the default transport (MUSCL per link), and the
+  arrival time of a concentration front and the peak concentration depend on the cell size (totals and integrals are not
+  affected; [explanation](wq_models.md#1-state-variables-and-transport) §1). A small mixing coefficient wq_diff is buried
+  in the numerical diffusion.
+- **The decay coefficient is constant**: the first-order decay coefficient is a constant value at 20 °C, and changes with
+  water temperature or sunlight (including a temperature correction) are not represented
+  ([explanation](wq_models.md#2-first-order-decay) §2).
+- **The pools are fully mixed**: dams and lakes, retention ponds, the tanks of paddy-field storage and the subsurface pool
+  (one soil layer) are each a single fully mixed pool, and there is no settling inside dams and lakes
+  ([reservoirs and retention ponds](#reservoirs-and-retention-ponds)). Transfers by structures are instantaneous, without
+  travel time or mixing in the pipes. Transport and dilution inside sewer pipes are not computed either.
+- **Water entering from boundaries is clean by default**: water that enters from the sea, through a long-wave radiation
+  edge or from an internal source has concentration 0 (a concentration can be given with `wq_sea_conc` for the sea,
+  `wq_in_conc` for segment inflow and `wq_stage_conc` for prescribed water level cells).
+- **What has been verified**: the tests check the closure of the ledger (damwq, wqbound, wqstruct, gwseep, sewer_wq,
+  paddy), the exact solution of first-order decay (paddy), Kd two-phase partitioning (kdpart), the growth of the variance
+  by mixing as 2·D·t and precipitation and dissolution (wqsalt), and the theoretical value of numerical diffusion (tracer).
+  No test or example compares with measured water quality.
 
 ## References
 
