@@ -7358,11 +7358,11 @@
     {
       "source": "test/gwlateral/README.md",
       "target": "test/gwlateral/en/README.md",
-      "source_sha256": "eecd5305e93f0141ead3cd6b0228d060d0445c8b187081a446c689def57264e7",
-      "target_sha256": "ea2d2c47732627660b70e6aa47baa62b0bcceecfb50a77a1195212d7d5f0fbb5",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "8a34a1826840d5796c4a5f4843a77fd32a4f8742b9187f9a2bbd39c69391c026",
+      "target_sha256": "eb18beff20e0a7db46ecc6a250c1790201ba53f7bd3cc5105d5b6915012b4387",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/gwlateral/figs/result.webp",

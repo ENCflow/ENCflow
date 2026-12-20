@@ -35,7 +35,7 @@ module m_gwflow_layer2
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state
   use m_gwflow_lateral, only : t_latlayer, t_gwlat, gwflow_lateral_geom_init_layer2, &
-                               gwflow_lateral_dtcheck, lateral_core
+                               gwflow_lateral_dtcheck, gwflow_lateral_slopecheck, lateral_core
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
   use m_parallel, only : par_info, par_stop, dcp, is_root, par_halo_cell, &
@@ -142,6 +142,8 @@ subroutine gwflow_layer2_init(gl2, lat, p, g, s, dts)
     call gwflow_lateral_geom_init_layer2(lat, p, g)
     call gwflow_lateral_dtcheck(lat, g, "gwflow_layer2", gl2%lay%ksh, gl2%lay%sy, &
                                 gl2%d2, dts)
+    ! 勾配(移流)の条件。層2の水頭の底 z − sd − d2 の勾配は層1と同じ。超えると警告(§188.5)
+    call gwflow_lateral_slopecheck(lat, g, s, "gwflow_layer2", gl2%lay%ksh, gl2%lay%sy, dts)
   end if
 
   ! --- リスタート ---
