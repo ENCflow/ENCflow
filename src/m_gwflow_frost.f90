@@ -121,7 +121,12 @@ subroutine gwflow_frost_init(fro, p, g, s)
   allocate(fro%fi(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = fro_fi0)
   allocate(s%frofac(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), &
            source = max(fro%fmin, 1.0 - fro_fi0 / fro%fifull))
-  if (p%f_state_restore > 0) call restore_state(fro, p, g)
+  if (p%f_state_restore > 0) then
+    call restore_state(fro, p, g)
+    ! 低減係数は凍結指数で決まるので、復元した凍結指数から gwflow_frost_calc と同じ式で計算し直す
+    ! (しないと再開の時刻の出力 Ff が fro_fi0 の値になる。§188.4)
+    s%frofac = max(fro%fmin, 1.0 - fro%fi / fro%fifull)
+  end if
 
   fro%initialized = .true.
 end subroutine

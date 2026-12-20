@@ -5,6 +5,8 @@
 # 開始時に止まるはずの設定が止まることを確かめる(developer.md §188):
 #   param_stop_swe.txt   積雪モジュールなしで積雪断熱を求める(判定の 5)
 #   param_stop_nogw.txt  構成 R1(param_rt1.txt)の保存から fn_gwflow を外して再開する(判定の 6)
+# 続けて、構成 R1 の保存から再開した構成 R2(param_rt2.txt)の出力と Log の行が、通しの計算(result/)の
+# 同じ時刻と一致することを確かめる(判定の 7)
 ../Scripts/Run_case.sh serial "$@" || exit 1
 echo ""
 python3 ./Check_frost.py result || exit 1
@@ -30,3 +32,8 @@ stop_case swe "list_gwflow_frost: fro_swe0 > 0 requires the snow model" || exit 
 rm -rf save_rt result_rt1
 ./encflow param_rt1.txt > Screen_rt1.log 2>&1 || { echo "ERROR: param_rt1 run failed" >&2; exit 1; }
 stop_case nogw "gwflow: gwflow_frost.dat exists in save_rt but fn_gwflow is not given at restart" || exit 1
+echo ""
+
+rm -rf result_rt2
+./encflow param_rt2.txt > Screen_rt2.log 2>&1 || { echo "ERROR: param_rt2 run failed" >&2; exit 1; }
+python3 ./Check_frost.py restart result result_rt2 || exit 1

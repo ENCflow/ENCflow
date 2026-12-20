@@ -7097,8 +7097,8 @@
     {
       "source": "test/frost/README.md",
       "target": "test/frost/en/README.md",
-      "source_sha256": "4ae5e7c40a2c1bbad4a21aaca930334c1c8d3cb0af1836cb83b65f89dd4a9951",
-      "target_sha256": "78ee869a61c469a33e422030c773b7429e09334bc930c899b8da6e160302cfd6",
+      "source_sha256": "218ccf013f6c49c10ce0b81d17937f4bb34e69f1944bcf627af201db6e588be6",
+      "target_sha256": "d16022b89522765a40394187d3de38cc377a6e274dced8dbd0ce7dbdd4e92d0d",
       "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"

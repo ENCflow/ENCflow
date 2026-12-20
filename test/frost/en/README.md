@@ -14,7 +14,8 @@ formulas are in
 
 The subsurface storage matches the discrete analytical solution to the 14 printed digits at every row of Log.txt
 (0.0179975 m at 3600 s), the surface water decreases by the same amount, and the total water stays at 0.05 m. The
-reduction-factor map is 1, 0.5 and 0 in every cell at 0, 1800 and 3600 s. Log.txt must match the reference bit for bit;
+reduction-factor map is 1, 0.5 and 0 in every cell at 0, 1800 and 3600 s. The output of a run restarted from the save at
+1800 s matches the straight run, including at the restart time. Log.txt must match the reference bit for bit;
 `Check_frost.py` judges the comparison with the analytical solution.
 
 **Contents**
@@ -150,6 +151,21 @@ updated, so the run stops at start-up. The run must end with a nonzero exit code
 `ERROR: gwflow: gwflow_frost.dat exists in save_rt but fn_gwflow is not given at restart` (`Run_MPI.sh` does not run
 it).
 
+**7. A restart round trip matches the straight run** (developer.md §188.4; judged by `Run.sh`). `param_rt2.txt`
+restarts from the save `save_rt/` of criterion 6 (1800 s) and runs to 3600 s (configuration R2). The freezing index is
+read from gwflow_frost.dat, and the reduction factor is recomputed from it. `Check_frost.py restart` checks two things.
+
+- The map outputs of R2 (Ff, Hg, H and Sd at the restart time 1800 s, at 3600 s and at the last time step 9998: 12
+  files, including `Ff0000.txt` at the restart time) are byte-identical to the outputs of the straight run at the same
+  times. The statistics of the run (9999) do not include the time before the restart, so they are not compared.
+- The Log.txt rows agree at the same times. The row at the restart time compares only the storage columns 3–5 (the
+  Courant-number and maximum-depth columns hold the maximum over the display interval in the straight run and the value
+  at that time in the first row after the restart); the later rows compare every column.
+
+Without the recomputation, Ff at the restart time would be 1.0000, computed from the initial freezing index `fro_fi0`
+(the correct value is 0.5000), and this criterion finds it. Infiltration uses the reduction factor after the freezing
+index has been accumulated in each step, so Log.txt matches even with this error (`Run_MPI.sh` does not run it).
+
 ## Results
 
 ![Results: storage time series and analytical solution, reduction factor and criterion values](figs/frost.webp)
@@ -169,6 +185,7 @@ value 0 sit at the left edge).
 | 4 Subsurface storage map (3600 s) | 0.0180 m (every cell) | 0.0179975 m | 2.5e-6 m | 5e-5 m |
 | 5 Snow insulation without the snow module | Exit code 1 and the expected message | — | Stops | — |
 | 6 Restart without groundwater | Exit code 1 and the expected message | — | Stops | — |
+| 7 Restart round trip | 12 files byte-identical (Ff at the restart time is 0.5000), 7 rows of Log.txt agree | — | Identical | Byte identity |
 
 - Every criterion passes. At all 13 rows the subsurface storage of Log.txt equals the discrete analytical solution
   rounded to 14 decimals. The value 1.2e-12 is this rounding seen as a relative deviation (the 300 s row).
@@ -180,12 +197,13 @@ value 0 sit at the left edge).
 ## Limitations
 
 - Only freezing from a freezing index of 0 at a constant temperature, with a lower bound of 0 for the reduction factor,
-  is checked. Thawing (`fro_ct`), a lower bound `fro_fmin` > 0, the upper bound `fro_fimax`, snow insulation
-  (`fro_swe0`), the initial freezing index (`fro_fi0`), the temperature lapse rate, and restarting the freezing index
-  (criterion 6 only writes gwflow_frost.dat and does not read it back) are not exercised. developer.md §16.4 has
-  examples where thawing (initially 0.36 ℃·day, +8.64 ℃, `fro_ct` = 0.5) gives Ff 0.25 at 1800 s and 0.5 at 3600 s,
-  snow insulation (snow water equivalent 0.1 m, `fro_swe0` = 0.1 m) gives $`1 - e^{-1}`$ = 0.6321 at 3600 s, and a
-  restart round trip matches the straight run bit for bit in Log.txt (not run by Run.sh).
+  and a restart round trip at 1800 s are checked. Thawing (`fro_ct`), a lower bound `fro_fmin` > 0, the upper bound
+  `fro_fimax`, snow insulation (`fro_swe0`), the initial freezing index (`fro_fi0`) and the temperature lapse rate are
+  not exercised. developer.md §16.4 has examples where thawing (initially 0.36 ℃·day, +8.64 ℃, `fro_ct` = 0.5) gives
+  Ff 0.25 at 1800 s and 0.5 at 3600 s, and snow insulation (snow water equivalent 0.1 m, `fro_swe0` = 0.1 m) gives
+  $`1 - e^{-1}`$ = 0.6321 at 3600 s (not run by Run.sh).
+- The map outputs of criterion 7 are text with 4 decimals, so their byte identity is identity at the printed digits.
+  Identity at all digits is checked on the storage columns of Log.txt.
 - The only vertical model is Green-Ampt (constant capacity); how the factor applies to the bucket model's infiltration
   is not exercised.
 - The model is a minimal degree-day model and solves neither the soil temperature, the frost depth nor the unfrozen
@@ -196,25 +214,27 @@ value 0 sit at the left edge).
 
 ```bash
 make
-./Run.sh          # about 5 seconds on 1 thread
+./Run.sh          # about 6 seconds on 1 thread
 ./Run_MPI.sh 2    # 2 ranks (ULP = 0 against the serial reference), then Check_frost.py
 python3 Fig.py    # figures (figs/). python3 Fig.py en draws the English figures (en/figs/)
 ```
 
 `Run.sh` compares Log.txt with the reference (regression), then compares with the analytical solution by
-`Check_frost.py`, and finally checks the stops of criteria 5 and 6. It stops at the first failure. CI runs the serial (`Run.sh`) and np = 2 (`Run_MPI.sh 2`) on every push,
+`Check_frost.py`, checks the stops of criteria 5 and 6, and finally checks the restart round trip of criterion 7 by
+`Check_frost.py restart`. It stops at the first failure. CI runs the serial (`Run.sh`) and np = 2 (`Run_MPI.sh 2`) on every push,
 and np = 1, 2, 4 and a `-fcheck=all` build (bit identity between serial and np = 2) every night.
 
 | File | Contents |
 |---|---|
-| `Run.sh` | Regression (Log.txt, ULP = 0), `Check_frost.py`, and the stops of criteria 5 and 6 |
+| `Run.sh` | Regression (Log.txt, ULP = 0), `Check_frost.py`, the stops of criteria 5 and 6, and the restart round trip of criterion 7 |
 | `Run_MPI.sh` | Runs with MPI and compares with the serial reference (ULP = 0), then `Check_frost.py` |
-| `Check_frost.py` | Criteria 1–4 (reads Log.txt, `Ff0000–0002.txt` and `Hg0002.txt`) |
+| `Check_frost.py` | Criteria 1–4 (reads Log.txt, `Ff0000–0002.txt` and `Hg0002.txt`). With `restart`, criterion 7 (compares `result/` with `result_rt2/`) |
 | `Fig.py` | Figures 1 and 2 (reads the result files and computes the analytical and criterion values with the same formulas as `Check_frost.py`) |
 | `param.txt` | Settings |
 | `param_stop_swe.txt` | Setting that stops at start-up (criterion 5) |
-| `param_rt1.txt` | Save for criterion 6 (runs to 1800 s and writes `save_rt/`) |
+| `param_rt1.txt` | Save for criteria 6 and 7 (runs to 1800 s and writes `save_rt/`) |
 | `param_stop_nogw.txt` | Setting that stops at start-up (criterion 6; restarts from `save_rt/` without `fn_gwflow`) |
+| `param_rt2.txt` | Restart round trip (criterion 7; restarts from `save_rt/`, runs to 3600 s and writes `result_rt2/`) |
 | `reference/` | Log.txt (the regression reference) |
 
 ## Related documents
