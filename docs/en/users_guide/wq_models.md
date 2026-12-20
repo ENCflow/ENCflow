@@ -273,8 +273,11 @@ The discretization uses the same 8-neighbour links as the advection: the flux of
 (passing width $`l_k`$, centre distance $`\Delta r_k`$) is
 $`D\,h_e\,(C_i - C_n)\,l_k/\Delta r_k`$. The interface depth $`h_e`$ is the shallower of the
 rectangular-equivalent depths of the two sides, the passing-width factors are those of the
-advection (the virtual walls of levees and closed openings pass nothing), and the flux acts
-only between land cells that both hold water. The flux is counted with the same value from
+advection (closed openings pass nothing), and the flux acts only between land cells that both
+hold water. The edges of virtual walls (channel levees, seawalls, and the bunds and outlets of
+paddy plots) pass no mixing, even during overflow (advection counts what the water flowing over
+the wall carries; an open breach is not a wall; [test/wqsalt](../../../test/wqsalt/en/README.md),
+cases mixbank, mixsea and mixplot). The flux is counted with the same value from
 both cells, so mass is conserved and a uniform concentration stays uniform. Whatever the
 distribution of the passing widths over the 8 neighbours (the diagonal share $`d`$), the
 variance of a distribution in still water grows by $`2Dt`$ in each direction and the covariance
@@ -418,6 +421,7 @@ is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-20 | Horizontal mixing (`wq_diff`) stops at the edges of virtual walls (channel levees, seawalls, and the bunds and outlets of paddy plots), also during overflow (§7) | Computations combining horizontal mixing with virtual walls. Before, mixing acted between the wet cells on the two sides of a wall even in still water below the crest, and the substance crossed the wall (in mixbank, mixsea and mixplot of test/wqsalt, the concentration outside the wall after 2 h was 0.125 mg/L; now 0) | §187.1 |
 | 2026-12-17 | The segment-inflow concentration (`wq_in_conc`, `wq_in_series`) enters from the first step of a run, and in the first step after a restart the segment-inflow concentration and the boundary concentration of water-level cells take the value at the saved time (§1) | Runs that use the segment-inflow concentration, and runs restarted with the boundary concentration of water-level cells given as a time series (`wq_stage_series`). Before, clean water entered through the segment inflows in the first step of a run and in the first step after a restart, and a time-series boundary concentration took the value at the start time in the first step after a restart (in param.txt of test/wqbound, `in_edge_g` was 3599.5 g, 0.5 g short; saving at 1800 s and restarting left the surface mass at 3600 s 0.31 g below the straight run) | §30.11 |
 | 2026-11-04 | Structures and withdrawals (pumps, culverts and diversions, sinks of internal sources, pumps drawing from ponds and from the conduit layer, well pumping) carry the same fraction of the substance as of the water they take, at the concentration of the intake cell (§6; [transfer by structures and withdrawals in the chapter](wq.md#transfer-by-structures-and-withdrawals)) | Runs that combine water quality with structures or withdrawals. Before, only the water moved and the substance stayed on the intake side (the intake cell and the groundwater of the well cell became more concentrated, and clean water went to the destination; in the 1 mg/L compartments of test/wqstruct, the intake cell of an out-of-domain pump reached 9.6 mg/L and the groundwater of the well cell 2.44 mg/L) | §30.10 |
 | 2026-10-22 | The substance of the initial concentration (`wq_c0`, `fn_wq_c0`) is not placed in sea cells, and sea cells are left out of the first-order decay and of the sum of the current surface mass (`mass_surface_g`) (water entering the land from the sea is clean; [how loads are given in the chapter](wq.md#how-loads-are-given-superposable)) | Runs that combine an initial concentration with a sea mask. Before, the substance in sea cells was not reduced by transport, and water entering the land from the sea kept carrying the substance at a constant concentration (in test/tide with `wq_c0 = 100` added, the initial mass was 2.205e6 g for 441 cells including the sea cells; now 2.1e6 g for the land cells only) | §30.8 |

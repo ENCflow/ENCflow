@@ -232,8 +232,10 @@ With `wq_diff` [m²/s], a diffusive flux proportional to the concentration diffe
 between wet cells (mixing coefficient D). Use it to represent, with one coefficient, the
 horizontal mixing by wind and eddies in lakes, bays and wide rivers.
 
-- It does not act towards dry cells, the virtual walls of levees, the sea cells of the sea
-  mask, or the outside of the domain (a face that passes no water passes no substance).
+- It does not act towards dry cells, the sea cells of the sea mask, or the outside of the domain
+  (a face that passes no water passes no substance). The edges of virtual walls (channel levees,
+  seawalls, and the bunds and outlets of paddy plots) pass no mixing either, even during overflow
+  (advection counts what the water flowing over the wall carries; an open breach is not a wall).
 - A uniform concentration stays uniform, and mass is conserved. The ledger columns do not
   change (a transfer within the surface).
 - It is explicit, so D has an upper limit set by the time step (D ≤ about 0.35 Δx²/Δt on
@@ -256,8 +258,9 @@ horizontal mixing by wind and eddies in lakes, bays and wide rivers.
   small D is buried in it (compare with the estimate in [supplement](wq_models.md) §1).
 
 Examples: [test/wqsalt](../../../test/wqsalt/en/README.md) (the variance of a substance in still
-water grows as 2·D·t), [examples/terminal_lake](../../../examples/terminal_lake/en/README.md)
-(the salinity distribution of a lake with and without mixing).
+water grows as 2·D·t; virtual walls pass no mixing),
+[examples/terminal_lake](../../../examples/terminal_lake/en/README.md) (the salinity distribution
+of a lake with and without mixing).
 
 **Outputs for this section**: the concentration field `C0001...`. The adopted D and the stability number (1 or less) are printed at the start of the run ([Output and monitoring](#output-and-monitoring)).
 

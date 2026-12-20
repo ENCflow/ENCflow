@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/wqsalt の図: 塩分まわりの水質の追加(水平の混合・析出と溶解・海から入る水の濃度・初期濃度の分布)と、
-可能蒸発散の時系列入力を確かめる 12 の構成。
+可能蒸発散の時系列入力を確かめる 15 の構成。
 
-  python3 Fig.py        → figs/setup.webp(混合と初期濃度の 6 構成の配置)・figs/setup_salt.webp(析出・溶解・海・
+  python3 Fig.py        → figs/setup.webp(混合と初期濃度の 9 構成の配置)・figs/setup_salt.webp(析出・溶解・海・
                           蒸発散の構成の配置と外力)・figs/result.webp(理論・式との比較)・figs/result_check.webp
                           (全判定の値と許容)
   python3 Fig.py en     → en/figs/ に英語ラベル版
@@ -30,6 +30,7 @@ import Check_wqsalt as CK  # noqa: E402
 
 DATA = os.path.join(HERE, 'data_wqsalt')
 PRECIP = '#f4f1ea'        # 析出物(配置図。点の網で描く)
+VWALL = F.SERIES[1]       # 仮想壁面(河道の堤防・海岸堤防・水田の畦畔。配置図)
 # Check_wqsalt.py の許容(関数の中の値を写す)
 TOL = {'var': CK.TOL_VAR, 'mass': CK.TOL_MASS, 'ledger': 1.0e-12, 'uniform': 1.0e-5, 'spread_wall': 0.05,
        'gv': 1.0e-5, 'sat': 3.0e-7, 'dis': 1.0e-6, 'dis_close': 3.0e-7, 'disk': 1.0e-9, 'rain': 0.03,
@@ -318,14 +319,94 @@ def s_c0map(ax):
     ax.set_title(T('(f) c0map: 尾根の両側に違う初期濃度', '(f) c0map: different initial values'))
 
 
+def vwall_plan(ax, p, title):
+    """mixbank・mixsea・mixplot の平面図の共通部分(水・外周の壁・点源・注記)。"""
+    nx, ny, dx, dy = int(g(p, 'nx')), int(g(p, 'ny')), g(p, 'dx'), g(p, 'dy')
+    i, j = (int(v) for v in p['wq_pt_cell'][(1, 1)][:2])
+    rate, ton, tot = injection(p)
+    w, h = nx * dx, ny * dy
+    F.rect(ax, 0, 0, w, h, F.WATER)
+    frame(ax, w, h)
+    x, y = center(i, j, ny, dx, dy)
+    source(ax, x, y)
+    F.label(ax, x + 8, y, T('投入 %.0f kg' % (tot / 1000), 'injection %.0f kg' % (tot / 1000)), ha='left',
+            va='center')
+    F.note(ax, 0, h + 14, T('水位 %.0f m の静水、D = %g m²/s' % (g(p, 'e0'), g(p, 'wq_diff')),
+                            'still water, level %.0f m, D = %g m²/s' % (g(p, 'e0'), g(p, 'wq_diff'))),
+           ha='left', va='bottom')
+    plan_axes(ax, w, h)
+    ax.set_ylim(-10, h + 40)
+    ax.set_title(title)
+    return nx, ny, dx, dy, w, h
+
+
+def vwall_line(ax, x0, y0, x1, y1):
+    """仮想壁面の辺。"""
+    ax.plot([x0, x1], [y0, y1], color=VWALL, lw=2.4, solid_capstyle='butt', zorder=6)
+
+
+def s_mixbank(ax):
+    p = nml('param_mixbank.txt')
+    nx, ny, dx, dy, w, h = vwall_plan(ax, p, T('(g) mixbank: 河道の両岸の堤防で仕切る',
+                                               '(g) mixbank: levees on both banks'))
+    ic = int(np.nonzero(txt(g(p, 'fn_rw'))[0] > 0)[0][0])
+    F.rect(ax, ic * dx, 0, dx, h, F.WATER_LINE, zorder=1.2, alpha=0.45)
+    vwall_line(ax, ic * dx, 0, ic * dx, h)
+    vwall_line(ax, (ic + 1) * dx, 0, (ic + 1) * dx, h)
+    F.label(ax, (ic + 1) * dx + 5, h * 0.22, T('列 %d: 河道のセル\n両岸に堤防(天端 %.0f m)' % (ic + 1, g(p, 'bank0')),
+                                               'column %d: channel\nlevees (crest %.0f m)' % (ic + 1, g(p, 'bank0'))),
+            ha='left', va='center')
+    F.label(ax, ((ic + 1) * dx + w) / 2 + 20, h * 0.72, T('物質は来ない\n(濃度 0 のまま)', 'no substance\n(stays at 0)'),
+            ha='center', va='center')
+
+
+def s_mixsea(ax):
+    p = nml('param_mixsea.txt')
+    nx, ny, dx, dy, w, h = vwall_plan(ax, p, T('(h) mixsea: 海岸堤防で海側と仕切る',
+                                               '(h) mixsea: seawall against the sea side'))
+    i0 = int(np.nonzero(txt(g(p, 'fn_seaside'))[0] > 0)[0][0])
+    F.rect(ax, i0 * dx, 0, w - i0 * dx, h, 'none', ec=F.TEXT2, lw=0, hatch='\\\\', zorder=1.5)
+    vwall_line(ax, i0 * dx, 0, i0 * dx, h)
+    F.label(ax, i0 * dx - 5, h * 0.22, T('海岸堤防\n(天端 %.0f m)' % g(p, 'seawall0'),
+                                         'seawall\n(crest %.0f m)' % g(p, 'seawall0')), ha='right', va='center')
+    F.label(ax, (i0 * dx + w) / 2, h * 0.6, T('海側マスク\n物質は来ない\n(濃度 0 のまま)',
+                                              'sea-side mask\nno substance\n(stays at 0)'),
+            ha='center', va='center')
+
+
+def s_mixplot(ax):
+    p = nml('param_mixplot.txt')
+    nx, ny, dx, dy, w, h = vwall_plan(ax, p, T('(i) mixplot: 水田の区画の畦畔で仕切る',
+                                               '(i) mixplot: bunds of paddy plots'))
+    pid = txt(g(p, 'fn_pd_plot'))
+    for j in range(ny):                  # 外周の水田でないセル(水はある)
+        for i in range(nx):
+            if pid[j, i] <= 0:
+                F.rect(ax, i * dx, (ny - 1 - j) * dy, dx, dy, 'none', ec=F.TEXT2, lw=0, hatch='....', zorder=1.5)
+    for j in range(ny):                  # 畦畔(区画番号が違う 4 近傍の境)
+        for i in range(nx):
+            if i + 1 < nx and pid[j, i] != pid[j, i + 1]:
+                vwall_line(ax, (i + 1) * dx, (ny - 1 - j) * dy, (i + 1) * dx, (ny - j) * dy)
+            if j + 1 < ny and pid[j, i] != pid[j + 1, i]:
+                vwall_line(ax, i * dx, (ny - 1 - j) * dy, (i + 1) * dx, (ny - 1 - j) * dy)
+    F.label(ax, w * 0.25, h * 0.25, T('区画 1', 'plot 1'), ha='center', va='center')
+    F.label(ax, w * 0.75, h * 0.5, T('区画 2\n物質は来ない\n(濃度 0 のまま)', 'plot 2\nno substance\n(stays at 0)'),
+            ha='center', va='center')
+    F.label(ax, w / 2 + 5, h * 0.2, T('畦畔(高さ %.0f m)' % g(p, 'pd_hlev'), 'bund (%.0f m high)' % g(p, 'pd_hlev')),
+            ha='left', va='center')
+
+
 def setup():
-    fig, ax = F.figure(2, 3, width=11.0, height=6.6, gridspec_kw=dict(hspace=0.5, wspace=0.32))
+    fig, ax = F.figure(3, 3, width=11.0, height=9.6, gridspec_kw=dict(hspace=0.5, wspace=0.32))
     s_mix(ax[0, 0])
     s_mixflow(ax[0, 1])
     s_mixwall(ax[0, 2])
     s_mixgv(ax[1, 0])
     s_mixwd(ax[1, 1])
     s_c0map(ax[1, 2])
+    s_mixbank(ax[2, 0])
+    s_mixsea(ax[2, 1])
+    s_mixplot(ax[2, 2])
     F.save(fig, 'setup.webp')
 
 
@@ -589,6 +670,18 @@ def v_wall(a):
                 mass=abs((c * h).sum() * dx * dx - inp) / inp, c=c, ir=ir)
 
 
+def v_vwall(a):
+    res, nx, ny, dx = a[0], int(a[1]), int(a[2]), float(a[3])
+    i0, i1, j0, j1, n = (int(x) for x in a[4:9])
+    c, h = bil(res, 'C%04d.bil' % n, nx, ny), bil(res, 'H%04d.bil' % n, nx, ny)
+    inp = ledger(res)['in_point_g'][-1]
+    inside = np.zeros((ny, nx), dtype=bool)
+    inside[j0 - 1:j1, i0 - 1:i1] = True
+    reg = c[inside]
+    return dict(out=np.abs(c[~inside]).max(), spread=(reg.max() - reg.min()) / reg.mean(),
+                mass=abs((c * h).sum() * dx * dx - inp) / inp)
+
+
 def v_gv(a):
     res, nx, ny, dx, n = a[0], int(a[1]), int(a[2]), float(a[3]), int(a[4])
     c, h = bil(res, 'C%04d.bil' % n, nx, ny), bil(res, 'H%04d.bil' % n, nx, ny)
@@ -747,7 +840,9 @@ def v_evts(a):
 def values():
     A = check_args()
     return dict(mix=v_mix(A['result_mix'][1]), mixflow=v_uniform(A['result_mixflow'][1]),
-                mixwall=v_wall(A['result_mixwall'][1]), mixgv=v_gv(A['result_mixgv'][1]),
+                mixwall=v_wall(A['result_mixwall'][1]), mixbank=v_vwall(A['result_mixbank'][1]),
+                mixsea=v_vwall(A['result_mixsea'][1]), mixplot=v_vwall(A['result_mixplot'][1]),
+                mixgv=v_gv(A['result_mixgv'][1]),
                 mixwd=v_gv(A['result_mixwd'][1]), sat=v_sat(A['result_sat'][1]), dis=v_dis(A['result_dis'][1]),
                 disk=v_disk(A['result_disk'][1]), inf=v_inf(A['result_inf'][1]), sea=v_sea(A['result_sea'][1]),
                 c0map=v_c0map(A['result_c0map'][1]), evts=v_evts(A['result_evts'][1]))
@@ -933,21 +1028,26 @@ def rows_left(v):
            (T('mixwall: 尾根の東の濃度', 'mixwall: concentration east'), w['east'], 0.0),
            (T('mixwall: 西の濃度の幅', 'mixwall: spread of C, west'), w['spread'], TOL['spread_wall']),
            (T('mixwall: 分布の質量 − 投入', 'mixwall: map mass − injected'), w['mass'], TOL['mass'])]
+    for c in ('mixbank', 'mixsea', 'mixplot'):
+        b = v[c]
+        out += [(T('%s: 壁の外の濃度' % c, '%s: concentration outside' % c), b['out'], 0.0),
+                (T('%s: 中の濃度の幅' % c, '%s: spread of C, inside' % c), b['spread'], TOL['spread_wall']),
+                (T('%s: 分布の質量 − 投入' % c, '%s: map mass − injected' % c), b['mass'], TOL['mass'])]
     for c in ('mixgv', 'mixwd'):
         g_ = v[c]
         out += [(T('%s: 濃度の幅' % c, '%s: spread of C' % c), g_['spread'], TOL['gv']),
                 (T('%s: 濃度 − 投入 ÷ 体積' % c, '%s: C − injected ÷ volume' % c), g_['conc'], TOL['gv']),
                 (T('%s: 台帳(地表 − 投入)' % c, '%s: ledger (surface − injected)' % c), g_['led'], TOL['ledger']),
                 (T('%s: 分布の質量 − 投入' % c, '%s: map mass − injected' % c), g_['mass'], TOL['mass'])]
-    out += [(T('c0map: 濃度のずれ', 'c0map: deviation of C'), v['c0map']['dev'], TOL['c0map']),
-            (T('sea: 濃度のずれ(陸・海)', 'sea: deviation of C (land, sea)'), v['sea']['dev'], TOL['sea']),
-            (T('sea: 台帳(入 − 出 − 地表)', 'sea: ledger (in − out − surface)'), v['sea']['led'], TOL['sea_ledger'])]
     return out
 
 
 def rows_right(v):
     s, d, k, i, e = v['sat'], v['dis'], v['disk'], v['inf'], v['evts']
-    return [(T('sat: 水柱の物質 − 式', 'sat: water column − formula'), s['worst'], TOL['sat']),
+    return [(T('c0map: 濃度のずれ', 'c0map: deviation of C'), v['c0map']['dev'], TOL['c0map']),
+            (T('sea: 濃度のずれ(陸・海)', 'sea: deviation of C (land, sea)'), v['sea']['dev'], TOL['sea']),
+            (T('sea: 台帳(入 − 出 − 地表)', 'sea: ledger (in − out − surface)'), v['sea']['led'], TOL['sea_ledger']),
+            (T('sat: 水柱の物質 − 式', 'sat: water column − formula'), s['worst'], TOL['sat']),
             (T('sat: 水柱 + 析出物 − 初期量', 'sat: column + precipitate − initial'), s['close'], TOL['sat']),
             (T('sat: 析出 − 溶解 − 析出物', 'sat: precip − dissol − precipitate'), s['led'], TOL['sat']),
             (T('dis: 濃度 − 式', 'dis: concentration − formula'), d['ec'], TOL['dis']),
@@ -990,9 +1090,10 @@ def check_panel(ax, rows, title):
 
 
 def result_check(v):
-    fig, ax = F.figure(1, 2, width=11.0, height=5.6, gridspec_kw=dict(wspace=1.05))
-    check_panel(ax[0], rows_left(v), T('(a) 混合・初期濃度・海', '(a) Mixing, initial values, sea'))
-    check_panel(ax[1], rows_right(v), T('(b) 析出・溶解・浸透・蒸発散', '(b) Precipitation, dissolution, infiltration, evaporation'))
+    fig, ax = F.figure(1, 2, width=11.0, height=6.8, gridspec_kw=dict(wspace=1.05))
+    check_panel(ax[0], rows_left(v), T('(a) 水平の混合', '(a) Horizontal mixing'))
+    check_panel(ax[1], rows_right(v), T('(b) 初期濃度・海・析出・溶解・浸透・蒸発散',
+                                        '(b) Initial values, sea, precipitation, dissolution,\ninfiltration, evaporation'))
     ax[1].legend(handles=[Patch(fc=F.BAND, ec='none'),
                           Line2D([], [], ls='none', marker='o', color=F.SERIES[0])],
                  labels=[T('許容(行ごと)', 'tolerance (per row)'), T('判定の値', 'judged value')],
