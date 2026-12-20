@@ -121,6 +121,7 @@
 - [00bn](handoff/00bn.md) リファクタリングの残り(developer.md §167〜§172): 段 1 基準ビルドの移行(手順 (4) とチュートリアルまで済み。残りは例題の回し直し)・段 3 写しの統合(済み。残りは速さと、ほかの写し)・段 4 m_swflow_enc.f90 の整理(済み。残りは写しのまとめ直し)
 - [00bt](handoff/00bt.md) 例題 examples/tsunami_harbor(2026-12-18 作成。港に入る津波の水理実験の流れと地形変化。developer.md §181)の残り
 - [00bu](handoff/00bu.md) 浮遊砂の二次流の輸送 susp_secflow と、急な湾曲での飽和 sec_sat・濃い浮遊砂の上限 susp_cmax(2026-12-19。developer.md §182・§183)の残り
+- [00bw](handoff/00bw.md) Kd 二相分配で、浸透で干上がるセルの粒子態が地下へ入る(2026-12-20。水質の章の点検で発見。developer.md §187.4)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
 - [00s](handoff/00s.md) 流木の集積(構造物での捕捉・集積と流れへの作用。2026-11-12 合意・第 1 段と第 2 段を実装。 developer.md §50.7・§50.8、docs/woodjam_plan.md)の残り

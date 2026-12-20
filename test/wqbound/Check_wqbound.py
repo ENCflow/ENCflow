@@ -10,6 +10,9 @@
 #   reverse DIR : 逆流のケース(param_rev.txt): 全時刻・全セルで濃度が初期値 1 mg/L を
 #                 超えない(規定セルに溜まった質量が戻らない)、最終時刻の規定セルに
 #                 接するセルの濃度が境界濃度 0.5 mg/L、in_stage・out_stage がともに正
+#   map DIR     : 分布面源の構成(param_map.txt): 分布面源から入った量 in_map_g(最後の行)が、
+#                 海域マスクの海セルを除く陸のセルの原単位の和 × 単位換算 × セル面積 × 計算時間に
+#                 一致する(海セルは物質を持たないので、分布面源を入れない。§187.2)
 #   inflow DIR / inflow_series DIR : 判定 7。区間流入から入った量 in_edge_g(最後の行)が、
 #                 各ステップの初めの時刻 t_n = n·Δt の境界流入濃度 × 流量 × Δt の和
 #                 (最初のステップを含む N = T/Δt 個)に一致する。inflow は param.txt の
@@ -26,6 +29,9 @@ TOL = 1.0e-6
 Q_IN, DT, T_END = 0.5, 0.5, 3600.0          # 区間流入の流量 (m3/s)・時間刻み (s)・計算時間 (s)
 SER_CONST = [(0.0, 2.0)]                    # param.txt の wq_in_conc(1) (mg/L)
 SER_SERIES = [(0.0, 1.0), (0.04 * 86400.0, 3.0)]   # 時系列の写しの wq_in_series(:,:,1)(秒, mg/L)
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data_wqbound")
+CELL_AREA = 10.0 * 10.0                     # セル面積 (m2)
+UNIT_GSM2 = 1000.0 / 10000.0 / 86400.0      # kg/ha/day -> g/s/m2(m_wq の unit2gsm2)
 IN_COLS = ["in_point_g", "in_area_g", "in_map_g", "in_rain_g", "in_gwc_g", "in_bldup_g",
            "in_edge_g", "in_stage_g"]
 OUT_COLS = ["decay_g", "to_gwc_g", "out_sea_g", "out_edge_g", "out_stage_g"]
@@ -98,6 +104,32 @@ def read_matrix(path):
     return [[float(x) for x in line.split()] for line in open(path) if line.strip()]
 
 
+def loadmap(d):
+    """分布面源の投入量の理論値と比べる。海セル(sw > 0)と陸のセルを sw.txt で分ける"""
+    sw = read_matrix(os.path.join(DATA, "sw.txt"))
+    q = read_matrix(os.path.join(DATA, "loadmap.txt"))
+    land = sum(qq for srow, qrow in zip(sw, q) for s_, qq in zip(srow, qrow) if s_ == 0)
+    # 領域に入る海セル: 陸のセルに 4 近傍で接する海セル(f_masktype = 2 の自動の領域)
+    ny, nx = len(sw), len(sw[0])
+    sea = 0.0
+    for j in range(ny):
+        for i in range(nx):
+            if sw[j][i] == 0:
+                continue
+            nb = [(j + dj, i + di) for dj, di in ((0, 1), (0, -1), (1, 0), (-1, 0))]
+            if any(0 <= jj < ny and 0 <= ii < nx and sw[jj][ii] == 0 for jj, ii in nb):
+                sea += q[j][i]
+    expect = land * UNIT_GSM2 * CELL_AREA * T_END
+    with_sea = (land + sea) * UNIT_GSM2 * CELL_AREA * T_END
+    got = ledger(d)[-1]["in_map_g"]
+    rel = abs(got - expect) / expect
+    print(f"  in_map_g = {got:.7e}, land cells only = {expect:.7e} (relative difference {rel:.1e}); "
+          f"with the sea cells it would be {with_sea:.7e}")
+    if rel > TOL:
+        ng(f"map load differs from the land-only expectation (relative {rel:.1e} > {TOL}; "
+           "load put on sea cells?)")
+
+
 def reverse(d):
     cmax = 0.0
     files = sorted(glob.glob(os.path.join(d, "C[0-9][0-9][0-9][0-9].txt")))
@@ -114,8 +146,9 @@ def reverse(d):
     positive(d, ["in_stage_g", "out_stage_g"])
 
 
-if len(sys.argv) != 3 or sys.argv[1] not in ("closure", "paths", "reverse", "inflow", "inflow_series"):
-    print("usage: Check_wqbound.py {closure|paths|reverse|inflow|inflow_series} RESULT_DIR")
+if len(sys.argv) != 3 or sys.argv[1] not in ("closure", "paths", "reverse", "inflow", "inflow_series",
+                                             "map"):
+    print("usage: Check_wqbound.py {closure|paths|reverse|inflow|inflow_series|map} RESULT_DIR")
     sys.exit(2)
 mode, d = sys.argv[1], sys.argv[2]
 print(f"Check_wqbound {mode}: {d}")
@@ -127,6 +160,8 @@ elif mode == "inflow":
     inflow(d, SER_CONST)
 elif mode == "inflow_series":
     inflow(d, SER_SERIES)
+elif mode == "map":
+    loadmap(d)
 else:
     reverse(d)
 sys.exit(rc)

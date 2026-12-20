@@ -8,6 +8,9 @@
       揺れる水の中で、一様な濃度 C0 が一様のままであること(分布 C の番号 N。水のあるセルの最大のずれ)。
   Check_wqsalt.py wall RESDIR NX NY DX IRIDGE N
       乾いた尾根(列 IRIDGE。1 始まり)の東側の濃度が厳密に 0 で、西側が一様に近づき、質量が台帳と合うこと。
+  Check_wqsalt.py vwall RESDIR NX NY DX I0 I1 J0 J1 N
+      仮想壁面(河道の堤防・海岸堤防・水田の畦畔)で囲った領域(列 I0〜I1・行 J0〜J1。1 始まり)の外の
+      濃度が厳密に 0 で、中が一様に近づき、質量が台帳と合うこと。
   Check_wqsalt.py gv RESDIR NX NY DX N
       水の入る面積の割合(家屋の空隙率 × 河道の平面積率。計算が出力する分布 A0000)の違うセルの間の
       混合: 分布 N で濃度が一様で、その値が投入量 ÷ 水の体積(Σ 割合 × 水深 × セル面積)に合い、
@@ -49,6 +52,9 @@ USAGE = """Check_wqsalt.py: checks of wqsalt (Python standard library only)
   Check_wqsalt.py wall RESDIR NX NY DX IRIDGE N
       east of a dry ridge (column IRIDGE, 1-based) the concentration is exactly 0, the west side approaches a uniform
       value, and the mass matches the ledger
+  Check_wqsalt.py vwall RESDIR NX NY DX I0 I1 J0 J1 N
+      outside the region enclosed by virtual walls (levees, seawalls, paddy bunds; columns I0-I1, rows J0-J1,
+      1-based) the concentration is exactly 0, the region approaches a uniform value, and the mass matches the ledger
   Check_wqsalt.py gv RESDIR NX NY DX N
       mixing between cells of different wetted area fractions (output map A0000): in map N the concentration is
       uniform and equals the load / water volume, and the mass matches the ledger
@@ -181,6 +187,33 @@ def check_wall(args):
     good = spread <= 0.05
     ok = ok and good
     print(f"  {'ok  ' if good else 'FAIL'} range / mean of the concentration in the west = {spread:.3f} (approaches uniform; at most 0.05)")
+    err = abs(mass - inp) / inp
+    good = err <= TOL_MASS
+    ok = ok and good
+    print(f"  {'ok  ' if good else 'FAIL'} mass of the map {mass:.6e} g = input {inp:.6e} g (relative difference {err:.1e})")
+    return ok
+
+
+def check_vwall(args):
+    res, nx, ny, dx = args[0], int(args[1]), int(args[2]), float(args[3])
+    i0, i1, j0, j1, n = (int(v) for v in args[4:9])
+    c = read_bil(f"{res}/C{n:04d}.bil", nx, ny)
+    h = read_bil(f"{res}/H{n:04d}.bil", nx, ny)
+    inside = [(i, j) for j in range(j0 - 1, j1) for i in range(i0 - 1, i1)]
+    ins = set(inside)
+    out = max(abs(c[j][i]) for j in range(ny) for i in range(nx) if (i, j) not in ins)
+    reg = [c[j][i] for i, j in inside]
+    mass = sum(c[j][i] * h[j][i] for j in range(ny) for i in range(nx)) * dx * dx
+    head, data = read_csv(f"{res}/wq.csv")
+    inp = data[-1][head.index("in_point_g")]
+    ok = True
+    good = out == 0.0
+    ok = ok and good
+    print(f"  {'ok  ' if good else 'FAIL'} max concentration outside the walls {out:.3e} mg/L (exactly 0)")
+    spread = (max(reg) - min(reg)) / (sum(reg) / len(reg))
+    good = spread <= 0.05
+    ok = ok and good
+    print(f"  {'ok  ' if good else 'FAIL'} range / mean of the concentration inside = {spread:.3f} (approaches uniform; at most 0.05)")
     err = abs(mass - inp) / inp
     good = err <= TOL_MASS
     ok = ok and good
@@ -445,7 +478,7 @@ def main():
     if len(sys.argv) < 2:
         raise SystemExit(USAGE)
     mode, args = sys.argv[1], sys.argv[2:]
-    table = {"mix": check_mix, "uniform": check_uniform, "wall": check_wall, "gv": check_gv,
+    table = {"mix": check_mix, "uniform": check_uniform, "wall": check_wall, "vwall": check_vwall, "gv": check_gv,
              "sat": check_sat, "dis": check_dis, "disk": check_disk, "inf": check_inf,
              "sea": check_sea, "c0map": check_c0map, "evts": check_evts}
     if mode not in table:

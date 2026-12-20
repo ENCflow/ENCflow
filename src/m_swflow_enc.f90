@@ -982,6 +982,14 @@ module m_swflow_enc
       integer, intent(in) :: i, j, in, jn
       logical :: res
     end function
+    ! 2 セルの間に河道の堤防・海岸堤防の仮想壁面が立っているか(submodule m_swflow_enc_adv。
+    ! 移流項の近傍の判定と水平の混合が使う。§134・§187)
+    pure module function vwall_between(g, s, ai, aj, bi, bj) result(res)
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(in) :: s
+      integer, intent(in) :: ai, aj, bi, bj
+      logical :: res
+    end function
     module subroutine breach_init(p, g, s, ch)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
@@ -1519,8 +1527,8 @@ subroutine m_swflow_enc_init(p, g, b, s)
   call init_weights(p, g)
 
   ! 水質の水平の混合(wq_diff。§145)の陽解法の安定条件: 1 ステップでセルの濃度が隣の濃度を
-  ! 行き過ぎない条件 D·Δt·Σ_k(l_k/Δr_k)/(Δx·Δy) <= 1(界面の水深は浅い側、家屋の空隙率と
-  ! 河道の平面積率は小さい側を使うので、どのセルでもこの上限で足りる)。s%cq_diff は
+  ! 行き過ぎない条件 D·Δt·Σ_k(l_k/Δr_k)/(Δx·Δy) <= 1(界面の水深は浅い側、空隙率・平面積率は小さい側。
+  ! 1 を超える通過幅係数(開口の補正)は数えないので、そのリンクのセルでは上限の近くで行き過ぎうる)。s%cq_diff は
   ! namelist 由来で全ランク同一 = par_stop も同時
   if (s%wq_active .and. s%cq_diff > 0.0) then
     block

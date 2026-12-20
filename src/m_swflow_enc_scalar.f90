@@ -102,7 +102,8 @@ end subroutine
 !       その値にする(海セルは質量を持たないまま。1 次風上)。xrow があれば、海から入った量を
 !       列 7 に積む。0・省略の呼び出しはビット不変
 !     - dcoef(任意。水質の水平の混合係数 D。§145)が正なら、両方とも水のある陸のセルの間の
-!       リンクに拡散の流束 D·h_e·ΔC/Δr を足す(海セル・領域外・乾いたセルとの間は移流だけ)。
+!       リンクに拡散の流束 D·h_e·ΔC/Δr を足す(海セル・領域外・乾いたセルとの間と、仮想壁面
+!       (河道の堤防・海岸堤防・水田の畦畔と落水口)のエッジは移流だけ。§187)。
 !       0・省略の呼び出しはビット不変。安定条件は init_geometry の後で m_swflow_enc_init が検査する
 !     - xrow(任意。水質の台帳。§30.9)を渡すと、系外との出入りを自帯の行
 !       部分和(g)に積む: 1 = 海セルへの流出、2 = 開いた辺から外への流出、
@@ -139,6 +140,8 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   integer :: im, jm, ing, jng           ! 側方 Neumann の辺の鏡像セル
   real :: mne, fw, winv, cdon, sh, cdn, cuu, rs, qsx, qsy, qdx, qdy
   real :: dco, vhc, vhn, amin, cse
+  real :: pwz                           ! 水田の畦畔の天端(pwall_kind の出力。使わない)
+  logical :: wl                         ! 混合を通さない仮想壁面のエッジか(§187)
   integer :: nxc                        ! xrow の列数(7 列以上なら海から入った量を列 7 に分ける)
   real(real64) :: acell8, dmx
   logical :: has_cbin, muscl, nmn, use_eul, okn, okuu, stk, asym, has_x
@@ -170,7 +173,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
 
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, mne, fw, winv, cdon, &
   !$omp                                      iu, ju, id, jd, iuu, juu, cdn, cuu, im, jm, nmn, qsx, qsy, &
-  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin) &
+  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin, wl, pwz) &
   !$omp   default(none) shared(dcp, g, c1, c, chn, s, p, bcs, dco, sct, geo, sx, use_drift, use_sec, cse, has_cbin, &
   !$omp                        cbin, muscl, has_x, sh, acell8, xrow, nxc, stk, asym, rs)
   do j = dcp%js, dcp%je
@@ -196,12 +199,20 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         je = j + dje(k)
         ! 水平の混合(dcoef > 0 の呼び出しだけ。§145): 両方とも水のある陸のセルの間のリンクに、
         ! 濃度の勾配に比例する拡散の流束 D·h_e·(C_i − C_n)/Δr を足す。界面の水深 h_e は浅い側
-        ! (矩形換算水深)、通過幅係数は移流と同じ(壁・閉じた開口は通さない)。家屋の空隙率と
+        ! (矩形換算水深)、通過幅係数は移流と同じ(閉じた開口は通さない)。家屋の空隙率と
         ! 河道の平面積率は小さい側を掛ける(リンクの開いている割合の目安。独自の簡略化)。
-        ! 流束は両側のセルから同じ値で数えるので質量を保存し、一様な濃度は一様のまま
+        ! 流束は両側のセルから同じ値で数えるので質量を保存し、一様な濃度は一様のまま。
+        ! 仮想壁面のエッジ(河道の堤防・海岸堤防 = vwall_between、水田の畦畔と落水口 = pwall_kind)は、
+        ! 越流中も通さない(壁を越える水が運ぶ分は下の移流が数える。開いた破堤口は壁でない。§187)
         if (dco > 0.0) then
           if (g%x(in,jn) > 0) then
+            wl = .true.
             if (g%sw(in,jn) == 0 .and. s%h(i,j) >= p%dd .and. s%h(in,jn) >= p%dd) then
+              wl = .false.
+              if (chn%have_vwall) wl = vwall_between(g, s, i, j, in, jn)
+              if (chn%have_pwall .and. .not. wl) wl = pwall_kind(g, i, j, k, in, jn, pwz) > 0
+            end if
+            if (.not. wl) then
               if (sct%have_sect) then
                 vhc = sect_v(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
                 vhn = sect_v(s%h(in,jn), sct%sdep(in,jn), sct%sfl(in,jn))
@@ -362,8 +373,8 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         ! 系外との出入りの記録(xrow を渡した呼び出しだけ。§30.9): この面を
         ! 通る質量 = 下の c1 の変化 × セル内質量の基底 gv·wfrac·A(winv と gv が
         ! 約分されて mne·cdon·sh·mn2dh·fw·A)。海セルは受け手にならないので
-        ! 海への流出はそのまま系外へ出る(海からの流入は清水 = cdon = 0 で
-        ! ここに来ない)。開いた辺は流出・流入を分けて数える。近傍が領域外
+        ! 海への流出はそのまま系外へ出る(海から入る量の数え方は下の分岐。水質では
+        ! csea > 0 のときだけ生じる)。開いた辺は流出・流入を分けて数える。近傍が領域外
         ! (x <= 0)なら sw を読まない(sw・h は全域+帯の範囲しか確保されない)
         if (has_x) then
           dmx = real(mne * cdon * sh * geo%mn2dh(k) * fw, real64) * acell8
