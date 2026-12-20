@@ -19,6 +19,7 @@ calendar and other dependencies when combining them.
 - [Output and monitoring](#output-and-monitoring)
 - [Summary of combination requirements](#summary-of-combination-requirements)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 **Precipitation (`fn_precip`) supplies mass to the water budget**;
 **meteorological forcing (`fn_meteo`) supplies temperature and elevation
@@ -463,6 +464,42 @@ list_meteo / list_evap / list_snow in
 - [test/evapdry](../../../test/evapdry/en/README.md): reduction by the dryness of the soil (evap_hglim). In a flat closed domain, the subsurface storage after rain matches the analytical solution (linear, then exponential decay).
 - [test/wqsalt](../../../test/wqsalt/en/README.md): time-series input of the potential evapotranspiration (case evts: a triangular series repeated twice by the cyclic forcing; the cumulative evaporation matches the integral at the end of each cycle and exceeds it by (Δt/2)·PET, at most 0.033 mm, in between).
 - [test/frost](../../../test/frost/en/README.md): comparison with analytical values for the freezing index and infiltration suppression under constant air temperature.
+
+## What it cannot do, and the limits of accuracy
+
+- **Precipitation is used as given**: the model does not interpolate gauge rainfall in space,
+  correct radar rainfall or generate orographic precipitation (build a distribution in
+  preprocessing and give it with `prtype` = 3; the only elevation correction is the uniform
+  factor above). The values of a `prtype` = 3 distribution stay constant over the frame interval
+  `dt_maplist` and are not interpolated between frames.
+- **Interception uses simple models**: the fixed interception rate stores no water in the canopy,
+  and the initial loss is the simplest form of canopy storage. The free canopy capacity recovers
+  only through evapotranspiration (it does not recover without it), and the evaporation rate from
+  the canopy is not computed from wind or radiation
+  ([explanation §1](forcing_models.md#1-rainfall-interception)).
+- **The elevation correction of temperature uses a constant lapse rate**: the correction of a
+  uniform temperature does not represent inversions or temperature differences due to slope
+  aspect (insolation); when they matter, build a temperature distribution in preprocessing and
+  give it instead.
+- **Potential evapotranspiration comes from a temperature formula or a given value**: the Hamon and
+  Thornthwaite formulas (`f_evmodel` = 3 and 4) are simple methods that use no radiation, wind or
+  humidity, and are meant to be calibrated with `evap_kc`. The temperature at the start of each
+  calendar day sets that day's value, which stays constant within the day. There is no
+  Penman-Monteith or similar formula. Evapotranspiration is taken, as far as water is available,
+  from the canopy storage, then surface water, then storage, then groundwater; the vertical
+  distribution of soil moisture, the difference between bare-soil evaporation and plant
+  transpiration, and sublimation from snow are not represented
+  ([explanation §3](forcing_models.md#3-potential-evapotranspiration-hamon-and-thornthwaite)).
+- **Snow uses the degree-day method**: melt depends only on the temperature and the degree-day
+  factor (no energy balance is solved), and refreezing, liquid water held in the snow and
+  sublimation are not treated. Redistribution of snow by wind (drifts) is not represented either.
+- **What has been verified**: interception (fixed, initial loss and two-stage), the time units of
+  rainfall distributions and restarts, constant evapotranspiration with the reduction by soil
+  dryness, and the time series of potential evapotranspiration are checked against analytical
+  solutions or closed forms (the list above). No test compares the Hamon or Thornthwaite estimate
+  or the degree-day melt with its formula, and no test or example uses Hamon or Thornthwaite. Nor
+  has any comparison been made with observed evapotranspiration, snowpack or snowmelt runoff (the
+  examples with snow or evapotranspiration are idealized set-ups).
 
 ## References
 

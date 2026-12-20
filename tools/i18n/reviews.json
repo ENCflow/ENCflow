@@ -302,11 +302,11 @@
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "9c2fc836fb07c062a1ad135cc49475e59d0a52187481a7700cbef5ce061f38a5",
-      "target_sha256": "dbe4f0e4a7235111cece2fa1266982c77bd29b3a17acc1782c06ad95df1caf0a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "9ecd1d4c9936ea256d20a66e1556aa7303300e29787a55c40dd372e4b7215d9b",
+      "target_sha256": "f12a4e833fda24fdd287ca47a0592d7cb17cb3ec56391c2a8f097a93decb61ed",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/forcing_models.md",
