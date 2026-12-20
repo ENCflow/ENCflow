@@ -320,11 +320,11 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "574d145bae7b8ecb9c5995de9a3ce0c6296b8c854d2c7645411a40022c05a896",
-      "target_sha256": "c2639739e53452ba7713e9e5ab63ce0d59aed9bf005a22162dc6baef6894174e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "6997a41cea5bc5ebd1694a534bcc1755cb9c39aa753b5987acd0956ef70570e5",
+      "target_sha256": "e44fc20535b060244eba81720d6d7d6fb23d280a245e002c9907cac0331be97b",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/geomorph.md",
