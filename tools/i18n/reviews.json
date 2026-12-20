@@ -491,11 +491,11 @@
     {
       "source": "docs/users_guide/record.md",
       "target": "docs/en/users_guide/record.md",
-      "source_sha256": "9910857a35a6d884e3749c3fee8c2010abd94bd2f0b7e5b08c9ee77566a79a5c",
-      "target_sha256": "26eec092ede73f6567522953de95d3976b759b16059b16a6ab500c3b7ce90072",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "b003f960bff01d790915e5c3f64f58d950af42ca730c792c7d33934a601cda02",
+      "target_sha256": "7ad85844e12b1eeb81565735e4914eaeff8456b0ad6d2a9bdd4524d04da056ca",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/restart.md",
@@ -5270,11 +5270,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "7999bdb5b854c07fe8c22141c086fb1d8c9f632a9860881c7473bdd45207896b",
-      "target_sha256": "e059b7804096b0e662e6d8c4dc6503c5c32cccd571e1c4591d3585efea4ce1f4",
+      "source_sha256": "d4bb61baf1c6a95b60d63ca953199058e772f11e47fcb10a9e868a1c67faa782",
+      "target_sha256": "38cd6cd80d7c1c8050265d12effa1cfa77621712dc4194fc59122cb183a93028",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/avalanche/README.md",
@@ -8024,29 +8024,29 @@
     {
       "source": "test/recordxy/README.md",
       "target": "test/recordxy/en/README.md",
-      "source_sha256": "0d9c1ab3eacce1f64391abfaa00d47b9b9fd5b16ea2fbca3bc13d729a4031813",
-      "target_sha256": "6c26348b866d3ddf6a0fafc1fb80eb402cbff2c7b58be3850e7861dc88760a6b",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "e6bd1fa2a2d9c6255cf7c11cf281c329f586c87c9fc6f041b027103101e3c511",
+      "target_sha256": "5feca348b6a98a0a3032c81c5d6a870d6d32e8ca1bb0683725e99b4cd6842e89",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/recordxy/figs/result.webp",
       "target": "test/recordxy/en/figs/result.webp",
-      "source_sha256": "9fff07fab9ccc4386e7c48b3c5f1b7e76b016aa5aa01638c2827ef49430a2fea",
-      "target_sha256": "7666929322721c41778da44bf51cb0e6ad8848341c527347710c7ecfce58cac7",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "59effb21cd4247db92700e9541753ad121d7cbc21af44d0a6b3624e57860c1da",
+      "target_sha256": "39249b54ca17fcebfdf5f79d009b0974eb21a5b2e267c6750afb445fc31d3768",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/recordxy/figs/setup.webp",
       "target": "test/recordxy/en/figs/setup.webp",
-      "source_sha256": "59bd2a16817ab18ce806acc8dce2ed88fbb68949b1d30641f36de6c41a9a6a8b",
-      "target_sha256": "524588a2346fd0a01dca527d413cfec97830957b871bfe0feb264b3ac9cd8fe2",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "6ead1510a6d427a29e5253ea95ee3de8807b668e1d42579cb753eaefc4d24f8f",
+      "target_sha256": "f6a9f69bf6f817d7df9e22638e6325d9c90e7130c6beb4bd6bcc7cdcf9fb2924",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English figures side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/repose/README.md",

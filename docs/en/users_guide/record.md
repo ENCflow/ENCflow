@@ -74,9 +74,13 @@ the same system as for real-coordinate input (pbxytype=1; x positive east, y
 positive north; absolute coordinates with a georeference, otherwise local
 coordinates with the origin at the south-west corner). They are the center of
 the cell for cell-index input and the given coordinates for real-coordinate
-input. On a latitude–longitude grid they are in degrees and written with only
-3 decimals (about 100 m; the unit label stays (m)), so check the location with
-the cell indices.
+input. In projected and local coordinates they are labelled `x(m)`, `y(m)` and
+written in m with 3 decimals; on a latitude–longitude grid they are labelled
+`x(deg)`, `y(deg)` and written in degrees with 6 decimals (about 0.1 m; see
+[earlier versions](#changes-that-altered-results-for-comparing-with-earlier-versions)).
+In a build with single-precision reals (`PREC=single`) a coordinate in degrees
+holds only about 7 significant digits, so the 5th–6th decimals of the degrees
+carry rounding errors (about 1 m at 140° E).
 
 ## Flux transects (time series of crossing discharge)
 
@@ -149,13 +153,14 @@ Water quality adds load flux L (g/s) and cumulative load Lcum (kg).
 The lines starting with `#` (the header) are the transect number, the real
 coordinates of both ends xR, yR, xL, yL, the cell indices of both ends, the
 length of the transect (m) and the column names. The real coordinates are in
-the same system as in the probe header: the centers of the end cells for
-cell-index input and the given end points for real-coordinate input. The
-length is for reporting (it is not used in the measurement): for cell-index
-input it is the straight line through the centers of the end cells, extended
-along the long direction (the one with the larger difference in cell counts)
-to the outer edges of the end cells; for real-coordinate input it is the
-length of the given segment.
+the same system, with the same unit label and digits, as in the probe header
+(`xR, yR, xL, yL(deg)` on a latitude–longitude grid): the centers of the end
+cells for cell-index input and the given end points for real-coordinate input.
+The length is for reporting (it is not used in the measurement): for
+cell-index input it is the straight line through the centers of the end cells,
+extended along the long direction (the one with the larger difference in cell
+counts) to the outer edges of the end cells; for real-coordinate input it is
+the length of the given segment.
 
 Discharge transferred through structures such as culverts does not register
 on transects ([structures](structure.md)). For a transect crossing the
@@ -200,6 +205,7 @@ Annotated list of all parameters:
 - [test/chichibu](../../../test/chichibu/en/README.md): discharge and depth records from multiple main-channel transects and probes; `record_reach.txt` provides a 12-transect longitudinal setup.
 - [test/bendloss](../../../test/bendloss/en/README.md): transect records in straight, zigzag and diagonal channels, including flood-wave attenuation comparisons.
 - [test/fluxline](../../../test/fluxline/en/README.md): transects at angles from 0 to 85° (cell indices and real coordinates) in a uniform channel, compared with the theoretical discharge.
+- [test/recordxy](../../../test/recordxy/en/README.md): the header coordinates and unit labels of probes and transects on local, projected and latitude–longitude grids, for both cell indices and real coordinates, compared with the formula for the cell centre.
 
 ## Post-hoc measurement from distributed output (utils/rerecord)
 
@@ -227,6 +233,7 @@ results run earlier, the main changes to the measurements are listed (newest fir
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-20 | On a latitude–longitude grid, the header coordinates of the probe and transect CSV files are labelled `(deg)` and written in degrees with 6 decimals ([Probes](#probes-point-time-series)) | The header coordinate lines (`# x(deg) =`, `# y(deg) =`, `# xR, yR, xL, yL(deg) =`) of the probe and transect CSV files of runs on a latitude–longitude grid. Before, the unit label stayed `(m)` and the degrees were written with 3 decimals (0.001 degree is about 100 m). The outputs on projected and local grids and the value columns of the records do not change | §163.8 |
 | 2026-12-17 | The `t(hour)` and `t(min)` of the probe and transect CSV files and of `summary.csv` are written wider with the same number of decimals when they do not fit the fixed width ([Input and output formats](io.md#output-file-scheme)) | Measurement outputs of runs with very long times. Before, the `t(min)` of the records was filled with `*` from 1×10⁸ minutes (about 190 years), and the `t(hour)` of `summary.csv` from 1×10⁵ hours (about 11.4 years). The output of times that fit the width and the value columns do not change | §160.5 |
 | 2026-10-04 | The discharge of a transect given by cell indices (`flxytype = 0`) on the ENC grid is the signed sum of the flows on the eight-direction edges that cross the boundary on the positive short-axis side of the selected cells ([Cell indices](#cell-indices-flxytype0)) | Transect outputs (discharge and load flux) of ENC runs with transects given by cell indices (the flow itself does not change). Before, they were integrated on a face through the cell centres, as STG still does, and a transect crossing a one-cell-wide diagonal channel as an oblique staircase read twice the discharge (in the diagonal channel of test/bendloss with a discharge of 28.28, the perpendicular staircase transect read 56.56; now 28.280). On the transects of test/chichibu, the peaks differ by −0.06 to +0.15 % and the instantaneous values on the rise by up to 1.3 %. Transects with real coordinates (`flxytype = 1`), STG, and the maximum depth and velocity of the transects do not change | §24.2 |
 

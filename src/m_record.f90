@@ -190,7 +190,7 @@ subroutine set_probe
   integer :: i, ix, iy
   real :: x, y
   real :: xi, yi
-  logical :: absol
+  logical :: absol, geog
   character(:), allocatable :: fn_pb
   character(len=4) :: cun
   character(len=1024) :: msg
@@ -250,6 +250,7 @@ subroutine set_probe
   !---- プローブ出力ファイルを初期化(rank0 のみ)----
   if (.not. is_root) return
   call sysdep_mkdir(trim(p%dir_result)//"/probes")
+  geog = g%gr%active .and. g%gr%is_geog
   do i = 1, r%npb
     ix = r%probe(i)%ixy(1)
     iy = r%probe(i)%ixy(2)
@@ -257,8 +258,14 @@ subroutine set_probe
     fn_pb = trim(p%dir_result)//"/probes/"//"probe"//cun//trim(p%outfn_suffix)//".csv"
     open(newunit=un, file=trim(fn_pb), status='replace')
     write(un, '("# probe number =,",i3)') i
-    write(un, '("# x(m) =,",f14.3)') r%probe(i)%xy(1)
-    write(un, '("# y(m) =,",f14.3)') r%probe(i)%xy(2)
+    if (geog) then
+      ! 経緯度格子: 座標は度。小数 6 桁(約 0.1 m)で書き、単位の表記も (deg) にする(§163.8)
+      write(un, '("# x(deg) =,",f14.6)') r%probe(i)%xy(1)
+      write(un, '("# y(deg) =,",f14.6)') r%probe(i)%xy(2)
+    else
+      write(un, '("# x(m) =,",f14.3)') r%probe(i)%xy(1)
+      write(un, '("# y(m) =,",f14.3)') r%probe(i)%xy(2)
+    end if
     write(un, '("# z(m) =,",f14.3)') r%probe(i)%z
     write(un, '("# ix =,",i7)') r%probe(i)%ixy(1)
     write(un, '("# iy =,",i7)') r%probe(i)%ixy(2)
@@ -278,6 +285,7 @@ subroutine set_flux
   integer :: nfl, un
   integer :: i, ix0, iy0, ix1, iy1
   real :: x0, y0, x1, y1
+  logical :: geog
   integer :: adx, ady, sd, ncell, nris, k, ix, iy, ish
   real :: t, ext
   character(:), allocatable :: fn_fl
@@ -420,12 +428,18 @@ subroutine set_flux
   !---- フラックス計測出力ファイルを初期化(rank0 のみ)----
   if (.not. is_root) return
   call sysdep_mkdir(trim(p%dir_result)//"/fluxes")
+  geog = g%gr%active .and. g%gr%is_geog
   do i = 1, r%nfl
     write(cun, '(i4.4)') i
     fn_fl = trim(p%dir_result)//"/fluxes/"//"flux"//cun//trim(p%outfn_suffix)//".csv"
     open(newunit=un, file=trim(fn_fl), status='replace')
     write(un, '("# flux transect number =,",i3)') i
-    write(un, '("# xR, yR, xL, yL(m) =,",f14.3,",",f14.3,",",f14.3,",",f14.3)') r%flux(i)%xy0(1:4)
+    if (geog) then
+      ! 経緯度格子: 両端の座標は度(プローブと同じ。§163.8)
+      write(un, '("# xR, yR, xL, yL(deg) =,",f14.6,",",f14.6,",",f14.6,",",f14.6)') r%flux(i)%xy0(1:4)
+    else
+      write(un, '("# xR, yR, xL, yL(m) =,",f14.3,",",f14.3,",",f14.3,",",f14.3)') r%flux(i)%xy0(1:4)
+    end if
     write(un, '("# ixR, iyR, ixL, iyL =,",i7,",",i7,",",i7,",",i7)') r%flux(i)%ixy0(1:4)
     write(un, '("# length of transect(m) =,",f14.3)') r%flux(i)%trlen
     if (s%wq_active) then

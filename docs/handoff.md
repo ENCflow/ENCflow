@@ -110,7 +110,6 @@
 - [00bb](handoff/00bb.md) 例題 snowmelt_frost(融雪・凍土と春の出水。2026-12-02。developer.md §159)で見えた凍土・積雪のモデルの限界
 - [00bc](handoff/00bc.md) 川の立体交差(底樋・水路橋)のガイド(2026-12-02。developer.md §161)の残り
 - [00bd](handoff/00bd.md) 例題 retention_basin・detention_infiltration と検定 test/gwmound(遊水地・雨水貯留浸透。2026-12-02。developer.md §162)の残り
-- [00be](handoff/00be.md) 計測の CSV の見出しの、経緯度格子での座標の書式(2026-12-02。developer.md §163)の残り
 - [00bf](handoff/00bf.md) 検証ケースの README を図と数式で書き直す作業(2026-12-04。developer.md §35.19)で見つかったこと
 - [00bi](handoff/00bi.md) 細粒分の帳簿の利用可能率の変更(2026-12-05。developer.md §84.20)で、f_bedfines を使う例題の再計算が要る
 - [00bj](handoff/00bj.md) 時間中心のフラグ `f_time_center`(2026-12-05。developer.md §166)の残り: 既定を見直すときの材料、警告と回帰ケースの残り、段波、確かめていない組み合わせ

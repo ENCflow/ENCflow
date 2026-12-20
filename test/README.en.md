@@ -207,7 +207,7 @@ checks; the configurations, numbers and pass criteria are in the README of each 
 | [gtif/](gtif/en/README.md) | GeoTIFF reading and writing: the values and metadata of 33 files differing in data type, compression, layout and coordinate system, and the re-read of written files, match the expected values | GeoTIFF | unit test |
 | [river_flowline/](river_flowline/en/README.md) | The pre-processing that moves a channel mask onto the flow lines of the elevation rebuilds the realigned masks of the four Chichibu grids byte for byte | Preprocessing utils/river_flowline | unit test |
 | [fluxline/](fluxline/en/README.md) | Angle sweep of flux transects: wall-to-wall transects, interior segments and parallel transects match the theoretical values, including the end conventions of cell-index transects (the wall row, the end deficit) (§24.3) | Transects of fn_record | analytic |
-| [recordxy/](recordxy/en/README.md) | The coordinates in the headers of the probe and transect CSVs are the real coordinates of the same cell center whether the location is given by cell indices or by real coordinates (§163) | Probes and transects of fn_record, georeference (bil + hdr) | analytic |
+| [recordxy/](recordxy/en/README.md) | The coordinates in the headers of the probe and transect CSVs are the real coordinates of the same cell center whether the location is given by cell indices or by real coordinates (§163) | Probes and transects of fn_record, georeference (bil + hdr; projected and lat-lon) | analytic |
 | Scripts/ | Common run engine and comparison scripts | — | — |
 
 For the MPI rule (np = 1, 2, 4 must match the serial run) and the
