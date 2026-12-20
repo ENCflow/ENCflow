@@ -19,6 +19,7 @@ and breach. Enabled via `fn_channel`.
 - [Recommended values by pattern](#recommended-values-by-pattern)
 - [Output and monitoring](#output-and-monitoring)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 **Prerequisites and division of roles**: designating channel cells (the
 channel mask `fn_rw`), and the cell topography and properties (bed
@@ -532,6 +533,37 @@ written as fields.
   (section, invert elevation, gate), use the culverts of the
   [structures chapter](structure.md) (the check valve of f_bank_mode=1
   is the shortcut).
+
+## What it cannot do, and the limits of accuracy
+
+Details are in "A drawback not to forget" and the conditions of use in [subgrid channel width](#subgrid-channel-width),
+in "What cannot be done, and accuracy limits" of
+[making the channel mask and width on coarse grids](#making-the-channel-mask-and-width-coarse-grids), and in "Accuracy
+limits" of [the channel explanation](channel_models.md#2-subgrid-channel-width) §2. Those that concern the whole chapter
+are the following.
+
+- **Channel cells have no landside**: a cell given a width represents only the channel part, and the landside, banks
+  and floodplain inside the cell are not in the computation. The floodplain along the river becomes narrower, and water
+  that spills skips the strip along the river and enters the neighbouring cell (with 250 m cells and an 8 m wide river,
+  97 % of the area of the channel cells).
+- **The connections of the channel network are set by adjacency on the raster**: confluences and bifurcations, and the
+  separation of channels that run close or in parallel, cannot be specified, and unintended connections or breaks can
+  occur. A river that meanders within one cell gets a channel too short, so discharge and velocity come out too large;
+  a river wider than one cell represented by width cells side by side carries more than its width (up to 20 %).
+- **The cross-section is a sigma law with one exponent**: compound sections that separate the low-water channel and the
+  floodplain are not represented, and the shape exponent `p_sect_m` is one value for the domain.
+- **Levees are walls on edges, and breaches are given**: the width and slopes of levees and seepage inside the levee
+  body are not represented, and failure by seepage (piping, sliding) is not computed ([use cases](usecases.md#uc-piping)).
+  A breach gives the remaining fraction of the crest in time; the growth of the breach is not derived from erosion by
+  overtopping. The discharge through a breach depends on how the diagonal edges are treated: 0.4 times that of a resolved
+  levee with the default `f_br_diag = 0`, and with the recommended 1, 1.6 times for a breach one cell wide (about the
+  same for 3 to 5 cells; [the channel explanation §4](channel_models.md#4-breach)).
+- **What has been verified**: the tests check uniform flow in straight, bent and diagonal channels and with subgrid width
+  (bendloss), a pond beyond a wall (wallpond), cells of extremely narrow width (sliver) and the exchange of water in
+  cells with a cross-section shape (gwsect). The examples coarse_channel and confluence_backwater compare the ways of
+  making channels on coarse grids with fine grids, and only steady conveyance and a flood at one confluence have been
+  checked. The example levee_breach compares breaches with a computation of a resolved levee. No test or example
+  compares with observed water levels or discharges of real rivers.
 
 ## References
 

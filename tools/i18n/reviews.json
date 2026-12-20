@@ -194,11 +194,11 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "4d78a8f7023e1ed115ccff4e3e24f2fa1670dd1fad39b0106f04ce481faa6e8b",
-      "target_sha256": "5cfe68acefc36478f3eb18d77539844e6686676de35aa4759a36f0ac1eda5c17",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "af374d6e37982ccd200b8ed5e016222303746b76ebf894f8705b0b94e1aac7d3",
+      "target_sha256": "b00cf0603e49b5d519cd0c08a280cf8a33aceca1c748e4941e28fe88a456bd10",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/channel_models.md",
