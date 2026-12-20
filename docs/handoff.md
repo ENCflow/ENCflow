@@ -122,6 +122,9 @@
 - [00bt](handoff/00bt.md) 例題 examples/tsunami_harbor(2026-12-18 作成。港に入る津波の水理実験の流れと地形変化。developer.md §181)の残り
 - [00bu](handoff/00bu.md) 浮遊砂の二次流の輸送 susp_secflow と、急な湾曲での飽和 sec_sat・濃い浮遊砂の上限 susp_cmax(2026-12-19。developer.md §182・§183)の残り
 - [00bw](handoff/00bw.md) Kd 二相分配で、浸透で干上がるセルの粒子態が地下へ入る(2026-12-20。水質の章の点検で発見。developer.md §187.4)
+- [00bv](handoff/00bv.md) 樹木・樹林の抵抗(水害防備林・河道内樹林・海岸林と津波。2026-12-19 合意。docs/vegetation_plan.md)の残り
+- [00by](handoff/00by.md) 乾いた床へ進む前縁が理論解より遅い(8 近傍の ENC。2026-12-20 に例題 breach_forest で見つけた。developer.md §191.5)
+- [00bx](handoff/00bx.md) 段を落ちた先が空のセルへの流量が限界流の 4 割に絞られる(常に空の水位規定セル η = −999 の段落ち。2026-12-20 に例題…
 - [00cb](handoff/00cb.md) 地下水の側方流の過大流出の抑制がエッジごとで、セルの流出の合計を抑えない(2026-12-20。地下水の章の点検で発見。developer.md §192.5)
 - [00cc](handoff/00cc.md) 管路連続体層の層間交換(gwc_leak_layer)に水頭の等化の上限がない(2026-12-20。地下水の章の点検で発見。developer.md §192)
 - [00bz](handoff/00bz.md) 井戸揚水の終了時の総括(demand・pumped)の全ランクの集約が決定的な総和の規律に合っていない(2026-12-20。地下水の章の点検で発見。developer.md §192)

@@ -58,11 +58,11 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "b0ee19c8f3a6c7e7f147a487a59121b9b5987404b62becfc1d9ab2f183e69d3d",
-      "target_sha256": "c5ad034c6932c5c21316814d9511b6c63be0b180ec352f930286ad4bf49c7ad6",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "652eff3bb89c9c9143b119787520a32b2dac0b7b709af6ab88259fbb810a4386",
+      "target_sha256": "345b85172fc9752e254c1670af21f91417f517bf560ef169012f09c08238151f",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §188) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/developer.md",
@@ -113,18 +113,18 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "8135065796733ad2eaa7a8800ac10847a627c759d7d89674c8c82d15cb24a165",
-      "target_sha256": "65ff7454a54c2911eb9e7e6c9699bce878fe54995c2d017cd154e550d6e996bd",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "360769438f7d330c0e495e781f6cf2d3de8e50ffc1aaa7bbb0d8084135df7a5c",
+      "target_sha256": "cb42ebaa388d517094cc69be93633934daeb676ef1e84cab11eafec930bb86bf",
+      "reviewer": "Claude (Claude Code session; only a row for the new explanation page users_guide/vegetation.md added to the table of chapters and explanations in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "7a208e107bf895d529da89729c5d5f62ce8d3c3116011988ce84a465675b5513",
-      "target_sha256": "1b4ef9af4ffbfe00d887be81b5e52b3bb643e652354ce6fa6765d9112d7dd880",
-      "reviewer": "Claude (Claude Code session; the sec_sat and susp_cmax changes: the changed lines compared with the Japanese master, names and values checked against the source)",
+      "source_sha256": "5fe33a8cadb5a69718ace9875738356084261e6baeffd836910d47f4e41cdf25",
+      "target_sha256": "fb0d8b8f387b29bc44e25aa94b7de3a6468a3a88fab8d5d3f8ca319c9b6f13a9",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §188) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
     },
@@ -185,11 +185,11 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "e9e4615536c21601cf4335a1f7a8fed7e90479ee372a5d4af24296246dc87d6f",
-      "target_sha256": "dcd9908111758da65db0cb43d6213f36680cbf274dbb2d191d1d291cdf658678",
-      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
+      "source_sha256": "c73b8a525cb6dc423b4b8cf058529bedac41ca428276c8be55bfc607f83c5745",
+      "target_sha256": "7741398dc655c9659d8f68338f0e78ecfd1eb5a46ce8a663a5e9d78c3faca406",
+      "reviewer": "Claude (Claude Code session; the lines added for the breach_forest example (dry-bed front and drop notes, example rows, coarse-grid and drag results) compared in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/channel.md",
@@ -293,11 +293,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "a3b4034d75ab1b785d5bb6b7ff3f4833a2720fb97031189863f6d81822a88f54",
-      "target_sha256": "971ffdadf24e9ce54be2a754430b737f85d252b35d5fe4c249b8fe8477a2c3ff",
-      "reviewer": "Claude (Claude Code session; STG stop on fn_channel, developer.md §7.5; Japanese and English compared paragraph by paragraph: same configurations, same messages, same limits)",
+      "source_sha256": "2e352febd6c48a3f67e81c4edc40119e8b6942e2f3cc48181a1c1d896921ac86",
+      "target_sha256": "e7c2374cc3102ba0ab06a0694860523de0f251dc372daa4a15ee215c8eb1eba5",
+      "reviewer": "Claude (Claude Code session; merging main into the vegetation-drag branch: checked by script that both files are the exact union of the two sides' recorded changes, and that main's added rows and notes sit in the same places in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -320,11 +320,11 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "574d145bae7b8ecb9c5995de9a3ce0c6296b8c854d2c7645411a40022c05a896",
-      "target_sha256": "c2639739e53452ba7713e9e5ab63ce0d59aed9bf005a22162dc6baef6894174e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "cd2fecbd907109fd627a074e7735020e78678c92907a510bf089bba261be2c19",
+      "target_sha256": "412a5ffce1005779732462e8f20509d0df33176c5da22c06593b8d073ab9926e",
+      "reviewer": "Claude (Claude Code session; the lines added for the breach_forest example (dry-bed front and drop notes, example rows, coarse-grid and drag results) compared in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/geomorph.md",
@@ -473,11 +473,11 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "35520ceb4ee8667dce4cfc85df9d7b5ea0231d1c6978fc08c2821cf7499140ae",
-      "target_sha256": "a37ebc2f1dee9911109841a04d5223eb16b93c385e66d5ccc651c92291035102",
-      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese pages with the English mirrors section by section)",
+      "source_sha256": "1efb10ca7ce005b36b7c1a39f54c55269ffe038b9d933fda0890329904624231",
+      "target_sha256": "c3e42e5b9c0819067f8a638ab44811f5d6efe3869f04b4489db28d4ce75536bc",
+      "reviewer": "Claude (Claude Code session; merging main into the vegetation-drag branch: checked by script that both files are the exact union of the two sides' recorded changes, and that main's added rows and notes sit in the same places in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/passage_width.md",
@@ -617,9 +617,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "a8813a00ec658a84c9399df21054be38aada69c7f94469e474fe79e2ff8ac82b",
-      "target_sha256": "175305b0c7f0b9bd33f1fcc99be8789a9d748364cfa1595f99a6e1b6a5db7904",
-      "reviewer": "Claude (Claude Code session; row and key points for new volcanic islands lost to waves (uc-volcanic-island) added to both languages and compared)",
+      "source_sha256": "9d5149d964a3d20ed91adf9d466fc4cd7e626a970380531b4b47c4350a3b2fdd",
+      "target_sha256": "36d55dcf44fb75df1622e8938d7b3626dd7bc982c91cc75964aee87db9ca6f3f",
+      "reviewer": "Claude (Claude Code session; merging main into the vegetation-drag branch: checked by script that both files are the exact union of the two sides' recorded changes, and that main's added rows and notes sit in the same places in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -631,6 +631,15 @@
       "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
+    },
+    {
+      "source": "docs/users_guide/vegetation.md",
+      "target": "docs/en/users_guide/vegetation.md",
+      "source_sha256": "cd170165c3e5fcc5a1e524ce52cd67246cc8e186efb1b47dd3254eb1fa504db3",
+      "target_sha256": "62061756151314f0505c028a43fe4bfbd63aa8981a2e4ae3a629836d7dad120b",
+      "reviewer": "Claude (Claude Code session; only the renumbered developer.md section references (§184 → §188, §187 → §191, made before merging main) compared in both files; the rest of the pair was reviewed before)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/vz.md",
@@ -752,11 +761,11 @@
     {
       "source": "examples/List_samples/list_geoinfo.txt",
       "target": "examples/List_samples/en/list_geoinfo.txt",
-      "source_sha256": "f413bb6db7600f44a1f643525176b48332d880a759a0abe0286b1b6931a77223",
-      "target_sha256": "de8068e83b152bab057e017ebdb9233340855ef1c243458bfd0aa6f10693593f",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "fd5f88202c7f58f9830c4f1d362a2a007193f7627869f486340ea586e9a3004b",
+      "target_sha256": "294e78d22f5edfa0bb334780b2d9af0d234bc430f358ce4386bd9b6d0e16d380",
+      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §188) compared between the two files: same content, values and links, text translated)",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "examples/List_samples/list_geomorph.txt",
@@ -959,11 +968,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "5ff1281e7abd5942a0b94a26a60864dd81c9d02d55fdab54cf0885869e587a68",
-      "target_sha256": "d8527f3044837696cab346c9db8ef648a1abb7516f7712ed25bc3482eabba95f",
-      "reviewer": "Claude (Claude Code session; rows and key points for examples/sediment_bypass added to both languages and compared)",
+      "source_sha256": "f86f29f93201c664ec4c1446926fdb5cc3cf11501c83b64c97ab39ebb0ade1ec",
+      "target_sha256": "0877105c504a1d977a6f78e79a631f03a206ba00041c3cb017150aa52e6f00e4",
+      "reviewer": "Claude (Claude Code session; merging main into the vegetation-drag branch: checked by script that both files are the exact union of the two sides' recorded changes, and that main's added rows and notes sit in the same places in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -1540,6 +1549,15 @@
       "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-23"
+    },
+    {
+      "source": "examples/breach_forest/README.md",
+      "target": "examples/breach_forest/en/README.md",
+      "source_sha256": "81ef3bdb75742412a163291868ca18e3d1c3cf034d9b7eaaff59a9bec9c28432",
+      "target_sha256": "2f1032abf7f49e9a16953441fd1198f090f598cd49567077d69d538334b0eef5",
+      "reviewer": "Claude (Claude Code session; only the renumbered developer.md section references (§184 → §188, §187 → §191, made before merging main) compared in both files; the rest of the pair was reviewed before)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/bridge_wood_jam/README.md",
@@ -2746,6 +2764,60 @@
       "reviewer": "Claude (Claude Code session; example reruns with f_opening_dynamic default 3)",
       "method": "assistant",
       "reviewed_on": "2026-10-31"
+    },
+    {
+      "source": "examples/floodplain_forest/README.md",
+      "target": "examples/floodplain_forest/en/README.md",
+      "source_sha256": "234aae83cb9e5780e3bb7c6025dd188f7f0ddce9ed98f74f69bc4e0904b172f2",
+      "target_sha256": "1ca3d23f8d3bc2e7858226f686b96e02c222cbe3ce1970dab1e98fb3fe92fd47",
+      "reviewer": "Claude (Claude Code session; full-text content and lexical review of the new example page, including the tables copied from plot_results.py, against the Japanese source; no model execution for the review)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "examples/floodplain_forest/figs/levels.svg",
+      "target": "examples/floodplain_forest/en/figs/levels.svg",
+      "source_sha256": "2db6f6fe1e10e2f062e8fe356d23fc1f6bf2727cff98c04355faf41d1abd8950",
+      "target_sha256": "4c30c7c848211faa3301266955ec7afc2fb85da43cb9ed3fedad3cf087f056b5",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "examples/floodplain_forest/figs/map.webp",
+      "target": "examples/floodplain_forest/en/figs/map.webp",
+      "source_sha256": "8a37d4ba75008b005abe2a1771a701303cf22f023cbdac1e614f58f13c6d4161",
+      "target_sha256": "26e2beeb743d9d6bc429dc909f04d42083144fb5c78281c2bdd3b2e0c53f33af",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "examples/floodplain_forest/figs/profiles.svg",
+      "target": "examples/floodplain_forest/en/figs/profiles.svg",
+      "source_sha256": "10c0aa98358c17961299ce8c6fbe3e132217a0385de0437ee9f4be92a52e692f",
+      "target_sha256": "be8b63b7bddc96829003785ef6516667b7de33477580f64e9811aa338b792dd6",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "examples/floodplain_forest/figs/sens.svg",
+      "target": "examples/floodplain_forest/en/figs/sens.svg",
+      "source_sha256": "97aafed8d89ab381e876aee15aa40e143b88684d6d58254506ef8f0f245a5028",
+      "target_sha256": "93c7b35a368947d18899152a6ffa7b77c76e20ed13eaf00303d42927894b6b2f",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "examples/floodplain_forest/figs/setup.svg",
+      "target": "examples/floodplain_forest/en/figs/setup.svg",
+      "source_sha256": "a0f0756252edabd54e602f336305d468b7549c5ec8705603bda9cc9c4daab95d",
+      "target_sha256": "825583ea9f9fa03a4f5aaa0ddc775257031dc5e94281656193edd5a6ad76444d",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/freshlens_island/README.md",
@@ -5340,6 +5412,96 @@
       "reviewed_on": "2026-12-18"
     },
     {
+      "source": "examples/tsunami_mangrove/README.md",
+      "target": "examples/tsunami_mangrove/en/README.md",
+      "source_sha256": "2f3bb30bda388f55b3820080dbb93d2f32e8fc7035e7e4a7af44d63541aa50c2",
+      "target_sha256": "92a8e28ee98332f854b8527e8e92a5ef5e75fc07aacb611b6c7189d44c49205a",
+      "reviewer": "Claude (Claude Code session; full-text content and lexical review of the new example page, including the tables copied from plot_results.py, against the Japanese source; no model execution for the review)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/force.svg",
+      "target": "examples/tsunami_mangrove/en/figs/force.svg",
+      "source_sha256": "271f74098c6cc391696e6f98b649306a9fb9b277296c559e676a3aaa0198c094",
+      "target_sha256": "c7ab7b8e3180482b72a6fb42fa0b7044e4cf9105758bbe636d6239ad264a9d23",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/gauges_erf1.webp",
+      "target": "examples/tsunami_mangrove/en/figs/gauges_erf1.webp",
+      "source_sha256": "bf507467ded878d650f55b43744e7727001a14a50642602ada2bb33926f2dc93",
+      "target_sha256": "89c17a8bc518c531e5e544e2c23f2b47c08ee7ece4cca64e268c96720f7f10c2",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/gauges_erf2.webp",
+      "target": "examples/tsunami_mangrove/en/figs/gauges_erf2.webp",
+      "source_sha256": "bdc9b3b05027fcac597c902c4f9f57638c77a478f742076fab0a33a52a4e713f",
+      "target_sha256": "c6ece6ef677f0545ea426daa803966d6e669feba915410f82c779a34dc775813",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/gauges_erf3.webp",
+      "target": "examples/tsunami_mangrove/en/figs/gauges_erf3.webp",
+      "source_sha256": "1c883e66e718b19f7742e43cdcc0acb434fb224e26f7bd68c51918c689fd12b0",
+      "target_sha256": "130f8f8c58399725199652a419328cfb2bd5952b69f0ed0a0ef5e6c44feafd78",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/maps.webp",
+      "target": "examples/tsunami_mangrove/en/figs/maps.webp",
+      "source_sha256": "c009fb9d66f2cd0474d0059be124101fe49dd614909bbe73949c1624c518a58f",
+      "target_sha256": "7802dc061bd5330f7fc06b7263de4abe402e6dea60325eb81e4554c2dff82ffa",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/offshore.svg",
+      "target": "examples/tsunami_mangrove/en/figs/offshore.svg",
+      "source_sha256": "bb555170f8d5522b02b3020ca5d4e6316b20ad462479deb2ff9cf927b464cfbf",
+      "target_sha256": "7246710403032c6b907c2945db4e6b0f1753044e1ff4eaf89a4b092723629e4c",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/peaks.svg",
+      "target": "examples/tsunami_mangrove/en/figs/peaks.svg",
+      "source_sha256": "75d40f54c10774f9e406be17bc46cd5a83250ef3d20a152b275f868d7f0546af",
+      "target_sha256": "950b3a93919a94160e40759e6e5e67d0f0e92b6d9df2deafb2cca892715f2b8f",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/sens.svg",
+      "target": "examples/tsunami_mangrove/en/figs/sens.svg",
+      "source_sha256": "6d8a59ecdf31d7c5c50b2ffc78c34e1077293531427943c18edbb65c1f6b348b",
+      "target_sha256": "080fc6cc4f50651db88be8a16f4cc9047de482e3ef211b221cc9b52a5cc4b0cb",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "examples/tsunami_mangrove/figs/setup.svg",
+      "target": "examples/tsunami_mangrove/en/figs/setup.svg",
+      "source_sha256": "baf8d2c187c6bd88fcf9c0d3afb91c3753b44c68c1889154c138f2f1da072add",
+      "target_sha256": "5ea7937883710bc13168bf309d2797ac43688c2de1ad9879c48ee9aa0e5880a2",
+      "reviewer": "Claude (Claude Code session; the Japanese and English figures drawn by plot_results.py from the same data were viewed and their labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
       "source": "examples/tsunami_meander/README.md",
       "target": "examples/tsunami_meander/en/README.md",
       "source_sha256": "2bd6be7ab2d61d1c201c9e19fa8cd50daefc6e977524804214cd31239ff1e236",
@@ -5567,9 +5729,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "277a1d6cda9d98e4b7e2ebaadda11ba541eb2e103517e2ae26772418f87f80fd",
-      "target_sha256": "6ac735f74ae47d27f2051f62b0b3f9ec180561c63a057cd315cbec9e1a41e87f",
-      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
+      "source_sha256": "532ba74565d39ce7137ec6a1fb31b788b63d60173a8ac8f82277d004cdc9dd01",
+      "target_sha256": "638eb8ea5ce111e76a0bbc81ef612554827c695efe4f74827ee3f127a1e65332",
+      "reviewer": "Claude (Claude Code session; merging main into the groundwater branch: both files are the exact union of the two sides' recorded changes (main added the vegdrag row, this branch changed the damops row), in the same places in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -9325,6 +9487,33 @@
       "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-14"
+    },
+    {
+      "source": "test/vegdrag/README.md",
+      "target": "test/vegdrag/en/README.md",
+      "source_sha256": "f0e0372cb268db82eb3ba09e791d7c849934b280af71d23194d659d1626c52fd",
+      "target_sha256": "e48769b8f8543e4dfb681e989bcbd2251ebc4478392822ac4a7be9b875c8f989",
+      "reviewer": "Claude (Claude Code session; only the renumbered developer.md section references (§184 → §188, §187 → §191, made before merging main) compared in both files; the rest of the pair was reviewed before)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "test/vegdrag/figs/result.svg",
+      "target": "test/vegdrag/en/figs/result.svg",
+      "source_sha256": "b473c68d2750b181e527c53d96c3872e6c3e39436c204ad26c930737757a02ea",
+      "target_sha256": "1c3aa256e701eb9039183c4909249df6dde3f1f0efc1c0f271e36d8a3b146365",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "test/vegdrag/figs/setup.svg",
+      "target": "test/vegdrag/en/figs/setup.svg",
+      "source_sha256": "4bfd0d6a385edca0f86acf7f43d392828cf1f57abe4443bd647bda4301f5be89",
+      "target_sha256": "01ba9ed273feae2a011d538b9b5521085c8d8b85d4edbbc878e801f2242d9d2e",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-19"
     },
     {
       "source": "test/volcano/README.md",

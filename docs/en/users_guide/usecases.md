@@ -133,12 +133,13 @@ in Part I of the user's guide.
 | [Tributary flooding by backwater at a confluence](#uc-confluence) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[test/tjunction](../../../test/tjunction/en/README.md) |
 | [Rivers crossing at different levels (inverted siphons, aqueducts)](#uc-river-crossing) | [Channels](channel.md) + [Structures](structure.md#rivers-crossing-at-different-levels-inverted-siphons-aqueducts) | [test/crossing](../../../test/crossing/en/README.md) |
 | [Open levees, overflow levees, secondary levees and ring levees](#uc-levee-system) | [Channels](channel.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md) |
+| [Resistance of flood-defence forests and riparian forests in channels](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) | [floodplain_forest](../../../examples/floodplain_forest/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Retention basins and detention ponds](#uc-retention) | [Geographic information](geoinfo.md) + [Channels](channel.md) + [Structures](structure.md) | [retention_basin](../../../examples/retention_basin/en/README.md)<br>[detention_infiltration](../../../examples/detention_infiltration/en/README.md) |
 | [Flood control by dams, replay of past floods](#uc-dam-control) | [Structures](structure.md) | [test/damops](../../../test/damops/en/README.md) |
-| [Dam and pond break flooding](#uc-dam-break) | [Channels](channel.md) (+ [Initial conditions](initial.md)) | [debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/dambreak](../../../test/dambreak/en/README.md) |
+| [Dam and pond break flooding](#uc-dam-break) | [Channels](channel.md) (+ [Initial conditions](initial.md)) | [debris_dam](../../../examples/debris_dam/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[test/dambreak](../../../test/dambreak/en/README.md) |
 | [Outburst floods from landslide dams](#uc-landslide-dam) | [Sediment and landform change](geomorph_applications.md#7-formation-and-breach-of-natural-dams) | [debris_dam](../../../examples/debris_dam/en/README.md) |
-| [Levee breach flooding](#uc-levee-breach) | [Channels](channel.md), or [Prescribed bed motion](bedmotion.md) | [levee_breach](../../../examples/levee_breach/en/README.md) |
-| [Inundation reaching a town](#uc-urban) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) | [toce_urban](../../../examples/toce_urban/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[underground_mall](../../../examples/underground_mall/en/README.md) |
+| [Levee breach flooding](#uc-levee-breach) | [Channels](channel.md), or [Prescribed bed motion](bedmotion.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md) |
+| [Inundation reaching a town](#uc-urban) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) | [toce_urban](../../../examples/toce_urban/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[underground_mall](../../../examples/underground_mall/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md) |
 | [Houses washed away by floods and debris flows](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
 | [Floods carrying driftwood](#uc-driftwood) | [Driftwood](driftwood.md) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[test/driftwood](../../../test/driftwood/en/README.md) |
 | [Urban flooding by wave overtopping](#uc-overtopping) | [Boundary conditions](boundary.md) | — |
@@ -186,6 +187,20 @@ in Part I of the user's guide.
   uniformly with the coefficient bank_cw. For how the stored water works, see
   [Retention basins and detention ponds](#uc-retention).
 
+<a id="uc-vegetation"></a>**Resistance of flood-defence forests, riparian forests in channels and coastal forests (attenuation of floods and tsunamis by forests)**
+- Give the tree groups as the drag density of each layer in the geographic information (fn_vegdrag1–3,
+  fn_vegtop1–3), and set the roughness of those cells to the value of the forest floor (how to set the values from
+  stand data is in [Choosing the drag of trees and forests](vegetation.md)). For a flood-defence forest combined
+  with an open levee, give both the levee openings ([open and overflow levees](#uc-levee-system)) and the forest
+  drag.
+- Combine with [Tide and sea surface](tide.md) for tsunamis and storm surges. Trees do not bend over or break, so
+  the resistance is overestimated in large tsunamis and floods. Give the capture of driftwood by a forest
+  separately with fn_dwtrap of [Driftwood](driftwood.md).
+- The mixing in the shear layer at the forest margin is weak with the diffusion term; the tendency is to
+  overestimate the velocity in the main channel and underestimate that in the forest. The sideways spreading of the
+  flow caused by a forest in front of a breach does not appear either
+  ([limitations](vegetation.md#11-limitations-and-accuracy)).
+
 <a id="uc-retention"></a>**Retention basins and detention ponds**
 - The overflow levee is a stretch of a levee (bank) with a lower crest, the drain gate is a culvert with a flap
   (culv_flap), and an inlet gate is the opening rule of a culvert (culv_gate_rule; a polyline of the water level at a
@@ -211,6 +226,7 @@ in Part I of the user's guide.
 - Represent the reservoir by channel cells (rw) and the dam body by a levee (bank), and give the failure as the crest time
   series of a breach (&list_channel_breach).
 - The growth of the breach is an input (widening by erosion is not predicted).
+- The limit that a tip spreading over dry land lags behind is in the key points of [levee breach flooding](#uc-levee-breach).
 
 <a id="uc-levee-breach"></a>**Levee breach flooding**
 - For a virtual-wall levee, the crest time series of &list_channel_breach. If the levee is in the DEM as elevation (resolved
@@ -218,6 +234,9 @@ in Part I of the user's guide.
   Add building destruction (fn_bldgdebris) to wash houses away.
 - The progression of the breach width and depth is an input. A resolved-levee breach is a prescribed change of shape and does
   not change the soil depth.
+- The tip of a flood spreading over the dry protected land comes out late and the spread narrow (in the flume experiment of the
+  breach_forest example, the tip at 1.25 s is 0.7 m behind the measurement, 0.4 m with 4 neighbours (p_diagratio = 0) and
+  0.5 m with the threshold depth of movement dd set to 1e-5 m; [ENC grid](encgrid.md#53-flux-and-wetdry-rules) §5.3).
 
 <a id="uc-overtopping"></a>**Urban flooding by wave overtopping**
 - Put the overtopping discharge time series into the cells behind the seawall with &list_bound_source. Waves and the
@@ -257,8 +276,8 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Urban flooding with resolved buildings](#uc-urban) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) | [toce_urban](../../../examples/toce_urban/en/README.md)<br>[underground_mall](../../../examples/underground_mall/en/README.md) |
-| [Town flooding on coarse grids that do not resolve buildings](#uc-urban-porosity) | [Geographic information](geoinfo.md#drag-of-building-clusters-urban-inundation) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[test/bldgdrag](../../../test/bldgdrag/en/README.md) |
+| [Urban flooding with resolved buildings](#uc-urban) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) | [toce_urban](../../../examples/toce_urban/en/README.md)<br>[underground_mall](../../../examples/underground_mall/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md) |
+| [Town flooding on coarse grids that do not resolve buildings](#uc-urban-porosity) | [Geographic information](geoinfo.md#drag-of-building-clusters-urban-inundation) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[test/bldgdrag](../../../test/bldgdrag/en/README.md) |
 | [Pluvial flooding with sewer drainage and surcharge](#uc-sewer) | [Groundwater](gwflow.md) | [sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[test/conduit](../../../test/conduit/en/README.md) |
 | [Pluvial flooding of a coastal town when the surge closes the outfalls](#uc-coastal-pluvial) | [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) + [Structures](structure.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[test/coastal_drain](../../../test/coastal_drain/en/README.md) |
 | [Storage of underground tanks and storm-water trunks](#uc-storage-tunnel) | [Groundwater](gwflow.md) | [sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) |
@@ -274,7 +293,9 @@ in Part I of the user's guide.
 - Put the building cells (cells whose centre is inside a building) outside the domain mask. Building walls become staircases of
   the grid. Three or more cells along each side of a building are a guide.
 - The urban depths agree with hydraulic experiments to an RMSE of about 1 cm (20 % of the depth). Local depths at crossings and
-  right beside buildings differ by 10-80 % (three-dimensional flow).
+  right beside buildings differ by 10-80 % (three-dimensional flow). Where a supercritical flow strikes a row of buildings
+  head-on, the jet up their fronts is not represented, and the depth and force in front of them come out too large (more than
+  twice the measured depth without trees in the example tsunami_mangrove).
 - On coarse grids that cannot resolve buildings, represent them by the porosity and drag of building clusters ([town flooding on
   coarse grids that do not resolve buildings](#uc-urban-porosity)).
 
@@ -284,6 +305,10 @@ in Part I of the user's guide.
 - In the hydraulic experiment (the toce_urban example), the default drag coefficients give maximum depths in the town 16 to 30 %
   too low, and four times the default drag matches about as well as resolving the buildings. The jump in front of the first
   buildings and the difference between aligned and staggered layouts are not represented.
+- In the hydraulic experiment combined with forest drag (fn_vegdrag1; the 10 and 25 cm grids of the breach_forest example),
+  the delay of the flood front and the reduction of the velocity downstream of the forest appear, and the default drag
+  coefficients give depths downstream of the group of houses 5 to 9 mm (about 20 % of the depth) too low. Twice the drag
+  roughly halves this.
 
 <a id="uc-sewer"></a>**Pluvial flooding with sewer drainage and surcharge (dual drainage)**
 - The conduit continuum layer f_gwconduit = 1 with capacity, conveyance and inlet density.
@@ -637,8 +662,9 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
+| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
 | [Destruction of houses and debris by tsunamis](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) + [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md) |
+| [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
 | [Coastal flooding when storm surge and heavy rain coincide](#uc-compound) | [Tide and sea surface](tide.md) + [Boundary conditions](boundary.md) + [Rainfall and weather](forcing.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
 | [Draining lowlands flooded by tsunamis or surges, and the salt water left](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
