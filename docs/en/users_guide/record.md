@@ -19,6 +19,7 @@ stations and for obtaining discharge hydrographs. Enable it with
 - [Worked examples of the format](#worked-examples-of-the-format)
 - [Tests and examples](#tests-and-examples)
 - [Post-hoc measurement from distributed output (utils/rerecord)](#post-hoc-measurement-from-distributed-output-utilsrerecord)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 - [Changes that altered results (for comparing with earlier versions)](#changes-that-altered-results-for-comparing-with-earlier-versions)
 
 ```
@@ -224,6 +225,35 @@ depth, velocity, or other state variables, so it does not reproduce the
 complete in-run measurement CSV. For a time series, measure each
 distribution separately and associate the results with the original output
 times.
+
+## What it cannot do, and the limits of accuracy
+
+- **Records are instantaneous values at the recording times.** Probe and transect values are those of the time step
+  at every `dt_recrd`; nothing is averaged or accumulated in between. The maxima in `summary.csv` are also the
+  maxima of these recorded values, so a short peak between two records is missed (use a `dt_recrd` well below the
+  duration of the peak). The per-cell maximum maps (`9999`; [output file scheme](io.md#output-file-scheme)) are
+  taken from the values of every step.
+- **The cumulative load Lcum is an approximation that adds the load flux L at each recording time multiplied by
+  `dt_recrd`** (a rectangle rule). The error grows as L changes more between records, and the record at the start
+  time is added too, so a load flowing at the start adds one interval too much.
+- **A restored run counts its measurements again from the restart time.** The probe and transect CSV files and
+  `summary.csv` are recreated (with the same `dir_result`, the files of the earlier segment are replaced), and Lcum
+  and the maxima in `summary.csv` cover only the restored run. For a series over the whole period, give each segment
+  its own result folder and join them (the first row of the restored run is the state at the save time;
+  [the restart chapter](restart.md#statistics-and-restrictions-shared-by-both-modes)).
+- **A probe writes the value of a cell.** It is the value of the cell that contains the point; nothing is
+  interpolated from the surrounding cells. On the ENC grid, the velocities u, v, |V| and the unit-width discharge q
+  are cell-centre values made as a weighted sum of the velocities and discharges of the cell's 8 edges, not the
+  unknowns of the computation (the edge discharges) themselves.
+- **A transect measures only the discharge of surface water and the water-quality load.** Transfers by structures
+  and groundwater flow (including the conduit continuum layer) do not cross transects
+  ([outputs and excluded transfers](#outputs-and-excluded-transfers)), and sediment passing a transect is not
+  measured. With cell indices on the ENC grid, a transect whose ends lie in the flow reads too little at the ends
+  ([cell indices](#cell-indices-flxytype0)). Real coordinates integrate the cell discharge vectors along the line;
+  [test/fluxline](../../../test/fluxline/en/README.md) confirms that this matches the theory in uniform flow at any
+  angle, but the error in curved or narrow flows has not been checked. B is not the actual channel width.
+- **Post-hoc measurement (utils/rerecord) does not reproduce the in-run measurement**
+  ([post-hoc measurement from distributed output](#post-hoc-measurement-from-distributed-output-utilsrerecord)).
 
 ## Changes that altered results (for comparing with earlier versions)
 

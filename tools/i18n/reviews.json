@@ -491,8 +491,8 @@
     {
       "source": "docs/users_guide/record.md",
       "target": "docs/en/users_guide/record.md",
-      "source_sha256": "22259073a9a1370f2416d290443575063dea248c3f8cf65dfe50eec0df9ae5a9",
-      "target_sha256": "78382e6d13c82b342ae8c0b0c2c3f7470f79e23c52b251aaf0ea455da6e33bc5",
+      "source_sha256": "235d23809ecc6412ec757a232af028a21742e193224287887e06624bb190c899",
+      "target_sha256": "72fff4bc06da597efee80873fb9ce4437163a8a1e2ca05d863e5dac0ef195526",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
