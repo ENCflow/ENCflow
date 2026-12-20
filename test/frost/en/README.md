@@ -136,6 +136,12 @@ the 4 printed decimals (half a quantum, 5e-5) plus a margin of 1e-9.
 \max_{\mathrm{cells}} \bigl| h_g - S^{\mathrm{ex}}_{\mathrm{grnd}}(3600\ \mathrm{s}) \bigr| \le 5 \times 10^{-5} + 10^{-9}\ \mathrm{m}
 ```
 
+**5. Snow insulation without the snow module stops the run at start-up** (developer.md §188; judged by `Run.sh`).
+`param_stop_swe.txt` adds the snow-insulation water equivalent `fro_swe0 = 0.05` m to the setting above and gives no
+snow module (`fn_snow`). The insulation reads the snow water equivalent, so without snow it would silently do nothing.
+The run must end with a nonzero exit code and print the line
+`ERROR: list_gwflow_frost: fro_swe0 > 0 requires the snow model` (`Run_MPI.sh` does not run it).
+
 ## Results
 
 ![Results: storage time series and analytical solution, reduction factor and criterion values](figs/frost.webp)
@@ -153,6 +159,7 @@ value 0 sit at the left edge).
 | 2 Total water | 0.05000000000000 m at every row | 0.05 m | 0 | < 1e-13 m |
 | 3 Reduction factor (0, 1800, 3600 s) | 1.0000, 0.5000, 0.0000 (every cell) | 1, 0.5, 0 | 0 | 5e-5 |
 | 4 Subsurface storage map (3600 s) | 0.0180 m (every cell) | 0.0179975 m | 2.5e-6 m | 5e-5 m |
+| 5 Snow insulation without the snow module | Exit code 1 and the expected message | — | Stops | — |
 
 - Every criterion passes. At all 13 rows the subsurface storage of Log.txt equals the discrete analytical solution
   rounded to 14 decimals. The value 1.2e-12 is this rounding seen as a relative deviation (the 300 s row).
@@ -185,17 +192,18 @@ make
 python3 Fig.py    # figures (figs/). python3 Fig.py en draws the English figures (en/figs/)
 ```
 
-`Run.sh` compares Log.txt with the reference (regression) and then compares with the analytical solution by
-`Check_frost.py`. It stops at the first failure. CI runs the serial (`Run.sh`) and np = 2 (`Run_MPI.sh 2`) on every push,
+`Run.sh` compares Log.txt with the reference (regression), then compares with the analytical solution by
+`Check_frost.py`, and finally checks the stop of criterion 5. It stops at the first failure. CI runs the serial (`Run.sh`) and np = 2 (`Run_MPI.sh 2`) on every push,
 and np = 1, 2, 4 and a `-fcheck=all` build (bit identity between serial and np = 2) every night.
 
 | File | Contents |
 |---|---|
-| `Run.sh` | Regression (Log.txt, ULP = 0) and `Check_frost.py` |
+| `Run.sh` | Regression (Log.txt, ULP = 0), `Check_frost.py`, and the stop of criterion 5 |
 | `Run_MPI.sh` | Runs with MPI and compares with the serial reference (ULP = 0), then `Check_frost.py` |
 | `Check_frost.py` | Criteria 1–4 (reads Log.txt, `Ff0000–0002.txt` and `Hg0002.txt`) |
 | `Fig.py` | Figures 1 and 2 (reads the result files and computes the analytical and criterion values with the same formulas as `Check_frost.py`) |
 | `param.txt` | Settings |
+| `param_stop_swe.txt` | Setting that stops at start-up (criterion 5) |
 | `reference/` | Log.txt (the regression reference) |
 
 ## Related documents

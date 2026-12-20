@@ -1,0 +1,77 @@
+!======================================================================
+! conduit: 開始時に止まる設定 2 = 層1が土層系でないのに土層との交換(判定の S2。§188)
+!   模式実験 A(param.txt。鉛直モデル・側方・層2なし)に土層との交換
+!   (gwc_leak_layer = 1)を足す。土層厚は分布の指定(f_sdtype = 1)で確保させる
+!   (値は何でもよいので、既存の枡密度の地図を読む)。土層厚の配列があっても、
+!   層1を土層系として動かすモデル(f_gwvertical = 2・f_gwlateral = 1・
+!   f_gwlayer2 = 1)がないので「gwc_leak_layer=1 requires a soil model for layer 1」で止まる。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! 格子システム(0:ENC, 1:STG)
+  dt = 0.05                 ! 時間刻み (s)
+  t0 = 0                    ! 計算開始時刻 (s)
+  tt = 1                    ! 計算終了時刻 (s)(初期化で止まるので短くてよい)
+  dt_disp = 10              ! 画面表示時間刻み (s)
+  dt_file = 50              ! ファイル出力時間刻み (s)
+  dt_recrd = 10             ! プローブ出力時間刻み (s)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  dir_data = 'data_conduit'
+  dir_result = 'result_stop_leak1'
+  f_disp_debug = 1          ! 回帰テスト用: S 列を全有効桁で表示
+  f_check_cfl = 0
+  f_out_e = 1
+  f_out_hg = 1              ! Hg / Hgc 場の出力
+/
+
+&list_enc
+  f_adaptive_runge = 1
+/
+
+&list_initial
+  f_htype = 0               ! 初期水深タイプ (0: 固定値)
+  h0 = 0.1                  ! 初期水深固定値 (m)
+/
+
+&list_geoinfo
+  lx = 42.0
+  ly = 42.0
+  nx = 21
+  ny = 21
+  f_ztype = 0     ! 地盤高タイプ (0:固定値)
+  f_rntype = 0    ! 粗度係数タイプ (0:固定値)
+  z0 = 0.0        ! 地盤高固定値 (m)
+  rn0 = 0.05      ! 粗度係数固定値
+  f_sdtype = 1    ! 土層厚の分布(土層厚の配列を確保させるだけ)
+  fn_sd = 'inlet.txt'
+/
+
+&list_bound
+/
+
+!======================================================================
+! 地下水設定(管路連続体層のみ有効)
+!======================================================================
+&list_gwflow
+  f_gwvertical = 0          ! 鉛直モデルなし(不浸透地表の都市域相当)
+  f_gwlateral = 0
+  f_gwlayer2 = 0
+  f_gwconduit = 1           ! 管路連続体層
+  dt_gwflow = 0             ! 毎ステップ更新
+/
+
+&list_gwflow_conduit
+  f_gwc_fluxlaw = 2         ! sqrt 乱流則(本ケースでは側方無効のため未使用)
+  gwc_cnd_m2s = 0.0         ! 側方通水なし(セル独立の貯留・交換のみ)
+  gwc_cap = 0.05            ! 貯留容量 (m 柱状)
+  gwc_depth = 2.0           ! 埋設深: zbot = z - 2 (m)
+  gwc_sy = 0.05             ! 不圧貯留係数(管内充水相当)
+  gwc_slot_sy = 0.001       ! 疑似スロット貯留係数(被圧枝)
+  gwc_inlet = 0.01          ! 枡密度 (個/m2) = 100 m2 に 1 個
+  gwc_cw = 2.66             ! 堰係数 (m3/s/個 at h=1m)
+  gwc_co = 0.15             ! オリフィス係数 Cd·A (m2)
+  gwc_leak_layer = 1        ! 土層(層1)との交換
+  gwc_leak_mmh = 1.0        ! 交換能 (mm/h)
+/

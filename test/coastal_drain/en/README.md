@@ -53,6 +53,7 @@ and the point where the head equals the tide level is the equilibrium. (d) The p
 |---|---|---|---|
 | base | `param.txt` | the table above | compared with the reference |
 | stiff variant | `param_stiff.txt` | $`s_{slot} = 0.002`$ (lateral flow in 2 subcycles), output in `result_stiff/` | `Run_stiff.sh` only runs it (no criterion) |
+| stopping setting | `param_stop_sea.txt` | the outfall wrongly placed on the sea cell (27, 8) one column east (`data_cd/outfall_sea.txt`) | stops at start-up (criterion 2) |
 
 ## Theory
 
@@ -163,7 +164,7 @@ T = \frac{4L}{\sqrt{g\,h}} = \frac{4 \times 260}{\sqrt{9.8 \times 0.3}} = 607\ \
 
 ## Pass criteria
 
-`Run.sh` has one criterion.
+`Run.sh` has two criteria.
 
 **1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number of `result/Log.txt` is
 compared with the number at the same position in `reference/Log.txt`. $`a`$ is the computed value, $`b`$ the reference
@@ -180,6 +181,11 @@ on N ranks (default 2) with the same serial reference under the same condition (
 seiche period of Theory are not part of the criteria of `Run.sh` (they are seen in Figure 2). `Run_stiff.sh` only runs
 the stiff variant and judges nothing.
 
+**2. An outfall placed on a sea cell stops the run at start-up** (developer.md §188). `param_stop_sea.txt` places the
+outfall on the sea cell (27, 8). The outfall computation looks at land cells only, so a value on a sea cell never
+receives any discharge. `Run.sh` runs this setting and checks that it ends with a nonzero exit code and prints the line
+`ERROR: gwflow_conduit: outfall on a sea cell` (`Run_MPI.sh` does not run it).
+
 ## Results
 
 ![Results: time series of the water level and the seiche, conduit storage, pump discharge](figs/coastal_drain.webp)
@@ -191,6 +197,7 @@ the stiff variant and judges nothing.
 | Quantity | Computed | Analytical or estimate | Criterion |
 |---|---|---|---|
 | `Log.txt` and the reference | all numbers agree (difference 0) | — | pass |
+| outfall on a sea cell (`param_stop_sea.txt`) | exit code 1 and the expected message | stop | pass (criterion 2) |
 | hgc of the 25 conduit cells (output at 30–120 min) | 0.1260 m | $`h_{gc}^{\ast}`$ = 0.126 m | none |
 | land water level (output at 120 min) | 0.4986–0.5000 m | tide 0.5 m | none |
 | S_surf of `Log.txt` (30–120 min) | 0.2988–0.3012 m | 0.3 m | none |
@@ -239,7 +246,7 @@ the stiff variant and judges nothing.
 
 ```
 make
-./Run.sh            # serial (about 19 s of CPU on 1 thread). Compares Log.txt with the reference (ULP = 0)
+./Run.sh            # serial (about 19 s of CPU on 1 thread). Compares Log.txt with the reference (ULP = 0), then the stop of criterion 2
 ./Run_MPI.sh 2      # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks)
 ./Run_stiff.sh      # only runs the stiff variant (result_stiff/; no criterion)
 python3 Fig.py      # draws Figures 1 and 2 in figs/ (python3 Fig.py en draws the English version in en/figs/)
@@ -253,9 +260,11 @@ CLAUDE.md). The per-push CI does not run this case; the nightly CI runs it seria
 |---|---|
 | `param.txt` | base configuration (with a reference) |
 | `param_stiff.txt` | stiff variant ($`s_{slot} = 0.002`$) |
-| `data_cd/` | maps of the ground, sea mask, conduit capacity, invert, conductance, inlets and outfall |
+| `param_stop_sea.txt` | setting that stops at start-up (criterion 2; the outfall wrongly placed on a sea cell) |
+| `data_cd/` | maps of the ground, sea mask, conduit capacity, invert, conductance, inlets and outfall, and the wrong outfall of the stopping setting (`outfall_sea.txt`) |
 | `gen_data.py` | script that writes `data_cd/` (the data are committed) |
-| `Run.sh`, `Run_MPI.sh` | runs and the comparison with the reference |
+| `Run.sh` | run, comparison with the reference, and the stop of criterion 2 |
+| `Run_MPI.sh` | MPI run and comparison with the serial reference |
 | `Run_stiff.sh` | run of the stiff variant (no criterion) |
 | `reference/` | `Log.txt` and `param.txt` to compare with, and the build record (`env/`) |
 | `Fig.py` | Figures 1 and 2 (the setup from `param.txt` and `data_cd/`, the results from `result/`) |

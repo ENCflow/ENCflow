@@ -142,7 +142,7 @@ C_k = \min(c_{nd,c},\,c_{nd,n})\,L_k
 
 ## 判定
 
-**Run.sh が判定するもの(A)。** `Run.sh` は A を回し、`Compare_ref.sh` で `result/Log.txt` を `reference/Log.txt` と
+**Run.sh が判定するもの(A と S)。** `Run.sh` は A を回し、`Compare_ref.sh` で `result/Log.txt` を `reference/Log.txt` と
 比べます(ULP = 0、RTOL = 0、ATOL = 0)。数値のトークンごとに、差 $`d`$ が
 $`d \le \mathrm{ATOL} + \mathrm{RTOL}\cdot\max(\lvert a\rvert, \lvert b\rvert)`$ か、印字の最終桁を単位とした量子の数が ULP 以下なら
 一致で、ここでは全トークンが印字のとおり一致することを求めます。行数・列数も一致を要し、`param.txt` が reference と
@@ -180,6 +180,15 @@ S_{grnd}^{k+1} \ge S_{grnd}^{k} - 10^{-13},
 **A5. 150 s の分布が一様に平衡値。** 3 番目の出力(`H0003.txt`・`Hgc0003.txt`。21 × 21)の全セルで
 $`\lvert H - h_{eq}\rvert \le 5\times10^{-5} + 10^{-9}`$、$`\lvert Hgc - h_{gc,eq}\rvert \le 5\times10^{-5} + 10^{-9}`$
 (分布の表示は小数 4 桁なので、半量子に余裕を足した許容)。
+
+**S1・S2. 入力の誤りで開始時に止まる**(developer.md §188)。`Run.sh` は止まるはずの 2 つの設定を回し、どちらも
+終了コードが 0 でなく、画面に次の `ERROR:` の行が出ることを確かめます。
+
+- S1(`param_stop_inlet.txt`): 枡密度の地図がなく、一様の枡密度が負(`gwc_inlet = -0.01`)。
+  `list_gwflow_conduit: gwc_inlet must be >= 0` で止まる。
+- S2(`param_stop_leak1.txt`): 層1を土層系として動かすモデル(`f_gwvertical = 2`・`f_gwlateral = 1`・`f_gwlayer2 = 1`)が
+  ないのに、土層との交換(`gwc_leak_layer = 1`)を求める。土層厚の配列は分布の指定(`f_sdtype = 1`)で確保させる。
+  `gwflow_conduit: gwc_leak_layer=1 requires a soil model for layer 1` で止まる。
 
 **手で回す確認(B・C。Run.sh に入れていない計算)。** `Run_lat.sh` は B と C を回し、それぞれ `Check_conduit.py B` で
 次を判定します(reference との比較はしません)。`Run.sh` と CI はこれを回しません。
@@ -225,6 +234,7 @@ C(`Screen_latgw.log`)で文字列として一致する(`Run_lat.sh` が判定)�
 | A: 単調性 | 行き過ぎなし。初めて平衡に一致した行は 100 s | 満管は 98.5 s(堰の式) | 合格(A3) |
 | A: 150 s の分布 | H 0.0490、Hgc 0.0510(全セル) | h_eq・h_gc,eq の小数 4 桁 | 合格(A5) |
 | A: 回帰 | `result/Log.txt` は reference とバイト一致 | ULP = 0 | 合格 |
+| S: 開始時の停止 | 2 設定とも終了コード 1、期待の文言 | 止まる | 合格(S1・S2) |
 | B: S_total と h₀ の差の最大(13 行) | 0 | 1e-13 未満 | 合格(B2。手で回す確認) |
 | B: 対称性の差(Hgc・H) | 0・0 | 0 | 合格(B3。手で回す確認) |
 | B: 中心の Hgc | 0.0610 m | 0.05 m を超える | 合格(B4。手で回す確認) |
@@ -262,14 +272,14 @@ C(`Screen_latgw.log`)で文字列として一致する(`Run_lat.sh` が判定)�
 
 ```
 make
-./Run.sh            # A(1 スレッドで CPU 約 1 秒)。reference と比較 → Check_conduit.py A
+./Run.sh            # A(1 スレッドで CPU 約 1 秒)。reference と比較 → Check_conduit.py A → 停止 S1・S2
 ./Run_MPI.sh 2      # A の MPI(N ランク。既定 2)。逐次の reference と ULP = 0 で比較
 ./Run_lat.sh        # B・C(CPU 約 5 秒)→ Check_conduit.py B と、安定条件の表示の一致
 ./Run_lat_MPI.sh 2  # B・C の MPI(N ランク。既定 2)
 python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-A は reference と比べ(回帰)、合否は `Compare_ref.sh` と `Check_conduit.py A` が判定します。`Run_MPI.sh N` は A を
+A は reference と比べ(回帰)、合否は `Compare_ref.sh` と `Check_conduit.py A` が判定します。S1・S2 は `Run.sh` が終了コードと画面の文言で判定します(`Run_MPI.sh` は回しません)。`Run_MPI.sh N` は A を
 N ランク(既定 2)で回し、`result/Log.txt` を逐次の reference と同じ条件(ULP = 0)で比べてから
 `Check_conduit.py A` を判定します。B・C は reference を持たず、`Check_conduit.py B` と `Run_lat.sh` の安定条件の行の比較が
 判定します。`Run_lat_MPI.sh N` は B・C を N ランクで回して同じ判定をします。逐次との比較は自動ではなく、スクリプトの
@@ -281,8 +291,10 @@ N ランク(既定 2)で回し、`result/Log.txt` を逐次の reference と同�
 |---|---|
 | `param.txt` | 模式実験 A |
 | `param_lat.txt`・`param_latgw.txt` | 模式実験 B・C |
+| `param_stop_inlet.txt`・`param_stop_leak1.txt` | 開始時に止まる設定(S1・S2) |
 | `data_conduit/inlet.txt` | B・C の枡の密度(中心の 3 × 3 だけ 0.05 個/m²) |
-| `Run.sh`・`Run_MPI.sh` | A の回帰と `Check_conduit.py A` |
+| `Run.sh` | A の回帰と `Check_conduit.py A`、S1・S2 の停止 |
+| `Run_MPI.sh` | A の MPI の回帰と `Check_conduit.py A` |
 | `Run_lat.sh`・`Run_lat_MPI.sh` | B・C の実行と `Check_conduit.py B`、安定条件の表示の比較 |
 | `Check_conduit.py` | 判定(A1〜A5、B1〜B4) |
 | `Fig.py` | 図 1〜3 |

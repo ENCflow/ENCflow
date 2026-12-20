@@ -125,6 +125,11 @@ $`K_s\,t\,(1 - t/2T)`$($`T`$ = 3600 s)の 0.018 m より $`K_s\,\Delta t/2`$ = 2
 \max_{\mathrm{cells}} \bigl| h_g - S^{\mathrm{ex}}_{\mathrm{grnd}}(3600\ \mathrm{s}) \bigr| \le 5 \times 10^{-5} + 10^{-9}\ \mathrm{m}
 ```
 
+**5. 積雪モジュールなしの積雪断熱で開始時に止まる**(developer.md §188。`Run.sh` が判定)。`param_stop_swe.txt` は
+上の設定に積雪断熱の水当量 `fro_swe0 = 0.05` m を足し、積雪モジュール(`fn_snow`)を与えません。断熱は積雪水量を
+読むので、積雪がなければ黙って断熱なしになります。終了コードが 0 でなく、画面に
+`ERROR: list_gwflow_frost: fro_swe0 > 0 requires the snow model` の行が出ることを確かめます(`Run_MPI.sh` は回しません)。
+
 ## 結果
 
 ![結果: 貯留の時系列と解析解、低減係数、判定の値](figs/frost.webp)
@@ -141,6 +146,7 @@ $`1 - FI/FI_{\mathrm{full}}`$、点が分布出力の Ff(全 441 セルの最小
 | 2 総水量 | 全ての行で 0.05000000000000 m | 0.05 m | 0 | < 1e-13 m |
 | 3 低減係数(0・1800・3600 s) | 1.0000・0.5000・0.0000(全てのセル) | 1・0.5・0 | 0 | 5e-5 |
 | 4 地下の貯留の分布(3600 s) | 0.0180 m(全てのセル) | 0.0179975 m | 2.5e-6 m | 5e-5 m |
+| 5 積雪モジュールなしの積雪断熱 | 終了コード 1、期待の文言 | — | 止まる | — |
 
 - 全ての項目が合格します。Log.txt の地下の貯留は 13 行の全てで、離散の解析解を小数 14 桁に丸めた値と同じです。判定の値
   1.2e-12 は、この丸めを相対で見たもの(300 s の行)です。
@@ -169,17 +175,18 @@ make
 python3 Fig.py    # 図(figs/)。python3 Fig.py en で英語の図(en/figs/)
 ```
 
-`Run.sh` は Log.txt を reference と比べ(回帰)、続けて `Check_frost.py` で解析解と比べます。どちらかが不合格なら
-止まります。毎 push の CI で逐次(`Run.sh`)と np = 2(`Run_MPI.sh 2`)を、夜間の CI で np = 1・2・4 と `-fcheck=all` の
+`Run.sh` は Log.txt を reference と比べ(回帰)、続けて `Check_frost.py` で解析解と比べ、最後に判定 5 の停止を
+確かめます。どれかが不合格なら止まります。毎 push の CI で逐次(`Run.sh`)と np = 2(`Run_MPI.sh 2`)を、夜間の CI で np = 1・2・4 と `-fcheck=all` の
 ビルド(逐次と np = 2 のビット一致)を回します。
 
 | ファイル | 内容 |
 |---|---|
-| `Run.sh` | 回帰(Log.txt、ULP = 0)と `Check_frost.py` |
+| `Run.sh` | 回帰(Log.txt、ULP = 0)と `Check_frost.py`、判定 5 の停止 |
 | `Run_MPI.sh` | MPI で回し、逐次の reference と比べる(ULP = 0)。続けて `Check_frost.py` |
 | `Check_frost.py` | 判定 1〜4(Log.txt・`Ff0000〜0002.txt`・`Hg0002.txt` を読む) |
 | `Fig.py` | 図 1・図 2(結果のファイルを読み、解析解と判定の値を `Check_frost.py` と同じ式で計算する) |
 | `param.txt` | 計算の設定 |
+| `param_stop_swe.txt` | 開始時に止まる設定(判定 5) |
 | `reference/` | Log.txt(回帰の基準) |
 
 ## 関連文書

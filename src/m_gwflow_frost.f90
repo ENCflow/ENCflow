@@ -98,6 +98,12 @@ subroutine gwflow_frost_init(fro, p, g, s)
   end if
   if (fro_ct <= 0.0) call par_stop("list_gwflow_frost: fro_ct must be > 0")
   if (fro_swe0 < 0.0) call par_stop("list_gwflow_frost: fro_swe0 must be >= 0")
+  ! 積雪断熱は積雪モジュールの swe を読む。fn_snow がなければ黙って断熱なしになるので止める
+  ! (凍土の init は積雪の init より先に走るため、ここでは fn_snow の有無だけを見る。
+  !  f_snow=0 の一時無効化では断熱も働かない)
+  if (fro_swe0 > 0.0 .and. len_trim(p%fn_snow) == 0) then
+    call par_stop("list_gwflow_frost: fro_swe0 > 0 requires the snow model (specify fn_snow)")
+  end if
   if (fro_fimax < 0.0) call par_stop("list_gwflow_frost: fro_fimax must be >= 0")
   if (fro_fimax > 0.0 .and. fro_fimax < fro_fifull) then
     call par_stop("list_gwflow_frost: fro_fimax must be >= fro_fifull (or 0 = no cap)")
