@@ -500,9 +500,11 @@ subroutine setup_sources(wq, p, g, list)
   type(t_list_wq), intent(in) :: list
   integer :: igrp
 
-  ! グループ数(セル指定があるものを先頭から数える。連続充填を要求)
-  wq%npt = count_groups(list%wq_pt_cell, list%fn_wq_pt_cell)
-  wq%nar = count_groups(list%wq_ar_cell, list%fn_wq_ar_cell)
+  ! グループ数(セルを指定した最後の番号。1 からの連続を要求し、飛びは止める)
+  call count_groups("point source", list%wq_pt_cell, list%fn_wq_pt_cell, &
+                    list%wq_pt_load, list%wq_pt_series, wq%npt)
+  call count_groups("diffuse source", list%wq_ar_cell, list%fn_wq_ar_cell, &
+                    list%wq_ar_load, list%wq_ar_series, wq%nar)
   if (wq%npt > 0) allocate(wq%pt(1:wq%npt))
   if (wq%nar > 0) allocate(wq%ar(1:wq%nar))
 
@@ -519,16 +521,34 @@ subroutine setup_sources(wq, p, g, list)
 end subroutine
 
 
-function count_groups(cells, fns) result(n)
+!----------------------------------------------------------------------
+! 発生源のグループ数 = セル(inline かファイル)を指定した最後のグループの番号。
+! それより前にセルのない番号があれば止める(後ろのグループが黙って落ちないように)。
+! セルのないグループに負荷(一定・時系列)を書いたときも止める(§187.3)
+!----------------------------------------------------------------------
+subroutine count_groups(label, cells, fns, q0, series, n)
+  character(len=*), intent(in) :: label
   integer, intent(in) :: cells(:,:,:)
   character(len=*), intent(in) :: fns(:)
-  integer :: n, igrp
+  real, intent(in) :: q0(:)
+  real, intent(in) :: series(:,:,:)
+  integer, intent(out) :: n
+  integer :: igrp
   n = 0
   do igrp = 1, size(fns)
-    if (cells(1,1,igrp) == -9999 .and. len_trim(fns(igrp)) == 0) exit
-    n = n + 1
+    if (cells(1,1,igrp) /= -9999 .or. len_trim(fns(igrp)) > 0) n = igrp
   end do
-end function
+  do igrp = 1, size(fns)
+    if (cells(1,1,igrp) /= -9999 .or. len_trim(fns(igrp)) > 0) cycle
+    if (igrp < n) then
+      call par_stop("list_wq: "//label//" "//itoa(igrp)//" has no cells but group " &
+                    //itoa(n)//" has (number the groups from 1 without gaps)")
+    end if
+    if (q0(igrp) > -9998.0 .or. series(1,1,igrp) > -9998.0) then
+      call par_stop("list_wq: "//label//" "//itoa(igrp)//" has a load but no cells")
+    end if
+  end do
+end subroutine
 
 
 subroutine setup_one_source(src, p, g, label, igrp, cells, fn, q0, series)
@@ -614,6 +634,12 @@ subroutine setup_one_source(src, p, g, label, igrp, cells, fn, q0, series)
                       //" must have monotonically increasing times (elapsed days)")
       end if
     end do
+    ! 負荷の値は一定値と同じく 0 以上(負の負荷は質量を消し、濃度を負にしうる。§187.3)
+    do k = 1, n
+      if (series(2,k) < 0.0) then
+        call par_stop("list_wq: time series of "//label//" "//itoa(igrp)//" loads must be >= 0")
+      end if
+    end do
     allocate(src%ser(1:2, 1:n))
     src%ser(1,1:n) = series(1,1:n) * secday
     src%ser(2,1:n) = series(2,1:n)
@@ -672,6 +698,12 @@ subroutine setup_inflow_conc(wq, g, b, list)
         if (list%wq_in_series(1,k,ifl) <= list%wq_in_series(1,k-1,ifl)) then
           call par_stop("list_wq: wq_in_series("//itoa(ifl)//") must have monotonically " &
                         //"increasing times (elapsed days)")
+        end if
+      end do
+      ! 濃度は一定値と同じく 0 以上(§187.3)
+      do k = 1, n
+        if (list%wq_in_series(2,k,ifl) < 0.0) then
+          call par_stop("list_wq: wq_in_series("//itoa(ifl)//") concentrations must be >= 0")
         end if
       end do
       allocate(wq%inser(m)%ser(1:2, 1:n))
@@ -980,6 +1012,10 @@ subroutine setup_rain_conc(wq, list)
         call par_stop("list_wq: wq_rain_series must have monotonically increasing " &
                       //"times (elapsed days)")
       end if
+    end do
+    ! 濃度は一定値と同じく 0 以上(§187.3)
+    do k = 1, n
+      if (list%wq_rain_series(2,k) < 0.0) call par_stop("list_wq: wq_rain_series concentrations must be >= 0")
     end do
     allocate(wq%rain%ser(1:2, 1:n))
     wq%rain%ser(1,1:n) = list%wq_rain_series(1,1:n) * secday

@@ -131,17 +131,20 @@ approach (sources in developer.md §66).
 
 ## How loads are given (superposable)
 
-The input paths are **superposed**, not mutually exclusive (they can
-be combined, e.g. background load + specific sources). The cell set of
-each group can also be given by file (`fn_wq_pt_cell`, `fn_wq_ar_cell`;
-one cell per line as "i j"; exclusive with inline entry), and cell
-coordinates (i, j) are **1-based** (beware of 0-based GIS numbering;
-see [the coordinate systems chapter](coordinates.md)). Times in the
-load and concentration time series are **elapsed days** from t=0. The
-sea cells of the sea mask hold no mass, so no load is put into them: a
-point or area source whose cells include a sea cell stops the run at
-initialization, and the distributed source, the rainfall concentration
-and surface buildup skip sea cells.
+The input paths are **superposed**, not mutually exclusive (they can be
+combined, e.g. background load + specific sources). The cell set of each
+group can also be given by file (`fn_wq_pt_cell`, `fn_wq_ar_cell`; one
+cell per line as "i j"; exclusive with inline entry), and cell
+coordinates (i, j) are **1-based** (beware of 0-based GIS numbering; see
+[the coordinate systems chapter](coordinates.md)). Times in the load and
+concentration time series are **elapsed days** from t=0. Number the
+point- and area-source groups from 1 without gaps (a gap in the
+numbering and a load on a group without cells stop the run at
+initialization), and give loads and concentrations of 0 or more, in time
+series too. The sea cells of the sea mask hold no mass, so no load is
+put into them: a point or area source whose cells include a sea cell
+stops the run at initialization, and the distributed source, the
+rainfall concentration and surface buildup skip sea cells.
 
 **Point sources (outfalls etc.)** - cell group + load (g/s, total over
 the group)
