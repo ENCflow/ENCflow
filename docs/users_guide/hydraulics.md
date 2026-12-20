@@ -316,6 +316,20 @@ u_n = u_{n,e} + \sqrt{\frac{g}{h}}\,(\eta - \eta_e)\ (\text{Flather}:\ ネスト
 $`\hat{\mathbf{r}}`$ への射影 $`\max(\hat{\mathbf{r}}\cdot\mathbf{n}, 0)`$ を掛けて 3 つの開口面に配り、合計が自然幅
 あたりになります。
 
+型 2 が反射なしに通すのは、辺に垂直に入射する振幅の小さい長波です。法線から角 $`\theta`$ で入射する平面の線形の長波では、
+入射波と反射波の振幅を $`a_i`$・$`a_r`$ として、辺での $`\eta - \eta_{ref} = a_i + a_r`$ と法線流速
+$`u_n = \sqrt{g/h}\,(a_i - a_r)\cos\theta`$ を上の式に入れると、反射率は
+
+```math
+\left|\frac{a_r}{a_i}\right| = \frac{1 - \cos\theta}{1 + \cos\theta}
+```
+
+になります(1 次の吸収境界条件の反射率。この系統の条件は Engquist & Majda[^engquist77])。$`\theta`$ = 30° で 0.07、
+45° で 0.17、60° で 0.33 です。これは連続の式の上の値で、格子の上での反射の大きさは測っていません。振幅が水深に比べて
+小さくない波は、流束 $`\sqrt{gh}\,(\eta - \eta_{ref})`$ が非線形の単純波の流束と違うので、一部が反射します。非静水圧の
+計算では境界から `nh_bc_margin` 以内を静水圧で解くので([非静水圧](nonhydrostatic.md) §4)、分散のある短い波は、その帯に
+入るところで速さが変わり、一部が反射します。
+
 **側方 Neumann(型 3)。** 枠外の相手のセル $`(i_n, j_n)`$ を、辺の法線方向に
 枠内へ寄せた鏡像セル $`(\mathrm{clamp}(i_n), \mathrm{clamp}(j_n))`$ とみなし(図 5 の (c))、
 境界面の運動方程式を内部の面と同じ式で解きます(法線方向の水位・地盤の勾配が 0、
@@ -458,6 +472,7 @@ $`q_c = 0.41\,q_m`$)。緩い勾配では $`h_c`$ の床、それより急な勾
 [^fhwa12]: Schall, J. D., Thompson, P. L., Zerges, S. M., Kilgore, R. T. and Morris, J. L. (2012): Hydraulic Design of Highway Culverts, 3rd ed. *FHWA Hydraulic Design Series*, 5 (HDS-5), FHWA-HIF-12-026.(暗渠の流入損失係数・管路摩擦)
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill.(限界流の段落ちと広頂堰、Manning 則の通水能)
 [^flather76]: Flather, R. A. (1976): A tidal model of the north-west European continental shelf. *Mém. Soc. R. Sci. Liège*, Ser. 6, 10, 141–164.(Flather 放射条件)
+[^engquist77]: Engquist, B. and Majda, A. (1977): Absorbing boundary conditions for the numerical simulation of waves. *Mathematics of Computation*, 31(139), 629–651.(局所的な吸収境界条件の系統と、波動方程式・線形化した浅水方程式への適用。書誌を確認。本文は未照合。反射率の式は §5 に書いた導出による)
 [^takahashi90]: 高橋保・中川一・野村出 (1990): 洪水氾濫に伴う地下街浸水のシミュレーション. 京都大学防災研究所年報, 33(B-2), 427–442. http://hdl.handle.net/2433/72272 (街路と地下街を 2 次元の浅水流の格子で解き、階段を段落ち式の流束でつなぐ。階段の上の走行時間・加速は無視)
 [^toda04]: 戸田圭一・大八木亮・井上和也・間畠真嗣 (2004): 都市水害時の地下空間の浸水過程について. 京都大学防災研究所年報, 47(B), 293–302. http://hdl.handle.net/2433/129236 (地上から地下、上の階から下の階への流入を段落ち式 μ = 0.544 で与える貯留槽モデル)
 [^ishigaki05]: 石垣泰輔・戸田圭一・馬場康之・井上和也・中川一・吉田義則・多河英雄 (2005): 実物大階段およびドア模型を用いた地下空間からの避難に関する水理実験. 京都大学防災研究所年報, 48(B), 639–646. http://hdl.handle.net/2433/26543 (幅 1 m・20 段の実物大の階段で q = 1.980 h^1.621)

@@ -373,6 +373,23 @@ $`\max(\hat{\mathbf{r}}\cdot\mathbf{n}, 0)`$ onto the outward direction of the e
 direction in boundary cells of a subgrid channel width) and distributed over the 3 open faces, so the total is per
 natural width.
 
+Type 2 passes without reflection small-amplitude long waves that reach the edge at normal incidence. For a plane linear
+long wave incident at an angle $`\theta`$ from the normal, with incident and reflected amplitudes $`a_i`$ and $`a_r`$,
+putting $`\eta - \eta_{ref} = a_i + a_r`$ and the normal velocity $`u_n = \sqrt{g/h}\,(a_i - a_r)\cos\theta`$ at the
+edge into the formula above gives the reflection coefficient
+
+```math
+\left|\frac{a_r}{a_i}\right| = \frac{1 - \cos\theta}{1 + \cos\theta}
+```
+
+(the reflection coefficient of a first-order absorbing boundary condition; this family of conditions is Engquist &
+Majda[^engquist77]). It is 0.07 at $`\theta`$ = 30°, 0.17 at 45° and 0.33 at 60°. These are values of the continuous
+equations; the reflection on the grid has not been measured. A wave whose amplitude is not small compared with the depth
+is partly reflected too, because the flux $`\sqrt{gh}\,(\eta - \eta_{ref})`$ differs from the flux of a nonlinear simple
+wave. A nonhydrostatic computation solves the cells within `nh_bc_margin` of the boundary as hydrostatic
+([nonhydrostatic](nonhydrostatic.md) §4), so a short dispersive wave changes speed where it enters that band and is
+partly reflected.
+
 **Lateral Neumann (type 3).** The partner cell $`(i_n, j_n)`$ outside the grid is
 taken as the mirror cell $`(\mathrm{clamp}(i_n), \mathrm{clamp}(j_n))`$ moved into the
 grid along the normal of the edge (Figure 5 (c)), and the momentum equation of the boundary face is
@@ -539,6 +556,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^fhwa12]: Schall, J. D., Thompson, P. L., Zerges, S. M., Kilgore, R. T. and Morris, J. L. (2012): Hydraulic Design of Highway Culverts, 3rd ed. *FHWA Hydraulic Design Series*, 5 (HDS-5), FHWA-HIF-12-026. (entrance loss coefficients and pipe friction of culverts)
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill. (critical-depth drop and broad-crested weir, Manning conveyance)
 [^flather76]: Flather, R. A. (1976): A tidal model of the north-west European continental shelf. *Mém. Soc. R. Sci. Liège*, Ser. 6, 10, 141–164. (Flather radiation condition)
+[^engquist77]: Engquist, B. and Majda, A. (1977): Absorbing boundary conditions for the numerical simulation of waves. *Mathematics of Computation*, 31(139), 629–651. (The family of local absorbing boundary conditions and its application to the wave equation and the linearized shallow-water equations. Bibliographic data checked; the text not consulted. The reflection coefficient in §5 comes from the derivation given there.)
 [^takahashi90]: Takahashi, T., Nakagawa, H. and Nomura, I. (1990): Simulation method on inundation in an underground space due to intrusion of overland flood flows. *Disaster Prevention Research Institute Annuals*, Kyoto University, 33(B-2), 427–442 (in Japanese). http://hdl.handle.net/2433/72272 (the street and the underground mall solved on 2D shallow-water grids, joined at the stairs by the step-drop flux; the travel time and the acceleration on the stairs are neglected)
 [^toda04]: Toda, K., Oyagi, R., Inoue, K. and Mabata, S. (2004): Inundation process in underground space during urban floods (in Japanese: 都市水害時の地下空間の浸水過程について). *Disaster Prevention Research Institute Annuals*, Kyoto University, 47(B), 293–302. http://hdl.handle.net/2433/129236 (a pond model giving the inflow from the ground to the underground and from upper to lower floors by the step-drop formula, μ = 0.544)
 [^ishigaki05]: Ishigaki, T., Toda, K., Baba, Y., Inoue, K., Nakagawa, H., Yoshida, Y. and Tagawa, H. (2005): Hydraulic experiments on evacuation from underground spaces with full-scale models of stairs and doors (in Japanese: 実物大階段およびドア模型を用いた地下空間からの避難に関する水理実験). *Disaster Prevention Research Institute Annuals*, Kyoto University, 48(B), 639–646. http://hdl.handle.net/2433/26543 (q = 1.980 h^1.621 on a full-scale stair 1 m wide with 20 steps)

@@ -26,6 +26,7 @@ Combine the following **four groups** as needed in the file specified by
 - [Segment inflow (&list_bound_inflow)](#segment-inflow-list_bound_inflow)
 - [Output and monitoring](#output-and-monitoring)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 Omitting source, stage or inflow adds no such condition. Omitting edge
 settings **keeps the default walls**. Segment inflow overrides the
@@ -423,6 +424,42 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - Annotated example of all parameters: [examples/List_samples/list_boundary.txt](../../../examples/List_samples/en/list_boundary.txt)
 - Edge boundaries (walls compared with long-wave radiation): [tutorials/wave](../../../tutorials/wave/en/README.md) Step 3
 - Structures such as drainage pumps and sluice gates are on the fn_structure side ([structures chapter](structure.md)).
+
+## What it cannot do, and the limits of accuracy
+
+- **Free outflow (type 1) does not represent the downstream water level**: in a subcritical river the edge acts as a
+  critical-depth drop and lowers the water surface upstream, over a distance of the order of the depth divided by the bed
+  slope (the subcritical configuration of [test/uniflow](../../../test/uniflow/en/README.md)). For a river whose
+  downstream level is set by the sea, a confluence or a weir, give that level as a time series of prescribed water level
+  cells, or keep the reach of interest away from the edge.
+- **Long-wave radiation (type 2) passes without reflection only small-amplitude long waves that reach the edge at normal
+  incidence**: a wave arriving obliquely is partly reflected (for a plane linear long wave, 7 % of the amplitude at 30°
+  from the normal, 17 % at 45° and 33 % at 60°; the formula is in §5 of the [explanation](hydraulics.md#5-edge-boundaries)).
+  A wave whose amplitude is not small compared with the depth and a short dispersive wave (nonhydrostatic) are partly
+  reflected too. No test or example measures the size of the reflection in a computation. A single grid has no absorbing
+  layer (sponge), so keep the edge away from the area of interest and end the computation before reflected waves return,
+  or place the edge where waves reach it as nearly normally as possible. At an edge through which a flow keeps leaving,
+  the water level rises ([edge boundaries](#edge-boundaries-list_bound_edge)).
+- **Prescribed water level cells reflect waves that reach them from inside**: they hold the water level at the given
+  value, so a wave that arrives is reflected there ([test/nhcurrent](../../../test/nhcurrent/en/README.md) ends its
+  analysis before the waves reflected by the prescribed-level cells at the far end return). When an incident wave is given
+  with prescribed water level cells, the waves reflected by the coast are reflected again by the same cells. The Flather
+  condition, which gives an external level and velocity while letting returning waves pass, exists only for the child
+  grid of a nest (`nest_bc = 3`; [nesting](nest.md)).
+- **Internal sources and segment inflow distribute the given discharge by rules**: an internal source has no direction
+  (momentum), and a sink takes less than specified once its cells are empty. The distribution of a segment inflow across
+  the section follows the rule of `inflow_dist` and is not the distribution of a computed upstream flow. Results near the
+  inlet depend on that rule and on `f_inflow_edge`, so keep the reach of interest away from the inflow segment
+  ([segment inflow](#segment-inflow-list_bound_inflow)).
+- **Substances in water entering through open edges**: water that enters through a type 2 edge is clean for transported
+  substances, and through a type 3 edge it enters with the concentration of the mirror cell. No setting gives a
+  concentration to an edge (bring in water carrying substances with a segment inflow; prescribed water level cells take a
+  boundary concentration for water quality only).
+- **What has been verified**: the tests in [tests and examples](#tests-and-examples) check the distribution, sediment and
+  feed of segment inflow (inflowadv, uniflow, sedinflow, sedfeed), that free outflow passes a uniform flow (uniflow), that
+  an alongshore flow passes lateral Neumann edges (stageside, wfcurrent), the exchange of substances at prescribed water
+  level cells (wqbound) and the agreement of a nested boundary with long-wave radiation when the parent is still
+  (nest_identity). No test measures how much waves are reflected at long-wave radiation or lateral Neumann edges.
 
 ## References
 

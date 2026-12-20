@@ -185,11 +185,11 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "e9e4615536c21601cf4335a1f7a8fed7e90479ee372a5d4af24296246dc87d6f",
-      "target_sha256": "dcd9908111758da65db0cb43d6213f36680cbf274dbb2d191d1d291cdf658678",
-      "reviewer": "Claude (Claude Code session; Japanese and English changes written together for the stage-level restart fix, developer.md §7.4; the changed passages compared side by side: same content, values and links)",
+      "source_sha256": "78c7a4156e3286b1f592b720a095864c2fb2580326ea98724ff1cf91d625f42a",
+      "target_sha256": "a924d1bf0e03b3fb9eae2d7c71c7240fb376f8d89aff212f7522a8ea8a46fb20",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/channel.md",
@@ -374,11 +374,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "93de115cacd6d78837c8b50230a209dd54c7036c756b352320c9553140674725",
-      "target_sha256": "93cd1991ba6203f96eb6195ad727462e7c522d27ce196e87338e361c935d4f83",
+      "source_sha256": "d82950540a09a6c9d8d6c33dc39e467b49f3b80771e4e7f4385580a6084b0c6c",
+      "target_sha256": "01bed2c2cf61a56bae9bd485b4a0dd0df28dee3c89af9557194a891a3e54cbb1",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/initial.md",
