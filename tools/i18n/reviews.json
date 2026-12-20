@@ -4748,11 +4748,11 @@
     {
       "source": "examples/tower_karst/README.md",
       "target": "examples/tower_karst/en/README.md",
-      "source_sha256": "9f88835f27ba76da42164d764fd8078a756ff241c975e8094e58906036fd0504",
-      "target_sha256": "ff53ea45f4a9bd1016786009675493e8ded7d63d26f8a5e9ac404262041de7f8",
-      "reviewer": "Claude (Claude Code session; the changed lines of both files were compared one by one: numbers, run times, the new paragraphs on the axis grooves and on residue on the tops, and the rewritten base and hc50 readings)",
+      "source_sha256": "84482dfe2c26bfc8fa61af387eeba0893953114556f9c26f5e3e242d07aa4a1b",
+      "target_sha256": "fc5007d03a6252ed09dd0eb6c8f9df0ec67d9ab930a1f3a03173ebabf8237b52",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/tower_karst/figs/hydrograph.png",
@@ -4775,29 +4775,29 @@
     {
       "source": "examples/tower_karst/figs/maps_base.png",
       "target": "examples/tower_karst/en/figs/maps_base.png",
-      "source_sha256": "e96b9d8222e8871642dfa3b4595a2b2e3ea20e2e158cabf89c988959bdec13e8",
-      "target_sha256": "9faec6ff79be2710aea8691faa8c2d815d6b9289fd092c626b7ede2d8d82ff59",
-      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
+      "source_sha256": "a18d2443dce332b042c27452540f9589ba7f785985d5d0d3da38749741329f97",
+      "target_sha256": "abfd899e985f73c937c7574568579dfc6d3be701112b44c32d8d132c7e80bc21",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/tower_karst/figs/maps_base_hc50.png",
       "target": "examples/tower_karst/en/figs/maps_base_hc50.png",
-      "source_sha256": "7cce84e0fc4b02d319ec0350a9ff50c25578c1f4ecb80a3cf0676782f111cb50",
-      "target_sha256": "0b1422a9eef64ad2f7cd93a73e29d0c942eb290e1a0197ac22c305d7397429b7",
-      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
+      "source_sha256": "1e946d692ff870d9fa7cdd21caed34ae54bf27f343c15be12855d99cae9a4337",
+      "target_sha256": "459b023a293dce403e79698bede0bf5e374ffa2b0e7be73cf5fe031921bd8f76",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/tower_karst/figs/maps_steady.png",
       "target": "examples/tower_karst/en/figs/maps_steady.png",
-      "source_sha256": "b8141818107cf7a5c006aae3337e63146728906ca099bf17ce3b30bafc7deb31",
-      "target_sha256": "ea8e8ebb40a046b4a1ad0647ea166f053627aa5ef61fb0ef4082baf06f6ae0e2",
-      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
+      "source_sha256": "ddcac6ff124d51bb6e39a5a623ef5a9cddf9c830ee8e4f64ec56692e4c71b2cc",
+      "target_sha256": "ba60a8fbb2b70851194212109e3f4663abce0d42186253699c0eedabd158d74a",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/tower_karst/figs/mechanism.png",
@@ -4820,38 +4820,38 @@
     {
       "source": "examples/tower_karst/figs/sections_base.png",
       "target": "examples/tower_karst/en/figs/sections_base.png",
-      "source_sha256": "01bf084e347a674fc566dd094e7b3359d33b436d02d03d7b9336448dc75869ca",
-      "target_sha256": "74ffbcf0ef030bfa62dcd3121ba58ff8cdf5c6a3008f640bde31354e7c6a5b1d",
-      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
+      "source_sha256": "ab2e9c2c03a403ab408d1d8fe2aa5cf620abb8c2955a00facad92bf524ba0cea",
+      "target_sha256": "9f632a78411443bd0390ffc9700a52e71d8381387078b0d1815dae06f05490b4",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/tower_karst/figs/sections_base_hc50.png",
       "target": "examples/tower_karst/en/figs/sections_base_hc50.png",
-      "source_sha256": "8602c456f29426f4ace8f7b43e6f50de8388921f7a0a17e7afe6f47a3866bc71",
-      "target_sha256": "f06cee66bad16dab817eb5c59a8050b27dbcece61df8f54695af2d57a0b24b8c",
-      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
+      "source_sha256": "2897cd1634662395a9d8f477dbe974cbf41af089fd849bebe78629a98bc2715a",
+      "target_sha256": "3bb51300e6a2f97f06a9e2b681ee1e278dcb1431afd71f94ec6c40abd7db1616",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/tower_karst/figs/sections_steady.png",
       "target": "examples/tower_karst/en/figs/sections_steady.png",
-      "source_sha256": "4ac01f6d1c9196b79ebdade6862b1efc7a5a6333b768a5d5c0f07ccd64ce8a56",
-      "target_sha256": "b77d1a82659461f4ce5de9b2554bcf943deb73d9c9aaeaeb65b439edf4643053",
-      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
+      "source_sha256": "234026431613c35aff1719073263f367171de0928ddac9e56ae0fdf18dbb9342",
+      "target_sha256": "71fefc2eaea5567c6559dcd46ee7fc113cd572d78e65ff1bb279c3159ef9623f",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/tower_karst/figs/setup.png",
       "target": "examples/tower_karst/en/figs/setup.png",
-      "source_sha256": "34e0f1c50f3d3c3e0d9cc1604e1ea22a258a200460d7bd12ce8b8692abc04f36",
-      "target_sha256": "1ef6ebd7e1d8ef79ff445bb9f16688e569f985179b37210abb4661ff7bdcf7c1",
-      "reviewer": "Claude (Claude Code session; schematic and setup figure drawn by plot_setup.py from input files only, Japanese and English images compared side by side: same data and layout, labels translated; no model execution)",
+      "source_sha256": "2db8ad81d94a992f30373304054943ae471c9a43c711ee9df791375134e436bc",
+      "target_sha256": "3b306c849b9a3d3408accb96ea5da0b5c0f014403b05f824ae9d3c585a918161",
+      "reviewer": "Claude (AI assistant; regenerated both with plot_setup.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-11-02"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/tower_karst/figs/setup_base.png",
@@ -4874,29 +4874,29 @@
     {
       "source": "examples/tower_karst/figs/towers_base.png",
       "target": "examples/tower_karst/en/figs/towers_base.png",
-      "source_sha256": "63f0360f22b7f6a42a56894b2346354dc9b044295dc2c10839c343c15de00bbe",
-      "target_sha256": "aab5c9052afe083ed2e623a9be871240398a7f808c9915db4744aea22712acfe",
-      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
+      "source_sha256": "d7e072c5d537a6c8e9ca243bef367faa50dabb2d030b896eb3a11671ecb7b002",
+      "target_sha256": "a294dd981c5f7fdfddceb7e9c1cf327100b145be8cfacd28ad9bb2a9d1093cc8",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/tower_karst/figs/towers_base_hc50.png",
       "target": "examples/tower_karst/en/figs/towers_base_hc50.png",
-      "source_sha256": "e2713580fd57a5bc7fd1eb494093f9f473d61f1cb62785fd4319e7d470c4738c",
-      "target_sha256": "472364d7e123e016b3917d1880f27b76528c8adc176d5a19d0a205e0dd2ac2ad",
-      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
+      "source_sha256": "b61c80297fd9249c0ae7c276d274d21c722012288a3cd4130f3f3bebc2c299e8",
+      "target_sha256": "ef9e0921529b70ab445c728d32fac100102b2e4789b77a371ea9f18d0a8c5591",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/tower_karst/figs/towers_steady.png",
       "target": "examples/tower_karst/en/figs/towers_steady.png",
-      "source_sha256": "c0792e24ae9b2206956f92b15eca6da7c498a2c687d82f6cb93e47e3510e8cf3",
-      "target_sha256": "b35e139f2ad9bd8fb50d9fb39d04862d15ba9aa6023521a641d9d727e628684c",
-      "reviewer": "Claude (Claude Code session; redrawn by plot_results.py from the same results with the en argument; labels checked to be English and the plotted data identical to the Japanese figure)",
+      "source_sha256": "a6e97ff5f2398c79510dae314dbf05253676d620255e1eec5cf0414bfd026ecf",
+      "target_sha256": "1791d804c31e9198f09f37b164fd8fecaac27672517be83f58213886ab579f45",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/tsunami_coast/README.md",

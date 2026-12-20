@@ -67,7 +67,7 @@ grows.
 | Bare rock faces also dissolve a little | Dissolution by 0.3 × the runoff generated on bare rock (water flowing in from upstream is treated as saturated and not counted) | `dissol_src = 3`, `dissol_fsurf = 0.3`, `dissol_sdsurf` |
 | The tower water gathers at the foot and dissolves it deeply | Water gathered at the foot by shallow-water flow soaks in and dissolves accordingly | (shallow-water flow and Green-Ampt) |
 | Water ponded at the foot dissolves the wall (notch) | Lateral dissolution: the dissolving power of the pond is also distributed to wetted walls | `dissol_lat = -1` |
-| Undercut walls collapse into talus | Rockfall and talus: the part of the drop measured with a window (independent of the slope aspect) above H_c collapses, and bedrock without soil also collapses | `f_rockfall`, `rf_hc = 10`, `rf_rc = 10`, `rf_bedrock = 1` |
+| Undercut walls collapse into talus | Rockfall and talus: the part of the drop measured with a disc of radius r_c (independent of the slope aspect) above H_c collapses, and bedrock without soil also collapses | `f_rockfall`, `rf_hc = 10`, `rf_rc = 10`, `rf_bedrock = 1` |
 | Water disappearing underground (fracture networks) | Soil water drains at 20 mm/h to the conduit layer (a receptacle). No sinks | `gwc_leak_layer = 1`, `gwc_leak_mmh = 20`, `gwc_inlet = 0` |
 | Residue remains as soil | 10 % of the dissolved rock volume stays in the soil | `dissol_fres = 0.1` |
 | A long time | A representative storm is repeated on a daily cycle and only the landform change is accelerated by morfac | `t_cycle_c = "1d"`, `morfac = 5000` |
@@ -97,7 +97,7 @@ and infiltration capacities. Right: summary of the settings.
 - **Dissolution**: c_eq = 300 mg/L (water below the soil in the humid tropics), ρ_r = 2500 kg/m³ →
   k_d = 1.2×10⁻⁴. Infiltration + 0.3 × runoff on bare rock (`dissol_src = 3`), residue 0.1, automatic
   lateral dissolution (`dissol_lat = -1`).
-- **Collapse**: critical height H_c = 10 m (half of a 20 m tower wall), window radius 10 m, angle of
+- **Collapse**: critical height H_c = 10 m (half of a 20 m tower wall), disc radius 10 m, angle of
   repose of talus 35°, half of the excess relaxed per update, bedrock also collapses
   (`rf_bedrock = 1`), cap of 1 m per edge and update.
 - **Time**: dt = 2 s; the landform is updated every 10 minutes with morfac = 5×10³ (1 day = 5000
@@ -217,10 +217,10 @@ infiltrates at the feet, the surface source on the tower faces, and collapse. Sa
 |---|---|
 | Landform time | 985,626 years (60 days × 6×10⁶) |
 | Lowering of the plain | median 212.8 m = 216 mm/kyr (the same rate as the main case, as it is linear) |
-| Tower tops | 40 → −154 to −159 m (194 to 199 m lower; not the 70 mm/kyr of the surface source but consumption by collapse) |
-| Height above the plain | 40 → 67 to 69 m (164 kyr) → 54 to 59 m (1 Myr). Equivalent radius 79 → 55 to 62 m, walls 35° → 85° |
-| Foot pits | the surface is only 37 m below the plain, but the bedrock z − sd is at −472 m under 225 m of residue |
-| Rock moved by collapse | 46.1 million m³ (19 % of the 239 million m³ dissolved), of which 21.6 million m³ dissolved as talus (final talus 3,231 m³, up to 0.29 m). Valve fired in 71,011 cell updates |
+| Tower tops | 40 → −153 to −156 m (193 to 197 m lower; not the 70 mm/kyr of the surface source but consumption by collapse) |
+| Height above the plain | 40 → 67 to 69 m (164 kyr) → 57 to 60 m (1 Myr). Equivalent radius 79 → 60 to 64 m, walls 35° → 85° |
+| Foot pits | the surface is only 37 m below the plain, but the bedrock z − sd is at −467 m under 222 m of residue |
+| Rock moved by collapse | 45.9 million m³ (19 % of the 239 million m³ dissolved), of which 21.4 million m³ dissolved as talus (final talus 3,116 m³, up to 0.16 m). Valve fired in 92,288 cell updates |
 
 ![Terrain, denudation depth and soil thickness with quasi-steady forcing](figs/maps_steady.png)
 ![Sections through tower 1 with quasi-steady forcing](figs/sections_steady.png)
@@ -241,9 +241,9 @@ is the following two points that the steady forcing lays bare, not the coefficie
 1. **The bedrock keeps dissolving under the residue of the collapsed rock.** Limestone debris
    dissolves as fast as the bedrock, so the water of dissolution is spent on the talus ht piled at
    the feet first and then on the bedrock (developer.md §86.7). The talus dissolves away, but its
-   residue (insoluble, residue fraction 0.1) piles up 225 m in the foot cells and the bedrock below
+   residue (insoluble, residue fraction 0.1) piles up 222 m in the foot cells and the bedrock below
    keeps dissolving at the valve's 0.3 m per update, so a "conveyor" forms into which the tower
-   collapses (bedrock surface at −472 m, dashed line in the sections). The root cause is item 2.
+   collapses (bedrock surface at −467 m, dashed line in the sections). The root cause is item 2.
 2. **No base level (water table) at the feet.** The conduit layer is a sink 1000 m deep with a
    capacity of 2000 m, so the foot pits have no bottom. The feet of real towers stand at the water
    table, which is the base level of the rivers; the pits stop at the water surface and dissolution
@@ -258,15 +258,16 @@ makes the concentration at the feet extreme (a side effect of the steady forcing
 **What does not work (grooves along the 4 axes).** The towers do not stay round; grooves cut into them
 along the 4 axis directions (east, west, north and south): in the denudation map, the 4 dark spots
 east, west, north and south of each tower and the X left along the diagonals on the towers. The radius
-of the contours 5 to 30 m above the plain is 1.15 to 1.25 times larger along the diagonals than along
-the axes (towers 1–4) and 1.05 to 1.14 times (small hills 5 and 6). The cause is not the measure of
+of the contours 5 to 30 m above the plain is 1.20 to 1.25 times larger along the diagonals than along
+the axes (towers 1–4) and 1.09 to 1.14 times (small hills 5 and 6). The cause is not the measure of
 rockfall (which is independent of the slope aspect) but a positive feedback in the foot pits. The water
 that the flow in 8 directions brings from a tower to its feet differs by about ±10 % between the axis
 side and the diagonal side, and a bottomless foot pit dissolves deeper where more water arrives and
 then gathers even more water, so the difference grows into grooves (developer.md §176.4). Lowering the
-threshold depth of movement `dd` from 1 mm to 1e-5 m keeps a single test tower round up to 330 kyr, but
-the bias returns by 1 Myr (1.17 to 1.28) and the run takes 1.6 times longer, so this example keeps 1
-mm. In the base-level configuration (next section), where the pits fill with residue, no grooves form.
+threshold depth of movement `dd` from 1 mm to 1e-5 m slows the growth of the bias in a single test tower
+(1.25–1.29 → 1.05–1.07 at 164 kyr), but by 1 Myr the bias is back to the same level or more (1.22–1.28 →
+1.29–1.33) and the run takes 1.4 times longer, so this example keeps 1 mm. In the base-level
+configuration (next section), where the pits fill with residue, no grooves form.
 
 ## Base level (water table) and uplift (param_base.txt)
 
@@ -305,12 +306,12 @@ else is as in param_steady.txt.
 |---|---|
 | Landform time | 985,626 years (60 days × 6×10⁶). Uplift 197 m (0.2 mm/yr × 985,626 years) |
 | Plain | lowering of the surface by dissolution 206.6 m (210 mm/kyr; one tenth of the 230 m of dissolved rock remains as residue) − uplift 197.1 m = net lowering 9.5 m (median). Residue soil 1 → 24 m, median bedrock surface −33 m |
-| Tower tops | 39.3 to 40.3 → 73.4 to 75.3 m (uplift 197 m − lowering 162 to 164 m). 10 mm/kyr in the first 164 kyr (residue on the tops stops the surface source; item 5 of "What does not work" below), 164 to 171 mm/kyr from 164 to 328 kyr, then the same rate as the plain |
-| Height above the plain | 40 → 77 to 78 m (164 kyr) → 83 to 85 m (reached at 328 kyr, constant afterwards; the small hills 20 → 45 m). Equivalent radius 78 to 79 → 81 to 82 m (almost unchanged) |
-| Tower shape | paraboloid hill (slopes 29 to 34°) → cone with slopes of 45 to 48° (the limiting slope of collapse H_c/r_c = 10 m/10 m = 45°; up to 8 % steeper in directions between the 8 neighbours). The maximum bedrock slope of 82° is the wall of the foot pits |
-| Foot pits | the surface is at about the plain level (buried in residue; sd up to 90 m); the bedrock surface is at −96 m |
+| Tower tops | 39.3 to 40.3 → 72.0 to 74.0 m (uplift 197 m − lowering 163 to 165 m). 10 mm/kyr in the first 164 kyr (residue on the tops stops the surface source; item 5 of "What does not work" below), 173 to 182 mm/kyr from 164 to 328 kyr, then the same rate as the plain |
+| Height above the plain | 40 → 77 to 78 m (164 kyr) → 82 to 84 m (almost reached at 328 kyr, constant afterwards; the small hills 20 → 44 m). Equivalent radius 78 to 79 → 83 m (almost unchanged) |
+| Tower shape | paraboloid hill (slopes 29 to 34°) → cone with slopes of 45 to 47° (the limiting slope of collapse H_c/r_c = 10 m/10 m = 45°). The maximum bedrock slope of 82° is the wall of the foot pits |
+| Foot pits | the surface is at about the plain level (buried in residue; sd up to 90 m); the bedrock surface is at −93 m |
 | Water table | −5 → −7.8 to −9.5 m (outfall discharge 0 m³; the residue soil soaks up the conduit water) |
-| Rock moved by collapse | 33.8 million m³ (15 % of the 226 million m³ dissolved), of which 17.2 million m³ dissolved as talus (5,363 m³ of talus remains). Valve fired in 6.5 million cell updates (750 cells per update on average: the feet and the flow paths) |
+| Rock moved by collapse | 33.8 million m³ (15 % of the 226 million m³ dissolved), of which 17.2 million m³ dissolved as talus (4,993 m³ of talus remains). Valve fired in 6.5 million cell updates (750 cells per update on average: the feet and the flow paths) |
 
 ![Terrain, denudation depth and soil thickness with base level and uplift](figs/maps_base.png)
 ![Sections through tower 1 with base level and uplift](figs/sections_base.png)
@@ -321,8 +322,8 @@ sections through tower 1; measures for each tower). The easternmost column of th
 of the base level.
 
 **What can be read off.** With uplift the towers are not consumed: they survive the million years as
-cones 83 to 85 m high and 81 to 82 m in radius (with the configuration of the previous section the
-height keeps falling to 54–59 m). Dissolution by the recharge under the soil (all of the rain) lowers
+cones 82 to 84 m high and 83 m in radius (with the configuration of the previous section the
+height keeps falling to 57–60 m). Dissolution by the recharge under the soil (all of the rain) lowers
 the plain at 210 mm/kyr, which almost balances the uplift of 200 mm/kyr. The towers change in two
 stages. First, while the plain goes down, their slopes steepen and reach the limiting slope of
 collapse (H_c/r_c = 10 m/10 m, 45°) by 164 kyr; meanwhile the tops are covered by residue and go down
@@ -332,11 +333,12 @@ collapse reaches the tops (by 328 kyr), their feet are cut by the concentrated d
 collapsing while keeping the cone at the limiting slope. The relative height is set by the width of
 the foot (fixed by the infiltration map of the bare rock, which does not change) and the limiting
 slope (radius about 80 m × tan 45°). The towers stay round: the radius of the contours 5 to 30 m above
-the plain is 1.01 to 1.02 times larger along the diagonals than along the axes (towers 1–4; 0.91 to
-0.98 times for the small hills 5 and 6, because on the 10 m grid the bare-rock footprint of a hill
-5 cells in radius is 15 % narrower along the diagonals). They do not become vertical-walled pillars
-like those of Guilin. The wall form is set by `rf_hc` (critical height 10 m = weak rock that fails at a one-cell
-drop), so with the 50 m of massive limestone the walls stand without failing (next subsection).
+the plain is 1.01 to 1.03 times larger along the diagonals than along the axes (towers 1–4; 0.92 to
+1.02 times for the small hills 5 and 6, smaller for the lower contours because on the 10 m grid the
+bare-rock footprint of a hill 5 cells in radius is 15 % narrower along the diagonals). They do not
+become vertical-walled pillars like those of Guilin. The wall form is set by `rf_hc` (critical height
+10 m = weak rock that fails at a one-cell drop), so with the 50 m of massive limestone the walls stand
+without failing (next subsection).
 
 **What does not work.**
 
@@ -358,7 +360,7 @@ drop), so with the 50 m of massive limestone the walls stand without failing (ne
    bedload and suspended load are not enabled here, so 24 m pile up on the plain and the surface
    (−9.5 m) ends below the river (−5 m) (there is no ponding, because the surface water infiltrates
    into the soil and disappears).
-4. **The foot pits are only filled with residue.** The bedrock pits (−96 m) are filled with 90 m of
+4. **The foot pits are only filled with residue.** The bedrock pits (−93 m) are filled with 90 m of
    residue and the surface is at the plain level, but the notches of lateral dissolution (ponding at
    the feet) do not form under the thin steady film (as in the previous section).
 5. **Residue on the tops stops the surface source.** Until collapse reaches the tops, the residue that
@@ -378,10 +380,10 @@ until a one-cell drop of 50 m = 79°); the inputs are shared (`./encflow param_b
 | Item | Value |
 |---|---|
 | Plain | net lowering 9.3 m (almost the same as with rf_hc = 10 m; the uplift of 197 m almost cancels the 206 m lowering of the surface by dissolution). Residue soil 24 m, water table −5 → −7.4 to −9.5 m |
-| Tower tops | 40 → 231 m (uplift 197 m − lowering 6 m). The small hills 20 → 204 m (collapse reaches their tops in the last 164 kyr and starts to cap them) |
-| Height above the plain | 40 → 240 m (linear growth; small hills 213 m). Equivalent radius 78 to 79 m (unchanged) |
-| Tower shape | nearly flat top and walls of 77 to 80° (the limiting slope of collapse atan(H_c/r_c) = atan(50/10) = 79°; maximum bedrock slope 83 to 84°) |
-| Rock moved by collapse | 10.5 million m³ (5 % of the 216 million m³ dissolved; 15 % with rf_hc = 10 m), of which 7.4 million m³ dissolved as talus |
+| Tower tops | 40 → 231 m (uplift 197 m − lowering 6 m). The small hills 20 → 200 m (collapse reaches their tops in the last 164 kyr and starts to cap them) |
+| Height above the plain | 40 → 240 m (linear growth; small hills 209 m). Equivalent radius 78 to 79 m (unchanged) |
+| Tower shape | nearly flat top and walls of 77 to 79° (the limiting slope of collapse atan(H_c/r_c) = atan(50/10) = 79°; maximum bedrock slope 83 to 84°) |
+| Rock moved by collapse | 10.5 million m³ (5 % of the 215 million m³ dissolved; 15 % with rf_hc = 10 m), of which 7.4 million m³ dissolved as talus |
 
 ![Terrain, denudation depth and soil thickness with rf_hc = 50 m](figs/maps_base_hc50.png)
 ![Sections through tower 1 with rf_hc = 50 m](figs/sections_base_hc50.png)
@@ -395,7 +397,7 @@ failing and become pillars 240 m high with 79° walls in a million years (the 10
 Guilin). The stage of the previous section in which collapse makes the towers follow the plain
 disappears (only on the small hills does collapse start to reach the tops in the last 164 kyr), and
 the relative height grows linearly as "uplift − lowering of the tops". The inclination of the walls
-is the limiting slope of collapse atan(H_c/r_c): a model form set by the ratio of H_c to the window
+is the limiting slope of collapse atan(H_c/r_c): a model form set by the ratio of H_c to the disc
 radius (= the cell size of 10 m).
 
 **Caution (a side effect of the model, not of the coefficients).** The tops go down only 6 mm/kyr
@@ -443,7 +445,7 @@ carries it away with the runoff).
 
 ## Starting points for sensitivity experiments
 
-- `rf_hc` (critical height) and `rf_rc` (window): how the walls collapse. A smaller H_c brings on the
+- `rf_hc` (critical height) and `rf_rc` (disc radius): how the walls collapse. A smaller H_c brings on the
   stage in which the walls collapse and retreat sooner.
 - `dissol_ceq`: rate of dissolution. `dissol_fsurf`: rate at which the tower tops go down (how fast the
   relative height grows).

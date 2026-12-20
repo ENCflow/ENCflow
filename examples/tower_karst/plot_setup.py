@@ -182,7 +182,7 @@ def setup():
         (T("塔", "towers"), T("1〜4: 高さ 40 m・半径 90 m\n5・6: 高さ 20 m・半径 60 m(釣鐘形)", "1–4: 40 m high, radius 90 m\n5, 6: 20 m high, radius 60 m (bell-shaped)")),
         (T("土層・浸透", "soil"), T("平野 1 m・40 mm/h、裸岩 0.001 m・1 mm/h\n土層の水は管路層へ 20 mm/h で抜ける\n(吸込穴なし)", "plain 1 m, 40 mm/h; bare rock 0.001 m, 1 mm/h\nsoil water drains to the conduit layer\nat 20 mm/h (no sinks)")),
         (T("溶食", "dissolution"), T("c_eq 300 mg/L(k_d = 1.2×10⁻⁴)\n浸透量 + 裸岩の流出水 × 0.3\n残渣率 0.1、側方溶食(自動配分)", "c_eq 300 mg/L (k_d = 1.2×10⁻⁴)\ninfiltration + 0.3 × runoff on bare rock\nresidue 0.1, lateral dissolution (auto)")),
-        (T("崩落", "collapse"), T("H_c = 10 m、窓 10 m、崖錐 35°\n基岩も崩す(rf_bedrock = 1)", "H_c = 10 m, window 10 m, talus 35°\nbedrock collapses (rf_bedrock = 1)")),
+        (T("崩落", "collapse"), T("H_c = 10 m、円板の半径 10 m、崖錐 35°\n基岩も崩す(rf_bedrock = 1)", "H_c = 10 m, disc radius 10 m, talus 35°\nbedrock collapses (rf_bedrock = 1)")),
         (T("時間", "time"), T("dt 2 s、地形更新 10 分 × morfac 5×10³\n1 日 = 5000 豪雨 = 100 年(年 50 回)\n60 日 = 地形時間 6000 年", "dt 2 s, update every 10 min × morfac 5×10³\n1 day = 5000 storms = 100 years (50 a year)\n60 days = landform time 6000 years")),
     ]
     yv = 0.97

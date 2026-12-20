@@ -8,7 +8,7 @@
   maps.png        初期・最終地形の陰影図、削剥深(対数)、最終の土層厚(岩屑・残渣)
   sections.png    塔 1(左下)の中心を通る x 断面と y 断面の時間発展
   towers.png      各丘の頂高・平野からの比高・裾の半径(z > 平野 + 5 m の等価半径)の時間発展
-  hydrograph.png  Log の S_surf・S_grnd(最初の 3 日と最後の 3 日)
+  hydrograph.png  Log の S_surf・S_grnd(最初の 3 日と最後の 3 日)。主ケース(param.txt)だけ描く
 数表(標準出力): 水収支、溶けた岩の体積の検算、平野・裾・塔の削剥、崩落の台帳と崖錐(Ht)
 
 依存: numpy, matplotlib
@@ -230,8 +230,8 @@ plt.tight_layout()
 plt.savefig("%s/towers%s.png" % (FIGDIR, SUFFIX), dpi=130)
 plt.close()
 
-# ---------------------------------------------------------------- 図: hydrograph
-if rows:
+# ---------------------------------------------------------------- 図: hydrograph(README が載せる主ケースだけ)
+if rows and SUFFIX == "":
     th = np.arange(len(rows), dtype=float)
     ss = np.array([float(r[2]) for r in rows])
     sg = np.array([float(r[3]) for r in rows])
@@ -249,4 +249,4 @@ if rows:
     plt.tight_layout()
     plt.savefig("%s/hydrograph%s.png" % (FIGDIR, SUFFIX), dpi=130)
     plt.close()
-print("%s/maps%s.png, sections, towers, hydrograph written" % (FIGDIR, SUFFIX))
+print("%s/maps%s.png, sections, towers%s written" % (FIGDIR, SUFFIX, ", hydrograph" if rows and SUFFIX == "" else ""))
