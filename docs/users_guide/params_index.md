@@ -212,7 +212,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | f_bsplunge | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_bsres | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_bsvplunge | &list_geomorph | [土砂・地形変化](geomorph.md) |
-| f_channel_advection | &list_channel | [河道の解説](channel_models.md) |
+| f_channel_advection | &list_channel | [河道](channel.md) |
 | f_check_cfl | &list_sysparam | [浅水流計算](swflow.md) |
 | f_creep | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_dam_mode | &list_struct_dam | [構造物](structure.md) |

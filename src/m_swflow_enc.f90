@@ -361,8 +361,9 @@ module m_swflow_enc
     logical :: fwd_restored = .false.         ! 保存状態から fwd を復元したか(restore_state が設定)
     real, allocatable :: fwd(:,:,:)           ! 動的通過幅係数 (1:4, 0:nx, jsh-1:jeh)
     logical :: have_breach = .false.          ! 破堤サイトがあるか(breach_init が設定)
-    integer :: br_diag = 0                    ! 斜めエッジの連動(f_br_diag。0: サイトのエッジだけ、
-                                              !   1: 法線サイトに触れる斜めエッジも同じ実効天端)
+    integer :: br_diag = 1                    ! 斜めエッジの連動(f_br_diag。0: サイトのエッジだけ、
+                                              !   1: 法線サイトに触れる斜めエッジも同じ実効天端。既定。
+                                              !   破堤サイトがあるときだけ breach_init が設定して使う)
     integer :: nbr = 0                        ! 破堤サイト数
     type(t_breach), allocatable :: br(:)      ! サイトリスト(全ランク同一)
     integer, allocatable :: ibr0(:), ibr1(:)  ! (jsh:jeh)
@@ -982,6 +983,14 @@ module m_swflow_enc
       integer, intent(in) :: i, j, in, jn
       logical :: res
     end function
+    ! 2 セルの間に河道の堤防・海岸堤防の仮想壁面が立っているか(submodule m_swflow_enc_adv。
+    ! 移流項の近傍の判定と水平の混合が使う。§134・§187)
+    pure module function vwall_between(g, s, ai, aj, bi, bj) result(res)
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(in) :: s
+      integer, intent(in) :: ai, aj, bi, bj
+      logical :: res
+    end function
     module subroutine breach_init(p, g, s, ch)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
@@ -1519,8 +1528,8 @@ subroutine m_swflow_enc_init(p, g, b, s)
   call init_weights(p, g)
 
   ! 水質の水平の混合(wq_diff。§145)の陽解法の安定条件: 1 ステップでセルの濃度が隣の濃度を
-  ! 行き過ぎない条件 D·Δt·Σ_k(l_k/Δr_k)/(Δx·Δy) <= 1(界面の水深は浅い側、家屋の空隙率と
-  ! 河道の平面積率は小さい側を使うので、どのセルでもこの上限で足りる)。s%cq_diff は
+  ! 行き過ぎない条件 D·Δt·Σ_k(l_k/Δr_k)/(Δx·Δy) <= 1(界面の水深は浅い側、空隙率・平面積率は小さい側。
+  ! 1 を超える通過幅係数(開口の補正)は数えないので、そのリンクのセルでは上限の近くで行き過ぎうる)。s%cq_diff は
   ! namelist 由来で全ランク同一 = par_stop も同時
   if (s%wq_active .and. s%cq_diff > 0.0) then
     block
@@ -5140,8 +5149,8 @@ end function
 !   優先: 堤防有効かつ天端が有効なセルは D = zbank − 河床(σ の満杯
 !   遷移点と堰天端が入力から整合する)。なければ掘り込み深さ分布 g%drw。
 !   河道セル(rw>0)のみ。ため池(rscap>0)とダム捕捉帯は hrs 系の
-!   機構と競合するため σ 非適用(D=0)。河床は init 時点の s%z で
-!   固定(geomorph による河床変動後も D は不変=既知の妥協)
+!   機構と競合するため σ 非適用(D=0)。天端 screst を記録して init 時点の
+!   河床 s%z との差で D を作り、河床変動後は m_swflow_enc_sdep_update が追従させる
 !----------------------------------------------------------------------
 subroutine build_sdep(g, b, s)
   type(t_geoinfo), intent(in) :: g

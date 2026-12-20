@@ -4,7 +4,7 @@
 
 [日本語](../README.md)
 
-This test checks, in 12 configurations, the features that let [water quality](../../../docs/en/users_guide/wq.md) handle
+This test checks, in 15 configurations, the features that let [water quality](../../../docs/en/users_guide/wq.md) handle
 substances concentrated by evaporation (salt and the like) — horizontal mixing `wq_diff`, precipitation and dissolution
 `wq_csat` and `wq_kdis`, the concentration of water entering from the sea `wq_sea_conc` and the map of the initial
 concentration `fn_wq_c0` — and the time-series input `f_evmodel = 5` of [evapotranspiration](../../../docs/en/users_guide/forcing.md#evapotranspiration-list_evap)
@@ -30,15 +30,19 @@ larger than the integral by half a step (evts).
 
 ## Setup
 
-![Setup 1: the six configurations of horizontal mixing and the initial-concentration map](figs/setup.webp)
+![Setup 1: the nine configurations of horizontal mixing and the initial-concentration map](figs/setup.webp)
 
 **Figure 1** Configurations of horizontal mixing and the initial-concentration map. (a) mix: a substance is injected for
 10 s at the centre of still water of 81 × 81 cells. The dashed circle is 3σ at 600 s (theory); the cloud does not reach the
 walls. (b) mixflow: the water sloshes from a step in the depth, and the concentration is 100 mg/L everywhere. (c) mixwall:
 the injection is west of the dry ridge in column 21. (d) mixgv: the porosity of the east half (hatched) is 0.5. (e) mixwd:
 column 13 is a 2 m wide channel (the blue strip in the grey column); the plan-area fraction 0.1 of the cells at both ends is
-the value in A0000 written by the model. (f) c0map: different initial concentrations west and east of the ridge. ★ marks
-point sources; the thin white vertical lines in the sections are cell boundaries.
+the value in A0000 written by the model. (f) c0map: different initial concentrations west and east of the ridge. (g) mixbank:
+column 21 is channel cells (dark blue), and levees (virtual walls; orange lines) with a crest of 2 m stand on the edges of
+both banks. (h) mixsea: the east half (hatched) is computed cells under the sea-side mask, and a seawall with a crest of 2 m
+stands on its edges with column 20. (i) mixplot: bunds 2 m high stand on the edges around paddy plots 1 and 2. The outer ring
+of one cell (dotted) is non-paddy cells holding water. In (g)–(i) the water surface is below the crest, and no water flows
+over the walls. ★ marks point sources; the thin white vertical lines in the sections are cell boundaries.
 
 ![Setup 2: configurations and forcing of precipitation, dissolution, the sea and evapotranspiration](figs/setup_salt.webp)
 
@@ -54,6 +58,7 @@ evapotranspiration repeated twice by the cyclic forcing of 12 h.
 |---|---|
 | Grid | Δx = Δy = 10 m. The domain size depends on the configuration (table below) |
 | Terrain | Flat. mixwall and c0map have a 2 m high ridge in column 21 (`z_ridge.txt`); the land of sea is 1 m high |
+| Virtual walls | All crests are at an elevation of 2 m. mixbank: levees (`bank0`) on both banks of the channel in column 21 (`rw_col21.txt`); mixsea: a seawall (`seawall0`) on the edges adjoining the sea-side mask (columns 21–40; `seaside_east.txt`); mixplot: bunds (`pd_hlev`) around the paddy plots (representation B; `plot_halves.txt`) |
 | Boundaries | Closed domain. Only in sea, the westmost column is sea under the sea mask (`sw_sea.txt`) |
 | Roughness n | 0.03 |
 | Substance | One substance without decay or settling |
@@ -66,15 +71,18 @@ Cell (i, j) is the i-th column from the west and the j-th row from the north (1-
 | mix | Horizontal mixing `wq_diff` | 81 × 81 cells, still water 1 m deep. 1000 g/s for 10 s at the centre (41, 41). D = 0.5 m²/s | 600 s (1 s) | 1 |
 | mixflow | Same (sloshing water) | 40 × 20 cells. The water sloshes from a step of depth 1.2 m (west half) and 0.8 m (east half). Uniform concentration 100 mg/L. D = 5 m²/s | 300 s (0.5 s) | 2 |
 | mixwall | Same (dry ridge) | 40 × 20 cells, water level 1 m. 10 kg at (5, 10) west of the ridge. D = 20 m²/s | 2 h (1 s) | 3 |
-| mixgv | Same (building porosity) | 24 × 12 cells, water level 1 m. Porosity 0.5 in the east half. 10 kg at (4, 6). D = 20 m²/s | 4 h (1 s) | 4 |
-| mixwd | Same (channel width) | 24 × 12 cells, water level 1 m. Column 13 is a 2 m wide subgrid channel. 10 kg at (4, 6). D = 20 m²/s | 12 h (1 s) | 4 |
-| sat | Solubility `wq_csat` (precipitation) | 10 × 10 cells, water 0.5 m deep at 100 g/L evaporating at 2400 mm/day (0.1 m/h). Solubility 300 g/L | 6 h (10 s) | 5 |
-| dis | Instantaneous dissolution | 10 × 10 cells, fresh water 0.2 m. Precipitate at the bottom 100 (west half) and 30 kg/m² (east half). Solubility 300 g/L | 100 s (10 s) | 6 |
-| disk | Dissolution rate `wq_kdis` | dis with k = 8.64 m/day (1e-4 m/s). Probes P1 (3, 5) and P2 (8, 5) | 6000 s (10 s) | 7 |
-| inf | Dissolution by infiltrating water and the cap on the subsurface concentration | 10 × 10 cells, dry ground. Precipitate 100 (west) and 0.5 kg/m² (east). Rain of 36 mm/h for 1 h (a series lowered to 0 over the next minute), bucket-type infiltration (capacity 0.2 m). Wells at (3, 5) and (8, 5) pump 5e-4 m³/s each during 2–3 h (18 mm). R = 2 | 4 h (10 s) | 8 |
-| sea | Concentration of water entering from the sea `wq_sea_conc` | 24 × 8 cells. Tide 0 → 2 m (5 min), 2 m until 15 min, 1.3 m at 20 min. Water entering at 35 g/L | 30 min (0.2 s) | 9 |
-| c0map | Initial-concentration map `fn_wq_c0` | The same box as mixwall (water level 1 m). 100 mg/L west and 300 mg/L east of the ridge. D = 20 m²/s | 600 s (1 s) | 10 |
-| evts | Time series of potential evapotranspiration `f_evmodel = 5` | 10 × 10 cells, water 1 m deep. A triangle 0 → 96 mm/day (0.25 day) → 0 (0.5 day) folded by the cyclic forcing of 12 h | 1 day (60 s) | 11 |
+| mixbank | Same (channel levees) | The box of mixwall made flat, with column 21 as channel cells and levees on both banks. Water level 1 m. 10 kg at (5, 10). D = 20 m²/s | 2 h (1 s) | 4 |
+| mixsea | Same (seawall) | The same flat box. Columns 21–40 are under the sea-side mask, with a seawall on the edges with column 20. Otherwise as mixbank | 2 h (1 s) | 4 |
+| mixplot | Same (paddy bunds) | The same flat box. Plot 1 (columns 2–20) and plot 2 (columns 21–39), rows 2–19. No outlets and no percolation. Otherwise as mixbank | 2 h (1 s) | 4 |
+| mixgv | Same (building porosity) | 24 × 12 cells, water level 1 m. Porosity 0.5 in the east half. 10 kg at (4, 6). D = 20 m²/s | 4 h (1 s) | 5 |
+| mixwd | Same (channel width) | 24 × 12 cells, water level 1 m. Column 13 is a 2 m wide subgrid channel. 10 kg at (4, 6). D = 20 m²/s | 12 h (1 s) | 5 |
+| sat | Solubility `wq_csat` (precipitation) | 10 × 10 cells, water 0.5 m deep at 100 g/L evaporating at 2400 mm/day (0.1 m/h). Solubility 300 g/L | 6 h (10 s) | 6 |
+| dis | Instantaneous dissolution | 10 × 10 cells, fresh water 0.2 m. Precipitate at the bottom 100 (west half) and 30 kg/m² (east half). Solubility 300 g/L | 100 s (10 s) | 7 |
+| disk | Dissolution rate `wq_kdis` | dis with k = 8.64 m/day (1e-4 m/s). Probes P1 (3, 5) and P2 (8, 5) | 6000 s (10 s) | 8 |
+| inf | Dissolution by infiltrating water and the cap on the subsurface concentration | 10 × 10 cells, dry ground. Precipitate 100 (west) and 0.5 kg/m² (east). Rain of 36 mm/h for 1 h (a series lowered to 0 over the next minute), bucket-type infiltration (capacity 0.2 m). Wells at (3, 5) and (8, 5) pump 5e-4 m³/s each during 2–3 h (18 mm). R = 2 | 4 h (10 s) | 9 |
+| sea | Concentration of water entering from the sea `wq_sea_conc` | 24 × 8 cells. Tide 0 → 2 m (5 min), 2 m until 15 min, 1.3 m at 20 min. Water entering at 35 g/L | 30 min (0.2 s) | 10 |
+| c0map | Initial-concentration map `fn_wq_c0` | The same box as mixwall (water level 1 m). 100 mg/L west and 300 mg/L east of the ridge. D = 20 m²/s | 600 s (1 s) | 11 |
+| evts | Time series of potential evapotranspiration `f_evmodel = 5` | 10 × 10 cells, water 1 m deep. A triangle 0 → 96 mm/day (0.25 day) → 0 (0.5 day) folded by the cyclic forcing of 12 h | 1 day (60 s) | 12 |
 
 ## Theory
 
@@ -109,7 +117,9 @@ the walls (3σ = 73 m at 600 s is much smaller than the domain half-width of 405
 ```
 
 The flux is proportional to the concentration difference and is counted with the same value from both cells, so a uniform
-concentration stays uniform even in sloshing water (mixflow), and dry cells pass no substance (mixwall). In cells with
+concentration stays uniform even in sloshing water (mixflow), and dry cells pass no substance (mixwall). The edges of the
+virtual walls — channel levees, seawalls and paddy bunds — pass no mixing either, even during overflow (mixbank, mixsea,
+mixplot; advection counts what the water flowing over the wall carries). In cells with
 building porosity or a channel plan-area fraction, the link area is multiplied by the smaller porosity and the smaller
 plan-area fraction of the two sides (a simplification of ENCflow's own). The mass of a cell is $`C\,a\,h\,A`$ ($`a`$ is the
 fraction of the area open to water), so after a long enough time the concentration is the following value whatever the
@@ -241,8 +251,8 @@ sum counted with the potential evapotranspiration at the end time of each step; 
 
 ## Pass criteria
 
-`Run.sh` runs the 12 configurations serially, and `Check_cases.sh` calls `Check_wqsalt.py` with the arguments of each
-configuration to judge criteria 1–11 below. The map number N is the output number (0 is the start; the times are in
+`Run.sh` runs the 15 configurations serially, and `Check_cases.sh` calls `Check_wqsalt.py` with the arguments of each
+configuration to judge criteria 1–12 below. The map number N is the output number (0 is the start; the times are in
 `FILENUMBER.csv`). Ledger values are columns of `wq.csv`, from the last row unless stated otherwise.
 
 **1. mix: growth of the variance.** The increment $`\Delta`$ from map 1 (200 s) to map 3 (600 s) is computed from moments in
@@ -279,7 +289,19 @@ $`C_0`$ = 100 mg/L.
 \frac{\left|\sum C\,h\,A - I_{\mathrm{point}}\right|}{I_{\mathrm{point}}} \le 10^{-6}
 ```
 
-**4. mixgv and mixwd: mass is conserved across cells of different fractions, and the concentration becomes uniform.** Map 2
+**4. mixbank, mixsea and mixplot: virtual walls pass no mixing.** Map 2 (2 h). Inside is the side enclosed by the wall
+that holds the substance (all rows of columns 1–20 for mixbank and mixsea; plot 1 = columns 2–20 and rows 2–19 for mixplot),
+and outside is every other cell (the channel, the sea side, plot 2 and the outer non-paddy ring).
+
+```math
+\max_{\mathrm{outside}} \left|C\right| = 0,
+\qquad
+\frac{\max_{\mathrm{inside}} C - \min_{\mathrm{inside}} C}{\overline{C}_{\mathrm{inside}}} \le 0.05,
+\qquad
+\frac{\left|\sum C\,h\,A - I_{\mathrm{point}}\right|}{I_{\mathrm{point}}} \le 10^{-6}
+```
+
+**5. mixgv and mixwd: mass is conserved across cells of different fractions, and the concentration becomes uniform.** Map 2
 (mixgv 4 h, mixwd 12 h). $`a`$ is A0000, $`\overline{C}`$ is the mean concentration over all cells, and
 $`C_\infty = I_{\mathrm{point}} / \sum a\,h\,A`$.
 
@@ -295,7 +317,7 @@ $`C_\infty = I_{\mathrm{point}} / \sum a\,h\,A`$.
 \frac{\left|\sum C\,a\,h\,A - I_{\mathrm{point}}\right|}{I_{\mathrm{point}}} \le 10^{-6}
 ```
 
-**5. sat: precipitation by evaporation.** All rows of the ledger (every 10 min). $`m_{\mathrm{f}}`$ is the formula for
+**6. sat: precipitation by evaporation.** All rows of the ledger (every 10 min). $`m_{\mathrm{f}}`$ is the formula for
 $`m(t)`$ above ($`m_0`$ at t = 0, and 0 when $`h_b \le`$ 1 mm). In addition, at least 5 rows must be in the middle of
 precipitation ($`0 < m_{\mathrm{f}} < m_0`$) and at least 3 rows after drying ($`m_{\mathrm{f}} = 0`$).
 
@@ -307,7 +329,7 @@ precipitation ($`0 < m_{\mathrm{f}} < m_0`$) and at least 3 rows after drying ($
 \max_t \frac{\left|P - S - B_{\mathrm{tot}}\right|}{m_0} \le 3\times 10^{-7}
 ```
 
-**6. dis: instantaneous dissolution.** All cells of the west half (columns 1–5) and the east half (columns 6–10) of map 1
+**7. dis: instantaneous dissolution.** All cells of the west half (columns 1–5) and the east half (columns 6–10) of map 1
 (100 s). $`B_{0,\mathrm{W}}`$ is the initial precipitate of the west.
 
 ```math
@@ -318,7 +340,7 @@ precipitation ($`0 < m_{\mathrm{f}} < m_0`$) and at least 3 rows after drying ($
 \frac{\left|m + B_{\mathrm{tot}} - M_0\right|}{M_0} \le 3\times 10^{-7}
 ```
 
-**7. disk: dissolution with a rate.** All records of the probes P1 and P2 (every 200 s; the time is the printed minutes
+**8. disk: dissolution with a rate.** All records of the probes P1 and P2 (every 200 s; the time is the printed minutes
 (5 decimals) rounded to a multiple of 200 s). In addition, at least 3 points must be rising, and in the east, where the
 precipitate runs out, at least 3 points must be at the cap.
 
@@ -326,7 +348,7 @@ precipitate runs out, at least 3 points must be at the cap.
 \max_t \frac{\left|C(t) - \min\left[C_s\left(1 - e^{-k t/h_0}\right),\ B_0/h_0\right]\right|}{C_s} \le 10^{-9}
 ```
 
-**8. inf: dissolution by infiltrating water and the cap on the subsurface concentration.** Map 1 (4 h). $`F`$ is the
+**9. inf: dissolution by infiltrating water and the cap on the subsurface concentration.** Map 1 (4 h). $`F`$ is the
 subsurface storage Hg of the cell (1, 1), which has no well; it is first checked to be within 3 % of the nominal 36 mm. In
 all cells of each half, $`c_{g,\mathrm{f}}`$ is $`c_g^N`$ of the formula above in the well cell and $`m_{\mathrm{in}}`$ in the
 other cells, and $`h_{g,\mathrm{f}}`$ is $`F - D_p`$ in the well cell and $`F`$ in the other cells ($`B`$ is the map B in
@@ -354,7 +376,7 @@ $`T_{\mathrm{gw}}`$ (what infiltrating water dissolves is counted in both).
 \frac{\left|S - T_{\mathrm{gw}}\right|}{T_{\mathrm{gw}}} \le 3\times 10^{-7}
 ```
 
-**9. sea: concentration of water entering from the sea.** The concentration in land cells deeper than 1 cm (columns 2–24) and
+**10. sea: concentration of water entering from the sea.** The concentration in land cells deeper than 1 cm (columns 2–24) and
 in the sea cells (column 1) of maps 1, 2 and 3 (10, 20 and 30 min). The ledger uses all rows (every minute), and the last row
 must show both flood and ebb ($`I_{\mathrm{sea}} > 0`$, $`O_{\mathrm{sea}} > 0.05\,I_{\mathrm{sea}}`$).
 
@@ -364,7 +386,7 @@ must show both flood and ebb ($`I_{\mathrm{sea}} > 0`$, $`O_{\mathrm{sea}} > 0.0
 \frac{\max_t \left|I_{\mathrm{sea}} - O_{\mathrm{sea}} - M_{\mathrm{surface}}\right|}{\max_t I_{\mathrm{sea}}} \le 3\times 10^{-7}
 ```
 
-**10. c0map: the initial-concentration map is kept.** Maps 0, 1 and 2 (0, 300 and 600 s). West is columns 1–20, east is
+**11. c0map: the initial-concentration map is kept.** Maps 0, 1 and 2 (0, 300 and 600 s). West is columns 1–20, east is
 columns 22–40.
 
 ```math
@@ -373,7 +395,7 @@ columns 22–40.
 \left|C_{\mathrm{east}} - 300\right| \le 10^{-5} \times 300\ \mathrm{mg/L}
 ```
 
-**11. evts: cumulative evaporation.** ev_total_m3 ($`V`$) of the rows of `evap.csv` nearest to half and to the end of the
+**12. evts: cumulative evaporation.** ev_total_m3 ($`V`$) of the rows of `evap.csv` nearest to half and to the end of the
 run $`T_{\mathrm{end}}`$ = 1 day, and the last storage height $`S_{\mathrm{end}}`$ of `Log.txt`. $`E_{\mathrm{tot}}`$ = 0.048 m.
 
 ```math
@@ -396,7 +418,8 @@ west well. (e) Ledger of sea. (f) Cumulative evaporation of evts minus the integ
 ![Results 2: values of all criteria and their tolerances](figs/result_check.webp)
 
 **Figure 4** Values of all criteria (dots) and tolerances (grey bars, per row). Open circles are 0, drawn at the left end.
-The row "mixwall: concentration east" (east of the ridge) must be exactly 0.
+The rows "mixwall: concentration east" (east of the ridge) and "mixbank, mixsea, mixplot: concentration outside the
+wall" must be exactly 0.
 
 | Configuration | Judged quantity | Computed | Tolerance | Verdict |
 |---|---|---|---|---|
@@ -404,6 +427,7 @@ The row "mixwall: concentration east" (east of the ridge) must be exactly 0.
 | mix | Covariance increment / theoretical increment, mass of the map, ledger | 2.6e-18, 3.7e-9, 0 | ≤ 1e-5, 1e-6, 1e-12 | Pass |
 | mixflow | Deviation of the concentration (sloshing with depths 0.849–1.212 m) | 0 (3 outputs) | ≤ 1e-5 × 100 mg/L | Pass |
 | mixwall | Concentration east, spread of the concentration west, mass of the map | 0, 0 (uniform at 0.25 mg/L), 1.0e-8 | = 0, ≤ 0.05, ≤ 1e-6 | Pass |
+| mixbank, mixsea, mixplot | Concentration outside the wall, spread of the concentration inside, mass of the map | 0, 0 (uniform at 0.25, 0.25 and 0.292398 mg/L), 1.0e-8, 1.0e-8 and 3.4e-8 | = 0, ≤ 0.05, ≤ 1e-6 | Pass |
 | mixgv | Spread of the concentration, concentration vs injection ÷ volume, ledger, mass of the map | 0, 0.462963 mg/L (6.7e-9), 0, 6.7e-9 | ≤ 1e-5, 1e-5, 1e-12, 1e-6 | Pass |
 | mixwd | Same | 0, 0.359454 mg/L (2.3e-8), 0, 2.3e-8 | Same | Pass |
 | sat | Difference from the formula, closure, precipitation − dissolution − precipitate | 6.7e-9, 6.0e-9, 0 (9 rows in the middle of precipitation, 7 rows after drying) | ≤ 3e-7 | Pass |
@@ -422,6 +446,10 @@ The row "mixwall: concentration east" (east of the ridge) must be exactly 0.
   the others) at the output before the judged map (2 h, 6 h and 1 h, against judged maps at 4 h, 12 h and 2 h). The criteria
   check conservation of mass and the final uniformity; the speed at which the substance crosses the porosity boundary or the
   channel column is not checked.
+- The concentration outside the wall stays 0 in mixbank, mixsea and mixplot, and inside it is already uniform to the
+  single-precision spread (6e-8 or less) at the 1 h output. A computation that does not stop mixing at the wall edges mixes
+  the substance over the whole box in 2 h to a uniform 0.125 mg/L (10 kg ÷ 80000 m³) and fails the first formula of
+  criterion 4 (values checked with an executable without the wall test on the edges).
 - The substance in the water column of sat decreases along $`C_s h_b`$ from 3.33 h, when precipitation starts (Figure 3 (b)).
   The output concentration exceeds the solubility by up to 1.7 % (4.83 h, depth 1.7 cm). This is the size of
   $`e\,\Delta t/h`$, and the formula of the criterion includes it because it uses $`h_b`$ (derived quantity; not judged).
@@ -433,7 +461,7 @@ The row "mixwall: concentration east" (east of the ridge) must be exactly 0.
   (Figure 3 (d)).
 - The rain that soaks in at inf is 36.5 mm. Rain is updated every minute (6 steps) to the value at the end time of that
   step, so the 60 min value of 36 mm/h is used for the steps up to 60 min 50 s, and the update at 61 min makes it 0
-  (36 mm/h × 3650 s = 36.5 mm; no value in the middle of the ramp is used). The first formula of criterion 8 compares with
+  (36 mm/h × 3650 s = 36.5 mm; no value in the middle of the ramp is used). The first formula of criterion 9 compares with
   the nominal 36 mm, so its margin is small (1.4 % against 3 %); the other formulas use the 36.5 mm read from the subsurface
   storage of the cell without a well.
 - In sea, 1010 t of substance enters from the sea and 810 t leaves to the sea, and 200 t remains on land at 30 min
@@ -451,6 +479,8 @@ The row "mixwall: concentration east" (east of the ridge) must be exactly 0.
 - The open fraction of links with porosity or a plan-area fraction (the smaller of the two sides) is a rough simplification;
   what is checked is conservation of mass and the final uniformity. Mixing in cells with a cross-section shape σ is not
   checked.
+- Virtual walls are checked in still water below the crest. A wall during overflow (mixing does not pass; only what the
+  water flowing over it carries moves) and an open breach (not a wall) are not checked.
 - Maps are written in single precision and the ledger `wq.csv` with 8 significant digits, so differences computed from maps
   or the ledger are not visible below about a relative 1e-8.
 - The solubility is one constant; changes with temperature or other ions, reactions between substances and the order of
@@ -471,22 +501,22 @@ The row "mixwall: concentration east" (east of the ridge) must be exactly 0.
 
 ```
 make
-./Run.sh            # serial (12 configurations, about 32 s or less)
+./Run.sh            # serial (15 configurations, about 45 s or less)
 ./Run_MPI.sh 2      # MPI (N ranks; default 2, up to 4)
 python3 Fig.py      # draws Figures 1–4 into figs/ (python3 Fig.py en draws the English versions into en/figs/)
 ```
 
-`Run.sh` runs the 12 configurations (`param_<name>.txt`) in turn (screen output to `Screen.log`) and stops if any of them
-ends abnormally. `Check_cases.sh` then judges criteria 1–11, and PASS means all of them pass. There is no reference.
-`Run_MPI.sh` runs the 12 configurations on N ranks; the 7 configurations with transport across band boundaries (mix,
-mixflow, mixwall, mixgv, mixwd, sea, c0map) are also run on 1 rank with the same executable (`result_<name>_np1`), and
+`Run.sh` runs the 15 configurations (`param_<name>.txt`) in turn (screen output to `Screen.log`) and stops if any of them
+ends abnormally. `Check_cases.sh` then judges criteria 1–12, and PASS means all of them pass. There is no reference.
+`Run_MPI.sh` runs the 15 configurations on N ranks; the 10 configurations with transport across band boundaries (mix,
+mixflow, mixwall, mixbank, mixsea, mixplot, mixgv, mixwd, sea, c0map) are also run on 1 rank with the same executable (`result_<name>_np1`), and
 `Log.txt`, `wq.csv` and the last concentration map `C9998.bil` are compared byte by byte between N ranks and 1 rank. It then
-judges criteria 1–11. `Fig.py` reads the results of Run.sh.
+judges criteria 1–12. `Fig.py` reads the results of Run.sh.
 
 | File | Content |
 |---|---|
-| `param_<name>.txt` | Settings of the 12 configurations |
-| `data_wqsalt/` | Inputs (stepped depth, ridge terrain, precipitate, sea mask, initial concentration, porosity, channel mask and channel width) |
+| `param_<name>.txt` | Settings of the 15 configurations |
+| `data_wqsalt/` | Inputs (stepped depth, ridge terrain, precipitate, sea mask, initial concentration, porosity, channel mask and channel width, sea-side mask, paddy plot numbers) |
 | `make_data.py` | Regenerates `data_wqsalt/` |
 | `Run.sh`, `Run_MPI.sh` | Runs and checks |
 | `Check_cases.sh` | Checks of all configurations (calls `Check_wqsalt.py` with the arguments of each configuration) |
@@ -499,6 +529,7 @@ judges criteria 1–11. `Fig.py` reads the results of Run.sh.
 - [Water quality](../../../docs/en/users_guide/wq.md) — horizontal mixing, concentration by evaporation with precipitation and dissolution, the concentration of water entering from the sea and the initial concentration, transport through groundwater
 - [Water-quality explanation](../../../docs/en/users_guide/wq_models.md) §7 (horizontal mixing) and §8 (concentration by evaporation, precipitation and dissolution)
 - [Evapotranspiration](../../../docs/en/users_guide/forcing.md#evapotranspiration-list_evap), [tide and sea level](../../../docs/en/users_guide/tide.md), [groundwater](../../../docs/en/users_guide/gwflow.md) (well pumping)
+- Virtual walls: [channel levees](../../../docs/en/users_guide/channel.md#levees-virtual-walls), [seawall](../../../docs/en/users_guide/geoinfo.md#seawall), [bunds of paddy plots](../../../docs/en/users_guide/paddy.md#resolved-plots-b)
 - developer.md §145 (design and test results), §30.8 (treatment of sea cells)
 - [test/tracer](../../tracer/en/README.md), [test/wqbound](../../wqbound/en/README.md), [test/saltledger](../../saltledger/en/README.md),
   examples [examples/terminal_lake](../../../examples/terminal_lake/en/README.md) and [examples/irrigation_salt](../../../examples/irrigation_salt/en/README.md)

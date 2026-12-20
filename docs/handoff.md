@@ -113,7 +113,6 @@
 - [00bd](handoff/00bd.md) 例題 retention_basin・detention_infiltration と検定 test/gwmound(遊水地・雨水貯留浸透。2026-12-02。developer.md §162)の残り
 - [00be](handoff/00be.md) 計測の CSV の見出しの、経緯度格子での座標の書式(2026-12-02。developer.md §163)の残り
 - [00bf](handoff/00bf.md) 検証ケースの README を図と数式で書き直す作業(2026-12-04。developer.md §35.19)で見つかったこと
-- [00bg](handoff/00bg.md) 非静水圧の Jacobi(nh_solver = 1)に底面勾配項(f_nh_slope = 1)を重ねると最初のステップで止まる
 - [00bi](handoff/00bi.md) 細粒分の帳簿の利用可能率の変更(2026-12-05。developer.md §84.20)で、f_bedfines を使う例題の再計算が要る
 - [00bj](handoff/00bj.md) 時間中心のフラグ `f_time_center`(2026-12-05。developer.md §166)の残り: 既定を見直すときの材料、警告と回帰ケースの残り、段波、確かめていない組み合わせ
 - [00bk](handoff/00bk.md) 非静水圧の鉛直加速度の移流項 `f_nh_advection`(2026-12-04。developer.md §165.7〜165.9)の残り
@@ -122,6 +121,7 @@
 - [00bn](handoff/00bn.md) リファクタリングの残り(developer.md §167〜§172): 段 1 基準ビルドの移行(手順 (4) とチュートリアルまで済み。残りは例題の回し直し)・段 3 写しの統合(済み。残りは速さと、ほかの写し)・段 4 m_swflow_enc.f90 の整理(済み。残りは写しのまとめ直し)
 - [00bt](handoff/00bt.md) 例題 examples/tsunami_harbor(2026-12-18 作成。港に入る津波の水理実験の流れと地形変化。developer.md §181)の残り
 - [00bu](handoff/00bu.md) 浮遊砂の二次流の輸送 susp_secflow と、急な湾曲での飽和 sec_sat・濃い浮遊砂の上限 susp_cmax(2026-12-19。developer.md §182・§183)の残り
+- [00bw](handoff/00bw.md) Kd 二相分配で、浸透で干上がるセルの粒子態が地下へ入る(2026-12-20。水質の章の点検で発見。developer.md §187.4)
 - [00bv](handoff/00bv.md) 樹木・樹林の抵抗(水害防備林・河道内樹林・海岸林と津波。2026-12-19 合意。docs/vegetation_plan.md)の残り
 - [00by](handoff/00by.md) 乾いた床へ進む前縁が理論解より遅い(8 近傍の ENC。2026-12-20 に例題 breach_forest で見つけた。developer.md §191.5)
 - [00bx](handoff/00bx.md) 段を落ちた先が空のセルへの流量が限界流の 4 割に絞られる(常に空の水位規定セル η = −999 の段落ち。2026-12-20 に例題…

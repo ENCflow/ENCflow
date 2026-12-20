@@ -541,6 +541,7 @@ in Part I of the user's guide.
 | [Formation, overtopping and breach of landslide dams](#uc-landslide-dam) | [Sediment and landform change](geomorph_applications.md#7-formation-and-breach-of-natural-dams) | [debris_dam](../../../examples/debris_dam/en/README.md) |
 | [Effect of sabo facilities (retarding basins, check dams)](#uc-sabo) | [Sediment and landform change](geomorph_applications.md#6-sabo-facilities-sediment-retarding-basins-check-dams) (+ [Structures](structure.md), [Channels](channel.md)) | [ashfall_lahar](../../../examples/ashfall_lahar/en/README.md) |
 | [Reservoir sedimentation and flushing](#uc-reservoir-sediment) | [Sediment and landform change](geomorph.md) + [Prescribed bed motion](bedmotion.md) | [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md)<br>[test/suspend](../../../test/suspend/en/README.md)<br>[test/fluvroute](../../../test/fluvroute/en/README.md) |
+| [Reducing sedimentation with a sediment bypass tunnel](#uc-sediment-bypass) | [Sediment and landform change](geomorph.md) | [sediment_bypass](../../../examples/sediment_bypass/en/README.md) |
 | [Lahars, post-ashfall mudflows](#uc-lahar) | [Sediment and landform change](geomorph_applications.md#4-lahars-volcanic-mudflows) + [Rainfall and weather](forcing.md) | [ashfall_lahar](../../../examples/ashfall_lahar/en/README.md) |
 | [Bedrock erosion by debris flows](#uc-bedrock) | [Sediment and landform change](geomorph.md) | [debris_bedrock](../../../examples/debris_bedrock/en/README.md)<br>[test/dbrock](../../../test/dbrock/en/README.md) |
 | [Plunging and lingering turbid water in reservoirs](#uc-density-current) | Not supported | — |
@@ -586,6 +587,14 @@ in Part I of the user's guide.
 - The delta front is set by the angle of repose and is steeper than observed. Plunging turbid water (density currents)
   and stratification are not represented ([plunging turbid water in reservoirs](#uc-density-current)). Sorting by grain
   size needs mixed sizes f_bedmix.
+
+<a id="uc-sediment-bypass"></a>**Reducing reservoir sedimentation with a sediment bypass tunnel**
+- Represent the diversion weir and the dam by the terrain and the tunnel by a one-cell-wide trench cut outside the valley
+  (floor with soil depth 0), so that water and sediment flow by the same equations. Culverts carry only water. Sediment
+  gathers in the one-cell-wide intake, so check that the fluv_dzmax cap does not fill the intake.
+- Without a roof, flow filling the tunnel (pressurized flow), wall friction and abrasion of the tunnel floor are not
+  represented. The effect changes greatly with the distribution of flood sizes, so compare including floods beyond the
+  tunnel capacity. For how the deposits themselves build up, see [reservoir sedimentation and flushing](#uc-reservoir-sediment).
 
 <a id="uc-lahar"></a>**Lahars, post-ashfall rain-triggered mudflows, snowmelt lahars**
 - A mixture of varying concentration (f_dbed = 1 or 2 with f_dbres = 4 or 1, f_dbwet = 1; f_dbwet = 2 to compute infiltration).
@@ -912,6 +921,7 @@ in Part I of the user's guide.
 | [Eruption columns and ash dispersal](#uc-tephra) | Not supported | — |
 | [Pyroclastic surges (dilute flows)](#uc-pyroclastic-surge) | Not supported | — |
 | [Interaction of lava and water (such as phreatic explosions)](#uc-lava-water) | Not supported | — |
+| [Formation of new islands by submarine volcanoes and their loss to waves](#uc-volcanic-island) | Not supported | — |
 
 **Key points**
 
@@ -957,6 +967,17 @@ in Part I of the user's guide.
 <a id="uc-lava-water"></a>**Interaction of lava and water (such as phreatic explosions)**
 - Not planned. Heat exchange between lava and water is not solved.
 - What can be done now: rain and floods over solidified lava in the same run ([lava flows](#uc-lava)).
+
+<a id="uc-volcanic-island"></a>**Formation of new islands by submarine volcanoes and their loss to waves (islands of pumice and other clastics)**
+- Not planned. There is no supply that deposits clastics from an eruption (submarine eruptions, fallout, pyroclastic flows
+  entering the sea), and waves do not erode steep slopes or cliffs (prescribed bed motion moves z but does not change the
+  erodible soil depth sd).
+- What can be done now: add the island deposits to z and sd in preprocessing (uplift by prescribed bed motion), and estimate
+  how the island is eroded as a beach with wave-driven sediment transport f_wfsed, swash-zone transport f_wfswash, cliff
+  collapse f_rockfall and angle-of-repose collapse f_repose ([longshore transport, beach erosion and recovery](#uc-coastal-sediment)).
+- Limits: the formulas for transport by waves are based on observations of sandy beaches gentler than a slope of 1/30, and the
+  steep slopes of a volcanic island are outside them. Only one representative grain size works with waves, and the fining of
+  pumice by abrasion, floating pumice (pumice rafts) and the consolidation of deposits are not represented.
 
 ## Snow and ice
 

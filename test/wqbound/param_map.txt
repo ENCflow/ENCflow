@@ -1,0 +1,68 @@
+!======================================================================
+! wqbound: param.txt に分布面源(fn_wq_map)を足した構成(developer.md §187.2)
+!   海域マスクの海セルは物質を持たないので、分布面源は海セル(列 38)に入れず、
+!   陸の 296 セルにだけ入る。台帳の閉合と、in_map_g が「陸のセルの数 × 原単位 ×
+!   セル面積 × 時間」に一致することを Check_wqbound.py map が検定する
+!   (地形・流入・点源・出口は param.txt と同じ)
+!======================================================================
+&list_sysparam
+  dt = 0.5
+  t0 = 0
+  tt = 3600
+  dt_disp = 600
+  dt_file = 1800
+  dt_recrd = 300
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_wq = '-'
+  dir_data = 'data_wqbound'
+  dir_result = 'result_map'
+  f_disp_debug = 1          ! 回帰テスト用: S 列を全有効桁で表示
+  f_check_cfl = 1
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0                  ! 乾いた水路から始める(初期質量 0)
+/
+
+&list_geoinfo
+  nx = 40
+  ny = 8
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 地盤高 0.6 m(西端)から東へ 1/667 で下る。北の行ほど高い
+                            !   横勾配(1 行 0.01 m)
+  f_rntype = 0
+  rn0 = 0.03
+  f_masktype = 2            ! 領域マスクを海域マスクから自動生成
+  fn_sw = 'sw.txt'          ! 海域マスク(東端 3 列。海面 0 m)
+/
+
+&list_bound_edge
+  f_bc_n = 1                ! 北の辺: 自由流出(out_edge_g)
+/
+
+&list_bound_inflow
+  inflow_cell(:,1,1) = 1, 4     ! 西の辺の 2 セルから流入
+  inflow_cell(:,2,1) = 1, 5
+  inflow_val(:,1,1) =   0, 0.5  ! (時刻 min, 総流量 m3/s)
+  inflow_val(:,2,1) = 999, 0.5
+/
+
+&list_bound_stage
+  stage_cell(:,1,1) = 30, 8     ! 南の行の排水口(水位規定セル。out_stage_g)
+  stage_eta(1) = -999.0         ! 河床より低い水位 = 完全排水口
+/
+
+&list_wq
+  wq_in_conc(1) = 2.0           ! 区間流入 1 の境界流入濃度 (mg/L。in_edge_g)
+  wq_pt_cell(:,1,1) = 10, 5     ! 点源 (in_point_g)
+  wq_pt_load(1) = 0.1           ! 一定負荷 (g/s)
+  fn_wq_map = 'loadmap.txt'     ! 分布面源: 全域で一様に 50 kg/ha/day (in_map_g)
+/

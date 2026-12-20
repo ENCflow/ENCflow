@@ -35,4 +35,12 @@ write("gv_half.txt", [[1.0 if i < 12 else 0.5 for i in range(24)] for _ in range
 # --- mixwd: 24 × 12 セル。列 13 を幅 2 m のサブグリッド河道にする(河道マスクと河道幅) ---
 write("rw_col.txt", [[1 if i == 12 else 0 for i in range(24)] for _ in range(12)], "%d")
 write("width_col.txt", [[2.0 if i == 12 else 0.0 for i in range(24)] for _ in range(12)], "%.1f")
+# --- mixbank・mixsea・mixplot: 40 × 20 セル(平ら)。仮想壁面で西(列 1〜20)と東を分ける ---
+#   mixbank: 列 21 が河道のセル(両岸の辺に堤防)。mixsea: 列 21〜40 が海側マスク(列 20 との辺に海岸堤防)。
+#   mixplot: 水田の区画番号(西 1 = 列 2〜20・東 2 = 列 21〜39、行 2〜19。区画のセルは領域の最外周に置けない
+#   ので、外周の 1 列・1 行は水田でないセル 0。区画の縁の辺すべてに畦畔が立つ)
+write("rw_col21.txt", [[1 if i == 20 else 0 for i in range(nx)] for _ in range(ny)], "%d")
+write("seaside_east.txt", [[1 if i >= 20 else 0 for i in range(nx)] for _ in range(ny)], "%d")
+write("plot_halves.txt", [[0 if i in (0, nx - 1) or j in (0, ny - 1) else (1 if i < 20 else 2)
+                           for i in range(nx)] for j in range(ny)], "%d")
 print("wrote", sorted(os.listdir(D)))

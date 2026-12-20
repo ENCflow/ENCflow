@@ -458,6 +458,7 @@
 | [天然ダムの形成・越流・決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
 | [砂防施設(遊砂地・砂防堰堤)の効果](#uc-sabo) | [土砂・地形変化](geomorph_applications.md#6-砂防施設遊砂地砂防堰堤)(+[構造物](structure.md)・[河道](channel.md)) | [ashfall_lahar](../../examples/ashfall_lahar/README.md) |
 | [貯水池の堆砂・排砂](#uc-reservoir-sediment) | [土砂・地形変化](geomorph.md)+[規定底面運動](bedmotion.md) | [reservoir_sediment](../../examples/reservoir_sediment/README.md)<br>[test/suspend](../../test/suspend/README.md)<br>[test/fluvroute](../../test/fluvroute/README.md) |
+| [土砂バイパストンネルによる堆砂の軽減](#uc-sediment-bypass) | [土砂・地形変化](geomorph.md) | [sediment_bypass](../../examples/sediment_bypass/README.md) |
 | [火山泥流(ラハール)・降灰後の泥流](#uc-lahar) | [土砂・地形変化](geomorph_applications.md#4-ラハール火山泥流)+[降雨・気象](forcing.md) | [ashfall_lahar](../../examples/ashfall_lahar/README.md) |
 | [土石流による岩盤の侵食](#uc-bedrock) | [土砂・地形変化](geomorph.md) | [debris_bedrock](../../examples/debris_bedrock/README.md)<br>[test/dbrock](../../test/dbrock/README.md) |
 | [貯水池の濁水の潜り込みと長期化](#uc-density-current) | 未対応 | — |
@@ -493,6 +494,12 @@
 - 砂礫は掃流砂 f_fluvial(fluv_route = 1・fluv_stepcap = 1)、シルトは浮遊土砂 f_suspend と f_bedfines、何十年分は morfac。
 - デルタの前面は安息角で決まり観測より急。濁水の潜り込み(密度流)・成層は表さない
   ([貯水池の濁水の潜り込み](#uc-density-current))。粒径による分級は混合粒径 f_bedmix。
+
+<a id="uc-sediment-bypass"></a>**土砂バイパストンネルによる堆砂の軽減**
+- 分派堰とダムは地形、トンネルは谷の外に刻んだ幅 1 セルの溝(底は土層厚 0)で表し、水も土砂も同じ式で流す。カルバートは
+  水しか運ばない。幅 1 セルの呑口に土砂が集まるので、fluv_dzmax の上限で呑口が埋まらないか確かめる。
+- 天井がないので満管・圧力流れ、側壁の摩擦、トンネルの底の摩耗は表さない。効果は出水の大きさの分布で大きく変わるので、
+  トンネルの容量を超える出水を含めて比べる。堆砂の進み方そのものは[貯水池の堆砂・排砂](#uc-reservoir-sediment)。
 
 <a id="uc-lahar"></a>**火山泥流(ラハール)・降灰後の降雨泥流・融雪型泥流**
 - 濃度が変わる混合体(f_dbed = 1・2 と f_dbres = 4 か 1、f_dbwet = 1。浸透を計算するなら f_dbwet = 2)。発生は降灰層
@@ -775,6 +782,7 @@
 | [噴煙柱と降灰の拡散](#uc-tephra) | 未対応 | — |
 | [火砕サージ(希薄な流れ)](#uc-pyroclastic-surge) | 未対応 | — |
 | [溶岩と水の相互作用(水蒸気爆発など)](#uc-lava-water) | 未対応 | — |
+| [海底火山の新島の形成と波による海没](#uc-volcanic-island) | 未対応 | — |
 
 **要点**
 
@@ -813,6 +821,14 @@
 <a id="uc-lava-water"></a>**溶岩と水の相互作用(水蒸気爆発など)**
 - 予定なし。溶岩と水の熱のやりとりは解かない。
 - 今できること: 固化した溶岩の上の雨・洪水は同じ計算で扱える([溶岩流](#uc-lava))。
+
+<a id="uc-volcanic-island"></a>**海底火山の新島の形成と波による海没(軽石などの砕屑物の島)**
+- 予定なし。噴火で砕屑物を積もらせる供給(海底噴火・降下・火砕流の海への流入)と、波が急な斜面や崖を削る作用がない
+  (規定底面運動は z を動かすが、削れる土層厚 sd は変えない)。
+- 今できること: 島の堆積を前処理で z と sd に足し(隆起は規定底面運動)、波浪場の漂砂 f_wfsed・遡上域の輸送 f_wfswash・
+  崩落 f_rockfall・安息角崩落 f_repose で、浜として削られる過程を概算する([沿岸漂砂・浜の侵食と回復](#uc-coastal-sediment))。
+- 限界: 波による輸送の式は勾配 1/30 より緩い砂浜の観測に基づき、急な火山島の斜面はその外。波と組める代表粒径は 1 つで、
+  軽石の摩耗による細粒化・浮く軽石(軽石筏)・堆積物の固結は表さない。
 
 ## 雪氷
 

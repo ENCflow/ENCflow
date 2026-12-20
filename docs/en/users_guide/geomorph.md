@@ -1688,6 +1688,7 @@ the stirring and transport by the coastal wave field are in the
 | Rivers | [meander_cutoff](../../../examples/meander_cutoff/en/README.md) | bedload (bend correction), suspended sediment, ledger of fines, rockfall | cutoff of meander loops and the old channel turning into still water |
 | Rivers | [joganji_flume](../../../examples/joganji_flume/en/README.md) | bedload, mixed grain sizes | comparison with the measurements of the 1/100 movable-bed model of the Joganji River |
 | Rivers | [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) | bedload, suspended sediment, ledger of fines | how 20 years of deposits build up in a reservoir |
+| Rivers | [sediment_bypass](../../../examples/sediment_bypass/en/README.md) | bedload, suspended sediment, ledger of fines | reducing reservoir sedimentation with a sediment bypass tunnel |
 | River mouths and coasts | [delta](../../../examples/delta/en/README.md) | bedload, suspended sediment, ledger of fines, fixation, longshore transport, wave field | the shape of a river-mouth delta, and how the sand/mud ratio, vegetation and waves change it |
 | River mouths and coasts | [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) | bedload, suspended sediment | erosion and deposition around a harbor by a tsunami, compared with flume measurements |
 | Mountain streams | [mountain_valley](../../../examples/mountain_valley/en/README.md) | weathering, uplift, creep, bedload, bedrock incision | the soil on the slopes of an uplifting V-shaped valley and the incision of its stream |

@@ -9,17 +9,20 @@ through its three paths to the outside — sea cells of the sea mask, open edges
 checks that a water-level cell acts as "outside water" for transported substances: mass that flows into it leaves the
 model instead of piling up, and water that flows back carries the boundary concentration. It further checks that the
 inflow concentration and the boundary concentration of water-level cells enter in the first step of a run and in the first
-step after a restart, and that a saved and restarted run agrees with the straight run, including a configuration whose
-stage is given as a time series. The ledger columns and the closure formula are in the
+step after a restart, that a saved and restarted run agrees with the straight run, including a configuration whose stage
+is given as a time series, and that a distributed load does not enter sea cells, since sea cells hold no substance. The
+ledger columns and the closure formula are in the
 [water quality](../../../docs/en/users_guide/wq.md) chapter (Output and monitoring), and the treatment of water-level
 cells is in the "water-level cells" section of the
 [boundary conditions](../../../docs/en/users_guide/boundary.md) chapter.
 
-In both configurations the ledger closes on every row within 3e-8 of the inputs (the rounding size of the 8 significant
-digits printed in the ledger). In the reverse-flow configuration the concentration never exceeds the initial 1 mg/L,
-and the cell next to the water-level cell reaches the boundary concentration of 0.5 mg/L after the reverse flow. The mass
-entering through the inflow equals the sum over all steps including the first. The state of a saved and restarted run is
-bit-identical to the straight run, including the reverse-flow configuration restarted while its stage is rising.
+In all three configurations the ledger closes on every row within 3e-8 of the inputs (the rounding size of the 8
+significant digits printed in the ledger). In the reverse-flow configuration the concentration never exceeds the initial
+1 mg/L, and the cell next to the water-level cell reaches the boundary concentration of 0.5 mg/L after the reverse flow.
+The mass entering through the inflow equals the sum over all steps including the first. The state of a saved and
+restarted run is bit-identical to the straight run, including the reverse-flow configuration restarted while its stage
+is rising. In the configuration with a distributed load, the mass entering through the distributed load equals that of
+the land cells, leaving out the sea cells.
 
 **Contents**
 
@@ -65,11 +68,16 @@ run straight for 3600 s, and saved at 1800 s (`f_state_save = 1`) and continued 
 param_rev.txt is also used for the restart criterion (6): it is run straight for 5400 s, and saved at 3900 s, while the
 stage is rising (stage 0.083 m; 0 m at the start), and continued to 5400 s.
 
+The criterion for the distributed load (8) uses param_map.txt. It adds a distributed load to param.txt (`fn_wq_map`: every
+cell of `data_wqbound/loadmap.txt` is 50 kg/ha/day); the layout, inflow, point source, outlets and duration are those of
+param.txt.
+
 | Configuration | What it checks | Criteria |
 |---|---|---|
 | param.txt | the ledger counts all mass leaving through the three paths; each path is active; the inflow mass is the sum over all steps | regression, 1, 2, 6, 7 |
 | param_rev.txt | mass that left into the water-level cell does not come back; reverse flow brings water at the boundary concentration; a restart while the stage is changing agrees with the straight run | 1, 3, 4, 5, 6 |
 | Time-series copy | with time-series boundary concentrations too, the inflow mass is the sum over all steps and a restart agrees with the straight run | 6, 7 |
+| param_map.txt | the distributed load does not enter sea cells and only the land cells receive it; the ledger closes | 1, 8 |
 
 ## Theory
 
@@ -120,6 +128,19 @@ remaining 287 steps to 861 mg/L, so the expected value is:
 ```math
 I_{\mathrm{edge}} = Q\,\Delta t \sum_{n=0}^{N-1} C_{\mathrm{in}}(n\,\Delta t) = 0.5 \times 0.5 \times (13826 + 861) = 3671.75\ \mathrm{g}
 ```
+
+**Distributed load and sea cells.** Sea cells of the sea mask hold no substance, so the distributed load is not put into
+them (as with the concentration in precipitation and surface buildup; developer.md §30.8 and §187.2). The expected mass
+entering through the distributed load is the sum of the unit loads of the land cells (sea mask value 0) times the unit
+conversion, the cell area and the duration. In param_map.txt the land cells are 37 columns × 8 rows = 296 cells, each at
+50 kg/ha/day.
+
+```math
+I_{\mathrm{map}} = \sum_{i \in \mathrm{land}} q_i\,u\,A\,T = 296 \times 50 \times \frac{1000}{10^4 \times 86400} \times 100 \times 3600 = 6166.67\ \mathrm{g}
+```
+
+Putting the load into the sea cells too (the 8 cells of column 38) would give 6333.33 g for 304 cells, and the ledger
+would not close either: the extra mass is counted as an input but never as stock.
 
 **A water-level cell is outside water.** A water-level cell overwrites its depth with the prescribed stage. To make it
 outside water for transported substances too, every step resets the column mass of the water-level cell $`s`$ to the
@@ -179,12 +200,13 @@ to the straight run (developer.md §7.4 and §30.11).
 | $`C_b`$ | boundary concentration of the water-level cell (`wq_stage_conc`) | mg/L |
 | $`Q`$, $`C_{\mathrm{in}}`$ | inflow discharge and boundary inflow concentration | m³/s, mg/L |
 | $`L`$ | load of the point source | g/s |
+| $`I_{\mathrm{map}}`$, $`q_i`$, $`u`$ | cumulative mass entering through the distributed load, unit load of a cell, conversion from kg/ha/day to g/s/m² $`1000/(10^4 \times 86400)`$ | g, kg/ha/day, — |
 | $`T`$, $`\Delta t`$ | duration and time step | s |
 | $`N`$ | number of steps $`T/\Delta t`$ | — |
 
 ## Pass criteria
 
-`Check_wqbound.py` judges criteria 1 to 5 and 7, and `restart_check.sh` judges criterion 6. Every ledger column is the
+`Check_wqbound.py` judges criteria 1 to 5, 7 and 8, and `restart_check.sh` judges criterion 6. Every ledger column is the
 value in `wq.csv`.
 
 **Regression** (param.txt). `result/Log.txt` and `result/wq.csv` are compared with the reference (`Compare_ref.sh`,
@@ -192,10 +214,10 @@ ULP = 0). A byte-identical file passes. Otherwise the numbers are compared one b
 printed digit is allowed. All columns are compared, including column 4 of Log.txt (the Runge percentage). If param.txt
 differs from reference/param.txt, the comparison is reported as impossible.
 
-**1. The ledger closes** (both configurations, every row of wq.csv). The sums run over the 8 input columns (`in_point_g`,
-`in_area_g`, `in_map_g`, `in_rain_g`, `in_gwc_g`, `in_bldup_g`, `in_edge_g`, `in_stage_g`), the 5 outflow and removal
-columns (`decay_g`, `to_gwc_g`, `out_sea_g`, `out_edge_g`, `out_stage_g`) and the 5 mass columns (`mass_surface_g`,
-`mass_gw_g`, `mass_pool_g`, `mass_dam_g`, `mass_rs_g`).
+**1. The ledger closes** (param.txt, param_rev.txt and param_map.txt, every row of wq.csv). The sums run over the 8 input
+columns (`in_point_g`, `in_area_g`, `in_map_g`, `in_rain_g`, `in_gwc_g`, `in_bldup_g`, `in_edge_g`, `in_stage_g`), the 5
+outflow and removal columns (`decay_g`, `to_gwc_g`, `out_sea_g`, `out_edge_g`, `out_stage_g`) and the 5 mass columns
+(`mass_surface_g`, `mass_gw_g`, `mass_pool_g`, `mass_dam_g`, `mass_rs_g`).
 
 ```math
 \frac{\left| M(0) + \sum_k I_k(t) - \sum_k O_k(t) - M(t) \right|}{\max\left(M(0) + \sum_k I_k(t),\ 1\ \mathrm{g}\right)} \le 10^{-6}
@@ -248,6 +270,17 @@ The expected values are 3600 g for param.txt and 3671.75 g for the time-series c
 clean water, the value would fall short of the expectation by $`Q\,C_{\mathrm{in}}(0)\,\Delta t`$ (0.5 g, relative
 1.4e-4, in param.txt), which criterion 7 catches.
 
+**8. The mass entering through the distributed load equals that of the land cells** (param_map.txt, last row). The land
+cells are the cells with value 0 in `data_wqbound/sw.txt`, and the unit loads are read from `data_wqbound/loadmap.txt`.
+
+```math
+\frac{\left| I_{\mathrm{map}} - \sum_{i \in \mathrm{land}} q_i\,u\,A\,T \right|}{\sum_{i \in \mathrm{land}} q_i\,u\,A\,T} \le 10^{-6}
+```
+
+The expected value is 6166.67 g (Theory). If the distributed load also entered the 8 sea cells, the value would be
+6333.33 g (relative 2.7e-2), which criterion 8 catches (the extra mass is never counted as stock, so the ledger would also
+fail to close by 1.6e-2, which criterion 1 catches too).
+
 ## Results
 
 ![Results: ledger time series and closure residual, concentration in the reverse flow](figs/wqbound.webp)
@@ -273,12 +306,16 @@ cell west of the water-level cell (i = 29). The grey bar at the end is the toler
 | 6. Three state files at the end | param.txt, time-series copy (3600 s), param_rev.txt (5400 s) | byte-identical | byte-identical | pass |
 | 7. Inflow mass in_edge_g | param.txt | 3600.0 g (relative difference 0) | 3600 g ± relative 1e-6 | pass |
 | 7. Inflow mass in_edge_g | time-series copy | 3671.75 g (relative difference 0) | 3671.75 g ± relative 1e-6 | pass |
+| 1. Relative closure residual (largest of 13 rows) | param_map.txt | 1.5e-8 | ≤ 1e-6 | pass |
+| 8. Distributed-load mass in_map_g | param_map.txt | 6166.67 g (relative difference 5e-9) | 6166.67 g ± relative 1e-6 | pass |
 
 - At the end of param.txt the budget is: inputs 3960.0 g = outflows 1751.8 g (sea 765.1, north edge 364.9, water-level
   cell 621.7) + surface 2208.2 g. Outflow through the north edge starts within the first 5 min (1.2 g), into the
   water-level cell between 20 and 25 min, and into the sea cells between 30 and 35 min. From 45 min the surface mass stays
   nearly constant at 2208 to 2222 g.
 - The drain of param.txt is always dry, so nothing comes back from it: `in_stage_g` is 0.
+- At the end of param_map.txt the budget is: inputs 10126.7 g (point source 360.0, inflow 3600.0, distributed load
+  6166.7) = outflows 6011.6 g (sea 2899.0, north edge 1877.2, water-level cell 1235.4) + surface 4115.0 g.
 - In the time-series copy water keeps entering from the water-level cell at its stage of 0.6 m, so `in_stage_g` is 80906 g
   and `out_stage_g` is 0. The surface mass at 3600 s is 6760.6 g.
 - In param_rev.txt, the 1850.1 g of `out_stage_g` at 60 min consists of 50 g from the first step, which resets the column
@@ -316,35 +353,41 @@ cell west of the water-level cell (i = 29). The grey bar at the end is the toler
   water-level cell is also outside water (with clean boundary water), but this test does not check them.
 - Other paths such as groundwater and withdrawals are not used. Mass carried by structures and withdrawals is checked in
   [test/wqstruct](../../wqstruct/en/README.md).
+- The distributed load of param_map.txt has the same value in every cell. Criterion 8 looks at the sum, so it cannot catch
+  a misreading of individual cells of the map (such as swapped rows and columns). That a point or area source on a sea cell
+  stops the run at start-up is not part of Run.sh (developer.md §187.2).
 
 ## How to run
 
 ```
 make
-./Run.sh            # serial (about 17 s)
+./Run.sh            # serial (about 28 s)
 ./Run_MPI.sh 2      # MPI (param.txt and criteria 6 and 7; N ranks, default 2)
 python3 Fig.py      # draw Figures 1 and 2 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ```
 
 Run.sh compares Log.txt and wq.csv of param.txt with the reference (regression) and applies criteria 1, 2 and 7 with
-`Check_wqbound.py`. It then runs param_rev.txt and applies criteria 1, 3, 4 and 5. Finally `restart_check.sh` runs
+`Check_wqbound.py`. It then runs param_rev.txt and applies criteria 1, 3, 4 and 5, and param_map.txt and applies criteria 1
+and 8. Finally `restart_check.sh` runs
 param.txt, the time-series copy and param_rev.txt straight and with a restart for criterion 6, and criterion 7 is applied
 to the straight run of the time-series copy. Run_MPI.sh runs param.txt on N ranks, compares Log.txt and wq.csv with the
 serial reference at ULP = 0 and applies criteria 1, 2 and 7, and then applies criterion 6 (param.txt and the time-series
-copy) and criterion 7 of the time-series copy on the same N ranks. It does not run param_rev.txt, a one-row channel that
-cannot be split into bands for two or more ranks.
+copy), criterion 7 of the time-series copy and criteria 1 and 8 of param_map.txt on the same N ranks. It does not run
+param_rev.txt, a one-row channel that cannot be split into bands for two or more ranks.
 
 | File | Contents |
 |---|---|
 | `param.txt` | configuration with the three paths (compared with the regression reference) |
 | `param_rev.txt` | reverse-flow configuration |
+| `param_map.txt` | configuration with a distributed load |
 | `data_wqbound/z.txt`, `sw.txt` | ground level and sea mask (columns 38 to 40) |
+| `data_wqbound/loadmap.txt` | unit loads of the distributed load (50 kg/ha/day in every cell) |
 | `Run.sh`, `Run_MPI.sh` | runs, regression and criteria |
 | `restart_check.sh` | criterion 6 (makes a copy of each configuration, runs the straight and restarted runs and compares the saved states; `--no-rev` leaves out param_rev.txt) |
-| `Check_wqbound.py` | criteria (`closure` for 1, `paths` for 2, `reverse` for 3 to 5, `inflow` and `inflow_series` for 7) |
+| `Check_wqbound.py` | criteria (`closure` for 1, `paths` for 2, `reverse` for 3 to 5, `inflow` and `inflow_series` for 7, `map` for 8) |
 | `Fig.py` | Figures 1 and 2 |
 | `reference/` | regression reference (param.txt, Log.txt, wq.csv) |
-| `result/`, `result_rev/` | results (ledger wq.csv, concentration C and depth H maps) |
+| `result/`, `result_rev/`, `result_map/` | results (ledger wq.csv, concentration C and depth H maps) |
 | `result_in_*/`, `result_ser_*/`, `result_rev_*/`, `save_in_*/`, `save_ser_*/`, `save_rev_*/` | results and saved states of criterion 6 (`in` is param.txt, `ser` the time-series copy and `rev` param_rev.txt; `_all` is the straight run, `_rt1` the run to the saved time (1800 s; 3900 s for `rev`), `_rt2` the restarted run, and `save_*_rt` the saves of those two) |
 
 ## Related documents
@@ -354,8 +397,8 @@ cannot be split into bands for two or more ranks.
   substances
 - [Advection schemes](../../../docs/en/users_guide/advection.md) §7 — face concentration of scalar transport
 - [Suspend and restart](../../../docs/en/users_guide/restart.md) — restarts and agreement with an uninterrupted run
-- developer.md §30.8 (sea cells), §30.9 (ledger of exchanges with the outside, and water-level cells) and §30.11 (filling the
-  boundary concentrations at the start of a run too)
+- developer.md §30.8 (sea cells), §30.9 (ledger of exchanges with the outside, and water-level cells), §30.11 (filling the
+  boundary concentrations at the start of a run too) and §187.2 (no loads on sea cells)
 - [test/wqstruct](../../wqstruct/en/README.md), [test/wqsalt](../../wqsalt/en/README.md),
   [test/tracer](../../tracer/en/README.md)
 
