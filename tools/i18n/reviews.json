@@ -4334,56 +4334,56 @@
     {
       "source": "examples/stone_forest/README.md",
       "target": "examples/stone_forest/en/README.md",
-      "source_sha256": "bef855f768a9d5877cba4657efd6fcf6286b0815d502bf4826d5de2217e7bcff",
-      "target_sha256": "2f10f54133729a0e010999dc152209452152bec021fe9267054076c5f72fe147",
-      "reviewer": "Claude (AI assistant; compared the Japanese source and the English mirror after the rf_iso recompute)",
+      "source_sha256": "52b175c94dd9c6ecd78a58c19d5e944316ae0f6f945fda6bbfdd8997ab771c81",
+      "target_sha256": "eaecf92021fb6524811e929a39b8df1b0a0a49cc565a80b4ef14d145e8b8cf1d",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/stone_forest/figs/maps.png",
       "target": "examples/stone_forest/en/figs/maps.png",
-      "source_sha256": "a4999479e7d06d6e33778feafa6cee939f106379f54f2ab38efb137712158500",
-      "target_sha256": "1d5fb31276606e3a34bfc76d191739068b843e6c5bd35a217f6c2d5676d1ad9f",
-      "reviewer": "Claude (AI assistant; viewed both images after redrawing them)",
+      "source_sha256": "046ddf0c4b5cf8713bfcc6f56fdecbd5b61c8c685640930a705a9610731fbdda",
+      "target_sha256": "461fc253fc473f58c62dd932803a9e86033cceb775fd680a3c979eac9fe7107a",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/stone_forest/figs/mechanism.png",
       "target": "examples/stone_forest/en/figs/mechanism.png",
-      "source_sha256": "9882e9c39750ad12b833de2e4ff4e9ad5ccd3d3950b1c44289dff59a33a46401",
-      "target_sha256": "053de47a958338e03433bc54f9ccc6d02695ece75d37c69afe98b639fec3fcde",
-      "reviewer": "Claude (AI assistant; viewed both images after redrawing them)",
+      "source_sha256": "0a3644b5f2a755d4f87a3268376b4f38d70c6ad675581627bf5d8437adf77931",
+      "target_sha256": "72e6852f41fbed9a412876ec31d1f604f12a40c07b01fd2dea218c321c5988a7",
+      "reviewer": "Claude (AI assistant; regenerated both with plot_setup.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/stone_forest/figs/sections.png",
       "target": "examples/stone_forest/en/figs/sections.png",
-      "source_sha256": "c96057ef8d58c03d2e017cddd3515d3acc62844f94c24d75debcf8bb85274ab3",
-      "target_sha256": "9f6ee9fb469473008ac5ae4458245f224b1c2d8f21f106f019134d3dcb12af8a",
-      "reviewer": "Claude (AI assistant; viewed both images after redrawing them)",
+      "source_sha256": "6e91ec04018e2096272611c33d9f770f3fb9dd6ba192ac5df5ef3be6f14a7ce7",
+      "target_sha256": "f12ab556ce4f600f9c34535ec3081f5b4657d3a15d076526c789096cf1dbedc4",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/stone_forest/figs/setup.png",
       "target": "examples/stone_forest/en/figs/setup.png",
-      "source_sha256": "28c9938e47417a65810fcee9c9abd3f6df5ff43c6a2e3d80615d07f5420514f1",
-      "target_sha256": "3c01271c831de89cdc750b4085b65ca49316490c443b3764a28d7a84c1342648",
-      "reviewer": "Claude (AI assistant; viewed both images after redrawing them)",
+      "source_sha256": "23c941680aebdb4911e1bd15593808558407d48dc250f368e8575d2f68b1db19",
+      "target_sha256": "c17e9bb6a8ce0298aea9bbb275f1c768b7e92c8320f2de74d8a6a6c5c9b99eac",
+      "reviewer": "Claude (AI assistant; regenerated both with plot_setup.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/stone_forest/figs/stats.png",
       "target": "examples/stone_forest/en/figs/stats.png",
-      "source_sha256": "0858217073878b5c1c18b09e2e005e228b90056d1f51351170b153e2f52bda88",
-      "target_sha256": "3af18443fdc59158a043b11cf6e2fe84d131982868e5fefae665119fb12f44cc",
-      "reviewer": "Claude (AI assistant; viewed both images after redrawing them)",
+      "source_sha256": "f5683c89ed3ad22ccdbd2b8b29a5f5782ae7f33c3238a06f0bddcc51f4b1d825",
+      "target_sha256": "968afcf4adce32175f64175381668a50888589b1a8b860e667a413a802ea2754",
+      "reviewer": "Claude (AI assistant; regenerated both from the same results with plot_results.py and compared them)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/stratovolcano/README.md",

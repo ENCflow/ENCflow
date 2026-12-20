@@ -116,7 +116,7 @@ dx = float(p["lx"]) / int(p["nx"])
 morfac = float(p["morfac"])
 fres = float(p.get("dissol_fres", 0.0))
 hc = float(p.get("rf_hc", 0.0))
-nwin = max(1, int(np.ceil(float(p.get("rf_rc", 0.0)) / dx - 1.0e-6)))   # 窓の半幅のセル数(init_rockfall。rf_iso = 1)
+nwin = max(1, int(np.ceil(float(p.get("rf_rc", 0.0)) / dx - 1.0e-6)))   # 円板の半径のセル数(init_rockfall)
 joints = np.loadtxt(p["fn_dissol"])
 jmask = joints > 1.0
 times = file_times(res)
@@ -177,11 +177,11 @@ print("  最終の壁の段差(縦横の隣のセルとの差の最大): 地表 
 print("  節理セルの削剥 中央値 %.2f m / 非節理セル %.2f m(比 %.1f)"
       % (np.median((z0 - zf)[jmask]), np.median((z0 - zf)[~jmask]),
          np.median((z0 - zf)[jmask]) / max(np.median((z0 - zf)[~jmask]), 1e-9)))
-print("== 節理のセルからの距離ごと(最終。距離 = 最も近い節理のセルまでのセル数。崩落の窓は ± %d セル)" % nwin)
+print("== 節理のセルからの距離ごと(最終。距離 = 最も近い節理のセルまでのセル数。崩落の円板の半径は %d セル)" % nwin)
 jdist = joint_distance(jmask, nwin + 1)
 for k in range(nwin + 2):
     m = jdist == k
-    lab = "%d セル(節理)" % k if k == 0 else ("%d セル" % k if k <= nwin else "%d セル以上(窓の外)" % k)
+    lab = "%d セル(節理)" % k if k == 0 else ("%d セル" % k if k <= nwin else "%d セル以上(円板の外)" % k)
     print("  %s: %d セル、地表の低下 中央値 %.2f m、地表 z %.2f m、土層 %.2f m"
           % (lab, m.sum(), np.median((z0 - zf)[m]), np.median(zf[m]), np.median(sdf[m])))
 

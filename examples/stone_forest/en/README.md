@@ -45,7 +45,7 @@ and the angle of the walls.
 |---|---|---|
 | Dissolution concentrates along joints | Map of the soluble fraction (joint lines 6, else 1) | `fn_dissol = 'joints.txt'` |
 | Dissolution below the soil | Diffuse dissolution proportional to infiltration (c_eq = 300 mg/L) | `f_dissol`, `dissol_src = 1` |
-| Collapse of the pillar walls | Rockfall and talus (bedrock mode; critical height 8 m, 2-cell window) | `f_rockfall`, `rf_bedrock`, `rf_hc`, `rf_rc` |
+| Collapse of the pillar walls | Rockfall and talus (bedrock mode; critical height 8 m, disc of radius 4 m) | `f_rockfall`, `rf_bedrock`, `rf_hc`, `rf_rc` |
 | Fallen debris dissolves in the clefts | Talus dissolution (a cell carrying talus dissolves the talus first) | (automatic) |
 | Stripping of the soil | **Not represented** (the soil rides on the surface lowered by dissolution and sinks into the clefts) | — |
 
@@ -60,8 +60,8 @@ soaks in. Middle: the state after 5 kyr computed from the dissolution formula al
 w = k_d·f_sol·F·morfac (k_d = 1.2×10⁻⁴, F = infiltration = rain). The bedrock surface lowers by
 0.24 m/kyr in cells of fraction 1 and by 1.44 m/kyr in joint cells, the surface by 0.9 times that, and the
 soil thickens by the residue (0.1 times). Right: one cleft enlarged, showing the rule by which the part of
-H_w, the largest drop to the cells of the window (wall cell ± 2 cells; the drop to a cell farther than
-r_c = 4 m is multiplied by r_c/distance), above H_c = 8 m collapses into talus in the cleft and
+H_w, the largest drop to the cells and circle points of the disc (radius r_c = 4 m from the wall cell),
+above H_c = 8 m collapses into talus in the cleft and
 dissolution takes the talus first (amounts illustrative). The soil on the wall falls with it, counts as
 talus and dissolves as talus (a simplification: the talus material is not distinguished).
 (c) Rules and values. Collapse is judged on the drop of the surface z. The cleft in the surface deepens at
@@ -92,7 +92,7 @@ same values as the table below).
 | Soil and infiltration | Soil 1 m (sy 0.2), Green-Ampt 40 mm/h (all rain infiltrates, no runoff). The soil water leaks to the conduit layer at 20 mm/h |
 | Rain | The annual mean rain 2000 mm/yr = 0.228 mm/h given steadily (quasi-steady forcing) |
 | Dissolution | c_eq = 300 mg/L, ρ_r = 2500 → k_d = 1.2×10⁻⁴, proportional to infiltration, residue fraction 0.1 |
-| Collapse | rf_hc = 8 m, rf_rc = 4 m (2-cell window), talus repose 35°, relax 0.5, bedrock mode, cap 0.5 m per edge and update |
+| Collapse | rf_hc = 8 m, rf_rc = 4 m (disc of radius 2 cells), talus repose 35°, relax 0.5, bedrock mode, cap 0.5 m per edge and update |
 | Time | dt = 10 s, landform update every 10 min × morfac 1.2×10⁵. 60 days = 19.7 kyr of landform time. Output every 10 days. About 15 minutes (4 threads) |
 
 ## How to run
@@ -132,14 +132,14 @@ Tables (`plot_results.py`; landform time 19,713 years):
 
 | Item | Value |
 |---|---|
-| Dissolved rock (ledger) | 410 941 m³ (of which 118 042 m³ = 29 % dissolved as talus) |
-| Rock moved by collapse (ledger; bulk) | 125 717 m³. Final talus 3 m³ (it dissolves away) |
+| Dissolved rock (ledger) | 410 941 m³ (of which 117 032 m³ = 28 % dissolved as talus) |
+| Rock moved by collapse (ledger; bulk) | 123 159 m³. Final talus 1 m³ (it dissolves away) |
 | Loss of surface volume | Σ(z₀ − z)Δx² = 369 847 m³ = dissolution × (1 − 0.1) (all digits agree) |
-| Plateau (median of non-joint cells) | 30.0 → 22.5 m (380 mm/kyr; dissolution alone gives 0.9 × 240 = 216 mm/kyr, the rest is collapse of the pillar edges) |
-| Denudation of joint cells / non-joint cells | 15.4 m / 7.5 m (ratio 2.1; smaller than the prescribed ratio 6 because collapse fills the clefts) |
+| Plateau (median of non-joint cells) | 30.0 → 22.7 m (370 mm/kyr; dissolution alone gives 0.9 × 240 = 216 mm/kyr, the rest is collapse of the pillar edges) |
+| Denudation of joint cells / non-joint cells | 15.2 m / 7.3 m (ratio 2.1; smaller than the prescribed ratio 6 because collapse fills the clefts) |
 | Cleft depth (bedrock surface) | 0 → 7.9 m (6.6 kyr) → 10.0 m (9.9 kyr) → 11.7 m (20 kyr) |
-| Cleft depth (surface) | 7.1 m (6.6 kyr) → 8.6 m (9.9 kyr) → 7.8 m (20 kyr) |
-| Lowering of the surface by distance from the joint cells (20 kyr) | joints 15.4 m, 1 cell 8.5 m, 2 cells 7.1 m, 3 cells or more (outside the collapse window; 18 % of the non-joint cells) 4.3 m |
+| Cleft depth (surface) | 7.1 m (6.6 kyr) → 8.6 m (9.9 kyr) → 7.9 m (20 kyr) |
+| Lowering of the surface by distance from the joint cells (20 kyr) | joints 15.2 m, 1 cell 8.1 m, 2 cells 6.4 m, 3 cells or more (outside the collapse disc; 18 % of the non-joint cells) 4.3 m |
 | Number of pillars | 180 (constant after 6.6 kyr) |
 | Wall step (largest difference to an axis neighbour) | surface 8.0 m (76°), bedrock surface 11.9 m (80°) |
 
@@ -148,19 +148,19 @@ Tables (`plot_results.py`; landform time 19,713 years):
   8 m and the plateau is split into 180 pillars.
 - **Collapse holds the cleft depth in the surface at H_c (after 10 kyr)**: once the cleft walls
   (both sides of the one-cell-wide clefts) exceed the critical height of 8 m they collapse, the
-  debris dissolves in the clefts (29 % of all dissolution is talus) and its residue stays there.
-  **The cleft depth in the surface levels off around H_c, from 8.6 m at 9.9 kyr to 7.8 m at
+  debris dissolves in the clefts (28 % of all dissolution is talus) and its residue stays there.
+  **The cleft depth in the surface levels off around H_c, from 8.6 m at 9.9 kyr to 7.9 m at
   20 kyr**, and the clefts and the pillar edges go down together (sections). The bedrock of the
   joint cells keeps dissolving below the soil and residue gathered in the clefts (3.8 m at
   20 kyr), so the cleft in the bedrock surface is deeper by that amount and deepens slowly after
   10 kyr, at about 0.2 m/kyr (10.0 → 11.7 m).
 - **The middle of the pillar tops stays high**: the two edge cells of a pillar, whose collapse
-  window (± 2 cells = r_c) reaches the cleft, collapse so as to keep their drop to the cleft
-  within H_c and go down with the cleft (surface lowering of 8.5 m and 7.1 m at 20 kyr). The
-  middle of the pillar, outside the window (3 cells or more from the cleft), lowers by
+  disc (radius 2 cells = r_c) reaches the cleft, collapse so as to keep their drop to the cleft
+  within H_c and go down with the cleft (surface lowering of 8.1 m and 6.4 m at 20 kyr). The
+  middle of the pillar, outside the disc (3 cells or more from the cleft), lowers by
   dissolution alone (4.3 m = 0.24 m/kyr × 0.9 × 19.7 kyr) and keeps its soil (1.5 m: the initial
   1 m and the residue), so the pillars become stepped, their middle about 4 m above the edges
-  (sections; narrow pillars lie inside the window up to their middle and are lower).
+  (sections; narrow pillars lie inside the disc up to their middle and are lower).
 - **Wall angle**: the largest step between neighbouring cells of the surface is 8.0 m, the
   limit atan(8/2) = 76° on a 2 m grid where collapse allows a step up to H_c. Collapse is judged
   on the drop of the surface z, so as soil gathers in a cleft the bedrock wall grows taller by
@@ -179,10 +179,12 @@ Tables (`plot_results.py`; landform time 19,713 years):
 - **The clefts are one cell wide**: the joints were given one cell wide, so the clefts start 2 m
   wide and widen by collapse. Real cleft widths follow the opening of the joints and the lateral
   spread of dissolution.
-- **The step on the pillar tops is the width of the collapse window**: the width of the step by
+- **The step on the pillar tops is set by the radius of the collapse disc**: the width of the step by
   which the middle of a pillar stays above its edges (the two edge cells) is set by the radius
-  r_c = 4 m of the window that measures the free-face height. It does not represent the shape of
-  real pillar tops.
+  r_c = 4 m of the disc that measures the free-face height. It does not represent the shape of
+  real pillar tops. If the measure is the window (`rf_iso = 1`, which looks as far as the corner
+  cells beyond r_c), the two edge cells read deep parts of the cleft floor (such as where clefts
+  cross) diagonally, and their lowering at 20 kyr is 0.4 to 0.7 m larger (8.5 m and 7.1 m).
 - **The coefficients are not calibrated**: the multiplier 6 is a provisional value expressing
   that joint zones dissolve faster. The 20 kyr of this example is short against the formation time
   of stone forests (hundreds of kyr); it is set to show the levelling-off of the cleft depth in the
@@ -191,7 +193,7 @@ Tables (`plot_results.py`; landform time 19,713 years):
 ## Starting points for sensitivity experiments
 
 - `FSOL_JOINT` (joint multiplier) and `SPACING_X/Y` (pillar width) in `make_terrain.py`: how fast the clefts deepen and how thick the pillars are.
-- `rf_hc` (critical height): upper limit of the cleft depth in the surface (the pillar height). `rf_rc`: width of the pillar edges that go down with the cleft (window half-width ⌈r_c/Δx⌉ cells; 0 means only the step to the neighbouring cell).
+- `rf_hc` (critical height): upper limit of the cleft depth in the surface (the pillar height). `rf_rc`: width of the pillar edges that go down with the cleft (disc radius ⌈r_c/Δx⌉ cells; 0 means only the step to the neighbouring cell).
 - `dissol_fres` (residue fraction): how much residue fills the clefts. With 0 the clefts no longer fill by the dissolution of the talus.
 - `tt_c` and `morfac`: landform time (more than 10 kyr to see the levelling-off of the cleft depth in the surface).
 
