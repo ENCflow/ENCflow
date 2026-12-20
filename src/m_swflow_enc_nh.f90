@@ -20,7 +20,7 @@
 !     掛けるだけなので新しい速い波を生まず CFL は変わらない。
 !   - NH セル: x>0・sw=0・h ≥ nh_hmin・gv=1・幅河道外・σ 非適用。
 !     NH エッジ: 両セルが NH かつ 堤防壁・海岸堤防の壁・skip8 でない(壁の辺は
-!     momentum が流速・流量を上書きするので補正しない。§185.1)。マスク外は
+!     momentum が流速・流量を上書きするので補正しない。§186.1)。マスク外は
 !     φ = 0(Dirichlet)で補正しない(静水圧に退化)。
 !   - ソルバ: 1 Jacobi(二重バッファ・毎掃引 halo 交換・残差最大の
 !     allreduce)、2 CG(対称形 (1/β)φ + Lφ = Da*。内積は行部分和 →
@@ -441,7 +441,7 @@ module subroutine nh_project(p, g, s, sx)
 
   ! --- 3. NH エッジ(基準セル jsh..jeh の k=1..4。両セルが NH、壁でない) ---
   !   壁 = 河道の堤防(bank_edge)と海岸堤防(swall_edge)の辺。momentum(bank_wall・seawall_wall)が
-  !   流速・流量を上書きした辺に φ の差で流量を足すと、閉じた壁を水が越える(§185.1)
+  !   流速・流量を上書きした辺に φ の差で流量を足すと、閉じた壁を水が越える(§186.1)
   !$omp parallel do schedule(static) private(i, j, k, in, jn, ie, je) &
   !$omp   default(none) shared(dcp, nh_mod, geo, g, chn, s)
   do j = dcp%jsh, dcp%jeh

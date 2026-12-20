@@ -70,6 +70,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [meander_cutoff/](meander_cutoff/) | 蛇行ループが出水で陸を越える流れや河岸の後退だけで短絡し、旧河道が滞水域になって埋まり始める過程を見る | 同上 + 崩落土塊 f_rockfall、区間流入の時系列 |
 | [delta/](delta/) | 給砂河川が海盆に作る河口デルタ。砂泥比・出水と植生・波・潮汐を一つずつ加え、型ごとに要る機構と形の違いを見る | 容量給砂 fluv_bcfeed、浮遊泥 f_bedfines、定着 f_fixation、沿岸漂砂 fn_wave、波浪場 fn_wavefield、潮位 fn_tide |
 | [reservoir_sediment/](reservoir_sediment/) | ダム貯水池の 20 年の堆砂(デルタの前進・容量の減り方)と、ゲートを開けた排砂・毎年の排砂で保てる容量を見る | 掃流砂 f_fluvial(fluv_route・fluv_stepcap)+ 浮遊土砂 f_suspend・f_bedfines、安息角崩落 f_repose、地形の時間の倍率 morfac、規定底面運動のゲート fn_bedmotion、保存と再開 f_state_restore = 2 |
+| [sediment_bypass/](sediment_bypass/) | 土砂バイパストンネルで池の堆砂がどれだけ減るかを、トンネルの容量を超える大出水の有無で比べる | 掃流砂 f_fluvial + 浮遊土砂 f_suspend・f_bedfines、分派堰とトンネル(地形の溝)、地形の時間の倍率 morfac、流量と給砂の時系列 fn_inflow_val・fn_inflow_qb |
 | [badland/](badland/) | 台地と急崖への降雨で谷が刻まれるバッドランドの形成。谷の自己形成と谷間隔の選択則、鋭い稜線の発達を見る | 乾式斜面侵食 f_splash(spl_lc・spl_zbase) |
 | [badland_storm/](badland_storm/) | 浸透能が低く豪雨時だけ表面流が現れる崖で、乾式侵食が止まるか、ガリー網に変わるかを見る(badland の対照) | f_splash + f_wash・f_suspend、Green-Ampt、降雨時系列 |
 | [badland_round/](badland_round/) | 稜線が丸い膨潤粘土型のバッドランド。下刻とクリープの比が決める長さ尺度より低い丘からドーム状になることを見る | f_splash + f_creep(+ spl_strata)、Green-Ampt |
@@ -119,6 +120,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 潮汐 → 塩水くさびの遡上 → 河床からの浸透 → 岸の地盤の塩水化(河口堰で遮断): [estuary_barrage/](estuary_barrage/)。
 - 給砂 → 河口砂州 → 分岐 → ローブ → 植生の定着・波の沿岸漂砂・潮汐でデルタの形が変わる: [delta/](delta/)。
 - 出水の土砂 → 貯水池のデルタの前進と容量の減少 → ゲートで水位を下げた排砂 → 下流への土砂(水位の下げ方・出水の大きさ・池の幅、毎年の排砂で保てる容量): [reservoir_sediment/](reservoir_sediment/)。
+- 出水 → 分派堰で取り込み → 土砂バイパストンネル → ダムの下流へ(池の堆砂が減る。トンネルの容量を超える大出水では堰を越えた水が池にデルタを作る。堰より上流の河床の上昇は減らない): [sediment_bypass/](sediment_bypass/)。
 - 降雨 → 下水道(管路)→ 噴出・排水: [sewer_hybrid/](sewer_hybrid/)。
 - 川の氾濫 → 街路の浸水 → 地下街の出入口の階段から流入 → 駅の階段を流れ落ちて最も低いホームにたまる・斜路から地下駐車場へ(止水板で止まり、1 か所の欠けで入る): [underground_mall/](underground_mall/)。
 - 豪雨 + 高潮 → 吐口の閉鎖 → 下水道を通った水の噴出 → 低地の浸水(地下水位が高いと増え、雨が先だと長引く。機場で減る): [coastal_compound_flood/](coastal_compound_flood/)。

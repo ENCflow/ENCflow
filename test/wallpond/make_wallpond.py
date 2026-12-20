@@ -11,7 +11,7 @@
 (developer.md §134)。海岸堤防の仮想壁も同じに扱い、開口の動的な振り替えでは壁の向こうを塞がっていると数える
 (§134.9)。この検定は、同じ河道で堤内地を「乾いている」と「水平な地盤に静かに湛水している」の 2 通りにして、
 河道の水位が一致することを確かめる(Check_wallpond.py)。非静水圧補正の射影も、河道の堤防と海岸堤防の壁の辺を
-補正しない(NH エッジから外す。§185.1)ので、短い波の構成 nh で、池の水位が変わらないことと、帯の水位が壁の向こうの
+補正しない(NH エッジから外す。§186.1)ので、短い波の構成 nh で、池の水位が変わらないことと、帯の水位が壁の向こうの
 乾湿によらないことを確かめる。
 
 形(nh を除き、Δx = 100 m、勾配 1/1000、粗度 0.03、河道の両側に幅 300 m の堤内地、3 時間):
@@ -56,7 +56,7 @@ CASES += [("ax2_sdry", "ax2", "sdry", "o4"), ("ax2_swet", "ax2", "swet", "o4"),
 # 斜めの 2 セルの帯(§134.10)
 CASES += [("ob2_dry", "ob2", "dry", "o4"), ("ob2_wet", "ob2", "wet", "o4")]
 SEAWALL0 = Z0 + CREST + 5.0        # 海岸堤防の天端(絶対標高。どの地盤より高い)
-# 非静水圧補正の短い波(nh。§185.1): 格子・帯と陸のセル数、帯の水深と山、池の水深、天端(絶対標高)、粗度、時間
+# 非静水圧補正の短い波(nh。§186.1): 格子・帯と陸のセル数、帯の水深と山、池の水深、天端(絶対標高)、粗度、時間
 NH_DX, NH_NX, NH_NCH, NH_NFP = 1.0, 60, 2, 5
 NH_H, NH_A, NH_X0, NH_W = 1.0, 0.3, 15.0, 2.0
 NH_HP, NH_CREST, NH_RN = 0.5, 5.0, 0.01
@@ -341,7 +341,7 @@ def gen_case_nh(name, var, opt):
         f.write(f"geo nh\nvar {var}\nhp {NH_HP}\nnx {nx}\nny {ny}\n")
     sch, don, bend, lat, cap = OPTS[opt]
     with open(f"p_{name}.txt", "w") as f:
-        f.write(PARAM.format(name=name, ref="§185.1", dt=f"{NH_DT}", tt=NH_TT, dtf=NH_DT_FILE, sch=sch, don=don,
+        f.write(PARAM.format(name=name, ref="§186.1", dt=f"{NH_DT}", tt=NH_TT, dtf=NH_DT_FILE, sch=sch, don=don,
                              bend=bend, lat=lat, cap=cap, enc_extra="  f_nonhydrostatic = 1\n",
                              chan_fn="  fn_channel = '-'\n" if walls else "", nx=nx, ny=ny, dx=NH_DX, rw=geo_extra,
                              channel=channel, bounds=""))

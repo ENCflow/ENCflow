@@ -140,7 +140,7 @@ non-hydrostatic potential $`\phi`$ of the cells on the two sides of the edge
 ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2, §3). The momentum equation overwrites
 the velocity and discharge of a wall edge (0 for a closed wall), so adding the difference in $`\phi`$ to that edge too
 would carry water across a closed wall. ENCflow removes the wall edges of channel levees and seawalls from the edges of
-the non-hydrostatic correction (NH edges) and does not correct them (developer.md §185.1). On the pond side the right-hand
+the non-hydrostatic correction (NH edges) and does not correct them (developer.md §186.1). On the pond side the right-hand
 side of the projection (the divergence of the hydrostatic predicted acceleration) is 0, so $`\phi`$ stays 0 and the pond
 stays still. The equation for $`\phi`$ on the strip side is also the same as when the far side of the wall is dry.
 
@@ -311,7 +311,7 @@ boundaries cross the channel and the levees).
 - [Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) §4.3 — the blocking ratio of the dynamic reassignment of openings (seawalls)
 - [Geographic information](../../../docs/en/users_guide/geoinfo.md) — seawalls (`seawall0`, `fn_seawall`)
 - [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §4 — where the non-hydrostatic equations are solved (wall edges are not corrected)
-- developer.md §134 (not counting the cells behind a virtual wall face), §134.4 (verification and the fine grid), §134.6 (limits), §134.9 (seawalls), §134.10 (the merge judgment of the lateral-face rule), §185.1 (removing seawall edges from the NH edges of the non-hydrostatic correction)
+- developer.md §134 (not counting the cells behind a virtual wall face), §134.4 (verification and the fine grid), §134.6 (limits), §134.9 (seawalls), §134.10 (the merge judgment of the lateral-face rule), §186.1 (removing seawall edges from the NH edges of the non-hydrostatic correction)
 - [test/wetbank](../../wetbank/en/README.md) (deceleration by wet banks), [test/sliver](../../sliver/en/README.md) (subgrid channel cells of extremely narrow width)
 
 ## References
