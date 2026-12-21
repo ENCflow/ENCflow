@@ -431,52 +431,8 @@ tries to use up the water of a cell within one step (a time step that is too lar
 structure, and so on; developer.md §94).
 
 **A front advancing over a dry bed, and a drop into an empty cell (limits of accuracy).** In the following two cases
-the flux comes out smaller than theory (the test setups and numbers are in developer.md §191.5, §191.6 and §194).
-
-- A front advancing over a dry bed lags behind the theoretical solution. In a dam break over a horizontal,
-  frictionless dry bed (1 cm grid, time step 0.002 s, a reservoir 0.2 m deep), the front after 1 s (the tip with a
-  depth of 1 mm or more) is at 1.66 m against 2.50 m of Ritter's solution, and a finer grid or time step does not
-  change it. The front takes the form of a bore and does not become thinner and faster toward the tip as in theory
-  (Figure 4 (a)). The main cause is that a diagonal edge reaching out to the front hardly receives the part of the
-  momentum that advection carries in through the lateral faces of its control volume, and accelerates only about
-  half as much as an axis edge (Figure 4 (b);
-  [The lag of a flood front advancing over dry ground](front_lag.md#4-the-front-in-encflow-computations)). The lag
-  along the grid axes is about twice that at 45° to the grid, and a cylinder of water spreads as a square
-  ([test/dryfront](../../../test/dryfront/en/README.md)). Setting the weight of the diagonal edges `p_diagratio` to 0
-  (4 neighbours) brings it to 2.23 m, but with a time step of 0.0005 s it reaches only 2.06 m: with 4 neighbours,
-  too, the lag does not vanish as the time step is reduced (developer.md §194.11). Lowering the threshold depth of
-  movement `dd` to 1e-5 m moves the front (the tip with a depth of 1e-5 m or more) to 1.86 m, but the theoretical
-  position at the same depth (2.77 m) also moves forward, so the ratio to the theory stays at 2/3.
-  - Among the edges with only one of their two cells below `dd` (the front edges), `f_front_velocity = 1` takes
-    those where the water of the wet cell is heading to the dry side, and starts their velocity from the velocity of
-    the wet cell projected onto the edge direction, instead of the edge velocity of the previous step and the
-    advection term (a simplification of ENCflow's own; usable with advection schemes 2 and 3 and the dynamic wave,
-    and not with `f_dry_head_cap = 2`, kept to reproduce earlier versions). The water is taken to be heading to the
-    dry side when the projection points to the dry side and is faster than the edge velocity, and the neighbour that
-    the velocity of the wet cell points to (of the 8 directions, the one with the largest inner product with the
-    velocity) is dry (Figure 4 (c)). Edges where the water of the cell is not heading to a dry place, such as the
-    edges to a dry bank beside a flow along a channel, are determined as with `= 0`, so the lag of a front spreading
-    sideways to the flow remains. In the same computation the front after 1 s reaches 2.00 m, and the difference of
-    the front radius of the cylinder of water between directions goes from 20 % to 4.5 % of the distance travelled.
-    The front still lags: the velocity of a newly wetted cell is about half that of the edge flowing into it, its
-    downstream edge being still dry, and a step remains at the tip (Figure 4 (a)). The lag shrinks as the time step
-    is reduced (2.24 m at 0.001 s and 2.43 m at 0.0005 s), and does not shrink when the grid is refined at the same
-    Courant number. On a bed with friction the difference is smaller (1.40 m against 1.33 m with Manning's
-    n = 0.03).
-  - The lag shows in the results for a front that advances by inertia, before friction takes effect. In a flood at
-    laboratory scale (the example [breach_forest](../../../examples/breach_forest/en/README.md)) the tip arrives late
-    and spreads narrowly. In the examples of a levee-breach flood and a tsunami inundation at field scale, where
-    friction takes effect, the extent and the arrival times of the inundation are nearly the same whatever
-    `f_front_velocity`. The measure of which applies and the differences in the examples are in
-    [The lag of a flood front advancing over dry ground](front_lag.md).
-- When the cell below a drop is empty, the flux over the drop is about 40 % of the critical flow. The edge depth is
-  the average of the depths of the two cells (capped by the upwind depth), so at an edge to an empty cell it is half
-  the upwind depth (Figure 4 (d)). Once water collects in the cell below the drop, its depth enters the average even
-  though its surface is lower than the ground above the drop, and the flux returns to the critical flow.
-  `f_hcap_upwind = 2`, which takes the upwind depth as the edge depth, passes the critical flow, but it also makes
-  flood waves faster and sharper ([advection schemes](advection.md#5-properties-and-choice)). For the caution about
-  placing always-empty prescribed-level cells on ground lower than their surroundings, see
-  [boundary conditions](boundary.md#prescribed-water-level-cells-list_bound_stage).
+the flux comes out smaller than theory (Figure 4; the test setups and numbers are in developer.md §191.5, §191.6 and
+§194).
 
 ![A front advancing over a dry bed, and a drop into an empty cell](../../figs/encgrid_front_en.svg)
 
@@ -487,6 +443,29 @@ horizontal, frictionless dry bed (computed values; the channel along the grid ax
 shape of the control volume see [advection schemes](advection.md#42-control-volume-and-faces) §4.2). (c) Front edges
 whose velocity `f_front_velocity = 1` replaces, and edges to a bank that it does not replace (schematic). (d) Cell
 below a drop and the edge depth (side view; schematic; the ratios are from the test in developer.md §191.6).
+
+- A front advancing over a dry bed lags behind the theoretical solution and advances as a bore. In a dam break over a
+  frictionless dry bed the front advances only about two thirds as far as in theory, and a finer grid or time step
+  does not change this (Figure 4 (a)). This is because a diagonal edge reaching out to the front hardly receives the
+  momentum coming in through the lateral faces of its control volume, and accelerates only about half as much as an
+  axis edge (Figure 4 (b)). The lag is larger along the grid axes, and a cylinder of water spreads as a square. It
+  shows in the results for a front advancing by inertia at laboratory scale, and hardly at all in floods and
+  inundations at field scale, where friction takes effect
+  ([The lag of a flood front advancing over dry ground](front_lag.md)).
+- `f_front_velocity = 1` starts the velocity of a front edge (an edge with only one of its two cells below `dd`) from
+  the velocity of the wet cell projected onto the edge direction, without the advection term. It does so only when
+  the projection points to the dry side and is faster than the edge velocity, and the neighbour that the velocity of
+  the cell points to (of the 8 directions, the one with the largest inner product with the velocity) is dry
+  (Figure 4 (c); a simplification of ENCflow's own; used with advection schemes 2 and 3 and the dynamic wave, and not
+  with `f_dry_head_cap = 2`). The lag and its dependence on direction become smaller, but a step remains at the tip
+  and the front still lags (Figure 4 (a); the lag shrinks with a smaller time step), and a front spreading sideways
+  to the flow, such as water spreading to the bank beside a channel, behaves as with `= 0`.
+- When the cell below a drop is empty, the flux over the drop is about 40 % of the critical flow. This is because the
+  edge depth (the average of the depths of the two cells) is half the upwind depth; once water collects below the
+  drop, the flux returns to the critical flow (Figure 4 (d)). `f_hcap_upwind = 2` passes the critical flow, but it
+  also makes flood waves faster and sharper ([advection schemes](advection.md#5-properties-and-choice)). For the
+  caution about placing always-empty prescribed-level cells on ground lower than their surroundings, see
+  [boundary conditions](boundary.md#prescribed-water-level-cells-list_bound_stage).
 
 ## 6. Time integration and the adaptive Runge-Kutta scheme
 
