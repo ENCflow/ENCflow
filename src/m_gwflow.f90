@@ -30,7 +30,8 @@ module m_gwflow
   !     (実装の契約は m_gwflow_bucket のヘッダを参照)
   !   - 土層厚 g%sd を要するモデルを選んだときは、モデル init より前に
   !     m_geoinfo_require_sd で帯配列を要求する(developer.md §16)
-  ! 呼び出し順: swflow(流れ)→ gwflow(水収支)→ geomorph(地形)
+  ! 呼び出し順: swflow(流れ)→ gwflow の鉛直の段 → 水質の雨の物質と浸透の同伴(m_wq_infil)
+  !           → gwflow の側方の段(水収支)→ geomorph(地形)。§30.13
   ! ====================================================================
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo, m_geoinfo_require_sd
@@ -419,7 +420,8 @@ end subroutine
 ! 地下水を計算する: 鉛直(セル内)の段(run_step から毎ステップ呼ばれる)
 !   凍土の係数の更新 → 鉛直浸透モデル(s%h から s%hg へ。浸透量を s%fxg に記録)。
 !   側方(近傍結合)の段 m_gwflow_calc_lat と対で、m_main が鉛直 → 側方の順に呼ぶ
-!   (この実行順序が結合仕様)。冒頭の return 判定は全ランクで同一(collective 安全)
+!   (間に水質の m_wq_infil が浸透の同伴を済ませる。この実行順序が結合仕様。§30.13)。
+!   冒頭の return 判定は全ランクで同一(collective 安全)
 !----------------------------------------------------------------------
 subroutine m_gwflow_calc_vert(gw, p, g, s, mt, it)
   type(t_gwflow), intent(inout) :: gw

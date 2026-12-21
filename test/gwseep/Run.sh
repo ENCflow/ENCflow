@@ -2,13 +2,15 @@
 # gwseep: 逐次実行 + 回帰テスト(水質 W3 = 浸透→地下側方→湧出。§30.5)
 #   ./Run.sh [-u]
 # 回帰(Log.txt + wq.csv)に加えて reference 非依存の検定を行う:
-#   台帳の閉合(to_gw − seep = mass_gw、総質量保存)と
+#   台帳の閉合(to_gw − seep = mass_gw、総質量保存)、
+#   地表の濃度が初期の 100 mg/L のまま(R = 1。§30.13)と
 #   wq_rg=1e12 の完全不動化(param_rg.txt → result_rg)
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt wq.csv"
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
 python3 Check_gwseep.py closure result/wq.csv || exit 1
+python3 Check_gwseep.py conc result || exit 1
 
 rm -rf result_rg
 ./encflow param_rg.txt > Screen_rg.log 2>&1 || { echo "ERROR: param_rg run failed" >&2; exit 1; }

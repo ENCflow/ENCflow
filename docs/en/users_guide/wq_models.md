@@ -149,6 +149,10 @@ $`f_x`$ of the groundwater model carries the column mass at the same rate
 \qquad c_g \mathrel{+}= -\Delta c_q\,g_v\,w
 ```
 
+The accompanying infiltration comes before the lateral groundwater flow, and the substance of the rain
+of the step reaches the surface before that. The concentration that the lateral flow and the seepage
+carry includes both the water that soaked in during the step and its substance ([§11](#11-changes-that-altered-results-for-comparing-with-earlier-versions)).
+
 **Underground transport and seepage (automatic with f_gwlateral = 1).** The
 mass flux, the upwind volumetric concentration times the lateral
 groundwater flux $`q`$, is carried together with the water, and the
@@ -336,7 +340,8 @@ room up to saturation allows and carries it to the subsurface mass pool.
 ```
 
 $`f_x`$ is the infiltration of the step and $`C_{inf}`$ the concentration of the infiltrating
-water (the surface water before the infiltration; 0 for rain soaking into dry ground).
+water (the surface water before the infiltration; the substance of the rain reaches the surface before
+the infiltration, so rain soaking into dry ground has the concentration of the rain; [§11](#11-changes-that-altered-results-for-comparing-with-earlier-versions)).
 Underground, the concentration that moves with the water (lateral flow, seepage and well
 pumping; §4) is $`\min(c_g/h_g,\ C_s)`$ (the part above the solubility, left when evaporation
 removed water only, stays in the soil).
@@ -418,6 +423,7 @@ is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-21 | The substance of the rain (`wq_rain_conc`, `wq_rain_series`) reaches the surface before the infiltration, and the accompanying infiltration comes before the lateral groundwater flow (§4, §8) | Runs that use a rain concentration with the accompanying infiltration (`f_wq_infil = 1`), and runs that use the accompanying infiltration with lateral groundwater flow (`f_gwlateral = 1`). Before, the substance of the rain was added after the infiltration: one step of the rain's substance was left on the dry surface after the rain stopped (1.39 g in test/evapdry), and while it rained the surface concentration was higher than the concentration of the rain. The lateral flow did not carry the substance that soaked in during the step, and the concentration of the seeping water was slightly off (in test/gwwidth, up to 4.5e-3 off the rain concentration of 1 mg/L; now 0) | §30.13 |
 | 2026-12-17 | The segment-inflow concentration (`wq_in_conc`, `wq_in_series`) enters from the first step of a run, and in the first step after a restart the segment-inflow concentration and the boundary concentration of water-level cells take the value at the saved time (§1) | Runs that use the segment-inflow concentration, and runs restarted with the boundary concentration of water-level cells given as a time series (`wq_stage_series`). Before, clean water entered through the segment inflows in the first step of a run and in the first step after a restart, and a time-series boundary concentration took the value at the start time in the first step after a restart (in param.txt of test/wqbound, `in_edge_g` was 3599.5 g, 0.5 g short; saving at 1800 s and restarting left the surface mass at 3600 s 0.31 g below the straight run) | §30.11 |
 | 2026-11-04 | Structures and withdrawals (pumps, culverts and diversions, sinks of internal sources, pumps drawing from ponds and from the conduit layer, well pumping) carry the same fraction of the substance as of the water they take, at the concentration of the intake cell (§6; [transfer by structures and withdrawals in the chapter](wq.md#transfer-by-structures-and-withdrawals)) | Runs that combine water quality with structures or withdrawals. Before, only the water moved and the substance stayed on the intake side (the intake cell and the groundwater of the well cell became more concentrated, and clean water went to the destination; in the 1 mg/L compartments of test/wqstruct, the intake cell of an out-of-domain pump reached 9.6 mg/L and the groundwater of the well cell 2.44 mg/L) | §30.10 |
 | 2026-10-22 | The substance of the initial concentration (`wq_c0`, `fn_wq_c0`) is not placed in sea cells, and sea cells are left out of the first-order decay and of the sum of the current surface mass (`mass_surface_g`) (water entering the land from the sea is clean; [how loads are given in the chapter](wq.md#how-loads-are-given-superposable)) | Runs that combine an initial concentration with a sea mask. Before, the substance in sea cells was not reduced by transport, and water entering the land from the sea kept carrying the substance at a constant concentration (in test/tide with `wq_c0 = 100` added, the initial mass was 2.205e6 g for 441 cells including the sea cells; now 2.1e6 g for the land cells only) | §30.8 |

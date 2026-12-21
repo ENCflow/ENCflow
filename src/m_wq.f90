@@ -20,7 +20,10 @@ module m_wq
   !           swflow_enc の置き直し(§30.9)に渡す
   !   浸透:   f_wq_infil=1(既定)で浸透水に濃度同伴し、地下質量プール
   !           s%cg へ移す。gwflow の鉛直交換が s%fxg に浸透量を記録し、
-  !           本モジュールが読んでゼロ戻しする契約。0 で地表に残留
+  !           本モジュールが読んでゼロ戻しする契約。読むのは m_wq_infil
+  !           (run_step が地下水の鉛直の段と側方の段の間に呼ぶ。同じステップの
+  !           雨の物質を先に投入する)と、側方の段の補充の分を読む m_wq_calc
+  !           (§30.13)。0 で地表に残留
   !           (粒子態向け)。cg は幾何面積基底(セル内質量 = cg×A)で
   !           保持し、cq 基底(gv×wfrac)との換算(gwfac_of)は浸透同伴・
   !           湧出還元の両端で行う — 地下横輸送(柱状量の対称交換)の
@@ -34,7 +37,7 @@ module m_wq
   !           渡す。R→∞ で不動化)。層2(cg2)・gwflow_bucket 系は将来拡張
   !   分配:   wq_kd(L/kg)指定で溶存⇄粒子態の平衡二相分配(K1。§30.6)。
   !           溶存率 fd = 1/(1 + Kd·Css)、Css = hs·ρs/vh(要 f_suspend —
-  !           geomorph init が後のため最初の calc で遅延検査)。浸透同伴は
+  !           geomorph init が後のため最初のステップの m_wq_infil で遅延検査)。浸透同伴は
   !           fd 分のみ、沈降は fp = 1 − fd 分が浮遊砂の沈降速度 s%sed_wf
   !           で沈む(wq_vs と排他)。水平移流は cq 一本のまま(両相とも
   !           水柱と同速 — 差が出るのは鉛直・河床交換だけ)。再懸濁は
@@ -116,6 +119,7 @@ module m_wq
   private
   public :: t_wq
   public :: m_wq_init
+  public :: m_wq_infil
   public :: m_wq_calc
   public :: m_wq_derive
   public :: m_wq_record
@@ -1061,9 +1065,36 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 水質過程を適用する(毎ステップ。run_main が swflow・gwflow の後に呼ぶ)
+! 雨の物質の投入と浸透の同伴(毎ステップ。run_step が地下水の鉛直の段 m_gwflow_calc_vert と
+! 側方の段 m_gwflow_calc_lat の間に呼ぶ。§30.13)
+!   (3c) 降雨中濃度の投入 → (2) 浸透同伴 cq→cg(鉛直の段が記録した fxg を消費)の順。
+!   雨の物質を雨水と同じく浸透より前に地表へ入れ、しみ込む水に雨の濃度を持たせる。
+!   側方の段は、このステップにしみ込んだ水とその物質の両方を含む地下の貯留から
+!   濃度を出す。無効時は no-op。冒頭の return 判定は全ランクで同一 = collective 安全
+!----------------------------------------------------------------------
+subroutine m_wq_infil(wq, p, g, s)
+  type(t_wq), intent(inout) :: wq
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(inout) :: s
+  real(real64) :: acell
+
+  if (.not. wq%enabled) return
+  ! Kd 分配の前提の遅延検査(浸透同伴が溶存率を使う)
+  call check_kd(wq, s)
+  acell = real(g%dx, real64) * real(g%dy, real64)
+  ! (3c) 降雨中濃度(湿性沈着)の投入
+  call rain_input(wq, p, g, s, acell)
+  ! (2) 浸透同伴 cq→cg
+  call infil_transport(wq, p, g, s, acell)
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 水質過程を適用する(毎ステップ。run_step が swflow・gwflow の後に呼ぶ。
+! 雨の物質の投入と鉛直の浸透の同伴は、その前に m_wq_infil が済ませている)
 !   順序: (1) 境界流入濃度テーブルの更新(次ステップの移流が読む)
-!         (2) 浸透同伴 cq→cg(gwflow が記録した fxg を消費)
+!         (2) 浸透同伴の残り(地下水の側方の段の補充が記録した fxg を消費)
 !         (2a) 湧出還元 cg→cq(gwflow_lateral が記録した fxs を消費。W3)
 !         (3) 発生源の投入
 !         (4) ダム捕捉帯の質量吸収
@@ -1108,8 +1139,10 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   !     水位規定セルの境界濃度(次ステップの swflow_enc の置き直しが読む。§30.9)
   call update_bound_conc(wq, g, b, s%t)
 
-  ! (2) 浸透同伴 cq→cg(gwflow が記録した fxg を消費。infil_transport)
-  call infil_transport(wq, p, g, s, acell)
+  ! (2) 浸透同伴の残り: 鉛直の段の浸透は m_wq_infil が側方の段の前に同伴させた。ここでは
+  !     側方の段の補充(湛水の下で満ちていたセルが側方流で欠けた分を、同じステップに湛水から
+  !     補う。Green-Ampt のとき。§178.7)が記録した fxg を、同じステップのうちに同伴させる
+  if (s%gw_refill) call infil_transport(wq, p, g, s, acell)
 
   ! (2a) 湧出還元(W3): gwflow_lateral の飽和湧出に同伴して地下プールを
   !      抜けた質量(s%fxs。幾何面積基底)を、水と同じセルの地表 cq へ
@@ -1289,8 +1322,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
     !$omp end parallel do
   end if
 
-  ! (3c) 降雨中濃度(湿性沈着)の投入(rain_input)
-  call rain_input(wq, p, g, s, acell)
+  ! (3c) 降雨中濃度(湿性沈着)の投入は m_wq_infil(浸透の同伴より前。§30.13)
 
   ! (3d) 蓄積(buildup): dB/dt = r·(1 − B/Bmax)。Bmax=0 は線形 dB/dt = r。
   !      指数厳密更新(無条件安定)。B が既に Bmax 以上のセルは蓄積しない
@@ -1604,7 +1636,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! (2) 浸透同伴 cq→cg(m_wq_calc から呼ぶ)。fxg = このステップの浸透量。
+! (2) 浸透同伴 cq→cg(m_wq_infil と m_wq_calc から呼ぶ)。fxg = このステップの浸透量。
 !     柱状量の同率移動なので面積基底によらず質量保存が厳密。消費後ゼロ戻し
 !----------------------------------------------------------------------
 subroutine infil_transport(wq, p, g, s, acell)
@@ -1626,7 +1658,8 @@ subroutine infil_transport(wq, p, g, s, acell)
         if (fx <= 0.0) cycle
         s%fxg(i,j) = 0.0
         ! 析出物を浸透水が溶かして地下へ運ぶ(wq_csat。§145): 浸透する水(浸透前の地表水の濃度。
-        ! 乾いた地面にしみ込む雨なら 0)は、析出物を通るときに飽和までの余地 (Csat − C)·fx だけ
+        ! このステップの雨の物質は m_wq_infil が先に入れるので、乾いた地面にしみ込む雨なら
+        ! 雨の濃度 wq_rain_conc。§30.13)は、析出物を通るときに飽和までの余地 (Csat − C)·fx だけ
         ! 溶かして地下の質量プールへ運ぶ。wq_kdis を与えたときは、水柱の溶解と同じ形
         ! 1 − exp(−k·Δt/fx) を掛ける。上限は析出物の在庫。台帳は溶解と浸透の両方に数える
         ! (析出物 → 溶存 → 地下。地表の水柱 cq は通らない)
@@ -1673,7 +1706,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! (3c) 降雨中濃度(湿性沈着)の投入(m_wq_calc から呼ぶ): このステップに swflow が加えた
+! (3c) 降雨中濃度(湿性沈着)の投入(m_wq_infil から、浸透の同伴より前に呼ぶ): このステップに swflow が加えた
 !      有効雨量 s%pre·dt(遮断適用後 = 地表到達分)× 濃度。セル判定は
 !      swflow の降雨適用と同一(sw セル除外)= 水と質量が厳密整合。
 !      樹冠に遮断された雨の沈着分は水と同伴して系外(既知の妥協。§30)

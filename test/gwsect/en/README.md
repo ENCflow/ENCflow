@@ -14,9 +14,9 @@ The transfer rules are in [channel models explained](../../../docs/en/users_guid
 developer.md §26.2 and §27.1.
 
 After the rain (from the start for snowmelt) the total water stays constant to a relative $`2 \times 10^{-12}`$ in
-4 configurations, and the final total matches the rain total to a relative $`2 \times 10^{-8}`$. The valley-floor
-concentration is 0.99987–0.99993 (seepage) and 1.00044–1.00049 (conduit layer) against 1 mg/L, and the increase of the
-evapotranspiration from 0.5 h matches PET × area × time to a relative $`6.3 \times 10^{-8}`$ (σ + channel width; the
+4 configurations, and the final total matches the rain total to a relative $`2 \times 10^{-8}`$. The concentration of
+the tracer carried by the rain stays at 1 mg/L on every cell deeper than 1 mm at every time (seepage, no width, conduit layer), and the
+increase of the evapotranspiration from 0.5 h matches PET × area × time to a relative $`6.3 \times 10^{-8}`$ (σ + channel width; the
 digits of evap.csv) and $`4.2 \times 10^{-16}`$ (σ only). Log.txt and wq.csv of param.txt must match the reference bit
 for bit; `Check_gwsect.py` decides the rest.
 
@@ -184,11 +184,12 @@ $`A_{\mathrm{dom}}`$.
 \frac{\bigl| S_{\mathrm{total}}(t_{\mathrm{end}}) - P \bigr|}{P} \le 10^{-6}
 ```
 
-**3. Concentration = 1 mg/L** (configurations 1 and 2: the 6 h map; configuration 3: the 4 h map). On every cell deeper
-than 1 mm (at least one).
+**3. Concentration = 1 mg/L** (configurations 1, 2 and 3). On every cell deeper than 1 mm (at least one) of every map
+(hourly and the last step; the map of maxima is left out). 1 mm is the default of the dry threshold `dd`; cells with a depth
+of `dd` or less are not checked, because their concentration is written as 0.
 
 ```math
-1 - 10^{-3} \le C \le 1 + 10^{-3}\ \mathrm{mg/L}
+1 - 10^{-5} \le C \le 1 + 10^{-5}\ \mathrm{mg/L}
 \qquad (h > 10^{-3}\ \mathrm{m})
 ```
 
@@ -211,9 +212,8 @@ $`t_0`$ = 0.5 h (at least 3), the increase from $`t_0`$ is compared at every rec
 \frac{\bigl| S_{\mathrm{total}}(t_{\mathrm{end}}) + E(t_{\mathrm{end}})/A_{\mathrm{dom}} - P \bigr|}{P} \le 10^{-6}
 ```
 
-The tolerance $`10^{-6}`$ fits the output digits of wq.csv and evap.csv (8 significant digits); the $`10^{-3}`$ of
-criterion 3 allows the small deviation of about 1e-4 caused by evaluating the moved fraction with the depth at the end of
-the step. The first 0.5 h is excluded because, at the beginning of the rain, the subsurface of the channel cells is
+The tolerance $`10^{-6}`$ fits the output digits of wq.csv and evap.csv (8 significant digits). The $`10^{-5}`$ of
+criterion 3 leaves room for the rounding of other builds where the default build gives a deviation of 0. The first 0.5 h is excluded because, at the beginning of the rain, the subsurface of the channel cells is
 still empty and some steps cannot meet the demand.
 
 ## Results
@@ -232,8 +232,8 @@ value 0 sit at the left edge).
 | Regression (Log.txt, wq.csv) | Identical | — | — | — | — | — | ULP = 0 |
 | 1 Conservation of the total water | 7.87e-13 | 1.18e-12 | 0 | 1.50e-12 | — | — | 1e-10 |
 | 2 Final total = rain total | 6.83e-9 | 6.83e-9 | 1.71e-8 | — | — | — | 1e-6 |
-| 3 Concentration (mg/L) | 0.999902–0.999928 (24 cells) | 0.999867 (8 cells) | 1.000440–1.000488 (8 cells) | — | — | — | 1 ± 1e-3 |
-| 4 Ledger closure | 2.05e-8 | 2.05e-8 | 4.03e-8 | — | 1.44e-8 | 1.03e-8 | 1e-6 |
+| 3 Deviation of the concentration from 1 mg/L | 0 (7 maps) | 0 (7 maps) | 0 (5 maps) | — | — | — | 1e-5 |
+| 4 Ledger closure | 2.08e-8 | 2.05e-8 | 3.94e-8 | — | 1.13e-8 | 1.87e-8 | 1e-6 |
 | 5 Evapotranspiration = PET × area × time | — | — | — | — | 6.25e-8 | 4.16e-16 | 1e-6 |
 | 6 Total + evapotranspiration = rain total | — | — | — | — | 3.24e-9 | 3.44e-9 | 1e-6 |
 | Final total water $`S_{\mathrm{total}}`$ (m) | 0.0508263889 | 0.0508263889 | 0.0203305556 | 0.0200000000 | 0.0928263948 | 0.0928263889 | |
@@ -247,11 +247,12 @@ value 0 sit at the left edge).
   rectangle-equivalent depth.
 - In configurations 1 and 4 the water overflowing the channel ponds in columns 9 and 11 on both banks; in configuration 2
   (σ over the full cell) and configuration 3 the water stays inside column 10 (Figure 2 (b)).
-- The deviation of the concentration from 1 is $`9.8 \times 10^{-5}`$ in configuration 1, $`1.3 \times 10^{-4}`$ in
-  configuration 2 and $`4.9 \times 10^{-4}`$ in configuration 3; configuration 3 has only a factor 2 of margin against
-  the tolerance $`10^{-3}`$. In configuration 3, the 80.18 m³ of water that entered the conduit carried slightly less
-  substance, 80.12 g, and that difference stays on the surface (the ledger closes; criterion 4). Configurations 2 and 3
-  are judged on the 8 channel cells only (the other cells are 1 mm deep or less).
+- The concentration does not move from 1 mg/L on any map (deviation 0). The substance of the rain reaches the surface
+  before the infiltration, like the rain water, and the lateral groundwater flow carries the water that soaked in during
+  the step together with its substance, so the substance moves in the same proportion as the water (developer.md
+  §30.13). In configuration 3, the 80.19 m³ of water that entered the conduit (80.18 m³ staying in the conduit and
+  0.014 m³ returned to the surface) carries the same 80.19 g of substance. The cells deeper than 1 mm are the 8 channel cells on every
+  map in configuration 2; in configuration 3 the 80 cells during the rain (1 h) become the 8 channel cells from 3 h on.
 - The water that returned from the conduit to the surface in configuration 3 (surcharge and the land outfall;
   `in_gwc_g` of wq.csv) is $`1.4 \times 10^{-2}`$ m³ in 4 h, 0.007 % of the rain (195 m³). Most of the 80.1 m³ that
   entered the conduit stays there, so the direction tested strongly is surface → conduit.

@@ -7,10 +7,13 @@
 #                       修正前は湧出で水が減り(param.txt)、管路への流入で水が
 #                       増えた(param_gwc.txt)
 #   match DIR1 DIR2   : 最終の総水量が等しい(河道幅あり・なし。雨の総量は同じ)
-#   conc DIR K        : 分布番号 K の濃度が、水深 1 mm を超える全セルで
-#                       1 mg/L ± 1e-3(雨・噴出の濃度。湧出の水が縮むと 1/wfrac 倍
-#                       = 中ほどのセルで 5・端のセルで 10 になる。±1e-3 は浸透同伴の
-#                       割合の評価時点の差などの既存の小さなずれ 1e-4 程度を許す幅)
+#   conc DIR [K]      : 濃度が、水深 1 mm(乾湿の閾値 dd の既定。dd 以下のセルは C = 0 と
+#                       出力される)を超える全セルで 1 mg/L ± 1e-5(雨・噴出の
+#                       濃度。湧出の水が縮むと 1/wfrac 倍 = 中ほどのセルで 5・端のセルで
+#                       10 になる)。K を省くと全ての分布(最大値の 9999 を除く)で調べる。
+#                       雨の物質は浸透より前に入り、側方流はそのステップにしみ込んだ物質も
+#                       運ぶので(developer.md §30.13)、既定のビルドではずれは 0。±1e-5 は
+#                       ほかのビルドの丸めの差に余裕を残す幅
 #   rain DIR AREA     : 最終の総水量が雨の総量に等しい(雨の濃度 1 mg/L なので、台帳の
 #                       in_rain_g [g] = 雨の体積 [m3]。AREA = 有効セルの総面積 m2。相対
 #                       1e-6 = es15.7 の出力精度相当)。修正前の管路層の構成は流入で
@@ -76,17 +79,46 @@ def match(d1, d2):
         ng(f"最終の総水量が河道幅なしと一致しない(相対 {rel:.2e})")
 
 
-def conc(d, k):
-    c = np.fromfile(os.path.join(d, f"C{k:04d}.bil"), "<f4").reshape(NY, NX)
+CTOL = 1e-5     # 濃度の 1 mg/L からのずれの許容(項目 4)
+
+
+def frames(d):
+    """C と H がそろう分布の番号(最大値の 9999 を除く)。"""
+    ks = []
+    for f in sorted(os.listdir(d)):
+        if f.startswith("C") and f.endswith(".bil") and f[1:5].isdigit():
+            k = int(f[1:5])
+            if k != 9999 and os.path.exists(os.path.join(d, f"H{k:04d}.bil")):
+                ks.append(k)
+    return ks
+
+
+def conc_dev(d, k):
+    """分布 K の水深 1 mm を超えるセルの (セル数, 最小, 最大, |C − 1| の最大)。"""
+    c = np.fromfile(os.path.join(d, f"C{k:04d}.bil"), "<f4").reshape(NY, NX).astype(float)
     h = np.fromfile(os.path.join(d, f"H{k:04d}.bil"), "<f4").reshape(NY, NX)
     wet = h > 1e-3
     if not wet.any():
-        ng(f"{d}: 分布 {k} に水のあるセルがない")
+        return 0, None, None, 0.0
+    return int(wet.sum()), float(c[wet].min()), float(c[wet].max()), float(np.abs(c[wet] - 1.0).max())
+
+
+def conc(d, k=None):
+    ks = frames(d) if k is None else [k]
+    n, cells, lo, hi, dev = 0, 0, np.inf, -np.inf, 0.0
+    for kk in ks:
+        nw, a, b, e = conc_dev(d, kk)
+        if nw == 0:
+            continue
+        n, cells = n + 1, cells + nw
+        lo, hi, dev = min(lo, a), max(hi, b), max(dev, e)
+    if n == 0:
+        ng(f"{d}: 水のあるセルを持つ分布がない")
         return
-    lo, hi = float(c[wet].min()), float(c[wet].max())
-    print(f"  {d}: concentration on {int(wet.sum())} wet cells (frame {k}): {lo:.6f} .. {hi:.6f} mg/L")
-    if lo < 1.0 - 1e-3 or hi > 1.0 + 1e-3:
-        ng(f"{d}: 濃度が 1 mg/L からずれている({lo:.6f} .. {hi:.6f})")
+    what = f"frame {k}" if k is not None else f"{n} frames"
+    print(f"  {d}: concentration on {cells} wet cells ({what}): {lo:.7f} .. {hi:.7f} mg/L, max |C - 1| {dev:.1e}")
+    if dev > CTOL:
+        ng(f"{d}: 濃度が 1 mg/L からずれている({lo:.7f} .. {hi:.7f})")
 
 
 def rain(d, area):
@@ -158,7 +190,7 @@ def evbal(d, area):
 
 def main(argv):
     if len(argv) < 2:
-        print("usage: Check_gwwidth.py conserve DIR | match DIR1 DIR2 | conc DIR K | rain DIR AREA | ledger DIR |\n"
+        print("usage: Check_gwwidth.py conserve DIR | match DIR1 DIR2 | conc DIR [K] | rain DIR AREA | ledger DIR |\n"
               "                        evap DIR AREA PET [T0] | evbal DIR AREA   (each mode: see the header comments)")
         return 2
     mode = argv[1]
@@ -167,7 +199,7 @@ def main(argv):
     elif mode == "match":
         match(argv[2], argv[3])
     elif mode == "conc":
-        conc(argv[2], int(argv[3]))
+        conc(argv[2], int(argv[3]) if len(argv) > 3 else None)
     elif mode == "rain":
         rain(argv[2], float(argv[3]))
     elif mode == "ledger":

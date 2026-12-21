@@ -8,11 +8,14 @@
 #   rain DIR AREA      : 最終の総水量が雨の総量に等しい(雨の濃度 1 mg/L なので
 #                        台帳の in_rain_g [g] = 雨の体積 [m3]。AREA = 有効セルの
 #                        総面積 m2。相対 1e-6 = es15.7 の出力精度相当)
-#   conc DIR K         : 分布番号 K の濃度が、水深 1 mm を超える全セルで
-#                        1 mg/L ± 1e-3(雨・噴出の濃度。σ のセルで同率移動の割合を
-#                        水位から出すと、浸透する水の濃度が 1/(m+1) 倍にずれる。
-#                        ±1e-3 は割合をステップの終わりの水深で評価する既存の小さな
-#                        ずれ 1e-4 程度を許す幅)
+#   conc DIR [K]       : 濃度が、水深 1 mm(乾湿の閾値 dd の既定。dd 以下のセルは C = 0 と
+#                        出力される)を超える全セルで 1 mg/L ± 1e-5(雨・噴出の
+#                        濃度。σ のセルで同率移動の割合を水位から出すと、浸透する水の
+#                        濃度が 1/(m+1) 倍にずれる)。K を省くと全ての分布(最大値の
+#                        9999 を除く)で調べる。雨の物質は浸透より前に入り、側方流は
+#                        そのステップにしみ込んだ物質も運ぶので(developer.md §30.13)、
+#                        既定のビルドではずれは 0。±1e-5 はほかのビルドの丸めの差に
+#                        余裕を残す幅
 #   ledger DIR         : 水質の台帳が閉じる(閉領域: 入力 − 管路側への除去 = 現在の
 #                        質量。相対 1e-6)
 #   evap DIR AREA PET [T0] : 時刻 T0 時間(既定 0.5)以降の蒸発散の増分(evap.csv の
@@ -65,17 +68,46 @@ def conserve(d, t0):
         ng(f"{d}: 総水量が一定でない(相対 {dev:.2e})")
 
 
-def conc(d, k):
-    c = np.fromfile(os.path.join(d, f"C{k:04d}.bil"), "<f4").reshape(NY, NX)
+CTOL = 1e-5     # 濃度の 1 mg/L からのずれの許容(項目 3)
+
+
+def frames(d):
+    """C と H がそろう分布の番号(最大値の 9999 を除く)。"""
+    ks = []
+    for f in sorted(os.listdir(d)):
+        if f.startswith("C") and f.endswith(".bil") and f[1:5].isdigit():
+            k = int(f[1:5])
+            if k != 9999 and os.path.exists(os.path.join(d, f"H{k:04d}.bil")):
+                ks.append(k)
+    return ks
+
+
+def conc_dev(d, k):
+    """分布 K の水深 1 mm を超えるセルの (セル数, 最小, 最大, |C − 1| の最大)。"""
+    c = np.fromfile(os.path.join(d, f"C{k:04d}.bil"), "<f4").reshape(NY, NX).astype(float)
     h = np.fromfile(os.path.join(d, f"H{k:04d}.bil"), "<f4").reshape(NY, NX)
     wet = h > 1e-3
     if not wet.any():
-        ng(f"{d}: 分布 {k} に水のあるセルがない")
+        return 0, None, None, 0.0
+    return int(wet.sum()), float(c[wet].min()), float(c[wet].max()), float(np.abs(c[wet] - 1.0).max())
+
+
+def conc(d, k=None):
+    ks = frames(d) if k is None else [k]
+    n, cells, lo, hi, dev = 0, 0, np.inf, -np.inf, 0.0
+    for kk in ks:
+        nw, a, b, e = conc_dev(d, kk)
+        if nw == 0:
+            continue
+        n, cells = n + 1, cells + nw
+        lo, hi, dev = min(lo, a), max(hi, b), max(dev, e)
+    if n == 0:
+        ng(f"{d}: 水のあるセルを持つ分布がない")
         return
-    lo, hi = float(c[wet].min()), float(c[wet].max())
-    print(f"  {d}: concentration on {int(wet.sum())} wet cells (frame {k}): {lo:.6f} .. {hi:.6f} mg/L")
-    if lo < 1.0 - 1e-3 or hi > 1.0 + 1e-3:
-        ng(f"{d}: 濃度が 1 mg/L からずれている({lo:.6f} .. {hi:.6f})")
+    what = f"frame {k}" if k is not None else f"{n} frames"
+    print(f"  {d}: concentration on {cells} wet cells ({what}): {lo:.7f} .. {hi:.7f} mg/L, max |C - 1| {dev:.1e}")
+    if dev > CTOL:
+        ng(f"{d}: 濃度が 1 mg/L からずれている({lo:.7f} .. {hi:.7f})")
 
 
 def rain(d, area):
@@ -155,7 +187,7 @@ def main(argv):
     elif mode == "rain":
         rain(d, float(argv[3]))
     elif mode == "conc":
-        conc(d, int(argv[3]))
+        conc(d, int(argv[3]) if len(argv) > 3 else None)
     elif mode == "ledger":
         ledger(d)
     elif mode == "evap":

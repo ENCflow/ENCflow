@@ -662,8 +662,8 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "2b03af3566e1c0c07346a799d1303f1c83ec75d205dafde08ff9449b9380c816",
-      "target_sha256": "03e50c0555f0e73855831a75521373fd9d282bff0bc836239247659c48b23b92",
+      "source_sha256": "0c4c06c4116fff2890e3633f71631363ceb9199191f141d24aad78cecee1941b",
+      "target_sha256": "2b2421490e8956926109e8e5d0b02a07dc0630c5372c8a0363535cba041f8632",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -671,8 +671,8 @@
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "be59b20f58af2ed23a476d7d42a85bb2111354e0fed19cfe6a887e4e1923509a",
-      "target_sha256": "0fdb68e637838077b07f588856f6ed26604b8ab8eb7be9c19508049cae8af7bb",
+      "source_sha256": "4dc1061164ee4ace008c9e756ed2cbb4450a8e0f7e72ad551a720f32a3f399e1",
+      "target_sha256": "71e9defb55779f41c90d4fb1a5cb9b9052f35302d0963865b05d53e358880afa",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -1598,8 +1598,8 @@
     {
       "source": "examples/catchment_metal/figs/step2.png",
       "target": "examples/catchment_metal/en/figs/step2.png",
-      "source_sha256": "ec4ce3c20554a7fb7a7e3c73fc600ef5225cc1d82688cb870a02efb148104f11",
-      "target_sha256": "5d8ba665fb8c14850de8c61954c20704ecd31555845bbaabe14da587f35eb1fc",
+      "source_sha256": "e4fdff5952c37acb3f6e300b005021365a1cc201c361358975fbc1113865c576",
+      "target_sha256": "1218a647724d8222dd087b0b0dec83e1ec0f03fecf7eb4c8a6598a86e64ff43e",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -1607,8 +1607,8 @@
     {
       "source": "examples/catchment_metal/figs/step3.png",
       "target": "examples/catchment_metal/en/figs/step3.png",
-      "source_sha256": "d248ca13ced33330dee8f2ba2ac779228bb3451fa406574bec7971a6ad87c6a1",
-      "target_sha256": "00d1308f591715d8a5f9a709d697b1c7420bc4873b4e1cb13211a903f643dde2",
+      "source_sha256": "2892a4211395de32f92f8ed127656caee000c3714f3d79a8696bd1d813930051",
+      "target_sha256": "5e2a4b875fd605e05146395d6636a86aa7114543a88f2ed85ba672343a183204",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -1634,8 +1634,8 @@
     {
       "source": "examples/catchment_metal/figs/step6.png",
       "target": "examples/catchment_metal/en/figs/step6.png",
-      "source_sha256": "40818cec066075477ab0f2f3f97962c5d2a2f829752faca4555a6eec6c298506",
-      "target_sha256": "877884d0d030eb8eec1e68308384f2b4f9e20c08e54a7cac5c3769f266a3555f",
+      "source_sha256": "beacbabd2ad0e60350877678e649b22271719f0decbd279832cf062736f838f0",
+      "target_sha256": "185e386469fb5c85fa8babc64f4199e2f6e4b8ee4c361903affb575af60a95d7",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -1643,8 +1643,8 @@
     {
       "source": "examples/catchment_metal/figs/step6b.png",
       "target": "examples/catchment_metal/en/figs/step6b.png",
-      "source_sha256": "08e8b48d83cd227805f03e858c65a582514b6fc5cd58ac3833fe87bf1ef51fcd",
-      "target_sha256": "7ce566894a7b2dea9e293a7f35d0eaf73e49739ad9d703e0dc627e1821df8cef",
+      "source_sha256": "a36c7d4b5dfedc95092f51ebf9fee91cf2508abd232f318f5ab2afad8c217c15",
+      "target_sha256": "e1e644b2c3cfbea92ebe742478adba6652dda12dfb92d7c723d490e96df1d14a",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -2894,20 +2894,20 @@
     {
       "source": "examples/irrigation_salt/figs/profile.png",
       "target": "examples/irrigation_salt/en/figs/profile.png",
-      "source_sha256": "c5cebd2fc88f509ee3d9911862e339f2e5c2caceb8975b24e6d281e6e3c31712",
-      "target_sha256": "00f739cab7cfa233e94a7b5ca00249a7215eaf26cb6cbeac844806faba312b2d",
-      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same results as the Japanese figure; labels, titles and legends checked visually)",
+      "source_sha256": "656934735c1c1b62caab1b382b3ada4dc1ad2b9e13acbd7663c4d4bdf640de1b",
+      "target_sha256": "2834770a95cffc3565079216dcd1218d25fb293c5a6a57eebf779290a2fb34d4",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/irrigation_salt/figs/series.png",
       "target": "examples/irrigation_salt/en/figs/series.png",
-      "source_sha256": "fefd8645c702fdf6119a423e3fdae2a9837987e543059c77d8ee2e08e3994f8c",
-      "target_sha256": "7eb9bb558e538ac82512112ae92245537c26372b373c5e907378ab6fcffd10aa",
-      "reviewer": "Claude (Claude Code session; English figure drawn by plot_results.py en from the same results as the Japanese figure; labels, titles and legends checked visually)",
+      "source_sha256": "fd586f4a6f5ea8d53be07ea4715b8695a38ab24e047b02f1a7b537b07aa54215",
+      "target_sha256": "b475ae6f801765f14e2a88849f40b4cf9d828c6df1917a3e3dac9deb336408d6",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/irrigation_salt/figs/setup.png",
@@ -3884,11 +3884,11 @@
     {
       "source": "examples/river_bank_storage/README.md",
       "target": "examples/river_bank_storage/en/README.md",
-      "source_sha256": "d924d87369bf1096c31a2f66487db31b5c75162ba79df7536179b950be485bff",
-      "target_sha256": "4916fd88b675631e1106063c0af2d3fe703e74d1ddab61a9d40d9a21b952fbb8",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "a2c76d8b78e63ce183ecf944527147fb02d82c704e666dc87f6dc00740656900",
+      "target_sha256": "e33444482cb97273989d7edba00bacc9e5289f06a17311931f548baa456f89d6",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/river_bank_storage/figs/mechanism.png",
@@ -3902,20 +3902,20 @@
     {
       "source": "examples/river_bank_storage/figs/profiles.png",
       "target": "examples/river_bank_storage/en/figs/profiles.png",
-      "source_sha256": "92a1e491a91beb91046ad7a254392eb41e9cc8792391a8b4de1a6c6e9f6ab324",
-      "target_sha256": "1acad6f6138789651395df23356b3e9c00af583ccf3358c3e77cfb3fd16e60c9",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
+      "source_sha256": "1f5d369b5be255ab67dbb678f4ef4f4f87c37a64fea7bef8cd1df7957740d41c",
+      "target_sha256": "d505224220668d750532141ef9badff013a6082b6663366977f7d322dd2f25b7",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/river_bank_storage/figs/pumping.png",
       "target": "examples/river_bank_storage/en/figs/pumping.png",
-      "source_sha256": "bb2bd5556b24021498e3783d999a87ea2c0bf07a79a92d20f8e91fe0928a2540",
-      "target_sha256": "79fc26fe62442ad7b2484e589d4779ae86deae6ebc7f46e6f2aa4d2095a92b11",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
+      "source_sha256": "56bdf4a074131a45099a483f4db56fbfcb078398e38f741db72b97c4084aee45",
+      "target_sha256": "dd04959c72280e7f6532a3f40a492ece79e270682b4be3d979dfa5b6dd54fe1f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/river_bank_storage/figs/setup.png",
@@ -6494,20 +6494,20 @@
     {
       "source": "test/evapdry/README.md",
       "target": "test/evapdry/en/README.md",
-      "source_sha256": "f3e0b69c96bd8a73a80a15171ff490b1f5bd2d74bdd96f1da4642b468e6e1e0a",
-      "target_sha256": "449f48ca5b6d10e7b8c130ae659bd81b64f9efc07a88837f46d6dac1669029ea",
+      "source_sha256": "dae5e5726ba8d9f0cf0293d94b8390c0b46de0e1db206bb684284f78ccc42a1f",
+      "target_sha256": "3cfb5fc8cb49b351fc774ed7a1a8cd706111b9ee220c142aa9c4d52fd0124cb1",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/evapdry/figs/result.webp",
       "target": "test/evapdry/en/figs/result.webp",
-      "source_sha256": "43e231658f6b7f6a3dc85ac56872123cf4cba1e1e65d1f36086bbd5a4b5f6d42",
-      "target_sha256": "23549528d33dddf1878eb79b0420c406b3a3ac1d0e7ab76bad5ec123fcc10cf8",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "8202fdee5c93ed9e24dcfee593814dd3a51030685185c4f6a1c5797acff3398f",
+      "target_sha256": "f3774b0ebdebfa012ad0f4b5281635d700cbaa6ff3d84cf3f695c1b8799a737b",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/evapdry/figs/setup.webp",
@@ -7061,8 +7061,8 @@
     {
       "source": "test/gwsect/README.md",
       "target": "test/gwsect/en/README.md",
-      "source_sha256": "81b9fd0c40e38d124a2e91ebc4d289b09b5d389aac880261c651b44fb1be11ee",
-      "target_sha256": "1ec5e5336b6605ffe1c241cec1a83afedcc3ca328f48c78184f973c6566a5ae6",
+      "source_sha256": "bec2358223061c202a6c00bc88dd3356754bb2614dc7a38bf7412c36015126b0",
+      "target_sha256": "9755b536ffee158b4bbf10c5b14f758f55846b36445e161d70fca73f6b222e39",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -7070,8 +7070,8 @@
     {
       "source": "test/gwsect/figs/result.webp",
       "target": "test/gwsect/en/figs/result.webp",
-      "source_sha256": "9549401f0d05b7f26f2ee8dcf8ebe7fce34ea6704d18c523496f2b08a0ac0bc1",
-      "target_sha256": "eb5080f72bc05bf05651af38954f302a0bfa02fefb187b61496b103a5c83b41a",
+      "source_sha256": "516fa181e1d98c10f54e72bb66f17b8f65b5d308fc9fdd71d3f8b6692f2be14f",
+      "target_sha256": "1183026356de6af9ebc44b6c54897c2ef1042743a036dd05d707437a2fca921c",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -7088,8 +7088,8 @@
     {
       "source": "test/gwseep/README.md",
       "target": "test/gwseep/en/README.md",
-      "source_sha256": "d1ad56346615d8157fcec83d64c37ee66a3f35ce2081d91adf542337322cb806",
-      "target_sha256": "f678139e2c9b7653e5299256cca4c7327ba9ef4d02956efdb3ea377bd8ae99b8",
+      "source_sha256": "0e8fa38debe527a722960572151c12ed00b73127c558cc5c8bc9dd74a10c89ee",
+      "target_sha256": "68c46c018c56033ecbe5c2057499590a52cb157f3d31fb2e3dd10b0ff0ebe400",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -7097,8 +7097,8 @@
     {
       "source": "test/gwseep/figs/gwseep.webp",
       "target": "test/gwseep/en/figs/gwseep.webp",
-      "source_sha256": "6167d711dfc0b8dcdeabe37c1de952570a93e7a1bea744b7c0d50b8abaf701f3",
-      "target_sha256": "1e3c9920a7e728cee9c7c1afbcf02cf5d9ad471e9deb70adf950d83a1899280c",
+      "source_sha256": "9784d2412182144560c7436c4b3d1e0271ac93cb189c3ccf3f1e3df89654b6ac",
+      "target_sha256": "23e2b649c6215b2439db0861c8252423b64a9d59d343e693bf7109ed11e1eb69",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -7196,8 +7196,8 @@
     {
       "source": "test/gwwidth/README.md",
       "target": "test/gwwidth/en/README.md",
-      "source_sha256": "5a3e249211439839f8964356bcb0839fe683e6a3599a9795644f714f5ef519e0",
-      "target_sha256": "daaf3062e579b3d6dc8bc405cab8b965bc0a907c551c3832d4f5194a5d7559a6",
+      "source_sha256": "8e746400d552125e5256a354d75208efd34bf4d53695dfd95b605737318295f0",
+      "target_sha256": "95624a917844db97d29db3e14ab537e06f0f1889bf79fc450e2630643f2bac7e",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -7205,8 +7205,8 @@
     {
       "source": "test/gwwidth/figs/result.webp",
       "target": "test/gwwidth/en/figs/result.webp",
-      "source_sha256": "85adccd5d7b9ab1dc3fe8b09d286dd443817df8c59e088d21d8a850ea2678dc9",
-      "target_sha256": "ca4050abbc9c506fea85a27f936b665472ec515dea52f7868c1c77a3f6d2cd82",
+      "source_sha256": "5ffa031db580d9d3468f379683943b1e1a8b2f1b5b47833e8635864417033691",
+      "target_sha256": "268792904b1f5d99fcf6d95bb1d0b4f7a89b5bbc5a6b2ba62c594250b6f4a5f8",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"

@@ -19,7 +19,7 @@ module m_main
                        m_gwflow_dispose, m_gwflow_can_replace_hg
   use m_evap, only : t_evap, m_evap_init, m_evap_calc, m_evap_record, m_evap_dispose
   use m_meteo, only : t_meteo, m_meteo_init, m_meteo_dispose
-  use m_wq, only : t_wq, m_wq_init, m_wq_calc, m_wq_derive, m_wq_record, m_wq_dispose
+  use m_wq, only : t_wq, m_wq_init, m_wq_infil, m_wq_calc, m_wq_derive, m_wq_record, m_wq_dispose
   use m_driftwood, only : t_driftwood, m_driftwood_init, m_driftwood_calc, &
                           m_driftwood_record, m_driftwood_dispose
   use m_bldgdebris, only : t_bldgdebris, m_bldgdebris_init, m_bldgdebris_calc, &
@@ -1437,6 +1437,10 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
   ! 地下水を計算(fn_gwflow 未指定なら no-op。流れ→水収支→地形の順)。
   ! 鉛直(セル内の浸透)→ 側方(近傍結合・湧出・層2・管路・揚水)の順
   call m_gwflow_calc_vert(gw, p, g, s, mt, it)
+  ! 水質の雨の物質の投入と浸透の同伴(fn_wq 未指定なら no-op)。鉛直の段が記録した浸透量
+  ! fxg を側方の段の前に消費する: 側方流が地下の濃度を出す貯留に、このステップにしみ込んだ
+  ! 水とその物質の両方が入る。雨の物質は浸透より前に入れる(§30.13)
+  call m_wq_infil(wq, p, g, s)
   call m_gwflow_calc_lat(gw, p, g, s, it)
 
   ! 淡塩2層を適用(fn_salt 未指定なら no-op。地表重力流・地下塩水 zone・
@@ -1444,8 +1448,9 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
   call m_saltwater_calc(sl, p, g, s, it)
 
   ! 水質過程を適用(fn_wq 未指定なら no-op。境界流入濃度の更新・
-  ! 浸透同伴・発生源投入・ダム捕捉。gwflow が記録した浸透量 fxg を
-  ! 消費するため直後に置く。§30)
+  ! 湧出還元・発生源投入・ダム捕捉。gwflow の側方の段が記録した湧出 fxs と
+  ! 補充の浸透量 fxg を消費するため直後に置く。雨の物質の投入と鉛直の
+  ! 浸透の同伴は m_wq_infil。§30)
   call m_wq_calc(wq, p, g, b, s, gw%cond, it)
 
   ! 蒸発散を適用(fn_evap 未指定なら no-op。樹冠→地表水→hrs→地下水の

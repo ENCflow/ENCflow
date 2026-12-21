@@ -169,7 +169,9 @@ distribution over the whole domain
 
 **Rainfall concentration (wet deposition)** - domain-wide input as
 "rainfall reaching the surface x concentration": `wq_rain_conc`
-(constant, mg/L) or `wq_rain_series` (elapsed days, mg/L).
+(constant, mg/L) or `wq_rain_series` (elapsed days, mg/L). Like the rain water, the substance
+of the rain reaches the surface before the infiltration, so rain soaking into the ground carries
+the substance at the concentration of the rain ([Changes that altered results](wq_models.md#11-changes-that-altered-results-for-comparing-with-earlier-versions)).
 
 **Boundary inflow concentration** - per segment-inflow number of
 [Boundary conditions](boundary.md), `wq_in_conc(n)` (constant) or
@@ -397,7 +399,10 @@ No extra setting is needed — enabling
 both water quality and lateral flow activates it. This closes the
 "infiltration → groundwater flow → seepage into rivers" pathway, so
 the dry-weather river quality dominated by baseflow can be handled in
-one run.
+one run. The infiltration carries its substance before the lateral
+groundwater flow, so the subsurface concentration that the lateral flow
+and the seepage carry includes both the water that soaked in during the
+step and its substance.
 
 The **retardation factor `wq_rg`** (R >= 1, default 1 = no
 retardation) lumps the delay caused by equilibrium sorption in the

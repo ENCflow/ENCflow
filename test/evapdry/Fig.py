@@ -235,7 +235,7 @@ def result():
     b.legend(loc='upper left', fontsize=7, ncol=2)
     F.grid(b)
 
-    # (c) 項目 3・4: 水の収支と水質の台帳の相対残差
+    # (c) 項目 3〜5: 水の収支と水質の台帳の相対残差、地表に残る雨の物質
     items = []
     for tag, pf, rd in CASES:
         w = list(csv.reader(open(os.path.join(HERE, rd, 'wq.csv'))))
@@ -253,6 +253,9 @@ def result():
                     m = sum(q[k] for k in ('mass_surface_g', 'mass_gw_g', 'mass_pool_g', 'mass_dam_g', 'mass_rs_g'))
                     worst = max(worst, abs(q['in_rain_g'] - m) / q['in_rain_g'])
             items.append((T('a: 水質の台帳', 'a: water-quality ledger'), worst, COL[tag]))
+            left = max(q['mass_surface_g'] / q['in_rain_g']
+                       for q in (dict(zip(w[0], (float(x) for x in r))) for r in w[1:]) if q['in_rain_g'] > 0)
+            items.append((T('a: 地表に残る雨の物質', 'a: rain mass left on the surface'), left, COL[tag]))
     yy = np.arange(len(items))[::-1]
     lo = 1e-11
     d.axvspan(lo, TOL_BAL, color=F.BAND, lw=0, zorder=0, label=T('許容(1e-6 以下)', 'tolerance (≤ 1e-6)'))
@@ -263,8 +266,9 @@ def result():
     d.set_xlim(lo, 1e-4)
     d.set_yticks(yy)
     d.set_yticklabels([it[0] for it in items])
-    d.set_xlabel(T('相対残差(30 時間の値。台帳は全行の最大)', 'relative residual (at 30 h; ledger: max over rows)'))
-    d.set_title(T('(c) 項目 3・4: 水の収支と台帳', '(c) Items 3 and 4: water balance and ledger'))
+    d.set_xlabel(T('相対の値(水の収支は 30 時間、台帳と地表の物質は全行の最大)',
+                   'relative value (water balance at 30 h; ledger and surface mass: max over rows)'))
+    d.set_title(T('(c) 項目 3〜5: 水の収支・台帳・地表の物質', '(c) Items 3–5: water balance, ledger, surface mass'))
     d.legend(loc='lower right', fontsize=7.5)
     F.grid(d, axis='x')
     F.save(fig, 'result.webp')

@@ -4,7 +4,7 @@
 # param.txt の Log.txt・evap.csv を reference と比較したあと、reference 非依存の
 # 検定を行う:
 #   param.txt    evap_hglim = 0.02 m: 地下の貯留が解析解(線形 → 指数減衰)に一致・
-#                総水量 + 蒸発散 = 雨・水質の台帳
+#                総水量 + 蒸発散 = 雨・水質の台帳・雨の物質が水のない地表に残らない
 #   param_b.txt  evap_hglim = 0.1 m(雨の後の貯留より大きい): はじめから指数減衰
 #   param_c.txt  evap_hglim なし: 速さ PET で線形に 0 まで(従来のあるだけ引く)
 sdir=$(dirname "$(readlink -f "$0")")
@@ -16,6 +16,7 @@ PET=48                 # evap0 (mm/day)
 python3 Check_evapdry.py decay result $PET 0.02 || exit 1
 python3 Check_evapdry.py evbal result $AREA || exit 1
 python3 Check_evapdry.py ledger result || exit 1
+python3 Check_evapdry.py surface result || exit 1
 
 rm -rf result_b result_c
 ./encflow param_b.txt > Screen_b.log 2>&1 || { echo "ERROR: param_b run failed" >&2; exit 1; }

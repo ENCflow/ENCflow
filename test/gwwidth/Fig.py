@@ -256,10 +256,9 @@ def judged():
         s2 = C.log_rows(os.path.join(HERE, d2))[-1][1]
         return abs(s1 - s2) / s2
 
-    def conc(d, k):
-        cc, hh = bil(d, 'C', k), bil(d, 'H', k)
-        wet = hh > 1e-3
-        return float(np.max(np.abs(cc[wet] - 1.0)))
+    def conc(d):
+        p = os.path.join(HERE, d)
+        return max(C.conc_dev(p, k)[3] for k in C.frames(p))
 
     def ledger(d):
         _, rows = wq_last(d)
@@ -290,7 +289,7 @@ def judged():
     out += [(1, W, conserve('result'), 1e-10), (1, N, conserve('result_nowidth'), 1e-10), (1, G, conserve('result_gwc'), 1e-10)]
     out += [(2, W, rain('result'), 1e-6), (2, G, rain('result_gwc'), 1e-6)]
     out += [(3, T('幅あり / 幅なし', 'width / no width'), match('result', 'result_nowidth'), 1e-10)]
-    out += [(4, W, conc('result', 6), 1e-3), (4, G, conc('result_gwc', 4), 1e-3)]
+    out += [(4, W, conc('result'), C.CTOL), (4, N, conc('result_nowidth'), C.CTOL), (4, G, conc('result_gwc'), C.CTOL)]
     out += [(5, W, ledger('result'), 1e-6), (5, G, ledger('result_gwc'), 1e-6), (5, E, ledger('result_evap'), 1e-6)]
     out += [(6, E, evap('result_evap'), 1e-6), (7, E, evbal('result_evap'), 1e-6)]
     return out

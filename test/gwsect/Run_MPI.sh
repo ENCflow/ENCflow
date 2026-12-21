@@ -10,7 +10,7 @@ export FILES="Log.txt wq.csv"
 AREA=9600
 python3 Check_gwsect.py conserve result || exit 1
 python3 Check_gwsect.py rain result $AREA || exit 1
-python3 Check_gwsect.py conc result 6 || exit 1
+python3 Check_gwsect.py conc result || exit 1
 python3 Check_gwsect.py ledger result || exit 1
 
 echo "=== gwsect verification PASS ==="
