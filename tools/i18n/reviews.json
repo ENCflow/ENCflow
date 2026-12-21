@@ -212,11 +212,11 @@
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "3b54cf602824e9c93d5aa87f4cef29ce7418156b65ba098024b7003b447834c6",
-      "target_sha256": "696da95bdd3b29537905c89c216bb94e20c6330f6dc04557ebc7ad7d5fe6dfae",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b2342f6c9f52ae206ee9530ced5479580b4f81f836a11de6cdc94ededa59b645",
+      "target_sha256": "39dcde83455ab273f6df0dcd7a8a1045d3e10b6adc56eebeb7028ce905a488cc",
+      "reviewer": "Claude (Claude Code session; the same 13 footnote citations of Tada 2025 and Tada 2026 removed from both files (definitions, the figure elevations, consequences of the preceding sentence, and the description of the ENC method); the remaining 3 citations (potential maximum storage, structured and unstructured grids, computational cost) checked to sit at the same places in both; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/coordinates.md",
