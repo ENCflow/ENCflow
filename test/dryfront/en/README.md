@@ -288,6 +288,7 @@ configurations byte for byte with the serial results (`save_<geometry>_fv<value>
 ## Related documents
 
 - [ENC grid and time integration notes §5.3](../../../docs/en/users_guide/encgrid.md#53-flux-and-wetdry-rules) — the lag of fronts advancing onto a dry bed, and `f_front_velocity`
+- [The lag of a flood front advancing over dry ground](../../../docs/en/users_guide/front_lag.md) — the flows in which the front lag shows in the results and those in which it does not, and a comparison with a general finite-volume method
 - [Shallow-water flow](../../../docs/en/users_guide/swflow.md#tuning-the-enc-computation-list_enc) — the settings of `&list_enc`
 - developer.md §191.5 (how the front lag was found, and trial runs) and §192 (design of `f_front_velocity` and of this test)
 - [test/dambreak](../../dambreak/en/README.md) (dam break on a wet bed; Stoker solution)

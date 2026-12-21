@@ -113,20 +113,20 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "360769438f7d330c0e495e781f6cf2d3de8e50ffc1aaa7bbb0d8084135df7a5c",
-      "target_sha256": "cb42ebaa388d517094cc69be93633934daeb676ef1e84cab11eafec930bb86bf",
-      "reviewer": "Claude (Claude Code session; only a row for the new explanation page users_guide/vegetation.md added to the table of chapters and explanations in both files; the changed lines compared)",
+      "source_sha256": "9a1dc7ed3390709836b032054fa3f2ccd90f2ceaf00cd179a7e0d496f07a8e2b",
+      "target_sha256": "e191363922868245d444c9a02ffb6bc511571a0cd65d81d6c16b31c7e2a28991",
+      "reviewer": "Claude (Claude Code session; the link to the new page front_lag added at the same place of the shallow-water row in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "86ee5c4a942ed85b6c768dc70746465707a2dc4cc47e290a52c013e79093bc79",
-      "target_sha256": "845af9a96208175c32620b41fb34638fbcba15994150987fc819a14f8b514f5c",
-      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §192); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
+      "source_sha256": "2a95b7fd06add24325428b4ce3a1f506eb77b8c007cf4b575254dcf258d6876f",
+      "target_sha256": "db59c3aa6ac5665e39e1a14c6d9fc0e09c4c2a10d7dfc83584bb4182c09910c2",
+      "reviewer": "Claude (Claude Code session; one explanation row added in both files for the new page front_lag, and the count of explanations 12 -> 13; the two rows compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -293,11 +293,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "db2326a7a0e690dd1f84a9809d9215f80c669145fc0411a3b45ba621d84ac810",
-      "target_sha256": "d143f9dedf41c454e0ef130b6e6735b3ee1f7a003b0c7280afd03897a36e6dba",
-      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session: the 4-neighbour front lag at smaller time steps, developer.md 192.11; whole pair checked earlier in this session)",
+      "source_sha256": "ecfef681a373a977aae6a5f5f0e237c26ab63e7fcd7b0521b20aa079633d548b",
+      "target_sha256": "1a18ae6c4817e30e23365ed251e4b2e7dd8c4583368acd6d3c72444a47fb9366",
+      "reviewer": "Claude (Claude Code session; the sub-bullet of 5.3 on reading flood fronts replaced in both files by the laboratory-scale and field-scale cases and a link to front_lag; compared sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -316,6 +316,15 @@
       "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
+    },
+    {
+      "source": "docs/users_guide/front_lag.md",
+      "target": "docs/en/users_guide/front_lag.md",
+      "source_sha256": "53a9f07288b40050937cadf1efe7ce0a4eb35cc912bc12353e66068efe09c264",
+      "target_sha256": "e4ddabbddd661103c1f84bc6c02e8f0e5afa55499039913bf0dcdf06409098bd",
+      "reviewer": "Claude (Claude Code session; new explanation page written in Japanese and translated in the same session; the whole pair compared section by section: same headings, anchors, tables cell by cell, formulas, links and references; numbers in every section compared by script, differing only where the English spells a number out)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/geoinfo.md",
@@ -545,11 +554,11 @@
     {
       "source": "docs/users_guide/shallow_water.md",
       "target": "docs/en/users_guide/shallow_water.md",
-      "source_sha256": "60ba9973e2b13b9d37081960e9f9869971420b2ca7adb4c3bd178ef623c21110",
-      "target_sha256": "0f8c6e0c31d22aeeb649d85d93d8b3666abab897b9a9269dfac1ba16157e278f",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "14dd29399b604605e8bed69013c564f4c9a3d4b48184ec77eda446216b25886f",
+      "target_sha256": "752b08a878620506adbf52c19534cf7c131bcb8b9948ba7fb48465eb4d20faf7",
+      "reviewer": "Claude (Claude Code session; one bullet pointing to the new page front_lag added to both files; compared sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/steep_slope.md",
@@ -572,11 +581,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "f0cd3c6ddacfc210c9eec8f499c3d2d59e29e0e54aaf12bd232992739dea6ee7",
-      "target_sha256": "c8b3bbae7a974a4b6c25df6115dd48d94c792d9a1cbfa8644f14996b33c3a4e9",
-      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
+      "source_sha256": "34c44793e048311f3392666f913032e60a3210babdb6aee57ce869948bd06b64",
+      "target_sha256": "6b6e25cc0a1a13a6cdc825dccd1fd2843b89259a504060e39e88106248f4d176",
+      "reviewer": "Claude (Claude Code session; an entry in the list of explanations and a link in the f_front_velocity row added to both files for the new page front_lag; links and anchors checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -7043,11 +7052,11 @@
     {
       "source": "test/dryfront/README.md",
       "target": "test/dryfront/en/README.md",
-      "source_sha256": "a68c0e40a94ecc09ce58d1f7b6f6b63d3af79582439439dd545cc008ca64c468",
-      "target_sha256": "4095f67c4b8dec50a43f8c470199f19db36aa415514591013bf2978524abbcf1",
-      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
+      "source_sha256": "3c84be9c2fff041b8c926f66e0428ab08ed8e6d20dd22ccf9aeff40f0333bb67",
+      "target_sha256": "096dcefcfd25c82bc620dc871b377c09e0d9fc1dd06128af909d672d9d3a64cb",
+      "reviewer": "Claude (Claude Code session; one line of related pages added to both files for the new page front_lag; compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/dryfront/figs/circle.webp",

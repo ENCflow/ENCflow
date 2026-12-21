@@ -251,6 +251,7 @@ reference との比較はしません。合否は `Check_dryfront.py` が Ritter
 ## 関連文書
 
 - [ENC 格子と時間積分の解説 §5.3](../../docs/users_guide/encgrid.md#53-流量と乾湿の規則) — 乾いた床へ進む前縁の遅れと `f_front_velocity`
+- [乾いた地面へ進む浸水の前縁の遅れ](../../docs/users_guide/front_lag.md) — 前縁の遅れが結果に表れる流れと表れない流れ、一般的な有限体積法との比較
 - [浅水流計算](../../docs/users_guide/swflow.md#enc-計算の調整list_enc) — `&list_enc` の設定
 - developer.md §191.5(前縁の遅れを見つけた経緯と試算)・§192(`f_front_velocity` の設計と、この検定)
 - [test/dambreak](../dambreak/README.md)(湿った床のダム破壊。Stoker の解)

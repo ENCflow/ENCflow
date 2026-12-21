@@ -457,8 +457,12 @@ the flux comes out smaller than theory (the test setups and numbers are in devel
     still lags. The lag shrinks as the time step is reduced (2.24 m at 0.001 s and 2.43 m at 0.0005 s), and
     does not shrink when the grid is refined at the same Courant number. On a bed with friction the difference is
     smaller (1.40 m against 1.33 m with Manning's n = 0.03).
-  - Read the tip of a flood spreading over dry land as arriving late and spreading narrowly (the example
-    [breach_forest](../../../examples/breach_forest/en/README.md)).
+  - The lag shows in the results for a front that advances by inertia, before friction takes effect. In a flood at
+    laboratory scale (the example [breach_forest](../../../examples/breach_forest/en/README.md)) the tip arrives late
+    and spreads narrowly. In the examples of a levee-breach flood and a tsunami inundation at field scale, where
+    friction takes effect, the extent and the arrival times of the inundation are nearly the same whatever
+    `f_front_velocity`. The measure of which applies and the differences in the examples are in
+    [The lag of a flood front advancing over dry ground](front_lag.md).
 - When the cell below a drop is empty, the flux over the drop is about 40 % of the critical flow. The edge depth is
   the average of the depths of the two cells (capped by the upwind depth), so at an edge to an empty cell it is half
   the upwind depth. Once water collects in the cell below the drop, its depth enters the average even though its

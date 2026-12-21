@@ -53,7 +53,7 @@ related checks and examples.
 - [Interoperability (BMI)](../../bmi/README.en.md) — advancing the run from Python or other models and exchanging state and inputs with it (BMI 2.0; built separately)
 
 **Part III: Feature reference**
-- [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) — choice of grid and governing equations, numerical constants, adaptive Runge-Kutta, fluxes and stabilization, advection and diffusion terms, non-hydrostatic correction <details><summary>Explanations (12)</summary>
+- [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) — choice of grid and governing equations, numerical constants, adaptive Runge-Kutta, fluxes and stabilization, advection and diffusion terms, non-hydrostatic correction <details><summary>Explanations (13)</summary>
   - [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md) — terms of the shallow water equations, sub- and supercritical flow, uses of the dynamic, diffusion and kinematic waves, why the dynamic wave is the default, limits of the hydrostatic approximation (primer)
   - [Eight and four neighbours](users_guide/connectivity.md) — the 4- and 8-neighbourhood, the spurious depressions that a 4-neighbour computation makes in oblique valleys and their cause, exchange with cells that touch at a corner and its limits (primer)
   - [ENC grid and time integration](users_guide/encgrid.md) — passage widths of the eight-direction grid, continuity, cell-velocity reconstruction, pressure/friction/drag terms, adaptive Runge-Kutta, time centering, Courant number
@@ -63,6 +63,7 @@ related checks and examples.
   - [Advection schemes](users_guide/advection.md) — the default computation in brief, the momentum control volume of the conservative form, stencils and the limiter, choosing a scheme, scalar transport
   - [One-cell-wide channels and the upwind donors of the advection term](users_guide/advection_donor.md) — physical and artificial braking, jumps at the wet/dry switch, the rule that treats thin donors as neutral, the difference in the Chichibu catchment
   - [The cap on the edge depth toward higher ground](users_guide/dry_head_cap.md) — why the edge depth toward higher ground is capped by the energy head, how the options differ, the velocity head of the entering flow and its upper limit, limits
+  - [The lag of a flood front advancing over dry ground](users_guide/front_lag.md) — the theory of the front, how computed fronts deviate, the flows in which the deviation shows and the friction length, the relation to the diffusion wave, the lag in ENCflow, usage and examples
   - [Numerical diffusion by diagonal-edge fluxes](users_guide/diagonal_diffusion.md) — how much crosswind numerical diffusion the diagonal links cause, effects and countermeasures for scalar transport and momentum, choices by case (intermediate to advanced)
   - [Non-hydrostatic correction](users_guide/nonhydrostatic.md) — frequency dispersion, equations of the one-layer model, projection algorithm, active set, breaking, moving bottom, the models it drew on
   - [Diffusion term](users_guide/diffusion.md) — eddy-viscosity models (constant, zero-equation), nine-point Laplacian, stability condition, shared use with the breaking eddy viscosity
