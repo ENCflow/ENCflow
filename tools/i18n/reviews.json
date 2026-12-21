@@ -581,9 +581,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "d0385d1b8460c536756684b84e09e8ff9c51192c89e7aa360f9f2423752844df",
-      "target_sha256": "ad8531a4d2bddc2c1454f0a8ad5266b31ba68d02332515064e40436b5734cd6e",
-      "reviewer": "Claude (Claude Code session; only the f_front_velocity row of the flux and stabilization table rewritten in both files: when to set 1 (laboratory-scale computations, arrival times very close to the outlet) and that field-scale computations can keep 0, with the mechanism and the conditions left to the linked front-lag page section 5 and ENC grid notes section 5.3; the two rows compared clause by clause and the links checked; no other text changed)",
+      "source_sha256": "e44d81afdb73b19ae1327307e3dee91ced5e49e8f40f52a8dba1afcd49df4993",
+      "target_sha256": "bc0459c6f3438b61897dd97f7fab647f3d997bd38f0cd4206eb270e7b317ead9",
+      "reviewer": "Claude (Claude Code session; one row added to the table of recommended values by pattern in both files, reproducing flume experiments of flows over a dry bed: f_front_velocity = 1 and a smaller dt, with the reason summarized from the front-lag page sections 4 and 5; the two rows compared clause by clause, the numbers (-20 % to -3 % when dt is quartered) checked against front_lag section 4 and the link checked; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
