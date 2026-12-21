@@ -5756,9 +5756,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "b390a20f492fc5bac926e420b9ab0b43b9a712cbacdfb851bc2369c3ba38b0e9",
-      "target_sha256": "5102b059321ab952347ccb112d2436a5e65761c9ffb340fe42ef3abbace7fd74",
-      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
+      "source_sha256": "6e4780a669541a0c3119f5bbcf18d74c868dc5e53a2669d476e88b42f00075d8",
+      "target_sha256": "ec656d65c4138918bc414c43c636a20be16fea53782c707d5de53efd23713891",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -9230,11 +9230,11 @@
     {
       "source": "test/stg/README.md",
       "target": "test/stg/en/README.md",
-      "source_sha256": "d1a308120bc307ede201ce71ed54ddf6546758a1db80c1cf12f93a54c30aa231",
-      "target_sha256": "7fc8d45879ee1021e09191ee8eb04469eba1f7f5d743d76791968b12fa262d90",
-      "reviewer": "Claude (Claude Code session; STG stop on fn_channel, developer.md §7.5; Japanese and English compared paragraph by paragraph: same configurations, same messages, same limits)",
+      "source_sha256": "3266f07f403b9bee543fd660577d041be76bef4a6d33b7f84a3494c8e6d9929f",
+      "target_sha256": "7b7814c59558af62252ea4e06a0b6d519ca2062d0c0c09e4e68132e5491ee30d",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/stg/figs/result.webp",

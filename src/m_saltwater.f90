@@ -226,6 +226,15 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
 
   if (len_trim(p%fn_salt) == 0) return
 
+  ! STG(f_gridsystem = 1。旧互換の比較用)は非対応: 地表の塩水層を流れに乗せる移流と底層の
+  ! 重力流は ENC 格子の流れの計算(と ENC だけが確保する河道の状態 chn)に依り、STG で回すと
+  ! 最初のステップで異常終了する。地下の塩水 zone だけの使い方も STG では確かめていないので、
+  ! fn_salt の指定で初期化の前に止める(§7.6)
+  if (p%f_gridsystem /= 0) then
+    call par_stop("list_salt: the two-layer fresh/salt model (fn_salt) is not supported with STG " &
+                  // "(f_gridsystem=1); remove fn_salt to run STG")
+  end if
+
   f_salt_surf = 1
   f_salt_gw = 1
   salt_rhof = 1000.0

@@ -8,8 +8,8 @@ The STG grid (`f_gridsystem = 1`) is a legacy implementation kept for comparison
 does not support new features (frozen; developer.md §7). This case compares the volume of rain that fell on a closed
 slope with the volume of rain on the computed cells, to check that the STG continuity equation conserves water. It
 also checks that STG stops at initialization for settings it does not support (a domain mask, seawalls, ponds, the
-ENC settings file, the channel settings file, and MPI with 2 or more processes). The grid is described in the chapter
-[Shallow water flow computation](../../../docs/en/users_guide/swflow.md).
+ENC settings file, the channel settings file, the fresh/salt two-layer model, and MPI with 2 or more processes). The
+grid is described in the chapter [Shallow water flow computation](../../../docs/en/users_guide/swflow.md).
 
 The volume at the end matches the rain, 2508 m³, within a relative error of 1.2 × 10⁻⁸ (tolerance 10⁻⁵; the size
 of the rounding of the float32 output). There is no reference; `Check_stg.py`, `Run.sh` and `Run_MPI.sh` judge
@@ -59,8 +59,9 @@ discharges M and N are on the cell sides; the cells are connected in the four di
 | `p_stgpond.txt` (`./Run.sh`) | pond: a pond capacity of 0.05 m (`fn_rscap`) on 3 × 3 cells on the west side (i = 4–6, j = 17–19) | 6 |
 | `p_stgenc.txt` (`./Run.sh`) | ENC settings: `fn_enc = '-'` with the non-hydrostatic correction (`f_nonhydrostatic = 1`) in `&list_enc` | 6 |
 | `p_stgchan.txt` (`./Run.sh`) | channel settings: `fn_channel = '-'` with the cross-section shape (`p_sect_m = 1.0`) in `&list_channel` | 6 |
+| `p_stgsalt.txt` (`./Run.sh`) | fresh/salt two-layer model: `fn_salt = '-'` with only the surface salt layer (`f_salt_gw = 0`) in `&list_salt` | 6 |
 | `p_stg.txt` (`./Run_MPI.sh N`, N ≥ 2) | MPI with 2 or more processes | 7 |
-| all six (`./Run_MPI.sh 1`) | MPI with one process | 1–6, 8 |
+| all seven (`./Run_MPI.sh 1`) | MPI with one process | 1–6, 8 |
 
 ## Theory
 
@@ -106,9 +107,12 @@ with STG the non-hydrostatic correction and the other settings written there hav
 identical to that of `p_stg.txt`; developer.md §7.3). The channel settings (`fn_channel`) are also a feature of the
 ENC grid: the STG computation reads none of the levee, the channel width, the cross-section shape, the breach or the
 channel advection term (with only the cross-section shape given, the output is identical to that of `p_stg.txt`;
-developer.md §7.5). STG also does not exchange halos at the boundaries of the MPI bands, so with 2 or more processes
-water is lost there (without the stop, the volume of this case drops by 24 % and 43 % with np = 2 and 4; developer.md
-§7). Following the freeze policy, none of these is supported; each stops at initialization with a message.
+developer.md §7.5). The step that carries the surface salt layer of the fresh/salt two-layer model (`fn_salt`) with
+the flow exists only in the flow computation of the ENC grid, not in STG (without the stop, the run crashed in the
+first step of the gravity current of the surface salt layer; developer.md §7.6). STG also does not exchange halos at
+the boundaries of the MPI bands, so with 2 or more processes water is lost there (without the stop, the volume of
+this case drops by 24 % and 43 % with np = 2 and 4; developer.md §7). Following the freeze policy, none of these is
+supported; each stops at initialization with a message.
 
 | Symbol | Meaning | Unit |
 |---|---|---|
@@ -159,10 +163,11 @@ of the west column (i = 2) are compared. This is a rough check that the water fl
 ```
 
 **6. Unsupported settings stop the run** (`Run.sh`, `p_stgmask.txt`, `p_stgwall.txt`, `p_stgpond.txt`, `p_stgenc.txt`,
-`p_stgchan.txt`). For each of the five configurations, `encflow` must end with a non-zero exit code, and the screen
-output of that configuration (`Screen_stgmask.log` and so on) must contain a line with the reason for the stop
+`p_stgchan.txt`, `p_stgsalt.txt`). For each of the six configurations, `encflow` must end with a non-zero exit code,
+and the screen output of that configuration (`Screen_stgmask.log` and so on) must contain a line with the reason for the stop
 (`list_geoinfo: a domain mask`, `list_geoinfo: seawalls`, `list_geoinfo: ponds`, `list_sysparam: ENC settings`,
-`list_channel: the channel hydraulics model`) followed by `not supported with STG`. A run that reaches the end fails.
+`list_channel: the channel hydraulics model`, `list_salt: the two-layer fresh/salt model`) followed by
+`not supported with STG`. A run that reaches the end fails.
 
 **7. Two or more processes stop the run** (`./Run_MPI.sh N`, N ≥ 2, `p_stg.txt`). The run must end with a non-zero
 exit code, and `Screen_stg.log` must contain `runs with one MPI process only`.
@@ -189,7 +194,7 @@ The table gives the values of `./Run.sh` (serial).
 | 3. Outer ring | largest depth 0 m | pass |
 | 4. Depth | smallest 0 m, all finite | pass |
 | 5. East and west | east column 0.4444 m > west column 0.0021 m | pass |
-| 6. Domain mask, seawall, pond, ENC settings, channel settings | all five stop at initialization | pass |
+| 6. Domain mask, seawall, pond, ENC settings, channel settings, fresh/salt two-layer model | all six stop at initialization | pass |
 
 - The relative error of the volume, 1.18 × 10⁻⁸, is below the size of float32 rounding (6 × 10⁻⁸) and 3 orders of
   magnitude below the tolerance.
@@ -200,7 +205,7 @@ The table gives the values of `./Run.sh` (serial).
   east wall (depth 0.4444 m in the east column).
 - The problem is uniform in y, so every row has the same depths (the difference between rows is 0). The rows next to
   the north and south walls have the same values as the inner rows.
-- The five configurations that stop do so at initialization with these messages:
+- The six configurations that stop do so at initialization with these messages:
   - domain mask: `list_geoinfo: a domain mask with cells outside the domain (f_masktype > 0) is not supported with
     STG (f_gridsystem=1)`
   - seawall: `list_geoinfo: seawalls (fn_seawall / seawall0) are not supported with STG (f_gridsystem=1)`
@@ -209,6 +214,8 @@ The table gives the values of `./Run.sh` (serial).
     remove fn_enc to run STG`
   - channel settings: `list_channel: the channel hydraulics model (fn_channel) is not supported with STG
     (f_gridsystem=1); remove fn_channel to run STG`
+  - fresh/salt two-layer model: `list_salt: the two-layer fresh/salt model (fn_salt) is not supported with STG
+    (f_gridsystem=1); remove fn_salt to run STG`
 
 ## Limitations
 
@@ -238,7 +245,7 @@ There is no comparison with a reference. `Check_stg.py`, `Run.sh` and `Run_MPI.s
 
 | File | Contents |
 |---|---|
-| `make_init.py` | writes the terrain, the domain mask, the seaside and the pond (`d_stg/`) and the six parameter files (`p_stg*.txt`); its constants pair with `Check_stg.py` |
+| `make_init.py` | writes the terrain, the domain mask, the seaside and the pond (`d_stg/`) and the seven parameter files (`p_stg*.txt`); its constants pair with `Check_stg.py` |
 | `Run.sh`, `Run_MPI.sh` | input generation, runs, checks (items 6–8) |
 | `Check_stg.py` | checks (items 1–5) |
 | `Fig.py` | Figures 1 and 2; reads the constants from `make_init.py` |
@@ -253,6 +260,8 @@ There is no comparison with a reference. `Check_stg.py`, `Run.sh` and `Run_MPI.s
 - [The shallow water equations and the dynamic, diffusion and kinematic waves](../../../docs/en/users_guide/shallow_water.md) — the dynamic wave (`f_govequation = 0`)
 - [Geographic information](../../../docs/en/users_guide/geoinfo.md) — how to give a domain mask, ponds and seawalls
 - [Channels](../../../docs/en/users_guide/channel.md) — the channel settings (`fn_channel`), a feature of the ENC grid only
+- [Fresh and salt water layers](../../../docs/en/users_guide/salt.md) — the fresh/salt two-layer model (`fn_salt`), a feature of the ENC grid only
 - developer.md §7 (the freeze policy of STG, and why a domain mask and 2 or more processes stop; §7.2 covers seawalls
-  and ponds, §7.3 the ENC settings, §7.5 the channel settings) and §15 (STG does not support edge boundary conditions)
+  and ponds, §7.3 the ENC settings, §7.5 the channel settings, §7.6 the fresh/salt two-layer model) and §15 (STG does
+  not support edge boundary conditions)
 - [test/vshaped](../../vshaped/en/README.md), [test/wave](../../wave/en/README.md)
