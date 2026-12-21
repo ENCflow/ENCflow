@@ -1,7 +1,7 @@
 # ENCflow/examples/breach_forest/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力(input_dx<格子>/)・設定(param_<ケース>.txt)を作る
 #   make run      家屋と水害防備林(veg)と家屋だけ(noveg)を格子 1 cm で計算する
-#   make sens     感度のケース: C_D = 1.0、C_D·a を 2 倍、4 近傍(樹林あり・なし)、格子 0.5 cm と移動限界水深 1e-5 m
+#   make sens     感度のケース: C_D = 1.0、C_D·a を 2 倍、f_front_velocity = 1(樹林あり・なし)、格子 0.5 cm と移動限界水深 1e-5 m
 #                 (どちらも 10 s まで。樹林あり・なし)と、家屋を空隙率で表す粗い格子 10・25 cm(家屋の抗力の係数は
 #                 既定と 2 倍。樹林あり・なし)
 #   make figs     図(日英)と数表(英語。plot_results.py)
@@ -12,7 +12,7 @@ TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
 RUNS	= veg noveg
-SENS	= veg_cd1 veg_x2 veg_4nb noveg_4nb veg_dx05 noveg_dx05 veg_dd5 noveg_dd5 \
+SENS	= veg_cd1 veg_x2 veg_fv1 noveg_fv1 veg_dx05 noveg_dx05 veg_dd5 noveg_dd5 \
 	  veg_dx10 noveg_dx10 veg_dx25 noveg_dx25 veg_dx10_dg2 noveg_dx10_dg2 veg_dx25_dg2 noveg_dx25_dg2
 
 all: links inputs

@@ -136,7 +136,7 @@ in Part I of the user's guide.
 | [Resistance of flood-defence forests and riparian forests in channels](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) | [floodplain_forest](../../../examples/floodplain_forest/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Retention basins and detention ponds](#uc-retention) | [Geographic information](geoinfo.md) + [Channels](channel.md) + [Structures](structure.md) | [retention_basin](../../../examples/retention_basin/en/README.md)<br>[detention_infiltration](../../../examples/detention_infiltration/en/README.md) |
 | [Flood control by dams, replay of past floods](#uc-dam-control) | [Structures](structure.md) | [test/damops](../../../test/damops/en/README.md) |
-| [Dam and pond break flooding](#uc-dam-break) | [Channels](channel.md) (+ [Initial conditions](initial.md)) | [debris_dam](../../../examples/debris_dam/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[test/dambreak](../../../test/dambreak/en/README.md) |
+| [Dam and pond break flooding](#uc-dam-break) | [Channels](channel.md) (+ [Initial conditions](initial.md)) | [debris_dam](../../../examples/debris_dam/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[test/dambreak](../../../test/dambreak/en/README.md)<br>[test/dryfront](../../../test/dryfront/en/README.md) |
 | [Outburst floods from landslide dams](#uc-landslide-dam) | [Sediment and landform change](geomorph_applications.md#7-formation-and-breach-of-natural-dams) | [debris_dam](../../../examples/debris_dam/en/README.md) |
 | [Levee breach flooding](#uc-levee-breach) | [Channels](channel.md), or [Prescribed bed motion](bedmotion.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md) |
 | [Inundation reaching a town](#uc-urban) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) | [toce_urban](../../../examples/toce_urban/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[underground_mall](../../../examples/underground_mall/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md) |
@@ -234,9 +234,10 @@ in Part I of the user's guide.
   Add building destruction (fn_bldgdebris) to wash houses away.
 - The progression of the breach width and depth is an input. A resolved-levee breach is a prescribed change of shape and does
   not change the soil depth.
-- The tip of a flood spreading over the dry protected land comes out late and the spread narrow (in the flume experiment of the
-  breach_forest example, the tip at 1.25 s is 0.7 m behind the measurement, 0.4 m with 4 neighbours (p_diagratio = 0) and
-  0.5 m with the threshold depth of movement dd set to 1e-5 m; [ENC grid](encgrid.md#53-flux-and-wetdry-rules) §5.3).
+- At laboratory scale, the tip of a flood spreading over the dry protected land comes out late and the spread narrow (in the
+  flume experiment of the breach_forest example, the tip at 1.25 s is 0.7 m behind the measurement, and 0.4 m with
+  f_front_velocity = 1 in &list_enc). In field-scale levee-breach flooding, the lag of the tip hardly shows in the results
+  ([Front lag](front_lag.md#5-using-encflow) §5).
 
 <a id="uc-overtopping"></a>**Urban flooding by wave overtopping**
 - Put the overtopping discharge time series into the cells behind the seawall with &list_bound_source. Waves and the

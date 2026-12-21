@@ -22,6 +22,13 @@ module list_enc
                                               !   連続式のエッジ水深をセルの水深の外挿で、半ステップ先の値にする。
                                               !   流れの上の波・振幅の大きい波の振幅が時間刻みに比例して変わらなくなる。
                                               !   f_advection_scheme = 2・3 と f_govequation = 0 が必要。developer.md §166)
+    integer :: f_front_velocity = 0           ! 乾いた床へ進む前縁のエッジ(片側のセルだけ水深 dd 未満)の流速
+                                              !   (0: ほかのエッジと同じ(既定。前ステップのエッジ流速 + 移流項),
+                                              !   1: 濡れた側のセルの水が乾いた側へ進んでいるとき、前ステップの
+                                              !   エッジ流速と移流項の代わりに、濡れた側のセルの流速を辺の向きへ
+                                              !   射影した値から、圧力・摩擦で更新する。f_advection_scheme = 2・3 と
+                                              !   f_govequation = 0 が必要で、f_dry_head_cap = 2 とは組めない。
+                                              !   developer.md §194)
     integer :: f_friction_fastmath = 0        ! 摩擦項計算の高速化 (0:厳密,
                                               !   1~5:テーブル近似。大きいほど粗く速い)
     integer :: f_advection_scheme = 3         ! 移流項のスキーム (1: セル中心勾配(旧既定。非保存形),
@@ -228,6 +235,7 @@ subroutine list_enc_read(p, list)
   integer :: f_hcap_upwind              ! 上流側水深によるセル境界水深の制限
   integer :: f_adaptive_runge           ! 適応的簡易ルンゲクッタ
   integer :: f_time_center              ! 時間中心(移流項と連続式のエッジ水深を半ステップ先の値に)
+  integer :: f_front_velocity           ! 乾いた床へ進む前縁のエッジの流速(0: 従来, 1: 濡れた側のセルの流速の射影)
   integer :: f_friction_fastmath        ! 摩擦項計算の高速化
   integer :: f_advection_scheme         ! 移流項のスキーム
   integer :: f_opening_dynamic          ! 塞がれた開口の動的振り替え (0:なし, 1:河道, 2:全域)
@@ -289,13 +297,15 @@ subroutine list_enc_read(p, list)
                       f_nh_adaptive, nh_detector, nh_chi_on, nh_margin, nh_amin, nh_arel, &
                       f_nh_breaking, nh_break_alpha, nh_break_beta, nh_break_type, nh_break_fr, &
                       nh_break_slope, nh_break_margin, nh_break_visc, nh_bc_margin, f_nh_slope, &
-                      f_nh_bottom, wf_break_visc, f_nh_advection, nh_adv_gmax, f_time_center
+                      f_nh_bottom, wf_break_visc, f_nh_advection, nh_adv_gmax, f_time_center, &
+                      f_front_velocity
 
   f_gravity_correction = list%f_gravity_correction 
   f_exflux_reduction = list%f_exflux_reduction 
   f_hcap_upwind = list%f_hcap_upwind 
   f_adaptive_runge = list%f_adaptive_runge 
   f_time_center = list%f_time_center
+  f_front_velocity = list%f_front_velocity
   f_friction_fastmath = list%f_friction_fastmath 
   f_advection_scheme = list%f_advection_scheme
   f_rivermouth_drop = list%f_rivermouth_drop
@@ -353,6 +363,7 @@ subroutine list_enc_read(p, list)
   list%f_hcap_upwind = f_hcap_upwind 
   list%f_adaptive_runge = f_adaptive_runge 
   list%f_time_center = f_time_center
+  list%f_front_velocity = f_front_velocity
   list%f_friction_fastmath = f_friction_fastmath 
   list%f_advection_scheme = f_advection_scheme
   list%f_rivermouth_drop = f_rivermouth_drop

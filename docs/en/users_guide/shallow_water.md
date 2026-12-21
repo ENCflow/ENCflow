@@ -633,6 +633,12 @@ covered by the regression tests).
   are cases in which details of the computation of the advection term
   alone change the flood peak by 10 to 20 %
   ([One-cell-wide channels and the upwind donors of the advection term](advection_donor.md)).
+- **Computed fronts advancing over dry ground can lag behind theory,
+  depending on the method.** In ENCflow's default computation, the front
+  of a dam break on a dry, frictionless bed advances only about two
+  thirds as far as in theory. In floods at field scale, where friction
+  acts, the lag hardly shows
+  ([The lag of a flood front advancing over dry ground](front_lag.md)).
 - **Solving the equations correctly and matching reality are different
   things.** Having all the terms does not guarantee that the result
   matches observations

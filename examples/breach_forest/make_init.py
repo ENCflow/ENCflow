@@ -10,13 +10,13 @@
   感度   _cd1 = 円柱の抗力係数 C_D を 1.0(単独の円柱の値。既定は論文の 1.29)
          _x2 = C_D·a を 2 倍
          _dx05 = 格子 0.5 cm(既定 1 cm。計算は TT_FINE 秒まで)
-         _4nb = 4 近傍の対照(&list_enc の p_diagratio = 0。斜めのエッジを使わない。入力は 8 近傍と同じ)
+         _fv1 = 乾いた床へ進む前縁の遅れを減らす f_front_velocity = 1(&list_enc。入力は既定と同じ)
          _dd5 = 移動限界水深 dd と摩擦項の水深の下限 dv を 1e-5 m(既定 1e-3 m。論文の計算の乾湿の閾値と同じ。
                 計算は TT_FINE 秒まで。入力は既定と同じ)
          _dx10・_dx25 = 家屋を解像しない粗い格子 10・25 cm(家屋は空隙率と寸法で表す。下の「粗い格子」)
          _dg2 = 粗い格子の家屋の抗力係数 cd を 2.0(正方形断面の柱の値。既定 1.0)
   param.txt は veg(格子 1 cm)の注釈付きの雛形で、ほかのケースの param_<ケース>.txt は、時間刻み・計算の終了・入力・
-  結果の場所の行を差し替えて書く(_4nb は &list_enc を、_dd5 は &list_sysparam の dd・dv を、_dg2 は cd を足す)。
+  結果の場所の行を差し替えて書く(_fv1 は &list_enc を、_dd5 は &list_sysparam の dd・dv を、_dg2 は cd を足す)。
 
 座標: 論文の座標(x = 隔壁の上流の面(原点 O)から下流向き、y = ゲートの中心線から論文の図の上向き)を、そのまま計算の
 東と北にとる(ラスタの 1 行目が y の大きい側)。セルの境界は x・y が格子間隔の整数倍の位置にあり、家屋の辺とゲートの端が
@@ -96,10 +96,10 @@ GRID_TAG = {"dx05": 0.005, "dx10": 0.10, "dx25": 0.25}   # 格子の感度の印
 CD_HOUSE2 = 2.0                  # _dg2 の家屋の抗力係数 cd(正方形断面の柱の値。Hoerner 1965。既定 1.0)
 BASE = "veg"
 CASES = ["veg", "noveg"]
-SENS = ["veg_cd1", "veg_x2", "veg_4nb", "noveg_4nb", "veg_dx05", "noveg_dx05", "veg_dd5", "noveg_dd5",
+SENS = ["veg_cd1", "veg_x2", "veg_fv1", "noveg_fv1", "veg_dx05", "noveg_dx05", "veg_dd5", "noveg_dd5",
         "veg_dx10", "noveg_dx10", "veg_dx25", "noveg_dx25", "veg_dx10_dg2", "noveg_dx10_dg2", "veg_dx25_dg2",
         "noveg_dx25_dg2"]
-TAGS = ("cd1", "x2", "dx05", "dx10", "dx25", "4nb", "dd5", "dg2")
+TAGS = ("cd1", "x2", "dx05", "dx10", "dx25", "fv1", "dd5", "dg2")
 EPS = 1e-9
 
 
@@ -145,7 +145,7 @@ def case_title(name):
     """設定ファイルの見出しに書くケースの説明"""
     veg, dx, tags = parse_case(name)
     t = "家屋と水害防備林" if veg else "家屋だけ(樹林なし)"
-    t += "".join(s for k, s in (("cd1", "、C_D = 1.0"), ("x2", "、C_D·a を 2 倍"), ("4nb", "、4 近傍"),
+    t += "".join(s for k, s in (("cd1", "、C_D = 1.0"), ("x2", "、C_D·a を 2 倍"), ("fv1", "、f_front_velocity = 1"),
                                 ("dd5", f"、移動限界水深 {DD_FINE} m"), ("dg2", f"、家屋の抗力係数 {CD_HOUSE2:.1f}"))
                 if k in tags)
     return t + f"、格子 {dx * 100:g} cm" + ("(家屋は空隙率と寸法)" if coarse(dx) else "")
@@ -381,10 +381,10 @@ def write_param(name, ddir, dx, geo):
     if "dg2" in tags:                                      # 家屋の抗力係数: &list_sysparam に cd を足す
         k = next(i for i, line in enumerate(out) if line.strip().startswith("f_check_cfl"))
         out.insert(k + 1, f"  cd = {CD_HOUSE2:.1f}".ljust(28) + "! 家屋の抗力係数(既定 1.0。正方形断面の柱の値)")
-    if "4nb" in tags:                                      # 4 近傍の対照: &list_enc を足す
+    if "fv1" in tags:                                      # 前縁の流速の感度: &list_enc を足す
         k = next(i for i, line in enumerate(out) if line.strip().startswith("fn_initial"))
-        out.insert(k + 1, "  fn_enc = '-'              ! 浅水流の計算の調整(下の &list_enc。4 近傍)")
-        out += ["", "&list_enc", "  p_diagratio = 0.0         ! 斜めのエッジへの通過幅の配分比(0 = 4 近傍。既定 2/(2+√2))", "/"]
+        out.insert(k + 1, "  fn_enc = '-'              ! 浅水流の計算の調整(下の &list_enc。前縁の流速)")
+        out += ["", "&list_enc", "  f_front_velocity = 1      ! 乾いた床へ進む前縁の遅れを減らす(既定 0)", "/"]
     with open(os.path.join(HERE, f"param_{name}.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip() + "\n")
 
