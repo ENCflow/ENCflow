@@ -7,7 +7,9 @@ This is the reference for looking up how to configure and run ENCflow.
 **If you are new to ENCflow, run it once through the [tutorial](tutorial.md) first, and then come back here.**
 The tutorial's "Learning path" says what to read in which order.
 
-You do not need to read everything. The chapters of the fields you are interested in are enough.
+You do not need to read everything. The chapters of the fields you are interested in are enough. How to read this
+guide on your own computer, with its tables, figures and equations, is in
+[Reading the documents on your own computer](reading.md).
 
 This guide has three kinds of pages.
 

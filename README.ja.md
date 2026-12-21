@@ -61,7 +61,8 @@ cd ../test/wave && ./Run.sh
 
 例題・検証ケースとその結果の図まで、一式をまとめて取ります(取得は約 300 MB)。回線が遅いときは、
 本体と文書だけを取り出して(取得は十数 MB)例題・検証ケースを後から足すこともできます
-([部分取得(get.sh)](docs/partial_checkout.md))。
+([部分取得(get.sh)](docs/partial_checkout.md))。取った文書は、ネットワークなしでも手元で読めます
+([文書を手元で読む](docs/reading.md))。
 
 インストールなしで試すこともできます。ブラウザだけで動く
 [Colab ノートブック](https://colab.research.google.com/github/ENCflow/ENCflow/blob/main/docs/colab_quickstart.ipynb)
@@ -242,6 +243,8 @@ OS は Linux / macOS / WSL を想定しています。詳細は
 5. [test/](test/) — 検証済みの例題。回帰テストを兼ねています
 6. [AI エージェントと使う](docs/ai_guide.md) — 「現象の言葉」で
    ケース作成・実行・解析を AI に任せる方法
+7. [文書を手元で読む](docs/reading.md) — ダウンロードした文書を、表・図・数式・脚注の
+   付いた形で読む方法(VS Code の設定)
 
 ドキュメントからはわからないアルゴリズムや実装の詳細を知りたい
 ときは、AI エージェントにソースコードを調べさせるのが早道です。

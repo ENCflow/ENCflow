@@ -313,7 +313,7 @@ factor multiplies the dimensional shear $`\tau_b`$ of bedrock incision. It is no
 applied to the erosion and deposition of debris flows or to the driving stress of
 bedrock erosion by debris flows (developer.md §91).
 
-### 2.5 Two dimensions: $`\theta`$ is the inclination of the ground (a field quantity)
+### 2.5 Two dimensions: θ is the inclination of the ground (a field quantity)
 
 In two dimensions $`\theta`$ is **the angle between the normal of the ground and the
 vertical**, i.e. the inclination in the direction of steepest descent, with
@@ -423,7 +423,7 @@ is, 0. The ground of sea cells is included (the bed is continuous). This gradien
 used for the tangential component of $`g_e`$ in §3.3 and for all components of the
 factors of 2 in §3.4.
 
-### 3.3 Effective gravity $`g_e`$ of an edge (`correct_ge`)
+### 3.3 Effective gravity of an edge (`correct_ge`)
 
 $`|\nabla z|^2`$ of edge $`k`$ is the sum of the squares of **the normal component**
 and **the tangential component**:
@@ -502,7 +502,7 @@ gradient is used for these reasons:
   and erosion shear also uses the minmod gradient of the cells, so it is the same bed
   shear as the friction of the momentum equation.
 
-### 3.5 Why this combination ($`g_e`$)
+### 3.5 Why this combination (effective gravity)
 
 - **The normal component stays the difference along the edge**: it is the same
   difference as the slope term of the momentum equation and is local. On a

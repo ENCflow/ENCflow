@@ -786,6 +786,14 @@ class MathTest(unittest.TestCase):
         self.assertEqual(errors, ["a.md:3: | in a formula splits the table cell; write \\lvert … \\rvert "
                                   "(\\Vert for a norm) (developer.md §34.2)"])
 
+    def test_formula_in_a_heading(self):
+        src = ("### 3.3 辺の有効重力 $`g_e`$(`correct_ge`)\n本文の $`g_e`$ はよい\n\n"
+               "## コードの `` $`x`$ `` と \\$`x` は数式でない\n\n## θ は文字で書く\n\n```\n## $`x`$\n```\n")
+        errors, _ = self.errors({"a.md": src})
+        self.assertEqual(errors, ["a.md:1: a formula $`…`$ in a heading (GitHub keeps it in the heading's id and "
+                                  "VS Code drops it, so a link to the heading works in only one of them); write the "
+                                  "symbol as a letter (θ) or in words, and the formula in the body (developer.md §34.2)"])
+
     def test_internal_records_are_skipped(self):
         bad = "$x$ と $$y$$\n"
         errors, notes = self.errors({"docs/developer/001.md": bad, "docs/handoff/x.md": bad,

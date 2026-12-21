@@ -11,6 +11,7 @@ gone, deleting the whole directory restores your system exactly.
 - On Windows / new to Unix -> [Using ENCflow on Windows](windows.md)
 - Just want it running -> [1. Up and running in 5 minutes](#1-up-and-running-in-5-minutes)
 - On a slow connection or to save disk space (the program and the documents only) -> [Partial checkout (get.sh)](partial_checkout.md)
+- Reading the documents you took, with tables, figures and equations, without a network -> [Reading the documents on your own computer](reading.md)
 - Plotting in the tutorials -> [2. Installing the visualization tools](#2-installing-the-visualization-tools-gnuplot-paraview)
 - Faster on multiple cores -> it is parallel with no action needed ([3.3](#33-openmp-parallelism-is-on-from-the-start))
 - On a cluster or supercomputer -> [4. Building the MPI hybrid version](#4-building-the-mpi-hybrid-version)
@@ -86,7 +87,8 @@ reports `unknown option`, use `--depth 1` (take only the latest
 version) instead.
 
 On a slow connection or to save disk space, you can instead take only the program and the documents with a
-[partial checkout](partial_checkout.md).
+[partial checkout](partial_checkout.md). How to read the documents you took on your own computer is in
+[Reading the documents on your own computer](reading.md).
 
 ### 1.3 Building
 

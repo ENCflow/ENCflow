@@ -263,7 +263,7 @@ adding debris flow, groundwater and so on, check the
 [constraints of each process](#other-limits) as well as this clear-water
 table.
 
-### Step 3: compute the step at which $`C_n = 1`$
+### Step 3: compute the step at which the Courant number is 1
 
 ```math
 \Delta t_{C_n=1} = \frac{\Delta_{\min}}{a_{\mathrm{est}}}

@@ -191,8 +191,8 @@ ENC 配置格子(独自スキーム)が主実装、STG は旧互換の比較用�
   迷ったら `.svg` で保存し、save が止めたら `.webp` にする。新しい図を `.png` で足さない(tutorials とアイコンを除く)。
   savefig に `.webp` の名前を直接渡さない(非可逆になる)。tools/figs/check.py が CI で検査する(§34.10)。
 - 数式は ```` ```math ```` のフェンスと $`…`$ で書き、`$$`・素の `$`・箇条の中の ```` ```math ````・`\operatorname`・
-  表の行の数式の中の `|` を使わない(GitHub で描画されない・表が崩れる)。tools/consistency/check.py の math が CI で
-  検査する(§34.2)。
+  表の行の数式の中の `|`・見出しの中の数式を使わない(GitHub で描画されない・表が崩れる・見出しへのリンクが VS Code で
+  切れる。見出しの記号は θ のような文字か言葉で書く)。tools/consistency/check.py の math が CI で検査する(§34.2)。
 
 ## 文書・設定例の多言語化(詳細は docs/multilingual.md)
 
