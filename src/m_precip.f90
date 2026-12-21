@@ -339,12 +339,12 @@ contains
   real, intent(out) :: val
   real :: t0, t1, pre0, pre1
   integer :: k
-  val = 0
   if (t <= pr%prval(1,1)) then
     val = pr%prval(2,1)
   else if (t > pr%prval(1,pr%npr)) then
     val = pr%prval(2,pr%npr)
   else
+    val = pr%prval(2,pr%npr)        ! t が最後の時刻ちょうど(下の区間に入らない)は最後の値(interp_series と同じ)
     do k = 2, pr%npr
       t1 = pr%prval(1,k)
       if (t < t1) then

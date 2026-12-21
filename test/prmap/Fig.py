@@ -28,13 +28,14 @@ NSTEP = int(round(CK.TT / CK.DT))
 MAIN = ['p2_def', 'p2_min', 'p3_def', 'p3_unit', 'p1_rr', 'p2_rr', 'p3_rr']
 COL = dict(zip(MAIN, F.SERIES))
 COL['p1_hold'] = F.SERIES[len(MAIN)]          # 降水の保持の 2 構成(同じ雨)は 8 番目の色
+COL['p1_end'] = COL['p1_hold']                # 系列の終わり(60 分まで p1_hold と同じ雨)も同じ色。(e) では線の種類で分ける
 BASE = {tag: (case[4] if case[4] else tag) for tag, case in CK.CASES.items()}
 BASE['p3_prupdate'] = 'p3_def'
 BASE['p2_hold'] = 'p1_hold'
 # 配置図 (a) の行: 構成、Log.txt を比べる相手(Check_prmap.py の CASES と RESTARTS)
 ROWS = ['p2_def', 'p2_min', 'p2_c1h', 'p2_c60', 'p2_prio', 'p3_def', 'p3_c30', 'p3_unit',
         'p3_prupdate', 'p3_save', 'p1_rr', 'p2_rr', 'p3_rr', 'p3_ic', 'p3_ic_save',
-        'p1_hold', 'p1_hold_save', 'p2_hold', 'p2_hold_save']
+        'p1_hold', 'p1_hold_save', 'p2_hold', 'p2_hold_save', 'p1_end']
 # 保存の構成 → (再開の構成, 比べる連続計算)。SAVES3 は prtype = 3、SAVESH は降水の保持(prtype = 1・2)
 SAVES3 = {'p3_save': CK.RESTARTS['restart'], 'p3_ic_save': CK.RESTARTS['restart_ic']}
 SAVESH = {'p1_hold_save': CK.RESTARTS['restart_p1'], 'p2_hold_save': CK.RESTARTS['restart_p2']}
@@ -141,8 +142,8 @@ def setup():
     fr = frames()
     nfr = int(round(CK.CASES['p3_def'][2] * 60 / CK.DT))
 
-    fig = F.plt.figure(figsize=(11.0, 11.4))
-    gs = fig.add_gridspec(2, 3, height_ratios=[2.15, 1.0], width_ratios=[0.55, 1.55, 0.95],
+    fig = F.plt.figure(figsize=(11.0, 11.8))
+    gs = fig.add_gridspec(2, 3, height_ratios=[2.26, 1.0], width_ratios=[0.55, 1.55, 0.95],
                           hspace=0.22, wspace=0.28)
     a = fig.add_subplot(gs[0, :])
     b = fig.add_subplot(gs[1, 0])
@@ -447,10 +448,12 @@ def result():
     d.legend(loc='upper left', fontsize=7)
 
     # (e) 降水の保持: 系列の値・使う値(最後の更新の値)・再開の時刻で作り直したとき
-    hold = list(CK.HOLD)
-    upd, slope = CK.HOLD[hold[0]]
-    e.set_title(T('(e) 更新の間の降水の保持(%s・%s。dt_prupdate = %g 分)' % (hold[0], hold[1], upd),
-                  '(e) Held between updates (%s, %s; dt_prupdate = %g min)' % (hold[0], hold[1], upd)))
+    hold = [tag for tag in CK.HOLD if CK.HOLD[tag][2] is None]      # 系列が計算の終わりまで続く 2 構成
+    hend = [tag for tag in CK.HOLD if CK.HOLD[tag][2] is not None][0]  # 系列が途中の更新の時刻で終わる構成
+    upd, slope, _ = CK.HOLD[hold[0]]
+    tend = CK.HOLD[hend][2]
+    e.set_title(T('(e) 降水の保持(%s・%s・%s。dt_prupdate = %g 分)' % (hold[0], hold[1], hend, upd),
+                  '(e) Rain held (%s, %s, %s; dt_prupdate = %g min)' % (hold[0], hold[1], hend, upd)))
     tm = np.array([0.0, CK.TT / 60])
     e.plot(tm, slope * tm, color=F.THEORY, lw=0.8, label=T('系列の値(直線)', 'series value (linear)'), zorder=2)
     te = np.arange(NSTEP + 1) * CK.DT / 60
@@ -466,6 +469,16 @@ def result():
     e.plot([IT_SAVE * CK.DT / 60, IT_SAVE * CK.DT / 60, (nxt - 1) * CK.DT / 60, (nxt - 1) * CK.DT / 60],
            [v[IT_SAVE - 1], vr[IT_SAVE], vr[IT_SAVE], v[nxt - 1]], color=F.TEXT, lw=1.0, ls=(0, (3, 2)), zorder=5,
            label=T('再開の時刻で作り直したとき', 'if rebuilt at the restart time'))
+    # 系列の終わり(hend): 60 分の更新は系列の最後の時刻ちょうどで、最後の値を作る。使う値は 90 分の最後の
+    # ステップ(hold[0] は 9 mm/h、hend は 6 mm/h)を除いて hold[0] と同じなので、系列の最後の点だけを描く
+    e.plot([tend], [slope * tend], 's', ms=6, color=COL[hend], mec=F.TEXT, mew=0.8, ls='none', zorder=6,
+           label=T('%s の系列の最後の点(%g 分。後は最後の値)' % (hend, tend),
+                   '%s: last point of the series (%g min; then its last value)' % (hend, tend)))
+    e.plot([tend, tend, CK.TT / 60], [slope * tend, 0.0, 0.0], color=F.TEXT2, lw=1.0, ls=(0, (4, 2)), zorder=2,
+           label=T('%s で最後の時刻ちょうどに 0 を返すとき' % hend, '%s if the value at the last time were 0' % hend))
+    F.note(e, tend + 1.5, 3.0, T('%s の %g 分の\n更新は系列の\n最後の時刻ちょうど' % (hend, tend),
+                                  '%s: the update\nat %g min is exactly\nat the last time' % (hend, tend)),
+           va='center', ha='left', fontsize=7)
     e.axvline(ts, color=F.TEXT2, lw=0.8, ls=(0, (2, 2)))
     F.note(e, ts - 0.8, vr[IT_SAVE] + 1.1, T('%g 分で保存 → 再開' % ts, 'save → restart at %g min' % ts),
            va='bottom', ha='right', fontsize=7)

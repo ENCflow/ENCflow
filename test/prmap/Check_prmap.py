@@ -33,6 +33,9 @@
 #   restart_p1・restart_p2 は、それを更新の境目でない 45 分で保存して再開した結果(p1_hold_restart・
 #   p2_hold_restart)の再開後の Log が連続計算とビット一致すること(再開の初めの雨を最後の更新の 30 分の時刻で
 #   作り直す。developer.md §7.6。再開の時刻で作ると 45〜60 分の雨が 3 mm/h でなく 4.5 mm/h になる)。
+#   p1_end は p1_hold と同じ直線の系列を 60 分の 6 mm/h で終わらせた構成で、60 分の更新は系列の最後の時刻ちょうど。
+#   最後の値 6 mm/h を作り、その後も続ける(60〜90 分の雨は 6 mm/h。developer.md §88.6。以前は最後の時刻ちょうどで
+#   0 を返し、次の更新まで雨が 0 だった)。
 #   構成は param_*.txt と対で保守する。
 #   long_h・long_y・long_rec(雨なし)は、Log.txt の各行の先頭 12 文字と FILENUMBER.csv の 2 列目の時刻の文字列が、
 #   1000 時間未満は 'hhh:mm:ss.ss'、1000 時間から 'hhhhhh:mm:ss'、100 万時間から 'hhhhhhhhh:mm'、10 億時間から
@@ -76,8 +79,9 @@ SCREEN_KINDS = ("precip: dt_maplist", "precip: dt_mapunit", "precip: runoff_rate
 RESTARTS = {"restart": ("p3_restart", "p3_prupdate"), "restart_ic": ("p3_ic_restart", "p3_ic"),
             "restart_p1": ("p1_hold_restart", "p1_hold"), "restart_p2": ("p2_hold_restart", "p2_hold")}
 # 時間で増える雨を dt_prupdate ごとに作り直して持つ構成(developer.md §7.6): tag: (dt_prupdate (min),
-# 系列の傾き(prtype = 1 は mm/h、prtype = 2 は倍率の、1 分あたりの増分))
-HOLD = {"p1_hold": (30.0, 0.1), "p2_hold": (30.0, 0.1)}
+# 系列の傾き(prtype = 1 は mm/h、prtype = 2 は倍率の、1 分あたりの増分), 系列の最後の時刻 (min。None は計算の
+# 終わりより後)。最後の時刻より後は最後の値を続ける。p1_end は最後の時刻 60 分が更新の時刻に重なる。§88.6)
+HOLD = {"p1_hold": (30.0, 0.1, None), "p2_hold": (30.0, 0.1, None), "p1_end": (30.0, 0.1, 60.0)}
 
 # 時刻の欄の構成: tag: (t0, dt, dt_disp, tt) (s) と、Log.txt に現れる時刻の書式(KINDS の番号)
 LONG = {"long_h": ((0.0, 3600.0, 180000.0, 3960000.0), [3, 4]),
@@ -144,6 +148,7 @@ CASES = {
                               "precip: dt_mapunit = 30.00000 min (default)", IC_LINE], "p3_rr"),
     "p1_hold": (1, None, None, [], None),
     "p2_hold": (2, 1440.0, None, ["precip: dt_mapunit = 1440.00000 min (default)"], None),
+    "p1_end": (1, None, None, [], None),
 }
 
 
@@ -176,9 +181,10 @@ def rate(tag, it, at=None):
     rr = RR.get(tag, 1.0) * (1.0 - IC.get(tag, 0.0))
     if tag in HOLD:
         # 最後の更新のステップ n·(it // n) の時刻 (min) の系列の値(prtype = 1 は mm/h、prtype = 2 は倍率)
-        upd, slope = HOLD[tag]
+        upd, slope, tend = HOLD[tag]
         n = int(round(upd * 60 / DT))
-        v = slope * ((it // n) * n if at is None else at) * DT / 60.0
+        tm = ((it // n) * n if at is None else at) * DT / 60.0
+        v = slope * (tm if tend is None else min(tm, tend))
         if prtype == 1:
             return v / 1000.0 / 3600.0 * rr
         return MAP2 * v / 1000.0 / (unit_min * 60.0) * rr
@@ -330,6 +336,9 @@ def main(tags):
         what = "rainfall" if case[0] == 1 else "accumulated map value / dt_mapunit"
         if tag in HOLD:
             what += f" held for dt_prupdate = {HOLD[tag][0]:g} min (the value at the last update)"
+            if HOLD[tag][2] is not None:
+                what += (f"; the series ends at {HOLD[tag][2]:g} min, on an update, and its last value "
+                         f"continues after it")
         if tag in RR:
             what += f" × runoff_rate {RR[tag]:g}"
         if tag in IC:

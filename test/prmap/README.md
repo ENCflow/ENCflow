@@ -4,7 +4,7 @@
 
 4 × 8 セルの平坦な閉領域に一様な雨を降らせ、Log.txt の領域平均の水深 S が各ステップの降水強度の積算に相対 1e−9 未満で
 合うことで、降雨分布の値の積算時間 `dt_mapunit(_c)`・分布ファイルの間隔 `dt_maplist(_c)` の解釈と、流出率 `runoff_rate` の
-掛かり方と、時間で増える雨(prtype = 1・2)を `dt_prupdate` ごとに作り直して次の更新まで持つことを確かめる検定です。
+掛かり方と、時間で増える雨(prtype = 1・2)を `dt_prupdate` ごとに作り直して次の更新まで持ち、系列の最後の時刻からは最後の値を続けることを確かめる検定です。
 あわせて、同じ指定の別表現・`dt_prupdate`・フレームの途中と降水の更新の間の保存 → 再開で Log.txt がビット一致すること、出力 Pr が流出率を含む mm/h であること、降雨遮断の固定遮断率を併用しても遮断が分布を作り直したときに
 1 回だけ掛かること(保存 → 再開の後も)、採用値の表示、長い計算の Log.txt・FILENUMBER.csv の時刻の欄が
 幅 12 文字のまま桁あふれしないこと、FILENUMBER.csv・プローブ・測線・ダム・カルバート・summary.csv の数値の時刻の列が幅に
@@ -13,8 +13,8 @@
 (遮断は[同じ章の降雨遮断](../../docs/users_guide/forcing.md#降雨遮断list_intercept))、
 時刻の欄は[入出力の形式](../../docs/users_guide/io.md#出力ファイルの体系)、出力の窓は[時刻の管理](../../docs/users_guide/time.md#表示と出力の間隔)の章にあります。
 
-15 構成の S の最大の相対差は 4.0e−10 以下で、どれも Log.txt の 14 桁の表示の丸めの範囲です。単位を取り違えたときの差(24 倍・
-60 倍とその逆。相対差 0.96 以上)とは 9 桁離れています。判定の 80 項目はすべて合格します。
+16 構成の S の最大の相対差は 4.0e−10 以下で、どれも Log.txt の 14 桁の表示の丸めの範囲です。単位を取り違えたときの差(24 倍・
+60 倍とその逆。相対差 0.96 以上)とは 9 桁離れています。判定の 83 項目はすべて合格します。
 
 **目次**
 
@@ -68,6 +68,7 @@
 | `p2_hold` | prtype = 2(`prmap.txt`、`dt_mapunit` の既定 1 日)、倍率の `prval` が 0 分の 0 → 180 分の 18、`dt_prupdate = 30` | 24 mm/日 × 倍率で p1_hold と同じ雨 | 4.525 mm | — |
 | `p1_hold_save` → `p1_hold_restart` | p1_hold を 2700 s(45 分。更新の間)で保存し、再開 | 再開の初めの雨を最後の更新(30 分)の時刻で作る | 4.525 mm | 再開後の行が p1_hold |
 | `p2_hold_save` → `p2_hold_restart` | p2_hold を同じく保存し、再開 | 同上 | 4.525 mm | 再開後の行が p2_hold |
+| `p1_end` | prtype = 1、`prval` が 0 分の 0 → 60 分の 6 mm/h(系列は 60 分で終わる)、`dt_prupdate = 30` | 0・3 mm/h のあと、系列の最後の時刻ちょうどの 60 分の更新で最後の値 6 mm/h を作り、その後も 6 mm/h | 4.517 mm | — |
 
 時刻の欄の 3 構成は、同じ 4 × 8 セルの閉領域に雨を与えず、Log.txt の各行の先頭と FILENUMBER.csv の 2 列目の時刻の文字列と、
 FILENUMBER.csv の `t(s)` の列を確かめます。long_rec は開始時刻 `t0` を 200 万時間にし、水深 0.1 m と東向き 0.05 m/s の初めの
@@ -148,6 +149,11 @@ $`10 \times (180 \times 3 + 180 \times 6 + 1 \times 9)/3600`$ = 4.525 mm です�
 同じになります。再開の時刻 $`t_{i_0}`$ で作ると、次の更新(ステップ 360)の前の 89 ステップが 3 mm/h でなく 4.5 mm/h になり、
 5400 s の S は 4.896 mm(相対差 8.2 %)です。
 
+**系列の終わり。** p1_end の系列は p1_hold と同じ直線で、60 分の 6 mm/h で終わります。系列の最後の時刻からは最後の値を
+続けるので([降雨・気象](../../docs/users_guide/forcing.md#降水list_precip)の `prval`)、最後の時刻ちょうどのステップ 360 の更新も、
+その後のステップ 540 の更新も 6 mm/h を作ります。1.5 h の雨は $`10 \times (180 \times 3 + 180 \times 6 + 1 \times 6)/3600`$ = 4.517 mm
+です。最後の時刻ちょうどの更新で 0 を作ると、次の更新までの 180 ステップの雨がなくなり、5400 s の S は 1.517 mm(相対差 0.66)です。
+
 **出力 Pr。** 出力 Pr は降水強度を mm/h で表した値です。番号 $`k`$ の出力は時刻 $`k\Delta t_{\mathrm{file}}`$ で、そのステップの
 強度を書きます($`k = 0`$ は開始時の計算 = ステップ 0 の規則。prtype = 3 では 1 枚目のフレーム)。p3_rr は
 6・12 mm/30 分 → 12・24 mm/h に流出率を掛けて 9・18 mm/h で、ファイルの値そのもの(6・12)ではありません。p3_ic も
@@ -209,7 +215,7 @@ $`t_{\mathrm{end}}/\Delta t = 7.2 \times 10^9`$ が上限を超えます。
 | $`r_i`$ | ステップ $`i`$ の降水強度(地表に届く値) | m/s |
 | $`\rho`$ | 流出率(`runoff_rate`。既定 1、`*_rr` は 0.75) | — |
 | $`\alpha`$ | 降雨遮断の固定遮断率(`ic_alpha`。`p3_ic*` は 0.25、ほかは遮断なしで 0) | — |
-| $`P_1(t)`$ | prtype = 1 の強度の系列(`prval`。p1_rr は 4 mm/h で一定、p1_hold は 0 分の 0 から 1 分あたり 0.1 mm/h の直線) | mm/h |
+| $`P_1(t)`$ | prtype = 1 の強度の系列(`prval`。p1_rr は 4 mm/h で一定、p1_hold は 0 分の 0 から 1 分あたり 0.1 mm/h の直線、p1_end は同じ直線を 60 分で終えて後は 6 mm/h) | mm/h |
 | $`M`$, $`a(t)`$ | prtype = 2 の分布の値(24 mm)・倍率の系列(1 で一定。p2_hold は 0 分の 0 から 1 分あたり 0.1 の直線) | mm, — |
 | $`n_u`$, $`m_i`$ | `dt_prupdate` に当たるステップの数(既定の 1 分で 6、*_hold は 180)・ステップ $`i`$ の雨を作った最後の更新のステップ | — |
 | $`i_0`$ | 保存のステップ(再開はその次のステップから。*_save は 270) | — |
@@ -225,19 +231,19 @@ $`t_{\mathrm{end}}/\Delta t = 7.2 \times 10^9`$ が上限を超えます。
 
 ## 判定
 
-`Run.sh` は 27 本を回した後(long_steps は止まることを終了コードで確かめる)、`Check_prmap.py` に 19 構成と `restart`・
-`restart_ic`・`restart_p1`・`restart_p2` を渡し、次の 80 項目をすべて満たせば合格です(1 つでも外れると終了コード 1)。reference は使いません。
+`Run.sh` は 28 本を回した後(long_steps は止まることを終了コードで確かめる)、`Check_prmap.py` に 20 構成と `restart`・
+`restart_ic`・`restart_p1`・`restart_p2` を渡し、次の 83 項目をすべて満たせば合格です(1 つでも外れると終了コード 1)。reference は使いません。
 
-**1. 終了時刻**(15 構成)。Log.txt の最後の行の時刻 $`t_{\mathrm{last}}`$ が計算の終わりです。
+**1. 終了時刻**(16 構成)。Log.txt の最後の行の時刻 $`t_{\mathrm{last}}`$ が計算の終わりです。
 
 ```math
 \lvert t_{\mathrm{last}} - 5400\ \mathrm{s} \rvert < 10^{-6}\ \mathrm{s}
 ```
 
-**2. S の積算**(15 構成)。Log.txt の $`t > 0`$ の全行(600 s ごとの 9 行)で、理論の S(Check_prmap.py の `expected`。上の
-$`r_i`$ の積算)との相対差の最大です。理論が 0 の行(*_hold の最初の更新の前の 600・1200 s)は、Log.txt の S も 0 であることを
+**2. S の積算**(16 構成)。Log.txt の $`t > 0`$ の全行(600 s ごとの 9 行)で、理論の S(Check_prmap.py の `expected`。上の
+$`r_i`$ の積算)との相対差の最大です。理論が 0 の行(*_hold・p1_end の最初の更新の前の 600・1200 s)は、Log.txt の S も 0 であることを
 求めます(分母を $`10^{-30}`$ m にするので、0 でなければ外れる)。Log.txt の 14 桁の表示の丸めによる相対差は、最小の正の S
-(*_hold の 1800 s。1 ステップ分の 8.33e−6 m)でも $`0.5 \times 10^{-14}\ \mathrm{m} / S_{\min}`$ = 6.0e−10 以下です。
+(*_hold・p1_end の 1800 s。1 ステップ分の 8.33e−6 m)でも $`0.5 \times 10^{-14}\ \mathrm{m} / S_{\min}`$ = 6.0e−10 以下です。
 
 ```math
 \max_{t_j > 0}\ \frac{\lvert S_{\mathrm{Log}}(t_j) - S(t_j) \rvert}{S(t_j)} < 10^{-9}
@@ -251,7 +257,7 @@ $`r_i`$ の積算)との相対差の最大です。理論が 0 の行(*_hold の
 \qquad (k = 0, \dots, 6、32\ \text{セルすべて})
 ```
 
-**4. 採用値の表示**(15 構成)。`Screen_<構成>.log` の採用値の行(`precip: dt_maplist`・`precip: dt_mapunit`・
+**4. 採用値の表示**(16 構成)。`Screen_<構成>.log` の採用値の行(`precip: dt_maplist`・`precip: dt_mapunit`・
 `precip: runoff_rate`・`intercept: ic_alpha` で始まる行)が、種類ごとに次の表の行と行全体(前後の空白を除く)で一致し、
 表にない行は出ないこと。p2_prio の行に "(default)" が付かないことと、流出率・遮断を与えない構成に流出率・遮断の行が
 出ないことも、これで確かめます。
@@ -265,7 +271,7 @@ $`r_i`$ の積算)との相対差の最大です。理論が 0 の行(*_hold の
 | p3_unit | `precip: dt_maplist = 30.00000 min (180 steps)` と `precip: dt_mapunit = 60.00000 min` |
 | p1_rr・p2_rr・p3_rr | `precip: runoff_rate = .75000 (applied to the rainfall and Pr)` |
 | p3_ic | `intercept: ic_alpha = 0.2500` |
-| p1_hold | (どの種類の行も出ない) |
+| p1_hold・p1_end | (どの種類の行も出ない) |
 
 **5. Log.txt のビット一致**(6 構成)。p2_c1h・p2_c60 は p2_min と、p2_prio は p2_def と、p3_c30・p3_prupdate は p3_def と、
 p3_ic は p3_rr と Log.txt がバイト一致します($`N_{\mathrm{diff}}`$ は違うバイトの数)。
@@ -334,7 +340,9 @@ FILENUMBER.csv の集計(9998・9999)より前の番号がちょうど 0 と 1(6
 同じ値)と、各ステップの強度 × 3.6e6(線。項目 3)。(d) 保存と再開の 2 組の S と理論(項目 6)。上の組は p3_prupdate
 (連続)・p3_save・p3_restart(◇)、下の組は遮断を併用した p3_ic(連続)・p3_ic_save・p3_ic_restart(◆)です。右の一覧は
 項目 5 の組です。(e) p1_hold・p2_hold の雨(同じ値)。細線は系列の値、太線は使う値(最後の更新の値。● は更新)、破線は
-45 分の再開の初めに雨を再開の時刻で作り直したとき(理論)です。(f) 更新の間の保存と再開の S と理論(項目 6)。破線は再開の
+45 分の再開の初めに雨を再開の時刻で作り直したとき(理論)です。■ は p1_end の系列の最後の点(60 分・6 mm/h)で、p1_end の
+使う値は 90 分の最後のステップ(6 mm/h)を除いて p1_hold と同じです。灰色の破線は、p1_end の最後の時刻ちょうどの更新で 0 を
+作るとき(理論)です。(f) 更新の間の保存と再開の S と理論(項目 6)。破線は再開の
 時刻で作り直したときの理論で、5400 s の S は 4.896 mm(連続計算は 4.525 mm)です。
 
 ![結果: 時刻の欄の書式、書式が変わる前後の行、数値の時刻の列の文字列](figs/result_time.webp)
@@ -361,11 +369,12 @@ Log.txt の行の先頭 12 文字(結果のファイルから。␣ は空白)�
 | `p3_ic` | 0.01347500000000 m | 13.475 mm | 1.9e−16 | Pr = 9・9・18・18・0・0・0 mm/h、表示 3 行、p3_rr とバイト一致 |
 | `p1_hold` | 0.00452500000000 m | 4.525 mm | 4.0e−10 | 表示なし |
 | `p2_hold` | 0.00452500000000 m | 4.525 mm | 4.0e−10 | 表示 |
+| `p1_end` | 0.00451666666667 m | 4.517 mm | 4.0e−10 | 表示なし |
 
-- 15 構成とも S は理論と Log.txt の 14 桁で合います。最大の相対差は p1_hold・p2_hold の 1800 s の 4.0e−10 で、表示の丸めの
-  上限(この S で 6.0e−10)の内側です(許容 1e−9 との余裕は 2.5 倍)。*_hold を除くと最大は p2_def・p2_prio の 600 s の
+- 16 構成とも S は理論と Log.txt の 14 桁で合います。最大の相対差は p1_hold・p2_hold・p1_end の 1800 s の 4.0e−10 で、表示の丸めの
+  上限(この S で 6.0e−10)の内側です(許容 1e−9 との余裕は 2.5 倍)。*_hold・p1_end を除くと最大は p2_def・p2_prio の 600 s の
   2.0e−11(上限 3.0e−11)で、余裕は 50 倍です。S が 14 桁でちょうど書ける構成の 1.9e−16 は、倍精度の丸め(1 ulp 程度)です
-  (図 2 (b))。項目 1 は 15 構成とも合格です(Log.txt は 0〜5400 s の 10 行)。
+  (図 2 (b))。項目 1 は 16 構成とも合格です(Log.txt は 0〜5400 s の 10 行)。
 - prtype = 3 の 6 構成の最大の相対差は、どれもフレームの境の 1800 s の行です。p3_def のこの行の S は 6.0333 mm
   (1 枚目の 179 ステップの 5.9667 mm と、2 枚目の 1 ステップの 0.0667 mm)です。フレームの切替をステップの始まりの時刻で
   判定したとすると 6.0000 mm で、相対差 5.5e−3 なので、項目 2 はこの違いも捉えます。
@@ -382,6 +391,10 @@ Log.txt の行の先頭 12 文字(結果のファイルから。␣ は空白)�
   0.0083 mm で、5400 s の S は 4.525 mm です。p1_hold_restart・p2_hold_restart は、`Log.txt` の $`t > 2700`$ s の 5 行が
   連続計算と行ごと一致します(図 2 (e)(f))。再開の初めの雨を再開の時刻で作ると、3000 s から後の 5 行がすべて違い
   (5400 s の S は 4.896 mm。相対差 8.2 %)、項目 6 が外れます(そう作るコードで回した値も同じ。developer.md §7.6)。
+- 系列の終わり: p1_end の Log.txt は 60 分の行まで p1_hold と同じで、60 分の更新から雨は 6 mm/h のまま続き(600 s ごとの
+  行の増分は 1.0 mm)、5400 s の S は 4.517 mm です(図 2 (e))。最後の時刻ちょうどの更新で 0 を作ると、S は 60〜80 分の行で
+  1.500 mm に止まり、5400 s で 1.517 mm(相対差 0.66)になって、項目 2 が外れます(そう作るコードで回した値も同じ。
+  developer.md §88.6)。
 - 時刻の欄: long_h の Log.txt は 23 行(950 時間までの 20 行が `hhh:mm:ss.ss`、1000 時間からの 3 行が `hhhhhh:mm:ss`)、
   FILENUMBER.csv は 5 行です。long_y の Log.txt は 1201 行(0 時間の 1 行、100 万〜9 億 9900 万時間の 999 行、10 億時間からの
   201 行)で、36 行ごとに繰り返す見出しの行(34 行)は数えません。FILENUMBER.csv は 15 行です。long_rec の Log.txt は 11 行
@@ -425,24 +438,24 @@ Log.txt の行の先頭 12 文字(結果のファイルから。␣ は空白)�
 
 ```
 make
-./Run.sh            # 逐次(27 本 + 判定。経過時間で数秒)
+./Run.sh            # 逐次(28 本 + 判定。経過時間で数秒)
 ./Run_MPI.sh 2      # MPI(N ランク。既定 2。行が 8 なので N ≤ 4)
 python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
 reference との比較はしません。合否は `Run.sh` が `Check_prmap.py` の項目 1〜9 で判定し、逐次の Log.txt を `result_serial/` に
-写します。`Run_MPI.sh N` は同じ 27 本を N ランクで回して同じ判定をし、`result_serial/` があれば、22 本(18 構成と
+写します。`Run_MPI.sh N` は同じ 28 本を N ランクで回して同じ判定をし、`result_serial/` があれば、23 本(19 構成と
 p3_restart・p3_ic_restart・p1_hold_restart・p2_hold_restart)の Log.txt を逐次の写しとバイトで比べます(違えば失敗)。毎 push の CI(ci.yml)は逐次の `Run.sh` と MPI の
 `./Run_MPI.sh 2` を回します。MPI のジョブは逐次を回さないので、そこでは逐次との比較はなく、`Check_prmap.py` の判定だけです。
 `Run_MPI.sh` は `result_<構成>/`・`save/`・`save_ic/`・`save_hold1/`・`save_hold2/`・`Screen_<構成>.log` を上書きします。Fig.py は `Run.sh` の結果を読みます。
 
 | ファイル | 内容 |
 |---|---|
-| `param_p1_*.txt`・`param_p2_*.txt`・`param_p3_*.txt` | 降水の 15 構成と保存・再開の 4 組(p3_save・p3_restart、p3_ic_save・p3_ic_restart、p1_hold_save・p1_hold_restart、p2_hold_save・p2_hold_restart)。`param_p3_ic*.txt` は遮断の設定(`&list_intercept`・`&list_intercept_fixed`)も同じファイルに持つ(`fn_intercept = '-'`) |
+| `param_p1_*.txt`・`param_p2_*.txt`・`param_p3_*.txt` | 降水の 16 構成と保存・再開の 4 組(p3_save・p3_restart、p3_ic_save・p3_ic_restart、p1_hold_save・p1_hold_restart、p2_hold_save・p2_hold_restart)。`param_p3_ic*.txt` は遮断の設定(`&list_intercept`・`&list_intercept_fixed`)も同じファイルに持つ(`fn_intercept = '-'`) |
 | `param_long_h.txt`・`param_long_y.txt`・`param_long_rec.txt` | 時刻の欄の 3 構成(雨なし) |
 | `param_long_steps.txt` | 総ステップ数が上限を超え、開始時に止まる構成(項目 9) |
 | `data_prmap/` | `prmap.txt`(全セル 24 mm)、`maplist.txt` と `f1.txt`〜`f3.txt`(全セル 6・12・0 mm) |
-| `Run.sh`・`Run_MPI.sh` | 27 本の実行と判定、逐次の Log.txt の写しと MPI との比較 |
+| `Run.sh`・`Run_MPI.sh` | 28 本の実行と判定、逐次の Log.txt の写しと MPI との比較 |
 | `Check_prmap.py` | 判定(項目 1〜9) |
 | `Fig.py` | 図 1〜3 |
 | `result_<構成>/` | Log.txt と H などの分布。`*_rr` と p3_ic は Pr0000〜Pr0006、long_h・long_y・long_rec は FILENUMBER.csv、long_rec は `probes/`・`fluxes/`・`dams/`・`structures/`・summary.csv も判定に使う |
@@ -450,7 +463,7 @@ p3_restart・p3_ic_restart・p1_hold_restart・p2_hold_restart)の Log.txt を�
 | `save/` | p3_save が 2700 s に保存した状態(p3_restart が読む) |
 | `save_ic/` | p3_ic_save が 2700 s に保存した状態(p3_ic_restart が読む) |
 | `save_hold1/`・`save_hold2/` | p1_hold_save・p2_hold_save が 2700 s に保存した状態(p1_hold_restart・p2_hold_restart が読む) |
-| `result_serial/` | `Run.sh` が残す 22 本の Log.txt の写し(`Log_<構成>.txt`。`Run_MPI.sh` が比べる) |
+| `result_serial/` | `Run.sh` が残す 23 本の Log.txt の写し(`Log_<構成>.txt`。`Run_MPI.sh` が比べる) |
 
 ## 関連文書
 
@@ -463,6 +476,6 @@ p3_restart・p3_ic_restart・p1_hold_restart・p2_hold_restart)の Log.txt を�
 - [計測](../../docs/users_guide/record.md) — プローブ・測線の CSV と summary.csv の列
 - [内部水理構造物](../../docs/users_guide/structure.md#出力確認) — ダムの CSV と構造物の流量の台帳の列
 - [中断と再開](../../docs/users_guide/restart.md#中断なしランとの一致) — 再開の時間軸と中断なしの計算との一致
-- developer.md §88(仕様 §88.1、`dt_prupdate` との関係 §88.4、流出率と出力 Pr §88.5)・§7(再開で今のフレームを読み直す。
+- developer.md §88(仕様 §88.1、`dt_prupdate` との関係 §88.4、流出率と出力 Pr §88.5、系列の最後の時刻 §88.6)・§7(再開で今のフレームを読み直す。
   遮断を併用した再開と遮断の回数の検定は §7.5、再開の初めの雨を最後の更新の時刻で作るのは §7.6)・§160(時刻の欄。数値の時刻の列は §160.5、出力の窓のステップ数への換算は §160.6)
 - 同じ単位の規約の検定: [test/tide](../tide/README.md) の構成 3・3'・3''(潮位の分布のリストの間隔 `dt_timaplist_c`)

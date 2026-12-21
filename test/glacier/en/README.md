@@ -323,7 +323,7 @@ checks (2) and (3) and the tolerance ranges.
 | 1 | (3) relative difference of S_total | 1.81e-15 | < 1e-7 |
 | 1 | (4) difference of the sector ratio | +0.41 % (1.0014; similarity solution 0.9973) | ±2 % |
 | 6 | (1)–(4) | 0.316 m / 12.47 m, 0.128 m, 1.81e-15, +0.59 % (1.0032) | as for configuration 1 |
-| 2 | (1) max Hi | 92.691 m | > 1 m |
+| 2 | (1) max Hi | 92.694 m | > 1 m |
 | 2 | (2)(3) min, max Δz | −0.0121 m, 0 | < −0.01 m, ≤ 1e-9 m |
 | 2 | (4) NaN | 0 cells | 0 |
 | 4 | (1) coefficient of variation (r = 800, 1000, 1200, 1400, 1600 m) | 0.042, 0.034, 0.027, 0.021, 0.017 | < 0.08 |
@@ -379,7 +379,7 @@ Runs not included in Run.sh (controls with the SIA flow on 4 neighbours, `gl_dia
 
 | Configuration | Quantity | 9-point (Run.sh) | 4 neighbours |
 |---|---|---|---|
-| 2 | max Hi / coefficient of variation of the topographic change around circles | 92.691 m / 0.0064–0.0171 | 92.680 m / 0.0078–0.0175 |
+| 2 | max Hi / coefficient of variation of the topographic change around circles | 92.694 m / 0.0064–0.0171 | 92.683 m / 0.0078–0.0175 |
 | 5 | relative L1 with gl_lc = 400 m | 0.0017 | 0.0026 |
 | 7 | centre-of-mass displacement in the one-cell-wide valley at 45° | 142.45 m | 0.000 m (no flow) |
 
