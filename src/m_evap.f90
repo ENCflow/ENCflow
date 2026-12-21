@@ -450,7 +450,8 @@ function pet_mmday(ev, tc, doy) result(petd)
   dn = daylight_hours(ev%latrad, doy)
   select case (ev%model)
     case (3)
-      ! Hamon (1961): 0.1651・(N/12)・飽和水蒸気密度 216.7 es/(T+273.3)
+      ! Hamon: Lu ら (2005) の付録 A の形 0.1651・(N/12)・飽和水蒸気密度 216.7 es/(T+273.3)。
+      !   Lu らの係数 1.2 は evap_kc に任せ、0 ℃ 未満も 0 にしない(独自。developer.md §27.4)。
       !   es (hPa) = 6.108 exp(17.27 T / (T + 237.3))(Tetens)
       es = 6.108 * exp(17.27 * tc / (tc + 237.3))
       petd = 0.1651 * (dn / 12.0) * 216.7 * es / (tc + 273.3)

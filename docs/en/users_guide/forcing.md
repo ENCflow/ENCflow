@@ -462,6 +462,7 @@ list_meteo / list_evap / list_snow in
 - [test/prmap](../../../test/prmap/en/README.md): the time units of rainfall distributions (dt_mapunit, dt_maplist), the runoff rate runoff_rate, the holding of precipitation between updates of `dt_prupdate`, and saves and restarts in the middle of a frame and between updates, checked by the depth in a flat closed domain equalling the accumulated rain. It also checks the format of the time column of Log.txt in long runs.
 - [test/icevap](../../../test/icevap/en/README.md): equivalence of minimal input and explicitly specified defaults for fixed-rate interception, initial loss and constant evapotranspiration.
 - [test/evapdry](../../../test/evapdry/en/README.md): reduction by the dryness of the soil (evap_hglim). In a flat closed domain, the subsurface storage after rain matches the analytical solution (linear, then exponential decay).
+- [test/petmelt](../../../test/petmelt/en/README.md): potential evapotranspiration by the Hamon and Thornthwaite formulas and by monthly values (`f_evmodel` = 3, 4 and 2), and degree-day snowmelt. In a flat closed domain the depth and the snow water equivalent match, within rounding, the accumulation by the rule that evaluates the calendar day and the temperature at the end time of the step, and their deviation from the continuously evaluated solution stays within a bound proportional to Δt. The calendar across a leap day is also checked.
 - [test/wqsalt](../../../test/wqsalt/en/README.md): time-series input of the potential evapotranspiration (case evts: a triangular series repeated twice by the cyclic forcing; the cumulative evaporation matches the integral at the end of each cycle and exceeds it by (Δt/2)·PET, at most 0.033 mm, in between).
 - [test/frost](../../../test/frost/en/README.md): comparison with analytical values for the freezing index and infiltration suppression under constant air temperature.
 
@@ -484,8 +485,9 @@ list_meteo / list_evap / list_snow in
 - **Potential evapotranspiration comes from a temperature formula or a given value**: the Hamon and
   Thornthwaite formulas (`f_evmodel` = 3 and 4) are simple methods that use no radiation, wind or
   humidity, and are meant to be calibrated with `evap_kc`. The Thornthwaite formula omits the
-  correction for mean monthly temperatures above 26.5 °C. The temperature at the start of each
-  calendar day sets that day's value, which stays constant within the day. There is no
+  correction for mean monthly temperatures above 26.5 °C. The Hamon formula returns a positive
+  value also below 0 °C (the form of the source is 0 below 0 °C). The temperature at the start of
+  each calendar day sets that day's value, which stays constant within the day. There is no
   Penman-Monteith or similar formula. Evapotranspiration is taken, as far as water is available,
   from the canopy storage, then surface water, then storage, then groundwater; the vertical
   distribution of soil moisture, the difference between bare-soil evaporation and plant
@@ -496,11 +498,12 @@ list_meteo / list_evap / list_snow in
   sublimation are not treated. Redistribution of snow by wind (drifts) is not represented either.
 - **What has been verified**: interception (fixed, initial loss and two-stage), the time units of
   rainfall distributions and restarts, constant evapotranspiration with the reduction by soil
-  dryness, and the time series of potential evapotranspiration are checked against analytical
-  solutions or closed forms (the list above). No test compares the Hamon or Thornthwaite estimate
-  or the degree-day melt with its formula, and no test or example uses Hamon or Thornthwaite. Nor
-  has any comparison been made with observed evapotranspiration, snowpack or snowmelt runoff (the
-  examples with snow or evapotranspiration are idealized set-ups).
+  dryness, the time series of potential evapotranspiration, potential evapotranspiration by the
+  Hamon and Thornthwaite formulas and by monthly values, and the degree-day melt are checked
+  against analytical solutions or closed forms (the list above). The check of Hamon and
+  Thornthwaite covers only March at 35° N and confirms that ENCflow computes the formulas as
+  written. No comparison has been made with observed evapotranspiration, snowpack or snowmelt
+  runoff (the examples with snow or evapotranspiration are idealized set-ups).
 
 ## References
 

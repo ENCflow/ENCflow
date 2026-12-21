@@ -302,8 +302,8 @@
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "7437ce2728d2d112897e3c7ff0a6b9f7febb023f0ef8f20e2bc1b0d62daacbd9",
-      "target_sha256": "6f58c1f794ddde27d0c4b9eef139a92f4c5ac8133eef6f4f0a0e53e471c2c463",
+      "source_sha256": "f5e0f8a3b51c24d644ca7d5d10504ed826bdb0d92cb4cd640a78c4fdad861dc5",
+      "target_sha256": "1953c4ab4e80dab54de19d6734e3d761a7618b168f056b5d0eb0700d3ec3f05c",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -311,8 +311,8 @@
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "5e1f75ccd65fbe21975a3a62379c2d225f4c6cf9c0056c7783a85f6dc46ecf45",
-      "target_sha256": "76a39c2c177f5f99d1a4863b38d6f53a3ec12b2fe2fcf568a241b459ac09e758",
+      "source_sha256": "031dfe3dd7cada16af9e2a16fa476cac2b08ca5ac86b23fa68a2254646f7b774",
+      "target_sha256": "c93087592a6a9cfbb3386cd59a03419024da65c0b214437a2b894e0565e6c51c",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -617,11 +617,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "d845b1ffe7c7bdb55b90f45984d49fec902e06dc9c5e311778f332f2374ba988",
-      "target_sha256": "db3c13ae33a2bd7b3210c2330f1be2de6701c9ec956db66c2662a1e123679305",
+      "source_sha256": "6e47a0d5f4a3ec5a55a317e06209f729639d5b068f1879f3d85b85e22442cb5f",
+      "target_sha256": "e8a316832afe039f2f3189c637e66b9312f3d6b74632a576b3c237f0cfb770a7",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -5171,8 +5171,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "79ae82277402fe39fc20b42949b5a5c40076811193f0878b54085783db1a1507",
-      "target_sha256": "763ea2f4ac6611dac0c4a1bde831df7a4525fe3428f4aba741fe8e7ffc0a7cbe",
+      "source_sha256": "c14558c6062dbd3e8a346f76eae5880fff98a1df0bb825ea9d4d0fc0ea7db11a",
+      "target_sha256": "4689b810ff2c66c4bf053f70c0f8834029c18b79e9280ef473c652ba5a4d9cb4",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -7885,6 +7885,33 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/petmelt/README.md",
+      "target": "test/petmelt/en/README.md",
+      "source_sha256": "a01a61bb97a86aba156585d7637b58819861ded70852b1e80ae1f48ba2d240b1",
+      "target_sha256": "c6579a9e444703c1277ca3b0e1f783b66cf6c77b28ed9d1703aab394dfab3151",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
+    },
+    {
+      "source": "test/petmelt/figs/result.svg",
+      "target": "test/petmelt/en/figs/result.svg",
+      "source_sha256": "0ad5218a4a3a0cae9ea46e64d1ab7c65f783d5dcd581b81ac1901207fd7c260e",
+      "target_sha256": "46036351180741d6ae2a83371101c4b3a2a8f68c63c6def4ed1fc8930b05a819",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same serial results of test/petmelt, viewed side by side: same panels, plotted data, values and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
+    },
+    {
+      "source": "test/petmelt/figs/setup.svg",
+      "target": "test/petmelt/en/figs/setup.svg",
+      "source_sha256": "7817792504fba8e152b398e2df56890f0e4baffb8622a7c02d25e3667505da6d",
+      "target_sha256": "1279a06240ab7606032b8c63c5141abcfc8d8a8b0e369bd73a5a170032a612c9",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same serial results of test/petmelt, viewed side by side: same panels, plotted data, values and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/prmap/README.md",

@@ -103,7 +103,7 @@ $`z`$ を使います。
 ## 3. 可能蒸発散(Hamon・Thornthwaite)
 
 モード 1(一定)・2(月別)・5(時系列)は、可能蒸発散(PET)を直接与えます。
-モード 3・4 は、可照時間 $`N`$(時間。太陽赤緯は Cooper の近似)と日平均
+モード 3・4 は、可照時間 $`N`$(時間。太陽赤緯は Cooper の近似[^cooper69])と日平均
 気温 $`T`$(℃)から次の式で PET(mm/day)を推算します。
 
 ```math
@@ -120,14 +120,23 @@ I = \sum_{m=1}^{12}\left(\frac{\max(T_m, 0)}{5}\right)^{1.514},
 a = 6.75\times10^{-7}I^3 - 7.71\times10^{-5}I^2 + 1.792\times10^{-2}I + 0.49239
 ```
 
-Hamon 式[^hamon61]は飽和水蒸気密度(Tetens 式)と可照時間だけで推算する
-気温法、Thornthwaite 式[^thornthwaite48]は月平均気温の平年値から熱指数
+Hamon 式は飽和水蒸気密度(Tetens 式)と可照時間だけで推算する気温法です。
+式の形と係数 0.1651 は Lu ら[^lu05]の付録 A の Hamon 式(彼らが Hamon[^hamon63] の
+方法として挙げる形。$`216.7\,e_s/(T + 273.3)`$ は飽和水蒸気密度 g/m³)に従い、
+可照時間の比 $`N/12`$ の 1 乗です。Hamon の 1961 年の論文[^hamon61]は、可照時間の
+2 乗に比例する別の形を示しています(要旨による)。Lu らは係数 KPEC = 1.2 を掛け、
+気温 0 ℃ 未満では PET = 0 としますが、ENCflow は係数を `evap_kc`(既定 1)に任せ、
+0 ℃ 未満でも式の値を使います(独自。0 ℃ 未満の日の蒸発散を見込むので、その分
+多くなります。test/petmelt の 3 月の 6 日間では総量の 10 %)。
+Thornthwaite 式[^thornthwaite48]は月平均気温の平年値から熱指数
 $`I`$ を作る気候学的な式で、月の値を 30 で割って日割りにしています。
 Thornthwaite の方法は月平均気温が 26.5 ℃ を超える高温域で別の値を使いますが、
 この修正は省き、高温でも同じ式で計算します(独自の簡略化。developer.md §27)。
 どちらも放射・風・湿度を使わない簡便法で、`evap_kc` で校正します。
 モード 3・4 は暦日の先頭時刻の気温でその日の PET を評価し、日内は一定です
-(日平均気温の系列を推奨)。
+(日平均気温の系列を推奨)。モード 2〜4 は暦日の替わりをステップの終わりの時刻で
+判定するので、替わり目の直前の 1 ステップは新しい日の値で引きます(替わり目ごとに
+1 日の蒸発量の $`\Delta t/86400`$ 分の違い。developer.md §27.4)。
 
 **適用順。** PET に `evap_kc` を掛け、mm/day を内部の m/s に換算して、各
 ステップで $`PET\,\Delta t`$ に相当する水深を **樹冠保水(貯留型遮断のみ)→
@@ -255,6 +264,7 @@ $`T \le`$ `snow_t_snow` は全雪、$`T \ge`$ `snow_t_rain` は全雨で、そ�
 - [test/sfzone](../../test/sfzone/): 初期損失の 2 段の遮断率(木村の f1・R_sa と、初期損失の後の固定遮断率)と固定遮断率を通した有効雨量が閉じた形 $`(1 - a_1)\min(R, R_f) + (1 - a_2)\max(R - R_f, 0)`$ に一致(固定遮断率は $`a_1 = a_2 = \alpha`$)、遮断率・最大貯留の分布ファイルと一様指定のビット一致、樹冠貯留が満ちる途中の保存 → 再開、保存に樹冠貯留のファイルがないときの停止。
 - [test/prmap](../../test/prmap/): 降雨分布(prtype = 3)と固定遮断率の併用で、遮断が分布を作り直したときに 1 回だけ掛かること(流出率 0.75 の構成と Log.txt がビット一致)と、フレームの途中の保存 → 再開が中断なしの計算と一致すること。
 - [test/evapdry](../../test/evapdry/): 土の乾き具合による抑制。平らな閉領域で、雨の後の地下の貯留が $`dh_g/dt = -E\min(1, h_g/h_{lim})`$ の解析解に丸めの範囲で一致。
+- [test/petmelt](../../test/petmelt/README.md): Hamon・Thornthwaite の式と月別の値の可能蒸発散(§3)と度日法の融雪(§4)。平らな閉領域の水深と積雪水量が、暦日と気温をステップの終わりの時刻で評価する規則どおりの積算に丸めの範囲で一致し、連続に評価した解とのずれが $`\Delta t`$ に比例する上限の内にあること(Hamon 式の 0 ℃ 未満の値も示す)。
 - [test/frost](../../test/frost/): 一定気温による凍結指数の増加と浸透抑制を解析値と比較。
 - [test/chichibu](../../test/chichibu/): 実地形流域への一様降雨の回帰ケース。
 
@@ -275,7 +285,10 @@ $`T \le`$ `snow_t_snow` は全雪、$`T \ge`$ `snow_t_rain` は全雨で、そ�
 
 [^crockford00]: Crockford, R. H. and Richardson, D. P. (2000): Partitioning of rainfall into throughfall, stemflow and interception: effect of forest type, ground cover and climate. *Hydrol. Process.*, 14, 2903–2920.
 [^rossman15]: Rossman, L. A. (2015): Storm Water Management Model User's Manual Version 5.1. US EPA, EPA/600/R-14/413b.(窪地貯留の慣用値)
-[^hamon61]: Hamon, W. R. (1961): Estimating potential evapotranspiration. *J. Hydraul. Div. ASCE*, 87(HY3), 107–120.
+[^hamon61]: Hamon, W. R. (1961): Estimating potential evapotranspiration. *J. Hydraul. Div. ASCE*, 87(HY3), 107–120.(式の形は要旨による。要旨は検索結果で確認し、本文と係数は未照合)
+[^lu05]: Lu, J., Sun, G., McNulty, S. G. and Amatya, D. M. (2005): A comparison of six potential evapotranspiration methods for regional use in the southeastern United States. *J. Am. Water Resour. Assoc.*, 41(3), 621–633.(付録 A の Hamon 式で確認)
+[^hamon63]: Hamon, W. R. (1963): Computation of direct runoff amounts from storm rainfall. *Int. Assoc. Sci. Hydrol. Publ.*, 63, 52–62.(書誌は Lu ら 2005 の文献表による。本文は未照合)
+[^cooper69]: Cooper, P. I. (1969): The absorption of radiation in solar stills. *Solar Energy*, 12(3), 333–346.(本文は未照合)
 [^thornthwaite48]: Thornthwaite, C. W. (1948): An approach toward a rational classification of climate. *Geogr. Rev.*, 38, 55–94.
 [^allen98]: Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998): Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements. *FAO Irrigation and Drainage Paper*, 56.
 [^hock03]: Hock, R. (2003): Temperature index melt modelling in mountain areas. *J. Hydrol.*, 282, 104–115.
