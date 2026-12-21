@@ -6,11 +6,11 @@
   python3 plot_results.py en     英語の図(en/figs/)と同じ数表
 
   setup.svg      水槽の配置(平面): 貯水槽・隔壁とゲート・氾濫部の台・家屋・水害防備林・計測点
-  fronts.webp    氾濫域の輪郭(t = 1.25・1.50・1.75 s): 計測(論文の図 3)と計算(8 近傍・4 近傍)
+  fronts.webp    氾濫域の輪郭(t = 1.25・1.50・1.75 s): 計測(論文の図 3)と計算(既定・f_front_velocity = 1)
   depth.svg      計測点 a〜e の水深の時間変化(計測は論文の図 4)
   velocity.svg   計測点 a・c・d・e の水深平均の流速 u・v の時間変化(計測は論文の図 5)
   map.webp       t = MAP_T の水深と流速の分布(家屋だけ、家屋と水害防備林)と、流速の大きさの差
-  sens.svg       感度: 抗力(樹林なし・C_D = 1.0・C_D·a 2 倍)、4 近傍・格子 0.5 cm、移動限界水深 1e-5 m、粗い格子
+  sens.svg       感度: 抗力(樹林なし・C_D = 1.0・C_D·a 2 倍)、f_front_velocity = 1・格子 0.5 cm、移動限界水深 1e-5 m、粗い格子
                  (10・25 cm。家屋は空隙率)の、中心線の先端と点 a の水深・流速
   coarse.webp    粗い格子(10・25 cm。家屋は空隙率と寸法)と格子 1 cm の、t = COARSE_T の水深の分布と計測の輪郭
 
@@ -86,7 +86,8 @@ CASE_LABEL = {1: L("Case 1(家屋だけ)", "Case 1 (houses only)"), 2: L("Case 2
 NAME = {"veg": L("Case 2: 家屋と水害防備林", "Case 2: houses and forest"),
         "noveg": L("Case 1: 家屋だけ", "Case 1: houses only"),
         "veg_cd1": "C_D = 1.0", "veg_x2": L("C_D·a 2 倍", "C_D·a x2"),
-        "veg_4nb": L("Case 2・4 近傍", "Case 2, 4-neighbour"), "noveg_4nb": L("Case 1・4 近傍", "Case 1, 4-neighbour"),
+        "veg_fv1": L("Case 2・f_front_velocity = 1", "Case 2, f_front_velocity = 1"),
+        "noveg_fv1": L("Case 1・f_front_velocity = 1", "Case 1, f_front_velocity = 1"),
         "veg_dx05": L("Case 2・格子 0.5 cm", "Case 2, 0.5 cm grid"),
         "noveg_dx05": L("Case 1・格子 0.5 cm", "Case 1, 0.5 cm grid"),
         "veg_dd5": L("Case 2・dd 1e-5 m", "Case 2, dd 1e-5 m"), "noveg_dd5": L("Case 1・dd 1e-5 m", "Case 1, dd 1e-5 m"),
@@ -324,7 +325,7 @@ def tables():
           "(default 1.0)\n")
     print("== Front outlines (tip on the gate axis x, southern extent y, flooded area on the platform, side width). "
           f"Model: h >= dd of the case ({H_FRONT * 1000:g} mm; {mi.DD_FINE} m for dd 1e-5 m)")
-    variants = (("8-nb", ""), ("4-nb", "_4nb"), ("0.5 cm", "_dx05"), ("dd 1e-5 m", "_dd5"), ("10 cm", "_dx10"),
+    variants = (("base", ""), ("fv 1", "_fv1"), ("0.5 cm", "_dx05"), ("dd 1e-5 m", "_dd5"), ("10 cm", "_dx10"),
                 ("25 cm", "_dx25"), ("10 cm hd x2", "_dx10_dg2"), ("25 cm hd x2", "_dx25_dg2"))
     print("case  t (s) | measured tip / south / area / side | " + " | ".join(
         f"{lab}: tip / south / area / side" for lab, _ in variants))
@@ -350,7 +351,7 @@ def tables():
                 f" / {lab} {arrival(base + suf, p):.2f}" for lab, suf in variants if finished(base + suf))
             for p in mi.POINTS))
     print()
-    cases = [c for c in ("noveg", "veg", "veg_cd1", "veg_x2", "noveg_4nb", "veg_4nb", "noveg_dx05", "veg_dx05",
+    cases = [c for c in ("noveg", "veg", "veg_cd1", "veg_x2", "noveg_fv1", "veg_fv1", "noveg_dx05", "veg_dx05",
                          "noveg_dd5", "veg_dd5", "noveg_dx10", "veg_dx10", "noveg_dx25", "veg_dx25", "noveg_dx10_dg2",
                          "veg_dx10_dg2", "noveg_dx25_dg2", "veg_dx25_dg2") if finished(c)]
     for title, window, sel in (("whole run (0-30 s; 0-10 s for the 0.5 cm grid and dd 1e-5 m)", None, cases),
@@ -369,8 +370,8 @@ def tables():
                                               for p in pts))
         print()
     print(f"== Forest effect: Case 2 - Case 1 (point values: mean over the measured times {EFFECT_T[0]:g}-{EFFECT_T[1]:g} s)")
-    pairs = [("8-nb 1 cm", "veg", "noveg"), ("C_D = 1.0", "veg_cd1", "noveg"), ("C_D a x2", "veg_x2", "noveg"),
-             ("4-nb 1 cm", "veg_4nb", "noveg_4nb"), ("8-nb 0.5 cm", "veg_dx05", "noveg_dx05"),
+    pairs = [("base", "veg", "noveg"), ("C_D = 1.0", "veg_cd1", "noveg"), ("C_D a x2", "veg_x2", "noveg"),
+             ("fv 1", "veg_fv1", "noveg_fv1"), ("0.5 cm", "veg_dx05", "noveg_dx05"),
              ("dd 1e-5 m", "veg_dd5", "noveg_dd5"), ("10 cm", "veg_dx10", "noveg_dx10"),
              ("25 cm", "veg_dx25", "noveg_dx25"), ("10 cm hd x2", "veg_dx10_dg2", "noveg_dx10_dg2"),
              ("25 cm hd x2", "veg_dx25_dg2", "noveg_dx25_dg2")]
@@ -481,8 +482,8 @@ def fig_fronts():
             ax.plot(p[:, 0], p[:, 1], color=C_MEAS, lw=1.4, zorder=5)
             if finished(base):
                 model_contour(ax, base, t, colors=[col], linewidths=1.4, zorder=5)
-            if finished(base + "_4nb"):
-                model_contour(ax, base + "_4nb", t, colors=[col], linewidths=1.1, linestyles="--", zorder=5)
+            if finished(base + "_fv1"):
+                model_contour(ax, base + "_fv1", t, colors=[col], linewidths=1.1, linestyles="--", zorder=5)
             if finished(base + "_dd5"):
                 model_contour(ax, base + "_dd5", t, colors=[col], linewidths=1.1, linestyles=":", zorder=5)
             ax.set_xlim(-0.05, 3.0)
@@ -498,7 +499,7 @@ def fig_fronts():
           plt.Line2D([], [], color=C_VEG, lw=1.4), plt.Line2D([], [], color="#666666", lw=1.1, ls="--"),
           plt.Line2D([], [], color="#666666", lw=1.1, ls=":")]
     fig.legend(hs, [L("計測(論文の図 3)", "measured (Fig. 3 of the paper)"), L("計算 Case 1", "model Case 1"),
-                    L("計算 Case 2", "model Case 2"), L("計算 4 近傍(破線)", "model, 4-neighbour (dashed)"),
+                    L("計算 Case 2", "model Case 2"), L("計算 f_front_velocity = 1(破線)", "model, f_front_velocity = 1 (dashed)"),
                     L(f"計算 dd = {mi.DD_FINE} m(点線)", f"model, dd = {mi.DD_FINE} m (dotted)")],
                loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(0.5, -0.02))
     fig.text(0.5, 0.955, L(f"計算の氾濫域は水深が移動限界水深 dd 以上(既定 {H_FRONT * 1000:g} mm、点線は {mi.DD_FINE} m)",
@@ -621,8 +622,8 @@ def tip_series(case, tmax=2.0):
 def fig_sens():
     sets = [(L("抗力", "drag"), [("noveg", C_NOVEG, "-"), ("veg", C_VEG, "-"), ("veg_cd1", C_SENS[0], "-"),
                                  ("veg_x2", C_SENS[1], "-")]),
-            (L("近傍と格子", "neighbours and grid"),
-             [("noveg", C_NOVEG, "-"), ("veg", C_VEG, "-"), ("noveg_4nb", C_NOVEG, "--"), ("veg_4nb", C_VEG, "--"),
+            (L("前縁の流速と格子", "front velocity and grid"),
+             [("noveg", C_NOVEG, "-"), ("veg", C_VEG, "-"), ("noveg_fv1", C_NOVEG, "--"), ("veg_fv1", C_VEG, "--"),
               ("noveg_dx05", C_NOVEG, ":"), ("veg_dx05", C_VEG, ":")]),
             (L("移動限界水深 dd", "threshold depth of movement dd"),
              [("noveg", C_NOVEG, "-"), ("veg", C_VEG, "-"), ("noveg_dd5", C_NOVEG, "--"), ("veg_dd5", C_VEG, "--")]),

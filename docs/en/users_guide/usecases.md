@@ -234,9 +234,10 @@ in Part I of the user's guide.
   Add building destruction (fn_bldgdebris) to wash houses away.
 - The progression of the breach width and depth is an input. A resolved-levee breach is a prescribed change of shape and does
   not change the soil depth.
-- The tip of a flood spreading over the dry protected land comes out late and the spread narrow (in the flume experiment of the
-  breach_forest example, the tip at 1.25 s is 0.7 m behind the measurement, 0.4 m with 4 neighbours (p_diagratio = 0) and
-  0.5 m with the threshold depth of movement dd set to 1e-5 m; [ENC grid](encgrid.md#53-flux-and-wetdry-rules) §5.3).
+- At laboratory scale, the tip of a flood spreading over the dry protected land comes out late and the spread narrow (in the
+  flume experiment of the breach_forest example, the tip at 1.25 s is 0.7 m behind the measurement, and 0.4 m with
+  f_front_velocity = 1 in &list_enc). In field-scale levee-breach flooding, the lag of the tip hardly shows in the results
+  ([Front lag](front_lag.md#5-using-encflow) §5).
 
 <a id="uc-overtopping"></a>**Urban flooding by wave overtopping**
 - Put the overtopping discharge time series into the cells behind the seawall with &list_bound_source. Waves and the
