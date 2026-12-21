@@ -38,13 +38,22 @@ gone, deleting the whole directory restores your system exactly.
 > through terminal basics and file exchange. This section assumes a
 > working terminal (including Ubuntu under WSL).
 
-All you need are git and gfortran.
+Follow 1.1–1.4 in order to get the first example running.
+
+### 1.1 Installing the required tools
+
+You need three tools: git (to download ENCflow), gfortran (the Fortran compiler) and make (to run the build steps).
+Run the command for your system.
 
 **Ubuntu / Debian / WSL**:
 
 ```bash
-sudo apt install -y git gfortran make
+sudo apt update && sudo apt install -y git gfortran make
 ```
+
+`sudo apt update` refreshes the package list, and `sudo apt install` then installs the three tools (`&&` means "run
+the next command if the previous one succeeded"). Right after Ubuntu is installed under WSL, for example, the list is
+out of date, and without `apt update`, `apt install` may fail to find the packages or to download them.
 
 **macOS** (Homebrew):
 
@@ -52,25 +61,22 @@ sudo apt install -y git gfortran make
 brew install gcc    # gfortran ships with gcc
 ```
 
+git and make come with the Xcode Command Line Tools, which are installed along with Homebrew.
+
 Note that `make` here means **GNU make**. The standard `make` on
 Linux, WSL, and macOS is GNU make, so normally you need not think
 about it. On BSD-family systems such as FreeBSD, install GNU make
 (e.g. `pkg install gmake`) and read `make` as `gmake` throughout.
 
-Then, on any platform. `git clone` copies (clones) a repository
-published on GitHub — the whole project, with source code, examples,
-and documentation — onto your own PC. The steps below take the whole
-project at once, with the examples, the test cases and their result
-figures (a download of about 300 MB, taking about 710 MB of disk right
-after the clone; on a slow connection or to save disk space, you can
-instead take only the program and the documents with a
-[partial checkout](partial_checkout.md)):
+### 1.2 Downloading ENCflow
+
+`git clone` copies (clones) a repository published on GitHub — the whole project, with source code, examples, and
+documentation — onto your own PC. The command below takes the whole project at once, with the examples, the test cases
+and their result figures (a download of about 300 MB, taking about 710 MB of disk right after the clone). It creates
+an `ENCflow` directory in the directory where you run it (your home directory, if you have just opened the terminal).
 
 ```bash
 git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git
-cd ENCflow         # move into the cloned directory
-cd src             # move into the source directory
-make install       # build -> ../bin/encflow is created
 ```
 
 `--filter=blob:none` means "fetch the contents of the files of past
@@ -79,8 +85,28 @@ versions are downloaded too, about 1 GB). If your Git is old and
 reports `unknown option`, use `--depth 1` (take only the latest
 version) instead.
 
-Verify the installation (this runs the first example and
-automatically compares it against the verified results):
+On a slow connection or to save disk space, you can instead take only the program and the documents with a
+[partial checkout](partial_checkout.md).
+
+### 1.3 Building
+
+Compile the source code into the executable `encflow` (the build): move into the `src` directory inside the downloaded
+`ENCflow` and run `make`.
+
+```bash
+cd ENCflow/src     # move into the source directory
+make -j4 install   # build -> ../bin/encflow is created
+```
+
+`-j4` compiles four files at a time, which makes the build faster (without it you get the same executable). The build
+takes a minute or two. `Warning:` lines along the way do not stop the build (1.4 checks that it works correctly).
+After the final link (the line that starts with `gfortran -o encflow`), the output stops for some tens of seconds;
+just wait. If the build stops with an error, run `make install` again without `-j4`: it then stops at the first error,
+which makes the cause easier to read.
+
+### 1.4 Checking that it works
+
+Run the first example and compare it automatically against the verified results:
 
 ```bash
 cd ../test/wave    # move into the first example's directory
@@ -99,11 +125,11 @@ In that case see "The regression test does not PASS" in
 gnuplot to plot the results, so it is smoothest to install it first —
 [Sec. 2](#2-installing-the-visualization-tools-gnuplot-paraview)).
 
-### 1.1 Adding examples and test cases later
+### 1.5 Adding examples and test cases later
 
 You can also take only the program and the documents first (a download of a dozen MB or so) and add examples and
 test cases when you need them. This is for a slow connection or to save disk space; the steps and the use of
-`get.sh` are on the page [Partial checkout (get.sh)](partial_checkout.md). If you cloned everything as in chapter 1,
+`get.sh` are on the page [Partial checkout (get.sh)](partial_checkout.md). If you cloned everything as in 1.2,
 everything is already here and you do not need it.
 
 ## 2. Installing the visualization tools (gnuplot, ParaView)
@@ -359,7 +385,11 @@ Sec. 1-3.
 
 **`gfortran: command not found`**
 The compiler is not installed. Install it with the commands in
-[Sec. 1](#1-up-and-running-in-5-minutes).
+[Sec. 1.1](#11-installing-the-required-tools).
+
+**`apt install` fails with `Unable to locate package` or `404 Not Found`**
+The package list is out of date or empty (right after Ubuntu is installed under WSL, for example).
+Run `sudo apt update`, then run the same `apt install` again.
 
 **`ERROR: ../../bin/encflow not found; run 'make MODE=serial install' in src first`**
 The executable has not been built. Run the command shown in the
@@ -460,7 +490,7 @@ in which the reference was made (Ubuntu 24.04, glibc 2.39), so
 test/vzcol and test/vzzone FAIL (`diff 1 quanta` in `Log.txt`; in the
 CSV files written with 16 digits, differences of relative 1e-13 or less
 amount to many quanta; test/wave PASSes). Check with a tolerance in
-test/wave of [Sec. 1](#1-up-and-running-in-5-minutes), as follows
+test/wave of [Sec. 1.4](#14-checking-that-it-works), as follows
 (this allows a difference of up to one last digit and leaves out the
 Runge column, whose counts move with last-digit differences):
 

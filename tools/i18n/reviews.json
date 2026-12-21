@@ -13,11 +13,11 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "eb2eb89476de2fd9f1a006b949e729f9e6c59280e77e740cda6b8b1e2714c76a",
-      "target_sha256": "4f14355019a15e2186099c7703d7ce7a25fc8c1c6b1c39fc24cdcc29fb1e36cd",
-      "reviewer": "Claude (Claude Code session; only the link to section 1.1 of the installation guide changed to the new page on partial checkouts (docs/partial_checkout.md), in both files; the changed lines compared)",
+      "source_sha256": "8e8822c6e3f03889a160b8b415220015e63ff1b5b0162188beb6dffb1c0e6330",
+      "target_sha256": "6fcc7d458f8f2d5c292f652c48c23e459c9722634d81a5d7cc2966506dc92d4d",
+      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts of the chapter 1 restructure, apt update, make -j4 and the troubleshooting entry)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "TRADEMARKS.md",
@@ -77,11 +77,11 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "48a275f291ce59e140700b34df9be995d2e28a8b9962daa41125ea47fcb114ba",
-      "target_sha256": "94f7d202223cb654ba3d93f7368374321943fcfce8a803106a14367f3af347fb",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "ecc79bc35ec4cb7188c969fde05d144301b6b5c33d75b5e84ed54aa5bc9f805a",
+      "target_sha256": "ceb9eafb5cf9aa2867e65efe17cd60569f814b977374470b924fe84df2d2a8ce",
+      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts of the chapter 1 restructure, apt update, make -j4 and the troubleshooting entry)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/multilingual.md",
@@ -95,11 +95,11 @@
     {
       "source": "docs/partial_checkout.md",
       "target": "docs/en/partial_checkout.md",
-      "source_sha256": "859d67dc4cf3f80f6cf739a5935dc998859ca2ae19a15293ad4a8c2f291c48e7",
-      "target_sha256": "65366abac638b47cf3713e3bd10e3a2349235582101dd8c6d24168ed32469131",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "f4ecade815e32e0227729604793c4724a5d371ff4976ce7bfffc4c9b7f184bfc",
+      "target_sha256": "4d2ac873cdf03288a92958d4b6f89cef9ed5e91223fd8e0e0398cdd2c04a2d1e",
+      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts of the chapter 1 restructure, apt update, make -j4 and the troubleshooting entry)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/policy.md",
@@ -689,11 +689,11 @@
     {
       "source": "docs/windows.md",
       "target": "docs/en/windows.md",
-      "source_sha256": "1b2e339bafe26e5caed7fce825ff99c0e6a56924a85bd132f85d57244521f479",
-      "target_sha256": "1988c016f5d0453ed3bc55694a73d7fb87e20ebd2c347033d8666a5ce3d12167",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the seven items correspond one to one, but the Japanese headings number the steps with circled digits, which GitHub drops from the ids, while the English headings use 1. 2. 3., so only the English list is numbered; every anchor resolves; no other text changed)",
+      "source_sha256": "3cbf559d68717d8f73d8b1bfaf6b5ef83d13a5a076e4dac2e72b7f80e76706a0",
+      "target_sha256": "5f1049271e5e1ec8b12e0bb2f58ef987ffccfc2f170522954e409b4606c69d1f",
+      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts of the chapter 1 restructure, apt update, make -j4 and the troubleshooting entry)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/List_samples/list_bedmotion.txt",
