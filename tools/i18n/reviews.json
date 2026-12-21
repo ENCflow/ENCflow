@@ -320,9 +320,9 @@
     {
       "source": "docs/users_guide/front_lag.md",
       "target": "docs/en/users_guide/front_lag.md",
-      "source_sha256": "35fd37523036ba40438eab1fc492a9db1f1af361df8ca9d1169af99b35c76bfa",
-      "target_sha256": "0e449289b0afc469b76797388bee1ff1e0ecc2f80a0760c195ee9d480559f1a8",
-      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 192 -> 193 and 193 -> 194, before merging main which uses 192; the same citations changed on both sides, checked by script; no other text changed)",
+      "source_sha256": "bf3a134e70144b7236a1538caa1287df3121ecd75a9e231124479ef8897f26f3",
+      "target_sha256": "ecd88c3a0a02e1892445af6f518df58a4214abe24f3ef02fd7e60d07eb970b09",
+      "reviewer": "Claude (Claude Code session; one subsection 'why the default is 0' added at the end of section 5 in both files, the five sentences compared one by one, the link and section references checked; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },

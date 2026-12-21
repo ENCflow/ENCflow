@@ -251,6 +251,15 @@ difference in the results as it is.
 - Compute floods over dry ground and run-up with the default dynamic wave (`f_govequation = 0`), whose front is closer
   to theory than that of the equations that drop the advection term.
 
+### Why the default is 0
+
+`f_front_velocity = 1` is ENCflow's own empirical rule. The conditions under which it replaces the velocity at a
+front edge ([ENC grid and time integration](encgrid.md) §5.3) were chosen so that the verification cases and the
+examples show no problems. They are not derived from the theory of flow spreading over a dry bed (§1), and how the
+rule behaves on terrain and with settings that have not been checked is not known. Also, at field scale the results
+hardly change (the table of examples above). So the default is 0. The rule may be replaced by a more fundamental fix
+that sets the flow at a front edge from the theory, and the results of `f_front_velocity = 1` will then change.
+
 ## 6. Limits
 
 - The values of the measure $`\Phi`$ (0.1 and 0.25) come from estimates with dam breaks in a one-dimensional channel
