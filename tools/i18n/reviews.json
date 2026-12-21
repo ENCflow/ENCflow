@@ -1454,11 +1454,11 @@
     {
       "source": "examples/benchmark/v-shaped/README.md",
       "target": "examples/benchmark/v-shaped/en/README.md",
-      "source_sha256": "a2713d60682b9acd9bf6803dc06549caad658c22ee82c4d265f5fb474f2b2b9c",
-      "target_sha256": "3556ad5b7816472cd9a5f3433c9c4a4622f985b3ecef8aff20c04a17d6261c63",
-      "reviewer": "Claude (Claude Code session; the one corrected sentence on the error of 3 was checked against the Japanese source and the results table; the rest of both files is unchanged since the previous review)",
+      "source_sha256": "00cff387cdb8426b1913b7ca6cc5eda895546edd08a5e66d950aa1de74a95ef8",
+      "target_sha256": "2c31f3eefd8102ed60af6aed735525cee4f6e0ed936b8ccf3e0b33de81cd103c",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/benchmark/v-shaped/figs/depths.png",
@@ -1517,11 +1517,11 @@
     {
       "source": "examples/benchmark/v-valley/README.md",
       "target": "examples/benchmark/v-valley/en/README.md",
-      "source_sha256": "0040e379fddee375a83244b33ffa7a2f7f68141284de7ba9308cfeb61ff26291",
-      "target_sha256": "b3d03645aa832339d8da12c40c83eae4f4af75b0f5947f50cc825e95591bd502",
-      "reviewer": "Claude (Claude Code session; added the sentence linking the connectivity primer at the end of the introduction in both versions)",
+      "source_sha256": "074ec4eba5758ac66c9d22b8b9219ffef4db3f4934931e3ed96b3c58ba4be55a",
+      "target_sha256": "44f564f130287f7a59a71f30b30032f58556269d62b63d61af73ac0d3ccd9dd1",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/benchmark/v-valley/figs/grids.png",
