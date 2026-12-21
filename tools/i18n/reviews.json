@@ -293,9 +293,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "b0663a3c99ab455f44365b495795aa8b170fdaeed175a75abf349cc43039610e",
-      "target_sha256": "2320e9ef4e0a3344c577886b91c1191e99b609edc9bb684c04da2dd7bff0374a",
-      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
+      "source_sha256": "fbb0dd5c26c31a81bef68b8886570d884c14dd9adb5e6a8663097f20883d3a5e",
+      "target_sha256": "1f723d1c34023b83466f429df2d3cdd91f3dca9321c382ce024d1caa43b09aa0",
+      "reviewer": "Claude (Claude Code session; Figure 4 (a front over a dry bed and a drop into an empty cell) and its caption added to both files, five references to it added in section 5.3 with the two explanatory sentences, and the later figures renumbered 4-6 -> 5-7; the added sentences and the captions compared sentence by sentence, the figure references counted per number on both sides by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
