@@ -58,9 +58,9 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "cc78e44e55d8599bdf06b9356bfe0095dd8e12352d1f2ae95316f66c1393534f",
-      "target_sha256": "106ba19148fb1e0a40c19150361834f6e5cdbf511875f8e4124fbcbd2c028ba4",
-      "reviewer": "Claude (Claude Code session; moved the source notes to Sec. 4 in both pages and compared the changed lines)",
+      "source_sha256": "f1a4742751200400fb8dabdcf3e81b7dac55409f0bbb8a55b6e075bca85dde93",
+      "target_sha256": "abcb7214f70e4803274ee8015a3d22d3d46ccd56adc885a737ddf5d65f277866",
+      "reviewer": "Claude (Claude Code session; rewrote Sec. 3 in both pages with the same items and bullets, checked side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
