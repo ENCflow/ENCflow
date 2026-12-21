@@ -132,7 +132,8 @@ claim about statistics, entire logs, or every combination of features.
   an uninterrupted run (saving the setting of configuration 3 of
   [test/glacier](../../../test/glacier/en/README.md) at 12 hours and
   restarting changes S_total at the end of the run (24 hours) by a relative
-  5 × 10⁻⁵; with `f_prec_lapse = 0` the runs agree).
+  5 × 10⁻⁵; with `f_prec_lapse = 0` the runs agree, which configuration 8
+  of the same test checks).
 - The temperature methods of evapotranspiration (`f_evmodel` = 3 or 4)
   build the potential evapotranspiration for a whole day at the start of
   each calendar day. The value for the day of the restart is built again at
@@ -220,3 +221,4 @@ reproducibility conditions above and in [Parallel Execution](parallel.md).
 - [test/wqbound](../../../test/wqbound/en/README.md): byte comparison of saved states between a run restarted at 1800 s and an uninterrupted run, in configurations that use the water-quality inflow concentration and the boundary concentration of water-level cells (constant and time series). A configuration saved and restarted while its stage time series is changing (at 3900 s) is compared the same way (serial only).
 - [test/prmap](../../../test/prmap/en/README.md) and [test/sfzone](../../../test/sfzone/en/README.md): a restart in the middle of a frame of rainfall maps (prtype = 3; also with the fixed interception rate of rainfall interception), restarts of a uniform series (prtype = 1) and of a map × factor (prtype = 2) saved between two updates of `dt_prupdate`, and a restart while the canopy storage of the initial-loss interception is filling, checking that the output after the restart agrees with the uninterrupted run. They also check that a restart stops at its start when the save lacks the canopy storage file (`intercept_initloss.dat`).
 - [test/lake](../../../test/lake/en/README.md): lakes whose surfaces are given by the lake-number raster (`fn_dam_map`) and joined to the lateral groundwater flow by forcing the groundwater head to the lake level (`dam_gw`) are saved and restarted at 6 h, while a lake level is still rising, checking that the lake records, Log.txt and the maps after the restart agree with the uninterrupted run.
+- [test/glacier](../../../test/glacier/en/README.md): a cone with snow, firnification, avalanches, SIA flow, sliding and erosion on (configuration 8, without the elevation gradient of precipitation) is saved and restarted on the boundary of a glacier update (12 h) and between updates (12.5 h), checking that the saved state at 24 h and Log.txt agree byte for byte with the uninterrupted run (serial and MPI).

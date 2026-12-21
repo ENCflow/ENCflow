@@ -1,18 +1,20 @@
-# test/glacier — 氷河モジュール: Halfar ドームの相似解、雪崩再配分と谷の流れの等方性、侵食の結合長、カール形成のスモークテスト
+# test/glacier — 氷河モジュール: Halfar ドームの相似解、雪崩再配分と谷の流れの等方性、侵食の結合長、カール形成のスモークテスト、再開の往復
 
 [English](en/README.md)
 
 氷河モジュール(`fn_glacier`。[ユーザーガイドの氷河の章](../../docs/users_guide/glacier.md))の検証ケースです。浅氷近似
 (SIA)の氷の流動を平坦床の Halfar の相似解[^halfar83]と比べ、雪崩再配分と谷の氷の流れが格子の向きによらないこと、侵食の
 結合長 `gl_lc` を与えると侵食の形が格子によらないことを、解析解・対称性・格子を変えた計算との比較で確かめます。全プロセスを
-有効にしたカール形成のスモークテストと、既定値の同値の検定も含みます。reference との比較はなく、合否は 5 つの `Check_*.py`
-と `Run.sh` の中のバイト比較が決めます。
+有効にしたカール形成のスモークテストと、既定値の同値の検定、保存して再開した計算が通しの計算と一致することの検定も含みます。
+reference との比較はなく、合否は 5 つの `Check_*.py` と、`Run.sh` の中のバイト比較・`restart_check.sh` が決めます。
 
 Halfar ドームの最終の氷厚は相似解に平均 0.337 m(H₀ = 200 m の 0.17 %)・中心 0.138 m で合い、最大の誤差 12.2 m は氷縁の
 セルに出ます。格子軸の方向と斜めの方向の扇形の氷の体積比は解析解の比と +0.41 %(4 近傍の対照で +0.59 %)、雪崩再配分の
 円周上の変動係数は 0.017〜0.042(許容 0.08)、谷を 45° に向けた氷の進みは 0° の 1.001 倍(1 セル幅)・1.019 倍(3 セル幅)
 です。谷を横切る侵食の形の格子による差は、gl_lc = 400 m で相対 0.0017、gl_lc = 0 では 0.194 です。氷・雪の水当量の
-初値と終値の差は、判定する 8 つの計算(構成 1・4・6・7)で相対 1.81e-15 以下です。
+初値と終値の差は、判定する 8 つの計算(構成 1・4・6・7)で相対 1.81e-15 以下です。全プロセスを有効にした円錐を
+12 時(氷河の更新の境目)と 12.5 時(更新の途中)で保存して 24 時まで続けた計算は、保存した状態と Log.txt が通しの計算と
+バイト単位で一致します(降水の標高倍率を外した構成。付けたままでは一致しません)。
 
 **目次**
 
@@ -58,6 +60,7 @@ Halfar ドームの最終の氷厚は相似解に平均 0.337 m(H₀ = 200 m の
 | 5 | `param_lc.txt`・`param_lc2.txt`・`param_lc0.txt`・`param_lc02.txt` | V 字谷の侵食。`gl_lc` = 400 m(16 パス・64 パス)と 0、Δx = 200 m と 100 m | `Check_lc.py` (1)〜(6) |
 | 6 | `param_d4.txt` | 構成 1 を 4 近傍(`gl_diagratio` = 0)で計算する対照 | `Check_halfar.py` (1)〜(4) |
 | 7 | `param_ch0w1.txt`・`param_ch45w1.txt`・`param_ch0w3.txt`・`param_ch45w3.txt`・`param_ch45w3q.txt` | 0° と 45° の 1 セル幅・3 セル幅の谷(`gl_diagratio` = 1/3)。`ch45w3q` は 4 近傍の対照 | `Check_chan.py` (1)〜(3) |
+| 8 | `param_min.txt` の写し(`restart_check.sh` が作る) | 構成 3 から降水の標高倍率を外し(`f_prec_lapse` = 0)、24 時間の通しの計算と、12 時・12.5 時で保存して 24 時まで続けた計算 | `restart_check.sh`: save と Log.txt のバイト一致 |
 
 構成 3 の既定値は `snow_ddf` = 4 mm/℃/day(構成 2 は 3)と `gl_lc` = max(500 m, 2Δx) = 500 m(構成 2 は 0)が構成 2 と違うので、
 結果も構成 2 と違います。
@@ -230,7 +233,15 @@ R_q < 0.92
 
 **構成 3(`Run.sh`)。** `diff -r -I '^! ENCflow restart save' save_min save_minx` が差を出さず(「! ENCflow restart save」で始まる
 行だけを除いた save の全ファイルの一致)、`cmp result_min/Log.txt result_minx/Log.txt` が一致し、`Screen_min.log` の
-"(default)" の行が 5 つであること。すべて通ると `Run.sh` は「=== glacier verification PASS ===」を出します。
+"(default)" の行が 5 つであること。
+
+**構成 8(`restart_check.sh`)。** 24 時間の通しの計算と、43200 s(12 時)・45000 s(12.5 時)で保存して(`f_state_save` = 1)
+24 時まで続けた計算(`f_state_restore` = 1)で、(1) 終わりに保存した `state.dat`・`swflow_enc.dat`・`snow.dat`・`glacier.dat` が
+`cmp` で一致し(`save_info.txt` は日付が入るので比べません)、(2) 再開した計算の `Log.txt` の、再開の初めの行より後の 12 行が、
+通しの計算の同じ時刻の行と一致すること。再開の後の最初の行の Runge の欄(表示の間隔の中で適応 Runge-Kutta を使ったステップの
+割合)は、再開の初めから数え直すので比べません。12 時は氷河の更新(1 時間ごと)と降水の更新(60 分ごと)の境目で、保存の
+ステップで更新が済んでいます。12.5 時はどちらの更新の境目でもなく、氷面は毎ステップの融解だけが進んでいます。すべて通ると `Run.sh` は
+「=== glacier verification PASS ===」を出します。
 
 ## 結果
 
@@ -306,6 +317,11 @@ R_q < 0.92
   3 セル幅の谷で 1556 m、4 近傍の対照で 1485 m です。
 - **既定値の同値。** 構成 3 の侵食は既定の gl_lc = 500 m で最大 0.0087 m、系外へ出した岩は 1.127 × 10⁵ m³ です。構成 2 の判定 (2)
   の許容 0.01 m に届きませんが、構成 3 はバイト比較だけで判定します(developer.md §45.4)。
+- **再開の往復。** 12 時と 12.5 時のどちらで保存して再開しても、24 時の save の 4 ファイルと Log.txt の 12 行が通しの計算と
+  一致します(逐次と、MPI の 2・4 ランク)。12.5 時の再開の 13 時の行の Runge の欄は 1.9 %(通しの計算は 2.0 %)で、ほかの欄は
+  同じです。降水の標高倍率を付けたまま(`f_prec_lapse = 1`。構成 2・3 の設定)だと、12 時の保存で `state.dat` が違い、検定は
+  落ちます。標高倍率は降水を作るときの氷面の高さで掛かり、再開の初めに作り直す降水が中断なしランと違うためです
+  ([中断と再開](../../docs/users_guide/restart.md#中断なしランとの一致)の例外。Run.sh に入れていない計算)。
 
 Run.sh に入れていない計算(SIA 流動を 4 近傍 `gl_diagratio = 0` にした対照。param を写して逐次で回したもの):
 
@@ -332,6 +348,7 @@ Run.sh に入れていない計算(SIA 流動を 4 近傍 `gl_diagratio = 0` に
   「侵食の結合長」)。局所の τb のまま千年を超える侵食を回すと、谷底の溝やセル単位の穴が育って計算が止まります(developer.md
   §45.3 の試計算。Run.sh に入れていない)。
 - カールの最大の氷厚は領域の閉じた縁に出るもので、カール氷河の形ではありません。10⁴ 年規模のカール形成は確かめていません。
+- 再開の往復は、降水の標高倍率を外した構成で、保存の時刻 2 つだけを確かめます。`f_prec_lapse = 1` では一致しません(上の結果)。
 - 氷温・多温構造、カービング、氷底水系、モレーン(削った岩は系外へ出す)は持ちません。`gl_morfac` > 1 では氷と水の交換が MORFAC の
   近似になります([docs/glacier_plan.md](../../docs/glacier_plan.md) §7)。
 
@@ -339,12 +356,13 @@ Run.sh に入れていない計算(SIA 流動を 4 近傍 `gl_diagratio = 0` に
 
 ```bash
 make
-./Run.sh          # 入力を作り、構成 1・2・4・5・6・7 を回して 5 つの Check、続けて構成 3 のバイト比較(1 スレッドで約 2 分以下)
-./Run_MPI.sh 2    # MPI(N ランク。既定 2)で構成 1・2・4・5・6・7 を回して同じ判定をし、Run.sh が残す result*_serial/ と分布出力を比べる
+./Run.sh          # 入力を作り、構成 1・2・4・5・6・7 を回して 5 つの Check、続けて構成 3 のバイト比較と構成 8 の再開の往復(1 スレッドで約 2 分以下)
+./Run_MPI.sh 2    # MPI(N ランク。既定 2)で構成 1・2・4・5・6・7 を回して同じ判定をし、Run.sh が残す result*_serial/ と分布出力を比べ、構成 8 も回す
 python3 Fig.py    # figs/ の図(python3 Fig.py en で en/figs/ に英語版)
 ```
 
-合否は 5 つの `Check_*.py` と構成 3 のバイト比較で決まり、reference との比較はありません。`Run_MPI.sh` は構成 3 を回しません。
+合否は 5 つの `Check_*.py` と、構成 3 のバイト比較、構成 8 の `restart_check.sh` で決まり、reference との比較はありません。
+`Run_MPI.sh` は構成 3 を回さず、構成 8 は同じランク数で回します(通しの計算も再開も MPI)。
 `Run.sh` は構成 1・2・4・5・6・7 の `result*/` を `result*_serial/` にも複製し、`Run_MPI.sh` は各 `result*/*.txt` をそれと `cmp` で
 比べ、違えば MISMATCH を出して失敗にします(`Run.sh` を先に回していなければ WARNING を出して比べません)。
 
@@ -357,11 +375,12 @@ python3 Fig.py    # figs/ の図(python3 Fig.py en で en/figs/ に英語版)
 | `param_ch*.txt` | 構成 7(谷の氷の流れ) |
 | `Make_input.py` | `data/` の入力(相似解の初期氷厚、円錐、V 字谷と氷、谷と氷の盛り上がり)を作る |
 | `Check_halfar.py`・`Check_cirque.py`・`Check_ava.py`・`Check_lc.py`・`Check_chan.py` | 判定 |
+| `restart_check.sh` | 構成 8(`param_min.txt` から写しを作って回し、save と Log.txt を比べる。`Run.sh`・`Run_MPI.sh` が呼ぶ) |
 | `Run.sh`・`Run_MPI.sh` | 実行(逐次・MPI) |
 | `Fig.py` | 図(setup.webp・halfar.webp・cirque.webp・avalanche.webp・lc.webp・chan.webp) |
 | `result*/` | 分布の出力(Hi・Sw・Z ほか)と Log.txt |
 | `result*_serial/` | `Run.sh` が残す構成 1・2・4・5・6・7 の逐次の結果の写し(`Run_MPI.sh` が分布出力を比べる) |
-| `save_lc*/`・`save_min*/` | 構成 5・3 の save(`glacier.dat` ほか) |
+| `save_lc*/`・`save_min*/`・`save_rs_*/` | 構成 5・3・8 の save(`glacier.dat` ほか。構成 8 は通しの計算 `_all` と、12 時・12.5 時の再開 `_b12`・`_m12`) |
 | `Screen*.log` | 画面の出力(S_total の列を判定が読む) |
 
 ## 関連文書
@@ -370,8 +389,9 @@ python3 Fig.py    # figs/ の図(python3 Fig.py en で en/figs/ に英語版)
   式とパラメータ、既定値の根拠
 - [斜めの配分比の決め方](../../docs/users_guide/diagratio.md) — 9 点の重み(§2.1)、d = 1/3 の等方性(§2.3)、氷河と溶岩流の d(§3)
 - [docs/glacier_plan.md](../../docs/glacier_plan.md) — 設計と §7 の既知の妥協
+- [中断と再開](../../docs/users_guide/restart.md) — 「中断なしランとの一致」と、降水の標高倍率の例外(構成 8)
 - developer.md §45(氷河モジュール。§45.1 SIA の拡散係数、§45.2 雪崩の D∞、§45.3 侵食の結合長、§45.4 gl_lc の既定値)、§65
-  (snow・glacier の既定値)、§99(SIA と溶岩流の 8 近傍の 9 点)
+  (snow・glacier の既定値)、§99(SIA と溶岩流の 8 近傍の 9 点)、§7.6・§7.7(再開の初めの降水と、構成 8 の再開の往復)
 - [test/lava](../lava/README.md) — 同じ 8 近傍の部品を使う溶岩流の検定
 - [examples/glacier_valley](../../examples/glacier_valley/README.md) — 谷氷河の例題
 

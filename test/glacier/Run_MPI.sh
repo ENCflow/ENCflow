@@ -2,7 +2,8 @@
 # glacier: MPI 実行(N ランク)+ 解析解比較 + 逐次結果とのビット一致確認
 #   ./Run_MPI.sh [N](既定 2)
 # 分布出力(Hi/Z)は rank0 集約方式によりランク数不変(ULP=0)なので、
-# Run.sh が残す逐次の result*_serial/ ともバイト比較する(無ければ WARNING を出して比べない)
+# Run.sh が残す逐次の result*_serial/ ともバイト比較する(無ければ WARNING を出して比べない)。
+# 構成 8(保存 → 再開の往復。restart_check.sh)も同じランク数で確かめる
 
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
@@ -34,6 +35,9 @@ python3 "$sdir/Check_ava.py" result_ava Screen_ava.log || rc=1
 python3 "$sdir/Check_lc.py" || rc=1
 python3 "$sdir/Check_halfar.py" result_d4 Screen_d4.log || rc=1
 python3 "$sdir/Check_chan.py" || rc=1
+
+echo "=== restart round trip (configuration 8) ==="
+"$sdir/restart_check.sh" mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi || rc=1
 
 for pair in "result result_serial" "result_cirque result_cirque_serial" "result_ava result_ava_serial" \
             "result_lc result_lc_serial" "result_lc2 result_lc2_serial" \

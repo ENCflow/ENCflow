@@ -465,6 +465,12 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - Handled automatically by the private file `glacier.dat` (fn_glacier
   must have been enabled at save time; the saved thickness takes
   precedence over fn_glacier_hi0).
+- A run saved and restarted agrees byte for byte with an uninterrupted
+  run (configuration 8 of test/glacier checks this at two save times, on
+  the boundary of a glacier update and between updates). With the
+  elevation gradient of precipitation (`f_prec_lapse = 1`) the runs do not
+  agree (the exception in
+  [Suspend and restart](restart.md#agreement-with-an-uninterrupted-run)).
 
 **How to read and check**
 

@@ -197,7 +197,7 @@ checks; the configurations, numbers and pass criteria are in the README of each 
 | [wqstruct/](wqstruct/en/README.md) | In closed compartments linked by pumps, culverts, diversions and withdrawals, the concentration of water-quality substances carried with the water does not change, and the ledger closes (§30.10) | Water quality, structures, internal sources, well pumping | ref, analytic |
 | [wqsalt/](wqsalt/en/README.md) | For substances concentrated by evaporation (salt and the like), horizontal mixing, precipitation and dissolution, the concentration of water entering from the sea, and the time-series input of evapotranspiration agree with analytical solutions and the closure of the ledger (§145) | Water quality wq_diff, wq_csat, wq_kdis, wq_sea_conc, fn_wq_c0; evapotranspiration f_evmodel = 5 | analytic |
 | **Glaciers and lava** | | | |
-| [glacier/](glacier/en/README.md) | Halfar dome of SIA ice flow, cirque formation, isotropy of the avalanche redistribution, erosion coupling length | Glaciers | analytic |
+| [glacier/](glacier/en/README.md) | Halfar dome of SIA ice flow, cirque formation, isotropy of the avalanche redistribution, erosion coupling length; save and restart agree | Glaciers, restart | analytic |
 | [lava/](lava/en/README.md) | Lava flows compared with analytical solutions: the Huppert similarity solution, the Bingham stopping thickness, a plastic dome, solidification, temperature and more | Lava flow fn_lavaflow | analytic |
 | **Nesting and BMI** | | | |
 | [nest_twin/](nest_twin/en/README.md) | Alternating two cases in one process reproduces the standalone runs (basis of multiple instances) | Multiple m_main instances | identity (script) |

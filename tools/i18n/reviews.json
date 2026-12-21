@@ -347,11 +347,11 @@
     {
       "source": "docs/users_guide/glacier.md",
       "target": "docs/en/users_guide/glacier.md",
-      "source_sha256": "f0bcd9f9922b505527264ca3e079372c8eaeee74417e9a2116f43fa0e4e02733",
-      "target_sha256": "3af6e966da94b4ed380f1a492fbfe459c2b7a3b61309932c5e515fcbc10ebbc2",
+      "source_sha256": "2b682ac145add0de57d1d636a98645f3bfcdba816f3f86f94a845d5078684e6c",
+      "target_sha256": "44970819c3e5b1d44d051df94d1b52924d30b79362f19995824edf77fc5e6732",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/gwflow.md",
@@ -500,8 +500,8 @@
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "05e8dc02a879f2a688f358ec9082e3daec6e44cf8b125e1270f03fea041bfa54",
-      "target_sha256": "81dc7b3b3dfd8bef2e51422a2499a09430820c65fbad3b0cbdf1093df73291f1",
+      "source_sha256": "a7295c18fa2bb16702d5895cf6f9ec354e91ca35088cc36027f1e16de702cc7f",
+      "target_sha256": "b5b969d92ea417b0cc9590f640e03d2ed354ecb67052c48c27f5801f32c7ca07",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -5171,8 +5171,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "c14558c6062dbd3e8a346f76eae5880fff98a1df0bb825ea9d4d0fc0ea7db11a",
-      "target_sha256": "4689b810ff2c66c4bf053f70c0f8834029c18b79e9280ef473c652ba5a4d9cb4",
+      "source_sha256": "7f88d52a190f4c5d9c110f067e18bae96e461e7b8f6e756c9f3938c2766ff2a5",
+      "target_sha256": "9697095feb896bd4ccf218f661f945c47d9ff139ea79623f9c120e07ad33eb47",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -6773,11 +6773,11 @@
     {
       "source": "test/glacier/README.md",
       "target": "test/glacier/en/README.md",
-      "source_sha256": "e9d59afcf35cc845cebf0e5d0c9324e46fcbd04beaf73e215aa0e257e049b3e2",
-      "target_sha256": "1afa00f2a87e238dffb6ffc53c1e0c41dd3b83b7c0875ea66736208956107047",
+      "source_sha256": "79032fc41862ba60db9e57926721bdaba231a2728c57bdffe3f7f0c50bd8eeda",
+      "target_sha256": "c59793a2f19ae15cbcfe356bacebe78c7d0b0c9a8aa44222086e561dd0cebb2b",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/glacier/figs/avalanche.webp",

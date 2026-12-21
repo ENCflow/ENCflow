@@ -15,6 +15,8 @@
 #      (param_d4.txt。判定は 1) と同じ)
 #   7) 谷の氷の流れの向きによる差(param_ch*.txt。8 近傍の 9 点と塞がれた配分の
 #      振り替え。0° と 45° の 1 セル幅・3 セル幅の谷。45° の 3 本は 4 近傍の対照つき。§99)
+#   8) 保存 → 再開の往復(構成 3 の f_prec_lapse = 0 の写し。restart_check.sh): 12 時と 12.5 時で
+#      保存して 24 時まで続けた計算が、通しの計算と save・Log.txt でバイト一致すること(§7.7)
 # 判定は Check_halfar.py / Check_cirque.py / Check_ava.py / Check_lc.py / Check_chan.py
 # 構成 1・2・4・5・6・7 の result*/ は result*_serial/ にも複製する(Run_MPI.sh が分布出力を逐次と比べる)
 
@@ -66,6 +68,10 @@ else
 fi
 ndef=$(grep -c "(default)" Screen_min.log)
 [ "$ndef" -eq 5 ] || { echo "FAIL: expected 5 '(default)' lines, got $ndef" >&2; rc=1; }
+
+# 構成 8: 保存 → 再開が通しの計算とバイト一致すること
+echo "=== restart round trip (configuration 8) ==="
+"$sdir/restart_check.sh" ./encflow || rc=1
 
 if [ $rc -eq 0 ]; then
     echo "=== glacier verification PASS ==="
