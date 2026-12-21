@@ -175,8 +175,8 @@ weathered bedrock layer and infiltration water into the conduit layer move
 water only and the mass stays in layer 1 (the layer-1 concentration becomes
 apparently higher, and the return water through layer 2 or the conduits is
 clean water).
-Verification: [test/gwseep](../../../test/gwseep/en/README.md) (the cycle
-infiltration → lateral flow → seepage → re-infiltration closes the ledger
+Verification: [test/gwseep](../../../test/gwseep/en/README.md) (the path
+infiltration → lateral flow → seepage closes the ledger
 to_gw − seep = mass_gw; $`R`$ = 1e12 immobilises the mass).
 
 ## 5. Surface buildup and washoff

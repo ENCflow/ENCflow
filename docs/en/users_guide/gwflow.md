@@ -97,7 +97,9 @@ when a model that needs soil depth (Green-Ampt or lateral) is selected.
 (the same cell mean as the ground of the landform model; [sediment](sediment.md) §1). The surface depth is a
 column in the voids between the buildings (volume = h × gv × cell area), so the exchange with the surface is
 converted to match the volumes. Infiltration (bucket, Green-Ampt) divides the volume removed from the surface
-by the cell area and adds it to the subsurface; exfiltration, the hand-over of the excess over the capacity, the
+by the cell area and adds it to the subsurface (the remaining capacity of the soil layer in the infiltration bound is
+also converted to a surface depth before the comparison, so the subsurface storage fills exactly to its capacity);
+exfiltration, the hand-over of the excess over the capacity, the
 water released from the soil layer by the landform model and the spouting of the conduit layer become a surface
 depth 1/gv times the subsurface depth (1/(gv × wfrac) on channel-width cells). The groundwater stage of
 evapotranspiration evaporates from the ground between the buildings: the demand per unit void area is
@@ -219,7 +221,11 @@ diagonal partitioning as the ENC core). Groundwater moves in response to
 head differences computed from the soil-base elevation and saturated
 thickness (surface-water depth adds to the head when soil is saturated).
 Storage above saturation capacity exfiltrates to the surface
-(return flow = generation of saturation-excess overland flow).
+(return flow = generation of saturation-excess overland flow). When a full
+cell under ponded water loses water to the lateral flow, runs combined with
+Green-Ampt refill it from the ponded water in the same step and keep it full
+(the refill counts as infiltration; the cells that are not refilled are in
+[supplement](gwflow_models.md#4-lateral-flow-f_gwlateral--1) §4).
 
 ![Head of the lateral flow and how to read Hg](../../figs/gwflow_lateral_en.svg)
 
@@ -814,15 +820,17 @@ frozen ground and streambed exchange. Those that concern the whole chapter are t
   unsaturated zone. Ponded water is added to the head of lateral flow only in saturated cells
   ([explanation](gwflow_models.md#4-lateral-flow-f_gwlateral--1) §4). The scheme is explicit, so an update interval beyond
   the stability condition stops the run at initialization.
-- **Oscillation under ponded water**: where a full cell and a slightly short cell sit side by side under ponded water, their
-  heads differ by about the depth of the ponded water. Where the groundwater of the full cell flows out to its neighbour
-  faster than the infiltration capacity, neighbouring cells become full in turn every step in a numerical oscillation; the
-  same water goes back and forth between the ponded water and the soil layer, so the cumulative infiltration and seepage
-  (for water quality, the amount of mass passing through the ground) come out large. The total water and mass are conserved.
-  It is more likely with fine grids, deep ponded water and a lateral conductivity large compared with the infiltration
-  capacity ([explanation](gwflow_models.md#4-lateral-flow-f_gwlateral--1) §4 gives a rough guide); in
-  [test/gwseep](../../../test/gwseep/en/README.md#limitations) (Δx = 1 m) most of the cumulative infiltration in 90 min is
-  this exchange.
+- **Refill of the full soil layer under ponded water**: when a full cell under ponded water loses water to the lateral flow,
+  it is refilled from the ponded water in the same step (the refill counts as infiltration). This is our own treatment,
+  which regards the ponded water above a full soil layer as connected to the groundwater and does not limit the inflow to the
+  full soil layer by the infiltration capacity. River cells with streambed exchange, frozen cells, cells with
+  $`K_{sv}`$ = 0 and river cells with a σ cross section are not refilled, so where a full cell and a slightly short cell sit
+  side by side under ponded water there, neighbouring cells can still become full in turn every step in a numerical
+  oscillation. Where it oscillates, the same water goes back and forth between the ponded water and the soil layer, and the
+  cumulative infiltration and seepage (for water quality, the amount of mass passing through the ground) come out large. A
+  cell that is not refilled but is surrounded by refilled cells (such as a paved strip under ponded water) goes back and
+  forth especially strongly. The total water and mass are conserved
+  ([explanation](gwflow_models.md#4-lateral-flow-f_gwlateral--1) §4).
 - **Vertical infiltration uses simple models**: the bucket has a constant infiltration capacity, and Green-Ampt is a piston
   flow in a variant that takes the cumulative infiltration as equal to the current storage (a design choice;
   [explanation](gwflow_models.md#3-green-ampt-f_gwvertical--2) §3). The distribution of moisture in the unsaturated zone

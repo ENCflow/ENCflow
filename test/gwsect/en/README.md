@@ -15,7 +15,7 @@ developer.md §26.2 and §27.1.
 
 After the rain (from the start for snowmelt) the total water stays constant to a relative $`2 \times 10^{-12}`$ in
 4 configurations, and the final total matches the rain total to a relative $`2 \times 10^{-8}`$. The valley-floor
-concentration is 0.99985–0.99992 (seepage) and 1.00044–1.00049 (conduit layer) against 1 mg/L, and the increase of the
+concentration is 0.99987–0.99993 (seepage) and 1.00044–1.00049 (conduit layer) against 1 mg/L, and the increase of the
 evapotranspiration from 0.5 h matches PET × area × time to a relative $`6.3 \times 10^{-8}`$ (σ + channel width; the
 digits of evap.csv) and $`4.2 \times 10^{-16}`$ (σ only). Log.txt and wq.csv of param.txt must match the reference bit
 for bit; `Check_gwsect.py` decides the rest.
@@ -232,7 +232,7 @@ value 0 sit at the left edge).
 | Regression (Log.txt, wq.csv) | Identical | — | — | — | — | — | ULP = 0 |
 | 1 Conservation of the total water | 7.87e-13 | 1.18e-12 | 0 | 1.50e-12 | — | — | 1e-10 |
 | 2 Final total = rain total | 6.83e-9 | 6.83e-9 | 1.71e-8 | — | — | — | 1e-6 |
-| 3 Concentration (mg/L) | 0.999850–0.999916 (24 cells) | 0.999867 (8 cells) | 1.000440–1.000488 (8 cells) | — | — | — | 1 ± 1e-3 |
+| 3 Concentration (mg/L) | 0.999902–0.999928 (24 cells) | 0.999867 (8 cells) | 1.000440–1.000488 (8 cells) | — | — | — | 1 ± 1e-3 |
 | 4 Ledger closure | 2.05e-8 | 2.05e-8 | 4.03e-8 | — | 1.44e-8 | 1.03e-8 | 1e-6 |
 | 5 Evapotranspiration = PET × area × time | — | — | — | — | 6.25e-8 | 4.16e-16 | 1e-6 |
 | 6 Total + evapotranspiration = rain total | — | — | — | — | 3.24e-9 | 3.44e-9 | 1e-6 |
@@ -242,12 +242,12 @@ value 0 sit at the left edge).
   the 8 significant digits of wq.csv. In configuration 4, only the 14th decimal of Log.txt moves from 0.02 m (at most
   $`3 \times 10^{-14}`$ m).
 - At the judged times, the surface water volume, summed as $`v_h(h)`$ times A0000 ($`w_{\mathrm{frac}}`$) times the area
-  in the channel column and the depth times the area elsewhere, equals the surface water of Log.txt (310.44, 373.02,
+  in the channel column and the depth times the area elsewhere, equals the surface water of Log.txt (310.42, 373.02,
   115.00 and 192.00 m³ in configurations 1–4). The channel depth h = 1.111 m of configuration 1 is 0.945 m as a
   rectangle-equivalent depth.
 - In configurations 1 and 4 the water overflowing the channel ponds in columns 9 and 11 on both banks; in configuration 2
   (σ over the full cell) and configuration 3 the water stays inside column 10 (Figure 2 (b)).
-- The deviation of the concentration from 1 is $`1.5 \times 10^{-4}`$ in configuration 1, $`1.3 \times 10^{-4}`$ in
+- The deviation of the concentration from 1 is $`9.8 \times 10^{-5}`$ in configuration 1, $`1.3 \times 10^{-4}`$ in
   configuration 2 and $`4.9 \times 10^{-4}`$ in configuration 3; configuration 3 has only a factor 2 of margin against
   the tolerance $`10^{-3}`$. In configuration 3, the 80.18 m³ of water that entered the conduit carried slightly less
   substance, 80.12 g, and that difference stays on the surface (the ledger closes; criterion 4). Configurations 2 and 3

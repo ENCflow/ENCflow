@@ -22,6 +22,7 @@ module m_state
   public :: m_state_set_gv
   public :: m_state_printstate
   public :: gw_to_h
+  public :: gw_infil_fac, gw_room_h   ! 浸透の換算係数と、残容量を受け取れる地表の水深(§178)
   public :: sect_cell, sect_vh, sect_h_of, sect_add_vh, sect_dvh, sect_sig, wfr_of   ! σ 断面のセルの体積換算(§26.2)
 
 
@@ -487,6 +488,12 @@ module m_state
                                         ! 河道・非河道間エッジに直列抵抗の係数を掛け、鉛直
                                         ! 浸透モデルが河道セルの鉛直交換を決める。
                                         ! 確保は gwflow_bed_init(f_gwbed=2 のみ)。§157)
+    logical :: gw_refill = .false.      ! 層1の側方流で満ちていたセルが容量を下回ったら、同じ
+                                        ! ステップで湛水から補う(鉛直が Green-Ampt のとき。
+                                        ! gwflow_greenampt_init が立て、lateral_core が読む。§178)
+    logical, allocatable :: gwseal(:,:) ! K_sv = 0(マップで指定した不浸透)のセル。上の補充を
+                                        ! しない。確保は gwflow_greenampt_init(K_sv のマップに
+                                        ! 0 があるときのみ。§178)
     logical :: wq_active = .false.  ! 水質輸送の有効化(m_wq_init が設定。
                                     ! swflow_enc がステップ内で s%cq を移流する)
     real :: cg_rginv = 1.0          ! 地下輸送の移流分担率 1/R(遅延化係数 wq_rg の
@@ -1290,6 +1297,7 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%frofac)) deallocate(s%frofac)
   if (allocated(s%kbed)) deallocate(s%kbed)
   if (allocated(s%kbleak)) deallocate(s%kbleak)
+  if (allocated(s%gwseal)) deallocate(s%gwseal)
   if (allocated(s%tide)) deallocate(s%tide)
   if (allocated(s%hmax)) deallocate(s%hmax)
   if (allocated(s%hmaxt)) deallocate(s%hmaxt)
@@ -1782,6 +1790,37 @@ pure real function gw_to_h(s, i, j) result(f)
   f = 1.0
   if (allocated(s%wfr)) f = 1.0 / s%wfr(i,j)
   if (s%gv_gw) f = f / s%gv(i,j)       ! 家屋の空隙率: 地表の水深は空隙の柱(§148.7)
+end function
+
+!----------------------------------------------------------------------
+! 浸透の換算(地表→地下。§26.1・§148.7)と、残容量を受け取れる地表の水深(§178.6)
+!   gw_infil_fac: 浸透で地表から移した水深 fx が、地下の貯留(セルの面積あたり)を増やす
+!     係数(fx·af。家屋の空隙率のない河道幅セルは af/gv)。σ 断面のセルには使わない
+!     (減った矩形換算水深の wfrac·gv 倍。浸透モデル側で扱う)
+!   gw_room_h: 地下の残容量 room(= cap − hg。地下の貯留の単位)をちょうど満たす地表の
+!     水深 room/fac。地表の水深のまま比べると、fac < 1 のセルは 1 回の浸透で残容量の
+!     fac 倍しか満たせず満杯に戻れない(§178.6)。fac = 1 のセルと σ 断面のセル(体積で
+!     受け渡す。§26.2)は room のまま返す(従来とビット一致)
+!----------------------------------------------------------------------
+pure real function gw_infil_fac(s, i, j) result(f)
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j
+  if (s%gv_gw) then
+    f = s%af(i,j)
+  else
+    f = s%af(i,j) / s%gv(i,j)
+  end if
+end function
+
+pure real function gw_room_h(s, i, j, room) result(f)
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j
+  real, intent(in) :: room
+  real :: fac
+  f = room
+  if (sect_cell(s, i, j)) return
+  fac = gw_infil_fac(s, i, j)
+  if (fac > 0.0 .and. fac < 1.0) f = room / fac
 end function
 
 

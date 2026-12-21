@@ -183,23 +183,21 @@ def result():
     F.grid(a)
 
     # (b) 累積の移動量(R = 1 と R = 1e12)
-    b.axhline(M0, color=F.THEORY, lw=1.0, ls=(0, (4, 2)))
     b.plot(t, w['to_gw_g'], color=F.SERIES[0], lw=1.4, marker='o', ms=4, label=T('浸透 to_gw(R = 1)', 'infiltration to_gw (R = 1)'))
     b.plot(t, w['seep_g'], color=F.SERIES[1], lw=1.4, marker='o', ms=4, label=T('湧出 seep(R = 1)', 'seepage seep (R = 1)'))
     b.plot(tr, r['to_gw_g'], color=F.SERIES[2], lw=1.4, marker='o', ms=4, label=T('浸透 to_gw(R = 1e12)', 'infiltration to_gw (R = 1e12)'))
     b.plot(tr, r['seep_g'], color=F.SERIES[3], lw=1.4, marker='o', ms=4, label=T('湧出 seep(R = 1e12)', 'seepage seep (R = 1e12)'))
     b.plot(tr, r['mass_gw_g'], color=F.THEORY, lw=0, marker='x', ms=7, label=T('地下 mass_gw(R = 1e12)', 'groundwater mass_gw (R = 1e12)'))
-    F.note(b, 2, M0 + 120, T('初期の総質量 %.0f g' % M0, 'initial total %.0f g' % M0), ha='left', va='bottom')
-    F.note(b, 89, w['to_gw_g'][-1] + 150, T('90 分で初期の %.2f 倍' % (w['to_gw_g'][-1] / M0),
-                                            '%.2f × initial at 90 min' % (w['to_gw_g'][-1] / M0)),
+    F.note(b, 89, w['to_gw_g'][-1] + 25, T('90 分で初期の総質量の %.0f %%' % (100 * w['to_gw_g'][-1] / M0),
+                                           '%.0f %% of the initial total at 90 min' % (100 * w['to_gw_g'][-1] / M0)),
            ha='right', va='bottom')
     b.set_xlim(-2, 92)
-    b.set_ylim(-150, 4900)
+    b.set_ylim(-30, 1000)
     b.set_xticks(range(0, 91, 15))
     b.set_xlabel(T('時刻 (分)', 'time (min)'))
     b.set_ylabel(T('累積の質量 (g)', 'cumulative mass (g)'))
     b.set_title(T('(b) 累積の移動量(R = 1e12 は 30 分まで)', '(b) Cumulative transfers (R = 1e12 runs for 30 min)'))
-    b.legend(loc='lower right')
+    b.legend(loc='center right')
     F.grid(b)
 
     # (c) 判定の量(相対。印字の桁で 0 のものは床に置く)
@@ -232,10 +230,10 @@ def result():
 
     # (d)(e) 濃度(湛水した下流の端を拡大。判定しない)
     x0 = 33.0
-    for ax, sub_, name, vmin, vmax, ticks, title in (
-            (d, 'result', 'C0002', 99.990, 100.000, [99.990, 99.995, 100.000],
+    for ax, sub_, name, vmin, vmax, ticks, fmt, title in (
+            (d, 'result', 'C0002', 100.000, 100.005, [100.000, 100.0025, 100.005], '%.4f',
              T('(d) C、R = 1\n(%.0f 分)' % (P['TT'] / 60), '(d) C, R = 1\n(%.0f min)' % (P['TT'] / 60))),
-            (e, 'result_rg', 'C9998', 60.0, 80.0, [60, 70, 80],
+            (e, 'result_rg', 'C9998', 0.0, 100.0, [0, 50, 100], '%.0f',
              T('(e) C、R = 1e12\n(%.0f 分)' % (PR['TT'] / 60), '(e) C, R = 1e12\n(%.0f min)' % (PR['TT'] / 60)))):
         cc = np.loadtxt(os.path.join(HERE, sub_, name + '.txt'))
         hh = np.loadtxt(os.path.join(HERE, sub_, name.replace('C', 'H') + '.txt'))
@@ -244,8 +242,7 @@ def result():
                        vmin=vmin, vmax=vmax, interpolation='nearest')
         ax.plot([x0, NX * DX, NX * DX, x0], [0, 0, NY * DY, NY * DY], color=F.WALL, lw=2.0, zorder=6)
         cb = fig.colorbar(im, ax=ax, shrink=0.9, pad=0.08, ticks=ticks)
-        if vmax > 99:
-            cb.ax.set_yticklabels(['%.3f' % v for v in ticks])
+        cb.ax.set_yticklabels([fmt % v for v in ticks])
         cb.set_label('C (mg/L)')
         ax.set_xlim(x0, NX * DX)
         ax.set_ylim(0, NY * DY)

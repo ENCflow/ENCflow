@@ -12,9 +12,9 @@ the total water of a closed valley, the rain total, a control without the channe
 carried by the rain, and the evapotranspiration total. The conversion rules are in the
 [groundwater chapter](../../../docs/en/users_guide/gwflow.md) and developer.md §26.1, §26.4 and §27.1.
 
-After the rain the total water stays constant to a relative $`2 \times 10^{-13}`$ in 3 configurations, the final total
+After the rain none of the 14 digits of the total water in Log.txt moves in 3 configurations, the final total
 matches the rain total to a relative $`2 \times 10^{-8}`$, and it matches the control without the width to a relative
-$`2 \times 10^{-13}`$. The valley-floor concentration is 0.99987–0.99993 (seepage) and 1.00041–1.00050 (conduit layer)
+$`2 \times 10^{-13}`$. The valley-floor concentration is 0.99990–1.00005 (seepage) and 1.00041–1.00050 (conduit layer)
 against 1 mg/L, and the evapotranspiration matches PET × area × time to a relative $`4 \times 10^{-16}`$. Log.txt and
 wq.csv of param.txt must match the reference bit for bit; `Check_gwwidth.py` decides the rest.
 
@@ -225,10 +225,10 @@ values and tolerances (log axis; items with a value of 0 sit at the left edge).
 | Criterion | Configuration 1 | Configuration 2 | Configuration 3 | Configuration 4 | Tolerance |
 |---|---|---|---|---|---|
 | Regression (Log.txt, wq.csv) | identical | — | — | — | ULP = 0 |
-| 1 Conservation after the rain | 1.97e-13 | 0 | 0 | — | 1e-10 |
+| 1 Conservation after the rain | 0 | 0 | 0 | — | 1e-10 |
 | 2 Final total = rain total | 6.83e-9 | — | 1.71e-8 | — | 1e-6 |
 | 3 Match with the control without the width | 1.97e-13 | (compared with configuration 1) | — | — | 1e-10 |
-| 4 Concentration (mg/L) | 0.999868–0.999930 (24 cells) | — | 1.000409–1.000499 (24 cells) | — | 1 ± 1e-3 |
+| 4 Concentration (mg/L) | 0.999896–1.000050 (24 cells) | — | 1.000409–1.000499 (24 cells) | — | 1 ± 1e-3 |
 | 5 Ledger closure | 2.05e-8 | — | 3.79e-8 | 1.81e-8 | 1e-6 |
 | 6 Evapotranspiration = PET × area × time | — | — | — | 4.16e-16 (21 records) | 1e-6 |
 | 7 Total + evapotranspiration = rain total | — | — | — | 3.44e-9 | 1e-6 |
@@ -236,14 +236,14 @@ values and tolerances (log axis; items with a value of 0 sit at the left edge).
 | Rain total $`P`$ (m) | 0.0508263885 | 0.0508263885 | 0.0203305552 | 0.1008263885 | |
 
 - All criteria pass. The deviations of criteria 2 and 7 (relative 1e-8 or so) come from taking the rain total from the
-  8 significant digits of wq.csv. After the rain, of the 14 digits in Log.txt only the last one moves in configuration 1,
-  and none moves in configurations 2 and 3.
-- The surface water volume at 6 h, summed from the depth map times $`w_{\mathrm{frac}} A`$, is 306.64 m³ and matches the
+  8 significant digits of wq.csv. After the rain none of the 14 digits of the total water in Log.txt moves in any
+  configuration.
+- The surface water volume at 6 h, summed from the depth map times $`w_{\mathrm{frac}} A`$, is 306.62 m³ and matches the
   surface water in Log.txt (31.9 mm × 9600 m²). Configurations 1 and 2 have the same total but a different split between
   surface and subsurface (31.9 mm surface and 18.9 mm subsurface against 34.6 mm surface and 16.2 mm subsurface). The
   seepage still continues at 6 h and the valley-floor water surface is still rising. Neither the split nor the seepage
   rate is judged.
-- The concentration deviates from 1 by $`1.3 \times 10^{-4}`$ in configuration 1 and $`5.0 \times 10^{-4}`$ in
+- The concentration deviates from 1 by $`1.0 \times 10^{-4}`$ in configuration 1 and $`5.0 \times 10^{-4}`$ in
   configuration 3; configuration 3 has only a factor of 2 of margin against the tolerance $`10^{-3}`$.
 - In configuration 3 the water returned from the conduit to the surface (surcharge and land outfall; `in_gwc_g` in
   wq.csv) is $`8.5 \times 10^{-3}`$ m³ by 4 h, 0.004 % of the rain (195 m³). Most of the 80.1 m³ that entered the conduit

@@ -90,7 +90,14 @@ needs no private state, so a restart closes with $`h_g`$ alone). The
 divergence at $`F \to 0`$ is regularised by $`F_{\text{eff}}`$. `gw_psif` = 0
 (default) degenerates to the constant capacity $`K_{sv}`$. $`K_{sv}`$ and
 $`\psi_f`$ can be given as maps by land use; cells with $`K_{sv} = 0`$ are
-impervious (pavement).
+impervious (pavement). In river cells with a channel width and in cells with a
+building porosity (fn_gv), the surface water covers only part of the cell, and
+1 m of infiltrated surface depth raises the subsurface storage (per cell area)
+by less than 1 m. The third bound $`s_d\Delta\theta - h_g`$ is therefore
+converted to a surface depth before the comparison, so that the subsurface
+storage fills exactly to its capacity
+([overall configuration in the chapter](gwflow.md#overall-configuration-list_gwflow);
+the bound of the bucket model is the same).
 
 ![Green-Ampt infiltration capacity and the head of the conduit layer](../../figs/gwflow_models_en.svg)
 
@@ -127,17 +134,33 @@ ponded water $`h`$ of an unsaturated cell drives the vertical infiltration,
 not the lateral flow, so it is added to the head only in saturated cells.
 Because of this switch, where a full cell and a slightly short cell sit side
 by side under ponded water, their heads differ by about the depth $`h`$ of
-the ponded water. Where a full cell loses water to the lateral flow faster
-than the infiltration capacity $`f_v`$ (§3), the full cell drops below full
-and its neighbour fills and seeps, so neighbouring cells become full in turn
-every step in a numerical oscillation. The total water and mass are
-conserved, but infiltration and seepage going back and forth between the
-ponded water and the soil layer are added. A rough guide for when it occurs
-is $`K_{sh}\,s_d\,h/\Delta x^2 > f_v`$ (our own estimate from the flow
-through one edge; in [test/gwseep](../../../test/gwseep/en/README.md#limitations)
-the guide puts the boundary at a ponded depth of 0.05 m, and the five columns
-under 0.12–0.53 m of ponded water oscillate while the column under 0.02–0.03 m
-does not; developer.md §178).
+the ponded water. When a full cell loses water to the lateral flow faster
+than the infiltration capacity $`f_v`$ (§3), the full cell drops below full,
+its neighbour fills and seeps, and neighbouring cells become full in turn
+every step in a numerical oscillation (a rough guide is
+$`K_{sh}\,s_d\,h/\Delta x^2 > f_v`$; our own estimate from the flow through
+one edge). Runs that combine the lateral flow with Green-Ampt (§3) therefore
+refill a cell that was full with ponded water at the start of the step and
+falls below its capacity through the lateral flow: the shortfall is taken
+from the ponded water in the same step (all of the ponded water if it is not
+enough). The refilled water counts as infiltration and carries water-quality
+mass as infiltration does. This is our own treatment, which regards the
+ponded water above a full soil layer as connected to the groundwater and
+does not limit it by the infiltration capacity (the Green-Ampt capacity is
+the speed at which a wetting front advances into dry soil, not the speed at
+which a shortfall of a full soil layer is filled). Cells whose vertical flow
+is limited by another value (river cells with streambed exchange §9, cells
+whose infiltration is reduced by frozen ground §8, cells with
+$`K_{sv}`$ = 0) and river cells with a σ cross section are not refilled, so
+the oscillation can remain there. Where it oscillates, the same water goes
+back and forth between the ponded water and the soil layer, and the
+cumulative infiltration and seepage come out large (the total water and
+mass are conserved). A cell that is not refilled but is surrounded by
+refilled cells goes back and forth especially strongly, because its
+neighbours stay full and the head difference $`h`$ acts on it every step
+(in a trial run with a one-cell-wide strip of $`K_{sv}`$ = 0 under ponded
+water, the cumulative seepage over 30 min is 30 times that of the run
+without the strip; developer.md §178).
 The passage widths $`L_k`$ and distances $`\Delta s_k`$ are the same
 eight-direction shares as the ENC core ([ENC grid](encgrid.md) §2;
 `gw_diagratio`), which lets converging flow along diagonal valleys be
@@ -559,6 +582,7 @@ settings. The change to the water-quality mass carried by well pumping is in the
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-21 | In runs that combine Green-Ampt with the lateral flow, a cell that was full under ponded water and falls below its capacity through the lateral flow is refilled from the ponded water in the same step (§4). In river cells with a channel width and in cells with a building porosity, the remaining capacity in the infiltration bound is converted to a surface depth before the comparison (§3) | Runs in which full and not-full cells under ponded water swapped every step. The infiltration and seepage that went back and forth disappear (cumulative infiltration at 90 min of test/gwseep 4133.7 → 862.6 g). Where ponded water stands on a full soil layer, the subsurface storage at output times is at its capacity (before, it was short by one step of lateral flow). In river cells with a channel width the soil layer fills exactly to its capacity. Cells with $`K_{sv}`$ = 0 under ponded water that are surrounded by refilled cells go back and forth more (§4). Among the examples, the salt water in the aquifer of estuary_barrage after 20 days (without the barrage −6 %, with the barrage −18 %, clogged bed +21 % and +70 %) and the seawater that soaks into the ground during the slow drainage of coastal_salinity_recovery (−25 %) change much | | §178 |
 | 2026-11-29 | In cells with a building porosity (`fn_gv`), the exchange between the surface and the subsurface is converted so that the volumes match (the subsurface storage per cell area, the surface water as the column of the voids between the houses; [overall configuration in the chapter](gwflow.md#overall-configuration-list_gwflow)) | Runs that combine a building porosity with the groundwater model. Before, the total water was not conserved when groundwater flowed laterally through house cells | | §148.7 |
 | 2026-11-05 | The default diagonal share `gw_diagratio` of the soil lateral flow goes from 2/(2+√2) to 1/3 (§4). The conduit layer builds its passage widths from its own `gwc_diagratio` (§6) | The grid-direction bias of the lateral flow disappears (on a groundwater mound with σ = 2Δ, the difference between the axis-side and diagonal cells at the same distance goes from +1.42 % to +0.01 % at r² = 50). The upper limit of the streambed exchange (the sum of the passage widths) goes down by 8 % (maximum channel depth of test/gwbed −3.1 %), and the upper limit of the stable time step of the explicit scheme by 15 %. The conduit layer changes only in runs that combine it with the lateral flow and set `gw_diagratio` to a value other than 2/(2+√2) (before, it used the passage widths of `gw_diagratio`). Settings in which `salt_diagratio` differs from `gw_diagratio` stop (before, the value read later was silently ignored) | `gw_diagratio = 0.5857864` (with the fresh/salt two-layer model, `salt_diagratio` with the same value). For the conduit layer, `gwc_diagratio` with the same value as `gw_diagratio` | §98 |
 | 2026-10-30 | The passage width of diagonals blocked by outside or sea cells is transferred to the axis edges (default 1 of `f_gw_opening`; §4) | Valley aquifers cut to one or two cells wide by an outside mask along the ridges, and groundwater flow along the edges of the domain. Before, the conductance along walls was smaller than in the interior (with the diagonal share that was the default then, 0.71 times in cells touching a wall and 0.41 times in a strip one cell wide) | `f_gw_opening = 0` | §16.6 |

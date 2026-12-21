@@ -84,9 +84,8 @@ def expected():
         p = nml(pf)
         g = Geom(p)
         k = num(p, 'gwbed_k_mmh') / 1000.0 / 3600.0
-        dt = float(p['dt'])
         lam1 = k * g.sd * (g.l_ax + g.l_diag) / g.A
-        hg_bank = g.cap - lam1 * dt
+        hg_bank = g.cap            # 側方に失った分はそのステップのうちに地表の水から補われる(developer.md §178)
         hg_chan = g.cap if k > 0 else 0.0
         s_an = (N_BANK * hg_bank + N_CHAN * hg_chan) / N_ACT
         lg = read_log(rdir)
@@ -126,24 +125,15 @@ def expected():
     q = 1.0 - 3.0 * c * dt
     lg = read_log('result_leak')
     late = lg[lg[:, 0] >= 300.0]
-    d = g.cap - late[:, 2]
-    nstep = np.round(np.diff(late[:, 0]) / dt)
-    ratio_dev = np.abs(d[1:] / d[:-1] - q ** nstep) / (1e-8 * q ** nstep)
+    # プローブの水頭差 D = 3 + h_堤内地 − h_河道(出力の時点では次のステップの Δ)。隣り合う出力で D(t1) = q^N D(t0)
     pc = {round(v[0]): v for v in read_probe('result_leak', 1)}
     pb = {round(v[0]): v for v in read_probe('result_leak', 2)}
-    tp, dp, dl = [], [], []
-    for t, dd in zip(late[:, 0], d):
-        kk = round(t)
-        if kk in pc and kk in pb:
-            delta = dd / (2.0 / 3.0 * c * dt)
-            tp.append(t)
-            dp.append(3.0 + pb[kk][1] - pc[kk][1])
-            dl.append(delta)
-    tp, dp, dl = np.array(tp), np.array(dp), np.array(dl)
-    out['leak'] = dict(f=f, c=c, q=q, dt=dt, log=lg, late=late, delta_log=d / (2.0 / 3.0 * c * dt),
-                       tp=tp, dp=dp, dl=dl,
-                       m_ratio=np.max(ratio_dev),
-                       m_probe=np.max(np.abs(dp - dl * (1.0 - 2.0 * c * dt))) / 1e-4,
+    tp = np.array([t for t in sorted(pc) if t in pb and t >= 300], dtype=float)
+    dp = np.array([3.0 + pb[round(t)][1] - pc[round(t)][1] for t in tp])
+    nstep = np.round(np.diff(tp) / dt)
+    out['leak'] = dict(f=f, c=c, q=q, dt=dt, log=lg, tp=tp, dp=dp,
+                       m_ratio=np.max(np.abs(dp[1:] - dp[:-1] * q ** nstep)) / 3e-5,
+                       m_S_grnd=np.max(np.abs(late[:, 2] - g.cap)) / (1e-12 * g.cap),
                        m_S_total=np.max(np.abs(lg[:, 3] - float(p['h0']))) / (1e-12 * float(p['h0'])))
     # 構成 5(leakvert): 漏水係数形の鉛直(検定と同じ漸化式)
     p = nml('param_leakvert.txt')
@@ -372,7 +362,7 @@ def result():
         lg = ex[tag]['log']
         b.plot(lg[:, 0], lg[:, 2], ls='none', marker=mk, ms=4, color=col, label=name)
         b.axhline(ex[tag]['s_an'], color=F.THEORY, lw=0.9, ls='-' if tag == 'gain' else (0, (4, 2)))
-    F.note(b, 1780, g1['s_an'] - 0.002, T('解析 %.11f' % g1['s_an'], 'analytical %.11f' % g1['s_an']), ha='right', va='top')
+    F.note(b, 1780, g1['s_an'] - 0.002, T('解析 cap = %g' % g1['s_an'], 'analytical cap = %g' % g1['s_an']), ha='right', va='top')
     F.note(b, 1780, g2['s_an'] + 0.002, T('解析 12 × 0.2 / 18', 'analytical 12 × 0.2 / 18'), ha='right', va='bottom')
     b.set_ylim(0.125, 0.207)
     b.set_xlabel(T('時刻 t (s)', 'time t (s)'))
@@ -396,14 +386,11 @@ def result():
 
     # (d) 構成 4 の水頭差
     L4 = ex['leak']
-    late = L4['late']
-    n = np.round((late[:, 0] - late[0, 0]) / L4['dt'])
-    d.semilogy(late[:, 0], L4['delta_log'][0] * L4['q'] ** n, color=F.THEORY, lw=0.9,
-               label=T('解析 Δ ← Δ(1 − 3c Δt)', 'analytical Δ ← Δ(1 − 3c Δt)'))
-    d.semilogy(late[:, 0], L4['delta_log'], ls='none', marker='o', ms=4, color=F.SERIES[0],
-               label=T('Log の cap − S_grnd から', 'from cap − S_grnd in the Log'))
-    d.semilogy(L4['tp'], L4['dp'] / (1.0 - 2.0 * L4['c'] * L4['dt']), ls='none', marker='x', ms=5, color=F.SERIES[1],
-               label=T('プローブの 3 + h_堤内地 − h_河道 から', 'from 3 + h_floodplain − h_channel'))
+    n = np.round((L4['tp'] - L4['tp'][0]) / L4['dt'])
+    d.semilogy(L4['tp'], L4['dp'][0] * L4['q'] ** n, color=F.THEORY, lw=0.9,
+               label=T('解析 Δ ← Δ(1 − 3c Δt)(300 s から)', 'analytical Δ ← Δ(1 − 3c Δt) (from 300 s)'))
+    d.semilogy(L4['tp'], L4['dp'], ls='none', marker='o', ms=4, color=F.SERIES[0],
+               label=T('プローブの 3 + h_堤内地 − h_河道', 'probes: 3 + h_floodplain − h_channel'))
     F.note(d, 1780, 1.6, 'f = λd⊥/(λd⊥ + K_sh) = 1/%.0f\nc = %.4e 1/s' % (1 / L4['f'], L4['c']), ha='right', va='top')
     d.set_xlabel(T('時刻 t (s)', 'time t (s)'))
     d.set_ylabel(T('堤内地と河道の水頭差 Δ (m)', 'head difference Δ (m)'))
@@ -444,8 +431,8 @@ def result():
             (T('2: h・Hg・dh', '2: h, Hg, dh'), max(ex['lined']['m_h_chan'], ex['lined']['m_hg_chan'], ex['lined']['m_hg_bank'],
                                                     ex['lined']['m_dh_chan'], ex['lined']['m_dh_bank'])),
             (T('3: S_grnd', '3: S_grnd'), ex['vert']['m_S_grnd']),
-            (T('4: cap − S_grnd の比', '4: ratio of cap − S_grnd'), ex['leak']['m_ratio']),
-            (T('4: プローブの水頭差', '4: probe head difference'), ex['leak']['m_probe']),
+            (T('4: 水頭差の減衰', '4: decay of the head difference'), ex['leak']['m_ratio']),
+            (T('4: S_grnd', '4: S_grnd'), ex['leak']['m_S_grnd']),
             (T('5: S_grnd', '5: S_grnd'), ex['leakvert']['m_S_grnd'])]
     lo = 1e-3
     F.band(f, lo / 2, 1.0, label=T('許容(≤ 1)', 'tolerance (≤ 1)'), axis='x')

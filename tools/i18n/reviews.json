@@ -356,20 +356,20 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "0b512b7e7d933e66c2bf82e6c00e1aa35281ad1f9c5b86eba41a88a2f1a18a3d",
-      "target_sha256": "055476aa26e4d2771e2ca820e955eccb38c9a2f2884b801328e63795266dfc5a",
+      "source_sha256": "60c656c175e9dad8ffc7d6aeb1b800137b12d7bbf114be9176aed6cbeedd323f",
+      "target_sha256": "4ecc50057ef31bd5a6fb5f331feb2db595778c0662ebc0ccc21693f90e0a553f",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "36d028ab10123c6ab31ddbae1ead80be5c9e7b889c19aee1b82f22607ceec7cb",
-      "target_sha256": "4d17efd49f525e8bf041b6cf0bfef9e3facd4a3e3189bd27b53103431c2b1ae3",
+      "source_sha256": "af2cd746615a11ba7763803f0aa1258da967714389f03c8ec1e35451831e7f4c",
+      "target_sha256": "537139a3a289f170324be510f778bbc9aa2d4ef47234ee86558b36c8cd81585e",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/hydraulics.md",
@@ -662,20 +662,20 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "3eb510d297c1b5260834795b6b70db09e170fcab5ba8d92c9e39908b0f2c70dd",
-      "target_sha256": "d98e8158c395d654bab494f4de6576671196bbdee6d91267471d670b80e3c18e",
+      "source_sha256": "2b03af3566e1c0c07346a799d1303f1c83ec75d205dafde08ff9449b9380c816",
+      "target_sha256": "03e50c0555f0e73855831a75521373fd9d282bff0bc836239247659c48b23b92",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "48b14d9ef91313071e0482f8a9a1e2daf12497ec59c7e8fa951902963c2a22dd",
-      "target_sha256": "563e19d90d6c39c5be606aadbc392f892e0e4753ce069cd07160f53a71df588d",
-      "reviewer": "Claude (Claude Code session; one sentence in §1 and one row of the results-changed table added to both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "be59b20f58af2ed23a476d7d42a85bb2111354e0fed19cfe6a887e4e1923509a",
+      "target_sha256": "0fdb68e637838077b07f588856f6ed26604b8ab8eb7be9c19508049cae8af7bb",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/windows.md",
@@ -6917,20 +6917,20 @@
     {
       "source": "test/gwbed/README.md",
       "target": "test/gwbed/en/README.md",
-      "source_sha256": "3c511f89515f63fa8c5a8c686912fb0fb270e42f277028d1b23569400099e2a2",
-      "target_sha256": "51b426a6fd7e8e9e5fd9cc16fab08a167495a4a2874acbab46e8e373cb5c7606",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "f8b898a119d3a30014afa10e46f45a43661c4d3c99405b58255cf567fb438b94",
+      "target_sha256": "501d540155740957787a3ec9dc9cd8c870280a450b1a530716f5f8baf4882b19",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/gwbed/figs/gwbed.webp",
       "target": "test/gwbed/en/figs/gwbed.webp",
-      "source_sha256": "e792c357c67a191d3d4be4b0b7021fbf74bdb49e5d3b242e299e8b1a1791908a",
-      "target_sha256": "08087d0f945e033569257c16edc13e3cb14b76503340b8fd86ca6ea786032bdb",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "77e1d3ac592340c576846160bb3057303351c6ffe6861028b354761a8e82c2ea",
+      "target_sha256": "e117682f0ca48ac4f071a9cd67f42f8e47eb1b66f23b62533929246e7a5d2bf6",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/gwbed/figs/setup.webp",
@@ -7025,20 +7025,20 @@
     {
       "source": "test/gwsect/README.md",
       "target": "test/gwsect/en/README.md",
-      "source_sha256": "34c132000f0dda42ad7c003d7038ae6e4bbdf54ffb9a5bd6ce38111ba0b1015c",
-      "target_sha256": "4378ee7a75d4e78701c8e8ddbdfe58d430da645bf197b67570035758338a50c1",
+      "source_sha256": "81b9fd0c40e38d124a2e91ebc4d289b09b5d389aac880261c651b44fb1be11ee",
+      "target_sha256": "1ec5e5336b6605ffe1c241cec1a83afedcc3ca328f48c78184f973c6566a5ae6",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/gwsect/figs/result.webp",
       "target": "test/gwsect/en/figs/result.webp",
-      "source_sha256": "2159636b02062fb83bd8489220bf194c364216d6e0e7aa305fde4890c492c0d9",
-      "target_sha256": "85c641f6dae3ad8262eebf8a1a41865639bb3047a11adbc20eaeb100a9c47714",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "9549401f0d05b7f26f2ee8dcf8ebe7fce34ea6704d18c523496f2b08a0ac0bc1",
+      "target_sha256": "eb5080f72bc05bf05651af38954f302a0bfa02fefb187b61496b103a5c83b41a",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/gwsect/figs/setup.webp",
@@ -7052,20 +7052,20 @@
     {
       "source": "test/gwseep/README.md",
       "target": "test/gwseep/en/README.md",
-      "source_sha256": "ace6721961c3066653f345394d0ac8953096902634fcfd989c017722e62664b1",
-      "target_sha256": "8e904a65dcce5996c64ac6002cfe08e99541e9a2c20465b73ed1ea9316c6a353",
+      "source_sha256": "d1ad56346615d8157fcec83d64c37ee66a3f35ce2081d91adf542337322cb806",
+      "target_sha256": "f678139e2c9b7653e5299256cca4c7327ba9ef4d02956efdb3ea377bd8ae99b8",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/gwseep/figs/gwseep.webp",
       "target": "test/gwseep/en/figs/gwseep.webp",
-      "source_sha256": "f99d9c6107eb62b1fe5b46f9b2ba7b8026212779e99cd179e46e2ef3a02517b1",
-      "target_sha256": "5e9945bdf94fa98f53b1da46f77ae4d3371e380a3e86328f81c8455db597e80d",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "6167d711dfc0b8dcdeabe37c1de952570a93e7a1bea744b7c0d50b8abaf701f3",
+      "target_sha256": "1e3c9920a7e728cee9c7c1afbcf02cf5d9ad471e9deb70adf950d83a1899280c",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/gwseep/figs/setup.webp",
@@ -7160,20 +7160,20 @@
     {
       "source": "test/gwwidth/README.md",
       "target": "test/gwwidth/en/README.md",
-      "source_sha256": "d55afb28adff9d7b6f9dceaa3a0c332a8923b8ca3a68fe7f2dd8fe92db722c46",
-      "target_sha256": "c9dd0c6d904a330fc980ae8a3499752722fbf1743b43108e79e45667ba7c3b89",
+      "source_sha256": "5a3e249211439839f8964356bcb0839fe683e6a3599a9795644f714f5ef519e0",
+      "target_sha256": "daaf3062e579b3d6dc8bc405cab8b965bc0a907c551c3832d4f5194a5d7559a6",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/gwwidth/figs/result.webp",
       "target": "test/gwwidth/en/figs/result.webp",
-      "source_sha256": "36223f9b9d58707b95fdfa0ef7e210724d8d1c6d01d0865214cb1507fdc853ed",
-      "target_sha256": "ee10451c12d5babde0235ea5a0216e1f08908e303df48492f1d253cfa873ca48",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "85adccd5d7b9ab1dc3fe8b09d286dd443817df8c59e088d21d8a850ea2678dc9",
+      "target_sha256": "ca4050abbc9c506fea85a27f936b665472ec515dea52f7868c1c77a3f6d2cd82",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/gwwidth/figs/setup.webp",

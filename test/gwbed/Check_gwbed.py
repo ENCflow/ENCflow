@@ -3,12 +3,13 @@
 # gwbed: 河床交換能(f_gwbed)の reference 非依存検定(developer.md §16.5)
 #   gain  : 構成 1(param.txt)。堤内地(飽和)→ 河道の側方流入が上限
 #           q_k = k_bed·l_k·h_e で律速される。
-#             - Log の S_grnd が t >= 300 s で一定、かつ堤内地セルの Hg が
-#               0.2 − (1 ステップ分の損失) に全桁一致(相対 1e-12)
+#             - Log の S_grnd が t >= 300 s で cap = 0.2 に全桁一致(相対 1e-12)。
+#               堤内地は側方に失った分をそのステップのうちに地表の水から補われ
+#               (developer.md §178)、河道は湧き出すので、出力の時点で全セルが飽和
 #             - S_total = 1.2 不変(相対 1e-12)
 #             - プローブ h の 100 s あたり増分: 河道 +2λ'·100、堤内地 −λ'·100
 #               (λ' = k_bed·sd·(l_ax + l_diag)/A。プローブは 5 桁出力なので
-#               絶対 2e-5 の許容)、河道 Hg = 0.2、堤内地 Hg = 0.2 − λ'·dt(= 0.1998664)
+#               絶対 2e-5 の許容)、河道・堤内地の Hg = 0.2
 #           l_ax は塞がれた斜めの配分の振り替え(f_gw_opening。既定 1。§16.6)込みの
 #           軸エッジの通過幅。この形(2 列 × 3 行の組を領域外の行で区切る)では、
 #           堤内地と河道の間の軸エッジの両端のセルで、界面を横切る斜め 2 本のうち
@@ -21,11 +22,13 @@
 #           側方の直列抵抗。エッジの Darcy 流量に f = λd⊥/(λd⊥ + K_sh) が掛かり
 #           (d⊥ = 2 m。軸・斜めのリンクとも)、堤内地と河道の全水頭差 Δ が毎ステップ
 #           Δ ← Δ(1 − 3 c dt) で減る(c = f K_sh sd (l_ax/Δy + l_diag/Δs_diag)/A)。
-#             - Log の cap − S_grnd(= (2/3) c dt Δ)の出力ごとの比が
-#               (1 − 3 c dt)^(ステップ数) に一致(相対 1e-8。t >= 300 s)
+#             - プローブの水深から求めた水頭差 D = 3 + h_堤内地 − h_河道(出力の時点では、
+#               そのステップの損失と湧出が入った後なので次のステップの Δ)の隣り合う
+#               出力の値が D(t1) = (1 − 3 c dt)^(ステップ数) D(t0) に一致(プローブは
+#               小数 5 桁の出力で D の丸めは 1e-5 以下なので絶対 3e-5。t >= 300 s)
+#             - Log の S_grnd が t >= 300 s で cap に全桁一致(相対 1e-12。堤内地は
+#               失った分をそのステップのうちに地表の水から補われる。developer.md §178)
 #             - S_total = 1.2 不変(相対 1e-12)
-#             - プローブの水深から求めた 3 + h_堤内地 − h_河道 = Δ(1 − 2 c dt)
-#               (プローブは 5 桁出力なので絶対 1e-4)
 #   leakvert: 構成 5(param_leakvert.txt)。漏水係数形の鉛直。全セルが河道の
 #           独立した柱で、地下水面が河床から M = K_b/λ より深い間は浸透
 #           (K_b + λh) dt、M 以内になった次のステップで地表の水で満たされる。
@@ -102,9 +105,7 @@ print(f"Check_gwbed {mode}: {rdir} ({len(log)} log rows, t_end = {log[-1][0]:.0f
 
 if mode in ("gain", "lined"):
     k = (3600.0 if mode == "gain" else 0.0) / 1000.0 / 3600.0     # k_bed (m/s)
-    dt = 0.25
-    loss_step = k * sd * (l_ax + l_diag) * dt / A                  # 堤内地 1 セルの 1 ステップ損失 (m)
-    hg_bank = cap - loss_step
+    hg_bank = cap          # 側方に失った分はそのステップのうちに地表の水から補われる(§178)
     s_grnd = (n_bank * hg_bank + n_chan * (cap if mode == "gain" else 0.0)) / n_act
     for t, ssurf, sg, stot in log:
         chk(f"S_total(t={t:6.0f})", stot, 1.2, 1e-12)
@@ -143,19 +144,16 @@ elif mode == "leak":
     print(f"  f = {f:.10f}, c = {c:.10e} 1/s, 1 - 3 c dt = {q:.12f}")
     for t, ssurf, sg, stot in log:
         chk(f"S_total(t={t:6.0f})", stot, 1.2, 1e-12)
-    late = [(t, cap - sg) for t, ssurf, sg, stot in log if t >= 300.0]
-    for (t0, d0), (t1, d1) in zip(late[:-1], late[1:]):
-        nstep = round((t1 - t0) / dt)
-        chk(f"(cap - S_grnd) ratio ({t0:4.0f}->{t1:4.0f} s)", d1 / d0, q ** nstep, 1e-8)
-    # プローブ: 3 + h_堤内地 − h_河道 = Δ (1 − 2 c dt)、Δ = (cap − S_grnd) / ((2/3) c dt)
+        if t >= 300.0:
+            chk(f"S_grnd (t={t:6.0f})", sg, cap, 1e-12)
+    # プローブ: 出力の時点の D = 3 + h_堤内地 − h_河道 は次のステップの Δ。隣り合う出力で D(t1) = q^N D(t0)
     pc = {round(p[0]): p for p in read_probe(os.path.join(rdir, "probes", "probe0001.csv"))}
     pb = {round(p[0]): p for p in read_probe(os.path.join(rdir, "probes", "probe0002.csv"))}
-    for t, d in late:
-        k = round(t)
-        if k in pc and k in pb:
-            delta = d / (2.0 / 3.0 * c * dt)
-            chk(f"3 + h_bank - h_chan (t={t:4.0f})", 3.0 + pb[k][1] - pc[k][1],
-                delta * (1.0 - 2.0 * c * dt), 1e-4, 1.0)
+    late = [t for t in sorted(pc) if t in pb and t >= 300]
+    dd = {t: 3.0 + pb[t][1] - pc[t][1] for t in late}
+    for t0, t1 in zip(late[:-1], late[1:]):
+        nstep = round((t1 - t0) / dt)
+        chk(f"D = 3 + h_bank - h_chan ({t0:4d}->{t1:4d} s)", dd[t1], dd[t0] * q ** nstep, 3e-5, 1.0)
 elif mode == "leakvert":
     kb = 36.0 / 1000.0 / 3600.0                # K_b (m/s)
     lam = 1.728 / 86400.0                      # λ (1/s)

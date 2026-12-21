@@ -141,8 +141,8 @@ $`\rho_b`$、有効間隙率 $`\theta`$ から前処理で見積もって与え�
 §6)で、風化基岩層への浸透・管路層への浸入水は水だけが動き質量は層 1 に
 残ります(層 1 の濃度が見かけ上高くなり、層 2・管路経由の戻り水は清水に
 なる)。検証:
-[test/gwseep](../../test/gwseep/README.md)(浸透 → 側方 → 湧出 → 再浸透の
-循環で台帳 to_gw − seep = mass_gw が閉合、$`R`$ = 1e12 で不動)。
+[test/gwseep](../../test/gwseep/README.md)(浸透 → 側方 → 湧出の経路で
+台帳 to_gw − seep = mass_gw が閉合、$`R`$ = 1e12 で不動)。
 
 ## 5. 表面蓄積と洗い出し(buildup–washoff)
 

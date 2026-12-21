@@ -48,9 +48,9 @@ module m_gwflow_greenampt
   ! ==============================================================
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
-  use m_state, only : t_state, sect_cell, sect_dvh, wfr_of
+  use m_state, only : t_state, sect_cell, sect_dvh, wfr_of, gw_room_h
   use m_fileio, only : fileio_read_matrix
-  use m_parallel, only : par_info, par_stop, dcp, is_root, par_scatter_cell
+  use m_parallel, only : par_info, par_stop, dcp, is_root, par_scatter_cell, par_allreduce_max
   use m_util, only : param_default
   implicit none
   private
@@ -81,8 +81,9 @@ subroutine gwflow_greenampt_init(ga, p, g, s)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
-  integer :: un, ios
+  integer :: un, ios, i, j
   real :: gw_ksv_mmh, gw_psif
+  real :: nseal(1)
   character(len=1024) :: fn_gw_ksv, fn_gw_psif
   namelist /list_gwflow_greenampt/ gw_ksv_mmh, gw_psif, fn_gw_ksv, fn_gw_psif
 
@@ -127,6 +128,23 @@ subroutine gwflow_greenampt_init(ga, p, g, s)
   end if
   if (len_trim(fn_gw_psif) > 0) then
     call read_map_scatter(p, g, fn_gw_psif, ga%psif, "gw_psif")
+  end if
+
+  ! 側方流の満ちたセルの補充(§178): 鉛直が Green-Ampt なら、層1の側方流が満ちていた湛水の
+  ! セルの欠けを同じステップで湛水から補う。K_sv = 0(マップで指定した不浸透)のセルは補わない
+  ! ので、マップに 0 があるときだけ印の配列を確保する(確保の判定は全ランクで同じ)
+  s%gw_refill = .true.
+  nseal(1) = 0.0
+  do j = dcp%js, dcp%je
+    do i = dcp%ish, dcp%ieh
+      if (g%x(i,j) > 0 .and. ga%ksv(i,j) <= 0.0) nseal(1) = 1.0
+    end do
+  end do
+  call par_allreduce_max(nseal)
+  if (nseal(1) > 0.0) then
+    if (allocated(s%gwseal)) deallocate(s%gwseal)
+    allocate(s%gwseal(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = .false.)
+    s%gwseal(:,:) = ga%ksv(:,:) <= 0.0
   end if
 
   ga%dtheta = g%sy0
@@ -212,9 +230,9 @@ subroutine gwflow_greenampt_calc(ga, p, g, s, it, dts)
         if (fr <= 0.0) cycle
         cap = s%sd(i,j) * ga%dtheta
         if ((cap - s%hg(i,j)) * lk <= s%kbed(i,j) * ga%dtheta) then
-          fx = min(s%h(i,j), cap - s%hg(i,j))
+          fx = min(s%h(i,j), gw_room_h(s, i, j, cap - s%hg(i,j)))
         else
-          fx = min((s%kbed(i,j) + lk * s%h(i,j)) * fr * dts, s%h(i,j), cap - s%hg(i,j))
+          fx = min((s%kbed(i,j) + lk * s%h(i,j)) * fr * dts, s%h(i,j), gw_room_h(s, i, j, cap - s%hg(i,j)))
         end if
       else
         ! 実効透水係数: 凍土有効時は低減係数を乗じる(§16.4。
@@ -234,8 +252,10 @@ subroutine gwflow_greenampt_calc(ga, p, g, s, it, dts)
         ! Green-Ampt 浸透能(F_eff = max(F, kv*dts) で F→0 を正則化)
         fv = kv * (1.0 + ga%psif(i,j) * ga%dtheta &
                          / max(s%hg(i,j), kv * dts))
-        ! 浸透フラックス: 浸透能・表面水量・残容量の最小
-        fx = min(fv * dts, s%h(i,j), cap - s%hg(i,j))
+        ! 浸透フラックス: 浸透能・表面水量・残容量の最小。残容量は、地下の増分(fx に下の
+        ! 係数を掛けた量)がちょうど cap − hg になる地表の水深で比べる(河道幅・家屋の空隙率の
+        ! セル。地表の水深のまま比べると満杯に戻れない。§178.6)
+        fx = min(fv * dts, s%h(i,j), gw_room_h(s, i, j, cap - s%hg(i,j)))
       end if
       fx = max(fx, 0.0)
       ! 反対称適用(契約1)と水位の回復(契約2)

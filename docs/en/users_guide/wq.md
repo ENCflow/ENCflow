@@ -436,9 +436,9 @@ that judgement through R.
   not broken by any of these pathways.
 
 Worked example: [test/gwseep](../../../test/gwseep/en/README.md) (a closed sloping
-domain cycling infiltration → lateral groundwater flow → seepage →
-re-infiltration, with built-in checks of the ledger closure and the
-immobilization at wq_rg=1e12).
+domain with the path infiltration → lateral groundwater flow → seepage,
+with built-in checks of the ledger closure and the immobilization at
+wq_rg=1e12).
 
 **Outputs for this section**: the subsurface pool field `Cg0001...` (g/m²; written with Hg by `f_out_hg=1`) and the `to_gw_g`, `seep_g` and `mass_gw_g` columns of `wq.csv` ([Output and monitoring](#output-and-monitoring)).
 

@@ -73,6 +73,13 @@ module m_gwflow_lateral
   !          ENCflow は不飽和セルにも湛水が存在しうる(浸透途中の
   !          表面水)が、不飽和帯を介した湛水は地下水面と水圧的に
   !          連続でないため駆動力に含めない(§3.2.3 の実装細目)。
+  !          満ちていた(湛水を水頭に含めた)セルが、この側方流で容量を
+  !          下回ったら、ループ2で同じステップのうちに湛水から補う
+  !          (鉛直が Green-Ampt のとき = s%gw_refill。満ちた土層の上の湛水は
+  !          地下水とつながっているとみなし、浸透能で制限しない。σ 断面・
+  !          K_sv = 0・河床交換能の河道・凍結したセルは補わず、鉛直の絞りを
+  !          効かせる。補わないと満ちたセルと満ちていないセルが毎ステップ
+  !          入れ替わり、湛水と土層の間を同じ水が往復する。独自。§178)
   !          淡塩2層の地表と地下の両方の塩水層が有効なときは、飽和セルの
   !          湛水の底の塩水層の重さ s%hload = ε·min(hss, h) も足す(湛水の
   !          底の圧力を淡水の水頭に直した値。gwflow_lateral_calc が写しと
@@ -150,7 +157,7 @@ module m_gwflow_lateral
   ! =====================================================================
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
-  use m_state, only : t_state, gw_to_h, sect_cell, sect_add_vh
+  use m_state, only : t_state, gw_to_h, sect_cell, sect_add_vh, gw_infil_fac, gw_room_h
   use m_parallel, only : par_info, par_stop, dcp, par_halo_cell, par_allreduce_max
   use m_util, only : param_default
   implicit none
@@ -670,9 +677,9 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   real, intent(in), optional :: rginv                ! 移流分担率 1/R(省略時 1.0)
   integer :: i, j, k, in, jn, jt
   real :: hgwc, hgwn, hc0, hn0, hgw_up, hgw_e, gq, dh_up, dhg, capc, capn, fx
-  real :: qmv, dcm, wm, rgi, qcap, wle, csg, lkb
+  real :: qmv, dcm, wm, rgi, qcap, wle, csg, lkb, hg0
   real :: rdn(1:4)
-  logical :: do_cg, do_bed, do_open, do_load, do_leak
+  logical :: do_cg, do_bed, do_open, do_load, do_leak, do_refill, ok
 
   do_cg = present(cg)
   rgi = 1.0
@@ -695,6 +702,8 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   ! 湛水の塩水層の重さ(淡塩2層の両層有効時。§151): 層1の満杯なセルの水頭に s%hload を足す
   ! (呼び手 gwflow_lateral_calc が写しと同時に求めた値)。無効時は分岐に入らない
   do_load = lay%to_surface .and. allocated(s%hload)
+  ! 満ちていたセルの湛水からの補充(§178。層1で鉛直が Green-Ampt のとき)
+  do_refill = lay%to_surface .and. s%gw_refill
 
   ! --- ループ1: エッジ流量(各成分の書き手は一意なので競合しない) ---
   !   帯界面のエッジ成分 k=1..3(行 je)はハロ行 je+1 の書き手が担う
@@ -821,12 +830,14 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   ! --- ループ2: 連続式+飽和超過分の引き渡し ---
   !   マスク・乾燥エッジは 0 が入っているため無条件に8近傍を集計できる。
   !   引き渡しは反対称適用と水位の回復(契約(1)(2)相当)
-  !$omp parallel do schedule(static) private(i, j, k, dhg, capc, fx, dcm, wm) &
-  !$omp   default(none) shared(dcp, g, glt, hg, dts, do_cg, cg, lay, s, csg, rgi)
+  !$omp parallel do schedule(static) private(i, j, k, dhg, capc, fx, dcm, wm, hg0, ok) &
+  !$omp   default(none) shared(dcp, g, glt, hg, dts, do_cg, cg, lay, s, csg, rgi, do_refill)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
       if (g%sw(i,j) > 0) cycle
+      ! 側方流の前の貯留(ループ1の水頭が湛水を含めたのは hg0 >= capc のセル)
+      hg0 = hg(i,j)
       ! 8近傍の流出入を集計(中心から近傍に向かい正 → 流出の総和)
       dhg = 0.0
       do k = 1, 8
@@ -889,6 +900,32 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
             end if
             s%e(i,j) = s%z(i,j) + s%h(i,j)
             if (allocated(s%fxslo)) s%fxslo(i,j) = s%fxslo(i,j) + fx
+          end if
+        end if
+      else if (do_refill .and. hg0 >= capc) then
+        ! 満ちていた(水頭に湛水を含めた)セルが側方流で容量を下回ったら、同じステップで
+        ! 湛水から補う(§178。独自)。満ちた土層の上の湛水は地下水とつながっているとみなし、
+        ! 浸透能で制限しない(Green-Ampt の浸透能は不飽和の土へ湿潤前線が進む速さで、
+        ! 満ちた土層の欠けを埋める速さではない)。補わないと、次のステップの水頭から湛水が
+        ! 外れて満ちたセルと満ちていないセルが毎ステップ入れ替わる。鉛直の流れに別の
+        ! 絞りがかかるセル(K_sv = 0、河床交換能の河道セル、凍結したセル)と σ 断面の
+        ! セルは補わない(鉛直の絞りをそのまま効かせる)
+        if (hg(i,j) < capc .and. s%h(i,j) > 0.0) then
+          ok = .not. sect_cell(s, i, j)
+          if (ok .and. allocated(s%gwseal)) ok = .not. s%gwseal(i,j)
+          if (ok .and. allocated(s%kbed)) ok = s%kbed(i,j) < 0.0
+          if (ok .and. allocated(s%frofac)) ok = s%frofac(i,j) >= 1.0
+          if (ok) then
+            ! 地下の増分がちょうど capc − hg になる地表の水深(河道幅・家屋の空隙率の
+            ! セルは 1/fac 倍。§178.6)。湛水が足りなければ湛水の全部
+            fx = min(s%h(i,j), gw_room_h(s, i, j, capc - hg(i,j)))
+            s%h(i,j) = s%h(i,j) - fx
+            hg(i,j) = hg(i,j) + fx * gw_infil_fac(s, i, j)
+            s%e(i,j) = s%z(i,j) + s%h(i,j)
+            ! 浸透と同じ記録(水質の濃度同伴・溶食の涵養・淡塩2層の配分。§30・§86・§47.5)
+            if (allocated(s%fxg)) s%fxg(i,j) = s%fxg(i,j) + fx
+            if (allocated(s%fxd)) s%fxd(i,j) = s%fxd(i,j) + fx
+            if (allocated(s%fxsli)) s%fxsli(i,j) = s%fxsli(i,j) + fx
           end if
         end if
       end if
