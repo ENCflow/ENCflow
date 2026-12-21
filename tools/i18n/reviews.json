@@ -581,9 +581,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "34c44793e048311f3392666f913032e60a3210babdb6aee57ce869948bd06b64",
-      "target_sha256": "6b6e25cc0a1a13a6cdc825dccd1fd2843b89259a504060e39e88106248f4d176",
-      "reviewer": "Claude (Claude Code session; an entry in the list of explanations and a link in the f_front_velocity row added to both files for the new page front_lag; links and anchors checked)",
+      "source_sha256": "d0385d1b8460c536756684b84e09e8ff9c51192c89e7aa360f9f2423752844df",
+      "target_sha256": "ad8531a4d2bddc2c1454f0a8ad5266b31ba68d02332515064e40436b5734cd6e",
+      "reviewer": "Claude (Claude Code session; only the f_front_velocity row of the flux and stabilization table rewritten in both files: when to set 1 (laboratory-scale computations, arrival times very close to the outlet) and that field-scale computations can keep 0, with the mechanism and the conditions left to the linked front-lag page section 5 and ENC grid notes section 5.3; the two rows compared clause by clause and the links checked; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
