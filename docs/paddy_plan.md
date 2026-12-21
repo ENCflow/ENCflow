@@ -736,13 +736,13 @@ A_m は起動時に、配布済みの帯 + ハロの面積率から求める。
 9. 吉川・宮津・安田・三沢 (2011) 土木学会論文集 B1 67(4), I_991–I_996.
    doi:10.2208/jscejhe.67.I_991 [A]
 10. 宮津ほか (2012) 農業農村工学会論文集 80(6), 479–488. doi:10.11408/jsidre.80.479 [V]
-11. 宮津ほか (2020) 土木学会論文集 B1 76(2), I_805–I_810. doi:10.2208/jscejhe.76.2_I_805 [V](栃木県の流域で効果が小さくなる条件。
+11. 宮津ほか (2020) 土木学会論文集 B1 76(2), I_805–I_810. doi:10.2208/jscejhe.76.2_I_805 [V] (栃木県の流域で効果が小さくなる条件。
     効果は日雨量 268 mm で最大。2026-11-24 の 2 回目の調査で、亀田郷の越流の原因は [12] と訂正した)
-12. 佐藤ほか (2021) 土木学会論文集 B1 77(2), I_439–I_444. doi:10.2208/jscejhe.77.2_I_439 [V](亀田郷の水田の越流の原因)
+12. 佐藤ほか (2021) 土木学会論文集 B1 77(2), I_439–I_444. doi:10.2208/jscejhe.77.2_I_439 [V] (亀田郷の水田の越流の原因)
 13. 吉川・宮津 (2021) 農業農村工学会誌 89(12), 933–937. doi:10.11408/jjsidre.89.12_933 [V]
 14. 皆川・宮津 (2022) 農業農村工学会論文集 90(1), I_157–I_165. doi:10.11408/jsidre.90.I_157 [V]
 15. 宮津・吉川・阿部 (2017) 農業農村工学会論文集 85(2), I_159–I_167. doi:10.11408/jsidre.85.I_159 [A]
-16. 吉川 (2022) 環境技術 51(4), 195–199. doi:10.5956/jriet.51.4_195 [V](2026-11-28 に本文を確認。簡便法は p.198 の
+16. 吉川 (2022) 環境技術 51(4), 195–199. doi:10.5956/jriet.51.4_195 [V] (2026-11-28 に本文を確認。簡便法は p.198 の
     式 (1)〜(3) と図 4。手引き [2] は式の 6) としてこれを引く)
 17. Yoshikawa and Koshiyama (2024) Irrig. Drain. 73(5), 1854–1868. doi:10.1002/ird.3036 [A]
 18. 山口ほか (2024) 水文・水資源学会誌 37(3), 256–264; 鈴木ほか (2024) 同 37(2), 142–154(結果は [2] による)
@@ -751,7 +751,7 @@ A_m は起動時に、配布済みの帯 + ハロの面積率から求める。
 21. Saha et al. (2023) Sustainability 15(8), 6604. doi:10.3390/su15086604 [V]
 22. Chai et al. (2020) 土木学会論文集 B1 76(1), 295–303. doi:10.2208/jscejhe.76.1_295 [A]
 23. 竹田ほか (2020) 土木学会論文集 G 76(5), I_343–I_351. doi:10.2208/jscejer.76.5_I_343 [A]
-24. 早崎ほか (2022) 土木学会論文集 B1 78(2), I_547–I_552. doi:10.2208/jscejhe.78.2_I_547 [V](論文のローマ字表記は Hayazaki)
+24. 早崎ほか (2022) 土木学会論文集 B1 78(2), I_547–I_552. doi:10.2208/jscejhe.78.2_I_547 [V] (論文のローマ字表記は Hayazaki)
 25. 赤穗ほか (2024) 土木学会論文集 80(16), 23-16073. doi:10.2208/jscejj.23-16073 [V]
 26. 西野・山村・瀧 (2025) 河川技術論文集 31, 463–468. doi:10.11532/river.31.0_463 [V]
 27. 手計ほか (2023) 水文・水資源学会研究発表会要旨集 36, 170. doi:10.11520/jshwr.36.0_170 [V]
@@ -762,18 +762,18 @@ A_m は起動時に、配布済みの帯 + ハロの面積率から求める。
 31. 坂口 (2014) 東京農工大学 博士論文(SS 負荷と落水量の関係); 松井, 科研費 15K07644 研究成果報告(2017。雨滴による
     巻き上げ、落水の制限による SS の減少)。https://tuat.repo.nii.ac.jp/record/1220/files/201409SakaguchiAtsushi_F.pdf ・
     https://kaken.nii.ac.jp/ja/report/KAKENHI-PROJECT-15K07644/15K07644seika [V]
-32. Inao, Watanabe, Karpouzas and Capri (2008) JARQ 42(1), 13–21. doi:10.6090/jarq.42.13 [V](PADDY・PCPF。止水と農薬の流出)
-33. Ma et al. (2021) Trans. CSAE 37(15), 114–120. doi:10.11975/j.issn.1002-6819.2021.15.014 [V](落水口の高さと N・P の流出)
-34. Nouhou Bako et al. (2016) Earth Surf. Process. Landforms 41, 1199–1210. doi:10.1002/esp.3894 [V](水深と雨滴の飛沫の輸送)
-35. Hama, Nakamura and Kawashima (2010) Agric. Water Manage. 97(3), 483–489. doi:10.1016/j.agwat.2009.11.007 [V](水田の SS の捕捉)
-36. 佐藤ほか (2016) GSJ 地質ニュース 5(1), 1–6. https://www.gsj.jp/data/gcn/gsj_cn_vol5.no1_1-6.pdf [V](鬼怒川 2015 の堆積)
-37. 長野県農政部 (2020) 資料 2-2. https://www.pref.nagano.lg.jp/nosei/shingikai/documents/r2siryou2-2.pdf [V](令和元年東日本台風の農地の土砂)
-38. Manh et al. (2014) Hydrol. Earth Syst. Sci. 18, 3033–3053. doi:10.5194/hess-18-3033-2014 [V](堤で囲まれた水田の区画の堆積)
-39. Kim, Oh and Oh (2006) J. Hydrol. 327, 128–139. doi:10.1016/j.jhydrol.2005.11.062 [V](降雨時の N・P と湛水)
-40. Yamada et al. (2006) 陸水学雑誌 67(2), 105–112. doi:10.3739/rikusui.67.105 [V](代かき後の強制落水の負荷)
-41. Imai et al. (2020) 土木学会論文集 B1 76(2), I_793–I_798. doi:10.2208/jscejhe.76.2_I_793 [V](耕作放棄田の遊水)
-42. Sayama et al. (2012) Hydrol. Sci. J. 57(2), 298–312. doi:10.1080/02626667.2011.644245 [A](RRI)
-43. Yamazaki et al. (2011) Water Resour. Res. 47, W04501. doi:10.1029/2010WR009726 [A](CaMa-Flood)
+32. Inao, Watanabe, Karpouzas and Capri (2008) JARQ 42(1), 13–21. doi:10.6090/jarq.42.13 [V] (PADDY・PCPF。止水と農薬の流出)
+33. Ma et al. (2021) Trans. CSAE 37(15), 114–120. doi:10.11975/j.issn.1002-6819.2021.15.014 [V] (落水口の高さと N・P の流出)
+34. Nouhou Bako et al. (2016) Earth Surf. Process. Landforms 41, 1199–1210. doi:10.1002/esp.3894 [V] (水深と雨滴の飛沫の輸送)
+35. Hama, Nakamura and Kawashima (2010) Agric. Water Manage. 97(3), 483–489. doi:10.1016/j.agwat.2009.11.007 [V] (水田の SS の捕捉)
+36. 佐藤ほか (2016) GSJ 地質ニュース 5(1), 1–6. https://www.gsj.jp/data/gcn/gsj_cn_vol5.no1_1-6.pdf [V] (鬼怒川 2015 の堆積)
+37. 長野県農政部 (2020) 資料 2-2. https://www.pref.nagano.lg.jp/nosei/shingikai/documents/r2siryou2-2.pdf [V] (令和元年東日本台風の農地の土砂)
+38. Manh et al. (2014) Hydrol. Earth Syst. Sci. 18, 3033–3053. doi:10.5194/hess-18-3033-2014 [V] (堤で囲まれた水田の区画の堆積)
+39. Kim, Oh and Oh (2006) J. Hydrol. 327, 128–139. doi:10.1016/j.jhydrol.2005.11.062 [V] (降雨時の N・P と湛水)
+40. Yamada et al. (2006) 陸水学雑誌 67(2), 105–112. doi:10.3739/rikusui.67.105 [V] (代かき後の強制落水の負荷)
+41. Imai et al. (2020) 土木学会論文集 B1 76(2), I_793–I_798. doi:10.2208/jscejhe.76.2_I_793 [V] (耕作放棄田の遊水)
+42. Sayama et al. (2012) Hydrol. Sci. J. 57(2), 298–312. doi:10.1080/02626667.2011.644245 [A] (RRI)
+43. Yamazaki et al. (2011) Water Resour. Res. 47, W04501. doi:10.1029/2010WR009726 [A] (CaMa-Flood)
 44. Defina (2000) Water Resour. Res. 36, 3251–3264. doi:10.1029/2000WR900167 [V]; Sanders et al. (2008) J. Hydrol. 362,
     19–38. doi:10.1016/j.jhydrol.2008.08.009 [V]; Casulli (2009) Int. J. Numer. Methods Fluids 60, 391–408.
     doi:10.1002/fld.1896 [V]; Volp et al. (2013) Water Resour. Res. 49, 4126–4135. doi:10.1002/wrcr.20324 [A]
