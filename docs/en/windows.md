@@ -54,7 +54,7 @@ follow the [installation guide](install.md):
 ```bash
 sudo apt update && sudo apt install -y gfortran make git gnuplot   # install the compiler etc. and the plotting tool
 git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git   # fetch ENCflow
-cd ENCflow/src && make install                                     # move there and build
+cd ENCflow/src && make -j4 install                                 # move there and build
 cd ../test/wave && ./Run.sh                                        # run an example to verify
 ```
 

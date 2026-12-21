@@ -66,7 +66,7 @@ across nodes.
 
 ```bash
 git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git
-cd ENCflow/src && make install
+cd ENCflow/src && make -j4 install
 cd ../test/wave && ./Run.sh
 ```
 

@@ -51,7 +51,7 @@ wsl --install    # WSL と Ubuntu を導入する
 ```bash
 sudo apt update && sudo apt install -y gfortran make git gnuplot   # コンパイラ等と作図ツールを導入
 git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git   # ENCflow を取得
-cd ENCflow/src && make install                                     # 移動してビルド
+cd ENCflow/src && make -j4 install                                 # 移動してビルド
 cd ../test/wave && ./Run.sh                                        # 例題を実行して動作確認
 ```
 
