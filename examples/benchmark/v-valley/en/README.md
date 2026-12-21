@@ -31,6 +31,14 @@ four neighbours mean, and how a four-neighbour grid makes pseudo-depressions, is
   Σ V_p for the floor cells on the axis (0.007, 0.029, 0.113) at 20 m (at 10 m it is 20 % larger and at
   5 m 80 % larger, by the thin flow over the rims).
 
+**Contents**
+
+- [Set-up](#set-up)
+- [Running](#running)
+- [Results](#results)
+- [What it cannot do and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
+- [Related](#related)
+
 ## Set-up
 
 ![Set-up](figs/setup.png)
