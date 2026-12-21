@@ -639,7 +639,7 @@ With the same input, versions before the following dates give different results.
 results run earlier, the main changes in the groundwater chapter are listed (newest first). "Settings that reproduce
 earlier results" state the defaults before that date explicitly; changes with an empty cell cannot be undone by
 settings. The change to the water-quality mass carried by well pumping is in the table of §11 of the
-[water-quality supplement](wq_models.md), the changes to the fresh/salt two-layer model in the table of §11 of the
+[water-quality supplement](wq_models.md), the changes to the fresh/salt two-layer model in the table of §13 of the
 [fresh/salt two-layer supplement](salt_models.md), and the change to forcing the groundwater head to the lake level
 dam_gw in the table of §8 of the [hydraulics supplement](hydraulics.md). The development record (developer.md) is in
 Japanese.

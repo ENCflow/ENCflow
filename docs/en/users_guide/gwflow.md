@@ -539,7 +539,7 @@ files). A well cell outside the domain, on an inactive cell or on a sea cell sto
   shape of the salt cone that rises beneath the well (upconing) and the
   time at which salt water starts to enter the well, which depends on the
   screen depth, are not represented
-  ([notes on the fresh/salt layers](salt.md#notes-on-use)).
+  ([notes on the fresh/salt layers](salt.md#biases-in-the-results-and-calibration)).
 - Injection (negative rates) is not supported (a negative value stops the run; return flow /
   irrigation to the surface is given with &list_bound_source in
   [Boundary conditions](boundary.md)).

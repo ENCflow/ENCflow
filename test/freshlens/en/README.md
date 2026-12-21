@@ -8,7 +8,7 @@ This check compares the steady **freshwater lens** beneath an island, fresh wate
 seawater, with the exact solution based on the Dupuit approximation and the Ghyben–Herzberg relation (the discharge
 potential of Strack). With the subsurface salt zone (`f_salt_gw = 1`) and the sea boundary of the fresh/salt two-layer
 model ([fresh/salt two-layer model](../../../docs/en/users_guide/salt.md), [model notes](../../../docs/en/users_guide/salt_models.md)
-§1, §5), it runs a circular and an elliptical island with uniform recharge to the steady state. There is no reference;
+§1, §6), it runs a circular and an elliptical island with uniform recharge to the steady state. There is no reference;
 pass or fail is decided by the checks of `Check_freshlens.py` and by a byte comparison of a restart round trip.
 
 All criteria pass. On the circular island, where the interface stays above the aquifer base, the slope of the discharge
@@ -115,12 +115,12 @@ coastline the coast is taken, so it is judged by a range as the effective coast 
 
 **Discretisation error.** The salt thickness passing an interior edge, when the total and the salt water flow in the
 same direction, is set by the composition of the upstream (landward) cell ([model notes](../../../docs/en/users_guide/salt_models.md)
-§2; a rule specific to ENCflow that keeps the salt volume at intrusion fronts and seepage faces, developer.md §47.7). In a
+§5; a rule specific to ENCflow that keeps the salt volume at intrusion fronts and seepage faces, developer.md §47.7). In a
 lens whose interface is above the base, the fresh-water conducting thickness becomes nearly the upstream fresh-water
 thickness, and the slope of Φ acquires an error proportional to $`\Delta x`$ (−2.5 % for island width / Δx = 22 in a
 one-dimensional discrete estimate; developer.md §149.2). Where fresh water reaches the base the cells hold only fresh
 water and do not have this error. The conducting thickness of fresh water flowing out to the sea at the sea boundary is
-the mean of the landward fresh-water thickness and 0 on the sea side ([model notes](../../../docs/en/users_guide/salt_models.md) §5).
+the mean of the landward fresh-water thickness and 0 on the sea side ([model notes](../../../docs/en/users_guide/salt_models.md) §6).
 
 | Symbol | Meaning | Unit |
 |---|---|---|
@@ -272,7 +272,7 @@ output (salt ledger `salt.csv`).
 - **Dupuit approximation**: vertical flow is neglected. The exact solution uses the same approximation, so this check
   does not test the error of the Dupuit approximation itself (such as near the coast, where vertical flow becomes strong).
 - **Grid error**: a lens whose interface is above the base comes out thin with a first-order error (slope −2.75 % for
-  island width / Δx = 22; [model notes](../../../docs/en/users_guide/salt_models.md) §10,
+  island width / Δx = 22; [model notes](../../../docs/en/users_guide/salt_models.md) §12,
   [open item 00au](../../../docs/handoff/00au.md)).
 - **Shape of the island**: only islands surrounded by sea are judged. In corner cells where a side wall of the domain
   meets the sea, the conductance of the exchange with the sea becomes 5/6; for a strip island 3 columns wide with walls
@@ -308,7 +308,7 @@ nightly CI runs this case serially and with MPI (np = 2) (it is not in the CI on
 
 ## Related documents
 
-- [Fresh/salt two-layer model](../../../docs/en/users_guide/salt.md) (settings and accuracy limits), [model notes](../../../docs/en/users_guide/salt_models.md) §1 (basic equations), §2 (the upstream-composition rule), §5 (sea boundary), §10 (accuracy and limits)
+- [Fresh/salt two-layer model](../../../docs/en/users_guide/salt.md) (settings and accuracy limits), [model notes](../../../docs/en/users_guide/salt_models.md) §1 (basic equations), §5 (the upstream-composition rule), §6 (sea boundary), §12 (accuracy and limits)
 - Examples [freshlens_lab](../../../examples/freshlens_lab/en/README.md) (comparison with a laboratory experiment), [freshlens_island](../../../examples/freshlens_island/en/README.md) (comparison with observations of an island and sea-level rise)
 - [test/gwtide](../../gwtide/en/README.md) (tidal response of a coastal aquifer), [test/gwsill](../../gwsill/en/README.md) (salt water on the inland side of a cutoff wall)
 - developer.md §149 (§149.1 initial salt water on restart, §149.2 fresh-water thickness at the sea boundary and the corner conductance, §149.3 this check, §149.6 head of coastal cells), §47.7 (the upstream rule at interior edges)

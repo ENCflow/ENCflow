@@ -10,7 +10,7 @@ aquifer closed at its inland end (the same solution holds on the seaward side of
 and the rise of the mean water table under a large tide (Philip). The tide enters the aquifer only through the
 groundwater sea boundary of the fresh/salt two-layer model (`fn_salt`)
 ([fresh/salt two-layer model](../../../docs/en/users_guide/salt.md), [model notes](../../../docs/en/users_guide/salt_models.md)
-§5; lateral flow in [groundwater](../../../docs/en/users_guide/gwflow.md)).
+§6; lateral flow in [groundwater](../../../docs/en/users_guide/gwflow.md)).
 
 All four configurations pass. In the semi-infinite aquifer, the slopes of the amplitude decay and the phase lag with
 distance agree with $`k`$ within 0.02 %, and the diffusivity back-calculated by the tidal method is within +0.05 % of
@@ -64,7 +64,7 @@ is 0.2 of the thickness and the decay length is about 60 m.
 
 **Diffusivity of an aquifer saline throughout.** When the aquifer is saline throughout, the salt surface coincides with
 the water table ($`\zeta = \eta`$), and the total flow of the two-layer model (lateral flow plus the buoyancy term;
-[model notes](../../../docs/en/users_guide/salt_models.md) §4) is $`K(1+\varepsilon)\,b\,\nabla\eta`$. Linearising the
+[model notes](../../../docs/en/users_guide/salt_models.md) §5) is $`K(1+\varepsilon)\,b\,\nabla\eta`$. Linearising the
 continuity equation about the mean saturated thickness $`b`$ gives a diffusion equation.
 
 ```math
@@ -299,7 +299,7 @@ with MPI (np = 2).
 
 ## Related documents
 
-- [Fresh/salt two-layer model](../../../docs/en/users_guide/salt.md), [model notes](../../../docs/en/users_guide/salt_models.md) §5 (groundwater sea boundary)
+- [Fresh/salt two-layer model](../../../docs/en/users_guide/salt.md), [model notes](../../../docs/en/users_guide/salt_models.md) §6 (groundwater sea boundary)
 - [Groundwater](../../../docs/en/users_guide/gwflow.md) (lateral flow), [tide and sea level](../../../docs/en/users_guide/tide.md)
 - Example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) — the tidal method and the tidal response across the cutoff wall of a subsurface dam
 - [test/gwsill](../../gwsill/en/README.md), [test/freshlens](../../freshlens/en/README.md) — salt on the inland side of a cutoff wall, fresh-water lens of an island

@@ -466,7 +466,7 @@ in Part I of the user's guide.
 - Pumping takes fresh water first (shallow-screen approximation). What the fresh water cannot supply appears as salt-water
   admixture. Lateral flow and the dynamics of the salt layer represent the drawing of the wedge and the rise of the interface
   around the well, but not the shape of the salt cone that rises beneath the well (upconing) or the time at which salt water
-  starts to enter the well ([notes on the fresh/salt layers](salt.md#notes-on-use)).
+  starts to enter the well ([notes on the fresh/salt layers](salt.md#biases-in-the-results-and-calibration)).
 
 <a id="uc-freshwater-lens"></a>**Freshwater lenses (islands, barrier spits)**
 - Give the recharge as rain (into the ground through Green-Ampt with a large infiltration capacity), with f_salt_gw = 1,

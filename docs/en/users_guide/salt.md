@@ -21,7 +21,8 @@ seawater intrusion, freshwater lenses, salt wedges in estuaries and where run-up
 - [Output and monitoring](#output-and-monitoring)
 - [Notes on use](#notes-on-use)
 - [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
-- [Tests and examples](#tests-and-examples)
+- [Verification cases](#verification-cases)
+- [Examples](#examples)
 
 The water depth and the subsurface storage (H, Hg) stay as the totals of fresh and salt water, and the salt water at
 their bottom is tracked (at the surface, the thickness of the salt layer Hss; underground, the salt-water storage Hgs as
@@ -52,8 +53,10 @@ that runs up onto land is tracked as salt water.
   bed carrying a salt wedge or from flooded farmland, and its seepage back out.
 - **Salt water drawn in by pumping**: wells (f_gwpump of [Groundwater](gwflow.md)) pump fresh water first and take
   what is lacking from the salt water.
+- **Tidal propagation and subsurface dams**: the tide travelling inland through the aquifer (amplitude decay and phase
+  lag), and salt water held back by a cutoff wall.
 
-**What it cannot do** (reasons and effects in [Accuracy and limits of the explanation](salt_models.md#10-accuracy-and-limits))
+**What it cannot do** (reasons and effects in [Accuracy and limits of the explanation](salt_models.md#12-accuracy-and-limits))
 
 - Mixing of the layers (generation of brackish water), transition zones and fingering. The interface always stays
   sharp.
@@ -85,18 +88,44 @@ runs in a closed domain without a sea.
 ![Uses and combinations of settings](../../figs/salt_uses_en.svg)
 
 The defaults are a middle ground that lets the two layers of seawater and fresh water move. When the target is known,
-start from the following (these quantities change with calibration).
+start from the following (these quantities change with calibration). Notes for each type follow the table.
 
-| Type | f_salt_surf / f_salt_gw | salt_rhos (kg/m³) | Initial salt water | Used together with | Notes |
+| Type | f_salt_surf / f_salt_gw | salt_rhos (kg/m³) | Initial salt water | Used together with | Example |
 |---|---|---|---|---|---|
-| Salt wedge in a coastal aquifer (Ghyben–Herzberg) | 0 / 1 | 1025 | fn_salt_hgs0 with the existing salt-water surface along the coast, or start without salt and wait for the intrusion | f_gwlateral=1, K_sh 3600–36000 mm/h (sandy aquifer 1e-3 to 1e-2 m/s), sy0 0.2–0.3, sd0 = aquifer thickness 5–20 m | With recharge (rainfall + Green-Ampt) a freshwater lens appears |
-| Freshwater lens of an island (effect of sea-level rise) | 0 / 1 | 1025 | Start from an aquifer that is salt over its full depth up to sea level (fn_salt_hgs0 = specific yield sy0 × (sea level − base)) and run to the steady state | Rainfall + Green-Ampt (to give the recharge directly), f_gwlateral=1, the sea mask around the island + fn_tide | Reaching the steady state takes about ten times the volume of fresh water in the lens divided by the annual recharge (run until vol_gw_m3 of the ledger `salt.csv` settles). For a sea-level rise, restart from the saved state with a higher tide level (if the coastline moves, start again from the beginning for each sea level; see "Notes on use" below). Example [examples/freshlens_island](../../../examples/freshlens_island/en/README.md) |
-| Salt wedge in an estuary or tidal river | 1 / 0 | 1025 (brackish water at the head of a bay 1005–1015) | 0 | fn_tide + segment inflow (river discharge) | Calibrate the position of the wedge with salt_ni 0.02–0.03 and salt_alpha 0.5–1 |
-| Estuary barrage and salinization of the surrounding ground | 1 / 1 (f_salt_exch at its default 1) | 1025 | fn_salt_hgs0 for the aquifer under the sea | fn_tide + segment inflow + Green-Ampt + f_gwlateral=1. The barrage is a step in the terrain (crest above high water) | Example [examples/estuary_barrage](../../../examples/estuary_barrage/en/README.md). By default the land aquifer starts empty, so fill it with the initial saturation gw_sat0 ([groundwater](gwflow.md)) or put a preliminary stage that fills it with fresh water from a flood and rainfall (the example uses the preliminary stage) |
-| Where storm-surge or tsunami seawater goes | 1 / 0 | 1025 | 0 (if a sea is computed, fn_salt_hss0 = water depth in that sea) | Tide (storm surge) or boundary incidence (tsunami) + seawalls | Mixing is not solved = the extent of the salt-water run-up and where it drains. Water entering from the sea of the sea mask is salt, while water entering through open edges (except lateral Neumann edges) and water-level-specified cells is fresh, so for a tsunami by boundary incidence give the salt water of the computed sea as an initial value. The amounts that entered and left are in the ledger `salt.csv` |
-| Salt damage in reclaimed land and lowlands (intrusion and drainage) | 1 / 1 | 1025 | fn_salt_hgs0 with the existing salt-water surface | Drainage pumps ([structures](structure.md)) + f_salt_struct = 1 | Run-up or ponded seawater enters the aquifer by infiltration, and groundwater containing salt water returns to the surface by seepage (f_salt_exch; section below). For runs in which a pumping station drains seawater, specify f_salt_struct = 1. Concentration by evaporation is not represented (follow the salinity with [Water quality](wq.md)). Example [examples/coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
-| Stratification of a brackish lake or reservoir (position of the halocline) | 1 / 0 | 1010–1020 | salt_hss0 = thickness of the lower layer | — | With a sharp interface there is no mixed layer or entrainment |
-| Cutoff wall of a subsurface dam (saltwater-intrusion prevention or storage type) | 0 / 1 (f_salt_sill = 1) | 1025 | The saltwater wedge of a run without the wall, or a salinized aquifer (fn_salt_hgs0) | f_gwlateral=1, the soil depth fn_sd of the wall column set to ground − crest, tide fn_tide | Section "Cutoff walls and steps in the aquifer base" below. Example [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) |
+| Salt wedge in a coastal aquifer | 0 / 1 | 1025 | the existing salt-water surface (fn_salt_hgs0) or none | f_gwlateral = 1, recharge (rainfall + Green-Ampt) | — |
+| Freshwater lens of an island (effect of sea-level rise) | 0 / 1 | 1025 | salt over the full depth up to sea level | rainfall + Green-Ampt, f_gwlateral = 1, the sea mask around the island + fn_tide | [freshlens_island](../../../examples/freshlens_island/en/README.md) |
+| Salt wedge in an estuary or tidal river | 1 / 0 | 1025 (brackish water at the head of a bay 1005–1015) | 0 | fn_tide + segment inflow (river discharge) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md) |
+| Estuary barrage and salinization of the surrounding ground | 1 / 1 | 1025 | fn_salt_hgs0 for the aquifer under the sea | fn_tide + segment inflow + Green-Ampt + f_gwlateral = 1 | [estuary_barrage](../../../examples/estuary_barrage/en/README.md) |
+| Where storm-surge or tsunami seawater goes | 1 / 0 | 1025 | 0 (in a computed sea, fn_salt_hss0 = water depth) | tide (storm surge) or boundary incidence (tsunami) + seawalls | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
+| Salt damage in reclaimed land and lowlands (intrusion and drainage) | 1 / 1 | 1025 | the existing salt-water surface (fn_salt_hgs0) | drainage pumps ([structures](structure.md)) + f_salt_struct = 1 | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
+| Stratification of a brackish lake or reservoir (position of the halocline) | 1 / 0 | 1010–1020 | salt_hss0 = thickness of the lower layer | — | — |
+| Cutoff wall of a subsurface dam (saltwater-intrusion prevention or storage type) | 0 / 1 (f_salt_sill = 1) | 1025 | the salt wedge of a run without the wall, or a salinized aquifer | f_gwlateral = 1, the soil depth fn_sd of the wall column, fn_tide | [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) |
+
+- **Salt wedge in a coastal aquifer**: for a sandy aquifer, start from K_sh 3600–36000 mm/h (1e-3 to 1e-2 m/s), sy0
+  0.2–0.3 and sd0 = aquifer thickness 5–20 m. Without an existing salt-water surface, start without salt and wait for
+  the intrusion to reach a quasi-steady state. With recharge a freshwater lens appears.
+- **Freshwater lens of an island**: the initial salt water is fn_salt_hgs0 = specific yield sy0 × (sea level − base).
+  Reaching the steady state takes about ten times the volume of fresh water in the lens divided by the annual recharge
+  (run until vol_gw_m3 of the ledger `salt.csv` settles). For a sea-level rise, restart from the saved state with a
+  higher tide level (if the coastline moves, start again from the beginning for each sea level;
+  [Restarts and comparisons](#restarts-and-comparisons)).
+- **Salt wedge in an estuary**: calibrate the position of the tip with salt_ni 0.02–0.03 and salt_alpha 0.5–1.
+- **Estuary barrage**: f_salt_exch stays at its default 1. Give the barrage as a step in the terrain (crest above high
+  water). By default the land aquifer starts empty, so fill it with the initial saturation gw_sat0
+  ([groundwater](gwflow.md)) or put a preliminary stage that fills it with fresh water from a flood and rainfall (the
+  example uses the preliminary stage).
+- **Where run-up seawater goes**: mixing is not solved, so this is for the extent of the salt-water run-up and where
+  it drains. Water entering from the sea of the sea mask is salt, while water entering through open edges (except
+  lateral Neumann edges) and water-level-specified cells is fresh, so for a tsunami by boundary incidence give the salt
+  water of the computed sea as an initial value. Check the amounts that entered and left with the ledger `salt.csv`.
+- **Salt damage in reclaimed land and lowlands**: run-up or ponded seawater enters the aquifer by infiltration, and
+  groundwater containing salt water returns to the surface by seepage
+  ([f_salt_exch](#exchange-of-salt-water-between-the-surface-and-the-subsurface-f_salt_exch)). For runs in which a
+  pumping station drains seawater, specify f_salt_struct = 1. Concentration by evaporation is not represented (follow
+  the salinity with [water quality](wq.md)).
+- **Stratification of a brackish lake or reservoir**: with a sharp interface there is no mixed layer or entrainment.
+- **Cutoff wall of a subsurface dam**: set the soil depth of the wall column to "ground − crest"
+  ([Cutoff walls and steps in the aquifer base](#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill)).
 
 ## Overall configuration (&list_salt)
 
@@ -122,34 +151,47 @@ start from the following (these quantities change with calibration).
 Sea cells (the sea mask of [Tide and sea surface](tide.md)) automatically become an "entirely salt, water level = tide
 level" boundary.
 
-- **Subsurface**: between the aquifer and the sea, salt water is exchanged in both directions according to the head
-  difference, and fresh water only flows out to the sea. Tidal variations enter the boundary head directly. In ponded
-  coastal cells (a coast with seepage, the computed sea at an estuary), the level of the ponded water and the weight of
-  its salt layer are also counted in the head (the mechanism is in
-  [the subsurface sea boundary of the explanation](salt_models.md#5-subsurface-sea-boundary)).
-- **How the tide propagates**: tidal variations travel inland through the aquifer, with the amplitude decreasing and the
-  phase lagging. In an aquifer saline throughout, the amplitude decay and phase lag agree within 1 % with the solution of
-  Jacob and Ferris (diffusivity K(1+ε)b/Sy). The effective coast is the centre of the sea cell, half a cell offshore of
-  the outer edge of the land ([test/gwtide](../../../test/gwtide/en/README.md)). When the top of a coastal cell holds fresh
-  water, the amplitude near the coast is about 3 % smaller than the solution (the diffusivity obtained from the decay
-  and the lag agrees to about 1 %; example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)). This is taken
-  to be because only salt water enters the land from the sea, but the cause has not been isolated
-  ([handoff 00ay](../../handoff/00ay.md)). Groundwater and the sea are connected only through the sea boundary, so
-  computing the tide passed into groundwater requires f_salt_gw = 1.
-- **Surface**: seawater that runs up onto land from the sea of the sea mask at high tide or in a storm surge is tracked
-  as salt water (with `salt_alpha` < 1, only the fraction α of the entering water becomes salt water), and salt water
-  that returns to the sea is no longer counted. Water entering through open edges and water-level-specified cells is
-  fresh (only lateral Neumann edges let it in with the composition of the mirror cell; [boundary conditions](boundary.md)). The salt layer of the sea cells is aligned from the start with the tidal water column hsea0 and is always
-  entirely salt. The gravity current along the bottom acts only between land cells, not toward sea cells (to represent
-  salt water creeping along the bottom outside a river mouth, compute the sea beyond the mouth and give its salt water
-  with fn_salt_hss0).
+### Subsurface
+
+Between the aquifer and the sea, salt water is exchanged in both directions according to the head difference, and
+fresh water only flows out to the sea. Tidal variations enter the boundary head directly. In ponded coastal cells (a
+coast with seepage, the computed sea at an estuary), the level of the ponded water and the weight of its salt layer
+are also counted in the head (the mechanism is in
+[the subsurface sea boundary of the explanation](salt_models.md#6-subsurface-sea-boundary)).
+
+### How the tide propagates
+
+Tidal variations travel inland through the aquifer, with the amplitude decreasing and the phase lagging (the general
+theory is in [the tidal response of coastal aquifers in the explanation](salt_models.md#2-tidal-response-of-coastal-aquifers)).
+In an aquifer saline throughout, the amplitude decay and phase lag agree within 1 % with the solution of Jacob and
+Ferris (diffusivity K(1+ε)b/Sy). The effective coast is the centre of the sea cell, half a cell offshore of the outer
+edge of the land ([test/gwtide](../../../test/gwtide/en/README.md)). When the top of a coastal cell holds fresh water,
+the amplitude near the coast is about 3 % smaller than the solution (the diffusivity obtained from the decay and the
+lag agrees to about 1 %; example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)). This is taken to be
+because only salt water enters the land from the sea, but the cause has not been isolated
+([handoff 00ay](../../handoff/00ay.md)).
+
+Groundwater and the sea are connected only through the sea boundary, so computing the tide passed into groundwater
+requires f_salt_gw = 1.
+
+### Surface
+
+Seawater that runs up onto land from the sea of the sea mask at high tide or in a storm surge is tracked as salt water
+(with `salt_alpha` < 1, only the fraction α of the entering water becomes salt water), and salt water that returns to
+the sea is no longer counted. Water entering through open edges and water-level-specified cells is fresh (only lateral
+Neumann edges let it in with the composition of the mirror cell; [boundary conditions](boundary.md)).
+
+The salt layer of the sea cells is aligned from the start with the tidal water column hsea0 and is always entirely
+salt. The gravity current along the bottom acts only between land cells, not toward sea cells. To represent salt water
+creeping along the bottom outside a river mouth, compute the sea beyond the mouth and give its salt water with
+fn_salt_hss0.
 
 ## Exchange of salt water between the surface and the subsurface (f_salt_exch)
 
 The amounts of water infiltrating from river beds and ponded water into the soil layer and seeping out of the soil
 layer when it overflows are set by the groundwater computation, and this setting splits them into fresh and salt
 water. When both the surface and the subsurface salt layers are used, the default is 1 (figure and reasons in
-[the explanation](salt_models.md#6-exchange-between-the-surface-and-the-subsurface-f_salt_exch)).
+[the explanation](salt_models.md#7-exchange-between-the-surface-and-the-subsurface-f_salt_exch)).
 
 | f_salt_exch | Infiltration | Seepage | When to use |
 |---|---|---|---|
@@ -168,14 +210,13 @@ through pumping stations or sluices, specify **1 (bottom first)**: the intake is
 channel, and of the depth taken, the part up to the thickness of the salt layer is carried as salt water.
 **2 (mixing ratio)** is a sensitivity case that carries only the salt fraction Hss/H of the water taken. The salt water
 carried is added to the outlet cells, and the part of structures without an outlet and of sinks leaves the system
-(figure in [the explanation](salt_models.md#8-transfer-by-structures-f_salt_struct)). The rule is common to all
+(figure in [the explanation](salt_models.md#9-transfer-by-structures-f_salt_struct)). The rule is common to all
 structures and cannot be chosen per structure. Ponds (rscap) and pumps that draw from the conduit continuum layer carry
 no salt water with any value, and salt water entering the capture zone of a dam or lake disappears (`lost_surf_m3` of
 the ledger).
 
 **Outputs for this section**: `out_struct_m3` and `lost_surf_m3` of the ledger `salt.csv`
-([Output and monitoring](#output-and-monitoring)). The verification is
-[test/saltledger](../../../test/saltledger/en/README.md).
+([Ledger](#ledger-saltcsv)). The verification is [test/saltledger](../../../test/saltledger/en/README.md).
 
 ## Cutoff walls and steps in the aquifer base (f_salt_sill)
 
@@ -188,20 +229,22 @@ set the wall cells to "ground − crest". Below the crest no water passes; water
 | Saltwater-intrusion prevention | above the saltwater wedge (near sea level) | stops the salt water in the lower part of the aquifer and lets the fresh water above overflow |
 | Storage | near the ground | raises and stores the water table on the inland side up to the crest |
 
+![The two types of cutoff wall, and the final states with f_salt_sill = 1 and 0](../../figs/salt_sill_en.svg)
+
 `f_salt_sill = 1` is the rule that, at an edge with a step in the aquifer base, salt water below the higher base does
 not pass. By default (0), water entering the wall cell is carried with the composition (the proportions of fresh and
 salt water) of the inland cell, so even after the salt surface next to the wall has fallen below the crest, salt water
-below the crest also crosses the wall until the salt-water heads Φs on both sides become equal (in
-[test/gwsill](../../../test/gwsill/en/README.md) it falls to 0.93 m below the crest and stops; with 1 it stops at the
-crest). The formula of the total groundwater flow (fresh plus salt water) is the same in both cases, and the difference
-shows through the buoyancy term via the distribution of salt water (the water table next to the wall in gwsill is
-+0.119 m with 1 and +0.140 m with 0; the design is in
-[the explanation §4](salt_models.md#4-subsurface-salt-zone-the-total-flow-and-the-buoyancy-term)).
+below the crest also crosses the wall until the salt-water heads Φs on both sides become equal (panel (d) of the
+figure; in [test/gwsill](../../../test/gwsill/en/README.md) it falls to 0.93 m below the crest and stops, while with 1
+it stops at the crest). The formula of the total groundwater flow (fresh plus salt water) is the same in both cases,
+and the difference shows through the buoyancy term via the distribution of salt water (the water table next to the
+wall in gwsill is +0.119 m with 1 and +0.140 m with 0; the design is in
+[the subsurface salt zone of the explanation](salt_models.md#5-subsurface-salt-zone-the-total-flow-and-the-buoyancy-term)).
 
 **Salt water remaining on the inland side of the wall**: salt water that was below the crest when the wall was built
 remains, because it is not diluted by mixing (sharp interface). When fresh water flows over the crest, the surface of
 the remaining salt water tilts upward toward the wall (by 1/ε = 40 times the difference of freshwater head), and only
-the part that rises above the crest crosses the wall.
+the part that rises above the crest crosses the wall (panel (c) of the figure).
 
 **Outputs for this section**: the salt surface next to the wall is read from `Hgs0001…` (interface = base + Hgs /
 sy0), and the volume of the remaining salt water from `vol_gw_m3` of the ledger `salt.csv`. The check
@@ -224,7 +267,9 @@ response is [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.m
 
 The three ways a field gets written (automatic / flag / riding on a flag) and the area basis of column quantities are explained in [Input and output formats](io.md#how-state-variables-are-written); a reverse lookup from the quantity you want to the output is at the end of that section.
 
-**Fields** (rasters in `result/`, every `dt_file`)
+### Fields
+
+Rasters in `result/`, written every `dt_file`.
 
 | File | How | Contents |
 |---|---|---|
@@ -234,7 +279,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 When fn_salt is given, the files of a layer that is not computed (Hss with f_salt_surf = 0, Hgs with f_salt_gw = 0)
 are also written (0 in land cells).
 
-**Ledger salt.csv** (balance of the salt-water volume)
+### Ledger salt.csv
 
 ![The salt-water ledger salt.csv](../../figs/salt_ledger_en.svg)
 
@@ -262,17 +307,18 @@ column of the time `time_s` (seconds), 2 columns of current amounts and 14 colum
   columns start from 0 on a restart. The replacement in the bands of [nesting](nest.md) is not counted.
 - `lost_surf_m3` and `lost_gw_m3` are amounts that a model holding only the volume of salt water could not represent.
   Evaporation removes water only, so in reality the salt stays and concentrates, but here it appears as the volume by
-  which the salt layer shrank ([explanation](salt_models.md#9-keeping-the-salt-water-volume-and-the-part-that-disappears)).
+  which the salt layer shrank ([explanation](salt_models.md#10-keeping-the-salt-water-volume-and-the-part-that-disappears)).
 
-**Measurements** (probe and transect columns)
+### Probes and transects
 
-- No salt-specific column. For a point time series, pick the same cell of `Hss0001...` at each output time.
+There is no salt-specific column. For the salt-layer thickness at a point, pick the same cell of `Hss0001...` at each
+output time.
 
-**Restart**
+### Restart
 
-- Handled automatically through the private file `saltwater.dat` (fn_salt must have been enabled at save time).
+Handled automatically through the private file `saltwater.dat` (fn_salt must have been enabled at save time).
 
-**How to read and check**
+### How to read and check
 
 - Fresh-layer thickness = H − Hss; subsurface fresh water = Hg − Hgs. The elevation of the subsurface interface is
   ground elevation − soil thickness + Hgs / sy0.
@@ -286,6 +332,8 @@ column of the time `time_s` (seconds), 2 columns of current amounts and 14 colum
 
 ## Notes on use
 
+### Prerequisites and stops
+
 - **Prerequisite**: f_salt_gw=1 requires the lateral flow of the soil layer (f_gwlateral=1 in
   [Groundwater](gwflow.md)).
 - **Settings that stop at start-up**: the STG grid (f_gridsystem = 1). Initial values for a layer that is not computed
@@ -296,47 +344,58 @@ column of the time `time_s` (seconds), 2 columns of current amounts and 14 colum
   stability limit of the subsurface salt zone (counted with K_sh(1+ε), including buoyancy).
 - **When a run stops partway**: it stops when the number of subcycles that the surface gravity current needs exceeds
   `salt_nsubmax`. Make dt smaller, make `salt_ni` or `salt_eps_h` larger, or raise `salt_nsubmax`.
+
+### Biases in the results and calibration
+
 - **Quantities that need calibration**: the tip of a salt wedge in an estuary moves with `salt_ni` and `salt_alpha`.
   To apply the model to a real river, calibrate them against observations
-  ([explanation §3](salt_models.md#3-surface-salt-layer-carried-by-the-flow-and-creeping-along-the-bottom)).
+  ([the surface salt layer of the explanation](salt_models.md#4-surface-salt-layer-carried-by-the-flow-and-creeping-along-the-bottom)).
 - **Salinization right below the river bed is on the high side**: the default f_salt_exch = 1 takes infiltrated salt
   water to sink at once to the bottom of the aquifer, so it comes out large. To show a range, also compute
   f_salt_exch = 2.
 - **The salt-water volume is not a conserved quantity**: when only fresh water is removed, by evapotranspiration and
   the like, salt water in excess of the total disappears. Check the amounts with `lost_surf_m3` and `lost_gw_m3` of
-  the ledger (the list of causes is in the table of the [ledger](#output-and-monitoring) above).
+  the ledger (the list of causes is in the table of the [ledger](#ledger-saltcsv) above).
 - **Structures do not carry salt water by default**: for runs in which a pumping station drains seawater, set
   f_salt_struct = 1.
 - **Wells pump fresh water first**: while a cell holds fresh water, no salt water is pumped (the screen depth cannot be
   given), and salt water is pumped only for what the fresh water cannot supply. The time at which salt water starts to
   enter the well water (upconing) is not represented ([handoff 00aq](../../handoff/00aq.md)).
+
+### Quirks of boundaries and the grid
+
 - **Levees and barrages**: of the surface salt water creeping along the bottom, only the part above the crest of the
   ground, a levee or a seawall crosses. The lowering of a crest by a breach does not act on the salt water creeping
-  along the bottom (the salt water carried by the water flowing through the breach does pass). Give the crest of an estuary
-  barrage or sluice across the river as terrain (a step in the ground elevation), not as a virtual wall
+  along the bottom (the salt water carried by the water flowing through the breach does pass). Give the crest of an
+  estuary barrage or sluice across the river as terrain (a step in the ground elevation), not as a virtual wall
   ([examples/estuary_barrage](../../../examples/estuary_barrage/en/README.md)).
 - **Grid dependence of freshwater lenses**: the gradient of the discharge potential of a lens has an error roughly
   proportional to the cell size; on a circular island with a radius of 11 cells it is 2.75 % gentler than the exact
   solution. The water level at the centre comes out 1.1 % higher instead (because the effective position of the
   staircase coastline lies outside the outer edge of the land). Allow for errors of a few percent in either direction
-  ([explanation §10](salt_models.md#10-accuracy-and-limits)).
+  ([accuracy and limits of the explanation](salt_models.md#12-accuracy-and-limits)).
 - **The exchange at the sea boundary grows even in the steady state**: in the land cells next to the sea, salt water
   comes in and goes out again within the same step (net 0). `in_sea_gw_m3` and `out_sea_gw_m3` of the ledger keep
   growing even in the steady state. A freshwater lens also takes longer to settle
-  ([explanation §5](salt_models.md#5-subsurface-sea-boundary)).
+  ([the subsurface sea boundary of the explanation](salt_models.md#6-subsurface-sea-boundary)).
 - **Offshore end of an estuary**: sea cells are always entirely salt, so at the edge of a computed sea that carries
   river water on top, salt water keeps entering under the boundary little by little
-  ([explanation §5](salt_models.md#5-subsurface-sea-boundary)).
+  ([the subsurface sea boundary of the explanation](salt_models.md#6-subsurface-sea-boundary)).
 - **Corners of the domain**: in land cells at corners where the edge of the computational domain meets the sea, the
   conductance of the exchange with the sea is 5/6 (this does not happen on an island surrounded by sea on all sides).
-- **Runs with a moving coastline**: if the sea mask is changed when restarting from a saved state, the newly created
-  sea cells do not get the tidal water column. Run a calculation in which a sea-level rise moves the coastline from
-  the beginning for each sea level ([handoff 00au](../../handoff/00au.md)).
 - **Cells with a cross-section shape σ** ([channel models](channel_models.md) §3): the exchange and the gravity
   current count the salt layer differently (the size of the difference has not been checked;
   [handoff 00aq](../../handoff/00aq.md)).
+
+### Restarts and comparisons
+
+- **Runs with a moving coastline**: if the sea mask is changed when restarting from a saved state, the newly created
+  sea cells do not get the tidal water column. Run a calculation in which a sea-level rise moves the coastline from
+  the beginning for each sea level ([handoff 00au](../../handoff/00au.md)).
+- **A cutoff wall cannot be added partway**: runs with and without the wall are compared side by side from the
+  beginning ([the section on cutoff walls](#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill)).
 - **When comparing with earlier versions**: the list of changes that altered results is in
-  [explanation §11](salt_models.md#11-changes-that-altered-results-for-comparing-with-earlier-versions).
+  [the changes that altered results in the explanation](salt_models.md#13-changes-that-altered-results-for-comparing-with-earlier-versions).
 
 ## Parameters and the basis of their defaults
 
@@ -366,51 +425,55 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   or geoelectric sections in GIS. Without them, start without salt and wait for the intrusion to reach a quasi-steady
   state (spin-up).
 
-## Tests and examples
+## Verification cases
 
 - [test/salt](../../../test/salt/en/README.md): judges the fresh/salt split of the surface–subsurface exchange and the
   gravity current and virtual walls. C1 (infiltration) and D1, D2 (the gravity current across a levee and a seawall) are
   compared with analytic end states; C2 and C3 (seepage from an entirely salt aquifer; C3 with a longer dt_gwflow for
   the synchronization) with the salt fraction of the water in the hollow and the salt-water volume; and C4 (seepage from
-  a partly salt aquifer) checks that the salt fraction with f_salt_exch = 2 is larger than with 1. The pool-partition experiment
-  (approach to a stable stratification) is a regression only and does not judge the salt layer; the seawater-intrusion
-  equilibrium is run by hand with `Run_sea.sh` (it only checks that a mismatching `salt_diagratio` stops the run).
-- [examples/estuary_barrage](../../../examples/estuary_barrage/en/README.md): how the presence of an estuary barrage
-  affects the salt wedge travelling up a river and the intrusion of salt water into the surrounding aquifer (eight
-  cases: with/without the barrage × no exchange split / split / mixing ratio / clogged river bed).
+  a partly salt aquifer) checks that the salt fraction with f_salt_exch = 2 is larger than with 1. The pool-partition
+  experiment (approach to a stable stratification) is a regression only and does not judge the salt layer; the
+  seawater-intrusion equilibrium is run by hand with `Run_sea.sh` (it only checks that a mismatching `salt_diagratio`
+  stops the run).
 - [test/saltledger](../../../test/saltledger/en/README.md): closure of the salt-water ledger `salt.csv` and the column
   values of 13 configurations, each narrowed to one or two paths. Shrinkage by evaporation, transfer by structures
   f_salt_struct = 0, 1, 2 and the split of infiltration are judged against analytic values, the spread of the gravity
   current and well pumping within ranges, and seepage and the subsurface sea boundary only by acting (a positive
   amount).
-- [examples/coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md): drainage of the
-  seawater that flooded a lowland in a tsunami or storm surge, and what happens afterwards to the salt water that
-  entered the aquifer (comparison of the drainage speed and of how well pumping is continued).
 - [test/freshlens](../../../test/freshlens/en/README.md): the steady freshwater lens of circular and elliptical islands
   compared with the exact Dupuit–Ghyben–Herzberg solution (the discharge potential of Strack[^strack76]), checking the
   gradient, the position of the coast, the Ghyben–Herzberg relation, the area where the fresh water reaches the base,
   first-order convergence on coarser grids, and a restart round trip.
-- [examples/freshlens_lab](../../../examples/freshlens_lab/en/README.md): comparison with a laboratory experiment on a
-  freshwater lens (Ishida et al. 2016). The rate at which the fresh-water zone at the centre descends agrees, but the
-  model reaches the times when fresh water arrives 0.7 to 1.9 hours early, so it does not reproduce the experiment (it
-  does not represent the vertical flow in the tank or the capillary fringe above the water table).
 - [test/gwtide](../../../test/gwtide/en/README.md): the tidal response of a coastal aquifer (amplitude decay and phase lag)
   compared with the solution of Jacob and Ferris and with the solutions including the reflection at an inland end and at
   a cutoff wall, and the rise of the mean water table under a large tide compared with the solution of Philip.
 - [test/gwsill](../../../test/gwsill/en/README.md): salt water below the crest of a cutoff wall does not cross the wall
   (f_salt_sill = 1), and the difference from the default 0.
-- [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md): the tidal response and the tidal method in a
-  coastal aquifer modelled on Ryukyu limestone, the tidal response across the cutoff wall of a subsurface dam (periods
-  with and without overflow, partial damage of the wall), and the salt water left when a wall is built in a salinized
-  aquifer.
+- [test/stg](../../../test/stg/en/README.md): giving fn_salt on the legacy STG grid (f_gridsystem = 1) stops the run at
+  start-up.
+
+## Examples
+
 - [examples/freshlens_island](../../../examples/freshlens_island/en/README.md): the freshwater lens of an island
   modelled on Tarama Island compared with the observed fresh-salt boundary, and a mock experiment of sea-level rise
   (+0.5 and +1.0 m). On a cliff-coast island the lens just rises with the sea and the fresh-water volume hardly changes,
   on an island with a shallow impermeable base it increases slightly (+2.3 % and +3.5 %), and on a low island where land
   below the new sea level becomes sea the fresh water falls by more than the area (67 % and 26 % against areas of 80 %
   and 43 %).
-- [test/stg](../../../test/stg/en/README.md): giving fn_salt on the legacy STG grid (f_gridsystem = 1) stops the run at
-  start-up.
+- [examples/freshlens_lab](../../../examples/freshlens_lab/en/README.md): comparison with a laboratory experiment on a
+  freshwater lens (Ishida et al. 2016). The rate at which the fresh-water zone at the centre descends agrees, but the
+  model reaches the times when fresh water arrives 0.7 to 1.9 hours early, so it does not reproduce the experiment (it
+  does not represent the vertical flow in the tank or the capillary fringe above the water table).
+- [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md): the tidal response and the tidal method in a
+  coastal aquifer modelled on Ryukyu limestone, the tidal response across the cutoff wall of a subsurface dam (periods
+  with and without overflow, partial damage of the wall), and the salt water left when a wall is built in a salinized
+  aquifer.
+- [examples/estuary_barrage](../../../examples/estuary_barrage/en/README.md): how the presence of an estuary barrage
+  affects the salt wedge travelling up a river and the intrusion of salt water into the surrounding aquifer (eight
+  cases: with/without the barrage × no exchange split / split / mixing ratio / clogged river bed).
+- [examples/coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md): drainage of the
+  seawater that flooded a lowland in a tsunami or storm surge, and what happens afterwards to the salt water that
+  entered the aquifer (comparison of the drainage speed and of how well pumping is continued).
 - Worked example of the format: [examples/List_samples/en/list_salt.txt](../../../examples/List_samples/en/list_salt.txt).
 
 ## References

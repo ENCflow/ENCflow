@@ -64,7 +64,7 @@ with the sea (not run by `Run.sh`).
 ## Theory
 
 **Lock exchange (A).** The surface salt layer leaves the total depth $`h`$ moved by the shallow-water flow unchanged and
-moves only the part $`h_{ss}`$ inside it (explanation §2, §3). The salt water through an edge is a Manning-type discharge
+moves only the part $`h_{ss}`$ inside it (explanation §3, §4). The salt water through an edge is a Manning-type discharge
 set by the difference of the salt driving head $`\Phi_s`$ (the bottom gravity current).
 
 ```math
@@ -75,7 +75,7 @@ Q_s = \frac{1}{n_i}\,h_{se}^{5/3}\sqrt{\frac{\lvert\Delta\Phi_s\rvert}{\Delta r}
 
 Where $`\lvert\Delta\Phi_s\rvert`$ is smaller than `salt_eps_h` it is linearised. It is a friction-dominated diffusive
 one-equation model without the inertia of internal waves or the mixing of the layers (there is no source in the
-literature; it is an ENCflow simplification, explanation §3). It is an exchange flow in which fresh water leaves as much as
+literature; it is an ENCflow simplification, explanation §4). It is an exchange flow in which fresh water leaves as much as
 salt water enters, so $`h`$ does not change. The final state in which $`\Phi_s`$ is uniform in a flat closed domain is a
 uniform salt layer, whose thickness is the salt-water volume divided by the area.
 
@@ -86,7 +86,7 @@ H_{ss}^{\infty} = \frac{1}{N}\sum_{i=1}^{N} h_{ss,i}^{0} = \frac{10 \times 21 \t
 
 **Hand-over between the surface and the subsurface (C1–C4).** The groundwater computation decides the amounts of
 infiltration and seepage, and the two-layer model splits them into fresh and salt water (an ENCflow-specific
-simplification; explanation §6, developer.md §47.5 and §47.9). Of the infiltration $`q^{\mathrm{in}}`$ in one step, the
+simplification; explanation §7, developer.md §47.5 and §47.9). Of the infiltration $`q^{\mathrm{in}}`$ in one step, the
 salt water at the bottom, which touches the bed, enters first (`f_salt_exch = 1` and `2`).
 
 ```math
@@ -127,16 +127,16 @@ V_s = \sum_{i} \left(h_{ss,i} + h_{gs,i}\right) = \mathrm{const.}
 ```
 
 The salt-water volume is kept because the flow of the subsurface salt zone is evaluated on the same state (a copy) as the
-total lateral flow just before it, and the composition of the outgoing water is that of the upstream cell (explanation §4,
+total lateral flow just before it, and the composition of the outgoing water is that of the upstream cell (explanation §5,
 developer.md §47.7). Where the total falls below the salt water, the salt water is trimmed (the consistency clamp
 $`h_{ss} \le h`$, $`h_{gs} \le h_g`$), and the trimmed amount is counted in `lost_surf_m3` and `lost_gw_m3` of the ledger
-salt.csv (explanation §9). The dry test and the limiter of overshoot use the same saturated-thickness unit
+salt.csv (explanation §10). The dry test and the limiter of overshoot use the same saturated-thickness unit
 $`b = h_{gs}/s_y`$ as the lateral flow (developer.md §47.2). The weight $`\varepsilon h_{ss}`$ of the salt water collected
-in the hollow enters the groundwater head (explanation §7, developer.md §151).
+in the hollow enters the groundwater head (explanation §8, developer.md §151).
 
 **Sill of the wall (D1, D2).** What crosses an edge by the bottom gravity current is only the part of the upstream salt
 water above the sill $`z_{\mathrm{sill}}`$ (the higher ground of the two sides, and the crest of a levee or seawall) (an
-ENCflow rule; explanation §3, developer.md §47.8).
+ENCflow rule; explanation §4, developer.md §47.8).
 
 ```math
 h_u' = \max\left(0,\ h_{ss,u} - \max(0,\ z_{\mathrm{sill}} - z_u)\right),
@@ -150,7 +150,7 @@ level, so the shallow-water flow does not move either. The final state is the in
 
 **Equilibrium of seawater intrusion (B).** The driving head of the subsurface salt zone is $`\Phi_s = \eta + \varepsilon\zeta`$,
 and $`(1+\varepsilon)\eta_{sea}`$ in a sea cell (the two-zone Dupuit approximation with a sharp interface[^bear79]; the same
-equations as MODFLOW SWI2[^bakker13]; explanation §1, §5). Without fresh water $`\zeta = \eta`$, so the equilibrium is the
+equations as MODFLOW SWI2[^bakker13]; explanation §1, §6). Without fresh water $`\zeta = \eta`$, so the equilibrium is the
 state in which the water level equals the tide. It is the Ghyben–Herzberg relation without fresh water (the degenerate
 form).
 
@@ -311,7 +311,7 @@ surface salt layer (salt.csv).
 - The split of the exchange is an ENCflow-specific simplification: `f_salt_exch = 1` is the upper bound of the salinisation
   just below the bed, `2` the lower bound. C4 judges only the order; the values themselves depend on the surface-flow rules
   and on the transient state after 2 hours.
-- The salt-water volume is not kept where the consistency clamp acts (explanation §9). The decrease in C2 and C3 is an
+- The salt-water volume is not kept where the consistency clamp acts (explanation §10). The decrease in C2 and C3 is an
   example.
 - D covers only the static case with the interface below the crest. The case with the interface above the crest and the
   lowering of the crest by a breach (not followed by the gravity current) are not checked.
@@ -350,9 +350,9 @@ in the `-fcheck=all` debug build (bit-identity of serial and np = 2). `Fig.py` r
 ## Related documents
 
 - [Fresh/salt two-layer model](../../../docs/en/users_guide/salt.md) (settings, ledger salt.csv, cautions) and
-  [its explanation](../../../docs/en/users_guide/salt_models.md) (§1 basic equations, §2 total and the part inside it,
-  §3 surface salt layer, §4 subsurface salt zone, §5 sea boundary, §6 exchange between the surface and the subsurface,
-  §7 weight of the ponded salt layer, §9 salt-water volume)
+  [its explanation](../../../docs/en/users_guide/salt_models.md) (§1 basic equations, §3 total and the part inside it,
+  §4 surface salt layer, §5 subsurface salt zone, §6 sea boundary, §7 exchange between the surface and the subsurface,
+  §8 weight of the ponded salt layer, §10 salt-water volume)
 - developer.md §47 (§47.2 unit of the guards, §47.3 verification record, §47.5 split of the exchange, §47.7 state and
   composition used for the salt zone, §47.8 sill of the gravity current, §47.9 mixing ratio), §16.3 (derived experiment of
   seawater drawn in by well pumping), §16.6, §98, §114.4, §151 (in Japanese), [docs/swi_plan.md](../../../docs/swi_plan.md)
