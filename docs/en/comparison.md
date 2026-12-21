@@ -2,8 +2,8 @@
 
 # Comparison with Other Simulation Software (comparison.md)
 
-Survey as of 2026-08-10, with additions and updates since (source-check dates are noted
-inline). The ENCflow side reflects its current features (listed in the [README](../../README.md)
+Survey as of 2026-08-10, with additions and updates since (sources and check dates in
+Sec. 4). The ENCflow side reflects its current features (listed in the [README](../../README.md)
 and the [user's guide](users_guide.md)).
 Licenses and distribution forms can change, so re-check each official
 site before citing.
@@ -13,6 +13,7 @@ site before citing.
 1. [Comparison of distribution forms](#1-comparison-of-distribution-forms)
 2. [Comparison of process coverage (against ENCflow's current state)](#2-comparison-of-process-coverage-against-encflows-current-state)
 3. [Positioning observations](#3-positioning-observations)
+4. [Sources and notes](#4-sources-and-notes)
 
 ## 1. Comparison of distribution forms
 
@@ -80,108 +81,9 @@ site before citing.
 | ROMS (ROMS-AGRIF → CROCO) | Rutgers University, UCLA / IRD et al. (CROCO) | Free | Open (MIT/X-style; nesting routines under CeCILL-C) | 3-D terrain-following ocean circulation model. Two-way nesting by AGRIF, carried over into CROCO |
 | WRF | NCAR, NOAA et al. | Free | Open (public domain; GitHub) | Mesoscale weather model for research and operational forecasting. One-way and two-way nesting |
 
-Key references (for some of the models): SFINCS, Leijnse et al. (2021); Delft3D 4, Lesser et al. (2004);
-OpenLISEM (Hazard edition), Bout et al. (2018); MOST, Titov & Synolakis (1998); XBeach, Roelvink et al.
-(2009); SWAN, Booij et al. (1999); HISWA, Holthuijsen et al. (1989); SnapWave, Roelvink et al. (2025);
-HYDRUS-1D, Šimůnek et al. (2013); DeltaRCM, Liang et al. (2015); CEM, Ashton et al. (2001) and Ashton &
-Murray (2006); ROMS, Shchepetkin & McWilliams (2005).
-
-Sources (confirmed 2026-08-10):
-[RRI](https://www.pwri.go.jp/icharm/research/rri/index.html) /
-[RRI terms of use](http://www.icharm.pwri.go.jp/research/rri/rri_contract_e.html) /
-[BASEMENT](https://basement.ethz.ch/about.html)
-([v3 paper](https://arxiv.org/pdf/2102.12862)) /
-[Iber](https://iberaula.es/space/54/downloads) /
-[GSSHA](https://en.wikipedia.org/wiki/GSSHA) /
-[Delft3D FM](https://oss.deltares.nl/web/delft3dfm) /
-[TUFLOW Licensing](https://wiki.tuflow.com/index.php?title=TUFLOW_Licensing) /
-[CAESAR-Lisflood](https://sourceforge.net/projects/caesar-lisflood/) /
-[Morpho2DH](https://i-ric.org/en/solvers/morpho2dh/) (checked
-2026-08-16; no public source of the solver itself could be confirmed
-= binary distribution via iRIC) /
-[ParFlow](https://github.com/parflow/parflow) (checked 2026-08-26) /
-[r.avaflow v1 paper](https://gmd.copernicus.org/articles/10/553/2017/),
-[v4 paper](https://gmd.copernicus.org/articles/18/9879/2025/)
-(checked 2026-08-26) /
-[CSDMS paper](https://gmd.copernicus.org/articles/15/1413/2022/)
-(checked 2026-08-26).
-The rows after GeoClaw (COMCOT to PISM, except the 2026-10-29 additions
-below) were added on 2026-10-06 so that every model named in Sec. 2
-appears here; their distribution forms are from general knowledge and
-should be confirmed on each official site before citing.
-
-Nesting sources (confirmed 2026-10-10):
-[Dispersive, nested and parallel JAGURS (PAGEOPH 2015)](https://link.springer.com/doi/10.1007/s00024-015-1049-2) /
-[Non-hydrostatic nesting in NEOWAVE (Yamazaki et al., IJNMF 2011; the file name says 2010)](https://uaf.edu/cfos/files/publications/kowalik/Yamazaki_et_al_2010-IJNMF-1.pdf) /
-[Implicit AMR of GeoClaw-Bouss (Berger & LeVeque, SISC 2024)](https://faculty.washington.edu/rjl/pubs/mjb-rjl-implicit-2023/index.html) /
-[Multi-grid nesting of FUNWAVE-TVD (GMD 2022)](https://gmd.copernicus.org/articles/15/5441/2022/) /
-[Nested Boussinesq (Zhou et al., NHESS 2011)](https://nhess.copernicus.org/articles/11/2677/2011/) /
-[TUFLOW Multiple 2D Domains (Classic M2D and HPC Quadtree)](https://docs.tuflow.com/classic-hpc/manual/2026.0/TwoD2DLinking-2.html) /
-[HEC-RAS 2D (no nesting; refinement regions)](https://therassolution.kleinschmidtgroup.com/the-ras-solution-forum/topic/reduce-grid-size-at-area-of-interest) /
-[Refinement by domain decomposition in Delft3D 4 (DDM29)](https://www.ddm.org/DD29/proceedings/ID104_pages.pdf) /
-[Multiple Grids of MIKE 21 Classic](https://en.wikipedia.org/wiki/MIKE_21) /
-[Two-way nesting of ROMS-AGRIF (Debreu et al., Ocean Modelling 2012)](https://memsic.ccsd.cnrs.fr/UNIV-GRENOBLE1/hal-00690731).
-The coupling methods of COMCOT, TUNAMI-N2 and MOST are in docs/nesting_plan.md
-§2.1 (in Japanese; includes the source checks).
-
-SFINCS sources: [SFINCS documentation](https://sfincs.readthedocs.io/en/latest/) and
-[GitHub Deltares/SFINCS](https://github.com/Deltares/SFINCS) (added 2026-10-20.
-Neither site could be reached from the working environment, so the content is
-from knowledge of Leijnse et al. 2021 (Coastal Engineering) and van Ormondt et
-al. 2025 (GMD); confirm before citing).
-
-Additions of 2026-10-29 (so that every model named in Sec. 2 appears here): the rows of
-Delft3D 4, MOST, XBeach, SWAN, HISWA, SnapWave, CMS, ADCIRC, HYDRUS-1D, DeltaRCM, CEM,
-ROMS and WRF, and Nays2DH in the iRIC row. The distribution forms come from web searches
-on that day (the network policy of the working environment did not allow reading the
-sites themselves, so they were checked against the summaries in the search results;
-confirm before citing):
-[SWAN license](https://swanmodel.sourceforge.io/support/license.htm) /
-[XBeach (CSDMS)](https://csdms.colorado.edu/wiki/Model:XBeach) /
-[HYDRUS (Wikipedia)](https://en.wikipedia.org/wiki/Hydrus_%28software%29),
-[2009 source (HydroShare)](https://www.hydroshare.org/resource/d24921ba081d431e80685bf177a0840f/) /
-[pyDeltaRCM (JOSS 2021)](https://doi.org/10.21105/joss.03398) /
-[CEM (CSDMS)](https://csdms.colorado.edu/wiki/Model:CEM),
-[conda-forge entry](https://github.com/conda-forge/cem-feedstock) /
-[CMS terms](https://cirpwiki.info/wiki/CMS_License) /
-[ADCIRC source](https://wiki.adcirc.org/Source_code) /
-[SnapWave (GMD 2025)](https://gmd.copernicus.org/articles/18/9469/2025/) /
-[ComMIT and MOST disclaimer and redistribution terms](https://nctr.pmel.noaa.gov/license-disclaimer.html) /
-[ROMS license](https://www.myroms.org/projects/src/wiki/License_ROMS) /
-[WRF (GitHub)](https://github.com/wrf-model/WRF).
-Of the licenses, GPLv3 for Delft3D 4, LGPL for XBeach, MIT for CEM and pyDeltaRCM, public
-domain for HYDRUS-1D and CeCILL-C for CROCO come from secondary information (an HPC
-facility's guide, the CSDMS, conda and PyPI entries, Wikipedia, the headers of the
-sources); the license of SnapWave and the current distribution of HISWA could not be
-confirmed. Research models in Sec. 2 (methods presented in papers, such as Asahi et
-al. 2013 and Sklar & Dietrich 2004) and generic methods (post-processing with damage
-functions, DEM/particle tracking of debris) are not distributed software and are not
-listed in this table.
-
-RSR sources (checked 2026-11-21):
-[iRIC solver page](https://i-ric.org/en/solvers/rri-on-iric/) /
-[RSR chapter of the manual](https://v4-rri-doc.readthedocs.io/ja/en/02/06_rsr.html) /
-[source and terms of use (GitHub iRICsolvers/v4_RRI)](https://github.com/iRICsolvers/v4_RRI).
-
-How SaltMod and SahysMod are built: SaltMod follows the water and salt fluxes of four reservoirs at
-one location (surface, root zone, transition zone, aquifer) season by season (one to four seasons a
-year) over decades, and predicts the long-term trends of soil salinity, water-table depth and drain
-discharge. SahysMod is the spatial version that couples it with a groundwater model on a network of
-polygons (SGMP), solving the groundwater exchange between polygons. Both handle drains and wells and
-the farmers' responses to waterlogging and salinity; neither solves surface flow.
-
-SaltMod and SahysMod sources (checked 2026-11-28; the pages themselves could not be read from
-the working environment, so this was checked from web-search result summaries; verify before
-citing):
-[SaltMod (waterlog.info)](https://www.waterlog.info/saltmod.htm) /
-[SahysMod (waterlog.info)](https://www.waterlog.info/sahysmod.htm) /
-[SaltMod (Wikipedia)](https://en.wikipedia.org/wiki/SaltMod),
-[SahysMod (Wikipedia)](https://en.wikipedia.org/wiki/SahysMod) /
-[SALTMOD (an ILRI document in the Wageningen University repository)](https://edepot.wur.nl/81683).
-The free distribution is from the distributor's own description; the licence category (proprietary
-freeware) and the four reservoirs are from Wikipedia. The program was first written in Fortran
-(Oosterbaan and de Lima, ILRI, 1990) and later became a Windows program. No published source code
-could be confirmed.
+The sources of the table with their check dates, key references and the notes taken out of the table are
+collected in [Sec. 4 at the end](#4-sources-and-notes). Some distribution forms come from general knowledge
+or secondary information, so confirm them on each official site before citing.
 
 ## 2. Comparison of process coverage (against ENCflow's current state)
 
@@ -306,7 +208,7 @@ developer.md, not in this table.
 - **Salt accumulation (versus SaltMod and SahysMod)**: SaltMod follows the water
   and salt balances of irrigated land for decades through the inflows and
   outflows of seasonal reservoirs (surface, root zone, transition zone,
-  aquifer) and solves no flow equation (§1). It limits the input to the terms
+  aquifer) and solves no flow equation (Sec. 4). It limits the input to the terms
   of the balances and aims at long-term trends including drains, wells and the
   farmers' responses. ENCflow computes the same balance (irrigation water
   brings the salt, evapotranspiration removes water only, drainage carries the
@@ -444,3 +346,110 @@ developer.md, not in this table.
   GLOFRIM-style chains). "In-house integration vs. coupling framework"
   is no longer either-or: the former can serve as a building block of
   the latter (history in docs/bmi_plan.md).
+
+## 4. Sources and notes
+
+The sources for Secs. 1–3 (with check dates), key references, and the notes taken out of the table.
+
+Key references (for some of the models): SFINCS, Leijnse et al. (2021); Delft3D 4, Lesser et al. (2004);
+OpenLISEM (Hazard edition), Bout et al. (2018); MOST, Titov & Synolakis (1998); XBeach, Roelvink et al.
+(2009); SWAN, Booij et al. (1999); HISWA, Holthuijsen et al. (1989); SnapWave, Roelvink et al. (2025);
+HYDRUS-1D, Šimůnek et al. (2013); DeltaRCM, Liang et al. (2015); CEM, Ashton et al. (2001) and Ashton &
+Murray (2006); ROMS, Shchepetkin & McWilliams (2005).
+
+Sources (confirmed 2026-08-10):
+[RRI](https://www.pwri.go.jp/icharm/research/rri/index.html) /
+[RRI terms of use](http://www.icharm.pwri.go.jp/research/rri/rri_contract_e.html) /
+[BASEMENT](https://basement.ethz.ch/about.html)
+([v3 paper](https://arxiv.org/pdf/2102.12862)) /
+[Iber](https://iberaula.es/space/54/downloads) /
+[GSSHA](https://en.wikipedia.org/wiki/GSSHA) /
+[Delft3D FM](https://oss.deltares.nl/web/delft3dfm) /
+[TUFLOW Licensing](https://wiki.tuflow.com/index.php?title=TUFLOW_Licensing) /
+[CAESAR-Lisflood](https://sourceforge.net/projects/caesar-lisflood/) /
+[Morpho2DH](https://i-ric.org/en/solvers/morpho2dh/) (checked
+2026-08-16; no public source of the solver itself could be confirmed
+= binary distribution via iRIC) /
+[ParFlow](https://github.com/parflow/parflow) (checked 2026-08-26) /
+[r.avaflow v1 paper](https://gmd.copernicus.org/articles/10/553/2017/),
+[v4 paper](https://gmd.copernicus.org/articles/18/9879/2025/)
+(checked 2026-08-26) /
+[CSDMS paper](https://gmd.copernicus.org/articles/15/1413/2022/)
+(checked 2026-08-26).
+The rows of the table in Sec. 1 after GeoClaw (COMCOT to PISM, except the 2026-10-29 additions
+below) were added on 2026-10-06 so that every model named in Sec. 2
+appears here; their distribution forms are from general knowledge and
+should be confirmed on each official site before citing.
+
+Nesting sources (confirmed 2026-10-10):
+[Dispersive, nested and parallel JAGURS (PAGEOPH 2015)](https://link.springer.com/doi/10.1007/s00024-015-1049-2) /
+[Non-hydrostatic nesting in NEOWAVE (Yamazaki et al., IJNMF 2011; the file name says 2010)](https://uaf.edu/cfos/files/publications/kowalik/Yamazaki_et_al_2010-IJNMF-1.pdf) /
+[Implicit AMR of GeoClaw-Bouss (Berger & LeVeque, SISC 2024)](https://faculty.washington.edu/rjl/pubs/mjb-rjl-implicit-2023/index.html) /
+[Multi-grid nesting of FUNWAVE-TVD (GMD 2022)](https://gmd.copernicus.org/articles/15/5441/2022/) /
+[Nested Boussinesq (Zhou et al., NHESS 2011)](https://nhess.copernicus.org/articles/11/2677/2011/) /
+[TUFLOW Multiple 2D Domains (Classic M2D and HPC Quadtree)](https://docs.tuflow.com/classic-hpc/manual/2026.0/TwoD2DLinking-2.html) /
+[HEC-RAS 2D (no nesting; refinement regions)](https://therassolution.kleinschmidtgroup.com/the-ras-solution-forum/topic/reduce-grid-size-at-area-of-interest) /
+[Refinement by domain decomposition in Delft3D 4 (DDM29)](https://www.ddm.org/DD29/proceedings/ID104_pages.pdf) /
+[Multiple Grids of MIKE 21 Classic](https://en.wikipedia.org/wiki/MIKE_21) /
+[Two-way nesting of ROMS-AGRIF (Debreu et al., Ocean Modelling 2012)](https://memsic.ccsd.cnrs.fr/UNIV-GRENOBLE1/hal-00690731).
+The coupling methods of COMCOT, TUNAMI-N2 and MOST are in docs/nesting_plan.md
+§2.1 (in Japanese; includes the source checks).
+
+SFINCS sources: [SFINCS documentation](https://sfincs.readthedocs.io/en/latest/) and
+[GitHub Deltares/SFINCS](https://github.com/Deltares/SFINCS) (added 2026-10-20.
+Neither site could be reached from the working environment, so the content is
+from knowledge of Leijnse et al. 2021 (Coastal Engineering) and van Ormondt et
+al. 2025 (GMD); confirm before citing).
+
+Additions of 2026-10-29 (so that every model named in Sec. 2 appears here): the rows of
+Delft3D 4, MOST, XBeach, SWAN, HISWA, SnapWave, CMS, ADCIRC, HYDRUS-1D, DeltaRCM, CEM,
+ROMS and WRF, and Nays2DH in the iRIC row. The distribution forms come from web searches
+on that day (the network policy of the working environment did not allow reading the
+sites themselves, so they were checked against the summaries in the search results;
+confirm before citing):
+[SWAN license](https://swanmodel.sourceforge.io/support/license.htm) /
+[XBeach (CSDMS)](https://csdms.colorado.edu/wiki/Model:XBeach) /
+[HYDRUS (Wikipedia)](https://en.wikipedia.org/wiki/Hydrus_%28software%29),
+[2009 source (HydroShare)](https://www.hydroshare.org/resource/d24921ba081d431e80685bf177a0840f/) /
+[pyDeltaRCM (JOSS 2021)](https://doi.org/10.21105/joss.03398) /
+[CEM (CSDMS)](https://csdms.colorado.edu/wiki/Model:CEM),
+[conda-forge entry](https://github.com/conda-forge/cem-feedstock) /
+[CMS terms](https://cirpwiki.info/wiki/CMS_License) /
+[ADCIRC source](https://wiki.adcirc.org/Source_code) /
+[SnapWave (GMD 2025)](https://gmd.copernicus.org/articles/18/9469/2025/) /
+[ComMIT and MOST disclaimer and redistribution terms](https://nctr.pmel.noaa.gov/license-disclaimer.html) /
+[ROMS license](https://www.myroms.org/projects/src/wiki/License_ROMS) /
+[WRF (GitHub)](https://github.com/wrf-model/WRF).
+Of the licenses, GPLv3 for Delft3D 4, LGPL for XBeach, MIT for CEM and pyDeltaRCM, public
+domain for HYDRUS-1D and CeCILL-C for CROCO come from secondary information (an HPC
+facility's guide, the CSDMS, conda and PyPI entries, Wikipedia, the headers of the
+sources); the license of SnapWave and the current distribution of HISWA could not be
+confirmed. Research models in Sec. 2 (methods presented in papers, such as Asahi et
+al. 2013 and Sklar & Dietrich 2004) and generic methods (post-processing with damage
+functions, DEM/particle tracking of debris) are not distributed software and are not
+listed in the table of Sec. 1.
+
+RSR sources (checked 2026-11-21):
+[iRIC solver page](https://i-ric.org/en/solvers/rri-on-iric/) /
+[RSR chapter of the manual](https://v4-rri-doc.readthedocs.io/ja/en/02/06_rsr.html) /
+[source and terms of use (GitHub iRICsolvers/v4_RRI)](https://github.com/iRICsolvers/v4_RRI).
+
+How SaltMod and SahysMod are built: SaltMod follows the water and salt fluxes of four reservoirs at
+one location (surface, root zone, transition zone, aquifer) season by season (one to four seasons a
+year) over decades, and predicts the long-term trends of soil salinity, water-table depth and drain
+discharge. SahysMod is the spatial version that couples it with a groundwater model on a network of
+polygons (SGMP), solving the groundwater exchange between polygons. Both handle drains and wells and
+the farmers' responses to waterlogging and salinity; neither solves surface flow.
+
+SaltMod and SahysMod sources (checked 2026-11-28; the pages themselves could not be read from
+the working environment, so this was checked from web-search result summaries; verify before
+citing):
+[SaltMod (waterlog.info)](https://www.waterlog.info/saltmod.htm) /
+[SahysMod (waterlog.info)](https://www.waterlog.info/sahysmod.htm) /
+[SaltMod (Wikipedia)](https://en.wikipedia.org/wiki/SaltMod),
+[SahysMod (Wikipedia)](https://en.wikipedia.org/wiki/SahysMod) /
+[SALTMOD (an ILRI document in the Wageningen University repository)](https://edepot.wur.nl/81683).
+The free distribution is from the distributor's own description; the licence category (proprietary
+freeware) and the four reservoirs are from Wikipedia. The program was first written in Fortran
+(Oosterbaan and de Lima, ILRI, 1990) and later became a Windows program. No published source code
+could be confirmed.

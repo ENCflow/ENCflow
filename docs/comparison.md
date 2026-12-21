@@ -1,6 +1,6 @@
 # 他シミュレーションソフトウェアとの比較 (comparison.md)
 
-2026-08-10 時点の調査に、その後の追加と更新を重ねている(出典の確認日を併記)。ENCflow 側の機能は
+2026-08-10 時点の調査に、その後の追加と更新を重ねている(出典と確認日は §4)。ENCflow 側の機能は
 現況による(機能の一覧は [README](../README.ja.md) と[ユーザーガイド](users_guide.md))。
 ライセンス・配布形態は変わりうるので、引用時は各公式サイトで再確認すること。
 
@@ -9,6 +9,7 @@
 1. [提供形態の比較](#1-提供形態の比較)
 2. [プロセスカバレッジの比較(ENCflow 現況との対比)](#2-プロセスカバレッジの比較encflow-現況との対比)
 3. [ポジショニング所見](#3-ポジショニング所見)
+4. [出典と補足](#4-出典と補足)
 
 ## 1. 提供形態の比較
 
@@ -76,95 +77,8 @@
 | ROMS(ROMS-AGRIF → CROCO) | Rutgers 大・UCLA / IRD ほか(CROCO) | 無償 | 公開(MIT/X 型。入れ子部は CeCILL-C) | 地形に沿う座標の 3 次元海洋循環モデル。AGRIF の二方向の入れ子を CROCO が継承 |
 | WRF | NCAR・NOAA ほか | 無償 | 公開(パブリックドメイン。GitHub) | 研究・現業予報のメソ気象モデル。一方向・二方向の入れ子 |
 
-代表的な文献(一部のモデル): SFINCS は Leijnse ら(2021)、Delft3D 4 は Lesser ら(2004)、OpenLISEM(Hazard 版)は
-Bout ら(2018)、MOST は Titov & Synolakis(1998)、XBeach は Roelvink ら(2009)、SWAN は Booij ら(1999)、
-HISWA は Holthuijsen ら(1989)、SnapWave は Roelvink ら(2025)、HYDRUS-1D は Šimůnek ら(2013)、DeltaRCM は
-Liang ら(2015)、CEM は Ashton ら(2001)と Ashton & Murray(2006)、ROMS は Shchepetkin & McWilliams(2005)。
-
-出典(2026-08-10 確認):
-[RRI](https://www.pwri.go.jp/icharm/research/rri/index.html) /
-[RRI 利用条件](http://www.icharm.pwri.go.jp/research/rri/rri_contract_e.html) /
-[BASEMENT](https://basement.ethz.ch/about.html)
-([v3 論文](https://arxiv.org/pdf/2102.12862)) /
-[Iber](https://iberaula.es/space/54/downloads) /
-[GSSHA](https://en.wikipedia.org/wiki/GSSHA) /
-[Delft3D FM](https://oss.deltares.nl/web/delft3dfm) /
-[TUFLOW Licensing](https://wiki.tuflow.com/index.php?title=TUFLOW_Licensing) /
-[CAESAR-Lisflood](https://sourceforge.net/projects/caesar-lisflood/) /
-[Morpho2DH](https://i-ric.org/en/solvers/morpho2dh/)(2026-08-16 確認。
-ソルバ本体のソース公開は確認できず = iRIC 経由のバイナリ配布) /
-[ParFlow](https://github.com/parflow/parflow)(2026-08-26 確認) /
-[r.avaflow v1 論文](https://gmd.copernicus.org/articles/10/553/2017/)・
-[v4 論文](https://gmd.copernicus.org/articles/18/9879/2025/)
-(2026-08-26 確認) /
-[CSDMS 論文](https://gmd.copernicus.org/articles/15/1413/2022/)
-(2026-08-26 確認)。
-GeoClaw 以降の行(COMCOT〜PISM。下記の 2026-10-29 の追加分を除く)は §2 で言及する
-モデルを網羅する目的で 2026-10-06 に追加したもので、配布形態は一般的な知識によるもの。
-引用前に各公式サイトで要確認。
-
-ネスティングの出典(2026-10-10 確認):
-[JAGURS の分散・ネスト並列化(PAGEOPH 2015)](https://link.springer.com/doi/10.1007/s00024-015-1049-2) /
-[NEOWAVE の非静水圧ネスト(Yamazaki ら、IJNMF 2011。ファイル名は 2010)](https://uaf.edu/cfos/files/publications/kowalik/Yamazaki_et_al_2010-IJNMF-1.pdf) /
-[GeoClaw-Bouss の陰的 AMR(Berger & LeVeque, SISC 2024)](https://faculty.washington.edu/rjl/pubs/mjb-rjl-implicit-2023/index.html) /
-[FUNWAVE-TVD の多格子ネスト(GMD 2022)](https://gmd.copernicus.org/articles/15/5441/2022/) /
-[ネスト Boussinesq(Zhou ら, NHESS 2011)](https://nhess.copernicus.org/articles/11/2677/2011/) /
-[TUFLOW Multiple 2D Domains(Classic M2D と HPC Quadtree)](https://docs.tuflow.com/classic-hpc/manual/2026.0/TwoD2DLinking-2.html) /
-[HEC-RAS 2D(ネスト不可・細密化領域)](https://therassolution.kleinschmidtgroup.com/the-ras-solution-forum/topic/reduce-grid-size-at-area-of-interest) /
-[Delft3D 4 の domain decomposition による細密化(DDM29)](https://www.ddm.org/DD29/proceedings/ID104_pages.pdf) /
-[MIKE 21 Classic の Multiple Grids](https://en.wikipedia.org/wiki/MIKE_21) /
-[ROMS-AGRIF の二方向ネスト(Debreu ら, Ocean Modelling 2012)](https://memsic.ccsd.cnrs.fr/UNIV-GRENOBLE1/hal-00690731)。
-COMCOT・TUNAMI-N2・MOST の接続法は docs/nesting_plan.md §2.1(ソース確認を含む)。
-
-SFINCS の出典: [SFINCS documentation](https://sfincs.readthedocs.io/en/latest/)・
-[GitHub Deltares/SFINCS](https://github.com/Deltares/SFINCS)(2026-10-20 追加。
-作業環境から両サイトに到達できなかったため、内容は Leijnse ら 2021(Coastal
-Engineering)・van Ormondt ら 2025(GMD)の知識によるもの。引用前に要確認)。
-
-2026-10-29 の追加(§2 で言及するモデルを網羅するため): Delft3D 4・MOST・XBeach・SWAN・
-HISWA・SnapWave・CMS・ADCIRC・HYDRUS-1D・DeltaRCM・CEM・ROMS・WRF の行と、iRIC の行の
-Nays2DH。配布形態は同日の Web 検索の結果による(作業環境のネットワークの方針で各サイトの
-本文は読めず、検索結果の要約で確認した。引用前に要確認):
-[SWAN のライセンス](https://swanmodel.sourceforge.io/support/license.htm) /
-[XBeach(CSDMS)](https://csdms.colorado.edu/wiki/Model:XBeach) /
-[HYDRUS(Wikipedia)](https://en.wikipedia.org/wiki/Hydrus_%28software%29)・
-[2009 年版ソース(HydroShare)](https://www.hydroshare.org/resource/d24921ba081d431e80685bf177a0840f/) /
-[pyDeltaRCM(JOSS 2021)](https://doi.org/10.21105/joss.03398) /
-[CEM(CSDMS)](https://csdms.colorado.edu/wiki/Model:CEM)・
-[conda-forge の登録](https://github.com/conda-forge/cem-feedstock) /
-[CMS の許諾](https://cirpwiki.info/wiki/CMS_License) /
-[ADCIRC のソース](https://wiki.adcirc.org/Source_code) /
-[SnapWave(GMD 2025)](https://gmd.copernicus.org/articles/18/9469/2025/) /
-[ComMIT・MOST の免責と再配布の条件](https://nctr.pmel.noaa.gov/license-disclaimer.html) /
-[ROMS のライセンス](https://www.myroms.org/projects/src/wiki/License_ROMS) /
-[WRF(GitHub)](https://github.com/wrf-model/WRF)。
-ライセンスのうち Delft3D 4 の GPLv3・XBeach の LGPL・CEM と pyDeltaRCM の MIT・HYDRUS-1D の
-パブリックドメイン・CROCO の CeCILL-C は二次情報(HPC 施設の案内、CSDMS・conda・PyPI の
-登録、Wikipedia、ソースの冒頭の記述)により、SnapWave のライセンスと HISWA の現在の配布は
-確認できなかった。§2 の研究モデル(Asahi ら 2013、Sklar & Dietrich 2004 など論文で示された
-手法)と一般的な手法(被害関数の後処理、DEM・粒子法の瓦礫追跡)は配布ソフトではないので、
-本表に載せない。
-
-RSR の出典(2026-11-21 確認):
-[iRIC のソルバ紹介](https://i-ric.org/ja/solvers/rri-on-iric/) /
-[解説の RSR の章](https://v4-rri-doc.readthedocs.io/ja/jp/02/06_rsr.html) /
-[ソースと利用条件(GitHub iRICsolvers/v4_RRI)](https://github.com/iRICsolvers/v4_RRI)。
-
-SaltMod・SahysMod の構成: SaltMod は 1 地点の 4 つの貯留(地表・根群域・遷移帯・帯水層)の水と塩の出入りを
-季節単位(1 年を 1〜4 季)で数十年追い、土壌塩分・地下水位・排水量の長期の傾向を予測する。SahysMod はそれを
-多角形の網の地下水モデル(SGMP)と結合した空間版で、多角形どうしの地下水の出入りを解く。どちらも排水・井戸と、
-湛水や塩害に対する農家の対応を扱い、地表の流れは解かない。
-
-SaltMod・SahysMod の出典(2026-11-28 確認。作業環境から各サイトの本文は読めず、Web 検索の結果の
-要約で確認した。引用前に要確認):
-[SaltMod(waterlog.info)](https://www.waterlog.info/saltmod.htm) /
-[SahysMod(waterlog.info)](https://www.waterlog.info/sahysmod.htm) /
-[SaltMod(Wikipedia)](https://en.wikipedia.org/wiki/SaltMod)・
-[SahysMod(Wikipedia)](https://en.wikipedia.org/wiki/SahysMod) /
-[SALTMOD(ILRI の文書。Wageningen 大の文献庫)](https://edepot.wur.nl/81683)。
-無償の配布は配布元の記述、ライセンスの区分(プロプライエタリのフリーウェア)と 4 つの貯留の
-構成は Wikipedia の記述による。当初は Fortran で書かれ(Oosterbaan と de Lima、ILRI、1990 年)、
-のちに Windows 版になった。ソースの公開は確認できなかった。
+表の出典と確認日、代表的な文献、表から外した補足は[末尾の §4](#4-出典と補足)にまとめた。配布形態の一部は
+一般的な知識や二次情報によるので、引用する前に各公式サイトで確かめること。
 
 ## 2. プロセスカバレッジの比較(ENCflow 現況との対比)
 
@@ -260,7 +174,7 @@ SaltMod・SahysMod の出典(2026-11-28 確認。作業環境から各サイト�
   運ぶ構成である。
 - **塩類集積(SaltMod・SahysMod との対比)**: SaltMod は、灌漑農地の水収支と塩収支を、
   季節単位の貯留(地表・根群域・遷移帯・帯水層)の出入りで数十年追うモデルで、流れの
-  方程式を解かない(§1)。入力を収支の項に絞り、排水・井戸と農家の対応を含めた長期の傾向を
+  方程式を解かない(§4)。入力を収支の項に絞り、排水・井戸と農家の対応を含めた長期の傾向を
   出すことが狙いである。ENCflow は同じ収支(灌漑水が塩を持ち込み、蒸発散が水だけを抜き、
   排水が塩を運び出す)を、地下水の側方流と地表の流れを解く格子の上で、時間の圧縮
   (users_guide の[時間軸](users_guide/time.md))によって数十年分計算する
@@ -355,3 +269,97 @@ SaltMod・SahysMod の出典(2026-11-28 確認。作業環境から各サイト�
   結合(Landlab・pymt・GLOFRIM 型チェーン)へそのまま差し出せる。
   「内製統合 vs 結合枠組み」は二者択一ではなく、前者を後者の部品に
   できる関係になっている(経緯は docs/bmi_plan.md)。
+
+## 4. 出典と補足
+
+§1〜§3 の出典(確認日つき)と代表的な文献、表から外した補足をまとめる。
+
+代表的な文献(一部のモデル): SFINCS は Leijnse ら(2021)、Delft3D 4 は Lesser ら(2004)、OpenLISEM(Hazard 版)は
+Bout ら(2018)、MOST は Titov & Synolakis(1998)、XBeach は Roelvink ら(2009)、SWAN は Booij ら(1999)、
+HISWA は Holthuijsen ら(1989)、SnapWave は Roelvink ら(2025)、HYDRUS-1D は Šimůnek ら(2013)、DeltaRCM は
+Liang ら(2015)、CEM は Ashton ら(2001)と Ashton & Murray(2006)、ROMS は Shchepetkin & McWilliams(2005)。
+
+出典(2026-08-10 確認):
+[RRI](https://www.pwri.go.jp/icharm/research/rri/index.html) /
+[RRI 利用条件](http://www.icharm.pwri.go.jp/research/rri/rri_contract_e.html) /
+[BASEMENT](https://basement.ethz.ch/about.html)
+([v3 論文](https://arxiv.org/pdf/2102.12862)) /
+[Iber](https://iberaula.es/space/54/downloads) /
+[GSSHA](https://en.wikipedia.org/wiki/GSSHA) /
+[Delft3D FM](https://oss.deltares.nl/web/delft3dfm) /
+[TUFLOW Licensing](https://wiki.tuflow.com/index.php?title=TUFLOW_Licensing) /
+[CAESAR-Lisflood](https://sourceforge.net/projects/caesar-lisflood/) /
+[Morpho2DH](https://i-ric.org/en/solvers/morpho2dh/)(2026-08-16 確認。
+ソルバ本体のソース公開は確認できず = iRIC 経由のバイナリ配布) /
+[ParFlow](https://github.com/parflow/parflow)(2026-08-26 確認) /
+[r.avaflow v1 論文](https://gmd.copernicus.org/articles/10/553/2017/)・
+[v4 論文](https://gmd.copernicus.org/articles/18/9879/2025/)
+(2026-08-26 確認) /
+[CSDMS 論文](https://gmd.copernicus.org/articles/15/1413/2022/)
+(2026-08-26 確認)。
+§1 の表の GeoClaw 以降の行(COMCOT〜PISM。下記の 2026-10-29 の追加分を除く)は §2 で言及する
+モデルを網羅する目的で 2026-10-06 に追加したもので、配布形態は一般的な知識によるもの。
+引用前に各公式サイトで要確認。
+
+ネスティングの出典(2026-10-10 確認):
+[JAGURS の分散・ネスト並列化(PAGEOPH 2015)](https://link.springer.com/doi/10.1007/s00024-015-1049-2) /
+[NEOWAVE の非静水圧ネスト(Yamazaki ら、IJNMF 2011。ファイル名は 2010)](https://uaf.edu/cfos/files/publications/kowalik/Yamazaki_et_al_2010-IJNMF-1.pdf) /
+[GeoClaw-Bouss の陰的 AMR(Berger & LeVeque, SISC 2024)](https://faculty.washington.edu/rjl/pubs/mjb-rjl-implicit-2023/index.html) /
+[FUNWAVE-TVD の多格子ネスト(GMD 2022)](https://gmd.copernicus.org/articles/15/5441/2022/) /
+[ネスト Boussinesq(Zhou ら, NHESS 2011)](https://nhess.copernicus.org/articles/11/2677/2011/) /
+[TUFLOW Multiple 2D Domains(Classic M2D と HPC Quadtree)](https://docs.tuflow.com/classic-hpc/manual/2026.0/TwoD2DLinking-2.html) /
+[HEC-RAS 2D(ネスト不可・細密化領域)](https://therassolution.kleinschmidtgroup.com/the-ras-solution-forum/topic/reduce-grid-size-at-area-of-interest) /
+[Delft3D 4 の domain decomposition による細密化(DDM29)](https://www.ddm.org/DD29/proceedings/ID104_pages.pdf) /
+[MIKE 21 Classic の Multiple Grids](https://en.wikipedia.org/wiki/MIKE_21) /
+[ROMS-AGRIF の二方向ネスト(Debreu ら, Ocean Modelling 2012)](https://memsic.ccsd.cnrs.fr/UNIV-GRENOBLE1/hal-00690731)。
+COMCOT・TUNAMI-N2・MOST の接続法は docs/nesting_plan.md §2.1(ソース確認を含む)。
+
+SFINCS の出典: [SFINCS documentation](https://sfincs.readthedocs.io/en/latest/)・
+[GitHub Deltares/SFINCS](https://github.com/Deltares/SFINCS)(2026-10-20 追加。
+作業環境から両サイトに到達できなかったため、内容は Leijnse ら 2021(Coastal
+Engineering)・van Ormondt ら 2025(GMD)の知識によるもの。引用前に要確認)。
+
+2026-10-29 の追加(§2 で言及するモデルを網羅するため): Delft3D 4・MOST・XBeach・SWAN・
+HISWA・SnapWave・CMS・ADCIRC・HYDRUS-1D・DeltaRCM・CEM・ROMS・WRF の行と、iRIC の行の
+Nays2DH。配布形態は同日の Web 検索の結果による(作業環境のネットワークの方針で各サイトの
+本文は読めず、検索結果の要約で確認した。引用前に要確認):
+[SWAN のライセンス](https://swanmodel.sourceforge.io/support/license.htm) /
+[XBeach(CSDMS)](https://csdms.colorado.edu/wiki/Model:XBeach) /
+[HYDRUS(Wikipedia)](https://en.wikipedia.org/wiki/Hydrus_%28software%29)・
+[2009 年版ソース(HydroShare)](https://www.hydroshare.org/resource/d24921ba081d431e80685bf177a0840f/) /
+[pyDeltaRCM(JOSS 2021)](https://doi.org/10.21105/joss.03398) /
+[CEM(CSDMS)](https://csdms.colorado.edu/wiki/Model:CEM)・
+[conda-forge の登録](https://github.com/conda-forge/cem-feedstock) /
+[CMS の許諾](https://cirpwiki.info/wiki/CMS_License) /
+[ADCIRC のソース](https://wiki.adcirc.org/Source_code) /
+[SnapWave(GMD 2025)](https://gmd.copernicus.org/articles/18/9469/2025/) /
+[ComMIT・MOST の免責と再配布の条件](https://nctr.pmel.noaa.gov/license-disclaimer.html) /
+[ROMS のライセンス](https://www.myroms.org/projects/src/wiki/License_ROMS) /
+[WRF(GitHub)](https://github.com/wrf-model/WRF)。
+ライセンスのうち Delft3D 4 の GPLv3・XBeach の LGPL・CEM と pyDeltaRCM の MIT・HYDRUS-1D の
+パブリックドメイン・CROCO の CeCILL-C は二次情報(HPC 施設の案内、CSDMS・conda・PyPI の
+登録、Wikipedia、ソースの冒頭の記述)により、SnapWave のライセンスと HISWA の現在の配布は
+確認できなかった。§2 の研究モデル(Asahi ら 2013、Sklar & Dietrich 2004 など論文で示された
+手法)と一般的な手法(被害関数の後処理、DEM・粒子法の瓦礫追跡)は配布ソフトではないので、
+§1 の表に載せない。
+
+RSR の出典(2026-11-21 確認):
+[iRIC のソルバ紹介](https://i-ric.org/ja/solvers/rri-on-iric/) /
+[解説の RSR の章](https://v4-rri-doc.readthedocs.io/ja/jp/02/06_rsr.html) /
+[ソースと利用条件(GitHub iRICsolvers/v4_RRI)](https://github.com/iRICsolvers/v4_RRI)。
+
+SaltMod・SahysMod の構成: SaltMod は 1 地点の 4 つの貯留(地表・根群域・遷移帯・帯水層)の水と塩の出入りを
+季節単位(1 年を 1〜4 季)で数十年追い、土壌塩分・地下水位・排水量の長期の傾向を予測する。SahysMod はそれを
+多角形の網の地下水モデル(SGMP)と結合した空間版で、多角形どうしの地下水の出入りを解く。どちらも排水・井戸と、
+湛水や塩害に対する農家の対応を扱い、地表の流れは解かない。
+
+SaltMod・SahysMod の出典(2026-11-28 確認。作業環境から各サイトの本文は読めず、Web 検索の結果の
+要約で確認した。引用前に要確認):
+[SaltMod(waterlog.info)](https://www.waterlog.info/saltmod.htm) /
+[SahysMod(waterlog.info)](https://www.waterlog.info/sahysmod.htm) /
+[SaltMod(Wikipedia)](https://en.wikipedia.org/wiki/SaltMod)・
+[SahysMod(Wikipedia)](https://en.wikipedia.org/wiki/SahysMod) /
+[SALTMOD(ILRI の文書。Wageningen 大の文献庫)](https://edepot.wur.nl/81683)。
+無償の配布は配布元の記述、ライセンスの区分(プロプライエタリのフリーウェア)と 4 つの貯留の
+構成は Wikipedia の記述による。当初は Fortran で書かれ(Oosterbaan と de Lima、ILRI、1990 年)、
+のちに Windows 版になった。ソースの公開は確認できなかった。
