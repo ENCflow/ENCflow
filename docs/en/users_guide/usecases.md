@@ -154,8 +154,10 @@ in Part I of the user's guide.
 
 <a id="uc-river-flood"></a>**River flood inundation (fluvial)**
 - Give the terrain and the inflow time series at the upstream end (bc_qin, inflow).
-- Remove depressions from real terrain in preprocessing (utils/rmdepress_river). For discharge oscillations in flat channel
-  reaches, see the [chichibu tutorial](../../../tutorials/chichibu/en/README.md).
+- Remove depressions from real terrain in preprocessing (utils/rmdepress_river). The flat channel reaches left where
+  depressions were filled delay the flood wave and put unnatural wiggles in the discharge, so condition the bed
+  elevation (how, and its effect, in the
+  [chichibu tutorial](../../../tutorials/chichibu/en/README.md#conditioning-the-bed-elevation)).
 
 <a id="uc-rain-on-grid"></a>**Rain-on-grid inundation**
 - Put fn_precip (uniform or distributed) directly on the terrain.

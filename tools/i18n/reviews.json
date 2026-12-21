@@ -58,9 +58,9 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "f1a4742751200400fb8dabdcf3e81b7dac55409f0bbb8a55b6e075bca85dde93",
-      "target_sha256": "abcb7214f70e4803274ee8015a3d22d3d46ccd56adc885a737ddf5d65f277866",
-      "reviewer": "Claude (Claude Code session; rewrote Sec. 3 in both pages with the same items and bullets, checked side by side)",
+      "source_sha256": "ddbb949d29d764cc7df731f9754692a3c260d0502a44b0be47f6a14afc38c1e6",
+      "target_sha256": "436adf55ccc48c8a211bd886e6e73c1935d956d0a8357bc107c12448bda896c9",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -626,9 +626,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "26e71671e9f77743daf469625efd8682ad2f86fda2578d07810fc16269f54777",
-      "target_sha256": "cd225779a7a95838f4ea5fc47d95805c8129382cd102ec1157ef632b8c220a25",
-      "reviewer": "Claude (Claude Code session; only the levee-breach bullet on the lag of the flood tip changed in both files: laboratory scale, 0.7 m and 0.4 m with f_front_velocity = 1 in the breach_forest example, field scale hardly affected, link to front_lag section 5; compared clause by clause and the anchors checked)",
+      "source_sha256": "cc428258e1774f4935394aeab53aab78f60e40270d1615f43c66893090e3cc66",
+      "target_sha256": "677f0795408327c8f14f06e98a8bc9d4471550d5e4954a87a96affc0f1e57d39",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },

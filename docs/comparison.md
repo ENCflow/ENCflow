@@ -15,7 +15,7 @@
 
 | モデル | 開発元 | 費用 | コード | 備考 |
 |---|---|---|---|---|
-| **ENCflow** | (本プロジェクト) | 無償 | 全公開 | 基本方針は policy.md。AI エージェント向け整備を同梱(§3)。CSDMS BMI 2.0 対応 |
+| **ENCflow** | (本プロジェクト) | 無償 | 全公開(Apache-2.0) | 基本方針は policy.md。AI エージェント向け整備を同梱(§3)。CSDMS BMI 2.0 対応 |
 | RRI | ICHARM/土研 | 無償 | 公開(独自条件) | 著作権表示義務・商用は許可制。iRIC 版ソルバも公開 |
 | RSR(RRI on iRIC のオプション) | ICHARM/土研 | 無償 | 公開(RRI と同じ独自条件) | 流域の土砂流出モデル。RRI の水理量で、崩壊・土石流・斜面侵食による土砂・流木の供給と河道の輸送を解く |
 | iRIC (Nays2DFlood・Nays2DH 等) | iRIC 団体 | 無償 | 主要ソルバ公開 | GUI+ソルバ群の基盤 |
@@ -85,7 +85,7 @@
 | プロセス | ENCflow | 同等以上を持つ代表 | 備考 |
 |---|---|---|---|
 | [2D 浅水(力学波)](users_guide/swflow.md) | ○ 八近傍連結コロケート格子(ENC 格子)・適応 RK・運動量保存形の移流 | TELEMAC, Delft3D, HEC-RAS, TUFLOW, Iber, BASEMENT | ENC 格子は独自(Tada, 2026, doi:10.3178/hrl.25-00052)。移流の[設計・検証](advection_design.md)は未公表 |
-| [高潮・津波の遡上(沿岸氾濫)](users_guide/tide.md) | ○ 海域セル(水位を強制)+潮位・水位の時系列+乾湿処理。沖側は f_htype=2 の「解く海」で解ける | TELEMAC, Delft3D, ANUGA, GeoClaw, SFINCS(複合洪水に特化) | 沖側の発生・伝播は外部から水位で受ける(発生から解くなら断層津波の行)。高潮・河川・豪雨の複合災害を単一モデルで扱える |
+| [高潮・津波の遡上(沿岸氾濫)](users_guide/tide.md) | ○ 海域セル(水位を強制)+潮位・水位の時系列+乾湿処理。沖側は f_htype=2 の「解く海」で解ける | TELEMAC, Delft3D, ANUGA, GeoClaw, SFINCS(複合洪水に特化) | 高潮の発生(気圧・風)は解かず、外部から水位で受ける(津波の発生は断層津波の行)。高潮・河川・豪雨の複合災害を単一モデルで扱える |
 | [地滑り津波(陸上崩壊の水域突入・海底地滑り)](users_guide/geomorph.md#動く底層地滑り津波f_bedslide) | △ 動く底層(慣性なし Voellmy・移動海底方式) | GeoClaw+地滑り源, VolcFlow, NHWAVE, r.avaflow | 発生→流下→造波→伝播→遡上を 1 方程式の底層で単一時間発展に収める。慣性は対象外の概算。近地の分散性は非静水圧補正で |
 | [断層津波の発生(海底変位の時刻歴)](users_guide/bedmotion.md) | ○ 規定底面運動(変位の時刻歴を増分で z へ。前処理 utils/fault2disp) | GeoClaw, COMCOT, JAGURS, TUNAMI | 時間依存の変形を増分で与えるため、地震誘発の海底地滑りと同一ランに置ける。短い変位の Kajiura 効果は非静水圧補正で |
 | [非静水圧・分散波(ソリトン分裂・波状段波・孤立波)](users_guide/nonhydrostatic.md) | △ 1 層非静水圧補正(射影法。活性集合・砕波スイッチ) | SWASH, NEOWAVE, FUNWAVE, GeoClaw-Bouss | 専用モデルの精度は競わず、分散性が本質の区間だけ補正する(無効時はゼロ追加)。線形波・孤立波は 1 層理論に 1% 以内 |
@@ -93,18 +93,18 @@
 | [構造物(破堤・ポンプ・カルバート・樋門・分水・ダム操作)](users_guide/structure.md) | ○ | HEC-RAS, TUFLOW, MIKE, SOBEK(SFINCS は薄い壁・堰・排水ポンプ・カルバートまで) | 無償・公開勢では手薄な領域 |
 | [樹木・樹林の抵抗(水害防備林・河道内樹林・海岸林)](users_guide/geoinfo.md#樹木樹林の抵抗) | ○ 層ごとの C_D·a(3 層まで)。水没時は Baptist の式か樹高までの抗力 | Delft3D(trachytope), Nays2DH(樹木の抗力) | Delft3D と同じ水没の式を、家屋群と独立の層で与える。林分の諸元から値を作る手引き付き。倒伏・折損・流木化はない |
 | [降雨流出・遮断・蒸発散](users_guide/forcing.md) | ○ 樹冠・Hamon/Thornthwaite・減率 | RRI, GSSHA, MIKE SHE, SHETRAN | 水理特化勢は持たない(SFINCS は rain-on-grid+浸透(定数・CN・Green-Ampt・Horton)まで。遮断・蒸発散・地下水はない) |
-| [地下水](users_guide/gwflow.md) | ○ 2 層(土層+風化基岩層)+井戸揚水+河床交換能(MODFLOW RIV 相当の上限形・半透水性の河岸の漏水係数形) | MIKE SHE, SHETRAN, GSSHA, ParFlow | 平面 2 次元で 2 層は少数派。河川との交換は河道マスクのセルで表す。河岸貯留を Cooper & Rorabaugh・Hall & Moench の解で検定 |
-| [鉛直不飽和浸透(Richards)](users_guide/vz.md) | △ 少数の共有参照柱で 1 次元 Richards(小杉式)を解き、区画の土層厚で読み出す(谷 2023) | HYDRUS-1D(鉛直 1 次元の専用), MIKE SHE, SHETRAN, ParFlow | セルごとの鉛直格子は持たない(状態は柱数×層数)。出口へ直接排水し、側方の遅れは解かない。地下水(2 層)と同じ場所では併用不可 |
+| [地下水](users_guide/gwflow.md) | ○ 2 層(土層+風化基岩層)+井戸揚水+河床交換能(上限形と、MODFLOW RIV 相当の漏水係数形) | MIKE SHE, SHETRAN, GSSHA, ParFlow | 平面 2 次元で 2 層は少数派。河川との交換は河道マスクのセルで表す。河岸貯留を Cooper & Rorabaugh・Hall & Moench の解で検定 |
+| [鉛直不飽和浸透(Richards)](users_guide/vz.md) | △ 少数の共有参照柱で 1 次元 Richards(小杉式)を解き、区画の土層厚で読み出す(谷 2023) | HYDRUS-1D(鉛直 1 次元の専用), MIKE SHE, SHETRAN, ParFlow | セルごとの鉛直格子は持たない(状態は柱数×層数)。出口へ直接排水し、側方の遅れは解かない。地下水(2 層)・積雪・地形変化などとは併用不可 |
 | [集中型の降雨流出(貯留関数法)](users_guide/sfm.md) | △ 区画ごとのタンク S = K·q^P(木村 1961 の基本形)の流出を出口へ直接移す | 貯留関数法の実務の流出計算(河川計画の洪水流出), HEC-HMS(集中型の各種流出モデル) | 2 価の貯留関数は未実装。K・P は流域ごとの校正量。山地を集中型で、河道と氾濫原を 2D 浅水流で、同じ時間発展で解ける |
 | [海水浸入・淡塩2層](users_guide/salt.md) | △ 鋭利界面(SWI2 同型)+地表塩水層+構造物による塩水の転送+塩水の体積の台帳 | MODFLOW+SWI2/SEAWAT, SUTRA, FEFLOW | 変密度輸送は専用領域で、塩水は体積だけを追う。遡上した塩水くさびの帯水層への浸入や津波浸水後の海水の行方を、地表と同じ計算で追う |
 | [都市排水・管路網](users_guide/gwflow.md#管路連続体層f_gwconduit1list_gwflow_conduit) | △ 管路連続体層(等価被圧連続体・8 方向通水・サーチャージ) | SWMM+2D 結合(TUFLOW, InfoWorks ICM, xpswmm) | 世界標準は地表 2D と管路 1D 網の結合。網を連続体化する独自路線で、制御構造物・幹線支配系は網モデルに譲る |
 | [地下空間の浸水(地下街・地下鉄駅・地下駐車場)](users_guide/structure.md#複数の階をつなぐ地下街地下駐車場) | △ 各階を 1 枚の格子に並べ、階段・斜路の入口を堰でつなぐ。満ちた階への流入は開度ルールで止める | 研究の解析(各階を段落ち式でつなぐ高橋ら 1990・戸田ら 2004、ポンドモデルの井上ら 2002) | 川・下水道・構造物の氾濫と同じ計算の中で地下の各階を解き、階段ごとの流量を台帳に出す。満ちた階の中の圧力流は表さない |
 | [土砂・地形変化(掃流・浮遊・崩壊・土石流)](users_guide/geomorph.md) | ○ MORFAC 付き。崖の崩落と崖錐(f_rockfall)も | GAIA, Delft3D-MOR, BASEMENT, CAESAR-Lisflood, Morpho2DH, RSR | 土石流を流域水文・洪水と同居させる点が異なる(RSR も流域水文と同居させるが、河道は合流点間の区間平均で扱う) |
-| [河口デルタの形成(砂州の分岐・流路の乗り換え)](users_guide/geomorph_applications.md#2-河口デルタ) | ○ 設定の組み合わせのみ(容量給砂+浮遊泥+細粒分の帳簿+勾配補正+安息角+定着) | DeltaRCM(簡約), Delft3D(物理ベース 2D/3D), CAESAR-Lisflood | 砂泥比による扇状と鳥趾状は三者と同じ向き。背水と噴流を解き、潮位・波浪・流域水文と同じ格子で結合できる。浮力プルームは未実装 |
+| [河口デルタの形成(砂州の分岐・流路の乗り換え)](users_guide/geomorph_applications.md#2-河口デルタ) | ○ 設定の組み合わせのみ(容量給砂+浮遊泥+細粒分の帳簿+勾配補正+安息角+定着) | DeltaRCM(簡約), Delft3D(物理ベース 2D/3D), CAESAR-Lisflood | 砂泥比による扇状と鳥趾状は三者と同じ向き。背水と噴流を解き、潮位・波浪・流域水文と同じ格子で結合できる。浮力プルームは対象外 |
 | [蛇行河道の発達(側岸侵食・植生定着・頸部短絡)](users_guide/geomorph.md#掃流砂f_fluvial) | ○ ラスタ上の地形変化の帰結として(河岸線を持たない。平衡二次流) | Nays2DH, Delft3D-MOR, CAESAR-Lisflood, 研究モデル(Asahi ら 2013) | 専用勢は河岸線を追跡するか曲線座標で解く。ENCflow は河岸をセル間の段差として扱い、短絡も地形変化の帰結として現れる |
 | [混合粒径の掃流砂(分級・アーマー化)](users_guide/geomorph.md#混合粒径f_bedmix) | △ 粒径階 2〜8、交換層 1 枚の Hirano 型。修正 Egiazaroff と粒径階ごとの芦田・道上式 | Delft3D-MOR, GAIA, BASEMENT, Nays2DH, CAESAR-Lisflood | 専用勢の多くは多層の層序を持つ。模型実験(examples/joganji_flume)とは変化の大きさが合い、場所と表層の粒度は合わない |
 | [火山流動・雪崩(岩屑なだれ・火砕流・ラハール・流れ型雪崩)](users_guide/geomorph_applications.md#3-火山流動岩屑なだれ火砕流火山泥流) | ○ 等価流体(Voellmy・一定停止応力・曲率項)と走路の連行(速度比例・Hungr の則) | Titan2D, VolcFlow, RAMMS, r.avaflow, LAHARZ | 抵抗則は専用勢と同水準。噴火→流下→堆積→天然ダム→決壊洪水→二次泥流の連鎖を単一計算で追える点が独自。希薄系(サージ・噴煙)は対象外 |
-| [降灰後の降雨泥流(灰層の侵食・泥流化・堆積)](users_guide/geomorph_applications.md#4-ラハール火山泥流) | ○ 降灰厚を土層厚として与えるだけで発生源の指定なし | OpenLISEM(Hazard 版)。FLO-2D・Kanako-2D・LaharFlow・RAMMS は連鎖の一部 | 専用勢は降雨流出か土砂流の流下のどちらかで、他方は入力。同じ格子・時間ループに同居するので泥流が自然に立ち上がる。比較研究の相手は OpenLISEM |
+| [降灰後の降雨泥流(灰層の侵食・泥流化・堆積)](users_guide/geomorph_applications.md#4-ラハール火山泥流) | ○ 降灰厚(土層厚)・浸透能・雨だけを与え、発生源は指定しない | OpenLISEM(Hazard 版)。FLO-2D・Kanako-2D・LaharFlow・RAMMS は連鎖の一部 | 専用勢は降雨流出か土砂流の流下のどちらかで、他方は入力。同じ格子・時間ループに同居するので泥流が自然に立ち上がる。比較研究の相手は OpenLISEM |
 | [溶岩流(湧き出し・停止・固化)](users_guide/lavaflow.md) | ○ 深さ平均 Bingham(等温、または温度 1 変数で冷えて止まる)+固化→地形化 | MOLASSES, Q-LavHA(CA・確率論), MAGFLOW, LavaSIM(温度結合), VolcFlow | 温度モードは温度結合系の簡素な型(殻と内部を分けない)。固化溶岩が地盤になり、同じ計算で降雨・洪水・土砂が新地形を流れる点が独自 |
 | [流木(発生・輸送・堆積)](users_guide/driftwood.md) | △ ラスタ場の概算(材積のオイラー輸送) | iRIC 系の流木モジュール, IberWood(個別剛体追跡), RSR(河道網のオイラー型) | 主流は個別流木追跡で閉塞の幾何まで解く。ENCflow は到達・堆積ポテンシャルの面的評価を洪水・土石流と単一時間発展で扱う |
 | [流木の閉塞(橋・堰堤・カルバートでの集積と堰上げ)](users_guide/driftwood.md#構造物での捕捉と集積fn_dwtrap) | △ 捕捉率を与件とするセルの台帳と多孔質の抵抗。狭い開口はカルバートの流入口の損失 | IberWood(個別剛体追跡) | 掛かるかどうかは解かない。集積が流木の輸送と連成し、堰上げと迂回氾濫を同じ計算で出す。係数は校正値で、実測との照合はまだない |
@@ -116,16 +116,16 @@
 | [沿岸の波浪場(浅水変形・屈折・砕波・防波堤の陰)](users_guide/wavefield.md) | △ 位相平均・代表周期 1 個・方向ビンのエネルギー平衡(非定常・準定常) | XBeach 定常モード, SnapWave(SFINCS と結合), HISWA, SWAN, CMS-Wave | 精度は専用勢と競わず、流域・河川・洪水・津波・土砂と同じ格子・同じ時間発展で動かす。回折と風による発達は持たない |
 | [波による流れ(セットアップ・沿岸流・戻り流れ)](users_guide/wavefield.md#流れへの作用wf_flow) | △ 放射応力(波+ローラー)、GLM の Stokes 輸送、波・流れの底面摩擦、砕波による混合 | XBeach, Delft3D-FLOW+WAVE, SFINCS+SnapWave, ADCIRC+SWAN | XBeach の定常モードと同じ式の系統を浅水流の運動方程式に足す。Bowen のセットアップと沿岸方向の運動量の釣り合いで検定(test/wfcurrent) |
 | [流れによる波の変化(ドップラー効果・流れによる屈折・阻止)](users_guide/wavefield.md#流れによる波の変化f_wf_current) | △ 方向ビンごとのドップラーの分散関係と作用量の平衡、阻止(阻止点の反射はない) | XBeach(wci), SWAN, HISWA, Delft3D-WAVE | 河川・潮流・津波・沿岸流の流れをそのまま波に効かせ、波と流れを双方向に連成する。河口の噴流による波の阻止を表す(test/wfdoppler) |
-| [波による漂砂(攪拌・沿岸漂砂・浜の侵食と回復)](users_guide/wavefield.md#土砂への作用f_wfsed) | △ 波・流れのせん断による攪拌と、平均流と波の非対称による輸送。遡上は解かない | XBeach, Delft3D(FLOW+WAVE+MOR), MIKE 21 ST, CMS | 流域・河川の土砂供給と同じ計算に、波による沿岸と岸沖の輸送を加える。直線海岸の沿岸漂砂は CERC と同じ桁(test/wfsed) |
-| [波浪による沿岸漂砂(汀線の平滑化・砂嘴・弧状デルタ)](users_guide/geomorph.md#波浪による沿岸漂砂fn_wave) | △ 波を解かず汀線帯の CERC 型概算(f_wave_longshore。沖波の H₀・T・方向が与件) | Delft3D-MOR+WAVE(SWAN), XBeach, CEM(一線汀線モデル) | 一線汀線モデルと同じ CERC 則を 2 次元の地形変化の上で動かす点が独自(examples/delta の波浪ケース)。波の伝播は上の行の波浪場で扱う |
+| [波による漂砂(攪拌・沿岸漂砂・浜の侵食と回復)](users_guide/wavefield.md#土砂への作用f_wfsed) | △ 波・流れのせん断による攪拌と、平均流と波の非対称による輸送。遡上域は経験式(f_wfswash) | XBeach, Delft3D(FLOW+WAVE+MOR), MIKE 21 ST, CMS | 流域・河川の土砂供給と同じ計算に、波による沿岸と岸沖の輸送を加える。直線海岸の沿岸漂砂は CERC と同じ桁(test/wfsed) |
+| [波浪による沿岸漂砂(汀線の平滑化・砂嘴・弧状デルタ)](users_guide/geomorph.md#波浪による沿岸漂砂fn_wave) | △ 波を解かず汀線帯の CERC 型概算(fn_wave。沖波の H₀・T・方向が与件) | Delft3D-MOR+WAVE(SWAN), XBeach, CEM(一線汀線モデル) | 一線汀線モデルと同じ CERC 則を 2 次元の地形変化の上で動かす点が独自(examples/delta の波浪ケース)。波の伝播は上の行の波浪場で扱う |
 | [長期地形変動](users_guide/geomorph.md#長期地形発達f_wthr--f_uplift) | ○ 風化・隆起・周期強制・石灰岩の溶食(化学的削剥+吸込穴の集中項 = ドリーネ) | CAESAR-Lisflood, Landlab, Badlands, FastScape | 実水理駆動では CAESAR-Lisflood と並び、他はプロセス則の LEM。溶食はカルスト水文と同じ計算の概算で、洞窟網の幾何は対象外 |
 | [山地渓流の岩盤下刻と斜面の土層供給](users_guide/geomorph.md#流水による岩盤下刻f_rockinc) | ○ 剥離(超過せん断応力)と礫の研磨、可動層の被覆、深さ依存クリープ、土石流の岩盤侵食。礫は 1 粒径 | Landlab(SPACE ほか), 研究モデル(Sklar & Dietrich 2004 ほか) | LEM の多くは stream power で流れを解かない。底面せん断と掃流砂の容量で道具と被覆を結ぶ。数セル幅の水路で流れが格子幅に集まる点は課題 |
-| [ネスティング(多段格子)](users_guide/nest.md) | ○ 静的ネスト(任意の深さ・任意の整数比)。非静水圧の φ と追加の場(土砂・水質・地下貯留等)も交換 | 津波の多く(COMCOT・JAGURS・GeoClaw ほか), MIKE 21 Classic, ROMS, WRF | 洪水の公開勢は非構造・四分木で細密化しネストを持たない。分散波まで接続するのは JAGURS・NEOWAVE・GeoClaw-Bouss・FUNWAVE(§3) |
+| [ネスティング(多段格子)](users_guide/nest.md) | ○ 静的ネスト(任意の深さ・任意の整数比)。非静水圧の φ と追加の場(浮遊砂・水質・地下貯留等)も交換 | 津波の多く(COMCOT・JAGURS・GeoClaw ほか), MIKE 21 Classic, ROMS, WRF | 洪水の公開勢は非構造・四分木で細密化しネストを持たない。分散波まで接続するのは JAGURS・NEOWAVE・GeoClaw-Bouss・FUNWAVE(§3) |
 | [並列化](users_guide/parallel.md) | ○ OpenMP+MPI。ランク数によらずビット再現 | TELEMAC, Delft3D(MPI。ビット再現は保証せず), SFINCS(OpenMP+GPU/OpenACC) | 決定的リダクションが差別化点 |
-| [リスタート厳密性](users_guide/restart.md) | ○ モジュール私有 save 契約 | 商用勢は概ね対応 | 公開勢で徹底例は少ない |
+| [リスタート厳密性](users_guide/restart.md) | ○ モジュール私有 save 契約 | 商用勢は概ね対応 | 公開勢で徹底例は少ない。非静水圧の一部の履歴など、一致しない組み合わせは章に明記 |
 
-プロセス名は users_guide の該当章へのリンク。各行の定式・検証値・実装時期の詳細は各章と developer.md の該当 §
-にある(本表には書かない)。
+プロセス名はユーザーガイドの該当する章・節へのリンク。表には要点だけを書き、定式・検証・実装時期の詳細は各章と
+developer.md の該当 §、位置づけの補足は §3、出典は §4 にある。
 
 ## 3. ポジショニング所見
 
@@ -166,8 +166,9 @@ ENCflow の位置づけを、全体の位置(3.1)、個別のモデルとの対�
     になる。ENCflow は 1 つのコードと 1 つの時間発展の中で統合するので、結合の作業なしにプロセスを足せる。その代わり、
     各プロセスは概算の水準にとどめる。2 つの路線は補い合う。
   - BMI での接続: ENCflow 自身が BMI 2.0 の component として振る舞える(bmi-tester に合格。bmi/)。統合したプロセスの連
-    鎖を 1 つの component として、CSDMS 側の結合(Landlab・pymt・GLOFRIM 型のチェーン)へそのまま差し出せる。
-    内製の統合と結合の枠組みは二者択一ではなく、前者を後者の部品にできる(経緯は docs/bmi_plan.md)。
+    鎖を 1 つの component として、CSDMS 側の結合(Landlab・pymt・GLOFRIM 型のチェーン)へ差し出せる。ただし Python から
+    使える共有ライブラリは逐次版だけで、Landlab と結合した例と pymt の component 化はまだない。内製の統合と結合の
+    枠組みは二者択一ではなく、前者を後者の部品にできる(経緯と今後の計画は docs/bmi_plan.md)。
 
 ### 3.2 個別のモデルとの対比
 
@@ -181,8 +182,8 @@ ENCflow の位置づけを、全体の位置(3.1)、個別のモデルとの対�
   - ENCflow: 移流項を含む力学波を既定にして、山地の急な河道まで扱う。流域水文から土砂・地形変化までを同じ計算に載せ
     る。急な実地形では、移流項を省いた計算は河道の粗度と解像度に強く左右され、粗度によっては洪水波が段波になる
     (examples/chichibu_flood)。
-  - ENCflow にないもの: 四分木格子・サブグリッド地形・GPU。ラスタ純化の方針(policy.md の方針 2)の下でどこまで取り込む
-    かは中期の検討事項で、局所の細密化は静的ネスト(§2)で代える。
+  - ENCflow にないもの: 四分木格子・サブグリッド地形・GPU。局所の細密化は、直交格子のラスタという方針(policy.md の
+    方針 2)のまま、静的ネスト(§2)で行う。
   - 入門: 力学波・局所慣性・拡散波・運動波の違いの初歩は、
     [浅水方程式と力学波・拡散波・運動波](users_guide/shallow_water.md)にある。
 - **DeltaRCM(河口デルタ)**: 様式の探索と多数の実現の統計には簡約モデルの DeltaRCM が、流れの力学が効く問題には ENCflow
@@ -194,7 +195,7 @@ ENCflow の位置づけを、全体の位置(3.1)、個別のモデルとの対�
     う。中身は三層で、流れは力学的な部分が明らかに大きく、土砂はほかの物理ベースの 2 次元モデル
     (Delft3D・CAESAR-Lisflood)と同じ階層の経験式、定着は現象論的である。利点は、流れの力学が効く問題(背水・噴流・流量
     の変動との結合・ほかの過程との同居)と、係数をほかの条件へ移しやすいことにある。
-  - 限界: 計算は桁で重い。dx 2.5 m・地形の時間 4000 h で、4 スレッドで 7 時間かかる。
+  - 限界: 計算は桁で重い。格子間隔 5 m・地形の時間 4000 h で、4 スレッドで 1.5〜3.5 時間かかる(examples/delta)。
 - **OpenLISEM・RSR(降雨流出と土砂流の同居)**: 降雨流出と土砂流を一続きに解くモデルは少なく、ENCflow のほかは
   OpenLISEM(Hazard 版)にほぼ限られる。
   - ENCflow: 降灰後の降雨泥流(examples/ashfall_lahar)では、流出の計算が侵食を駆動し、侵食が流れの性質(濃度・抵抗)
@@ -208,16 +209,18 @@ ENCflow の位置づけを、全体の位置(3.1)、個別のモデルとの対�
   - 共通点: 灌漑農地の水と塩の収支を数十年追う。灌漑水が塩を持ち込み、蒸発散が水だけを抜き、排水が塩を運び出す。
   - SaltMod: 季節単位の貯留(地表・根群域・遷移帯・帯水層)の出入りで収支を追い、流れの方程式は解かない(構成は §4)。
     入力を収支の項に絞り、排水・井戸と農家の対応を含めた長期の傾向を出すことを狙う。
-  - ENCflow: 同じ収支を、地下水の側方流と地表の流れを解く格子の上で、時間の圧縮([時間軸](users_guide/time.md))
-    によって数十年分計算する(examples/irrigation_salt)。排水路からの距離による土の塩の違いのような、面的な分布を出せ
-    る。出口のない湖の縮小・塩の析出・水位が戻るときの溶解(examples/terminal_lake)も、同じ仕組みで扱う。
+  - ENCflow: 同じ収支を、地下水の側方流と地表の流れを解く格子の上で、時間の圧縮
+    ([時刻の管理](users_guide/time.md#時間の圧縮長期の水塩収支の計算))によって数十年分計算する
+    (examples/irrigation_salt)。排水路からの距離による土の塩の違いのような、面的な分布を出せる。出口のない湖の縮小・
+    塩の析出・水位が戻るときの溶解(examples/terminal_lake)も、同じ仕組みで扱う。
   - 限界: 根のある浅い所と深い地下水を分けないので、地表近くへの塩の集まりは表せない。作物と農家の応答も持たない。
 - **ネスティング(多段格子)**: ENCflow は、ラスタ純化を保ったまま静的ネストで局所を細かくし、浅水の h・u
   だけでなく浮遊砂・水質・流木・瓦礫・塩水・地下貯留まで、同じ帯と置換で交換する。この点が独自である。
   - 津波のモデル: 入れ子の格子が標準の装備である(COMCOT・TUNAMI・MOST・JAGURS・NEOWAVE、GeoClaw の AMR)。分散波
     (非静水圧・Boussinesq)まで界面でつなぐのは、JAGURS・NEOWAVE・GeoClaw-Bouss・FUNWAVE-TVD に限られる(文献と接続のし
     かたは §4)。ENCflow は、子の帯を親の φ の既知セルにする方式(NEOWAVE 型)で、この少数派に入る。比 1:1 の自己ネスト
-    で、子の内部が親と 2e-13 m で一致することを確かめている(test/nest_identity)。
+    で、子の内部が親と、静水圧ではビット単位で一致し、非静水圧でも差が 1e-13 m の桁にとどまることを確かめている
+    (test/nest_identity)。
   - 洪水・河川のモデル: 公開モデルは非構造格子・四分木・非一様格子で局所を細かくするので、ネストを持たない
     (TELEMAC・Delft3D FM・HEC-RAS・TUFLOW HPC Quadtree・LISFLOOD-FP 8.1)。構造格子の時代には MIKE 21 Classic(Multiple
     Grids)・TUFLOW Classic(M2D)・Delft3D 4(domain decomposition)が入れ子や多領域に対応していたが、どれも後継は非構造格
@@ -237,20 +240,24 @@ ENCflow の位置づけを、全体の位置(3.1)、個別のモデルとの対�
   - ENCflow: ノート PC での教育の利用から、ベクトル機・スパコンまでを 1 つのソースで動かす。この間口は、TUFLOW
     のデモ版の制限や、GUI を前提にした商用の製品と対照的である。
 - **導入のしやすさ(独習できること)**: 利用者向けの整備を同梱し、導入のコストの比較でも公開モデルの上位に入る。
+  - 始め方: インストールなしにブラウザだけで試せる Colab のノートブックと、Windows で Unix がはじめての人向けの手引き
+    (WSL)がある。ビルドに要るのは Fortran のコンパイラと make だけで、回線が遅ければ本体と文書だけを先に取り出せる
+    (部分取得の get.sh)。
   - 文書: 全機能を章ごとに説明するユーザーガイドと全パラメータの索引、全機能の注釈付きの namelist の見本
     (examples/List_samples)がある。
-  - 教材: 実行して学ぶチュートリアルを同梱する。最小例の wave と実地形の chichibu は、実データの落とし穴(窪地の除去、
-    平坦な区間による流量の振動)から ParaView での 3 次元の可視化までを扱う。bmi は、ほかのプログラムとの連携のため
-    に、Python から BMI で ENCflow を操る。
+  - 教材: 実行して学ぶチュートリアルを同梱する。最小例の wave で実行と設定の基本を、実地形の chichibu で実データの準備
+    (窪地除去と河床の高さの調整)から計測・遮断と浸透・流域の出口の境界条件・ParaView での 3 次元の可視化までを学ぶ。
+    続きの例題 examples/chichibu_flood では、同じ流域で設定を変えたときの洪水の違いを読み解く。bmi は、ほかの
+    プログラムとの連携のために、Python から BMI で ENCflow を操る。
   - 前後処理: utils/ に道具を同梱する(窪地の除去 rmdepress_river、集水域の計算 calc_catchmentarea、土地利用からマスク
     を作る lu2mask、VTK への変換 out2vtk など)。
   - 言語: 利用者向けの文書は日英のミラー(docs/en/、tutorials・test・examples の en/ など)がそろっている。
     英語で読めないのは開発者向けの文書(developer.md など)だけで、基本方針の policy.md には英訳がある。
 - **AI エージェント指向**: AI エージェントが ENCflow を操作し、自分の作業を検証できるように整えてある。
-  - 整備: 入出力はすべてテキストで、GUI に依存しない。「現象 → 機能 → パラメータ」を機械的に引ける文書(用途集・全パラ
-    メータ索引・注釈付きの見本)と、リポジトリに同梱したエージェント向けの整備(開発規約 CLAUDE.md、ケースを作る定型の手
-    順 /make-case、利用者向けの docs/ai_guide.md。日英)を持つ。ビット再現と回帰の基準は、エージェントが自分の作業を検
-    証するループの土台でもある。
+  - 整備: 設定と既定の入出力はテキストで(GeoTIFF・bil も選べる)、GUI に依存しない。「現象 → 機能 → パラメータ」を
+    機械的に引ける文書(用途集・全パラメータ索引・注釈付きの見本)と、リポジトリに同梱したエージェント向けの整備
+    (開発規約 CLAUDE.md、ケースを作る定型の手順 /make-case、利用者向けの docs/ai_guide.md。日英)を持つ。
+    ビット再現と回帰の基準は、エージェントが自分の作業を検証するループの土台でもある。
   - 実証: ENCflow 自体の開発と検証の多くを、AI エージェントとの協働で行っている。
   - ほかのモデル: GUI を前提にしたモデルとコードを公開しないモデルは、エージェントが構造的に操作しにくい。
     公開モデルでも、リポジトリの水準でエージェント向けの整備を持つ例は今のところ見当たらない。この差は、
@@ -298,7 +305,8 @@ Liang ら(2015)、CEM は Ashton ら(2001)と Ashton & Murray(2006)、ROMS は S
 [Delft3D 4 の domain decomposition による細密化(DDM29)](https://www.ddm.org/DD29/proceedings/ID104_pages.pdf) /
 [MIKE 21 Classic の Multiple Grids](https://en.wikipedia.org/wiki/MIKE_21) /
 [ROMS-AGRIF の二方向ネスト(Debreu ら, Ocean Modelling 2012)](https://memsic.ccsd.cnrs.fr/UNIV-GRENOBLE1/hal-00690731)。
-COMCOT・TUNAMI-N2・MOST の接続法は docs/nesting_plan.md §2.1(ソース確認を含む)。
+COMCOT・TUNAMI-N2・MOST の接続法は docs/nesting_plan.md §2.1 にある(COMCOT はソースで確かめた。TUNAMI-N2 は
+接続式の細部が未確認)。
 
 分散波を界面でつなぐ 4 つのモデル(§3.2 のネスティング)の文献と接続のしかた: JAGURS は Baba ら(2015)。NEOWAVE は
 Yamazaki ら(2011)で、非静水圧の圧力に Dirichlet 条件を与える。GeoClaw-Bouss は Berger & LeVeque(2024)で、SGN 方程式を
