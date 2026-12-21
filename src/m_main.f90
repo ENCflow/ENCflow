@@ -120,8 +120,9 @@ module m_main
     real, allocatable :: exth(:,:)      ! ステージング場 (m。帯形状)
     ! BMI 外部状態(hg, swe)のステージング(§76。S 区分 = データ同化型の
     ! 置換。h と同じ一回適用で、所有モジュールの calc の前に適用する。
-    ! 受理は所有モデルが置換に整合できるときのみ: hg は鉛直モデルが
-    ! Green-Ampt でないとき(m_gwflow_can_replace_hg)、swe は常時)
+    ! 受理は所有モデルが置換に整合できるときのみ: hg は鉛直モデルが hg 以外に
+    ! 私有の状態を持たないとき(m_gwflow_can_replace_hg。今のモデルはすべて)、
+    ! swe は常時)
     logical :: exthg_fresh = .false.    ! 未適用の hg があるか
     real, allocatable :: exthg(:,:)     ! ステージング場 (m。帯形状)
     logical :: extswe_fresh = .false.   ! 未適用の swe があるか
@@ -879,7 +880,8 @@ end subroutine
 !     一回適用。
 !   - 'hg':  地下貯留(層1)の置換(§76 の S 区分。h と同じ意味論)。
 !     存在(gwflow 有効)かつ鉛直モデルが置換に整合できるとき
-!     (m_gwflow_can_replace_hg: Green-Ampt 以外)のみ受理。一回適用、
+!     (m_gwflow_can_replace_hg: hg 以外に私有の状態を持たないモデル。
+!     バケツ・Green-Ampt・鉛直なしのすべて。§76.2)のみ受理。一回適用、
 !     陸セルのみ、適用後ハロ交換。
 !   - 'swe': 積雪水量の置換(同上。fn_snow 有効時のみ存在)。一回適用、
 !     陸セルのみ。
@@ -943,8 +945,9 @@ subroutine m_main_set_value(name, src, ierr)
     call par_scatter_cell(src, enc%exth)
     enc%exth_fresh = .true.
   case ('hg')
-    ! S 区分(§76): 所有モデルが置換に整合できるときのみ(Green-Ampt は
-    ! 累積浸透の私有状態と不整合になるため拒否)。判定材料は全ランク同一
+    ! S 区分(§76): 所有モデルが置換に整合できるときのみ(hg 以外に私有の
+    ! 状態を持つ鉛直モデルは拒否する。今のモデルはすべて受理。§76.2)。
+    ! 判定材料は全ランク同一
     if (.not. m_gwflow_can_replace_hg(enc%gw)) then
       ierr = 2
       return

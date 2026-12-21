@@ -232,7 +232,7 @@ tells whether a variable exists.
 
 | CSDMS Standard Name | Quantity | Units | Exists when | set |
 | --- | --- | --- | --- | --- |
-| `soil_water__leq-depth` | subsurface storage (layer 1, column-equivalent) | m | fn_gwflow (groundwater module enabled) | Allowed (**replacement**) when the vertical model is the bucket or none (lateral only); rejected with Green-Ampt, whose private cumulative infiltration would become inconsistent |
+| `soil_water__leq-depth` | subsurface storage (layer 1, column-equivalent) | m | fn_gwflow (groundwater module enabled) | Allowed (**replacement**) with any vertical model: the bucket, Green-Ampt or none (lateral only). Green-Ampt takes the cumulative infiltration to be this storage itself, so the replaced value sets the infiltration capacity of the next step |
 | `snowpack__liquid-equivalent_depth` | snow water equivalent | m | fn_snow | Allowed (**replacement**) |
 | `soil__thickness` | soil thickness | m | a feature that uses it (lateral / Green-Ampt groundwater, geomorph) | No (get only) |
 | `surface_water_sediment~suspended__volume-per-area` | suspended sediment (volume per unit area) | m | suspended-sediment transport of geomorph | No (get only) |

@@ -31,11 +31,11 @@
     {
       "source": "bmi/README.md",
       "target": "bmi/README.en.md",
-      "source_sha256": "a349256e39af2de47186540e2817f5d186c51a6c66de183f7c5d7c8c3f16c346",
-      "target_sha256": "b7a3757aeff5ccaf139859ed3f1c6c2d015cf4b047dcc4d1494783f3c4a651ff",
-      "reviewer": "Claude (Claude Code session; only the figure links changed, from .png to .svg or .webp, in both files; each changed line was checked against the previously reviewed version)",
+      "source_sha256": "28edb0615967459a87456180475485c1a66e1a15fb4126bbebdb023b3e8b9e1b",
+      "target_sha256": "f6e03328448c4a06faee2530e443c3efcca502b57a45e022bbab6a833688aed9",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-15"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/ai_guide.md",
@@ -5666,29 +5666,29 @@
     {
       "source": "test/bmi_vars/README.md",
       "target": "test/bmi_vars/en/README.md",
-      "source_sha256": "398fad36c600e0077cca1261c9b2d88d229cb1d72acbf3a4334c8375f1164779",
-      "target_sha256": "b72d79bf2fb65b573b441a902ef4d51b3badbca17794e8dfb2deb9a22b7e3b7c",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "d68e00a827eec2e0e37570da38ffe5cd95106de634860741b35a77ddb4d19ce4",
+      "target_sha256": "e96e225f3c33f1325049892a62f6028ce00dffea808e526ec3f0283990584e9e",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/bmi_vars/figs/result.webp",
       "target": "test/bmi_vars/en/figs/result.webp",
-      "source_sha256": "8a142af74fac4d295290f5c8a3e3dd08c67d4143238b2ddc37fa83674106d40c",
-      "target_sha256": "1765fb5aa08c1c72b1527787a9f3e1a62fadc56f5e69f277cedc085bad9c01c4",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "d81d43235690e3f25a90162b1c4b4a3f00e0f3aef993ed2c9f849c85f7759c1d",
+      "target_sha256": "6bf274a01da944ef6345668f570c38dfc8f526bbf40921d01ed0f0f0a461868a",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same serial results of test/bmi_vars, viewed side by side: same panels, plotted data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/bmi_vars/figs/setup.webp",
       "target": "test/bmi_vars/en/figs/setup.webp",
-      "source_sha256": "1b78e71ab69f6cda0d4b37f0432a961ac79ec0897f5a4bdcb8d427ec94f04c9a",
-      "target_sha256": "c2580e83046f85c5a87aa845ea5b857b3a25e94bb01ebe459f101ce2be7a6da4",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "8726ffacb6e292e7083595b88b83c4b25fa83461004b89b12ab29e81dadfff95",
+      "target_sha256": "84ec88175b613ead46465624797b1f33a8671f5a70b17f2a303a7c3baac737e4",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same serial results of test/bmi_vars, viewed side by side: same panels, plotted data, values and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/brink/README.md",

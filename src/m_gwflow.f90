@@ -138,15 +138,16 @@ contains
 !----------------------------------------------------------------------
 ! hg(層1の貯留)の外部置換(BMI set_value。developer.md §76 の S 区分)を
 ! 受理できるか。条件 = 置換後に不整合が残らないこと = 鉛直モデルが hg 以外に
-! 私有の状態を持たないこと。バケツ(私有状態なし)と鉛直モデルなし(側方
-! のみ。水頭は毎ステップ hg から導く)は可、Green-Ampt は累積浸透を私有に
-! 持つため不可。層2(hg2)・管路層(hgc)は別のプールで hg の置換に関与しない
+! 私有の状態を持たないこと。今の鉛直モデルはどれも満たす: バケツは私有の状態を
+! 持たず、Green-Ampt は累積浸透深 F を hg そのものとする(F ≡ hg の閉包。
+! m_gwflow_greenampt の冒頭)ので、置換した hg が次のステップの浸透能に
+! そのまま効く。鉛直モデルなし(側方のみ)も水頭を毎ステップ hg から導く。
+! hg 以外に私有の状態を持つ鉛直モデルを足すときは、ここでそのモデルを拒否する
+! (§76.2)。層2(hg2)・管路層(hgc)は別のプールで hg の置換に関与しない
 !----------------------------------------------------------------------
 logical function m_gwflow_can_replace_hg(gw)
   type(t_gwflow), intent(in) :: gw
-  m_gwflow_can_replace_hg = .false.
-  if (.not. gw%enabled) return
-  m_gwflow_can_replace_hg = .not. allocated(gw%vert%ga)
+  m_gwflow_can_replace_hg = gw%enabled
 end function
 
 

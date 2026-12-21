@@ -520,7 +520,8 @@ E5d の遅れの原因は 2 つある。
 | 3.8 流量測線は水の流量だけ | 残る | — |
 
 §3.8 の別件(Green-Ampt は私有の累積浸透を持つか)は、持たない。t_greenampt の成分は K_sv・ψf・Δθ だけで、
-累積浸透は s%hg そのものである(m_gwflow_greenampt のヘッダが正しい)。m_gwflow_can_replace_hg の注は古い。
+累積浸透は s%hg そのものである(m_gwflow_greenampt のヘッダが正しい)。これに合わせて、m_gwflow_can_replace_hg の注と
+BMI での Green-Ampt の hg の set の拒否を直した(developer.md §76.2。set を受理する)。
 
 ### 11.3 既設の堤体の越流(§8 の E5b)の再計算
 
