@@ -121,7 +121,7 @@
 | [水害防備林・河道内樹林の抵抗](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗) | [floodplain_forest](../../examples/floodplain_forest/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
 | [遊水地・調節池の効果](#uc-retention) | [地理情報](geoinfo.md)+[河道](channel.md)+[構造物](structure.md) | [retention_basin](../../examples/retention_basin/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md) |
 | [ダムの洪水調節・過去の出水の再現](#uc-dam-control) | [構造物](structure.md) | [test/damops](../../test/damops/README.md) |
-| [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)) | [debris_dam](../../examples/debris_dam/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/dambreak](../../test/dambreak/README.md) |
+| [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)) | [debris_dam](../../examples/debris_dam/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/dambreak](../../test/dambreak/README.md)<br>[test/dryfront](../../test/dryfront/README.md) |
 | [天然ダムの決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
 | [河川堤防の破堤氾濫](#uc-levee-breach) | [河道](channel.md)、または[規定底面運動](bedmotion.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[breach_forest](../../examples/breach_forest/README.md) |
 | [市街地を襲う氾濫](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[underground_mall](../../examples/underground_mall/README.md)<br>[breach_forest](../../examples/breach_forest/README.md) |

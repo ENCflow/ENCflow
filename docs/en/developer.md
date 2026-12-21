@@ -5,6 +5,6 @@
 
 ## 0. Project policy (moved to docs/policy.md)
 
-The project policy (the purposes of development and the 13 policies) is in
+The project policy (the purposes of development and the 14 policies) is in
 [docs/en/policy.md](policy.md) (English mirror of docs/policy.md). A citation
 "developer.md §0" or "§0 policy N" refers to policy N in that document.

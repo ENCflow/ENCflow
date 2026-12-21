@@ -67,11 +67,11 @@
     {
       "source": "docs/developer.md",
       "target": "docs/en/developer.md",
-      "source_sha256": "d898612b8e72f1de8f6f72b2ee63dc28596fddd5309fc2f9d5c2f1ff8a66564e",
-      "target_sha256": "f09b608807b4e4590f09d7ad0b1b623512ebdec13b7505d5a51c91997ac7d71e",
-      "reviewer": "Claude (Claude Code session; section-scoped review of §0, now a pointer to docs/policy.md after developer.md became the index of the per-section files; both files compared)",
+      "source_sha256": "006ebd2fb013a7762af420785a0d9f1a8af31dd976ac5c8d432cd13f405f0827",
+      "target_sha256": "23bde95b9a618d43dcc398fffd236404d119bbdc1750279ac68b809da9dd220f",
+      "reviewer": "Claude (Claude Code session; section-scoped review of §0: the count of policies 13 -> 14 changed in both files; compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-22",
+      "reviewed_on": "2026-12-21",
       "source_section": "## 0."
     },
     {
@@ -104,29 +104,29 @@
     {
       "source": "docs/policy.md",
       "target": "docs/en/policy.md",
-      "source_sha256": "98bb23eed8a32b64673456389108db52be493c0d7758f29fdb65b71029e6a04d",
-      "target_sha256": "226c5ae17909621175cf2dfe5920209db7f5bbe99a5b5f99d83824f11e3fce0e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "8a4adc6fc7e899a2a2c8d503e0e94994560ca4be9729d7ae79dba882c0f98ad0",
+      "target_sha256": "ba9ee38b2e79b36e8a80f3ad13254e0e22ee47f16d786dd6bce4190c109f6082",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "360769438f7d330c0e495e781f6cf2d3de8e50ffc1aaa7bbb0d8084135df7a5c",
-      "target_sha256": "cb42ebaa388d517094cc69be93633934daeb676ef1e84cab11eafec930bb86bf",
-      "reviewer": "Claude (Claude Code session; only a row for the new explanation page users_guide/vegetation.md added to the table of chapters and explanations in both files; the changed lines compared)",
+      "source_sha256": "9a1dc7ed3390709836b032054fa3f2ccd90f2ceaf00cd179a7e0d496f07a8e2b",
+      "target_sha256": "e191363922868245d444c9a02ffb6bc511571a0cd65d81d6c16b31c7e2a28991",
+      "reviewer": "Claude (Claude Code session; the link to the new page front_lag added at the same place of the shallow-water row in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "5fe33a8cadb5a69718ace9875738356084261e6baeffd836910d47f4e41cdf25",
-      "target_sha256": "fb0d8b8f387b29bc44e25aa94b7de3a6468a3a88fab8d5d3f8ca319c9b6f13a9",
-      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §188) compared between the two files: same content, values and links, text translated)",
+      "source_sha256": "2a95b7fd06add24325428b4ce3a1f506eb77b8c007cf4b575254dcf258d6876f",
+      "target_sha256": "db59c3aa6ac5665e39e1a14c6d9fc0e09c4c2a10d7dfc83584bb4182c09910c2",
+      "reviewer": "Claude (Claude Code session; one explanation row added in both files for the new page front_lag, and the count of explanations 12 -> 13; the two rows compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -284,20 +284,20 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "8953bd15a59767afa72f4301e4f24539d1c18005d74ddc01f65630511c0c080c",
-      "target_sha256": "65f74b5f945fe106f15718c81136c1fc86ec06a82134acc5756a42ea282a3657",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "e679cc42e4f610dc0a20241540848ef3e5d8d4cd62347bbf5fb2d6b1e68190ae",
+      "target_sha256": "260995cbb5054ba9282a4bd67c93414b659cc14ca0f4b60c00bc9f8c0bd2e145",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "2e352febd6c48a3f67e81c4edc40119e8b6942e2f3cc48181a1c1d896921ac86",
-      "target_sha256": "e7c2374cc3102ba0ab06a0694860523de0f251dc372daa4a15ee215c8eb1eba5",
-      "reviewer": "Claude (Claude Code session; merging main into the vegetation-drag branch: checked by script that both files are the exact union of the two sides' recorded changes, and that main's added rows and notes sit in the same places in both languages)",
+      "source_sha256": "b0663a3c99ab455f44365b495795aa8b170fdaeed175a75abf349cc43039610e",
+      "target_sha256": "2320e9ef4e0a3344c577886b91c1191e99b609edc9bb684c04da2dd7bff0374a",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -316,6 +316,15 @@
       "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-17"
+    },
+    {
+      "source": "docs/users_guide/front_lag.md",
+      "target": "docs/en/users_guide/front_lag.md",
+      "source_sha256": "bbc87d02dfdd5e5ab42dd8f328a0db6bec01f7e1521644fa772e73790a65a42b",
+      "target_sha256": "c30da5539d06c74221d42179ff70689146c3e999e14e210b823873a72ef2ab73",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/geoinfo.md",
@@ -473,9 +482,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "1efb10ca7ce005b36b7c1a39f54c55269ffe038b9d933fda0890329904624231",
-      "target_sha256": "c3e42e5b9c0819067f8a638ab44811f5d6efe3869f04b4489db28d4ce75536bc",
-      "reviewer": "Claude (Claude Code session; merging main into the vegetation-drag branch: checked by script that both files are the exact union of the two sides' recorded changes, and that main's added rows and notes sit in the same places in both languages)",
+      "source_sha256": "b74404117e7f86b0fca32c707df21b11a7c4140104c91e0d63d034e4bee25a22",
+      "target_sha256": "844692b752b1b3024480dd65a1eef801a73317ca15dd9feecdc829db882d3a39",
+      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §194); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -545,11 +554,11 @@
     {
       "source": "docs/users_guide/shallow_water.md",
       "target": "docs/en/users_guide/shallow_water.md",
-      "source_sha256": "60ba9973e2b13b9d37081960e9f9869971420b2ca7adb4c3bd178ef623c21110",
-      "target_sha256": "0f8c6e0c31d22aeeb649d85d93d8b3666abab897b9a9269dfac1ba16157e278f",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "14dd29399b604605e8bed69013c564f4c9a3d4b48184ec77eda446216b25886f",
+      "target_sha256": "752b08a878620506adbf52c19534cf7c131bcb8b9948ba7fb48465eb4d20faf7",
+      "reviewer": "Claude (Claude Code session; one bullet pointing to the new page front_lag added to both files; compared sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/steep_slope.md",
@@ -572,11 +581,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "b99fe14f73f486b34e70e1c7cb1b12286f8d6c09867552487f4f8adc9ab6fec0",
-      "target_sha256": "92dd94dbb57ecb261b608d03d390130671c8a4109c06bcd8072cc511fec812d4",
-      "reviewer": "Claude (Claude Code session; checked the non-hydrostatic summary (breaking, restrictions, cost) and the margin/visc parameter rows against the Japanese source)",
+      "source_sha256": "34c44793e048311f3392666f913032e60a3210babdb6aee57ce869948bd06b64",
+      "target_sha256": "6b6e25cc0a1a13a6cdc825dccd1fd2843b89259a504060e39e88106248f4d176",
+      "reviewer": "Claude (Claude Code session; an entry in the list of explanations and a link in the f_front_velocity row added to both files for the new page front_lag; links and anchors checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -617,9 +626,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "9d5149d964a3d20ed91adf9d466fc4cd7e626a970380531b4b47c4350a3b2fdd",
-      "target_sha256": "36d55dcf44fb75df1622e8938d7b3626dd7bc982c91cc75964aee87db9ca6f3f",
-      "reviewer": "Claude (Claude Code session; merging main into the vegetation-drag branch: checked by script that both files are the exact union of the two sides' recorded changes, and that main's added rows and notes sit in the same places in both languages)",
+      "source_sha256": "e6b2a2969927020cf3ac49a8cadcbcdc0730294ff17ef26a1a57da89295310ee",
+      "target_sha256": "6b2292fb74e85263dc5239b4b8de252d086266b6e6be97c43600b93d9899c2eb",
+      "reviewer": "Claude (Claude Code session; both files changed together for test/dryfront (developer.md §194); the changed row of the dam-break table compared side by side: the same link to test/dryfront added after test/dambreak in both)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -743,11 +752,11 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "586bd5a5a721c1a15c67a240e98628c3ab380292e47ec97060dbab58a94cc6ff",
-      "target_sha256": "e1e9e513670d423785f1268419e68cb3169e2857c49abffc4452a4c72a14cf46",
-      "reviewer": "Claude (Claude Code session; comment of f_time_center only; values, identifiers and commented-out state unchanged)",
+      "source_sha256": "1eb80c1d7a57409eb156fda0dd245e93d5f0d307e14328b3993f9fd2d57416cb",
+      "target_sha256": "8a5c8064e4ded57b234003a32b795ee08a0d2ce1cb3e954f6da7588af1232e1a",
+      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-06"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "examples/List_samples/list_evap.txt",
@@ -5729,11 +5738,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "532ba74565d39ce7137ec6a1fb31b788b63d60173a8ac8f82277d004cdc9dd01",
-      "target_sha256": "638eb8ea5ce111e76a0bbc81ef612554827c695efe4f74827ee3f127a1e65332",
-      "reviewer": "Claude (Claude Code session; merging main into the groundwater branch: both files are the exact union of the two sides' recorded changes (main added the vegdrag row, this branch changed the damops row), in the same places in both languages)",
+      "source_sha256": "b390a20f492fc5bac926e420b9ab0b43b9a712cbacdfb851bc2369c3ba38b0e9",
+      "target_sha256": "5102b059321ab952347ccb112d2436a5e65761c9ffb340fe42ef3abbace7fd74",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/avalanche/README.md",
@@ -7039,6 +7048,42 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/dryfront/README.md",
+      "target": "test/dryfront/en/README.md",
+      "source_sha256": "1956fd4a8920f20b428fcf501fda49bc174444d53819ec6b21c7b602b4e0e187",
+      "target_sha256": "63b64e546be1d6a55e07a1712938ee02fec0e08acd1dfbbce7e39e831be1cd14",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
+    },
+    {
+      "source": "test/dryfront/figs/circle.webp",
+      "target": "test/dryfront/en/figs/circle.webp",
+      "source_sha256": "b1261e93c2c6d164c9fbce8038d2956609eec48d4d8a88efbcaf63ddddefae58",
+      "target_sha256": "43051578c868314208c8703724da5e56ebc35fd552a078398ab794e8886ba0e3",
+      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "test/dryfront/figs/result.svg",
+      "target": "test/dryfront/en/figs/result.svg",
+      "source_sha256": "5da057c55c60f984cc06a5cf9e82fff05ecee3572326d3ae90a44ef2da606e2d",
+      "target_sha256": "048641f611ef923dd9035a05fbb7bb9428ceadcf6512784af3ea7c5f2193b24d",
+      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "test/dryfront/figs/setup.svg",
+      "target": "test/dryfront/en/figs/setup.svg",
+      "source_sha256": "31f12b3cad0f374c6e6d13f1b8060934a3c67e9334252cd97dbef99ff6e7a6e7",
+      "target_sha256": "effda923e88dd0d57ebdedea65de4cd315c3a2a6da60a99892a3b8808343dbc7",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same results and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/evapdry/README.md",

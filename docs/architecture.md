@@ -386,7 +386,7 @@ boundary_h と m_gwflow_pump が同じ記録場の列 6 へ積む(wq.csv の out
 
 | 知りたいこと | 見る場所 |
 |---|---|
-| 基本方針(開発目的と 13 箇条) | docs/policy.md |
+| 基本方針(開発目的と 14 箇条) | docs/policy.md |
 | 設計判断の理由・経緯・実バグ | docs/developer.md(目次)→ docs/developer/NNN.md(§N の本文) |
 | 変更時の検証手順・禁止事項 | CLAUDE.md |
 | 未完了の作業・中期の道標 | docs/handoff.md(目次)→ docs/handoff/<番号>.md |
