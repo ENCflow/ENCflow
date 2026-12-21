@@ -139,8 +139,9 @@
 
 <a id="uc-river-flood"></a>**河川洪水の氾濫(外水)**
 - 地形と、上流端の流入の時系列(bc_qin・inflow)を与える。
-- 実地形は前処理で窪地を除く(utils/rmdepress_river)。平坦な河道区間の流量の振動の対策は
-  [秩父のチュートリアル](../../tutorials/chichibu/README.md)にある。
+- 実地形は前処理で窪地を除く(utils/rmdepress_river)。窪地を埋めた跡の平坦な河道区間は洪水の波を遅らせ、流量に
+  不自然な揺れを出すので、河床の高さを整える(整え方と効果は
+  [秩父のチュートリアル](../../tutorials/chichibu/README.md#河床の高さを整える))。
 
 <a id="uc-rain-on-grid"></a>**降雨をそのまま載せる氾濫(rain-on-grid)**
 - fn_precip(一様・分布)を地形に直接載せる。
