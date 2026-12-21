@@ -1,0 +1,39 @@
+!======================================================================
+! filldep 構成 river: 窪地充填 f_fill_depres = 1 で、海のない内陸の川が格子の端から出ていく場合
+!   (developer.md §179)。60 列 × 9 行、Δx = 10 m。5 行目の川(河道マスク)が東へ 1/100 で下り、両岸は
+!   川より 2 m 高い。川の穴(深さ 1 m)は下流の隣のセルの高さまで(水深 0.9 m)、北岸のくぼみ(深さ 1.5 m)は
+!   縁の最も低いセルの高さまで満たされる。make_input.py がこの設定から派生の設定を書く(転置した格子、
+!   河道だけの充填 2・3、排水口に届かない川)
+!   入力は make_input.py が data_filldep/ に書く
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 0.5                  ! 時間刻み (s)
+  t0 = 0
+  tt = 600                  ! 計算終了時刻 (s) = 10 分
+  dt_disp = 600             ! 画面表示の間隔 (s)
+  dt_file = 600             ! 分布出力の間隔 (s)(開始時と終了時)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  dir_data = 'data_filldep'
+  dir_result = 'result_river'
+  f_output_mode = 2         ! bil(float32)
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_check_cfl = 1
+/
+&list_initial
+  f_htype = 0
+  h0 = 0.0 
+  f_fill_depres = 1         ! 窪地の充填: 海を除く有効なセルすべて
+/
+&list_geoinfo
+  nx = 60
+  ny = 9
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'river_z.txt'      ! 地盤高 (m)
+  fn_rw = 'river_rw.txt'    ! 河道マスク(5 行目)
+  f_rntype = 0
+  rn0 = 0.03
+/

@@ -383,11 +383,11 @@
     {
       "source": "docs/users_guide/initial.md",
       "target": "docs/en/users_guide/initial.md",
-      "source_sha256": "e89fcd7d9fa05795ceab3b26f774aaaa66c4edeaa5a1c62f416a00bafee76cc1",
-      "target_sha256": "61e5e0db1626f0c92c9e6069686b855bb3e3ea89e1cd12c4cbffaa845ea8ca73",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "18db54a423b563c799342da9ed9bfc55d68137b4c5fad020fd590a617e7c7d2c",
+      "target_sha256": "42edd21a51abb5912f55601f76d2455091dda82b6a74002708ef14435f12b394",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/io.md",
@@ -788,11 +788,11 @@
     {
       "source": "examples/List_samples/list_initial.txt",
       "target": "examples/List_samples/en/list_initial.txt",
-      "source_sha256": "5605b4270e766de784b46c63e39be15e4aa1fd362774a54c240fad92e2ab9e7e",
-      "target_sha256": "1db2948dd4cda250ee3f0436b60128e5de3318acc236c401754225b0f85cf1af",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "ced678e3b4135ff517f230cf4222c5c484544c728c4c4e0d61ee0ad0fe595525",
+      "target_sha256": "0eab76844379d3afc829238206d4bd86ba4648f801eb51218e4c361fc17254da",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/List_samples/list_intercept.txt",
@@ -5171,11 +5171,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "d4bb61baf1c6a95b60d63ca953199058e772f11e47fcb10a9e868a1c67faa782",
-      "target_sha256": "38cd6cd80d7c1c8050265d12effa1cfa77621712dc4194fc59122cb183a93028",
+      "source_sha256": "79ae82277402fe39fc20b42949b5a5c40076811193f0878b54085783db1a1507",
+      "target_sha256": "763ea2f4ac6611dac0c4a1bde831df7a4525fe3428f4aba741fe8e7ffc0a7cbe",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/avalanche/README.md",
@@ -6517,6 +6517,42 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/filldep/README.md",
+      "target": "test/filldep/en/README.md",
+      "source_sha256": "e167d655b4690c581b55cabec52b338679021fef02099fcd7bd792c8eb3188c5",
+      "target_sha256": "64cd5da90e1aaf5189453d1efe864a47bd579ca5f8f7f96638c6cb586b62bf1a",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
+    },
+    {
+      "source": "test/filldep/figs/basin.webp",
+      "target": "test/filldep/en/figs/basin.webp",
+      "source_sha256": "69f6ae34235b24e4d8fa4bf2200959e5da75c24732c2bf5610ce7cf7b1fd2359",
+      "target_sha256": "d53189b01f347ee4c676138304f0b45b9a721b4c4a55cf711f460b99aa6d3b55",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
+    },
+    {
+      "source": "test/filldep/figs/river.svg",
+      "target": "test/filldep/en/figs/river.svg",
+      "source_sha256": "083a70ff494f2ef53f52cb2815c9c7418d56b4c93ab612d7324e88197ef005c2",
+      "target_sha256": "7757a77ce56c08da3e7469afb324071afe1f510a02d80546f86a7f89065cf7d2",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
+    },
+    {
+      "source": "test/filldep/figs/setup.webp",
+      "target": "test/filldep/en/figs/setup.webp",
+      "source_sha256": "b0d9eed4f106db41866cabe0ef7c9dfba2c79ba89d52f16585f5a92299e6efbf",
+      "target_sha256": "2e9dba0c42f2d0d9c130e4afce0c735b44916f9d5ebbb47336e049bb3cde3206",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/fixation/README.md",

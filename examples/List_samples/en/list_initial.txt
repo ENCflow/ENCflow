@@ -51,8 +51,12 @@
   !  3: after filling only channel cells, convert that water into ground
   !     elevation (fill with terrain. When you do not want the initial
   !     water volume in the water budget)
-  !  2 and 3 require the channel mask fn_rw. Depressions that can drain
-  !  to the sea are not filled
+  !  The water level is the spill level (the highest ground on the path
+  !  down to an outlet). Outlets are cells next to the grid edge, the
+  !  outside of the computation (domain mask 0) or the sea; a depression
+  !  touching them fills up to the ground of the touching cell. 2 and 3
+  !  require the channel mask fn_rw, and the run stops at the start if a
+  !  channel cell cannot reach an outlet
   !f_fill_depres = 0
 
   ! Identifier of a user routine that modifies the initial field (for
