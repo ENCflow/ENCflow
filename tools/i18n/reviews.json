@@ -1562,11 +1562,11 @@
     {
       "source": "examples/catchment_metal/README.md",
       "target": "examples/catchment_metal/en/README.md",
-      "source_sha256": "15d7ee286105b1277c827039cc1578896c9022de4b16d6d52473e65cd2e5b9b9",
-      "target_sha256": "184b838c956b3bbed2b2c0d5093df922e42aa60135d28cf1d8bce9d161dbec86",
+      "source_sha256": "665668fccfbb43c646302f55a204034311cac28745b2975b9dfc403b4439fffd",
+      "target_sha256": "fda480357fbe5b06cbdde4aca39e34cdd361a5048c9d87a827041e536bd6f9c2",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/catchment_metal/figs/mechanism.png",
@@ -1589,74 +1589,74 @@
     {
       "source": "examples/catchment_metal/figs/step1.png",
       "target": "examples/catchment_metal/en/figs/step1.png",
-      "source_sha256": "ddf35729e045a82d847567486ea88322cda2fb5f9176403680a8a7756a3a065d",
-      "target_sha256": "8bde0cd0ca0724913983dd751fc0c2a28e8be017bf7574d508c9d8a4f38b76a9",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "24032290eaa16062f4de6c391483f13bcafb850d13bda18e7be34b72409e7c17",
+      "target_sha256": "e8eca8bb550246fa771fd0abf1b2748f1481ca9a2be779157aaf15d782a35e0f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/catchment_metal/figs/step2.png",
       "target": "examples/catchment_metal/en/figs/step2.png",
-      "source_sha256": "a9af8a2f610e2e1f18cb36a7100235bb03fa00daf298939bfdde9822177baf75",
-      "target_sha256": "00238796e8dc2ab0a8a8dbd34ed9fe706fa84635c8f88712b9581726bc64ee50",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "ec4ce3c20554a7fb7a7e3c73fc600ef5225cc1d82688cb870a02efb148104f11",
+      "target_sha256": "5d8ba665fb8c14850de8c61954c20704ecd31555845bbaabe14da587f35eb1fc",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/catchment_metal/figs/step3.png",
       "target": "examples/catchment_metal/en/figs/step3.png",
-      "source_sha256": "e23d2168916e09259751015676428d7b919909cf1c5209ac021e10ed96178e8d",
-      "target_sha256": "ca569b589e57be74035f234309f81efc0298e0837a1b02fdad3c0f1e783a3a1c",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "d248ca13ced33330dee8f2ba2ac779228bb3451fa406574bec7971a6ad87c6a1",
+      "target_sha256": "00d1308f591715d8a5f9a709d697b1c7420bc4873b4e1cb13211a903f643dde2",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/catchment_metal/figs/step4.png",
       "target": "examples/catchment_metal/en/figs/step4.png",
-      "source_sha256": "e2c9b0c89b100f7be51ff469cfeccdf57647912963d720bdcb1f12c1ca14f9a7",
-      "target_sha256": "d43015a7d5f93952196aa318cdcf331deb1681ec5c275e500e080ee013f83411",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "f99e44c9da465fa4b1ebe57f49bec998280c5a3890aededfd46644eacf5723f2",
+      "target_sha256": "8ede12f659db1e89a3e40e9c6b449bdedfde4dac8fdba96f4b0512928d972b8a",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/catchment_metal/figs/step5.png",
       "target": "examples/catchment_metal/en/figs/step5.png",
-      "source_sha256": "4c28425bc8522904aaa0d1bff59200b462b7a491bcec6aeed26d1e9618dc4462",
-      "target_sha256": "4aef94b26bf94b9f019dec6217b518bff4faae7ffa916dccd60dffb97493adcc",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "645003340619578ee68c7dbc32fc5a96089b38b52ebbef22f248dbbadeb7d2e9",
+      "target_sha256": "f713629db73bed60fe37b5613947d96549ebe46677dd66b5185b314bed3f647c",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/catchment_metal/figs/step6.png",
       "target": "examples/catchment_metal/en/figs/step6.png",
-      "source_sha256": "8c67f5b674459ad0cc0388b022e776ec0b5f8a2f16e5a890afe348f09c64fe69",
-      "target_sha256": "8176ba02dbd3feb4e09e5c6f5791a0fb44a6daf11a0eaa40bd4a653e47c78024",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "40818cec066075477ab0f2f3f97962c5d2a2f829752faca4555a6eec6c298506",
+      "target_sha256": "877884d0d030eb8eec1e68308384f2b4f9e20c08e54a7cac5c3769f266a3555f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/catchment_metal/figs/step6b.png",
       "target": "examples/catchment_metal/en/figs/step6b.png",
-      "source_sha256": "5495ff9b031251fb5f1ab092d884ca2c3999c9ff5b2a75d391c8bd849ca47dea",
-      "target_sha256": "453e3a27fc98465c6328c2e70827a73697720297328bc04fb0cbc5ed42909b38",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "08e8b48d83cd227805f03e858c65a582514b6fc5cd58ac3833fe87bf1ef51fcd",
+      "target_sha256": "7ce566894a7b2dea9e293a7f35d0eaf73e49739ad9d703e0dc627e1821df8cef",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/catchment_metal/figs/summary.png",
       "target": "examples/catchment_metal/en/figs/summary.png",
-      "source_sha256": "5d0afcaed733ce248f35ec3263981849e00aed27e46433bb7de79e307f45738b",
-      "target_sha256": "57c3f991f2a4ebbf55f37055b3066911354366fcaee0c515295440ec5922d075",
-      "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
+      "source_sha256": "e511701c586b7877039a110fcc094cdc79a222b3f94de5b4b8830226387e9bc0",
+      "target_sha256": "881aa39a92a62ea643c7931321fed065cc765510382493d38c599a48880af0a3",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-11-23"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/chichibu_flood/README.md",
