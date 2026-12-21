@@ -28,7 +28,7 @@ gone, deleting the whole directory restores your system exactly.
 6. [Configuration reference (make.inc)](#6-configuration-reference-makeinc)
 7. [Troubleshooting](#7-troubleshooting)
 8. [Checking for and installing updates](#8-checking-for-and-installing-updates)
-- [Uninstalling](#uninstalling)
+9. [Uninstalling](#9-uninstalling)
 
 ## 1. Up and running in 5 minutes
 
@@ -694,7 +694,12 @@ Your own cases do not get in the way of updates when you make them outside the r
 directory that git does not track; [3.4](#34-run-your-computations-anywhere)). Git does not track the results in
 `result/` either, so they normally do not get in the way.
 
-## Uninstalling
+## 9. Uninstalling
 
 Just delete the repository directory. ENCflow installs nothing on
 your system.
+
+The tools you installed in Sec. 1.1, 2 and 4 (gfortran, gnuplot, ParaView, MPI and so on) are separate from ENCflow,
+so they remain after you delete the directory. If nothing else uses them, you can remove them with the package
+manager you installed them with (`sudo apt remove name` on Ubuntu, `brew uninstall name` on macOS). git and make are
+often used by other software too, so it is safest to keep them.

@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "ecc79bc35ec4cb7188c969fde05d144301b6b5c33d75b5e84ed54aa5bc9f805a",
-      "target_sha256": "ceb9eafb5cf9aa2867e65efe17cd60569f814b977374470b924fe84df2d2a8ce",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts of the chapter 1 restructure, apt update, make -j4 and the troubleshooting entry)",
+      "source_sha256": "dce2e70a97355b53e4c4ce065fe8c8cfb3ecb58047552d4443868ec6a84e9247",
+      "target_sha256": "d0d442cf3f595e2ef8d828aab1211ac569039be325693b81d4465577cf80cc42",
+      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts of chapter 9, Uninstalling, and its contents line)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
