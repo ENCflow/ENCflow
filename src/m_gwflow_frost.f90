@@ -123,7 +123,7 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 凍結指数の更新と低減係数の供給(鉛直浸透モデルより前に呼ぶこと =
-! m_gwflow_calc の実行順序が結合仕様)。meteo_temp_set は collective
+! m_gwflow_calc_vert の実行順序が結合仕様)。meteo_temp_set は collective
 !----------------------------------------------------------------------
 subroutine gwflow_frost_calc(fro, p, g, s, mt, dts)
   type(t_frost), intent(inout) :: fro

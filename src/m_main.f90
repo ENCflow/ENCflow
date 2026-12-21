@@ -15,7 +15,8 @@ module m_main
   use m_record, only : t_record, m_record_init, m_record_dispose, m_record_probe, m_record_flux, m_record_summary
   use m_geomorph, only : t_geomorph, m_geomorph_init, m_geomorph_calc, m_geomorph_dispose
   use m_gwflow, only : t_gwflow, m_gwflow_init, m_gwflow_check_meteo, &
-                       m_gwflow_calc, m_gwflow_dispose, m_gwflow_can_replace_hg
+                       m_gwflow_calc_vert, m_gwflow_calc_lat, &
+                       m_gwflow_dispose, m_gwflow_can_replace_hg
   use m_evap, only : t_evap, m_evap_init, m_evap_calc, m_evap_record, m_evap_dispose
   use m_meteo, only : t_meteo, m_meteo_init, m_meteo_dispose
   use m_wq, only : t_wq, m_wq_init, m_wq_calc, m_wq_derive, m_wq_record, m_wq_dispose
@@ -1425,7 +1426,7 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
   call m_paddy_calc(pd, p, g, s)
 
   ! 湖水位の地下水頭強制(dam_gw 指定の湖沼のみ。gwflow と同周期で
-  ! m_gwflow_calc の直前に湖面セルの hg を規定し、交換量を湖の貯留と
+  ! m_gwflow_calc_vert の直前に湖面セルの hg を規定し、交換量を湖の貯留と
   ! やり取りする。未指定なら実質 no-op。§22 第3弾)
   if (gw%enabled .and. gw%lat_enabled) then
     if (mod(it, gw%idt_gwflow) == 0) then
@@ -1433,8 +1434,10 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
     end if
   end if
 
-  ! 地下水を計算(fn_gwflow 未指定なら no-op。流れ→水収支→地形の順)
-  call m_gwflow_calc(gw, p, g, s, mt, it)
+  ! 地下水を計算(fn_gwflow 未指定なら no-op。流れ→水収支→地形の順)。
+  ! 鉛直(セル内の浸透)→ 側方(近傍結合・湧出・層2・管路・揚水)の順
+  call m_gwflow_calc_vert(gw, p, g, s, mt, it)
+  call m_gwflow_calc_lat(gw, p, g, s, it)
 
   ! 淡塩2層を適用(fn_salt 未指定なら no-op。地表重力流・地下塩水 zone・
   ! 海側境界。合計 h/hg の確定後に塩水層厚を追随させる。§47)

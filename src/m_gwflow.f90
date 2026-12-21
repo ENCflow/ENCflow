@@ -56,7 +56,8 @@ module m_gwflow
   public :: t_gwflow
   public :: m_gwflow_init
   public :: m_gwflow_check_meteo
-  public :: m_gwflow_calc
+  public :: m_gwflow_calc_vert
+  public :: m_gwflow_calc_lat
   public :: m_gwflow_dispose
   public :: m_gwflow_can_replace_hg
 
@@ -415,10 +416,12 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 地下水を計算する(run_main から毎ステップ呼ばれる)
-!   冒頭の return 判定は全ランクで同一(collective 安全)
+! 地下水を計算する: 鉛直(セル内)の段(run_step から毎ステップ呼ばれる)
+!   凍土の係数の更新 → 鉛直浸透モデル(s%h から s%hg へ。浸透量を s%fxg に記録)。
+!   側方(近傍結合)の段 m_gwflow_calc_lat と対で、m_main が鉛直 → 側方の順に呼ぶ
+!   (この実行順序が結合仕様)。冒頭の return 判定は全ランクで同一(collective 安全)
 !----------------------------------------------------------------------
-subroutine m_gwflow_calc(gw, p, g, s, mt, it)
+subroutine m_gwflow_calc_vert(gw, p, g, s, mt, it)
   type(t_gwflow), intent(inout) :: gw
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
@@ -430,9 +433,25 @@ subroutine m_gwflow_calc(gw, p, g, s, mt, it)
   if (mod(it, gw%idt_gwflow) /= 0) return
   ! 凍土(s%frofac の更新)は鉛直浸透モデルより前(実行順序が結合仕様)
   if (gw%frost_enabled) call gwflow_frost_calc(gw%frost, p, g, s, mt, gw%dts)
-  ! 鉛直(セル内)→ 側方(近傍結合)の順。側方 calc の冒頭で
-  ! s%hg, s%h のハロを交換する(m_gwflow_lateral ヘッダ参照)
   if (associated(gw%calc)) call gw%calc(gw%vert, p, g, s, it, gw%dts)
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 地下水を計算する: 側方(近傍結合)の段(run_step から毎ステップ、鉛直の段の後に呼ばれる)
+!   層1の側方流・湧出 → 風化基岩層 → 管路連続体層 → 井戸揚水。側方 calc の冒頭で
+!   s%hg, s%h のハロを交換する(m_gwflow_lateral ヘッダ参照)。
+!   冒頭の return 判定は全ランクで同一(collective 安全)
+!----------------------------------------------------------------------
+subroutine m_gwflow_calc_lat(gw, p, g, s, it)
+  type(t_gwflow), intent(inout) :: gw
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(inout) :: s
+  integer, intent(in) :: it
+
+  if (.not. gw%enabled) return
+  if (mod(it, gw%idt_gwflow) /= 0) return
   if (gw%lat_enabled) call gwflow_lateral_calc(gw%lat, gw%lay1, p, g, s, it, gw%dts)
   ! 風化基岩層(層1→2 の鉛直浸透と層2内の側方流動。加算的)
   if (gw%l2_enabled) call gwflow_layer2_calc(gw%l2, gw%lat, p, g, s, it, gw%dts)
