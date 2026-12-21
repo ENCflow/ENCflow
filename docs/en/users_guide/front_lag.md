@@ -250,6 +250,11 @@ difference in the results as it is.
   scale, the results hardly change from the default.
 - Compute floods over dry ground and run-up with the default dynamic wave (`f_govequation = 0`), whose front is closer
   to theory than that of the equations that drop the advection term.
+- With the default `f_front_velocity = 0`, neither 4 neighbours without the diagonal edges (`p_diagratio = 0`) nor a
+  lower threshold depth of movement `dd` removes the lag (the computation of §2; estimates). With 4 neighbours the
+  front is at 2.23 m with a time step of 0.002 s and at 2.06 m with 0.0005 s. Lowering `dd` to 1e-5 m moves the
+  front (the position of a depth of 1e-5 m) to 1.86 m, but the theoretical position at the same depth also moves, to
+  2.77 m, so the ratio to the theory stays at two thirds.
 
 ### Why the default is 0
 
