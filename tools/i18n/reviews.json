@@ -284,18 +284,18 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "8953bd15a59767afa72f4301e4f24539d1c18005d74ddc01f65630511c0c080c",
-      "target_sha256": "65f74b5f945fe106f15718c81136c1fc86ec06a82134acc5756a42ea282a3657",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "ad66d8d988e4c53d10000875025bcfbb493614630cec275ebedba302dbc501b6",
+      "target_sha256": "5558166799abacdd386c00c277138a50bdd0b445d2e8fe978f94bacc5278825e",
+      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-20"
     },
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "57a08320107f41a1e830fc5ad882a66849b9daa20948f13d469dec0ab19eb86d",
-      "target_sha256": "fa9dae17939088395885634f5c1e43cc79e46e44eeb6347b2163c875a3822d1e",
-      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §192); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
+      "source_sha256": "db2326a7a0e690dd1f84a9809d9215f80c669145fc0411a3b45ba621d84ac810",
+      "target_sha256": "d143f9dedf41c454e0ef130b6e6735b3ee1f7a003b0c7280afd03897a36e6dba",
+      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session: the 4-neighbour front lag at smaller time steps, developer.md 192.11; whole pair checked earlier in this session)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -572,9 +572,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "c9572baf536b62e56c2c31de04fb8855a07643e4bf157b57be67f98723ca6fba",
-      "target_sha256": "c82788d8b25b561d45c4dd58b41618e9f6e05191e81f8dbc556019dbfbc9c05f",
-      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §192); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
+      "source_sha256": "f0cd3c6ddacfc210c9eec8f499c3d2d59e29e0e54aaf12bd232992739dea6ee7",
+      "target_sha256": "c8b3bbae7a974a4b6c25df6115dd48d94c792d9a1cbfa8644f14996b33c3a4e9",
+      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -743,9 +743,9 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "29ca8872e0d8db81c631bbc5c9bce208876b1560ba06e0badff4affde1a68fe5",
-      "target_sha256": "0e3b2aa2c3d155056ef4c06adf5da911d1fe525bcce60c1749325bba02faecbe",
-      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §192); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
+      "source_sha256": "1eb80c1d7a57409eb156fda0dd245e93d5f0d307e14328b3993f9fd2d57416cb",
+      "target_sha256": "8a5c8064e4ded57b234003a32b795ee08a0d2ce1cb3e954f6da7588af1232e1a",
+      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -7043,27 +7043,27 @@
     {
       "source": "test/dryfront/README.md",
       "target": "test/dryfront/en/README.md",
-      "source_sha256": "0c14a78d7daa176adbeaa9eda729bc2c2f91747e3b3a21c107e946923dc1c828",
-      "target_sha256": "405ba75dbaa90d8cb77e458eba8553c565a332ec5e8f0c36d24cfbc465070e7e",
-      "reviewer": "Claude (Claude Code session; new English mirror written from the Japanese master in the same session; checked section by section: same headings, tables, formulas, figures, footnotes and numbers (counted by script), text translated)",
+      "source_sha256": "a68c0e40a94ecc09ce58d1f7b6f6b63d3af79582439439dd545cc008ca64c468",
+      "target_sha256": "4095f67c4b8dec50a43f8c470199f19db36aa415514591013bf2978524abbcf1",
+      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/dryfront/figs/circle.webp",
       "target": "test/dryfront/en/figs/circle.webp",
-      "source_sha256": "719183d999fcef7f7971b821d91c2747121c97eb8779133f390dca6eb649d588",
-      "target_sha256": "ab647765c32dcadb16daa62e8ba53189ac3f8cf4b9967b47c03d0f0a909ff93a",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same results and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "b1261e93c2c6d164c9fbce8038d2956609eec48d4d8a88efbcaf63ddddefae58",
+      "target_sha256": "43051578c868314208c8703724da5e56ebc35fd552a078398ab794e8886ba0e3",
+      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
     {
       "source": "test/dryfront/figs/result.svg",
       "target": "test/dryfront/en/figs/result.svg",
-      "source_sha256": "2f530b38807f9441545be0a397f8fb98fcb6e5db8c1faa5d0bc07ced23bd4e0a",
-      "target_sha256": "ce0ba5f2a15e83489fdc9c06394fa1b16a9a60902c68ebaa7c980a1d67b38fe7",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the case's Fig.py (python3 Fig.py / python3 Fig.py en) from the same results and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "5da057c55c60f984cc06a5cf9e82fff05ecee3572326d3ae90a44ef2da606e2d",
+      "target_sha256": "048641f611ef923dd9035a05fbb7bb9428ceadcf6512784af3ea7c5f2193b24d",
+      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },

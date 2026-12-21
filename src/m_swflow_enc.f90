@@ -99,8 +99,9 @@ module m_swflow_enc
     integer :: f_adaptive_runge != 1           ! 適応的ルンゲクッタ
     integer :: f_time_center = 0              ! 時間中心 (0: なし, 1: 移流項と連続式のエッジ水深を半ステップ先の値に
                                             !   する。§166)
-    integer :: f_front_velocity = 0           ! 乾いた床へ進む前縁のエッジの流速 (0: 従来, 1: 前ステップのエッジ流速と
-                                            !   移流項の代わりに、濡れた側のセルの流速の射影を使う。calc_kth_momentum。§192)
+    integer :: f_front_velocity = 0           ! 乾いた床へ進む前縁のエッジの流速 (0: 従来, 1: 濡れた側のセルの水が乾いた
+                                            !   側へ進んでいるとき、前ステップのエッジ流速と移流項の代わりに、濡れた
+                                            !   側のセルの流速の射影を使う。calc_kth_momentum。§192)
     integer :: f_friction_fastmath != 0        ! 摩擦項計算の高速化
     type(t_ffactor) :: ff                     ! 摩擦項の係数 1/h^(4/3) の状態(べき指数と表。m_ffactor。init が設定)
     integer :: f_advection_scheme             ! 移流項のスキーム (1: セル中心勾配 v1,
@@ -1196,7 +1197,10 @@ subroutine m_swflow_enc_init(p, g, b, s)
                     "and edge depths)")
   end select
   ! 乾いた床へ進む前縁のエッジの流速(§192)。運動量保存形の移流項の、前縁のエッジの検査体積の扱いを置き換えるもの
-  ! なので、スキーム 2・3 と、移流項のある基礎式(f_govequation = 0)でだけ受ける
+  ! なので、スキーム 2・3 と、移流項のある基礎式(f_govequation = 0)でだけ受ける。以前の版の再現用の頭打ち 2
+  ! (濡れた受け手のエッジ水深もエッジ自身の流速の速度水頭で頭打ちする)と組むと、乾いた岸を持つ急な河道で下流の
+  ! 流量が脈打つ(濡れる岸のセルも増える。test/cascade の c2。仕組みは調べていない。§192.9)ので受けない
+  ! (opt%f_dry_head_cap は上で設定済み。4 は 3 になる)
   opt%f_front_velocity = list%f_front_velocity
   select case (opt%f_front_velocity)
     case (0)      ! ほかのエッジと同じ(既定)
@@ -1208,8 +1212,13 @@ subroutine m_swflow_enc_init(p, g, b, s)
         call par_stop("list_enc: f_front_velocity = 1 requires the dynamic wave equation " // &
                       "(f_govequation = 0)")
       end if
-      call par_info("swflow_enc: f_front_velocity = 1 (edges with one dry side start from the wet " // &
-                    "cell velocity, without the advective term)")
+      if (opt%f_dry_head_cap == 2) then
+        call par_stop("list_enc: f_front_velocity = 1 cannot be used with f_dry_head_cap = 2 (the discharge " // &
+                      "pulses in steep channels with dry banks); use f_dry_head_cap = 3 or 4, or f_front_velocity = 0")
+      end if
+      call par_info("swflow_enc: f_front_velocity = 1 (edges with one dry side start from the wet cell " // &
+                    "velocity, without the advective term, while the water of the wet cell heads to the dry " // &
+                    "side faster than the edge and the neighbour its flow points to is dry)")
     case default
       call par_stop("list_enc: f_front_velocity must be 0(same as other edges) or 1(wet cell velocity " // &
                     "at edges with one dry side)")
@@ -3023,6 +3032,9 @@ subroutine calc_kth_momentum(p, g, s, sx, i, j, k, have_exflux, have_runge, have
   logical :: wall                 ! 堤防壁エッジ(bank_wall が上書きする)
   integer :: pwk                  ! 水田の区画の畦畔・落水口のエッジの種類(pwall_kind。0 = なし)
   real :: pwz                     ! その天端標高
+  integer :: iw, jw               ! 乾いた床へ進む前縁のエッジの、濡れた側のセル(f_front_velocity = 1)
+  real :: sgw                     ! その向き(1: 中心セルが濡れた側、−1: 近傍セルが濡れた側)
+  real :: wf                      ! 濡れた側のセルの流速の、辺の向きへの射影
 
   ! この文はこの場所になければならない
   have_exflux = .false.
@@ -3068,18 +3080,32 @@ subroutine calc_kth_momentum(p, g, s, sx, i, j, k, have_exflux, have_runge, have
       if (g%rw(i,j) > 0 .or. g%rw(in,jn) > 0) tae = 0
     end if
     ! 乾いた床へ進む前縁のエッジ(片側のセルだけ dd 未満。f_front_velocity = 1。§192): 前ステップのエッジ流速と
-    !   移流項の代わりに、濡れた側(送り手)のセルの流速(時刻 n。ステップの頭に幅 2 で交換済み)を辺の向きへ
-    !   射影した値から始め、圧力・摩擦などの項だけで更新する。運動量保存形の移流は、前縁のエッジの検査体積へ
-    !   入る流束の一部を、それ自身が前縁にある連結から取るので、斜めのエッジは前縁で軸のエッジの半分ほどしか
-    !   加速しない(§192.1)。濡れた側のセルの流速は、前縁へ運ばれてくる水の速さの近似(ENCflow 独自の簡略化)
+    !   移流項の代わりに、濡れた側のセルの流速(時刻 n。ステップの頭に幅 2 で交換済み)を辺の向きへ射影した値 wf
+    !   から始め、圧力・摩擦などの項だけで更新する。運動量保存形の移流は、前縁のエッジの検査体積へ入る流束の
+    !   一部を、それ自身が前縁にある連結から取るので、斜めのエッジは前縁で軸のエッジの半分ほどしか加速しない
+    !   (§192.1)。濡れた側のセルの流速は、前縁へ運ばれてくる水の速さの近似(ENCflow 独自の簡略化)。
+    !   置き換えるのは、濡れた側のセルの水が乾いた所へ進んでいるときだけ: (a) wf が乾いた側へ向かい、(b) 前
+    !   ステップのエッジ流速がそれより遅く、(c) 濡れた側のセルの流れが向かう先の隣が乾いた計算セル。(a)(b) が
+    !   ないと、常に空の水位規定セルへの流出を毎ステップ池の端のセルの流速に戻して絞り(§192.7)、(c) がないと、
+    !   河道に沿う流れの岸へ向かう斜めのエッジへの射影が、水位より高い乾いた岸へ水を乗せる(§192.8・§192.9)
     if (opt%f_front_velocity > 0) then
       if ((s%h(i,j) < p%dd) .neqv. (s%h(in,jn) < p%dd)) then
         if (s%h(i,j) >= p%dd) then
-          uve = s%u(i,j) * geo%n8x(k) + s%v(i,j) * geo%n8y(k)
+          sgw = 1.0                ! 濡れた側が中心セル(辺の正の向きが乾いた側)
+          iw = i
+          jw = j
         else
-          uve = s%u(in,jn) * geo%n8x(k) + s%v(in,jn) * geo%n8y(k)
+          sgw = -1.0
+          iw = in
+          jw = jn
         end if
-        tae = 0
+        wf = s%u(iw,jw) * geo%n8x(k) + s%v(iw,jw) * geo%n8y(k)
+        if (sgw * wf > 0 .and. sgw * uve < sgw * wf) then
+          if (flow_target_dry(p, g, s, iw, jw)) then
+            uve = wf
+            tae = 0
+          end if
+        end if
       end if
     end if
   else
@@ -3413,6 +3439,38 @@ pure function gv_edge(s, i, j, in, jn) result(r)
   if (in >= lbound(s%gv, 1) .and. in <= ubound(s%gv, 1) .and. jn >= lbound(s%gv, 2) .and. jn <= ubound(s%gv, 2)) &
     gn = s%gv(in,jn)
   r = 2.0 * gc * gn / (gc + gn)
+end function
+
+
+!----------------------------------------------------------------------
+! 乾いた床へ進む前縁のエッジの、濡れた側のセル (iw, jw) の流れが向かう先の隣が、乾いた計算セル(x > 0 で水深 dd
+! 未満)か(f_front_velocity = 1 の置き換えの条件 (c)。calc_kth_momentum。§192)
+!   向かう先は、8 方向のうちセルの流速と辺の単位ベクトルの内積が最大の向き(同じ値なら番号の小さい向き。流速が 0
+!   なら向き 1 で、このときは呼び手の条件 (a) が満たされないので使われない)。読むのは (iw, jw) の 8 近傍だけで、
+!   jw は j − 1..j なので行 j − 2..j + 1(h, u, v はステップの頭に幅 2 で交換済み、x は全域)。計算セルでない隣の
+!   水深は読まない
+!----------------------------------------------------------------------
+pure function flow_target_dry(p, g, s, iw, jw) result(dry)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: iw, jw   ! 濡れた側のセル
+  logical :: dry
+  integer :: kk, it, jt
+  real :: pr, prmax
+  prmax = -huge(1.0)
+  it = iw
+  jt = jw
+  do kk = 1, 8
+    pr = s%u(iw,jw) * geo%n8x(kk) + s%v(iw,jw) * geo%n8y(kk)
+    if (pr > prmax) then
+      prmax = pr
+      it = iw + din(kk)
+      jt = jw + djn(kk)
+    end if
+  end do
+  dry = .false.
+  if (g%x(it,jt) > 0) dry = s%h(it,jt) < p%dd
 end function
 
 

@@ -12,8 +12,8 @@ which starts the velocity of the edges of a front advancing onto a dry bed from 
 shows the same quantities for the default 0 for reference.
 
 With `f_front_velocity = 1`, the centroid of the water beyond the dam agrees with the Ritter solution within 1.7 %, the
-difference of the depth distribution (L1) is 2.0 % or less, the fronts of axis and diag differ by 6.7 % of
-$`2c_0 t`$ or less, and the spread of the front radius of circle is 4.2 % of the distance travelled. Even so, the
+difference of the depth distribution (L1) is 1.3 to 2.0 %, the fronts of axis and diag differ by 6.7 % of
+$`2c_0 t`$ or less, and the spread of the front radius of circle is 4.5 % of the distance travelled. Even so, the
 front (the farthest cell with depth `dd` = 1 mm or more) lags the theory after 1 s by 18 % (axis) and 12 % (diag) of
 $`2c_0 t`$. This lag shrinks as the time step is reduced, and does not shrink when the grid is refined at the same
 Courant number. With the default 0, the front lags by 30 % (axis) and 16 % (diag), the difference between directions
@@ -94,11 +94,18 @@ depend on the direction, so the spread of the radius over 16 directions is compa
 and in smooth flow the momentum-conservative advection term keeps the two in step. At a front, part of what a
 diagonal edge receives through advection (the share from the lateral faces of its control volume) is sampled on the
 dry side, so a diagonal edge accelerates only about half as much as an axis edge, and the shortfall is carried to the
-front and accumulates (developer.md §191.5 and §192.1). `f_front_velocity = 1` starts the edges with a dry cell on
-one side only (the front edges) from the velocity of the wet cell projected onto the edge direction, instead of the
-edge velocity of the previous step and the advection term, and updates it with the pressure, friction and other
-terms. This is a simplification that takes the velocity of the wet cell as the speed of the water arriving at the
-front (ENCflow's own).
+front and accumulates (developer.md §191.5 and §192.1). Among the edges with a dry cell on one side only (the front
+edges), `f_front_velocity = 1` takes those where the water of the wet cell is heading to the dry side, and starts
+them from the velocity of the wet cell projected onto the edge direction, instead of the edge velocity of the previous
+step and the advection term, and updates it with the pressure, friction and other terms. This is a simplification
+that takes the velocity of the wet cell as the speed of the water arriving at the front (ENCflow's own). The water is
+taken to be heading to the dry side when (1) the projection points to the dry side, (2) it is faster towards the dry
+side than the edge velocity of the previous step, and (3) the neighbour that the velocity of the wet cell points to
+(of the 8 directions, the one with the largest inner product with the velocity) is dry. Because of (3), edges where
+the water of the cell is not heading to a dry place, such as the edges to a dry bank beside a flow along a channel,
+are determined by the momentum equation of the edge itself, as with `= 0`. Without (3), the projection of the speed of
+the flow along the channel enters the edges to the bank, and water climbs onto the bank while the water level is
+still below the ground of the bank (developer.md §192.8).
 
 ## Pass criteria
 
@@ -170,15 +177,15 @@ of the grid axes and becomes square, and bores remain along the axes.
 
 | Geometry and time | Volume change | Spread of the front (m) | $`L_1`$ | Centroid $`\bar s/(c_0 t/2) - 1`$ | Front $`s_f`$ (m) | 1 cm depth line (m) | Result |
 |---|---:|---:|---:|---:|---|---|---|
-| axis 0.5 s | 6.6e-9 | 0.010 | 0.0199 | −1.66 % | 0.995 (theory 1.252, −18.3 %) | 0.975 (theory 0.930, +3.2 %) | pass |
-| axis 1 s | 1.2e-8 | 0.000 | 0.0174 | −1.22 % | 1.995 (theory 2.503, −18.1 %) | 1.985 (theory 1.861, +4.4 %) | pass |
-| diag 0.5 s | 6.3e-9 | 0.007 | 0.0158 | −0.95 % | 1.078 (−12.4 %) | 1.057 (+9.0 %) | pass |
+| axis 0.5 s | 6.9e-9 | 0.010 | 0.0200 | −1.68 % | 0.995 (theory 1.252, −18.3 %) | 0.975 (theory 0.930, +3.2 %) | pass |
+| axis 1 s | 1.3e-8 | 0.010 | 0.0175 | −1.24 % | 1.995 (theory 2.503, −18.1 %) | 1.975 (theory 1.861, +4.1 %) | pass |
+| diag 0.5 s | 6.4e-9 | 0.007 | 0.0158 | −0.95 % | 1.078 (−12.4 %) | 1.057 (+9.0 %) | pass |
 | diag 1 s | 1.2e-8 | 0.007 | 0.0130 | −0.06 % | 2.181 (−11.5 %) | 2.160 (+10.7 %) | pass |
 
 | Item | `f_front_velocity = 1` | `f_front_velocity = 0` (reference) |
 |---|---|---|
 | 5. Difference between the fronts of axis and diag (0.5 and 1 s) | 6.0 % and 6.7 % (pass) | 13.8 % and 14.3 % |
-| 6. Front radius of circle (16 directions) | 1.415 to 1.455 m, spread 4.2 % (pass) | 1.245 to 1.407 m, spread 19.9 % |
+| 6. Front radius of circle (16 directions) | 1.409 to 1.450 m, spread 4.5 % (pass) | 1.245 to 1.407 m, spread 19.9 % |
 | 1. Volume change of circle | 1.5e-8 (pass) | 1.5e-8 |
 
 Results of axis and diag with `f_front_velocity = 0` (reference):
@@ -198,16 +205,16 @@ Results of axis and diag with `f_front_velocity = 0` (reference):
   central lines by 7 cm (item 2).
 - Even with `= 1`, at Δt = 0.002 s the front lags the theory by 18 % in axis and 12 % in diag. The velocity follows the
   theory up to s = 1.65 m, but beyond that it levels off at about 2.0 m/s (2.8 m/s at the theoretical tip), and water
-  1.5 to 1.7 cm deep (theory 0.8 to 1.2 cm) piles up behind the front (Figure 2 (c)(d)). The 1 cm depth line is
+  1.5 to 1.8 cm deep (theory 0.8 to 1.2 cm) piles up behind the front (Figure 2 (c)(d)). The 1 cm depth line is
   therefore 3 to 11 % ahead of the theory.
 - Because the depth behind the front is flat between 1 and 2 cm, the position of the 1 cm depth line moves a lot with
   small differences of depth. Use the front at depth `dd` and the centroid as the measures of how far the front lags
   or leads.
 - With `= 0`, the front of circle is at 1.407 m in the 45° directions and 1.245 m in the axis directions, so the
-  directions of the grid axes lag (Figure 3). With `= 1` it is at 1.415 to 1.455 m, and the axis directions (0°,
-  90°, …) lag by 3 to 4 cm.
+  directions of the grid axes lag (Figure 3). With `= 1` it is at 1.409 to 1.450 m: farthest in the 45° directions
+  (1.450 m), 1.415 m in the axis directions (0°, 90°, …) and 1.409 m in the directions between them.
 
-**Time step and grid (trial runs that Run.sh does not run; developer.md §192.3).** Difference of the front of axis at
+**Time step and grid (trial runs that Run.sh does not run; developer.md §192.3 and §192.10).** Difference of the front of axis at
 t = 1 s from the theory (the position of depth `dd`), as a fraction of $`2c_0 t`$. The upper four rows change Δx and
 Δt in the same ratio to keep the maximum Courant number; the lower two rows keep Δx = 1 cm and reduce only Δt.
 
@@ -217,8 +224,8 @@ t = 1 s from the theory (the position of depth `dd`), as a fraction of $`2c_0 t`
 | 1 cm | 0.002 | −30.3 % | −18.1 % | 0.017 |
 | 0.5 cm | 0.001 | −30.2 % | −18.1 % | 0.016 |
 | 0.25 cm | 0.0005 | −30.0 % | −18.0 % | 0.016 |
-| 1 cm | 0.001 | −31.0 % | −9.6 % | 0.0073 |
-| 1 cm | 0.0005 | −30.6 % | −2.8 % | 0.0039 |
+| 1 cm | 0.001 | −31.0 % | −9.6 % | 0.0074 |
+| 1 cm | 0.0005 | −30.6 % | −2.8 % | 0.0040 |
 
 - The lag of `= 0` is 30 % regardless of the grid and the time step (a structural lag from the drift between the edge
   families on the diagonal edges).
@@ -243,11 +250,18 @@ t = 1 s from the theory (the position of depth `dd`), as a fraction of $`2c_0 t`
 - A bed with friction is not judged (there is no exact solution). In axis with Manning's n = 0.01 and 0.03
   (Δt = 0.002 s), the front after 1 s is at 1.555 and 1.325 m with `= 0` and at 1.815 and 1.395 m with `= 1`; the
   stronger the friction, the smaller the difference. The lower bound of the friction velocity `vv` does not change the
-  front position between 0.01 and 1e-6 m/s (developer.md §192.5).
+  front position between 0.01 and 1e-6 m/s (developer.md §192.5 and §192.10).
+- The velocity of the wet cell is used only when the neighbour its flow points to is dry. A front that spreads
+  sideways to the flow (such as water spreading from a flow along a channel onto the dry land beside it) advances by
+  the same equation as with `= 0`, so the lag in that direction remains as large as with `= 0`. In the three geometries
+  of this case the flow heads to the front, so this situation is not checked.
 - Only a flat bed is checked. Fronts on slopes, over steps and around obstacles, and the velocity distribution (Figure 2
   (d) only draws it), are not judged.
 - `f_front_velocity = 1` can be used with advection schemes 2 and 3 (`f_advection_scheme`) and the dynamic wave
-  (`f_govequation = 0`). With other settings the run stops at start-up.
+  (`f_govequation = 0`). With other settings the run stops at start-up. It cannot be used with the cap of the edge
+  depth `f_dry_head_cap = 2`, kept to reproduce earlier versions, either; the run stops at start-up (in configuration
+  c2 of the steep-channel test test/cascade, which uses cap 2, the discharge downstream pulsed between 0.4 and 2.2
+  times the given discharge while it was held constant; it does not pulse with `= 0`; developer.md §192.9).
 
 ## How to run
 

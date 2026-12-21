@@ -24,9 +24,11 @@ module list_enc
                                               !   f_advection_scheme = 2・3 と f_govequation = 0 が必要。developer.md §166)
     integer :: f_front_velocity = 0           ! 乾いた床へ進む前縁のエッジ(片側のセルだけ水深 dd 未満)の流速
                                               !   (0: ほかのエッジと同じ(既定。前ステップのエッジ流速 + 移流項),
-                                              !   1: 前ステップのエッジ流速と移流項の代わりに、濡れた側のセルの
-                                              !   流速を辺の向きへ射影した値から、圧力・摩擦で更新する。
-                                              !   f_advection_scheme = 2・3 と f_govequation = 0 が必要。developer.md §192)
+                                              !   1: 濡れた側のセルの水が乾いた側へ進んでいるとき、前ステップの
+                                              !   エッジ流速と移流項の代わりに、濡れた側のセルの流速を辺の向きへ
+                                              !   射影した値から、圧力・摩擦で更新する。f_advection_scheme = 2・3 と
+                                              !   f_govequation = 0 が必要で、f_dry_head_cap = 2 とは組めない。
+                                              !   developer.md §192)
     integer :: f_friction_fastmath = 0        ! 摩擦項計算の高速化 (0:厳密,
                                               !   1~5:テーブル近似。大きいほど粗く速い)
     integer :: f_advection_scheme = 3         ! 移流項のスキーム (1: セル中心勾配(旧既定。非保存形),

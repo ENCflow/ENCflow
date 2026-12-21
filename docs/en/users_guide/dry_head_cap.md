@@ -302,6 +302,15 @@ run-up onto banks is counted by the edge's own velocity alone (a strong
 restriction), but why it does so has not been identified
 (developer.md §110.29).
 
+2 cannot be used with `f_front_velocity = 1`, the switch for the velocity of
+fronts advancing onto a dry bed ([ENC grid §5.3](encgrid.md#53-flux-and-wetdry-rules));
+the run stops at start-up. In a run on the same reach combining 2 with the
+earlier defaults of the advection term (configuration c2 of test/cascade),
+while a constant discharge was given at the upstream end, the discharge
+downstream pulsed between 0.4 and 2.2 times the given discharge with
+`f_front_velocity = 1` (it does not pulse with `f_front_velocity = 0`; the
+mechanism has not been investigated; developer.md §192.9).
+
 ## 6. Verification cases
 
 - **[test/bankcap](../../../test/bankcap/en/README.md)** -- a flowing incised

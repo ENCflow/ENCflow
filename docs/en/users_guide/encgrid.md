@@ -439,15 +439,22 @@ the flux comes out smaller than theory (the test setups and numbers are in devel
   change it. The front takes the form of a bore and does not become thinner and faster toward the tip as in theory.
   The lag along the grid axes is about twice that at 45° to the grid, and a cylinder of water spreads as a square
   ([test/dryfront](../../../test/dryfront/en/README.md)). Setting the weight of the diagonal edges `p_diagratio` to 0
-  (4 neighbours) brings it to 2.23 m. Lowering the threshold depth of movement `dd` to 1e-5 m moves the front (the
-  tip with a depth of 1e-5 m or more) to 1.86 m, but the theoretical position at the same depth (2.77 m) also moves
-  forward, so the ratio to the theory stays at 2/3.
-  - `f_front_velocity = 1` starts the velocity of the edges with only one of their two cells below `dd` (the front
-    edges) from the velocity of the wet cell projected onto the edge direction, instead of the edge velocity of the
-    previous step and the advection term (a simplification of ENCflow's own; usable with advection schemes 2 and 3
-    and the dynamic wave). In the same computation the front after 1 s reaches 2.00 m, and the difference of the
-    front radius of the cylinder of water between directions goes from 20 % to 4 % of the distance travelled. The
-    front still lags. The lag shrinks as the time step is reduced (2.24 m at 0.001 s and 2.43 m at 0.0005 s), and
+  (4 neighbours) brings it to 2.23 m, but with a time step of 0.0005 s it reaches only 2.06 m: with 4 neighbours,
+  too, the lag does not vanish as the time step is reduced (developer.md §192.11). Lowering the threshold depth of
+  movement `dd` to 1e-5 m moves the front (the tip with a depth of 1e-5 m or more) to 1.86 m, but the theoretical
+  position at the same depth (2.77 m) also moves forward, so the ratio to the theory stays at 2/3.
+  - Among the edges with only one of their two cells below `dd` (the front edges), `f_front_velocity = 1` takes
+    those where the water of the wet cell is heading to the dry side, and starts their velocity from the velocity of
+    the wet cell projected onto the edge direction, instead of the edge velocity of the previous step and the
+    advection term (a simplification of ENCflow's own; usable with advection schemes 2 and 3 and the dynamic wave,
+    and not with `f_dry_head_cap = 2`, kept to reproduce earlier versions). The water is taken to be heading to the
+    dry side when the projection points to the dry side and is faster than the edge velocity, and the neighbour that
+    the velocity of the wet cell points to (of the 8 directions, the one with the largest inner product with the
+    velocity) is dry. Edges where the water of the cell is not heading to a dry place, such as the edges to a dry
+    bank beside a flow along a channel, are determined as with `= 0`, so the lag of a front spreading sideways to
+    the flow remains. In the same computation the front after 1 s reaches 2.00 m, and the difference of the front
+    radius of the cylinder of water between directions goes from 20 % to 4.5 % of the distance travelled. The front
+    still lags. The lag shrinks as the time step is reduced (2.24 m at 0.001 s and 2.43 m at 0.0005 s), and
     does not shrink when the grid is refined at the same Courant number. On a bed with friction the difference is
     smaller (1.40 m against 1.33 m with Manning's n = 0.03).
   - Read the tip of a flood spreading over dry land as arriving late and spreading narrowly (the example
@@ -785,7 +792,7 @@ edge flux by a porosity (the form with the passage ratio $`\phi_k`$ of §3 set t
 | p_diagratio | 2/(2+√2) | share $`p_d`$ of the passage width given to the diagonal edges (§2) | **method** the choice that makes the eight widths equal (the conveyance of a one-cell-wide channel without reassignment does not depend on direction, and the gravity-wave time-step limit is in its largest range); the isotropy of the error is best at 1/3, and the trade-offs between criteria are in [choosing the diagonal share d](diagratio.md); 0 gives a four-neighbour grid |
 | f_gravity_correction | 2 | steep-slope correction (§5.1). 0: none, 1: effective gravity $`g\cos^2\theta`$, 2: 1 plus friction and sediment shear from the slope-parallel speed and the bed-normal depth, 3: 2 plus a variable gravity $`g'`$ in the water-surface gradient term (experimental; [Steep-slope gravity correction](steep_slope.md) §2.6) | **literature value** Ni et al.[^ni19]; uniform flow of 2 from Chow[^chow59] and Van Emelen et al.[^ve14]; $`g'`$ of 3 from Yuan et al. (2016); no effect on gentle slopes |
 | f_exflux_reduction | 1 | suppression of excessive outflow (§5.3) | **method** prevents negative depths at dry-bed fronts; keep on with dry beds |
-| f_front_velocity | 0 | velocity of the edges of a front advancing onto a dry bed (§5.3). 1: start from the velocity of the wet cell projected onto the edge direction | **method** a simplification of our own; reduces the lag of the front and its dependence on the grid direction (a lag remains and shrinks in proportion to the time step); needs advection scheme 2 or 3 and the dynamic wave |
+| f_front_velocity | 0 | velocity of the edges of a front advancing onto a dry bed (§5.3). 1: while the water of the wet cell heads to the dry side, start from the velocity of that cell projected onto the edge direction | **method** a simplification of our own; reduces the lag of the front and its dependence on the grid direction (a lag remains and shrinks in proportion to the time step); needs advection scheme 2 or 3 and the dynamic wave, and cannot be used with `f_dry_head_cap = 2` |
 | f_hcap_upwind | 1 | upwind cap of the edge depth (§3) | **method** 1: mean capped by the upwind depth. 2: the upwind depth itself = continuity of the conservative scheme[^sd03]; use 2 with bores and breaking, and 0 (the two-sided mean) for non-breaking dispersive waves with the non-hydrostatic correction |
 | f_friction_fastmath | 0 | table approximation of the friction (§8) | **numerical** 0: exact; the regression tests use 0 |
 | f_adaptive_runge | 1 | adaptive Runge-Kutta (§6.1) | **method** four-stage RK[^jst81] on the edges with abrupt changes only |
