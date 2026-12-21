@@ -75,7 +75,9 @@ cases and their result figures (a download of about 300 MB). On a slow
 connection you can instead check out only the program and the
 documents (a download of a dozen MB or so) and add examples and test
 cases later
-([Partial checkout (get.sh)](docs/en/partial_checkout.md)).
+([Partial checkout (get.sh)](docs/en/partial_checkout.md)). The documents you take can be read on your
+own computer without a network connection
+([Reading the documents on your own computer](docs/en/reading.md)).
 
 You can also try it without installing anything: a
 [Colab notebook](https://colab.research.google.com/github/ENCflow/ENCflow/blob/main/docs/en/colab_quickstart.ipynb)
@@ -309,6 +311,9 @@ notebook that runs in the browser alone is also available.
 6. [Using ENCflow with AI agents](docs/en/ai_guide.md) — delegating
    case building, execution, and analysis to an AI in the words of the
    phenomenon
+7. [Reading the documents on your own computer](docs/en/reading.md) —
+   reading the downloaded documents with their tables, figures,
+   equations and footnotes (VS Code settings)
 
 When you want algorithm or implementation details that the
 documentation does not cover, the quickest route is to have an AI

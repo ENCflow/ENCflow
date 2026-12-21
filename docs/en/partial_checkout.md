@@ -68,7 +68,8 @@ The mark at the start of each line of `./get.sh list` means:
 - Running `text` after `core` keeps the directories that `core` checked out with their figures and checks out the
   rest without figures. A directory you `add` after `text` comes with its figures.
 - The figures of the users guide (`docs/figs/`) are in neither `core` nor `text`. You can see them on the GitHub
-  pages, and `./get.sh add docs/figs` adds them.
+  pages, and `./get.sh add docs/figs` adds them. How to read the documents you checked out on your own computer
+  is in [Reading the documents on your own computer](reading.md).
 - What is checked out can only grow; there is no command to shrink it (by the way git works, the results in a
   directory that is taken out may be deleted with it). To shrink it, move your own work elsewhere and clone again.
 - In a clone of the whole project, `core`, `text`, `add` and `all` do nothing (they report that everything is

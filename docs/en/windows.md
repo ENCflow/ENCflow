@@ -184,7 +184,9 @@ section and view/edit them **just like ordinary Windows files**.
 
 For serious use, [VS Code](https://code.visualstudio.com/) with the
 "WSL" extension is comfortable (editing, terminal, and file browsing
-in one window).
+in one window). The ENCflow documents (the `.md` files) can also be read
+in VS Code with their tables, figures and equations
+([Reading the documents on your own computer](reading.md)).
 
 **Once you have made it this far, you are all set — head to the
 [tutorial](../../tutorials/wave/en/README.md)** (the first tutorial,

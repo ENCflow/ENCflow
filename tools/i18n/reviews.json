@@ -13,9 +13,9 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "8e8822c6e3f03889a160b8b415220015e63ff1b5b0162188beb6dffb1c0e6330",
-      "target_sha256": "6fcc7d458f8f2d5c292f652c48c23e459c9722634d81a5d7cc2966506dc92d4d",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts of the chapter 1 restructure, apt update, make -j4 and the troubleshooting entry)",
+      "source_sha256": "189e79b4de0fac2a1dad2add418b05398d95c0fee5a32f045d3bade540708e09",
+      "target_sha256": "62c0e3e2ea4ceac081686f9877eb82bb74bf27edaac1f3fa30ab5aec089581fc",
+      "reviewer": "Claude (Claude Code session; a sentence after the download paragraph and list item 7 linking the new page docs/reading.md added in both files; compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -77,9 +77,9 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "dce2e70a97355b53e4c4ce065fe8c8cfb3ecb58047552d4443868ec6a84e9247",
-      "target_sha256": "d0d442cf3f595e2ef8d828aab1211ac569039be325693b81d4465577cf80cc42",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts of chapter 9, Uninstalling, and its contents line)",
+      "source_sha256": "2976e36c7e9471360636f4caa3d17f09714a86c019ac0c0caa7c037e5183d399",
+      "target_sha256": "dc81bcd0ba98ea4aae6c8f0b4badb0182cfb5dc54b561f68be5a30dbaee4910b",
+      "reviewer": "Claude (Claude Code session; one line in the opening list and one sentence at the end of 1.2 linking the new page docs/reading.md added in both files; compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -95,9 +95,9 @@
     {
       "source": "docs/partial_checkout.md",
       "target": "docs/en/partial_checkout.md",
-      "source_sha256": "f4ecade815e32e0227729604793c4724a5d371ff4976ce7bfffc4c9b7f184bfc",
-      "target_sha256": "4d2ac873cdf03288a92958d4b6f89cef9ed5e91223fd8e0e0398cdd2c04a2d1e",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts of the chapter 1 restructure, apt update, make -j4 and the troubleshooting entry)",
+      "source_sha256": "70f4523d76cfec893cf7ab007a8ca4cf2e5a08c6948ab14983ec7df82f1e1076",
+      "target_sha256": "8f639a7a396cf94bce129be2bc8f626ec524942289435104e476259a84bc9bf5",
+      "reviewer": "Claude (Claude Code session; one sentence in the docs/figs note linking the new page docs/reading.md added in both files; compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -107,6 +107,15 @@
       "source_sha256": "8a4adc6fc7e899a2a2c8d503e0e94994560ca4be9729d7ae79dba882c0f98ad0",
       "target_sha256": "ba9ee38b2e79b36e8a80f3ad13254e0e22ee47f16d786dd6bce4190c109f6082",
       "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
+    },
+    {
+      "source": "docs/reading.md",
+      "target": "docs/en/reading.md",
+      "source_sha256": "05d4a91042432f2953999230f708272a63a4823a1b8758c803148cd510113410",
+      "target_sha256": "caf7234a2ecf9a6170829444e0a54247163219e6d4e428424234ffaedbd09543",
+      "reviewer": "Claude (Claude Code session; new page; the whole Japanese and English texts compared section by section: headings, lists, the two tables, links, figures, samples and references; the UI labels are the localized strings of each language)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -122,9 +131,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "2a95b7fd06add24325428b4ce3a1f506eb77b8c007cf4b575254dcf258d6876f",
-      "target_sha256": "db59c3aa6ac5665e39e1a14c6d9fc0e09c4c2a10d7dfc83584bb4182c09910c2",
-      "reviewer": "Claude (Claude Code session; one explanation row added in both files for the new page front_lag, and the count of explanations 12 -> 13; the two rows compared side by side)",
+      "source_sha256": "4c035e1cebd7248a2a2b6b6fbedab636831d6932d51b28315662ed94d56dfd7e",
+      "target_sha256": "491c8b31c437889adcf5fe3ac4317cc1d1ba3c017bc06b86f3245eb699f3013e",
+      "reviewer": "Claude (Claude Code session; one sentence in the introduction linking the new page docs/reading.md added in both files; compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -698,9 +707,9 @@
     {
       "source": "docs/windows.md",
       "target": "docs/en/windows.md",
-      "source_sha256": "3cbf559d68717d8f73d8b1bfaf6b5ef83d13a5a076e4dac2e72b7f80e76706a0",
-      "target_sha256": "5f1049271e5e1ec8b12e0bb2f58ef987ffccfc2f170522954e409b4606c69d1f",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts of the chapter 1 restructure, apt update, make -j4 and the troubleshooting entry)",
+      "source_sha256": "d0547df2018bffa7963b8ade2d3630557aaead1a813b3d7b14d87739ef66055f",
+      "target_sha256": "b257c77cdbc91e97cf2e064915bea36e05a8e69952e0d05f032a110ddcec0198",
+      "reviewer": "Claude (Claude Code session; one sentence after the VS Code sentence in the file viewing section linking the new page docs/reading.md added in both files; compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
