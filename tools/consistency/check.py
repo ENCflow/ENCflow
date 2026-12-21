@@ -89,6 +89,9 @@ math: 利用者向けの Markdown(内部の作業記録 docs/developer/・docs/h
   3. ```math のフェンスを字下げしない(箇条の項目の中では数式にならない。式を置く項目は太字の見出しの段落に書く)
   4. 数式の中で \\operatorname を使わない(GitHub が許可しないマクロで、式全体が描画されない。\\mathrm を使う)
   5. 表の行のインライン数式の中で | を使わない(セルの区切りになる。\\lvert・\\rvert、ノルムは \\Vert を使う)
+  6. 見出し(# で始める行)にインラインの数式 $`…`$ を書かない(見出しの id を、GitHub は数式の文字を残して作り、
+     VS Code は数式を落として作るので、見出しへのリンクがどちらかで切れる。記号は θ のような文字か言葉で書き、
+     式は本文に置く)
 dates: ユーザーガイド(目次 docs/users_guide.md と docs/users_guide/*.md。英語版も)の本文に日付(YYYY-MM-DD)を書かない
   (本文は今の版の挙動を現在形で書き、結果を変えた変更は日付とともに、章ごとの「結果が変わった変更(以前の版と比べるとき)」
   の表に置く規約。developer.md §35.36)。調べないのは、見出しに「結果が変わった変更」・"Changes that altered results" を
@@ -295,6 +298,7 @@ PAGETOC_SKIP = {"参考文献", "References"}        # 目次に載せない ## 
 PAGETOC_MIN = 2                                  # 目次を置くページ: 目次に載せる ## の見出しがこの数以上
 HEADING_NUMBER = re.compile(r"^(\d+)\.\s+(.*)$")
 ATX_TEXT = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
+HEADING_MATH = re.compile(r"(?<!\\)\$`")       # インライン数式 $`…`$ の始まり(\$ の後は数えない。コードスパンは伏せて読む)
 HTML_ANCHOR = re.compile(r'<a\s+(?:id|name)="([^"]+)"')
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 CODE_SPAN = re.compile(r"(`+)(.+?)\1")
@@ -1283,7 +1287,8 @@ def _inline_math(masked: str, i: int):
 
 
 def math_issues(source: str) -> list[tuple[int, str, str]]:
-    """数式の書き方の誤り(developer.md §34.2)→ [(行番号, 種類, 説明)]。種類は list(字下げした ```math)とそのほか"""
+    """数式の書き方の誤り(developer.md §34.2)→ [(行番号, 種類, 説明)]。種類は list(字下げした ```math)・heading
+    (見出しの中の数式)とそのほか"""
     out = []
 
     def scan(first: int, lines: list[str]):
@@ -1349,6 +1354,10 @@ def math_issues(source: str) -> list[tuple[int, str, str]]:
             continue
         if not para:
             first = no
+        if ATX_HEADING.match(line) and HEADING_MATH.search(mask_inline(line)):
+            out.append((no, "heading", "a formula $`…`$ in a heading (GitHub keeps it in the heading's id and VS Code "
+                                       "drops it, so a link to the heading works in only one of them); write the "
+                                       "symbol as a letter (θ) or in words, and the formula in the body"))
         para.append(line)
     if para:
         scan(first, para)
