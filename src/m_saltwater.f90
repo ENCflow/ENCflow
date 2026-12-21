@@ -309,6 +309,15 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   if (f_salt_sill == 1 .and. f_salt_gw == 0) then
     call par_stop("list_salt: f_salt_sill=1 requires f_salt_gw=1 (the groundwater salt zone)")
   end if
+  ! 計算しない層の初期値は止める(§196): f_salt_gw = 0 の salt_hgs0 は、塩水 zone を計算しないのに
+  ! その分だけ地下水 hg を増やし、f_salt_surf = 0 の salt_hss0 は、流れに乗らない塩水層として水深に
+  ! 残る(どちらも半分だけ効いて、黙って違う初期状態になる)
+  if (f_salt_surf == 0 .and. (salt_hss0 > 0.0 .or. len_trim(fn_salt_hss0) > 0)) then
+    call par_stop("list_salt: salt_hss0 / fn_salt_hss0 require f_salt_surf=1 (the surface salt layer)")
+  end if
+  if (f_salt_gw == 0 .and. (salt_hgs0 > 0.0 .or. len_trim(fn_salt_hgs0) > 0)) then
+    call par_stop("list_salt: salt_hgs0 / fn_salt_hgs0 require f_salt_gw=1 (the groundwater salt zone)")
+  end if
 
   sl%sw%surf = (f_salt_surf == 1)
   sl%sw%gw = (f_salt_gw == 1)
