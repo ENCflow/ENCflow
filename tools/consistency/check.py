@@ -49,7 +49,8 @@ lengths: 検証ケースの一覧(test/README.md)と例題の一覧(examples/REA
   末尾に添えた開発記録の §の括弧(「(§110・§114)」など)は数えない。上限は日本語が目安の上端、英語版はその約 4 倍。
   他モデルとの比較(docs/comparison.md と英語版)の 2 つの表(提供形態・プロセスカバレッジ。見出しの行で見分ける)は、
   列ごとの見える字数(リンクは表示の文字だけ)が上限 COMPARISON_LIMITS 以下で、各行のセルの数が見出しと同じであること
-  (セルには要点だけを書き、細部は表の下の注・ユーザーガイドの章・§3 に置く規約。developer.md §35.18)。英語版は約 3 倍。
+  (セルには要点だけを書き、細部は末尾の出典と補足・ユーザーガイドの章・§3 に置く規約。developer.md §35.18・§193.2)。
+  英語版は約 3 倍。
 usecases: 用途集(docs/users_guide/usecases.md と英語版)と、ユーザーガイド第I部の「やりたいことから引く」の表
   (docs/users_guide.md と英語版)の書き方を調べる(用途集は、分野ごとの索引の表と、表の下の要点の項目で書く規約。
   developer.md §35.12・§35.13)。
@@ -115,9 +116,9 @@ omp: OpenMP の parallel 構文(src/・utils/・bmi/ の *.f90 の `!$omp parall
   手続きの出力引数に渡して書く形(developer.md §8.1)と、配列の要素への書き込みの重なりは、この検査では見つからない。
 pagetoc: ユーザーガイドの章・解説のページ(docs/users_guide/*.md と英語版。目次 users_guide.md を除く)、docs 直下の文書
   (docs/*.md と docs/en/*.md。目次のページと内部の作業記録 PAGETOC_NOT・MATH_INTERNAL を除く)と、例題・
-  検証ケース・チュートリアルのケースの中のページ(examples/<ケース>/・test/<ケース>/・tutorials/<ケース>/ の *.md と en/ の
-  英語版。一覧のページを除く)のページ内の目次を調べる(各ページの最初に、## の見出しへのリンクを並べる規約。developer.md
-  §174)。
+  検証ケース・チュートリアルのケースの中のページ(examples/・test/・tutorials/ の下のフォルダーにある *.md。en/ の英語版と、
+  examples/benchmark/<ケース>/ のような深いフォルダーのページも含み、直下の一覧のページを除く)のページ内の目次を調べる
+  (各ページの最初に、## の見出しへのリンクを並べる規約。developer.md §174)。
   目次に載せるのは ## の見出しのうち PAGETOC_SKIP(参考文献・References)以外で、それが PAGETOC_MIN 個以上ある
   ページを調べる。
   1. 最初の ## の見出しより前に、PAGETOC_LABEL の行(「**目次**」、英語版は「**Contents**」)が 1 つだけある
@@ -283,8 +284,9 @@ ATX_HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]|$)")
 FOOTNOTE_DEF = re.compile(r"^ {0,3}\[\^[^\]]+\]:")
 # ページ内の目次と見出しへのリンク(developer.md §174)
 # 目次を置くページ: ユーザーガイドの章・解説と docs 直下の文書(PAGETOC_NOT と MATH_INTERNAL を除く)と、例題・検証ケース・
-# チュートリアルのケースの中のページ(一覧のページ examples/README.md・tutorials/en/README.md などを除く)
-PAGETOC_PAGE = re.compile(r"^(?:docs/(?:en/)?(?:users_guide/)?[^/]+|(?:examples|test|tutorials)/(?!en/)[^/]+/(?:en/)?[^/]+)\.md$")
+# チュートリアルのケースの中のページ(examples/benchmark/<ケース>/ のような深いフォルダーを含む。直下の一覧のページ
+# examples/README.md・tutorials/en/README.md などを除く)
+PAGETOC_PAGE = re.compile(r"^(?:docs/(?:en/)?(?:users_guide/)?[^/]+|(?:examples|test|tutorials)/(?!en/)[^/]+/(?:[^/]+/)*[^/]+)\.md$")
 # docs 直下で目次を置かない文書: 目次のページ(ユーザーガイド・開発記録・引き継ぎの目次)と、内部の作業記録
 # (handoff_gwflow_tani・csdms_registration。計画 *_plan と設計 *_design は MATH_INTERNAL で除く)
 PAGETOC_NOT = re.compile(r"^docs/(?:en/)?(?:users_guide|developer|handoff|handoff_gwflow_tani|csdms_registration)\.md$")

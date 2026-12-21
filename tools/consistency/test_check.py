@@ -1504,6 +1504,7 @@ class PagetocTest(unittest.TestCase):
             "docs/users_guide/a.md": PAGE_JA, "docs/en/users_guide/a.md": PAGE_EN,
             "examples/x/README.md": PAGE_JA, "examples/x/en/README.md": PAGE_EN, "examples/x/sub.md": PAGE_JA,
             "test/x/README.md": PAGE_JA, "tutorials/x/en/README.md": PAGE_EN,
+            "examples/g/x/README.md": PAGE_JA, "examples/g/x/en/README.md": PAGE_EN,  # examples/benchmark/<ケース>/ の形
             "docs/users_guide/short.md": "# 短い\n\n## 1. だけ\n\n## 参考文献\n",   # 載せる見出しが 1 つなら目次は要らない
             "docs/users_guide.md": "# 目次\n\n## 第I部\n\n## 第II部\n",          # ユーザーガイドの目次は調べない
             "examples/README.md": "# 例題\n\n## 浅水流\n\n## 土砂\n",            # 一覧のページは調べない
@@ -1515,7 +1516,7 @@ class PagetocTest(unittest.TestCase):
             "docs/developer/001.md": "## 1. a\n\n## 2. b\n",
             "src/notes.md": "# x\n\n## a\n\n## b\n"})                       # 範囲の外
         self.assertEqual(errors, [])
-        self.assertEqual(notes, ["info: 9 page(s) with a table of contents checked (users guide, docs, examples, tests, "
+        self.assertEqual(notes, ["info: 11 page(s) with a table of contents checked (users guide, docs, examples, tests, "
                                  "tutorials)"])
 
     def test_docs_pages(self):
@@ -1537,12 +1538,17 @@ class PagetocTest(unittest.TestCase):
 
     def test_case_pages(self):
         errors, _ = pagetoc_errors({"examples/x/en/README.md": PAGE_JA,            # 英語版の目次は **Contents**
-                                    "test/x/README.md": "# T\n\n導入。\n\n## 構成\n\n## 結果\n"})
-        self.assertEqual(len(errors), 2)
-        self.assertIn("examples/x/en/README.md: no table of contents", errors[0])
-        self.assertIn("write **Contents**, a blank line", errors[0])
-        self.assertIn("test/x/README.md: no table of contents. Before the first ## heading (line 5)", errors[1])
-        self.assertIn("starting with '- [構成](#構成)'", errors[1])
+                                    "test/x/README.md": "# T\n\n導入。\n\n## 構成\n\n## 結果\n",
+                                    # examples/benchmark/<ケース>/ のような深いフォルダーのページも調べる
+                                    "examples/g/y/README.md": "# Y\n\n導入。\n\n## 設定\n\n## 結果\n",
+                                    "test/x/data/README.md": "# データ\n\n## 形式\n"})   # 載せる見出しが 1 つ
+        self.assertEqual(len(errors), 3)
+        self.assertIn("examples/g/y/README.md: no table of contents. Before the first ## heading (line 5)", errors[0])
+        self.assertIn("starting with '- [設定](#設定)'", errors[0])
+        self.assertIn("examples/x/en/README.md: no table of contents", errors[1])
+        self.assertIn("write **Contents**, a blank line", errors[1])
+        self.assertIn("test/x/README.md: no table of contents. Before the first ## heading (line 5)", errors[2])
+        self.assertIn("starting with '- [構成](#構成)'", errors[2])
 
     def test_slug_and_lines(self):
         self.assertEqual(check.github_slug("1. 基礎式: 鋭利界面と Ghyben–Herzberg の関係"),

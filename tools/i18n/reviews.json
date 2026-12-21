@@ -58,11 +58,11 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "652eff3bb89c9c9143b119787520a32b2dac0b7b709af6ab88259fbb810a4386",
-      "target_sha256": "345b85172fc9752e254c1670af21f91417f517bf560ef169012f09c08238151f",
-      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §188) compared between the two files: same content, values and links, text translated)",
+      "source_sha256": "f1a4742751200400fb8dabdcf3e81b7dac55409f0bbb8a55b6e075bca85dde93",
+      "target_sha256": "abcb7214f70e4803274ee8015a3d22d3d46ccd56adc885a737ddf5d65f277866",
+      "reviewer": "Claude (Claude Code session; rewrote Sec. 3 in both pages with the same items and bullets, checked side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/developer.md",
@@ -212,11 +212,11 @@
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "3b54cf602824e9c93d5aa87f4cef29ce7418156b65ba098024b7003b447834c6",
-      "target_sha256": "696da95bdd3b29537905c89c216bb94e20c6330f6dc04557ebc7ad7d5fe6dfae",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b2342f6c9f52ae206ee9530ced5479580b4f81f836a11de6cdc94ededa59b645",
+      "target_sha256": "39dcde83455ab273f6df0dcd7a8a1045d3e10b6adc56eebeb7028ce905a488cc",
+      "reviewer": "Claude (Claude Code session; the same 13 footnote citations of Tada 2025 and Tada 2026 removed from both files (definitions, the figure elevations, consequences of the preceding sentence, and the description of the ENC method); the remaining 3 citations (potential maximum storage, structured and unstructured grids, computational cost) checked to sit at the same places in both; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/coordinates.md",
@@ -1463,11 +1463,11 @@
     {
       "source": "examples/benchmark/v-shaped/README.md",
       "target": "examples/benchmark/v-shaped/en/README.md",
-      "source_sha256": "a2713d60682b9acd9bf6803dc06549caad658c22ee82c4d265f5fb474f2b2b9c",
-      "target_sha256": "3556ad5b7816472cd9a5f3433c9c4a4622f985b3ecef8aff20c04a17d6261c63",
-      "reviewer": "Claude (Claude Code session; the one corrected sentence on the error of 3 was checked against the Japanese source and the results table; the rest of both files is unchanged since the previous review)",
+      "source_sha256": "00cff387cdb8426b1913b7ca6cc5eda895546edd08a5e66d950aa1de74a95ef8",
+      "target_sha256": "2c31f3eefd8102ed60af6aed735525cee4f6e0ed936b8ccf3e0b33de81cd103c",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/benchmark/v-shaped/figs/depths.png",
@@ -1526,11 +1526,11 @@
     {
       "source": "examples/benchmark/v-valley/README.md",
       "target": "examples/benchmark/v-valley/en/README.md",
-      "source_sha256": "0040e379fddee375a83244b33ffa7a2f7f68141284de7ba9308cfeb61ff26291",
-      "target_sha256": "b3d03645aa832339d8da12c40c83eae4f4af75b0f5947f50cc825e95591bd502",
-      "reviewer": "Claude (Claude Code session; added the sentence linking the connectivity primer at the end of the introduction in both versions)",
+      "source_sha256": "074ec4eba5758ac66c9d22b8b9219ffef4db3f4934931e3ed96b3c58ba4be55a",
+      "target_sha256": "44f564f130287f7a59a71f30b30032f58556269d62b63d61af73ac0d3ccd9dd1",
+      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-11-29"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/benchmark/v-valley/figs/grids.png",
