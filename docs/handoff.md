@@ -123,7 +123,7 @@
 - [00bu](handoff/00bu.md) 浮遊砂の二次流の輸送 susp_secflow と、急な湾曲での飽和 sec_sat・濃い浮遊砂の上限 susp_cmax(2026-12-19。developer.md §182・§183)の残り
 - [00bw](handoff/00bw.md) Kd 二相分配で、浸透で干上がるセルの粒子態が地下へ入る(2026-12-20。水質の章の点検で発見。developer.md §187.4)
 - [00bv](handoff/00bv.md) 樹木・樹林の抵抗(水害防備林・河道内樹林・海岸林と津波。2026-12-19 合意。docs/vegetation_plan.md)の残り
-- [00by](handoff/00by.md) 乾いた床へ進む前縁が理論解より遅い(8 近傍の ENC。2026-12-20 に例題 breach_forest で見つけた。developer.md §191.5・§192)
+- [00by](handoff/00by.md) 乾いた床へ進む前縁が理論解より遅い(8 近傍の ENC。2026-12-20 に例題 breach_forest で見つけた。developer.md §191.5・§193)
 - [00bx](handoff/00bx.md) 段を落ちた先が空のセルへの流量が限界流の 4 割に絞られる(常に空の水位規定セル η = −999 の段落ち。2026-12-20 に例題…
 - [00cd](handoff/00cd.md) 方針 14(文書を ENCflow の外でも通用する解説として書く。policy.md。2026-12-20 制定)の既存の解説ページへの遡及
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…

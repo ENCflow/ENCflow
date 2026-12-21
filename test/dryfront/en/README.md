@@ -94,7 +94,7 @@ depend on the direction, so the spread of the radius over 16 directions is compa
 and in smooth flow the momentum-conservative advection term keeps the two in step. At a front, part of what a
 diagonal edge receives through advection (the share from the lateral faces of its control volume) is sampled on the
 dry side, so a diagonal edge accelerates only about half as much as an axis edge, and the shortfall is carried to the
-front and accumulates (developer.md §191.5 and §192.1). Among the edges with a dry cell on one side only (the front
+front and accumulates (developer.md §191.5 and §193.1). Among the edges with a dry cell on one side only (the front
 edges), `f_front_velocity = 1` takes those where the water of the wet cell is heading to the dry side, and starts
 them from the velocity of the wet cell projected onto the edge direction, instead of the edge velocity of the previous
 step and the advection term, and updates it with the pressure, friction and other terms. This is a simplification
@@ -105,7 +105,7 @@ side than the edge velocity of the previous step, and (3) the neighbour that the
 the water of the cell is not heading to a dry place, such as the edges to a dry bank beside a flow along a channel,
 are determined by the momentum equation of the edge itself, as with `= 0`. Without (3), the projection of the speed of
 the flow along the channel enters the edges to the bank, and water climbs onto the bank while the water level is
-still below the ground of the bank (developer.md §192.8).
+still below the ground of the bank (developer.md §193.8).
 
 ## Pass criteria
 
@@ -214,7 +214,7 @@ Results of axis and diag with `f_front_velocity = 0` (reference):
   directions of the grid axes lag (Figure 3). With `= 1` it is at 1.409 to 1.450 m: farthest in the 45° directions
   (1.450 m), 1.415 m in the axis directions (0°, 90°, …) and 1.409 m in the directions between them.
 
-**Time step and grid (trial runs that Run.sh does not run; developer.md §192.3 and §192.10).** Difference of the front of axis at
+**Time step and grid (trial runs that Run.sh does not run; developer.md §193.3 and §193.10).** Difference of the front of axis at
 t = 1 s from the theory (the position of depth `dd`), as a fraction of $`2c_0 t`$. The upper four rows change Δx and
 Δt in the same ratio to keep the maximum Courant number; the lower two rows keep Δx = 1 cm and reduce only Δt.
 
@@ -233,7 +233,7 @@ t = 1 s from the theory (the position of depth `dd`), as a fraction of $`2c_0 t`
   reduced. When the velocity of a newly wetted cell is built from its edges, the edges whose other side is still dry
   are not counted, so the velocity of the cell is about half that of the edges flowing in, and the next front edge
   starts from that value. The more steps it takes to cross a cell (the smaller the Courant number), the more it
-  recovers before the next step (developer.md §192.3).
+  recovers before the next step (developer.md §193.3).
 
 ## Limitations
 
@@ -246,11 +246,11 @@ t = 1 s from the theory (the position of depth `dd`), as a fraction of $`2c_0 t`
 - A form that removes the lag by making up for how the velocity of a newly wetted cell is built was also tried, but
   because the water-surface slope over the one cell at the tip is much steeper than the theory, the front velocity
   exceeded the theoretical upper bound $`2c_0`$ by 25 to 67 %, and one run in the channel at 45° to the grid diverged, so
-  it was not adopted (developer.md §192.4).
+  it was not adopted (developer.md §193.4).
 - A bed with friction is not judged (there is no exact solution). In axis with Manning's n = 0.01 and 0.03
   (Δt = 0.002 s), the front after 1 s is at 1.555 and 1.325 m with `= 0` and at 1.815 and 1.395 m with `= 1`; the
   stronger the friction, the smaller the difference. The lower bound of the friction velocity `vv` does not change the
-  front position between 0.01 and 1e-6 m/s (developer.md §192.5 and §192.10).
+  front position between 0.01 and 1e-6 m/s (developer.md §193.5 and §193.10).
 - The velocity of the wet cell is used only when the neighbour its flow points to is dry. A front that spreads
   sideways to the flow (such as water spreading from a flow along a channel onto the dry land beside it) advances by
   the same equation as with `= 0`, so the lag in that direction remains as large as with `= 0`. In the three geometries
@@ -261,7 +261,7 @@ t = 1 s from the theory (the position of depth `dd`), as a fraction of $`2c_0 t`
   (`f_govequation = 0`). With other settings the run stops at start-up. It cannot be used with the cap of the edge
   depth `f_dry_head_cap = 2`, kept to reproduce earlier versions, either; the run stops at start-up (in configuration
   c2 of the steep-channel test test/cascade, which uses cap 2, the discharge downstream pulsed between 0.4 and 2.2
-  times the given discharge while it was held constant; it does not pulse with `= 0`; developer.md §192.9).
+  times the given discharge while it was held constant; it does not pulse with `= 0`; developer.md §193.9).
 
 ## How to run
 
@@ -290,7 +290,7 @@ configurations byte for byte with the serial results (`save_<geometry>_fv<value>
 - [ENC grid and time integration notes §5.3](../../../docs/en/users_guide/encgrid.md#53-flux-and-wetdry-rules) — the lag of fronts advancing onto a dry bed, and `f_front_velocity`
 - [The lag of a flood front advancing over dry ground](../../../docs/en/users_guide/front_lag.md) — the flows in which the front lag shows in the results and those in which it does not, and a comparison with a general finite-volume method
 - [Shallow-water flow](../../../docs/en/users_guide/swflow.md#tuning-the-enc-computation-list_enc) — the settings of `&list_enc`
-- developer.md §191.5 (how the front lag was found, and trial runs) and §192 (design of `f_front_velocity` and of this test)
+- developer.md §191.5 (how the front lag was found, and trial runs) and §193 (design of `f_front_velocity` and of this test)
 - [test/dambreak](../../dambreak/en/README.md) (dam break on a wet bed; Stoker solution)
 - [examples/breach_forest](../../../examples/breach_forest/en/README.md) (example of an inundation spreading onto dry land)
 

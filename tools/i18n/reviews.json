@@ -104,9 +104,9 @@
     {
       "source": "docs/policy.md",
       "target": "docs/en/policy.md",
-      "source_sha256": "b37d6c5d8a7136de659d7843ed22e3be4838e62f95aa342172241366021cc33b",
-      "target_sha256": "f7d0166c3cb9cb004507b532c06870019a8a6328f616a531061f7a76ee09d08b",
-      "reviewer": "Claude (Claude Code session; policy 14 added and the main text of policies 13 and 14 narrowed to their gist in both files, the rest moved to the notes; the changed passages compared sentence by sentence, the moved sentences checked to be kept word for word in their new places; the revision record entry matched)",
+      "source_sha256": "be90e847bc47bad9e70d8bb58089a721170e79b4892c46eab490f54dc14ca9b2",
+      "target_sha256": "111e759dbb5ac9e604130bc22d1847ce52bdbfccc5b44534d1231af7f7c4642d",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 192 -> 193 and 193 -> 194, before merging main which uses 192; the same citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -284,18 +284,18 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "ad66d8d988e4c53d10000875025bcfbb493614630cec275ebedba302dbc501b6",
-      "target_sha256": "5558166799abacdd386c00c277138a50bdd0b445d2e8fe978f94bacc5278825e",
-      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
+      "source_sha256": "a4ec9d371058d0fd1cc0d544d13772bdc3cd8ffc9120b91fb709adc8e9db9f8b",
+      "target_sha256": "ab8f7fd02ee89386aa1ceb271ad011eacf1588c61a8ba4cc50b80c5c3101b36a",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 192 -> 193 and 193 -> 194, before merging main which uses 192; the same citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "ecfef681a373a977aae6a5f5f0e237c26ab63e7fcd7b0521b20aa079633d548b",
-      "target_sha256": "1a18ae6c4817e30e23365ed251e4b2e7dd8c4583368acd6d3c72444a47fb9366",
-      "reviewer": "Claude (Claude Code session; the sub-bullet of 5.3 on reading flood fronts replaced in both files by the laboratory-scale and field-scale cases and a link to front_lag; compared sentence by sentence)",
+      "source_sha256": "1438afb28425d36acf5b3e3bf9e116ef57ebd605d3acd19149d992ac869bdde9",
+      "target_sha256": "a56a14d8e79cf2f855819450b4b670041195d1b57edce0a2f9654a1b494628d0",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 192 -> 193 and 193 -> 194, before merging main which uses 192; the same citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -320,9 +320,9 @@
     {
       "source": "docs/users_guide/front_lag.md",
       "target": "docs/en/users_guide/front_lag.md",
-      "source_sha256": "53a9f07288b40050937cadf1efe7ce0a4eb35cc912bc12353e66068efe09c264",
-      "target_sha256": "e4ddabbddd661103c1f84bc6c02e8f0e5afa55499039913bf0dcdf06409098bd",
-      "reviewer": "Claude (Claude Code session; new explanation page written in Japanese and translated in the same session; the whole pair compared section by section: same headings, anchors, tables cell by cell, formulas, links and references; numbers in every section compared by script, differing only where the English spells a number out)",
+      "source_sha256": "35fd37523036ba40438eab1fc492a9db1f1af361df8ca9d1169af99b35c76bfa",
+      "target_sha256": "0e449289b0afc469b76797388bee1ff1e0ecc2f80a0760c195ee9d480559f1a8",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 192 -> 193 and 193 -> 194, before merging main which uses 192; the same citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -484,7 +484,7 @@
       "target": "docs/en/users_guide/params_index.md",
       "source_sha256": "b74404117e7f86b0fca32c707df21b11a7c4140104c91e0d63d034e4bee25a22",
       "target_sha256": "844692b752b1b3024480dd65a1eef801a73317ca15dd9feecdc829db882d3a39",
-      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §192); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
+      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §193); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -628,7 +628,7 @@
       "target": "docs/en/users_guide/usecases.md",
       "source_sha256": "e6b2a2969927020cf3ac49a8cadcbcdc0730294ff17ef26a1a57da89295310ee",
       "target_sha256": "6b2292fb74e85263dc5239b4b8de252d086266b6e6be97c43600b93d9899c2eb",
-      "reviewer": "Claude (Claude Code session; both files changed together for test/dryfront (developer.md §192); the changed row of the dam-break table compared side by side: the same link to test/dryfront added after test/dambreak in both)",
+      "reviewer": "Claude (Claude Code session; both files changed together for test/dryfront (developer.md §193); the changed row of the dam-break table compared side by side: the same link to test/dryfront added after test/dambreak in both)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -5738,11 +5738,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "ca8be66ed4a5bda4e814b44f881c2d58b54faca45a0e67c2a886ed37d3105ba3",
-      "target_sha256": "e9ffc59ac1f9995f5bc7ecb0a5cdc3110c87df52297187863d08e37cca5c19c1",
-      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §192); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
+      "source_sha256": "1e6e44ff38687fa956cb77074bfdfe55b39f7d91da9f3620685120063d4af46b",
+      "target_sha256": "0f0918326166bd6fc2e71e4cd99ba16444e13ae3bc079671557dea2c1d3f4b56",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 192 -> 193 and 193 -> 194, before merging main which uses 192; the same citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "test/avalanche/README.md",
@@ -7052,9 +7052,9 @@
     {
       "source": "test/dryfront/README.md",
       "target": "test/dryfront/en/README.md",
-      "source_sha256": "3c84be9c2fff041b8c926f66e0428ab08ed8e6d20dd22ccf9aeff40f0333bb67",
-      "target_sha256": "096dcefcfd25c82bc620dc871b377c09e0d9fc1dd06128af909d672d9d3a64cb",
-      "reviewer": "Claude (Claude Code session; one line of related pages added to both files for the new page front_lag; compared side by side)",
+      "source_sha256": "8b4311965b3965c7e699c2f186fa1e4f4abe7d95502f7b26a3ab4bf6d7c92715",
+      "target_sha256": "615cfeb0892838a0ead7ad0d141bf9fbb028c55e9b9cf16ce6c54eaa1d664c8d",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 192 -> 193 and 193 -> 194, before merging main which uses 192; the same citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },

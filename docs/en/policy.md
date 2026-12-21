@@ -171,7 +171,7 @@ Examples, the scope of application and development practice for each policy.
 - **Policy 14**: balance three purposes -- the general theory of numerical analysis, the
   implementation in ENCflow and the use of ENCflow. The role of each kind of document and how to
   write it are as follows (the details of the forms and how they were decided are in developer.md
-  §193).
+  §194).
   - **Chapter pages** (each chapter of the users guide): put usage first. Write what can be set, how
     to choose, the defaults and examples, and link to the explanation pages for the reasons and the
     mechanisms.

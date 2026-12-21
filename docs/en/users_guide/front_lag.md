@@ -13,7 +13,7 @@ the lag of the front shows in flows at laboratory scale and hardly at all in flo
 acts. The definition of the setting for the velocity on front edges, `f_front_velocity`, is in
 [ENC grid and time integration](encgrid.md) §5.3, and the verification with a dam break on a dry bed is
 [test/dryfront](../../../test/dryfront/en/README.md). The design and the numerical experiments (for developers) are
-recorded in docs/developer.md §191.5 and §192.
+recorded in docs/developer.md §191.5 and §193.
 
 **Key points**
 
@@ -270,7 +270,7 @@ difference in the results as it is.
 - [The cap on the edge depth toward higher ground](dry_head_cap.md) (why `f_dry_head_cap = 2` cannot be combined)
 - [test/dryfront](../../../test/dryfront/en/README.md) (verification with a dam break on a dry bed)
 - [examples/breach_forest](../../../examples/breach_forest/en/README.md) (a laboratory-scale flood example)
-- docs/developer.md §191.5 and §192 (how the front lag arises, the design of `f_front_velocity`, the estimates on this
+- docs/developer.md §191.5 and §193 (how the front lag arises, the design of `f_front_velocity`, the estimates on this
   page)
 
 ## References

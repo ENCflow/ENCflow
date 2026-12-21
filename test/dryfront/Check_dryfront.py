@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/dryfront の判定(乾いた水平な床のダム崩壊。developer.md §192。Python の標準ライブラリだけ)。
+"""test/dryfront の判定(乾いた水平な床のダム崩壊。developer.md §193。Python の標準ライブラリだけ)。
 
   python3 Check_dryfront.py        result_<幾何>_fv1(f_front_velocity = 1)を判定し、
                                    result_<幾何>_fv0(= 0。既定)の同じ量を参考に表示する(判定しない)
