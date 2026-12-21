@@ -29,16 +29,16 @@ houses (10 and 25 cm), with the houses represented by porosity and size.
   too large.
 - **The spreading of the flow sideways near the gate caused by the forest does not come out.** In the measurements the
   forest widens the flooded area beside the partition by 0.26 m and raises the depth at point a by 11.6 mm, while the
-  computation gives 0.02 m and 0.9 mm. The sensitivity runs with 4 neighbours, a threshold depth of movement of
-  1e-5 m, a 0.5 cm grid and other drag of the forest do not give them either. The computation with houses only
-  (Case 1) concentrates the flow too much on the gate axis and gives half the measured depth at point e (60 %
-  on the 0.5 cm grid and with 4 neighbours; the computation of the paper is close to the measurements).
+  computation gives 0.02 m and 0.9 mm. The sensitivity runs with `f_front_velocity = 1`, a threshold depth of
+  movement of 1e-5 m, a 0.5 cm grid and other drag of the forest do not give them either. The computation with houses
+  only (Case 1) concentrates the flow too much on the gate axis and gives half the measured depth at point e (60 %
+  on the 0.5 cm grid; the computation of the paper is close to the measurements).
 - **The front advancing over the dry floor lags behind the measurements.** The tip on the centre line at 1.25–1.75 s is
-  0.6–0.8 m behind the measured one, and the flooded area is 73–76 % of the measured one. In a one-dimensional dam
-  break on a horizontal floor too, the front advances only two thirds of the way of the theoretical solution, and
-  this does not change with a finer grid. With 4 neighbours, which do not use the diagonal edges, the lag is about
-  halved, about as large as the lag of the computation of the paper (about 0.4 m). Apart from the first 2 s, where
-  the lag matters, the depths at the 5 points agree with an RMSE of 4–6 mm.
+  0.6–0.8 m behind the measured one, and the flooded area is 73–76 % of the measured one. This comes from a property
+  of the computation of ENCflow, in which a front advancing over a dry floor lags, and it does not change with a finer
+  grid. With `f_front_velocity = 1` the lag is about halved (0.2–0.4 m), about as large as the lag of the computation
+  of the paper (about 0.4 m). Apart from the first 2 s, where the lag matters, the depths at the 5 points agree with
+  an RMSE of 4–6 mm (the same with `f_front_velocity = 1`).
 - **On 10 and 25 cm grids that do not resolve the houses, with the houses represented by porosity and size, the delay
   of the tip and the decrease of the velocity at point a by the forest come out, but the effects away from the forest,
   at points e and b, hardly do.** The lag of the front is about the same as on the 1 cm grid. The depth at point b
@@ -179,9 +179,10 @@ make sens         # the 16 cases of the sensitivity and the coarse grids ("Sensi
 
 `make run` and `make sens` can compute cases side by side with `make -j`. On a 4-core computer, computing 2 cases at a
 time with 2 threads each (`OMP_NUM_THREADS=2 make -j2 run`), `make run` takes about 45 minutes. `make sens` takes
-a little over 3 hours in all: the 2 cases with other drag of the forest on the 1 cm grid 45 minutes, the 2 cases with
-4 neighbours 20 minutes, the 2 cases on the 0.5 cm grid (up to 10 s) 1 hour 50 minutes, the 2 cases with `dd` = 1e-5 m
-(up to 10 s) about 15 minutes, and the 8 cases on the coarse grids less than a minute in all.
+a little over 3 and a half hours in all: the 2 cases with other drag of the forest on the 1 cm grid 45 minutes, the
+2 cases with `f_front_velocity = 1` 50 minutes, the 2 cases on the 0.5 cm grid (up to 10 s) 1 hour 50 minutes, the
+2 cases with `dd` = 1e-5 m (up to 10 s) about 15 minutes, and the 8 cases on the coarse grids less than a minute in
+all.
 
 The results are written to `result_<case>/`, and the screen output to `Screen_<case>.log`. `plot_results.py` uses only
 the cases whose computation has finished for the figures and tables. `data_shigeeda/` is included in the example, so
@@ -199,8 +200,8 @@ are read from the figures of the paper and contain the reading errors ("Source o
 The black lines are the measurements (outlines of the flooded area in the experiment), and the coloured lines are the
 1 mm depth contours of the computation (the same value as the threshold depth of movement `dd`). Houses and cells in
 the lee of houses enclosed by the computed flooded area are included in the flooded area when the lines are drawn (the
-measured outlines are the outer edges of the flooded area). The dashed lines are the sensitivity with 4 neighbours, and
-the dotted lines that with `dd` = 1e-5 m (the 1e-5 m depth contours) ("Sensitivity").
+measured outlines are the outer edges of the flooded area). The dashed lines are the sensitivity with
+`f_front_velocity = 1`, and the dotted lines that with `dd` = 1e-5 m (the 1e-5 m depth contours) ("Sensitivity").
 
 Table 1 Spread of the flooded area (measured / computed). The tip is the downstream end of the flooded area on the
 centre line of the gate (y = 0), the southern end is the smallest y of the flooded area, the area is the area of the
@@ -309,41 +310,24 @@ Table 4 Effect of the forest (Case 2 − Case 1). The point values are averages 
 
 ## Lag of the front
 
-The computed flooded area spreads later than in the experiment ("Results"). To tell whether this lag comes from how the
-example is built or from a property of the shallow water computation, a one-dimensional dam break over a horizontal
-dry bed was compared with the theoretical solution (Ritter 1892). The channel is 0.2 m wide and 5 m long, the grid
-1 cm, the reservoir 1 m long with a depth h0 = 0.2 m, and dt = 0.002 s, and the front after 1 s (the tip with a depth
-of 1 mm or more) is compared (the steps and all the numbers are in developer.md §191.5). For the setting that changes
-`dd`, the front is counted as the tip with a depth of that `dd` or more and compared with the theoretical position at
-the same depth.
+The computed flooded area spreads later than in the experiment ("Results"). A front advancing over a dry bed lags
+behind the theory as a property of the shallow water computation of ENCflow. The mechanism, a measure of the flows in
+which the lag shows in the results, and the settings that reduce the lag are explained in
+[The lag of a flood front advancing over dry ground](../../../docs/en/users_guide/front_lag.md). The measure used
+there, $`\Phi`$ (the ratio of the distance the front advances to the friction length), is about 0.02 in this example
+(reservoir depth 0.2 m, n = 0.01, distance advanced by the front 2.5 m): this is a laboratory-scale flow in which the
+lag of the front shows in the results.
 
-| Setting | Front after 1 s (m) |
-|---|---|
-| Theory (no friction; position of 1 mm depth) | 2.50 |
-| Default (no friction) | 1.66 |
-| Grid 0.5 cm, 2 cm (no friction) | 1.665, 1.66 |
-| 4 neighbours `p_diagratio = 0` (no friction) | 2.23 |
-| Threshold depth of movement `dd` = 1e-5 m (no friction; tip with a depth of 1e-5 m or more) | 1.86 (theory at the same depth 2.77) |
-| n = 0.01 (the roughness of this example) | 1.56 |
-| n = 0.01, 4 neighbours | 1.83 |
-
-- **The lag does not change with a finer grid.** The computed front takes the form of a bore (depth 1.1 to 1.6 cm and
-  velocity 1.6 to 1.9 m/s just behind the front) and does not become thinner and faster toward the tip as in theory
-  (velocity → $`2\sqrt{g h_0}`$ = 2.8 m/s). In the two-dimensional computation of this example too, the tip at 1.25 s
-  on the 0.5 cm grid is only 0.02 m ahead of that on the 1 cm grid ("Sensitivity").
-- **It depends strongly on the weight of the diagonal edges `p_diagratio`.** With 4 neighbours (0), the front reaches
-  about 90 % of the theory. The choices of the advection term, the cap of the edge depth for dry cells and the outflow
-  reduction hardly change the front.
-- **Lowering the threshold depth of movement `dd` moves the front forward, but not its ratio to the theoretical
-  position at the same depth.** With `dd` = 1e-5 m, the front (the tip with a depth of 1e-5 m or more) moves from
-  1.66 m to 1.86 m. The theoretical position at a depth of 1e-5 m also moves from 2.50 m to 2.77 m, so the ratio to the
-  theory goes from 0.66 to 0.67.
+- **With `f_front_velocity = 1` (`&list_enc`), the lag is about halved.** The tip on the axis at 1.25 to 1.75 s is 0.2
+  to 0.4 m behind the measurement (0.6 to 0.8 m by default), and the flooded area is 84 to 88 % of the measured one
+  (73 to 76 % by default) ("Sensitivity").
+- **The lag does not change with a finer grid.** The tip at 1.25 s on the 0.5 cm grid is only 0.02 m ahead of that on
+  the 1 cm grid ("Sensitivity").
 - **The computation of the paper also lags.** The tip of the paper's computation (finite volume method; a depth of
-  1e-5 m or more counted as flooded) at 1.25 s is about 0.4 m behind the measurement. The authors give as reasons
-  that in the computation the state never becomes a dry bed however small the threshold, and that the gate in the
-  experiment does not open strictly instantaneously. The lag of the 4-neighbour computation of this example (0.36 to
-  0.39 m) is about the same as that of the paper's computation ("Sensitivity"). The lag of this example (0.7 m) appears
-  to be the lag common to shallow water computations plus a part due to the 8 neighbours.
+  1e-5 m or more counted as flooded) at 1.25 s is about 0.4 m behind the measurement, about the same as the
+  computation of this example with `f_front_velocity = 1` (0.35 to 0.38 m). The authors give as reasons that in the
+  computation the state never becomes a dry bed however small the threshold, and that the gate in the experiment does
+  not open strictly instantaneously.
 - **It hardly depends on the depth from which a cell is counted as flooded.** The computed front of this example
   (`dd` = 1 mm) has the form of a bore, so changing that depth from 1e-5 m to 5 mm moves the tip at 1.25 s by only
   0.01 m. Setting `dd` itself to 1e-5 m, the threshold of the paper, lets the thin water move, and the tip advances by
@@ -351,29 +335,29 @@ the same depth.
 
 ## Sensitivity
 
-These computations change the drag of the forest, the neighbours of the grid, the grid size and the threshold depth
-of movement (`make sens`). The 0.5 cm grid and `dd` = 1e-5 m are computed only up to 10 s to save computing time, and
-the point values of all cases are compared over 2 to 10 s.
+These computations change the drag of the forest, the velocity of the front (`f_front_velocity`), the grid size and
+the threshold depth of movement (`make sens`). The 0.5 cm grid and `dd` = 1e-5 m are computed only up to 10 s to save
+computing time, and the point values of all cases are compared over 2 to 10 s.
 
 | Case | What is changed |
 |---|---|
 | `veg_cd1` | Drag coefficient of the cylinders C_D = 1.0 (the value for a single cylinder; C_D·a = 1.155 /m) |
 | `veg_x2` | C_D·a doubled (2.98 /m) |
-| `noveg_4nb`, `veg_4nb` | 4 neighbours (`p_diagratio = 0` in `&list_enc`; the diagonal edges are not used) |
+| `noveg_fv1`, `veg_fv1` | `f_front_velocity = 1`, which reduces the lag of the front advancing over a dry bed (`&list_enc`; "Lag of the front") |
 | `noveg_dx05`, `veg_dx05` | Grid 0.5 cm (dt = 0.001 s). Up to 10 s |
 | `noveg_dd5`, `veg_dd5` | The threshold depth of movement `dd` and the lower bound of the depth in the friction term `dv` set to 1e-5 m (the same as the wet/dry threshold of the paper's computation; the flooded area is also counted from a depth of 1e-5 m). Up to 10 s |
 
-![Sensitivity: time variation of the tip on the axis, and the depth and velocity at point a (drag, neighbours and grid, threshold depth of movement, coarse grids)](figs/sens.svg)
+![Sensitivity: time variation of the tip on the axis, and the depth and velocity at point a (drag, front velocity and grid, threshold depth of movement, coarse grids)](figs/sens.svg)
 
 Table 5 Spread of the flooded area (1.25 s) and arrival times in the sensitivity cases (Case 1 / Case 2). The reference
-is 8 neighbours, `dd` 1 mm and the 1 cm grid. The cases with other drag of the forest are compared by the effect of the
-forest in Table 7.
+is the default `f_front_velocity = 0`, `dd` 1 mm and the 1 cm grid. The cases with other drag of the forest are
+compared by the effect of the forest in Table 7.
 
 | Setting | Tip (m) | Southern end (m) | Area (m²) | Side width (m) | Arrival at point b (s) |
 |---|---|---|---|---|---|
 | Measured | 2.49 / 2.36 | −1.04 / −1.09 | 2.84 / 2.75 | 0.63 / 0.89 | 0.62 / 0.74 |
 | Reference | 1.80 / 1.67 | −0.99 / −0.98 | 2.13 / 2.05 | 0.63 / 0.65 | 0.90 / 1.00 |
-| 4 neighbours | 2.13 / 1.97 | −0.98 / −1.00 | 2.41 / 2.30 | 0.54 / 0.56 | 0.80 / 0.85 |
+| `f_front_velocity = 1` | 2.14 / 1.98 | −0.99 / −1.01 | 2.51 / 2.38 | 0.64 / 0.61 | 0.75 / 0.85 |
 | Grid 0.5 cm | 1.82 / 1.69 | −1.01 / −1.01 | 2.14 / 2.05 | 0.56 / 0.57 | 0.90 / 1.00 |
 | `dd` = 1e-5 m | 1.97 / 1.87 | −1.00 / −1.02 | 2.39 / 2.34 | 0.80 / 0.80 | 0.80 / 0.85 |
 
@@ -386,8 +370,8 @@ over the 5 points and the velocity over the 4 points)
 | Reference | Case 2 | 4.2 / −0.5 | 0.10 / +0.01 | 0.16 / +0.09 | 3.9 / +2.6 |
 | C_D = 1.0 | Case 2 | 4.3 / −0.8 | 0.11 / +0.03 | 0.16 / +0.09 | 4.3 / +1.4 |
 | C_D·a doubled | Case 2 | 4.7 / −0.5 | 0.11 / −0.07 | 0.19 / +0.14 | 3.4 / +3.1 |
-| 4 neighbours | Case 1 | 5.3 / +0.2 | 0.08 / +0.04 | 0.12 / +0.06 | 8.7 / −7.5 |
-| 4 neighbours | Case 2 | 3.9 / +0.1 | 0.10 / +0.01 | 0.14 / +0.08 | 3.3 / +2.9 |
+| `f_front_velocity = 1` | Case 1 | 6.2 / −1.0 | 0.09 / +0.06 | 0.15 / +0.08 | 11.6 / −11.1 |
+| `f_front_velocity = 1` | Case 2 | 4.2 / −0.5 | 0.10 / +0.01 | 0.16 / +0.09 | 4.0 / +2.4 |
 | Grid 0.5 cm | Case 1 | 5.3 / −0.8 | 0.10 / +0.05 | 0.12 / +0.05 | 9.8 / −8.3 |
 | Grid 0.5 cm | Case 2 | 4.3 / −0.6 | 0.10 / +0.01 | 0.14 / +0.08 | 3.4 / +3.0 |
 | `dd` = 1e-5 m | Case 1 | 6.2 / −1.0 | 0.09 / +0.06 | 0.15 / +0.08 | 11.6 / −11.1 |
@@ -396,15 +380,15 @@ over the 5 points and the velocity over the 4 points)
 Table 7 Sensitivity of the effect of the forest (Case 2 − Case 1). Case 1 for C_D = 1.0 and C_D·a doubled is the
 reference Case 1.
 
-| Item | Measured | Reference | C_D = 1.0 | C_D·a doubled | 4 neighbours | Grid 0.5 cm | `dd` = 1e-5 m |
+| Item | Measured | Reference | C_D = 1.0 | C_D·a doubled | `f_front_velocity = 1` | Grid 0.5 cm | `dd` = 1e-5 m |
 |---|---|---|---|---|---|---|---|
 | Tip 1.25 s (m) | −0.126 | −0.130 | −0.100 | −0.220 | −0.160 | −0.130 | −0.100 |
-| Area 1.25 s (m²) | −0.097 | −0.078 | −0.063 | −0.131 | −0.116 | −0.090 | −0.055 |
-| Side width 1.25 s (m) | +0.257 | +0.020 | +0.020 | +0.000 | +0.020 | +0.015 | +0.000 |
-| Depth at point a (mm) | +11.6 | +0.9 | +0.9 | +0.4 | +0.6 | +1.0 | +0.9 |
-| u at point a (m/s) | −0.204 | −0.183 | −0.149 | −0.289 | −0.180 | −0.188 | −0.183 |
-| v at point e (m/s) | −0.123 | −0.100 | −0.090 | −0.068 | −0.059 | −0.077 | −0.098 |
-| Depth at point b (mm) | −3.7 | −4.8 | −4.1 | −7.3 | −4.4 | −3.8 | −4.8 |
+| Area 1.25 s (m²) | −0.097 | −0.078 | −0.063 | −0.131 | −0.129 | −0.090 | −0.055 |
+| Side width 1.25 s (m) | +0.257 | +0.020 | +0.020 | +0.000 | −0.030 | +0.015 | +0.000 |
+| Depth at point a (mm) | +11.6 | +0.9 | +0.9 | +0.4 | +0.9 | +1.0 | +0.9 |
+| u at point a (m/s) | −0.204 | −0.183 | −0.149 | −0.289 | −0.183 | −0.188 | −0.183 |
+| v at point e (m/s) | −0.123 | −0.100 | −0.090 | −0.068 | −0.098 | −0.077 | −0.098 |
+| Depth at point b (mm) | −3.7 | −4.8 | −4.1 | −7.3 | −4.8 | −3.8 | −4.8 |
 
 - **The effect of the forest grows with C_D·a.** With the value for a single cylinder, C_D = 1.0 (C_D·a 0.78 times
   the reference), the delay of the tip, the decrease of the velocity at point a and the decrease of the depth at
@@ -418,20 +402,23 @@ reference Case 1.
   10 s goes from +0.13 to +0.03 m/s). However, u at point a is 0.11 m/s larger than measured in the computation with
   houses only (Case 1) too, and the effect of the doubled forest (−0.29 m/s) is too large compared with the measured
   one (−0.20 m/s). The bias of v over the 4 points also grows from +0.09 to +0.14 m/s.
-- **With 4 neighbours, the lag of the front is about halved.** The tip on the axis at 1.25 s is 0.36 to 0.39 m behind
-  the measurement (0.69 m in the reference), about the same as the lag of the paper's computation (about 0.4 m). The
-  area becomes 84 to 85 % of the measured one, and the arrival at point b comes earlier. The error of the depth at
-  point e with houses only (Case 1) also becomes smaller (RMSE 11.6 → 8.7 mm). The widening beside the partition and
-  the rise of the depth at point a caused by the forest do not appear with 4 neighbours either.
+- **With `f_front_velocity = 1`, the lag of the front is about halved.** The tip on the axis at 1.25 s is at 2.14 and
+  1.98 m, 0.35 to 0.38 m behind the measurement (0.69 m in the reference), about the same as the lag of the paper's
+  computation (about 0.4 m). The area becomes 87 to 88 % of the measured one, and the arrival at point b comes earlier
+  (0.75 and 0.85 s; reference 0.90 and 1.00 s, measured 0.62 and 0.74 s). The flow after the front has passed does not
+  change, and the point values from 2 s on are almost the same as in the reference (the depth at point e with houses
+  only, Case 1, also stays at half the measurement). Of the effects of the forest, the delay of the tip (0.16 m) and
+  the decrease of the area (0.129 m²) are larger than in the reference (0.13 m and 0.078 m²) and exceed the
+  measurement (0.13 m and 0.097 m²). The effects on the point values are the same as in the reference, and the
+  widening beside the partition and the rise of the depth at point a do not appear.
 - **Refining the grid to 0.5 cm does not change the lag of the front.** The tip on the axis at 1.25 s is at 1.82 and
   1.69 m (1.80 and 1.67 m in the reference), and the area and the arrival at point b are almost the same as in the
-  reference (as in the one-dimensional computation in "Lag of the front"). The depth at point e with houses only
-  (Case 1) rises to about 60 % of the measurement as an average over 2 to 10 s (11.1 mm; reference 8.2 mm, measured
-  19.3 mm), about the same as with 4 neighbours. Of the effects of the forest, the delay of the tip and the decrease
-  of the velocity at point a are almost the same as in the reference, the decreases of the area (0.090 m²) and of the
-  depth at point b (3.8 mm) come closer to the measurement (0.097 m² and 3.7 mm), and the increase of the southward
-  velocity at point e (0.08 m/s) moves away from the measurement (0.12 m/s). The widening beside the partition and
-  the rise of the depth at point a do not appear.
+  reference. The depth at point e with houses only (Case 1) rises to about 60 % of the measurement as an average over
+  2 to 10 s (11.1 mm; reference 8.2 mm, measured 19.3 mm). Of the effects of the forest, the delay of the tip and the
+  decrease of the velocity at point a are almost the same as in the reference, the decreases of the area (0.090 m²)
+  and of the depth at point b (3.8 mm) come closer to the measurement (0.097 m² and 3.7 mm), and the increase of the
+  southward velocity at point e (0.08 m/s) moves away from the measurement (0.12 m/s). The widening beside the
+  partition and the rise of the depth at point a do not appear.
 - **Setting `dd` to 1e-5 m, the threshold of the paper, advances the tip by 0.17 to 0.20 m** (0.49 to 0.52 m behind the
   measurement at 1.25 s). Thin water less than 1 mm deep spreads beside the partition, and the side width becomes
   0.80 m in both cases (measured 0.63 and 0.89 m). No difference in the side width due to the forest appears. The point
@@ -521,8 +508,7 @@ houses; point values are averages over 2 to 10 s)
 
 - **The lag of the front does not depend on the grid size.** The tip on the axis at 1.25 s is 1.78 and 1.69 m on the
   10 cm grid and 1.83 and 1.58 m on the 25 cm grid (Case 1 and Case 2), about as far behind the measurement as on the
-  1 cm grid (1.80 and 1.67 m). In the one-dimensional test in "Lag of the front" too, the lag does not change with a
-  finer grid.
+  1 cm grid (1.80 and 1.67 m). The lag does not change on the 0.5 cm grid either ("Lag of the front").
 - **The flow spreading sideways just outside the gate is not represented, and the area comes out larger.** The water
   leaving the gate spreads sideways within the first column of cells next to the partition (10 and 25 cm wide), and the
   width of the flooded area in this column is 1.4 to 1.5 m, about twice the measured side width at the partition (0.63
@@ -555,17 +541,17 @@ houses; point values are averages over 2 to 10 s)
 
 - **The front advancing over the dry bed lags behind the measurements.** The tip on the axis at 1.25 to 1.75 s is 0.6
   to 0.8 m behind the measurement, and the flooded area is 73 to 76 % of the measured one. This comes from a property of
-  the 8-neighbour ENC grid, in which a front advancing over a dry bed lags behind the theoretical solution ("Lag of the
-  front" and "Sensitivity"). The arrival times and depths in the first 2 s also differ from the measurements by this
-  lag.
+  the computation of ENCflow, in which a front advancing over a dry bed lags behind the theoretical solution ("Lag of
+  the front"). With `f_front_velocity = 1` the lag decreases to 0.2 to 0.4 m, but it does not disappear
+  ("Sensitivity"). The arrival times and depths in the first 2 s also differ from the measurements by this lag.
 - **The forest's action of spreading the flow sideways near the gate is not represented.** In the measurements the
   forest widens the flooded area beside the partition and raises the depth at point a, but in the computation neither
   changes much ("Effect of the forest"). The forest is represented by a uniform drag (C_D·a), so the rise of the water
   surface and the wake around each cylinder and the detailed shape of the water surface at the front edge of the forest
   are not represented.
 - **The computation with houses only (Case 1) gathers the flow too much on the axis of the gate.** As an average over
-  2 to 10 s, the depth at the southern point e is half the measurement (60 % on the 0.5 cm grid and with
-  4 neighbours). The cause is not known. The computation of the paper gives a depth at point e close to the
+  2 to 10 s, the depth at the southern point e is half the measurement (60 % on the 0.5 cm grid). The cause is not
+  known. The computation of the paper gives a depth at point e close to the
   measurement.
 - **The southward velocities at points e and d come out weak in both cases** (by 0.24 to 0.28 m/s at point e and by
   0.09 m/s at point d).
@@ -635,8 +621,6 @@ the figures of the following paper. The figures and text of the paper are not in
   coefficient of an array of cylinders and λ from which the paper set C_D.)
 - Hoerner, S. F. (1965): *Fluid-Dynamic Drag*. Published by the author, Midland Park, NJ. (Cited as the source of the
   typical drag coefficient C_D ≈ 2 of a square prism; the table in the book was not checked.)
-- Ritter, A. (1892): Die Fortpflanzung der Wasserwellen. *Zeitschrift des Vereines Deutscher Ingenieure*, 36(33),
-  947–954. (Theoretical solution of a dam break over a dry bed.)
 
 ## Related documents
 
@@ -646,8 +630,10 @@ the figures of the following paper. The figures and text of the paper are not in
   (`fn_vegdrag1–3`, `fn_vegtop1–3`)
 - [Chapter on boundary conditions](../../../docs/en/users_guide/boundary.md) (free outflow of edge boundaries, the
   caution about prescribed-level cells below a drop)
-- [ENC grid](../../../docs/en/users_guide/encgrid.md#53-flux-and-wetdry-rules) (lag of a front advancing over a dry
-  bed and the flux into an empty cell below a drop; diagonal edges and `p_diagratio`)
+- [The lag of a flood front advancing over dry ground](../../../docs/en/users_guide/front_lag.md) (the mechanism of the
+  lag, a measure of the flows in which it shows in the results, how to use `f_front_velocity`)
+- [ENC grid](../../../docs/en/users_guide/encgrid.md#53-flux-and-wetdry-rules) (the definition of `f_front_velocity`
+  and the flux into an empty cell below a drop)
 - [Verification case test/vegdrag](../../../test/vegdrag/en/README.md) (checks of uniform flow with forest drag and
   of the backwater of a forest band of finite length)
 - [Example tsunami_mangrove](../../tsunami_mangrove/en/README.md) (flume experiment on a model mangrove forest and a

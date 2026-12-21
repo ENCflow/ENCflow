@@ -581,9 +581,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "34c44793e048311f3392666f913032e60a3210babdb6aee57ce869948bd06b64",
-      "target_sha256": "6b6e25cc0a1a13a6cdc825dccd1fd2843b89259a504060e39e88106248f4d176",
-      "reviewer": "Claude (Claude Code session; an entry in the list of explanations and a link in the f_front_velocity row added to both files for the new page front_lag; links and anchors checked)",
+      "source_sha256": "e44d81afdb73b19ae1327307e3dee91ced5e49e8f40f52a8dba1afcd49df4993",
+      "target_sha256": "bc0459c6f3438b61897dd97f7fab647f3d997bd38f0cd4206eb270e7b317ead9",
+      "reviewer": "Claude (Claude Code session; one row added to the table of recommended values by pattern in both files, reproducing flume experiments of flows over a dry bed: f_front_velocity = 1 and a smaller dt, with the reason summarized from the front-lag page sections 4 and 5; the two rows compared clause by clause, the numbers (-20 % to -3 % when dt is quartered) checked against front_lag section 4 and the link checked; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -626,11 +626,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "e6b2a2969927020cf3ac49a8cadcbcdc0730294ff17ef26a1a57da89295310ee",
-      "target_sha256": "6b2292fb74e85263dc5239b4b8de252d086266b6e6be97c43600b93d9899c2eb",
-      "reviewer": "Claude (Claude Code session; both files changed together for test/dryfront (developer.md §194); the changed row of the dam-break table compared side by side: the same link to test/dryfront added after test/dambreak in both)",
+      "source_sha256": "26e71671e9f77743daf469625efd8682ad2f86fda2578d07810fc16269f54777",
+      "target_sha256": "cd225779a7a95838f4ea5fc47d95805c8129382cd102ec1157ef632b8c220a25",
+      "reviewer": "Claude (Claude Code session; only the levee-breach bullet on the lag of the flood tip changed in both files: laboratory scale, 0.7 m and 0.4 m with f_front_velocity = 1 in the breach_forest example, field scale hardly affected, link to front_lag section 5; compared clause by clause and the anchors checked)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -977,11 +977,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "f86f29f93201c664ec4c1446926fdb5cc3cf11501c83b64c97ab39ebb0ade1ec",
-      "target_sha256": "0877105c504a1d977a6f78e79a631f03a206ba00041c3cb017150aa52e6f00e4",
-      "reviewer": "Claude (Claude Code session; merging main into the vegetation-drag branch: checked by script that both files are the exact union of the two sides' recorded changes, and that main's added rows and notes sit in the same places in both languages)",
+      "source_sha256": "8fc414c45e26e3c4d4f6d06746ad51499a461f22b360605242c9845dbd1a9671",
+      "target_sha256": "320eaa19c4ea5fb5ab5d1720ab2b481ec030042e79cb94707e714e111bec4a20",
+      "reviewer": "Claude (Claude Code session; only the main-features cell of the breach_forest row changed in both files: front velocity f_front_velocity (sensitivity) added before probes; compared item by item)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -1562,11 +1562,29 @@
     {
       "source": "examples/breach_forest/README.md",
       "target": "examples/breach_forest/en/README.md",
-      "source_sha256": "81ef3bdb75742412a163291868ca18e3d1c3cf034d9b7eaaff59a9bec9c28432",
-      "target_sha256": "2f1032abf7f49e9a16953441fd1198f090f598cd49567077d69d538334b0eef5",
-      "reviewer": "Claude (Claude Code session; only the renumbered developer.md section references (§184 → §188, §187 → §191, made before merging main) compared in both files; the rest of the pair was reviewed before)",
+      "source_sha256": "9eda60fff30d3d004b56efb398deccd2bd175e4e65e315488dc6458783c68c70",
+      "target_sha256": "31d243149645c5a22aa7ac826c995252f082b0f87dfbca81492c74317cc760ad",
+      "reviewer": "Claude (Claude Code session; the 4-neighbour sensitivity replaced by f_front_velocity = 1 in both files: summary, run times, figure caption, the shortened 'Lag of the front' section that points to the front-lag page with the example's Phi, sensitivity intro, case table, Tables 5-7 and bullets, coarse-grid bullet, limits, related documents and the removed Ritter reference; compared paragraph by paragraph and every number checked against the plot_results.py tables of the new runs; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
+    },
+    {
+      "source": "examples/breach_forest/figs/fronts.webp",
+      "target": "examples/breach_forest/en/figs/fronts.webp",
+      "source_sha256": "e8e8f18bcbe768edbd4db14fa2dc5d02c82a4467b1cef53c5746b0950eecd326",
+      "target_sha256": "40bd0204fab5ad276bcbc4020308004d312da8522dae1c18dbc564cff53a3704",
+      "reviewer": "Claude (Claude Code session; both figures redrawn by plot_results.py from the same results and viewed side by side: the six panel titles, axis labels, the note on the counting depth and the five legend entries (measured, model Case 1, model Case 2, f_front_velocity = 1 dashed, dd = 1e-5 m dotted) correspond; the lines are the same)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
+    },
+    {
+      "source": "examples/breach_forest/figs/sens.svg",
+      "target": "examples/breach_forest/en/figs/sens.svg",
+      "source_sha256": "297213bd7ab7987dd260d7a785ef2cc106a77bcdac12dddbace6035a26947e0b",
+      "target_sha256": "49705cd3f1ec3658ab269cec5add563b272dda37364cc194b8434806f2070b34",
+      "reviewer": "Claude (Claude Code session; both figures redrawn by plot_results.py from the same results and viewed side by side: the four panel titles (drag; front velocity and grid; threshold depth of movement dd; coarse grids), axis labels and every legend entry correspond; the lines and markers are the same)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/bridge_wood_jam/README.md",
