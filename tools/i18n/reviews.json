@@ -104,9 +104,9 @@
     {
       "source": "docs/policy.md",
       "target": "docs/en/policy.md",
-      "source_sha256": "be90e847bc47bad9e70d8bb58089a721170e79b4892c46eab490f54dc14ca9b2",
-      "target_sha256": "111e759dbb5ac9e604130bc22d1847ce52bdbfccc5b44534d1231af7f7c4642d",
-      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 192 -> 193 and 193 -> 194, before merging main which uses 192; the same citations changed on both sides, checked by script; no other text changed)",
+      "source_sha256": "8a4adc6fc7e899a2a2c8d503e0e94994560ca4be9729d7ae79dba882c0f98ad0",
+      "target_sha256": "ba9ee38b2e79b36e8a80f3ad13254e0e22ee47f16d786dd6bce4190c109f6082",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -284,18 +284,18 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "a4ec9d371058d0fd1cc0d544d13772bdc3cd8ffc9120b91fb709adc8e9db9f8b",
-      "target_sha256": "ab8f7fd02ee89386aa1ceb271ad011eacf1588c61a8ba4cc50b80c5c3101b36a",
-      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 192 -> 193 and 193 -> 194, before merging main which uses 192; the same citations changed on both sides, checked by script; no other text changed)",
+      "source_sha256": "e679cc42e4f610dc0a20241540848ef3e5d8d4cd62347bbf5fb2d6b1e68190ae",
+      "target_sha256": "260995cbb5054ba9282a4bd67c93414b659cc14ca0f4b60c00bc9f8c0bd2e145",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "1438afb28425d36acf5b3e3bf9e116ef57ebd605d3acd19149d992ac869bdde9",
-      "target_sha256": "a56a14d8e79cf2f855819450b4b670041195d1b57edce0a2f9654a1b494628d0",
-      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 192 -> 193 and 193 -> 194, before merging main which uses 192; the same citations changed on both sides, checked by script; no other text changed)",
+      "source_sha256": "b0663a3c99ab455f44365b495795aa8b170fdaeed175a75abf349cc43039610e",
+      "target_sha256": "2320e9ef4e0a3344c577886b91c1191e99b609edc9bb684c04da2dd7bff0374a",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -320,9 +320,9 @@
     {
       "source": "docs/users_guide/front_lag.md",
       "target": "docs/en/users_guide/front_lag.md",
-      "source_sha256": "bf3a134e70144b7236a1538caa1287df3121ecd75a9e231124479ef8897f26f3",
-      "target_sha256": "ecd88c3a0a02e1892445af6f518df58a4214abe24f3ef02fd7e60d07eb970b09",
-      "reviewer": "Claude (Claude Code session; one subsection 'why the default is 0' added at the end of section 5 in both files, the five sentences compared one by one, the link and section references checked; no other text changed)",
+      "source_sha256": "bbc87d02dfdd5e5ab42dd8f328a0db6bec01f7e1521644fa772e73790a65a42b",
+      "target_sha256": "c30da5539d06c74221d42179ff70689146c3e999e14e210b823873a72ef2ab73",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -484,7 +484,7 @@
       "target": "docs/en/users_guide/params_index.md",
       "source_sha256": "b74404117e7f86b0fca32c707df21b11a7c4140104c91e0d63d034e4bee25a22",
       "target_sha256": "844692b752b1b3024480dd65a1eef801a73317ca15dd9feecdc829db882d3a39",
-      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §193); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
+      "reviewer": "Claude (Claude Code session; both files changed together for f_front_velocity and test/dryfront (developer.md §194); the changed lines compared side by side: same values, parameter names, links and table cells, text translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -628,7 +628,7 @@
       "target": "docs/en/users_guide/usecases.md",
       "source_sha256": "e6b2a2969927020cf3ac49a8cadcbcdc0730294ff17ef26a1a57da89295310ee",
       "target_sha256": "6b2292fb74e85263dc5239b4b8de252d086266b6e6be97c43600b93d9899c2eb",
-      "reviewer": "Claude (Claude Code session; both files changed together for test/dryfront (developer.md §193); the changed row of the dam-break table compared side by side: the same link to test/dryfront added after test/dambreak in both)",
+      "reviewer": "Claude (Claude Code session; both files changed together for test/dryfront (developer.md §194); the changed row of the dam-break table compared side by side: the same link to test/dryfront added after test/dambreak in both)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
     },
@@ -5738,9 +5738,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "a2fe5b3fa5c2852dcdea8979aa34e97f5ecae09aa3299aef1307a30b57d5f56a",
-      "target_sha256": "3c1bff817ef18ee2850c186b918d5f239ce88ff8c6a36e6ab6f337f0ed724767",
-      "reviewer": "Claude (Claude Code session; merging main into the front-lag branch: both files are the exact union of the two sides' recorded changes (main changed the damops row, this branch added the dryfront row and renumbered its citation), in the same places in both languages)",
+      "source_sha256": "b390a20f492fc5bac926e420b9ab0b43b9a712cbacdfb851bc2369c3ba38b0e9",
+      "target_sha256": "5102b059321ab952347ccb112d2436a5e65761c9ffb340fe42ef3abbace7fd74",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -7052,9 +7052,9 @@
     {
       "source": "test/dryfront/README.md",
       "target": "test/dryfront/en/README.md",
-      "source_sha256": "8b4311965b3965c7e699c2f186fa1e4f4abe7d95502f7b26a3ab4bf6d7c92715",
-      "target_sha256": "615cfeb0892838a0ead7ad0d141bf9fbb028c55e9b9cf16ce6c54eaa1d664c8d",
-      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 192 -> 193 and 193 -> 194, before merging main which uses 192; the same citations changed on both sides, checked by script; no other text changed)",
+      "source_sha256": "1956fd4a8920f20b428fcf501fda49bc174444d53819ec6b21c7b602b4e0e187",
+      "target_sha256": "63b64e546be1d6a55e07a1712938ee02fec0e08acd1dfbbce7e39e831be1cd14",
+      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },

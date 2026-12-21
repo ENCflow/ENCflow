@@ -9,7 +9,7 @@
 規模の流れで表れ、摩擦の効く現地の規模の流れではほとんど表れません。前縁のエッジの流速の設定
 `f_front_velocity` の定義は [ENC 格子と時間積分の解説](encgrid.md) §5.3 に、乾いた床のダム崩壊の検定は
 [test/dryfront](../../test/dryfront/README.md) にあります。設計と数値実験の記録(開発者向け)は
-docs/developer.md §191.5・§193 にあります。
+docs/developer.md §191.5・§194 にあります。
 
 **要点**
 
@@ -241,7 +241,7 @@ ENCflow の 8 近傍の格子では、エッジが格子の軸の向きの組と
 - [高い地盤へ登るエッジ水深の頭打ち](dry_head_cap.md)(`f_dry_head_cap = 2` と組めない理由)
 - [test/dryfront](../../test/dryfront/README.md)(乾いた床のダム崩壊の検定)
 - [examples/breach_forest](../../examples/breach_forest/README.md)(実験室の規模の氾濫の例題)
-- docs/developer.md §191.5・§193(前縁の遅れの仕組み、`f_front_velocity` の設計、このページの試算)
+- docs/developer.md §191.5・§194(前縁の遅れの仕組み、`f_front_velocity` の設計、このページの試算)
 
 ## 参考文献
 

@@ -431,7 +431,7 @@ tries to use up the water of a cell within one step (a time step that is too lar
 structure, and so on; developer.md §94).
 
 **A front advancing over a dry bed, and a drop into an empty cell (limits of accuracy).** In the following two cases
-the flux comes out smaller than theory (the test setups and numbers are in developer.md §191.5, §191.6 and §193).
+the flux comes out smaller than theory (the test setups and numbers are in developer.md §191.5, §191.6 and §194).
 
 - A front advancing over a dry bed lags behind the theoretical solution. In a dam break over a horizontal,
   frictionless dry bed (1 cm grid, time step 0.002 s, a reservoir 0.2 m deep), the front after 1 s (the tip with a
@@ -440,7 +440,7 @@ the flux comes out smaller than theory (the test setups and numbers are in devel
   The lag along the grid axes is about twice that at 45° to the grid, and a cylinder of water spreads as a square
   ([test/dryfront](../../../test/dryfront/en/README.md)). Setting the weight of the diagonal edges `p_diagratio` to 0
   (4 neighbours) brings it to 2.23 m, but with a time step of 0.0005 s it reaches only 2.06 m: with 4 neighbours,
-  too, the lag does not vanish as the time step is reduced (developer.md §193.11). Lowering the threshold depth of
+  too, the lag does not vanish as the time step is reduced (developer.md §194.11). Lowering the threshold depth of
   movement `dd` to 1e-5 m moves the front (the tip with a depth of 1e-5 m or more) to 1.86 m, but the theoretical
   position at the same depth (2.77 m) also moves forward, so the ratio to the theory stays at 2/3.
   - Among the edges with only one of their two cells below `dd` (the front edges), `f_front_velocity = 1` takes

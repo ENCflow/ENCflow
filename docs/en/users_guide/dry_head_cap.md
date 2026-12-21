@@ -309,7 +309,7 @@ earlier defaults of the advection term (configuration c2 of test/cascade),
 while a constant discharge was given at the upstream end, the discharge
 downstream pulsed between 0.4 and 2.2 times the given discharge with
 `f_front_velocity = 1` (it does not pulse with `f_front_velocity = 0`; the
-mechanism has not been investigated; developer.md §193.9).
+mechanism has not been investigated; developer.md §194.9).
 
 ## 6. Verification cases
 
