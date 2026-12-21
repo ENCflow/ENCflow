@@ -464,7 +464,9 @@ in Part I of the user's guide.
 <a id="uc-upconing"></a>**Pumping-induced intrusion, salinization of wells**
 - Add pumping f_gwpump = 1 (coastal wells) to the set-up of [sea-water intrusion](#uc-intrusion).
 - Pumping takes fresh water first (shallow-screen approximation). What the fresh water cannot supply appears as salt-water
-  admixture, and the drawing of the wedge and upconing are represented by lateral flow and the dynamics of the salt layer.
+  admixture. Lateral flow and the dynamics of the salt layer represent the drawing of the wedge and the rise of the interface
+  around the well, but not the shape of the salt cone that rises beneath the well (upconing) or the time at which salt water
+  starts to enter the well ([notes on the fresh/salt layers](salt.md#notes-on-use)).
 
 <a id="uc-freshwater-lens"></a>**Freshwater lenses (islands, barrier spits)**
 - Give the recharge as rain (into the ground through Green-Ampt with a large infiltration capacity), with f_salt_gw = 1,

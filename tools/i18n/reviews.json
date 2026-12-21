@@ -365,11 +365,11 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "b379f2738a49062b258e4b8e1f8a3de8fa4f6c63a283f12af1a526be51ae74c9",
-      "target_sha256": "874d266fafd4878e0452995639a4a7d2b2f0cff201f69102d74744027bfcbfac",
-      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
+      "source_sha256": "1c35136e481e7d4db3dbcd7e69261ca4174a90f572375f297d086e0f769245ba",
+      "target_sha256": "68402254edbb2eee5eeb1cdb8a984c2ad22a48c41e5ae44a5974dacf8d448281",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
@@ -518,20 +518,20 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "ded6ed2daf65735836e3f075e35409b175c953cea39d963c4079c267b56f64cf",
-      "target_sha256": "219972e75457d7120ae89b02d423a893e9b5f935b332008eeb1b1f05ab42754c",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "ed114b9fbb07eb88879315ff60ed59801785b484f303fc86dfa0acc295028151",
+      "target_sha256": "78359675548644db6702f8e19c019dcef6730590a3d7e94480a6472323772dfd",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/salt_models.md",
       "target": "docs/en/users_guide/salt_models.md",
-      "source_sha256": "c8bbd850a1ff6edda2be28587cd92e2a1801f49ccf3a894d709485560d092793",
-      "target_sha256": "ee9eb481934bf171519e9cacfe418b3b05faaacf4778027f4bf9d41b85e9b9cb",
-      "reviewer": "Claude (Claude Code session; results-change table rows added from the development record (handoff 00bp); every changed passage in both files was checked against the other language, no model execution)",
+      "source_sha256": "32f662418c8dcd934229d39be15c1dbc0f5a992e27e27df8f48f3a31d1c9c87a",
+      "target_sha256": "e2a782b76830ff62469c87345f4ed7e5bc072b5acd761274528438a69401680b",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-16"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/sediment.md",
@@ -626,8 +626,8 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "cc428258e1774f4935394aeab53aab78f60e40270d1615f43c66893090e3cc66",
-      "target_sha256": "677f0795408327c8f14f06e98a8bc9d4471550d5e4954a87a96affc0f1e57d39",
+      "source_sha256": "1e3956d9194352574350b7da69ca2f08d94ca8b5b0b62f998a3e4d4b3111a7e3",
+      "target_sha256": "5d850a589168614105e191197c304180f1bcc59bf55721cfbca271f9f46b49fc",
       "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
@@ -869,11 +869,11 @@
     {
       "source": "examples/List_samples/list_salt.txt",
       "target": "examples/List_samples/en/list_salt.txt",
-      "source_sha256": "d412d9696ff5b3500e216255fe2c50f10ce7b2b034be80e82dfe343391f75191",
-      "target_sha256": "7e6aa5f489f3747952f03440205126e6b14b7258e822ee82012567d11fe5f2eb",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source)",
+      "source_sha256": "ff07fef97d50028398ae25b31437412859a33570226852d702714e5cfeb9b59c",
+      "target_sha256": "1374a25a91e1335f560c7aeea601fe58810723624083ebc8b939b101eace2c49",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-01"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/List_samples/list_seawall.txt",
@@ -2732,11 +2732,11 @@
     {
       "source": "examples/estuary_barrage/README.md",
       "target": "examples/estuary_barrage/en/README.md",
-      "source_sha256": "1f45b04a8ba1e9c50f8dc14eadf461a39e63f2661a786461dbc3ace69a205763",
-      "target_sha256": "55f8ac0dcc86591ce7f47a5d27db2e357797a7b6371be5838a2969edf1ff59d3",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "87064d7af914a0a7b01ed6c000c76464879174ac386c270a6a0d93ff6f4e18e3",
+      "target_sha256": "1ea3766e54e4fdf64347847d643abf6a2fc039094c28100c258e416e7c7222b7",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "examples/estuary_barrage/figs/cross.png",

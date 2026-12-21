@@ -532,9 +532,14 @@ files). A well cell outside the domain, on an inactive cell or on a sea cell sto
 - Combined with the [fresh and salt water layers](salt.md)
   (f_salt_gw=1), pumping takes **fresh water first** (shallow well
   screen approximation). Whatever the fresh thickness cannot supply is
-  taken from the salt layer (= salt contamination of the well);
-  pumping-induced seawater intrusion and upconing emerge automatically
-  from the lateral flow and the salt-layer dynamics.
+  taken from the salt layer (= salt contamination of the well). The
+  surrounding salt water moves by lateral flow toward the head lowered by
+  pumping, and the interface rises in the well cell and around it.
+  Because the model is a single vertically integrated layer, however, the
+  shape of the salt cone that rises beneath the well (upconing) and the
+  time at which salt water starts to enter the well, which depends on the
+  screen depth, are not represented
+  ([notes on the fresh/salt layers](salt.md#notes-on-use)).
 - Injection (negative rates) is not supported (a negative value stops the run; return flow /
   irrigation to the surface is given with &list_bound_source in
   [Boundary conditions](boundary.md)).
