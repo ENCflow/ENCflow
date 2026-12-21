@@ -527,9 +527,9 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "f3c29c7dced7a294fd251d68d43f9a3ff46aecebbfdcb226afbd277d4b3868e7",
+      "source_sha256": "490a0f606295b6590edcd275feba4314e15d85fb5f3c872d4261857c9842c7bc",
       "target_sha256": "c0f4e347407a9e2cc267609d668ac3addcaa616f1f64def7ad7d9250d74e0048",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
+      "reviewer": "Claude (Claude Code session; the footnote moved after the parenthetical in the master, compared with the same sentence of the English mirror)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
