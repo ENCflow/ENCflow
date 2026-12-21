@@ -240,7 +240,7 @@ a_{\mathrm{est}} = V_{\mathrm{est}} + \sqrt{g h_{\mathrm{est}}}
 余裕がなくなる例を示しています)。土石流・地下水などを加える場合は、
 この清水の表だけでなく、[各プロセスの制約](#other-limits)も確認します。
 
-### 手順3: $`C_n = 1`$ になる刻みを計算する
+### 手順3: クーラン数が 1 になる刻みを計算する
 
 ```math
 \Delta t_{C_n=1} = \frac{\Delta_{\min}}{a_{\mathrm{est}}}

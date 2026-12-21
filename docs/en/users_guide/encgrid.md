@@ -303,8 +303,8 @@ steep bed) are in [Steep-slope gravity correction](steep_slope.md); the main poi
   edge) and the ground slope of the two cells $`\overline{\nabla z}`$ (the mean of the minmod of the differences to the
   two neighbours along each axis) projected onto the tangent $`\mathbf{t}_k`$ of the edge, because with the slope in
   the normal direction alone $`g_e`$ comes out large on edges oblique to the slope
-  ([θ in two dimensions](steep_slope.md#25-two-dimensions-theta-is-the-inclination-of-the-ground-a-field-quantity),
-  [effective gravity of an edge](steep_slope.md#33-effective-gravity-g_e-of-an-edge-correct_ge)). The minmod is exact
+  ([θ in two dimensions](steep_slope.md#25-two-dimensions-θ-is-the-inclination-of-the-ground-a-field-quantity),
+  [effective gravity of an edge](steep_slope.md#33-effective-gravity-of-an-edge-correct_ge)). The minmod is exact
   on a plane and takes the gentler side at a break between a valley floor and its walls, so the slope of the walls does
   not enter the cells of the floor.
 - With 1, $`g_e`$ also multiplies the friction term (§5.2), so it cancels in uniform flow: the depth and velocity of

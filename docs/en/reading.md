@@ -119,7 +119,8 @@ are as follows.
   slightly between programs[^commonmark]. Some programs cannot display the GitHub equations, footnotes and
   collapsible sections that the ENCflow documents use. Even programs that can display them differ slightly in the
   fine appearance of equations (GitHub displays them with a component called MathJax, VS Code with one called KaTeX)
-  and in how they make the names used for links to headings.
+  and in how they make the names used for links to headings. A heading that contains an equation gets different
+  names in GitHub and VS Code, so the ENCflow documents do not put equations in headings.
 - **No fine control of appearance**: the font size, the size and placement of figures, page breaks and so on are
   decided by the displaying software. There is no mechanism that numbers equations, figures and tables automatically
   and refers to them from the text, nor one that manages references, so numbers are written by hand and references

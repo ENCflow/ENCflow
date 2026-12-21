@@ -113,9 +113,9 @@
     {
       "source": "docs/reading.md",
       "target": "docs/en/reading.md",
-      "source_sha256": "05d4a91042432f2953999230f708272a63a4823a1b8758c803148cd510113410",
-      "target_sha256": "caf7234a2ecf9a6170829444e0a54247163219e6d4e428424234ffaedbd09543",
-      "reviewer": "Claude (Claude Code session; new page; the whole Japanese and English texts compared section by section: headings, lists, the two tables, links, figures, samples and references; the UI labels are the localized strings of each language)",
+      "source_sha256": "1eb296f6e56643b9a41b6da37a4ae22e4049b253cb4314bd0edcf35019e81b9c",
+      "target_sha256": "44f51fafdab0295745c71f3d986826ff36b2ccce1ed5cf4b8b0ce8e5dd785e5d",
+      "reviewer": "Claude (Claude Code session; one sentence added to the dialects item of 2.2 in both files (the documents do not put equations in headings); compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -239,11 +239,11 @@
     {
       "source": "docs/users_guide/courant.md",
       "target": "docs/en/users_guide/courant.md",
-      "source_sha256": "1970bc26166e8d1d8a7798fc86fc363fcec84a21cf75949b541b938bf9c1fc4f",
-      "target_sha256": "060592cf26631496c76d6e900b2791f3a0c736b3daa90f00fba62d942d30e6c4",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "2da6312b5e40cdaf4e7ea9c36254a43fa2ff6b6f2e1e0b51905d41ab77c999d5",
+      "target_sha256": "f83ae8ec6961c0f658525bf1708abbab2b9087e5e4a44ecb16f2af7da127648c",
+      "reviewer": "Claude (Claude Code session; the formula in the heading of step 3 replaced by words in both files (クーラン数が 1 / the Courant number is 1); compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
@@ -302,9 +302,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "1c9ebca04ec5f5426e513680064c574295a11c6ac9297645abc3401c84ec8c65",
-      "target_sha256": "ee3bdca5351b3542d087d3ef796eb934f2a59881f0c8b6349aaab3265cba368b",
-      "reviewer": "Claude (Claude Code session; the paragraph on a front over a dry bed and a drop into an empty cell in section 5.3 shortened in both files to three bullets, with Figure 4 and its caption moved unchanged to just after the lead sentence; the details dropped (setup of the dam break, front positions, p_diagratio, dd, friction, cylinder numbers) are on the front-lag page, in test/dryfront or in the developer records; the new sentences compared sentence by sentence; no other text changed)",
+      "source_sha256": "c1de4b85077d86a7eb6b49075f575cccf36c3c5257dc6638630400ba61b05b52",
+      "target_sha256": "998474e1e215a843aaffaeb3f28ec41cfacc647cadda0f855403c4c0ce48cd0d",
+      "reviewer": "Claude (Claude Code session; the two links to steep_slope.md 2.5 and 3.3 changed to the new heading ids in both files; compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
     },
@@ -572,11 +572,11 @@
     {
       "source": "docs/users_guide/steep_slope.md",
       "target": "docs/en/users_guide/steep_slope.md",
-      "source_sha256": "9fef5156e0dce8b065aa77478f78f22f1a547e97174e9c9c1baeac8873197031",
-      "target_sha256": "904a15701d6c89f4def82b855377802328ef21cd1ad7b8e7a937e4723beb94c2",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "34d3fb7d17dd81f1f74cdefe9b510247cdaaaee3fac43dd5ac9ede8fe5766d08",
+      "target_sha256": "778c58cabad63316b11b29320641127c745754d9c8c4103120bf2578918d51a5",
+      "reviewer": "Claude (Claude Code session; formulas removed from the headings 2.5 (the letter θ), 3.3 (g_e dropped) and 3.5 (effective gravity in words) in both files; compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/users_guide/structure.md",
