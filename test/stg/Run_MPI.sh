@@ -3,7 +3,7 @@
 #   ./Run_MPI.sh [N](既定 2)
 # STG は MPI の 1 ランクでだけ動く(帯の境界でハロを交換しない。developer.md §7)。N = 1 では
 # Run.sh と同じ判定(Check_stg.py の連続式の保存と、領域マスク・海岸堤防・ため池・ENC の設定・河道の
-# 設定で止まること)をし、逐次の Log.txt(Run.sh が result_serial/ に残す)があればバイト一致も確かめる。
+# 設定・淡塩2層で止まること)をし、逐次の Log.txt(Run.sh が result_serial/ に残す)があればバイト一致も確かめる。
 # N >= 2 では、初期化で明示的に止まることを確かめる
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
@@ -12,7 +12,7 @@ sdir=$(dirname "$(readlink -f "$0")")
 
 export ENCFLOW_EXPECT_NP="$NP"
 python3 "$sdir/make_init.py" || exit 1
-rm -rf result_stg result_stgmask result_stgwall result_stgpond result_stgenc result_stgchan
+rm -rf result_stg result_stgmask result_stgwall result_stgpond result_stgenc result_stgchan result_stgsalt
 if [ "$NP" -gt 1 ]; then
     if mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi p_stg.txt > Screen_stg.log 2>&1; then
         echo "  FAIL p_stg ran to the end with np=$NP; STG must stop with more than one process" >&2
@@ -42,6 +42,7 @@ stop_case stgwall "list_geoinfo: seawalls"
 stop_case stgpond "list_geoinfo: ponds"
 stop_case stgenc "list_sysparam: ENC settings"
 stop_case stgchan "list_channel: the channel hydraulics model"
+stop_case stgsalt "list_salt: the two-layer fresh/salt model"
 
 if [ -d result_serial ]; then
     cmp -s result_stg/Log.txt result_serial/Log_stg.txt \

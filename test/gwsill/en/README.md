@@ -11,7 +11,7 @@ crest, with the sill rule for a step in the aquifer base, `f_salt_sill = 1`. The
 condition for salt at rest ($`\Phi_s = \eta + \varepsilon\zeta`$ uniform) and with the end state that the rule implies;
 the default `f_salt_sill = 0` serves as the control. The method is described in the
 [fresh/salt two-layer chapter](../../../docs/en/users_guide/salt.md) (section on cutoff walls and steps in the aquifer
-base) and in the [model notes](../../../docs/en/users_guide/salt_models.md) §4.
+base) and in the [model notes](../../../docs/en/users_guide/salt_models.md) §5.
 
 After 1.5 years, with `f_salt_sill = 1` the salt surface in the cell next to the wall stops at the crest +0.0010 m (the
 1 mm dry threshold), and the remaining salt is at rest. With the default 0 it falls to 0.928 m below the crest. In both,
@@ -120,7 +120,7 @@ b_{se} = \min\!\left(\frac{b_u + b_v}{2},\ b_u\right)\min\!\left(\frac{b_{s,u}'}
 Salt passes the edge only when $`b_{s,u}' > \varepsilon_b`$ ($`\varepsilon_b`$ = `salt_eps` = 10⁻³ m, the dry
 threshold). On an edge where the salt flows against the total, $`b_{se} = \min((b_{s,u} + b_{s,v})/2,\ b_{s,u})`$, and
 the rule replaces $`b_{s,u}`$ with $`b_{s,u}'`$. The formula for the total flow ignores the step with either setting. The
-rule is a simplification specific to ENCflow ([model notes](../../../docs/en/users_guide/salt_models.md) §4,
+rule is a simplification specific to ENCflow ([model notes](../../../docs/en/users_guide/salt_models.md) §5,
 developer.md §154).
 
 **End states.** Let $`n`$ be the cell next to the wall, $`w`$ the wall cell and $`z_c`$ the crest. With
@@ -238,7 +238,7 @@ start minus the salt that was above the crest (1 m of the 20 m aquifer, 5 %).
   mixing by dispersion are not represented. Salt left below the crest stays forever without dilution.
 - **The cutoff wall is an impermeable step**: the wall's permeability (leakage) cannot be given, and the wall is as thick
   as a cell (20 m). The resistance of flow over the wall depends on the grid size
-  ([model notes](../../../docs/en/users_guide/salt_models.md) §10).
+  ([model notes](../../../docs/en/users_guide/salt_models.md) §12).
 - **The end value is set by the dry threshold**: the +0.0010 m of sill is the value of `salt_eps`.
 - **Not checked**: tides (the tide is fixed), planar spread (the strip is uniform east–west), and walls whose crest is
   well above the initial salt surface. Tides and cutoff walls are covered by [test/gwtide](../../gwtide/en/README.md) and
@@ -269,7 +269,7 @@ and with MPI (np = 2).
 
 ## Related documents
 
-- [Fresh/salt two-layer model](../../../docs/en/users_guide/salt.md) (section on cutoff walls and steps in the aquifer base), [model notes](../../../docs/en/users_guide/salt_models.md) §4 and §10
+- [Fresh/salt two-layer model](../../../docs/en/users_guide/salt.md) (section on cutoff walls and steps in the aquifer base), [model notes](../../../docs/en/users_guide/salt_models.md) §5 and §12
 - Example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) — tidal response of a coastal aquifer and a subsurface dam
 - [test/gwtide](../../gwtide/en/README.md) — tidal response and the reflection on the seaward side of a cutoff wall
 - developer.md §154 (this rule and check), §47.7 (salt carried with the upstream composition), §155 (the tidal-response check and example)

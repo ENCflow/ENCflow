@@ -87,8 +87,8 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [地下水](users_guide/gwflow.md)(&list_gwflow とモデル固有設定)— 浸透・側方流動・風化基岩層・管路連続体層(下水道網・岩盤亀裂網)・揚水・凍土・河床交換 <details><summary>解説(1 件)</summary>
   - [地下水モデルの解説](users_guide/gwflow_models.md) — バケツ・Green-Ampt・Boussinesq 側方流・風化基岩層・管路連続体層・揚水・凍土・河床交換能
   </details>
-- [淡塩2層](users_guide/salt.md)(&list_salt)— 鋭利界面で表す塩水くさび・海水浸入・淡水レンズ・止水壁 <details><summary>解説(1 件)</summary>
-  - [淡塩2層モデルの解説](users_guide/salt_models.md) — 鋭利界面(Ghyben–Herzberg)・地表の塩水層と重力流・地下の塩水と浮力・海側境界・地表と地下の交換
+- [淡塩2層](users_guide/salt.md)(&list_salt)— 鋭利界面で表す塩水くさび・海水浸入・淡水レンズ・潮汐の伝わり方・止水壁 <details><summary>解説(1 件)</summary>
+  - [淡塩2層モデルの解説](users_guide/salt_models.md) — 鋭利界面(Ghyben–Herzberg)・潮汐応答・地表の塩水層と重力流・地下の塩水と浮力・海側境界・地表と地下の交換
   </details>
 - [土砂・地形変化](users_guide/geomorph.md)(&list_geomorph)— クリープ・掃流砂と蛇行・浮遊砂・斜面浸食・土石流・崩落・動く底層・沿岸漂砂・風化隆起・岩盤下刻・溶食 <details><summary>解説(3 件)</summary>
   - [土砂輸送と斜面・長期地形過程の解説](users_guide/sediment.md) — クリープ・掃流砂と混合粒径・沿岸漂砂・浮遊砂・斜面浸食・乾式侵食・崩落と崖錐・風化と隆起・溶食・岩盤下刻・MORFAC

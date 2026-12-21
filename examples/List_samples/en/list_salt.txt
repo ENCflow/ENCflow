@@ -21,9 +21,9 @@
 !   (Hss / Hgs) are part of them. The density difference appears only
 !   in the driving head of the salt layer,
 !   Phi_s = water level + eps x interface elevation
-!   (eps = (rho_s - rho_f)/rho_f). Sea cells (the sea mask of
-!   &list_tide) automatically become an "all salt, level = tide"
-!   boundary. Design: docs/swi_plan.md; decisions: developer.md
+!   (eps = (rho_s - rho_f)/rho_f). Sea cells (the sea mask fn_sw of
+!   &list_geoinfo; the tide is set in &list_tide) automatically become
+!   an "all salt, level = tide" boundary. Design: docs/swi_plan.md; decisions: developer.md
 !   sec. 47.
 !
 !======================================================================
@@ -52,7 +52,8 @@
   ! intake is at the bed; runs that drain seawater through pumping stations or
   ! sluices). 2 = by the mixing ratio Hss/H (sensitivity case). 1 and 2 require
   ! f_salt_surf=1. The amount carried out of the system is out_struct_m3 of
-  ! the ledger salt.csv
+  ! the ledger salt.csv. Ponds (rscap) and pumps that draw from the conduit
+  ! layer carry no salt water with any value
   !f_salt_struct = 1
 
   ! Sill at a step in the aquifer base for the subsurface salt zone.
@@ -60,8 +61,9 @@
   ! composition of the upwind cell). 1 = at an edge with a step in the aquifer
   ! base, salt water below the higher base does not pass (when the cutoff wall
   ! of a subsurface dam is represented by setting the soil depth fn_sd of the
-  ! wall cells to "ground - crest"). The total groundwater flow is not
-  ! changed. Requires f_salt_gw=1
+  ! wall cells to "ground - crest"). The formula of the total groundwater flow
+  ! is not changed (the buoyancy term added to the total uses the salt
+  ! thickness reduced by the step). Requires f_salt_gw=1
   !f_salt_sill = 1
 
   ! Fresh / salt densities (kg/m3); they set eps = (rho_s-rho_f)/rho_f
@@ -78,12 +80,13 @@
 
   ! Initial surface salt-layer thickness (specified as part of the
   ! existing h; clipped to min(h, value)). Not used when starting from
-  ! a saved state (f_state_restore); the same holds for salt_hgs0 below
+  ! a saved state (f_state_restore); the same holds for salt_hgs0 below.
+  ! Requires f_salt_surf=1 (giving it with 0 stops the run)
   salt_hss0 = 0.0
   !fn_salt_hss0 = "hss0.txt"
 
   ! Initial subsurface salt storage (added salt water - also added
-  ! to Hg)
+  ! to Hg). Requires f_salt_gw=1 (giving it with 0 stops the run)
   salt_hgs0 = 0.0
   !fn_salt_hgs0 = "hgs0.txt"
 
