@@ -95,7 +95,7 @@ Select how rainfall is given with `prtype`. When `fn_precip` reads a settings fi
 | Parameter | Default | Meaning |
 |---|---|---|
 | prval | - | Time-series pairs `(time (min), value)`. The value is rainfall intensity (mm/h) for prtype=1 and a multiplier for prtype=2. After the last time, the last value persists |
-| dt_prupdate | 1 | Rainfall update interval (min) (prtype=1, 2; not used with prtype=3) |
+| dt_prupdate | 1 | Rainfall update interval (min). The value built at the time of the update step is used until the next update (prtype=1, 2; not used with prtype=3) |
 | fn_prmap | "" | Precipitation distribution file (prtype=2) |
 | fn_maplist | "" | List of distribution file names (one file per line; prtype=3). **Paths inside the list are also relative to dir_data** (not relative to the list file) |
 | dt_maplist(_c) | 60 | Time interval of the distribution files (min) (prtype=3). `_c` takes a string with a unit (below) |
@@ -459,7 +459,7 @@ list_meteo / list_evap / list_snow in
 ## Tests and examples
 
 - [test/chichibu](../../../test/chichibu/en/README.md): uniform rainfall on a real-terrain catchment, with regression checks for runoff collection and flood-wave propagation.
-- [test/prmap](../../../test/prmap/en/README.md): the time units of rainfall distributions (dt_mapunit, dt_maplist), the runoff rate runoff_rate and a save and restart in the middle of a frame, checked by the depth in a flat closed domain equalling the accumulated rain. It also checks the format of the time column of Log.txt in long runs.
+- [test/prmap](../../../test/prmap/en/README.md): the time units of rainfall distributions (dt_mapunit, dt_maplist), the runoff rate runoff_rate, the holding of precipitation between updates of `dt_prupdate`, and saves and restarts in the middle of a frame and between updates, checked by the depth in a flat closed domain equalling the accumulated rain. It also checks the format of the time column of Log.txt in long runs.
 - [test/icevap](../../../test/icevap/en/README.md): equivalence of minimal input and explicitly specified defaults for fixed-rate interception, initial loss and constant evapotranspiration.
 - [test/evapdry](../../../test/evapdry/en/README.md): reduction by the dryness of the soil (evap_hglim). In a flat closed domain, the subsurface storage after rain matches the analytical solution (linear, then exponential decay).
 - [test/wqsalt](../../../test/wqsalt/en/README.md): time-series input of the potential evapotranspiration (case evts: a triangular series repeated twice by the cyclic forcing; the cumulative evaporation matches the integral at the end of each cycle and exceeds it by (Δt/2)·PET, at most 0.033 mm, in between).

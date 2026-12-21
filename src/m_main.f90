@@ -1119,6 +1119,7 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, dw, bd, ou, ierror)
   type(t_output), intent(inout) :: ou     ! 分布出力(集約バッファ・装置番号)
   integer, intent(out) :: ierror
   logical :: pr_updated    ! このコールで降雨分布が実際に更新されたか
+  integer :: it_pr         ! 降水分布を作る時刻のステップ(再開では最後の更新のステップ)
 
   call par_info("main: number of processes: "//itoa(nproc))
   call par_info("main: number of threads: "//itoa(p%num_threads))
@@ -1130,7 +1131,14 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, dw, bd, ou, ierror)
   !   restore 時は save 記録の it(s%it0)から継続する(§7)。
   !   出力ファイル番号 s%ifn も restore 時は続き番号(m_state_init が設定済み)
   call m_state_updatetime(s, p, s%it0)    ! 時刻情報を初期化
-  call m_precip_makepre(pr, p, g, s, mt, pr_updated)  ! 初期降水分布を作成
+  ! 初期降水分布を作成。降水は dt_prupdate ごとに作り、次の更新まで同じ値を持つ(prtype = 1・2)。
+  ! 再開の時刻が更新の境目でなければ、中断なしランがいま持っている値(最後の更新の時刻で作った値)を
+  ! その時刻で作り直す(降水は保存しない。§7.6)。prtype = 3 は idt_prupdate = 1 なので it_pr = it0。
+  ! 標高勾配 f_prec_lapse の係数は、いまの z(氷河があれば z + hi)で掛かる
+  it_pr = s%it0 - mod(s%it0, pr%idt_prupdate)
+  if (it_pr /= s%it0) call m_state_updatetime(s, p, it_pr)
+  call m_precip_makepre(pr, p, g, s, mt, pr_updated)
+  if (it_pr /= s%it0) call m_state_updatetime(s, p, s%it0)
   if (pr_updated) call m_intercept_calc(ic, p, g, s, 0)  ! 遮断による有効雨量化(fn_intercept 未指定なら no-op)
   call m_state_calcstat(s, p, g)          ! 統計情報を計算
   call m_wq_derive(wq, p, g, s)           ! 初期濃度場の導出(初期出力・プローブより

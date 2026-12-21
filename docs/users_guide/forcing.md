@@ -86,7 +86,7 @@
 | パラメータ | 既定値 | 意味 |
 |---|---|---|
 | prval | — | 時系列 `(時刻(min), 値)` の組。値は prtype=1 で雨量強度 (mm/h)、prtype=2 で倍率。最後の時刻以降は最後の値で継続 |
-| dt_prupdate | 1 | 降雨の更新間隔 (min)(prtype=1, 2。prtype=3 では使わない) |
+| dt_prupdate | 1 | 降雨の更新間隔 (min)。更新のステップの時刻で作った値を次の更新まで使う(prtype=1, 2。prtype=3 では使わない) |
 | fn_prmap | "" | 降水分布ファイル(prtype=2) |
 | fn_maplist | "" | 分布ファイル名のリスト(1行1ファイル。prtype=3)。**リスト中のパスも dir_data 起点**(リストファイルからの相対ではない) |
 | dt_maplist(_c) | 60 | 分布ファイルの時間間隔 (min)(prtype=3)。`_c` は単位付きの文字列(下記) |
@@ -402,7 +402,7 @@ vevap に数えます)。
 ## 検証・例題
 
 - [test/chichibu](../../test/chichibu/): 実地形流域への一様降雨と、斜面から河道への集水・洪水波の回帰ケース。
-- [test/prmap](../../test/prmap/README.md): 降雨分布の時間の単位(dt_mapunit・dt_maplist)・流出率 runoff_rate・フレームの途中の保存 → 再開を、平らな閉領域の水深が雨の積算に等しいことで検定。長い計算の Log.txt の時刻の欄の書式も確かめる。
+- [test/prmap](../../test/prmap/README.md): 降雨分布の時間の単位(dt_mapunit・dt_maplist)・流出率 runoff_rate・`dt_prupdate` の更新の間の降水の保持・フレームの途中と更新の間の保存 → 再開を、平らな閉領域の水深が雨の積算に等しいことで検定。長い計算の Log.txt の時刻の欄の書式も確かめる。
 - [test/icevap](../../test/icevap/): 固定遮断率・初期損失・一定蒸発散について、最小入力と既定値を明示した入力の同値を検定。
 - [test/evapdry](../../test/evapdry/): 土の乾き具合による抑制(evap_hglim)。平らな閉領域で、雨の後の地下の貯留が解析解(線形 → 指数減衰)に一致。
 - [test/wqsalt](../../test/wqsalt/): 可能蒸発散の時系列入力(evts。三角形の時系列を周期強制で 2 回繰り返し、累積蒸発量が周期の終わりに積分と一致。途中では (Δt/2)·PET だけ多い。最大 0.033 mm)。

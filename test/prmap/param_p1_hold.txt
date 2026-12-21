@@ -1,0 +1,50 @@
+!======================================================================
+! prmap: 降雨の保持(dt_prupdate)と再開の検定(developer.md §7.6)
+!
+!   4 × 8 セル(Δx = Δy = 10 m)の平坦な閉領域に、時間で増える雨を 1.5 h 与える。
+!   地表水は動かないので、Log の S(領域平均の水深)は降った雨の積算に等しい。
+!   検定は Check_prmap.py(構成の一覧は README.md)。
+!
+!   この構成: prtype = 1、雨は 0 → 9 mm/h(90 分)の直線、dt_prupdate = 30 分 → 雨は更新の時刻の値を
+!   次の更新まで持つ 0・3・6 mm/h の階段(90 分の最後のステップは 9 mm/h)。p1_hold_save・
+!   p1_hold_restart の連続計算
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 10.0
+  t0 = 0
+  tt = 5400                 ! 1.5 h
+  dt_disp = 600
+  dt_file = 5400
+  dt_recrd = 5400
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_precip = '-'
+  dir_data = 'data_prmap'
+  dir_result = 'result_p1_hold'
+  f_disp_debug = 1          ! S を全有効桁で表示
+  f_check_cfl = 0
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0
+/
+
+&list_geoinfo
+  nx = 4
+  ny = 8                    ! np = 4 でもランクあたり 2 行
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.03
+/
+
+&list_precip
+  prtype = 1
+  prval(1:2,1) = 0, 0       ! (min, mm/h)。1 分あたり 0.1 mm/h ずつ直線で増える(90 分で 9 mm/h。系列の
+  prval(1:2,2) = 180, 18    ! 最後の点は計算の終わりより後に置く)
+  dt_prupdate = 30          ! 分。30 分ごとに作り直し、次の更新まで同じ値を持つ(0・3・6・9 mm/h)
+/

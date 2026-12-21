@@ -120,6 +120,28 @@ claim about statistics, entire logs, or every combination of features.
   not agree with an uninterrupted run. When agreement is required, give
   `bc_eta_*` explicitly or use f_htype=2 (e0 as the reference)
   ([boundary conditions](boundary.md)).
+- Precipitation (`prtype` = 1 or 2) is built every `dt_prupdate` and keeps
+  the same value until the next update. The precipitation field is not
+  saved, so it is built again at the start of a restart at the time of the
+  last update (the run agrees even when the saved time is not an update
+  boundary). The factor of the elevation gradient of precipitation
+  (`f_prec_lapse = 1` in `&list_meteo`), however, is applied with the
+  elevation at the time it is built again (the ice surface when there is a
+  glacier). When a glacier or morphodynamics has changed the elevation
+  since the last update, the precipitation after the restart differs from
+  an uninterrupted run (saving the setting of configuration 3 of
+  [test/glacier](../../../test/glacier/en/README.md) at 12 hours and
+  restarting changes S_total at the end of the run (24 hours) by a relative
+  5 × 10⁻⁵; with `f_prec_lapse = 0` the runs agree).
+- The temperature methods of evapotranspiration (`f_evmodel` = 3 or 4)
+  build the potential evapotranspiration for a whole day at the start of
+  each calendar day. The value for the day of the restart is built again at
+  the start of the restart. The temperature is evaluated at the start of
+  that day, but the elevation used by the temperature lapse rate
+  (`f_temp_lapse = 1`) is the one at the time of the restart. When
+  morphodynamics has changed the elevation between the start of that day
+  and the restart, the evapotranspiration of that day differs from an
+  uninterrupted run.
 
 The basis is [developer.md](../../developer.md) §7, §69.10 and §166, together with
 `m_state.f90`, `m_swflow_enc.f90`, and `m_swflow_enc_nh.f90`.
@@ -196,5 +218,5 @@ reproducibility conditions above and in [Parallel Execution](parallel.md).
 - [test/nest_identity](../../../test/nest_identity/en/README.md): the `restart` configuration saves and resumes parent/child grids, checking identity after restart and log agreement with an uninterrupted run.
 - [test/driftwood](../../../test/driftwood/en/README.md) and [test/bldgdebris](../../../test/bldgdebris/en/README.md): byte comparison of saved states from a split run (`param_rt1.txt` → `param_rt2.txt`) and an uninterrupted run, including module-private state.
 - [test/wqbound](../../../test/wqbound/en/README.md): byte comparison of saved states between a run restarted at 1800 s and an uninterrupted run, in configurations that use the water-quality inflow concentration and the boundary concentration of water-level cells (constant and time series). A configuration saved and restarted while its stage time series is changing (at 3900 s) is compared the same way (serial only).
-- [test/prmap](../../../test/prmap/en/README.md) and [test/sfzone](../../../test/sfzone/en/README.md): a restart in the middle of a frame of rainfall maps (prtype = 3; also with the fixed interception rate of rainfall interception) and a restart while the canopy storage of the initial-loss interception is filling, checking that the output after the restart agrees with the uninterrupted run. They also check that a restart stops at its start when the save lacks the canopy storage file (`intercept_initloss.dat`).
+- [test/prmap](../../../test/prmap/en/README.md) and [test/sfzone](../../../test/sfzone/en/README.md): a restart in the middle of a frame of rainfall maps (prtype = 3; also with the fixed interception rate of rainfall interception), restarts of a uniform series (prtype = 1) and of a map × factor (prtype = 2) saved between two updates of `dt_prupdate`, and a restart while the canopy storage of the initial-loss interception is filling, checking that the output after the restart agrees with the uninterrupted run. They also check that a restart stops at its start when the save lacks the canopy storage file (`intercept_initloss.dat`).
 - [test/lake](../../../test/lake/en/README.md): lakes whose surfaces are given by the lake-number raster (`fn_dam_map`) and joined to the lateral groundwater flow by forcing the groundwater head to the lake level (`dam_gw`) are saved and restarted at 6 h, while a lake level is still rising, checking that the lake records, Log.txt and the maps after the restart agree with the uninterrupted run.
