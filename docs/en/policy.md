@@ -6,7 +6,7 @@ Every design decision is made against this policy. A proposal that conflicts wit
 open a discussion to revise the policy (do not quietly create an exception). For the positioning
 relative to other models see docs/comparison.md.
 
-The main text holds only the purpose of development and the 13 policies. Examples, the scope of
+The main text holds only the purpose of development and the 14 policies. Examples, the scope of
 application and development practice for each policy are in
 [Notes on the policies](#notes-on-the-policies), the agreed exceptions in
 [Exceptions to the policies](#exceptions-to-the-policies), and how this document is cited and its
@@ -80,10 +80,10 @@ three of these purposes.
     the sources of the models, governing equations and parameters, check behaviour that has a
     theoretical solution with verification scripts, check mechanically the agreement between code
     and documentation, master copy and translation, and tests and references, and state what cannot
-    be done and the limits of accuracy. Neither the absence of a source nor what cannot be done is
-    hidden. The examples show unfavourable results too, and do not pick out only the results that
-    went well. The more plausible a result looks, the more easily it is over-trusted, so limits are
-    written not as a confession of weakness but as information for using the results correctly.
+    be done and the limits of accuracy.
+14. **Write the documents as explanations that hold outside ENCflow.** The documents for users are
+    written so that they read not only as instructions for using ENCflow but also as a textbook of
+    numerical analysis and hydraulics that is useful to users of other models.
 
 ## Notes on the policies
 
@@ -154,7 +154,9 @@ Examples, the scope of application and development practice for each policy.
     the relevant chapter and explanation page of the users guide, the README of each example and
     test. Being able to chain many processes approximately and easily (purposes 2 and 3, policy 4)
     also means being able to draw plausible-looking figures for combinations that have not been
-    verified or outside the range of applicability.
+    verified or outside the range of applicability. The more plausible a result looks, the more
+    easily it is over-trusted, so limits are written not as a confession of weakness but as
+    information for using the results correctly.
   - **Show unfavourable results too**: the README of each example and test shows, as results of the
     current code, not only the conditions that work but also where the results disagree with
     measurements or theory and where they get worse with the grid, time step, orientation or
@@ -164,7 +166,35 @@ Examples, the scope of application and development practice for each policy.
     are information for using the results correctly.
   - **Where "wherever possible" draws the line**: for sources, analytical solutions and checks
     alike, the rule is not "do not implement because there is none" but "when there is none, say
-    so". Retrofitting the existing modules proceeds step by step as items in docs/handoff.md.
+    so". Neither the absence of a source nor what cannot be done is hidden. Retrofitting the existing
+    modules proceeds step by step as items in docs/handoff.md.
+- **Policy 14**: balance three purposes -- the general theory of numerical analysis, the
+  implementation in ENCflow and the use of ENCflow. The role of each kind of document and how to
+  write it are as follows (the details of the forms and how they were decided are in developer.md
+  §193).
+  - **Chapter pages** (each chapter of the users guide): put usage first. Write what can be set, how
+    to choose, the defaults and examples, and link to the explanation pages for the reasons and the
+    mechanisms.
+  - **Explanation pages**: write the general theory, the implementation in ENCflow, the usage derived
+    from them and the limits, in this order. The key points at the top follow the same order, so
+    that readers who only want to know how to use ENCflow reach the answer quickly. Pages that list
+    models (`*_models.md` and the like) repeat this order on a small scale within the section for
+    each model.
+  - **Sections on the general theory**: so that they can be read without knowing ENCflow, do not use
+    names peculiar to ENCflow (`f_*` settings, ENC edges and the like); use standard terms and
+    symbols. Listing ENCflow as one of the methods in a table that compares methods is fine. Claims
+    rest on the literature or on estimates that do not depend on the method (marked as estimates,
+    with their conditions); do not generalise beyond what has been checked. Measures of our own are
+    marked as our own (policy 13).
+  - **The README of each example and test** plays the part of a worked example in the textbook. It
+    compares the computation with theory and measurements and shows unfavourable results too
+    (policy 13). How the design was decided and the details of numerical experiments go in the
+    developer records; the documents for users describe the current version.
+  - Writing a textbook does not move the line drawn in purpose 3 (interpreting the results needs
+    knowledge of the field). The explanations help readers understand; they do not make expert
+    knowledge unnecessary.
+  - Retrofitting the existing explanation pages proceeds as item 00cd of docs/handoff.md, when each
+    page is next worked on.
 
 ## Exceptions to the policies
 
@@ -259,4 +289,6 @@ conditions.
   purpose of development and the 13 policies; examples, the scope of application, development
   practice and exceptions moved to separate sections; the content of the policies unchanged).
   2026-11-29 showing unfavourable results in the examples too (no cherry-picking) added to
-  policy 13.
+  policy 13. 2026-12-20 policy 14 (write the documents as explanations that hold outside ENCflow)
+  added, and the main text of policies 13 and 14 narrowed to their gist, with the rest moved to the
+  notes on the policies (the content of policy 13 unchanged).

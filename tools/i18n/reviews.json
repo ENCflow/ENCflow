@@ -67,11 +67,11 @@
     {
       "source": "docs/developer.md",
       "target": "docs/en/developer.md",
-      "source_sha256": "d898612b8e72f1de8f6f72b2ee63dc28596fddd5309fc2f9d5c2f1ff8a66564e",
-      "target_sha256": "f09b608807b4e4590f09d7ad0b1b623512ebdec13b7505d5a51c91997ac7d71e",
-      "reviewer": "Claude (Claude Code session; section-scoped review of §0, now a pointer to docs/policy.md after developer.md became the index of the per-section files; both files compared)",
+      "source_sha256": "006ebd2fb013a7762af420785a0d9f1a8af31dd976ac5c8d432cd13f405f0827",
+      "target_sha256": "23bde95b9a618d43dcc398fffd236404d119bbdc1750279ac68b809da9dd220f",
+      "reviewer": "Claude (Claude Code session; section-scoped review of §0: the count of policies 13 -> 14 changed in both files; compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-11-22",
+      "reviewed_on": "2026-12-21",
       "source_section": "## 0."
     },
     {
@@ -104,11 +104,11 @@
     {
       "source": "docs/policy.md",
       "target": "docs/en/policy.md",
-      "source_sha256": "98bb23eed8a32b64673456389108db52be493c0d7758f29fdb65b71029e6a04d",
-      "target_sha256": "226c5ae17909621175cf2dfe5920209db7f5bbe99a5b5f99d83824f11e3fce0e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b37d6c5d8a7136de659d7843ed22e3be4838e62f95aa342172241366021cc33b",
+      "target_sha256": "f7d0166c3cb9cb004507b532c06870019a8a6328f616a531061f7a76ee09d08b",
+      "reviewer": "Claude (Claude Code session; policy 14 added and the main text of policies 13 and 14 narrowed to their gist in both files, the rest moved to the notes; the changed passages compared sentence by sentence, the moved sentences checked to be kept word for word in their new places; the revision record entry matched)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/tutorial.md",
