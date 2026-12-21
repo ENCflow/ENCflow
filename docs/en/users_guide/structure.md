@@ -662,6 +662,10 @@ mandatory.
 - The exchange appears in the `Qgw` column of the CSV (m3/s; positive
   = lake to groundwater). This column is always written for every
   dam/lake and stays 0 without dam_gw.
+- The exchanged volume is the change of the groundwater amount of the
+  lake cells (per cell area) times the cell area, not multiplied by the
+  building porosity gv (differences from earlier versions are in
+  [the table of the supplement](hydraulics.md#8-changes-that-altered-results-for-comparing-with-earlier-versions)).
 - Approximation: the groundwater head saturates at the ground surface
   (the excess pressure of the lake depth is not represented). At the
   start of a run an initial filling saturates the soil of the surface

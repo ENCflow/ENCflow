@@ -5,6 +5,8 @@
 #   Check_damops.py rules : 運転則の式・時系列との一致、流入 = 1 歩前のソースの流量、
 #                           閉じた系の体積保存(Log の S)
 #   リスタート            : 165 分で保存して再開した継続が、通し計算とダム CSV・S で一致する
+#   湖水位の地下水頭強制  : dam_gw の湖面セルの家屋の空隙率 gv < 1 でも、湖と地下水のやり取りで
+#                           総水量(Log の S_total)が増減しない(developer.md §192.3)
 #   不正な設定            : モードと合わないパラメータなど 9 通りが起動時に止まる
 # 派生の設定(wrk_param_*.txt)と保存(wrk_save_rt)は param.txt の文字列置換で毎回作る。
 sdir=$(dirname "$(readlink -f "$0")")
@@ -42,6 +44,32 @@ variant wrk_param_rt2.txt "dir_result = 'result'" "dir_result = 'result_rt2'" \
 ./encflow wrk_param_rt1.txt > Screen_rt1.log 2>&1 || { echo "ERROR: wrk_param_rt1 run failed" >&2; exit 1; }
 ./encflow wrk_param_rt2.txt > Screen_rt2.log 2>&1 || { echo "ERROR: wrk_param_rt2 run failed" >&2; exit 1; }
 python3 Check_damops.py restart result result_rt2 165 || exit 1
+
+# 湖水位の地下水頭強制(dam_gw): ダム 1・3 の湖面セルの gv を 0.5・0.8 にし(data_damops/gv_gw.txt)、
+# 側方流だけの地下水(土層厚 1 m、sy0 = 0.2、初めは空)を置く。湖面セルの地下水は最初の歩で満ち、
+# その分を湖が失う(湖面セルは孤立しているので側方流はない)
+echo "lake-level groundwater forcing (dam_gw) with gv < 1 on the lake cells"
+rm -rf result_gw
+variant wrk_param_gw.txt "dir_result = 'result'" "dir_result = 'result_gw'" \
+    "  fn_structure = '-'" "  fn_structure = '-'
+  fn_gwflow = '-'" \
+    "  f_rntype = 0" "  fn_gv = 'gv_gw.txt'
+  sd0 = 1.0
+  f_rntype = 0" \
+    "  ! @BAD@
+/" "  dam_gw(1) = 1
+  dam_gw(3) = 1
+/
+
+&list_gwflow
+  f_gwvertical = 0
+  f_gwlateral = 1
+/
+
+&list_gwflow_lateral
+/" || exit 1
+./encflow wrk_param_gw.txt > Screen_gw.log 2>&1 || { echo "ERROR: wrk_param_gw run failed" >&2; exit 1; }
+python3 Check_damops.py gwbal result_gw || exit 1
 
 # 不正な設定(起動時に止まること)
 stop_check() {   # stop_check <置き換える行> <期待するメッセージ>

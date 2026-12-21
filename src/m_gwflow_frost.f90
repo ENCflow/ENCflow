@@ -98,6 +98,12 @@ subroutine gwflow_frost_init(fro, p, g, s)
   end if
   if (fro_ct <= 0.0) call par_stop("list_gwflow_frost: fro_ct must be > 0")
   if (fro_swe0 < 0.0) call par_stop("list_gwflow_frost: fro_swe0 must be >= 0")
+  ! 積雪断熱は積雪モジュールの swe を読む。fn_snow がなければ黙って断熱なしになるので止める
+  ! (凍土の init は積雪の init より先に走るため、ここでは fn_snow の有無だけを見る。
+  !  f_snow=0 の一時無効化では断熱も働かない)
+  if (fro_swe0 > 0.0 .and. len_trim(p%fn_snow) == 0) then
+    call par_stop("list_gwflow_frost: fro_swe0 > 0 requires the snow model (specify fn_snow)")
+  end if
   if (fro_fimax < 0.0) call par_stop("list_gwflow_frost: fro_fimax must be >= 0")
   if (fro_fimax > 0.0 .and. fro_fimax < fro_fifull) then
     call par_stop("list_gwflow_frost: fro_fimax must be >= fro_fifull (or 0 = no cap)")
@@ -115,7 +121,12 @@ subroutine gwflow_frost_init(fro, p, g, s)
   allocate(fro%fi(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = fro_fi0)
   allocate(s%frofac(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), &
            source = max(fro%fmin, 1.0 - fro_fi0 / fro%fifull))
-  if (p%f_state_restore > 0) call restore_state(fro, p, g)
+  if (p%f_state_restore > 0) then
+    call restore_state(fro, p, g)
+    ! 低減係数は凍結指数で決まるので、復元した凍結指数から gwflow_frost_calc と同じ式で計算し直す
+    ! (しないと再開の時刻の出力 Ff が fro_fi0 の値になる。§192.4)
+    s%frofac = max(fro%fmin, 1.0 - fro%fi / fro%fifull)
+  end if
 
   fro%initialized = .true.
 end subroutine

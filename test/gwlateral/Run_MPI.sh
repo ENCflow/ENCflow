@@ -2,7 +2,8 @@
 # gwlateral: MPI 実行 + 検定(地下水の側方流 f_gwlateral = 1。developer.md §16.1・§16.6)
 #   ./Run_MPI.sh [ランク数]
 # 逐次(Run.sh)と同じ検定を同じ並列数で回し、同じバイナリの np = 1 と分布出力(Hg*.bil)と
-# Log.txt をバイト比較する。構成 2〜4 は 40 行なので 2 行/ランクの制約から np <= 20
+# Log.txt をバイト比較する。構成 2〜5 は 40 行なので 2 行/ランクの制約から np <= 20。構成 5 の
+# 検定は、全域で決まる上限の表示と警告が並列でも 1 回だけ出ることも確かめる
 sdir=$(dirname "$(readlink -f "$0")")
 "$sdir/../Scripts/Check_mode.sh" mpi || exit 1
 python3 "$sdir/make_init.py"
@@ -31,18 +32,19 @@ same_as_np1() {   # same_as_np1 <param> <dir_result>: np = 1 で回し直して�
     rm -rf "$2_np1"
 }
 
-rm -rf result result_strip result_strip_open result_line_open
+rm -rf result result_strip result_strip_open result_line_open result_slope
 run "$np" param.txt Screen.log
-for tag in strip strip_open line_open; do
+for tag in strip strip_open line_open slope; do
     run "$np" param_$tag.txt Screen_$tag.log
 done
 python3 Check_gwlateral.py gauss result || exit 1
 for tag in strip strip_open line_open; do
     python3 Check_gwlateral.py $tag result_$tag || exit 1
 done
+python3 Check_gwlateral.py slope result_slope Screen_slope.log || exit 1
 if [ "$np" != 1 ]; then
     same_as_np1 param.txt result
-    for tag in strip strip_open line_open; do
+    for tag in strip strip_open line_open slope; do
         same_as_np1 param_$tag.txt result_$tag
     done
 fi
