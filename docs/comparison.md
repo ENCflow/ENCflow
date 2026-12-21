@@ -1,6 +1,6 @@
 # 他シミュレーションソフトウェアとの比較 (comparison.md)
 
-2026-08-10 時点の調査に、その後の追加と更新を重ねている(出典の確認日を併記)。ENCflow 側の機能は
+2026-08-10 時点の調査に、その後の追加と更新を重ねている(出典と確認日は §4)。ENCflow 側の機能は
 現況による(機能の一覧は [README](../README.ja.md) と[ユーザーガイド](users_guide.md))。
 ライセンス・配布形態は変わりうるので、引用時は各公式サイトで再確認すること。
 
@@ -9,6 +9,7 @@
 1. [提供形態の比較](#1-提供形態の比較)
 2. [プロセスカバレッジの比較(ENCflow 現況との対比)](#2-プロセスカバレッジの比較encflow-現況との対比)
 3. [ポジショニング所見](#3-ポジショニング所見)
+4. [出典と補足](#4-出典と補足)
 
 ## 1. 提供形態の比較
 
@@ -76,95 +77,8 @@
 | ROMS(ROMS-AGRIF → CROCO) | Rutgers 大・UCLA / IRD ほか(CROCO) | 無償 | 公開(MIT/X 型。入れ子部は CeCILL-C) | 地形に沿う座標の 3 次元海洋循環モデル。AGRIF の二方向の入れ子を CROCO が継承 |
 | WRF | NCAR・NOAA ほか | 無償 | 公開(パブリックドメイン。GitHub) | 研究・現業予報のメソ気象モデル。一方向・二方向の入れ子 |
 
-代表的な文献(一部のモデル): SFINCS は Leijnse ら(2021)、Delft3D 4 は Lesser ら(2004)、OpenLISEM(Hazard 版)は
-Bout ら(2018)、MOST は Titov & Synolakis(1998)、XBeach は Roelvink ら(2009)、SWAN は Booij ら(1999)、
-HISWA は Holthuijsen ら(1989)、SnapWave は Roelvink ら(2025)、HYDRUS-1D は Šimůnek ら(2013)、DeltaRCM は
-Liang ら(2015)、CEM は Ashton ら(2001)と Ashton & Murray(2006)、ROMS は Shchepetkin & McWilliams(2005)。
-
-出典(2026-08-10 確認):
-[RRI](https://www.pwri.go.jp/icharm/research/rri/index.html) /
-[RRI 利用条件](http://www.icharm.pwri.go.jp/research/rri/rri_contract_e.html) /
-[BASEMENT](https://basement.ethz.ch/about.html)
-([v3 論文](https://arxiv.org/pdf/2102.12862)) /
-[Iber](https://iberaula.es/space/54/downloads) /
-[GSSHA](https://en.wikipedia.org/wiki/GSSHA) /
-[Delft3D FM](https://oss.deltares.nl/web/delft3dfm) /
-[TUFLOW Licensing](https://wiki.tuflow.com/index.php?title=TUFLOW_Licensing) /
-[CAESAR-Lisflood](https://sourceforge.net/projects/caesar-lisflood/) /
-[Morpho2DH](https://i-ric.org/en/solvers/morpho2dh/)(2026-08-16 確認。
-ソルバ本体のソース公開は確認できず = iRIC 経由のバイナリ配布) /
-[ParFlow](https://github.com/parflow/parflow)(2026-08-26 確認) /
-[r.avaflow v1 論文](https://gmd.copernicus.org/articles/10/553/2017/)・
-[v4 論文](https://gmd.copernicus.org/articles/18/9879/2025/)
-(2026-08-26 確認) /
-[CSDMS 論文](https://gmd.copernicus.org/articles/15/1413/2022/)
-(2026-08-26 確認)。
-GeoClaw 以降の行(COMCOT〜PISM。下記の 2026-10-29 の追加分を除く)は §2 で言及する
-モデルを網羅する目的で 2026-10-06 に追加したもので、配布形態は一般的な知識によるもの。
-引用前に各公式サイトで要確認。
-
-ネスティングの出典(2026-10-10 確認):
-[JAGURS の分散・ネスト並列化(PAGEOPH 2015)](https://link.springer.com/doi/10.1007/s00024-015-1049-2) /
-[NEOWAVE の非静水圧ネスト(Yamazaki ら、IJNMF 2011。ファイル名は 2010)](https://uaf.edu/cfos/files/publications/kowalik/Yamazaki_et_al_2010-IJNMF-1.pdf) /
-[GeoClaw-Bouss の陰的 AMR(Berger & LeVeque, SISC 2024)](https://faculty.washington.edu/rjl/pubs/mjb-rjl-implicit-2023/index.html) /
-[FUNWAVE-TVD の多格子ネスト(GMD 2022)](https://gmd.copernicus.org/articles/15/5441/2022/) /
-[ネスト Boussinesq(Zhou ら, NHESS 2011)](https://nhess.copernicus.org/articles/11/2677/2011/) /
-[TUFLOW Multiple 2D Domains(Classic M2D と HPC Quadtree)](https://docs.tuflow.com/classic-hpc/manual/2026.0/TwoD2DLinking-2.html) /
-[HEC-RAS 2D(ネスト不可・細密化領域)](https://therassolution.kleinschmidtgroup.com/the-ras-solution-forum/topic/reduce-grid-size-at-area-of-interest) /
-[Delft3D 4 の domain decomposition による細密化(DDM29)](https://www.ddm.org/DD29/proceedings/ID104_pages.pdf) /
-[MIKE 21 Classic の Multiple Grids](https://en.wikipedia.org/wiki/MIKE_21) /
-[ROMS-AGRIF の二方向ネスト(Debreu ら, Ocean Modelling 2012)](https://memsic.ccsd.cnrs.fr/UNIV-GRENOBLE1/hal-00690731)。
-COMCOT・TUNAMI-N2・MOST の接続法は docs/nesting_plan.md §2.1(ソース確認を含む)。
-
-SFINCS の出典: [SFINCS documentation](https://sfincs.readthedocs.io/en/latest/)・
-[GitHub Deltares/SFINCS](https://github.com/Deltares/SFINCS)(2026-10-20 追加。
-作業環境から両サイトに到達できなかったため、内容は Leijnse ら 2021(Coastal
-Engineering)・van Ormondt ら 2025(GMD)の知識によるもの。引用前に要確認)。
-
-2026-10-29 の追加(§2 で言及するモデルを網羅するため): Delft3D 4・MOST・XBeach・SWAN・
-HISWA・SnapWave・CMS・ADCIRC・HYDRUS-1D・DeltaRCM・CEM・ROMS・WRF の行と、iRIC の行の
-Nays2DH。配布形態は同日の Web 検索の結果による(作業環境のネットワークの方針で各サイトの
-本文は読めず、検索結果の要約で確認した。引用前に要確認):
-[SWAN のライセンス](https://swanmodel.sourceforge.io/support/license.htm) /
-[XBeach(CSDMS)](https://csdms.colorado.edu/wiki/Model:XBeach) /
-[HYDRUS(Wikipedia)](https://en.wikipedia.org/wiki/Hydrus_%28software%29)・
-[2009 年版ソース(HydroShare)](https://www.hydroshare.org/resource/d24921ba081d431e80685bf177a0840f/) /
-[pyDeltaRCM(JOSS 2021)](https://doi.org/10.21105/joss.03398) /
-[CEM(CSDMS)](https://csdms.colorado.edu/wiki/Model:CEM)・
-[conda-forge の登録](https://github.com/conda-forge/cem-feedstock) /
-[CMS の許諾](https://cirpwiki.info/wiki/CMS_License) /
-[ADCIRC のソース](https://wiki.adcirc.org/Source_code) /
-[SnapWave(GMD 2025)](https://gmd.copernicus.org/articles/18/9469/2025/) /
-[ComMIT・MOST の免責と再配布の条件](https://nctr.pmel.noaa.gov/license-disclaimer.html) /
-[ROMS のライセンス](https://www.myroms.org/projects/src/wiki/License_ROMS) /
-[WRF(GitHub)](https://github.com/wrf-model/WRF)。
-ライセンスのうち Delft3D 4 の GPLv3・XBeach の LGPL・CEM と pyDeltaRCM の MIT・HYDRUS-1D の
-パブリックドメイン・CROCO の CeCILL-C は二次情報(HPC 施設の案内、CSDMS・conda・PyPI の
-登録、Wikipedia、ソースの冒頭の記述)により、SnapWave のライセンスと HISWA の現在の配布は
-確認できなかった。§2 の研究モデル(Asahi ら 2013、Sklar & Dietrich 2004 など論文で示された
-手法)と一般的な手法(被害関数の後処理、DEM・粒子法の瓦礫追跡)は配布ソフトではないので、
-本表に載せない。
-
-RSR の出典(2026-11-21 確認):
-[iRIC のソルバ紹介](https://i-ric.org/ja/solvers/rri-on-iric/) /
-[解説の RSR の章](https://v4-rri-doc.readthedocs.io/ja/jp/02/06_rsr.html) /
-[ソースと利用条件(GitHub iRICsolvers/v4_RRI)](https://github.com/iRICsolvers/v4_RRI)。
-
-SaltMod・SahysMod の構成: SaltMod は 1 地点の 4 つの貯留(地表・根群域・遷移帯・帯水層)の水と塩の出入りを
-季節単位(1 年を 1〜4 季)で数十年追い、土壌塩分・地下水位・排水量の長期の傾向を予測する。SahysMod はそれを
-多角形の網の地下水モデル(SGMP)と結合した空間版で、多角形どうしの地下水の出入りを解く。どちらも排水・井戸と、
-湛水や塩害に対する農家の対応を扱い、地表の流れは解かない。
-
-SaltMod・SahysMod の出典(2026-11-28 確認。作業環境から各サイトの本文は読めず、Web 検索の結果の
-要約で確認した。引用前に要確認):
-[SaltMod(waterlog.info)](https://www.waterlog.info/saltmod.htm) /
-[SahysMod(waterlog.info)](https://www.waterlog.info/sahysmod.htm) /
-[SaltMod(Wikipedia)](https://en.wikipedia.org/wiki/SaltMod)・
-[SahysMod(Wikipedia)](https://en.wikipedia.org/wiki/SahysMod) /
-[SALTMOD(ILRI の文書。Wageningen 大の文献庫)](https://edepot.wur.nl/81683)。
-無償の配布は配布元の記述、ライセンスの区分(プロプライエタリのフリーウェア)と 4 つの貯留の
-構成は Wikipedia の記述による。当初は Fortran で書かれ(Oosterbaan と de Lima、ILRI、1990 年)、
-のちに Windows 版になった。ソースの公開は確認できなかった。
+表の出典と確認日、代表的な文献、表から外した補足は[末尾の §4](#4-出典と補足)にまとめた。配布形態の一部は
+一般的な知識や二次情報によるので、引用する前に各公式サイトで確かめること。
 
 ## 2. プロセスカバレッジの比較(ENCflow 現況との対比)
 
@@ -215,143 +129,227 @@ SaltMod・SahysMod の出典(2026-11-28 確認。作業環境から各サイト�
 
 ## 3. ポジショニング所見
 
-- 無償・コード公開のクラスで「力学波 2D 水理+流域水文+構造物+土砂+
-  水質+多層地下水」を単一コードで持つのは実質 GSSHA と SHETRAN のみで、
-  そこに流木と家屋破壊・瓦礫(被害関数型の破壊判定+瓦礫のラスタ輸送+
-  空隙率の帰還。§2)を同じ時間発展で載せる例は公開・商用を通じて
-  見当たらない(被害想定は浸水深→被害率の後処理が実務標準)。
-  両者は水文寄り(水理は拡散波・簡略河道)。逆に水理が強い公開勢
-  (TELEMAC・Delft3D FM・LISFLOOD-FP)は流域水文・構造物運用が薄い。
-  ENCflow は「洪水水理の精度で流域全プロセスを積む」中間帯 = 従来は
-  商用の MIKE/TUFLOW が占めてきた領域に、無償・公開で入る位置。
-- **SFINCS との対比(最も近い公開勢)**: Deltares の SFINCS は、無償・コード公開・
-  Fortran・ラスタ格子・入出力が単純、という提供形態が ENCflow に最も近く、
-  同じ時間発展の中で高潮・波・降雨・河川流入・構造物を扱う「複合洪水」志向も
-  共通する。違いは方程式と守備範囲にある(力学波・局所慣性・拡散波・運動波の
-  違いの初歩は users_guide の入門ページ
-  [浅水方程式と力学波・拡散波・運動波](users_guide/shallow_water.md))。SFINCS は既定で局所慣性方程式
-  (移流項なし)+サブグリッド地形+四分木で**沿岸低平地の高速計算**に特化し
-  (GPU 対応、全球規模の複合洪水評価に実績)、流域水文は rain-on-grid と浸透
-  までで、地下水・土砂・水質・火山系は持たない。ENCflow は力学波(運動量保存形の
-  移流)を既定にして山地流域の急勾配河道まで扱い、流域水文から土砂・地形変動
-  までを同居させる。移流項を省いた局所慣性方程式の結果が、急な実地形では河道の粗度と
-  解像度に強く左右されること(河道の粗度によっては、洪水波が段波になる)は
-  例題 examples/chichibu_flood(移流項の扱い)に示したとおりで、両者の
-  棲み分けは「沿岸低平地の広域・高速(SFINCS)」と「山地〜沿岸の多プロセス
-  (ENCflow)」になる。SFINCS の四分木・サブグリッド地形・GPU は ENCflow が
-  持たない要素で、ラスタ純化の方針(policy.md の方針 2)の下でどこまで取り込むかは
-  中期の検討対象(ネストは §2 のとおり静的ネストで代替)。
-- **河口デルタ(DeltaRCM との対比)**: DeltaRCM は水の経路をランダムウォーク、
-  砂・泥を粒子の規則で置く簡約モデルで、様式の探索と長期統計に向く。ENCflow は
-  同じ様式(砂州の分岐、砂泥比による扇状と鳥趾状、流路の乗り換え)を浅水方程式と
-  輸送式から出し(docs/delta_plan.md)、対称性の破れを乱数でなく分岐の不安定性が
-  担う。力学的な部分の割合は流れで明確に大きく、土砂は他の物理ベース 2 次元モデル
-  (Delft3D・CAESAR-Lisflood)と同階層の経験式、定着は現象論的、という三層。利点に
-  なるのは流れの力学が効く問題(背水・噴流・流量変動との結合・他過程との同居)と
-  係数の移転性で、様式の探索や多数実現の統計では簡約モデルが適する。計算コストは
-  桁で重い(dx 2.5 m・4000 h の地形時間で 4 スレッド 7 時間)。
-- **降雨流出と土砂流の同居**: 降灰後の降雨泥流(examples/ashfall_lahar)の
-  ように「流出の計算が侵食の駆動になり、侵食が流れの性質(濃度・抵抗)を
-  変える」連鎖は、流出モデルと質量流モデルが同じ格子・同じ時間ループに
-  いて初めて発生源なしに立ち上がる。公開・商用を通じて一続きに解けるのは
-  OpenLISEM(Hazard 版)がほぼ唯一で、他は片方を入力として受け取る
-  (§2 のラハールの行)。流域スケールの RSR(§1)も降雨流出から崩壊・土石流、
-  河道の土砂・流木の輸送までを一つの計算で扱うが、土砂は RRI で求めた水理量で
-  運ぶ構成である。
-- **塩類集積(SaltMod・SahysMod との対比)**: SaltMod は、灌漑農地の水収支と塩収支を、
-  季節単位の貯留(地表・根群域・遷移帯・帯水層)の出入りで数十年追うモデルで、流れの
-  方程式を解かない(§1)。入力を収支の項に絞り、排水・井戸と農家の対応を含めた長期の傾向を
-  出すことが狙いである。ENCflow は同じ収支(灌漑水が塩を持ち込み、蒸発散が水だけを抜き、
-  排水が塩を運び出す)を、地下水の側方流と地表の流れを解く格子の上で、時間の圧縮
-  (users_guide の[時間軸](users_guide/time.md))によって数十年分計算する
-  (examples/irrigation_salt)。排水路からの距離による土の塩の違いのような面的な分布と、
-  出口のない湖の縮小・塩の析出・水位が戻るときの溶解(examples/terminal_lake)まで同じ仕組みで
-  扱える。一方、根のある浅い所と深い地下水を分けないので地表近くへの塩の集まりは表せず、
-  作物・農家の応答も持たない。長期の傾向を少ない入力で見るなら SaltMod、地形・排水路の配置や、
-  氾濫・高潮との関係を見るなら ENCflow、という棲み分けになる。
-- **ネスティング(多段格子)の位置づけ**: 津波モデルでは入れ子格子が標準装備
-  (COMCOT・TUNAMI・MOST・JAGURS・NEOWAVE・GeoClaw の AMR)だが、分散波
-  (非静水圧・Boussinesq)まで界面で接続するのは JAGURS(Baba ら 2015)・
-  NEOWAVE(Yamazaki ら 2011。非静水圧圧力の Dirichlet)・GeoClaw-Bouss
-  (Berger & LeVeque 2024。SGN を AMR で、楕円型方程式を段ごとに陰解)・
-  FUNWAVE-TVD(Choi ら 2022。二方向)に限られる。ENCflow の帯の φ(NEOWAVE
-  型)はこの少数派に入り、比 1:1 の自己ネストで子の内部が親と 2e-13 m で一致する
-  検証(test/nest_identity)を持つ。津波以外では、洪水・河川の公開勢は非構造格子・
-  四分木・非一様格子(TELEMAC・Delft3D FM・HEC-RAS・TUFLOW HPC Quadtree・
-  LISFLOOD-FP 8.1)で局所細密化するためネストを持たず、構造格子時代の
-  MIKE 21 Classic(Multiple Grids)・TUFLOW Classic(M2D)・Delft3D 4(domain
-  decomposition)が入れ子・多領域に対応していた(いずれも後継は非構造へ)。
-  海洋・気象(ROMS-AGRIF/CROCO・WRF)ではネストが標準で、ENCflow の Flather
-  放射・reflux はその系譜。ENCflow が独自なのは、**ラスタ純化を保ったまま
-  静的ネストで局所細密化し、浅水の h・u だけでなく浮遊砂・水質・流木・瓦礫・
-  塩水・地下貯留まで同じ帯と置換で交換する**点で、流域水文・地下水まで入れ子に
-  する例は公開・商用を通じて見当たらない(統合水文の MIKE SHE・GSSHA・ParFlow は
-  単一格子)。
-- **ランク数任意のビット再現・リスタート厳密性・ULP=0 の検証規律**は
-  商用含めて明示保証する製品がほぼなく、研究再現性の主張として強い。
-- **外部ライブラリゼロ(標準規格 MPI/OpenMP のみ)・Fortran 単一・
-  自前 GeoTIFF/inflate** の絶対的ポータビリティは他に例がない
-  (TELEMAC は METIS 等、Delft3D は多数の依存、ANUGA は Python
-  スタック前提)。教育利用(ノート PC)からベクトル機・スパコンまで
-  同一ソースという間口は、TUFLOW デモ制限や商用 GUI 前提と対照的。
-- **導入のしやすさ(独習可能性)**: 利用者向けの整備として、
-  全機能を章ごとに説明するユーザーガイド+全パラメータ索引、
-  全機能の注釈付き namelist 見本(examples/List_samples)、実行して
-  学ぶチュートリアル(最小例 wave・実地形 chichibu。実データの
-  落とし穴 = 窪地除去・平坦区間由来の流量振動から、ParaView での
-  3D 可視化までを教材化。外部連携向けに Python から BMI で操る bmi も)、
-  前後処理ユーティリティ群(utils/: 窪地除去 rmdepress_river・集水域
-  calc_catchmentarea・土地利用→マスク lu2mask・VTK 変換 out2vtk 等)を
-  同梱する。導入コストの比較でも公開勢の上位に入る。利用者向け文書は
-  日英ミラー(docs/en/、tutorials・test・examples の en/ ほか)を整備済みで、
-  英語弱点は開発者文書(developer.md 等は日本語のみ。基本方針 policy.md
-  は英訳がある)に残るのみ。
-- **AI エージェント指向**: 入出力が完全テキスト
-  (GUI 非依存)であることに加え、「現象 → 機能 → パラメータ」を
-  機械的に引ける文書体系(用途集・全パラメータ索引・注釈付き見本)と、
-  リポジトリ同梱のエージェント向け整備(開発規約 CLAUDE.md、ケース
-  作成の定型手順 /make-case、利用者向け docs/ai_guide.md 日英)を持つ。
-  ビット再現と回帰基準は、エージェントが自分の作業を検証するループを
-  成立させる基盤でもある。ENCflow 自体の開発・検証の多くが AI
-  エージェントとの協働で行われており、実証を伴う。GUI 前提・
-  コード非公開の各勢はエージェントが構造的に操作しにくく、公開勢でも
-  リポジトリ水準のエージェント整備を持つ例は現時点で見当たらない
-  (この差は各モデルの対応が進めば縮まりうる)。
-- **ポジショニングの第三軸 — 分野横断の入口
-  (gateway / screening)**: ENCflow の価値は「各分野の専用モデルより
-  精密か」という軸だけでは測れない。同じ格子・同じ入力体系・同じ
-  実行方法のまま隣接分野のプロセスを1つずつ足せるため、専門外の現象を
-  「まず一度計算してみる」導入障壁が、別ソフト体系の習得を要する従来の
-  組み合わせ運用より一段低い(例: 河川の研究者が地下水を、洪水の
-  研究者が土砂・融雪・水質を、津波の研究者が流木や家屋破壊・瓦礫を、
-  設定ファイル1枚の追加から試せる)。
-  簡潔なモデルで感度(このプロセスは効くか)を見積もり、効くと
-  分かってから専門モデルへ進むスクリーニング用途としての価値であり、
-  専用モデルの**代替ではなく入口**という位置づけ。機能表(§2)とは
-  別軸の優位で、教育(同じ状態の上にプロセスが積み上がる構造として
-  学べる)および AI エージェント運用(構造が統一されているため、
-  専門外プロセスへの入口を機械が案内できる)とも整合する。開発目的と
-  しての明文化は policy.md の冒頭。なお「専門知識なしで正しい
-  結果が得られる」の意ではない — 下げるのは試す障壁であって専門知識の
-  障壁ではなく、利用者向け文書の表現もこの線を守る。
-- **統合の2つの別路線との対比**:
-  (a) **物理精緻の統合水文(ParFlow)** — 3D 変飽和 Richards+陸面
-  過程(CLM)を密結合で解く公開勢の代表。物理の忠実さでは上位に
-  あるが、HPC・依存スタック(Hypre・HDF5 等)前提で、構造物・土砂・
-  水質・火山系は持たない。ENCflow は鉛直を抽象化した概算路線
-  (policy.md の方針 5)により、ノート PC からの間口とプロセスの
-  幅で棲み分ける(例外として、鉛直不飽和浸透の応答そのものを扱う
-  谷の VZ 流出モデルに限り、少数の共有参照柱で Richards 式を解く。
-  セルごとの鉛直格子は持たない。developer.md §87)。
-  (b) **結合枠組み(CSDMS: BMI・pymt・Landlab)** — 既存の専用
-  モデル群を標準インターフェースで繋ぐコミュニティ路線。各分野の
-  専用モデルをそのまま使える強みの一方、格子・時間刻み・I/O の整合と
-  モデル間の結び付けは利用者側の作業になる。ENCflow は単一コード・
-  単一時間発展の内製統合で、結合作業なしにプロセスを足せる代わりに、
-  各プロセスは概算水準にとどめる — 相補的な関係にある。
-  (2026-08-29 追記)この相補は実際に接続可能になった: ENCflow 自身が
-  BMI 2.0 component として振る舞える(bmi-tester 合格。bmi/)ため、
-  内製統合のプロセス連鎖を一括で持つ component として CSDMS 側の
-  結合(Landlab・pymt・GLOFRIM 型チェーン)へそのまま差し出せる。
-  「内製統合 vs 結合枠組み」は二者択一ではなく、前者を後者の部品に
-  できる関係になっている(経緯は docs/bmi_plan.md)。
+ENCflow の位置づけを、全体の位置(3.1)、個別のモデルとの対比(3.2)、提供形態と使い方(3.3)の順に述べる。各項目は、
+太字の見出しと結論の 1 文の後に、根拠を箇条で並べる。各モデルの概要は §1 の表、プロセスごとの比較は §2 の表、文献は
+§4 にある。
+
+### 3.1 全体の位置
+
+- **水文寄りと水理寄りの間(中間帯)**: ENCflow は、洪水水理の精度で流域の全プロセスを積む中間帯に、無償・公開で入る。
+  この帯は従来、商用の MIKE・TUFLOW が占めてきた。
+  - 統合水文の公開モデル: 無償・コード公開で、2 次元の水理・流域水文・構造物・土砂・水質・多層の地下水を
+    1 つのコードで持つのは、実質 GSSHA と SHETRAN だけである。ただし両者は水文寄りで、水理は拡散波と簡略化した河道によ
+    る。
+  - 水理の公開モデル: 逆に水理の強い TELEMAC・Delft3D FM・LISFLOOD-FP は、流域水文と構造物の運用が薄い。
+  - ENCflow: 力学波の 2 次元の水理の上に流域水文・構造物・土砂・水質・地下水を積み、流木と家屋破壊・瓦礫(§2)
+    まで同じ時間発展に載せる。この組み合わせを持つ例は、公開・商用を通じて見当たらない。被害の想定は、浸水深から被害率
+    を求める後処理が実務の標準である。
+- **分野横断の入口(gateway・screening)**: ENCflow は専用モデルの代わりではなく、専用モデルへの入口である。
+  「各分野の専用モデルより精密か」とも、機能表(§2)のプロセスの幅とも別の、第三の軸になる。
+  - 試す障壁: 同じ格子・同じ入力・同じ実行方法のまま、隣の分野のプロセスを 1 つずつ足せる。別のソフトの体系を覚えて組
+    み合わせる従来のやり方より、専門外の現象を「まず一度計算してみる」障壁が一段低い。たとえば河川の研究者は地下水を、
+    洪水の研究者は土砂・融雪・水質を、津波の研究者は流木や家屋破壊・瓦礫を、設定ファイルを 1 枚足して試せる。
+  - 使い方: 簡潔なモデルで「このプロセスは効くか」を見積もり、効くと分かってから専門のモデルへ進む(スクリーニング)。
+    教育では、同じ状態の上にプロセスが積み上がる構造として学べる。AI エージェントの運用(3.3)では、構造がそろっているの
+    で、専門外のプロセスへの入口を機械が案内できる。開発の目的として policy.md の冒頭に書いてある。
+  - 限界: 「専門知識なしで正しい結果が得られる」という意味ではない。下げるのは試す障壁で、専門知識の障壁ではない。
+    利用者向けの文書の表現もこの線を守る。
+- **統合のほかの路線(ParFlow・CSDMS)**: 多くのプロセスをまとめて扱う路線には、物理を精緻にする統合水文と、
+  既存のモデルをつなぐ結合の枠組みもある。ENCflow はどちらとも棲み分け、結合の枠組みには部品として加わる。
+  - 物理を精緻にする統合水文(ParFlow): 3 次元の変飽和の Richards 式と陸面過程(CLM)を密に結合して解く、公開モデルの代表
+    である。物理の忠実さでは上位にあるが、HPC と依存するライブラリ群(Hypre・HDF5 など)を前提にし、構造物・土砂・水質・
+    火山の現象は持たない。ENCflow は鉛直を抽象化した概算の路線(policy.md の方針 5)をとり、ノート PC から使える間口とプ
+    ロセスの幅で棲み分ける。例外は、鉛直の不飽和浸透の応答そのものを扱う谷の VZ 流出モデルで、少数の共有の参照柱で
+    Richards 式を解く。セルごとの鉛直の格子は持たない(developer.md §87)。
+  - 結合の枠組み(CSDMS の BMI・pymt・Landlab): 既存の専用モデルを標準のインターフェースでつなぐ、コミュニティの路線で
+    ある。各分野の専用モデルをそのまま使える一方、格子・時間刻み・入出力の整合と、モデルどうしの結び付けは利用者の作業
+    になる。ENCflow は 1 つのコードと 1 つの時間発展の中で統合するので、結合の作業なしにプロセスを足せる。その代わり、
+    各プロセスは概算の水準にとどめる。2 つの路線は補い合う。
+  - BMI での接続: ENCflow 自身が BMI 2.0 の component として振る舞える(bmi-tester に合格。bmi/)。統合したプロセスの連
+    鎖を 1 つの component として、CSDMS 側の結合(Landlab・pymt・GLOFRIM 型のチェーン)へそのまま差し出せる。
+    内製の統合と結合の枠組みは二者択一ではなく、前者を後者の部品にできる(経緯は docs/bmi_plan.md)。
+
+### 3.2 個別のモデルとの対比
+
+- **SFINCS(提供形態が最も近い公開モデル)**: 沿岸低平地を広く速く解く SFINCS と、山地から沿岸までの多くのプロセスを解く
+  ENCflow とで棲み分ける。
+  - 共通点: 無償・コード公開・Fortran・ラスタ格子・単純な入出力という提供形態が最も近い。高潮・波・降雨・河川・構造物
+    を同じ計算で扱う「複合洪水」の志向も同じ。
+  - SFINCS: 既定は移流項のない局所慣性方程式で、サブグリッド地形・四分木格子・GPU によって沿岸低平地を速く計算する。
+    全球規模の複合洪水の評価に使われている。流域水文は格子に直接降らせる雨(rain-on-grid)と浸透までで、地下水・土砂・水
+    質・火山の現象は持たない。
+  - ENCflow: 移流項を含む力学波を既定にして、山地の急な河道まで扱う。流域水文から土砂・地形変化までを同じ計算に載せ
+    る。急な実地形では、移流項を省いた計算は河道の粗度と解像度に強く左右され、粗度によっては洪水波が段波になる
+    (examples/chichibu_flood)。
+  - ENCflow にないもの: 四分木格子・サブグリッド地形・GPU。ラスタ純化の方針(policy.md の方針 2)の下でどこまで取り込む
+    かは中期の検討事項で、局所の細密化は静的ネスト(§2)で代える。
+  - 入門: 力学波・局所慣性・拡散波・運動波の違いの初歩は、
+    [浅水方程式と力学波・拡散波・運動波](users_guide/shallow_water.md)にある。
+- **DeltaRCM(河口デルタ)**: 様式の探索と多数の実現の統計には簡約モデルの DeltaRCM が、流れの力学が効く問題には ENCflow
+  が向く。
+  - 共通点: どちらも河口デルタの様式(砂州での分岐、砂泥比による扇状と鳥趾状、流路の乗り換え)を出す。
+  - DeltaRCM: 水の経路をランダムウォークで決め、砂と泥を粒子の規則で置く簡約モデルである。様式の探索と長期の統計に向
+    く。
+  - ENCflow: 同じ様式を浅水方程式と輸送式から出す(docs/delta_plan.md)。対称性の破れは、乱数ではなく分岐の不安定性が担
+    う。中身は三層で、流れは力学的な部分が明らかに大きく、土砂はほかの物理ベースの 2 次元モデル
+    (Delft3D・CAESAR-Lisflood)と同じ階層の経験式、定着は現象論的である。利点は、流れの力学が効く問題(背水・噴流・流量
+    の変動との結合・ほかの過程との同居)と、係数をほかの条件へ移しやすいことにある。
+  - 限界: 計算は桁で重い。dx 2.5 m・地形の時間 4000 h で、4 スレッドで 7 時間かかる。
+- **OpenLISEM・RSR(降雨流出と土砂流の同居)**: 降雨流出と土砂流を一続きに解くモデルは少なく、ENCflow のほかは
+  OpenLISEM(Hazard 版)にほぼ限られる。
+  - ENCflow: 降灰後の降雨泥流(examples/ashfall_lahar)では、流出の計算が侵食を駆動し、侵食が流れの性質(濃度・抵抗)
+    を変える。この連鎖は、流出のモデルと質量流のモデルが同じ格子・同じ時間ループにあって初めて、発生源を指定せずに立ち
+    上がる。
+  - ほかのモデル: 公開・商用を通じて、OpenLISEM のほかは片方を入力として受け取る(§2 の降灰後の降雨泥流の行)。
+  - RSR: 流域の規模で、降雨流出から崩壊・土石流、河道の土砂・流木の輸送までを 1 つの計算で扱う。ただし土砂は、RRI
+    で求めた水理量で運ぶ構成である。
+- **SaltMod・SahysMod(塩類集積)**: 長期の傾向を少ない入力で見るなら SaltMod が、地形・排水路の配置や氾濫・高潮との関係
+  を見るなら ENCflow が向く。
+  - 共通点: 灌漑農地の水と塩の収支を数十年追う。灌漑水が塩を持ち込み、蒸発散が水だけを抜き、排水が塩を運び出す。
+  - SaltMod: 季節単位の貯留(地表・根群域・遷移帯・帯水層)の出入りで収支を追い、流れの方程式は解かない(構成は §4)。
+    入力を収支の項に絞り、排水・井戸と農家の対応を含めた長期の傾向を出すことを狙う。
+  - ENCflow: 同じ収支を、地下水の側方流と地表の流れを解く格子の上で、時間の圧縮([時間軸](users_guide/time.md))
+    によって数十年分計算する(examples/irrigation_salt)。排水路からの距離による土の塩の違いのような、面的な分布を出せ
+    る。出口のない湖の縮小・塩の析出・水位が戻るときの溶解(examples/terminal_lake)も、同じ仕組みで扱う。
+  - 限界: 根のある浅い所と深い地下水を分けないので、地表近くへの塩の集まりは表せない。作物と農家の応答も持たない。
+- **ネスティング(多段格子)**: ENCflow は、ラスタ純化を保ったまま静的ネストで局所を細かくし、浅水の h・u
+  だけでなく浮遊砂・水質・流木・瓦礫・塩水・地下貯留まで、同じ帯と置換で交換する。この点が独自である。
+  - 津波のモデル: 入れ子の格子が標準の装備である(COMCOT・TUNAMI・MOST・JAGURS・NEOWAVE、GeoClaw の AMR)。分散波
+    (非静水圧・Boussinesq)まで界面でつなぐのは、JAGURS・NEOWAVE・GeoClaw-Bouss・FUNWAVE-TVD に限られる(文献と接続のし
+    かたは §4)。ENCflow は、子の帯を親の φ の既知セルにする方式(NEOWAVE 型)で、この少数派に入る。比 1:1 の自己ネスト
+    で、子の内部が親と 2e-13 m で一致することを確かめている(test/nest_identity)。
+  - 洪水・河川のモデル: 公開モデルは非構造格子・四分木・非一様格子で局所を細かくするので、ネストを持たない
+    (TELEMAC・Delft3D FM・HEC-RAS・TUFLOW HPC Quadtree・LISFLOOD-FP 8.1)。構造格子の時代には MIKE 21 Classic(Multiple
+    Grids)・TUFLOW Classic(M2D)・Delft3D 4(domain decomposition)が入れ子や多領域に対応していたが、どれも後継は非構造格
+    子に移った。
+  - 海洋・気象のモデル: ROMS-AGRIF/CROCO・WRF ではネストが標準である。ENCflow の Flather 放射と reflux は、
+    この系譜にある。
+  - 流域水文と地下水: これらまで入れ子にする例は、公開・商用を通じて見当たらない。統合水文の MIKE SHE・GSSHA・ParFlow
+    は単一の格子である。
+
+### 3.3 提供形態と使い方
+
+- **再現性**: ランク数によらないビット再現、リスタートの厳密性、結果を ULP=0(ビット単位の完全一致)で照合する検証の規律
+  を、商用を含めて明示して保証する製品はほぼない。研究の再現性の主張として強い(§2 の並列化・リスタート厳密性の行)。
+- **移植性(外部ライブラリなし)**: 外部のライブラリを使わず(標準規格の MPI と OpenMP だけ)、Fortran だけで書き、GeoTIFF
+  と inflate(圧縮の展開)も自前で実装する。この移植性はほかに例がない。
+  - ほかのモデル: TELEMAC は METIS などに、Delft3D は多数のライブラリに依存し、ANUGA は Python の環境を前提にする。
+  - ENCflow: ノート PC での教育の利用から、ベクトル機・スパコンまでを 1 つのソースで動かす。この間口は、TUFLOW
+    のデモ版の制限や、GUI を前提にした商用の製品と対照的である。
+- **導入のしやすさ(独習できること)**: 利用者向けの整備を同梱し、導入のコストの比較でも公開モデルの上位に入る。
+  - 文書: 全機能を章ごとに説明するユーザーガイドと全パラメータの索引、全機能の注釈付きの namelist の見本
+    (examples/List_samples)がある。
+  - 教材: 実行して学ぶチュートリアルを同梱する。最小例の wave と実地形の chichibu は、実データの落とし穴(窪地の除去、
+    平坦な区間による流量の振動)から ParaView での 3 次元の可視化までを扱う。bmi は、ほかのプログラムとの連携のため
+    に、Python から BMI で ENCflow を操る。
+  - 前後処理: utils/ に道具を同梱する(窪地の除去 rmdepress_river、集水域の計算 calc_catchmentarea、土地利用からマスク
+    を作る lu2mask、VTK への変換 out2vtk など)。
+  - 言語: 利用者向けの文書は日英のミラー(docs/en/、tutorials・test・examples の en/ など)がそろっている。
+    英語で読めないのは開発者向けの文書(developer.md など)だけで、基本方針の policy.md には英訳がある。
+- **AI エージェント指向**: AI エージェントが ENCflow を操作し、自分の作業を検証できるように整えてある。
+  - 整備: 入出力はすべてテキストで、GUI に依存しない。「現象 → 機能 → パラメータ」を機械的に引ける文書(用途集・全パラ
+    メータ索引・注釈付きの見本)と、リポジトリに同梱したエージェント向けの整備(開発規約 CLAUDE.md、ケースを作る定型の手
+    順 /make-case、利用者向けの docs/ai_guide.md。日英)を持つ。ビット再現と回帰の基準は、エージェントが自分の作業を検
+    証するループの土台でもある。
+  - 実証: ENCflow 自体の開発と検証の多くを、AI エージェントとの協働で行っている。
+  - ほかのモデル: GUI を前提にしたモデルとコードを公開しないモデルは、エージェントが構造的に操作しにくい。
+    公開モデルでも、リポジトリの水準でエージェント向けの整備を持つ例は今のところ見当たらない。この差は、
+    各モデルの対応が進めば縮まりうる。
+
+## 4. 出典と補足
+
+§1〜§3 の出典(確認日つき)と代表的な文献、表と §3 から外した補足をまとめる。
+
+代表的な文献(一部のモデル): SFINCS は Leijnse ら(2021)、Delft3D 4 は Lesser ら(2004)、OpenLISEM(Hazard 版)は
+Bout ら(2018)、MOST は Titov & Synolakis(1998)、XBeach は Roelvink ら(2009)、SWAN は Booij ら(1999)、
+HISWA は Holthuijsen ら(1989)、SnapWave は Roelvink ら(2025)、HYDRUS-1D は Šimůnek ら(2013)、DeltaRCM は
+Liang ら(2015)、CEM は Ashton ら(2001)と Ashton & Murray(2006)、ROMS は Shchepetkin & McWilliams(2005)。
+
+出典(2026-08-10 確認):
+[RRI](https://www.pwri.go.jp/icharm/research/rri/index.html) /
+[RRI 利用条件](http://www.icharm.pwri.go.jp/research/rri/rri_contract_e.html) /
+[BASEMENT](https://basement.ethz.ch/about.html)
+([v3 論文](https://arxiv.org/pdf/2102.12862)) /
+[Iber](https://iberaula.es/space/54/downloads) /
+[GSSHA](https://en.wikipedia.org/wiki/GSSHA) /
+[Delft3D FM](https://oss.deltares.nl/web/delft3dfm) /
+[TUFLOW Licensing](https://wiki.tuflow.com/index.php?title=TUFLOW_Licensing) /
+[CAESAR-Lisflood](https://sourceforge.net/projects/caesar-lisflood/) /
+[Morpho2DH](https://i-ric.org/en/solvers/morpho2dh/)(2026-08-16 確認。
+ソルバ本体のソース公開は確認できず = iRIC 経由のバイナリ配布) /
+[ParFlow](https://github.com/parflow/parflow)(2026-08-26 確認) /
+[r.avaflow v1 論文](https://gmd.copernicus.org/articles/10/553/2017/)・
+[v4 論文](https://gmd.copernicus.org/articles/18/9879/2025/)
+(2026-08-26 確認) /
+[CSDMS 論文](https://gmd.copernicus.org/articles/15/1413/2022/)
+(2026-08-26 確認)。
+§1 の表の GeoClaw 以降の行(COMCOT〜PISM。下記の 2026-10-29 の追加分を除く)は §2 で言及する
+モデルを網羅する目的で 2026-10-06 に追加したもので、配布形態は一般的な知識によるもの。
+引用前に各公式サイトで要確認。
+
+ネスティングの出典(2026-10-10 確認):
+[JAGURS の分散・ネスト並列化(PAGEOPH 2015)](https://link.springer.com/doi/10.1007/s00024-015-1049-2) /
+[NEOWAVE の非静水圧ネスト(Yamazaki ら、IJNMF 2011。ファイル名は 2010)](https://uaf.edu/cfos/files/publications/kowalik/Yamazaki_et_al_2010-IJNMF-1.pdf) /
+[GeoClaw-Bouss の陰的 AMR(Berger & LeVeque, SISC 2024)](https://faculty.washington.edu/rjl/pubs/mjb-rjl-implicit-2023/index.html) /
+[FUNWAVE-TVD の多格子ネスト(GMD 2022)](https://gmd.copernicus.org/articles/15/5441/2022/) /
+[ネスト Boussinesq(Zhou ら, NHESS 2011)](https://nhess.copernicus.org/articles/11/2677/2011/) /
+[TUFLOW Multiple 2D Domains(Classic M2D と HPC Quadtree)](https://docs.tuflow.com/classic-hpc/manual/2026.0/TwoD2DLinking-2.html) /
+[HEC-RAS 2D(ネスト不可・細密化領域)](https://therassolution.kleinschmidtgroup.com/the-ras-solution-forum/topic/reduce-grid-size-at-area-of-interest) /
+[Delft3D 4 の domain decomposition による細密化(DDM29)](https://www.ddm.org/DD29/proceedings/ID104_pages.pdf) /
+[MIKE 21 Classic の Multiple Grids](https://en.wikipedia.org/wiki/MIKE_21) /
+[ROMS-AGRIF の二方向ネスト(Debreu ら, Ocean Modelling 2012)](https://memsic.ccsd.cnrs.fr/UNIV-GRENOBLE1/hal-00690731)。
+COMCOT・TUNAMI-N2・MOST の接続法は docs/nesting_plan.md §2.1(ソース確認を含む)。
+
+分散波を界面でつなぐ 4 つのモデル(§3.2 のネスティング)の文献と接続のしかた: JAGURS は Baba ら(2015)。NEOWAVE は
+Yamazaki ら(2011)で、非静水圧の圧力に Dirichlet 条件を与える。GeoClaw-Bouss は Berger & LeVeque(2024)で、SGN 方程式を
+AMR で解き、楕円型の方程式を段ごとに陰的に解く。FUNWAVE-TVD は Choi ら(2022)で、二方向に接続する。
+
+SFINCS の出典: [SFINCS documentation](https://sfincs.readthedocs.io/en/latest/)・
+[GitHub Deltares/SFINCS](https://github.com/Deltares/SFINCS)(2026-10-20 追加。
+作業環境から両サイトに到達できなかったため、内容は Leijnse ら 2021(Coastal
+Engineering)・van Ormondt ら 2025(GMD)の知識によるもの。引用前に要確認)。
+
+2026-10-29 の追加(§2 で言及するモデルを網羅するため): Delft3D 4・MOST・XBeach・SWAN・
+HISWA・SnapWave・CMS・ADCIRC・HYDRUS-1D・DeltaRCM・CEM・ROMS・WRF の行と、iRIC の行の
+Nays2DH。配布形態は同日の Web 検索の結果による(作業環境のネットワークの方針で各サイトの
+本文は読めず、検索結果の要約で確認した。引用前に要確認):
+[SWAN のライセンス](https://swanmodel.sourceforge.io/support/license.htm) /
+[XBeach(CSDMS)](https://csdms.colorado.edu/wiki/Model:XBeach) /
+[HYDRUS(Wikipedia)](https://en.wikipedia.org/wiki/Hydrus_%28software%29)・
+[2009 年版ソース(HydroShare)](https://www.hydroshare.org/resource/d24921ba081d431e80685bf177a0840f/) /
+[pyDeltaRCM(JOSS 2021)](https://doi.org/10.21105/joss.03398) /
+[CEM(CSDMS)](https://csdms.colorado.edu/wiki/Model:CEM)・
+[conda-forge の登録](https://github.com/conda-forge/cem-feedstock) /
+[CMS の許諾](https://cirpwiki.info/wiki/CMS_License) /
+[ADCIRC のソース](https://wiki.adcirc.org/Source_code) /
+[SnapWave(GMD 2025)](https://gmd.copernicus.org/articles/18/9469/2025/) /
+[ComMIT・MOST の免責と再配布の条件](https://nctr.pmel.noaa.gov/license-disclaimer.html) /
+[ROMS のライセンス](https://www.myroms.org/projects/src/wiki/License_ROMS) /
+[WRF(GitHub)](https://github.com/wrf-model/WRF)。
+ライセンスのうち Delft3D 4 の GPLv3・XBeach の LGPL・CEM と pyDeltaRCM の MIT・HYDRUS-1D の
+パブリックドメイン・CROCO の CeCILL-C は二次情報(HPC 施設の案内、CSDMS・conda・PyPI の
+登録、Wikipedia、ソースの冒頭の記述)により、SnapWave のライセンスと HISWA の現在の配布は
+確認できなかった。§2 の研究モデル(Asahi ら 2013、Sklar & Dietrich 2004 など論文で示された
+手法)と一般的な手法(被害関数の後処理、DEM・粒子法の瓦礫追跡)は配布ソフトではないので、
+§1 の表に載せない。
+
+RSR の出典(2026-11-21 確認):
+[iRIC のソルバ紹介](https://i-ric.org/ja/solvers/rri-on-iric/) /
+[解説の RSR の章](https://v4-rri-doc.readthedocs.io/ja/jp/02/06_rsr.html) /
+[ソースと利用条件(GitHub iRICsolvers/v4_RRI)](https://github.com/iRICsolvers/v4_RRI)。
+
+SaltMod・SahysMod の構成: SaltMod は 1 地点の 4 つの貯留(地表・根群域・遷移帯・帯水層)の水と塩の出入りを
+季節単位(1 年を 1〜4 季)で数十年追い、土壌塩分・地下水位・排水量の長期の傾向を予測する。SahysMod はそれを
+多角形の網の地下水モデル(SGMP)と結合した空間版で、多角形どうしの地下水の出入りを解く。どちらも排水・井戸と、
+湛水や塩害に対する農家の対応を扱い、地表の流れは解かない。
+
+SaltMod・SahysMod の出典(2026-11-28 確認。作業環境から各サイトの本文は読めず、Web 検索の結果の
+要約で確認した。引用前に要確認):
+[SaltMod(waterlog.info)](https://www.waterlog.info/saltmod.htm) /
+[SahysMod(waterlog.info)](https://www.waterlog.info/sahysmod.htm) /
+[SaltMod(Wikipedia)](https://en.wikipedia.org/wiki/SaltMod)・
+[SahysMod(Wikipedia)](https://en.wikipedia.org/wiki/SahysMod) /
+[SALTMOD(ILRI の文書。Wageningen 大の文献庫)](https://edepot.wur.nl/81683)。
+無償の配布は配布元の記述、ライセンスの区分(プロプライエタリのフリーウェア)と 4 つの貯留の
+構成は Wikipedia の記述による。当初は Fortran で書かれ(Oosterbaan と de Lima、ILRI、1990 年)、
+のちに Windows 版になった。ソースの公開は確認できなかった。

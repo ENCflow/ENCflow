@@ -58,11 +58,11 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "652eff3bb89c9c9143b119787520a32b2dac0b7b709af6ab88259fbb810a4386",
-      "target_sha256": "345b85172fc9752e254c1670af21f91417f517bf560ef169012f09c08238151f",
-      "reviewer": "Claude (Claude Code session; the lines added or changed for the drag of trees and forests (fn_vegdrag1-3, developer.md §188) compared between the two files: same content, values and links, text translated)",
+      "source_sha256": "f1a4742751200400fb8dabdcf3e81b7dac55409f0bbb8a55b6e075bca85dde93",
+      "target_sha256": "abcb7214f70e4803274ee8015a3d22d3d46ccd56adc885a737ddf5d65f277866",
+      "reviewer": "Claude (Claude Code session; rewrote Sec. 3 in both pages with the same items and bullets, checked side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-21"
     },
     {
       "source": "docs/developer.md",
