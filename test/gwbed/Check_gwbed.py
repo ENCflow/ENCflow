@@ -5,7 +5,7 @@
 #           q_k = k_bed·l_k·h_e で律速される。
 #             - Log の S_grnd が t >= 300 s で cap = 0.2 に全桁一致(相対 1e-12)。
 #               堤内地は側方に失った分をそのステップのうちに地表の水から補われ
-#               (developer.md §178)、河道は湧き出すので、出力の時点で全セルが飽和
+#               (developer.md §198)、河道は湧き出すので、出力の時点で全セルが飽和
 #             - S_total = 1.2 不変(相対 1e-12)
 #             - プローブ h の 100 s あたり増分: 河道 +2λ'·100、堤内地 −λ'·100
 #               (λ' = k_bed·sd·(l_ax + l_diag)/A。プローブは 5 桁出力なので
@@ -27,7 +27,7 @@
 #               出力の値が D(t1) = (1 − 3 c dt)^(ステップ数) D(t0) に一致(プローブは
 #               小数 5 桁の出力で D の丸めは 1e-5 以下なので絶対 3e-5。t >= 300 s)
 #             - Log の S_grnd が t >= 300 s で cap に全桁一致(相対 1e-12。堤内地は
-#               失った分をそのステップのうちに地表の水から補われる。developer.md §178)
+#               失った分をそのステップのうちに地表の水から補われる。developer.md §198)
 #             - S_total = 1.2 不変(相対 1e-12)
 #   leakvert: 構成 5(param_leakvert.txt)。漏水係数形の鉛直。全セルが河道の
 #           独立した柱で、地下水面が河床から M = K_b/λ より深い間は浸透
@@ -105,7 +105,7 @@ print(f"Check_gwbed {mode}: {rdir} ({len(log)} log rows, t_end = {log[-1][0]:.0f
 
 if mode in ("gain", "lined"):
     k = (3600.0 if mode == "gain" else 0.0) / 1000.0 / 3600.0     # k_bed (m/s)
-    hg_bank = cap          # 側方に失った分はそのステップのうちに地表の水から補われる(§178)
+    hg_bank = cap          # 側方に失った分はそのステップのうちに地表の水から補われる(§198)
     s_grnd = (n_bank * hg_bank + n_chan * (cap if mode == "gain" else 0.0)) / n_act
     for t, ssurf, sg, stot in log:
         chk(f"S_total(t={t:6.0f})", stot, 1.2, 1e-12)

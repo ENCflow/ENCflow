@@ -79,7 +79,7 @@ module m_gwflow_lateral
   !          地下水とつながっているとみなし、浸透能で制限しない。σ 断面・
   !          K_sv = 0・河床交換能の河道・凍結したセルは補わず、鉛直の絞りを
   !          効かせる。補わないと満ちたセルと満ちていないセルが毎ステップ
-  !          入れ替わり、湛水と土層の間を同じ水が往復する。独自。§178)
+  !          入れ替わり、湛水と土層の間を同じ水が往復する。独自。§198)
   !          淡塩2層の地表と地下の両方の塩水層が有効なときは、飽和セルの
   !          湛水の底の塩水層の重さ s%hload = ε·min(hss, h) も足す(湛水の
   !          底の圧力を淡水の水頭に直した値。gwflow_lateral_calc が写しと
@@ -702,7 +702,7 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   ! 湛水の塩水層の重さ(淡塩2層の両層有効時。§151): 層1の満杯なセルの水頭に s%hload を足す
   ! (呼び手 gwflow_lateral_calc が写しと同時に求めた値)。無効時は分岐に入らない
   do_load = lay%to_surface .and. allocated(s%hload)
-  ! 満ちていたセルの湛水からの補充(§178。層1で鉛直が Green-Ampt のとき)
+  ! 満ちていたセルの湛水からの補充(§198。層1で鉛直が Green-Ampt のとき)
   do_refill = lay%to_surface .and. s%gw_refill
 
   ! --- ループ1: エッジ流量(各成分の書き手は一意なので競合しない) ---
@@ -904,7 +904,7 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
         end if
       else if (do_refill .and. hg0 >= capc) then
         ! 満ちていた(水頭に湛水を含めた)セルが側方流で容量を下回ったら、同じステップで
-        ! 湛水から補う(§178。独自)。満ちた土層の上の湛水は地下水とつながっているとみなし、
+        ! 湛水から補う(§198。独自)。満ちた土層の上の湛水は地下水とつながっているとみなし、
         ! 浸透能で制限しない(Green-Ampt の浸透能は不飽和の土へ湿潤前線が進む速さで、
         ! 満ちた土層の欠けを埋める速さではない)。補わないと、次のステップの水頭から湛水が
         ! 外れて満ちたセルと満ちていないセルが毎ステップ入れ替わる。鉛直の流れに別の
@@ -917,7 +917,7 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
           if (ok .and. allocated(s%frofac)) ok = s%frofac(i,j) >= 1.0
           if (ok) then
             ! 地下の増分がちょうど capc − hg になる地表の水深(河道幅・家屋の空隙率の
-            ! セルは 1/fac 倍。§178.6)。湛水が足りなければ湛水の全部
+            ! セルは 1/fac 倍。§198.6)。湛水が足りなければ湛水の全部
             fx = min(s%h(i,j), gw_room_h(s, i, j, capc - hg(i,j)))
             s%h(i,j) = s%h(i,j) - fx
             hg(i,j) = hg(i,j) + fx * gw_infil_fac(s, i, j)

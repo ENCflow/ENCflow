@@ -1,5 +1,5 @@
 #!/bin/bash
-# glacier: 保存 → 再開が通しの計算とバイト一致することの検定(構成 8。§7.7。Run.sh と Run_MPI.sh が呼ぶ)
+# glacier: 保存 → 再開が通しの計算とバイト一致することの検定(構成 8。§7.9。Run.sh と Run_MPI.sh が呼ぶ)
 #   restart_check.sh <実行のコマンド…>    例: restart_check.sh ./encflow
 #                                             restart_check.sh mpirun -np 2 ./encflow_mpi
 # 構成 3 の最小入力 param_min.txt(積雪・氷化・雪崩・SIA 流動・滑動・侵食のすべてが有効)から、降水の標高倍率だけを

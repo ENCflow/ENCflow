@@ -234,7 +234,7 @@ configuration at 90 min (item 4; the colour range is the tolerance, 100 ± 1e-3 
   ENCflow's own treatment and does not depend on the Green-Ampt infiltration capacity; it does not represent the rate at which
   water enters the full soil layer under the ponded water. In the cells that are not refilled (river cells with a σ cross
   section or with river-bed conductance, cells with zero infiltration capacity, and frozen cells), a numerical oscillation in
-  which full and not-full cells swap every step can remain (this configuration has no such cells; developer.md §178).
+  which full and not-full cells swap every step can remain (this configuration has no such cells; developer.md §198).
 - Only the surface concentration maps are judged (item 4; the maps are printed with 4 decimals). The concentration maps are
   not part of the reference comparison (it compares `Log.txt` and `wq.csv`).
 - The groundwater concentration maps (`Cg`, `Hg`) are not written (`f_out_hg` is not used). The mean groundwater concentration
@@ -279,7 +279,7 @@ python3 Fig.py      # draws Figures 1 and 2 in figs/ (English version: python3 F
 - [Water-quality models](../../../docs/en/users_guide/wq_models.md) §4 — equations of infiltration entrainment and transport through groundwater, retardation factor
 - [Groundwater](../../../docs/en/users_guide/gwflow.md) — Green-Ampt and lateral flow
 - developer.md §30.5 (implementation and verification record of the groundwater pathway), §30.13 (infiltration carries the mass
-  before the lateral groundwater flow), §114 (defaults of the four advection rules), §178 (oscillation of the soil layer under
+  before the lateral groundwater flow), §114 (defaults of the four advection rules), §198 (oscillation of the soil layer under
   ponded water, and refill of full cells)
 - [test/kdpart](../../kdpart/en/README.md), [test/damwq](../../damwq/en/README.md), [test/sewer_wq](../../sewer_wq/en/README.md)
 

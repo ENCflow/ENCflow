@@ -129,7 +129,7 @@ if [ -d save_sea_serial ]; then
 else
     echo "WARNING: save_sea_serial not found (run ./Run.sh first)" >&2
 fi
-# 円錐(rf_iso。§176)
+# 円錐(rf_iso。§197)
 python3 "$sdir/make_init.py" --cone
 for c in "cone hc=1 rc=1 iso=1" "cone_sq hc=1 rc=1 iso=0" "cone_adj hc=1 rc=0 iso=1" "cone_adjsq hc=1 rc=0 iso=0" \
          "cone_rc14 hc=1.4 rc=1.4 iso=1" "cone_disc hc=1 rc=1 iso=2"; do
@@ -150,7 +150,7 @@ for c in "cone hc=1 rc=1 iso=1" "cone_sq hc=1 rc=1 iso=0" "cone_adj hc=1 rc=0 is
         echo "WARNING: save_$1_serial not found (run ./Run.sh first)" >&2
     fi
 done
-# 曲がった断面の台地(rf_iso = 1 と 2。§176.11)
+# 曲がった断面の台地(rf_iso = 1 と 2。§197.11)
 python3 "$sdir/make_init.py" --shoulder
 for c in "shoulder iso=1" "shoulder_disc iso=2"; do
     set -- $c

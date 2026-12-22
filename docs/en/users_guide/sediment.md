@@ -308,7 +308,7 @@ climbing onto the edge of a deposit, so the default is 0; developer.md §152.2).
 in bed level between the two cells of the edge, so on a smooth slope a diagonal edge, whose cells are farther apart,
 counts as a step at 1/√2 of the slope of an axis edge (a vertical step is judged the same in every direction). The error
 of the averaging also grows with the difference between the two cells, so this difference is left as it is
-(developer.md §176.8).
+(developer.md §197.8).
 
 Verification: [test/fluvial](../../../test/fluvial/en/README.md) (under a wave spreading from a collapsing water mound
 in a closed domain, the sediment volume and the co-moving update of $`z`$ and $`s_d`$ are kept to round-off),
@@ -394,7 +394,7 @@ height plus the pool scour at which failure should start), h_cover the block siz
 $`\tan\phi_r\,\Delta x`$ (the condition for the window version and the startup warning are under "Combined with
 avalanching" in [rockfall and talus](#rockfall-and-talus-f_rockfall)). Above that the bank face never reaches H_c and no
 slump blocks occur (in examples/meander, with an angle of repose of 35° and Δx = 2 m, this is 1.40 m, and H_c = 1.5 m
-gives none; developer.md §176.9). Verification: slump and slump0 in
+gives none; developer.md §197.9). Verification: slump and slump0 in
 [test/berode](../../../test/berode/en/README.md) (covering the toe with the talus of slump blocks makes the bank erosion
 0.004 times that without shielding) and rep35 and rep60 (combined with avalanching); example: param_cohesive_slump.txt in
 [examples/meander](../../../examples/meander/en/README.md).
@@ -1174,7 +1174,7 @@ For a setting that does not meet this, a warning is printed at startup (`WARNING
 them …`; the computation does not change). Rockfall then occurs only at steps that exceed the limit from the start and
 at steps cut faster than avalanching relaxes them. No warning is printed with undercut collapse (`rf_uc` > 0), which also
 starts when the toe is cut, nor with bedrock collapse (`rf_bedrock` = 1), which also occurs at bedrock steps that
-avalanching does not move (developer.md §176.10). Verification: rep35 and rep60 in
+avalanching does not move (developer.md §197.10). Verification: rep35 and rep60 in
 [test/berode](../../../test/berode/en/README.md) (in the bank mode, the steps cut by the flow are removed only by
 avalanching with an angle of repose of 35° and only by rockfall with 60°).
 
@@ -1312,7 +1312,7 @@ length is 1.05 to 1.09 times that of a wall along the axes (automatic mode, pond
 1.16 times (1 times) and 1.11 to 1.31 times (5 times); with a fixed value it is 1.13 to 1.43 times at any depth. A round
 depression widens faster along the diagonals, and a round tower thins faster from the diagonals. Neither another
 weight for the diagonal contact width nor a direction-independent estimate of the wall length removes the difference
-when the ponding is deeper than the cell size (a limit of sharing out per ponded cell; developer.md §176.8). Allow for
+when the ponding is deeper than the cell size (a limit of sharing out per ponded cell; developer.md §197.8). Allow for
 this difference where the ponding gets deeper than the cell size.
 
 $`c_{\rm eq}`$ (`dissol_ceq`, default 100 mg/L as CaCO₃) is the
@@ -1639,8 +1639,8 @@ development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
-| 2026-12-20 | The default way of measuring the free-face height in the window version of rockfall becomes the drop within the disc of radius r_c (default of `rf_iso` 1 → 2; rule 1 of [Rockfall and talus](#rockfall-and-talus-f_rockfall)) | Runs with the window version (`rf_rc` > 0) of rockfall (`f_rockfall`). Before, the drops to the window cells were converted to the distance r_c, and on a convex shoulder that steepens outward a slope descending diagonally read too high (on the plateau with a convex shoulder of test/rockfall, the upper contours of the collapsed plateau lie 0.76–0.97 m further in along the diagonals than along the axes; with the disc they differ by at most 0.16 m with direction). On the window version of the plateau of test/rockfall, the volume moved by rockfall goes from 2358.92 to 2371.45 m³ and the plateau top (z ≥ 9.5 m) from 225 to 221 cells. The neighbour version (`rf_rc` = 0) does not change | `rf_iso = 1` | §176.12 |
-| 2026-12-18 | The default way of measuring the free-face height of rockfall becomes the one independent of the slope aspect (default of `rf_iso` 0 → 1; rule 1 of [Rockfall and talus](#rockfall-and-talus-f_rockfall)) | Runs with rockfall (`f_rockfall`). Before, a slope descending diagonally read √2 times higher, and rockfall stopped on the diagonals at 1/√2 of the slope on the axes (a conical hill collapsed into a square pyramid; on the cones of test/rockfall the final diagonal slope goes from 0.705 to 1.000 times the critical slope). Diagonal edges collapse less (on the standard plateau of test/rockfall the volume moved by rockfall goes from 546.47 to 527.47 m³). Combined with avalanching (`f_repose`), rockfall with H_c at or above tan φ_r·Δx (for the window version, about tan φ_r·r_c or above) hardly occurs any more (before, it occurred on diagonal steps; the slump-block configuration of examples/meander lowered H_c from 1.5 to 1.2 m) | `rf_iso = 0` | §176 |
+| 2026-12-20 | The default way of measuring the free-face height in the window version of rockfall becomes the drop within the disc of radius r_c (default of `rf_iso` 1 → 2; rule 1 of [Rockfall and talus](#rockfall-and-talus-f_rockfall)) | Runs with the window version (`rf_rc` > 0) of rockfall (`f_rockfall`). Before, the drops to the window cells were converted to the distance r_c, and on a convex shoulder that steepens outward a slope descending diagonally read too high (on the plateau with a convex shoulder of test/rockfall, the upper contours of the collapsed plateau lie 0.76–0.97 m further in along the diagonals than along the axes; with the disc they differ by at most 0.16 m with direction). On the window version of the plateau of test/rockfall, the volume moved by rockfall goes from 2358.92 to 2371.45 m³ and the plateau top (z ≥ 9.5 m) from 225 to 221 cells. The neighbour version (`rf_rc` = 0) does not change | `rf_iso = 1` | §197.12 |
+| 2026-12-18 | The default way of measuring the free-face height of rockfall becomes the one independent of the slope aspect (default of `rf_iso` 0 → 1; rule 1 of [Rockfall and talus](#rockfall-and-talus-f_rockfall)) | Runs with rockfall (`f_rockfall`). Before, a slope descending diagonally read √2 times higher, and rockfall stopped on the diagonals at 1/√2 of the slope on the axes (a conical hill collapsed into a square pyramid; on the cones of test/rockfall the final diagonal slope goes from 0.705 to 1.000 times the critical slope). Diagonal edges collapse less (on the standard plateau of test/rockfall the volume moved by rockfall goes from 546.47 to 527.47 m³). Combined with avalanching (`f_repose`), rockfall with H_c at or above tan φ_r·Δx (for the window version, about tan φ_r·r_c or above) hardly occurs any more (before, it occurred on diagonal steps; the slump-block configuration of examples/meander lowered H_c from 1.5 to 1.2 m) | `rf_iso = 0` | §197 |
 | 2026-12-17 | The runoff in the water source `dissol_src = 5` of limestone dissolution (recharge to the rock + runoff on bare rock) is the rain minus the infiltration, as in `dissol_src = 3` (§7) | Runs with `dissol_src = 5`, in cells whose soil is thinner than `dissol_sdsurf` (bare rock). Before, the runoff was the rain minus the recharge to the rock, which overestimated the runoff where the recharge was smaller than the infiltration and underestimated it where it was larger (in configuration J of test/dissol, a dissolved thickness of 5.2e-4 m where it is 4.6e-4 m). Runs with `dissol_src` 1 to 4 do not change | | §86.9 |
 | 2026-12-05 | The erosion depth of dry-slope erosion (`f_splash`) is capped again by the soil depth at the time it is applied (cells whose soil a slope failure or debris flow reduced in the same update; §6) | Runs that combine `f_splash` with `f_debris` (including `f_slide`). Before, erosion could cut below the bedrock surface, leaving cells with negative soil depth and negative groundwater storage (in configuration l of test/splashslide, 31 cells with negative soil depth, the lowest −4.8 mm; now 0. The discharge out of the system goes from 35.72 to 8.22 m³) | | §48.9 |
 | 2026-12-05 | The availability of fines in the ledger of fines in the bed (`f_bedfines`) is $`f = \min(1,\ s_f/\min(L_a, s_d))`$ (the exchange layer is capped at the soil depth; [ledger of fines in the bed in the chapter](geomorph.md#ledger-of-fines-in-the-bed-f_bedfines)) | Runs with `f_bedfines`, in cells whose soil is thinner than the exchange-layer thickness $`L_a`$ (thin soil on a non-erodible base, deposits on soil of depth 0). Before, $`s_f/L_a`$ made the availability for erosion and entrainment smaller than the composition, and fines stayed behind (in the feed run of test/bedfines, the fines deposited on the columns of soil depth 0 reached 3.58 mm even at the outlet column; now 0.8–3.4 μm). Cells whose soil is at least $`L_a`$ do not change | | §84.20 |

@@ -85,7 +85,7 @@ def expected():
         g = Geom(p)
         k = num(p, 'gwbed_k_mmh') / 1000.0 / 3600.0
         lam1 = k * g.sd * (g.l_ax + g.l_diag) / g.A
-        hg_bank = g.cap            # 側方に失った分はそのステップのうちに地表の水から補われる(developer.md §178)
+        hg_bank = g.cap            # 側方に失った分はそのステップのうちに地表の水から補われる(developer.md §198)
         hg_chan = g.cap if k > 0 else 0.0
         s_an = (N_BANK * hg_bank + N_CHAN * hg_chan) / N_ACT
         lg = read_log(rdir)

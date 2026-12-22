@@ -164,7 +164,7 @@ this and the rounding of the digits shown in Log.txt (below).
 24 mm per day × 0.1 = 0.1 mm/h), and $`n_u`$ = 180, so the rain becomes 3, 6 and 9 mm/h at steps 180, 360 and 540 (0 before
 the first update). The rain in 1.5 h is $`10 \times (180 \times 3 + 180 \times 6 + 1 \times 9)/3600`$ = 4.525 mm. A restart
 continues from the save at step $`i_0`$ = 270 (2700 s) and builds the rain at its start at the time of the last update step
-$`m_{i_0}`$ = 180 (30 minutes) (developer.md §7.6), so the rows after the restart are the same as in the continuous run.
+$`m_{i_0}`$ = 180 (30 minutes) (developer.md §7.8), so the rows after the restart are the same as in the continuous run.
 Building it at the restart time $`t_{i_0}`$ would give 4.5 mm/h instead of 3 mm/h in the 89 steps before the next update
 (step 360), and S at 5400 s would be 4.896 mm (a relative difference of 8.2 %).
 
@@ -190,7 +190,7 @@ the same binary values and perform the same operations in the same order, so the
 prtype = 3 the precipitation is computed every step and the frame switch is judged only at the boundaries of $`n`$ steps, so
 `dt_prupdate` has no effect (§88.4). A restart continues the same time axis $`t = t_0 + i\Delta t`$ from the saved step
 number, reads again the frame that contains the current time right after the restart (§7), and with prtype = 1 and 2 builds
-the rain at the time of the last update (§7.6), so the rows after the restart are the same as in the continuous run.
+the rain at the time of the last update (§7.8), so the rows after the restart are the same as in the continuous run.
 
 **Number of interception applications.** With prtype = 3 the precipitation is computed every step, but the map is rebuilt
 only at the steps that switch the frame and at the step right after a restart that reads the current frame again, and
@@ -434,13 +434,13 @@ do not fit.
   not rebuild the map, the rain of p3_ic would drop by a factor of 0.75 at every step within a frame, S at 5400 s would be
   0.275 mm (13.475 mm is correct), and items 2 and 5 would fail. If the frame read again right after a restart got no
   interception, p3_ic would still equal p3_rr, all 5 rows after the restart of p3_ic_restart would differ (S at 5400 s:
-  14.958 mm), and only item 6 would catch it (both values are from runs with the code changed; developer.md §7.5).
+  14.958 mm), and only item 6 would catch it (both values are from runs with the code changed; developer.md §7.7).
 - Holding of the precipitation: the Log.txt of p1_hold and p2_hold has 0 in the rows at 600 and 1200 s (before the first
   update), 0.0083 mm from one step in the row at 1800 s, and S of 4.525 mm at 5400 s. In p1_hold_restart and p2_hold_restart
   the 5 rows of `Log.txt` with $`t > 2700`$ s agree in full with the continuous run (Figure 2 (e)(f)). Building the rain at the
   start of the restart at the restart time would make all 5 rows from 3000 s differ (S at 5400 s of 4.896 mm, a relative
   difference of 8.2 %), and item 6 would fail (a run with code that builds it that way gives the same value; developer.md
-  §7.6).
+  §7.8).
 - End of the series: the Log.txt of p1_end is the same as that of p1_hold up to the row at 60 minutes; from the update at
   60 minutes the rain stays at 6 mm/h (an increase of 1.0 mm between the rows every 600 s), and S at 5400 s is 4.517 mm
   (Figure 2 (e)). Building 0 at the update exactly at the last time would hold S at 1.500 mm in the rows at 60 to 80 minutes
@@ -482,7 +482,7 @@ do not fit.
   rate and the initial loss model (including a save and restart of its state midway) are checked by
   [test/sfzone](../../sfzone/en/README.md) with prtype = 1; the combination of the initial loss with prtype = 3 (including
   restarts just before and at a frame boundary) has only a record of runs by hand that agreed with the continuous run
-  (developer.md §7.5) and is not in the check here. Pr combined with snow and the elevation correction of precipitation
+  (developer.md §7.7) and is not in the check here. Pr combined with snow and the elevation correction of precipitation
   (`f_prec_lapse`), and a restart of rain with the elevation correction (it does not agree with the uninterrupted run when
   the elevation changes; [Suspend and restart](../../../docs/en/users_guide/restart.md#agreement-with-an-uninterrupted-run)),
   are not included either. Precipitation supplied from outside through BMI does not pass the runoff rate by
@@ -545,7 +545,7 @@ Fig.py reads the results of `Run.sh`.
 - [Internal hydraulic structures](../../../docs/en/users_guide/structure.md#output-and-monitoring) — columns of the dam CSV and the discharge ledgers of structures
 - [Suspend and restart](../../../docs/en/users_guide/restart.md#agreement-with-an-uninterrupted-run) — time axis of a restart and agreement with the uninterrupted run
 - developer.md §88 (specification §88.1, relation to `dt_prupdate` §88.4, runoff rate and output Pr §88.5, the last time of a series §88.6), §7 (the current
-  frame is read again on a restart; the check of a restart with interception and of the number of interception applications in §7.5;
-  the rain at the start of a restart built at the time of the last update in §7.6) and §160 (time column; the numeric time columns in §160.5, the conversion of the output window into steps in §160.6)
+  frame is read again on a restart; the check of a restart with interception and of the number of interception applications in §7.7;
+  the rain at the start of a restart built at the time of the last update in §7.8) and §160 (time column; the numeric time columns in §160.5, the conversion of the output window into steps in §160.6)
 - A check of the same unit convention: configurations 3, 3' and 3'' of [test/tide](../../tide/en/README.md) (interval
   `dt_timaplist_c` of the list of tide maps)

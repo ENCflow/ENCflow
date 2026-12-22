@@ -1141,7 +1141,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
 
   ! (2) 浸透同伴の残り: 鉛直の段の浸透は m_wq_infil が側方の段の前に同伴させた。ここでは
   !     側方の段の補充(湛水の下で満ちていたセルが側方流で欠けた分を、同じステップに湛水から
-  !     補う。Green-Ampt のとき。§178.7)が記録した fxg を、同じステップのうちに同伴させる
+  !     補う。Green-Ampt のとき。§198.7)が記録した fxg を、同じステップのうちに同伴させる
   if (s%gw_refill) call infil_transport(wq, p, g, s, acell)
 
   ! (2a) 湧出還元(W3): gwflow_lateral の飽和湧出に同伴して地下プールを

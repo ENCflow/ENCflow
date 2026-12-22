@@ -127,7 +127,7 @@
   !rf_rc = 8.0              ! radius (m) of the window for the free-face height. 0 = step between
                             !   neighbouring cells (dx-dependent) = default. Positive: drop measured
                             !   with the window (how: rf_iso; dx-independent; half to one cliff height)
-  !rf_iso = 0               ! how the free-face height is measured (section 176). 0 = lowest point of a
+  !rf_iso = 0               ! how the free-face height is measured (section 197). 0 = lowest point of a
                             !   square window / step to the neighbour (reads a slope down a diagonal
                             !   sqrt(2) times higher). 1 = the window version takes the largest drop to
                             !   the window cells converted to the distance r_c (a convex shoulder reads
@@ -135,8 +135,8 @@
                             !   height proportional to the edge length (sqrt(2) times on diagonals).
                             !   2 = independent of the slope aspect: the window version takes the largest
                             !   drop to the cells inside the disc of radius r_c and to points on the
-                            !   circle (bilinear interpolation; section 176.11), the adjacent version is
-                            !   the same as 1 = default (section 176.12)
+                            !   circle (bilinear interpolation; section 197.11), the adjacent version is
+                            !   the same as 1 = default (section 197.12)
   !rf_bedrock = 1           ! bedrock collapse: cells with soil sd <= 0 fall too (no supply limit;
                             !   the fallen rock goes to the receiver's sd and talus ht), e.g. limestone
                             !   walls undercut by dissolution. 0 = default

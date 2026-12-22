@@ -13,7 +13,7 @@ for tag in $tags; do
         || { echo "ERROR: param_$tag run failed (see Screen_$tag.log)" >&2; exit 1; }
 done
 # prtype = 3 をフレームの途中(45 min)で保存し、再開する(遮断なしと、固定遮断率の併用)。
-# prtype = 1・2 の時間で増える雨を、降雨の更新(30 min)の境目でない 45 min で保存し、再開する(developer.md §7.6)
+# prtype = 1・2 の時間で増える雨を、降雨の更新(30 min)の境目でない 45 min で保存し、再開する(developer.md §7.8)
 rm -rf save save_ic save_hold1 save_hold2 result_p3_save result_p3_restart result_p3_ic_save result_p3_ic_restart \
     result_p1_hold_save result_p1_hold_restart result_p2_hold_save result_p2_hold_restart
 for tag in p3_save p3_restart p3_ic_save p3_ic_restart p1_hold_save p1_hold_restart p2_hold_save p2_hold_restart; do

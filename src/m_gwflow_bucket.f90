@@ -120,7 +120,7 @@ subroutine gwflow_bucket_calc(gwb, p, g, s, it, dts)
       end if
       if (allocated(s%frofac)) rt = rt * s%frofac(i,j)
       ! 浸透フラックス: 浸透能・表面水量・残容量の最小。残容量は地下の増分で比べる
-      ! (河道幅・家屋の空隙率のセル。§178.6。Green-Ampt と同じ)
+      ! (河道幅・家屋の空隙率のセル。§198.6。Green-Ampt と同じ)
       fx = min(rt * dts, s%h(i,j), gw_room_h(s, i, j, gwb%cap - s%hg(i,j)))
       fx = max(fx, 0.0)
       ! 反対称適用(契約1)と水位の回復(契約2)

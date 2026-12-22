@@ -1,5 +1,5 @@
 #!/bin/bash
-# filldep: MPI 実行 + 検定(窪地充填 f_fill_depres の越流点の水位と排水口の規則。developer.md §179)
+# filldep: MPI 実行 + 検定(窪地充填 f_fill_depres の越流点の水位と排水口の規則。developer.md §199)
 #   ./Run_MPI.sh [N](既定 2。river は 9 行なので、1 ランク 2 行以上の制約から N <= 4)
 # Run.sh と同じ 7 本を N ランクで回し、同じ判定(Check_filldep.py)を行う。充填は初期化で全ランクが全域の窓で
 # 同じ計算をする(帯に分けない)ので、結果はランク数によらない。N が 1 でなければ、全部の構成を同じ実行

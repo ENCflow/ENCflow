@@ -391,7 +391,7 @@ python3 Fig.py    # figs/ の図(python3 Fig.py en で en/figs/ に英語版)
 - [docs/glacier_plan.md](../../docs/glacier_plan.md) — 設計と §7 の既知の妥協
 - [中断と再開](../../docs/users_guide/restart.md) — 「中断なしランとの一致」と、降水の標高倍率の例外(構成 8)
 - developer.md §45(氷河モジュール。§45.1 SIA の拡散係数、§45.2 雪崩の D∞、§45.3 侵食の結合長、§45.4 gl_lc の既定値)、§65
-  (snow・glacier の既定値)、§99(SIA と溶岩流の 8 近傍の 9 点)、§7.6・§7.7(再開の初めの降水と、構成 8 の再開の往復)
+  (snow・glacier の既定値)、§99(SIA と溶岩流の 8 近傍の 9 点)、§7.8・§7.9(再開の初めの降水と、構成 8 の再開の往復)
 - [test/lava](../lava/README.md) — 同じ 8 近傍の部品を使う溶岩流の検定
 - [examples/glacier_valley](../../examples/glacier_valley/README.md) — 谷氷河の例題
 

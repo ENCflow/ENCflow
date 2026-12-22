@@ -1137,7 +1137,7 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, dw, bd, ou, ierror)
   call m_state_updatetime(s, p, s%it0)    ! 時刻情報を初期化
   ! 初期降水分布を作成。降水は dt_prupdate ごとに作り、次の更新まで同じ値を持つ(prtype = 1・2)。
   ! 再開の時刻が更新の境目でなければ、中断なしランがいま持っている値(最後の更新の時刻で作った値)を
-  ! その時刻で作り直す(降水は保存しない。§7.6)。prtype = 3 は idt_prupdate = 1 なので it_pr = it0。
+  ! その時刻で作り直す(降水は保存しない。§7.8)。prtype = 3 は idt_prupdate = 1 なので it_pr = it0。
   ! 標高勾配 f_prec_lapse の係数は、いまの z(氷河があれば z + hi)で掛かる
   it_pr = s%it0 - mod(s%it0, pr%idt_prupdate)
   if (it_pr /= s%it0) call m_state_updatetime(s, p, it_pr)

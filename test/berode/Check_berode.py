@@ -17,7 +17,7 @@
 #         RATIO_COVER 未満(崖錐 ht >= h_cover の脚部では河岸面に掃流力が届かない)
 #     (8) 搬出: 終端の崖錐の総量 Σht·ΔxΔy が崩落の台帳「rockfall moved」(かさ)より小さい
 #         (掃流砂が崖錐を運び去った分)かつ > 0
-#     (9) 安息角崩落と組むときの起動時の注意(§176.10。slump + f_repose):
+#     (9) 安息角崩落と組むときの起動時の注意(§197.10。slump + f_repose):
 #         (9a) 注意(「rockfall hardly occurs」)は rep35・rep35_t10(隣接版、tan 35°·Δx = 0.70 m ≤ H_c)・
 #              repwin32(窓版、φ_r = 32° ≤ rf_phi = 35°)・repwin40(窓版、tan 40°·r_c = 0.84 m ≤ H_c)で
 #              1 行ずつ(rank 0 だけが出す)、ほかの実行(rep60・rep60_t10・repwin40r3 と (1)〜(8) の実行)で 0 行
@@ -27,7 +27,7 @@
 #              との段差の tan 35°·d_k からの超過は TOL_REP 未満(安息角崩落が段差を保つ = 注意の前提)
 #         (9c) rep60(tan 60°·Δx = 1.73 m > H_c、注意なし)では、10 s から 60 s に崩落が VMIN_REP より多く
 #              崩し(流れが作る段差で崩落が続く)、安息角崩落の台帳は rep60_t10 と同じ
-#         VMIN_REP は、始めの段の緩和の残り(水のない対照で 10 s の後に 1e-4 m3 未満。developer.md §176.10)と
+#         VMIN_REP は、始めの段の緩和の残り(水のない対照で 10 s の後に 1e-4 m3 未満。developer.md §197.10)と
 #         分ける下限。台帳のエッジ更新の数は、超過がごく小さい辺も数えるので体積で比べる
 #   使い方: Check_berode.py(カレントの save_kb1, save_kb2, …, result_slump*, Screen.log を読む)
 import sys, struct, os, math
@@ -150,7 +150,7 @@ g8 = 0.0 < httot < vrock["slump"]
 print("(8) 搬出: 終端の崖錐 %.3f m3 < 崩落の台帳 %.3f m3 (bulk) : %s" % (httot, vrock["slump"], "PASS" if g8 else "FAIL"))
 ok = ok and g7 and g8
 
-# (9) 安息角崩落と組むときの起動時の注意(developer.md §176.10)。注意は rank 0 だけが出すので
+# (9) 安息角崩落と組むときの起動時の注意(developer.md §197.10)。注意は rank 0 だけが出すので
 #     MPI でも 1 実行に 1 行。台帳の行はランクごとなので、行の組(体積の文字列・更新の数)を並べ替えて比べる
 WARN_TAGS = ("rep35", "rep35_t10", "repwin32", "repwin40")
 ALL_TAGS = ("kb1", "kb2", "fix0", "fix1", "slump", "slump0", "rep35", "rep35_t10", "rep60", "rep60_t10",

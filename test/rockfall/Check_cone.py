@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-# rockfall の円錐の検定(rf_iso。developer.md §176)
+# rockfall の円錐の検定(rf_iso。developer.md §197)
 #   save の state.dat から終端の z を、zcone.txt(make_init.py --cone)から初期の z0 を読み、
 #     (1) 土砂体積保存: |Σ(z − z0)| < TOL_SUM
 #     (2) 斜面の勾配: 頂の高さ z_top から L1 = 6 m と L2 = 14 m 下の等高線の半径 r1, r2 を、頂のセルの
 #         中心からの半直線(軸方向 4 本・対角方向 4 本)に沿う双一次補間で求め、勾配 s = (L2 − L1)/(r2 − r1)
 #         とする。軸方向の平均 s_ax と対角方向の平均 s_dg を、限界の勾配 S_C = H_c/r_c(隣接版 r_c = 0 では
 #         H_c/Δx)と比べる:
-#         iso=1・2: |s_ax/S_C − 1| <= TOL_S かつ |s_dg/S_C − 1| <= TOL_S(向きによらない。2 は円板。§176.11)
+#         iso=1・2: |s_ax/S_C − 1| <= TOL_S かつ |s_dg/S_C − 1| <= TOL_S(向きによらない。2 は円板。§197.11)
 #         iso=0: |s_dg/(S_C/√2) − 1| <= TOL_S(正方形の窓・隣接セルの段差は、対角方向に下る斜面の自由面の
 #                高さを √2 倍に測るので、対角方向は S_C/√2 で止まる)かつ s_ax/s_dg >= RATIO_MIN
 #                (向きによる偏り。平面の斜面なら √2。円錐では、対角方向で崩れ始めたセルが軸方向のエッジでも

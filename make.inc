@@ -96,7 +96,7 @@ OPT	= strict
 #     起こしうる演算をコンパイラが分岐の前やベクトルの使わないレーンで
 #     実行してよいことになるので、分岐の中の割り算でも止まることがある
 #     (gfortran 14.2 の test/stg(§167.1)と、13.3 の非静水圧の Jacobi と
-#     底面勾配項の組(§69.12)で実際に止まった)
+#     底面勾配項の組(§69.13)で実際に止まった)
 FC	= gfortran
 FC_MPI	= mpifort
 R8	= -fdefault-real-8 -fdefault-double-8

@@ -263,7 +263,7 @@ the axes (towers 1–4) and 1.09 to 1.14 times (small hills 5 and 6). The cause 
 rockfall (which is independent of the slope aspect) but a positive feedback in the foot pits. The water
 that the flow in 8 directions brings from a tower to its feet differs by about ±10 % between the axis
 side and the diagonal side, and a bottomless foot pit dissolves deeper where more water arrives and
-then gathers even more water, so the difference grows into grooves (developer.md §176.4). Lowering the
+then gathers even more water, so the difference grows into grooves (developer.md §197.4). Lowering the
 threshold depth of movement `dd` from 1 mm to 1e-5 m slows the growth of the bias in a single test tower
 (1.25–1.29 → 1.05–1.07 at 164 kyr), but by 1 Myr the bias is back to the same level or more (1.22–1.28 →
 1.29–1.33) and the run takes 1.4 times longer, so this example keeps 1 mm. In the base-level

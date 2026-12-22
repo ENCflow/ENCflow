@@ -8,9 +8,9 @@
 #          (zinit_sea.txt / sw_sea.txt)。海へ落ちた分は系外へ出る(台帳 vsea)
 #   --sdzero: 土層厚 0 の地図 sd_zero.txt(基岩版 rf_bedrock = 1。一様値 sd0 = 0 は
 #          list_geoinfo が受け付けないのでファイルで与える)
-#   --cone: 円錐の検定(rf_iso。§176)の zcone.txt: CONE_N × CONE_N セル(Δx = CONE_DX)の平地の上の
+#   --cone: 円錐の検定(rf_iso。§197)の zcone.txt: CONE_N × CONE_N セル(Δx = CONE_DX)の平地の上の
 #          円錐(高さ CONE_H、勾配 CONE_S = 63°。頂は中央のセルの中心)。限界の勾配より急なので崩れる
-#   --shoulder: 曲がった断面の台地の検定(rf_iso = 2。§176.11)の zshoulder.txt: CONE_N × CONE_N セルの平地の上の
+#   --shoulder: 曲がった断面の台地の検定(rf_iso = 2。§197.11)の zshoulder.txt: CONE_N × CONE_N セルの平地の上の
 #          軸対称の台地(中心は中央のセルの中心)。半径 SH_R1 まで高さ SH_ZT の平らな頂、SH_R2 まで凸の肩(放物線で
 #          SH_DZ 下がり、勾配は 0 から 2 SH_DZ/(SH_R2 − SH_R1) = 1 へ)、その先は勾配 SH_SC(68°)の崖で平地まで
 import math

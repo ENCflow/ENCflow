@@ -150,7 +150,7 @@ e_e = \min\left(H_w - H_c,\ d_e - L_e\tan\phi\right)
 ```
 
 **向きによらない測り方(`rf_iso` = 1)。** 窓版は、半幅 $`n = \lceil r_c/\min(\Delta x, \Delta y)\rceil`$ の窓の
-セル m ごとの落差に、距離 $`r_c`$ に換算する重みを掛けて最大を取ります(developer.md §176)。勾配 S の平面の斜面が
+セル m ごとの落差に、距離 $`r_c`$ に換算する重みを掛けて最大を取ります(developer.md §197)。勾配 S の平面の斜面が
 向き θ(x 軸から測る)に下るとき、崩落が止まる勾配 $`S_{\rm crit}`$ は次のとおりです。
 
 ```math
@@ -184,7 +184,7 @@ S_{\rm crit}(\theta) = \frac{S_C}{\lvert\cos\theta\rvert + \lvert\sin\theta\rver
 
 **円板の測り方(`rf_iso` = 2。既定)。** 窓版は、半径 $`r_c`$ の円板の中の最大の落差を自由面の高さとします。円板の中のセル
 ($`d_m \le r_c`$)の落差と、半径 $`r_c`$ の円の上に等間隔に並べた $`N_p`$ 点の落差(点の高さ $`\hat z`$ は周りの 4 セルの
-双一次補間)の最大です(developer.md §176.11)。
+双一次補間)の最大です(developer.md §197.11)。
 
 ```math
 H_w = \max\left(\max_{d_m \le r_c}\,(z_c - z_m),\ \max_k\,\bigl(z_c - \hat z(\mathbf{x}_c + r_c\,\mathbf{e}_k)\bigr)\right),
@@ -463,7 +463,7 @@ reference との比較(回帰)はありません。./Run.sh は 15 回の検定�
   近いことなど)と、従来の測り方の軸方向の勾配($`S_C`$ より 5〜7 % 低い)も判定しません。
 - 円錐の形は平地の上の 1 つ、格子は Δx = Δy = 1 m、$`r_c`$/Δx は 1 と 1.4 だけです。$`r_c`$ が Δx より小さい場合(段差の
   限界が $`H_c\,\Delta x/r_c`$ になる)、Δx ≠ Δy の格子、支え方式・張り出し版・海セル版・基岩版との組み合わせは
-  扱いません。窓の大きい円錐(Run.sh に入れていない計算。developer.md §176.11)では、終端の勾配(図 5(g) と同じ 13 の
+  扱いません。窓の大きい円錐(Run.sh に入れていない計算。developer.md §197.11)では、終端の勾配(図 5(g) と同じ 13 の
   向き)が $`S_C`$ の、$`r_c`$ = 3 m で `rf_iso` = 1 が 0.948〜1.028 倍、`rf_iso` = 2 が 0.959〜1.044 倍(どちらも軸方向が
   急)、$`r_c`$ = 8 m で `rf_iso` = 1 が 0.938〜1.000 倍、`rf_iso` = 2 が 0.986〜1.000 倍です。円板の $`r_c`$ = 1.4 m は
   0.980〜1.002 倍です。
@@ -505,8 +505,8 @@ python3 Fig.py    # figs/setup.webp・setup_cone.svg・setup_shoulder.svg・rock
 - ユーザーガイド: [崩落と崖錐](../../docs/users_guide/geomorph.md#崩落と崖錐f_rockfall)(パラメータと規則)、
   [その解説](../../docs/users_guide/sediment.md#崩落と崖錐f_rockfall)(規則 1〜5 の詳しい説明)、
   [石灰岩の溶食](../../docs/users_guide/geomorph.md#石灰岩の溶食f_dissol)(崖錐が先に溶ける規則)
-- developer.md §48.7(崩落と崖錐の設計・試行・検証の記録)、§176(自由面の高さを向きによらず測る `rf_iso`。円板の測り方と
-  曲がった断面の台地は §176.11、既定を円板にしたのは §176.12)、§86.7(崖錐の溶食)、§84.4(安息角崩落。同じ数値形)
+- developer.md §48.7(崩落と崖錐の設計・試行・検証の記録)、§197(自由面の高さを向きによらず測る `rf_iso`。円板の測り方と
+  曲がった断面の台地は §197.11、既定を円板にしたのは §197.12)、§86.7(崖錐の溶食)、§84.4(安息角崩落。同じ数値形)
 - [test/repose](../repose/README.md)(安息角崩落)、[test/bedmix](../bedmix/README.md)(同じ台地の混合粒径の崩落)、
   [test/dissol](../dissol/README.md)(石灰岩の溶食)
 - 動く実例: [examples/mesa](../../examples/mesa/README.md)(キャップロックの崖の後退と崖錐。窓版・支え方式・張り出し)、

@@ -311,9 +311,9 @@
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "4ea0559f037bed9b8d35a1be375592231ee9ff09d68e3f38b30f56079c50e686",
-      "target_sha256": "a2ec4fcd648150e29ea7a05acfe951c82af82e3b509a0c9ccba2b9e87447fe87",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "cedd30c66b1c53f7ec6d017a4aee4f38ba38c64d88190d640fc66ae540f50018",
+      "target_sha256": "984dc35eb83fbec55a304b9728f3f42eeaed2469034cc63a79d9ba0d147fc667",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -365,11 +365,11 @@
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "af2cd746615a11ba7763803f0aa1258da967714389f03c8ec1e35451831e7f4c",
-      "target_sha256": "537139a3a289f170324be510f778bbc9aa2d4ef47234ee86558b36c8cd81585e",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "53f3664b319af3e8f2d2ebde1bbf1524e95262c4fae2a6f7b9121bdbf4969b09",
+      "target_sha256": "6627da157ffcaadec51280c420e63593195ee93476ef53ec7ae4c6c5b5c09cb3",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/hydraulics.md",
@@ -383,11 +383,11 @@
     {
       "source": "docs/users_guide/initial.md",
       "target": "docs/en/users_guide/initial.md",
-      "source_sha256": "18db54a423b563c799342da9ed9bfc55d68137b4c5fad020fd590a617e7c7d2c",
-      "target_sha256": "42edd21a51abb5912f55601f76d2455091dda82b6a74002708ef14435f12b394",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "d6d0a46c1680f9269d84882695bd175c9622f9a243d8f3b0a5eef12cbdaa69aa",
+      "target_sha256": "9a56574a5b5c101c2106b358cc039d9457b5e531191fd78e5d57ece31a01f299",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/io.md",
@@ -527,11 +527,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "832e102f28c14804aef00663dbb3162397d6c2a4d0211a9157e96d16a8225db0",
-      "target_sha256": "94eb5ca37e0d51bd260ef4c8d98e1ae754e86e3244cdc8790ed57095610890c4",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "6c08d9cf92df7a7cf3942bcc1b85d3f404dcc235fc86294361f26accf02dedc7",
+      "target_sha256": "5b2e313f8947ed0e3710fd2194d127372c74d5b90731c6a369efaae2252ab58c",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -761,11 +761,11 @@
     {
       "source": "examples/List_samples/list_geomorph.txt",
       "target": "examples/List_samples/en/list_geomorph.txt",
-      "source_sha256": "4a56676b6d359ac97fc7ebfbf4289fb6efb096db5b5d974f550300c6b9e7f281",
-      "target_sha256": "752bfff343efc67a4d1707a99b1f52780d533aa7ac87c8497fd9a28053ae800a",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "93d1871ed1f97047f35d65a05187c4e68b1fb97a290110f32086b86cc0192942",
+      "target_sha256": "50fb3e92b21b0709919043bf63fc2f9b37d68ffaf4aaa0901d4215f9e2d93e5f",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "examples/List_samples/list_glacier.txt",
@@ -3245,11 +3245,11 @@
     {
       "source": "examples/meander/README.md",
       "target": "examples/meander/en/README.md",
-      "source_sha256": "8a0237fecedab06c8dca1ea49648422d3fb5e40058af7b60da5bcb634f230fcd",
-      "target_sha256": "fef9796837b1b345d8bc2ab32b60a1427330da129e971c3d1c1631e60f02d226",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "bfe24fd2f7198a41db1ed6fc3683f2116e760caa416eb3db6a6669af6bb58ccb",
+      "target_sha256": "46c490fb1347326e2495ec1dd2d2b86ec965a87b49c7cf91ac64c3267f59d41c",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "examples/meander/figs/feed.png",
@@ -3371,11 +3371,11 @@
     {
       "source": "examples/mesa/README.md",
       "target": "examples/mesa/en/README.md",
-      "source_sha256": "1b868166ed070d358ee66228ba7358bbf7808f74d6184448c4213f9e69291ef0",
+      "source_sha256": "0d652b9ce8e80578e0a0754b42f1b7ac5ca66a9fec39fb173713cd538a2eb38a",
       "target_sha256": "a118e7036d7b8cb16e2843151552860c9fd2fc59a0dbf688082dc693a866b6c0",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "examples/mesa/figs/maps.png",
@@ -4685,11 +4685,11 @@
     {
       "source": "examples/tower_karst/README.md",
       "target": "examples/tower_karst/en/README.md",
-      "source_sha256": "84482dfe2c26bfc8fa61af387eeba0893953114556f9c26f5e3e242d07aa4a1b",
-      "target_sha256": "fc5007d03a6252ed09dd0eb6c8f9df0ec67d9ab930a1f3a03173ebabf8237b52",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "90ace15941231b14a6666988f7c3b8cc35c3605286cad396f6891eb647838ec8",
+      "target_sha256": "6a6e4ead3aeb6e91e50558b1a9df06a725bf5d70d68dfca001516a4cc62752b7",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "examples/tower_karst/figs/hydrograph.png",
@@ -5171,11 +5171,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "7f88d52a190f4c5d9c110f067e18bae96e461e7b8f6e756c9f3938c2766ff2a5",
-      "target_sha256": "9697095feb896bd4ccf218f661f945c47d9ff139ea79623f9c120e07ad33eb47",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "95a1133f1dda152dbd2b8266f9005a4a74c1c0dd909982b16a6d3279cf9ab5f4",
+      "target_sha256": "899b756865cc3841ad12c7854c6b6c01d84558bdac1de3a6ff675f42032b4892",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/avalanche/README.md",
@@ -5513,11 +5513,11 @@
     {
       "source": "test/berode/README.md",
       "target": "test/berode/en/README.md",
-      "source_sha256": "7f757cb68cf4be5dc8877b41cfdd20f341c566f3071f8a00acb507692827c204",
-      "target_sha256": "2174e3a1ca7dc0dc5fdbc5719d8cbb8205632097a7d61444249d2ade371badef",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "e5c4dee45d271566edbae573d6b800950cc5097dd750e7d4aa0f654372d0897d",
+      "target_sha256": "87cc695eea5be62b9c6a8799e5a6d6e56575e16aa5f4ed93009436a658e2cedc",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/berode/figs/repose.svg",
@@ -6521,11 +6521,11 @@
     {
       "source": "test/filldep/README.md",
       "target": "test/filldep/en/README.md",
-      "source_sha256": "e167d655b4690c581b55cabec52b338679021fef02099fcd7bd792c8eb3188c5",
-      "target_sha256": "64cd5da90e1aaf5189453d1efe864a47bd579ca5f8f7f96638c6cb586b62bf1a",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "0bb8b4e365900fdbde087112c80394ffb86c50f9b7bdd67251d783af959d6625",
+      "target_sha256": "cd93bf8458e391b2c23b01e3dc318f99ffb50643e720a1cfd5df35ed68d863d5",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/filldep/figs/basin.webp",
@@ -6773,11 +6773,11 @@
     {
       "source": "test/glacier/README.md",
       "target": "test/glacier/en/README.md",
-      "source_sha256": "6b0e20ab06fdab5107f5ba2c6aede3f41b0cb924c22a5f866b7f96f7ef5c6dff",
-      "target_sha256": "b9f669c678d28f4bba01bf689d7c2c6a3715a1715bc6266c7fbd3836fe0b410e",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "dff160b869354bba2f2d4b0970098b5639001115647b406f300f8a3b21118ec5",
+      "target_sha256": "03152961e023a72bf11735a3301e5ce2002dff730459cf7ea5d898290f57de1f",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/glacier/figs/avalanche.webp",
@@ -7088,11 +7088,11 @@
     {
       "source": "test/gwseep/README.md",
       "target": "test/gwseep/en/README.md",
-      "source_sha256": "0e8fa38debe527a722960572151c12ed00b73127c558cc5c8bc9dd74a10c89ee",
-      "target_sha256": "68c46c018c56033ecbe5c2057499590a52cb157f3d31fb2e3dd10b0ff0ebe400",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "f4482c7b1e08cc13f1a5d92a701fb62a429bd6b8eff349f381760f5297900733",
+      "target_sha256": "b5651fac90d74d95b6d6501098c81184fc5077fdde6f0ec4bab1146e9a0f3168",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/gwseep/figs/gwseep.webp",
@@ -7916,11 +7916,11 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "5a991f25e07f4633421e79e2b7a03f5128ff589a1601d516ccc2f1b38002b5e1",
-      "target_sha256": "d0a8883b29b429fbee936f943f4bb032be177f07369cedc97f350c7e0023e892",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "4522f30869d28a8f1fba7d2ec5cac7dbc75a69c3a83826528ba5409866018fc7",
+      "target_sha256": "4a4440d56b912680baf7a42b541178049c0b0509ec0a1e5d4ce8e11ced6bc58f",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/prmap/figs/result.webp",
@@ -8069,11 +8069,11 @@
     {
       "source": "test/rockfall/README.md",
       "target": "test/rockfall/en/README.md",
-      "source_sha256": "6a33e5f50e19793e87984d31032efc8cfcc63683bc061691febd7bba0fa5e777",
-      "target_sha256": "566379462226a361cec1d503943da96de040b0e917e263a205dcf6719c5b6db7",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "fc7a9e81092c310bde436120e3d10e9318df35bfbceb056e6c6630a2420a0cba",
+      "target_sha256": "684ef7f435e0133a7175ac3ca89c6b7f3065d38c51502d98a5d3356a250c9906",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/rockfall/figs/cone.svg",
@@ -8330,11 +8330,11 @@
     {
       "source": "test/sfzone/README.md",
       "target": "test/sfzone/en/README.md",
-      "source_sha256": "6818e42a47f224af842810dca17d0c5522f2e536e3c7741f2503da09357e70ad",
-      "target_sha256": "fcc8adc000223e1f1928b5171b0ef5468da4642ca62ab0822608c7b29bd8c981",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "4600a9a12fbf822ab37de9f925c3b1851b5eafe9a8701dab346d1cd96451a2de",
+      "target_sha256": "e45eb895e5cf38cb658f4ed5e284a7debc05a1047ac003fdbbe05078b7357d0e",
+      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/sfzone/figs/result.webp",

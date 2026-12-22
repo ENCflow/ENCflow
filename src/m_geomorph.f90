@@ -215,8 +215,8 @@ module m_geomorph
     integer :: npass = 0             ! 自由面の高さの窓の半径(セル。0 = 隣接セル間の段差)
     real, allocatable :: zmin(:,:)   ! 窓内の最低標高(帯±ハロ。npass > 0 のみ)
     real, allocatable :: zt(:,:)     ! 同、作業面(帯)
-    logical :: iso = .false.         ! 自由面の高さを斜面の向きによらず測る(rf_iso >= 1。§176)
-    logical :: circ = .false.        ! 窓版の落差を半径 r_c の円板の中で測る(rf_iso = 2。§176.11)
+    logical :: iso = .false.         ! 自由面の高さを斜面の向きによらず測る(rf_iso >= 1。§197)
+    logical :: circ = .false.        ! 窓版の落差を半径 r_c の円板の中で測る(rf_iso = 2。§197.11)
     real :: wd(1:4) = 1.0            ! k=1..4 のエッジの限界高さの倍率(iso: dist/min(Δx,Δy)。従来 1)
     real, allocatable :: wtab(:,:)   ! 等方の窓の重み min(1, r_c/d)(列のずれ −n:n、行のずれ 0:n。
                                      ! iso の窓版のみ)

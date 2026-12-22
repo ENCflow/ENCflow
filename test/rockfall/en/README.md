@@ -172,7 +172,7 @@ e_e = \min\left(H_w - H_c,\ d_e - L_e\tan\phi\right)
 
 **Isotropic measure (`rf_iso` = 1).** The window version weights the drop to each cell m of a window of
 half-width $`n = \lceil r_c/\min(\Delta x, \Delta y)\rceil`$ to convert it to the distance $`r_c`$, and takes the maximum
-(developer.md §176). When a planar slope of gradient S goes down in the direction θ (measured from the x axis), rockfall
+(developer.md §197). When a planar slope of gradient S goes down in the direction θ (measured from the x axis), rockfall
 stops at the slope $`S_{\rm crit}`$ below.
 
 ```math
@@ -210,7 +210,7 @@ talus at the slope 0.70 at its foot.
 **Disc measure (`rf_iso` = 2, the default).** The window version takes as the height of the free face the largest drop within the
 disc of radius $`r_c`$: the largest of the drops to the cells within the disc ($`d_m \le r_c`$) and the drops to
 $`N_p`$ points equally spaced on the circle of radius $`r_c`$ (the height $`\hat z`$ of a point is the bilinear
-interpolation of the 4 cells around it) (developer.md §176.11).
+interpolation of the 4 cells around it) (developer.md §197.11).
 
 ```math
 H_w = \max\left(\max_{d_m \le r_c}\,(z_c - z_m),\ \max_k\,\bigl(z_c - \hat z(\mathbf{x}_c + r_c\,\mathbf{e}_k)\bigr)\right),
@@ -539,7 +539,7 @@ directions symmetric to θ). The grey band is the tolerance for `rf_iso` = 2, th
   $`S_C`$).
 - There is one cone on a plain, the grid is Δx = Δy = 1 m, and $`r_c`$/Δx is 1 or 1.4 only. $`r_c`$ smaller than Δx
   (where the step limit becomes $`H_c\,\Delta x/r_c`$), grids with Δx ≠ Δy, and combinations with the support, undercut,
-  sea and bedrock versions are not covered. In cones with larger windows (runs not in Run.sh; developer.md §176.11), the
+  sea and bedrock versions are not covered. In cones with larger windows (runs not in Run.sh; developer.md §197.11), the
   final slope (in the same 13 directions as Figure 5(g)) is 0.948–1.028 times $`S_C`$ with `rf_iso` = 1 and 0.959–1.044
   times with `rf_iso` = 2 at $`r_c`$ = 3 m (both steeper along the axes), and 0.938–1.000 times with `rf_iso` = 1 and
   0.986–1.000 times with `rf_iso` = 2 at $`r_c`$ = 8 m. The disc at $`r_c`$ = 1.4 m gives 0.980–1.002 times.
@@ -583,9 +583,9 @@ dissolution) with the serial copies by `cmp`. Fig.py reads the initial terrain, 
   and rules), [its explanation](../../../docs/en/users_guide/sediment.md#rockfall-and-talus-f_rockfall) (rules 1–5 in
   detail), [Limestone dissolution](../../../docs/en/users_guide/geomorph.md#limestone-dissolution-f_dissol) (talus
   dissolves first)
-- developer.md §48.7 (design, trials and verification of rockfall and talus), §176 (`rf_iso`, measuring the height of
-  the free face independently of direction; the disc measure and the plateau with a curved section in §176.11, and the switch of the default to the disc
-  in §176.12), §86.7 (talus dissolution), §84.4 (angle-of-repose collapse, same numerical
+- developer.md §48.7 (design, trials and verification of rockfall and talus), §197 (`rf_iso`, measuring the height of
+  the free face independently of direction; the disc measure and the plateau with a curved section in §197.11, and the switch of the default to the disc
+  in §197.12), §86.7 (talus dissolution), §84.4 (angle-of-repose collapse, same numerical
   form) (in Japanese)
 - [test/repose](../../repose/en/README.md) (angle-of-repose collapse), [test/bedmix](../../bedmix/en/README.md) (rockfall
   with mixed grain sizes on the same plateau), [test/dissol](../../dissol/en/README.md) (limestone dissolution)

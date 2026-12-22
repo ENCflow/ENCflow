@@ -154,7 +154,7 @@ second is a guide: it can be off by up to 8 % because the window measures drops 
 ```
 
 When a setting does not meet this, a warning is printed at startup (`WARNING: geomorph: … rockfall hardly occurs on
-them …`; printed by rank 0 only; the computation does not change; developer.md §176.10). No warning is printed with
+them …`; printed by rank 0 only; the computation does not change; developer.md §197.10). No warning is printed with
 undercut collapse (`rf_uc` > 0), which also starts when the toe is cut, nor with bedrock collapse (`rf_bedrock` = 1),
 which also occurs at bedrock steps that avalanching does not move. Steps that exceed the limits from the start (the
 2 m banks of this test) are relaxed by both avalanching and rockfall. In rep35 ($`\tan 35^\circ \cdot \Delta x`$ = 0.70 m ≤ H_c),
@@ -281,7 +281,7 @@ A_{\mathrm{rep60}}(60\ \mathrm{s}) = A_{\mathrm{rep60}}(10\ \mathrm{s})
 ```
 
 The 0.01 m³ is a lower bound that separates these volumes from the rest of the relaxation of the initial steps (in a
-control run without water, both rockfall and avalanching move less than 1e-4 m³ after 10 s; developer.md §176.10). The
+control run without water, both rockfall and avalanching move less than 1e-4 m³ after 10 s; developer.md §197.10). The
 number of edge-updates in the ledgers also counts edges with a tiny excess, so the volumes are compared.
 
 There is no comparison with a reference.
@@ -373,7 +373,7 @@ by the flow are removed only by avalanching in rep35 and only by rockfall in rep
   bank mode; for the window version it checks only whether the startup warning is printed. It does not check that hardly
   any rockfall occurs in the window version, settings near the boundary of the condition (critical slopes close to
   tan φ_r), or cases where the flow cuts steps faster than avalanching relaxes them. That the volumes moved after 10 s
-  are due to the flow was checked by control runs without water (developer.md §176.10); the test only separates them by
+  are due to the flow was checked by control runs without water (developer.md §197.10); the test only separates them by
   the lower bound of 0.01 m³.
 - The collapse by the angle of repose (`f_repose`) is checked by [test/repose](../../repose/en/README.md), and blocking of
   bed load at bank faces by [test/bankface](../../bankface/en/README.md).
@@ -411,7 +411,7 @@ warning lines of `Screen.log`. Each rank prints its own ledger lines, so under M
 - [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — the parameters `f_berode`, `berode_kb`,
   `berode_tausc`, `berode_m`, `berode_hcover`, `fix_ctau_bank`, `rf_bank`
 - developer.md §84.4 (bank erosion and collapse by the angle of repose), §84.13 (bank coefficient of fixation), §84.17
-  (slump blocks), §84.2 (blocking at bank faces), §176.10 (startup warning when combined with avalanching)
+  (slump blocks), §84.2 (blocking at bank faces), §197.10 (startup warning when combined with avalanching)
 - docs/meander_plan.md §3.3 and §3.3b (design study of bank erosion and slump blocks; Japanese)
 - [test/bankface](../../bankface/en/README.md), [test/repose](../../repose/en/README.md),
   [test/fixation](../../fixation/en/README.md), [test/bendsed](../../bendsed/en/README.md)

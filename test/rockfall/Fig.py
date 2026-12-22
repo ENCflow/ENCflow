@@ -8,8 +8,8 @@
 事前に ./Run.sh を実行しておく。配置図は make_init.py の定数と zinit.txt・zcone.txt から、結果図は各構成の
 result*/Z9998.txt(地盤高)と Ht9998.txt(崖錐の厚さ。どちらも印字 4 桁)の中央の行(j = 21)を描く。
 海へ出た体積は Screen_sea.log の台帳から読む。崖錐の溶食は result_talus0 → result_talus1 の Ht を
-Check_talus.py と同じ式と比べる。円錐(rf_iso。§176)は save_cone*/state.dat の終端の z を
-Check_cone.py の load_z で読み、斜面の勾配を同じ slope で測る。曲がった断面の台地(§176.11)は
+Check_talus.py と同じ式と比べる。円錐(rf_iso。§197)は save_cone*/state.dat の終端の z を
+Check_cone.py の load_z で読み、斜面の勾配を同じ slope で測る。曲がった断面の台地(§197.11)は
 save_shoulder*/state.dat の終端の z を読み、等高線の半径を Check_cone.py の radius(Check_shoulder.py と同じ)で測る。
 """
 import math
@@ -254,7 +254,7 @@ CONES = (('cone', 1.0, 1.0, 1, T('等方の窓 $r_c$ = 1 m', 'isotropic window, 
 
 
 def iso_h(theta, rc, dx):
-    """勾配 1 の平面の斜面(theta (deg) の向きに下る)で、等方の窓(§176.2)が測る自由面の高さ H_w/r_c。
+    """勾配 1 の平面の斜面(theta (deg) の向きに下る)で、等方の窓(§197.2)が測る自由面の高さ H_w/r_c。
     窓の半幅は n = ⌈r_c/Δx⌉。限界の勾配は S_C/iso_h(隣接版は r_c = Δx の窓と同じ)。"""
     t = np.radians(theta)
     n = max(1, math.ceil(rc / dx - 1.0e-6))
@@ -268,7 +268,7 @@ def iso_h(theta, rc, dx):
 
 
 def disc_h(theta, rc, dx):
-    """同じ平面の斜面で、円板の測り方(rf_iso = 2。§176.11)が測る H_w/r_c。半径 r_c の円板の中のセルの落差と、
+    """同じ平面の斜面で、円板の測り方(rf_iso = 2。§197.11)が測る H_w/r_c。半径 r_c の円板の中のセルの落差と、
     円の上の N = 8 max(4, n) 点の落差(双一次補間は平面では厳密)の最大。"""
     t = np.radians(theta)
     n = max(1, math.ceil(rc / dx - 1.0e-6))

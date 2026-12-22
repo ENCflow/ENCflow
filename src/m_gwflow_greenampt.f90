@@ -130,7 +130,7 @@ subroutine gwflow_greenampt_init(ga, p, g, s)
     call read_map_scatter(p, g, fn_gw_psif, ga%psif, "gw_psif")
   end if
 
-  ! 側方流の満ちたセルの補充(§178): 鉛直が Green-Ampt なら、層1の側方流が満ちていた湛水の
+  ! 側方流の満ちたセルの補充(§198): 鉛直が Green-Ampt なら、層1の側方流が満ちていた湛水の
   ! セルの欠けを同じステップで湛水から補う。K_sv = 0(マップで指定した不浸透)のセルは補わない
   ! ので、マップに 0 があるときだけ印の配列を確保する(確保の判定は全ランクで同じ)
   s%gw_refill = .true.
@@ -254,7 +254,7 @@ subroutine gwflow_greenampt_calc(ga, p, g, s, it, dts)
                          / max(s%hg(i,j), kv * dts))
         ! 浸透フラックス: 浸透能・表面水量・残容量の最小。残容量は、地下の増分(fx に下の
         ! 係数を掛けた量)がちょうど cap − hg になる地表の水深で比べる(河道幅・家屋の空隙率の
-        ! セル。地表の水深のまま比べると満杯に戻れない。§178.6)
+        ! セル。地表の水深のまま比べると満杯に戻れない。§198.6)
         fx = min(fv * dts, s%h(i,j), gw_room_h(s, i, j, cap - s%hg(i,j)))
       end if
       fx = max(fx, 0.0)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/filldep の検定: 窪地充填 f_fill_depres(&list_initial)の水位と排水口の規則(developer.md §179)。
+"""test/filldep の検定: 窪地充填 f_fill_depres(&list_initial)の水位と排水口の規則(developer.md §199)。
 
 充填は、対象のセルの水位を「排水口へ下る経路の最も高い地盤」(越流点)の高さにする。対象は 1 なら海を除く
 有効なセル、2・3 なら河道のセル。排水口は、8 近傍に格子の外・計算の外(マスク 0)・海のセルを持つ対象の

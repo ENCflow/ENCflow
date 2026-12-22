@@ -32,7 +32,7 @@
 #   n·(it // n)(n = dt_prupdate / dt)の時刻の値(0・3・6 mm/h の階段。90 分の最後のステップは 9 mm/h)。
 #   restart_p1・restart_p2 は、それを更新の境目でない 45 分で保存して再開した結果(p1_hold_restart・
 #   p2_hold_restart)の再開後の Log が連続計算とビット一致すること(再開の初めの雨を最後の更新の 30 分の時刻で
-#   作り直す。developer.md §7.6。再開の時刻で作ると 45〜60 分の雨が 3 mm/h でなく 4.5 mm/h になる)。
+#   作り直す。developer.md §7.8。再開の時刻で作ると 45〜60 分の雨が 3 mm/h でなく 4.5 mm/h になる)。
 #   p1_end は p1_hold と同じ直線の系列を 60 分の 6 mm/h で終わらせた構成で、60 分の更新は系列の最後の時刻ちょうど。
 #   最後の値 6 mm/h を作り、その後も続ける(60〜90 分の雨は 6 mm/h。developer.md §88.6。以前は最後の時刻ちょうどで
 #   0 を返し、次の更新まで雨が 0 だった)。
@@ -78,7 +78,7 @@ SCREEN_KINDS = ("precip: dt_maplist", "precip: dt_mapunit", "precip: runoff_rate
 # 保存 → 再開の構成: 検定の名前: (再開した構成, 比べる連続計算)。再開後の Log の行を比べる
 RESTARTS = {"restart": ("p3_restart", "p3_prupdate"), "restart_ic": ("p3_ic_restart", "p3_ic"),
             "restart_p1": ("p1_hold_restart", "p1_hold"), "restart_p2": ("p2_hold_restart", "p2_hold")}
-# 時間で増える雨を dt_prupdate ごとに作り直して持つ構成(developer.md §7.6): tag: (dt_prupdate (min),
+# 時間で増える雨を dt_prupdate ごとに作り直して持つ構成(developer.md §7.8): tag: (dt_prupdate (min),
 # 系列の傾き(prtype = 1 は mm/h、prtype = 2 は倍率の、1 分あたりの増分), 系列の最後の時刻 (min。None は計算の
 # 終わりより後)。最後の時刻より後は最後の値を続ける。p1_end は最後の時刻 60 分が更新の時刻に重なる。§88.6)
 HOLD = {"p1_hold": (30.0, 0.1, None), "p2_hold": (30.0, 0.1, None), "p1_end": (30.0, 0.1, 60.0)}

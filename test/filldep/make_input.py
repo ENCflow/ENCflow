@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/filldep の入力と派生の設定を書く。Run.sh・Run_MPI.sh が頭で呼ぶ。
 
-窪地充填 f_fill_depres(&list_initial。src/m_state.f90 の fill_depression。developer.md §179)の検定。
+窪地充填 f_fill_depres(&list_initial。src/m_state.f90 の fill_depression。developer.md §199)の検定。
 地盤高・マスクはテキストのラスタ(先頭行が北)で、値は小数 4 桁の固定の書式で書く(Check_filldep.py は
 同じ文字列から期待値を求める)。Δx = Δy = 10 m。
 

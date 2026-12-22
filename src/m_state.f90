@@ -22,7 +22,7 @@ module m_state
   public :: m_state_set_gv
   public :: m_state_printstate
   public :: gw_to_h
-  public :: gw_infil_fac, gw_room_h   ! 浸透の換算係数と、残容量を受け取れる地表の水深(§178)
+  public :: gw_infil_fac, gw_room_h   ! 浸透の換算係数と、残容量を受け取れる地表の水深(§198)
   public :: sect_cell, sect_vh, sect_h_of, sect_add_vh, sect_dvh, sect_sig, wfr_of   ! σ 断面のセルの体積換算(§26.2)
 
 
@@ -490,10 +490,10 @@ module m_state
                                         ! 確保は gwflow_bed_init(f_gwbed=2 のみ)。§157)
     logical :: gw_refill = .false.      ! 層1の側方流で満ちていたセルが容量を下回ったら、同じ
                                         ! ステップで湛水から補う(鉛直が Green-Ampt のとき。
-                                        ! gwflow_greenampt_init が立て、lateral_core が読む。§178)
+                                        ! gwflow_greenampt_init が立て、lateral_core が読む。§198)
     logical, allocatable :: gwseal(:,:) ! K_sv = 0(マップで指定した不浸透)のセル。上の補充を
                                         ! しない。確保は gwflow_greenampt_init(K_sv のマップに
-                                        ! 0 があるときのみ。§178)
+                                        ! 0 があるときのみ。§198)
     logical :: wq_active = .false.  ! 水質輸送の有効化(m_wq_init が設定。
                                     ! swflow_enc がステップ内で s%cq を移流する)
     real :: cg_rginv = 1.0          ! 地下輸送の移流分担率 1/R(遅延化係数 wq_rg の
@@ -1906,13 +1906,13 @@ pure real function gw_to_h(s, i, j) result(f)
 end function
 
 !----------------------------------------------------------------------
-! 浸透の換算(地表→地下。§26.1・§148.7)と、残容量を受け取れる地表の水深(§178.6)
+! 浸透の換算(地表→地下。§26.1・§148.7)と、残容量を受け取れる地表の水深(§198.6)
 !   gw_infil_fac: 浸透で地表から移した水深 fx が、地下の貯留(セルの面積あたり)を増やす
 !     係数(fx·af。家屋の空隙率のない河道幅セルは af/gv)。σ 断面のセルには使わない
 !     (減った矩形換算水深の wfrac·gv 倍。浸透モデル側で扱う)
 !   gw_room_h: 地下の残容量 room(= cap − hg。地下の貯留の単位)をちょうど満たす地表の
 !     水深 room/fac。地表の水深のまま比べると、fac < 1 のセルは 1 回の浸透で残容量の
-!     fac 倍しか満たせず満杯に戻れない(§178.6)。fac = 1 のセルと σ 断面のセル(体積で
+!     fac 倍しか満たせず満杯に戻れない(§198.6)。fac = 1 のセルと σ 断面のセル(体積で
 !     受け渡す。§26.2)は room のまま返す(従来とビット一致)
 !----------------------------------------------------------------------
 pure real function gw_infil_fac(s, i, j) result(f)

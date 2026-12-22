@@ -456,7 +456,7 @@ differ (if `Run.sh` has not been run first, it prints a WARNING and does not com
 - [Suspend and Restart](../../../docs/en/users_guide/restart.md) — "Agreement with an uninterrupted run" and the exception of the
   elevation factor of precipitation (configuration 8)
 - developer.md §45 (glacier module; §45.1 SIA diffusion coefficient, §45.2 D∞ avalanches, §45.3 erosion coupling length, §45.4
-  default of gl_lc), §65 (defaults of snow and glacier), §99 (8-neighbour 9-point stencil for the SIA and lava flow), §7.6 and §7.7
+  default of gl_lc), §65 (defaults of snow and glacier), §99 (8-neighbour 9-point stencil for the SIA and lava flow), §7.8 and §7.9
   (precipitation at the start of a restart, and the restart round trip of configuration 8)
 - [test/lava](../../lava/en/README.md) — test of lava flow using the same 8-neighbour components
 - [examples/glacier_valley](../../../examples/glacier_valley/en/README.md) — example of a valley glacier

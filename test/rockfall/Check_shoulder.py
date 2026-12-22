@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# rockfall の曲がった断面の台地の検定(rf_iso。developer.md §176.11)
+# rockfall の曲がった断面の台地の検定(rf_iso。developer.md §197.11)
 #   save の state.dat から終端の z を、zshoulder.txt(make_init.py --shoulder)から初期の z0 を読み、
 #     (1) 土砂体積保存: |Σ(z − z0)| < TOL_SUM
 #     (2) 上の段の等高線の半径: 等高線 LEVELS(凸の肩の上。初期の半径は向きによらず一致する)の、台地の中心から

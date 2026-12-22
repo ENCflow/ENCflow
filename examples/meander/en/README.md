@@ -428,7 +428,7 @@ reads them from the ledgers in the screen output.)
   configurations rather than at matching values of width or amplitude. The varying Q + fixation +
   suspended fines configuration diverges particularly easily: with a different compiler,
   optimisation or code version, instead of the channel narrowing, the initial channel may fill
-  with bars and the flow may cut new bends into the floodplain (developer.md §176.9).
+  with bars and the flow may cut new bends into the floodplain (developer.md §197.9).
 
 ## Starting points for sensitivity experiments
 

@@ -468,7 +468,7 @@ the rows and probes in 12) and items that check a stop are not shown.
 - In the save and restart of ic at 1.5 h, the 189 rows of `sfm_zone.csv` and 21 rows of `Log.txt` after the restart agree with the
   continuous run. With the saved interception storage (12.6 mm) replaced by the full 20 mm, the restart no longer agrees, so this
   check catches the round trip of the storage. With a save at 6 h (after the rain has stopped), the run still agrees even when the
-  full storage is replaced by 12.6 mm (developer.md §7.5).
+  full storage is replaced by 12.6 mm (developer.md §7.7).
 - A check with a small margin: the outlet volume of 5(g) is 4.5e-14, 45 % of the tolerance 1e-13.
 - In the rainfall map of item 3, every zone mean is 24 mm/day (multiplier 1), so the zone input has the same value as with uniform
   rain. Using, for example, the value of one cell instead of the area average may not be distinguished by this check. The stop in

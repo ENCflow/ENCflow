@@ -205,7 +205,7 @@ N が 1 でなければ全部の構成を 1 ランクでも回して結果をバ
 - [窪地充填と河道の初期水深](../../docs/users_guide/initial.md#窪地充填と河道の初期水深) — `f_fill_depres` の
   1・2・3、越流点の水位と排水口の規則、処理の順序と、[できないことと精度の限界](../../docs/users_guide/initial.md#できないことと精度の限界)
 - [海域マスク・河道マスク](../../docs/users_guide/geoinfo.md#海域マスク河道マスク) — `fn_sw`・`fn_rw`
-- developer.md §179(窪地充填の書き直し。この検定)
+- developer.md §199(窪地充填の書き直し。この検定)
 
 ## 参考文献
 

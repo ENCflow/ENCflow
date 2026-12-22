@@ -8,7 +8,7 @@
 #     (4) 共動更新恒等: max|(sd − sd0) − (z − z0)| < TOL_SD
 #   使い方: Check_rockfall.py <savedir> [<resdir>] [rc=<窓の半径 m>] [sea=<Screen ログ>] [face=1]
 #                             [uc=<Screen ログ>] [hc=<H_c m>] [bed=<基準の savedir>] [iso=0|1]
-#     (2) は既定で rf_iso = 2(既定。developer.md §176.11・§176.12)の測り方で測る: 隣接版はエッジの
+#     (2) は既定で rf_iso = 2(既定。developer.md §197.11・§197.12)の測り方で測る: 隣接版はエッジの
 #     段差をエッジの長さの比(対角 √2)で割り、窓版は半径 rc の円板の中のセル(d_m <= rc)への落差と、
 #     半径 rc の円の上の 8·max(4, n) 点(n = ⌈rc⌉。点の高さは周りの 4 セルの双一次補間。域外のセルを
 #     使う点は除く。m_geomorph_rockfall の circle_points・window_iso と同じ)への落差の最大。iso=1 は

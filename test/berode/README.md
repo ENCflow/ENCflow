@@ -137,7 +137,7 @@ $`H_c`$ を超えた分を移します。崩落が起きるには次の 2 つが
 ```
 
 これを満たさない設定では、起動時に注意(`WARNING: geomorph: … rockfall hardly occurs on them …`)を出します(rank 0
-だけが出す。計算は変わらない。developer.md §176.10)。張り出し(`rf_uc` > 0)は脚部の削り込みでも、基岩の崩落
+だけが出す。計算は変わらない。developer.md §197.10)。張り出し(`rf_uc` > 0)は脚部の削り込みでも、基岩の崩落
 (`rf_bedrock` = 1)は安息角崩落が動かさない基岩の段でも起きるので、注意を出しません。始めから限界を超えている段
 (この検定の 2 m の河岸)は、安息角崩落と崩落の両方が緩めます。rep35($`\tan 35^\circ \cdot \Delta x`$ = 0.70 m ≤ H_c)では、
 始めの河岸が崩れた後は、流れが脚部を削って作る段差を安息角崩落が崩し、崩落は起きないはずです。rep60
@@ -257,7 +257,7 @@ A_{\mathrm{rep60}}(60\ \mathrm{s}) = A_{\mathrm{rep60}}(10\ \mathrm{s})
 ```
 
 0.01 m³ は、始めの段の緩和の残りと分ける下限です(水を除いた対照の計算では、10 s の後に動く体積は崩落・安息角崩落とも
-1e-4 m³ 未満。developer.md §176.10)。台帳のエッジ更新の数は超過がごく小さい辺も数えるので、体積で比べます。
+1e-4 m³ 未満。developer.md §197.10)。台帳のエッジ更新の数は超過がごく小さい辺も数えるので、体積で比べます。
 
 reference との比較はしません。
 
@@ -336,7 +336,7 @@ reference との比較はしません。
 - 項目 9 は、隣接版の河岸モードの 2 つの安息角(35°・60°)で崩落の続き方を確かめ、窓版は起動時の注意の有無だけを
   確かめます。窓版で崩落がほとんど起きないこと、条件のきわ(限界の勾配が tan φ_r に近い設定)、流れが安息角崩落
   より速く段差を作る場合は確かめていません。10 s の後に動いた体積が流れによることは、水を除いた対照の計算
-  (developer.md §176.10)で確かめたもので、検定は 0.01 m³ の下限で分けるだけです。
+  (developer.md §197.10)で確かめたもので、検定は 0.01 m³ の下限で分けるだけです。
 - 安息角崩落(`f_repose`)は [test/repose](../repose/README.md)、河岸面の掃流砂の遮断は
   [test/bankface](../bankface/README.md) で確かめます。
 
@@ -372,7 +372,7 @@ reference との比較はしません。合否は `Check_berode.py` が判定し
 - [土砂・地形変化](../../docs/users_guide/geomorph.md) — `f_berode`・`berode_kb`・`berode_tausc`・`berode_m`・
   `berode_hcover`・`fix_ctau_bank`・`rf_bank` のパラメータ
 - developer.md §84.4(側岸侵食と安息角崩落)・§84.13(定着の河岸係数)・§84.17(崩落土塊)・§84.2(河岸面の遮断)・
-  §176.10(安息角崩落と組むときの起動時の注意)
+  §197.10(安息角崩落と組むときの起動時の注意)
 - docs/meander_plan.md §3.3・§3.3b(側岸侵食と崩落土塊の定式の検討)
 - [test/bankface](../bankface/README.md)・[test/repose](../repose/README.md)・[test/fixation](../fixation/README.md)・
   [test/bendsed](../bendsed/README.md)

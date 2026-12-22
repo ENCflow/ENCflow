@@ -225,7 +225,7 @@ filling, so the results do not depend on the number of ranks. CI runs the serial
   modes 1, 2 and 3 of `f_fill_depres`, the rule for the spill level and the outlets, the order of processing, and
   [What it cannot do, and the limits of accuracy](../../../docs/en/users_guide/initial.md#what-it-cannot-do-and-the-limits-of-accuracy)
 - [Sea mask and channel mask](../../../docs/en/users_guide/geoinfo.md#sea-mask-and-channel-mask) — `fn_sw`, `fn_rw`
-- developer.md §179 (rewrite of the depression filling; this case)
+- developer.md §199 (rewrite of the depression filling; this case)
 
 ## References
 
