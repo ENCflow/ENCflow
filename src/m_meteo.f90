@@ -6,14 +6,14 @@ module m_meteo
   !   気温入力: 一様定数 temp0 / 一様時系列 tempval(経過日, ℃)/
   !            分布時系列 fn_tempmap(リスト形式・dt_tempmap_c 間隔・
   !            終端は端値保持。rank0 読み+帯 scatter)
-  !   標高減率: 一様入力のみ。T(z) = Tb − γ(z − zref)。zref 省略時は
-  !            使用セルの領域最低標高(min の allreduce = 決定的)
+  !   標高減率: 一様入力のみ。T(z) = Tb − γ(z − zref)。zref(temp_zref)は
+  !            必須(地形から導くと、地形の変わる計算の再開で変わる。§197.2)
   !   長周期の気候変調(tempofs。§45): 気温オフセット系列 ΔT(t) を
   !            t_cycle で折り返さない実時間軸で線形補間し、気温入力
   !            (一様・分布とも)へ加算する。代表年反復(t_cycle)に
   !            氷期サイクル等の長期トレンドを重畳する用途
   !   降水の標高勾配(f_prec_lapse。§45): 倍率 max(0, 1 + β(z − zref))
-  !            を meteo_prec_factor で提供し、m_precip が降水へ乗じる
+  !            (zref = prec_zref は必須)を meteo_prec_factor で提供し、m_precip が降水へ乗じる
   !            (山岳の涵養増加の簡便表現。分布降水入力でも表現できるが、
   !            一様入力+勾配の簡易指定を §0-6 の範囲で提供する)
   !   評価: 消費者が meteo_temp_set(teval) で評価時刻をセットし(分布
@@ -27,12 +27,11 @@ module m_meteo
   use, intrinsic :: ieee_arithmetic, only : ieee_is_nan
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
-  use m_state, only : t_state
   use m_boundary, only : interp_series
   use list_meteo, only : t_list_meteo, list_meteo_read, nmtmax
   use m_fileio, only : fileio_read_matrix
   use m_parallel, only : dcp, is_root, par_info, par_stop, &
-                         par_allreduce_min, par_allreduce_sumr, par_allreduce_sumi, par_sum_rows, &
+                         par_allreduce_sumr, par_allreduce_sumi, par_sum_rows, &
                          par_scatter_cell
   use m_util, only : str2sec, itoa
   implicit none
@@ -87,11 +86,10 @@ contains
 !   fn_meteo 未指定なら何もしない(enabled = .false.)。
 !   検証はすべてここで行う(list_meteo は読むだけ。§12)
 !----------------------------------------------------------------------
-subroutine m_meteo_init(mt, p, g, s)
+subroutine m_meteo_init(mt, p, g)
   type(t_meteo), intent(out) :: mt
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(in) :: s
   type(t_list_meteo) :: list
   integer :: nsrc
 
@@ -130,11 +128,13 @@ subroutine m_meteo_init(mt, p, g, s)
     end if
     mt%lapse = .true.
     mt%gam = list%temp_lapse / 100.0            ! ℃/100m -> ℃/m
-    if (list%temp_zref > -9998.0) then
-      mt%zref = list%temp_zref
-    else
-      mt%zref = zmin_domain(g, s)
+    ! 基準標高は必須(領域の最低標高から導くと、侵食・堆積で地形の変わる計算の
+    ! 再開で値が変わり、中断なしの計算と合わない。§197.2)
+    if (list%temp_zref <= -9998.0) then
+      call par_stop("list_meteo: temp_zref (reference elevation of the air temperature, m) " &
+                    //"must be given when f_temp_lapse = 1")
     end if
+    mt%zref = list%temp_zref
   end if
 
   ! --- 長周期の気候変調(気温オフセット系列。§45) ---
@@ -146,35 +146,18 @@ subroutine m_meteo_init(mt, p, g, s)
   if (list%f_prec_lapse > 0) then
     mt%plapse = .true.
     mt%plgrad = list%prec_lapse / 100.0 / 100.0   ! %/100m -> 1/m
-    if (list%prec_zref > -9998.0) then
-      mt%pzref = list%prec_zref
-    else
-      mt%pzref = zmin_domain(g, s)
+    ! 基準標高は必須(気温の temp_zref と同じ理由。§197.2)
+    if (list%prec_zref <= -9998.0) then
+      call par_stop("list_meteo: prec_zref (reference elevation of the precipitation gradient, m) " &
+                    //"must be given when f_prec_lapse = 1")
     end if
+    mt%pzref = list%prec_zref
   end if
 
   mt%enabled = .true.
   mt%initialized = .true.
   call par_info("meteo forcing enabled (temperature)")
 end subroutine
-
-
-!----------------------------------------------------------------------
-! 領域(使用セル)の最低標高(基準標高の既定値。min は演算順によらず
-! 厳密 = 決定的。collective)
-!----------------------------------------------------------------------
-function zmin_domain(g, s) result(zmin)
-  type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(in) :: s
-  real :: zmin
-  integer :: k
-  zmin = huge(zmin)
-  do k = dcp%js, dcp%je
-    zmin = min(zmin, minval(s%z(g%wx(1,k):g%wx(2,k), k), &
-                            mask = g%x(g%wx(1,k):g%wx(2,k), k) > 0))
-  end do
-  call par_allreduce_min(zmin)
-end function
 
 
 !----------------------------------------------------------------------

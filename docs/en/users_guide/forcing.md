@@ -229,11 +229,14 @@ evapotranspiration, snowmelt, water quality, and so on. The input is
 | dt_tempmap_c | "1 day" | Time interval of the distribution files |
 | f_temp_lapse | 0 | 1: enable the temperature lapse rate with elevation (uniform inputs only) |
 | temp_lapse | 0.65 | Lapse rate (degC/100 m) |
-| temp_zref | lowest elevation in the domain | Reference elevation for the temperature lapse rate (m) |
+| temp_zref | - | Reference elevation for the temperature lapse rate (m). Required when `f_temp_lapse = 1` |
 
 For uniform input with `f_temp_lapse=1`, the temperature is lowered by the
 lapse rate times the elevation above the reference (0.65 °C/100 m over
 1000 m gives 6.5 °C; equation in [the explanation](forcing_models.md) §2).
+The reference elevation `temp_zref` is the elevation at which the uniform
+temperature input applies; without it the run stops at start-up (for the
+default of earlier versions see [the explanation, §7](forcing_models.md#7-changes-that-altered-results-for-comparing-with-earlier-versions)).
 Combining the lapse rate with temperature maps (`fn_tempmap`) is rejected
 at initialization. With snow enabled, the lapse rate produces
 elevation-dependent rain/snow partitioning and melt.
@@ -246,12 +249,13 @@ Two further options target long-term runs
 | tempofs | - | Long-period air temperature offset series `(elapsed days, dT degC)`, added to the temperature input (uniform and distributed alike). It is interpolated on the real time axis, which is not folded by the cyclic forcing t_cycle, so **a cooling/warming trend or a glacial cycle can be superimposed on a repeated representative year** |
 | f_prec_lapse | 0 | 1: enable the precipitation elevation gradient (a simple representation of orographic precipitation and glacier accumulation; prefer distributed input when available; factor in [the explanation](forcing_models.md) §2) |
 | prec_lapse | 0.0 | Precipitation increase rate (%/100 m) |
-| prec_zref | lowest elevation in the domain | Reference elevation of the precipitation gradient (m) |
+| prec_zref | - | Reference elevation of the precipitation gradient (m). Required when `f_prec_lapse = 1` |
 
 The precipitation correction multiplies the precipitation, when it is
 updated and before interception, by a factor that grows with the elevation
 above the reference (10 %/100 m over 500 m gives 1.5; negative factors are
-clamped to 0). The precipitation correction and the snow temperature use
+clamped to 0). The reference elevation `prec_zref` is required as well.
+The precipitation correction and the snow temperature use
 the ice-surface elevation `z + hi` when a glacier is active; ET uses the
 ground elevation `z`.
 
@@ -420,6 +424,13 @@ Temperature, interception and evapotranspiration are not written as fields.
 - Snow uses `snow.dat` and the canopy storage of the initial-loss
   interception model `intercept_initloss.dat` automatically. Fixed-ratio
   interception, temperature and evapotranspiration have no saved state.
+- Precipitation series (`prtype` = 1, 2) are rebuilt every `dt_prupdate` and held until the next update. A restart
+  from a state saved between updates gives the value at the time of the last update from the first step on, so it
+  agrees with the uninterrupted run (for the difference from earlier versions see
+  [the explanation, §7](forcing_models.md#7-changes-that-altered-results-for-comparing-with-earlier-versions)). The factor of the precipitation elevation correction
+  (`f_prec_lapse`), however, is computed again from the surface elevation at the restart time (the ice surface when a
+  glacier is active), so in runs whose terrain changes by erosion, deposition or glaciers, the rain from the restart
+  to the next update differs slightly from the uninterrupted run.
 
 **How to read and check**
 

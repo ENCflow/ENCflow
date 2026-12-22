@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/prmap の図: 降雨分布の時間の単位・流出率・出力 Pr・保存と再開・時刻の欄の検定。
+"""test/prmap の図: 降雨分布の時間の単位・流出率・出力 Pr・降雨の更新間隔・保存と再開・時刻の欄の検定。
 
   python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(水深・出力 Pr・再開)・
                           figs/result_time.webp(時刻の欄)
@@ -31,9 +31,15 @@ BASE = {tag: (case[4] if case[4] else tag) for tag, case in CK.CASES.items()}
 BASE['p3_prupdate'] = 'p3_def'
 # 入力の検査の構成(§197.2)は、時間の単位が同じ構成の色で描く
 BASE.update({'p2_nan': 'p2_def', 'p3_nan': 'p3_def', 'p3_many': 'p3_def'})
+# 降雨の更新間隔の構成(prtype = 1)は p1_rr の色で描く
+BASE['p1_upd'] = 'p1_rr'
 # 配置図 (a) の行: 構成、Log.txt を比べる相手(Check_prmap.py の CASES と restart)
+# (GROUPS は区切り線で分けるまとまりの行の数)
 ROWS = ['p2_def', 'p2_min', 'p2_c1h', 'p2_c60', 'p2_prio', 'p3_def', 'p3_c30', 'p3_unit',
-        'p3_prupdate', 'p3_save', 'p1_rr', 'p2_rr', 'p3_rr', 'p3_mask']
+        'p3_prupdate', 'p3_save', 'p1_rr', 'p2_rr', 'p3_rr', 'p3_mask', 'p1_upd', 'p1_save']
+GROUPS = [5, 5, 3, 1, 2]
+# 保存の構成: (再開の構成, 連続計算の構成)
+SAVES = {'p3_save': ('p3_restart', 'p3_prupdate'), 'p1_save': ('p1_restart', 'p1_upd')}
 # 海と領域外を含む構成(p3_mask)の色と、平面の塗り(陸の雨・海・領域外)
 COL['p3_mask'] = F.SERIES[7]
 SEA, OUTSIDE = '#5b9be6', F.BAND
@@ -67,15 +73,23 @@ def spec(tag):
            if k[0] == 'list_precip' and k[1] not in ('prtype', 'fn_prmap', 'fn_maplist')
            and not k[1].startswith('prval')]
     if p[('list_precip', 'prtype')] == '1':
-        out.insert(0, '%g mm/h' % float(p[('list_precip', 'prval(1:2,1)')].split(',')[1]))
+        pts = [[float(x) for x in v.split(',')] for k, v in sorted(p.items())
+               if k[0] == 'list_precip' and k[1].startswith('prval')]
+        if len({v for _, v in pts}) == 1:
+            out.insert(0, '%g mm/h' % pts[0][1])
+        else:
+            out.insert(0, '%g → %g mm/h (%g–%g min)' % (pts[0][1], pts[-1][1], pts[0][0], pts[-1][0]))
     if ('list_geoinfo', 'fn_sw') in p:
         out.append(T('海と領域外を含む(図 (b))', 'with sea and outside cells (b)'))
     return ', '.join(out) if out else T('指定なし', 'not given')
 
 
 def rtag(tag):
-    """降水強度の計算に使う構成(保存・再開は p3_prupdate と同じ)。"""
-    return 'p3_prupdate' if tag in ('p3_save', 'p3_restart') else tag
+    """降水強度の計算に使う構成(保存・再開は連続計算の構成と同じ)。"""
+    for sv, (rst, cont) in SAVES.items():
+        if tag in (sv, rst):
+            return cont
+    return tag
 
 
 def intensity(tag):
@@ -156,21 +170,25 @@ def setup():
                 F.rect(a, t0 / 60, y + 0.06, (t1 - t0) / 60, 0.56 * val / vmax, F.WATER, ec=F.WATER_LINE, lw=0.6,
                        zorder=2)
             a.text((t0 + t1) / 120, y + 0.66, '%g' % val, fontsize=7.5, color=F.TEXT, ha='center', va='bottom')
-        name = 'p3_save → p3_restart' if tag == 'p3_save' else tag
+        name = '%s → %s' % (tag, SAVES[tag][0]) if tag in SAVES else tag
         a.text(XL, y + 0.56, name, fontsize=8, color=F.TEXT, va='center', family=MONO)
         a.text(XL + 1.0, y + 0.2, spec(tag), fontsize=7, color=F.TEXT2, va='center', family=MONO)
         total = CK.expected(rtag(tag), CK.TT) * 1000
         a.text(XR1, y + 0.3, '%.3f mm' % total, fontsize=7.5, color=F.TEXT, va='center')
-        if tag == 'p3_save':
+        if tag in SAVES:
             ts = CK.T_SAVE / 60
             a.plot([ts, ts], [y + 0.02, y + 0.66], color=F.WALL, lw=1.4, zorder=4)
-            a.text(60.8, y + 0.3, T('← %g 分で保存・再開' % ts, '← save, restart at %g min' % ts), fontsize=7,
-                   color=F.TEXT, ha='left', va='center')
-            same = T('再開後の行 = p3_prupdate', 'rows after restart = p3_prupdate')
+            if tag == 'p3_save':                  # 3 枚目のフレーム(雨 0)の上に書く
+                a.text(60.8, y + 0.3, T('← %g 分で保存・再開' % ts, '← save, restart at %g min' % ts), fontsize=7,
+                       color=F.TEXT, ha='left', va='center')
+            else:                                 # 低い帯の上、保存の線の左に書く
+                a.text(ts - 0.8, y + 0.36, T('%g 分で保存・再開 →' % ts, 'save, restart at %g min →' % ts),
+                       fontsize=7, color=F.TEXT, ha='right', va='center')
+            same = T('再開後の行 = %s', 'rows after restart = %s') % SAVES[tag][1]
         else:
             same = ('= ' + CK.CASES[tag][4]) if CK.CASES[tag][4] else ''
         a.text(XR2, y + 0.3, same, fontsize=7.5, color=F.TEXT, va='center')
-    for y in (n - 5, n - 10, n - 13):
+    for y in n - np.cumsum(GROUPS)[:-1]:
         a.plot([XL, XMAX], [y - 0.02, y - 0.02], color=F.TEXT2, lw=0.5, zorder=1)
     a.set_xlim(XL, XMAX)
     a.set_ylim(-0.25, n + 0.75)
@@ -247,8 +265,10 @@ def setup():
     ts = CK.T_SAVE / 60
     F.rect(c, 0, 0.42, ts, 0.3, F.GROUND, ec=F.GROUND_LINE, lw=0.6, zorder=2)
     F.rect(c, ts, 0.42, CK.TT / 60 - ts, 0.3, F.HIGH, ec=F.GROUND_LINE, lw=0.6, zorder=2)
-    c.text(ts / 2, 0.57, 'p3_save (tt = %g s)' % CK.T_SAVE, fontsize=7.5, color=F.TEXT, ha='center', va='center')
-    c.text((ts + CK.TT / 60) / 2, 0.57, 'p3_restart', fontsize=7.5, color=F.TEXT, ha='center', va='center')
+    c.text(ts / 2, 0.57, '%s (tt = %g s)' % ('・'.join(SAVES) if not F.EN else ', '.join(SAVES), CK.T_SAVE),
+           fontsize=7.5, color=F.TEXT, ha='center', va='center')
+    c.text((ts + CK.TT / 60) / 2, 0.57, ('・' if not F.EN else ', ').join(r for r, _ in SAVES.values()), fontsize=7.5,
+           color=F.TEXT, ha='center', va='center')
     tc = tl[tl > ts]
     c.plot(tc, np.full(tc.size, 0.12), 'D', ms=4.5, color=F.TEXT, ls='none')
     c.plot([ts, ts], [0.0, 3.6], color=F.TEXT2, lw=0.8, ls=(0, (2, 2)))
@@ -419,27 +439,31 @@ def result():
     F.grid(c)
     c.legend(handles=hands, loc='upper center', fontsize=7, ncol=2, columnspacing=1.0)
 
-    # (d) 保存と再開
-    d.set_title(T('(d) フレームの途中の保存 → 再開(prtype = 3)', '(d) Save in the middle of a frame → restart (prtype = 3)'))
-    tt, ss = theory('p3_prupdate')
-    d.plot(tt / 60, ss * 1000, color=F.THEORY, lw=0.8, zorder=2, label=T('理論', 'theory'))
-    lc, lsv, lr = log('p3_prupdate'), log('p3_save'), log('p3_restart')
-    d.plot(lc[:, 0] / 60, lc[:, 1] * 1000, 'o', ms=7, color=COL['p3_def'], mec='white', mew=0.5, ls='none',
-           label=T('p3_prupdate(連続)', 'p3_prupdate (continuous)'), zorder=3)
-    d.plot(lsv[:, 0] / 60, lsv[:, 1] * 1000, 's', ms=4, color=F.TEXT, mfc='none', mew=1.0, ls='none',
-           label='p3_save', zorder=4)
-    d.plot(lr[:, 0] / 60, lr[:, 1] * 1000, 'D', ms=4, color=F.TEXT, mfc='none', mew=1.0, ls='none',
-           label='p3_restart', zorder=4)
+    # (d) 保存と再開(prtype = 3 はフレームの途中、prtype = 1 は降雨の更新の間)
+    d.set_title(T('(d) 保存 → 再開(prtype = 3 はフレームの途中、1 は更新の間)',
+                  '(d) Save → restart (prtype = 3 in a frame, 1 between updates)'))
     ts = CK.T_SAVE / 60
+    nsame = []
+    for k, (sv, (rst, cont)) in enumerate(SAVES.items()):
+        tt, ss = theory(cont)
+        d.plot(tt / 60, ss * 1000, color=F.THEORY, lw=0.8, zorder=2, label=T('理論', 'theory') if k == 0 else None)
+        lc, lsv, lr = log(cont), log(sv), log(rst)
+        d.plot(lc[:, 0] / 60, lc[:, 1] * 1000, 'o', ms=7, color=COL[BASE.get(cont, cont)], mec='white', mew=0.5,
+               ls='none', label=T('%s(連続)', '%s (continuous)') % cont, zorder=3)
+        d.plot(lsv[:, 0] / 60, lsv[:, 1] * 1000, 's', ms=4, color=F.TEXT, mfc='none', mew=1.0, ls='none',
+               label=T('保存(*_save)', 'save (*_save)') if k == 0 else None, zorder=4)
+        d.plot(lr[:, 0] / 60, lr[:, 1] * 1000, 'D', ms=4, color=F.TEXT, mfc='none', mew=1.0, ls='none',
+               label=T('再開(*_restart)', 'restart (*_restart)') if k == 0 else None, zorder=4)
+        a_rows = CK.log_lines(os.path.join(HERE, 'result_%s' % rst, 'Log.txt'))
+        b_rows = CK.log_lines(os.path.join(HERE, 'result_%s' % cont, 'Log.txt'))
+        rows = [t for t in sorted(a_rows) if t > CK.T_SAVE]
+        nsame.append((rst, len(rows), sum(1 for t in rows if a_rows[t] == b_rows.get(t))))
     d.axvline(ts, color=F.TEXT2, lw=0.8, ls=(0, (2, 2)))
-    a_rows = CK.log_lines(os.path.join(HERE, 'result_p3_restart', 'Log.txt'))
-    b_rows = CK.log_lines(os.path.join(HERE, 'result_p3_prupdate', 'Log.txt'))
-    rows = [t for t in sorted(a_rows) if t > CK.T_SAVE]
-    nsame = sum(1 for t in rows if a_rows[t] == b_rows.get(t))
-    F.note(d, ts + 1.5, 2.0, T('%g s(%g 分)で保存 → 再開\n再開後の %d 行のうち %d 行が\n連続計算とビット一致'
-                               % (CK.T_SAVE, ts, len(rows), nsame),
-                               'saved at %g s (%g min) → restart\n%d of the %d rows after the restart\nare identical to the\ncontinuous run'
-                               % (CK.T_SAVE, ts, nsame, len(rows))),
+    # 2 本の曲線の間(p1 の S < 6.3 mm、p3 の S > 12 mm)に置く
+    F.note(d, ts + 1.5, 6.9, T('%g s(%g 分)で保存 → 再開\n再開後の行と連続計算のビット一致\n' % (CK.T_SAVE, ts),
+                               'saved at %g s (%g min) → restart\nrows after the restart identical to\nthe continuous run\n'
+                               % (CK.T_SAVE, ts))
+           + '\n'.join(T('%s: %d 行のうち %d 行' % x, '%s: %d of %d rows' % (x[0], x[2], x[1])) for x in nsame),
            va='bottom', ha='left', color=F.TEXT)
     pairs = [(tag, CK.CASES[tag][4]) for tag in CK.CASES if CK.CASES[tag][4]]
     same = [tag for tag, other in pairs

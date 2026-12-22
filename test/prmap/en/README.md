@@ -8,7 +8,9 @@ Uniform rain falls on a flat closed domain of 4 × 8 cells, and the domain-mean 
 rainfall intensity summed over the steps within a relative 1e−9. This checks how the accumulation time of the values in
 rainfall maps `dt_mapunit(_c)` and the interval of the map files `dt_maplist(_c)` are interpreted, and how the runoff rate
 `runoff_rate` is applied. It also checks that other forms of the same setting, `dt_prupdate`, and a save and restart in the
-middle of a frame give a bit-identical Log.txt, that the output Pr is in mm/h including the runoff rate, that the rain
+middle of a frame give a bit-identical Log.txt, that a time series of prtype = 1 is held at the value of the time of each
+`dt_prupdate` update until the next update and a save and restart between updates also gives a bit-identical Log.txt, that
+the output Pr is in mm/h including the runoff rate, that the rain
 from map files is placed only on land cells inside the domain and is 0 on sea cells and cells outside the domain, that NaN
 on land cells of a map file becomes 0 and their number is shown, that a negative value on a land cell, a file missing from
 the list and an empty line inside the list stop the run, that frames are read the same way from bil and GeoTIFF, and that a
@@ -20,9 +22,9 @@ largest default integer, while a setting whose number of steps exceeds it stops 
 the time column in [Input and output formats](../../../docs/en/users_guide/io.md#output-file-scheme), and the output window in
 [Time management](../../../docs/en/users_guide/time.md#display-and-output-intervals).
 
-The largest relative difference of S over the 17 configurations is 2.3e−11 or less, within the rounding of the 14 digits
-shown in Log.txt. That is 10 orders of magnitude away from the difference a mix-up of units would give (×24, ×60 or the
-inverse; a relative difference of 0.96 or more). All 105 items of the check pass.
+The largest relative difference of S over the 18 configurations is 1.2e−10 or less, within the rounding of the 14 digits
+shown in Log.txt. That is about 10 orders of magnitude away from the difference a mix-up of units would give (×24, ×60 or
+the inverse; a relative difference of 0.96 or more). All 108 items of the check pass.
 
 **Contents**
 
@@ -40,12 +42,12 @@ inverse; a relative difference of 0.96 or more). All 105 items of the check pass
 
 **Figure 1** Setup. (a) Rainfall intensity reaching the ground in each configuration (after the runoff rate; mm/h). The band
 height is proportional to the intensity and the numbers are the intensity; on the right are the rain in 1.5 h (theory; for
-p3_mask the rain on land cells) and the configuration whose Log.txt must be bit-identical. The 9 input-check
-configurations (the second table below) are not drawn. (b) Plan. On the left, the configurations other than p3_mask; the
+p3_mask the rain on land cells) and the configuration whose Log.txt must be bit-identical. p1_upd is a staircase because it
+is updated every 7 minutes. The 9 input-check configurations (the second table below) are not drawn. (b) Plan. On the left, the configurations other than p3_mask; the
 dashed lines are the band boundaries at np = 4 (every band has 2 rows). On the right, p3_mask: the first column is sea,
 and the fourth column of the third and fourth rows from the north is outside the domain. (c) Time axis: the prtype = 3
 frames, the rows of Log.txt (every 600 s), the output Pr of the runoff-rate configurations and p3_mask (every 900 s), and
-the save and restart (◆ marks the rows compared). (d) Steps at a frame boundary. Step
+the saves and restarts (both pairs at 2700 s; ◆ marks the rows compared). (d) Steps at a frame boundary. Step
 $`i`$ (time $`(i-1)\Delta t \to i\Delta t`$) uses the frame that contains its end time $`i\Delta t`$, so f2.txt starts at
 step 180 and only the first frame is 179 steps (1790 s) long.
 
@@ -55,7 +57,7 @@ step 180 and only the first frame is 179 steps (1790 s) long.
 | Topography | Flat (z = 0); roughness n = 0.03 |
 | Boundaries | Closed walls on all four sides. In p3_mask the first column is sea (sea mask `sw.txt`; a fixed sea level of 0) and the fourth column of the third and fourth rows from the north is outside the domain (domain mask `mask.txt`; its edges are walls); there are 22 land cells |
 | Initial state | Dry ground (h = 0) |
-| Forcing | Uniform rain. prtype = 1: constant 4 mm/h (`prval`). prtype = 2: map `prmap.txt` (24 mm in all cells) × multiplier 1 (`prval`). prtype = 3: `f1.txt`–`f3.txt` of the list `maplist.txt` (6, 12 and 0 mm in all cells). p3_mask: `m1.txt`–`m3.txt` of the list `maplist_mask.txt` (6, 12 and 3 mm on land; −9999, NaN and −9999 on sea and outside cells). The input-check configurations are in the second table below |
+| Forcing | Uniform rain. prtype = 1: constant 4 mm/h (`prval`). prtype = 2: map `prmap.txt` (24 mm in all cells) × multiplier 1 (`prval`). prtype = 3: `f1.txt`–`f3.txt` of the list `maplist.txt` (6, 12 and 0 mm in all cells). p3_mask: `m1.txt`–`m3.txt` of the list `maplist_mask.txt` (6, 12 and 3 mm on land; −9999, NaN and −9999 on sea and outside cells). p1_upd: a series of `prval` rising linearly from 0 mm/h at 0 minutes to 10 mm/h at 100 minutes. The input-check configurations are in the second table below |
 | Time step | Δt = 10 s |
 | Duration | 5400 s (1.5 h); Log.txt every 600 s (S with 14 digits by `f_disp_debug = 1`) |
 | Output | Log.txt; the runoff-rate configurations (`*_rr`) and p3_mask write the intensity field Pr every 900 s (`f_out_pre = 1`, `dt_file = 900`) |
@@ -76,6 +78,8 @@ step 180 and only the first frame is 179 steps (1790 s) long.
 | `p2_rr` | p2_def with `runoff_rate = 0.75` | likewise (0.75 mm/h) | 1.125 mm | — |
 | `p3_rr` | p3_def with `runoff_rate = 0.75` | likewise (9, 18 and 0 mm/h) | 13.475 mm | — |
 | `p3_mask` | the time units of p3_def, with a plan that has sea and outside cells (Figure 1 (b)) and the list `maplist_mask.txt` | rain on land cells only (12, 24 and 6 mm/h, 0 after the list); 0 on sea and outside cells | 20.967 mm on land (S not compared) | — |
+| `p1_upd` | prtype = 1, `prval` from 0 mm/h at 0 minutes to 10 mm/h at 100 minutes, `dt_prupdate = 7` | the value at the time of each update is computed every 7 minutes (42 steps) and held until the next update (a staircase of 0, 0.7, 1.4 … 8.4 mm/h) | 6.253 mm | — |
+| `p1_save` → `p1_restart` | p1_upd saved at 2700 s (45 minutes; between the updates at 42 and 49 minutes) and restarted | right after the restart too, the value of the last update (42 minutes), 4.2 mm/h | 6.253 mm | rows after the restart = p1_upd |
 
 The 9 input-check configurations use the plan and time units of p2_def and p3_def and change only the map files, the list
 or the format (the data are made by `make_frames.py`; NaN is in columns 2 and 3 of the second row from the north and in
@@ -120,14 +124,16 @@ literature.
 **Rainfall intensity.** The intensity $`r_i`$ of step $`i`$ (it in the code; time $`(i-1)\Delta t \to t_i = i\Delta t`$) is
 set by the end time $`t_i`$ (developer.md §88.1). A map value $`M`$ is the rain (mm) accumulated over $`T_u`$, so the
 intensity is $`M/T_u`$, and the runoff rate $`\rho`$ scales both the precipitation passed to the water balance and the
-output Pr in every prtype (§88.5). When the frame number $`k`$ of prtype = 3 exceeds the number of files in the list,
+output Pr in every prtype (§88.5). The series of prtype = 1 and 2 are evaluated at the time of the update step
+$`u(i) = i - \mathrm{mod}(i, m)`$, every $`m`$ steps of `dt_prupdate`, and held until the next update ($`m`$ is 6 for the
+default 1 minute and 42 for p1_upd). When the frame number $`k`$ of prtype = 3 exceeds the number of files in the list,
 $`M_k = 0`$.
 
 ```math
 r_i = \frac{\rho}{1000}\times
 \begin{cases}
-P_1/3600 & (\text{prtype} = 1)\\
-M\,a(t_i)/T_u & (\text{prtype} = 2)\\
+P(t_{u(i)})/3600 & (\text{prtype} = 1)\\
+M\,a(t_{u(i)})/T_u & (\text{prtype} = 2)\\
 M_k/T_u,\quad k = \lfloor i/n \rfloor + 1 & (\text{prtype} = 3)
 \end{cases}
 ```
@@ -161,7 +167,9 @@ S_{\mathrm{p3}}(T) = \frac{\rho\,\Delta t\left[(n-1)M_1 + n M_2 + n M_3\right]}{
 
 p3_def gives $`(179 \times 6 + 180 \times 12) \times 10 / 1800`$ = 17.967 mm, p3_unit with $`T_u`$ = 3600 s gives
 8.983 mm, and p3_rr with $`\rho`$ = 0.75 gives 13.475 mm. p2_def takes the 24 mm as accumulated over 1 day, giving 1 mm/h
-(1.5 mm), and p2_min as accumulated over 60 minutes, giving 24 mm/h (36 mm).
+(1.5 mm), and p2_min as accumulated over 60 minutes, giving 24 mm/h (36 mm). p1_upd is 0 mm/h, the value at 0 minutes,
+in steps 1–41, and then a staircase rising by 0.7 mm/h every 7 minutes, so it gives
+$`\left(42 \times 0.7 \times (1 + 2 + \dots + 11) + 37 \times 8.4\right) \times 10 / 3600`$ = 6.253 mm.
 
 **A mix-up of units.** Reading minutes as seconds gives a factor of 60, mixing up 1 day and 1 hour a factor of 24, and the
 inverse gives 1/60 or 1/24, so the relative difference is at least $`1 - 1/24`$ = 0.96. The tolerance 1e−9 lies between
@@ -217,7 +225,8 @@ the same binary values and perform the same operations in the same order, so the
 prtype = 3 the precipitation is computed every step and the frame switch is judged only at the boundaries of $`n`$ steps, so
 `dt_prupdate` has no effect (§88.4). A restart continues the same time axis $`t = t_0 + i\Delta t`$ from the saved step
 number and reads again the frame that contains the current time right after the restart (§7), so the rows after the restart
-are the same as in the continuous run.
+are the same as in the continuous run. The series of prtype = 1 and 2 are evaluated at the time of the last update step
+$`u(i)`$ right after a restart too (§197.2), so a restart between updates also gives the same rows as the continuous run.
 
 **Time column.** The time at the start of each row of Log.txt and the screen and in the second column of FILENUMBER.csv is
 a string 12 characters wide, whose format changes with the size of the time (§160; `ctime` in Check_prmap.py builds the
@@ -259,7 +268,8 @@ limit.
 | $`\Delta t`$, $`t_i`$, $`T`$ | time step (10 s; long_* in the table above), end time of step $`i`$, duration (5400 s) | s |
 | $`r_i`$ | rainfall intensity of step $`i`$ (the value reaching the ground) | m/s |
 | $`\rho`$ | runoff rate (`runoff_rate`; default 1, 0.75 in `*_rr`) | — |
-| $`P_1`$ | intensity of prtype = 1 (`prval`; 4 mm/h) | mm/h |
+| $`P(t)`$ | intensity of prtype = 1 (linear interpolation of `prval`; constant 4 mm/h in p1_rr, 0 at 0 minutes → 10 mm/h at 100 minutes in p1_upd) | mm/h |
+| $`m`$, $`u(i)`$ | number of steps between rain updates (from `dt_prupdate`; 6 by default, 42 in p1_upd), the update step at which the rain of step $`i`$ was computed | — |
 | $`M`$, $`a`$ | map value of prtype = 2 (24 mm), multiplier series (1) | mm, — |
 | $`M_k`$, $`k`$ | value of frame $`k`$ of prtype = 3 (6, 12, 0 mm), frame number | mm, — |
 | $`T_u`$ | accumulation time of the map values (`dt_mapunit(_c)`) | s |
@@ -275,20 +285,20 @@ limit.
 
 ## Pass criteria
 
-After the 28 runs (for long_steps and the 4 input-check configurations that stop, the exit code shows that they stop),
-`Run.sh` passes the 26 configurations and `restart` to `Check_prmap.py`, and the case passes when all of the following 105
-items hold (any failure gives exit code 1). No reference is used.
+After the 31 runs (for long_steps and the 4 input-check configurations that stop, the exit code shows that they stop),
+`Run.sh` passes the 27 configurations and `restart` and `restart_p1` to `Check_prmap.py`, and the case passes when all of
+the following 108 items hold (any failure gives exit code 1). No reference is used.
 
-**1. End time** (18 configurations, including p3_mask). The time $`t_{\mathrm{last}}`$ of the last row of Log.txt is the end of the run.
+**1. End time** (19 configurations, including p3_mask). The time $`t_{\mathrm{last}}`$ of the last row of Log.txt is the end of the run.
 
 ```math
 \lvert t_{\mathrm{last}} - 5400\ \mathrm{s} \rvert < 10^{-6}\ \mathrm{s}
 ```
 
-**2. Accumulated S** (17 configurations). The largest relative difference from the theoretical S (`expected` in
+**2. Accumulated S** (18 configurations). The largest relative difference from the theoretical S (`expected` in
 Check_prmap.py, the sum of $`r_i`$ above) over all rows of Log.txt with $`t > 0`$ (9 rows every 600 s). The relative
 difference from rounding to the 14 digits shown in Log.txt is at most $`0.5 \times 10^{-14}\ \mathrm{m} / S_{\min}`$ =
-4.0e−11 even for the smallest S (p2_rr at 600 s; 1.25e−4 m).
+1.4e−10 even for the smallest S (p1_upd at 600 s; 3.69e−5 m).
 
 ```math
 \max_{t_j > 0}\ \frac{\lvert S_{\mathrm{Log}}(t_j) - S(t_j) \rvert}{S(t_j)} < 10^{-9}
@@ -327,13 +337,14 @@ differing bytes).
 N_{\mathrm{diff}}\left(\texttt{result\_X/Log.txt},\ \texttt{result\_Y/Log.txt}\right) = 0
 ```
 
-**6. Restart** (1 item). `result_p3_restart/Log.txt` has 5 or more rows with $`t > 2700`$ s, and each row agrees in full
-(the whole string, including the progress column) with the row of `result_p3_prupdate/Log.txt` at the same time.
+**6. Restart** (2 items). `result_p3_restart/Log.txt` and `result_p1_restart/Log.txt` have 5 or more rows with
+$`t > 2700`$ s, and each row agrees in full (the whole string, including the progress column) with the row of the
+continuous run (`result_p3_prupdate/Log.txt`, `result_p1_upd/Log.txt`) at the same time.
 
 ```math
 N_{\mathrm{row}}(t > 2700\ \mathrm{s}) \ge 5,
 \qquad
-\mathrm{Log}_{\mathrm{restart}}(t) = \mathrm{Log}_{\mathrm{prupdate}}(t)
+\mathrm{Log}_{\mathrm{restart}}(t) = \mathrm{Log}_{\mathrm{cont}}(t)
 ```
 
 **7. Time column** (long_h, long_y, long_rec; 4 items each). (a) The first 12 characters of data row $`j`$
@@ -412,8 +423,8 @@ p2_min (24). (b) Largest relative difference of S (item 2; p3_mask, which does n
 bars are the rounding bound of the 14 digits in Log.txt, and the dashed line is the lower bound 0.96 of the relative
 difference a mix-up of units would give. (c) Output Pr of the configurations with runoff rate 0.75 (dots; the same value in
 all 32 cells) and the intensity of each step × 3.6e6 (lines; item 3). For p3_mask, the value on the 22 land cells (●) and
-the largest absolute value on the 10 sea and outside cells (×) (item 10). (d) S of p3_prupdate (continuous), p3_save and
-p3_restart with the theory (item 6). The list on the left is the pairs of item 5.
+the largest absolute value on the 10 sea and outside cells (×) (item 10). (d) S of the two save → restart pairs (p3_prupdate
+(continuous), p3_save and p3_restart, and p1_upd (continuous), p1_save and p1_restart) with the theory (item 6). The list on the left is the pairs of item 5.
 
 ![Results: formats of the time column, the rows around each change, and the text of the numeric time columns](figs/result_time.webp)
 
@@ -436,6 +447,7 @@ do not fit.
 | `p3_unit` | 0.00898333333333 m | 8.983 mm | 1.1e−12 | display (2 lines) |
 | `p3_prupdate` | 0.01796666666667 m | 17.967 mm | 5.5e−13 | display (2 lines); byte-identical to p3_def |
 | `p1_rr` | 0.00450000000000 m | 4.500 mm | 1.9e−16 | Pr = 3 mm/h (7 files); display |
+| `p1_upd` | 0.00625333333333 m | 6.253 mm | 1.2e−10 | — |
 | `p2_rr` | 0.00112500000000 m | 1.125 mm | 1.9e−16 | Pr = 0.75 mm/h (7 files); display (2 lines) |
 | `p3_rr` | 0.01347500000000 m | 13.475 mm | 1.9e−16 | Pr = 9, 9, 18, 18, 0, 0, 0 mm/h; display (3 lines) |
 | `p3_mask` | (not compared) | 20.967 mm on land | — | Pr = 12, 12, 24, 24, 6, 6, 0 mm/h on the 22 land cells, 0 on the 10 sea and outside cells; display (3 lines) |
@@ -445,10 +457,10 @@ do not fit.
 | `p3_gtif` | 0.01796666666667 m | 17.967 mm | 5.5e−13 | display (2 lines); byte-identical to p3_def |
 | `p3_many` | 0.01800000000000 m | 18.000 mm | 1.9e−16 | display (2 lines) |
 
-- In all 17 configurations S agrees with the theory to the 14 digits of Log.txt. The largest relative difference is 2.3e−11
-  for p2_nan at 600 s, inside the rounding bound of the display (3.4e−11 for this S), with a margin of a factor of more
-  than 40 to the tolerance 1e−9. The 1.9e−16 of the configurations whose S is written exactly with 14 digits is double
-  precision rounding (about 1 ulp) (Figure 2 (b)). Item 1 passes in all 18 configurations (Log.txt has 10 rows from 0 to
+- In all 18 configurations S agrees with the theory to the 14 digits of Log.txt. The largest relative difference is 1.2e−10
+  for p1_upd at 600 s, inside the rounding bound of the display (1.4e−10 for this S), with a margin of a factor of more
+  than 8 to the tolerance 1e−9. The 1.9e−16 of the configurations whose S is written exactly with 14 digits is double
+  precision rounding (about 1 ulp) (Figure 2 (b)). Item 1 passes in all 19 configurations (Log.txt has 10 rows from 0 to
   5400 s).
 - For p3_def, p3_c30, p3_unit, p3_prupdate, p3_rr, p3_bil and p3_gtif the largest relative difference is in the row at
   1800 s, the frame boundary. S of
@@ -473,9 +485,13 @@ do not fit.
   the limit of open files (64) (even without the limit it stops, trying to open the empty lines at the end as files), the S
   of p3_nan becomes NaN, p2_neg and p3_neg run to the end with negative rain (S of 1.4512 mm and 17.405 mm), and p3_gtif
   stops because a GeoTIFF list is not accepted.
-- In the restart configuration, the 5 rows of `Log.txt` with $`t > 2700`$ s (50 to 90 minutes) agree in full with the
-  continuous run. The restart row (2700 s; S = 12.0333 mm) is not compared because the continuous run has no row at that
-  time (Figure 2 (d)). The Log.txt of p3_save ends with the row at 2400 s (2700 s is not a multiple of 600 s).
+- In both restart pairs, the 5 rows of `Log.txt` with $`t > 2700`$ s (50 to 90 minutes) agree in full with the
+  continuous run. The restart rows (2700 s; S = 12.0333 mm and 1.4467 mm) are not compared because the continuous runs
+  have no row at that time (Figure 2 (d)). The Log.txt of p3_save and p1_save ends with the row at 2400 s (2700 s is not a
+  multiple of 600 s). If the value at the restart time (45 minutes) were given right after the restart, steps 271–293
+  (2700 to 2930 s) of p1_restart would get 4.5 mm/h instead of 4.2 mm/h, the S of the row at 50 minutes would be
+  1.82944 mm, 1.1 % more than the 1.81028 mm of the continuous run, and none of the 5 rows would agree (checked in
+  developer.md §197.2).
 - Time column: the Log.txt of long_h has 23 rows (20 rows up to 950 hours in `hhh:mm:ss.ss` and 3 rows from 1000 hours in
   `hhhhhh:mm:ss`), and its FILENUMBER.csv 5 rows. The Log.txt of long_y has 1201 rows (1 row at 0 hours, 999 rows from 1
   million to 999 million hours, and 201 rows from 1 billion hours); the header row repeated every 36 rows (34 rows) is not
@@ -503,9 +519,9 @@ do not fit.
 - The values on land cells are uniform in every configuration, so values that differ by cell are not checked. The spatial
   order of a map (orientation of rows and columns) is checked only by p3_mask: if the values of its frames on sea and outside
   cells (−9999 and NaN) moved onto land cells, item 10 (b) would fail. The other configurations have the same value in all
-  cells and cannot check it. The multiplier series of prtype = 2 is constant at 1 and the series of prtype = 1 is constant too,
-  so the interpolation of the series and the holding between updates by `dt_prupdate` with prtype = 1 and 2 are not checked
-  either.
+  cells and cannot check it. The multiplier series of prtype = 2 is constant at 1, so the interpolation of the series of
+  prtype = 2 and the holding between updates by `dt_prupdate` are not checked for it (p1_upd checks them for prtype = 1;
+  prtype = 1 and 2 share the code of the evaluation time).
 - f3.txt is 0 in all cells, so the rule that a frame beyond the number of files in the list (step 540) gives 0 is checked
   only by the last file of the output Pr of p3_mask (5400 s). The accumulated S cannot tell it apart.
 - The handling of sea and outside cells is checked only with prtype = 3 (prtype = 1 and 2 follow the same rule in the code,
@@ -522,7 +538,11 @@ do not fit.
   There is a known limitation that the timing of applying interception to the frame read again on a restart with
   prtype = 3 can differ by one application from the uninterrupted run (only when interception is used; developer.md §7.1).
   Precipitation supplied from outside through BMI does not pass the runoff rate by contract (§88.5) and is not checked
-  here.
+  here. The factor of the precipitation elevation correction is computed again from the surface at the restart time, so a
+  restart between updates in a run whose terrain changes (erosion, deposition, glaciers) gives rain up to the next update
+  that differs slightly from the uninterrupted run
+  ([Rainfall and meteorology](../../../docs/en/users_guide/forcing.md#output-and-monitoring)). This check has no terrain
+  change and does not use the elevation correction.
 - Item 4 matches part of a line, so it does not confirm that p2_prio has no "(default)" or that the configurations with
   runoff rate 1 show no runoff-rate line (both are as expected in the screen records).
 - The time column does not include negative times or 1 trillion hours or more (`*`). The numeric time columns are checked
@@ -540,33 +560,33 @@ do not fit.
 
 ```
 make
-./Run.sh            # serial (28 runs + check; about 3 seconds of elapsed time)
+./Run.sh            # serial (31 runs + check; about 3 seconds of elapsed time)
 ./Run_MPI.sh 2      # MPI (N ranks, default 2; N ≤ 4 since there are 8 rows)
 python3 Fig.py      # draws Figures 1–3 into figs/ (English version: python3 Fig.py en into en/figs/)
 ```
 
 There is no comparison with a reference. `Run.sh` judges pass or fail with items 1–11 of `Check_prmap.py` and copies the
-serial Log.txt files to `result_serial/`. `Run_MPI.sh N` runs the same 28 runs with N ranks and applies the same check, and
-when `result_serial/` exists it compares the Log.txt of the 22 runs (the 21 configurations and p3_restart) byte for byte
-with the serial copies (a difference is a failure). The CI on every push (ci.yml) runs the serial `Run.sh` and the MPI
+serial Log.txt files to `result_serial/`. `Run_MPI.sh N` runs the same 31 runs with N ranks and applies the same check, and
+when `result_serial/` exists it compares the Log.txt of the 24 runs (the 22 configurations, p3_restart and p1_restart) byte
+for byte with the serial copies (a difference is a failure). The CI on every push (ci.yml) runs the serial `Run.sh` and the MPI
 `./Run_MPI.sh 2`. The MPI job does not run the serial case, so there is no comparison with the serial run there, only the
-check of `Check_prmap.py`. `Run_MPI.sh` overwrites `result_<configuration>/`, `save/` and `Screen_<configuration>.log`.
+check of `Check_prmap.py`. `Run_MPI.sh` overwrites `result_<configuration>/`, `save/`, `save_p1/` and `Screen_<configuration>.log`.
 Fig.py reads the results of `Run.sh`.
 
 | File | Contents |
 |---|---|
-| `param_p2_*.txt`, `param_p3_*.txt`, `param_p1_rr.txt` | the 22 precipitation configurations (9 of them input checks) and the save and restart (p3_save, p3_restart) |
+| `param_p2_*.txt`, `param_p3_*.txt`, `param_p1_*.txt` | the 23 precipitation configurations (9 of them input checks) and the two save and restart pairs (p3_save and p3_restart, p1_save and p1_restart) |
 | `param_long_h.txt`, `param_long_y.txt`, `param_long_rec.txt` | the 3 configurations for the time column (no rain) |
 | `param_long_steps.txt` | the configuration whose number of steps exceeds the limit and stops at start-up (item 9) |
 | `data_prmap/` | `prmap.txt` (24 mm in all cells), `maplist.txt` and `f1.txt`–`f3.txt` (6, 12 and 0 mm in all cells). For p3_mask, `mask.txt` and `sw.txt` (domain mask and sea mask), `maplist_mask.txt` and `m1.txt`–`m3.txt` (6, 12 and 3 mm on land). For the input checks, `prmap_nan.txt`, `prmap_neg.txt`, `n1.txt`, `neg2.txt`, `b1`–`b3.bil` (with `.hdr`), `g1`–`g3.tif` and `maplist_{nan,neg,nofile,blank,bil,gtif,many}.txt` |
 | `make_frames.py` | makes the map files and lists of the input checks (they are committed, so it normally need not be run) |
-| `Run.sh`, `Run_MPI.sh` | the 28 runs and the check, copies of the serial Log.txt and the comparison with MPI |
+| `Run.sh`, `Run_MPI.sh` | the 31 runs and the check, copies of the serial Log.txt and the comparison with MPI |
 | `Check_prmap.py` | the check (items 1–11) |
 | `Fig.py` | Figures 1–3 |
 | `result_<configuration>/` | Log.txt and rasters such as H; `*_rr` also Pr0000–Pr0006, p3_mask also Pr0000–Pr0006 and X0000, long_h, long_y and long_rec also FILENUMBER.csv, and long_rec also `probes/`, `fluxes/`, `dams/`, `structures/` and summary.csv for the check |
 | `Screen_<configuration>.log` | screen records (item 4 looks for the lines of the adopted values and the input checks, items 9 and 11 for the stop messages) |
-| `save/` | the state p3_save saved at 2700 s (read by p3_restart) |
-| `result_serial/` | copies of the 22 Log.txt files left by `Run.sh` (`Log_<configuration>.txt`; compared by `Run_MPI.sh`) |
+| `save/`, `save_p1/` | the states p3_save and p1_save saved at 2700 s (read by p3_restart and p1_restart) |
+| `result_serial/` | copies of the 24 Log.txt files left by `Run.sh` (`Log_<configuration>.txt`; compared by `Run_MPI.sh`) |
 
 ## Related documents
 
@@ -581,6 +601,6 @@ Fig.py reads the results of `Run.sh`.
 - [Suspend and restart](../../../docs/en/users_guide/restart.md#agreement-with-an-uninterrupted-run) — time axis of a restart and agreement with the uninterrupted run
 - developer.md §88 (specification §88.1, relation to `dt_prupdate` §88.4, runoff rate and output Pr §88.5), §7 (the current
   frame is read again on a restart; known limitation in §7.1), §160 (time column; the numeric time columns in §160.5, the conversion of the output window into steps in §160.6) and §197.2 (cells that get rain, checks and reading of map
-  files)
+  files, the rain right after a restart with prtype = 1 and 2)
 - A check of the same unit convention: configurations 3, 3' and 3'' of [test/tide](../../tide/en/README.md) (interval
   `dt_timaplist_c` of the list of tide maps)

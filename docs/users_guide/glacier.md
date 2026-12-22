@@ -314,8 +314,10 @@ $`\min(1, (\tan\theta - \tan\theta_c)/\tan\theta_c)`$ を、最も急な下り�
   tempval(:,2) = 182.5, 10.0
   tempval(:,3) = 365.0, -5.0
   f_temp_lapse = 1              ! 標高減率(雪線の標高依存)
+  temp_zref = 0.0               ! tempval の気温の標高 (m。必須)
   f_prec_lapse = 1              ! 降水の標高勾配(高所ほど涵養が多い)
   prec_lapse = 5.0              ! +5%/100m
+  prec_zref = 0.0               ! 倍率が 1 の標高 (m。必須)
 /
 &list_snow
   snow_ddf = 4.0                ! 既定と同じ(省略可)

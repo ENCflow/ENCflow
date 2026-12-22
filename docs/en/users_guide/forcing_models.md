@@ -95,7 +95,7 @@ T = T_{\mathrm{input}} + \Delta T - \gamma\,(z - z_{T,\mathrm{ref}}),
 \gamma = \frac{\mathtt{temp\_lapse}}{100}
 ```
 
-where $`z_{T,\mathrm{ref}}`$ is `temp_zref` and $`\Delta T`$ the value of
+where $`z_{T,\mathrm{ref}}`$ is `temp_zref` (required) and $`\Delta T`$ the value of
 `tempofs` (zero if omitted). A lapse rate of 0.65 °C/100 m over 1000 m
 lowers the temperature by 6.5 °C. Combining the lapse rate with temperature
 maps (`fn_tempmap`) is rejected at initialisation (the offset `tempofs`
@@ -112,8 +112,11 @@ F_P = \max\!\left(0,\ 1 + \beta\,(z - z_{P,\mathrm{ref}})\right),
 \beta = \frac{\mathtt{prec\_lapse}}{10000}
 ```
 
-with $`z_{P,\mathrm{ref}}`$ = `prec_zref`. A gradient of 10 %/100 m over
-500 m gives a factor of 1.5; negative factors are clamped to 0. The
+with $`z_{P,\mathrm{ref}}`$ = `prec_zref` (required). A gradient of 10 %/100 m over
+500 m gives a factor of 1.5; negative factors are clamped to 0. Neither reference elevation is derived from the
+terrain; the user gives both. A value derived from the terrain, such as the lowest elevation of the domain, would
+change when a run whose terrain changes by erosion, deposition or glaciers is restarted, and the restarted run would
+no longer agree with the uninterrupted one. The
 precipitation correction and the snow temperature use the ice-surface
 elevation $`z + h_i`$ when a glacier is active; evapotranspiration uses
 the ground elevation $`z`$.
@@ -309,13 +312,16 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 ## 7. Changes that altered results (for comparing with earlier versions)
 
 With the same input, versions before the following dates give different results. As a guide when comparing with
-results run earlier, the main changes in the meteorological forcing chapter are listed (newest first). The
-development record (developer.md) is in Japanese.
+results run earlier, the main changes in the meteorological forcing chapter are listed (newest first). "Settings
+that reproduce earlier results" state the defaults before that date explicitly; changes with an empty cell cannot be
+undone by settings. The development record (developer.md) is in Japanese.
 
-| Date | What changed | Effect on the results | Development record |
-|---|---|---|---|
-| 2026-10-29 | The runoff rate `runoff_rate` scales both the precipitation intensity passed to the water budget and the output Pr, whatever the `prtype`, and the output Pr is the precipitation entering the water budget in mm/h ([precipitation in the chapter](forcing.md#precipitation-list_precip)) | Runs with `runoff_rate` other than 1, and runs with `prtype` = 3 that output the precipitation intensity (`f_out_pre = 1`). Before, with `prtype` = 1, 2 it scaled only the output Pr and did not affect the water budget, and with `prtype` = 3 it scaled only the water budget and the output Pr stayed at the values of the file (not in mm/h unless `dt_mapunit` was 60 min) | §88.5 |
-| 2026-10-27 | The times of distributed files are corrected: the value of `dt_mapunit` is read in minutes (before, in seconds), `dt_mapunit_c` takes effect, and `dt_maplist_c` sets the frame interval and the accumulation time. The frames of `prtype` = 3 switch at the steps of the `dt_maplist` boundaries ([precipitation in the chapter](forcing.md#precipitation-list_precip)) | Runs that give `dt_mapunit`, `dt_mapunit_c` or `dt_maplist_c` (`prtype` = 2, 3), and runs with `prtype` = 3 in which the number of steps of `dt_maplist` is not a multiple of that of `dt_prupdate` (default 1 min). Before, `dt_mapunit = 60` gave 60 times the rain, `dt_maplist_c` gave 1/60 of the rain, and `dt_mapunit_c` had no effect. The frames switched only at the common multiples of the two (with dt = 7 s and `dt_maplist` = 60 min, the hourly switch came about every 9 hours) | §88.2, §88.4 |
+| Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
+|---|---|---|---|---|
+| 2026-12-22 | With `f_temp_lapse = 1` or `f_prec_lapse = 1`, the reference elevations `temp_zref` and `prec_zref` are required, and a run without them stops at start-up ([meteorological forcing field in the chapter](forcing.md#meteorological-forcing-field-list_meteo)) | Runs that omitted a reference elevation stop. Before, the default was the lowest elevation of the cells of the computational domain (sea included), and a restart of a run whose terrain changes took the lowest elevation at the restart time | Give the omitted reference elevation the lowest initial elevation of the cells of the computational domain (m) | §197.2 |
+| 2026-12-22 | With `prtype` = 1, 2, a restart from a state saved between updates gives the precipitation from the restart to the next update at the value of the time of the last update ([output and monitoring in the chapter](forcing.md#output-and-monitoring)) | The rain from the restart to the next update in runs with time-varying `prtype` = 1, 2 restarted between the `dt_prupdate` updates. Before, the value at the restart time was given, which did not agree with the uninterrupted run | | §197.2 |
+| 2026-10-29 | The runoff rate `runoff_rate` scales both the precipitation intensity passed to the water budget and the output Pr, whatever the `prtype`, and the output Pr is the precipitation entering the water budget in mm/h ([precipitation in the chapter](forcing.md#precipitation-list_precip)) | Runs with `runoff_rate` other than 1, and runs with `prtype` = 3 that output the precipitation intensity (`f_out_pre = 1`). Before, with `prtype` = 1, 2 it scaled only the output Pr and did not affect the water budget, and with `prtype` = 3 it scaled only the water budget and the output Pr stayed at the values of the file (not in mm/h unless `dt_mapunit` was 60 min) |  | §88.5 |
+| 2026-10-27 | The times of distributed files are corrected: the value of `dt_mapunit` is read in minutes (before, in seconds), `dt_mapunit_c` takes effect, and `dt_maplist_c` sets the frame interval and the accumulation time. The frames of `prtype` = 3 switch at the steps of the `dt_maplist` boundaries ([precipitation in the chapter](forcing.md#precipitation-list_precip)) | Runs that give `dt_mapunit`, `dt_mapunit_c` or `dt_maplist_c` (`prtype` = 2, 3), and runs with `prtype` = 3 in which the number of steps of `dt_maplist` is not a multiple of that of `dt_prupdate` (default 1 min). Before, `dt_mapunit = 60` gave 60 times the rain, `dt_maplist_c` gave 1/60 of the rain, and `dt_mapunit_c` had no effect. The frames switched only at the common multiples of the two (with dt = 7 s and `dt_maplist` = 60 min, the hourly switch came about every 9 hours) |  | §88.2, §88.4 |
 
 The § numbers of the development record are sections of docs/developer.md.
 

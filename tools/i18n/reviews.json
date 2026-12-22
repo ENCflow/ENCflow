@@ -311,20 +311,20 @@
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "9c2fc836fb07c062a1ad135cc49475e59d0a52187481a7700cbef5ce061f38a5",
-      "target_sha256": "dbe4f0e4a7235111cece2fa1266982c77bd29b3a17acc1782c06ad95df1caf0a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1726e7706f6750a206b3c162f6f60df84349da014948ffc81d6ce0ef0622228d",
+      "target_sha256": "f635f68a0a6544833157824835720bba01cab346237b59ff091f293ef1f1c17d",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese source and the English mirror line by line, with formulas, code spans, links and numbers checked by script)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "1282e502bd6b5d64d6383f6d9a20d53ca4e6c890800b6886552f8000301b235b",
-      "target_sha256": "585660cfcc439baacb13317950928b0392ece650fb88e63cf74d2ee8a0a15115",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1212435cbbee7efe02deabcbbd092166abdc5b288152fb14a4c4ddc9b75d3965",
+      "target_sha256": "c24cd12551801247863370073fc268e77039f8764dc6d39dcd1105a899072f94",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese source and the English mirror line by line, with formulas, code spans, links and numbers checked by script)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/front_lag.md",
@@ -365,11 +365,11 @@
     {
       "source": "docs/users_guide/glacier.md",
       "target": "docs/en/users_guide/glacier.md",
-      "source_sha256": "5df8540ed863a5489a6f14c476d0edf97bca9e6f0c0ba74e76f8e387741010de",
-      "target_sha256": "0852d207277b270d50e2fd17590ea14e8fd25efe5a25b7908b0fb0353e5da794",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "54599dd6d5b9673553f9b3aebd33400f8320a00499c703ad10e5886343cdd82a",
+      "target_sha256": "58e54dfa767bbe938e624d1f60245e02d301dd818842910bd9b4fedf85bb9956",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese source and the English mirror line by line, with formulas, code spans, links and numbers checked by script)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/gwflow.md",
@@ -842,11 +842,11 @@
     {
       "source": "examples/List_samples/list_meteo.txt",
       "target": "examples/List_samples/en/list_meteo.txt",
-      "source_sha256": "b316f9a68c4d29a7529205fa54eb2b8a1e82be4fd3b1876346501520ab8198e0",
-      "target_sha256": "2c632cca7c353b5e9039381a1719fdd3a8b651fe23518f9614619350a426e11d",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "05032b85a61a4f978d905daf9f4fdddd63a6507383b12ef06c0045a8d11654a0",
+      "target_sha256": "44a47aa1ffbb09b4591d0dba152d175de2d0a61a4308a5f1ae6745f732132da1",
+      "reviewer": "Claude (Claude Code session; compared the changed comment lines of both files; values, identifiers and the active state of each line match)",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "examples/List_samples/list_paddy.txt",
@@ -8438,17 +8438,17 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "b27ab28f695795ec1d538030c36b9093de3e1ce77572ebd62cab312afdb3e39c",
-      "target_sha256": "082874e504efc624aab5fa75267ae57e4f49a8902a465527ddb5ccde898ef44c",
-      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror section by section, with formulas, code spans and numbers checked by script)",
+      "source_sha256": "f3caf1ba9fae33392f9667d61541d6790220c7d242be23f9b63522762d235c5f",
+      "target_sha256": "eaec9c1d0203e5f1fd3c1a4cac789bfa37419577bb444afa7f5ca80fb99bf64f",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese source and the English mirror line by line, with formulas, code spans, links and numbers checked by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/prmap/figs/result.webp",
       "target": "test/prmap/en/figs/result.webp",
-      "source_sha256": "4e3076a23d15ff79eb367417e0c7afcf5e66dc053b7935a0c296baeb9d621420",
-      "target_sha256": "1e4264b8e5f08bf1d568dad6676d136a2a81c0077498d58f2362c4361e1a0c4e",
+      "source_sha256": "e09f97c04ee5fd875205bc550aea7daa6395a31c9e5a9cf4425247b24b1c14ea",
+      "target_sha256": "7712e789886ec8ee5c0ac6d81d254cb5a5f4c7450011b6823ba848fa16992a4d",
       "reviewer": "Claude (Claude Code session; viewed both redrawn figures; same data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
@@ -8465,9 +8465,9 @@
     {
       "source": "test/prmap/figs/setup.webp",
       "target": "test/prmap/en/figs/setup.webp",
-      "source_sha256": "2a6b7daea8b1c05a373aa90aaa88d76c1b3facf5281d9c326780fc9308f55262",
-      "target_sha256": "bd202a81cffcba9ae5c3a58b38799595793d5e04dbaa9a41979de53d358ee2bd",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "0193a2d647cd64b42c79401991ce576196f576c30cb1e8c80869a424302fad03",
+      "target_sha256": "ebda8088623306d6fda1441786dd04842f5c7a8ab39665c20cc5d5d4169854c2",
+      "reviewer": "Claude (Claude Code session; viewed both redrawn figures; same data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },

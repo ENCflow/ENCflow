@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-# prmap(降雨分布 prtype = 2・3 の時間の単位と、流出率・出力 Pr)の検定
+# prmap(降雨分布 prtype = 2・3 の時間の単位と、流出率・出力 Pr・降雨の更新間隔と再開)の検定
 # (developer.md §88)
-#   使い方: Check_prmap.py [tag ...]   (省略時は全構成と restart)
+#   使い方: Check_prmap.py [tag ...]   (省略時は全構成と restart・restart_p1)
 #   読むもの: result_<tag>/Log.txt・Pr*.txt と Screen_<tag>.log(Run.sh・Run_MPI.sh が作る)
 #
 #   4 × 8 セルの平坦な閉領域に一様な雨を与えるので、Log の S(領域平均の水深)は
 #   降った雨の積算に等しい。ステップ it(時刻 (it−1)·dt → it·dt)の降水強度は
-#     prtype = 1: 系列の値 (mm/h)(一定)
+#     prtype = 1: 系列の値 (mm/h)。系列は dt_prupdate ごとの更新の時刻で評価し、次の更新まで保つ
+#                 (ステップ it は最後の更新のステップ it − mod(it, n) の時刻の値。n = dt_prupdate / dt)
 #     prtype = 2: 分布の値 × 倍率 / dt_mapunit(倍率は 1 で一定)
 #     prtype = 3: フレーム k = it // n + 1 の値 / dt_mapunit(n = dt_maplist / dt
 #                 ステップ。切替はステップの終わりの時刻で判定するので、最初の
@@ -19,8 +20,11 @@
 #   (*_rr)では、出力 Pr(番号 k の時刻 k·dt_file)が同じ降水強度を mm/h で表した
 #   値であることも確かめる(§88.5。prtype = 3 もファイルの値ではなく mm/h)。
 #   restart は、prtype = 3 をフレームの途中で保存して再開した結果(p3_restart)の
-#   再開後の Log が連続計算(p3_prupdate)とビット一致すること。構成は param_*.txt と
-#   対で保守する。
+#   再開後の Log が連続計算(p3_prupdate)とビット一致すること。p1_upd は時間で変わる系列(0 から 100 分で
+#   10 mm/h へ直線に増える)を dt_prupdate = 7 分で更新する構成で、S が階段の降水強度の積算に等しいこと。
+#   restart_p1 は、p1_upd を更新の間(45 分。更新は 42 分と 49 分)で保存して再開した結果(p1_restart)の再開後の
+#   Log が連続計算(p1_upd)とビット一致すること(再開の直後も最後の更新の時刻の値を使う。developer.md §197.2)。
+#   構成は param_*.txt と対で保守する。
 #   p3_mask は海(1 列目)と領域外(3・4 行目の 4 列目)を含む構成で、出力 Pr が領域内の陸のセル(X0000 = 1)だけで
 #   降水強度、海(2)と領域外(0)では 0 であること(フレームの海と領域外の値は -9999 と NaN。prtype = 1・2 と同じ規則。
 #   developer.md §197.2)。陸の雨は海へ流れ出るので S は比べない。3 枚目のフレームが 0 でないので、リストの後
@@ -50,6 +54,8 @@ import sys
 
 DT, TT = 10.0, 5400.0
 P1 = 4.0                        # param_p1_rr.txt の prval (mm/h)
+# 時間で変わる系列の構成: tag: (系列 [(時刻 (min), 値 (mm/h))], 更新の間隔 dt_prupdate のステップ数)
+SERIES = {"p1_upd": ([(0.0, 0.0), (100.0, 10.0)], 42)}
 MAP2 = 24.0                     # prmap.txt の値 (mm)
 FRAMES = [6.0, 12.0, 0.0]       # f1〜f3.txt の値 (mm)
 # 構成ごとのフレームの値 (mm)。p3_mask は m1〜m3.txt の陸のセルの値、p3_nan は領域平均(1 枚目 n1.txt の陸の 4 セルは
@@ -60,7 +66,10 @@ MAP2_TAG = {"p2_nan": MAP2 * 28 / 32}
 # 海と領域外を含む構成: tag: X0000 の陸(1)・海(2)・領域外(0)のセルの数
 MASKED = {"p3_mask": (22, 8, 2)}
 RTOL = 1e-9
-T_SAVE = 2700.0                 # param_p3_save.txt の tt (s)
+T_SAVE = 2700.0                 # param_p3_save.txt・param_p1_save.txt の tt (s)
+# 保存・再開の組: tag: (再開の構成, 連続計算の構成, 保存の時刻の説明)
+RESTARTS = {"restart": ("p3_restart", "p3_prupdate", "in the middle of the second frame"),
+            "restart_p1": ("p1_restart", "p1_upd", "between the rain updates at 2520 s and 2940 s")}
 # 流出率を与えた構成(S と出力 Pr の両方に掛かる)。Pr は dt_file ごとに全 NCELL セルを
 # f12.4 で書くので、許容は表示の丸め
 RR = {"p1_rr": 0.75, "p2_rr": 0.75, "p3_rr": 0.75}
@@ -133,6 +142,7 @@ CASES = {
     "p3_prupdate": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
                                     "precip: dt_mapunit = 30.00000 min (default)"], "p3_def"),
     "p1_rr": (1, None, None, [RR_LINE], None),
+    "p1_upd": (1, None, None, [], None),
     "p2_rr": (2, 1440.0, None, ["precip: dt_mapunit = 1440.00000 min (default)", RR_LINE], None),
     "p3_rr": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
                               "precip: dt_mapunit = 30.00000 min (default)", RR_LINE], None),
@@ -176,11 +186,22 @@ def log_lines(path):
         return {hms(line.split()[0]): line for line in f if not line.startswith("time")}
 
 
+def series(pts, t_min):
+    # 系列の線形補間(最後の時刻の後は最後の値)
+    for (t1, v1), (t2, v2) in zip(pts, pts[1:]):
+        if t_min <= t2:
+            return v1 + (v2 - v1) * (t_min - t1) / (t2 - t1)
+    return pts[-1][1]
+
+
 def rate(tag, it):
     # ステップ it の降水強度 (m/s)。流出率を含む
     prtype, unit_min, list_min = CASES[tag][:3]
     rr = RR.get(tag, 1.0)
     if prtype == 1:
+        if tag in SERIES:
+            pts, n = SERIES[tag]
+            return series(pts, (it - it % n) * DT / 60.0) / 1000.0 / 3600.0 * rr   # 最後の更新の時刻の値
         return P1 / 1000.0 / 3600.0 * rr
     if prtype == 2:
         val = MAP2_TAG.get(tag, MAP2)
@@ -304,16 +325,17 @@ def main(tags):
             text = open(fn).read() if os.path.exists(fn) else ""
             check(STOPS[tag] in text, f"{fn}: the run stops {when} with '{STOPS[tag]}'")
             continue
-        if tag == "restart":
-            print("== prmap restart: result_p3_restart vs result_p3_prupdate")
-            if not all(os.path.exists(f"result_{t}/Log.txt") for t in ("p3_restart", "p3_prupdate")):
-                check(False, "result_p3_restart/Log.txt or result_p3_prupdate/Log.txt not found")
+        if tag in RESTARTS:
+            rst, cont, when = RESTARTS[tag]
+            print(f"== prmap {tag}: result_{rst} vs result_{cont}")
+            if not all(os.path.exists(f"result_{t}/Log.txt") for t in (rst, cont)):
+                check(False, f"result_{rst}/Log.txt or result_{cont}/Log.txt not found")
                 continue
-            a = log_lines("result_p3_restart/Log.txt")
-            b = log_lines("result_p3_prupdate/Log.txt")
+            a = log_lines(f"result_{rst}/Log.txt")
+            b = log_lines(f"result_{cont}/Log.txt")
             rows = [t for t in sorted(a) if t > T_SAVE]
             check(len(rows) >= 5 and all(t in b and a[t] == b[t] for t in rows),
-                  f"Log.txt rows after the restart at {T_SAVE:g} s identical to the "
+                  f"Log.txt rows after the restart at {T_SAVE:g} s ({when}) identical to the "
                   f"continuous run ({len(rows)} rows)")
             continue
         if tag in MASKED:
@@ -404,7 +426,7 @@ def main(tags):
 
 
 if __name__ == "__main__":
-    known = list(CASES) + ["restart"] + list(LONG) + list(STOPS)
+    known = list(CASES) + list(RESTARTS) + list(LONG) + list(STOPS)
     args = sys.argv[1:] or known
     bad = [a for a in args if a not in known]
     if bad:

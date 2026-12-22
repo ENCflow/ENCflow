@@ -303,7 +303,7 @@ subroutine m_precip_makepre(pr, p, g, s, mt, updated)
   !---- 降雨強度時系列から一様分布データを作成 ----
   if (pr%prtype == 1) then
     updated = .true.
-    call get_prval(teval_cyc(), prval)   ! 現在時間ステップでの降水強度を計算
+    call get_prval(teval_cyc(), prval)   ! 最後の更新の時刻での降水強度を計算
     f = 1. / 1000. / 3600. * pr%runoff_rate   ! 単位を(mm/h)から(m/s)に換算し、流出率を掛ける
     !$omp parallel do &
     !$omp   default(none) shared(dcp, g, s, prval, f)
@@ -318,7 +318,7 @@ subroutine m_precip_makepre(pr, p, g, s, mt, updated)
   !---- 時系列倍率から分布データを作成 ----
   else if (pr%prtype == 2) then
     updated = .true.
-    call get_prval(teval_cyc(), prval)   ! 現在時間ステップでの倍率を計算
+    call get_prval(teval_cyc(), prval)   ! 最後の更新の時刻での倍率を計算
     !f = 1. / 1000. / 3600. / 24.   ! 単位を(mm/day)から(m/s)に換算
     f = 1. / 1000. / pr%dt_mapunit * pr%runoff_rate   ! 単位を(m/s)に換算し、流出率を掛ける
     !$omp parallel do &
@@ -376,12 +376,15 @@ subroutine m_precip_makepre(pr, p, g, s, mt, updated)
 
 contains
  !----------------------------------------------------
- ! 系列参照の評価時刻(周期強制 t_cycle 指定時は mod で折り返す。§32.4。
- ! 未指定なら s%t のまま = 従来とビット同一)
+ ! 系列参照の評価時刻。prtype = 1・2 の雨は idt_prupdate ステップごとに作り直して次の
+ ! 更新まで保つので、評価するのは最後の更新のステップ it - mod(it, idt_prupdate) の
+ ! 時刻(再開の直後の初回呼び出しが更新の境でなくても、中断なしの計算と同じ値になる。
+ ! 更新の境では s%t と同じ式 = 従来とビット同一。§197.2)。
+ ! 周期強制 t_cycle 指定時は mod で折り返す(§32.4)
  function teval_cyc() result(tv)
   real :: tv
-  tv = s%t
-  if (p%t_cycle > 0.0) tv = mod(max(s%t, 0.0), p%t_cycle)
+  tv = p%t0 + p%dt * (s%it - mod(s%it, pr%idt_prupdate))
+  if (p%t_cycle > 0.0) tv = mod(max(tv, 0.0), p%t_cycle)
  end function
  !----------------------------------------------------
  ! 時刻tでの降水強度または倍率を計算

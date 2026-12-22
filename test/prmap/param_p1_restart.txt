@@ -1,0 +1,51 @@
+!======================================================================
+! prmap: 降雨の更新間隔 dt_prupdate と再開の一致の検定(developer.md §197.2)
+!
+!   4 × 8 セル(Δx = Δy = 10 m)の平坦な閉領域に一様な雨を 1.5 h 与える。
+!   地表水は動かないので、Log の S(領域平均の水深)は降った雨の積算に等しい。
+!   検定は Check_prmap.py(構成の一覧は README.md)。
+!
+!   この構成: p1_save の保存状態から再開して 1.5 h まで。再開の直後の雨は最後の更新(42 分)の
+!   時刻の値なので(developer.md §197.2)、0:50 以降の Log が p1_upd とビット一致する
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 10.0
+  t0 = 0
+  tt = 5400                 ! 1.5 h
+  dt_disp = 600
+  dt_file = 5400
+  dt_recrd = 5400
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_precip = '-'
+  dir_data = 'data_prmap'
+  dir_result = 'result_p1_restart'
+  dir_save = 'save_p1'
+  f_state_restore = 1       ! 45 min の保存状態から再開(時間軸は継続)
+  f_disp_debug = 1          ! S を全有効桁で表示
+  f_check_cfl = 0
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0
+/
+
+&list_geoinfo
+  nx = 4
+  ny = 8                    ! np = 4 でもランクあたり 2 行
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.03
+/
+
+&list_precip
+  prtype = 1
+  prval(1:2,1) = 0, 0        ! (min, mm/h)。0 から 100 分で 10 mm/h へ直線に増える
+  prval(1:2,2) = 100, 10
+  dt_prupdate = 7           ! 分(42 ステップ)。雨は 7 分ごとに作り直して次の更新まで保つ
+/

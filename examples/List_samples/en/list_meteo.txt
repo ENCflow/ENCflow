@@ -27,8 +27,8 @@
   !      input only) ----
   f_temp_lapse = 1              ! 1 to enable
   temp_lapse = 0.65             ! lapse rate (degC/100m)
-  !temp_zref = 200.0            ! reference elevation (m; if omitted = the
-                                !   lowest elevation of the domain)
+  temp_zref = 200.0             ! reference elevation (m; required when
+                                !   f_temp_lapse = 1)
 
   ! ---- Long-period climate modulation (optional; Sec. 45) ----
   !   An air temperature offset series dT(t), linearly interpolated on the
@@ -46,6 +46,6 @@
   !   input when available)
   !f_prec_lapse = 1             ! 1 to enable
   !prec_lapse = 5.0             ! increase rate (%/100m)
-  !prec_zref = 200.0            ! reference elevation (m; if omitted = the
-                                !   lowest elevation of the domain)
+  !prec_zref = 200.0            ! reference elevation (m; required when
+                                !   f_prec_lapse = 1)
 /
