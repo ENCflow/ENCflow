@@ -187,7 +187,7 @@ i_k = k\,\frac{\Delta t_{\mathrm{file}}}{\Delta t}\quad (k = 0, 1, \dots, 6)
 ```
 
 **Cells that get rain.** In every prtype the rain is placed only on land cells inside the domain ($`x > 0`$ and
-$`sw \le 0`$), and the intensity on sea cells and cells outside the domain is 0 (developer.md §197.2). The values of a map
+$`sw \le 0`$), and the intensity on sea cells and cells outside the domain is 0 (developer.md §200.2). The values of a map
 file on sea and outside cells are read but not used, so −9999 or NaN is fine there. The output Pr is 0 on sea and outside
 cells ($`C_{\mathrm{land}}`$ is the set of cells with X0000 = 1).
 
@@ -209,7 +209,7 @@ prtype = 2 is checked at start-up and a frame of prtype = 3 when it is read, so 
 at that time. The list has one file per line; empty lines at the end are not counted, and an empty line inside the list
 stops the run (it would shift the order of the later frames). At start-up every file in the list is checked to exist, and
 a frame is opened and closed when it is read, so there is no limit on the number of files. The format is chosen by
-`f_input_mode` (text, bil or GeoTIFF), and the same values give the same rain whatever the format (developer.md §197.2).
+`f_input_mode` (text, bil or GeoTIFF), and the same values give the same rain whatever the format (developer.md §200.2).
 The rain on the $`N_{\mathrm{nan}}`$ NaN cells is 0, so S grows $`(N_c - N_{\mathrm{nan}})/N_c`$ times as fast during that
 frame.
 
@@ -226,7 +226,7 @@ prtype = 3 the precipitation is computed every step and the frame switch is judg
 `dt_prupdate` has no effect (§88.4). A restart continues the same time axis $`t = t_0 + i\Delta t`$ from the saved step
 number and reads again the frame that contains the current time right after the restart (§7), so the rows after the restart
 are the same as in the continuous run. The series of prtype = 1 and 2 are evaluated at the time of the last update step
-$`u(i)`$ right after a restart too (§197.2), so a restart between updates also gives the same rows as the continuous run.
+$`u(i)`$ right after a restart too (§200.2), so a restart between updates also gives the same rows as the continuous run.
 
 **Time column.** The time at the start of each row of Log.txt and the screen and in the second column of FILENUMBER.csv is
 a string 12 characters wide, whose format changes with the size of the time (§160; `ctime` in Check_prmap.py builds the
@@ -473,7 +473,7 @@ do not fit.
   value (difference 0) and the sea and outside cells are 0. The values of the frames on sea and outside cells (−9999 and NaN)
   appear in no output. Pr0006 (5400 s = step 540) is 0, not the land value of the third frame (3 mm per 30 minutes =
   6 mm/h), as the rule of 0 after the list says (Figure 2 (c)). In the version that also put the rain on sea and outside
-  cells (developer.md §197.2), the Pr on sea and outside cells becomes −19998 mm/h (−9999 mm per 30 minutes) and NaN, and
+  cells (developer.md §200.2), the Pr on sea and outside cells becomes −19998 mm/h (−9999 mm per 30 minutes) and NaN, and
   item 10 (b) fails. The depth on land is the same in both versions (the flow computation does not use the rain on sea and
   outside cells).
 - Input checks: in p2_nan and p3_nan the rain on the 4 NaN cells is 0, S agrees with the theoretical 1.3125 mm and
@@ -481,7 +481,7 @@ do not fit.
   p3_def. p3_many runs to the end even with the number of open files limited to 64, and shows 1100 files. The 4
   configurations that stop all stop with the messages in the table (exit code 1); p3_neg stops at 30 minutes (step 180),
   when it reads the second frame, so its Log.txt ends with the row at 20 minutes. In the version that opened all map files
-  at start-up and used the values on land cells without checking them (developer.md §197.2), p3_many stops when it reaches
+  at start-up and used the values on land cells without checking them (developer.md §200.2), p3_many stops when it reaches
   the limit of open files (64) (even without the limit it stops, trying to open the empty lines at the end as files), the S
   of p3_nan becomes NaN, p2_neg and p3_neg run to the end with negative rain (S of 1.4512 mm and 17.405 mm), and p3_gtif
   stops because a GeoTIFF list is not accepted.
@@ -491,7 +491,7 @@ do not fit.
   multiple of 600 s). If the value at the restart time (45 minutes) were given right after the restart, steps 271–293
   (2700 to 2930 s) of p1_restart would get 4.5 mm/h instead of 4.2 mm/h, the S of the row at 50 minutes would be
   1.82944 mm, 1.1 % more than the 1.81028 mm of the continuous run, and none of the 5 rows would agree (checked in
-  developer.md §197.2).
+  developer.md §200.2).
 - Time column: the Log.txt of long_h has 23 rows (20 rows up to 950 hours in `hhh:mm:ss.ss` and 3 rows from 1000 hours in
   `hhhhhh:mm:ss`), and its FILENUMBER.csv 5 rows. The Log.txt of long_y has 1201 rows (1 row at 0 hours, 999 rows from 1
   million to 999 million hours, and 201 rows from 1 billion hours); the header row repeated every 36 rows (34 rows) is not
@@ -600,7 +600,7 @@ Fig.py reads the results of `Run.sh`.
 - [Internal hydraulic structures](../../../docs/en/users_guide/structure.md#output-and-monitoring) — columns of the dam CSV and the discharge ledgers of structures
 - [Suspend and restart](../../../docs/en/users_guide/restart.md#agreement-with-an-uninterrupted-run) — time axis of a restart and agreement with the uninterrupted run
 - developer.md §88 (specification §88.1, relation to `dt_prupdate` §88.4, runoff rate and output Pr §88.5), §7 (the current
-  frame is read again on a restart; known limitation in §7.1), §160 (time column; the numeric time columns in §160.5, the conversion of the output window into steps in §160.6) and §197.2 (cells that get rain, checks and reading of map
+  frame is read again on a restart; known limitation in §7.1), §160 (time column; the numeric time columns in §160.5, the conversion of the output window into steps in §160.6) and §200.2 (cells that get rain, checks and reading of map
   files, the rain right after a restart with prtype = 1 and 2)
 - A check of the same unit convention: configurations 3, 3' and 3'' of [test/tide](../../tide/en/README.md) (interval
   `dt_timaplist_c` of the list of tide maps)

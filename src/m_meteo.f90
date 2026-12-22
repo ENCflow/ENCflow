@@ -7,7 +7,7 @@ module m_meteo
   !            分布時系列 fn_tempmap(リスト形式・dt_tempmap_c 間隔・
   !            終端は端値保持。rank0 読み+帯 scatter)
   !   標高減率: 一様入力のみ。T(z) = Tb − γ(z − zref)。zref(temp_zref)は
-  !            必須(地形から導くと、地形の変わる計算の再開で変わる。§197.2)
+  !            必須(地形から導くと、地形の変わる計算の再開で変わる。§200.2)
   !   長周期の気候変調(tempofs。§45): 気温オフセット系列 ΔT(t) を
   !            t_cycle で折り返さない実時間軸で線形補間し、気温入力
   !            (一様・分布とも)へ加算する。代表年反復(t_cycle)に
@@ -46,7 +46,7 @@ module m_meteo
   public :: meteo_prec_factor
 
   real, parameter :: secday = 86400.0
-  real, parameter :: tabs0 = -273.15     ! 絶対零度 (℃)。これより低い気温は欠損値の取り込み(§197.2)
+  real, parameter :: tabs0 = -273.15     ! 絶対零度 (℃)。これより低い気温は欠損値の取り込み(§200.2)
 
   ! 気温入力の種別
   integer, parameter :: e_tsrc_const = 1, e_tsrc_series = 2, e_tsrc_map = 3
@@ -129,7 +129,7 @@ subroutine m_meteo_init(mt, p, g)
     mt%lapse = .true.
     mt%gam = list%temp_lapse / 100.0            ! ℃/100m -> ℃/m
     ! 基準標高は必須(領域の最低標高から導くと、侵食・堆積で地形の変わる計算の
-    ! 再開で値が変わり、中断なしの計算と合わない。§197.2)
+    ! 再開で値が変わり、中断なしの計算と合わない。§200.2)
     if (list%temp_zref <= -9998.0) then
       call par_stop("list_meteo: temp_zref (reference elevation of the air temperature, m) " &
                     //"must be given when f_temp_lapse = 1")
@@ -146,7 +146,7 @@ subroutine m_meteo_init(mt, p, g)
   if (list%f_prec_lapse > 0) then
     mt%plapse = .true.
     mt%plgrad = list%prec_lapse / 100.0 / 100.0   ! %/100m -> 1/m
-    ! 基準標高は必須(気温の temp_zref と同じ理由。§197.2)
+    ! 基準標高は必須(気温の temp_zref と同じ理由。§200.2)
     if (list%prec_zref <= -9998.0) then
       call par_stop("list_meteo: prec_zref (reference elevation of the precipitation gradient, m) " &
                     //"must be given when f_prec_lapse = 1")
@@ -203,7 +203,7 @@ subroutine setup_tseries(mt, list)
       call par_stop("list_meteo: tempval must have monotonically increasing times (elapsed days)")
     end if
   end do
-  ! 絶対零度より低い値は欠損値(-9999 など)の取り込み。気温として使わずに止める(§197.2)
+  ! 絶対零度より低い値は欠損値(-9999 など)の取り込み。気温として使わずに止める(§200.2)
   do k = 1, n
     if (list%tempval(2,k) < tabs0) then
       call par_stop("list_meteo: tempval has a value below absolute zero (-273.15 degC); fill missing values")
@@ -260,7 +260,7 @@ subroutine setup_tmaplist(mt, p, g, list)
   close(un)
   mt%nmap = n
 
-  ! 並べたファイルは開始時に全部あるか確かめる(使う時まで待つと途中で止まる。§197.2)。
+  ! 並べたファイルは開始時に全部あるか確かめる(使う時まで待つと途中で止まる。§200.2)。
   ! inquire は全ランク同一の判定
   do n = 1, mt%nmap
     inquire(file=trim(mt%mapfiles(n)), exist=found)
@@ -317,7 +317,7 @@ subroutine meteo_temp_set(mt, p, g, teval)
       else
         call par_scatter_cell(dum, mt%tmap)
       end if
-      ! 陸のセルの NaN と絶対零度より低い値(欠損値 -9999 など)は止める(§197.2)。帯ごとに
+      ! 陸のセルの NaN と絶対零度より低い値(欠損値 -9999 など)は止める(§200.2)。帯ごとに
       ! 数えて全ランクで足す(collective。全ランクが同じ判定で止まる)
       nbad(1) = 0
       do j = dcp%js, dcp%je

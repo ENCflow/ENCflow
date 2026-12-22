@@ -1,5 +1,5 @@
 #!/bin/bash
-# meteo: 逐次実行 + 解析検定(気温の入力と補正・可能蒸発散・雨と雪の分離・融雪。developer.md §197)
+# meteo: 逐次実行 + 解析検定(気温の入力と補正・可能蒸発散・雨と雪の分離・融雪。developer.md §200)
 #   ./Run.sh
 # 合否は Check_meteo.py(構成は README.md)。reference 比較なし。
 # 各構成の結果は result_serial/ に複製する(Run_MPI.sh の比較用)

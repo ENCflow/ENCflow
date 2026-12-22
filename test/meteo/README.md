@@ -298,7 +298,7 @@ reference とは比べません(合否は `Check_meteo.py`)。`Run.sh` は各構
 
 - [降雨・気象](../../docs/users_guide/forcing.md) — 気象強制場・蒸発散・積雪の設定
 - [降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md) — 標高補正(§2)・可能蒸発散(§3)・度日法(§4)の式
-- developer.md §29(気象強制場と暦)・§27(蒸発散)・§31(積雪・融雪)・§197(降雨・気象の章の点検と、この検定)
+- developer.md §29(気象強制場と暦)・§27(蒸発散)・§31(積雪・融雪)・§200(降雨・気象の章の点検と、この検定)
 - 関連する検定: [test/evapdry](../evapdry/README.md)(蒸発散の引き方と抑制)、[test/icevap](../icevap/README.md)(一定の可能蒸発散)、
   [test/glacier](../glacier/README.md)(氷河の上の積雪と融雪)
 

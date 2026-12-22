@@ -339,7 +339,7 @@ exists, with it. `Fig.py` reads the results of `Run.sh` and computes the expecte
 
 - [Rainfall and meteorology](../../../docs/en/users_guide/forcing.md) — settings of the meteorological forcing field, evapotranspiration and snowpack
 - [Rainfall and meteorology models explained](../../../docs/en/users_guide/forcing_models.md) — equations of the elevation corrections (§2), potential evapotranspiration (§3) and the degree-day method (§4)
-- developer.md §29 (meteorological forcing field and calendar), §27 (evapotranspiration), §31 (snowpack and snowmelt), §197 (review of the rainfall and meteorology chapter, and this check) (in Japanese)
+- developer.md §29 (meteorological forcing field and calendar), §27 (evapotranspiration), §31 (snowpack and snowmelt), §200 (review of the rainfall and meteorology chapter, and this check) (in Japanese)
 - Related checks: [test/evapdry](../../evapdry/en/README.md) (how evapotranspiration is drawn and reduced), [test/icevap](../../icevap/en/README.md) (constant potential evapotranspiration), [test/glacier](../../glacier/en/README.md) (snowpack and snowmelt on a glacier)
 
 ## References

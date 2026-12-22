@@ -32,7 +32,7 @@ module m_precip
     real :: dt_maplist = 0.0            ! 降雨分布ファイル時間間隔 (s)
     real :: dt_mapunit = 0.0            ! 降雨分布ファイルの値の積算時間 (s)
     integer :: idt_maplist = 0          ! 降雨分布ファイル更新時間ステップ数
-    type(t_mapname), allocatable :: maplist(:)  ! 降雨分布ファイル(フレームの順。読むときに開く。§197.2)
+    type(t_mapname), allocatable :: maplist(:)  ! 降雨分布ファイル(フレームの順。読むときに開く。§200.2)
     real :: runoff_rate = 0.0           ! 流出率(pre と prh に同率で掛ける。§88.5)
     logical :: initialized = .false.
   end type
@@ -79,7 +79,7 @@ subroutine m_precip_init(pr, p, g)
   pr%prtype = prtype
   pr%dt_prupdate = list%dt_prupdate
   pr%idt_prupdate = max(nint(pr%dt_prupdate * 60 / p%dt), 1)
-  ! 流出率: 負は誤りなので止め、1 を超える値(雨を増やす)は使うが警告する(§197.2。
+  ! 流出率: 負は誤りなので止め、1 を超える値(雨を増やす)は使うが警告する(§200.2。
   ! namelist の値だけで決まるので警告は rank 0 だけ。§4.4)
   if (list%runoff_rate < 0.0) call par_stop("list_precip: runoff_rate must be >= 0")
   pr%runoff_rate = list%runoff_rate
@@ -124,7 +124,7 @@ subroutine set_precip
   end do
   if (npr <= 0) call par_stop("list_precip: prval has no valid entries (required for prtype=1 and 2)")
 
-  !---- 系列の検査(§197.2)----
+  !---- 系列の検査(§200.2)----
   !   終端(時刻 < 0 の最初の点)より後ろに時刻のある点があれば歯抜け。値の負は誤りか書き忘れ
   !   (番兵 -9999 のまま)。時刻の逆行は補間が壊れるので止める。同じ時刻が続くのは
   !   値を段で切り替える書き方として認める(後の点の区間が使われる)
@@ -174,7 +174,7 @@ subroutine set_prmap
 
   ! NaN は 0 にする(窓の全体。海・領域外の値は使わないが NaN を残さない)。陸のセルの NaN は
   ! 数を表示し、陸のセルの負の値(欠損値の取り込み)は止める。海・領域外は欠損値で埋めてよい
-  ! (prtype = 3 のフレームと同じ規則。§197.2)。数は担当帯で数えて全ランクで足す(collective)
+  ! (prtype = 3 のフレームと同じ規則。§200.2)。数は担当帯で数えて全ランクで足す(collective)
   nbad(:) = 0
   do j = dcp%jsh, dcp%jeh
     do i = dcp%ish, dcp%ieh
@@ -207,7 +207,7 @@ subroutine set_maplist
 
   ! 分布リスト(1 行に 1 ファイル。行の順がフレームの順)。末尾の空行は数えず、途中の空行は
   ! フレームがずれるので止める。ファイルは開始時に全部あるか確かめ、フレームを読むときに
-  ! 開いて閉じる(開いたままにしないので枚数の上限はない。§197.2)
+  ! 開いて閉じる(開いたままにしないので枚数の上限はない。§200.2)
   fname = trim(p%dir_data)//"/"//trim(list%fn_maplist)
   call par_info(" reading precipitation map list "//trim(fname))
   open(newunit=un, file=fname, status='old', action='read', iostat=ios, iomsg=iom)
@@ -337,7 +337,7 @@ subroutine m_precip_makepre(pr, p, g, s, mt, updated)
     ! (s%it = s%it0 > 0)は境界ステップでなくても現在時刻を含む
     ! フレームを読み直す(中断なしランと同じ分布で継続する条件。§7)
     ! 雨を置くのは prtype = 1・2 と同じく領域内の陸のセル(担当帯 js..je)だけで、
-    ! 海(sw > 0)・領域外(x <= 0)・ハロは 0(§197.2)
+    ! 海(sw > 0)・領域外(x <= 0)・ハロは 0(§200.2)
     if (mod(s%it, pr%idt_maplist) == 0 .or. (s%it0 > 0 .and. s%it == s%it0)) then
       updated = .true.
       s%pre(:,:) = 0.0
@@ -379,7 +379,7 @@ contains
  ! 系列参照の評価時刻。prtype = 1・2 の雨は idt_prupdate ステップごとに作り直して次の
  ! 更新まで保つので、評価するのは最後の更新のステップ it - mod(it, idt_prupdate) の
  ! 時刻(再開の直後の初回呼び出しが更新の境でなくても、中断なしの計算と同じ値になる。
- ! 更新の境では s%t と同じ式 = 従来とビット同一。§197.2)。
+ ! 更新の境では s%t と同じ式 = 従来とビット同一。§200.2)。
  ! 周期強制 t_cycle 指定時は mod で折り返す(§32.4)
  function teval_cyc() result(tv)
   real :: tv
@@ -388,7 +388,7 @@ contains
  end function
  !----------------------------------------------------
  ! 時刻tでの降水強度または倍率を計算。点の間は線形補間し、最初の時刻までは最初の値、
- ! 最後の時刻からは最後の値(最後の時刻ちょうども。同じ時刻の点が続けば後ろの値。§197.2)
+ ! 最後の時刻からは最後の値(最後の時刻ちょうども。同じ時刻の点が続けば後ろの値。§200.2)
  subroutine get_prval(t, val)
   real, intent(in) :: t
   real, intent(out) :: val
@@ -431,7 +431,7 @@ end subroutine
 !======================================================================
 
 !----------------------------------------------------------------------
-! prtype = 3 のフレーム k を読み、担当帯の陸のセルに雨を置く(§197.2)
+! prtype = 3 のフレーム k を読み、担当帯の陸のセルに雨を置く(§200.2)
 !   各ランクが自分の担当帯の行だけを窓読みする(全域の一時配列を持たない。§82。
 !   形式は f_input_mode の text・bil・GeoTIFF)。陸のセルの NaN は 0 にして数を表示し、
 !   負の値(欠損値の取り込み)は止める。海・領域外の値は見ない(欠損値で埋めてよい)。

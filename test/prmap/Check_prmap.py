@@ -23,13 +23,13 @@
 #   再開後の Log が連続計算(p3_prupdate)とビット一致すること。p1_upd は時間で変わる系列(0 から 100 分で
 #   10 mm/h へ直線に増える)を dt_prupdate = 7 分で更新する構成で、S が階段の降水強度の積算に等しいこと。
 #   restart_p1 は、p1_upd を更新の間(45 分。更新は 42 分と 49 分)で保存して再開した結果(p1_restart)の再開後の
-#   Log が連続計算(p1_upd)とビット一致すること(再開の直後も最後の更新の時刻の値を使う。developer.md §197.2)。
+#   Log が連続計算(p1_upd)とビット一致すること(再開の直後も最後の更新の時刻の値を使う。developer.md §200.2)。
 #   構成は param_*.txt と対で保守する。
 #   p3_mask は海(1 列目)と領域外(3・4 行目の 4 列目)を含む構成で、出力 Pr が領域内の陸のセル(X0000 = 1)だけで
 #   降水強度、海(2)と領域外(0)では 0 であること(フレームの海と領域外の値は -9999 と NaN。prtype = 1・2 と同じ規則。
-#   developer.md §197.2)。陸の雨は海へ流れ出るので S は比べない。3 枚目のフレームが 0 でないので、リストの後
+#   developer.md §200.2)。陸の雨は海へ流れ出るので S は比べない。3 枚目のフレームが 0 でないので、リストの後
 #   (ステップ 540)を 0 にする規則も確かめる。
-#   入力の検査(developer.md §197.2): p2_nan・p3_nan は陸の 4 セルが NaN の分布・フレームで、NaN のセルの雨を 0 にして
+#   入力の検査(developer.md §200.2): p2_nan・p3_nan は陸の 4 セルが NaN の分布・フレームで、NaN のセルの雨を 0 にして
 #   (S は領域平均なので 28/32 倍)画面に数を表示すること。p3_bil・p3_gtif はフレームを bil・GeoTIFF で与え、Log が
 #   p3_def(text)とバイト一致すること。p3_many は f1.txt を 1100 行並べたリスト(末尾に空行 2 行)で、Run.sh は開ける
 #   ファイルの数を 64 に絞って回す(フレームを読むときだけ開くので通る)。p2_neg・p3_neg(陸のセルの負の値)・p3_nofile
@@ -90,7 +90,7 @@ REC_FILES = (("probes/probe0001.csv", "probe", 14, 5, 7), ("fluxes/flux0001.csv"
              ("dams/dam0001.csv", "dam", 13, 4, None), ("structures/culvert0001.csv", "culvert", 13, 4, None))
 # 出力の窓のステップ換算を確かめる構成(tt / dt が既定の整数の上限を超える。§160.6): tag: dt_file (s)
 WINDOW = {"long_rec": 600.0}
-# 止まる構成: tag: 画面の記録(Screen_<tag>.log)に出る停止のメッセージ(§160.6・§197.2)。p3_neg だけは 2 枚目の
+# 止まる構成: tag: 画面の記録(Screen_<tag>.log)に出る停止のメッセージ(§160.6・§200.2)。p3_neg だけは 2 枚目の
 # フレームを読むとき(30 分)に止まり、ほかは開始時に止まる
 STOPS = {"long_steps": "ERROR: list_sysparam: the number of steps (tt - t0) / dt exceeds the largest step number",
          "p2_neg": "ERROR: precip: data_prmap/prmap_neg.txt has negative values on 1 land cell(s)",
@@ -150,7 +150,7 @@ CASES = {
                                 "precip: dt_mapunit = 30.00000 min (default)",
                                 "precip: the precipitation map list (3 frames) has ended; rainfall is 0 from here"],
                 None),
-    # 入力の検査(§197.2)
+    # 入力の検査(§200.2)
     "p2_nan": (2, 1440.0, None, ["precip: dt_mapunit = 1440.00000 min (default)",
                                  "precip: data_prmap/prmap_nan.txt: NaN on 4 land cell(s), treated as 0"], None),
     "p3_nan": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",

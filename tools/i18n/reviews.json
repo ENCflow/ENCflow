@@ -320,9 +320,9 @@
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "1dacbcd7f2b3244b2e8336559fdac7f5411b9d810f350b0f665e1b27811e0474",
-      "target_sha256": "b9e3781e9926ee8e7326e419888245c430a3f66429187a5087f035a9b3eaa4f1",
-      "reviewer": "Claude (Claude Code session; compared the added change-table row on reading the last series time, ja vs en)",
+      "source_sha256": "b9f8c09b83146e4e95dd027f6ca06cecfd36a68e78e1e9e9dbb900eab1b77398",
+      "target_sha256": "7e74ca38a7ac99b0068b02d83a7748934d3232eed5b4662f73de3e2efaba1d33",
+      "reviewer": "Claude (Claude Code session; renumbered the developer-record cites §197 -> §200 in both files (same count in ja and en), nothing else changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -8024,9 +8024,9 @@
     {
       "source": "test/meteo/README.md",
       "target": "test/meteo/en/README.md",
-      "source_sha256": "0346e9c670fe4eff561278505404f77934660860b991cf23d4e9dd7a87aa0213",
-      "target_sha256": "f20f75eb4fb6ce17000dd59e1efd62123f0ad9089b7e482af1f781bf746b4d77",
-      "reviewer": "Claude (Claude Code session; new verification case, the English mirror written from the master and compared section by section: setup, theory, criteria, results, limits, how to run, related documents and references, with the same numbers and inequalities)",
+      "source_sha256": "af910595e2e1c74b5b2eb5888b9757346c3d0fd9b363bc5e09c76d84e846dc48",
+      "target_sha256": "cfd5c60837653bd4247cc69932c69c787b1655542b6256bafa84081668a2d19f",
+      "reviewer": "Claude (Claude Code session; renumbered the developer-record cites §197 -> §200 in both files (same count in ja and en), nothing else changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -8447,9 +8447,9 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "f3caf1ba9fae33392f9667d61541d6790220c7d242be23f9b63522762d235c5f",
-      "target_sha256": "eaec9c1d0203e5f1fd3c1a4cac789bfa37419577bb444afa7f5ca80fb99bf64f",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese source and the English mirror line by line, with formulas, code spans, links and numbers checked by script)",
+      "source_sha256": "f9adfe566605f154b08bb3fd9218d7cbfcefaf907bb461628f0fd3dcaea3fff6",
+      "target_sha256": "75add4940f892c8444b4bec7fe7662652eeb557e5c0d5f404b67f94dbff33967",
+      "reviewer": "Claude (Claude Code session; renumbered the developer-record cites §197 -> §200 in both files (same count in ja and en), nothing else changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },

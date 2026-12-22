@@ -97,7 +97,7 @@ subroutine m_snow_init(sn, p, g, s, mt)
   end if
 
   call list_snow_read(p, list)
-  if (list%f_snow == 0) then      ! fn を書いたまま一時無効化する経路(黙って無効にしない。§197.2)
+  if (list%f_snow == 0) then      ! fn を書いたまま一時無効化する経路(黙って無効にしない。§200.2)
     call par_info("snow: f_snow = 0, snow accumulation and snowmelt are off")
     call stop_if_orphan_snow(p, "f_snow = 0")
     return
@@ -300,7 +300,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 積雪を外した再開で snow.dat が dir_save に残っていれば停止する(§197.2)
+! 積雪を外した再開で snow.dat が dir_save に残っていれば停止する(§200.2)
 !   積雪水量は台帳の S_total に入るので、黙って捨てると保存が崩れる(地下水の
 !   stop_if_orphan_state と同じ門番。§192.2)。inquire は全ランク同一の判定
 !----------------------------------------------------------------------

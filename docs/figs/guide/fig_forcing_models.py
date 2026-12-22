@@ -7,7 +7,7 @@
   forcing_elev       標高と気温・雪の割合・降水の倍率(f_temp_lapse・f_prec_lapse)
   forcing_snow       度日法による積雪水量の季節変化と度日係数(仮の気象の試算)
   forcing_pet        可能蒸発散の季節変化(Hamon・Thornthwaite・月別。仮の気温の試算)
-系列の最後の時刻ちょうどの値は、文書の読み方のとおり最後の値とする(§197.2 の P5 で直した後の get_prval と同じ)。
+系列の最後の時刻ちょうどの値は、文書の読み方のとおり最後の値とする(§200.2 の P5 で直した後の get_prval と同じ)。
 """
 import math
 import numpy as np

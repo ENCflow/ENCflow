@@ -12,7 +12,7 @@ for tag in $tags; do
     ./encflow param_$tag.txt > Screen_$tag.log 2>&1 \
         || { echo "ERROR: param_$tag run failed (see Screen_$tag.log)" >&2; exit 1; }
 done
-# 1100 枚のリスト。開けるファイルの数を 64 に絞って回す(フレームは読むときだけ開くので通る。developer.md §197.2)
+# 1100 枚のリスト。開けるファイルの数を 64 に絞って回す(フレームは読むときだけ開くので通る。developer.md §200.2)
 rm -rf result_p3_many
 ( ulimit -n 64 && exec ./encflow param_p3_many.txt ) > Screen_p3_many.log 2>&1 \
     || { echo "ERROR: param_p3_many run failed (see Screen_p3_many.log)" >&2; exit 1; }
@@ -22,7 +22,7 @@ for tag in p3_save p3_restart; do
     ./encflow param_$tag.txt > Screen_$tag.log 2>&1 \
         || { echo "ERROR: param_$tag run failed (see Screen_$tag.log)" >&2; exit 1; }
 done
-# prtype = 1 を降雨の更新の間(45 min。更新は 42 分と 49 分)で保存し、再開する(developer.md §197.2)
+# prtype = 1 を降雨の更新の間(45 min。更新は 42 分と 49 分)で保存し、再開する(developer.md §200.2)
 rm -rf save_p1 result_p1_save result_p1_restart
 for tag in p1_save p1_restart; do
     ./encflow param_$tag.txt > Screen_$tag.log 2>&1 \
@@ -33,7 +33,7 @@ rm -rf result_long_steps
 if ./encflow param_long_steps.txt > Screen_long_steps.log 2>&1; then
     echo "ERROR: param_long_steps should stop at start-up (see Screen_long_steps.log)" >&2; exit 1
 fi
-# 分布ファイルの検査で止まる構成(陸のセルの負の値・リストにないファイル・リストの途中の空行。developer.md §197.2)
+# 分布ファイルの検査で止まる構成(陸のセルの負の値・リストにないファイル・リストの途中の空行。developer.md §200.2)
 stops="p2_neg p3_neg p3_nofile p3_blank"
 for tag in $stops; do
     rm -rf result_$tag

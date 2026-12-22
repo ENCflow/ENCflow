@@ -29,7 +29,7 @@ MAIN = ['p2_def', 'p2_min', 'p3_def', 'p3_unit', 'p1_rr', 'p2_rr', 'p3_rr']
 COL = dict(zip(MAIN, F.SERIES))
 BASE = {tag: (case[4] if case[4] else tag) for tag, case in CK.CASES.items()}
 BASE['p3_prupdate'] = 'p3_def'
-# 入力の検査の構成(§197.2)は、時間の単位が同じ構成の色で描く
+# 入力の検査の構成(§200.2)は、時間の単位が同じ構成の色で描く
 BASE.update({'p2_nan': 'p2_def', 'p3_nan': 'p3_def', 'p3_many': 'p3_def'})
 # 降雨の更新間隔の構成(prtype = 1)は p1_rr の色で描く
 BASE['p1_upd'] = 'p1_rr'

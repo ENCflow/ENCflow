@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/prmap の入力の検査の構成が読む分布ファイルとリストを data_prmap/ に作る(developer.md §197.2)。
+"""test/prmap の入力の検査の構成が読む分布ファイルとリストを data_prmap/ に作る(developer.md §200.2)。
 
   python3 make_frames.py
 
