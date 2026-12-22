@@ -194,9 +194,9 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "f61b61bb06e81e29e76924d09a9ddfd1dc90326847e0a01e36efa05c37222201",
-      "target_sha256": "260e0b764fdecc04f1bb0e4b69116c6fd93b6113a6b6195c5572ff1dad6c29cb",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "b13d640ae383c396496a3dd56079b712d24639b4e874a67d51e9b7f0ba1f24be",
+      "target_sha256": "6227236ebdd80818a4dec612cf197ed766645e5555142cfe534eedfbdbdbfb35",
+      "reviewer": "Claude (Claude Code session; type-3 edges with bed load on a grid one cell wide, and the two limits of edge types on narrow grids, translated and compared item by item; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -545,9 +545,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "9c038508655f143ae00c530080166b0b545dd7c85d6fb248a3d39fe40577928f",
-      "target_sha256": "cce2cfa138f697b085fd6330fa099e49f783cdd6d02306aa476c9bfd7a3e91da",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "dfbac99c80d40b73d4cb789988243c45e646216f3c1f23dff96df044ad2fec09",
+      "target_sha256": "bfffe47708ac469219ce852d2d218e84f48436dc1fd1ba014debf23623eb8d2e",
+      "reviewer": "Claude (Claude Code session; one sentence on the start-up stop for a grid one cell wide translated and compared; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -734,11 +734,11 @@
     {
       "source": "examples/List_samples/list_boundary.txt",
       "target": "examples/List_samples/en/list_boundary.txt",
-      "source_sha256": "9949a9670ca2e7ae6a60cc984c09b532e5cb0072e254ac045d47d67e9a1a8c1a",
-      "target_sha256": "cc86c7924254f06d31209d3289f128b4cd9af3d5a3e6bba39d3668779cf7ca4c",
-      "reviewer": "Claude (Claude Code session; mixed-size stage 2c-1 (debris flow combined with mixed grain sizes): the additions were written in Japanese and English in the same work and the changed passages compared side by side; values checked against the test runs and the source)",
+      "source_sha256": "9f7cc86f189920c7074fa19aad4cdfbbda1cfff3405be2036890fc7a96957fc8",
+      "target_sha256": "5342e10705cae037fb835355776e106a2ee942a3ed3f20c7aad58e9161025d4f",
+      "reviewer": "Claude (Claude Code session; comment on type 3 and one-cell-wide grids translated and compared; values unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-11-27"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "examples/List_samples/list_channel.txt",
@@ -8798,11 +8798,11 @@
     {
       "source": "test/sedfeed/README.md",
       "target": "test/sedfeed/en/README.md",
-      "source_sha256": "fbdaa637506a70196f00a1c27b89246eb240e67720a79fc4801ebce7383c03d0",
-      "target_sha256": "c811f1adc39bf8016e900bd1cfdb4fdb65f1007e67ce9baf1a86db8fda5ccb74",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "8da8637c6d57ba2aca48bea946f367f7383bc5493e6af6d2f64171afb01101f1",
+      "target_sha256": "b4e768859a7f4acacdbabde39de76cea55e0e9325380269bdc55b66d9b623ea4",
+      "reviewer": "Claude (Claude Code session; check 9 (settings that must stop) translated and compared in every section it touches; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/sedfeed/figs/result_bed.webp",

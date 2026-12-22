@@ -50,6 +50,10 @@
 !      allowed. Use it for the left and right sides that cross a coast;
 !      the longshore current passes through the side
 !      (users_guide/wavefield.md, boundary.md).
+!      Do not use it for the sides of a one-dimensional channel or section;
+!      use walls (0) there. On a grid with only one cell in the direction
+!      normal to the side it cannot be combined with bed load
+!      (f_fluvial=1); the run stops.
 !
 !   Correspondence between directions and grid indices (raster row order
 !   = north to south):

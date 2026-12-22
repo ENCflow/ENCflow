@@ -8,8 +8,9 @@ This check gives the segment inflow at the west end of a straight channel the th
 suspended sediment (capacity feed `fluv_bcfeed`, a bed-load source `inflow_qb`, and the equilibrium-concentration feed of
 suspended sediment `inflow_cs_eq`). It compares the bed change at the inlet with the no-feed run and confirms that the
 ledger of the bed change, the feed and the outflow at open boundaries closes to machine precision. It also confirms that
-bed load does not leave through the faces of the inflow segment, and that slope creep combined with bed load does not
-count the outflow at open boundaries again. The rules are in [the sediment transport supplement](../../../docs/en/users_guide/sediment.md)
+bed load does not leave through the faces of the inflow segment, that slope creep combined with bed load does not
+count the outflow at open boundaries again, and that a lateral Neumann edge combined with bed load on a grid one cell
+wide stops at start-up. The rules are in [the sediment transport supplement](../../../docs/en/users_guide/sediment.md)
 §3 and §4 and in the segment inflow of [Boundary conditions](../../../docs/en/users_guide/boundary.md).
 
 In 30 minutes (morfac = 10), the inlet cells drop by 0.452 m without feed, stay at 0 with the capacity feed (factor 1),
@@ -64,6 +65,13 @@ There are 7 configurations. `feed1` refers to `param_feed1.txt`, `result_feed1/`
 | qbturn | qb with dry ground raised by 2 m east of the inflow cells (column 2, rows 8 to 10; `zturn.txt`, `hturn.txt`) | 8 |
 | cseq | equilibrium-concentration feed of suspended sediment (`inflow_cs_eq = 1`, `inflow_cs_fac = 1`); no capacity feed | 5 |
 | nofeed_creep | control: nofeed with slope creep added (`f_creep = 1`, `creep_d` = 1e-30 m²/s) | 6 |
+
+Two settings must stop (check 9). Both are small grids with a flat bed and `f_fluvial = 1`.
+
+| Configuration | Setting |
+|---|---|
+| bad1 | a grid of 30 × 1 cells whose north and south edges are lateral Neumann (`f_bc_n = f_bc_s = 3`) |
+| bad2 | a grid of 1 × 30 cells whose west and east edges are lateral Neumann (`f_bc_w = f_bc_e = 3`) |
 
 ## Theory
 
@@ -138,6 +146,11 @@ C_{\mathrm{in}} = C_{eq} = \mathrm{esa}\left(\frac{\tau_*}{\tau_{*c}} - 1\right)
 \qquad
 \Delta h_s = w_f\,(C_{eq} - \beta\,C)\,\Delta t
 ```
+
+**Lateral Neumann edges of a grid one cell wide.** The bed load of a lateral Neumann edge is copied to the boundary face
+from the interior edge shifted one cell inward along the edge normal. A grid with only one cell in that direction has no
+such edge; the diagonal boundary faces would keep the treatment of an open boundary (outflow at capacity, zero inflow), and
+the whole bed would keep dropping even in uniform flow. The run therefore stops at start-up (developer.md §200).
 
 **Combination with creep.** The height that creep with `creep_d` = 1e-30 m²/s moves in one update is many orders of
 magnitude below the ULP of the bed elevation (about 2e-15 m at about 10 m), so the bed should be bit-identical to
@@ -220,6 +233,9 @@ the 5 rows.
 \min_{\mathrm{3\ configs}} V_{\mathrm{net}} > 0
 ```
 
+**9. The settings that must stop do stop at start-up** (bad1, bad2). `Run.sh` confirms that the exit code is not 0 and that
+the screen output has the reason (requires at least 2 cells in the direction normal to a side).
+
 ## Results
 
 ![Results: long profiles of the bed change, the inlet cells and the open-boundary ledger](figs/result_bed.webp)
@@ -244,6 +260,7 @@ column of cseq. The grey band is ±1 % of the 5-row mean of the equilibrium conc
 | 6 | nofeed_creep | largest difference 0 | pass |
 | 7 | nofeed, feed1, feed05 | $`V_{\mathrm{net}}`$ = 49.9555, 14.4546, 48.7840 m³, relative differences 1.0e-11, 3.1e-11, 8.2e-11 | pass |
 | 8 | qbturn | $`V_b`$ = 6.000000000 m³, relative difference 8.8e-13, no line of net outflow at open boundaries | pass |
+| 9 | bad1, bad2 | stop at start-up (the reason matches) | pass |
 
 - The capacity feed (factor 1) supplies 36.17 m³ in 30 minutes (screen output). The volume leaving through the east edge
   is 36.17 + 14.45 = 50.63 m³, almost the same as the 49.96 m³ without feed.
@@ -292,6 +309,8 @@ column of cseq. The grey band is ±1 % of the 5-row mean of the equilibrium conc
   [test/sedinflow](../../sedinflow/en/README.md)).
 - qb and qbturn are closed channels where water keeps accumulating; only the ledger of the feed is looked at. The shape of
   the bed and the hydraulics are not judged.
+- Check 9 only looks at the stop. The bed load through a lateral Neumann edge of a grid with 2 or more cells is checked on
+  beaches uniform alongshore by [test/wfsed](../../wfsed/en/README.md) and [test/wfswash](../../wfswash/en/README.md).
 
 ## How to run
 
@@ -309,8 +328,8 @@ them (the comparison uses serial and MPI executables built with strict floating-
 | File | Content |
 |---|---|
 | `make_init.py` | generates the ground, initial depth and soil depth (`zinit.txt`, `hinit.txt`, `sdinit.txt`, `zturn.txt`, `hturn.txt`); shares its constants with `Check_sedfeed.py` and `Fig.py` |
-| `param_<configuration>.txt` | parameters of each configuration (7) |
-| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 7 configurations, check |
+| `param_<configuration>.txt` | parameters of each configuration (7, and bad1 and bad2 that must stop) |
+| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 7 configurations, check (check 9 only in `Run.sh`) |
 | `Check_sedfeed.py` | checks 1 to 8 |
 | `Fig.py` | Figures 1 to 3 |
 | `Screen_<configuration>.log` | screen output of each configuration (checks 7 and 8 read the ledger lines) |
@@ -323,8 +342,8 @@ them (the comparison uses serial and MPI executables built with strict floating-
 - [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — `fluv_bcfeed`, `fluv_bcfeed_fac` and the ledger lines on the screen
 - [The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md) §4 — computations where a mobile bed reaches a free-outflow boundary
 - developer.md §84.9 (the three ways of feeding), §89.12 (open-boundary ledger), §19.12 (faces of the inflow segment),
-  §19.10 (combination with creep), §110.23 and §110.32 (non-erodible bed at the downstream end). The design of the feeds
-  is in docs/meander_plan.md §3.6a (in Japanese)
+  §19.10 (combination with creep), §110.23 and §110.32 (non-erodible bed at the downstream end), §200 (lateral Neumann
+  edges of a grid one cell wide). The design of the feeds is in docs/meander_plan.md §3.6a (in Japanese)
 - [test/fluvial](../../fluvial/en/README.md), [test/suspend](../../suspend/en/README.md),
   [test/sedinflow](../../sedinflow/en/README.md), [test/creep](../../creep/en/README.md)
 

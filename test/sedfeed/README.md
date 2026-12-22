@@ -5,7 +5,8 @@
 直線水路の西端の区間流入に、掃流砂・浮遊砂の給砂の 3 方式(容量給砂 `fluv_bcfeed`、掃流砂の流砂量の源泉
 `inflow_qb`、浮遊砂の平衡濃度給砂 `inflow_cs_eq`)を与え、入口の河床の変化を無給砂と比べ、河床の変化と給砂・
 開境界の流出の台帳が機械精度で閉じることを確かめる検定です。区間流入の面から掃流砂が出ていかないこと、
-斜面クリープとの併用で開境界の流出を数え直さないことも確かめます。規則は[土砂輸送の解説](../../docs/users_guide/sediment.md)
+斜面クリープとの併用で開境界の流出を数え直さないこと、幅 1 セルの格子の側方 Neumann の辺と掃流砂の併用が開始時に
+止まることも確かめます。規則は[土砂輸送の解説](../../docs/users_guide/sediment.md)
 §3・§4 と[境界条件](../../docs/users_guide/boundary.md)の区間流入にあります。
 
 30 分(morfac = 10)で、無給砂の入口セルは 0.452 m 下がり、容量給砂(倍率 1)では 0 のまま、倍率 0.5 では
@@ -57,6 +58,13 @@
 | qbturn | qb の流入セルの東隣(列 2、行 8〜10)を +2 m の乾いた地盤にする(`zturn.txt`・`hturn.txt`) | 8 |
 | cseq | 浮遊砂の平衡濃度給砂(`inflow_cs_eq = 1`、`inflow_cs_fac = 1`)。容量給砂なし | 5 |
 | nofeed_creep | nofeed に斜面クリープ(`f_creep = 1`、`creep_d` = 1e-30 m²/s)を重ねた対照 | 6 |
+
+止まるべき設定が 2 つあります(判定 9)。どちらも平らな床の小さな格子で、`f_fluvial = 1` です。
+
+| 構成 | 設定 |
+|---|---|
+| bad1 | 30 × 1 セルの格子で、北・南の辺が側方 Neumann(`f_bc_n = f_bc_s = 3`) |
+| bad2 | 1 × 30 セルの格子で、西・東の辺が側方 Neumann(`f_bc_w = f_bc_e = 3`) |
 
 ## 理論
 
@@ -124,6 +132,10 @@ C_{\mathrm{in}} = C_{eq} = \mathrm{esa}\left(\frac{\tau_*}{\tau_{*c}} - 1\right)
 \qquad
 \Delta h_s = w_f\,(C_{eq} - \beta\,C)\,\Delta t
 ```
+
+**幅 1 セルの格子の側方 Neumann の辺。** 側方 Neumann の辺の掃流砂は、辺の法線方向に 1 つ内側へ平行移動した内部のエッジの
+流砂量を境界面に写します。法線方向に 1 セルしかない格子には写す元のエッジがなく、斜めの境界面が開境界の扱い(流出は
+容量、流入は 0)のまま残って、一様な流れでも河床が全域で下がり続けます。そのため開始時に止めます(developer.md §200)。
 
 **クリープとの併用。** `creep_d` = 1e-30 m²/s のクリープが 1 回の更新で動かす高さは、河床の高さ(約 10 m)の ULP
 (約 2e-15 m)より何桁も小さいので、河床は nofeed とビット単位で同じになるはずです。クリープの更新が、エッジの
@@ -200,6 +212,9 @@ $`z - z_0`$ です。$`V_b`$ と最大の差は終了時の save(`save_<構成>/
 \min_{\mathrm{3\ configs}} V_{\mathrm{net}} > 0
 ```
 
+**9. 止まるべき設定が開始時に止まる**(bad1・bad2)。`Run.sh` が、終了コードが 0 でないことと、画面出力に理由の文
+(requires at least 2 cells in the direction normal to a side)があることを確かめます。
+
 ## 結果
 
 ![結果: 河床の変化の縦断・入口セルの変化・開境界の台帳](figs/result_bed.webp)
@@ -223,6 +238,7 @@ $`z - z_0`$ です。$`V_b`$ と最大の差は終了時の save(`save_<構成>/
 | 6 | nofeed_creep | 最大の差 0 | 合格 |
 | 7 | nofeed・feed1・feed05 | $`V_{\mathrm{net}}`$ = 49.9555・14.4546・48.7840 m³、相対差 1.0e-11・3.1e-11・8.2e-11 | 合格 |
 | 8 | qbturn | $`V_b`$ = 6.000000000 m³、相対差 8.8e-13、開境界の正味の流出の行なし | 合格 |
+| 9 | bad1・bad2 | 開始時に停止(理由の文が一致) | 合格 |
 
 - 容量給砂(倍率 1)の供給は 30 分で 36.17 m³ です(画面出力)。東辺から出ていく量は 36.17 + 14.45 = 50.63 m³ で、
   無給砂の 49.96 m³ とほぼ同じです。
@@ -260,6 +276,8 @@ $`z - z_0`$ です。$`V_b`$ と最大の差は終了時の save(`save_<構成>/
 - 判定 7 は掃流砂だけの台帳です。cseq の開境界の掃流砂の正味の流出(2.48 m³。画面出力)と、浮遊砂の台帳は判定しません
   (濃度・流砂量の境界の台帳は [test/sedinflow](../sedinflow/README.md))。
 - qb・qbturn は水が溜まっていく閉じた水路で、給砂の台帳だけを見ます。地形の形と流れの水理は判定しません。
+- 判定 9 は止まることだけを見ます。2 セル以上の格子の側方 Neumann の辺を通る掃流砂は、[test/wfsed](../wfsed/README.md)・
+  [test/wfswash](../wfswash/README.md) が岸沿いに一様な海浜で確かめます。
 
 ## 実行
 
@@ -277,8 +295,8 @@ reference との比較はしません。合否は `Check_sedfeed.py` が判定�
 | ファイル | 内容 |
 |---|---|
 | `make_init.py` | 地盤・初期水深・土層厚の生成(`zinit.txt`・`hinit.txt`・`sdinit.txt`・`zturn.txt`・`hturn.txt`)。定数を `Check_sedfeed.py`・`Fig.py` と共有する |
-| `param_<構成>.txt` | 構成ごとのパラメータ(7 つ) |
-| `Run.sh`・`Run_MPI.sh` | 入力の生成、7 本の実行、判定 |
+| `param_<構成>.txt` | 構成ごとのパラメータ(7 つと、止まるべき設定の bad1・bad2) |
+| `Run.sh`・`Run_MPI.sh` | 入力の生成、7 本の実行、判定(判定 9 は `Run.sh` だけ) |
 | `Check_sedfeed.py` | 判定 1〜8 |
 | `Fig.py` | 図 1〜3 |
 | `Screen_<構成>.log` | 構成ごとの画面出力(判定 7・8 が台帳の行を読む) |
@@ -291,7 +309,7 @@ reference との比較はしません。合否は `Check_sedfeed.py` が判定�
 - [土砂・地形変化](../../docs/users_guide/geomorph.md) — `fluv_bcfeed`・`fluv_bcfeed_fac` と、画面出力の台帳の行
 - [高い地盤へ登るエッジ水深の頭打ち](../../docs/users_guide/dry_head_cap.md) §4 — 移動床が自由流出の境界に達する計算
 - developer.md §84.9(給砂の 3 方式)・§89.12(開境界の台帳)・§19.12(区間流入の面)・§19.10(クリープとの併用)・
-  §110.23・§110.32(下流端の侵食しない床)。給砂の設計は docs/meander_plan.md §3.6a
+  §110.23・§110.32(下流端の侵食しない床)・§200(幅 1 セルの格子の側方 Neumann の辺)。給砂の設計は docs/meander_plan.md §3.6a
 - [test/fluvial](../fluvial/README.md)・[test/suspend](../suspend/README.md)・[test/sedinflow](../sedinflow/README.md)・
   [test/creep](../creep/README.md)
 

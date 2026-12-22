@@ -155,6 +155,10 @@ the frame as a mirror. The shapes of the water surface and the lengths of the ar
   [supplement](hydraulics.md#5-edge-boundaries); differences from earlier versions in §8 of the same page). Of the
   advection rules, `f_advection_donor = 4` and `f_advection_lateral = 2` do not act on boundary faces
   ([advection scheme](advection.md) §4.4).
+- Type 3 cannot be used with bed load (`f_fluvial = 1`) on a grid that has only one cell in the direction normal to the
+  edge (the run stops at start-up). The bed load of a type-3 edge is copied from the face one cell inward, so that face
+  has to exist. For a channel or a cross-shore section one cell wide, use walls (type 0) on the sides
+  ([limits](#what-it-cannot-do-and-the-limits-of-accuracy)).
 - Water entering through an open edge is clean water for transported quantities (water quality, suspended sediment and
   so on). Through a type-3 edge it enters at the concentration of the mirror cell (zero gradient; bed load also has zero
   gradient).
@@ -440,6 +444,19 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   slope (the subcritical configuration of [test/uniflow](../../../test/uniflow/en/README.md)). For a river whose
   downstream level is set by the sea, a confluence or a weir, give that level as a time series of prescribed water level
   cells, or keep the reach of interest away from the edge.
+- **Free outflow (type 1) passes a narrower width at a corner cell next to a wall edge**: the diagonal face that leaves
+  through the corner is closed, so at the end of a channel between two walls the width that passes water is 0.29 of a cell
+  narrower for each corner. In a wide channel this hardly shows, but a channel one cell wide passes only 41 % of the cell
+  width, and the depth at the end rose by a factor of 1.8 (1.26 m in a trial with a unit discharge of 1 m²/s; 0.70 m if
+  the full width passed the flow). For a channel or a section one to a few cells wide, make the last column prescribed-level
+  cells that are always empty (η = −999) and the edge a wall (the depth at the end of the same trial is 0.59 m, without
+  backwater).
+- **Lateral Neumann (type 3) is not a substitute for the sides of a one-dimensional channel or section**: a type-3 edge
+  passes a flow across it both ways, so water leaves as soon as the flow turns slightly towards the edge. In a trial of a
+  uniform channel three cells wide with a segment inflow over the full width, more than 90 % of the inflow left through the
+  sides near the inflow end. In a trial of a section (three cells wide) where the front of a tsunami ran up along the edges,
+  the water volume grew by 0.7 %. When you compute a laterally uniform flow on one to a few cells, use walls (type 0) on the
+  sides (wall friction is not counted).
 - **Long-wave radiation (type 2) passes without reflection only small-amplitude long waves that reach the edge at normal
   incidence**: a wave arriving obliquely is partly reflected (for a plane linear long wave, 7 % of the amplitude at 30°
   from the normal, 17 % at 45° and 33 % at 60°; the formula is in §5 of the [explanation](hydraulics.md#5-edge-boundaries)).

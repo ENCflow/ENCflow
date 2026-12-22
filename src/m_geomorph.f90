@@ -47,8 +47,9 @@ module m_geomorph
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo, m_geoinfo_require_sd
   use m_state, only : t_state, gw_to_h, sect_cell, sect_vh, sect_add_vh
-  use m_boundary, only : t_boundary        ! 区間流入の掃流砂給砂表 b%qbin(§84.9。読み取り専用。書くのは init の
+  use m_boundary, only : t_boundary, &     ! 区間流入の掃流砂給砂表 b%qbin(§84.9。読み取り専用。書くのは init の
                                            !   平衡濃度式の係数の登録 m_boundary_set_ceq だけ。§167)
+                         e_side_w, e_side_e, e_side_n, e_side_s, e_bc_neumann   ! 辺の型と格子の幅の照合(§200)
   use list_geomorph, only : t_list_geomorph, list_geomorph_read, nbmixmax
   use list_wave, only : t_list_wave, list_wave_read   ! 波浪条件(沿岸漂砂。§84.15)
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell, &
@@ -1377,6 +1378,16 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   end if
 
   gm%f_fluvial = list%f_fluvial
+  ! 側方 Neumann(f_bc_* = 3)の辺の掃流砂は、辺の法線方向に 1 つ内側へ平行移動した内部のエッジの流束を境界面に写す
+  ! (neumann_bed_pass。混合粒径も同じ)。法線方向に 1 セルしかない格子には写す元のエッジがなく、斜めの境界面が開境界の
+  ! 扱い(流出は容量、流入は 0)のまま残って、一様な流れでも河床が全域で下がり続けるので止める(§200)
+  if (gm%f_fluvial > 0) then
+    if ((dcp%ny_g < 2 .and. (b%edge%btype(e_side_n) == e_bc_neumann .or. b%edge%btype(e_side_s) == e_bc_neumann)) .or. &
+        (dcp%nx_g < 2 .and. (b%edge%btype(e_side_w) == e_bc_neumann .or. b%edge%btype(e_side_e) == e_bc_neumann))) then
+      call par_stop("list_geomorph: f_fluvial=1 requires at least 2 cells in the direction normal to a side with " &
+                    // "f_bc=3 (lateral Neumann); use walls (f_bc=0) for a grid one cell wide")
+    end if
+  end if
   gm%f_suspend = list%f_suspend
   gm%f_wash = list%f_wash
   gm%f_splash = list%f_splash
