@@ -1,0 +1,47 @@
+!======================================================================
+! prmap: prtype = 3 のリストが長いときの検定(開けるファイルの数より多い枚数)(developer.md §200.2)
+!
+!   4 × 8 セル(Δx = Δy = 10 m)の平坦な閉領域。検定は Check_prmap.py(構成の一覧は README.md)。
+!
+!   この構成: p3_def と同じ時間の単位で、リスト maplist_many.txt は f1.txt(6 mm)を 1100 行並べ、末尾に
+!   空行が 2 行ある。Run.sh は開けるファイルの数を 64 に絞って回す(フレームは読むときだけ開くので通る)。
+!   画面に 1100 枚と表示し(末尾の空行は数えない)、1.5 h の雨は 540 × 6 × 10 / 1800 = 18 mm
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 10.0
+  t0 = 0
+  tt = 5400                 ! 1.5 h
+  dt_disp = 600
+  dt_file = 5400
+  dt_recrd = 5400
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_precip = '-'
+  dir_data = 'data_prmap'
+  dir_result = 'result_p3_many'
+  f_disp_debug = 1          ! S を全有効桁で表示
+  f_check_cfl = 0
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0
+/
+
+&list_geoinfo
+  nx = 4
+  ny = 8                    ! np = 4 でもランクあたり 2 行
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.03
+/
+
+&list_precip
+  prtype = 3
+  fn_maplist = 'maplist_many.txt'   ! f1.txt を 1100 行、末尾に空行 2 行
+  dt_maplist = 30           ! 分
+/

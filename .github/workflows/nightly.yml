@@ -1,6 +1,6 @@
 # ENCflow Nightly: フル回帰+MPI np=1,2,4+debug(-fcheck=all)+BMI 適合性+毎 push から移した実行時間の長い検定
 #                  +別の版の gfortran+OPT = fast のビルド+ほかのジョブが回さない残りの検証ケース
-#   毎 push の CI(ci.yml: 45 ケース×逐次、うち 44 ケース×np=2)を補う夜間の全数検査。ci.yml とこのワークフローで、
+#   毎 push の CI(ci.yml: 46 ケース×逐次、うち 45 ケース×np=2)を補う夜間の全数検査。ci.yml とこのワークフローで、
 #   Run.sh を持つ検証ケースのすべてを回す(tools/consistency/check.py の cicases が調べる。developer.md §10)。
 #   reference との照合は、どのジョブも完全一致(許容なし・全列)。reference は既定のビルド(make.inc の OPT = strict)の
 #   逐次の結果で、MPI・debug・別の版の gfortran の結果も、同じ reference と比べる(developer.md §9・§169)。
@@ -16,7 +16,7 @@
 #                   +多格子(bmi_nest)・機能依存変数(bmi_vars)・ダム(bmi_dam)の受け入れ試験
 #     gfortran-14 : gfortran 14 の既定のビルドの逐次で reference 全 28 ケースを照合(結果が gfortran の版に
 #                   よらないことの検査。developer.md §169)
-#     fast        : OPT = fast(-Ofast)のビルドの逐次で、ci.yml の MPI のジョブと同じ 44 ケース(FAST_CASES)を回す。
+#     fast        : OPT = fast(-Ofast)のビルドの逐次で、ci.yml の MPI のジョブと同じ 45 ケース(FAST_CASES)を回す。
 #                   reference との照合は Compare_ref.sh が飛ばすので、判定は Check_*.py の検定と、同じ実行ファイルの
 #                   計算どうしのバイト比較(速さを優先するビルドが検定を通り続けることの検査。developer.md §169)
 #     verify-serial: 毎 push の ci.yml から移した、実行時間の長い検定型(reference を持たない)の 5 ケースに、
@@ -91,10 +91,10 @@ env:
   # 淡水レンズの freshlens、掃流砂の配分の fluvroute、家屋破壊・瓦礫の bldgdebris)
   VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens fluvroute bldgdebris
   VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens fluvroute bldgdebris
-  # OPT = fast のビルドで回すケース(ci.yml の MPI のジョブの一覧と同じ 44 ケース。reference との照合は飛ばされ、
+  # OPT = fast のビルドで回すケース(ci.yml の MPI のジョブの一覧と同じ 45 ケース。reference との照合は飛ばされ、
   # Check_*.py の検定と同じ実行ファイルの計算どうしの比較だけが判定になる。ci.yml に検定型のケースを足したら、
   # ここにも足す)
-  FAST_CASES: wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside bankhalo wallpond sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound lake recordxy filldep petmelt
+  FAST_CASES: wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside bankhalo wallpond sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound lake recordxy filldep petmelt meteo
   # ほかのジョブが回さない残りのケース(2026-12-19。developer.md §10)。Run.sh を持つケースがどれもいずれかのジョブで
   # 回ることは tools/consistency/check.py の cicases が調べる(新しいケースは、ほかの一覧に入れないならここに足す)。
   # REST_REF_CASES は reference を持つケースで、逐次と MPI np=2 で照合する。REST_CASES_<n> は検定型のケースで、

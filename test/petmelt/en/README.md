@@ -448,7 +448,8 @@ continuous solution of snowmelt (µm). The dashed line is the bound $`-\Delta t\
   the day on which their declination is 0 is 1–2 days away from the actual equinox (20 March in 2026). This approximation error is
   common to both and is not judged.
 - **Air temperature**: only uniform temperature series (one polyline per configuration); the elevation correction (`temp_lapse`) and
-  temperature maps are not used.
+  temperature maps are not used (the elevation correction, temperature maps and offsets, and a calendar through a whole year, are
+  checked by [test/meteo](../../meteo/en/README.md)).
 - **Stages of evapotranspiration**: the water is only surface water; the allocation to the stages of canopy storage, ponds and dams,
   and groundwater is not in this check (the groundwater stage and its reduction are in [test/evapdry](../../evapdry/en/README.md),
   the cells with channel width and cross-section in [test/gwwidth](../../gwwidth/en/README.md) and [test/gwsect](../../gwsect/en/README.md)).
@@ -494,9 +495,9 @@ same state and nothing flows, so the results do not depend on the number of rank
 - [Rainfall and meteorology](../../../docs/en/users_guide/forcing.md#evapotranspiration-list_evap) — evapotranspiration (`f_evmodel`,
   `evap_kc`, `lat`, `temp_normal`, `evap_monthly`), [snowpack and snowmelt](../../../docs/en/users_guide/forcing.md#snowpack-and-snowmelt-list_snow),
   the temperature series of the [meteorological forcing field](../../../docs/en/users_guide/forcing.md#meteorological-forcing-field-list_meteo),
-  and [what it cannot do, and the limits of accuracy](../../../docs/en/users_guide/forcing.md#what-it-cannot-do-and-the-limits-of-accuracy)
+  and [what it can and cannot do](../../../docs/en/users_guide/forcing.md#what-it-can-and-cannot-do)
 - [Rainfall and meteorology models explained](../../../docs/en/users_guide/forcing_models.md) — formulas of potential
-  evapotranspiration (§3) and the degree-day method (§4)
+  evapotranspiration (§3) and the degree-day method (§4), and [accuracy and limits](../../../docs/en/users_guide/forcing_models.md#6-accuracy-and-limits) (§6)
 - developer.md §27 (evapotranspiration), §27.4 (this check and the source of the Hamon formula), §27.5 (the Hamon formula below
   0 °C and the high-temperature form of the Thornthwaite formula), §29 (meteorological forcing field and calendar), §31 (snowpack
   and snowmelt) (in Japanese)

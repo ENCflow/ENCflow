@@ -96,7 +96,12 @@ directories to preserve results from separate runs.
   `gdal_translate -of EHdr -ot Float32 in.txt out.bil` or
   `gdal_translate -of GTiff in.txt out.tif`). The masks (domain, sea,
   channel) are read in full because the window is derived from them
-  (integers).
+  (integers). The precipitation distributions (`prtype` = 2, 3) are also
+  read by each rank only over its own part. The air temperature
+  distributions (`fn_tempmap`), the interception distributions, the initial
+  snow water equivalent (`fn_snow_swe0`) and the initial glacier ice
+  thickness (`fn_glacier_hi0`) are read over the full domain by rank 0 and
+  distributed, so the whole file is read.
 
 ## Output format (f_output_mode)
 
