@@ -4,7 +4,7 @@ Python 標準ライブラリのみ。
 
   python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [lengths] [usecases]
                                      [emphasis] [testfigs] [math] [dates] [deps] [omp] [pagetoc] [anchors]
-                                     [tables] [ascii] [console] (省略時はすべて)
+                                     [tables] [footnotes] [ascii] [console] (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -144,6 +144,11 @@ tables: リポジトリの Markdown(emphasis と同じ範囲。内部の作業�
   2. 本文の行のセルの数が区切り行と同じ(多いセルは表示されない。少ない行は空のセルで埋まるが、書き漏れで列がずれる)
   3. 表の後に空行(引用の中では > だけの行)を置く(| を含まない行が表の直後に来たら誤り。箇条・見出しなどの始まる
      行では表は終わるが、規則を単純にするため同じく空行を求める)。ファイルの終わりで終わる表はよい
+footnotes: リポジトリの Markdown(emphasis と同じ範囲。内部の作業記録も含む)で、脚注の参照 `[^key]` の直後に空白なしで
+  `(` が続く箇所を探す。`[^key](…)` はインラインのリンクの形なので、括弧の中に空白がないとリンクになって脚注が消える
+  (空白があればリンクにならないが、括弧の中を書き換えると壊れる)。脚注は括弧書きの後ろに置くか、括弧書きを文の別の
+  場所へ移す(developer.md §34.2・§34.22)。コードブロック・コードスパン・HTML のコメントの中と、\\[ で始まるものは
+  調べない。
 ascii: リポジトリの Fortran のソース(git の管理下の *.f90・*.F90。git がなければ --root 以下)で、コメントの外に
   ASCII 以外の文字を書かない(実行時メッセージは英語 1 行・ASCII だけ。developer.md §4.1。テストのプログラムの表示も
   英語。§34.2。日本語はコメントにだけ書く。developer.md §4.6)。行ごとに最初の 1 文字を報告する。
@@ -285,6 +290,7 @@ GUIDE_DATE = re.compile(r"\b(?:19|20)\d\d-\d\d-\d\d\b")
 GUIDE_DATE_TABLE = re.compile(r"結果が変わった変更|Changes that altered results")
 ATX_HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]|$)")
 FOOTNOTE_DEF = re.compile(r"^ {0,3}\[\^[^\]]+\]:")
+FOOTNOTE_PAREN = re.compile(r"(?<!\\)\[\^[^\]\s]+\]\(")         # 脚注の参照の直後の ( (§34.22)
 # ページ内の目次と見出しへのリンク(developer.md §174)
 # 目次を置くページ: ユーザーガイドの章・解説と docs 直下の文書(PAGETOC_NOT と MATH_INTERNAL を除く)と、例題・検証ケース・
 # チュートリアルのケースの中のページ(examples/benchmark/<ケース>/ のような深いフォルダーを含む。直下の一覧のページ
@@ -1682,6 +1688,35 @@ MAKE_RULE = re.compile(r"^(\S+)\s*:(?!=)\s*(.*)$")
 MAKE_OBJECT = re.compile(r"^(\w+)\.o$")
 
 
+def footnote_paren_issues(source: str) -> list[tuple[int, str]]:
+    """脚注の参照の直後に空白なしで ( が続く箇所 → [(参照の位置, 参照)]。
+    コードブロック・コードスパン・HTML のコメントの中は除く"""
+    out = []
+    for start, block in md_blocks(source):
+        masked = mask_inline(block)
+        for m in FOOTNOTE_PAREN.finditer(masked):
+            out.append((start + m.start(), block[m.start():m.end() - 1]))
+    return out
+
+
+def check_footnotes(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    files = md_files(root)
+    for rel in files:
+        path = root / rel
+        if not path.is_file():
+            continue
+        source = text(path)
+        for pos, ref in footnote_paren_issues(source):
+            no = source.count("\n", 0, pos) + 1
+            errors.append(f"{rel}:{no}: the footnote {ref} is followed by '(' with no space; {ref}(…) is the form "
+                          f"of an inline link, which drops the footnote when the parentheses hold no space. Put the "
+                          f"footnote after the parenthetical, or move the parenthetical elsewhere in the sentence "
+                          f"(developer.md §34.2, §34.22)")
+    notes.append(f"info: {len(files)} Markdown file(s) checked")
+    return errors, notes
+
+
 def fortran_code(line: str) -> str:
     """1 行から、文字列定数の中身とコメントを除いた部分(継続行にまたがる文字列定数は扱わない)"""
     out, quote = [], ""
@@ -2754,18 +2789,20 @@ def main(argv=None) -> int:
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
                     choices=["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis",
-                             "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables", "ascii",
-                             "console"],
+                             "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables",
+                             "footnotes", "ascii", "console"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
     what = args.what or ["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis", "testfigs",
-                         "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables", "ascii", "console"]
+                         "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables", "footnotes", "ascii",
+                         "console"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide), ("toc", check_toc),
                      ("imports", check_imports), ("lengths", check_lengths), ("usecases", check_usecases),
                      ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math),
                      ("dates", check_dates), ("deps", check_deps), ("omp", check_omp), ("pagetoc", check_pagetoc),
-                     ("anchors", check_anchors), ("tables", check_tables), ("ascii", check_ascii),
+                     ("anchors", check_anchors), ("tables", check_tables), ("footnotes", check_footnotes),
+                     ("ascii", check_ascii),
                      ("console", check_console)):
         if name not in what:
             continue

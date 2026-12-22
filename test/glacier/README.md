@@ -71,7 +71,7 @@ Halfar ドームの最終の氷厚は相似解に平均 0.337 m(H₀ = 200 m の
 D = \frac{2A}{5}(\rho_i g)^3\,h^{5}\,\lvert\nabla s\rvert^2 + A_s(\rho_i g)^3\,h^{4}\,\lvert\nabla s\rvert^2
 ```
 
-第 1 項は Glen の流動則[^glen55](n = 3)を鉛直に積分した SIA[^hutter83]の変形、第 2 項は Weertman の滑動[^weertman57]です。
+第 1 項は Glen の流動則(n = 3)[^glen55]を鉛直に積分した SIA[^hutter83]の変形、第 2 項は Weertman の滑動[^weertman57]です。
 氷柱どうしの応力の受け渡し(谷壁の抵抗、流れの向きの押し引き)は持ちません。
 
 **Halfar の相似解。** 平坦床・質量収支ゼロ・滑動なしの SIA には、体積を保って広がる厳密解があります[^halfar83]。

@@ -1761,6 +1761,34 @@ def ascii_repo(sources=None):
     return root
 
 
+class FootnotesTest(unittest.TestCase):
+    def test_clean(self):
+        src = ("語[^a] (空白を置いた括弧)と、括弧書きの後ろ(ここ)[^b]、続けた脚注[^a][^b]。\n\n"
+               "[^a]: 定義の (括弧) はよい\n[^b]: 定義\n")
+        errors, notes = check.check_footnotes(emphasis_repo({"a.md": src, "docs/en/b.md": "text[^x] (y)\n"}))
+        self.assertEqual(errors, [])
+        self.assertEqual(notes, ["info: 2 Markdown file(s) checked"])
+
+    def test_footnote_followed_by_parenthesis(self):
+        src = "前の行\n\n漸近値 $`2a`$[^g74](完全非線形理論[^el06]では $`2.01a`$)を越える\n"
+        errors, _ = check.check_footnotes(emphasis_repo({"docs/developer/001.md": src}))
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("docs/developer/001.md:3: the footnote [^g74] is followed by '(' "
+                                             "with no space;"))
+        self.assertTrue(errors[0].endswith("(developer.md §34.2, §34.22)"))
+
+    def test_code_comments_escapes_and_line_breaks_are_skipped(self):
+        src = ("`[^a](x)` はコードスパン\n\n```\n[^a](x)\n```\n\n<!-- [^a](x) -->\n\n\\[^a](x) は脚注でない\n\n"
+               "全角の括弧[^a]（x)はリンクにならない\n\n脚注の後で改行[^a]\n(次の行の括弧)\n")
+        self.assertEqual(check.footnote_paren_issues(src), [])
+
+    def test_positions(self):
+        src = "a\n\nb[^k1](x) と c[^k2][^k3](y z)\n"
+        issues = check.footnote_paren_issues(src)
+        self.assertEqual([ref for _, ref in issues], ["[^k1]", "[^k3]"])
+        self.assertEqual([src[p:p + len(r)] for p, r in issues], ["[^k1]", "[^k3]"])
+
+
 class AsciiTest(unittest.TestCase):
     def found(self, source):
         return check.fortran_nonascii(source)

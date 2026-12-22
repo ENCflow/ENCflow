@@ -43,7 +43,7 @@ steep は急なので沖向き、cliff は崖の上端が遡上の上限より�
 | 波 | 不規則波 $`H_{m0}`$ = 1 m、T = 8 s、単一方向(`wf_spread = 0`)。向きは 0°(直角入射)、obl・cliff は 20°、diag は 315°。`wf_bc_side` は西が入射、東が吸収、南北が側方 Neumann(diag は西・北が入射、東・南が吸収)。flow 以外は `wf_flow = 0`(波は流れに作用せず、静水面のまま) |
 | flow の波 | 波高の時系列 0.8 → 1.2 m(30 分。図 1 (e))、向き 20°・方向分散 20°、波→流れ `wf_flow = 2`、ローラーあり |
 | 遡上域の輸送 | `f_wfswash = 1`、`wfswash_tanbe = 0.1`。$`K_c`$ = 1.6e-3、$`K_l = K_c`$、$`\phi_m`$ = 30°(既定) |
-| 掃流砂・浮遊砂 | `f_wfsed = 1`(前提)。掃流砂は MPM[^mpm48](`f_qbform = 2`、粒径 0.2 mm、空隙率 0.4)。flow 以外は `fluv_tausc = 100` で掃流砂を止め、遡上域の輸送だけを見る。flow は `fluv_tausc = 0.05` と浮遊砂(`f_suspend = 1`、0.2 mm) |
+| 掃流砂・浮遊砂 | `f_wfsed = 1`(前提)。掃流砂は `f_qbform = 2` の MPM[^mpm48]で、粒径 0.2 mm、空隙率 0.4。flow 以外は `fluv_tausc = 100` で掃流砂を止め、遡上域の輸送だけを見る。flow は `fluv_tausc = 0.05` と浮遊砂(`f_suspend = 1`、0.2 mm) |
 | 地形の更新 | `dt_geomorph = 5` s。morfac は eq・mild・steep が 10、flow が 5、ほかは 1 |
 | 時間 | dt = 0.25 s(沖が最も深い steep の 7.9 m で Courant 数 0.44。0.5 s = 0.88 では、地形の更新が汀線で作る小さな長波が沖の境界で育って計算が止まる。Run.sh に入れていない計算、developer.md §90.21)。rate・diag は 5 s(更新 1 回)、eq・obl・cliff は 600 s、mild・steep・flow は 1800 s |
 | 出力 | `save_*/state.dat`(終了時の z・h・浮遊砂の体積 $`h_s`$。倍精度)、`result_*/` の初期の波高 Wh・水深 H・平均波向 Wa(単精度の bil) |
