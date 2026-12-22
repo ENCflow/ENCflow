@@ -394,7 +394,9 @@ To lower the crest by erosion, lower the ground of the breach with [prescribed b
   crosses or falls off a step higher than the cell width, set `f_overfall = 1`. Even for a cliff smoothed over 2 to 3 cells
   by the DEM, the discharge leaving the upper surface is 0.95 to 1.02 times critical flow (trials).
 - **Terrain with both.** In a DEM of mountains, slopes and cliffs are mixed. `f_overfall = 1` tells them apart edge by
-  edge, so there is no need to specify places.
+  edge, so there is no need to specify places. In steep valleys, however, it also treats some of the edges climbing the
+  side walls as crests (§5.1).
+- **Debris flows.** For debris flows in steep valleys, keep the default 0 (§5.1).
 
 ### 4.5 Checking the overflow discharge
 
@@ -432,6 +434,15 @@ When a levee or weir made of terrain is the key point of a computation, obtain t
 - **Overflow length of virtual walls.** The discharges of the edges in eight directions are simply added up, so the
   overflow per unit length of the wall becomes 1.15 to 1.31 times the value of the formula (trials; it varies with the
   direction of the wall). Relative to critical flow this is 1.05 to 1.19 times.
+- **Side walls of steep valleys.** The cap for one-cell crests of `f_overfall = 1` can also act on edges that climb
+  obliquely from the valley floor onto the side wall, because the drop beyond the crest $`D`$ (§3.3) then includes the fall
+  of the ground along the valley. In a trial of a flood in the mountains (Chichibu, 100 m grid) the cap acted on edges
+  carrying 0.4 % of the flow, and the peak discharge changed by less than 1 %.
+- **Debris flows in steep valleys.** Where the collapsed material piles up on the valley floor, heaps form whose height
+  changes by 10 m within one or two cells, and their edges are treated as steps. In trials with
+  [examples/debris_fan](../../../examples/debris_fan/en/README.md), `f_overfall = 1` increased the sediment left in the valley
+  by 10 to 20 % and reduced the sediment reaching the fan by 4 to 9 %, moving the result away from the default
+  computation on a finer grid.
 - **Settings it works with.** `f_overfall = 1` can be used only on the ENC grid with the dynamic wave
   (`f_govequation = 0`).
 - **Steep channels in which steps follow one another.** Under conditions where the discharge oscillates strongly,
