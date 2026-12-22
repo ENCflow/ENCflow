@@ -9,12 +9,16 @@ sdir=$(dirname "$(readlink -f "$0")")
 . ../Scripts/mpi_env.sh "$NP"
 
 export ENCFLOW_EXPECT_NP="$NP"
-tags="p2_def p2_min p2_c1h p2_c60 p2_prio p3_def p3_c30 p3_unit p3_prupdate p1_rr p2_rr p3_rr p3_mask long_h long_y long_rec"
+tags="p2_def p2_min p2_c1h p2_c60 p2_prio p3_def p3_c30 p3_unit p3_prupdate p1_rr p2_rr p3_rr p3_mask p2_nan p3_nan p3_bil p3_gtif long_h long_y long_rec"
 for tag in $tags; do
     rm -rf result_$tag
     mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_$tag.txt > Screen_$tag.log 2>&1 \
         || { echo "ERROR: param_$tag run failed (see Screen_$tag.log)" >&2; exit 1; }
 done
+# 1100 枚のリスト(MPI では開けるファイルの数を絞らない。mpirun 自身が多くのファイルを開くため。developer.md §197.2)
+rm -rf result_p3_many
+mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_p3_many.txt > Screen_p3_many.log 2>&1 \
+    || { echo "ERROR: param_p3_many run failed (see Screen_p3_many.log)" >&2; exit 1; }
 # prtype = 3 をフレームの途中(45 min)で保存し、再開する
 rm -rf save result_p3_save result_p3_restart
 for tag in p3_save p3_restart; do
@@ -26,10 +30,18 @@ rm -rf result_long_steps
 if mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_long_steps.txt > Screen_long_steps.log 2>&1; then
     echo "ERROR: param_long_steps should stop at start-up (see Screen_long_steps.log)" >&2; exit 1
 fi
-python3 "$sdir/Check_prmap.py" $tags restart long_steps || exit 1
+# 分布ファイルの検査で止まる構成(陸のセルの負の値・リストにないファイル・リストの途中の空行。developer.md §197.2)
+stops="p2_neg p3_neg p3_nofile p3_blank"
+for tag in $stops; do
+    rm -rf result_$tag
+    if mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_$tag.txt > Screen_$tag.log 2>&1; then
+        echo "ERROR: param_$tag should stop (see Screen_$tag.log)" >&2; exit 1
+    fi
+done
+python3 "$sdir/Check_prmap.py" $tags p3_many restart long_steps $stops || exit 1
 
 if [ -d result_serial ]; then
-    for tag in $tags p3_restart; do
+    for tag in $tags p3_many p3_restart; do
         cmp -s result_$tag/Log.txt result_serial/Log_$tag.txt \
             || { echo "ERROR: result_$tag/Log.txt differs from the serial run" >&2; exit 1; }
     done

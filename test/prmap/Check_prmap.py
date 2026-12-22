@@ -25,6 +25,11 @@
 #   降水強度、海(2)と領域外(0)では 0 であること(フレームの海と領域外の値は -9999 と NaN。prtype = 1・2 と同じ規則。
 #   developer.md §197.2)。陸の雨は海へ流れ出るので S は比べない。3 枚目のフレームが 0 でないので、リストの後
 #   (ステップ 540)を 0 にする規則も確かめる。
+#   入力の検査(developer.md §197.2): p2_nan・p3_nan は陸の 4 セルが NaN の分布・フレームで、NaN のセルの雨を 0 にして
+#   (S は領域平均なので 28/32 倍)画面に数を表示すること。p3_bil・p3_gtif はフレームを bil・GeoTIFF で与え、Log が
+#   p3_def(text)とバイト一致すること。p3_many は f1.txt を 1100 行並べたリスト(末尾に空行 2 行)で、Run.sh は開ける
+#   ファイルの数を 64 に絞って回す(フレームを読むときだけ開くので通る)。p2_neg・p3_neg(陸のセルの負の値)・p3_nofile
+#   (リストのファイルがない)・p3_blank(リストの途中の空行)は止まること(STOPS。p3_neg は 2 枚目を読むときに止まる)。
 #   long_h・long_y・long_rec(雨なし)は、Log.txt の各行の先頭 12 文字と FILENUMBER.csv の 2 列目の時刻の文字列が、
 #   1000 時間未満は 'hhh:mm:ss.ss'、1000 時間から 'hhhhhh:mm:ss'、100 万時間から 'hhhhhhhhh:mm'、10 億時間から
 #   時だけ('hhhhhhhhhhhh')で、どれも幅 12 文字であること(developer.md §160)。時刻は t0 + Log の行の順 × dt_disp と
@@ -47,7 +52,11 @@ DT, TT = 10.0, 5400.0
 P1 = 4.0                        # param_p1_rr.txt の prval (mm/h)
 MAP2 = 24.0                     # prmap.txt の値 (mm)
 FRAMES = [6.0, 12.0, 0.0]       # f1〜f3.txt の値 (mm)
-FRAMES_TAG = {"p3_mask": [6.0, 12.0, 3.0]}   # m1〜m3.txt の陸のセルの値 (mm)
+# 構成ごとのフレームの値 (mm)。p3_mask は m1〜m3.txt の陸のセルの値、p3_nan は領域平均(1 枚目 n1.txt の陸の 4 セルは
+# NaN で雨は 0 なので 28/32 倍)、p3_many は f1.txt の 1100 枚
+FRAMES_TAG = {"p3_mask": [6.0, 12.0, 3.0], "p3_nan": [6.0 * 28 / 32, 12.0, 0.0], "p3_many": [6.0] * 1100}
+# prtype = 2 の分布の領域平均の値 (mm)。p2_nan は prmap_nan.txt の陸の 4 セルが NaN(雨は 0)
+MAP2_TAG = {"p2_nan": MAP2 * 28 / 32}
 # 海と領域外を含む構成: tag: X0000 の陸(1)・海(2)・領域外(0)のセルの数
 MASKED = {"p3_mask": (22, 8, 2)}
 RTOL = 1e-9
@@ -72,8 +81,14 @@ REC_FILES = (("probes/probe0001.csv", "probe", 14, 5, 7), ("fluxes/flux0001.csv"
              ("dams/dam0001.csv", "dam", 13, 4, None), ("structures/culvert0001.csv", "culvert", 13, 4, None))
 # 出力の窓のステップ換算を確かめる構成(tt / dt が既定の整数の上限を超える。§160.6): tag: dt_file (s)
 WINDOW = {"long_rec": 600.0}
-# 開始時に止まる構成: tag: 画面の記録(Screen_<tag>.log)に出る停止のメッセージ(§160.6)
-STOPS = {"long_steps": "ERROR: list_sysparam: the number of steps (tt - t0) / dt exceeds the largest step number"}
+# 止まる構成: tag: 画面の記録(Screen_<tag>.log)に出る停止のメッセージ(§160.6・§197.2)。p3_neg だけは 2 枚目の
+# フレームを読むとき(30 分)に止まり、ほかは開始時に止まる
+STOPS = {"long_steps": "ERROR: list_sysparam: the number of steps (tt - t0) / dt exceeds the largest step number",
+         "p2_neg": "ERROR: precip: data_prmap/prmap_neg.txt has negative values on 1 land cell(s)",
+         "p3_neg": "ERROR: precip: data_prmap/neg2.txt has negative values on 1 land cell(s)",
+         "p3_nofile": "ERROR: list_precip: precipitation map not found: data_prmap/f2_missing.txt "
+                      "(line 2 of fn_maplist)",
+         "p3_blank": "ERROR: list_precip: line 2 of fn_maplist (data_prmap/maplist_blank.txt) is empty"}
 
 
 def csv_rows(path):
@@ -122,7 +137,20 @@ CASES = {
     "p3_rr": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
                               "precip: dt_mapunit = 30.00000 min (default)", RR_LINE], None),
     "p3_mask": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
-                                "precip: dt_mapunit = 30.00000 min (default)"], None),
+                                "precip: dt_mapunit = 30.00000 min (default)",
+                                "precip: the precipitation map list (3 frames) has ended; rainfall is 0 from here"],
+                None),
+    # 入力の検査(§197.2)
+    "p2_nan": (2, 1440.0, None, ["precip: dt_mapunit = 1440.00000 min (default)",
+                                 "precip: data_prmap/prmap_nan.txt: NaN on 4 land cell(s), treated as 0"], None),
+    "p3_nan": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
+                               "precip: data_prmap/n1.txt: NaN on 4 land cell(s), treated as 0"], None),
+    "p3_bil": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
+                               "precip: dt_mapunit = 30.00000 min (default)"], "p3_def"),
+    "p3_gtif": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
+                                "precip: dt_mapunit = 30.00000 min (default)"], "p3_def"),
+    "p3_many": (3, 30.0, 30.0, ["precip: 1100 precipitation map files listed, all found",
+                                "precip: dt_maplist = 30.00000 min (180 steps)"], None),
 }
 
 
@@ -155,7 +183,7 @@ def rate(tag, it):
     if prtype == 1:
         return P1 / 1000.0 / 3600.0 * rr
     if prtype == 2:
-        val = MAP2
+        val = MAP2_TAG.get(tag, MAP2)
     else:
         k = it // int(round(list_min * 60 / DT))
         frames = FRAMES_TAG.get(tag, FRAMES)
@@ -270,10 +298,11 @@ def main(tags):
                       f"the end of the output window is capped at the largest step number)")
             continue
         if tag in STOPS:
-            print(f"== prmap {tag} (stops at start-up)")
+            when = "when it reads the second frame" if tag == "p3_neg" else "at start-up"
+            print(f"== prmap {tag} (stops {when})")
             fn = f"Screen_{tag}.log"
             text = open(fn).read() if os.path.exists(fn) else ""
-            check(STOPS[tag] in text, f"{fn}: the run stops at start-up with '{STOPS[tag]}'")
+            check(STOPS[tag] in text, f"{fn}: the run stops {when} with '{STOPS[tag]}'")
             continue
         if tag == "restart":
             print("== prmap restart: result_p3_restart vs result_p3_prupdate")

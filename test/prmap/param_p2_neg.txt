@@ -1,0 +1,47 @@
+!======================================================================
+! prmap: prtype = 2 の分布の陸のセルの負の値で止まる検定(developer.md §197.2)
+!
+!   4 × 8 セル(Δx = Δy = 10 m)の平坦な閉領域。検定は Check_prmap.py(構成の一覧は README.md)。
+!
+!   この構成: p2_def と同じで、分布 prmap_neg.txt は 24 mm、陸の 1 セルが -1。
+!   開始時に止まる(雨は 0 以上。欠損値は海と領域外のセルにだけ置ける)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 10.0
+  t0 = 0
+  tt = 5400                 ! 1.5 h
+  dt_disp = 600
+  dt_file = 5400
+  dt_recrd = 5400
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_precip = '-'
+  dir_data = 'data_prmap'
+  dir_result = 'result_p2_neg'
+  f_disp_debug = 1          ! S を全有効桁で表示
+  f_check_cfl = 0
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0
+/
+
+&list_geoinfo
+  nx = 4
+  ny = 8                    ! np = 4 でもランクあたり 2 行
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.03
+/
+
+&list_precip
+  prtype = 2
+  fn_prmap = 'prmap_neg.txt'   ! 24 mm、陸の 1 セルが -1
+  prval(1:2,1) = 0, 1       ! (min, 倍率)。倍率は 1 で一定
+  prval(1:2,2) = 9999, 1
+/

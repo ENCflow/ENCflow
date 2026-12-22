@@ -8438,18 +8438,18 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "0986e13d2abcce0e893ab71d8cd1133fa67f11569ed8860b6f764f2d4dfa60ad",
-      "target_sha256": "7df94ace4e37273154027a58845b1481b4dff39cc01cc75116ded77e1622f5dc",
-      "reviewer": "Claude (Claude Code session; the changes for the land-only rain of prtype 3 (configuration p3_mask, the theory paragraph, item 10, the counts, results, limits and file table) compared paragraph by paragraph between the two files: same content and values, translated)",
+      "source_sha256": "b27ab28f695795ec1d538030c36b9093de3e1ce77572ebd62cab312afdb3e39c",
+      "target_sha256": "082874e504efc624aab5fa75267ae57e4f49a8902a465527ddb5ccde898ef44c",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror section by section, with formulas, code spans and numbers checked by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/prmap/figs/result.webp",
       "target": "test/prmap/en/figs/result.webp",
-      "source_sha256": "2ad13462e5e370e0f9548794b18179e570ea9f1ae6f2be00ade3342af6157cad",
-      "target_sha256": "cd18e46dcca52494a3e28ea9904ee65db5a8d9a500393fbc249da5b0357f0364",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "4e3076a23d15ff79eb367417e0c7afcf5e66dc053b7935a0c296baeb9d621420",
+      "target_sha256": "1e4264b8e5f08bf1d568dad6676d136a2a81c0077498d58f2362c4361e1a0c4e",
+      "reviewer": "Claude (Claude Code session; viewed both redrawn figures; same data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },

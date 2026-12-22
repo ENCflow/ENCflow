@@ -6,14 +6,16 @@
 合うことで、降雨分布の値の積算時間 `dt_mapunit(_c)`・分布ファイルの間隔 `dt_maplist(_c)` の解釈と、流出率 `runoff_rate` の
 掛かり方を確かめる検定です。あわせて、同じ指定の別表現・`dt_prupdate`・フレームの途中の保存 → 再開で Log.txt がビット
 一致すること、出力 Pr が流出率を含む mm/h であること、分布ファイルの雨は領域内の陸のセルだけに置き、海と領域外のセルは 0 に
-すること、採用値の表示、長い計算の Log.txt・FILENUMBER.csv の時刻の欄が
-幅 12 文字のまま桁あふれしないこと、FILENUMBER.csv・プローブ・測線・ダム・カルバート・summary.csv の数値の時刻の列が幅に
-収まらない時刻でも小数の桁を保って書かれること、`tt / dt` が既定の整数の上限を超えても定時の出力と記録が計算の終わりまで
-出て、総ステップ数が上限を超える設定は開始時に止まることを確かめます(reference は使いません)。設定は[降雨・気象](../../docs/users_guide/forcing.md#降水list_precip)、
+すること、分布ファイルの陸のセルの NaN を 0 にして数を表示し、陸のセルの負の値・リストにないファイル・リストの途中の空行では
+止まること、フレームを bil・GeoTIFF でも同じに読み、開けるファイルの数より多い枚数のリストも読めること、採用値の表示、長い
+計算の Log.txt・FILENUMBER.csv の時刻の欄が幅 12 文字のまま桁あふれしないこと、FILENUMBER.csv・プローブ・測線・ダム・
+カルバート・summary.csv の数値の時刻の列が幅に収まらない時刻でも小数の桁を保って書かれること、`tt / dt` が既定の整数の
+上限を超えても定時の出力と記録が計算の終わりまで出て、総ステップ数が上限を超える設定は開始時に止まることを確かめます
+(reference は使いません)。設定は[降雨・気象](../../docs/users_guide/forcing.md#降水list_precip)、
 時刻の欄は[入出力の形式](../../docs/users_guide/io.md#出力ファイルの体系)、出力の窓は[時刻の管理](../../docs/users_guide/time.md#表示と出力の間隔)の章にあります。
 
-12 構成の S の最大の相対差は 2.0e−11 以下で、Log.txt の 14 桁の表示の丸めの範囲です。単位を取り違えたときの差(24 倍・
-60 倍とその逆。相対差 0.96 以上)とは 10 桁離れています。判定の 78 項目はすべて合格します。
+17 構成の S の最大の相対差は 2.3e−11 以下で、Log.txt の 14 桁の表示の丸めの範囲です。単位を取り違えたときの差(24 倍・
+60 倍とその逆。相対差 0.96 以上)とは 10 桁離れています。判定の 105 項目はすべて合格します。
 
 **目次**
 
@@ -30,7 +32,8 @@
 ![配置図: 構成ごとの降水強度、平面、時間軸、フレームの境のステップ](figs/setup.webp)
 
 **図 1** 配置。(a) 構成ごとの、地表に届く降水強度(流出率を掛けた後。mm/h)。帯の高さは強度に比例し、数字は強度、右は
-1.5 h の雨(理論。p3_mask は陸のセルの雨)と、Log.txt がビット一致するはずの構成です。(b) 平面。左は p3_mask 以外の構成で、
+1.5 h の雨(理論。p3_mask は陸のセルの雨)と、Log.txt がビット一致するはずの構成です。入力の検査の 9 構成(下の 2 つ目の
+表)は描いていません。(b) 平面。左は p3_mask 以外の構成で、
 破線は np = 4 のときの帯の境です(どの帯も 2 行)。右は p3_mask で、1 列目が海、北から 3・4 行目の 4 列目が領域外です。
 (c) 時間軸。prtype = 3 のフレーム、Log.txt の行(600 s ごと)、流出率の構成と p3_mask の出力 Pr(900 s ごと)、保存と再開(◆ は比べる
 行)。(d) フレームの境のステップ。ステップ $`i`$(時刻 $`(i-1)\Delta t \to i\Delta t`$)は終わりの時刻 $`i\Delta t`$ を含む
@@ -42,7 +45,7 @@
 | 地形 | 平坦(z = 0)。粗度 n = 0.03 |
 | 境界 | 4 辺とも閉じた壁。p3_mask は 1 列目が海(海域マスク `sw.txt`。水位 0 の固定の海面)、北から 3・4 行目の 4 列目が領域外(領域マスク `mask.txt`。縁は壁)で、陸は 22 セル |
 | 初期 | 乾いた地表(h = 0) |
-| 外力 | 一様な雨。prtype = 1: 4 mm/h で一定(`prval`)。prtype = 2: 分布 `prmap.txt`(全セル 24 mm)× 倍率 1(`prval`)。prtype = 3: リスト `maplist.txt` の `f1.txt`〜`f3.txt`(全セル 6・12・0 mm)。p3_mask はリスト `maplist_mask.txt` の `m1.txt`〜`m3.txt`(陸 6・12・3 mm、海と領域外は −9999・NaN・−9999) |
+| 外力 | 一様な雨。prtype = 1: 4 mm/h で一定(`prval`)。prtype = 2: 分布 `prmap.txt`(全セル 24 mm)× 倍率 1(`prval`)。prtype = 3: リスト `maplist.txt` の `f1.txt`〜`f3.txt`(全セル 6・12・0 mm)。p3_mask はリスト `maplist_mask.txt` の `m1.txt`〜`m3.txt`(陸 6・12・3 mm、海と領域外は −9999・NaN・−9999)。入力の検査の構成は下の 2 つ目の表 |
 | 時間刻み | Δt = 10 s |
 | 計算時間 | 5400 s(1.5 h)。Log.txt は 600 s ごと(`f_disp_debug = 1` で S を 14 桁) |
 | 出力 | Log.txt。流出率の構成(`*_rr`)と p3_mask は降水強度の分布 Pr を 900 s ごと(`f_out_pre = 1`、`dt_file = 900`) |
@@ -63,6 +66,22 @@
 | `p2_rr` | p2_def に `runoff_rate = 0.75` | 同上(0.75 mm/h) | 1.125 mm | — |
 | `p3_rr` | p3_def に `runoff_rate = 0.75` | 同上(9・18・0 mm/h) | 13.475 mm | — |
 | `p3_mask` | p3_def の時間の単位で、海と領域外を含む平面(図 1 (b))とリスト `maplist_mask.txt` | 雨は陸のセルだけ(12・24・6 mm/h、リストの後は 0)。海と領域外は 0 | 陸 20.967 mm(S は比べない) | — |
+
+入力の検査の 9 構成は、p2_def・p3_def と同じ平面と時間の単位で、分布ファイル・リスト・形式だけを替えます(データは
+`make_frames.py` が作る。NaN は北から 2 行目の 2・3 列目と 6 行目の 1・4 列目、負の値は 4 行目の 3 列目)。止まる 4 構成は
+計算が最後まで回らないことを確かめます。
+
+| 構成 | 分布ファイル・リスト | 期待 | 1.5 h の雨 | Log.txt の一致 |
+|---|---|---|---|---|
+| `p2_nan` | `prmap_nan.txt`(24 mm、陸の 4 セルが NaN) | NaN のセルの雨は 0。画面に数 4 | 領域平均 1.3125 mm | — |
+| `p3_nan` | `maplist_nan.txt`: `n1.txt`(6 mm、陸の 4 セルが NaN)・`f2.txt`・`f3.txt` | 同上(1 枚目を読むとき) | 領域平均 17.221 mm | — |
+| `p3_bil` | `maplist_bil.txt`: `b1`〜`b3.bil`(f1〜f3.txt と同じ値。32 ビット浮動小数点、ヘッダ `.hdr` 付き)。`f_input_mode = 2` | text と同じ雨 | 17.967 mm | p3_def |
+| `p3_gtif` | `maplist_gtif.txt`: `g1`〜`g3.tif`(同じ値の GeoTIFF。32 ビット浮動小数点、圧縮なし、位置情報なし)。`f_input_mode = 4` | 同上 | 17.967 mm | p3_def |
+| `p3_many` | `maplist_many.txt`: `f1.txt`(6 mm)を 1100 行、末尾に空行 2 行。`Run.sh` は開けるファイルの数を 64 に絞って回す | 1100 枚と表示(末尾の空行は数えない)。フレームは読むときだけ開く | 18.000 mm | — |
+| `p2_neg` | `prmap_neg.txt`(24 mm、陸の 1 セルが −1) | 開始時に止まる | — | — |
+| `p3_neg` | `maplist_neg.txt`: `f1.txt`・`neg2.txt`(12 mm、陸の 1 セルが −9999)・`f3.txt` | 2 枚目を読む 30 分(ステップ 180)で止まる | — | — |
+| `p3_nofile` | `maplist_nofile.txt`: 2 行目の `f2_missing.txt` がない | 開始時に止まる | — | — |
+| `p3_blank` | `maplist_blank.txt`: 2 行目が空行 | 開始時に止まる | — | — |
 
 時刻の欄の 3 構成は、同じ 4 × 8 セルの閉領域に雨を与えず、Log.txt の各行の先頭と FILENUMBER.csv の 2 列目の時刻の文字列と、
 FILENUMBER.csv の `t(s)` の列を確かめます。long_rec は開始時刻 `t0` を 200 万時間にし、水深 0.1 m と東向き 0.05 m/s の初めの
@@ -155,6 +174,21 @@ r_i & (c \in C_{\mathrm{land}})\\
 p3_mask の 3 枚目のフレームは 0 でない(陸 3 mm)ので、リストの後(ステップ 540 = 5400 s)の 0 は 3 枚目と区別できます。陸の
 雨は水位 0 の海へ流れ出るので、p3_mask では S を雨の積算と比べません。
 
+**分布ファイルの値とリストの検査。** 陸のセルの NaN は雨 0 とし、その数を画面に出します。陸のセルの負の値では止めます
+(欠損値の −9999 などを陸のセルに取り込んだまま計算しないため)。海と領域外のセルの値は見ないので、欠損値はそこにだけ置けます。
+prtype = 2 の分布は開始時に、prtype = 3 のフレームはそれを読む時刻に確かめるので、負の値のあるフレームではその時刻に止まり
+ます。リストは 1 行に 1 ファイルで、末尾の空行は数えず、途中の空行は止めます(後のフレームの順がずれるため)。開始時にリストの
+全部のファイルがあるかを確かめ、フレームはそれを読むときに開いて閉じるので、枚数に上限はありません。形式は `f_input_mode` で
+選び(text・bil・GeoTIFF)、同じ値なら形式によらず同じ雨です(developer.md §197.2)。NaN の $`N_{\mathrm{nan}}`$ セルの雨が 0 に
+なるので、そのフレームの間の S の増え方は $`(N_c - N_{\mathrm{nan}})/N_c`$ 倍です。
+
+```math
+S_{\mathrm{nan}}(T) = \frac{\rho\,\Delta t\left[(n-1)\,M_1\,\dfrac{N_c - N_{\mathrm{nan}}}{N_c} + n M_2 + n M_3\right]}{1000\,T_u}
+```
+
+p3_nan は $`(179 \times 6 \times 28/32 + 180 \times 12) \times 10 / 1800`$ = 17.221 mm、p2_nan は 1.5 mm の 28/32 倍で 1.3125 mm、
+p3_many は全フレームが 6 mm なので $`540 \times 6 \times 10 / 1800`$ = 18.000 mm です。
+
 **ビット一致の筋道。** 同じ時間を別の表現で与えた構成は、解決した $`T_u`$・$`T_l`$ が同じ 2 進の値になり、同じ演算を同じ順に
 行うので Log.txt がバイト一致します。prtype = 3 では降水の計算を毎ステップ呼び、切替は $`n`$ ステップの境だけで判定するので、
 `dt_prupdate` は効きません(§88.4)。再開は保存したステップ番号から同じ時間軸 $`t = t_0 + i\Delta t`$ を続け、再開の直後に
@@ -201,6 +235,7 @@ $`t_{\mathrm{end}}/\Delta t = 7.2 \times 10^9`$ が上限を超えます。
 | $`T_u`$ | 分布の値の積算時間(`dt_mapunit(_c)`) | s |
 | $`T_l`$, $`n`$ | 分布ファイルの間隔(`dt_maplist(_c)`)・それに当たるステップの数(180) | s, — |
 | $`S`$ | 領域平均の水深(Log.txt の S) | m |
+| $`N_c`$, $`N_{\mathrm{nan}}`$ | 領域のセルの数(32)・分布の陸のセルのうち NaN のセルの数(4) | — |
 | $`r_{i,c}`$, $`C_{\mathrm{land}}`$ | セル $`c`$ のステップ $`i`$ の降水強度・領域内の陸のセルの集まり(X0000 = 1) | m/s, — |
 | $`\mathrm{Pr}_k`$, $`i_k`$ | 番号 $`k`$ の出力 Pr の値・そのステップ | mm/h, — |
 | $`\Delta t_{\mathrm{file}}`$, $`\Delta t_{\mathrm{disp}}`$ | 分布出力の間隔(900 s。long_rec は 600 s)・Log.txt の行の間隔 | s |
@@ -210,16 +245,16 @@ $`t_{\mathrm{end}}/\Delta t = 7.2 \times 10^9`$ が上限を超えます。
 
 ## 判定
 
-`Run.sh` は 19 本を回した後(long_steps は止まることを終了コードで確かめる)、`Check_prmap.py` に 17 構成と `restart` を渡し、
-次の 78 項目をすべて満たせば合格です(1 つでも外れると終了コード 1)。reference は使いません。
+`Run.sh` は 28 本を回した後(long_steps と入力の検査の 4 構成は止まることを終了コードで確かめる)、`Check_prmap.py` に 26 構成と
+`restart` を渡し、次の 105 項目をすべて満たせば合格です(1 つでも外れると終了コード 1)。reference は使いません。
 
-**1. 終了時刻**(13 構成。p3_mask を含む)。Log.txt の最後の行の時刻 $`t_{\mathrm{last}}`$ が計算の終わりです。
+**1. 終了時刻**(18 構成。p3_mask を含む)。Log.txt の最後の行の時刻 $`t_{\mathrm{last}}`$ が計算の終わりです。
 
 ```math
 \lvert t_{\mathrm{last}} - 5400\ \mathrm{s} \rvert < 10^{-6}\ \mathrm{s}
 ```
 
-**2. S の積算**(12 構成)。Log.txt の $`t > 0`$ の全行(600 s ごとの 9 行)で、理論の S(Check_prmap.py の `expected`。上の
+**2. S の積算**(17 構成)。Log.txt の $`t > 0`$ の全行(600 s ごとの 9 行)で、理論の S(Check_prmap.py の `expected`。上の
 $`r_i`$ の積算)との相対差の最大です。Log.txt の 14 桁の表示の丸めによる相対差は、最小の S(p2_rr の 600 s。1.25e−4 m)でも
 $`0.5 \times 10^{-14}\ \mathrm{m} / S_{\min}`$ = 4.0e−11 以下です。
 
@@ -235,19 +270,24 @@ $`0.5 \times 10^{-14}\ \mathrm{m} / S_{\min}`$ = 4.0e−11 以下です。
 \qquad (k = 0, \dots, 6、32\ \text{セルすべて})
 ```
 
-**4. 採用値の表示**(13 構成)。`Screen_<構成>.log` に次の行があること(文字列の一致)。
+**4. 採用値と入力の検査の表示**(18 構成)。`Screen_<構成>.log` に次の行があること(文字列の一致)。
 
 | 構成 | 画面に出るはずの行 |
 |---|---|
-| p2_def・p2_rr | `precip: dt_mapunit = 1440.00000 min (default)` |
+| p2_def・p2_rr・p2_nan | `precip: dt_mapunit = 1440.00000 min (default)` |
 | p2_min・p2_c1h・p2_c60 | `precip: dt_mapunit = 60.00000 min` |
 | p2_prio | `precip: dt_mapunit = 1440.00000 min` |
-| p3_def・p3_c30・p3_prupdate・p3_rr・p3_mask | `precip: dt_maplist = 30.00000 min (180 steps)` と `precip: dt_mapunit = 30.00000 min (default)` |
+| p3_def・p3_c30・p3_prupdate・p3_rr・p3_mask・p3_bil・p3_gtif | `precip: dt_maplist = 30.00000 min (180 steps)` と `precip: dt_mapunit = 30.00000 min (default)` |
+| p3_nan・p3_many | `precip: dt_maplist = 30.00000 min (180 steps)` |
 | p3_unit | `precip: dt_maplist = 30.00000 min (180 steps)` と `precip: dt_mapunit = 60.00000 min` |
 | p1_rr・p2_rr・p3_rr | `precip: runoff_rate = .75000 (applied to the rainfall and Pr)` |
+| p3_mask | `precip: the precipitation map list (3 frames) has ended; rainfall is 0 from here` |
+| p2_nan | `precip: data_prmap/prmap_nan.txt: NaN on 4 land cell(s), treated as 0` |
+| p3_nan | `precip: data_prmap/n1.txt: NaN on 4 land cell(s), treated as 0` |
+| p3_many | `precip: 1100 precipitation map files listed, all found` |
 
-**5. Log.txt のビット一致**(5 構成)。p2_c1h・p2_c60 は p2_min と、p2_prio は p2_def と、p3_c30・p3_prupdate は p3_def と
-Log.txt がバイト一致します($`N_{\mathrm{diff}}`$ は違うバイトの数)。
+**5. Log.txt のビット一致**(7 構成)。p2_c1h・p2_c60 は p2_min と、p2_prio は p2_def と、p3_c30・p3_prupdate・p3_bil・p3_gtif は
+p3_def と Log.txt がバイト一致します($`N_{\mathrm{diff}}`$ は違うバイトの数)。
 
 ```math
 N_{\mathrm{diff}}\left(\texttt{result\_X/Log.txt},\ \texttt{result\_Y/Log.txt}\right) = 0
@@ -292,7 +332,7 @@ N_{\mathrm{row}}(t > 2700\ \mathrm{s}) \ge 5,
 
 **9. 出力の窓と総ステップ数**(long_rec・long_steps。2 項目)。(a) long_rec で $`t_{\mathrm{end}}/\Delta t > 2^{31} - 1`$ であり、
 FILENUMBER.csv の集計(9998・9999)より前の番号がちょうど 0 と 1(600 s 後の定時の出力)であること(記録の 61 行は項目 8 が
-確かめる)。(b) long_steps が開始時に止まり(終了コードが 0 でないことを Run.sh・Run_MPI.sh が確かめる)、画面の記録に
+確かめる)。(b) long_steps が開始時に止まり(終了コードが 0 でないことを `Run.sh`・`Run_MPI.sh` が確かめる)、画面の記録に
 `ERROR: list_sysparam: the number of steps (tt - t0) / dt exceeds the largest step number` が出ること。
 
 ```math
@@ -312,6 +352,17 @@ FILENUMBER.csv の集計(9998・9999)より前の番号がちょうど 0 と 1(6
 \qquad (k = 0, \dots, 6)
 ```
 
+**11. 分布ファイルの検査で止まる構成**(p2_neg・p3_neg・p3_nofile・p3_blank。4 項目)。終了コードが 0 でなく(`Run.sh`・
+`Run_MPI.sh` が確かめる)、画面の記録に次の停止のメッセージがあること(文字列の一致)。p3_neg は 2 枚目のフレームを読むとき、
+ほかは開始時に止まります。
+
+| 構成 | 画面に出るはずの停止のメッセージ |
+|---|---|
+| p2_neg | `ERROR: precip: data_prmap/prmap_neg.txt has negative values on 1 land cell(s)` |
+| p3_neg | `ERROR: precip: data_prmap/neg2.txt has negative values on 1 land cell(s)` |
+| p3_nofile | `ERROR: list_precip: precipitation map not found: data_prmap/f2_missing.txt (line 2 of fn_maplist)` |
+| p3_blank | `ERROR: list_precip: line 2 of fn_maplist (data_prmap/maplist_blank.txt) is empty` |
+
 ## 結果
 
 ![結果: 水深と理論、相対差と許容、出力 Pr、保存と再開](figs/result.webp)
@@ -321,7 +372,7 @@ FILENUMBER.csv の集計(9998・9999)より前の番号がちょうど 0 と 1(6
 (b) S の最大の相対差(項目 2。S を比べない p3_mask は除く)。灰色の帯は許容(相対 1e−9 未満)、縦の棒は Log.txt の 14 桁の表示の
 丸めの上限、破線は単位を取り違えたときの相対差の下限 0.96 です。(c) 流出率 0.75 の構成の出力 Pr(印。32 セルとも同じ値)と、
 各ステップの強度 × 3.6e6(線。項目 3)。p3_mask は陸の 22 セルの値(●)と、海・領域外の 10 セルの値の絶対値の最大(×)です
-(項目 10)。(d) p3_prupdate(連続)・p3_save・p3_restart の S と理論(項目 6)。右の一覧は項目 5 の組です。
+(項目 10)。(d) p3_prupdate(連続)・p3_save・p3_restart の S と理論(項目 6)。左の一覧は項目 5 の組です。
 
 ![結果: 時刻の欄の書式、書式が変わる前後の行、数値の時刻の列の文字列](figs/result_time.webp)
 
@@ -344,14 +395,20 @@ Log.txt の行の先頭 12 文字(結果のファイルから。␣ は空白)�
 | `p1_rr` | 0.00450000000000 m | 4.500 mm | 1.9e−16 | Pr = 3 mm/h(7 枚)、表示 |
 | `p2_rr` | 0.00112500000000 m | 1.125 mm | 1.9e−16 | Pr = 0.75 mm/h(7 枚)、表示 2 行 |
 | `p3_rr` | 0.01347500000000 m | 13.475 mm | 1.9e−16 | Pr = 9・9・18・18・0・0・0 mm/h、表示 3 行 |
-| `p3_mask` | (比べない) | 陸 20.967 mm | — | 陸 22 セルの Pr = 12・12・24・24・6・6・0 mm/h、海と領域外 10 セルは 0、表示 2 行 |
+| `p3_mask` | (比べない) | 陸 20.967 mm | — | 陸 22 セルの Pr = 12・12・24・24・6・6・0 mm/h、海と領域外 10 セルは 0、表示 3 行 |
+| `p2_nan` | 0.00131250000000 m | 1.3125 mm | 2.3e−11 | 表示 2 行 |
+| `p3_nan` | 0.01722083333333 m | 17.221 mm | 1.9e−13 | 表示 2 行 |
+| `p3_bil` | 0.01796666666667 m | 17.967 mm | 5.5e−13 | 表示 2 行、p3_def とバイト一致 |
+| `p3_gtif` | 0.01796666666667 m | 17.967 mm | 5.5e−13 | 表示 2 行、p3_def とバイト一致 |
+| `p3_many` | 0.01800000000000 m | 18.000 mm | 1.9e−16 | 表示 2 行 |
 
-- 12 構成とも S は理論と Log.txt の 14 桁で合います。最大の相対差は p2_def・p2_prio の 600 s の 2.0e−11 で、表示の丸めの
-  上限(この S で 3.0e−11)の内側です。許容 1e−9 との余裕は 50 倍です。S が 14 桁でちょうど書ける構成の 1.9e−16 は、
-  倍精度の丸め(1 ulp 程度)です(図 2 (b))。項目 1 は 12 構成とも合格です(Log.txt は 0〜5400 s の 10 行)。
-- prtype = 3 の 5 構成の最大の相対差は、どれもフレームの境の 1800 s の行です。p3_def のこの行の S は 6.0333 mm
-  (1 枚目の 179 ステップの 5.9667 mm と、2 枚目の 1 ステップの 0.0667 mm)です。フレームの切替をステップの始まりの時刻で
-  判定したとすると 6.0000 mm で、相対差 5.5e−3 なので、項目 2 はこの違いも捉えます。
+- 17 構成とも S は理論と Log.txt の 14 桁で合います。最大の相対差は p2_nan の 600 s の 2.3e−11 で、表示の丸めの上限(この S
+  で 3.4e−11)の内側です。許容 1e−9 との余裕は 40 倍余りです。S が 14 桁でちょうど書ける構成の 1.9e−16 は、倍精度の丸め
+  (1 ulp 程度)です(図 2 (b))。項目 1 は 18 構成とも合格です(Log.txt は 0〜5400 s の 10 行)。
+- p3_def・p3_c30・p3_unit・p3_prupdate・p3_rr・p3_bil・p3_gtif の最大の相対差は、どれもフレームの境の 1800 s の行です。
+  p3_def のこの行の S は 6.0333 mm(1 枚目の 179 ステップの 5.9667 mm と、2 枚目の 1 ステップの 0.0667 mm)です。
+  フレームの切替をステップの始まりの時刻で判定したとすると 6.0000 mm で、相対差 5.5e−3 なので、項目 2 はこの違いも
+  捉えます。
 - 出力 Pr は 3 構成の 7 枚とも、32 セルすべてが期待の値に表示の 4 桁で一致します(差 0)。p3_rr の Pr0002(1800 s)は、
   そのステップが 2 枚目のフレームを使うので 18 mm/h です(図 2 (c))。
 - p3_mask の X0000 は陸 22・海 8・領域外 2 セルで、出力 Pr は 7 枚とも、陸のセルが期待の値(差 0)、海と領域外のセルが 0 です。
@@ -359,6 +416,13 @@ Log.txt の行の先頭 12 文字(結果のファイルから。␣ は空白)�
   陸の値(3 mm/30 分 = 6 mm/h)ではなく 0 で、リストの後を 0 にする規則どおりです(図 2 (c))。雨を海と領域外のセルにも置いて
   いた版(developer.md §197.2)では、海と領域外の Pr が −19998 mm/h(−9999 mm/30 分)と NaN になり、項目 10 (b) が外れます。
   陸の水深は前後で変わりません(流れの計算は海と領域外のセルの雨を使わないため)。
+- 入力の検査: p2_nan・p3_nan は NaN の 4 セルの雨が 0 になり、S が理論の 1.3125 mm・17.221 mm に合い、画面に NaN の数 4 が
+  出ます。p3_bil・p3_gtif の Log.txt は p3_def とバイト一致します。p3_many は開けるファイルの数を 64 に絞っても最後まで回り、
+  1100 枚と表示します。止まる 4 構成は、どれも表のメッセージで止まり(終了コード 1)、p3_neg は 2 枚目のフレームを読む 30 分
+  (ステップ 180)で止まるので、Log.txt は 20 分の行までです。分布ファイルを開始時に全部開いておき、陸のセルの値を確かめずに
+  使っていた版(developer.md §197.2)では、p3_many は開けるファイルの数(64)に当たって止まり(絞らなくても末尾の空行を
+  ファイルとして開こうとして止まる)、p3_nan の S が NaN になり、p2_neg・p3_neg は負の雨のまま最後まで回り(S は
+  1.4512 mm・17.405 mm)、p3_gtif は GeoTIFF のリストを受け付けずに止まります。
 - 再開の構成では、`Log.txt` の $`t > 2700`$ s の 5 行(50〜90 分)が連続計算と行ごと一致します。再開の行(2700 s。
   S = 12.0333 mm)は連続計算に同じ時刻の行がないので比べません(図 2 (d))。p3_save の Log.txt は 2400 s の行で終わります
   (2700 s は 600 s の倍数ではない)。
@@ -388,7 +452,11 @@ Log.txt の行の先頭 12 文字(結果のファイルから。␣ は空白)�
 - f3.txt が全セル 0 なので、リストの枚数を超えたフレーム(ステップ 540)を 0 にする規則は、p3_mask の出力 Pr の最後の 1 枚
   (5400 s)だけで確かめます。S の積算では区別できません。
 - 海と領域外のセルの扱いは prtype = 3 だけで確かめます(prtype = 1・2 は同じ規則のコードですが、この検定の構成は全セルが陸
-  です)。陸のセルの NaN や負の値、海と領域外の値が書けない形式(GeoTIFF の欠損値など)は含みません。
+  です)。陸のセルの NaN は数と S だけを比べ、どのセルが 0 になったかは確かめていません。GeoTIFF の欠損値(nodata)・圧縮
+  した GeoTIFF・ヘッダのない bil は含みません(読み方そのものは [test/gtif](../gtif/README.md) が確かめます)。
+- p3_many の 1100 行は同じ `f1.txt` なので、ファイルごとに値の違う長いリストは含みません。開けるファイルの数を絞るのは逐次の
+  `Run.sh` だけで、`Run_MPI.sh` は絞らずに回します(mpirun 自身が多くのファイルを開くため)。陸のセルの負の値は、そのフレームを
+  読む時刻に見つかるので、長い計算では途中で止まります(開始時に全部のフレームは読みません)。
 - `dt_maplist` が Δt で割り切れないときの丸め(nint)、`dt_mapunit`・`dt_maplist` が 0 以下のときの停止、負の流出率での停止、
   周期強制(`t_cycle`)との併用は含みません。
 - 遮断・積雪・降水の標高補正(`f_prec_lapse`)と併用したときの Pr は含みません。prtype = 3 の再開で読み直すフレームに遮断を
@@ -408,30 +476,31 @@ Log.txt の行の先頭 12 文字(結果のファイルから。␣ は空白)�
 
 ```
 make
-./Run.sh            # 逐次(19 本 + 判定。経過時間で 1 秒程度)
+./Run.sh            # 逐次(28 本 + 判定。経過時間で 3 秒程度)
 ./Run_MPI.sh 2      # MPI(N ランク。既定 2。行が 8 なので N ≤ 4)
 python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-reference との比較はしません。合否は `Run.sh` が `Check_prmap.py` の項目 1〜10 で判定し、逐次の Log.txt を `result_serial/` に
-写します。`Run_MPI.sh N` は同じ 19 本を N ランクで回して同じ判定をし、`result_serial/` があれば、17 本(16 構成と
+reference との比較はしません。合否は `Run.sh` が `Check_prmap.py` の項目 1〜11 で判定し、逐次の Log.txt を `result_serial/` に
+写します。`Run_MPI.sh N` は同じ 28 本を N ランクで回して同じ判定をし、`result_serial/` があれば、22 本(21 構成と
 p3_restart)の Log.txt を逐次の写しとバイトで比べます(違えば失敗)。毎 push の CI(ci.yml)は逐次の `Run.sh` と MPI の
 `./Run_MPI.sh 2` を回します。MPI のジョブは逐次を回さないので、そこでは逐次との比較はなく、`Check_prmap.py` の判定だけです。
 `Run_MPI.sh` は `result_<構成>/`・`save/`・`Screen_<構成>.log` を上書きします。Fig.py は `Run.sh` の結果を読みます。
 
 | ファイル | 内容 |
 |---|---|
-| `param_p2_*.txt`・`param_p3_*.txt`・`param_p1_rr.txt` | 降水の 13 構成と保存・再開(p3_save・p3_restart) |
+| `param_p2_*.txt`・`param_p3_*.txt`・`param_p1_rr.txt` | 降水の 22 構成(うち入力の検査が 9)と保存・再開(p3_save・p3_restart) |
 | `param_long_h.txt`・`param_long_y.txt`・`param_long_rec.txt` | 時刻の欄の 3 構成(雨なし) |
 | `param_long_steps.txt` | 総ステップ数が上限を超え、開始時に止まる構成(項目 9) |
-| `data_prmap/` | `prmap.txt`(全セル 24 mm)、`maplist.txt` と `f1.txt`〜`f3.txt`(全セル 6・12・0 mm)。p3_mask の `mask.txt`・`sw.txt`(領域マスク・海域マスク)、`maplist_mask.txt` と `m1.txt`〜`m3.txt`(陸 6・12・3 mm) |
-| `Run.sh`・`Run_MPI.sh` | 19 本の実行と判定、逐次の Log.txt の写しと MPI との比較 |
-| `Check_prmap.py` | 判定(項目 1〜10) |
+| `data_prmap/` | `prmap.txt`(全セル 24 mm)、`maplist.txt` と `f1.txt`〜`f3.txt`(全セル 6・12・0 mm)。p3_mask の `mask.txt`・`sw.txt`(領域マスク・海域マスク)、`maplist_mask.txt` と `m1.txt`〜`m3.txt`(陸 6・12・3 mm)。入力の検査の `prmap_nan.txt`・`prmap_neg.txt`・`n1.txt`・`neg2.txt`・`b1`〜`b3.bil`(と `.hdr`)・`g1`〜`g3.tif`・`maplist_{nan,neg,nofile,blank,bil,gtif,many}.txt` |
+| `make_frames.py` | 入力の検査の分布ファイルとリストを作る(コミット済みなので、通常は回さなくてよい) |
+| `Run.sh`・`Run_MPI.sh` | 28 本の実行と判定、逐次の Log.txt の写しと MPI との比較 |
+| `Check_prmap.py` | 判定(項目 1〜11) |
 | `Fig.py` | 図 1〜3 |
 | `result_<構成>/` | Log.txt と H などの分布。`*_rr` は Pr0000〜Pr0006、p3_mask は Pr0000〜Pr0006 と X0000、long_h・long_y・long_rec は FILENUMBER.csv、long_rec は `probes/`・`fluxes/`・`dams/`・`structures/`・summary.csv も判定に使う |
-| `Screen_<構成>.log` | 画面の記録(項目 4 で採用値の行を、項目 9 で停止のメッセージを探す) |
+| `Screen_<構成>.log` | 画面の記録(項目 4 で採用値と入力の検査の行を、項目 9・11 で停止のメッセージを探す) |
 | `save/` | p3_save が 2700 s に保存した状態(p3_restart が読む) |
-| `result_serial/` | `Run.sh` が残す 17 本の Log.txt の写し(`Log_<構成>.txt`。`Run_MPI.sh` が比べる) |
+| `result_serial/` | `Run.sh` が残す 22 本の Log.txt の写し(`Log_<構成>.txt`。`Run_MPI.sh` が比べる) |
 
 ## 関連文書
 
@@ -439,11 +508,12 @@ p3_restart)の Log.txt を逐次の写しとバイトで比べます(違えば�
 - [地理情報](../../docs/users_guide/geoinfo.md#領域マスク計算対象の限定) — 領域マスク・海域マスクと出力 X0000 の値
 - [時刻の管理](../../docs/users_guide/time.md#文字列での時間指定_c) — 単位付きの文字列(`_c`)の書式。出力の間隔と窓のステップ数への
   換算は[表示と出力の間隔](../../docs/users_guide/time.md#表示と出力の間隔)
-- [入出力の形式](../../docs/users_guide/io.md#出力ファイルの体系) — 出力 Pr、FILENUMBER.csv と Log.txt の時刻の欄、数値の時刻の列
+- [入出力の形式](../../docs/users_guide/io.md#出力ファイルの体系) — 出力 Pr、FILENUMBER.csv と Log.txt の時刻の欄、数値の時刻の列。
+  分布ファイルの形式(text・bil・GeoTIFF)は[入力形式](../../docs/users_guide/io.md#入力形式f_input_mode)
 - [計測](../../docs/users_guide/record.md) — プローブ・測線の CSV と summary.csv の列
 - [内部水理構造物](../../docs/users_guide/structure.md#出力確認) — ダムの CSV と構造物の流量の台帳の列
 - [中断と再開](../../docs/users_guide/restart.md#中断なしランとの一致) — 再開の時間軸と中断なしの計算との一致
 - developer.md §88(仕様 §88.1、`dt_prupdate` との関係 §88.4、流出率と出力 Pr §88.5)・§7(再開で今のフレームを読み直す。
   既知の制限は §7.1)・§160(時刻の欄。数値の時刻の列は §160.5、出力の窓のステップ数への換算は §160.6)・§197.2(雨を
-  置くセル)
+  置くセル、分布ファイルの検査と読み方)
 - 同じ単位の規約の検定: [test/tide](../tide/README.md) の構成 3・3'・3''(潮位の分布のリストの間隔 `dt_timaplist_c`)

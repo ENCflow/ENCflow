@@ -29,6 +29,8 @@ MAIN = ['p2_def', 'p2_min', 'p3_def', 'p3_unit', 'p1_rr', 'p2_rr', 'p3_rr']
 COL = dict(zip(MAIN, F.SERIES))
 BASE = {tag: (case[4] if case[4] else tag) for tag, case in CK.CASES.items()}
 BASE['p3_prupdate'] = 'p3_def'
+# 入力の検査の構成(§197.2)は、時間の単位が同じ構成の色で描く
+BASE.update({'p2_nan': 'p2_def', 'p3_nan': 'p3_def', 'p3_many': 'p3_def'})
 # 配置図 (a) の行: 構成、Log.txt を比べる相手(Check_prmap.py の CASES と restart)
 ROWS = ['p2_def', 'p2_min', 'p2_c1h', 'p2_c60', 'p2_prio', 'p3_def', 'p3_c30', 'p3_unit',
         'p3_prupdate', 'p3_save', 'p1_rr', 'p2_rr', 'p3_rr', 'p3_mask']
@@ -443,9 +445,10 @@ def result():
     same = [tag for tag, other in pairs
             if open(os.path.join(HERE, 'result_%s' % tag, 'Log.txt'), 'rb').read()
             == open(os.path.join(HERE, 'result_%s' % other, 'Log.txt'), 'rb').read()]
-    F.note(d, 47.0, 7.5, T('Log.txt のビット一致(%d/%d 組)\n' % (len(same), len(pairs)),
-                           'bit-identical Log.txt (%d/%d pairs)\n' % (len(same), len(pairs)))
-           + '\n'.join('%s = %s' % pr for pr in pairs), va='bottom', ha='left', family=MONO, fontsize=7)
+    # 凡例の下、曲線が低い左の空き(S < 6 mm)に置く
+    F.note(d, 1.0, 14.6, T('Log.txt のビット一致(%d/%d 組)\n' % (len(same), len(pairs)),
+                           'Log.txt bit-identical (%d/%d)\n' % (len(same), len(pairs)))
+           + '\n'.join('%s = %s' % pr for pr in pairs), va='top', ha='left', family=MONO, fontsize=7)
     d.set_xlim(-2, CK.TT / 60 + 2)
     d.set_ylim(-0.5, 21)
     d.set_xticks(np.arange(0, CK.TT / 60 + 1, 15))
