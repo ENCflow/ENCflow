@@ -320,9 +320,9 @@
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "6489eecf69c95e3d94053e4e9c48827e7aa13bd5a2ca56c5f8de91ee616677f4",
-      "target_sha256": "95fd2672536171c4ff7a078379978a2d9e741c6ae981e78cc014bd2b35b67605",
-      "reviewer": "Claude (Claude Code session; merge of main: the PET formulas and sources of main in section 3, the limits of main in section 6, the merged footnotes and the change table without the duplicate rows; read side by side and numbers, links and code compared per section)",
+      "source_sha256": "917e776502150bb337ab0c87247f2e615e3b02e65d1a8475fae31561fb0f52f9",
+      "target_sha256": "8b2506eaffc97e7e414ac90f04fd896f6afc1581ea6dd03f8ab32ce24402a5a2",
+      "reviewer": "Claude (Claude Code session; compared ja/en of the figure 3 caption (b) for the new Hamon/Thornthwaite boundaries and the 0.80 mm/day jump at 0 C in section 3; other sections unchanged and compared per section for numbers, links and footnotes)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -8006,9 +8006,9 @@
     {
       "source": "test/meteo/README.md",
       "target": "test/meteo/en/README.md",
-      "source_sha256": "af910595e2e1c74b5b2eb5888b9757346c3d0fd9b363bc5e09c76d84e846dc48",
-      "target_sha256": "cfd5c60837653bd4247cc69932c69c787b1655542b6256bafa84081668a2d19f",
-      "reviewer": "Claude (Claude Code session; renumbered the developer-record cites §197 -> §200 in both files (same count in ja and en), nothing else changed)",
+      "source_sha256": "ee16f72295a8b4e4dfe83aeb85d7c45603df8fc8c08f756c331dde9d42e65cac",
+      "target_sha256": "ce9c57227ae142b282a80b017db8266c262e23421118ea490bcc68e322ffeae7",
+      "reviewer": "Claude (Claude Code session; compared ja/en sentence by sentence in the intro, theory formulas and Willmott note, figure 3 caption, results table and bullets, unfavourable points 1-3, limits and related checks, and the footnotes; numbers checked per section)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -8429,9 +8429,9 @@
     {
       "source": "test/petmelt/README.md",
       "target": "test/petmelt/en/README.md",
-      "source_sha256": "67e48b94a17f898ff50de00b137c5733e7048f1e578597b0d48015cb415a5e73",
-      "target_sha256": "d487ac79d50fc617a785f93b95c80b40c4bce2310a85982ea3e52714283749b7",
-      "reviewer": "Claude (Claude Code session; merge of main: the links to the can and cannot section of the chapter and to section 6 of the explanation compared)",
+      "source_sha256": "ccbe678bc19bfa634b4ca762e9ebdc565c6cfbfea81a71575140e1704fb054a5",
+      "target_sha256": "26abbe93aa722b33ed393cec270d8b70e62d81380d5a0dd5f723cdc4bb8a7e76",
+      "reviewer": "Claude (Claude Code session; compared the added test/meteo pointer in the temperature limit bullet in ja and en; rest unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },

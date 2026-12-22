@@ -223,8 +223,9 @@ temperature at 36° N, mean 15 °C, amplitude 10.5 °C). (a) Potential evapotran
 (mode 3) gives 887 mm a year and the Thornthwaite formula (mode 4) 808 mm; the July means are 4.6 and 5.0 mm/day and
 the January means 0.9 and 0.2 mm/day. The monthly values (mode 2; an example given the monthly means of Hamon) are
 constant within a month and step at the month boundaries. The grey dashed line is the default 3 mm/day of the
-constant mode 1. (b) Potential evapotranspiration against temperature for a 12-hour day. Thornthwaite is 0 at or below
-0 °C, and Hamon is positive even below 0 °C. (c) Seasonal change of day length by latitude.
+constant mode 1. (b) Potential evapotranspiration against temperature for a 12-hour day. Hamon is 0 below 0 °C and
+Thornthwaite at or below 0 °C, and Hamon jumps to 0.80 mm/day at 0 °C. Thornthwaite switches to the high-temperature
+form at 26.5 °C and above. (c) Seasonal change of day length by latitude.
 
 ### Potential evapotranspiration and temperature methods (general)
 
@@ -284,7 +285,7 @@ a = 6.75\times10^{-7}I^3 - 7.71\times10^{-5}I^2 + 1.792\times10^{-2}I + 0.49239
 The saturation vapour pressure of the Hamon formula is the Tetens formula, and $`216.7\,e_s/(T + 273.3)`$ is the
 saturated vapour density (g/m³). The form, the coefficient 0.1651 and PET = 0 below 0 °C follow the Hamon formula of
 Appendix A of the comparison study above[^lu05] (the form they give as the method of Hamon[^hamon63]), with the first
-power of the daylight ratio $`N/12`$. Across 0 °C the PET jumps from 0 to the formula value (0.79 mm/day for 12
+power of the daylight ratio $`N/12`$. Across 0 °C the PET jumps from 0 to the formula value (0.80 mm/day for 12
 daylight hours). The comparison study multiplies by the coefficient KPEC = 1.2, while ENCflow leaves the coefficient to
 `evap_kc` (default 1; `evap_kc` = 1.2 gives the same values). Hamon's 1961 paper[^hamon61] gives a different form,
 proportional to the square of the daylight hours (according to its abstract), and formulas of this form are also in

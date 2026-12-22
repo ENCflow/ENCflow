@@ -110,10 +110,11 @@ T = {
         'pe_ham': 'Hamon(モード 3): 年 {v:.0f} mm', 'pe_tho': 'Thornthwaite(モード 4): 年 {v:.0f} mm',
         'pe_mon': '月別(モード 2): Hamon の月平均を与えた例', 'pe_const': '一定(モード 1)の既定 3 mm/day',
         'pe_months': ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
-        'pe_zero': 'Thornthwaite は\n0 ℃ 以下で 0', 'pe_hot': '26.5 ℃ を超える範囲の\n補正は省略',
+        'pe_zero': '0 ℃ 未満は\nどちらも 0', 'pe_hot': 'Thornthwaite は\n26.5 ℃ 以上で\n高温の式',
         'pe_lat': '緯度 {v:g}°',
-        'pe_n1': 'Hamon は 0 ℃ 以下でも正(雪の下でも土と地下水から引く)。Thornthwaite は 0 ℃ 以下で 0 で、熱指数 I と指数 a を'
-                 '月平均気温の平年値 temp_normal から作る(この例は I = {i:.1f}、a = {a:.3f})',
+        'pe_n1': 'Hamon は 0 ℃ 未満、Thornthwaite は 0 ℃ 以下で 0。Thornthwaite は熱指数 I と指数 a を月平均気温の平年値 '
+                 'temp_normal から作り(この例は I = {i:.1f}、a = {a:.3f})、26.5 ℃ 以上は I によらない高温の式に替わる。'
+                 'どちらも境目で値が跳ぶ',
         'pe_n2': 'モード 3・4 は暦日の先頭の気温でその日の値を決め、日の中は一定。月別の値(モード 2)は月の中で一定で、月の境で'
                  '段になる',
         'pe_n3': 'どちらも放射・風・湿度を使わない簡便法で、evap_kc で校正する。実際の蒸発散は土の水分と植生で決まり、可能蒸発散'
@@ -218,11 +219,11 @@ T = {
         'pe_ham': 'Hamon (mode 3): {v:.0f} mm a year', 'pe_tho': 'Thornthwaite (mode 4): {v:.0f} mm a year',
         'pe_mon': 'monthly (mode 2): example given the monthly means of Hamon', 'pe_const': 'constant (mode 1), default 3 mm/day',
         'pe_months': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-        'pe_zero': 'Thornthwaite is 0\nat or below 0 °C', 'pe_hot': 'correction above\n26.5 °C omitted',
+        'pe_zero': 'both are 0\nbelow 0 °C', 'pe_hot': 'Thornthwaite:\nhigh-temperature\nform at 26.5 °C\nand above',
         'pe_lat': 'latitude {v:g}°',
-        'pe_n1': 'Hamon is positive even below 0 °C (it draws from the soil and groundwater under snow too). Thornthwaite is 0 '
-                 'at or below 0 °C; its heat index I and exponent a come from the monthly normals temp_normal (here I = {i:.1f}, '
-                 'a = {a:.3f})',
+        'pe_n1': 'Hamon is 0 below 0 °C, and Thornthwaite at or below 0 °C. The heat index I and exponent a of Thornthwaite '
+                 'come from the monthly normals temp_normal (here I = {i:.1f}, a = {a:.3f}), and at 26.5 °C and above it switches '
+                 'to a high-temperature form that does not depend on I. Both jump at their boundaries',
         'pe_n2': 'Modes 3 and 4 take the temperature at the start of the calendar day for the whole day. Monthly values '
                  '(mode 2) are constant within a month and step at month boundaries',
         'pe_n3': 'Both are simple methods without radiation, wind or humidity; calibrate them with evap_kc. Actual '
@@ -752,11 +753,17 @@ def pe_ia(normals):
 
 
 def pe_hamon(tc, dn):
+    """Hamon(m_evap の pet_mmday と同じ。0 ℃ 未満は 0)"""
+    if tc < 0.0:
+        return 0.0
     es = 6.108 * math.exp(17.27 * tc / (tc + 237.3))
     return 0.1651 * (dn / 12.0) * 216.7 * es / (tc + 273.3)
 
 
 def pe_thorn(tc, dn, i, a):
+    """Thornthwaite の日割り(m_evap の pet_mmday と同じ。26.5 ℃ 以上は Willmott ら 1985 の高温の式)"""
+    if tc >= 26.5:
+        return max(-415.85 + 32.24 * tc - 0.43 * tc * tc, 0.0) * (dn / 12.0) / 30.0
     return 16.0 * (10.0 * max(tc, 0.0) / i) ** a * (dn / 12.0) / 30.0
 
 
@@ -797,8 +804,12 @@ def build_pet(lang):
     tt = np.linspace(-10.0, 35.0, 451)
     b.axvspan(-10.0, 0.0, color='#eef3f9', zorder=1)
     b.axvspan(26.5, 35.0, color='#f3ecdc', zorder=1)
-    b.plot(tt, [pe_hamon(v, 12.0) for v in tt], color=BLUE, lw=2.0, zorder=4)
-    b.plot(tt, [pe_thorn(v, 12.0, i, a_) for v in tt], color=ORANGE, lw=2.0, ls=(0, (6, 2)), zorder=4)
+    for lo, hi in ((-10.0, 0.0), (0.0, 35.0)):
+        seg = tt[(tt >= lo) & (tt < hi)] if hi < 35.0 else tt[tt >= lo]
+        b.plot(seg, [pe_hamon(v, 12.0) for v in seg], color=BLUE, lw=2.0, zorder=4)
+    for lo, hi in ((-10.0, 26.5), (26.5, 35.0)):
+        seg = tt[(tt >= lo) & (tt < hi)] if hi < 35.0 else tt[tt >= lo]
+        b.plot(seg, [pe_thorn(v, 12.0, i, a_) for v in seg], color=ORANGE, lw=2.0, ls=(0, (6, 2)), zorder=4)
     b.text(-9.4, 6.6, t['pe_zero'], fontsize=8.6, color=MUTED, va='top')
     b.text(34.5, 0.3, t['pe_hot'], fontsize=8.6, color=MUTED, va='bottom', ha='right')
     b.set_xlim(-10.0, 35.0)

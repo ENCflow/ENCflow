@@ -12,13 +12,16 @@ with the values obtained by solving the same equations by the same procedure as 
 §2–§4 of [Rainfall and meteorology models explained](../../../docs/en/users_guide/forcing_models.md). What is compared is
 whether the equations are implemented correctly; how well the equations fit observations is not checked.
 
-All five configurations agree. The yearly accumulation of potential evapotranspiration agrees to a relative 4.7e−8 (the
-8 printed digits), the mean depth to 5.1e−15 m and the field of snow water equivalent to 3.7e−6 mm (single-precision
-output), and the outputs of 1, 2 and 4 MPI ranks are byte-identical to the serial run. As unfavourable points: when the
-temperature is corrected for elevation, the reference value pet_ref of evap.csv is not the value of the cells but the
-value at the temperature of the reference elevation, and in this configuration it comes out 19.6 % larger than the
-actual evaporation of the cells. With temperature maps it is the value at the mean temperature of the map, which comes
-out 1.6–3.9 % smaller than the mean of the values of the cells.
+All five configurations agree. The yearly accumulation of potential evapotranspiration agrees to a relative 4.6e−8 (the
+8 printed digits), the mean depth to 4.9e−15 m and the field of snow water equivalent to 3.7e−6 mm (single-precision
+output), and the outputs of 1, 2 and 4 MPI ranks are byte-identical to the serial run. As an unfavourable point, the
+reference value pet_ref of evap.csv is not the value of the cells. When the temperature is corrected for elevation, it is
+the value at the temperature of the reference elevation, and in this configuration it comes out 23.2 % larger than the
+actual evaporation of the cells (the cells do not evaporate on the 35 days below 0 °C). With temperature maps it is the
+value at the mean temperature of the map, and in this configuration, which includes a band below 0 °C, it comes out
+22–32 % larger than the mean of the values of the cells. How the boundaries of the equations (0 °C of the Hamon
+equation, 26.5 °C of the Thornthwaite equation) are treated exactly at the boundary, and the high-temperature form of the
+Thornthwaite equation, are checked by [test/petmelt](../../petmelt/en/README.md).
 
 **Contents**
 
@@ -93,8 +96,9 @@ T_{ij}(t) = T^{(n)}_{ij} + T_{\mathrm{ofs}}(t)
 ```
 
 **Potential evapotranspiration.** The daylight hours $`N`$ come from Cooper's approximation of the declination, and the
-daily values (mm/day) from the equations of Hamon[^hamon61][^lu05] and Thornthwaite[^thornthwaite48]. $`I`$ and $`a`$ are
-the heat index and its exponent, made from the monthly normal temperatures $`T_m`$.
+daily values (mm/day) from the equations of Hamon (in the form of Appendix A of Lu et al.[^lu05]) and
+Thornthwaite[^thornthwaite48]. $`I`$ and $`a`$ are the heat index and its exponent, made from the monthly normal
+temperatures (`temp_normal`).
 
 ```math
 N = \frac{24}{\pi}\arccos\bigl(-\tan\phi\,\tan\delta\bigr),
@@ -103,12 +107,28 @@ N = \frac{24}{\pi}\arccos\bigl(-\tan\phi\,\tan\delta\bigr),
 ```
 
 ```math
-E_{\mathrm{H}} = 0.1651\,\frac{N}{12}\,\frac{216.7\,e_s}{T + 273.3},
-\quad
-e_s = 6.108\exp\!\left(\frac{17.27\,T}{T + 237.3}\right),
+E_{\mathrm{H}} =
+\begin{cases}
+0 & (T < 0)\\
+0.1651\,\dfrac{N}{12}\,\dfrac{216.7\,e_s}{T + 273.3} & (T \ge 0)
+\end{cases},
 \qquad
-E_{\mathrm{T}} = \frac{16}{30}\left(\frac{10\max(T, 0)}{I}\right)^{a}\frac{N}{12}
+e_s = 6.108\exp\!\left(\frac{17.27\,T}{T + 237.3}\right)
 ```
+
+```math
+E_{\mathrm{T}} = \frac{E(T)}{30}\,\frac{N}{12},
+\qquad
+E(T) =
+\begin{cases}
+0 & (T \le 0)\\
+16\left(\dfrac{10\,T}{I}\right)^{a} & (0 < T < 26.5)\\
+\max\left(-415.85 + 32.24\,T - 0.43\,T^2,\ 0\right) & (T \ge 26.5)
+\end{cases}
+```
+
+$`E`$ at 26.5 °C and above is the high-temperature form of Willmott et al.[^willmott85] The temperatures of this test reach
+only 21.9 °C in e4, so the high-temperature form is not used.
 
 The potential evapotranspiration of a cell is $`k_c E(T_{ij})`$, and that of the monthly mode $`k_c E_m`$, with $`k_c`$ =
 `evap_kc`. The reference value of evap.csv is $`P_{\mathrm{ref}} = k_c E(T_{\mathrm{ref}})`$, where $`T_{\mathrm{ref}}`$ is
@@ -235,7 +255,8 @@ the serial result (`result_serial/`) exists, to it as well.
 **Figure 3** Potential evapotranspiration. (a) pet_ref of configuration e2 (dots, shown every 4 days) and the monthly
 values (line). (b) pet_ref of configurations e3 and e4 (dots) and the values of the equation (black lines), and the
 evaporation rate drawn from the cells of e3 (dashed; from the 12-hour increments of ev_surface_m3). The pet_ref of e3 is
-the value at the temperature of the reference elevation 400 m and comes out larger than the rate of the cells. (c) The
+the value at the temperature of the reference elevation 400 m and comes out larger than the rate of the cells. The rate
+of the cells is 0 from 1 January to 4 February, while the temperature of the cells is below 0 °C. (c) The
 largest difference of criteria 1–3 (and criterion 1 of configuration sm) divided by its tolerance. The grey span (1 or
 less) passes, and the numbers are the largest differences (mm/day for 1, relative for 2, m for 3).
 
@@ -250,13 +271,13 @@ with the total evapotranspiration), and the numbers are the largest differences 
 | Configuration | Criterion 1 (mm/day) | Criterion 2 (relative) | Criterion 3 (m) | Evaporation in a year (mm) | Range of pet_ref (mm/day) |
 |---|---|---|---|---|---|
 | e2 | 0 | 3.3e−8 | 4.9e−15 | 861.80 | 0.8–4.2 |
-| e3 | 5.0e−5 | 4.7e−8 | 5.1e−15 | 676.81 | 0.679–4.402 |
+| e3 | 5.0e−5 | 4.6e−8 | 4.9e−15 | 656.90 | 0.679–4.402 |
 | e4 | 5.0e−5 | 4.4e−8 | 4.9e−15 | 580.88 | 0–4.318 |
 | sm | 2.4e−5 | — | — | — | 0.639–0.747 |
 
 | Configuration | Criterion 4 (mm) | Criterion 5 (m) | Criterion 6 (m) | Accumulated precipitation (mm) | Evapotranspiration (mm) | Final snow water equivalent (mm) |
 |---|---|---|---|---|---|---|
-| sm | 9.3e−7 | 6.4e−15 | 9.4e−11 (largest ratio to the tolerance of each row 0.33) | 36.0 | 2.902 | west 46.0, middle 0, east 0 |
+| sm | 9.3e−7 | 8.1e−15 | 1.0e−10 (largest ratio to the tolerance of each row 0.46) | 36.0 | 2.241 | west 46.0, middle 0, east 0 |
 | sl | 3.7e−6 | 4.5e−15 | 3.3e−16 | 45.6 | 0 | 200 m 0, 600 m 0, 1000 m 41.03, 1400 m 97.06 |
 
 With 1, 2 and 4 ranks of `Run_MPI.sh`, every output file of every configuration is byte-identical to the serial run.
@@ -266,8 +287,10 @@ With 1, 2 and 4 ranks of `Run_MPI.sh`, every output file of every configuration 
   the same values finely through the yearly accumulation and the mean depth.
 - pet_ref of e2 is the monthly value itself, and the printing agrees on every row (difference 0). This includes the leap
   day of 29 February and month boundaries where the calendar day starts at 12:00.
-- In e4, pet_ref is 0 on the 111 days at or below 0 °C (222 of the 730 rows). This is a property of the Thornthwaite
-  equation.
+- In e4, pet_ref is 0 on the 111 days at or below 0 °C (222 of the 730 rows). The cells of e3 (elevation 900 m) have zero
+  potential evapotranspiration on the 35 days below 0 °C (1 January to 4 February) and do not evaporate. The temperature
+  of the reference elevation of e3 is 2.4 °C or above, so pet_ref of e3 does not become 0. Both follow from how the
+  equations treat temperatures at or below 0 °C (below 0 °C for Hamon).
 - Rain and snow in sm: the west band is always below 0 °C (−3.6 to −0.6 °C) and receives only snow, and its snowpack does
   not decrease from 10 + 36 = 46 mm. The middle band is around 1 °C, and its snow fraction at 1 hour is 0.495 (temperature
   1.01 °C). Its snowpack reaches 24.2 mm at 12 h and melts out at 54.9 h. The east band is at 4 °C or above and receives
@@ -277,16 +300,21 @@ With 1, 2 and 4 ranks of `Run_MPI.sh`, every output file of every configuration 
   2.8 times the reference, 67.2 mm, and its snowpack becomes 97.2 mm. The 200 m and 600 m steps receive only rain, and
   their initial 30 mm melts out at 28.5 h and 48.0 h.
 - Unfavourable point 1: with the elevation correction of temperature, pet_ref is the value at the temperature of the
-  reference elevation, not the value of the cells. In e3, the yearly sum of pet_ref is 809.23 mm, 19.6 % larger than the
-  676.81 mm that the cells actually evaporated. To see the potential evapotranspiration of the cells, use the increments of
-  the volumes in evap.csv.
-- Unfavourable point 2: with temperature maps, pet_ref is the value at the mean temperature of the map. As the Hamon
-  equation is convex in temperature, it comes out smaller than the mean of the values of the cells. In sm it is 1.6–3.9 %
-  smaller (mean temperature 0.7–2.9 °C, temperature differences between bands 7–11 °C).
+  reference elevation, not the value of the cells. In e3, the yearly sum of pet_ref is 809.23 mm, 23.2 % larger than the
+  656.90 mm that the cells actually evaporated (because the cells are 3.0 °C colder and do not evaporate on the days below
+  0 °C). To see the potential evapotranspiration of the cells, use the increments of the volumes in evap.csv.
+- Unfavourable point 2: with temperature maps, pet_ref is the value at the mean temperature of the map. The Hamon equation
+  is 0 below 0 °C and convex in temperature at 0 °C and above, so it departs from the mean of the values of the cells in
+  two directions. In sm, the zero potential evapotranspiration of the cells of the west band, which is always below 0 °C,
+  dominates, and pet_ref comes out 22–32 % larger than the mean of the values of the cells (mean temperature 0.7–2.9 °C,
+  temperature differences between bands 7–11 °C).
 - Unfavourable point 3: as the calendar day is set by the end time of a step, a step that ends at 0:00 evaporates at the
   value of the next day. Compared with taking each step at the calendar day of its midpoint, the yearly accumulation
-  differs by +4.2e−6 in e3 and −3.4e−6 in e4 (relative). In e2, the differences at month boundaries cancel over the year,
-  and the difference is within rounding.
+  differs by +3.9e−5 in e3 and −3.4e−6 in e4 (relative). The differences of the steps that end at 0:00 cancel from one
+  calendar-day boundary to the next, and over the year only the difference between the value of the day after the last
+  boundary and that of the first calendar day remains (in e3 the cells are below 0 °C on the first calendar day, with a
+  value of 0, so the last value remains as it is). In e2 the first and last values are the same monthly value, and the
+  difference is within rounding.
 - Unfavourable point 4: pet_ref on the first row of evap.csv ($`t = 0`$) is 0, not the value of the first day. The
   potential evapotranspiration is evaluated in the first step.
 
@@ -302,7 +330,9 @@ With 1, 2 and 4 ranks of `Run_MPI.sh`, every output file of every configuration 
   [test/icevap](../../icevap/en/README.md), and the time series (mode 5) by [test/wqsalt](../../wqsalt/en/README.md).
 - Not included: distributed precipitation (`prtype = 2`; [test/prmap](../../prmap/en/README.md)) and rainfall interception,
   the elevation of the glacier ice surface ($`z + h_i`$), frozen ground, sea cells, the stop on missing values in the
-  temperature maps, restarts from a saved state, snowmelt with `snow_t_melt` other than 0, and the wrapping of `t_cycle`.
+  temperature maps, restarts from a saved state, snowmelt with `snow_t_melt` other than 0, the wrapping of `t_cycle`, the
+  high-temperature form of the Thornthwaite equation (26.5 °C and above), and calendar days whose temperature is exactly
+  at a boundary of the equations (both in [test/petmelt](../../petmelt/en/README.md)).
 - The rain intensity is updated every minute, and the last time of the series is placed after the end of the run. How
   the intensity is held when the update interval is longer than the time step is covered by the rain of
   [test/evapdry](../../evapdry/en/README.md) (developer.md §82.2).
@@ -340,11 +370,11 @@ exists, with it. `Fig.py` reads the results of `Run.sh` and computes the expecte
 - [Rainfall and meteorology](../../../docs/en/users_guide/forcing.md) — settings of the meteorological forcing field, evapotranspiration and snowpack
 - [Rainfall and meteorology models explained](../../../docs/en/users_guide/forcing_models.md) — equations of the elevation corrections (§2), potential evapotranspiration (§3) and the degree-day method (§4)
 - developer.md §29 (meteorological forcing field and calendar), §27 (evapotranspiration), §31 (snowpack and snowmelt), §200 (review of the rainfall and meteorology chapter, and this check) (in Japanese)
-- Related checks: [test/evapdry](../../evapdry/en/README.md) (how evapotranspiration is drawn and reduced), [test/icevap](../../icevap/en/README.md) (constant potential evapotranspiration), [test/glacier](../../glacier/en/README.md) (snowpack and snowmelt on a glacier)
+- Related checks: [test/petmelt](../../petmelt/en/README.md) (boundaries of the potential evapotranspiration equations and the high-temperature form, the change of calendar day and the continuous solution), [test/evapdry](../../evapdry/en/README.md) (how evapotranspiration is drawn and reduced), [test/icevap](../../icevap/en/README.md) (constant potential evapotranspiration), [test/glacier](../../glacier/en/README.md) (snowpack and snowmelt on a glacier)
 
 ## References
 
-[^hamon61]: Hamon, W. R. (1961): Estimating potential evapotranspiration. *J. Hydraul. Div. ASCE*, 87(HY3), 107–120.
 [^lu05]: Lu, J., Sun, G., McNulty, S. G. and Amatya, D. M. (2005): A comparison of six potential evapotranspiration methods for regional use in the southeastern United States. *J. Am. Water Resour. Assoc.*, 41(3), 621–633.
 [^thornthwaite48]: Thornthwaite, C. W. (1948): An approach toward a rational classification of climate. *Geogr. Rev.*, 38, 55–94.
+[^willmott85]: Willmott, C. J., Rowe, C. M. and Mintz, Y. (1985): Climatology of the terrestrial seasonal water cycle. *J. Climatol.*, 5, 589–606. (The high-temperature form and the switches at 26.5 °C and 0 °C were checked in the manuscript included in NASA report N84-17729; the published version was not consulted.)
 [^hock03]: Hock, R. (2003): Temperature index melt modelling in mountain areas. *J. Hydrol.*, 282, 104–115.

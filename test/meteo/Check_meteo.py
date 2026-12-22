@@ -290,11 +290,16 @@ def daylight_hours(latrad, doy):
 
 
 def pet_mmday(ev, tc, doy):
-    """可能蒸発散 (mm/day)。Hamon(model 3)と Thornthwaite の日割り(model 4)"""
+    """可能蒸発散 (mm/day)。Hamon(model 3。0 ℃ 未満は 0)と Thornthwaite の日割り(model 4。
+    26.5 ℃ 以上は Willmott ら 1985 の高温の式で、負になる高温は 0)。developer.md §27.5"""
     dn = daylight_hours(ev['latrad'], doy)
     if ev['model'] == 3:
+        if tc < 0.0:
+            return 0.0
         es = 6.108 * math.exp(17.27 * tc / (tc + 237.3))
         return 0.1651 * (dn / 12.0) * 216.7 * es / (tc + 273.3)
+    if tc >= 26.5:
+        return max(-415.85 + 32.24 * tc - 0.43 * tc * tc, 0.0) * (dn / 12.0) / 30.0
     return 16.0 * (10.0 * max(tc, 0.0) / ev['tw_i']) ** ev['tw_a'] * (dn / 12.0) / 30.0
 
 

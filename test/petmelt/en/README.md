@@ -448,7 +448,8 @@ continuous solution of snowmelt (µm). The dashed line is the bound $`-\Delta t\
   the day on which their declination is 0 is 1–2 days away from the actual equinox (20 March in 2026). This approximation error is
   common to both and is not judged.
 - **Air temperature**: only uniform temperature series (one polyline per configuration); the elevation correction (`temp_lapse`) and
-  temperature maps are not used.
+  temperature maps are not used (the elevation correction, temperature maps and offsets, and a calendar through a whole year, are
+  checked by [test/meteo](../../meteo/en/README.md)).
 - **Stages of evapotranspiration**: the water is only surface water; the allocation to the stages of canopy storage, ponds and dams,
   and groundwater is not in this check (the groundwater stage and its reduction are in [test/evapdry](../../evapdry/en/README.md),
   the cells with channel width and cross-section in [test/gwwidth](../../gwwidth/en/README.md) and [test/gwsect](../../gwsect/en/README.md)).
