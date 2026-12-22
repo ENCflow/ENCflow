@@ -40,10 +40,10 @@ def channel(ax, c, title):
 
 
 def setup():
-    fig = F.plt.figure(figsize=(11.0, 7.0))
-    gs = fig.add_gridspec(2, 6, height_ratios=[1.0, 1.05], hspace=0.42, wspace=1.1)
-    a, b = fig.add_subplot(gs[0, :3]), fig.add_subplot(gs[0, 3:])
-    c, d, e = (fig.add_subplot(gs[1, k:k + 2]) for k in (0, 2, 4))
+    fig = F.plt.figure(figsize=(12.4, 7.0))
+    gs = fig.add_gridspec(2, 8, height_ratios=[1.0, 1.05], hspace=0.42, wspace=1.35)
+    a, b = fig.add_subplot(gs[0, :4]), fig.add_subplot(gs[0, 4:])
+    c, d, e, f = (fig.add_subplot(gs[1, k:k + 2]) for k in (0, 2, 4, 6))
 
     base = dict(kind='free', p=0.5, d=1.0, hc=4.0, dir=1)
     channel(a, dict(base, n=1), T('(a) steps: 1 セルの天端(自由越流)', '(a) steps: one-cell crest (free overflow)'))
@@ -90,6 +90,27 @@ def setup():
     e.set_ylabel(T('標高 (m)', 'elevation (m)'))
     e.set_title(T('(e) rough: 凹凸 ±0.3 m の斜面\n(1 行の縦断。勾配 0.01)', '(e) rough: slope with ±0.3 m bumps\n'
                   '(one row, slope 0.01)'))
+
+    # (f) 急な谷(1 本目の谷の、谷底のまわりのセル。数字は地盤の高さ)
+    ds, dr = M.VALLEYS[0][:2]
+    for j in range(4):
+        for i in range(-2, 3):
+            z = dr * abs(i) - ds * (j - 1)
+            F.rect(f, i - 0.5, j - 0.5, 1, 1, F.WATER if i == 0 else F.GROUND, ec='white', lw=1.0)
+            F.label(f, i, j + 0.28, '%+.1f' % z if z else '0', ha='center', va='center')
+    for i in (-1, 1):
+        F.arrow(f, (0.14 * i, 1.0), (0.86 * i, 1.86), color=F.FLOW, lw=1.6)
+    F.arrow(f, (0, 1.0), (0, 1.95), color=F.FLOW, lw=1.6)
+    f.set_xlim(-2.5, 2.5)
+    f.set_ylim(3.5, -0.5)
+    f.set_aspect('equal')
+    f.set_xticks(range(-2, 3))
+    f.set_xticklabels([str(abs(i)) for i in range(-2, 3)])
+    f.set_yticks([])
+    f.set_xlabel(T('谷底からの距離 (セル)', 'distance from the valley floor (cells)'))
+    f.set_ylabel(T('下流は下', 'downstream is down'))
+    f.set_title(T('(f) valley: 谷底のまわりのセル\n(数字は地盤の高さ (m))', '(f) valley: cells around the floor\n'
+                  '(numbers: ground level (m))'))
     F.save(fig, 'setup.svg')
 
 

@@ -20,9 +20,11 @@ D は天端の先の落差、t は天端から測った下流の池の水位
   (6) 一様な急斜面    水深が f_overfall = 0 と一致(同じ float32)し、マニングの等流水深と TOL_SLP 以内で一致
   (7) 斜めの堤防      堤防の長さあたりの流量の C が OB_LO 以上 OB_HI 以下(0°・26.6°・45°。厚さ 1 セル)
   (8) 凹凸の斜面      平均水深の、f_overfall = 0 との差が TOL_RG0 以下で、3 × 3 に割った格子との差が TOL_RGF 以下
+  (9) 急な谷          4 本の谷の水深・流速・流量の全出力が f_overfall = 0 と一致(同じ float32)。どの谷でも、水の WALL_LO
+                      以上が側壁のセルにある(側壁へ登る水がなければ、判定の意味がないため)
 f_overfall = 0 の記録(判定が違いを見分けることの確認):
-  (9) 自由越流の C が、天端 1 セルで O_1 以上になる水路と、壁・落差が高い天端 3 セルの水路で O_3 以下になる
-      水路がある
+  (10) 自由越流の C が、天端 1 セルで O_1 以上になる水路と、壁・落差が高い天端 3 セルの水路で O_3 以下になる
+       水路がある
 終了コード: 0 = すべて合格、1 = 不合格がある、2 = 判定する結果が読めない
 """
 import array
@@ -32,8 +34,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
-from make_overfall import (ANGLES, CHANNELS, DROPS, DX, G, HCS, NPOOL, NROW, NX_OB, NX_RG, NX_ST, NY_RG,  # noqa: E402
-                           N_OB, P_OB, QC, R_FN, WALLS, column, oblique_cell, oblique_kind, oblique_length)
+from make_overfall import (ANGLES, CHANNELS, DROPS, DX, G, HCS, NPOOL, NROW, NX_OB, NX_RG, NX_ST, NX_VL,  # noqa: E402
+                           NY_RG, NY_VL, N_OB, OFF_VL, P_OB, QC, R_FN, VALLEYS, WALLS, WD_VL, column, oblique_cell,
+                           oblique_kind, oblique_length, valley_cell, valley_floor)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOL_STD, TOL_MIR = 0.06, 1.0e-4
@@ -42,9 +45,11 @@ S_HI = 0.6
 TOL_SLP = 0.01
 OB_LO, OB_HI = 0.90, 1.15
 TOL_RG0, TOL_RGF = 0.05, 0.10
+WALL_LO = 0.2
 O_1, O_3 = 2.0, 0.5
 T_OUT = 40.0                  # oblique の出力の間隔 (s)。param_oblique_*.txt の dt_file と対
 K_AVG = (6, 7, 8, 9, 10, 11, 9998)    # steps で平均する出力の番号(300〜600 s)。param_steps_*.txt の dt_file と対
+K_VL = (1, 2, 3, 9998)        # valley で比べる出力の番号(20・40・60 s と終了時)。param_valley_*.txt の dt_file と対
 
 
 def grid(name, var, k, nx, ny):
@@ -128,6 +133,26 @@ def rough(name, r):
     return math.fsum(math.fsum(row[i0:i1]) for row in h) / (ny * (i1 - i0))
 
 
+# ---- valley ----
+def valley(ov):
+    """急な谷の全出力 {(変数, 出力の番号): 行のリスト}。"""
+    return {(v, k): grid("valley_ov%d" % ov, v, k, NX_VL, NY_VL) for v in ("H", "u", "v", "m", "n") for k in K_VL}
+
+
+def valley_stat(res, m):
+    """谷 m の長さの中央の半分の、谷底の平均水深 (m) と、側壁のセルにある水の割合(終了時)。"""
+    h, off = res["H", 9998], OFF_VL[m]
+    fl = valley_floor(m)[NY_VL // 4:3 * NY_VL // 4]
+    n = 2 * NY_VL if VALLEYS[m][2] == 0 else NY_VL
+    vol = {True: 0.0, False: 0.0}
+    for j in range(NY_VL):
+        for i in range(WD_VL[m]):
+            s, r = valley_cell(m, i, j)
+            if n / 4 <= s < 3 * n / 4:
+                vol[r > 0] += h[j][off + i]
+    return math.fsum(h[j][off + i] for i, j in fl) / len(fl), vol[True] / (vol[True] + vol[False])
+
+
 def table(res, n):
     """自由越流の C の表(行: 条件、列: f_overfall と h_c/Δx)。"""
     def pick(ov, p, d, hc):
@@ -146,6 +171,7 @@ def main():
         st = [steps(0), steps(1)]
         ob = [oblique(0), oblique(1)]
         rg = [rough("rough_ov0", 1), rough("rough_ov1", 1), rough("fine", R_FN)]
+        vl = [valley(0), valley(1)]
     except (OSError, EOFError) as e:
         print("Check_overfall: cannot read the results: %s" % e, file=sys.stderr)
         return 2
@@ -204,9 +230,16 @@ def main():
     judge("(8) bumpy slope", abs(a) <= TOL_RG0 and abs(b) <= TOL_RGF,
           "mean depth %.3f m, %+.3f from f_overfall = 0 (|.| <= %g), %+.3f from the 3 times finer grid (|.| <= %g; "
           "f_overfall = 0: %+.3f)" % (rg[1], a, TOL_RG0, b, TOL_RGF, rg[0] / rg[2] - 1))
+    v0, v1 = ([valley_stat(x, m) for m in range(len(VALLEYS))] for x in vl)
+    judge("(9) steep valleys", vl[0] == vl[1] and min(w for _, w in v1) >= WALL_LO,
+          "depth, velocity and discharge identical to f_overfall = 0: %s (floor depth %s m, %s); share of the water on "
+          "the side walls %s >= %g"
+          % (vl[0] == vl[1], " ".join("%.2f" % h for h, _ in v1),
+             " ".join("%+.1f%%" % (100 * (b[0] / a[0] - 1)) for a, b in zip(v0, v1)),
+             " ".join("%.2f" % w for _, w in v1), WALL_LO))
     z = [r for r in st[0] if r["kind"] == "free" and r["dir"] > 0]
     n1, n3 = sum(r["C"] >= O_1 for r in z if r["n"] == 1), sum(r["C"] <= O_3 for r in z if r["n"] == 3)
-    judge("(9) f_overfall = 0 (record)", n1 > 0 and n3 > 0,
+    judge("(10) f_overfall = 0 (record)", n1 > 0 and n3 > 0,
           "%d of 27 channels with a one-cell crest have C >= %g and %d of 27 with a three-cell crest C <= %g"
           % (n1, O_1, n3, O_3))
     return 0 if ok else 1

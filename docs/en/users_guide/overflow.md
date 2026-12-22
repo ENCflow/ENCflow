@@ -307,8 +307,23 @@ $`E`$ (measured from the crest).
 \lvert q \rvert \le c\,\sqrt{\tfrac{8}{27}}\,\sqrt{g}\,E^{3/2}\,\max\!\left(1,\ \frac{E}{D}\right)
 ```
 
-$`D`$ is the drop from the crest to the lowest ground of the three neighbours beyond (in the direction of flow and at
-±45°). If it is 0 or less (the crest continues for two cells or more, or the ground rises beyond), there is no limit. For
+$`D`$ is the drop from the crest R to the lowest ground of the three neighbours beyond (in the direction of flow and at
+±45°; $`k = 1, 2, 3`$). If the neighbour in the same direction as seen from the sending cell S is lower as well, that
+descent is subtracted.
+
+```math
+D = \max_{k}\left\{\,(z_R - z_{R,k}) - \max(z_S - z_{S,k},\ 0)\,\right\}
+```
+
+$`z_{R,k}`$ and $`z_{S,k}`$ are the ground levels of the neighbours of R and of S in the same direction $`k`$. The
+subtraction keeps the side walls of steep valleys from being taken for crests. On an edge that climbs obliquely from the
+valley floor to the side wall, the next side-wall cell downstream is lower by the slope of the valley × the cell width. The
+side wall keeps rising beyond and is not a crest. The floor cell descends by the same amount to the next floor cell
+downstream, so the subtraction gives 0. For the same reason $`D`$ is nearly 0, and there is no limit, on edges that climb
+slightly along the crest of a levee. On edges that cross a levee standing on level ground there is no descent on the
+sending side, and $`D`$ is simply the drop beyond the crest.
+
+If $`D`$ is 0 or less (the crest continues for two cells or more, or the ground rises beyond), there is no limit. For
 steps whose drop is smaller than the head, the limit is relaxed by up to $`E/D`$, so that the small humps of a bumpy bed
 do not act as resistance. $`c`$ is the cosine between the direction of the edge and the velocity (1/√2 or more); it makes
 the total passage width of the edges in eight directions equal to the length of the crest
@@ -334,7 +349,8 @@ default 0, blue is 1.
   times at 0.98 to 0.99.
 - **Oblique overflow.** For one-cell levees at 0°, 26.6° and 45° to the grid axis, the discharge per unit length of the
   levee is 1.00, 1.09 and 1.00 times critical flow (the default gives 2.4 to 2.5 times).
-- **Steep slopes.** The depths on uniform slopes of 0.3 to 3 are exactly the same as in the default computation.
+- **Steep slopes and steep valleys.** The depths on uniform slopes of 0.3 to 3, and the flow in straight valleys with a
+  floor one cell wide (slopes of 0.25 to 0.5), are exactly the same as in the default computation.
 - **Bumpy beds.** The mean depth on a slope with bumps of ±0.3 m in every cell differs from the default by less than 1 %.
 
 ## 4. How to use it
@@ -394,8 +410,9 @@ To lower the crest by erosion, lower the ground of the breach with [prescribed b
   crosses or falls off a step higher than the cell width, set `f_overfall = 1`. Even for a cliff smoothed over 2 to 3 cells
   by the DEM, the discharge leaving the upper surface is 0.95 to 1.02 times critical flow (trials).
 - **Terrain with both.** In a DEM of mountains, slopes and cliffs are mixed. `f_overfall = 1` tells them apart edge by
-  edge, so there is no need to specify places. In steep valleys, however, it also treats some of the edges climbing the
-  side walls as crests (§5.1).
+  edge, so there is no need to specify places. A slope that keeps rising, such as the side wall of a valley, is treated
+  neither as the edge of a step nor as a crest (§3.3; in winding valleys the cap still acts on some of the edges that climb
+  the side walls, §5.1).
 - **Debris flows.** For debris flows in steep valleys, keep the default 0 (§5.1).
 
 ### 4.5 Checking the overflow discharge
@@ -434,21 +451,26 @@ When a levee or weir made of terrain is the key point of a computation, obtain t
 - **Overflow length of virtual walls.** The discharges of the edges in eight directions are simply added up, so the
   overflow per unit length of the wall becomes 1.15 to 1.31 times the value of the formula (trials; it varies with the
   direction of the wall). Relative to critical flow this is 1.05 to 1.19 times.
-- **Side walls of steep valleys.** The cap for one-cell crests of `f_overfall = 1` can also act on edges that climb
-  obliquely from the valley floor onto the side wall, because the drop beyond the crest $`D`$ (§3.3) then includes the fall
-  of the ground along the valley. In a trial of a flood in the mountains (Chichibu, 100 m grid) the cap acted on edges
-  carrying 0.4 % of the flow, and the peak discharge changed by less than 1 %.
+- **Winding steep valleys, and high ground jutting into a valley.** The cap for one-cell crests of `f_overfall = 1` does not
+  act on the side walls of straight valleys, but in winding valleys it still acts on some of the edges that climb the side
+  walls. In trials with valleys whose floor is one cell wide and winds with an amplitude of 60 m and a wavelength of 400 m
+  (slopes of 0.25 and 0.5, 10 m grid), the mean depth on the floor differed by 0.1 % and the depth in a single cell by up to
+  0.10 m (depth 4 to 6 m). In a trial of a flood in the mountains (Chichibu, 100 m grid), the cap acted where water crosses
+  a single cell several metres higher than the valley floor, at bends and spurs of the valley, on edges carrying 0.4 % of the
+  flow. The peak discharge changed by less than 1 %, but where the flow over such a cell fell to about half, the maximum
+  depth on the floor next to it rose from 3.7 m to 4.8 m.
 - **Debris flows in steep valleys.** Where the collapsed material piles up on the valley floor, heaps form whose height
   changes by 10 m within one or two cells, and their edges are treated as steps. In trials with
   [examples/debris_fan](../../../examples/debris_fan/en/README.md), `f_overfall = 1` increased the sediment left in the valley
-  by 10 to 20 % and reduced the sediment reaching the fan by 4 to 9 %, moving the result away from the default
-  computation on a finer grid.
+  by 2 to 8 % on the 10 m grid and by 18 % on the 5 m grid, and reduced the sediment reaching the fan by 1 to 3 % and by
+  8 %, moving the result away from the default computation on a finer grid.
 - **Settings it works with.** `f_overfall = 1` can be used only on the ENC grid with the dynamic wave
   (`f_govequation = 0`).
-- **Steep channels in which steps follow one another.** Under conditions where the discharge oscillates strongly,
-  `f_overfall = 1` can make the oscillation last longer (one configuration of
-  [test/cascade](../../../test/cascade/en/README.md) with the former settings of the advection term; it does not happen
-  with the default advection term).
+- **Steep channels in which drops follow one another.** Under conditions where the velocity fluctuates strongly,
+  `f_overfall = 1` can make its peaks larger. One configuration of
+  [test/cascade](../../../test/cascade/en/README.md) with the former settings of the advection term stops because the Courant
+  number exceeds 1 (it reaches 0.81 even with `f_overfall = 0`). The configuration with the default advection term does not
+  stop, and its mean discharge changes by less than 0.1 %.
 
 ### 5.2 Comparison with an experiment: an oblique weir with an opening
 
@@ -492,7 +514,7 @@ to [local scour around bridge piers and structures](usecases.md#uc-local-scour) 
 ## 6. Verification cases
 
 - **[test/overfall](../../../test/overfall/en/README.md)** — `f_overfall`. Free overflow and submergence over one-cell and
-  three-cell crests, oblique levees, still water, uniform steep slopes, a bumpy slope.
+  three-cell crests, oblique levees, still water, uniform steep slopes, a bumpy slope, steep valleys.
 - **[test/brink](../../../test/brink/en/README.md)** — the free overfall at the outlet of a pond. The water-surface profile
   and the position of the hydraulic jump are compared with one-dimensional theory.
 - **[test/slopefric](../../../test/slopefric/en/README.md)** — uniform-flow depth of thin flows on steep slopes.

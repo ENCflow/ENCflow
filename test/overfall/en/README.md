@@ -9,14 +9,15 @@ resolved levees and weirs, edges of cliffs, drop works) with the critical-flow d
 judges `f_overfall = 1` (`&list_enc`; a floor under the driving force on the edge of a step, and a cap on the discharge
 of edges that climb onto a one-cell crest; [overflow and free overfall notes](../../../docs/en/users_guide/overflow.md))
 and shows the same quantities for the default 0 for reference. It also checks that the setting does nothing extra on
-continuous steep slopes, in still water and on a bumpy bed.
+continuous steep slopes, in steep valleys, in still water and on a bumpy bed.
 
 With `f_overfall = 1`, the discharge is 0.83 to 1.02 times critical flow for one-cell and three-cell crests alike,
 over drops of 0.3 to 30 cell widths, walls in front of 0.5 to 30 cell widths and critical depths of 0.02 to 0.4 cell
 widths (only one channel, whose drop is just 0.6 times the total head, gives 1.35). With the default 0, it is 0.11 to
 8.55 times for one-cell crests and 0.10 to 1.00 times for three-cell crests, and gets smaller as the step gets taller.
-The depths on uniform slopes of 0.3 to 3 are exactly the same as with 0. The depth and velocity in the cell of a
-one-cell crest, and the instantaneous discharge beyond the edge, are not right with either value.
+The depths on uniform slopes of 0.3 to 3 and the flow in straight steep valleys are exactly the same as with 0. The depth
+and velocity in the cell of a one-cell crest, and the instantaneous discharge beyond the edge, are not right with either
+value.
 
 **Contents**
 
@@ -30,13 +31,15 @@ one-cell crest, and the instantaneous discharge beyond the edge, are not right w
 
 ## Setup
 
-![Setup: channels with one-cell and three-cell crests, an oblique levee, a uniform steep slope, a bumpy slope](figs/setup.svg)
+![Setup: channels with one-cell and three-cell crests, an oblique levee, a uniform steep slope, a bumpy slope, a steep valley](figs/setup.svg)
 
 **Figure 1** Setup. (a)(b) Profiles of free-overflow channels of steps (P = 0.5Δx, D = Δx, $`h_c`$ = 0.4Δx; one-cell
 and three-cell crests). (c) Of the three domains of oblique, the one whose levee normal makes 26.6° with the grid axis.
-(d) A uniform steep slope of steps (slope 1, depth 3 m). (e) Profile of one row of rough.
+(d) A uniform steep slope of steps (slope 1, depth 3 m). (e) Profile of one row of rough. (f) Cells around the floor of
+the first valley of valley. The numbers are ground levels, and the arrows are the edges from a floor cell to the next floor
+cell downstream and to the side-wall cells diagonally downstream.
 
-The cell width is Δx = 10 m. The four geometries are run with `f_overfall` = 0 and 1 (fine only with 0).
+The cell width is Δx = 10 m. The five geometries are run with `f_overfall` = 0 and 1 (fine only with 0).
 
 | Geometry | Contents | Grid | Compared quantity |
 |---|---|---|---|
@@ -44,6 +47,7 @@ The cell width is Δx = 10 m. The four geometries are run with `f_overfall` = 0 
 | oblique | Three domains (320 m square each) with a one-cell-thick levee at 0°, 26.6° and 45° to the grid axis | 98 × 32 | discharge per unit length of the levee |
 | rough | A slope of 0.01, n = 0.03, with bumps of ±0.3 m in every cell | 30 × 12 | mean depth |
 | fine | The same stepped terrain as rough, each cell split into 3 × 3 (to compare with) | 90 × 36 | same |
+| valley | Four straight, steep V-shaped valleys with a floor one cell wide | 68 × 32 | depth, velocity and discharge with `f_overfall = 0` |
 
 The channels of steps are of the following four kinds. They run north to south (the direction in which MPI splits the
 domain into bands).
@@ -60,8 +64,17 @@ domain into bands).
 - **Uniform steep slopes (6 channels)**: uniform flow on slopes of 0.3, 1 and 3 with vertical depths of 0.2 and 3 m
   (n = 0.05).
 
-The roughness is n = 0.005 in the channels other than the steep slopes and 0 in oblique. The crest is at 1000 m, the
-time step is 0.05 s (0.15 s in oblique, 0.4 s in rough), and the other settings are the defaults. `make_overfall.py`
+In valley, 600 to 1000 m³/s enter the floor cell at the upstream end and the run lasts 60 s (n = 0.1; the depth on the
+floor is 4 to 6 m).
+
+| Valley | Axis | Slope along the axis | Rise of the side walls per cell away from the axis |
+|---|---|---:|---:|
+| 1, 3 | grid axis (1 flows south, 3 flows north) | 0.5 | 7.5 m |
+| 2 | grid axis (south) | 0.25 | 5 m |
+| 4 | grid diagonal (south-east) | 0.35 | 5 m (per cell east–west or north–south) |
+
+The roughness is n = 0.005 in the channels of steps other than the steep slopes and 0 in oblique. The crest is at 1000 m,
+the time step is 0.05 s (0.15 s in oblique, 0.4 s in rough), and the other settings are the defaults. `make_overfall.py`
 writes the input (`data_<geometry>/`).
 
 ## Theory
@@ -111,6 +124,14 @@ the vertical depth h and the discharge q per horizontal width, with $`c = 1/\sqr
 ```math
 q = \frac{1}{n}\,(h c)^{5/3}\,(S c)^{1/2}
 ```
+
+**Steep valleys.** When the water on the valley floor is deep, water climbs obliquely from a floor cell to the side-wall
+cells diagonally downstream. The side wall beyond is higher still, so it is not a crest. Seen from the side-wall cell,
+however, the next side-wall cell downstream is lower by the slope of the valley × Δx (the cells of +2.5 m and −2.5 m in
+Figure 1(f)). A rule that looks only at the drop beyond the receiving cell takes the side wall for a one-cell crest. The
+floor cell and the next floor cell downstream have the same drop between them (5 m in the figure), so subtracting it gives
+0. `f_overfall = 1` uses the value after this subtraction. In a straight valley neither the cap nor the force floor should
+therefore act, and the result should be the same as with 0.
 
 Oblique levees and bumpy slopes have no exact solution. The former is compared through C per unit length of the levee,
 the latter with the mean depth on a grid that splits the same stepped terrain into 3 × 3.
@@ -169,7 +190,12 @@ the uniform-flow depth $`h_n`$.
 \left\lvert \bar h/\bar h_f - 1 \right\rvert \le 0.10
 ```
 
-**9. Record of the default 0.** To confirm that the test can tell the difference, with `= 0` there is a channel with a
+**9. Steep valleys.** The depths, velocities and discharges of the 4 valleys are exactly the same as with `f_overfall = 0`
+(the same float32) in the outputs at 20, 40 and 60 s. The comparison means nothing unless water climbs the side walls, so
+the item also requires that at least 20 % of the water is in side-wall cells in every valley (over the middle half of its
+length).
+
+**10. Record of the default 0.** To confirm that the test can tell the difference, with `= 0` there is a channel with a
 one-cell crest and C ≥ 2, and a channel with a three-cell crest and C ≤ 0.5.
 
 The exit code is 0 = all pass, 1 = something fails, 2 = the results to judge cannot be read.
@@ -221,6 +247,7 @@ C of free overflow over three-cell crests:
 | 6. Depth on steep slopes ÷ uniform-flow depth | 0.9986 to 1.0000, exactly the same as with 0 (pass) | 0.9986 to 1.0000 |
 | 7. C of oblique levees (0°, 26.6°, 45°) | 1.00, 1.09, 1.00 (pass) | 2.40, 2.42, 2.52 |
 | 8. Mean depth on the bumpy slope | 1.061 m; +0.6 % from 0, −7.8 % from fine (pass) | 1.054 m; −8.4 % from fine |
+| 9. Depth on the floor of the steep valleys | 5.38, 4.43, 5.38, 5.62 m, exactly the same as with 0; 36, 34, 36, 58 % of the water is in side-wall cells (pass) | 5.38, 4.43, 5.38, 5.62 m |
 
 - **For a one-cell crest, the discharge with the default 0 cannot be corrected with a single coefficient.** It is 1.2 to
   8.6 times critical flow when the drop and the wall are low, and 0.1 to 0.5 times when they are high. On the large side,
@@ -239,6 +266,9 @@ C of free overflow over three-cell crests:
   water surface over the crest.
 - On the bumpy slope, both 0 and 1 give a mean depth about 8 % smaller than the split grid. `f_overfall = 1` does not
   widen this difference.
+- The steep-valley item is sensitive to mistaking side walls for crests. A rule that takes a cell for a crest from the drop
+  beyond it alone, without subtracting the slope of the valley, gives a depth on the floor 3 to 5 % larger and a volume in
+  the valley 3 to 4 % smaller, and fails item 9 (a computation not included in this test).
 
 ## Limitations
 
@@ -254,6 +284,11 @@ C of free overflow over three-cell crests:
   and rounded crests. This test does not check differences in the coefficient.
 - The impact of the falling water, the water cushion, the entraining vortices and the trajectory of the nappe do not
   appear in this computation.
+- The steep valleys are only straight ones whose slope and cross-section do not change. In a winding valley the cap still
+  acts on some edges that climb the side walls, and the result of `f_overfall = 1` differs slightly from that of 0. In
+  trial computations of valleys with slopes of 0.25 and 0.5 that wind with an amplitude of 60 m and a wavelength of 400 m,
+  the mean depth on the floor differed by 0.1 % and the depth in a single cell by up to 0.10 m (depths of 4 to 6 m; a
+  computation not included in this test).
 - Combinations with movable beds, debris flows and waves are not checked. A right discharge over a one-cell crest does
   not mean that the rate of erosion of the crest is right.
 - For oblique levees, only lines whose crest cells are joined by sides are checked. In a one-cell line joined only at
@@ -265,22 +300,22 @@ C of free overflow over three-cell crests:
 
 ```
 make
-./Run.sh              # serial (7 configurations; about 1 minute on 1 thread)
+./Run.sh              # serial (9 configurations; about 1 minute on 1 thread)
 ./Run_MPI.sh 2        # MPI (N ranks; default 2). Judged by the same Check_overfall.py; state.dat is compared byte for byte with the serial result
 python3 Fig.py en     # draw Figures 1 and 2 in en/figs/ (the Japanese version, python3 Fig.py, goes to figs/)
 ```
 
 There is no comparison with a reference. `Check_overfall.py` decides pass or fail from the theory above and the results
 of f_overfall = 0 and fine. If `Run.sh` has been run in the same place first, `Run_MPI.sh` compares
-`save_<configuration>/state.dat` of the 7 configurations byte for byte with the serial results
+`save_<configuration>/state.dat` of the 9 configurations byte for byte with the serial results
 (`save_<configuration>_serial/`).
 
 | File | Contents |
 |---|---|
 | `make_overfall.py` | Generation of the input, and the constants of the geometries and conditions (`CHANNELS` and others). Shared with `Check_overfall.py` and `Fig.py` |
 | `param_<geometry>_ov<value>.txt`, `param_fine.txt` | Parameters of each configuration (`f_overfall` = 0, 1) |
-| `Run.sh`, `Run_MPI.sh` | Input generation, the 7 runs, judgement |
-| `Check_overfall.py` | Judgement (items 1 to 9) |
+| `Run.sh`, `Run_MPI.sh` | Input generation, the 9 runs, judgement |
+| `Check_overfall.py` | Judgement (items 1 to 10) |
 | `Fig.py` | Figures 1 and 2 |
 
 ## Related documents

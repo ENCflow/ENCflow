@@ -10,7 +10,7 @@ sdir=$(dirname "$(readlink -f "$0")")
 
 python3 "$sdir/make_overfall.py" || exit 1
 
-configs="steps_ov0 steps_ov1 oblique_ov0 oblique_ov1 rough_ov0 rough_ov1 fine"
+configs="steps_ov0 steps_ov1 oblique_ov0 oblique_ov1 rough_ov0 rough_ov1 fine valley_ov0 valley_ov1"
 export ENCFLOW_EXPECT_NP="$NP"
 set -o pipefail
 : > Screen.log

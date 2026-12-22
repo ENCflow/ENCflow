@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """test/overfall の入力を作る(Run.sh が呼ぶ。Python の標準ライブラリだけ)。
 
-  python3 make_overfall.py    data_steps/・data_oblique/・data_rough/・data_fine/ に地形・初期水深・マスク・
-                              境界のセルの一覧を書き、param_*.txt の格子がこの幾何と合っているか確かめる
+  python3 make_overfall.py    data_steps/・data_oblique/・data_rough/・data_fine/・data_valley/ に地形・初期水深・
+                              マスク・境界のセルの一覧を書き、param_*.txt の格子がこの幾何と合っているか確かめる
                               (違えば終了コード 1)
 
-格子の段(隣り合うセルの落差)を越える・落ちる流れの検定(&list_enc の f_overfall)。4 つの幾何:
+格子の段(隣り合うセルの落差)を越える・落ちる流れの検定(&list_enc の f_overfall)。5 つの幾何:
   steps    南北に延びる 1 セル幅の水路を、マスク(領域外 = 壁)の列を挟んで並べたもの。格子 10 m。1 列ごとに条件が
            違う(CHANNELS)。流量を与え、上流の池 → 水平な天端(1 か 3 セル)→ 落差 → 勾配 0.1 の水路 → 常に空の
            セル、と流す水路(free)のほか、下流の池の水位を与える水路(sub)、静水の水路(rest)、一様な急斜面
@@ -14,6 +14,8 @@
            保ち、乾いた深い盆地へ溢れる量を測る
   rough    凹凸(セルごとの一様乱数)のある緩い斜面。格子 10 m
   fine     rough と同じ地形(段々のまま)を、1 セル 3 × 3 に割った格子
+  valley   谷底が 1 セルの、まっすぐで急な V 字の谷。格子 10 m。谷底から側壁へ斜めに登る水があるが、天端も段の縁も
+           ない。谷の軸が格子の軸に沿う 3 つと、対角に沿う 1 つ
 行の番号 j は北端が 1(入力のファイルの先頭行)。
 """
 import math
@@ -146,6 +148,33 @@ def rough_q():
     return normal_q(H_RG, S_RG, N_RG)
 
 
+# ---- valley: まっすぐで急な V 字の谷 ----
+# (軸 1 セルあたりの下がり a (m)、軸から 1 セル離れるごとの側壁の上がり b (m)、向き、流量 (m3/s)、谷底の初期水深 (m))
+#   向き 1: 下流が南、-1: 下流が北、0: 対角(南東へ。a・b は、東西・南北の 1 セルごとの値)
+#   a・b は 2 進数で割り切れる値で、同じ向きの隣どうしの落差の差がちょうど 0 になる
+VALLEYS = [(5.0, 7.5, 1, 1000.0, 5.0), (2.5, 5.0, 1, 600.0, 4.0), (5.0, 7.5, -1, 1000.0, 5.0), (2.5, 5.0, 0, 1000.0, 5.0)]
+NW_VL, NY_VL = 11, 32         # 軸に沿う谷の幅・長さ(セル)。対角の谷は NY_VL 四方
+N_VL = 0.1                    # 粗度
+WD_VL = [NY_VL if v[2] == 0 else NW_VL for v in VALLEYS]        # 領域の幅(セル)
+OFF_VL = [sum(WD_VL[:m]) + m for m in range(len(VALLEYS))]      # 領域の左端の列(0 始まり。間に領域外の列を 1 つ挟む)
+NX_VL = sum(WD_VL) + len(VALLEYS) - 1
+
+
+def valley_cell(m, i, j):
+    """谷 m のセル (i, j)(0 始まり)の、上流端からの距離 s と谷底からの距離 r(セル)。"""
+    d = VALLEYS[m][2]
+    if d == 0:
+        return i + j, abs(i - j)
+    return (j if d > 0 else NY_VL - 1 - j), abs(i - NW_VL // 2)
+
+
+def valley_floor(m):
+    """谷 m の谷底のセル(上流から下流の順)。"""
+    if VALLEYS[m][2] == 0:
+        return [(a, a) for a in range(NY_VL)]
+    return [(NW_VL // 2, a) for a in (range(NY_VL) if VALLEYS[m][2] > 0 else range(NY_VL - 1, -1, -1))]
+
+
 # ---- 書き出し ----
 def write(path, rows, f="%.6f"):
     with open(path, "w") as fp:
@@ -222,10 +251,32 @@ def make_rough(d, r):
     write_cells(d + "/drain.txt", [(NX_RG * r, j + 1) for j in range(NY_RG * r)])
 
 
+def make_valley(d):
+    z = [[ZC] * NX_VL for _ in range(NY_VL)]
+    h = [[0.0] * NX_VL for _ in range(NY_VL)]
+    mk = [[0] * NX_VL for _ in range(NY_VL)]
+    drain = []
+    for m, (a, b, dr, q, h0) in enumerate(VALLEYS):
+        fl, last = valley_floor(m), NY_VL - 1
+        for j in range(NY_VL):
+            for i in range(WD_VL[m]):
+                s, r = valley_cell(m, i, j)
+                z[j][OFF_VL[m] + i], mk[j][OFF_VL[m] + i] = ZC - a * s + b * r, 1
+                if (s == last) if dr else (max(i, j) == last):
+                    drain.append((OFF_VL[m] + i + 1, j + 1))
+        for i, j in fl[:-1]:
+            h[j][OFF_VL[m] + i] = h0
+        write_cells(d + "/source_%d.txt" % (m + 1), [(OFF_VL[m] + fl[0][0] + 1, fl[0][1] + 1)])
+    write(d + "/z.txt", z)
+    write(d + "/hinit.txt", h)
+    write(d + "/mask.txt", mk, "%d")
+    write_cells(d + "/drain.txt", drain)
+
+
 def check_params():
     """param_*.txt の格子がこの幾何と合っているか。"""
     want = {"steps": (NX_ST, NROW, DX), "oblique": (NX_OB, N_OB, DX), "rough": (NX_RG, NY_RG, DX),
-            "fine": (NX_RG * R_FN, NY_RG * R_FN, DX / R_FN)}
+            "fine": (NX_RG * R_FN, NY_RG * R_FN, DX / R_FN), "valley": (NX_VL, NY_VL, DX)}
     ok = True
     for f in sorted(os.listdir(HERE)):
         if not (f.startswith("param_") and f.endswith(".txt")):
@@ -244,12 +295,13 @@ def check_params():
 
 
 def main():
-    for g in ("steps", "oblique", "rough", "fine"):
+    for g in ("steps", "oblique", "rough", "fine", "valley"):
         os.makedirs(os.path.join(HERE, "data_" + g), exist_ok=True)
     make_steps(os.path.join(HERE, "data_steps"))
     make_oblique(os.path.join(HERE, "data_oblique"))
     make_rough(os.path.join(HERE, "data_rough"), 1)
     make_rough(os.path.join(HERE, "data_fine"), R_FN)
+    make_valley(os.path.join(HERE, "data_valley"))
     return 0 if check_params() else 1
 
 

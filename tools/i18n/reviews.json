@@ -464,9 +464,9 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "db8e0d2898ebdac194ffc55d0e047c3c77637b1396accab1ded9291889cc9dcd",
-      "target_sha256": "be8c223aab5ef59f53bc2011922e9a923927601ef00fc454700994ebfd7d518e",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages in full and compared the numbers section by section when the page was written; then compared the additions to 4.4 and 5.1 (side walls of steep valleys, debris flows) sentence by sentence: same meaning and numbers",
+      "source_sha256": "ea044e5e9e3562262529be740ab3aa74b92c017c2520ed0c5e64713b857c0dfb",
+      "target_sha256": "feba8ee13a1891dc4d116cd21964658f831525b80043e8d381265fa91fbe7361",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (the drop D with the descent of the sending side subtracted, straight and winding valleys, the mountain-flood trial, the values for debris flows and cascades): same meaning, equations and numbers",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -5675,9 +5675,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "b70679a283bb8eacdeb47e24ef1714bda4d41470c0e4cc49f7243853dc5e8830",
-      "target_sha256": "de62e1bf52eebe4af5548bd1a1a79522c51d6b909f70f68a2bffb7942cf7cad1",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
+      "source_sha256": "711756367911d786567d3105c9f1fe2e3776b48c58fd505741161b70c0b07b4f",
+      "target_sha256": "7bfa46c8513655ad7d80b1337eb5460036c7b7315843db26d43b29c6aad4e38e",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (the row of overfall mentions steep valleys): same meaning",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -8393,9 +8393,9 @@
     {
       "source": "test/overfall/README.md",
       "target": "test/overfall/en/README.md",
-      "source_sha256": "3b6605b98f81ae89c7c079edd7dab861c48927cc31301e64308e897db3f2aa6a",
-      "target_sha256": "3283ebe837cd5ab7271be8942ef51ac4b9f29e4f67f0a5a4127ffa8675e055db",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages in full and compared the numbers section by section: same structure, meaning, equations and numbers",
+      "source_sha256": "904a5a2eb268f09331b6a806d52d460de505a7faf6c91c460b42a549584c8908",
+      "target_sha256": "54312c906fa0854658fc84886eec7c2c0934dbc755ad49aa8904e57f0309c5d8",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (the steep-valley geometry, item 9, the renumbered item 10, the limits): same meaning, equations, tables and numbers",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -8411,9 +8411,9 @@
     {
       "source": "test/overfall/figs/setup.svg",
       "target": "test/overfall/en/figs/setup.svg",
-      "source_sha256": "ef051cbaf4b30a19381137b75c5f9350929a8dc40b7fda3dbc8682d80a6e5a82",
-      "target_sha256": "961cf163e07d27b431067cc86de51bb81f4ad4fc30dbe939037e8846001ead22",
-      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "source_sha256": "7cf5b236b26d338c492e8848ce6bf7b00668ab13cd11d54283f4c1d891f91b79",
+      "target_sha256": "e80c8abb65a28b10a2b18b02922a9229132837331a1a62cb8cf6f4f1113fdfb7",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same input (python3 Fig.py / python3 Fig.py en); the Japanese and English figures viewed: same data, layout and values",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
