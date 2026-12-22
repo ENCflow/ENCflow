@@ -804,7 +804,9 @@ panel (b) is the hiding function ("Transport rate" below).
   - With debris flow ([test/dbmix](../../../test/dbmix/en/README.md)): with all classes of the same size and a uniform
     composition the run agrees with single-size debris flow plus bed load to round-off, and with different classes (of
     the same size) in the exchange layer and the substrate it agrees to round-off with the first-order upwind scheme
-    (MUSCL gives a difference of 0.29 % of the bed change). The per-class balances (bed and flow) close, and the per-class
+    (MUSCL gives a difference of 0.29 % of the bed change). When the run is carried on until the debris flow stops, the
+    flow computation amplifies the round-off differences, and the height of the deposit differs by 0.1 to 2 cm (this does
+    not come from the treatment of the size classes). The per-class balances (bed and flow) close, and the per-class
     totals counted from conservation agree with the initial totals (including the configurations with fluidisation by the
     slope-stability check and with the Takahashi–Nakagawa law). The composition of a fully fluidised soil block,
     $`\{L_a A + (D - L_a) B\}/D`$, is kept everywhere in the flow and in the deposit, and after fluidising the upper half

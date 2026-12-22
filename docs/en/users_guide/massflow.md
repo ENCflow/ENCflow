@@ -651,7 +651,9 @@ properties as seen from the debris-flow side.
   flow agree with the single-size computation within round-off when all the classes are given the same grain
   size and the composition is uniform (with a composition that varies in space they agree with the first-order
   upwind `f_scalar_scheme = 1`, and differ by about 0.3 % of the bed change with MUSCL;
-  [test/dbmix](../../../test/dbmix/en/README.md)).
+  [test/dbmix](../../../test/dbmix/en/README.md)). When the run is carried on until the debris flow stops,
+  however, the flow computation amplifies the round-off differences: in the same test case the height of a
+  deposit 0.7 m thick differed by 0.1 to 2 cm (this does not come from the treatment of the size classes).
 - **The debris-flow formulas stay single-size**: the grain size used in the equilibrium concentration, the
   resistance law and the rates of erosion and deposition is the single value `db_d50`, and it does not
   change when the composition of the flow changes. Three roles that the original model[^tny91] gives to the

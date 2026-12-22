@@ -428,9 +428,9 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "890e2441a4b3080c4fed6be00edabfe247b7ef11b0fc622e982d537b46ecf9cf",
-      "target_sha256": "c3cd497dc9dc189a8b5785c0fc85a94f5e59b77f7002d8cc42984218eabe41e6",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "44822ff7d8073ad8e2e813cf8d2678c85e095e30dfb1b0201596209f9ea281ef",
+      "target_sha256": "8f34dbbeebd8e7545a80429e5c57c4ffe08da9f05036dc15ff367fd85b715b66",
+      "reviewer": "Claude (AI assistant); compared the added sentence on the growth of round-off differences once the debris flow stops with the Japanese text (same numbers and meaning); the rest is unchanged since the last review",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "9c038508655f143ae00c530080166b0b545dd7c85d6fb248a3d39fe40577928f",
-      "target_sha256": "cce2cfa138f697b085fd6330fa099e49f783cdd6d02306aa476c9bfd7a3e91da",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "f4539eea0766ef6833bd895659b8c2ba785c34fcbfa1262ce939f5e9f9f03d8b",
+      "target_sha256": "90fa8a110ac37964302bc6c0a998a5813847ad9baf51219e64c83e1a6d46c979",
+      "reviewer": "Claude (AI assistant); compared the added sentence on the growth of round-off differences once the debris flow stops with the Japanese text (same numbers and meaning); the rest is unchanged since the last review",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
