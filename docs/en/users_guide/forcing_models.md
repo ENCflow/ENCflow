@@ -329,6 +329,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - [test/icevap](../../../test/icevap/en/README.md): equivalence of minimal input and explicitly specified defaults for fixed-rate interception, initial loss and constant evapotranspiration.
 - [test/sfzone](../../../test/sfzone/en/README.md): the effective rainfall through the two interception ratios of the initial loss (Kimura's f1 and R_sa, and a fixed interception ratio after the initial loss) agrees with the closed form $`(1 - a_1)\min(R, R_f) + (1 - a_2)\max(R - R_f, 0)`$; maps are bit-identical to the same uniform values; save → restart.
 - [test/evapdry](../../../test/evapdry/en/README.md): reduction by the dryness of the soil. In a flat closed domain, the subsurface storage after rain matches the analytical solution of $`dh_g/dt = -E\min(1, h_g/h_{lim})`$ to rounding.
+- [test/meteo](../../../test/meteo/en/README.md): compares the equations of §2–§4 (elevation correction, maps and offset of temperature, elevation factor of precipitation, Hamon, Thornthwaite and monthly potential evapotranspiration with the calendar, linear rain–snow mixture, degree-day snowmelt) with values solved in Python by the same procedure as ENCflow. It also shows unfavourable points, such as pet_ref being the value at the temperature of the reference elevation when temperature is corrected for elevation.
 - [test/gwwidth](../../../test/gwwidth/en/README.md), [test/gwsect](../../../test/gwsect/en/README.md): the increase of evapotranspiration on cells with a river width or a section shape σ (the surface-water stage of §3) equals PET × area × time.
 - [test/wqsalt](../../../test/wqsalt/en/README.md): the time-series input of the potential evapotranspiration (mode 5) repeated by the cyclic forcing; the cumulative evaporation matches the integral at the end of each cycle.
 - [test/bmi_vars](../../../test/bmi_vars/en/README.md): at or below the snow threshold, all precipitation becomes snow and the snow water equivalent grows by PΔt per step (the all-snow side of §4).
@@ -336,9 +337,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - [test/frost](../../../test/frost/en/README.md): comparison with analytical values for the freezing index and infiltration suppression under constant air temperature.
 - [test/chichibu](../../../test/chichibu/en/README.md): regression case of uniform rainfall on a real-terrain catchment.
 
-There is no test yet that compares the Hamon and Thornthwaite formulas (§3), the values
-of the elevation corrections of temperature and precipitation (§2), or the degree-day
-melt (§4) and the linear rain/snow mixture directly with analytical values.
+test/meteo checks the transcription of the equations (coefficients, units, calendar, evaluation times); it does not check
+how well the equations fit actual evapotranspiration and snowmelt (comparison with observations).
 
 ## 7. Changes that altered results (for comparing with earlier versions)
 

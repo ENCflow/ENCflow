@@ -1,0 +1,58 @@
+! test/meteo 構成 sm: 気温の地図(fn_tempmap)による雨と雪の分離・積雪・融雪
+!   平らな閉じた領域(6 × 8 セル)を、気温の違う 3 つの帯(東西 2 列ずつ)に分ける。
+!   気温の地図は 12 時間ごとに 4 枚を読み、最後の地図を保つ。地図には、4 日で 1 ℃ 上がる
+!   オフセットを足す。雨は一様に 3 mm/h を 12 時間。積雪は 10 mm から始める。
+!   可能蒸発散(Hamon)の基準値 pet_ref が、地図の平均気温で計算されることも見る
+&list_sysparam
+  dt = 60.0                 ! 時間刻み (s)
+  date0_c = "2025-01-15"    ! t = 0 の暦
+  tt_c = "4d"               ! 計算終了時刻
+  dt_disp_c = "6h"          ! 画面表示(Log.txt)の間隔
+  dt_file_c = "6h"          ! 分布ファイル出力の間隔(積雪水量 Sw)
+  dt_recrd_c = "6h"         ! evap.csv の記録間隔
+  fn_geoinfo = '-'
+  fn_precip = '-'
+  fn_meteo = '-'
+  fn_snow = '-'
+  fn_evap = '-'
+  dir_data = 'data_meteo'
+  dir_result = 'result_sm'
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_output_mode = 2         ! 分布は bil
+/
+
+&list_geoinfo
+  nx = 6
+  ny = 8
+  dx = 100.0
+  dy = 100.0
+  f_ztype = 0               ! 地盤高一様(平ら)
+  z0 = 100.0
+  rn0 = 0.03
+/
+
+&list_precip
+  prtype = 1                ! 一様時系列
+  dt_prupdate = 1           ! 更新間隔 (min)。毎ステップ
+  prval(:,1) =     0, 3.0   ! (時刻 min, 降水強度 mm/h)
+  prval(:,2) =   720, 3.0
+  prval(:,3) =   721, 0.0
+  prval(:,4) = 99999, 0.0
+/
+
+&list_meteo
+  fn_tempmap = 'tmap_list.txt'  ! 気温の地図のリスト(tmap_1〜4。西から −3/1/4、−2/1.5/5、−1/3/6、−4/2.5/7 ℃)
+  dt_tempmap_c = "12h"          ! 地図の時間間隔
+  tempofs(:,1) = 0, 0.0         ! 気温のオフセット(経過日, ℃)。4 日で 1 ℃ 上げる
+  tempofs(:,2) = 4, 1.0
+/
+
+&list_snow
+  snow_swe0 = 10.0          ! 初期積雪水量 (mm)
+  snow_ddf = 5.0            ! 度日係数 (mm/℃/day)
+/
+
+&list_evap
+  f_evmodel = 3             ! Hamon
+  lat = 43.0                ! 緯度 (deg)
+/

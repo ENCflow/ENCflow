@@ -458,6 +458,7 @@ vevap に数えます)。
 - [test/icevap](../../test/icevap/): 固定遮断率・初期損失・一定蒸発散について、最小入力と既定値を明示した入力の同値を検定。
 - [test/sfzone](../../test/sfzone/README.md): 初期損失の 2 段の遮断率(木村の f1・R_sa と、初期損失の後の固定遮断率)を通した有効雨量が閉じた形に一致し、分布ファイルと一様指定がビット一致し、保存 → 再開が一致。
 - [test/evapdry](../../test/evapdry/): 土の乾き具合による抑制(evap_hglim)。平らな閉領域で、雨の後の地下の貯留が解析解(線形 → 指数減衰)に一致。
+- [test/meteo](../../test/meteo/README.md): 気温の時系列・地図・標高補正・オフセット、可能蒸発散のモード 2〜4(月別・Hamon・Thornthwaite)と暦、降水の標高倍率、雨と雪の分離と度日法の融雪を、同じ式を Python で解いた値と比べる(pet_ref・蒸発の積算・平均水深・積雪水量の分布と平均・水の総量)。
 - [test/gwwidth](../../test/gwwidth/README.md)・[test/gwsect](../../test/gwsect/README.md): 河道幅・断面形 σ のセルで、蒸発散の増分が PET × 面積 × 時間 に一致(gwsect は融雪の構成で、積雪と地表の水の和が一定)。
 - [test/wqsalt](../../test/wqsalt/): 可能蒸発散の時系列入力(evts。三角形の時系列を周期強制で 2 回繰り返し、累積蒸発量が周期の終わりに積分と一致。途中では (Δt/2)·PET だけ多い。最大 0.033 mm)。
 - [test/bmi_vars](../../test/bmi_vars/README.md): 気温が雪の閾値以下の閉領域で、降水がすべて雪になり、積雪水量が 1 ステップに PΔt ずつ増えること(雨雪判定の全雪の側)。

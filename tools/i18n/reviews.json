@@ -311,18 +311,18 @@
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "20afe915ae9102d4bd1041a142164fa79b8cc4282f02b4f54d4b80e91d26dc69",
-      "target_sha256": "3eaf577f22108ad25884d0d979b21f8fba9082cb151015150d561212dc85e8f8",
-      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror of the forcing brush-up B)",
+      "source_sha256": "5ab7417393f3eb435f245ede57f3402daed0cda50333a5b0a111c742c0c509ef",
+      "target_sha256": "ec1ccda0f3eb48171f59969294a05551259bff61380ea1ae3e5d9f2bc355d494",
+      "reviewer": "Claude (Claude Code session; the test/meteo item added to the verification list, compared side by side with the master; the rest unchanged since the last record)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "a0fc94deeefed5475e5fa36a3faccf9dccf8c5a1ced30c15739bb5ea9a552647",
-      "target_sha256": "82ccf1320dd048dca116e81eb29ad97bf95c34380a100fb6ccb0d668f804c69a",
-      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror of the forcing brush-up B)",
+      "source_sha256": "f673ab2d2e413b8e84a7bbba7c9c9bdebb5c4759c8a1e28c51beee5e3ab4f063",
+      "target_sha256": "fb9f70c02576f6cedd934839524b74bac59550819313d78cdeea0d305b6a4081",
+      "reviewer": "Claude (Claude Code session; the test/meteo item of §6 and the rewritten sentence after the list compared side by side with the master; the rest unchanged since the last record)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -635,11 +635,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "eaaaac3a63231178ce6df9fac996679e71c62d73ab48b2cf186e9281ae148d65",
-      "target_sha256": "b3ff509753d31ae5bde2d9b7e7541c19f6265652354265ab78e98852ed950695",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
+      "source_sha256": "fda46e8e16527cc6926feca43e54ac5c65e50682a748e63910fe37626f5da842",
+      "target_sha256": "4020e3820c5f6632fcf387d0ffca47f819c7ec87b910158b6ac794a8c005abf5",
+      "reviewer": "Claude (Claude Code session; test/meteo added to the water-balance and snowmelt rows, compared side by side with the master; the rest unchanged since the last record)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -5765,11 +5765,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "6e4780a669541a0c3119f5bbcf18d74c868dc5e53a2669d476e88b42f00075d8",
-      "target_sha256": "ec656d65c4138918bc414c43c636a20be16fea53782c707d5de53efd23713891",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
+      "source_sha256": "ddfdac5db09114f6c6043f7e56077ae8b8e09533a05a731e4df316432d09f054",
+      "target_sha256": "989fb146f42684a710e81e907f58e8780456c242c4859b1f44c4d0e34f992443",
+      "reviewer": "Claude (Claude Code session; the meteo row added after evapdry in the rainfall field of both files, compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/avalanche/README.md",
@@ -8020,6 +8020,15 @@
       "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-14"
+    },
+    {
+      "source": "test/meteo/README.md",
+      "target": "test/meteo/en/README.md",
+      "source_sha256": "0346e9c670fe4eff561278505404f77934660860b991cf23d4e9dd7a87aa0213",
+      "target_sha256": "f20f75eb4fb6ce17000dd59e1efd62123f0ad9089b7e482af1f781bf746b4d77",
+      "reviewer": "Claude (Claude Code session; new verification case, the English mirror written from the master and compared section by section: setup, theory, criteria, results, limits, how to run, related documents and references, with the same numbers and inequalities)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/nest_identity/README.md",
