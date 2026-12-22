@@ -320,9 +320,9 @@
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "ef0c9ea1b5929fb1140038325067db47e017804dbc6050972bb5cc7b216b6417",
-      "target_sha256": "307ae0a4774eef3902b27397044555f770ea8ff2e6dd27d84540e3f6a7ae5dae",
-      "reviewer": "Claude (Claude Code session; compared the restructured Japanese explanation page with the English mirror section by section)",
+      "source_sha256": "1dacbcd7f2b3244b2e8336559fdac7f5411b9d810f350b0f665e1b27811e0474",
+      "target_sha256": "b9e3781e9926ee8e7326e419888245c430a3f66429187a5087f035a9b3eaa4f1",
+      "reviewer": "Claude (Claude Code session; compared the added change-table row on reading the last series time, ja vs en)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -7358,9 +7358,9 @@
     {
       "source": "test/glacier/README.md",
       "target": "test/glacier/en/README.md",
-      "source_sha256": "925764eeac0647024f4b12beccde642644a577e7fee71ee6acdd4dcba4476a42",
-      "target_sha256": "6cd09d05605c7d8ba9dd260631b8abbe0f3d3589aa74ecef96d71cf63f75164f",
-      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
+      "source_sha256": "1008c3063200c1ae207fe0bb88ef0a9a41a58ede7f0cd7d4fb16184ba41bc9e0",
+      "target_sha256": "9b702640618c68240387ffa7159dead671c73919a2ccd11bdd40954ea84fd6c8",
+      "reviewer": "Claude (Claude Code session; compared the two updated rows with the configuration 2 max Hi values, ja vs en)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -7385,11 +7385,11 @@
     {
       "source": "test/glacier/figs/cirque.webp",
       "target": "test/glacier/en/figs/cirque.webp",
-      "source_sha256": "0b3c0aeab6804fff7ec583eea43f2a6b8121a5b66859ba04cf1bbc888c87fb4e",
-      "target_sha256": "2c016834d6e4af6efff9d97897f0d9a39c49a9e4eead6906220162120631c998",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "412e982b4d091362edbcac1b889eee3df536d795643fe8a295ef989593dffaa0",
+      "target_sha256": "86315575e9e2a47294994a39d773bcc4ec3aa4d85d49d512f6c3e71290de0adf",
+      "reviewer": "Claude (Claude Code session; viewed both redrawn cirque figures drawn by Fig.py from the same results, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/glacier/figs/halfar.webp",

@@ -387,7 +387,8 @@ contains
   if (p%t_cycle > 0.0) tv = mod(max(tv, 0.0), p%t_cycle)
  end function
  !----------------------------------------------------
- ! 時刻tでの降水強度または倍率を計算
+ ! 時刻tでの降水強度または倍率を計算。点の間は線形補間し、最初の時刻までは最初の値、
+ ! 最後の時刻からは最後の値(最後の時刻ちょうども。同じ時刻の点が続けば後ろの値。§197.2)
  subroutine get_prval(t, val)
   real, intent(in) :: t
   real, intent(out) :: val
@@ -396,7 +397,7 @@ contains
   val = 0
   if (t <= pr%prval(1,1)) then
     val = pr%prval(2,1)
-  else if (t > pr%prval(1,pr%npr)) then
+  else if (t >= pr%prval(1,pr%npr)) then
     val = pr%prval(2,pr%npr)
   else
     do k = 2, pr%npr
