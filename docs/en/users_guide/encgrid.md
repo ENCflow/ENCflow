@@ -683,7 +683,7 @@ Note the following when using the time centering.
   - Combinations with other features: checked only in that the 134 existing verification cases, run with the time
     centering (129 of them have a configuration that meets its conditions), end without runtime errors or divergence
     and pass their checks; their accuracy against the time step has not been checked.
-  - Two checks did not pass, neither of them because of an instability (developer.md §166.5, §200.13): one check of
+  - Two checks did not pass, neither of them because of an instability (developer.md §166.5, §201.13): one check of
     test/steepwave (the crests become low and flat and their positions are picked wrongly from the rounded output) and
     one configuration of test/taupart (the sand that moved only during the start-up in the default form no longer moves,
     and the line that the check reads from the screen output is not written).

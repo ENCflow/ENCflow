@@ -9,7 +9,7 @@ step (free overfall) are left to a formula, and where the shallow water equation
 submerged overflow, oblique overflow, overflow of levees made of terrain, how to tell a step from a steep slope, and the
 setting for flow over steps, `f_overfall` (`&list_enc`). The basis of the coefficients of the formulas is in
 [Hydraulics of structures and boundaries](hydraulics.md) §1, and the design and the trials (for developers) are recorded
-in docs/developer.md §200.
+in docs/developer.md §201.
 
 **Key points**
 
@@ -539,7 +539,7 @@ to [local scour around bridge piers and structures](usecases.md#uc-local-scour) 
   ground higher than its energy head
 - [Eight and four neighbours](connectivity.md) — how to join crest and wall cells
 - [Shallow water flow computation](swflow.md) — list and defaults of the parameters of `&list_enc`
-- docs/developer.md §200 (record of the design, trials and verification)
+- docs/developer.md §201 (record of the design, trials and verification)
 
 ## References
 

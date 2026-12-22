@@ -34,7 +34,7 @@ module list_enc
                                               !   地盤より上の水の静水圧の差の下限を置き(重力の補正で弱めない)、
                                               !   1 セルだけの天端へ登る辺の流量を、送り手の全水頭の限界流で頭打ち
                                               !   する。落差のしきい値と経験係数を持たない。f_govequation = 0 が
-                                              !   必要。ENCflow 独自。developer.md §200)
+                                              !   必要。ENCflow 独自。developer.md §201)
     integer :: f_friction_fastmath = 0        ! 摩擦項計算の高速化 (0:厳密,
                                               !   1~5:テーブル近似。大きいほど粗く速い)
     integer :: f_advection_scheme = 3         ! 移流項のスキーム (1: セル中心勾配(旧既定。非保存形),

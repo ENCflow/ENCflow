@@ -293,7 +293,7 @@ All checks pass, the 4 stop configurations stop, and the 3 restart files are bit
   difference of 1e-9 m, which turns a rounding difference into a large one. Even r1 alone, which should be symmetric about the
   centre line, differs by 1.6 cm between its two halves at 20 s. In the other 7 combinations of the default and optimised
   builds with the same 4 settings, the difference between r3 and r1 is 0.8 to 2.0 cm. It is only shown, not judged
-  (developer.md §200.11).
+  (developer.md §201.11).
 - **sel3 does not cover the surface in 30 s**: in sel3, whose bulk erosion is proportional to $`K_3^2`$, the largest $`F_3`$ is
   0.966 (500 of the 800 cells at erosion depths of 13.2 to 13.35 mm), while in sel3b, proportional to $`K_3`$, 760 cells have
   $`F_3`$ > 0.99 (720 cells at erosion depths of 13.99 mm or more; values computed from the results). This is why the "covered"

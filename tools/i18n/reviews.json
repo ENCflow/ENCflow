@@ -302,9 +302,9 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "e14faf4f51cd1df2fd6ae75f8d8dd0b8caa95dcb8fda4c493a552fe3181471a5",
-      "target_sha256": "20a978ed0829fdf54936a808223e0dc4d4d69abca2bc7024df725e5cfa9e323c",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (checks that do not pass with the time centring: two instead of three): same meaning and numbers",
+      "source_sha256": "455c907fb238c5cca454786410f6a1afaa13e39122b9c7ab7072ca35b9abf602",
+      "target_sha256": "7d58a89c4872399caf7b4e9a4a5008ff6f73e929cc133578f05a8423d903b823",
+      "reviewer": "Claude (AI assistant); only the cited section number of docs/developer.md changed (200 -> 201) on both sides since the last review",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -464,9 +464,9 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "ea044e5e9e3562262529be740ab3aa74b92c017c2520ed0c5e64713b857c0dfb",
-      "target_sha256": "feba8ee13a1891dc4d116cd21964658f831525b80043e8d381265fa91fbe7361",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (the drop D with the descent of the sending side subtracted, straight and winding valleys, the mountain-flood trial, the values for debris flows and cascades): same meaning, equations and numbers",
+      "source_sha256": "2e9c74c75cee06f40809eecbd96ffe6475734b89ca1b50d2d3b87905b12cf98e",
+      "target_sha256": "9fd1be14fb943b56e262d0a7f052a6d0b06713553922a02ecb7e979abbd6773d",
+      "reviewer": "Claude (AI assistant); only the cited section number of docs/developer.md changed (200 -> 201) on both sides since the last review",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -5675,9 +5675,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "711756367911d786567d3105c9f1fe2e3776b48c58fd505741161b70c0b07b4f",
-      "target_sha256": "7bfa46c8513655ad7d80b1337eb5460036c7b7315843db26d43b29c6aad4e38e",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (the row of overfall mentions steep valleys): same meaning",
+      "source_sha256": "cf62b71a6faef107aaa8389a9532091fd3c73ddc0445dfc94109b8827d040186",
+      "target_sha256": "6284fea79c19cb2a816ad9470ac8f3585868a4a8b4f314cf47554a53bd1bb949",
+      "reviewer": "Claude (AI assistant); only the cited section number of docs/developer.md changed (200 -> 201) on both sides since the last review",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -6701,9 +6701,9 @@
     {
       "source": "test/dbmix/README.md",
       "target": "test/dbmix/en/README.md",
-      "source_sha256": "4f4766cf297f229b74241ce24d887ac6ee5a35615ab7ac6cb5a2974f8b95256b",
-      "target_sha256": "f4cc34048ae5f5e5a7e498a8fa7d2edb8579e96c7f1430376374a0c5614f9af5",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (check 5 at 2.5 s, the runs r1e and r3e, the 20 s difference that is no longer judged, MPI): same meaning, table rows and numbers",
+      "source_sha256": "35d6a58887f7712dd3ac35156b8b8db0fd9456eba5c7bccdab7ee1e7fc949eac",
+      "target_sha256": "8f9c7b2215dfd95a5954e7b5580118690f094ea22ca7361915be7b71782b3eaf",
+      "reviewer": "Claude (AI assistant); only the cited section number of docs/developer.md changed (200 -> 201) on both sides since the last review",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -8393,9 +8393,9 @@
     {
       "source": "test/overfall/README.md",
       "target": "test/overfall/en/README.md",
-      "source_sha256": "904a5a2eb268f09331b6a806d52d460de505a7faf6c91c460b42a549584c8908",
-      "target_sha256": "54312c906fa0854658fc84886eec7c2c0934dbc755ad49aa8904e57f0309c5d8",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (the steep-valley geometry, item 9, the renumbered item 10, the limits): same meaning, equations, tables and numbers",
+      "source_sha256": "23479d32b79ca8bb6282ee08b2995ff3dfc05bf8f809f464d4b52df05d23ff31",
+      "target_sha256": "8268ef4037673678b5536ecb2a31a75c92d5b6eeac605fb1139166b89afce50d",
+      "reviewer": "Claude (AI assistant); only the cited section number of docs/developer.md changed (200 -> 201) on both sides since the last review",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },

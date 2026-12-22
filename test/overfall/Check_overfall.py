@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/overfall の判定(格子の段を越える・落ちる流れ。&list_enc の f_overfall。developer.md §200。
+"""test/overfall の判定(格子の段を越える・落ちる流れ。&list_enc の f_overfall。developer.md §201。
 Python の標準ライブラリだけ)。
 
   python3 Check_overfall.py        result_*_ov1(f_overfall = 1)を判定し、result_*_ov0(= 0。既定)の同じ量を並べる
@@ -12,7 +12,7 @@ D は天端の先の落差、t は天端から測った下流の池の水位
 判定(f_overfall = 1):
   (1) 定常            後半の出力の E の変動(最大 − 最小)÷ 平均 ≤ TOL_STD(自由越流と潜り)
   (2) 自由越流        C_LO ≤ C ≤ C_HI(天端 1・3 セル × 落差 0.3〜30Δx、壁 0.5〜30Δx、限界水深 0.02〜0.4Δx の 54 本)。
-                      天端が 1 セルで落差が全水頭より小さい水路だけは、上限を C_HI E/D とする(§200.4)
+                      天端が 1 セルで落差が全水頭より小さい水路だけは、上限を C_HI E/D とする(§201.4)
   (3) 向き            逆向きの水路の C が同じ条件の C と TOL_MIR 以内で一致
   (4) 潜り            C_LO S(t/E) ≤ C ≤ C_HI。S は、天端の水深が t に等しく、下流で速度水頭をすべて失うときの C
                       (t/E ≤ 2/3 で 1、超えると (t/E) √(2(1 − t/E)) / √(8/27))。t/E が最も大きい水路で C ≤ S_HI

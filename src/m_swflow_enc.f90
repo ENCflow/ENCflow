@@ -104,7 +104,7 @@ module m_swflow_enc
                                             !   側のセルの流速の射影を使う。calc_kth_momentum。§194)
     integer :: f_overfall = 0                 ! 格子の段を越える・落ちる流れの扱い (0: なし, 1: 段の縁の辺の駆動力に
                                             !   静水圧の下限を置き(edge_force_floor)、1 セルの天端へ登る辺の流量を
-                                            !   限界流で頭打ちする(crest_flow_cap)。calc_kth_flux。§200)
+                                            !   限界流で頭打ちする(crest_flow_cap)。calc_kth_flux。§201)
     integer :: f_friction_fastmath != 0        ! 摩擦項計算の高速化
     type(t_ffactor) :: ff                     ! 摩擦項の係数 1/h^(4/3) の状態(べき指数と表。m_ffactor。init が設定)
     integer :: f_advection_scheme             ! 移流項のスキーム (1: セル中心勾配 v1,
@@ -1226,7 +1226,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
       call par_stop("list_enc: f_front_velocity must be 0(same as other edges) or 1(wet cell velocity " // &
                     "at edges with one dry side)")
   end select
-  ! 格子の段を越える・落ちる流れ(§200)。慣性項のある流れの駆動力と限界流の扱いなので、f_govequation = 0 でだけ
+  ! 格子の段を越える・落ちる流れ(§201)。慣性項のある流れの駆動力と限界流の扱いなので、f_govequation = 0 でだけ
   ! 受ける(拡散波・キネマティック波は試していない)
   opt%f_overfall = list%f_overfall
   select case (opt%f_overfall)
@@ -3648,7 +3648,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 段の縁の割合 r_s(f_overfall = 1。developer.md §200.3。ENCflow 独自)
+! 段の縁の割合 r_s(f_overfall = 1。developer.md §201.3。ENCflow 独自)
 !   格子の地盤はセルごとに一定なので、隣り合う 2 つのセルの落差だけでは、連続する斜面の途中か、段(崖・堤防・
 !   堰)の縁かを見分けられない。辺の高い側のセル H の地盤が、線に沿ってその先のセル B(低い側 L と反対の隣)へ
 !   どう続くかで見分ける:
@@ -3691,7 +3691,7 @@ end function
 
 
 !----------------------------------------------------------------------
-! 段の縁の辺の駆動力の下限(f_overfall = 1。developer.md §200.3。ENCflow 独自)
+! 段の縁の辺の駆動力の下限(f_overfall = 1。developer.md §201.3。ENCflow 独自)
 !   重力の補正(f_gravity_correction)は、地盤に沿って流れる薄い層の式から、水面の勾配の項を 1/(1 + |∇z|²) 倍に
 !   する。格子の段では |∇z| が落差 ÷ 格子幅で、段が高いほど、段を越える・落ちる水の駆動力が 0 に近づき、天端を
 !   何セルで解いても越流が絞られる。段の縁を通る水は、高い側の地盤の高さで水平に抜けるので、駆動力を、高い側の
@@ -3729,7 +3729,7 @@ end function
 
 
 !----------------------------------------------------------------------
-! 1 セルの天端へ登る辺の流量の頭打ち(f_overfall = 1。developer.md §200.4。ENCflow 独自)
+! 1 セルの天端へ登る辺の流量の頭打ち(f_overfall = 1。developer.md §201.4。ENCflow 独自)
 !   天端が流れの向きに 1 セルしかないと、天端へ登る辺の駆動力が、天端のセルの水深(先の落差へ吸い出されて薄い)で
 !   決まり、限界流より多く流れる(試算で最大 10 倍ほど。2 セル以上なら 1 倍以下)。静水圧の浅水流が、全水頭 E(受け手の地盤
 !   から測る)で運べる単位幅流量は、水深によらず限界流の値を超えないので、これで上から止める:
@@ -3737,7 +3737,7 @@ end function
 !   受け手の地盤が送り手より高い辺(登る辺)だけに掛ける。下る辺では、常流から射流へ移る所を絞ってしまう。
 !     D: 受け手の地盤から、その先の 3 つの隣(流れの向きと ±45°)のうち最も低い地盤までの落差。同じ向きの隣が
 !        送り手から見ても低いときは、その下がりを引いてから比べる(急な谷で、谷底から側壁へ斜めに登る辺では、
-!        ±45° の隣が谷の勾配 × 格子幅だけ受け手より低い。側壁は先へ登り続けていて、天端ではない。§200.12)。
+!        ±45° の隣が谷の勾配 × 格子幅だけ受け手より低い。側壁は先へ登り続けていて、天端ではない。§201.12)。
 !        0 以下(先が平らか上り)なら 1 セルの天端でないので掛けない。E より小さい段では E/D 倍に緩め、D → 0 で
 !        連続に外れる(凹凸のある河床の小さな山に掛けると、流れの抵抗になる)。
 !     c: 辺の向きと、受け手のセルの流速の向きの余弦(1/√2 以上)。8 近傍の辺の幅の合計は、軸に沿う線の長さの
@@ -3876,7 +3876,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
   logical :: fb1                  ! 速度の 2 乗の抵抗が (d/h)^1 の形(高橋・中川の掃流状集合流動。§101)
   real :: gpr                     ! 3 の降伏の垂直応力と停止判定の接線方向の駆動の倍率 g′/g_e(§100。それ以外は 1)
   real :: emr                     ! 侵食・連行で加わる質量の相対的な増加率 ṁ/m の両セルの平均 (1/s。f_dbmom = 1。§129)
-  ! 格子の段を越える・落ちる流れ(f_overfall = 1。§200)
+  ! 格子の段を越える・落ちる流れ(f_overfall = 1。§201)
   logical :: ovf                  ! この辺で使う(両側のセルの地盤の高さが違う内部の辺)
   real :: rse                     ! 段の縁の割合(step_edge_ratio。0 = 一様な斜面の途中、1 = 段の縁・天端)
   real :: tgpe                    ! tae0 に足してある g′ の補正の力(gp_edge。f_gravity_correction = 3 のとき)
@@ -4076,7 +4076,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     end if
   end if
 
-  ! 格子の段を越える・落ちる流れ(f_overfall = 1。§200): 地盤だけで決まる段の縁の割合と、g′ の補正の力は、
+  ! 格子の段を越える・落ちる流れ(f_overfall = 1。§201): 地盤だけで決まる段の縁の割合と、g′ の補正の力は、
   ! ルンゲクッタの段の間で変わらないので、ここで 1 回求める。側方 Neumann の境界面(相手が鏡像セル。
   ! put_neumann_face が k = 1..8 で呼ぶ)には使わない
   ovf = .false.
@@ -4126,7 +4126,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     else
       tge = tg0e
     end if
-    ! 段の縁の辺の駆動力の下限(f_overfall = 1。§200.3)。土石流では流れの深さ h + hs で(水面 = z + h + hs)
+    ! 段の縁の辺の駆動力の下限(f_overfall = 1。§201.3)。土石流では流れの深さ h + hs で(水面 = z + h + hs)
     if (ovf) then
       if (have_db) then
         tge = edge_force_floor(tge, tgpe, rse, hc + hsc, hn + hsn, s%z(i,j), s%z(in,jn), p%gg * gve / geo%w8dr(k))
@@ -4279,7 +4279,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
         if (he <= 0.0) uve1 = 0.0
       end if
     end if
-    ! 1 セルの天端へ登る辺の流量の頭打ち(f_overfall = 1。§200.4)。送り手へ入ってくる流れの速さは、登る辺の
+    ! 1 セルの天端へ登る辺の流量の頭打ち(f_overfall = 1。§201.4)。送り手へ入ってくる流れの速さは、登る辺の
     ! エッジ水深の頭打ち(f_dry_head_cap >= 3)が求めた値を使う
     if (ovf) then
       if (opt%f_dry_head_cap < 3) call cap_approach(p, s, sx, i, j, k, in, jn, uac, uan)
