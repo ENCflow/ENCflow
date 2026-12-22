@@ -212,11 +212,11 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "b51541c96e92a7b8fc10ba56ec10bad5bd8dcba0b40b71183af67503dbf8e05f",
+      "source_sha256": "75a240bd5673037225590ba5579f56110948c6587b9e9b457f0d8ead89c4a018",
       "target_sha256": "4d9e8ef138350cdb72a5d9ea068cfb81651e6e589809bd748648d9f4ca27ba8c",
-      "reviewer": "Claude (Claude Code session; compared the rewritten Japanese pages with the English mirrors section by section)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -392,11 +392,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "b5d9ed6f31bf374e30320220e0254d8ddb7ce1bdcbc8a13ef1da6aa113ce5fae",
+      "source_sha256": "a39d99a7431ba0c1ea455616d3b1ecfb38e356be2376c18e45306501558894b2",
       "target_sha256": "f5498b8f9b9c44caf4a8a3cbf53e4c32c478fadb4c6c8cc16a720cf82a70c5f3",
-      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/initial.md",
@@ -428,11 +428,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "95dcb1512269d505c30668fdfb07093499b18e20d87af0d2aa3cd16c195e1983",
+      "source_sha256": "f097326def7befee1345ffe018dfe50f7f9e4b8961b6648b24eb9bfa88449982",
       "target_sha256": "9563d6bd1abcc8eecae6464e808b99c112a298630ba70f6a789c39fb3aa25cdc",
-      "reviewer": "Claude (Claude Code session; list items holding math blocks rewritten as bold-headed paragraphs in both languages, handoff 00bf, developer.md §34.16; Japanese and English compared paragraph by paragraph: same structure, same bold headings, same formulas)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -455,11 +455,11 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "76f3564b0bc20b2028973ef3786f624c6f196d59b946bba89c863c324519aa28",
+      "source_sha256": "3e60992fa8832e4ed4bfef818407e3c6fa81fafc24dceb12ff9fd17870d1684c",
       "target_sha256": "886256d9058c033aa90b1e34e42b84cf8912c1a4fe091cd12eaab0f27c392733",
-      "reviewer": "Claude (Claude Code session; re-recorded after renumbering the development record of this work from developer.md §185 to §186 when merging main; the only change in both files is the section number, checked line by line against the previously reviewed pair)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -545,11 +545,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "ae99f706a95d109e8c7698d533e292294979a6f9da86b8f7d50e3ba934119624",
+      "source_sha256": "8e26414bf500de3f9724278bf897dfc138448e7c7dcaf993524b3de99c50de15",
       "target_sha256": "307327d8bf1efc0064b353f40a4d8ec8caf9ed30ce7dd89fc88fac9e4becf014",
-      "reviewer": "Claude (Claude Code session; developer sections and handoff items renumbered before merging main: the same reference numbers changed in the Japanese master and the English mirror, compared line by line)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -662,11 +662,11 @@
     {
       "source": "docs/users_guide/vz.md",
       "target": "docs/en/users_guide/vz.md",
-      "source_sha256": "da679a71f9ab516505e933a352ef7b3b4955df2165e01b6e769b76978e94101e",
+      "source_sha256": "9095560ae6f1fab6741da5b9becc5bc396a68119ef3884ed056d0c4bbc796be6",
       "target_sha256": "c6dd72f88207a672b61315783ba391992a22ae5460312785861a95bfb1237dcf",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/wavefield.md",
@@ -680,11 +680,11 @@
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "8b60406be0c20f1f99d86a016ab2951f7705a1467163f80812414ad4304d2f49",
+      "source_sha256": "17bddba04f771c7468357e650fcb6cb98f86d247ad72af1c92480be8c2b25054",
       "target_sha256": "3bedcaec91f85c49b743e2773a3af3fdcbb68877bf79b25e5ae471cfed49a1bc",
-      "reviewer": "Claude (Claude Code session; the reflecting side wf_bc_side = 3 added: the image rule, the corner rule, the gradient ghosts and the verification table row; the changed sections compared paragraph by paragraph, every number and parameter checked to match)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/wq.md",
@@ -6908,11 +6908,11 @@
     {
       "source": "test/debris/README.md",
       "target": "test/debris/en/README.md",
-      "source_sha256": "4b071d8e6eafc5f8b77357656c3d9f738a5a2db5379473662490eae6ba5d6f60",
+      "source_sha256": "929c719c2759193e9cedf807cbee4ab730651c5c2ebfeaa422e2b8cadfcf4132",
       "target_sha256": "6ffdb7eb5cd89523596c183662b7f008b29ab66f8328c057c1e4f9a4608723b9",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English texts after the mass-flow guide fixes: wording, numbers, links and formulas)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/debris/figs/eq.webp",
@@ -7358,11 +7358,11 @@
     {
       "source": "test/glacier/README.md",
       "target": "test/glacier/en/README.md",
-      "source_sha256": "b3e56a444b06c70cb929616931b27327a85fccfd13a7cc3beb1ee132751136ef",
+      "source_sha256": "925764eeac0647024f4b12beccde642644a577e7fee71ee6acdd4dcba4476a42",
       "target_sha256": "6cd09d05605c7d8ba9dd260631b8abbe0f3d3589aa74ecef96d71cf63f75164f",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/glacier/figs/avalanche.webp",
@@ -7889,11 +7889,11 @@
     {
       "source": "test/icevap/README.md",
       "target": "test/icevap/en/README.md",
-      "source_sha256": "52a46e2d1a703ce32b09022dcd3eb19c33a643a7b8c9a9ba5ce7b67686346760",
+      "source_sha256": "68299f7de37112b9a2b55bd518ec664e5d179de0eb90d56b4c12ab8f4148c30e",
       "target_sha256": "8da50fe71a86153e19df7fd148d6f8485b8b7cdd16f23b5d4bb41ab4c0c3de94",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/icevap/figs/result.webp",
@@ -7970,11 +7970,11 @@
     {
       "source": "test/lava/README.md",
       "target": "test/lava/en/README.md",
-      "source_sha256": "958575f2a72df202b74515d87e21692117e844fb5ebcc6167a9ad5b289af4f82",
+      "source_sha256": "8dd1040b58ff2c7f29097f431ab55d77620ff3105e868619623951b15009e0c2",
       "target_sha256": "5a1eb390fd95c5703c844fffbc132f14910b7bcdb67eb52392073b71087096d7",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/lava/figs/chan.webp",
@@ -10229,11 +10229,11 @@
     {
       "source": "test/wfshoal/README.md",
       "target": "test/wfshoal/en/README.md",
-      "source_sha256": "e31e39b2c17c47ad4703c7ef85d9a8c54832e1dab1965326750cef1757bc8b50",
+      "source_sha256": "c2b5d4d968015b2985f2cf74c10549b2f9f4b5abc11a55702997facdb5a3e8c0",
       "target_sha256": "3f4899a18b3461160de255c43a6a312742180b0b18f0921769235e62792c6c68",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/wfshoal/figs/result_brk.webp",
@@ -10274,11 +10274,11 @@
     {
       "source": "test/wfswash/README.md",
       "target": "test/wfswash/en/README.md",
-      "source_sha256": "a9d20cfa95c457def51eb1b90cf20b5b9fd59ac34c22383805f23fef92827785",
+      "source_sha256": "ce94652811363e1ff93a7319eba6120b37940a9ca3183cd6ce2ab742ed4e3e55",
       "target_sha256": "298ed097cc5e0ab35626cbb1a5fea6688c80b593274af1fc0947bba42c1cd1ab",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/wfswash/figs/result_longshore.webp",

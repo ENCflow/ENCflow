@@ -147,8 +147,8 @@ C_\infty = c_\infty\ (6.7\,c_\infty \ge 1)
 ($`q_T = \lvert\mathbf{V}\rvert h_t`$)、どの式も $`C = C_\infty`$ で 0 になるので[^tn91]、等流の濃度は $`C_\infty`$ にそろいます。
 `f_dbed = 1` と違い、$`C_\infty = 0`$ の領域はありません。
 
-**不飽和床の侵食速度(構成 9)。** `f_dbunsat = 1` は、河床が不飽和のセルの侵食に、高橋・中川の式(10)[^tn91](導出は
-[^tny91]の式(8)〜(11))の単一粒径の形を使います。$`c_\infty`$ は石礫型、$`C_\infty`$ は `f_dbimm = 1` の平衡濃度です。
+**不飽和床の侵食速度(構成 9)。** `f_dbunsat = 1` は、河床が不飽和のセルの侵食に、高橋・中川の式(10)[^tn91]の単一粒径の形を
+使います(導出は[^tny91]の式(8)〜(11))。$`c_\infty`$ は石礫型、$`C_\infty`$ は `f_dbimm = 1` の平衡濃度です。
 
 ```math
 i = \frac{K}{s}\sqrt{g h_t}\,\sin^{3/2}\theta\left(1 - \frac{C}{c_\infty}\right)^{1/2}\frac{C_\infty - C}{c_\infty}\,\frac{h_t}{d_L}, \qquad

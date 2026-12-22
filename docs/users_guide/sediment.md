@@ -1215,7 +1215,7 @@ $`\cos\theta\,C\rho_s D^2 (u/h)^2`$ ÷ 岩の抵抗」に比例させる則を�
 | f_bedfines / fines_la / fines_frac0 | 0 / 必須 / 0 | 河床の細粒分の帳簿([章](geomorph.md#河床の細粒分の帳簿f_bedfines)) | **方式** 2 成分の在庫。L_a は数値的な混合厚(数 cm〜0.1 m)、割合は与件 |
 | f_bedmix / bmix_d / bmix_frac0 | 0 / 必須 / 必須(`fn_bmix` とどちらか) | 混合粒径の粒径階と交換層の初期の割合(§3) | **与件** 河床材料の粒度(河床材料調査など) |
 | bmix_la | 初期の組成の D90 の 2 倍 | 交換層厚 $`L_a`$(§3) | **文献値** 表層の $`D_{90}`$ の 1〜2 倍の目安[^parker04]の上端。数値的な性質も持つ(悪設定への強さ) |
-| bmix_hiding | 1 | 遮蔽係数(§3) | **文献値** 修正 Egiazaroff[^egiazaroff65](芦田・道上[^ashida72] 式 (31)) |
+| bmix_hiding | 1 | 遮蔽係数(§3) | **文献値** 修正 Egiazaroff 式(Egiazaroff[^egiazaroff65] を芦田・道上[^ashida72]が修正した式 (31)) |
 | inflow_csfrac / fn_inflow_csfrac | なし(併用で土砂を入れるなら必須) | 混合粒径と土石流の併用の、境界から入る土砂の粒径階の組成(§3) | **与件** 流入する土砂の粒度(一定か時系列) |
 | wash_kr / wash_kf | 0.01 / 1e-5 m/s | 雨滴 / 面状侵食係数(§5。既定はどちらも与えないとき) | **経験値** [test/wash](../../test/wash/README.md) の値。校正前提 |
 | wet_lw | 0 m | 剥離深の横方向拡散の相関長 $`\ell_w`$(§5) | **与件** 0 = なし。リル(流路)の幅の目安。Δx ≤ ℓ_w/2 で谷の間隔は格子に近づくが、起伏・下刻は 2〜3 割違う([examples/badland_storm](../../examples/badland_storm/README.md) の結果 5。[test/wetlw](../../test/wetlw/README.md) は格子 1 つで、格子規模の凹凸が均されることを確かめる) |

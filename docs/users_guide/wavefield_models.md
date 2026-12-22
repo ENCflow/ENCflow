@@ -715,8 +715,8 @@ Stockdon らの振れ幅と組むのは **独自の組み合わせ** です(R �
 | 摩擦の速さの係数 | 1.16 | 波・流れの摩擦の速さの u_rms の係数 | **文献値**: Ruessink ら(2001)[^ruessink01] の波・流れの摩擦(XBeach の定式)。設定項目ではない |
 | `wf_break_visc`(&list_enc) | 0 | 砕波の渦動粘性の係数 M | **校正量**: 既定 0(混合なし)。M = 1 は XBeach の nuhfac の既定[^xbeach]。式は Battjes 1975[^battjes75] |
 | `f_wf_current` | 0 | 流れの波への作用 | **方式**: 既定は流れの作用なし。式は Bretherton & Garrett(1968)[^bg68] の作用量の平衡と XBeach の wci[^xbeach] の屈折。分散関係をビンごとに直接解く点は独自(§7.1) |
-| `f_wfsed`(&list_geomorph) | 0 | 波浪場による攪拌と輸送 | **方式**: 既定は土砂に作用しない。攪拌は Soulsby(1997)[^soulsby97](f_w の上限は Swart 1974[^swart74])、浮遊砂の輸送速度は Reniers ら(2004)[^reniers04]・XBeach[^xbeach]。掃流砂の輸送の形は独自(§8.4) |
-| `wfsed_facsk`・`wfsed_facas`(&list_geomorph) | 0.1 | 岸向きの速度の歪度・非対称の係数 f_Sk・f_As | **校正量**: 既定は XBeach の facua[^xbeach]。式は van Thiel de Vries(2009)[^vtdv09] と Ruessink ら(2012)[^ruessink12](係数 p₂〜p₆ は XBeach の公開ソースの値。§8.3) |
+| `f_wfsed`(&list_geomorph) | 0 | 波浪場による攪拌と輸送 | **方式**: 既定は土砂に作用しない。攪拌は Soulsby(1997)[^soulsby97]で、f_w の上限は Swart(1974)[^swart74]。浮遊砂の輸送速度は Reniers ら(2004)[^reniers04]・XBeach[^xbeach]。掃流砂の輸送の形は独自(§8.4) |
+| `wfsed_facsk`・`wfsed_facas`(&list_geomorph) | 0.1 | 岸向きの速度の歪度・非対称の係数 f_Sk・f_As | **校正量**: 既定は XBeach の facua[^xbeach]。式は van Thiel de Vries(2009)[^vtdv09] と Ruessink ら(2012)[^ruessink12]で、係数 p₂〜p₆ は XBeach の公開ソースの値(§8.3) |
 | `f_wfsed_turb`(&list_geomorph) | 0 | 砕波の乱れによる攪拌 | **互換**: 既定 0(乱れを入れる前と同じ結果)。1 は XBeach の `turb` = wave_averaged[^xbeach] の形、係数 1.45 は van Thiel de Vries(2009)[^vtdv09] |
 | `f_wfswash`(&list_geomorph) | 0 | 遡上域の輸送 | **方式**: 既定は遡上域の輸送なし。岸沖は Larson ら(2004)[^larson04]、沿岸は Larson & Wamsley(2007)[^lw07]、遡上高は Stockdon ら(2006)[^stockdon06] の振れ幅。露出度・格子への当てはめ・その組み合わせは独自(§9.3・§9.4) |
 | `wfswash_kc`(&list_geomorph) | 1.6×10⁻³ | 岸沖の輸送係数 K_c | **校正量**: Larson ら(2004)の波崎海岸(細砂 0.18 mm)の 4 例の平均(§9.1)。粒径と遡上の波どうしの干渉に依存する |
