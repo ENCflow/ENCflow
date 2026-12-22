@@ -255,6 +255,8 @@ module subroutine calc_wfswash(gm, p, g, s, dts)
   voff = 0.0
   vlong = 0.0
   nclip = 0
+  ! je + 1 の行は帯の上の境のエッジ(隣のランクも自分の js の行として作る)のためにも回る。台帳は体積も数も
+  ! 自帯の行(j <= je)だけで数え、ランクごとの値の和が逐次の値と一致するようにする(§84.22)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: von, voff, vlong, nclip) &
   !$omp   private(i, j, k, m, in, jn, iw, jw, id, jd, im, jm, nd, okc, okbank, okl, wetc, wetn, qe, gl, gc, gwd, &
@@ -339,12 +341,12 @@ module subroutine calc_wfswash(gm, p, g, s, dts)
                       if (dze > hr) then
                         gwd = gwd * (hr / dze)
                         dze = hr
-                        nclip = nclip + 1
+                        if (j <= dcp%je) nclip = nclip + 1
                       end if
                     end if
                     if (dze > gm%dzmax) then                ! 変動上限(fluv_dzmax。掃流砂と同じ)
                       gwd = gwd * (gm%dzmax / dze)
-                      nclip = nclip + 1
+                      if (j <= dcp%je) nclip = nclip + 1
                     end if
                     gc = sgn * gwd
                   end if

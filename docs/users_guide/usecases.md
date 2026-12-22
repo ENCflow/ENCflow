@@ -40,7 +40,8 @@
 | [田んぼダムの効果](#uc-paddy) | [水田貯留](paddy.md)+[降雨・気象](forcing.md)(+[水質](wq.md)・[土砂・地形変化](geomorph.md)) | [paddy_dam](../../examples/paddy_dam/README.md)<br>[paddy_basin](../../examples/paddy_basin/README.md)<br>[test/paddy](../../test/paddy/README.md) |
 | [基底流・低水の逓減](#uc-baseflow) | [地下水](gwflow.md)+[中断と再開](restart.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md) |
 | [河川と帯水層の交換・洪水による河岸貯留](#uc-bank-storage) | [地下水](gwflow.md)+[境界条件](boundary.md)(+[水質](wq.md)) | [river_bank_storage](../../examples/river_bank_storage/README.md)<br>[estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/gwbank](../../test/gwbank/README.md)<br>[test/gwbed](../../test/gwbed/README.md) |
-| [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md) |
+| [湖と帯水層の交換・湖岸の地下水位](#uc-lake-aquifer) | [構造物](structure.md#湖水位の地下水頭強制dam_gw)+[地下水](gwflow.md) | [test/lake](../../test/lake/README.md) |
+| [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md)<br>[test/petmelt](../../test/petmelt/README.md) |
 | [農地の暗渠排水](#uc-tile-drain) | [地下水](gwflow.md) | — |
 | [井戸揚水・地下水位の低下](#uc-well) | [地下水](gwflow.md) | [river_bank_storage](../../examples/river_bank_storage/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/pump](../../test/pump/README.md) |
 | [カナート(横井戸)の集水と湧出](#uc-qanat) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md) |
@@ -85,6 +86,12 @@
   河岸の水が抜けるので、平衡の状態を保存して初めの状態にする([中断と再開](restart.md)の f_state_restore = 2)。
 - 川の水そのものの行き先は水質の物質で追える(層 1 のみ)。地下水位の変化は遠くまで伝わるが、川の水が入るのは河岸の近くだけ。
   川の水の届く範囲と戻る水の組成は格子に依存する([river_bank_storage](../../examples/river_bank_storage/README.md))。
+
+<a id="uc-lake-aquifer"></a>**湖と帯水層の交換・湖岸の地下水位**
+- 湖沼の湖面(fn_dam_map で塗る)に dam_gw = 1 を付け、地下水の側方流(f_gwlateral = 1)とつなぐ。湖面のセルの地下水頭を湖の
+  水位にそろえ、交換量は湖の記録の Qgw に出る。貯留の湖ではその水が湖の貯水量から出入りし、水位固定の湖では記録だけをする。
+- 地下水頭は地表で頭打ちになり、湖の水深の分の圧力は表さない(水面より低い湖底の下の地下水頭は湖底の高さ)。湖の中の流れは
+  なく、水位は湖ごとに 1 つ。計算の初めに、湖の下の地下水頭を湖の水位にそろえる水が一度に動く([test/lake](../../test/lake/README.md))。
 
 <a id="uc-water-balance"></a>**流域水収支・地下水涵養量**
 - 蒸発散を含む長期の計算で、S_surf・S_grnd・S_total の列を追う。S の列は領域平均の貯留高(m)で、差分が正味の収支。
@@ -721,11 +728,12 @@
   選び方は例題 delta。
 
 <a id="uc-meander"></a>**蛇行河道の発達(外岸の後退と内岸砂州の成長・陸地化・頸部短絡・氾濫原化)**
-- f_fluvial = 1、fluv_slope = 1、f_secflow = 1(平衡二次流)、f_repose = 1(安息角崩落)、f_berode = 1(粘着性河岸)。
-  出水・低水の繰り返しと f_fixation = 1 で内岸砂州が陸地化し、fluv_bcfeed = 1 で給砂のない河床低下を消す。
-- 砂州を氾濫原の高さまで育てるには、浮遊砂 f_suspend = 1 と平衡濃度の給砂(inflow_cs_eq)、f_bedfines = 1。浮遊砂も
-  湾曲の内側へ寄せるなら susp_secflow = 1(平衡型。混合粒径 f_bedmix とは併用できない)。曲率半径が水深に比べて小さい
-  急な湾曲では、sec_sat = 1 で二次流の飽和を補正する。
+- f_fluvial = 1、fluv_slope = 1、f_secflow = 1(平衡二次流。急な湾曲では sec_sat = 1 で飽和を補正)、f_repose = 1
+  (安息角崩落)、f_berode = 1(粘着性河岸)。出水・低水の繰り返しと f_fixation = 1 で内岸砂州が陸地化し、fluv_bcfeed = 1
+  で給砂のない河床低下を消す。
+- 定着に容量給砂を重ねると内岸砂州が氾濫原の高さを超え、浮遊砂 f_suspend = 1 と平衡濃度の給砂(inflow_cs_eq)、
+  f_bedfines = 1 を足すと超える砂州が増えて出水が氾濫原へあふれる(浮遊砂も内側へ寄せるなら susp_secflow = 1)。
+  掃流砂の給砂なしに浮遊砂だけを足すと、細粒分が岸に積もって河道が狭まる(振る舞いが計算の細部で分かれやすい)。
 - 河岸はベクトル線でなく、隣り合うセルの段差。定着時間と c_τ は文献に標準値がないので必ず与える。河道マスクのない掘り込み
   河道では、塞がれた開口の動的振り替え(f_opening_dynamic ≥ 2。既定 3)が河岸脚部の流れを担う。非平衡二次流と流路の
   避難(アバルジョン)の評価は計画中。
@@ -837,7 +845,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [融雪出水・融雪と降雨](#uc-snowmelt) | [降雨・気象](forcing.md) | [snowmelt_frost](../../examples/snowmelt_frost/README.md) |
+| [融雪出水・融雪と降雨](#uc-snowmelt) | [降雨・気象](forcing.md) | [snowmelt_frost](../../examples/snowmelt_frost/README.md)<br>[test/petmelt](../../test/petmelt/README.md) |
 | [凍土による浸透の抑制](#uc-frozen-soil) | [地下水](gwflow.md)+[降雨・気象](forcing.md) | [snowmelt_frost](../../examples/snowmelt_frost/README.md)<br>[test/frost](../../test/frost/README.md) |
 | [氷河湖決壊洪水(GLOF)](#uc-glof) | [氷河](glacier.md)+[河道](channel.md) | — |
 | [氷河の成長・後退と谷の侵食](#uc-glacier) | [氷河](glacier.md) | [glacier_valley](../../examples/glacier_valley/README.md)<br>[test/glacier](../../test/glacier/README.md) |

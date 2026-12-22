@@ -12,10 +12,11 @@ the total water of a closed valley, the rain total, a control without the channe
 carried by the rain, and the evapotranspiration total. The conversion rules are in the
 [groundwater chapter](../../../docs/en/users_guide/gwflow.md) and developer.md §26.1, §26.4 and §27.1.
 
-After the rain the total water stays constant to a relative $`2 \times 10^{-13}`$ in 3 configurations, the final total
+After the rain none of the 14 digits of the total water in Log.txt moves in 3 configurations, the final total
 matches the rain total to a relative $`2 \times 10^{-8}`$, and it matches the control without the width to a relative
-$`2 \times 10^{-13}`$. The valley-floor concentration is 0.99987–0.99993 (seepage) and 1.00041–1.00050 (conduit layer)
-against 1 mg/L, and the evapotranspiration matches PET × area × time to a relative $`4 \times 10^{-16}`$. Log.txt and
+$`2 \times 10^{-13}`$. The concentration of the tracer carried by the rain stays at 1 mg/L on every cell deeper than 1 mm
+at every time (seepage, no width, conduit layer), and the evapotranspiration matches PET × area × time to a relative
+$`4 \times 10^{-16}`$. Log.txt and
 wq.csv of param.txt must match the reference bit for bit; `Check_gwwidth.py` decides the rest.
 
 **Contents**
@@ -179,11 +180,12 @@ $`A_{\mathrm{dom}}`$.
 \frac{\bigl| S_{\mathrm{total}}^{(1)}(t_{\mathrm{end}}) - S_{\mathrm{total}}^{(2)}(t_{\mathrm{end}}) \bigr|}{S_{\mathrm{total}}^{(2)}(t_{\mathrm{end}})} \le 10^{-10}
 ```
 
-**4. Concentration = 1 mg/L** (configuration 1: the 6 h map; configuration 3: the 4 h map). On every cell deeper than
-1 mm (at least one).
+**4. Concentration = 1 mg/L** (configurations 1, 2 and 3). On every cell deeper than 1 mm (at least one) of every map
+(hourly and the last step; the map of maxima is left out). 1 mm is the default of the dry threshold `dd`; cells with a depth
+of `dd` or less are not checked, because their concentration is written as 0.
 
 ```math
-1 - 10^{-3} \le C \le 1 + 10^{-3}\ \mathrm{mg/L}
+1 - 10^{-5} \le C \le 1 + 10^{-5}\ \mathrm{mg/L}
 \qquad (h > 10^{-3}\ \mathrm{m})
 ```
 
@@ -206,9 +208,8 @@ $`A_{\mathrm{dom}}`$.
 \frac{\bigl| S_{\mathrm{total}}(t_{\mathrm{end}}) + E(t_{\mathrm{end}})/A_{\mathrm{dom}} - P \bigr|}{P} \le 10^{-6}
 ```
 
-The tolerance $`10^{-6}`$ matches the output precision of wq.csv and evap.csv (8 significant digits); the $`10^{-3}`$ of
-criterion 4 allows the small deviation of about 1e-4 that comes from evaluating, at the end-of-step depth, the fraction
-by which infiltration and inflow move solute together with the water. The first 0.5 h is excluded because at the start
+The tolerance $`10^{-6}`$ matches the output precision of wq.csv and evap.csv (8 significant digits). The $`10^{-5}`$
+of criterion 4 leaves room for the rounding of other builds where the default build gives a deviation of 0. The first 0.5 h is excluded because at the start
 of the rain the subsurface of the channel cells may still be empty and unable to meet the demand for some steps.
 
 ## Results
@@ -225,26 +226,29 @@ values and tolerances (log axis; items with a value of 0 sit at the left edge).
 | Criterion | Configuration 1 | Configuration 2 | Configuration 3 | Configuration 4 | Tolerance |
 |---|---|---|---|---|---|
 | Regression (Log.txt, wq.csv) | identical | — | — | — | ULP = 0 |
-| 1 Conservation after the rain | 1.97e-13 | 0 | 0 | — | 1e-10 |
+| 1 Conservation after the rain | 0 | 0 | 0 | — | 1e-10 |
 | 2 Final total = rain total | 6.83e-9 | — | 1.71e-8 | — | 1e-6 |
 | 3 Match with the control without the width | 1.97e-13 | (compared with configuration 1) | — | — | 1e-10 |
-| 4 Concentration (mg/L) | 0.999868–0.999930 (24 cells) | — | 1.000409–1.000499 (24 cells) | — | 1 ± 1e-3 |
-| 5 Ledger closure | 2.05e-8 | — | 3.79e-8 | 1.81e-8 | 1e-6 |
+| 4 Deviation of the concentration from 1 mg/L | 0 (7 maps) | 0 (7 maps) | 0 (5 maps) | — | 1e-5 |
+| 5 Ledger closure | 2.05e-8 | — | 3.28e-8 | 1.03e-8 | 1e-6 |
 | 6 Evapotranspiration = PET × area × time | — | — | — | 4.16e-16 (21 records) | 1e-6 |
 | 7 Total + evapotranspiration = rain total | — | — | — | 3.44e-9 | 1e-6 |
 | Final total $`S_{\mathrm{total}}`$ (m) | 0.0508263889 | 0.0508263889 | 0.0203305556 | 0.0928263889 | |
 | Rain total $`P`$ (m) | 0.0508263885 | 0.0508263885 | 0.0203305552 | 0.1008263885 | |
 
 - All criteria pass. The deviations of criteria 2 and 7 (relative 1e-8 or so) come from taking the rain total from the
-  8 significant digits of wq.csv. After the rain, of the 14 digits in Log.txt only the last one moves in configuration 1,
-  and none moves in configurations 2 and 3.
-- The surface water volume at 6 h, summed from the depth map times $`w_{\mathrm{frac}} A`$, is 306.64 m³ and matches the
+  8 significant digits of wq.csv. After the rain none of the 14 digits of the total water in Log.txt moves in any
+  configuration.
+- The surface water volume at 6 h, summed from the depth map times $`w_{\mathrm{frac}} A`$, is 306.62 m³ and matches the
   surface water in Log.txt (31.9 mm × 9600 m²). Configurations 1 and 2 have the same total but a different split between
   surface and subsurface (31.9 mm surface and 18.9 mm subsurface against 34.6 mm surface and 16.2 mm subsurface). The
   seepage still continues at 6 h and the valley-floor water surface is still rising. Neither the split nor the seepage
   rate is judged.
-- The concentration deviates from 1 by $`1.3 \times 10^{-4}`$ in configuration 1 and $`5.0 \times 10^{-4}`$ in
-  configuration 3; configuration 3 has only a factor of 2 of margin against the tolerance $`10^{-3}`$.
+- The concentration does not move from 1 mg/L on any map (deviation 0). The substance of the rain reaches the surface
+  before the infiltration, like the rain water, and the lateral groundwater flow carries the water that soaked in during
+  the step together with its substance, so the substance moves in the same proportion as the water (developer.md
+  §30.13). If this order breaks, the surface concentration comes out high during the rain and the seeping water low (the
+  deviation is proportional to the time step).
 - In configuration 3 the water returned from the conduit to the surface (surcharge and land outfall; `in_gwc_g` in
   wq.csv) is $`8.5 \times 10^{-3}`$ m³ by 4 h, 0.004 % of the rain (195 m³). Most of the 80.1 m³ that entered the conduit
   stays there, so this configuration mainly checks the conversion in the surface → conduit direction. The conversion of
@@ -269,8 +273,7 @@ values and tolerances (log axis; items with a value of 0 sit at the left edge).
 - There is only one straight channel; $`L_{ch}`$ of diagonal or bending channels is not exercised.
 - The evapotranspiration uses a constant PET and no soil-dryness reduction (`evap_hglim`).
 - `Run_MPI.sh` runs only configuration 1 (regression and criteria 1, 2, 4, 5). The MPI agreement of configurations 2–4
-  is not checked automatically (compare the Log.txt of an MPI run directly with the serial result). This case does not
-  run in CI.
+  is not checked automatically (compare the Log.txt of an MPI run directly with the serial result).
 
 ## How to run
 
@@ -283,6 +286,7 @@ python3 Fig.py    # figures (figs/); python3 Fig.py en for the English figures (
 
 `Run.sh` runs configuration 1 and compares it with the reference (regression), then runs configurations 2–4 and judges
 criteria 1–7 with `Check_gwwidth.py`. It stops at the first failure.
+The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
 
 | File | Content |
 |---|---|

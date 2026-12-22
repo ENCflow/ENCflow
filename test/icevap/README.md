@@ -3,15 +3,15 @@
 [English](en/README.md)
 
 降雨遮断(`fn_intercept`)の固定遮断率・初期損失と、蒸発散(`fn_evap`)の一定蒸発散について、物性値を省いた最小入力と、
-同じ値を書いた入力を回し、保存状態(save)の全ファイルと Log.txt がバイト一致すること、既定値を採用した印 "(default)" の
-表示が期待どおり 3 行出ることを確かめる検定です。設定と最小入力は[降雨・気象](../../docs/users_guide/forcing.md#降雨遮断list_intercept)の章、
+同じ値を書いた入力を回し、保存状態(save)と出力(result)の全ファイルがバイト一致すること、既定値を採用した印 "(default)" の
+表示が期待どおり 3 行出ること、閉じた領域の貯留が既定値から計算した理論に合うことを確かめる検定です。設定と最小入力は[降雨・気象](../../docs/users_guide/forcing.md#降雨遮断list_intercept)の章、
 式と既定値の根拠は[降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md#5-パラメータと既定値の根拠) §1・§5 にあります。
 
-`Run.sh` が判定するのはこの一致と表示の行数で、3 構成とも一致し、表示は 3 行です。理論との比較は、結果のファイルから
-計算する手で回す確認です(Run.sh に入れていない計算)。閉じた領域の貯留 S は、遮断の 2 構成で既定値から計算した
-$`(1-\alpha)Rt`$・$`Rt - S_{\max}`$ に Log の 14 桁で合い、蒸発散の構成では evap.csv の累積蒸発量と釣り合います。ただし
-蒸発散の構成では、水が抜けて乾いたセル(20 セル分)が 300〜360 s から蒸発しなくなるので、900 s の累積蒸発量は全セルが
-濡れているときの値の 98.4 % です。
+`Run.sh` が判定するのはこの一致と表示の行数、理論との比較(`Check_icevap.py`)の 4 項目で、どれも合格です。3 構成とも
+一致し、表示は 3 行です。閉じた領域の貯留 S は、遮断の 2 構成で既定値から計算した $`(1-\alpha)Rt`$・$`Rt - S_{\max}`$ に
+Log の 14 桁で合い、蒸発散の構成では evap.csv の累積蒸発量と釣り合います。ただし蒸発散の構成では、水が抜けて乾いたセル
+(20 セル分)が 300〜360 s から蒸発しなくなるので、900 s の累積蒸発量は全セルが濡れているときの値の 98.4 % です。蒸発の
+速さの等号はセルが乾き始める前の 240 s までで確かめ、以後は上限の不等号だけを判定します。
 
 **目次**
 
@@ -72,7 +72,7 @@ x & (\text{それ以外}:\ \text{明示。値だけを表示})
 暖候期の基準蒸発散の下寄り[^allen98]です($`S_{\max}`$ は市街地の窪地貯留の慣用値[^rossman15]とも同程度)。
 
 **同値の筋道。** 既定値が `param_<構成>x.txt` に書いた値と同じ 2 進の値なら、2 本の run は同じ浮動小数点の演算を同じ順に
-行うので、save の全ファイルと Log.txt がバイト一致します。下の式のとおり、3 つの既定値はどれも地表の水深と貯留 S に
+行うので、save と result の全ファイルがバイト一致します。下の式のとおり、3 つの既定値はどれも地表の水深と貯留 S に
 直接効くので、既定値がずれれば Log.txt の S と save の水深が違います。表示の行数は、既定値を採用した値の数(3 構成で 3)を
 確かめます。
 
@@ -127,16 +127,19 @@ V_{\mathrm{ev}}(t) \le E\,A\,t \quad (\text{等号は全セルが}\ h > 0\ \text
 ## 判定
 
 **Run.sh が判定するもの。** `Run.sh` は reference を使いません(既定値を明示した run が対照)。構成 X = e, f, g ごとに
-項目 1 を、全体で項目 2 を判定し、どちらかが外れると FAIL です。
+項目 1 を、全体で項目 2 を、構成 e・f で項目 3 を、構成 g で項目 4 を判定し、どれかが外れると FAIL です。項目 3・4 は
+`Check_icevap.py` が最小入力の結果(`result_e`・`result_f`・`result_g`。明示の run の結果とは項目 1 で同じ)を読み、既定値と
+param の値(雨 36 mm/h・初期水深 0.05 m・面積 800 m²)から理論の値を計算します。
 
-**1. save と Log.txt のバイト一致**(構成ごと)。$`N_{\mathrm{diff}}`$ は違うバイトの数です。save/ は `diff -r` で全ファイル
+**1. save と result のバイト一致**(構成ごと)。$`N_{\mathrm{diff}}`$ は違うバイトの数です。save/ は `diff -r` で全ファイル
 (ファイルの組も)を比べ、`save_info.txt` の 1 行目(`! ENCflow restart save` で始まる保存の日時)だけを除きます。
-Log.txt は `cmp` で比べます。
+result/ も `diff -r` で全ファイル(Log.txt・H・X・Z・FILENUMBER.csv、構成 g の evap.csv)を比べ、run が写した入力の
+`param_*.txt`(名前が違う)だけを除きます。
 
 ```math
 N_{\mathrm{diff}}\left(\texttt{save\_X},\ \texttt{save\_Xx}\right) = 0,
 \qquad
-N_{\mathrm{diff}}\left(\texttt{result\_X/Log.txt},\ \texttt{result\_Xx/Log.txt}\right) = 0
+N_{\mathrm{diff}}\left(\texttt{result\_X},\ \texttt{result\_Xx}\right) = 0
 ```
 
 **2. 既定値の表示の行数**(全体)。6 本の run の画面の記録 `Screen.log` で "(default)" を含む行を数えます。期待の 3 は
@@ -146,10 +149,30 @@ N_{\mathrm{diff}}\left(\texttt{result\_X/Log.txt},\ \texttt{result\_Xx/Log.txt}\
 N_{\texttt{(default)}} = 3
 ```
 
-**手で回す確認(Run.sh に入れていない計算)。** 結果のファイルから次を計算します。合否には入れず、値は結果の節にあります。
-図 2 は `Fig.py` が同じ量を描きます。(a) 構成 e・f の Log.txt の S(300・600・900 s)と、理論の $`S_e`$・$`S_f`$ の差。
-(b) 構成 g の $`h_0 - S`$ と evap.csv の $`V_{\mathrm{ev}}/A`$ の差、$`V_{\mathrm{ev}}/A`$ と $`Et`$ の比。(c) 構成 g の 2 本の
-evap.csv の一致(`Run.sh` は evap.csv を比べない)。(d) "(default)" の行の構成ごとの内訳と、表示の値と明示値の照合(図 2 (d))。
+**3. 遮断の構成の貯留が理論に合う**(構成 e・f)。Log.txt の S の全行(0・300・600・900 s)を、理論の $`S_e`$・$`S_f`$ と
+比べます。許容は、Log.txt の S の印字の桁(10⁻¹⁴ m)の 100 倍です。
+
+```math
+\max_{t} \left\lvert S(t) - S_e(t) \right\rvert \le 10^{-12}\ \mathrm{m},
+\qquad
+\max_{t} \left\lvert S(t) - S_f(t) \right\rvert \le 10^{-12}\ \mathrm{m}
+```
+
+**4. 蒸発散の構成の収支と蒸発の速さ**(構成 g)。(a) Log.txt の S の各行(300・600・900 s)と同じ時刻の evap.csv の
+$`V_{\mathrm{ev}}`$ で、蒸発した分だけ S が減っていること、(b) セルが乾き始める前の記録(60〜240 s)で、全セルから $`E`$ の
+速さで蒸発していること、(c) evap.csv の全行(60〜900 s)で、累積蒸発量が全セルから蒸発するときの値を超えないことを
+確かめます。許容は相対で 10⁻⁶ で、evap.csv の印字(有効 8 桁)の丸めより緩くとります。
+
+```math
+\text{(a)}\ \frac{\left\lvert \left(h_0 - S\right) - V_{\mathrm{ev}}/A \right\rvert}{V_{\mathrm{ev}}/A} \le 10^{-6},
+\qquad
+\text{(b)}\ \frac{\left\lvert V_{\mathrm{ev}} - E\,A\,t \right\rvert}{E\,A\,t} \le 10^{-6}\ \ (t \le 240\ \mathrm{s}),
+\qquad
+\text{(c)}\ V_{\mathrm{ev}} \le \left(1 + 10^{-6}\right) E\,A\,t
+```
+
+**手で回す確認(Run.sh に入れていない計算)。** "(default)" の行の構成ごとの内訳と、表示の値と明示値の照合は、`Fig.py` が
+図 2 (d) に描くだけで、合否には入れません。図 2 (a)・(b) は項目 3・4 と同じ量を描きます。
 
 ## 結果
 
@@ -165,17 +188,18 @@ $`Et`$(破線)。差し込みは、1 分ごとの蒸発の速さを、蒸発し�
 
 | 構成 | "(default)" の行 | 比べたファイル | 一致 | 900 s の S (m) | 理論 (m) |
 |---|---|---|---|---|---|
-| e | `intercept: ic_alpha = 0.1500 (default)` | state.dat・swflow_enc.dat・save_info.txt・Log.txt | 一致 | 0.00765000000000 | 0.00765 |
-| f | `intercept: ic_smax_mm = 1.5000 mm (default)` | e と同じ + intercept_initloss.dat | 一致 | 0.00750000000000 | 0.00750 |
-| g | `evap: evap0 = 3.0000 mm/day (default)` | e と同じ | 一致 | 0.04996925012793 | 0.04996875(全セルが濡れているとき) |
+| e | `intercept: ic_alpha = 0.1500 (default)` | save の state.dat・swflow_enc.dat・save_info.txt と result の全ファイル | 一致 | 0.00765000000000 | 0.00765 |
+| f | `intercept: ic_smax_mm = 1.5000 mm (default)` | e と同じ + save の intercept_initloss.dat | 一致 | 0.00750000000000 | 0.00750 |
+| g | `evap: evap0 = 3.0000 mm/day (default)` | e と同じ(result に evap.csv も) | 一致 | 0.04996925012793 | 0.04996875(全セルが濡れているとき) |
 | 計 | 3 行(期待 3) | | 合格 | | |
 
-- 3 構成とも save の全ファイル(3〜4 個)と Log.txt がバイト一致し、"(default)" の行は最小入力の run で 1 行ずつ、明示の
+- 3 構成とも save の全ファイル(3〜4 個)と result の全ファイルがバイト一致し、"(default)" の行は最小入力の run で 1 行ずつ、明示の
   run で 0 行、合計 3 行です。明示の run も同じ値を "(default)" なしで表示します(図 2 (d))。
-- 手で回す確認 (a): 構成 e・f の S は、300・600・900 s のすべてで理論と Log の 14 桁まで一致します(差は最大 2e−18 m)。
-  構成 f は 150 s で樹冠が満杯になり、以後の S の増え方は雨の強さ $`R`$ そのものです(図 2 (a))。
-- 手で回す確認 (b)・(c): 構成 g の S は、evap.csv の累積蒸発量と $`h_0 - S = V_{\mathrm{ev}}/A`$ で釣り合います(差は最大
-  4.3e−13 m で、evap.csv の 8 桁の丸めの範囲)。`Run.sh` は evap.csv を比べませんが、2 本の evap.csv も同じです(図 2 (b))。
+- 項目 3: 構成 e・f の S は、0・300・600・900 s のすべてで理論と Log の 14 桁まで一致します(差は最大 1.7e−18 m。許容
+  1e−12 m)。構成 f は 150 s で樹冠が満杯になり、以後の S の増え方は雨の強さ $`R`$ そのものです(図 2 (a))。
+- 項目 4: 構成 g の S は、evap.csv の累積蒸発量と $`h_0 - S = V_{\mathrm{ev}}/A`$ で釣り合います(相対の差は最大 2.1e−8、
+  水深で 4.3e−13 m で、evap.csv の 8 桁の丸めの範囲)。60〜240 s の累積蒸発量は $`EAt`$ に相対 2.0e−8 まで合い、全行で
+  $`EAt`$ を上回りません(比の最大は 60 s の 1.00000002 で、丸めの範囲。図 2 (b))。2 本の evap.csv は同じです(項目 1)。
 - 都合の悪い点: 構成 g の蒸発の速さは、300〜360 s のあいだに 800 セル分から 780 セル分に落ち、以後そのままです
   (図 2 (b) の差し込み)。地表水の蒸発は $`h > 0`$ のセルからだけ引くので、水が抜けて $`h = 0`$ になったセル(20 セル分)は
   蒸発しません。900 s には、池(列 35〜40。水面の標高 0.5805 m)のすぐ上の列 33〜34 の 40 セルが出力の桁で 0 です
@@ -187,8 +211,10 @@ $`Et`$(破線)。差し込みは、1 分ごとの蒸発の速さを、蒸発し�
 ## 限界
 
 - 項目 2 は行数だけを数えます。構成ごとの内訳と表示の値の照合は図 2 (d) にあるだけで、合否には入りません。
-- 理論との比較(S と $`S_e`$・$`S_f`$、evap.csv との釣り合い)は判定に入りません。既定値の物理的な妥当性(林相・気候との
-  比較)は、この検定の範囲の外です。根拠は[降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md#5-パラメータと既定値の根拠) §5 と
+- 項目 4 の等号 (b) は、セルが乾き始める前の 240 s までの記録だけで確かめ、以後は上限の不等号 (c) だけを見ます。乾く時刻と
+  乾くセルの数は判定しません(結果の節の都合の悪い点)。理論の値は既定値と param の値を `Check_icevap.py` に書いて計算する
+  ので、param の値を変えたら `Check_icevap.py` も直します。
+- 既定値の物理的な妥当性(林相・気候との比較)は、この検定の範囲の外です。根拠は[降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md#5-パラメータと既定値の根拠) §5 と
   developer.md §66 にあります。
 - 遮断の分布の指定(`fn_icalpha`・`fn_icsmax`)、2 段の遮断率(`ic_alpha_fill`・`ic_alpha_full`。与えないときは使わず、
   表示もしない)、蒸発散のモード 2〜5(月別値・緯度・平年気温・時系列は与件で既定なし)と `evap_kc`・`evap_hglim` は
@@ -197,7 +223,6 @@ $`Et`$(破線)。差し込みは、1 分ごとの蒸発の速さを、蒸発し�
 - 遮断と蒸発散の併用(樹冠保水の蒸発で空き容量が回復する経路)と積雪との併用は含みません。構成 f は蒸発散がないので、
   樹冠の空き容量は回復しません。
 - 初期損失の保存と再開の往復(`intercept_initloss.dat`)は、この検定では確かめていません。
-- この検定は CI(ci.yml・nightly.yml)では回していません。
 
 ## 実行
 
@@ -208,17 +233,19 @@ make
 python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-reference との比較はしません。合否は `Run.sh` が項目 1・2 で判定します。`Run_MPI.sh` は同じ 3 対を N ランクで回して
+reference との比較はしません。合否は `Run.sh` が項目 1〜4 で判定します。`Run_MPI.sh` は同じ 3 対を N ランクで回して
 同じ判定をし、`Run.sh` が残した逐次の save(`save_<構成>_serial/`)とも比べます(既定のビルドでは違えば不合
 格。`make OPT=fast` のビルドでは、最適化の差で起こり得るので警告だけ。developer.md §172.2)。`Run_MPI.sh` は
 `save_<構成>/`・`result_<構成>/` を上書きします。Fig.py は `Run.sh` の `Screen.log` と結果を読みます。
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します(`Run_MPI.sh` は回しません)。
 
 | ファイル | 内容 |
 |---|---|
 | `param_e.txt`・`param_f.txt`・`param_g.txt` | 最小入力(既定値を省く) |
 | `param_ex.txt`・`param_fx.txt`・`param_gx.txt` | 既定値を明示した対照 |
 | `data_icevap/z.txt` | 地形(勾配 0.1 の一様斜面) |
-| `Run.sh`・`Run_MPI.sh` | 6 本の実行と判定(項目 1・2) |
+| `Run.sh`・`Run_MPI.sh` | 6 本の実行と判定(項目 1〜4) |
+| `Check_icevap.py` | 理論との比較(項目 3・4) |
 | `Fig.py` | 図 1・図 2 |
 | `Screen.log` | 6 本の画面の記録(項目 2 で "(default)" を数える) |
 | `result_<構成>/`・`result_<構成>x/` | Log.txt と H などの分布(0 s・900 s)。構成 g は evap.csv も |

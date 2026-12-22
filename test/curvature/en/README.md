@@ -140,7 +140,7 @@ with the computation of the same configuration.
 | $`R`$ | radius of the arc (80) | m |
 | $`\mu`$ | Voellmy friction coefficient (0.2) | — |
 | $`\xi`$ | Voellmy turbulence coefficient (500) | m/s² |
-| $`g`$ | gravitational acceleration (9.81) | m/s² |
+| $`g`$ | gravitational acceleration (the executable's default 9.8) | m/s² |
 | $`g_e`$, $`g_n`$ | effective gravity $`g\cos^2\theta`$, gravity normal to the bed $`g\cos\theta`$ | m/s² |
 | $`a_c`$ | centrifugal acceleration | m/s² |
 | $`F`$ | factor on the yield term | — |
@@ -202,19 +202,19 @@ spread in window A).
 | 1 window A (off, on) | 0.3172 m, 0.3172 m | $`h_{nA}`$ = 0.3188 m | 0.50 %, 0.50 % | 5 % | pass |
 | 2 window B (off, on) | 0.6375 m, 0.6375 m | $`h_{nB}`$ = 0.6376 m | 0.02 %, 0.02 % | 5 % | pass |
 | 2′ window B, on − off | 1.7e-5 m | 0 | 0.0026 % (the log prints 0.00 %) | 1 % | pass |
-| 3 window C (off) | 0.3878 m | ODE 0.3859 m | 0.50 % | 10 % | pass |
-| 3 window C (on) | 0.3981 m | ODE 0.3960 m | 0.53 % | 10 % | pass |
+| 3 window C (off) | 0.3878 m | ODE 0.3858 m | 0.51 % | 10 % | pass |
+| 3 window C (on) | 0.3981 m | ODE 0.3960 m | 0.54 % | 10 % | pass |
 | 4 thickening in window C | 0.0103 m | ODE 0.0101 m | r = 1.02 | 0.7–1.4 | pass |
 
 - Straight slopes: the mean of all rows in window A is 0.50 % thinner than the uniform-flow depth in both
   configurations (the cause has not been isolated). In window B it is within 0.02 %. The difference between on and
   off in window B is 0.0026 %, so the curvature term vanishes on a straight slope.
 - On the arc: the ENCflow transition rises about 0.4 m upstream of the ODE. The depth halfway between the uniform
-  depths A and B (0.478 m) is reached at x = 92.70 m (off) and 91.31 m (on) in ENCflow, and at 93.10 m and 91.69 m
+  depths A and B (0.478 m) is reached at x = 92.70 m (off) and 91.31 m (on) in ENCflow, and at 93.11 m and 91.70 m
   in the ODE.
-  - In window C, ENCflow is 0.50 % and 0.53 % thicker than the ODE mainly because of this shift. With the ODE moved
-    0.4 m upstream and taken at the same cell centres, ENCflow is instead 0.09 % and 0.08 % thinner.
-  - ENCflow − ODE at the cell centres ranges from −0.0014 to +0.0046 m. The positive maximum (x = 93.5 m) nearly
+  - In window C, ENCflow is 0.51 % and 0.54 % thicker than the ODE mainly because of this shift. With the ODE moved
+    0.4 m upstream and taken at the same cell centres, ENCflow is instead 0.08 % and 0.07 % thinner.
+  - ENCflow − ODE at the cell centres ranges from −0.0013 to +0.0047 m. The positive maximum (x = 93.5 m) nearly
     equals the product of the 0.4 m shift and the slope of the transition, 0.011 m/m (0.0044 m).
 - Thickening: in the window C mean, 0.0103 m in ENCflow and 0.0101 m in the ODE (ratio 1.02), 2.7 % and 2.6 % of the
   depth in off.
@@ -236,7 +236,7 @@ spread in window A).
 - Only the combination of `f_gravity_correction = 1`, 4 neighbours and the Voellmy law (`f_dbres = 4`) is tested. The
   curvature term with the default `f_gravity_correction = 2` (resistance along the slope) or with the other resistance
   laws (1–3) is not tested here. With the default 8 directions, a calculation not included in Run.sh passes every item
-  (window A 0.26 %, window C 0.75 % and 0.77 %, ratio 1.01). `f_dbres = 5` does not depend on the normal stress, so
+  (window A 0.26 %, window C 0.77 % and 0.78 %, ratio 1.01). `f_dbres = 5` does not depend on the normal stress, so
   its combination with `f_dbcurv = 1` stops at initialisation (developer.md §28.10).
 - Only steady flow is tested. Unsteady flows from a released mass are not compared: a deforming mass dissipates
   energy through the deceleration of its front and the piling up behind it and cannot be compared with a point-mass

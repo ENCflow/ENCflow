@@ -15,8 +15,8 @@ with theoretical values derived from the model's own equations.
   rich in fines, the trap efficiency of the suspended load (turbidity) against settling theory, and a check of the grid
   spacing. The state after 20 years is saved.
 - **Part 2 ([flushing.md](flushing.md))**: from the reservoir after 20 years, the gate is opened, the water level drawn
-  down, and the flood flow carries the deposits away (drawdown flushing). The depth of drawdown, the size of the flood and
-  the width of the reservoir are compared, and the capacity that can be kept by flushing every year is examined.
+  down, and the flood flow carries the deposits away (drawdown flushing). The depth of drawdown, the size of the flood
+  and the width of the reservoir are compared, and the capacity that can be kept by flushing every year is examined.
 
 The values are schematic, chosen to make the phenomena easy to see; this is not a reproduction of any particular dam.
 
@@ -37,17 +37,19 @@ The values are schematic, chosen to make the phenomena easy to see; this is not 
 
 - **How the sediment sorts**: of the sediment carried by floods, coarse material such as gravel deposits in the upstream
   part of a reservoir and the finer material deposits farther into it. A large sediment inflow builds a distinct delta;
-  a small one deposits parallel to the original river bed. An inflow rich in fines also tends to deposit in parallel, and
-  dams whose reservoir life (total capacity / annual sedimentation) is shorter than 600 years and whose deposits are at
-  least 40 % sand and gravel tend to form distinct deltas (Suetsugu 2022).
-- **The shape of the delta**: the slope of the delta top (topset) is commonly 1/4-2/3 of the original river-bed slope, and
-  that of the delta front (foreset) 1/10-1/40. At Sakuma Dam on the Tenryu River the topset is 1/790 (about 1/3 of the
-  original slope), the foreset 1/33, the delta is about 40 m high, and its shoulder (the edge between topset and foreset)
-  lies close to the sediment-passing water level (the level kept during floods). The front advances 120-160 m a year on
-  average (Suetsugu 2022). The delta slows down as it advances, because the water becomes deeper and the reservoir wider.
+  a small one deposits parallel to the original river bed. An inflow rich in fines also tends to deposit in parallel,
+  and dams whose reservoir life (total capacity / annual sedimentation) is shorter than 600 years and whose deposits are
+  at least 40 % sand and gravel tend to form distinct deltas (Suetsugu 2022).
+- **The shape of the delta**: the slope of the delta top (topset) is commonly 1/4-2/3 of the original river-bed slope,
+  and that of the delta front (foreset) 1/10-1/40. At Sakuma Dam on the Tenryu River the topset is 1/790 (about 1/3 of
+  the original slope), the foreset 1/33, the delta is about 40 m high, and its shoulder (the edge between topset and
+  foreset) lies close to the sediment-passing water level (the level kept during floods). The front advances 120-160 m a
+  year on average (Suetsugu 2022). The delta slows down as it advances, because the water becomes deeper and the
+  reservoir wider.
 - **Fine sediment**: between the shoulder and the dam, fine cohesive material (wash load) deposits (Suetsugu 2022). The
-  fraction of the turbidity that stays in the reservoir (trap efficiency) is set by the ratio of the reservoir size to the
-  discharge and the settling velocity: the smaller the reservoir and the finer the particles, the more passes the dam.
+  fraction of the turbidity that stays in the reservoir (trap efficiency) is set by the ratio of the reservoir size to
+  the discharge and the settling velocity: the smaller the reservoir and the finer the particles, the more passes the
+  dam.
 
 The reservoir of this example has a reservoir life of 7.5 million m³ / 0.43 million m³ = 17 years and two thirds of its
 sediment inflow is gravel, so it falls in the conditions that form a distinct delta.
@@ -82,13 +84,13 @@ Top: terrain and the initial reservoir (depth in blue). Bottom: longitudinal pro
   In the middle are a 60 m wide free-overflow spillway (crest 130 m = normal water level) and a 40 m wide flushing gate
   (closed at crest height; opened in part 2). The reservoir is 3 km long with an area of 55 ha and a capacity of
   7.5 million m³.
-- **Floods and sediment**: a representative flood (200 m³/s; on the valley floor the flow is about 0.7 m deep at 2.2 m/s,
-  Froude number about 0.85) lasts 10 days (240 hours) a year, and with a morphological acceleration factor of 100 one year
-  is computed in 2.4 hours. From the upstream end, gravel (10 mm) is fed at 0.2 m³/s and silt (30 μm, settling velocity
-  0.8 mm/s) at a volume concentration of 0.05 % (1.3 g/L, 0.1 m³/s): 170,000 m³ of gravel and 90,000 m³ of silt (solid)
-  a year, or 430,000 m³ in bulk with a porosity of 0.4.
-- **Initial state**: the reservoir at the normal water level of 130 m; the river upstream of it and the channel below the
-  dam start dry. Inflow at the upstream end and free outflow on the domain edges.
+- **Floods and sediment**: a representative flood (200 m³/s; on the valley floor the flow is about 0.7 m deep at 2.2
+  m/s, Froude number about 0.85) lasts 10 days (240 hours) a year, and with a morphological acceleration factor of 100
+  one year is computed in 2.4 hours. From the upstream end, gravel (10 mm) is fed at 0.2 m³/s and silt (30 μm, settling
+  velocity 0.8 mm/s) at a volume concentration of 0.05 % (1.3 g/L, 0.1 m³/s): 170,000 m³ of gravel and 90,000 m³ of silt
+  (solid) a year, or 430,000 m³ in bulk with a porosity of 0.4.
+- **Initial state**: the reservoir at the normal water level of 130 m; the river upstream of it and the channel below
+  the dam start dry. Inflow at the upstream end and free outflow on the domain edges.
 
 ## How 20 years of deposits build up (base case)
 
@@ -99,28 +101,29 @@ Bottom: the delta after 20 years with the observed ranges (brown band: topset at
 slope; blue band: foreset at 1/10-1/40; Suetsugu 2022) and the theoretical equilibrium slope (dashed).
 
 - **A delta forms and advances**: the gravel builds a delta at the upstream end of the reservoir (around x = 2.0 km,
-  where the original bed meets the normal water level), and its shoulder advances from x = 2.42 km (2,540 m from the dam)
-  after 1 year to x = 4.04 km (930 m from the dam) after 20 years (85 m a year on average; the front of Sakuma Dam
-  advances 120-160 m a year). The advance slows down deeper into the reservoir (140 m a year in the first 5 years, 55 m a year
-  in the last 5), because the water gets deeper.
+  where the original bed meets the normal water level), and its shoulder advances from x = 2.42 km (2,540 m from the
+  dam) after 1 year to x = 4.03 km (930 m from the dam) after 20 years (85 m a year on average; the front of Sakuma Dam
+  advances 120-160 m a year). The advance slows down deeper into the reservoir (140 m a year in the first 5 years, 55 m
+  a year in the last 5), because the water gets deeper.
 - **Topset slope**: after 20 years the topset slope is 0.0030 (0.30 times the original slope), inside the observed range
   of 1/4-2/3 and close to Sakuma Dam (about 1/3). The equilibrium slope derived from the model's own equations (normal
   flow and MPM; the slope at which the flood of 200 m³/s carries 0.2 m³/s of gravel) is 0.0030-0.0032 (0.30-0.32 times)
   for valley-floor widths of 140-200 m, and the computed topset agrees with it closely (0.0025-0.0030 throughout the
   20 years).
-- **Shoulder height**: the delta shoulder forms at 131.3-131.9 m, about the reservoir level during floods (about 132 m,
-  about 2 m above the spillway crest); observations also place the shoulder near the sediment-passing level, the level kept
-  during floods.
-- **The front is steeper than observed**: after 20 years the foreset slope is 0.34 (1/3; it fluctuates between 1/2 and
-  1/8 from year to year), several times steeper than the observed 1/10-1/40. The front is a face that slumps at the angle of repose of the gravel (30°) and spans only 1-3 cells on the
-  20 m grid. Real fronts are gentler because of fine sediment in the mix, plunging turbid water and fluctuating water
-  levels, which this model does not represent (see the limits below).
-- **Mud on the bottom**: between the shoulder and the dam, silt deposits parallel to the original bed, 5-6 m thick after
-  20 years (bottomset).
+- **Shoulder height**: the delta shoulder forms at 131.4-132.2 m, about the reservoir level during floods (about 132 m,
+  about 2 m above the spillway crest); observations also place the shoulder near the sediment-passing level, the level
+  kept during floods.
+- **The front is steeper than observed**: after 20 years the foreset slope is 0.29 (1/3; from the second year it
+  fluctuates between 1/2 and 1/8 from year to year; in the first year, with a small delta, it is 1/16), several times
+  steeper than the observed 1/10-1/40. The front is a face that slumps at the angle of repose of the gravel (30°) and
+  spans only 1-3 cells on the 20 m grid. Real fronts are gentler because of fine sediment in the mix, plunging turbid
+  water and fluctuating water levels, which this model does not represent (see the limits below).
+- **Mud on the bottom**: between the toe of the delta front and the dam, silt deposits parallel to the original bed,
+  4.7-7.5 m thick after 20 years (thinner closer to the dam; bottomset).
 - **Rise of the river bed upstream of the reservoir**: the delta top also extends into the river above the normal water
-  level; in 20 years 0.75 million m³ (11 % of the deposit) accumulates in the river upstream of the reservoir end, and the
-  bed 1 km upstream of the reservoir end rises by about 1 m. This often-overlooked effect of sedimentation raises the
-  flood levels upstream.
+  level; in 20 years 0.75 million m³ (11 % of the deposit) accumulates in the river upstream of the reservoir end, and
+  the bed 1 km upstream of the reservoir end rises by about 0.7 m. This often-overlooked effect of sedimentation raises
+  the flood levels upstream.
 
 ![Deposit thickness](figs/plan.png)
 
@@ -133,20 +136,21 @@ retained upstream of the dam (bulk deposit / bulk supply).
 
 | Case | Initial capacity | Capacity after 20 years | Capacity lost per year | Shoulder after 20 years (from the dam) | Trap efficiency (20 years) |
 |---|---|---|---|---|---|
-| Base (normal water level 130 m) | 7.5 million m³ | 3.0 million m³ (40 %) | 0.22 million m³ | 930 m | 0.80 |
-| Operating level 122 m | 3.8 million m³ | 0.26 million m³ (7 %) | 0.18 million m³ | 150 m | 0.68 |
+| Base (normal water level 130 m) | 7.5 million m³ | 3.0 million m³ (40 %) | 0.23 million m³ | 930 m | 0.80 |
+| Operating level 122 m | 3.8 million m³ | 0.24 million m³ (6 %) | 0.18 million m³ | 120 m | 0.68 |
 | Fines-rich inflow | 7.5 million m³ | 2.4 million m³ (33 %) | 0.25 million m³ | 1,830 m | 0.65 |
 
-- **Reservoir operated lower**: the shoulder forms at the flood level of the lowered reservoir (123.4-123.9 m), and the
-  delta advances 780 m closer to the dam. With half the capacity, the same sediment fills a larger share of it faster.
+- **Reservoir operated lower**: the shoulder forms at the flood level of the lowered reservoir (123.3-124.2 m), and the
+  delta advances about 800 m closer to the dam. With half the capacity, the same sediment fills a larger share of it
+  faster.
 - **Fines-rich inflow**: with the same solids but more silt, the capacity is lost faster (33 % left after 20 years; 40 %
-  in the base case). The gravel builds the delta top up above the normal water level, while the silt deposits in the deep
-  part of the reservoir, in the space that stores water. The delta is smaller (shoulder 1,830 m from the dam), its topset
-  slope is 0.0011 (equilibrium slope for 0.05 m³/s of gravel: 0.0013), the silt near the dam is 8.5-12.6 m thick, twice
-  the base case, and a larger share deposits parallel to the reservoir bottom (in line with the observation that a
-  fines-rich inflow deposits in parallel). The front slope, 1/11-1/33, is within the observed range. The deposit in the
-  river upstream of the reservoir is 0.08 million m³, a tenth of the base case; part of the silt passes the dam, and the
-  trap efficiency falls to 0.65.
+  in the base case). The gravel builds the delta top up above the normal water level, while the silt deposits in the
+  deep part of the reservoir, in the space that stores water. The delta is smaller (shoulder 1,830 m from the dam), its
+  topset slope is 0.0011 (equilibrium slope for 0.05 m³/s of gravel: 0.0013), the silt near the dam is 8.5-12.6 m thick,
+  twice the base case, and a larger share deposits parallel to the reservoir bottom (in line with the observation that a
+  fines-rich inflow deposits in parallel). The front slope is within the observed range (1/10-1/40) in 18 of the 20
+  years (1/4 and 1/9 in the other two). The deposit in the river upstream of the reservoir is 0.075 million m³, a tenth
+  of the base case; part of the silt passes the dam, and the trap efficiency falls to 0.65.
 
 ## Trap efficiency of the turbidity and settling theory
 
@@ -160,25 +164,32 @@ value for a flow that spreads uniformly over the reservoir).
 
 | Settling velocity | Computed trap efficiency | Theory 1 − exp(−w_f A/Q) |
 |---|---|---|
-| 0.1 mm/s | 0.23 | 0.26 |
-| 0.3 mm/s | 0.50 | 0.59 |
-| 0.8 mm/s | 0.79 | 0.91 |
+| 0.1 mm/s | 0.20 | 0.26 |
+| 0.3 mm/s | 0.46 | 0.59 |
+| 0.8 mm/s | 0.78 | 0.91 |
 
-The computed trap efficiency is 10-20 % below the theory (ratio 0.84-0.88). The flow in the reservoir is not uniform:
-the turbidity passes quickly along the valley axis where the flow concentrates (the theory, with the whole area acting
-alike, is the upper side).
+The computed trap efficiency is 15-24 % below the theory (ratio 0.76-0.85). Most of the difference is entrainment. In
+the shallow upstream part of the reservoir (1.5-3 km upstream of the dam, about 36 % of the reservoir area) the flow is
+fast and the bed shear exceeds the entrainment threshold of the mud (`susp_tausc`), so mud that has settled is picked up
+again. Applying the theory without this area gives 0.17, 0.43 and 0.78, and the computed values lie between the
+full-area theory and these values, or close to them. In a run with entrainment switched off (`susp_tausc` set to
+1 × 10⁹), the fraction of the turbidity reaching the reservoir that stays in it is 0.94-0.96 times the theory, so the
+non-uniform flow in the reservoir (the turbidity passing quickly where the flow concentrates) lowers it by only 4-6 %
+(with entrainment switched off, mud also settles on the bed of the river upstream of the reservoir, and 12-64 % of the
+inflow settles before it reaches the reservoir, so the comparison uses the amount that reaches the reservoir).
 
 ## Check of the grid spacing
 
 ![20 m and 10 m grids](figs/grid.png)
 
-Comparing the profile after 5 years with the computation on a 10 m grid, the deposited volume differs by 0.1 %, the capacity loss by 4.7 %
-(more on the 10 m grid), the shoulder position by 28 m (1.4 cells of the 20 m grid), the shoulder height by 0.02 m and
-the topset slope by 1 %. The 20 m grid is enough for the position, height and topset slope of the delta and for the loss
-of capacity. On both grids the front slope fluctuates between 1/2 and 1/8 from year to year (it changes with the years in
-which the slope exceeds the angle of repose and slumps; after 5 years both are 0.20). The front slope itself is set by
-the grid and the slumping, and the comparison "the front is steeper than observed" above should be read with this range
-in mind.
+Comparing the profile after 5 years with the computation on a 10 m grid, the deposited volume differs by 0.3 %, the
+capacity loss by 5.4 % (more on the 10 m grid), the shoulder position by 28 m (1.4 cells of the 20 m grid), the shoulder
+height by 0.28 m (within the year-to-year range of the shoulder height, 131.4-132.2 m) and the topset slope by 1 %. The
+20 m grid is enough for the position, height and topset slope of the delta and for the loss of capacity. On both grids
+the front slope fluctuates between 1/2 and 1/8 from year to year (it changes with the years in which the slope exceeds
+the angle of repose and slumps; 1/16 in the first year on the 20 m grid; after 5 years 0.19 and 0.20). The front slope
+itself is set by the grid and the slumping, and the comparison "the front is steeper than observed" above should be read
+with this range in mind.
 
 ## What it cannot do, and the limits of accuracy
 

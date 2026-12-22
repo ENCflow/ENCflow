@@ -274,9 +274,10 @@ python3 Fig.py      # draws Figures 1 and 2 in figs/ (English version: python3 F
 ```
 
 `Run_MPI.sh N` runs only `param.txt` with N ranks and compares `Log.txt` and `wq.csv` with the same serial reference under the
-same condition (ULP = 0, all columns). It does not call `Check_tracer.py`. This case is in neither the per-push CI
-(`ci.yml`) nor the nightly CI (`nightly.yml`). The reference is recreated with `./Run.sh -u` only after a person has checked the
-results (absolute rule 1 of CLAUDE.md).
+same condition (ULP = 0, all columns). It does not call `Check_tracer.py`.
+The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
+The reference is recreated with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of
+CLAUDE.md).
 
 | File | Contents |
 |---|---|

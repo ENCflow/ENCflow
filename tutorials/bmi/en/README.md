@@ -645,11 +645,20 @@ probe cell (i=147, j=104)
   peak stays at 6.8 to 6.9 m and only its time is delayed, 81 -> 102 ->
   123 min.
 - Halving the roughness makes the flow faster, and the Courant number
-  (Cn_max on screen) rises from 0.57 to 0.83 (the depth peak is 5.8 m at
-  57 min). Above 1, ENCflow stops with `Courant number exceeds 1.0` and
-  Python receives a `BmiError`. The BMI changes nothing about the stability
-  conditions: in experiments that lower the roughness, watch Cn_max and
-  reduce `dt` in `param.txt` if there is little margin.
+  (Cn_max on screen) rises from 0.57 to 0.83. Above 1, ENCflow stops with
+  `Courant number exceeds 1.0` and Python receives a `BmiError`. The BMI
+  changes nothing about the stability conditions: in experiments that lower
+  the roughness, watch Cn_max and reduce `dt` in `param.txt` if there is
+  little margin.
+- With half the roughness the depth peak is 5.8 m at 57 min, 1 m shallower
+  than with factor 1.0. The flow at this cell becomes supercritical (Froude
+  number 1.26) and runs fast and shallow (the unit discharge at the time of
+  the depth peak is 49 m²/s, more than the 36 m²/s with factor 1.0). The
+  depth near the boundary between supercritical and subcritical flow (a
+  hydraulic jump) is sensitive to how it is computed: with the advection
+  rule `f_advection_donor = 3`, a jump forms at the bend upstream, the flow
+  at this cell becomes subcritical, and the peak is 7.3 m
+  ([advection §4.4.5](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules)).
 - The roughness `set` is not included in the save files. In a restarted run,
   `set` it again if needed.
 

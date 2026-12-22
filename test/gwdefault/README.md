@@ -234,7 +234,6 @@ S_grnd は Log.txt の地下の貯留の領域平均で、構成 b は層 2、�
   `gwc_eps_h`・`gwc_nsubmax`・`fro_tf`・`fro_ct`)は、どちらの入力にも書かないので比べません。
 - 井戸揚水、層 2 の側方流動、管路層と層 2 の交換(`gwc_leak_layer = 2`)、マップでの指定(`fn_gw_ksv` など。マップを
   指定したスカラーには既定を置かない)の構成は含みません。
-- この検定は CI(ci.yml・nightly.yml)では回していません。
 
 ## 実行
 
@@ -249,6 +248,7 @@ reference との比較はしません。合否は `Run.sh` が項目 1・2 で�
 同じ判定をし、`Run.sh` が残した逐次の save(`save_<構成>_serial/`)とも比べます(既定のビルドでは違えば不合
 格。`make OPT=fast` のビルドでは、最適化の差で起こり得るので警告だけ。developer.md §172.2)。`Run_MPI.sh` は
 `save_<構成>/`・`result_<構成>/` を上書きします。Fig.py は `Run.sh` の `Screen.log` と結果を読みます。
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します(`Run_MPI.sh` は回しません)。
 
 | ファイル | 内容 |
 |---|---|

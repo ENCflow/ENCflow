@@ -111,9 +111,19 @@ module list_geomorph
                                      ! 崩れる(H_w > H_c に加えて)= 下の軟層の削り込みでキャップが張り出して
                                      ! 落ちる形。0 = 無効(既定)
     real :: rf_rc = 0.0              ! 自由面の高さを測る窓の半径 r_c (m)。0 = 隣接セル間の段差
-                                     ! (従来。Δx に依存)。正なら nint(r_c/Δx) セルの正方形窓内の最低点
-                                     ! との落差 H_w を自由面の高さとし、崖錐の安息角より急なエッジで
+                                     ! (Δx に依存)。正なら半径 r_c の窓で測った落差 H_w(測り方は
+                                     ! rf_iso)を自由面の高さとし、崖錐の安息角より急なエッジで
                                      ! H_w > H_c の超過分(そのエッジの安息角超過を上限)を移す
+    integer :: rf_iso = 2            ! 自由面の高さを斜面の向きによらず測る(§197)。2(既定)=
+                                     ! 窓版は半径 r_c の円板の中の最大の落差(円板の中のセルと、
+                                     ! 円の上の点を双一次補間で読む。§197.11・§197.12)、隣接版は
+                                     ! 限界高さをエッジの長さに比例(対角 H_c·√2)させる(平面の
+                                     ! 斜面の限界勾配が軸方向と対角方向で一致)。
+                                     ! 1 = 窓版は窓のセルへの落差に min(1, r_c/d)(d = セルまでの
+                                     ! 距離)を掛けた最大(凸の肩で r_c より遠いセルの換算が落差を
+                                     ! 大きく見積もり、対角方向で大きく出る)、隣接版は 2 と同じ。
+                                     ! 0 = 以前の版の既定(nint(r_c/Δx) セルの正方形の窓の最低点・
+                                     ! 隣接セルの段差。対角方向の斜面で自由面の高さが √2 倍に出る)
     integer :: rf_bedrock = 0        ! 基岩の崩落(0:無効, 1:有効。§48.7)。1 なら供給側(高い側)に
                                      ! sd <= 0 の基岩も許し、共有の供給量制限(sd による頭打ち)を
                                      ! 使わずに移す: 供給側は z を下げ(sd・崖錐は上から先に減る)、
@@ -556,7 +566,7 @@ subroutine list_geomorph_read(p, list)
   real :: berode_kb, berode_tausc, berode_m, berode_hcover, repose_phi, repose_relax
   integer :: f_rockfall
   real :: rf_hc, rf_phi, rf_relax, rf_ftalus, rf_hmin, rf_rc, rf_fface, rf_uc
-  integer :: rf_bedrock, rf_bank
+  integer :: rf_bedrock, rf_bank, rf_iso
   real :: rf_frac(1:nbmixmax)
   integer :: f_fixation
   real :: fix_tfix, fix_ctau, fix_dzreset, fix_cn, fix_tdec, fix_ctau_bank
@@ -646,7 +656,7 @@ subroutine list_geomorph_read(p, list)
                            f_berode, berode_kb, berode_tausc, berode_m, berode_hcover, &
                            f_repose, repose_phi, repose_relax, &
                            f_rockfall, rf_hc, rf_phi, rf_relax, rf_ftalus, rf_hmin, rf_rc, rf_fface, rf_uc, &
-                           rf_bedrock, rf_bank, rf_frac, &
+                           rf_bedrock, rf_bank, rf_iso, rf_frac, &
                            f_fixation, fix_tfix, fix_ctau, fix_dzreset, fix_cn, fix_tdec, fix_ctau_bank, &
                            f_suspend, f_esform, susp_d50, susp_wf, susp_tausc, &
                            susp_beta, susp_esa, susp_secflow, susp_ck, susp_cmax, f_bedfines, fines_la, fines_frac0, &
@@ -725,6 +735,7 @@ subroutine list_geomorph_read(p, list)
   rf_uc = list%rf_uc
   rf_bedrock = list%rf_bedrock
   rf_bank = list%rf_bank
+  rf_iso = list%rf_iso
   rf_frac = list%rf_frac
   f_fixation = list%f_fixation
   fix_tfix = list%fix_tfix
@@ -922,6 +933,7 @@ subroutine list_geomorph_read(p, list)
   list%rf_uc = rf_uc
   list%rf_bedrock = rf_bedrock
   list%rf_bank = rf_bank
+  list%rf_iso = rf_iso
   list%rf_frac = rf_frac
   list%f_fixation = f_fixation
   list%fix_tfix = fix_tfix

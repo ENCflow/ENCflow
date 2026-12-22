@@ -6,7 +6,8 @@
 
 配置図は入力(param.txt・param_rg.txt・data_gwseep/z.txt)から描く。結果図は ./Run.sh の結果
 (result/wq.csv・result_rg/wq.csv・result/C0002.txt・H0002.txt・result_rg/C9998.txt・H9998.txt)を読み、
-検定(Check_gwseep.py)と同じ量(最後の行の閉合・総質量・不動化)と、判定しない濃度の分布を描く。
+検定(Check_gwseep.py)と同じ量(最後の行の閉合・総質量・不動化と、R = 1 の地表の濃度)と、判定しない
+R = 1e12 の濃度の分布を描く。
 """
 import os
 import re
@@ -18,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'Scripts'))
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 
 def read_param(path):
@@ -39,7 +41,8 @@ Z = np.loadtxt(os.path.join(HERE, 'data_gwseep', 'z.txt'))       # (ny, nx)、1 
 NY, NX = Z.shape
 SLOPE = (Z[0, 0] - Z[0, -1]) / ((NX - 1) * DX)
 M0 = C0 * H0 * NX * NY * DX * DY          # 初期の総質量 (g)
-TOL = 1.0e-6                              # Check_gwseep.py の相対許容
+TOL = 1.0e-6                              # Check_gwseep.py の相対許容(判定 2・3)
+CTOL = 1.0e-5                             # Check_gwseep.py の濃度の相対許容(判定 4)
 
 
 def read_wq(sub):
@@ -183,23 +186,21 @@ def result():
     F.grid(a)
 
     # (b) 累積の移動量(R = 1 と R = 1e12)
-    b.axhline(M0, color=F.THEORY, lw=1.0, ls=(0, (4, 2)))
     b.plot(t, w['to_gw_g'], color=F.SERIES[0], lw=1.4, marker='o', ms=4, label=T('浸透 to_gw(R = 1)', 'infiltration to_gw (R = 1)'))
     b.plot(t, w['seep_g'], color=F.SERIES[1], lw=1.4, marker='o', ms=4, label=T('湧出 seep(R = 1)', 'seepage seep (R = 1)'))
     b.plot(tr, r['to_gw_g'], color=F.SERIES[2], lw=1.4, marker='o', ms=4, label=T('浸透 to_gw(R = 1e12)', 'infiltration to_gw (R = 1e12)'))
     b.plot(tr, r['seep_g'], color=F.SERIES[3], lw=1.4, marker='o', ms=4, label=T('湧出 seep(R = 1e12)', 'seepage seep (R = 1e12)'))
     b.plot(tr, r['mass_gw_g'], color=F.THEORY, lw=0, marker='x', ms=7, label=T('地下 mass_gw(R = 1e12)', 'groundwater mass_gw (R = 1e12)'))
-    F.note(b, 2, M0 + 120, T('初期の総質量 %.0f g' % M0, 'initial total %.0f g' % M0), ha='left', va='bottom')
-    F.note(b, 89, w['to_gw_g'][-1] + 150, T('90 分で初期の %.2f 倍' % (w['to_gw_g'][-1] / M0),
-                                            '%.2f × initial at 90 min' % (w['to_gw_g'][-1] / M0)),
+    F.note(b, 89, w['to_gw_g'][-1] + 25, T('90 分で初期の総質量の %.0f %%' % (100 * w['to_gw_g'][-1] / M0),
+                                           '%.0f %% of the initial total at 90 min' % (100 * w['to_gw_g'][-1] / M0)),
            ha='right', va='bottom')
     b.set_xlim(-2, 92)
-    b.set_ylim(-150, 4900)
+    b.set_ylim(-30, 1000)
     b.set_xticks(range(0, 91, 15))
     b.set_xlabel(T('時刻 (分)', 'time (min)'))
     b.set_ylabel(T('累積の質量 (g)', 'cumulative mass (g)'))
     b.set_title(T('(b) 累積の移動量(R = 1e12 は 30 分まで)', '(b) Cumulative transfers (R = 1e12 runs for 30 min)'))
-    b.legend(loc='lower right')
+    b.legend(loc='center right')
     F.grid(b)
 
     # (c) 判定の量(相対。印字の桁で 0 のものは床に置く)
@@ -230,22 +231,24 @@ def result():
     c.legend(loc='upper left', fontsize=7.5)
     F.grid(c, axis='y')
 
-    # (d)(e) 濃度(湛水した下流の端を拡大。判定しない)
+    # (d) 判定 4 の地表の濃度(R = 1。色の幅は許容)、(e) R = 1e12 の濃度(判定しない)。
+    # どちらも湛水した下流の端を拡大
     x0 = 33.0
-    for ax, sub_, name, vmin, vmax, ticks, title in (
-            (d, 'result', 'C0002', 99.990, 100.000, [99.990, 99.995, 100.000],
-             T('(d) C、R = 1\n(%.0f 分)' % (P['TT'] / 60), '(d) C, R = 1\n(%.0f min)' % (P['TT'] / 60))),
-            (e, 'result_rg', 'C9998', 60.0, 80.0, [60, 70, 80],
+    dc = CTOL * C0
+    div = LinearSegmentedColormap.from_list('div', [F.SERIES[0], '#d9d9d9', F.SERIES[1]])   # 中央(100)が灰
+    for ax, sub_, name, vmin, vmax, ticks, fmt, cmap, title in (
+            (d, 'result', 'C0002', C0 - dc, C0 + dc, [C0 - dc, C0, C0 + dc], '%.3f', div,
+             T('(d) C、R = 1\n(%.0f 分。判定 4)' % (P['TT'] / 60), '(d) C, R = 1\n(%.0f min; item 4)' % (P['TT'] / 60))),
+            (e, 'result_rg', 'C9998', 0.0, 100.0, [0, 50, 100], '%.0f', 'viridis',
              T('(e) C、R = 1e12\n(%.0f 分)' % (PR['TT'] / 60), '(e) C, R = 1e12\n(%.0f min)' % (PR['TT'] / 60)))):
         cc = np.loadtxt(os.path.join(HERE, sub_, name + '.txt'))
         hh = np.loadtxt(os.path.join(HERE, sub_, name.replace('C', 'H') + '.txt'))
-        wet = hh > 0
-        im = ax.imshow(np.where(wet, cc, np.nan), extent=[0, NX * DX, 0, NY * DY], origin='upper', cmap='viridis',
+        wet = hh > 1e-3                        # 判定 4 と同じ: 水深が dd(1 mm)以下のセルは C = 0 と出力される
+        im = ax.imshow(np.where(wet, cc, np.nan), extent=[0, NX * DX, 0, NY * DY], origin='upper', cmap=cmap,
                        vmin=vmin, vmax=vmax, interpolation='nearest')
         ax.plot([x0, NX * DX, NX * DX, x0], [0, 0, NY * DY, NY * DY], color=F.WALL, lw=2.0, zorder=6)
         cb = fig.colorbar(im, ax=ax, shrink=0.9, pad=0.08, ticks=ticks)
-        if vmax > 99:
-            cb.ax.set_yticklabels(['%.3f' % v for v in ticks])
+        cb.ax.set_yticklabels([fmt % v for v in ticks])
         cb.set_label('C (mg/L)')
         ax.set_xlim(x0, NX * DX)
         ax.set_ylim(0, NY * DY)
@@ -254,8 +257,8 @@ def result():
         ax.set_yticks([0, 10, 20])
         ax.set_xlabel('x (m)')
         ax.set_title(title, fontsize=9)
-        F.note(ax, 0.0, -0.17, T('湿ったセル %d:\n%.4f〜%.4f' % (wet.sum(), cc[wet].min(), cc[wet].max()),
-                                 '%d wet cells:\n%.4f–%.4f' % (wet.sum(), cc[wet].min(), cc[wet].max())),
+        F.note(ax, 0.0, -0.17, T('水深 1 mm 超のセル %d:\n%.4f〜%.4f' % (wet.sum(), cc[wet].min(), cc[wet].max()),
+                                 '%d cells deeper than 1 mm:\n%.4f–%.4f' % (wet.sum(), cc[wet].min(), cc[wet].max())),
                ha='left', va='top', fontsize=7.5, transform=ax.transAxes)
     d.set_ylabel('y (m)')
     F.save(fig, 'gwseep.webp')

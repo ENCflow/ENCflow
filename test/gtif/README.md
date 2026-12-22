@@ -93,10 +93,10 @@ n_{\mathrm{tile}} = \left\lceil \frac{N_x}{T_w} \right\rceil \left\lceil \frac{N
 v_i = \left(v_{i-1} + d_i\right) \bmod 2^{b}
 ```
 
-で戻します。QGIS の高圧縮は f32 にも予測子 2 を使い、32 ビットの語を整数として差分します。予測子 3(浮動小数点)は、
+で戻します。QGIS の高圧縮は f32 にも予測子 2 を使い、32 ビットの語を整数として差分します。予測子 3(浮動小数点)[^tiffnote3]は、
 行の値をバイトの桁ごとに並べ替えてからバイトの差分をとったもので、差分を戻してから並べ替えを戻します。
 
-**位置情報。** 位置は GeoTIFF のタグで持ちます。ModelTiepoint が左上の隅の座標 $`(X_0, Y_0)`$、ModelPixelScale が
+**位置情報。** 位置は GeoTIFF のタグで持ちます[^geotiff11]。ModelTiepoint が左上の隅の座標 $`(X_0, Y_0)`$、ModelPixelScale が
 格子幅 $`(s_x, s_y)`$、GeoKey が座標系(投影なら ProjectedCSType、経緯度なら GeographicType の EPSG コード)です。
 画素が面を表す(PixelIsArea)とき、セル $`(i, j)`$ の中心は次の位置です($`i`$ は西から、$`j`$ は北から数える)。
 
@@ -226,8 +226,9 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 
 合否は `test_gtif_reader` が判定し、`Run.sh` の終了コードになります(reference との比較はしません)。ビルドは
 `../../make.inc` の設定(コンパイラ・`PREC`)に従い、src の `libencflow.a` をリンクします(なければ src を先にビルドする)。
-CI では回しません。資産と期待値はリポジトリにあるので、`make_testdata.sh` は組み合わせを増やすときだけ使います
-(gdal_translate と python3 + tifffile が要り、data_gtif/ と expected/ を作り直す)。
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します。
+資産と期待値はリポジトリにあるので、`make_testdata.sh` は組み合わせを増やすときだけ使います(gdal_translate と
+python3 + tifffile が要り、data_gtif/ と expected/ を作り直す)。
 
 | ファイル | 内容 |
 |---|---|
@@ -251,3 +252,5 @@ CI では回しません。資産と期待値はリポジトリにあるので�
 
 [^tiff6]: Adobe Developers Association (1992): TIFF Revision 6.0, Final — June 3, 1992. Adobe Systems Incorporated.(初版の発行は Aldus Corporation)
 [^rfc1951]: Deutsch, L. P. (1996): DEFLATE Compressed Data Format Specification version 1.3. RFC 1951. doi:10.17487/RFC1951.
+[^tiffnote3]: Adobe Systems Incorporated (2005): Adobe Photoshop TIFF Technical Note 3, April 8, 2005.(浮動小数点の画素と予測子 3)
+[^geotiff11]: Devys, E., Habermann, T., Heazel, C., Lott, R. and Rouault, E. (eds.) (2019): OGC GeoTIFF Standard, version 1.1. OGC 19-008r4. Open Geospatial Consortium.(GeoTIFF のタグと GeoKey)

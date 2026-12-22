@@ -192,8 +192,18 @@ retained water and adds (5) ($`S > 0`$ only for the dry layer).
 
 **Configuration 2 (`fslide`) and configuration 3 (`fsdiag`).** Configuration 2 checks (1) with the tolerance raised to
 $`10^{-8}`$, (2), a failed cell on the slope (4), and the hazard outputs (5). Configuration 3 checks that nothing is
-fluidised (1) and that the hazard is detected (2) ($`N`$ is the number of evaluated cells and of sentinel −1 cells; the
-minimum of Fs9999 is taken over evaluated cells).
+fluidised (1), that the hazard is detected (2), and that Fs9999 agrees with the formula's value at the end time of 400 s,
+$`F_s(400\ \mathrm{s})`$ = 0.943069 (3) ($`N`$ is the number of evaluated cells and of sentinel −1 cells; the minimum of
+Fs9999 is taken over evaluated cells). (3) is checked on the slope columns $`i \le 29`$ and on the column $`i = 30`$, whose
+downstream neighbour is flat so that $`\tan\theta = 0.2`$ (twice the formula's value). Nothing is fluidised, so Fs keeps
+falling with the rain and the period minimum is the value at the end time. Fs9999 is a text output (4 decimals), so the
+tolerance is half the last printed digit.
+
+```math
+\text{(3)}\ \max_{i \le 29} \left\lvert F_s^{9999} - F_s(400\ \mathrm{s}) \right\rvert \le 5\times 10^{-5},
+\qquad
+\max_{i = 30} \left\lvert F_s^{9999} - 2F_s(400\ \mathrm{s}) \right\rvert \le 5\times 10^{-5}
+```
 
 ```math
 \text{(4)}\ \min_{i \le 29} s_d < 10^{-12},
@@ -251,7 +261,7 @@ depth $`h + h_s`$ of configuration 1 at 10 s. (c) Terrain change averaged over t
 |---|---|---|---|---|
 | 1 | 1.1e-13 | 3.4e-14 | Σh + Σhg = 52.800000 (residual −7.1e-15 m³) | failure area min dz −0.977 m, outside max dz 0.305 m |
 | 2 | 2.5e-13 | 1.5e-14 | — | slope min sd = 0, min Fs9999 0.459, min(D9999 − H9999) = 0 |
-| 3 | dz, sd − sd₀ and hs all 0 | — | — | 600 cells evaluated, min Fs9999 0.943, 600 sentinel cells |
+| 3 | dz, sd − sd₀ and hs all 0 | — | — | 600 cells evaluated, min Fs9999 0.943, 600 sentinel cells, difference from the formula 3.1e-5 and 3.7e-5 (tolerance 5e-5) |
 | 4 saturated | 8.5e-14 | 3.2e-14 | residual 9.1e-13 m³ (initial subsurface storage 1200 m³, S = 0) | −0.974 m, 0.315 m, w_r Σdz −16.9 m³ |
 | 4 dry | 1.3e-12 | 1.1e-13 | residual 2.7e-12 m³ (S = 0.0855 m³) | −0.825 m, 0.544 m, w_r Σdz −18.3 m³ |
 
@@ -275,7 +285,8 @@ Fs9999 of configuration 2 is evaluated in 766 cells, with a minimum of 0.4585 an
 gives 1160 cell-fluidisations in total and 5934 cell-evaluations not judged under a dense mixture. At 400 s, 42 cells
 have sd = 0, 40 in the columns at x = 2.5 m and 11.5 m and 2 at x = 21.5 m, and the soil on the other slope cells is
 0.005–0.815 m thick. The maxima of D9999, H9999 and F9999 are 0.3415 m, 0.1133 m and 0.2226 m³/s² (not judged). Fs9999 of configuration 3 is
-0.9431 in 580 cells (the screen minimum 0.94307 equals the formula's 0.94307) and 1.8861 in the 20 cells at x = 29.5 m.
+0.9431 in 580 cells (the formula gives 0.943069; the screen minimum is 0.94307) and 1.8861 in the 20 cells at x = 29.5 m (twice
+the formula's value, 1.886138).
 
 **Time course of configuration 2 (a computation not in Run.sh).** Running with `dt_file` of `param_fs.txt` set to 1 gives
 frames of Fs, Sd, H and Hs every second (the final state is byte-identical to `save_fs/state.dat` of Run.sh). The values

@@ -32,6 +32,7 @@ in [Water-quality models](wq_models.md).
 - [Sanitary risk of sewer surcharge (with the conduit continuum layer)](#sanitary-risk-of-sewer-surcharge-with-the-conduit-continuum-layer)
 - [Output and monitoring](#output-and-monitoring)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 ```
 &list_wq
@@ -179,7 +180,9 @@ rides on liquid rain only. Snowfall carries none, and snowmelt is clean
 water ([snowpack and snowmelt](forcing.md#snowpack-and-snowmelt-list_snow)).
 The substance of rain intercepted by the canopy
 ([rainfall interception](forcing.md#rainfall-interception-list_intercept))
-leaves the system with the water and is not counted as a ledger input either.
+leaves the system with the water and is not counted as a ledger input either. Like the rain water, the substance
+of the rain reaches the surface before the infiltration, so rain soaking into the ground carries
+the substance at the concentration of the rain ([Changes that altered results](wq_models.md#11-changes-that-altered-results-for-comparing-with-earlier-versions)).
 
 ### Concentration of water entering from boundaries and the sea
 
@@ -528,13 +531,13 @@ No extra setting is needed — enabling
 both water quality and lateral flow activates it. This closes the
 "infiltration → groundwater flow → seepage into rivers" pathway, so
 the dry-weather river quality dominated by baseflow can be handled in
-one run.
+one run. The infiltration carries its substance before the lateral
+groundwater flow, so the subsurface concentration that the lateral flow
+and the seepage carry includes both the water that soaked in during the
+step and its substance.
 
 - Only the dissolved treatment (`f_wq_infil=1`) is transported. Decay
   (wq_thalf / wq_k20) acts on the subsurface pool as well.
-- Substance entering by infiltration joins the subsurface pool after the
-  lateral flow and pumping of the same step (a lag of one step; a bias of
-  the order of 1e-4 relative in test/gwseep and test/wqstruct).
 
 ### Retardation factor wq_rg
 
@@ -600,9 +603,9 @@ not provide the groundwater component separately. The budget of the whole system
 [checking the budget](#checking-the-budget).
 
 Worked example: [test/gwseep](../../../test/gwseep/en/README.md) (a closed sloping
-domain cycling infiltration → lateral groundwater flow → seepage →
-re-infiltration, with built-in checks of the ledger closure and the
-immobilization at wq_rg=1e12).
+domain with the path infiltration → lateral groundwater flow → seepage,
+with built-in checks of the ledger closure and the immobilization at
+wq_rg=1e12).
 
 **Outputs for this section**: the [field](#fields) `Cg0001...` (g/m²; written with Hg by
 `f_out_hg = 1`) and `to_gw_g`, `seep_g` and `mass_gw_g` of the [ledger](#ledger).
@@ -1041,6 +1044,39 @@ Points to note:
 - Combined with groundwater, infiltration entrainment and the
   subsurface pool can be tracked
   ([the groundwater chapter](gwflow.md)).
+
+## What it cannot do, and the limits of accuracy
+
+Details for each function are in the "what it cannot do" lists of the sections
+([horizontal mixing](#horizontal-mixing-wq_diff),
+[concentration by evaporation](#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis),
+[transfer by structures](#transfer-by-structures-and-withdrawals)) and of
+[sewer surcharge](#sanitary-risk-of-sewer-surcharge-with-the-conduit-continuum-layer). Those that concern the whole chapter
+are the following.
+
+- **One run handles one substance**: reactions between substances (BOD and dissolved oxygen, nitrification and so on) and
+  changes of chemical species are not represented. For several substances, run one computation per substance.
+- **Uniform over the depth, and the concentration does not act on the flow**: the water is taken as fully mixed over the
+  depth, and stratification, the sinking of dense water and density currents are not represented (sea water and fresh
+  water separated by density are handled by the [fresh-salt two-layer model](salt.md)).
+- **There is numerical diffusion**: numerical diffusion remains with the default transport (MUSCL per link), and the
+  arrival time of a concentration front and the peak concentration depend on the cell size (totals and integrals are not
+  affected; [explanation](wq_models.md#1-state-variables-and-transport) §1). A small mixing coefficient wq_diff is buried
+  in the numerical diffusion.
+- **The decay coefficient is constant**: the first-order decay coefficient is a constant value at 20 °C, and changes with
+  water temperature or sunlight (including a temperature correction) are not represented
+  ([explanation](wq_models.md#2-first-order-decay) §2).
+- **The pools are fully mixed**: dams and lakes, retention ponds, the tanks of paddy-field storage and the subsurface pool
+  (one soil layer) are each a single fully mixed pool, and there is no settling inside dams and lakes
+  ([reservoirs and retention ponds](#reservoirs-and-retention-ponds)). Transfers by structures are instantaneous, without
+  travel time or mixing in the pipes. Transport and dilution inside sewer pipes are not computed either.
+- **Water entering from boundaries is clean by default**: water that enters from the sea, through a long-wave radiation
+  edge or from an internal source has concentration 0 (a concentration can be given with `wq_sea_conc` for the sea,
+  `wq_in_conc` for segment inflow and `wq_stage_conc` for prescribed water level cells).
+- **What has been verified**: the tests check the closure of the ledger (damwq, wqbound, wqstruct, gwseep, sewer_wq,
+  paddy), the exact solution of first-order decay (paddy), Kd two-phase partitioning (kdpart), the growth of the variance
+  by mixing as 2·D·t and precipitation and dissolution (wqsalt), and the theoretical value of numerical diffusion (tracer).
+  No test or example compares with measured water quality.
 
 ## References
 

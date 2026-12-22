@@ -12,7 +12,7 @@ with the same factor and transport formula from the depth and velocity of the ou
 items "Resistance partitioning on steep gravel beds" and "Effective shear stress" of
 [Sediment transport, hillslope and long-term processes](../../../docs/en/users_guide/sediment.md).
 
-In the 7 configurations that carry bed load, the steady rate / capacity is 0.9988–0.9999 (tolerance ±0.5 %). The factor is
+In the 7 configurations that carry bed load, the steady rate / capacity is 0.9993–1.0004 (tolerance ±0.5 %). The factor is
 $`\varphi`$ = 0.880, 0.707 and 0.216 at $`h/D_{84}`$ = 8.65, 4.33 and 1.00, and the effective-shear factor is 0.351. The
 configuration in which $`\varphi\tau_*`$ falls below the critical value ($`h/D_{84}`$ = 0.25) carries no bed load. The
 configuration without partitioning is bit-identical to the reference.
@@ -211,7 +211,7 @@ output of the 1500-s run).
 **2. The steady rate equals the capacity of the formula** (the same 8 configurations). $`h_{\mathrm{out}}`$ and
 $`V_{\mathrm{out}}`$ are the values of the outlet cell (500, 4) in the last output of the 3000-s run; $`\varphi`$ applies only
 to the `f_taupart = 1` configurations and $`f_e`$ only to the `f_taupart = 2` configurations, and both are 1 elsewhere. The
-$`g`$ in $`\sqrt{s g d^3}`$ is 9.81, and the $`g`$ in the formula of $`f_e`$ is 9.8.
+$`g`$ in $`\sqrt{s g d^3}`$ and in the formula of $`f_e`$ is 9.8, the default of the executable.
 
 ```math
 \tau_{*,\mathrm{out}} = \frac{n^2 V_{\mathrm{out}}^2}{s\,d\,h_{\mathrm{out}}^{1/3}}\,(1 + S^2)^{7/6},
@@ -249,21 +249,19 @@ along the channel. Grey is the tolerance of item 1 (window, 1500 s).
 
 | Configuration | $`\bar h/h_n`$ | $`\bar V\bar h/q`$ | $`h_{\mathrm{out}}`$ (m) | $`\varphi\tau_{*,\mathrm{out}}`$ | Factor | $`q_{\mathrm{run}}`$ (m³/s) | $`q_{\mathrm f}`$ (m³/s) | Item 2 ratio |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| off | 1.0002 | 0.9976 | 0.1902 | 0.5798 | 1 | 0.019476 | 0.019487 | 0.9994 |
-| d044 | 1.0005 | 0.9981 | 0.1905 | 0.4074 | 0.7070 | 0.010130 | 0.010137 | 0.9993 |
-| d19 | 1.0012 | 0.9994 | 0.1906 | 0.1244 | 0.2158 | 0.000656 | 0.000656 | 0.9999 |
+| off | 1.0002 | 0.9976 | 0.1902 | 0.5798 | 1 | 0.019476 | 0.019477 | 0.9999 |
+| d044 | 1.0005 | 0.9981 | 0.1905 | 0.4074 | 0.7070 | 0.010130 | 0.010132 | 0.9998 |
+| d19 | 1.0012 | 0.9994 | 0.1906 | 0.1244 | 0.2158 | 0.000656 | 0.000656 | 1.0004 |
 | d76 | 1.0018 | 1.0001 | 0.1907 | 0.0241 | 0.0419 | 0 | 0 | no bed load |
-| d0 | 1.0002 | 0.9976 | 0.1903 | 0.5087 | 0.8802 | 0.015345 | 0.015363 | 0.9988 |
-| d19_mpm | 1.0012 | 0.9994 | 0.1907 | 0.1244 | 0.2159 | 0.000653 | 0.000653 | 0.9999 |
-| te | 1.0007 | 0.9985 | 0.1906 | 0.5760 | 0.3514 | 0.006766 | 0.006769 | 0.9995 |
-| te_cap | 1.0012 | 0.9995 | 0.1906 | 0.0721 | 1 | 0.001529 | 0.001530 | 0.9993 |
+| d0 | 1.0002 | 0.9976 | 0.1903 | 0.5087 | 0.8802 | 0.015345 | 0.015356 | 0.9993 |
+| d19_mpm | 1.0012 | 0.9994 | 0.1907 | 0.1244 | 0.2159 | 0.000653 | 0.000653 | 1.0004 |
+| te | 1.0007 | 0.9985 | 0.1906 | 0.5760 | 0.3514 | 0.006766 | 0.006765 | 1.0000 |
+| te_cap | 1.0012 | 0.9995 | 0.1906 | 0.0721 | 1 | 0.001529 | 0.001530 | 0.9998 |
 
 The factor column is $`\varphi f_e`$. Item 3 passes with `result/Log.txt` byte-identical, and item 4 passes with all 3
 configurations stopping with their messages.
 
-- The item-2 ratio is 0.9988–0.9999; the largest deviation is −0.12 % in d0 (a quarter of the tolerance). The
-  $`\sqrt{s g d^3}`$ of the judged formula uses $`g`$ = 9.81, which differs from the $`g`$ of the executable (default 9.8), so
-  this difference alone makes the ratio 0.05 % smaller.
+- The item-2 ratio is 0.9993–1.0004; the largest deviation is −0.07 % in d0, followed by +0.04 % in d19 and d19_mpm.
 - Relative to the capacity of the formula without the factor, the ledger rate is 0.79 times in d0, 0.53 times in d044,
   0.35 times in te, and 0.034 times in d19 (0.053 times in d19_mpm with the MPM formula).
 - Because of the start-up, the mean ledger rate over 0–1500 s is 0.6 % above the steady rate in off. The ledger of d76 is

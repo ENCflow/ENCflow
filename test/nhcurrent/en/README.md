@@ -681,11 +681,12 @@ python3 Fig.py      # draws Figures 1 to 4 into figs/ (English labels: python3 F
 ```
 
 The reference is rebuilt with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of
-CLAUDE.md). This case is not run in CI. Figure 2 is drawn only from the run of `Run.sh` (`result/`), and Figure 3 from
-the 7 configurations of `Run_theory.sh` with Δt = 0.02 s (Figure 3 is not drawn unless all 7 are present). Figure 4 is
-drawn from the 4 time-centered configurations and the 4 non-hydrostatic configurations on the following and opposing
-currents without the time centering (`result/`, `result_dt/`, `result_c/`, `result_c_dt/`; it is not drawn unless all
-8 are present).
+CLAUDE.md).
+The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
+Figure 2 is drawn only from the run of `Run.sh` (`result/`), and Figure 3 from the 7 configurations of `Run_theory.sh`
+with Δt = 0.02 s (Figure 3 is not drawn unless all 7 are present). Figure 4 is drawn from the 4 time-centered
+configurations and the 4 non-hydrostatic configurations on the following and opposing currents without the time
+centering (`result/`, `result_dt/`, `result_c/`, `result_c_dt/`; it is not drawn unless all 8 are present).
 
 | File | Contents |
 |---|---|

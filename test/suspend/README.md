@@ -276,7 +276,8 @@ python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py 
 
 合否は `Check_suspend.py` が判定します(reference との比較はしません)。`Run.sh` は構成 1・2 をどちらも `save/` に
 書き、構成 1 を `save_serial/` に複製します。`Run_MPI.sh` は `save/` を構成 1 の MPI の結果で上書きするので、
-`Fig.py` は `Run.sh` の直後に回します。このケースは CI では回しません。
+`Fig.py` は `Run.sh` の直後に回します。
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します(`Run_MPI.sh` は回しません)。
 
 | ファイル | 内容 |
 |---|---|

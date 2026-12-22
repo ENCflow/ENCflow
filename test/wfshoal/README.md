@@ -234,9 +234,10 @@ $`H_{m0}^{\mathrm{ode}}`$ との差が沖の波高の 2 % 未満。台帳の残�
 \max_t\frac{\lvert I_{\mathrm{un}}\rvert}{\mathrm{in}} < 10^{-9}
 ```
 
-**7. 再開**(`Check_wfshoal.py rt` と `Run.sh`)。rt2 の台帳に行が 1 つ以上あり、各行の時刻が通し計算 unst にあり、in・out・absorbed・breaking・limit・
-storage・storage0 の相対差の最大(通し計算の値が 0 でない列)が 1e-12 未満。`save_rt/` の `wavefield.dat`・`state.dat` と `result_rt2/Wh9998.bil` が、
-通し計算の `save_all/`・`result_unst/` とバイト単位で一致する。
+**7. 再開**(`Check_wfshoal.py rt` と `Run.sh`)。rt2 の台帳に行が 1 つ以上あり、各行の時刻が通し計算 unst にあり、累積の台帳の全列
+(in・out・absorbed・breaking・friction・limit・dry・trunc)と storage・storage0 の相対差の最大(通し計算の値が 0 でない所)が 1e-12 未満で、
+通し計算の値が 0 の所は rt2 も 0。`save_rt/` の `wavefield.dat`・`state.dat` と `result_rt2/Wh9998.bil` が、通し計算の `save_all/`・
+`result_unst/` とバイト単位で一致する。
 
 **8. 流れへの不作用**(`Run.sh`)。nowf の `Log.txt` が基本の `Log.txt` とバイト単位で一致する。
 
@@ -280,7 +281,7 @@ storage・storage0 の相対差の最大(通し計算の値が 0 でない列)�
 | 5 | brk・brkjb | 上限に掛かるセル | 3(i = 107〜109)・2(i = 108・109) | 判定しない |
 | 6 | unst | 60 s の前線と群速度の到達距離 | 434.2 m と 435.0 m(差 0.8 m) | < 20 m |
 | 6 | unst | 900 s の準定常の解との差 / 累積の台帳の残差 | 0 / 3.95e-14 | < 1e-5 / < 1e-9 |
-| 7 | rt2 | 台帳の 14 行(120〜900 s)の差 / 3 ファイル | 0 / バイト一致 | < 1e-12 / 一致 |
+| 7 | rt2 | 台帳の 14 行(120〜900 s)の差 / 全行 0 の列 / 3 ファイル | 0 / out・friction・dry・trunc・storage0 が 0 のまま / バイト一致 | < 1e-12 / 0 / 一致 |
 | 8 | nowf | `Log.txt` | バイト一致 | 一致 |
 | 9 | bad | 停止と理由の表示 | 停止 | — |
 
@@ -310,6 +311,8 @@ storage・storage0 の相対差の最大(通し計算の値が 0 でない列)�
   砕波のモデル(Baldock と Janssen & Battjes の違い、γ・α の値)の精度はこの検定では評価しません。
 - 格子は Δx = 10 m の 1 通りです。細かい刻みのエネルギー式との差(1 次風上の誤差、約 1 %)の格子による収束は確かめていません。
 - 前線の到達は t = 60 s の 1 時刻だけを判定します。沖の波の方向分布(方向分散 20°・15° の cos^s 分布)は、理論との比較をしていません。
+- 再開の構成(unst)には流出・底面摩擦・乾燥・切り捨てがなく、台帳の out・friction・dry・trunc の列は再開の後も 0 のままであることだけを
+  確かめます。これらの列が値を持つときの保存 → 再開は確かめていません。
 - 位相平均・代表周期 1 個のモデルなので、回折・反射・周波数の広がり・風による発達は表しません。
 - この検定では波浪場は流れに作用しません。流れへの作用は [test/wfcurrent](../wfcurrent/README.md)、流れによる波の変化は
   [test/wfdoppler](../wfdoppler/README.md)、土砂への作用は [test/wfsed](../wfsed/README.md)、遡上域は [test/wfswash](../wfswash/README.md) で確かめます。

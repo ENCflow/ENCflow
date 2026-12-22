@@ -34,6 +34,7 @@ The equations and the basis of the defaults are on these explanation pages.
 - [Output and monitoring](#output-and-monitoring)
 - [Format examples](#format-examples)
 - [Relation to verification](#relation-to-verification)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 ![ENC grid and adaptive Runge-Kutta](../../figs/swflow_enc_en.svg)
 
@@ -227,7 +228,7 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 /
 ```
 
-**Practical points** (details in [§8 of the explanation](nonhydrostatic.md#8-range-of-validity-and-practical-points))
+**Practical points** (details in [§8 of the explanation](nonhydrostatic.md#8-range-of-validity-and-practical-points); what it cannot do and the limits of accuracy in [a subsection of §8](nonhydrostatic.md#what-the-correction-cannot-do-and-limits-of-accuracy))
 
 - **Grid spacing at most half the depth** (Δx ≲ H/2; the verification used H/4–H/8). On a coarser grid the correction
   is buried in the numerical dispersion of the grid and meaningless. The cost is set by this resolution requirement
@@ -373,6 +374,49 @@ Annotated list of all parameters (with the defaults spelled out):
 Many of these switches change the computed results. The regression
 tests (reference in [test/](../../../test/README.en.md)) were created with the defaults, so compare
 results obtained with modified settings against your own baseline.
+
+## What it cannot do, and the limits of accuracy
+
+The assumptions of the equations and the limits of each term are in the explanation pages (in the shallow-water primer,
+[the limits of the hydrostatic approximation](shallow_water.md#hydrostatic);
+[the limits of the 8-neighbourhood](connectivity.md#5-the-flip-side-of-the-8-neighbourhood-and-its-limits);
+[the limits of the rules for one-cell-wide channels](advection_donor.md#7-usage-and-limits);
+[the limits of the passage-width adjustment](passage_width.md#7-limits-and-known-biases-of-the-adjustment)). Those that
+concern the whole chapter are the following.
+
+- **Nothing outside the hydrostatic and depth-averaged assumptions is represented**: the dispersion of waves shorter than
+  20 times the depth, the inside of hydraulic jumps and breaking waves, the vertical profile of the velocity and the
+  secondary flow in bends do not appear in the equations ([primer §10](shallow_water.md#hydrostatic)). For waves whose
+  essence is dispersion there is the research-grade [non-hydrostatic correction](nonhydrostatic.md).
+- **Friction is the Manning law only**: bed friction applies the Manning law of uniform flow also to unsteady flow and to
+  sheet flow a few mm deep ([ENC grid §5](encgrid.md#5-terms-of-the-momentum-equation)). The laminar resistance of sheet
+  flow is not represented, and the roughness coefficient is a value set by matching observations or experiments.
+- **Thin water does not flow**: edges where the depth on both sides is below the threshold depth for motion `dd`
+  (1 mm by default) carry no discharge, so water thinner than that stays where it is until infiltration or
+  evapotranspiration reduces it ([ENC grid §8](encgrid.md#8-parameters-and-the-basis-of-their-defaults)).
+- **The time step stays as specified, and the accuracy in time is first order**: `dt` does not change during the run, and
+  the run stops when the Courant number exceeds 1 ([Courant number and time step §7](courant.md#7-the-base-time-step-of-encflow-is-fixed)).
+  The combination of the advection term and the wave terms is first-order accurate in time, so the amplitude of a wave
+  travelling on a current grows or decays in proportion to `dt` (for the wave against the current in
+  [test/nhcurrent](../../../test/nhcurrent/en/README.md), the part of the decay over 40 m that is due to `dt` is 21 %, and
+  11 % with half the `dt`; [ENC grid §6.2](encgrid.md#62-first-order-accuracy-in-time-waves-on-a-current)). Check results
+  against a run with half the `dt`.
+- **Nothing finer than the grid is resolved**: a diagonal wall one cell thick lets water through, and a single row of cells
+  along a diagonal carries only 0.71 cell widths at 45°. In channels about as wide as a cell, details of the advection term
+  alone change the flood peak by 10 to 20 % in some cases. Check the grid dependence of results against a run on a finer
+  grid.
+- **What has been verified**: the tests against analytic and theoretical solutions cover the dam-break bore
+  ([test/dambreak](../../../test/dambreak/en/README.md)), kinematic waves on hillslopes and V-shaped catchments
+  (hillslope, vshaped), the cross-section of flow in a V-shaped channel (vchannel), the numerical dispersion of standing
+  waves in a closed tank (nhwave), waves on a current (nhcurrent) and uniform flow in a channel with buildings (bldgdrag)
+  (the tests of each term of the ENC grid are in [ENC grid §11](encgrid.md#11-verification-cases), and all cases in
+  [test/README.en.md](../../../test/README.en.md)). Comparisons with measurements of laboratory
+  experiments are in the examples [toce_urban](../../../examples/toce_urban/en/README.md) (a flood through a group of
+  buildings; the RMSE of the depth in the urban area is about 20 % of the depth) and
+  [tsunami_meander](../../../examples/tsunami_meander/en/README.md) (bores in meandering channels; for the breaking bore
+  the cross-section mean wave height is within 4 %, while the undular bore is not matched quantitatively by either the
+  hydrostatic or the non-hydrostatic computation). No test or example compares with observations (discharge, extent of
+  inundation) of real catchments or rivers.
 
 ## References
 

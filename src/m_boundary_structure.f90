@@ -2367,7 +2367,7 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 湖水位の地下水頭強制の適用(§22 第3弾。lake_plan.md §7 段階(i))。
-!   m_main が gwflow と同周期(mod(it, idt_gwflow)=0)で m_gwflow_calc の
+!   m_main が gwflow と同周期(mod(it, idt_gwflow)=0)で m_gwflow_calc_vert の
 !   直前に呼ぶ。dam_gw=1 の湖沼の湖面セルで、層1の地下水量 hg を
 !     hg_f = min(cap, max(0, sy0·(H_lake − (z − sd))))、cap = sd·sy0
 !   に規定する(Dirichlet。hg ≤ cap の頭打ち=湖水深分の過圧は表現

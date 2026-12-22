@@ -99,7 +99,14 @@ $`K_{sv}\Delta t_s`$ (when there is enough ponded water; 22 mm for a sandy loam 
 $`\Delta\theta`$ = 0.2; independent of $`\Delta t_s`$). `gw_psif` = 0
 (default) degenerates to the constant capacity $`K_{sv}`$. $`K_{sv}`$ and
 $`\psi_f`$ can be given as maps by land use; cells with $`K_{sv} = 0`$ are
-impervious (pavement).
+impervious (pavement). In river cells with a channel width and in cells with a
+building porosity (fn_gv), the surface water covers only part of the cell, and
+1 m of infiltrated surface depth raises the subsurface storage (per cell area)
+by less than 1 m. The third bound $`s_d\Delta\theta - h_g`$ is therefore
+converted to a surface depth before the comparison, so that the subsurface
+storage fills exactly to its capacity
+([overall configuration in the chapter](gwflow.md#overall-configuration-list_gwflow);
+the bound of the bucket model is the same).
 
 ![Green-Ampt infiltration capacity and the head of the conduit layer](../../figs/gwflow_models_en.svg)
 
@@ -136,6 +143,35 @@ the lateral flow of RRI[^sayama12], and the saturated thickness cannot
 exceed the soil thickness $`s_d`$ by the structure of the split model. The
 ponded water $`h`$ of an unsaturated cell drives the vertical infiltration,
 not the lateral flow, so it is added to the head only in saturated cells.
+Because of this switch, where a full cell and a slightly short cell sit side
+by side under ponded water, their heads differ by about the depth $`h`$ of
+the ponded water. When a full cell loses water to the lateral flow faster
+than the infiltration capacity $`f_v`$ (§3), the full cell drops below full,
+its neighbour fills and seeps, and neighbouring cells become full in turn
+every step in a numerical oscillation (a rough guide is
+$`K_{sh}\,s_d\,h/\Delta x^2 > f_v`$; our own estimate from the flow through
+one edge). Runs that combine the lateral flow with Green-Ampt (§3) therefore
+refill a cell that was full with ponded water at the start of the step and
+falls below its capacity through the lateral flow: the shortfall is taken
+from the ponded water in the same step (all of the ponded water if it is not
+enough). The refilled water counts as infiltration and carries water-quality
+mass as infiltration does. This is our own treatment, which regards the
+ponded water above a full soil layer as connected to the groundwater and
+does not limit it by the infiltration capacity (the Green-Ampt capacity is
+the speed at which a wetting front advances into dry soil, not the speed at
+which a shortfall of a full soil layer is filled). Cells whose vertical flow
+is limited by another value (river cells with streambed exchange §9, cells
+whose infiltration is reduced by frozen ground §8, cells with
+$`K_{sv}`$ = 0) and river cells with a σ cross section are not refilled, so
+the oscillation can remain there. Where it oscillates, the same water goes
+back and forth between the ponded water and the soil layer, and the
+cumulative infiltration and seepage come out large (the total water and
+mass are conserved). A cell that is not refilled but is surrounded by
+refilled cells goes back and forth especially strongly, because its
+neighbours stay full and the head difference $`h`$ acts on it every step
+(in a trial run with a one-cell-wide strip of $`K_{sv}`$ = 0 under ponded
+water, the cumulative seepage over 30 min is 30 times that of the run
+without the strip; developer.md §198).
 The passage widths $`L_k`$ and distances $`\Delta s_k`$ are the same
 eight-direction shares as the ENC core ([ENC grid](encgrid.md) §2;
 `gw_diagratio`), which lets converging flow along diagonal valleys be
@@ -410,6 +446,11 @@ supply-limited).
 \Delta h_g = -\min\!\left(\frac{Q_n\,\Delta t_s}{N_n\,\Delta x\,\Delta y},\ h_g\right)
 ```
 
+The equal sharing, the cap and the absence of redistribution are our own simplification, not a formula from the
+literature: they keep the computation local to each cell (the shortfall of a dry cell is not taken over by other
+cells) and stable for any time step. The drawdown around a well at scales smaller than a cell and the well loss are
+not represented; pumping lowers the cell-average groundwater level.
+
 The demand $`Q_n(t)`$ is a constant or a time series (linear interpolation between points, the end values outside
 the range). Wells with `gwp_layer` = 2 draw from the storage $`h_{g2}`$ of the weathered bedrock layer with the
 same formula. With the [fresh/salt two-layer model](salt.md) fresh water is pumped first
@@ -439,6 +480,11 @@ insulation (0: none; a positive value needs the snow computation `fn_snow`, and 
 factor reaches its lower bound $`f_{\min}`$ at $`FI = FI_{full}(1 - f_{\min})`$. A restart from a saved state
 recomputes the reduction factor from the saved $`FI`$. It is the simplest degree-day
 model: ground temperature, frost depth and unfrozen water are not solved.
+The freezing index (the accumulated degree-days below freezing) is an index used in frozen-ground
+engineering[^andersland04], but subtracting the thaw degree-days multiplied by the thaw efficiency $`c_t`$, the
+linear reduction $`1 - FI/FI_{full}`$ of the infiltration capacity and the form $`e^{-w/w_0}`$ of the snow
+insulation are our own simplification, not forms fitted to observations (the reduction is linear so that the
+freezing index $`FI_{full}`$ at which infiltration stops is explicit and the behaviour is easy to read).
 **Basis of the default $`FI_{full}`$ = 20 °C·day**: the Stefan
 equation[^andersland04] gives a frost depth ≈ $`0.06\sqrt{FI}`$ m for a soil
 with a water content of about 0.3, i.e. about 0.27 m at $`FI`$ = 20. Freezing of a soil with a high water content
@@ -578,8 +624,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | gw2_depth / gw2_sy / gw2_infil_mmh | 3 m / 0.05 / 1 mm/h | thickness, specific yield and infiltration capacity of the bedrock layer (§5) | **literature value** upper end of the granitic weathered-zone observations[^kosugi06][^katsura08] |
 | gw2_ksh_mmh / gw2_sat0 | 0 / 0 | lateral $`K`$ / initial saturation of layer 2 | **given** 0 = capacity only / **calibration** spin-up for long runs |
 | f_gwc_fluxlaw | 2 | flux law of the conduit layer (§6) | **method** 2: square-root law of turbulent pipe flow (continuum of CFP Mode 2[^shoemaker08]) |
-| gwc_cap / gwc_depth / gwc_sy | 0.01 m / 3 m / 0.05 | capacity, invert depth, storage coefficient (§6) | **empirical** about an urban branch network (one pipe of D = 0.4 m per 10 m cell gives $`c`$ ≈ 0.0126 m; $`s_y`$ = 0.05 corresponds to a pipe height of 0.2 m) |
-| gwc_slot_sy | $`s_y`$/50 | storage coefficient of the pseudo-slot | **numerical** smaller = stiffer pressure response (more sub-cycles) |
+| gwc_cap / gwc_depth / gwc_sy | 0.01 m / 3 m / 0.05 | capacity, invert depth, storage coefficient (§6) | **empirical** about an urban branch network: the capacity is of the order of the branch cells of examples/sewer_hybrid (one pipe of D = 0.4 m per 10 m cell gives $`c`$ ≈ 0.0126 m), the invert depth 3 m = 2–2.5 m of cover + the pipe height, $`s_y`$ = capacity / pipe height (0.01/0.2 = 0.05) |
+| gwc_slot_sy | $`s_y`$/50 | storage coefficient of the pseudo-slot | **numerical** smaller = stiffer pressure response (more sub-cycles). 1/50 is the ratio of [test/conduit](../../../test/conduit/en/README.md) (the response of the confined head is stiff enough without too many sub-cycles) |
 | gwc_cnd_m2s | 0 | conductance density | **given** converted from pipe data; 0 = no lateral flow |
 | gwc_inlet / gwc_cw / gwc_co | 0 / 2.66 / 0.15 | inlet density, weir and orifice coefficients | **given** / **empirical** overflow coefficient (2/3)·0.6·√(2g) ≈ 1.77 m^0.5/s × inlet perimeter 1.5 m / discharge coefficient 0.6 × opening 0.25 m² |
 | gwc_leak_layer / gwc_leak_mmh | 0 / 10 mm/h | partner layer and capacity of the leakage | **derived** same as the $`K_{sv}`$ of the surrounding soil |
@@ -587,7 +633,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | gwc_eps / gwc_eps_h / gwc_nsubmax | 1e-3 m / 1e-2 m / 100 | regularisation of the dry test / linearisation width of the square-root law / sub-cycle limit | **numerical** |
 | gwp_cell / gwp_q0 / gwp_val / gwp_layer | - / - / - / 1 | abstraction cells, rate, time series and layer of a well (§7) | **given** |
 | fro_fifull | 20 °C·day | freezing index at which the straight line of the reduction factor reaches 0 (§8) | **derived** the value giving a frost depth of 0.27 m by the Stefan equation[^andersland04] (the mapping to the reduction of infiltration is our own guide) |
-| fro_fmin / fro_tf / fro_ct | 0 / 0 °C / 1 | lower bound of the reduction factor, freezing threshold temperature, thaw efficiency | **empirical** simplest placeholders |
+| fro_fmin | 0 | lower bound of the reduction factor | **empirical** simplest placeholder |
+| fro_tf / fro_ct | 0 °C / 1 | freezing threshold temperature, thaw efficiency | **customary value** the freezing point of water / **empirical** thawing counted at the same rate as freezing (our own) |
 | fro_swe0 / fro_fimax / fro_fi0 | 0 / 0 / 0 | snow insulation, cap, initial value | **given** 0 = none; calibration entry for snowmelt events |
 | gwbed_k_mmh / fn_gwbed_k | - | streambed exchange limit $`k_{bed}`$ (§9) | **given** 0 = impervious. Pooled riverbed K[^calver01] spans 0.36-3600 mm/h. No default |
 | gwbed_leak_1d / fn_gwbed_leak | - | leakance $`\lambda = K_b/M`$ (1/day; §9) | **given** 0 = impervious. With $`M`$ = 0.1–1 m, 0.01–900 1/day (our own guide). No default |
@@ -629,6 +676,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/gwbank](../../../test/gwbank/en/README.md) | bank storage during a flood | within 0.2 % and 0.6 % of the maximum storage and 0.7 mm and 2.3 mm of the water table, against the solutions with no bed resistance and with a semipervious bank |
 | [test/gvsed](../../../test/gvsed/en/README.md) | hand-over in cells with a building porosity | the total water is conserved in the exchange between surface and subsurface |
 | [test/gwsect](../../../test/gwsect/en/README.md), [test/gwwidth](../../../test/gwwidth/en/README.md) | hand-over in cells with a cross-section shape or a subgrid channel width | volume is conserved in the exchange between surface, subsurface and conduit layer, and matches the total rain within a relative 2e-8 |
+| [test/lake](../../../test/lake/en/README.md) | seepage between lakes joined by forcing the groundwater head to the lake level (dam_gw) | seepage 0.9450 m³/s (solution 0.94500 m³/s) and groundwater head within 6.6×10⁻⁷ m of the steady Dupuit solution; change of the total water of a closed system 9.8×10⁻¹⁵ m (as a mean depth) |
 | [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) | trunk + branch network conversion | cell-wise sy map |
 | [examples/qanat](../../../examples/qanat/en/README.md) | conduit layer + layer 2 + well pumping | collection, conveyance and outlet of a gallery; reduction of its flow by a pumping well |
 | [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) | conduit layer (branch network + trunk + pump well) + sea outfall + Green-Ampt + pumping station | flooding of a coastal town whose outfall is closed by the tide; closure of the water budget; sensitivity to the time step, the pseudo-slot and the grid |
@@ -646,6 +694,7 @@ Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-21 | In runs that combine Green-Ampt with the lateral flow, a cell that was full under ponded water and falls below its capacity through the lateral flow is refilled from the ponded water in the same step (§4). In river cells with a channel width and in cells with a building porosity, the remaining capacity in the infiltration bound is converted to a surface depth before the comparison (§3) | Runs in which full and not-full cells under ponded water swapped every step. The infiltration and seepage that went back and forth disappear (cumulative infiltration at 90 min of test/gwseep 4133.7 → 862.6 g). Where ponded water stands on a full soil layer, the subsurface storage at output times is at its capacity (before, it was short by one step of lateral flow). In river cells with a channel width the soil layer fills exactly to its capacity. Cells with $`K_{sv}`$ = 0 under ponded water that are surrounded by refilled cells go back and forth more (§4). Among the examples, the salt water in the aquifer of estuary_barrage after 20 days (without the barrage −6 %, with the barrage −18 %, clogged bed +21 % and +70 %) and the seawater that soaks into the ground during the slow drainage of coastal_salinity_recovery (−25 %) change much | | §198 |
 | 2026-12-20 | On a restart from a state saved with frozen ground (`f_gwfrost`), the reduction factor of frozen ground is recomputed right after the restart from the restored freezing index (§8) | Only the Ff output at the restart time. Before, a value computed from `fro_fi0` was written (infiltration and the ledger do not change) | | §192.4 |
 | 2026-12-20 | On a restart from a saved state without `fn_gwflow`, the run stops if save files of layer 2, the conduit layer or frozen ground exist, warns if storage of layer 1 remains, and evapotranspiration does not draw from that storage (the same for a restart with all models disabled) | Runs restarted without groundwater from a state saved with groundwater. Before, the storage in the save files was silently dropped, and evapotranspiration drew from layer-1 storage that the ledger did not count | | §192.2 |
 | 2026-12-20 | Four inputs that were silently ignored now stop at start-up: an outfall placed on a sea cell, a negative `gwc_inlet` without a map, exchange with layer 1 without a soil-layer system (`gwc_leak_layer = 1`), and snow insulation without the snow computation (`fro_swe0 > 0` without `fn_snow`) (§6, §8) | Settings with these inputs stop. Before, an outfall on a sea cell did not discharge, a negative inlet density meant no surface exchange, the interlayer exchange went to a layer 1 that was not a soil-layer system, and snow insulation did not act, and the run went on to the end | Remove or correct the input concerned (put an outfall on a land cell next to the sea) | §192.1 |

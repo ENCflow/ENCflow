@@ -103,29 +103,57 @@ $`z`$ を使います。
 ## 3. 可能蒸発散(Hamon・Thornthwaite)
 
 モード 1(一定)・2(月別)・5(時系列)は、可能蒸発散(PET)を直接与えます。
-モード 3・4 は、可照時間 $`N`$(時間。太陽赤緯は Cooper の近似)と日平均
+モード 3・4 は、可照時間 $`N`$(時間。太陽赤緯は Cooper の近似[^cooper69])と日平均
 気温 $`T`$(℃)から次の式で PET(mm/day)を推算します。
 
 ```math
-PET_{\text{Hamon}} = 0.1651\,\frac{N}{12}\,\frac{216.7\,e_s}{T + 273.3},
+PET_{\text{Hamon}} =
+\begin{cases}
+0 & (T < 0)\\
+0.1651\,\dfrac{N}{12}\,\dfrac{216.7\,e_s}{T + 273.3} & (T \ge 0)
+\end{cases},
 \qquad
 e_s = 6.108\,\exp\!\left(\frac{17.27\,T}{T + 237.3}\right)\ [\mathrm{hPa}]
 ```
 
 ```math
-PET_{\text{Thornthwaite}} = \frac{16}{30}\left(\frac{10\,\max(T, 0)}{I}\right)^{a}\frac{N}{12},
+PET_{\text{Thornthwaite}} = \frac{E(T)}{30}\,\frac{N}{12},
 \qquad
+E(T) =
+\begin{cases}
+0 & (T \le 0)\\
+16\left(\dfrac{10\,T}{I}\right)^{a} & (0 < T < 26.5)\\
+\max\left(-415.85 + 32.24\,T - 0.43\,T^2,\ 0\right) & (T \ge 26.5)
+\end{cases}
+```
+
+```math
 I = \sum_{m=1}^{12}\left(\frac{\max(T_m, 0)}{5}\right)^{1.514},
 \quad
 a = 6.75\times10^{-7}I^3 - 7.71\times10^{-5}I^2 + 1.792\times10^{-2}I + 0.49239
 ```
 
-Hamon 式[^hamon61]は飽和水蒸気密度(Tetens 式)と可照時間だけで推算する
-気温法、Thornthwaite 式[^thornthwaite48]は月平均気温の平年値から熱指数
-$`I`$ を作る気候学的な式で、月の値を 30 で割って日割りにしています。
+Hamon 式は飽和水蒸気密度(Tetens 式)と可照時間だけで推算する気温法です。
+式の形と係数 0.1651 は Lu ら[^lu05]の付録 A の Hamon 式(彼らが Hamon[^hamon63] の
+方法として挙げる形。$`216.7\,e_s/(T + 273.3)`$ は飽和水蒸気密度 g/m³)に従い、
+可照時間の比 $`N/12`$ の 1 乗です。Hamon の 1961 年の論文[^hamon61]は、可照時間の
+2 乗に比例する別の形を示しています(要旨による)。気温 0 ℃ 未満で PET = 0 と
+するのも Lu らの付録 A の形で、0 ℃ をまたぐと PET は 0 から式の値(可照時間
+12 時間で 0.79 mm/day)へ跳びます。Lu らは係数 KPEC = 1.2 を掛けますが、ENCflow は
+係数を `evap_kc`(既定 1)に任せます(Lu らと同じ値にするなら `evap_kc` = 1.2)。
+Thornthwaite 式[^thornthwaite48]は月平均気温の平年値から熱指数
+$`I`$ を作る気候学的な式で、30 日の月・12 時間の日に対する月の値 $`E`$(mm/month)を
+30 で割って日割りにしています。26.5 ℃ 以上では Willmott ら[^willmott85]の高温の式を
+使います($`I`$ によらない)。2 つの式は 26.5 ℃ でつながらず、月の値は
+$`I`$ = 25〜150 で +0.7〜+3.4 mm/month 跳びます($`I`$ = 74.6 で +1.9 mm/month、+1.4 %)。
+高温の式は 37.5 ℃ で最大(188.5 mm/month)になり、それより暑いと気温が上がっても
+PET が下がります。58.4 ℃ を超えると負になるので、0 で止めます(独自の安全策。
+developer.md §27.5)。
 どちらも放射・風・湿度を使わない簡便法で、`evap_kc` で校正します。
 モード 3・4 は暦日の先頭時刻の気温でその日の PET を評価し、日内は一定です
-(日平均気温の系列を推奨)。
+(日平均気温の系列を推奨)。モード 2〜4 は暦日の替わりをステップの終わりの時刻で
+判定するので、替わり目の直前の 1 ステップは新しい日の値で引きます(替わり目ごとに
+1 日の蒸発量の $`\Delta t/86400`$ 分の違い。developer.md §27.4)。
 
 **適用順。** PET に `evap_kc` を掛け、mm/day を内部の m/s に換算して、各
 ステップで $`PET\,\Delta t`$ に相当する水深を **樹冠保水(貯留型遮断のみ)→
@@ -250,8 +278,10 @@ $`T \le`$ `snow_t_snow` は全雪、$`T \ge`$ `snow_t_rain` は全雨で、そ�
 ## 6. 検証ケース
 
 - [test/icevap](../../test/icevap/): 固定遮断率・初期損失・一定蒸発散について、最小入力と既定値を明示した入力の同値を検定。
-- [test/sfzone](../../test/sfzone/): 初期損失の 2 段の遮断率(木村の f1・R_sa と、初期損失の後の固定遮断率)を通した有効雨量が閉じた形 $`(1 - a_1)\min(R, R_f) + (1 - a_2)\max(R - R_f, 0)`$ に一致、分布ファイルと一様指定のビット一致、保存 → 再開。
+- [test/sfzone](../../test/sfzone/): 初期損失の 2 段の遮断率(木村の f1・R_sa と、初期損失の後の固定遮断率)と固定遮断率を通した有効雨量が閉じた形 $`(1 - a_1)\min(R, R_f) + (1 - a_2)\max(R - R_f, 0)`$ に一致(固定遮断率は $`a_1 = a_2 = \alpha`$)、遮断率・最大貯留の分布ファイルと一様指定のビット一致、樹冠貯留が満ちる途中の保存 → 再開、保存に樹冠貯留のファイルがないときの停止。
+- [test/prmap](../../test/prmap/): 降雨分布(prtype = 3)と固定遮断率の併用で、遮断が分布を作り直したときに 1 回だけ掛かること(流出率 0.75 の構成と Log.txt がビット一致)と、フレームの途中の保存 → 再開が中断なしの計算と一致すること。
 - [test/evapdry](../../test/evapdry/): 土の乾き具合による抑制。平らな閉領域で、雨の後の地下の貯留が $`dh_g/dt = -E\min(1, h_g/h_{lim})`$ の解析解に丸めの範囲で一致。
+- [test/petmelt](../../test/petmelt/README.md): Hamon・Thornthwaite の式と月別の値の可能蒸発散(§3)と度日法の融雪(§4)。平らな閉領域の水深と積雪水量が、暦日と気温をステップの終わりの時刻で評価する規則どおりの積算に丸めの範囲で一致し、連続に評価した解とのずれが $`\Delta t`$ に比例する上限の内にあること。式の境目(Hamon 式の 0 ℃、Thornthwaite 式の 26.5 ℃)ちょうどの日に使う側と、Thornthwaite 式の高温の式・58.4 ℃ を超えたときの 0 も確かめる。
 - [test/frost](../../test/frost/): 一定気温による凍結指数の増加と浸透抑制を解析値と比較。
 - [test/chichibu](../../test/chichibu/): 実地形流域への一様降雨の回帰ケース。
 
@@ -262,6 +292,9 @@ $`T \le`$ `snow_t_snow` は全雪、$`T \ge`$ `snow_t_rain` は全雨で、そ�
 
 | 日付 | 変わったこと | 結果への影響 | 開発記録 |
 |---|---|---|---|
+| 2026-12-22 | 可能蒸発散の Hamon 式(`f_evmodel = 3`)を気温 0 ℃ 未満で 0 にし、Thornthwaite 式(`f_evmodel = 4`)の 26.5 ℃ 以上に Willmott らの高温の式を使う([§3](#3-可能蒸発散hamonthornthwaite)) | Hamon 式で暦日の先頭の気温が 0 ℃ 未満の日がある計算(それまではその日も式の値で蒸発した)と、Thornthwaite 式で 26.5 ℃ 以上の日がある計算(それまでは 26.5 ℃ 未満の式をそのまま使い、熱指数 $`I`$ が大きいほど高温の値が大きかった。新しい値は $`I`$ = 74.6 の 35 ℃ で 13.5 %、$`I`$ = 125 の 30 ℃ で 15 % 小さい) | §27.5 |
+| 2026-12-21 | 降水の時系列(`prval`。`prtype` = 1 の強度、`prtype` = 2 の倍率)の最後の時刻ちょうどの値を、最後の値にする([章の降水](forcing.md#降水list_precip)) | 系列の最後の時刻が降水の更新(`dt_prupdate` ごと)の時刻に重なり、最後の値が 0 でない計算。それまではその時刻の値が 0 になり、その更新から次の更新までの雨(`prtype` = 2 は倍率)が 0 だった | §88.6 |
+| 2026-12-21 | 再開(`f_state_restore = 1`)の初めの降水(`prtype` = 1・2)を、最後の更新の時刻で作る([再開の章](restart.md#中断なしランとの一致)) | 保存の時刻が `dt_prupdate` の更新の境目でない計算の再開(降水が時間で変わる場合)。それまでは再開の時刻で作り直して次の更新までその値を持ったので、中断なしランと違った | §7.8 |
 | 2026-10-29 | 流出率 `runoff_rate` を、どの `prtype` でも水収支へ渡す降水強度と出力 Pr の両方に掛け、出力 Pr を水収支に入る降水の mm/h にする([章の降水](forcing.md#降水list_precip)) | `runoff_rate` に 1 以外を与えた計算と、`prtype` = 3 で降水強度の分布(`f_out_pre = 1`)を出す計算。それまでは `prtype` = 1・2 では出力 Pr だけに掛かって水収支には効かず、`prtype` = 3 では水収支だけに掛かって出力 Pr はファイルの値のままだった(`dt_mapunit` が 60 分でなければ mm/h でもなかった) | §88.5 |
 | 2026-10-27 | 分布ファイルの時間の指定を直す: `dt_mapunit` の数値を分として読み(それまでは秒)、`dt_mapunit_c` を効かせ、`dt_maplist_c` をフレームの間隔と積算の時間に効かせる。`prtype` = 3 のフレームを、`dt_maplist` の境界のステップで切り替える([章の降水](forcing.md#降水list_precip)) | `dt_mapunit`・`dt_mapunit_c`・`dt_maplist_c` を与えた計算(`prtype` = 2・3)と、`prtype` = 3 で `dt_maplist` のステップ数が `dt_prupdate`(既定 1 分)のステップ数で割り切れない計算。それまでは `dt_mapunit = 60` で雨が 60 倍、`dt_maplist_c` を与えると雨が 60 分の 1 になり、`dt_mapunit_c` は効かなかった。フレームは両者の公倍数のステップでしか切り替わらなかった(dt = 7 s・`dt_maplist` = 60 分で、毎時のはずの切替が約 9 時間ごと) | §88.2・§88.4 |
 
@@ -271,8 +304,12 @@ $`T \le`$ `snow_t_snow` は全雪、$`T \ge`$ `snow_t_rain` は全雨で、そ�
 
 [^crockford00]: Crockford, R. H. and Richardson, D. P. (2000): Partitioning of rainfall into throughfall, stemflow and interception: effect of forest type, ground cover and climate. *Hydrol. Process.*, 14, 2903–2920.
 [^rossman15]: Rossman, L. A. (2015): Storm Water Management Model User's Manual Version 5.1. US EPA, EPA/600/R-14/413b.(窪地貯留の慣用値)
-[^hamon61]: Hamon, W. R. (1961): Estimating potential evapotranspiration. *J. Hydraul. Div. ASCE*, 87(HY3), 107–120.
+[^hamon61]: Hamon, W. R. (1961): Estimating potential evapotranspiration. *J. Hydraul. Div. ASCE*, 87(HY3), 107–120.(式の形は要旨による。要旨は検索結果で確認し、本文と係数は未照合)
+[^lu05]: Lu, J., Sun, G., McNulty, S. G. and Amatya, D. M. (2005): A comparison of six potential evapotranspiration methods for regional use in the southeastern United States. *J. Am. Water Resour. Assoc.*, 41(3), 621–633.(付録 A の Hamon 式と、0 ℃ 未満で 0 とする扱いで確認)
+[^hamon63]: Hamon, W. R. (1963): Computation of direct runoff amounts from storm rainfall. *Int. Assoc. Sci. Hydrol. Publ.*, 63, 52–62.(書誌は Lu ら 2005 の文献表による。本文は未照合)
+[^cooper69]: Cooper, P. I. (1969): The absorption of radiation in solar stills. *Solar Energy*, 12(3), 333–346.(本文は未照合)
 [^thornthwaite48]: Thornthwaite, C. W. (1948): An approach toward a rational classification of climate. *Geogr. Rev.*, 38, 55–94.
+[^willmott85]: Willmott, C. J., Rowe, C. M. and Mintz, Y. (1985): Climatology of the terrestrial seasonal water cycle. *J. Climatol.*, 5, 589–606.(NASA の報告書 N84-17729(NASA の研究費 NAG 5-107 の最終報告、1984)に収められた原稿で、高温の式と 26.5 ℃・0 ℃ の境目、「計算は日ごと」の記述を確認。刊行版は未照合)
 [^allen98]: Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998): Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements. *FAO Irrigation and Drainage Paper*, 56.
 [^hock03]: Hock, R. (2003): Temperature index melt modelling in mountain areas. *J. Hydrol.*, 282, 104–115.
 [^bergstrom95]: Bergström, S. (1995): The HBV model. In: Singh, V. P. (ed.), *Computer Models of Watershed Hydrology*, Water Resources Publications, 443–476.

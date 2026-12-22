@@ -1,26 +1,42 @@
 #!/usr/bin/env python3
 # prmap(降雨分布 prtype = 2・3 の時間の単位と、流出率・出力 Pr)の検定
 # (developer.md §88)
-#   使い方: Check_prmap.py [tag ...]   (省略時は全構成と restart)
+#   使い方: Check_prmap.py [tag ...]   (省略時は全構成と restart・restart_ic・restart_p1・restart_p2)
 #   読むもの: result_<tag>/Log.txt・Pr*.txt と Screen_<tag>.log(Run.sh・Run_MPI.sh が作る)
 #
 #   4 × 8 セルの平坦な閉領域に一様な雨を与えるので、Log の S(領域平均の水深)は
 #   降った雨の積算に等しい。ステップ it(時刻 (it−1)·dt → it·dt)の降水強度は
-#     prtype = 1: 系列の値 (mm/h)(一定)
-#     prtype = 2: 分布の値 × 倍率 / dt_mapunit(倍率は 1 で一定)
+#     prtype = 1: 系列の値 (mm/h)(p1_hold 以外は一定)
+#     prtype = 2: 分布の値 × 倍率 / dt_mapunit(倍率は p2_hold 以外は 1 で一定)
 #     prtype = 3: フレーム k = it // n + 1 の値 / dt_mapunit(n = dt_maplist / dt
 #                 ステップ。切替はステップの終わりの時刻で判定するので、最初の
 #                 フレームだけ 1 ステップ短い。リストの後は 0)
 #   に流出率 runoff_rate を掛けたもので、これを積算した S と Log の S を比べる
-#   (相対 1e-9。Log の表示 14 桁の丸めは最小の S(p2_rr の 600 s)でも 4.0e-11、単位の取り違えは
+#   (相対 1e-9。Log の表示 14 桁の丸めは最小の正の S(p1_hold・p2_hold の 1800 s)でも 6.0e-10、単位の取り違えは
 #   24 倍・60 倍の差になる)。同じ指定の別表現(数値の分・単位付きの文字列・単位を
 #   省いた文字列・*_c の優先)の Log がビット一致すること、prtype = 3 では dt_prupdate
-#   が効かないこと、画面に採用値が表示されることも確かめる。流出率を与えた構成
+#   が効かないこと、画面に採用値の行が行ごと一致で表示され、期待しない種類の採用値の行(既定でない値の
+#   "(default)"、流出率・遮断を与えない構成の行)が出ないことも確かめる。流出率を与えた構成
 #   (*_rr)では、出力 Pr(番号 k の時刻 k·dt_file)が同じ降水強度を mm/h で表した
 #   値であることも確かめる(§88.5。prtype = 3 もファイルの値ではなく mm/h)。
+#   p3_ic は流出率の代わりに降雨遮断の固定遮断率 ic_alpha = 0.25 を与え、地表に届く雨
+#   (S と出力 Pr)が 1 − 0.25 = 0.75 倍で、Log が p3_rr とビット一致すること(prtype = 3 は
+#   分布の作成を毎ステップ呼ぶが、作り直すのはフレームの境のステップだけで、遮断はその
+#   直後に 1 回だけ掛かる。境でないステップにも掛かると雨は毎ステップ 0.75 倍ずつ減る)。
 #   restart は、prtype = 3 をフレームの途中で保存して再開した結果(p3_restart)の
-#   再開後の Log が連続計算(p3_prupdate)とビット一致すること。構成は param_*.txt と
-#   対で保守する。
+#   再開後の Log が連続計算(p3_prupdate)とビット一致すること。restart_ic は同じことを
+#   遮断を併用した p3_ic_restart と p3_ic で確かめる(再開の直後に読み直すフレームにも
+#   遮断が 1 回だけ掛かること)。
+#   p1_hold・p2_hold は、時間で増える雨(prtype = 1 は系列の値、prtype = 2 は倍率が 0 分の 0 から 90 分の 9 へ
+#   直線)を dt_prupdate = 30 分ごとに作り直して次の更新まで持つ構成で、ステップ it の雨は最後の更新のステップ
+#   n·(it // n)(n = dt_prupdate / dt)の時刻の値(0・3・6 mm/h の階段。90 分の最後のステップは 9 mm/h)。
+#   restart_p1・restart_p2 は、それを更新の境目でない 45 分で保存して再開した結果(p1_hold_restart・
+#   p2_hold_restart)の再開後の Log が連続計算とビット一致すること(再開の初めの雨を最後の更新の 30 分の時刻で
+#   作り直す。developer.md §7.8。再開の時刻で作ると 45〜60 分の雨が 3 mm/h でなく 4.5 mm/h になる)。
+#   p1_end は p1_hold と同じ直線の系列を 60 分の 6 mm/h で終わらせた構成で、60 分の更新は系列の最後の時刻ちょうど。
+#   最後の値 6 mm/h を作り、その後も続ける(60〜90 分の雨は 6 mm/h。developer.md §88.6。以前は最後の時刻ちょうどで
+#   0 を返し、次の更新まで雨が 0 だった)。
+#   構成は param_*.txt と対で保守する。
 #   long_h・long_y・long_rec(雨なし)は、Log.txt の各行の先頭 12 文字と FILENUMBER.csv の 2 列目の時刻の文字列が、
 #   1000 時間未満は 'hhh:mm:ss.ss'、1000 時間から 'hhhhhh:mm:ss'、100 万時間から 'hhhhhhhhh:mm'、10 億時間から
 #   時だけ('hhhhhhhhhhhh')で、どれも幅 12 文字であること(developer.md §160)。時刻は t0 + Log の行の順 × dt_disp と
@@ -44,7 +60,7 @@ P1 = 4.0                        # param_p1_rr.txt の prval (mm/h)
 MAP2 = 24.0                     # prmap.txt の値 (mm)
 FRAMES = [6.0, 12.0, 0.0]       # f1〜f3.txt の値 (mm)
 RTOL = 1e-9
-T_SAVE = 2700.0                 # param_p3_save.txt の tt (s)
+T_SAVE = 2700.0                 # param_*_save.txt(p3・p3_ic・p1_hold・p2_hold)の tt (s)
 # 流出率を与えた構成(S と出力 Pr の両方に掛かる)。Pr は dt_file ごとに全 NCELL セルを
 # f12.4 で書くので、許容は表示の丸め
 RR = {"p1_rr": 0.75, "p2_rr": 0.75, "p3_rr": 0.75}
@@ -52,6 +68,20 @@ DT_FILE = 900.0                 # param_p*_rr.txt の dt_file (s)
 NCELL = 4 * 8
 PR_ATOL = 1e-4
 RR_LINE = "precip: runoff_rate = .75000 (applied to the rainfall and Pr)"
+# 降雨遮断の固定遮断率を与えた構成: tag: ic_alpha(地表に届く雨と出力 Pr に 1 − α が掛かる。
+# 遮断は降雨分布を作り直した直後に 1 回だけ掛かる。developer.md §88.4)
+IC = {"p3_ic": 0.25}
+IC_LINE = "intercept: ic_alpha = 0.2500"
+# 画面の採用値の行の種類(行の先頭)。構成ごとに、この種類の行が CASES の期待する行と行ごとに一致し、
+# 期待しない種類の行は出ないこと
+SCREEN_KINDS = ("precip: dt_maplist", "precip: dt_mapunit", "precip: runoff_rate", "intercept: ic_alpha")
+# 保存 → 再開の構成: 検定の名前: (再開した構成, 比べる連続計算)。再開後の Log の行を比べる
+RESTARTS = {"restart": ("p3_restart", "p3_prupdate"), "restart_ic": ("p3_ic_restart", "p3_ic"),
+            "restart_p1": ("p1_hold_restart", "p1_hold"), "restart_p2": ("p2_hold_restart", "p2_hold")}
+# 時間で増える雨を dt_prupdate ごとに作り直して持つ構成(developer.md §7.8): tag: (dt_prupdate (min),
+# 系列の傾き(prtype = 1 は mm/h、prtype = 2 は倍率の、1 分あたりの増分), 系列の最後の時刻 (min。None は計算の
+# 終わりより後)。最後の時刻より後は最後の値を続ける。p1_end は最後の時刻 60 分が更新の時刻に重なる。§88.6)
+HOLD = {"p1_hold": (30.0, 0.1, None), "p2_hold": (30.0, 0.1, None), "p1_end": (30.0, 0.1, 60.0)}
 
 # 時刻の欄の構成: tag: (t0, dt, dt_disp, tt) (s) と、Log.txt に現れる時刻の書式(KINDS の番号)
 LONG = {"long_h": ((0.0, 3600.0, 180000.0, 3960000.0), [3, 4]),
@@ -114,6 +144,11 @@ CASES = {
     "p2_rr": (2, 1440.0, None, ["precip: dt_mapunit = 1440.00000 min (default)", RR_LINE], None),
     "p3_rr": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
                               "precip: dt_mapunit = 30.00000 min (default)", RR_LINE], None),
+    "p3_ic": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
+                              "precip: dt_mapunit = 30.00000 min (default)", IC_LINE], "p3_rr"),
+    "p1_hold": (1, None, None, [], None),
+    "p2_hold": (2, 1440.0, None, ["precip: dt_mapunit = 1440.00000 min (default)"], None),
+    "p1_end": (1, None, None, [], None),
 }
 
 
@@ -139,10 +174,20 @@ def log_lines(path):
         return {hms(line.split()[0]): line for line in f if not line.startswith("time")}
 
 
-def rate(tag, it):
-    # ステップ it の降水強度 (m/s)。流出率を含む
+def rate(tag, it, at=None):
+    # ステップ it の地表に届く降水強度 (m/s)。流出率と遮断(1 − α)を含む。
+    # HOLD の構成は、雨を作ったステップ at(省略時は最後の更新のステップ)の時刻の系列の値を使う
     prtype, unit_min, list_min = CASES[tag][:3]
-    rr = RR.get(tag, 1.0)
+    rr = RR.get(tag, 1.0) * (1.0 - IC.get(tag, 0.0))
+    if tag in HOLD:
+        # 最後の更新のステップ n·(it // n) の時刻 (min) の系列の値(prtype = 1 は mm/h、prtype = 2 は倍率)
+        upd, slope, tend = HOLD[tag]
+        n = int(round(upd * 60 / DT))
+        tm = ((it // n) * n if at is None else at) * DT / 60.0
+        v = slope * (tm if tend is None else min(tm, tend))
+        if prtype == 1:
+            return v / 1000.0 / 3600.0 * rr
+        return MAP2 * v / 1000.0 / (unit_min * 60.0) * rr
     if prtype == 1:
         return P1 / 1000.0 / 3600.0 * rr
     if prtype == 2:
@@ -265,13 +310,14 @@ def main(tags):
             text = open(fn).read() if os.path.exists(fn) else ""
             check(STOPS[tag] in text, f"{fn}: the run stops at start-up with '{STOPS[tag]}'")
             continue
-        if tag == "restart":
-            print("== prmap restart: result_p3_restart vs result_p3_prupdate")
-            if not all(os.path.exists(f"result_{t}/Log.txt") for t in ("p3_restart", "p3_prupdate")):
-                check(False, "result_p3_restart/Log.txt or result_p3_prupdate/Log.txt not found")
+        if tag in RESTARTS:
+            ta, tb = RESTARTS[tag]
+            print(f"== prmap {tag}: result_{ta} vs result_{tb}")
+            if not all(os.path.exists(f"result_{t}/Log.txt") for t in (ta, tb)):
+                check(False, f"result_{ta}/Log.txt or result_{tb}/Log.txt not found")
                 continue
-            a = log_lines("result_p3_restart/Log.txt")
-            b = log_lines("result_p3_prupdate/Log.txt")
+            a = log_lines(f"result_{ta}/Log.txt")
+            b = log_lines(f"result_{tb}/Log.txt")
             rows = [t for t in sorted(a) if t > T_SAVE]
             check(len(rows) >= 5 and all(t in b and a[t] == b[t] for t in rows),
                   f"Log.txt rows after the restart at {T_SAVE:g} s identical to the "
@@ -288,12 +334,19 @@ def main(tags):
         err = max(abs(s - expected(tag, t)) / max(expected(tag, t), 1e-30)
                   for t, s in rows if t > 0)
         what = "rainfall" if case[0] == 1 else "accumulated map value / dt_mapunit"
+        if tag in HOLD:
+            what += f" held for dt_prupdate = {HOLD[tag][0]:g} min (the value at the last update)"
+            if HOLD[tag][2] is not None:
+                what += (f"; the series ends at {HOLD[tag][2]:g} min, on an update, and its last value "
+                         f"continues after it")
         if tag in RR:
             what += f" × runoff_rate {RR[tag]:g}"
+        if tag in IC:
+            what += f" × (1 - ic_alpha {IC[tag]:g})"
         check(err < RTOL, f"S = {what} (max rel err {err:.1e}; "
               f"S(end) = {rows[-1][1] * 1000:.4f} mm)")
-        if tag in RR:
-            # 出力 Pr (mm/h) = その時刻の降水強度(流出率を含む)。番号 k の時刻は
+        if tag in RR or tag in IC:
+            # 出力 Pr (mm/h) = その時刻の地表に届く降水強度(流出率・遮断を含む)。番号 k の時刻は
             # k·dt_file(k = 0 は開始時の makepre = ステップ 0 の規則)
             nk = int(round(TT / DT_FILE))
             bad, shown = [], []
@@ -308,12 +361,22 @@ def main(tags):
                 shown.append(f"{want:g}")
                 if len(vals) != NCELL or any(abs(v - want) > PR_ATOL for v in vals):
                     bad.append(f"{fn}: {sorted(set(vals))} (expected {want:g})")
-            check(not bad, f"Pr0000-Pr{nk:04d} = rainfall intensity × runoff_rate in mm/h "
+            fac = "runoff_rate" if tag in RR else "(1 - ic_alpha)"
+            check(not bad, f"Pr0000-Pr{nk:04d} = rainfall intensity × {fac} in mm/h "
                   f"({', '.join(shown)})" + ("" if not bad else ": " + "; ".join(bad)))
         with open(f"Screen_{tag}.log") as f:
-            screen = f.read()
-        for line in case[3]:
-            check(line in screen, f"screen shows '{line}'")
+            screen = [s.strip() for s in f]
+        # 採用値の行は行ごと一致で、行の種類(SCREEN_KINDS)ごとに、期待する行だけが出る(部分一致では、
+        # 与えた値に "(default)" が付く誤りと、流出率・遮断を与えない構成に行が出る誤りを見逃す)
+        bad = []
+        for kind in SCREEN_KINDS:
+            got = [s for s in screen if s.startswith(kind)]
+            want = [s for s in case[3] if s.startswith(kind)]
+            if got != want:
+                bad.append(f"'{kind} ...' lines {got if got else 'none'} (expected {want if want else 'none'})")
+        what = (("screen shows " + ", ".join(f"'{s}'" for s in case[3]) + " and no other line of the adopted values")
+                if case[3] else "screen shows no line of the adopted values")
+        check(not bad, what + ("" if not bad else ": " + "; ".join(bad)))
         if case[4]:
             with open(log, "rb") as f1, open(f"result_{case[4]}/Log.txt", "rb") as f2:
                 check(f1.read() == f2.read(), f"Log.txt identical to {case[4]}")
@@ -326,7 +389,7 @@ def main(tags):
 
 
 if __name__ == "__main__":
-    known = list(CASES) + ["restart"] + list(LONG) + list(STOPS)
+    known = list(CASES) + list(RESTARTS) + list(LONG) + list(STOPS)
     args = sys.argv[1:] or known
     bad = [a for a in args if a not in known]
     if bad:

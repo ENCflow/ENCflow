@@ -15,9 +15,10 @@ SRCDIR	= $(TOPDIR)/src
 
 all: links inputs
 
-inputs: z_hill2.txt
+# make_terrain.py は 3 つの地形を一度に書く。どれかが無いか make_terrain.py より古ければ作り直す
+inputs: z_hill2.txt z_strip1.txt z_strip3.txt
 
-z_hill2.txt: make_terrain.py
+z_hill2.txt z_strip1.txt z_strip3.txt: make_terrain.py
 	python3 make_terrain.py
 
 # シンボリックリンクの作成
@@ -35,8 +36,8 @@ links:
 install: all
 
 clean:
-	rm -rf result result_*
-	rm -f encflow encflow_mpi a.out Screen*.log z_*.txt save_*
+	rm -rf result result_* save_*
+	rm -f encflow encflow_mpi a.out Screen*.log z_*.txt
 
 cleanref:
 	rm -rf reference

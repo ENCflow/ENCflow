@@ -624,7 +624,7 @@ extra solve is done only in steps in which the bottom moved. For a
 Hammack-type[^hammack73] prescribed uplift ([test/nhbottom](../../../test/nhbottom/en/README.md), configuration 1)
 the leading wave height is
 4.8% above the exact (potential-flow) solution (hydrostatic +46%,
-without the acceleration term +17%; the linear theory of the model differs from the exact solution by +3.9%). Coupled with an inertialess bed layer
+without the acceleration term +17%; the linear theory of the model differs from the exact solution by +3.5%). Coupled with an inertialess bed layer
 (configuration 2 of the same case; case C of [examples/landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)) a
 self-excited oscillation trapped at the cut-off frequency $`\sqrt{4g/H}`$ of
 the one-layer model remains at the foot of the slope, so do not use the
@@ -868,6 +868,14 @@ The limits given in the sections above are gathered here.
   sea mask, water shallower than `nh_hmin` and the margin of forced boundaries are computed hydrostatically (§4).
 - **Moving bottom with an inertialess bed layer**: coupled with an inertialess bed layer, a self-excited oscillation
   remains at the foot of the slope; the water level directly above the deposit cannot be used (§7).
+- **What has been verified**: the [verification cases](#verification-cases) compare with the linear dispersion relation,
+  solitary waves, the asymptotic value of an undular bore, the fission on a shelf (the KdV prediction), waves on a uniform
+  current and the exact solution for a prescribed uplift, and [test/nhbreak](../../../test/nhbreak/en/README.md) compares
+  the run-up with Synolakis's run-up law from experiments. The comparison with flume experiments is the example
+  [tsunami_meander](../../../examples/tsunami_meander/en/README.md) (bores travelling in meandering channels): the
+  breaking bore agrees with the hydrostatic run, and the first wave of the undular bore is 1.1 to 1.9 times the measured
+  one ([Bores](#bores-dam-break-sudden-gate-opening-the-front-of-a-tsunami-running-up-a-river)). No test or example
+  compares with observations of real tsunamis or of tsunamis running up rivers.
 
 ### Parameters and the basis of their defaults
 
@@ -904,7 +912,7 @@ The READMEs of the cases give the figures, tables and the list of derived cases.
 | [nhshelf](../../../test/nhshelf/en/README.md) | solitary wave climbing onto a shelf | splits into 3 crests on the shelf (KdV also predicts 3); with the two-sided mean edge depth (`f_hcap_upwind = 0`) the leading crest grows to 0.204 m (KdV: 0.172 m); it decays with 1 and 2; hydrostatic gives a bore with 1 crest |
 | [nhcurrent](../../../test/nhcurrent/en/README.md) | linear waves on a uniform current | the measured wavenumber agrees with the dispersion relation of the scheme of §2 within −0.1% with the current and −0.7% against it (+1.2% and −5.9% from the relation of the frame moving with the current); the change of amplitude caused by the time step agrees with the linear analysis within 2%; the configurations with `f_nh_advection = 1` agree with the relation of the frame moving with the current to −0.06% and −1.1%; in the configurations with `f_time_center = 1` the factor of the amplitude over 40 m stays within 0.1% when the time step is halved |
 | [nhbreak](../../../test/nhbreak/en/README.md) | run-up of a breaking solitary wave | table in §6 |
-| [nhbottom](../../../test/nhbottom/en/README.md) | prescribed uplift and submarine landslide | leading wave height 4.8% above the exact solution (0.9% above the model's linear theory); the acceleration term matters in the near field of the landslide |
+| [nhbottom](../../../test/nhbottom/en/README.md) | prescribed uplift and submarine landslide | leading wave height 4.8% above the exact solution (1.2% above the model's linear theory); the acceleration term matters in the near field of the landslide |
 | [nest_identity](../../../test/nest_identity/en/README.md) | parent–child identity of nested grids | the interior of a non-hydrostatic child (band = parent's $`\phi`$ as known cells, `nest_nh = 1`) matches the parent within 1e-10 |
 | [wallpond](../../../test/wallpond/en/README.md) | a pond behind the walls | in the short-wave configuration `nh`, the strip level is the same with and without a pond behind channel levees and seawalls, and the pond level does not move (the projection adds no discharge on wall edges) |
 

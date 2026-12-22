@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """test/berode の図: 側岸侵食(f_berode)と、定着・崩落土塊との結合。
 
-  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)・figs/repose.svg(安息角崩落と組むとき)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)と param の値から描く。結果図は ./Run.sh の結果
 (save_*/state.dat、result_slump*/Ht9998.txt、Screen.log の台帳の行)を読み、検定(Check_berode.py)と
-同じ量(水路に接する河岸 2 行の Δz、損失体積の比、台帳の比、崖錐の総量)を描く。
+同じ量(水路に接する河岸 2 行の Δz、損失体積の比、台帳の比、崖錐の総量)を描く。安息角崩落と組む図は
+rep35・rep60 の横断と、10 s から 60 s に崩落・安息角崩落が動かした体積(項目 9 の台帳の差)を描く。
 """
 import os
 import re
@@ -261,6 +262,81 @@ def result():
     F.save(fig, 'result.webp')
 
 
+def rep_ledgers():
+    """Screen.log の崩落・安息角崩落の台帳(かさの体積)を実行ごとに合算する(Check_berode.py の項目 9 と同じ)。"""
+    rock, aval, cur = {}, {}, None
+    for line in open(os.path.join(HERE, 'Screen.log'), encoding='utf-8', errors='replace'):
+        m = re.search(r'reading list_sysparam in param_(\w+)\.txt', line)
+        if m:
+            cur = m.group(1)
+            continue
+        m = re.search(r'rockfall moved\s+(\S+)\s*m3 \(bulk\) over (\d+) free-face', line)
+        if m and cur:
+            rock[cur] = rock.get(cur, 0.0) + float(m.group(1))
+        m = re.search(r'avalanching moved\s+(\S+)\s*m3 \(bulk\) over (\d+) edge-updates', line)
+        if m and cur:
+            aval[cur] = aval.get(cur, 0.0) + float(m.group(1))
+    return rock, aval
+
+
+def repose():
+    fig, ax = F.figure(1, 2, width=11.0, height=3.9, gridspec_kw=dict(wspace=0.32, width_ratios=(1.25, 1.0)))
+    a, b = ax[0], ax[1]
+    tags = (('rep35', T('rep35(φ_r = 35°。注意が出る)', 'rep35 (φ_r = 35°, warned)')),
+            ('rep60', T('rep60(φ_r = 60°。注意なし)', 'rep60 (φ_r = 60°, no warning)')))
+
+    # (a) 60 s 後の横断(x = 15.5 m の北の河岸寄り)
+    i = 15
+    js = np.arange(1, NY + 1)
+    yv = (js - 0.5) * DX
+    zb = 10.0 - S * (i + 0.5) * DX
+    z0 = np.loadtxt(os.path.join(HERE, 'zinit.txt'))[:, i] - zb
+    xs, zs0 = F.steps(yv, z0)
+    a.plot(xs, zs0, color=F.TEXT2, lw=1.0, ls=(0, (3, 2)), label=T('初期の地盤', 'initial ground'))
+    for k, (tag, lab) in enumerate(tags):
+        z1 = z0 + dz_of(tag)[:, i]
+        _, zs1 = F.steps(yv, z1)
+        a.plot(xs, zs1, color=F.SERIES[k], lw=1.8 if k == 0 else 1.4, label=lab)
+        jb = J1 - 1                                    # 水路に接する河岸の行
+        step = z1[jb - 1] - z1[jb]
+        if k == 0:
+            F.dim(a, (5.35, z1[jb]), (5.35, z1[jb - 1]), T('%.2f m(≤ tan 35°·Δx)' % step,
+                  '%.2f m (≤ tan 35°·Δx)' % step), offset=(0.15, 0.0), ha='left')
+        else:
+            F.dim(a, (4.65, z1[jb]), (4.65, z1[jb - 1]), T('%.2f m(= H_c)' % step, '%.2f m (= H_c)' % step),
+                  offset=(-0.15, 0.0), ha='right')
+    a.set_xlim(0, 10.0)
+    a.set_ylim(-0.3, 2.4)
+    a.set_xlabel(T('y 方向の位置(北端から, m)', 'distance from the north edge (m)'))
+    a.set_ylabel(T('水路の河床からの高さ (m)', 'height above the channel bed (m)'))
+    a.set_title(T('(a) 60 s 後の横断(x = 15.5 m):河岸の段の高さ', '(a) Cross-section after 60 s (x = 15.5 m): bank steps'))
+    a.legend(loc='upper right', fontsize=7.5)
+    F.grid(a)
+
+    # (b) 10 s から 60 s に動いた体積(台帳の差。始めの段の崩れが終わった後、流れが作った段差の崩れ)
+    rock, aval = rep_ledgers()
+    xk = np.arange(2)
+    w = 0.36
+    for m, (led, col, lab) in enumerate(((rock, F.SERIES[3], T('崩落(f_rockfall)', 'rockfall (f_rockfall)')),
+                                         (aval, F.SERIES[2], T('安息角崩落(f_repose)', 'avalanching (f_repose)')))):
+        v = [led[t] - led[t + '_t10'] for t, _ in tags]
+        xb = xk + (m - 0.5) * w
+        b.bar(xb, v, width=w, color=col, label=lab)
+        for x, y in zip(xb, v):
+            F.note(b, x, y + 0.006, '%.3f' % y, ha='center', va='bottom')
+    b.set_xticks(xk)
+    b.set_xticklabels([T('rep35(φ_r = 35°)\n注意が出る', 'rep35 (φ_r = 35°)\nwarned'),
+                       T('rep60(φ_r = 60°)\n注意なし', 'rep60 (φ_r = 60°)\nno warning')])
+    b.set_xlim(-0.6, 1.6)
+    b.set_ylim(0, 0.36)
+    b.set_ylabel(T('10〜60 s に動いた体積 (m³、かさ)', 'volume moved in 10–60 s (m³, bulk)'))
+    b.set_title(T('(b) 流れが作った段差を崩したのはどちらか', '(b) Which process removed the steps cut by the flow'))
+    b.legend(loc='upper center', fontsize=7.5)
+    F.grid(b, axis='y')
+    F.save(fig, 'repose.svg')
+
+
 if __name__ == '__main__':
     setup()
     result()
+    repose()

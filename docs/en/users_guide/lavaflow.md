@@ -27,7 +27,7 @@ the implementation record is developer.md Sec. 51.
 - [Output and monitoring](#output-and-monitoring)
 - [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
 - [Tests and examples](#tests-and-examples)
-- [Constraints and interactions](#constraints-and-interactions)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 - [Changes that altered results (for comparing with earlier versions)](#changes-that-altered-results-for-comparing-with-earlier-versions)
 
 How to read the results (fields, ledgers, measurement columns, restart) is summarized in [Output and monitoring](#output-and-monitoring) on this page.
@@ -42,7 +42,7 @@ How to read the results (fields, ledgers, measurement columns, restart) is summa
   surface $`s = z + h_l`$ (the flow law below; $`\tau_y = 0`$ gives Newtonian
   viscous flow). $`S`$ is made from the gradients both across and along the
   edge, so the shape of stopped lava does not depend on the grid orientation
-  (see [Constraints](#constraints-and-interactions) below).
+  (see [the limits section](#what-it-cannot-do-and-the-limits-of-accuracy) below).
 - When `lv_wsol > 0`, lava in "stopped" cells — where the maximum
   depth-averaged speed over the surrounding edges is below `lv_vsol` —
   is converted to z at the rate `lv_wsol` (m/s; irreversible). Only edges
@@ -121,7 +121,7 @@ following (calibration quantities):
 | Basaltic, hot pahoehoe (Hawaiian type) | 1e2-1e3 | 0-500 | Smaller eta means more subcycles |
 | Basaltic aa lava (Etna / Izu-Oshima type; default) | 1e3-1e4 | 1e3-5e3 | Crystallization during flow raises eta by an order of magnitude |
 | Andesitic (Fuji / Asama type) | 1e5-1e7 | 1e4-1e5 | Thick flows; stopping thickness tau_y/(rho g tan) of several m to 10 m |
-| Dacite to rhyolite lava domes | >=1e9 | >=1e5 | Up to an estimate of the shape at rest held by the yield stress (plastic dome). Talus, growth from inside and collapse are out of scope ([Constraints](#constraints-and-interactions) below) |
+| Dacite to rhyolite lava domes | >=1e9 | >=1e5 | Up to an estimate of the shape at rest held by the yield stress (plastic dome). Talus, growth from inside and collapse are out of scope ([the limits section](#what-it-cannot-do-and-the-limits-of-accuracy) below) |
 
 ## Parameters
 
@@ -542,7 +542,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   follows changes with the vent position, that the lava stops by cooling once the effusion ends, and
   that at a higher effusion rate the same volume flows further and wider.
 
-## Constraints and interactions
+## What it cannot do, and the limits of accuracy
 
 - **Interaction with water is through the topography only**: surface
   water does not see flowing lava and flows over the bed z (the same
@@ -624,6 +624,14 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   by subcycling. Very fluid basalt (η ≤ 10² Pa s) makes the subcycle
   count — and cost — large (if the run stops on lv_nsubmax, shorten
   dt_lavaflow_c or reconsider η; lava_plan.md Sec. 6).
+- **What has been verified**: the test [test/lava](../../../test/lava/en/README.md) checks the analytic solutions
+  (the Huppert similarity solution, the Bingham stopping thickness, the plastic dome), the differences by grid and valley
+  orientation, solidification and the burial of the soil layer, and in the temperature mode the exact solution of
+  cooling and the conservation of heat ([tests and examples](#tests-and-examples)). No test or example compares with the
+  reach or thickness of lava flows of real eruptions. The example shield_volcano compares, as a guide, the shape of a
+  volcano grown without computing temperature with statistics of real shield volcanoes (slope, ratio of height to
+  diameter), and shows that with yield stresses in the range measured for flowing lava the volcano comes out flatter
+  than real ones (it approaches them when an effective value that includes stopping by cooling is given).
 
 ## Changes that altered results (for comparing with earlier versions)
 
@@ -634,11 +642,11 @@ development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
-| 2026-11-05 | Default of the diagonal share of the flow `lv_diagratio` from 0 to 1/3 (4 neighbours → the 8-neighbour 9-point stencil with reassignment of blocked shares; valley orientation in [Constraints and interactions](#constraints-and-interactions)) | Flows down narrow valleys oblique to the grid. Before, a diagonal valley one cell wide whose cells touch only at corners did not flow, and a band of three diagonal lines carried −33 % compared with a valley along a grid axis (now +6.5 %). The computation takes a little over 10 % longer | `lv_diagratio = 0` | §99 |
+| 2026-11-05 | Default of the diagonal share of the flow `lv_diagratio` from 0 to 1/3 (4 neighbours → the 8-neighbour 9-point stencil with reassignment of blocked shares; valley orientation in [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)) | Flows down narrow valleys oblique to the grid. Before, a diagonal valley one cell wide whose cells touch only at corners did not flow, and a band of three diagonal lines carried −33 % compared with a valley along a grid axis (now +6.5 %). The computation takes a little over 10 % longer | `lv_diagratio = 0` | §99 |
 | 2026-11-05 | Default of the face temperature of the heat advection `f_lvtemp_scheme` from 1 (first-order upwind) to 3 (MUSCL + van Leer; numerical diffusion of the heat advection in [Temperature mode](#temperature-mode-f_lvtemp--1)) | Runs in the thermal mode (`f_lvtemp = 1`). The crosswind numerical diffusion of a flow oblique to the grid drops to about 1/10. For a flow uniform across, the length and the shape of the deposit change (test/lava configuration 9, 4 neighbours, 5 m cells: length 55 → 50 m, largest deposit thickness 3.34 → 3.54 m), but with irregularities the difference is small | `f_lvtemp_scheme = 1` (to undo also the `lv_diagratio` change of the same day, `lv_diagratio = 0` as well) | §97 |
-| 2026-11-03 | The soil of a cell where lava solidified (with the moving bed layer, fines and talus that are part of it, and the fixation of the soil) is buried under the lava, and groundwater that lost the capacity of the soil is moved to the surface ([Constraints and interactions](#constraints-and-interactions)) | Runs that combine lava flows with soil (landform change, groundwater that uses the soil as its layer). Before, the soil stayed on top of the new lava, later rain and flow eroded it, and the groundwater remained (in configuration 6 of test/lava, 80 cells under the lava kept 1 m of soil and subsurface storage; now 80 m³ of soil is buried and 5.65 m³ of groundwater moves to the surface). The lava deposits do not change | | §51.6 |
+| 2026-11-03 | The soil of a cell where lava solidified (with the moving bed layer, fines and talus that are part of it, and the fixation of the soil) is buried under the lava, and groundwater that lost the capacity of the soil is moved to the surface ([What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)) | Runs that combine lava flows with soil (landform change, groundwater that uses the soil as its layer). Before, the soil stayed on top of the new lava, later rain and flow eroded it, and the groundwater remained (in configuration 6 of test/lava, 80 cells under the lava kept 1 m of soil and subsurface storage; now 80 m³ of soil is buried and 5.65 m³ of groundwater moves to the surface). The lava deposits do not change | | §51.6 |
 | 2026-11-03 | The stop test for solidification does not count edges that carry no flux (to a neighbour without lava whose ground is higher than the lava surface; [Output and monitoring](#output-and-monitoring)) | Lava touching a valley wall or the edge of earlier solidified lava. Before, it did not solidify even at rest (in front of the step of test/lava configuration 5, the column against the wall stayed molten and the solidified fraction was 0.869) | | §51.5 |
-| 2026-11-03 | Yield and stopping are judged on the gradient magnitude from the gradients across and along the edge (grid orientation in [Constraints and interactions](#constraints-and-interactions)) | The shape of lava spreading until it stops at yield. Before, lava fields became diamonds elongated along the grid axes (for a dome on a flat bed, the distance to the front along the diagonals was 0.74 times that along the grid axes, and the centre thickness was +9.5 % from the analytic solution) | | §51.4 |
+| 2026-11-03 | Yield and stopping are judged on the gradient magnitude from the gradients across and along the edge (grid orientation in [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)) | The shape of lava spreading until it stops at yield. Before, lava fields became diamonds elongated along the grid axes (for a dome on a flat bed, the distance to the front along the diagonals was 0.74 times that along the grid axes, and the centre thickness was +9.5 % from the analytic solution) | | §51.4 |
 
 The § numbers of the development record are sections of docs/developer.md.
 

@@ -185,9 +185,10 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (python3 Fig.py en draws 
 ```
 
 `../suspend/Check_suspend.py` gives the verdict (there is no comparison with a reference). `Run.sh` copies `save/` to
-`save_serial/`, and `Fig.py` reads `save_serial/`. This case does not run in CI. Hillslope erosion is a one-pass
-morphological process that does not read neighbours, and the state.dat of np = 1, 2, 4 was confirmed byte-identical to
-the serial result when it was implemented (developer.md §19.5).
+`save_serial/`, and `Fig.py` reads `save_serial/`.
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
+Hillslope erosion is a one-pass morphological process that does not read neighbours, and the state.dat of np = 1, 2, 4
+was confirmed byte-identical to the serial result when it was implemented (developer.md §19.5).
 
 | File | Contents |
 |---|---|

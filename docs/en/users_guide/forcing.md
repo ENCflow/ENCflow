@@ -19,6 +19,7 @@ calendar and other dependencies when combining them.
 - [Output and monitoring](#output-and-monitoring)
 - [Summary of combination requirements](#summary-of-combination-requirements)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 **Precipitation (`fn_precip`) supplies mass to the water budget**;
 **meteorological forcing (`fn_meteo`) supplies temperature and elevation
@@ -94,7 +95,7 @@ Select how rainfall is given with `prtype`. When `fn_precip` reads a settings fi
 | Parameter | Default | Meaning |
 |---|---|---|
 | prval | - | Time-series pairs `(time (min), value)`. The value is rainfall intensity (mm/h) for prtype=1 and a multiplier for prtype=2. After the last time, the last value persists |
-| dt_prupdate | 1 | Rainfall update interval (min) (prtype=1, 2; not used with prtype=3) |
+| dt_prupdate | 1 | Rainfall update interval (min). The value built at the time of the update step is used until the next update (prtype=1, 2; not used with prtype=3) |
 | fn_prmap | "" | Precipitation distribution file (prtype=2) |
 | fn_maplist | "" | List of distribution file names (one file per line; prtype=3). **Paths inside the list are also relative to dir_data** (not relative to the list file) |
 | dt_maplist(_c) | 60 | Time interval of the distribution files (min) (prtype=3). `_c` takes a string with a unit (below) |
@@ -458,11 +459,57 @@ list_meteo / list_evap / list_snow in
 ## Tests and examples
 
 - [test/chichibu](../../../test/chichibu/en/README.md): uniform rainfall on a real-terrain catchment, with regression checks for runoff collection and flood-wave propagation.
-- [test/prmap](../../../test/prmap/en/README.md): the time units of rainfall distributions (dt_mapunit, dt_maplist), the runoff rate runoff_rate and a save and restart in the middle of a frame, checked by the depth in a flat closed domain equalling the accumulated rain. It also checks the format of the time column of Log.txt in long runs.
+- [test/prmap](../../../test/prmap/en/README.md): the time units of rainfall distributions (dt_mapunit, dt_maplist), the runoff rate runoff_rate, the holding of precipitation between updates of `dt_prupdate`, and saves and restarts in the middle of a frame and between updates, checked by the depth in a flat closed domain equalling the accumulated rain. It also checks the format of the time column of Log.txt in long runs.
 - [test/icevap](../../../test/icevap/en/README.md): equivalence of minimal input and explicitly specified defaults for fixed-rate interception, initial loss and constant evapotranspiration.
 - [test/evapdry](../../../test/evapdry/en/README.md): reduction by the dryness of the soil (evap_hglim). In a flat closed domain, the subsurface storage after rain matches the analytical solution (linear, then exponential decay).
+- [test/petmelt](../../../test/petmelt/en/README.md): potential evapotranspiration by the Hamon and Thornthwaite formulas and by monthly values (`f_evmodel` = 3, 4 and 2), and degree-day snowmelt. In a flat closed domain the depth and the snow water equivalent match, within rounding, the accumulation by the rule that evaluates the calendar day and the temperature at the end time of the step, and their deviation from the continuously evaluated solution stays within a bound proportional to Δt. The calendar across a leap day is also checked.
 - [test/wqsalt](../../../test/wqsalt/en/README.md): time-series input of the potential evapotranspiration (case evts: a triangular series repeated twice by the cyclic forcing; the cumulative evaporation matches the integral at the end of each cycle and exceeds it by (Δt/2)·PET, at most 0.033 mm, in between).
 - [test/frost](../../../test/frost/en/README.md): comparison with analytical values for the freezing index and infiltration suppression under constant air temperature.
+
+## What it cannot do, and the limits of accuracy
+
+- **Precipitation is used as given**: the model does not interpolate gauge rainfall in space,
+  correct radar rainfall or generate orographic precipitation (build a distribution in
+  preprocessing and give it with `prtype` = 3; the only elevation correction is the uniform
+  factor above). The values of a `prtype` = 3 distribution stay constant over the frame interval
+  `dt_maplist` and are not interpolated between frames.
+- **Interception uses simple models**: the fixed interception rate stores no water in the canopy,
+  and the initial loss is the simplest form of canopy storage. The free canopy capacity recovers
+  only through evapotranspiration (it does not recover without it), and the evaporation rate from
+  the canopy is not computed from wind or radiation
+  ([explanation §1](forcing_models.md#1-rainfall-interception)).
+- **The elevation correction of temperature uses a constant lapse rate**: the correction of a
+  uniform temperature does not represent inversions or temperature differences due to slope
+  aspect (insolation); when they matter, build a temperature distribution in preprocessing and
+  give it instead.
+- **Potential evapotranspiration comes from a temperature formula or a given value**: the Hamon and
+  Thornthwaite formulas (`f_evmodel` = 3 and 4) are simple methods that use no radiation, wind or
+  humidity, and are meant to be calibrated with `evap_kc`. Both are discontinuous at their
+  switches. The Hamon formula is 0 below 0 °C and jumps to the formula value at 0 °C. The
+  Thornthwaite formula jumps a little where it switches to the high-temperature form at 26.5 °C,
+  and above 37.5 °C its value falls as the temperature rises (0 above 58.4 °C). The Thornthwaite
+  formula and its high-temperature form are formulas for monthly mean temperatures, and ENCflow
+  uses the temperature at the start of the calendar day as is. Daily temperatures swing more than
+  monthly means, so they cross the switches more easily and also fall more easily above 37.5 °C
+  ([explanation §3](forcing_models.md#3-potential-evapotranspiration-hamon-and-thornthwaite)). The
+  temperature at the start of each calendar day sets that day's value, which stays constant within
+  the day. There is no
+  Penman-Monteith or similar formula. Evapotranspiration is taken, as far as water is available,
+  from the canopy storage, then surface water, then storage, then groundwater; the vertical
+  distribution of soil moisture, the difference between bare-soil evaporation and plant
+  transpiration, and sublimation from snow are not represented
+  ([explanation §3](forcing_models.md#3-potential-evapotranspiration-hamon-and-thornthwaite)).
+- **Snow uses the degree-day method**: melt depends only on the temperature and the degree-day
+  factor (no energy balance is solved), and refreezing, liquid water held in the snow and
+  sublimation are not treated. Redistribution of snow by wind (drifts) is not represented either.
+- **What has been verified**: interception (fixed, initial loss and two-stage), the time units of
+  rainfall distributions and restarts, constant evapotranspiration with the reduction by soil
+  dryness, the time series of potential evapotranspiration, potential evapotranspiration by the
+  Hamon and Thornthwaite formulas and by monthly values, and the degree-day melt are checked
+  against analytical solutions or closed forms (the list above). The check of Hamon and
+  Thornthwaite covers only March at 35° N (and, for Thornthwaite, high temperatures in July) and
+  confirms that ENCflow computes the formulas as written. No comparison has been made with observed evapotranspiration, snowpack or snowmelt
+  runoff (the examples with snow or evapotranspiration are idealized set-ups).
 
 ## References
 

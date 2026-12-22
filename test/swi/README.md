@@ -182,10 +182,11 @@ make
 python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-合否は `Check_swi.py` が判定します(判定 (1)〜(4))。reference は持ちません。CI では回しません。`Run.sh` は、MPI との
-比較のために `save/` と Swi の 3 つの出力(`Swi9998`・`Swi9999`・`Swit9999`)を `save_serial/` に写します。`Run_MPI.sh N`
-は N ランク(既定 2)で同じ判定 (1)〜(4) を行い、`save/state.dat`・`save/swi.dat` と Swi の 3 つの出力を、`save_serial/` の
-逐次の写しとバイトで比べます。既定のビルドでは一致しないと不合格で、`make OPT=fast` のビルドでは
+合否は `Check_swi.py` が判定します(判定 (1)〜(4))。reference は持ちません。
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します(`Run_MPI.sh` は回しません)。
+`Run.sh` は、MPI との比較のために `save/` と Swi の 3 つの出力(`Swi9998`・`Swi9999`・`Swit9999`)を `save_serial/` に
+写します。`Run_MPI.sh N` は N ランク(既定 2)で同じ判定 (1)〜(4) を行い、`save/state.dat`・`save/swi.dat` と Swi の 3 つの
+出力を、`save_serial/` の逐次の写しとバイトで比べます。既定のビルドでは一致しないと不合格で、`make OPT=fast` のビルドでは
 警告だけです(developer.md §172.2)。
 
 | ファイル | 内容 |

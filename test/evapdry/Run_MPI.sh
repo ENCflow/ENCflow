@@ -11,5 +11,6 @@ PET=48
 python3 Check_evapdry.py decay result $PET 0.02 || exit 1
 python3 Check_evapdry.py evbal result $AREA || exit 1
 python3 Check_evapdry.py ledger result || exit 1
+python3 Check_evapdry.py surface result || exit 1
 
 echo "=== evapdry verification PASS ==="

@@ -1,8 +1,9 @@
 !======================================================================
 ! bmi_vars 構成 ga: Green-Ampt 地下水 + 気温 + 積雪(none と同じ平坦・閉領域・一様降雨)。
-!   機能依存の BMI 変数の get は同じだが、hg の set は拒否される(私有の累積浸透と不整合)。
-!   気温 -5 ℃で降雨は全て雪になり swe が一定速度で増える。h0 は浸透能
-!   より十分大きく、バケツの hg は毎ステップ rate×dt だけ増える
+!   機能依存の BMI 変数の get・set は full と同じ(hg の set も受理する。Green-Ampt は
+!   累積浸透深 F を hg そのものとし、私有の状態を持たない)。
+!   気温 -5 ℃で降雨は全て雪になり swe が一定速度で増える。h0 は浸透量
+!   より十分大きく、hg は毛管吸引の項で F(= hg)とともに下がる浸透能で増える
 !   developer.md §76、bmi/python/test_vars.py
 !======================================================================
 &list_sysparam
@@ -59,10 +60,11 @@
 /
 
 &list_gwflow
-  f_gwvertical = 2          ! Green-Ampt(hg の set は拒否)
+  f_gwvertical = 2          ! Green-Ampt
 /
 
 &list_gwflow_greenampt
+  gw_psif = 1.0e-4          ! 毛管圧力水頭 (m)。60 s で吸引の項が K_sv と同じ桁になる小さな値
 /
 
 &list_meteo

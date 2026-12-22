@@ -253,9 +253,9 @@ solution of brk, and the cumulative ledger:
 ```
 
 **7. Restart** (`Check_wfshoal.py rt` and `Run.sh`). The ledger of rt2 has at least one row, the time of each row is in the straight run unst,
-and the maximum relative difference of in, out, absorbed, breaking, limit, storage and storage0 (columns where the straight run is nonzero)
-is below 1e-12. `wavefield.dat` and `state.dat` in `save_rt/` and `result_rt2/Wh9998.bil` are byte-identical to `save_all/` and
-`result_unst/` of the straight run.
+the maximum relative difference of all the cumulative ledger columns (in, out, absorbed, breaking, friction, limit, dry, trunc) and of storage
+and storage0 (where the straight run is nonzero) is below 1e-12, and rt2 is 0 where the straight run is 0. `wavefield.dat` and `state.dat`
+in `save_rt/` and `result_rt2/Wh9998.bil` are byte-identical to `save_all/` and `result_unst/` of the straight run.
 
 **8. No action on the flow** (`Run.sh`). `Log.txt` of nowf is byte-identical to the base `Log.txt`.
 
@@ -303,7 +303,7 @@ height and period).
 | 5 | brk, brkjb | Cells at the limit | 3 (i = 107–109), 2 (i = 108, 109) | not checked |
 | 6 | unst | Front at 60 s and group-velocity travel distance | 434.2 m and 435.0 m (difference 0.8 m) | < 20 m |
 | 6 | unst | Difference from the quasi-steady solution at 900 s / cumulative ledger residual | 0 / 3.95e-14 | < 1e-5 / < 1e-9 |
-| 7 | rt2 | Difference of the 14 ledger rows (120–900 s) / 3 files | 0 / byte-identical | < 1e-12 / identical |
+| 7 | rt2 | Difference of the 14 ledger rows (120–900 s) / columns 0 in every row / 3 files | 0 / out, friction, dry, trunc, storage0 stay 0 / byte-identical | < 1e-12 / 0 / identical |
 | 8 | nowf | `Log.txt` | byte-identical | identical |
 | 9 | bad | Stop with the reason | stops | — |
 
@@ -343,6 +343,8 @@ height and period).
   about 1 %) is not checked.
 - The arrival of the front is checked at one time, t = 60 s. The offshore directional distribution (the cos^s distribution with spreading of
   20° and 15°) is not compared with theory.
+- The restart configuration (unst) has no outflow, bottom friction, drying or truncation, so for the ledger columns out, friction, dry and
+  trunc the check only confirms that they stay 0 after the restart. A save and restart while these columns have values is not checked.
 - The model is phase-averaged with one representative period, so diffraction, reflection, frequency spreading and wind growth are not
   represented.
 - In this case the wave field does not act on the flow. The action on the flow is checked in [test/wfcurrent](../../wfcurrent/en/README.md),

@@ -184,8 +184,9 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 ```
 
 合否は `../suspend/Check_suspend.py` と `Check_spread.py` が判定します(reference との比較はしません)。`Run.sh` は
-`save_0/`・`save_l/` を `save_0_serial/`・`save_l_serial/` に複製し、`Fig.py` はその複製を読みます。このケースは CI
-では回しません。平滑化は各回の後にハロを交換し、np = 2, 4 の state.dat が逐次とバイト一致することを実装時に確かめて
+`save_0/`・`save_l/` を `save_0_serial/`・`save_l_serial/` に複製し、`Fig.py` はその複製を読みます。
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します(`Run_MPI.sh` は回しません)。
+平滑化は各回の後にハロを交換し、np = 2, 4 の state.dat が逐次とバイト一致することを実装時に確かめて
 います(developer.md §84.16)。
 
 | ファイル | 内容 |

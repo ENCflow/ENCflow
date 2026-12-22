@@ -766,7 +766,9 @@ README の表は利用者向け文書として残す(表との照合は test_nes
    S 区分で置換してよいのは、所有モジュールが**その配列以外に私有の
    状態を持たない**(置換後に不整合が残らない)場合に限る:
    - hg: bucket(f_gwvertical=1)は私有状態なし → 受理。Green-Ampt
-     (=2)は累積浸透の私有状態と不整合になる → 拒否(ierr=2)。層2・
+     (=2)は累積浸透の私有状態と不整合になる → 拒否(ierr=2)
+     (2026-12-21 に受理へ変更: Green-Ampt は累積浸透を hg そのものとし
+     私有状態を持たない。developer.md §76.2)。層2・
      管路層は別変数(hg2・hgc)なので hg の置換は層1のみ。容量
      (sd·sy0)超過は拒否せず次ステップのモデル処理に任せる(bucket の
      溢流と同じ経路)— 実装時に bucket の契約を確認する。
@@ -795,7 +797,7 @@ README の表は利用者向け文書として残す(表との照合は test_nes
 |---|---|---|
 | 0 | 等価リファクタ: 名前表の一元化(§11.4)+ ensure_items の存在フィルタ基盤(`m_main_has_value`。既存変数は常に真)+ initialize ごとの表再生成 | BMI 経由 wave/chichibu が reference と identical。bmi-tester wave 92 passed・bmi_nest 170 passed 不変。test_set_value.py・test_nest.py PASS |
 | 1 | get の追加(第1弾: hg, swe, sd, hs, cqc, hi, hl、任意で hmax/vvmax/qqmax) | 無効時: reference 全ケース PASS。有効時: get の場と m_output の同時刻の出力(Hg・Sw(×1000)・Sd・Hs・C・Hi・Hl)が一致。機能の多いケース(例: test/gwseep・test/frost・雪のケース)で bmi-tester を新たに回し passed / 0 failed。ネスト系で親子の機能構成が違うケースの変数表が格子ごとに正しい。MPI np=1,2,4 で BMI ドライバ identical |
-| 2 | set 第1弾: hg(bucket)、swe | 同値 set の不変性(半分で get → set → 継続。Log 全行一致)を地下水・雪のケースで。誤用: Green-Ampt での hg set・無効時の set・負値が BmiError。無効時 reference 不変。MPI np=1,2,4 |
+| 2 | set 第1弾: hg(bucket)、swe | 同値 set の不変性(半分で get → set → 継続。Log 全行一致)を地下水・雪のケースで。誤用: Green-Ampt での hg set(2026-12-21 に受理へ変更。developer.md §76.2)・無効時の set・負値が BmiError。無効時 reference 不変。MPI np=1,2,4 |
 | 3 | 需要待ち: 気温の外部供給(F)、hs・cq の S、境界 η_e(F) | 各自 |
 
 文書: bmi/README.md と README.en.md の変数表(存在条件の列を追加)、

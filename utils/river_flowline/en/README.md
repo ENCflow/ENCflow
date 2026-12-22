@@ -52,7 +52,8 @@ original channel mask 9582 cells -> re-mapped channel mask 6515 cells
 ## Procedure
 
 1. **Determine the flow lines.** The receiver of each cell is the steepest of its 8 neighbours (D8;
-   O'Callaghan & Mark 1984). For cells without a lower neighbour (flats left by the depression filling,
+   O'Callaghan & Mark 1984). The slope is the elevation difference divided by the distance measured in
+   grid indices (1 for a side neighbour, √2 for a diagonal); the cell dimensions (Δx, Δy) are not used. For cells without a lower neighbour (flats left by the depression filling,
    remaining depressions) the receiver is the neighbour taken out first by Priority-Flood (Barnes et al.
    2014), which takes cells out in ascending order of elevation starting from the cells on the edge of
    the domain and spreads to their neighbours. Edge cells without a lower neighbour are the end points
@@ -106,6 +107,11 @@ carried the channel roughness return to the slope roughness).
   the 8 neighbours). For channels wider than the grid spacing and for lakes, only the cells passed by
   flow lines become channel cells (where the original mask is painted as an area, the range passed by
   the flow lines from its cells remains).
+- Because slopes are measured with distances in grid indices, on a grid with non-square cells (such as a
+  grid divided by longitude and latitude) the receiver can differ from the steepest descent measured in
+  metres. On the 200 m grid of tutorials/chichibu (geographic 8″ × 8″; 200.4 m east–west and 246.6 m
+  north–south), distances in metres change the receiver of 11.9 % of the cells and the re-mapped mask in
+  40 cells (2.7 %) (limitations of [test/river_flowline](../../../test/river_flowline/en/README.md#limitations)).
 - On the flats left by the depression filling the flow lines follow the order in which Priority-Flood
   takes the cells out and carry no information about the terrain (on the 100 m grid of Chichibu the
   cells without a lower neighbour are 2 % of the domain; nine tenths of them are cells of the original

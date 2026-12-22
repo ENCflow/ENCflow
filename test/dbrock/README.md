@@ -169,8 +169,8 @@ reference とは比べません。$`E_{d0}`$ は `Check_dbrock.py` が save の 
 \text{(DB2-2)}\ \left\lvert \frac{\sum h_s A + (1-\lambda)\sum (\mathrm{sd} - \mathrm{sd}_0)A}{(1-\lambda)\,V_d} - 1\right\rvert < 10^{-7}
 ```
 
-DB2-1 の左辺と右辺の単位は m³ です(`Check_dbrock.py` の表示は「tol 1e-10」ですが、判定は $`\max(1, \sum h_s A)`$ を掛けた
-値で行い、この構成では 9.1e-10 m³ です)。
+DB2-1 の左辺と右辺の単位は m³ で、右辺はこの構成では 9.1e-10 m³ です(`Check_dbrock.py` は $`\max(1, \sum h_s A)`$ を掛けた
+後の許容も表示します)。
 (DB2-3)$`\max\lvert(\mathrm{sd} - \mathrm{sd}_0) - (z - z_0) - R_i\rvert < 10^{-12}`$ m かつ $`\lvert\sum R_i A / V_d - 1\rvert < 10^{-7}`$。
 (DB2-4)$`V_d > 10^{-3}`$ m³ かつ $`\max\lvert z - z_0\rvert > 10^{-3}`$ m(岩盤侵食と E-D が働いたこと)。
 

@@ -28,7 +28,7 @@ module m_gwflow_bucket
   ! ==============================================================
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
-  use m_state, only : t_state, sect_cell, sect_dvh, wfr_of
+  use m_state, only : t_state, sect_cell, sect_dvh, wfr_of, gw_room_h
   use m_parallel, only : par_info, par_stop, dcp
   use m_util, only : param_default
   implicit none
@@ -119,8 +119,9 @@ subroutine gwflow_bucket_calc(gwb, p, g, s, it, dts)
         if (s%kbed(i,j) >= 0.0) rt = s%kbed(i,j)
       end if
       if (allocated(s%frofac)) rt = rt * s%frofac(i,j)
-      ! 浸透フラックス: 浸透能・表面水量・残容量の最小
-      fx = min(rt * dts, s%h(i,j), gwb%cap - s%hg(i,j))
+      ! 浸透フラックス: 浸透能・表面水量・残容量の最小。残容量は地下の増分で比べる
+      ! (河道幅・家屋の空隙率のセル。§198.6。Green-Ampt と同じ)
+      fx = min(rt * dts, s%h(i,j), gw_room_h(s, i, j, gwb%cap - s%hg(i,j)))
       fx = max(fx, 0.0)
       ! 反対称適用(契約1)と水位の回復(契約2)
       hb = s%h(i,j)

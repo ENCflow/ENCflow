@@ -12,6 +12,7 @@
 - [Output data and coordinate systems](#output-data-and-coordinate-systems)
 - [Specifying measurement locations](#specifying-measurement-locations)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 ## The big picture
 
@@ -239,3 +240,26 @@ the interior of a cell.
 
 - [test/gtif](../../../test/gtif/en/README.md): unit test of reading GeoTIFFs in projected and geographic coordinates, reading their georeference (origin, cell size, EPSG, nodata) and re-reading written files.
 - [examples/tsunami_fault](../../../examples/tsunami_fault/en/README.md): fault locations specified in longitude/latitude or projected coordinates, with bil/GeoTIFF georeferencing examples.
+
+## What it cannot do, and the limits of accuracy
+
+- **The equations are solved on a plane grid**: the computation uses a plane grid with uniform dx and
+  dy, without terms for the curvature of the Earth or the Coriolis force
+  ([shallow-water equations explained](shallow_water.md#3-names-and-meaning-of-the-terms)). Grid distances
+  in a projected coordinate system are taken as ground distances as they are, without the scale factor
+  of the projection (about 0.9996 to 1.001 in UTM, for example).
+- **A latitude-longitude grid does not represent the change of the east–west width with latitude**: dx
+  and dy are the constant values of the namelist, and every cell of the domain is computed with the same
+  size. The real east–west width is proportional to the cosine of the latitude, so over 1 degree from
+  south to north the widths at the northern and southern edges differ by about 1.2 % near 35°, 1.8 %
+  near 45° and 3.1 % near 60°. To look at areas, distances or discharges more finely than this, or for a
+  domain that spans a wide range of latitude, reproject the data to a projected coordinate system in a
+  GIS before giving it to the model.
+- **No coordinate transformation**: reprojection, automatic conversion of coordinates in another CRS and
+  conversion between vertical datums are done outside the model (in preprocessing or a GIS). When
+  measurement locations are given in real coordinates, write them in the CRS of the input data.
+- **What has been verified**: reading and writing georeference is checked by
+  [test/gtif](../../../test/gtif/en/README.md), and the coordinates in the headers of probes and transects
+  by [test/recordxy](../../../test/recordxy/en/README.md) (including a latitude-longitude grid). No test or
+  example measures how the difference in east–west width above affects results on a latitude-longitude
+  grid.

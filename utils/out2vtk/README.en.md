@@ -193,3 +193,11 @@ Texture coordinates remain normalized to the grid extent, so draping still works
   all supported platforms, x86 / arm / NEC VE, qualify).
 - Size is roughly `(32 + 4 × number of variables)` bytes per grid cell per
   time step. Use `vars` to reduce it.
+- Reading txt output is much slower than bil or GeoTIFF (for one 4000 × 4000
+  grid, about 7 s for txt, 0.2 s for bil and 0.3 s for GeoTIFF, on the machine
+  used for development). For a large grid or many output times, include bil
+  or GeoTIFF in `f_output_mode` of the run
+  ([output format](../../docs/en/users_guide/io.md#output-format-f_output_mode))
+  for a faster conversion (when an output number exists in several formats,
+  out2vtk reads bil, then GeoTIFF, then txt). With txt only, the first pass
+  that counts the grid size takes about a tenth of the time to read one grid.

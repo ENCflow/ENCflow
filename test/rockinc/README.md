@@ -86,8 +86,9 @@ E_{a0} = f_r\,\beta\,q_c\,F_s(H),\qquad
 $`\tau_b`$ は掃流砂と同じセル値の Manning 閉じ($`h_e = \max(h, d_v)`$)で、既定の `f_gravity_correction = 2` では斜面に
 沿うせん断の倍率 $`\phi_s = (1 + (\hat{V}\cdot\nabla z)^2)(1 + \lvert\nabla z\rvert^2)^{1/6}`$ が掛かります(流れが一様な勾配 $`S`$ に
 沿えば $`(1 + S^2)^{7/6}`$。導出は ENCflow。developer.md §93)。剥離項は、岩盤河道の侵食速度を底面せん断応力で表す型[^howard83]の
-超過せん断応力形を $`k_p = k_e \tau_c^m`$ と置いた比形で、$`k_p`$ は $`\tau_b = 2\tau_c`$ での裸岩の下刻速度です(閾値つきの形の
-出典は解説で照合中)。被覆を層厚の指数関数で表す形は SPACE[^shobe17] と同じです。剥離した岩は同じ厚さの可動層になり
+超過せん断応力形を $`k_p = k_e \tau_c^m`$ と置いた比形で、$`k_p`$ は $`\tau_b = 2\tau_c`$ での裸岩の下刻速度です。閾値を引く
+線形の形(既定の $`m = 1`$)は Tucker & Slingerland[^tucker97] の岩盤河道の下刻の式と同じです($`m \ne 1`$ で閾値をべきの内側で
+引く形の典拠は確かめていません)。被覆を層厚の指数関数で表す形は SPACE[^shobe17] と同じです。剥離した岩は同じ厚さの可動層になり
 ($`z`$ は不変)、研磨で削れた分は細粒分として系外へ出ます($`z`$ が下がる)。1:1 の換算は ENCflow 独自の簡略化です。
 $`q_c`$ はセルの掃流砂容量(単位幅の固体流砂量。芦田・道上の式[^ashida72])で、$`q_c F_s`$ を床を叩く礫の量とみなします。
 
@@ -312,6 +313,7 @@ python3 Fig.py                        # 図を figs/ に描く(python3 Fig.py en
 
 [^ashida72]: 芦田和男・道上正規 (1972): 移動床流れの抵抗と掃流砂量に関する基礎的研究. 土木学会論文報告集, 206, 59–69. doi:10.2208/jscej1969.1972.206_59
 [^howard83]: Howard, A. D. and Kerby, G. (1983): Channel changes in badlands. *Geol. Soc. Am. Bull.*, 94, 739–752.(岩盤河道の侵食速度を出水時の底面せん断で表す。要旨で確認)
+[^tucker97]: Tucker, G. E. and Slingerland, R. (1997): Drainage basin responses to climate change. *Water Resour. Res.*, 33(8), 2031–2047. doi:10.1029/97WR00409(岩盤河道の下刻 $`\partial h_b/\partial t = -k_t(\tau - \tau_c)`$ = 式 (15)、2035 ページ。下刻が底面せん断(またはそのべき)に比例するという考えを Howard & Kerby (1983)・Howard (1994) に帰し、線形は Howard & Kerby (1983) に従う。刊行版の本文で確認)
 [^shobe17]: Shobe, C. M., Tucker, G. E. and Barnhart, K. R. (2017): The SPACE 1.0 model. *Geosci. Model Dev.*, 10, 4577–4604. doi:10.5194/gmd-10-4577-2017(被覆の指数形は Landlab のソースで確認)
 [^sklar04]: Sklar, L. S. and Dietrich, W. E. (2004): A mechanistic model for river incision into bedrock by saltating bed load. *Water Resour. Res.*, 40, W06301. doi:10.1029/2003WR002496(saltation–abrasion 模型 式 (1)・(24a)、被覆の線形仮定 式 (7)、岩の強さの係数 k_v 表 4、基準地点の値 表 3)
 [^sklar06]: Sklar, L. S. and Dietrich, W. E. (2006): The role of sediment in controlling steady-state bedrock channel slope: Implications of the saltation–abrasion incision model. *Geomorphology*, 82, 58–83. doi:10.1016/j.geomorph.2005.08.019(saltation–abrasion 模型 式 (1)、模型の分類 式 (20)・表 2、定常勾配の成分 式 (32)〜(34)、間欠係数 式 (13)〜(19))

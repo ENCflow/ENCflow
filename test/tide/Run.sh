@@ -57,5 +57,21 @@ else
     echo "FAIL: S of the map list run differs from configuration 1" >&2
     rc=1
 fi
+
+# 構成 4・5: 分布 1 枚 × 倍率の時系列(titype = 3)。構成 4 は一様 2 m の分布に倍率 0 → 1 を掛けて構成 1 と
+# 同じ潮位を与え(2 倍は浮動小数点でも厳密)、result_fac が result とバイト一致すること。構成 5 は場所で値の
+# 違う分布で、出力の水位 E の海セルが分布 × 倍率に一致すること(Check_tide.py。developer.md §23.3)
+for tag in fac facv; do
+    rm -rf result_$tag
+    ./encflow param_$tag.txt > Screen_$tag.log 2>&1 \
+        || { echo "ERROR: param_$tag run failed (see Screen_$tag.log)" >&2; exit 1; }
+done
+if diff -r -x 'param*.txt' result result_fac > /dev/null; then
+    echo "=== map x factor: result_fac is bit-identical to result ==="
+else
+    echo "FAIL: result_fac differs from result" >&2
+    rc=1
+fi
+python3 Check_tide.py facv || rc=1
 [ $rc -eq 0 ] && echo "=== tide verification PASS ===" || echo "=== tide verification FAIL ===" >&2
 exit $rc

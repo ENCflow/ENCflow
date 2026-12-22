@@ -198,8 +198,8 @@ program test_bmi
     call chk(model%set_value_double("surface_water__depth", h), "set h (same value)")
     write(*, '(a)') "bmi: same-value set of h and z staged (invariance check)"
     ! 機能依存の入力変数(hg・swe。§76)が表にあれば同じく同値 set する
-    ! (入力表に載る = 存在する。受理はバケツ・側方のみ = ga 構成では
-    !  このドライバを set 付きで走らせない)。粗度 rn(P 区分。§77)も
+    ! (入力表に載る = 存在する。hg は地下水が有効なら鉛直モデルによらず
+    !  受理する。§76.2)。粗度 rn(P 区分。§77)も
     ! 同値 set する(ENC 格子系のみ受理 = STG ではこのドライバを set
     ! 付きで走らせない)
     call chk(model%get_input_var_names(onames), "get_input_var_names")

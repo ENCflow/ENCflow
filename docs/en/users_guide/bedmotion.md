@@ -35,7 +35,8 @@ are in [Prescribed bed motion explained](bedmotion_models.md).
 8. [Parameters](#8-parameters)
 9. [Output and monitoring](#9-output-and-monitoring)
 10. [Behaviour contract and interplay with other features](#10-behaviour-contract-and-interplay-with-other-features)
-11. [Tests and examples](#11-tests-and-examples)
+11. [What it cannot do, and the limits of accuracy](#11-what-it-cannot-do-and-the-limits-of-accuracy)
+12. [Tests and examples](#12-tests-and-examples)
 
 ## 1. Just try it (minimal input)
 
@@ -467,7 +468,43 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - Output: the bed elevation Z (f_out_z) shows the deformed terrain. At the
   end the maximum and minimum of the applied displacement are printed.
 
-## 11. Tests and examples
+## 11. What it cannot do, and the limits of accuracy
+
+- **The ground motion is given, not computed.** The displacement history is an input; subsidence under the
+  load of water or sediment, and liquefaction, slope failure or shaking by the earthquake, are not
+  represented. The terrain does not move horizontally; a horizontal displacement enters only when fault2disp
+  is given the bed elevation, as the change of height at a fixed point, $`u_h\cdot\nabla z`$ ([the
+  explanation](bedmotion_models.md) §2).
+- **The fault displacement is the static solution for a uniform elastic half-space** (utils/fault2disp;
+  Okada's formulas, Poisson's ratio 0.25). Layered crust, the effect of topography, and the distribution of
+  slip within one fault plane are not represented. A slip distribution is a superposition of at most 50
+  segments, rupture propagation is approximated by the differences in rupture start time between segments, and
+  the time history is the static displacement times a rise function (linear or half-sine).
+- **The displacement is used on the grid and at the snapshots as given.** ENCflow does not interpolate the
+  displacement files, so displacement patterns shorter than the grid cannot be represented, and between
+  snapshots the displacement is filled linearly or as steps (§7). With linear interpolation the bed velocity
+  jumps at snapshot boundaries, and in non-hydrostatic runs this becomes a pulse of acceleration.
+- **In hydrostatic runs the bed displacement is copied directly to the water surface.** Without the damping of
+  short waves by the water column (Kajiura's filter; [the explanation](bedmotion_models.md) §3), a
+  displacement whose width is comparable to the depth gives too large a surface displacement. For a
+  Hammack-type uplift the leading wave height exceeds the exact solution by +46 % in hydrostatic runs and
+  still by +4.8 % with the non-hydrostatic correction (one-layer approximation, f_nh_bottom = 1)
+  ([test/nhbottom](../../../test/nhbottom/en/README.md), configuration 1). The propagating waves keep the
+  dispersion error of the one-layer model ([non-hydrostatic correction](nonhydrostatic.md) §2).
+- **Nothing pushes the water horizontally.** The depth and the velocity are kept when the displacement is
+  applied, so the momentum with which a moving slope or the front of a submarine landslide pushes the water
+  does not enter. To let a landslide move the water, use the [moving bed
+  layer](massflow.md#5-moving-bed-layer-f_bedslide), which solves the bed layer as a flow.
+- **A resolved levee breaches exactly at the given times, widths and depths** (§5). The growth of a breach by
+  erosion from overtopping or seepage is not computed, so give the progress of the breach from observations or
+  another model.
+- **Ocean-crossing tsunamis are out of scope.** The equations are solved on a projected plane without Coriolis
+  or Earth-curvature terms ([shallow water explanation](shallow_water.md) §3), so generation, propagation and
+  run-up are handled within the extent a projected coordinate system can represent.
+- Restart: saving and restarting exactly at a switch time of the step interpolation does not reproduce the
+  uninterrupted run exactly ([the explanation](bedmotion_models.md) §4).
+
+## 12. Tests and examples
 
 - [test/nhbottom](../../../test/nhbottom/en/README.md) configuration 3: a Hammack-type
   uplift given as a per-step snapshot table, checked against the same

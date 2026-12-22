@@ -61,7 +61,7 @@ The mechanisms at work in this example and the settings that carry them:
 |---|---|---|
 | Pools and bars in bends, retreat of the outer banks | bedload, bed-slope term and equilibrium secondary-flow term as in meander, with an upper limit on the deviation angle of the secondary flow so that the pools in the sharp bends do not deepen without bound | `f_fluvial = 1`, `fluv_slope = 1`, `f_secflow = 1`, `sec_rmax = 0.3` |
 | Collapse of sandy banks | angle-of-repose avalanching (40°; the initial bank, 1.6 m / 2 m = 38.7°, does not collapse; only 42 cells of higher bank whose height is set by the bed upstream (up to 42.6°) collapse a little at the start) | `f_repose = 1`, `repose_phi = 40` |
-| Block failure of cohesive banks and protection of the toe by the blocks | bank mode of [rockfall and talus](../../../docs/en/users_guide/geomorph.md#rockfall-and-talus-f_rockfall) (the part of a bank face above the critical height H_c = 1.8 m fails into talus at the toe, which the bedload carries away). In the cohesive configurations the angle of repose is set to 60° so that the banks retreat by slump blocks only | `f_rockfall = 1`, `rf_bank = 1`, `rf_hc = 1.8`, `repose_phi = 60` |
+| Block failure of cohesive banks and protection of the toe by the blocks | bank mode of [rockfall and talus](../../../docs/en/users_guide/geomorph.md#rockfall-and-talus-f_rockfall) (the part of a bank face above the critical height H_c = 1.8 m fails into talus at the toe, which the bedload carries away). In the cohesive configurations the angle of repose is set to 60° so that the banks retreat by slump blocks only. In the configurations with an angle of repose of 40°, avalanching keeps the bank steps within tan 40°·Δx = 1.68 m, so hardly any slump blocks occur | `f_rockfall = 1`, `rf_bank = 1`, `rf_hc = 1.8`, `repose_phi = 60` |
 | Flood water crossing the land and incision of a new channel | wet/dry judgement and shallow-water flow (flow over the inundated floodplain is solved along the terrain), with erosion of the floodplain soil | inflow time series `inflow_val`, soil depth `sd.txt` |
 | The flow in the old channel stops; the cutoff | no special processing; they emerge from landform change and the wet/dry judgement | — |
 | Fines filling the old channel | [suspended sediment](../../../docs/en/users_guide/geomorph.md#suspended-sediment-f_suspend) (0.2 mm, fed at 0.5 × the equilibrium concentration of the inflow cells) and the [ledger of fines in the bed](../../../docs/en/users_guide/geomorph.md#ledger-of-fines-in-the-bed-f_bedfines) | `f_suspend = 1`, `inflow_cs_eq(1) = 1`, `inflow_cs_fac(1) = 0.5`, `f_bedfines = 1` |
@@ -115,15 +115,16 @@ brute force).
 
 | Case | Parameter file | Inflow | Banks | Landform time | Run time (guide) |
 |---|---|---|---|---|---|
-| Flood | param.txt | 15 → 40 → 15 m³/s | angle-of-repose avalanching 40° | 30 h | about 30 min |
-| Flood + slump blocks | param_slump.txt | same | repose 40° + slump blocks (H_c = 1.8 m, talus 35°) | 30 h | about 30 min |
-| No flood: control | param_noflood.txt | constant 15 m³/s | angle-of-repose avalanching 40° | 180 h | about 2 h |
-| No flood: slump blocks | param_slump_noflood.txt | same | repose 40° + slump blocks | 180 h | about 2 h |
-| No flood: cohesive | param_slump_cohesive.txt | same | **cohesive**: repose 60° (no collapse) + retreat by slump blocks only | 180 h | about 2 h |
-| No flood: cohesive + fines | param_slump_fines.txt | same; fines (0.2 mm) fed at 0.5 × the equilibrium concentration | cohesive + suspended sediment + ledger of fines in the bed (the initial bed is coarse sand only) | 180 h | about 2.2 h |
+| Flood | param.txt | 15 → 40 → 15 m³/s | angle-of-repose avalanching 40° | 30 h | about 18 min |
+| Flood + slump blocks | param_slump.txt | same | repose 40° + slump blocks (H_c = 1.8 m, talus 35°; hardly any slump blocks occur) | 30 h | about 18 min |
+| No flood: control | param_noflood.txt | constant 15 m³/s | angle-of-repose avalanching 40° | 180 h | about 1 h |
+| No flood: slump blocks | param_slump_noflood.txt | same | repose 40° + slump blocks (hardly any occur) | 180 h | about 1 h |
+| No flood: cohesive | param_slump_cohesive.txt | same | **cohesive**: repose 60° (no collapse) + retreat by slump blocks only | 180 h | about 1 h |
+| No flood: cohesive + fines | param_slump_fines.txt | same; fines (0.2 mm) fed at 0.5 × the equilibrium concentration | cohesive + suspended sediment + ledger of fines in the bed (the initial bed is coarse sand only) | 180 h | about 1 h |
 
-The run times are for gfortran 13.3 (-Ofast -march=native) on 1 thread of an Intel Xeon (2.3 GHz)
-with other cases running at the same time (one core per case).
+The run times are for the default build (gfortran 13.3, OPT=strict) on 4 threads of an Intel Xeon
+(2.3 GHz, 4 cores) with other computations running at the same time; they vary with the load and
+are only a guide.
 
 **Metrics** (plot_results.py): the **loops** are the part of the initial channel with y > 70 m
 (the limbs and tops of the two loops; 2,265 cells); the part west of x = 160 m is loop 1
@@ -137,7 +138,7 @@ channel with y ≤ 70 m and x = 115–210 m; 469 cells). The **discharge round t
 is the sum of h|V| Δx along a north–south line (y ≥ 140 m) through the apex of the loop (where
 the centreline heads east: x = 111 m for loop 1 and x = 214 m for loop 2). The output holds only the speed, not its direction, so the estimate
 is too large where the flow crosses the line obliquely or eddies form (against a discharge of
-15 m³/s it is 15–16 at first and up to 23 once the loop has widened).
+15 m³/s it is 15–16 at first and up to 21 once the loop has widened).
 
 ## How to run
 
@@ -157,8 +158,8 @@ collapse and fines from the screen output (Screen.log, Screen_<configuration>.lo
 
 ## Results
 
-The tables and figures are values computed for all configurations with gfortran 13.3 (-Ofast
--march=native, 1 thread). The tables are excerpts from the output of plot_results.py.
+The tables and figures are values computed for all configurations with the default build
+(gfortran 13.3, OPT=strict). The tables are excerpts from the output of plot_results.py.
 
 ![Flow states](figs/states.png)
 
@@ -177,48 +178,51 @@ The flood run (param.txt) every 30 min (5 h of landform time). Left: speed; righ
 
 | t (min) | Landform time (h) | Q (m³/s) | Flowing cells in the loops | Discharge round the top (estimate), loop 1 / 2 (m³/s) | Flowing cells on the three lands / mean bed change of the lands (m) | Flowing cells in the lower bend | Wet outside the initial channel |
 |---|---|---|---|---|---|---|---|
-| 30 | 5 | 15 | 2,265 | 15.2 / 15.0 | 0 / −0.01 | 469 | 12 |
-| 60 | 10 | 40 | 1,601 | 21.9 / 12.5 | 590 / −0.51 | 276 | 5,269 |
-| 90 | 15 | 40 | 1,577 | 5.4 / 14.0 | 587 / −0.86 | 345 | 2,640 |
-| 120 | 20 | 15 | 808 | 0.6 / 6.0 | 484 / −1.03 | 177 | 2,083 |
-| 150 | 25 | 15 | 800 | 0.2 / 9.4 | 479 / −1.08 | 180 | 2,008 |
-| 180 | 30 | 15 | 792 | 0.1 / 8.2 | 467 / −1.10 | 188 | 1,972 |
+| 30 | 5 | 15 | 2,265 | 15.4 / 15.1 | 0 / −0.01 | 469 | 6 |
+| 60 | 10 | 40 | 1,589 | 28.6 / 22.6 | 508 / −0.36 | 397 | 4,945 |
+| 90 | 15 | 40 | 1,593 | 7.3 / 14.6 | 510 / −0.80 | 287 | 2,382 |
+| 120 | 20 | 15 | 883 | 1.1 / 6.6 | 487 / −0.97 | 222 | 2,100 |
+| 150 | 25 | 15 | 752 | 0.3 / 7.1 | 469 / −1.03 | 196 | 1,995 |
+| 180 | 30 | 15 | 660 | 0.1 / 8.1 | 447 / −1.05 | 195 | 1,926 |
 
 The three lands are the initial land inside the dashed boxes of the settings figure (between the
 limbs of loop 1: 180, between the two loops: 303, between the limbs of loop 2: 253; 736 cells in
 all). The lower bend has 469 cells.
 
 - **Before the flood only the bends develop** (5 h): pools on the outer banks and bars on the
-  inner banks begin to form (deepest scour 1.9 m), and no flow crosses the land.
+  inner banks begin to form (deepest scour 1.6 m), and no flow crosses the land.
 - **The flood (40 m³/s) makes overbank flow cut shortcuts** (10–15 h): the floodplain is widely
-  inundated (5,269 wet cells outside the initial channel), and flow heading east over the land
+  inundated (4,945 wet cells outside the initial channel), and flow heading east over the land
   between the limbs of loop 1, the land between the two loops and the land between the limbs of
-  loop 2 incises the land (587–590 flowing cells on the three lands, mean bed change −0.5 to
-  −0.9 m). The discharge round the top of loop 1 falls from 22 to 5 m³/s during the flood (the 22
+  loop 2 incises the land (508–510 flowing cells on the three lands, mean bed change −0.4 to
+  −0.8 m). The discharge round the top of loop 1 falls from 29 to 7 m³/s during the flood (the 29
   at 10 h includes the flow over the inundated floodplain on the line through the apex). The
-  pools on the outer banks deepen to 4.1 m during the flood.
+  pools on the outer banks deepen to 4.05 m during the flood.
 - **When the flood recedes the flow moves to the shortcuts, and loop 1 becomes an old channel**
   (from 20 h): the flow leaves the upstream limb of loop 1, crosses the land between the limbs of
   loop 1 and the land between the two loops diagonally, and enters the upstream limb of loop 2.
-  The flowing cells in the loops go 2,265 → 808 → 792, and the discharge round the top of loop 1
-  is 0.1–0.6 m³/s (at the end, of the 1,133 cells of the initial channel of loop 1, 394 hold
-  standing water and 426 are dry). The flow in the lower bend also shrinks (flowing cells
-  469 → 177–188). Loop 2 keeps flowing: the discharge round its top is 6–9 m³/s (40–60 % of the
+  The flowing cells in the loops go 2,265 → 883 → 660, and the discharge round the top of loop 1
+  is 0.1–1.1 m³/s (at the end, of the 1,133 cells of the initial channel of loop 1, 421 hold
+  standing water and 439 are dry). The flow in the lower bend also shrinks (flowing cells
+  469 → 195–222). Loop 2 keeps flowing: the discharge round its top is 7–8 m³/s (40–50 % of the
   15 m³/s), and the rest crosses the land between the limbs of loop 2. By the end the land of the
-  shortcuts has been incised by 0.9–1.7 m on average (−1.72 m between the limbs of loop 1,
-  −0.92 m between the two loops, −0.88 m between the limbs of loop 2).
-- **Slump blocks play no part in the cutoff by overbank flow**: with flood + slump blocks the time
-  of the cutoff (15–20 h) and the shift of the flow are the same (796 against 792 flowing cells in
-  the loops at the end; discharge round the tops 0.2 / 6.6 against 0.1 / 8.2), and the slump
-  blocks are small, 585 m³ (angle-of-repose avalanching 1,035 m³; 1,451 m³ in the configuration
-  without slump blocks).
+  shortcuts has been incised by 0.8–1.7 m on average (−1.72 m between the limbs of loop 1,
+  −0.76 m between the two loops, −0.91 m between the limbs of loop 2).
+- **Combined with avalanching at 40°, hardly any slump blocks occur**: flood + slump blocks gives only
+  1 m³ of slump blocks. Avalanching keeps the steps to neighbouring cells no larger than
+  tan 40°·Δx = 1.68 m, so the bank faces do not reach the critical height H_c = 1.8 m (a warning is
+  printed at startup; see "Combined with avalanching" in the
+  [supplement](../../../docs/en/users_guide/sediment.md#rockfall-and-talus-f_rockfall)). The time of the cutoff
+  (15–20 h) and the shift of the flow are the same as without slump blocks (669 against 660 flowing
+  cells in the loops at the end; discharge round the tops 0.1 / 9.1 against 0.1 / 8.1), and
+  avalanching moves 1,381 m³ (1,434 m³ without slump blocks).
 - **The old channels begin to fill**: at the end the bed of the initial channel has risen by
-  +0.44 m on average in loop 1, +0.67 m in the lower bend and +0.77 m in loop 2. By 30 h the
+  +0.45 m on average in loop 1, +0.64 m in the lower bend and +0.75 m in loop 2. By 30 h the
   entrances are not closed and no oxbow lake forms.
 - **The size of the flood decides the cutoff** (a trial; no parameter file is provided): with a
-  flood peak of 25 m³/s, only 13–28 of the 180 cells of the land between the limbs of loop 1 flow
-  during the flood (160–164 at 40 m³/s), no shortcut is cut and the loops keep flowing (1,952
-  flowing cells in the loops at 30 h; discharge round the tops 15.9 / 15.8 m³/s).
+  flood peak of 25 m³/s, only 13–25 of the 180 cells of the land between the limbs of loop 1 flow
+  during the flood (177–179 at 40 m³/s), no shortcut is cut and the loops keep flowing (1,783
+  flowing cells in the loops at 30 h; discharge round the tops 16.3 / 16.0 m³/s).
 
 ### No flood: cut off by bank retreat alone
 
@@ -227,64 +231,71 @@ in the lower bend (of 469). Bold marks the first row after the cutoff.
 
 | Landform time (h) | Control (repose 40°) | Repose 40° + slump blocks | Cohesive + slump blocks | Cohesive + slump blocks + fines |
 |---|---|---|---|---|
-| 20 | 2,209 / 15.4 / 463 | 2,231 / 15.5 / 465 | 2,219 / 15.7 / 460 | 2,206 / 15.7 / 458 |
-| 40 | 2,136 / 16.1 / 464 | 2,151 / 15.8 / 455 | 2,123 / 15.9 / 462 | 2,118 / 15.9 / 442 |
-| 60 | 2,102 / 15.7 / 429 | 2,137 / 15.8 / 458 | 2,088 / 16.4 / 421 | 2,033 / 16.0 / 407 |
-| 80 | **899 / 0.2 / 229** | **915 / 0.1 / 250** | **969 / 2.4 / 232** | 1,840 / 17.1 / 387 |
-| 100 | 840 / 0.2 / 240 | 883 / 0.2 / 254 | 850 / 0.2 / 244 | **799 / 0.2 / 224** |
-| 120 | 1,126 / 2.7 / 116 | 1,001 / 2.8 / 125 | 847 / 0.0 / 244 | 770 / 0.1 / 220 |
-| 140 | 1,063 / 1.9 / 70 | 1,037 / 2.6 / 79 | 1,084 / 3.1 / 62 | 718 / 0.0 / 173 |
-| 160 | 1,074 / 2.0 / 44 | 1,009 / 2.1 / 44 | 992 / 2.2 / 29 | 689 / 0.0 / 174 |
-| 180 | 1,037 / 1.7 / 0 | 968 / 1.9 / 0 | 944 / 1.6 / 0 | 643 / 0.0 / 149 |
-| Time of the cutoff | 70–75 h | 65–70 h | 75–80 h | 85–90 h |
-| Time the flow returned to the loop | 105–110 h | 115–120 h | 125–130 h | none (by 180 h) |
+| 20 | 2,194 / 16.2 / 445 | 2,194 / 16.2 / 445 | 2,182 / 15.8 / 445 | 2,171 / 15.9 / 450 |
+| 40 | 2,110 / 15.7 / 423 | 2,110 / 15.7 / 423 | 2,091 / 15.9 / 436 | 1,967 / 16.6 / 415 |
+| 60 | 2,052 / 15.9 / 428 | 2,052 / 15.9 / 429 | 1,972 / 16.0 / 433 | 1,839 / 16.6 / 376 |
+| 80 | **896 / 0.2 / 240** | **890 / 0.3 / 244** | **1,089 / 4.3 / 260** | 1,722 / 16.6 / 327 |
+| 100 | 817 / 0.0 / 230 | 811 / 0.0 / 232 | 846 / 0.2 / 233 | **799 / 0.1 / 236** |
+| 120 | 1,107 / 3.0 / 97 | 1,090 / 2.8 / 109 | 767 / 0.0 / 233 | 694 / 0.0 / 195 |
+| 140 | 1,059 / 1.7 / 70 | 995 / 1.2 / 61 | 1,102 / 2.7 / 82 | 644 / 0.0 / 166 |
+| 160 | 1,019 / 1.2 / 63 | 982 / 1.3 / 41 | 1,034 / 1.6 / 53 | 614 / 0.0 / 146 |
+| 180 | 986 / 1.3 / 2 | 926 / 1.2 / 0 | 968 / 1.3 / 19 | 612 / 0.0 / 132 |
+| Time of the cutoff | 65–70 h | 65–70 h | 75–80 h | 90–95 h |
+| Time the flow returned to the loop | 105–110 h | 110–115 h | 125–130 h | none (by 180 h) |
 
 - **Without overbank flow, outer-bank retreat alone cuts the neck of loop 2** (the original form of
   a neck cutoff): near the root, both limbs of loop 2 are bends whose outer banks face the inside of
   the loop (the neck). When the outer banks, retreating from both sides, meet at the narrowest land
   between the limbs (a little south of the red line in the settings figure, y ≈ 55–75 m), the flow
   passes straight from the lower bend into the downstream limb of loop 2 (the 80 and 100 h panels).
-  In all four configurations the flowing cells in the loops fall slowly from 2,200 to 1,840–2,100
+  In all four configurations the flowing cells in the loops fall slowly from 2,265 to 1,638–2,025
   before the cutoff (outer-bank retreat and inner-bank deposition shift the flow out of the initial
-  channel), then drop to 800–1,000 at the cutoff, when the discharge round the top of loop 2 falls
-  to almost zero (0.0–0.4 m³/s; with cohesive banks + slump blocks a little over 2 m³/s remains for
-  about 15 h just after the cutoff). Loop 1 is not cut off by 180 h.
+  channel), then drop to 869–1,089 at the cutoff, and the discharge round the top of loop 2 falls
+  to 0.5 m³/s or less at the output of the cutoff or the next one (0.0–0.3 m³/s after that). Loop 1 is not cut off by 180 h.
 - **Next the land between the two loops is cut and the flow returns to loop 2**: the land between
   the two loops is eroded from both sides by the downstream limb of loop 1 and the upstream limb of
   loop 2 (both are the outer banks of the bends round the tops). Once this land is cut, the flow goes
   from loop 1 straight into the upstream limb of loop 2 and down that limb to the shortcut across
-  the neck. Part of the flow also goes round the top of loop 2 (1.6–3.3 m³/s, 10–20 % of the
-  15 m³/s). Instead, the flow in the lower bend stops: at 180 h no cells in the lower bend are
-  flowing, and the bed of the initial channel of the bend has risen by +0.66 to +0.68 m on average.
-  The lower bend becomes the next old channel, a chain of cutoffs (the 140 and 180 h panels). In
-  the configuration with fines this land is not cut by 180 h (the downstream limb of loop 1 widens
-  into the land but does not break through to loop 2), and the lower bend keeps flowing (149 cells
-  at 180 h).
+  the neck. Part of the flow also goes round the top of loop 2 (1.9–4.0 m³/s after the return, falling to
+  1.2–1.3 m³/s at 180 h). Instead, the flow in the lower bend stops: at 180 h 0–19 cells in the
+  lower bend are flowing, and the bed of the initial channel of the bend has risen by +0.60 to
+  +0.65 m on average. The lower bend becomes the next old channel, a chain of cutoffs (the 140 and
+  180 h panels). In the configuration with fines this land is not cut by 180 h (the downstream limb
+  of loop 1 widens into the land, and 197 of its 303 cells flow at 180 h, but it does not break
+  through to loop 2), and the lower bend keeps flowing (132 cells at 180 h).
 - **In the cohesive banks, slump blocks are the only route of retreat**: angle-of-repose
-  avalanching 0 m³, slump blocks 11,014 m³. In the non-cohesive control, angle-of-repose
-  avalanching (11,183 m³) plays the same role, and adding slump blocks only changes the split
-  (4,706 m³ by avalanching + 7,250 m³ by slump blocks). In the three configurations the cutoff
-  falls within 65–80 h; the differences, one or two outputs (5–10 h), are within what differences
-  in rounding alone can cause (see the notes). The flow returns 10–20 h later in the two
-  configurations with slump blocks than in the control (115–120 h and 125–130 h against
-  105–110 h).
-- **Adding fines delays the cutoff by about 10 h, and the flow does not return to loop 2 by
-  180 h** (85–90 h and none, against 75–80 h and 125–130 h for cohesive + slump blocks). The
-  channel widens a little more slowly: the wet cells outside the initial channel at 60–100 h are
-  3–5 % fewer than without fines (1,858, 2,406, 2,633 against 1,950, 2,471, 2,708).
-- **The old channel begins to fill but is not closed**: at 180 h, 535–727 of the 1,132 cells of the
-  initial channel of loop 2 are dry and 150–405 hold standing water, and its bed has risen by
-  +0.37 to +0.62 m on average (loop 1: −0.06 to +0.38 m). By 180 h the entrances are not closed.
-- **Fines settle at the margins of the flowing channel, in standing water and at the mouth of the
+  avalanching 0 m³, slump blocks 9,405 m³. In the non-cohesive control, angle-of-repose
+  avalanching (10,286 m³) plays the same role. Adding slump blocks to the 40° repose angle hardly
+  produces any blocks, because the avalanching keeps the steps of the bank within
+  tan 40°·Δx = 1.68 m (10,408 m³ by avalanching + 3 m³ by slump blocks; the same as with the
+  flood). In the three configurations the cutoff falls within 65–80 h; the differences, one or two
+  outputs (5–10 h), are within what differences in rounding alone can cause (see the notes). The
+  flow returns at 110–115 h with repose 40° + slump blocks and at 125–130 h with cohesive banks +
+  slump blocks, against 105–110 h in the control. With repose 40° + slump blocks only 3 m³ moves as
+  slump blocks, yet the flowing cells in the loops begin to differ from the control by one to a
+  dozen or so cells from 35 h, and the return of the flow shifts by one output: an example of a
+  small difference amplified by the positive feedback between bank collapse and flow.
+- **Adding fines delays the cutoff by about 15 h, and the flow does not return to loop 2 by
+  180 h** (90–95 h and none, against 75–80 h and 125–130 h for cohesive + slump blocks). The
+  channel widens a little more slowly: at 20–75 h, before the run without fines is cut off, there
+  are 60–100 fewer wet cells outside the initial channel than without fines (1,813 against 1,889 at
+  75 h).
+- **The old channel begins to fill but is not closed**: at 180 h, 553–626 of the 1,132 cells of the
+  initial channel of loop 2 are dry and 180–504 hold standing water, and its bed has risen by
+  +0.35 to +0.61 m on average (loop 1: −0.12 to +0.33 m). By 180 h the entrances are not closed
+  (80–95 % of the standing-water cells of loop 2 are joined by water to the flowing channel).
+- **Fines settle at the margins of the flowing channel, in standing water and at the mouths of the
   old channel rather than inside the old channel** (bottom row of the figure; the figure below):
-  the mean thickness of fines Sf is 0.06 m in the initial channel of loop 2 and 0.15 m (at most
-  1.32 m) in the flowing loop 1. Little fine sediment reaches the inside of the old channel, where
-  the flow has stopped; the only thick deposit in loop 2, 0.6–1.1 m, is at the mouth of its
-  downstream limb (where it meets the shortcut across the neck, y ≈ 73 m, x = 225–245 m), and
-  part of it stands above the water. The thickest, 2.0 m, is in the standing water where the outer
-  bank widened just before the outlet straight (x = 315 m, y = 27 m). The fines carried along with
-  the bed load add up to 9.2 × 10⁵ m³: in the channel the fines keep moving with the bed load.
-- The channel widens a lot (2,969–3,062 wet cells outside the initial channel at 180 h; the initial
+  the mean thickness of fines Sf is 0.08 m in the initial channel of loop 2 and 0.15 m (at most
+  1.41 m) in the flowing loop 1. Little fine sediment reaches the inside of the old channel, where
+  the flow has stopped; the thick deposits in loop 2 are at the mouth of its downstream limb (where
+  it meets the shortcut across the neck, x = 241–245 m, y = 73–81 m), 0.5–1.7 m (under water), and
+  from the entrance to the lower part of its upstream limb (x = 177–185 m, y = 71–109 m), 0.3–0.45 m
+  (7 of the 8 cells stand above the water). The thickest, 2.1–2.7 m, is at the margin of the flowing channel where the
+  outer bank widened just before the outlet straight (x = 315 m, y = 21–31 m). The fines carried
+  along with the bed load add up to 7.5 × 10⁵ m³: in the channel the fines keep moving with the
+  bed load.
+- The channel widens a lot (2,452–2,719 wet cells outside the initial channel at 180 h; the initial
   channel has 3,904 cells). Banks with a repose angle of 40° and a critical height of 1.8 m retreat
   widely under a constant discharge, so the time of the cutoff depends strongly on the bank
   strength settings (φ, H_c).
@@ -320,11 +331,12 @@ thickness of fines Sf. Black = initial banks.
   [meander notes](../../meander/en/README.md#notes)).
 - **dt = 0.1 s** keeps the CFL condition in the fast flow over the deep pools (3–4 m) of the sharp
   bends during the flood (the computation stops with 0.2 s).
-- **Limit of the bed change per update**: `fluv_dzmax` (0.05 m) fires on 10,467–12,368 edges with
-  the flood and on 2–44 edges without it (ledger). Lowering morfac reduces it.
+- **Limit of the bed change per update**: `fluv_dzmax` (0.05 m) fires on 21,226–21,513 edges with
+  the flood and on 10–59 edges without it (ledger). Lowering morfac reduces it.
 - **Reproducibility**: the same executable gives bit-identical results for any number of threads,
-  but a different compiler, optimisation or CPU (this README uses gfortran 13.3 with -Ofast
-  -march=native, which uses the instructions of the CPU it is built on) changes the rounding,
+  but a different compiler, optimisation or CPU (this README uses the default build OPT=strict,
+  which for gfortran includes -march=native and so uses the instructions of the CPU it is built
+  on) changes the rounding,
   which the feedback between bank collapse and flow amplifies; the time of the cutoff can shift
   by one or two outputs (5–10 h). When comparing, look at how and in what order the cutoff
   happens rather than at matching numbers.
@@ -334,7 +346,9 @@ thickness of fines Sf. Black = initial banks.
 - The peak discharge of the flood (`inflow_val`): at 40 m³/s overbank flow cuts shortcuts, at
   25 m³/s there is no cutoff (see the results).
 - The bank height (`BANK` in make_init.py): it sets how much flood water crosses the land.
-- `repose_phi`, `rf_hc`: bank strength. They decide when the cutoff occurs.
+- `repose_phi`, `rf_hc`: bank strength. They decide when the cutoff occurs. For slump blocks to occur in a
+  configuration combined with avalanching, choose H_c below tan φ_r·Δx (1.68 m at 40°; see "Combined with
+  avalanching" in the [supplement](../../../docs/en/users_guide/sediment.md#rockfall-and-talus-f_rockfall)).
 - `sec_rmax`: depth of the pools in the sharp bends.
 - `morfac`: acceleration of the landform change. Lowering it makes the per-update limit
   `fluv_dzmax` fire less often.

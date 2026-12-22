@@ -37,6 +37,7 @@ flows, lahars, snow avalanches, sabo facilities, natural dams) are on the [appli
 - [Output and monitoring](#output-and-monitoring)
 - [Recommended values by pattern](#recommended-values-by-pattern)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 | Process | Flag | Content |
 |---|---|---|
@@ -391,9 +392,10 @@ same retreat again through `berode_kb`. Verification:
 in blocks that cover the toe and stop bank erosion until the flow carries them away (Asahi et
 al. 2013; Parker et al. 2011[^parker11]) is represented by the **bank mode** `rf_bank = 1` of
 [rockfall and talus](#rockfall-and-talus-f_rockfall) together with `berode_hcover` (panel (d) of
-the figure above; guides for the critical height H_c and the block size h_cover are under
-"slump blocks" in the [supplement](sediment.md#3-bedload-f_fluvial)). Verification: slump /
-slump0 in [test/berode](../../../test/berode/en/README.md); example: param_cohesive_slump.txt in
+the figure above; guides for the critical height H_c and the block size h_cover, and the upper
+limit of H_c when combined with avalanching, are under "slump blocks" in the
+[supplement](sediment.md#3-bedload-f_fluvial); above that limit a warning is printed at startup). Verification: slump /
+slump0 and rep35 / rep60 in [test/berode](../../../test/berode/en/README.md); example: param_cohesive_slump.txt in
 [examples/meander](../../../examples/meander/en/README.md).
 
 ### Fixation of inner-bank bars
@@ -892,9 +894,20 @@ overhang, so the following rules approximate the process (the rules in detail:
 [supplement](sediment.md#rockfall-and-talus-f_rockfall); developer.md sec. 48.7):
 
 1. **Collapse**: the part of the free-face height (the step between neighbouring
-   cells, or with `rf_rc` > 0 the drop to the lowest point within a window of radius
-   r_c) above the critical height `rf_hc` moves from the high to the low cell
-   (conservative). Measured over the window, the critical height does not depend on dx.
+   cells, or with `rf_rc` > 0 the drop measured with a window of radius r_c) above the
+   critical height `rf_hc` moves from the high to the low cell (conservative). Measured
+   over the window, the critical height does not depend on dx. The free-face height is
+   measured independently of the slope aspect (`rf_iso` = 2; the critical slope is
+   H_c/r_c on slopes facing along the axes and the diagonals, and in between within 0.5 %
+   of it for the window version and within 8 % for the neighbour version; the window version
+   measures the drop within the disc of radius r_c and reads the drop on the circle by
+   interpolation, so even on a convex shoulder that steepens outward it does not read a slope
+   descending diagonally too high; `rf_iso` = 1 converts the drops to the window cells to the
+   distance r_c, so on a convex shoulder it reads a slope descending diagonally too high; the
+   legacy measure, `rf_iso` = 0, reads a slope descending diagonally √2 times higher, so a
+   conical hill collapses into a square pyramid.
+   [Explanation](sediment.md#rockfall-and-talus-f_rockfall); to compare with earlier
+   versions, see [§10 of the explanation](sediment.md#10-changes-that-altered-results-for-comparing-with-earlier-versions)).
 2. **Talus**: the moved volume becomes talus thickness `ht` (output `Ht0001...`);
    talus at least `rf_hmin` thick also moves beyond its repose angle `rf_phi`.
 3. **Protection**: the dry-slope erosion `f_splash` of talus-covered cells is
@@ -913,7 +926,7 @@ overhang, so the following rules approximate the process (the rules in detail:
 
 ![Rules of rockfall and talus: free-face height, collapse, talus, protection, supported faces, undercutting](../../figs/geomorph_rockfall_en.svg)
 
-The figure draws the rules above with grid columns. Panel (a) shows how the free-face height is measured (the step between adjacent cells, or the drop to the lowest point in a window), (b) rules 1–3, (c) the order in which a vertical face retreats one column at a time under rule 4 (supported faces), (d) rule 5 (undercutting) and (e) which parameter belongs to which rule. Heights and thicknesses are illustrative, not computed results.
+The figure draws the rules above with grid columns. Panel (a) shows how the free-face height is measured (the step between adjacent cells, or the drop measured with a window; in a section along an axis, the drop to the lowest point in the window), (b) rules 1–3, (c) the order in which a vertical face retreats one column at a time under rule 4 (supported faces), (d) rule 5 (undercutting) and (e) which parameter belongs to which rule. Heights and thicknesses are illustrative, not computed results.
 
 | Parameter | Default | Meaning |
 |---|---|---|
@@ -922,7 +935,8 @@ The figure draws the rules above with grid columns. Panel (a) shows how the free
 | rf_relax | 0.5 | Strength of the relaxation (0 < value ≤ 1). As for repose_relax, each update shrinks the height difference across an edge by rf_relax/8 of the excess |
 | rf_ftalus | 0.3 | Dry-erosion factor of talus-covered cells (> 0; 0 gives the default 0.3 and a negative value stops the run. 0 cannot be used because a cell with a trace of talus would never erode again). Retreat limited by the talus comes with rule 5 |
 | rf_hmin | 0.01 | Minimum talus thickness h_min (m) that spreads at the repose angle; thinner talus stays in place (prevents traces of talus from scattering over the slope) |
-| rf_rc | 0 | Radius r_c (m) of the window over which the free-face height is measured. 0 = step between neighbouring cells (depends on dx). Positive: drop to the lowest point within the window (independent of dx; about half to one cliff height) |
+| rf_rc | 0 | Radius r_c (m) of the window over which the free-face height is measured. 0 = step between neighbouring cells (depends on dx). Positive: drop measured with the window (how: rf_iso; independent of dx; about half to one cliff height) |
+| rf_iso | 2 | How the free-face height is measured. 2 = disc: the window version takes the largest drop to the cells inside the disc of radius r_c and to 8 max(4, n) points on the circle of radius r_c (n = ⌈r_c/Δx⌉; the height of a point is bilinearly interpolated from the 4 cells around it) (even a convex shoulder does not read the diagonal drop too high); the neighbour version makes the critical height proportional to the edge length (diagonal H_c√2). 1 = the window version takes the largest drop to a window cell converted to the distance r_c (the drop to a cell farther than r_c is multiplied by r_c/distance; a convex shoulder reads the diagonal drop too high; the collapse takes about 0.8 times as long to compute as with 2); the neighbour version is the same as 2. 0 = legacy measure: lowest point of a square window / step between neighbouring cells (a slope descending diagonally is read √2 times higher, so the critical slope on the diagonal is 1/√2 of that on the axis). To compare with earlier versions, see [§10 of the explanation](sediment.md#10-changes-that-altered-results-for-comparing-with-earlier-versions) |
 | rf_fface | -1 (off) | Supported-face mode (rule 4). >= 0 enables it (requires rf_rc > 0): dry-erosion factor of a face whose foot is covered by talus (0 = no erosion). The collapse becomes a column collapse |
 | rf_uc | 0 (off) | Critical undercut u_c (m) (rule 5; requires rf_fface >= 0 and spl_strata): a column at the top of the face falls once the bedrock of a weaker foot has been cut back by this depth since the last burial. The overhang width a cap can carry (tens of cm to a few m); keep it below dx |
 | rf_bedrock | 0 | Bedrock collapse. 1: cells whose soil sd <= 0 (bedrock) can be sources too, moved without the cap by sd (limestone walls undercut by dissolution, for example; text below and examples/tower_karst) |
@@ -940,6 +954,14 @@ load. With the ledger of fines (`f_bedfines = 1`), the debris moved by bedrock c
 ([ledger of fines](#ledger-of-fines-in-the-bed-f_bedfines)). Verification: the bedrock configuration of test/rockfall (param_bed.txt: a
 plateau without soil collapses to the same z as the plateau with sd = 20 m).
 
+**Combined with avalanching.** Avalanching `f_repose` keeps the steps to neighbouring cells no larger than tan φ_r·d
+on slopes with soil, so with a critical slope of rockfall (H_c/Δx for the adjacent version, H_c/r_c for the window
+version) at or above tan φ_r, hardly any rockfall occurs there. The window version and the supported-face mode move only
+edges steeper than the talus angle of repose `rf_phi`, so the same holds when `repose_phi` ≤ `rf_phi`. A warning is
+printed at startup for such settings (the computation does not change; the conditions and exceptions are under
+"Combined with avalanching" in the [supplement](sediment.md#rockfall-and-talus-f_rockfall)). Verification: rep35 and
+rep60 in [test/berode](../../../test/berode/en/README.md).
+
 The change per edge and update is capped by `fluv_dzmax` (default 0.05 m; used even
 without f_fluvial; the cap is applied at the flux stage, so conservation holds). The talus thickness
 is restored automatically from the private file `geomorph_rockfall.dat`.
@@ -948,7 +970,7 @@ is restored automatically from the private file `geomorph_rockfall.dat`.
 facing sea cells (`fn_sw`) collapses into them and the fallen volume leaves the
 system (the sea cell's z does not change; the limit of a sea cliff whose talus is
 removed by waves; see "rockfall exported to sea cells" at the end of the run). The
-windowed minimum includes the z of sea cells, but the z of a sea cell cannot be set by
+window includes the z of sea cells, but the z of a sea cell cannot be set by
 the user (it is forced to 0 when read and, with `fn_tide`, reset every step to the tide
 level minus `hsea0`; see [tide](tide.md)). Without `fn_tide`, put the elevation datum at
 sea level = 0 if the free face should end at the water surface; with `fn_tide` the bottom
@@ -958,8 +980,8 @@ Verification: [test/rockfall](../../../test/rockfall/en/README.md) (collapse of 
 plateau: conservation, final height differences <= H_c, talus budget; also the
 windowed, supported-face and sea-cell variants). Example:
 [examples/mesa](../../../examples/mesa/en/README.md) (retreat of cap-rock cliffs with talus;
-a vertical cliff plus benches in the supported-face mode, talus-limited
-retreat with the undercut collapse).
+a steep edge plus a widening step in the supported-face mode, talus-limited
+retreat with the undercut collapse; the cliff does not become vertical in either).
 
 **Outputs of this section**: talus thickness `Ht0001...`, terrain `Z0001...`; the
 final "rockfall moved ..." line gives the moved volume and the number of active edges,
@@ -1511,7 +1533,9 @@ part of the ponded water's capacity on the rock walls of the neighbouring
 cells that stand above its water surface. The automatic mode splits by the
 wetted-area ratio (walls h·ΣL against the floor Δx²), so deeper ponding
 gives the walls a larger share. Wall retreat is represented by lowering the wall
-cell (the raster convention of bank erosion `f_berode`). With p = 0 a cell
+cell (the raster convention of bank erosion `f_berode`). Oblique walls retreat faster than walls along the grid axes
+(by 5 to 16 % with the automatic mode and ponding up to the cell size;
+[supplement](sediment.md#limestone-dissolution-f_dissol)). With p = 0 a cell
 with a sink becomes a one-cell-wide deep hole (examples/karst). With p > 0 the
 depressions become wider and shallower (the deepest doline 22.4 → 10.7 m, twice the
 area lowered by more than 1 m), but the holes stay 1-2 cells wide, and funnel-shaped
@@ -1709,6 +1733,91 @@ the stirring and transport by the coastal wave field are in the
 | Moving bed layer | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) | moving bed layer, debris flow | landslides and debris flows plunging into water, and the tsunamis |
 | Volcanoes | [stratovolcano](../../../examples/stratovolcano/en/README.md) | bedload (chained with lava-flow and ashfall stages) | a stratovolcano growing by repeated lava flows, ashfall and erosion |
 
+## What it cannot do, and the limits of accuracy
+
+The details of each process are in its section and in the explanation pages (for example, "What it cannot do" under
+[Mixed grain sizes](#mixed-grain-sizes-f_bedmix), "Limits" under
+[Wave-driven longshore transport](#wave-driven-longshore-transport-fn_wave), the bias of the shear stress on steep slopes
+in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the chemistry that
+[Limestone dissolution](#limestone-dissolution-f_dissol) does not solve). The limits that concern the whole chapter are:
+
+- **The transport and erosion laws are empirical, and their coefficients need calibration**: the Ashida–Michiue and MPM
+  bedload formulas, the equilibrium concentration of suspended sediment, the coefficients of hillslope erosion, dry-slope
+  erosion, bedrock incision and dissolution, and the erosion/deposition and resistance laws of debris flows are laws and
+  values fitted to flume experiments and observations; no value holds everywhere. The defaults are middle values that get
+  a run going, and the [recommended values by pattern](#recommended-values-by-pattern) are starting points as well. The
+  dimensionless shear stress comes from the bed shear stress closed with Manning's law, and its critical value 0.05 is
+  representative of coarse sand to gravel ([explanation §1](sediment.md#1-common-framework)). Bedload is taken to reach
+  equilibrium within a cell (no adaptation length), and the default Ashida–Michiue formula overestimates the transport
+  rate on beds with ripples and dunes ([explanation §3](sediment.md#bed-load-formula)).
+- **It solves one depth-averaged layer**: suspended sediment is carried as a depth-averaged concentration (the
+  secondary-flow transport of `susp_secflow = 1` is added from assumed vertical profiles of the concentration and the
+  secondary flow; [suspended sediment](#suspended-sediment-f_suspend)), and
+  the concentration does not act on the flow, so plunging turbid water (density currents) and stratification are not
+  represented ([use cases](usecases.md#uc-density-current)). Mud is handled by giving an effective settling velocity and
+  erosion coefficients; flocculation and consolidation are not solved
+  ([applications §1](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)).
+  Debris flows are solved as a single-layer mixture whose solid and water move at the same velocity
+  ([§1 of the debris-flow explanation](massflow.md#1-single-layer-mixture-model)), without the separation of solid and
+  water or the vertical motion of particles in the flow (large boulders gathering at the front). Since they cannot be
+  combined with suspended sediment, fines in suspension are not represented either
+  ([examples/debris_fan_flume](../../../examples/debris_fan_flume/en/README.md)).
+- **Slope failure is judged cell by cell**: `f_slide` is a shallow-failure approximation that computes the safety factor
+  of an infinite slope for each cell (no lateral support), so the shape of a deep slip surface and the support from the
+  neighbouring cells (three-dimensional failure) are not represented
+  ([§4 of the debris-flow explanation](massflow.md#4-triggering)).
+- **Each process uses one representative grain size**: by default, bedload is computed with one size `fluv_d50` and
+  suspended sediment with one size `susp_d50` (for mud, the settling velocity `susp_wf`), so bed coarsening (armouring)
+  and the selective removal of fines are not represented. The fines ledger `f_bedfines` separates only the thickness of
+  the suspendable component. Mixed grain sizes `f_bedmix` split the bed into size classes, but the substrate is one
+  uniform mixed layer with no vertical stratigraphy, only size class 1 goes into suspension, and the debris-flow laws keep
+  one representative size ("What it cannot do" under [Mixed grain sizes](#mixed-grain-sizes-f_bedmix)).
+- **The results depend on the size and orientation of the grid**: the terrain has one ground elevation per cell, so
+  channels, cliff faces and bank shapes narrower than a cell are not resolved, and overhangs cannot be represented. The
+  free-face height of rockfall (with the default `rf_rc = 0`, the step between neighbouring cells) and the curvature of
+  dry-slope erosion (with the default `spl_lc = 0`, the grid Laplacian) change with the grid spacing; in
+  [test/splashlc](../../../test/splashlc/en/README.md), with the grid curvature a perturbation of wavelength 4 m grows
+  faster than one of 20 m. The difference with the orientation to the grid nearly vanishes for creep and curvature with
+  the default 9-point stencils ([test/stencil9](../../../test/stencil9/en/README.md)), and the default `rf_iso = 2`
+  measures the free-face height of rockfall independently of direction. On the other hand, in lateral dissolution by
+  ponded water, diagonal walls retreat faster than walls along the axes
+  ([Limestone dissolution](#limestone-dissolution-f_dissol)), and the uphill-step cap `fluv_stepcap` treats a diagonal
+  edge as a step at 1/√2 of the slope of an axis edge ([explanation §3](sediment.md#bed-update-exner-equation)). For the
+  runout and deposits of debris flows, with 8 neighbours the differences among grids of 10 to 2.5 m and three valley
+  orientations stay within ±8 % of the reference, and with 4 neighbours the difference due to the valley orientation is
+  more than twice that with 8 neighbours (22 % against 9 % on the 5 m grid;
+  [examples/debris_fan](../../../examples/debris_fan/en/README.md)). Check how the results depend on the grid by
+  comparing them with runs that change the grid spacing and orientation.
+- **Accelerating morphological time (`morfac`) is an approximation**: the clocks of the hydraulics, rainfall and
+  boundary conditions are not accelerated; one hydraulic run is taken to give the landform change of the same event
+  repeated `morfac` times. The history of the forcing over the accelerated period is not represented, and with
+  `morfac` > 1 the total solids are not conserved, because the exchange of suspended sediment and hillslope erosion
+  accelerates only the bed side. All processes share one `morfac`, and it must be 1 with debris flows and the moving bed
+  layer and in combination with driftwood, building debris and lava flows
+  ([Run control](#run-control-common-to-all-processes), [explanation §1](sediment.md#1-common-framework)).
+- **The ground under houses moves at the same height as the rest of the cell**: in cells with a building porosity
+  `fn_gv`, erosion and deposition are spread over the whole cell, including under the houses (a simplification of
+  ENCflow). Houses being buried or undermined by sediment, and the resulting damage, are not represented. Creep, dry-slope
+  erosion, bank erosion, rockfall, bedrock incision and weathering do not see houses
+  ([explanation §1](sediment.md#1-common-framework)).
+- **Verified range**: the tests compare with analytic solutions and theory (diffusion by creep, soil produced by
+  weathering, self-cover in bedrock incision and in rock erosion by debris flows, dissolution, the shape of dry-slope
+  erosion, equilibrium and adaptation of suspended sediment, uniform debris flows, the velocity of the moving bed layer,
+  and the linear theory of longshore transport, where the growth of shoreline instability under high-angle waves is 0.5
+  to 0.8 times the theory) and check that the total sediment is conserved ([Tests and examples](#tests-and-examples)
+  above, and §9 of the [explanation](sediment.md#9-verification-cases) and
+  [§7 of the debris-flow explanation](massflow.md#7-verification-cases)). Two examples compare with measurements from
+  flume experiments. In [joganji_flume](../../../examples/joganji_flume/en/README.md) (the NILIM 1/100 movable-bed model
+  of the Joganji River), with mixed grain sizes the area of bed change and the eroded volume are close to the
+  measurements, while the correlation of where the bed changes is 0.1 to 0.25, and the flow does not gather into a
+  thread and incise it. In [debris_fan_flume](../../../examples/debris_fan_flume/en/README.md) (Takahashi, Nakagawa and
+  Yamashiki 1991), the length of the fan is within the experimental range, and its width and the thickness at the apex
+  are too large. Observations are compared only as ranges
+  ([reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) compares the shape of reservoir deposits, and
+  its foreset slope is several times steeper than observed;
+  [snow_avalanche](../../../examples/snow_avalanche/en/README.md) compares the entrainment rate of avalanches); no test
+  or example compares with surveyed landform change of a real river or slope.
+
 ## References
 
 The sources of the formulas and default values are collected in the reference lists of the
@@ -1718,9 +1827,11 @@ debris flows, slope failure and moving bed layers (Takahashi and Nakagawa 1991, 
 etc.) in [Debris flow, slope failure and moving bed layer](massflow.md#references); stirring
 and transport by the coastal wave field (Soulsby 1997, Larson et al. 2004, Larson & Wamsley
 2007, Stockdon et al. 2006) in [Coastal wave field explained](wavefield_models.md#references).
-The Egashira–Ashida formula of `f_dbed = 2` is used through the Morpho2DH manual; the original
-(Egashira and Ashida 1992) has not been checked. The works cited directly in the tables and the
-text of this chapter are the following.
+The Egashira–Ashida formula of `f_dbed = 2` is used through the Morpho2DH manual. Egashira and
+Ashida (1992), named as its original, has not been checked, but the same form of the formula was
+checked in Egashira, Ashida and Sasaki (1988) ([Debris flow, slope failure and moving bed
+layer](massflow.md#references)). The works cited directly in the tables and the text of this
+chapter are the following.
 
 [^asahi13]: Asahi, K., Shimizu, Y., Nelson, J. and Parker, G. (2013): Numerical simulation of river meandering with self-evolving banks. *J. Geophys. Res. Earth Surf.*, 118(4), 2208–2229. (Eq. (22) attributes the μs, μk of the transverse-slope correction to Hasegawa (1984), and the notation table states μs = 1.0, μk = 0.45; eq. (18) states N* = 7.0 [Engelund 1974]. Cells that become land are removed from the computation (§2.4, eq. (33)). Checked in developer.md §84.12)
 [^hasegawa89]: Hasegawa, K. (1989): Universal bank erosion coefficient for meandering rivers. *J. Hydraul. Eng.*, 115(6), 744–765. (Eq. (6) has the same form as the transverse-slope correction; μs = 1.0, μk = 0.7 for the order-of-magnitude estimate. §84.12)

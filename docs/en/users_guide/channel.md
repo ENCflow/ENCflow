@@ -22,6 +22,7 @@ on the legacy STG grid, writing `fn_channel` stops the run at start-up
 - [Start-up messages and stops](#start-up-messages-and-stops)
 - [Output and monitoring](#output-and-monitoring)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 **Prerequisites and division of roles**: designating channel cells (the
 channel mask `fn_rw`), and the cell topography and properties (bed
@@ -715,6 +716,38 @@ written as fields.
   (section, invert elevation, gate), use the culverts of the
   [structures chapter](structure.md) (the check valve of f_bank_mode=1
   is the shortcut).
+
+## What it cannot do, and the limits of accuracy
+
+The limits of each feature are in the sections' [limits of levees](#limits-of-levees),
+[applicability and limits of the channel width](#applicability-and-limits-of-the-channel-width),
+[limits on coarse grids](#limits-on-coarse-grids), [limits of the section shape](#limits-of-the-section-shape) and
+[limits of breaches](#limits-of-breaches), and in "Accuracy limits" of
+[the channel explanation](channel_models.md#2-subgrid-channel-width) §2. Those that concern the whole chapter are the
+following.
+
+- **Channel cells have no landside**: a cell given a width represents only the channel part, and the landside, banks
+  and floodplain inside the cell are not in the computation. The floodplain along the river becomes narrower, and water
+  that spills skips the strip along the river and enters the neighbouring cell (with 250 m cells and an 8 m wide river,
+  97 % of the area of the channel cells; [channel cells have no landside](#channel-cells-have-no-landside)).
+- **The connections of the channel network are set by adjacency on the raster**: confluences and bifurcations, and the
+  separation of channels that run close or in parallel, cannot be specified, and unintended connections or breaks can
+  occur. A river that meanders within one cell gets a channel too short, so discharge and velocity come out too large;
+  a river wider than one cell represented by width cells side by side carries more than its width (up to 20 %).
+- **The cross-section is a sigma law with one exponent**: compound sections that separate the low-water channel and the
+  floodplain are not represented, and the shape exponent `p_sect_m` is one value for the domain.
+- **Levees are walls on edges, and breaches are given**: the width and slopes of levees and seepage inside the levee
+  body are not represented, and failure by seepage (piping, sliding) is not computed ([use cases](usecases.md#uc-piping)).
+  A breach gives the remaining fraction of the crest in time; the growth of the breach is not derived from erosion by
+  overtopping. A breach one or two cells wide carries more than a resolved levee (1.6 and 1.2 times with the default
+  `f_br_diag = 1`; read the discharge through a breach at widths of three cells or more;
+  [limits of breaches](#limits-of-breaches)).
+- **What has been verified**: the tests check uniform flow in straight, bent and diagonal channels and with subgrid width
+  (bendloss), a pond beyond a wall (wallpond), cells of extremely narrow width (sliver) and the exchange of water in
+  cells with a cross-section shape (gwsect). The examples coarse_channel and confluence_backwater compare the ways of
+  making channels on coarse grids with fine grids, and only steady conveyance and a flood at one confluence have been
+  checked. The example levee_breach compares breaches with a computation of a resolved levee. No test or example
+  compares with observed water levels or discharges of real rivers.
 
 ## References
 

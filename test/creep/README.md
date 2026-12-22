@@ -71,8 +71,9 @@ morfac は地形の更新の時間刻みを $`\Delta t_s = M\,\Delta t`$ にす�
 morfac = 1 × 50 s は同じ τ の同じ方程式を解き、違いは時間の離散化の誤差だけです。
 
 **修正方程式による誤差の見積もり。** 9 点のラプラシアンは $`d = 1/3`$ で離散化誤差の主要項が等方な
-$`(\Delta x^2/12)\nabla^4 z`$ になります[^patra06]。陽解法(前進オイラー)の時間の誤差は $`-(\Delta t_s/2)\,D^2\nabla^4 z`$ です。
-両方を足すと、計算が実際に解く式は 4 階の項を持ちます。
+$`(\Delta x^2/12)\nabla^4 z`$ になります[^patra06]。陽解法(前進オイラー)の時間の誤差は $`-(\Delta t_s/2)\,D^2\nabla^4 z`$
+です(修正方程式の方法[^warming74]。打ち切り誤差の $`(\Delta t_s/2)\,\partial^2 z/\partial\tau^2`$ を、式そのものを使って
+$`D^2\nabla^4 z`$ に置き換える)。両方を足すと、計算が実際に解く式は 4 階の項を持ちます。
 
 ```math
 \frac{\partial z}{\partial \tau} = D\,\nabla^2 z + C\,\nabla^4 z,
@@ -288,4 +289,5 @@ reference との比較はしません。合否は `Check_analytic.py` と `Check
 [^culling60]: Culling, W. E. H. (1960): Analytical theory of erosion. *J. Geol.*, 68, 336–344.(斜面の線形拡散モデル)
 [^carslaw59]: Carslaw, H. S. and Jaeger, J. C. (1959): *Conduction of Heat in Solids*, 2nd ed. Oxford University Press.(1 次元の拡散方程式の基本解。ガウス形の初期分布は分散が 2νt ずつ増すガウス形のまま広がる)
 [^patra06]: Patra, M. and Karttunen, M. (2006): Stencils with isotropic discretization error for differential operators. *Numer. Methods Partial Differ. Equ.*, 22(4), 936–953. doi:10.1002/num.20129(離散化誤差の最低次が等方なステンシル。書誌と要旨で確認。ENC の配分則で d = 1/3 になることは developer.md §96 の修正方程式による)
+[^warming74]: Warming, R. F. and Hyett, B. J. (1974): The modified equation approach to the stability and accuracy analysis of finite-difference methods. *J. Comput. Phys.*, 14(2), 159–179. doi:10.1016/0021-9991(74)90011-4(修正方程式の方法)
 [^johnstone15]: Johnstone, S. A. and Hilley, G. E. (2015): Lithologic control on the form of soil-mantled hillslopes. *Geology*, 43(1), 83–86. doi:10.1130/G36052.1(要旨で確認: 輸送が勾配と土層厚の両方に比例すると、岩質が土層に覆われた斜面の形に現れる。式の形と doi は Landlab の DepthDependentDiffuser の説明による)

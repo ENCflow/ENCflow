@@ -30,7 +30,8 @@ module m_gwflow
   !     (実装の契約は m_gwflow_bucket のヘッダを参照)
   !   - 土層厚 g%sd を要するモデルを選んだときは、モデル init より前に
   !     m_geoinfo_require_sd で帯配列を要求する(developer.md §16)
-  ! 呼び出し順: swflow(流れ)→ gwflow(水収支)→ geomorph(地形)
+  ! 呼び出し順: swflow(流れ)→ gwflow の鉛直の段 → 水質の雨の物質と浸透の同伴(m_wq_infil)
+  !           → gwflow の側方の段(水収支)→ geomorph(地形)。§30.13
   ! ====================================================================
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo, m_geoinfo_require_sd
@@ -56,7 +57,8 @@ module m_gwflow
   public :: t_gwflow
   public :: m_gwflow_init
   public :: m_gwflow_check_meteo
-  public :: m_gwflow_calc
+  public :: m_gwflow_calc_vert
+  public :: m_gwflow_calc_lat
   public :: m_gwflow_dispose
   public :: m_gwflow_can_replace_hg
 
@@ -138,15 +140,16 @@ contains
 !----------------------------------------------------------------------
 ! hg(層1の貯留)の外部置換(BMI set_value。developer.md §76 の S 区分)を
 ! 受理できるか。条件 = 置換後に不整合が残らないこと = 鉛直モデルが hg 以外に
-! 私有の状態を持たないこと。バケツと鉛直モデルなし(側方のみ。水頭は毎ステップ hg から導く)は可。
-! Green-Ampt は不可のまま(累積浸透を私有に持つ想定だったが、実際は F ≡ hg で私有の状態はない。緩めるのは
-! BMI の挙動の変更で別件。landslide_dam_plan.md §11.2)。層2(hg2)・管路層(hgc)は hg の置換に関与しない
+! 私有の状態を持たないこと。今の鉛直モデルはどれも満たす: バケツは私有の状態を
+! 持たず、Green-Ampt は累積浸透深 F を hg そのものとする(F ≡ hg の閉包。
+! m_gwflow_greenampt の冒頭)ので、置換した hg が次のステップの浸透能に
+! そのまま効く。鉛直モデルなし(側方のみ)も水頭を毎ステップ hg から導く。
+! hg 以外に私有の状態を持つ鉛直モデルを足すときは、ここでそのモデルを拒否する
+! (§76.2)。層2(hg2)・管路層(hgc)は別のプールで hg の置換に関与しない
 !----------------------------------------------------------------------
 logical function m_gwflow_can_replace_hg(gw)
   type(t_gwflow), intent(in) :: gw
-  m_gwflow_can_replace_hg = .false.
-  if (.not. gw%enabled) return
-  m_gwflow_can_replace_hg = .not. allocated(gw%vert%ga)
+  m_gwflow_can_replace_hg = gw%enabled
 end function
 
 
@@ -469,10 +472,13 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 地下水を計算する(run_main から毎ステップ呼ばれる)
+! 地下水を計算する: 鉛直(セル内)の段(run_step から毎ステップ呼ばれる)
+!   凍土の係数の更新 → 鉛直浸透モデル(s%h から s%hg へ。浸透量を s%fxg に記録)。
+!   側方(近傍結合)の段 m_gwflow_calc_lat と対で、m_main が鉛直 → 側方の順に呼ぶ
+!   (間に水質の m_wq_infil が浸透の同伴を済ませる。この実行順序が結合仕様。§30.13)。
 !   冒頭の return 判定は全ランクで同一(collective 安全)
 !----------------------------------------------------------------------
-subroutine m_gwflow_calc(gw, p, g, s, mt, it)
+subroutine m_gwflow_calc_vert(gw, p, g, s, mt, it)
   type(t_gwflow), intent(inout) :: gw
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
@@ -484,9 +490,25 @@ subroutine m_gwflow_calc(gw, p, g, s, mt, it)
   if (mod(it, gw%idt_gwflow) /= 0) return
   ! 凍土(s%frofac の更新)は鉛直浸透モデルより前(実行順序が結合仕様)
   if (gw%frost_enabled) call gwflow_frost_calc(gw%frost, p, g, s, mt, gw%dts)
-  ! 鉛直(セル内)→ 側方(近傍結合)の順。側方 calc の冒頭で
-  ! s%hg, s%h のハロを交換する(m_gwflow_lateral ヘッダ参照)
   if (associated(gw%calc)) call gw%calc(gw%vert, p, g, s, it, gw%dts)
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 地下水を計算する: 側方(近傍結合)の段(run_step から毎ステップ、鉛直の段の後に呼ばれる)
+!   層1の側方流・湧出 → 風化基岩層 → 管路連続体層 → 井戸揚水。側方 calc の冒頭で
+!   s%hg, s%h のハロを交換する(m_gwflow_lateral ヘッダ参照)。
+!   冒頭の return 判定は全ランクで同一(collective 安全)
+!----------------------------------------------------------------------
+subroutine m_gwflow_calc_lat(gw, p, g, s, it)
+  type(t_gwflow), intent(inout) :: gw
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(inout) :: s
+  integer, intent(in) :: it
+
+  if (.not. gw%enabled) return
+  if (mod(it, gw%idt_gwflow) /= 0) return
   if (gw%lat_enabled) call gwflow_lateral_calc(gw%lat, gw%lay1, p, g, s, it, gw%dts)
   ! 風化基岩層(層1→2 の鉛直浸透と層2内の側方流動。加算的)
   if (gw%l2_enabled) call gwflow_layer2_calc(gw%l2, gw%lat, p, g, s, it, gw%dts)

@@ -343,8 +343,6 @@ terms of the vertical acceleration.
 - The hydrostatic run stays a bore, and a small crest of constant height ($`1.17a`$–$`1.21a`$ after 30 s) remains at the
   front. A bore of the shallow water equations has height $`a`$ and no crest, so this is an overshoot of the
   discretization. The speed is 1.6 % faster than the bore theory.
-- The second-half fit of `Bore.py` also includes the outputs at 95 and 100 s, when the front has reached the east wall, so
-  it prints 1.118 for the speed with $`a/H = 0.2`$. The table above gives the values of `Fig.py`, without the wall.
 - The non-hydrostatic solver takes on average 31 and at most 33 CG iterations over the 5000 steps, and no step fails to
   converge (screen output of `./Run.sh`).
 

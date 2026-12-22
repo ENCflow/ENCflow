@@ -271,6 +271,11 @@ lines compared in item 7.
   cell values of treads and risers) is not checked here.
 - The resolution of the judgement is set by the printed discharge in the CSV (4 digits, 0.0001 m³/s) and by $`\bar q`$
   taken from the float32 maps.
+- The tolerances assume a double-precision build. In a build with single-precision reals (`PREC=single`), only the
+  steady judgement of configuration 1 (the wall-to-wall transects change by at most 2 × 10⁻⁴ m³/s between 2100 s and
+  2400 s) fails: the discharge of the 85° transect 11 wobbles between 9.3903 and 9.3910 m³/s by rounding, and the last
+  two records differ by 0.0004 m³/s (9.3909 throughout in double precision). The other items also pass in single
+  precision, and the header coordinates are the same as in double precision (checked with gfortran in serial only).
 - Transfers by structures (developer.md §22) are not carried by the flux vector, so transects do not measure them
   (developer.md §24 (3)).
 - The header coordinates of the transect and probe CSVs are checked in [test/recordxy](../../recordxy/en/README.md).
@@ -287,8 +292,8 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 
 There is no comparison with a reference. `Check_fluxline.py` judges pass or fail, which becomes the exit code of
 `Run.sh`. `Run.sh` also copies the results to `result_stair_serial/` and `result_xy_serial/`. `Run_MPI.sh N` makes the
 same judgement on N ranks and compares the transect CSVs (`fluxes/flux*.csv`) and the final maps of depth and speed
-(`H9998.bil`, `V9998.bil`) byte by byte with the serial copies (every transect crosses rank boundaries). It is not run in
-CI.
+(`H9998.bil`, `V9998.bil`) byte by byte with the serial copies (every transect crosses rank boundaries).
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 
 | File | Contents |
 |---|---|

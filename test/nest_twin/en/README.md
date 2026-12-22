@@ -155,8 +155,8 @@ python3 Fig.py      # draw Figures 1 and 2 into figs/ (English: python3 Fig.py e
 
 There is no comparison with a reference. The baseline is the stand-alone `encflow` run of the same build, and the
 `diff -rq` in Run.sh decides pass or fail. `./Run_MPI.sh N` runs the two stand-alone runs and `twin` all with the same N
-ranks and makes the same comparison (it does not compare with the serial results). The test is run neither in the
-per-push CI (ci.yml) nor in the nightly CI (nightly.yml).
+ranks and makes the same comparison (it does not compare with the serial results).
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 
 | File | Contents |
 |---|---|

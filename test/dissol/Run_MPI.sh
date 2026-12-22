@@ -2,9 +2,8 @@
 # dissol: MPI 実行(N ランク)+ 解析解比較 + 回帰テスト(構成 A の Log.txt。
 #         逐次 reference に ULP=0)
 #   ./Run_MPI.sh [N](既定 2)
-# 溶食は局所更新のためランク数に依らずビット一致する(逐次の result*/ の
-# bil と cmp で確かめるには、逐次実行後に result* を result*_serial へ
-# 複製しておく)
+# 溶食は局所更新のためランク数に依らずビット一致する(Run.sh が残す逐次の
+# result*_serial/ の bil と cmp で確かめる)
 
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
@@ -52,7 +51,7 @@ for d in result result_sink result_rain result_lat result_lata result_surf resul
             rc=1
         fi
     else
-        echo "WARNING: ${d}_serial not found (copy the serial ${d}/ to ${d}_serial/ to compare the bil fields)" >&2
+        echo "WARNING: ${d}_serial not found (run ./Run.sh first to compare the bil fields)" >&2
     fi
 done
 

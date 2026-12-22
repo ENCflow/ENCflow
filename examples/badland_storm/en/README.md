@@ -134,9 +134,9 @@ make                              # link to the executable and inputs (make_terr
 make run                          # run the 5 cases of results 1 and 2 in turn
 python3 plot_setup.py             # figs/mechanism.png, setup.png (does not use the results)
 python3 plot_storm.py             # result 1: figs/maps.png, series.png, flow.png and the table
-SUF=_tilt python3 plot_storm.py   # result 2: figs/*_tilt.png
+SUF=_tilt python3 plot_storm.py   # result 2: figs/maps_tilt.png, series_tilt.png
 make wet                          # strong wet erosion of result 3 (param_storm_wet.txt)
-SUF=_wet python3 plot_storm.py    # result 3: figs/*_wet.png (the control is result_dry_tilt)
+SUF=_wet python3 plot_storm.py    # result 3: figs/maps_wet.png, series_wet.png, flow_wet.png (the control is result_dry_tilt)
 make conv                         # the 5 cases of results 4 and 5 (about an hour for Δx = 0.5 m)
 python3 conv_dx.py                # result 4: figs/conv_dx.png and the table
 SET=lw python3 conv_dx.py         # result 5: figs/conv_dx_lw.png and the table
@@ -144,7 +144,9 @@ SET=lw python3 conv_dx.py         # result 5: figs/conv_dx_lw.png and the table
 
 With the argument `en` the figures are drawn with English labels into en/figs/
 (`python3 plot_setup.py en`, `python3 plot_storm.py en`; the figures of conv_dx.py have no
-Japanese). plot_storm.py and conv_dx.py use the analysis functions of plot_results.py in
+Japanese). plot_storm.py draws only the figures shown here. To draw the other one as well
+(flow_tilt), add the argument `all` (`SUF=_tilt python3 plot_storm.py all`).
+plot_storm.py and conv_dx.py use the analysis functions of plot_results.py in
 [badland](../../badland/en/README.md).
 
 ## Results

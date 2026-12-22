@@ -250,10 +250,11 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (the English version with
 ```
 
 `Check_contrast.py` decides pass or fail (there is no comparison with a reference). `Run.sh` copies `save_c/` and
-`save_l/` to `save_c_serial/` and `save_l_serial/`, and `Fig.py` reads the copies. This case is not run in CI. That
-state.dat with np = 2, 4 is byte-identical to the serial one was confirmed when this case found the band-interface bug
-and it was fixed, when the slope evaluation was changed to steepest descent, and when the bug of eroding the bedrock of
-failed cells was fixed (also np = 1) (developer.md §48.1, §48.4, §48.9).
+`save_l/` to `save_c_serial/` and `save_l_serial/`, and `Fig.py` reads the copies.
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
+That state.dat with np = 2, 4 is byte-identical to the serial one was confirmed when this case found the band-interface
+bug and it was fixed, when the slope evaluation was changed to steepest descent, and when the bug of eroding the bedrock
+of failed cells was fixed (also np = 1) (developer.md §48.1, §48.4, §48.9).
 
 | File | Contents |
 |---|---|

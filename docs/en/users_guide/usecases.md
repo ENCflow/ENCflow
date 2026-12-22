@@ -45,7 +45,8 @@ in Part I of the user's guide.
 | [Effect of paddy-field dams](#uc-paddy) | [Paddy-field storage](paddy.md) + [Rainfall and weather](forcing.md) (+ [Water quality](wq.md), [Sediment and landform change](geomorph.md)) | [paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[paddy_basin](../../../examples/paddy_basin/en/README.md)<br>[test/paddy](../../../test/paddy/en/README.md) |
 | [Baseflow and low-flow recession](#uc-baseflow) | [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md) |
 | [River-aquifer exchange and bank storage during floods](#uc-bank-storage) | [Groundwater](gwflow.md) + [Boundary conditions](boundary.md) (+ [Water quality](wq.md)) | [river_bank_storage](../../../examples/river_bank_storage/en/README.md)<br>[estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[test/gwbank](../../../test/gwbank/en/README.md)<br>[test/gwbed](../../../test/gwbed/en/README.md) |
-| [Catchment water balance and groundwater recharge](#uc-water-balance) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[test/evapdry](../../../test/evapdry/en/README.md) |
+| [Lake-aquifer exchange and groundwater levels around lakes](#uc-lake-aquifer) | [Structures](structure.md#forcing-the-groundwater-head-to-the-lake-level-dam_gw) + [Groundwater](gwflow.md) | [test/lake](../../../test/lake/en/README.md) |
+| [Catchment water balance and groundwater recharge](#uc-water-balance) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[test/evapdry](../../../test/evapdry/en/README.md)<br>[test/petmelt](../../../test/petmelt/en/README.md) |
 | [Subsurface drainage of farmland](#uc-tile-drain) | [Groundwater](gwflow.md) | — |
 | [Well pumping and groundwater drawdown](#uc-well) | [Groundwater](gwflow.md) | [river_bank_storage](../../../examples/river_bank_storage/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[test/pump](../../../test/pump/en/README.md) |
 | [Collection and outflow of qanats (horizontal wells)](#uc-qanat) | [Groundwater](gwflow.md) | [qanat](../../../examples/qanat/en/README.md) |
@@ -98,6 +99,15 @@ in Part I of the user's guide.
 - Where the river water itself goes can be traced with a water-quality substance (layer 1 only). A change of the water table travels
   far, but river water enters only near the bank. How far river water reaches and the composition of the returning water depend on
   the grid ([river_bank_storage](../../../examples/river_bank_storage/en/README.md)).
+
+<a id="uc-lake-aquifer"></a>**Lake-aquifer exchange and groundwater levels around lakes**
+- Give dam_gw = 1 to a lake whose surface is painted with fn_dam_map, and join it to the lateral groundwater flow
+  (f_gwlateral = 1). The groundwater head of the surface cells is set to the lake level, and the exchange appears in the Qgw
+  column of the lake record. A storage lake gives and takes that water from its storage; a level-held lake only records it.
+- The groundwater head is capped at the ground surface, and the pressure of the lake depth is not represented (beneath a lake
+  bed below the water surface the head is the bed elevation). There is no flow within a lake, and each lake has one level. At
+  the start of a run, the water that sets the head beneath a lake to the lake level moves at once
+  ([test/lake](../../../test/lake/en/README.md)).
 
 <a id="uc-water-balance"></a>**Catchment water balance and groundwater recharge**
 - In a long run with evapotranspiration, follow the S_surf, S_grnd and S_total columns. The S columns are the domain-mean
@@ -850,13 +860,14 @@ in Part I of the user's guide.
   and how to choose for each delta type are in the delta example.
 
 <a id="uc-meander"></a>**Meander development (outer-bank retreat and inner bar growth, bar emergence, neck cutoffs, floodplain formation)**
-- f_fluvial = 1, fluv_slope = 1, f_secflow = 1 (equilibrium secondary flow), f_repose = 1 (angle-of-repose collapse),
-  f_berode = 1 (cohesive banks). Repeated floods and low flows with f_fixation = 1 let inner bars emerge, and fluv_bcfeed = 1
-  removes bed lowering by the lack of supply.
-- To raise bars to floodplain height, add suspended sediment f_suspend = 1 with equilibrium-concentration feed (inflow_cs_eq)
-  and f_bedfines = 1. To move the suspended sediment towards the inside of the bends as well, add susp_secflow = 1
-  (equilibrium form; it cannot be combined with mixed grain sizes f_bedmix). In sharp bends, with a radius of curvature
-  small compared with the depth, correct for the saturation of the secondary flow with sec_sat = 1.
+- f_fluvial = 1, fluv_slope = 1, f_secflow = 1 (equilibrium secondary flow; in sharp bends, sec_sat = 1 corrects for its
+  saturation), f_repose = 1 (angle-of-repose collapse), f_berode = 1 (cohesive banks). Repeated floods and low flows with
+  f_fixation = 1 let inner bars emerge, and fluv_bcfeed = 1 removes bed lowering by the lack of supply.
+- Adding capacity feed to fixation raises inner bars above floodplain height; adding suspended sediment f_suspend = 1 with
+  equilibrium-concentration feed (inflow_cs_eq) and f_bedfines = 1 raises more of them, and floods spill onto the floodplain
+  (susp_secflow = 1 moves the suspended sediment towards the inner bank as well). Adding only suspended sediment, without
+  bed-load feed, deposits fines along the banks and narrows the channel (the behaviour is sensitive to computational
+  details).
 - Banks are steps between neighbouring cells, not vector lines. The colonization time and c_τ have no standard literature values
   and must be given. In incised channels without a channel mask, the dynamic reassignment of blocked openings
   (f_opening_dynamic ≥ 2; default 3) carries the flow at the bank toe. Non-equilibrium secondary flow and channel avulsion are
@@ -988,7 +999,7 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Snowmelt floods, snowmelt with rain](#uc-snowmelt) | [Rainfall and weather](forcing.md) | [snowmelt_frost](../../../examples/snowmelt_frost/en/README.md) |
+| [Snowmelt floods, snowmelt with rain](#uc-snowmelt) | [Rainfall and weather](forcing.md) | [snowmelt_frost](../../../examples/snowmelt_frost/en/README.md)<br>[test/petmelt](../../../test/petmelt/en/README.md) |
 | [Infiltration suppressed by frozen soil](#uc-frozen-soil) | [Groundwater](gwflow.md) + [Rainfall and weather](forcing.md) | [snowmelt_frost](../../../examples/snowmelt_frost/en/README.md)<br>[test/frost](../../../test/frost/en/README.md) |
 | [Glacial lake outburst floods (GLOF)](#uc-glof) | [Glaciers](glacier.md) + [Channels](channel.md) | — |
 | [Glacier advance and retreat, valley erosion](#uc-glacier) | [Glaciers](glacier.md) | [glacier_valley](../../../examples/glacier_valley/en/README.md)<br>[test/glacier](../../../test/glacier/en/README.md) |

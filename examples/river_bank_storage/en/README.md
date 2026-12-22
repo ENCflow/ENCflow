@@ -272,7 +272,7 @@ contrast, enters only a few tens of metres.
   water first mixes with the groundwater under the channel cell (5 m wide and 20 m thick, 20 m³ per metre of channel)
   before entering the banks, so for a short flood much of the water entering the banks is the groundwater that was there
   before. Halving the grid changes 69 % to 80 % in the narrow valley, and the river water left on day 120 from 20 m³/m to
-  15.5 m³/m. The share of river water and the amount left depend strongly on the grid and on how the channel cell is
+  15.6 m³/m. The share of river water and the amount left depend strongly on the grid and on how the channel cell is
   represented (see "Notes" below).
 
 ### Pumping after the flood
@@ -352,7 +352,7 @@ the dotted lines are the net inflow from the river into the banks (increase of b
   amount left in the banks change with the cell size and with the mixing with the groundwater under the channel cell (Δy
   wide and 20 m thick). In `gravel_30d_narrow_fine`, on the halved grid, bank storage changes by only 0.1 %, while the
   share of river water in the returning water changes from 69 % to 80 % and the river water left on day 120 from 20 m³/m to
-  15.5 m³/m. Read the numbers as indications of the trend, and refine the grid to check before discussing compositions.
+  15.6 m³/m. Read the numbers as indications of the trend, and refine the grid to check before discussing compositions.
 - **Times of the maximum resolve 3 hours**: distributions are output every 3 hours, so the time of the maximum and the days
   to half are in steps of 0.125 day.
 - **Time step**: from the stability limit of lateral groundwater flow (30 s for Δy = 5 m, 7.5 s for 2.5 m), dt = 20 s

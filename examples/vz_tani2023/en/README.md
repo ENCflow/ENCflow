@@ -147,7 +147,7 @@ calculated with the linear distribution (QcC for MREX, MR1 and KI).
 
 | Event | Compared quantity | Limit 1: median / p90 | Limit 2: median / p90 | Peak paper / ENCflow | Peak time difference |
 |---|---|---|---|---|---|
-| KIEX | runoff rate | −0.031 / 0.085 | −0.010 / 0.085 | 79.8 / 79.8 mm/h (−0.0 %) | +0.15 h |
+| KIEX | runoff rate | −0.031 / 0.085 | −0.010 / 0.085 | 79.8 / 79.8 mm/h (+0.0 %) | +0.11 h |
 | MREX | runoff rate of each weir QcC | +0.001 / 0.040 | +0.002 / 0.025 | 0.525 / 0.536 mm/h (+2.2 %) | +0.49 h |
 | MR1 | discharge of the upper weir QcC | −0.008 / 0.059 | −0.005 / 0.031 | 1.49 / 1.47 L/s (−1.8 %) | −0.10 h |
 | TY1 KT | runoff rate | −0.042 / 0.113 | −0.020 / 0.065 | 4.29 / 4.13 mm/h (−3.9 %) | −0.10 h |
@@ -306,8 +306,8 @@ the straight baseflow given).
 
 | Event | −1.0 h | −0.5 h | bars as drawn | +0.5 h | +1.0 h |
 |---|---|---|---|---|---|
-| TY1 KT | — | 0.207 | 0.171 | **0.065** | 0.096 |
-| TY2 KT | 0.100 | **0.020** | 0.067 | 0.157 | — |
+| TY1 KT | 0.249 | 0.207 | 0.171 | **0.065** | 0.096 |
+| TY2 KT | 0.100 | **0.021** | 0.067 | 0.157 | 0.204 |
 | KI1 | 0.188 | **0.093** | 0.142 | 0.304 | 0.444 |
 | KI2 | 0.184 | **0.080** | 0.118 | 0.271 | 0.354 |
 | MR1 | 0.059 | **0.031** | 0.047 | 0.089 | 0.114 |

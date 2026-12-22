@@ -137,13 +137,13 @@ settings differ from the present defaults). With the default 0, items 2 and 3 fa
 | $`S`$ | Bed gradient from the inflow cell to its inner neighbour | — |
 | $`n`$ | Manning roughness coefficient (0.03) | $`\mathrm{s\,m^{-1/3}}`$ |
 | $`h_n`$, $`h_c`$ | Manning normal depth and critical depth | m |
-| $`g`$ | Gravitational acceleration (9.81 in the checks) | m/s² |
+| $`g`$ | Gravitational acceleration (the executable's default 9.8; the checks use the same value) | m/s² |
 | Fr | Froude number $`V/\sqrt{g h}`$ | — |
 
 ## Pass criteria
 
 `Check_inflowadv.py` checks the following four items. The $`V`$ in $`E = z + h + V^2/2g`$ is the output speed (V), and
-$`g = 9.81`$ m/s².
+$`g = 9.8`$ m/s² (the executable's default).
 
 **1. No oscillation of the inflow row** (osc5, osc3). From the discharge $`Q_n`$ across row 30 (every minute), the residual
 from the 11-minute moving average, $`r_n = Q_n - \frac{1}{11}\sum_{m=n-5}^{n+5} Q_m`$, is taken at the times from 60
@@ -206,11 +206,11 @@ pale yellow in (e) marks columns 1–10, which must be supercritical.
 |---|---|---|---|---|
 | 1 | osc5 | residual standard deviation 0.000 %, maximum 0.000 %, mean discharge 700.0 m³/s (inflow 700) | 0.2 %, 0.5 %, ±0.1 % | pass |
 | 1 | osc3 | residual standard deviation 0.004 %, maximum 0.008 %, mean discharge 420.0 m³/s (inflow 420) | 0.2 %, 0.5 %, ±0.1 % | pass |
-| 2 | side | $`E_{1,9} - E_{1,6}`$ = 10.358 − 10.424 = −0.065 m (velocity of the first cell of the ditch 3.11 m/s) | 0.05 m | pass |
-| 3 | osc5 | maximum of rows 2–10, 2.613 m − inflow row 2.581 m = +0.032 m (maximum velocity in rows 1–10, 4.77 m/s) | 0.1 m | pass |
-| 3 | osc3 | 2.372 m − 3.540 m = −1.168 m (maximum velocity 5.96 m/s) | 0.1 m | pass |
-| 3 | jet3 | 3.949 m − 5.873 m = −1.924 m (maximum velocity 7.70 m/s) | 0.1 m | pass |
-| 4 | steep | minimum Froude number in columns 1–10, 1.567; mean depth of the inflow column 0.3077 m (1.0269 times the normal depth 0.2996 m); ratio of the mean depth of columns 31–50, 1.0016 | 1, ±4.5 %, ±2 % | pass |
+| 2 | side | $`E_{1,9} - E_{1,6}`$ = 10.359 − 10.424 = −0.065 m (velocity of the first cell of the ditch 3.11 m/s) | 0.05 m | pass |
+| 3 | osc5 | maximum of rows 2–10, 2.614 m − inflow row 2.582 m = +0.032 m (maximum velocity in rows 1–10, 4.77 m/s) | 0.1 m | pass |
+| 3 | osc3 | 2.373 m − 3.542 m = −1.169 m (maximum velocity 5.96 m/s) | 0.1 m | pass |
+| 3 | jet3 | 3.951 m − 5.876 m = −1.926 m (maximum velocity 7.70 m/s) | 0.1 m | pass |
+| 4 | steep | minimum Froude number in columns 1–10, 1.568; mean depth of the inflow column 0.3077 m (1.0269 times the normal depth 0.2996 m); ratio of the mean depth of columns 31–50, 1.0016 | 1, ±4.5 %, ±2 % | pass |
 
 - Item 1: the discharge across row 30 of osc5 stays at 700.0 m³/s to the printed digit (0.1 m³/s) from 60 minutes on.
   The fluctuation of osc3 is 0.004 % in residual standard deviation and 0.008 % at most, below 1/40 of the limits. In the
@@ -223,10 +223,17 @@ pale yellow in (e) marks columns 1–10, which must be supercritical.
 - Item 3: the smallest margin is in osc5, where the velocity of the row after the inflow row rises to 4.77 m/s (maximum
   of the inflow row 4.66 m/s) and the energy head becomes 0.032 m higher than that of the inflow row (30 % of the
   tolerance). In osc3 and jet3 the velocity head of the inflow concentrated in the middle column is large at the inflow
-  row (5.96 and 7.70 m/s), and the energy head drops by 1.2–1.9 m in the rows just downstream.
+  row (5.96 and 7.70 m/s), and the energy head drops by 1.2–1.9 m in the rows just downstream. The flow hardly spreads
+  sideways within the inflow row (the lateral unit discharge of the cells on both sides of the inflow row is 0.08 m²/s in osc3
+  and 0.33 m²/s in jet3); it spreads over the full width of the channel in the next row (4.34 and 7.05 m²/s), and loses
+  velocity head where it spreads (in the same direction as the loss of a sudden expansion). That the flow does not spread
+  within the inflow row comes from the combination of the advection rules `f_advection_donor = 4` and
+  `f_advection_lateral = 2`; with either `f_advection_lateral = 1` or `f_advection_donor = 3` alone the flow spreads within
+  the inflow row (2.04 and 1.81 m²/s in osc3), and the difference becomes −0.42 m and −0.55 m (−0.63 m and −0.90 m in jet3)
+  (computations not in Run.sh; developer.md §114).
 - Item 4: the inflow column is 2.7 % deeper than the normal depth (60 % of the 4.5 % tolerance), and from about x = 25 m
   downstream the depth is about 1.002 times the normal depth. The minimum Froude number in the 10 inflow-side columns,
-  1.567, is in a cell of the inflow column, and the maximum over the rows rises to 2.77 in column 3 (acceleration just
+  1.568, is in a cell of the inflow column, and the maximum over the rows rises to 2.77 in column 3 (acceleration just
   after the inflow; Figure 2(e)).
 
 ## Limitations
@@ -251,7 +258,7 @@ pale yellow in (e) marks columns 1–10, which must be supercritical.
   for the oscillation or the supercritical jet.
 - The values just below the inflow of osc3 and jet3, where the inflow gathers in the single central column, are
   sensitive to rounding. With an `-Ofast` build (`OPT = fast` in `make.inc`), the energy-head difference of item 3
-  is −1.187 m for osc3 (−1.168 m with the default build) and −1.957 m for jet3 (−1.924 m), and the maximum velocity of
+  is −1.188 m for osc3 (−1.169 m with the default build) and −1.959 m for jet3 (−1.926 m), and the maximum velocity of
   jet3 is 7.74 m/s (7.70 m/s). All items pass with both builds.
 
 ## How to run

@@ -113,17 +113,18 @@ make                              # 実行ファイルへのリンクと入力(m
 make run                          # 結果 1・2 の 5 ケースを順に計算
 python3 plot_setup.py             # figs/mechanism.png・setup.png(計算結果は使わない)
 python3 plot_storm.py             # 結果 1: figs/maps.png・series.png・flow.png と数表
-SUF=_tilt python3 plot_storm.py   # 結果 2: figs/*_tilt.png
+SUF=_tilt python3 plot_storm.py   # 結果 2: figs/maps_tilt.png・series_tilt.png
 make wet                          # 結果 3 の強い湿潤侵食(param_storm_wet.txt)
-SUF=_wet python3 plot_storm.py    # 結果 3: figs/*_wet.png(対照は result_dry_tilt)
+SUF=_wet python3 plot_storm.py    # 結果 3: figs/maps_wet.png・series_wet.png・flow_wet.png(対照は result_dry_tilt)
 make conv                         # 結果 4・5 の 5 ケース(Δx = 0.5 m は 1 時間前後)
 python3 conv_dx.py                # 結果 4: figs/conv_dx.png と数表
 SET=lw python3 conv_dx.py         # 結果 5: figs/conv_dx_lw.png と数表
 ```
 
 引数 `en` を付けると英語ラベルの図を en/figs/ に描きます(`python3 plot_setup.py en`、
-`python3 plot_storm.py en`。conv_dx.py の図には日本語がありません)。plot_storm.py と
-conv_dx.py は [badland](../badland/README.md) の plot_results.py の解析関数を使います。
+`python3 plot_storm.py en`。conv_dx.py の図には日本語がありません)。plot_storm.py が描く図はここに載せたもの
+だけで、載せていない図(flow_tilt)も描くときは、引数 `all` を足します(`SUF=_tilt python3 plot_storm.py all`)。
+plot_storm.py と conv_dx.py は [badland](../badland/README.md) の plot_results.py の解析関数を使います。
 
 ## 結果
 

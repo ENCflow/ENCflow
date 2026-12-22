@@ -206,7 +206,7 @@ get / set / メタデータ問い合わせは未知の名前と同じエラー�
 
 | CSDMS Standard Name | 内容 | 単位 | 存在条件 | set |
 | --- | --- | --- | --- | --- |
-| `soil_water__leq-depth` | 地下貯留(層 1。柱状換算) | m | fn_gwflow(地下水モジュール有効) | 可(**置換**。鉛直モデルがバケツまたは無し〔側方のみ〕のとき。Green-Ampt は私有の累積浸透と不整合になるため不可) |
+| `soil_water__leq-depth` | 地下貯留(層 1。柱状換算) | m | fn_gwflow(地下水モジュール有効) | 可(**置換**。鉛直モデルはバケツ・Green-Ampt・無し〔側方のみ〕のどれでもよい。Green-Ampt は累積浸透深をこの貯留そのものとするので、置き換えた値が次のステップの浸透能に効く) |
 | `snowpack__liquid-equivalent_depth` | 積雪水量 | m | fn_snow | 可(**置換**) |
 | `soil__thickness` | 土層厚 | m | 土層厚を使う機能(gwflow の側方・Green-Ampt、geomorph) | 不可(get のみ) |
 | `surface_water_sediment~suspended__volume-per-area` | 浮遊砂の柱状量 | m | geomorph の浮遊砂輸送 | 不可(get のみ) |

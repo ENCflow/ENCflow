@@ -7,8 +7,9 @@
 A dry 45° sand pile (apex 3 m) is placed in a domain enclosed by walls, and only the angle-of-repose avalanching
 `f_repose` is updated 600 times without water, to check that the slopes relax to the angle of repose of 30°. The shape
 after the collapse is not compared with an analytic solution: the criteria are the conservation of sediment volume,
-that the final slopes do not exceed tan30°, that the apex comes down (the avalanching acts), and the co-update of the
-soil thickness. The equations are in the [sediment transport supplement](../../../docs/en/users_guide/sediment.md) §3.
+that the final slopes do not exceed tan30° and the steepest one reaches tan30° (no relaxing too far), that the apex
+comes down (the avalanching acts), and the co-update of the soil thickness. The equations are in the
+[sediment transport supplement](../../../docs/en/users_guide/sediment.md) §3.
 
 After 60 s (600 updates) the apex comes down from 3.00 m to 2.083 m, and the largest slope between neighbouring cells
 stays within 1.7e-8 above tan30° (the criterion allows 1e-4). The apex of the continuous 30° cone with the same volume
@@ -138,6 +139,14 @@ which converges geometrically.
 \max_{i,j}\left|\left(s_{d,i,j} - 10\right) - \Delta z_{i,j}\right| < 10^{-10}\ \mathrm{m}
 ```
 
+**5. The slopes relax to the angle of repose and stop there (not too far).** The same largest slope as in criterion 2
+does not fall below tan30° by more than $`10^{-3}`$ (about 0.04° in angle). If the avalanching moved sediment until the
+slopes were gentler than the angle of repose, this value would drop.
+
+```math
+\max_{\text{all edges}}\frac{\left|z_c - z_n\right|}{d_k} \ge \tan 30^\circ - 10^{-3}
+```
+
 There is no comparison with a reference.
 
 ## Results
@@ -156,6 +165,7 @@ the changes of the ground).
 | 2 | largest slope | 0.57735029 (tan30° = 0.57735027) | at most tan30° + 1e-4 | pass |
 | 3 | apex | 3.00 → 2.083 m (down by 0.917 m) | down by more than 0.5 m | pass |
 | 4 | co-update difference | 2.1e-14 m | below 1e-10 | pass |
+| 5 | largest slope | 0.57735029 | at least tan30° − 1e-3 = 0.57635027 | pass |
 
 | Quantity | Value |
 |---|---|
@@ -186,9 +196,9 @@ the changes of the ground).
 
 ## Limitations
 
-- The criteria look only at the upper bound of the slopes. Slopes gentler than 30° (relaxing too far), or stopping
-  before reaching the angle of repose, are not judged (in this computation 24 edges reach within 1e-3 of tan30°, as in
-  the table above).
+- Criterion 5 on relaxing too far only checks that the steepest edge reaches the angle of repose. Other slopes that
+  remain gentler than 30° (such as the diagonal section) are not judged (in this computation 24 edges reach within 1e-3
+  of tan30°, as in the table above).
 - The speed of the avalanching is set by the number of updates and has no physical meaning in time (a numerical
   relaxation that moves relax/16 of the excess per update). Changing dt or `dt_geomorph` changes the shape at a given
   time. The time course of a collapse is not represented.
@@ -221,7 +231,7 @@ There is no comparison with a reference. `Check_repose.py` judges pass or fail. 
 | `make_init.py` | generates the ground (`zinit.txt`); shares the grid and the dimensions of the cone with `Check_repose.py` and `Fig.py` |
 | `param.txt` | parameters |
 | `Run.sh`, `Run_MPI.sh` | generate the input, run, judge |
-| `Check_repose.py` | the pass criteria (items 1–4) |
+| `Check_repose.py` | the pass criteria (items 1–5) |
 | `Fig.py` | Figures 1 and 2 |
 | `Screen.log` | screen output; contains the ledger line of the avalanching (`angle-of-repose avalanching moved`) |
 | `result/` | output of H, Z and Sd (0 and 60 s) |

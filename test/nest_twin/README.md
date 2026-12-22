@@ -146,7 +146,7 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 
 reference とは比べません。基準は同じビルドの `encflow` の単独実行で、合否は Run.sh の `diff -rq` が判定します。
 `./Run_MPI.sh N` は、単独 2 本と `twin` をどれも同じ N ランクで回し、同じ比較をします(逐次の結果とは比べません)。
-毎 push の CI(ci.yml)と夜間の CI(nightly.yml)では回しません。
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します(`Run_MPI.sh` は回しません)。
 
 | ファイル | 内容 |
 |---|---|

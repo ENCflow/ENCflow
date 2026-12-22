@@ -263,11 +263,13 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 
 ```
 
 The reference is rebuilt with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of
-CLAUDE.md). This case is not run in CI. `Fig.py` overlays the non-hydrostatic water level on Figure 2 when
-`../nhwave_nh/result` exists, and redraws Figure 3 when `scan/` exists (otherwise it keeps the existing Figure 3). The
-non-hydrostatic points of Figure 3 are drawn from the period at the centre cell P2 (`probe0002.csv`) of runs placed in
-`scan/nh_<mode>_h<depth>_s2/result/`, which are the `param.txt` of [test/nhwave_nh](../../nhwave_nh/en/README.md) with
-the depth `h0`, `f_user_routine`, `tt` and `dir_result` changed (no script runs these computations).
+CLAUDE.md).
+The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
+`Fig.py` overlays the non-hydrostatic water level on Figure 2 when `../nhwave_nh/result` exists, and redraws Figure 3
+when `scan/` exists (otherwise it keeps the existing Figure 3). The non-hydrostatic points of Figure 3 are drawn from
+the period at the centre cell P2 (`probe0002.csv`) of runs placed in `scan/nh_<mode>_h<depth>_s2/result/`, which are the
+`param.txt` of [test/nhwave_nh](../../nhwave_nh/en/README.md) with the depth `h0`, `f_user_routine`, `tt` and
+`dir_result` changed (no script runs these computations).
 
 | File | Contents |
 |---|---|

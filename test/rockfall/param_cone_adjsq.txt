@@ -1,0 +1,59 @@
+!======================================================================
+! rockfall(円錐): 崩落の限界勾配が向きによらないことの検定(developer.md §197)。隣接セルの段差(rf_iso = 0、rf_rc = 0)
+!   平地の上の円錐(81 × 81 セル、Δx = 1 m、高さ 40 m、勾配 2 = 63°。make_init.py --cone)。
+!   水なし・降雨なし。限界高さ H_c = 1 m は、窓版では半径 r_c = 1 m の上の落差、隣接版では隣の
+!   セル(Δx = 1 m)との段差なので、限界の勾配はどちらも H_c/1 m = 1(45°)。崖錐の安息角は 35°。
+!   検定(Check_cone.py): 体積保存と、終端の円錐の斜面の勾配を軸方向(4 本)と対角方向(4 本)で
+!   測った値。rf_iso = 1 は両方とも 1、rf_iso = 0 は対角方向が 1/√2(自由面の高さを √2 倍に測る)。
+!   地形更新 0.1 s 毎 × 5000 回(緩和率 1)。dzmax = 0.5 m。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0
+  dt = 0.1
+  t0 = 0
+  tt = 500
+  dt_disp = 100
+  dt_file = 500
+  dt_recrd = 500
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_geomorph = '-'
+  dir_result = 'result_cone_adjsq'
+  dir_save = 'save_cone_adjsq'
+  f_state_save = 1
+  f_check_cfl = 0
+  f_out_z = 1
+/
+&list_enc
+/
+&list_initial
+  f_htype = 0
+  h0 = 0.0                  ! 水なし
+/
+&list_geoinfo
+  lx = 81.0
+  ly = 81.0
+  nx = 81
+  ny = 81
+  f_ztype = 1
+  fn_z = 'zcone.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  sd0 = 50.0                ! 円錐の高さより厚く(全層が可動)
+  sy0 = 0.2
+/
+&list_geomorph
+  dt_geomorph = 0.0
+  morfac = 1.0
+  f_rockfall = 1            ! 崩落と崖錐のみ(掃流砂・乾式侵食なし)
+  rf_hc = 1.0               ! 自由面の限界高さ (m)
+  rf_rc = 0.0               ! 自由面の高さを測る窓の半径 (m)(0 = 隣のセルとの段差)
+  rf_iso = 0                ! 自由面の高さの測り方(1 = 向きによらない、0 = 正方形の窓・隣接セルの段差)
+  rf_phi = 35.0             ! 崖錐の安息角 (deg)
+  rf_relax = 1.0            ! 1 更新の緩和率(終端の形に早く近づける)
+  rf_ftalus = 0.3           ! 崖錐の侵食性の倍率(本テストでは乾式侵食なしのため不使用)
+  fluv_porosity = 0.4
+  fluv_dzmax = 0.5          ! 1 エッジ・1 更新の変動上限 (m)
+/

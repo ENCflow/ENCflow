@@ -261,7 +261,6 @@ layer in configuration d.
   `gwc_co`, `gwc_eps_h`, `gwc_nsubmax`, `fro_tf`, `fro_ct`) are written in neither input and are not compared.
 - Well pumping, lateral flow in layer 2, exchange between the conduit layer and layer 2 (`gwc_leak_layer = 2`) and
   values given as maps (`fn_gw_ksv` and so on; a scalar with a map has no default) are not covered.
-- This test is not run in CI (ci.yml, nightly.yml).
 
 ## How to run
 
@@ -277,6 +276,7 @@ There is no comparison with a reference. `Run.sh` judges pass or fail with items
 (`save_<tag>_serial/`; in the default build a difference fails the run; in a `make OPT=fast` build it only warns,
 because optimisation can cause it; developer.md §172.2). `Run_MPI.sh` overwrites `save_<tag>/` and `result_<tag>/`.
 Fig.py reads the `Screen.log` of `Run.sh` and the results.
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 
 | File | Contents |
 |---|---|

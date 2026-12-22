@@ -19,6 +19,9 @@ building the MPI version is in the [installation guide](../install.md#4-building
   ranks. Once you choose the number of ranks, set the number of threads explicitly as well (§2, §3).
 - When ranks × threads exceeds the number of cores, the results do not change (they are bit-identical), but the
   computation slows down. With a small domain it becomes hundreds of times slower and looks stopped (§4).
+- On a machine shared with other computations, when the ranks plus the other computations outnumber the cores, the
+  waits for MPI communication slow the run down in the same way, even with 1 thread per rank. With Open MPI,
+  `--mca mpi_yield_when_idle 1` prevents this (§4).
 - Conversely, when a rank is bound to a single core, more threads do not make it faster (§3).
 - When a run does not advance or is slow, checking in the order of §5 narrows down the cause.
 
@@ -174,6 +177,25 @@ slower, because every synchronization has to wake sleeping threads (uni0 with th
 3.6 s becomes 8.3 s; 2 ranks × 2 threads with `--bind-to none`: 3.8 s becomes 6.2 s). Use passive only when
 exceeding the cores cannot be avoided.
 
+**Waits for MPI communication.** The same happens with ranks instead of threads. By default in Open MPI, a rank
+waiting for communication from a neighbouring rank keeps checking whether it has arrived and keeps using its CPU.
+Open MPI makes waiting ranks give up their cores only when the ranks outnumber the slots that mpirun counts (by
+default the cores; see the description of `mpi_yield_when_idle` in `ompi_info --param mpi all --level 9`), and it
+does not count the cores used by other processes. So on a machine shared with other computations, even with no
+more ranks than cores and 1 thread per rank, once the ranks plus the other computations outnumber the cores, every
+wait between ranks includes waiting for the OS's turn, and the run slows down until it looks stopped. With
+`mpirun --mca mpi_yield_when_idle 1` (or the environment variable `OMPI_MCA_mpi_yield_when_idle=1`), waiting ranks
+release their cores at once, so the slowdown shrinks. The results do not change (the 16 configurations of
+[test/rockfall](../../../test/rockfall/en/README.md) run on 4 ranks gave states identical byte for byte to the
+serial results).
+
+| Run (4-core machine, alongside 2 other 1-thread computations; 1 thread per rank) | Default | `mpi_yield_when_idle 1` |
+|---|---|---|
+| uni0 on 2 ranks (ranks plus other computations: 4) | 5.9 s | 5.3 s |
+| uni0 on 4 ranks (total 6) | 20 % of the run in 300 s | 7.8–9.7 s |
+
+Under the same conditions uni0 took 8.8 s on 1 rank. How MPICH waits was not checked.
+
 ## 5. Telling the causes apart from the symptoms
 
 ![Steps for telling the causes apart](../../figs/parallel_run_diagnose_en.svg)
@@ -188,8 +210,10 @@ How to check each step:
    `ps -o pid,nlwp,pcpu -C encflow_mpi` also shows the number of threads. It counts the helper threads that the MPI
    library starts as well, so it is a little larger than the number of OpenMP threads (2 more with Open MPI 4.1).
 2. **Something else using the cores?** Run with `OMP_NUM_THREADS=1` and the same number of ranks; if it advances
-   much faster, the processes are competing for cores. Check other processes with `top`. On a CPU with SMT,
-   `nproc` may also count twice as many logical CPUs as there are physical cores.
+   much faster, the processes are competing for cores. Check other processes with `top`. If the run is slow even
+   with 1 thread and the ranks plus the other computations outnumber the cores, the waits for MPI communication are
+   competing for cores; with Open MPI, check whether `--mca mpi_yield_when_idle 1` makes it faster (§4). On a CPU
+   with SMT, `nproc` may also count twice as many logical CPUs as there are physical cores.
 3. **Squeezed onto one core?** In the default display of Linux `top`, the CPU usage of one process goes up to the
    number of cores it uses × 100 %. If each process stays near 100 % although it has two or more threads, it is
    bound to one core (uni0 with 2 ranks × 4 threads under Open MPI's defaults: 92 % each; with `--bind-to none`
@@ -255,7 +279,8 @@ mpirun -np 2 --map-by slot:PE=2 --bind-to core ./encflow_mpi param.txt
 ```
 
 With binding, the threads of a rank do not move to the cores of other ranks. Which is faster depends on the
-machine, so compare them with a short run. For a placement example on machines with several sockets, see
+machine, so compare them with a short run. On a machine shared with other computations, add
+`--mca mpi_yield_when_idle 1` as well (§4). For a placement example on machines with several sockets, see
 `--map-by l3cache:pe=...` in the [installation guide](../install.md#4-building-the-mpi-hybrid-version).
 
 ### On one machine (MPICH)
@@ -323,13 +348,14 @@ threads as with 1).
 ./Run_MPI.sh 4                        # 4 ranks x 1 thread on a 4-core machine
 OMP_NUM_THREADS=1 ./Run_MPI.sh 2      # choose the thread count (1 is faster for small cases)
 MPIRUN_OPTS="--map-by slot:PE=2 --bind-to core" ./Run_MPI.sh 2   # Open MPI: bind each rank to two cores
+OMPI_MCA_mpi_yield_when_idle=1 ./Run_MPI.sh 4   # on a machine shared with other computations (Open MPI; §4)
 ```
 
 ## 7. Limitations
 
 - Checked on a 4-core, one-socket Linux virtual machine with Open MPI 4.1.6 and the OpenMP of gfortran 13.3
   (libgomp). For MPICH 4.2 only the CPUs that `mpiexec` lets the started processes use (the binding) were checked;
-  ENCflow itself was not run with MPICH.
+  ENCflow itself was not run with MPICH. How MPICH waits for communication (§4) was not checked either.
 - Open MPI 5, Intel MPI, vendors' MPI, the OpenMP of other compilers (Intel, LLVM and so on), machines with
   several sockets (NUMA), the effect of SMT, job schedulers such as Slurm, and multi-node runs were not checked.
   Check the default binding and thread count in their documentation.

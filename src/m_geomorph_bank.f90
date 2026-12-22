@@ -118,6 +118,8 @@ module subroutine bank_edge_pass(gm, p, g, s, dts)
   ssh = slope_shear_on()
   nbclip = 0
   vbank = 0.0
+  ! je + 1 の行は帯の上の境のエッジ(隣のランクも自分の js の行として作る)のためにも回る。台帳は体積も数も
+  ! 自帯の行(j <= je)だけで数え、ランクごとの値の和が逐次の値と一致するようにする(§84.22)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nbank, nbclip, vbank) &
   !$omp   private(i, j, k, in, jn, iw, jw, ib, jb, okc, okbank, sgn, hw, hhe, taus, tscb, eb, qs, dzb) &
@@ -176,10 +178,10 @@ module subroutine bank_edge_pass(gm, p, g, s, dts)
         if (dzb > gm%dzmax) then
           qs = qs * (gm%dzmax / dzb)
           dzb = gm%dzmax
-          nbclip = nbclip + 1
+          if (j <= dcp%je) nbclip = nbclip + 1
         end if
         gm%wrk%q(k, i+die(k), j+dje(k)) = gm%wrk%q(k, i+die(k), j+dje(k)) + sgn * qs
-        nbank = nbank + 1
+        if (j <= dcp%je) nbank = nbank + 1
         if (j <= dcp%je) vbank = vbank + dzb * gm%bnk%area   ! 台帳は自帯の書き手だけ
       end do
     end do

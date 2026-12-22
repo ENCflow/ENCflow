@@ -357,8 +357,8 @@ reference は持たず、合否は `Run.sh` の終了コードで決めます(`C
 ## 参考文献
 
 [^larson04]: Larson, M., Kubota, S. & Erikson, L. (2004) Swash-zone sediment transport and foreshore evolution: field experiments and mathematical modeling. Marine Geology 212, 61–79. doi:10.1016/j.margeo.2004.08.004(式 (5)・(8)。K_c の較正は 6 章・8 章)
-[^lw07]: Larson, M. & Wamsley, T. V. (2007) A formula for longshore sediment transport in the swash. Proc. Coastal Sediments '07, ASCE.(式 (3)・(4)・(6)・(7))
+[^lw07]: Larson, M. & Wamsley, T. V. (2007) A formula for longshore sediment transport in the swash. Proc. Coastal Sediments '07, ASCE, 1924–1937. doi:10.1061/40926(239)151(式 (3)・(4)・(6)・(7))
 [^stockdon06]: Stockdon, H. F., Holman, R. A., Howd, P. A. & Sallenger, A. H. Jr. (2006) Empirical parameterization of setup, swash, and runup. Coastal Engineering 53, 573–588. doi:10.1016/j.coastaleng.2005.12.005(式 (9)〜(12)・(19))
-[^mk94]: Mayer and Kriebel (1994) Wave runup on composite-slope and concave beaches. Proc. 24th Int. Conf. Coastal Eng.(Coastal Engineering Proceedings 1(24))。Larson ら (2004) の引用による。会議録の目録で題名を確認(著者の名と頁、本文は未照合)
+[^mk94]: Mayer, R. H. and Kriebel, D. L. (1994) Wave runup on composite-slope and concave beaches. Coastal Engineering 1994(Proc. 24th Int. Conf. Coastal Eng.), ASCE, 2325–2339. doi:10.1061/9780784400890.169。Larson ら (2004) の引用による。著者・頁・DOI は Crossref の書誌で確認(本文は未照合)
 [^hunt59]: Hunt, I. A. (1959) Design of seawalls and breakwaters. J. Waterways and Harbors Div. ASCE 85(3), 123–152.(遡上高の Hunt の式。Larson ら (2004) の引用による。本文は未照合)
 [^mpm48]: Meyer-Peter, E. and Müller, R. (1948): Formulas for bed-load transport. *Proc. 2nd Meeting IAHSR*, Stockholm, 39–64.
