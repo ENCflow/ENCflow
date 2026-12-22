@@ -116,7 +116,8 @@ is east.
   change in the bank aquifer is visible within 20 days — in an aquifer of
   1e-4 to 1e-3 m/s the same change takes years).
 - **Initial state of the aquifer**: there is no input that gives the initial
-  subsurface storage directly, so the land aquifer starts empty and is filled
+  subsurface storage as a map (only the uniform initial saturation
+  `gw_sat0`), so the land aquifer starts empty and is filled
   with fresh water by uniform rain of 50 mm/h for the first 42 hours and the
   river water of the flood (during this time the flood keeps the wedge out of
   the river). The aquifer under the sea is initially entirely salt
@@ -287,5 +288,10 @@ phase. Grey = the preliminary flood-and-rain stage.
   tide carries salt water (it is carried with the depth-averaged fraction of
   salt water, so the salt layer below the crest is counted as having crossed
   too).
-- Culvert and gate structures ([structures](../../../docs/en/users_guide/structure.md))
-  carry only water, not salt water.
+- Culverts, gates and other structures
+  ([structures](../../../docs/en/users_guide/structure.md)) carry only water by
+  default (`f_salt_struct = 0`) and leave the salt water on the intake side.
+  For runs in which pumping stations or sluices carry salt water, give
+  `f_salt_struct = 1` (bottom salt water first)
+  ([fresh/salt two layers](../../../docs/en/users_guide/salt.md#transfer-of-salt-water-by-structures-f_salt_struct)).
+  This example uses no structures.

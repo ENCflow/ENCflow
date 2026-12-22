@@ -11,7 +11,7 @@ module m_wq
   !   発生源: 点源(セル群、g/s)・面源(セル群、kg/ha/day)は一定または
   !           時系列(t=0 からの経過日、線形補間・端値保持)。分布面源
   !           (fn_wq_map: 原単位 kg/ha/day のセル別分布×倍率。一定)は
-  !           全有効セルへ投入し、点源・面源と排他でなく重ね合わせ。
+  !           海セルを除く全有効セルへ投入し、点源・面源と排他でなく重ね合わせ。
   !           降雨中濃度(湿性沈着 wq_rain_conc/wq_rain_series、mg/L)は
   !           地表到達雨量 s%pre×濃度を全域投入(これも重ね合わせ)。
   !           境界流入濃度(区間流入ごと、mg/L)は b%cqin テーブル経由で
@@ -40,7 +40,7 @@ module m_wq
   !           geomorph init が後のため最初のステップの m_wq_infil で遅延検査)。浸透同伴は
   !           fd 分のみ、沈降は fp = 1 − fd 分が浮遊砂の沈降速度 s%sed_wf
   !           で沈む(wq_vs と排他)。水平移流は cq 一本のまま(両相とも
-  !           水柱と同速 — 差が出るのは鉛直・河床交換だけ)。再懸濁は
+  !           水柱と同速。構造物の取水は溶存分 fd だけを運ぶ。§30.10)。再懸濁は
   !           f_wq_settle=1 + 洗い出し(せん断項)の既存機構が担う
   !   管路:   wq_gwc_conc(mg/L)指定で管路連続体層(f_gwconduit)と連携
   !           (下水噴出の衛生リスク評価。供給側固定濃度近似 = 管内の
@@ -58,8 +58,8 @@ module m_wq
   !           M は決定的総和で全ランク同値に維持し、wq.dat に保存する
   !   ため池: rscap の吸収は boundary_h が s%fxr に記録し、本モジュールが
   !           同率移動で質量を同伴してセル別プール s%crs へ移す(§30.7。
-  !           fxg と同型の契約)。満水後のあふれ水は吸収されないため
-  !           プールは蓄積・減衰のみのシンク(蒸発は純水のみ = 連携不要)
+  !           fxg と同型の契約)。満水後のあふれ水は吸収されない。プールから
+  !           出るのは減衰とため池から汲むポンプ(§30.10)だけ(蒸発は純水のみ)
   !   水田:   水田貯留(fn_paddy)のタンク(表現 A)は種類ごとの物質のプール s%cpn・s%cpd(セル面積基底)を
   !           持つ。水と物質の出入り(落水・越流・双方向の流入・減水深)は水を動かす m_paddy が同じ割合で動かし
   !           (取水・ポンプと同じ契約。§30.10)、本モジュールは水田の上の雨の物質をプールへ入れ(s%pdfa。
@@ -76,20 +76,21 @@ module m_wq
   !           未指定は瞬時)。浸透する水は析出物を飽和まで溶かして地下の質量プールへ運ぶ。
   !           地下水と一緒に動く濃度 cg/hg も溶解度で頭打ちにする(s%cg_csat 経由で
   !           m_gwflow_lateral・m_gwflow_pump が読む)。wq.csv に precip_g・dissol_g を足す(§145)
-  !   海:     海域マスクの海セルは質量を持たない。海から陸へ入る水は清水だが、wq_sea_conc
+  !   海:     海域マスクの海セルは質量を持たない(点源・面源のセルに海セルがあれば init で止め、
+  !           分布面源・降雨・蓄積は海セルに入れない。§187.2)。海から陸へ入る水は清水だが、wq_sea_conc
   !           (mg/L)を与えると、輸送カーネルが海セルを供給元とする面にその濃度を使う
   !           (s%cq_sea 経由。台帳は in_sea_g。§145)。初期濃度は一様 wq_c0 か分布 fn_wq_c0
   !   混合:   wq_diff(m2/s)を与えると、水のある陸のセルの間に、濃度の勾配に比例する拡散の
   !           流束 D·h_e·ΔC/Δr を足す(湖・湾・幅の広い川の水平の混合。風・二次流などを
   !           係数 1 つに代表させる校正値)。実体は輸送カーネル advect_scalar(§145)
-  !   save:   s%cq と cg をモジュール私有ファイル wq.dat で保存(§7 の
-  !           契約C と同型。state.dat の形式は不変。cg の基底変更
-  !           (2026-08-26)で save_version を更新済み)
+  !   save:   s%cq・cg・プール bp・ため池 crs・ダムの M をモジュール私有ファイル
+  !           wq.dat で保存(§7 の契約C と同型。state.dat の形式は不変。cg の
+  !           基底変更(2026-08-26)で save_version を更新済み。累積の台帳は保存しない)
   !   診断:   result/wq.csv(投入・浸透・ダム捕捉・減衰など。海セル・開いた辺・
   !           水位規定セルとの出入りは swflow_enc が記録場 s%cqx に積み、末尾の
   !           out_*/in_* 列へ。§30.9。取水で系外へ持ち出した量は boundary_h と
-  !           m_gwflow_pump が同じ記録場に積み、最後の列 out_intake_g へ。§30.10。
-  !           rank0、dt_recrd 間隔)。
+  !           m_gwflow_pump が同じ記録場に積み、列 out_intake_g へ。§30.10。その後ろに水田・
+  !           析出と溶解・海から入る量の条件付きの列が続く。rank0、dt_recrd 間隔)。
   !   取水:   内部ソースの吸い込み・ポンプ・カルバート・分水は、取水した水と同じ
   !           割合で取水セルの cq を運ぶ(Kd 分配が有効なら溶存分 fd だけ。粒子態は
   !           浮遊砂と一緒に取水側に残る)。ため池から汲むポンプは crs から、管路から
@@ -503,9 +504,11 @@ subroutine setup_sources(wq, p, g, list)
   type(t_list_wq), intent(in) :: list
   integer :: igrp
 
-  ! グループ数(セル指定があるものを先頭から数える。連続充填を要求)
-  wq%npt = count_groups(list%wq_pt_cell, list%fn_wq_pt_cell)
-  wq%nar = count_groups(list%wq_ar_cell, list%fn_wq_ar_cell)
+  ! グループ数(セルを指定した最後の番号。1 からの連続を要求し、飛びは止める)
+  call count_groups("point source", list%wq_pt_cell, list%fn_wq_pt_cell, &
+                    list%wq_pt_load, list%wq_pt_series, wq%npt)
+  call count_groups("diffuse source", list%wq_ar_cell, list%fn_wq_ar_cell, &
+                    list%wq_ar_load, list%wq_ar_series, wq%nar)
   if (wq%npt > 0) allocate(wq%pt(1:wq%npt))
   if (wq%nar > 0) allocate(wq%ar(1:wq%nar))
 
@@ -522,16 +525,34 @@ subroutine setup_sources(wq, p, g, list)
 end subroutine
 
 
-function count_groups(cells, fns) result(n)
+!----------------------------------------------------------------------
+! 発生源のグループ数 = セル(inline かファイル)を指定した最後のグループの番号。
+! それより前にセルのない番号があれば止める(後ろのグループが黙って落ちないように)。
+! セルのないグループに負荷(一定・時系列)を書いたときも止める(§187.3)
+!----------------------------------------------------------------------
+subroutine count_groups(label, cells, fns, q0, series, n)
+  character(len=*), intent(in) :: label
   integer, intent(in) :: cells(:,:,:)
   character(len=*), intent(in) :: fns(:)
-  integer :: n, igrp
+  real, intent(in) :: q0(:)
+  real, intent(in) :: series(:,:,:)
+  integer, intent(out) :: n
+  integer :: igrp
   n = 0
   do igrp = 1, size(fns)
-    if (cells(1,1,igrp) == -9999 .and. len_trim(fns(igrp)) == 0) exit
-    n = n + 1
+    if (cells(1,1,igrp) /= -9999 .or. len_trim(fns(igrp)) > 0) n = igrp
   end do
-end function
+  do igrp = 1, size(fns)
+    if (cells(1,1,igrp) /= -9999 .or. len_trim(fns(igrp)) > 0) cycle
+    if (igrp < n) then
+      call par_stop("list_wq: "//label//" "//itoa(igrp)//" has no cells but group " &
+                    //itoa(n)//" has (number the groups from 1 without gaps)")
+    end if
+    if (q0(igrp) > -9998.0 .or. series(1,1,igrp) > -9998.0) then
+      call par_stop("list_wq: "//label//" "//itoa(igrp)//" has a load but no cells")
+    end if
+  end do
+end subroutine
 
 
 subroutine setup_one_source(src, p, g, label, igrp, cells, fn, q0, series)
@@ -576,6 +597,12 @@ subroutine setup_one_source(src, p, g, label, igrp, cells, fn, q0, series)
     if (g%x(i,j) <= 0) then
       call par_stop("list_wq: "//label//" "//itoa(igrp)//" has a cell outside the valid area")
     end if
+    ! 海域マスクの海セルは質量を持たない(§30.8)。入れた負荷は在庫に数えられず、海から陸へ
+    ! 入る水の供給元として読まれ続けるので止める(§187.2)
+    if (g%sw(i,j) > 0) then
+      call par_stop("list_wq: "//label//" "//itoa(igrp) &
+                    //" has a sea cell of the sea mask (sea cells hold no substance)")
+    end if
   end do
 
   ! --- 自帯内のセルだけ保持 ---
@@ -609,6 +636,12 @@ subroutine setup_one_source(src, p, g, label, igrp, cells, fn, q0, series)
       if (series(1,k) <= series(1,k-1)) then
         call par_stop("list_wq: time series of "//label//" "//itoa(igrp) &
                       //" must have monotonically increasing times (elapsed days)")
+      end if
+    end do
+    ! 負荷の値は一定値と同じく 0 以上(負の負荷は質量を消し、濃度を負にしうる。§187.3)
+    do k = 1, n
+      if (series(2,k) < 0.0) then
+        call par_stop("list_wq: time series of "//label//" "//itoa(igrp)//" loads must be >= 0")
       end if
     end do
     allocate(src%ser(1:2, 1:n))
@@ -669,6 +702,12 @@ subroutine setup_inflow_conc(wq, g, b, list)
         if (list%wq_in_series(1,k,ifl) <= list%wq_in_series(1,k-1,ifl)) then
           call par_stop("list_wq: wq_in_series("//itoa(ifl)//") must have monotonically " &
                         //"increasing times (elapsed days)")
+        end if
+      end do
+      ! 濃度は一定値と同じく 0 以上(§187.3)
+      do k = 1, n
+        if (list%wq_in_series(2,k,ifl) < 0.0) then
+          call par_stop("list_wq: wq_in_series("//itoa(ifl)//") concentrations must be >= 0")
         end if
       end do
       allocate(wq%inser(m)%ser(1:2, 1:n))
@@ -785,7 +824,7 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 分布面源の読み込み(原単位 kg/ha/day のセル別分布 × 倍率。
-! rank0 読み+帯 scatter。負値はエラー。全有効セルへ一定率で投入。§30。
+! rank0 読み+帯 scatter。負値はエラー。海セルを除く全有効セルへ一定率で投入。§30・§187.2。
 ! f_wq_map=1 のときは蓄積プールへのレートとして使われる(setup_pool))
 !----------------------------------------------------------------------
 subroutine setup_map_source(wq, p, g, list)
@@ -978,6 +1017,10 @@ subroutine setup_rain_conc(wq, list)
                       //"times (elapsed days)")
       end if
     end do
+    ! 濃度は一定値と同じく 0 以上(§187.3)
+    do k = 1, n
+      if (list%wq_rain_series(2,k) < 0.0) call par_stop("list_wq: wq_rain_series concentrations must be >= 0")
+    end do
     allocate(wq%rain%ser(1:2, 1:n))
     wq%rain%ser(1,1:n) = list%wq_rain_series(1,1:n) * secday
     wq%rain%ser(2,1:n) = list%wq_rain_series(2,1:n)
@@ -1091,14 +1134,14 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 水質過程を適用する(毎ステップ。run_step が swflow・gwflow の後に呼ぶ。
-! 雨の物質の投入と鉛直の浸透の同伴は、その前に m_wq_infil が済ませている)
-!   順序: (1) 境界流入濃度テーブルの更新(次ステップの移流が読む)
-!         (2) 浸透同伴の残り(地下水の側方の段の補充が記録した fxg を消費)
-!         (2a) 湧出還元 cg→cq(gwflow_lateral が記録した fxs を消費。W3)
-!         (3) 発生源の投入
-!         (4) ダム捕捉帯の質量吸収
-!         (5) 導出濃度 cqc の更新
+! 水質過程を適用する(毎ステップ。run_step が swflow・gwflow の後に呼ぶ。雨の物質の投入と鉛直の
+! 浸透の同伴は、その前に m_wq_infil が済ませている)
+!   順序: (0) 系外との出入りの記録場 cqx を台帳へ (1) 境界の濃度の表の更新(次ステップが読む)
+!         (2) 浸透同伴の残り(fxg。地下水の側方の段の補充の分。析出物の溶解を含む) (2a) 湧出還元 cg→cq(fxs。W3)
+!         (2r) ため池の吸収 cq→crs (2p)(2q) 水田の減水深・田面に落ちた粒子態 (2b) 管路との交換
+!         (3)〜(3b) 点源・面源・分布面源の投入(降雨の (3c) は m_wq_infil) (3d)(3e) 蓄積と洗い出し
+!         (4) ダム・湖沼の捕捉 (4b) ダムの放流 (5) 減衰と沈降 (6) 析出と溶解
+!         導出濃度 cqc の更新は m_wq_derive(run_step が別に呼ぶ)
 !   無効時は no-op。冒頭の return 判定は全ランクで同一 = collective 安全
 !----------------------------------------------------------------------
 subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
@@ -1166,8 +1209,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
 
   ! (2r) ため池吸収の同伴(§30.7): boundary_h が記録した吸収量 fxr に
   !      同率移動で質量を同伴し、セル別プール crs(幾何面積基底)へ移す。
-  !      ため池は吸収のみ(満水後のあふれ水は吸収されない)= プールは
-  !      蓄積・減衰のみのシンク。蒸発は hrs から純水だけが抜けるため
+  !      ため池は吸収のみ(満水後のあふれ水は吸収されない)。プールから出るのは
+  !      減衰とため池から汲むポンプ(boundary_h)だけ。蒸発は hrs から純水だけが抜けるため
   !      質量残留 = 連携不要。fxg と同型の契約
   if (allocated(s%fxr)) then
     !$omp parallel do schedule(static) private(i, j, fx, w) &
@@ -1305,13 +1348,14 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
     end do
   end do
 
-  ! (3b) 分布面源の投入(全有効セル。一定率の前計算配列。
+  ! (3b) 分布面源の投入(海セルを除く全有効セル。一定率の前計算配列。
   !      f_wq_map=1 のときは直接投入せず蓄積プールのレートとして使う)
   if (allocated(wq%rmap) .and. .not. wq%map_to_pool) then
     !$omp parallel do schedule(static) private(i, j, w) &
     !$omp   default(none) shared(dcp, g, wq, acell, p, s)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
+        if (g%sw(i,j) > 0) cycle          ! 海セルは質量を持たない(降雨・蓄積と同じ。§30.8・§187.2)
         if (g%x(i,j) <= 0) cycle
         if (wq%rmap(i,j) <= 0.0) cycle
         w = wq%rmap(i,j) * real(acell) * p%dt / real(mass_of(g, s, i, j, 1.0))
@@ -1453,7 +1497,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
     end do
   end if
 
-  ! (5) 一次減衰(地表 cq・地下 cg とも。指数厳密解 c·exp(-kΔt)。W2)
+  ! (5) 一次減衰(地表 cq・地下 cg・プール bp・ため池 crs・水田のタンク・ダムの M。c·exp(-kΔt)。W2)
   !     と沈降(地表のみ。W2/K1)。沈降は wq_vs(単相の線形近似
   !     c·(1 - vs·Δt/vh)、下限 0)か wq_kd(粒子態 fp = 1 − fd のみが
   !     浮遊砂の沈降速度 wf で沈む。§30.6)の排他
@@ -1689,8 +1733,8 @@ subroutine infil_transport(wq, p, g, s, acell)
         else
           w = s%cq(i,j) * (fx / max(s%h(i,j) + fx, tiny(fx)))
         end if
-        ! Kd 分配有効時は溶存分 fd のみが浸透水に同伴する(粒子態は
-        ! 土中に濾し取られず地表に残留。K1。§30.6)
+        ! Kd 分配有効時は溶存分 fd のみが浸透水に同伴する(粒子態は地表に残留。K1。§30.6)。
+        ! fd は浸透後の水深で求め、矩形換算水深が dd 以下(干上がる)なら fd = 1 で粒子態も入る
         if (wq%kdsi > 0.0) w = w * fd_of(wq, p, i, j, s%h(i,j), s%hs(i,j))
         if (w <= 0.0) cycle
         s%cq(i,j) = s%cq(i,j) - w
@@ -1971,7 +2015,7 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 内部状態の保存・復元(モジュール私有ファイル wq.dat。契約C。§7)
-!   保存対象: s%cq と cg(cqc は導出量、fxg はスクラッチ = 対象外)
+!   保存対象: s%cq・cg・bp・crs・ダムの数と M(cqc は導出量、fxg 等はスクラッチ、累積の台帳は対象外)
 !----------------------------------------------------------------------
 subroutine save_state(wq, p, g, s)
   type(t_wq), intent(in) :: wq

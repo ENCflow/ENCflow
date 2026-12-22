@@ -45,7 +45,7 @@ def hill_q(t):
     t = np.asarray(t, dtype=float)
     te = (M.B / (ALPHA_S * I ** (G_M - 1.0))) ** (1.0 / G_M)
     if te > T_R:
-        sys.exit("雨が平衡の前に止む(t_e > t_r)場合は実装していない")
+        sys.exit("rain that stops before equilibrium (t_e > t_r) is not implemented")
     q = np.where(t < te, ALPHA_S * (I * np.clip(t, 0.0, None)) ** G_M, I * M.B)
     rec = t > T_R
     if rec.any():
@@ -143,11 +143,11 @@ def main():
     Qe = 2.0 * I * M.B * M.L + I * M.W * M.L
     he = (I * M.B / ALPHA_S) ** (1.0 / G_M)
     i50 = np.argmax(Q >= 0.5 * Qe)
-    print("斜面: 平衡到達 t_e = %.1f 分, 平衡 q_e = %.4e m2/s (×1000 m = %.3f m3/s), 脚の等流水深 %.4f m"
+    print("hillslope: time to equilibrium t_e = %.1f min, equilibrium q_e = %.4e m2/s (×1000 m = %.3f m3/s), normal depth at the foot %.4f m"
           % (te / 60, I * M.B, I * M.B * M.L, he))
-    print("水路: 上流端を t = 0 に出た波の出口到着 %.1f 分, 出口のピーク %.3f m3/s(式 %.3f), 出口の水深 %.4f m,"
-          " 50 %% 到達 %.0f 分, 90 分の流量 %.3f" % (T_L / 60, Q.max(), Qe, h.max(), tm[i50] / 60, Q[90]))
-    print("data/analytic.csv を書いた(%s)" % ("広幅" if WIDE else "矩形断面"))
+    print("channel: wave leaving the upstream end at t = 0 reaches the outlet at %.1f min, outlet peak %.3f m3/s (formula %.3f), outlet depth %.4f m,"
+          " 50 %% reached at %.0f min, discharge at 90 min %.3f" % (T_L / 60, Q.max(), Qe, h.max(), tm[i50] / 60, Q[90]))
+    print("data/analytic.csv written (%s)" % ("wide channel" if WIDE else "rectangular section"))
 
 
 if __name__ == "__main__":

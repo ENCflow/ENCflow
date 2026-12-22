@@ -22,6 +22,13 @@ module list_enc
                                               !   連続式のエッジ水深をセルの水深の外挿で、半ステップ先の値にする。
                                               !   流れの上の波・振幅の大きい波の振幅が時間刻みに比例して変わらなくなる。
                                               !   f_advection_scheme = 2・3 と f_govequation = 0 が必要。developer.md §166)
+    integer :: f_front_velocity = 0           ! 乾いた床へ進む前縁のエッジ(片側のセルだけ水深 dd 未満)の流速
+                                              !   (0: ほかのエッジと同じ(既定。前ステップのエッジ流速 + 移流項),
+                                              !   1: 濡れた側のセルの水が乾いた側へ進んでいるとき、前ステップの
+                                              !   エッジ流速と移流項の代わりに、濡れた側のセルの流速を辺の向きへ
+                                              !   射影した値から、圧力・摩擦で更新する。f_advection_scheme = 2・3 と
+                                              !   f_govequation = 0 が必要で、f_dry_head_cap = 2 とは組めない。
+                                              !   developer.md §194)
     integer :: f_friction_fastmath = 0        ! 摩擦項計算の高速化 (0:厳密,
                                               !   1~5:テーブル近似。大きいほど粗く速い)
     integer :: f_advection_scheme = 3         ! 移流項のスキーム (1: セル中心勾配(旧既定。非保存形),
@@ -185,15 +192,15 @@ module list_enc
     integer :: nh_margin = 0                  ! 種のまわりの縁の幅(セル数。0: 2H/Δx から自動)
     real :: nh_amin = 1.0e-5                  ! 検出の下限 |βDa*| (m/s²)。未満は種にしない(丸め誤差の前駆波を除く)
     real :: nh_arel = 1.0e-3                  ! 検出の相対下限: |βDa*| がそのステップの領域最大の nh_arel 倍未満なら種にしない
-    integer :: f_nh_breaking = 0              ! 砕波スイッチ (0: なし, 1: 水面上昇速度 ∂η/∂t > α√(gh) のセルを静水圧に)
-    real :: nh_break_alpha = 0.6              ! 砕波開始の閾値 α(SWASH の既定 0.6)
-    real :: nh_break_beta = 0.3               ! 砕波セルに接するセルの閾値 β(前線の伝播。SWASH の既定 0.3)
+    integer :: f_nh_breaking = 0              ! 砕波スイッチ (0: なし, 1: 砕波と判定したセルとその縁を静水圧に。判定量は nh_break_type)
+    real :: nh_break_alpha = 0.6              ! 砕波開始の閾値 α(判定 1。SWASH の既定 0.6)
+    real :: nh_break_beta = 0.3               ! 砕波セルに接するセルの閾値 β(判定 1。前線の伝播。SWASH の既定 0.3)
     integer :: nh_break_type = 3              ! 砕波の判定量 (1: 水面上昇速度 ∂η/∂t/√(gh) > α, 2: フルード数 |V|/√(gh) > nh_break_fr,
                                               !   3: 水面勾配 |∇η| > nh_break_slope(既定))
     real :: nh_break_fr = 0.6                 ! フルード数判定の閾値
     real :: nh_break_slope = 0.3              ! 水面勾配判定の閾値(8 近傍の最大 |Δη|/距離)
     integer :: nh_break_margin = 0            ! 砕波セルの周りを静水圧にする縁の幅(セル数。0: 2H/Δx から自動)
-    integer :: nh_bc_margin = 0               ! 強制境界(水位規定セル・区間流入/自由流出/放射の面)から静水圧のままにする
+    integer :: nh_bc_margin = 0               ! 強制境界(水位規定セル・区間流入/自由流出/放射/側方 Neumann の面)から静水圧のままにする
                                               !   セル数(0: 2H/Δx から自動)。規定流束と射影の干渉を避ける
     real :: nh_break_visc = 0.0               ! 砕波域の渦粘性係数 δ_b²(0: なし。1.44 = Kennedy et al. 2000 相当。
                                               !   ν_b = nh_break_visc·B·h·√(gh)·|∇η| を運動量の拡散項に加える。plan §15)
@@ -228,6 +235,7 @@ subroutine list_enc_read(p, list)
   integer :: f_hcap_upwind              ! 上流側水深によるセル境界水深の制限
   integer :: f_adaptive_runge           ! 適応的簡易ルンゲクッタ
   integer :: f_time_center              ! 時間中心(移流項と連続式のエッジ水深を半ステップ先の値に)
+  integer :: f_front_velocity           ! 乾いた床へ進む前縁のエッジの流速(0: 従来, 1: 濡れた側のセルの流速の射影)
   integer :: f_friction_fastmath        ! 摩擦項計算の高速化
   integer :: f_advection_scheme         ! 移流項のスキーム
   integer :: f_opening_dynamic          ! 塞がれた開口の動的振り替え (0:なし, 1:河道, 2:全域)
@@ -264,7 +272,7 @@ subroutine list_enc_read(p, list)
   integer :: f_nh_breaking              ! NH の砕波スイッチ (0/1)
   real :: nh_break_alpha                ! 砕波開始の閾値
   real :: nh_break_beta                 ! 砕波前線の伝播の閾値
-  integer :: nh_break_type              ! 砕波の判定量 (1:∂η/∂t, 2:フルード数)
+  integer :: nh_break_type              ! 砕波の判定量 (1:∂η/∂t, 2:フルード数, 3:水面勾配)
   real :: nh_break_fr                   ! フルード数判定の閾値
   real :: nh_break_slope                ! 水面勾配判定の閾値
   integer :: nh_break_margin            ! 砕波セルの縁の幅(セル数)
@@ -289,13 +297,15 @@ subroutine list_enc_read(p, list)
                       f_nh_adaptive, nh_detector, nh_chi_on, nh_margin, nh_amin, nh_arel, &
                       f_nh_breaking, nh_break_alpha, nh_break_beta, nh_break_type, nh_break_fr, &
                       nh_break_slope, nh_break_margin, nh_break_visc, nh_bc_margin, f_nh_slope, &
-                      f_nh_bottom, wf_break_visc, f_nh_advection, nh_adv_gmax, f_time_center
+                      f_nh_bottom, wf_break_visc, f_nh_advection, nh_adv_gmax, f_time_center, &
+                      f_front_velocity
 
   f_gravity_correction = list%f_gravity_correction 
   f_exflux_reduction = list%f_exflux_reduction 
   f_hcap_upwind = list%f_hcap_upwind 
   f_adaptive_runge = list%f_adaptive_runge 
   f_time_center = list%f_time_center
+  f_front_velocity = list%f_front_velocity
   f_friction_fastmath = list%f_friction_fastmath 
   f_advection_scheme = list%f_advection_scheme
   f_rivermouth_drop = list%f_rivermouth_drop
@@ -353,6 +363,7 @@ subroutine list_enc_read(p, list)
   list%f_hcap_upwind = f_hcap_upwind 
   list%f_adaptive_runge = f_adaptive_runge 
   list%f_time_center = f_time_center
+  list%f_front_velocity = f_front_velocity
   list%f_friction_fastmath = f_friction_fastmath 
   list%f_advection_scheme = f_advection_scheme
   list%f_rivermouth_drop = f_rivermouth_drop

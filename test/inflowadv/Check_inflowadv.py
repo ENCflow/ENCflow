@@ -52,8 +52,8 @@ for case, w in (("osc5", 5), ("osc3", 3)):
     mx = max(abs(x) for x in res) / qm
     good = t[-1] >= 120.0 and sd < TOL_OSC and mx < TOL_OSC_MAX and abs(qm / qin - 1) < TOL_Q
     ok &= good
-    print("(1) %s 幅 %d 列: 60〜120 分の残差 標準偏差 %.3f %%、最大 %.3f %%(上限 %.1f %%・%.1f %%)、"
-          "平均流量 %.1f m3/s(流入 %.0f) : %s" % (case, w, 100 * sd, 100 * mx, 100 * TOL_OSC,
+    print("(1) %s width %d columns: residual over 60-120 min, std %.3f %%, max %.3f %% (limits %.1f %%, %.1f %%), "
+          "mean discharge %.1f m3/s (inflow %.0f) : %s" % (case, w, 100 * sd, 100 * mx, 100 * TOL_OSC,
                                                  100 * TOL_OSC_MAX, qm, qin, "PASS" if good else "FAIL"))
 
 rdir = "result_side"
@@ -69,8 +69,8 @@ def energy(i, j):
 de = energy(1, J2 + 1) - energy(1, jm)
 good = de <= TOL_E
 ok &= good
-print("(2) side 出力 %d: 側溝の最初のセル (1,%d) のエネルギー水頭 %.3f m − 流入区間の中ほど (1,%d) %.3f m"
-      " = %+.3f m(V = %.2f m/s、上限 %+.2f m) : %s" % (k, J2 + 1, energy(1, J2 + 1), jm, energy(1, jm), de,
+print("(2) side output %d: energy head of the first ditch cell (1,%d) %.3f m − middle of the inflow segment (1,%d) %.3f m"
+      " = %+.3f m (V = %.2f m/s, limit %+.2f m) : %s" % (k, J2 + 1, energy(1, J2 + 1), jm, energy(1, jm), de,
                                                      v[J2][0], TOL_E, "PASS" if good else "FAIL"))
 
 
@@ -96,8 +96,8 @@ for case in ("osc5", "osc3", "jet3"):
     vmax = max(v[j][i] for j in range(J_JET) for i in range(len(h[0])))
     good = k >= 1 and e2 - e1 <= TOL_EJ      # k >= 1: 最後まで計算した(途中で止まると出力 0 だけ)
     ok &= good
-    print("(3) %s 出力 %d: 流入側の行 2〜%d のエネルギー水頭の最大 %.3f m − 流入行 %.3f m = %+.3f m"
-          "(上限 %+.2f m。流速の最大 %.2f m/s) : %s"
+    print("(3) %s output %d: max energy head of the inflow-side rows 2-%d %.3f m − inflow row %.3f m = %+.3f m"
+          " (limit %+.2f m; max velocity %.2f m/s) : %s"
           % (case, k, J_JET, e2, e1, e2 - e1, TOL_EJ, vmax, "PASS" if good else "FAIL"))
 
 rdir = "result_steep"
@@ -110,8 +110,8 @@ hu = sum(hd) / len(hd)
 hn = hn_steep()
 good = k >= 1 and frmin > TOL_FR and abs(hin / hn - 1) < TOL_HIN and abs(hu / hn - 1) < TOL_HN
 ok &= good
-print("(4) steep 出力 %d: 流入側の %d 列の最小フルード数 %.3f(下限 %.1f)、流入列の平均水深 %.4f m"
-      "(等流水深 %.4f m の %.4f 倍。許容 ±%.1f %%)、下流の平均水深の比 %.4f(許容 ±%.0f %%) : %s"
+print("(4) steep output %d: min Froude number of the %d inflow-side columns %.3f (lower limit %.1f), mean depth of the inflow column %.4f m"
+      " (normal depth %.4f m, ratio %.4f, tolerance ±%.1f %%), ratio of the downstream mean depth %.4f (tolerance ±%.0f %%) : %s"
       % (k, J_JET, frmin, TOL_FR, hin, hn, hin / hn, 100 * TOL_HIN, hu / hn, 100 * TOL_HN,
          "PASS" if good else "FAIL"))
 

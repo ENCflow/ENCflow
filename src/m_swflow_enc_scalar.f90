@@ -6,6 +6,7 @@ submodule(m_swflow_enc) m_swflow_enc_scalar
   !   stage_scalar_reset : 水位規定セルの輸送物質を「系外の水」の値に戻す(§30.9)
   !   halo_solid_classes・advect_solid_classes・commit_solid_classes・stage_solid_classes:
   !                        粒径階ごとの土砂柱 s%hsk の輸送(geomorph の f_bedmix と f_debris。§139)
+  !   sedsec_prepare     : 浮遊砂の二次流の輸送の速度 α_s r (−v, u) をステップの頭に求める(§182)
   !   呼ぶのは親 m_swflow_enc の m_swflow_enc_calc(ステップの中)と complete(コミット)。インターフェースは
   !   親に置く。私有の状態は持たない: 読むのは引数と、親の変数群 opt・geo・chn・sct・bcs
   !--------------------------------------------------------------------
@@ -15,6 +16,7 @@ submodule(m_swflow_enc) m_swflow_enc_scalar
   use m_boundary, only : t_boundary
   use m_state, only : t_state
   use m_parallel, only : dcp, par_halo_cell
+  use m_secflow, only : secflow_susp   ! 浮遊砂の二次流の輸送の横断流速比 α_s r(§182)
   implicit none
 
 contains
@@ -94,11 +96,14 @@ end subroutine
 !       平均を超えうる。eul も水と違う流束)。強い乾燥化では c1 が僅かに負になり得る
 !     - eul = 真(波浪場の浮遊砂。§90)は面流束から h (r u^S − u_a ê_θ) を引く。このときは
 !       一様濃度でもその発散の分だけ濃度が変わる(水と違う速度で動く)
+!     - secd = 真(浮遊砂の二次流の輸送。§182)は面流束に h α_s r (−v, u)(sx%sqx・sqy。両セルの
+!       平均)を足す。eul と同じく、一様濃度でもその発散の分だけ濃度が変わる
 !     - csea(任意。水質の海の濃度。§145)が正なら、海域マスクの海セルを供給元とする面の濃度を
 !       その値にする(海セルは質量を持たないまま。1 次風上)。xrow があれば、海から入った量を
 !       列 7 に積む。0・省略の呼び出しはビット不変
 !     - dcoef(任意。水質の水平の混合係数 D。§145)が正なら、両方とも水のある陸のセルの間の
-!       リンクに拡散の流束 D·h_e·ΔC/Δr を足す(海セル・領域外・乾いたセルとの間は移流だけ)。
+!       リンクに拡散の流束 D·h_e·ΔC/Δr を足す(海セル・領域外・乾いたセルとの間と、仮想壁面
+!       (河道の堤防・海岸堤防・水田の畦畔と落水口)のエッジは移流だけ。§187)。
 !       0・省略の呼び出しはビット不変。安定条件は init_geometry の後で m_swflow_enc_init が検査する
 !     - xrow(任意。水質の台帳。§30.9)を渡すと、系外との出入りを自帯の行
 !       部分和(g)に積む: 1 = 海セルへの流出、2 = 開いた辺から外への流出、
@@ -108,7 +113,7 @@ end subroutine
 !       記録場が 7 列以上あれば、海セルから入った量を列 7 に分ける(水質の csea と、海セルが
 !       量を持つ塩水層。§146)。7 列未満(浮遊砂)は列 1 に符号つきで積む
 !----------------------------------------------------------------------
-module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea)
+module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea, secd)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
@@ -127,15 +132,20 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
                                                      !   混合なし。上の契約。§145)
   real, intent(in), optional :: csea                 ! 海域マスクの海セルから入る水の濃度(水質だけ。
                                                      !   省略時 0 = 海セルの c/h。上の契約。§145)
+  logical, intent(in), optional :: secd              ! 真なら二次流の輸送 α_s r (−v, u) を足す(浮遊砂。
+                                                     !   省略時は偽。上の契約。§182)
   integer :: i, j, k
   integer :: in, jn, ie, je
   integer :: iu, ju, id, jd, iuu, juu   ! 風上・風下・さらに風上のセル(MUSCL。§78)
   integer :: im, jm, ing, jng           ! 側方 Neumann の辺の鏡像セル
   real :: mne, fw, winv, cdon, sh, cdn, cuu, rs, qsx, qsy, qdx, qdy
   real :: dco, vhc, vhn, amin, cse
+  real :: pwz                           ! 水田の畦畔の天端(pwall_kind の出力。使わない)
+  logical :: wl                         ! 混合を通さない仮想壁面のエッジか(§187)
   integer :: nxc                        ! xrow の列数(7 列以上なら海から入った量を列 7 に分ける)
   real(real64) :: acell8, dmx
   logical :: has_cbin, muscl, nmn, use_eul, okn, okuu, stk, asym, has_x
+  logical :: use_sec, use_drift          ! 二次流の輸送を足す(secd)、水と違う流束で運ぶ(eul か secd)
   integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
   real, parameter :: sign_e(1:8) = [1., 1., 1., 1., -1., -1., -1., -1.]
 
@@ -154,14 +164,18 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   use_eul = .false.
   if (present(eul)) use_eul = eul
   rs = s%wv_ramp
-  stk = allocated(s%wvus)
-  asym = allocated(s%wvua)
+  ! 波浪場の輸送の 2 つの成分は eul のときだけ使う(sed_drift へは eul と合わせて渡す)
+  stk = use_eul .and. allocated(s%wvus)
+  asym = use_eul .and. allocated(s%wvua)
+  use_sec = .false.
+  if (present(secd)) use_sec = secd
+  use_drift = use_eul .or. use_sec
 
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, mne, fw, winv, cdon, &
   !$omp                                      iu, ju, id, jd, iuu, juu, cdn, cuu, im, jm, nmn, qsx, qsy, &
-  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin) &
-  !$omp   default(none) shared(dcp, g, c1, c, chn, s, p, bcs, dco, sct, geo, sx, use_eul, cse, has_cbin, cbin, muscl, &
-  !$omp                        has_x, sh, acell8, xrow, nxc, stk, asym, rs)
+  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin, wl, pwz) &
+  !$omp   default(none) shared(dcp, g, c1, c, chn, s, p, bcs, dco, sct, geo, sx, use_drift, use_sec, cse, has_cbin, &
+  !$omp                        cbin, muscl, has_x, sh, acell8, xrow, nxc, stk, asym, rs)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%sw(i,j) > 0) cycle
@@ -185,12 +199,20 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         je = j + dje(k)
         ! 水平の混合(dcoef > 0 の呼び出しだけ。§145): 両方とも水のある陸のセルの間のリンクに、
         ! 濃度の勾配に比例する拡散の流束 D·h_e·(C_i − C_n)/Δr を足す。界面の水深 h_e は浅い側
-        ! (矩形換算水深)、通過幅係数は移流と同じ(壁・閉じた開口は通さない)。家屋の空隙率と
+        ! (矩形換算水深)、通過幅係数は移流と同じ(閉じた開口は通さない)。家屋の空隙率と
         ! 河道の平面積率は小さい側を掛ける(リンクの開いている割合の目安。独自の簡略化)。
-        ! 流束は両側のセルから同じ値で数えるので質量を保存し、一様な濃度は一様のまま
+        ! 流束は両側のセルから同じ値で数えるので質量を保存し、一様な濃度は一様のまま。
+        ! 仮想壁面のエッジ(河道の堤防・海岸堤防 = vwall_between、水田の畦畔と落水口 = pwall_kind)は、
+        ! 越流中も通さない(壁を越える水が運ぶ分は下の移流が数える。開いた破堤口は壁でない。§187)
         if (dco > 0.0) then
           if (g%x(in,jn) > 0) then
+            wl = .true.
             if (g%sw(in,jn) == 0 .and. s%h(i,j) >= p%dd .and. s%h(in,jn) >= p%dd) then
+              wl = .false.
+              if (chn%have_vwall) wl = vwall_between(g, s, i, j, in, jn)
+              if (chn%have_pwall .and. .not. wl) wl = pwall_kind(g, i, j, k, in, jn, pwz) > 0
+            end if
+            if (.not. wl) then
               if (sct%have_sect) then
                 vhc = sect_v(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
                 vhn = sect_v(s%h(in,jn), sct%sdep(in,jn), sct%sfl(in,jn))
@@ -210,15 +232,16 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         end if
         mne = sign_e(k) * sx%mn1(ke(k),ie,je)
         if (mne == 0.0) cycle
-        if (use_eul) then
+        if (use_drift) then
           ! 水の流束(GLM の質量輸送 h u^L)から h (r u^S − u_a ê_θ)(両セルの平均。境界面は
           ! 自セル)を引いた h (u^E + u_a ê_θ) で運ぶ。Stokes 輸送は谷より上に集中し、浮遊砂は
           ! 底近くに多いので浮遊砂は Euler 平均流速で動き(Reniers ら 2004、XBeach と同じ)、
           ! 波の歪度・非対称の岸向きの速度 u_a が加わる(段 W5。§90)。
+          ! 二次流の輸送(secd)は、河床近くの内向きの流れに乗る分 h α_s r (−v, u) を同じ形で足す(§182)。
           ! 水が通らない面(流量 0 = 壁・閉じた開口・堤防)は土砂も通さない(上の cycle)
-          call sed_drift(s, stk, asym, rs, i, j, qsx, qsy)
+          call sed_drift(s, sx, stk, asym, use_sec, rs, i, j, qsx, qsy)
           if (g%x(in,jn) > 0) then
-            call sed_drift(s, stk, asym, rs, in, jn, qdx, qdy)
+            call sed_drift(s, sx, stk, asym, use_sec, rs, in, jn, qdx, qdy)
             qsx = (qsx + qdx) / 2
             qsy = (qsy + qdy) / 2
           else
@@ -226,7 +249,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
             ! (斜めの面では鏡像が岸沖に隣のセル。自セルだけだと辺の行の岸沖の輸送が変わる)
             call bc_neumann_cell(in, jn, nmn, im, jm)
             if (nmn .and. g%x(im,jm) > 0 .and. g%sw(im,jm) <= 0) then
-              call sed_drift(s, stk, asym, rs, im, jm, qdx, qdy)
+              call sed_drift(s, sx, stk, asym, use_sec, rs, im, jm, qdx, qdy)
               qsx = (qsx + qdx) / 2
               qsy = (qsy + qdy) / 2
             end if
@@ -350,8 +373,8 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         ! 系外との出入りの記録(xrow を渡した呼び出しだけ。§30.9): この面を
         ! 通る質量 = 下の c1 の変化 × セル内質量の基底 gv·wfrac·A(winv と gv が
         ! 約分されて mne·cdon·sh·mn2dh·fw·A)。海セルは受け手にならないので
-        ! 海への流出はそのまま系外へ出る(海からの流入は清水 = cdon = 0 で
-        ! ここに来ない)。開いた辺は流出・流入を分けて数える。近傍が領域外
+        ! 海への流出はそのまま系外へ出る(海から入る量の数え方は下の分岐。水質では
+        ! csea > 0 のときだけ生じる)。開いた辺は流出・流入を分けて数える。近傍が領域外
         ! (x <= 0)なら sw を読まない(sw・h は全域+帯の範囲しか確保されない)
         if (has_x) then
           dmx = real(mne * cdon * sh * geo%mn2dh(k) * fw, real64) * acell8
@@ -383,11 +406,13 @@ end subroutine
 !----------------------------------------------------------------------
 ! advect_scalar の補助手続き(引数渡しの submodule レベルの手続き。§13)
 !----------------------------------------------------------------------
-! 浮遊砂が水の質量輸送 h u^L から差し引く輸送 h (r u^S − u_a ê_θ)(eul = 真。§90)
-!   stk: Stokes ドリフトを引く(GLM)、asym: 波の歪度・非対称の岸向きの速度を足す、rs: 立ち上げの係数
-pure subroutine sed_drift(s, stk, asym, rs, ci, cj, qx, qy)
+! 浮遊砂が水の質量輸送 h u^L から差し引く輸送 h (r u^S − u_a ê_θ − α_s r (−v, u))(eul・secd。§90・§182)
+!   stk: Stokes ドリフトを引く(GLM)、asym: 波の歪度・非対称の岸向きの速度を足す、rs: 立ち上げの係数、
+!   sec: 二次流の輸送の速度 sx%sqx・sqy(sedsec_prepare がステップの頭に求めた値)を足す
+pure subroutine sed_drift(s, sx, stk, asym, sec, rs, ci, cj, qx, qy)
   type(t_state), intent(in) :: s
-  logical, intent(in) :: stk, asym
+  type(t_enc_status), intent(in) :: sx
+  logical, intent(in) :: stk, asym, sec
   real, intent(in) :: rs
   integer, intent(in) :: ci, cj
   real, intent(out) :: qx, qy
@@ -401,8 +426,44 @@ pure subroutine sed_drift(s, stk, asym, rs, ci, cj, qx, qy)
     qx = qx - s%wvua(ci,cj) * s%wvex(ci,cj)
     qy = qy - s%wvua(ci,cj) * s%wvey(ci,cj)
   end if
+  if (sec) then
+    qx = qx - sx%sqx(ci,cj)
+    qy = qy - sx%sqy(ci,cj)
+  end if
   qx = s%h(ci,cj) * qx
   qy = s%h(ci,cj) * qy
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 浮遊砂の二次流の輸送の速度 α_s r (−v, u) をステップの頭に求める(geomorph の susp_secflow。§182)
+!   r = N* h κ と係数 α_s は m_secflow の secflow_susp が、ステップの頭に交換した時刻 n の h・u・v・vv
+!   から求める。速度は湾曲の内側向き(r n̂ |V|。n̂ = (−v, u)/|V| は左法線で、κ n̂ が曲率中心を向く)。
+!   advect_scalar の辺の流束が両側のセルの値を読むので、自帯を求めた後にハロを交換する。
+!   呼ぶのは m_swflow_enc_calc のステップの頭(ハロ交換の直後。この後の continuous がセルの流速を
+!   自帯だけ書き換えるので、移流の直前では帯の境界で新旧の流速が混ざる)。毎ステップ求め直すので保存しない
+!----------------------------------------------------------------------
+module subroutine sedsec_prepare(p, g, s, sx)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  type(t_enc_status), intent(inout) :: sx
+  integer :: i, j
+  real :: rr
+
+  ! 横断流速比 α_s r を sqx に置き、自帯で速度に直す
+  call secflow_susp(opt%sec, opt%sec_ck, opt%sec_wf, p, g, s%h, s%u, s%v, s%vv, sx%sqx)
+  !$omp parallel do schedule(static) private(i, j, rr) default(none) shared(dcp, g, s, sx)
+  do j = dcp%js, dcp%je
+    do i = g%wx(1,j), g%wx(2,j)
+      rr = sx%sqx(i,j)
+      sx%sqx(i,j) = -rr * s%v(i,j)
+      sx%sqy(i,j) = rr * s%u(i,j)
+    end do
+  end do
+  !$omp end parallel do
+  call par_halo_cell(sx%sqx)
+  call par_halo_cell(sx%sqy)
 end subroutine
 
 

@@ -29,9 +29,9 @@ from figlib import T  # noqa: E402
 from Theory import Theory, XC, B, ZETA0, TC, H, LX  # noqa: E402
 import Check_nhbottom as C  # noqa: E402
 
-CASES = [('result', 'nh1', 0, T('NH + 加速度項(param.txt)', 'NH + acceleration term (param.txt)')),
-         ('result_h', 'hydro', 1, T('静水圧(param_h.txt)', 'hydrostatic (param_h.txt)')),
-         ('result_n', 'nh0', 2, T('NH、加速度項なし(param_n.txt)', 'NH, no acceleration term (param_n.txt)'))]
+CASES = [('result', 'nh1', 0, ('NH + 加速度項(param.txt)', 'NH + acceleration term (param.txt)')),
+         ('result_h', 'hydro', 1, ('静水圧(param_h.txt)', 'hydrostatic (param_h.txt)')),
+         ('result_n', 'nh0', 2, ('NH、加速度項なし(param_n.txt)', 'NH, no acceleration term (param_n.txt)'))]
 TOL = {'hydro': 0.05, 'nh0': 0.02, 'nh1': 0.02}       # Check_nhbottom.py の CASES の許容
 J = 15                                                 # 断面に使う行(32 行の中央付近)
 
@@ -222,7 +222,7 @@ def uplift():
 
     for ax, t, xl in zip(axs, (1.0, 5.0, 20.0), (60, 120, 250)):
         for rdir, m, k, lab in have:
-            ax.plot(xg - XC, surf(os.path.join(HERE, rdir), t), color=F.SERIES[k], lw=1.2, label='ENCflow ' + lab)
+            ax.plot(xg - XC, surf(os.path.join(HERE, rdir), t), color=F.SERIES[k], lw=1.2, label='ENCflow ' + T(*lab))
             ax.plot(th[m].x - XC, th[m].surface(t), color=F.SERIES[k], lw=0.9, ls=(0, (4, 2)))
         ax.plot(th['exact'].x - XC, th['exact'].surface(t), color=F.THEORY, lw=0.9, ls=(0, (1, 1.5)))
         ax.set_xlim(-xl, xl)
@@ -238,7 +238,7 @@ def uplift():
     for rdir, m, k, lab in have:
         t, ee = C.probe(os.path.join(HERE, rdir))
         et = th[m].probe(C.XP, tt)
-        d.plot(t, ee, color=F.SERIES[k], lw=1.2, label=lab)
+        d.plot(t, ee, color=F.SERIES[k], lw=1.2, label=T(*lab))
         d.plot(tt, et, color=F.SERIES[k], lw=0.9, ls=(0, (4, 2)))
         i, jj = int(np.argmax(ee)), int(np.argmax(et))
         res[m] = (ee[i], t[i], et[jj], tt[jj])
@@ -282,11 +282,10 @@ def uplift():
     F.save(fig, 'uplift.webp')
 
     je = int(np.argmax(ex))
-    print(T('| ケース | η_max ENCflow (m) | t (s) | η_max 理論 (m) | t (s) | ENC/理論 | 理論/厳密 |',
-            '| Case | η_max ENCflow (m) | t (s) | η_max theory (m) | t (s) | ENC/theory | theory/exact |'))
+    print('| Case | η_max ENCflow (m) | t (s) | η_max theory (m) | t (s) | ENC/theory | theory/exact |')
     for rdir, m, k, lab in have:
         e1, t1, e2, t2 = res[m]
-        print('| %s | %.4f | %.2f | %.4f | %.2f | %.3f | %.3f |' % (lab, e1, t1, e2, t2, e1 / e2, e2 / ex[je]))
+        print('| %s | %.4f | %.2f | %.4f | %.2f | %.3f | %.3f |' % (lab[1], e1, t1, e2, t2, e1 / e2, e2 / ex[je]))
     print('| exact | — | — | %.4f | %.2f | — | 1 |' % (ex[je], tt[je]))
     if 'nh1' in res and 'nh0' in res:
         print('effect: ENC %.4f, theory %.4f, ratio %.4f; NH+term vs exact %+.1f %%, NH no term vs exact %+.1f %%, hydro vs exact %s'
@@ -294,7 +293,7 @@ def uplift():
                  ('%+.1f %%' % ((res['hydro'][0] / ex[je] - 1) * 100)) if 'hydro' in res else '-'))
     missing = [c[0] for c in CASES if not os.path.isdir(os.path.join(HERE, c[0]))]
     if missing:
-        print('note: %s がないので、その系列を描いていません(README の「実行」の節。./Run_theory.sh)' % ', '.join(missing))
+        print('note: %s not found, so those series are not drawn (see "How to run" in the README; ./Run_theory.sh)' % ', '.join(missing))
 
 
 # ---------------------------------------------------------------- 結果: 判定する Log.txt の値
@@ -399,9 +398,9 @@ if __name__ == '__main__':
         uplift()
         result_log()
     else:
-        print('result/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('result/ not found; run ./Run.sh first (only the setup figures were drawn)')
     if all(os.path.isdir(os.path.join(HERE, 'result_ls_' + s)) for s in ('h', 'n', 'b')):
         import Landslide
         Landslide.main()
     else:
-        print('result_ls_h・result_ls_n・result_ls_b がないので、landslide.webp を描いていません(README の「実行」の節)')
+        print('result_ls_h, result_ls_n or result_ls_b not found, so landslide.webp is not drawn (see "How to run" in the README)')

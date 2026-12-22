@@ -56,7 +56,7 @@ def osc(t, q):
 
 
 def main():
-    print("=== chutepool: 落差のあとの池へ落ち込む流れ(池の中の測線の流量) ===")
+    print("=== chutepool: flow falling into the pool after the drop (discharge at the transect in the pool) ===")
     ok = True
 
     def note(msg, good):
@@ -69,18 +69,18 @@ def main():
         fl = read(os.path.join(d, "fluxes", "flux0001.csv"))
         t = [r[1] for r in fl]
         q = [r[2] for r in fl]
-        print("-- f_dry_head_cap = %d(%s。f_advection_donor・bend・lateral = %d・%d・%d)" % (cap, name, don, bend, lat))
+        print("-- f_dry_head_cap = %d (%s; f_advection_donor, bend, lateral = %d, %d, %d)" % (cap, name, don, bend, lat))
         last = [q[i] for i in range(len(t)) if t[i] >= T_END - 5.0]
         qm = sum(last) / len(last)
-        note("(1) 終わりの 5 分の測線の流量の平均 %.1f m3/s(与えた流量 %.0f に %+.2f %%。±%.0f %%)"
+        note("(1) mean discharge at the transect over the last 5 min %.1f m3/s (given %.0f: %+.2f %%, tolerance ±%.0f %%)"
              % (qm, Q_HI, 100.0 * (qm / Q_HI - 1.0), 100.0 * TOL_MASS), abs(qm / Q_HI - 1.0) < TOL_MASS)
         dev, tdev, rev = osc(t, q)
-        span = "(%.0f〜%.0f 分)" % (rev[0], rev[-1]) if rev else ""
-        note("(2) %.0f 分以降の測線の流量: 1 分の移動平均からのずれの最大 %.0f m3/s @ %.1f 分 (< %.0f)、"
-             "続けて逆向きの変化 %d 回%s (0 回)" % (T_FROM, dev, tdev, TOL_DEV, len(rev), span),
+        span = " (%.0f-%.0f min)" % (rev[0], rev[-1]) if rev else ""
+        note("(2) discharge at the transect after %.0f min: max deviation from the 1-min moving average %.0f m3/s @ %.1f min (< %.0f), "
+             "consecutive reversals %d%s (need 0)" % (T_FROM, dev, tdev, TOL_DEV, len(rev), span),
              dev < TOL_DEV and not rev)
         pb = read(os.path.join(d, "probes", "probe0002.csv"))
-        print("  (3) 流れの正面の斜面のセルの期間最大の水深 %.2f m(記録)" % max(r[3] for r in pb))
+        print("  (3) max depth over the run at the slope cell ahead of the flow %.2f m (record only)" % max(r[3] for r in pb))
     print("=== chutepool checks %s ===" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 

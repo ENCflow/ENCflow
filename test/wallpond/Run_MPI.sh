@@ -1,9 +1,9 @@
 #!/bin/bash
 # wallpond: MPI 実行(N ランク)+ 検定(developer.md §134)
 #   ./Run_MPI.sh [N](既定 2。N <= 4。計算する行が 2 行だけの ax2_mask は 2 ランクまでで回す)
-# 全ケースを N ランクで回して Check_wallpond.py で判定し、湛水の 7 ケース(make_wallpond.py mpi)は 1 ランク
+# 全ケースを N ランクで回して Check_wallpond.py で判定し、湛水の 9 ケース(make_wallpond.py mpi)は 1 ランク
 # (同じ実行ファイル)でも回して、Log.txt・水位 E0003・水深 H0003 をバイト比較する。帯の境は河道と堤防を横切る
-# (仮想壁面の判定が読む隣のセルがハロの行に入る)
+# (仮想壁面の判定が読む隣のセルがハロの行に入る。nh は、非静水圧補正の NH エッジの判定が読む隣のセルも)
 
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
@@ -25,7 +25,7 @@ for c in $cases; do
     echo "--- $c (np=$n)"
     export ENCFLOW_EXPECT_NP="$n"
     if ! mpirun -np "$n" $MPIRUN_OPTS ./encflow_mpi p_$c.txt >> Screen.log 2>&1; then
-        echo "FAIL: $c の実行が異常終了した(Screen.log)" >&2
+        echo "FAIL: the run of $c terminated abnormally (see Screen.log)" >&2
         exit 1
     fi
 done

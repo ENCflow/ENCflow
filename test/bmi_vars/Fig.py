@@ -289,7 +289,7 @@ def main():
     if all(os.path.exists(os.path.join(HERE, 'result_%s' % c, 'Log.txt')) for c in ('full', 'ga')):
         result()
     else:
-        print('result_full/・result_ga/ がないので結果図を描かない(先に ./Run.sh)')
+        print('result_full/ or result_ga/ not found, so the result figure is not drawn (run ./Run.sh first)')
 
 
 if __name__ == '__main__':

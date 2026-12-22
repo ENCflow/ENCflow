@@ -42,7 +42,7 @@ def main():
     z0 = [[float(v) for v in line.split()] for line in open("zshoulder.txt")]   # 計算が読んだ初期値
     sum_dz = sum(z[j][i] - z0[j][i] for j in range(CONE_N) for i in range(CONE_N))
     ok1 = abs(sum_dz) < TOL_SUM
-    print("(1) 体積保存 : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
+    print("(1) volume conservation : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
 
     ok2 = True
     for lev in LEVELS:
@@ -57,15 +57,15 @@ def main():
             ok = d >= DIFF_MIN
             verdict = "r(0°) - r(45°) = %.2f m >= %.2f" % (d, DIFF_MIN)
         ok2 = ok2 and ok
-        print("    z = %4.1f m: 半径 軸 %.2f・22.5° %.2f・対角 %.2f m(初期 %.2f・%.2f・%.2f): %s : %s"
+        print("    z = %4.1f m: radius axis %.2f, 22.5° %.2f, diagonal %.2f m (initial %.2f, %.2f, %.2f): %s : %s"
               % (lev, r[0.0], r[22.5], r[45.0], r0[0.0], r0[22.5], r0[45.0], verdict, "PASS" if ok else "FAIL"))
     if iso == 2:
-        print("(2) 上の段の等高線の半径が向きによらない(rf_iso = 2、円板): %s" % ("PASS" if ok2 else "FAIL"))
+        print("(2) the radius of the contours of the upper tier does not depend on the direction (rf_iso = 2, disc): %s" % ("PASS" if ok2 else "FAIL"))
     else:
-        print("(2) 上の段の等高線が対角方向で軸方向より内側にある(rf_iso = 1、r_c より遠いセルの換算): %s"
+        print("(2) the contours of the upper tier lie inside along the diagonals compared with the axes (rf_iso = 1, conversion of cells beyond r_c): %s"
               % ("PASS" if ok2 else "FAIL"))
     ok = ok1 and ok2
-    print("== rockfall 曲がった断面の台地の検定: %s ==" % ("PASS" if ok else "FAIL"))
+    print("== rockfall curved-shoulder plateau check: %s ==" % ("PASS" if ok else "FAIL"))
     sys.exit(0 if ok else 1)
 
 

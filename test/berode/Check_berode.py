@@ -93,14 +93,14 @@ for tag in ("kb1", "kb2"):
     g1 = abs(sum_dz) < TOL_SUM
     g2 = all(v < 0.0 for v in adj) and max(abs(v) for v in far) == 0.0
     g4 = ident < TOL_SD
-    print("(1) %s 体積保存     : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (tag, sum_dz, TOL_SUM, "PASS" if g1 else "FAIL"))
-    print("(2) %s 河岸の選択性 : 接する河岸 %d セルすべて Δz < 0 (Δz %.2e 〜 %.2e), 接しない河岸 max|Δz| = %.1e : %s"
+    print("(1) %s volume conservation: sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (tag, sum_dz, TOL_SUM, "PASS" if g1 else "FAIL"))
+    print("(2) %s bank selectivity   : adjacent banks, all %d cells Δz < 0 (Δz %.2e to %.2e), other banks max|Δz| = %.1e : %s"
           % (tag, len(adj), min(adj), max(adj), max(abs(v) for v in far), "PASS" if g2 else "FAIL"))
-    print("(4) %s 共動更新     : max|(sd-sd0)-(z-z0)| = %.3e m : %s" % (tag, ident, "PASS" if g4 else "FAIL"))
+    print("(4) %s co-moving update   : max|(sd-sd0)-(z-z0)| = %.3e m : %s" % (tag, ident, "PASS" if g4 else "FAIL"))
     ok = ok and g1 and g2 and g4
 ratio = loss["kb2"] / loss["kb1"]
 g3 = abs(ratio - 2.0) < 2.0 * TOL_RATIO
-print("(3) 線形性 loss(2Kb)/loss(Kb) = %.4f (2 ± %.0f%%) [loss = %.4f, %.4f m*cell] : %s"
+print("(3) linearity loss(2Kb)/loss(Kb) = %.4f (2 ± %.0f%%) [loss = %.4f, %.4f m*cell] : %s"
       % (ratio, 100 * TOL_RATIO, loss["kb1"], loss["kb2"], "PASS" if g3 else "FAIL"))
 ok = ok and g3
 
@@ -111,7 +111,7 @@ dz_f1, _ = load("fix1")
 diff0 = max(abs(dz_f0[j][i] - dz_kb1[j][i]) for j in range(NY) for i in range(NX))
 loss_f1 = -sum(dz_f1[j - 1][i - 1] for j in (J1 - 1, J2 + 1) for i in range(1, NX + 1))
 g5 = diff0 == 0.0 and loss_f1 < RATIO_FIX * loss["kb1"]
-print("(5) 定着の河岸係数: fix0 (c_tau_bank = 0) の z は kb1 と max|Δ| = %.1e (= 0), fix1 (既定 = c_tau) の河岸損失 %.5f = kb1 の %.3f 倍 (< %.2f) : %s"
+print("(5) bank coefficient of fixation: z of fix0 (c_tau_bank = 0) vs kb1 max|Δ| = %.1e (= 0), bank loss of fix1 (default = c_tau) %.5f = %.3f times kb1 (< %.2f) : %s"
       % (diff0, loss_f1, loss_f1 / loss["kb1"], RATIO_FIX, "PASS" if g5 else "FAIL"))
 ok = ok and g5
 
@@ -138,16 +138,16 @@ for tag in ("slump", "slump0"):
     htmin = min(min(r) for r in ht)
     out_rows = max(max(ht[j - 1]) for j in range(1, NY + 1) if not (J1 <= j <= J2))
     g6 = abs(sum_dz) < TOL_SUM and ident < TOL_SD and htmin >= 0.0 and out_rows == 0.0
-    print("(6) %s 崩落土塊: sum(z - z0) = %.2e, 共動 %.1e, min ht = %.1e, 水路外の max ht = %.1e : %s"
+    print("(6) %s slump blocks: sum(z - z0) = %.2e, co-moving %.1e, min ht = %.1e, max ht outside the channel = %.1e : %s"
           % (tag, sum_dz, ident, htmin, out_rows, "PASS" if g6 else "FAIL"))
     ok = ok and g6
     if tag == "slump":
         httot = sum(sum(r) for r in ht) * DX * DX
 g7 = vbank["slump"] < RATIO_COVER * vbank["slump0"]
-print("(7) 遮蔽: 側岸侵食 slump %.5f m3 = slump0 %.5f m3 の %.3f 倍 (< %.1f) : %s"
+print("(7) shielding: bank erosion slump %.5f m3 / slump0 %.5f m3 = %.3f (< %.1f) : %s"
       % (vbank["slump"], vbank["slump0"], vbank["slump"] / vbank["slump0"], RATIO_COVER, "PASS" if g7 else "FAIL"))
 g8 = 0.0 < httot < vrock["slump"]
-print("(8) 搬出: 終端の崖錐 %.3f m3 < 崩落の台帳 %.3f m3 (bulk) : %s" % (httot, vrock["slump"], "PASS" if g8 else "FAIL"))
+print("(8) removal: final talus %.3f m3 < rockfall ledger %.3f m3 (bulk) : %s" % (httot, vrock["slump"], "PASS" if g8 else "FAIL"))
 ok = ok and g7 and g8
 
 # (9) 安息角崩落と組むときの起動時の注意(developer.md §197.10)。注意は rank 0 だけが出すので
@@ -172,10 +172,10 @@ for line in open("Screen.log", encoding="utf-8", errors="replace"):
     if m: aval.setdefault(cur, []).append((m.group(1), int(m.group(2))))
 missing = [t for t in ALL_TAGS if t not in nwarn]
 g9a = not missing and all(nwarn[t] == (1 if t in WARN_TAGS else 0) for t in ALL_TAGS)
-print("(9a) 起動時の注意: %s で各 %s 行、ほかの %d 実行で計 %d 行%s : %s"
-      % ("・".join(WARN_TAGS), "/".join(str(nwarn.get(t, "-")) for t in WARN_TAGS), len(ALL_TAGS) - len(WARN_TAGS),
-         sum(nwarn.get(t, 0) for t in ALL_TAGS if t not in WARN_TAGS),
-         "(実行がない: %s)" % " ".join(missing) if missing else "", "PASS" if g9a else "FAIL"))
+print("(9a) start-up note: %s line(s) in %s, %d line(s) in total in the other %d runs%s : %s"
+      % ("/".join(str(nwarn.get(t, "-")) for t in WARN_TAGS), ", ".join(WARN_TAGS),
+         sum(nwarn.get(t, 0) for t in ALL_TAGS if t not in WARN_TAGS), len(ALL_TAGS) - len(WARN_TAGS),
+         " (no run: %s)" % " ".join(missing) if missing else "", "PASS" if g9a else "FAIL"))
 
 
 def tot(d, t):
@@ -192,15 +192,16 @@ exc35 = max(abs(z35[j][i] - z35[j + dj][i + di]) - t35 * DX * math.hypot(di, dj)
             if 0 <= i + di < NX and j + dj < NY)
 g9b = (len(rock.get("rep35", [])) > 0 and sorted(rock.get("rep35_t10", [])) == sorted(rock["rep35"])
        and a1[0] - a0[0] > VMIN_REP and exc35 < TOL_REP)
-print("(9b) rep35: 崩落の台帳 10 s %.5f m3・%d 更新 → 60 s %.5f m3・%d 更新(同じ)、10〜60 s の安息角崩落 %.5f m3 (> %.2f)、"
-      "60 s の段差の tan35°·d からの超過 max %.1e m (< %.0e) : %s"
+print("(9b) rep35: rockfall ledger 10 s %.5f m3, %d updates -> 60 s %.5f m3, %d updates (same), avalanching over "
+      "10-60 s %.5f m3 (> %.2f), max excess of the 60 s steps over tan35°·d %.1e m (< %.0e) : %s"
       % (r0[0], r0[1], r1[0], r1[1], a1[0] - a0[0], VMIN_REP, exc35, TOL_REP, "PASS" if g9b else "FAIL"))
 r0, r1 = tot(rock, "rep60_t10"), tot(rock, "rep60")
 a0, a1 = tot(aval, "rep60_t10"), tot(aval, "rep60")
 g9c = (r1[0] - r0[0] > VMIN_REP and len(aval.get("rep60", [])) > 0
        and sorted(aval.get("rep60_t10", [])) == sorted(aval["rep60"]))
-print("(9c) rep60: 10〜60 s の崩落 %.5f m3 (> %.2f。台帳 %.5f → %.5f m3)、安息角崩落の台帳 10 s %.5f m3 → 60 s %.5f m3(同じ) : %s"
+print("(9c) rep60: rockfall over 10-60 s %.5f m3 (> %.2f; ledger %.5f -> %.5f m3), avalanching ledger "
+      "10 s %.5f m3 -> 60 s %.5f m3 (same) : %s"
       % (r1[0] - r0[0], VMIN_REP, r0[0], r1[0], a0[0], a1[0], "PASS" if g9c else "FAIL"))
 ok = ok and g9a and g9b and g9c
-print("== berode 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== berode check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

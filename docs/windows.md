@@ -51,7 +51,7 @@ wsl --install    # WSL と Ubuntu を導入する
 ```bash
 sudo apt update && sudo apt install -y gfortran make git gnuplot   # コンパイラ等と作図ツールを導入
 git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git   # ENCflow を取得
-cd ENCflow/src && make install                                     # 移動してビルド
+cd ENCflow/src && make -j4 install                                 # 移動してビルド
 cd ../test/wave && ./Run.sh                                        # 例題を実行して動作確認
 ```
 
@@ -180,7 +180,8 @@ WSL の中のファイルは、**エクスプローラー**から**ふつうの�
 
 本格的に使うなら [VS Code](https://code.visualstudio.com/) +
 「WSL」拡張機能が快適です(編集・ターミナル・ファイル閲覧が
-1 画面にまとまります)。
+1 画面にまとまります)。ENCflow の文書(`.md` のファイル)も、VS Code で
+表・図・数式の付いた形で読めます([文書を手元で読む](reading.md))。
 
 **ここまで来たら、準備は完了です。
 [チュートリアル](../tutorials/wave/README.md)へ進んでください**

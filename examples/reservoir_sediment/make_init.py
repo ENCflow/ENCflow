@@ -321,7 +321,7 @@ def write_param(name):
         out.append(line)
     missing = set(rep) - done
     if missing:
-        sys.exit(f"param.txt に {sorted(missing)} の行がありません(ケース {name})")
+        sys.exit(f"param.txt has no line for {sorted(missing)} (case {name})")
     for nl, rows in add.items():
         out += ["", nl] + ["  " + a for a in rows] + ["/"]
     with open(f"param_{name}.txt", "w", encoding="utf-8") as f:

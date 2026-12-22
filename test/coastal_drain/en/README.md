@@ -8,7 +8,8 @@ With a polder at ground level 0.2 m and a sea at a constant tide level of 0.5 m 
 regression test uses three features of the conduit continuum layer ([Groundwater](../../../docs/en/users_guide/gwflow.md))
 at the same time: a negative invert elevation (`fn_gwc_bot`), an outfall into a sea cell (`fn_gwc_outfall`) and a pump
 station drawing directly from the conduit (`f_pump_src = 1`) (developer.md §46.5 (7)(8)). Pass or fail is decided by
-the agreement of `Log.txt` with the reference (ULP = 0) and by the analytical equilibrium of the conduit.
+the agreement of `Log.txt` with the reference (ULP = 0), by the analytical equilibrium of the conduit and by the
+stop at start-up when an outfall is placed on a sea cell.
 
 Since there is no levee, the sea enters the polder, the land water level settles to the tide level of 0.5 m, and the
 conduit head also settles to the tide. This final state is determined analytically, and the storage hgc of the 25
@@ -53,6 +54,7 @@ and the point where the head equals the tide level is the equilibrium. (d) The p
 |---|---|---|---|
 | base | `param.txt` | the table above | criteria 1 and 2 |
 | stiff variant | `param_stiff.txt` | $`s_{slot} = 0.002`$ (lateral flow in 2 subcycles), output in `result_stiff/` | `Run_stiff.sh` applies criterion 2 only (no reference) |
+| stopping setting | `param_stop_sea.txt` | the outfall wrongly placed on the sea cell (27, 8) one column east (`data_cd/outfall_sea.txt`) | stops at start-up (criterion 3) |
 
 ## Theory
 
@@ -93,7 +95,7 @@ q_{in} = N\,c_o\sqrt{2g\,\Delta H}\ (\text{full}),
 q_{out} = N\,c_o\sqrt{2g\,\Delta H}\ (\text{pressurised and } H > z + h)
 ```
 
-Both inflow and spouting are capped at the amount that equalises the heads. $`c_w = 2.66`$ m^(1/2)/s and
+Both inflow and spouting are capped at the amount that equalises the heads. $`c_w = 2.66`$ m^(3/2)/s and
 $`c_o = 0.15`$ m² are empirical values ([Groundwater models](../../../docs/en/users_guide/gwflow_models.md) §6).
 
 **Flow in the conduit.** The flux to the eight neighbouring cells has the turbulent form proportional to the square
@@ -150,7 +152,7 @@ T = \frac{4L}{\sqrt{g\,h}} = \frac{4 \times 260}{\sqrt{9.8 \times 0.3}} = 607\ \
 | $`s_y`$, $`s_{slot}`$ | storage coefficient of the free surface (0.1) and of the pseudo slot (0.02) | — |
 | $`\eta`$ | tide level (0.5) | m |
 | $`N`$ | inlet density (0.01) | per m² |
-| $`c_w`$, $`c_o`$ | weir coefficient (2.66) and orifice coefficient (0.15) of an inlet | m^(1/2)/s, m² |
+| $`c_w`$, $`c_o`$ | weir coefficient per inlet (2.66: overflow coefficient 1.77 m^(1/2)/s × inlet perimeter 1.5 m) and orifice coefficient (0.15) | m^(3/2)/s, m² |
 | $`h`$, $`z`$ | surface depth and ground level | m |
 | $`q_k`$, $`C_k`$ | flux to a neighbouring cell and the conductance of the edge | m³/s, m³/s |
 | $`c_{nd}`$ | conductance density (0.05) | m²/s |
@@ -163,7 +165,7 @@ T = \frac{4L}{\sqrt{g\,h}} = \frac{4 \times 260}{\sqrt{9.8 \times 0.3}} = 607\ \
 
 ## Pass criteria
 
-`Run.sh` has two criteria. It FAILs if either is not met.
+`Run.sh` has three criteria. It FAILs if any of them is not met.
 
 **1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number of `result/Log.txt` is
 compared with the number at the same position in `reference/Log.txt`. $`a`$ is the computed value, $`b`$ the reference
@@ -199,6 +201,11 @@ $`s_{slot} = 0.002`$ of `param_stiff.txt` (tolerances (a) $`7\times10^{-5}`$ m a
 `Run_MPI.sh N` compares a run on N ranks (default 2) with the same serial reference under the same condition (`ULP=0`)
 and also applies criterion 2. The seiche period is not part of the criteria (it is seen in Figure 2).
 
+**3. An outfall placed on a sea cell stops the run at start-up** (developer.md §192). `param_stop_sea.txt` places the
+outfall on the sea cell (27, 8). The outfall computation looks at land cells only, so a value on a sea cell never
+receives any discharge. `Run.sh` runs this setting and checks that it ends with a nonzero exit code and prints the line
+`ERROR: gwflow_conduit: outfall on a sea cell` (`Run_MPI.sh` does not run it).
+
 ## Results
 
 ![Results: time series of the water level and the seiche, conduit storage, pump discharge](figs/coastal_drain.webp)
@@ -210,6 +217,7 @@ and also applies criterion 2. The seiche period is not part of the criteria (it 
 | Quantity | Computed | Analytical or estimate | Criterion |
 |---|---|---|---|
 | `Log.txt` and the reference | all numbers agree (difference 0) | — | pass (criterion 1) |
+| outfall on a sea cell (`param_stop_sea.txt`) | exit code 1 and the expected message | stop | pass (criterion 3) |
 | hgc of the 25 conduit cells (output at 30–120 min) | 0.1260 m | $`h_{gc}^{\ast}`$ = 0.126 m | pass (criterion 2 (a); tolerance ±2.5e−4 m) |
 | hgc of the intake cell (pump ledger, every minute at 30–120 min) | 0.1259586–0.1260529 m (−2.1 to +2.6 mm in head) | $`h_{gc}^{\ast}`$ = 0.126 m | pass (criterion 2 (b); head tolerance ±1 cm) |
 | hgc of the stiff variant (`Run_stiff.sh`) | 0.1026 m in all 25 cells; head of the intake cell −2.1 to +2.6 mm | $`h_{gc}^{\ast}`$ = 0.1026 m | pass (criterion 2) |
@@ -265,7 +273,7 @@ and also applies criterion 2. The seiche period is not part of the criteria (it 
 
 ```
 make
-./Run.sh            # serial (about 19 s of CPU on 1 thread). Compares Log.txt with the reference (ULP = 0) and checks the conduit equilibrium
+./Run.sh            # serial (about 19 s of CPU on 1 thread). Compares Log.txt with the reference (ULP = 0), checks the conduit equilibrium, then the stop of criterion 3
 ./Run_MPI.sh 2      # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks)
 ./Run_stiff.sh      # runs the stiff variant and checks the conduit equilibrium (result_stiff/; no reference)
 python3 Fig.py      # draws Figures 1 and 2 in figs/ (python3 Fig.py en draws the English version in en/figs/)
@@ -279,9 +287,11 @@ CLAUDE.md). The per-push CI does not run this case; the nightly CI runs it seria
 |---|---|
 | `param.txt` | base configuration (with a reference) |
 | `param_stiff.txt` | stiff variant ($`s_{slot} = 0.002`$) |
-| `data_cd/` | maps of the ground, sea mask, conduit capacity, invert, conductance, inlets and outfall |
+| `param_stop_sea.txt` | setting that stops at start-up (criterion 3; the outfall wrongly placed on a sea cell) |
+| `data_cd/` | maps of the ground, sea mask, conduit capacity, invert, conductance, inlets and outfall, and the wrong outfall of the stopping setting (`outfall_sea.txt`) |
 | `gen_data.py` | script that writes `data_cd/` (the data are committed) |
-| `Run.sh`, `Run_MPI.sh` | runs, the comparison with the reference and the check of the conduit equilibrium |
+| `Run.sh` | run, comparison with the reference, check of the conduit equilibrium, and the stop of criterion 3 |
+| `Run_MPI.sh` | MPI run, comparison with the serial reference and check of the conduit equilibrium |
 | `Run_stiff.sh` | run of the stiff variant and the check of the conduit equilibrium |
 | `Check_coastal_drain.py` | check of the conduit equilibrium (criterion 2) |
 | `reference/` | `Log.txt` and `param.txt` to compare with, and the build record (`env/`) |

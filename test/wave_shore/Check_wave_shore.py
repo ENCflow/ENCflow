@@ -75,7 +75,7 @@ rate = -np.polyfit(t, np.log(a), 1)[0]
 D_th = qs_prime(math.radians(20.0)) / HB
 rate_th = D_th * k * k
 g1 = abs(rate / rate_th - 1.0) < TOL_D and all(np.diff(a) < 0)
-print("(1) low α=20°: 等深線 %.1f m の振幅 a(t) = %s m (t = %s h), 減衰率 %.3e /s, 理論 D k² = %.3e /s (D = %.4f m²/s, h_b = %.3f m), 比 %.2f (±%.0f%%) : %s"
+print("(1) low α=20°: amplitude of the %.1f m depth contour a(t) = %s m (t = %s h), decay rate %.3e /s, theory D k² = %.3e /s (D = %.4f m²/s, h_b = %.3f m), ratio %.2f (±%.0f%%) : %s"
       % (HC, np.round(a, 2), np.round(t / 3600, 1), rate, rate_th, D_th, HB, rate / rate_th, 100 * TOL_D, "PASS" if g1 else "FAIL"))
 ok = ok and g1
 
@@ -103,12 +103,12 @@ rate_h_th = qs_prime(math.radians(60.0)) / HB * k * k
 ratio_h = rate_h / rate_h_th
 ps_h, sd_h = small_power(np.loadtxt("result_high/Z0002.txt"))
 g2 = RATIO_LO < ratio_h < RATIO_HI and all(np.diff(ah) > 0) and ps_h < PSMALL_MAX
-print("(2) high α=60°: 振幅 a(t) = %s m, 成長率 %.3e /s, 理論 |D| k² = %.3e /s, 比 %.2f (%.1f〜%.1f); 凹凸(等深線 %.1f m)の波長 10 m 未満のパワー %.0f%% (< %.0f%%) : %s"
+print("(2) high α=60°: amplitude a(t) = %s m, growth rate %.3e /s, theory |D| k² = %.3e /s, ratio %.2f (%.1f-%.1f); power of the roughness (%.1f m contour) at wavelengths below 10 m %.0f%% (< %.0f%%) : %s"
       % (np.round(ah, 2), -rate_h, -rate_h_th, ratio_h, RATIO_LO, RATIO_HI, HC2, ps_h, PSMALL_MAX, "PASS" if g2 else "FAIL"))
 ok = ok and g2
 ps_h0, sd_h0 = small_power(np.loadtxt("result_high0/Z0002.txt"))
 g2b = ps_h0 >= PSMALL_MIN
-print("(2b) high0(従来のセル半径の核): 波長 10 m 未満のパワー %.0f%% (>= %.0f%%。格子スケールの砂州が育つ) : %s"
+print("(2b) high0 (conventional cell-radius kernel): power at wavelengths below 10 m %.0f%% (>= %.0f%%; grid-width bars grow) : %s"
       % (ps_h0, PSMALL_MIN, "PASS" if g2b else "FAIL"))
 ok = ok and g2b
 
@@ -118,7 +118,7 @@ for tag in ("low", "high"):
     dz = (zz - np.loadtxt("result_%s/Z0000.txt" % tag)).sum() * DX * DX
     tol = 1.0e-4 * NX * NY * DX * DX * 0.5
     g3 = abs(dz) < tol
-    print("(3) %s 体積保存: Σ(z − z0) dA = %.2f m³ (印字精度の許容 %.1f m³) : %s" % (tag, dz, tol, "PASS" if g3 else "FAIL"))
+    print("(3) %s volume conservation: Σ(z − z0) dA = %.2f m³ (tolerance from the printed precision %.1f m³) : %s" % (tag, dz, tol, "PASS" if g3 else "FAIL"))
     ok = ok and g3
 
 # (5) 水没離岸堤: 遮蔽ありで陰の中央が休み、風上側の縁に堆積、風下に侵食
@@ -133,9 +133,9 @@ for tag in ("bar", "bar0"):
     v[tag] = (np.abs(dz[core]).sum() * DX * DX, dz[upedge].sum() * DX * DX, dz[down].sum() * DX * DX)
 r_core = v["bar"][0] / max(v["bar0"][0], 1e-6); r_up = v["bar"][1] / max(v["bar0"][1], 1e-6); r_down = v["bar"][2] / min(v["bar0"][2], -1e-6)
 g5 = r_core < LEE_QUIET and v["bar"][1] > 0 and r_up > UP_RATIO and v["bar"][2] < 0 and r_down > DOWN_RATIO
-print("(5) 水没離岸堤: 陰の中央 Σ|Δz| %.0f m³ (遮蔽なし %.0f、比 %.2f < %.1f)、風上側の縁の堆積 %.0f m³ (%.0f、比 %.1f > %.1f)、風下の侵食 %.0f m³ (%.0f、比 %.1f > %.1f) : %s"
+print("(5) submerged breakwater: centre of the lee Σ|Δz| %.0f m³ (no shadowing %.0f, ratio %.2f < %.1f), deposition at the updrift edge %.0f m³ (%.0f, ratio %.1f > %.1f), downdrift erosion %.0f m³ (%.0f, ratio %.1f > %.1f) : %s"
       % (v["bar"][0], v["bar0"][0], r_core, LEE_QUIET, v["bar"][1], v["bar0"][1], r_up, UP_RATIO, v["bar"][2], v["bar0"][2], r_down, DOWN_RATIO, "PASS" if g5 else "FAIL"))
 ok = ok and g5
 
-print("== wave_shore 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== wave_shore check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

@@ -586,8 +586,7 @@ def main():
         result_formula()
         result_shore()
     else:
-        print('result*/ がないので結果の図を省く(先に ./Run.sh)' if not F.EN else
-              'result*/ not found: skipping the result figures (run ./Run.sh first)')
+        print('result*/ not found: skipping the result figures (run ./Run.sh first)')
 
 
 if __name__ == '__main__':

@@ -67,6 +67,9 @@ module list_geomorph
                                      ! 7.0 = Engelund 1974 / Asahi ら 2013 式 (18)。§84.12)
     real :: sec_rmax = 1.0           ! |r| の上限(急湾曲での h/R 比例則の打ち切り)
     real :: sec_vmin = 0.01          ! 曲率を評価する最小流速 (m/s)(未満は r = 0)
+    integer :: sec_sat = 0           ! 急な湾曲での二次流の飽和(0:なし = 線形の r = N* h κ, 1:Blanckaert・
+                                     ! de Vriend 2010 の非線形の補正 r = f(β) N* h κ。f_secflow と
+                                     ! susp_secflow が共用する r に掛ける。§183)
 
     integer :: f_berode = 0          ! 側岸侵食(0:無効, 1:有効。f_fluvial=1 が必須)。
                                      ! 湿潤セルの水面より高い隣接セル(河岸面)を、
@@ -160,6 +163,13 @@ module list_geomorph
     real :: susp_beta = 1.0          ! 沈降の底面濃度係数(c_b = β・C)
     real :: susp_esa = 0.0           ! 平衡濃度係数(C_eq = esa・(τ*/τ*c - 1))。
                                      ! f_suspend=1 で必須(体積濃度スケール)
+    integer :: susp_secflow = 0      ! 浮遊砂の二次流の輸送(0:なし, 1:平衡型。水深平均の流速に加えて
+                                     ! α_s r (−v, u) で運ぶ。r = N* h κ は f_secflow と同じ sec_nstar・
+                                     ! sec_rmax・sec_vmin で求める。f_suspend=1 が必須。§182)
+    real :: susp_ck = -9999.0        ! 浮遊砂の鉛直拡散係数 ε = c_k κ u* h の c_k(α_s の濃度分布の a =
+                                     ! w_f/(c_k κ u*))。−9999 = 既定 0.2 = 藤井ら 2009 の式 (9)。§182
+    real :: susp_cmax = -9999.0      ! 浮遊砂の体積濃度 hs/(h + hs) の上限(超えた分はその場で河床へ。
+                                     ! −9999 = 上限なし。0 < susp_cmax ≤ 1 − fluv_porosity。§183)
 
     integer :: f_bedfines = 0        ! 河床の細粒分の帳簿(0:無効, 1:有効。f_suspend が必須。§84.10)
                                      ! 浮遊砂の浸食を河床に在庫する細粒分 s%sf(出力 Sf)に限る。
@@ -366,11 +376,11 @@ module list_geomorph
     real :: db_seltan = -9999.0      ! f_dbsel=1・2 の型を分ける流動面の勾配 tanθ(>= 0)。未指定 = 既定 0.03
                                      ! (同論文の掃流状集合流動の型と掃流の型の境)。0 なら全域で流動深の判定
     real :: db_mu = 0.0              ! Voellmy 摩擦係数 μ(無次元)。f_dbres=4 で使用。0 = 既定 0.2
-                                     ! (雪崩 0.1〜0.3、岩屑なだれは体積とともに低下。
+                                     ! (雪崩 0.15〜0.3、岩屑なだれは体積とともに低下。
                                      ! 見かけ摩擦 H/L を直接与える — 体積依存式は
                                      ! 内蔵しない(§0: 物理量は直接与える))
     real :: db_xi = 0.0              ! Voellmy 乱流係数 ξ (m/s²)。f_dbres=4 で使用。0 = 既定 1000
-                                     ! (雪崩・土石流の慣用範囲 200〜1000)
+                                     ! (雪崩の慣用域 1000〜3000 の下端。岩屑なだれは 200〜500。§62)
     real :: db_tauy = 0.0            ! 一定停止応力 τ_y (Pa)。f_dbres=5 で使用。0 = 既定 10000
                                      ! (火砕流の適用例 5〜50 kPa(VolcFlow 系文献))
     integer :: f_dbcurv = 0          ! 曲率項(遠心加速度による垂直応力の増減を
@@ -393,6 +403,8 @@ module list_geomorph
     real :: slide_c = 0.0            ! 有効粘着力 c' (Pa)。f_slide=1 で必須(0 可)
     real :: slide_phi = 0.0          ! 土のせん断抵抗角 φs (deg)。0 = 既定 30(§62)
     real :: slide_gamma = 0.0        ! 飽和単位体積重量 γt (N/m3)。0 = 既定 18000(§62)
+                                     ! (例: 18000〜20000。湿潤・飽和の区別は
+                                     ! 一律 γt の近似)
     integer :: f_slide_seep = 0      ! 安全率の駆動に浸透力を全水頭の勾配で入れる(0:斜面に平行な
                                      ! 浸透を仮定(従来), 1:有効。地下水計算が要る)。
                                      ! Fs = [c' + (γt d − γw hw) cos²θ tanφs]
@@ -470,7 +482,8 @@ module list_geomorph
                                      ! (0:加えない, 1:加える。f_gwconduit の枡が前提)
     real :: dissol_fsink = 1.0       ! 吸込穴流入水の溶解能の比(面的涵養水に対する。校正値)
     real :: dissol_fres = 0.0        ! 不溶性残渣の体積率 0〜1(溶けた岩の体積 × この率が
-                                     ! 土層 sd に残る。地表は (1−率) 倍だけ下がる。0 = sd 不変)
+                                     ! 土層 sd に残る。地表は (1−率) 倍だけ下がる。0 = 基岩の
+                                     ! 溶食では sd 不変。崖錐の溶食は sd を下げる)
     real :: dissol_lat = 0.0         ! 側方溶食: 湛水セルの溶解能のうち、水面より高い隣接セル
                                      ! (岩壁)へ配る割合 0〜1(接触幅比で配分。karst_plan §2.5)。
                                      ! 0 = 床のみ(既定)。−1 = 濡れ面の面積比 hΣL/(hΣL + ΔxΔy) で
@@ -480,8 +493,6 @@ module list_geomorph
     real :: dissol_dzmax = 0.0       ! 1 セル・1 更新の溶食量の上限 (m)。0 = 無効(既定)。
                                      ! 超過分の溶解能は捨てる(飽和とみなす)。吸込穴に水が
                                      ! 集中する正帰還が 1 豪雨の中で暴走するのを抑える安全弁
-                                     ! (例: 18000〜20000。湿潤・飽和の区別は
-                                     ! 一律 γt の近似)
 
     integer :: f_bedslide = 0        ! 動く底層(地滑り土塊の底層すべり。z・sd の内数
                                      ! hb を慣性なし摩擦支配流で動かし、移動海底として
@@ -547,6 +558,7 @@ subroutine list_geomorph_read(p, list)
   integer :: fluv_bcfeed
   real :: fluv_bcfeed_fac
   real :: fluv_taufac, fluv_mus, fluv_muk, sec_nstar, sec_rmax, sec_vmin
+  integer :: sec_sat
   integer :: f_taupart
   real :: fluv_d84, taupart_e
   integer :: fluv_slope, f_secflow, fluv_stepcap, fluv_route
@@ -565,6 +577,8 @@ subroutine list_geomorph_read(p, list)
   real :: susp_tausc
   real :: susp_beta
   real :: susp_esa
+  integer :: susp_secflow
+  real :: susp_ck, susp_cmax
   integer :: f_bedfines
   real :: fines_la, fines_frac0
   integer :: f_bedmix, bmix_hiding
@@ -638,14 +652,14 @@ subroutine list_geomorph_read(p, list)
                            f_fluvial, f_qbform, fluv_d50, fluv_tausc, &
                            fluv_porosity, fluv_sgrav, fluv_dzmax, fluv_diagratio, fluv_stepcap, fluv_route, &
                            fluv_bcfeed, fluv_bcfeed_fac, fluv_taufac, f_taupart, fluv_d84, taupart_e, fluv_slope, fluv_mus, fluv_muk, &
-                           f_secflow, sec_nstar, sec_rmax, sec_vmin, &
+                           f_secflow, sec_nstar, sec_rmax, sec_vmin, sec_sat, &
                            f_berode, berode_kb, berode_tausc, berode_m, berode_hcover, &
                            f_repose, repose_phi, repose_relax, &
                            f_rockfall, rf_hc, rf_phi, rf_relax, rf_ftalus, rf_hmin, rf_rc, rf_fface, rf_uc, &
                            rf_bedrock, rf_bank, rf_iso, rf_frac, &
                            f_fixation, fix_tfix, fix_ctau, fix_dzreset, fix_cn, fix_tdec, fix_ctau_bank, &
                            f_suspend, f_esform, susp_d50, susp_wf, susp_tausc, &
-                           susp_beta, susp_esa, f_bedfines, fines_la, fines_frac0, &
+                           susp_beta, susp_esa, susp_secflow, susp_ck, susp_cmax, f_bedfines, fines_la, fines_frac0, &
                            f_bedmix, bmix_d, bmix_frac0, fn_bmix, bmix_sub0, fn_bmixsub, bmix_la, bmix_hiding, &
                            f_wfsed, &
                            wfsed_facsk, wfsed_facas, f_wfsed_turb, &
@@ -701,6 +715,7 @@ subroutine list_geomorph_read(p, list)
   sec_nstar = list%sec_nstar
   sec_rmax = list%sec_rmax
   sec_vmin = list%sec_vmin
+  sec_sat = list%sec_sat
   f_berode = list%f_berode
   berode_kb = list%berode_kb
   berode_tausc = list%berode_tausc
@@ -736,6 +751,9 @@ subroutine list_geomorph_read(p, list)
   susp_tausc = list%susp_tausc
   susp_beta = list%susp_beta
   susp_esa = list%susp_esa
+  susp_secflow = list%susp_secflow
+  susp_ck = list%susp_ck
+  susp_cmax = list%susp_cmax
   f_bedfines = list%f_bedfines
   fines_la = list%fines_la
   fines_frac0 = list%fines_frac0
@@ -895,6 +913,7 @@ subroutine list_geomorph_read(p, list)
   list%sec_nstar = sec_nstar
   list%sec_rmax = sec_rmax
   list%sec_vmin = sec_vmin
+  list%sec_sat = sec_sat
   list%f_berode = f_berode
   list%berode_kb = berode_kb
   list%berode_tausc = berode_tausc
@@ -930,6 +949,9 @@ subroutine list_geomorph_read(p, list)
   list%susp_tausc = susp_tausc
   list%susp_beta = susp_beta
   list%susp_esa = susp_esa
+  list%susp_secflow = susp_secflow
+  list%susp_ck = susp_ck
+  list%susp_cmax = susp_cmax
   list%f_bedfines = f_bedfines
   list%fines_la = fines_la
   list%fines_frac0 = fines_frac0

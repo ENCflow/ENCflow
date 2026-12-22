@@ -5,7 +5,7 @@
 海の潮位の変動が帯水層の地下水位に伝わるときの、振幅の減衰と位相の遅れを解析解と比べる検定です。比べる解は、
 半無限の帯水層の解(Jacob・Ferris)、内陸の端で閉じた帯水層の解(地下ダムの止水壁の海側も同じ解)、振幅の大きい潮汐の
 平均水位の上昇(Philip)の 3 つです。潮汐は、淡塩2層(`fn_salt`)の地下の海側境界だけを通って帯水層へ入ります
-([淡塩2層](../../docs/users_guide/salt.md)・[解説](../../docs/users_guide/salt_models.md) §5、側方流は
+([淡塩2層](../../docs/users_guide/salt.md)・[解説](../../docs/users_guide/salt_models.md) §6、側方流は
 [地下水](../../docs/users_guide/gwflow.md))。
 
 4 構成とも合格します。半無限の帯水層では、振幅の減衰と位相の遅れの距離に対する傾きが $`k`$ に 0.02 % 以内で合い、
@@ -55,7 +55,7 @@ semi・wall・dam の拡散係数は D = 1.025 m²/s、減衰長 1/k は 120.78 
 ## 理論
 
 **全層が塩水の帯水層の拡散係数。** 全層が塩水なら塩水の上面は地下水位と同じ($`\zeta = \eta`$)で、淡塩2層の合計の
-流れ(側方流と浮力の項。[解説](../../docs/users_guide/salt_models.md) §4)は $`K(1+\varepsilon)\,b\,\nabla\eta`$ になります。
+流れ(側方流と浮力の項。[解説](../../docs/users_guide/salt_models.md) §5)は $`K(1+\varepsilon)\,b\,\nabla\eta`$ になります。
 連続の式を平均の飽和厚 $`b`$ のまわりで線形化すると、拡散方程式になります。
 
 ```math
@@ -266,7 +266,7 @@ python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py 
 
 ## 関連文書
 
-- [淡塩2層](../../docs/users_guide/salt.md)・[解説](../../docs/users_guide/salt_models.md) §5(地下の海側境界)
+- [淡塩2層](../../docs/users_guide/salt.md)・[解説](../../docs/users_guide/salt_models.md) §6(地下の海側境界)
 - [地下水](../../docs/users_guide/gwflow.md)(側方流)・[潮位・海面](../../docs/users_guide/tide.md)
 - 例題 [tidal_aquifer](../../examples/tidal_aquifer/README.md) — 潮汐法と、地下ダムの止水壁を挟む潮汐応答
 - [test/gwsill](../gwsill/README.md)・[test/freshlens](../freshlens/README.md) — 止水壁の内陸側の塩水、島の淡水レンズ

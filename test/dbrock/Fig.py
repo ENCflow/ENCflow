@@ -349,4 +349,4 @@ if __name__ == '__main__':
     if os.path.exists(os.path.join(HERE, 'save_db5_f2', 'geomorph_rockinc.dat')):
         result()
     else:
-        print('save_db5_f2/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('save_db5_f2/ not found; run ./Run.sh first (only the setup figure was drawn)')

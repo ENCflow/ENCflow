@@ -265,10 +265,8 @@ def result():
     cx.set_title(T('(c) 出力ごとの差の最大(H)', '(c) Largest difference per output (H)'))
     F.save(fig, 'result.webp')
     same, ncmp = same_files()
-    print(T('ルートと単独の同名ファイル: %d 個中 %d 個がバイト一致' % (ncmp, same),
-            'root vs stand-alone, files of the same name: %d of %d byte-identical' % (same, ncmp)))
-    print(T('子の内部 vs ルートの足元(H): 差の最大 %.4f m、帯: 最大 %.4f m(t = %d s)' % (max(d_in), dm, km),
-            'child interior vs root footprint (H): largest difference %.4f m; band: %.4f m (t = %d s)' % (max(d_in), dm, km)))
+    print('root vs stand-alone, files of the same name: %d of %d byte-identical' % (same, ncmp))
+    print('child interior vs root footprint (H): largest difference %.4f m; band: %.4f m (t = %d s)' % (max(d_in), dm, km))
 
 
 def main():
@@ -277,7 +275,7 @@ def main():
     if all(os.path.exists(p) for p in need):
         result()
     else:
-        print('result_single/・result_root/・result_child/ がないので結果図を描かない(先に ./Run.sh)')
+        print('result_single/, result_root/ or result_child/ not found: the result figure is not drawn (run ./Run.sh first)')
 
 
 if __name__ == '__main__':

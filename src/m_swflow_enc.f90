@@ -5,6 +5,7 @@ module m_swflow_enc
   use m_boundary, only : t_boundary, e_struct_dam, e_bc_wall
   use m_state, only : t_state
   use m_ffactor, only : t_ffactor, m_ffactor_init, m_ffactor_calc
+  use m_vegdrag, only : vegdrag_coef        ! 樹木・樹林の抵抗(§188)
   use list_enc, only : t_list_enc, list_enc_read
   use list_channel, only : t_list_channel, list_channel_read
   use m_parallel, only : par_info, par_warn, par_stop, dcp, is_root, &
@@ -13,6 +14,7 @@ module m_swflow_enc
                        par_allreduce_maxi, par_gather_to, par_scatter_cell
   use m_util, only : itoa, rtoa
   use m_paddy_law, only : t_pddev, t_gtab   ! 水田の落水口の装置(区画の解像 B の状態。§127.8)
+  use m_secflow, only : t_secflow          ! 平衡二次流の係数(浮遊砂の二次流の輸送。§182)
   implicit none
   private
 
@@ -29,6 +31,8 @@ module m_swflow_enc
                                       !   gfortran の LTO でシンボル未解決になるため公開)
   public :: m_swflow_enc_set_debris   ! 土石流抵抗則の設定口(m_geomorph の
                                       ! init_debris が呼ぶ。swflow init より前)
+  public :: m_swflow_enc_set_secflow  ! 浮遊砂の二次流の輸送の設定口(m_geomorph の
+                                      ! init_suspend が呼ぶ。swflow init より前。§182)
   public :: zdiff_minmod              ! 地盤の勾配の minmod 差分(重力補正の gravity_prepare と、
                                       ! m_geomorph の土石流の岩盤侵食の有効重力が使う。§91)
   public :: slope_shear_on            ! 斜面に沿う底面せん断の有無(f_gravity_correction >= 2。§93)
@@ -95,6 +99,9 @@ module m_swflow_enc
     integer :: f_adaptive_runge != 1           ! 適応的ルンゲクッタ
     integer :: f_time_center = 0              ! 時間中心 (0: なし, 1: 移流項と連続式のエッジ水深を半ステップ先の値に
                                             !   する。§166)
+    integer :: f_front_velocity = 0           ! 乾いた床へ進む前縁のエッジの流速 (0: 従来, 1: 濡れた側のセルの水が乾いた
+                                            !   側へ進んでいるとき、前ステップのエッジ流速と移流項の代わりに、濡れた
+                                            !   側のセルの流速の射影を使う。calc_kth_momentum。§194)
     integer :: f_friction_fastmath != 0        ! 摩擦項計算の高速化
     type(t_ffactor) :: ff                     ! 摩擦項の係数 1/h^(4/3) の状態(べき指数と表。m_ffactor。init が設定)
     integer :: f_advection_scheme             ! 移流項のスキーム (1: セル中心勾配 v1,
@@ -176,6 +183,11 @@ module m_swflow_enc
     integer :: f_channel_advection            ! 河道セルを含むエッジの移流項 (1:通常, 0:落とす)
     logical :: have_edge_flux = .false.  ! エッジ流量の観測口が使えるか
                                             ! (ENC の init 後 true。STG では false のまま。§24.2)
+    ! 浮遊砂の二次流の輸送(geomorph の susp_secflow。m_swflow_enc_set_secflow が swflow init より前に設定。§182)
+    logical :: sedsec = .false.               ! 浮遊砂を水深平均の流速に加えて α_s r (−v, u) で運ぶ
+    type(t_secflow) :: sec                    ! 平衡二次流の係数(N*・|r| の上限・最小流速。f_secflow と共通)
+    real :: sec_ck = 0.0                      ! 浮遊砂の鉛直拡散係数 ε = c_k κ u* h の c_k
+    real :: sec_wf = 0.0                      ! 浮遊砂の沈降速度 w_f (m/s)
   end type
   type(t_enc_opt), allocatable :: opt
   !--------------------------------------------------------------------
@@ -352,8 +364,9 @@ module m_swflow_enc
     logical :: fwd_restored = .false.         ! 保存状態から fwd を復元したか(restore_state が設定)
     real, allocatable :: fwd(:,:,:)           ! 動的通過幅係数 (1:4, 0:nx, jsh-1:jeh)
     logical :: have_breach = .false.          ! 破堤サイトがあるか(breach_init が設定)
-    integer :: br_diag = 0                    ! 斜めエッジの連動(f_br_diag。0: サイトのエッジだけ、
-                                              !   1: 法線サイトに触れる斜めエッジも同じ実効天端)
+    integer :: br_diag = 1                    ! 斜めエッジの連動(f_br_diag。0: サイトのエッジだけ、
+                                              !   1: 法線サイトに触れる斜めエッジも同じ実効天端。既定。
+                                              !   破堤サイトがあるときだけ breach_init が設定して使う)
     integer :: nbr = 0                        ! 破堤サイト数
     type(t_breach), allocatable :: br(:)      ! サイトリスト(全ランク同一)
     integer, allocatable :: ibr0(:), ibr1(:)  ! (jsh:jeh)
@@ -504,6 +517,9 @@ module m_swflow_enc
                                      ! s%dw_active のときだけ確保。§50)
     real, allocatable :: hbd1(:,:)   ! 流動瓦礫柱状量の書き込み先(同上の意味論。
                                      ! s%bd_active のときだけ確保。§63)
+    real, allocatable :: sqx(:,:), sqy(:,:)  ! 浮遊砂の二次流の輸送の速度 α_s r (−v, u) (m/s)(湾曲の内側
+                                     ! 向き。ステップの頭の水深・流速から sedsec_prepare が求める作業配列で
+                                     ! 保存しない。opt%sedsec のときだけ確保。§182)
     real, allocatable :: gzx(:,:), gzy(:,:)  ! セルの地盤の勾配 ∂z/∂x, ∂z/∂y(minmod で制限した
                                      ! 差分。重力補正の cos²θ = 1/(1 + |∇z|²) の接線成分に使う。
                                      ! f_gravity_correction > 0 のときだけ確保。§91)
@@ -970,6 +986,14 @@ module m_swflow_enc
       integer, intent(in) :: i, j, in, jn
       logical :: res
     end function
+    ! 2 セルの間に河道の堤防・海岸堤防の仮想壁面が立っているか(submodule m_swflow_enc_adv。
+    ! 移流項の近傍の判定と水平の混合が使う。§134・§187)
+    pure module function vwall_between(g, s, ai, aj, bi, bj) result(res)
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(in) :: s
+      integer, intent(in) :: ai, aj, bi, bj
+      logical :: res
+    end function
     module subroutine breach_init(p, g, s, ch)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
@@ -984,7 +1008,8 @@ module m_swflow_enc
   end interface
 
   ! スカラー輸送(submodule m_swflow_enc_scalar): 柱状量の保存輸送のカーネル advect_scalar、水位規定セルの
-  ! 置き直し stage_scalar_reset、粒径階ごとの土砂柱 s%hsk の輸送。m_swflow_enc_calc と complete が呼ぶ
+  ! 置き直し stage_scalar_reset、粒径階ごとの土砂柱 s%hsk の輸送、浮遊砂の二次流の輸送の速度の準備
+  ! sedsec_prepare(§182)。m_swflow_enc_calc と complete が呼ぶ
   interface
     module subroutine stage_scalar_reset(g, b, gv, c, hh, h_is_vh, jlo, jhi, use_cq, xrow)
       type(t_geoinfo), intent(in) :: g
@@ -996,7 +1021,7 @@ module m_swflow_enc
       integer, intent(in) :: jlo, jhi
       real(real64), intent(inout), optional :: xrow(dcp%js:, 1:)
     end subroutine
-    module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea)
+    module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea, secd)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
@@ -1009,6 +1034,13 @@ module m_swflow_enc
       real(real64), intent(inout), optional :: xrow(dcp%js:, 1:)
       real, intent(in), optional :: dcoef
       real, intent(in), optional :: csea
+      logical, intent(in), optional :: secd
+    end subroutine
+    module subroutine sedsec_prepare(p, g, s, sx)
+      type(t_sysparam), intent(in) :: p
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(in) :: s
+      type(t_enc_status), intent(inout) :: sx
     end subroutine
     module subroutine halo_solid_classes(s)
       type(t_state), intent(inout) :: s
@@ -1163,6 +1195,33 @@ subroutine m_swflow_enc_init(p, g, b, s)
     case default
       call par_stop("list_enc: f_time_center must be 0(none) or 1(time-centered advective terms " // &
                     "and edge depths)")
+  end select
+  ! 乾いた床へ進む前縁のエッジの流速(§194)。運動量保存形の移流項の、前縁のエッジの検査体積の扱いを置き換えるもの
+  ! なので、スキーム 2・3 と、移流項のある基礎式(f_govequation = 0)でだけ受ける。以前の版の再現用の頭打ち 2
+  ! (濡れた受け手のエッジ水深もエッジ自身の流速の速度水頭で頭打ちする)と組むと、乾いた岸を持つ急な河道で下流の
+  ! 流量が脈打つ(濡れる岸のセルも増える。test/cascade の c2。仕組みは調べていない。§194.9)ので受けない
+  ! (opt%f_dry_head_cap は上で設定済み。4 は 3 になる)
+  opt%f_front_velocity = list%f_front_velocity
+  select case (opt%f_front_velocity)
+    case (0)      ! ほかのエッジと同じ(既定)
+    case (1)
+      if (opt%f_advection_scheme < 2) then
+        call par_stop("list_enc: f_front_velocity = 1 requires f_advection_scheme = 2 or 3")
+      end if
+      if (p%f_govequation /= 0) then
+        call par_stop("list_enc: f_front_velocity = 1 requires the dynamic wave equation " // &
+                      "(f_govequation = 0)")
+      end if
+      if (opt%f_dry_head_cap == 2) then
+        call par_stop("list_enc: f_front_velocity = 1 cannot be used with f_dry_head_cap = 2 (the discharge " // &
+                      "pulses in steep channels with dry banks); use f_dry_head_cap = 3 or 4, or f_front_velocity = 0")
+      end if
+      call par_info("swflow_enc: f_front_velocity = 1 (edges with one dry side start from the wet cell " // &
+                    "velocity, without the advective term, while the water of the wet cell heads to the dry " // &
+                    "side faster than the edge and the neighbour its flow points to is dry)")
+    case default
+      call par_stop("list_enc: f_front_velocity must be 0(same as other edges) or 1(wet cell velocity " // &
+                    "at edges with one dry side)")
   end select
   opt%f_rivermouth_drop = list%f_rivermouth_drop
   opt%f_diffusion_term = list%f_diffusion_term
@@ -1499,8 +1558,8 @@ subroutine m_swflow_enc_init(p, g, b, s)
   call init_weights(p, g)
 
   ! 水質の水平の混合(wq_diff。§145)の陽解法の安定条件: 1 ステップでセルの濃度が隣の濃度を
-  ! 行き過ぎない条件 D·Δt·Σ_k(l_k/Δr_k)/(Δx·Δy) <= 1(界面の水深は浅い側、家屋の空隙率と
-  ! 河道の平面積率は小さい側を使うので、どのセルでもこの上限で足りる)。s%cq_diff は
+  ! 行き過ぎない条件 D·Δt·Σ_k(l_k/Δr_k)/(Δx·Δy) <= 1(界面の水深は浅い側、空隙率・平面積率は小さい側。
+  ! 1 を超える通過幅係数(開口の補正)は数えないので、そのリンクのセルでは上限の近くで行き過ぎうる)。s%cq_diff は
   ! namelist 由来で全ランク同一 = par_stop も同時
   if (s%wq_active .and. s%cq_diff > 0.0) then
     block
@@ -1693,6 +1752,10 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   if (s%bd_active) call par_halo_cell(s%hbd)
   ! 地表塩水層厚(同上。§47)
   if (s%salt_active) call par_halo_cell(s%hss)
+  ! 浮遊砂の二次流の輸送の速度(§182): 直前に交換した時刻 n の水深・流速から求めて、ハロを交換する
+  ! (この後の continuous がセルの流速を自帯だけ書き換えるので、ステップの頭で求めて持つ。判定は
+  ! namelist 由来で全ランク同一 = collective 安全)
+  if (opt%sedsec) call sedsec_prepare(p, g, s, sx_mod)
   ! 水位規定セルの輸送物質を「系外の水」の値(境界濃度 × 矩形換算水深)に戻す
   ! (§30.9)。ハロ交換の直後に確保範囲の全行(ハロ行を含む)を同じ式で冗長に
   ! 置き直すので、advect_scalar が読む供給元濃度は全ランクで境界濃度になる。
@@ -1770,7 +1833,8 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! 浮遊砂柱状量を移流する(連続式と同一のエッジ流量・係数による
   ! 風上輸送。時刻 n の s%h と s%hs が必要なため complete より前に置く)。
   ! 区間流入に濃度時系列があるときは境界流入濃度テーブルを渡す。波浪場が土砂に
-  ! 作用するなら Euler 平均流速(GLM の wf_flow = 2)と岸向きの速度 u_a で運ぶ(§90)
+  ! 作用するなら Euler 平均流速(GLM の wf_flow = 2)と岸向きの速度 u_a で運ぶ(§90)。
+  ! 浮遊砂の二次流の輸送(susp_secflow)があれば、ステップの頭に求めた α_s r (−v, u) を足す(§182)
   if (s%sed_active) then
     if (allocated(s%hsk)) then
       ! 混合粒径と土石流の併用(§139): 粒径階ごとの土砂柱を同じカーネルで 1 本ずつ運び、hs1 をその和にする
@@ -1779,17 +1843,19 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
       ! 混合粒径の粒径階 1 の浮遊砂の台帳(§122): 系外との出入りを記録場に積む呼び出し(c1 の更新は不変)
       if (allocated(b%csin)) then
         call advect_scalar(p, g, s, sx_mod, s%hs, sx_mod%hs1, cbin=b%csin, &
-                           eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))), xrow=s%hsx)
+                           eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))), xrow=s%hsx, &
+                           secd=opt%sedsec)
       else
         call advect_scalar(p, g, s, sx_mod, s%hs, sx_mod%hs1, &
-                           eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))), xrow=s%hsx)
+                           eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))), xrow=s%hsx, &
+                           secd=opt%sedsec)
       end if
     else if (allocated(b%csin)) then
       call advect_scalar(p, g, s, sx_mod, s%hs, sx_mod%hs1, cbin=b%csin, &
-                         eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))))
+                         eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))), secd=opt%sedsec)
     else
       call advect_scalar(p, g, s, sx_mod, s%hs, sx_mod%hs1, &
-                         eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))))
+                         eul=(s%wv_sed .and. (allocated(s%wvus) .or. allocated(s%wvua))), secd=opt%sedsec)
     end if
   end if
 
@@ -1933,6 +1999,23 @@ end subroutine
 
 
 !----------------------------------------------------------------------
+! 浮遊砂の二次流の輸送の設定口(m_geomorph の init_suspend が呼ぶ。§182)
+!   本モジュールの init より前に呼ばれる(m_main の初期化順序)。
+!   検証は呼び出し側(init_suspend)が済ませている
+!----------------------------------------------------------------------
+subroutine m_swflow_enc_set_secflow(sec, ck, wf)
+  type(t_secflow), intent(in) :: sec    ! 平衡二次流の係数(N*・|r| の上限・最小流速)
+  real, intent(in) :: ck                ! 浮遊砂の鉛直拡散係数 ε = c_k κ u* h の c_k
+  real, intent(in) :: wf                ! 浮遊砂の沈降速度 w_f (m/s)
+  call ensure_groups()                  ! swflow init より前に呼ばれる(opt を確保)
+  opt%sedsec = .true.
+  opt%sec = sec
+  opt%sec_ck = ck
+  opt%sec_wf = wf
+end subroutine
+
+
+!----------------------------------------------------------------------
 ! ENCの終了
 !----------------------------------------------------------------------
 subroutine m_swflow_enc_dispose(p)
@@ -1967,8 +2050,8 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 変数群の実体を確保する(未確保のものだけ。既定値で初期化される)。
-!   init の冒頭と、init より前に呼ばれる公開口(m_swflow_enc_set_debris)
-!   から呼ぶ。dispose は実体を残して既定値へ戻すので、2 回目以降は何もしない
+!   init の冒頭と、init より前に呼ばれる公開口(m_swflow_enc_set_debris・
+!   m_swflow_enc_set_secflow)から呼ぶ。dispose は実体を残して既定値へ戻すので、2 回目以降は何もしない
 !----------------------------------------------------------------------
 subroutine ensure_groups()
   if (.not. allocated(opt)) allocate(opt)
@@ -2096,6 +2179,11 @@ subroutine init_enc_status(p, g, s, sx)
   if (s%sed_active) then
     allocate(sx%hs1(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     sx%hs1(:,:) = s%hs(:,:)
+  end if
+  ! 浮遊砂の二次流の輸送の速度(opt%sedsec は m_geomorph の init_suspend が設定済み。§182)
+  if (opt%sedsec) then
+    allocate(sx%sqx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    allocate(sx%sqy(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   end if
   ! 粒径階ごとの土砂柱の書き込みバッファ(混合粒径と土石流の併用。s%hsk は m_geomorph_init が確保済み。
   ! hs1 と同じ理由で正準状態の複製で初期化。§139)
@@ -2275,6 +2363,8 @@ subroutine del_enc_status(sx)
   if (allocated(sx%cq1)) deallocate(sx%cq1)
   if (allocated(sx%hd1)) deallocate(sx%hd1)
   if (allocated(sx%hbd1)) deallocate(sx%hbd1)
+  if (allocated(sx%sqx)) deallocate(sx%sqx)
+  if (allocated(sx%sqy)) deallocate(sx%sqy)
   if (allocated(sx%gzx)) deallocate(sx%gzx)
   if (allocated(sx%gzy)) deallocate(sx%gzy)
   if (allocated(sx%ghx)) deallocate(sx%ghx)
@@ -2942,6 +3032,9 @@ subroutine calc_kth_momentum(p, g, s, sx, i, j, k, have_exflux, have_runge, have
   logical :: wall                 ! 堤防壁エッジ(bank_wall が上書きする)
   integer :: pwk                  ! 水田の区画の畦畔・落水口のエッジの種類(pwall_kind。0 = なし)
   real :: pwz                     ! その天端標高
+  integer :: iw, jw               ! 乾いた床へ進む前縁のエッジの、濡れた側のセル(f_front_velocity = 1)
+  real :: sgw                     ! その向き(1: 中心セルが濡れた側、−1: 近傍セルが濡れた側)
+  real :: wf                      ! 濡れた側のセルの流速の、辺の向きへの射影
 
   ! この文はこの場所になければならない
   have_exflux = .false.
@@ -2985,6 +3078,35 @@ subroutine calc_kth_momentum(p, g, s, sx, i, j, k, have_exflux, have_runge, have
     tae = adv_edge(s, sx, i, j, k, in, jn, ie, je)
     if (chn%adv_drop_rw) then
       if (g%rw(i,j) > 0 .or. g%rw(in,jn) > 0) tae = 0
+    end if
+    ! 乾いた床へ進む前縁のエッジ(片側のセルだけ dd 未満。f_front_velocity = 1。§194): 前ステップのエッジ流速と
+    !   移流項の代わりに、濡れた側のセルの流速(時刻 n。ステップの頭に幅 2 で交換済み)を辺の向きへ射影した値 wf
+    !   から始め、圧力・摩擦などの項だけで更新する。運動量保存形の移流は、前縁のエッジの検査体積へ入る流束の
+    !   一部を、それ自身が前縁にある連結から取るので、斜めのエッジは前縁で軸のエッジの半分ほどしか加速しない
+    !   (§194.1)。濡れた側のセルの流速は、前縁へ運ばれてくる水の速さの近似(ENCflow 独自の簡略化)。
+    !   置き換えるのは、濡れた側のセルの水が乾いた所へ進んでいるときだけ: (a) wf が乾いた側へ向かい、(b) 前
+    !   ステップのエッジ流速がそれより遅く、(c) 濡れた側のセルの流れが向かう先の隣が乾いた計算セル。(a)(b) が
+    !   ないと、常に空の水位規定セルへの流出を毎ステップ池の端のセルの流速に戻して絞り(§194.7)、(c) がないと、
+    !   河道に沿う流れの岸へ向かう斜めのエッジへの射影が、水位より高い乾いた岸へ水を乗せる(§194.8・§194.9)
+    if (opt%f_front_velocity > 0) then
+      if ((s%h(i,j) < p%dd) .neqv. (s%h(in,jn) < p%dd)) then
+        if (s%h(i,j) >= p%dd) then
+          sgw = 1.0                ! 濡れた側が中心セル(辺の正の向きが乾いた側)
+          iw = i
+          jw = j
+        else
+          sgw = -1.0
+          iw = in
+          jw = jn
+        end if
+        wf = s%u(iw,jw) * geo%n8x(k) + s%v(iw,jw) * geo%n8y(k)
+        if (sgw * wf > 0 .and. sgw * uve < sgw * wf) then
+          if (flow_target_dry(p, g, s, iw, jw)) then
+            uve = wf
+            tae = 0
+          end if
+        end if
+      end if
     end if
   else
     tae = 0
@@ -3317,6 +3439,38 @@ pure function gv_edge(s, i, j, in, jn) result(r)
   if (in >= lbound(s%gv, 1) .and. in <= ubound(s%gv, 1) .and. jn >= lbound(s%gv, 2) .and. jn <= ubound(s%gv, 2)) &
     gn = s%gv(in,jn)
   r = 2.0 * gc * gn / (gc + gn)
+end function
+
+
+!----------------------------------------------------------------------
+! 乾いた床へ進む前縁のエッジの、濡れた側のセル (iw, jw) の流れが向かう先の隣が、乾いた計算セル(x > 0 で水深 dd
+! 未満)か(f_front_velocity = 1 の置き換えの条件 (c)。calc_kth_momentum。§194)
+!   向かう先は、8 方向のうちセルの流速と辺の単位ベクトルの内積が最大の向き(同じ値なら番号の小さい向き。流速が 0
+!   なら向き 1 で、このときは呼び手の条件 (a) が満たされないので使われない)。読むのは (iw, jw) の 8 近傍だけで、
+!   jw は j − 1..j なので行 j − 2..j + 1(h, u, v はステップの頭に幅 2 で交換済み、x は全域)。計算セルでない隣の
+!   水深は読まない
+!----------------------------------------------------------------------
+pure function flow_target_dry(p, g, s, iw, jw) result(dry)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: iw, jw   ! 濡れた側のセル
+  logical :: dry
+  integer :: kk, it, jt
+  real :: pr, prmax
+  prmax = -huge(1.0)
+  it = iw
+  jt = jw
+  do kk = 1, 8
+    pr = s%u(iw,jw) * geo%n8x(kk) + s%v(iw,jw) * geo%n8y(kk)
+    if (pr > prmax) then
+      prmax = pr
+      it = iw + din(kk)
+      jt = jw + djn(kk)
+    end if
+  end do
+  dry = .false.
+  if (g%x(it,jt) > 0) dry = s%h(it,jt) < p%dd
 end function
 
 
@@ -3810,6 +3964,13 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     !   フラックスの式の項を流速で書いたときだけ)。2026-11-12 までここに hhe を掛けて
     !   いて、次元が合わなかった(developer.md §107)
     tfe = tfe - p%kk * p%cd / bbe * (1 - gve) * vve / 2
+
+    ! 樹木・樹林の抵抗(fn_vegdrag1〜3。§188)
+    !   辺の両側のセルの係数 R (1/m) を、摩擦と同じ辺の水深 hhe と辺の Manning の n で計算して
+    !   平均し、半陰の抗力 R_e·|V| を足す。家屋の抗力と同じく gv を掛けない(単位面積あたりの
+    !   力を ρh で割った項)。無効のときは配列がなく、この判定だけが増える
+    if (g%nveg > 0) tfe = tfe - 0.5 * (vegdrag_coef(g, i, j, hhe, rne, ge) &
+                                       + vegdrag_coef(g, in, jn, hhe, rne, ge)) * vve
 
     ! 集積流木の抵抗(fn_dwtrap と f_dwjam = 1。§50.7)
     !   集積を多孔質の障害物として、半陰の抗力 κ0·min(w_e/h_f, φ)·|V| を足す。
@@ -5082,8 +5243,8 @@ end function
 !   優先: 堤防有効かつ天端が有効なセルは D = zbank − 河床(σ の満杯
 !   遷移点と堰天端が入力から整合する)。なければ掘り込み深さ分布 g%drw。
 !   河道セル(rw>0)のみ。ため池(rscap>0)とダム捕捉帯は hrs 系の
-!   機構と競合するため σ 非適用(D=0)。河床は init 時点の s%z で
-!   固定(geomorph による河床変動後も D は不変=既知の妥協)
+!   機構と競合するため σ 非適用(D=0)。天端 screst を記録して init 時点の
+!   河床 s%z との差で D を作り、河床変動後は m_swflow_enc_sdep_update が追従させる
 !----------------------------------------------------------------------
 subroutine build_sdep(g, b, s)
   type(t_geoinfo), intent(in) :: g

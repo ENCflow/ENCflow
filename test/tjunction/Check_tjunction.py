@@ -99,15 +99,15 @@ def group(pre, geom, lat):
     """1 つの組(6 構成)を検定する。合格なら True"""
     ok = True
     strict = lat >= 1                 # 項目 (5)(6) を判定するか
-    rule = "4 つの値の組み合わせ" if lat == 4 else "f_advection_lateral = %d" % lat
+    rule = "combination of four values" if lat == 4 else "f_advection_lateral = %d" % lat
     dl, width = spacing(geom)
     q3 = QTOT / width
     hn = (q3 * RN / S0 ** 0.5) ** 0.6                 # 合流の下流の等流水深
     res = {}
     worst = {"steady": 0.0, "mass": 0.0, "uni": 0.0, "gain": 9.9}
-    print("--- %s、%s(構成名 %s<流量比>_<岸>。合流の下流は単位幅 %.1f m2/s、等流水深 %.3f m) ---"
-          % ("格子の軸に沿う合流" if geom == "ax" else "45° 回した合流", rule, pre, q3, hn))
-    print("  構成(本川・支川 m3/s、岸)   J−1 の水深   理論: 損失なし / 運動量    位置 p    振れ幅    測線の流量")
+    print("--- %s, %s (configurations %s<discharge ratio>_<bank>; below the junction %.1f m2/s per unit width, normal depth %.3f m) ---"
+          % ("junction along the grid axes" if geom == "ax" else "junction rotated 45°", rule, pre, q3, hn))
+    print("  main, trib. m3/s; bank  J−1 depth   theory: no loss / momentum        p     range   transect discharge")
     for tag in TAGS:
         q1, q2 = CASES[tag]
         for bank in ("dry", "wet"):
@@ -124,8 +124,8 @@ def group(pre, geom, lat):
             worst["mass"] = max(worst["mass"], abs(qf / qin - 1.0))
             worst["uni"] = max(worst["uni"], abs(pr[12][0] / hn - 1.0))      # プローブ 13 = J+6
             worst["gain"] = min(worst["gain"], h[0] - he)
-            print("  %4.0f・%4.0f %s      %7.3f m      %7.3f / %7.3f m      %5.2f   %6.3f m   %8.2f m3/s"
-                  % (q1, q2, "乾いた岸" if bank == "dry" else "濡れた岸", h[0], he, hm, p, amp, qf))
+            print("  %4.0f, %4.0f %s      %7.3f m      %7.3f / %7.3f m      %5.2f   %6.3f m   %8.2f m3/s"
+                  % (q1, q2, "dry bank" if bank == "dry" else "wet bank", h[0], he, hm, p, amp, qf))
 
     def judge(label, good):
         nonlocal ok
@@ -137,25 +137,25 @@ def group(pre, geom, lat):
         if strict:
             judge(label, good)
         else:
-            print("  %s : 記録(判定しない。0 の限界)" % label)
+            print("  %s : recorded (not judged; the limit of 0)" % label)
 
-    judge("(1) 定常: 終わりの 10 分の水深の振れ幅の最大 %.3f m (< %.2f)" % (worst["steady"], TOL_STEADY[lat]), worst["steady"] < TOL_STEADY[lat])
-    judge("(2) 質量: 測線の流量と与えた流量の和の相対差の最大 %.1e (< %.0e)" % (worst["mass"], TOL_MASS[lat]), worst["mass"] < TOL_MASS[lat])
-    judge("(3) 合流の 6 セル下流の水深の、等流水深からの相対差の最大 %.1e (< %.0e)" % (worst["uni"], TOL_UNI), worst["uni"] < TOL_UNI)
-    judge("(4) 合流でエネルギーが増えない: J−1 の水深 − 損失なしの理論 の最小 %+.3f m (> −%.2f)" % (worst["gain"], TOL_GAIN),
+    judge("(1) steady: max range of the depth over the last 10 min %.3f m (< %.2f)" % (worst["steady"], TOL_STEADY[lat]), worst["steady"] < TOL_STEADY[lat])
+    judge("(2) mass: max relative difference between the transect discharge and the sum of the given discharges %.1e (< %.0e)" % (worst["mass"], TOL_MASS[lat]), worst["mass"] < TOL_MASS[lat])
+    judge("(3) max relative difference of the depth 6 cells below the junction from the normal depth %.1e (< %.0e)" % (worst["uni"], TOL_UNI), worst["uni"] < TOL_UNI)
+    judge("(4) no energy gain at the junction: min of J−1 depth − no-loss theory %+.3f m (> −%.2f)" % (worst["gain"], TOL_GAIN),
           worst["gain"] > -TOL_GAIN)
     pd = [res[(t, "dry")][3] for t in TAGS]
     pw = [res[(t, "wet")][3] for t in TAGS]
     dm_d = [res[(t, "dry")][0] - res[(t, "dry")][1] for t in TAGS]
     dm_w = [res[(t, "wet")][0] - res[(t, "wet")][1] for t in TAGS]
     dwd = [res[(t, "wet")][0] - res[(t, "dry")][0] for t in TAGS]
-    note("(5) 濡れた岸 − 乾いた岸 の J−1 の水深の差 %+.3f・%+.3f・%+.3f m (絶対値 < %.2f)" % (dwd[0], dwd[1], dwd[2], TOL_WD),
+    note("(5) J−1 depth with wet banks − with dry banks %+.3f, %+.3f, %+.3f m (absolute value < %.2f)" % (dwd[0], dwd[1], dwd[2], TOL_WD),
          max(abs(v) for v in dwd) < TOL_WD)
     lo, hi = (P_BAND4 if lat == 4 else P_BAND)[geom]
-    note("(6) 位置 p(0 = 損失なし、1 = 運動量の理論。本川が主・同じ・支川が主)が %.2f〜%.2f" % (lo, hi),
+    note("(6) position p (0 = no loss, 1 = momentum theory; main dominant, equal, tributary dominant) within %.2f to %.2f" % (lo, hi),
          all(lo <= v <= hi for v in pd + pw))
-    print("        乾いた岸 p = %.2f・%.2f・%.2f(運動量の理論との差 %+.2f・%+.2f・%+.2f m)" % (pd[0], pd[1], pd[2], dm_d[0], dm_d[1], dm_d[2]))
-    print("        濡れた岸 p = %.2f・%.2f・%.2f(運動量の理論との差 %+.2f・%+.2f・%+.2f m)" % (pw[0], pw[1], pw[2], dm_w[0], dm_w[1], dm_w[2]))
+    print("        dry banks p = %.2f, %.2f, %.2f (difference from the momentum theory %+.2f, %+.2f, %+.2f m)" % (pd[0], pd[1], pd[2], dm_d[0], dm_d[1], dm_d[2]))
+    print("        wet banks p = %.2f, %.2f, %.2f (difference from the momentum theory %+.2f, %+.2f, %+.2f m)" % (pw[0], pw[1], pw[2], dm_w[0], dm_w[1], dm_w[2]))
     return ok
 
 
@@ -163,7 +163,7 @@ def symmetry():
     """向きを変えた構成の、T_SYM の水深を、基本の向きの同じ時刻の水深と比べる"""
     ok = True
     t_sym = T_SYM / 60.0
-    print("--- 向きを変えた構成(f_advection_lateral = 1 と、4 つの値の組み合わせ。%.0f 分の、17 プローブの水深を基本の向きと比べる) ---" % t_sym)
+    print("--- configurations with changed orientation (f_advection_lateral = 1 and the combination of four values; depths of the 17 probes at %.0f min compared with the base orientation) ---" % t_sym)
     for base in SYM_BASE:
         ref = []
         for n in range(1, 18):
@@ -172,19 +172,19 @@ def symmetry():
         for ori in ORIS:
             cur = [series("result_%s_%s" % (base, ori), n)[-1] for n in range(1, 18)]
             if any(abs(t - t_sym) > 1.0e-6 for t, _ in cur):
-                print("  %s_%s: 最後の記録が %.0f 分でない" % (base, ori, t_sym))
+                print("  %s_%s: the last record is not at %.0f min" % (base, ori, t_sym))
                 ok = False
                 continue
             worst.append(max(abs(v - r) for (_, v), r in zip(cur, ref)))
         good = len(worst) == len(ORIS) and max(worst) < TOL_SYM
         ok = ok and good
-        print("  (7) %s: 東西・南北・両方を反転した構成との水深の差の最大 %s m (< %.0e) : %s"
-              % (base, "・".join("%.1e" % w for w in worst), TOL_SYM, "PASS" if good else "FAIL"))
+        print("  (7) %s: max depth difference from the configurations flipped east-west, north-south and both %s m (< %.0e) : %s"
+              % (base, ", ".join("%.1e" % w for w in worst), TOL_SYM, "PASS" if good else "FAIL"))
     return ok
 
 
 def main():
-    print("=== tjunction: 1 セル幅の T 字の合流(合流の下流 %.0f m3/s) ===" % QTOT)
+    print("=== tjunction: T-junction of one-cell-wide channels (%.0f m3/s below the junction) ===" % QTOT)
     ok = True
     for pre, geom, lat in GROUPS:
         ok = group(pre, geom, lat) and ok

@@ -218,7 +218,7 @@ def write_param(case):
         out.append(line)
     missing = set(rep) - done
     if missing:
-        sys.exit(f"param.txt に {sorted(missing)} の行がありません(ケース {case})")
+        sys.exit(f"param.txt has no line for {sorted(missing)} (case {case})")
     with open(f"param_{case}.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
 

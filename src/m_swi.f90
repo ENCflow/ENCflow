@@ -98,32 +98,35 @@ subroutine m_swi_init(si, p, g, s)
   ! モジュールとの重ね合わせを禁止する(定率遮断は定常スケーリングで
   ! 意図的な使用を許容)
   if (len_trim(p%fn_precip) == 0) then
-    call par_stop("list_swi: 土壌雨量指数には降水(fn_precip)が必要です")
+    call par_stop("list_swi: the soil water index requires precipitation (fn_precip)")
   end if
   if (len_trim(p%fn_gwflow) > 0 .or. len_trim(p%fn_evap) > 0 &
       .or. len_trim(p%fn_snow) > 0 .or. len_trim(p%fn_glacier) > 0 &
       .or. len_trim(p%fn_geomorph) > 0 .or. len_trim(p%fn_wq) > 0 &
       .or. len_trim(p%fn_salt) > 0 .or. len_trim(p%fn_meteo) > 0) then
-    call par_stop("list_swi: 土壌雨量指数は他のプロセスモジュールと併用できません" &
-                  // "(公式定義の入力は地上雨量そのもの。併用可は定率遮断のみ — §49)")
+    call par_stop("list_swi: the soil water index cannot be combined with other process modules " &
+                  // "(its official definition takes the ground rainfall itself as input; only fixed-rate " &
+                  // "interception may be combined, see developer.md sec.49)")
   end if
   if (len_trim(p%fn_intercept) > 0) then
     call list_intercept_read(p, iclist)
     if (iclist%f_icmodel == 2) then
-      call par_stop("list_swi: 貯留型遮断(f_icmodel=2)とは併用できません" &
-                    // "(雨量が非定常に減衰し指数の定義から乖離。定率遮断のみ可 — §49)")
+      call par_stop("list_swi: the soil water index cannot be combined with initial-loss interception " &
+                    // "(f_icmodel=2; the rainfall would decay unsteadily and depart from the index " &
+                    // "definition; only fixed-rate interception may be combined, see developer.md sec.49)")
     end if
   end if
 
   ! --- 時間刻み・解像度(§49) ---
   if (p%dt > 600.0) then
-    call par_stop("list_swi: 土壌雨量指数は dt <= 600 s(気象庁の計算間隔 10 分)" &
-                  // "で計算してください")
+    call par_stop("list_swi: the soil water index requires dt <= 600 s (the JMA computation " &
+                  // "interval of 10 minutes)")
   end if
-  if (abs(g%dx - 1000.0) > 0.5 .or. abs(g%dy - 1000.0) > 0.5) then
-    call par_warn("swi: dx,dy が 1km ではありません(指数はセル面積に依存しない" &
-                  // "ため計算は有効ですが、気象庁の 1km プロダクトと同条件では" &
-                  // "ありません — §49)")
+  ! 格子幅だけによる判定(全ランク同一)なので、表示は rank0 だけ(par_warn はランクごとに表示する)
+  if ((abs(g%dx - 1000.0) > 0.5 .or. abs(g%dy - 1000.0) > 0.5) .and. is_root) then
+    call par_warn("swi: dx and dy are not 1 km (the index does not depend on the cell area, so the " &
+                  // "computation is valid, but the conditions differ from the JMA 1 km product; " &
+                  // "see developer.md sec.49)")
   end if
 
   if (any(list%swi0 < 0.0)) call par_stop("list_swi: swi0 must be >= 0")

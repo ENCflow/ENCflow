@@ -47,6 +47,16 @@ than the channel (20 m).
   width the rise is 5 to 7 min late and the depth 0.7 to 0.8 times the theory; with it the delay is 1 to
   2 min and the depth 1.03 to 1.05 times).
 
+**Contents**
+
+- [Set-up](#set-up)
+- [Theory (kinematic wave)](#theory-kinematic-wave)
+- [Running](#running)
+- [Results](#results)
+- [Addendum: the sub-grid channel width on a grid coarser than the channel (40 m)](#addendum-the-sub-grid-channel-width-on-a-grid-coarser-than-the-channel-40-m)
+- [What it cannot do and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
+- [Related](#related)
+
 ## Set-up
 
 ![Set-up](figs/setup.png)

@@ -86,9 +86,9 @@ program test_setgv
   print '(a,i0,a)', "(2) derived fields : ", nfail, " failure(s) so far (0 = PASS)"
 
   if (nfail == 0) then
-    print '(a)', "== gvchange 検定: PASS =="
+    print '(a)', "== gvchange test: PASS =="
   else
-    print '(a,i0,a)', "== gvchange 検定: FAIL (", nfail, " checks) =="
+    print '(a,i0,a)', "== gvchange test: FAIL (", nfail, " checks) =="
     error stop 1
   end if
 

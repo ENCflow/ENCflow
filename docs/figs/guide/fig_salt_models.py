@@ -12,9 +12,11 @@
   salt_limits   実際の現象とモデルの違い
   salt_uses     用途と設定の組み合わせ(salt.md)
   salt_ledger   塩水の台帳 salt.csv(salt.md)
+  salt_sill     止水壁の 2 つの型と、f_salt_sill = 1・0 の終わりの状態(salt.md。test/gwsill の値)
+  salt_tide     沿岸帯水層の潮汐応答(振幅の減衰と位相の遅れ。Jacob・Ferris の解)
 """
 from matplotlib.patches import Polygon, Rectangle, FancyBboxPatch
-from _terms import canvas, export, text, line, arrow, INK, MUTED, RULE, BLUE, ORANGE, GREEN
+from _terms import canvas, export, text, line, arrow, plot_axes, INK, MUTED, RULE, BLUE, ORANGE, GREEN
 from _schematic import block
 
 W = 1500
@@ -80,7 +82,7 @@ T = {
         'gw_n1': '同じ状態で評価',
         'gw_n1_t': '塩水 zone の水頭は、層 1 の側方流の直前の状態(写し)で評価する。合計と食い違うと、湧出面で塩水が消える',
         'gw_n2': '出る水の組成は上流側のセルの組成',
-        'gw_n2_t': '合計と塩水が同じ向きなら、全層塩水のセルからは塩水だけが出る。淡水レンズがわずかに薄く出る 1 次の誤差の元',
+        'gw_n2_t': '合計と塩水が同じ向きなら、全層塩水のセルからは塩水だけが出る。淡水の通水厚をやや大きく見積もり、淡水レンズの放流ポテンシャルの勾配を緩やかに出す 1 次の誤差の元',
         'gw_foot': 'K: 側方の透水係数(gw_ksh_mmh)、b: 飽和帯の厚さ、b_f・b_s: 淡水・塩水の厚さ。河床交換能と斜めの通過幅も合計と同じに使う。',
         # 5. sea boundary
         'sb_title': '地下の海側境界: 塩水は双方向、淡水は海へ出るだけ',
@@ -135,7 +137,7 @@ T = {
         'li_c': '層の混合', 'li_c_r': '河口では層の境界で混ざって汽水ができる',
         'li_c_m': '淡水と塩水の 2 層は混ざらない',
         'li_d': '格子による誤差', 'li_d_r': '円の島の淡水レンズ(厳密解)',
-        'li_d_m': '勾配の誤差は、半径 11 セルで −2.8 %、5.5 セルで −5.8 %。レンズがわずかに薄い',
+        'li_d_m': '勾配は半径 11 セルで 2.75 %、5.5 セルで 5.76 % 緩やか。中央の水位は 1.1 % 高い(実効の海岸が沖に出る)',
         'li_real': '実際', 'li_model': 'モデル',
         'li_foot': 'ほかに: 海水の粘性(淡水の約 1.075 倍)と蒸発による塩の濃縮は表さない(濃度は水質の章で追う)。',
         # 10. uses
@@ -145,8 +147,8 @@ T = {
         'us_b': '河口の塩水くさび', 'us_b_k': 'f_salt_surf = 1、f_salt_gw = 0\n+ 潮位 fn_tide、河川の流入。salt_ni・salt_alpha で校正',
         'us_c': '遡上・浸水した海水の行き先', 'us_c_k': 'f_salt_surf = 1\n地下へも入るなら f_salt_gw = 1\n排水機場で汲むなら\nf_salt_struct = 1',
         'us_d': '河床・地表からの地盤の塩水化', 'us_d_k': 'f_salt_surf = 1、f_salt_gw = 1\nf_salt_exch = 1(幅を見るなら 2 も)',
-        'us_ex_a': '例題 freshlens_island・検定 freshlens', 'us_ex_b': '検定 salt(模式実験 A)',
-        'us_ex_c': '例題 coastal_salinity_recovery', 'us_ex_d': '例題 estuary_barrage',
+        'us_ex_a': '例題 freshlens_island・検定 freshlens', 'us_ex_b': '例題 estuary_barrage(位置の検定はない)',
+        'us_ex_c': '例題 coastal_salinity_recovery', 'us_ex_d': '例題 estuary_barrage・検定 salt',
         'us_foot': '海域マスク fn_sw と潮位 fn_tide は、どの用途でも海を塩水の境界にするのに使う。',
         # 11. ledger
         'lg_title': '塩水の台帳 salt.csv: 地表と地下の塩水の体積と、出入りの累積',
@@ -157,6 +159,38 @@ T = {
         'lg_eq1': '地表 = 初期 + in_sea − out_sea + in_edge − out_edge − out_stage − infil + seep − out_struct − lost_surf',
         'lg_eq2': '地下 = 初期 + infil − seep + gvadj + in_sea_gw − out_sea_gw − out_pump − lost_gw',
         'lg_foot': '累積は再開すると 0 から始まる。gvadj_m3 は地表と地下の受け渡しの換算の差(丸めの範囲で 0)。',
+        # 12. sill (salt.md)
+        'si_title': '止水壁と帯水層の底の段(f_salt_sill): 壁は、帯水層の底を天端まで上げたセルで表す',
+        'si_sub': '壁のセルの土層厚 fn_sd を「地表 − 天端」にする。天端より下は水を通さず、天端より上の水は壁を越える',
+        'si_a': '(a) 塩水浸入阻止型',
+        'si_a_t': '天端を塩水くさびより上(海面の近く)に置き、帯水層の下部の塩水を止めて、上の淡水は越流させる。壁を造る前から天端より下にあった塩水は、内陸側に残る',
+        'si_b': '(b) 貯留型',
+        'si_b_t': '天端を地表の近くに置き、内陸側の地下水位を天端まで上げてためる',
+        'si_sea': '海', 'si_wall': '止水壁', 'si_crest': '天端', 'si_fresh': '淡水', 'si_salt': '塩水',
+        'si_left': '残った塩水', 'si_store': 'ためた淡水',
+        'si_c': '(c) f_salt_sill = 1: 天端より下の塩水は壁を越えない',
+        'si_d': '(d) f_salt_sill = 0(既定): 両側の Φs がそろうまで越える',
+        'si_x': '海岸からの距離 (m)', 'si_y': '標高 (m)',
+        'si_c_lab': '天端 +0.001 m で止まる', 'si_d_lab': '天端より 0.93 m 下',
+        'si_c1': '壁の隣の塩水の上面は、天端 +0.001 m(乾燥判定の厚さ)で止まる',
+        'si_c2': '内陸の塩水は Φs = η + εζ が一様で静止する。上面は壁に近いほど高い(淡水の水頭の差の 40 倍)',
+        'si_c3': '壁の隣の地下水位は +0.119 m。内陸に残った塩水は初めの 88.3 %',
+        'si_d1': '壁の隣の塩水の上面は、天端より 0.93 m 下まで下がる',
+        'si_d2': '壁へ入る水は内陸のセルの組成のままなので天端より下の塩水も越え、両側の Φs がそろうと止まる',
+        'si_d3': '壁の隣の地下水位は +0.140 m(浮力の項の違い)。内陸に残った塩水は初めの 85.3 %',
+        'si_lg_fresh': '淡水', 'si_lg_salt': '塩水', 'si_lg_wall': '止水壁(底を上げたセル)',
+        'si_lg_eta': '地下水位 η', 'si_lg_zeta': '塩水の上面 ζ', 'si_lg_init': '初めの塩水の上面(海面)',
+        'si_foot': '(c)(d) は test/gwsill の 1.5 年後の真ん中の列(Δx = 20 m、帯水層の底 −20 m・天端 −1 m、K = 1×10⁻² m/s、涵養 2000 mm/年、潮位 0 m)。縦は誇張し、帯水層の底は図の外。(a)(b) は模式図。',
+        # 13. tide (salt_models.md)
+        'td_title': '沿岸帯水層の潮汐応答: 振幅は内陸へ指数で減り、位相は距離に比例して遅れる',
+        'td_sub': '一様な半無限の帯水層、鉛直な海岸、潮位 A sin ωt。地下水位は η = A exp(−kx) sin(ωt − kx)、k = √(ω / 2D)、D = T / S(Jacob 1950・Ferris 1951)',
+        'td_a': '(a) 1 周期の 8 つの時刻の地下水位', 'td_b': '(b) 振幅の比', 'td_c': '(c) 位相の遅れ',
+        'td_x': 'kx(海岸からの距離 × k)', 'td_ya': '地下水位 / 潮位の振幅 A', 'td_yb': '振幅 / A', 'td_yc': '位相の遅れ (rad)',
+        'td_env': '包絡線 ±A exp(−kx)', 'td_hl': 'ωt = π/2(海岸が満潮)',
+        'td_half': 'kx = 0.69 で半分', 'td_rad': '1 rad = 周期 / 2π',
+        'td_n1': '振幅の対数と位相の遅れは、どちらも距離に比例し、傾きはどちらも k。観測井の振幅の比と時間の遅れから D を逆算できる(潮汐法)',
+        'td_n2': '試算: D = 1 m²/s、M2 分潮(周期 12.42 時間)では 1/k = 119 m。振幅は 83 m 進むごとに半分になり、119 m 進むごとに 1.98 時間遅れる',
+        'td_foot': '前提: 帯水層は一様で底は水平、振幅は飽和厚に比べて小さい(線形化)、海は鉛直な海岸の規定水頭。振幅が大きいと内陸の平均水位が上がり、砂浜の勾配や引き潮の浸出面があると応答が変わる。',
     },
     'en': {
         'gh_title': 'Ghyben–Herzberg relation: the interface lies about 40 times deeper than the fresh head is high',
@@ -210,7 +244,7 @@ T = {
         'gw_n1': 'Evaluated on the same state',
         'gw_n1_t': 'The heads of the salt zone use the state just before the lateral flow of layer 1 (a copy). If they disagreed with the total, salt water would vanish at seepage faces.',
         'gw_n2': 'Water leaving a cell has the composition of the upwind cell',
-        'gw_n2_t': 'When the total and the salt flow the same way, a cell that is entirely salt releases only salt water. This is the source of a first-order error that makes freshwater lenses slightly thin.',
+        'gw_n2_t': 'When the total and the salt flow the same way, a cell that is entirely salt releases only salt water. This is the source of a first-order error that slightly overestimates the passing thickness of fresh water and makes the gradient of the discharge potential of freshwater lenses gentler.',
         'gw_foot': 'K: lateral hydraulic conductivity (gw_ksh_mmh), b: saturated thickness, b_f and b_s: fresh and salt thicknesses. The river-bed exchange capacity and diagonal passage widths are the same as for the total.',
         'sb_title': 'Subsurface sea boundary: salt water both ways, fresh water only out to the sea',
         'sb_sub': 'Cells of the sea mask (entirely salt, level = tide) are the prescribed head for the landward aquifer.',
@@ -260,7 +294,7 @@ T = {
         'li_c': 'Mixing of the layers', 'li_c_r': 'at an estuary the layers mix at the interface into brackish water',
         'li_c_m': 'the fresh and salt layers never mix',
         'li_d': 'Error from the grid', 'li_d_r': 'freshwater lens of a circular island (exact solution)',
-        'li_d_m': 'gradient error −2.8 % with 11 cells per radius and −5.8 % with 5.5, so the lens is slightly thin',
+        'li_d_m': 'gradient 2.75 % gentler at 11 cells per radius, 5.76 % at 5.5; centre 1.1 % higher (effective coast offshore)',
         'li_real': 'reality', 'li_model': 'model',
         'li_foot': 'Also not represented: the viscosity of seawater (about 1.075 times that of fresh water) and concentration of salt by evaporation (follow concentrations in the chapter on water quality).',
         'us_title': 'Uses and combinations of settings',
@@ -269,8 +303,8 @@ T = {
         'us_b': 'Salt wedge in an estuary', 'us_b_k': 'f_salt_surf = 1, f_salt_gw = 0\n+ tide fn_tide, river inflow; calibrate salt_ni, salt_alpha',
         'us_c': 'Where run-up or flood seawater goes', 'us_c_k': 'f_salt_surf = 1\nf_salt_gw = 1 if it also\nenters the ground\nf_salt_struct = 1 if pumping\nstations drain it',
         'us_d': 'Ground salinized from beds and flooded land', 'us_d_k': 'f_salt_surf = 1, f_salt_gw = 1\nf_salt_exch = 1 (also 2 for the range)',
-        'us_ex_a': 'example freshlens_island, test freshlens', 'us_ex_b': 'test salt (experiment A)',
-        'us_ex_c': 'example coastal_salinity_recovery', 'us_ex_d': 'example estuary_barrage',
+        'us_ex_a': 'example freshlens_island, test freshlens', 'us_ex_b': 'example estuary_barrage (no check of the position)',
+        'us_ex_c': 'example coastal_salinity_recovery', 'us_ex_d': 'example estuary_barrage, test salt',
         'us_foot': 'The sea mask fn_sw and the tide fn_tide make the sea a salt-water boundary in every use.',
         'lg_title': 'Salt ledger salt.csv: volumes of surface and subsurface salt water and cumulative exchanges',
         'lg_sub': 'One row every dt_recrd, in m³. Sea cells are not counted.',
@@ -280,6 +314,38 @@ T = {
         'lg_eq1': 'surface = initial + in_sea − out_sea + in_edge − out_edge − out_stage − infil + seep − out_struct − lost_surf',
         'lg_eq2': 'subsurface = initial + infil − seep + gvadj + in_sea_gw − out_sea_gw − out_pump − lost_gw',
         'lg_foot': 'The cumulative columns restart from 0 on a restart. gvadj_m3 is the conversion difference of surface–subsurface transfers (0 within rounding).',
+        # 12. sill (salt.md)
+        'si_title': 'Cutoff walls (f_salt_sill): a wall is a cell whose aquifer base is raised to the crest',
+        'si_sub': 'Set the soil depth fn_sd of the wall cells to "ground − crest". No water passes below the crest; water above the crest crosses the wall.',
+        'si_a': '(a) Seawater-intrusion barrier',
+        'si_a_t': 'The crest is above the salt wedge (near sea level): the wall stops salt water in the lower aquifer and lets the fresh water above overflow. Salt water already below the crest stays landward.',
+        'si_b': '(b) Storage dam',
+        'si_b_t': 'The crest is near the ground surface: the landward water table rises to the crest and the water is stored.',
+        'si_sea': 'sea', 'si_wall': 'cutoff wall', 'si_crest': 'crest', 'si_fresh': 'fresh', 'si_salt': 'salt',
+        'si_left': 'remaining salt water', 'si_store': 'stored fresh water',
+        'si_c': '(c) f_salt_sill = 1: salt below the crest stays',
+        'si_d': '(d) f_salt_sill = 0 (default): it crosses until Φs is equal',
+        'si_x': 'distance from the coast (m)', 'si_y': 'elevation (m)',
+        'si_c_lab': 'stops at crest +0.001 m', 'si_d_lab': '0.93 m below the crest',
+        'si_c1': 'The salt top next to the wall stops at crest +0.001 m (the dry threshold).',
+        'si_c2': 'Landward salt water rests with a uniform Φs = η + εζ; its top is higher nearer the wall (40 times the difference in fresh-water head).',
+        'si_c3': 'Water table by the wall +0.119 m; 88.3 % of the initial landward salt remains.',
+        'si_d1': 'The salt top next to the wall falls to 0.93 m below the crest.',
+        'si_d2': 'Water entering the wall keeps the composition of the landward cell, so salt below the crest also crosses until Φs is equal on both sides.',
+        'si_d3': 'Water table by the wall +0.140 m (the buoyancy term differs); 85.3 % of the initial landward salt remains.',
+        'si_lg_fresh': 'fresh water', 'si_lg_salt': 'salt water', 'si_lg_wall': 'cutoff wall (raised base)',
+        'si_lg_eta': 'water table η', 'si_lg_zeta': 'top of salt water ζ', 'si_lg_init': 'initial top of salt water (sea level)',
+        'si_foot': '(c)(d): the middle column of test/gwsill after 1.5 years (Δx = 20 m, aquifer base −20 m, crest −1 m, K = 1×10⁻² m/s, recharge 2000 mm/yr, tide 0 m). Vertical scale exaggerated; the aquifer base is below the frame. (a)(b) are schematic.',
+        # 13. tide (salt_models.md)
+        'td_title': 'Tidal response of a coastal aquifer: the amplitude decays and the phase lags with distance',
+        'td_sub': 'Uniform semi-infinite aquifer, vertical coast, tide A sin ωt: η = A exp(−kx) sin(ωt − kx), k = √(ω / 2D), D = T / S (Jacob 1950, Ferris 1951)',
+        'td_a': '(a) Water table at 8 times in a cycle', 'td_b': '(b) Amplitude ratio', 'td_c': '(c) Phase lag',
+        'td_x': 'kx (distance from the coast × k)', 'td_ya': 'water table / tidal amplitude A', 'td_yb': 'amplitude / A', 'td_yc': 'phase lag (rad)',
+        'td_env': 'envelope ±A exp(−kx)', 'td_hl': 'ωt = π/2 (high tide at the coast)',
+        'td_half': 'half at kx = 0.69', 'td_rad': '1 rad = period / 2π',
+        'td_n1': 'The logarithm of the amplitude and the phase lag are both proportional to distance, with the same slope k. D can be back-calculated from the amplitude ratio and the time lag at an observation well (the tidal method).',
+        'td_n2': 'Estimate: with D = 1 m²/s and the M2 tide (period 12.42 h), 1/k = 119 m. The amplitude halves every 83 m and the tide arrives 1.98 h later every 119 m.',
+        'td_foot': 'Assumptions: a uniform aquifer with a horizontal base, an amplitude small against the saturated thickness (linearised), and the sea as a prescribed head at a vertical coast. A large amplitude raises the mean water table inland, and a sloping beach or a seepage face at low tide changes the response.',
     },
 }
 
@@ -800,7 +866,7 @@ def build_limits(lang):
     cw = bw / ncell
     for k in range(ncell):
         xc = mx + (k + 0.5) * cw
-        dd = 0.95 * 110 * np.sqrt(max(0.0, 1 - ((xc - (mx + bw / 2)) / Rr) ** 2))
+        dd = 110 * np.sqrt(max(0.0, 1 - ((xc - (mx + bw / 2)) / Rr) ** 2))
         box(ax, mx + k * cw, by + 20, cw, dd, FRESH, z=3)
         line(ax, [(mx + k * cw, by + 20 + dd), (mx + (k + 1) * cw, by + 20 + dd)], SALT_D, 1.6, z=4)
     xs2 = np.linspace(mx, mx + bw, 121)
@@ -825,7 +891,7 @@ def build_uses(lang):
         rbox(ax, x, y, pw, ph)
         text(ax, x + 20, y + 14, t['us_' + k], 11.5, weight='bold')
         block(ax, x + 360, y + 60, t['us_%s_k' % k], 310, size=9.3)
-        block(ax, x + 360, y + ph - 46, t['us_ex_' + k], 315, size=9, color=GREEN)
+        block(ax, x + 360, y + ph - 70, t['us_ex_' + k], 315, size=9, color=GREEN)
     # (a) island lens
     x, y = pos[0]
     bx, by, bw, bh = x + 25, y + 70, 310, 240
@@ -915,10 +981,227 @@ def build_ledger(lang):
     return fig
 
 
+# ---------------------------------------------------------------- 12. sill (salt.md)
+# (c)(d) の値: test/gwsill の 1.5 年後(最後の出力)の真ん中の列の陸の 16 セル(海岸に近い順。test/gwsill/Fig.py の
+# profile と同じ値)。検定の設定か結果が変わったら、test/gwsill で ./Run.sh の後に profile で読み直して書き換える。
+SILL_XC = [10.0 + 20.0 * k for k in range(16)]      # 海岸(海と陸の境)からのセルの中心 (m)
+SILL_WALL = 5                                        # 止水壁のセル(帯水層の底 = 天端)
+SILL_CREST = -1.0
+SILL = {   # (地下水位 η, 塩水の上面 ζ) (m)
+    'sill': ([0.0465, 0.0619, 0.0738, 0.0834, 0.0915, 0.1165, 0.1189, 0.1325,
+              0.1423, 0.1497, 0.1555, 0.1601, 0.1635, 0.1660, 0.1676, 0.1684],
+             [-1.8654, -2.4835, -2.9556, -3.3415, -3.6660, -0.9990, -0.9990, -1.5439,
+              -1.9348, -2.2330, -2.4653, -2.6460, -2.7837, -2.8835, -2.9486, -2.9808]),
+    'nosill': ([0.0465, 0.0619, 0.0737, 0.0834, 0.0915, 0.1164, 0.1397, 0.1490,
+                0.1564, 0.1623, 0.1671, 0.1709, 0.1738, 0.1759, 0.1773, 0.1780],
+               [-1.8663, -2.4834, -2.9546, -3.3401, -3.6642, -0.9990, -1.9283, -2.3009,
+                -2.5958, -2.8328, -3.0235, -3.1750, -3.2921, -3.3777, -3.4338, -3.4617]),
+}
+
+
+def sill_schematic(ax, x, y, t, kind):
+    """(a)(b) の断面の模式(海が左)。kind: 'block'(塩水浸入阻止型)か 'store'(貯留型)。"""
+    import numpy as np
+    x0, x1 = x + 24, x + 666
+    bot, ys = y + 236, y + 122            # 帯水層の底・海面
+    xc = x0 + 140                         # 海岸
+    xw0, xw1 = x0 + 300, x0 + 324         # 止水壁
+    def ground(xx):
+        return ys - 6 - (np.asarray(xx) - xc) / (x1 - xc) * 56
+    xs = np.linspace(xc, x1, 241)
+    sea_side = xs[xs <= xw0]
+    land_side = xs[xs >= xw1]
+    fs = (sea_side - xc) / (xw0 - xc)
+    fl = (land_side - xw1) / (x1 - xw1)
+    if kind == 'block':
+        crest = ys + 34
+        eta_s = ys - 2 - 6 * fs
+        zeta_s = ys + 16 + (crest + 44 - ys - 16) * fs ** 0.8
+        eta_l = ys - 10 - 12 * fl
+        zeta_l = crest + 4 + (bot - 34 - crest - 4) * fl ** 0.55
+    else:
+        crest = float(ground(xw0)) + 8
+        eta_s = ys - 2 - 4 * fs
+        zeta_s = ys + 16 + (bot - 6 - ys - 16) * fs ** 0.9
+        eta_l = crest - 4 - 4 * fl
+        zeta_l = np.full_like(land_side, bot)
+    # 地盤(不飽和の土層)・海
+    poly(ax, [(xc, ys - 6)] + list(zip(xs, ground(xs))) + [(x1, bot), (xc, bot)], SOIL_U, z=1)
+    box(ax, x0, ys, xc - x0, bot - ys, SALT, z=2)
+    line(ax, [(x0, ys), (xc, ys)], BLUE, 1.4, z=5)
+    # 帯水層の水: 淡水(η〜ζ)と塩水(ζ〜底)
+    for xx, eta, zeta in ((sea_side, eta_s, zeta_s), (land_side, eta_l, zeta_l)):
+        poly(ax, list(zip(xx, eta)) + list(zip(xx[::-1], zeta[::-1])), FRESH, z=2)
+        poly(ax, list(zip(xx, zeta)) + [(xx[-1], bot), (xx[0], bot)], SALT, z=2)
+        line(ax, list(zip(xx, eta)), BLUE, 1.3, z=5)
+        if kind == 'block' or xx is sea_side:
+            line(ax, list(zip(xx, zeta)), SALT_D, 1.6, z=5)
+    # 天端の上を越える水(壁のセルの天端より上)
+    left = eta_s[-1] if kind == 'block' else crest - 3
+    poly(ax, [(xw0, left), (xw1, eta_l[0]), (xw1, crest), (xw0, crest)], FRESH, z=2)
+    line(ax, [(xw0, left), (xw1, eta_l[0])], BLUE, 1.3, z=5)
+    box(ax, xw0, crest, xw1 - xw0, bot - crest, ROCK, GLINE, 1.0, z=4)
+    line(ax, list(zip(xs, ground(xs))), GLINE, 1.3, z=6)
+    line(ax, [(x0, bot), (x1, bot)], MUTED, 1.0, z=6)
+    # 天端を越える淡水
+    if kind == 'block':
+        arrow(ax, [(xw1 + 84, ys + 16), (xw0 - 84, ys + 16)], BLUE, 2.0, size=10)
+    else:
+        arrow(ax, [(xw1 + 70, crest - 2), (xw0 - 4, crest - 2), (xw0 - 64, ys + 10)], BLUE, 2.0, size=10)
+    text(ax, (x0 + xc) / 2, ys + 40, t['si_sea'], 11, color='white', ha='center', weight='bold')
+    if kind == 'block':
+        text(ax, xw0 - 8, crest, t['si_crest'], 9.5, ha='right', va='center')
+    else:
+        text(ax, xw1 + 8, crest + 8, t['si_crest'], 9.5, va='top')
+    text(ax, xw1 + 8, bot - 8, t['si_wall'], 9.5, va='bottom', color='white' if kind == 'block' else INK)
+    text(ax, xc + 12, bot - 8, t['si_salt'], 9.5, va='bottom', color='white')
+    if kind == 'block':
+        text(ax, x1 - 10, bot - 8, t['si_left'], 9.5, ha='right', va='bottom', color='white')
+        text(ax, x1 - 10, ys + 6, t['si_fresh'], 9.5, ha='right', va='top', color=SALT_D)
+    else:
+        text(ax, x1 - 10, bot - 40, t['si_store'], 9.5, ha='right', va='bottom', color=SALT_D)
+
+
+def sill_plot(fig, x, y, t, case, w=580, h=250):
+    """(c)(d): test/gwsill の 1.5 年後の縦断(セルごとの段。海が左)。"""
+    eta, zeta = SILL[case]
+    a = plot_axes(fig, x, y, w, h)
+    ylo, yhi = -4.5, 0.6
+
+    def steps(ks, vals):
+        xs, ys_ = [], []
+        for k in ks:
+            xs += [SILL_XC[k] - 10.0, SILL_XC[k] + 10.0]
+            ys_ += [vals[k], vals[k]]
+        return xs, ys_
+
+    a.fill_between([-40.0, 0.0], ylo, 0.0, color=SALT, lw=0, zorder=1)
+    a.plot([-40.0, 0.0], [0.0, 0.0], color=BLUE, lw=1.4, zorder=4)
+    for k, xc in enumerate(SILL_XC):
+        xa, xb = xc - 10.0, xc + 10.0
+        if k == SILL_WALL:
+            a.fill_between([xa, xb], ylo, SILL_CREST, facecolor=ROCK, edgecolor=GLINE, lw=0.8, zorder=2)
+            a.fill_between([xa, xb], SILL_CREST, eta[k], color=FRESH, lw=0, zorder=1)
+            a.text(xc, (ylo + SILL_CREST) / 2, t['si_wall'], fontsize=9, rotation=90, ha='center',
+                   va='center', color=INK, zorder=6)
+        else:
+            a.fill_between([xa, xb], ylo, zeta[k], color=SALT, lw=0, zorder=1)
+            a.fill_between([xa, xb], zeta[k], eta[k], color=FRESH, lw=0, zorder=1)
+    a.plot(*steps(range(16), eta), color=BLUE, lw=1.4, zorder=4)
+    a.plot(*steps(range(SILL_WALL), zeta), color=SALT_D, lw=1.6, zorder=4)
+    a.plot(*steps(range(SILL_WALL + 1, 16), zeta), color=SALT_D, lw=1.6, zorder=4)
+    a.plot([0.0, 320.0], [0.0, 0.0], color=INK, lw=1.0, ls=(0, (1.5, 2.5)), zorder=5)
+    xn = SILL_XC[SILL_WALL + 1]
+    if case == 'sill':
+        a.plot([xn], [zeta[SILL_WALL + 1]], 'o', ms=5, color=ORANGE, zorder=7)
+        a.annotate(t['si_c_lab'], xy=(xn, zeta[SILL_WALL + 1]), xytext=(xn + 34, -0.55), fontsize=9.5,
+                   color=ORANGE, va='center', arrowprops=dict(arrowstyle='-', color=ORANGE, lw=0.9), zorder=7)
+    else:
+        a.annotate('', xy=(xn + 6, zeta[SILL_WALL + 1]), xytext=(xn + 6, SILL_CREST),
+                   arrowprops=dict(arrowstyle='<->', color=ORANGE, lw=1.1, shrinkA=0, shrinkB=0), zorder=7)
+        a.plot([xn - 10, xn + 14], [SILL_CREST, SILL_CREST], color=ORANGE, lw=0.9, ls=(0, (3, 2)), zorder=7)
+        a.text(xn + 14, (SILL_CREST + zeta[SILL_WALL + 1]) / 2, t['si_d_lab'], fontsize=9.5, color=ORANGE,
+               va='center', zorder=7)
+    a.set_xlim(-40.0, 320.0)
+    a.set_ylim(ylo, yhi)
+    a.set_xlabel(t['si_x'], fontsize=9.5)
+    a.set_ylabel(t['si_y'], fontsize=9.5)
+    return a
+
+
+def build_sill(lang):
+    t = T[lang]
+    fig, ax = canvas(1160, W)
+    title(ax, t['si_title'], t['si_sub'])
+    pw, ph = 690, 340
+    for (x, key, kind) in ((48, 'si_a', 'block'), (48 + pw + 24, 'si_b', 'store')):
+        rbox(ax, x, 120, pw, ph)
+        text(ax, x + 20, 134, t[key], 11.5, weight='bold')
+        sill_schematic(ax, x, 120, t, kind)
+        block(ax, x + 24, 120 + 252, t[key + '_t'], pw - 48, size=9.2)
+    y2, ph2 = 120 + ph + 24, 540
+    for (x, key, case, notes_) in ((48, 'si_c', 'sill', ('si_c1', 'si_c2', 'si_c3')),
+                                   (48 + pw + 24, 'si_d', 'nosill', ('si_d1', 'si_d2', 'si_d3'))):
+        rbox(ax, x, y2, pw, ph2)
+        text(ax, x + 20, y2 + 14, t[key], 11.5, weight='bold')
+        sill_plot(fig, x + 84, y2 + 56, t, case)
+        lines(ax, x + 20, y2 + 382, [t[k] for k in notes_], pw - 40, gap=6, size=9.2, bullet=True)
+    # 凡例
+    ly = y2 + ph2 + 22
+    lx = 60
+    for fc, ec, key in ((FRESH, 'none', 'si_lg_fresh'), (SALT, 'none', 'si_lg_salt'), (ROCK, GLINE, 'si_lg_wall')):
+        box(ax, lx, ly, 26, 16, fc, ec, 0.8, z=3)
+        tt = text(ax, lx + 34, ly + 8, t[key], 9.5, va='center')
+        lx = bottom_right(ax, tt) + 28
+    for col, ls, lw, key in ((BLUE, '-', 1.4, 'si_lg_eta'), (SALT_D, '-', 1.6, 'si_lg_zeta'),
+                             (INK, (0, (1.5, 2.5)), 1.0, 'si_lg_init')):
+        line(ax, [(lx, ly + 8), (lx + 32, ly + 8)], col, lw, ls=ls, z=3)
+        tt = text(ax, lx + 40, ly + 8, t[key], 9.5, va='center')
+        lx = bottom_right(ax, tt) + 28
+    foot(ax, ly + 36, t['si_foot'])
+    return fig
+
+
+def bottom_right(ax, artist):
+    """Data x (pixels) of the right edge of a drawn text."""
+    r = ax.figure.canvas.get_renderer()
+    bb = artist.get_window_extent(r)
+    inv = ax.transData.inverted()
+    return max(inv.transform((bb.x0, bb.y0))[0], inv.transform((bb.x1, bb.y1))[0])
+
+
+# ---------------------------------------------------------------- 13. tide (salt_models.md)
+def build_tide(lang):
+    import numpy as np
+    t = T[lang]
+    fig, ax = canvas(890, W)
+    title(ax, t['td_title'], t['td_sub'])
+    kx = np.linspace(0.0, 6.0, 601)
+    env = np.exp(-kx)
+    # (a) 1 周期の 8 つの時刻
+    text(ax, 48, 150, t['td_a'], 11.5, weight='bold')
+    a = plot_axes(fig, 130, 194, 740, 430)
+    a.axhline(0.0, color=RULE, lw=0.8, zorder=1)
+    for ph in np.arange(8) * np.pi / 4:
+        a.plot(kx, env * np.sin(ph - kx), color='#b9c3cf', lw=1.0, zorder=2)
+    a.plot(kx, env * np.sin(np.pi / 2 - kx), color=BLUE, lw=2.0, zorder=4)
+    a.plot(kx, env, color=ORANGE, lw=1.5, ls=(0, (5, 3)), zorder=3)
+    a.plot(kx, -env, color=ORANGE, lw=1.5, ls=(0, (5, 3)), zorder=3)
+    a.text(0.12, 1.0, t['td_hl'], fontsize=9.5, color=BLUE, va='bottom')
+    a.text(1.25, -np.exp(-1.25) - 0.06, t['td_env'], fontsize=9.5, color=ORANGE, va='top')
+    a.set_xlim(0.0, 6.0)
+    a.set_ylim(-1.1, 1.15)
+    a.set_xlabel(t['td_x'], fontsize=9.5)
+    a.set_ylabel(t['td_ya'], fontsize=9.5)
+    # (b) 振幅の比(対数)
+    text(ax, 980, 150, t['td_b'], 11.5, weight='bold')
+    b = plot_axes(fig, 1060, 194, 400, 170)
+    b.semilogy(kx, env, color=BLUE, lw=2.0)
+    b.plot([np.log(2.0)], [0.5], 'o', ms=5, color=ORANGE, zorder=5)
+    b.text(np.log(2.0) + 0.25, 0.5, t['td_half'], fontsize=9.5, color=ORANGE, va='center')
+    b.set_xlim(0.0, 6.0)
+    b.set_ylim(2e-3, 1.3)
+    b.set_xlabel(t['td_x'], fontsize=9.5)
+    b.set_ylabel(t['td_yb'], fontsize=9.5)
+    # (c) 位相の遅れ
+    text(ax, 980, 432, t['td_c'], 11.5, weight='bold')
+    c = plot_axes(fig, 1060, 474, 400, 150)
+    c.plot(kx, kx, color=BLUE, lw=2.0)
+    c.text(0.25, 5.0, t['td_rad'], fontsize=9.5, color=MUTED, va='center')
+    c.set_xlim(0.0, 6.0)
+    c.set_ylim(0.0, 6.0)
+    c.set_xlabel(t['td_x'], fontsize=9.5)
+    c.set_ylabel(t['td_yc'], fontsize=9.5)
+    y = lines(ax, 48, 712, [t['td_n1'], t['td_n2']], W - 96, gap=8, size=9.6, bullet=True)
+    foot(ax, y + 12, t['td_foot'])
+    return fig
+
+
 FIGS = [('salt_gh', build_gh), ('salt_column', build_column), ('salt_surface', build_surface),
         ('salt_gwflow', build_gwflow), ('salt_seabc', build_seabc), ('salt_exch', build_exch),
         ('salt_load', build_load), ('salt_struct', build_struct), ('salt_limits', build_limits),
-        ('salt_uses', build_uses), ('salt_ledger', build_ledger)]
+        ('salt_uses', build_uses), ('salt_ledger', build_ledger), ('salt_sill', build_sill),
+        ('salt_tide', build_tide)]
 
 
 def draw(lang):

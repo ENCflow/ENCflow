@@ -31,13 +31,13 @@ git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCfl
 cd ENCflow         # クローンしたディレクトリへ移動
 ./get.sh core      # 本体と文書を取り出す(src・utils・tutorials・docs の本文・test/wave など)
 cd src             # ソースコードのディレクトリへ移動
-make install       # ビルド → ../bin/encflow ができます
+make -j4 install   # ビルド → ../bin/encflow ができます
 ```
 
 `--filter=blob:none --depth 1 --sparse` は「ファイルの中身は取り出すときに取りに行く・最新の版だけ・最初は
-直下のファイルだけ」の指定です。続けて、インストールガイドの 1 章の動作確認(`cd ../test/wave` と `./Run.sh`)を
-行ってください。AI エージェントと使うときは、`./get.sh core` の代わりに `./get.sh text`(図以外のすべて)を
-実行してもかまいません。
+直下のファイルだけ」の指定です。続けて、インストールガイドの[1.4](install.md#14-動作を確かめる)の動作確認
+(`cd ../test/wave` と `./Run.sh`)を行ってください。AI エージェントと使うときは、`./get.sh core` の代わりに
+`./get.sh text`(図以外のすべて)を実行してもかまいません。
 
 ## 2. get.sh の操作
 
@@ -64,7 +64,8 @@ make install       # ビルド → ../bin/encflow ができます
 - `core` の後に `text` を実行すると、`core` で取り出したディレクトリは図ごと残り、ほかは図を除いて取り出され
   ます。`text` の後に `add` したディレクトリは、図も取り出されます。
 - ユーザーガイドの図(`docs/figs/`)は、`core` にも `text` にも含みません。GitHub のページで見られ、
-  `./get.sh add docs/figs` で足せます。
+  `./get.sh add docs/figs` で足せます。取り出した文書を手元で読む方法は、[文書を手元で読む](reading.md)に
+  あります。
 - 取り出す範囲は広げるだけで、狭める操作はありません(git の仕様で、外したディレクトリの計算結果まで消える
   ことがあるため)。狭めたいときは、自分の成果物を退避してからクローンし直してください。
 - 一括で取ったクローンでは、`core`・`text`・`add`・`all` は何もしません(すでに全部があると表示します)。

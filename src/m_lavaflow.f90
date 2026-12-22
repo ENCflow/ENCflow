@@ -768,8 +768,8 @@ subroutine tick_flow(lv, g, s, dtw)
     if (nsub > lv%nsubmax) then
       call par_stop("lavaflow: subcycle count exceeded lv_nsubmax = " &
                     // itoa(lv%nsubmax) // " (reduce dt_lavaflow_c or " &
-                    // "increase lv_nsubmax; very fluid lava is stiff — " &
-                    // "see lava_plan.md sec.6)")
+                    // "increase lv_nsubmax; very fluid lava is stiff, " &
+                    // "see docs/lava_plan.md sec.6)")
     end if
 
     ! --- パスA: 拡散係数の最大値と dt_sub の決定 ---

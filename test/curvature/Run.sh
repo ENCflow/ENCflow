@@ -21,8 +21,8 @@ rm -rf save_off_serial save_on_serial
 cp -r save_off save_off_serial && cp -r save_on save_on_serial
 
 if [ $rc -eq 0 ]; then
-    echo "=== curvature 検定 PASS ==="
+    echo "=== curvature check PASS ==="
 else
-    echo "=== curvature 検定 FAIL ===" >&2
+    echo "=== curvature check FAIL ===" >&2
 fi
 exit $rc

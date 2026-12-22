@@ -173,7 +173,7 @@ end subroutine
 ! §134.9)が立っているか。移流項が隣のセルの
 ! 状態を読む判定(流向面の風上の供給元・側方面の平行リンク・斜めエッジの開口率・屈曲の規則の供給元と「線が続く」
 ! 判定・スキーム 1 のセル中心の勾配)で、壁の向こうのセルを、濡れていても乾いたセルと同じに数えないために使う
-! (developer.md §134。ENCflow 独自)。
+! (developer.md §134。ENCflow 独自)。水平の混合(advect_scalar の dcoef)も、壁のエッジを通さない判定に使う(§187)。
 !   - 壁のエッジは bank_wall が流速・流量を上書きするエッジ(bank_edge。天端が両側の地盤より高い)。破堤サイトは
 !     実効天端(breach_crest)で判定し、天端が地盤まで下がって開いた破堤口は壁と数えない。海岸堤防は seawall_wall が
 !     上書きするエッジ(swall_edge。海側マスクのセルと、天端を持つ陸側セルの間)。水位には依らない
@@ -187,7 +187,7 @@ end subroutine
 !     流量で重みを付ける規則(lateral_rep・lateral_flux・lateral_join・path_value の流入・stream_share。壁のエッジの
 !     流量は 0 か越流の分だけなので、もともと壁を越える水だけを数える)。
 !----------------------------------------------------------------------
-pure function vwall_between(g, s, ai, aj, bi, bj) result(res)
+pure module function vwall_between(g, s, ai, aj, bi, bj) result(res)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer, intent(in) :: ai, aj, bi, bj

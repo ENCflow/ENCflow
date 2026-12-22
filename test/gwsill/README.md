@@ -6,7 +6,7 @@
 天端より下の分は越えないことを確かめる検定です。止水壁は、壁のセルの帯水層の底を天端まで上げて表し、帯水層の底の段の
 敷居 `f_salt_sill = 1` を使います。比べるのは、静止した塩水の条件($`\Phi_s = \eta + \varepsilon\zeta`$ が一様)と、
 規則から決まる終わりの状態で、既定の `f_salt_sill = 0` を対照にします。仕組みは
-[淡塩2層](../../docs/users_guide/salt.md)の「止水壁と帯水層の底の段」と[解説](../../docs/users_guide/salt_models.md) §4 にあります。
+[淡塩2層](../../docs/users_guide/salt.md)の「止水壁と帯水層の底の段」と[解説](../../docs/users_guide/salt_models.md) §5 にあります。
 
 1.5 年後、`f_salt_sill = 1` では壁の隣のセルの塩水の上面が天端 +0.0010 m(乾燥判定の 1 mm)で止まり、残った塩水は
 静止します。既定の 0 では、天端より 0.928 m 下まで下がります。どちらでも内陸の塩水の 1 割以上(11.7 %・14.7 %)が
@@ -109,7 +109,7 @@ b_{se} = \min\!\left(\frac{b_u + b_v}{2},\ b_u\right)\min\!\left(\frac{b_{s,u}'}
 塩水が辺を通るのは $`b_{s,u}' > \varepsilon_b`$($`\varepsilon_b`$ = `salt_eps` = 10⁻³ m、乾燥判定の厚さ)のときだけです。
 合計と逆向きの辺では $`b_{se} = \min((b_{s,u} + b_{s,v})/2,\ b_{s,u})`$ で、規則は $`b_{s,u}`$ を $`b_{s,u}'`$ に変えます。
 合計の流れの式は、どちらの設定でも段を見ないままです。この規則は ENCflow 独自の簡略化です
-([解説](../../docs/users_guide/salt_models.md) §4、developer.md §154)。
+([解説](../../docs/users_guide/salt_models.md) §5、developer.md §154)。
 
 **終わりの状態。** 壁の隣のセルを $`n`$、壁のセルを $`w`$、天端を $`z_c`$ とします。`f_salt_sill = 1` では、
 天端より上の塩水が $`\varepsilon_b`$ を下回るまで越えるので、塩水の上面は天端のすぐ上で止まり、残った塩水は静止します。
@@ -216,7 +216,7 @@ Hg・Hgs の分布(`Hg*.bil`)と `Log.txt` がバイト単位で同じことを�
 - **鉛直の流れと混合は表さない**: Dupuit 近似の平面 2 次元で、天端の近くで流れが上下に収束する様子や、分散による混合は
   表しません。天端より下に残った塩水は、薄まらずにいつまでも残ります。
 - **止水壁は不透水の段**: 壁の透水性(漏れ)は与えられず、壁の厚さはセルの幅(20 m)です。壁を越える流れの抵抗は格子の
-  大きさに依存します([解説](../../docs/users_guide/salt_models.md) §10)。
+  大きさに依存します([解説](../../docs/users_guide/salt_models.md) §12)。
 - **終わりの値は乾燥判定で決まる**: sill の +0.0010 m は `salt_eps` の値です。
 - **確かめていないこと**: 潮汐(潮位は固定)、平面の広がり(帯は東西に一様)、天端が初めの塩水の上面より十分高い壁。潮汐と
   止水壁は [test/gwtide](../gwtide/README.md) と例題 [tidal_aquifer](../../examples/tidal_aquifer/README.md) で見ます。
@@ -244,7 +244,7 @@ python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py 
 
 ## 関連文書
 
-- [淡塩2層](../../docs/users_guide/salt.md)(「止水壁と帯水層の底の段」)・[解説](../../docs/users_guide/salt_models.md) §4・§10
+- [淡塩2層](../../docs/users_guide/salt.md)(「止水壁と帯水層の底の段」)・[解説](../../docs/users_guide/salt_models.md) §5・§12
 - 例題 [tidal_aquifer](../../examples/tidal_aquifer/README.md) — 沿岸帯水層の潮汐応答と地下ダム
 - [test/gwtide](../gwtide/README.md) — 潮汐応答と止水壁の海側の反射
 - developer.md §154(この規則と検定)・§47.7(上流側の組成で塩水を運ぶ規則)・§155(潮汐応答の検定と例題)

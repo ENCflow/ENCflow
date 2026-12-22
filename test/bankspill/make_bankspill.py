@@ -99,6 +99,6 @@ if __name__ == "__main__":
         for j in range(1, NY + 1):
             print(" ".join("%.3f" % ground(i, j) for i in range(1, NX + 1)))
     elif sys.argv[1] == "param":        # 保守用: 置いてある param_*.txt はこの出力
-        print(param(sys.argv[2]))
+        print(param(sys.argv[2]))  # stdout=file
     elif sys.argv[1] == "consts":
-        print("Q = %.1f → %.1f m3/s, B = %.1f m, 等流水深が B になる流量 %.1f m3/s" % (qn(H_LO), qn(H_HI), B, qn(B)))
+        print("Q = %.1f → %.1f m3/s, B = %.1f m, discharge for a normal depth of B: %.1f m3/s" % (qn(H_LO), qn(H_HI), B, qn(B)))

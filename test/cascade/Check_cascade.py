@@ -42,7 +42,7 @@ def read(path):
 
 
 def main():
-    print("=== cascade: 急な段々の河道(流れの水頭が上流端の水位を超えないこと) ===")
+    print("=== cascade: steep stepped channel (the flow head does not exceed the water level at the upstream end) ===")
     ok = True
 
     def note(msg, good):
@@ -54,12 +54,12 @@ def main():
     si, sj = SOURCE
     for name, (don, bend, lat, cap) in CASES.items():
         d = "result_%s" % name
-        print("-- f_advection_donor・f_advection_bend・f_advection_lateral・f_dry_head_cap = %d・%d・%d・%d(%s)"
+        print("-- f_advection_donor, f_advection_bend, f_advection_lateral, f_dry_head_cap = %d, %d, %d, %d (%s)"
               % (don, bend, lat, cap, name))
         fl = read(os.path.join(d, "fluxes", "flux0001.csv"))
         last = [abs(r[2]) for r in fl if r[1] >= T_END - 10.0]
         qm = sum(last) / len(last)
-        note("(1) 終わりの 10 分の下流の測線の流量の平均 %.0f m3/s(与えた流量 %.0f に %+.2f %%。±%.0f %%)"
+        note("(1) mean discharge at the downstream transect over the last 10 min %.0f m3/s (given discharge %.0f: %+.2f %%, ±%.0f %%)"
              % (qm, Q_HI, 100.0 * (qm / Q_HI - 1.0), 100.0 * TOL_MASS), abs(qm / Q_HI - 1.0) < TOL_MASS)
         hm = read(os.path.join(d, "H9999.txt"))
         vm = read(os.path.join(d, "V9999.txt"))
@@ -74,13 +74,13 @@ def main():
                 e = z[j][i] + vm[j][i] ** 2 / (2.0 * GG) - eta_s
                 if ex is None or e > ex[0]:
                     ex = (e, i + IX0, j + IY0, vm[j][i], z[j][i])
-        msg = ("(2) 河床 + 速度水頭が、流量を与えるセルの最大水位 %.1f m を超える分の最大 %+.1f m"
-               "(セル (%d,%d)。河床 %.1f m、期間最大流速 %.1f m/s)" % (eta_s, ex[0], ex[1], ex[2], ex[4], ex[3]))
+        msg = ("(2) max excess of bed + velocity head over the max water level %.1f m of the inflow cell: %+.1f m"
+               " (cell (%d,%d), bed %.1f m, largest speed over the run %.1f m/s)" % (eta_s, ex[0], ex[1], ex[2], ex[4], ex[3]))
         if name in JUDGE:
             note(msg + " (< %.0f m)" % TOL_EXCESS, ex[0] < TOL_EXCESS)
         else:
-            print("  %s(2 の限界として記録)" % msg)
-        print("  (3) 期間最大流速の最大 %.1f m/s(セル (%d,%d)。記録)" % vbest)
+            print("  %s (recorded as the limit of 2)" % msg)
+        print("  (3) max of the largest speed over the run %.1f m/s (cell (%d,%d), recorded)" % vbest)
     print("=== cascade checks %s ===" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 

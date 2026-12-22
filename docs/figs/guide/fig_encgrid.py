@@ -9,13 +9,17 @@ diff_prepare → momentum(calc_kth_momentum がエッジごとに calc_kth_flux�
 encgrid_geometry(図 2): 8 本のエッジの通過幅と、セル流速の再構成の重み(init_weights)。
 encgrid_porosity(図 3): 家屋の空隙率 g_v の貯留と、辺の通過率 φ(両側の空隙率の調和平均。gv_edge)。(a) の家屋の
 配置は模式(面積の割合 1 − g_v だけを合わせた 4 棟)。(b) は式の曲線。
-encgrid_time(図 4): 時間の段。(a) 既定(陽的オイラー。圧力項・摩擦項は時刻 n の水深、連続式は新しい流速の流量 =
+encgrid_front(図 4): 乾いた床へ進む前縁と、段を落ちた先が空のセル(encgrid.md §5.3)。(a) は test/dryfront の axis の
+t = 1 s の水深(FRONT_H。値の出どころはその注釈)と Ritter の解、(b) は既定の計算で前縁の斜めのエッジの側方面の流量が
+届かない仕組み(developer.md §194.1。検査体積の形は移流項の解説 §4.2)、(c) は f_front_velocity = 1 の置き換えの条件
+(calc_kth_momentum・flow_target_dry)、(d) はエッジ水深の平均と頭打ち(cap_he_upwind)と、developer.md §191.6 の比。
+encgrid_time(図 5): 時間の段。(a) 既定(陽的オイラー。圧力項・摩擦項は時刻 n の水深、連続式は新しい流速の流量 =
 前進・後退)、(b) 4 段の再計算(calc_kth_flux の a = (4, 3, 2, 1)。段 l は時刻 n の流速から Δt/a_l 進め、圧力項・
 摩擦項に 1 つ前の段の仮の水深を使う)、(c) 時間中心(time_center の外挿)。値の位置は模式。
-encgrid_dtwave(図 5): 時間刻みと波の高さ。developer.md §166.6 の表の値(test/nhcurrent の非静水圧の 2 構成、
+encgrid_dtwave(図 6): 時間刻みと波の高さ。developer.md §166.6 の表の値(test/nhcurrent の非静水圧の 2 構成、
 test/nhsolitary の a/H = 0.28、test/nhbore の 90 s)。時間刻み 0 への外挿は、nhcurrent が 2 つの時間刻みの比から
 A(0) = A(Δt/2)²/A(Δt)、ほかは細かい 2 つの時間刻みからの直線(§166.6 の「直線の外挿」)。
-encgrid_tcstab(図 6): 時間中心が安定なクーラン数の上限とフルード数。developer.md §166.3 の線形解析の表(移流は
+encgrid_tcstab(図 7): 時間中心が安定なクーラン数の上限とフルード数。developer.md §166.3 の線形解析の表(移流は
 MUSCL。1 ステップの増幅率が 1 + 10⁻⁶ 以下に収まる上限)の値。
 """
 from matplotlib.lines import Line2D
@@ -320,7 +324,341 @@ def build_porosity(lang):
     return fig
 
 
-# ---------------------------------------------------------------- 図 4: 時間の段
+# ---------------------------------------------------------------- 図 4: 乾いた床へ進む前縁と、段を落ちた先が空のセル
+
+FRONT = {
+    'ja': {'a': '(a) 前縁付近の水深(乾いた床のダム崩壊の 1 s 後。計算の値)',
+           'b': '(b) 前縁へ張り出す斜めのエッジ(既定。模式図)',
+           'c': '(c) f_front_velocity = 1 が流速を置き換える前縁のエッジ(模式図)',
+           'd': '(d) 段を落ちた先のセルとエッジ水深(側面図。模式図)',
+           'x': 'ダムからの距離 (m)', 'y': '水深 (cm)',
+           'theory': '理論(Ritter の解。▼ %.2f m)', 'fv0': 'f_front_velocity = 0(既定。▼ %.2f m)',
+           'fv1': 'f_front_velocity = 1(▼ %.2f m)',
+           'tip': '理論の先端\n(水深 0)', 'pile': '前縁へ届かない水がたまる',
+           'step': '先端の段', 'front': '▼: 前縁(水深 1 mm 以上の先端)',
+           'notes_a': [r'水平で摩擦のない乾いた床。貯水の水深 0.2 m、格子 1 cm、時間刻み 0.002 s'
+                       r'(test/dryfront の格子の軸の向きの水路。20 行の平均)',
+                       '先端の段は、新しく濡れたセルの流速が、下流側のエッジがまだ乾いているために、流れ込むエッジの'
+                       '半分ほどになり、次の前縁のエッジがその値から始まるためにできる'],
+           'flow': '流れ →', 'wet': '濡れたセル', 'dry': '乾いたセル',
+           'diag': '斜めのエッジ', 'axis': '軸のエッジ', 'reach': '届く', 'noreach': '届かない', 'flink': '前縁の連結',
+           'notes_b': [r'エッジの流速は、検査体積(橙)へ移流で入る運動量で加速する。軸のエッジは、それを流向面'
+                       r'(エッジに垂直な面)から受け取り、前縁でも届く',
+                       r'斜めのエッジは、その半分ほどを側方面(エッジに平行な面)から受け取る。側方面の流量は面を横切る'
+                       r' 2 本の連結(点線)から取り、前縁ではその片方が前縁の連結なので、この分がほとんど届かない',
+                       r'前縁の斜めのエッジは軸のエッジの半分ほどしか加速しない。斜めのエッジは通過幅の 6 割ほどを'
+                       r'受け持つので、前縁へ届く水が足りなくなる'],
+           'bank': '乾いた岸', 'floor': '乾いた床',
+           'tgt_w': r'$\mathbf{V}$ が向かう隣(乾いている)', 'tgt_b': r'$\mathbf{V}$ が向かう隣(濡れている)',
+           'vel': r'セルの流速 $\mathbf{V}$',
+           'rep': '置き換える(条件 1〜3)', 'keep': '置き換えない(= 0 と同じ)',
+           'proj': '射影', 'ndir': r'辺の向き $\mathbf{n}$',
+           'notes_c': ['前縁のエッジは、片側のセルだけが水深 dd 未満のエッジ。流速を置き換えるのは、濡れた側の'
+                       'セルの水が乾いた側へ進んでいるとき(次の 3 つがそろうとき)',
+                       None,
+                       r'置き換えたエッジは、流速を $w$ から始め、移流項を 0 にして、圧力項・摩擦項などで進める'
+                       r'(ENCflow 独自の簡略化)',
+                       r'岸へのエッジ(セル B)は、斜めのエッジの射影が乾いた側を向いても条件 3 を満たさないので、'
+                       r'= 0 と同じく決まる。流れに対して横へ広がる前縁の遅れは残る'],
+           'conds': [r'条件 1: 濡れた側のセルの流速 $\mathbf{V}$ を辺の向きへ射影した $w$ が、乾いた側を向く',
+                     r'条件 2: 前のステップのエッジの流速 $u_e$ が $w$ より遅い',
+                     r'条件 3: $\mathbf{V}$ が向かう隣(8 方向のうち $\mathbf{V}$ との内積が最大の向き)が乾いている'],
+           'd1': '段の先が空(既定)', 'd2': '段の先に水がたまる(既定)', 'd3': 'f_hcap_upwind = 2',
+           'f1': r'$h_e = (h + 0)/2 = h/2$', 'f2': r'$h_e = (h + h_n)/2$', 'f3': r'$h_e = h$',
+           'r1': '流量は限界流の 0.42 倍', 'r2': '水面が段の上の地盤より低くても $h_n$ が平均に入り、限界流に戻る(1.0 倍ほど)',
+           'r3': '限界流を通す(1.02 倍)。洪水波を速く鋭くする向きにも効く', 'empty': '空',
+           'note_d': '既定のエッジ水深は、両側のセルの水深(それぞれの地盤から測る)の平均を、上流側の水深 $h$ で頭打ち'
+                     'したもの。倍率は、池(水深 5 cm)の端の先に高さ 10 cm の段を置いた試算の流量と、Ritter の解の'
+                     'ダムの位置の流量(限界流)の比(developer.md §191.6)'},
+    'en': {'a': '(a) Depth near the front (dry-bed dam break, 1 s; computed values)',
+           'b': '(b) Diagonal edge reaching out to the front (default; schematic)',
+           'c': '(c) Front edges whose velocity f_front_velocity = 1 replaces (schematic)',
+           'd': '(d) Cell below a drop and the edge depth (side view; schematic)',
+           'x': 'distance from the dam (m)', 'y': 'depth (cm)',
+           'theory': 'theory (Ritter’s solution; ▼ %.2f m)', 'fv0': 'f_front_velocity = 0 (default; ▼ %.2f m)',
+           'fv1': 'f_front_velocity = 1 (▼ %.2f m)',
+           'tip': 'theoretical tip\n(depth 0)', 'pile': 'water held back\nfrom the front',
+           'step': 'step at the tip', 'front': '▼: front (tip with a depth of 1 mm or more)',
+           'notes_a': [r'horizontal, frictionless dry bed; reservoir 0.2 m deep, 1 cm grid, time step 0.002 s '
+                       r'(the channel along the grid axis of test/dryfront; mean of 20 rows)',
+                       'the step at the tip forms because the velocity of a newly wetted cell is about half that of '
+                       'the edge flowing into it, its downstream edge being still dry, and the next front edge '
+                       'starts from that value'],
+           'flow': 'flow →', 'wet': 'wet cells', 'dry': 'dry cells',
+           'diag': 'diagonal edge', 'axis': 'axis edge', 'reach': 'arrives', 'noreach': 'hardly arrives',
+           'flink': 'front link',
+           'notes_b': [r'an edge velocity is accelerated by the momentum that advection carries into its control '
+                       r'volume (orange). An axis edge receives it through a flow-direction face (normal to the '
+                       r'edge), which still works at the front',
+                       r'a diagonal edge receives about half of it through a lateral face (parallel to the edge). '
+                       r'The flux of a lateral face is taken from the two links crossing it (dotted); at the front '
+                       r'one of them is a front link, so this part hardly arrives',
+                       r'a diagonal edge at the front accelerates only about half as much as an axis edge. The '
+                       r'diagonal edges carry about 60 % of the passage width, so too little water reaches the '
+                       r'front'],
+           'bank': 'dry bank', 'floor': 'dry bed',
+           'tgt_w': r'target of $\mathbf{V}$ (dry)', 'tgt_b': r'target of $\mathbf{V}$ (wet)',
+           'vel': r'cell velocity $\mathbf{V}$',
+           'rep': 'replaced (conditions 1–3)', 'keep': 'not replaced (as with = 0)',
+           'proj': 'projection', 'ndir': r'edge direction $\mathbf{n}$',
+           'notes_c': ['a front edge is an edge with only one of its two cells below the depth dd. Its velocity is '
+                       'replaced while the water of the wet cell is heading to the dry side, that is, when all '
+                       'three of the following hold:',
+                       None,
+                       r'a replaced edge starts its velocity from $w$, sets the advection term to 0, and is '
+                       r'advanced by the pressure term, the friction term and the others (a simplification of '
+                       r'ENCflow’s own)',
+                       r'the edges to the bank (cell B) fail condition 3 even where the projection onto a diagonal '
+                       r'edge points to the dry side, so they are determined as with = 0. The lag of a front '
+                       r'spreading sideways to the flow remains'],
+           'conds': [r'condition 1: the projection $w$ of the velocity $\mathbf{V}$ of the wet cell onto the edge '
+                     r'direction points to the dry side',
+                     r'condition 2: the edge velocity of the previous step $u_e$ is slower than $w$',
+                     r'condition 3: the neighbour that $\mathbf{V}$ points to (of the 8 directions, the one with '
+                     r'the largest inner product with $\mathbf{V}$) is dry'],
+           'd1': 'empty cell below the drop (default)', 'd2': 'water collected below the drop (default)',
+           'd3': 'f_hcap_upwind = 2',
+           'f1': r'$h_e = (h + 0)/2 = h/2$', 'f2': r'$h_e = (h + h_n)/2$', 'f3': r'$h_e = h$',
+           'r1': 'discharge 0.42 times the critical flow',
+           'r2': '$h_n$ enters the mean even though its surface is lower than the ground above the drop, and the '
+                 'discharge returns to the critical flow (about 1.0 times)',
+           'r3': 'passes the critical flow (1.02 times); also makes flood waves faster and sharper',
+           'empty': 'empty',
+           'note_d': 'The default edge depth is the mean of the depths of the two cells (each measured from its own '
+                     'ground), capped by the upstream depth $h$. The ratios are the discharge of a test with a '
+                     '10 cm drop beyond the end of a pond 5 cm deep, divided by the discharge of Ritter’s solution at '
+                     'the dam (the critical flow; developer.md §191.6)'}}
+
+# test/dryfront の格子の軸の向きの水路(axis。20 行の平均)の t = 1 s の水深。./Run.sh の result_axis_fv0・fv1 の
+# H0004 から、ダムからの距離 0.905 m から 1 cm ごと(セルの中心)、単位 0.1 mm。最後の値より先は 0
+FRONT_S0 = 0.905
+FRONT_H = {0: ('410 406 403 399 393 386 383 383 385 388 392 399 408 420 433 446 457 466 472 477 480 482 482 483 482 '
+               '482 482 482 482 481 479 478 477 476 475 475 475 476 477 478 478 476 475 474 471 464 455 433 354 244 '
+               '198 193 194 193 192 191 190 186 177 169 164 161 162 170 176 160 137 120 114 109 104 103 105 115 86 '
+               '36 5'),
+           1: ('409 404 399 396 394 389 383 379 378 377 372 365 360 358 359 355 348 340 337 337 338 332 324 317 314 '
+               '315 316 310 302 294 291 293 295 290 281 273 269 269 273 271 263 254 248 246 248 252 247 237 229 224 '
+               '223 227 231 225 215 206 201 200 204 210 206 195 185 178 176 178 185 188 179 168 160 157 157 161 169 '
+               '172 165 157 152 150 151 155 160 164 163 160 158 157 158 160 162 165 168 167 165 164 163 162 164 167 '
+               '170 170 167 164 163 176 199 165 79 16')}
+FRONT_G, FRONT_H0 = 9.8, 0.2           # test/dryfront の gg と貯水の水深
+CVF = '#fdeee6'                        # 検査体積の塗り
+BANKF = '#efe8dc'                      # 岸(乾いた高い地盤)
+
+
+def front_profile(fv, s_end=2.95):
+    v = [int(x) for x in FRONT_H[fv].split()]
+    s = FRONT_S0 + 0.01 * np.arange(int(round((s_end - FRONT_S0) / 0.01)) + 1)
+    h = np.zeros(len(s))
+    h[:len(v)] = np.array(v) * 1e-4
+    return s, h
+
+
+def build_front(lang):
+    t = FRONT[lang]
+    fig, ax = canvas(1700)
+    # ================= (a) 前縁付近の水深(計算の値)
+    text(ax, 48, 24, t['a'], 11, weight='bold')
+    pa = plot_axes(fig, 128, 84, 700, 340)
+    c0 = (FRONT_G * FRONT_H0) ** .5
+    st = np.linspace(0.9, 2 * c0, 400)
+    pa.plot(st, 100 * (2 * c0 - st) ** 2 / (9 * FRONT_G), '-', color=INK, lw=1.5,
+            label=t['theory'] % (2 * c0 - 3 * (FRONT_G * 1e-3) ** .5), zorder=3)
+    fronts = {'th': 2 * c0 - 3 * (FRONT_G * 1e-3) ** .5}          # 理論の水深 1 mm の位置
+    for fv, col in ((0, ORANGE), (1, BLUE)):
+        s, h = front_profile(fv)
+        fronts[fv] = s[np.nonzero(h >= 1e-3)[0].max()]
+        pa.plot(s, 100 * h, '-', color=col, lw=1.6, label=t['fv%d' % fv] % fronts[fv], zorder=4)
+    for key, col in ((0, ORANGE), (1, BLUE), ('th', INK)):
+        pa.plot([fronts[key]], [0.22], 'v', color=col, ms=7, zorder=6, clip_on=False)
+    pa.annotate(t['tip'], (2 * c0, 0), (2.8, 1.25), fontsize=9, color=INK, ha='center', va='bottom',
+                arrowprops=dict(arrowstyle='-', color=MUTED, lw=.8))
+    pa.annotate(t['pile'], (1.2, 4.85), (0.95, 5.6), fontsize=9, color=INK, va='center',
+                arrowprops=dict(arrowstyle='-', color=MUTED, lw=.8))
+    pa.annotate(t['step'], (2.0, 1.8), (2.13, 2.6), fontsize=9, color=INK, va='bottom',
+                arrowprops=dict(arrowstyle='-', color=MUTED, lw=.8))
+    pa.set(xlabel=t['x'], ylabel=t['y'], xlim=(0.9, 2.95), ylim=(0, 6.0))
+    pa.grid(color=RULE, lw=.5)
+    pa.legend(fontsize=9, frameon=False, loc='upper right', bbox_to_anchor=(1.0, 1.0))
+    pa.text(2.93, 3.9, t['front'], fontsize=9, color=MUTED, ha='right', va='top')
+    ya = bullets(ax, 48, 500, t['notes_a'], 800, 9.4)
+
+    # ================= (b) 前縁へ張り出す斜めのエッジ(既定)
+    xb0, yb0, d, ncol, nrow = 950, 112, 88, 6, 4
+    text(ax, 930, 24, t['b'], 11, weight='bold')
+
+    def cb(i, j):                       # 列 i、行 j(下から)のセルの中心
+        return np.array([xb0 + (i + .5) * d, yb0 + (nrow - j - .5) * d])
+    rect(ax, xb0, yb0, 3 * d, nrow * d, WATER, zorder=1)
+    grid(ax, xb0, yb0, ncol, nrow, d)
+    text(ax, xb0 + 1.5 * d, yb0 - 8, t['wet'] + '   ' + t['flow'], 9.2, BLUE, ha='center', va='bottom')
+    text(ax, xb0 + 4.5 * d, yb0 - 8, t['dry'], 9.2, MUTED, ha='center', va='bottom')
+    # 斜めのエッジ c(2, 1) → n(3, 2) の検査体積と、側方面(北西)を横切る 2 本の連結
+    c, n = cb(2, 1), cb(3, 2)
+    m = (c + n) / 2
+    tv = (n - c) / np.hypot(*(n - c))                 # エッジの向き(北東)
+    lv = np.array([-1.0, -1.0]) / 2 ** .5             # 北西(画面の左上)
+    hl, hw = np.hypot(*(n - c)) / 2, d / 2 ** .5 / 2
+    cv = [m + sx * hl * tv + sy * hw * lv for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    ax.add_patch(Polygon(cv, closed=True, fc=CVF, ec=ORANGE, lw=1.4, zorder=3))
+    line(ax, [c, n], INK, 1.0, z=4)
+    edge(ax, m, ORANGE, diag=True)
+    text(ax, m[0] + 52, m[1] + 18, t['diag'], 9.2, ORANGE, va='center')
+    line(ax, [c, cb(1, 2)], GREEN, 1.5, ls=':', z=5)
+    line(ax, [n, cb(2, 3)], MUTED, 1.5, ls=':', z=5)
+    pl = (n + cb(2, 3)) / 2
+    text(ax, pl[0] + 14, pl[1], t['flink'], 9.2, MUTED, va='center')
+    # 流向面 c から入る(届く)・側方面から入る(ほとんど届かない)
+    p0 = c - 46 * tv
+    arrow(ax, [p0, c + 6 * tv], ORANGE, 2.0, size=11, z=9)
+    text(ax, p0[0] - 6, p0[1] + 4, t['reach'], 9.2, ORANGE, ha='right', va='center')
+    pf = m + hw * lv
+    p1 = pf + 44 * lv
+    arrow(ax, [p1, pf - 4 * lv], MUTED, 1.6, ls='--', size=11, z=9)
+    text(ax, p1[0] - 4, p1[1] - 4, t['noreach'], 9.2, MUTED, ha='right', va='bottom')
+    # 軸のエッジ (2, 0) → (3, 0) の検査体積
+    ca, na = cb(2, 0), cb(3, 0)
+    ma = (ca + na) / 2
+    rect(ax, ca[0], ma[1] - d / 2, d, d, CVF, ORANGE, lw=1.4, zorder=3)
+    line(ax, [ca, na], INK, 1.0, z=4)
+    edge(ax, ma, ORANGE)
+    text(ax, ma[0] + 54, ma[1] - 28, t['axis'], 9.2, ORANGE, va='center')
+    p2 = ca - (46, 0)
+    arrow(ax, [p2, ca + (6, 0)], ORANGE, 2.0, size=11, z=9)
+    text(ax, p2[0] - 4, p2[1] + 10, t['reach'], 9.2, ORANGE, ha='right', va='top')
+    for i in range(ncol):
+        for j in range(nrow):
+            dot(ax, cb(i, j))
+    yb = bullets(ax, 930, yb0 + nrow * d + 24, t['notes_b'], 830, 9.4)
+
+    # ================= (c) f_front_velocity = 1 が置き換えるエッジ
+    y1 = max(ya, yb) + 22
+    line(ax, [(48, y1), (1752, y1)], RULE, .9)
+    text(ax, 48, y1 + 22, t['c'], 11, weight='bold')
+    xc0, yc0, d, ncol, nrow = 120, y1 + 100, 80, 6, 5
+
+    def cc(i, j):
+        return np.array([xc0 + (i + .5) * d, yc0 + (nrow - j - .5) * d])
+    for j in (0, nrow - 1):
+        rect(ax, xc0, yc0 + (nrow - 1 - j) * d, ncol * d, d, BANKF, zorder=1)
+    rect(ax, xc0, yc0 + d, 4 * d, 3 * d, WATER, zorder=1)
+    grid(ax, xc0, yc0, ncol, nrow, d)
+    text(ax, xc0 + 3 * d, yc0 - 8, t['bank'], 9.2, MUTED, ha='center', va='bottom')
+    text(ax, xc0 + 3 * d, yc0 + nrow * d + 8, t['bank'], 9.2, MUTED, ha='center')
+    text(ax, cc(5, 2)[0], cc(5, 2)[1] + 12, t['floor'], 9.2, MUTED, ha='center')
+    text(ax, xc0 - 10, yc0 + 2.5 * d, t['flow'], 9.2, MUTED, ha='right', va='center')
+    W, B = (3, 2), (1, 3)
+    for (i, j), lab in ((W, 'W'), (B, 'B')):
+        p = cc(i, j)
+        text(ax, p[0] - d / 2 + 6, p[1] + d / 2 - 4, lab, 10, INK, weight='bold', va='bottom')
+        arrow(ax, [p, p + (0.38 * d, 0)], INK, 1.8, size=10, z=12)
+    # W の前縁のエッジ(置き換える)と、V が向かう隣
+    for di, dj in ((1, 1), (1, 0), (1, -1)):
+        a, b = cc(*W), cc(W[0] + di, W[1] + dj)
+        line(ax, [a, b], BLUE, 2.4, z=8)
+        edge(ax, (a + b) / 2, BLUE, diag=(dj != 0))
+    q = cc(W[0] + 1, W[1])
+    rect(ax, q[0] - d / 2 + 4, q[1] - d / 2 + 4, d - 8, d - 8, 'none', BLUE, lw=1.3, ls='--', zorder=9)
+    # B の岸へのエッジ(置き換えない)と、V が向かう隣
+    for di, dj in ((-1, 1), (0, 1), (1, 1)):
+        a, b = cc(*B), cc(B[0] + di, B[1] + dj)
+        line(ax, [a, b], MUTED, 1.5, ls='--', z=8)
+        edge(ax, (a + b) / 2, MUTED, diag=(di != 0))
+    q = cc(B[0] + 1, B[1])
+    rect(ax, q[0] - d / 2 + 4, q[1] - d / 2 + 4, d - 8, d - 8, 'none', MUTED, lw=1.3, ls='--', zorder=9)
+    for i in range(ncol):
+        for j in range(nrow):
+            dot(ax, cc(i, j))
+    # 凡例(線・枠・矢印)
+    yl = yc0 + 250
+    xl = 680
+    for k, (kind, col, lab) in enumerate((('line', BLUE, t['rep']), ('dash', MUTED, t['keep']),
+                                           ('box', BLUE, t['tgt_w']), ('box', MUTED, t['tgt_b']),
+                                           ('arrow', INK, t['vel']))):
+        yy = yl + 30 * k
+        if kind == 'line':
+            line(ax, [(xl, yy), (xl + 44, yy)], col, 2.4)
+        elif kind == 'dash':
+            line(ax, [(xl, yy), (xl + 44, yy)], col, 1.5, ls='--')
+        elif kind == 'box':
+            rect(ax, xl + 8, yy - 10, 28, 20, 'none', col, lw=1.3, ls='--', zorder=9)
+        else:
+            arrow(ax, [(xl + 4, yy), (xl + 42, yy)], col, 1.8, size=10)
+        text(ax, xl + 60, yy, lab, 9.2, INK, va='center')
+    ylb = yc0 + nrow * d + 40
+    # 射影の作り方(挿図)
+    xi0, yi0 = 690, yc0 + 6
+    o = np.array([xi0 + 20, yi0 + 160])
+    vv = np.array([150, 0])
+    nv = np.array([1, -1]) / 2 ** .5
+    foot = (vv @ nv) * nv
+    line(ax, [o - 10 * nv, o + 190 * nv], MUTED, 1.0, ls='--', z=4)
+    text(ax, (o + 190 * nv)[0] + 6, (o + 190 * nv)[1], t['ndir'], 9.2, MUTED, va='center')
+    arrow(ax, [o, o + vv], INK, 1.8, size=11, z=10)
+    text(ax, (o + vv)[0] + 6, (o + vv)[1], r'$\mathbf{V}$', 10, INK, va='center')
+    line(ax, [o + vv, o + foot], MUTED, 1.0, ls=':', z=5)
+    arrow(ax, [o, o + foot], BLUE, 2.4, size=11, z=11)
+    text(ax, (o + foot)[0] - 8, (o + foot)[1] - 6, r'$w = \mathbf{V}\cdot\mathbf{n}$', 10, BLUE, ha='right',
+         va='bottom')
+    text(ax, o[0] - 20, o[1] + 16, t['proj'], 9.2, MUTED)
+    # 説明(条件は字下げ)
+    xn, wn = 1000, 1760 - 1000
+    y = yc0 - 6
+    for s_ in t['notes_c']:
+        if s_ is None:
+            for cond in t['conds']:
+                y = mparagraph(ax, xn + 24, y, cond, wn - 24, 9.4) + 6
+            continue
+        text(ax, xn, y, '•', 9.4, MUTED)
+        y = mparagraph(ax, xn + 16, y, s_, wn - 16, 9.4) + 6
+    yc = max(y, ylb)
+
+    # ================= (d) 段を落ちた先のセル(側面図)
+    y2 = yc + 18
+    line(ax, [(48, y2), (1752, y2)], RULE, .9)
+    text(ax, 48, y2 + 22, t['d'], 11, weight='bold')
+    yt = y2 + 70
+    hw_, hd = 54, 104                                  # 上の水深 h、段の高さ(ピクセル)
+    bot = yt
+    for k, (key, hn, he) in enumerate((('1', 0, hw_ / 2), ('2', 0.9 * hw_, 0.95 * hw_), ('3', 0, hw_))):
+        x0 = 60 + 580 * k
+        text(ax, x0, yt, t['d' + key], 9.8, weight='bold')
+        xm, yu, yg = x0 + 230, yt + 116, yt + 116 + hd       # 段の位置、上の地盤、下の地盤
+        rect(ax, x0 + 30, yu, 200, yg + 34 - yu, SOIL, BED, lw=1.0, zorder=2)
+        rect(ax, xm, yg, 200, 34, SOIL, BED, lw=1.0, zorder=2)
+        rect(ax, x0 + 30, yu - hw_, 200, hw_, WATER, zorder=1)
+        line(ax, [(x0 + 30, yu - hw_), (xm, yu - hw_)], BLUE, 1.2, z=4)
+        if hn > 0:
+            rect(ax, xm, yg - hn, 200, hn, WATER, zorder=1)
+            line(ax, [(xm, yg - hn), (xm + 200, yg - hn)], BLUE, 1.2, z=4)
+            vdim(ax, xm + 150, yg - hn, yg, r'$h_n$')
+        else:
+            text(ax, xm + 100, yg - 30, t['empty'], 9.4, MUTED, ha='center', va='center')
+        vdim(ax, x0 + 80, yu - hw_, yu, r'$h$')
+        dot(ax, (x0 + 130, yu - 8))
+        dot(ax, (xm + 100, yg - 8))
+        line(ax, [(xm, yt + 40), (xm, yg + 34)], RULE, .9, ls='--', z=3)
+        line(ax, [(xm, yu), (xm, yu - he)], ORANGE, 5.0, z=8)
+        text(ax, xm + 10, yu - he / 2, r'$h_e$', 10.5, ORANGE, va='center')
+        arrow(ax, [(xm - 70, yu - hw_ - 18), (xm + 40, yu - hw_ - 18)], INK, 1.4, size=10, z=9)
+        text(ax, xm - 76, yu - hw_ - 18, r'$q$', 10, INK, ha='right', va='center')
+        yy = yg + 52
+        text(ax, x0, yy, t['f' + key], 10.5, ORANGE)
+        bot = max(bot, mparagraph(ax, x0, yy + 32, t['r' + key], 556, 9.4))
+    yd = mparagraph(ax, 48, bot + 20, t['note_d'], 1700, 9.0, MUTED)
+    fit_height(fig, ax, yd + 24)
+    pa.set_position([128 / 1800, 1 - (84 + 340) / (yd + 24), 700 / 1800, 340 / (yd + 24)])   # 高さを詰めた後の位置
+    return fig
+
+
+def vdim(ax, x, y1, y2, label):
+    """縦の寸法線(両矢印)とラベル(右)。"""
+    ax.add_patch(FancyArrowPatch((x, y1), (x, y2), arrowstyle='<->', mutation_scale=9, color=ORANGE, lw=1,
+                                 shrinkA=0, shrinkB=0, zorder=9))
+    text(ax, x + 8, (y1 + y2) / 2, label, 10, ORANGE, va='center')
+
+
+# ---------------------------------------------------------------- 図 5: 時間の段
 
 TIME = {
     'ja': {'a': '(a) 既定: 陽的オイラー(摩擦は半陰)と、新しい流速で作る流量(前進・後退)',
@@ -456,7 +794,7 @@ def build_time(lang):
     return fig
 
 
-# ---------------------------------------------------------------- 図 5: 時間刻みと波の高さ(developer.md §166.6)
+# ---------------------------------------------------------------- 図 6: 時間刻みと波の高さ(developer.md §166.6)
 
 DTW = {
     'ja': {'a': '(a) 流れの上の波(test/nhcurrent)', 'b': '(b) 孤立波(test/nhsolitary、a/H = 0.28)',
@@ -513,7 +851,7 @@ def build_dtwave(lang):
     return fig
 
 
-# ---------------------------------------------------------------- 図 6: 時間中心の安定なクーラン数(developer.md §166.3)
+# ---------------------------------------------------------------- 図 7: 時間中心の安定なクーラン数(developer.md §166.3)
 
 TCS = {
     'ja': {'x': r'フルード数 $Fr = U/\sqrt{gh}$', 'y': '安定なクーラン数の上限',
@@ -574,6 +912,7 @@ def draw(lang):
         out.append(export(build_step(lang), 'encgrid_step', lang))
         out.append(export(build(lang), 'encgrid_geometry', lang))
         out.append(export(build_porosity(lang), 'encgrid_porosity', lang))
+        out.append(export(build_front(lang), 'encgrid_front', lang))
         out.append(export(build_time(lang), 'encgrid_time', lang))
         out.append(export(build_dtwave(lang), 'encgrid_dtwave', lang))
         out.append(export(build_tcstab(lang), 'encgrid_tcstab', lang))

@@ -10,11 +10,13 @@ the level of the channel in front of the wall. The channel level of the ponded c
 configurations whose landside is dry, whose land is not computed and whose levee is resolved, and agreement within
 1 mm is judged ([Channels explained](../../../docs/en/users_guide/channel_models.md) §1,
 [Advection schemes](../../../docs/en/users_guide/advection.md) §4.4, seawalls in
-[Geographic information](../../../docs/en/users_guide/geoinfo.md)).
+[Geographic information](../../../docs/en/users_guide/geoinfo.md)). A short-wave configuration `nh` with Δx = 1 m also
+checks that the projection of the non-hydrostatic correction (`f_nonhydrostatic = 1`) does not cross the walls
+([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §4).
 
-In all 12 pairs compared, the channel levels agree to the digits of the output (0.1 mm; difference 0). The pond levels
-also stay at their initial values to the digits of the output, and no water leaks through the walls. The channel depth
-with a dry landside is within 0.1 % of the Manning normal depth.
+In all 14 pairs compared, the channel levels agree to the digits of the output (0.1 mm; difference 0). The pond levels
+also stay at their initial values to the digits of the output, and no water leaks through the walls (the same with the
+non-hydrostatic `nh`). The channel depth with a dry landside is within 0.1 % of the Manning normal depth.
 
 **Contents**
 
@@ -43,6 +45,15 @@ instead of the virtual wall face (e), a one-cell subgrid channel (f), seawalls (
 step. (c), (d) Close-ups of the steps. The advection term of the face marked by the orange arrow reads the upstream
 neighbour on the line of the face (○×), and that cell is on the landside behind the wall.
 
+![Setup: plan, long profile and cross-section of the short-wave configuration nh with the non-hydrostatic correction](figs/setup_nh.webp)
+
+**Figure 3** The short-wave configuration `nh` with the non-hydrostatic correction. (a) Plan. Land of 5 cells lies on
+both sides of a strip of 2 cells along the grid with Δx = 1 m, and the edges between them are walls (thick lines). The
+frame is closed. (b) Initial level of the strip: a Gaussian hump 0.3 m high on a depth of 1 m. (c) Cross-section at the
+centre of the hump. The pond is 0.5 m deep and the wall crest is at 5 m.
+
+The following table gives the settings other than `nh` (`nh` is described below the table of shapes).
+
 | Item | Value |
 |---|---|
 | Grid | Δx = Δy = 100 m |
@@ -60,8 +71,16 @@ neighbour on the line of the face (○×), and that cell is on the landside behi
 | `dg1` | a 45° straight line represented by a four-connected one-cell staircase (resolved; the same type as the channel mask of tutorials/chichibu). 40 columns from the west end to the east end | 300 m³/s | `dry` and `wet` for each configuration `o4`, `o3l0`, `o0`, `s1` |
 | `ob2` | a 26.6° (gradient 1:2) straight line 200 m wide represented by the band of the 4 columns of cells whose distance from the centre line fits within the channel width, with the 2 rows nearest the centre line at each boundary between adjacent columns made channel cells of both columns (resolved; the same as "sharing 2 rows at each step" of examples/coarse_channel). 40 columns | 1,000 m³/s | `dry` and `wet` with configuration `o4` |
 | seawalls | the channels of `ax2` and `dg1` (configuration `o4`) made strips of the sea-side mask (`fn_seaside`; ordinary cells, not `sw`), with seawalls on the land on both sides. `&list_channel` is not used | same as `ax2` and `dg1` | `ax2_sdry`, `ax2_swet`, `dg1_o4_sdry`, `dg1_o4_swet` |
+| `nh` | non-hydrostatic correction (`f_nonhydrostatic = 1`). A strip of 2 cells along the grid with Δx = 1 m (60 m long), with land of 5 cells on both sides. The strip is a channel (virtual walls) or the sea-side mask (seawalls). Ground 0 m everywhere | none (a strip with a closed frame; a Gaussian hump 0.3 m high on a depth of 1 m) | `nh_dry`, `nh_wet` (virtual walls), `nh_sdry`, `nh_swet` (seawalls); configuration `o4` |
 
-There are 20 cases. Every advection configuration states the five switches of `&list_enc` (none depends on the
+`nh` is a configuration that checks that the projection of the non-hydrostatic correction does not correct the edges of
+the walls. The hump is a short wave whose width (2 m) is about the depth (1 m), so the non-hydrostatic correction acts.
+The roughness is 0.01, Δt = 0.02 s, the duration 30 s, and the output every 10 s (the checks read the levels E0002 and
+E0003 at 20 and 30 s). There are no inflow or stage boundaries. The wall crest is at 5 m (absolute elevation: virtual
+walls with `f_bank_datum = 2`, seawalls with `seawall0` and `f_seawall_datum = 2`) and is never overtopped. The ponded
+configurations (`nh_wet`, `nh_swet`) have a pond 0.5 m deep.
+
+There are 24 cases. Every advection configuration states the five switches of `&list_enc` (none depends on the
 defaults). The values are given in the order `f_advection_scheme`, `f_advection_donor`, `f_advection_bend`,
 `f_advection_lateral`, `f_dry_head_cap`.
 
@@ -115,6 +134,22 @@ the sea-side mask and a land cell with a crest is counted as blocked, the same a
 ([Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) §4.3; developer.md §134.9). The configuration
 with seawalls and dry land should therefore give the same conveyance as the configuration that does not compute the land.
 
+**The projection of the non-hydrostatic correction does not cross the walls either.** The non-hydrostatic correction adds
+to the edge velocity $`u_e^{*}`$ from the hydrostatic momentum equation an acceleration from the difference in the
+non-hydrostatic potential $`\phi`$ of the cells on the two sides of the edge
+([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2, §3). The momentum equation overwrites
+the velocity and discharge of a wall edge (0 for a closed wall), so adding the difference in $`\phi`$ to that edge too
+would carry water across a closed wall. ENCflow removes the wall edges of channel levees and seawalls from the edges of
+the non-hydrostatic correction (NH edges) and does not correct them (developer.md §186.1). On the pond side the right-hand
+side of the projection (the divergence of the hydrostatic predicted acceleration) is 0, so $`\phi`$ stays 0 and the pond
+stays still. The equation for $`\phi`$ on the strip side is also the same as when the far side of the wall is dry.
+
+```math
+u_e^{n+1} = u_e^{*} + \Delta t\,\frac{\phi_n - \phi_c}{d_e}\quad (e \notin \mathrm{wall}),
+\qquad
+u_e^{n+1} = u_e^{*}\quad (e \in \mathrm{wall})
+```
+
 **Normal depth.** With a dry landside, the middle of the reach of the channel along the grid is Manning uniform
 flow[^chow59]. In the two-dimensional shallow water equations friction acts only at the bed, so it is counted with the
 depth ($`q`$ is the discharge per channel width: 1,000 / 200 m²/s for `ax2` and 1,000 / 80 m²/s for `ax1`).
@@ -134,15 +169,19 @@ h_n = \left(\frac{n\,q}{\sqrt{S}}\right)^{3/5}
 | $`\bar h_e`$, $`L_k`$, $`\ell_m`$ | depth and length of the control volume, effective inertia coefficient ([Advection schemes](../../../docs/en/users_guide/advection.md) §4.2) | m, m, — |
 | $`h_n`$ | Manning normal depth | m |
 | $`n`$, $`S`$ | roughness coefficient (0.03), bed slope (1/1000) | s/m^(1/3), — |
+| $`u_e^{*}`$, $`u_e^{n+1}`$ | velocity of edge e from the hydrostatic momentum equation (the overwritten value for a wall edge), velocity after the non-hydrostatic correction | m/s |
+| $`\phi_c`$, $`\phi_n`$ | non-hydrostatic potential of the cells on the two sides of the edge (−1/2 times the non-hydrostatic pressure at the bottom) | m²/s² |
+| $`d_e`$, $`\Delta t`$ | distance between the centres of the cells on the two sides of the edge, time step | m, s |
 
 ## Pass criteria
 
-`Check_wallpond.py` reads the level E0003 at 3 hours, the level E0002 at 2 hours, and the input ground and initial pond
-depth, and judges with the following inequalities (depth is level − ground). "Channel cells" are all cells of the channel kind (arranged in row order and column order, and
+`Check_wallpond.py` reads the level E0003 of the 3rd output (3 hours; 30 s for `nh`), the level E0002 of the 2nd output
+(2 hours; 20 s for `nh`), and the input ground and initial pond depth, and judges with the following inequalities (depth
+is level − ground). "Channel cells" are all cells of the channel kind (arranged in row order and column order, and
 compared position by position). There is no comparison with a reference.
 
-**1. Ponding does not change the channel level** (`ax2`, `ax1`, the 4 configurations of `dg1`, `ob2`, and the seawall
-`ax2` and `dg1_o4`: 9 pairs).
+**1. Ponding does not change the channel level** (`ax2`, `ax1`, the 4 configurations of `dg1`, `ob2`, the seawall
+`ax2` and `dg1_o4`, and `nh` with virtual walls and with seawalls: 11 pairs; in `nh` the strip counts as the channel).
 
 ```math
 \max_{\mathrm{ch}}\left|\eta^{\mathrm{wet}} - \eta^{\mathrm{dry}}\right| \le 0.001\ \mathrm{m}
@@ -157,16 +196,18 @@ wall as blocked.
 \max_{\mathrm{ch}}\left|\eta^{\mathrm{other}} - \eta^{\mathrm{ax2\_dry}}\right| \le 0.001\ \mathrm{m}
 ```
 
-**3. No water leaks through the walls** (the 10 ponded cases: the 9 cases whose names end in `wet` and `ax2_levee`). The
-level of the pond cells is compared with the initial level (input ground + 1.5 m) and with the level at 2 hours.
+**3. No water leaks through the walls** (the 12 ponded cases: the 11 cases whose names end in `wet` and `ax2_levee`). The
+level of the pond cells is compared with the initial level (input ground + pond depth: 0.5 m in `nh`, 1.5 m otherwise)
+and with the level of the 2nd output (the superscripts (2) and (3) are the 2nd and 3rd outputs). In `nh` this also
+watches that the projection of the non-hydrostatic correction does not correct the wall edges.
 
 ```math
-\max_{\mathrm{pond}}\left|\eta^{(3\,\mathrm{h})} - (z + h_0)\right| \le 0.001\ \mathrm{m},
+\max_{\mathrm{pond}}\left|\eta^{(3)} - (z + h_0)\right| \le 0.001\ \mathrm{m},
 \qquad
-\max_{\mathrm{pond}}\left|\eta^{(3\,\mathrm{h})} - \eta^{(2\,\mathrm{h})}\right| \le 0.001\ \mathrm{m}
+\max_{\mathrm{pond}}\left|\eta^{(3)} - \eta^{(2)}\right| \le 0.001\ \mathrm{m}
 ```
 
-**4. Steady** (20 cases).
+**4. Steady** (the 20 cases other than `nh`; in `nh` the wave keeps running up and down).
 
 ```math
 \max_{\mathrm{ch}}\left|\eta^{(3\,\mathrm{h})} - \eta^{(2\,\mathrm{h})}\right| \le 0.002\ \mathrm{m}
@@ -183,28 +224,35 @@ reach (40–60 % of the columns).
 
 ![Results: differences of the channel level, pond levels, steadiness and normal depth](figs/result.webp)
 
-**Figure 3** (a) Largest difference in level over the channel cells, items 1 and 2. (b) Item 3: largest difference of
-the level of the pond cells from the initial level (circles) and largest change from 2 to 3 hours (squares). (c) Item 4:
-largest change in channel level from 2 to 3 hours. (d) Item 5: channel depth (column mean) divided by the Manning
-normal depth. Solid lines are a dry landside and dashed lines a pond; the two overlap. The judgement uses the mean over
-the yellow range (40–60 %). The grey bands are the tolerances.
+**Figure 4** (a) Largest difference in level over the channel cells, items 1 and 2. (b) Item 3: largest difference of
+the level of the pond cells from the initial level (circles) and largest change from the 2nd to the 3rd output
+(squares). (c) Item 4: largest change in channel level from 2 to 3 hours. (d) Item 5: channel depth (column mean)
+divided by the Manning normal depth. Solid lines are a dry landside and dashed lines a pond; the two overlap. The
+judgement uses the mean over the yellow range (40–60 %). (e) Long profile of the strip level (mean of the 2 rows) of `nh`
+with seawalls. The coloured solid lines at 10, 20 and 30 s are `nh_sdry` with dry land, and the black dashed lines are
+`nh_swet` with ponds; they overlap. (f) Pond level of `nh` at 30 s (mean of the 5 northern land rows). The grey bands
+are the tolerances.
 
 | Item | Pairs, cases | Value | Tolerance |
 |---|---|---|---|
-| 1. Pond − dry landside (largest difference in channel level) | 9 pairs | 0 in every pair | 1 mm |
+| 1. Pond − dry landside (largest difference in channel level) | 11 pairs | 0 in every pair | 1 mm |
 | 2. Representation of the landside (largest difference in channel level from `ax2_dry`) | `ax2_mask`, `ax2_levee`, `ax2_sdry` | 0, 0, 0 | 1 mm |
-| 3. Pond level (largest difference from the initial level, change from 2 to 3 hours) | the 10 ponded cases | 0, 0 in every case | 1 mm |
-| 4. Steady (largest change in channel level from 2 to 3 hours) | 20 cases | 0–0.2 mm | 2 mm |
+| 3. Pond level (largest difference from the initial level, change from the 2nd to the 3rd output) | the 12 ponded cases | 0, 0 in every case | 1 mm |
+| 4. Steady (largest change in channel level from 2 to 3 hours) | the 20 cases other than `nh` | 0–0.2 mm | 2 mm |
 | 5. Difference from the normal depth | `ax2_dry`, `ax1_dry` | −0.05 % (2.543 m / 2.545 m), −0.10 % (4.406 m / 4.410 m) | ±1 % |
 
-- **A pond does not change the channel level** (item 1). In the 9 pairs (the resolved channel along the grid, the
+- **A pond does not change the channel level** (item 1). In the 11 pairs (the resolved channel along the grid, the
   subgrid channel, the 45° staircase with the 4 configurations of the advection term, the band that shares 2 rows at
-  each step, and the seawall versions of `ax2` and `dg1`), the levels of all channel cells are the same to the digits of
-  the output.
+  each step, the seawall versions of `ax2` and `dg1`, and the 2 pairs of `nh`), the levels of all channel cells are the
+  same to the digits of the output.
 - **Nor does the representation of the landside** (item 2). The configuration whose landside is not computed, the
   resolved levee + pond and the seawalls + dry land have the same level as virtual walls + dry landside.
-- **The ponds do not move** (item 3). In the 10 ponded cases, the pond level equals both the initial level (ground +
-  1.5 m) and the level at 2 hours to the digits of the output.
+- **The ponds do not move** (item 3). In the 12 ponded cases, the pond level equals both the initial level (ground +
+  pond depth) and the level of the 2nd output to the digits of the output.
+- **The projection of the non-hydrostatic correction does not cross the walls either** (`nh`; Figure 4 (e), (f)). While
+  the short wave runs up and down the strip, the pond level stays at 0.5000 m, and the strip level is the same to the
+  digits of the output as in the configuration whose far side of the wall is dry (with virtual walls and with seawalls
+  alike). The strip level is also the same between `nh_dry` with virtual walls and `nh_sdry` with seawalls.
 - **Every case is steady** (item 4). The change in channel level from 2 to 3 hours is 0 in the channels along the grid,
   0.1 mm in the oblique channels and 0.2 mm in `dg1_s1` with scheme 1.
 - **The depth in the middle of the reach matches the normal depth** (item 5). In the column one above the east end, it
@@ -227,29 +275,32 @@ the yellow range (40–60 %). The grey bands are the tolerances.
 - A fine grid (Δx = 20 m, a channel of 10 cells) is not run in this test. Without the treatment of not counting the far
   side of the wall, the conveyance width drops to 0.936 times the channel width on that grid too (1.000 with the
   treatment; developer.md §134.4).
+- Non-hydrostatic effects over an overtopped wall. The non-hydrostatic correction does not correct the wall edges of
+  channel levees and seawalls whatever the level (they are removed from the NH edges even when overtopped). Flow over a
+  wall is handled only by the hydrostatic weir formula.
 - The tolerances of the checks (1 mm, 2 mm) are the digits of the output (0.1 mm for the level) with a margin.
 
 ## How to run
 
 ```
 make
-./Run.sh            # serial (about 40 seconds for the 20 cases)
-./Run_MPI.sh 2      # MPI (N ranks, default 2; the 7 ponded cases are byte-compared with 1 rank)
-python3 Fig.py      # draws Figures 1–3 in figs/ (python3 Fig.py en draws the English version in en/figs/)
+./Run.sh            # serial (about 45 seconds for the 24 cases)
+./Run_MPI.sh 2      # MPI (N ranks, default 2; the 9 ponded cases are byte-compared with 1 rank)
+python3 Fig.py      # draws Figures 1–4 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ```
 
 There is no comparison with a reference. `Check_wallpond.py` judges pass or fail (the exit code of `Run.sh`). `Run_MPI.sh`
 runs all cases with N ranks (N ≤ 4; up to 2 ranks for `ax2_mask`, which computes only 2 rows) and checks them, and
-compares the 7 ponded cases (`ax2_wet`, `ax1_wet`, `dg1_o4_wet`, `dg1_s1_wet`, `ax2_swet`, `dg1_o4_swet`, `ob2_wet`) with
-1 rank (the same executable) (byte comparison of `Log.txt`, E0003 and H0003; the band boundaries cross the channel and
-the levees).
+compares the 9 ponded cases (`ax2_wet`, `ax1_wet`, `dg1_o4_wet`, `dg1_s1_wet`, `ax2_swet`, `dg1_o4_swet`, `ob2_wet`,
+`nh_wet`, `nh_swet`) with 1 rank (the same executable) (byte comparison of `Log.txt`, E0003 and H0003; the band
+boundaries cross the channel and the levees).
 
 | File | Contents |
 |---|---|
 | `make_wallpond.py` | makes the inputs (ground, roughness, mask, initial depth, channel mask, channel width, crest, sea-side mask, boundary table) and the settings `p_<case>.txt` |
-| `Run.sh`, `Run_MPI.sh` | input generation, runs of the 20 cases, checks |
+| `Run.sh`, `Run_MPI.sh` | input generation, runs of the 24 cases, checks |
 | `Check_wallpond.py` | checks (items 1–5) |
-| `Fig.py` | Figures 1–3 |
+| `Fig.py` | Figures 1–4 |
 | `d_<case>/` | inputs (made by `Run.sh`) |
 | `result_<case>/` | results |
 
@@ -259,7 +310,8 @@ the levees).
 - [Advection schemes](../../../docs/en/users_guide/advection.md) §4.4 — the treatment of walls, dry cells and cells behind virtual wall faces
 - [Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) §4.3 — the blocking ratio of the dynamic reassignment of openings (seawalls)
 - [Geographic information](../../../docs/en/users_guide/geoinfo.md) — seawalls (`seawall0`, `fn_seawall`)
-- developer.md §134 (not counting the cells behind a virtual wall face), §134.4 (verification and the fine grid), §134.6 (limits), §134.9 (seawalls), §134.10 (the merge judgment of the lateral-face rule)
+- [Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §4 — where the non-hydrostatic equations are solved (wall edges are not corrected)
+- developer.md §134 (not counting the cells behind a virtual wall face), §134.4 (verification and the fine grid), §134.6 (limits), §134.9 (seawalls), §134.10 (the merge judgment of the lateral-face rule), §186.1 (removing seawall edges from the NH edges of the non-hydrostatic correction)
 - [test/wetbank](../../wetbank/en/README.md) (deceleration by wet banks), [test/sliver](../../sliver/en/README.md) (subgrid channel cells of extremely narrow width)
 
 ## References

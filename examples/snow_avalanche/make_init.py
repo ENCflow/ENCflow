@@ -276,7 +276,7 @@ def write_param(name, c, ddir):
         out.append(line)
     missing = set(rep) - done
     if missing:
-        sys.exit(f"param.txt に {sorted(missing)} の行がありません")
+        sys.exit(f"param.txt has no line for {sorted(missing)}")
     with open(f"param_{name}.txt", "w") as f:
         f.write("\n".join(out) + "\n")
 

@@ -29,6 +29,20 @@ import math
 import struct
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_wfswash.py: checks of the swash-zone transport (f_wfswash of fn_geomorph; developer.md §90.21)
+
+Python standard library only. Usage:
+  python3 Check_wfswash.py rate  result_rate save_rate   # amount of one bed update (formula, shoreline faces)
+  python3 Check_wfswash.py diag  result_diag save_diag   # 45-degree shoreline (no dependence on its direction)
+  python3 Check_wfswash.py eq    save_eq                 # a foreshore at the equilibrium slope does not change
+  python3 Check_wfswash.py mild  save_mild               # build-up of a foreshore milder than equilibrium
+  python3 Check_wfswash.py steep save_steep              # offshore transport on a foreshore steeper than equilibrium
+  python3 Check_wfswash.py obl   result_obl save_obl     # total longshore transport under oblique incidence
+  python3 Check_wfswash.py cliff result_cliff save_cliff # nothing moves in front of a cliff the runup does not reach
+  python3 Check_wfswash.py flow  result_flow save_flow   # coupling (sediment conservation in a closed basin, etc.)
+"""
+
 G = 9.8                 # 重力加速度(既定 p%gg)
 KC = 1.6e-3             # wfswash_kc の既定(Larson ら 2004)
 KL = KC                 # wfswash_kl の既定(= K_c。Larson & Wamsley 2007)
@@ -434,7 +448,7 @@ def check_flow(d, sd):
 
 def main():
     if len(sys.argv) < 3:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     mode = sys.argv[1]
     if mode == "rate":
@@ -454,7 +468,7 @@ def main():
     elif mode == "flow":
         check_flow(sys.argv[2], sys.argv[3])
     else:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     if failed:
         print("=== Check_wfswash.py %s: FAIL (%d) ===" % (mode, len(failed)))

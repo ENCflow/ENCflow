@@ -445,7 +445,7 @@ end function
 ! エッジ (i,j)-(in,jn) が海岸堤防の壁エッジか(seawall_wall が流速・流量を上書きする
 ! エッジ = 海側マスクのセルと、天端を持つ陸側セルの間。seawall_wall の対象判定と
 ! 同一に保つこと)。移流項の近傍の判定(vwall_between)と、開口の動的な振り替えの
-! 塞がり率(sblk)が使う(§134.9)
+! 塞がり率(sblk)が使う(§134.9)。非静水圧補正の NH エッジからも外す(§186.1)
 !----------------------------------------------------------------------
 pure module function swall_edge(g, i, j, in, jn) result(res)
   type(t_geoinfo), intent(in) :: g

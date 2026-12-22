@@ -43,7 +43,7 @@ try:
     from pdfminer.high_level import extract_pages
     from pdfminer.layout import LTCurve, LTFigure, LTLine, LTRect
 except ImportError:
-    sys.exit("pdfminer.six が必要です: pip install pdfminer.six")
+    sys.exit("pdfminer.six is required: pip install pdfminer.six")
 
 # J-STAGE で 2026-10-26 に入手した PDF(36_36.1741.pdf)。違う版でも動くことはあるが、
 # 図の位置・描画が変わっていれば読み取りを誤るので、照合結果を必ず確かめること
@@ -412,7 +412,7 @@ def psi_panel(items, spec, pan, hours):
 
 
 def extract(pdf, ev, spec, outdir):
-    print("== %s(%s、PDF %d ページ)" % (ev, spec["figure"], spec["page"]))
+    print("== %s (Fig. %s, PDF page %d)" % (ev, spec["figure"].split("−")[-1], spec["page"]))
     items = collect(pdf, spec["page"])
     ts = spec["time"]
 
@@ -613,7 +613,8 @@ def extract(pdf, ev, spec, outdir):
                 psi_curves=["%s %s %s %.3f m" % (pan["panel"], pan["source"], pan["site"], d) for pan, d, _ in psi])
     with open(os.path.join(outdir, "meta_%s.json" % ev), "w") as f:
         json.dump(meta, f, indent=1, ensure_ascii=False)
-    print("  time 0 = %s, end = %.1f h, prval points = %d (max 999)" % (t0_label, t_end, k))
+    print("  time 0 = %s, end = %.1f h, prval points = %d (max 999)"
+          % ("0 h (time 0 of the figure's time axis)" if t_axis0 is None else t_axis0.strftime("%Y-%m-%d %H:%M"), t_end, k))
 
 
 def write_baseflow(outdir, ev, obs, name):
@@ -627,7 +628,9 @@ def write_baseflow(outdir, ev, obs, name):
 
 def main():
     if len(sys.argv) < 2:
-        sys.exit(__doc__)
+        sys.exit("usage: python3 extract_tani2023.py <PDF of the paper> [output directory (default data)]\n"
+                 "extracts the rainfall, the observed runoff and the paper's computed runoff of each event from the "
+                 "figures of Tani (2023); needs pdfminer.six")
     pdf = sys.argv[1]
     outdir = sys.argv[2] if len(sys.argv) > 2 else "data"
     with open(pdf, "rb") as f:

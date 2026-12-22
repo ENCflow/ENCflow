@@ -72,13 +72,13 @@ ok2 = smax <= tanphi + TOL_SLOPE
 ok3 = ZTOP - zmax > MIN_DROP
 ok4 = ident < TOL_SD
 ok5 = smax >= tanphi - TOL_REACH
-print("(1) 体積保存   : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
-print("(2) 最大勾配   : %.8f <= tan(%g deg) + %.0e = %.8f : %s"
+print("(1) volume conservation : sum(z - z0) = %.3e m*cell (tol %.0e) : %s" % (sum_dz, TOL_SUM, "PASS" if ok1 else "FAIL"))
+print("(2) max slope           : %.8f <= tan(%g deg) + %.0e = %.8f : %s"
       % (smax, PHI, TOL_SLOPE, tanphi + TOL_SLOPE, "PASS" if ok2 else "FAIL"))
-print("(3) 活性確認   : peak %.2f -> %.3f m (drop > %.1f) : %s" % (ZTOP, zmax, MIN_DROP, "PASS" if ok3 else "FAIL"))
-print("(4) 共動更新   : max|(sd-sd0)-(z-z0)| = %.3e m : %s" % (ident, "PASS" if ok4 else "FAIL"))
-print("(5) 緩みすぎ   : %.8f >= tan(%g deg) - %.0e = %.8f : %s"
+print("(3) activity check      : peak %.2f -> %.3f m (drop > %.1f) : %s" % (ZTOP, zmax, MIN_DROP, "PASS" if ok3 else "FAIL"))
+print("(4) co-moving update    : max|(sd-sd0)-(z-z0)| = %.3e m : %s" % (ident, "PASS" if ok4 else "FAIL"))
+print("(5) not over-relaxed    : %.8f >= tan(%g deg) - %.0e = %.8f : %s"
       % (smax, PHI, TOL_REACH, tanphi - TOL_REACH, "PASS" if ok5 else "FAIL"))
 ok = ok1 and ok2 and ok3 and ok4 and ok5
-print("== repose 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== repose check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

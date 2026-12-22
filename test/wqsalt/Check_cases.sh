@@ -8,6 +8,9 @@ rc=0
 $C mix     result_mix 81 81 10 0.5 200 1 600 3 || rc=1         # 分散が 2·D·t で増える・等方・質量保存
 $C uniform result_mixflow 40 20 100 1 2 3 || rc=1              # 一様な濃度は揺れる水の中でも一様
 $C wall    result_mixwall 40 20 10 21 2 || rc=1                # 乾いた尾根は混合を通さない
+$C vwall   result_mixbank 40 20 10 1 20 1 20 2 || rc=1         # 河道の堤防(仮想壁面)は混合を通さない
+$C vwall   result_mixsea 40 20 10 1 20 1 20 2 || rc=1          # 海岸堤防(仮想壁面)は混合を通さない
+$C vwall   result_mixplot 40 20 10 2 20 2 19 2 || rc=1         # 水田の区画の畦畔(仮想壁面)は混合を通さない
 $C gv      result_mixgv 24 12 10 2 || rc=1                     # 家屋の空隙率の違うセルの間で質量保存・濃度が一様
 $C gv      result_mixwd 24 12 10 2 || rc=1                     # サブグリッド河道幅のセルをまたいで質量保存・濃度が一様
 # --- 析出と溶解(wq_csat・wq_kdis)---

@@ -450,7 +450,7 @@ for both Δx = 1 m and 4 m, with talus erodibility 0.1 and 0.01 (+ κ_s = 0.2).
   passes through a shoulder that keeps collapsing, and the angles and the retreat rate in the table
   are averaged over the azimuth. Run with `rf_iso` = 1, which measures the drops to the cells of a
   square window scaled to the distance r_c (a run that is not a Makefile target; developer.md
-  sec. 176.11), the same set-up stops collapse on all four diagonals, and the outline of the cap rock
+  sec. 197.11), the same set-up stops collapse on all four diagonals, and the outline of the cap rock
   becomes a star that bulges along the grid axes (the radius of the cap rock at 8.6×10⁷ s is 22 m along
   the axes and 13 m on the diagonals).
 - **With Δx = 4 m the window collapse acts only on the initial cliff.** The drop within the disc

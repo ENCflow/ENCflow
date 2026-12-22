@@ -34,8 +34,9 @@ def build(lang):
     ax = plot_axes(fig, 1000, 90, 700, 480)
     phi = np.tan(np.radians(35.)); s = 1.65; cstar = 0.6
     th = np.linspace(0.0, 0.6, 600)
-    stony = th / (s * (phi - th)); stony = np.where(th > 0.138, np.minimum(stony, 0.9 * cstar), np.nan)
-    imm = np.where((th > 0.03) & (th <= 0.138), 6.7 * (th / (s * (phi - th))) ** 2, np.nan)
+    tb = s * phi / (6.7 + s)   # 石礫型と未成熟の境(6.7 c∞d = 1。m_geomorph_debris の ceq_debris)
+    stony = th / (s * (phi - th)); stony = np.where(th > tb, np.minimum(stony, 0.9 * cstar), np.nan)
+    imm = np.where((th > 0.03) & (th <= tb), 6.7 * (th / (s * (phi - th))) ** 2, np.nan)
     ax.plot(th, stony, color=BLUE, lw=2, gid='stony'); ax.plot(th, imm, color=ORANGE, lw=2, gid='immature')
     ax.axhline(0.9 * cstar, color=MUTED, lw=1, ls=':', gid='cap')
     ax.plot([0, 0.03], [0, 0], color=MUTED, lw=2)

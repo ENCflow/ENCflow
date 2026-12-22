@@ -36,7 +36,7 @@ water-level-prescribed cells ([Boundary conditions](boundary.md)).
 Give the thickness and extent of the erodible layer as the soil depth
 sd (sd=0 means non-erodible).
 The two ways of representing the sea and where the sediment goes in each are shown in the figure of
-[the sea mask and the fate of sediment](geomorph.md#suspended-sediment-f_suspend) in the chapter.
+[representing the sea and where sediment goes](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-processes) in the chapter.
 
 - **Sand**: the model's native regime. f_esform=2 (Itakura-Kishi) with
   susp_wf=0 (Rubey-derived) works without calibration parameters.
@@ -61,12 +61,23 @@ grain-size distribution (inland fining) is not represented. hs is a
 passive scalar under the dilute assumption; high-concentration mud
 flows (density currents) are out of scope.
 
+The example [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) computes a flume experiment of a tsunami
+entering a harbor and compares the erosion and deposition around the harbor with the measurements. It gives the measured
+offshore water level by prescribed water level cells and the soil depth only over the movable bed, and computes the pickup
+in two ways: Itakura-Kishi (no calibration) and f_esform=1 with its coefficient fitted to the measured eroded volume. The
+eroded volume comes close to the measurement, but the deposited volume is half the measured one and the sand deposited at
+the centre of the eddy in the harbor is not represented. With the secondary-flow transport of suspended sediment
+(susp_secflow), the sand gathers at the centre of the eddy, but too much; adding also the correction for the saturation
+of the secondary flow in sharp bends (sec_sat) brings the deposition in the middle of the harbor close to the
+measurement (with the coefficients at their defaults, checked with this experiment only; the sections "Sensitivity" and
+"What this model cannot represent, and the limits of accuracy" of the example).
+
 ## 2. River-mouth deltas
 
 The process in which a river entering still water
 builds a mouth bar, bifurcates, grows lobes and switches channels can be
 computed with settings alone, representing the sea as ordinary cells + an
-initial water level as in [the sea mask and the fate of sediment](geomorph.md#suspended-sediment-f_suspend) in the chapter and supplying both sand and mud (see the example
+initial water level as in [representing the sea and where sediment goes](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-processes) in the chapter and supplying both sand and mud (see the example
 [examples/delta](../../../examples/delta/en/README.md), which also explains which mechanisms each
 type of delta needs and gives the expected results). Minimal set-up: a flat
 basin of ordinary cells 1.5-2 m deep

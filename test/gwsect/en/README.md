@@ -6,7 +6,7 @@
 
 On a cell with a [cross-section shape (sigma law)](../../../docs/en/users_guide/channel.md#cross-section-shape-sigma-law)
 (`p_sect_m`), the surface water depth $`h`$ is the depth of the water level, and the volume is proportional to the
-rectangle-equivalent depth $`v_h(h)`$. This conservation test checks that the volume is kept when modules outside the
+rectangular-equivalent depth $`v_h(h)`$. This conservation test checks that the volume is kept when modules outside the
 shallow-water flow (infiltration and seepage of the groundwater, the conduit layer, snowmelt) add water to or remove it
 from the surface. It lays a σ channel over the same closed valley as [test/gwwidth](../../gwwidth/en/README.md) and uses
 the total water, the rain total, the concentration of a tracer carried by the rain, and the evapotranspiration total.
@@ -32,7 +32,7 @@ for bit; `Check_gwsect.py` decides the rest.
 
 ## Setup
 
-![Setup: plan, cross-section, σ sections and rectangle-equivalent depth of the closed valley](figs/setup.webp)
+![Setup: plan, cross-section, σ sections and rectangular-equivalent depth of the closed valley](figs/setup.webp)
 
 **Figure 1** Setup. (a) Plan. A closed valley of 12 × 8 cells; column 10 is the σ channel (the light-blue strip is the
 2 m channel width; in the 2 configurations without the width, the whole width of column 10 is the channel). The square
@@ -41,7 +41,7 @@ elevation (`depth_rw`), and that depth is the transition depth D of σ. The rain
 groundwater flow gathers it toward the valley, and it seeps out into the channel. (c) Sections of column 10 (vertical
 exaggeration). Water of depth h = 0.3 m is drawn in the 2 m wide σ section and in the full-cell σ section without the
 width. The surface width is $`W\,\sigma(h)`$, and the dashed line is the rectangle of the same area (height $`v_h`$).
-(d) Rectangle-equivalent depth $`v_h(h)`$. When $`\Delta v`$ is added to the surface, adding it as a volume gives the
+(d) Rectangular-equivalent depth $`v_h(h)`$. When $`\Delta v`$ is added to the surface, adding it as a volume gives the
 depth $`v_h^{-1}(v_h(h) + \Delta v)`$ (①), while adding $`\Delta v`$ to the depth increases the volume by only about
 $`\sigma(h)\,\Delta v`$ (②).
 
@@ -73,7 +73,7 @@ the totals are the values in the wq.csv ledger.
 ## Theory
 
 **Cross-section shape σ.** The surface width of a σ cell is $`\sigma(h)`$ times the channel width (the cell width when
-there is no channel width). The rectangle-equivalent depth $`v_h`$, the cross-section area divided by the width, is the
+there is no channel width). The rectangular-equivalent depth $`v_h`$, the cross-section area divided by the width, is the
 integral of $`\sigma`$, and the surface water volume of the cell is $`g_v\,w_{\mathrm{frac}}\,A\,v_h(h)`$
 ([channel models explained](../../../docs/en/users_guide/channel_models.md) §3). $`m = 0`$ is a rectangle and 0.5 a
 parabola-like section; at $`h \ge D`$ the section becomes rectangular. The H map is the depth of the water level $`h`$.
@@ -90,7 +90,7 @@ h - \dfrac{m}{m+1}\,D & (h \ge D)
 
 **Adding and removing by volume.** Modules outside the shallow-water flow add or remove the surface water of a σ cell
 in $`v_h`$, not in depth. When subsurface storage $`\Delta h_g`$ (per cell plan area) or melted snow is added to the
-surface, the rectangle-equivalent depth on the channel's plan area $`\Delta v = \Delta h_g/(g_v\,w_{\mathrm{frac}})`$ is
+surface, the rectangular-equivalent depth on the channel's plan area $`\Delta v = \Delta h_g/(g_v\,w_{\mathrm{frac}})`$ is
 added and the depth is recomputed. Infiltration decides its amount as a drop of the water level $`\Delta h`$
 (infiltration over the wetted width) and hands the volume actually removed to the subsurface.
 
@@ -150,8 +150,8 @@ E(t) - E(t_0) = PET\,A_{\mathrm{dom}}\,(t - t_0)
 | $`h`$ | Surface water depth (on a σ cell, the depth of the water level; the H map) | m |
 | $`D`$, $`m`$ | Transition depth (= cut depth 0.5 m), shape exponent (0.5) | m, — |
 | $`\sigma`$ | Surface-width ratio | — |
-| $`v_h`$ | Rectangle-equivalent depth (cross-section area ÷ width) | m |
-| $`\Delta v`$ | Rectangle-equivalent depth of the water added or moved (per channel plan area) | m |
+| $`v_h`$ | Rectangular-equivalent depth (cross-section area ÷ width) | m |
+| $`\Delta v`$ | Rectangular-equivalent depth of the water added or moved (per channel plan area) | m |
 | $`A`$, $`A_{\mathrm{dom}}`$ | Cell area (100 m²), total area of the active cells (9600 m²) | m² |
 | $`W`$, $`w_{\mathrm{frac}}`$ | Channel width (2 m), channel plan-area fraction (0.2, 0.1 in the end cells; 1 without the channel width) | m, — |
 | $`g_v`$ | Building porosity (1 in this valley) | — |
@@ -244,7 +244,7 @@ value 0 sit at the left edge).
 - At the judged times, the surface water volume, summed as $`v_h(h)`$ times A0000 ($`w_{\mathrm{frac}}`$) times the area
   in the channel column and the depth times the area elsewhere, equals the surface water of Log.txt (310.42, 373.02,
   115.00 and 192.00 m³ in configurations 1–4). The channel depth h = 1.111 m of configuration 1 is 0.945 m as a
-  rectangle-equivalent depth.
+  rectangular-equivalent depth.
 - In configurations 1 and 4 the water overflowing the channel ponds in columns 9 and 11 on both banks; in configuration 2
   (σ over the full cell) and configuration 3 the water stays inside column 10 (Figure 2 (b)).
 - The concentration does not move from 1 mg/L on any map (deviation 0). The substance of the rain reaches the surface
@@ -267,7 +267,7 @@ value 0 sit at the left edge).
 - Only one cross-section shape is tested, $`m`$ = 0.5 and D = 0.5 m; triangle-like sections ($`m`$ = 1) and others are
   not exercised. The channel is only cut into the ground; cells where the levee crest sets D, or where a moving bed
   changes D, are not exercised.
-- σ cells that hold water from the start are not exercised (the initial depth is treated as rectangle-equivalent, a
+- σ cells that hold water from the start are not exercised (the initial depth is treated as rectangular-equivalent, a
   known compromise; developer.md §26.2).
 - The other modules that use the same adding and removing (pore water of landform change, soil buried by lava, the VZ
   exit, glacier meltwater, the saltwater layer, the change of porosity by building destruction) do not run in this

@@ -373,7 +373,7 @@ def main():
         fig_map()
         fig_timap()
     else:
-        print('result/Log.txt がないので結果の図を描かない(先に ./Run.sh を実行する)')
+        print('result/Log.txt not found, so the result figures are not drawn (run ./Run.sh first)')
 
 
 if __name__ == '__main__':

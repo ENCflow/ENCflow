@@ -407,24 +407,22 @@ def sens():
 
 def table():
     """README 用の数表(Markdown)"""
-    names = {"nowood": T("流木なし", "no driftwood"), "ledger": T("台帳だけ", "ledger only"),
-             "jam": T("集積の抵抗あり(基本)", "with the drag of the jam (base)"),
-             "slow": T("10 層で全量", "all at 10 layers"),
-             "e03": T("捕捉率 0.3 のまま", "capture ratio stays 0.3"), "e01": T("捕捉率 0.1 のまま", "capture ratio stays 0.1"),
-             "loose": T("すき間の多い集積(φ = 0.2)", "loose jam (φ = 0.2)"), "dense": T("詰まった集積(φ = 0.4)", "dense jam (φ = 0.4)")}
+    names = {"nowood": "no driftwood", "ledger": "ledger only",
+             "jam": "with the drag of the jam (base)",
+             "slow": "all at 10 layers",
+             "e03": "capture ratio stays 0.3", "e01": "capture ratio stays 0.1",
+             "loose": "loose jam (φ = 0.2)", "dense": "dense jam (φ = 0.4)"}
     cases = [c for c in names if have(c)]
     ms = {c: metrics(c) for c in cases}
-    print(T("| ケース | 橋に集積 (m³) | 橋の 10 m 上流の最大水深 (m) | 迂回が始まる時刻 | 迂回流量の最大 (m³/s) | 氾濫原の浸水面積 (ha) | 氾濫原の最大浸水深 (m) |",
-            "| Case | Jammed at the bridge (m³) | Max depth 10 m upstream of the bridge (m) | Bypass starts | Peak bypass discharge (m³/s) | Flooded floodplain area (ha) | Max depth on the floodplain (m) |"))
+    print("| Case | Jammed at the bridge (m³) | Max depth 10 m upstream of the bridge (m) | Bypass starts | Peak bypass discharge (m³/s) | Flooded floodplain area (ha) | Max depth on the floodplain (m) |")
     print("|---|---:|---:|---:|---:|---:|---:|")
     for c in cases:
         m = ms[c]
         print("| %s (`%s`) | %s | %.2f | %s | %.0f | %.1f | %.2f |"
               % (names[c], c, ("%.0f" % m["jam"]) if "jam" in m else "—", m["hmax"],
-                 ("%d" % int(m["t_by"] + 0.5) + T(" 分", " min")) if m["t_by"] is not None else "—", m["qby"], m["area"], m["hfp"]))
+                 ("%d" % int(m["t_by"] + 0.5) + " min") if m["t_by"] is not None else "—", m["qby"], m["area"], m["hfp"]))
     print()
-    print(T("| ケース | 流木になった量 (m³) | 橋に集積 (m³) | 氾濫原に堆積 (m³) | 領域の外へ (m³) |",
-            "| Case | Recruited (m³) | Jammed at the bridge (m³) | Deposited on the floodplain (m³) | Left the domain (m³) |"))
+    print("| Case | Recruited (m³) | Jammed at the bridge (m³) | Deposited on the floodplain (m³) | Left the domain (m³) |")
     print("|---|---:|---:|---:|---:|")
     for c in cases:
         m = ms[c]

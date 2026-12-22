@@ -97,7 +97,7 @@ def frame(dx, theta):
         ox = ((u + 0.5) * dx - math.sqrt(2) * L) / 2
         oy = ((v - 0.5) * dx + math.sqrt(2) * L) / 2
     elif theta != 0.0:
-        sys.exit("向きは 0 か 45 だけ")
+        sys.exit("orientation must be 0 or 45")
     nx = int(math.ceil((max(xs) + ox) / dx - 1e-9)) + 1
     ny = int(math.ceil((max(ys) + oy) / dx - 1e-9)) + 1
     return nx, ny, ox, oy, c, sn, s_end
@@ -183,8 +183,8 @@ def write_grid(ss, dx, theta):
         f.write(f"{nx} {ny} {ox:.6f} {oy:.6f} {dx:g} {theta:g}\n")
     outlet, p1, p2 = records(dx, theta, kind, s, n)
     naxis = int(((kind == 1) & (np.abs(n) < 1e-6)).sum())
-    print(f"{grid_name(ss, dx, theta)}: nx = {nx}, ny = {ny}, 谷 {int((kind == 1).sum())} 海 {int((kind == 4).sum())} セル"
-          f"(面積 {(kind == 1).sum() * dx * dx / 1e6:.4f} km²、谷底の軸上のセル {naxis})")
+    print(f"{grid_name(ss, dx, theta)}: nx = {nx}, ny = {ny}, valley {int((kind == 1).sum())} sea {int((kind == 4).sum())} cells"
+          f" (area {(kind == 1).sum() * dx * dx / 1e6:.4f} km², cells on the valley-floor axis {naxis})")
     return ddir, nx, ny, outlet, p1, p2
 
 
@@ -203,7 +203,7 @@ def write_param(name, ddir, dx, nx, ny, outlet, p1, p2, variant):
             head, _, tail = line.partition("=")
             val_comment = tail.split("!", 1)
             if name == BASE and val_comment[0].strip().replace(" ", "") != rep[key].replace(" ", ""):
-                sys.exit(f"param.txt の {key} = {val_comment[0].strip()} は計算値 {rep[key]} と違う")
+                sys.exit(f"param.txt: {key} = {val_comment[0].strip()} differs from the computed value {rep[key]}")
             comment = "!" + val_comment[1] if len(val_comment) > 1 else ""
             line = f"{head}= {rep[key]}"
             if comment:
@@ -212,7 +212,7 @@ def write_param(name, ddir, dx, nx, ny, outlet, p1, p2, variant):
         out.append(line)
     missing = set(rep) - done
     if missing:
-        sys.exit(f"param.txt に {sorted(missing)} の行がありません")
+        sys.exit(f"param.txt has no line for {sorted(missing)}")
     if name != BASE:
         with open(f"param_{name}.txt", "w") as f:
             f.write("\n".join(out) + "\n")

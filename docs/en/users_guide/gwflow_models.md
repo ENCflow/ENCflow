@@ -7,10 +7,10 @@
 This page gives the equations, the basis of the default values and the
 models referred to for each model of the [groundwater chapter](gwflow.md):
 bucket, Green-Ampt, lateral flow, weathered bedrock layer, conduit
-continuum layer, well pumping and frozen ground. The implementation is in
-`src/m_gwflow*.f90` (one submodule per model); the design history is in
+continuum layer, well pumping, frozen ground and streambed exchange. The implementation is in
+`src/m_gwflow*.f90` (one module per model); the design history is in
 docs/handoff_gwflow_tani.md, docs/gwconduit_plan.md and developer.md §16,
-§46 and §64.
+§46, §64 and §192.
 
 **Contents**
 
@@ -40,9 +40,15 @@ exfiltrates to the surface water $`h`$.
 **Update interval.** With `dt_gwflow` the models are evaluated every
 $`n = \mathrm{NINT}(\texttt{dt\_gwflow}/\Delta t)`$ steps with the effective
 time step $`\Delta t_s = n\Delta t`$ (the rates are consistent with the
-thinning). The order of execution is frost → vertical → lateral of layer 1
-→ layer 2 → conduit layer → pumping, and this order is the coupling
-specification.
+thinning; a value below $`\Delta t/2`$, for which $`n`$ would be 0, stops the run, and 0 or less means every
+step). The order of execution is frost → vertical → lateral of layer 1
+→ layer 2 → conduit layer → pumping (figure 1), and this order is the coupling
+specification. The stability conditions of the explicit schemes (§4, §6) depend on $`\Delta t_s`$, so the more
+the updates are thinned, the more easily the limits are exceeded.
+
+![Order of the groundwater computation and the water passed between storages](../../figs/gwflow_models_order_en.svg)
+
+**Figure 1:** Order of the groundwater computation and the water passed between storages (schematic). (a) Place within one step: groundwater is computed after the surface flow (including structures and pumping stations) and dam_gw, the forcing of the groundwater head to the lake level, and before the sharp-interface two-layer salt model, water quality and evapotranspiration. (b) Stages of one groundwater update (every $`\Delta t_s`$): they run in the order ①–⑥, and the stages of unused models are skipped. Rows are storages and arrows show the direction of the water each stage moves (not its amount).
 
 **Position.** It is a shallow-groundwater model for runoff analysis. The
 design lets Tani's mechanism[^tani97] emerge from "a generic vertical
@@ -62,8 +68,8 @@ scenario on a steep slope).
 
 The simplest model: a constant capacity $`K`$ (`gw_infil_mmh`) moves surface
 water into a storage of capacity $`c`$ (`gw_capacity`). The default
-$`K`$ = 10 mm/h is the saturated conductivity of sandy loam (soil table of
-§3) and $`c`$ = 0.2 m equals a 1 m soil times a specific yield of 0.2, the
+$`K`$ = 10 mm/h is the saturated conductivity of sandy loam
+([recommended values of the chapter](gwflow.md#recommended-values-by-pattern)) and $`c`$ = 0.2 m equals a 1 m soil times a specific yield of 0.2, the
 default capacity of the Green-Ampt model (switching models does not change
 the storage). Because the capacity is given directly by `gw_capacity`, the
 bucket cannot be combined with the lateral flow or the second layer, which
@@ -87,7 +93,10 @@ $`\Delta\theta = s_y`$, and the cumulative infiltration $`F`$ is identified
 with the **current storage** $`h_g`$ (a Green-Ampt variant whose capacity
 recovers when the lateral flow drains the layer; a design choice that
 needs no private state, so a restart closes with $`h_g`$ alone). The
-divergence at $`F \to 0`$ is regularised by $`F_{\text{eff}}`$. `gw_psif` = 0
+divergence at $`F \to 0`$ is regularised by $`F_{\text{eff}}`$. Because of this regularisation, a dry cell whose
+storage is less than $`K_{sv}\Delta t_s`$ takes in, in one update, up to $`\psi_f\Delta\theta`$ of water on top of
+$`K_{sv}\Delta t_s`$ (when there is enough ponded water; 22 mm for a sandy loam with $`\psi_f`$ = 0.11 m and
+$`\Delta\theta`$ = 0.2; independent of $`\Delta t_s`$). `gw_psif` = 0
 (default) degenerates to the constant capacity $`K_{sv}`$. $`K_{sv}`$ and
 $`\psi_f`$ can be given as maps by land use; cells with $`K_{sv} = 0`$ are
 impervious (pavement). In river cells with a channel width and in cells with a
@@ -101,10 +110,12 @@ the bound of the bucket model is the same).
 
 ![Green-Ampt infiltration capacity and the head of the conduit layer](../../figs/gwflow_models_en.svg)
 
+**Figure 2:** (a) Green-Ampt infiltration capacity $`f_v`$ against the cumulative infiltration $`F`$ (= the storage $`h_g`$), with $`K_s`$ and $`\psi_f`$ by soil texture and $`\Delta\theta`$ = 0.2. The suction makes it large while $`F`$ is small, and it approaches $`K_{sv}`$ as $`F`$ grows. (b) Head of the conduit layer against its storage, the piecewise line of §6 (default $`c`$, $`s_y`$ and $`s_{slot}`$). Beyond a full conduit it rises 50 times more steeply.
+
 **Basis of the defaults.** $`K_{sv}`$ = 10 mm/h rounds the sandy-loam value
 (10.9 mm/h) of the Green-Ampt parameters by soil texture of Rawls et
 al.[^rawls83]; it is smaller than the infiltration capacity of Japanese
-forest soils (commonly above 100 mm/h), on the side that does not
+forest soils (often above 100 mm/h; our own guide), on the side that does not
 over-estimate the infiltration loss of floods. The $`K_s`$, $`\psi_f`$ and
 effective porosity by texture are in the
 [recommended values of the chapter](gwflow.md#recommended-values-by-pattern).
@@ -164,22 +175,52 @@ without the strip; developer.md §198).
 The passage widths $`L_k`$ and distances $`\Delta s_k`$ are the same
 eight-direction shares as the ENC core ([ENC grid](encgrid.md) §2;
 `gw_diagratio`), which lets converging flow along diagonal valleys be
-represented. There is no exchange with the sea cells of the sea mask
-(fn_sw): sea cells are a no-flux boundary of the lateral flow. The
+represented.
+
+**Boundaries.** There is no exchange with the outside of the domain (outside the mask) or with the sea cells of
+the sea mask (fn_sw) (a no-flux boundary; the storage of sea cells is not updated). The
 exchange driven by the head difference between the aquifer and the sea is
 the job of f_salt_gw=1 of the [sharp-interface two-layer salt model](salt.md);
-lateral flow alone produces no groundwater discharge to the sea.
+lateral flow alone produces no groundwater discharge to the sea. Cells with a given water level
+([boundary conditions](boundary.md)) get no special treatment, but their surface level is held, so while
+saturated they act as a boundary with a fixed $`H = z + h`$. Groundwater they receive seeps to the surface and
+leaves the system (because the surface level is held), and what they give to their neighbours is made up by the
+vertical infiltration of the next update (the refill is limited by the infiltration capacity). Forcing the
+groundwater head to the lake level, dam_gw
+([structures](structure.md#forcing-the-groundwater-head-to-the-lake-level-dam_gw)), is a separate path that sets
+the storage of the lake cells to the value given by the lake level.
 
-**Stability.** Being explicit, the structural bound $`h_{gw} \le s_d`$ gives
+**Stability.** Being explicit, two limits are checked and printed at initialisation. Both are evaluated once, on
+the initial topography (they are not checked again when landform change alters the slopes). The first is the
+diffusion condition: the structural bound $`h_{gw} \le s_d`$ gives
 
 ```math
 \Delta t_s \le \frac{s_y\,\Delta x\,\Delta y}{2\,K_{sh}\,\max(s_d)\sum_k L_k/\Delta s_k}
 ```
 
-which is checked at initialisation; the run stops with the limit printed
-when it is exceeded. The dry test and the excess-outflow reduction are the
-same mechanisms as in the shallow water solver (regularisation thickness
-`gw_eps`).
+and the run stops when it is exceeded. The second is the advection condition due to the slope of the head
+bottom $`z_b = z - s_d`$. The part of the edge flux due to the difference of the bottoms,
+$`K_{sh}\,h_e\,S_k\,L_k`$ ($`S_k = (z_{b,c} - z_{b,n})/\Delta s_k`$), flows out in proportion to the upstream
+saturated thickness, so the condition that the edges going downhill do not together empty the storage of a cell
+in one update is
+
+```math
+\Delta t_s \le \frac{s_y\,\Delta x\,\Delta y}{K_{sh}\,\max_{cell}\sum_k L_k\,\max(0,\,S_k)}
+```
+
+(the passage widths are those after the transfer of blocked diagonal shares). Exceeding this one does not stop the
+run; a warning is printed.
+
+![The two stability conditions of the lateral flow](../../figs/gwflow_models_dtlimit_en.svg)
+
+**Figure 3:** The two stability conditions of the lateral flow (a schematic and a graph drawn from the formulas). (a) The head difference of an edge flux splits into a part from the difference of the saturated thickness (diffusive) and a part from the slope of the head bottom (advective). The slope part moves water downhill even at equal thickness. (b) Upper limit of $`\Delta t_s`$ with the defaults ($`K_{sh}`$ = 1e-4 m/s, $`s_y`$ = 0.2, $`s_d`$ = 1 m, `gw_diagratio` = 1/3, square cells) against a uniform slope $`S`$ along a grid axis. The diffusive limit does not depend on the slope, and the advective limit is inversely proportional to $`S`$. The two cross at $`S = 2\,s_d(4 - 2d)/\Delta x`$; on steeper slopes the advective limit is the smaller one (from gentler slopes on coarser grids).
+
+**Excess-outflow reduction.** The edge flux is capped at the amount that leaves the regularisation thickness
+`gw_eps` in the upstream cell. The cap is per edge; the sum of the edges leaving a cell is not limited. Beyond the
+advection condition, the flow of cells on steep slopes is held back, and a cell that drains through several edges
+can get a negative $`h_g`$. A negative $`h_g`$ is not counted in S_grnd, so S_total appears to increase by that
+amount (developer.md §192.5, in Japanese; shown by configuration 5 of
+[test/gwlateral](../../../test/gwlateral/en/README.md)).
 
 **Conductance along walls.** In the interior the eight-direction shares
 add up to isotropic diffusion (diffusivity $`K_{sh}h_{gw}/s_y`$) whatever
@@ -194,7 +235,10 @@ directions (`f_opening_dynamic`). The lateral flow makes the same transfer
 by default (`f_gw_opening = 1`; 0 = no transfer): the passage width of the
 blocked diagonals crossing the same interface is added to the axis edge (at
 each end cell of the edge, count how many of the two diagonals crossing the
-interface are blocked, and add the mean number of diagonals). The
+interface are blocked, and add the mean number of diagonals). The rule is the same as for the shallow water flow
+(figure 2 (a) of [passage widths of the edges](passage_width.md#41-rule); the numbers in the figure are for the
+shallow-water default $`p_d`$ = 0.586, and with the lateral-flow default $`d`$ = 1/3 one transferred diagonal
+adds $`\Delta/6`$). The
 conductance along walls then equals the interior value, and in a strip one
 cell wide the axis edges get the full cell width. Only outside and sea
 cells block (a dry cell does not cause a transfer), and the lateral flow in
@@ -205,10 +249,12 @@ cells wide by an outside mask along the ridges, the groundwater flow down
 the valley comes out smaller (developer.md §16.6; differences from earlier
 versions in §12).
 
-**Basis of the default.** $`K_{sh}`$ = 360 mm/h (1e-4 m/s) is ten times the
-matrix $`K_s`$ (sandy loam 1e-5 m/s), after the observations that the
-effective lateral conductivity of hillslopes through macropores and pipe
-flow is one to two orders larger than the matrix[^beven82][^mosley79].
+**Basis of the default.** $`K_{sh}`$ = 360 mm/h (1e-4 m/s) is about 30 times the $`K_s`$ of a sandy-loam
+matrix (10.9 mm/h[^rawls83]). The effective lateral conductivity of hillslopes including macropore and pipe flow
+can be one to two orders larger than the matrix (a review of flow in macropores[^beven82]; on forested hillslopes,
+water movement in the soil much faster than expected from the conductivity of the matrix has been
+measured[^mosley79]). The value itself is our own guide chosen from this range, and it is a quantity to calibrate
+against the recession of baseflow in dry periods (§10).
 
 ## 5. Weathered bedrock layer (f_gwlayer2 = 1)
 
@@ -227,9 +273,16 @@ the layer-2 coefficients (`gw2_ksh_mmh`; 0 means capacity only), without
 the coupling to the ponded water (the eight-direction partitioning and the
 transfer of blocked diagonal shares are shared with §4 and, even without
 lateral flow in the soil layer, follow the geometry items of
-`&list_gwflow_lateral`, or the defaults when it is absent). The excess of
-layer 2 returns to layer 1
-and the excess of layer 1 exfiltrates, in a chain within one step.
+`&list_gwflow_lateral`, or the defaults when it is absent). Infiltration from layer 1 and the exchange with the
+conduit layer are limited to the free capacity, so layer 2 exceeds its capacity only through lateral inflow; that
+excess returns to layer 1 and, if layer 1 then overflows too, exfiltrates to the surface, in a chain within one
+step. There is no exchange with the outside of the domain or with sea cells. By default (`gw2_ksh_mmh` = 0), layer 2
+only receives infiltration; water leaves it only by well pumping (`gwp_layer` = 2; §7) and by the exchange with
+the conduit layer (`gwc_leak_layer` = 2; §6). With lateral flow, the two stability conditions of §4 are checked
+with the layer-2 coefficients ($`K_{sh}`$ = `gw2_ksh_mmh`, $`s_y`$ = $`s_{y2}`$, thickness of the diffusion
+condition = $`d_2`$). A restart from a saved state overwrites $`h_{g2}`$ with the saved value (`gw2_sat0` is not
+used, and the consistency with the capacity is not checked when `gw2_depth` or `gw2_sy` are changed).
+
 **Basis of the defaults.** Observations of the weathered zone of granitic
 headwaters[^kosugi06][^katsura08]: a few metres thick, an effective
 porosity of a few percent, a saturated conductivity of 1e-8 to 1e-6 m/s.
@@ -277,7 +330,7 @@ unit width of a full pipe at unit hydraulic gradient). The square-root law
 is the form of turbulent pipe flow (Manning / Darcy–Weisbach); it is the
 continuum version of Mode 2 of MODFLOW-CFP, which switches from Darcy to
 Darcy–Weisbach above a head-difference threshold. $`|\Delta H| <`$ `gwc_eps_h`
-is linearised. The linear law (`f_gwc_fluxlaw` = 1) is a Darcy-type option
+is linearised (figure 4 (a)). The linear law (`f_gwc_fluxlaw` = 1) is a Darcy-type option
 for comparison.
 
 **Surface exchange and outfalls.** The density $`N`$ (`gwc_inlet`, per m²)
@@ -294,31 +347,51 @@ q_{out} = N\,c_o\sqrt{2g\,\Delta H}\ (\text{surcharged and } H > z + h)
 
 Inflow and surcharge outflow are both limited to the amount that
 equalises the heads, which prevents oscillation of the exchange term.
-$`c_w`$ (`gwc_cw`, default 2.66 m^{1/2}/s) corresponds to a rectangular-weir
-coefficient ≈ 1.7 times an inlet perimeter ≈ 1.5 m and $`c_o`$ (`gwc_co`,
-default 0.15 m²) to a discharge coefficient 0.6 times an opening of
-0.25 m²; both are **empirical**. Outfalls (`fn_gwc_outfall`) are open pipe
-ends with the orifice formula and a flap against backflow. An outfall
-placed on a sea cell has the tide level (the water level of the sea cell)
-as its receiving head and its discharge is removed to outside the system;
-one placed on land has the surface water level as its receiving head and
-discharges onto the surface. In both cases the discharge is capped at the
-equalising amount, the storage that brings the conduit head down to the
-receiving head. The exchange with another layer goes from the higher to the lower head with the
-constant capacity `gwc_leak_mmh`; its default 10 mm/h is the vertical
-conductivity of the soil around the pipe (= the Green-Ampt default).
+$`c_w`$ (`gwc_cw`, default 2.66 m^1.5/s) is the overflow coefficient $`(2/3)\,C_d\sqrt{2g}`$ ≈ 1.77 m^0.5/s
+($`C_d`$ = 0.6) times an inlet perimeter ≈ 1.5 m, and $`c_o`$ (`gwc_co`, default 0.15 m²) is a discharge
+coefficient 0.6 times an opening of 0.25 m² (the discharge coefficient is a standard value and the inlet size our
+own guide; both are **empirical**).
 
-**Stability and sub-cycling.** The largest gradient of the square-root law
-is its linearised branch $`C_k\sqrt{1/(\Delta s_k\,\varepsilon_h)}`$, so
+![Flux law and surface exchange of the conduit layer](../../figs/gwflow_models_conduit_law_en.svg)
+
+**Figure 4:** Flux law and surface exchange of the conduit layer (graphs drawn from the formulas). (a) Edge flux against the head difference ($`\Delta s_k`$ = 10 m, `gwc_eps_h` = 0.01 m). The two laws agree at unit gradient, and the gentler the gradient $`S`$, the more the square-root law carries ($`1/\sqrt{S}`$ times the linear law; in the linearised range, below a head difference of $`\varepsilon_h`$, the factor stays at $`\sqrt{\Delta s_k/\varepsilon_h}`$). (b) Surface exchange per inlet (default $`c_w`$ and $`c_o`$). The weir formula for inflow while not full and the orifice formula for inflow when full and for eruption are equal at about 0.25 m.
+
+Outfalls (`fn_gwc_outfall`) are open pipe ends with the orifice formula $`q = c_a\sqrt{2g\,\Delta H}`$
+($`c_a`$ = the map value $`C_d A`$) and discharge only while the conduit head is above the receiving head (flap
+against backflow). An outfall is placed on a land cell with conduits (placing it on a sea cell or on a cell
+without conduits stops the run), and its receiver is decided by its neighbours. If one of the eight neighbours is
+a sea cell, the receiving head is the lowest water level (tide) of the neighbouring sea cells and the discharge
+leaves the system. Otherwise the receiving head is the surface water level $`z + h`$ of the cell itself and the
+discharge goes onto the surface (a land open outfall = the mouth of an adit or culvert). A land outfall opens only
+while the conduit head exceeds $`z + h`$, so a conduit below the ground does not flow until it is
+pressurized. For an outfall that opens to the surface, set the invert of its cell at the ground elevation with
+`fn_gwc_bot` ([figure 3](gwflow.md#conduit-continuum-layer-f_gwconduit1-list_gwflow_conduit) (b)② of the chapter).
+In both cases the
+discharge of one update is capped at the amount that brings the conduit head down to the receiving head (on land,
+an amount that allows for the rise of the surface level by the discharge).
+The exchange with another layer goes from the higher to the lower head with the constant capacity
+`gwc_leak_mmh`; its default 10 mm/h is the vertical conductivity of the soil around the pipe (= the Green-Ampt
+default). The exchanged amount is capped by the storage of the giving side and the free capacity of the receiving
+side, but there is no cap at the amount that equalises the heads (with a large capacity × $`\Delta t_s`$, one
+exchange can swap which head is higher).
+
+**Stability and sub-cycling.** The largest sensitivity of the lateral flux to the head difference is that of the
+linearised branch, $`C_k\sqrt{1/(\Delta s_k\,\varepsilon_h)}`$, for the square-root law and $`C_k/\Delta s_k`$
+for the linear law, and the sensitivity of the head to the storage is at most $`\max(1/s_y,\,1/s_{slot})`$, so
 
 ```math
-\Delta t_s \le \frac{\Delta x\,\Delta y}{2\,\max(1/s_y, 1/s_{slot})\,\max_{cell}\sum_k C_k\sqrt{1/(\Delta s_k\varepsilon_h)}}
+\Delta t_s \le \frac{\Delta x\,\Delta y}{2\,\max_{cell}\left[\max\!\left(\dfrac{1}{s_y},\,\dfrac{1}{s_{slot}}\right)\sum_k C_k\,\phi_k\right]},
+\qquad
+\phi_k = \sqrt{\frac{1}{\Delta s_k\,\varepsilon_h}}\ (\sqrt{}\ \text{law}),
+\quad
+\phi_k = \frac{1}{\Delta s_k}\ (\text{linear law})
 ```
 
-is evaluated at initialisation and the lateral transfer is sub-cycled
-automatically ($`N = \lceil \Delta t_s/\Delta t_{\lim}\rceil`$, limit
-`gwc_nsubmax`). The bound is governed by the pseudo-slot $`s_{slot}`$ (the
-speed of the pressure wave when surcharged).
+is evaluated at initialisation ($`s_y`$ and $`s_{slot}`$ are the values of each cell, $`C_k`$ the values of the
+edges of the cell). Beyond it, only the lateral transfer is sub-cycled automatically
+($`N = \lceil \Delta t_s/\Delta t_{\lim}\rceil`$; exceeding `gwc_nsubmax` stops the run), and the surface
+exchange, the interlayer exchange and the outfalls run once per $`\Delta t_s`$. The bound is governed by the
+pseudo-slot $`s_{slot}`$ (the speed of the pressure wave when surcharged).
 
 **Conversion from pipe data.** Capacity, conductance and storage
 coefficient are converted in pre-processing (never inside the run). For a
@@ -334,23 +407,34 @@ c = \frac{A \times \text{pipe length in the cell}}{\Delta x\,\Delta y},
 s_y = \frac{c}{D}
 ```
 
-The defaults $`c`$ = 0.01 m, $`z_b = z - 3`$ m, $`s_y`$ = 0.05 and
-$`s_{slot} = s_y/50`$ are those of an urban branch network (D = 0.4 m, cover
-2–2.5 m), from the conversion script of
-[examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) and
-[test/conduit](../../../test/conduit/en/README.md) (analytical equilibrium
-reproduced to all printed digits).
+The defaults $`c`$ = 0.01 m and $`z_b = z - 3`$ m are about those of an urban branch network (one pipe of
+D = 0.4 m per 10 m cell gives $`c`$ ≈ 0.0126 m; cover 2–2.5 m; the conversion script of
+[examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)). $`s_y`$ = 0.05 corresponds to a pipe
+height $`c/s_y`$ = 0.2 m, larger than the value of a pipe of D = 0.4 m (0.031), so give $`s_y = c/D`$ when the
+pipe data are known. $`s_{slot} = s_y/50`$ is a numerical setting: the smaller it is, the stiffer the pressure
+response after the pipe is full and the more sub-cycles the lateral transfer needs (our own guide).
 
-**A pipe laid as a one-cell-wide line.** The conversion $`c_{nd} = C \times`$ pipes / cell
-width above is for a network spread over an area (the axial and diagonal edges together carry
-$`c_{nd}\,\Delta`$ at a given gradient). For a pipe laid as a one-cell-wide line, such as a
+**Conveyance of a network spread over an area.** The conversion $`c_{nd} = C \times`$ pipes / cell width above is
+for a network spread over an area. With the linear law, the axial and diagonal edges together carry $`c_{nd}\,\Delta`$
+per cell width at unit gradient (whatever the direction of the gradient). With the square-root law, the gradient of
+the diagonal edges acts inside the square root, so the areal discharge for a uniform gradient $`G`$ is 1.08 times
+(along a diagonal) to 1.13 times (17° from a grid axis) the nominal $`c_{nd}\sqrt{G}`$ (with the default
+`gwc_diagratio`; 1.11 times along a grid axis; our own computation).
+
+**A pipe laid as a one-cell-wide line.** For a pipe laid as a one-cell-wide line, such as a
 trunk, the flow along the line passes only through the axial edge (passing width
 $`(1-d)\Delta`$; $`0.414\Delta`$ with the default `gwc_diagratio`), and the diagonal edges take
 the smaller conductance density of the two cells (the min rule). To make the line carry the
 full-pipe conveyance $`C`$ itself, give the cells of the line the conductance density
 $`c_{nd} = C/((1-d)\Delta)`$ (given as $`C/\Delta`$, the line has 0.41 times its capacity;
 confirmed with a steady full-pipe flow). An example of the conversion is gen_data.py of
-[examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md).
+[examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md). The trunk of
+[examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) is given as $`C/\Delta`$, so the trunk in the
+model carries 0.41 times its nominal capacity (developer.md §125, in Japanese).
+
+![A pipe laid as a one-cell-wide line](../../figs/gwflow_models_linepipe_en.svg)
+
+**Figure 5:** A pipe laid as a one-cell-wide line (schematic). (a) A line along a grid axis: the flow along the line passes only through the axial edges (passing width $`(1-d)\Delta`$). (b) A diagonal line: it passes only through the diagonal edges (passing width $`d\Delta/\sqrt{2}`$). With the default `gwc_diagratio` both are $`0.414\Delta`$. Edges leaving the line take the smaller conductance density (the min rule), and the conduit layer has no transfer of blocked diagonal shares. (c) Flow the line carries (full, steady): $`C`$ with $`c_{nd} = C/(0.414\Delta)`$, and $`0.414\,C`$ with $`C/\Delta`$.
 
 ## 7. Well pumping (f_gwpump = 1)
 
@@ -367,9 +451,13 @@ literature: they keep the computation local to each cell (the shortfall of a dry
 cells) and stable for any time step. The drawdown around a well at scales smaller than a cell and the well loss are
 not represented; pumping lowers the cell-average groundwater level.
 
-With the [fresh/salt two-layer model](salt.md) fresh water is pumped first
+The demand $`Q_n(t)`$ is a constant or a time series (linear interpolation between points, the end values outside
+the range). Wells with `gwp_layer` = 2 draw from the storage $`h_{g2}`$ of the weathered bedrock layer with the
+same formula. With the [fresh/salt two-layer model](salt.md) fresh water is pumped first
 (shallow-screen approximation) and the shortfall comes from the salt
-layer. Verification: [test/pump](../../../test/pump/en/README.md) (total
+layer. With water quality, wells drawing from layer 1 carry the same fraction of the substances as of the water
+(at the concentration of the groundwater of the cell; capped at `wq_csat` when it is given;
+[water-quality supplement](wq_models.md) §4). Verification: [test/pump](../../../test/pump/en/README.md) (total
 storage within 13 digits of the analytical value, demand = abstraction).
 
 ## 8. Infiltration suppression by frozen ground (f_gwfrost = 1)
@@ -387,7 +475,10 @@ f_{ac} = \max\!\left(f_{\min},\ 1 - \frac{FI}{FI_{full}}\right)
 
 $`T_f`$ = `fro_tf`, $`c_t`$ = `fro_ct` (thaw efficiency), $`w`$ is the snow
 water equivalent with $`w_0`$ = `fro_swe0` the e-folding of the snow
-insulation (0: none) and `fro_fimax` the cap. It is the simplest degree-day
+insulation (0: none; a positive value needs the snow computation `fn_snow`, and the run stops without it) and
+`fro_fimax` the cap (a positive value must be at least $`FI_{full}`$; a smaller one stops the run). The reduction
+factor reaches its lower bound $`f_{\min}`$ at $`FI = FI_{full}(1 - f_{\min})`$. A restart from a saved state
+recomputes the reduction factor from the saved $`FI`$. It is the simplest degree-day
 model: ground temperature, frost depth and unfrozen water are not solved.
 The freezing index (the accumulated degree-days below freezing) is an index used in frozen-ground
 engineering[^andersland04], but subtracting the thaw degree-days multiplied by the thaw efficiency $`c_t`$, the
@@ -396,9 +487,9 @@ insulation are our own simplification, not forms fitted to observations (the red
 freezing index $`FI_{full}`$ at which infiltration stops is explicit and the behaviour is easy to read).
 **Basis of the default $`FI_{full}`$ = 20 °C·day**: the Stefan
 equation[^andersland04] gives a frost depth ≈ $`0.06\sqrt{FI}`$ m for a soil
-with a water content of about 0.3, i.e. 0.25 m at $`FI`$ = 20, and
-infiltration nearly stops in a wet soil whose top 20–30 cm are
-frozen[^zhao99]. Verification: [test/frost](../../../test/frost/en/README.md)
+with a water content of about 0.3, i.e. about 0.27 m at $`FI`$ = 20. Freezing of a soil with a high water content
+greatly reduces infiltration[^zhao99], so we take infiltration to nearly stop when the top 20–30 cm are frozen
+(the mapping from frost depth to the reduction of infiltration is our own guide). Verification: [test/frost](../../../test/frost/en/README.md)
 (all 14 digits of the analytical value of the linear reduction).
 
 ## 9. Streambed exchange (f_gwbed = 1, 2)
@@ -426,7 +517,9 @@ a guard against $`M \to 0`$; the Darcy form is the leakance form below).
 ```
 
 The vertical part replaces the infiltration capacity $`K`$ / $`K_{sv}`$ of
-§2 and §3 by $`k_{bed}`$ on channel cells; the lateral part limits the edge
+§2 and §3 by $`k_{bed}`$ on channel cells (the frozen-ground factor also applies; with Green-Ampt the suction term
+remains and the cap is $`k_{bed}(1 + \psi_f\Delta\theta/F_{\text{eff}})\,\Delta t_s`$; to drop the suction on
+channel cells, give a map `fn_gw_psif` with $`\psi_f`$ = 0 on them); the lateral part limits the edge
 discharge $`q_k`$ of §4 in both directions by the product of the
 channel-side $`k_{bed}`$ and the interface area (passage width $`L_k`$ x
 interface saturated thickness $`h_e`$). While the groundwater head is below
@@ -439,7 +532,8 @@ so the stability condition of §4 is unchanged.
 
 On the losing side, water flowing from a channel cell into the banks is taken from the groundwater of the channel cell
 (the continuity equation of §4), and the refill from the surface water at the next step's vertical infiltration is
-capped at $`k_{bed}`$ x the plan area of the cell. This acts in series with the lateral cap through the face of the bank,
+capped at the infiltration capacity ($`k_{bed}`$; with Green-Ampt, plus the suction part) x the plan area of the
+cell. This acts in series with the lateral cap through the face of the bank,
 so the volume entering the banks depends on the grid and is asymmetric between entering and returning (for a
 one-cell-wide channel the ratio of the refill cap to the lateral cap is about $`\Delta x / (2.3\,h_e)`$, with banks on
 both sides, a square grid and the default allocation). With f_gwbed = 0 the refill is capped in the same way at
@@ -520,28 +614,35 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | gw_ksv_mmh | 10 mm/h | vertical saturated conductivity $`K_{sv}`$ (§3) | **literature value** sandy loam 10.9 mm/h[^rawls83]; below forest soils |
 | gw_psif | 0 m | capillary pressure head $`\psi_f`$ at the wetting front | **compatibility** 0 = constant capacity; texture values in the recommended table[^rawls83] |
 | sd0 / sy0 (geographic information) | 1 m / 0.2 | soil thickness / specific yield | **literature value** thin soil of forested slopes[^tani97]; $`s_y`$ = effective porosity − initial water content |
-| gw_ksh_mmh | 360 mm/h | lateral saturated conductivity $`K_{sh}`$ (§4) | **literature value** ten times the matrix = macropores and pipe flow[^beven82][^mosley79] |
-| gw_eps | 1e-3 m | regularisation thickness of the dry test | **numerical** like dd of the shallow water solver |
-| gw_diagratio | 1/3 | eight-direction share | **method** isotropic leading error term (the earlier default is the same 2/(2+√2) as the ENC core; [Choosing the diagonal ratio d](diagratio.md), developer.md §98, in Japanese) |
+| gw_sat0 | 0 | initial saturation of the soil layer | **calibration** 0 = empty; long runs use spin-up → save → restart |
+| dt_gwflow | 0 s | update interval of the groundwater (§1) | **numerical** 0 = every step; the stability conditions (§4, §6) depend on $`\Delta t_s`$ |
+| gw_ksh_mmh | 360 mm/h | lateral saturated conductivity $`K_{sh}`$ (§4) | **calibration** about 30 times a sandy-loam matrix; a starting point chosen from the range of one to two orders above the matrix through macropores and pipe flow[^beven82][^mosley79] |
+| gw_eps | 1e-3 m | regularisation thickness of the dry test and the excess-outflow reduction (§4) | **numerical** like dd of the shallow water solver |
+| gw_diagratio | 1/3 | eight-direction share | **method** isotropic leading error term ([Choosing the diagonal ratio d](diagratio.md), developer.md §98, in Japanese; differences from versions with another default in §12) |
 | gwc_diagratio | 2/(2+√2) | eight-direction share | **derived** same as the ENC core ([ENC grid](encgrid.md) §2); the capacity of a conduit one cell wide does not depend on its direction |
-| f_gw_opening | 1 | transfer of blocked diagonal shares (§4) | **method** 1 = the same rule as the opening correction of the ENC core (an original numerical correction) makes the conductance along walls equal to the interior value; 0 = no transfer (the earlier default) |
+| f_gw_opening | 1 | transfer of blocked diagonal shares (§4) | **method** 1 = the same rule as the opening correction of the ENC core (share ratio `gw_diagratio`; an original numerical correction) makes the conductance along walls equal to the interior value; 0 = no transfer (differences from versions with another default in §12) |
 | gw2_depth / gw2_sy / gw2_infil_mmh | 3 m / 0.05 / 1 mm/h | thickness, specific yield and infiltration capacity of the bedrock layer (§5) | **literature value** upper end of the granitic weathered-zone observations[^kosugi06][^katsura08] |
 | gw2_ksh_mmh / gw2_sat0 | 0 / 0 | lateral $`K`$ / initial saturation of layer 2 | **given** 0 = capacity only / **calibration** spin-up for long runs |
 | f_gwc_fluxlaw | 2 | flux law of the conduit layer (§6) | **method** 2: square-root law of turbulent pipe flow (continuum of CFP Mode 2[^shoemaker08]) |
-| gwc_cap / gwc_depth / gwc_sy / gwc_slot_sy | 0.01 m / 3 m / 0.05 / sy/50 | capacity, invert depth, storage coefficient, pseudo-slot | **empirical** an urban branch network: the capacity is of the order of the branch cells of examples/sewer_hybrid (diameter 0.4 m, capacity 0.0126 m), the invert depth 3 m = 2–2.5 m of cover + the pipe height, and $`s_y`$ = capacity / pipe height (0.01/0.2). The pseudo-slot 1/50 is the ratio of [test/conduit](../../../test/conduit/en/README.md) (stiff enough head response under pressure without too many subcycles) |
+| gwc_cap / gwc_depth / gwc_sy | 0.01 m / 3 m / 0.05 | capacity, invert depth, storage coefficient (§6) | **empirical** about an urban branch network: the capacity is of the order of the branch cells of examples/sewer_hybrid (one pipe of D = 0.4 m per 10 m cell gives $`c`$ ≈ 0.0126 m), the invert depth 3 m = 2–2.5 m of cover + the pipe height, $`s_y`$ = capacity / pipe height (0.01/0.2 = 0.05) |
+| gwc_slot_sy | $`s_y`$/50 | storage coefficient of the pseudo-slot | **numerical** smaller = stiffer pressure response (more sub-cycles). 1/50 is the ratio of [test/conduit](../../../test/conduit/en/README.md) (the response of the confined head is stiff enough without too many sub-cycles) |
 | gwc_cnd_m2s | 0 | conductance density | **given** converted from pipe data; 0 = no lateral flow |
-| gwc_inlet / gwc_cw / gwc_co | 0 / 2.66 / 0.15 | inlet density, weir and orifice coefficients | **given** / **derived** weir 1.7 × perimeter 1.5 m / $`C_d`$ 0.6 × 0.25 m² |
+| gwc_inlet / gwc_cw / gwc_co | 0 / 2.66 / 0.15 | inlet density, weir and orifice coefficients | **given** / **empirical** overflow coefficient (2/3)·0.6·√(2g) ≈ 1.77 m^0.5/s × inlet perimeter 1.5 m / discharge coefficient 0.6 × opening 0.25 m² |
 | gwc_leak_layer / gwc_leak_mmh | 0 / 10 mm/h | partner layer and capacity of the leakage | **derived** same as the $`K_{sv}`$ of the surrounding soil |
-| gwc_eps_h / gwc_nsubmax | 1e-2 m / 100 | linearisation width of the square-root law / sub-cycle limit | **numerical** |
-| fro_fifull / fro_fmin | 20 °C·day / 0 | freezing index at which infiltration stops, lower bound of the reduction factor (§8) | **literature value** corresponds to a Stefan frost depth of 0.25 m[^andersland04]; infiltration nearly stops in a wet soil whose top layer is frozen[^zhao99] |
-| fro_tf / fro_ct | 0 °C / 1 | freezing temperature, thaw efficiency | **customary value** the freezing point of water / **empirical** thawing counted at the same rate as freezing (our own) |
+| gwc_sat0 | 0 | initial filling ratio of the conduit layer | **calibration** 0 = empty |
+| gwc_eps / gwc_eps_h / gwc_nsubmax | 1e-3 m / 1e-2 m / 100 | regularisation of the dry test / linearisation width of the square-root law / sub-cycle limit | **numerical** |
+| gwp_cell / gwp_q0 / gwp_val / gwp_layer | - / - / - / 1 | abstraction cells, rate, time series and layer of a well (§7) | **given** |
+| fro_fifull | 20 °C·day | freezing index at which the straight line of the reduction factor reaches 0 (§8) | **derived** the value giving a frost depth of 0.27 m by the Stefan equation[^andersland04] (the mapping to the reduction of infiltration is our own guide) |
+| fro_fmin | 0 | lower bound of the reduction factor | **empirical** simplest placeholder |
+| fro_tf / fro_ct | 0 °C / 1 | freezing threshold temperature, thaw efficiency | **customary value** the freezing point of water / **empirical** thawing counted at the same rate as freezing (our own) |
 | fro_swe0 / fro_fimax / fro_fi0 | 0 / 0 / 0 | snow insulation, cap, initial value | **given** 0 = none; calibration entry for snowmelt events |
 | gwbed_k_mmh / fn_gwbed_k | - | streambed exchange limit $`k_{bed}`$ (§9) | **given** 0 = impervious. Pooled riverbed K[^calver01] spans 0.36-3600 mm/h. No default |
+| gwbed_leak_1d / fn_gwbed_leak | - | leakance $`\lambda = K_b/M`$ (1/day; §9) | **given** 0 = impervious. With $`M`$ = 0.1–1 m, 0.01–900 1/day (our own guide). No default |
 
 **Where to look when revising the defaults**
 
 - Conductivity, capillary head and effective porosity start from the
-  **soil texture** (the recommended table of the chapter = the 11 texture
+  **soil texture** (the recommended table of the chapter is a selection of 7 of the 11 texture
   classes of Rawls et al.[^rawls83]). Read the texture from soil maps and
   allow for $`K`$ an order of magnitude larger in forest soils because of
   macropores[^beven82].
@@ -554,18 +655,27 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   parameters vary strongly with geology; back-calculate capacity and
   infiltration rate from the annual baseflow (precipitation − direct
   runoff − evapotranspiration).
+- The capacity, conductance density and storage coefficient of the conduit layer are converted from the pipe data
+  in pre-processing (§6). Do not leave $`s_y`$ at the default 0.05; give $`c/D`$.
 
 ## 11. Verification cases
 
 | Case | Content | Point |
 |---|---|---|
 | [test/gwdefault](../../../test/gwdefault/en/README.md) | equivalence of the defaults | minimal and explicit inputs give byte-identical logs and private files |
+| [test/gwlateral](../../../test/gwlateral/en/README.md) | diffusion and stability conditions of the lateral flow | spreading of a mound and decay rates of strip reliefs within 0.05 % of the discrete prediction; limits of diffusion and slope printed at start-up, and the warning |
+| [test/gwmound](../../../test/gwmound/en/README.md) | groundwater mound beneath a recharge area | within 0.15 % of the maximum rise against the solution of Hantush |
+| [test/gwtani](../../../test/gwtani/en/README.md) | coupling of vertical and lateral flow on a steep slope with thin soil | time of saturation matches the vertical arrival time, steady water table the kinematic discrete solution (also a layer-2-only configuration and a restart) |
+| [test/gwtide](../../../test/gwtide/en/README.md) | tidal response of a coastal aquifer | slopes of amplitude decay and phase lag within 0.02 % of the analytical solution; reflection at a cutoff wall, rise of the mean water table |
 | [test/conduit](../../../test/conduit/en/README.md) | analytical equilibrium and full coupling of the conduit layer | equilibrium level and storage to all printed digits; point and transpose symmetry of the distribution from a local inflow (Run_lat.sh, run by hand) |
+| [test/coastal_drain](../../../test/coastal_drain/en/README.md) | negative invert, outfalls to the sea, pumping station | the run of a polder below the tide level matches the reference; conduit storage matches the analytical equilibrium in the four printed digits |
 | [test/gwseep](../../../test/gwseep/en/README.md) | water-quality ledger of infiltration → lateral flow → exfiltration | to_gw − seep = mass_gw closes |
 | [test/pump](../../../test/pump/en/README.md) | mass balance of pumping | 13 digits of the analytical value |
 | [test/frost](../../../test/frost/en/README.md) | infiltration suppression by frost | all 14 digits of the analytical value |
 | [test/gwbed](../../../test/gwbed/en/README.md) | throttling, cut-off and replacement by the streambed exchange limit, and the leakance form | the per-step loss of the floodplain cells matches S_grnd to all 14 digits; gaining increments match the analytical rate. Leakance form: ratio of the head difference within a relative 2e-10, vertical recurrence within 4e-13 |
 | [test/gwbank](../../../test/gwbank/en/README.md) | bank storage during a flood | within 0.2 % and 0.6 % of the maximum storage and 0.7 mm and 2.3 mm of the water table, against the solutions with no bed resistance and with a semipervious bank |
+| [test/gvsed](../../../test/gvsed/en/README.md) | hand-over in cells with a building porosity | the total water is conserved in the exchange between surface and subsurface |
+| [test/gwsect](../../../test/gwsect/en/README.md), [test/gwwidth](../../../test/gwwidth/en/README.md) | hand-over in cells with a cross-section shape or a subgrid channel width | volume is conserved in the exchange between surface, subsurface and conduit layer, and matches the total rain within a relative 2e-8 |
 | [test/lake](../../../test/lake/en/README.md) | seepage between lakes joined by forcing the groundwater head to the lake level (dam_gw) | seepage 0.9450 m³/s (solution 0.94500 m³/s) and groundwater head within 6.6×10⁻⁷ m of the steady Dupuit solution; change of the total water of a closed system 9.8×10⁻¹⁵ m (as a mean depth) |
 | [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) | trunk + branch network conversion | cell-wise sy map |
 | [examples/qanat](../../../examples/qanat/en/README.md) | conduit layer + layer 2 + well pumping | collection, conveyance and outlet of a gallery; reduction of its flow by a pumping well |
@@ -577,12 +687,17 @@ With the same input, versions before the following dates give different results.
 results run earlier, the main changes in the groundwater chapter are listed (newest first). "Settings that reproduce
 earlier results" state the defaults before that date explicitly; changes with an empty cell cannot be undone by
 settings. The change to the water-quality mass carried by well pumping is in the table of §11 of the
-[water-quality supplement](wq_models.md), and the changes to the fresh/salt two-layer model in the table of §11 of the
-[fresh/salt two-layer supplement](salt_models.md). The development record (developer.md) is in Japanese.
+[water-quality supplement](wq_models.md), the changes to the fresh/salt two-layer model in the table of §13 of the
+[fresh/salt two-layer supplement](salt_models.md), and the change to forcing the groundwater head to the lake level
+dam_gw in the table of §8 of the [hydraulics supplement](hydraulics.md). The development record (developer.md) is in
+Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
 | 2026-12-21 | In runs that combine Green-Ampt with the lateral flow, a cell that was full under ponded water and falls below its capacity through the lateral flow is refilled from the ponded water in the same step (§4). In river cells with a channel width and in cells with a building porosity, the remaining capacity in the infiltration bound is converted to a surface depth before the comparison (§3) | Runs in which full and not-full cells under ponded water swapped every step. The infiltration and seepage that went back and forth disappear (cumulative infiltration at 90 min of test/gwseep 4133.7 → 862.6 g). Where ponded water stands on a full soil layer, the subsurface storage at output times is at its capacity (before, it was short by one step of lateral flow). In river cells with a channel width the soil layer fills exactly to its capacity. Cells with $`K_{sv}`$ = 0 under ponded water that are surrounded by refilled cells go back and forth more (§4). Among the examples, the salt water in the aquifer of estuary_barrage after 20 days (without the barrage −6 %, with the barrage −18 %, clogged bed +21 % and +70 %) and the seawater that soaks into the ground during the slow drainage of coastal_salinity_recovery (−25 %) change much | | §198 |
+| 2026-12-20 | On a restart from a state saved with frozen ground (`f_gwfrost`), the reduction factor of frozen ground is recomputed right after the restart from the restored freezing index (§8) | Only the Ff output at the restart time. Before, a value computed from `fro_fi0` was written (infiltration and the ledger do not change) | | §192.4 |
+| 2026-12-20 | On a restart from a saved state without `fn_gwflow`, the run stops if save files of layer 2, the conduit layer or frozen ground exist, warns if storage of layer 1 remains, and evapotranspiration does not draw from that storage (the same for a restart with all models disabled) | Runs restarted without groundwater from a state saved with groundwater. Before, the storage in the save files was silently dropped, and evapotranspiration drew from layer-1 storage that the ledger did not count | | §192.2 |
+| 2026-12-20 | Four inputs that were silently ignored now stop at start-up: an outfall placed on a sea cell, a negative `gwc_inlet` without a map, exchange with layer 1 without a soil-layer system (`gwc_leak_layer = 1`), and snow insulation without the snow computation (`fro_swe0 > 0` without `fn_snow`) (§6, §8) | Settings with these inputs stop. Before, an outfall on a sea cell did not discharge, a negative inlet density meant no surface exchange, the interlayer exchange went to a layer 1 that was not a soil-layer system, and snow insulation did not act, and the run went on to the end | Remove or correct the input concerned (put an outfall on a land cell next to the sea) | §192.1 |
 | 2026-11-29 | In cells with a building porosity (`fn_gv`), the exchange between the surface and the subsurface is converted so that the volumes match (the subsurface storage per cell area, the surface water as the column of the voids between the houses; [overall configuration in the chapter](gwflow.md#overall-configuration-list_gwflow)) | Runs that combine a building porosity with the groundwater model. Before, the total water was not conserved when groundwater flowed laterally through house cells | | §148.7 |
 | 2026-11-05 | The default diagonal share `gw_diagratio` of the soil lateral flow goes from 2/(2+√2) to 1/3 (§4). The conduit layer builds its passage widths from its own `gwc_diagratio` (§6) | The grid-direction bias of the lateral flow disappears (on a groundwater mound with σ = 2Δ, the difference between the axis-side and diagonal cells at the same distance goes from +1.42 % to +0.01 % at r² = 50). The upper limit of the streambed exchange (the sum of the passage widths) goes down by 8 % (maximum channel depth of test/gwbed −3.1 %), and the upper limit of the stable time step of the explicit scheme by 15 %. The conduit layer changes only in runs that combine it with the lateral flow and set `gw_diagratio` to a value other than 2/(2+√2) (before, it used the passage widths of `gw_diagratio`). Settings in which `salt_diagratio` differs from `gw_diagratio` stop (before, the value read later was silently ignored) | `gw_diagratio = 0.5857864` (with the fresh/salt two-layer model, `salt_diagratio` with the same value). For the conduit layer, `gwc_diagratio` with the same value as `gw_diagratio` | §98 |
 | 2026-10-30 | The passage width of diagonals blocked by outside or sea cells is transferred to the axis edges (default 1 of `f_gw_opening`; §4) | Valley aquifers cut to one or two cells wide by an outside mask along the ridges, and groundwater flow along the edges of the domain. Before, the conductance along walls was smaller than in the interior (with the diagonal share that was the default then, 0.71 times in cells touching a wall and 0.41 times in a strip one cell wide) | `f_gw_opening = 0` | §16.6 |

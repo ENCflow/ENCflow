@@ -63,8 +63,8 @@ for tag, ori in CASES.items():
     rel = abs(st[-1] - st[0]) / max(abs(st[0]), 1e-30)
     ok1 = ok1 and rel < TOL_VOL
     ds[tag] = shift(tag, ori)
-    print(f"    {tag:7s}: 重心の移動 {ds[tag]:7.2f} m、S_total {st[0]:.15e} -> {st[-1]:.15e}(相対 {rel:.1e})")
-print(f"(1) 体積保存: 5 つの計算で S_total の相対差 < {TOL_VOL:.0e} : {'PASS' if ok1 else 'FAIL'}")
+    print(f"    {tag:7s}: shift of the centre of mass {ds[tag]:7.2f} m, S_total {st[0]:.15e} -> {st[-1]:.15e} (relative {rel:.1e})")
+print(f"(1) volume conservation: relative difference of S_total in the 5 runs < {TOL_VOL:.0e} : {'PASS' if ok1 else 'FAIL'}")
 if not ok1:
     rc = 1
 if len(ds) == len(CASES):
@@ -72,9 +72,9 @@ if len(ds) == len(CASES):
     r3 = ds["ch45w3"] / ds["ch0w3"]
     rq = ds["ch45w3q"] / ds["ch0w3"]
     ok2 = abs(r1 - 1.0) < TOL_R1
-    print(f"(2) 1 本の谷 : R = {r1:.3f}(tol 1±{TOL_R1:.2f}。4 近傍では流れない) : {'PASS' if ok2 else 'FAIL'}")
+    print(f"(2) 1-cell valley : R = {r1:.3f} (tol 1±{TOL_R1:.2f}; no flow with the 4-neighbour scheme) : {'PASS' if ok2 else 'FAIL'}")
     ok3 = abs(r3 - 1.0) < TOL_R3 and rq < RQ3
-    print(f"(3) 3 本の谷 : R = {r3:.3f}(tol 1±{TOL_R3:.2f})、4 近傍の対照 R = {rq:.3f}(tol < {RQ3:.2f}) : "
+    print(f"(3) 3-cell valley : R = {r3:.3f} (tol 1±{TOL_R3:.2f}), 4-neighbour control R = {rq:.3f} (tol < {RQ3:.2f}) : "
           f"{'PASS' if ok3 else 'FAIL'}")
     if not (ok2 and ok3):
         rc = 1

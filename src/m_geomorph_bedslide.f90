@@ -107,11 +107,11 @@ module subroutine init_bedslide(gm, p, g, s, list)
   end if
   if (list%bs_hplunge < 0.0) call par_stop("list_geomorph: bs_hplunge must be >= 0")
   if (list%bs_hplunge > 0.0 .and. gm%f_debris <= 0) then
-    call par_stop("list_geomorph: bs_hplunge > 0(混合体からの引き渡し)requires f_debris=1")
+    call par_stop("list_geomorph: bs_hplunge > 0 (hand-over from the mixture) requires f_debris=1")
   end if
   if (len_trim(list%fn_bsinit) == 0 .and. list%bs_hplunge <= 0.0) then
-    call par_stop("list_geomorph: f_bedslide=1 requires fn_bsinit(崩壊深分布 = 発火与件)" &
-                  // " or bs_hplunge > 0(混合体からの引き渡し)")
+    call par_stop("list_geomorph: f_bedslide=1 requires fn_bsinit (collapse depth given as the trigger)" &
+                  // " or bs_hplunge > 0 (hand-over from the mixture)")
   end if
   ! 物性・校正値の既定(§61.9): 0(未指定)なら「とりあえず崩壊深分布だけで
   ! 回す」ための無難な値を入れ、採用値を明示表示する(黙って使わない)。
@@ -122,7 +122,7 @@ module subroutine init_bedslide(gm, p, g, s, list)
   vstop = gm_param("bs_vstop", list%bs_vstop, bs_vstop_def, " m/s")
   if (rho <= bs_rhow) then
     call par_stop("list_geomorph: f_bedslide requires bs_rho > 1000 kg/m3" &
-                  // "(土塊のかさ密度は水より大きい)")
+                  // " (the bulk density of the slide mass exceeds that of water)")
   end if
   select case (list%f_bsres)
     case (1)
@@ -130,7 +130,7 @@ module subroutine init_bedslide(gm, p, g, s, list)
       if (xi <= 0.0) call par_stop("list_geomorph: f_bsres=1 requires bs_xi > 0 (m/s2)")
     case (2)
       call par_stop("list_geomorph: f_bsres=2 (Bingham) is reserved and not implemented yet" &
-                    // " — landslide_tsunami_plan.md sec.4.3")
+                    // " (see docs/landslide_tsunami_plan.md sec.4.3)")
     case default
       call par_stop("list_geomorph: f_bsres must be 1(Voellmy) or 2(Bingham, reserved)")
   end select

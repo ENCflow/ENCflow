@@ -120,7 +120,7 @@ tolerance. In addition, gv(2,2) = 0.95, gv(1,3) = 1.0 and gv(3,1) = 0.7 − 0.15
 no line for this item; the check is that the program runs to the end (that the procedure skips these arrays through
 its allocated tests).
 
-**Pass or fail.** With no failure, the program prints a last line ending in `: PASS ==` and ends with exit
+**Pass or fail.** With no failure, the program prints the last line `== gvchange test: PASS ==` and ends with exit
 code 0; with any failure it stops with `error stop 1`. The exit code of `Run.sh` is that of test_setgv (2 if the build
 fails).
 
@@ -140,7 +140,7 @@ Output of the test program (all four items pass):
 (3) no-op          : PASS
 (1) volume balance : 0 failure(s) so far (0 = PASS)
 (2) derived fields : 0 failure(s) so far (0 = PASS)
-== gvchange 検定: PASS ==
+== gvchange test: PASS ==
 ```
 
 Values of the two changed cells (computed by `Fig.py`):

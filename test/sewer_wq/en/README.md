@@ -47,7 +47,7 @@ trunk has 10 inlets instead of an outfall. The black dots are the probes and the
 | Rain | Uniform over the domain. 100 mm/h for 0–30 minutes, lowered to 0 over 30–31 minutes (`prval`). Intensity updated every minute (`dt_prupdate = 1`) |
 | Conduit layer | Every cell has branch pipes (D = 0.4 m, bottom z − 2 m) and one inlet (0.01 per m²). The trunk main (D = 1.0 m, bottom z − 5 m) occupies ix = 2–38 of row iy = 11. The end of the trunk at ix = 38 has 10 inlets (0.1 per m²). Empty at the start |
 | Conduit maps | `data_sewer/*_T.txt`. Capacity c is 0.01257 m for branches and 0.09111 m for trunk cells (16.0 mm on average over the domain), conductance density 0.208 and 2.398 m²/s, unconfined storage coefficient s_y = c/D 0.0314 and 0.0911, pseudo-slot s_slot = s_y/5 |
-| Conduit coefficients | Lateral flow by the square-root law (linearization width 0.1 m); inlets with weir c_w = 2.66 m^(1/2)/s and orifice c_o = 0.15 m². Impervious surface, no exchange between layers. Updated every step |
+| Conduit coefficients | Lateral flow by the square-root law (linearization width 0.1 m); inlets with weir c_w = 2.66 m^(3/2)/s and orifice c_o = 0.15 m². Impervious surface, no exchange between layers. Updated every step |
 | Water quality | Concentration of spouted water `wq_gwc_conc` = 1e4 units/m³ (sewage at 10⁶ CFU/100 mL; 1 unit = 10⁶ CFU); the substance in water entering the inlets is removed to the pipe side (`f_wq_gwc_in = 1`); first-order decay `wq_k20` = 2.303 /day (T90 = 1 day). Rain concentration and initial mass are 0 |
 | Time | dt = 0.1 s, 1 hour. The lateral flow of the conduit layer is split automatically into 3 substeps to stay within its explicit limit of 0.0372 s |
 | Output | Log every 5 minutes (all significant digits), `wq.csv` and probes every minute, maps (H, Hgc, C and others) every 30 minutes |
@@ -140,7 +140,7 @@ N_{sub} = \left\lceil \frac{\Delta t}{\Delta t_{\lim}} \right\rceil = \left\lcei
 | $`c`$ | Capacity of the conduit layer (0.01257 for branches, 0.09111 for trunk cells) | m |
 | $`s_y`$, $`s_{slot}`$ | Unconfined storage coefficient and pseudo-slot storage coefficient ($`s_y/5`$) | — |
 | $`N`$ | Inlet density (0.01, 0.1 at the end of the trunk) | per m² |
-| $`c_w`$, $`c_o`$ | Weir coefficient (2.66) and orifice coefficient (0.15) | m^(1/2)/s, m² |
+| $`c_w`$, $`c_o`$ | Weir coefficient per inlet (2.66: overflow coefficient 1.77 m^(1/2)/s × inlet perimeter 1.5 m) and orifice coefficient (0.15) | m^(3/2)/s, m² |
 | $`q_{in}`$, $`q_{out}`$ | Inflow into the inlets and spouting (per unit area) | m/s |
 | $`c`$ (water quality) | Surface concentration (C in the output) | units/m³ |
 | $`C_{sew}`$ | Concentration of spouted water (`wq_gwc_conc` = 1e4) | units/m³ |

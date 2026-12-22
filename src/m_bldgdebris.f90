@@ -159,7 +159,7 @@ subroutine m_bldgdebris_init(bd, p, g, b, s)
   if (dlog <= 0.0) call par_stop("list_bldgdebris: bd_dlog must be > 0")
   bd%sg = bd_param("bd_sg", list%bd_sg, 0.5, "")
   if (bd%sg <= 0.0 .or. bd%sg >= 1.0) then
-    call par_stop("list_bldgdebris: bd_sg must be in (0,1) — floatable debris; sinking " &
+    call par_stop("list_bldgdebris: bd_sg must be in (0,1) for floatable debris; sinking " &
                   //"debris is represented by bd_fsink")
   end if
   bd%hf = m_driftwood_draft(bd%sg, dlog)
@@ -280,7 +280,7 @@ subroutine m_bldgdebris_init(bd, p, g, b, s)
     nb = nbv(1)
     if (nb == 0) then
       call par_stop("list_bldgdebris: no building cells (gv < 1) found for the default " &
-                    //"stock — give fn_gv (building void ratio), or specify bd_stock0 / " &
+                    //"stock; give fn_gv (building void ratio), or specify bd_stock0 or " &
                     //"fn_bdstock")
     end if
     call par_info("bldgdebris: bd_stock0 = 0.3 m3/m2 on building cells (gv < 1) (default; " &

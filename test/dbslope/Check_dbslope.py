@@ -108,19 +108,19 @@ def main():
         err = m / ha - 1.0
         rows.append(f"{name:15s} {law:11s} {gc:3d}   {m:9.4f}  {ha:12.4f}  {100 * err:+6.2f} %  {cv:6.4f}  {cm:.4f} ({cc:.4f})")
         if abs(err) > TOL_ANA:
-            print(f"FAIL (1) {name}: <h_t> = {m:.4f} m が解析解 {ha:.4f} m と {100 * err:+.2f} % ずれる(許容 ±{100 * TOL_ANA:g} %)")
+            print(f"FAIL (1) {name}: <h_t> = {m:.4f} m deviates from the analytical solution {ha:.4f} m by {100 * err:+.2f} % (tolerance ±{100 * TOL_ANA:g} %)")
             ok = False
         if cv > TOL_CV:
-            print(f"FAIL (1) {name}: 窓の変動係数 {cv:.4f} が {TOL_CV} を超える(等流になっていない)")
+            print(f"FAIL (1) {name}: coefficient of variation in the window {cv:.4f} exceeds {TOL_CV} (the flow is not uniform)")
             ok = False
         if abs(cm - cc) > TOL_C:
-            print(f"FAIL (1) {name}: 濃度 {cm:.6f} が流入の値 {cc:.6f} と違う")
+            print(f"FAIL (1) {name}: concentration {cm:.6f} differs from the inflow value {cc:.6f}")
             ok = False
     for law in mi.LAWS:
         r = analytic(law, 2)[0] / analytic(law, 1)[0]
         rows.append(f"discrimination {law:11s}: analytic h_t (2) / (1) = {r:.4f}")
         if abs(r - 1.0) < DISC_MIN:
-            print(f"FAIL (2) {law}: 2 と 1 の解析解の比 {r:.4f} が 1 に近すぎる")
+            print(f"FAIL (2) {law}: ratio of the analytical solutions for 2 and 1, {r:.4f}, is too close to 1")
             ok = False
     if show or not ok:
         print("\n".join(rows))

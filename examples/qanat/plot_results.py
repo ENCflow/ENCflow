@@ -41,9 +41,9 @@ X = (np.arange(NX) + 0.5) * DX
 Y = (np.arange(NY) + 0.5) * DX
 A = NX * NY * DX * DX
 EXT = [0, NX * DX, NY * DX, 0]            # 行1 = 北を上に
-CASES = [("qanat", T("カナートだけ", "qanat only"), 0.0, "#1f5f8b", "-"),
-         ("well2", T("揚水井 2 L/s", "well 2 L/s"), 0.002, "#e08214", "--"),
-         ("well5", T("揚水井 5 L/s", "well 5 L/s"), 0.005, "#c0392b", "-.")]
+CASES = [("qanat", ("カナートだけ", "qanat only"), 0.0, "#1f5f8b", "-"),
+         ("well2", ("揚水井 2 L/s", "well 2 L/s"), 0.002, "#e08214", "--"),
+         ("well5", ("揚水井 5 L/s", "well 5 L/s"), 0.005, "#c0392b", "-.")]
 C_GROUND, C_AQ, C_WATER, C_TUNNEL = "#d9c7a0", "#cfe3f2", "#2a78d6", "#555555"
 BOX = dict(facecolor="w", alpha=0.8, edgecolor="none", pad=1.5)
 
@@ -447,7 +447,7 @@ def profile():
     xl = X[I1 - 1:I2]
     fig, axs = plt.subplots(2, 1, figsize=(12, 7.6), sharex=True, constrained_layout=True)
     runs = [("qanat", T_PUMP, T(f"揚水の前({T_PUMP:.0f} 日)", f"before pumping (day {T_PUMP:.0f})"), "k", ":")] + \
-           [(c, T_END, T(f"{lab}({T_END:.0f} 日)", f"{lab} (day {T_END:.0f})"), col, ls) for c, lab, qw, col, ls in CASES]
+           [(c, T_END, T(f"{T(*lab)}({T_END:.0f} 日)", f"{T(*lab)} (day {T_END:.0f})"), col, ls) for c, lab, qw, col, ls in CASES]
     for case, day, lab, col, ls in runs:
         k = k_at(case, day)
         axs[0].plot(xl, (wt(case, k)[J] - rd("data_qanat/gwc_bot.txt")[J])[I1 - 1:I2], ls, color=col, lw=1.8, marker=".", label=lab)
@@ -482,7 +482,7 @@ def plan():
         ax.clabel(cs, fontsize=7, fmt="%.2g")
         ax.plot(X[I1 - 1:I2], [Y[J]] * (I2 - I1 + 1), color=C_WATER, lw=2)
         ax.plot(X[WELL[0] - 1], Y[WELL[1] - 1], "o", color="k", ms=5)
-        ax.set_title(T(f"{lab}: {T_END:.0f} 日の地下水位の低下(カナートだけとの差)", f"{lab}: water-table drop at day {T_END:.0f} (vs qanat only)"), fontsize=10)
+        ax.set_title(T(f"{T(*lab)}: {T_END:.0f} 日の地下水位の低下(カナートだけとの差)", f"{T(*lab)}: water-table drop at day {T_END:.0f} (vs qanat only)"), fontsize=10)
         ax.set_xlabel("x (m)")
         ax.set_ylabel("y (m)")
         fig.colorbar(im, ax=ax, shrink=0.9, extend="max").set_label("m")
@@ -519,7 +519,7 @@ def series():
     ax = axs[0]
     for case, lab, qw, col, ls in CASES:
         t, q = flux(case, 1)
-        ax.plot(t, q * 1000, ls, color=col, lw=1.6, label=lab)
+        ax.plot(t, q * 1000, ls, color=col, lw=1.6, label=T(*lab))
     ax.axhline(RECH * 1000, color="#2b8a3e", lw=1, ls=":")
     ax.text(T_END - 5, RECH * 1000 + 0.3, T("涵養量 10 L/s", "recharge 10 L/s"), fontsize=8, color="#2b8a3e", ha="right")
     ax.axvline(T_PUMP, color="0.4", lw=1, ls="--")
@@ -535,7 +535,7 @@ def series():
              ("drain", T("排水路へ湧き出す地下水", "groundwater seeping into the drain"), "0.6")]
     rows = [(T(f"揚水の前({T_PUMP - 20:.0f}〜{T_PUMP:.0f} 日)", f"before pumping (days {T_PUMP - 20:.0f}-{T_PUMP:.0f})"),
              budget("qanat", T_PUMP - 20, T_PUMP))]
-    rows += [(T(f"{lab}({T_END - 20:.0f}〜{T_END:.0f} 日)", f"{lab} (days {T_END - 20:.0f}-{T_END:.0f})"), budget(case, T_END - 20, T_END))
+    rows += [(T(f"{T(*lab)}({T_END - 20:.0f}〜{T_END:.0f} 日)", f"{T(*lab)} (days {T_END - 20:.0f}-{T_END:.0f})"), budget(case, T_END - 20, T_END))
              for case, lab, qw, col, ls in CASES[1:]]
     for r, (lab, b) in enumerate(rows):
         x0 = 0.0
@@ -558,13 +558,12 @@ def series():
 
 def table():
     zb = rd("data_qanat/gwc_bot.txt")[J]
-    print(T("ケース | 期間 | 湧出 | 揚水 | 排水路 | 貯留の減少 | (東の辺の測線) | 地下水面より下の坑道 (m)",
-            "case | period | qanat | well | drain | storage loss | (east-edge transect) | tunnel below the water table (m)"))
+    print("case | period | qanat | well | drain | storage loss | (east-edge transect) | tunnel below the water table (m)")
     for case, lab, qw, col, ls in CASES:
         for t0, t1 in ((T_PUMP - 20, T_PUMP), (T_END - 20, T_END)):
             b = budget(case, t0, t1)
             nc = int((wt(case, k_at(case, t1))[J, I1 - 1:I2] > zb[I1 - 1:I2]).sum())
-            print(f"{lab} | {t0:.0f}-{t1:.0f} | {b['qanat']:.2f} | {b['well']:.2f} | {b['drain']:.2f} | {b['dstore']:.2f} | {b['east']:.2f} | {nc * DX:.0f}")
+            print(f"{lab[1]} | {t0:.0f}-{t1:.0f} | {b['qanat']:.2f} | {b['well']:.2f} | {b['drain']:.2f} | {b['dstore']:.2f} | {b['east']:.2f} | {nc * DX:.0f}")
         dem, act = pumped(case)
         print(f"   demand / pumped (m3): {dem:.0f} / {act:.0f}")
 

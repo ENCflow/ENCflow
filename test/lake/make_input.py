@@ -35,8 +35,8 @@ def lake_of(i):
 
 def variant(out, pairs):
     p = open('param_chain.txt', encoding='utf-8').read()
-    for a, b in pairs:
-        assert p.count(a) == 1, f'not found exactly once in param_chain.txt: {a}'
+    for k, (a, b) in enumerate(pairs):
+        assert p.count(a) == 1, f'{out}: replacement {k + 1} is not found exactly once in param_chain.txt'
         p = p.replace(a, b)
     with open(out, 'w', encoding='utf-8') as f:
         f.write(p)

@@ -165,7 +165,7 @@ def build(dx):
                 i, j = int(round(px / dx)) + ib, int(round(py / dx)) + jb
                 if act:
                     if f != "G" and (j == 0 or j == ny - 1):
-                        sys.exit("地下の階 %s が格子の南北の外縁に触れています" % f)
+                        sys.exit("underground floor %s touches the north or south edge of the grid" % f)
                     mask[j][i] = 1
                     z[j][i] = zz
     return dict(dx=dx, nx=nx, ny=ny, nxf=int(round(FX / dx)), nyf=int(round(FY / dx)), mask=mask, z=z)
@@ -176,7 +176,7 @@ def plan_to_cell(f, x, y, dx):
     x0, x1, y0, y1 = BOX[f]
     px, py = PLACE[f]
     if not (x0 <= x < x1 and y0 <= y < y1):
-        sys.exit("点 (%g, %g) は階 %s の使う範囲の外です" % (x, y, f))
+        sys.exit("point (%g, %g) is outside the area used by floor %s" % (x, y, f))
     return int(round(px / dx)) + int((x - x0) // dx) + 1, int(round(py / dx)) + int((y - y0) // dx) + 1
 
 
@@ -209,7 +209,7 @@ def rect_cells(rect, g):
         for ii in range(int(round(x1 / dx)), int(round(x2 / dx))):
             i, j = plan_to_cell(f, (ii + 0.5) * dx, (jj + 0.5) * dx, dx)
             if g["mask"][j - 1][i - 1] != 1:
-                sys.exit("セル (%d, %d) が領域マスクの外です: %s" % (i, j, rect))
+                sys.exit("cell (%d, %d) is outside the domain mask: %s" % (i, j, rect))
             out.append((i, j))
     return out
 
@@ -266,7 +266,7 @@ def check_base(lines):
             seen[k] = v
     bad = [k for k, v in want.items() if k not in seen or (seen[k] != v and not _same_num(seen[k], v))]
     if bad:
-        sys.exit("param.txt の値が地形と合いません: %s(期待 %s)" % (bad, [want[k] for k in bad]))
+        sys.exit("param.txt values do not match the topography: %s (expected %s)" % (bad, [want[k] for k in bad]))
 
 
 def _same_num(a, b):
@@ -321,7 +321,7 @@ def write_case(case, lines):
     missing = (set(rep) | ({"qp"} if "qp" in c else set()) | ({"cw"} if "cw" in c else set())
                | ({"gates"} if c.get("gates") is False else set())) - done
     if missing:
-        sys.exit("param.txt に %s の行がありません(ケース %s)" % (sorted(missing), case))
+        sys.exit("param.txt has no line for %s (case %s)" % (sorted(missing), case))
     with open(os.path.join(HERE, "param_%s.txt" % case), "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip("\n") + "\n")
 
@@ -334,10 +334,10 @@ def main():
     check_base(lines)
     for dx, root in [(2.0, "data_2m"), (1.0, "data_1m")]:
         g = write_grid(dx, root)
-        print("%s: %d × %d セル、有効 %d セル" % (root, g["nx"], g["ny"], sum(map(sum, g["mask"]))))
+        print("%s: %d × %d cells, %d active cells" % (root, g["nx"], g["ny"], sum(map(sum, g["mask"]))))
     for case in CASES:
         write_case(case, lines)
-    print("param_<ケース>.txt: " + " ".join(CASES))
+    print("param_<case>.txt: " + " ".join(CASES))
 
 
 if __name__ == "__main__":

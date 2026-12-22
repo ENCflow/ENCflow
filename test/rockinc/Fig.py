@@ -587,4 +587,4 @@ if __name__ == '__main__':
         result()
         result_steep()
     else:
-        print('save_t11_r05a/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('save_t11_r05a/ not found; run ./Run.sh first (only the setup figure was drawn)')

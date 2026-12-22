@@ -303,8 +303,8 @@ steep bed) are in [Steep-slope gravity correction](steep_slope.md); the main poi
   edge) and the ground slope of the two cells $`\overline{\nabla z}`$ (the mean of the minmod of the differences to the
   two neighbours along each axis) projected onto the tangent $`\mathbf{t}_k`$ of the edge, because with the slope in
   the normal direction alone $`g_e`$ comes out large on edges oblique to the slope
-  ([θ in two dimensions](steep_slope.md#25-two-dimensions-theta-is-the-inclination-of-the-ground-a-field-quantity),
-  [effective gravity of an edge](steep_slope.md#33-effective-gravity-g_e-of-an-edge-correct_ge)). The minmod is exact
+  ([θ in two dimensions](steep_slope.md#25-two-dimensions-θ-is-the-inclination-of-the-ground-a-field-quantity),
+  [effective gravity of an edge](steep_slope.md#33-effective-gravity-of-an-edge-correct_ge)). The minmod is exact
   on a plane and takes the gentler side at a break between a valley floor and its walls, so the slope of the walls does
   not enter the cells of the floor.
 - With 1, $`g_e`$ also multiplies the friction term (§5.2), so it cancels in uniform flow: the depth and velocity of
@@ -430,6 +430,43 @@ computation, such as infiltration, evapotranspiration or a boundary water level,
 tries to use up the water of a cell within one step (a time step that is too large, an oscillating flux of a
 structure, and so on; developer.md §94).
 
+**A front advancing over a dry bed, and a drop into an empty cell (limits of accuracy).** In the following two cases
+the flux comes out smaller than theory (Figure 4; the test setups and numbers are in developer.md §191.5, §191.6 and
+§194).
+
+![A front advancing over a dry bed, and a drop into an empty cell](../../figs/encgrid_front_en.svg)
+
+**Figure 4:** A front advancing over a dry bed, and a drop into an empty cell. (a) Depth 1 s after a dam break over a
+horizontal, frictionless dry bed (computed values; the channel along the grid axis of
+[test/dryfront](../../../test/dryfront/en/README.md)). ▼ marks the front (the tip with a depth of 1 mm or more).
+(b) Control volumes of a diagonal edge reaching out to the front and of an axis edge (default; schematic; for the
+shape of the control volume see [advection schemes](advection.md#42-control-volume-and-faces) §4.2). (c) Front edges
+whose velocity `f_front_velocity = 1` replaces, and edges to a bank that it does not replace (schematic). (d) Cell
+below a drop and the edge depth (side view; schematic; the ratios are from the test in developer.md §191.6).
+
+- A front advancing over a dry bed lags behind the theoretical solution and advances as a bore. In a dam break over a
+  frictionless dry bed the front advances only about two thirds as far as in theory, and a finer grid or time step
+  does not change this (Figure 4 (a)). This is because a diagonal edge reaching out to the front hardly receives the
+  momentum coming in through the lateral faces of its control volume, and accelerates only about half as much as an
+  axis edge (Figure 4 (b)). The lag is larger along the grid axes, and a cylinder of water spreads as a square. It
+  shows in the results for a front advancing by inertia at laboratory scale, and hardly at all in floods and
+  inundations at field scale, where friction takes effect
+  ([The lag of a flood front advancing over dry ground](front_lag.md)).
+- `f_front_velocity = 1` starts the velocity of a front edge (an edge with only one of its two cells below `dd`) from
+  the velocity of the wet cell projected onto the edge direction, without the advection term. It does so only when
+  the projection points to the dry side and is faster than the edge velocity, and the neighbour that the velocity of
+  the cell points to (of the 8 directions, the one with the largest inner product with the velocity) is dry
+  (Figure 4 (c); a simplification of ENCflow's own; used with advection schemes 2 and 3 and the dynamic wave, and not
+  with `f_dry_head_cap = 2`). The lag and its dependence on direction become smaller, but a step remains at the tip
+  and the front still lags (Figure 4 (a); the lag shrinks with a smaller time step), and a front spreading sideways
+  to the flow, such as water spreading to the bank beside a channel, behaves as with `= 0`.
+- When the cell below a drop is empty, the flux over the drop is about 40 % of the critical flow. This is because the
+  edge depth (the average of the depths of the two cells) is half the upwind depth; once water collects below the
+  drop, the flux returns to the critical flow (Figure 4 (d)). `f_hcap_upwind = 2` passes the critical flow, but it
+  also makes flood waves faster and sharper ([advection schemes](advection.md#5-properties-and-choice)). For the
+  caution about placing always-empty prescribed-level cells on ground lower than their surroundings, see
+  [boundary conditions](boundary.md#prescribed-water-level-cells-list_bound_stage).
+
 ## 6. Time integration and the adaptive Runge-Kutta scheme
 
 The default time integration is explicit Euler per edge (semi-implicit for the friction), and only the edges whose
@@ -439,7 +476,7 @@ travelling on a current carries an error proportional to the time step (§6.2). 
 
 ![The three forms of the time integration](../../figs/encgrid_time_en.svg)
 
-**Figure 4:** The three forms of the time integration (schematic; the positions of the values are schematic).
+**Figure 5:** The three forms of the time integration (schematic; the positions of the values are schematic).
 (a) Default: the pressure term $`G`$ and the friction term $`F`$ use the depth at time $`n`$, and the continuity
 equation takes its flux from the new velocity $`u^{n+1}`$ (forward-backward). (b) Adaptive Runge-Kutta: stage $`l`$
 advances the velocity at time $`n`$ by $`\Delta t/a_l`$ and uses the provisional depths of the previous stage in the
@@ -457,7 +494,7 @@ advances the time-level-$`n`$ velocity by $`\Delta t/a_l`$
 with $`a = (4, 3, 2, 1)`$ (by $`\Delta t_l`$ of §5 when there is added mass of buildings), and at each stage the provisional depths of the
 two cells (the inflow and outflow during $`\Delta t/a_l`$: the new flux on
 the edge itself, the previous-step fluxes on the other edges) and
-$`|\mathbf{V}|`$ are updated and used by the pressure and friction terms (Figure 4 (b)).
+$`|\mathbf{V}|`$ are updated and used by the pressure and friction terms (Figure 5 (b)).
 The advection term is not updated inside the stages (proportional and
 affine updates were evaluated and rejected; developer.md §68.19, §68.23).
 
@@ -494,7 +531,7 @@ that the band is so narrow that almost every edge is recomputed.
 ### 6.2 First-order accuracy in time (waves on a current)
 
 The pressure term and the continuity equation form a pair in which the depth is advanced with the new velocity
-(forward-backward; Figure 4 (a)), and this pair keeps the amplitude of a wave. The advection term is entered explicitly
+(forward-backward; Figure 5 (a)), and this pair keeps the amplitude of a wave. The advection term is entered explicitly
 with its time-level-$`n`$ value, so the combination of the advection term with the wave terms is first-order accurate
 in time. For a small-amplitude wave on a uniform current $`U_0`$ (angular frequency $`\omega`$ seen from the ground,
 wavenumber $`k`$; $`k > 0`$ for a wave travelling with the current and $`k < 0`$ for a wave travelling against it), the
@@ -515,7 +552,7 @@ to the time step falls from 21 % to 11 %).
 - Because the error is proportional to $`\Delta t`$, a computation that needs the height of waves on a current should be
   compared with a run at half the $`\Delta t`$, or use the time centering (§6.3).
 - The same error acts in the amplifying direction on waves whose own particle velocity is large, such as a solitary
-  wave or the leading wave of an undular bore (Figure 5 (b)(c); [Non-hydrostatic correction](nonhydrostatic.md) §9).
+  wave or the leading wave of an undular bore (Figure 6 (b)(c); [Non-hydrostatic correction](nonhydrostatic.md) §8).
 - The four-stage recomputation (§6.1) applies only to edges whose flux changed abruptly and does not update the
   advection term inside the stages, so it does not change this property.
 
@@ -523,7 +560,7 @@ to the time step falls from 21 % to 11 %).
 
 The time centering (`f_time_center = 1`) takes the advection term, and the edge depth that makes the flux of the
 continuity equation, at the half step ahead, which removes the error proportional to the time step of §6.2 (the default
-is 0, the form of §6.1). The half-step values are extrapolated from the present and the previous step (Figure 4 (c)).
+is 0, the form of §6.1). The half-step values are extrapolated from the present and the previous step (Figure 5 (c)).
 $`A`$ is the advection term of an edge and $`h`$ the depth of a cell.
 
 ```math
@@ -544,13 +581,13 @@ used for the flux and the friction term) are our own.
   levees and structures, and the provisional depths of the stages of the four-stage recomputation (developer.md §166).
 
 In the linear analysis of a small-amplitude wave on a uniform current the parts of the rate of change of the amplitude
-of first and second order in $`\Delta t`$ vanish (own derivation). Figure 5 and the table below give the wave heights of
+of first and second order in $`\Delta t`$ vanish (own derivation). Figure 6 and the table below give the wave heights of
 runs with different time steps. The time-centered values change with the time step much less than the default form,
 and come close to the values of the default form extrapolated to a time step of 0.
 
 ![Time step and wave height](../../figs/encgrid_dtwave_en.svg)
 
-**Figure 5:** Time step and wave height (computed values). The default form (blue) changes in proportion to the time
+**Figure 6:** Time step and wave height (computed values). The default form (blue) changes in proportion to the time
 step, and the time centering (orange) hardly changes. The open circles are the default form extrapolated to a time
 step of 0. (a) The factor of the amplitude over 40 m of travel in the non-hydrostatic configurations of
 [test/nhcurrent](../../../test/nhcurrent/en/README.md). (b) The crest height at 60 s of the solitary wave with
@@ -573,11 +610,11 @@ steps gives 0.951 and 2.089).
 ### 6.4 Notes on using the time centering
 
 The largest Courant number at which the time centering is stable is lower than for the default form, and depends on
-the Froude number and on how the edge depth is taken (Figure 6).
+the Froude number and on how the edge depth is taken (Figure 7).
 
 ![Largest stable Courant number of the time centering](../../figs/encgrid_tcstab_en.svg)
 
-**Figure 6:** Largest Courant number at which the time centering is stable, against the Froude number (values of a
+**Figure 7:** Largest Courant number at which the time centering is stable, against the Froude number (values of a
 linear analysis: one dimension, uniform flow, no friction, MUSCL advection; own). It is the limit below which the growth
 of one step stays at $`1 + 10^{-6}`$ or less. With the upstream depth as the edge depth (`f_hcap_upwind = 2`) it does
 not fall below 0.5, but with the mean of the two cells (`f_hcap_upwind = 0`) it falls below 0.5 in supercritical flow
@@ -730,6 +767,8 @@ something different.
   compute as if there were no seawall or pond).
 - The ENC settings file (`fn_enc`; the `&list_enc` that selects the non-hydrostatic correction and the advection
   schemes): STG never reads `&list_enc` (without the stop the settings would have no effect).
+- The channel settings file (`fn_channel`; the levee, the channel width, the cross-section shape, the breach and the
+  channel advection term): the STG computation reads none of them (without the stop the settings would have no effect).
 - Two or more MPI processes: STG does not exchange halos between bands (without the stop it would lose water at the
   band boundaries).
 
@@ -752,6 +791,7 @@ edge flux by a porosity (the form with the passage ratio $`\phi_k`$ of §3 set t
 | p_diagratio | 2/(2+√2) | share $`p_d`$ of the passage width given to the diagonal edges (§2) | **method** the choice that makes the eight widths equal (the conveyance of a one-cell-wide channel without reassignment does not depend on direction, and the gravity-wave time-step limit is in its largest range); the isotropy of the error is best at 1/3, and the trade-offs between criteria are in [choosing the diagonal share d](diagratio.md); 0 gives a four-neighbour grid |
 | f_gravity_correction | 2 | steep-slope correction (§5.1). 0: none, 1: effective gravity $`g\cos^2\theta`$, 2: 1 plus friction and sediment shear from the slope-parallel speed and the bed-normal depth, 3: 2 plus a variable gravity $`g'`$ in the water-surface gradient term (experimental; [Steep-slope gravity correction](steep_slope.md) §2.6) | **literature value** Ni et al.[^ni19]; uniform flow of 2 from Chow[^chow59] and Van Emelen et al.[^ve14]; $`g'`$ of 3 from Yuan et al. (2016); no effect on gentle slopes |
 | f_exflux_reduction | 1 | suppression of excessive outflow (§5.3) | **method** prevents negative depths at dry-bed fronts; keep on with dry beds |
+| f_front_velocity | 0 | velocity of the edges of a front advancing onto a dry bed (§5.3). 1: while the water of the wet cell heads to the dry side, start from the velocity of that cell projected onto the edge direction | **method** a simplification of our own; reduces the lag of the front and its dependence on the grid direction (a lag remains and shrinks in proportion to the time step); needs advection scheme 2 or 3 and the dynamic wave, and cannot be used with `f_dry_head_cap = 2` |
 | f_hcap_upwind | 1 | upwind cap of the edge depth (§3) | **method** 1: mean capped by the upwind depth. 2: the upwind depth itself = continuity of the conservative scheme[^sd03]; use 2 with bores and breaking, and 0 (the two-sided mean) for non-breaking dispersive waves with the non-hydrostatic correction |
 | f_friction_fastmath | 0 | table approximation of the friction (§8) | **numerical** 0: exact; the regression tests use 0 |
 | f_adaptive_runge | 1 | adaptive Runge-Kutta (§6.1) | **method** four-stage RK[^jst81] on the edges with abrupt changes only |
@@ -770,6 +810,7 @@ non-hydrostatic correction are in the tables of their own pages.
 | [tutorials/wave](../../../tutorials/wave/en/README.md) | waves in a tank (Steps 1-2) | effect of dt and of the threshold $`\theta`$; reading the Runge and Cn columns |
 | [test/wave](../../../test/wave/en/README.md) | basic regression case | bit reproduction of the default settings (np = 1, 2, 4) |
 | [test/dambreak](../../../test/dambreak/en/README.md) | Stoker's dam-break solution | bore position and intermediate depth within 1.5 % of the analytical solution at the time step of the regression (they change with the time step; §6.4) |
+| [test/dryfront](../../../test/dryfront/en/README.md) | dam break on a dry flat bed (Ritter's solution) and a spreading cylinder of water | with `f_front_velocity = 1` the depth distribution and the centroid are within 3 % of the theory, and the front does not depend on direction; size of the front lag (30 % with the default 0) (§5.3) |
 | [test/chichibu](../../../test/chichibu/en/README.md) | flood on real terrain | grid convergence and MPI agreement of the default settings |
 | [test/diffusion](../../../test/diffusion/en/README.md) | Gaussian jet | size of the smoothing $`(p_d/4)\Delta^2 u''`$ of the velocity reconstruction (§4) and the consistency of the initial flux (§6.1) |
 | [test/nhwave](../../../test/nhwave/en/README.md) | standing waves in a closed tank | numerical dispersion of the hydrostatic ENC below 1% |

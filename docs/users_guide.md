@@ -5,7 +5,8 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 **はじめての方は、まず[チュートリアル](tutorial.md)で一度動かしてから、ここに戻ってきてください。**
 何をどの順に読めばよいかは、チュートリアルの「学習の道筋」に書いてあります。
 
-全部を読む必要はありません。興味のある分野の章だけを読めば十分です。
+全部を読む必要はありません。興味のある分野の章だけを読めば十分です。ダウンロードしたこのガイドを、表・図・数式の
+付いた形で手元で読む方法は、[文書を手元で読む](reading.md)にあります。
 
 このガイドには、3 種類のページがあります。
 
@@ -50,7 +51,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [外部連携(BMI)](../bmi/README.md) — Python や他のモデルから計算を進め、状態と入力をやり取りする(BMI 2.0。別ビルド)
 
 **第III部 機能別リファレンス**
-- [浅水流計算](users_guide/swflow.md)(&list_enc、数値パラメータ)— 格子と基礎式の選択・数値定数・適応的ルンゲクッタ・フラックスと安定化・移流項と拡散項・非静水圧補正 <details><summary>解説(12 件)</summary>
+- [浅水流計算](users_guide/swflow.md)(&list_enc、数値パラメータ)— 格子と基礎式の選択・数値定数・適応的ルンゲクッタ・フラックスと安定化・移流項と拡散項・非静水圧補正 <details><summary>解説(13 件)</summary>
   - [浅水方程式と力学波・拡散波・運動波](users_guide/shallow_water.md) — 浅水方程式の各項・常流と射流・力学波/拡散波/運動波の使い分け・力学波を既定にする理由・静水圧近似の限界(入門)
   - [8 近傍と 4 近傍](users_guide/connectivity.md) — 4 近傍と 8 近傍・4 近傍の計算が斜めの谷に作る疑似窪地とその原因・角で接するセルとのやり取りと限界(入門)
   - [ENC 格子と時間積分の解説](users_guide/encgrid.md) — 8 方向格子の通過幅・連続式・セル流速の再構成・圧力/摩擦/抗力項・適応的ルンゲクッタ・時間中心・クーラン数
@@ -60,11 +61,14 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
   - [移流項のスキーム](users_guide/advection.md) — 既定の計算の要点・運動量保存形の検査体積・ステンシルと限定器・スキームの使い分け・スカラー輸送
   - [1 セル幅の河道と移流項の風上供給元](users_guide/advection_donor.md) — 現実の減速と人工的な減速・乾湿の切り替わりの跳ね・薄い供給元を中立に扱う規則・秩父の流域での違い
   - [高い地盤へ登るエッジ水深の頭打ち](users_guide/dry_head_cap.md) — 高い地盤へ向かうエッジ水深をエネルギー頭で抑える理由・選択肢の違い・入ってくる流れの速度水頭とその上限・限界
+  - [乾いた地面へ進む浸水の前縁の遅れ](users_guide/front_lag.md) — 前縁の理論・計算の前縁のずれ方・ずれが表れる流れと摩擦の長さ・拡散波との関係・ENCflow での遅れ・使い方と例題
   - [斜めエッジの流束による数値拡散](users_guide/diagonal_diffusion.md) — 斜めのリンクによる横断方向の数値拡散の大きさ・スカラー輸送と運動量での影響と対策・場合別の使い分け(中級〜上級)
   - [非静水圧補正の解説](users_guide/nonhydrostatic.md) — 周波数分散・1 層モデルの方程式・射影アルゴリズム・活性集合・砕波・動く底面・参考にした他モデル
   - [拡散項の解説](users_guide/diffusion.md) — 渦動粘性モデル(定数・ゼロ方程式)・9 点ラプラシアン・安定条件・砕波域の渦粘性との共用
   </details>
-- [地理情報](users_guide/geoinfo.md)(&list_geoinfo)— 格子・地形・粗度・マスク・家屋群の抵抗・ため池・土層・海岸堤防
+- [地理情報](users_guide/geoinfo.md)(&list_geoinfo)— 格子・地形・粗度・マスク・家屋群と樹林の抵抗・ため池・土層・海岸堤防 <details><summary>解説(1 件)</summary>
+  - [樹木・樹林の抵抗の決め方](users_guide/vegetation.md) — 諸元からの C_D·a・層の高さ・C_D の選び方・透過係数 K との換算・水没・空隙率・林床の粗度・典型値
+  </details>
 - [初期条件](users_guide/initial.md)(&list_initial)— 水深・水位・窪地充填・ウォームアップした場の利用
 - [境界条件](users_guide/boundary.md)(&list_bound_edge/source/stage/inflow)— 辺境界・ソース・水位規定・区間流入
 - [潮位・海面](users_guide/tide.md)(&list_tide)— 潮位の与え方・高潮と上げ潮の浸水・干潮への排水
@@ -83,8 +87,8 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [地下水](users_guide/gwflow.md)(&list_gwflow とモデル固有設定)— 浸透・側方流動・風化基岩層・管路連続体層(下水道網・岩盤亀裂網)・揚水・凍土・河床交換 <details><summary>解説(1 件)</summary>
   - [地下水モデルの解説](users_guide/gwflow_models.md) — バケツ・Green-Ampt・Boussinesq 側方流・風化基岩層・管路連続体層・揚水・凍土・河床交換能
   </details>
-- [淡塩2層](users_guide/salt.md)(&list_salt)— 鋭利界面で表す塩水くさび・海水浸入・淡水レンズ・止水壁 <details><summary>解説(1 件)</summary>
-  - [淡塩2層モデルの解説](users_guide/salt_models.md) — 鋭利界面(Ghyben–Herzberg)・地表の塩水層と重力流・地下の塩水と浮力・海側境界・地表と地下の交換
+- [淡塩2層](users_guide/salt.md)(&list_salt)— 鋭利界面で表す塩水くさび・海水浸入・淡水レンズ・潮汐の伝わり方・止水壁 <details><summary>解説(1 件)</summary>
+  - [淡塩2層モデルの解説](users_guide/salt_models.md) — 鋭利界面(Ghyben–Herzberg)・潮汐応答・地表の塩水層と重力流・地下の塩水と浮力・海側境界・地表と地下の交換
   </details>
 - [土砂・地形変化](users_guide/geomorph.md)(&list_geomorph)— クリープ・掃流砂と蛇行・浮遊砂・斜面浸食・土石流・崩落・動く底層・沿岸漂砂・風化隆起・岩盤下刻・溶食 <details><summary>解説(3 件)</summary>
   - [土砂輸送と斜面・長期地形過程の解説](users_guide/sediment.md) — クリープ・掃流砂と混合粒径・沿岸漂砂・浮遊砂・斜面浸食・乾式侵食・崩落と崖錐・風化と隆起・溶食・岩盤下刻・MORFAC
@@ -113,7 +117,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [用途集](users_guide/usecases.md) — 現象から使う章・例題と、用途ごとの設定の要点を引く(未対応の現象も明示)
 
 **付録**
-- [全パラメータ索引](users_guide/params_index.md) — 全 894 パラメータの名前から章を引く
+- [全パラメータ索引](users_guide/params_index.md) — 全 906 パラメータの名前から章を引く
 
 ---
 
@@ -174,6 +178,7 @@ ENCflow の格子では、1 つのセルが、辺で接する上下左右の 4 �
 | [波浪による沿岸漂砂](users_guide/geomorph.md#波浪による沿岸漂砂fn_wave) | `fn_wave` | &list_wave(fn_geomorph の f_fluvial=1 が必須) |
 | [内部水理構造物](users_guide/structure.md) | `fn_structure` | &list_struct_pump / culvert / diversion / dam |
 | [ため池](users_guide/geoinfo.md#ため池) | 地理情報の `fn_rscap` | &list_geoinfo |
+| [樹木・樹林の抵抗](users_guide/geoinfo.md#樹木樹林の抵抗) | 地理情報の `fn_vegdrag1` | &list_geoinfo |
 | [河道](users_guide/channel.md) | `fn_channel` | &list_channel(+ breach) |
 | [降水](users_guide/forcing.md#降水list_precip) | `fn_precip` | &list_precip |
 | [降雨遮断](users_guide/forcing.md#降雨遮断list_intercept) | `fn_intercept` | &list_intercept(+ モデル固有) |

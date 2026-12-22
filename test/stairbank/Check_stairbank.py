@@ -119,46 +119,46 @@ def main():
         ok = ok and good
         print("  %s: %s (%s) : %s" % (text, val, cond, "PASS" if good else "FAIL"))
 
-    print("=== stairbank: 斜めの 1 セル幅の河道と、脇の高いセル(流量 %s m3/s を 30 分ずつ。最後は 90 分) ===" %
+    print("=== stairbank: one-cell-wide oblique channel and higher cells beside it (discharge %s m3/s, 30 minutes each; 90 minutes for the last) ===" %
           " → ".join("%.0f" % q for q in STAGES))
-    print("  構成   " + " ".join("%7.0f%s" % (q, "↑" if n < half else ("  " if n == half else "↓")) for n, q in enumerate(STAGES))
-          + "   流量の標準偏差の最大  最大流速")
+    print("  config " + " ".join("%7.0f%s" % (q, "↑" if n < half else ("  " if n == half else "↓")) for n, q in enumerate(STAGES))
+          + "   max discharge std  max velocity")
     for c in cases:
         k = kmid[c]
         print("  %-5s  " % c + " ".join("%8.2f" % r[3][k][0] for r in tab[c])
               + "   %8.0f m3/s      %5.1f m/s" % (max(r[2] for r in tab[c]), vm[c]))
-    print("  (水深 m。zw・zs・dw・ds は流路の中ほどの河道のセル、sw・sa・sab は階段の直後のセル。末尾の 4 は、4 つの値の組み合わせ)")
+    print("  (depth in m; zw, zs, dw, ds: channel cell in the middle of the course; sw, sa, sab: cell just after the stair; a trailing 4: the combination of four values)")
 
-    print("--- 判定: 壁だけの形(古い値の組み合わせと、4 つの値の組み合わせ) ---")
+    print("--- checks: shapes with walls only (the combination of the old values and the combination of four values) ---")
     for c in [g + r for r in ("", "4") for g in WALLS]:
         rng = max(h[1] for r in tab[c] for h in r[3])
         sig = max(r[2] / r[0] for r in tab[c])
         mass = max(abs(r[1] - r[0]) / r[0] for r in tab[c])
         updn = max(abs(tab[c][n][3][k][0] - tab[c][nst - 1 - n][3][k][0])
                    for n in range(half) for k in range(len(tab[c][n][3])))
-        judge("%s (1) 定常: 終わり 10 分の水深の幅の最大" % c, "%.4f m" % rng, rng < TOL_RANGE, "< %g" % TOL_RANGE)
-        judge("%s (1) 定常: 測線の流量の標準偏差 / 与えた流量 の最大" % c, "%.4f" % sig, sig < TOL_SIGMA, "< %g" % TOL_SIGMA)
-        judge("%s (2) 質量: 測線の流量の平均と与えた流量の相対差の最大" % c, "%.4f" % mass, mass < TOL_MASS, "< %g" % TOL_MASS)
-        judge("%s (3) 上げ下げの同じ流量の水深の差の最大" % c, "%.4f m" % updn, updn < TOL_UPDN, "< %g" % TOL_UPDN)
+        judge("%s (1) steady: max depth range over the last 10 minutes" % c, "%.4f m" % rng, rng < TOL_RANGE, "< %g" % TOL_RANGE)
+        judge("%s (1) steady: max std of the transect discharge / given discharge" % c, "%.4f" % sig, sig < TOL_SIGMA, "< %g" % TOL_SIGMA)
+        judge("%s (2) mass: max relative difference of the mean transect discharge from the given discharge" % c, "%.4f" % mass, mass < TOL_MASS, "< %g" % TOL_MASS)
+        judge("%s (3) max depth difference at the same discharge, rising vs falling" % c, "%.4f m" % updn, updn < TOL_UPDN, "< %g" % TOL_UPDN)
     for g in WALLS:
         same = max(abs(tab[g + "4"][n][3][k][0] - tab[g][n][3][k][0]) for n in range(nst) for k in range(len(tab[g][n][3])))
-        judge("%s4 (8) 古い値の組み合わせ(%s)との水深の差の最大" % (g, g), "%.4f m" % same, same < TOL_SAME, "< %g" % TOL_SAME)
+        judge("%s4 (8) max depth difference from the combination of the old values (%s)" % (g, g), "%.4f m" % same, same < TOL_SAME, "< %g" % TOL_SAME)
 
-    print("--- 記録(判定しない。古い値の組み合わせの限界): 段・角のセルのある形 ---")
+    print("--- record (not checked; limits of the combination of the old values): shapes with shelves and corner cells ---")
     for c in OPENS:
         w = WALL_OF[c]
         k = kmid[c]
         updn = [tab[c][n][3][k][0] - tab[c][nst - 1 - n][3][k][0] for n in range(half)]
         dwall = [tab[c][n][3][k][0] - tab[w][n][3][k][0] for n in range(nst)]
-        print("  %s (4) 上げるとき − 下げるとき の水深 (m。2,000・4,000・6,000・8,000): %s" %
-              (c, "・".join("%+.2f" % v for v in updn)))
-        print("  %s (4)(6) 壁だけ(%s)との水深の差 (m。段ごと): %s" % (c, w, "・".join("%+.2f" % v for v in dwall)))
-        print("  %s (5) 測線の流量の標準偏差の最大 %.0f m3/s(壁だけ %.0f)" %
+        print("  %s (4) depth rising − falling (m; at 2,000 / 4,000 / 6,000 / 8,000): %s" %
+              (c, " / ".join("%+.2f" % v for v in updn)))
+        print("  %s (4)(6) depth difference from walls only (%s) (m; per stage): %s" % (c, w, " / ".join("%+.2f" % v for v in dwall)))
+        print("  %s (5) max std of the transect discharge %.0f m3/s (walls only %.0f)" %
               (c, max(r[2] for r in tab[c]), max(r[2] for r in tab[w])))
-        print("  %s (7) 最大流速 %.1f m/s(壁だけ %.1f の %.2f 倍)、終わりに壁のセルに残る水深の最大 %.3f m" %
+        print("  %s (7) max velocity %.1f m/s (walls only %.1f, ratio %.2f), max depth left in the wall cells at the end %.3f m" %
               (c, vm[c], vm[w], vm[c] / vm[w], wall_depth(c)))
 
-    print("--- 判定: 段・角のセルのある形を、4 つの値の組み合わせで ---")
+    print("--- checks: shapes with shelves and corner cells, with the combination of four values ---")
     for g in OPENS:
         c, w = g + "4", WALL_OF[g] + "4"
         k = kmid[c]
@@ -167,13 +167,13 @@ def main():
         sig = max(r[2] / r[0] for r in tab[c])
         hw = wall_depth(c)
         ud = max(abs(v) for v in updn)
-        judge("%s (9) 上げるとき − 下げるとき の水深 (m。2,000・4,000・6,000・8,000)" % c,
-              "・".join("%+.2f" % v for v in updn), ud < TOL_UPDN4, "絶対値 < %g" % TOL_UPDN4)
-        judge("%s (10) 最大流速 / 壁だけの形(%s)" % (c, w), "%.1f / %.1f m/s = %.2f" % (vm[c], vm[w], vm[c] / vm[w]),
+        judge("%s (9) depth rising − falling (m; at 2,000 / 4,000 / 6,000 / 8,000)" % c,
+              " / ".join("%+.2f" % v for v in updn), ud < TOL_UPDN4, "abs < %g" % TOL_UPDN4)
+        judge("%s (10) max velocity / walls-only shape (%s)" % (c, w), "%.1f / %.1f m/s = %.2f" % (vm[c], vm[w], vm[c] / vm[w]),
               vm[c] <= R_VMAX * vm[w], "<= %g" % R_VMAX)
-        judge("%s (10) 終わりに壁のセルに残る水深の最大" % c, "%.3f m" % hw, hw < TOL_WALL, "< %g" % TOL_WALL)
-        judge("%s (11) 測線の流量の標準偏差 / 与えた流量 の最大" % c, "%.4f" % sig, sig < TOL_SIGMA4, "< %g" % TOL_SIGMA4)
-        print("  %s 記録: 壁だけ(%s)との水深の差 (m。段ごと): %s" % (c, w, "・".join("%+.2f" % v for v in dwall)))
+        judge("%s (10) max depth left in the wall cells at the end" % c, "%.3f m" % hw, hw < TOL_WALL, "< %g" % TOL_WALL)
+        judge("%s (11) max std of the transect discharge / given discharge" % c, "%.4f" % sig, sig < TOL_SIGMA4, "< %g" % TOL_SIGMA4)
+        print("  %s record: depth difference from walls only (%s) (m; per stage): %s" % (c, w, " / ".join("%+.2f" % v for v in dwall)))
 
     print("=== stairbank checks %s ===" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1

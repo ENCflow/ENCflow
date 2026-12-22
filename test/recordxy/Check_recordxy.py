@@ -25,6 +25,17 @@ CI のランナーで回すので標準ライブラリだけで書く(developer.
 import os
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_recordxy.py: checks of test/recordxy: the coordinates in the headers of the record CSV files
+(developer.md §163)
+
+  python3 Check_recordxy.py <local|geo|ll> <result with cell indices> <result with coordinates>
+
+Compares the CSV files of the same 4 probes and 3 transects given by cell indices (pbxytype = flxytype = 0) and by
+the coordinates of the cell centres (pbxytype = flxytype = 1). local: local coordinates, geo: a georeferenced
+grid in m, ll: a latitude-longitude grid (the header coordinates in degrees).
+"""
+
 NX, NY = 8, 12
 DX, DY = 100.0, 50.0          # セルの大きさ (m)。測線の長さは、経緯度の格子でもこの m で測る
 # 格子ごとの北西隅の外縁(ローカル座標は None)、見出しの座標のセルの大きさ、単位の表記、判定 2 の許容
@@ -80,7 +91,7 @@ def read_csv(path):
 
 def main():
     if len(sys.argv) != 4 or sys.argv[1] not in GRIDS:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     mode, rcell, rxy = sys.argv[1:]
     unit, tol = GRIDS[mode]['unit'], GRIDS[mode]['tol']

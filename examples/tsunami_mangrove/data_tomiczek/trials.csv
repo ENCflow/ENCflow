@@ -1,0 +1,13 @@
+# 出典: Tomiczek, T., Cox, D., Lomonaco, P., Wargula, A., Kennedy, A., Lynett, P. and Maddux, T. (2021): Transient Wave Transformation though Reduced-Scale Physical Model of Mangrove Forests of Moderate Cross-Shore Width. DesignSafe-CI, doi:10.17603/ds2-j0j1-5827 (PRJ-3218)。利用条件: Open Data Commons Attribution。このファイルは元のデータを加工して作った(examples/tsunami_mangrove/extract_tomiczek.py)
+# 文献: Tomiczek, T., Wargula, A., Lomonaco, P., Goodwin, S., Cox, D., Kennedy, A. and Lynett, P. (2020): Physical model investigation of mid-scale mangrove effects on flow hydrodynamics and pressures and loads in the built environment. Coastal Engineering, 162, 103791
+# 9 試行の一覧。swl: 静水深 (m。各試行の記録の StillWaterDepth)。start_utc: 水位の記録の始まり。load_shift: 荷重の記録の始まりからのずれ (s)
+name,folder,swl,start_utc,load_shift
+m0_erf1,0Rows_ERF/Trial04_SF400,0.97961,Fri 2019/03/22 17:02:06.393 UTC,0.015
+m0_erf2,0Rows_ERF/Trial01_SF300,0.97982,Thu 2019/03/21 22:16:54.765 UTC,0.017
+m0_erf3,0Rows_ERF/Trial03_SF200,0.97899,Thu 2019/03/21 23:05:06.374 UTC,0.015
+m4_erf1,4Rows_ERF/Trial01_SF400,0.98695,Wed 2019/03/13 20:45:06.165 UTC,0.016
+m4_erf2,4Rows_ERF/Trial02_SF300,0.98816,Wed 2019/03/13 21:09:26.705 UTC,0.011
+m4_erf3,4Rows_ERF/Trial03_SF200,0.98943,Wed 2019/03/13 21:45:44.545 UTC,0.011
+m8_erf1,8Rows_ERF/Trial01_SF400,0.97962,Fri 2019/03/15 17:25:25.391 UTC,0.014
+m8_erf2,8Rows_ERF/Trial02_SF300,0.97929,Fri 2019/03/15 17:47:58.737 UTC,0.008
+m8_erf3,8Rows_ERF/Trial03_SF200,0.97908,Fri 2019/03/15 18:18:43.080 UTC,0.012

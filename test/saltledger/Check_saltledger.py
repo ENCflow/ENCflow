@@ -35,6 +35,36 @@ import csv
 import struct
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_saltledger.py: checks of saltledger (Python standard library only); reads the saline-water ledger salt.csv
+(developer.md §146)
+
+  Check_saltledger.py close RESDIR
+      closure of the ledger in every row: surface volume and subsurface volume against their terms
+  Check_saltledger.py sea RESDIR NX NY DX N
+      saline water from the sea: both inflow and outflow occur, the saline layer on land in map N is as thick as the
+      water depth, and the amount removed by the consistency clamp is at most 1e-6 of the inflow
+  Check_saltledger.py evap RESDIR AREA HSS0 E DT T
+      evaporation: in the last row lost_surf = (E*(T - DT))*AREA and the surface volume is (HSS0 - E*(T - DT))*AREA
+  Check_saltledger.py pump RESDIR AREA VOL STRUCT LOST
+      a pump draining out of the domain: last-row surface volume VOL, out_struct = STRUCT, lost_surf = LOST (m3)
+  Check_saltledger.py xfer RESDIR NX NY DX N VOL IW IE HSSE
+      transfer within the domain: the surface volume stays VOL in every row, out_struct = lost_surf = 0, and in map N
+      the west pond (columns 1 to IW) has no saline layer and the east pond (columns IE to NX) has HSSE
+  Check_saltledger.py exin RESDIR AREA INFIL VSURF
+      split of infiltration: in the last row infil = INFIL, surface volume = VSURF, subsurface volume = INFIL (m3)
+      and gvadj = 0
+  Check_saltledger.py lock RESDIR NX NY DX N AXIS K FRAC
+      gravity current through cells with building porosity and subgrid channel width: the surface volume stays at
+      its first value, lost_surf is at most 2e-6 of it, the volume counted from map N matches the ledger, and at
+      least FRAC of the saline water is on the spread side (AXIS = x: columns K to NX; y: the top K rows)
+  Check_saltledger.py well RESDIR QT
+      a well pumping from an aquifer of saline water only: in the last row out_pump is between 90 % of the demand
+      QT (rate x time, m3) and QT, and lost_gw is at most 1e-6 of the inflow from the sea
+  Check_saltledger.py pos RESDIR COLUMN [COLUMN ...]
+      the listed columns are positive in the last row (those paths are active)
+"""
+
 TOL = 2.0e-6          # 台帳の閉合の相対誤差(CSV は有効 8 桁)
 
 
@@ -42,7 +72,7 @@ def read_bil(path, nx, ny):
     with open(path, "rb") as f:
         raw = f.read()
     if len(raw) != 4 * nx * ny:
-        raise SystemExit(f"FAIL: {path} の大きさが {nx} x {ny} の float32 と合わない")
+        raise SystemExit(f"FAIL: the size of {path} does not match {nx} x {ny} float32")
     v = struct.unpack("<%df" % (nx * ny), raw)
     return [v[j * nx:(j + 1) * nx] for j in range(ny)]
 
@@ -79,8 +109,8 @@ def check_close(args):
                                + v["in_sea_gw_m3"] - v["out_sea_gw_m3"] - v["out_pump_m3"] - v["lost_gw_m3"])
         worst_s = max(worst_s, abs(rs))
         worst_g = max(worst_g, abs(rg))
-    ok = line(worst_s <= TOL * scale, f"地表の塩水の収支の残差 {worst_s:.2e} m3(最大の項 {scale:.4e} m3 の {worst_s/scale:.1e})")
-    ok = line(worst_g <= TOL * scale, f"地下の塩水の収支の残差 {worst_g:.2e} m3({worst_g/scale:.1e})") and ok
+    ok = line(worst_s <= TOL * scale, f"residual of the surface salt-water balance {worst_s:.2e} m3 ({worst_s/scale:.1e} of the largest term {scale:.4e} m3)")
+    ok = line(worst_g <= TOL * scale, f"residual of the subsurface salt-water balance {worst_g:.2e} m3 ({worst_g/scale:.1e})") and ok
     return ok
 
 
@@ -89,22 +119,22 @@ def check_sea(args):
     L = read_ledger(res)
     v = L[-1]
     ok = line(v["in_sea_m3"] > 0.0 and v["out_sea_m3"] > 0.0,
-              f"海からの流入 {v['in_sea_m3']:.6e} m3、海への流出 {v['out_sea_m3']:.6e} m3(両方が起きている)")
+              f"inflow from the sea {v['in_sea_m3']:.6e} m3, outflow to the sea {v['out_sea_m3']:.6e} m3 (both occur)")
     lost = max(r["lost_surf_m3"] for r in L)
     ok = line(lost <= 1.0e-6 * v["in_sea_m3"],
-              f"整合クランプで消えた量 {lost:.3e} m3(流入の {lost/v['in_sea_m3']:.1e}。1e-6 以下)") and ok
+              f"volume removed by the consistency clamp {lost:.3e} m3 ({lost/v['in_sea_m3']:.1e} of the inflow; at most 1e-6)") and ok
     h = read_bil(f"{res}/H{n:04d}.bil", nx, ny)
     s = read_bil(f"{res}/Hss{n:04d}.bil", nx, ny)
     dev = max(abs(s[j][i] - h[j][i]) for j in range(ny) for i in range(1, nx))
     hmax = max(h[j][i] for j in range(ny) for i in range(1, nx))
-    ok = line(dev <= 1.0e-6 * hmax, f"分布 {n}: 陸の塩水層と水深の差の最大 {dev:.2e} m(水深の最大 {hmax:.3f} m。全層が塩水)") and ok
+    ok = line(dev <= 1.0e-6 * hmax, f"distribution {n}: max difference between the salt layer and the depth on land {dev:.2e} m (max depth {hmax:.3f} m; the whole column is salt water)") and ok
     vol = sum(h[j][i] for j in range(ny) for i in range(1, nx)) * dx * dx
     tn = dtf * n
     it = [k for k in range(len(L)) if abs(L[k]["time_s"] - tn) <= 1.0e-6 * max(1.0, tn)]
     if not it:
-        return line(False, f"台帳に分布 {n} の時刻 {tn:g} s の行がない(記録の時刻と dt_file を確かめる)")
+        return line(False, f"no ledger row at the time {tn:g} s of frame {n} (check the record times and dt_file)")
     ok = line(near(L[it[0]]["vol_surf_m3"], vol, tol=1.0e-5),
-              f"台帳の地表の体積 {L[it[0]]['vol_surf_m3']:.6e} m3({tn:g} s)= 陸の水の体積 {vol:.6e} m3") and ok
+              f"surface volume in the ledger {L[it[0]]['vol_surf_m3']:.6e} m3 ({tn:g} s) = volume of water on land {vol:.6e} m3") and ok
     return ok
 
 
@@ -112,9 +142,9 @@ def check_evap(args):
     res, area, hss0, e, dt, t = args[0], float(args[1]), float(args[2]), float(args[3]), float(args[4]), float(args[5])
     v = read_ledger(res)[-1]
     want = e * (t - dt) * area
-    ok = line(near(v["lost_surf_m3"], want), f"lost_surf {v['lost_surf_m3']:.7e} m3 = 蒸発の速さ × (時間 − 1 ステップ) × 面積 {want:.7e}")
+    ok = line(near(v["lost_surf_m3"], want), f"lost_surf {v['lost_surf_m3']:.7e} m3 = evaporation rate × (time − 1 step) × area {want:.7e}")
     want = (hss0 - e * (t - dt)) * area
-    ok = line(near(v["vol_surf_m3"], want), f"地表の体積 {v['vol_surf_m3']:.7e} m3 = {want:.7e}(水深 + 1 ステップの蒸発)") and ok
+    ok = line(near(v["vol_surf_m3"], want), f"surface volume {v['vol_surf_m3']:.7e} m3 = {want:.7e} (depth + evaporation of 1 step)") and ok
     return ok
 
 
@@ -122,9 +152,9 @@ def check_pump(args):
     res, area, vol, st, lost = args[0], float(args[1]), float(args[2]), float(args[3]), float(args[4])
     v = read_ledger(res)[-1]
     sc = 0.3 * area
-    ok = line(near(v["vol_surf_m3"], vol, sc), f"地表の体積 {v['vol_surf_m3']:.7e} m3(期待 {vol:.7e})")
-    ok = line(near(v["out_struct_m3"], st, sc), f"out_struct {v['out_struct_m3']:.7e} m3(期待 {st:.7e})") and ok
-    ok = line(near(v["lost_surf_m3"], lost, sc), f"lost_surf {v['lost_surf_m3']:.7e} m3(期待 {lost:.7e})") and ok
+    ok = line(near(v["vol_surf_m3"], vol, sc), f"surface volume {v['vol_surf_m3']:.7e} m3 (expected {vol:.7e})")
+    ok = line(near(v["out_struct_m3"], st, sc), f"out_struct {v['out_struct_m3']:.7e} m3 (expected {st:.7e})") and ok
+    ok = line(near(v["lost_surf_m3"], lost, sc), f"lost_surf {v['lost_surf_m3']:.7e} m3 (expected {lost:.7e})") and ok
     return ok
 
 
@@ -133,26 +163,26 @@ def check_xfer(args):
     iw, ie, hsse = int(args[6]), int(args[7]), float(args[8])
     L = read_ledger(res)
     dev = max(abs(v["vol_surf_m3"] - vol) for v in L)
-    ok = line(dev <= TOL * vol, f"地表の体積が {vol:.1f} m3 のまま(差の最大 {dev:.2e})")
+    ok = line(dev <= TOL * vol, f"surface volume stays at {vol:.1f} m3 (max difference {dev:.2e})")
     v = L[-1]
     ok = line(v["out_struct_m3"] == 0.0 and abs(v["lost_surf_m3"]) <= TOL * vol,
-              f"out_struct {v['out_struct_m3']:.2e}、lost_surf {v['lost_surf_m3']:.2e} m3(域内の転送は合計を変えない)") and ok
+              f"out_struct {v['out_struct_m3']:.2e}, lost_surf {v['lost_surf_m3']:.2e} m3 (a transfer within the domain does not change the total)") and ok
     s = read_bil(f"{res}/Hss{n:04d}.bil", nx, ny)
     west = max(abs(s[j][i]) for j in range(ny) for i in range(iw))
     east = max(abs(s[j][i] - hsse) for j in range(ny) for i in range(ie - 1, nx))
-    ok = line(west <= 1.0e-6, f"西の池の塩水層の最大 {west:.2e} m(すべて運ばれた)") and ok
-    ok = line(east <= 1.0e-6, f"東の池の塩水層と {hsse} m の差の最大 {east:.2e} m") and ok
+    ok = line(west <= 1.0e-6, f"max salt layer in the west pond {west:.2e} m (all carried away)") and ok
+    ok = line(east <= 1.0e-6, f"max difference of the salt layer in the east pond from {hsse} m: {east:.2e} m") and ok
     return ok
 
 
 def check_exin(args):
     res, area, infil, vsurf = args[0], float(args[1]), float(args[2]), float(args[3])
     v = read_ledger(res)[-1]
-    ok = line(near(v["infil_m3"], infil), f"infil {v['infil_m3']:.7e} m3(期待 {infil:.7e} = 帯水層の容量 × 面積)")
-    ok = line(near(v["vol_surf_m3"], vsurf), f"地表の体積 {v['vol_surf_m3']:.7e} m3(期待 {vsurf:.7e})") and ok
-    ok = line(near(v["vol_gw_m3"], infil), f"地下の体積 {v['vol_gw_m3']:.7e} m3(期待 {infil:.7e})") and ok
+    ok = line(near(v["infil_m3"], infil), f"infil {v['infil_m3']:.7e} m3 (expected {infil:.7e} = aquifer capacity × area)")
+    ok = line(near(v["vol_surf_m3"], vsurf), f"surface volume {v['vol_surf_m3']:.7e} m3 (expected {vsurf:.7e})") and ok
+    ok = line(near(v["vol_gw_m3"], infil), f"subsurface volume {v['vol_gw_m3']:.7e} m3 (expected {infil:.7e})") and ok
     ok = line(near(v["gvadj_m3"], 0.0, scale=infil),
-              f"gvadj {v['gvadj_m3']:.2e} m3(体積が合うように換算するので丸めの範囲で 0)") and ok
+              f"gvadj {v['gvadj_m3']:.2e} m3 (0 within rounding, as the hand-over is converted to conserve volume)") and ok
     return ok
 
 
@@ -162,22 +192,22 @@ def check_lock(args):
     L = read_ledger(res)
     vol = L[0]["vol_surf_m3"]
     dev = max(abs(v["vol_surf_m3"] - vol) for v in L)
-    ok = line(dev <= TOL * vol, f"地表の塩水の体積が {vol:.4e} m3 のまま(差の最大 {dev:.2e} m3)")
+    ok = line(dev <= TOL * vol, f"surface salt-water volume stays at {vol:.4e} m3 (max difference {dev:.2e} m3)")
     v = L[-1]
-    ok = line(abs(v["lost_surf_m3"]) <= TOL * vol, f"整合クランプで消えた量 lost_surf {v['lost_surf_m3']:.2e} m3") and ok
+    ok = line(abs(v["lost_surf_m3"]) <= TOL * vol, f"volume removed by the consistency clamp lost_surf {v['lost_surf_m3']:.2e} m3") and ok
     w = read_bil(f"{res}/A0000.bil", nx, ny)         # gv·wfrac(台帳の地表の体積の重み)
     s = read_bil(f"{res}/Hss{n:04d}.bil", nx, ny)
     area = dx * dx
     tot = sum(s[j][i] * w[j][i] * area for j in range(ny) for i in range(nx))
     if axis == "x":
         part = sum(s[j][i] * w[j][i] * area for j in range(ny) for i in range(kk - 1, nx))
-        where = f"東(列 {kk}〜{nx})"
+        where = f"east (columns {kk}-{nx})"
     else:
         part = sum(s[j][i] * w[j][i] * area for j in range(kk) for i in range(nx))
-        where = f"北(上から {kk} 行)"
+        where = f"north ({kk} rows from the top)"
     ok = line(abs(tot - v["vol_surf_m3"]) <= 1.0e-5 * vol,
-              f"分布から数えた Σ hss × gv × wfrac × A = {tot:.4e} m3(台帳 {v['vol_surf_m3']:.4e} m3)") and ok
-    ok = line(part >= frac * tot, f"{where}へ広がった塩水 {part:.4e} m3 = 全体の {part / tot:.3f}(下限 {frac})") and ok
+              f"Σ hss × gv × wfrac × A counted from the distribution = {tot:.4e} m3 (ledger {v['vol_surf_m3']:.4e} m3)") and ok
+    ok = line(part >= frac * tot, f"salt water spread to the {where} {part:.4e} m3 = {part / tot:.3f} of the total (lower bound {frac})") and ok
     return ok
 
 
@@ -185,9 +215,9 @@ def check_well(args):
     res, qt = args[0], float(args[1])
     v = read_ledger(res)[-1]
     ok = line(0.9 * qt <= v["out_pump_m3"] <= qt * (1.0 + 1.0e-6),
-              f"out_pump {v['out_pump_m3']:.6e} m3(需要 {qt:.6e} m3 の {v['out_pump_m3']/qt:.3f}。0.9 以上・1 以下)")
+              f"out_pump {v['out_pump_m3']:.6e} m3 ({v['out_pump_m3']/qt:.3f} of the demand {qt:.6e} m3; between 0.9 and 1)")
     ok = line(abs(v["lost_gw_m3"]) <= 1.0e-6 * v["in_sea_gw_m3"],
-              f"lost_gw {v['lost_gw_m3']:.3e} m3(海からの流入 {v['in_sea_gw_m3']:.6e} m3 の 1e-6 以下)") and ok
+              f"lost_gw {v['lost_gw_m3']:.3e} m3 (at most 1e-6 of the inflow from the sea {v['in_sea_gw_m3']:.6e} m3)") and ok
     return ok
 
 
@@ -201,12 +231,12 @@ def check_pos(args):
 
 def main():
     if len(sys.argv) < 3:
-        raise SystemExit(__doc__)
+        raise SystemExit(USAGE)
     mode, args = sys.argv[1], sys.argv[2:]
     table = {"close": check_close, "sea": check_sea, "evap": check_evap, "pump": check_pump,
              "xfer": check_xfer, "exin": check_exin, "lock": check_lock, "well": check_well, "pos": check_pos}
     if mode not in table:
-        raise SystemExit(__doc__)
+        raise SystemExit(USAGE)
     ok = table[mode](args)
     print(("PASS" if ok else "FAIL") + f": saltledger {mode} {args[0]}")
     sys.exit(0 if ok else 1)

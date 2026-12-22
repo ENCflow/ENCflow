@@ -54,7 +54,7 @@ follow the [installation guide](install.md):
 ```bash
 sudo apt update && sudo apt install -y gfortran make git gnuplot   # install the compiler etc. and the plotting tool
 git clone --filter=blob:none https://github.com/ENCflow/ENCflow.git   # fetch ENCflow
-cd ENCflow/src && make install                                     # move there and build
+cd ENCflow/src && make -j4 install                                 # move there and build
 cd ../test/wave && ./Run.sh                                        # run an example to verify
 ```
 
@@ -184,7 +184,9 @@ section and view/edit them **just like ordinary Windows files**.
 
 For serious use, [VS Code](https://code.visualstudio.com/) with the
 "WSL" extension is comfortable (editing, terminal, and file browsing
-in one window).
+in one window). The ENCflow documents (the `.md` files) can also be read
+in VS Code with their tables, figures and equations
+([Reading the documents on your own computer](reading.md)).
 
 **Once you have made it this far, you are all set — head to the
 [tutorial](../../tutorials/wave/en/README.md)** (the first tutorial,

@@ -175,7 +175,7 @@ temperatures of the cell and of the lava flowing into it (with MUSCL the range
 also includes the neighbour on the far side of each edge the lava leaves
 through).
 
-**Cooling.** The heat flux from the surface
+**Cooling.** The heat flux from the surface is
 
 ```math
 F = \varepsilon \sigma \left(T_{l,K}^4 - T_{a,K}^4\right) + h_c \left(T_l - T_a\right)

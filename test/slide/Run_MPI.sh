@@ -45,7 +45,7 @@ if [ -d save_fs_serial ]; then
     # 出力ファイル自体のランク数不変を確認する
     for f in Fs9999.txt D9999.txt F9999.txt; do
         if cmp -s result/$f save_fs_serial/$f; then
-            echo "=== fslide: $f は逐次結果とビット一致 ==="
+            echo "=== fslide: $f is bit-identical to the serial result ==="
         else
             serial_mismatch "result/$f" || rc=1
         fi
@@ -67,7 +67,7 @@ if [ -d save_fs2_serial ]; then
         serial_mismatch "save_fs2/state.dat" || rc=1
     fi
     if cmp -s result_fs2/Fs9999.txt save_fs2_serial/Fs9999.txt; then
-        echo "=== fsdiag: Fs9999.txt は逐次結果とビット一致 ==="
+        echo "=== fsdiag: Fs9999.txt is bit-identical to the serial result ==="
     else
         serial_mismatch "result_fs2/Fs9999.txt" || rc=1
     fi
@@ -113,7 +113,7 @@ for c in $(python3 "$sdir/make_fs.py" list); do
             nsame=$((nsame + 1))
         else
             ndiff=$((ndiff + 1))
-            serial_mismatch "$c の state.dat か Fs0001.bil" || rc=1
+            serial_mismatch "state.dat or Fs0001.bil of $c" || rc=1
         fi
     else
         echo "WARNING: save_${c}_serial not found (run ./Run.sh first)" >&2
@@ -133,7 +133,7 @@ python3 "$sdir/Check_slide_fs.py" wet fs_w1 fs_w0 fs_w2 || rc=1
 python3 "$sdir/Check_slide_fs.py" noflow fs_n1 fs_n0 || rc=1
 python3 "$sdir/Check_slide_fs.py" film fs_f1 fs_f0 fs_k1 fs_k0 || rc=1
 if [ -d save_fs_u0_serial ]; then
-    echo "=== 構成5〜8: state.dat と Fs0001.bil は逐次結果とビット一致 $nsame ケース、不一致 $ndiff ケース ==="
+    echo "=== configurations 5-8: state.dat and Fs0001.bil bit-identical to the serial result in $nsame case(s), mismatch in $ndiff case(s) ==="
 fi
 
 exit $rc

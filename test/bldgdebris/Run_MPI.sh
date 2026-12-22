@@ -19,7 +19,7 @@ compare_serial() {
     if [ -d ${sdir_saved}_serial ]; then
         for f in state.dat bldgdebris.dat; do
             if cmp -s $sdir_saved/$f ${sdir_saved}_serial/$f; then
-                echo "=== $label: $f は逐次結果とビット一致 ==="
+                echo "=== $label: $f is bit-identical to the serial result ==="
             else
                 serial_mismatch "$sdir_saved/$f" || rc=1
             fi
@@ -44,9 +44,9 @@ run_np1_npn() {
     python3 "$sdir/Check_bldgdebris.py" $save || rc=1
     for f in state.dat bldgdebris.dat; do
         if cmp -s $save/$f ${save}_np1/$f; then
-            echo "=== $label: $f は np=$NP と np=1 でバイト一致 ==="
+            echo "=== $label: $f is byte-identical between np=$NP and np=1 ==="
         else
-            echo "FAIL: $label: $save/$f が np=$NP と np=1 で違う(ランク数で結果が変わる)" >&2
+            echo "FAIL: $label: $save/$f differs between np=$NP and np=1 (the result depends on the number of ranks)" >&2
             rc=1
         fi
     done
@@ -54,9 +54,9 @@ run_np1_npn() {
 }
 
 : > Screen.log
-run_np1_npn param.txt save result "構成1"
-run_np1_npn param_dw.txt save_dw result_dw "構成2"
-run_np1_npn param_gv.txt save_gv result_gv "構成4"
+run_np1_npn param.txt save result "configuration 1"
+run_np1_npn param_dw.txt save_dw result_dw "configuration 2"
+run_np1_npn param_gv.txt save_gv result_gv "configuration 4"
 
 if [ $rc -eq 0 ]; then
     echo "=== bldgdebris MPI verification PASS ==="

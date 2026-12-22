@@ -291,7 +291,7 @@ def fission():
                  [round(float(probe(os.path.join(HERE, dname), kk)[1].max()), 4) for kk in (1, 2, 3)]))
     missing = [r[0] for r in RUNS if not os.path.isdir(os.path.join(HERE, r[0]))]
     if missing:
-        print('note: %s がないので、その系列を描いていません(README の「実行」の節)' % ', '.join(missing))
+        print('note: %s not found, so those series are not drawn (see "How to run" in the README)' % ', '.join(missing))
 
 
 # ---------------------------------------------------------------- 結果: 判定する Log.txt の値
@@ -386,4 +386,4 @@ if __name__ == '__main__':
         fission()
         result_log()
     else:
-        print('result/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('result/ not found; run ./Run.sh first (only the setup figure was drawn)')

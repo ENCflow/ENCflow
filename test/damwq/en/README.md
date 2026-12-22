@@ -65,7 +65,7 @@ M_r(t) = F_r(t)
 
 **Complete mixing in the dam.** The storage of the dam is treated as one pool of uniform concentration (a completely mixed
 reactor)[^chapra97]. The mass of the captured water is added to the pool, and the release carries the pool concentration
-$`M_d/V`$ (§6 of [water-quality models](../../../docs/en/users_guide/wq_models.md#6-reservoirs-ponds-and-sewer-surcharge)).
+$`M_d/V`$ (§6.1 of [water-quality models](../../../docs/en/users_guide/wq_models.md#61-reservoirs-and-ponds-full-mixing)).
 
 ```math
 \frac{dV}{dt} = Q_{\mathrm{in}} - Q_0,
@@ -226,8 +226,8 @@ where the concentration is written as 0.
 - The concentration is uniform everywhere, so the dilution of complete mixing (water of different concentrations mixing in
   the pool) is not checked. With $`C_{\mathrm{in}} = C_0`$, complete mixing and plug flow give the same release concentration.
 - The dam is a bucket model that does not solve the flow on the reservoir surface or the backwater. The ponds only absorb and
-  have no way back. Settling in the pool is not implemented (§6 of
-  [water-quality models](../../../docs/en/users_guide/wq_models.md#6-reservoirs-ponds-and-sewer-surcharge)).
+  have no way back. Settling in the pool is not implemented (§6.1 of
+  [water-quality models](../../../docs/en/users_guide/wq_models.md#61-reservoirs-and-ponds-full-mixing)).
 - Decay, spill, several outlets referring to one lake, and the fixed-level lake (whose inflow leaves the system) are not used.
   Dam operating rules are checked in [test/damops](../../damops/en/README.md), and the mass carried by pumps, culverts and
   diversions in [test/wqstruct](../../wqstruct/en/README.md).

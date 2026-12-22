@@ -137,27 +137,27 @@ if "storm" in cases:
     fig.tight_layout(); save(fig, "flow" + SUF)
 
 # ---- 数表 ----
-print("| 量 | " + " | ".join(("対照(全量浸透)" if n == "dry" else "豪雨時に表面流") for n in names) + " |")
+print("| Quantity | " + " | ".join(("Control (all infiltrates)" if n == "dry" else "Overland flow during downpours") for n in names) + " |")
 print("|---|" + "---|" * len(names))
 def last(name, key):
     return rows[name][-1][key]
 def at(name, key, tt):
     rr = rows[name]; r = rr[int(np.argmin([abs(x["t"] - tt) for x in rr]))]; return r[key]
-print("| 最終の T_geo (s) | " + " | ".join("%.1e" % last(n, "t") for n in names) + " |")
-print("| 崖面帯の起伏 (m): 最大 / 最終 | " + " | ".join("%.2f / %.2f" % (max(r["relief"] for r in rows[n]), last(n, "relief")) for n in names) + " |")
-print("| 谷間隔 (m): T_geo 1.8e6 / 4.5e6 / 最終 | " + " | ".join("%s / %s / %s" % (fmt(at(n, "spacing", 1.8e6)), fmt(at(n, "spacing", 4.5e6)), fmt(last(n, "spacing"))) for n in names) + " |")
-print("| 谷の本数(最終) | " + " | ".join("%.0f" % last(n, "nvalleys") for n in names) + " |")
-print("| 崖面帯の平均低下 (m): 1.8e6 / 4.5e6 / 最終 | " + " | ".join("%.1f / %.1f / %.1f" % (at(n, "mean_inc", 1.8e6), at(n, "mean_inc", 4.5e6), last(n, "mean_inc")) for n in names) + " |")
-print("| 最大下刻 (m)(最終) | " + " | ".join("%.1f" % last(n, "max_inc") for n in names) + " |")
-print("| 谷頭の位置 x (m): 1.8e6 / 4.5e6 / 最終 | " + " | ".join("%.1f / %.1f / %.1f" % (at(n, "xhead", 1.8e6), at(n, "xhead", 4.5e6), last(n, "xhead")) for n in names) + " |")
+print("| Final T_geo (s) | " + " | ".join("%.1e" % last(n, "t") for n in names) + " |")
+print("| Relief of the cliff-face zone (m): maximum / final | " + " | ".join("%.2f / %.2f" % (max(r["relief"] for r in rows[n]), last(n, "relief")) for n in names) + " |")
+print("| Valley spacing (m): T_geo 1.8e6 / 4.5e6 / final | " + " | ".join("%s / %s / %s" % (fmt(at(n, "spacing", 1.8e6)), fmt(at(n, "spacing", 4.5e6)), fmt(last(n, "spacing"))) for n in names) + " |")
+print("| Number of valleys (final) | " + " | ".join("%.0f" % last(n, "nvalleys") for n in names) + " |")
+print("| Mean lowering of the cliff-face zone (m): 1.8e6 / 4.5e6 / final | " + " | ".join("%.1f / %.1f / %.1f" % (at(n, "mean_inc", 1.8e6), at(n, "mean_inc", 4.5e6), last(n, "mean_inc")) for n in names) + " |")
+print("| Maximum incision (m) (final) | " + " | ".join("%.1f" % last(n, "max_inc") for n in names) + " |")
+print("| Position x of the valley head (m): 1.8e6 / 4.5e6 / final | " + " | ".join("%.1f / %.1f / %.1f" % (at(n, "xhead", 1.8e6), at(n, "xhead", 4.5e6), last(n, "xhead")) for n in names) + " |")
 for n in names:
     c = cases[n]; zf = c["snaps"][-1][2]; z0 = c["z0"]
     plateau = z0 >= HP - 0.1
-    print("| 台地内部(初期 30 m)の平均低下 (m) %s | %.2f |" % (n, (z0 - zf)[plateau].mean()))
+    print("| Mean lowering of the plateau interior (initially 30 m) (m) %s | %.2f |" % (n, (z0 - zf)[plateau].mean()))
     S, K = slope_curv(zf, dx)
     land = (sw == 0) & (zf > 0)
-    print("| 勾配の 99 %% 点・> 1 の割合 %s | %.1f・%.2f |" % (n, np.percentile(S[land], 99), (S[land] > 1).mean()))
+    print("| 99th percentile of slope, fraction with slope > 1 %s | %.1f, %.2f |" % (n, np.percentile(S[land], 99), (S[land] > 1).mean()))
 if "storm" in cases and cases["storm"]["hmax"] is not None:
     hm = cases["storm"]["hmax"]; land = (sw == 0) & (cases["storm"]["z0"] > 0)
-    print("| 豪雨終了時の水深 h (m): 中央値 / 99 %% 点 / 最大(陸) | %.3f / %.3f / %.3f |" % (np.median(hm[land]), np.percentile(hm[land], 99), hm[land].max()))
-print("%s/ に書き出した図: %s" % (FIGDIR, ", ".join(WRITTEN)))
+    print("| Water depth h at the end of the downpour (m): median / 99th percentile / maximum (land) | %.3f / %.3f / %.3f |" % (np.median(hm[land]), np.percentile(hm[land], 99), hm[land].max()))
+print("figures written to %s/: %s" % (FIGDIR, ", ".join(WRITTEN)))

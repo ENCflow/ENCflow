@@ -9,7 +9,7 @@
 !   速さでしか下がらないので比高が増え、その後は裾の集中溶食で崩れながら平野と同じ速さで
 !   下がる。裾の穴は残渣で埋まり、側方溶食のノッチはできない(README「基準面(地下水面)と隆起」)。
 ! 実行: python3 make_terrain.py --steady --base
-!       ./encflow param_base.txt > Screen_base.log
+!       ./encflow param_base.txt > Screen_base.log 2>&1
 !       python3 plot_results.py param_base.txt steady | tee analysis_base.txt
 !======================================================================
 &list_sysparam

@@ -84,7 +84,7 @@ def conc(d, k, tol):
     lo, hi = float(c[wet].min()), float(c[wet].max())
     print(f"  {d}: surface concentration on {int(wet.sum())} wet cells (frame {k}): {lo:.6f} .. {hi:.6f} mg/L")
     if lo < 1.0 - tol or hi > 1.0 + tol:
-        ng(f"{d}: 地表の濃度が 1 mg/L からずれている({lo:.6f} .. {hi:.6f})")
+        ng(f"{d}: the surface concentration deviates from 1 mg/L ({lo:.6f} .. {hi:.6f})")
 
 
 def gwconc(d, k):
@@ -92,13 +92,13 @@ def gwconc(d, k):
     hg = field(d, "Hg", k)
     w = hg > 1e-3
     if not w.any():
-        ng(f"{d}: 地下に水のあるセルがない")
+        ng(f"{d}: no cell has groundwater")
         return
     r = cg[w] / hg[w]
     lo, hi = float(r.min()), float(r.max())
     print(f"  {d}: groundwater concentration Cg/Hg on {int(w.sum())} cells (frame {k}): {lo:.6f} .. {hi:.6f} mg/L")
     if lo < 1.0 - 1e-3 or hi > 1.0 + 1e-3:
-        ng(f"{d}: 地下の濃度が 1 mg/L からずれている({lo:.6f} .. {hi:.6f})")
+        ng(f"{d}: the groundwater concentration deviates from 1 mg/L ({lo:.6f} .. {hi:.6f})")
 
 
 def tank(d, k, i, j):
@@ -107,12 +107,12 @@ def tank(d, k, i, j):
     t = (k * 3600.0)
     v = [r for r in rows if abs(r["time_s"] - t) < 1e-6]
     if not v or hrs <= 0.0:
-        ng(f"{d}: 分布 {k} の時刻の台帳の行か、ため池の貯留がない")
+        ng(f"{d}: no ledger row at the time of frame {k}, or no storage in the tank")
         return
     cr = v[0]["mass_rs_g"] / (hrs * ACELL)
     print(f"  {d}: tank ({i},{j}) frame {k}: Hrs = {hrs:.6f} m, mass_rs_g = {v[0]['mass_rs_g']:.6f} g, concentration {cr:.6f} mg/L")
     if abs(cr - 1.0) > 1e-3:
-        ng(f"{d}: ため池の濃度が 1 mg/L からずれている({cr:.6f})")
+        ng(f"{d}: the tank concentration deviates from 1 mg/L ({cr:.6f})")
 
 
 def ledger(d):
@@ -133,7 +133,7 @@ def ledger(d):
     print(f"  {d}: wq ledger closure, max relative residual {worst:.2e}"
           f" (initial {m0:.4f} g, out_intake_g {last['out_intake_g']:.4f} g)")
     if worst > 1e-6:
-        ng(f"{d}: 水質の台帳が閉じない(相対 {worst:.2e})")
+        ng(f"{d}: the water quality ledger does not close (relative {worst:.2e})")
 
 
 def intake(d, area, tol):
@@ -141,12 +141,12 @@ def intake(d, area, tol):
     vol = (s[0][1] - s[-1][1]) * area
     got = ledger_rows(d)[-1]["out_intake_g"]
     if vol <= 0.0 or got <= 0.0:
-        ng(f"{d}: 域外へ出た水か out_intake_g がない(体積 {vol:.6f} m3、{got:.6f} g)")
+        ng(f"{d}: no exported water or no out_intake_g (volume {vol:.6f} m3, {got:.6f} g)")
         return
     rel = abs(got - vol) / vol
     print(f"  {d}: exported water {vol:.6f} m3 x 1 g/m3 vs out_intake_g {got:.6f} g (relative {rel:.2e})")
     if rel > tol:
-        ng(f"{d}: out_intake_g が域外へ出た水の体積 × 濃度に一致しない(相対 {rel:.2e})")
+        ng(f"{d}: out_intake_g does not match the volume of the exported water × the concentration (relative {rel:.2e})")
 
 
 def gwc(d, k):
@@ -154,13 +154,13 @@ def gwc(d, k):
     t = k * 3600.0
     v = [r for r in ledger_rows(d) if abs(r["time_s"] - t) < 1e-6]
     if not v or dv <= 0.0:
-        ng(f"{d}: 分布 {k} の時刻の台帳の行か、管路の貯留の減少がない")
+        ng(f"{d}: no ledger row at the time of frame {k}, or no decrease of the conduit storage")
         return
     got = v[0]["in_gwc_g"]
     rel = abs(got - dv) / dv
     print(f"  {d}: water pumped from the conduit {dv:.6f} m3 x 1 g/m3 vs in_gwc_g {got:.6f} g (relative {rel:.2e})")
     if rel > 1e-6:
-        ng(f"{d}: in_gwc_g が管路から汲んだ水の体積 × 濃度に一致しない(相対 {rel:.2e})")
+        ng(f"{d}: in_gwc_g does not match the volume of the water pumped from the conduit × the concentration (relative {rel:.2e})")
 
 
 def active(d, k):
@@ -174,9 +174,9 @@ def active(d, k):
             parts.append(f"{nm} {dh:+.3f}")
             want = MOVE[nm]
             if want == 0 and abs(dh) > 1e-6:
-                ng(f"{d}: 構造物のない区画 {nm} の水深が変わった({dh:+.6f} m)")
+                ng(f"{d}: the depth of compartment {nm}, which has no structure, changed ({dh:+.6f} m)")
             if want != 0 and want * dh < 0.05:
-                ng(f"{d}: 区画 {nm} の水深が期待どおりに動いていない({dh:+.6f} m)")
+                ng(f"{d}: the depth of compartment {nm} did not move as expected ({dh:+.6f} m)")
     print(f"  {d}: change of the mean depth by frame {k} (m): " + ", ".join(parts))
 
 

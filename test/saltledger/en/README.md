@@ -65,7 +65,7 @@ and a well.
 ## Theory
 
 **Ledger.** The surface salt-water volume $`V_s`$ and the subsurface salt-water volume $`V_g`$ close with the cumulative
-inflows and outflows as follows (explanation §9, [the chapter's output and monitoring](../../../docs/en/users_guide/salt.md#output-and-monitoring)).
+inflows and outflows as follows (explanation §10, [the chapter's ledger](../../../docs/en/users_guide/salt.md#ledger-saltcsv)).
 
 ```math
 V_s = \sum_i h_{ss,i}\,g_{v,i}\,w_{f,i}\,A,
@@ -83,11 +83,11 @@ V_g(t) &= V_g(0) + F_{in} - F_{seep} + G_{adj} + I_{sea,g} - O_{sea,g} - O_{pump
 Salt water is a part of the total, so when the total falls below the salt water, the salt water is reduced (consistency
 clamp $`h_{ss} \le h`$, $`h_{gs} \le h_g`$). The volume removed is $`L_s`$, $`L_g`$; it arises in processes regarded as
 removing only fresh water, such as evapotranspiration and water intake. The ledger and the rules for splitting each process
-are ENCflow's own simplification (explanation §6, §8), and the analytical values of this check are the values that follow
+are ENCflow's own simplification (explanation §7, §9), and the analytical values of this check are the values that follow
 from those rules and the volume balance.
 
 **Salt water entering from the sea (sea, sea2d).** A sea cell is entirely salt. The salt water passing an edge is the water
-discharge times the upstream concentration $`h_{ss}/h`$ and the advected fraction $`\alpha`$ (explanation §3); with
+discharge times the upstream concentration $`h_{ss}/h`$ and the advected fraction $`\alpha`$ (explanation §4); with
 $`\alpha = 1`$, water that is entirely salt carries as much salt water as water. The bottom gravity current cannot enter
 beyond the free capacity $`h - h_{ss}`$ of the receiving cell (counted as the total entering from several edges at once;
 developer.md §146.5. With a limit per edge only, the part of the total exceeding the free capacity disappears in the
@@ -109,7 +109,7 @@ With $`E`$ = 0.1 m/h, $`\Delta t`$ = 10 s and $`T`$ = 7200 s, $`L_s`$ = 1997.222
 **Structures (pump0–2).** Let the pumped depth be $`d(t) = q\,t / A_{\mathrm{tot}}`$ (no flow occurs, and the level falls
 uniformly). `f_salt_struct` = 0 carries no salt water; 1 carries as salt water the part of the pumped depth up to the
 thickness of the salt layer (bottom first); 2 carries only the salt fraction $`h_{ss}/h`$ of the pumped water (mixing ratio;
-explanation §8). With 2, $`dh_{ss}/dh = h_{ss}/h`$, so the fraction stays at the initial $`h_{ss}^{0}/h^{0}`$. With the
+explanation §9). With 2, $`dh_{ss}/dh = h_{ss}/h`$, so the fraction stays at the initial $`h_{ss}^{0}/h^{0}`$. With the
 default 0, all pumped water is treated as fresh and the salt water stays on the intake side, so specify 1 for runs that
 drain seawater through pumping stations or sluices.
 
@@ -128,7 +128,7 @@ for pump2.
 western salt water moves east. The final state is a depth of 0.5 m with $`h_{ss}`$ = 0 in the west and a depth of 0.7 m with
 $`h_{ss}`$ = 0.3 m in the east; since the transfer stays inside the domain, $`V_s`$ stays at 960 m³ and $`O_{st}`$ = 0.
 
-**Split of infiltration (exin, exingv).** Infiltration moves the salt water at the bottom underground first (explanation §6).
+**Split of infiltration (exin, exingv).** Infiltration moves the salt water at the bottom underground first (explanation §7).
 The capacity of the aquifer is $`C = s_d\,s_y`$ = 0.3 m (per cell area). In a cell with a building porosity $`g_v`$ the
 surface depth is a column in the voids between the buildings, so filling the capacity takes a surface depth of $`C/g_v`$
 (developer.md §148.7).
@@ -165,7 +165,7 @@ depression (the same setup as the schematic experiment C2 of test/salt). There i
 check confirms that $`F_{seep}`$ and $`F_{in}`$ are positive (that the paths work) and that the ledger closes.
 
 **Subsurface sea boundary and well (gwsea).** A sea cell is a prescribed head with water level = tide level, entirely salt,
-and salt water enters and leaves with the head difference between the sea and the land (explanation §5). The aquifer, which
+and salt water enters and leaves with the head difference between the sea and the land (explanation §6). The aquifer, which
 holds no fresh water, fills with salt water, and without the well it comes to rest at
 $`h_g = h_{gs} = s_y\,(\eta_{sea} - z_b)`$ = 0.5 m, $`V_g`$ = 176 m³. The well pumps after the lateral flow and before the
 salt-water transport, so at the time of pumping it is not yet decided whether the water that flowed in is fresh or salt.
@@ -395,8 +395,8 @@ reference. The CI runs `./Run.sh` (serial) and `./Run_MPI.sh 2` on every push. `
 ## Related documents
 
 - [Fresh/salt two-layer model](../../../docs/en/users_guide/salt.md) (transfer of salt water by structures, ledger
-  salt.csv, notes on use) and [its explanation](../../../docs/en/users_guide/salt_models.md) (§3 surface salt layer,
-  §5 subsurface sea boundary, §6 exchange between the surface and the subsurface, §8 transfer by structures, §9 keeping the
+  salt.csv, notes on use) and [its explanation](../../../docs/en/users_guide/salt_models.md) (§4 surface salt layer,
+  §6 subsurface sea boundary, §7 exchange between the surface and the subsurface, §9 transfer by structures, §10 keeping the
   salt-water volume and the part that disappears), [structures](../../../docs/en/users_guide/structure.md)
 - developer.md §146 (§146.1 ledger, §146.2 `f_salt_struct`, §146.3 fresh/salt split of evapotranspiration, §146.5
   receiving-side limit of the bottom gravity current, §146.9 gvadj), §148.7 (area basis of the subsurface storage), §148.8

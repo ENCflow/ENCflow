@@ -134,6 +134,14 @@ examples/timberyard/gv.txt
 examples/timberyard/stock.txt
 examples/toce_urban/input_*/
 examples/toce_urban/param_*.txt
+examples/tsunami_harbor/input_*/
+examples/tsunami_harbor/param_*.txt
+examples/tsunami_mangrove/input_*/
+examples/tsunami_mangrove/param_*.txt
+examples/floodplain_forest/input_*/
+examples/floodplain_forest/param_*.txt
+examples/breach_forest/input_*/
+examples/breach_forest/param_*.txt
 
 # --- BMI adapter (bmi/) ---
 bmi/test_encflow_bmi

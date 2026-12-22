@@ -60,7 +60,7 @@ class Law:
         if h1 <= 0.0 or eu <= self.zout:
             return 0.0, None, 0.0
         if max(ed - self.zin, 0.0) >= h1 * (2.0 / 3.0):
-            raise SystemExit('ERROR: 潜り越流(h₂ ≥ 2h₁/3)はこの検定の範囲外')
+            raise SystemExit('ERROR: submerged weir flow (h2 >= 2 h1 / 3) is outside the range of this check')
         qw = self.cwf * h1 * math.sqrt(h1)
         if h1 < self.d:
             return qw, None, qw
@@ -112,7 +112,7 @@ def main():
     pfile = sys.argv[1] if len(sys.argv) > 1 else 'param.txt'
     p = namelist(pfile)
     if float(p.get('culv_length(1)', '0')) != 0.0:
-        raise SystemExit('ERROR: この検定は管路長 0(摩擦なし)を前提にする')
+        raise SystemExit('ERROR: this check assumes a culvert of length 0 (no friction)')
     law = Law(float(p['culv_width(1)']), float(p['culv_height(1)']), float(p.get('culv_zin(1)', '0')),
               float(p.get('culv_zout(1)', '0')), float(p.get('culv_cw(1)', CW_DEFAULT)),
               float(p.get('culv_ce(1)', CE_DEFAULT)))
@@ -145,7 +145,7 @@ def main():
             worst_rel = max(worst_rel, d / q0)
         n2 += 1
     ok2 = n2 > 0 and worst <= 1.0
-    print('  (2) 台帳の目標流量と流量則(代表セルの水位): %d 行、ずれ / 丸めの幅 の最大 %.3f <= 1(相対 %.1e)  %s'
+    print('  (2) target discharge in the ledger vs the flow law (levels of the representative cells): %d rows, max difference / rounding width %.3f <= 1 (relative %.1e)  %s'
           % (n2, worst, worst_rel, 'PASS' if ok2 else 'FAIL'))
     ok = ok and ok2
 
@@ -161,7 +161,7 @@ def main():
         worst3, dmax3 = max(worst3, d / bound), max(dmax3, d)
         n3 += 1
     ok3 = n3 > 0 and worst3 <= 1.0
-    print('  (3) 台帳の累積体積と S の減少 × A_total: %d 時刻、最大のずれ %.2e m3(丸めの幅の %.3f 倍) <= 1 倍  %s'
+    print('  (3) cumulative volume in the ledger vs the decrease of S × A_total: %d times, max difference %.2e m3 (%.3f times the rounding width) <= 1  %s'
           % (n3, dmax3, worst3, 'PASS' if ok3 else 'FAIL'))
     ok = ok and ok3
 
@@ -175,16 +175,16 @@ def main():
     drops = [q[k] - q[k + 1] for k in range(len(q) - 1)]
     kmin = min(range(len(drops)), key=lambda k: drops[k])
     ok4 = drops[kmin] > 0.0 and npipe > 0 and nsub > 0 and nweir > 0
-    print('  (4) 復元した流量の単調な減少: %d 区間、前の区間との差の最小 %.4f m3/s(%.2f %%、h1 = %.3f m) > 0、'
+    print('  (4) monotone decrease of the recovered discharge: %d intervals, min difference to the previous interval %.4f m3/s (%.2f %%, h1 = %.3f m) > 0,'
           % (len(q), drops[kmin], 100.0 * drops[kmin] / q[kmin], hm[kmin + 1]))
-    print('      区間の数 管路 %d・水没した堰 %d・堰 %d(交点 h1 = %.4f m、D = %g m。どれも 1 以上)  %s'
+    print('      intervals: pipe %d, submerged weir %d, weir %d (crossover h1 = %.4f m, D = %g m; each at least 1)  %s'
           % (npipe, nsub, nweir, hx, law.d, 'PASS' if ok4 else 'FAIL'))
     ok = ok and ok4
 
     rel = [q[k] / law.q(law.zin + hm[k]) - 1.0 for k in range(len(q))]
     kw = max(range(len(rel)), key=lambda k: abs(rel[k]))
     ok5 = abs(rel[kw]) <= TOL_REL
-    print('  (5) 流量則(槽の平均水深)からの相対差: %+.3f 〜 %+.3f %%、最大 |%.3f| %% は h1 = %.3f m <= %.1f %%  %s'
+    print('  (5) relative difference from the flow law (mean depth of the basin): %+.3f to %+.3f %%, max |%.3f| %% at h1 = %.3f m <= %.1f %%  %s'
           % (100.0 * min(rel), 100.0 * max(rel), 100.0 * abs(rel[kw]), hm[kw], 100.0 * TOL_REL,
              'PASS' if ok5 else 'FAIL'))
     ok = ok and ok5

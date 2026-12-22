@@ -624,7 +624,7 @@ def main():
         result_brk()
         result_time()
     else:
-        print('result*/ がないので結果の図は描かない(先に ./Run.sh)')
+        print('result*/ not found, so the result figures are not drawn (run ./Run.sh first)')
 
 
 if __name__ == '__main__':

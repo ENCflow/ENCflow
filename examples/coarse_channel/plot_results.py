@@ -18,7 +18,6 @@ from matplotlib.colors import ListedColormap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EN = "en" in sys.argv[1:]
-os.environ["ENCFLOW_LANG"] = "en" if EN else "ja"
 sys.path.insert(0, HERE)
 import make_cases as mc
 import analyze as A
@@ -39,19 +38,20 @@ C = {"lo": "#257de0", "hi": "#f47230", "mix": "#00b894", "split": "#f2a600", "k2
      "k1": "#6a4ce2", "fine": "#666666", "t50": "#6a4ce2", "t50s": "#ec4647", "all": "#008a17"}
 MK = {"lo": "o", "hi": "s", "mix": "D", "split": "v", "k2": "^", "sub1": "P", "k1": "X", "fine": "h",
       "t50": "o", "t50s": "s", "all": "D"}
-REPL = {"lo": T("解像 n 列", "n resolved rows"), "hi": T("解像 n+1 列", "n+1 resolved rows"),
-        "mix": T("解像 n 列 + 残りのサブグリッド 1 列", "n resolved + 1 remainder subgrid row"),
-        "split": T("n+1 列のサブグリッドに等分", "n+1 subgrid rows, equal split"),
-        "k1": T("段で 1 行を共有", "1 row shared at steps"), "k2": T("段で 2 行を共有", "2 rows shared at steps"),
-        "k2w": T("段で 2 行を共有 + 幅を縮める", "2 rows shared + widths scaled"),
-        "sub1": T("サブグリッド 1 列", "one subgrid row"),
-        "d8": T("1 列に 1 セル(8 連結)", "one cell per column (8-connected)"),
-        "st4": T("4 連結の階段", "4-connected staircase"), "fine": T("Δx = 20 m", "Δx = 20 m"),
-        "t50": T("占有率 50 % 以上を解像", "cells ≥ 50 % covered resolved"),
-        "t50s": T("50 % 以上を解像 + 残りを占有率の幅", "≥ 50 % resolved + rest at covered width"),
-        "all": T("全セルを占有率の幅", "all cells at covered width"),
-        "t30s": T("30 % 以上を解像 + 残りを占有率の幅", "≥ 30 % resolved + rest at covered width"),
-        "t70s": T("70 % 以上を解像 + 残りを占有率の幅", "≥ 70 % resolved + rest at covered width")}
+REPL_JA_EN = {"lo": ("解像 n 列", "n resolved rows"), "hi": ("解像 n+1 列", "n+1 resolved rows"),
+              "mix": ("解像 n 列 + 残りのサブグリッド 1 列", "n resolved + 1 remainder subgrid row"),
+              "split": ("n+1 列のサブグリッドに等分", "n+1 subgrid rows, equal split"),
+              "k1": ("段で 1 行を共有", "1 row shared at steps"), "k2": ("段で 2 行を共有", "2 rows shared at steps"),
+              "k2w": ("段で 2 行を共有 + 幅を縮める", "2 rows shared + widths scaled"),
+              "sub1": ("サブグリッド 1 列", "one subgrid row"),
+              "d8": ("1 列に 1 セル(8 連結)", "one cell per column (8-connected)"),
+              "st4": ("4 連結の階段", "4-connected staircase"), "fine": ("Δx = 20 m", "Δx = 20 m"),
+              "t50": ("占有率 50 % 以上を解像", "cells ≥ 50 % covered resolved"),
+              "t50s": ("50 % 以上を解像 + 残りを占有率の幅", "≥ 50 % resolved + rest at covered width"),
+              "all": ("全セルを占有率の幅", "all cells at covered width"),
+              "t30s": ("30 % 以上を解像 + 残りを占有率の幅", "≥ 30 % resolved + rest at covered width"),
+              "t70s": ("70 % 以上を解像 + 残りを占有率の幅", "≥ 70 % resolved + rest at covered width")}
+REPL = {k: T(*v) for k, v in REPL_JA_EN.items()}
 # 縮図の見出し(英語は短く)
 REPS = dict(REPL)
 if EN:
@@ -804,8 +804,8 @@ def tables():
         return "—" if v is None or not np.isfinite(v) else f"{v:.{d}f}"
 
     if va:
-        print(T("== 格子に沿う河道(通水の幅 ÷ 川幅)", "== Along a grid axis (conveyance width ÷ width)"))
-        print("| B/Δx | " + " | ".join(REPL[r] for r in ("sub1", "lo", "hi", "mix", "split")) + " |")
+        print("== Along a grid axis (conveyance width ÷ width)")
+        print("| B/Δx | " + " | ".join(REPL_JA_EN[r][1] for r in ("sub1", "lo", "hi", "mix", "split")) + " |")
         print("|---:|" + "---:|" * 5)
         for b in mc.AXIS_W:
             print(f"| {b / mc.DX:.1f} | " + " | ".join(f(rel(va, f"axis_b{int(b):04d}_{r}")) for r in
@@ -813,9 +813,9 @@ def tables():
         print()
     if vo:
         for b in mc.OBL_W:
-            print(T(f"== 斜めの河道・川幅 {b:.0f} m", f"== Oblique channel, {b:.0f} m wide"))
+            print(f"== Oblique channel, {b:.0f} m wide")
             reps = ("lo", "hi", "mix", "split", "k1", "k2", "k2w", "fine")
-            print(T("| 向き | ", "| Angle | ") + " | ".join(REPL[r] for r in reps) + " |")
+            print("| Angle | " + " | ".join(REPL_JA_EN[r][1] for r in reps) + " |")
             print("|---|" + "---:|" * len(reps))
             for an in ANG:
                 print(f"| {mc.ANGLE_DEG[an]:.1f}° | " + " | ".join(f(rel(vo, f"obl_{an}_b{int(b):04d}_{r}")) for r in reps)
@@ -823,17 +823,17 @@ def tables():
             print()
     if vw:
         for b in mc.WIDE_W:
-            print(T(f"== 広い川・川幅 {b:.0f} m", f"== Wide channel, {b:.0f} m wide"))
+            print(f"== Wide channel, {b:.0f} m wide")
             reps = ("lo", "hi", "mix", "k1", "k2")
-            print(T("| 向き | ", "| Angle | ") + " | ".join(REPL[r] for r in reps) + " |")
+            print("| Angle | " + " | ".join(REPL_JA_EN[r][1] for r in reps) + " |")
             print("|---|" + "---:|" * len(reps))
             for an in ANG:
                 print(f"| {mc.ANGLE_DEG[an]:.1f}° | " + " | ".join(f(rel(vw, f"wide_{an}_b{int(b):04d}_{r}")) for r in reps)
                       + " |")
             print()
     if vm:
-        print(T("== 1 セル幅の河道マスク(通水の幅 ÷ 川幅。8 連結 / 4 連結)", "== One-cell masks (8-connected / 4-connected)"))
-        print(T("| 向き | ", "| Angle | ") + " | ".join(f"{b / mc.DX:.1f}" for b in mc.MASK_W) + " |")
+        print("== One-cell masks (8-connected / 4-connected)")
+        print("| Angle | " + " | ".join(f"{b / mc.DX:.1f}" for b in mc.MASK_W) + " |")
         print("|---|" + "---:|" * len(mc.MASK_W))
         for an in ANG:
             cells = []
@@ -844,11 +844,11 @@ def tables():
             print(f"| {mc.ANGLE_DEG[an]:.1f}° | " + " | ".join(cells) + " |")
         print()
     if vb:
-        print(T("== 屈曲(上流の直線区間の背水 cm)", "== Bends (backwater upstream, cm)"))
+        print("== Bends (backwater upstream, cm)")
         reps = ("lo", "k1", "k2", "t50", "t50s", "all", "t50s_c0", "all_c0", "t50s_c15", "all_c15", "all_c30",
                 "all_c50", "fine")
         vb.update({k: v for k, v in A.results("fmin").items() if k.startswith("bend_")})
-        print(T("| 半径 | ", "| Radius | ") + " | ".join(REPL.get(r, r) for r in reps) + " |")
+        print("| Radius | " + " | ".join(REPL_JA_EN[r][1] if r in REPL_JA_EN else r for r in reps) + " |")
         print("|---|" + "---:|" * len(reps))
         for r in mc.BEND_R:
             print(f"| {r:.0f} m | " + " | ".join(f(100 * vb[f'bend_r{int(r):04d}_{x}']['rise'], 1)
@@ -856,23 +856,21 @@ def tables():
         print()
     vc = A.results("occ")
     if vc:
-        print(T("== 占有率で作る河道マスク(通水の幅 ÷ 川幅。中央値 [最小〜最大]。ずれ 3 つ、斜めの川は向き 4 つも込み)",
-                "== Masks from the covered fraction (conveyance width ÷ width; median [min–max] over 3 offsets, and the 4 "
-                "angles for oblique rivers)"))
-        print(T("| 向き | 作り方 | ", "| Angle | Rule | ") + " | ".join(f"{b / mc.DX:g}" for b in mc.OCC_W) + " |")
+        print("== Masks from the covered fraction (conveyance width ÷ width; median [min–max] over 3 offsets, and the 4 "
+              "angles for oblique rivers)")
+        print("| Angle | Rule | " + " | ".join(f"{b / mc.DX:g}" for b in mc.OCC_W) + " |")
         print("|---|---|" + "---:|" * len(mc.OCC_W))
         for angs, ttl in OCC_CLASSES:
-            lab = {"a00": "0°", "a45": "45°"}.get(angs[0], "11.3〜33.7°" if not EN else "11.3–33.7°")
+            lab = {"a00": "0°", "a45": "45°"}.get(angs[0], "11.3–33.7°")
             for rep in mc.OCC_RULES:
                 cells = []
                 for b in mc.OCC_W:
                     md, lo, hi = occ_stats(vc, angs, b, rep)
                     cells.append("—" if not np.isfinite(md) else (f"{md:.2f}" if abs(hi - lo) < 0.005 else
-                                                                   f"{md:.2f} [{lo:.2f}〜{hi:.2f}]" if not EN else
                                                                    f"{md:.2f} [{lo:.2f}–{hi:.2f}]"))
-                print(f"| {lab} | {REPL[rep]} | " + " | ".join(cells) + " |")
+                print(f"| {lab} | {REPL_JA_EN[rep][1]} | " + " | ".join(cells) + " |")
         print()
-        print(T("== 閾値と下限の感度(ずれ 0、11.3〜33.7°。中央値 [最小〜最大])", "== Threshold and cutoff (offset 0, 11.3–33.7°)"))
+        print("== Threshold and cutoff (offset 0, 11.3–33.7°)")
         reps = ("t30s", "t50s", "t70s", "t50s_c0", "t50s_c15", "all_c0", "all", "all_c15")
         print("| B/Δx | " + " | ".join(reps) + " |")
         print("|---:|" + "---:|" * len(reps))
@@ -880,38 +878,34 @@ def tables():
             cells = []
             for rep in reps:
                 md, lo, hi = occ_stats(vc, ("a11", "a18", "a27", "a34"), b, rep, offs=(0.0,))
-                cells.append("—" if not np.isfinite(md) else f"{md:.2f} [{lo:.2f}〜{hi:.2f}]")
+                cells.append("—" if not np.isfinite(md) else f"{md:.2f} [{lo:.2f}–{hi:.2f}]")
             print(f"| {b / mc.DX:g} | " + " | ".join(cells) + " |")
         skipped = os.path.join(mc.RUNS, "skipped_occ.txt")
         if os.path.exists(skipped):
             names = open(skipped).read().split()
-            print(T(f"  河道マスクが途切れて作らなかったケース: {len(names)}", f"  cases not made (mask broken): {len(names)}"))
+            print(f"  cases not made (mask broken): {len(names)}")
         print()
     vf = A.results("fmin")
     if vf:
         val = fmin_values()
         reps = [r for r, _ in FMIN_RULES] + ["t50"]
-        labs = [f"{c} %" for _, c in FMIN_RULES] + [T("閾値 50 % を解像", "threshold 50 %, resolved")]
-        print(T("== 河道にする占有率の下限(通水の幅 ÷ 川幅。中央値 [最小〜最大]。ずれ 3 つ、斜めの川は向き 4 つも込み)",
-                "== Cutoff of the covered fraction (conveyance width ÷ width; median [min–max] over 3 offsets, and the 4 "
-                "angles for oblique rivers)"))
-        print(T("| 向き | B/Δx | ", "| Angle | B/Δx | ") + " | ".join(labs) + " |")
+        labs = [f"{c} %" for _, c in FMIN_RULES] + ["threshold 50 %, resolved"]
+        print("== Cutoff of the covered fraction (conveyance width ÷ width; median [min–max] over 3 offsets, and the 4 "
+              "angles for oblique rivers)")
+        print("| Angle | B/Δx | " + " | ".join(labs) + " |")
         print("|---|---:|" + "---:|" * len(reps))
         for angs, _ in OCC_CLASSES:
-            lab = {"a00": "0°", "a45": "45°"}.get(angs[0], "11.3〜33.7°" if not EN else "11.3–33.7°")
+            lab = {"a00": "0°", "a45": "45°"}.get(angs[0], "11.3–33.7°")
             for b in mc.FMIN_W:
                 cells = []
                 for rep in reps:
                     md, lo, hi = occ_stats(val, angs, b, rep)
                     cells.append("—" if not np.isfinite(md) else (f"{md:.2f}" if abs(hi - lo) < 0.005 else
-                                                                   f"{md:.2f} [{lo:.2f}〜{hi:.2f}]" if not EN else
                                                                    f"{md:.2f} [{lo:.2f}–{hi:.2f}]"))
                 print(f"| {lab} | {b / mc.DX:g} | " + " | ".join(cells) + " |")
         print()
-        print(T("== 面積の勘定(斜めの川 11.3〜33.7°、ずれ 3 つの平均。氾濫原の幅の偏りはセル幅で両岸の合計、"
-                "河道の面積は表した ÷ 本当 − 1)",
-                "== Area accounting (oblique 11.3–33.7°, mean over 3 offsets; floodplain width error in cells, both "
-                "banks; channel area = represented ÷ true − 1)"))
+        print("== Area accounting (oblique 11.3–33.7°, mean over 3 offsets; floodplain width error in cells, both "
+              "banks; channel area = represented ÷ true − 1)")
         print("| B/Δx | " + " | ".join(labs) + " |")
         print("|---:|" + "---:|" * len(reps))
         for b in mc.FMIN_W:
@@ -922,14 +916,14 @@ def tables():
             print(f"| {b / mc.DX:g} | " + " | ".join(cells) + " |")
         print()
     if vt:
-        print(T("== 河道の脇の水", "== Water beside the channel"))
+        print("== Water beside the channel")
         for name, v in vt.items():
             print(f"  {name:14s} rel {v['rel']:.3f}  h {v['h']:.3f} m  I/I0 {v['slope']:.4f}  q {v['q']:.1f}  "
                   f"h_bank {v['hbank']:.4f}  h_near {v['hnear']:.4f}")
 
 
 def main():
-    print(T("図:", "Figures:"))
+    print("Figures:")
     fig_setup()
     fig_reps()
     fig_axis()

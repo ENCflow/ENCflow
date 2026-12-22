@@ -1,0 +1,20 @@
+# source: Ji, U., Ryu, J., Marini, G. and Maio, M. (2026), Dataset associated to Ji et al. Field-scale Analysis of Flow Dynamics and Turbulent Structures in a Compound Channel with Emergent Rigid Floodplain Vegetation, Zenodo, doi:10.5281/zenodo.19063367 (CC BY 4.0)
+# sheet 'Drag coefficients'. Vegetation: N cylinders of diameter d in a zone of width W and length L; s = centre-to-centre distance; m = cylinders per unit bed area; phi = solid volume fraction; Vp = pore velocity (mean velocity of the floodplain at section B). CD_*: drag coefficient estimated by the models named (D'Ippolito et al. 2019 gives two values)
+key,value
+N,1407
+W_m,4.34
+L_m,60
+d_m,0.05
+s_m,0.42
+m_per_m2,5.555555556
+phi,0.01090830782
+Vp_ms,0.04
+CD_SchlichtingGersten1982,1
+CD_Ishikawa2000,1.233635166
+CD_TaninoNepf2008,1.02235
+CD_Kothyari2009,1.282869181
+CD_ChengNguyen2011,0.9897156459
+CD_Cheng2013,1.026833434
+CD_LiuZeng2017,1.217542425
+CD_DIppolito2019a,0.8023442538
+CD_DIppolito2019b,0.7391583086

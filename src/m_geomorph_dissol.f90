@@ -25,6 +25,8 @@
 !              通過流は飽和とみなし数えない = 飽和の距離 ≪ Δx。§86.6)
 !     いずれも calc_dissol が読んでゼロ戻し。確保は init_dissol(無効時は
 !     未確保 = 書き手の分岐は allocated 判定のみ = ゼロコスト)
+!     書き手(gwflow の鉛直モデル・層間交換・枡)の有無は m_geomorph_dissol_gwcheck が
+!     開始時に検査する(どの項にも書き手がなければ停止、一部の項だけなら警告。§177.5)
 !   更新間隔の途中で save されると積算が失われるため、モジュール私有
 !   ファイル geomorph_dissol.dat(契約 5。fxd、sink 有効時は fxdi、表面流源では frn、
 !   岩への涵養では fxdr も)で
@@ -91,8 +93,9 @@ module subroutine init_dissol(gm, p, g, s, list)
     case (2)
       ! 地上降雨量(遮断後の s%pre)。浸透の有無によらない最大削剥速度モデル
     case (3, 5)
-      ! 浸透量 + 裸岩で発生する流出水の fsurf 倍(表面流源。§86.6)
-      if (len_trim(p%fn_gwflow) == 0) then
+      ! 浸透量(3)または岩への涵養(5)+ 裸岩で発生する流出水の fsurf 倍(表面流源。§86.6)。
+      ! 5 の fn_gwflow の検査は下の 4・5 の共通の検査が担う(管路層を案内する)
+      if (gm%dis%src == 3 .and. len_trim(p%fn_gwflow) == 0) then
         call par_stop("list_geomorph: dissol_src=3 (infiltration + surface runoff) requires fn_gwflow; " &
                       // "use dissol_src=2 (rainfall) without groundwater")
       end if
@@ -184,8 +187,64 @@ module subroutine init_dissol(gm, p, g, s, list)
                   // rtoa(gm%dis%plat) // ")")
   end if
   if (gm%dis%sink) then
-    call par_info("geomorph: dissolution sink term reads the conduit inlet inflow " &
-                  // "(zero unless f_gwconduit=1 with inlets)")
+    call par_info("geomorph: dissolution sink term reads the conduit inlet inflow")
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 水量の記録の書き手の検査(m_main が m_gwflow_init の後に呼ぶ。geomorph init は
+! s%sed_active を立てるため gwflow init より先に走り、init_dissol では gwflow の
+! 構成がまだ分からない。§177.5)
+!   浸透量の記録 s%fxd を書くのは gwflow の鉛直モデル(f_gwvertical = 1, 2)だけ、
+!   岩への涵養の記録 s%fxdr は管路層の層間交換(f_gwconduit = 1 かつ
+!   gwc_leak_layer > 0)だけ、吸込穴流入の記録 s%fxdi は管路層の枡(f_gwconduit = 1
+!   かつ gwc_inlet / fn_gwc_inlet)だけ。降雨(2)と裸岩の流出水(3・5)は本
+!   submodule が s%pre から積むので、書き手は常にある。
+!   どの項にも書き手がない構成(1・4 の面的項がなく、吸込穴項もない)は水量が
+!   恒久 0 = 溶食が起きない設定齟齬なので停止する。一部の項だけが恒久 0 の構成は
+!   警告して続ける(吸込穴項だけを確かめる test/dissol の構成 B のように、
+!   面的項を 0 にする使い方があるため)。判定は namelist 由来の全ランク同一の値
+!   (par_stop は全ランク同時。警告は rank0 だけが出す)
+!----------------------------------------------------------------------
+module subroutine m_geomorph_dissol_gwcheck(gm, infil_ok, recharge_ok, inlet_ok)
+  type(t_geomorph), intent(in) :: gm
+  logical, intent(in) :: infil_ok      ! s%fxd の書き手(gwflow の鉛直モデル)がある
+  logical, intent(in) :: recharge_ok   ! s%fxdr の書き手(管路層の層間交換)がある
+  logical, intent(in) :: inlet_ok      ! s%fxdi の書き手(管路層の枡)がある
+  character(len=:), allocatable :: term
+  logical :: area_ok
+
+  if (gm%f_dissol <= 0) return
+  term = ""
+  select case (gm%dis%src)
+    case (1, 3)
+      area_ok = infil_ok
+      term = "dissol_src=" // itoa(gm%dis%src) // " reads the infiltration, which only a vertical " &
+             // "groundwater model writes (f_gwvertical=1 or 2 in fn_gwflow)"
+    case (4, 5)
+      area_ok = recharge_ok
+      term = "dissol_src=" // itoa(gm%dis%src) // " reads the recharge to the conduit layer, which only " &
+             // "the layer exchange writes (f_gwconduit=1 with gwc_leak_layer > 0 in fn_gwflow)"
+    case default
+      area_ok = .true.                       ! 2: 降雨は本 submodule が s%pre から積む
+  end select
+  ! どの項にも書き手がない = 水量が恒久 0(3・5 には裸岩の流出水の項が常にある)
+  if (.not. area_ok .and. (gm%dis%src == 1 .or. gm%dis%src == 4) &
+      .and. .not. (gm%dis%sink .and. inlet_ok)) then
+    if (gm%dis%src == 1) then
+      call par_stop("list_geomorph: the dissolution water stays 0: " // term &
+                    // "; use dissol_src=2 (rainfall) without it")
+    else
+      call par_stop("list_geomorph: the dissolution water stays 0: " // term)
+    end if
+  end if
+  if (.not. area_ok .and. is_root) then
+    call par_warn("geomorph: " // term // "; that part of the dissolution water stays 0")
+  end if
+  if (gm%dis%sink .and. .not. inlet_ok .and. is_root) then
+    call par_warn("geomorph: dissol_sink=1 reads the conduit inlet inflow, which only the conduit inlets " &
+                  // "write (f_gwconduit=1 with gwc_inlet or fn_gwc_inlet); the sink term stays 0")
   end if
 end subroutine
 

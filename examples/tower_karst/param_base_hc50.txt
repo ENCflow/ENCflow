@@ -1,6 +1,6 @@
 !======================================================================
 !   【感度変種】param_base.txt の限界高さ rf_hc を 10 → 50 m(塊状石灰岩)にしたもの。ほかは同じ。
-!   実行: ./encflow param_base_hc50.txt > Screen_base_hc50.log(入力は param_base と共通)
+!   実行: ./encflow param_base_hc50.txt > Screen_base_hc50.log 2>&1(入力は param_base と共通)
 !         python3 plot_results.py param_base_hc50.txt steady | tee analysis_base_hc50.txt
 ! タワーカルスト — 基準面(地下水面)+ 隆起の構成(準定常強制で 0.99 Myr)
 !   param_steady.txt に「裾の基準面」を足す: 東端の 1 列を基準面の河道(z = −5 m)にし、
@@ -11,7 +11,7 @@
 !   平野は溶食と隆起がほぼ釣り合って基準面の近くにとどまる。rf_hc = 50 m では塔は崩れずに
 !   立ち、比高は隆起と塔の頂の低下の差で増え続ける(README「感度: 限界高さ rf_hc = 50 m」)。
 ! 実行: python3 make_terrain.py --steady --base
-!       ./encflow param_base.txt > Screen_base.log
+!       ./encflow param_base.txt > Screen_base.log 2>&1
 !       python3 plot_results.py param_base.txt steady | tee analysis_base.txt
 !======================================================================
 &list_sysparam

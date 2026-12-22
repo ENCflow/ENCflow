@@ -94,9 +94,10 @@ OPT	= strict
 #   -ffpe-trap=zero,overflow(ゼロ除算とオーバーフローで止める)は O_STRICT に
 #     入れ、fast には付けない。-Ofast は -fno-trapping-math を含み、例外を
 #     起こしうる演算をコンパイラが分岐の前やベクトルの使わないレーンで
-#     実行してよいことになるので、分岐の中の割り算でも止まることがある
-#     (gfortran 14.2 の test/stg(§167.1)と、13.3 の非静水圧の Jacobi と
-#     底面勾配項の組(§69.13)で実際に止まった)
+#     実行してよいことになるので、ゼロ除算を分岐で避けている式でも止まる
+#     ことがある(gfortran 14.2 の test/stg と、AVX2 向けの非静水圧の Jacobi と
+#     底面勾配項の組(gfortran 13.3 でも)で実際に止まった。止まるかは
+#     コンパイラの版と CPU の命令セットで変わる。§167.1・§69.12・§69.13)
 FC	= gfortran
 FC_MPI	= mpifort
 R8	= -fdefault-real-8 -fdefault-double-8

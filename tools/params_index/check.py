@@ -190,8 +190,8 @@ def check(root: Path) -> list[str]:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="namelist 宣言と全パラメータ索引(日英)の突合せ")
-    parser.add_argument("--root", default=".", help="リポジトリのルート")
+    parser = argparse.ArgumentParser(description="match the namelist declarations against the parameter index (ja/en)")
+    parser.add_argument("--root", default=".", help="repository root")
     args = parser.parse_args(argv)
     root = Path(args.root)
     issues = check(root)

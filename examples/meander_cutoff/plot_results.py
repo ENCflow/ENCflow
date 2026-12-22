@@ -53,9 +53,9 @@ loop = loops(h0)
 # 上流側のループ(ループ 1)と下流側のループ(ループ 2)。x = 160 m は 2 つのループの間の陸
 LOOPS = ((loop & (x[None, :] <= 160.0)), (loop & (x[None, :] > 160.0)))
 # 出水で流れが横切る 3 つの陸(初期の陸のセル): ループ 1 の脚の間、2 つのループの間、ループ 2 の脚の間
-LANDS = [(T("ループ 1 の脚の間", "between the limbs of loop 1"),) + LANDS_XY[0],
-         (T("2 つのループの間", "between the two loops"),) + LANDS_XY[1],
-         (T("ループ 2 の脚の間", "between the limbs of loop 2"),) + LANDS_XY[2]]
+LANDS = [("between the limbs of loop 1",) + LANDS_XY[0],
+         ("between the two loops",) + LANDS_XY[1],
+         ("between the limbs of loop 2",) + LANDS_XY[2]]
 LANDM = [(h0 == 0) & (x[None, :] >= xa) & (x[None, :] <= xb) & (y[:, None] >= ya) & (y[:, None] <= yb)
          for _, (xa, xb), (ya, yb) in LANDS]
 LANDALL = LANDM[0] | LANDM[1] | LANDM[2]
@@ -148,17 +148,17 @@ def ledger(log):
 
 
 # ------------------------------------------------------------------ 数表
-print("領域: ループ %d セル(ループ 1 %d、ループ 2 %d)、下の湾曲 %d セル。ループの頂点 x = %.0f m・%.0f m" % (
+print("regions: loops %d cells (loop 1 %d, loop 2 %d), lower bend %d cells; apexes of the loops at x = %.0f m and %.0f m" % (
     loop.sum(), LOOPS[0].sum(), LOOPS[1].sum(), BEND.sum(), APEX_X[0], APEX_X[1]))
-for rdir, pfile, log, _, _ in CASES:
+for rdir, pfile, log, _, name_en in CASES:
     tm = times(rdir); ks = sorted(tm)
     Q = hydrograph(pfile)
     flood = max(Q(t) for t in tm.values()) > 20.0
     print()
-    print("## %s(%s)" % (NAME[rdir], rdir))
-    print("| t (分) | 地形時間 (h) | Q (m³/s) | ループで流れているセル | 頂部を回る流量の目安 ループ 1 / 2 (m³/s) "
-          "| 3 つの陸で流れているセル(%d セル中) / 陸の河床変化の平均 (m) | 下の湾曲で流れているセル(%d セル中) "
-          "| 初期河道の外で湿潤 | 最深の洗掘 (m) |" % (LANDALL.sum(), BEND.sum()))
+    print("## %s(%s)" % (name_en, rdir))
+    print("| t (min) | Landform time (h) | Q (m³/s) | Flowing cells in the loops | Discharge round the top (estimate), loop 1 / 2 (m³/s) "
+          "| Flowing cells on the three lands (of %d cells) / mean bed change of the lands (m) | Flowing cells in the lower bend (of %d cells) "
+          "| Wet outside the initial channel | Deepest scour (m) |" % (LANDALL.sum(), BEND.sum()))
     print("|---|---|---|---|---|---|---|---|---|")
     # 出水ありは全出力(30 分 = 地形 5 h ごと)、出水なし(地形 180 h)は 20 h ごと
     for k in (ks[1:] if flood else [k for k in ks if k > 0 and k % 4 == 0]):
@@ -173,30 +173,30 @@ for rdir, pfile, log, _, _ in CASES:
     h, vv, z, fl = state(rdir, K); dz = z - z0
 
     def interval(k):
-        return "地形時間 %.0f〜%.0f h の間" % (tm[ks[ks.index(k) - 1]] * MORFAC / 3600, tm[k] * MORFAC / 3600)
-    print("短絡(ループで流れているセル < %d)の時期: %s" % (0.5 * loop.sum(), "なし" if cut is None else interval(cut)))
+        return "between %.0f and %.0f h of landform time" % (tm[ks[ks.index(k) - 1]] * MORFAC / 3600, tm[k] * MORFAC / 3600)
+    print("cutoff (flowing cells in the loops < %d): %s" % (0.5 * loop.sum(), "none" if cut is None else interval(cut)))
     if cut is not None:
         # 短絡の後に流れがループへ戻った時期: ループで流れているセルが 1 出力で 100 以上増えた出力
         # (出水なしでは、2 つのループの間の陸が切れてループ 1 からループ 2 の上流側の脚へ流れが入る時)
         back = next((k for k in ks[ks.index(cut) + 1:] if nloop[k] - nloop[ks[ks.index(k) - 1]] >= 100), None)
-        print("短絡の後に流れがループへ戻った(ループで流れているセルが 1 出力で 100 以上増えた)時期: %s" % (
-            "なし" if back is None else interval(back)))
+        print("flow returned to the loops after the cutoff (flowing cells in the loops up by 100 or more in one output): %s" % (
+            "none" if back is None else interval(back)))
     if not flood:
         ser = [state(rdir, k) for k in ks[1:]]
-        print("全出力(地形 %s h): ループで流れているセル %s" % (
-            "・".join("%.0f" % (tm[k] * MORFAC / 3600) for k in ks[1:]), " ".join("%d" % (s_[3] & loop).sum() for s_ in ser)))
-        print("全出力: ループ 2 の頂部を回る流量の目安 (m³/s) %s" % " ".join("%.1f" % qtop(s_[0], s_[1], 1) for s_ in ser))
-        print("全出力: 初期河道の外で湿潤 %s" % " ".join("%d" % ((s_[0] > 0.05) & (h0 == 0)).sum() for s_ in ser))
-    print("終了時の陸: " + "、".join("%s 流れている %d / %d セル・河床変化の平均 %+.2f m" % (
+        print("all outputs (morphological time %s h): flowing cells in the loops %s" % (
+            ", ".join("%.0f" % (tm[k] * MORFAC / 3600) for k in ks[1:]), " ".join("%d" % (s_[3] & loop).sum() for s_ in ser)))
+        print("all outputs: indicative discharge around the top of loop 2 (m³/s) %s" % " ".join("%.1f" % qtop(s_[0], s_[1], 1) for s_ in ser))
+        print("all outputs: wet cells outside the initial channel %s" % " ".join("%d" % ((s_[0] > 0.05) & (h0 == 0)).sum() for s_ in ser))
+    print("lands at the end: " + "; ".join("%s: flowing %d / %d cells, mean bed change %+.2f m" % (
         LANDS[n][0], (fl & m).sum(), m.sum(), dz[m].mean()) for n, m in enumerate(LANDM)))
-    print("終了時: 湿潤セル %d(初期河道の外 %d)、ループで流れているセル %d" % (
+    print("at the end: wet cells %d (outside the initial channel %d), flowing cells in the loops %d" % (
         (h > 0.05).sum(), ((h > 0.05) & (h0 == 0)).sum(), (fl & loop).sum()))
     sf = rd(rdir, "Sf", K) if os.path.exists("%s/Sf%04d.txt" % (rdir, K)) else None
     for n, lp in enumerate(LOOPS):
-        print("終了時のループ %d の初期河道(%d セル): 流れている %d、滞水 %d、乾いた %d、河床変化の平均 %+.2f m%s" % (
+        print("initial channel of loop %d at the end (%d cells): flowing %d, standing water %d, dry %d, mean bed change %+.2f m%s" % (
             n + 1, lp.sum(), (fl & lp).sum(), ((h > 0.05) & ~fl & lp).sum(), ((h <= 0.05) & lp).sum(), dz[lp].mean(),
-            "" if sf is None else "、細粒分の厚さ Sf の平均 %.2f m・最大 %.2f m" % (sf[lp].mean(), sf[lp].max())))
-    print("終了時の下の湾曲の初期河道(%d セル): 流れている %d、滞水 %d、乾いた %d、河床変化の平均 %+.2f m" % (
+            "" if sf is None else ", fines thickness Sf mean %.2f m, max %.2f m" % (sf[lp].mean(), sf[lp].max())))
+    print("initial channel of the lower bend at the end (%d cells): flowing %d, standing water %d, dry %d, mean bed change %+.2f m" % (
         BEND.sum(), (fl & BEND).sum(), ((h > 0.05) & ~fl & BEND).sum(), ((h <= 0.05) & BEND).sum(), dz[BEND].mean()))
     if not flood:
         # 流れているセルを最も多く含む水面(水深 > 0.05 m の 4 近傍の連結)に入るループ 2 の滞水のセル
@@ -204,27 +204,27 @@ for rdir, pfile, log, _, _ in CASES:
         ids, cnt = np.unique(lab[fl], return_counts=True)
         still = (h > 0.05) & ~fl & LOOPS[1]
         joined = still & (lab == ids[cnt.argmax()])
-        print("終了時のループ 2 の滞水のうち、流れている河道と水面でつながるセル: %d / %d(%.0f %%)" % (
+        print("cells of the standing water in loop 2 at the end joined by the water surface to the flowing channel: %d / %d (%.0f %%)" % (
             joined.sum(), still.sum(), 100.0 * joined.sum() / max(still.sum(), 1)))
     if sf is not None:
         jm, im_ = np.unravel_index(sf.argmax(), sf.shape)
-        print("細粒分の厚さ Sf: 湿潤セルの平均 %.2f m、初期河道の外の湿潤セルの平均 %.2f m、最大 %.2f m(x = %.0f m・y = %.0f m)" % (
+        print("fines thickness Sf: mean over the wet cells %.2f m, mean over the wet cells outside the initial channel %.2f m, max %.2f m (x = %.0f m, y = %.0f m)" % (
             sf[h > 0.05].mean(), sf[(h > 0.05) & (h0 == 0)].mean(), sf.max(), x[im_], y[jm]))
         # ループ 2 の厚い所(頂点 x で上流側・下流側の脚に分ける)
-        for side, sm in (("上流側の脚", x[None, :] <= APEX_X[1]), ("下流側の脚", x[None, :] > APEX_X[1])):
+        for side, sm in (("upstream leg", x[None, :] <= APEX_X[1]), ("downstream leg", x[None, :] > APEX_X[1])):
             for th in (0.3, 0.5):
                 m = LOOPS[1] & sm & (sf > th)
                 if m.any():
                     jj, ii = np.nonzero(m)
-                    print("ループ 2 の%sで Sf > %.1f m: %d セル、x = %.0f〜%.0f m・y = %.0f〜%.0f m、Sf %.2f〜%.2f m、乾いた %d" % (
+                    print("loop 2, %s, Sf > %.1f m: %d cells, x = %.0f-%.0f m, y = %.0f-%.0f m, Sf %.2f-%.2f m, dry %d" % (
                         side, th, m.sum(), x[ii].min(), x[ii].max(), y[jj].min(), y[jj].max(), sf[m].min(), sf[m].max(),
                         (m & (h <= 0.05)).sum()))
-        print("Sf の厚い 6 セル: " + "、".join("x = %.0f・y = %.0f m で %.2f m(水深 %.2f m・流速 %.2f m/s)" % (
-            x[i], y[j], sf[j, i], h[j, i], vv[j, i]) for j, i in
+        print("6 cells with the thickest Sf: " + "; ".join("%.2f m at x = %.0f, y = %.0f m (depth %.2f m, velocity %.2f m/s)" % (
+            sf[j, i], x[i], y[j], h[j, i], vv[j, i]) for j, i in
             (np.unravel_index(t, sf.shape) for t in np.argsort(sf.ravel())[::-1][:6])))
     lg = ledger(log)
     if lg:
-        print("台帳: 安息角崩落 %s m³、崩落土塊 %s m³、掃流砂に同伴した細粒分 %s m³、fluv_dzmax の発動 %s エッジ" % tuple(
+        print("ledger: angle-of-repose avalanching %s m³, slump blocks %s m³, fines carried with the bed load %s m³, fluv_dzmax fired on %s edges" % tuple(
             "–" if lg.get(k) is None else "{:,.0f}".format(lg[k]) for k in ("repose", "rockfall", "fines", "dzclip")))
 
 

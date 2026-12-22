@@ -10,6 +10,8 @@ submodule(m_geomorph) m_geomorph_suspend
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
   use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_rubey_wf   ! 平衡濃度・沈降速度の式(§84.9)
   use m_boundary, only : m_boundary_set_ceq   ! 平衡濃度給砂が使う係数の登録(§84.9・§167)
+  use m_swflow_enc, only : m_swflow_enc_set_secflow   ! 浮遊砂の二次流の輸送の設定口(§182)
+  use m_util, only : rtoa
   implicit none
 
 contains
@@ -22,6 +24,7 @@ module subroutine init_suspend(gm, p, b, list)
   type(t_list_geomorph), intent(in) :: list
   character(len=256) :: msg
   real :: d50, esa                     ! 既定適用後の有効値(§62)
+  real :: ck                           ! 浮遊砂の鉛直拡散係数の c_k(susp_secflow。§182)
 
   esa = list%susp_esa
   if (list%f_bedmix > 0) then
@@ -73,6 +76,51 @@ module subroutine init_suspend(gm, p, b, list)
     par%sgrav = gm%sgrav; par%d50 = gm%sd50; par%wf = gm%wf; par%gg = p%gg
     call m_boundary_set_ceq(b, par)
   end block
+  ! 浮遊砂の二次流の輸送(§182): 浮遊砂を水深平均の流速に加えて α_s r (−v, u) で運ぶ。r = N* h κ は
+  ! 掃流砂の f_secflow と同じ係数、α_s は濃度の鉛直分布(a = w_f/(c_k κ u*))から求める(m_secflow)。
+  ! 輸送は流れの側の移流が担うので、係数を m_swflow_enc へ渡す(swflow init より前)
+  if (list%susp_secflow > 0) then
+    if (list%f_bedmix > 0) then
+      call par_stop("list_geomorph: susp_secflow=1 is not supported with f_bedmix=1 yet " &
+                    // "(alpha_s depends on the settling velocity of each class)")
+    end if
+    if (list%f_wfsed > 0) then
+      call par_stop("list_geomorph: susp_secflow=1 cannot be combined with f_wfsed=1 yet " &
+                    // "(the curvature and alpha_s do not include the wave-driven flow and friction)")
+    end if
+    if (len_trim(p%fn_nest) > 0) then
+      call par_stop("list_geomorph: susp_secflow=1 is not supported with nesting (fn_nest) yet")
+    end if
+    call set_secflow_coef(gm, list, "susp_secflow")
+    ck = gm_param("susp_ck", list%susp_ck, 0.2, "", unset=-9999.0)   ! 藤井ら 2009 の式 (9)
+    if (ck <= 0.0) call par_stop("list_geomorph: susp_ck must be > 0")
+    call m_swflow_enc_set_secflow(gm%sec, ck, gm%wf)
+    if (gm%sec%sat > 0) then
+      call par_info("geomorph: secondary-flow transport of the suspended sediment on (N* = " &
+                    // rtoa(gm%sec%nstar) // ", rmax = " // rtoa(gm%sec%rmax) &
+                    // ", vmin = " // rtoa(gm%sec%vmin) // " m/s; saturation f(beta) on)")
+    else
+      call par_info("geomorph: secondary-flow transport of the suspended sediment on (N* = " &
+                    // rtoa(gm%sec%nstar) // ", rmax = " // rtoa(gm%sec%rmax) &
+                    // ", vmin = " // rtoa(gm%sec%vmin) // " m/s)")
+    end if
+  end if
+  ! 浮遊砂の体積濃度の上限(§183): 交換の後の体積濃度 hs/(vh + hs) が susp_cmax を超えた分を、その場で河床へ
+  ! 移す(XBeach の cmax と同じ扱い)。上限は河床の固体の割合 1 − λ まで。既定(−9999)は上限なし
+  if (list%susp_cmax /= -9999.0) then
+    if (list%f_bedmix > 0) then
+      call par_stop("list_geomorph: susp_cmax is not supported with f_bedmix=1 yet")
+    end if
+    if (list%susp_cmax <= 0.0 .or. list%susp_cmax > 1.0 - list%fluv_porosity) then
+      call par_stop("list_geomorph: susp_cmax must satisfy 0 < susp_cmax <= 1 - fluv_porosity " &
+                    // "(volume fraction of the suspended sediment)")
+    end if
+    gm%scmax = list%susp_cmax
+    gm%scap = list%susp_cmax / (1.0 - list%susp_cmax)
+    write(msg, '(a,f5.3,a)') "geomorph: suspended volume fraction capped at susp_cmax = ", gm%scmax, &
+                             " (the excess deposits at each exchange)"
+    call par_info(trim(msg))
+  end if
 end subroutine
 
 
@@ -89,6 +137,11 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
   logical :: spread, wsed, stk
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
   logical :: gva                  ! 家屋の空隙率(fn_gv。§148.4)
+  ! 濃い浮遊砂(§183): 交換の前の hs/vh が 1/9(体積濃度 0.1。希薄の目安)を超えたセルの数と最大、
+  ! 上限 susp_cmax が働いたセルの数(ランク局所の診断。結果は変えない)
+  real, parameter :: cdil_lim = 1.0 / 9.0
+  integer :: ndil, ncap
+  real :: cmx, vh
 
   ! 水田貯留の双方向のタンクへ入った水が運んだ浮遊砂(m_paddy の記録 s%pdsd)を田面に堆積させる
   ! (§127.11。記録して読んでゼロに戻す契約。確保は双方向と f_suspend の併用のときだけ)
@@ -110,9 +163,13 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
   ! 河床 z はセル平均なので、河床の変化は fx·gv を(家屋の下も含めて)セル全体に均した厚さに
   ! する
   gva = g%gv_active
+  ndil = 0
+  ncap = 0
+  cmx = 0.0
   !$omp parallel do schedule(static) private(i, j, hh, taus, ceq, cc, fx, dzb, cap, fxg, afx, tsce, &
-  !$omp                                      uec, vec) &
-  !$omp   default(none) shared(dcp, g, s, p, gm, ssh, wsed, stk, rs, sct, dtw, gva, spread)
+  !$omp                                      uec, vec, vh) &
+  !$omp   default(none) shared(dcp, g, s, p, gm, ssh, wsed, stk, rs, sct, dtw, gva, spread) &
+  !$omp   reduction(+: ndil, ncap) reduction(max: cmx)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -177,6 +234,11 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
             cc = s%hs(i,j) / s%h(i,j)
           end if
         end if
+        ! 希薄の目安(体積濃度 0.1)を超えた交換の診断(§183)
+        if (cc > cdil_lim) then
+          ndil = ndil + 1
+          cmx = max(cmx, cc)
+        end if
         ! 正味の交換(>0: 浸食で hs へ、<0: 沈降で河床へ)。σ 有効セルでは
         ! 水に接する河床の幅が湿潤幅率 σ(h) 倍なので、河道平面積あたりの
         ! 交換量に σ(h) を掛ける(満杯以上・矩形では 1)。河床変動 Δz は
@@ -196,6 +258,16 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
           end if
         else
           fx = max(fx, -max(s%hs(i,j), 0.0))    ! 沈降は浮遊量まで
+        end if
+        ! 体積濃度の上限(susp_cmax。§183): 交換の後の hs が scap·vh(体積濃度 susp_cmax)を超えれば、
+        ! 超えた分を沈降に足す(浸食を減らし、足りなければ移流で集まった分も河床へ)
+        if (gm%scap > 0.0) then
+          vh = s%h(i,j)
+          if (sct%have_sect) vh = sect_v(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
+          if (s%hs(i,j) + fx > gm%scap * vh) then
+            fx = gm%scap * vh - s%hs(i,j)
+            ncap = ncap + 1
+          end if
         end if
         if (fx == 0.0) cycle
       end if
@@ -240,6 +312,9 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
     end do
   end do
   !$omp end parallel do
+  gm%ndil = gm%ndil + ndil
+  gm%ncap = gm%ncap + ncap
+  gm%cstep = cmx
 
   ! 波浪場の攪拌と輸送の浮遊砂の輸送量 hs·u_s(u_s = u^E + u_a ê_θ。出力 Qsx・Qsy。§90)
   if (wsed) then

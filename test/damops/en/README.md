@@ -12,12 +12,14 @@ constant-release method, the form of the constant-rate constant-release method, 
 two additional release works drawing from a lake, and the conventional constant-rate cut) operate on them and release into a closed
 pond. `Check_damops.py` confirms that at every recorded row of the dam CSV files the release and the level follow the rule formulas
 and the given time series, that the volume of the closed system is conserved, and that a run saved part-way and restarted matches
-the straight run. `Run.sh` also compares `Log.txt` and the seven dam CSV files with the reference and confirms that nine settings that
-do not fit the mode stop at start-up.
+the straight run. With the lake-level groundwater forcing (`dam_gw`) added, it confirms that the exchange between the lakes and the
+groundwater neither creates nor removes water even when the building porosity of the lake cells is below 1. `Run.sh` also compares
+`Log.txt` and the seven dam CSV files with the reference and confirms that nine settings that do not fit the mode stop at start-up.
 
 For all seven, the differences between the recorded releases and levels and the formulas and series are at most $`6.0 \times 10^{-5}`$
 (tolerance $`1.5 \times 10^{-4}`$; the CSV prints 4 decimals), and the volume of the closed system is conserved to
-$`3.3 \times 10^{-13}`$ m in mean depth (tolerance $`10^{-9}`$ m).
+$`3.3 \times 10^{-13}`$ m in mean depth (tolerance $`10^{-9}`$ m). With the groundwater forcing, the total water including the
+groundwater is also conserved to $`1.9 \times 10^{-13}`$ m.
 
 **Contents**
 
@@ -57,6 +59,12 @@ series given to dam 3 and release work 5. (e) Water-level series given to dam 4 
 | 5 | Additional release work drawing from the lake of dam 3 (`dam_lake(5) = 3`). Mode 4 (a step from 0.1 to 0 at 200 min) | Release = the given intake; level and storage the same as dam 3 |
 | 6 | Mode 2, r = 0.6 (the conventional constant-rate cut), initial 101 m | Release = 0.6 × inflow |
 | 7 | Additional release work drawing from the lake of dam 6 (`dam_lake(7) = 6`). Mode 2, r = 0.25, $`Q_{on}`$ = 0.5, $`Q_{\max}`$ = 0.6 m³/s, its own restricted level 100.5 m | Above the floor, release = the formula for the inflow to the lake; at the floor, only up to the water left after the main release (dam 6) |
+
+**Setting with the lake-level groundwater forcing (`wrk_param_gw.txt`).** `Run.sh` also runs a setting that adds the following to
+`param.txt`. Dams 1 and 3 get `dam_gw = 1`, the building porosity gv of their lake cells (2, 2) and (2, 6) is 0.5 and 0.8
+(`data_damops/gv_gw.txt`; 1 on the other cells), and groundwater with lateral flow only is placed (`f_gwvertical = 0`,
+`f_gwlateral = 1`; soil thickness `sd0` = 1 m, the default specific yield 0.2, initially empty). The lake cells are isolated, so there
+is no lateral flow, and the exchange between the lakes and the groundwater happens only within the lake cells.
 
 ## Theory
 
@@ -121,6 +129,19 @@ S = \frac{V_0 + \sum_{k=1}^{t/\Delta t} \sum_{s} Q_{src,s}(k\,\Delta t)\,\Delta 
 with the initial storage $`V_0`$ = 60000 m³ (12000 m³ for dams 1 and 2, 16000 m³ for dams 3 and 4, 4000 m³ for dam 6) and the valid
 area $`A`$ = 28500 m²; adding the 72000 m³ that the sources bring in 330 min gives 132000 m³.
 
+**Volume of the lake-level groundwater forcing.** `dam_gw` sets the layer-1 groundwater amount $`h_g`$ of the lake cells to
+
+```math
+h_{g,f} = \min\bigl(s_d\,s_{y0},\ \max\bigl(0,\ s_{y0}\,(H - (z - s_d))\bigr)\bigr)
+```
+
+and takes the volume of the difference, $`(h_{g,f} - h_g)\,A_c`$, from the lake storage V (positive from the lake to the groundwater).
+$`h_g`$ is a depth per cell area (independent of the building porosity gv), so the volume is not multiplied by gv. In this case the
+lake level (100 m or more) is far above the soil bottom $`z - s_d`$ = −1 m, so $`h_{g,f}`$ is capped at the soil capacity
+$`s_d\,s_{y0}`$ = 0.2 m, and in the first step each lake passes 0.2 m × 100 m² = 20 m³ to the groundwater. After that the exchange is
+0. The total water including the groundwater, $`S_{\mathrm{total}}`$, follows the same formula as S above, and the groundwater
+storage is $`S_{\mathrm{grnd}} = 2\,s_d\,s_{y0}/N`$ = 40 m³ / 28500 m² = $`1.4035 \times 10^{-3}`$ m.
+
 **Analytic values for this case** (continuous-time water balance; not used by the criteria, a guide for reading the results). The
 inflow to dam 1 exceeds 0.8 at 24 min and falls back to 0.8 at 132 min, so in between the dam stores
 $`0.5 \times 0.9 \times 108 \times 60`$ = 2916 m³ and reaches its highest level 103.729 m (V = 14916 m³); it then draws down at 0.8 and is
@@ -140,6 +161,10 @@ reaches its highest level 103.585 m (14340 m³) at 148 min when the inflow falls
 | $`Q_{rec}`$, $`H_{rec}`$ | given release and level series | m³/s, m |
 | $`Q_{src,s}`$ | discharge of source $`s`$ (five sources) | m³/s |
 | $`S`$, $`A`$ | mean depth in `Log.txt`, area of the valid cells | m, m² |
+| $`S_{\mathrm{total}}`$, $`S_{\mathrm{grnd}}`$ | total water and groundwater storage in `Log.txt` of the groundwater-forcing setting (mean depth over the valid cells) | m |
+| $`h_g`$, $`h_{g,f}`$ | layer-1 groundwater amount of a lake cell (per cell area), forced value | m |
+| $`s_d`$, $`s_{y0}`$, $`z`$ | soil thickness, specific yield, ground elevation | m, −, m |
+| $`A_c`$, $`N`$ | cell area, number of valid cells | m², − |
 
 ## Pass criteria
 
@@ -182,6 +207,18 @@ all 330 rows except the row at t = 0 are checked.
 in the seven dam CSV files (165 rows each) and S in `Log.txt` (17 rows) must match the straight run as strings. The row at the restart
 time is not compared (its Qin and Qout are diagnostics that are not saved).
 
+**Lake-level groundwater forcing (`Check_damops.py gwbal result_gw`; developer.md §192.3).** In all 34 rows of `Log.txt` of the
+groundwater-forcing setting, the total water must match the volume of the closed system, and the groundwater storage must match the
+soil capacity of the two lake cells (0 in the row at t = 0).
+
+```math
+\left\lvert S_{\mathrm{total}} - \frac{V_0 + \sum_{k=1}^{t/\Delta t} \sum_{s} Q_{src,s}(k\,\Delta t)\,\Delta t}{A} \right\rvert \le 10^{-9}\ \mathrm{m},
+\qquad
+\left\lvert S_{\mathrm{grnd}} - \frac{2\,s_d\,s_{y0}}{N} \right\rvert \le 10^{-9}\ \mathrm{m}\ \ (t > 0),
+\qquad
+S_{\mathrm{grnd}}(0) = 0
+```
+
 **Stop on invalid settings.** The following nine settings, made by replacing the line `! @BAD@` in `param.txt`, must stop at start-up
 with the expected message.
 
@@ -198,7 +235,7 @@ with the expected message.
 | `dam_lake(8) = 4` and more (adding release work 8) | an additional release work cannot draw from a lake operated by a level series (mode 5) |
 
 `Run_MPI.sh N` computes with N ranks (default 2), compares the result with the same serial reference under the same condition
-(`ULP=0`) and checks `Check_damops.py rules` (it does not run the restart and stop checks).
+(`ULP=0`) and checks `Check_damops.py rules` (it does not run the restart, groundwater-forcing and stop checks).
 
 ## Results
 
@@ -234,6 +271,7 @@ tolerance band.
 | 9 dam 7 | the same level; visits both the cap and the floor | 1.5 × 10⁻⁴ | pass |
 | 10 volume | at most 3.3 × 10⁻¹³ m over 34 rows | 10⁻⁹ m | pass |
 | Restart | 7 dam CSV files × 165 rows and the 17 rows of S match | identical | pass |
+| Groundwater forcing | $`S_{\mathrm{total}}`$ at most 1.9 × 10⁻¹³ m in 34 rows; $`S_{\mathrm{grnd}}`$ 1.4035 × 10⁻³ m from the first step (difference 1.8 × 10⁻¹⁶ m) | 10⁻⁹ m | pass |
 | Stop | all 9 settings stop with the expected message | − | pass |
 
 | Quantity | Analytic (continuous time) | Computed (recorded rows of the CSV) |
@@ -253,6 +291,11 @@ The differences between the analytic values and the recorded rows come from the 
 late, the time discretisation that accumulates discharges at the end time of each step, and the records being rows every minute; they
 are within one row in time and under 1 m³ in storage.
 
+In the groundwater-forcing setting, each lake passes 20 m³ to the groundwater in the first step, and the total water is the same
+before and after. Counting the lake volume multiplied by gv would make the lakes lose only 0.5 × 20 + 0.8 × 20 = 26 m³ while the
+groundwater gains 40 m³, shifting $`S_{\mathrm{total}}`$ by 14 m³ / 28500 m² = $`4.9 \times 10^{-4}`$ m. The groundwater-forcing
+criterion detects this error.
+
 ## Limitations
 
 - The case confirms only that the rules work as written (as the implemented formulas); it does not check how well the rules reproduce
@@ -269,12 +312,16 @@ are within one row in time and under 1 m³ in storage.
   mode 6 (external operation; [test/bmi_dam](../../bmi_dam/en/README.md)) are outside this case.
 - The inflow is put directly into isolated capture zones by internal sources, so the arrival of a river at a lake, wide capture sets of
   a lake surface and the flow around the cells that receive releases are not checked (only the volume of the pond is seen).
+- The groundwater forcing is exercised only where the forced value is capped at the soil capacity and the groundwater of the lake
+  cells fills in the first step. The proportional reduction when the lake storage cannot meet the demand, fixed-level lakes, the return
+  from the groundwater to the lake (when the lake level falls below the groundwater head) and the combination with lateral flow (the
+  lake cells are isolated) are not exercised.
 
 ## How to run
 
 ```
 make
-./Run.sh            # serial: regression + criteria 1-10 + restart + stop checks (main run about 11 s of CPU on one thread; under 1 minute in total)
+./Run.sh            # serial: regression + criteria 1-10 + restart + groundwater forcing + stop checks (main run about 11 s of CPU on one thread; under 1 minute in total)
 ./Run_MPI.sh 2      # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks)
 python3 Fig.py      # draws figures 1 and 2 into figs/ (python3 Fig.py en draws the English ones into en/figs/)
 ```
@@ -286,20 +333,22 @@ build.
 | File | Contents |
 |---|---|
 | `param.txt` | settings (five internal sources, seven dams and release works; `! @BAD@` is the line the stop checks replace) |
-| `data_damops/` | domain mask, ground and target level of dam 4 (`mask.txt`, `z.txt`, `level4.txt`) |
+| `data_damops/` | domain mask, ground, target level of dam 4 and building porosity of the groundwater-forcing setting (`mask.txt`, `z.txt`, `level4.txt`, `gv_gw.txt`) |
 | `make_data.py` | script that writes `data_damops/` (the data are committed) |
-| `Run.sh`, `Run_MPI.sh` | run, comparison with the reference, checks, restart and stop checks |
-| `Check_damops.py` | criteria 1–10 (`rules`) and the restart agreement (`restart`) |
+| `Run.sh`, `Run_MPI.sh` | run, comparison with the reference, checks, restart, groundwater-forcing and stop checks (`Run_MPI.sh` only the regression and criteria 1–10) |
+| `Check_damops.py` | criteria 1–10 (`rules`), the restart agreement (`restart`) and the water balance of the groundwater forcing (`gwbal`) |
 | `reference/` | `Log.txt`, the seven dam CSV files and `param.txt` to compare with, and the build record (`env/`) |
 | `Fig.py` | figures 1 and 2 (the setup from `param.txt` and `data_damops/`, the results from `result/`) |
-| `result/`, `result_rt1/`, `result_rt2/` | results of the straight run, the run saved at 165 min and stopped, and the restarted continuation (`Log.txt`, dam CSV files in `dams/`) |
+| `result/`, `result_rt1/`, `result_rt2/`, `result_gw/` | results of the straight run, the run saved at 165 min and stopped, the restarted continuation and the groundwater-forcing setting (`Log.txt`, dam CSV files in `dams/`) |
 | `wrk_param_*.txt`, `wrk_save_rt/` | derived settings that `Run.sh` writes each time by string replacement in `param.txt`, and the saved state |
 
 ## Related documents
 
 - [Internal hydraulic structures](../../../docs/en/users_guide/structure.md#dams-and-lakes-list_struct_dam) — dams and lakes (operating rules from practice, replaying operation records, multiple release works, parameters)
 - [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md#4-operation-of-dams-and-lakes) §4 — the rule formulas and their sources, what cannot be done
-- developer.md §132 (extension of the operation rules; §132.4 is this verification) and §22 (design of dams and lakes)
+- [Internal hydraulic structures — forcing the groundwater head to the lake level](../../../docs/en/users_guide/structure.md#forcing-the-groundwater-head-to-the-lake-level-dam_gw) — how `dam_gw` works and its parameters
+- developer.md §132 (extension of the operation rules; §132.4 is this verification), §22 (design of dams and lakes) and §192.3
+  (fix of the groundwater-forcing volume and this setting)
 - [test/damwq](../../damwq/en/README.md) (water quality of a mode-1 dam) and [test/bmi_dam](../../bmi_dam/en/README.md) (external operation in mode 6)
 
 ## References

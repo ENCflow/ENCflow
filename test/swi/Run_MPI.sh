@@ -19,14 +19,14 @@ python3 "$sdir/Check_swi.py" result || rc=1
 if [ -d save_serial ]; then
     for f in state.dat swi.dat; do
         if cmp -s save/$f save_serial/$f; then
-            echo "=== swi: save/$f は逐次結果とビット一致 ==="
+            echo "=== swi: save/$f is bit-identical to the serial result ==="
         else
             serial_mismatch "save/$f" || rc=1
         fi
     done
     for f in Swi9998.txt Swi9999.txt Swit9999.txt; do
         if cmp -s result/$f save_serial/$f; then
-            echo "=== swi: $f は逐次結果とビット一致 ==="
+            echo "=== swi: $f is bit-identical to the serial result ==="
         else
             serial_mismatch "result/$f" || rc=1
         fi

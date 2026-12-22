@@ -198,7 +198,7 @@ remaining after the released 0.5 m keeps the thickness of the entrainable layer)
 `f_dbmom = 1`) of the pair that saves run 3 at 4 seconds and restores it are bit-identical, by `cmp`, to the saves of
 the uninterrupted run.
 
-If all hold, the script prints `=== avalanche 検定 PASS ===` and exits with code 0. There is no comparison with a
+If all hold, the script prints `=== avalanche check PASS ===` and exits with code 0. There is no comparison with a
 reference.
 
 ## Results

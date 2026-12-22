@@ -227,7 +227,7 @@ def bore():
               % (d, a0 / H, r[i50, 3], r[i90, 3], int(r[i90, 4]), fits[d]))
     missing = [d for d, k, lab in RUNS if not os.path.isdir(os.path.join(HERE, d))]
     if missing:
-        print('note: %s がないので、その系列を描いていません(README の「実行」の節)' % ', '.join(missing))
+        print('note: %s not found, so those series are not drawn (see "How to run" in the README)' % ', '.join(missing))
 
 
 # ---------------------------------------------------------------- 結果: 判定する Log.txt の値
@@ -323,4 +323,4 @@ if __name__ == '__main__':
         bore()
         result_log()
     else:
-        print('result/ がありません。先に ./Run.sh を実行してください(配置図だけ描きました)')
+        print('result/ not found; run ./Run.sh first (only the setup figure was drawn)')

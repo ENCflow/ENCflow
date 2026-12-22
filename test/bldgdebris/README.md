@@ -165,7 +165,7 @@ N_e = \sum_{k:\ i_k > e} \bigl[(h_{bd,k} + w_{bd,k})\,g_{v,k} - (w_{bs0,k} - w_{
 **6. ランク数で結果が変わらない(MPI)。** `Run_MPI.sh` が構成 1・2・4 を同じ MPI の実行ファイルの 1 ランクと N ランクで
 回し、`state.dat`・`bldgdebris.dat` が `cmp` でバイト一致することを求めます。N ランクの結果には判定 (1)〜(3) も当てます。
 
-各構成の判定は `== bldgdebris 検定(<save>): PASS ==` と表示され、すべて合格すると `=== bldgdebris verification PASS ===`
+各構成の判定は `== bldgdebris check (<save>): PASS ==` と表示され、すべて合格すると `=== bldgdebris verification PASS ===`
 と表示されて、`Run.sh` は終了コード 0 で終わります。`Run_MPI.sh` は判定 (1)〜(3) と (6) に合格すると
 `=== bldgdebris MPI verification PASS ===` と表示し、終了コード 0 で終わります。
 

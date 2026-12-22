@@ -288,7 +288,7 @@ if mode == "huppert":
     vin = Q1 * DT1 * round(T1 / DT1)          # m3(一定噴出率)
     res = sum(hl) * DX1 * DX1 - vin
     ok1 = abs(res) < TOL_SUM * vin
-    print("(1) 台帳  : sum(hl)*A - V_in = %.3e m3 (tol %.0e 相対) : %s"
+    print("(1) ledger    : sum(hl)*A - V_in = %.3e m3 (tol %.0e relative) : %s"
           % (res, TOL_SUM, "PASS" if ok1 else "FAIL"))
     # (2) 先端半径(面積等価)vs Huppert 相似解
     nu = VISC1 / RHO1
@@ -296,14 +296,14 @@ if mode == "huppert":
     ra = r_area(hl, HL_EPS, DX1 * DX1)
     err = abs(ra - rana) / rana
     ok2 = err < TOL_ANA
-    print("(2) 解析解: r_A = %.2f m vs r_N = %.2f m (err %.1f%%, tol %.0f%%) : %s"
+    print("(2) analytic  : r_A = %.2f m vs r_N = %.2f m (err %.1f%%, tol %.0f%%) : %s"
           % (ra, rana, 100 * err, 100 * TOL_ANA, "PASS" if ok2 else "FAIL"))
     # (3) 成長則 r ∝ t^{1/2}(中間時刻の分布出力 Hl0002 = tt/2)
     hl2 = load_txt("result/Hl0002.txt", NX1, NY1)
     ratio = ra / r_area(hl2, HL_EPS, DX1 * DX1)
     err = abs(ratio - 2.0 ** 0.5) / 2.0 ** 0.5
     ok3 = err < TOL_GROW
-    print("(3) 成長則: r(tt)/r(tt/2) = %.3f vs √2 (err %.1f%%, tol %.0f%%) : %s"
+    print("(3) growth law: r(tt)/r(tt/2) = %.3f vs √2 (err %.1f%%, tol %.0f%%) : %s"
           % (ratio, 100 * err, 100 * TOL_GROW, "PASS" if ok3 else "FAIL"))
     ok = ok1 and ok2 and ok3
 elif mode == "dome":
@@ -314,7 +314,7 @@ elif mode == "dome":
     vin = sum(Q4 * DT4 for it in range(1, nt + 1) if it * DT4 < TSUP4)
     res = sum(hl) * area - vin
     ok1 = abs(res) < TOL_SUM * vin
-    print("(1) 台帳  : sum(hl)*A - V_in = %.3e m3 (V_in = %.1f, tol %.0e 相対) : %s"
+    print("(1) ledger  : sum(hl)*A - V_in = %.3e m3 (V_in = %.1f, tol %.0e relative) : %s"
           % (res, vin, TOL_SUM, "PASS" if ok1 else "FAIL"))
     # セルの中心から噴火口までの距離と方位(0〜90°に畳む)
     cells = []
@@ -333,7 +333,7 @@ elif mode == "dome":
     rdg = (2.0 * ndg * area / math.pi) ** 0.5
     ratio = rdg / rax
     ok2 = abs(ratio - 1.0) < TOL_ISO
-    print("(2) 等方性: 面積等価半径 斜め %.2f m / 格子軸 %.2f m = %.3f (tol 1±%.2f) : %s"
+    print("(2) isotropy: area-equivalent radius diagonal %.2f m / grid axis %.2f m = %.3f (tol 1±%.2f) : %s"
           % (rdg, rax, ratio, TOL_ISO, "PASS" if ok2 else "FAIL"))
     # (3) 塑性ドームの解析解
     a = 2.0 * TAUY4 / (RHO4 * GG)
@@ -346,8 +346,8 @@ elif mode == "dome":
     eh = (hc - hh) / hh
     er = (ra - rr) / rr
     ok3 = abs(eh) < TOL_H4 and abs(er) < TOL_R4 and rms < TOL_RMS4 * hh
-    print("(3) 解析解: 中心厚 %.3f m vs H = %.3f m (err %+.1f%%)、r_A = %.2f m vs R = %.2f m "
-          "(err %+.1f%%)、RMS = %.3f m (%.1f%% of H)(tol %.0f%%) : %s"
+    print("(3) analytic: centre thickness %.3f m vs H = %.3f m (err %+.1f%%), r_A = %.2f m vs R = %.2f m "
+          "(err %+.1f%%), RMS = %.3f m (%.1f%% of H) (tol %.0f%%) : %s"
           % (hc, hh, 100 * eh, ra, rr, 100 * er, rms, 100 * rms / hh, 100 * TOL_H4,
              "PASS" if ok3 else "FAIL"))
     ok = ok1 and ok2 and ok3
@@ -401,33 +401,33 @@ elif mode == "cool":
             emax2 = max(emax2, e2)
             ok2 = ok2 and e2 < TOL_EX7
             ok3 = ok3 and min(hl) == H7 and max(hl) == H7
-            print("    t = %5.0f s: Tl = %.4f °C(漸化式 %.4f、厳密解 %.4f)、hl = %.4f m"
+            print("    t = %5.0f s: Tl = %.4f °C (recurrence %.4f, exact solution %.4f), hl = %.4f m"
                   % (k * DTF7, tl[0], tbe[n], tex, hl[0]))
         else:
             ok3 = ok3 and max(hl) == 0.0 and max(abs(v) for v in tl) == 0.0
-            print("    t = %5.0f s: 固化済み(max hl = %.4f m、max |Tl| = %.4f)" % (k * DTF7, max(hl), max(abs(v) for v in tl)))
-    print("(1) 後退 Euler: 出力 Tl と漸化式の差の最大 %.1e °C(一様、tol %.0e °C) : %s"
+            print("    t = %5.0f s: solidified (max hl = %.4f m, max |Tl| = %.4f)" % (k * DTF7, max(hl), max(abs(v) for v in tl)))
+    print("(1) backward Euler: max difference between the output Tl and the recurrence %.1e °C (uniform, tol %.0e °C) : %s"
           % (emax1, TOL_BE7, "PASS" if ok1 else "FAIL"))
-    print("(2) 精度  : 温度の低下の厳密解(RK4)との相対差の最大 %.2e(tol %.0e) : %s"
+    print("(2) accuracy: max relative difference of the temperature drop from the exact solution (RK4) %.2e (tol %.0e) : %s"
           % (emax2, TOL_EX7, "PASS" if ok2 else "FAIL"))
     hl = load_hl(savedir, NX7, NY7)
     z = load_z(savedir, NX7, NY7)
     tl = load_tl(savedir, NX7, NY7)
     ok3 = ok3 and max(hl) == 0.0 and min(z) == H7 and max(z) == H7 and max(abs(v) for v in tl) == 0.0
-    print("(3) 固化  : 漸化式で更新 %d 回目(t = %.0f s、T = %.2f °C ≤ %.0f °C)に固まる。最終 max hl = %.1e m、"
-          "dz = %.4f〜%.4f m(H = %.1f m) : %s"
+    print("(3) solidification: solidifies at update %d of the recurrence (t = %.0f s, T = %.2f °C ≤ %.0f °C); final max hl = %.1e m, "
+          "dz = %.4f-%.4f m (H = %.1f m) : %s"
           % (nsol, nsol * DTW7, tbe[nsol], TSOL7, max(hl), min(z), max(z), H7, "PASS" if ok3 else "FAIL"))
     # (4) 熱の台帳(J。0 °C 基準の顕熱)
     e, rres = heat_ledger(logname)
     fac = rhocp * ncell * DX7 * DX7
     exp_ = [H7 * TV7 * fac, erad * fac, econ * fac, H7 * tbe[nsol] * fac, 0.0]
-    names = ["噴出", "放射", "対流", "固化", "残存"]
+    names = ["erupted   ", "radiated  ", "convected ", "solidified", "molten    "]
     ok4 = abs(rres) < TOL_HB
     for nm, v, x in zip(names, e, exp_):
         good = abs(v - x) <= TOL_PR * max(abs(x), 1.0)
         ok4 = ok4 and good
-        print("    %s %.4e J(漸化式 %.4e J)%s" % (nm, v, x, "" if good else "  <- ずれ"))
-    print("(4) 熱の台帳: 残差 %.2e(噴出の相対。tol %.0e)、内訳は漸化式に相対 %.0e 以内 : %s"
+        print("    %s %.4e J (recurrence %.4e J)%s" % (nm, v, x, "" if good else "  <- mismatch"))
+    print("(4) heat ledger: residual %.2e (relative to the erupted heat, tol %.0e), components within a relative %.0e of the recurrence : %s"
           % (rres, TOL_HB, TOL_PR, "PASS" if ok4 else "FAIL"))
     ok = ok1 and ok2 and ok3 and ok4
 elif mode == "adv":
@@ -441,7 +441,7 @@ elif mode == "adv":
     # (1) 溶岩の台帳
     res = sum(hl) * area - vin
     ok1 = abs(res) < TOL_SUM * vin
-    print("(1) 台帳  : sum(hl)*A - V_in = %.3e m3 (V_in = %.2f, tol %.0e 相対) : %s"
+    print("(1) ledger: sum(hl)*A - V_in = %.3e m3 (V_in = %.2f, tol %.0e relative) : %s"
           % (res, vin, TOL_SUM, "PASS" if ok1 else "FAIL"))
     # (2) 熱の保存(冷却なし)
     ein = sum(v1 * t for t in TV8)
@@ -449,8 +449,8 @@ elif mode == "adv":
     rel = (eh - ein) / ein
     e, rres = heat_ledger(logname)
     ok2 = abs(rel) < TOL_HEAT8 and abs(rres) < TOL_HB
-    print("(2) 熱    : sum(hl*Tl)*A = %.6f vs sum(V_k T_k) = %.6f m3·°C(相対 %.1e、tol %.0e)、"
-          "画面の残差 %.1e(tol %.0e) : %s"
+    print("(2) heat  : sum(hl*Tl)*A = %.6f vs sum(V_k T_k) = %.6f m3·°C (relative %.1e, tol %.0e), "
+          "screen-output residual %.1e (tol %.0e) : %s"
           % (eh, ein, rel, TOL_HEAT8, rres, TOL_HB, "PASS" if ok2 else "FAIL"))
     # (3) 範囲と混合
     tlo, thi = min(TV8), max(TV8)
@@ -459,8 +459,8 @@ elif mode == "adv":
     nmix = sum(1 for t in tw if tlo + 1.0 < t < thi - 1.0)
     ok3 = (min(tw) >= tlo * (1.0 - 1e-12) and max(tw) <= thi * (1.0 + 1e-12)
            and (len(t0) == 0 or max(abs(t) for t in t0) == 0.0) and nmix > 0)
-    print("(3) 範囲  : 溶岩のある %d セルの Tl = %.6f〜%.6f °C(噴出温度 %.0f〜%.0f)、混ざった帯 %d セル、"
-          "溶岩のないセルの max |Tl| = %.1e : %s"
+    print("(3) range : Tl of the %d cells with lava = %.6f-%.6f °C (eruption temperatures %.0f-%.0f), mixed band %d cells, "
+          "max |Tl| of the cells without lava = %.1e : %s"
           % (len(tw), min(tw), max(tw), tlo, thi, nmix, max([abs(t) for t in t0] + [0.0]),
              "PASS" if ok3 else "FAIL"))
     ok = ok1 and ok2 and ok3
@@ -491,23 +491,23 @@ elif mode == "run":
             good = abs(res) < TOL_SUM * vin and (max(hl) == 0.0 if kind == "" else frac > FRAC_SOL5)
             ok1 = ok1 and good
             lens[kind + suf] = ll
-            line = ("    %-10s Q = %.0f m3/s × %4.0f s: V_in = %.0f m3、台帳の差 %.1e m3、固化率 %.4f、"
-                    "流れの長さ L = %.0f m(行平均の最大厚 %.2f m)"
+            line = ("    %-10s Q = %.0f m3/s × %4.0f s: V_in = %.0f m3, ledger difference %.1e m3, solidified fraction %.4f, "
+                    "flow length L = %.0f m (max row-mean thickness %.2f m)"
                     % (sd, q, tsup, vin, res, frac, ll, cmax))
             if kind == "":
                 e, rres = heat_ledger(logs[suf])
                 ok2 = ok2 and abs(rres) < TOL_HB
-                line += "、熱の台帳の残差 %.1e" % rres
+                line += ", heat ledger residual %.1e" % rres
             print(line + ("" if good else "  <- FAIL"))
-    print("(1) 台帳と全量の固化(4 つの計算) : %s" % ("PASS" if ok1 else "FAIL"))
-    print("(2) 熱の台帳(温度モード 2 本。tol %.0e) : %s" % (TOL_HB, "PASS" if ok2 else "FAIL"))
+    print("(1) ledger and solidification of the whole volume (4 runs) : %s" % ("PASS" if ok1 else "FAIL"))
+    print("(2) heat ledger (2 temperature-mode runs, tol %.0e) : %s" % (TOL_HB, "PASS" if ok2 else "FAIL"))
     rt = lens["4"] / lens[""]
     ri = lens["i4"] / lens["i"]
     ok3 = rt > RATIO_T9
     ok4 = abs(ri - 1.0) <= TOL_I9
-    print("(3) 温度モード: L(4Q)/L(Q) = %.0f/%.0f m = %.2f(tol > %.1f。同じ体積で噴出率の高い流れが長い) : %s"
+    print("(3) temperature mode: L(4Q)/L(Q) = %.0f/%.0f m = %.2f (tol > %.1f; at the same volume the flow with the higher effusion rate is longer) : %s"
           % (lens["4"], lens[""], rt, RATIO_T9, "PASS" if ok3 else "FAIL"))
-    print("(4) 等温    : L(4Q)/L(Q) = %.0f/%.0f m = %.2f(tol 1±%.1f。長さは体積で決まる) : %s"
+    print("(4) isothermal      : L(4Q)/L(Q) = %.0f/%.0f m = %.2f (tol 1±%.1f; the length is set by the volume) : %s"
           % (lens["i4"], lens["i"], ri, TOL_I9, "PASS" if ok4 else "FAIL"))
     ok = ok1 and ok2 and ok3 and ok4
 elif mode == "xdiff":
@@ -527,7 +527,7 @@ elif mode == "xdiff":
         e, rres = heat_ledger("Screen_%s.log" % tag)
         okt = abs(res) < TOL_SUM * vin and abs(rel) < TOL_HEAT8 and abs(rres) < TOL_HB
         ok1 = ok1 and okt
-        print("(1) %-4s台帳: sum(hl)*A - V_in = %.2e m3(V_in %.0f)、熱 相対 %.1e、画面の残差 %.1e : %s"
+        print("(1) %-4s ledger: sum(hl)*A - V_in = %.2e m3 (V_in %.0f), heat relative %.1e, screen-output residual %.1e : %s"
               % (tag, res, vin, rel, rres, "PASS" if okt else "FAIL"))
     # (2) 0°: 検定の列の全セルが自分の側の噴出温度のまま
     ok2 = True
@@ -543,7 +543,7 @@ elif mode == "xdiff":
                 dmax = max(dmax, abs(tl[idx] - (TV10[0] if j <= NY10 // 2 else TV10[1])))
         okt = nlv == len(IST0) * NY10 and dmax <= TOL_T0
         ok2 = ok2 and okt
-        print("(2) %-4s0°: 列 i = %s の %d セルの噴出温度との差 max %.1e °C(tol %.0e) : %s"
+        print("(2) %-4s0°: columns i = %s (%d cells), max difference from the eruption temperature of their side %.1e °C (tol %.0e) : %s"
               % (tag, ",".join(str(i) for i in IST0), nlv, dmax, TOL_T0, "PASS" if okt else "FAIL"))
     # (3)(4) 45°: 境目の幅 σ と横断の拡散係数
     dn = math.sqrt(2.0) * DX10                   # 反対角線の上のセルの間隔
@@ -569,15 +569,15 @@ elif mode == "xdiff":
         ss = [(m - MV45) * DX10 / math.sqrt(2.0) for m in MST45]
         u = QW10["x45"] / (sum(hs) / len(hs))
         dd[tag] = u * (sg[-1] ** 2 - sg[0] ** 2) / (2.0 * (ss[-1] - ss[0])) / (u * DX10)
-        print("    %-4s45°: s = %s m で σ = %s m(u = %.4f m/s)、D⊥/(u·Δx) = %.3f"
+        print("    %-4s45°: σ at s = %s m: %s m (u = %.4f m/s), D⊥/(u·Δx) = %.3f"
               % (tag, "/".join("%.0f" % v for v in ss), "/".join("%.2f" % v for v in sg), u, dd[tag]))
     ok3 = abs(dd["x45"] - DTH45) <= TOL_D45 * DTH45
-    print("(3) x45 1 次: D⊥/(u·Δx) = %.3f vs 修正方程式 √2/4 = %.3f(相対 %.1f%%、tol %.0f%%) : %s"
+    print("(3) x45 first order: D⊥/(u·Δx) = %.3f vs modified equation √2/4 = %.3f (relative %.1f%%, tol %.0f%%) : %s"
           % (dd["x45"], DTH45, 100 * (dd["x45"] / DTH45 - 1), 100 * TOL_D45, "PASS" if ok3 else "FAIL"))
     tw = [t for h, t in zip(hl10["x45m"], tl10["x45m"]) if h > 0.0]
     okr = min(tw) >= TV10[1] * (1.0 - 1e-12) and max(tw) <= TV10[0] * (1.0 + 1e-12)
     ok4 = dd["x45m"] < RATIO_M45 * dd["x45"] and okr
-    print("(4) x45m MUSCL: D⊥/(u·Δx) = %.3f(1 次の %.2f 倍、tol < %.2f)、Tl = %.6f〜%.6f °C : %s"
+    print("(4) x45m MUSCL: D⊥/(u·Δx) = %.3f (%.2f times first order, tol < %.2f), Tl = %.6f-%.6f °C : %s"
           % (dd["x45m"], dd["x45m"] / dd["x45"], RATIO_M45, min(tw), max(tw), "PASS" if ok4 else "FAIL"))
     ok = ok1 and ok2 and ok3 and ok4
 elif mode == "xdiff8":
@@ -603,7 +603,7 @@ elif mode == "xdiff8":
         e, rres = heat_ledger("Screen_%s.log" % tag)
         okt = abs(res) < TOL_SUM * vin and abs(rel) < TOL_HEAT8 and abs(rres) < TOL_HB
         ok1 = ok1 and okt
-        print("(1) %-5s台帳: sum(hl)*A - V_in = %.2e m3(V_in %.0f)、熱 相対 %.1e、画面の残差 %.1e : %s"
+        print("(1) %-5s ledger: sum(hl)*A - V_in = %.2e m3 (V_in %.0f), heat relative %.1e, screen-output residual %.1e : %s"
               % (tag, res, vin, rel, rres, "PASS" if okt else "FAIL"))
     dd = {}
     # 0°: 検定の列の上の行の向きの θ から σ
@@ -621,7 +621,7 @@ elif mode == "xdiff8":
             ss.append((i - 3) * DX10)
         u = QW10["x0"] / (sum(hs) / len(hs))
         dd[tag] = u * (sg[-1] ** 2 - sg[0] ** 2) / (2.0 * (ss[-1] - ss[0])) / (u * DX10)
-        print("    %-5s 0°: s = %s m で σ = %s m(u = %.4f m/s)、D⊥/(u·Δx) = %.4f"
+        print("    %-5s 0°: σ at s = %s m: %s m (u = %.4f m/s), D⊥/(u·Δx) = %.4f"
               % (tag, "/".join("%.0f" % v for v in ss), "/".join("%.2f" % v for v in sg), u, dd[tag]))
     # 45°: xdiff と同じ反対角線の σ
     dn = math.sqrt(2.0) * DX10
@@ -647,10 +647,10 @@ elif mode == "xdiff8":
         ss = [(m - MV45) * DX10 / math.sqrt(2.0) for m in MST45]
         u = QW10["x45"] / (sum(hs) / len(hs))
         dd[tag] = u * (sg[-1] ** 2 - sg[0] ** 2) / (2.0 * (ss[-1] - ss[0])) / (u * DX10)
-        print("    %-5s45°: s = %s m で σ = %s m(u = %.4f m/s)、D⊥/(u·Δx) = %.4f"
+        print("    %-5s45°: σ at s = %s m: %s m (u = %.4f m/s), D⊥/(u·Δx) = %.4f"
               % (tag, "/".join("%.0f" % v for v in ss), "/".join("%.2f" % v for v in sg), u, dd[tag]))
     ok2 = abs(dd["x0d"] - th0) <= TOL_D45 * th0 and abs(dd["x45d"] - th45) <= TOL_D45 * th45
-    print("(2) 1 次風上: 0° D⊥/(u·Δx) = %.4f vs %.4f(相対 %+.1f%%)、45° %.4f vs %.4f(相対 %+.1f%%)(tol %.0f%%) : %s"
+    print("(2) first-order upwind: 0° D⊥/(u·Δx) = %.4f vs %.4f (relative %+.1f%%), 45° %.4f vs %.4f (relative %+.1f%%) (tol %.0f%%) : %s"
           % (dd["x0d"], th0, 100 * (dd["x0d"] / th0 - 1), dd["x45d"], th45, 100 * (dd["x45d"] / th45 - 1),
              100 * TOL_D45, "PASS" if ok2 else "FAIL"))
     okr = True
@@ -658,7 +658,7 @@ elif mode == "xdiff8":
         tw = [t for h, t in zip(hl10[tag], tl10[tag]) if h > 0.0]
         okr = okr and min(tw) >= TV10[1] * (1.0 - 1e-12) and max(tw) <= TV10[0] * (1.0 + 1e-12)
     ok3 = dd["x0dm"] < RATIO_M45 * dd["x0d"] and dd["x45dm"] < RATIO_M45 * dd["x45d"] and okr
-    print("(3) MUSCL   : 0° %.4f(1 次の %.2f 倍)、45° %.4f(%.2f 倍)(tol < %.2f)、温度の範囲 : %s"
+    print("(3) MUSCL             : 0° %.4f (%.2f times first order), 45° %.4f (%.2f times) (tol < %.2f), temperature range : %s"
           % (dd["x0dm"], dd["x0dm"] / dd["x0d"], dd["x45dm"], dd["x45dm"] / dd["x45d"], RATIO_M45,
              "PASS" if ok3 else "FAIL"))
     ok = ok1 and ok2 and ok3
@@ -683,14 +683,14 @@ elif mode == "runnz":
         im = max(range(NX9), key=lambda i: row[i])
         col = [dz[(j - 1) * NX9 + im] for j in range(1, NY9 + 1)]
         var[tag] = (min(col), max(col), max(row))
-        print("    save_run%-4s Q = %g m3/s × %4.0f s: 台帳の差 %.1e m3、残る溶岩 %.1e m、流れの長さ L = %.0f m、"
-              "行平均の最大厚 %.2f m(その列の行の間 %.2f〜%.2f m)、熱の台帳の残差 %.1e"
+        print("    save_run%-4s Q = %g m3/s × %4.0f s: ledger difference %.1e m3, remaining lava %.1e m, flow length L = %.0f m, "
+              "max row-mean thickness %.2f m (%.2f-%.2f m between the rows of that column), heat ledger residual %.1e"
               % (tag, qq, tsup, res, max(hl), lens[tag], var[tag][2], var[tag][0], var[tag][1], rres))
-    print("(1) 台帳と全量の固化(乱れあり 2 計算) : %s" % ("PASS" if ok1 else "FAIL"))
-    print("(2) 熱の台帳(tol %.0e) : %s" % (TOL_HB, "PASS" if ok2 else "FAIL"))
+    print("(1) ledger and solidification of the whole volume (2 perturbed runs) : %s" % ("PASS" if ok1 else "FAIL"))
+    print("(2) heat ledger (tol %.0e) : %s" % (TOL_HB, "PASS" if ok2 else "FAIL"))
     ratio = lens["4nz"] / lens["nz"]
     ok3 = ratio > RATIO_T9
-    print("(3) 温度モード: L(4Q)/L(Q) = %.0f/%.0f m = %.2f(tol > %.1f) : %s"
+    print("(3) temperature mode: L(4Q)/L(Q) = %.0f/%.0f m = %.2f (tol > %.1f) : %s"
           % (lens["4nz"], lens["nz"], ratio, RATIO_T9, "PASS" if ok3 else "FAIL"))
     ok = ok1 and ok2 and ok3
 elif mode == "chan":
@@ -714,24 +714,24 @@ elif mode == "chan":
         ok1 = ok1 and okv
         h = sum(st) / len(st)
         kk[tag] = qq / (weff * C11 * h ** 3 * ST11)
-        print("    %-7s: Q = %.4f m3/s、W = %.3f m、検定の %d セルの h = %.4f m(%.4f〜%.4f)、k = %.4f、"
-              "台帳の差 %.1e m3 : %s" % (tag, qq, weff, len(st), h, min(st), max(st), kk[tag], res,
+        print("    %-7s: Q = %.4f m3/s, W = %.3f m, h over the %d checked cells = %.4f m (%.4f-%.4f), k = %.4f, "
+              "ledger difference %.1e m3 : %s" % (tag, qq, weff, len(st), h, min(st), max(st), kk[tag], res,
                                        "PASS" if okv else "FAIL"))
-    print("(1) 台帳  : 5 つの計算で |sum(hl)*A - V_in| < %.0e 相対 : %s" % (TOL_SUM, "PASS" if ok1 else "FAIL"))
+    print("(1) ledger      : |sum(hl)*A - V_in| < %.0e relative in the 5 runs : %s" % (TOL_SUM, "PASS" if ok1 else "FAIL"))
     ok2 = abs(kk["ch0w1"] - 1.0) < TOL_K0 and abs(kk["ch0w3"] - 1.0) < TOL_K0
-    print("(2) 0°    : k = %.4f(1 セル)・%.4f(3 セル)(tol 1±%.2f) : %s"
+    print("(2) 0°          : k = %.4f (1 cell), %.4f (3 cells) (tol 1±%.2f) : %s"
           % (kk["ch0w1"], kk["ch0w3"], TOL_K0, "PASS" if ok2 else "FAIL"))
     ok3 = abs(kk["ch45w1"] - 1.0) < TOL_K1
-    print("(3) 45° 1 本: k = %.4f(tol 1±%.2f。4 近傍では流れない) : %s"
+    print("(3) 45°, 1 cell : k = %.4f (tol 1±%.2f; does not flow with 4 neighbours) : %s"
           % (kk["ch45w1"], TOL_K1, "PASS" if ok3 else "FAIL"))
     ok4 = abs(kk["ch45w3"] - 1.0) < TOL_K3 and kk["ch45w3q"] < KQ3
-    print("(4) 45° 3 本: k = %.4f(tol 1±%.2f)、4 近傍の対照 k = %.4f(tol < %.2f) : %s"
+    print("(4) 45°, 3 cells: k = %.4f (tol 1±%.2f), 4-neighbour control k = %.4f (tol < %.2f) : %s"
           % (kk["ch45w3"], TOL_K3, kk["ch45w3q"], KQ3, "PASS" if ok4 else "FAIL"))
     ok = ok1 and ok2 and ok3 and ok4
 elif mode == "heat":
     e, rres = heat_ledger(sys.argv[3])
     ok = abs(rres) < TOL_HB
-    print("(1) 熱の台帳: 残差 %.2e(開始時 + 噴出の相対。tol %.0e) : %s"
+    print("(1) heat ledger: residual %.2e (relative to the initial + erupted heat, tol %.0e) : %s"
           % (rres, TOL_HB, "PASS" if ok else "FAIL"))
 elif mode == "wall":
     hl = load_hl(savedir, NX5, NY5)
@@ -743,19 +743,19 @@ elif mode == "wall":
     # (1) 台帳(固化は hl → z の内部移転)
     res = (sum(hl) + sum(dz)) * area - vin
     ok1 = abs(res) < TOL_SUM * vin
-    print("(1) 台帳  : (sum(hl)+sum(dz))*A - V_in = %.3e m3 (V_in = %.2f, tol %.0e 相対) : %s"
+    print("(1) ledger     : (sum(hl)+sum(dz))*A - V_in = %.3e m3 (V_in = %.2f, tol %.0e relative) : %s"
           % (res, vin, TOL_SUM, "PASS" if ok1 else "FAIL"))
     # (2) 全量の固化
     frac = sum(dz) * area / vin
     ok2 = frac > FRAC_SOL5
-    print("(2) 固化  : sum(dz)*A/V_in = %.4f (tol > %.3f)、残る溶岩 max hl = %.3e m : %s"
+    print("(2) solidified : sum(dz)*A/V_in = %.4f (tol > %.3f), remaining lava max hl = %.3e m : %s"
           % (frac, FRAC_SOL5, max(hl), "PASS" if ok2 else "FAIL"))
     # (3) 壁に接する列の全行が固化して地形になった
     dzmax = max(dz)
     hw = [hl[(j - 1) * NX5 + (IW5 - 1)] for j in range(1, NY5 + 1)]
     dw = [dz[(j - 1) * NX5 + (IW5 - 1)] for j in range(1, NY5 + 1)]
     ok3 = max(hw) <= 0.0 and min(dw) > FRAC_WALL5 * dzmax
-    print("(3) 壁際  : 列 i = %d の max hl = %.3e m、min dz = %.3f m(max dz %.3f m の %.0f%% 超) : %s"
+    print("(3) wall column: column i = %d max hl = %.3e m, min dz = %.3f m (max dz %.3f m, need > %.0f%% of it) : %s"
           % (IW5, max(hw), min(dw), dzmax, 100 * FRAC_WALL5, "PASS" if ok3 else "FAIL"))
     ok = ok1 and ok2 and ok3
 elif mode == "bury":
@@ -769,7 +769,7 @@ elif mode == "bury":
     # (1) 溶岩の台帳
     res = (sum(hl) + sum(dz)) * area - vin
     ok1 = abs(res) < TOL_SUM * vin
-    print("(1) 台帳  : (sum(hl)+sum(dz))*A - V_in = %.3e m3 (V_in = %.2f, tol %.0e 相対) : %s"
+    print("(1) ledger     : (sum(hl)+sum(dz))*A - V_in = %.3e m3 (V_in = %.2f, tol %.0e relative) : %s"
           % (res, vin, TOL_SUM, "PASS" if ok1 else "FAIL"))
     # (2) 埋没: 溶岩の下の土層と地下水は 0、ほかの土層は初期値のまま
     foot = [idx for idx in range(ntot) if dz[idx] > 0.0]
@@ -778,13 +778,13 @@ elif mode == "bury":
     hgf = max(st["hg"][idx] for idx in foot)
     sdr = (min(st["sd"][idx] for idx in rest), max(st["sd"][idx] for idx in rest))
     ok2 = len(foot) > 0 and sdf == 0.0 and hgf == 0.0 and sdr[0] == SD06 and sdr[1] == SD06
-    print("(2) 埋没  : 溶岩の下 %d セルの max sd = %.3e m・max hg = %.3e m、ほかの sd = %.3f〜%.3f m"
-          "(初期 %.1f m) : %s" % (len(foot), sdf, hgf, sdr[0], sdr[1], SD06, "PASS" if ok2 else "FAIL"))
+    print("(2) burial     : under the lava (%d cells) max sd = %.3e m, max hg = %.3e m, other sd = %.3f-%.3f m"
+          " (initial %.1f m) : %s" % (len(foot), sdf, hgf, sdr[0], sdr[1], SD06, "PASS" if ok2 else "FAIL"))
     # (3) 水の保存(しみ込んでいた水は地表へ移る)
     w0 = H06 * ntot * area
     w1 = (sum(st["h"]) + sum(st["hrs"]) + sum(st["hg"])) * area
     ok3 = abs(w1 - w0) < TOL_W6 * w0
-    print("(3) 水    : sum(h + hrs + hg)*A = %.10f m3 vs 初期 %.10f m3(差 %.2e、tol %.0e 相対) : %s"
+    print("(3) water      : sum(h + hrs + hg)*A = %.10f m3 vs initial %.10f m3 (diff %.2e, tol %.0e relative) : %s"
           % (w1, w0, w1 - w0, TOL_W6, "PASS" if ok3 else "FAIL"))
     ok = ok1 and ok2 and ok3
 else:
@@ -803,8 +803,8 @@ else:
     # (1) 台帳(固化は hl → z の内部移転)
     res = (sum(hl) + sum(dz)) * DX2 * DX2 - vin
     ok1 = abs(res) < TOL_SUM * vin
-    print("(1) 台帳  : (sum(hl)+sum(dz))*A - V_in = %.3e m3 (V_in = %.2f, "
-          "tol %.0e 相対) : %s" % (res, vin, TOL_SUM, "PASS" if ok1 else "FAIL"))
+    print("(1) ledger            : (sum(hl)+sum(dz))*A - V_in = %.3e m3 (V_in = %.2f, "
+          "tol %.0e relative) : %s" % (res, vin, TOL_SUM, "PASS" if ok1 else "FAIL"))
     # (2) 停止厚 h∞ = τ_y/(ρg tanθ)(検定窓の hl+dz)
     hinf = TAUY2 / (RHO2 * GG * ST2)
     win = [idx for idx in range(ntot) if IW1 <= idx % NX2 + 1 <= IW2]
@@ -813,17 +813,17 @@ else:
     cv = (sum((x - mean) ** 2 for x in ht) / len(ht)) ** 0.5 / mean
     err = abs(mean - hinf) / hinf
     ok2 = err < TOL_HINF and cv < TOL_CV
-    print("(2) 停止厚: <hl+dz> = %.4f m vs h∞ = %.4f m (err %.1f%%, tol %.0f%%), "
+    print("(2) stopping thickness: <hl+dz> = %.4f m vs h∞ = %.4f m (err %.1f%%, tol %.0f%%), "
           "CV = %.3f : %s"
           % (mean, hinf, 100 * err, 100 * TOL_HINF, cv, "PASS" if ok2 else "FAIL"))
     # (3) 固化の活性
     frac = sum(dz) * DX2 * DX2 / vin
     dzmax = max(dz)
     ok3 = frac > FRAC_SOL and dzmax > MIN_DZ
-    print("(3) 固化  : sum(dz)*A/V_in = %.3f (tol > %.2f), max dz = %.3f m "
+    print("(3) solidification    : sum(dz)*A/V_in = %.3f (tol > %.2f), max dz = %.3f m "
           "(tol > %.1f) : %s"
           % (frac, FRAC_SOL, dzmax, MIN_DZ, "PASS" if ok3 else "FAIL"))
     ok = ok1 and ok2 and ok3
 
-print("== lava 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== lava check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

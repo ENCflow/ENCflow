@@ -21,7 +21,7 @@ python3 "$sdir/Check_curvature.py" save_off save_on || rc=1
 for c in off on; do
     if [ -d save_${c}_serial ]; then
         if cmp -s save_$c/state.dat save_${c}_serial/state.dat; then
-            echo "=== $c: state.dat は逐次結果とビット一致 ==="
+            echo "=== $c: state.dat is bit-identical to the serial result ==="
         else
             serial_mismatch "save_$c/state.dat" || rc=1
         fi

@@ -29,6 +29,20 @@ import math
 import struct
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_wfshoal.py: checks of the coastal wave field (fn_wavefield; developer.md §90) on a beach profile
+
+Python standard library only. Usage:
+  python3 Check_wfshoal.py base   result                 # basic (offshore wave series, oblique irregular waves)
+  python3 Check_wfshoal.py shoal  result_shoal           # shoaling and saturated breaking (regular waves)
+  python3 Check_wfshoal.py refr   result_refr [result_refr80]
+                                                         # refraction (Snell's law), first-order convergence in the bins
+  python3 Check_wfshoal.py brk    result_brk             # breaking (Baldock et al. 1998)
+  python3 Check_wfshoal.py brkjb  result_brkjb           # breaking (Janssen & Battjes 2007) + bottom friction
+  python3 Check_wfshoal.py unst   result_unst result_brk # unsteady: arrival of the front, steady state, ledger
+  python3 Check_wfshoal.py rt     result_unst result_rt2 # a restarted run continues the ledger CSV of the full run
+"""
+
 NX, NY, DX = 120, 8, 10.0
 XS, SLOPE = 1100.0, 1.0 / 80.0
 G = 9.8           # 重力加速度(既定 p%gg)
@@ -444,7 +458,7 @@ def case_base(res):
 
 def main():
     if len(sys.argv) < 3:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     kind = sys.argv[1]
     if kind == "base":
@@ -462,7 +476,7 @@ def main():
     elif kind == "rt":
         case_rt(sys.argv[2], sys.argv[3])
     else:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     if failed:
         print("FAIL: %d check(s) failed" % len(failed))

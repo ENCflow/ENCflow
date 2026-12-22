@@ -249,7 +249,7 @@ def equilibrium():
 def lateral():
     rb, rc = os.path.join(HERE, 'result_lat'), os.path.join(HERE, 'result_latgw')
     if not (os.path.isdir(rb) and os.path.isdir(rc)):
-        print('lateral.webp: result_lat/ または result_latgw/ がない(先に ./Run_lat.sh を実行する)')
+        print('lateral.webp: result_lat/ or result_latgw/ not found (run ./Run_lat.sh first)')
         return
     k = 2                                        # Check_conduit.py B と同じ最終の出力(120 s)
     gb = np.loadtxt(os.path.join(rb, 'Hgc%04d.txt' % k))

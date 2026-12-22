@@ -19,7 +19,8 @@
 !     を半離散で厳密に再現する。補正は加速度に 0 < P ≤ 1 のフィルタを
 !     掛けるだけなので新しい速い波を生まず CFL は変わらない。
 !   - NH セル: x>0・sw=0・h ≥ nh_hmin・gv=1・幅河道外・σ 非適用。
-!     NH エッジ: 両セルが NH かつ 堤防壁・skip8 でない。マスク外は
+!     NH エッジ: 両セルが NH かつ 堤防壁・海岸堤防の壁・skip8 でない(壁の辺は
+!     momentum が流速・流量を上書きするので補正しない。§186.1)。マスク外は
 !     φ = 0(Dirichlet)で補正しない(静水圧に退化)。
 !   - ソルバ: 1 Jacobi(二重バッファ・毎掃引 halo 交換・残差最大の
 !     allreduce)、2 CG(対称形 (1/β)φ + Lφ = Da*。内積は行部分和 →
@@ -55,7 +56,7 @@
 !     f_nh_advection=0 では配列を確保せず、演算は従来と同一。
 !   - NH OFF(f_nonhydrostatic=0)では配列を確保せず、何も呼ばない
 !     (メモリ・CPU・通信ゼロ追加 = 既存 reference とビット一致)。
-!   - リスタート状態なし(φ はステップ内の診断量。cold start)。
+!   - リスタートで保存する状態なし(φ はステップ内の診断量。z̈ の履歴・判定 1 の brk・N^{n−1}・ν_b は 0 から)。
 !   - ネスティングの帯(nesting_plan §16): 子格子では帯のセルを φ の Dirichlet
 !     既知セル(dmask / dval = 親の φ)にする。候補から外し、帯〜内部のエッジは
 !     NH エッジ(既知値が右辺に回る = CG は warm start、Jacobi は近傍を直接
@@ -66,7 +67,7 @@
 submodule(m_swflow_enc) m_swflow_enc_nh
   use m_state, only : t_state
   use m_parallel, only : dcp, nproc, par_halo_cell, par_edge_merge, par_allreduce_max, &
-                         par_allreduce_sumi, par_sum_rows, par_info, par_warn, par_stop
+                         par_allreduce_sumi, par_sum_rows, par_info, par_warn, par_stop, is_root
   use m_util, only : itoa
   use, intrinsic :: iso_fortran_env, only : real64
   implicit none
@@ -126,6 +127,7 @@ module subroutine nh_init(p, g, b, s)
       if (nhp%nh_chi_on <= 0.0) call par_stop("list_enc: nh_chi_on must be > 0")
       if (nhp%nh_amin < 0.0) call par_stop("list_enc: nh_amin must be >= 0")
       if (nhp%nh_arel < 0.0 .or. nhp%nh_arel >= 1.0) call par_stop("list_enc: nh_arel must be in [0, 1)")
+      if (nhp%nh_margin < 0) call par_stop("list_enc: nh_margin must be >= 0")
       call par_info("  seed floor |bDa*| >= max("//trim(rtoa(nhp%nh_amin))//" m/s2, "// &
                     trim(rtoa(nhp%nh_arel))//" x domain max)")
       if (nhp%nh_margin > 0) then
@@ -175,7 +177,6 @@ module subroutine nh_init(p, g, b, s)
                         //trim(rtoa(nhp%nh_break_alpha))//", beta = "//trim(rtoa(nhp%nh_break_beta)))
         case (2)
           if (nhp%nh_break_fr <= 0.0) call par_stop("list_enc: nh_break_fr must be > 0")
-      if (nhp%nh_break_margin < 0) call par_stop("list_enc: nh_break_margin must be >= 0")
           call par_info("  breaking switch: hydrostatic where Froude number |V|/sqrt(gh) > " &
                         //trim(rtoa(nhp%nh_break_fr)))
         case (3)
@@ -185,6 +186,7 @@ module subroutine nh_init(p, g, b, s)
         case default
           call par_stop("list_enc: nh_break_type must be 1(d(eta)/dt), 2(Froude) or 3(surface slope)")
       end select
+      if (nhp%nh_break_margin < 0) call par_stop("list_enc: nh_break_margin must be >= 0")
       if (nhp%nh_break_visc > 0.0) then
         if (nhp%nh_break_slope <= 0.0) call par_stop("list_enc: nh_break_visc > 0 requires nh_break_slope > 0 (ramp reference)")
         call par_info("  breaking eddy viscosity: nu_b = "//trim(rtoa(nhp%nh_break_visc)) &
@@ -203,8 +205,8 @@ module subroutine nh_init(p, g, b, s)
   allocate(nh_mod%beta(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   allocate(nh_mod%diag(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 1.0)
   allocate(nh_mod%cmask(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0)
-  ! 強制境界のセル(静的): 水位規定セル群と、枠外に開いた面(区間流入・
-  ! 自由流出・放射)を持つセル、およびそこから nh_bc_margin セル以内
+  ! 強制境界のセル(静的): 水位規定セル群と、枠外に開いた面(区間流入・自由
+  ! 流出・放射・側方 Neumann。壁以外の面)を持つセル、およびそこから nh_bc_margin セル以内
   ! (チェビシェフ距離)のセル。規定流束のセルに NH 候補が接すると、規定
   ! 流束と射影の補正が干渉して境界から発散する(developer.md §69.8)ので、
   ! 射影の境界を規定境界から離す。縁の幅の既定は砕波の縁と同じ 2H/Δx
@@ -438,6 +440,8 @@ module subroutine nh_project(p, g, s, sx)
   if (nhp%f_nh_adaptive == 1) call active_set(p, g, s, sx)
 
   ! --- 3. NH エッジ(基準セル jsh..jeh の k=1..4。両セルが NH、壁でない) ---
+  !   壁 = 河道の堤防(bank_edge)と海岸堤防(swall_edge)の辺。momentum(bank_wall・seawall_wall)が
+  !   流速・流量を上書きした辺に φ の差で流量を足すと、閉じた壁を水が越える(§186.1)
   !$omp parallel do schedule(static) private(i, j, k, in, jn, ie, je) &
   !$omp   default(none) shared(dcp, nh_mod, geo, g, chn, s)
   do j = dcp%jsh, dcp%jeh
@@ -462,6 +466,9 @@ module subroutine nh_project(p, g, s, sx)
         end if
         if (chn%have_bank) then
           if (bank_edge(g, s, i, j, in, jn)) cycle
+        end if
+        if (chn%have_swall) then
+          if (swall_edge(g, i, j, in, jn)) cycle
         end if
         nh_mod%emask(k,ie,je) = .true.
       end do
@@ -549,7 +556,8 @@ module subroutine nh_project(p, g, s, sx)
       call solve_cg(g, it2, ok2, .false.)
     end if
     iters = it2
-    if (.not. ok2) call par_warn("swflow_enc_nh: bottom-acceleration smoothing did not converge")
+    ! 収束の判定は全ランク同一(allreduce・決定的な内積)なので、警告は rank0 だけが出す
+    if (.not. ok2 .and. is_root) call par_warn("swflow_enc_nh: bottom-acceleration smoothing did not converge")
     !$omp parallel do schedule(static) private(i, j) &
     !$omp   default(none) shared(dcp, nh_mod, s, nhp)
     do j = dcp%jsh, dcp%jeh
@@ -638,7 +646,7 @@ module subroutine nh_project(p, g, s, sx)
         exit
       end if
     end do
-    if (.not. ok) call par_warn("swflow_enc_nh: Picard (bottom-slope terms) did not converge")
+    if (.not. ok .and. is_root) call par_warn("swflow_enc_nh: Picard (bottom-slope terms) did not converge")
   end if
   nh_mod%nstep = nh_mod%nstep + 1
   nh_mod%itsum = nh_mod%itsum + iters
@@ -699,13 +707,13 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 砕波スイッチ(plan §8.2。SWASH 型): 水面の上昇速度 ∂η/∂t が α√(gh) を
-!   超えるセルを砕波(静水圧)とし、砕波セルに 8 近傍で接して β√(gh) を
-!   超えるセルも砕波(前線の伝播)とする。砕波セルは NH マスクから外れ、
-!   接するエッジは補正されない(段波として静水圧 ENC が扱う)。
-!   ∂η/∂t は predictor の流束 mn1* から (h^{n+1*} − h^n)/Δt として求める
-!   ので、ステップ間の状態を持たない(リスタート往復はビット一致)。
-!   SWASH の「波頂が通過するまで砕波を維持」はこの stateless 版にはない。
+! 砕波スイッチ(plan §8.2): 砕波と判定したセルを静水圧にする。判定量は nh_break_type で、
+!   1: 水面の上昇速度 ∂η/∂t > α√(gh)(SWASH 型。∂η/∂t は predictor の流束 mn1* から
+!      (h^{n+1*} − h^n)/Δt。砕波セルに 8 近傍で接して β√(gh) を超えるセルも砕波 = 前線の伝播。
+!      前ステップに砕波だったセルは水面が上昇している間は砕波を維持し、brk をステップ間の
+!      状態として持つ。リスタートでは保存しない)、2: フルード数、3: 水面勾配(既定。2・3 は状態なし)。
+!   砕波セルとその縁(nh_break_margin)は NH マスクから外れ、接するエッジは補正されない
+!   (段波として静水圧 ENC が扱う)。nh_break_visc > 0 なら砕波セルに渦粘性 ν_b を置く。
 !----------------------------------------------------------------------
 subroutine breaking_switch(p, g, s, sx)
   type(t_sysparam), intent(in) :: p
@@ -1289,7 +1297,8 @@ subroutine solve_jacobi(g, s, iters, ok)
     if (vmax(1) <= nhp%nh_tol * rhsmax) return
   end do
   ok = .false.
-  call par_warn("swflow_enc_nh: Jacobi did not converge in "//itoa(nhp%nh_itmax)//" sweeps")
+  ! 収束の判定は全ランク同一(allreduce)なので、警告は rank0 だけが出す
+  if (is_root) call par_warn("swflow_enc_nh: Jacobi did not converge in "//itoa(nhp%nh_itmax)//" sweeps")
 end subroutine
 
 
@@ -1395,7 +1404,8 @@ subroutine solve_cg(g, iters, ok, warm)
     !$omp end parallel do
   end do
   ok = .false.
-  call par_warn("swflow_enc_nh: CG did not converge in "//itoa(nhp%nh_itmax)//" iterations")
+  ! 収束の判定は全ランク同一(決定的な内積)なので、警告は rank0 だけが出す
+  if (is_root) call par_warn("swflow_enc_nh: CG did not converge in "//itoa(nhp%nh_itmax)//" iterations")
 
 contains
   ! 決定的内積: 行ごとの部分和(行内は逐次)→ par_sum_rows

@@ -46,6 +46,7 @@ submodule(m_geomorph) m_geomorph_bedmix
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
   use m_util, only : itoa, rtoa
+  use m_secflow, only : secflow_ratio                        ! 平衡二次流の横断流速比 r = N* h κ(§84.3)
   implicit none
 
 contains
@@ -121,7 +122,8 @@ module subroutine init_bedmix(gm, p, g, s, b, list)
   gm%bmx%dref = sum(fmean(1:nc) * gm%bmx%d(1:nc))
   la = gm_param("bmix_la", list%bmix_la, 2.0 * d90, " m")
   if (la <= 0.0) call par_stop("list_geomorph: bmix_la must be > 0")
-  if (la < gm%bmx%d(nc)) then
+  ! la と粒径は全ランク同一(namelist か par_sum_rows の領域平均)なので、表示は rank0 だけ
+  if (la < gm%bmx%d(nc) .and. is_root) then
     call par_warn("geomorph: bmix_la = " // rtoa(la) // " m is thinner than the largest class diameter " &
                   // rtoa(gm%bmx%d(nc)) // " m")
   end if
@@ -904,7 +906,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
   call par_halo_cell(s%v)
   call par_halo_cell(s%vv)
   if (gm%flv%f_sec) then
-    call eval_secflow(gm, p, g, s)
+    call secflow_ratio(gm%sec, p, g, s%h, s%u, s%v, s%vv, gm%flv%rsec)
     call par_halo_cell(gm%flv%rsec)
   end if
   ! 交換層の平均粒径(帯±ハロ。組成のハロは前回の適用・給砂の末尾で交換済み)

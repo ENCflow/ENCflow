@@ -105,7 +105,7 @@ def check_sed(show):
                     bad_down += not eroded
         rows.append((case, phi, gc, lc, first, nup, bad_up, ndown, bad_down))
         if bad_up or bad_down or nup == 0 or ndown == 0:
-            print(f"FAIL (4) {case}: ℓ_c = {lc:.2f} m に対し、上流で侵食 {bad_up}/{nup}、下流で侵食なし {bad_down}/{ndown}")
+            print(f"FAIL (4) {case}: for ℓ_c = {lc:.2f} m, eroded upstream {bad_up}/{nup}, not eroded downstream {bad_down}/{ndown}")
             ok = False
     if show or not ok:
         print("case              phi gc  l_c(m)  first(m)  up(eroded/cells)  down(not eroded/cells)")
@@ -123,16 +123,16 @@ def main():
         case = mi.case_name(phi, nb, gc)
         r = ratios(case, gc)
         if not r:
-            print(f"FAIL {case}: 評価するセルがない")
+            print(f"FAIL {case}: no cells to evaluate")
             ok = False
             continue
         mean = sum(r) / len(r)
         rows.append((case, phi, nb, gc, len(r), mean, min(r), max(r)))
         if abs(mean - 1.0) > TOL_MEAN:
-            print(f"FAIL (1) {case}: h / h_解析 の平均 {mean:.4f} が 1 から {TOL_MEAN} を超えてずれる")
+            print(f"FAIL (1) {case}: the mean of h / h_analytic {mean:.4f} deviates from 1 by more than {TOL_MEAN}")
             ok = False
         if max(abs(min(r) - 1.0), abs(max(r) - 1.0)) > TOL_CELL:
-            print(f"FAIL (1) {case}: h / h_解析 が {min(r):.4f}〜{max(r):.4f}(各セルの許容 {TOL_CELL})")
+            print(f"FAIL (1) {case}: h / h_analytic is {min(r):.4f}-{max(r):.4f} (tolerance per cell {TOL_CELL})")
             ok = False
     # (3) 検出力: g2 の水深を g1 の式で測ると cos^{-13/10}θ ずれる
     expect = math.cos(math.radians(mi.THETA)) ** (-1.3)
@@ -143,11 +143,11 @@ def main():
         r1 = ratios(case, 1)
         m1 = sum(r1) / len(r1)
         if abs(m1 / expect - 1.0) > 2 * TOL_MEAN:
-            print(f"FAIL (3) {case}: g1 の式に対する比 {m1:.4f} が cos^-1.3θ = {expect:.4f} と合わない")
+            print(f"FAIL (3) {case}: the ratio to the g1 formula {m1:.4f} does not match cos^-1.3θ = {expect:.4f}")
             ok = False
         else:
-            print(f"ok   (3) {case}: g1 の式に対する比 {m1:.4f}(cos^-1.3θ = {expect:.4f}、"
-                  f"許容 ±{2 * TOL_MEAN * 100:g} %)")
+            print(f"ok   (3) {case}: ratio to the g1 formula {m1:.4f} (cos^-1.3θ = {expect:.4f}, "
+                  f"tolerance ±{2 * TOL_MEAN * 100:g} %)")
     if show or not ok:
         print("case              phi  nb gc  cells  mean    min     max")
         for case, phi, nb, gc, nc, mean, lo, hi in rows:

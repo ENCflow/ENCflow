@@ -62,8 +62,8 @@ def L(ja, en):
     return en if EN else ja
 
 
-def done_runs():
-    return [(d, L(ja, en)) for d, ja, en in RUNS if os.path.exists(os.path.join(HERE, d, "Z9998.txt"))]
+def done_runs(english=False):
+    return [(d, en if english else L(ja, en)) for d, ja, en in RUNS if os.path.exists(os.path.join(HERE, d, "Z9998.txt"))]
 
 
 def load(d, name):
@@ -89,14 +89,14 @@ def main():
     si, sdist, sname = sections_dist()
     dist = np.interp(g["ipos"], si, sdist)
     ext = [ras.x0, ras.x0 + ras.nx * ras.dx, ras.y1 - ras.ny * ras.dx, ras.y1]
-    runs = done_runs()
+    runs, runs_en = done_runs(), done_runs(english=True)
 
     # ---- 表 1: 水位 ----
     wl = mi.read_csv("wl_2-1.csv.gz")
     gauges = list(dict.fromkeys(wl["gauge"]))
-    print("表 1  水位の誤差(計算 − 計測。5 分平均のうち流量 %g L/s 以上の時間。計算は水位計を中心とする 3 × 3 セルのうち"
-          "元の格子の内側(下流端の延長を除く。掛かるのは 8.4k だけ)の濡れたセルの平均。mm)" % QMIN)
-    print("%-8s" % "gauge" + "".join("%22s" % r[1][:20] for r in runs))
+    print("Table 1  water-level error (computed − measured; 5-min means over the times with discharge >= %g L/s; computed = mean of the wet "
+          "cells among the 3 × 3 cells centred on the gauge that lie inside the original grid (the outlet extension excluded; affects only 8.4k); mm)" % QMIN)
+    print("%-8s" % "gauge" + "".join("%22s" % r[1][:20] for r in runs_en))
     wl_model = {}
     for d, lab in runs:
         wl_model[d] = {}
@@ -122,22 +122,22 @@ def main():
             else:
                 line += "%22s" % ("%6.1f / %6.1f" % (np.sqrt((err ** 2).mean()), err.mean()))
         print(line)
-    print("  (各欄: RMSE / 平均。mm。— は水位計を中心とする 3 × 3 セルが比べる時間に一度も濡れなかった水位計)")
+    print("  (each entry: RMSE / mean, mm; — = gauge whose 3 × 3 cells were never wet during the compared times)")
 
     # ---- 表 2: 河床変化 ----
-    print("\n表 2  移動床の河床変化 z(240 分) − z0 の比較(格子 10 cm のセル)")
-    print("  計測: 平均 %.2f mm、標準偏差 %.2f mm" % (1000 * dz_meas[mov].mean(), 1000 * dz_meas[mov].std()))
+    print("\nTable 2  bed change z(240 min) − z0 on the movable bed (10 cm cells)")
+    print("  measured: mean %.2f mm, standard deviation %.2f mm" % (1000 * dz_meas[mov].mean(), 1000 * dz_meas[mov].std()))
     area = ras.dx ** 2
     print("%-22s %6s %7s %6s %6s %7s %6s" % ("", "corr", "RMSE", "BSS", "corr", "RMSE", "BSS")
           + "".join("  I%4d-%4d" % (a + 1, b) for a, b in REACHES))
-    line = "%-22s %43s" % (L("計測", "measured"), "")
+    line = "%-22s %43s" % ("measured", "")
     for a, b in REACHES:
         s = mov & (g["ipos"] >= a) & (g["ipos"] < b)
         line += "  %9.1f" % (1000 * dz_meas[s].sum() * area)
     print(line)
     dz_model = {}
     down = mov & (g["ipos"] >= I_CMP)
-    for d, lab in runs:
+    for d, lab in runs_en:
         dzm = load(d, "Z9998.txt") - load(d, "Z0000.txt")
         dz_model[d] = dzm
         line = "%-22s" % lab[:22]
@@ -151,19 +151,19 @@ def main():
             s = mov & (g["ipos"] >= a) & (g["ipos"] < b)
             line += "  %9.1f" % (1000 * dzm[s].sum() * area)
         print(line)
-    print("  (左の 3 列: 移動床の全体の相関・RMSE・BSS、次の 3 列: 17.1k より下流(I ≥ %d)の同じ値。"
-          "BSS = 1 − Σ(計算 − 計測)² / Σ計測²。区間の欄: 正味の体積変化 L(かさ))" % (I_CMP + 1))
+    print("  (first 3 columns: correlation, RMSE and BSS over the whole movable bed; next 3 columns: the same downstream of 17.1k (I ≥ %d); "
+          "BSS = 1 − Σ(computed − measured)² / Σmeasured²; reach columns: net volume change in L (bulk))" % (I_CMP + 1))
     up = mov & (g["ipos"] < I_CMP)
-    print("  計測の河床変化が厳密に 0 のセルの割合: 17.1k より上流 %.1f %%、下流 %.1f %%"
+    print("  share of the cells where the measured bed change is exactly 0: upstream of 17.1k %.1f %%, downstream %.1f %%"
           % (100 * np.mean(np.abs(dz_meas[up]) < 1e-9), 100 * np.mean(np.abs(dz_meas[down]) < 1e-9)))
 
     # ---- 表 3: 表層の粒度 ----
-    print("\n表 3  表層の粒径集団の割合(移動床のセルの平均、%)と粒径集団 1 の割合の比較")
+    print("\nTable 3  surface fractions of the size groups (mean over the movable-bed cells, %) and comparison of the fraction of group 1")
     print("%-22s %7s %7s %7s %8s %8s" % ("", "F1", "F2", "F3", "corr F1", "RMSE F1"))
-    print("%-22s %7.1f %7.1f %7.1f" % (L("計測 0 分", "measured 0 min"), *[100 * np.nanmean(f[mov]) for f in f_meas0]))
-    print("%-22s %7.1f %7.1f %7.1f" % (L("計測 240 分", "measured 240 min"), *[100 * np.nanmean(f[mov]) for f in f_meas]))
+    print("%-22s %7.1f %7.1f %7.1f" % ("measured 0 min", *[100 * np.nanmean(f[mov]) for f in f_meas0]))
+    print("%-22s %7.1f %7.1f %7.1f" % ("measured 240 min", *[100 * np.nanmean(f[mov]) for f in f_meas]))
     fa_model = {}
-    for d, lab in runs:
+    for d, lab in runs_en:
         if not os.path.exists(os.path.join(HERE, d, "Fa1_9998.txt")):
             continue
         fa = [load(d, "Fa%d_9998.txt" % k) for k in (1, 2, 3)]
@@ -174,8 +174,8 @@ def main():
                                                     np.corrcoef(x[ok], y[ok])[0, 1], np.sqrt(((x[ok] - y[ok]) ** 2).mean())))
 
     # ---- 表 4: 台帳 ----
-    print("\n表 4  画面出力の台帳(m3 固体)")
-    for d, lab in runs:
+    print("\nTable 4  ledgers in the screen output (m3, solid)")
+    for d, lab in runs_en:
         logs = glob.glob(os.path.join(HERE, "Screen_%s.log" % d))
         if not logs:
             continue
@@ -192,7 +192,7 @@ def main():
     fig_profile(dz_meas, dz_model, f_meas0, f_meas, fa_model, runs, mov, dist, g)
     fig_surface(f_meas0, f_meas, fa_model, runs, mov, mask, ext)
     velocity(ras, mask, runs, ext)
-    outlet_profile(dz_meas, dz_model, runs, mov, dist)
+    outlet_profile(dz_meas, dz_model, runs_en, mov, dist)
 
 
 def gauge_level(d, n, hmin=0.002, inside=None):
@@ -432,9 +432,9 @@ def fig_profile(dz_meas, dz_model, f_meas0, f_meas, fa_model, runs, mov, dist, g
 
 def outlet_profile(dz_meas, dz_model, runs, mov, dist, nbin=10, w=2.0):
     """表 6: 下流端から 20 m の移動床の河床変化の縦断(2 m ごとの平均、240 分)。下流端の延長の高さの感度を見る"""
-    print("\n表 6  下流端から %g m の移動床の河床変化(%g m ごとの平均、240 分、mm。左が下流端)" % (nbin * w, w))
+    print("\nTable 6  bed change on the movable bed within %g m of the outlet (means over %g m, 240 min, mm; left = outlet)" % (nbin * w, w))
     print("%-22s" % "" + "".join("  %4g-%-4g" % (k * w, (k + 1) * w) for k in range(nbin)))
-    for lab, dz in [(L("計測", "measured"), dz_meas)] + [(lab, dz_model[d]) for d, lab in runs]:
+    for lab, dz in [("measured", dz_meas)] + [(lab, dz_model[d]) for d, lab in runs]:
         line = "%-22s" % lab[:22]
         for k in range(nbin):
             s = mov & (dist >= k * w) & (dist < (k + 1) * w)
@@ -501,11 +501,11 @@ def velocity(ras, mask, runs, ext):
     ix = np.floor((vel["x"] - ras.x0) / ras.dx).astype(int)
     iy = np.floor((ras.y1 - vel["y"]) / ras.dx).astype(int)
     ok = (ix >= 0) & (ix < ras.nx) & (iy >= 0) & (iy < ras.ny)
-    print("\n表 5  93 分の流速の大きさ(計測の点を含むセル。計測 > 0.05 m/s かつ計算の水深 >= 2 mm の点。cv は変動係数)")
+    print("\nTable 5  speed at 93 min (cells containing the measured points; points with measured > 0.05 m/s and computed depth >= 2 mm; cv = coefficient of variation)")
     print("%-22s %8s %8s %9s %9s %7s %7s %7s" % ("", "points", "corr", "RMSE", "mean", "meas.", "cv", "meas.cv"))
     spd = {}
     model = {}
-    for d, lab in runs:
+    for d, lab in done_runs(english=True):
         f = [os.path.join(HERE, d, n % 3) for n in ("u%04d.txt", "v%04d.txt", "H%04d.txt")]
         if not all(os.path.exists(p) for p in f):
             continue
@@ -524,12 +524,12 @@ def velocity(ras, mask, runs, ext):
     va = pl["valid"]
     ed = piv_edge_distance(va)
     slow = va & (pl["spd"] <= 0.05)
-    print("計測の点 %d のうち 0.05 m/s 以下 %.1f %%(最小 %.3f m/s)。横の隣が範囲外の点(%.1f %%)では %.1f %%、"
-          "3 列以上内側の点では %.1f %%" % (va.sum(), 100 * slow.sum() / va.sum(), pl["spd"][va].min(),
+    print("of the %d measured points, %.1f %% are 0.05 m/s or less (min %.3f m/s); at the points with a lateral neighbour outside the measured area (%.1f %%): %.1f %%, "
+          "at the points 3 or more columns inside: %.1f %%" % (va.sum(), 100 * slow.sum() / va.sum(), pl["spd"][va].min(),
                                            100 * (va & (ed == 1)).sum() / va.sum(),
                                            100 * slow[ed == 1].sum() / (va & (ed == 1)).sum(),
                                            100 * slow[ed >= 3].sum() / (va & (ed >= 3)).sum()))
-    print("\n表 5b  93 分の断面の流量の釣り合い(計測の点の格子で足す。縦断方向の成分 × 計算の水深 × 横断の幅)")
+    print("\nTable 5b  discharge balance of the cross-sections at 93 min (summed on the lattice of the measured points: streamwise component × computed depth × lateral width)")
     print("%-22s %9s %9s %9s %9s %9s %9s %9s %9s" % ("", "sections", "PIV/calc", "via out", "via<=.05", "via<=.2",
                                                     "via>.2", "h(<=.05)", "V(<=.05)"))
     for d, (lab, u, v, h) in model.items():
@@ -547,9 +547,9 @@ def velocity(ras, mask, runs, ext):
         sp = np.hypot(u, v)[pl["iy"], pl["ix"]]
         print("%-22s %9d %9.2f %9.2f %9.2f %9.2f %9.2f %8.1fmm %7.3fm/s" % (lab[:22], sec.sum(), ratio, *share,
                                                                     1000 * np.median(hh[wet]), sp[wet].mean()))
-    print("(PIV/calc: 計測の流速 × 計算の水深の断面の流量 / 計算の流量 の断面の中央値。via: 計算の流量のうち、計測で範囲外・"
-          "0.05 m/s 以下・0.05〜0.2・0.2 超の点を通る割合。h・V(<=.05): 計測が 0.05 m/s 以下の点の計算の水深の中央値と"
-          "流速の平均(計算の水深 >= 2 mm の点))")
+    print("(PIV/calc: median over the sections of (discharge from the measured velocity × computed depth) / computed discharge. via: share of the computed discharge "
+          "through the points that are outside the measured area, at most 0.05 m/s, 0.05-0.2 and above 0.2 in the measurements. h, V(<=.05): median computed depth and "
+          "mean computed speed at the points measured at 0.05 m/s or less (points with computed depth >= 2 mm))")
     spd = {d: s for d, s in spd.items() if d in MAP_RUNS}
     if not spd:
         return

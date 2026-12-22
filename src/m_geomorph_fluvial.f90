@@ -14,6 +14,7 @@ submodule(m_geomorph) m_geomorph_fluvial
   use m_swflow_enc, only : gv_edge   ! 家屋の空隙率の辺の通過率(水の辺の流量と同じ。§148.4)
   use m_swflow_enc, only : m_swflow_enc_edge_flux   ! 辺の水の流量(fluv_route = 1。§152.3)
   use m_util, only : rtoa
+  use m_secflow, only : secflow_ratio   ! 平衡二次流の横断流速比 r = N* h κ(§84.3)
   implicit none
 
 contains
@@ -165,20 +166,13 @@ module subroutine init_fluvial(gm, p, g, list)
   end if
   if (gm%flv%f_sec) then
     ! 既定 N* = 7.0(Engelund 1974、Asahi ら 2013。§84.12)。採用値は表示する(§62 方式)
-    if (list%sec_nstar <= 0.0) then
-      call par_stop("list_geomorph: f_secflow=1 requires sec_nstar > 0 " &
-                    // "(coefficient of the near-bed transverse velocity ratio r = N* h kappa)")
-    end if
-    if (list%sec_rmax <= 0.0) call par_stop("list_geomorph: sec_rmax must be > 0")
-    if (list%sec_vmin < 0.0) call par_stop("list_geomorph: sec_vmin must be >= 0")
-    gm%flv%nstar = list%sec_nstar
-    gm%flv%rmax = list%sec_rmax
-    gm%flv%vmin = list%sec_vmin
+    call set_secflow_coef(gm, list, "f_secflow")
     call par_info("geomorph: equilibrium secondary-flow direction term on (N* = " &
                   // rtoa(list%sec_nstar) &
                   // trim(merge(" (default)", "          ", abs(list%sec_nstar - 7.0) < 1.0e-6)) &
                   // ", rmax = " // rtoa(list%sec_rmax) &
-                  // ", vmin = " // rtoa(list%sec_vmin) // " m/s)")
+                  // ", vmin = " // rtoa(list%sec_vmin) // " m/s" &
+                  // trim(merge("; saturation f(beta) on", "                       ", list%sec_sat > 0)) // ")")
   end if
 
   ! --- 8近傍の通過幅と方向余弦(m_gwflow_lateral と同一の配分則) ---
@@ -302,7 +296,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
 
   ! --- 平衡二次流の横断流速比 r = N* h κ(自帯で評価 → ハロ交換。§84.3) ---
   if (gm%flv%f_sec) then
-    call eval_secflow(gm, p, g, s)
+    call secflow_ratio(gm%sec, p, g, s%h, s%u, s%v, s%vv, gm%flv%rsec)
     call par_halo_cell(gm%flv%rsec)
   end if
 
@@ -1123,82 +1117,26 @@ pure function qbs_form(form, taus, tsc) result(qbs)
 end function
 
 !----------------------------------------------------------------------
-! 平衡二次流の河床近傍横断流速比 r = N* h κ(§84.3)
-!   κ = n̂·[(t̂·∇)t̂] = (u² v_x − v² u_y + u v (v_y − u_x)) / |V|³ は水深平均
-!   流速場の幾何学的な流線曲率(左曲がり正。κ n̂ は曲率中心向きなので
-!   r n̂ は常に湾曲内側 = 座標系の向きによらない)。
-!   流速の勾配は 4 近傍がすべて有効な湿潤セル(x>0, sw<=0, h>dd)のときだけ
-!   中央差分で評価し、それ以外(河岸沿い・開境界列・水際)は r = 0 とする。
-!   片側差分や乾いた近傍(u=0)を使うと河岸沿い・境界列に偽の曲率が立ち、
-!   横断流砂の発散で穴が育つ(実検出: 直線水路の自由流出列で 4.8 m)。
-!   評価は湿潤(h > dd)かつ |V| > vmin のセルのみ、|r| <= rmax で打ち切る。
-!   書き: 自帯 js..je の rsec(全セル。不活性は 0)。ハロ交換は呼び出し側
-!   呼ぶのは本ファイルの calc_fluvial と、混合粒径の calc_fluvial_bmix(m_geomorph_bedmix。
-!   別の submodule から呼ぶので、インターフェースは親 m_geomorph に置く)
+! 平衡二次流の係数 sec_nstar・sec_rmax・sec_vmin・sec_sat の検査と設定(gm%sec。§84.3・§182・§183)
+!   掃流砂の向きの補正(f_secflow。init_fluvial)と浮遊砂の二次流の輸送(susp_secflow。init_suspend)が
+!   共用する。先に呼んだ方が設定し、2 度目は何もしない(同じ namelist の値なので食い違わない)。
+!   flag は係数を使う機能の namelist 名(停止のメッセージ用)。採用値の表示は呼び出し側
 !----------------------------------------------------------------------
-module subroutine eval_secflow(gm, p, g, s)
+module subroutine set_secflow_coef(gm, list, flag)
   type(t_geomorph), intent(inout) :: gm
-  type(t_sysparam), intent(in) :: p
-  type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(in) :: s
-  integer :: i, j
-  real :: ux, uy, vx, vy, kap, r
-
-  !$omp parallel do schedule(static) private(i, j, ux, uy, vx, vy, kap, r) &
-  !$omp   default(none) shared(dcp, g, s, p, gm)
-  do j = dcp%js, dcp%je
-    do i = g%wx(1,j), g%wx(2,j)
-      r = 0.0
-      if (g%x(i,j) > 0) then
-        if (g%sw(i,j) <= 0 .and. s%h(i,j) > p%dd .and. s%vv(i,j) > gm%flv%vmin) then
-          if (wet4(p, g, s, i, j)) then
-            ux = (s%u(i+1,j) - s%u(i-1,j)) / (2 * g%dx)
-            vx = (s%v(i+1,j) - s%v(i-1,j)) / (2 * g%dx)
-            uy = (s%u(i,j+1) - s%u(i,j-1)) / (2 * g%dy)
-            vy = (s%v(i,j+1) - s%v(i,j-1)) / (2 * g%dy)
-            kap = (s%u(i,j)**2 * vx - s%v(i,j)**2 * uy &
-                   + s%u(i,j) * s%v(i,j) * (vy - ux)) / s%vv(i,j)**3
-            r = gm%flv%nstar * s%h(i,j) * kap
-            r = max(-gm%flv%rmax, min(gm%flv%rmax, r))
-          end if
-        end if
-      end if
-      gm%flv%rsec(i,j) = r
-    end do
-  end do
-  !$omp end parallel do
+  type(t_list_geomorph), intent(in) :: list
+  character(len=*), intent(in) :: flag
+  if (gm%sec%nstar > 0.0) return
+  if (list%sec_nstar <= 0.0) then
+    call par_stop("list_geomorph: " // flag // "=1 requires sec_nstar > 0 " &
+                  // "(coefficient of the near-bed transverse velocity ratio r = N* h kappa)")
+  end if
+  if (list%sec_rmax <= 0.0) call par_stop("list_geomorph: sec_rmax must be > 0")
+  if (list%sec_vmin < 0.0) call par_stop("list_geomorph: sec_vmin must be >= 0")
+  gm%sec%nstar = list%sec_nstar
+  gm%sec%rmax = list%sec_rmax
+  gm%sec%vmin = list%sec_vmin
+  gm%sec%sat = list%sec_sat            ! 急な湾曲での二次流の飽和(値の検査は m_geomorph_init。§183)
 end subroutine
-
-
-!----------------------------------------------------------------------
-! 4 近傍がすべて有効な湿潤セルか(近傍マスクの読みは x 番兵ガードの内側で)
-!----------------------------------------------------------------------
-pure function wet4(p, g, s, i, j) result(ok)
-  type(t_sysparam), intent(in) :: p
-  type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(in) :: s
-  integer, intent(in) :: i, j
-  logical :: ok
-  integer :: k, in, jn
-  ok = .true.
-  do k = 2, 7, 5               ! k = 2 (j-1), 7 (j+1)
-    in = i + din(k); jn = j + djn(k)
-    if (g%x(in,jn) <= 0) then
-      ok = .false.; return
-    end if
-    if (g%sw(in,jn) > 0 .or. s%h(in,jn) <= p%dd) then
-      ok = .false.; return
-    end if
-  end do
-  do k = 4, 5                  ! k = 4 (i-1), 5 (i+1)
-    in = i + din(k); jn = j + djn(k)
-    if (g%x(in,jn) <= 0) then
-      ok = .false.; return
-    end if
-    if (g%sw(in,jn) > 0 .or. s%h(in,jn) <= p%dd) then
-      ok = .false.; return
-    end if
-  end do
-end function
 
 end submodule

@@ -99,13 +99,13 @@ make run                                    # 主ケース(1〜2 時間)
 python3 plot_setup.py                       # figs/mechanism.png・setup.png(計算結果は使わない)
 python3 plot_results.py | tee analysis.txt  # figs/maps・sections・towers・hydrograph.png と数表
 python3 make_terrain.py --steady            # 準定常強制用の浸透能 ksv_steady.txt(下の「1 Myr」の節)
-./encflow param_steady.txt > Screen_steady.log          # 準定常強制で 0.99 Myr(約 15 分)
+./encflow param_steady.txt > Screen_steady.log 2>&1     # 準定常強制で 0.99 Myr(約 15 分)
 python3 plot_results.py param_steady.txt steady | tee analysis_steady.txt   # figs/*_steady.png
 python3 make_terrain.py --steady --base     # 基準面つきの入力 z_base・gwc_bot・gwc_outfall・uplift・sol_base・ksv_base.txt(下の「基準面」の節)
 python3 plot_setup.py                       # 入力がそろったので figs/setup_base.png も描く(基準面の構成と 4 構成の比較。計算結果は使わない)
-./encflow param_base.txt > Screen_base.log  # 基準面(地下水面)+ 隆起で 0.99 Myr(4 スレッドで約 1 時間)
+./encflow param_base.txt > Screen_base.log 2>&1  # 基準面(地下水面)+ 隆起で 0.99 Myr(4 スレッドで約 1 時間)
 python3 plot_results.py param_base.txt steady | tee analysis_base.txt       # figs/*_base.png
-./encflow param_base_hc50.txt > Screen_base_hc50.log   # 感度変種 rf_hc = 50 m(入力は共通。約 1 時間)
+./encflow param_base_hc50.txt > Screen_base_hc50.log 2>&1  # 感度変種 rf_hc = 50 m(入力は共通。約 1 時間)
 python3 plot_results.py param_base_hc50.txt steady | tee analysis_base_hc50.txt   # figs/*_base_hc50.png
 ```
 

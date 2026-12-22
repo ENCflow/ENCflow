@@ -145,20 +145,20 @@ for name, sdir in (("off", sys.argv[1]), ("on", sys.argv[2])):
     ht = load_ht(sdir)
     mean[name] = {w: cell_window_mean(ht, win) for w, win in (("A", WA), ("B", WB), ("C", WC))}
 
-print("等流深: h_nA = %.4f m (u = %.2f m/s), h_nB = %.4f m (u = %.2f m/s), q_m = %.2f m²/s"
+print("uniform-flow depth: h_nA = %.4f m (u = %.2f m/s), h_nB = %.4f m (u = %.2f m/s), q_m = %.2f m²/s"
       % (hnA, QM / hnA, hnB, QM / hnB, QM))
 for name in ("off", "on"):
     eA = abs(mean[name]["A"] - hnA) / hnA
     eB = abs(mean[name]["B"] - hnB) / hnB
     okA, okB = eA < TOL_N, eB < TOL_N
-    print("[%s] (1) 等流 A : <h_t> = %.4f m (err %.2f%%, tol %.0f%%) : %s"
+    print("[%s] (1) uniform flow A: <h_t> = %.4f m (err %.2f%%, tol %.0f%%) : %s"
           % (name, mean[name]["A"], 100 * eA, 100 * TOL_N, "PASS" if okA else "FAIL"))
-    print("[%s] (2) 等流 B : <h_t> = %.4f m (err %.2f%%, tol %.0f%%) : %s"
+    print("[%s] (2) uniform flow B: <h_t> = %.4f m (err %.2f%%, tol %.0f%%) : %s"
           % (name, mean[name]["B"], 100 * eB, 100 * TOL_N, "PASS" if okB else "FAIL"))
     ok = ok and okA and okB
 dB = abs(mean["on"]["B"] - mean["off"]["B"]) / hnB
 okS = dB < TOL_SAME
-print("    (2') 直線部の on/off 差 = %.2f%% (tol %.0f%%) : %s" % (100 * dB, 100 * TOL_SAME, "PASS" if okS else "FAIL"))
+print("    (2') on/off difference on the straight slope = %.2f%% (tol %.0f%%) : %s" % (100 * dB, 100 * TOL_SAME, "PASS" if okS else "FAIL"))
 ok = ok and okS
 
 ode = {}
@@ -167,7 +167,7 @@ for name, curv in (("off", False), ("on", True)):
     ode[name] = ode_cell_window_mean(xs, hs, WC)
     eC = abs(mean[name]["C"] - ode[name]) / ode[name]
     okC = eC < TOL_C
-    print("[%s] (3) 円弧上  : <h_t> = %.4f m vs ODE %.4f m(同じセル中心) (err %.2f%%, tol %.0f%%) : %s"
+    print("[%s] (3) on the arc    : <h_t> = %.4f m vs ODE %.4f m (same cell centres) (err %.2f%%, tol %.0f%%) : %s"
           % (name, mean[name]["C"], ode[name], 100 * eC, 100 * TOL_C, "PASS" if okC else "FAIL"))
     ok = ok and okC
 
@@ -175,9 +175,9 @@ d_enc = mean["on"]["C"] - mean["off"]["C"]
 d_ode = ode["on"] - ode["off"]
 ratio = d_enc / d_ode
 okR = RATIO_LO <= ratio <= RATIO_HI
-print("(4) 効果  : 円弧上の厚化 on−off = %.4f m(ODE %.4f m, 比 %.2f, 許容 [%.1f, %.1f]) : %s"
+print("(4) effect: thickening on the arc on−off = %.4f m (ODE %.4f m, ratio %.2f, tolerance [%.1f, %.1f]) : %s"
       % (d_enc, d_ode, ratio, RATIO_LO, RATIO_HI, "PASS" if okR else "FAIL"))
 ok = ok and okR
 
-print("== curvature 検定: %s ==" % ("PASS" if ok else "FAIL"))
+print("== curvature check: %s ==" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

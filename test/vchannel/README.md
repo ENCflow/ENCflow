@@ -147,7 +147,7 @@ R_{lo} \le R_Q \le R_{hi},
 **図 3** 判定の値。灰色の帯が許容です。(1) 摩擦なしの流速の比。(2) 4 近傍・0° の流量の比。(3)〜(5) 流量の比。
 右端は向きによる幅(最大 − 最小)/平均と、その許容です。
 
-**判定。** 14 本の計算が 5 つの判定をすべて満たし、`Check_vchannel.py` は `== vchannel(一様な V 字水路の厳密解)検定: PASS ==`
+**判定。** 14 本の計算が 5 つの判定をすべて満たし、`Check_vchannel.py` は `== vchannel (exact solution of a uniform V-shaped channel) check: PASS ==`
 を出して合格です。
 
 | 判定 | 構成 | 0° | 22.5° | 45° | 許容 |

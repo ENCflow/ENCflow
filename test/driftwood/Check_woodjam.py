@@ -125,12 +125,12 @@ def check_jam(rdir, sdir, cd, phi):
     v0 = total_stock()
     vsum = (sum(hd) + sum(wd) + sum(wst) + sum(wj)) * area
     g1 = abs(vsum - v0) < TOL_VOL * v0
-    print("(1) 材積保存: Σ(wst + hd + wd + wj)·A − 初期 = %.3e m3(初期 %.1f m3。集積 %.6f m3) : %s"
+    print("(1) volume conservation: Σ(wst + hd + wd + wj)·A − initial = %.3e m3 (initial %.1f m3; jam %.6f m3) : %s"
           % (vsum - v0, v0, sum(wj) * area, "PASS" if g1 else "FAIL"))
 
     led = ledger_last(rdir)
     g2 = abs(led["trap_m3"] - v0) < 1.0e-6 * v0 and abs(led["vol_jam_m3"] - v0) < 1.0e-6 * v0
-    print("(2) 台帳: trap_m3 = %.6f、vol_jam_m3 = %.6f(初期 %.1f m3) : %s"
+    print("(2) ledger: trap_m3 = %.6f, vol_jam_m3 = %.6f (initial %.1f m3) : %s"
           % (led["trap_m3"], led["vol_jam_m3"], v0, "PASS" if g2 else "FAIL"))
 
     k = nframes(rdir)
@@ -138,7 +138,7 @@ def check_jam(rdir, sdir, cd, phi):
     j1, j2 = rows()
     dsteady = max(abs(h[j - 1][i] - h1[j - 1][i]) for j in range(j1, j2 + 1) for i in range(NX))
     g3 = dsteady < TOL_STEADY
-    print("(3) 定常: 最後の 2 つの出力の水深の差の最大 %.2e m (< %.0e) : %s" % (dsteady, TOL_STEADY, "PASS" if g3 else "FAIL"))
+    print("(3) steady: max depth difference between the last 2 outputs %.2e m (< %.0e) : %s" % (dsteady, TOL_STEADY, "PASS" if g3 else "FAIL"))
 
     def hmean(i):
         return sum(h[j - 1][i - 1] for j in range(j1, j2 + 1)) / W
@@ -159,9 +159,9 @@ def check_jam(rdir, sdir, cd, phi):
         hh += dx * (k1 + 2.0 * k2 + 2.0 * k3 + k4) / 6.0
     ratio = (hup - hdn) / (hh - hdn)
     g4 = abs(ratio - 1.0) < TOL_RISE
-    print("(4) 堰上げ: w_j = %.4f m、κ0 = %.4f 1/m、φ = %g、辺の w_e/h = %.3f(上限 %s)"
-          % (w, kap, phi, 0.5 * w / hup, "効く" if 0.5 * w / hup > phi else "効かない"))
-    print("    下流 h_dn = %.4f m、上流 h_up = %.4f m、解析 h_ana = %.4f m、上昇量の比 %.4f (1 ± %.2f) : %s"
+    print("(4) backwater: w_j = %.4f m, κ0 = %.4f 1/m, φ = %g, edge w_e/h = %.3f (cap %s)"
+          % (w, kap, phi, 0.5 * w / hup, "applies" if 0.5 * w / hup > phi else "does not apply"))
+    print("    downstream h_dn = %.4f m, upstream h_up = %.4f m, analytic h_ana = %.4f m, rise ratio %.4f (1 ± %.2f) : %s"
           % (hdn, hup, hh, ratio, TOL_RISE, "PASS" if g4 else "FAIL"))
     return g1 and g2 and g3 and g4
 
@@ -171,9 +171,9 @@ def check_ratio(rdir, e):
     frac = led["trap_m3"] / led["rec_hyd_m3"]
     g1 = abs(frac / e - 1.0) < TOL_E
     g2 = led["vol_float_m3"] < 1.0e-6 * total_stock() and led["vol_stock_m3"] == 0.0
-    print("(1) 捕捉率: 集積 %.4f m3 / 発生 %.4f m3 = %.4f(E = %g、±%.0f%%) : %s"
+    print("(1) trap ratio: jam %.4f m3 / recruited %.4f m3 = %.4f (E = %g, ±%.0f%%) : %s"
           % (led["trap_m3"], led["rec_hyd_m3"], frac, e, 100 * TOL_E, "PASS" if g1 else "FAIL"))
-    print("(2) 終了時の流動流木 %.3e m3、立木 %.3e m3(全部が捕捉セルを通った) : %s"
+    print("(2) floating wood at the end %.3e m3, standing stock %.3e m3 (all passed the trap cells) : %s"
           % (led["vol_float_m3"], led["vol_stock_m3"], "PASS" if g2 else "FAIL"))
     return g1 and g2
 
@@ -195,11 +195,11 @@ def check_grow(rdir, e, wfull):
     ana, astar = grow_share(e, wfull, atot)
     g1 = abs(frac / ana - 1.0) < TOL_E
     g2 = led["vol_float_m3"] < 1.0e-6 * total_stock() and led["vol_stock_m3"] == 0.0
-    print("(1) dw_jamgrow: 集積 %.4f m3 / 発生 %.4f m3 = %.4f、解 %.4f(E = %g、dw_jamgrow = %g、届く量 %.3f m3/m2、"
-          "飽和に要る量 %.3f m3/m2 = %s。±%.0f%%) : %s"
+    print("(1) dw_jamgrow: jam %.4f m3 / recruited %.4f m3 = %.4f, solution %.4f (E = %g, dw_jamgrow = %g, arriving %.3f m3/m2, "
+          "needed to saturate %.3f m3/m2: %s; ±%.0f%%) : %s"
           % (led["trap_m3"], led["rec_hyd_m3"], frac, ana, e, wfull, atot, astar,
-             "途中で飽和" if atot > astar else "飽和しない", 100 * TOL_E, "PASS" if g1 else "FAIL"))
-    print("(2) 終了時の流動流木 %.3e m3、立木 %.3e m3(全部が捕捉セルを通った) : %s"
+             "saturates on the way" if atot > astar else "does not saturate", 100 * TOL_E, "PASS" if g1 else "FAIL"))
+    print("(2) floating wood at the end %.3e m3, standing stock %.3e m3 (all passed the trap cells) : %s"
           % (led["vol_float_m3"], led["vol_stock_m3"], "PASS" if g2 else "FAIL"))
     return g1 and g2
 
@@ -237,7 +237,7 @@ def check_culv(rdir, vj, both, cd=1.0, phi=0.3):
     led = ledger_last(rdir)
     g1 = (abs(led["trap_m3"] - vj) < 1.0e-6 * vj and abs(led["vol_jam_m3"] - vj) < 1.0e-6 * vj
           and led["vol_float_m3"] < 1.0e-6 * vj and led["vol_stock_m3"] == 0.0)
-    print("(1) 台帳: trap_m3 = %.6f、vol_jam_m3 = %.6f(期待 %.6f m3)、流動 %.1e・立木 %.1e m3 : %s"
+    print("(1) ledger: trap_m3 = %.6f, vol_jam_m3 = %.6f (expected %.6f m3), floating %.1e, standing %.1e m3 : %s"
           % (led["trap_m3"], led["vol_jam_m3"], vj, led["vol_float_m3"], led["vol_stock_m3"],
              "PASS" if g1 else "FAIL"))
 
@@ -250,7 +250,7 @@ def check_culv(rdir, vj, both, cd=1.0, phi=0.3):
         for a, v in zip(tl, vl):
             if abs(a - tt) < 1.0e-6:
                 return 2.0 * kap * v / (C_BW * C_D)
-        sys.exit("driftwood.csv に時刻 %g s の記録がない(dt_recrd を dt_disp の半分にする)" % tt)
+        sys.exit("driftwood.csv has no record at %g s (set dt_recrd to half of dt_disp)" % tt)
 
     emax, rmin, rmax, nreg = 0.0, 1.0e30, 0.0, {"weir": 0, "pipe": 0}
     hmax, hmin = 0.0, 1.0e30
@@ -266,15 +266,15 @@ def check_culv(rdir, vj, both, cd=1.0, phi=0.3):
         rmin, rmax = min(rmin, qn / q0), max(rmax, qn / q0)
         hmax, hmin = max(hmax, hm), min(hmin, hm)
     g2 = emax < TOL_Q
-    print("(2) 流量則: κ0 = %.4f 1/m、出来上がった集積の C_A = 2 κ0 V_j/(B D) = %.4f(堰の倍率 %.4f、満管の倍率 %.4f)"
+    print("(2) discharge law: κ0 = %.4f 1/m, C_A of the completed jam = 2 κ0 V_j/(B D) = %.4f (weir factor %.4f, full-pipe factor %.4f)"
           % (kap, ca, (1.0 + ca / 3.0) ** (-1.5), math.sqrt((1.0 + C_CE) / (1.0 + C_CE + ca))))
-    print("    集積 V_j(t) は最初の区間の終わり(%.0f s)で %.2f %%、次の区間の終わりで %.3f %% まで出来上がる"
+    print("    at the end of the first interval (%.0f s) the jam V_j(t) is %.2f %% complete, at the end of the next %.3f %%"
           % (t[1], 100.0 * ca_at(t[1]) / ca, 100.0 * ca_at(t[2]) / ca))
-    print("    h1 = %.3f → %.3f m の %d 区間で |Q/Q_law(V_j(t)) − 1| の最大 %.4f %% (< %.1f %%) : %s"
+    print("    h1 = %.3f → %.3f m over %d intervals: max |Q/Q_law(V_j(t)) − 1| %.4f %% (< %.1f %%) : %s"
           % (hmax, hmin, len(t) - 2, 100.0 * emax, 100.0 * TOL_Q, "PASS" if g2 else "FAIL"))
     g3 = rmax < SENS and (not both or (nreg["pipe"] > 0 and nreg["weir"] > 0))
-    print("(3) 感度: 集積のない流量則に対する比 Q/Q_0 = %.3f〜%.3f (< %.2f)、満管が支配 %d 区間・堰が支配 %d 区間%s : %s"
-          % (rmin, rmax, SENS, nreg["pipe"], nreg["weir"], "(両方が必要)" if both else "",
+    print("(3) sensitivity: ratio to the discharge law without a jam Q/Q_0 = %.3f to %.3f (< %.2f), full pipe governs %d intervals, weir governs %d intervals%s : %s"
+          % (rmin, rmax, SENS, nreg["pipe"], nreg["weir"], " (both required)" if both else "",
              "PASS" if g3 else "FAIL"))
     return g1 and g2 and g3
 
@@ -286,12 +286,12 @@ def check_share(rdir):
     share = (qin - qmid) / qin
     g1 = (abs(frac / share - 1.0) < TOL_SHARE and SHARE_MIN < share < SHARE_MAX
           and abs(qdn / qin - 1.0) < 1.0e-4)
-    print("(1) 引いた水の割合: Q_in = %.4f、取水と吐口の間 %.4f、吐口の下流 %.4f m3/s → Q_c/Q_in = %.5f(%g〜%g の範囲)"
+    print("(1) share of the water drawn: Q_in = %.4f, between intake and outlet %.4f, downstream of the outlet %.4f m3/s → Q_c/Q_in = %.5f (range %g to %g)"
           % (qin, qmid, qdn, share, SHARE_MIN, SHARE_MAX))
-    print("    集積 %.4f m3 / 発生 %.4f m3 = %.5f、比 %.4f (1 ± %.2f) : %s"
+    print("    jam %.4f m3 / recruited %.4f m3 = %.5f, ratio %.4f (1 ± %.2f) : %s"
           % (led["trap_m3"], led["rec_hyd_m3"], frac, frac / share, TOL_SHARE, "PASS" if g1 else "FAIL"))
     g2 = led["vol_float_m3"] < 1.0e-6 * total_stock() and led["vol_stock_m3"] == 0.0
-    print("(2) 終了時の流動流木 %.3e m3、立木 %.3e m3(全部が取水セル群を通った) : %s"
+    print("(2) floating wood at the end %.3e m3, standing stock %.3e m3 (all passed the intake cells) : %s"
           % (led["vol_float_m3"], led["vol_stock_m3"], "PASS" if g2 else "FAIL"))
     return g1 and g2
 
@@ -310,5 +310,5 @@ if __name__ == "__main__":
         ok = check_share(rdir)
     else:
         ok = check_grow(rdir, float(sys.argv[3]), float(sys.argv[4]))
-    print("== woodjam 検定(%s %s): %s ==" % (mode, rdir, "PASS" if ok else "FAIL"))
+    print("== woodjam check (%s %s): %s ==" % (mode, rdir, "PASS" if ok else "FAIL"))
     sys.exit(0 if ok else 1)

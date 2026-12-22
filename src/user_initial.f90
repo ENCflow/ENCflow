@@ -35,7 +35,7 @@ submodule(m_state) user_initial
 
   ! 識別名簿(エラー表示用の一覧)。名簿と resolve の分岐は同時に
   ! 更新すること(乖離は defined/run が「未定義名」として検出する)
-  character(len=*), parameter :: routine_names(1:19) = [ character(len=32) :: &
+  character(len=*), parameter :: routine_names(1:21) = [ character(len=32) :: &
       "wave_hump",        & ! 波例題: 円形コサイン型の初期水位
       "dambreak_step",    & ! ダム破壊例題: x 方向の段状初期水深(Stoker 解析解の検証用)
       "wave_standing_x",  & ! 定在波例題: 閉じた水槽の x 方向モード (4, 0)(分散関係の検証用)
@@ -55,6 +55,9 @@ submodule(m_state) user_initial
       "gyre_smooth",      & ! 副格子例題: 閉じた水槽の 1 セル渦(流れ関数 sin·sin。test/sublattice の対照)
       "gyre_alternating", & ! 副格子例題: 同じ渦を (i+j) の偶奇で逆回転にした斜め副格子モード(test/sublattice)
       "gyre_mixed",       & ! 副格子例題: 滑らかな渦(振幅 1)に副格子モード(振幅 0.5)を重ねる(背景流下の線形減衰率)
+      "vortex_cw",        & ! 二次流例題: 領域の中心のまわりを一様な速さ 0.5 m/s で回る流れ(北を上に描いて時計回り。
+                            !   浮遊砂の二次流の輸送の検証。test/secsusp)
+      "vortex_ccw",       & ! 二次流例題: 同じ流れの逆回り(北を上に描いて反時計回り。test/secsusp の鏡像の構成)
       "template"          ] ! 新規ルーチンの雛形(空)
 
 contains
@@ -150,6 +153,10 @@ function resolve(name) result(fp)
       fp => initial_gyre_alternating
     case ("gyre_mixed")
       fp => initial_gyre_mixed
+    case ("vortex_cw")
+      fp => initial_vortex_cw
+    case ("vortex_ccw")
+      fp => initial_vortex_ccw
     case ("template")
       fp => initial_template
     case default
@@ -546,6 +553,54 @@ subroutine gyre(p, g, s, a_smooth, a_alt)
       if (s%h(i,j) > 0.0) then
         s%u(i,j) =  sg * aa * (pi / ly) * sin(pi * xx / lx) * cos(pi * yy / ly)
         s%v(i,j) = -sg * aa * (pi / lx) * cos(pi * xx / lx) * sin(pi * yy / ly)
+      else
+        s%u(i,j) = 0.0
+        s%v(i,j) = 0.0
+      end if
+    end do
+  end do
+end subroutine
+
+!----------------------------------------------------------------------
+! 二次流例題(test/secsusp): 領域の中心のまわりを一様な速さ U0 = 0.5 m/s で回る円形の流れ
+!   u = sg U0 (−y′, x′)/R(x′・y′ は領域の中心からの距離。y′ は j の増える向き = 南。R = √(x′² + y′²))。
+!   sg = +1(vortex_cw)は北を上に描いて時計回り(北の端で東向き)、sg = −1(vortex_ccw)はその逆で、
+!   領域の東西の鏡像になる。水深は先に水深ファイル(遠心力と釣り合う水面。test/secsusp の
+!   make_init.py)で与え、水のないセルの流速は 0
+!----------------------------------------------------------------------
+subroutine initial_vortex_cw(p, g, s)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(inout) :: s
+  call vortex(p, g, s, 1.0)
+end subroutine
+
+subroutine initial_vortex_ccw(p, g, s)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(inout) :: s
+  call vortex(p, g, s, -1.0)
+end subroutine
+
+subroutine vortex(p, g, s, sg)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(inout) :: s
+  real, intent(in) :: sg
+  integer :: i, j
+  real, parameter :: u0 = 0.5
+  real :: xc, yc, xx, yy, rr
+  if (p%initialized) continue  ! 引数未使用の警告を抑制
+  xc = g%nx * g%dx / 2
+  yc = g%ny * g%dy / 2
+  do j = lbound(s%h, 2), ubound(s%h, 2)
+    yy = (j - 0.5) * g%dy - yc
+    do i = lbound(s%h, 1), ubound(s%h, 1)
+      xx = (i - 0.5) * g%dx - xc
+      rr = sqrt(xx**2 + yy**2)
+      if (s%h(i,j) > 0.0 .and. rr > 0.0) then
+        s%u(i,j) = -sg * u0 * yy / rr
+        s%v(i,j) = sg * u0 * xx / rr
       else
         s%u(i,j) = 0.0
         s%v(i,j) = 0.0

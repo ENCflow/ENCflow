@@ -4,7 +4,7 @@ Python 標準ライブラリのみ。
 
   python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [cicases] [lengths]
                                      [usecases] [emphasis] [testfigs] [math] [dates] [deps] [omp] [pagetoc] [anchors]
-                                     (省略時はすべて)
+                                     [tables] [footnotes] [ascii] [console] (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -58,7 +58,8 @@ lengths: 検証ケースの一覧(test/README.md)と例題の一覧(examples/REA
   末尾に添えた開発記録の §の括弧(「(§110・§114)」など)は数えない。上限は日本語が目安の上端、英語版はその約 4 倍。
   他モデルとの比較(docs/comparison.md と英語版)の 2 つの表(提供形態・プロセスカバレッジ。見出しの行で見分ける)は、
   列ごとの見える字数(リンクは表示の文字だけ)が上限 COMPARISON_LIMITS 以下で、各行のセルの数が見出しと同じであること
-  (セルには要点だけを書き、細部は表の下の注・ユーザーガイドの章・§3 に置く規約。developer.md §35.18)。英語版は約 3 倍。
+  (セルには要点だけを書き、細部は末尾の出典と補足・ユーザーガイドの章・§3 に置く規約。developer.md §35.18・§193.2)。
+  英語版は約 3 倍。
 usecases: 用途集(docs/users_guide/usecases.md と英語版)と、ユーザーガイド第I部の「やりたいことから引く」の表
   (docs/users_guide.md と英語版)の書き方を調べる(用途集は、分野ごとの索引の表と、表の下の要点の項目で書く規約。
   developer.md §35.12・§35.13)。
@@ -94,10 +95,13 @@ math: 利用者向けの Markdown(内部の作業記録 docs/developer/・docs/h
   コメントの中は数式として読まない。
   1. `$$ … $$` と素の `$ … $` を使わない(ブロックは ```math のフェンス、インラインは $`…`$。ドル記号そのものは \\$)
   2. インラインの $`…`$ は 1 行に収め、`$ で閉じる
-  3. ```math のフェンスを字下げしない(箇条の項目の中では数式にならない。説明は太字の見出しの段落で書く。
+  3. ```math のフェンスを字下げしない(箇条の項目の中では数式にならない。式を置く項目は太字の見出しの段落に書く。
      developer.md §35.20)
   4. 数式の中で \\operatorname を使わない(GitHub が許可しないマクロで、式全体が描画されない。\\mathrm を使う)
   5. 表の行のインライン数式の中で | を使わない(セルの区切りになる。\\lvert・\\rvert、ノルムは \\Vert を使う)
+  6. 見出し(# で始める行)にインラインの数式 $`…`$ を書かない(見出しの id を、GitHub は数式の文字を残して作り、
+     VS Code は数式を落として作るので、見出しへのリンクがどちらかで切れる。記号は θ のような文字か言葉で書き、
+     式は本文に置く)
 dates: ユーザーガイド(目次 docs/users_guide.md と docs/users_guide/*.md。英語版も)の本文に日付(YYYY-MM-DD)を書かない
   (本文は今の版の挙動を現在形で書き、結果を変えた変更は日付とともに、章ごとの「結果が変わった変更(以前の版と比べるとき)」
   の表に置く規約。developer.md §35.36)。調べないのは、見出しに「結果が変わった変更」・"Changes that altered results" を
@@ -132,9 +136,9 @@ omp: OpenMP の parallel 構文(src/・utils/・bmi/ の *.f90 の `!$omp parall
   配列の要素への書き込みの重なりと、派生型の変数を出力引数に渡して書く形は、この検査では見つからない。
 pagetoc: ユーザーガイドの章・解説のページ(docs/users_guide/*.md と英語版。目次 users_guide.md を除く)、docs 直下の文書
   (docs/*.md と docs/en/*.md。目次のページと内部の作業記録 PAGETOC_NOT・MATH_INTERNAL を除く)と、例題・
-  検証ケース・チュートリアルのケースの中のページ(examples/<ケース>/・test/<ケース>/・tutorials/<ケース>/ の *.md と en/ の
-  英語版。一覧のページを除く)のページ内の目次を調べる(各ページの最初に、## の見出しへのリンクを並べる規約。developer.md
-  §174)。
+  検証ケース・チュートリアルのケースの中のページ(examples/・test/・tutorials/ の下のフォルダーにある *.md。en/ の英語版と、
+  examples/benchmark/<ケース>/ のような深いフォルダーのページも含み、直下の一覧のページを除く)のページ内の目次を調べる
+  (各ページの最初に、## の見出しへのリンクを並べる規約。developer.md §174)。
   目次に載せるのは ## の見出しのうち PAGETOC_SKIP(参考文献・References)以外で、それが PAGETOC_MIN 個以上ある
   ページを調べる。
   1. 最初の ## の見出しより前に、PAGETOC_LABEL の行(「**目次**」、英語版は「**Contents**」)が 1 つだけある
@@ -147,6 +151,48 @@ anchors: 利用者向けの Markdown(math と同じ範囲。内部の作業記�
   1. リンク先のファイルがある(リポジトリの中)
   2. リンク先が Markdown なら、#… がそのファイルの見出しの id(GitHub と同じ形。同じ id の 2 つ目からは -1・-2 …)か
      `<a id="…">`・`<a name="…">` の名前(%xx は戻して比べる)。見出しは # で始める形(ATX)だけを読む
+tables: リポジトリの Markdown(emphasis と同じ範囲。内部の作業記録も含む)の表の書き方を調べる(developer.md §178)。
+  GitHub(GFM)は、行の先頭と末尾の | を 1 つずつ外し、\\ の付かない | でセルを分ける。分けるのはインラインの解釈より
+  前なので、コードスパン・数式の中の | でも分かれる(セルの中の | は \\| と書く。数式では \\lvert・\\rvert)。表は空行
+  (かほかのブロックの始まり)まで続き、空行なしで続けた文の行は表の行に取り込まれる。区切り行(|---|)の直前の | を
+  含む行を見出しの行、続く | を含む行を本文の行として読む(箇条・引用の中の表は字下げと > を外して読む)。コード
+  ブロックの中は読まない。
+  1. 見出しの行のセルの数が区切り行と同じ(違うと表にならず、行がそのまま文として表示される)
+  2. 本文の行のセルの数が区切り行と同じ(多いセルは表示されない。少ない行は空のセルで埋まるが、書き漏れで列がずれる)
+  3. 表の後に空行(引用の中では > だけの行)を置く(| を含まない行が表の直後に来たら誤り。箇条・見出しなどの始まる
+     行では表は終わるが、規則を単純にするため同じく空行を求める)。ファイルの終わりで終わる表はよい
+footnotes: リポジトリの Markdown(emphasis と同じ範囲。内部の作業記録も含む)で、脚注の参照 `[^key]` の直後に空白なしで
+  `(` が続く箇所を探す。`[^key](…)` はインラインのリンクの形なので、括弧の中に空白がないとリンクになって脚注が消える
+  (空白があればリンクにならないが、括弧の中を書き換えると壊れる)。脚注は括弧書きの後ろに置くか、括弧書きを文の別の
+  場所へ移す(developer.md §34.2・§34.22)。コードブロック・コードスパン・HTML のコメントの中と、\\[ で始まるものは
+  調べない。
+ascii: リポジトリの Fortran のソース(git の管理下の *.f90・*.F90。git がなければ --root 以下)で、コメントの外に
+  ASCII 以外の文字を書かない(実行時メッセージは英語 1 行・ASCII だけ。developer.md §4.1。テストのプログラムの表示も
+  英語。§34.2。日本語はコメントにだけ書く。developer.md §4.6)。行ごとに最初の 1 文字を報告する。
+  1. 文字定数(メッセージ・書式・ファイル名・出力の見出し)の中に ASCII 以外の文字がない
+  2. 文字定数とコメントの外(文)に ASCII 以外の文字がない(コンパイラも誤りにする。検査の読み違いの検出も兼ねる)
+  文字定数の中の ! はコメントの始まりとして読まず、'' と "" は引用符そのものとして読む。文字定数の中で行末の & で
+  続けた行は、次のコメントでない行の先頭の &(なければ行頭)の後から文字定数が続く。!$ で始まる行(OpenMP の指示と
+  条件付きコンパイルの行)は !$ の後を文として読む。
+console: リポジトリのシェル・Python のスクリプト(git の管理下の *.sh・*.py。git がなければ --root 以下)が端末に出す文に
+  日本語(仮名・漢字・CJK の句読点・全角形)を書かない(テスト・実行スクリプトの表示は英語。developer.md §34.2。°・Δ・
+  m³・±・× などの記号はよい。コメントと docstring は日本語でよい。developer.md §4.7)。行ごとに最初の 1 文字を報告する。
+  docstring を使い方の表示に使うもの(print(__doc__)・argparse の description=__doc__ など)は表示として読む。
+  1. Python: 端末に出す呼び出し(print(file= にファイルを渡すものを除く)・input・exit・quit・SystemExit・pprint・
+     sys.exit・sys.stdout.write・sys.stderr.write・warnings.warn・<名前>.error(argparse の parser.error)、argparse の
+     help・description・epilog・usage・title、raise の式・assert のメッセージ)の引数の中の文字定数(比較と添字の中を
+     除く)と、そこへ届く文字定数。変数への代入・関数の引数(関数の中で表示するなら、すべての呼び出し側の引数)と
+     戻り値・リストや辞書への追加(append・extend・d[k] = v など)・for の変数・添字の道筋(NAMES[k][1] なら組の
+     2 番目だけ)・dict.get・文字列のメソッド(format・join など)をたどる(10 段まで。名前だけの呼び出しは関数に、
+     属性の呼び出しはメソッドに結びつける)。図の文字(タイトル・軸・凡例。日英の組)とファイルに書く文は読まない。
+  2. シェル: コメントの外の日本語(echo・printf の文、関数・コマンドへの引数など)。標準出力をファイルへ向ける
+     コマンド(> と >>。/dev/stdout などを除く。パイプの後のコマンドがファイルへ向けるものも。間に tee を挟むものは
+     表示)・sed -i・perl -i は読まない。行末の \\ で続けた行は 1 つのコマンドとして読み、case のラベル(x))・先頭の
+     予約語・代入は飛ばす。ヒアドキュメントは、ファイルへ向けない cat <<EOF の本文を表示として、python3 - <<EOF の
+     本文を 1. の規則で読む。
+  呼び出し側が標準出力をファイルへ向けるデータ(パラメータファイルを書き出す生成スクリプトの print)は、その print(・
+  sys.stdout.write( の始まる行、またはシェルのコマンドの行に `# stdout=file` と書いて外す(利用者へのメッセージには
+  使わない)。
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -211,7 +257,7 @@ WORKFLOW_CD = re.compile(r"\bcd\s+[\"']?test/([\w.-]+)")   # ワークフロー�
 PY_REF = re.compile(r"[\w./-]*\.py\b")
 PY_INLINE = re.compile(r"""\bpython3?\s+-c\s+(?:"([^"]*)"|'([^']*)')""")
 HEREDOC = re.compile(r"(?<!<)<<(-?)(?!<)\s*(['\"]?)([A-Za-z_]\w*)\2")
-PY_HEREDOC_CMD = re.compile(r"\bpython3?\s+-\s*(?:\|\||&&|;|$|<<)")
+PY_HEREDOC_CMD = re.compile(r"\bpython3?\s+-\s*(?:\|\||&&|;|$|<<|\s)")
 IMPORT_ERRORS = {"ImportError", "ModuleNotFoundError", "Exception", "BaseException"}
 # 一覧の表の「内容」の列の字数の上限(末尾の §の括弧を除く。developer.md §35.7)
 INDEX_LIMITS = {"test/README.md": 80, "test/README.en.md": 300,
@@ -245,6 +291,12 @@ UC_ANCHOR_LINK = re.compile(r"\]\(#(uc-[a-z0-9-]+)\)")
 GUIDE_UC_NAME = re.compile(r"^\[([^\]]+)\]\(users_guide/usecases\.md#(uc-[a-z0-9-]+)\)$")
 MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]*)\)")
 TABLE_RULE = re.compile(r"\|(?:\s*:?-+:?\s*\|)+")
+# 表の行の読み方(GFM。developer.md §178): 字下げと引用の >(箇条・引用の中の表)、区切り行のセル、セルを分ける |
+TABLE_LEAD = re.compile(r"^[ \t]*(?:>[ \t]?)*[ \t]*")
+TABLE_DELIM_CELL = re.compile(r":?-+:?")
+CELL_PIPE = re.compile(r"(?<!\\)\|")
+TABLE_PIPE_HINT = ("A | not preceded by \\ splits a cell, also inside a code span or a formula: write \\| "
+                   "(\\lvert … \\rvert in a formula) or reword (developer.md §178)")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 STAR_RULE = re.compile(r"^ {0,3}\*(?: *\*){2,} *$")            # *** だけの区切り線
 STAR_RUN = re.compile(r"\*{2,}")
@@ -259,10 +311,12 @@ GUIDE_DATE = re.compile(r"\b(?:19|20)\d\d-\d\d-\d\d\b")
 GUIDE_DATE_TABLE = re.compile(r"結果が変わった変更|Changes that altered results")
 ATX_HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]|$)")
 FOOTNOTE_DEF = re.compile(r"^ {0,3}\[\^[^\]]+\]:")
+FOOTNOTE_PAREN = re.compile(r"(?<!\\)\[\^[^\]\s]+\]\(")         # 脚注の参照の直後の ( (§34.22)
 # ページ内の目次と見出しへのリンク(developer.md §174)
 # 目次を置くページ: ユーザーガイドの章・解説と docs 直下の文書(PAGETOC_NOT と MATH_INTERNAL を除く)と、例題・検証ケース・
-# チュートリアルのケースの中のページ(一覧のページ examples/README.md・tutorials/en/README.md などを除く)
-PAGETOC_PAGE = re.compile(r"^(?:docs/(?:en/)?(?:users_guide/)?[^/]+|(?:examples|test|tutorials)/(?!en/)[^/]+/(?:en/)?[^/]+)\.md$")
+# チュートリアルのケースの中のページ(examples/benchmark/<ケース>/ のような深いフォルダーを含む。直下の一覧のページ
+# examples/README.md・tutorials/en/README.md などを除く)
+PAGETOC_PAGE = re.compile(r"^(?:docs/(?:en/)?(?:users_guide/)?[^/]+|(?:examples|test|tutorials)/(?!en/)[^/]+/(?:[^/]+/)*[^/]+)\.md$")
 # docs 直下で目次を置かない文書: 目次のページ(ユーザーガイド・開発記録・引き継ぎの目次)と、内部の作業記録
 # (handoff_gwflow_tani・csdms_registration。計画 *_plan と設計 *_design は MATH_INTERNAL で除く)
 PAGETOC_NOT = re.compile(r"^docs/(?:en/)?(?:users_guide|developer|handoff|handoff_gwflow_tani|csdms_registration)\.md$")
@@ -271,6 +325,7 @@ PAGETOC_SKIP = {"参考文献", "References"}        # 目次に載せない ## 
 PAGETOC_MIN = 2                                  # 目次を置くページ: 目次に載せる ## の見出しがこの数以上
 HEADING_NUMBER = re.compile(r"^(\d+)\.\s+(.*)$")
 ATX_TEXT = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
+HEADING_MATH = re.compile(r"(?<!\\)\$`")       # インライン数式 $`…`$ の始まり(\$ の後は数えない。コードスパンは伏せて読む)
 HTML_ANCHOR = re.compile(r'<a\s+(?:id|name)="([^"]+)"')
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 CODE_SPAN = re.compile(r"(`+)(.+?)\1")
@@ -841,7 +896,14 @@ def visible(cell: str) -> str:
 
 
 def table_cells(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip("|").split("|")]
+    """表の行のセル(GFM の読み方: 字下げと引用の > を外し、先頭と末尾の | を 1 つずつ外して、\\ の付かない | で分ける。
+    コードスパン・数式の中の | でも分ける。\\| はセルの中の |)"""
+    s = TABLE_LEAD.sub("", line).strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|") and not s.endswith("\\|"):
+        s = s[:-1]
+    return [c.strip() for c in CELL_PIPE.split(s)]
 
 
 def link_paths(cell: str, base: str) -> list[str]:
@@ -1301,7 +1363,8 @@ def _inline_math(masked: str, i: int):
 
 
 def math_issues(source: str) -> list[tuple[int, str, str]]:
-    """数式の書き方の誤り(developer.md §34.2)→ [(行番号, 種類, 説明)]。種類は list(字下げした ```math)とそのほか"""
+    """数式の書き方の誤り(developer.md §34.2)→ [(行番号, 種類, 説明)]。種類は list(字下げした ```math)・heading
+    (見出しの中の数式)とそのほか"""
     out = []
 
     def scan(first: int, lines: list[str]):
@@ -1367,6 +1430,10 @@ def math_issues(source: str) -> list[tuple[int, str, str]]:
             continue
         if not para:
             first = no
+        if ATX_HEADING.match(line) and HEADING_MATH.search(mask_inline(line)):
+            out.append((no, "heading", "a formula $`…`$ in a heading (GitHub keeps it in the heading's id and VS Code "
+                                       "drops it, so a link to the heading works in only one of them); write the "
+                                       "symbol as a letter (θ) or in words, and the formula in the body"))
         para.append(line)
     if para:
         scan(first, para)
@@ -1601,6 +1668,85 @@ def check_anchors(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+def table_delimiter(line: str) -> int:
+    """GFM の表の区切り行(|---|:--:| の形で、| を含む)ならセルの数、そうでなければ 0"""
+    if "|" not in line:
+        return 0
+    cells = table_cells(line)
+    return len(cells) if all(TABLE_DELIM_CELL.fullmatch(c) for c in cells) else 0
+
+
+def table_issues(source: str) -> tuple[int, list[tuple[int, int, int, str]]]:
+    """GFM の表の書き方の誤り(developer.md §178)→ (表の数, [(行番号, セルの数, 区切り行のセルの数, 種類)])。種類は
+    header(見出しの行のセルの数が区切り行と違う)、row(本文の行のセルの数が違う)、after(表の直後に空行がない。セルの数は 0)。
+    区切り行の直前の | を含む行を見出しの行、区切り行に続く \\ の付かない | を含む行を本文の行として読み(字下げと引用の >
+    は外す)、空行(引用の中では > だけの行)かファイルの終わりで表を終える。| を含まない行が来たら、空行なしで続けた行と
+    する。コードブロックの中は読まない"""
+    out, tables = [], 0
+    lines = source.split("\n")
+    fence, i = None, 0          # fence: 開いているコードブロックの区切り(``` など)
+    while i < len(lines):
+        body = TABLE_LEAD.sub("", lines[i])
+        m = ANY_FENCE.match(body)
+        if fence:
+            if m and m.group(2)[0] == fence[0] and len(m.group(2)) >= len(fence) and not m.group(3).strip():
+                fence = None
+            i += 1
+            continue
+        if m and not (m.group(2)[0] == "`" and "`" in m.group(3)):
+            fence = m.group(2)
+            i += 1
+            continue
+        n = table_delimiter(lines[i + 1]) if "|" in body and i + 1 < len(lines) else 0
+        if not n:
+            i += 1
+            continue
+        tables += 1
+        k = len(table_cells(lines[i]))
+        if k != n:
+            out.append((i + 1, k, n, "header"))
+        i += 2
+        while i < len(lines):
+            body = TABLE_LEAD.sub("", lines[i]).strip()
+            if not body:
+                break
+            if not CELL_PIPE.search(body):
+                out.append((i + 1, 0, n, "after"))
+                break
+            k = len(table_cells(lines[i]))
+            if k != n:
+                out.append((i + 1, k, n, "row"))
+            i += 1
+    return tables, out
+
+
+def check_tables(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    files = md_files(root)
+    tables = 0
+    for rel in files:
+        path = root / rel
+        if not path.is_file():
+            continue
+        count, issues = table_issues(text(path))
+        tables += count
+        for no, k, n, kind in issues:
+            if kind == "header":
+                errors.append(f"{rel}:{no}: the header row of the table has {k} cells but the delimiter row under it "
+                              f"has {n}, so the table is not rendered. {TABLE_PIPE_HINT}")
+            elif kind == "after":
+                errors.append(f"{rel}:{no}: no blank line between the table and this line; GitHub takes a text line "
+                              f"here into the table as a row. Put a blank line after every table (developer.md §178)")
+            elif k > n:
+                errors.append(f"{rel}:{no}: the table row has {k} cells but the delimiter row has {n}; the cells "
+                              f"beyond it are not shown. {TABLE_PIPE_HINT}")
+            else:
+                errors.append(f"{rel}:{no}: the table row has {k} cells but the delimiter row has {n}; write every "
+                              f"cell (an empty one as | |) (developer.md §178)")
+    notes.append(f"info: {tables} table(s) in {len(files)} Markdown file(s) checked")
+    return errors, notes
+
+
 SRC_DIR = "src"
 SRC_MAKEFILE = "src/Makefile"
 PAR_MODULE, PAR_TOKEN = "m_parallel", "$(PAR_OBJ)"     # 並列層: モジュール名と、依存行での書き方(MODE で実装が替わる)
@@ -1609,6 +1755,35 @@ F_SUBMODULE = re.compile(r"^\s*submodule\s*\(\s*(\w+)\s*(?::\s*(\w+)\s*)?\)\s*(\
 F_USE = re.compile(r"^\s*use(?:\s*,\s*(non_intrinsic|intrinsic)\s*::\s*|\s*::\s*|\s+)(\w+)\s*(?:,|$)", re.I)
 MAKE_RULE = re.compile(r"^(\S+)\s*:(?!=)\s*(.*)$")
 MAKE_OBJECT = re.compile(r"^(\w+)\.o$")
+
+
+def footnote_paren_issues(source: str) -> list[tuple[int, str]]:
+    """脚注の参照の直後に空白なしで ( が続く箇所 → [(参照の位置, 参照)]。
+    コードブロック・コードスパン・HTML のコメントの中は除く"""
+    out = []
+    for start, block in md_blocks(source):
+        masked = mask_inline(block)
+        for m in FOOTNOTE_PAREN.finditer(masked):
+            out.append((start + m.start(), block[m.start():m.end() - 1]))
+    return out
+
+
+def check_footnotes(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    files = md_files(root)
+    for rel in files:
+        path = root / rel
+        if not path.is_file():
+            continue
+        source = text(path)
+        for pos, ref in footnote_paren_issues(source):
+            no = source.count("\n", 0, pos) + 1
+            errors.append(f"{rel}:{no}: the footnote {ref} is followed by '(' with no space; {ref}(…) is the form "
+                          f"of an inline link, which drops the footnote when the parentheses hold no space. Put the "
+                          f"footnote after the parenthetical, or move the parenthetical elsewhere in the sentence "
+                          f"(developer.md §34.2, §34.22)")
+    notes.append(f"info: {len(files)} Markdown file(s) checked")
+    return errors, notes
 
 
 def fortran_code(line: str) -> str:
@@ -2313,23 +2488,805 @@ def check_omp(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+FORTRAN_GLOBS = ("*.f90", "*.F90")   # リポジトリの Fortran はすべて自由形式
+
+
+def fortran_files(root: Path) -> list[str]:
+    """リポジトリの Fortran のソースの相対パス(git の管理下の FORTRAN_GLOBS。git がなければ root 以下)"""
+    try:
+        out = subprocess.run(["git", "ls-files", "-z", "--", *FORTRAN_GLOBS], cwd=root, capture_output=True,
+                             check=True).stdout
+        files = [f for f in out.decode("utf-8").split("\0") if f]
+        if files:
+            return sorted(files)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return sorted({p.relative_to(root).as_posix() for g in FORTRAN_GLOBS for p in root.rglob(g)
+                   if ".git" not in p.parts})
+
+
+def fortran_nonascii(source: str) -> list[tuple[int, str, bool]]:
+    """自由形式の Fortran のソースで、コメントの外にある ASCII 以外の文字 → [(行番号, 最初の文字, 文字定数の中か)]
+    (1 行に 1 つ)。文字定数の中の ! はコメントの始まりでない。'' と ""(引用符そのもの)は、閉じてすぐ開くのと同じに
+    読める(文字定数の中か外かは変わらない)。文字定数の中で行末の & で継続した行は、次のコメントでない行の先頭の &
+    (なければ行頭)の後から文字定数が続く。!$ で始まる行(OpenMP の指示・条件付きコンパイル)は !$ の後を文として読む"""
+    found: list[tuple[int, str, bool]] = []
+    quote = ""                                   # 開いている文字定数の引用符(行をまたいで続くときも)
+    for no, line in enumerate(source.split("\n"), 1):
+        body = line.rstrip()
+        stripped = body.lstrip()
+        start = len(body) - len(stripped)
+        if quote:
+            if not stripped or stripped.startswith("!"):
+                continue                         # 継続の間のコメント行
+            if stripped.startswith("&"):
+                start += 1
+            else:
+                start = 0
+        elif stripped.startswith("!$"):
+            start += 2
+        hit = False
+        for i in range(start, len(body)):
+            ch = body[i]
+            if quote:
+                if ch == quote:
+                    quote = ""
+                elif ch == "&" and i == len(body) - 1:
+                    break                        # 文字定数の継続(quote は開いたまま次の行へ)
+            elif ch in "'\"":
+                quote = ch
+            elif ch == "!":
+                break
+            if ord(ch) > 127 and not hit:
+                found.append((no, ch, bool(quote)))
+                hit = True
+        else:
+            quote = ""                           # 行末で閉じない文字定数(継続の & がない)はその行で終える
+    return found
+
+
+def check_ascii(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    files = fortran_files(root)
+    if not files:
+        return ["no Fortran source (*.f90) found"], notes
+    for rel in files:
+        try:
+            source = text(root / rel)
+        except UnicodeDecodeError:
+            errors.append(f"{rel}: not UTF-8 text")
+            continue
+        for no, ch, in_string in fortran_nonascii(source):
+            where = "in a character constant" if in_string else "outside comments and character constants"
+            errors.append(f"{rel}:{no}: non-ASCII character {ch!r} (U+{ord(ch):04X}) {where}; run-time messages "
+                          f"and other strings are ASCII only, and only comments may be written in Japanese "
+                          f"(developer.md §4.1)")
+    notes.append(f"info: {len(files)} Fortran source file(s) checked")
+    return errors, notes
+
+
+SCRIPT_GLOBS = ("*.py", "*.sh")
+JAPANESE_RANGES = ((0x3000, 0x303F), (0x3040, 0x309F), (0x30A0, 0x30FF), (0x3190, 0x319F), (0x31F0, 0x31FF),
+                   (0x3200, 0x32FF), (0x3300, 0x33FF), (0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF),
+                   (0xFF00, 0xFFEF), (0x20000, 0x2FFFF))   # CJK の句読点・仮名・漢字・全角形
+STDOUT_FILE = "# stdout=file"          # 呼び出し側が標準出力をファイルへ向ける print・コマンドの印
+PY_DISPLAY_FUNCS = {"print", "input", "exit", "quit", "SystemExit", "pprint"}
+PY_DISPLAY_ATTRS = {("sys", "exit"), ("stdout", "write"), ("stderr", "write"), ("warnings", "warn")}
+PY_ARGPARSE_FUNCS = {"ArgumentParser", "add_argument", "add_parser", "add_argument_group",
+                     "add_mutually_exclusive_group", "add_subparsers"}
+PY_ARGPARSE_KEYS = {"help", "description", "epilog", "usage", "title"}
+PY_STR_METHODS = {"format", "join", "upper", "lower", "strip", "rstrip", "lstrip", "ljust", "rjust", "center",
+                  "replace", "title", "capitalize", "zfill", "expandtabs", "format_map", "casefold", "swapcase",
+                  "split", "rsplit", "splitlines", "partition", "rpartition"}
+PY_STR_FUNCS = {"str", "repr", "format", "sorted", "list", "tuple", "reversed", "set", "min", "max", "next"}
+PY_SCOPES = (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)
+PY_FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+CONSOLE_DEPTH = 10                     # 表示の引数から文字定数までたどる段数の上限
+ANY_ITEM = None                        # 添字の道筋の 1 段: 容器のどれかの要素(要素・辞書の値)
+SH_REDIRECT = re.compile(r"""(?:^|[\s;])(?:1|&)?>>?\s*(?!&)([^\s;&|]+)""")
+SH_STD_TARGETS = {"/dev/stdout", "/dev/stderr", "/dev/tty"}
+SH_GROUP_WORDS = {"{", "}", "(", ")", "then", "do", "else", "elif", "if", "while", "until", "!", "time", "fi", "done"}
+
+
+def japanese_char(s: str):
+    """s の最初の日本語の文字(仮名・漢字・CJK の句読点・全角形)。なければ None"""
+    for ch in s:
+        o = ord(ch)
+        if o > 0x2FFF and any(a <= o <= b for a, b in JAPANESE_RANGES):
+            return ch
+    return None
+
+
+def py_display_args(call: ast.Call):
+    """端末に出す呼び出しなら (呼び出しの名前, 表示に届く引数の式の並び)。ほかの呼び出しは None"""
+    f = call.func
+    if isinstance(f, ast.Name):
+        if f.id in PY_ARGPARSE_FUNCS:
+            return f.id, [k.value for k in call.keywords if k.arg in PY_ARGPARSE_KEYS]
+        if f.id not in PY_DISPLAY_FUNCS:
+            return None
+        if f.id == "print":
+            for k in call.keywords:
+                if k.arg == "file" and not (isinstance(k.value, ast.Attribute) and k.value.attr in ("stdout", "stderr")):
+                    return None          # print(..., file=f) はファイルに書く
+            return f.id, list(call.args) + [k.value for k in call.keywords if k.arg in ("sep", "end", None)]
+        return f.id, list(call.args) + [k.value for k in call.keywords]
+    if isinstance(f, ast.Attribute):
+        b = f.value
+        base = b.id if isinstance(b, ast.Name) else b.attr if isinstance(b, ast.Attribute) else ""
+        if (base, f.attr) in PY_DISPLAY_ATTRS or (f.attr == "error" and isinstance(b, ast.Name)):
+            return base + "." + f.attr, list(call.args) + [k.value for k in call.keywords]
+        if f.attr in PY_ARGPARSE_FUNCS:
+            return f.attr, [k.value for k in call.keywords if k.arg in PY_ARGPARSE_KEYS]
+    return None
+
+
+def py_int_index(node: ast.AST):
+    """添字 x[k] の k が整数の定数(-k も)なら k。ほかは None"""
+    if isinstance(node, ast.Constant) and type(node.value) is int:
+        return node.value
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub) and isinstance(node.operand, ast.Constant) \
+            and type(node.operand.value) is int:
+        return -node.operand.value
+    return None
+
+
+class PyProgram:
+    """1 本の Python のソースの、スコープごとに束縛される名前(表示する文の出どころをたどるため)"""
+
+    def __init__(self, source: str):
+        self.tree = ast.parse(source)
+        self.parent, self.scope, nodes = {}, {}, []
+        stack = [(self.tree, None, self.tree)]
+        while stack:                     # 1 回の走査で、各節の親と囲むスコープを記録する
+            node, parent, scope = stack.pop()
+            nodes.append(node)
+            self.parent[node] = parent
+            self.scope[node] = scope
+            inner = node if isinstance(node, PY_SCOPES) else scope
+            for child in ast.iter_child_nodes(node):
+                stack.append((child, node, inner))
+        self.nodes = nodes
+        self.binds = {}       # (id(スコープ), 名前) → [(種類, (式, 展開の道筋))]
+        self.funcs = {}       # 名前 → [関数・lambda]
+        self.calls = {}       # 呼ぶ名前 → [Call]
+        self.defined = {}     # id(スコープ) → そこで束縛される名前
+        muts = []
+        for node in nodes:
+            if isinstance(node, ast.Call):
+                f = node.func
+                name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
+                if name:
+                    self.calls.setdefault(name, []).append(node)
+                if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and node.args:
+                    muts.append(node)
+            self.collect(node)
+        for node in muts:        # x.append(v): v は x の要素(関数の中から大域の x に足すものも)
+            f = node.func
+            scope = self.scope_where(self.scope_of(node), f.value.id)
+            if f.attr in ("append", "add"):
+                self.bind(scope, f.value.id, "item", (node.args[0], ()))
+            elif f.attr == "insert" and len(node.args) > 1:
+                self.bind(scope, f.value.id, "item", (node.args[1], ()))
+            elif f.attr in ("extend", "update"):
+                self.bind(scope, f.value.id, "items", (node.args[0], ()))
+
+    def is_method(self, fn) -> bool:
+        return not isinstance(fn, ast.Lambda) and isinstance(self.parent.get(fn), ast.ClassDef)
+
+    def matches(self, call: ast.Call, fn) -> bool:
+        """名前だけの呼び出しは関数を、属性での呼び出し(obj.f)はメソッドを呼ぶ"""
+        return isinstance(call.func, ast.Attribute) == self.is_method(fn)
+
+    def scope_of(self, node):
+        return self.scope.get(node) or self.tree
+
+    def bind(self, scope, name: str, kind: str, payload) -> None:
+        self.binds.setdefault((id(scope), name), []).append((kind, payload))
+        self.defined.setdefault(id(scope), set()).add(name)
+
+    def bind_target(self, scope, target, kind: str, value, path=()) -> None:
+        if isinstance(target, ast.Starred):
+            target = target.value
+        if isinstance(target, ast.Name):
+            self.bind(scope, target.id, kind, (value, path))
+        elif isinstance(target, (ast.Tuple, ast.List)):
+            for k, t in enumerate(target.elts):
+                self.bind_target(scope, t, kind, value, path + (k,))
+        elif isinstance(target, ast.Subscript) and isinstance(target.value, ast.Name) and kind == "expr":
+            name = target.value.id                                   # d[k] = v: v は d の要素
+            self.bind(self.scope_where(scope, name), name, "item", (value, path))
+
+    def collect(self, node) -> None:
+        if isinstance(node, PY_FUNCS):
+            if not isinstance(node, ast.Lambda):
+                self.funcs.setdefault(node.name, []).append(node)
+            a = node.args
+            pos = list(getattr(a, "posonlyargs", [])) + list(a.args)
+            for k, arg in enumerate(pos):
+                self.bind(node, arg.arg, "param", (node, k, arg.arg))
+            for arg in a.kwonlyargs:
+                self.bind(node, arg.arg, "param", (node, None, arg.arg))
+            for arg, d in list(zip(pos[len(pos) - len(a.defaults):], a.defaults)) + \
+                    [(x, d) for x, d in zip(a.kwonlyargs, a.kw_defaults) if d is not None]:
+                self.bind(node, arg.arg, "default", (d, ()))
+            for arg in (a.vararg, a.kwarg):
+                if arg is not None:
+                    self.bind(node, arg.arg, "param", (node, None, None))
+            return
+        scope = self.scope_of(node)
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                self.bind_target(scope, t, "expr", node.value)
+                if isinstance(node.value, ast.Lambda) and isinstance(t, ast.Name):
+                    self.funcs.setdefault(t.id, []).append(node.value)
+        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)) and node.value is not None:
+            self.bind_target(scope, node.target, "expr", node.value)
+        elif isinstance(node, ast.NamedExpr):
+            self.bind_target(scope, node.target, "expr", node.value)
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+            self.bind_target(scope, node.target, "for", node.iter)
+
+    def scope_where(self, scope, name: str):
+        s = scope
+        while True:
+            if name in self.defined.get(id(s), ()) or s is self.tree:
+                return s
+            s = self.scope_of(s)
+            while isinstance(s, ast.ClassDef):
+                s = self.scope_of(s)
+
+    def lookup(self, scope, name: str):
+        s = scope
+        while True:
+            found = self.binds.get((id(s), name))
+            if found:
+                return s, found
+            if s is self.tree:
+                return None, []
+            s = self.scope_of(s)
+            while isinstance(s, ast.ClassDef):      # クラスの本体の名前はメソッドからは見えない
+                s = self.scope_of(s)
+
+
+def py_console_texts(source: str) -> list[tuple[int, str, str]]:
+    """端末に届きうる文字定数のうち日本語を含むもの → [(行番号, 最初の日本語の文字, 届く呼び出し 'print (line N)')]
+    (1 行に 1 つ)。表示の呼び出しの引数から、変数・関数の引数と戻り値・容器の要素・添字の道筋をたどる"""
+    P = PyProgram(source)
+    lines = source.split("\n")
+    body = P.tree.body
+    module_doc = body[0].value if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) \
+        and isinstance(body[0].value.value, str) else None       # 表示に使う __doc__(使い方の表示)はたどる
+    found = {}
+    seen = {}            # (式, 引数の束縛, 道筋, 方式) → 訪れた最小の段数
+    keep = []            # 作った節と束縛を保持して、id() が使い回されないようにする
+
+    def made(nodes):
+        keep.extend(nodes)
+        return nodes
+
+    def report(const, ctx):
+        ch = japanese_char(const.value)
+        if ch and const.lineno not in found:
+            found[const.lineno] = (ch, ctx)
+
+    def visit(expr, scope, env, ctx, depth, path=(), every=False):
+        """expr[道筋...] の文が端末に届く"""
+        key = (id(expr), id(env), path, every)
+        if depth > CONSOLE_DEPTH or seen.get(key, CONSOLE_DEPTH + 1) <= depth:
+            return
+        seen[key] = depth
+        if every:
+            for n in constants(expr):
+                report(n, ctx)
+        for kind, node, sub in parts(expr, path):
+            if kind == "str":
+                report(node, ctx)
+            elif kind == "name":
+                follow(node.id, P.scope_of(node) if node in P.parent else scope, env, ctx, depth + 1, sub)
+            elif kind == "call":
+                enter(node, P.scope_of(node) if node in P.parent else scope, env, ctx, depth + 1, sub)
+
+    def follow(name, scope, env, ctx, depth, path):
+        s, binds = P.lookup(scope, name)
+        if s is None:
+            return
+        if isinstance(s, PY_FUNCS) and (id(s), name) in env:
+            arg, cscope, cenv = env[(id(s), name)]
+            visit(arg, cscope, cenv, ctx, depth, path)
+            return
+        entered = isinstance(s, PY_FUNCS) and (id(s), None) in env
+        for kind, payload in binds:
+            if kind in ("expr", "default"):
+                expr, tpath = payload
+                for e in at_path(expr, tpath, s, depth):
+                    visit(e, s, env, ctx, depth, path)
+            elif kind == "item":            # 容器の要素: 道筋を 1 段進める
+                expr, tpath = payload
+                for e in at_path(expr, tpath, s, depth):
+                    visit(e, s, env, ctx, depth, path[1:])
+            elif kind == "items":
+                for e in elements(payload[0], s, env, depth, False):
+                    visit(e, s, env, ctx, depth, path[1:])
+            elif kind == "for":
+                it, tpath = payload
+                for e in elements(it, s, env, depth, False):
+                    for x in at_path(e, tpath, s, depth):
+                        visit(x, s, env, ctx, depth, path)
+            elif kind == "param" and not entered:
+                fn, k, pname = payload
+                for call, arg in call_sites(fn, k, pname):
+                    visit(arg, P.scope_of(call), {}, ctx, depth, path)
+
+    def call_sites(fn, k, pname):
+        """モジュールの中の fn の呼び出しのうち、その引数を渡すもの → (呼び出し, 引数の式)"""
+        names = [fn.name] if not isinstance(fn, ast.Lambda) else \
+            [n for n, fs in P.funcs.items() if any(f is fn for f in fs)]
+        for name in names:
+            for call in P.calls.get(name, []):
+                if not P.matches(call, fn):
+                    continue
+                f = call.func
+                shift = 1 if isinstance(f, ast.Attribute) and fn.args.args and \
+                    fn.args.args[0].arg in ("self", "cls") else 0
+                if k is not None and pname is not None:
+                    i = k - shift
+                    if 0 <= i < len(call.args) and not any(isinstance(a, ast.Starred) for a in call.args[:i + 1]):
+                        yield call, call.args[i]
+                for kw in call.keywords:
+                    if pname is not None and kw.arg == pname:
+                        yield call, kw.value
+                if pname is None:          # *args・**kwargs: すべての引数
+                    for a in list(call.args) + [kw.value for kw in call.keywords]:
+                        yield call, a
+
+    def enter(call, scope, env, ctx, depth, path):
+        """モジュールの関数を呼んだ値: この呼び出しで引数を束縛した、その関数の戻り値"""
+        f = call.func
+        name = f.id if isinstance(f, ast.Name) else f.attr
+        for fn in P.funcs.get(name, []):
+            if not P.matches(call, fn):
+                continue
+            pos = list(getattr(fn.args, "posonlyargs", [])) + list(fn.args.args)
+            shift = 1 if isinstance(f, ast.Attribute) and pos and pos[0].arg in ("self", "cls") else 0
+            env2 = {(id(fn), None): True}
+            keep.append(env2)
+            for i, a in enumerate(call.args):
+                if isinstance(a, ast.Starred):
+                    break
+                if i + shift < len(pos):
+                    env2[(id(fn), pos[i + shift].arg)] = (a, scope, env)
+            for kw in call.keywords:
+                if kw.arg:
+                    env2[(id(fn), kw.arg)] = (kw.value, scope, env)
+            if isinstance(fn, ast.Lambda):
+                visit(fn.body, fn, env2, ctx, depth, path)
+            else:
+                for r in ast.walk(fn):
+                    if isinstance(r, ast.Return) and r.value is not None and P.scope_of(r) is fn:
+                        visit(r.value, fn, env2, ctx, depth, path)
+
+    def at_path(expr, tpath, scope, depth):
+        """展開の代入の左辺の位置 tpath が受け取る expr の部分(組・リストの字面をたどる)"""
+        e = expr
+        for n, k in enumerate(tpath):
+            if isinstance(e, (ast.Tuple, ast.List)) and k < len(e.elts) \
+                    and not any(isinstance(x, ast.Starred) for x in e.elts):
+                e = e.elts[k]
+            elif isinstance(e, ast.Name) and depth < CONSOLE_DEPTH:
+                s, binds = P.lookup(scope, e.id)
+                out = []
+                for kind, payload in binds:
+                    if kind == "expr":
+                        out += at_path(payload[0], payload[1] + tuple(tpath[n:]), s, depth + 1)
+                return out
+            else:
+                return []      # どの部分か分からない: 推測せず何も取らない
+        return [e]
+
+    def elements(it, scope, env, depth, index):
+        """容器の要素: 反復で得るもの(index=False。辞書はキー)、または添字で得るもの(index=True。辞書は値)"""
+        if depth > CONSOLE_DEPTH:
+            return []
+        if isinstance(it, (ast.List, ast.Tuple, ast.Set)):
+            out = []
+            for x in it.elts:
+                out += elements(x.value, scope, env, depth + 1, False) if isinstance(x, ast.Starred) else [x]
+            return out
+        if isinstance(it, ast.Dict):
+            return [v for v in it.values] if index else [k for k in it.keys if k is not None]
+        if isinstance(it, (ast.ListComp, ast.GeneratorExp, ast.SetComp)):
+            return [it.elt]
+        if isinstance(it, ast.DictComp):
+            return [it.value] if index else [it.key]
+        if isinstance(it, ast.Subscript):
+            if isinstance(it.slice, ast.Slice):
+                return elements(it.value, scope, env, depth + 1, index)
+            return [x for v in elements(it.value, scope, env, depth + 1, True)
+                    for x in elements(v, scope, env, depth + 1, index)]
+        if isinstance(it, ast.BinOp) and isinstance(it.op, ast.Add):
+            return elements(it.left, scope, env, depth + 1, index) + elements(it.right, scope, env, depth + 1, index)
+        if isinstance(it, ast.Name):
+            s, binds = P.lookup(scope, it.id)
+            if s is None:
+                return []
+            if isinstance(s, PY_FUNCS) and (id(s), it.id) in env:
+                arg, cscope, cenv = env[(id(s), it.id)]
+                return elements(arg, cscope, cenv, depth + 1, index)
+            out = []
+            for kind, payload in binds:
+                if kind in ("expr", "default"):
+                    out += [x for e in at_path(payload[0], payload[1], s, depth + 1)
+                            for x in elements(e, s, env, depth + 1, index)]
+                elif kind == "item":
+                    out += at_path(payload[0], payload[1], s, depth + 1)
+                elif kind == "items":
+                    out += elements(payload[0], s, env, depth + 1, False)
+                elif kind == "param" and not (isinstance(s, PY_FUNCS) and (id(s), None) in env):
+                    fn, k, pname = payload
+                    for call, arg in call_sites(fn, k, pname):
+                        out += elements(arg, P.scope_of(call), {}, depth + 1, index)
+            return out
+        if isinstance(it, ast.Call):
+            f = it.func
+            if isinstance(f, ast.Name):
+                if f.id == "enumerate" and it.args:
+                    return made([ast.Tuple(elts=[ast.Constant(0), x], ctx=ast.Load())
+                                 for x in elements(it.args[0], scope, env, depth + 1, False)])
+                if f.id == "zip" and it.args:      # たどれない列(関数の戻り値など)は空の値で埋めて、ほかの列を残す
+                    cols = [elements(a, scope, env, depth + 1, False) for a in it.args]
+                    n = max(len(c) for c in cols)
+                    pad = made([ast.Constant(None)])[0]
+                    return made([ast.Tuple(elts=[c[i] if i < len(c) else pad for c in cols], ctx=ast.Load())
+                                 for i in range(n)])
+                if f.id in ("sorted", "reversed", "list", "tuple", "set", "iter") and it.args:
+                    return elements(it.args[0], scope, env, depth + 1, index)
+            if isinstance(f, ast.Attribute) and f.attr in ("items", "keys", "values"):
+                d = f.value
+                dicts = [d] if isinstance(d, ast.Dict) else []
+                if isinstance(d, ast.Name):
+                    s, binds = P.lookup(scope, d.id)
+                    dicts += [p[0] for kind, p in binds if kind == "expr" and isinstance(p[0], ast.Dict)]
+                pairs = [(k, v) for dd in dicts for k, v in zip(dd.keys, dd.values) if k is not None]
+                if f.attr == "items":
+                    return made([ast.Tuple(elts=[k, v], ctx=ast.Load()) for k, v in pairs])
+                return [k for k, v in pairs] if f.attr == "keys" else [v for k, v in pairs]
+        return []
+
+    def constants(e):
+        """e の中のすべての文字定数。ただし比較(x == "…")と添字(d["…"])の中は除く"""
+        stack = [e]
+        while stack:
+            n = stack.pop()
+            if isinstance(n, ast.Constant) and isinstance(n.value, str):
+                yield n
+            elif isinstance(n, ast.Compare):
+                continue
+            elif isinstance(n, ast.Subscript):
+                stack.append(n.value)
+            else:
+                stack.extend(ast.iter_child_nodes(n))
+
+    def parts(e, path):
+        """e[道筋...] の文の出どころ: ('str', 文字定数, 道筋) / ('name', Name, 道筋) / ('call', Call, 道筋)"""
+        if isinstance(e, ast.Constant):
+            if isinstance(e.value, str):
+                yield "str", e, ()
+        elif isinstance(e, ast.JoinedStr):
+            for v in e.values:
+                yield from parts(v.value if isinstance(v, ast.FormattedValue) else v, ())
+        elif isinstance(e, ast.Name):
+            if e.id == "__doc__":
+                if module_doc is not None:
+                    yield "str", module_doc, ()
+            else:
+                yield "name", e, path
+        elif isinstance(e, ast.BinOp) and isinstance(e.op, (ast.Add, ast.Mod, ast.Mult)):
+            yield from parts(e.left, path)
+            yield from parts(e.right, path if not isinstance(e.op, ast.Mod) else ())
+        elif isinstance(e, (ast.Tuple, ast.List, ast.Set)):
+            elts = [x.value if isinstance(x, ast.Starred) else x for x in e.elts]
+            if not path:
+                for x in elts:
+                    yield from parts(x, ())
+            elif path[0] is not ANY_ITEM and -len(elts) <= path[0] < len(elts) and \
+                    not any(isinstance(x, ast.Starred) for x in e.elts):
+                yield from parts(elts[path[0]], path[1:])
+            else:
+                for x in elts:
+                    yield from parts(x, path[1:])
+        elif isinstance(e, ast.Dict):
+            if not path:
+                for x in list(e.keys) + list(e.values):
+                    if x is not None:
+                        yield from parts(x, ())
+            else:
+                vals = [v for k, v in zip(e.keys, e.values)
+                        if path[0] is not ANY_ITEM and isinstance(k, ast.Constant) and k.value == path[0]] or e.values
+                for v in vals:
+                    yield from parts(v, path[1:])
+        elif isinstance(e, ast.Starred):
+            yield from parts(e.value, path)
+        elif isinstance(e, ast.IfExp):
+            yield from parts(e.body, path)
+            yield from parts(e.orelse, path)
+        elif isinstance(e, ast.BoolOp):
+            for x in e.values:
+                yield from parts(x, path)
+        elif isinstance(e, ast.Subscript):
+            step = ANY_ITEM if isinstance(e.slice, ast.Slice) else py_int_index(e.slice)
+            yield from parts(e.value, path if isinstance(e.slice, ast.Slice) else (step,) + path)
+        elif isinstance(e, (ast.ListComp, ast.GeneratorExp, ast.SetComp)):
+            yield from parts(e.elt, path[1:])
+        elif isinstance(e, ast.DictComp):
+            if path:
+                yield from parts(e.value, path[1:])
+            else:
+                yield from parts(e.key, ())
+                yield from parts(e.value, ())
+        elif isinstance(e, ast.Call):
+            f = e.func
+            if isinstance(f, ast.Attribute) and f.attr in PY_STR_METHODS:
+                yield from parts(f.value, path)
+                for a in list(e.args) + [k.value for k in e.keywords]:
+                    yield from parts(a, ())
+            elif isinstance(f, ast.Attribute) and f.attr == "get":         # d.get(k, 既定値)
+                yield from parts(f.value, (ANY_ITEM,) + path)
+                for a in e.args[1:]:
+                    yield from parts(a, path)
+            elif isinstance(f, ast.Name) and f.id in PY_STR_FUNCS:
+                for a in e.args:
+                    yield from parts(a, path)
+            elif isinstance(f, (ast.Name, ast.Attribute)) and \
+                    (f.id if isinstance(f, ast.Name) else f.attr) in P.funcs:
+                yield "call", e, path
+
+    sites = sorted((n for n in P.nodes if isinstance(n, (ast.Call, ast.Raise, ast.Assert))),
+                   key=lambda n: (n.lineno, n.col_offset))
+    for node in sites:                   # ソースの順に処理する(結果を訪れる順によらず一定にする)
+        targets = None
+        if isinstance(node, ast.Call):
+            targets = py_display_args(node)
+            if targets and targets[0] in ("print", "stdout.write") and STDOUT_FILE in lines[node.lineno - 1]:
+                targets = None       # 呼び出し側が標準出力をファイルへ向ける: 出すものはファイルの中身
+        elif isinstance(node, ast.Raise) and node.exc is not None:
+            targets = ("raise", [node.exc])
+        elif isinstance(node, ast.Assert) and node.msg is not None:
+            targets = ("assert", [node.msg])
+        if targets:
+            how, exprs = targets
+            ctx = f"{how} (line {node.lineno})"
+            for e in exprs:
+                visit(e, P.scope_of(node), {}, ctx, 0, (), True)
+    return sorted((line, ch, ctx) for line, (ch, ctx) in found.items())
+
+
+def shell_segments(code: str) -> list[tuple[str, str]]:
+    """コマンドの行を引用符と $( ) の外の ; && || | & で分ける → [(部分, 後の区切り)]"""
+    segs, cur, quote, depth, i = [], "", None, 0, 0
+    seps = []
+    while i < len(code):
+        ch = code[i]
+        if quote:
+            cur += ch
+            if ch == quote:
+                quote = None
+            elif ch == "\\" and quote == '"' and i + 1 < len(code):
+                cur += code[i + 1]
+                i += 1
+        elif ch in "'\"":
+            quote = ch
+            cur += ch
+        elif ch == "\\" and i + 1 < len(code):
+            cur += code[i:i + 2]
+            i += 1
+        elif code.startswith("$(", i):
+            depth += 1
+            cur += "$("
+            i += 1
+        elif ch == ")" and depth:
+            depth -= 1
+            cur += ch
+        elif depth == 0 and ch in ";&|":
+            op = code[i:i + 2] if code[i:i + 2] in ("&&", "||", ";;") else ch
+            if ch == "&" and (cur.endswith(">") or code[i + 1:i + 2] == ">"):
+                cur += ch          # >&2・&> file
+            else:
+                segs.append(cur)
+                seps.append(op)
+                cur = ""
+                i += len(op) - 1
+        else:
+            cur += ch
+        i += 1
+    segs.append(cur)
+    seps.append("")
+    return list(zip(segs, seps))
+
+
+def sh_unquoted(seg: str) -> str:
+    """引用符の中と $( ) を _ に置き換えた部分(リダイレクトと語を探すため。長さは保つ)"""
+    out, quote, depth, i = [], None, 0, 0
+    while i < len(seg):
+        ch = seg[i]
+        if quote:
+            out.append("_")
+            if ch == quote:
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+            out.append("_")
+        elif seg.startswith("$(", i):
+            depth += 1
+            out.append("__")
+            i += 1
+        elif depth:
+            if ch == ")":
+                depth -= 1
+            out.append("_")
+        else:
+            out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def sh_command_words(seg: str) -> list[str]:
+    """単純なコマンドの語(先頭の予約語・case のラベル・代入を除く)"""
+    words = sh_unquoted(seg).split()
+    while words and (words[0] in SH_GROUP_WORDS or re.match(r"\w+=", words[0])
+                     or re.fullmatch(r"[^()]+\)", words[0])):
+        words = words[1:]
+    return words
+
+
+def sh_writes_file(seg: str) -> bool:
+    """標準出力をファイルへ向ける(> と >>。/dev/stdout などを除く)か、sed -i・perl -i でファイルを書き換える"""
+    for m in SH_REDIRECT.finditer(sh_unquoted(seg)):
+        if m.group(1) not in SH_STD_TARGETS:
+            return True
+    words = sh_command_words(seg)
+    return bool(words) and words[0] in ("sed", "perl") and \
+        any(w == "-i" or w.startswith("-i") or w == "--in-place" for w in words[1:])
+
+
+def sh_first_word(seg: str) -> str:
+    words = sh_command_words(seg)
+    return words[0] if words else ""
+
+
+def sh_console_texts(source: str) -> list[tuple[int, str, str]]:
+    """シェルスクリプトで端末に届く日本語 → [(行番号, 最初の日本語の文字, 届き方)](コマンドごとに 1 つ)"""
+    lines = source.split("\n")
+    out = []
+    i = 0
+    while i < len(lines):
+        code = strip_shell_comment(lines[i])
+        parts = [(i, code)]              # 行末の \ で続けた行は 1 つのコマンドとして読む
+        while code.rstrip().endswith("\\") and i + 1 < len(lines):
+            i += 1
+            code = strip_shell_comment(lines[i])
+            parts.append((i, code))
+        joined = " ".join(p[1].rstrip().rstrip("\\") for p in parts)
+        m = HEREDOC.search(joined)
+        if m:
+            dash, delim = m.group(1), m.group(3)
+            body, j = [], i + 1
+            while j < len(lines) and (lines[j].lstrip("\t") if dash else lines[j]) != delim:
+                body.append(lines[j])
+                j += 1
+            head = joined[:m.start()]
+            segs = shell_segments(head)
+            cmd = sh_first_word(segs[-1][0]) if segs else ""
+            if PY_HEREDOC_CMD.search(head + " <<"):
+                try:
+                    for line, ch, how in py_console_texts("\n".join(body)):
+                        how = re.sub(r"\(line (\d+)\)", lambda mm: f"(line {int(mm.group(1)) + i + 1})", how)
+                        out.append((i + 1 + line, ch, how + " in a Python heredoc"))
+                except SyntaxError:
+                    pass                 # 読めない本文は imports の検査が報告する
+            elif cmd == "cat" and not sh_writes_file(joined):
+                for k, b in enumerate(body):
+                    ch = japanese_char(b)
+                    if ch:
+                        out.append((i + 2 + k, ch, "a heredoc to the console"))
+            _sh_command(parts, out, lines)
+            i = j + 1
+            continue
+        _sh_command(parts, out, lines)
+        i += 1
+    return out
+
+
+def _sh_command(parts: list[tuple[int, str]], out: list, lines: list[str]) -> None:
+    """1 つのコマンド(続けた行を含む)のコメントの外の日本語が、ファイルへ向かわなければ報告する"""
+    if any(STDOUT_FILE in lines[ln] for ln, _ in parts):
+        return                   # 呼び出し側が標準出力をファイルへ向ける
+    joined = " ".join(p[1].rstrip().rstrip("\\") for p in parts)
+    if not japanese_char(joined):
+        return
+    segs = shell_segments(joined)
+    for k, (seg, sep) in enumerate(segs):
+        if not japanese_char(seg):
+            continue
+        to_file = sh_writes_file(seg)
+        kk = k                   # パイプの後のコマンドがファイルへ向けるなら、その間に tee がなければファイル
+        while not to_file and segs[kk][1] == "|" and kk + 1 < len(segs):
+            kk += 1
+            nxt = segs[kk][0]
+            if sh_first_word(nxt) == "tee":
+                break
+            if sh_writes_file(nxt):
+                to_file = True
+        if not to_file:
+            for ln, code in parts:
+                ch = japanese_char(code)
+                if ch:
+                    out.append((ln + 1, ch, "shell"))
+                    return
+
+
+def script_files(root: Path) -> list[str]:
+    """リポジトリのシェル・Python のスクリプトの相対パス(git の管理下の SCRIPT_GLOBS。git がなければ root 以下)"""
+    try:
+        out = subprocess.run(["git", "ls-files", "-z", "--", *SCRIPT_GLOBS], cwd=root, capture_output=True,
+                             check=True).stdout
+        files = [f for f in out.decode("utf-8").split("\0") if f]
+        if files:
+            return sorted(files)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return sorted({p.relative_to(root).as_posix() for g in SCRIPT_GLOBS for p in root.rglob(g)
+                   if ".git" not in p.parts})
+
+
+def check_console(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    files = script_files(root)
+    for rel in files:
+        try:
+            source = text(root / rel)
+        except UnicodeDecodeError:
+            errors.append(f"{rel}: not UTF-8 text")
+            continue
+        if rel.endswith(".py"):
+            try:
+                found = py_console_texts(source)
+            except SyntaxError as e:
+                errors.append(f"{rel}:{e.lineno or 0}: does not parse as Python 3 ({e.msg})")
+                continue
+        else:
+            found = sh_console_texts(source)
+        for no, ch, how in found:
+            errors.append(f"{rel}:{no}: Japanese character {ch!r} (U+{ord(ch):04X}) in text that reaches the console "
+                          f"via {how}; script output is English only (comments, and docstrings that are not "
+                          f"printed, may be Japanese), and a print or command whose stdout the caller writes to "
+                          f"a file is marked {STDOUT_FILE!r} (developer.md §4.7)")
+    notes.append(f"info: {len(files)} script(s) checked")
+    return errors, notes
+
+
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description="Consistency checks of the sample settings, the case and example lists, "
+                                 "the documents and the scripts (all checks when none is named).")
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
                     choices=["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases",
-                             "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors"],
+                             "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables",
+                             "footnotes", "ascii", "console"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
     what = args.what or ["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases", "emphasis",
-                         "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors"]
+                         "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables", "footnotes",
+                         "ascii", "console"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide), ("toc", check_toc),
                      ("imports", check_imports), ("cicases", check_cicases), ("lengths", check_lengths),
                      ("usecases", check_usecases),
                      ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math),
                      ("dates", check_dates), ("deps", check_deps), ("omp", check_omp), ("pagetoc", check_pagetoc),
-                     ("anchors", check_anchors)):
+                     ("anchors", check_anchors), ("tables", check_tables), ("footnotes", check_footnotes),
+                     ("ascii", check_ascii),
+                     ("console", check_console)):
         if name not in what:
             continue
         errors, notes = fn(args.root)

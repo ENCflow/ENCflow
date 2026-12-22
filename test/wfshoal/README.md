@@ -92,7 +92,7 @@ H_i = \min\!\left(H_0\sqrt{\frac{c_{g,1}}{c_{g,i}}},\ \gamma h_i\right)
 ```
 
 **屈折(refr)。** 方向空間の移流の速さ $`c_\theta`$ でエネルギーを隣のビンへ移します。平行等深線では、波向は Snell の法則、
-波高は浅水係数 $`K_s`$ と屈折係数 $`K_r`$ に従います[^dd91]($`\theta_0`$ = 30°、$`c_1`$・$`c_{g,1}`$ はセル 1 の値)。
+波高は浅水係数 $`K_s`$ と屈折係数 $`K_r`$ に従います[^dd91]。式の $`\theta_0`$ は 30°、$`c_1`$・$`c_{g,1}`$ はセル 1 の値です。
 
 ```math
 c_\theta = \frac{\sigma}{\sinh 2kh}\left(\sin\theta\,\frac{\partial h}{\partial x} - \cos\theta\,\frac{\partial h}{\partial y}\right),\qquad

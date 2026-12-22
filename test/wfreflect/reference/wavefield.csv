@@ -1,0 +1,2 @@
+t_s,it,iter,residual,H_bc,T_bc,dir_bc,in_W,out_W,absorbed_W,breaking_W,friction_W,limit_W,dry_J,trunc_W,imbalance_W,storage_J,reflected_W
+.00,0,319, 5.83639E-09,1.0000,8.0000,30.0000,  1.5600975E+06,  1.5600974E+06,  0.0000000E+00,  0.0000000E+00,  0.0000000E+00,  0.0000000E+00,  0.0000000E+00,  0.0000000E+00,  4.9886721E-02,  6.0270000E+08,  1.2278698E+07

@@ -231,9 +231,10 @@ TB = {'ja': {
  'a': '(a) 上限形(f_gwbed = 1)', 'b': '(b) 漏水係数形(f_gwbed = 2)・つながった河川',
  'c': '(c) 漏水係数形・切り離された河川',
  'bank': '河岸', 'chan': '河道',
- 'va': '鉛直: ≤ $k_{bed}$(片向き)', 'vb': '鉛直: 制限なし(満たす)', 'vc': '鉛直: $K_b + \\lambda h$',
+ 'va': '鉛直: 浸透能の $K$ を $k_{bed}$ に(片向き)', 'vb': '鉛直: 制限なし(満たす)', 'vc': '鉛直: $K_b + \\lambda h$',
  'M': '$M$', 'd': '$d$', 'inner': '内側の\nセル',
- 'ka': [('down', ORANGE, '鉛直: 河道のすべてのセルで浸透能を $k_{bed}$ に置き換える'),
+ 'ka': [('down', ORANGE, '鉛直: 河道のすべてのセルで浸透能の $K$ を $k_{bed}$ に置き換える(Green-Ampt では吸引の項が'
+               '残る)'),
         ('bi', BLUE, '河岸の辺: $|q| \\leq k_{bed}\\,L\\,h_e$(両向き)'),
         ('bi', MUTED, '河道同士の辺: 制限なし')],
  'kb': [('down', ORANGE, '鉛直: 浸透能で制限せず、地表の水で満たす'),
@@ -245,7 +246,7 @@ TB = {'ja': {
         ('bi', MUTED, '河道同士の辺: 制限なし'),
         ('dot', MUTED, '河床から $M$ の深さ(地下水面 $d$ がこれより深い)')],
  'na': ['$k_{bed}$ = 0 で不浸透。河岸へ出る水は河道セルの地下から引かれ、補給は次の刻みの鉛直'
-        '($k_{bed}$ × セルの面積)までなので、入りと戻りが非対称になる。層 2・管路層の側方流は制限しない。'],
+        '(浸透能 × セルの面積)までなので、入りと戻りが非対称になる。層 2・管路層の側方流は制限しない。'],
  'nb': ['河岸の辺の Darcy 流量に $\\lambda d_\\perp/(\\lambda d_\\perp + K_{sh})$ を掛ける。正方格子で通水能 '
         '$K_{sh}\\,b/(\\Delta + a)$、$a = K_{sh}/\\lambda$(Hall & Moench の streambank leakance)。'
         'つながりの判定と満たす扱いは独自の簡略化。',
@@ -258,10 +259,11 @@ TB = {'ja': {
  'a': '(a) Limit form (f_gwbed = 1)', 'b': '(b) Leakance form (f_gwbed = 2): connected',
  'c': '(c) Leakance form: disconnected',
  'bank': 'bank', 'chan': 'channel',
- 'va': 'vertical: ≤ $k_{bed}$ (one way)', 'vb': 'vertical: no limit (fills)',
+ 'va': 'vertical: $K$ of the capacity → $k_{bed}$ (one way)', 'vb': 'vertical: no limit (fills)',
  'vc': 'vertical: $K_b + \\lambda h$',
  'M': '$M$', 'd': '$d$', 'inner': 'inner\ncell',
- 'ka': [('down', ORANGE, 'vertical: infiltration capacity replaced by $k_{bed}$ in all channel cells'),
+ 'ka': [('down', ORANGE, 'vertical: $K$ of the infiltration capacity replaced by $k_{bed}$ in all channel '
+                                'cells (Green-Ampt keeps its suction term)'),
         ('bi', BLUE, 'bank edges: $|q| \\leq k_{bed}\\,L\\,h_e$ (both ways)'),
         ('bi', MUTED, 'channel-channel edges: no limit')],
  'kb': [('down', ORANGE, 'vertical: no capacity limit; surface water fills the column'),
@@ -273,7 +275,8 @@ TB = {'ja': {
         ('bi', MUTED, 'channel-channel edges: no limit'),
         ('dot', MUTED, 'depth $M$ below the bed (water table depth $d$ below it)')],
  'na': ['$k_{bed}$ = 0 makes the bed impervious. Water leaving through a bank is drawn from the channel cell\'s '
-        'groundwater, and its refill is the next step\'s vertical inflow (up to $k_{bed}$ × cell area), so '
+        'groundwater, and its refill is the next step\'s vertical inflow (up to the infiltration capacity × cell '
+        'area), so '
         'inflow and return are asymmetric. Lateral flow in layer 2 and the conduit layer is not limited.'],
  'nb': ['The Darcy flux on a bank edge is multiplied by $\\lambda d_\\perp/(\\lambda d_\\perp + K_{sh})$. On a '
         'square grid the conductance is $K_{sh}\\,b/(\\Delta + a)$ with $a = K_{sh}/\\lambda$ (the streambank '
@@ -381,20 +384,26 @@ TC = {'ja': {
  'f1': '堰: $q = N\\,c_w\\,h^{3/2}$', 'f2': 'オリフィス: $q = N\\,c_o\\sqrt{2g\\,\\Delta H}$',
  'f3': 'オリフィス: $q = N\\,c_o\\sqrt{2g\\,\\Delta H}$',
  'Hs': '$H_s = z + h$', 'Hc': '$H_c$', 'dH': '$\\Delta H$', 'pipe': '管路', 'inlet': '枡・人孔',
- 'o1': '① 海に隣接する吐口', 'o2': '② 陸側の吐口(坑口・暗渠)',
- 'tide': '潮位\n(隣の海域\nセルの最低水位)', 'out1': '系外へ', 'own': '自セルの\n地表水位',
- 'out2': '地表の流れへ(域内)', 'flap': 'フラップ',
+ 'o1': '① 海に隣接する吐口', 'o2': '② 陸側の吐口(坑口・暗渠の出口)',
+ 'tide': '潮位\n(隣の海域\nセルの最低水位)', 'out1': '系外へ',
+ 'out2': '地表の流れへ', 'flap': 'フラップ',
+ 'ocell_sea': '吐口のセル(陸)', 'ocell': '吐口のセル', 'zinv': '管底 = 地表 $z$',
+ 'recv': '受け水頭 $z + h$',
  'fo': 'オリフィス: $q = c_a\\sqrt{2g\\,\\Delta H}$($H_c$ > 受け水頭のときだけ)',
  'na': ['流入は地表の水位 $H_s$ が管路の水頭 $H_c$ より高いとき。量は両者が等しくなる量までで止める'
         '(振動を防ぐ)。',
         '$H_c$ は満管まで $z_b + h_{gc}/s_y$、満管を超えると疑似スロット $s_{slot}$ で急に上がる(図の'
         '縦穴の水位)。噴出は被圧($h_{gc} > c$)のときだけで、量は被圧の分 $h_{gc} - c$ と等化の量まで。',
         '縦穴と管は 1 セルの管網を代表させた模式で、個々の枡や管は追跡しない(連続体)。'],
- 'nb': ['フラップ付きで逆流しない。満管でなくても放流する。$c_a$ は fn_gwc_outfall の Cd·A。',
-        '① 放流は系外へ出て S_total が減る。潮位より低い水頭の水は吐けない(排水ポンプと組み合わせる)。'
-        '② 受け水頭は自セルの地表水位で、放流は地表の流れになる。',
-        '吐口は刻みに 1 回。満管のセルから 1 回に抜けるのは疑似スロットの水(gwc_slot_sy × 水頭差 × '
-        'セル面積)までで、流量はそれ ÷ dt で頭打ちになる。'],
+ 'nb': ['フラップ付きで逆流しない。$c_a$ は fn_gwc_outfall の Cd·A。吐口は管路のある陸のセルに置く'
+        '(海のセルに置くと止まる)。',
+        '① 8 近傍に海があれば、受け水頭は隣の海の最も低い水位(潮位)で、放流は系外へ出て S_total が減る。'
+        '潮位より低い水頭の水は吐けない(排水ポンプと組み合わせる)。',
+        '② 海がなければ、受け水頭は自セルの地表水位 $z + h$ で、$H_c$ がそれを超えたときだけ開き、放流は'
+        '地表の流れになる。図のように吐口のセルの管底を地表に合わせれば(fn_gwc_bot)満管を待たずに流れ出るが、'
+        '地表より深い管(既定は管底 = $z$ − 3 m)は、被圧で $H_c$ が $z + h$ を超えるまで開かない。',
+        '吐口は $\\Delta t_s$ に 1 回で、1 回に抜けるのは $H_c$ を受け水頭まで下げる量まで。受け水頭が管頂より'
+        '高いときは疑似スロットの水だけなので、流量はそれ ÷ $\\Delta t_s$ で頭打ちになる。'],
  'foot': '模式図。寸法・水位は例で、管路層の貯留 $h_{gc}$ の容量 $c$ を管の断面に見立てて描いた。'},
  'en': {
  'a': '(a) Surface exchange (cells with inlet density $N$ > 0)', 'b': '(b) Outfall (cells of fn_gwc_outfall)',
@@ -404,7 +413,9 @@ TC = {'ja': {
  'Hs': '$H_s = z + h$', 'Hc': '$H_c$', 'dH': '$\\Delta H$', 'pipe': 'conduit', 'inlet': 'inlet',
  'o1': '① outfall next to the sea', 'o2': '② land outfall (adit, culvert)',
  'tide': 'tide (lowest\nlevel of the\nadjacent sea\ncells)', 'out1': 'out of domain',
- 'own': 'own cell\'s\nsurface level', 'out2': 'to surface flow', 'flap': 'flap',
+ 'out2': 'to surface flow', 'flap': 'flap',
+ 'ocell_sea': 'outfall cell (land)', 'ocell': 'outfall cell', 'zinv': 'invert = ground $z$',
+ 'recv': 'receiving head $z + h$',
  'fo': 'orifice: $q = c_a\\sqrt{2g\\,\\Delta H}$ (only when $H_c$ > receiving head)',
  'na': ['Inflow occurs when the surface level $H_s$ is above the conduit head $H_c$, and stops once the two '
         'are equal (which prevents oscillation).',
@@ -413,13 +424,18 @@ TC = {'ja': {
         'excess $h_{gc} - c$ and the equalising amount.',
         'The shaft and pipe stand for the conduit network of one cell; individual inlets and pipes are not '
         'tracked (continuum).'],
- 'nb': ['A flap prevents backflow. The outfall discharges whether the conduit is full or not. $c_a$ is the '
-        'Cd·A of fn_gwc_outfall.',
-        '① The discharge leaves the domain and S_total falls. Water whose head is below the tide cannot drain by '
-        'gravity (combine with a pump). ② The receiving head is the own cell\'s surface level, and the discharge '
-        'becomes surface flow.',
-        'The outfall runs once per step. A full cell can release only its pseudo-slot water (gwc_slot_sy × head '
-        'difference × cell area) per step, so the discharge is capped at that water ÷ dt.'],
+ 'nb': ['A flap prevents backflow. $c_a$ is the Cd·A of fn_gwc_outfall. An outfall goes on a land cell with '
+        'a conduit (on a sea cell the run stops).',
+        '① With a sea cell among the 8 neighbours, the receiving head is the lowest adjacent sea level (the '
+        'tide); the discharge leaves the domain and S_total falls. Water whose head is below the tide cannot '
+        'drain by gravity (combine with a pump).',
+        '② Otherwise the receiving head is the own cell\'s surface level $z + h$: the outfall opens only when '
+        '$H_c$ exceeds it, and the discharge becomes surface flow. With the invert of the outfall cell set at the '
+        'ground (fn_gwc_bot), as drawn, water flows out before the conduit is full; a conduit below the ground '
+        '(default invert $z$ − 3 m) opens only when pressurized above $z + h$.',
+        'The outfall runs once per $\\Delta t_s$ and releases at most the amount that lowers $H_c$ to the '
+        'receiving head. When the receiving head is above the crown, that is only pseudo-slot water, so the '
+        'discharge is capped at that water ÷ $\\Delta t_s$.'],
  'foot': 'Schematic. Sizes and levels are examples; the capacity $c$ of the conduit storage $h_{gc}$ is drawn '
          'as a pipe section.'}}
 
@@ -496,34 +512,53 @@ def outfall_sea(ax, X, t):
     text(ax, xw + 18, yp0 - 6, t['flap'], 9.0, MUTED, va='bottom')
     arrow(ax, [(xw + 32, 322), (X + 282, 322)], GREEN, 1.9, size=12, z=13)
     text(ax, X + 300, 332, t['out1'], 9.2, GREEN, ha='right', va='top', weight='bold')
+    line(ax, [(X + 40, yg), (X + 40, ybot)], MUTED, .8, ls=(0, (2, 3)), z=5)
+    bracket(ax, X + 42, xw - 2, 150, t['ocell_sea'])
+
+
+def bracket(ax, x0, x1, y, label, color=MUTED, size=9.0):
+    """水平の括弧(両端に短い縦線)と、その上の中央のラベル。"""
+    line(ax, [(x0, y + 6), (x0, y), (x1, y), (x1, y + 6)], color, .9, z=14)
+    text(ax, (x0 + x1) / 2, y - 4, label, size, color, ha='center', va='bottom')
 
 
 def outfall_land(ax, X, t):
+    """陸側の吐口。3 つのセル(地盤は平ら)の縦断で、右の吐口のセルの管底を地表に合わせた形(坑口・暗渠の
+    出口。fn_gwc_bot)。管路の水頭 H_c が自セルの z + h より高いので開いている。"""
     ybot = 370
-    yp0, yp1 = 266, 320
-    hc, ysurf = 290, 308
-    xm = X + 186
-    gnd = [(X, 200), (X + 120, 200), (xm, 248), (xm, yp0)]
-    poly(ax, gnd + [(xm, ybot), (X, ybot)], SOIL, 1)
-    rect(ax, xm, yp1, X + 310 - xm, ybot - yp1, SOIL, zorder=1)
-    rect(ax, xm - 6, 240, 8, yp0 - 240, BED, zorder=6)
-    line(ax, gnd[:3], INK, 1.3, z=8)
-    line(ax, [(xm, yp1), (X + 310, yp1)], INK, 1.3, z=8)
-    rect(ax, xm + 2, ysurf, X + 310 - xm - 2, yp1 - ysurf, WATER, zorder=3)
-    line(ax, [(xm + 2, ysurf), (X + 310, ysurf)], BLUE, 1.3, z=7)
-    rect(ax, X + 10, yp0, xm - X - 10, yp1 - yp0, 'white', zorder=4)
-    rect(ax, X + 10, hc, xm - X - 10, yp1 - hc, WATER, zorder=5)
-    line(ax, [(X + 10, hc), (xm, hc)], BLUE, 1.2, z=7)
-    line(ax, [(xm, yp0), (X + 10, yp0), (X + 10, yp1), (xm, yp1)], INK, 1.2, z=8)
-    line(ax, [(xm, yp0), (xm + 14, yp1 - 10)], INK, 2.2, z=9)                # 開いたフラップ
-    wt_mark(ax, X + 50, hc)
-    text(ax, X + 62, hc + 3, t['Hc'], 9.4, BLUE, va='top')
-    wt_mark(ax, X + 290, ysurf)
-    text(ax, X + 310, 236, t['own'], 9.0, BLUE, ha='right', va='bottom')
-    line(ax, [(X + 284, 240), (X + 290, ysurf - 14)], MUTED, .8, z=14)
-    text(ax, xm + 10, yp0 - 6, t['flap'], 9.0, MUTED, va='bottom')
-    arrow(ax, [(xm + 18, 300), (X + 262, 313)], GREEN, 1.9, size=12, z=13)
-    text(ax, X + 310, yp1 + 8, t['out2'], 9.2, GREEN, ha='right', va='top', weight='bold')
+    xb = [X, X + 70, X + 140, X + 310]          # セルの境界
+    ztop = [200, 236, 306]                       # セルの地盤(右が吐口のセル)
+    yp0, yp1 = 256, 306                          # 管頂・管底(管底 = 吐口のセルの地盤)
+    hc, yw = 270, 296                            # 管路の水頭 H_c、吐口のセルの地表水位 z + h
+    xe = X + 186                                 # 管の出口(フラップ)
+    gnd = [(xb[0], ztop[0]), (xb[1], ztop[0]), (xb[1], ztop[1]), (xb[2], ztop[1]), (xb[2], ztop[2]),
+           (xb[3], ztop[2])]
+    poly(ax, gnd + [(xb[3], ybot), (xb[0], ybot)], SOIL, 1)
+    line(ax, gnd[:4] + [(xb[2], yp0)], INK, 1.3, z=8)       # 段差の線は管頂まで(管は段差を抜けて出る)
+    line(ax, gnd[4:], INK, 1.3, z=8)
+    rect(ax, xb[0] - 6, ybot, xb[3] - xb[0] + 12, 14, ROCK, zorder=1)
+    line(ax, [(xb[0] - 6, ybot), (xb[3] + 6, ybot)], BED, 1.1, z=6)
+    line(ax, [(xb[1], ztop[1]), (xb[1], ybot)], MUTED, .8, ls=(0, (2, 3)), z=5)
+    line(ax, [(xb[2], yp1), (xb[2], ybot)], MUTED, .8, ls=(0, (2, 3)), z=5)
+    # 吐口のセルの地表の水(水深 h)
+    rect(ax, xe, yw, xb[3] - xe, yp1 - yw, WATER, zorder=3)
+    line(ax, [(xe, yw), (xb[3], yw)], BLUE, 1.3, z=7)
+    # 管(左のセルでは地表より深く、吐口のセルでは管底が地表に出る)
+    rect(ax, X + 8, yp0, xe - X - 8, yp1 - yp0, 'white', zorder=4)
+    rect(ax, X + 8, hc, xe - X - 8, yp1 - hc, WATER, zorder=5)
+    line(ax, [(X + 8, hc), (xe, hc)], BLUE, 1.2, z=7)
+    line(ax, [(xe, yp0), (X + 8, yp0), (X + 8, yp1), (xe, yp1)], INK, 1.2, z=8)
+    line(ax, [(xe, yp0), (xe + 14, yp1 - 10)], INK, 2.2, z=9)                # 開いたフラップ
+    wt_mark(ax, X + 30, hc)
+    text(ax, X + 42, hc + 3, t['Hc'], 9.4, BLUE, va='top')
+    wt_mark(ax, X + 298, yw)
+    text(ax, xb[3], 226, t['recv'], 9.0, BLUE, ha='right', va='bottom')
+    line(ax, [(X + 300, 230), (X + 298, yw - 14)], MUTED, .8, z=14)
+    text(ax, xb[2] + 4, yp0 - 4, t['flap'], 9.0, MUTED, va='bottom')
+    arrow(ax, [(xe + 18, 301), (X + 286, 301)], GREEN, 1.9, size=11, z=13)
+    text(ax, xb[2] + 6, yp1 + 6, t['zinv'], 9.0, MUTED, va='top')
+    text(ax, xb[3], yp1 + 30, t['out2'], 9.2, GREEN, ha='right', va='top', weight='bold')
+    bracket(ax, xb[2] + 2, xb[3] - 2, 150, t['ocell'])
 
 
 def build_conduit(lang):

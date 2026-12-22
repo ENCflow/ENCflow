@@ -81,7 +81,7 @@ def main():
         if c is not None:
             cases[nm] = c
     if not cases:
-        sys.exit("結果がありません(make run の後に実行)")
+        sys.exit("no results (run after make run)")
     for c in list(cases.values()):
         refname = M.case_name(c["ss"], c["dx"], 0.0)
         ref = cases.get(refname) or load_case(refname)
@@ -90,9 +90,9 @@ def main():
             c["pass"] = False
         else:
             compare(c, ref)
-    print("雨: 10.8 mm/h × 60 分 = %.0f m³(1.62 km²)。基準 = 同じ斜面の勾配・格子の 0°・8 近傍" % (P * T_R * 1.62e6))
+    print("rain: 10.8 mm/h × 60 min = %.0f m³ (1.62 km²); reference = 0°, 8-neighbour, same hillslope gradient and grid" % (P * T_R * 1.62e6))
     print()
-    print("| ケース | S_S | 格子 | 向き | 近傍 | ピーク (m³/s) | ピーク時刻 (分) | NRMSE | ピーク比 | ピーク時刻の差 | 流出比 | 残留 | 窪地の見積もり | 収支 | 判定 |")
+    print("| Case | S_S | Grid | Orientation | Neighbours | peak (m³/s) | time of peak (min) | NRMSE | peak ratio | shift of peak | volume ratio | residual | depressions (estimate) | balance | verdict |")
     print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     nfail = 0
     for c in cases.values():
@@ -104,7 +104,7 @@ def main():
               % (c["name"], c["ss"], c["dx"], c["theta"], "4" if c["suffix"] == "_4nb" else "8", c["peak"], c["t_peak"],
                  c["nrmse"], c["peak_ratio"], c["dt_peak"], c["vol_ratio"], c["resid"], c["vp"], c["closure"], judge))
     print()
-    print("合否の目安: NRMSE ≤ %.2f、|ピーク比 − 1| ≤ %.2f、|収支 − 1| ≤ %.2f(45° の 8 近傍だけ)" % (TOL["nrmse"], TOL["peak"], TOL["closure"]))
+    print("pass criteria: NRMSE ≤ %.2f, |peak ratio − 1| ≤ %.2f, |balance − 1| ≤ %.2f (45°, 8-neighbour only)" % (TOL["nrmse"], TOL["peak"], TOL["closure"]))
     njudge = sum(1 for c in cases.values() if c["theta"] == 45.0 and c["suffix"] == "")
     print("== v-valley: %d judged cases, %d FAIL ==" % (njudge, nfail))
     return 1 if nfail else 0

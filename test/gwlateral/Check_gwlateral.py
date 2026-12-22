@@ -4,8 +4,9 @@
 #           Check_gwlateral.py strip [resdir]       (既定 result_strip。構成 2 = param_strip.txt)
 #           Check_gwlateral.py strip_open [resdir]  (既定 result_strip_open。構成 3)
 #           Check_gwlateral.py line_open [resdir]   (既定 result_line_open。構成 4)
+#           Check_gwlateral.py slope [resdir [screen]] (既定 result_slope と Screen_slope.log。構成 5)
 #   読むもの: resdir/Log.txt と、分布出力 Hg0001.bil 以降(float32・BIL・リトルエンディアン)
-#             と FILENUMBER.csv(番号と時刻の対応)
+#             と FILENUMBER.csv(番号と時刻の対応)。slope は画面の記録(安定条件の表示と警告)も読む
 #
 #   線形化した Boussinesq 方程式: 平坦な基盤で地下貯留 hg の小さな起伏 η は
 #     ∂η/∂t = D ∇²η、D = K_sh h̄ / sy、h̄ = H0 / sy(飽和帯厚)
@@ -22,10 +23,20 @@
 #   strip_open・line_open: 塞がれた斜めの配分を軸エッジへ振り替える(f_gw_opening = 1)と、
 #     3 × 40 の帯(構成 3)でも幅 1 セルの帯(構成 4。斜めはすべて塞がれる)でも壁沿いの
 #     通水能が内部と同じになり、減衰率が λ = D k² に戻る。許容 0.5 %。
-#   どちらも Log の S_grnd が初期の水量(最初のステップで全量浸透)のまま不変で、地表水が
-#   残らないことも確かめる。構成は param*.txt・make_init.py と対で保守する。
+#   構成 1〜4 は Log の S_grnd が初期の水量(最初のステップで全量浸透)のまま不変で、地表水が
+#   残らないことも確かめる。
+#   slope: 南へ一様な勾配 S の 3 × 40 の帯で、init が表示する安定条件の上限を式と比べる
+#     (developer.md §192.5)。拡散の上限 0.5 sy Δ² / (K h_max Σ L_k/Δs_k)(Σ L_k/Δs_k = 4 − 2d)と、
+#     勾配の上限 sy Δx Δy / (K max_c Σ_k L_k max(0, S_k))。軸の向きの一様な勾配では、内部のセルで
+#     (1 − d)Δ S + 2 (d/2)√2 Δ · S/√2 = Δ S、壁際の列でも振り替えた軸の幅 (1 − d/2)Δ と斜め 1 本で
+#     Δ S なので、上限は d によらず sy Δ / (K S)。層1(200 s)・層2(2000 s)・拡散(2 層とも 300 s)を
+#     表示の有効 4 桁(相対 5e-4)で比べ、dts = 250 s が上限を超える層1だけに警告が 1 回出ることを
+#     確かめる。1 歩後の最小の地下貯留(最上段のセルが貯留の K S dts / (sy Δ) = 1.25 倍を出して
+#     負になる)は表示だけで判定しない。
+#   構成は param*.txt・make_init.py と対で保守する。
 import math
 import os
+import re
 import struct
 import sys
 
@@ -36,7 +47,13 @@ D = KSH * (H0 / SY) / SY                               # 0.05 m²/s
 DIAGRATIO = 1.0 / 3.0                                  # gw_diagratio の既定(2026-11-05 から。§98)
 ATOL_LOG = 1e-13
 CASES = {"gauss": ("result", 121, 121), "strip": ("result_strip", 3, 40),
-         "strip_open": ("result_strip_open", 3, 40), "line_open": ("result_line_open", 1, 40)}
+         "strip_open": ("result_strip_open", 3, 40), "line_open": ("result_line_open", 1, 40),
+         "slope": ("result_slope", 3, 40)}
+# 構成 5(param_slope.txt・make_init.py の z_slope.txt)
+SLOPE, DTS5 = 0.1, 250.0                               # 斜面の勾配、地下水の時間刻み dt_gwflow
+SD5, D2 = 0.01, 0.1                                    # 土層厚 sd0、層2の厚さ gw2_depth
+SY2, KSH2 = 0.2, 0.001                                 # 層2の gw2_sy、gw2_ksh_mmh = 3600
+RTOL_PRINT = 5e-4                                      # es10.3 の表示(有効 4 桁)の丸め
 
 
 def hms(s):
@@ -74,9 +91,65 @@ def read_log(resdir):
     return rows
 
 
-def main(case="gauss", resdir=None):
+def limits_printed(screen):
+    """init が表示する安定条件の上限: {(ラベル, 'diffusion'|'slope'): [(上限, dts), ...]}"""
+    pat = re.compile(r"^(gwflow_lateral|gwflow_layer2): (slope )?dt limit =\s*(\S+) s \(dts =\s*(\S+) s\)")
+    out = {}
+    with open(screen) as f:
+        for line in f:
+            m = pat.match(line.strip())
+            if m:
+                key = (m.group(1), "slope" if m.group(2) else "diffusion")
+                out.setdefault(key, []).append((float(m.group(3)), float(m.group(4))))
+    return out
+
+
+def count_warnings(screen, label):
+    """勾配の上限の警告の行数(MPI 版の par_warn は「WARNING (rank N): 」で始まる)"""
+    pat = re.compile(r"^WARNING( \(rank \d+\))?: " + label + r": dts exceeds the slope")
+    with open(screen) as f:
+        return sum(1 for line in f if pat.match(line))
+
+
+def check_slope(resdir, screen, nx, ny, check):
+    print("== gwlateral slope: stability limits printed at start-up on a uniform slope S = %g" % SLOPE)
+    lim = limits_printed(screen)
+    sum_ldr = 4 - 2 * DIAGRATIO                        # Σ L_k/Δs_k(Δ = 1 m)
+    expect = {("gwflow_lateral", "diffusion"): 0.5 * SY / (KSH * SD5 * sum_ldr),
+              ("gwflow_layer2", "diffusion"): 0.5 * SY2 / (KSH2 * D2 * sum_ldr),
+              ("gwflow_lateral", "slope"): SY / (KSH * SLOPE),
+              ("gwflow_layer2", "slope"): SY2 / (KSH2 * SLOPE)}
+    for key, v in expect.items():
+        got = lim.get(key, [])
+        ok = len(got) == 1 and abs(got[0][0] / v - 1) <= RTOL_PRINT and got[0][1] == DTS5
+        shown = "%.3e s (dts %g s)" % got[0] if len(got) == 1 else "%d lines" % len(got)
+        check(ok, f"{key[0]} {key[1]} limit printed once: {shown}, formula {v:.4e} s "
+                  f"(relative tolerance {RTOL_PRINT:g} for the 4 printed digits; dts {DTS5:g} s)")
+    n1 = count_warnings(screen, "gwflow_lateral")
+    n2 = count_warnings(screen, "gwflow_layer2")
+    check(n1 == 1, f"layer 1 (dts {DTS5:g} s > slope limit {expect[('gwflow_lateral', 'slope')]:g} s): "
+                   f"the slope warning is printed {n1} time(s) (expected 1)")
+    check(n2 == 0, f"layer 2 (dts {DTS5:g} s < slope limit {expect[('gwflow_layer2', 'slope')]:g} s): "
+                   f"the slope warning is printed {n2} time(s) (expected 0)")
+    # 表示だけ(判定しない): 上限を超えた 1 歩で、最上段の中央のセルは 3 本の下りエッジから
+    # 貯留の K S dts / (sy Δ) 倍を出す(エッジごとの抑制はかからない)
+    k, t = frames(resdir)[0]
+    a = read_bil(resdir, k, nx, ny)
+    vmin = min(min(r) for r in a)
+    neg = [(j + 1, i + 1) for j in range(ny) for i in range(nx) if a[j][i] < 0.0]
+    rows = sorted({j for j, i in neg})
+    hg0 = SY * SD5
+    ratio = KSH * SLOPE * DTS5 / SY
+    print(f"  info (not judged): after one groundwater step (t = {t:g} s) {len(neg)} cells have negative Hg "
+          f"(row{'s' if len(rows) > 1 else ''} {', '.join(map(str, rows)) or '-'} counted from the north; minimum {vmin:.4e} m); the top middle cell drains "
+          f"{ratio:g} times its storage through three downslope edges: {hg0:g} x (1 - {ratio:g}) = "
+          f"{hg0 * (1 - ratio):.4e} m")
+
+
+def main(case="gauss", resdir=None, screen=None):
     if case not in CASES:
-        print("usage: %s gauss|strip|strip_open|line_open [resdir]" % os.path.basename(sys.argv[0]), file=sys.stderr)
+        print("usage: %s gauss|strip|strip_open|line_open|slope [resdir [screen]]" % os.path.basename(sys.argv[0]),
+              file=sys.stderr)
         return 2
     resdir = resdir or CASES[case][0]
     nx, ny = CASES[case][1:]
@@ -87,6 +160,11 @@ def main(case="gauss", resdir=None):
         print(("  ok   " if ok else "  FAIL ") + msg)
         if not ok:
             nfail += 1
+
+    if case == "slope":
+        check_slope(resdir, screen or "Screen_slope.log", nx, ny, check)
+        print(f"=== gwlateral {case} check {'PASS' if nfail == 0 else f'FAIL ({nfail})'} ===")
+        return 1 if nfail else 0
 
     log = read_log(resdir)
     s0 = log[0][1] + log[0][2]
@@ -152,4 +230,4 @@ def main(case="gauss", resdir=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:3]))
+    sys.exit(main(*sys.argv[1:4]))

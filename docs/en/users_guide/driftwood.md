@@ -192,8 +192,10 @@ not by capture cells but by `culv_jam = 1` of the culvert ("Jam at a culvert inl
 - The resistance of the structure itself (piers, dam members) is given by the roughness
   `fn_rn`, the terrain and the channel width.
 
-**The jam raises the capture ratio (`dw_jamgrow`).** It approximates "once wood starts to pile up,
-the following logs get caught one after another". When it is given, the capture ratio rises in proportion to the jammed amount
+**Growth of the jam (dw_jamgrow)**
+
+`dw_jamgrow` approximates "once wood starts to pile up, the following logs get caught one
+after another". When it is given, the capture ratio rises in proportion to the jammed amount
 $`w_j`$ of the cell,
 
 ```math
@@ -262,7 +264,7 @@ discharge law of the culvert.
 /
 ```
 
-**Capture**: a culvert passes no driftwood. Of the moving driftwood in the cell group on the
+**Capture.** A culvert passes no driftwood. Of the moving driftwood in the cell group on the
 side a culvert with `culv_jam = 1` is drawing from (`culv_in_cell` in forward flow,
 `culv_out_cell` in reverse flow), the same share as the water drawn by the culvert is
 transferred to the jammed wood `wj` (the wood that would have entered with the water piles
@@ -275,7 +277,7 @@ the share of the water drawn jams and the rest flows on along the main channel. 
 captured while the culvert discharge is zero. `fn_dwtrap` is not needed (the two can be
 combined).
 
-**Loss**: from the solid volume $`V_j`$ (m³) of the jam in the cell group on the
+**Loss.** From the solid volume $`V_j`$ (m³) of the jam in the cell group on the
 higher-water side, a loss coefficient on the velocity in the opening is formed,
 
 ```math
@@ -288,7 +290,7 @@ discharge follows the pipe formula with $`C_A`$ added to the sum of losses
 $`1 + c_e + f_L`$ (derivation in [the explanation](driftwood_models.md) §6; the formulation
 is ENCflow's own).
 
-**Order of magnitude** (default coefficients d = 0.3 m, φ = 0.3, C_D = 1; entrance loss
+**Order of magnitude.** With the default coefficients (d = 0.3 m, φ = 0.3, C_D = 1; entrance loss
 c_e = 0.5; conduit length 0):
 
 | Opening B × D | Solid volume of the jam V_j | C_A | Weir discharge | Full-pipe discharge |

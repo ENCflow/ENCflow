@@ -59,13 +59,13 @@ def log_rows(d):
 def conserve(d, t0):
     rows = [r for r in log_rows(d) if r[0] >= t0]
     if len(rows) < 3:
-        ng(f"{d}: Log.txt に {t0} 時間以降の行が足りない")
+        ng(f"{d}: Log.txt has too few rows from {t0} h on")
         return
     s0 = rows[0][1]
     dev = max(abs(s - s0) for _, s in rows) / s0
     print(f"  {d}: S_total from {t0} h = {s0:.14f} m, max relative deviation {dev:.2e}")
     if dev > 1e-10:
-        ng(f"{d}: 総水量が一定でない(相対 {dev:.2e})")
+        ng(f"{d}: the total storage is not constant (relative {dev:.2e})")
 
 
 CTOL = 1e-5     # 濃度の 1 mg/L からのずれの許容(項目 3)
@@ -102,12 +102,12 @@ def conc(d, k=None):
         n, cells = n + 1, cells + nw
         lo, hi, dev = min(lo, a), max(hi, b), max(dev, e)
     if n == 0:
-        ng(f"{d}: 水のあるセルを持つ分布がない")
+        ng(f"{d}: no output frame has wet cells")
         return
     what = f"frame {k}" if k is not None else f"{n} frames"
     print(f"  {d}: concentration on {cells} wet cells ({what}): {lo:.7f} .. {hi:.7f} mg/L, max |C - 1| {dev:.1e}")
     if dev > CTOL:
-        ng(f"{d}: 濃度が 1 mg/L からずれている({lo:.7f} .. {hi:.7f})")
+        ng(f"{d}: the concentration departs from 1 mg/L ({lo:.7f} .. {hi:.7f})")
 
 
 def rain(d, area):
@@ -118,7 +118,7 @@ def rain(d, area):
     rel = abs(s - expect) / expect
     print(f"  {d}: final S_total {s:.12f} m, rain total {expect:.12f} m (relative {rel:.2e})")
     if rel > 1e-6:
-        ng(f"{d}: 最終の総水量が雨の総量と一致しない(相対 {rel:.2e})")
+        ng(f"{d}: the final total storage does not match the total rainfall (relative {rel:.2e})")
 
 
 def ledger(d):
@@ -134,7 +134,7 @@ def ledger(d):
             worst = max(worst, abs(res) / inp)
     print(f"  {d}: wq ledger closure, max relative residual {worst:.2e}")
     if worst > 1e-6:
-        ng(f"{d}: 水質の台帳が閉じない(相対 {worst:.2e})")
+        ng(f"{d}: the water-quality ledger does not close (relative {worst:.2e})")
 
 
 def evap_rows(d):
@@ -149,7 +149,7 @@ def evap(d, area, pet, t0):
     rate = pet * 1e-3 / 86400.0 * area      # m3/s(要求がすべて満たされるときの蒸発散)
     rows = [r for r in evap_rows(d) if r[0] >= t0 * 3600.0 - 1e-6]
     if len(rows) < 3:
-        ng(f"{d}: evap.csv に {t0} 時間以降の記録が足りない")
+        ng(f"{d}: evap.csv has too few records from {t0} h on")
         return
     ta, va = rows[0]
     worst = 0.0
@@ -161,7 +161,7 @@ def evap(d, area, pet, t0):
           f"(PET x area x time {rate*(t - ta):.6e}), max relative deviation {worst:.2e} "
           f"over {len(rows) - 1} records")
     if worst > 1e-6:
-        ng(f"{d}: 蒸発散が PET × 面積 × 時間 と一致しない(相対 {worst:.2e})")
+        ng(f"{d}: evapotranspiration does not match PET × area × time (relative {worst:.2e})")
 
 
 def evbal(d, area):
@@ -174,7 +174,7 @@ def evbal(d, area):
     print(f"  {d}: final S_total {s:.10f} m + ET {et:.10f} m = {s + et:.10f} m, "
           f"rain total {rain:.10f} m (relative {rel:.2e})")
     if rel > 1e-6:
-        ng(f"{d}: 総水量 + 蒸発散 が雨の総量と一致しない(相対 {rel:.2e})")
+        ng(f"{d}: total storage + evapotranspiration does not match the total rainfall (relative {rel:.2e})")
 
 
 def main(argv):

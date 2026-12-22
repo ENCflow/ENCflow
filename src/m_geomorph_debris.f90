@@ -4,18 +4,17 @@
 !   (sed_active は f_debris でも立つ)、ここは河床との侵食・堆積のみ。
 !   設計全文は docs/debris_plan.md §2.2。
 !
-!   平衡濃度 C∞(勾配領域で切替。C は混合体積濃度 hs/(h+hs)):
-!     tanθ >  0.138        : C∞ = tanθ / (s(tanφ − tanθ))(石礫型。導出式)
-!     0.03 < tanθ ≤ 0.138 : C∞ = 6.7・C∞d²(未成熟)
-!     tanθ ≤ 0.03         : C∞ = 0(掃流域は堆積側に一本化。第3領域式は
-!                            文献照合後に追加 — debris_plan.md §1)
-!     上限 C∞ ≤ 0.9C*(C* = 1−λ)
-!   出典(2026-11-22 照合。debris_plan.md §1 の照合更新4): 係数 6.7 は掃流状集合流動の平衡濃度
-!   c_LS∞ = 6.7 c∞²(高橋・中川・山敷1991 京大防災研年報 34 B-2 式(12)。「従来の実験の結果に
-!   よれば」)。上限 0.9C* は同論文の「急勾配路床上では、およそ 0.9c* 程度で流れる」。閾値 0.138 は
-!   6.7 c∞² = c∞(c∞ = 1/6.7)となる勾配を s = 1.65・tanφ = 0.7 で解いた値で、文献値ではない
-!   (φ・s を変えると本来は動くが、ここでは固定している)。
-!   【要文献照合】閾値 0.03(未成熟/掃流の境界)だけは出典が確かめられていない。
+!   平衡濃度 C∞(C は混合体積濃度 hs/(h+hs)。C∞d = min(tanθ / (s(tanφ − tanθ)), 0.9C*) は石礫型の導出式、
+!   tanθ ≥ tanφ は上限 0.9C*(C* = 1−λ)):
+!     tanθ > 0.03 : C∞ = C∞d(石礫型)。ただし 6.7・C∞d² < C∞d の所(C∞d < 1/6.7)は 6.7・C∞d²(未成熟 =
+!                   掃流状集合流動)。境の勾配は s・tanφ/(6.7 + s)(φ = 35°・s = 1.65 で 0.138)
+!     tanθ ≤ 0.03 : C∞ = 0(掃流域は堆積側に一本化。Takahashi ら 2001 の式(12)の掃流の式は入れていない)
+!   出典: 係数 6.7 と「掃流状集合流動の平衡濃度 c_LS∞ = 6.7 c∞² は c∞ より小さく計算される所でだけ使う」は
+!   高橋・中川・山敷1991(京大防災研年報 34 B-2)式(12)。上限 0.9C* は同論文の「急勾配路床上では、およそ
+!   0.9c* 程度で流れる」。Takahashi, Nakagawa, Satofuka & Kawaike(2001, J. Natural Disaster Science 23(2))
+!   式(10)〜(12)は流れの型を水面勾配の固定の値 0.138・0.03 で分ける。0.138 は年報の規則を tanφ = 0.7・
+!   s = 1.65 で解いた勾配(0.1383)に当たる。ここは、φ・s を変えても C∞ が勾配に対して連続になる年報の
+!   規則を使い、年報にない 0.03 は 2001 年の値を使う(developer.md §176.1)。
 !
 !   交換速度(河床深さレート、×|V|。形は高橋(1992)系【要文献照合】):
 !     侵食(C < C∞): i_e = δe・(C∞−C)/(C*−C∞)・|V|
@@ -55,12 +54,11 @@ submodule(m_geomorph) m_geomorph_debris
   use m_sysdep_util, only : sysdep_mkdir
   implicit none
 
-  ! 勾配領域の閾値と係数(出典はヘッダ。0.03 だけ【要文献照合】。原式固定で
-  ! namelist にしない — developer.md §19.8 の原則2)
-  real, parameter :: db_tan1 = 0.138     ! 石礫型/未成熟の境界 tanθ
-  real, parameter :: db_tan2 = 0.03      ! 未成熟/掃流の境界 tanθ
-  real, parameter :: db_immat = 6.7      ! 未成熟領域の係数(C∞ = 6.7 C∞d²)
+  ! 平衡濃度の係数と勾配の閾値(出典はヘッダ。原式固定で namelist にしない — developer.md §19.8 の原則2)
+  real, parameter :: db_tan2 = 0.03      ! 未成熟/掃流の境界 tanθ(Takahashi ら 2001)
+  real, parameter :: db_immat = 6.7      ! 未成熟の係数(C∞ = 6.7 C∞d²。石礫型より小さい所だけ)
   real, parameter :: db_cfrac = 0.9      ! C∞ の上限係数(C∞ ≤ 0.9 C*)
+  real, parameter :: db_tanphi_min = 0.138   ! db_phi の下限の tanφ(φ ≈ 7.9°。入力の確かめ)
 
   ! 高橋・中川(1991)新砂防 44(3) の定数(原式固定。f_dbed=3)
   real, parameter :: tk_ab = 0.02        ! a_i・sinα_i(式(2)(15)の 0.02)
@@ -114,8 +112,9 @@ module subroutine init_debris(gm, p, g, list)
       call par_stop("list_geomorph: f_debris requires db_phi in (0, 90) deg")
     end if
     gm%db_tanphi = tan(phi * deg2rad)
-    ! 石礫型領域(tanθ > 0.138)で分母 tanφ − tanθ が定義されるための下限
-    if (gm%db_tanphi <= db_tan1) then
+    ! 入力の確かめ: φ の下限(tanφ > 0.138、φ ≈ 7.9°)。礫質土砂の内部摩擦角は 30〜40° で、
+    ! これより小さい値は入力の誤りとして止める
+    if (gm%db_tanphi <= db_tanphi_min) then
       call par_stop("list_geomorph: db_phi is too small, tan(phi) > 0.138 is required " &
                     // "(internal friction angle of sediment is usually 30-40 deg)")
     end if
@@ -154,7 +153,7 @@ module subroutine init_debris(gm, p, g, list)
   !   2 = 江頭・芦田1992: E = |V|・C*・tan(θ−θe)。追加パラメータなし。
   !       典拠: Egashira & Ashida (1992), Morpho2DH Solver Manual 式(5)-(7)
   !   3 = 高橋・中川1991: 飽和床侵食(式12)+慣性係数付き堆積(式27)。
-  !       レートは δe/δd・q_T/d_L(db_d50 必須)。
+  !       レートは δe/δd・q_T/d_L(粒径 db_d50。既定 0.05 m)。
   !       典拠: 高橋・中川, 新砂防 44(3), 1991, 12-19
   ! 代表粒径は f_dbed=3 / f_dbres=2,3 が使う(既定 0.05 m = 石礫型の d_L。§62)
   d50 = list%db_d50
@@ -166,7 +165,7 @@ module subroutine init_debris(gm, p, g, list)
       gm%f_dbed = list%f_dbed
     case (3)
       if (d50 <= 0.0) then
-        call par_stop("list_geomorph: f_dbed=3 requires db_d50 > 0(レート q_T/d_L の粒径)")
+        call par_stop("list_geomorph: f_dbed=3 requires db_d50 > 0 (grain size d_L of the rate q_T/d_L)")
       end if
       gm%f_dbed = list%f_dbed
     case (4)            ! 速度比例連行(E = δe・|V|。雪崩・岩屑なだれの走路連行)
@@ -220,42 +219,42 @@ module subroutine init_debris(gm, p, g, list)
       end if
     case (2)      ! 江頭構成則(τy + 層流抵抗。江頭ら1989 式(25)/Morpho2DH 式(17)(19))
       if (list%db_vstop <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=2 requires db_vstop > 0(降伏判定の閾値)")
+        call par_stop("list_geomorph: f_dbres=2 requires db_vstop > 0 (yield threshold)")
       end if
       if (d50 <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=2 requires db_d50 > 0(層流抵抗の h/d)")
+        call par_stop("list_geomorph: f_dbres=2 requires db_d50 > 0 (h/d of the laminar resistance)")
       end if
       erest = gm_param("db_erest", list%db_erest, 0.85, "")   ! 江頭系の慣用値(§62)
       if (erest <= 0.0 .or. erest > 1.0) then
         call par_stop("list_geomorph: f_dbres=2 requires db_erest in (0, 1]" &
-                      // "(粒子の反発係数。材料固有値 — 文献に既定なし)")
+                      // " (particle restitution coefficient; a material value with no default in the literature)")
       end if
       if (list%db_cmin <= 0.0 .or. list%db_cmin >= gm%db_cstar) then
         call par_stop("list_geomorph: db_cmin must be in (0, C*)")
       end if
     case (3)      ! 高橋・中川1991 石礫型(式(22)-(25)。tanα'=0.45, A'=4 は原式固定)
       if (list%db_vstop <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=3 requires db_vstop > 0(降伏判定の閾値)")
+        call par_stop("list_geomorph: f_dbres=3 requires db_vstop > 0 (yield threshold)")
       end if
       if (d50 <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=3 requires db_d50 > 0(抵抗則の d_L/h)")
+        call par_stop("list_geomorph: f_dbres=3 requires db_d50 > 0 (d_L/h of the resistance law)")
       end if
       if (list%db_cmin <= 0.0 .or. list%db_cmin >= gm%db_cstar) then
         call par_stop("list_geomorph: db_cmin must be in (0, C*)")
       end if
     case (4)      ! Voellmy 等価流体(降伏 μ + 乱流項 gV²/(ξh)。RAMMS/Titan2D 系)
-      ! 既定 μ=0.2, ξ=1000(RAMMS の中庸。雪崩 0.15〜0.3/1000〜3000、岩屑なだれは
-      ! μ 0.1・ξ 200〜500 と小さめ。慣性なし底層 bs_mu/bs_xi とは別校正。§62)
+      ! 既定 μ=0.2, ξ=1000(RAMMS の雪崩の慣用域 0.15〜0.3/1000〜3000 の、μ は中ほど・ξ は下端。
+      ! 岩屑なだれは μ 0.1・ξ 200〜500 と小さめ。慣性なし底層の bs_mu/bs_xi とは別の値。§62)
       mu = gm_param("db_mu", list%db_mu, 0.2, "")
       xi = gm_param("db_xi", list%db_xi, 1000.0, " m/s2")
       if (mu <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=4 requires db_mu > 0(Voellmy 摩擦係数)")
+        call par_stop("list_geomorph: f_dbres=4 requires db_mu > 0 (Voellmy friction coefficient)")
       end if
       if (xi <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=4 requires db_xi > 0(Voellmy 乱流係数 m/s²)")
+        call par_stop("list_geomorph: f_dbres=4 requires db_xi > 0 (Voellmy turbulence coefficient, m/s2)")
       end if
       if (list%db_vstop <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=4 requires db_vstop > 0(降伏判定の閾値)")
+        call par_stop("list_geomorph: f_dbres=4 requires db_vstop > 0 (yield threshold)")
       end if
       if (list%db_cmin <= 0.0 .or. list%db_cmin >= gm%db_cstar) then
         call par_stop("list_geomorph: db_cmin must be in (0, C*)")
@@ -263,10 +262,10 @@ module subroutine init_debris(gm, p, g, list)
     case (5)      ! 一定停止応力 τ_y + マニング合成(VolcFlow 型)
       tauy = gm_param("db_tauy", list%db_tauy, 10000.0, " Pa")  ! 火砕流 5〜50 kPa の下寄り(§62)
       if (tauy <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=5 requires db_tauy > 0(停止応力 Pa)")
+        call par_stop("list_geomorph: f_dbres=5 requires db_tauy > 0 (constant retarding stress, Pa)")
       end if
       if (list%db_vstop <= 0.0) then
-        call par_stop("list_geomorph: f_dbres=5 requires db_vstop > 0(降伏判定の閾値)")
+        call par_stop("list_geomorph: f_dbres=5 requires db_vstop > 0 (yield threshold)")
       end if
       if (list%db_cmin <= 0.0 .or. list%db_cmin >= gm%db_cstar) then
         call par_stop("list_geomorph: db_cmin must be in (0, C*)")
@@ -285,7 +284,7 @@ module subroutine init_debris(gm, p, g, list)
     case (1)
       if (list%f_dbres < 1 .or. list%f_dbres > 4) then
         call par_stop("list_geomorph: f_dbcurv=1 requires f_dbres=1..4" &
-                      // "(降伏項が垂直応力に比例する抵抗則)")
+                      // " (resistance laws whose yield term is proportional to the normal stress)")
       end if
     case default
       call par_stop("list_geomorph: f_dbcurv must be 0 or 1")
@@ -381,7 +380,7 @@ module subroutine init_debris(gm, p, g, list)
   end select
   gm%f_dbsel = list%f_dbsel
 
-  ! 間隙水の連行(f_dbwet。高橋・中川1991 式(5)の源泉 i{c*+(1−c*)s_b} 形)
+  ! 間隙水の連行(f_dbwet。高橋・中川・山敷1991(京大防災研年報 34 B-2)式(5)の源泉 i{c*+(1−c*)s_b} 形)
   select case (list%f_dbwet)
     case (0)
       continue
@@ -395,24 +394,24 @@ module subroutine init_debris(gm, p, g, list)
       !  指定の有無で判定する。fn_gwflow を書いたまま f_gwvertical=0 で
       !  無効化している構成もエラーになるが、メッセージで案内する)
       if (len_trim(p%fn_gwflow) > 0) then
-        call par_stop("list_geomorph: f_dbwet=1 は gwflow と併用できません" &
-                      // "(侵食時の間隙水放出が容量引き渡しと二重計上になります。" &
-                      // " fn_gwflow の指定を外してください。gwflow と併用するなら f_dbwet=2)")
+        call par_stop("list_geomorph: f_dbwet=1 cannot be combined with gwflow (the pore water released by " &
+                      // "erosion would be counted twice with the hand-over of the excess over the capacity); " &
+                      // "remove fn_gwflow, or use f_dbwet=2 with gwflow")
       end if
     case (2)
       ! gwflow 併用の間隙水(developer.md §28.7): 堆積で増えた層の容量を地表水で
       ! 満たし、侵食で削られた層の間隙水を地下貯留から戻す。hg を使うので gwflow が要る
       if (len_trim(p%fn_gwflow) == 0) then
-        call par_stop("list_geomorph: f_dbwet=2 は gwflow(fn_gwflow)が必要です" &
-                      // "(gwflow なしで間隙水を扱うなら f_dbwet=1)")
+        call par_stop("list_geomorph: f_dbwet=2 requires gwflow (fn_gwflow); to treat pore water " &
+                      // "without gwflow, use f_dbwet=1")
       end if
     case (3)
       ! 2 に保持水 w_r = λ − sy0 の授受を足す(developer.md §28.17)。2 は排水可能分 sy0 しか
       ! 授受しないので、sy0 < λ では堆積物が間隙の一部しか水を取らず、残りが地表に余る。
       ! 3 は土と一緒に動く保持水も授受し、堆積物は全間隙 λ の水を取る(侵食・崩壊では戻す)
       if (len_trim(p%fn_gwflow) == 0) then
-        call par_stop("list_geomorph: f_dbwet=3 は gwflow(fn_gwflow)が必要です" &
-                      // "(gwflow なしで間隙水を扱うなら f_dbwet=1)")
+        call par_stop("list_geomorph: f_dbwet=3 requires gwflow (fn_gwflow); to treat pore water " &
+                      // "without gwflow, use f_dbwet=1")
       end if
       if (g%sy0 > (1.0 - gm%db_cstar) * (1.0 + 1.0e-12)) then
         call par_stop("list_geomorph: f_dbwet=3 requires sy0 <= fluv_porosity " &
@@ -851,12 +850,12 @@ module subroutine calc_debris(gm, p, g, s, dtw)
         if (gva) dzc = dzb * s%gv(i,j)
         s%z(i,j) = s%z(i,j) + dzc
         s%sd(i,j) = s%sd(i,j) + dzc
-        ! 間隙水の連行(f_dbwet=1。高橋・中川1991 式(5)の源泉
-        ! i{c*+(1−c*)s_b} の水側。
+        ! 間隙水の連行(f_dbwet=1。高橋・中川・山敷1991 式(5)の源泉 i{c*+(1−c*)s_b} の水側。原式は
+        ! s_b を侵食だけに使い堆積を飽和(1)とするが、河床の飽和度をいつも s_b とみなして堆積にも掛ける(独自)。
         ! gwflow 併用は init で排除済み。地表水 h と同じ空隙の柱の dzb で数える = 家屋の空隙率の
         ! セルでも、出入りする水の体積は河床の変化 dzc の間隙の水と同じ。§148.4):
         !   侵食(Δz<0): λ・s_b・|Δz| の間隙水を地表水 h へ放出(飽和床)
-        !   堆積(Δz>0): 同量を埋没(地表水の範囲で。不足分は不飽和堆積)
+        !   堆積(Δz>0): 同量を埋没(地表水の範囲で。不足分は不飽和堆積。堆積と侵食の往復で水が消えない)
         if (gm%f_dbwet == 1) then
           dhw = -gm%db_lamsb * dzb
           if (sect_cell(s, i, j)) then
@@ -1542,7 +1541,8 @@ end function
 ! 緩い勾配の掃流状集合流動の平衡濃度(f_dbimm = 1。developer.md §28.18)
 !   c_LS∞ = 6.7 c∞²(高橋・中川・山敷1991 京大防災研年報 34 B-2 式(12)。「従来の実験の結果に
 !   よれば」)。c_LS∞ が石礫型の平衡濃度 c∞ より小さく計算される領域(c∞ < 1/6.7)だけで使い、
-!   それ以外は c∞ のまま返す。引数は ceq_egashira の値(上限 0.9C* つき)
+!   それ以外は c∞ のまま返す。引数は石礫型の平衡濃度(f_dbed = 3 は ceq_egashira の値、f_dbed = 1 は
+!   ceq_debris の C∞d。どちらも上限 0.9C* つき)
 !----------------------------------------------------------------------
 pure function ceq_immature(cstn) result(cinf)
   real, intent(in) :: cstn
@@ -1598,13 +1598,14 @@ end function
 
 
 !----------------------------------------------------------------------
-! 高橋型の平衡濃度 C∞(勾配領域で切替。ヘッダの【要文献照合】参照)
+! 高橋型の平衡濃度 C∞(f_dbed = 1。石礫型と、それより小さい所の未成熟。式と出典はヘッダ)
+!   未成熟の選び方は f_dbimm の ceq_immature と同じ(年報の規則。境の勾配は φ・s で動く)
 !----------------------------------------------------------------------
 pure function ceq_debris(gm, tanth) result(cinf)
   type(t_geomorph), intent(in) :: gm
   real, intent(in) :: tanth
   real :: cinf
-  real :: cinfd, cmax
+  real :: cmax
   cinf = 0.0
   if (tanth <= db_tan2) return                  ! 掃流域: 堆積側に一本化
   cmax = db_cfrac * gm%db_cstar
@@ -1612,12 +1613,7 @@ pure function ceq_debris(gm, tanth) result(cinf)
     cinf = cmax
     return
   end if
-  cinfd = tanth / (gm%sgrav * (gm%db_tanphi - tanth))   ! 石礫型(導出式)
-  if (tanth > db_tan1) then
-    cinf = min(cinfd, cmax)
-  else
-    cinf = min(db_immat * cinfd**2, cmax)               ! 未成熟
-  end if
+  cinf = ceq_immature(min(tanth / (gm%sgrav * (gm%db_tanphi - tanth)), cmax))
 end function
 
 

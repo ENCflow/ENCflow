@@ -14,7 +14,8 @@ error is 1.2e-6 (tolerance 1e-4). The model is described in the chapter
 [notes on sediment transport](../../../docs/en/users_guide/sediment.md#limestone-dissolution-f_dissol).
 
 The case also checks that a restart saved part way through a landform-update interval continues byte-identically to the
-straight run (A and F), and that the screen record `Log.txt` of configuration A agrees with the reference.
+straight run (A and F), that the screen record `Log.txt` of configuration A agrees with the reference, and that settings in
+which nothing writes the water stop at start-up.
 
 **Contents**
 
@@ -172,8 +173,9 @@ interval writes the accumulated water to the private file `geomorph_dissol.dat`.
 
 ## Pass criteria
 
-`Run.sh` runs 14 computations (10 configurations and 2 round trips), judges them with `Check_analytic.py` (criterion 1), `cmp`
-(criterion 2) and `Compare_ref.sh` (criterion 3), and prints `=== dissol verification PASS ===` when all pass.
+`Run.sh` runs 14 computations (10 configurations and 2 round trips) and 3 settings that should stop, judges them with
+`Check_analytic.py` (criterion 1), `cmp` (criterion 2), `Compare_ref.sh` (criterion 3) and the exit codes and screen messages
+(criterion 4), and prints `=== dissol verification PASS ===` when all pass.
 
 **1. Agreement with the analytical values** (A–J). `Check_analytic.py <configuration> <result directory>` reads the final
 `Z9998.bil` (single precision) into double precision and checks in every cell
@@ -201,6 +203,18 @@ run of A are byte-identical under `cmp` to the same files in `save_all/` of the 
 `param.txt` is the same as the `param.txt` of the reference (ignoring comments and white space), it passes identical files; otherwise
 each numeric token agrees when all its printed digits are the same (ULP = 0, RTOL = ATOL = 0). `Log.txt` records the water
 storage (surface S_surf, subsurface S_grnd) every 10 s and does not contain the ground elevation.
+
+**4. Settings in which nothing writes the water stop at start-up.** The 3 settings below end with a non-zero exit code and
+write `ERROR:` followed by the message in the table to their screen records (`Screen_stop_*.log`). The stop comes from the
+initialisation of dissolution (`param_stop_src5.txt`) and from the check after the groundwater initialisation (the other two).
+`Screen.log` is also searched to confirm that B, which has the same groundwater and uses the sink term, does not stop but
+warns that the infiltration term stays 0 (`WARNING: geomorph: dissol_src=1 reads the infiltration`).
+
+| Setting | Contents | Stop message (its start) |
+|---|---|---|
+| `param_stop_vert.txt` | Infiltration (`dissol_src = 1`) with the groundwater of B (no vertical infiltration), no sink term | `list_geomorph: the dissolution water stays 0: dissol_src=1 reads the infiltration` |
+| `param_stop_leak.txt` | Recharge to the rock (`dissol_src = 4`) with the groundwater of B (no layer exchange), no sink term | `list_geomorph: the dissolution water stays 0: dissol_src=4 reads the recharge` |
+| `param_stop_src5.txt` | Recharge to the rock + runoff on bare rock (`dissol_src = 5`) without groundwater (no `fn_gwflow`) | `list_geomorph: dissol_src=4/5 requires fn_gwflow` |
 
 ## Results
 
@@ -251,6 +265,10 @@ same cell, as in Figure 2 (a).
 - In G the safety valve acts in every cell at every update (441 × 20 = 8820 times), and at the end
   "dissolution dzmax clip fired in 8820 cell-updates" is written to standard error.
 - Both round trips are byte-identical to the straight runs in all 4 files, and the `Log.txt` of A is identical to the reference.
+- The 3 settings that should stop all stop at initialisation (exit code 1) with the messages in the table. B writes
+  "WARNING: geomorph: dissol_src=1 reads the infiltration, which only a vertical groundwater model writes (…); that part of the
+  dissolution water stays 0" at start-up and runs to the end. B sets the diffuse term to 0 to check only the sink term, so the
+  warning is as intended.
 - The volume of dissolved rock printed at the end, "dissolution removed … m3 of rock", equals the sum of the dissolved thickness
   w × the cell area of 4 m² to the printed digits in every configuration (A 0.70560, B 1.02098, C 2.11680, D 0.01440, E 0.70560,
   F 1.12473, G 0.35280, H 1.41120, I 1.41120, J 0.81144 m³; A includes the part that becomes residue). It is not judged.
@@ -277,29 +295,32 @@ same cell, as in Figure 2 (a).
   (0.99 in F, 0.5 in J). Runoff flowing down a slope (that water arriving from upstream is not counted) is not checked.
 - The safety valve (G) discards the excess dissolving capacity, so the dissolving capacity is not conserved. The number of
   activations is shown at the end, but not in which cells.
+- Whether a run stops at start-up depends only on whether the settings contain something that writes the water (vertical
+  infiltration, layer exchange, inlets). A run in which the water stays 0 because there is no rain or ponding does not stop.
 - The reference comparison of `Log.txt` looks only at the water storage, not at the ground elevation.
 
 ## How to run
 
 ```
 make
-./Run.sh            # serial (14 computations, about 1 minute or less)
+./Run.sh            # serial (14 computations and 3 settings that stop, about 1 minute or less)
 ./Run_MPI.sh 2      # MPI (N ranks; default 2)
 python3 Fig.py      # draws Figures 1 and 2 in figs/ (English: python3 Fig.py en, in en/figs/)
 ```
 
-Only the `Log.txt` of A is compared with a reference (criterion 3); the rest is judged by `Check_analytic.py` (criterion 1) and
-`cmp` (criterion 2). `Run_MPI.sh` runs the 10 configurations other than the round trips on N ranks, applies the same analytical
-checks and compares the `Log.txt` of A with the serial reference (ULP = 0). `Run.sh` also copies the `result*` of the 10
-configurations to `result*_serial`, and `Run_MPI.sh` compares the bil files with them byte by byte (if `Run.sh` has not been run
-first, it prints a WARNING and does not compare). The pit (rows 10 to 12) straddles a band boundary on both 2 and 4 ranks, so
-the halo exchange of lateral dissolution is exercised as well.
+Only the `Log.txt` of A is compared with a reference (criterion 3); the rest is judged by `Check_analytic.py` (criterion 1),
+`cmp` (criterion 2) and the exit codes and screen messages (criterion 4). `Run_MPI.sh` runs the 10 configurations other than
+the round trips on N ranks, applies the same analytical checks and compares the `Log.txt` of A with the serial reference
+(ULP = 0). `Run.sh` also copies the `result*` of the 10 configurations to `result*_serial`, and `Run_MPI.sh` compares the bil
+files with them byte by byte (if `Run.sh` has not been run first, it prints a WARNING and does not compare). The pit (rows 10
+to 12) straddles a band boundary on both 2 and 4 ranks, so the halo exchange of lateral dissolution is exercised as well.
 
 | File | Contents |
 |---|---|
 | `param.txt`, `param_sink.txt`, `param_rain.txt`, `param_lat.txt`, `param_lata.txt`, `param_surf.txt`, `param_clip.txt`, `param_map2.txt`, `param_rech.txt`, `param_rechsurf.txt` | Configurations A to J |
 | `param_rt1.txt`, `param_rt2.txt` | Round trip of A (0 → 52 s saved, 52 → 100 s continued) |
 | `param_surf_rt1.txt`, `param_surf_rt2.txt` | Round trip of F (0 → 1830 s saved, 1830 → 3600 s continued) |
+| `param_stop_vert.txt`, `param_stop_leak.txt`, `param_stop_src5.txt` | The 3 settings that should stop at start-up (criterion 4) |
 | `data_dissol/sol.txt`, `data_dissol/sol2.txt` | Soluble fraction of B (1 in the central 5 × 5, 0 elsewhere) and of H (2 in every cell) |
 | `data_dissol/zpit.txt` | Terrain of D and E (−1 m in the central 3 × 3, 0 elsewhere) |
 | `Check_analytic.py` | Criterion 1 (the configuration is chosen by `a` to `j`) |
@@ -309,6 +330,7 @@ the halo exchange of lateral dissolution is exercised as well.
 | `save_all/`, `save_rt/`, `save_surf_rt/` | Saves of the straight run and round trip of A and of the round trip of F (`state.dat`, `geomorph_dissol.dat`) |
 | `result*_serial/` | Copies of the serial results of the 10 configurations left by `Run.sh` (`Run_MPI.sh` compares the bil files) |
 | `result/Log.txt`, `reference/Log.txt` | Screen record of A and its reference |
+| `Screen.log`, `Screen_stop_*.log` | Screen records of the computations and of the settings that stop (searched by criterion 4) |
 
 ## Related documents
 
@@ -319,7 +341,8 @@ the halo exchange of lateral dissolution is exercised as well.
 - The conduit continuum layer in [Groundwater](../../../docs/en/users_guide/gwflow.md#conduit-continuum-layer-f_gwconduit1-list_gwflow_conduit)
   — sinks of B and the layer exchange of I and J
 - developer.md §86 (limestone dissolution): §86.3 lateral dissolution, §86.4 surface-flow source, §86.5 safety valve, §86.6
-  multiplier of the soluble fraction, §86.8 recharge to the rock, §86.9 the runoff of the pairing of recharge and runoff
+  multiplier of the soluble fraction, §86.8 recharge to the rock, §86.9 the runoff of the pairing of recharge and runoff;
+  §177.5 stopping and warning on settings in which nothing writes the water
 - [docs/karst_plan.md](../../../docs/karst_plan.md) (in Japanese) §2.5 (lateral dissolution), §2.7 (surface-flow source), §3 (verification)
 - [test/conduit](../../conduit/en/README.md) (the conduit continuum layer underlying B), [test/rockfall](../../rockfall/en/README.md)
   (talus dissolution), [examples/karst](../../../examples/karst/en/README.md), [examples/tower_karst](../../../examples/tower_karst/en/README.md),

@@ -71,7 +71,7 @@ def flow_tree(z, valid):
             heapq.heappush(heap, (max(zz[jn, im], zc), cnt, jn, im))
             cnt += 1
     if seen.sum() != valid.sum():
-        sys.exit("make_catchment.py: 流域マスクが 8 近傍でつながっていない")
+        sys.exit("make_catchment.py: the basin mask is not connected through the 8 neighbours")
     # --- D8: 自分より低い隣のうち勾配が最大のセルへ(あれば Priority-Flood の流下先を置き換える) ---
     zp = np.pad(zfill, 1, constant_values=np.inf)
     best = np.zeros((ny, nx))
@@ -98,9 +98,9 @@ def flow_tree(z, valid):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--outlet", type=int, nargs=2, default=(307, 308), metavar=("I", "J"),
-                    help="出口セル(元の格子の列 i・行 j。1 始まり)")
-    ap.add_argument("--margin", type=int, default=2, help="外接矩形の外に付ける領域外のセル数")
-    ap.add_argument("--out", default="data", help="出力ディレクトリ")
+                    help="outlet cell (column i, row j of the source grid; 1-based)")
+    ap.add_argument("--margin", type=int, default=2, help="number of outside cells added around the bounding box")
+    ap.add_argument("--out", default="data", help="output directory")
     a = ap.parse_args()
 
     z = np.loadtxt(f"{SRC}/Chichibu_50m_filled.txt")
@@ -109,7 +109,7 @@ def main():
     ny, nx = z.shape
     io, jo = a.outlet[0] - 1, a.outlet[1] - 1
     if not basin[jo, io]:
-        sys.exit("make_catchment.py: 出口セルが流域マスクの外にある")
+        sys.exit("make_catchment.py: the outlet cell is outside the basin mask")
 
     rcv_j, rcv_i, order, zfill = flow_tree(z, basin)
     nfill = int((basin & (zfill > z + 1e-6)).sum())
@@ -128,7 +128,7 @@ def main():
             if jg < 0 or acc[jn, im] > acc[jg, ig]:
                 jg, ig = jn, im
     if jg < 0:
-        sys.exit("make_catchment.py: 出口セルへ流れ込むセルがない")
+        sys.exit("make_catchment.py: no cell flows into the outlet cell")
 
     # 集水域 = 測るセルの上流(下流から上流への順に、流下先が集水域なら自分も集水域)と出口セル。
     # 出口セルへ横から直接落ちるセルは入れない(流域を出る水がすべて測るセルの列を通るようにする)
@@ -180,7 +180,7 @@ def main():
     j1, j2 = js.min() - a.margin, js.max() + a.margin + 1
     i1, i2 = is_.min() - a.margin, is_.max() + a.margin + 1
     if j1 < 0 or i1 < 0 or j2 > ny or i2 > nx:
-        sys.exit("make_catchment.py: 余白が元の格子からはみ出す(--margin を小さくする)")
+        sys.exit("make_catchment.py: the margin extends beyond the source grid (reduce --margin)")
     sl = (slice(j1, j2), slice(i1, i2))
     os.makedirs(a.out, exist_ok=True)
     np.savetxt(f"{a.out}/z.txt", z[sl], fmt="%.3f")

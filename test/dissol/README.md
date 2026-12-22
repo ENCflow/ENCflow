@@ -9,8 +9,8 @@
 [土砂・地形変化](../../docs/users_guide/geomorph.md#石灰岩の溶食f_dissol)の章と
 [土砂輸送の解説](../../docs/users_guide/sediment.md#石灰岩の溶食f_dissol)にあります。
 
-あわせて、地形更新の間隔の途中で保存したリスタートの継続が通し計算とバイト一致すること(A・F)と、構成 A の画面の記録
-`Log.txt` が reference と一致することを確かめます。
+あわせて、地形更新の間隔の途中で保存したリスタートの継続が通し計算とバイト一致すること(A・F)、構成 A の画面の記録
+`Log.txt` が reference と一致すること、水量を書くものがない設定が開始時に止まることを確かめます。
 
 **目次**
 
@@ -157,8 +157,8 @@ p_w = \frac{h_w \sum L}{h_w \sum L + \Delta x^2}
 
 ## 判定
 
-`Run.sh` は 14 の計算(10 構成と 2 組の往復)を回し、`Check_analytic.py`(項目 1)、`cmp`(項目 2)、`Compare_ref.sh`(項目 3)で
-判定し、全部が合格なら `=== dissol verification PASS ===` を出します。
+`Run.sh` は 14 の計算(10 構成と 2 組の往復)と止まるはずの 3 つの設定を回し、`Check_analytic.py`(項目 1)、`cmp`(項目 2)、
+`Compare_ref.sh`(項目 3)、終了コードと画面の文言(項目 4)で判定し、全部が合格なら `=== dissol verification PASS ===` を出します。
 
 **1. 解析値に一致する**(A〜J)。`Check_analytic.py <構成> <結果のディレクトリ>` は終了時の `Z9998.bil`(単精度)を倍精度にして、
 全セルで次の不等式を確かめます。
@@ -185,6 +185,17 @@ D・E はさらに溶けた厚さの総和を見ます(N は D が 9、E が 441
 `param.txt` と(注釈と空白を除いて)同じことを確かめてから、ファイルが同一なら合格、違えば数値の語ごとに、印字のすべての桁が
 同じなら一致とします(ULP = 0、RTOL = ATOL = 0)。`Log.txt` は水の貯留(地表 S_surf・地下 S_grnd)の 10 s ごとの記録で、
 地盤高を含みません。
+
+**4. 水量を書くものがない設定は開始時に止まる。** 次の 3 つの設定が 0 でない終了コードで終わり、画面の記録
+(`Screen_stop_*.log`)に `ERROR:` に続けて表の文言を出すことです。止めるのは、溶食の初期化(`param_stop_src5.txt`)と、
+地下水の初期化の後の検査(ほかの 2 つ)です。あわせて、同じ地下水で吸込穴の項を使う B が止まらずに、浸透の項が 0 のままに
+なることの警告(`WARNING: geomorph: dissol_src=1 reads the infiltration`)を出すことを `Screen.log` で確かめます。
+
+| 設定 | 内容 | 止める文言(頭の部分) |
+|---|---|---|
+| `param_stop_vert.txt` | B の地下水(鉛直浸透なし)で浸透量(`dissol_src = 1`)、吸込穴の項なし | `list_geomorph: the dissolution water stays 0: dissol_src=1 reads the infiltration` |
+| `param_stop_leak.txt` | B の地下水(層間交換なし)で岩への涵養(`dissol_src = 4`)、吸込穴の項なし | `list_geomorph: the dissolution water stays 0: dissol_src=4 reads the recharge` |
+| `param_stop_src5.txt` | 地下水なし(`fn_gwflow` 未指定)で岩への涵養 + 裸岩の流出水(`dissol_src = 5`) | `list_geomorph: dissol_src=4/5 requires fn_gwflow` |
 
 ## 結果
 
@@ -229,6 +240,9 @@ D・E はさらに溶けた厚さの総和を見ます(N は D が 9、E が 441
 - G は全セル・全更新(441 × 20 = 8820 回)で安全弁が働き、終了時に標準エラーへ「dissolution dzmax clip fired in 8820 cell-updates」が
   出ます。
 - リスタートの往復は 4 つのファイルとも通し計算とバイト一致し、A の `Log.txt` は reference と同一です。
+- 止まるはずの 3 つの設定は、どれも初期化で止まり(終了コード 1)、表の文言を出します。B は開始時に
+  「WARNING: geomorph: dissol_src=1 reads the infiltration, which only a vertical groundwater model writes (…); that part of the
+  dissolution water stays 0」を出して最後まで進みます。B は面的項を 0 にして吸込穴の項だけを確かめる構成なので、警告のとおりです。
 - 終了時に表示される溶けた岩の体積「dissolution removed … m3 of rock」は、どの構成も溶けた厚さ w × セル面積 4 m² の和に表示の
   桁で一致します(A 0.70560・B 1.02098・C 2.11680・D 0.01440・E 0.70560・F 1.12473・G 0.35280・H 1.41120・I 1.41120・J 0.81144 m³。
   A は残渣になる分を含む)。判定には使っていません。
@@ -251,18 +265,21 @@ D・E はさらに溶けた厚さの総和を見ます(N は D が 9、E が 441
 - 表面流源(F・J)は、平坦な面に湛水する流出水で裸岩の割合 $`f_b`$ を 1 つの値(F 0.99、J 0.5)ずつ確かめるだけです。斜面を
   流れ下る流出水(通過してきた水を数えないこと)は確かめません。
 - 安全弁(G)は超過分の溶解能を捨てるので、溶かす量は保存しません。発動の回数は終了時の表示で分かりますが、どのセルかは分かりません。
+- 開始時に止めるかどうかは、水量を書くもの(鉛直浸透・層間交換・枡)が設定にあるかだけで決めます。雨や湛水がないために
+  水量が 0 のままになる計算は止めません。
 - `Log.txt` の reference との比較は水の貯留だけを見て、地盤高は見ません。
 
 ## 実行
 
 ```
 make
-./Run.sh            # 逐次(14 の計算で約 1 分以下)
+./Run.sh            # 逐次(14 の計算と止まる 3 つの設定で約 1 分以下)
 ./Run_MPI.sh 2      # MPI(N ランク。既定 2)
 python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-reference と比べるのは A の `Log.txt` だけで(項目 3)、ほかの合否は `Check_analytic.py`(項目 1)と `cmp`(項目 2)が判定します。
+reference と比べるのは A の `Log.txt` だけで(項目 3)、ほかの合否は `Check_analytic.py`(項目 1)、`cmp`(項目 2)、終了コードと
+画面の文言(項目 4)が判定します。
 `Run_MPI.sh` は往復を除く 10 構成を N ランクで回し、同じ解析値の判定と、A の `Log.txt` の逐次の reference との比較(ULP = 0)を
 行います。`Run.sh` は 10 構成の `result*` を `result*_serial` にも複製し、`Run_MPI.sh` はそれと bil をバイト比較します
 (`Run.sh` を先に回していなければ WARNING を出して比べません)。窪み(行 10〜12)は 2 ランク・4 ランクのどちらでも帯の境を
@@ -273,6 +290,7 @@ reference と比べるのは A の `Log.txt` だけで(項目 3)、ほかの合�
 | `param.txt`・`param_sink.txt`・`param_rain.txt`・`param_lat.txt`・`param_lata.txt`・`param_surf.txt`・`param_clip.txt`・`param_map2.txt`・`param_rech.txt`・`param_rechsurf.txt` | 構成 A〜J |
 | `param_rt1.txt`・`param_rt2.txt` | A の往復(0 → 52 s を保存、52 → 100 s を継続) |
 | `param_surf_rt1.txt`・`param_surf_rt2.txt` | F の往復(0 → 1830 s を保存、1830 → 3600 s を継続) |
+| `param_stop_vert.txt`・`param_stop_leak.txt`・`param_stop_src5.txt` | 開始時に止まるはずの 3 つの設定(項目 4) |
 | `data_dissol/sol.txt`・`data_dissol/sol2.txt` | B の可溶率(中央 5 × 5 が 1、ほかは 0)と H の可溶率(全セル 2) |
 | `data_dissol/zpit.txt` | D・E の地形(中央 3 × 3 が −1 m、ほかは 0) |
 | `Check_analytic.py` | 項目 1(`a`〜`j` で構成を選ぶ) |
@@ -282,6 +300,7 @@ reference と比べるのは A の `Log.txt` だけで(項目 3)、ほかの合�
 | `save_all/`・`save_rt/`・`save_surf_rt/` | A の通し計算と往復、F の往復の保存(`state.dat`・`geomorph_dissol.dat`) |
 | `result*_serial/` | `Run.sh` が残す 10 構成の逐次の結果の写し(`Run_MPI.sh` が bil を比べる) |
 | `result/Log.txt`・`reference/Log.txt` | A の画面の記録と、その reference |
+| `Screen.log`・`Screen_stop_*.log` | 計算と止まる設定の画面の記録(項目 4 が文言を探す) |
 
 ## 関連文書
 
@@ -289,7 +308,7 @@ reference と比べるのは A の `Log.txt` だけで(項目 3)、ほかの合�
   水量の選び方、側方溶食、出力
 - [土砂輸送の解説](../../docs/users_guide/sediment.md#石灰岩の溶食f_dissol)の「石灰岩の溶食(f_dissol)」 — 式と速度の目安
 - [地下水](../../docs/users_guide/gwflow.md#管路連続体層f_gwconduit1list_gwflow_conduit)の管路連続体層 — B の吸込穴と I・J の層間交換
-- developer.md §86(石灰岩の溶食)。§86.3 側方溶食、§86.4 表面流源、§86.5 安全弁、§86.6 可溶率の倍率、§86.8 岩への涵養、§86.9 岩への涵養と流出の組の流出水
+- developer.md §86(石灰岩の溶食)。§86.3 側方溶食、§86.4 表面流源、§86.5 安全弁、§86.6 可溶率の倍率、§86.8 岩への涵養、§86.9 岩への涵養と流出の組の流出水。§177.5 水量を書くものがない設定の停止と警告
 - [docs/karst_plan.md](../../docs/karst_plan.md) §2.5(側方溶食)・§2.7(表面流源)・§3(検証)
 - [test/conduit](../conduit/README.md)(B の土台の管路連続体層)・[test/rockfall](../rockfall/README.md)(崖錐の溶食)・
   [examples/karst](../../examples/karst/README.md)・[examples/tower_karst](../../examples/tower_karst/README.md)・

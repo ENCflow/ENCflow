@@ -35,13 +35,13 @@ git clone --filter=blob:none --depth 1 --sparse https://github.com/ENCflow/ENCfl
 cd ENCflow         # move into the cloned directory
 ./get.sh core      # check out the program and the documents (src, utils, tutorials, the docs text, test/wave, ...)
 cd src             # move into the source directory
-make install       # build -> ../bin/encflow is created
+make -j4 install   # build -> ../bin/encflow is created
 ```
 
 `--filter=blob:none --depth 1 --sparse` means "fetch the contents of a file only when it is checked out, take only
-the latest version, and start with just the files at the top". Then verify the installation as in chapter 1 of the
-installation guide (`cd ../test/wave` and `./Run.sh`). To work with an AI agent, you may run `./get.sh text`
-(everything but the figures) instead of `./get.sh core`.
+the latest version, and start with just the files at the top". Then verify the installation as in
+[1.4 of the installation guide](install.md#14-checking-that-it-works) (`cd ../test/wave` and `./Run.sh`). To work
+with an AI agent, you may run `./get.sh text` (everything but the figures) instead of `./get.sh core`.
 
 ## 2. The commands of get.sh
 
@@ -68,7 +68,8 @@ The mark at the start of each line of `./get.sh list` means:
 - Running `text` after `core` keeps the directories that `core` checked out with their figures and checks out the
   rest without figures. A directory you `add` after `text` comes with its figures.
 - The figures of the users guide (`docs/figs/`) are in neither `core` nor `text`. You can see them on the GitHub
-  pages, and `./get.sh add docs/figs` adds them.
+  pages, and `./get.sh add docs/figs` adds them. How to read the documents you checked out on your own computer
+  is in [Reading the documents on your own computer](reading.md).
 - What is checked out can only grow; there is no command to shrink it (by the way git works, the results in a
   directory that is taken out may be deleted with it). To shrink it, move your own work elsewhere and clone again.
 - In a clone of the whole project, `core`, `text`, `add` and `all` do nothing (they report that everything is

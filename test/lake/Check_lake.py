@@ -39,6 +39,16 @@ import re
 import struct
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §4.7)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_lake.py: checks of test/lake: lake surfaces given by a raster, the automatic linear H-V relation,
+fixed-level lakes, groundwater heads forced by the lake level (dam_gw) and their save and restart (developer.md §22.1)
+
+  python3 Check_lake.py chain   [result (default result_chain)]
+  python3 Check_lake.py closed  [result (default result_closed)]
+  python3 Check_lake.py restart [straight run (default result_chain)] [restarted run (default result_rt2)] [save time s (default 21600)]
+  python3 Check_lake.py         (all three with the defaults)
+"""
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOL_ROW = 6e-5       # H = hmin + V/A・固定水位 (m)。H の表示の最終桁の半分 + V の丸め
 TOL_RATE = 5e-5      # 流量の表示(小数 4 桁)の最終桁の半分 (m3/s)
@@ -284,7 +294,7 @@ def main():
         mode_restart(a[1] if len(a) > 1 else 'result_chain', a[2] if len(a) > 2 else 'result_rt2',
                      float(a[3]) if len(a) > 3 else 21600.0)
     else:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     if nfail:
         print(f"=== lake check FAIL ({nfail}) ===")

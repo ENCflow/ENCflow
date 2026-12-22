@@ -25,6 +25,14 @@ import math
 import struct
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_wfshadow.py: two-dimensional checks of the coastal wave field (fn_wavefield; developer.md §90)
+
+Python standard library only. Usage:
+  python3 Check_wfshadow.py base    result           # irregular waves with a directional spread of 20 degrees
+  python3 Check_wfshadow.py aligned result_aligned   # unidirectional waves aligned with a grid axis
+"""
+
 NX = NY = 100
 DX = DY = 10.0
 G = 9.8
@@ -299,7 +307,7 @@ def case_aligned(res):
 
 def main():
     if len(sys.argv) < 3:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     kind = sys.argv[1]
     if kind == "base":
@@ -307,7 +315,7 @@ def main():
     elif kind == "aligned":
         case_aligned(sys.argv[2])
     else:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     if failed:
         print("FAIL: %d check(s) failed" % len(failed))

@@ -2,8 +2,8 @@
 
 # Comparison with Other Simulation Software (comparison.md)
 
-Survey as of 2026-08-10, with additions and updates since (source-check dates are noted
-inline). The ENCflow side reflects its current features (listed in the [README](../../README.md)
+Survey as of 2026-08-10, with additions and updates since (sources and check dates in
+Sec. 4). The ENCflow side reflects its current features (listed in the [README](../../README.md)
 and the [user's guide](users_guide.md)).
 Licenses and distribution forms can change, so re-check each official
 site before citing.
@@ -13,12 +13,13 @@ site before citing.
 1. [Comparison of distribution forms](#1-comparison-of-distribution-forms)
 2. [Comparison of process coverage (against ENCflow's current state)](#2-comparison-of-process-coverage-against-encflows-current-state)
 3. [Positioning observations](#3-positioning-observations)
+4. [Sources and notes](#4-sources-and-notes)
 
 ## 1. Comparison of distribution forms
 
 | Model | Developer | Cost | Code | Notes |
 |---|---|---|---|---|
-| **ENCflow** | (this project) | Free | Fully open | Basic policy is policy.md. Ships agent-oriented groundwork (Sec. 3). Implements CSDMS BMI 2.0 |
+| **ENCflow** | (this project) | Free | Fully open (Apache-2.0) | Basic policy is policy.md. Ships agent-oriented groundwork (Sec. 3). Implements CSDMS BMI 2.0 |
 | RRI | ICHARM/PWRI | Free | Open (own terms) | Copyright-notice obligation; commercial use by permission. iRIC-version solver also published |
 | RSR (an option of RRI on iRIC) | ICHARM/PWRI | Free | Open (same own terms as RRI) | Basin sediment runoff model. Uses the RRI hydraulics to solve sediment and driftwood supply by landslides, debris flows and hillslope erosion, and its transport in channels |
 | iRIC (Nays2DFlood, Nays2DH etc.) | iRIC organization | Free | Main solvers open | Platform of GUI + solver suite |
@@ -80,6 +81,236 @@ site before citing.
 | ROMS (ROMS-AGRIF → CROCO) | Rutgers University, UCLA / IRD et al. (CROCO) | Free | Open (MIT/X-style; nesting routines under CeCILL-C) | 3-D terrain-following ocean circulation model. Two-way nesting by AGRIF, carried over into CROCO |
 | WRF | NCAR, NOAA et al. | Free | Open (public domain; GitHub) | Mesoscale weather model for research and operational forecasting. One-way and two-way nesting |
 
+The sources of the table with their check dates, key references and the notes taken out of the table are
+collected in [Sec. 4 at the end](#4-sources-and-notes). Some distribution forms come from general knowledge
+or secondary information, so confirm them on each official site before citing.
+
+## 2. Comparison of process coverage (against ENCflow's current state)
+
+| Process | ENCflow | Representatives with equal or better coverage | Notes |
+|---|---|---|---|
+| [2D shallow water (dynamic wave)](users_guide/swflow.md) | Yes: eight-neighbor connected collocated grid (ENC grid), adaptive RK, momentum-conservative advection | TELEMAC, Delft3D, HEC-RAS, TUFLOW, Iber, BASEMENT | The ENC grid is original (Tada, 2026, doi:10.3178/hrl.25-00052). The [design and verification](../advection_design.md) of the advection are unpublished (in Japanese) |
+| [Storm surge / tsunami run-up (coastal inundation)](users_guide/tide.md) | Yes: sea cells (level prescribed) + tide/water-level time series + wetting-drying. The offshore side can be solved as the "solved sea" of f_htype=2 | TELEMAC, Delft3D, ANUGA, GeoClaw, SFINCS (specialised in compound flooding) | The generation of storm surge (pressure and wind) is not solved; it is received as water levels from outside (for tsunami generation, see the fault tsunami row). Compound storm surge, river and rainfall flooding in a single model |
+| [Landslide tsunamis (subaerial collapse plunging into water, submarine slides)](users_guide/geomorph.md#moving-bed-layer--landslide-tsunami-f_bedslide) | Partial: moving bed layer (inertialess Voellmy, moving-bottom approach) | GeoClaw + landslide source, VolcFlow, NHWAVE, r.avaflow | Release, run-out, wave generation, propagation and run-up in a single time evolution with a one-equation bed layer. Inertia is out of scope (an estimate). Near-field dispersion via the non-hydrostatic correction |
+| [Fault tsunami generation (time history of seabed displacement)](users_guide/bedmotion.md) | Yes: prescribed bed motion (displacement history applied incrementally to z; preprocessing utils/fault2disp) | GeoClaw, COMCOT, JAGURS, TUNAMI | Because the time-dependent deformation is applied incrementally, earthquake-triggered submarine slides can share the run. The Kajiura effect of short deformation via the non-hydrostatic correction |
+| [Non-hydrostatic, dispersive waves (soliton fission, undular bores, solitary waves)](users_guide/nonhydrostatic.md) | Partial: one-layer non-hydrostatic correction (projection; active set, breaking switch) | SWASH, NEOWAVE, FUNWAVE, GeoClaw-Bouss | Does not compete with dedicated models on accuracy; corrects only the reaches where dispersion is essential (zero cost when disabled). Linear and solitary waves within 1% of one-layer theory |
+| [Subgrid channels (sigma cross-section, width)](users_guide/channel.md) | Yes | LISFLOOD-FP, HEC-RAS (1D-2D), SFINCS (subgrid topography; not limited to channels) | One water level per cell + sigma(h) is a distinctive approach |
+| [Structures (breach, pumps, culverts, sluice gates, diversions, dam operation)](users_guide/structure.md) | Yes | HEC-RAS, TUFLOW, MIKE, SOBEK (SFINCS goes as far as thin walls, weirs, drainage pumps and culverts) | An area where the free/open camp is thin |
+| [Drag of trees and forests (flood-defence, riparian and coastal forests)](users_guide/geoinfo.md#drag-of-trees-and-forests) | Yes: C_D·a per layer (up to 3 layers); when submerged, the Baptist formula or the drag up to the vegetation top | Delft3D (trachytopes), Nays2DH (tree drag) | The same submerged formula as Delft3D, given as layers independent of building clusters, with a guide to derive the values from stand data. No toppling, breaking or becoming driftwood |
+| [Rainfall runoff, interception, evapotranspiration](users_guide/forcing.md) | Yes: canopy, Hamon/Thornthwaite, lapse rate | RRI, GSSHA, MIKE SHE, SHETRAN | The hydraulics-specialized camp does not have these (SFINCS goes as far as rain-on-grid + infiltration (constant, CN, Green-Ampt, Horton); no interception, evapotranspiration or groundwater) |
+| [Groundwater](users_guide/gwflow.md) | Yes: two layers (soil + weathered bedrock) + well pumping + streambed exchange (a capped form, and a leakance form equivalent to MODFLOW RIV) | MIKE SHE, SHETRAN, GSSHA, ParFlow | Two layers in a plan-view 2-D model is a minority position. River-aquifer exchange is represented on the channel-mask cells themselves. Bank storage during floods is checked against the solutions of Cooper & Rorabaugh and Hall & Moench |
+| [Vertical unsaturated flow (Richards)](users_guide/vz.md) | Partial: one-dimensional Richards (Kosugi model) solved on a few shared reference columns and read out at the soil depth of the zones (Tani 2023) | HYDRUS-1D (dedicated vertical 1-D), MIKE SHE, SHETRAN, ParFlow | No vertical grid per cell (state = columns × layers). Drains directly to outlets and does not solve the lateral delay. Cannot be combined with the groundwater (two layers), snow, landform change and some others |
+| [Lumped rainfall runoff (storage function method)](users_guide/sfm.md) | Partial: the runoff of one tank S = K·q^P per zone (basic form of Kimura 1961) is moved directly to outlets | runoff computations with the storage function method in practice (flood runoff in river planning), HEC-HMS (various lumped runoff models) | Two-valued storage functions are not implemented. K and P are calibrated for each catchment. Mountains as lumped tanks and the channels and floodplain by the 2D shallow water flow, in the same time evolution |
+| [Seawater intrusion / fresh-salt two-layer](users_guide/salt.md) | Partial: sharp interface (SWI2-type) + surface salt layer + transfer of salt water by structures + a ledger of salt-water volume | MODFLOW+SWI2/SEAWAT, SUTRA, FEFLOW | Variable-density transport is a dedicated domain; only the volume of salt water is tracked. Follows a salt wedge entering the aquifer and the seawater left by a tsunami in the same run as the surface flow |
+| [Urban drainage / conduit networks](users_guide/gwflow.md#conduit-continuum-layer-f_gwconduit1-list_gwflow_conduit) | Partial: conduit continuum layer (equivalent confined continuum, 8-direction conveyance, surcharge) | SWMM + 2-D couplings (TUFLOW, InfoWorks ICM, xpswmm) | The world standard couples a 2-D surface model with a 1-D pipe network. ENCflow homogenizes the network into a continuum; control structures and trunk-dominated systems are ceded to network models |
+| [Inundation of underground spaces (underground malls, subway stations, parking garages)](users_guide/structure.md#joining-several-floors-underground-malls-and-parking-garages) | Partial: the floors placed side by side on one grid, with the entrances of stairs and ramps joined by weirs. A gate rule stops the inflow into a full floor | Research analyses (floors joined by the step-drop formula: Takahashi et al. 1990, Toda et al. 2004; the pond model of Inoue et al. 2002) | Solves the underground floors in the same run as the river, sewer and structure flooding, and writes the discharge of each stair to a ledger. The pressurized flow inside a full floor is not represented |
+| [Sediment and landform change (bedload, suspension, collapse, debris flow)](users_guide/geomorph.md) | Yes, with MORFAC. Also cliff rockfall and talus (f_rockfall) | GAIA, Delft3D-MOR, BASEMENT, CAESAR-Lisflood, Morpho2DH, RSR | Differs in placing debris flows alongside catchment hydrology and floods (RSR also places them alongside catchment hydrology, but treats the channels as reach averages between confluences) |
+| [Formation of a river-mouth delta (bifurcation at the mouth bar, channel switching)](users_guide/geomorph_applications.md#2-river-mouth-deltas) | Yes, by combining settings only (capacity feed + suspended mud + bed-fines ledger + slope correction + angle of repose + fixation) | DeltaRCM (reduced complexity), Delft3D (physics-based 2D/3D), CAESAR-Lisflood | Fan versus bird-foot by the sand/mud ratio has the same sign as in all three. Solves backwater and the jet, coupled on the same grid with tide, waves and catchment hydrology. Plume buoyancy is out of scope |
+| [Development of meandering channels (bank erosion, vegetation fixation, neck cutoff)](users_guide/geomorph.md#bedload-f_fluvial) | Yes, as landform change on the raster (no bank line; equilibrium secondary flow) | Nays2DH, Delft3D-MOR, CAESAR-Lisflood, research models (Asahi et al. 2013) | Dedicated models track the bank line or solve in curvilinear coordinates. ENCflow treats the bank as the step between neighbouring cells, so cutoffs also emerge from landform change |
+| [Mixed-size bed load (sorting, armouring)](users_guide/geomorph.md#mixed-grain-sizes-f_bedmix) | Partial: 2 to 8 size classes, one exchange layer of the Hirano type. Modified Egiazaroff hiding and the per-class Ashida–Michiue formula | Delft3D-MOR, GAIA, BASEMENT, Nays2DH, CAESAR-Lisflood | Most dedicated models keep a multi-layer stratigraphy. Against a model experiment (examples/joganji_flume) the magnitude of the change matches, while the locations and the surface composition do not |
+| [Volcanic flows and snow avalanches (debris avalanches, pyroclastic flows, lahars)](users_guide/geomorph_applications.md#3-volcanic-flows-debris-avalanches-dense-pyroclastic-flows-lahars) | Yes: equivalent fluid (Voellmy, constant retarding stress, curvature term) and path entrainment (velocity-proportional or the Hungr law) | Titan2D, VolcFlow, RAMMS, r.avaflow, LAHARZ | Resistance laws at the level of dedicated models. Original in following eruption, run-out, deposition, natural damming, dam-break flood and secondary lahar as one chain in a single run. Dilute systems (surges, plumes) are out of scope |
+| [Post-ashfall rain-triggered mudflows (erosion of the ash layer, mudflow, deposition)](users_guide/geomorph_applications.md#4-lahars-volcanic-mudflows) | Yes: give only the ash thickness (as soil depth), the infiltration capacity and the rain; no source is specified | OpenLISEM (Hazard edition). FLO-2D, Kanako-2D, LaharFlow and RAMMS cover part of the chain | Dedicated models do either the rainfall runoff or the mass-flow run-out, with the other as input. Sharing one grid and time loop lets the mudflow arise by itself. The counterpart for a comparison study is OpenLISEM |
+| [Lava flows (effusion, stopping, solidification)](users_guide/lavaflow.md) | Yes: depth-averaged Bingham (isothermal, or with one temperature variable so that the flow stops as it cools) + solidification into topography | MOLASSES, Q-LavHA (CA, probabilistic), MAGFLOW, LavaSIM (thermally coupled), VolcFlow | The temperature mode is a simple form of the thermally coupled camp (no separate crust and interior). Original in that solidified lava becomes the bed and rainfall, floods and sediment then flow over the new topography in the same run |
+| [Driftwood (generation, transport, deposition)](users_guide/driftwood.md) | Partial: raster-field estimate (Eulerian transport of timber volume) | iRIC driftwood modules, IberWood (individual rigid-body tracking), RSR (Eulerian, channel network) | The mainstream tracks individual logs down to the geometry of blockage. ENCflow assesses arrival and deposition potential as maps in a single time evolution with floods and debris flows |
+| [Driftwood blockage (jamming and backwater at bridges, check dams and culverts)](users_guide/driftwood.md#capture-and-jamming-at-structures-fn_dwtrap) | Partial: a cell ledger with the capture ratio as a given and a porous-obstruction drag. Narrow openings as an inlet loss of the culvert | IberWood (individual rigid-body tracking) | Whether a log gets caught is not solved. The jam evolves coupled with the driftwood transport, and backwater and bypass flooding come out of the same run. The coefficients are calibration values, not yet compared with measurements |
+| [Building destruction and debris (wooden houses, debris transport and deposition)](users_guide/bldgdebris.md) | Partial: raster-field estimate (fragility-type destruction + Eulerian debris transport + void-ratio feedback) | Fragility-function post-processing, DEM and particle-method debris tracking | The practical standard is depth-based fragility post-processing. Original in handling the fate of debris and the added destructive force of driftwood and debris in the same time evolution |
+| [Water quality (load runoff, decay, settling, Kd partitioning, in-groundwater transport)](users_guide/wq.md) | Yes, including buildup-washoff and completely mixed reservoirs | MIKE ECO Lab, Delft3D-WAQ, Iber-WQ, GSSHA | Free and open codes rarely combine hydrology, water quality and hydraulics. Closes the mass budget across surface, subsurface and reservoirs in one code |
+| [Evaporative concentration and salt accumulation (irrigated land, lakes without an outlet)](users_guide/wq.md#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis) | Partial: the salt is tracked as a water-quality substance, precipitated and dissolved by a solubility. Decades are computed by time compression | SaltMod / SahysMod, HYDRUS-1D, MODFLOW+SEAWAT, SUTRA, FEFLOW | One fully mixed soil layer, and the concentration does not act on the flow. A closed ledger follows where the salt goes. No root-zone structure or farmers' responses (Sec. 3) |
+| [Snow accumulation and snowmelt](users_guide/forcing.md#snowpack-and-snowmelt-list_snow) | Yes: degree-day + frozen-ground infiltration suppression | MIKE SHE, GSSHA, SHETRAN | HEC-RAS leaves it to HMS |
+| [Glaciers](users_guide/glacier.md) | Yes: degree-day mass balance + SIA flow + sliding + glacial erosion + avalanche redistribution | None among general flood models. Detailed ice dynamics: PISM, Elmer/Ice, OGGM | No other model runs glaciers side by side with flood hydraulics, catchment hydrology and landform change |
+| [Coastal wave field (shoaling, refraction, breaking, breakwater shadows)](users_guide/wavefield.md) | Partial: a phase-averaged energy balance with one representative period and directional bins (unsteady or quasi-steady) | XBeach stationary mode, SnapWave (coupled with SFINCS), HISWA, SWAN, CMS-Wave | Does not compete with the specialised models in accuracy; it runs on the same grid and in the same time evolution as catchments, rivers, floods, tsunamis and sediment. No diffraction or wind growth |
+| [Wave-driven flow (setup, longshore currents, undertow)](users_guide/wavefield.md#action-on-the-flow-wf_flow) | Partial: radiation stress (waves + roller), GLM Stokes drift, wave-current bed friction, mixing by wave breaking | XBeach, Delft3D-FLOW+WAVE, SFINCS+SnapWave, ADCIRC+SWAN | The same family of formulations as the XBeach stationary mode is added to the momentum equation of the shallow-water flow. Checked against Bowen's setup and the alongshore momentum balance (test/wfcurrent) |
+| [Change of waves by currents (Doppler shift, refraction by currents, blocking)](users_guide/wavefield.md#change-of-waves-by-currents-f_wf_current) | Partial: the Doppler-shifted dispersion relation and the wave action balance per directional bin, and blocking (no reflection at the blocking point) | XBeach (wci), SWAN, HISWA, Delft3D-WAVE | Rivers, tidal currents, tsunamis and longshore currents act directly on the waves, coupled both ways. A river-mouth jet blocks the waves (test/wfdoppler) |
+| [Wave-driven sediment transport (stirring, longshore transport, beach erosion and recovery)](users_guide/wavefield.md#action-on-sediment-f_wfsed) | Partial: stirring by the wave–current shear stress and transport by the mean flow and wave asymmetry. Swash-zone transport by empirical formulas (f_wfswash) | XBeach, Delft3D (FLOW+WAVE+MOR), MIKE 21 ST, CMS | Adds wave-driven longshore and cross-shore transport to the same run as the sediment supply from catchments and rivers. The longshore transport on a straight coast is of the same order as CERC (test/wfsed) |
+| [Wave-driven longshore transport (shoreline smoothing, spits, arcuate deltas)](users_guide/geomorph.md#wave-driven-longshore-transport-fn_wave) | Partial: no wave propagation, a CERC-type estimate in the shoreline band (fn_wave; offshore H0, T and direction as inputs) | Delft3D-MOR+WAVE (SWAN), XBeach, CEM (one-line shoreline model) | Running the CERC rule of one-line shoreline models on top of 2-D landform change is the distinctive point (the wave case of examples/delta). Wave propagation is handled by the coastal wave field in the rows above |
+| [Long-term landform evolution](users_guide/geomorph.md#long-term-landform-evolution-f_wthr--f_uplift) | Yes: weathering, uplift, periodic forcing, limestone dissolution (chemical denudation plus a sink-inflow term for dolines) | CAESAR-Lisflood, Landlab, Badlands, FastScape | On a par with CAESAR-Lisflood among hydraulics-driven models; the others are process-law LEMs. Dissolution is a first-order estimate in the same run as karst hydrology; cave-network geometry is out of scope |
+| [Bedrock incision in mountain streams and soil supply from the slopes](users_guide/geomorph.md#bedrock-incision-by-flowing-water-f_rockinc) | Yes: plucking (excess shear) and abrasion by gravel, cover by the mobile layer, depth-dependent creep, rock erosion by debris flows. The gravel has one size | Landlab (SPACE and others), research models (Sklar & Dietrich 2004 and others) | Most LEMs use stream power and do not solve the flow. Tools and cover are coupled through the bed shear stress and the bedload capacity. The tendency of the flow to gather to the grid width in channels a few cells wide is an open issue |
+| [Nesting (multi-level grids)](users_guide/nest.md) | Yes: static nesting (any depth, any integer ratio). The non-hydrostatic φ and additional fields (suspended sediment, water quality, subsurface storage, etc.) are exchanged too | Most tsunami models (COMCOT, JAGURS, GeoClaw and others), MIKE 21 Classic, ROMS, WRF | The open flood codes refine with unstructured or quadtree grids and have no nesting. Dispersive waves are coupled across the interface only by JAGURS, NEOWAVE, GeoClaw-Bouss and FUNWAVE (Sec. 3) |
+| [Parallelization](users_guide/parallel.md) | Yes: OpenMP + MPI. Bit-reproducible regardless of rank count | TELEMAC, Delft3D (MPI; bit reproducibility not guaranteed), SFINCS (OpenMP + GPU/OpenACC) | Deterministic reductions are the differentiator |
+| [Restart exactness](users_guide/restart.md) | Yes: module-private save contract | Commercial codes generally support it | Few open codes enforce it thoroughly. The combinations that do not match, such as some non-hydrostatic histories, are listed in the chapter |
+
+Each process name links to its chapter or section of the user's guide. The table gives only the key points; the
+formulations, verification and implementation dates are in those chapters and in the corresponding sections of
+developer.md, the notes on positioning are in Sec. 3, and the sources are in Sec. 4.
+
+## 3. Positioning observations
+
+This section places ENCflow in three steps: the overall position (3.1), contrasts with individual models (3.2), and
+the form of provision and use (3.3). Each item opens with a bold heading and a one-sentence conclusion, followed by
+the supporting points as bullets. The overview of each model is in the table of Sec. 1, the comparison by process in
+the table of Sec. 2, and the references in Sec. 4.
+
+### 3.1 Overall position
+
+- **Between hydrology-leaning and hydraulics-leaning models (the middle band)**: ENCflow enters, free and open, the
+  middle band of stacking all catchment processes at flood-hydraulics accuracy. This band has traditionally been
+  occupied by the commercial MIKE and TUFLOW.
+  - Open integrated hydrology models: in the free, open-code class, the only ones that carry 2D hydraulics, catchment
+    hydrology, structures, sediment, water quality and multi-layer groundwater in a single code are effectively GSSHA
+    and SHETRAN. Both, however, lean toward hydrology: their hydraulics are diffusive-wave with simplified channels.
+  - Open hydraulic models: conversely, the open models strong in hydraulics (TELEMAC, Delft3D FM, LISFLOOD-FP) are
+    thin on catchment hydrology and structure operation.
+  - ENCflow: it stacks catchment hydrology, structures, sediment, water quality and groundwater on dynamic-wave 2D
+    hydraulics, and adds driftwood and building destruction and debris (Sec. 2) in the same time evolution. No example
+    of this combination is found, open or commercial. In damage assessment, post-processing from inundation depth to
+    damage ratio is the practical standard.
+- **A gateway across disciplines (screening)**: ENCflow is a gateway to specialist models, not a replacement for them.
+  This is a third axis, apart from "is it more precise than each field's specialist model?" and from the breadth of
+  processes in the feature table (Sec. 2).
+  - Barrier to trying: neighbouring-field processes can be added one at a time while keeping the same grid, the same
+    input and the same way of running. The barrier to running a *first* computation outside one's own field is one
+    step lower than with the conventional practice of learning and combining separate software systems. For example, a
+    river researcher can try groundwater, a flood researcher sediment, snowmelt or water quality, and a tsunami
+    researcher driftwood or building destruction and debris, starting from one added configuration file.
+  - Use: estimate with a simple model whether a process matters, and move to a specialist model once you know it does
+    (screening). In education, processes can be learned as accumulating on the same state. In AI-agent operation
+    (3.3), the uniform structure lets a machine guide the entry into an unfamiliar process. The purpose is codified at
+    the head of policy.md.
+  - Limit: this does not mean "correct results without expertise". What is lowered is the barrier to trying, not the
+    expertise barrier, and user-facing wording keeps to this line.
+- **Other routes to integration (ParFlow, CSDMS)**: two other routes also handle many processes together,
+  physics-first integrated hydrology and coupling frameworks that connect existing models. ENCflow coexists with both,
+  and joins the coupling frameworks as a component.
+  - Physics-first integrated hydrology (ParFlow): the representative open model that tightly couples 3D variably
+    saturated Richards flow with land-surface processes (CLM). It is superior in physical fidelity, but it is premised
+    on HPC and a dependency stack (Hypre, HDF5, ...), and has no structures, sediment, water quality or volcanic
+    processes. ENCflow takes the approximate route with an abstracted vertical (policy 5 in policy.md) and coexists
+    through its laptop-first accessibility and its breadth of processes. The exception is Tani's VZ runoff model,
+    which deals with the response of vertical unsaturated infiltration itself: it solves the Richards equation on a
+    few shared reference columns, with no vertical grid per cell (developer.md Sec. 87).
+  - Coupling frameworks (CSDMS: BMI, pymt, Landlab): the community route of connecting existing specialist models
+    through a standard interface. Each field's specialist model can be used as-is, while aligning grids, time steps
+    and I/O, and wiring the models together, remain the user's work. ENCflow integrates in a single code and a single
+    time evolution, so processes can be added without coupling work, at the price of keeping each process at the
+    screening level. The two routes are complementary.
+  - Connection through BMI: ENCflow itself behaves as a BMI 2.0 component (it passes bmi-tester; see bmi/). The
+    integrated process chain can be offered as a single component to CSDMS-side coupling (Landlab, pymt, GLOFRIM-style
+    chains). The shared library for Python is serial only, though, and there is no example coupled with Landlab and no
+    pymt component yet. In-house integration and coupling frameworks are not either-or: the former can serve as a
+    building block of the latter (history and plans in docs/bmi_plan.md).
+
+### 3.2 Contrasts with individual models
+
+- **SFINCS (the open model closest in distribution form)**: SFINCS solves coastal lowlands widely and fast, ENCflow
+  solves many processes from the mountains to the coast, and the two divide the ground accordingly.
+  - In common: free, open code, Fortran, a raster grid and simple input and output make its distribution form the
+    closest. Both also aim at "compound flooding", handling storm surge, waves, rainfall, rivers and structures in the
+    same computation.
+  - SFINCS: by default it solves the local inertia equations without the advection term, and computes coastal lowlands
+    fast with subgrid topography, a quadtree grid and GPUs. It is used for global-scale compound-flood assessment. Its
+    catchment hydrology stops at rain-on-grid and infiltration, and it has no groundwater, sediment, water quality or
+    volcanic processes.
+  - ENCflow: it takes the dynamic wave with the advection term as its default and reaches the steep channels of
+    mountain catchments. It puts everything from catchment hydrology to sediment and landform change in the same
+    computation. On steep real terrain, a computation without the advection term depends strongly on the channel
+    roughness and on resolution, and with some roughness the flood wave turns into a bore (examples/chichibu_flood).
+  - Not in ENCflow: the quadtree grid, subgrid topography and GPUs. Local refinement is done by static nesting
+    (Sec. 2), keeping to the orthogonal raster grid of the policy (policy 2 in policy.md).
+  - Primer: the basics of how the dynamic wave, local inertia, the diffusion wave and the kinematic wave differ are in
+    [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md).
+- **DeltaRCM (river-mouth deltas)**: the reduced-complexity DeltaRCM suits regime exploration and many-realisation
+  statistics; ENCflow suits problems where the flow dynamics matter.
+  - In common: both produce the regimes of river-mouth deltas (bifurcation at the mouth bar, fan versus bird-foot by
+    the sand/mud ratio, channel switching).
+  - DeltaRCM: a reduced-complexity model that routes water by random walks and places sand and mud by rules. It suits
+    the exploration of regimes and long-term statistics.
+  - ENCflow: it produces the same regimes from the shallow-water equations and transport formulae
+    (docs/delta_plan.md), with the symmetry breaking carried by the instability of the bifurcation instead of random
+    numbers. Its content has three layers: the share of mechanistic content is clearly larger for the flow, the
+    sediment uses empirical formulae at the same level as other physics-based 2D models (Delft3D, CAESAR-Lisflood),
+    and the fixation is phenomenological. The advantage lies where the flow dynamics matter (backwater, jets, coupling
+    with discharge variation and other processes) and where coefficients must be transferable.
+  - Limit: the cost is orders of magnitude higher (grid spacing 5 m, 4000 h of morphological time: 1.5 to 3.5 hours
+    on 4 threads; examples/delta).
+- **OpenLISEM and RSR (rainfall runoff and mass flows side by side)**: few models solve rainfall runoff and mass flows
+  in one run; besides ENCflow, practically only OpenLISEM (Hazard edition) does.
+  - ENCflow: in the post-ashfall rain-triggered mudflow (examples/ashfall_lahar), the runoff computation drives the
+    erosion, and the erosion changes the nature of the flow (concentration, resistance). This chain only starts
+    without a specified source when the runoff model and the mass-flow model share one grid and one time loop.
+  - Other models: across open and commercial codes, the rest except OpenLISEM take one side as input (the post-ashfall
+    rain-triggered mudflow row of Sec. 2).
+  - RSR: at the basin scale, it handles everything from rainfall runoff through landslides and debris flows to the
+    channel transport of sediment and driftwood in one computation, but it carries the sediment with the hydraulics
+    computed by RRI.
+- **SaltMod and SahysMod (salt accumulation)**: SaltMod suits long-term trends from little input; ENCflow suits the
+  terrain, the layout of drains and the relation to floods and storm surges.
+  - In common: both follow the water and salt balances of irrigated land for decades: irrigation water brings the
+    salt, evapotranspiration removes water only, and drainage carries the salt out.
+  - SaltMod: it follows the balances through the inflows and outflows of seasonal reservoirs (surface, root zone,
+    transition zone, aquifer) and solves no flow equation (structure in Sec. 4). It limits the input to the terms of
+    the balances and aims at long-term trends including drains, wells and the farmers' responses.
+  - ENCflow: it computes the same balance for decades on a grid that solves the lateral groundwater flow and the
+    surface flow, using time compression
+    ([Time management](users_guide/time.md#time-compression-long-term-water-and-salt-balances);
+    examples/irrigation_salt). It gives areal distributions, such as the soil salt against the distance from a drain.
+    The shrinking of a lake without an outlet, the precipitation of its salt and its dissolution when the level
+    recovers (examples/terminal_lake) are handled by the same mechanism.
+  - Limit: the shallow root zone and the deep groundwater are not separated, so the gathering of salt near the surface
+    cannot be represented, and there is no response of crops or farmers.
+- **Nesting (multi-level grids)**: what is original in ENCflow is that it refines locally with static nesting while
+  keeping raster purity, and exchanges not only the shallow-water h and u but also suspended sediment, water quality,
+  driftwood, debris, salt water and subsurface storage through the same bands and replacement.
+  - Tsunami models: nested grids are standard equipment (COMCOT, TUNAMI, MOST, JAGURS, NEOWAVE, the AMR of GeoClaw).
+    Coupling dispersive waves (non-hydrostatic, Boussinesq) across the interface is limited to JAGURS, NEOWAVE,
+    GeoClaw-Bouss and FUNWAVE-TVD (references and coupling methods in Sec. 4). ENCflow joins this minority by making
+    the child's band known cells of the parent's φ (NEOWAVE type). A 1:1 self-nest reproduces the parent in the
+    child's interior bit for bit when hydrostatic, and to within the order of 1e-13 m when non-hydrostatic
+    (test/nest_identity).
+  - Flood and river models: the open codes refine locally with unstructured, quadtree or non-uniform grids (TELEMAC,
+    Delft3D FM, HEC-RAS, TUFLOW HPC Quadtree, LISFLOOD-FP 8.1) and therefore have no nesting. In the structured-grid
+    generation, MIKE 21 Classic (Multiple Grids), TUFLOW Classic (M2D) and Delft3D 4 (domain decomposition) supported
+    nested and multi-domain grids; all their successors moved to unstructured grids.
+  - Ocean and atmospheric models: nesting is standard in ROMS-AGRIF/CROCO and WRF, and ENCflow's Flather radiation and
+    reflux are of that lineage.
+  - Catchment hydrology and groundwater: no example, open or commercial, nests these. The integrated hydrology models
+    MIKE SHE, GSSHA and ParFlow are single-grid.
+
+### 3.3 Form of provision and use
+
+- **Reproducibility**: bit reproducibility for any rank count, restart exactness, and the discipline of verifying
+  results at ULP=0 (bit-for-bit identity) are explicitly guaranteed by almost no product, commercial ones included.
+  They make a strong research reproducibility claim (the parallelization and restart-exactness rows of Sec. 2).
+- **Portability (no external libraries)**: ENCflow uses no external libraries (only the standard MPI and OpenMP
+  specifications), is written in Fortran only, and implements GeoTIFF and inflate (decompression) in-house; this
+  portability has no parallel elsewhere.
+  - Other models: TELEMAC needs METIS etc., Delft3D has many dependencies, and ANUGA presumes a Python stack.
+  - ENCflow: a single source runs from educational use on a laptop to vector machines and supercomputers. This reach
+    contrasts with TUFLOW's demo limits and the commercial GUI-first products.
+- **Ease of adoption (self-teachability)**: user-facing groundwork is bundled, and in the comparison of adoption cost
+  ENCflow ranks high among the open models.
+  - Getting started: a Colab notebook lets you try ENCflow in the browser with no installation, and a guide for
+    Windows users new to Unix covers WSL. Building needs only a Fortran compiler and make, and on a slow line you can
+    fetch the program and the documents first (partial checkout with get.sh).
+  - Documents: a user's guide that explains every feature chapter by chapter, a full parameter index, and annotated
+    namelist samples for every feature (examples/List_samples).
+  - Tutorials: hands-on tutorials are bundled. The minimal example wave teaches running and configuring; the
+    real-terrain chichibu goes from preparing real data (depression filling and conditioning the bed elevation)
+    through measurement, interception and infiltration, and the boundary condition at the catchment outlet, to 3D
+    visualization with ParaView. The example examples/chichibu_flood continues on the same catchment and reads how
+    the flood changes when the settings change. The bmi tutorial drives ENCflow from Python through BMI, for coupling
+    with other programs.
+  - Pre- and post-processing: utilities are bundled in utils/ (depression removal rmdepress_river, catchment
+    delineation calc_catchmentarea, land use to mask lu2mask, VTK conversion out2vtk, and more).
+  - Language: user-facing documentation has a full Japanese-English mirror (docs/en/, the en/ of tutorials, test and
+    examples, and more). The only part not readable in English is the developer documentation (developer.md etc.); the
+    basic policy, policy.md, has an English mirror.
+- **AI-agent orientation**: ENCflow is set up so that AI agents can operate it and verify their own work.
+  - Groundwork: the settings and the default input and output are text (GeoTIFF and bil can also be chosen), with no
+    GUI dependency. A documentation system lets "phenomenon -> features -> parameters" be looked up mechanically
+    (use-case gallery, full parameter index, annotated samples), and the repository bundles groundwork for agents (the
+    CLAUDE.md conventions, the /make-case standard procedure, and the user-facing docs/ai_guide.md in Japanese and
+    English). Bit reproducibility and the regression baselines are also the foundation that lets an agent verify its
+    own work in a loop.
+  - Demonstration: much of the development and verification of ENCflow itself is carried out in collaboration with AI
+    agents.
+  - Other models: GUI-first and closed-source products are structurally hard for agents to operate. Among the open
+    models, no example of repository-level agent groundwork is found so far; the gap may narrow as other models catch
+    up.
+
+## 4. Sources and notes
+
+The sources for Secs. 1–3 (with check dates), key references, and the notes taken out of the tables and Sec. 3.
+
 Key references (for some of the models): SFINCS, Leijnse et al. (2021); Delft3D 4, Lesser et al. (2004);
 OpenLISEM (Hazard edition), Bout et al. (2018); MOST, Titov & Synolakis (1998); XBeach, Roelvink et al.
 (2009); SWAN, Booij et al. (1999); HISWA, Holthuijsen et al. (1989); SnapWave, Roelvink et al. (2025);
@@ -105,7 +336,7 @@ Sources (confirmed 2026-08-10):
 (checked 2026-08-26) /
 [CSDMS paper](https://gmd.copernicus.org/articles/15/1413/2022/)
 (checked 2026-08-26).
-The rows after GeoClaw (COMCOT to PISM, except the 2026-10-29 additions
+The rows of the table in Sec. 1 after GeoClaw (COMCOT to PISM, except the 2026-10-29 additions
 below) were added on 2026-10-06 so that every model named in Sec. 2
 appears here; their distribution forms are from general knowledge and
 should be confirmed on each official site before citing.
@@ -122,7 +353,13 @@ Nesting sources (confirmed 2026-10-10):
 [Multiple Grids of MIKE 21 Classic](https://en.wikipedia.org/wiki/MIKE_21) /
 [Two-way nesting of ROMS-AGRIF (Debreu et al., Ocean Modelling 2012)](https://memsic.ccsd.cnrs.fr/UNIV-GRENOBLE1/hal-00690731).
 The coupling methods of COMCOT, TUNAMI-N2 and MOST are in docs/nesting_plan.md
-§2.1 (in Japanese; includes the source checks).
+§2.1 (in Japanese; COMCOT was checked against its source, and the details of the TUNAMI-N2 coupling are
+unconfirmed).
+
+The references and coupling methods of the four models that couple dispersive waves across the interface (nesting in
+Sec. 3.2): JAGURS is Baba et al. (2015). NEOWAVE is Yamazaki et al. (2011), with a Dirichlet condition on the
+non-hydrostatic pressure. GeoClaw-Bouss is Berger & LeVeque (2024), solving the SGN equations under AMR with the
+elliptic equation solved implicitly level by level. FUNWAVE-TVD is Choi et al. (2022), coupled two-way.
 
 SFINCS sources: [SFINCS documentation](https://sfincs.readthedocs.io/en/latest/) and
 [GitHub Deltares/SFINCS](https://github.com/Deltares/SFINCS) (added 2026-10-20.
@@ -156,7 +393,7 @@ sources); the license of SnapWave and the current distribution of HISWA could no
 confirmed. Research models in Sec. 2 (methods presented in papers, such as Asahi et
 al. 2013 and Sklar & Dietrich 2004) and generic methods (post-processing with damage
 functions, DEM/particle tracking of debris) are not distributed software and are not
-listed in this table.
+listed in the table of Sec. 1.
 
 RSR sources (checked 2026-11-21):
 [iRIC solver page](https://i-ric.org/en/solvers/rri-on-iric/) /
@@ -182,264 +419,3 @@ The free distribution is from the distributor's own description; the licence cat
 freeware) and the four reservoirs are from Wikipedia. The program was first written in Fortran
 (Oosterbaan and de Lima, ILRI, 1990) and later became a Windows program. No published source code
 could be confirmed.
-
-## 2. Comparison of process coverage (against ENCflow's current state)
-
-| Process | ENCflow | Representatives with equal or better coverage | Notes |
-|---|---|---|---|
-| [2D shallow water (dynamic wave)](users_guide/swflow.md) | Yes: eight-neighbor connected collocated grid (ENC grid), adaptive RK, momentum-conservative advection | TELEMAC, Delft3D, HEC-RAS, TUFLOW, Iber, BASEMENT | The ENC grid is original (Tada, 2026, doi:10.3178/hrl.25-00052). The [design and verification](../advection_design.md) of the advection are unpublished (in Japanese) |
-| [Storm surge / tsunami run-up (coastal inundation)](users_guide/tide.md) | Yes: sea cells (level prescribed) + tide/water-level time series + wetting-drying. The offshore side can be solved as the "solved sea" of f_htype=2 | TELEMAC, Delft3D, ANUGA, GeoClaw, SFINCS (specialised in compound flooding) | Offshore generation and propagation are received as water levels from outside (to solve the generation, see the fault tsunami row). Compound storm surge, river and rainfall flooding in a single model |
-| [Landslide tsunamis (subaerial collapse plunging into water, submarine slides)](users_guide/geomorph.md#moving-bed-layer--landslide-tsunami-f_bedslide) | Partial: moving bed layer (inertialess Voellmy, moving-bottom approach) | GeoClaw + landslide source, VolcFlow, NHWAVE, r.avaflow | Release, run-out, wave generation, propagation and run-up in a single time evolution with a one-equation bed layer. Inertia is out of scope (an estimate). Near-field dispersion via the non-hydrostatic correction |
-| [Fault tsunami generation (time history of seabed displacement)](users_guide/bedmotion.md) | Yes: prescribed bed motion (displacement history applied incrementally to z; preprocessing utils/fault2disp) | GeoClaw, COMCOT, JAGURS, TUNAMI | Because the time-dependent deformation is applied incrementally, earthquake-triggered submarine slides can share the run. The Kajiura effect of short deformation via the non-hydrostatic correction |
-| [Non-hydrostatic, dispersive waves (soliton fission, undular bores, solitary waves)](users_guide/nonhydrostatic.md) | Partial: one-layer non-hydrostatic correction (projection; active set, breaking switch) | SWASH, NEOWAVE, FUNWAVE, GeoClaw-Bouss | Does not compete with dedicated models on accuracy; corrects only the reaches where dispersion is essential (zero cost when disabled). Linear and solitary waves within 1% of one-layer theory |
-| [Subgrid channels (sigma cross-section, width)](users_guide/channel.md) | Yes | LISFLOOD-FP, HEC-RAS (1D-2D), SFINCS (subgrid topography; not limited to channels) | One water level per cell + sigma(h) is a distinctive approach |
-| [Structures (breach, pumps, culverts, sluice gates, diversions, dam operation)](users_guide/structure.md) | Yes | HEC-RAS, TUFLOW, MIKE, SOBEK (SFINCS goes as far as thin walls, weirs, drainage pumps and culverts) | An area where the free/open camp is thin |
-| [Rainfall runoff, interception, evapotranspiration](users_guide/forcing.md) | Yes: canopy, Hamon/Thornthwaite, lapse rate | RRI, GSSHA, MIKE SHE, SHETRAN | The hydraulics-specialized camp does not have these (SFINCS goes as far as rain-on-grid + infiltration (constant, CN, Green-Ampt, Horton); no interception, evapotranspiration or groundwater) |
-| [Groundwater](users_guide/gwflow.md) | Yes: two layers (soil + weathered bedrock) + well pumping + streambed exchange (the capped form of MODFLOW RIV, and a leakance form for a semipervious bank) | MIKE SHE, SHETRAN, GSSHA, ParFlow | Two layers in a plan-view 2-D model is a minority position. River-aquifer exchange is represented on the channel-mask cells themselves. Bank storage during floods is checked against the solutions of Cooper & Rorabaugh and Hall & Moench |
-| [Vertical unsaturated flow (Richards)](users_guide/vz.md) | Partial: one-dimensional Richards (Kosugi model) solved on a few shared reference columns and read out at the soil depth of the zones (Tani 2023) | HYDRUS-1D (dedicated vertical 1-D), MIKE SHE, SHETRAN, ParFlow | No vertical grid per cell (state = columns × layers). Drains directly to outlets and does not solve the lateral delay. Cannot be combined with the groundwater (two layers) at the same place |
-| [Lumped rainfall runoff (storage function method)](users_guide/sfm.md) | Partial: the runoff of one tank S = K·q^P per zone (basic form of Kimura 1961) is moved directly to outlets | runoff computations with the storage function method in practice (flood runoff in river planning), HEC-HMS (various lumped runoff models) | Two-valued storage functions are not implemented. K and P are calibrated for each catchment. Mountains as lumped tanks and the channels and floodplain by the 2D shallow water flow, in the same time evolution |
-| [Seawater intrusion / fresh-salt two-layer](users_guide/salt.md) | Partial: sharp interface (SWI2-type) + surface salt layer + transfer of salt water by structures + a ledger of salt-water volume | MODFLOW+SWI2/SEAWAT, SUTRA, FEFLOW | Variable-density transport is a dedicated domain; only the volume of salt water is tracked. Follows a salt wedge entering the aquifer and the seawater left by a tsunami in the same run as the surface flow |
-| [Urban drainage / conduit networks](users_guide/gwflow.md#conduit-continuum-layer-f_gwconduit1-list_gwflow_conduit) | Partial: conduit continuum layer (equivalent confined continuum, 8-direction conveyance, surcharge) | SWMM + 2-D couplings (TUFLOW, InfoWorks ICM, xpswmm) | The world standard couples a 2-D surface model with a 1-D pipe network. ENCflow homogenizes the network into a continuum; control structures and trunk-dominated systems are ceded to network models |
-| [Inundation of underground spaces (underground malls, subway stations, parking garages)](users_guide/structure.md#joining-several-floors-underground-malls-and-parking-garages) | Partial: the floors placed side by side on one grid, with the entrances of stairs and ramps joined by weirs. A gate rule stops the inflow into a full floor | Research analyses (floors joined by the step-drop formula: Takahashi et al. 1990, Toda et al. 2004; the pond model of Inoue et al. 2002) | Solves the underground floors in the same run as the river, sewer and structure flooding, and writes the discharge of each stair to a ledger. The pressurized flow inside a full floor is not represented |
-| [Sediment and landform change (bedload, suspension, collapse, debris flow)](users_guide/geomorph.md) | Yes, with MORFAC. Also cliff rockfall and talus (f_rockfall) | GAIA, Delft3D-MOR, BASEMENT, CAESAR-Lisflood, Morpho2DH, RSR | Differs in placing debris flows alongside catchment hydrology and floods (RSR also places them alongside catchment hydrology, but treats the channels as reach averages between confluences) |
-| [Formation of a river-mouth delta (bifurcation at the mouth bar, channel switching)](users_guide/geomorph_applications.md#2-river-mouth-deltas) | Yes, by combining settings only (capacity feed + suspended mud + bed-fines ledger + slope correction + angle of repose + fixation) | DeltaRCM (reduced complexity), Delft3D (physics-based 2D/3D), CAESAR-Lisflood | Fan versus bird-foot by the sand/mud ratio has the same sign as in all three. Solves backwater and the jet, coupled on the same grid with tide, waves and catchment hydrology. Plume buoyancy is not implemented |
-| [Development of meandering channels (bank erosion, vegetation fixation, neck cutoff)](users_guide/geomorph.md#bedload-f_fluvial) | Yes, as landform change on the raster (no bank line; equilibrium secondary flow) | Nays2DH, Delft3D-MOR, CAESAR-Lisflood, research models (Asahi et al. 2013) | Dedicated models track the bank line or solve in curvilinear coordinates. ENCflow treats the bank as the step between neighbouring cells, so cutoffs also emerge from landform change |
-| [Mixed-size bed load (sorting, armouring)](users_guide/geomorph.md#mixed-grain-sizes-f_bedmix) | Partial: 2 to 8 size classes, one exchange layer of the Hirano type. Modified Egiazaroff hiding and the per-class Ashida–Michiue formula | Delft3D-MOR, GAIA, BASEMENT, Nays2DH, CAESAR-Lisflood | Most dedicated models keep a multi-layer stratigraphy. Against a model experiment (examples/joganji_flume) the magnitude of the change matches, while the locations and the surface composition do not |
-| [Volcanic flows and snow avalanches (debris avalanches, pyroclastic flows, lahars)](users_guide/geomorph_applications.md#3-volcanic-flows-debris-avalanches-dense-pyroclastic-flows-lahars) | Yes: equivalent fluid (Voellmy, constant retarding stress, curvature term) and path entrainment (velocity-proportional or the Hungr law) | Titan2D, VolcFlow, RAMMS, r.avaflow, LAHARZ | Resistance laws at the level of dedicated models. Original in following eruption, run-out, deposition, natural damming, dam-break flood and secondary lahar as one chain in a single run. Dilute systems (surges, plumes) are out of scope |
-| [Post-ashfall rain-triggered mudflows (erosion of the ash layer, mudflow, deposition)](users_guide/geomorph_applications.md#4-lahars-volcanic-mudflows) | Yes: give the ash thickness as soil depth, no source specification | OpenLISEM (Hazard edition). FLO-2D, Kanako-2D, LaharFlow and RAMMS cover part of the chain | Dedicated models do either the rainfall runoff or the mass-flow run-out, with the other as input. Sharing one grid and time loop lets the mudflow arise by itself. The counterpart for a comparison study is OpenLISEM |
-| [Lava flows (effusion, stopping, solidification)](users_guide/lavaflow.md) | Yes: depth-averaged Bingham (isothermal, or with one temperature variable so that the flow stops as it cools) + solidification into topography | MOLASSES, Q-LavHA (CA, probabilistic), MAGFLOW, LavaSIM (thermally coupled), VolcFlow | The temperature mode is a simple form of the thermally coupled camp (no separate crust and interior). Original in that solidified lava becomes the bed and rainfall, floods and sediment then flow over the new topography in the same run |
-| [Driftwood (generation, transport, deposition)](users_guide/driftwood.md) | Partial: raster-field estimate (Eulerian transport of timber volume) | iRIC driftwood modules, IberWood (individual rigid-body tracking), RSR (Eulerian, channel network) | The mainstream tracks individual logs down to the geometry of blockage. ENCflow assesses arrival and deposition potential as maps in a single time evolution with floods and debris flows |
-| [Driftwood blockage (jamming and backwater at bridges, check dams and culverts)](users_guide/driftwood.md#capture-and-jamming-at-structures-fn_dwtrap) | Partial: a cell ledger with the capture ratio as a given and a porous-obstruction drag. Narrow openings as an inlet loss of the culvert | IberWood (individual rigid-body tracking) | Whether a log gets caught is not solved. The jam evolves coupled with the driftwood transport, and backwater and bypass flooding come out of the same run. The coefficients are calibration values, not yet compared with measurements |
-| [Building destruction and debris (wooden houses, debris transport and deposition)](users_guide/bldgdebris.md) | Partial: raster-field estimate (fragility-type destruction + Eulerian debris transport + void-ratio feedback) | Fragility-function post-processing, DEM and particle-method debris tracking | The practical standard is depth-based fragility post-processing. Original in handling the fate of debris and the added destructive force of driftwood and debris in the same time evolution |
-| [Water quality (load runoff, decay, settling, Kd partitioning, in-groundwater transport)](users_guide/wq.md) | Yes, including buildup-washoff and completely mixed reservoirs | MIKE ECO Lab, Delft3D-WAQ, Iber-WQ, GSSHA | Free and open codes rarely combine hydrology, water quality and hydraulics. Closes the mass budget across surface, subsurface and reservoirs in one code |
-| [Evaporative concentration and salt accumulation (irrigated land, lakes without an outlet)](users_guide/wq.md#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis) | Partial: the salt is tracked as a water-quality substance, precipitated and dissolved by a solubility. Decades are computed by time compression | SaltMod / SahysMod, HYDRUS-1D, MODFLOW+SEAWAT, SUTRA, FEFLOW | One fully mixed soil layer, and the concentration does not act on the flow. A closed ledger follows where the salt goes. No root-zone structure or farmers' responses (Sec. 3) |
-| [Snow accumulation and snowmelt](users_guide/forcing.md#snowpack-and-snowmelt-list_snow) | Yes: degree-day + frozen-ground infiltration suppression | MIKE SHE, GSSHA, SHETRAN | HEC-RAS leaves it to HMS |
-| [Glaciers](users_guide/glacier.md) | Yes: degree-day mass balance + SIA flow + sliding + glacial erosion + avalanche redistribution | None among general flood models. Detailed ice dynamics: PISM, Elmer/Ice, OGGM | No other model runs glaciers side by side with flood hydraulics, catchment hydrology and landform change |
-| [Coastal wave field (shoaling, refraction, breaking, breakwater shadows)](users_guide/wavefield.md) | Partial: a phase-averaged energy balance with one representative period and directional bins (unsteady or quasi-steady) | XBeach stationary mode, SnapWave (coupled with SFINCS), HISWA, SWAN, CMS-Wave | Does not compete with the specialised models in accuracy; it runs on the same grid and in the same time evolution as catchments, rivers, floods, tsunamis and sediment. No diffraction or wind growth |
-| [Wave-driven flow (setup, longshore currents, undertow)](users_guide/wavefield.md#action-on-the-flow-wf_flow) | Partial: radiation stress (waves + roller), GLM Stokes drift, wave-current bed friction, mixing by wave breaking | XBeach, Delft3D-FLOW+WAVE, SFINCS+SnapWave, ADCIRC+SWAN | The same family of formulations as the XBeach stationary mode is added to the momentum equation of the shallow-water flow. Checked against Bowen's setup and the alongshore momentum balance (test/wfcurrent) |
-| [Change of waves by currents (Doppler shift, refraction by currents, blocking)](users_guide/wavefield.md#change-of-waves-by-currents-f_wf_current) | Partial: the Doppler-shifted dispersion relation and the wave action balance per directional bin, and blocking (no reflection at the blocking point) | XBeach (wci), SWAN, HISWA, Delft3D-WAVE | Rivers, tidal currents, tsunamis and longshore currents act directly on the waves, coupled both ways. A river-mouth jet blocks the waves (test/wfdoppler) |
-| [Wave-driven sediment transport (stirring, longshore transport, beach erosion and recovery)](users_guide/wavefield.md#action-on-sediment-f_wfsed) | Partial: stirring by the wave–current shear stress and transport by the mean flow and wave asymmetry. The swash is not resolved | XBeach, Delft3D (FLOW+WAVE+MOR), MIKE 21 ST, CMS | Adds wave-driven longshore and cross-shore transport to the same run as the sediment supply from catchments and rivers. The longshore transport on a straight coast is of the same order as CERC (test/wfsed) |
-| [Wave-driven longshore transport (shoreline smoothing, spits, arcuate deltas)](users_guide/geomorph.md#wave-driven-longshore-transport-fn_wave) | Partial: no wave propagation, a CERC-type estimate in the shoreline band (f_wave_longshore; offshore H0, T and direction as inputs) | Delft3D-MOR+WAVE (SWAN), XBeach, CEM (one-line shoreline model) | Running the CERC rule of one-line shoreline models on top of 2-D landform change is the distinctive point (the wave case of examples/delta). Wave propagation is handled by the coastal wave field in the rows above |
-| [Long-term landform evolution](users_guide/geomorph.md#long-term-landform-evolution-f_wthr--f_uplift) | Yes: weathering, uplift, periodic forcing, limestone dissolution (chemical denudation plus a sink-inflow term for dolines) | CAESAR-Lisflood, Landlab, Badlands, FastScape | On a par with CAESAR-Lisflood among hydraulics-driven models; the others are process-law LEMs. Dissolution is a first-order estimate in the same run as karst hydrology; cave-network geometry is out of scope |
-| [Bedrock incision in mountain streams and soil supply from the slopes](users_guide/geomorph.md#bedrock-incision-by-flowing-water-f_rockinc) | Yes: plucking (excess shear) and abrasion by gravel, cover by the mobile layer, depth-dependent creep, rock erosion by debris flows. The gravel has one size | Landlab (SPACE and others), research models (Sklar & Dietrich 2004 and others) | Most LEMs use stream power and do not solve the flow. Tools and cover are coupled through the bed shear stress and the bedload capacity. The tendency of the flow to gather to the grid width in channels a few cells wide is an open issue |
-| [Nesting (multi-level grids)](users_guide/nest.md) | Yes: static nesting (any depth, any integer ratio). The non-hydrostatic φ and additional fields (sediment, water quality, subsurface storage, etc.) are exchanged too | Most tsunami models (COMCOT, JAGURS, GeoClaw and others), MIKE 21 Classic, ROMS, WRF | The open flood codes refine with unstructured or quadtree grids and have no nesting. Dispersive waves are coupled across the interface only by JAGURS, NEOWAVE, GeoClaw-Bouss and FUNWAVE (Sec. 3) |
-| [Parallelization](users_guide/parallel.md) | Yes: OpenMP + MPI. Bit-reproducible regardless of rank count | TELEMAC, Delft3D (MPI; bit reproducibility not guaranteed), SFINCS (OpenMP + GPU/OpenACC) | Deterministic reductions are the differentiator |
-| [Restart exactness](users_guide/restart.md) | Yes: module-private save contract | Commercial codes generally support it | Few open codes enforce it thoroughly |
-
-Each process name links to its chapter of the user's guide. The formulations, verification figures and
-implementation dates behind each row are in those chapters and in the corresponding sections of
-developer.md, not in this table.
-
-## 3. Positioning observations
-
-- In the free, open-code class, the only ones that carry "dynamic-wave
-  2D hydraulics + catchment hydrology + structures + sediment + water
-  quality + multi-layer groundwater" in a single code are effectively
-  GSSHA and SHETRAN, and no example, open or commercial, adds driftwood
-  and building destruction and debris (fragility-type destruction
-  criterion + raster transport of debris + void-ratio feedback; Sec. 2)
-  to that in the same time evolution (damage assessment by
-  depth-to-damage-ratio post-processing is the practical standard). Both
-  lean toward hydrology (their hydraulics are diffusive-wave with
-  simplified channels). Conversely, the open
-  players strong in hydraulics (TELEMAC, Delft3D FM, LISFLOOD-FP) are
-  thin on catchment hydrology and structure operation. ENCflow enters,
-  free and open, the middle band of "stacking all catchment processes
-  at flood-hydraulics accuracy" -- territory traditionally occupied
-  by the commercial MIKE/TUFLOW.
-- **Contrast with SFINCS (the closest open player)**: Deltares' SFINCS is
-  the closest to ENCflow in distribution form -- free, open code, Fortran,
-  raster grid, simple input and output -- and shares the "compound
-  flooding" orientation of handling storm surge, waves, rainfall, river
-  inflow and structures within the same time evolution. The differences
-  lie in the equations and in the scope (for the basics of how the dynamic
-  wave, local inertia, the diffusion wave and the kinematic wave differ,
-  see the primer of the user's guide,
-  [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md)).
-  SFINCS specialises by default in
-  **fast computation of coastal lowlands** with the local inertia equations
-  (no advection term) + subgrid topography + quadtree (GPU-capable; track
-  record in global-scale compound-flood assessment); its catchment
-  hydrology stops at rain-on-grid and infiltration, and it has no
-  groundwater, sediment, water quality or volcanic family. ENCflow takes
-  the dynamic wave (momentum-conservative advection) as its default,
-  reaches the steep channels of mountain catchments, and puts everything
-  from catchment hydrology to sediment and landform change in one run.
-  That the result of the local inertia equations without the advection
-  term depends strongly on the channel roughness and on resolution on steep
-  real terrain (with some channel roughness the flood wave turns into a
-  bore) is shown in the example
-  examples/chichibu_flood (treatment of the advection term), so the two divide into "wide-area,
-  fast, coastal lowlands (SFINCS)" and "multi-process from mountains to
-  coast (ENCflow)". The quadtree, subgrid topography and GPU of SFINCS are
-  elements ENCflow does not have; how far to adopt them under the
-  raster-purity policy (policy 2 in policy.md) is a medium-term question
-  (nesting is substituted by static nesting, as in Sec. 2).
-- **River-mouth deltas (versus DeltaRCM)**: DeltaRCM is a reduced-complexity
-  model that routes water by random walks and places sand and mud by rules; it
-  suits the exploration of regimes and long-term statistics. ENCflow produces
-  the same regimes (bifurcation at the mouth bar, fan versus bird-foot by the
-  sand/mud ratio, channel switching) from the shallow-water equations and
-  transport formulae (docs/delta_plan.md), with the symmetry breaking carried by
-  the instability of the bifurcation instead of random numbers. The share of
-  mechanistic content is clearly larger for the flow, at the same level as
-  other physics-based 2D models (Delft3D, CAESAR-Lisflood) for the sediment
-  (empirical transport formulae), and phenomenological for the fixation. The
-  advantage lies where the flow dynamics matter (backwater, jets, coupling with
-  discharge variation and other processes) and where coefficients must be
-  transferable; for regime exploration and many-realisation statistics the
-  reduced-complexity model is the better tool. The cost is orders of magnitude
-  higher (dx 2.5 m, 4000 h of morphological time: 7 hours on 4 threads).
-- **Rainfall runoff and mass flows side by side**: a chain such as the
-  post-ashfall rain-triggered mudflow (examples/ashfall_lahar), where the
-  runoff computation drives the erosion and the erosion changes the nature
-  of the flow (concentration, resistance), only starts without a specified
-  source when the runoff model and the mass-flow model share one grid and
-  one time loop. Across open and commercial codes, OpenLISEM (Hazard
-  edition) is practically the only other one solving it in one run; the
-  rest take one side as input (the lahar row of §2). At the basin scale,
-  RSR (Sec. 1) also handles everything from rainfall runoff through
-  landslides and debris flows to the channel transport of sediment and
-  driftwood in one computation, but it carries the sediment with the
-  hydraulics computed by RRI.
-- **Salt accumulation (versus SaltMod and SahysMod)**: SaltMod follows the water
-  and salt balances of irrigated land for decades through the inflows and
-  outflows of seasonal reservoirs (surface, root zone, transition zone,
-  aquifer) and solves no flow equation (§1). It limits the input to the terms
-  of the balances and aims at long-term trends including drains, wells and the
-  farmers' responses. ENCflow computes the same balance (irrigation water
-  brings the salt, evapotranspiration removes water only, drainage carries the
-  salt out) for decades on a grid that solves the lateral groundwater flow and
-  the surface flow, using time compression (the
-  [time axis](users_guide/time.md) page of the user's guide;
-  examples/irrigation_salt). Areal distributions, such as the soil salt
-  against the distance from a drain, and the shrinking of a lake without an
-  outlet, the precipitation of its salt and its dissolution when the level
-  recovers (examples/terminal_lake) are handled by the same mechanism. On the
-  other hand, the shallow root zone and the deep groundwater are not separated,
-  so the gathering of salt near the surface cannot be represented, and there
-  is no response of crops or farmers. The division is: SaltMod for long-term
-  trends from little input, ENCflow for the terrain, the layout of drains and
-  the relation to floods and storm surges.
-- **Position of nesting (multi-level grids)**: nested grids are standard
-  equipment in tsunami models (COMCOT, TUNAMI, MOST, JAGURS, NEOWAVE, the
-  AMR of GeoClaw), but coupling dispersive waves (non-hydrostatic,
-  Boussinesq) across the interface is limited to JAGURS (Baba et al.
-  2015), NEOWAVE (Yamazaki et al. 2011; Dirichlet on the non-hydrostatic
-  pressure), GeoClaw-Bouss (Berger & LeVeque 2024; SGN under AMR, the
-  elliptic equation solved implicitly level by level) and FUNWAVE-TVD
-  (Choi et al. 2022; two-way). The band φ of ENCflow (NEOWAVE type) belongs
-  to this minority and has a verification in which a 1:1 self-nest
-  reproduces the parent in the child's interior to 2e-13 m
-  (test/nest_identity). Outside tsunamis, the open flood and river codes
-  refine locally with unstructured, quadtree or non-uniform grids (TELEMAC,
-  Delft3D FM, HEC-RAS, TUFLOW HPC Quadtree, LISFLOOD-FP 8.1) and therefore
-  have no nesting, while the structured-grid generation -- MIKE 21 Classic
-  (Multiple Grids), TUFLOW Classic (M2D), Delft3D 4 (domain
-  decomposition) -- supported nested and multi-domain grids (all their
-  successors moved to unstructured grids). In ocean and atmospheric models
-  (ROMS-AGRIF/CROCO, WRF) nesting is standard, and ENCflow's Flather
-  radiation and reflux are of that lineage. What is original in ENCflow is
-  that **it refines locally with static nesting while keeping raster
-  purity, and exchanges not only the shallow-water h and u but also
-  suspended sediment, water quality, driftwood, debris, salt water and
-  subsurface storage through the same bands and replacement**; no example,
-  open or commercial, nests catchment hydrology and groundwater (the
-  integrated hydrology models MIKE SHE, GSSHA and ParFlow are
-  single-grid).
-- **Bit reproducibility for any rank count, restart exactness, and the
-  ULP=0 verification discipline** are explicitly guaranteed by almost
-  no product, commercial ones included, and make a strong research
-  reproducibility claim.
-- The absolute portability of **zero external libraries (only the
-  standard MPI/OpenMP specifications), single-language Fortran, and
-  in-house GeoTIFF/inflate** has no parallel elsewhere (TELEMAC needs
-  METIS etc., Delft3D has many dependencies, ANUGA presumes a Python
-  stack). The reach of a single source from educational use (a laptop)
-  to vector machines and supercomputers contrasts with TUFLOW's demo
-  limits and the commercial GUI-first products.
-- **Ease of adoption (self-teachability)**: as user-facing
-  groundwork, it ships a user's guide that explains every feature
-  chapter by chapter plus a full parameter index,
-  annotated namelist samples for every feature
-  (examples/List_samples), and hands-on tutorials (minimal example
-  wave, real terrain chichibu; from the pitfalls of real data --
-  depression removal and discharge oscillations from flat reaches --
-  up to 3D visualization with ParaView, all turned into teaching
-  material; plus bmi, driving ENCflow from Python through BMI, for
-  coupling with other programs). Pre/post-processing utilities are
-  also bundled (utils/: depression removal rmdepress_river, catchment
-  delineation calc_catchmentarea, land-use-to-mask lu2mask, VTK
-  conversion out2vtk, and more). In the comparison of adoption cost
-  it also ranks high among the open players.
-  User-facing documentation now has a full Japanese-English mirror
-  (docs/en/, the en/ of tutorials, test and examples, and more); the
-  remaining English gap is only in the developer documentation
-  (developer.md etc. are Japanese-only; the basic policy, policy.md,
-  has an English mirror).
-- **AI-agent orientation**: on top of the fully
-  text-based input and output (no GUI dependency), ENCflow ships a
-  documentation system that lets "phenomenon -> features -> parameters"
-  be looked up mechanically (use-case gallery, full parameter index,
-  annotated samples) and repository-bundled groundwork for agents (the
-  CLAUDE.md conventions, the /make-case standard procedure, and the
-  user-facing docs/ai_guide.md in Japanese and English). Bit
-  reproducibility and the regression baselines are also the foundation
-  that lets an agent verify its own work in a loop. Much of the
-  development and verification of ENCflow itself is carried out in
-  collaboration with AI agents, so the claim comes with a working
-  demonstration. GUI-first and closed-source products are structurally
-  hard for agents to operate, and among the open players no example of
-  repository-level agent groundwork is found at this time (a gap that
-  may narrow as other models catch up).
-- **A third positioning axis — a gateway across
-  disciplines (screening)**: the value of ENCflow cannot be measured
-  only on the axis "is it more precise than each field's specialist
-  model?". Because neighboring-field processes can be added one at a
-  time while keeping the same grid, the same input system, and the
-  same way of running, the barrier to running a *first* computation
-  outside one's own field is one step lower than with the conventional
-  practice of combining separate software systems (e.g. a river
-  researcher can try groundwater, a flood researcher can try sediment,
-  snowmelt, or water quality, and a tsunami researcher can try driftwood
-  or building destruction and debris, starting from one added
-  configuration file). The value is as a screening tool — estimate
-  with a simple model whether a process matters, and move to a
-  specialist model once you know it does — so the positioning is **a
-  gateway to, not a replacement for, specialist models**. This is an
-  advantage on a different axis from the feature table (Sec. 2), and
-  it aligns with education (processes can be learned as accumulating
-  on the same state) and with AI-agent operation (the uniform
-  structure lets a machine guide the entry into an unfamiliar
-  process). The statement of purpose is codified at the head of
-  policy.md. Note this does not mean "correct results
-  without expertise" — what is lowered is the barrier to trying, not
-  the expertise barrier, and user-facing wording keeps to this line.
-- **Contrast with two other routes to
-  integration**: (a) **physics-first integrated hydrology (ParFlow)**
-  — the representative open model that tightly couples 3D variably
-  saturated Richards flow with land-surface processes (CLM). Superior
-  in physical fidelity, but premised on HPC and a dependency stack
-  (Hypre, HDF5, ...), and without structures, sediment, water
-  quality, or the volcanic family. ENCflow's approximate route with
-  an abstracted vertical (policy 5 in policy.md) coexists by
-  its laptop-first accessibility and its breadth of processes (as an
-  exception, only for Tani's VZ runoff model, which deals with the
-  response of vertical unsaturated infiltration itself, the Richards
-  equation is solved on a few shared reference columns, with no
-  vertical grid per cell; developer.md Sec. 87).
-  (b) **coupling frameworks (CSDMS: BMI, pymt, Landlab)** — the
-  community route of connecting existing specialist models through a
-  standard interface. Its strength is using each field's specialist
-  model as-is, while aligning grids, time steps, and I/O — and wiring
-  the models together — remains the user's work. ENCflow is in-house
-  integration in a single code and a single time evolution: processes
-  can be added without coupling work, at the price of keeping each
-  process at the screening level — the two routes are complementary.
-  (Added 2026-08-29) That complementarity is now an actual connection:
-  ENCflow itself behaves as a BMI 2.0 component (passes bmi-tester;
-  see bmi/), so the in-house integrated process chain can be offered
-  as a single component to CSDMS-side coupling (Landlab, pymt,
-  GLOFRIM-style chains). "In-house integration vs. coupling framework"
-  is no longer either-or: the former can serve as a building block of
-  the latter (history in docs/bmi_plan.md).

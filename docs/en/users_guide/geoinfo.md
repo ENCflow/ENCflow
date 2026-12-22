@@ -17,6 +17,7 @@ parameter file).
 - [Domain mask (restricting the computed area)](#domain-mask-restricting-the-computed-area)
 - [Sea mask and channel mask](#sea-mask-and-channel-mask)
 - [Drag of building clusters (urban inundation)](#drag-of-building-clusters-urban-inundation)
+- [Drag of trees and forests](#drag-of-trees-and-forests)
 - [Ponds](#ponds)
 - [Soil layer](#soil-layer)
 - [Seawall](#seawall)
@@ -120,7 +121,7 @@ quantities)
 | Paddy fields | 0.06 | Including the effect of levees between fields |
 | Upland fields | 0.05 | |
 | Grassland, parks | 0.03-0.05 | |
-| Forest | 0.1-0.15 | Understory and fallen trees |
+| Forest | 0.1-0.15 | Includes the trees, the understory and fallen trees. With the [drag of trees and forests](#drag-of-trees-and-forests), use the forest floor value 0.03-0.04 |
 
 ## Domain mask (restricting the computed area)
 
@@ -236,13 +237,77 @@ of a single building cd and the correction of the drag coefficient of the
 group kk (below 1 for sheltering, above 1 for blockage). They are
 calibration quantities that depend on the density and layout of the
 buildings, and the defaults can be too small for a dense group of
-buildings. A comparison with a flume
-experiment is in "Coarse grids with the buildings as porosity" of
-[examples/toce_urban](../../../examples/toce_urban/en/README.md).
+buildings. Fill fn_bb, the mean building size, with the same representative
+size in cells without buildings too. The drag of an edge uses the averages of the
+porosity and of the size over the two cells of the edge, so with the representative
+size everywhere the drag on an edge at the margin of a building group is the average
+of the drags of the two cells (half that of an inner edge). With 0 or missing values
+in cells without buildings (they become min_bb), an edge at the margin gets the same
+drag as an inner edge; with a large value, almost none. Comparisons with flume
+experiments are in "Coarse grids with the buildings as porosity" of
+[examples/toce_urban](../../../examples/toce_urban/en/README.md) and in "Coarse grids
+that do not resolve the houses" of
+[examples/breach_forest](../../../examples/breach_forest/en/README.md) (a group of
+houses together with the drag of a forest).
 Combined with the landform model (fn_geomorph), the edge discharge of bed load is
 multiplied by the same passage ratio as the water, and an exchange of sediment between
 the flow and the bed moves the ground of the whole cell, including under the buildings
 ([sediment](sediment.md) §1).
+
+## Drag of trees and forests
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| fn_vegdrag1 | "" | distribution of the drag density $`C_D a`$ of layer 1 (1/m; drag coefficient × frontal area per unit volume); giving it enables the feature |
+| fn_vegdrag2 / fn_vegdrag3 | "" | $`C_D a`$ of layers 2 and 3 (optional; given in order from the lowest layer) |
+| fn_vegtop1 / fn_vegtop2 / fn_vegtop3 | "" | distribution of the height of the top of each layer above the ground (m); the top of the highest layer can be omitted (that layer is then infinitely tall) |
+| f_vegsub | 1 | formula when all layers are submerged (1: Baptist et al. 2007, 0: drag up to the vegetation top) |
+
+Represents the drag of groups of trees, such as flood-defence forests, riparian forests in channels and
+coastal forests, by the drag density $`C_D a`$ of up to three layers divided by the height above the
+ground. A term $`-R(h)\,\lvert V\rvert\,V`$ is added to the velocity equation, and while the water surface is
+below the top of the highest layer with drag, $`R = D(h)/(2h)`$, where $`D(h)`$ is the sum over the layers of
+$`C_D a`$ times the submerged thickness of the layer. The minimal form is a single trunk layer with its top
+omitted.
+
+```
+&list_geoinfo
+  ...
+  fn_vegdrag1 = "vd_trunk.txt"   ! C_D·a of the trunk layer (1/m)
+  fn_vegtop1  = "vt_trunk.txt"   ! top of the trunk layer = crown base height (m)
+  fn_vegdrag2 = "vd_crown.txt"   ! C_D·a of the crown layer (1/m)
+  fn_vegtop2  = "vt_crown.txt"   ! top of the crown layer = tree height (m)
+/
+```
+
+- How to set the values from the stand data of the trees (stem density, diameter at breast height, crown base
+  height, tree height), the conversion from the tree-group permeability coefficient $`K`$
+  ($`C_D a = 2g/K^2`$), the difference between the two formulas for submerged vegetation, and typical values are
+  in [Choosing the drag of trees and forests](vegetation.md).
+- Layer $`k`$ occupies the range from the top of layer $`k-1`$ to the top of layer $`k`$ (the bottom of layer 1 is
+  the ground). Layer 2 needs layer 1, and layer 3 needs layer 2. The top of a layer with a layer above it
+  (`fn_vegtop<k>`) cannot be omitted.
+- When all layers are submerged, the default (`f_vegsub = 1`) uses the formula of Baptist et al. (2007), which
+  includes the logarithmic flow above the canopy. `f_vegsub = 0` applies the drag up to the vegetation top over
+  the whole depth, the same treatment as Japanese practice in two-dimensional computation (it overestimates the
+  resistance more, the deeper the submergence).
+- The drag is computed per edge as the average of the resistances of the two cells of the edge at the edge
+  depth. An edge at the margin of a forest gets half the resistance of an inner edge.
+- It is added independently of the drag of building clusters, and the porosity does not multiply it. The volume
+  fraction of the trunks of a forest is 0.001–0.01 and negligible. For dense arrays such as laboratory cylinder
+  arrays, give $`1-\phi`$ in `fn_gv` and do not give `fn_bb` (so that no building drag is added;
+  [explanation](vegetation.md#7-porosity) §7).
+- Set the roughness of cells with the drag of trees and forests to the value of the forest floor (0.03–0.04).
+  The "forest" value of the [roughness guide](#roughness-manning-coefficient) includes the resistance of the
+  trees in n, and using it together counts the trees twice.
+- Values in cells outside the domain are not used. A negative $`C_D a`$ and a wrong order of the layer tops (the
+  top of a layer with drag at or below the top of the layer below) stop the computation at its start, with the
+  position and the value.
+- Trees do not bend over or break, and the resistance does not change during the computation. Mixing in the
+  shear layer at the forest margin, the reconfiguration of flexible branches and the bed shear inside submerged
+  vegetation are not represented (limitations in the [explanation](vegetation.md#11-limitations-and-accuracy)
+  §11).
+- Not available with the legacy STG grid (`f_gridsystem = 1`); the computation stops at startup.
 
 ## Ponds
 
@@ -400,7 +465,7 @@ can be checked in the following outputs.
 | Z0001... | f_out_z = 1 | ground elevation moved by landform change, solidification or bed motion |
 | A0000 | automatic (when fn_gv or a channel width is active) | effective area factor gv × f_w (0–1), the factor that converts column quantities to cell averages, volumes and wet area ([Input and output formats](io.md#how-state-variables-are-written)) |
 
-Roughness, building size, channel mask and seawalls are not written;
+Roughness, building size, the drag of trees and forests, channel mask and seawalls are not written;
 check the input files directly in GIS. The void ratio appears in A0000 (as
 its product with the channel area fraction).
 
@@ -444,6 +509,7 @@ defaults. The basis of soil thickness and specific yield is also in
 | min_gv / min_bb | 0.001 | floors of the void ratio and building size | **numerical** avoids division by zero |
 | sd0 | 0 (1 m when groundwater needs it) | soil thickness | **literature value** thin soil of forested slopes 0.5–1.5 m[^tani97] |
 | sy0 | 0.2 | specific yield (effective porosity) | **literature value** effective porosity − initial water content of sandy loam to loam[^rawls83] |
+| f_vegsub | 1 | formula when all layers are submerged | **method** the formula of Baptist et al. (2007)[^baptist07] including the flow above the canopy (one of the vegetation formulas of Delft3D). The drag up to the vegetation top (0) overestimates the resistance under deep submergence ([explanation](vegetation.md#6-submerged-vegetation) §6) |
 | f_seawall_datum / f_seawall_mode | 2 / 0 | crest datum and hydraulic mode of seawalls | **method** absolute elevation and overtopping only by default (crest heights of the seawall register can be used as they are) |
 
 **Where to look when revising the defaults**
@@ -461,11 +527,13 @@ defaults. The basis of soil thickness and specific yield is also in
 - [test/river_flowline](../../../test/river_flowline/en/README.md): a test of the preprocessing (utils/river_flowline) that moves a channel mask onto the flow lines.
 - [test/gtif](../../../test/gtif/en/README.md): unit test of reading GeoTIFFs that differ in data type, compression, layout and coordinate system (33 files written by GDAL, QGIS and ArcGIS Pro) and of the write round trip.
 - [test/bldgdrag](../../../test/bldgdrag/en/README.md): a test comparing the uniform flow in a channel with building porosity and size (fn_gv, fn_bb) with the balance solution of the momentum equation.
+- [test/vegdrag](../../../test/vegdrag/en/README.md): a test comparing the uniform flow in a channel with the drag of trees and forests (fn_vegdrag1–3) with the balance solution of the momentum equation, and the backwater of a forest belt of finite length with the solution of the one-dimensional gradually varied flow equation.
 - [test/damwq](../../../test/damwq/en/README.md): a test of the water a pond takes in up to its capacity and of the ledger of its water-quality matter.
 - [test/wallpond](../../../test/wallpond/en/README.md): a test that a pond behind a seawall (seawall0) does not change the water level in front of the wall.
 - [test/salt](../../../test/salt/en/README.md): in one of the two-layer fresh/salt water tests (D2), a seaside mask (fn_seaside) and a seawall (seawall0) stop a gravity current of salt water.
 - [test/stg](../../../test/stg/en/README.md): checks that the legacy STG grid stops at start-up with a mask that has cells outside the domain, with ponds and with seawalls.
 - [examples/toce_urban](../../../examples/toce_urban/en/README.md): an example comparing, against a flume experiment of an idealised city, grids with the buildings as holes in the domain mask and coarse grids with the buildings as building porosity and size (fn_gv, fn_bb).
+- [examples/breach_forest](../../../examples/breach_forest/en/README.md): an example comparing, against a flume experiment of a levee-breach flood flow and a flood-defence forest, with the forest given as C_D·a (fn_vegdrag1), a grid with the houses as holes in the domain mask and coarse grids with the houses as building porosity and size.
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md): an example in which rain and a storm surge together flood a town behind a sea mask and a uniform seawall (seawall0).
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): a tsunami example that auto-generates the domain mask from the sea mask (f_masktype = 2) and represents the buildings by porosity (fn_gv).
 - Annotated list of all parameters: [examples/List_samples/list_geoinfo.txt](../../../examples/List_samples/en/list_geoinfo.txt)
@@ -512,3 +580,4 @@ the following.
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York. (tables of Manning's n by land cover)
 [^tani97]: Tani, M. (1997): Runoff generation processes estimated from hydrological observations on a steep forested hillslope with a thin soil layer. *J. Hydrol.*, 200, 84–109.
 [^rawls83]: Rawls, W. J., Brakensiek, D. L. and Miller, N. (1983): Green-Ampt infiltration parameters from soils data. *J. Hydraul. Eng. ASCE*, 109, 62–70.
+[^baptist07]: Baptist, M. J., Babovic, V., Rodríguez Uthurburu, J., Keijzer, M., Uittenbogaard, R. E., Mynett, A. and Verwey, A. (2007): On inducing equations for vegetation resistance. *Journal of Hydraulic Research*, 45(4), 435–450. (Not read in full; the formula was checked against the Delft3D-FLOW manual and Vargas-Luna 2016.)

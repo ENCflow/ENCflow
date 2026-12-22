@@ -137,7 +137,7 @@ def check(root: Path) -> tuple[list[str], list[str]]:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description="Check of the file formats of the figures (developer.md §34.10).")
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     args = ap.parse_args(argv)
     errors, notes = check(args.root.resolve())

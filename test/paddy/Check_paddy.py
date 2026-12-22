@@ -52,6 +52,56 @@ import math
 import os
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_paddy.py: checks of test/paddy (subgrid paddy tanks, fn_paddy; developer.md §127)
+
+Python standard library only. Usage:
+  python3 Check_paddy.py weir    result          outflow over the weir board: exact and reference solutions, ledger
+  python3 Check_paddy.py open    result_open     outflow through a triangular notch (exact) and a circular orifice
+  python3 Check_paddy.py sep     result_sep      rectangular orifice and the separated-function outlet (min, overflow)
+  python3 Check_paddy.py steady  result_steady   equilibrium under constant rain, and overflow when full (dam mode)
+  python3 Check_paddy.py spill   result_spill    overflow rate across the levee, fraction full, ledger
+  python3 Check_paddy.py mix     result_mix result_mix_nopd   water conservation in a closed domain (against the run
+                                                 without paddies), area, ledger
+  python3 Check_paddy.py dflt    result_dflt Screen_dflt.log   default values are used and shown
+  python3 Check_paddy.py restart <full run> <restarted>        bit-identical save and restart
+  python3 Check_paddy.py wash    result_wash     raindrop erosion (f_wash) is multiplied by 1 - area fraction
+  python3 Check_paddy.py splash  result_splash   erosion of dry slopes (f_splash) is multiplied by 1 - area fraction
+  python3 Check_paddy.py tw_back  result_tw_back   two-way: backflow through the outlet, conservation of S
+  python3 Check_paddy.py tw_fill  result_tw_fill   two-way: instant filling when flooded over the levee, no double count
+  python3 Check_paddy.py tw_flood result_tw_flood  two-way: water conservation and filling under outside inflow
+  python3 Check_paddy.py tw_drain result_tw_drain  two-way: outflow after the inundation recedes
+  python3 Check_paddy.py b_drain  result_b_drain   resolved plots (B): outflow from one plot, ledger
+  python3 Check_paddy.py b_tight  result_b_tight   resolved plots (B): levees and checkerboard corners are watertight
+  python3 Check_paddy.py b_over   result_b_over    resolved plots (B): overflow across the levee, conservation
+  python3 Check_paddy.py b_back   result_b_back    resolved plots (B): backflow through the outlet, levels equalize
+  python3 Check_paddy.py b_ext    result_b_ext     resolved plots (B): inflow over the levee, levels equalize
+  python3 Check_paddy.py b_bank   result_b_bank    resolved plots (B): a levee on a river bank takes the higher crest
+  python3 Check_paddy.py b_chain  result_b_chain   resolved plots (B): outlet from plot to plot, depths equalize
+  python3 Check_paddy.py b_rw     result_b_rw      resolved plots (B): outlet facing a 1 m wide channel cell
+  python3 Check_paddy.py b_rwc    result_b_rwc     resolved plots (B): conservation with the channel cell, closed domain
+  python3 Check_paddy.py restart_b <full run> <restarted>      bit-identical save and restart of resolved plots (B)
+  python3 Check_paddy.py wq_a     result_wq_a      water quality: first-order decay in the tank, mass balance
+  python3 Check_paddy.py wq_rain  result_wq_rain   water quality: the tank approaches the rain concentration
+  python3 Check_paddy.py wq_tw    result_wq_tw     water quality: two-way backflow into the paddy, mass conservation
+  python3 Check_paddy.py wq_b     result_wq_b      water quality: mass balance with the depth loss of plots (B)
+  python3 Check_paddy.py wq_vs    result_wq_vs     water quality: settling in the tank, mass balance
+  python3 Check_paddy.py restart_wq <full run> <restarted>     bit-identical save and restart of the quality pools
+  python3 Check_paddy.py sed_tw   result_sed_tw    sediment: suspended sediment entering a two-way tank is deposited
+  python3 Check_paddy.py wq_kd    result_wq_kd result_wq_kd_off    two-phase partitioning: the particulate part
+                                                 entering the tank settles on the field
+  python3 Check_paddy.py wq_bkd   result_wq_bkd result_wq_bkd_off  two-phase partitioning: the depth loss of (B)
+                                                 carries only the dissolved part
+  python3 Check_paddy.py b_sed    result_b_sed     sediment: bedload does not cross the levees of resolved plots
+  python3 Check_paddy.py restart_sed <full run> <restarted>    sediment: bit-identical save and restart
+  python3 Check_paddy.py catch    result_catch     catchment fraction (one-way): exact solution in a closed box, ledger
+  python3 Check_paddy.py catch_tw result_catch_tw  catchment fraction (two-way): the same exact solution
+  python3 Check_paddy.py catch_zero <without the map> <with c = 0>   a zero catchment map is bit-identical
+  python3 Check_paddy.py catch_sp    result_catch_sp     rain on the catchment area goes to the paddies of the 3 x 3
+                                                         neighbourhood (one-way): exact solutions, ledger
+  python3 Check_paddy.py catch_sp_tw result_catch_sp_tw  the same (two-way)
+"""
+
 G = 9.8           # 重力加速度(モデルの既定 gg = 9.8。&list_sysparam)
 DT = 2.0          # 時間刻み (s。param*.txt)
 
@@ -1246,7 +1296,7 @@ def check_catch_zero(res0, res1):
 
 def main():
     if len(sys.argv) < 3:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     cmd = sys.argv[1]
     if cmd == "weir":
@@ -1334,7 +1384,7 @@ def main():
     elif cmd == "tw_drain":
         check_tw_drain(sys.argv[2])
     else:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     print("PASS: " + cmd)
 

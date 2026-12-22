@@ -102,7 +102,7 @@ def maxdiff(t, a, b, ref):
 
 # ---------------------------------------------------------------- 数表(README の「判定」の量)
 def table():
-    print('== (1)-(3) 平面斜面と階段斜面: 運動学的波の解析解との比較 (Q_e = P L W) ==')
+    print('== (1)-(3) plane and stepped slopes: comparison with the analytic kinematic-wave solution (Q_e = P L W) ==')
     print('%-12s %8s %9s %6s %7s %6s %7s %10s %6s' % ('run', 'Q_e', 'r_e', 't50', 't50kw', 't90', 't90kw',
                                                        'eps_kw', 't'))
     for name, s in PLANES + tuple(('sp05', v) for v in STAIRS):
@@ -122,7 +122,7 @@ def table():
         kw = kinematic(name)
         print('kinematic %s: S0 = %.2f, alpha = %.4f, t_e = %.2f min, Q_e = %.3f m3/s, k = gS0L/u_e^2 = %.0f'
               % (name, kw['S0'], kw['alpha'], kw['te'] / 60, kw['Qe'], kw['k']))
-    print('== (4) 移流項の扱いの差: eps_ab = max|Q_a - Q_b| / Q_ref ==')
+    print('== (4) difference between the treatments of the advection term: eps_ab = max|Q_a - Q_b| / Q_ref ==')
     pairs = [('p05_s3', 'p05_s1', 'p05'), ('p20_s3', 'p20_s1', 'p20'), ('sp05_s3', 'sp05_s1', 'p05'),
              ('sp05_noadv', 'sp05_s1', 'p05'), ('sp05_noadv', 'sp05_s3', 'p05'),
              ('c100_s3', 'c100_s1', 'c100'), ('f10_s3', 'f10_s1', 'f10')]
@@ -133,7 +133,7 @@ def table():
         qref = kinematic(ref)['Qe'] if ref[0] == 'p' else vref(ref)[0]
         e, te = maxdiff(fa[0], fa[1], fb[1], qref)
         print('%-11s - %-10s  Q_ref %8.3f  eps %.2e  (t = %.0f min)' % (a, b, qref, e, te))
-    print('== (5) V 字集水域: 測線より上流の面積 A_up で正規化 (Q_e = P A_up) ==')
+    print('== (5) V-shaped catchment: normalised by the area A_up upstream of the transect (Q_e = P A_up) ==')
     print('%-9s %8s %7s %8s %9s %10s %8s %9s %8s' % ('run', 'A_up', 'Q_e', 'Q_peak', 't_peak', 'Q_peak/Q_e',
                                                      'V_180', 'V/(Q_e t_r)', 'Q(180)'))
     peaks = {}
@@ -188,7 +188,7 @@ def setup():
     z05, z20, zs = raster(pp['fz']), raster(param('p20_s1')['fz']), raster(ps['fz'])
     zc, zf, rf = raster(pc['fz']), raster(pf['fz']), raster('rn_f10.txt')
     if any(v is None for v in (z05, z20, zs, zc, zf, rf)):
-        print('setup.webp: 入力がない(先に Make_hillslope.py plane・stairplane・vcat を回す)')
+        print('setup.webp: no input (run Make_hillslope.py plane, stairplane and vcat first)')
         return
     fig = F.plt.figure(figsize=(11.0, 8.4))
     gs = fig.add_gridspec(2, 3, width_ratios=[0.62, 0.56, 1.40], height_ratios=[1.0, 1.0], wspace=0.22, hspace=0.36)

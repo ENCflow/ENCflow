@@ -1,0 +1,66 @@
+!======================================================================
+! gwlateral 構成 5: 一様な斜面での側方流の安定条件(拡散と勾配)の表示と警告
+!   構成 2〜4 と同じ 3 × 40 の帯を南へ勾配 S = 0.1 の一様な斜面にし(make_init.py の
+!   z_slope.txt)、土層を薄くして(sd0 = 0.01 m)満杯から始める(gw_sat0 = 1)。地下水の
+!   時間刻み dts = 250 s は、層1(K_sh = 0.01 m/s)の勾配の上限 sy·Δ/(K_sh·S) = 200 s を
+!   超え(警告が 1 回出る)、層2(K_sh = 0.001 m/s)の勾配の上限 2000 s は超えない(警告なし)。
+!   拡散の上限は 2 層とも 300 s なので止まらない。Check_gwlateral.py slope が表示の値と
+!   警告の回数を判定し、1 歩後の最小の地下貯留を表示する(判定しない)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0
+  dt = 1.0
+  t0 = 0
+  tt = 250
+  dt_disp = 250
+  dt_file = 250
+  dt_recrd = 250
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_gwflow = '-'
+  dir_data = 'data_gwlateral'
+  dir_result = 'result_slope'
+  f_output_mode = 2         ! bil(float32)
+  f_out_hg = 1
+  f_check_cfl = 1
+/
+
+&list_enc
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 3
+  ny = 40
+  dx = 1.0
+  dy = 1.0
+  f_ztype = 1               ! 地盤高ファイル(南へ勾配 0.1 の一様な斜面)
+  fn_z = 'z_slope.txt'
+  f_rntype = 0
+  rn0 = 0.1
+  sd0 = 0.01                ! 薄い土層(拡散の上限を勾配の上限より長くする)
+  sy0 = 0.2
+/
+
+&list_bound
+/
+
+&list_gwflow
+  f_gwlateral = 1           ! 非線形 Boussinesq 側方流動
+  f_gwlayer2 = 1            ! 層2(側方流つき)
+  dt_gwflow = 250           ! 地下水の時間刻み dts = 250 s(層1の勾配の上限 200 s を超える)
+  gw_sat0 = 1.0             ! 土層は満杯から(hg = sy0·sd0 = 0.002 m)
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 36000.0      ! K_sh = 0.01 m/s → 勾配の上限 0.2 × 1 / (0.01 × 0.1) = 200 s
+/
+
+&list_gwflow_layer2
+  gw2_depth = 0.1
+  gw2_sy = 0.2
+  gw2_ksh_mmh = 3600.0      ! K_sh = 0.001 m/s → 勾配の上限 0.2 × 1 / (0.001 × 0.1) = 2000 s
+/

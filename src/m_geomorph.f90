@@ -54,6 +54,7 @@ module m_geomorph
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell, &
                          par_allreduce_max, par_sum_rows
   use m_util, only : itoa, rtoa, param_default, es_out
+  use m_secflow, only : t_secflow     ! 平衡二次流の係数(§84.3・§182)
   implicit none
   private
 
@@ -74,6 +75,7 @@ module m_geomorph
   public :: m_geomorph_init
   public :: m_geomorph_calc
   public :: m_geomorph_dispose
+  public :: m_geomorph_dissol_gwcheck  ! 溶食の水量の書き手の検査(m_main が gwflow init の後に呼ぶ。§177.5)
 
   ! 8近傍の規約(m_swflow_enc と同一。din/djn=近傍、die/dje/ke/sign_e=
   ! エッジ成分の格納位置と向き。k=1..4 が所有成分、k=5..8 は近傍の所有)
@@ -167,10 +169,7 @@ module m_geomorph
     logical :: stepcap = .false.     ! 上り段差の掃流力の上限(fluv_stepcap = 1。§152.2)
     logical :: route = .false.       ! 移流の成分を浅水流の辺の水の流量に沿って配る(fluv_route = 1。§152.3)
     real :: gcoef = 0.0              ! 1/√(μs μk)(γ = gcoef·√(τ*c/τ*))
-    logical :: f_sec = .false.       ! 平衡二次流項
-    real :: nstar = 0.0              ! N*
-    real :: rmax = 1.0               ! |r| の上限
-    real :: vmin = 0.0               ! 曲率評価の最小流速 (m/s)
+    logical :: f_sec = .false.       ! 平衡二次流項(係数は gm%sec)
     real, allocatable :: rsec(:,:)   ! 河床近傍の横断流速比 r = N* h κ(セル。帯±ハロ。
                                      !   自帯で評価しハロ交換、エッジ値は両セル平均)
     real, allocatable :: fdon(:,:)   ! 供給量制限係数(0〜1。セルの総流出要求が可動層
@@ -504,6 +503,14 @@ module m_geomorph
     real :: wf = 0.0                 ! 沈降速度 (m/s)(指定 or Rubey 式で導出)
     real :: beta = 1.0               ! 沈降の底面濃度係数(c_b = β・C)
     real :: esa = 0.0                ! 平衡濃度係数(C_eq = esa・(τ*/τ*c - 1))
+    ! 濃い浮遊砂(§183): 体積濃度 hs/(vh + hs) の上限と、希薄の目安 0.1 を超えたセル更新の診断
+    real :: scmax = 0.0              ! 上限 susp_cmax(体積濃度。0 = 上限なし)
+    real :: scap = 0.0               ! 上限の換算 c/(1 − c)(交換の後の hs ≤ scap·vh。0 = 上限なし)
+    integer :: ndil = 0              ! 体積濃度が 0.1 を超えたセル更新の数(ランク局所の累計)
+    integer :: ncap = 0              ! 上限で浮遊砂を河床へ移したセル更新の数(ランク局所の累計)
+    real :: cstep = 0.0              ! calc_suspend の直近の更新で 0.1 を超えたセルの最大の hs/vh(なければ 0)
+    real :: cdil = 0.0               ! 計算を通した最大の hs/vh(ランク局所)
+    real :: tdil = 0.0               ! その時刻 (s)
     integer :: f_wash = 0            ! 斜面浸食(0:無効, 1:有効。f_suspend 必須)
     real :: wkr = 0.0                ! 雨滴侵食係数(無次元)
     real :: wkf = 0.0                ! 面状侵食係数 (m/s)
@@ -618,6 +625,8 @@ module m_geomorph
     !     submodule は引数 gm 経由で参照する。nesting_plan.md §3.2 A 群) ---
     type(t_creep) :: crp             ! 斜面クリープ
     type(t_fluvial) :: flv           ! 掃流砂
+    type(t_secflow) :: sec           ! 平衡二次流の係数 N*・|r| の上限・最小流速(掃流砂の向きの補正 f_secflow が
+                                     !   使う。r の評価は m_secflow の secflow_ratio。§84.3)
     type(t_debris) :: dbr            ! 土石流 E-D
     type(t_splash) :: spl            ! 乾式斜面侵食
     type(t_wetlw) :: wlw             ! 湿潤侵食の剥離深の横方向拡散(§84.16)
@@ -671,19 +680,18 @@ module m_geomorph
       type(t_state), intent(inout) :: s
       real, intent(in) :: dts
     end subroutine
-    ! 平衡二次流の河床近傍の横断流速比 gm%flv%rsec(f_secflow > 0。§84.3)。実装は m_geomorph_fluvial で、
-    ! 単一粒径の掃流砂と混合粒径の掃流砂(m_geomorph_bedmix の calc_fluvial_bmix)が共用する
-    module subroutine eval_secflow(gm, p, g, s)
-      type(t_geomorph), intent(inout) :: gm
-      type(t_sysparam), intent(in) :: p
-      type(t_geoinfo), intent(in) :: g
-      type(t_state), intent(in) :: s
-    end subroutine
     module subroutine init_suspend(gm, p, b, list)
       type(t_geomorph), intent(inout) :: gm
       type(t_sysparam), intent(in) :: p
       type(t_boundary), intent(inout) :: b
       type(t_list_geomorph), intent(in) :: list
+    end subroutine
+    ! 平衡二次流の係数 sec_nstar・sec_rmax・sec_vmin・sec_sat の検査と設定(gm%sec。掃流砂の向きの補正
+    ! f_secflow と浮遊砂の二次流の輸送 susp_secflow が共用する。実装は m_geomorph_fluvial。§182・§183)
+    module subroutine set_secflow_coef(gm, list, flag)
+      type(t_geomorph), intent(inout) :: gm
+      type(t_list_geomorph), intent(in) :: list
+      character(len=*), intent(in) :: flag
     end subroutine
     module subroutine calc_suspend(gm, p, g, s, dtw)
       type(t_geomorph), intent(inout) :: gm
@@ -935,6 +943,10 @@ module m_geomorph
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
+    end subroutine
+    module subroutine m_geomorph_dissol_gwcheck(gm, infil_ok, recharge_ok, inlet_ok)
+      type(t_geomorph), intent(in) :: gm
+      logical, intent(in) :: infil_ok, recharge_ok, inlet_ok
     end subroutine
     module subroutine dispose_fines(gm, p, g, s)
       type(t_geomorph), intent(inout) :: gm
@@ -1295,11 +1307,10 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   if (len_trim(p%fn_geomorph) == 0) then
     ! 土砂系の危険度出力は地形変化モジュールが前提(§28.9)
     if (p%f_out_hs > 0 .or. p%f_out_dmax > 0 .or. p%f_out_dmaxt > 0) then
-      call par_stop("list_sysparam: f_out_hs/f_out_dmax は土砂プロセス" &
-                    // "(fn_geomorph の f_suspend または f_debris)が必要です")
+      call par_stop("list_sysparam: f_out_hs/f_out_dmax requires fn_geomorph with f_suspend or f_debris")
     end if
     if (p%f_out_fs > 0) then
-      call par_stop("list_sysparam: f_out_fs は fn_geomorph の f_slide が必要です")
+      call par_stop("list_sysparam: f_out_fs requires fn_geomorph with f_slide")
     end if
     if (p%f_out_bmix > 0) then
       call par_stop("list_sysparam: f_out_bmix requires the mixed-size bed (f_bedmix=1 in fn_geomorph)")
@@ -1377,6 +1388,21 @@ subroutine m_geomorph_init(gm, p, g, s, b)
     call par_stop("list_geomorph: f_debris and f_suspend cannot be combined " &
                   // "(E-D on the same hs would be counted twice)")
   end if
+  ! 浮遊砂の二次流の輸送(§182)。係数と組み合わせの検査は init_suspend
+  if (list%susp_secflow < 0 .or. list%susp_secflow > 1) then
+    call par_stop("list_geomorph: susp_secflow must be 0(none) or 1(equilibrium)")
+  end if
+  if (list%susp_secflow > 0 .and. gm%f_suspend <= 0) then
+    call par_stop("list_geomorph: susp_secflow=1 requires f_suspend=1")
+  end if
+  ! 急な湾曲での二次流の飽和(§183)。f_secflow と susp_secflow が共用する r に掛けるので、どちらかが要る
+  ! (値は set_secflow_coef が gm%sec に置く)
+  if (list%sec_sat < 0 .or. list%sec_sat > 1) then
+    call par_stop("list_geomorph: sec_sat must be 0(linear) or 1(nonlinear saturation of Blanckaert and de Vriend 2010)")
+  end if
+  if (list%sec_sat > 0 .and. list%f_secflow <= 0 .and. list%susp_secflow <= 0) then
+    call par_stop("list_geomorph: sec_sat=1 requires f_secflow=1 or susp_secflow=1")
+  end if
   ! 土石流はイベント計算であり地形時間の加速は適用外
   if (gm%f_debris > 0 .and. gm%morfac /= 1.0) then
     call par_stop("list_geomorph: f_debris requires morfac=1 (event-scale computation)")
@@ -1426,7 +1452,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
     end if
     if (gm%f_bedslide > 0) then
       call par_stop("list_geomorph: f_rockinc cannot be combined with f_bedslide yet " &
-                    // "(moving bed layer; docs/mountain_stream_plan.md §6.1)")
+                    // "(moving bed layer; see docs/mountain_stream_plan.md sec.6.1)")
     end if
     if (g%width_active) then
       call par_stop("list_geomorph: f_rockinc does not support the subgrid channel width (fn_width) yet " &
@@ -1552,7 +1578,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   ! 河床の細粒分の帳簿(suspend・setup_sd の後。s%sf の確保・初期値・restore まで)
   if (gm%f_bedfines > 0) call init_fines(gm, p, g, s, list)
   ! 波浪による沿岸漂砂(fn_wave の有無で有効化。fluvial の後 = 通過幅・単位ベクトル・
-  ! dzmax・供給量制限を共有する。§84.15)
+  ! 供給量制限を共有する。dzmax の頭打ちは掛けない。§84.15・§177.4)
   if (len_trim(p%fn_wave) > 0) then
     block
       type(t_list_wave) :: wlist
@@ -1650,7 +1676,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
     ! 浮遊砂(f_suspend)は粒径階 1 と結合する(段 2。§122)。斜面浸食と細粒分の帳簿はまだ止める
     if (gm%f_wash > 0 .or. gm%f_bedfines > 0) then
       call par_stop("list_geomorph: f_bedmix=1 cannot be combined with f_wash or f_bedfines yet " &
-                    // "(docs/mixed_sediment_plan.md §3.7)")
+                    // "(see docs/mixed_sediment_plan.md sec.3.7)")
     end if
     if (list%wet_lw > 0.0) then
       call par_stop("list_geomorph: f_bedmix=1 cannot be combined with wet_lw yet (the spread pickup " &
@@ -1660,7 +1686,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
     ! 運んで併用する(段 2c-1。§139)。動く底層と乾式侵食はまだ止める
     if (gm%f_bedslide > 0 .or. gm%f_splash > 0) then
       call par_stop("list_geomorph: f_bedmix=1 cannot be combined with f_bedslide or f_splash yet " &
-                    // "(docs/mixed_sediment_plan.md §3.7)")
+                    // "(see docs/mixed_sediment_plan.md sec.3.7)")
     end if
     if (gm%f_debris > 0 .and. len_trim(p%fn_nest) > 0) then
       call par_stop("list_geomorph: f_bedmix=1 with f_debris=1 is not supported with nesting (fn_nest) yet " &
@@ -2019,7 +2045,14 @@ subroutine m_geomorph_calc(gm, p, g, s, b, it)
     call par_halo_cell(s%ht)
     call calc_rockfall(gm, g, s, dts)
   end if
-  if (gm%f_suspend > 0) call calc_suspend(gm, p, g, s, p%dt * gm%idt_geomorph)
+  if (gm%f_suspend > 0) then
+    call calc_suspend(gm, p, g, s, p%dt * gm%idt_geomorph)
+    ! 濃い浮遊砂の診断の最大と、その時刻(ランク局所。§183)
+    if (gm%cstep > gm%cdil) then
+      gm%cdil = gm%cstep
+      gm%tdil = s%t
+    end if
+  end if
   if (gm%f_wash > 0) call calc_wash(gm, p, g, s, p%dt * gm%idt_geomorph)
   ! 湿潤侵食の剥離深の横方向拡散(wet_lw > 0。§84.16): suspend・wash が集積した
   ! 剥離深を相関長 ℓ_w で平滑化して z・sd から引く(中でハロ交換。判定は
@@ -2192,6 +2225,7 @@ subroutine m_geomorph_dispose(gm, p, g, s)
   type(t_state), intent(in) :: s
   real(real64) :: vbout
   character(len=160) :: msg
+  character(len=16) :: tbuf
   ! 底層 hb の私有 save と台帳報告(契約5。無効時は何もしない)
   if (gm%f_bedslide > 0) call dispose_bedslide(gm, p, g, s)
   ! 侵食・連行で加わる質量の増加率 s%dbmr の私有 save(f_dbmom = 1 のときだけ。§129)
@@ -2218,15 +2252,31 @@ subroutine m_geomorph_dispose(gm, p, g, s)
     call par_warn("geomorph: fluvial supply limiter (soil depth) fired in " &
                   // itoa(gm%flv%nlim) // " cell-updates")
   end if
-  ! 供給量制限(§84.1)の後に残るのは丸め誤差だけなので、意味のある量
-  ! (1e-9 m3 超)のときだけ警告する(".00000 m3" の空警告を出さない)
-  if (gm%flv%vcfeed > 0.0) then
-    call par_warn("geomorph: capacity feed (fluv_bcfeed) supplied " // rtoa(gm%flv%vcfeed) &
-                  // " m3 (solid) through the inflow faces")
+  ! 濃い浮遊砂(§183。ランク局所の診断): 体積濃度 hs/(vh + hs) が希薄の目安 0.1 を超えた更新(浮遊砂の
+  ! モデルの前提の外)と、上限 susp_cmax で河床へ移した更新
+  if (gm%ndil > 0) then
+    write(tbuf, '(f16.2)') gm%tdil
+    write(msg, '(a,i0,a,f5.3,a,a,a)') "geomorph: suspended volume fraction exceeded 0.1 (dilute limit) in ", &
+          gm%ndil, " cell-updates (max ", gm%cdil / (1.0 + gm%cdil), " at t = ", trim(adjustl(tbuf)), " s)"
+    call par_warn(trim(msg))
+  end if
+  if (gm%ncap > 0) then
+    write(msg, '(a,f5.3,a,i0,a)') "geomorph: susp_cmax = ", gm%scmax, &
+          " moved the excess suspended sediment to the bed in ", gm%ncap, " cell-updates"
+    call par_warn(trim(msg))
+  end if
+  ! 給砂の台帳(ランク局所)。値は ES 書式で出す(f0.5 の rtoa では 5e-6 m3 未満が ".00000" になる)。
+  ! 容量給砂は符号付きの正味: 流入セルが正味に堆積した更新では流入面から持ち出す(負。feed_pass・
+  ! §89.12)ので、0 でなければ出す
+  if (gm%flv%vcfeed /= 0.0) then
+    write(msg, '(a,es16.9,a)') "geomorph: capacity feed (fluv_bcfeed) supplied ", es_out(gm%flv%vcfeed), &
+                               " m3 (solid; net, negative = carried out) through the inflow faces"
+    call par_warn(trim(msg))
   end if
   if (gm%flv%vfeed > 0.0) then
-    call par_warn("geomorph: bed-load feed (inflow_qb) added " // rtoa(gm%flv%vfeed) &
-                  // " m3 (solid) to the inflow cells")
+    write(msg, '(a,es16.9,a)') "geomorph: bed-load feed (inflow_qb) added ", es_out(gm%flv%vfeed), &
+                               " m3 (solid) to the inflow cells"
+    call par_warn(trim(msg))
   end if
   ! 開境界を通った掃流砂の正味の台帳(流出 − 流入。§89.12。全域の決定的な総和。確保は
   ! 掃流砂の有効時 = 全ランク同一なので par_sum_rows の collective 条件を満たす)
@@ -2238,9 +2288,12 @@ subroutine m_geomorph_dispose(gm, p, g, s)
       call par_info(trim(msg))
     end if
   end if
+  ! 岩盤床クリップ(ランク局所の台帳)。供給量制限(§84.1)の後に残るのは丸め誤差だけなので、意味のある量
+  ! (1e-9 m3 超)のときだけ警告する。値は ES 書式(f0.5 では ".00000 m3" の空警告になる)
   if (gm%flv%vleak > 1.0e-9) then
-    call par_warn("geomorph: bedrock floor clip caused a sediment budget imbalance of " &
-                  // rtoa(gm%flv%vleak) // " m3")
+    write(msg, '(a,es16.9,a)') "geomorph: bedrock floor clip caused a sediment budget imbalance of ", &
+                               es_out(gm%flv%vleak), " m3"
+    call par_warn(trim(msg))
   end if
   if (gm%f_berode > 0) then
     ! ランク局所の台帳(河岸から脚部へ移した体積と、クリップの発動)
@@ -2353,6 +2406,7 @@ subroutine m_geomorph_dispose(gm, p, g, s)
   gm%flv%nclip = 0
   gm%flv%nlim = 0
   gm%flv%vleak = 0.0
+  gm%ndil = 0; gm%ncap = 0; gm%cstep = 0.0; gm%cdil = 0.0; gm%tdil = 0.0
   gm%bnk%nbank = 0; gm%bnk%nbclip = 0; gm%bnk%vbank = 0.0
   gm%bnk%nrep = 0; gm%bnk%nrclip = 0; gm%bnk%vrep = 0.0
   gm%enabled = .false.

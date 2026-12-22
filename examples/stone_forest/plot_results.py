@@ -159,30 +159,30 @@ vled = sum(float(v) for v in re.findall(r"dissolution removed\s*([0-9.Ee+-]+)\s*
 vtal = sum(float(v) for v in re.findall(r"removed talus[^=]*=\s*([0-9.Ee+-]+)", log))
 vrock = sum(float(v) for v in re.findall(r"rockfall moved\s*([0-9.Ee+-]+)\s*m3", log))
 vz = -(zf - z0).sum() * dx * dx
-print("== 体積の検算(地形時間 %.0f 年 = 水理時間 × morfac。年平均の定常強制)" % tend)
-print("  溶けた岩(台帳)= %.0f m3(うち崖錐 %.0f m3)、崩落で移した岩(台帳。かさ)= %.0f m3、最終の崖錐 = %.0f m3(最大 %.2f m)"
+print("== Volume check (landform time %.0f years = hydraulic time × morfac; steady annual-mean forcing)" % tend)
+print("  dissolved rock (ledger) = %.0f m3 (of which talus %.0f m3), rock moved by collapse (ledger; bulk) = %.0f m3, final talus = %.0f m3 (max %.2f m)"
       % (vled, vtal, vrock, htf.sum() * dx * dx, htf.max()))
-print("  地表の体積減少 Σ(z0 − z)Δx² = %.0f m3 ≈ 溶食 × (1 − f_res) = %.0f m3" % (vz, vled * (1.0 - fres)))
-print("== 溝と柱(台地面と柱の数は基岩面 z − sd、溝の深さは基岩面と地表 z で評価)")
+print("  loss of surface volume Σ(z0 − z)Δx² = %.0f m3 ≈ dissolution × (1 − f_res) = %.0f m3" % (vz, vled * (1.0 - fres)))
+print("== Clefts and pillars (plateau and pillar count on the bedrock surface z − sd; cleft depth on the bedrock surface and on the ground z)")
 series = []
 for t, d in snaps:
     plate, depth, depth_s, npil, vt = stats(d)
     series.append((t, plate, depth, depth_s, npil, vt))
-    print("  %6.0f 年: 台地面 %.2f m、溝の深さ 基岩面 %.2f m / 地表 %.2f m、柱(台地面 − 5 m より高い連結領域)%d 個、崖錐 %.0f m3"
+    print("  %6.0f yr: plateau %.2f m, cleft depth bedrock %.2f m / ground %.2f m, pillars (connected regions above plateau − 5 m) %d, talus %.0f m3"
           % (t, plate, depth, depth_s, npil, vt))
 zb = zf - sdf
 sts, stb = max_step(zf), max_step(zb)
-print("  最終の壁の段差(縦横の隣のセルとの差の最大): 地表 %.2f m(%.0f°)、基岩面 %.2f m(%.0f°)"
+print("  final wall step (largest difference to a row or column neighbour): ground %.2f m (%.0f°), bedrock surface %.2f m (%.0f°)"
       % (sts, np.degrees(np.arctan(sts / dx)), stb, np.degrees(np.arctan(stb / dx))))
-print("  節理セルの削剥 中央値 %.2f m / 非節理セル %.2f m(比 %.1f)"
+print("  median denudation of joint cells %.2f m / non-joint cells %.2f m (ratio %.1f)"
       % (np.median((z0 - zf)[jmask]), np.median((z0 - zf)[~jmask]),
          np.median((z0 - zf)[jmask]) / max(np.median((z0 - zf)[~jmask]), 1e-9)))
-print("== 節理のセルからの距離ごと(最終。距離 = 最も近い節理のセルまでのセル数。崩落の円板の半径は %d セル)" % nwin)
+print("== By distance from the joint cells (final; distance = cells to the nearest joint cell; the rockfall disc radius is %d cells)" % nwin)
 jdist = joint_distance(jmask, nwin + 1)
 for k in range(nwin + 2):
     m = jdist == k
-    lab = "%d セル(節理)" % k if k == 0 else ("%d セル" % k if k <= nwin else "%d セル以上(円板の外)" % k)
-    print("  %s: %d セル、地表の低下 中央値 %.2f m、地表 z %.2f m、土層 %.2f m"
+    lab = "%d cells (joint)" % k if k == 0 else ("%d cells" % k if k <= nwin else "%d cells or more (outside the disc)" % k)
+    print("  %s: %d cells, median lowering of the ground %.2f m, ground z %.2f m, soil layer %.2f m"
           % (lab, m.sum(), np.median((z0 - zf)[m]), np.median(zf[m]), np.median(sdf[m])))
 
 # ---------------------------------------------------------------- 図: maps

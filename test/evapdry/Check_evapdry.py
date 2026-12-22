@@ -19,10 +19,16 @@
 #                        なので、地表の質量 mass_surface_g も 0 になる(雨の物質は浸透
 #                        より前に地表へ入り、同じステップの浸透が運ぶ。developer.md
 #                        §30.13)。全行で mass_surface_g ≤ 1e-6 × in_rain_g
+#   nogw DIR             : fn_gwflow を外した再開(構成 N2。developer.md §192.2)で、
+#                        蒸発散を地下の貯留 hg から引かず(evap.csv の ev_gw_m3 と
+#                        ev_total_m3 が全行 0。地表は乾いている)、Hg の分布が再開の
+#                        時刻(Hg0000)から終了(Hg9998)までバイト一致し、正の値を持つ
 # =====================================================================
 import csv
+import filecmp
 import math
 import os
+import struct
 import sys
 
 rc = 0
@@ -63,11 +69,11 @@ def decay(d, pet, hl, t1):
     e = pet * 1e-3 / 86400.0               # m/s
     rows = [r for r in log_rows(d) if r[0] >= t1 - 1e-9]
     if len(rows) < 3:
-        ng(f"{d}: Log.txt に {t1} 時間以降の行が足りない")
+        ng(f"{d}: Log.txt has too few rows from {t1} h on")
         return
     ta, h1 = rows[0][0], rows[0][2]
     if rows[0][1] != 0.0:
-        ng(f"{d}: 時刻 {t1} 時間に地表の水が残っている(S_surf = {rows[0][1]})")
+        ng(f"{d}: surface water remains at {t1} h (S_surf = {rows[0][1]})")
     worst = 0.0
     for t, _, hg, _ in rows[1:]:
         ex = expected(h1, (t - ta) * 3600.0, e, hl)
@@ -77,7 +83,7 @@ def decay(d, pet, hl, t1):
           f"expected {expected(h1, (t - ta) * 3600.0, e, hl):.12f} m; "
           f"max deviation / H1 = {worst:.2e} over {len(rows) - 1} rows")
     if worst > 1e-9:
-        ng(f"{d}: 地下の貯留が解析解と一致しない(H1 に対して {worst:.2e})")
+        ng(f"{d}: the ground storage does not match the analytic solution ({worst:.2e} relative to H1)")
 
 
 def evbal(d, area):
@@ -91,7 +97,7 @@ def evbal(d, area):
     print(f"  {d}: final S_total {s:.10f} m + ET {et:.10f} m = {s + et:.10f} m, "
           f"rain total {rain:.10f} m (relative {rel:.2e})")
     if rel > 1e-6:
-        ng(f"{d}: 総水量 + 蒸発散 が雨の総量と一致しない(相対 {rel:.2e})")
+        ng(f"{d}: total storage + evapotranspiration does not match the total rainfall (relative {rel:.2e})")
 
 
 def ledger(d):
@@ -106,13 +112,35 @@ def ledger(d):
             worst = max(worst, abs(inp - mass) / inp)
     print(f"  {d}: wq ledger closure, max relative residual {worst:.2e}")
     if worst > 1e-6:
-        ng(f"{d}: 水質の台帳が閉じない(相対 {worst:.2e})")
+        ng(f"{d}: the water-quality ledger does not close (relative {worst:.2e})")
+
+
+def nogw(d):
+    e = list(csv.DictReader(open(os.path.join(d, "evap.csv"))))
+    worst = max(max(abs(float(r["ev_gw_m3"])), abs(float(r["ev_total_m3"]))) for r in e)
+    print(f"  {d}: evapotranspiration over {len(e)} records: max |ev_gw_m3|, |ev_total_m3| = {worst:.3e} m3")
+    if worst != 0.0:
+        ng(f"{d}: evapotranspiration was drawn although groundwater is not computed ({worst:.3e} m3)")
+    frames = sorted(f for f in os.listdir(d) if f.startswith("Hg") and f.endswith(".bil"))
+    first, last = os.path.join(d, "Hg0000.bil"), os.path.join(d, "Hg9998.bil")
+    if not (os.path.exists(first) and os.path.exists(last)):
+        ng(f"{d}: Hg0000.bil or Hg9998.bil is missing ({', '.join(frames)})")
+        return
+    raw = open(first, "rb").read()
+    hmax = max(struct.unpack("<%df" % (len(raw) // 4), raw))
+    same = [f for f in frames if filecmp.cmp(first, os.path.join(d, f), shallow=False)]
+    print(f"  {d}: Hg max {hmax:.6f} m at the restart; {len(same)} of {len(frames)} Hg frames identical "
+          f"to Hg0000 ({', '.join(frames)})")
+    if hmax <= 0.0:
+        ng(f"{d}: the restored Hg has no positive value (the check needs stored groundwater)")
+    if len(same) != len(frames):
+        ng(f"{d}: Hg changed although groundwater is not computed")
 
 
 def surface(d):
     wet = max(r[1] for r in log_rows(d))
     if wet > 0.0:
-        ng(f"{d}: 地表に水がある(S_surf の最大 {wet:.3e} m)。この項目の前提(S_surf = 0)が崩れた")
+        ng(f"{d}: water on the surface (max S_surf {wet:.3e} m); the premise of this item (S_surf = 0) does not hold")
     rows = list(csv.reader(open(os.path.join(d, "wq.csv"))))
     head = rows[0]
     worst = 0.0
@@ -122,12 +150,12 @@ def surface(d):
             worst = max(worst, v["mass_surface_g"] / v["in_rain_g"])
     print(f"  {d}: surface mass left by the rain, max over rows {worst:.2e} of in_rain_g")
     if worst > 1e-6:
-        ng(f"{d}: 水のない地表に雨の物質が残る(雨の物質の {worst:.2e})")
+        ng(f"{d}: rain mass is left on the dry surface ({worst:.2e} of the rain mass)")
 
 
 def main(argv):
     if len(argv) < 3:
-        print("usage: Check_evapdry.py decay|evbal|ledger|surface DIR [ARG...]")
+        print("usage: Check_evapdry.py decay|evbal|ledger|surface|nogw DIR [ARG...]")
         return 2
     mode, d = argv[1], argv[2]
     if mode == "decay":
@@ -138,6 +166,8 @@ def main(argv):
         ledger(d)
     elif mode == "surface":
         surface(d)
+    elif mode == "nogw":
+        nogw(d)
     else:
         print("unknown mode", mode)
         return 2

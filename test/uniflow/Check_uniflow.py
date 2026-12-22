@@ -44,23 +44,23 @@ for W in (1, 5):
         hrow, vrow, slope, qsum, _, _ = section(W, tag)
         g1 = abs(slope / S - 1.0) < TOL_SLOPE
         g2 = abs(qsum / (Q_UNIT * W) - 1.0) < TOL_Q
-        print("(1) W=%d %-3s 水面勾配 %.5f (S = %.5f, ±%.0f%%) : %s" % (W, tag, slope, S, 100 * TOL_SLOPE, "PASS" if g1 else "FAIL"))
-        print("(2) W=%d %-3s 断面流量 Σ V h dy / Q = %.5f (±%.0e) : %s" % (W, tag, qsum / (Q_UNIT * W), TOL_Q, "PASS" if g2 else "FAIL"))
+        print("(1) W=%d %-3s water-surface slope %.5f (S = %.5f, ±%.0f%%) : %s" % (W, tag, slope, S, 100 * TOL_SLOPE, "PASS" if g1 else "FAIL"))
+        print("(2) W=%d %-3s cross-section discharge Σ V h dy / Q = %.5f (±%.0e) : %s" % (W, tag, qsum / (Q_UNIT * W), TOL_Q, "PASS" if g2 else "FAIL"))
         ok = ok and g1 and g2
         hr = max(abs(x / HN - 1.0) for x in hrow); vr = max(abs(x / VN - 1.0) for x in vrow)
         if tag == "on":
             g3 = hr < TOL_MAN and vr < TOL_MAN
-            print("(3) W=%d on  Manning 一致: max|h/h_n − 1| = %.4f, max|V/V_n − 1| = %.4f (tol %.3f) : %s" % (W, hr, vr, TOL_MAN, "PASS" if g3 else "FAIL"))
+            print("(3) W=%d on  Manning match: max|h/h_n − 1| = %.4f, max|V/V_n − 1| = %.4f (tol %.3f) : %s" % (W, hr, vr, TOL_MAN, "PASS" if g3 else "FAIL"))
             ok = ok and g3
         else:
             hm = sum(hrow) / len(hrow)
             if W == 1:
                 g4 = hm / HN > 1.2
-                print("(4) W=1 off 既知の性質: h/h_n = %.3f (> 1.2 = 壁に挟まれた 1 セル行の通水能不足) : %s" % (hm / HN, "PASS" if g4 else "FAIL"))
+                print("(4) W=1 off known property: h/h_n = %.3f (> 1.2 = too little conveyance of a 1-cell row between walls) : %s" % (hm / HN, "PASS" if g4 else "FAIL"))
             else:
                 ratio = vrow[0] / vrow[W // 2]
                 g4 = ratio < 0.9
-                print("(4) W=5 off 既知の性質: 河岸行/内部行の流速比 = %.3f (< 0.9), h/h_n = %.3f : %s" % (ratio, hm / HN, "PASS" if g4 else "FAIL"))
+                print("(4) W=5 off known property: velocity ratio bank row / interior row = %.3f (< 0.9), h/h_n = %.3f : %s" % (ratio, hm / HN, "PASS" if g4 else "FAIL"))
             ok = ok and g4
 # (5) 射流の区間流入(幅 1、振り替え 2)
 hrow, vrow, slope, qsum, h1, v1 = section(1, "sc")
@@ -68,9 +68,9 @@ fr = vrow[0] / math.sqrt(9.8 * hrow[0])
 g1 = abs(slope / S_SC - 1.0) < TOL_SLOPE
 g2 = abs(qsum / Q_UNIT - 1.0) < TOL_Q
 g5 = abs(h1 / hrow[0] - 1.0) < TOL_IN and abs(v1 / vrow[0] - 1.0) < TOL_IN
-print("(1) W=1 sc  水面勾配 %.5f (S = %.5f, ±%.0f%%) : %s" % (slope, S_SC, 100 * TOL_SLOPE, "PASS" if g1 else "FAIL"))
-print("(2) W=1 sc  断面流量 Σ V h dy / Q = %.5f (±%.0e) : %s" % (qsum / Q_UNIT, TOL_Q, "PASS" if g2 else "FAIL"))
-print("(5) W=1 sc  射流の区間流入(Fr = %.2f、h/h_n = %.4f): 流入セルの h/h_u = %.4f、V/V_u = %.4f (±%.0f%%) : %s"
+print("(1) W=1 sc  water-surface slope %.5f (S = %.5f, ±%.0f%%) : %s" % (slope, S_SC, 100 * TOL_SLOPE, "PASS" if g1 else "FAIL"))
+print("(2) W=1 sc  cross-section discharge Σ V h dy / Q = %.5f (±%.0e) : %s" % (qsum / Q_UNIT, TOL_Q, "PASS" if g2 else "FAIL"))
+print("(5) W=1 sc  supercritical segment inflow (Fr = %.2f, h/h_n = %.4f): inflow cell h/h_u = %.4f, V/V_u = %.4f (±%.0f%%) : %s"
       % (fr, hrow[0] / H_SC, h1 / hrow[0], v1 / vrow[0], 100 * TOL_IN, "PASS" if g5 else "FAIL"))
 ok = ok and g1 and g2 and g5
 # (6) f_opening_dynamic = 3
@@ -80,7 +80,7 @@ for W in (1, 5):
     g2 = abs(qsum / (Q_UNIT * W) - 1.0) < TOL_Q
     hr = max(abs(x / HN - 1.0) for x in hrow); vr = max(abs(x / VN - 1.0) for x in vrow)
     g6 = hr < TOL_MAN and vr < TOL_MAN
-    print("(6) W=%d on3 水面勾配 %.5f、断面流量比 %.5f、Manning 一致: max|h/h_n − 1| = %.4f, "
+    print("(6) W=%d on3 water-surface slope %.5f, cross-section discharge ratio %.5f, Manning match: max|h/h_n − 1| = %.4f, "
           "max|V/V_n − 1| = %.4f (tol %.3f) : %s" % (W, slope, qsum / (Q_UNIT * W), hr, vr, TOL_MAN,
                                                      "PASS" if g1 and g2 and g6 else "FAIL"))
     ok = ok and g1 and g2 and g6

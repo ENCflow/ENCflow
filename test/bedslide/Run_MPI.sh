@@ -20,7 +20,7 @@ cmp_save() {   # $1 = save dir(逐次は $1_serial)
     if [ -d "$1_serial" ]; then
         if cmp -s "$1/state.dat" "$1_serial/state.dat" \
            && cmp -s "$1/geomorph_bedslide.dat" "$1_serial/geomorph_bedslide.dat"; then
-            echo "=== $1: state.dat / geomorph_bedslide.dat は逐次結果とビット一致 ==="
+            echo "=== $1: state.dat / geomorph_bedslide.dat are bit-identical to the serial result ==="
         else
             serial_mismatch "$1" || rc=1
         fi

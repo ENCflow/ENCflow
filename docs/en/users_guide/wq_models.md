@@ -22,7 +22,7 @@ developer.md §30, §145 and docs/wq_metal_plan.md.
 3. [Settling](#3-settling)
 4. [Infiltration and transport through groundwater](#4-infiltration-and-transport-through-groundwater)
 5. [Surface buildup and washoff](#5-surface-buildup-and-washoff)
-6. [Reservoirs, ponds and sewer surcharge](#6-reservoirs-ponds-and-sewer-surcharge)
+6. [Reservoirs, ponds, sewer surcharge, structures and withdrawals](#6-reservoirs-ponds-sewer-surcharge-structures-and-withdrawals)
 7. [Horizontal mixing](#7-horizontal-mixing)
 8. [Concentration by evaporation, precipitation and dissolution](#8-concentration-by-evaporation-precipitation-and-dissolution)
 9. [Parameters and the basis of their defaults](#9-parameters-and-the-basis-of-their-defaults)
@@ -31,6 +31,8 @@ developer.md §30, §145 and docs/wq_metal_plan.md.
 
 ## 1. State variables and transport
 
+### 1.1 Column mass and transport
+
 The substance in the surface water is a **column mass** $`c_q`$ (g/m²; mass
 in the cell = $`c_q\,g_v\,w\,A`$) and the concentration is $`C = c_q/v_h`$
 (mg/L = g/m³; $`v_h`$ is the rectangular-equivalent depth that accounts for
@@ -38,24 +40,38 @@ the cross-section shape σ). The horizontal transport uses the same
 conservative kernel as suspended sediment, upwind with the same edge
 fluxes as the water inside the shallow water step
 ([ENC grid](encgrid.md) §3): a uniform concentration stays uniform and the
-mass is conserved to machine precision. Being first-order upwind it has
-numerical diffusion: longitudinally $`D \approx u\,\Delta x\,(1 - Cr)/2`$
-(with the shallow-water dt, Cr = uΔt/Δx is 0.1–0.2, so effectively
-$`u\Delta x/2`$: 4 m²/s for u = 1 m/s and Δx = 10 m), and laterally, even
+mass is conserved to machine precision. A groundwater mass pool $`c_g`$
+(geometric-area basis), a surface buildup pool $`B`$ (g/m²), reservoir
+pools, retention-pond pools and the pools of the paddy-field tanks
+exchange with the surface water. All sources (point g/s, areal and
+distributed kg/ha/day, rain concentration mg/L, boundary inflow
+concentration) are additive and can be superposed.
+
+### 1.2 Numerical diffusion
+
+With first-order upwind transport
+(`f_scalar_scheme = 1`) the numerical diffusion is large: longitudinally
+$`D \approx u\,\Delta x\,(1 - Cr)/2`$
+(with the shallow-water dt, Cr = uΔt/Δx is 0.1–0.2, so 0.8–0.9 times
+$`u\Delta x/2`$: 4–4.5 m²/s for u = 1 m/s and Δx = 10 m), and laterally, even
 without any lateral flow, $`D_y \approx 0.29\,u\,\Delta y`$ from the diagonal
 shares of the eight-direction links (measured in
 [test/tracer](../../../test/tracer/en/README.md): 1.03–1.07 times the theory
-longitudinally and 0.93 times laterally).
+longitudinally, 0.89 times at the one time when part of the front had left
+through the outlet, and 0.93 times laterally).
 The default `f_scalar_scheme = 3` (link-wise MUSCL; [Advection](advection.md)
 §7) reduces this to 1/5–1/14 longitudinally and 1/14 laterally; where the
 arrival time or the peak of a concentration front still matters, refine the
-grid. Integrated quantities are unaffected. A groundwater mass pool $`c_g`$
-(geometric-area basis), a surface buildup pool $`B`$ (g/m²), reservoir
-pools and retention-pond pools exchange with the surface water. All
-sources (point g/s, areal and distributed kg/ha/day, rain concentration
-mg/L, boundary inflow concentration) are additive and can be superposed.
+grid. Integrated quantities are unaffected. How this compares with the
+guide values of the horizontal mixing coefficient is shown in
+[Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff).
+
+### 1.3 Boundaries with the outside (sea cells, open edges, water-level cells)
+
 The sea cells of the sea mask (fn_sw) hold no mass (a sea area with the
-initial concentration is zeroed) and the inflow from the sea onto land is
+initial concentration is zeroed and no load is put into sea cells; a point
+or area source whose cells include a sea cell stops the run at
+initialization) and the inflow from the sea onto land is
 clean water by default (with `wq_sea_conc`, the concentration of faces whose
 donor is a sea cell is set to that value; first-order upwind; the amount that
 entered is the `in_sea_g` column of the ledger). Sea cells are not receivers of the transport, so mass that
@@ -63,8 +79,10 @@ flows into a sea cell leaves the system as it is. The transport kernel counts
 the outflow to sea cells and the exchange through open edges face by face,
 with the same flux times donor concentration that updates the concentration,
 and adds them to the `out_sea_g`, `out_edge_g` and `in_edge_g` columns of the
-ledger (so the ledger closes; other transported quantities such as suspended
-sediment have no such column and treat it as the budget residual;
+ledger (so the ledger closes; the salt layer of the fresh-salt two-layer model
+and mixed-grain suspended sediment (per size class) count the boundary fluxes in
+the same way, while single-grain suspended sediment, driftwood and debris have no
+such column and treat it as the budget residual;
 [Sediment and morphology](geomorph.md)). Water-level cells
 ([Boundary conditions](boundary.md)) are outside water too: every step their
 column mass is reset to the boundary concentration (`wq_stage_conc`; 0 by
@@ -86,19 +104,22 @@ k = \texttt{wq\_k20}
 ```
 
 The exact exponential factor is applied every step to the surface $`c_q`$,
-the groundwater $`c_g`$, the surface pool $`B`$, the reservoirs and the
-ponds (unconditionally stable). The temperature correction
+the groundwater $`c_g`$, the surface pool $`B`$, the reservoirs, the
+ponds and the pools of the paddy-field tanks (unconditionally stable). The temperature correction
 $`k(T) = k_{20}\,\theta^{T-20}`$ is not implemented; give the value at
 20 °C. Basis of the representative values: the BOD deoxygenation
 coefficient 0.1–0.5 /day is of the Streeter–Phelps family
 [^streeter25][^chapra97], coliform die-off is $`k = \ln 10/T_{90}`$ with
-$`T_{90}`$ of 0.5–2 days (depending on sunlight and temperature), the
+$`T_{90}`$ of hours to days (depending on sunlight and temperature; the
+representative k of 1–5 /day gives $`T_{90}`$ of 0.5–2.3 days), the
 half-life of Cs-137 is 30.17 years and pesticide half-lives come from the
 pesticide properties database[^wauchope92].
 
 ## 3. Settling
 
-**Single phase (wq_vs).** The whole substance in the surface water settles
+### 3.1 Single-phase settling (wq_vs)
+
+The whole substance in the surface water settles
 at the speed $`v_s`$:
 
 ```math
@@ -112,9 +133,12 @@ counted in the ledger column `settle_g`. Representative values of particles
 follow Stokes' law $`v_s = (\rho_s - \rho)g d^2/(18\mu)`$ (clay 2 µm
 0.3 m/day, silt 10 µm 8 m/day).
 
-**Kd two-phase partitioning (wq_kd).** The dissolved fraction is computed
+### 3.2 Kd two-phase partitioning (wq_kd)
+
+The dissolved fraction is computed
 every step from the mass concentration of the suspended sediment
-(`f_suspend`) $`C_{ss} = \rho_s h_s/v_h`$ (kg/m³) and the partition
+(`f_suspend`) $`C_{ss} = \rho_s h_s/v_h`$ (kg/m³; $`\rho_s = (1 + s)\rho_w`$
+with $`s`$ = `fluv_sgrav`) and the partition
 coefficient $`K_d`$, and only the particulate part settles at the settling
 velocity $`w_f`$ of the sediment:
 
@@ -126,9 +150,21 @@ f_d = \frac{1}{1 + K_d\,C_{ss}},
 ```
 
 The transported state stays the single $`c_q`$ (both phases move with the
-water; the difference appears only in the vertical exchange), the minimal
-configuration. $`(1 - f_d)c_q w_f/v_h`$ is identical to "metal/sand mass
-ratio × sand deposition flux $`w_f C_{ss}`$", the gross deposition of the
+water, and the ratio of the phases is set again every step from the suspended
+sediment in place), the minimal configuration. The transport of suspended
+sediment by waves and secondary flow and the horizontal mixing do not act on
+the other phase. The phases separate horizontally only at structures and
+withdrawals (which carry the dissolved part only; §6.3) and in the two-way inflow
+of paddy-field storage (the particulate part drops onto the field surface);
+capture by dams and lakes, absorption by ponds and pumps drawing from a pond
+move the full amount, including the particulate part. $`f_d`$ is 1 in cells
+without suspended sediment and in cells with $`v_h \le d_d`$. Accompanying
+infiltration (§4) computes $`f_d`$ from the depth after infiltration, so in
+cells that dry up by infiltration the particulate part goes underground too
+(all of it when the cell dries up; the suspended sediment drops to the bed in
+the same cell). $`(1 - f_d)c_q w_f/v_h`$ is identical to "metal/sand mass
+ratio × sand deposition flux $`w_f C_{ss}`$" (when the settling coefficient of
+suspended sediment `susp_beta` is 1), the gross deposition of the
 particulate phase. Resuspension from the bed is left to the surface pool
 plus shear washoff (§5), so `f_wq_settle = 1` is recommended. The published
 $`K_d`$ ranges (Pb 10⁴–10⁶, Cu, Zn, Cd 10³–10⁵, As 10¹–10³ L/kg, Cs 10³–10⁴)
@@ -138,9 +174,19 @@ particulate/dissolved ratio of the catchment is the reliable way.
 
 ![Dissolved fraction of the Kd partitioning and surface buildup/washoff](../../figs/wq_models_en.svg)
 
+**Figure 1:** (a) The dissolved fraction $`f_d`$ of Kd two-phase partitioning against the
+concentration of suspended sediment (guide values of $`K_d`$ for Zn, Cs and Pb). The richer the
+suspended sediment, the larger the particulate share $`1 - f_d`$ that settles with it. (b) An
+example of surface buildup and washoff over time (5 dry days → 1 day of rain → 2 dry days; §5).
+During rain washoff outpaces buildup and the pool falls; buildup continues during rain, so the
+cumulative washoff can exceed the pool before the rain. Both are curves of the formulas, not model
+output.
+
 ## 4. Infiltration and transport through groundwater
 
-**Accompanying infiltration (f_wq_infil = 1).** The infiltrated amount
+### 4.1 Accompanying infiltration (f_wq_infil = 1)
+
+The infiltrated amount
 $`f_x`$ of the groundwater model carries the column mass at the same rate
 (the dissolved part $`f_d`$ only when Kd is active):
 
@@ -153,8 +199,9 @@ The accompanying infiltration comes before the lateral groundwater flow, and the
 of the step reaches the surface before that. The concentration that the lateral flow and the seepage
 carry includes both the water that soaked in during the step and its substance ([§11](#11-changes-that-altered-results-for-comparing-with-earlier-versions)).
 
-**Underground transport and seepage (automatic with f_gwlateral = 1).** The
-mass flux, the upwind volumetric concentration times the lateral
+### 4.2 Underground transport and seepage (automatic with f_gwlateral = 1)
+
+The mass flux, the upwind volumetric concentration times the lateral
 groundwater flux $`q`$, is carried together with the water, and the
 exfiltration $`f_s`$ of the saturation excess returns mass to the surface
 at the same rate. The retardation factor $`R`$ (`wq_rg`) lumps the delay by
@@ -171,23 +218,32 @@ R = 1 + \frac{\rho_b K_d}{\theta}
 
 The expression of $`R`$ is the standard retardation factor of linear
 equilibrium sorption[^freeze79], estimated in pre-processing from the dry
-bulk density $`\rho_b`$ and the effective porosity $`\theta`$ (10²–10⁴ for
-heavy metals and Cs). Decay also acts on the groundwater pool. Only the
-lateral flow and the saturation-excess seepage of layer 1 and pumping (out of
-the system in the same form as seepage; §6) carry mass; percolation into the
-weathered bedrock layer and infiltration water into the conduit layer move
-water only and the mass stays in layer 1 (the layer-1 concentration becomes
-apparently higher, and the return water through layer 2 or the conduits is
-clean water).
+bulk density $`\rho_b`$ [kg/L], the effective porosity $`\theta`$ [−] and the
+partition coefficient $`K_d`$ [L/kg] (10²–10⁴ for heavy metals and Cs; with
+$`\rho_b`$ in kg/m³ use $`K_d`$ in m³/kg). Decay also acts on the groundwater
+pool. With $`R > 1`$, $`c_g/h_g`$ includes the sorbed part, and the
+concentration that moves with the water is $`c_g/(R\,h_g)`$. Only the
+lateral flow and the saturation-excess seepage of layer 1 and pumping from
+layer 1 (out of the system in the same form as seepage; §6.3) carry mass;
+percolation into the weathered bedrock layer and wells in layer 2,
+infiltration water into the conduit layer and leakage from the conduits into
+layer 1, the exchange between dams/lakes and groundwater, the exchange with
+the sea in the subsurface saltwater zone of the fresh-salt two-layer model,
+and the seepage and retained water taken in by landform change move water
+only (the layer-1 concentration becomes apparently higher or lower, and the
+return water through layer 2 or the conduits is clean water;
+[Figure 4 of the chapter](wq.md#paths-that-carry-matter-and-paths-that-do-not)).
 Verification: [test/gwseep](../../../test/gwseep/en/README.md) (the path
 infiltration → lateral flow → seepage closes the ledger
 to_gw − seep = mass_gw; $`R`$ = 1e12 immobilises the mass).
 
 ## 5. Surface buildup and washoff
 
-Dry-weather accumulation and rain washoff represent mechanistically the
+Accumulation on the surface and rain washoff represent mechanistically the
 nonlinear load–discharge relation and the first flush (the same framework
 as the buildup–washoff of the urban drainage model SWMM[^rossman15]).
+Buildup proceeds every step regardless of weather and ponding, and during
+rain it acts together with washoff (Figure 1 (b)).
 
 ```math
 \frac{dB}{dt} = r\left(1 - \frac{B}{B_{\max}}\right)
@@ -203,41 +259,71 @@ $`r`$ is the buildup rate (`wq_bd_rate` or the map `fn_wq_map` with
 $`\tau = \rho g n^2 |\mathbf{V}|^2/h^{1/3}`$ the bed shear stress closed with
 the Manning law (N/m²). The buildup update is the exact exponential form
 (unconditionally stable) and the washoff acts on wet cells only. The
-raindrop term is compatible with the exponential washoff of SWMM
-(exponent 1) through $`k_r\,[1/\mathrm{m}] = 1000\,c_1\,[1/\mathrm{mm}]`$; the
-super-linearity (exponent > 1) is carried by the shear term. A deposition
+raindrop term corresponds to the exponential washoff of SWMM
+(exponent 1) through $`k_r\,[1/\mathrm{m}] = 1000\,c_1\,[1/\mathrm{mm}]`$, and the
+super-linearity (exponent > 1) is carried by the shear term. SWMM makes it
+proportional to the runoff rate and this model to the intensity $`P`$ of rain
+reaching the ground, so the two agree on impervious surfaces where runoff
+nearly equals rainfall. `wq_bd_max` needs a buildup rate, and washoff needs a
+source for the pool (a buildup rate, an initial pool or `f_wq_settle = 1`);
+otherwise the run stops at initialization. A deposition
 map of radionuclides is represented as "rate 0 + initial pool `fn_wq_bd0` +
 washoff + decay".
 
-## 6. Reservoirs, ponds and sewer surcharge
+## 6. Reservoirs, ponds, sewer surcharge, structures and withdrawals
 
-**Reservoirs (completely mixed).** The mass $`M`$ captured by a dam or lake
+### 6.1 Reservoirs and ponds (full mixing)
+
+The mass $`M`$ captured by a dam or lake
 of the [structures](structure.md) enters a completely mixed pool of volume
 $`V`$ and the released water (spill included) carries the concentration
 $`M/V`$. Settling inside the pool is not implemented. Mass entering a
 fixed-level lake leaves the system like the water (ledger `to_dam_g`).
+Evaporation from the ponded area removes water only, so $`M/V`$ rises, and a
+dam with initial storage starts with clean water ($`M = 0`$).
 Mass absorbed by a retention pond (`rscap`) accumulates in a cell-wise pool
-with no return path (evaporation removes only water, concentrating the
-pool). Verification: [test/damwq](../../../test/damwq/en/README.md) (all
-digits of the analytical solution).
+with no path back by overflow or seepage (only decay and pumps drawing from
+the pond take it out; evaporation removes only water, concentrating the
+pool). Neither applies Kd partitioning; the full amount, including the
+particulate part, enters. Verification:
+[test/damwq](../../../test/damwq/en/README.md) (closure of the ledger and
+preservation of a uniform concentration; the values of the analytical
+solution are kept by agreement with the reference results).
 
-**Sewer surcharge (wq_gwc_conc).** The surcharge and land-side outfall
+### 6.2 Sewer surcharge (wq_gwc_conc)
+
+The surcharge and land-side outfall
 discharge $`q_{out}`$ of the
 [conduit continuum layer](gwflow_models.md#6-conduit-continuum-layer-f_gwconduit--1)
 is multiplied by a fixed concentration $`C_{sew}`$ and the load
 $`q_{out}C_{sew}`$ is injected on the surface: a **supply-side fixed
 concentration approximation** that does not solve the budget or the
-dilution inside the pipes. Loads swallowed by inlets are removed to the
-sewer side with `f_wq_gwc_in = 1` (ledger `to_gwc_g`). For coliforms read
+dilution inside the pipes
+([Figure 5 of the chapter](wq.md#sanitary-risk-of-sewer-surcharge-with-the-conduit-continuum-layer)).
+Loads swallowed by inlets are removed to the
+sewer side with `f_wq_gwc_in = 1` (ledger `to_gwc_g`; with 0 the substance
+stays on the surface). The discharge of pumps drawing from the conduits
+(`f_pump_src = 1`) enters at the same concentration (ledger `in_gwc_g`), and
+sewage that leaves to the sea through sea-side outfalls does not pass the
+surface and is not counted. For coliforms read
 "g = 10⁶ CFU", so $`C`$ [units/m³] × 100 = CFU/100 mL. Sewage coliforms
-10⁵–10⁷ CFU/100 mL, one order lower for combined-sewer overflows, and
+10⁵–10⁷ CFU/100 mL (customary guide values that do not rest on one
+specific source), one order lower for combined-sewer overflows, and
 $`T_{90}`$ of hours to days are in the
 [representative table of the chapter](wq.md#representative-values-a-starting-point);
 the die-off rates of faecal indicators are within the range of standard
-water-quality textbooks[^chapra97]. Verification:
-[test/sewer_wq](../../../test/sewer_wq/en/README.md).
+water-quality textbooks[^chapra97]. As the criterion to compare with, the
+bathing-water quality criteria of the Ministry of the Environment of
+Japan[^moe_bath] set, on the maximum of the E. coli counts, quality AA at 20,
+A at 100 and B at 300 CFU/100 mL or less (all "suitable"); when the maximum
+exceeds 300, a geometric mean of 100 or less is C ("acceptable") and above
+that "unsuitable". Verification:
+[test/sewer_wq](../../../test/sewer_wq/en/README.md) (a regression that
+checks agreement with the reference results).
 
-**Structures and withdrawals (proportional transfer).** When a pump, culvert
+### 6.3 Structures and withdrawals (proportional transfer)
+
+When a pump, culvert
 or diversion of [structures](structure.md) or the sink of an internal source
 takes $`\Delta h`$ from a cell with depth $`h`$, the same fraction of the
 column mass (only the dissolved part $`f_d`$ with Kd) is taken out, and that
@@ -254,7 +340,8 @@ What is pumped from a pond comes from the pond pool, a pump drawing from the
 conduit layer (`f_pump_src = 1`) moves water at the fixed concentration
 `wq_gwc_conc`, and well pumping leaves the system in the same form as the
 seepage of §4, $`\Delta c_g = -(1/R)\,c_g\,f/h_g`$ ($`f`$ is the pumped
-depth). This is our own simplification assuming complete mixing within the
+depth and $`h_g`$ the storage before pumping; only wells drawing from layer 1
+carry substance). This is our own simplification assuming complete mixing within the
 intake cell (the same proportional transfer as for infiltration); travel
 time, mixing and settling inside the pipe are not represented. The
 particulate part stays on the intake side with the suspended sediment
@@ -273,12 +360,17 @@ of the concentration, integrated over the depth, is added to the advection.
  = \nabla\!\cdot\left(D\,v_h\,\nabla C\right)
 ```
 
+### 7.1 Discretization and stability condition
+
 The discretization uses the same 8-neighbour links as the advection: the flux of link $`k`$
 (passing width $`l_k`$, centre distance $`\Delta r_k`$) is
 $`D\,h_e\,(C_i - C_n)\,l_k/\Delta r_k`$. The interface depth $`h_e`$ is the shallower of the
 rectangular-equivalent depths of the two sides, the passing-width factors are those of the
-advection (the virtual walls of levees and closed openings pass nothing), and the flux acts
-only between land cells that both hold water. The flux is counted with the same value from
+advection (closed openings pass nothing), and the flux acts only between land cells that both
+hold water. The edges of virtual walls (channel levees, seawalls, and the bunds and outlets of
+paddy plots) pass no mixing, even during overflow (advection counts what the water flowing over
+the wall carries; an open breach is not a wall; [test/wqsalt](../../../test/wqsalt/en/README.md),
+cases mixbank, mixsea and mixplot). The flux is counted with the same value from
 both cells, so mass is conserved and a uniform concentration stays uniform. Whatever the
 distribution of the passing widths over the 8 neighbours (the diagonal share $`d`$), the
 variance of a distribution in still water grows by $`2Dt`$ in each direction and the covariance
@@ -290,12 +382,20 @@ D\,\Delta t \sum_{k=1}^{8} \frac{l_k}{\Delta r_k} \le \Delta x\,\Delta y
 ```
 
 (on a square grid $`\sum l_k/\Delta r_k = 4 - 2d`$; with $`d`$ = 0.59, $`D \le 0.35\,\Delta x^2/\Delta t`$),
-and a larger value stops at initialization. In cells with a subgrid channel width or a
-cross-section shape, and in cells whose building porosity is below 1, the area of the link is
+and a larger value stops at initialization. This condition does not count the passage-width
+factor (an opening correction that can exceed 1), so next to such links the solution can
+overshoot near the limit (the guide values of $`D`$ are normally far below this limit). In cells
+with a subgrid channel width, and in cells whose building porosity is below 1, the area of the
+link is
 multiplied by the smaller of the plan-area fractions and porosities of the two sides (a guide
 to the open fraction of the link; our own simplification, and the stability condition above
 is still sufficient. Conservation of mass and the approach to a uniform concentration are
 checked by the cases mixgv and mixwd of [test/wqsalt](../../../test/wqsalt/en/README.md)).
+The shape of a cell with a cross-section shape enters only through the face depth $`h_e`$ (the
+rectangular-equivalent depth). Mixing also acts towards water-level cells (water outside the
+system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
+
+### 7.2 Guide values of the mixing coefficient
 
 $`D`$ is a calibrated quantity that represents the mixing by wind, eddies, secondary flow and
 the non-uniformity of the velocity with one coefficient. As a guide, transverse mixing in
@@ -304,14 +404,20 @@ meandering natural rivers, ±50 %; $`u_*`$ is the shear velocity)[^fischer79], a
 lakes and the sea grows with the size of the patch $`\ell`$: the empirical law compiled from dye
 diffusion experiments, $`K_a = 0.0103\,\ell^{1.15}`$ (cm²/s, $`\ell`$ in cm)[^okubo71], gives
 about 0.6 m²/s at 1 km, 8 m²/s at 10 km and 100 m²/s at 100 km. Values smaller than the
-numerical diffusion (§1) have no effect. Wind-driven currents and density-driven circulation
-are not solved, so the speed at which a whole lake mixes is set by the choice of $`D`$.
+numerical diffusion (§1.2) have no effect
+([Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff)). Wind-driven currents and
+density-driven circulation are not solved, so the speed at which a whole lake mixes is set by
+the choice of $`D`$.
 
 ## 8. Concentration by evaporation, precipitation and dissolution
 
 Evapotranspiration removes water only (from the surface water, ponds and groundwater alike).
 The substance stays, so the concentration of a water column of depth $`h`$ rises as
-$`C = c_q/h`$. With `wq_csat` (solubility $`C_s`$), the following is done cell by cell every
+$`C = c_q/h`$ ([Figure 3 of the chapter](wq.md#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis)).
+
+### 8.1 Precipitation and dissolution
+
+With `wq_csat` (solubility $`C_s`$), the following is done cell by cell every
 step (the precipitate is kept in the surface buildup pool $`B`$).
 
 ```math
@@ -328,12 +434,21 @@ column moves to $`B`$. The dissolution formula is the exact solution, within the
 first-order dissolution $`dC/dt = (k/v_h)(C_s - C)`$ with the mass-transfer coefficient $`k`$
 (`wq_kdis`; without `wq_kdis`, $`k \to \infty`$ = instantly up to saturation. Expressing the
 dissolution from a solid surface by a flux proportional to the difference from the saturation
-concentration is the standard treatment of dissolution[^noyes1897]). With a constant depth and
-precipitate, $`C(t) = C_s(1 - e^{-kt/h})`$, and the numerical solution agrees with it whatever
-the time step ([test/wqsalt](../../../test/wqsalt/en/README.md), case disk).
+concentration is the standard treatment of dissolution[^noyes1897]). While the depth is
+constant and the precipitate is not used up, $`C(t) = C_s(1 - e^{-kt/h})`$; the formula is the
+exact solution within the step, so the numerical solution agrees with it whatever the time step
+(case disk of [test/wqsalt](../../../test/wqsalt/en/README.md) confirms it with Δt = 10 s).
+The substance of the surface buildup pool, including what entered by buildup and settling,
+dissolves as precipitate (without `wq_kdis`, settling with `f_wq_settle = 1` dissolves back in
+the same step in unsaturated water). The substance of a thin water film at or below the limit
+depth moves to the precipitate, so with `wq_kdis` the release is delayed in cells at the wet-dry
+edge.
+
+### 8.2 Dissolution by infiltrating water
 
 Water soaking into the ground dissolves, on its way through the precipitate, as much as the
-room up to saturation allows and carries it to the subsurface mass pool.
+room up to saturation allows and carries it to the subsurface mass pool (when a groundwater
+model that counts the infiltration is used).
 
 ```math
 \Delta c_g = \min\!\left[(C_s - C_{inf})\,f_x\left(1 - e^{-k\,\Delta t/f_x}\right),\ B\right]
@@ -345,6 +460,8 @@ the infiltration, so rain soaking into dry ground has the concentration of the r
 Underground, the concentration that moves with the water (lateral flow, seepage and well
 pumping; §4) is $`\min(c_g/h_g,\ C_s)`$ (the part above the solubility, left when evaporation
 removed water only, stays in the soil).
+
+### 8.3 Simplifications and representative solubilities
 
 Judging precipitation only by comparing the concentration of the water column with the
 solubility, using the limit depth to judge drying up, and assuming that infiltrating water
@@ -374,12 +491,13 @@ representative values.
 | wq_kd | — | partition coefficient (L/kg) (§3; needs f_suspend) | **literature value** Pb 10⁴–10⁶, Cu, Zn, Cd 10³–10⁵, Cs 10³–10⁴[^sheppard90][^iaea10][^epa99] |
 | f_wq_settle | 0 | destination of settling. 0: lost, 1: surface pool | **method** 1 when combining Kd with washoff |
 | f_wq_infil | 1 | accompanying infiltration. 1: dissolved, 0: stays on the surface (§4) | **method** 0 for particulates and pathogen indicators |
-| wq_rg | 1 | retardation factor $`R`$ of the underground transport (§4) | **derived** $`1 + \rho_b K_d/\theta`$[^freeze79]; heavy metals and Cs 10²–10⁴ |
+| wq_rg | 1 | retardation factor $`R`$ of the underground transport (§4) | **derived** $`1 + \rho_b K_d/\theta`$ ($`\rho_b`$ [kg/L], $`K_d`$ [L/kg])[^freeze79]; heavy metals and Cs 10²–10⁴ |
 | wq_bd_rate / wq_bd_max / wq_bd0 | — | buildup rate (kg/ha/day), cap and initial pool (kg/ha) (§5) | **literature value** ranges of the SWMM buildup[^rossman15]; a radionuclide deposition map goes in bd0 |
 | wq_wash_kr | — | raindrop washoff coefficient (1/m) | **literature value** SWMM exponential washoff $`c_1`$ [1/mm] × 1000[^rossman15] |
 | wq_wash_kf / wq_wash_tauc | — | shear washoff coefficient (1/s) and critical shear stress (N/m²) | **calibration** no universal value |
 | wq_gwc_conc / f_wq_gwc_in | — / 1 | fixed concentration of surcharge water (mg/L), removal at inlets (§6) | **customary value** sewage 10⁵–10⁷ CFU/100 mL (table of the chapter) / **method** |
 | wq_rain_conc / wq_in_conc | — | rain and boundary-inflow concentrations (mg/L) | **given** |
+| wq_stage_conc / wq_stage_series | — | concentration of water entering from water-level cells (mg/L; constant / time series); clean water when omitted | **given** |
 | wq_sea_conc | — | concentration of water entering the land from the sea (mg/L) | **given** the salinity of seawater is about 35 g/L |
 | wq_diff | — | horizontal mixing coefficient $`D`$ (m²/s) (§7) | **calibration** transverse mixing in rivers 0.15–0.6 $`h u_*`$[^fischer79]; lakes and the sea 0.6–100 m²/s for patch sizes of 1–100 km[^okubo71] |
 | wq_csat | — | solubility (mg/L) (§8) | **literature value** sodium chloride 3.6×10⁵[^haynes14], gypsum 2–2.6×10³ |
@@ -404,13 +522,15 @@ representative values.
 
 | Case | Content | Point |
 |---|---|---|
-| [test/damwq](../../../test/damwq/en/README.md) | reservoir (completely mixed) and pond | ledger agrees with the analytical solution to all digits |
+| [test/damwq](../../../test/damwq/en/README.md) | reservoir (completely mixed) and pond | closure of the ledger and preservation of a uniform concentration (the values of the analytical solution are kept by agreement with the reference results) |
 | [test/kdpart](../../../test/kdpart/en/README.md) | Kd partitioning and particulate settling | ledger closure and monotonicity with increasing Kd |
 | [test/gwseep](../../../test/gwseep/en/README.md) | infiltration → lateral flow → seepage | to_gw − seep = mass_gw; immobile at $`R`$ = 1e12 |
-| [test/sewer_wq](../../../test/sewer_wq/en/README.md) | sanitary risk of sewer surcharge | ledger check of surcharge → inundation → spreading → decay |
+| [test/sewer_wq](../../../test/sewer_wq/en/README.md) | sanitary risk of sewer surcharge | regression that checks the chain surcharge → inundation → spreading → decay by agreement with the reference results (closure of the ledger checked by hand) |
 | [test/tracer](../../../test/tracer/en/README.md) | Numerical diffusion of the first-order upwind transport | Spreading of a clean-water front D = u·Δx·(1−Cr)/2 at 1.03–1.07 times the theory, and lateral variance of a steady plume Dy = 0.29·u·Δy at 0.93 times (tolerance ±20 %) |
+| [test/wqbound](../../../test/wqbound/en/README.md) | Exchange with the outside (sea cells, open edges, water-level cells) | Closure of the ledger, backflow from a water-level cell brings in water at the boundary concentration, the distributed source does not enter sea cells, save → restart bit-identical to the straight run |
 | [test/wqstruct](../../../test/wqstruct/en/README.md) | Proportional transfer by structures and withdrawals | Water at 1 mg/L stays at 1 in every compartment, closure of the ledger, out_intake_g = volume of water leaving the system × concentration |
 | [test/wqsalt](../../../test/wqsalt/en/README.md) | Horizontal mixing, precipitation and dissolution, sea concentration, map of the initial concentration | Variance increment = 2·D·t, precipitation by evaporation agrees with the formula, dissolution agrees with $`C_s(1 - e^{-kt/h})`$, dissolution by infiltrating water and the cap on the subsurface concentration, closure of the ledger |
+| [test/paddy](../../../test/paddy/en/README.md) | Pools of the paddy-field tanks and the decrease in depth of plots | Exact solution of first-order decay of the tank concentration, rain substance, concentration of the two-way backflow, settling and two-phase partitioning, save → restart, closure of the ledger |
 
 ## 11. Changes that altered results (for comparing with earlier versions)
 
@@ -424,9 +544,13 @@ is in Japanese.
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
 | 2026-12-21 | The substance of the rain (`wq_rain_conc`, `wq_rain_series`) reaches the surface before the infiltration, and the accompanying infiltration comes before the lateral groundwater flow (§4, §8) | Runs that use a rain concentration with the accompanying infiltration (`f_wq_infil = 1`), and runs that use the accompanying infiltration with lateral groundwater flow (`f_gwlateral = 1`). Before, the substance of the rain was added after the infiltration: one step of the rain's substance was left on the dry surface after the rain stopped (1.39 g in test/evapdry), and while it rained the surface concentration was higher than the concentration of the rain. The lateral flow did not carry the substance that soaked in during the step, and the concentration of the seeping water was slightly off (in test/gwwidth, up to 4.5e-3 off the rain concentration of 1 mg/L; now 0) | §30.13 |
+| 2026-12-20 | A gap in the numbering of the point- and area-source groups, a load on a group without cells, and negative values in the load and concentration time series (`wq_pt_series`, `wq_ar_series`, `wq_in_series`, `wq_rain_series`) stop the run at initialization | Such runs used to go on, leaving out the loads of the groups after a gap and of groups without cells and using the negative values as given; they now stop. With the groups renumbered without gaps and the values set to 0 or more, the results are the same as before | §187.3 |
+| 2026-12-20 | A point or area source whose cells include a sea cell of the sea mask stops the run at initialization, and the distributed source (`fn_wq_map`) is not put into sea cells (sea cells hold no mass; §1) | Computations combining a distributed source with the sea mask: the mass entering through the distributed source is that of the land cells. Before, it also entered sea cells; that part was counted as an input of the ledger but never appeared in the stock, so the ledger did not close, and in runs without `wq_sea_conc` the water entering the land from the sea kept carrying that substance (in param_map.txt of test/wqbound, `in_map_g` was 6333.33 g including the 8 sea cells; now 6166.67 g for the land cells only). Runs with a point or area source on a sea cell stop (with the sea cells removed, the loads of the land cells enter as before) | §187.2 |
+| 2026-12-20 | Horizontal mixing (`wq_diff`) stops at the edges of virtual walls (channel levees, seawalls, and the bunds and outlets of paddy plots), also during overflow (§7) | Computations combining horizontal mixing with virtual walls. Before, mixing acted between the wet cells on the two sides of a wall even in still water below the crest, and the substance crossed the wall (in mixbank, mixsea and mixplot of test/wqsalt, the concentration outside the wall after 2 h was 0.125 mg/L; now 0) | §187.1 |
 | 2026-12-17 | The segment-inflow concentration (`wq_in_conc`, `wq_in_series`) enters from the first step of a run, and in the first step after a restart the segment-inflow concentration and the boundary concentration of water-level cells take the value at the saved time (§1) | Runs that use the segment-inflow concentration, and runs restarted with the boundary concentration of water-level cells given as a time series (`wq_stage_series`). Before, clean water entered through the segment inflows in the first step of a run and in the first step after a restart, and a time-series boundary concentration took the value at the start time in the first step after a restart (in param.txt of test/wqbound, `in_edge_g` was 3599.5 g, 0.5 g short; saving at 1800 s and restarting left the surface mass at 3600 s 0.31 g below the straight run) | §30.11 |
-| 2026-11-04 | Structures and withdrawals (pumps, culverts and diversions, sinks of internal sources, pumps drawing from ponds and from the conduit layer, well pumping) carry the same fraction of the substance as of the water they take, at the concentration of the intake cell (§6; [transfer by structures and withdrawals in the chapter](wq.md#transfer-by-structures-and-withdrawals)) | Runs that combine water quality with structures or withdrawals. Before, only the water moved and the substance stayed on the intake side (the intake cell and the groundwater of the well cell became more concentrated, and clean water went to the destination; in the 1 mg/L compartments of test/wqstruct, the intake cell of an out-of-domain pump reached 9.6 mg/L and the groundwater of the well cell 2.44 mg/L) | §30.10 |
-| 2026-10-22 | The substance of the initial concentration (`wq_c0`, `fn_wq_c0`) is not placed in sea cells, and sea cells are left out of the first-order decay and of the sum of the current surface mass (`mass_surface_g`) (water entering the land from the sea is clean; [how loads are given in the chapter](wq.md#how-loads-are-given-superposable)) | Runs that combine an initial concentration with a sea mask. Before, the substance in sea cells was not reduced by transport, and water entering the land from the sea kept carrying the substance at a constant concentration (in test/tide with `wq_c0 = 100` added, the initial mass was 2.205e6 g for 441 cells including the sea cells; now 2.1e6 g for the land cells only) | §30.8 |
+| 2026-11-04 | Structures and withdrawals (pumps, culverts and diversions, sinks of internal sources, pumps drawing from ponds and from the conduit layer, well pumping) carry the same fraction of the substance as of the water they take, at the concentration of the intake source (§6; [transfer by structures and withdrawals in the chapter](wq.md#transfer-by-structures-and-withdrawals)) | Runs that combine water quality with structures or withdrawals. Before, only the water moved and the substance stayed on the intake side (the intake cell and the groundwater of the well cell became more concentrated, and clean water went to the destination; in the 1 mg/L compartments of test/wqstruct, the intake cell of an out-of-domain pump reached 9.6 mg/L and the groundwater of the well cell 2.44 mg/L) | §30.10 |
+| 2026-10-22 | The substance of the initial concentration (`wq_c0`) is not placed in sea cells, and sea cells are left out of the first-order decay and of the sum of the current surface mass (`mass_surface_g`) (water entering the land from the sea is clean; [how loads are given in the chapter](wq.md#how-loads-are-given-superposable)) | Runs that combine an initial concentration with a sea mask. Before, the substance in sea cells was not reduced by transport, and water entering the land from the sea kept carrying the substance at a constant concentration (in test/tide with `wq_c0 = 100` added, the initial mass was 2.205e6 g for 441 cells including the sea cells; now 2.1e6 g for the land cells only) | §30.8 |
+| 2026-08-26 | The released water of dams and lakes carries the completely mixed concentration $`M/V`$, the substance of the water absorbed by retention ponds moves to the pond pool, and the subsurface substance moves with the lateral groundwater flow and returns to the surface with seepage (§4, §6). The subsurface pool field `Cg` is given per geometric area, and a `seep_g` column is added after `to_gw_g` in wq.csv | Runs that combine water quality with dams and lakes, retention ponds or lateral groundwater flow. Before, the released water was clean, the substance of the water absorbed by ponds stayed on the surface, and the subsurface substance did not move from where it infiltrated. The values of `Cg` change in cells where the building porosity or the channel-width factor is not 1. The columns after `seep_g` in wq.csv shift by one | §30.5, §30.7 |
 
 The § numbers of the development record are sections of docs/developer.md.
 
@@ -440,6 +564,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^epa99]: US EPA (1999): Understanding Variation in Partition Coefficient, Kd, Values. EPA 402-R-99-004A.
 [^freeze79]: Freeze, R. A. and Cherry, J. A. (1979): *Groundwater*. Prentice-Hall. (retardation factor of linear equilibrium sorption)
 [^rossman15]: Rossman, L. A. (2015): Storm Water Management Model User's Manual Version 5.1. US EPA, EPA/600/R-14/413b. (buildup–washoff)
+[^moe_bath]: Ministry of the Environment of Japan: Criteria for judging the water quality of bathing areas (in Japanese). <https://www.env.go.jp/content/000406324.pdf> (E. coli counts are judged by the maximum of the measured values; the table gives the classes quality AA, A, B (suitable), C (acceptable) and unsuitable. Measured by JIS K0102-5 5.6.2. Checked on 2026-12-20)
 [^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press. (transverse mixing coefficient of rivers)
 [^okubo71]: Okubo, A. (1971): Oceanic diffusion diagrams. *Deep-Sea Res.*, 18, 789–802. (empirical law between the size of the patch and the apparent diffusivity)
 [^noyes1897]: Noyes, A. A. and Whitney, W. R. (1897): The rate of solution of solid substances in their own solutions. *J. Am. Chem. Soc.*, 19, 930–934. (the rate of dissolution is proportional to the difference from the saturation concentration)

@@ -46,9 +46,10 @@
   ! temporary deactivation (0 with fn_wavefield still written = completely inactive)
   f_wavefield = 1
 
-  ! type of the outer sides W, E, N, S (0: absorbing / 1: incident / 2: lateral Neumann). Default all 0.
+  ! type of the outer sides W, E, N, S (0: absorbing / 1: incident / 2: lateral Neumann / 3: reflecting). Default all 0.
   ! For a straight coast, set the offshore side to 1 and the left and right sides crossing the coast to 2
-  ! (the same sea continues outside)
+  ! (the same sea continues outside). Side walls of a basin and lines of symmetry are 3 (the waves at the
+  ! position folded back across the side return in the mirrored direction; make the flow side a wall)
   wf_bc_side = 1, 0, 2, 2
 
   ! offshore waves (fixed values)

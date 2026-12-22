@@ -355,7 +355,9 @@ the formula with the advective terms).
   in the CG run (`Log.txt` agrees in all columns except Runge, and the probe water levels differ by at most 1 unit of
   the last printed digit, $`10^{-5}`$ m). The sweeps are 164 on average and at most 177, and no step reaches the limit
   (500). Jacobi recomputes the coefficients of the slope terms at every sweep, so the CPU time is about 4.4 times that
-  of CG.
+  of CG. An optimized build that traps the division-by-zero exception (`-Ofast` with `-ffpe-trap`), built for an AVX2
+  CPU, stops at the first step with this combination: the auto-vectorization also performs the divisions for the edges
+  that are not part of the non-hydrostatic computation (whose results are discarded) (docs/developer.md §69.12).
 
 ## Limitations
 

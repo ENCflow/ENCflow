@@ -273,12 +273,13 @@ part upstream of the crest is flat, so the upstream slope comes out small).
 - **Options of the stability test**: In `slide0`, without the four options, the deposited sediment is
   fluidised again and again and does not become terrain; at 28 minutes 103,000 m³ is still moving sediment
   (the river is blocked, but the mass does not consolidate into a dam; the rise that has become terrain is
-  3.6 m). This is because the conventional formula estimates the safety factor of a submerged slope at about
-  half its value and fluidises a thick deposit down to its base at once (§4 of the
-  [explanation of debris flows and slope failures](../../../docs/en/users_guide/massflow.md)). In `noflow0`,
-  where only `f_slide_noflow`, the option that skips cells under a dense mixture, is set to 0, no dam forms
-  either (116,000 m³ is still moving at 28 minutes): the bed under the flow is judged and fluidised, and the
-  dense sediment that cannot move returns to the bed, saturates and is fluidised again, over and over.
+  3.6 m). This is because without the options the slope-stability test uses the formula that assumes
+  slope-parallel seepage, which estimates the safety factor of a submerged slope at about half its value, and
+  fluidises a thick deposit down to its base at once ("Options of the slope-stability test" in the
+  [explanation of debris flows and slope failures](../../../docs/en/users_guide/massflow.md#options-of-the-slope-stability-test)).
+  In `noflow0`, where only `f_slide_noflow`, the option that skips cells under a dense mixture, is set to 0, no
+  dam forms either (116,000 m³ is still moving at 28 minutes): the bed under the flow is judged and fluidised,
+  and the dense sediment that cannot move returns to the bed, saturates and is fluidised again, over and over.
 - **Upper limit of the judged and mobilized depth**: With `slide_dmax` set to 1.5 m, half the thickness of the
   colluvium (`dmax15`; the initial saturation is raised to 0.9035 so that the failure occurs at the same time),
   the failure takes place in two stages, the lower layer failing after the upper layer has flowed away, and

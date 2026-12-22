@@ -14,7 +14,7 @@ for c in $cases; do
     echo "--- $c"
     rm -rf "result_$c"
     if ! ./encflow p_$c.txt >> Screen.log 2>&1; then
-        echo "FAIL: $c の実行が異常終了した(Screen.log)" >&2
+        echo "FAIL: the run of $c terminated abnormally (see Screen.log)" >&2
         exit 1
     fi
 done

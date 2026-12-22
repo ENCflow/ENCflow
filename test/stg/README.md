@@ -5,7 +5,7 @@
 STG 格子(`f_gridsystem = 1`)は、ENC 格子と比べるために残している旧互換の実装で、新しい機能には原則として
 対応しない方針です(凍結。developer.md §7)。このケースは、閉じた斜面に降った雨の水量を、計算するセルに降った雨の
 量と比べ、STG の連続式が水を保存することを確かめます。あわせて、STG が対応しない設定(領域マスク、海岸堤防、
-ため池、ENC の設定ファイル、MPI の 2 ランク以上)では初期化で止まることを確かめます。格子の説明は
+ため池、ENC の設定ファイル、河道の設定ファイル、淡塩2層、MPI の 2 ランク以上)では初期化で止まることを確かめます。格子の説明は
 [浅水流計算](../../docs/users_guide/swflow.md)の章にあります。
 
 終わりの水量は雨の量 2508 m³ に相対誤差 1.2 × 10⁻⁸ で一致します(許容 10⁻⁵。float32 の出力の丸めの大きさ)。
@@ -52,8 +52,10 @@ STG はそこを計算しません。破線の内側の 38 × 22 セルが計算
 | `p_stgwall.txt`(`./Run.sh`) | 海岸堤防。東端の計算する列(i = 39)を海側(`fn_seaside`)にし、一律の天端 1.0 m(`seawall0`)を与える | 6 |
 | `p_stgpond.txt`(`./Run.sh`) | ため池。西寄りの 3 × 3 セル(i = 4〜6、j = 17〜19)に限界貯留高 0.05 m(`fn_rscap`)を与える | 6 |
 | `p_stgenc.txt`(`./Run.sh`) | ENC の設定。`fn_enc = '-'` と、`&list_enc` の非静水圧補正(`f_nonhydrostatic = 1`)を与える | 6 |
+| `p_stgchan.txt`(`./Run.sh`) | 河道の設定。`fn_channel = '-'` と、`&list_channel` の断面形(`p_sect_m = 1.0`)を与える | 6 |
+| `p_stgsalt.txt`(`./Run.sh`) | 淡塩2層。`fn_salt = '-'` と、`&list_salt` の地表の塩水層だけ(`f_salt_gw = 0`)を与える | 6 |
 | `p_stg.txt`(`./Run_MPI.sh N`、N ≥ 2) | MPI の 2 ランク以上 | 7 |
-| 5 つとも(`./Run_MPI.sh 1`) | MPI の 1 ランク | 1〜6・8 |
+| 7 つとも(`./Run_MPI.sh 1`) | MPI の 1 ランク | 1〜6・8 |
 
 ## 理論
 
@@ -92,9 +94,13 @@ bil から水深を読むので、出力の丸め(相対 $`2^{-24} \approx 6 \ti
 運動量の式は堤防の天端を見ず、ため池の貯留(限界貯留高まで地表の水を取り込む)も STG にはありません。止めずに回すと、
 堤防やため池がないのと同じ結果になります(このケースでは、水深の出力が `p_stg.txt` と完全に一致します。developer.md
 §7.2)。ENC の設定(`fn_enc` の `&list_enc`)は ENC 格子の初期化だけが読むので、STG では非静水圧補正などを書いても
-効きません(同じく、出力が `p_stg.txt` と完全に一致します。developer.md §7.3)。また STG は MPI の帯の境界でハロを
-交換しないので、2 ランク以上では帯の境界で水が失われます(止めずに回すと、このケースの水量が np = 2・4 で 24 %・
-43 % 減ります。developer.md §7)。凍結の方針により、どれも対応させずに初期化で止めて知らせます。
+効きません(同じく、出力が `p_stg.txt` と完全に一致します。developer.md §7.3)。河道の設定(`fn_channel`)も ENC 格子の
+機能で、STG の計算は堤防・河道幅・断面形・破堤・河道の移流項のどれも読みません(断面形だけを与えると、出力が
+`p_stg.txt` と完全に一致します。developer.md §7.5)。淡塩2層(`fn_salt`)の地表の塩水層を流れに乗せる処理は ENC 格子の
+流れの計算にだけあり、STG にはありません(止めずに回すと、地表の塩水層の重力流の最初のステップで異常終了しました。
+developer.md §7.6)。また STG は MPI の帯の境界でハロを交換しないので、2 ランク
+以上では帯の境界で水が失われます(止めずに回すと、このケースの水量が np = 2・4 で 24 %・43 % 減ります。
+developer.md §7)。凍結の方針により、どれも対応させずに初期化で止めて知らせます。
 
 | 記号 | 意味 | 単位 |
 |---|---|---|
@@ -143,10 +149,12 @@ h_{i,j} = 0 \quad ((i,j) \notin C),
 \frac{1}{22}\sum_{j=2}^{23} h_{39,j} > \frac{1}{22}\sum_{j=2}^{23} h_{2,j}
 ```
 
-**6. 対応しない設定で止まる**(`Run.sh`、`p_stgmask.txt`・`p_stgwall.txt`・`p_stgpond.txt`・`p_stgenc.txt`)。
-4 つの構成のそれぞれで、`encflow` が 0 でない終了コードで終わり、画面の出力(`Screen_stgmask.log` など、構成ごと)
-に、止めた理由(`list_geoinfo: a domain mask`・`list_geoinfo: seawalls`・`list_geoinfo: ponds`・
-`list_sysparam: ENC settings`)に続いて `not supported with STG` を含む行があること。最後まで走ったら不合格です。
+**6. 対応しない設定で止まる**(`Run.sh`、`p_stgmask.txt`・`p_stgwall.txt`・`p_stgpond.txt`・`p_stgenc.txt`・
+`p_stgchan.txt`・`p_stgsalt.txt`)。6 つの構成のそれぞれで、`encflow` が 0 でない終了コードで終わり、画面の出力
+(`Screen_stgmask.log` など、構成ごと)に、止めた理由(`list_geoinfo: a domain mask`・`list_geoinfo: seawalls`・
+`list_geoinfo: ponds`・`list_sysparam: ENC settings`・`list_channel: the channel hydraulics model`・
+`list_salt: the two-layer fresh/salt model`)に続いて
+`not supported with STG` を含む行があること。最後まで走ったら不合格です。
 
 **7. 2 ランク以上で止まる**(`./Run_MPI.sh N`、N ≥ 2、`p_stg.txt`)。0 でない終了コードで終わり、
 `Screen_stg.log` に `runs with one MPI process only` があること。
@@ -172,7 +180,7 @@ h_{i,j} = 0 \quad ((i,j) \notin C),
 | 3. 外周 | 最大の水深 0 m | 合格 |
 | 4. 水深 | 最小 0 m、すべて有限 | 合格 |
 | 5. 東と西 | 東端の列 0.4444 m > 西端の列 0.0021 m | 合格 |
-| 6. 領域マスク・海岸堤防・ため池・ENC の設定 | 4 つとも初期化で止まる | 合格 |
+| 6. 領域マスク・海岸堤防・ため池・ENC の設定・河道の設定・淡塩2層 | 6 つとも初期化で止まる | 合格 |
 
 - 水量の相対誤差 1.18 × 10⁻⁸ は float32 の丸めの大きさ(6 × 10⁻⁸)以下で、許容より 3 桁小さい値です。
 - `Log.txt` の S(全 960 セルの平均水深)は、600・1200・1800 s で 0.0087・0.0174・0.0261 m と時間に比例して
@@ -180,21 +188,28 @@ h_{i,j} = 0 \quad ((i,j) \notin C),
   ことがここからも分かります。
 - 西の高い側の水深は 0.0021 m まで薄くなり、東の壁の前に水位 0.644 m の池ができます(東端の列の水深 0.4444 m)。
 - y 方向に一様な問題なので、どの行の水深も同じです(行の間の差は 0)。南北の壁に接する行も内部の行と同じ値です。
-- 止める 4 つの構成は、初期化で次の文言を出して止まります。
+- 止める 6 つの構成は、初期化で次の文言を出して止まります。
   - 領域マスク: `list_geoinfo: a domain mask with cells outside the domain (f_masktype > 0) is not supported with
     STG (f_gridsystem=1)`
   - 海岸堤防: `list_geoinfo: seawalls (fn_seawall / seawall0) are not supported with STG (f_gridsystem=1)`
   - ため池: `list_geoinfo: ponds (fn_rscap) are not supported with STG (f_gridsystem=1)`
   - ENC の設定: `list_sysparam: ENC settings (fn_enc / &list_enc) are not supported with STG (f_gridsystem=1);
     remove fn_enc to run STG`
+  - 河道の設定: `list_channel: the channel hydraulics model (fn_channel) is not supported with STG (f_gridsystem=1);
+    remove fn_channel to run STG`
+  - 淡塩2層: `list_salt: the two-layer fresh/salt model (fn_salt) is not supported with STG (f_gridsystem=1);
+    remove fn_salt to run STG`
 
 ## 限界
 
 - 確かめるのは連続式の保存と止め方だけです。STG の運動方程式の精度(移流項・摩擦・4 段のルンゲ・クッタ)は
   検定していません。STG を使う検定はこのケースだけで、ENC 格子と流れを比べる検定もありません。
 - 水量の保存は、閉じた器と一様な雨の場合だけを見ています。流入・流出のある境界は、STG では使えません。
-- ほかの非対応の設定(再開・辺の境界条件・水位規定のセル・区間流入・河道水理・内部構造物)も初期化で止まりますが、
+- ほかの非対応の設定(再開・辺の境界条件・水位規定のセル・区間流入・内部構造物)も初期化で止まりますが、
   このケースでは確かめていません。
+- 河道の設定は、断面形だけを与えた構成で確かめます。止めるかどうかは `fn_channel` の指定だけで決まるので、堤防・
+  河道幅・破堤・河道の移流項を与えても同じ文言で止まります(これらの構成は回していません。設定の誤り、たとえば
+  `fn_rw` のない `fn_width` は、その前に地理情報の読み込みが別の文言で止めます)。
 - 雨の流出の精度は ENC 格子の検定([test/vshaped](../vshaped/README.md))で確かめます。
 
 ## 実行
@@ -210,7 +225,7 @@ reference との比較はしません。合否は `Check_stg.py` と `Run.sh`・
 
 | ファイル | 内容 |
 |---|---|
-| `make_init.py` | 地形・領域マスク・海側・ため池(`d_stg/`)と、5 つの設定ファイル(`p_stg*.txt`)の生成。定数は `Check_stg.py` と対 |
+| `make_init.py` | 地形・領域マスク・海側・ため池(`d_stg/`)と、7 つの設定ファイル(`p_stg*.txt`)の生成。定数は `Check_stg.py` と対 |
 | `Run.sh`・`Run_MPI.sh` | 入力の生成、実行、判定(項目 6〜8) |
 | `Check_stg.py` | 判定(項目 1〜5) |
 | `Fig.py` | 図 1・図 2。定数は `make_init.py` から読む |
@@ -224,6 +239,8 @@ reference との比較はしません。合否は `Check_stg.py` と `Run.sh`・
 - [8 近傍と 4 近傍](../../docs/users_guide/connectivity.md) — 4 方向だけでつなぐ格子の性質
 - [浅水方程式と力学波・拡散波・運動波](../../docs/users_guide/shallow_water.md) — 力学波(`f_govequation = 0`)
 - [地理情報](../../docs/users_guide/geoinfo.md) — 領域マスク・ため池・海岸堤防の与え方
+- [河道](../../docs/users_guide/channel.md) — 河道の設定(`fn_channel`)。ENC 格子だけの機能
+- [淡塩2層](../../docs/users_guide/salt.md) — 淡塩2層(`fn_salt`)。ENC 格子だけの機能
 - developer.md §7(STG の凍結の方針と、領域マスク・2 ランク以上で止める理由。§7.2 は海岸堤防・ため池、§7.3 は
-  ENC の設定)・§15(STG は辺の境界条件に対応しない)
+  ENC の設定、§7.5 は河道の設定、§7.6 は淡塩2層)・§15(STG は辺の境界条件に対応しない)
 - [test/vshaped](../vshaped/README.md)・[test/wave](../wave/README.md)

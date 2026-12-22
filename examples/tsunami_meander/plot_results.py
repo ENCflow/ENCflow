@@ -310,7 +310,7 @@ def sec_marks(ax, y, smax=1.25):
 
 # ---------------------------------------------------------------- 表
 def table1():
-    print(L("表 1  段波の理論値(湿潤床のダム破壊の解。h0 = %.3f m、g = %.1f m/s2)", "Table 1  Theoretical bore (wet-bed dam break; h0 = %.3f m, g = %.1f m/s2)") % (H0, G))
+    print("Table 1  Theoretical bore (wet-bed dam break; h0 = %.3f m, g = %.1f m/s2)" % (H0, G))
     print("  %-10s %7s %8s %8s %9s %8s %7s" % ("bore", "h1 (m)", "hm (m)", "um (m/s)", "c (m/s)", "h_t (m)", "F"))
     for b in ("bk", "ub"):
         hm, um, sb = stoker(H0, H1[b])
@@ -320,10 +320,8 @@ def table1():
 
 def table2(runs):
     sm = data("k2019_fig2_fig3_section_mean.csv")
-    print(L("表 2  蛇行度 1.10 の水路の断面平均波高(断面の 5 点の平均)。到達 = 波高 0.5 を横切る無次元時刻、平均 = 理論の到達の 1.0 後から"
-            "実験値の終わりまでの平均、山 = 最初の山の高さ",
-            "Table 2  Section-mean wave height in the S = 1.10 flume (mean of 5 points). arrival = dimensionless time of crossing 0.5; "
-            "mean = average from 1.0 after the theoretical arrival to the end of the measured series; peak = height of the first crest"))
+    print("Table 2  Section-mean wave height in the S = 1.10 flume (mean of 5 points). arrival = dimensionless time of crossing 0.5; "
+          "mean = average from 1.0 after the theoretical arrival to the end of the measured series; peak = height of the first crest")
     print("  %-9s %3s | %7s %7s %7s | %7s %8s | %7s %8s" % ("run", "sec", "arr_th", "arr_exp", "arr_cal", "mean_ex", "mean_cal", "peak_ex", "peak_cal"))
     for name in ("bk_h", "ub_h", "ub_nh"):
         if name not in runs: continue
@@ -350,9 +348,8 @@ def transverse(r, sec, te, ee):
 
 def table3(runs):
     sm = data("k2019_fig2_fig3_section_mean.csv"); tr = data("k2019_fig4_fig5_transverse.csv")
-    print(L("表 3  蛇行度 1.10 の水路の、断面平均からの偏差の時間平均(左岸から 0.02 m と 0.78 m の点。計算は、断面平均波高が 0.5 を横切る時刻から、実験値の時系列の同じ区間と同じ長さの平均)",
-            "Table 3  Time-mean deviation from the section mean in the S = 1.10 flume (points 0.02 m and 0.78 m from the left bank; "
-            "the computed values are averaged from the time the section mean crosses 0.5 over the same duration as that part of the measured series)"))
+    print("Table 3  Time-mean deviation from the section mean in the S = 1.10 flume (points 0.02 m and 0.78 m from the left bank; "
+          "the computed values are averaged from the time the section mean crosses 0.5 over the same duration as that part of the measured series)")
     print("  %-9s %3s | %8s %8s %8s | %8s %8s %8s" % ("run", "sec", "L_exp", "L_ana", "L_cal", "R_exp", "R_ana", "R_cal"))
     for name in ("bk_h", "ub_h", "ub_nh"):
         if name not in runs: continue
@@ -392,10 +389,8 @@ def peak_width(r, i):
 def table4(runs, names=("bk_h", "ub_h", "ub_nh"), title=True):
     mx = data("k2019_fig8_max_height.csv"); keep = {}
     if title:
-        print(L("表 4  蛇行度 1.10 の水路の両岸(岸から 0.02 m)の最大波高(上流端の影響が届くまでの最大)。断面 1〜8。bias = 計算 − 実験の平均、"
-                "外岸 = 断面 1・2・7・8 は右岸、3〜6 は左岸",
-                "Table 4  Maximum wave height along both banks (0.02 m from the wall) of the S = 1.10 flume, before the upstream influence arrives; "
-                "sections 1-8. bias = mean of computed - measured; outer bank = right at sections 1, 2, 7, 8 and left at 3-6"))
+        print("Table 4  Maximum wave height along both banks (0.02 m from the wall) of the S = 1.10 flume, before the upstream influence arrives; "
+              "sections 1-8. bias = mean of computed - measured; outer bank = right at sections 1, 2, 7, 8 and left at 3-6")
     for name in names:
         if name not in runs: continue
         r = runs[name]; he = {}; hc = {}
@@ -412,17 +407,14 @@ def table4(runs, names=("bk_h", "ub_h", "ub_nh"), title=True):
             keep[name, lab] = (e, c)
         if title and not np.isnan([r.wmax(i) for i in r.idx("left") if r.s[i] <= 1.06 * r.Lm]).any():
             sl = bank_scatter(r, "left"); sr = bank_scatter(r, "right")
-            print("  %-10s " % "" + L("岸沿いの点列(蛇行長の 1/80 ごと)の、隣り合う 5 点の中央値からのずれ(中央値 / 最大 / 0.1 を超える点の数): "
-                                      "左岸 %.2f / %.2f / %d (%d 点中)、右岸 %.2f / %.2f / %d (%d 点中)",
-                                      "scatter along a bank (points every 1/80 of the meander length; deviation from the median of 5 neighbours, "
-                                      "median / maximum / number of points above 0.1): left %.2f / %.2f / %d (of %d), right %.2f / %.2f / %d (of %d)") % (sl + sr))
+            print("  %-10s " % "" + "scatter along a bank (points every 1/80 of the meander length; deviation from the median of 5 neighbours, "
+                                    "median / maximum / number of points above 0.1): left %.2f / %.2f / %d (of %d), right %.2f / %.2f / %d (of %d)" % (sl + sr))
             if r.model == "h":
                 wd = [bank_at(r, ob[k - 1], k, lambda i: peak_width(r, i)) for k in range(1, 9)]
-                print("  %-10s " % "" + L("外岸の最大の山の幅(最大と 1.0 の中間を超えている時間。断面 1〜8 の中央値): %.2f s",
-                                          "width of the peak at the outer bank (time above the midpoint between the maximum and 1.0; median of sections 1-8): %.2f s") % np.median(wd))
+                print("  %-10s " % "" + "width of the peak at the outer bank (time above the midpoint between the maximum and 1.0; median of sections 1-8): %.2f s" % np.median(wd))
     if title and ("ub_h", "outer") in keep and ("ub_nh", "outer") in keep:
         n = sum(int(np.sum((keep["ub_h", lab][1] <= keep["ub_h", lab][0]) & (keep["ub_h", lab][0] <= keep["ub_nh", lab][1]))) for lab in ("outer", "inner"))
-        print(L("  波状段波: 静水圧の計算 ≤ 計測 ≤ 非静水圧の計算 が成り立つ点: 16 点のうち %d 点", "  Undular bore: points with hydrostatic <= measured <= non-hydrostatic: %d of 16") % n)
+        print("  Undular bore: points with hydrostatic <= measured <= non-hydrostatic: %d of 16" % n)
     print()
     return keep
 
@@ -440,12 +432,10 @@ def wall_rows(run, t_out, nrow=4):
 
 def table5(runs):
     fw = data("k2021_fig4_first_wave.csv")
-    print(L("表 5  波状段波の第 1 波の波高(最初の山の高さ)。小林ら (2021) の Section 1・3・4・5・7・8。直線水路は水路の中央、蛇行水路は岸から 0.02 m。"
-            "「岸/中央」は、直線水路の岸から 0.02 m の点と中央の第 1 波の波高の比、「壁から 1〜4 行目/中央」は、水位の分布の先頭の山の高さの比",
-            "Table 5  Height of the first wave of the undular bore at Sections 1, 3, 4, 5, 7, 8 of Kobayashi et al. (2021); "
-            "channel centre for the straight flume, 0.02 m from the wall for the meandering flumes. "
-            "bank/centre = ratio of the first-wave height 0.02 m from the wall to that at the centre of the straight flume; "
-            "rows 1-4 from the wall/centre = ratio of the height of the leading crest in the level maps"))
+    print("Table 5  Height of the first wave of the undular bore at Sections 1, 3, 4, 5, 7, 8 of Kobayashi et al. (2021); "
+          "channel centre for the straight flume, 0.02 m from the wall for the meandering flumes. "
+          "bank/centre = ratio of the first-wave height 0.02 m from the wall to that at the centre of the straight flume; "
+          "rows 1-4 from the wall/centre = ratio of the height of the leading crest in the level maps")
     print("  %-22s " % "" + " ".join("%6d" % k for k in SECS21) + "   mean   bias   RMSE"); mean = {}; nin = 0; nall = 0
     for ch, key, sides in (("str", "straight_LmS125", ("center",)), ("s125", "S125", ("outer", "inner")), ("s110", "S110", ("outer", "inner"))):
         for side in sides:
@@ -461,30 +451,28 @@ def table5(runs):
                 mean[ch, side, m] = hc.mean(); hcs[m] = hc
                 if ch == "str":     # 直線水路の岸から 0.02 m の点と中央の比(まっすぐな水路では 1 になるはずの量)
                     rat = [r.wave1(r.idx("sec", k)[0]) / r.wave1(r.idx("sec", k)[2]) for k in SECS21]
-                    print("  %-22s " % ("  " + name + L(" 岸/中央", " bank/centre")) + " ".join("%6.3f" % v for v in rat))
-                    print("  %-22s " % ("  " + name + L(" 壁から 1〜4 行目/中央", " rows 1-4 from the wall/centre")) +
+                    print("  %-22s " % ("  " + name + " bank/centre") + " ".join("%6.3f" % v for v in rat))
+                    print("  %-22s " % ("  " + name + " rows 1-4 from the wall/centre") +
                           ";  ".join("t = %.0f s: " % t + " ".join("%.3f" % v for v in wall_rows(r, t)) for t in (2.0, 4.0, 6.0)))
             if len(hcs) == 2:
                 ok = (hcs["h"] <= he) & (he <= hcs["nh"]); nin += int(ok.sum()); nall += len(he)
-                print("  %-22s " % L("  間に入る点", "  between the runs") + " ".join("%6s" % ("o" if v else "x") for v in ok))
+                print("  %-22s " % "  between the runs" + " ".join("%6s" % ("o" if v else "x") for v in ok))
     if nall:
-        print(L("  静水圧の計算 ≤ 計測 ≤ 非静水圧の計算 が成り立つ点: %d 点のうち %d 点" % (nall, nin),
-                "  Points with hydrostatic <= measured <= non-hydrostatic: %d of %d" % (nin, nall)))
+        print("  Points with hydrostatic <= measured <= non-hydrostatic: %d of %d" % (nin, nall))
     if all((ch, sd, m) in mean for ch, sd in (("str", "center"), ("s125", "outer"), ("s110", "outer")) for m in ("exp", "h", "nh")):
-        print(L("  外岸の第 1 波の波高の、直線水路(中央)に対する比(6 断面の平均どうし)", "  Ratio of the first-wave height at the outer bank to that in the straight flume (centre); means of the six sections"))
-        for m, nm in (("exp", NM_EXP()), ("h", NM_H()), ("nh", NM_NH())):
-            print("  %-22s " % ("  " + nm) + L("蛇行度 1.25: %.2f、蛇行度 1.10: %.2f", "S = 1.25: %.2f, S = 1.10: %.2f") % (
+        print("  Ratio of the first-wave height at the outer bank to that in the straight flume (centre); means of the six sections")
+        for m, nm in (("exp", "experiment"), ("h", "ENCflow hydrostatic"), ("nh", "ENCflow non-hydrostatic")):
+            print("  %-22s " % ("  " + nm) + "S = 1.25: %.2f, S = 1.10: %.2f" % (
                 mean["s125", "outer", m] / mean["str", "center", m], mean["s110", "outer", m] / mean["str", "center", m]))
     print()
 
 
 def table6(runs):
     d6 = data("k2021_fig6_sec4_outer.csv")
-    print(L("表 6  蛇行度 1.10 の水路の Section 4 の外岸(左岸から 0.02 m)の波状段波の波形: 山と谷の無次元時刻と波高",
-            "Table 6  Undular bore at the outer bank of Section 4 (0.02 m from the left wall) of the S = 1.10 flume: dimensionless times and heights of crests and troughs"))
+    print("Table 6  Undular bore at the outer bank of Section 4 (0.02 m from the left wall) of the S = 1.10 flume: dimensionless times and heights of crests and troughs")
     te, ee = series(d6, "tstar", "eta", channel="S110", series="exp")
-    rows = [(NM_EXP(), extrema(te, ee, 4))]
-    for nm, ser in ((L("論文の 3 次元計算", "3D model of the paper"), "calc3d"),):
+    rows = [("experiment", extrema(te, ee, 4))]
+    for nm, ser in (("3D model of the paper", "calc3d"),):
         t3, e3 = series(d6, "tstar", "eta", channel="S110", series=ser); rows.append((nm, extrema(t3, e3, 4)))
     for name in ("ub_nh", "ub_nh_r30", "ub_nh_d4", "ub_nh_d1"):
         if name in runs:
@@ -493,42 +481,39 @@ def table6(runs):
         print("  %-22s " % nm + "  ".join("%6.2f:%5.2f" % (t, v) for t, v in ex) +
               ("   period %.2f" % (ex[2][0] - ex[0][0]) if len(ex) > 2 else ""))
     t2, e2 = series(d6, "tstar", "eta", channel="S110", series="calc2d")
-    print("  " + L("静水圧の段波の到達(波高 0.5): 論文の平面 2 次元計算 %.2f", "arrival of the hydrostatic bore (height 0.5): 2D model of the paper %.2f") % cross(t2, e2), end="")
-    print(L("(最初の山 %.2f)", " (first peak %.2f)") % first_peak(t2, e2)[1], end="")
+    print("  " + "arrival of the hydrostatic bore (height 0.5): 2D model of the paper %.2f" % cross(t2, e2), end="")
+    print(" (first peak %.2f)" % first_peak(t2, e2)[1], end="")
     if "ub_h" in runs:
         r = runs["ub_h"]; i = r.idx("sec", 4)[-1]
-        print(L("、ENCflow %.2f(最初の山 %.2f)", ", ENCflow %.2f (first peak %.2f)") % (cross(r.ts, r.eta[i]), r.first_peak(i)[1]), end="")
+        print(", ENCflow %.2f (first peak %.2f)" % (cross(r.ts, r.eta[i]), r.first_peak(i)[1]), end="")
     print()
     # 断面 4 の 5 点の第 1 の山(小林ら 2019 の図-10)
     d10 = data("k2019_fig10_section4.csv"); dist = ("0.02", "0.20", "0.40", "0.60", "0.78"); rows = []; ex = []
     for d in dist:
         t_, e_ = series(d10, "t", "eta", dist_left=d); k = int(np.argmax(e_)); ex.append((t_[k] * math.sqrt(G / H0), e_[k]))
-    rows.append((NM_EXP(), ex))
+    rows.append(("experiment", ex))
     if "ub_nh" in runs:
         r = runs["ub_nh"]; ii = sorted(r.idx("sec", 4), key=lambda i: -r.n[i])
         rows.append(("ub_nh", [(r.first_peak(i)[0] * math.sqrt(G / H0), r.first_peak(i)[1]) for i in ii]))
-    print(L("  断面 4 の 5 点の第 1 の山(左岸 = 外岸からの距離 0.02・0.20・0.40・0.60・0.78 m。無次元時刻: 波高)と、外岸と内岸の時刻の差",
-            "  First crest at the five points of section 4 (0.02, 0.20, 0.40, 0.60, 0.78 m from the left = outer bank; dimensionless time: height) "
-            "and the time difference between the outer and the inner bank"))
+    print("  First crest at the five points of section 4 (0.02, 0.20, 0.40, 0.60, 0.78 m from the left = outer bank; dimensionless time: height) "
+          "and the time difference between the outer and the inner bank")
     for nm, ex in rows:
         print("  %-22s " % nm + "  ".join("%6.2f:%5.2f" % v for v in ex) + "   %+.2f" % (ex[0][0] - ex[-1][0]))
     # 直線水路の Section 4(小林ら 2021 の図-2): 静水圧の段波の到達から第 1 の山までの時間と、周期
     f2 = data("k2021_fig2_straight_sec4.csv"); ts2, es2 = series(f2, "tstar", "eta", series="calc2d"); tx, ex_ = series(f2, "tstar", "eta", series="exp")
     x = extrema(tx, ex_, 3)
-    print(L("  直線水路の Section 4: 静水圧の段波の到達(波高 0.5)から第 1 の山までの無次元時間 / 山から山までの周期。計測(到達は論文の平面 2 次元計算) %+.2f / %.2f",
-            "  Section 4 of the straight flume: dimensionless time from the arrival of the hydrostatic bore (height 0.5) to the first crest / crest-to-crest period. "
-            "measured (arrival from the 2D model of the paper) %+.2f / %.2f") % (x[0][0] - cross(ts2, es2), x[2][0] - x[0][0]), end="")
+    print("  Section 4 of the straight flume: dimensionless time from the arrival of the hydrostatic bore (height 0.5) to the first crest / crest-to-crest period. "
+          "measured (arrival from the 2D model of the paper) %+.2f / %.2f" % (x[0][0] - cross(ts2, es2), x[2][0] - x[0][0]), end="")
     if "str_h" in runs and "str_nh" in runs:
         rh = runs["str_h"]; rn = runs["str_nh"]; i4 = [i for i in rh.idx("center") if abs(rh.s[i] - 4.03) < 1e-6][0]
         x = extrema(rn.ts, rn.eta[i4], 3)
-        print(L("、ENCflow %+.2f / %.2f", ", ENCflow %+.2f / %.2f") % (x[0][0] - cross(rh.ts, rh.eta[i4]), x[2][0] - x[0][0]))
+        print(", ENCflow %+.2f / %.2f" % (x[0][0] - cross(rh.ts, rh.eta[i4]), x[2][0] - x[0][0]))
         # 先頭の進む速さ: 静水圧は波高 0.5 の到達、非静水圧は第 1 の山。Section 1 → 4 と 4 → 8 の区間
         ii = rh.bank("center"); sel = [[i for i in ii if abs(rh.s[i] - k * rh.Lm / 8) < 1e-6][0] for k in (1, 4, 8)]
         th = [cross(rh.t, rh.eta[i]) for i in sel]; tn = [rn.first_peak(i)[0] for i in sel]; ss = [rh.s[i] for i in sel]
         vh = [(ss[k + 1] - ss[k]) / (th[k + 1] - th[k]) for k in (0, 1)]; vn = [(ss[k + 1] - ss[k]) / (tn[k + 1] - tn[k]) for k in (0, 1)]
-        print(L("  直線水路の先頭の速さ (m/s。Section 1 → 4 / 4 → 8): 理論の段波 %.3f、静水圧(波高 0.5 の到達)%.3f / %.3f、非静水圧(第 1 の山)%.3f / %.3f",
-                "  Straight flume, speed of the front (m/s; Sections 1 -> 4 / 4 -> 8): theoretical bore %.3f, hydrostatic (arrival at height 0.5) %.3f / %.3f, "
-                "non-hydrostatic (first crest) %.3f / %.3f") % (rh.sb, vh[0], vh[1], vn[0], vn[1]), end="")
+        print("  Straight flume, speed of the front (m/s; Sections 1 -> 4 / 4 -> 8): theoretical bore %.3f, hydrostatic (arrival at height 0.5) %.3f / %.3f, "
+              "non-hydrostatic (first crest) %.3f / %.3f" % (rh.sb, vh[0], vh[1], vn[0], vn[1]), end="")
     print("\n")
 
 
@@ -564,37 +549,28 @@ def sec4_row(r):
 def table7(runs):
     names = ("bk_h", "bk_h_c1", "bk_h_r30", "bk_h_d4", "bk_h_d1", "bk_nh", "ub_nh", "ub_nh_r30", "ub_nh_d4", "ub_nh_d1")
     if not any(n in runs for n in SENS): return
-    print(L("表 7  感度の構成。bk_h_c1 = エッジ水深が既定(f_hcap_upwind = 1)、_r30 = 格子に対して水路を 30° 回した配置、_d4 = 4 cm 格子、"
-            "_d1 = 1 cm 格子(3.7 s まで。断面 1〜4)、bk_nh = 砕波段波の非静水圧。蛇行度 1.10 の水路の両岸の最大波高は表 4 と同じ集計"
-            "(- は、その断面の時間の範囲まで計算していない)",
-            "Table 7  Sensitivity runs. bk_h_c1 = default edge depth (f_hcap_upwind = 1), _r30 = flume rotated by 30 deg against the grid, "
-            "_d4 = 4 cm grid, _d1 = 1 cm grid (to 3.7 s; sections 1-4), bk_nh = breaking bore, non-hydrostatic. "
-            "Bank maxima in the S = 1.10 flume: same statistics as Table 4 (- = not computed up to the time window of that section)"))
+    print("Table 7  Sensitivity runs. bk_h_c1 = default edge depth (f_hcap_upwind = 1), _r30 = flume rotated by 30 deg against the grid, "
+          "_d4 = 4 cm grid, _d1 = 1 cm grid (to 3.7 s; sections 1-4), bk_nh = breaking bore, non-hydrostatic. "
+          "Bank maxima in the S = 1.10 flume: same statistics as Table 4 (- = not computed up to the time window of that section)")
     keep = table4(runs, names=names, title=False)
-    print(L("  両岸の最大波高の、2 cm 格子の構成(bk_h・ub_nh)との差(計算した断面の、外岸と内岸の点。平均 / 絶対値の最大)",
-            "  Difference of the bank maxima from the 2 cm runs (bk_h, ub_nh) at the outer and inner points of the computed sections (mean / maximum absolute)"))
+    print("  Difference of the bank maxima from the 2 cm runs (bk_h, ub_nh) at the outer and inner points of the computed sections (mean / maximum absolute)")
     for name in names:
         base = name[:5] if name.startswith("ub_nh") else "bk_h"
         if name == base or (name, "outer") not in keep or (base, "outer") not in keep: continue
         d = np.concatenate([keep[name, lab][1] - keep[base, lab][1] for lab in ("outer", "inner")]); d = d[np.isfinite(d)]
-        print("  %-10s %+.2f / %.2f  (%d %s)" % (name, d.mean(), np.abs(d).max(), len(d), L("点", "points")))
-    print(L("  断面平均波高の到達(波高 0.5 を横切る無次元時刻。断面 1・4・8)と最初の山(断面 4)、Section 4 の外岸の第 1 波(時刻: 波高。"
-            "波列のない計算は、到達から 1 周期の間の最大)と、その外岸の周期",
-            "  Arrival of the section-mean height (dimensionless time of crossing 0.5; sections 1, 4, 8) and its first crest (section 4); "
-            "first wave at the outer bank of Section 4 (time: height; for runs without a wave train, the maximum within one period after arrival) "
-            "and the period there"))
+        print("  %-10s %+.2f / %.2f  (%d %s)" % (name, d.mean(), np.abs(d).max(), len(d), "points"))
+    print("  Arrival of the section-mean height (dimensionless time of crossing 0.5; sections 1, 4, 8) and its first crest (section 4); "
+          "first wave at the outer bank of Section 4 (time: height; for runs without a wave train, the maximum within one period after arrival) "
+          "and the period there")
     for name in names:
         if name in runs: print("  %-10s " % name + sec4_row(runs[name]))
     if any(n in runs for n in ("str_nhb", "str_nhb2", "str_nh_s", "str_nhb_s")):
         fw = data("k2021_fig4_first_wave.csv"); _, he = series(fw, "s_over_Lm", "h1st", series="straight_LmS125")
-        print(L("  直線水路の第 1 波の波高(Section 1・3・4・5・7・8。砕波スイッチなしの非静水圧は最初の山、ほかは到達から 1 周期の間の最大)と、"
-                "Section 4 の到達(波高 0.5)、砕波スイッチが静水圧にしたセルの数の平均(有効セル 15760)。str_nhb = 非静水圧 + 砕波スイッチ"
-                "(既定の判定と縁)、str_nhb2 = 同(縁 2 セル)、_s = 初期水位の段差を tanh(s / 0.3 m) のなだらかな水面にした計算",
-                "  Straight flume: height of the first wave (Sections 1, 3, 4, 5, 7, 8; first crest for the non-hydrostatic runs without the breaking "
-                "switch, maximum within one period after arrival for the others), arrival at Section 4 (height 0.5) and the mean number of cells "
-                "made hydrostatic by the breaking switch (15760 valid cells). str_nhb = non-hydrostatic + breaking switch (default criterion and "
-                "margin), str_nhb2 = same with a margin of 2 cells, _s = initial step smoothed to tanh(s / 0.3 m)"))
-        print("  %-10s " % L("実験", "experiment") + " ".join("%6.2f" % v for v in he))
+        print("  Straight flume: height of the first wave (Sections 1, 3, 4, 5, 7, 8; first crest for the non-hydrostatic runs without the breaking "
+              "switch, maximum within one period after arrival for the others), arrival at Section 4 (height 0.5) and the mean number of cells "
+              "made hydrostatic by the breaking switch (15760 valid cells). str_nhb = non-hydrostatic + breaking switch (default criterion and "
+              "margin), str_nhb2 = same with a margin of 2 cells, _s = initial step smoothed to tanh(s / 0.3 m)")
+        print("  %-10s " % "experiment" + " ".join("%6.2f" % v for v in he))
         for name in ("str_h", "str_nh", "str_nhb", "str_nhb2", "str_nh_s", "str_nhb_s"):
             if name not in runs: continue
             r = runs[name]; ii = r.bank("center")
@@ -602,9 +578,9 @@ def table7(runs):
             print("  %-10s " % name + " ".join(fnum(r.wave1(i), "%6.2f") for i in sel) + "   %s   %s" % (
                 fnum(cross(r.ts, r.eta[sel[2]]), "%6.2f"), breaking_cells(name)))
         tsl = (0.5, 1.0, 1.5, 2.0, 2.5, 4.0, 6.5)
-        print(L("  直線水路の中央の行の水面勾配の最大(砕波スイッチの判定は 0.3)。t = ", "  Straight flume: maximum surface slope along the centre row "
-                "(the breaking switch acts above 0.3). t = ") + ", ".join("%.1f" % t for t in tsl) + " s" +
-              L("、最後の列は 2.5 s から 6.5 s までの 0.5 s ごとの最小", "; last column = minimum of the values every 0.5 s from 2.5 s to 6.5 s"))
+        print("  Straight flume: maximum surface slope along the centre row "
+              "(the breaking switch acts above 0.3). t = " + ", ".join("%.1f" % t for t in tsl) + " s" +
+              "; last column = minimum of the values every 0.5 s from 2.5 s to 6.5 s")
         for name in ("str_h", "str_nh", "str_nhb", "str_nh_s", "str_nhb_s"):
             if name not in runs: continue
             print("  %-10s " % name + " ".join("%6.2f" % max_slope(runs[name], t) for t in tsl) +
@@ -628,22 +604,19 @@ def solver_line(name):
 def table8(runs):
     if not any(n in runs for n in ADV): return
     fw = data("k2021_fig4_first_wave.csv")
-    print(L("表 8  鉛直加速度の移流項(f_nh_advection = 1)を入れた非静水圧の計算(make adv。構成名の末尾が _nha)と、入れない計算",
-            "Table 8  Non-hydrostatic runs with the advective terms of the vertical acceleration (f_nh_advection = 1; make adv; run names "
-            "ending in _nha) against the runs without them"))
+    print("Table 8  Non-hydrostatic runs with the advective terms of the vertical acceleration (f_nh_advection = 1; make adv; run names "
+          "ending in _nha) against the runs without them")
     # 直線水路: 第 1 波の波高、到達、先頭の速さ
     _, he = series(fw, "s_over_Lm", "h1st", series="straight_LmS125")
-    print(L("  直線水路の第 1 波の波高(Section 1・3・4・5・7・8。水路の中央)と計測との差、Section 4・8 の到達(波高 0.5 を横切る無次元時刻)、"
-            "先頭の速さ(m/s。Section 1 → 4 / 4 → 8。非静水圧は第 1 の山、静水圧は波高 0.5 の到達)、静水圧の段波の到達から Section 4 の第 1 の山までの無次元時間(t1-th)",
-            "  Straight flume: first-wave height (Sections 1, 3, 4, 5, 7, 8; channel centre) and its difference from the measurement, arrival at "
-            "Sections 4 and 8 (dimensionless time of crossing 0.5) and speed of the front (m/s; Sections 1 -> 4 / 4 -> 8; first crest for the "
-            "non-hydrostatic runs, arrival at height 0.5 for the hydrostatic run) and dimensionless time from the arrival of the hydrostatic bore to the "
-            "first crest at Section 4 (t1-th)"))
+    print("  Straight flume: first-wave height (Sections 1, 3, 4, 5, 7, 8; channel centre) and its difference from the measurement, arrival at "
+          "Sections 4 and 8 (dimensionless time of crossing 0.5) and speed of the front (m/s; Sections 1 -> 4 / 4 -> 8; first crest for the "
+          "non-hydrostatic runs, arrival at height 0.5 for the hydrostatic run) and dimensionless time from the arrival of the hydrostatic bore to the "
+          "first crest at Section 4 (t1-th)")
     print("  %-10s " % "" + " ".join("%6d" % k for k in SECS21) + "   mean   bias   RMSE    arr4   arr8    v14    v48  t1-th")
     th4 = None
     if "str_h" in runs:
         r = runs["str_h"]; th4 = cross(r.ts, r.eta[[i for i in r.bank("center") if abs(r.s[i] - 4 * r.Lm / 8) < 1e-6][0]])
-    print("  %-10s " % L("実験", "experiment") + " ".join("%6.2f" % v for v in he) + " %6.2f" % he.mean())
+    print("  %-10s " % "experiment" + " ".join("%6.2f" % v for v in he) + " %6.2f" % he.mean())
     for name in ("str_h", "str_nh", "str_nha", "str_nhas"):
         if name not in runs: continue
         r = runs[name]; ii = r.bank("center"); sel = [[i for i in ii if abs(r.s[i] - k * r.Lm / 8) < 1e-6][0] for k in SECS21]
@@ -655,15 +628,12 @@ def table8(runs):
                                         (ss[1] - ss[0]) / (tf[1] - tf[0]), (ss[2] - ss[1]) / (tf[2] - tf[1])) +
               ("  %+5.2f" % (extrema(r.ts, r.eta[sel[2]], 3)[0][0] - th4) if r.model == "nh" and th4 is not None else ""))
     hm, um, sb = stoker(H0, H1["ub"])
-    print(L("  str_nhas = 移流項と底面勾配項(f_nh_slope = 1)。理論の段波の速さ %.3f m/s。段波と同じ速さで進む 1 層モデルの孤立波の高さ"
-            "(第 1 波の下限。理論の段波波高の倍数): 移流項なし %.2f、移流項つき %.2f、移流項と底面勾配項つき %.2f",
-            "  str_nhas = advective and bed-slope terms (f_nh_slope = 1). Theoretical bore speed %.3f m/s. Height of the 1-layer solitary wave "
-            "travelling at the bore speed (lower bound of the first wave, in units of the theoretical bore height): %.2f without the terms, "
-            "%.2f with them, %.2f with the advective and bed-slope terms") % (
+    print("  str_nhas = advective and bed-slope terms (f_nh_slope = 1). Theoretical bore speed %.3f m/s. Height of the 1-layer solitary wave "
+          "travelling at the bore speed (lower bound of the first wave, in units of the theoretical bore height): %.2f without the terms, "
+          "%.2f with them, %.2f with the advective and bed-slope terms" % (
         sb, lead_min(H1["ub"], False), lead_min(H1["ub"], True), lead_min(H1["ub"], True, True)))
     # 蛇行水路: 第 1 波の波高
-    print(L("  蛇行水路の第 1 波の波高(岸から 0.02 m。Section 1・3・4・5・7・8)と計測との差",
-            "  Meandering flumes: first-wave height (0.02 m from the wall; Sections 1, 3, 4, 5, 7, 8) and its difference from the measurement"))
+    print("  Meandering flumes: first-wave height (0.02 m from the wall; Sections 1, 3, 4, 5, 7, 8) and its difference from the measurement")
     mean = {}; nin = {"nh": 0, "nha": 0}; nall = 0
     for ch, key in (("s125", "S125"), ("s110", "S110")):
         for side in ("outer", "inner"):
@@ -682,43 +652,35 @@ def table8(runs):
         r = runs["str_h"]; ii = r.bank("center"); sel = [[i for i in ii if abs(r.s[i] - k * r.Lm / 8) < 1e-6][0] for k in SECS21]
         hh = np.array([r.wave1(i) for i in sel]); r = runs["str_nha"]; ha = np.array([r.wave1(i) for i in sel]); r = runs["str_nh"]; hn = np.array([r.wave1(i) for i in sel])
         mean["str", "center", "exp"] = he.mean(); mean["str", "center", "nh"] = hn.mean(); mean["str", "center", "nha"] = ha.mean()
-        print(L("  静水圧の計算 ≤ 計測 ≤ 非静水圧の計算 が成り立つ点(直線水路と蛇行水路の %d 点のうち): 移流項なし %d 点、移流項つき %d 点",
-                "  Points with hydrostatic <= measured <= non-hydrostatic (of the %d points of the straight and meandering flumes): %d without the terms, %d with them") % (
+        print("  Points with hydrostatic <= measured <= non-hydrostatic (of the %d points of the straight and meandering flumes): %d without the terms, %d with them" % (
             nall + len(he), nin["nh"] + int(((hh <= he) & (he <= hn)).sum()), nin["nha"] + int(((hh <= he) & (he <= ha)).sum())))
         if all((ch, "outer", m) in mean for ch in ("s125", "s110") for m in ("exp", "nh", "nha")):
-            print(L("  外岸の第 1 波の波高の、直線水路(中央)に対する比(6 断面の平均どうし。蛇行度 1.25 / 1.10): 実験 %.2f / %.2f、移流項なし %.2f / %.2f、移流項つき %.2f / %.2f",
-                    "  Ratio of the first-wave height at the outer bank to that in the straight flume (means of the six sections; S = 1.25 / 1.10): "
-                    "experiment %.2f / %.2f, without the terms %.2f / %.2f, with them %.2f / %.2f") % tuple(
+            print("  Ratio of the first-wave height at the outer bank to that in the straight flume (means of the six sections; S = 1.25 / 1.10): "
+                  "experiment %.2f / %.2f, without the terms %.2f / %.2f, with them %.2f / %.2f" % tuple(
                 mean[ch, "outer", m] / mean["str", "center", m] for m in ("exp", "nh", "nha") for ch in ("s125", "s110")))
     # 蛇行度 1.10 の水路: 両岸の最大波高、到達と Section 4 の外岸
     names = ("ub_h", "ub_nh", "ub_nha", "bk_h", "bk_nh", "bk_nha")
-    print(L("  蛇行度 1.10 の水路の両岸の最大波高(表 4 と同じ集計。ub = 波状段波、bk = 砕波段波)",
-            "  Bank maxima in the S = 1.10 flume (same statistics as Table 4; ub = undular bore, bk = breaking bore)"))
+    print("  Bank maxima in the S = 1.10 flume (same statistics as Table 4; ub = undular bore, bk = breaking bore)")
     keep = table4(runs, names=names, title=False)
     if all((n, "outer") in keep for n in ("ub_h", "ub_nh", "ub_nha")):
         cnt = [sum(int(np.sum((keep["ub_h", lab][1] <= keep["ub_h", lab][0]) & (keep["ub_h", lab][0] <= keep[n, lab][1]))) for lab in ("outer", "inner"))
                for n in ("ub_nh", "ub_nha")]
-        print(L("  波状段波: 静水圧の計算 ≤ 計測 ≤ 非静水圧の計算 が成り立つ点(16 点のうち): 移流項なし %d 点、移流項つき %d 点",
-                "  Undular bore: points with hydrostatic <= measured <= non-hydrostatic (of 16): %d without the terms, %d with them") % tuple(cnt))
-    print(L("  蛇行度 1.10 の水路の、断面平均波高の到達(波高 0.5 を横切る無次元時刻。断面 1・4・8)と最初の山(断面 4)、Section 4 の外岸の第 1 波"
-            "(時刻: 波高。波列のない計算は、到達から 1 周期の間の最大)と、その外岸の周期",
-            "  S = 1.10 flume: arrival of the section-mean height (dimensionless time of crossing 0.5; sections 1, 4, 8) and its first crest "
-            "(section 4); first wave at the outer bank of Section 4 (time: height; for runs without a wave train, the maximum within one period "
-            "after arrival) and the period there"))
+        print("  Undular bore: points with hydrostatic <= measured <= non-hydrostatic (of 16): %d without the terms, %d with them" % tuple(cnt))
+    print("  S = 1.10 flume: arrival of the section-mean height (dimensionless time of crossing 0.5; sections 1, 4, 8) and its first crest "
+          "(section 4); first wave at the outer bank of Section 4 (time: height; for runs without a wave train, the maximum within one period "
+          "after arrival) and the period there")
     for name in ("ub_h", "ub_nh", "ub_nha", "bk_h", "bk_nh", "bk_nha"):
         if name in runs: print("  %-10s " % name + sec4_row(runs[name]))
     d6 = data("k2021_fig6_sec4_outer.csv"); te, ee = series(d6, "tstar", "eta", channel="S110", series="exp")
-    print(L("  蛇行度 1.10 の水路の Section 4 の外岸の波状段波の山と谷(無次元時刻: 波高)", "  S = 1.10 flume, undular bore at the outer bank of Section 4: crests and troughs (dimensionless time: height)"))
-    rows = [(NM_EXP(), extrema(te, ee, 4))]
+    print("  S = 1.10 flume, undular bore at the outer bank of Section 4: crests and troughs (dimensionless time: height)")
+    rows = [("experiment", extrema(te, ee, 4))]
     for name in ("ub_nh", "ub_nha"):
         if name in runs:
             r = runs[name]; i = r.idx("sec", 4)[-1]; rows.append((name, extrema(r.ts, r.eta[i], 4)))
     for nm, ex in rows:
         print("  %-22s " % nm + "  ".join("%6.2f:%5.2f" % (t, v) for t, v in ex) + ("   period %.2f" % (ex[2][0] - ex[0][0]) if len(ex) > 2 else ""))
-    print(L("  非静水圧のソルバの反復(平均 / 最大)と、移流項の上限 nh_adv_gmax に掛かったセル・ステップの数(3250 ステップ。有効セルは直線水路 15760、"
-            "蛇行度 1.25 の水路 18585、蛇行度 1.10 の水路 49661)",
-            "  Iterations of the non-hydrostatic solver (mean / maximum) and the number of cell-steps limited by nh_adv_gmax (3250 steps; valid cells: "
-            "15760 in the straight flume, 18585 in the S = 1.25 flume, 49661 in the S = 1.10 flume)"))
+    print("  Iterations of the non-hydrostatic solver (mean / maximum) and the number of cell-steps limited by nh_adv_gmax (3250 steps; valid cells: "
+          "15760 in the straight flume, 18585 in the S = 1.25 flume, 49661 in the S = 1.10 flume)")
     for name in ("str_nh", "str_nha", "str_nhas", "s125_nh", "s125_nha", "ub_nh", "ub_nha", "bk_nh", "bk_nha"):
         if name in runs: print("  %-10s %-10s %s" % ((name,) + solver_line(name)))
     print()
@@ -1075,7 +1037,7 @@ def fig_sens(runs):
 def main():
     os.makedirs(FIGS, exist_ok=True)
     runs = load_runs()
-    print(L("読み込んだ構成: ", "runs found: ") + ", ".join(runs) + "\n")
+    print("runs found: " + ", ".join(runs) + "\n")
     table1()
     if runs:
         table2(runs); table3(runs); table4(runs); table5(runs); table6(runs); table7(runs); table8(runs)

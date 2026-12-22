@@ -39,20 +39,20 @@ dens_t = C_t / dx
 cap_trunkcell = cap_t + cap_b                       # 幹線セルは幹線+枝管の合算
 sy_trunkcell = cap_trunkcell / 1.0                  # 管高は幹線 1.0 m が支配
 
-print("枝管 D=0.4: C=%.3f m3/s, cap=%.5f m, sy=%.4f, dens=%.4f m2/s"
+print("branch pipes D=0.4: C=%.3f m3/s, cap=%.5f m, sy=%.4f, dens=%.4f m2/s"
       % (C_b, cap_b, sy_b, dens_b))
-print("幹線 D=1.0: C=%.3f m3/s, cap=%.5f m, sy(単体)=%.4f, dens=%.4f m2/s"
+print("trunk main D=1.0: C=%.3f m3/s, cap=%.5f m, sy(alone)=%.4f, dens=%.4f m2/s"
       % (C_t, cap_t, cap_t / 1.0, dens_t))
-print("幹線セル(合算): cap=%.5f m, sy=%.4f" % (cap_trunkcell, sy_trunkcell))
-print("幹線の満管能力 Q(S=0.005) = %.2f m3/s" % (C_t * math.sqrt(slope)))
-print("降雨 60 mm/h の領域流出 = %.2f m3/s" % (0.06 / 3600.0 * nx * ny * dx * dx))
+print("trunk cells (combined): cap=%.5f m, sy=%.4f" % (cap_trunkcell, sy_trunkcell))
+print("pipe-full capacity of the trunk Q(S=0.005) = %.2f m3/s" % (C_t * math.sqrt(slope)))
+print("domain runoff from 60 mm/h of rain = %.2f m3/s" % (0.06 / 3600.0 * nx * ny * dx * dx))
 
 def x_of(i):
     return (i - 0.5) * dx
 
 def z_of(i):
-    # 基準面 +8 m: fn_gwc_bot の読込検査が負値を拒否するため、
-    # 管底(z-5)が全域で正になるよう基準を上げる(力学は不変)
+    # 基準面 +8 m: 管底(z-5)が全域で正になる高さ(力学は基準面によらない。
+    # fn_gwc_bot は負の値も読める)
     return 8.0 - slope * x_of(i)
 
 def write_mat(fn, fval):
@@ -125,7 +125,7 @@ write_mat(os.path.join(d, "slot_R.txt"),
 A_t = math.pi * 1.0 ** 2 / 4.0
 write_mat(os.path.join(d, "outfall_R.txt"),
           lambda i, j: 0.6 * A_t if (i == i2 and j == jline) else 0.0)
-print("川の系: 幹線末端の管底 = %.3f m、川の水位 1.5 m、吐口 Cd·A = %.3f m2 at (i,j)=(%d,%d)"
+print("river system: trunk invert at the outfall = %.3f m, river level 1.5 m, outfall Cd·A = %.3f m2 at (i,j)=(%d,%d)"
       % (z_of(i2) - 5.0, 0.6 * A_t, i2, jline))
 
 print("maps written to data_sewer/")

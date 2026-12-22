@@ -30,7 +30,7 @@ for tag in a b c d; do
         if diff -r -I '^! ENCflow restart save' save_${tag} save_${tag}_serial > /dev/null; then
             echo "=== config $tag: save/ is bit-identical to the serial run ==="
         else
-            serial_mismatch "config $tag の save/" || rc=1
+            serial_mismatch "save/ of config $tag" || rc=1
         fi
     else
         echo "WARNING: save_${tag}_serial not found (run ./Run.sh first)" >&2

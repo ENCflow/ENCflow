@@ -48,9 +48,10 @@ module m_saltwater
   !      相手の底より低い辺では、相手の底(高い方の底)より上の塩水だけが通る。合計と同じ
   !      向きの辺は、合計の界面厚(lateral_core と同じ。段を見ない)× 上流側の高い方の底より
   !      上の水の塩水の割合(底より下の塩水は、上の淡水と一緒に組成の割合で運ばない)。乾燥判定と
-  !      過大流出の抑制も高い方の底より上の塩水の厚さで行う。合計の流れは変えない(1 セル幅の
-  !      敷居を越える合計の抵抗は、段を見ない式のままで、半セルずつの調和平均の見積もりと同じ
-  !      大きさになる。§154)。無効時(既定)は分岐に入らない = 従来とビット一致
+  !      過大流出の抑制も高い方の底より上の塩水の厚さで行う。合計の側方流(lateral_core)は変えない
+  !      (1 セル幅の敷居を越える合計の抵抗は、段を見ない式のままで、半セルずつの調和平均の見積もりと
+  !      同じ大きさになる。§154)。合計に足す浮力の項 qb は縮めた塩水の厚さで計算するので、段の下の
+  !      塩水を通さない分だけ変わる。無効時(既定)は分岐に入らない = 従来とビット一致
   !      容量超過(hg > sd·sy)は層1の規則どおり地表へ湧出。f_salt_exch=1
   !      なら、このステップの湧出(側方流の記録 s%fxslo+ここでの湧出)は
   !      帯水層の上部 = 淡水から先に出し、淡水で足りない分の塩水を地表の
@@ -69,7 +70,8 @@ module m_saltwater
   !      + ρs·g·hss = ρf·g·(h + ε·hss))。gwflow_lateral_calc が写しと同時に計算し、層1の
   !      側方流(合計)・(3)・(4) が同じ値を使う。地下が全層塩水なら Φs = η + ε(z + hss) で、
   !      (2) の底層重力流の Φs と同じになる。海側の Φs = (1+ε)η_sea は hss = h の場合に当たる。
-  !      鉛直の浸透(Green-Ampt は湛水深を浸透能に含めない)には足さない
+  !      鉛直の浸透には足さない(Green-Ampt は湛水深を浸透能に含めない。漏水係数形 f_gwbed=2 の
+  !      河道セルは湛水深 h を使うが、この割増しは足さない)
   !  (5) 海域セルの hss 維持(hss = h。移流フックの風上濃度が
   !      「海water = 全塩水」を読むため。潮位更新に対し 1 ステップ遅れ)
   !
@@ -97,13 +99,15 @@ module m_saltwater
   !    地表: 海からの流入・海への流出・開いた辺の出入り・水位規定セルへの流出(輸送
   !          カーネルと水位規定セルの置き直しが記録場 s%hssx に積む)、構造物・吸い込みが
   !          系外へ運んだ量(f_salt_struct >= 1 のとき boundary_h が積む)、(1) の整合クランプで消えた量
-  !          (蒸発散・取水・ため池やダムの吸収で水深が塩水層を下回った分 = lost_surf)
+  !          (蒸発散・取水・ため池やダムの吸収、交換の配分が無効(f_salt_exch=0)のときの浸透、α < 1 の
+  !          全層塩水のセルからの流出、薄い水の MUSCL の移流などで、水深が塩水層を下回った分 = lost_surf)
   !    地下: 海側境界 (4) の出入り、井戸が汲んだ量(汲んだ時点で淡水が足りなかった分は
   !          m_gwflow_pump が s%hssx に積む。汲んだ時点で淡水と数えた水 s%gwpf を、後から側方流で
   !          入った塩水が埋めた分は、(3) の整合クランプが揚水に数える。井戸は側方流の後・
   !          塩水の輸送の前に汲むので、帯水層が塩水だけのときは後者になる)、(3) の整合
-  !          クランプで消えた量(蒸発散・層2 への浸透・管路層との交換で hg が hgs を下回った
-  !          分 = lost_gw。負値の切り上げは負の損失として数える)
+  !          クランプで消えた量(蒸発散・層2 への浸透・管路層との交換、交換の配分が無効のときの湧出で
+  !          hg が hgs を下回った分と、塩水 zone の流束が受け手の hg を超えて塩水を届けた分 = lost_gw。
+  !          流束の上限は送り手の辺ごとで、受け手の上限はない。負値の切り上げは負の損失として数える)
   !    受け渡し: 浸透 (0)・湧出 (3) の配分(地表の側の体積で数える)。地下の貯留は、水と同じ
   !          換算(浸透は af/gv、湧出は 1/wfrac。家屋の空隙率 fn_gv があれば浸透は af、湧出は
   !          1/(gv·wfrac)で、地表の側と体積が合う。§148.7)で増減する。地下の側の増減と地表の側の
@@ -222,6 +226,15 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
 
   if (len_trim(p%fn_salt) == 0) return
 
+  ! STG(f_gridsystem = 1。旧互換の比較用)は非対応: 地表の塩水層を流れに乗せる移流と底層の
+  ! 重力流は ENC 格子の流れの計算(と ENC だけが確保する河道の状態 chn)に依り、STG で回すと
+  ! 最初のステップで異常終了する。地下の塩水 zone だけの使い方も STG では確かめていないので、
+  ! fn_salt の指定で初期化の前に止める(§7.6)
+  if (p%f_gridsystem /= 0) then
+    call par_stop("list_salt: the two-layer fresh/salt model (fn_salt) is not supported with STG " &
+                  // "(f_gridsystem=1); remove fn_salt to run STG")
+  end if
+
   f_salt_surf = 1
   f_salt_gw = 1
   salt_rhof = 1000.0
@@ -295,6 +308,15 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
   end if
   if (f_salt_sill == 1 .and. f_salt_gw == 0) then
     call par_stop("list_salt: f_salt_sill=1 requires f_salt_gw=1 (the groundwater salt zone)")
+  end if
+  ! 計算しない層の初期値は止める(§196): f_salt_gw = 0 の salt_hgs0 は、塩水 zone を計算しないのに
+  ! その分だけ地下水 hg を増やし、f_salt_surf = 0 の salt_hss0 は、流れに乗らない塩水層として水深に
+  ! 残る(どちらも半分だけ効いて、黙って違う初期状態になる)
+  if (f_salt_surf == 0 .and. (salt_hss0 > 0.0 .or. len_trim(fn_salt_hss0) > 0)) then
+    call par_stop("list_salt: salt_hss0 / fn_salt_hss0 require f_salt_surf=1 (the surface salt layer)")
+  end if
+  if (f_salt_gw == 0 .and. (salt_hgs0 > 0.0 .or. len_trim(fn_salt_hgs0) > 0)) then
+    call par_stop("list_salt: salt_hgs0 / fn_salt_hgs0 require f_salt_gw=1 (the groundwater salt zone)")
   end if
 
   sl%sw%surf = (f_salt_surf == 1)
@@ -422,7 +444,7 @@ subroutine m_saltwater_init(sl, p, g, s, lat, lay1)
       call par_info(trim(msg))
       if (s%gw_dts > dt_lim) then
         call par_stop("saltwater_gw: dt exceeds the explicit stability limit " &
-                      // "(reduce dt or K_sh)")
+                      // "(reduce dt/dt_gwflow or K_sh)")
       end if
     end if
   end if
@@ -655,7 +677,7 @@ subroutine surf_gravity_current(sl, g, s, dts)
   if (nsub > sl%sw%nsubmax) then
     write(msg,'(a,i8,a,i8,a)') "saltwater_surf: required subcycles ", nsub, &
                                " exceed salt_nsubmax ", sl%sw%nsubmax, &
-                               " (reduce dt or increase salt_ni/salt_eps_h)"
+                               " (reduce dt, increase salt_ni/salt_eps_h or raise salt_nsubmax)"
     call par_stop(trim(msg))
   end if
   dtsub = dts / nsub

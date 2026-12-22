@@ -18,6 +18,8 @@ The equations and the basis of the defaults are on these explanation pages.
   [The cap on the edge depth toward higher ground](dry_head_cap.md) and [Passage-width adjustment](passage_width.md)
 - Diffusion term: [The diffusion term of the momentum equation](diffusion.md)
 - Non-hydrostatic correction: [Non-hydrostatic correction](nonhydrostatic.md)
+- The lag of fronts advancing over dry ground, and the computations that call for `f_front_velocity`:
+  [The lag of a flood front advancing over dry ground](front_lag.md)
 - The meaning of each term of the shallow water equations and the differences between the dynamic wave, local
   inertia, the diffusion wave and the kinematic wave: the primer
   [The shallow water equations and the dynamic, diffusion and kinematic waves](shallow_water.md)
@@ -132,6 +134,7 @@ defaults). `&list_enc` holds settings of the ENC grid; with the legacy STG grid
 |---|---|---|
 | f_gravity_correction | 2 | steep-slope correction. 2: effective gravity g cos²θ (Ni et al. 2019[^ni19]) and friction and sediment shear measured from the slope-parallel speed and the bed-normal depth (default), 1: effective gravity only, 0: none, 3: 2 plus a variable gravity g′ in the water-surface gradient term (experimental; [steep-slope page §2.6](steep_slope.md#26-variable-gravity-of-the-water-surface-gradient-term-3-experimental)). → [ENC grid §5](encgrid.md#5-terms-of-the-momentum-equation) |
 | f_exflux_reduction | 1 | suppression of excessive outflow. Prevents negative depths at fronts advancing over dry ground (keep 1 in computations with dry beds). → [ENC grid §5](encgrid.md#5-terms-of-the-momentum-equation) |
+| f_front_velocity | 0 | reduces the lag of a front advancing onto a dry bed. 1: use it for laboratory-scale computations such as reproducing hydraulic experiments, and when looking at arrival times very close to where the water comes out. Keep 0 for field-scale computations (the extent and the arrival times of the inundation hardly change). → [front lag §5](front_lag.md#5-using-encflow); definition: [ENC grid §5.3](encgrid.md#53-flux-and-wetdry-rules) |
 | f_hcap_upwind | 1 | edge depth. 1: the mean of both cells capped by the upwind depth (default), 0: the mean of both cells (non-hydrostatic waves without breaking or bores), 2: the upwind depth (required in non-hydrostatic runs with breaking or bores). → [ENC grid §3](encgrid.md#3-continuity-equation), [non-hydrostatic §8](nonhydrostatic.md#8-range-of-validity-and-practical-points) |
 | f_friction_fastmath | 0 | table approximation of h^(-4/3) in the friction term. 0: exact (default), 1-5: coarser and faster (relative error 2e-4 to 6 %). → [ENC grid §8](encgrid.md#8-parameters-and-the-basis-of-their-defaults) |
 | p_diagratio | 2/(2+sqrt(2)) | share of the passage width given to the diagonal edges; the default makes the eight passage widths equal (normally not changed). → [choosing the diagonal share d](diagratio.md) |
@@ -225,27 +228,32 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 /
 ```
 
-**Practical points** (details in [§8 of the explanation](nonhydrostatic.md#8-range-of-validity-and-practical-points); what it cannot do and the limits of accuracy in [§9](nonhydrostatic.md#9-what-it-cannot-do-and-the-limits-of-accuracy))
+**Practical points** (details in [§8 of the explanation](nonhydrostatic.md#8-range-of-validity-and-practical-points); what it cannot do and the limits of accuracy in [a subsection of §8](nonhydrostatic.md#what-the-correction-cannot-do-and-limits-of-accuracy))
 
 - **Grid spacing at most half the depth** (Δx ≲ H/2; the verification used H/4–H/8). On a coarser grid the correction
   is buried in the numerical dispersion of the grid and meaningless. The cost is set by this resolution requirement
   rather than by the solver.
 - **Add options step by step as needed.**
   - To limit the cost: `f_nh_adaptive = 1` (solve only where dispersion matters).
-  - With breaking or bores: `f_nh_breaking = 1` and `f_hcap_upwind = 2` (required). For quantitative run-up add
+  - Breaking waves (run-up on slopes and the like): `f_nh_breaking = 1` and the `f_hcap_upwind = 2` it requires. For
+    quantitative run-up add
     `nh_break_visc = 1.44` and friction n ≈ 0.01, and check convergence at Courant ≲ 0.1 and Δx ≲ H/8.
   - Abrupt bathymetry (shelves, submarine landslides): `f_nh_slope = 1`. Near field of landslide tsunamis:
     `f_nh_bottom = 1`.
   - Speed of short waves travelling against a current and of large-amplitude waves (solitary waves, the lead wave of
     undular bores): `f_nh_advection = 1`.
-- **Where it degrades to hydrostatic automatically**: depth below nh_hmin, the sea mask, levee walls, sub-grid channel
-  width and cross-section, building-occupied cells, breaking cells, the neighbourhood of forced boundaries
-  (nh_bc_margin).
-- **Restrictions**: cannot be combined with debris flow (f_debris). A restart is a cold start (the private
-  non-hydrostatic state is not saved). A nested child receives the parent's φ in the band ([Nesting](nest.md),
-  nest_nh).
-- **Cost**: solved on the whole domain, 2–3 times the hydrostatic run (10–90 CG iterations per step). With the active
-  set the regions of long waves, steady flow and inundation carry no cost.
+- **Where it degrades to hydrostatic automatically**: depth below nh_hmin, the sea mask, the walls of channel levees
+  and seawalls, sub-grid channel width and cross-section, building-occupied cells, breaking cells and their margin,
+  the neighbourhood of forced boundaries (nh_bc_margin).
+- **Restrictions**: cannot be combined with debris flow (f_debris), or with the two-way exchange
+  (f_pd_exchange = 1) or the plot-resolving model (fn_pd_plot) of paddy storage (the run stops at start-up). The
+  bottom-acceleration term, breaking criterion 1, the advective terms and the breaking eddy viscosity do not save the
+  values of the previous step, so in a restarted run the first step after the restore differs from an uninterrupted
+  run ([Restart](restart.md)). A nested child receives the parent's φ in the band ([Nesting](nest.md), nest_nh; the
+  default).
+- **Cost**: solved on the whole domain, 1.3–3 times the hydrostatic run on a flat bed (13–83 CG iterations per step on
+  average), and 2–6 times for a landslide tsunami with the bottom-slope terms. With the active set the regions of long
+  waves, steady flow and inundation carry no cost.
 - **Verification cases**: dispersion relation of standing waves
   [test/nhwave_nh](../../../test/nhwave_nh/en/README.md), solitary wave
   [test/nhsolitary](../../../test/nhsolitary/en/README.md), undular bore
@@ -261,11 +269,11 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 | nh_solver | 2 | iterative solver. 2: CG (default), 1: Jacobi (for comparison; slow for Δx ≪ H). → [§3](nonhydrostatic.md#3-algorithm-projection-at-the-end-of-the-step-fractional-step) |
 | nh_itmax | 500 | maximum number of iterations (a warning is printed and the run continues when exceeded) |
 | nh_tol | 1e-6 | relative convergence criterion |
-| nh_bc_margin | 0 | margin kept hydrostatic next to forced boundaries (prescribed stage, reach inflow, free outflow, radiation) (cells; 0: automatic 2H/Δx). → [§4](nonhydrostatic.md#4-where-the-correction-degrades-to-hydrostatic-mask) |
+| nh_bc_margin | 0 | margin kept hydrostatic next to forced boundaries (prescribed stage, reach inflow, free outflow, radiation, lateral Neumann faces) (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum initial depth H). → [§4](nonhydrostatic.md#4-where-the-correction-degrades-to-hydrostatic-mask) |
 | f_nh_adaptive | 0 | active set. 1: solve only on the detected cells plus a margin. → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_detector | 1 | detector. 1: dispersion ratio χ (default), 2: absolute form (for comparison). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_chi_on | 0.06 | detection threshold (the level of a 3 % phase-speed difference). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
-| nh_margin | 0 | width of the margin (cells; 0: automatic 2H/Δx). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
+| nh_margin | 0 | width of the margin (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum depth H of the candidate cells, every step). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_amin | 1e-5 | absolute floor of the detector (m/s²). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | nh_arel | 1e-3 | relative floor of the detector (fraction of the domain maximum). → [§5](nonhydrostatic.md#5-active-set-solving-only-where-needed-f_nh_adaptive--1) |
 | f_nh_breaking | 0 | breaking switch. 1: breaking cells and their margin become hydrostatic and dissipate as a bore. Required for breaking waves running up a slope; use with f_hcap_upwind = 2. → [§6](nonhydrostatic.md#6-wave-breaking-f_nh_breaking-nh_break_visc) |
@@ -274,8 +282,8 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 | nh_break_beta | 0.3 | threshold β of detector 1 for cells adjacent to breaking cells |
 | nh_break_fr | 0.6 | Froude threshold of detector 2 |
 | nh_break_slope | 0.3 | surface-slope threshold of detector 3 |
-| nh_break_margin | 0 | hydrostatic margin around breaking cells (cells; 0: automatic 2H/Δx). → [§6](nonhydrostatic.md#6-wave-breaking-f_nh_breaking-nh_break_visc) |
-| nh_break_visc | 0 | breaking eddy-viscosity coefficient δ_b² (0: off; 1.44 corresponds to the literature value). Dissipates through the [diffusion term](diffusion.md). → [§6](nonhydrostatic.md#6-wave-breaking-f_nh_breaking-nh_break_visc) |
+| nh_break_margin | 0 | hydrostatic margin around breaking cells (cells; 0: max(2, ⌈2H/min(Δx,Δy)⌉) from the maximum depth H of the candidate cells, every step). → [§6](nonhydrostatic.md#6-wave-breaking-f_nh_breaking-nh_break_visc) |
+| nh_break_visc | 0 | breaking eddy-viscosity coefficient δ_b² (0: off; 1.44 corresponds to the literature value). Requires f_nh_breaking = 1. Dissipates through the [diffusion term](diffusion.md). → [§6](nonhydrostatic.md#6-wave-breaking-f_nh_breaking-nh_break_visc) |
 | f_nh_slope | 0 | bottom-slope terms (Version 2). 1: for waves over slopes, shelves and abrupt bathymetry; about twice the iterations. → [§7](nonhydrostatic.md#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection) |
 | f_nh_bottom | 0 | moving-bottom acceleration term. 1: for the near field of landslide tsunamis (one-layer approximation of the Kajiura filter); acts on f_bedslide, fn_bedmotion, morphological change and API updates of z. → [§7](nonhydrostatic.md#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection) |
 | f_nh_advection | 0 | advective terms of the vertical acceleration. 1: includes the part of the vertical acceleration carried by the flow (flat-bed form); changes the speed of short waves on a current and of large-amplitude waves. → [§7](nonhydrostatic.md#7-bottom-slope-terms-f_nh_slope-moving-bottom-f_nh_bottom-and-advective-terms-of-the-vertical-acceleration-f_nh_advection) |
@@ -291,6 +299,7 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 | Urban inundation (building clusters) | Defaults + fn_gv/fn_bb ([geographic information](geoinfo.md)); cm/cd/kk at the defaults | Storage loss and drag are expressed on the geographic side |
 | Wide-area / long runs (cost first) | p_adprunge_thresh 2-3, f_friction_fastmath 3-5, f_govequation=1 (local inertia) if needed | Cuts the recomputation rate and the friction cost. f_govequation=1 leaves the limit on the time step unchanged, so the saving is small (4 % in Step 1 of tutorials/wave). It cannot represent supercritical flow, hydraulic jumps and bores, so not for inundation fronts or tsunamis ([primer](shallow_water.md#encflow)) |
 | Accuracy checks, numerical experiments | p_adprunge_thresh 1.1, f_friction_fastmath 0, dt such that Cn_max stays below about 0.5 | High-accuracy side; a few tens of percent more cost. Reducing dt is more reliable than lowering the threshold (the threshold cannot close the gap between dt 0.01 and 0.05; Step 2 of tutorials/wave) |
+| Reproducing flume experiments of flows spreading over a dry bed (dam breaks, levee-breach floods) | f_front_velocity=1 (&list_enc), a smaller dt | At laboratory scale the lag of a front advancing by inertia shows in the results. 1 reduces the lag and its dependence on the grid direction, and the remaining lag shrinks as dt is reduced (in a dam break over a dry bed, from −20 % to −3 % when dt is quartered). Floods and inundations at field scale can keep the default ([front lag §5](front_lag.md#5-using-encflow)) |
 | Bores, hydraulic jumps, tsunami run-up (flows with discontinuities) | default (f_advection_scheme 3) | Momentum-conservative advection: correct bore speed and no oscillations behind the bore ([advection §5](advection.md#5-properties-and-choice)) |
 | Steep mountain streams and sheet flow on hillslopes (velocity and bed shear stress as in uniform flow) | the default (f_opening_dynamic 3) | The upslope ground of a uniform slope is not counted as a wall, so τ_b of steep, shallow flows agrees with uniform flow within 1 ± 0.5 % (T9 of test/rockinc). Nearly the same as 2 in channels with high banks ([passage-width adjustment §5.3](passage_width.md#53-comparison-of-2-and-3)) |
 | Longshore currents along a beach of uniform slope (wave- or wind-driven) | f_opening_dynamic 2 | For a flow along a slope the open diagonal openings carry a friction bias of first order in Δz/h (the longshore current is 5 % weaker at slope 1/80 with Δx = 10 m; test/wfcurrent). The blocking of the upslope openings by 2 cancels it |
@@ -336,8 +345,10 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 
 - Depth and discharge are in the core state save; the ENC edge quantities
   (velocities, fluxes, dynamic re-assignment of openings) are handled
-  automatically by the private file `swflow_enc.dat`. The non-hydrostatic
-  correction cold-starts at restart.
+  automatically by the private file `swflow_enc.dat`. The private state of the
+  non-hydrostatic correction is not saved (the default configuration keeps no
+  state between steps; for the histories that are not saved, see the notes in
+  [Restart](restart.md)).
 
 **How to read and check**
 

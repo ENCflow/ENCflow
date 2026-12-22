@@ -16,8 +16,8 @@ and the equations and sources in the
 
 The largest relative difference from the analytical self-cover solution is 1.7e-15 (tolerance 1e-9; τ_d = 677.2 Pa), and
 8.9e-16 over ±5 mm two-cell bumps as well. Crest rows erode 8 % more than trough rows, so the bumps of the rock surface
-shrink. In the closed box the residual of all solids is 6.4e-14 m³ and the relative difference between the solids of the
-mobile layer and the ledger is 2.0e-9 (the rounding of the nine digits printed for the ledger).
+shrink. In the closed box the residual of all solids is 3.6e-14 m³ and the relative difference between the solids of the
+mobile layer and the ledger is 2.6e-9 (the rounding of the nine digits printed for the ledger).
 
 **Contents**
 
@@ -249,9 +249,9 @@ tolerance (log scale; above 1 fails. The tolerance of DB2-1 is 9.1e-10 m³).
 | DB1-3 multiplier 0 | 0 on 5 rows | 0 |
 | DB1-4 z unchanged | 3.55e-15 m | 1e-12 m |
 | DB3 concentration and velocity gates | Changes of Ri and sd are 0 in both configurations | 0 |
-| DB2-1 all solids | −6.39e-14 m³ | 9.1e-10 m³ |
-| DB2-2 solids of the mobile layer | 0.7467921795 m³ against (1 − λ) × ledger 0.7467921780 m³ (relative 2.0e-9) | 1e-7 |
-| DB2-3 cumulative incision | 3.07e-14 m; ΣRi A / ledger − 1 = 1.99e-9 | 1e-12 m; 1e-7 |
+| DB2-1 all solids | 3.55e-14 m³ | 9.1e-10 m³ |
+| DB2-2 solids of the mobile layer | 0.7468867360 m³ against (1 − λ) × ledger 0.7468867380 m³ (relative 2.6e-9) | 1e-7 |
+| DB2-3 cumulative incision | 1.97e-14 m; ΣRi A / ledger − 1 = −2.62e-9 | 1e-12 m; 1e-7 |
 | DB2-4 activity | Ledger 1.245 m³; largest absolute z − z0 0.475 m | above 1e-3 m³ and 1e-3 m |
 | DB5-0 restart | state.dat and geomorph_rockinc.dat both bit-identical | bit identity |
 | DB5-1 incision carries on | 2.88e-9 (ledgers 1.2034, 3.0457, 0.38155 m³); smallest increment 0 | 1e-7; 0 or more |
@@ -272,10 +272,10 @@ tolerance (log scale; above 1 fails. The tolerance of DB2-1 is 9.1e-10 m³).
 - **Closed box (DB2).** In 20 s the released sediment runs down the slope, and the rock erodes in 240 of the 400 cells
   (derived). The ledger is 1.245 m³ and the largest Ri, 14.5 mm, lies in row 9 (columns 5 and 6), just downstream of the release
   zone (derived). E-D changes the bed by up to 0.47 m. The residual of all solids is at the level of rounding errors, and the
-  relative difference of 2.0e-9 between the solids of the mobile layer and the ledger is at the level of the rounding of the
+  relative difference of 2.6e-9 between the solids of the mobile layer and the ledger is at the level of the rounding of the
   printed ledger (nine digits).
 - **Restart (DB5-0).** The run restarted from the save at 10 s is bit-identical to the straight run, and the ledgers of
-  the two halves (0.963604632 + 0.281049001 m³) add up to the ledger of the straight run, 1.24465363 m³, to the printed digits.
+  the two halves (0.963592583 + 0.281218644 m³) add up to the ledger of the straight run, 1.24481123 m³, to the printed digits.
 - **Alternating runs (DB5).** The ledgers of the stages are 1.203 m³ (flood), 3.046 m³ (debris flow) and 0.382 m³
   (flood), and the largest increments of the cumulative incision are 5.07 cm (row 6), 9.38 cm (row 24) and 2.27 cm (row 6)
   (derived). The save after the debris flow holds 4.651 m³ of solids in the flow; the initialisation of stage 3 deposits

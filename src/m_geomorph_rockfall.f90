@@ -266,13 +266,13 @@ module subroutine init_rockfall(gm, p, g, s, list)
                                  // "the talus angle rf_phi = " // rtoa(phi) // " deg, but avalanching (f_repose) " &
                                  // "keeps slopes with soil at repose_phi = " // rtoa(atan(tr) / deg) // " deg or " &
                                  // "gentler, so rockfall hardly occurs on them (only at steps steeper from the " &
-                                 // "start or cut faster than avalanching relaxes them; see developer.md sec.176.10)")
+                                 // "start or cut faster than avalanching relaxes them; see developer.md sec.197.10)")
     else if (gm%rf%hc >= tr * lc) then
       if (is_root) call par_warn("geomorph: rf_hc = " // rtoa(gm%rf%hc) // " m is not below tan(repose_phi) x " &
                                  // trim(cl) // " = " // rtoa(tr * lc) // " m, the largest drop that avalanching " &
                                  // "(f_repose, repose_phi = " // rtoa(atan(tr) / deg) // " deg) leaves on slopes " &
                                  // "with soil, so rockfall hardly occurs on them (only at steps higher from the " &
-                                 // "start or cut faster than avalanching relaxes them; see developer.md sec.176.10)")
+                                 // "start or cut faster than avalanching relaxes them; see developer.md sec.197.10)")
     end if
   end if
 
@@ -937,6 +937,8 @@ subroutine apply_bedrock(gm, g, s, dts)
         s%z(i,j) = s%z(i,j) + dz
         s%sd(i,j) = max(s%sd(i,j) - hout, 0.0) + hin
         s%ht(i,j) = max(s%ht(i,j) - hout, 0.0) + hin
+        ! 細粒分の帳簿: 岩屑は粗粒として運ぶ(受け手の sf は増やさず、供給側は崩れた後の sd を
+        ! 超える分だけ sf を減らす = その分も粗粒として運ばれる。§177.4)
         if (allocated(s%sf)) s%sf(i,j) = min(s%sf(i,j), s%sd(i,j))
         if (s%gw_active) then
           cap = s%sd(i,j) * g%sy0

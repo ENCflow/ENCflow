@@ -8,7 +8,7 @@
 !   集中(裸岩の浸透能は年浸透率が豪雨と同じになる 0.0057 mm/h)と、塔の岩面の
 !   表面流源、崩落。
 ! 実行: python3 make_terrain.py --steady
-!       ./encflow param_steady.txt > Screen_steady.log
+!       ./encflow param_steady.txt > Screen_steady.log 2>&1
 !       python3 plot_results.py param_steady.txt steady | tee analysis_steady.txt
 !======================================================================
 &list_sysparam

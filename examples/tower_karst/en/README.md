@@ -117,13 +117,13 @@ make run                                    # main case (1 to 2 hours)
 python3 plot_setup.py                       # figs/mechanism.png, setup.png (does not use the results)
 python3 plot_results.py | tee analysis.txt  # figs/maps, sections, towers, hydrograph.png and the tables
 python3 make_terrain.py --steady            # infiltration map ksv_steady.txt for the quasi-steady forcing (section "1 Myr" below)
-./encflow param_steady.txt > Screen_steady.log          # 0.99 Myr with quasi-steady forcing (about 15 minutes)
+./encflow param_steady.txt > Screen_steady.log 2>&1     # 0.99 Myr with quasi-steady forcing (about 15 minutes)
 python3 plot_results.py param_steady.txt steady | tee analysis_steady.txt   # figs/*_steady.png
 python3 make_terrain.py --steady --base     # inputs with the base level: z_base, gwc_bot, gwc_outfall, uplift, sol_base, ksv_base.txt (section "base level" below)
 python3 plot_setup.py                       # with these inputs it also draws figs/setup_base.png (base-level configuration and the four configurations; does not use the results)
-./encflow param_base.txt > Screen_base.log  # 0.99 Myr with a base level (water table) and uplift (about 1 hour on 4 threads)
+./encflow param_base.txt > Screen_base.log 2>&1  # 0.99 Myr with a base level (water table) and uplift (about 1 hour on 4 threads)
 python3 plot_results.py param_base.txt steady | tee analysis_base.txt       # figs/*_base.png
-./encflow param_base_hc50.txt > Screen_base_hc50.log   # sensitivity variant rf_hc = 50 m (shared inputs; about 1 hour)
+./encflow param_base_hc50.txt > Screen_base_hc50.log 2>&1  # sensitivity variant rf_hc = 50 m (shared inputs; about 1 hour)
 python3 plot_results.py param_base_hc50.txt steady | tee analysis_base_hc50.txt   # figs/*_base_hc50.png
 ```
 

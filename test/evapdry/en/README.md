@@ -8,13 +8,17 @@ When `evap_hglim` ($`h_{lim}`$) of [evapotranspiration](../../../docs/en/users_g
 is given, the evapotranspiration taken from groundwater is reduced to the fraction $`h_g/h_{lim}`$ while the subsurface
 storage $`h_g`$ is smaller than $`h_{lim}`$. This check lets one hour of rain soak into a flat closed domain, compares how the
 subsurface storage decreases after the rain with the analytical solution, and confirms that the water balance and the
-water-quality ledger close and that the rain's substance does not stay on the dry surface. The equations are in §3 of the
+water-quality ledger close and that the rain's substance does not stay on the dry surface. It also confirms that, after
+a restart from a saved state without the groundwater computation (`fn_gwflow`), evapotranspiration does not draw from the
+restored subsurface storage. The equations are in §3 of the
 [rainfall and meteorology models explained](../../../docs/en/users_guide/forcing_models.md).
 
 In all 3 configurations the subsurface storage after the rain (from 1.5 h on) matches the analytical solution to at most
 2.6e−13 relative to the 1.5-h value (the last printed digit of the Log), within the tolerance 1e−9. The relative residual of
 the water balance is at most 1.6e−8 and that of the water-quality ledger 0, within the tolerance 1e−6. The rain's substance
-goes into the subsurface together with the water and does not stay on the dry surface.
+goes into the subsurface together with the water and does not stay on the dry surface. In the restart without the
+groundwater computation, a warning appears at start-up, the subsurface storage keeps its value at the restart time, and the
+evapotranspiration is 0.
 
 **Contents**
 
@@ -53,6 +57,7 @@ configurations a and b. (c) Water stress coefficient $`K_s`$. The dots are the s
 | a | `param.txt` | 0.02 m | Linear while $`h_g > h_{lim}`$, then exponential decay with a time constant of 10 hours | 1–5 |
 | b | `param_b.txt` | 0.1 m | Exponential decay with a time constant of 50 hours from the start | 2, 3 |
 | c | `param_c.txt` | None | Linear at the rate $`E`$ until it runs out at 0 | 2, 3 |
+| N1 → N2 | `param_nogw1.txt` → `param_nogw2.txt` | 0.02 m | N1 runs configuration a without water quality to 1.5 h and saves the state. N2 runs from this save to 3 h without `fn_gwflow` | 6 |
 
 ## Theory
 
@@ -118,6 +123,11 @@ M_{\mathrm{rain}}(t) = \sum M(t),
 M_s(t) = 0
 ```
 
+**Restart without the groundwater computation.** The subsurface storage $`h_g`$ is part of the saved state, so it is restored
+even when the restart gives no `fn_gwflow`. Without the groundwater computation $`h_g`$ is not updated and is not counted in
+the water ledger (S_grnd in Log.txt), so evapotranspiration skips the groundwater stage (developer.md §192). With a dry
+surface, evapotranspiration then draws from nowhere.
+
 The total rain is 50.694 mm. It is 0.694 mm more than the 50 mm of 50 mm/h over 60 min because the intensity is evaluated
 every `dt_prupdate` (1 min) at the end time of the updating step and held (developer.md §82.2).
 
@@ -132,6 +142,7 @@ every `dt_prupdate` (1 min) at the end time of the updating step and held (devel
 | $`P_{held}`$ | Cumulative rain fallen at the held intensity | m |
 | $`S_{\mathrm{total}}`$, $`S_{\mathrm{surf}}`$ | Sum of the surface and subsurface storage, surface storage (domain means; Log.txt) | m |
 | $`V_{\mathrm{ev}}`$ | Cumulative evapotranspiration (ev_total_m3 in evap.csv) | m³ |
+| $`V_{\mathrm{ev,gw}}`$ | Cumulative evapotranspiration drawn from groundwater (ev_gw_m3 in evap.csv) | m³ |
 | $`M_{\mathrm{rain}}`$, $`c_{\mathrm{rain}}`$ | Mass put in by the rain (in_rain_g in wq.csv), rain concentration (1 g/m³) | g, g/m³ |
 | $`\sum M`$ | Sum of the present masses at the surface, in the subsurface, in the surface pool, in dams/lakes and in ponds (mass_surface_g, mass_gw_g, mass_pool_g, mass_dam_g, mass_rs_g in wq.csv) | g |
 | $`M_s`$ | Surface mass (mass_surface_g in wq.csv) | g |
@@ -140,8 +151,8 @@ every `dt_prupdate` (1 min) at the end time of the updating step and held (devel
 
 ## Pass criteria
 
-`Run.sh` judges items 1–5 for configuration a and items 2 and 3 for configurations b and c, and stops (exit code 1) if any is
-not met.
+`Run.sh` judges items 1–5 for configuration a, items 2 and 3 for configurations b and c, and item 6 for configurations
+N1 → N2, and stops (exit code 1) if any is not met.
 
 **1. Agreement with the reference** (configuration a; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in
 `result/Log.txt` and `result/evap.csv` are compared with the numbers at the same positions in `reference/`. $`a`$ is the
@@ -190,6 +201,20 @@ Log.txt is 0 in every row.
 \max_{t}\frac{M_s(t)}{M_{\mathrm{rain}}(t)} \le 10^{-6}
 ```
 
+**6. A restart without the groundwater computation does not draw from the subsurface storage** (configuration N2; `Run.sh` and
+`Check_evapdry.py nogw`; developer.md §192). `Run.sh` confirms that the screen shows the line `WARNING: gwflow: the restored
+state holds groundwater storage (max hg = … m) but fn_gwflow is not given; it stays unchanged and is left out of the water
+balance`. `Check_evapdry.py nogw` confirms that the evapotranspiration in evap.csv is 0 at every row, and that every map of
+the subsurface storage (`Hg*.bil`) is byte-identical to `Hg0000.bil` at the restart time $`T_1`$ and holds positive values.
+
+```math
+\max_{t}\,\max\bigl(\lvert V_{\mathrm{ev,gw}}(t)\rvert,\ \lvert V_{\mathrm{ev}}(t)\rvert\bigr) = 0,
+\qquad
+h_g(t) = h_g(T_1)\ \ (\text{every cell, every output time}),
+\qquad
+\max_{\mathrm{cells}} h_g(T_1) > 0
+```
+
 ## Results
 
 ![Results: subsurface storage and the analytical solution, deviation from the analytical solution, relative residuals of the water balance and the ledger, rain mass left on the surface](figs/result.webp)
@@ -209,6 +234,11 @@ the grey band is the tolerance (≤ 1e−6).
 | c | None | 0.047694444444 | 0 | 0 | 2.10e−13 | 50.694 | 0 | — | — |
 
 Item 1: Log.txt and evap.csv of configuration a are byte-identical to the reference.
+
+Item 6: configuration N2 warns at start-up (maximum restored subsurface storage 0.048097 m), the evapotranspiration in
+evap.csv is 0 at every row, and the 3 Hg maps at 1.5 h, 3 h and the end are byte-identical. Drawing the evapotranspiration
+from the subsurface storage would remove 30 m³ (3 mm) outside the ledger in 1.5 h and lower Hg from 0.048097 m to
+0.045097 m at every cell. Item 6 detects this error.
 
 - In all 3 configurations the deviation over the 57 rows is at most 2.6e−13, at most 1.2e−14 m in absolute terms (the last
   printed digit of the Log). There is a margin of more than 3 orders of magnitude to the tolerance 1e−9.
@@ -243,17 +273,20 @@ Item 1: Log.txt and evap.csv of configuration a are byte-identical to the refere
 - The storage during the rain is not judged (the agreement of configuration c with $`P_{held} - Et`$ is not part of the pass
   criteria either).
 - Configurations b and c are not compared with a reference. `Run_MPI.sh` runs only configuration a.
+- Item 6 looks only at the layer-1 storage with a dry surface. That a restart stops when saved files of groundwater models
+  (layer 2, conduit, frozen ground) remain is confirmed by criterion 6 of [test/frost](../../frost/en/README.md) with the
+  frozen-ground file.
 
 ## How to run
 
 ```
 make
-./Run.sh            # serial (3 runs; about 2 seconds of elapsed time)
+./Run.sh            # serial (5 runs; about 2 seconds of elapsed time)
 ./Run_MPI.sh 2      # MPI (configuration a only; N ranks, default 2)
 python3 Fig.py      # draws Figures 1 and 2 into figs/ (English: python3 Fig.py en, into en/figs/)
 ```
 
-Log.txt and evap.csv of configuration a are compared with the reference. `Run.sh` judges pass or fail by items 1–5.
+Log.txt and evap.csv of configuration a are compared with the reference. `Run.sh` judges pass or fail by items 1–6.
 `Run_MPI.sh N` runs only configuration a with N ranks (default 2), compares Log.txt and evap.csv with the serial reference
 under the same conditions (ULP = 0) and judges items 2–5. Fig.py reads the results of `Run.sh` and computes the analytical
 solution and the deviation with the functions of `Check_evapdry.py`.
@@ -262,12 +295,14 @@ The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
 | File | Contents |
 |---|---|
 | `param.txt`, `param_b.txt`, `param_c.txt` | Configurations a, b, c (evap_hglim = 0.02 m, 0.1 m, none) |
-| `Run.sh`, `Run_MPI.sh` | Runs and judgement (items 1–5) |
-| `Check_evapdry.py` | Items 2–5 (`decay`, `evbal`, `ledger`, `surface`) |
+| `param_nogw1.txt`, `param_nogw2.txt` | Configurations N1 and N2 (item 6; N1 saves to `save_nogw/` at 1.5 h and N2 restarts without `fn_gwflow`) |
+| `Run.sh`, `Run_MPI.sh` | Runs and judgement (`Run.sh` items 1–6, `Run_MPI.sh` items 1–5 of configuration a) |
+| `Check_evapdry.py` | Items 2–6 (`decay`, `evbal`, `ledger`, `surface`, `nogw`) |
 | `Fig.py` | Figures 1 and 2 |
 | `reference/` | Reference of Log.txt and evap.csv of configuration a |
 | `result/`, `result_b/`, `result_c/` | Log.txt, evap.csv, wq.csv and the H and C maps (bil) |
-| `Screen.log`, `Screen_b.log`, `Screen_c.log` | Screen records |
+| `result_nogw1/`, `result_nogw2/`, `save_nogw/` | Results of configurations N1 and N2 (N2 includes the Hg maps) and the saved state |
+| `Screen.log`, `Screen_b.log`, `Screen_c.log`, `Screen_nogw1.log`, `Screen_nogw2.log` | Screen records |
 
 ## Related documents
 

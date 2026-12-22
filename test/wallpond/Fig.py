@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/wallpond の図: 河道の堤防・海岸堤防の仮想壁面の向こうの湛水と、壁の手前の河道の水位。
 
-  python3 Fig.py        → figs/setup.webp・figs/setup_shapes.webp(配置)・figs/result.webp(結果)
+  python3 Fig.py        → figs/setup.webp・figs/setup_shapes.webp・figs/setup_nh.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力を作るスクリプト(make_wallpond.py)の形の関数と定数から描く(ファイルは書かない)。結果図は ./Run.sh の
@@ -20,7 +20,7 @@ sys.path.insert(0, HERE)
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
 import make_wallpond as mw  # noqa: E402
-from Check_wallpond import TOL_SAME, TOL_POND, TOL_STEADY, TOL_HN  # noqa: E402
+from Check_wallpond import TOL_SAME, TOL_POND, TOL_STEADY, TOL_HN, NH_PAIRS, is_nh  # noqa: E402
 
 POND = '#d9e9fb'          # 池(堤内地の湛水)
 CHAN_KIND, LEVEE_KIND, LAND_KIND = 1, 2, 5
@@ -298,6 +298,91 @@ def setup_shapes():
     F.save(fig, 'setup_shapes.webp')
 
 
+def setup_nh():
+    """配置 3: 非静水圧補正の短い波の構成 nh(Δx = 1 m の帯と両側の陸。帯は河道か海側マスク)"""
+    fig = F.plt.figure(figsize=(11.0, 6.6))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.0], width_ratios=[1.5, 1.0], hspace=0.62, wspace=0.22)
+    a = fig.add_subplot(gs[0, :])
+    b = fig.add_subplot(gs[1, 0])
+    c = fig.add_subplot(gs[1, 1])
+    dx = mw.NH_DX
+    kind, nx, ny = mw.geom_nh()
+    j0 = 1 + mw.NH_NFP
+    ys0, ys1 = (ny - j0 - mw.NH_NCH) * dx, (ny - j0) * dx       # 帯の南端・北端(m)
+
+    # (a) 平面
+    draw_plan(a, kind, dx, pond=True)
+    a.plot([mw.NH_X0, mw.NH_X0], [ys0, ys1], color=F.TEXT, lw=1.0, ls=(0, (3, 2)), zorder=6)
+    a.plot([mw.NH_X0, mw.NH_X0], [ys1, ys1 + 1.2], color=F.TEXT, lw=0.8, zorder=6)
+    F.label(a, mw.NH_X0 + 0.5, ys1 + 1.2, T('山の中心 x = %.0f m' % mw.NH_X0, 'centre of the hump x = %.0f m' % mw.NH_X0),
+            ha='left', va='center')
+    F.label(a, 30.0, (ys0 + ys1) / 2, T('帯 2 セル: dry・wet は河道(仮想壁面 fn_bank)、sdry・swet は海側マスク(海岸堤防 seawall0)',
+                                        'strip of 2 cells: a channel in dry, wet (virtual walls fn_bank); '
+                                        'sea-side cells in sdry, swet (seawalls seawall0)'),
+            ha='center', va='center')
+    F.label(a, 36.0, ys1 + 2.6, T('陸 5 セル: wet・swet は水深 %.1f m の池、dry・sdry は乾いている' % mw.NH_HP,
+                                  'land of 5 cells: a pond %.1f m deep in wet, swet; dry in dry, sdry' % mw.NH_HP),
+            ha='center', va='center')
+    F.label(a, 30.0, ys0 - 2.5, T('太線: 壁(天端 %.0f m で越流しない)。枠は閉じた壁(境界条件を置かない)。白: 領域の外'
+                                  % mw.NH_CREST,
+                                  'thick lines: walls (crest %.0f m, never overtopped). The frame is closed (no boundary '
+                                  'conditions). White: outside' % mw.NH_CREST),
+            ha='center', va='center')
+    a.set_xlim(0, nx * dx)
+    a.set_ylim(0, ny * dx)
+    a.set_yticks([0, 7, 14])
+    a.set_ylabel('y (m)')
+    a.set_xlabel(T('x (m)  ― Δx = Δy = %.0f m、地盤はどこも 0 m、粗度 %.2f、Δt = %.2f s、%.0f 秒'
+                   % (dx, mw.NH_RN, mw.NH_DT, mw.NH_TT),
+                   'x (m)  ― Δx = Δy = %.0f m, ground 0 m everywhere, n = %.2f, Δt = %.2f s, %.0f s'
+                   % (dx, mw.NH_RN, mw.NH_DT, mw.NH_TT)))
+    a.set_title(T('(a) 非静水圧補正(f_nonhydrostatic = 1)の短い波の構成 nh の平面(北が上)',
+                  '(a) Plan of the short-wave configuration nh with the non-hydrostatic correction '
+                  '(f_nonhydrostatic = 1; north up)'))
+
+    # (b) 帯の初めの水位(縦断)
+    xc = (np.arange(nx) + 0.5) * dx
+    h0 = np.array([mw.nh_depth(x) for x in xc])
+    F.section(b, xc, np.zeros(nx), eta=h0, zmin=-0.3)
+    b.plot([0, nx * dx], [mw.NH_HP, mw.NH_HP], color=F.WATER_LINE, lw=1.0, ls=(0, (4, 2)), zorder=5)
+    F.label(b, 48.0, mw.NH_HP - 0.08, T('池の水位 %.1f m(wet・swet)' % mw.NH_HP, 'pond level %.1f m (wet, swet)' % mw.NH_HP),
+            ha='center', va='top')
+    F.dim(b, (mw.NH_X0 + 4.0, mw.NH_H), (mw.NH_X0 + 4.0, mw.NH_H + mw.NH_A), '', ha='center')
+    F.label(b, mw.NH_X0 + 5.0, mw.NH_H + mw.NH_A / 2, T('山 %.1f m\n(幅 %.0f m のガウス形)' % (mw.NH_A, mw.NH_W),
+                                                       'hump %.1f m\n(Gaussian, width %.0f m)' % (mw.NH_A, mw.NH_W)),
+            ha='left', va='center')
+    F.dim(b, (30.0, 0.0), (30.0, mw.NH_H), T('水深 %.0f m' % mw.NH_H, 'depth %.0f m' % mw.NH_H), offset=(0.0, 0.25))
+    b.set_xlim(0, nx * dx)
+    b.set_ylim(-0.3, 1.6)
+    b.set_xlabel('x (m)')
+    b.set_ylabel(T('高さ (m)', 'elevation (m)'))
+    b.set_title(T('(b) 帯の初めの水位(縦断)。枠の閉じた水路を\n山が 2 つに分かれて往復する',
+                  '(b) Initial level along the strip. The hump splits into two\nwaves that run up and down the closed strip'),
+                fontsize=9)
+
+    # (c) 横断(山の中心。北が左)
+    yc = (np.arange(ny - 2) + 0.5) * dx
+    kc = [kind[j][0] for j in range(1, ny - 1)]
+    eta = np.array([mw.nh_depth(mw.NH_X0) if k_ == CHAN_KIND else mw.NH_HP for k_ in kc])
+    F.section(c, yc, np.zeros(ny - 2), eta=eta, zmin=-0.3)
+    for yw in (mw.NH_NFP * dx, (mw.NH_NFP + mw.NH_NCH) * dx):
+        c.plot([yw, yw], [0.0, 1.85], color=F.WALL, lw=2.4, solid_capstyle='butt', zorder=6)
+    F.label(c, 7.6, 1.7, T('壁(天端 %.0f m は図の上の外)' % mw.NH_CREST, 'walls (crest %.0f m, above the frame)' % mw.NH_CREST),
+            ha='left', va='center')
+    F.note(c, 2.5, mw.NH_HP + 0.06, T('池 %.1f m' % mw.NH_HP, 'pond %.1f m' % mw.NH_HP), ha='center', va='bottom',
+           color=F.TEXT)
+    F.note(c, (mw.NH_NFP + 1.0) * dx, mw.NH_H + mw.NH_A + 0.06, T('帯', 'strip'), ha='center', va='bottom',
+           color=F.TEXT)
+    c.set_xlim(0, (ny - 2) * dx)
+    c.set_ylim(-0.3, 1.9)
+    c.set_xticks([0, 5, 7, 12])
+    c.set_xlabel(T('北端からの距離 (m)', 'distance from the north end (m)'))
+    c.set_ylabel(T('高さ (m)', 'elevation (m)'))
+    c.set_title(T('(c) 横断(x = %.0f m。wet・swet)' % mw.NH_X0, '(c) Cross-section (x = %.0f m; wet, swet)' % mw.NH_X0),
+                fontsize=9)
+    F.save(fig, 'setup_nh.webp')
+
+
 # ---------------------------------------------------------------- 結果図
 def rgrid(name, f):
     return np.loadtxt(os.path.join(HERE, 'result_%s' % name, f), ndmin=2)
@@ -318,7 +403,7 @@ def results():
     names = [c[0] for c in mw.CASES]
     pairs = [('ax2_dry', 'ax2_wet'), ('ax1_dry', 'ax1_wet')] + \
             [('dg1_%s_dry' % o, 'dg1_%s_wet' % o) for o in mw.OPTS] + \
-            [('ax2_sdry', 'ax2_swet'), ('dg1_o4_sdry', 'dg1_o4_swet'), ('ob2_dry', 'ob2_wet')]
+            [('ax2_sdry', 'ax2_swet'), ('dg1_o4_sdry', 'dg1_o4_swet'), ('ob2_dry', 'ob2_wet')] + NH_PAIRS
     same = [(wet, dry, np.max(np.abs(chan_levels(wet) - chan_levels(dry)))) for dry, wet in pairs]
     same += [(o, 'ax2_dry', np.max(np.abs(chan_levels(o) - chan_levels('ax2_dry'))))
              for o in ('ax2_mask', 'ax2_levee', 'ax2_sdry')]
@@ -333,6 +418,8 @@ def results():
         pond.append((n, np.max(np.abs(e3[p] - lev0[p])), np.max(np.abs(e3[p] - e2[p]))))
     steady = []
     for n in names:
+        if is_nh(n):
+            continue
         kind = dgrid(n, 'kind.txt').astype(int)
         c = kind == CHAN_KIND
         steady.append((n, np.max(np.abs(rgrid(n, 'E0003.txt')[c] - rgrid(n, 'E0002.txt')[c]))))
@@ -341,12 +428,14 @@ def results():
 
 def result():
     same, pond, steady = results()
-    fig = F.plt.figure(figsize=(11.0, 8.2))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.0], width_ratios=[1.0, 1.0], hspace=0.42, wspace=0.42)
+    fig = F.plt.figure(figsize=(11.0, 12.0))
+    gs = fig.add_gridspec(3, 2, height_ratios=[1.15, 1.0, 0.75], width_ratios=[1.0, 1.0], hspace=0.46, wspace=0.42)
     a = fig.add_subplot(gs[0, 0])
     b = fig.add_subplot(gs[0, 1])
     c = fig.add_subplot(gs[1, 0])
     d = fig.add_subplot(gs[1, 1])
+    e = fig.add_subplot(gs[2, 0])
+    f = fig.add_subplot(gs[2, 1])
 
     def dots(ax, labels, vals, tol, title, xlabel, series=None):
         y = np.arange(len(labels))[::-1]
@@ -373,16 +462,16 @@ def result():
          T('差 (mm)', 'difference (mm)'))
     a.axhline(2.5, color=F.GRID, lw=0.8)
     F.note(a, TOL_SAME * 1000 * 1.22, 1.0, T('判定 2', 'item 2'), ha='right', va='center', color=F.TEXT)
-    F.note(a, TOL_SAME * 1000 * 1.22, 7.5, T('判定 1', 'item 1'), ha='right', va='center', color=F.TEXT)
+    F.note(a, TOL_SAME * 1000 * 1.22, (len(same) + 2) / 2, T('判定 1', 'item 1'), ha='right', va='center', color=F.TEXT)
 
     # (b) 判定 3: 池の水位
     dots(b, [n for n, v0, v1 in pond], None, TOL_POND,
          T('(b) 判定 3: 池の水位の変化(灰の帯: 許容 %.0f mm)' % (TOL_POND * 1000),
            '(b) Item 3: change of the pond level (grey band: %.0f mm)' % (TOL_POND * 1000)),
          T('池のセルの最大 (mm)', 'largest over the pond cells (mm)'),
-         series=[([v0 for n, v0, v1 in pond], T('初めの水位(地盤 + 1.5 m)との差', 'difference from the initial level '
-                                                '(ground + 1.5 m)'), 'o'),
-                 ([v1 for n, v0, v1 in pond], T('2 → 3 時間の変化', 'change from 2 to 3 hours'), 's')])
+         series=[([v0 for n, v0, v1 in pond], T('初めの水位(地盤 + 池の水深)との差', 'difference from the initial level '
+                                                '(ground + pond depth)'), 'o'),
+                 ([v1 for n, v0, v1 in pond], T('2 → 3 回目の出力の変化', 'change from the 2nd to the 3rd output'), 's')])
     b.legend(loc='lower right', fontsize=7)
 
     # (c) 判定 4: 定常
@@ -420,11 +509,52 @@ def result():
                   'over the yellow 40–60 %)'), fontsize=9)
     F.grid(d)
     d.legend(loc='lower left', fontsize=7, ncol=2)
+
+    # (e)・(f) nh: 帯の水位の縦断と池の水位(非静水圧補正の射影が壁を越えない)
+    kind = dgrid('nh_sdry', 'kind.txt').astype(int)
+    xc = (np.arange(kind.shape[1]) + 0.5) * mw.NH_DX
+    strip = kind == CHAN_KIND
+    rows = np.where(strip.any(axis=1))[0]
+    for k, n in enumerate((1, 2, 3)):
+        for case, ls, lw, col in (('nh_sdry', '-', 1.8, F.SERIES[k]), ('nh_swet', (0, (3, 2)), 0.9, F.THEORY)):
+            ev = rgrid(case, 'E%04d.txt' % n)[rows, :].mean(axis=0)
+            lab = (T('%.0f 秒(sdry: 乾いた陸)' % (n * mw.NH_DT_FILE), '%.0f s (sdry: dry land)' % (n * mw.NH_DT_FILE))
+                   if case == 'nh_sdry' else (T('swet(池)', 'swet (pond)') if n == 3 else None))
+            e.plot(xc, ev, color=col, ls=ls, lw=lw, label=lab)
+    e.axhline(mw.NH_H, color=F.GRID, lw=0.8, zorder=0)
+    e.set_xlim(0, kind.shape[1] * mw.NH_DX)
+    e.set_ylim(0.965, 1.17)   # 上に凡例の場所を空ける
+    e.set_xlabel('x (m)')
+    e.set_ylabel(T('帯の水位 (m)', 'strip level (m)'))
+    e.set_title(T('(e) nh(海岸堤防): 帯の水位(2 行の平均)。破線の池の構成 swet が\n実線の乾いた陸の構成 sdry に重なる',
+                  '(e) nh (seawalls): strip level (mean of the 2 rows). The pond run swet\n(dashed) lies on the dry-land run '
+                  'sdry (solid)'), fontsize=9)
+    F.grid(e)
+    e.legend(loc='upper right', fontsize=7, ncol=2)
+    land = kind == LAND_KIND
+    north = [j for j in range(kind.shape[0]) if land[j].any() and j < rows.min()]
+    F.band(f, (mw.NH_HP - TOL_POND) * 1000, (mw.NH_HP + TOL_POND) * 1000)
+    for k, case in enumerate(('nh_wet', 'nh_swet')):
+        ev = rgrid(case, 'E0003.txt')[north, :].mean(axis=0)
+        lab = {'nh_wet': T('nh_wet(仮想壁面)', 'nh_wet (virtual walls)'),
+               'nh_swet': T('nh_swet(海岸堤防)', 'nh_swet (seawalls)')}[case]
+        f.plot(xc, ev * 1000, color=F.SERIES[k], lw=1.8 if k == 0 else 1.0, ls='-' if k == 0 else (0, (4, 2)), label=lab)
+    f.set_xlim(0, kind.shape[1] * mw.NH_DX)
+    f.set_ylim((mw.NH_HP - 1.5 * TOL_POND) * 1000, (mw.NH_HP + 1.5 * TOL_POND) * 1000)
+    f.set_xlabel('x (m)')
+    f.set_ylabel(T('池の水位 (mm)', 'pond level (mm)'))
+    f.set_title(T('(f) nh: 池の水位(%.0f 秒。北側の陸の 5 行の平均)\n灰の帯: 判定 3 の許容 ±%.0f mm'
+                  % (mw.NH_TT, TOL_POND * 1000),
+                  '(f) nh: pond level (%.0f s; mean of the 5 northern land rows)\ngrey band: tolerance of item 3, ±%.0f mm'
+                  % (mw.NH_TT, TOL_POND * 1000)), fontsize=9)
+    F.grid(f)
+    f.legend(loc='upper right', fontsize=7)
     F.save(fig, 'result.webp')
 
 
 if __name__ == '__main__':
     setup()
     setup_shapes()
+    setup_nh()
     if all(os.path.exists(os.path.join(HERE, 'result_%s' % c[0], 'E0003.txt')) for c in mw.CASES):
         result()

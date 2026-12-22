@@ -99,7 +99,7 @@ def parse_case(name):
     name = re.sub(r"(_qin|_4nb|_ta\d+(?:p\d+)?|_pv|_dg[24]|_bare|_dfz|_dfc)+$", "", name)
     m = re.fullmatch(r"([om])([as])_([lmh])(?:_dx(\d+(?:p\d+)?))?(?:_r(\d+(?:p\d+)?|dtm|in))?", name)
     if not m:
-        sys.exit(f"ケース名 {name} が読めません(例: ma_h, ms_h_dx1p25, oa_h_r45)")
+        sys.exit(f"cannot read the case name {name} (e.g. ma_h, ms_h_dx1p25, oa_h_r45)")
     topo, lay, hyd, sdx, srot = m.groups()
     dx = float(sdx.replace("p", ".")) / 100.0 if sdx else DX_BASE
     rot = None if srot == "dtm" else ("in" if srot == "in" else (float(srot.replace("p", ".")) if srot else 0.0))
@@ -226,7 +226,7 @@ def inlet_trange(dtm, topo):
 def build_grid(topo, lay, dx, rot, kind="strip", bmode="hole"):
     ddir = tag_grid(topo, lay, dx, rot, kind, bmode)
     pv = bmode == "pv"
-    assert kind == "strip" or rot == "in", "区間流入(_qin)は向き rin だけ"
+    assert kind == "strip" or rot == "in", "the section inflow (_qin) is only for the orientation rin"
     os.makedirs(ddir, exist_ok=True)
     dtm = load_dtm(topo)
     houses = load_houses(lay, topo) if bmode != "bare" else {}
@@ -488,7 +488,7 @@ def write_param(name, ddir, dx, hyd, btag=None):
         out.append(line)
     missing = set(rep) - done
     if missing:
-        sys.exit(f"param.txt に {sorted(missing)} の行がありません")
+        sys.exit(f"param.txt has no line for {sorted(missing)}")
     mg = re.search(r"_dg([24])", name)     # 家屋の抗力を既定の 2・4 倍に(&list_sysparam の終わりの / の前に足す)
     if mg:
         f = int(mg.group(1)); k = out.index("/")

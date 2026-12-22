@@ -98,7 +98,7 @@ make                                   # link to ../../bin/encflow and inputs (z
 ./encflow param_rockslide_nh.txt
 ./encflow param_submarine_nh0.txt
 ./encflow param_submarine_nh.txt
-python3 plot_results.py en             # en/figs/*.png (without en: Japanese labels in figs/ and the tables)
+python3 plot_results.py en             # en/figs/*.png (without en: figs/*.png with Japanese labels, and the tables)
 python3 plot_schematic.py en          # explanatory figures en/figs/setup, mechanism, properties, nh_theory.png (no results needed; without en: Japanese labels in figs/)
 ```
 

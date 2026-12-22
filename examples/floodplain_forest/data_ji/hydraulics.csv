@@ -1,0 +1,10 @@
+# source: Ji, U., Ryu, J., Marini, G. and Maio, M. (2026), Dataset associated to Ji et al. Field-scale Analysis of Flow Dynamics and Turbulent Structures in a Compound Channel with Emergent Rigid Floodplain Vegetation, Zenodo, doi:10.5281/zenodo.19063367 (CC BY 4.0)
+# sheet 'Hydraulic characteristics'. x = distance from the upstream boundary section; wl = water level (El. m; A and B interpolated from the adjacent sections by the authors); zmc, zfp = main channel and floodplain bed elevations; hmc, hfp = depths; Dr = hfp/hmc; U0 = Q/area; Umc, Ufp = mean velocities of the main channel and floodplain (A and B only)
+# reach values given on the row of section A: S0 = 0.00151, Sw = 0.00032, Sf = 0.00033, C = 19.443, f = 0.208, n = 0.047
+section,x_m,Q_m3s,area_m2,perimeter_m,R_m,wl_m,zmc_m,zfp_m,hmc_m,hfp_m,Dr,U0_ms,Umc_ms,Ufp_ms,Fr,Re_1e5
+A,40,1.67,5.619,10.359,0.542,99.225,98.179,98.906,1.046,0.319,0.3,0.29721,0.3,0.24,0.12,1.94
+C1,50,,5.714,10.382,0.55,99.219,98.163,98.891,1.056,0.328,0.31,0.29226,,,0.12,1.94
+C2,90,,6.175,10.522,0.587,99.207,98.104,98.831,1.103,0.376,0.34,0.270445,,,0.11,1.92
+B,100,,6.373,10.543,0.604,99.203,98.094,98.794,1.109,0.409,0.37,0.26204,0.33,0.04,0.1,1.91
+C3,110,,6.39,10.587,0.604,99.199,98.074,98.801,1.125,0.398,0.35,0.26135,,,0.1,1.91
+C4,130,,6.624,10.657,0.622,99.193,98.044,98.772,1.149,0.421,0.37,0.25211,,,0.1,1.9

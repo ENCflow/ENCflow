@@ -858,6 +858,14 @@ class MathTest(unittest.TestCase):
         self.assertEqual(errors, ["a.md:3: | in a formula splits the table cell; write \\lvert … \\rvert "
                                   "(\\Vert for a norm) (developer.md §34.2)"])
 
+    def test_formula_in_a_heading(self):
+        src = ("### 3.3 辺の有効重力 $`g_e`$(`correct_ge`)\n本文の $`g_e`$ はよい\n\n"
+               "## コードの `` $`x`$ `` と \\$`x` は数式でない\n\n## θ は文字で書く\n\n```\n## $`x`$\n```\n")
+        errors, _ = self.errors({"a.md": src})
+        self.assertEqual(errors, ["a.md:1: a formula $`…`$ in a heading (GitHub keeps it in the heading's id and "
+                                  "VS Code drops it, so a link to the heading works in only one of them); write the "
+                                  "symbol as a letter (θ) or in words, and the formula in the body (developer.md §34.2)"])
+
     def test_internal_records_are_skipped(self):
         bad = "$x$ と $$y$$\n"
         errors, notes = self.errors({"docs/developer/001.md": bad, "docs/handoff/x.md": bad,
@@ -1770,6 +1778,7 @@ class PagetocTest(unittest.TestCase):
             "docs/users_guide/a.md": PAGE_JA, "docs/en/users_guide/a.md": PAGE_EN,
             "examples/x/README.md": PAGE_JA, "examples/x/en/README.md": PAGE_EN, "examples/x/sub.md": PAGE_JA,
             "test/x/README.md": PAGE_JA, "tutorials/x/en/README.md": PAGE_EN,
+            "examples/g/x/README.md": PAGE_JA, "examples/g/x/en/README.md": PAGE_EN,  # examples/benchmark/<ケース>/ の形
             "docs/users_guide/short.md": "# 短い\n\n## 1. だけ\n\n## 参考文献\n",   # 載せる見出しが 1 つなら目次は要らない
             "docs/users_guide.md": "# 目次\n\n## 第I部\n\n## 第II部\n",          # ユーザーガイドの目次は調べない
             "examples/README.md": "# 例題\n\n## 浅水流\n\n## 土砂\n",            # 一覧のページは調べない
@@ -1781,7 +1790,7 @@ class PagetocTest(unittest.TestCase):
             "docs/developer/001.md": "## 1. a\n\n## 2. b\n",
             "src/notes.md": "# x\n\n## a\n\n## b\n"})                       # 範囲の外
         self.assertEqual(errors, [])
-        self.assertEqual(notes, ["info: 9 page(s) with a table of contents checked (users guide, docs, examples, tests, "
+        self.assertEqual(notes, ["info: 11 page(s) with a table of contents checked (users guide, docs, examples, tests, "
                                  "tutorials)"])
 
     def test_docs_pages(self):
@@ -1803,12 +1812,17 @@ class PagetocTest(unittest.TestCase):
 
     def test_case_pages(self):
         errors, _ = pagetoc_errors({"examples/x/en/README.md": PAGE_JA,            # 英語版の目次は **Contents**
-                                    "test/x/README.md": "# T\n\n導入。\n\n## 構成\n\n## 結果\n"})
-        self.assertEqual(len(errors), 2)
-        self.assertIn("examples/x/en/README.md: no table of contents", errors[0])
-        self.assertIn("write **Contents**, a blank line", errors[0])
-        self.assertIn("test/x/README.md: no table of contents. Before the first ## heading (line 5)", errors[1])
-        self.assertIn("starting with '- [構成](#構成)'", errors[1])
+                                    "test/x/README.md": "# T\n\n導入。\n\n## 構成\n\n## 結果\n",
+                                    # examples/benchmark/<ケース>/ のような深いフォルダーのページも調べる
+                                    "examples/g/y/README.md": "# Y\n\n導入。\n\n## 設定\n\n## 結果\n",
+                                    "test/x/data/README.md": "# データ\n\n## 形式\n"})   # 載せる見出しが 1 つ
+        self.assertEqual(len(errors), 3)
+        self.assertIn("examples/g/y/README.md: no table of contents. Before the first ## heading (line 5)", errors[0])
+        self.assertIn("starting with '- [設定](#設定)'", errors[0])
+        self.assertIn("examples/x/en/README.md: no table of contents", errors[1])
+        self.assertIn("write **Contents**, a blank line", errors[1])
+        self.assertIn("test/x/README.md: no table of contents. Before the first ## heading (line 5)", errors[2])
+        self.assertIn("starting with '- [構成](#構成)'", errors[2])
 
     def test_slug_and_lines(self):
         self.assertEqual(check.github_slug("1. 基礎式: 鋭利界面と Ghyben–Herzberg の関係"),
@@ -1889,6 +1903,385 @@ class AnchorsTest(unittest.TestCase):
         self.assertEqual(errors[2], "docs/en/x.md:5: the link ../../../x.md#a points to a file that does not exist")
         self.assertTrue(errors[3].startswith("docs/en/x.md:5: #nothing-like-it names no heading or <a id> in "
                                              "docs/en/x.md. Change"))
+
+
+TABLES_CLEAN = """\
+# 表
+
+| 名前 | 値 | 説明 |
+|:---|---:|:---:|
+| a | 1 | 絶対値 \\|r\\| と、コード `p\\|q` |
+| b | | 空のセル |
+
+- 箇条の中の表:
+
+  | x | y |
+  |---|---|
+  | 1 | 2 |
+
+> | 引用の中 | 表 |
+> |---|---|
+> | 1 | 2 |
+
+```
+| コードブロックの中は | 読まない |
+|---|
+| 1 | 2 | 3 |
+```
+
+先頭と末尾の | のない表:
+
+x | y
+--|--
+1 | 2
+
+区切りの行だけ(表でない)
+---
+"""
+
+
+class TablesTest(unittest.TestCase):
+    def test_clean(self):
+        errors, notes = check.check_tables(emphasis_repo({"a.md": TABLES_CLEAN, "docs/en/b.md": "text\n"}))
+        self.assertEqual(errors, [])
+        self.assertEqual(notes, ["info: 4 table(s) in 2 Markdown file(s) checked"])
+
+    def test_table_cells(self):
+        self.assertEqual(check.table_cells("| a \\| b | `c|d` |"), ["a \\| b", "`c", "d`"])
+        self.assertEqual(check.table_cells("a | b"), ["a", "b"])
+        self.assertEqual(check.table_cells("| a | b \\|"), ["a", "b \\|"])
+        self.assertEqual(check.table_cells("  > | a | |"), ["a", ""])
+
+    def test_stray_pipe_in_a_row(self):
+        src = "| a | b |\n|---|---|\n| |r| の上限 | 1 |\n| `p|q` | 2 |\n| $`|v|`$ | 3 |\n"
+        errors, _ = check.check_tables(emphasis_repo({"a.md": src}))
+        self.assertEqual([e.split(": the")[0] for e in errors], ["a.md:3", "a.md:4", "a.md:5"])
+        self.assertTrue(errors[0].startswith("a.md:3: the table row has 4 cells but the delimiter row has 2; the cells "
+                                             "beyond it are not shown. A | not preceded by \\ splits a cell"))
+        self.assertTrue(errors[0].endswith("write \\| (\\lvert … \\rvert in a formula) or reword (developer.md §178)"))
+
+    def test_header_row(self):
+        src = "| ラン | max|ΔS|·A |\n|---|---|\n| 1 | 2 |\n"
+        errors, _ = check.check_tables(emphasis_repo({"a.md": src}))
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("a.md:1: the header row of the table has 4 cells but the delimiter row "
+                                             "under it has 2, so the table is not rendered."))
+
+    def test_missing_cell(self):
+        errors, _ = check.check_tables(emphasis_repo({"a.md": "| a | b | c |\n|---|---|---|\n| 1 | 2 |\n"}))
+        self.assertEqual(errors, ["a.md:3: the table row has 2 cells but the delimiter row has 3; write every cell "
+                                  "(an empty one as | |) (developer.md §178)"])
+
+    def test_internal_records_and_nested_tables_are_checked(self):
+        bad_row = "| a | b |\n|---|---|\n| 1 | 2 | 3 |\n"
+        errors, _ = check.check_tables(emphasis_repo({
+            "docs/developer/001.md": bad_row, "docs/foo_plan.md": bad_row,
+            "c.md": "- 項目\n\n  | a | b |\n  |---|---|\n  | 1 | 2 | 3 |\n"}))
+        self.assertEqual([e.split(": the")[0] for e in errors], ["c.md:5", "docs/developer/001.md:3",
+                                                                  "docs/foo_plan.md:3"])
+
+    def test_blank_line_after_a_table(self):
+        src = ("| a | b |\n|---|---|\n| 1 | 2 |\n続けた文は表の行になる\n\n"          # 1-4: 文が続く
+               "| c | d |\n|---|---|\n| 3 | 4 |\n- 箇条でも空行を置く\n\n"            # 6-9
+               "> | e | f |\n> |---|---|\n> | 5 | 6 |\n>\n> 引用の中は > だけの行でよい\n\n"
+               "| g | h |\n|---|---|\n| 7 | 8 |\n```\nコード\n```\n\n"               # 17-20: フェンスが続く
+               "| i | j |\n|---|---|\n| 9 | 0 |")                                     # ファイルの終わりで終わる
+        count, issues = check.table_issues(src)
+        self.assertEqual(count, 5)
+        self.assertEqual(issues, [(4, 0, 2, "after"), (9, 0, 2, "after"), (20, 0, 2, "after")])
+        errors, _ = check.check_tables(emphasis_repo({"a.md": src}))
+        self.assertEqual(errors[0], "a.md:4: no blank line between the table and this line; GitHub takes a text line "
+                                    "here into the table as a row. Put a blank line after every table "
+                                    "(developer.md §178)")
+
+    def test_a_continued_line_with_pipes_is_read_as_a_row(self):
+        # 空行なしで続けた | を含む行は、GFM と同じく表の行として数える
+        count, issues = check.table_issues("| a | b |\n|---|---|\n| 1 | 2 |\n続けた文 | x | y | z\n")
+        self.assertEqual((count, issues), (1, [(4, 4, 2, "row")]))
+
+
+
+ASCII_SOURCE = """\
+module m_a
+  ! 日本語のコメントはよい
+  implicit none
+contains
+  subroutine s(x)
+    real :: x
+    character(len=64) :: msg
+    msg = 'don''t ! not a comment'          ! 文字定数の後のコメント(日本語)
+    msg = "a ""quoted"" word"               ! 引用符の二重書き
+    call par_warn("ok: a long message that continues &
+                  &on the next line")      ! 文字定数の継続
+    !$omp parallel do default(none) shared(x)  ! 指示の後のコメント
+    !$omp end parallel do
+  end subroutine
+end module
+"""
+
+
+def ascii_repo(sources=None):
+    root = Path(tempfile.mkdtemp())
+    for name, body in {"src/m_a.f90": ASCII_SOURCE, **(sources or {})}.items():
+        write(root, name, body)
+    return root
+
+
+class FootnotesTest(unittest.TestCase):
+    def test_clean(self):
+        src = ("語[^a] (空白を置いた括弧)と、括弧書きの後ろ(ここ)[^b]、続けた脚注[^a][^b]。\n\n"
+               "[^a]: 定義の (括弧) はよい\n[^b]: 定義\n")
+        errors, notes = check.check_footnotes(emphasis_repo({"a.md": src, "docs/en/b.md": "text[^x] (y)\n"}))
+        self.assertEqual(errors, [])
+        self.assertEqual(notes, ["info: 2 Markdown file(s) checked"])
+
+    def test_footnote_followed_by_parenthesis(self):
+        src = "前の行\n\n漸近値 $`2a`$[^g74](完全非線形理論[^el06]では $`2.01a`$)を越える\n"
+        errors, _ = check.check_footnotes(emphasis_repo({"docs/developer/001.md": src}))
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("docs/developer/001.md:3: the footnote [^g74] is followed by '(' "
+                                             "with no space;"))
+        self.assertTrue(errors[0].endswith("(developer.md §34.2, §34.22)"))
+
+    def test_code_comments_escapes_and_line_breaks_are_skipped(self):
+        src = ("`[^a](x)` はコードスパン\n\n```\n[^a](x)\n```\n\n<!-- [^a](x) -->\n\n\\[^a](x) は脚注でない\n\n"
+               "全角の括弧[^a]（x)はリンクにならない\n\n脚注の後で改行[^a]\n(次の行の括弧)\n")
+        self.assertEqual(check.footnote_paren_issues(src), [])
+
+    def test_positions(self):
+        src = "a\n\nb[^k1](x) と c[^k2][^k3](y z)\n"
+        issues = check.footnote_paren_issues(src)
+        self.assertEqual([ref for _, ref in issues], ["[^k1]", "[^k3]"])
+        self.assertEqual([src[p:p + len(r)] for p, r in issues], ["[^k1]", "[^k3]"])
+
+
+class AsciiTest(unittest.TestCase):
+    def found(self, source):
+        return check.fortran_nonascii(source)
+
+    def test_clean(self):
+        errors, notes = check.check_ascii(ascii_repo())
+        self.assertEqual(errors, [])
+        self.assertEqual(notes, ["info: 1 Fortran source file(s) checked"])
+        self.assertEqual(self.found(ASCII_SOURCE), [])
+
+    def test_real_repository_is_clean(self):
+        errors, _ = check.check_ascii(Path(__file__).resolve().parents[2])
+        self.assertEqual(errors, [])
+
+    def test_character_constant(self):
+        errors, _ = check.check_ascii(ascii_repo({"src/m_a.f90": 'call par_stop("x: 値が負です")\n'}))
+        self.assertEqual(errors, ["src/m_a.f90:1: non-ASCII character '値' (U+5024) in a character constant; run-time "
+                                  "messages and other strings are ASCII only, and only comments may be written in "
+                                  "Japanese (developer.md §4.1)"])
+        # 1 行に 1 つ。記号(§・—)も数える
+        self.assertEqual(self.found("msg = '§1' // '—'\n"), [(1, "§", True)])
+
+    def test_bang_and_doubled_quotes(self):
+        # 文字定数の中の ! はコメントの始まりでない
+        self.assertEqual(self.found("msg = 'a ! 日本'\n"), [(1, "日", True)])
+        self.assertEqual(self.found("msg = 'a ! b' ! 日本\n"), [])
+        # '' と "" は引用符そのもの(文字定数は閉じない)
+        self.assertEqual(self.found("msg = 'it''s 日本'\n"), [(1, "日", True)])
+        self.assertEqual(self.found('msg = "say ""hi"" 日本"\n'), [(1, "日", True)])
+        self.assertEqual(self.found("msg = 'it''s' ! 日本\n"), [])
+        # もう一方の引用符は文字
+        self.assertEqual(self.found("msg = \"don't\" ! 日本\n"), [])
+
+    def test_continued_constant(self):
+        src = 'call f("abc &\n   &日本")\n'
+        self.assertEqual(self.found(src), [(2, "日", True)])
+        # 継続の間のコメント行は読まない。行頭の & がなければ行頭から続く
+        self.assertEqual(self.found('call f("abc &\n! コメント\n\n   &def")  ! 日本\n'), [])
+        self.assertEqual(self.found('call f("abc &\n日本")\n'), [(2, "日", True)])
+        # 文字定数の外で続けた行は、ふつうの文として読む
+        self.assertEqual(self.found("call f(a, &   ! 日本\n       & b)  ! 日本\n"), [])
+        # 行末で閉じない文字定数(継続の & がない)はその行で終える
+        self.assertEqual(self.found('x = "abc\n! 日本\n'), [])
+
+    def test_outside_constants(self):
+        errors, _ = check.check_ascii(ascii_repo({"src/m_a.f90": "x = 1 \uff0b 2\n"}))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("src/m_a.f90:1: non-ASCII character '\uff0b' (U+FF0B) outside comments and character constants",
+                      errors[0])
+        # !$ の行(条件付きコンパイル)は文として読み、OpenMP の指示の後のコメントは読まない
+        self.assertEqual(self.found('!$ print *, "日本"\n'), [(1, "日", True)])
+        self.assertEqual(self.found("!$omp parallel ! 日本\n"), [])
+        self.assertEqual(self.found("!!$ print *, '日本'\n"), [])
+
+    def test_all_directories_and_errors(self):
+        errors, notes = check.check_ascii(ascii_repo({"utils/x/tool.f90": "print *, 'ツール'\n",
+                                                      "test/c/prog.F90": "print *, 'テスト'\n"}))
+        self.assertEqual([e.split(": non")[0] for e in errors], ["test/c/prog.F90:1", "utils/x/tool.f90:1"])
+        self.assertEqual(notes, ["info: 3 Fortran source file(s) checked"])
+        root = ascii_repo()
+        (root / "src/m_b.f90").write_bytes("! 日本語\n".encode("shift_jis"))
+        self.assertEqual(check.check_ascii(root)[0], ["src/m_b.f90: not UTF-8 text"])
+        self.assertEqual(check.check_ascii(Path(tempfile.mkdtemp()))[0], ["no Fortran source (*.f90) found"])
+
+
+def console_repo(files):
+    root = Path(tempfile.mkdtemp())
+    for name, body in files.items():
+        write(root, name, body)
+    return root
+
+
+class ConsoleTest(unittest.TestCase):
+    def py(self, source):
+        return [(line, ch) for line, ch, _ in check.py_console_texts(source)]
+
+    def sh(self, source):
+        return [(line, ch) for line, ch, _ in check.sh_console_texts(source)]
+
+    def test_real_repository_is_clean(self):
+        errors, _ = check.check_console(Path(__file__).resolve().parents[2])
+        self.assertEqual(errors, [])
+
+    def test_report(self):
+        root = console_repo({"test/c/Check.py": '"""検定(docstring は日本語でよい)"""\nprint("判定: OK")  # 日本語のコメント\n',
+                             "test/c/Run.sh": '#!/bin/bash\n# 日本語のコメント\necho "計算を始めます"\n',
+                             "test/c/Fig.py": "print('ok')\n"})
+        errors, notes = check.check_console(root)
+        self.assertEqual(errors, [
+            "test/c/Check.py:2: Japanese character '判' (U+5224) in text that reaches the console via print (line 2); "
+            "script output is English only (comments, and docstrings that are not printed, may be Japanese), and a "
+            "print or command whose stdout the caller writes to a file is marked '# stdout=file' (developer.md §4.7)",
+            "test/c/Run.sh:3: Japanese character '計' (U+8A08) in text that reaches the console via shell; script "
+            "output is English only (comments, and docstrings that are not printed, may be Japanese), and a print or "
+            "command whose stdout the caller writes to a file is marked '# stdout=file' (developer.md §4.7)"])
+        self.assertEqual(notes, ["info: 3 script(s) checked"])
+
+    def test_unreadable(self):
+        root = console_repo({"a.py": "print('ok'\n", "b.py": "print('ok')\n"})
+        (root / "c.sh").write_bytes("echo 日本\n".encode("shift_jis"))
+        errors, _ = check.check_console(root)
+        self.assertEqual([e.split(" (")[0] for e in errors], ["a.py:1: does not parse as Python 3", "c.sh: not UTF-8 text"])
+
+    def test_japanese_only(self):
+        # 記号(°・Δ・³・±・×・—・→)はよい。仮名・漢字・CJK の句読点・全角形は日本語
+        self.assertEqual(self.py("print('dh = 1 m³ ± 0.1 °C × 2 — Δ → ①')\n"), [])
+        self.assertEqual(self.py("print('(note)')\nprint('\\uff08note\\uff09')\nprint('a\\u3001b')\n"),
+                         [(2, "\uff08"), (3, "\u3001")])
+
+    def test_display_calls(self):
+        src = ("import sys, argparse, warnings\n"
+               "print('表示')\n"
+               "sys.stderr.write('表示')\n"
+               "sys.exit('終了')\n"
+               "warnings.warn('警告')\n"
+               "raise ValueError('誤り')\n"
+               "assert x, '誤り'\n"
+               "ap = argparse.ArgumentParser(description='説明')\n"
+               "ap.add_argument('--x', help='説明')\n"
+               "ap.error('誤り')\n"
+               "input('入力')\n")
+        self.assertEqual([line for line, _ in self.py(src)], list(range(2, 12)))
+
+    def test_not_console(self):
+        src = ('"""モジュールの説明"""\n'
+               "import argparse\n"
+               "ap = argparse.ArgumentParser(description=USAGE)     # 表示しない docstring は読まない\n"
+               "def f():\n"
+               '    """関数の説明"""\n'
+               "    return 1\n"
+               "ax.set_title('水深')                  # 図の文字\n"
+               "with open('a.txt', 'w') as fp:\n"
+               "    print('ファイルの中身', file=fp)    # ファイルに書く\n"
+               "    fp.write('ファイル')\n"
+               "if name == '水深':                    # 比較の中\n"
+               "    print(d['水深'])                   # 添字の中\n"
+               "print(x)  # 日本語のコメント\n")
+        self.assertEqual(self.py(src), [])
+        self.assertEqual(self.py("import sys\nprint('表示', file=sys.stderr)\n"), [(2, "表")])
+
+    def test_docstring_as_usage(self):
+        # 使い方の表示に使う docstring(__doc__)は表示として読む。報告は docstring の行
+        for use in ("print(__doc__)", "raise SystemExit(__doc__)", "sys.exit(__doc__)",
+                    "argparse.ArgumentParser(description=__doc__)",
+                    "argparse.ArgumentParser(description=__doc__.splitlines()[0])",
+                    "argparse.ArgumentParser(description=__doc__.split('\\n')[0])",
+                    "u = __doc__.strip()\nprint(u)"):
+            with self.subTest(use=use):
+                src = '#!/usr/bin/env python3\n"""使い方"""\nimport argparse, sys\n' + use + "\n"
+                self.assertEqual(self.py(src), [(2, "使")])
+        self.assertEqual(self.py('"""usage"""\nprint(__doc__)\n'), [])
+        self.assertEqual(self.py("print(__doc__)\n"), [])                    # docstring がない
+        self.assertEqual(self.py('x = 1\n"""文"""\nprint(__doc__)\n'), [])  # 先頭でない文字列は docstring でない
+
+    def test_stdout_file_marker(self):
+        src = ("print('param = 1  ! 説明')  # stdout=file\n"
+               "print('パラメータを書いた')\n"
+               "sys.stdout.write('データ')  # stdout=file 呼び出し側が param.txt に書く\n")
+        self.assertEqual(self.py(src), [(2, "パ")])
+
+    def test_follow_names_and_calls(self):
+        src = ("msg = '結果'\n"                                  # 1 変数
+               "print(msg)\n"
+               "def show(label, x):\n"                             # 3 引数: 呼び出し側の定数
+               "    print(label, x)\n"
+               "show('水深', 1)\n"
+               "show(label='流量', x=2)\n"
+               "def name():\n"
+               "    return '名前'\n"                               # 8 戻り値
+               "print(name())\n"
+               "lines = []\n"
+               "lines.append('行')\n"                              # 11 リストの要素
+               "print('\\n'.join(lines))\n"
+               "for k, v in {'キー': '値'}.items():\n"             # 13 for の変数
+               "    print(v)\n"
+               "print('{} 個'.format(3))\n")                       # 15 書式
+        self.assertEqual([line for line, _ in self.py(src)], [1, 5, 6, 8, 11, 13, 15])
+
+    def test_paths(self):
+        # 添字の道筋: 組の 2 番目(英語)だけを表示するなら、1 番目(日本語。図に使う)は読まない
+        src = ("NAMES = {'h': ('水深', 'depth'), 'q': ('流量', 'discharge')}\n"
+               "for k in NAMES:\n"
+               "    print(NAMES[k][1])\n")
+        self.assertEqual(self.py(src), [])
+        self.assertEqual(self.py(src.replace("[1]", "[0]")), [(1, "水")])
+        self.assertEqual(self.py("pairs = [('水深', 'depth')]\nfor ja, en in pairs:\n    print(en)\n"), [])
+        self.assertEqual(self.py("pairs = [('水深', 'depth')]\nfor ja, en in pairs:\n    print(ja)\n"), [(1, "水")])
+        # 名前だけの呼び出しは関数に、属性の呼び出しはメソッドに結びつける
+        src = ("def write(s):\n    print(s)\nopen('a', 'w').write('ファイル')\nwrite('表示')\n")
+        self.assertEqual(self.py(src), [(4, "表")])
+
+    def test_shell(self):
+        src = ("#!/bin/bash\n"
+               "# 日本語のコメント\n"
+               'echo "計算を始めます"\n'                            # 3
+               'echo "ファイルへ" > log.txt\n'
+               'echo "追記" >> "$log"\n'
+               'echo "標準エラー" >&2\n'                            # 6
+               'echo "捨てない" 2>/dev/null\n'                      # 7
+               'echo "分岐" | tee log.txt\n'                        # 8
+               'echo "加工" | sed "s/a/b/" > out.txt\n'
+               "sed -i 's/a/日本/' param.txt\n"
+               '[ -f a ] || { echo "ない"; exit 1; }\n'             # 11
+               'echo "a#b 日本"  # 引用符の中の # はコメントでない\n'  # 12
+               "printf '日本\\n'  # stdout=file\n"
+               "case $x in\n"
+               "  a) sed -i 's/x/日本/' p.txt ;;\n"
+               "esac\n"
+               "run \\\n"
+               '  "続けた行"\n')                                   # 18
+        self.assertEqual([line for line, _ in self.sh(src)], [3, 6, 7, 8, 11, 12, 18])
+
+    def test_heredocs(self):
+        src = ("cat <<EOF\n"
+               "表示\n"                                             # 2
+               "EOF\n"
+               "cat > param.txt <<EOF\n"
+               "ファイル\n"
+               "EOF\n"
+               "python3 - \"$d\" <<'EOF'\n"
+               "# コメント\n"
+               "print('結果')\n"                                    # 9
+               "open('a', 'w').write('ファイル')\n"
+               "EOF\n")
+        found = check.sh_console_texts(src)
+        self.assertEqual([(line, ch) for line, ch, _ in found], [(2, "表"), (9, "結")])
+        self.assertEqual(found[1][2], "print (line 9) in a Python heredoc")
 
 
 if __name__ == "__main__":

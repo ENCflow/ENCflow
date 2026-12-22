@@ -7,7 +7,9 @@ This is the reference for looking up how to configure and run ENCflow.
 **If you are new to ENCflow, run it once through the [tutorial](tutorial.md) first, and then come back here.**
 The tutorial's "Learning path" says what to read in which order.
 
-You do not need to read everything. The chapters of the fields you are interested in are enough.
+You do not need to read everything. The chapters of the fields you are interested in are enough. How to read this
+guide on your own computer, with its tables, figures and equations, is in
+[Reading the documents on your own computer](reading.md).
 
 This guide has three kinds of pages.
 
@@ -53,7 +55,7 @@ related checks and examples.
 - [Interoperability (BMI)](../../bmi/README.en.md) — advancing the run from Python or other models and exchanging state and inputs with it (BMI 2.0; built separately)
 
 **Part III: Feature reference**
-- [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) — choice of grid and governing equations, numerical constants, adaptive Runge-Kutta, fluxes and stabilization, advection and diffusion terms, non-hydrostatic correction <details><summary>Explanations (12)</summary>
+- [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) — choice of grid and governing equations, numerical constants, adaptive Runge-Kutta, fluxes and stabilization, advection and diffusion terms, non-hydrostatic correction <details><summary>Explanations (13)</summary>
   - [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md) — terms of the shallow water equations, sub- and supercritical flow, uses of the dynamic, diffusion and kinematic waves, why the dynamic wave is the default, limits of the hydrostatic approximation (primer)
   - [Eight and four neighbours](users_guide/connectivity.md) — the 4- and 8-neighbourhood, the spurious depressions that a 4-neighbour computation makes in oblique valleys and their cause, exchange with cells that touch at a corner and its limits (primer)
   - [ENC grid and time integration](users_guide/encgrid.md) — passage widths of the eight-direction grid, continuity, cell-velocity reconstruction, pressure/friction/drag terms, adaptive Runge-Kutta, time centering, Courant number
@@ -63,11 +65,14 @@ related checks and examples.
   - [Advection schemes](users_guide/advection.md) — the default computation in brief, the momentum control volume of the conservative form, stencils and the limiter, choosing a scheme, scalar transport
   - [One-cell-wide channels and the upwind donors of the advection term](users_guide/advection_donor.md) — physical and artificial braking, jumps at the wet/dry switch, the rule that treats thin donors as neutral, the difference in the Chichibu catchment
   - [The cap on the edge depth toward higher ground](users_guide/dry_head_cap.md) — why the edge depth toward higher ground is capped by the energy head, how the options differ, the velocity head of the entering flow and its upper limit, limits
+  - [The lag of a flood front advancing over dry ground](users_guide/front_lag.md) — the theory of the front, how computed fronts deviate, the flows in which the deviation shows and the friction length, the relation to the diffusion wave, the lag in ENCflow, usage and examples
   - [Numerical diffusion by diagonal-edge fluxes](users_guide/diagonal_diffusion.md) — how much crosswind numerical diffusion the diagonal links cause, effects and countermeasures for scalar transport and momentum, choices by case (intermediate to advanced)
   - [Non-hydrostatic correction](users_guide/nonhydrostatic.md) — frequency dispersion, equations of the one-layer model, projection algorithm, active set, breaking, moving bottom, the models it drew on
   - [Diffusion term](users_guide/diffusion.md) — eddy-viscosity models (constant, zero-equation), nine-point Laplacian, stability condition, shared use with the breaking eddy viscosity
   </details>
-- [Geographic information](users_guide/geoinfo.md) (&list_geoinfo) — grid, terrain, roughness, masks, drag of building clusters, ponds, soil layer, seawalls
+- [Geographic information](users_guide/geoinfo.md) (&list_geoinfo) — grid, terrain, roughness, masks, drag of buildings and forests, ponds, soil layer, seawalls <details><summary>Explanations (1)</summary>
+  - [Choosing the drag of trees and forests](users_guide/vegetation.md) — C_D·a from stand data, layer heights, choosing C_D, conversion from permeability K, submergence, porosity, forest-floor roughness, typical values
+  </details>
 - [Initial conditions](users_guide/initial.md) (&list_initial) — depth, water level, depression filling, using a warmed-up field
 - [Boundary conditions](users_guide/boundary.md) (&list_bound_edge/source/stage/inflow) — edge boundaries, sources, prescribed stages, reach inflow
 - [Tide and sea surface](users_guide/tide.md) (&list_tide) — how the tide level is given, inundation by storm surge and rising tide, drainage at low tide
@@ -86,8 +91,8 @@ related checks and examples.
 - [Groundwater](users_guide/gwflow.md) (&list_gwflow plus model-specific settings) — infiltration, lateral flow, weathered bedrock layer, conduit continuum layer (sewer networks, fractured bedrock), pumping, frozen ground, streambed exchange <details><summary>Explanations (1)</summary>
   - [Groundwater models](users_guide/gwflow_models.md) — bucket, Green-Ampt, Boussinesq lateral flow, weathered bedrock layer, conduit continuum layer, pumping, frozen ground, streambed exchange
   </details>
-- [Fresh and salt water layers](users_guide/salt.md) (&list_salt) — salt wedges, seawater intrusion, freshwater lenses and cutoff walls with a sharp interface <details><summary>Explanations (1)</summary>
-  - [Fresh and salt water models](users_guide/salt_models.md) — the sharp interface (Ghyben–Herzberg), the surface salt layer and its gravity current, subsurface salt and its buoyancy, the sea boundary, surface–subsurface exchange
+- [Fresh and salt water layers](users_guide/salt.md) (&list_salt) — salt wedges, seawater intrusion, freshwater lenses, tidal propagation and cutoff walls with a sharp interface <details><summary>Explanations (1)</summary>
+  - [Fresh and salt water models](users_guide/salt_models.md) — the sharp interface (Ghyben–Herzberg), tidal response, the surface salt layer and its gravity current, subsurface salt and its buoyancy, the sea boundary, surface–subsurface exchange
   </details>
 - [Sediment and landform change](users_guide/geomorph.md) (&list_geomorph) — creep, bedload and meandering, suspended load, hillslope erosion, debris flow, rockfall, moving bed layer, longshore drift, weathering, uplift, bedrock incision, dissolution <details><summary>Explanations (3)</summary>
   - [Sediment transport, hillslope and long-term processes](users_guide/sediment.md) — creep, bedload and mixed grain sizes, longshore transport, suspended sediment, hillslope erosion, dry-slope erosion, rockfall and talus, weathering and uplift, dissolution, bedrock incision, MORFAC
@@ -116,7 +121,7 @@ related checks and examples.
 - [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
-- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 894 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 906 parameter names to their chapters
 
 ---
 
@@ -182,6 +187,7 @@ The additional features below stay disabled unless you specify their `fn_XXX` en
 | [Wave-driven longshore transport](users_guide/geomorph.md#wave-driven-longshore-transport-fn_wave) | `fn_wave` | &list_wave (needs f_fluvial=1 in fn_geomorph) |
 | [Internal hydraulic structures](users_guide/structure.md) | `fn_structure` | &list_struct_pump / culvert / diversion / dam |
 | [Ponds](users_guide/geoinfo.md#ponds) | `fn_rscap` in the geographic information | &list_geoinfo |
+| [Drag of trees and forests](users_guide/geoinfo.md#drag-of-trees-and-forests) | `fn_vegdrag1` in the geographic information | &list_geoinfo |
 | [Channels](users_guide/channel.md) | `fn_channel` | &list_channel (+ breach) |
 | [Precipitation](users_guide/forcing.md#precipitation-list_precip) | `fn_precip` | &list_precip |
 | [Rainfall interception](users_guide/forcing.md#rainfall-interception-list_intercept) | `fn_intercept` | &list_intercept (+ model-specific) |

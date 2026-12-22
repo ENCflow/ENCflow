@@ -50,7 +50,7 @@ module m_gwflow
   use m_gwflow_frost, only : t_frost, gwflow_frost_init, gwflow_frost_calc, gwflow_frost_dispose
   use m_gwflow_bed, only : t_gwbed, gwflow_bed_init, gwflow_bed_dispose
   use m_meteo, only : t_meteo
-  use m_parallel, only : par_info, par_stop, par_allreduce_max, dcp
+  use m_parallel, only : par_info, par_warn, par_stop, par_allreduce_max, dcp, is_root
   use m_util, only : itoa, rtoa
   implicit none
   private
@@ -155,7 +155,8 @@ end function
 
 !----------------------------------------------------------------------
 ! 地下水モジュールを初期化する
-!   fn_gwflow 未指定 or f_gwvertical=0 なら何もしない(enabled = .false.)
+!   fn_gwflow 未指定、またはモデルがすべて無効なら計算しない(enabled = .false.)。
+!   保存状態から再開するときは、その前に設定齟齬を検査する(§192.2)
 !   g は m_geoinfo_require_sd(土層厚の遅延確保)のため inout
 !----------------------------------------------------------------------
 subroutine m_gwflow_init(gw, p, g, s)
@@ -168,7 +169,18 @@ subroutine m_gwflow_init(gw, p, g, s)
   real :: sdmax(1)
   integer :: i, j
 
-  if (len_trim(p%fn_gwflow) == 0) return
+  if (len_trim(p%fn_gwflow) == 0) then
+    ! fn_gwflow を外して保存状態から再開する設定齟齬(§192.2)。各モデルの init(restore_state)が
+    ! 走らないので、私有ファイル(層2・管路・凍土)の貯留は黙って捨てられ、state.dat に常に載る
+    ! 層1の貯留 hg は更新されないまま台帳(S_grnd)から外れる。前者は止め、後者は警告する
+    if (p%f_state_restore > 0) then
+      call stop_if_state_without_gwflow(p, 'gwflow_layer2.dat', 'f_gwlayer2')
+      call stop_if_state_without_gwflow(p, 'gwflow_conduit.dat', 'f_gwconduit')
+      call stop_if_state_without_gwflow(p, 'gwflow_frost.dat', 'f_gwfrost')
+      call warn_frozen_hg(s, "fn_gwflow is not given")
+    end if
+    return
+  end if
 
   call list_gwflow_read(p, list)
 
@@ -270,7 +282,11 @@ subroutine m_gwflow_init(gw, p, g, s)
     call stop_if_orphan_state(p, gw%frost_enabled, 'gwflow_frost.dat', 'f_gwfrost')
   end if
   if (list%f_gwvertical == 0 .and. .not. gw%lat_enabled .and. .not. gw%l2_enabled &
-      .and. .not. gw%c_enabled .and. .not. gw%pump_enabled) return
+      .and. .not. gw%c_enabled .and. .not. gw%pump_enabled) then
+    ! 一時無効化のまま再開しても、層1の貯留 hg は更新されず台帳から外れる(§192.2)
+    if (p%f_state_restore > 0) call warn_frozen_hg(s, "all groundwater models are disabled")
+    return
+  end if
 
   ! --- 鉛直モデルの束縛(新モデルの追加はここに case を足す) ---
   needs_sd = gw%lat_enabled .or. gw%l2_enabled   ! 側方・層2は土層厚を常に要する
@@ -374,7 +390,7 @@ subroutine m_gwflow_init(gw, p, g, s)
   if (gw%lat_enabled) call gwflow_lateral_init(gw%lat, gw%lay1, p, g, s, gw%dts)
   if (gw%l2_enabled) call gwflow_layer2_init(gw%l2, gw%lat, p, g, s, gw%dts)
   ! 管路層は層2より後(gwc_leak_layer=2 が層2の有効化・定数を参照する)
-  if (gw%c_enabled) call gwflow_conduit_init(gw%cond, gw%lat, gw%l2, p, g, s, gw%dts)
+  if (gw%c_enabled) call gwflow_conduit_init(gw%cond, gw%lat, gw%l2, p, g, s, gw%dts, needs_sd)
   ! 井戸揚水は層2より後(gwp_layer=2 が層2の有効化を参照する)
   if (gw%pump_enabled) call gwflow_pump_init(gw%pump, gw%l2, p, g, s)
   ! 凍土(s%frofac の確保。気温の存在検査は m_gwflow_check_meteo)
@@ -398,6 +414,45 @@ subroutine stop_if_orphan_state(p, enabled, fname, flag)
     call par_stop("gwflow: "//fname//" exists in "//trim(p%dir_save)//" but "//flag// &
                   " is disabled at restart (its stored state would be dropped); enable "//flag// &
                   " or remove the file if the drop is intended")
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
+! fn_gwflow を外した再開で、モデルの私有状態ファイルが dir_save に残っていれば停止する
+!   (stop_if_orphan_state と同じ門番。fn_gwflow がないとモデルの init が走らないので
+!   ここで見る。§192.2)。inquire は全ランク同一の判定(collective 安全)
+!----------------------------------------------------------------------
+subroutine stop_if_state_without_gwflow(p, fname, flag)
+  type(t_sysparam), intent(in) :: p
+  character(len=*), intent(in) :: fname, flag
+  logical :: found
+  inquire(file=trim(p%dir_save)//'/'//fname, exist=found)
+  if (found) then
+    call par_stop("gwflow: "//fname//" exists in "//trim(p%dir_save)//" but fn_gwflow is not given "// &
+                  "at restart (its stored state would be dropped); give fn_gwflow with "//flag// &
+                  "=1 or remove the file if the drop is intended")
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 地下水を計算しない再開で、復元した層1の貯留 hg が残っていれば警告する(§192.2)
+!   hg は gwflow の有無によらず state.dat に載る。計算しなければ更新されず(蒸発も引かない。
+!   m_evap の (4) は s%gw_active のときだけ)、台帳の S_grnd にも数えない。最大値の
+!   allreduce は全ランクで呼ぶ collective。警告は全域の値で決まるので rank 0 だけが出す(§4.4)
+!----------------------------------------------------------------------
+subroutine warn_frozen_hg(s, why)
+  type(t_state), intent(in) :: s
+  character(len=*), intent(in) :: why
+  real :: hgmax(1)
+  character(len=16) :: buf
+  hgmax(1) = maxval(s%hg(:, dcp%js:dcp%je))
+  call par_allreduce_max(hgmax)
+  if (is_root .and. hgmax(1) > 0.0) then
+    write(buf,'(es10.3)') hgmax(1)
+    call par_warn("gwflow: the restored state holds groundwater storage (max hg = "//trim(adjustl(buf))// &
+                  " m) but "//why//"; it stays unchanged and is left out of the water balance")
   end if
 end subroutine
 

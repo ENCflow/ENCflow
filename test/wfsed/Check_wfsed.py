@@ -36,6 +36,20 @@ import re
 import struct
 import sys
 
+# 使い方の表示(端末に出す文は英語。developer.md §34.2)。冒頭の docstring は日本語の説明として残す
+USAGE = """Check_wfsed.py: checks of sediment stirring and transport by the coastal wave field
+(stage W4; f_wfsed of fn_geomorph; developer.md §90)
+
+Python standard library only. Usage:
+  python3 Check_wfsed.py stir   result_stir save_stir   # stirring: equilibrium concentration, conservation (no current)
+  python3 Check_wfsed.py bed    result_bed              # bedload: uniform current + oblique waves
+  python3 Check_wfsed.py beach  result                  # longshore transport on a beach (base param.txt)
+  python3 Check_wfsed.py closed save_closed             # sediment conservation in a closed basin
+  python3 Check_wfsed.py asym   result                  # onshore transport velocity u_a (stage W5)
+  python3 Check_wfsed.py shore  result_storm result_calm # erosion by high waves and recovery by low waves (stage W5)
+  python3 Check_wfsed.py turb   result_turb result      # stirring by breaking-wave turbulence (f_wfsed_turb)
+"""
+
 NX, NY = 120, 8
 JC = NY // 2 - 1      # 検定に使う中央の行(0 始まり)
 G = 9.8               # 重力加速度(既定 p%gg)
@@ -408,7 +422,7 @@ def check_turb(d, dbase, period=8.0, beta=0.1):
 
 def main():
     if len(sys.argv) < 3:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     mode = sys.argv[1]
     if mode == "stir":
@@ -426,7 +440,7 @@ def main():
     elif mode == "turb":
         check_turb(sys.argv[2], sys.argv[3])
     else:
-        print(__doc__)
+        print(USAGE)
         sys.exit(2)
     if failed:
         print("=== Check_wfsed.py %s: FAIL (%d) ===" % (mode, len(failed)))

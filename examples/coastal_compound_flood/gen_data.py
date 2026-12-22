@@ -198,7 +198,7 @@ def base_value(key):
     for line in base_lines():
         if "=" in line and not line.lstrip().startswith("!") and line.split("=")[0].strip() == key:
             return line.split("=", 1)[1].split("!")[0].strip()
-    sys.exit("param.txt に %s の行がありません" % key)
+    sys.exit("param.txt has no line for %s" % key)
 
 
 def base_pairs(prefix):
@@ -217,7 +217,7 @@ def check_base():
     for prefix, rows in want.items():
         got = base_pairs(prefix)
         if len(got) != len(rows) or any(abs(a - b) > 1e-9 for g, r in zip(got, rows) for a, b in zip(g, r)):
-            sys.exit("param.txt の %s %s が gen_data.py の定数 %s と合いません" % (prefix, got, rows))
+            sys.exit("param.txt: %s %s does not match the constants %s in gen_data.py" % (prefix, got, rows))
 
 
 def write_param(case):
@@ -286,7 +286,7 @@ def write_param(case):
         out.append(line)
     missing = (set(rep) | drop) - done
     if missing:
-        sys.exit("param.txt に %s の行がありません(ケース %s)" % (sorted(missing), case))
+        sys.exit("param.txt has no line for %s (case %s)" % (sorted(missing), case))
     if extra.get("wq"):
         out += ["",
                 "!======================================================================",
@@ -307,16 +307,18 @@ def report(g):
     land = ~g["sea"]
     area = land.sum() * g["dx"] ** 2
     c = cells(g)
-    print("格子 %g m: %d × %d セル(うち海 %d 列)、陸 %.1f ha" % (g["dx"], g["nx"], g["ny"], g["nsea"], area / 1e4))
-    print("  地盤高: 防潮堤の背後 %.2f m、窪地の底 %.2f m、東端 %.2f m" % (g["z"][0, g["nsea"]], g["z"][land].min(), g["z"][0, -1]))
-    print("  枝管網: C = %.2f m³/s、通水能密度 %.4f m²/s、容量 %.5f m、貯留係数 %.4f" % (sp["c_b"], sp["dens_b"], sp["cap_b"], sp["sy_b"]))
-    print("  幹線: C = %.1f m³/s(勾配 %.4f で %.2f m³/s)、通水能密度 %.3f m²/s(= C ÷ %.3f m)、セルの容量 %.4f m、貯留係数 %.4f"
+    print("grid %g m: %d × %d cells (of which %d sea columns), land %.1f ha" % (g["dx"], g["nx"], g["ny"], g["nsea"], area / 1e4))
+    print("  ground: behind the seawall %.2f m, bottom of the depression %.2f m, east edge %.2f m" % (g["z"][0, g["nsea"]], g["z"][land].min(), g["z"][0, -1]))
+    print("  branch network: C = %.2f m³/s, conveyance density %.4f m²/s, capacity %.5f m, storage coefficient %.4f" % (sp["c_b"], sp["dens_b"], sp["cap_b"], sp["sy_b"]))
+    print("  trunk: C = %.1f m³/s (at the gradient %.4f: %.2f m³/s), conveyance density %.3f m²/s (= C ÷ %.3f m), "
+          "cell capacity %.4f m, storage coefficient %.4f"
           % (sp["c_t"], S_UP, sp["c_t"] * math.sqrt(S_UP), sp["c_t"] / g["wax"], g["wax"], g["cap_tc"], g["sy_t"]))
-    print("  ポンプ井 (%d, %d): 貯留係数 %.2f、容量 %.3f m、底 %.2f m" % (c["well"] + (g["sy_w"], g["cap"][g["well"]][0], g["bot"][g["well"]][0])))
-    print("  計画降雨 %g mm/h の流出 %.2f m³/s、総雨量 %.0f mm = %.0f m³、機場 %.1f m³/s(%.1f mm/h 相当)"
+    print("  pump well (%d, %d): storage coefficient %.2f, capacity %.3f m, bottom %.2f m" % (c["well"] + (g["sy_w"], g["cap"][g["well"]][0], g["bot"][g["well"]][0])))
+    print("  runoff of the design rain %g mm/h: %.2f m³/s, total rain %.0f mm = %.0f m³, "
+          "pumping station %.1f m³/s (equivalent to %.1f mm/h)"
           % (RAIN_PEAK, RAIN_PEAK / 3.6e6 * area, RAIN_PEAK * (RAIN_TOP + RAIN_RAMP) / 60.0,
              RAIN_PEAK * (RAIN_TOP + RAIN_RAMP) / 60.0 / 1e3 * area, QP, QP / area * 3.6e6))
-    print("  プローブ: ポンプ井 %s、窪地の底 %s、低地の幹線の上 %s、斜面 %s" % (c["well"], c["dep"], c["low"], c["slope"]))
+    print("  probes: pump well %s, bottom of the depression %s, above the trunk in the lowland %s, slope %s" % (c["well"], c["dep"], c["low"], c["slope"]))
 
 
 def main():
@@ -331,7 +333,7 @@ def main():
             report(g)
     for case in CASES:
         write_param(case)
-    print("data/・data_slot50/・data_dx10/ のマップと、param_<ケース>.txt %d 本を書いた" % (len(CASES) - 1))
+    print("wrote the maps in data/, data_slot50/, data_dx10/ and %d files param_<case>.txt" % (len(CASES) - 1))
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ cells that touch it only at a corner (the diagonals).
   (panel (b)).
 
 The terms come from image processing. In the field of cellular automata, the 4-neighbourhood is also called
-the von Neumann neighbourhood and the 8-neighbourhood the Moore neighbourhood[^tada25]. Writing "eight
+the von Neumann neighbourhood and the 8-neighbourhood the Moore neighbourhood. Writing "eight
 neighbours" or "four neighbours" in words means the same.
 
 **4-connected** and **8-connected** describe how a set of cells is linked. They are used for cells laid out as
@@ -66,10 +66,10 @@ These documents use the terms as follows.
 
 Many two-dimensional models exchange water only with the 4 neighbours that share a side. They solve the
 momentum equation separately in the two directions of the grid (x and y) and compute the water balance between
-a cell and its 4 neighbours[^tada25]. In such models, water can only flow down along 4-connected paths.
+a cell and its 4 neighbours. In such models, water can only flow down along 4-connected paths.
 
 The figure shows a valley running diagonally from the upper left to the lower right. The numbers are the
-elevations of the cells (m)[^tada25]. On the real terrain, water flows down the valley floor A → B → E → I (panel (a)).
+elevations of the cells (m). On the real terrain, water flows down the valley floor A → B → E → I (panel (a)).
 
 A 4-neighbour computation does the following (panel (b)).
 
@@ -81,11 +81,11 @@ A 4-neighbour computation does the following (panel (b)).
 
 A cell lower than its 4 neighbours, such as E, is called a **4-neighbour pit**, and a group of cells that
 cannot drain through the 4-neighbourhood, such as A, B and E, a **4-neighbour depression** (the
-four-neighbourhood pit and depression of Tada 2025)[^tada25].
+four-neighbourhood pit and depression of Tada 2025).
 
 The pit E causes this depression. The water of A and B flows to the lower neighbour and gathers in E, but it
 cannot go on from E. As the level in E rises, water ponds in B and then in A. Without the pit E (if water could
-flow from E to I), the whole depression would vanish[^tada25].
+flow from E to I), the whole depression would vanish.
 
 As the real terrain has no such depression, the
 ponded water and the delay are entirely computational errors. This page also calls them **spurious
@@ -96,13 +96,13 @@ depressions**.
 - They occur in valleys oblique to the grid, not in valleys parallel to it. The narrower the valley, the more
   likely they are, and the deeper, the more water they hold.
 - Valleys oblique to the grid can therefore yield less runoff, later: an artificial bias by the direction of
-  the grid[^tada25].
+  the grid.
 
 **Common depression removal does not remove them**
 
 The depression removal of common GIS software (the D8 method) assumes that water flows in 8 directions. It
 therefore removes the depressions seen in the 8-neighbourhood (groups of cells that cannot drain even through
-the 8-neighbourhood) but leaves the 4-neighbour depressions[^tada25].
+the 8-neighbourhood) but leaves the 4-neighbour depressions.
 
 **How large**
 
@@ -146,7 +146,7 @@ touch only at a corner share no side, so water cannot move between them directly
 the spurious depressions of section 2.
 
 This view is the explanation of this page, from the shape of the cells. The original paper, Tada (2026),
-describes the same problem as "grid-directional constraints"[^tada26]. Seen through the shape of the cells:
+describes the same problem as "grid-directional constraints". Seen through the shape of the cells:
 
 - **Rectangular cells**: 4 neighbours share a side and 4 touch only at a corner (panel (a)).
 - **Triangular cells**, often used for unstructured grids: only 3 neighbours share a side and 9 touch only at a
@@ -161,7 +161,7 @@ flow blockage in valleys[^tada26].
 
 **What other models do**
 
-Other models have dealt with it in ways such as the following[^tada26][^tada25].
+Other models have dealt with it in ways such as the following.
 
 - **Finer cells**: refining only the valley floor of an unstructured grid, nesting finer cells over the valley
   floor of a structured grid, and so on. The finer the cells, the shallower the spurious depressions (the
@@ -174,7 +174,7 @@ Other models have dealt with it in ways such as the following[^tada26][^tada25].
 - **Designing the unstructured mesh carefully**.
 
 These remedies often come at a price: a heavier computation, laborious pre- and post-processing, or a more
-complex and less general model[^tada26].
+complex and less general model.
 
 ![A valley with a spurious depression; filling or carving it moves the valley line](../../figs/connectivity_valley_en.webp)
 
@@ -191,7 +191,7 @@ the valley line around H. Both make the valley pass through H, which is not on t
 ## 4. The answer of the ENC grid: exchanging water with cells that touch at a corner as well
 
 The ENC grid treats each cell as an octagon with its corners cut off. The cut corners become diagonal sides,
-through which water is exchanged with the diagonal neighbours that touch at a corner[^tada26]. In this way **it
+through which water is exchanged with the diagonal neighbours that touch at a corner. In this way **it
 exchanges water with all 8 touching neighbours** (panel (d) of the figure in section 3). Each of the 8 sides is
 given a passage width; by default, on square cells, all 8 are equal, 0.414 times the cell width
 ([ENC grid explanation](encgrid.md) §2).
@@ -217,7 +217,7 @@ As a result:
 Other models also route water in 8 directions. Kinematic-wave models often use D8 flow lines. FLO-2D solves
 each direction with a one-dimensional equation that uses only the components in that direction. The ENC grid also
 solves each direction separately, but its friction, advection and effective-gravity terms reflect the
-two-dimensional flow consistently[^tada26].
+two-dimensional flow consistently.
 
 > Words such as kinematic wave and advection term are explained in the primer
 > [The shallow water equations and the dynamic, diffusion and kinematic waves](shallow_water.md), and effective

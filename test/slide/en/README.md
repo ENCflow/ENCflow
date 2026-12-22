@@ -259,10 +259,10 @@ depth $`h + h_s`$ of configuration 1 at 10 s. (c) Terrain change averaged over t
 
 | Config. | Solid ledger (m³) | Co-moving update (m) | Water | Activity |
 |---|---|---|---|---|
-| 1 | 7.1e-14 | 3.1e-14 | Σh + Σhg = 52.800000 (residual −7.1e-15 m³) | failure area min dz −0.977 m, outside max dz 0.305 m |
-| 2 | 2.8e-13 | 1.5e-14 | — | slope min sd = 0, min Fs9999 0.459, min(D9999 − H9999) = 0 |
+| 1 | 1.1e-13 | 3.4e-14 | Σh + Σhg = 52.800000 (residual −7.1e-15 m³) | failure area min dz −0.977 m, outside max dz 0.305 m |
+| 2 | 2.5e-13 | 1.5e-14 | — | slope min sd = 0, min Fs9999 0.459, min(D9999 − H9999) = 0 |
 | 3 | dz, sd − sd₀ and hs all 0 | — | — | 600 cells evaluated, min Fs9999 0.943, 600 sentinel cells, difference from the formula 3.1e-5 and 3.7e-5 (tolerance 5e-5) |
-| 4 saturated | 5.7e-14 | 3.4e-14 | residual 9.1e-13 m³ (initial subsurface storage 1200 m³, S = 0) | −0.974 m, 0.315 m, w_r Σdz −16.9 m³ |
+| 4 saturated | 8.5e-14 | 3.2e-14 | residual 9.1e-13 m³ (initial subsurface storage 1200 m³, S = 0) | −0.974 m, 0.315 m, w_r Σdz −16.9 m³ |
 | 4 dry | 1.3e-12 | 1.1e-13 | residual 2.7e-12 m³ (S = 0.0855 m³) | −0.825 m, 0.544 m, w_r Σdz −18.3 m³ |
 
 - The water ledger of configuration 4 closes with the retained-water term $`w_r\sum(z - z_0)`$ (17–18 m³ in magnitude,
@@ -282,9 +282,9 @@ the 20 rows. (d) The formula for the slope's safety factor, Fs9999 of configurat
 400 s, 0.9431) and the median of the time of maximum flow depth Dt9999 of configuration 2 (299 s).
 
 Fs9999 of configuration 2 is evaluated in 766 cells, with a minimum of 0.4585 and 580 cells below 1. The screen output
-gives 1158 cell-fluidisations in total and 5934 cell-evaluations not judged under a dense mixture. At 400 s, 40 cells
-have sd = 0, in the columns at x = 2.5 m and 11.5 m, and the soil on the other slope cells is 0.006–0.815 m thick. The
-maxima of D9999, H9999 and F9999 are 0.3415 m, 0.1133 m and 0.1121 m³/s² (not judged). Fs9999 of configuration 3 is
+gives 1160 cell-fluidisations in total and 5934 cell-evaluations not judged under a dense mixture. At 400 s, 42 cells
+have sd = 0, 40 in the columns at x = 2.5 m and 11.5 m and 2 at x = 21.5 m, and the soil on the other slope cells is
+0.005–0.815 m thick. The maxima of D9999, H9999 and F9999 are 0.3415 m, 0.1133 m and 0.2226 m³/s² (not judged). Fs9999 of configuration 3 is
 0.9431 in 580 cells (the formula gives 0.943069; the screen minimum is 0.94307) and 1.8861 in the 20 cells at x = 29.5 m (twice
 the formula's value, 1.886138).
 
@@ -298,16 +298,16 @@ below are read from those frames.
 | 298 s | the 580 cells except the column at x = 29.5 m reach Fs = 0.9999 together and the whole layer is fluidised; the mixture has h = 0.041 m, hs = 0.300 m, concentration C = 0.879 |
 | 299–305 s | cells under the dense mixture are not judged; the Coulomb yield coefficient tanφ_db·sC/(1 + sC) = 0.414 exceeds the slope gradient 0.4, so the mixture stays in place and the soil returns to the bed by 0.05 m per second |
 | 306–376 s | the test resumes; Fs falls with the rain from 1.064 to 1.0001 at 376 s |
-| 377–400 s | from the column at x = 25.5 m, the column just upslope of a failed column fails at the next update (Fs 0.46–0.47), and the failure moves upslope by one column per second; at 396 s a second front starts at x = 15.5 m, and at 400 s the fronts are at x = 2.5 m and 11.5 m |
+| 377–400 s | from the column at x = 25.5 m, the column just upslope of a failed column fails at the next update (Fs 0.46–0.47), and the failure moves upslope by one column per second; at 396 s a second front starts at x = 15.5 m, and at 400 s the fronts are at x = 2.5 m and 11.5 m; at 400 s 2 cells at x = 21.5 m also fail |
 
 - The 0.27 m of solids that left the flow during 298–307 s equals the solid part of the 0.45 m of soil returned in that
   time, so the failed mass stays on the slope.
 - The Fs of 0.46–0.47 in the retrogressive failure is below the saturated value 0.5645 for tanθ = 0.4, so the steepest
   slope of the column just upslope of a failed column has steepened to at least 0.48 (from the formula with
   $`h_w \le s_d`$).
-- The number of cells with sd = 0 changes with time (22 at 380 s, 20 at 390 s, 40 at 400 s) and does not represent the
-  area that failed. The failed cells are read from the 580 cells with Fs9999 < 1 and from the 1158 fluidisations (580 at
-  298 s and 578 from 377 s on).
+- The number of cells with sd = 0 changes with time (22 at 380 s, 20 at 390 s, 42 at 400 s) and does not represent the
+  area that failed. The failed cells are read from the 580 cells with Fs9999 < 1 and from the 1160 fluidisations (580 at
+  298 s and 580 from 377 s on).
 - Configuration 2 with `f_slide_noflow = 0` added (a computation not in Run.sh) also fails the same 580 cells at 298 s;
   after that the thin layers returned to the bed repeatedly saturate (Fs 0.5645) and fluidise with a period of about 2 s,
   giving 25630 cell-fluidisations in total and 474 cells with sd = 0 at 400 s.

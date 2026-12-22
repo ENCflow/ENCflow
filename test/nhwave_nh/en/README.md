@@ -92,8 +92,9 @@ is 6.4784 s; at kH = 1 the phase speed of the one-layer model is 2.5 % faster th
 ([Non-hydrostatic correction](../../../docs/en/users_guide/nonhydrostatic.md) §2).
 
 **Condition number of the solver.** Because of the identity term, the condition number of the matrix is
-$`\kappa \approx 1 + 2\varepsilon`$ ($`\varepsilon = \beta\Lambda_{\max} \approx 2.83\,\beta/\Delta x^2`$), independent of
-the number of cells. In this tank $`\beta = 16`$ m² and $`\varepsilon \approx 45`$.
+$`\kappa \approx 1 + \varepsilon`$ ($`\varepsilon = \beta\Lambda_{\max}`$; for the eight-direction differences on square
+cells $`\Lambda_{\max} = 4/\Delta x^2`$, so $`\varepsilon = 4\beta/\Delta x^2 = (H/\Delta x)^2`$), independent of the number
+of cells. In this tank $`\beta = 16`$ m² and $`\varepsilon = 64`$.
 
 **The row next to the wall.** The hydrostatic predictor reassigns the passage width of diagonal edges toward the far
 side of a wall to the axial edges, so in an x mode uniform in y the wall row oscillates like the inner rows
@@ -197,7 +198,7 @@ one-layer model discretized with the ENC $`\Lambda`$.
   5 digits, a resolution of 0.036 s) by the minutes column moves the periods by up to 0.025 %.
 - P1 in the wall row departs more as the depth increases (+0.24 % at H = 16 m). This appears to be because the
   difference of the projection coefficients in the wall row matters more as $`\beta = h^2/4`$ grows.
-- The CG iterations increase with $`\varepsilon \approx 2.83\,\beta/\Delta x^2`$ (2.8, 45, 181).
+- The CG iterations increase with $`\varepsilon = (H/\Delta x)^2`$ (4, 64, 256).
 
 **Runs with another solver and with the active set (not judged).** Lines of `param.txt` were added or rewritten, and
 the same quantities of `result/Log.txt` were compared with the reference.
@@ -212,7 +213,7 @@ the same quantities of `result/Log.txt` were compared with the reference.
 
 - With the active set, the wave fills the whole tank, so all cells (10000) are active and the computation is the same
   as the default. The effect of the margin width cannot be checked in this tank.
-- Jacobi converges slowly for this matrix with ε = 45, and 9 of the 2000 steps stop at the iteration limit. Even so,
+- Jacobi converges slowly for this matrix with ε = 64, and 9 of the 2000 steps stop at the iteration limit. Even so,
   the probe water levels agree with the default within 1 unit of the last printed digit ($`10^{-5}`$ m).
 - With the bed-slope terms (`f_nh_slope = 1`), the part of the pressure term due to the surface slope remains even on a
   flat bed (the Results section of [test/nhsolitary](../../nhsolitary/en/README.md)), but it is small for this wave with
@@ -222,6 +223,9 @@ the same quantities of `result/Log.txt` were compared with the reference.
   alone, and the probe water levels agree with the CG run with the slope terms within 1 unit of the last printed digit
   ($`10^{-5}`$ m). Jacobi recomputes the coefficients of the slope terms at every sweep, so the CPU time is about 5 times
   that of the run with Jacobi alone.
+  An optimized build that traps the division-by-zero exception (`-Ofast` with `-ffpe-trap`), built for an AVX2 CPU,
+  stops at the first step with Jacobi (the Results section of [test/nhsolitary](../../nhsolitary/en/README.md);
+  docs/developer.md §69.12).
 
 ## Limitations
 
