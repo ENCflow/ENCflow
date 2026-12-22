@@ -1,0 +1,56 @@
+! test/meteo 構成 e4: Thornthwaite の可能蒸発散(f_evmodel = 4)
+!   平らな閉じた領域に深い水を張り、2025-07-01 から 1 年間、開いた水面から蒸発させる。
+!   冬は気温が 0 ℃ を下回り、可能蒸発散が 0 になる
+&list_sysparam
+  dt = 3600.0               ! 時間刻み (s)
+  date0_c = "2025-07-01"    ! t = 0 の暦
+  tt_c = "365d"             ! 計算終了時刻
+  dt_disp_c = "12h"         ! 画面表示(Log.txt)の間隔
+  dt_file_c = "365d"        ! 分布ファイル出力の間隔(使わない)
+  dt_recrd_c = "12h"        ! evap.csv の記録間隔
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_meteo = '-'
+  fn_evap = '-'
+  dir_result = 'result_e4'
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_output_mode = 2
+/
+
+&list_geoinfo
+  nx = 4
+  ny = 8
+  dx = 20000.0              ! セル幅 20 km(1 時間の刻みで、水深 2 m の波のクーラン数を 1 未満にする)
+  dy = 20000.0
+  f_ztype = 0               ! 地盤高一様(平ら)
+  z0 = 50.0
+  rn0 = 0.03
+/
+
+&list_initial
+  h0 = 2.0                  ! 初期水深 (m)。1 年の蒸発量より十分深い
+/
+
+&list_meteo
+  ! 一様な気温の時系列(経過日, ℃)。30 日ごとの季節変化を線形に補間する
+  tempval(:,1) =     0,  19.5
+  tempval(:,2) =    30,  21.9
+  tempval(:,3) =    60,  20.7
+  tempval(:,4) =    90,  16.2
+  tempval(:,5) =   120,   9.5
+  tempval(:,6) =   150,   2.4
+  tempval(:,7) =   180,  -3.2
+  tempval(:,8) =   210,  -5.9
+  tempval(:,9) =   240,  -5.0
+  tempval(:,10) =   270,  -0.7
+  tempval(:,11) =   300,   5.9
+  tempval(:,12) =   330,  13.0
+  tempval(:,13) =   360,  18.8
+  tempval(:,14) =   390,  21.8
+/
+
+&list_evap
+  f_evmodel = 4             ! Thornthwaite
+  lat = 43.0                ! 緯度 (deg)
+  temp_normal = -3.2, -2.7, 1.1, 7.3, 13.0, 17.0, 21.1, 22.3, 18.6, 12.1, 5.2, -0.9  ! 月平均気温の平年値 (℃。1〜12 月)
+/

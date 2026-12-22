@@ -81,8 +81,8 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [河道](users_guide/channel.md)(&list_channel)— 堤防・河道幅・河道マスクの作り方・断面形・破堤 <details><summary>解説(1 件)</summary>
   - [河道の解説](users_guide/channel_models.md) — 仮想壁面の天端と開口補正・サブグリッド幅の平面積率・断面形 σ の矩形換算水深・破堤の天端
   </details>
-- [降雨・気象](users_guide/forcing.md)(&list_precip / intercept / meteo / evap / snow)— 降水・遮断・気温・蒸発散・積雪融雪 <details><summary>解説(1 件)</summary>
-  - [降雨・気象のモデルの解説](users_guide/forcing_models.md) — 遮断モデル・気温と降水の標高補正・Hamon と Thornthwaite の可能蒸発散・度日法の積雪融雪
+- [降雨・気象](users_guide/forcing.md)(&list_precip / intercept / meteo / evap / snow)— 降水・遮断・気温と標高補正・蒸発散・積雪融雪 <details><summary>解説(1 件)</summary>
+  - [降雨・気象のモデルの解説](users_guide/forcing_models.md) — 遮断モデル・気温と降水の標高補正・Hamon と Thornthwaite の可能蒸発散・雨雪の分離と度日法の融雪
   </details>
 - [地下水](users_guide/gwflow.md)(&list_gwflow とモデル固有設定)— 浸透・側方流動・風化基岩層・管路連続体層(下水道網・岩盤亀裂網)・揚水・凍土・河床交換 <details><summary>解説(1 件)</summary>
   - [地下水モデルの解説](users_guide/gwflow_models.md) — バケツ・Green-Ampt・Boussinesq 側方流・風化基岩層・管路連続体層・揚水・凍土・河床交換能

@@ -1,19 +1,19 @@
 module m_meteo
   ! ==================== 気象強制場モジュール(§29) ====================
-  ! 気温(将来: 湿度・風速・放射等)の入力と評価を一元化し、消費者
-  ! (蒸発散 m_evap、水質 m_wq の温度補正等)へ提供する。
+  ! 気温(将来: 湿度・風速・放射等)の入力と評価を一元化し、消費者(蒸発散 m_evap の
+  ! 型 3・4、積雪 m_snow、氷河 m_glacier、凍土 m_gwflow_frost、溶岩 m_lavaflow)へ提供する。
   !   有効化: fn_meteo の指定(&list_meteo)
   !   気温入力: 一様定数 temp0 / 一様時系列 tempval(経過日, ℃)/
   !            分布時系列 fn_tempmap(リスト形式・dt_tempmap_c 間隔・
   !            終端は端値保持。rank0 読み+帯 scatter)
-  !   標高減率: 一様入力のみ。T(z) = Tb − γ(z − zref)。zref 省略時は
-  !            使用セルの領域最低標高(min の allreduce = 決定的)
+  !   標高減率: 一様入力のみ。T(z) = Tb − γ(z − zref)。zref(temp_zref)は
+  !            必須(地形から導くと、地形の変わる計算の再開で変わる。§200.2)
   !   長周期の気候変調(tempofs。§45): 気温オフセット系列 ΔT(t) を
   !            t_cycle で折り返さない実時間軸で線形補間し、気温入力
   !            (一様・分布とも)へ加算する。代表年反復(t_cycle)に
   !            氷期サイクル等の長期トレンドを重畳する用途
   !   降水の標高勾配(f_prec_lapse。§45): 倍率 max(0, 1 + β(z − zref))
-  !            を meteo_prec_factor で提供し、m_precip が降水へ乗じる
+  !            (zref = prec_zref は必須)を meteo_prec_factor で提供し、m_precip が降水へ乗じる
   !            (山岳の涵養増加の簡便表現。分布降水入力でも表現できるが、
   !            一様入力+勾配の簡易指定を §0-6 の範囲で提供する)
   !   評価: 消費者が meteo_temp_set(teval) で評価時刻をセットし(分布
@@ -24,16 +24,16 @@ module m_meteo
   !        代表セル値の共有(_global)は単一寄与の allreduce(厳密)
   ! ====================================================================
   use iso_fortran_env, only : real64
+  use, intrinsic :: ieee_arithmetic, only : ieee_is_nan
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
-  use m_state, only : t_state
   use m_boundary, only : interp_series
   use list_meteo, only : t_list_meteo, list_meteo_read, nmtmax
   use m_fileio, only : fileio_read_matrix
   use m_parallel, only : dcp, is_root, par_info, par_stop, &
-                         par_allreduce_min, par_allreduce_sumr, par_sum_rows, &
+                         par_allreduce_sumr, par_allreduce_sumi, par_sum_rows, &
                          par_scatter_cell
-  use m_util, only : str2sec
+  use m_util, only : str2sec, itoa
   implicit none
   private
   public :: t_meteo
@@ -46,6 +46,7 @@ module m_meteo
   public :: meteo_prec_factor
 
   real, parameter :: secday = 86400.0
+  real, parameter :: tabs0 = -273.15     ! 絶対零度 (℃)。これより低い気温は欠損値の取り込み(§200.2)
 
   ! 気温入力の種別
   integer, parameter :: e_tsrc_const = 1, e_tsrc_series = 2, e_tsrc_map = 3
@@ -85,11 +86,10 @@ contains
 !   fn_meteo 未指定なら何もしない(enabled = .false.)。
 !   検証はすべてここで行う(list_meteo は読むだけ。§12)
 !----------------------------------------------------------------------
-subroutine m_meteo_init(mt, p, g, s)
+subroutine m_meteo_init(mt, p, g)
   type(t_meteo), intent(out) :: mt
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(in) :: s
   type(t_list_meteo) :: list
   integer :: nsrc
 
@@ -103,6 +103,7 @@ subroutine m_meteo_init(mt, p, g, s)
     nsrc = nsrc + 1
     mt%tsrc = e_tsrc_const
     mt%t0c = list%temp0
+    if (mt%t0c < tabs0) call par_stop("list_meteo: temp0 is below absolute zero (-273.15 degC)")
   end if
   if (list%tempval(1,1) > -9998.0) then
     nsrc = nsrc + 1
@@ -127,11 +128,13 @@ subroutine m_meteo_init(mt, p, g, s)
     end if
     mt%lapse = .true.
     mt%gam = list%temp_lapse / 100.0            ! ℃/100m -> ℃/m
-    if (list%temp_zref > -9998.0) then
-      mt%zref = list%temp_zref
-    else
-      mt%zref = zmin_domain(g, s)
+    ! 基準標高は必須(領域の最低標高から導くと、侵食・堆積で地形の変わる計算の
+    ! 再開で値が変わり、中断なしの計算と合わない。§200.2)
+    if (list%temp_zref <= -9998.0) then
+      call par_stop("list_meteo: temp_zref (reference elevation of the air temperature, m) " &
+                    //"must be given when f_temp_lapse = 1")
     end if
+    mt%zref = list%temp_zref
   end if
 
   ! --- 長周期の気候変調(気温オフセット系列。§45) ---
@@ -143,35 +146,18 @@ subroutine m_meteo_init(mt, p, g, s)
   if (list%f_prec_lapse > 0) then
     mt%plapse = .true.
     mt%plgrad = list%prec_lapse / 100.0 / 100.0   ! %/100m -> 1/m
-    if (list%prec_zref > -9998.0) then
-      mt%pzref = list%prec_zref
-    else
-      mt%pzref = zmin_domain(g, s)
+    ! 基準標高は必須(気温の temp_zref と同じ理由。§200.2)
+    if (list%prec_zref <= -9998.0) then
+      call par_stop("list_meteo: prec_zref (reference elevation of the precipitation gradient, m) " &
+                    //"must be given when f_prec_lapse = 1")
     end if
+    mt%pzref = list%prec_zref
   end if
 
   mt%enabled = .true.
   mt%initialized = .true.
   call par_info("meteo forcing enabled (temperature)")
 end subroutine
-
-
-!----------------------------------------------------------------------
-! 領域(使用セル)の最低標高(基準標高の既定値。min は演算順によらず
-! 厳密 = 決定的。collective)
-!----------------------------------------------------------------------
-function zmin_domain(g, s) result(zmin)
-  type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(in) :: s
-  real :: zmin
-  integer :: k
-  zmin = huge(zmin)
-  do k = dcp%js, dcp%je
-    zmin = min(zmin, minval(s%z(g%wx(1,k):g%wx(2,k), k), &
-                            mask = g%x(g%wx(1,k):g%wx(2,k), k) > 0))
-  end do
-  call par_allreduce_min(zmin)
-end function
 
 
 !----------------------------------------------------------------------
@@ -215,6 +201,12 @@ subroutine setup_tseries(mt, list)
   do k = 2, n
     if (list%tempval(1,k) <= list%tempval(1,k-1)) then
       call par_stop("list_meteo: tempval must have monotonically increasing times (elapsed days)")
+    end if
+  end do
+  ! 絶対零度より低い値は欠損値(-9999 など)の取り込み。気温として使わずに止める(§200.2)
+  do k = 1, n
+    if (list%tempval(2,k) < tabs0) then
+      call par_stop("list_meteo: tempval has a value below absolute zero (-273.15 degC); fill missing values")
     end if
   end do
   allocate(mt%tser(1:2, 1:n))
@@ -268,6 +260,16 @@ subroutine setup_tmaplist(mt, p, g, list)
   close(un)
   mt%nmap = n
 
+  ! 並べたファイルは開始時に全部あるか確かめる(使う時まで待つと途中で止まる。§200.2)。
+  ! inquire は全ランク同一の判定
+  do n = 1, mt%nmap
+    inquire(file=trim(mt%mapfiles(n)), exist=found)
+    if (.not. found) then
+      call par_stop("list_meteo: air temperature map file listed in fn_tempmap not found: " &
+                    //trim(mt%mapfiles(n)))
+    end if
+  end do
+
   allocate(mt%tmap(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
 end subroutine
 
@@ -283,7 +285,7 @@ subroutine meteo_temp_set(mt, p, g, teval)
   real, intent(in) :: teval          ! シミュレーション時刻 (s)
   real, allocatable :: wk(:,:)
   real :: dum(1,1)
-  integer :: need
+  integer :: need, nbad(1), i, j
   logical :: found
 
   if (.not. mt%enabled) call par_stop("meteo: air temperature requested but fn_meteo is not set")
@@ -314,6 +316,20 @@ subroutine meteo_temp_set(mt, p, g, teval)
         call par_scatter_cell(wk, mt%tmap)
       else
         call par_scatter_cell(dum, mt%tmap)
+      end if
+      ! 陸のセルの NaN と絶対零度より低い値(欠損値 -9999 など)は止める(§200.2)。帯ごとに
+      ! 数えて全ランクで足す(collective。全ランクが同じ判定で止まる)
+      nbad(1) = 0
+      do j = dcp%js, dcp%je
+        do i = g%wx(1,j), g%wx(2,j)
+          if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
+          if (ieee_is_nan(mt%tmap(i,j)) .or. mt%tmap(i,j) < tabs0) nbad(1) = nbad(1) + 1
+        end do
+      end do
+      call par_allreduce_sumi(nbad)
+      if (nbad(1) > 0) then
+        call par_stop("list_meteo: "//trim(mt%mapfiles(need))//" has "//itoa(nbad(1))// &
+                      " land cells with NaN or values below absolute zero; fill missing values")
       end if
       mt%imap = need
   end select

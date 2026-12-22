@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# prmap(降雨分布 prtype = 2・3 の時間の単位と、流出率・出力 Pr)の検定
+# prmap(降雨分布 prtype = 2・3 の時間の単位と、流出率・遮断の併用・出力 Pr・降雨の更新間隔と再開・分布の値の検査)の検定
 # (developer.md §88)
 #   使い方: Check_prmap.py [tag ...]   (省略時は全構成と restart・restart_ic・restart_p1・restart_p2)
 #   読むもの: result_<tag>/Log.txt・Pr*.txt と Screen_<tag>.log(Run.sh・Run_MPI.sh が作る)
@@ -37,6 +37,15 @@
 #   最後の値 6 mm/h を作り、その後も続ける(60〜90 分の雨は 6 mm/h。developer.md §88.6。以前は最後の時刻ちょうどで
 #   0 を返し、次の更新まで雨が 0 だった)。
 #   構成は param_*.txt と対で保守する。
+#   p3_mask は海(1 列目)と領域外(3・4 行目の 4 列目)を含む構成で、出力 Pr が領域内の陸のセル(X0000 = 1)だけで
+#   降水強度、海(2)と領域外(0)では 0 であること(フレームの海と領域外の値は -9999 と NaN。prtype = 1・2 と同じ規則。
+#   developer.md §200.2)。陸の雨は海へ流れ出るので S は比べない。3 枚目のフレームが 0 でないので、リストの後
+#   (ステップ 540)を 0 にする規則も確かめる。
+#   入力の検査(developer.md §200.2): p2_nan・p3_nan は陸の 4 セルが NaN の分布・フレームで、NaN のセルの雨を 0 にして
+#   (S は領域平均なので 28/32 倍)画面に数を表示すること。p3_bil・p3_gtif はフレームを bil・GeoTIFF で与え、Log が
+#   p3_def(text)とバイト一致すること。p3_many は f1.txt を 1100 行並べたリスト(末尾に空行 2 行)で、Run.sh は開ける
+#   ファイルの数を 64 に絞って回す(フレームを読むときだけ開くので通る)。p2_neg・p3_neg(陸のセルの負の値)・p3_nofile
+#   (リストのファイルがない)・p3_blank(リストの途中の空行)は止まること(STOPS。p3_neg は 2 枚目を読むときに止まる)。
 #   long_h・long_y・long_rec(雨なし)は、Log.txt の各行の先頭 12 文字と FILENUMBER.csv の 2 列目の時刻の文字列が、
 #   1000 時間未満は 'hhh:mm:ss.ss'、1000 時間から 'hhhhhh:mm:ss'、100 万時間から 'hhhhhhhhh:mm'、10 億時間から
 #   時だけ('hhhhhhhhhhhh')で、どれも幅 12 文字であること(developer.md §160)。時刻は t0 + Log の行の順 × dt_disp と
@@ -59,6 +68,13 @@ DT, TT = 10.0, 5400.0
 P1 = 4.0                        # param_p1_rr.txt の prval (mm/h)
 MAP2 = 24.0                     # prmap.txt の値 (mm)
 FRAMES = [6.0, 12.0, 0.0]       # f1〜f3.txt の値 (mm)
+# 構成ごとのフレームの値 (mm)。p3_mask は m1〜m3.txt の陸のセルの値、p3_nan は領域平均(1 枚目 n1.txt の陸の 4 セルは
+# NaN で雨は 0 なので 28/32 倍)、p3_many は f1.txt の 1100 枚
+FRAMES_TAG = {"p3_mask": [6.0, 12.0, 3.0], "p3_nan": [6.0 * 28 / 32, 12.0, 0.0], "p3_many": [6.0] * 1100}
+# prtype = 2 の分布の領域平均の値 (mm)。p2_nan は prmap_nan.txt の陸の 4 セルが NaN(雨は 0)
+MAP2_TAG = {"p2_nan": MAP2 * 28 / 32}
+# 海と領域外を含む構成: tag: X0000 の陸(1)・海(2)・領域外(0)のセルの数
+MASKED = {"p3_mask": (22, 8, 2)}
 RTOL = 1e-9
 T_SAVE = 2700.0                 # param_*_save.txt(p3・p3_ic・p1_hold・p2_hold)の tt (s)
 # 流出率を与えた構成(S と出力 Pr の両方に掛かる)。Pr は dt_file ごとに全 NCELL セルを
@@ -95,8 +111,14 @@ REC_FILES = (("probes/probe0001.csv", "probe", 14, 5, 7), ("fluxes/flux0001.csv"
              ("dams/dam0001.csv", "dam", 13, 4, None), ("structures/culvert0001.csv", "culvert", 13, 4, None))
 # 出力の窓のステップ換算を確かめる構成(tt / dt が既定の整数の上限を超える。§160.6): tag: dt_file (s)
 WINDOW = {"long_rec": 600.0}
-# 開始時に止まる構成: tag: 画面の記録(Screen_<tag>.log)に出る停止のメッセージ(§160.6)
-STOPS = {"long_steps": "ERROR: list_sysparam: the number of steps (tt - t0) / dt exceeds the largest step number"}
+# 止まる構成: tag: 画面の記録(Screen_<tag>.log)に出る停止のメッセージ(§160.6・§200.2)。p3_neg だけは 2 枚目の
+# フレームを読むとき(30 分)に止まり、ほかは開始時に止まる
+STOPS = {"long_steps": "ERROR: list_sysparam: the number of steps (tt - t0) / dt exceeds the largest step number",
+         "p2_neg": "ERROR: precip: data_prmap/prmap_neg.txt has negative values on 1 land cell(s)",
+         "p3_neg": "ERROR: precip: data_prmap/neg2.txt has negative values on 1 land cell(s)",
+         "p3_nofile": "ERROR: list_precip: precipitation map not found: data_prmap/f2_missing.txt "
+                      "(line 2 of fn_maplist)",
+         "p3_blank": "ERROR: list_precip: line 2 of fn_maplist (data_prmap/maplist_blank.txt) is empty"}
 
 
 def csv_rows(path):
@@ -149,6 +171,23 @@ CASES = {
     "p1_hold": (1, None, None, [], None),
     "p2_hold": (2, 1440.0, None, ["precip: dt_mapunit = 1440.00000 min (default)"], None),
     "p1_end": (1, None, None, [], None),
+    "p3_mask": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
+                                "precip: dt_mapunit = 30.00000 min (default)",
+                                "precip: the precipitation map list (3 frames) has ended; rainfall is 0 from here"],
+                None),
+    # 入力の検査(§200.2)
+    "p2_nan": (2, 1440.0, None, ["precip: dt_mapunit = 1440.00000 min (default)",
+                                 "precip: data_prmap/prmap_nan.txt: NaN on 4 land cell(s), treated as 0"], None),
+    "p3_nan": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
+                               "precip: dt_mapunit = 30.00000 min (default)",
+                               "precip: data_prmap/n1.txt: NaN on 4 land cell(s), treated as 0"], None),
+    "p3_bil": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
+                               "precip: dt_mapunit = 30.00000 min (default)"], "p3_def"),
+    "p3_gtif": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
+                                "precip: dt_mapunit = 30.00000 min (default)"], "p3_def"),
+    "p3_many": (3, 30.0, 30.0, ["precip: 1100 precipitation map files listed, all found",
+                                "precip: dt_maplist = 30.00000 min (180 steps)",
+                                "precip: dt_mapunit = 30.00000 min (default)"], None),
 }
 
 
@@ -191,11 +230,34 @@ def rate(tag, it, at=None):
     if prtype == 1:
         return P1 / 1000.0 / 3600.0 * rr
     if prtype == 2:
-        val = MAP2
+        val = MAP2_TAG.get(tag, MAP2)
     else:
         k = it // int(round(list_min * 60 / DT))
-        val = FRAMES[k] if k < len(FRAMES) else 0.0
+        frames = FRAMES_TAG.get(tag, FRAMES)
+        val = frames[k] if k < len(frames) else 0.0
     return val / 1000.0 / (unit_min * 60.0) * rr
+
+
+def check_screen(tag, expect, check):
+    """画面の記録(Screen_<tag>.log)の採用値の行と、ほかの期待する文。"""
+    with open(f"Screen_{tag}.log") as f:
+        screen = [s.strip() for s in f]
+    # 採用値の行は行ごと一致で、行の種類(SCREEN_KINDS)ごとに、期待する行だけが出る(部分一致では、
+    # 与えた値に "(default)" が付く誤りと、流出率・遮断を与えない構成に行が出る誤りを見逃す)
+    kinds = [s for s in expect if s.startswith(SCREEN_KINDS)]
+    bad = []
+    for kind in SCREEN_KINDS:
+        got = [s for s in screen if s.startswith(kind)]
+        want = [s for s in kinds if s.startswith(kind)]
+        if got != want:
+            bad.append(f"'{kind} ...' lines {got if got else 'none'} (expected {want if want else 'none'})")
+    what = (("screen shows " + ", ".join(f"'{s}'" for s in kinds) + " and no other line of the adopted values")
+            if kinds else "screen shows no line of the adopted values")
+    check(not bad, what + ("" if not bad else ": " + "; ".join(bad)))
+    # 採用値の種類に入らない文(NaN の数・リストの枚数と終わり)は、その文が画面に出ること
+    for line in expect:
+        if not line.startswith(SCREEN_KINDS):
+            check(any(line in s for s in screen), f"screen shows '{line}'")
 
 
 def expected(tag, t):
@@ -305,10 +367,11 @@ def main(tags):
                       f"the end of the output window is capped at the largest step number)")
             continue
         if tag in STOPS:
-            print(f"== prmap {tag} (stops at start-up)")
+            when = "when it reads the second frame" if tag == "p3_neg" else "at start-up"
+            print(f"== prmap {tag} (stops {when})")
             fn = f"Screen_{tag}.log"
             text = open(fn).read() if os.path.exists(fn) else ""
-            check(STOPS[tag] in text, f"{fn}: the run stops at start-up with '{STOPS[tag]}'")
+            check(STOPS[tag] in text, f"{fn}: the run stops {when} with '{STOPS[tag]}'")
             continue
         if tag in RESTARTS:
             ta, tb = RESTARTS[tag]
@@ -322,6 +385,42 @@ def main(tags):
             check(len(rows) >= 5 and all(t in b and a[t] == b[t] for t in rows),
                   f"Log.txt rows after the restart at {T_SAVE:g} s identical to the "
                   f"continuous run ({len(rows)} rows)")
+            continue
+        if tag in MASKED:
+            # 雨は領域内の陸のセルだけ(海と領域外は 0)。S は海への流出があるので比べない
+            print(f"== prmap {tag} (rain only on the land cells)")
+            log, xfn = f"result_{tag}/Log.txt", f"result_{tag}/X0000.txt"
+            if not (os.path.exists(log) and os.path.exists(xfn)):
+                check(False, f"{log} or {xfn} not found")
+                continue
+            rows = read_log(log)
+            check(abs(rows[-1][0] - TT) < 1e-6, f"Log reaches t = {TT:g} s ({len(rows)} rows)")
+            with open(xfn) as f:
+                x = [int(round(float(v))) for line in f for v in line.split()]
+            cnt = (x.count(1), x.count(2), x.count(0))
+            check(cnt == MASKED[tag], f"X0000: {cnt[0]} land, {cnt[1]} sea and {cnt[2]} outside cells "
+                  f"(expected {MASKED[tag][0]}, {MASKED[tag][1]} and {MASKED[tag][2]})")
+            nk = int(round(TT / DT_FILE))
+            bad, shown = [], []
+            for k in range(nk + 1):
+                fn = f"result_{tag}/Pr{k:04d}.txt"
+                if not os.path.exists(fn):
+                    bad.append(f"{fn} not found")
+                    continue
+                with open(fn) as f:
+                    vals = [float(v) for line in f for v in line.split()]
+                want = rate(tag, int(round(k * DT_FILE / DT))) * 1000.0 * 3600.0
+                shown.append(f"{want:g}")
+                land = [v for v, c in zip(vals, x) if c == 1]
+                other = [v for v, c in zip(vals, x) if c != 1]
+                # NaN も外れにする(比較が偽になる向きで書く)
+                if len(vals) != len(x) or any(not abs(v - want) <= PR_ATOL for v in land) \
+                        or any(not abs(v) <= PR_ATOL for v in other):
+                    bad.append(f"{fn}: land {sorted(set(land))}, sea and outside {sorted(set(other))} "
+                               f"(expected {want:g} and 0)")
+            check(not bad, f"Pr0000-Pr{nk:04d} = rainfall intensity in mm/h on the {cnt[0]} land cells "
+                  f"({', '.join(shown)}) and 0 on the sea and outside cells" + ("" if not bad else ": " + "; ".join(bad)))
+            check_screen(tag, CASES[tag][3], check)
             continue
         case = CASES[tag]
         print(f"== prmap {tag}")
@@ -364,19 +463,7 @@ def main(tags):
             fac = "runoff_rate" if tag in RR else "(1 - ic_alpha)"
             check(not bad, f"Pr0000-Pr{nk:04d} = rainfall intensity × {fac} in mm/h "
                   f"({', '.join(shown)})" + ("" if not bad else ": " + "; ".join(bad)))
-        with open(f"Screen_{tag}.log") as f:
-            screen = [s.strip() for s in f]
-        # 採用値の行は行ごと一致で、行の種類(SCREEN_KINDS)ごとに、期待する行だけが出る(部分一致では、
-        # 与えた値に "(default)" が付く誤りと、流出率・遮断を与えない構成に行が出る誤りを見逃す)
-        bad = []
-        for kind in SCREEN_KINDS:
-            got = [s for s in screen if s.startswith(kind)]
-            want = [s for s in case[3] if s.startswith(kind)]
-            if got != want:
-                bad.append(f"'{kind} ...' lines {got if got else 'none'} (expected {want if want else 'none'})")
-        what = (("screen shows " + ", ".join(f"'{s}'" for s in case[3]) + " and no other line of the adopted values")
-                if case[3] else "screen shows no line of the adopted values")
-        check(not bad, what + ("" if not bad else ": " + "; ".join(bad)))
+        check_screen(tag, case[3], check)
         if case[4]:
             with open(log, "rb") as f1, open(f"result_{case[4]}/Log.txt", "rb") as f2:
                 check(f1.read() == f2.read(), f"Log.txt identical to {case[4]}")

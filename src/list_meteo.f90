@@ -25,7 +25,7 @@ module list_meteo
     ! ---- 標高による気温減率(オプション。一様入力のみ)----
     integer :: f_temp_lapse = 0                    ! 1 で有効
     real :: temp_lapse = 0.65                      ! 減率 (℃/100m)
-    real :: temp_zref = -9999.0                    ! 基準標高 (m。省略時=領域最低標高)
+    real :: temp_zref = -9999.0                    ! 基準標高 (m。f_temp_lapse = 1 のとき必須)
     ! ---- 長周期の気候変調(オプション。§45)----
     real :: tempofs(1:2,1:nmtmax) = -9999.0        ! 気温オフセット系列 (経過日数, ΔT ℃)。
                                                    !   t_cycle で折り返さない実時間軸で
@@ -34,7 +34,7 @@ module list_meteo
     ! ---- 標高による降水勾配(オプション。§45)----
     integer :: f_prec_lapse = 0                    ! 1 で有効
     real :: prec_lapse = 0.0                       ! 降水の増率 (%/100m)
-    real :: prec_zref = -9999.0                    ! 基準標高 (m。省略時=領域最低標高)
+    real :: prec_zref = -9999.0                    ! 基準標高 (m。f_prec_lapse = 1 のとき必須)
   end type
 
 contains

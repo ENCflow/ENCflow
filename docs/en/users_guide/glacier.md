@@ -397,8 +397,10 @@ distance and speed of avalanches are not represented.
   tempval(:,2) = 182.5, 10.0
   tempval(:,3) = 365.0, -5.0
   f_temp_lapse = 1              ! lapse rate (elevation-dependent snow line)
+  temp_zref = 0.0               ! elevation of the tempval temperatures (m; required)
   f_prec_lapse = 1              ! precipitation gradient (more accumulation higher up)
   prec_lapse = 5.0              ! +5%/100m
+  prec_zref = 0.0               ! elevation where the factor is 1 (m; required)
 /
 &list_snow
   snow_ddf = 4.0                ! same as the default (may be omitted)

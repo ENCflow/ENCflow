@@ -12,8 +12,6 @@ module m_fileio
   public :: fileio_read_window
   public :: fileio_write_matrix
   public :: fileio_write_window
-  public :: fileio_un_open
-  public :: fileio_un_read_matrix
   public :: fileio_write_rle
   public :: fileio_read_rle
   public :: fileio_write_rle_win
@@ -130,50 +128,6 @@ subroutine abort_read(un, iom, row)
     call par_abort("fileio: file too short or unreadable: "//trim(fname)//": "//trim(iom))
   end if
 end subroutine
-
-
-!----------------------------------------------------------------------
-!----------------------------------------------------------------------
-function fileio_un_open(fname, e_fmt) result(un)
-  character(len=*), intent(in) :: fname
-  integer, intent(in) :: e_fmt
-  integer :: un
-
-  select case (e_fmt)
-    case (e_fmt_txt)
-      un = open_old_text(fname)
-    case (e_fmt_bil)
-      un = open_old_stream(fname)
-    case (e_fmt_gtif)
-      un = -1
-      call par_abort("fileio: GeoTIFF cannot be used for sequential reads (precip maplist);" &
-                     //" use txt or bil")
-    case default
-      un = open_old_text(fname)
-  end select
-
-end function
-
-
-!----------------------------------------------------------------------
-!----------------------------------------------------------------------
-subroutine fileio_un_read_matrix(un, nx, ny, a, e_fmt)
-  integer, intent(in) :: un
-  integer, intent(in) :: nx, ny
-  real, intent(inout) :: a(1:nx,1:ny)
-  integer, intent(in) :: e_fmt
-
-  select case (e_fmt)
-    case (e_fmt_txt)
-      call read_textmatrix_real(un, nx, ny, a)
-    case (e_fmt_bil)
-      call read_bil_real(un, nx, ny, a)
-    case default
-      call read_textmatrix_real(un, nx, ny, a)
-  end select
-
-end subroutine
-
 
 
 !======================================================================

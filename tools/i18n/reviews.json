@@ -131,9 +131,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "47a7abbae7e2fb5582c1c6594a3326e71371da39da12aa4c805cb46ca04fca02",
-      "target_sha256": "7278d423b9a2c84bf63e03e91af5f70baa5a40f7997c51aba060ff3d9679b51d",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "caa6e342d15a371efdaaf1629bfa86764ccd3f003a893376ed8f22aee6c318bb",
+      "target_sha256": "0dd731887ed46478e2a191b5da8cbec25f628c07efc6c7655f9669eccba80b25",
+      "reviewer": "Claude (Claude Code session; merge of main: the parameter count 906 from main and the rainfall and weather lines of this branch, both compared in the two files)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -311,18 +311,18 @@
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "335c0914bdc5bc35c147c8bc0b9bac320c30b644e0a03f1270fa0d9ec2d27986",
-      "target_sha256": "393a8d8718187690945c9ec87124f223e84521d77cbfcb1d76e3020902893c0f",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "fe3534cd33f7e93f95899ee9bbee51a92d9aef20f52b0df1116d8331e8d4b43c",
+      "target_sha256": "29e1d684839037002bca07ecb44c9fad012620ad68819a350531e0e2528e2e39",
+      "reviewer": "Claude (Claude Code session; merge of main: the limits of main moved into the can and cannot section, test/petmelt in the verification cases and one test/prmap item; the merged sections read side by side and numbers, links and code compared per section)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "cedd30c66b1c53f7ec6d017a4aee4f38ba38c64d88190d640fc66ae540f50018",
-      "target_sha256": "984dc35eb83fbec55a304b9728f3f42eeaed2469034cc63a79d9ba0d147fc667",
-      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
+      "source_sha256": "917e776502150bb337ab0c87247f2e615e3b02e65d1a8475fae31561fb0f52f9",
+      "target_sha256": "8b2506eaffc97e7e414ac90f04fd896f6afc1581ea6dd03f8ab32ce24402a5a2",
+      "reviewer": "Claude (Claude Code session; compared ja/en of the figure 3 caption (b) for the new Hamon/Thornthwaite boundaries and the 0.80 mm/day jump at 0 C in section 3; other sections unchanged and compared per section for numbers, links and footnotes)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -365,11 +365,11 @@
     {
       "source": "docs/users_guide/glacier.md",
       "target": "docs/en/users_guide/glacier.md",
-      "source_sha256": "2b682ac145add0de57d1d636a98645f3bfcdba816f3f86f94a845d5078684e6c",
-      "target_sha256": "44970819c3e5b1d44d051df94d1b52924d30b79362f19995824edf77fc5e6732",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "81856f6d376646e7f5c196bd68cc7658e7764ea5cf7c90e0a562a4c735be3556",
+      "target_sha256": "410753fc46ea74f925913abe4eb1c883368115bb0fbd7cd4edaefc351632859a",
+      "reviewer": "Claude (Claude Code session; merge of main: the limits section and the restart statement from main and the two required reference elevation lines of this branch; the merged lines compared in the two files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/gwflow.md",
@@ -410,11 +410,11 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "2887888d6b82b9f28d31582bab820f5a412e2c349ee4da32d0aac3a750baaea9",
-      "target_sha256": "8d15560494393bd75f01bcf1de55c2f6c1ff38ae4a9a7e6e664ca36f89924511",
-      "reviewer": "Claude (Claude Code session; channel guide mismatches with the code fixed in both languages: width-cell Q/m/n, sigma-cell H and volume, sigma calibration direction, sigma as wetted-width fraction, high-flow width excess, width >= 2x cell size, open edge-boundary q_b, f_opening_dynamic default 3, breach table, sluice gate, crest lower bound, advection stop, sigma infiltration condition, bendloss scope, bank0 = 0 note; the changed lines compared between Japanese and English)",
+      "source_sha256": "23157ee2a218df6c6e433b6853a3ffcf9bfaf5b2e65cceefbd2d5b993f61a5e4",
+      "target_sha256": "a0cbf415066c6bf81efb3036f5f89a0143a83c9612021d3745fb18e6a704d165",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror of the forcing brush-up B)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/lavaflow.md",
@@ -617,11 +617,11 @@
     {
       "source": "docs/users_guide/time.md",
       "target": "docs/en/users_guide/time.md",
-      "source_sha256": "14474f35f69de38f0adf955fd66646f1ae04976153096f9b1c7ceebae8bcd31d",
-      "target_sha256": "00b79d13df3bab11d4864a7beeac48a8d3eff4d4701f25e6bc4c5834e526c790",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's table of contents plus the line for the branch's section on changes that altered results, in both files; the branch's other edits as reviewed; pagetoc and anchors checks pass)",
+      "source_sha256": "0b5dd8f6ec8ab220e3332d584dd8814f576d9cb96509f5fbb4afa39b7cf5a83d",
+      "target_sha256": "d032d1cc8bd383ca957be1d7cbb74d4bad7442c9de77f0b9e39fa1fa34224a72",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror of the forcing brush-up B)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/timestep_policy.md",
@@ -635,9 +635,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "5569abdf29b1d430eeb91b4fe92b29d51b80bb6a15f47a7fd99da758de6bdbe1",
-      "target_sha256": "edc9c9f9111888328e834ba7fa9894bee3de12b7c7d4982be875733453ebbdd2",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "a2fd716f9ddb99f04936e1484dc2bf917a76045044b1f2059e84db0d2e87ccaa",
+      "target_sha256": "9e7006a7c7a54c401b641275b155c7db3ab59b31b0109905e7813520b7712620",
+      "reviewer": "Claude (Claude Code session; merge of main: test/meteo and test/petmelt both listed in the water balance and snowmelt rows, and the lake row from main; the rows compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -824,11 +824,11 @@
     {
       "source": "examples/List_samples/list_intercept.txt",
       "target": "examples/List_samples/en/list_intercept.txt",
-      "source_sha256": "d69ca40b0a9c122518e85602c46c7ab1f845f678df2c3c46e4cbfecb80373b20",
-      "target_sha256": "7fab8527b9103e2378496ae8f19d95fba8a141f8edb0ac33623a2d8fd537ea55",
-      "reviewer": "Claude (Claude Code session; two interception ratios of the initial loss and the separation of effective rainfall for the storage function method (§106.8): Japanese and English edited together and the changed passages compared, no model execution)",
+      "source_sha256": "8498ee76a5e0752a30a6c9650f1f07b12b759bf3d80de80e09d33eff383ae247",
+      "target_sha256": "604d942837c71b4be191cf2e3d7b25301965ee3c32a14e0c3bc9b4d8fda23a3d",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror of the forcing brush-up B)",
       "method": "assistant",
-      "reviewed_on": "2026-11-11"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "examples/List_samples/list_lavaflow.txt",
@@ -842,11 +842,11 @@
     {
       "source": "examples/List_samples/list_meteo.txt",
       "target": "examples/List_samples/en/list_meteo.txt",
-      "source_sha256": "b316f9a68c4d29a7529205fa54eb2b8a1e82be4fd3b1876346501520ab8198e0",
-      "target_sha256": "2c632cca7c353b5e9039381a1719fdd3a8b651fe23518f9614619350a426e11d",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "7d48cf2b079693efa3b67458da1e6432b68d66cca65f916acdfe960b5fb478be",
+      "target_sha256": "2e9b0155a222983165bc6960bae085868f5d6f054361e7a43a2624f7af17ea79",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror of the forcing brush-up B)",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "examples/List_samples/list_paddy.txt",
@@ -5666,9 +5666,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "f25e00f5fd9071c3c4bcee5f100a23d3c35aab13faca217c6c55ba96f87f34b7",
-      "target_sha256": "f255501c39c46dac20df6469b9160a2c2976993b06bfb646b163783e5a2ca12c",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "01f8e2c288e75e69f43fd73aaf8fbe08303023905370fb889fc77a6932389d5b",
+      "target_sha256": "c5530a4041fe7f2429d0693c991f94a273df99d18ce1a20c461150b7f86a6c11",
+      "reviewer": "Claude (Claude Code session; merge of main: the meteo, petmelt and prmap rows (with the map format f_input_mode) compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -7333,9 +7333,9 @@
       "target": "test/glacier/en/figs/cirque.webp",
       "source_sha256": "412e982b4d091362edbcac1b889eee3df536d795643fe8a295ef989593dffaa0",
       "target_sha256": "86315575e9e2a47294994a39d773bcc4ec3aa4d85d49d512f6c3e71290de0adf",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "reviewer": "Claude (Claude Code session; viewed both redrawn cirque figures drawn by Fig.py from the same results, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/glacier/figs/halfar.webp",
@@ -8004,6 +8004,15 @@
       "reviewed_on": "2026-12-14"
     },
     {
+      "source": "test/meteo/README.md",
+      "target": "test/meteo/en/README.md",
+      "source_sha256": "ee16f72295a8b4e4dfe83aeb85d7c45603df8fc8c08f756c331dde9d42e65cac",
+      "target_sha256": "ce9c57227ae142b282a80b017db8266c262e23421118ea490bcc68e322ffeae7",
+      "reviewer": "Claude (Claude Code session; compared ja/en sentence by sentence in the intro, theory formulas and Willmott note, figure 3 caption, results table and bullets, unfavourable points 1-3, limits and related checks, and the footnotes; numbers checked per section)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-22"
+    },
+    {
       "source": "test/nest_identity/README.md",
       "target": "test/nest_identity/en/README.md",
       "source_sha256": "933ac0e9625ff4f4e510443e9fa7bb2b373fbe8f9b41a8113d310739716c4112",
@@ -8420,9 +8429,9 @@
     {
       "source": "test/petmelt/README.md",
       "target": "test/petmelt/en/README.md",
-      "source_sha256": "055339356badcbd9e20f792cbc274951d582059264bf6e21d14a447a76852513",
-      "target_sha256": "9e35ef08c7a3086d8caa0604f2bad64138b570013a289b6a29ac726d6b083392",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "ccbe678bc19bfa634b4ca762e9ebdc565c6cfbfea81a71575140e1704fb054a5",
+      "target_sha256": "26abbe93aa722b33ed393cec270d8b70e62d81380d5a0dd5f723cdc4bb8a7e76",
+      "reviewer": "Claude (Claude Code session; compared the added test/meteo pointer in the temperature limit bullet in ja and en; rest unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -8447,20 +8456,20 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "4522f30869d28a8f1fba7d2ec5cac7dbc75a69c3a83826528ba5409866018fc7",
-      "target_sha256": "4a4440d56b912680baf7a42b541178049c0b0509ec0a1e5d4ce8e11ced6bc58f",
-      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
+      "source_sha256": "d89f2eb06550c98e465d0bd5654afb422335add52ae3d977cb76ffee4e67b05f",
+      "target_sha256": "0eda79555edd9dc7db4ecb3e0545964881e111df2e504e5525b33d87c16efb26",
+      "reviewer": "Claude (Claude Code session; merge of main: both sets of configurations merged; every section compared side by side for numbers, links, code and equations, and the text of the intro, setup, theory, criteria, results, limits and how to run read)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/prmap/figs/result.webp",
       "target": "test/prmap/en/figs/result.webp",
-      "source_sha256": "a6e26185911130136f7c8d84bed768907860149eb5166ab3a0a7b57641b3edaf",
-      "target_sha256": "c3e0821fc06a35cb7df237c6fa1b790b22f86cad1ec46fb76f64faaadcc42b5b",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "4d18d437085017f3ac4cfbeabeb634ed9f88d5b4fd500f8d69961a2a02b9b022",
+      "target_sha256": "015ccd774e82ba1a06ffa51f732c9ef0e9712b78929dc6672b77baa2f21486e7",
+      "reviewer": "Claude (Claude Code session; merge of main: both rendered figures viewed; labels translated, no overlaps, same data from Fig.py)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/prmap/figs/result_time.webp",
@@ -8474,11 +8483,11 @@
     {
       "source": "test/prmap/figs/setup.webp",
       "target": "test/prmap/en/figs/setup.webp",
-      "source_sha256": "994fccae3d44e3497a08cd193ec9e095d815d88ff5780b061b4b98edd7641076",
-      "target_sha256": "939e184b0d6334dc1efb38b83f0ee1d44ef6fb6f4287d4c0a72d0ce4b3000951",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "ac9c42baa8235a13acf8c54adcdb2804b6dd27f0d96f36bb6580e14482a94264",
+      "target_sha256": "8567fe8156760c8bcb7ec0f13de1cd36ffb30fa595d687e86d7be442bb0a5889",
+      "reviewer": "Claude (Claude Code session; merge of main: both rendered figures viewed; the shortened English label of p3_mask no longer overlaps the bar, same data from Fig.py)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/pump/README.md",

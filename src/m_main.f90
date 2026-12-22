@@ -320,8 +320,7 @@ subroutine init_instance(fn_param, align)
                                             ! より前、層1側方の係数取得のため gwflow より後、
                                             ! 海セルの初期 hss のため tide init より後)
     call m_swflow_init(sw, p, g, b, s)      ! swflow を初期化
-    call m_meteo_init(mt, p, g, s)          ! meteo を初期化(fn_meteo 指定時のみ有効。
-                                            ! 基準標高の既定に state の z を使うため後に)
+    call m_meteo_init(mt, p, g)             ! meteo を初期化(fn_meteo 指定時のみ有効)
     call m_gwflow_check_meteo(gw, mt)       ! 凍土(f_gwfrost)の気温入力検査(gwflow init は
                                             ! meteo より先に走るため、ここで検査する)
     call m_boundary_dam_gwcheck(b, gw%enabled .and. gw%lat_enabled)
