@@ -464,9 +464,9 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "1452d348e440a92f695906bf163aec615c51d0c3eadc601e1bd7b936ab07b9be",
+      "source_sha256": "d93dbef43739813ded1b06743dfde9435a39e27305b96aa7a70146ea0725d904",
       "target_sha256": "058ace50772573c86e1e794dbf6d326e7c03e93a7adec9b6454aa3da349e304b",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages in full and compared the numbers section by section: same structure, meaning, equations and numbers",
+      "reviewer": "Claude (AI assistant); read the Japanese and English pages in full and compared the numbers section by section: same structure, meaning, equations and numbers; then only the link to the levee section of the channel explanation was corrected in the Japanese page",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
