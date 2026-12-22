@@ -24,7 +24,7 @@ destruction by flows carrying driftwood**.
 - [Combinations and restrictions](#combinations-and-restrictions)
 - [Verification cases](#verification-cases)
 - [Worked example: tsunami run-up into a town with house destruction and debris](#worked-example-tsunami-run-up-into-a-town-with-house-destruction-and-debris)
-- [What is not modeled](#what-is-not-modeled)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 Debris moves through three ledgers:
 
@@ -271,17 +271,40 @@ raised seawall and closing its opening, and a supplement comparing
 without/with driftwood, depth/load criterion, and feedback on/off;
 explained in its README).
 
-## What is not modeled
+## What it cannot do, and the limits of accuracy
 
-Structural response of individual houses, trajectories, orientation,
-rotation and interaction of individual debris pieces, individual
-impact forces of debris and logs, geometric blockage by debris, fire,
-and the conversion of deposited debris into terrain or re-closure of
-the void space are out of scope (an explicit limit of the raster
-representation policy). RC and steel structures are represented as
-"non-destructible occupation" through fn_bdfrac; per-structure-type
-thresholds (multi-class) are a future topic. Implementation details:
-developer.md §63 (Japanese).
+- **Not represented**: structural response of individual houses, trajectories, orientation,
+  rotation and interaction of individual debris pieces, individual impact forces of debris and
+  logs, geometric blockage by debris, fire, and the conversion of deposited debris into terrain
+  or re-closure of the void space are out of scope (an explicit limit of the raster
+  representation policy). RC and steel structures are represented as "non-destructible
+  occupation" through fn_bdfrac; per-structure-type thresholds (multi-class) are a future topic.
+  Implementation details: developer.md §63 (Japanese).
+- **Houses also break while they stay flooded**: destruction is a numerical closure (our own)
+  that proceeds at the rate bd_wdes only while the criterion exceeds the threshold; it does not
+  use fragility curves (the fraction of damage against the maximum inundation depth or
+  hydrodynamic force) as they are. The destroyed amount also depends on how long the threshold
+  is exceeded (with the defaults, the default stock of 0.3 m³/m² is fully destroyed in about
+  10 minutes above the second threshold). A short run-up can destroy less than the fraction of
+  the fragility curve at the same maximum depth, and with the depth criterion houses keep
+  breaking in ponded water without flow (with the force criterion they do not; see
+  [What this model cannot represent](../../../examples/tsunami_town/en/README.md#what-this-model-cannot-represent-differences-from-real-phenomena)
+  in the example tsunami_town).
+- **Variability within a cell**: the two-threshold ramp reads the median and width of a
+  fragility curve as a broken line, and the variability of the houses within a cell appears
+  only as the fraction of the stock that remains.
+- **Judged on cell averages**: the criterion uses the cell-average depth and velocity (the
+  values in the voids between houses), not the local values in front of a house or in streets
+  where the flow concentrates. How the damage changes with the cell size has not been checked.
+- **What has been verified**: test/bldgdebris checks debris-volume conservation, one-way
+  coupling with driftwood, water-volume conservation under the void-ratio feedback and
+  split-run continuation; the extent of destruction and the reach of debris have not been
+  compared with observed damage. The thresholds, the rate and the default stock are guides from
+  the literature and experience, to be recalibrated for each region
+  ([explanation §5](bldgdebris_models.md#5-parameters-and-the-basis-of-their-defaults)).
+- **The load criterion is an average load**: the load of `f_bdcrit = 2` is the average
+  hydrodynamic force of a flow carrying floating material, not the impact or damming force of a
+  single piece ([explanation §4](bldgdebris_models.md#4-thresholds-and-the-literature)).
 
 ## References
 

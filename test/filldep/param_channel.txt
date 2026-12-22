@@ -1,0 +1,38 @@
+!======================================================================
+! filldep 構成 channel: 窪地充填 f_fill_depres = 1 で、排水口までの経路が長い場合(developer.md §199)。
+!   3 列 × 7000 行、Δx = 10 m。壁(100 m)にはさまれた幅 1 セルの水路が南へ 1/1000 で下り、南の端の行が海。
+!   北から 100 行目の深さ 1 m の穴だけが下流の隣のセルの高さまで満たされ(水深 0.99 m)、ほかのセルは乾いた
+!   まま。穴から排水口(海)までは 6900 セル
+!   入力は make_input.py が data_filldep/ に書く
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 0.5                  ! 時間刻み (s)
+  t0 = 0
+  tt = 600                  ! 計算終了時刻 (s) = 10 分
+  dt_disp = 600             ! 画面表示の間隔 (s)
+  dt_file = 600             ! 分布出力の間隔 (s)(開始時と終了時)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  dir_data = 'data_filldep'
+  dir_result = 'result_channel'
+  f_output_mode = 2         ! bil(float32)
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_check_cfl = 1
+/
+&list_initial
+  f_htype = 0
+  h0 = 0.0 
+  f_fill_depres = 1         ! 窪地の充填: 海を除く有効なセルすべて
+/
+&list_geoinfo
+  nx = 3
+  ny = 7000
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'channel_z.txt'    ! 地盤高 (m)
+  fn_sw = 'channel_sea.txt' ! 海域マスク(南の端の行)
+  f_rntype = 0
+  rn0 = 0.03
+/

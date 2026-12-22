@@ -7,8 +7,9 @@
 図(figs/):
   maps.png        節理の地図(可溶率)、最終地形の陰影図、最終の基岩面 z − sd、崖錐と土層
   sections.png    y = 中央の x 断面の時間発展(柱と溝)
-  stats.png       溝の深さ(台地面と節理セルの差)・柱の数・崖錐の体積の時系列
-数表(標準出力): 溶けた岩の検算、溝の深さと柱の数、崩落と崖錐の台帳
+  stats.png       溝の深さ(台地面と節理セルの差。基岩面と地表)・柱の数・崖錐の体積の時系列
+数表(標準出力): 溶けた岩の検算、溝の深さと柱の数、崩落と崖錐の台帳、壁の段差、
+                節理のセルからの距離ごとの地表の低下と土層
 
 依存: numpy, matplotlib
 """
@@ -80,6 +81,27 @@ def count_regions(mask):
     return n
 
 
+def joint_distance(jm, kmax):
+    """最も近い節理のセルまでのセル数(8 近傍で数える。kmax 以上は kmax)"""
+    dist = np.full(jm.shape, kmax, dtype=int)
+    dist[jm] = 0
+    cur = jm.copy()
+    for k in range(1, kmax):
+        pad = np.pad(cur, 1)
+        grown = np.zeros_like(cur)
+        for dj in (0, 1, 2):
+            for di in (0, 1, 2):
+                grown |= pad[dj:dj + cur.shape[0], di:di + cur.shape[1]]
+        dist[grown & ~cur] = k
+        cur = grown
+    return dist
+
+
+def max_step(a):
+    """縦横の隣のセルとの差の最大"""
+    return max(np.abs(np.diff(a, axis=0)).max(), np.abs(np.diff(a, axis=1)).max())
+
+
 def load(res, n):
     out = {}
     for v in ("Z", "Sd", "Ht"):
@@ -93,6 +115,8 @@ res = p["dir_result"]
 dx = float(p["lx"]) / int(p["nx"])
 morfac = float(p["morfac"])
 fres = float(p.get("dissol_fres", 0.0))
+hc = float(p.get("rf_hc", 0.0))
+nwin = max(1, int(np.ceil(float(p.get("rf_rc", 0.0)) / dx - 1.0e-6)))   # 円板の半径のセル数(init_rockfall)
 joints = np.loadtxt(p["fn_dissol"])
 jmask = joints > 1.0
 times = file_times(res)
@@ -117,14 +141,16 @@ x = (np.arange(nx) + 0.5) * dx
 
 
 def stats(d):
-    """溝の深さ(非節理セルの中央値 − 節理セルの中央値)、柱の数(基岩面が台地面 − 5 m より高い連結領域)、崖錐の体積"""
+    """台地面(基岩面の非節理セルの中央値)、溝の深さ(非節理セルの中央値 − 節理セルの中央値。基岩面と地表)、
+    柱の数(基岩面が台地面 − 5 m より高い連結領域)、崖錐の体積"""
     z, sd, ht = d["Z"], d["Sd"], d["Ht"]
     zb = z - sd if sd is not None else z
     plate = np.median(zb[~jmask])
     depth = plate - np.median(zb[jmask])
+    depth_s = np.median(z[~jmask]) - np.median(z[jmask])
     npil = count_regions(zb > plate - 5.0)
     vt = (ht.sum() * dx * dx) if ht is not None else 0.0
-    return plate, depth, npil, vt
+    return plate, depth, depth_s, npil, vt
 
 
 # ---------------------------------------------------------------- 数表
@@ -137,17 +163,27 @@ print("== Volume check (landform time %.0f years = hydraulic time × morfac; ste
 print("  dissolved rock (ledger) = %.0f m3 (of which talus %.0f m3), rock moved by collapse (ledger; bulk) = %.0f m3, final talus = %.0f m3 (max %.2f m)"
       % (vled, vtal, vrock, htf.sum() * dx * dx, htf.max()))
 print("  loss of surface volume Σ(z0 − z)Δx² = %.0f m3 ≈ dissolution × (1 − f_res) = %.0f m3" % (vz, vled * (1.0 - fres)))
-print("== Clefts and pillars (on the bedrock surface z − sd)")
+print("== Clefts and pillars (plateau and pillar count on the bedrock surface z − sd; cleft depth on the bedrock surface and on the ground z)")
 series = []
 for t, d in snaps:
-    plate, depth, npil, vt = stats(d)
-    series.append((t, plate, depth, npil, vt))
-    print("  %6.0f yr: plateau %.2f m, cleft depth %.2f m, pillars (connected regions above plateau − 5 m) %d, talus %.0f m3" % (t, plate, depth, npil, vt))
+    plate, depth, depth_s, npil, vt = stats(d)
+    series.append((t, plate, depth, depth_s, npil, vt))
+    print("  %6.0f yr: plateau %.2f m, cleft depth bedrock %.2f m / ground %.2f m, pillars (connected regions above plateau − 5 m) %d, talus %.0f m3"
+          % (t, plate, depth, depth_s, npil, vt))
 zb = zf - sdf
-gy, gx = np.gradient(zb, dx)
-print("  max slope angle of the final bedrock surface %.0f°, median denudation of joint cells %.2f m / non-joint cells %.2f m (ratio %.1f)"
-      % (np.degrees(np.arctan(np.hypot(gx, gy).max())), np.median((z0 - zf)[jmask]), np.median((z0 - zf)[~jmask]),
+sts, stb = max_step(zf), max_step(zb)
+print("  final wall step (largest difference to a row or column neighbour): ground %.2f m (%.0f°), bedrock surface %.2f m (%.0f°)"
+      % (sts, np.degrees(np.arctan(sts / dx)), stb, np.degrees(np.arctan(stb / dx))))
+print("  median denudation of joint cells %.2f m / non-joint cells %.2f m (ratio %.1f)"
+      % (np.median((z0 - zf)[jmask]), np.median((z0 - zf)[~jmask]),
          np.median((z0 - zf)[jmask]) / max(np.median((z0 - zf)[~jmask]), 1e-9)))
+print("== By distance from the joint cells (final; distance = cells to the nearest joint cell; the rockfall disc radius is %d cells)" % nwin)
+jdist = joint_distance(jmask, nwin + 1)
+for k in range(nwin + 2):
+    m = jdist == k
+    lab = "%d cells (joint)" % k if k == 0 else ("%d cells" % k if k <= nwin else "%d cells or more (outside the disc)" % k)
+    print("  %s: %d cells, median lowering of the ground %.2f m, ground z %.2f m, soil layer %.2f m"
+          % (lab, m.sum(), np.median((z0 - zf)[m]), np.median(zf[m]), np.median(sdf[m])))
 
 # ---------------------------------------------------------------- 図: maps
 fig, axes = plt.subplots(2, 2, figsize=(11, 10))
@@ -175,7 +211,9 @@ plt.savefig("%s/maps.png" % FIGDIR, dpi=130)
 plt.close()
 
 # ---------------------------------------------------------------- 図: sections
-jc = ny // 2 + 1
+jrows = np.where(jmask.mean(axis=1) > 0.5)[0]                # 節理の行(y = 一定の線)
+mids = (jrows[:-1] + jrows[1:]) // 2
+jc = int(mids[np.argmin(np.abs(mids - ny // 2))])            # 柱の中央を通る行(plot_setup.py の setup.png と同じ)
 fig, ax = plt.subplots(figsize=(12, 4))
 for t, d in snaps:
     ax.plot(x, d["Z"][jc, :], lw=0.9, label=T("%.0f 年", "%.0f yr") % t)
@@ -192,11 +230,15 @@ plt.close()
 # ---------------------------------------------------------------- 図: stats
 ts = np.array([s[0] for s in series]) / 1000.0      # 千年(年のままでは目盛の数字が続いて読めない)
 fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))
-axes[0].plot(ts, [s[2] for s in series], "-o", ms=3)
+axes[0].plot(ts, [s[2] for s in series], "-o", ms=3, label=T("基岩面 z − sd", "bedrock z − sd"))
+axes[0].plot(ts, [s[3] for s in series], "--s", ms=3, label=T("地表 z", "surface z"))
+if hc > 0.0:
+    axes[0].axhline(hc, color="0.4", ls=":", lw=1.0, label=T("限界高さ H_c = %g m", "critical height H_c = %g m") % hc)
+axes[0].legend(fontsize=8)
 axes[0].set_ylabel(T("溝の深さ (m。台地面 − 節理セル)", "cleft depth (m; plateau − joint cells)"))
-axes[1].plot(ts, [s[3] for s in series], "-o", ms=3)
+axes[1].plot(ts, [s[4] for s in series], "-o", ms=3)
 axes[1].set_ylabel(T("柱の数(台地面 − 5 m より高い連結領域)", "number of pillars (regions above plateau − 5 m)"))
-axes[2].plot(ts, [s[4] for s in series], "-o", ms=3)
+axes[2].plot(ts, [s[5] for s in series], "-o", ms=3)
 axes[2].set_ylabel(T("崖錐の体積 (m³)", "talus volume (m³)"))
 for ax in axes:
     ax.set_xlabel(T("地形時間 (千年。定常強制)", "Morphological time (kyr; steady forcing)"))

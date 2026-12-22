@@ -12,8 +12,9 @@ developer.md §76。変数表は「その量を生産する機能が有効な格
      - 半分まで進めた hg・swe が解析値(毎ステップ一定増分)と一致
      - get の場が同時刻の分布出力(Hg/Sw/H ファイル。4 桁)と一致 = 行順の整合
      - 期間最大 hmax >= h、終了時の hmax が H9999(期間最大の要約出力)と一致
-  C. 構成 ga(Green-Ampt): hg・swe の get は full と同じ。土層厚 sd(Green-Ampt
-     が使う)も載り、値は sd0
+  C. 構成 ga(Green-Ampt。毛管吸引 ψf > 0): hg・swe の get は full と同じ。土層厚 sd
+     (Green-Ampt が使う)も載り、値は sd0。半分まで進めた hg が Green-Ampt の離散式
+     (ga_step。累積浸透深 F は hg そのもの)を n ステップ回した値と一致
   D. 同一プロセスでの再 initialize(none → full → none)で変数表が作り直される
 
 hg・swe の set(§76 段 2)は run_set_* が検査する:
@@ -22,8 +23,11 @@ hg・swe の set(§76 段 2)は run_set_* が検査する:
      違う値の set: 半分で hg・swe に全セル DSET を足した値を set して継続すると、
      終了時の hg・swe が無介入ラン + DSET、h が無介入ランと厳密に一致する
      (バケツの浸透は fx = rate·dt のまま hg によらず、雪は融けない)
-  F. ga の hg set(私有の累積浸透と不整合。入力表には載る = 存在と受理の 2 層)と
-     none の hg set は BmiError
+  F. ga の hg の set も受理する(Green-Ampt は F を hg そのものとし、私有の状態を
+     持たない)。半分で hg に全セル DSET を足して set すると、次の 1 ステップの浸透量が
+     置き換えた hg を F とした離散式と一致し(置き換える前の F なら 15 % 大きい)、
+     終了時の h + hg が無介入ラン + DSET(閉じた領域で降水は雪)。同じ値の set の前後で
+     Log が全行一致。none の hg set は BmiError(A)
 """
 
 import os
@@ -45,7 +49,12 @@ RN0 = 0.03                        # 粗度係数(param_*.txt の rn0。P 区分�
 DT = 0.5
 T_HALF = 30.0
 T_END = 60.0
-DSET = 0.01                       # E の違う値の set で hg・swe に足す量 (m)
+DSET = 0.01                       # E・F の違う値の set で hg・swe に足す量 (m)
+H0 = 0.05                         # 初期水深 (m。param_*.txt の h0)
+KSV = 10.0 / 1000.0 / 3600.0      # Green-Ampt の K_sv (m/s。param_ga は既定の gw_ksv_mmh = 10 mm/h)
+PSIF = 1.0e-4                     # 同 毛管圧力水頭 ψf (m。param_ga の gw_psif)
+DTHETA = 0.2                      # 同 水分不足量 Δθ(= sy0)
+SD0 = 1.0                         # 土層厚 (m。param_ga の sd0。容量は SD0·DTHETA)
 
 
 def fail(msg):
@@ -59,6 +68,24 @@ def expect_error(what, func):
     except BmiError:
         return
     fail(f"{what} did not raise BmiError")
+
+
+def ga_step(hg, h):
+    """Green-Ampt の 1 ステップの浸透量(src/m_gwflow_greenampt.f90 の calc と同じ式)。
+
+    f_v = K_sv (1 + ψf Δθ / max(F, K_sv Δt))、浸透量 = min(f_v Δt, h, s_d Δθ − hg)。累積浸透深 F は hg そのもの
+    (F ≡ hg の閉包)。平坦・閉領域で全セル同じなので、Δt は時間刻み(dt_gwflow なし)"""
+    fv = KSV * (1.0 + PSIF * DTHETA / np.maximum(hg, KSV * DT))
+    return np.maximum(np.minimum(np.minimum(fv * DT, h), SD0 * DTHETA - hg), 0.0)
+
+
+def ga_series(n):
+    """Green-Ampt の離散式を t = 0(hg = 0、h = H0)から n ステップ回した hg"""
+    hg, h = 0.0, H0
+    for _ in range(n):
+        fx = ga_step(hg, h)
+        hg, h = hg + fx, h - fx
+    return hg
 
 
 def load_field(path):
@@ -125,6 +152,11 @@ def run_full(param, tag, extra_in):
             # 雪: 全て雪なので swe += pre·dt。いずれも毎ステップ一定増分
             if np.max(np.abs(hg - nstep * RATE * DT)) > 1e-9 * nstep * RATE * DT:
                 fail(f"{tag}: hg at t={T_HALF}: {hg.min()}..{hg.max()} != {nstep * RATE * DT}")
+        else:
+            # Green-Ampt: 毛管吸引の項で浸透能が F(= hg)とともに下がる。離散式を同じ回数回した値と比べる
+            hg_ga = ga_series(nstep)
+            if np.max(np.abs(hg - hg_ga)) > 1e-9 * hg_ga:
+                fail(f"{tag}: hg at t={T_HALF}: {hg.min()}..{hg.max()} != {hg_ga} (Green-Ampt recursion)")
         if np.max(np.abs(swe - (SWE0 + nstep * PRE * DT))) > 1e-9 * SWE0:
             fail(f"{tag}: swe at t={T_HALF}: {swe.min()}..{swe.max()} != {SWE0 + nstep * PRE * DT}")
         # 分布出力(dt_file = 30 s → 番号 1)との一致(4 桁。行順の整合を含む)
@@ -206,19 +238,51 @@ def run_set_invariance():
           f"(max |d| = {d:.1e}), h unchanged")
 
 
-def run_set_rejection():
-    """F. 受理条件: Green-Ampt の hg set は拒否、swe set は受理"""
+def run_set_ga():
+    """F. Green-Ampt の hg の set: 受理され、置き換えた hg が累積浸透深 F として次のステップの浸透能に効く"""
+    with ENCflow("param_ga.txt") as m:
+        m.update_until(m.end_time)
+        ref = {v: m.get(v) for v in (VAR_GW_STORAGE, VAR_DEPTH)}   # 無介入ランの終了時
+    shutil.copy("result_ga/Log.txt", "Log_ga_noset.txt")
+    # 違う値の set: 30 s の hg に DSET を足して set し、1 ステップだけ進めて浸透量を離散式と比べる。
+    # 置き換えた hg が F なら f_v は 1 + ψf·Δθ/hg の hg が DSET だけ大きい値で決まる。置き換える前の F
+    # (私有の F を持つ実装)なら浸透量は 15 % 大きく、set が次のステップの後に効く実装なら浸透量は 0 に見える
     with ENCflow("param_ga.txt") as m:
         m.update_until(T_HALF)
-        hg = m.get(VAR_GW_STORAGE)
-        # 入力表に載る(= 存在する)が受理されない: pre(ファイル駆動時)・z と同じ
-        # 2 層構造(存在は表、受理条件は set 時)
+        hg_a = m.get(VAR_GW_STORAGE)
+        h_a = m.get(VAR_DEPTH)
+        hg_s = hg_a + DSET
+        m.set(VAR_GW_STORAGE, hg_s)
+        m.update()
+        hg_b = m.get(VAR_GW_STORAGE)
+        h_b = m.get(VAR_DEPTH)
+        fx = ga_step(hg_s, h_a)
+        fx_old = ga_step(hg_a, h_a)
+        d = max(np.max(np.abs((hg_b - hg_s) - fx)), np.max(np.abs((h_a - h_b) - fx)))
+        if d > 1e-9 * np.min(fx):
+            fail(f"ga: infiltration in the step after set(hg + {DSET}) is {np.max(hg_b - hg_s):.6e} m (h: "
+                 f"{np.max(h_a - h_b):.6e} m), expected {np.max(fx):.6e} m with F = the set hg "
+                 f"({np.max(fx_old):.6e} m with the old F)")
+        m.update_until(m.end_time)
+        out = {v: m.get(v) for v in (VAR_GW_STORAGE, VAR_DEPTH)}
+    # 閉じた領域で降水はすべて雪なので、各セルの h + hg は一定。set で足した DSET だけ無介入ランより多い
+    dm = np.max(np.abs((out[VAR_GW_STORAGE] + out[VAR_DEPTH]) - (ref[VAR_GW_STORAGE] + ref[VAR_DEPTH] + DSET)))
+    if dm > 1e-9 * DSET:
+        fail(f"ga: h + hg after set(hg + {DSET}) differs from the no-set run + {DSET}: max |d| = {dm:.3e}")
+    print(f"test_vars: F (ga): set of hg + {DSET} m accepted; infiltration in the next step "
+          f"{np.max(fx):.4e} m = the recursion with F = the set hg (max |d| = {d:.1e}; the old F gives "
+          f"{np.max(fx_old):.4e} m); h + hg at the end = no-set run + {DSET} (max |d| = {dm:.1e})")
+    # 同じ値の set(hg・swe)。このランの result_ga/ が残る(Fig.py が読む。Log は無介入ランと同じ)
+    with ENCflow("param_ga.txt") as m:
         if VAR_GW_STORAGE not in m.input_var_names:
-            fail("ga: hg missing from input names (existence is the listing criterion)")
-        expect_error("ga: set(hg)", lambda: m.set(VAR_GW_STORAGE, hg))
+            fail("ga: hg missing from input names")
+        m.update_until(T_HALF)
+        hg = m.get(VAR_GW_STORAGE)
+        expect_error("ga: set(hg < 0)", lambda: m.set(VAR_GW_STORAGE, -np.ones_like(hg)))
+        m.set(VAR_GW_STORAGE, hg)
         m.set(VAR_SWE, m.get(VAR_SWE))
         m.update_until(m.end_time)
-    print("test_vars: F (ga): hg set rejected, swe set accepted")
+    compare_logs("Log_ga_noset.txt", "result_ga/Log.txt", "F (ga): same-value set of hg/swe is invariant")
 
 
 def main():
@@ -231,7 +295,7 @@ def main():
     run_reinit()
     if "--set" in sys.argv:
         run_set_invariance()
-        run_set_rejection()
+        run_set_ga()
     print("test_vars: all checks passed")
 
 

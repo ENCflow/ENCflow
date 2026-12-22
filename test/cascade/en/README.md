@@ -252,7 +252,7 @@ this test.
 §110.30, guide §5.3). Even with terrain in which the bank cells are walls (cells outside the channel mask raised by
 300 m, so that nothing runs up onto the banks) the head exceeds the level; the largest excess is +5.7 m for c2, c3 and
 c3j (all at the foot cell of the series of drops, (620, 399); 33.5 m/s) and +8.8 m for c4. In c4 the speed at the foot
-is the same, but the largest level at the inflow cell is 3.6 m lower (378.0 m, against 381.6 m for the others), so the
+is the same, but the largest level at the inflow cell is 3.6–3.7 m lower (378.0 m, against 381.6–381.7 m for the others), so the
 excess is larger. The values of the cap 3 configurations (+4.4 to +4.9 m) are of the same order as the wall value, and
 the value of c4 (+4.5 m) is smaller than the wall value.
 

@@ -127,6 +127,21 @@ Single precision changes the result values themselves, so do not mix
 it with double precision in comparisons. The build system detects
 mode and precision switches and prevents inconsistencies.
 
+In single precision, small changes per step are lost or biased by rounding. Examples found by running the
+test cases in single precision:
+
+- Groundwater: the groundwater head stops in the last 6 × 10⁻⁴ m of its approach to the steady state
+  ([test/lake](../../../test/lake/en/README.md)). A tide propagating underground does not go beyond the
+  point where its amplitude falls below about 1 mm ([test/gwtide](../../../test/gwtide/en/README.md)).
+- Dams: at the floor level the release differs from the inflow by the order of 10⁻⁴ m³/s, in the mode that
+  follows a water-level series the release is off by the order of 10⁻² m³/s, and the total water decreased
+  by 0.013 % in 5.5 hours ([test/damops](../../../test/damops/en/README.md)).
+- Ledgers (structure discharges, water-quality masses) close only to the order of 10⁻⁶ to 10⁻⁴ (relative).
+
+Run calculations that use groundwater, dams or lakes, and calculations that look at balances over long
+periods, in double precision. The tolerances of the test-case checks (`Check_*.py`) assume double
+precision, and the checks that read save files cannot read single-precision saves.
+
 ## Tests and examples
 
 - [test/wave](../../../test/wave/en/README.md): minimal serial and MPI regression case, with `Run.sh` and `Run_MPI.sh N` examples.

@@ -195,11 +195,12 @@ make
 python3 Fig.py      # draw Figures 1 and 2 into figs/ (python3 Fig.py en draws the English versions into en/figs/)
 ```
 
-`Check_swi.py` decides pass or fail (criteria (1)–(4)). There is no reference. It is not run in CI. For the comparison
-with MPI, `Run.sh` copies `save/` and the three Swi outputs (`Swi9998`, `Swi9999`, `Swit9999`) to `save_serial/`.
-`Run_MPI.sh N` makes the same judgement (1)–(4) with N ranks (2 by default) and compares `save/state.dat`, `save/swi.dat`
-and the three Swi outputs byte for byte with the serial copies in `save_serial/`. In the default build a mismatch fails
-the run; in a `make OPT=fast` build it only prints a warning (developer.md §172.2).
+`Check_swi.py` decides pass or fail (criteria (1)–(4)). There is no reference.
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
+For the comparison with MPI, `Run.sh` copies `save/` and the three Swi outputs (`Swi9998`, `Swi9999`, `Swit9999`) to
+`save_serial/`. `Run_MPI.sh N` makes the same judgement (1)–(4) with N ranks (2 by default) and compares
+`save/state.dat`, `save/swi.dat` and the three Swi outputs byte for byte with the serial copies in `save_serial/`. In
+the default build a mismatch fails the run; in a `make OPT=fast` build it only prints a warning (developer.md §172.2).
 
 | File | Contents |
 |---|---|

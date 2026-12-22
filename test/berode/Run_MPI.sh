@@ -18,12 +18,15 @@ mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_fix0.txt 2>&1 | tee -a Screen.
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_fix1.txt 2>&1 | tee -a Screen.log || exit 1
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_slump.txt 2>&1 | tee -a Screen.log || exit 1
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_slump0.txt 2>&1 | tee -a Screen.log || exit 1
+for c in rep35 rep35_t10 rep60 rep60_t10 repwin32 repwin40 repwin40r3; do
+    mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_$c.txt 2>&1 | tee -a Screen.log || exit 1
+done
 set +o pipefail
 echo ""
 
 rc=0
 python3 "$sdir/Check_berode.py" || rc=1
-for c in kb1 kb2 fix0 fix1 slump slump0; do
+for c in kb1 kb2 fix0 fix1 slump slump0 rep35 rep60; do
     if [ -d save_${c}_serial ]; then
         for f in state.dat geomorph_rockfall.dat; do
             [ -f save_${c}_serial/$f ] || continue

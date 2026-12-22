@@ -1,4 +1,4 @@
-# test/glacier — glacier module: the Halfar dome similarity solution, isotropy of the avalanche redistribution and of valley flow, the erosion coupling length, and a cirque-formation smoke test
+# test/glacier — glacier module: the Halfar dome similarity solution, isotropy of the avalanche redistribution and of valley flow, the erosion coupling length, a cirque-formation smoke test, and the restart round trip
 
 > English mirror of test/glacier/README.md. The Japanese file is the master copy.
 
@@ -8,8 +8,9 @@ Verification case of the glacier module (`fn_glacier`; [the glacier chapter of t
 It compares the ice flow of the shallow ice approximation (SIA) with the Halfar similarity solution on a flat bed[^halfar83], and
 checks against analytical solutions, symmetry and runs on different grids that the avalanche redistribution and ice flow in valleys
 do not depend on the grid orientation, and that the shape of erosion does not depend on the grid once the erosion coupling length
-`gl_lc` is given. It also contains a cirque-formation smoke test with all processes on and a check of the equivalence of default
-values. There is no comparison with a reference; the five `Check_*.py` and the byte comparison inside `Run.sh` decide pass or fail.
+`gl_lc` is given. It also contains a cirque-formation smoke test with all processes on, a check of the equivalence of default
+values, and a check that a run saved and restarted agrees with the run straight through. There is no comparison with a reference;
+the five `Check_*.py`, the byte comparison inside `Run.sh` and `restart_check.sh` decide pass or fail.
 
 The final ice thickness of the Halfar dome agrees with the similarity solution to 0.337 m on average (0.17 % of H₀ = 200 m) and
 0.138 m at the centre, and the largest error, 12.2 m, appears in a cell at the ice margin. The ratio of the ice volume in the sectors
@@ -17,7 +18,10 @@ along the grid axes and along the diagonals differs from the analytical ratio by
 coefficient of variation of the avalanche redistribution around circles is 0.017–0.042 (tolerance 0.08), and ice in a valley turned
 by 45° advances 1.001 times (one cell wide) and 1.019 times (three cells wide) as far as at 0°. The grid difference of the shape of
 erosion across the valley is 0.0017 (relative) with gl_lc = 400 m and 0.194 with gl_lc = 0. The first and last values of the water
-equivalent of ice and snow differ by a relative 1.81e-15 or less in the eight judged runs (configurations 1, 4, 6, 7).
+equivalent of ice and snow differ by a relative 1.81e-15 or less in the eight judged runs (configurations 1, 4, 6, 7). The cone
+with all processes on, saved at 12 h (on the boundary of the glacier update) and at 12.5 h (between updates) and continued to 24 h,
+agrees byte for byte with the run straight through in the saved state and in Log.txt (in the configuration without the elevation
+factor of precipitation; with it, they do not agree).
 
 **Contents**
 
@@ -67,6 +71,7 @@ cone except near the flat ground in the corners.
 | 5 | `param_lc.txt`, `param_lc2.txt`, `param_lc0.txt`, `param_lc02.txt` | erosion in the V-shaped valley. `gl_lc` = 400 m (16 passes, 64 passes) and 0, Δx = 200 m and 100 m | `Check_lc.py` (1)–(6) |
 | 6 | `param_d4.txt` | control: configuration 1 with 4 neighbours (`gl_diagratio` = 0) | `Check_halfar.py` (1)–(4) |
 | 7 | `param_ch0w1.txt`, `param_ch45w1.txt`, `param_ch0w3.txt`, `param_ch45w3.txt`, `param_ch45w3q.txt` | valleys one and three cells wide at 0° and 45° (`gl_diagratio` = 1/3). `ch45w3q` is the 4-neighbour control | `Check_chan.py` (1)–(3) |
+| 8 | copies of `param_min.txt` (made by `restart_check.sh`) | configuration 3 without the elevation factor of precipitation (`f_prec_lapse` = 0): a 24-hour run straight through, and runs saved at 12 h and 12.5 h and continued to 24 h | `restart_check.sh`: byte equality of the save and Log.txt |
 
 The defaults of configuration 3 differ from configuration 2 in `snow_ddf` = 4 mm/°C/day (3 in configuration 2) and
 `gl_lc` = max(500 m, 2Δx) = 500 m (0 in configuration 2), so its results also differ from those of configuration 2.
@@ -261,7 +266,17 @@ R_q < 0.92
 
 **Configuration 3 (`Run.sh`).** `diff -r -I '^! ENCflow restart save' save_min save_minx` reports no difference (all files of the
 save agree, except the lines that begin with "! ENCflow restart save"), `cmp result_min/Log.txt result_minx/Log.txt` reports
-equality, and `Screen_min.log` has five "(default)" lines. When everything passes, `Run.sh` prints "=== glacier verification PASS ===".
+equality, and `Screen_min.log` has five "(default)" lines.
+
+**Configuration 8 (`restart_check.sh`).** A 24-hour run straight through is compared with runs saved (`f_state_save` = 1) at 43200 s
+(12 h) and 45000 s (12.5 h) and continued to 24 h (`f_state_restore` = 1): (1) `state.dat`, `swflow_enc.dat`, `snow.dat` and
+`glacier.dat` saved at the end agree under `cmp` (`save_info.txt` contains the date and is not compared), and (2) the 12 rows of
+`Log.txt` of the restarted run after its first row agree with the rows of the run straight through at the same times. The Runge column
+(the share of steps within the display interval that used the adaptive Runge-Kutta) of the first row after the restart is not
+compared, because it is counted again from the start of the restart. 12 h is on the boundary of the glacier update (every hour) and of
+the precipitation update (every 60 minutes), and the updates have been done in the step of the save. 12.5 h is on neither boundary;
+since the last update, only the melt of the ice surface in every step has advanced. When everything passes, `Run.sh` prints "=== glacier verification
+PASS ===".
 
 ## Results
 
@@ -351,6 +366,14 @@ checks (2) and (3) and the tolerance ranges.
 - **Equivalence of defaults.** The erosion of configuration 3 is at most 0.0087 m with the default gl_lc = 500 m, and the rock removed
   from the system is 1.127 × 10⁵ m³. This does not reach the tolerance of 0.01 m of check (2) of configuration 2, but configuration 3
   is judged only by the byte comparison (developer.md §45.4).
+- **Restart round trip.** Whether saved at 12 h or at 12.5 h, the restarted run agrees with the run straight through in the four
+  files of the save at 24 h and in the 12 rows of Log.txt (serially and with MPI on 2 and 4 ranks). In the restart at 12.5 h, the
+  Runge column of the row at 13 h is 1.9 % (2.0 % in the run straight through), and the other columns are the same. With the
+  elevation factor of precipitation left on (`f_prec_lapse = 1`, the setting of configurations 2 and 3), `state.dat` differs for the
+  save at 12 h and the check fails. The elevation factor is applied at the height of the ice surface when the precipitation is made,
+  and the precipitation made again at the start of the restart differs from an uninterrupted run
+  (the exception in [Suspend and Restart](../../../docs/en/users_guide/restart.md#agreement-with-an-uninterrupted-run); a run not
+  included in Run.sh).
 
 Runs not included in Run.sh (controls with the SIA flow on 4 neighbours, `gl_diagratio = 0`; the param was copied and run serially):
 
@@ -385,6 +408,8 @@ resolution small.
   §45.3; not included in Run.sh).
 - The largest ice thickness of the cirque run appears at the closed edge of the domain and is not the shape of a cirque glacier.
   Cirque formation on a 10⁴-year scale is not checked.
+- The restart round trip is checked without the elevation factor of precipitation, at two save times only. With `f_prec_lapse = 1`
+  the runs do not agree (results above).
 - Ice temperature and polythermal structure, calving, subglacial hydrology and moraines (eroded rock is removed from the system) are
   not represented. With `gl_morfac` > 1 the exchange between ice and water is the MORFAC approximation
   ([docs/glacier_plan.md](../../../docs/glacier_plan.md) §7, in Japanese).
@@ -393,14 +418,16 @@ resolution small.
 
 ```bash
 make
-./Run.sh          # builds the inputs, runs configurations 1, 2, 4, 5, 6, 7 and the five Checks, then the byte comparison of configuration 3 (about 2 minutes or less with 1 thread)
-./Run_MPI.sh 2    # runs configurations 1, 2, 4, 5, 6, 7 with MPI (N ranks; default 2) with the same checks, and compares the gridded output with result*_serial/ if present
+./Run.sh          # builds the inputs, runs configurations 1, 2, 4, 5, 6, 7 and the five Checks, then the byte comparison of configuration 3 and the restart round trip of configuration 8 (about 2 minutes or less with 1 thread)
+./Run_MPI.sh 2    # runs configurations 1, 2, 4, 5, 6, 7 with MPI (N ranks; default 2) with the same checks, compares the gridded output with result*_serial/ left by Run.sh, and runs configuration 8
 python3 Fig.py    # figures in figs/ (python3 Fig.py en for the English versions in en/figs/)
 ```
 
-Pass or fail is decided by the five `Check_*.py` and the byte comparison of configuration 3; there is no comparison with a
-reference. `Run_MPI.sh` does not run configuration 3. If the serial `result*/` have been moved to `result*_serial/` (the mv in the
-notes at the top of `Run_MPI.sh`), it compares each `result*/*.txt` with `cmp`, and prints MISMATCH and fails when they differ.
+Pass or fail is decided by the five `Check_*.py`, the byte comparison of configuration 3 and `restart_check.sh` of configuration
+8; there is no comparison with a reference. `Run_MPI.sh` does not run configuration 3, and runs configuration 8 with the same number of
+ranks (both the run straight through and the restart with MPI). `Run.sh` also copies the `result*/` of configurations 1, 2, 4, 5, 6 and 7 to
+`result*_serial/`, and `Run_MPI.sh` compares each `result*/*.txt` with them using `cmp`, and prints MISMATCH and fails when they
+differ (if `Run.sh` has not been run first, it prints a WARNING and does not compare).
 
 | File | Content |
 |---|---|
@@ -411,10 +438,12 @@ notes at the top of `Run_MPI.sh`), it compares each `result*/*.txt` with `cmp`, 
 | `param_ch*.txt` | configuration 7 (ice flow in valleys) |
 | `Make_input.py` | builds the inputs in `data/` (initial ice thickness of the similarity solution, cone, V-shaped valley and ice, valleys and ice mounds) |
 | `Check_halfar.py`, `Check_cirque.py`, `Check_ava.py`, `Check_lc.py`, `Check_chan.py` | checks |
+| `restart_check.sh` | configuration 8 (makes copies of `param_min.txt`, runs them and compares the save and Log.txt; called by `Run.sh` and `Run_MPI.sh`) |
 | `Run.sh`, `Run_MPI.sh` | execution (serial, MPI) |
 | `Fig.py` | figures (setup.webp, halfar.webp, cirque.webp, avalanche.webp, lc.webp, chan.webp) |
 | `result*/` | gridded output (Hi, Sw, Z and others) and Log.txt |
-| `save_lc*/`, `save_min*/` | saves of configurations 5 and 3 (`glacier.dat` and others) |
+| `result*_serial/` | copies of the serial results of configurations 1, 2, 4, 5, 6 and 7 left by `Run.sh` (`Run_MPI.sh` compares the gridded output) |
+| `save_lc*/`, `save_min*/`, `save_rs_*/` | saves of configurations 5, 3 and 8 (`glacier.dat` and others; for configuration 8, the run straight through `_all` and the restarts at 12 h and 12.5 h `_b12`, `_m12`) |
 | `Screen*.log` | screen output (the checks read the S_total column) |
 
 ## Related documents
@@ -424,8 +453,11 @@ notes at the top of `Run_MPI.sh`), it compares each `result*/*.txt` with `cmp`, 
 - [Choosing the diagonal share d](../../../docs/en/users_guide/diagratio.md) — the 9-point weights (§2.1), isotropy at d = 1/3
   (§2.3), d for glaciers and lava flows (§3)
 - [docs/glacier_plan.md](../../../docs/glacier_plan.md) (in Japanese) — design and the known compromises in §7
+- [Suspend and Restart](../../../docs/en/users_guide/restart.md) — "Agreement with an uninterrupted run" and the exception of the
+  elevation factor of precipitation (configuration 8)
 - developer.md §45 (glacier module; §45.1 SIA diffusion coefficient, §45.2 D∞ avalanches, §45.3 erosion coupling length, §45.4
-  default of gl_lc), §65 (defaults of snow and glacier), §99 (8-neighbour 9-point stencil for the SIA and lava flow)
+  default of gl_lc), §65 (defaults of snow and glacier), §99 (8-neighbour 9-point stencil for the SIA and lava flow), §7.8 and §7.9
+  (precipitation at the start of a restart, and the restart round trip of configuration 8)
 - [test/lava](../../lava/en/README.md) — test of lava flow using the same 8-neighbour components
 - [examples/glacier_valley](../../../examples/glacier_valley/en/README.md) — example of a valley glacier
 

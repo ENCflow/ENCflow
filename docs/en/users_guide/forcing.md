@@ -71,15 +71,23 @@ short note on just the outputs that concern it.
 
 - Evapotranspiration (Penman–Monteith and the like) and snowmelt (energy balance) that use radiation, wind and
   humidity. The simple methods based on air temperature alone are used instead, calibrated against observations with
-  `evap_kc` and `snow_ddf`.
-- Rain–snow partition by humidity; retention, refreezing and sublimation of water in the snowpack; a seasonal change of
-  the degree-day factor.
+  `evap_kc` and `snow_ddf`. The Hamon and Thornthwaite formulas are discontinuous at their switches (0 °C and
+  26.5 °C), and the monthly formula of Thornthwaite is fed the daily temperature.
+- Rain–snow partition by humidity; retention, refreezing and sublimation of water in the snowpack; redistribution of
+  snow by wind (drifts); a seasonal change of the degree-day factor.
 - A separate treatment of evaporation from the wet canopy, and drip from the canopy. Snow is intercepted by the same
-  equations as rain.
+  equations as rain, and the spare capacity of the canopy recovers only by evapotranspiration.
 - Suppression of evapotranspiration by snow cover (it is also drawn from the soil and groundwater under the snow), and
   evaporation from the sea surface.
-- Building the distribution of precipitation from the terrain. The elevation correction is only a factor linear in
-  elevation; distributions such as rain shadows are given with distribution files such as radar rainfall.
+- Differences of temperature by inversions or by the aspect of slopes (insolation). The lapse rate of temperature is
+  constant over the domain (when needed, make a temperature distribution in preprocessing and give it).
+- Spatial interpolation of gauge rainfall, correction of radar rainfall, and building the distribution of
+  precipitation from the terrain. The elevation correction is only a factor linear in elevation; distributions such as
+  rain shadows are given with distribution files made in preprocessing. A series of distribution files is not
+  interpolated between frames (constant over `dt_maplist`).
+- Verification against observations (evapotranspiration, snowpack, snowmelt runoff). The verification cases check
+  that the formulas are computed as written, and the examples that use snow and evapotranspiration are idealized
+  settings.
 
 ## Just try it (minimal input)
 
@@ -635,12 +643,13 @@ interception ratio (meteorological forcing, evapotranspiration, snow, glaciers a
 ## Verification cases
 
 - [test/chichibu](../../../test/chichibu/en/README.md): uniform rainfall on a real-terrain catchment, with regression checks for runoff collection and flood-wave propagation.
-- [test/prmap](../../../test/prmap/en/README.md): the time units of rainfall distributions (dt_mapunit, dt_maplist), the runoff rate runoff_rate, the staircase of series updates (dt_prupdate) and a save and restart, checked by the depth in a flat closed domain equalling the accumulated rain. It also checks that distributed rain is placed only on land cells, the checks of distribution values (NaN, negative values), reading bil, GeoTIFF and lists with more frames than the number of files that can be open, and the format of the time column of Log.txt in long runs.
+- [test/prmap](../../../test/prmap/en/README.md): the time units of rainfall distributions (dt_mapunit, dt_maplist), the runoff rate runoff_rate, the holding of precipitation between updates of `dt_prupdate`, the last time of a series, saves and restarts in the middle of a frame and between updates, and the combination with the fixed interception ratio, checked by the depth in a flat closed domain equalling the accumulated rain. It also checks that distributed rain is placed only on land cells, the checks of distribution values (NaN, negative values), reading bil, GeoTIFF and lists with more frames than the number of files that can be open, and the format of the time column of Log.txt in long runs.
 - [test/chichibu_icmap](../../../test/chichibu_icmap/en/README.md): regression of distributing a fixed-interception-ratio file to the bands on real terrain whose domain-mask window does not start at the origin, and the water balance of the total rain after interception.
 - [test/icevap](../../../test/icevap/en/README.md): equivalence of minimal input and explicitly specified defaults for fixed-rate interception, initial loss and constant evapotranspiration.
 - [test/sfzone](../../../test/sfzone/en/README.md): the effective rainfall through the two interception ratios of the initial loss (Kimura's f1 and R_sa, and a fixed ratio after the initial loss) matches the closed form, a distribution file and a uniform value agree bit for bit, and a save and restart agrees.
 - [test/evapdry](../../../test/evapdry/en/README.md): reduction by the dryness of the soil (evap_hglim). In a flat closed domain, the subsurface storage after rain matches the analytical solution (linear, then exponential decay).
 - [test/meteo](../../../test/meteo/en/README.md): the temperature series, maps, elevation correction and offset, modes 2–4 of potential evapotranspiration (monthly, Hamon, Thornthwaite) with the calendar, the elevation factor of precipitation, and the rain–snow partition and degree-day snowmelt, compared with the same equations solved in Python (pet_ref, accumulated evaporation, mean depth, field and mean of the snow water equivalent, total water).
+- [test/petmelt](../../../test/petmelt/en/README.md): potential evapotranspiration by the Hamon and Thornthwaite formulas and by monthly values (`f_evmodel` = 3, 4 and 2), and degree-day snowmelt. In a flat closed domain the depth and the snow water equivalent match, within rounding, the accumulation by the rule that evaluates the calendar day and the temperature at the end time of the step, and their deviation from the continuously evaluated solution stays within a bound proportional to Δt. The calendar across a leap day is also checked.
 - [test/gwwidth](../../../test/gwwidth/en/README.md), [test/gwsect](../../../test/gwsect/en/README.md): on cells with a river width or a section shape σ, the increase of evapotranspiration equals PET × area × time (gwsect also has a snowmelt configuration in which the sum of the snow and the surface water stays constant).
 - [test/wqsalt](../../../test/wqsalt/en/README.md): time-series input of the potential evapotranspiration (case evts: a triangular series repeated twice by the cyclic forcing; the cumulative evaporation matches the integral at the end of each cycle and exceeds it by (Δt/2)·PET, at most 0.033 mm, in between).
 - [test/bmi_vars](../../../test/bmi_vars/en/README.md): in a closed domain whose air temperature is at or below the snow threshold, all precipitation becomes snow and the snow water equivalent grows by PΔt per step (the all-snow side of the rain/snow split).

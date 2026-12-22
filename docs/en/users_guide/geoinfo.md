@@ -24,6 +24,7 @@ parameter file).
 - [Output and monitoring](#output-and-monitoring)
 - [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 The minimal configuration is just the grid definition (tutorial wave
 takes this form).
@@ -540,6 +541,39 @@ defaults. The basis of soil thickness and specific yield is also in
 - Real terrain: [tutorials/chichibu](../../../tutorials/chichibu/en/README.md)
 - For the format and coordinate system of distribution files, see the [input/output](io.md) and [coordinates](coordinates.md) chapters.
 - Subgrid channel elements such as channel width and levees are configured on the fn_channel side ([channel chapter](channel.md)).
+
+## What it cannot do, and the limits of accuracy
+
+Details for ponds and seawalls are in "What cannot be done" of their sections. Those that concern the whole chapter are
+the following.
+
+- **The grid is one grid of uniform spacing**: the cell size cannot vary from place to place (to solve part of the
+  domain more finely, use [nesting](nest.md)). The terrain is one ground elevation per cell; streets, channels and walls
+  narrower than a cell are represented by the channel mask, the [sub-grid channel](channel.md), levees and seawalls
+  (`fn_bank`, `fn_seawall`) or the porosity of buildings.
+- **Roughness is the value given for each cell**: Manning's n does not change with depth, season or the state of the
+  vegetation (except when it is overwritten during the run through BMI). Mapping land use to roughness is preprocessing
+  outside the model, and the values are quantities calibrated against recorded inundation.
+- **Sea-mask cells do not use bathymetry**: their elevation is forced to 0, and they are cells where the water level is
+  given without solving the flow. To solve waves travelling through the sea and the effect of the sea bed, treat the sea
+  as ordinary cells (`sw = 0`).
+- **The channel mask is a simple method**: it only deepens the cells and overrides the roughness, with no cross-section,
+  channel width or levees (those are `fn_channel` in [the channel chapter](channel.md)). Where the rasterized channel line
+  is offset by one cell from the valley line, the channel roughness and deepening go to the valley side (40 % of the
+  channel cells in the Chichibu catchment; moving the mask onto the flow line changes the discharge peak by 2 to 9 % and
+  the arrival time by 2 to 22 minutes; [the section above](#sea-mask-and-channel-mask)).
+- **Buildings are one porosity without direction**: the difference in how easily water flows along and across the rows of
+  buildings is not represented, and the drag coefficients `cd` and `kk` are calibration quantities that depend on the
+  density and layout of the buildings. For dense groups of buildings the default drag can be too small, and when the
+  buildings are about the size of a cell, making the building cells holes in the domain mask can match better
+  ([the section above](#drag-of-building-clusters-urban-inundation)).
+- **What has been verified**: the tests check the reading of masks and distribution files (chichibu_icmap, gtif), the stop
+  on the legacy STG grid (stg), moving the channel mask onto the flow line (river_flowline), uniform flow in a channel with buildings (bldgdrag), the
+  uptake of ponds and the ledger of substances (damwq) and seawalls (wallpond, D2 of salt). The real-terrain
+  [test/chichibu](../../../test/chichibu/en/README.md) is a case for regression and grid convergence and is not compared
+  with observations. A comparison with a laboratory experiment is in
+  [examples/toce_urban](../../../examples/toce_urban/en/README.md) (a grid with buildings as holes, and a coarse grid with
+  buildings as porosity); no test or example compares with recorded inundation of a real urban area.
 
 ## References
 

@@ -11,15 +11,15 @@ and the fixed supply-side concentration approximation of the water quality modul
 ([water quality chapter](../../../docs/en/users_guide/wq.md#sanitary-risk-of-sewer-surcharge-with-the-conduit-continuum-layer)).
 The pipe network has the same form as run D of [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) (one
 trunk main and a branch network, with per-cell storage coefficients), made into a self-contained 1-hour case. There is
-no analytical solution; what `Run.sh` judges is only that the water balance in `Log.txt` and the mass ledger in `wq.csv`
-agree with the reference.
+no analytical solution; what `Run.sh` judges is that the water balance in `Log.txt` and the mass ledger in `wq.csv`
+agree with the reference, and the conservation laws (total water, ledger closure and cumulative die-off).
 
 The rain of 100 mm/h × 30 minutes (51.66 mm in total) exceeds the mean pipe capacity of 16.0 mm, and sewage starts to
 spout from the inlets at 13–14 minutes. In 1 hour 2.0008×10⁷ units (2.0×10¹³ CFU) of coliforms come
 out onto the ground; 94.2 % stay on the surface, 5.6 % die off and 0.24 % go back into the pipes through the inlets.
-At 60 minutes the contamination stays in the 7 columns at the low east end (x ≥ 330 m). In the manual checks computed
-from the result files (computations not included in Run.sh), the total water matches the held cumulative rain within
-the last printed digit of the Log, and the ledger closes within the print rounding.
+At 60 minutes the contamination stays in the 7 columns at the low east end (x ≥ 330 m). The total water matches the
+held cumulative rain within the last printed digit of the Log, and the ledger closes within the print rounding
+(`Check_sewer_wq.py`).
 
 **Contents**
 
@@ -152,9 +152,9 @@ N_{sub} = \left\lceil \frac{\Delta t}{\Delta t_{\lim}} \right\rceil = \left\lcei
 
 ## Pass criteria
 
-**What Run.sh judges.** One item, the agreement with the reference (criterion 1). No script checks the conservation
-laws (total water and closure of the ledger); they are kept only through the agreement with the reference. The manual
-checks at the end of this section examine the conservation laws.
+**What Run.sh judges.** The agreement with the reference (criterion 1) and the 3 conservation laws that
+`Check_sewer_wq.py` checks from `result/` (criteria 2–4). It FAILs if any is not met. The rain time series, the time step
+and the decay coefficient are read from `param.txt`.
 
 **1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number of `result/Log.txt` and
 `result/wq.csv` is compared with the number at the same position in `reference/`. $`a`$ is the run value, $`b`$ the
@@ -175,19 +175,32 @@ column of `Log.txt` and the `in_gwc_g` column (the cumulative spouted mass) of `
 `reference/param.txt`, the comparison stops as impossible. The reference holds the values of the default build
 (`OPT = strict` in `make.inc`); how the values change with `-Ofast` builds is in the Limitations section.
 
-**Manual checks (computations not included in Run.sh).** The following 3 quantities are computed from the result
-files. They do not count toward pass or fail. The values are in the table of the results, and the residual of (b) is
-drawn in Figure 2 (c) (`Fig.py` also prints the values).
+**2. Total water** (`Check_sewer_wq.py`). In all 13 rows of `Log.txt`, the difference between $`S_{total}`$ with all
+significant digits and the held cumulative rain $`P_{\mathrm{held}}`$ (Theory section) is checked. The tolerance is 100
+times the last printed digit, $`10^{-14}`$ m.
 
-**(a) Total water.** In all 13 rows of `Log.txt`, the difference between $`S_{total}`$ with all significant digits and the
-held cumulative rain $`P_{\mathrm{held}}`$ (Theory section) is compared with the last printed digit, $`10^{-14}`$ m.
+```math
+\max_{t} \left\lvert S_{total}(t) - P_{\mathrm{held}}(t) \right\rvert \le 10^{-12}\ \mathrm{m}
+```
 
-**(b) Ledger closure.** In all rows of `wq.csv`, the check is whether the residual $`I - R - D - M`$ lies inside the sum of
-the print rounding of the 4 columns, $`(q_I + q_R + q_D + q_M)/2`$ ($`q_X`$ is the last printed digit (8 significant
-digits) of column $`X`$).
+**3. Ledger closure** (`Check_sewer_wq.py`). In all rows of `wq.csv`, the residual $`I - R - D - M`$ must lie inside the
+sum of the print rounding of the 4 columns, and the other 22 columns of the ledger must be 0 in every row (the domain is
+closed, and there is no concentration in the rain, no initial mass and no infiltration). $`q_X`$ is the last printed
+digit (8 significant digits) of column $`X`$. If the ledger closes inside the computation, the residual of the printed
+values cannot exceed this sum. The residual is drawn in Figure 2 (c).
 
-**(c) Cumulative die-off.** The ratio of $`D`$ at 60 minutes to $`\int_0^{60\,\mathrm{min}} k\,M\,dt`$, computed with the
-trapezoidal rule from $`M`$ every minute.
+```math
+\left\lvert I - R - D - M \right\rvert \le \frac{q_I + q_R + q_D + q_M}{2}
+```
+
+**4. Cumulative die-off** (`Check_sewer_wq.py`). The ratio of $`D`$ at 60 minutes to
+$`\int_0^{60\,\mathrm{min}} k\,M\,dt`$, computed with the trapezoidal rule from $`M`$ every minute, is checked. The
+tolerance $`10^{-3}`$ is well above the present deviation (which includes the error of the trapezoidal rule on 1-minute
+samples) and well below a mistake in the coefficient $`k`$ (such as days taken for hours).
+
+```math
+\left\lvert \frac{D(60\ \mathrm{min})}{\int_0^{60\,\mathrm{min}} k\,M\,dt} - 1 \right\rvert \le 10^{-3}
+```
 
 ## Results
 
@@ -197,7 +210,7 @@ trapezoidal rule from $`M`$ every minute.
 the mean pipe capacity. The large open markers are the reference. The pipe storage S_grnd exceeds the mean capacity
 (confined) between 10 and 15 minutes, is largest at 26.5 mm in the row at 30 minutes, and after the rain drops to
 24.3 mm as spouting continues. (b) Mass ledger (`wq.csv`; lines are the run, open markers the reference every 5 minutes). (c) Residual of
-the ledger closure $`I - R - D - M`$ (not judged). The grey band is the sum of the print rounding of the 4 columns (8
+the ledger closure $`I - R - D - M`$ (criterion 3). The grey band is the sum of the print rounding of the 4 columns (8
 significant digits). (d) Conduit head along x. Lines are the trunk row, dots the branch row at the north edge, the
 grey solid and dashed lines the crowns of the trunk and the branches, and light blue the surface water at 60 minutes.
 (e) Concentration at 60 minutes (white: C = 0) and the probes. (f) Concentration at the probes. The dotted line is the
@@ -207,9 +220,9 @@ concentration of spouted water.
 |---|---|---|---|
 | Regression: `Log.txt` | Byte-identical to the reference | ULP = 0, RTOL = 0 (all columns) | Pass (criterion 1) |
 | Regression: `wq.csv` | Byte-identical to the reference | ULP = 0, RTOL = 0 (all columns) | Pass (criterion 1) |
-| Total water S_total (all 13 rows) | 0.05166388888889 m in the rows at 35–60 minutes | Held cumulative rain (51.66389 mm from 31 minutes) | Manual check (a): only the 20-minute row differs by 1 in the last digit; the other rows agree to all digits |
-| Ledger closure I − R − D − M | +0.51 units at 60 minutes, largest magnitude 0.87 units (51 minutes) | Sum of the print rounding of the 4 columns (at most 1.05 units) | Manual check (b): inside the rounding at all times |
-| Die-off D (60 minutes) and ∫kM dt (trapezoidal rule on M every minute) | Ratio 1.000014 | 1 | Manual check (c) |
+| Total water S_total (all 13 rows) | 0.05166388888889 m in the rows at 35–60 minutes | Held cumulative rain (51.66389 mm from 31 minutes) | Pass (criterion 2): only the 20-minute row differs by 1 in the last digit (difference 6.7e−15 m); the other rows agree to all digits |
+| Ledger closure I − R − D − M | +0.51 units at 60 minutes, largest magnitude 0.87 units (51 minutes) | Sum of the print rounding of the 4 columns (at most 1.05 units) | Pass (criterion 3): inside the rounding at all times (at most 0.86 of the sum); the other 22 columns are 0 in every row |
+| Die-off D (60 minutes) and ∫kM dt (trapezoidal rule on M every minute) | Ratio 1.000014 | 1 (tolerance 1e−3) | Pass (criterion 4) |
 | Cumulative spouted mass I (30, 40, 60 minutes) | 1.6930e7, 1.9975e7, 2.0008e7 units | — | — |
 | Breakdown at 60 minutes (relative to I) | Surface 94.17 %, die-off 5.59 %, back into the pipes 0.244 % | Sums to 100 % | — |
 | Printed stability limit of the conduit layer | 0.0372 s, 3 substeps | — | — |
@@ -240,9 +253,10 @@ concentration of spouted water.
 
 ## Limitations
 
-- There is no analytical solution; the only judgement is the agreement with the reference. The total water and the
-  ledger closure hold within the last printed digit and within the rounding in the manual checks, but are not judged
-  automatically.
+- There is no analytical solution, and the flow and the concentration fields are checked only by the agreement with the
+  reference. The conservation laws (criteria 2–4) are checked within the printed digits, so the check of the ledger
+  closure cannot tell an error smaller than the sum of the print rounding (about 1 unit once the cumulative values
+  exceed 10⁷ units; a relative 5×10⁻⁸).
 - The computation is sensitive to rounding around the time the sewer starts to spout, so with `-Ofast` builds
   (`OPT = fast` in `make.inc`) the water volume and the ledger change by a relative 5×10⁻⁶ or so from build to build
   (developer.md §10 and §169.2).
@@ -264,22 +278,24 @@ concentration of spouted water.
 
 ```
 make
-./Run.sh            # serial (about 25 s of CPU on one thread). Compares Log.txt and wq.csv with the reference (ULP = 0, RTOL = 0)
-./Run_MPI.sh 2      # MPI (N ranks, default 2). Compared with the same serial reference under the same condition
+./Run.sh            # serial (about 25 s of CPU on one thread). Compares Log.txt and wq.csv with the reference (ULP = 0, RTOL = 0) and checks the conservation laws
+./Run_MPI.sh 2      # MPI (N ranks, default 2). Compared with the same serial reference under the same condition, with the same conservation checks
 python3 Fig.py      # draw Figures 1 and 2 into figs/ (python3 Fig.py en draws the English versions into en/figs/)
 ```
 
-`Compare_ref.sh` decides pass or fail (criterion 1). `Run_MPI.sh N` compares `Log.txt` and `wq.csv` of an N-rank run
-(2 by default) with the serial reference under the same condition (ULP = 0, RTOL = 0, all columns). The reference is
-regenerated with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of CLAUDE.md). The nightly
-CI runs the serial case, MPI np = 1, 2 and 4 (release), and the bit-for-bit comparison of debug serial and
-np = 2. The CI on every push does not run it.
+`Compare_ref.sh` (criterion 1) and `Check_sewer_wq.py` (criteria 2–4) decide pass or fail. `Run_MPI.sh N` compares
+`Log.txt` and `wq.csv` of an N-rank run (2 by default) with the serial reference under the same condition (ULP = 0,
+RTOL = 0, all columns) and checks the same conservation laws. The reference is regenerated with `./Run.sh -u` only
+after a person has checked the results (absolute rule 1 of CLAUDE.md). The nightly CI runs the serial case, MPI
+np = 1, 2 and 4 (release), and the bit-for-bit comparison of debug serial and np = 2. The CI on every push does not
+run it.
 
 | File | Contents |
 |---|---|
 | `param.txt` | Parameters (conduit layer, water quality, probes) |
 | `data_sewer/` | Ground elevation `z.txt` and the per-cell maps of the conduit layer (`cap_T`, `cnd_T`, `bot_T`, `sy_T`, `slot_T`, `inlet`) |
-| `Run.sh`, `Run_MPI.sh` | Run and comparison with the reference (`FILES="Log.txt wq.csv"`, ULP = 0, RTOL = 0, all columns) |
+| `Run.sh`, `Run_MPI.sh` | Run, comparison with the reference (`FILES="Log.txt wq.csv"`, ULP = 0, RTOL = 0, all columns) and check of the conservation laws |
+| `Check_sewer_wq.py` | Check of the conservation laws (criteria 2–4) |
 | `Fig.py` | Figures 1 and 2 |
 | `reference/` | `Log.txt`, `wq.csv` and `param.txt` to compare with, and the build record (`env/`) |
 | `result/` | Results (`Log.txt`, `wq.csv`, maps of H, Hgc, C and others every 30 minutes, `probes/`) |

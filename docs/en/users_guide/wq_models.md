@@ -195,6 +195,10 @@ $`f_x`$ of the groundwater model carries the column mass at the same rate
 \qquad c_g \mathrel{+}= -\Delta c_q\,g_v\,w
 ```
 
+The accompanying infiltration comes before the lateral groundwater flow, and the substance of the rain
+of the step reaches the surface before that. The concentration that the lateral flow and the seepage
+carry includes both the water that soaked in during the step and its substance ([§11](#11-changes-that-altered-results-for-comparing-with-earlier-versions)).
+
 ### 4.2 Underground transport and seepage (automatic with f_gwlateral = 1)
 
 The mass flux, the upwind volumetric concentration times the lateral
@@ -229,11 +233,8 @@ and the seepage and retained water taken in by landform change move water
 only (the layer-1 concentration becomes apparently higher or lower, and the
 return water through layer 2 or the conduits is clean water;
 [Figure 4 of the chapter](wq.md#paths-that-carry-matter-and-paths-that-do-not)).
-The substance entering by infiltration joins the groundwater pool after the
-lateral flow and pumping of the same step (a lag of one step; of the order of
-1e-4 relative).
-Verification: [test/gwseep](../../../test/gwseep/en/README.md) (the cycle
-infiltration → lateral flow → seepage → re-infiltration closes the ledger
+Verification: [test/gwseep](../../../test/gwseep/en/README.md) (the path
+infiltration → lateral flow → seepage closes the ledger
 to_gw − seep = mass_gw; $`R`$ = 1e12 immobilises the mass).
 
 ## 5. Surface buildup and washoff
@@ -454,7 +455,8 @@ model that counts the infiltration is used).
 ```
 
 $`f_x`$ is the infiltration of the step and $`C_{inf}`$ the concentration of the infiltrating
-water (the surface water before the infiltration; 0 for rain soaking into dry ground).
+water (the surface water before the infiltration; the substance of the rain reaches the surface before
+the infiltration, so rain soaking into dry ground has the concentration of the rain; [§11](#11-changes-that-altered-results-for-comparing-with-earlier-versions)).
 Underground, the concentration that moves with the water (lateral flow, seepage and well
 pumping; §4) is $`\min(c_g/h_g,\ C_s)`$ (the part above the solubility, left when evaporation
 removed water only, stays in the soil).
@@ -541,6 +543,7 @@ is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-21 | The substance of the rain (`wq_rain_conc`, `wq_rain_series`) reaches the surface before the infiltration, and the accompanying infiltration comes before the lateral groundwater flow (§4, §8) | Runs that use a rain concentration with the accompanying infiltration (`f_wq_infil = 1`), and runs that use the accompanying infiltration with lateral groundwater flow (`f_gwlateral = 1`). Before, the substance of the rain was added after the infiltration: one step of the rain's substance was left on the dry surface after the rain stopped (1.39 g in test/evapdry), and while it rained the surface concentration was higher than the concentration of the rain. The lateral flow did not carry the substance that soaked in during the step, and the concentration of the seeping water was slightly off (in test/gwwidth, up to 4.5e-3 off the rain concentration of 1 mg/L; now 0) | §30.13 |
 | 2026-12-20 | A gap in the numbering of the point- and area-source groups, a load on a group without cells, and negative values in the load and concentration time series (`wq_pt_series`, `wq_ar_series`, `wq_in_series`, `wq_rain_series`) stop the run at initialization | Such runs used to go on, leaving out the loads of the groups after a gap and of groups without cells and using the negative values as given; they now stop. With the groups renumbered without gaps and the values set to 0 or more, the results are the same as before | §187.3 |
 | 2026-12-20 | A point or area source whose cells include a sea cell of the sea mask stops the run at initialization, and the distributed source (`fn_wq_map`) is not put into sea cells (sea cells hold no mass; §1) | Computations combining a distributed source with the sea mask: the mass entering through the distributed source is that of the land cells. Before, it also entered sea cells; that part was counted as an input of the ledger but never appeared in the stock, so the ledger did not close, and in runs without `wq_sea_conc` the water entering the land from the sea kept carrying that substance (in param_map.txt of test/wqbound, `in_map_g` was 6333.33 g including the 8 sea cells; now 6166.67 g for the land cells only). Runs with a point or area source on a sea cell stop (with the sea cells removed, the loads of the land cells enter as before) | §187.2 |
 | 2026-12-20 | Horizontal mixing (`wq_diff`) stops at the edges of virtual walls (channel levees, seawalls, and the bunds and outlets of paddy plots), also during overflow (§7) | Computations combining horizontal mixing with virtual walls. Before, mixing acted between the wet cells on the two sides of a wall even in still water below the crest, and the substance crossed the wall (in mixbank, mixsea and mixplot of test/wqsalt, the concentration outside the wall after 2 h was 0.125 mg/L; now 0) | §187.1 |

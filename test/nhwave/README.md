@@ -231,7 +231,8 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 ./Dispersion.py     # 分散関係の走査(23 本、1 スレッドで CPU 約 20 分。scan/ と Dispersion_result.md に書く。判定なし)
 ```
 
-reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。CI では回しません。
+reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。
+夜間の CI(`nightly.yml` の rest-ref)が、`Run.sh` と `Run_MPI.sh 2` を回します。
 `Fig.py` は、`../nhwave_nh/result` があれば非静水圧の水位を図 2 に重ね、`scan/` があれば図 3 を描き直します(なければ
 既存の図 3 を残す)。図 3 の非静水圧の点は、[test/nhwave_nh](../nhwave_nh/README.md) の `param.txt` の水深 `h0`・
 `f_user_routine`・`tt`・`dir_result` を変えた計算の結果を `scan/nh_<モード>_h<水深>_s2/result/` に置き、中央のセル P2

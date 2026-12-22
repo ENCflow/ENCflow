@@ -9,11 +9,12 @@ A regression test in which a single 1 m × 1 m box culvert across an embankment 
 is always dry. While the upstream depth $`h_1`$ falls from 3 m to 0.43 m, the flow passes in turn through the three ranges of the
 discharge law in [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md) §2 (the pipe formula as the
 cap, a submerged inlet with the weir formula still smaller, and a free weir with the inlet not submerged). Pass or fail is decided
-by agreement of `Log.txt` with the reference (ULP = 0).
+by agreement of `Log.txt` with the reference (ULP = 0) and by four judgements that `Check_culvert.py` makes from the discharge
+law and the volume balance.
 
 Since the downstream side is dry, the discharge depends on $`h_1`$ alone and can be recovered from the differences of the storage S
 in `Log.txt`. The recovered discharge decreases monotonically over the whole range and differs from the discharge law by −0.098 to
-+0.055 % (not used for pass or fail).
++0.055 % (tolerance ±0.2 %).
 
 **Contents**
 
@@ -132,7 +133,8 @@ h_1(0) = 3\ \mathrm{m}
 
 ## Pass criteria
 
-`Run.sh` makes one judgement.
+`Run.sh` makes five judgements. Judgement 1 is the agreement with the reference; judgements 2–5 are made by `Check_culvert.py`
+from the ledger and `Log.txt`.
 
 **1. Agreement with the reference** (`../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number in `result/Log.txt` is compared with
 the number at the same position in `reference/Log.txt`. $`a`$ is the computed value, $`b`$ the reference value and $`q`$ the last
@@ -145,8 +147,49 @@ columns agree.
 ```
 
 If `param.txt` differs from `reference/param.txt`, the comparison stops as not comparable. `Run_MPI.sh N` compares a run on N ranks
-(default 2) with the same serial reference under the same condition (`ULP=0`). The comparison with the discharge law (Figure 2) and
-the ledger `culvert0001.csv` are not part of the judgement.
+(default 2) with the same serial reference under the same condition (`ULP=0`) and makes judgements 2–5 in the same way as the
+serial run.
+
+**2. The target discharge of the ledger matches the discharge law to the printed digits** (`Check_culvert.py`). In the 240 rows
+of the ledger `culvert0001.csv` (every minute), the target discharge $`Q_{target}`$ is compared with the discharge law $`Q`$
+computed from the levels ref_in and ref_out of the representative cells in the same row ($`\eta_u`$, $`\eta_d`$). The ledger prints
+8 significant digits, so with $`\delta_u`$, $`\delta_d`$ and $`\delta_Q`$ as half of the last printed digit of $`\eta_u`$, $`\eta_d`$
+and $`Q_{target}`$, a row passes when the difference is within the rounding passed through the law plus $`10^{-12}Q`$ for the
+differences of double-precision evaluation:
+
+```math
+\left|Q_{target} - Q(\eta_u, \eta_d)\right| \le \max_{s_u,\, s_d = \pm 1}\left|Q(\eta_u + s_u\delta_u,\ \eta_d + s_d\delta_d) - Q(\eta_u, \eta_d)\right| + \delta_Q + 10^{-12}\,Q(\eta_u, \eta_d)
+```
+
+**3. The cumulative volume of the ledger matches the decrease of S** (`Check_culvert.py`). The downstream column drains all the
+water that enters it, so the water in the domain decreases only by the culvert discharge. At the 120 times of `Log.txt` (every 2
+minutes), the cumulative volume $`V`$ of the ledger is compared with the decrease of S × $`A_{total}`$. $`\delta_V`$ is half of the
+last printed digit of $`V`$ (8 significant digits), $`A_{total} \times 10^{-14}`$ is the rounding of the two printed values of S,
+and $`10^{-6}`$ m³ covers the rounding of the double-precision accumulation over 28,800 steps (estimated at about
+$`10^{-7}`$ m³).
+
+```math
+\left|V(t) - A_{total}\bigl(S(0) - S(t)\bigr)\right| \le \delta_V + A_{total} \times 10^{-14} + 10^{-6}\ \mathrm{m^3}
+```
+
+**4. The recovered discharge decreases monotonically and passes through the three ranges** (`Check_culvert.py`). The case passes
+when $`Q_k`$ of the theory section satisfies $`Q_{k+1} < Q_k`$ in all 120 intervals and the tank-mean depth $`\bar h_{1,k}`$ at the
+middle of the interval falls at least once in each of the pipe range ($`\bar h_{1,k} > h_x`$), the submerged-weir range
+($`D \le \bar h_{1,k} \le h_x`$) and the weir range ($`\bar h_{1,k} < D`$). $`h_x`$ = 1.2502 m is the crossing of the two formulas.
+If the law dipped at $`h_1 = D`$ or $`h_x`$, the recovered discharge would rise in that interval and the case would fail.
+
+**5. The recovered discharge is close to the discharge law** (`Check_culvert.py`). The case passes when the relative difference
+between $`Q_k`$ and the law computed with the tank-mean depth is within 0.2 %.
+
+```math
+\left|\frac{Q_k}{Q(\bar h_{1,k})} - 1\right| \le 2 \times 10^{-3}
+```
+
+The law is evaluated at the level of a single representative cell, so $`Q_k`$ departs from the law by the fall of the water
+surface towards the inlet (0.1–0.3 mm) and by the sloshing of the tank (theory section). The tolerance of 0.2 % is about twice the
+largest departure in this case, 0.098 %. A difference of 1–2 % in the weir coefficient (0.35) or the pipe coefficient $`C_p`$
+exceeds it (in trials that ran only the judgement with changed coefficients, the largest difference was 1.06 % with the weir
+coefficient +1 % and 1.73 % with $`c_e`$ = 0.45).
 
 ## Results
 
@@ -154,13 +197,17 @@ the ledger `culvert0001.csv` are not part of the judgement.
 
 **Figure 2** Results. (a) Discharge and upstream depth. Circles are the discharge recovered every 2 minutes from S in `Log.txt`
 (horizontal axis: tank-mean depth), dots are the target discharge of the ledger (horizontal axis: depth of the representative
-cell; thinned to every 3 minutes), and the black line is the discharge law. (b) Relative difference from the law (not judged).
+cell; thinned to every 3 minutes), and the black line is the discharge law. (b) Relative difference from the law (judgement 5).
 (c) Upstream depth over time. The thick grey line is the drain curve of a level tank solved with the discharge law. (d) Depth
 differences: representative cell − tank mean (instantaneous values of the ledger every minute) and tank mean − drain curve.
 
 | Criterion | Quantity compared | Result |
 |---|---|---|
 | 1. Agreement with the reference | 121 rows of `Log.txt` | All digits agree (`PASS: result/Log.txt (identical)`) |
+| 2. Target discharge of the ledger and the law | 240 rows of the ledger | Difference at most 0.991 of the rounding bound (relative $`8.3 \times 10^{-8}`$) |
+| 3. Cumulative volume of the ledger and the decrease of S | 120 times every 2 minutes | Largest difference $`4.95 \times 10^{-4}`$ m³ (0.987 of the rounding bound) |
+| 4. Monotonic decrease and the three ranges | 120 recovered intervals | Smallest drop from the previous interval 0.0074 m³/s (1.66 %); pipe 45, submerged weir 13, weir 62 intervals |
+| 5. Relative difference from the law | 120 recovered intervals | −0.098 to +0.055 % (tolerance ±0.2 %) |
 
 | Tank-mean depth $`\bar h_1`$ (m) | Range | Discharge recovered from S (m³/s) | Discharge law (m³/s) | Relative difference |
 |---|---|---|---|---|
@@ -170,9 +217,11 @@ differences: representative cell − tank mean (instantaneous values of the ledg
 | 0.5986 | Weir | 0.7172 | 0.7177 | −0.067 % |
 | All 120 intervals | Pipe 45, submerged weir 13, weir 62 | 5.075 → 0.440 | | −0.098 to +0.055 % |
 
-- Criterion 1 passes.
+- All five criteria pass. The differences in criteria 2 and 3 reach 0.99 of the rounding bound, but the bound is an upper limit
+  set by the rounding alone, so it is not exceeded as long as the run follows the law and the balance.
 - The recovered discharge is smaller than in the previous interval in all 120 intervals and decreases monotonically from
-  5.075 m³/s ($`\bar h_1`$ = 2.972 m) to 0.440 m³/s (0.433 m). There is no dip just above $`h_1 = D`$.
+  5.075 m³/s ($`\bar h_1`$ = 2.972 m) to 0.440 m³/s (0.433 m). There is no dip just above $`h_1 = D`$. The smallest drop from
+  the previous interval is 0.0074 m³/s (1.66 %), in the last interval.
 - The target discharge of the ledger matches the discharge law computed with the level of the representative cell in the same step
   within a relative $`8.3 \times 10^{-8}`$ (the ledger prints 8 significant digits). The culvert sets its discharge exactly by the
   law.
@@ -197,9 +246,9 @@ differences: representative cell − tank mean (instantaneous values of the ledg
 
 ## Limitations
 
-- The only judgement is the agreement with the reference. The difference from the law, the monotonicity and the drain curve are
-  not judged by `Run.sh` (they are seen in Figure 2). If the discharge law changes, the case passes once the reference is
-  regenerated.
+- The discharge law of criteria 2 and 5 is the formula copied into `Check_culvert.py`. Only the range this case passes through is
+  copied (free overflow with the outlet not submerged, culvert length 0, no opening rule or driftwood); when the formula of the law
+  changes, the formula of the check is changed too. The drain curve (Figure 2 (c), (d)) is not judged.
 - Because the downstream side is dry, submerged overflow ($`h_2/h_1 \ge 2/3`$), a submerged outlet
   ($`\eta_d > z_{out} + (d_c + D)/2`$), pipe friction ($`L > 0`$) and the step cap are not exercised. Reverse flow is used by
   [test/wqstruct](../../wqstruct/en/README.md), the weir coefficient `culv_cw` and the gate rule by
@@ -217,20 +266,21 @@ differences: representative cell − tank mean (instantaneous values of the ledg
 
 ```
 make
-./Run.sh            # serial (about 6 s of CPU on 1 thread); compares Log.txt with the reference (ULP = 0)
-./Run_MPI.sh 2      # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks)
+./Run.sh            # serial (about 6 s of CPU on 1 thread); compares Log.txt with the reference (ULP = 0) and makes judgements 2–5
+./Run_MPI.sh 2      # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks); the same judgements as the serial run
 python3 Fig.py      # draws Figures 1 and 2 in figs/ (python3 Fig.py en draws the English versions in en/figs/)
 ```
 
-The reference is regenerated with `./Run.sh -u` only after a human has checked the results (absolute rule 1 of CLAUDE.md). This
-case is not run in CI.
+The reference is regenerated with `./Run.sh -u` only after a human has checked the results (absolute rule 1 of CLAUDE.md).
+The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
 
 | File | Contents |
 |---|---|
 | `param.txt` | The configuration (with a reference) |
 | `data_culvert/` | Ground `z.txt`, initial depth `hinit.txt` and the stage cells `stage.txt` |
 | `make_init.py` | Script that writes `data_culvert/` (the data are committed) |
-| `Run.sh`, `Run_MPI.sh` | Run and comparison with the reference |
+| `Run.sh`, `Run_MPI.sh` | Run, comparison with the reference and the judgements of `Check_culvert.py` |
+| `Check_culvert.py` | Judgements 2–5 (ledger and law, volume balance, monotonicity, difference from the law; standard library only) |
 | `reference/` | `Log.txt` and `param.txt` to compare with, and the build record (`env/`) |
 | `Fig.py` | Figures 1 and 2 (the setup from `param.txt` and `data_culvert/`, the results from `result/`) |
 | `result/` | Results (`Log.txt`, the culvert ledger `structures/culvert0001.csv`, the fields at the start and after 4 hours) |

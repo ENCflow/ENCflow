@@ -200,22 +200,31 @@ one-layer model discretized with the ENC $`\Lambda`$.
   difference of the projection coefficients in the wall row matters more as $`\beta = h^2/4`$ grows.
 - The CG iterations increase with $`\varepsilon = (H/\Delta x)^2`$ (4, 64, 256).
 
-**Runs with another solver and with the active set (not judged).** One line was added to `param.txt`, and the same
-quantities of `result/Log.txt` were compared with the reference.
+**Runs with another solver and with the active set (not judged).** Lines of `param.txt` were added or rewritten, and
+the same quantities of `result/Log.txt` were compared with the reference.
 
 | Configuration | Line changed | Difference of `Log.txt` from the reference | Periods at P2 and P1 | Iterations (mean, max) | CPU |
 |---|---|---|---|---|---|
 | default (`Run.sh`) | — | 0 digits (all columns) | 6.3227 s, 6.3304 s | 48, 51 | 46 s |
 | active set | `f_nh_adaptive = 1` | 0 digits (all columns) | the same | 48, 51 | 45 s |
 | Jacobi | `nh_solver = 1` | S (3 lines), V_max and Q_max (1 line each) differ by 1 digit; Runge in 16 lines | the same | 416, 500 (9 steps reach the limit) | 2 min 30 s |
+| bed-slope terms | `f_nh_slope = 1` | S (2 lines) differs by 1 digit; Runge in 12 lines | the same | 60, 66 | about 1 min |
+| Jacobi + bed-slope terms | `nh_solver = 1`, `f_nh_slope = 1` | S (3 lines), V_max and Q_max (1 line each) differ by 1 digit; Runge in 9 lines | the same | 416, 500 (9 steps reach the limit) | about 13 min |
 
 - With the active set, the wave fills the whole tank, so all cells (10000) are active and the computation is the same
   as the default. The effect of the margin width cannot be checked in this tank.
 - Jacobi converges slowly for this matrix with ε = 64, and 9 of the 2000 steps stop at the iteration limit. Even so,
   the probe water levels agree with the default within 1 unit of the last printed digit ($`10^{-5}`$ m).
-- Jacobi combined with the bed-slope terms (`f_nh_slope = 1`) also runs without stopping in the default build. An
-  optimized build that traps the division-by-zero exception (`-Ofast` with `-ffpe-trap`), built for an AVX2 CPU,
-  stops at the first step (the Results section of [test/nhsolitary](../../nhsolitary/en/README.md);
+- With the bed-slope terms (`f_nh_slope = 1`), the part of the pressure term due to the surface slope remains even on a
+  flat bed (the Results section of [test/nhsolitary](../../nhsolitary/en/README.md)), but it is small for this wave with
+  an amplitude of $`10^{-3}`$ of the depth: `Log.txt` differs by 1 unit of the last printed digit, and the periods are
+  the same. CG moves the slope terms to the right-hand side by Picard iteration, so the iterations increase 1.25 times.
+  Combined with Jacobi, the number of sweeps and the steps reaching the limit are the same as in the run with Jacobi
+  alone, and the probe water levels agree with the CG run with the slope terms within 1 unit of the last printed digit
+  ($`10^{-5}`$ m). Jacobi recomputes the coefficients of the slope terms at every sweep, so the CPU time is about 5 times
+  that of the run with Jacobi alone.
+  An optimized build that traps the division-by-zero exception (`-Ofast` with `-ffpe-trap`), built for an AVX2 CPU,
+  stops at the first step with Jacobi (the Results section of [test/nhsolitary](../../nhsolitary/en/README.md);
   docs/developer.md §69.12).
 
 ## Limitations
@@ -246,9 +255,10 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 
 ```
 
 The reference is rebuilt with `./Run.sh -u` only after a person has checked the results (absolute rule 1 of
-CLAUDE.md). This case is not run in CI. `Fig.py` uses functions of `Fig.py` and `Dispersion.py` in
-[test/nhwave](../../nhwave/en/README.md), and overlays the hydrostatic water level and profile on Figure 2 when
-`../nhwave/result` exists.
+CLAUDE.md).
+The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
+`Fig.py` uses functions of `Fig.py` and `Dispersion.py` in [test/nhwave](../../nhwave/en/README.md), and overlays the
+hydrostatic water level and profile on Figure 2 when `../nhwave/result` exists.
 
 | File | Contents |
 |---|---|

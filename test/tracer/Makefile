@@ -15,9 +15,10 @@ SRCDIR	= $(TOPDIR)/src
 
 all: links inputs
 
-inputs: z_a10.txt
+# make_init.py は 4 つの入力を一度に書く。どれかが無いか make_init.py より古ければ作り直す
+inputs: z_a10.txt z_a20.txt z_b.txt inflow_b.txt
 
-z_a10.txt: make_init.py
+z_a10.txt z_a20.txt z_b.txt inflow_b.txt: make_init.py
 	python3 make_init.py
 
 # シンボリックリンクの作成

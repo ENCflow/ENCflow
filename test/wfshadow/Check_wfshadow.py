@@ -250,6 +250,7 @@ def case_base(res):
                 return False
 
     worst_go = 0.0
+    arg_go = None
     sq = 0.0
     n = 0
     for j in range(20, 59, 2):
@@ -257,12 +258,19 @@ def case_base(res):
             hgo = math.sqrt(2.0) * math.sqrt(8.0 * sum(eb[m] * dth for m in range(NTH)
                                                        if eb[m] > 0.0 and visible(i, j, m * dth)) / (RHO * G))
             d = abs(wh[j - 1][i - 1] - hgo)
-            worst_go = max(worst_go, d)
+            if d > worst_go:
+                worst_go, arg_go = d, (i, j)
             sq += d * d
             n += 1
-    print("     (info) behind the breakwater (rows 20-58): |H - H_geometric optics| max %.3f m, rms %.3f m"
-          " -- crosswind numerical diffusion of the first-order two-link scheme at the shadow edges"
-          % (worst_go, math.sqrt(sq / n)))
+    # 菱形の内側では、45°・135° の光線が角だけで接する壁の角の点を通り抜けるので、
+    # 幾何光学解が 0 にならない(計算は 0)。差の最大がそこにあれば、陰の縁の数値拡散ではない
+    if arg_go in inner:
+        why = ("inside the diamond, where the rays of geometric optics slip through the corner points of the walls"
+               " (H = 0 in the model)")
+    else:
+        why = "crosswind numerical diffusion of the first-order two-link scheme at a shadow edge"
+    print("     (info) behind the breakwater (rows 20-58, %d points): |H - H_geometric optics| max %.3f m"
+          " at i=%d, j=%d -- %s; rms %.3f m" % ((n, worst_go) + arg_go + (why, math.sqrt(sq / n))))
 
 
 def case_aligned(res):

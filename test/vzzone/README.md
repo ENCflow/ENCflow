@@ -217,8 +217,7 @@ $`V_{b,z}^{\mathrm{exact}}`$ に合います(期待値が 0 の行は、$`\lvert
 
 `Run_MPI.sh N` は、N ランク(既定 2。行が 8 なので N ≤ 4)の基本の計算の `Log.txt`・2 つの CSV を逐次の reference と
 同じ条件(ULP = 0)で比べ、項目 2 を判定し、2 つの CSV を同じバイナリの 1 ランクの計算ともバイト比較し、
-avg・strictfail(全ランクが同時に止まること)・保存 → 再開・bflow を MPI で回して項目 2・4〜8 を判定します(dup は MPI で
-回しません)。
+dup・avg・strictfail(全ランクが同時に止まること)・保存 → 再開・bflow を MPI で回して項目 2〜8 を判定します。
 
 ## 結果
 

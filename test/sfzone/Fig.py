@@ -527,16 +527,18 @@ def checks():
     ets = check_lines(C.check_et_steady, 'result_et_steady')
     ic = check_lines(C.check_ic, 'result_ic', 0.5, 20.0, 0.0)
     ic2 = check_lines(C.check_ic, 'result_ic2', 1.0, 10.0, 0.3)
+    icf = check_lines(C.check_ic, 'result_icfix', 0.3, 20.0, 0.3)
     std = check_lines(C.check_steady, 'result_steady')
     mos = check_lines(C.check_mosaic, 'result', 'result_mosaic')
     others = check_lines(C.check_restart, 'result', 'result_restart') + \
         check_lines(C.check_dflt, 'result', 'result_dflt', path('Screen_dflt.log'))
-    every = base + avg + bfl + syn + psy + lag + lgs + lps + et + ets + ic + ic2 + std + mos + others
+    every = base + avg + bfl + syn + psy + lag + lgs + lps + et + ets + ic + ic2 + icf + std + mos + others
     fails = [s for s in every if s.startswith('  FAIL')]
 
     pd = probe_diff('result')
     icv = []
-    for res, (a1, smax, a2) in (('result_ic', (0.5, 20.0, 0.0)), ('result_ic2', (1.0, 10.0, 0.3))):
+    for res, (a1, smax, a2) in (('result_ic', (0.5, 20.0, 0.0)), ('result_ic2', (1.0, 10.0, 0.3)),
+                                ('result_icfix', (0.3, 20.0, 0.3))):
         hi_, zi = zones(res)
         got = zi[1][-1, hi_.index('vin(m3)')] / zi[1][-1, hi_.index('area(m2)')]
         exp_ = float(closed_form(C.rain_total(zi[1][-1, hi_.index('time(s)')]), a1, smax / 1000, a2))
@@ -596,14 +598,13 @@ def checks():
         ('et_\nsteady', [
             (T('区画 1・2: q − (r − E)', 'zones 1, 2: q − (r − E)'), value(ets, ['-> r - E']), 2e-4),
             (T('区画 3: q − 定常解', 'zone 3: q − steady solution'), value(ets, ['zone 3']), 2e-4)]),
-        ('ic\nic2', [
+        ('ic\nic2\nicfix', [
             (T('入力 = 有効雨量 × 面積', 'input = effective rain × area'),
-             max(value(ic, ['effective rainfall after']), value(ic2, ['effective rainfall after'])), 1e-12),
+             max(value(r, ['effective rainfall after']) for r in (ic, ic2, icf)), 1e-12),
             (T('累積の有効雨量 − 閉じた形', 'cumulative effective rain − closed form'), max(icv), 1e-12),
             (T('貯留 − 参照解', 'storage − reference'),
-             max(value(ic, ['reference solution for the effective']), value(ic2, ['reference solution for the effective'])),
-             1e-6),
-            (T('S_total の台帳', 'S_total ledger'), max(value(ic, ['Log S_total']), value(ic2, ['Log S_total'])), 2e-12)]),
+             max(value(r, ['reference solution for the effective']) for r in (ic, ic2, icf)), 1e-6),
+            (T('S_total の台帳', 'S_total ledger'), max(value(r, ['Log S_total']) for r in (ic, ic2, icf)), 2e-12)]),
         ('steady', [
             (T('q − r', 'q − r'), value(std, ['at 48 h'], 0), 1e-6),
             (T('S − K r^P', 'S − K r^P'), value(std, ['at 48 h'], 1), 1e-6)]),

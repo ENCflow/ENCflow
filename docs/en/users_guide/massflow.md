@@ -345,7 +345,8 @@ one is used).
 ### Egashira–Ashida (f_dbed = 2)
 
 Erosion and deposition are one continuous
-formula (eqs. (5)–(7) of Morpho2DH[^morpho2dh]) with no extra parameter:
+formula (eqs. (5)–(7) of Morpho2DH[^morpho2dh]; the original form is the deposition-rate
+formula of Egashira, Ashida and Sasaki (1988)[^egashira88]) with no extra parameter:
 
 ```math
 \frac{E}{|\mathbf{V}|} = C_*\tan(\theta - \theta_e),
@@ -1139,6 +1140,7 @@ The § numbers of the development record are sections of docs/developer.md.
 
 [^nakatani08]: Nakatani, K., Wada, T., Satofuka, Y. and Mizuyama, T. (2008): Development of "Kanako 2D (Ver.2.00)", a user-friendly one- and two-dimensional debris flow simulator equipped with a graphical user interface. *Int. J. Erosion Control Eng.*, 1(2), 62–72.
 [^morpho2dh]: Takebayashi, H.: Morpho2DH ver.2 Solver Manual. iRIC Project. (governing equations and defaults of the Egashira model)
+[^egashira88]: Egashira, S., Ashida, K. and Sasaki, H. (1988): Mechanics of debris flow in open channel (in Japanese). *Proc. 32nd Japanese Conference on Hydraulics*, 485–490. doi:10.2208/prohe1975.32.485 (the deposition rate of Eq. (20), D/v = c* tan(θe − θ), has the same form as the formula above with the erosion E = −D. The equilibrium slope of Eq. (16) includes the resistance of the fluid phase; tan θe = sC/(sC + 1) tan φ above is its limit for zero velocity (Eq. (17), with μk = tan φ and cos θ ≈ 1). Part 1 of Egashira's 1993 lecture (Shin-Sabo 46(1), 45–49), Eq. (25), presents a formula of the same form as "that of Egashira et al.")
 [^takahashi07]: Takahashi, T. (2007): *Debris Flow: Mechanics, Prediction and Countermeasures*. Taylor & Francis, Leiden. (equilibrium concentration, erosion-rate coefficient)
 [^tn91]: Takahashi, T. and Nakagawa, H. (1991): Prediction of stony debris flow induced by severe rainfall. *J. Jpn. Soc. Erosion Control Eng.*, 44(3), 12–19 (in Japanese). (Erosion formulas (10) and (12), deposition formulas (14), (27) and (28), resistance laws (22) to (25), and the values applied to Horadani: K = 0.01, δe = 0.0001, δd = 0.5, p = 1/3, δ'd = 0.1.)
 [^tny91]: Takahashi, T., Nakagawa, H. and Yamashiki, Y. (1991): Formation and erosion of debris fan that is composed of sediment mixtures. *Annuals, Disaster Prevention Research Institute, Kyoto University*, 34 B-2, 355–372 (in Japanese). <https://repository.kulib.kyoto-u.ac.jp/dspace/handle/2433/72336> (Continuity equation of the total volume and its source term, eq. (5); derivation of the unsaturated-bed erosion formula, eqs. (8) to (11); equilibrium concentration of the bedload-like collective flow, eq. (12); the cap 0.9c*; δe = 0.0007; resistance of the bedload-like collective flow, eq. (31); continuity equation of the coarse particles, eq. (6); erosion and deposition velocities and resistance with the mean grain size over the whole flow depth d_L, eqs. (16) to (18) and (29); grain-size sorting with the flow depth divided into layers, eqs. (23) to (26).)

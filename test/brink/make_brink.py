@@ -20,7 +20,7 @@
 #   python3 make_brink.py z straight|diag|stair|pstraight|pfoot|pbrink|wide|jpond|jtee > br_z_<構成>.txt
 import sys, math
 
-G = 9.81
+G = 9.8                         # 実行ファイルの重力加速度の既定(list_sysparam の gg。理論の水面形に使う)
 DX = 50.0
 N_MAN = 0.02                    # 粗度係数(水路・岸とも)
 BANK = 200.0                    # 岸の高さ(河床から。m)

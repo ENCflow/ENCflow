@@ -20,7 +20,10 @@ module m_wq
   !           swflow_enc の置き直し(§30.9)に渡す
   !   浸透:   f_wq_infil=1(既定)で浸透水に濃度同伴し、地下質量プール
   !           s%cg へ移す。gwflow の鉛直交換が s%fxg に浸透量を記録し、
-  !           本モジュールが読んでゼロ戻しする契約。0 で地表に残留
+  !           本モジュールが読んでゼロ戻しする契約。読むのは m_wq_infil
+  !           (run_step が地下水の鉛直の段と側方の段の間に呼ぶ。同じステップの
+  !           雨の物質を先に投入する)と、側方の段の補充の分を読む m_wq_calc
+  !           (§30.13)。0 で地表に残留
   !           (粒子態向け)。cg は幾何面積基底(セル内質量 = cg×A)で
   !           保持し、cq 基底(gv×wfrac)との換算(gwfac_of)は浸透同伴・
   !           湧出還元の両端で行う — 地下横輸送(柱状量の対称交換)の
@@ -34,7 +37,7 @@ module m_wq
   !           渡す。R→∞ で不動化)。層2(cg2)・gwflow_bucket 系は将来拡張
   !   分配:   wq_kd(L/kg)指定で溶存⇄粒子態の平衡二相分配(K1。§30.6)。
   !           溶存率 fd = 1/(1 + Kd·Css)、Css = hs·ρs/vh(要 f_suspend —
-  !           geomorph init が後のため最初の calc で遅延検査)。浸透同伴は
+  !           geomorph init が後のため最初のステップの m_wq_infil で遅延検査)。浸透同伴は
   !           fd 分のみ、沈降は fp = 1 − fd 分が浮遊砂の沈降速度 s%sed_wf
   !           で沈む(wq_vs と排他)。水平移流は cq 一本のまま(両相とも
   !           水柱と同速。構造物の取水は溶存分 fd だけを運ぶ。§30.10)。再懸濁は
@@ -117,6 +120,7 @@ module m_wq
   private
   public :: t_wq
   public :: m_wq_init
+  public :: m_wq_infil
   public :: m_wq_calc
   public :: m_wq_derive
   public :: m_wq_record
@@ -1104,13 +1108,40 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 水質過程を適用する(毎ステップ。run_main が swflow・gwflow の後に呼ぶ)
+! 雨の物質の投入と浸透の同伴(毎ステップ。run_step が地下水の鉛直の段 m_gwflow_calc_vert と
+! 側方の段 m_gwflow_calc_lat の間に呼ぶ。§30.13)
+!   (3c) 降雨中濃度の投入 → (2) 浸透同伴 cq→cg(鉛直の段が記録した fxg を消費)の順。
+!   雨の物質を雨水と同じく浸透より前に地表へ入れ、しみ込む水に雨の濃度を持たせる。
+!   側方の段は、このステップにしみ込んだ水とその物質の両方を含む地下の貯留から
+!   濃度を出す。無効時は no-op。冒頭の return 判定は全ランクで同一 = collective 安全
+!----------------------------------------------------------------------
+subroutine m_wq_infil(wq, p, g, s)
+  type(t_wq), intent(inout) :: wq
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(inout) :: s
+  real(real64) :: acell
+
+  if (.not. wq%enabled) return
+  ! Kd 分配の前提の遅延検査(浸透同伴が溶存率を使う)
+  call check_kd(wq, s)
+  acell = real(g%dx, real64) * real(g%dy, real64)
+  ! (3c) 降雨中濃度(湿性沈着)の投入
+  call rain_input(wq, p, g, s, acell)
+  ! (2) 浸透同伴 cq→cg
+  call infil_transport(wq, p, g, s, acell)
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 水質過程を適用する(毎ステップ。run_step が swflow・gwflow の後に呼ぶ。雨の物質の投入と鉛直の
+! 浸透の同伴は、その前に m_wq_infil が済ませている)
 !   順序: (0) 系外との出入りの記録場 cqx を台帳へ (1) 境界の濃度の表の更新(次ステップが読む)
-!         (2) 浸透同伴 cq→cg(fxg。析出物の溶解を含む) (2a) 湧出還元 cg→cq(fxs。W3)
+!         (2) 浸透同伴の残り(fxg。地下水の側方の段の補充の分。析出物の溶解を含む) (2a) 湧出還元 cg→cq(fxs。W3)
 !         (2r) ため池の吸収 cq→crs (2p)(2q) 水田の減水深・田面に落ちた粒子態 (2b) 管路との交換
-!         (3)〜(3c) 点源・面源・分布面源・降雨の投入 (3d)(3e) 蓄積と洗い出し
+!         (3)〜(3b) 点源・面源・分布面源の投入(降雨の (3c) は m_wq_infil) (3d)(3e) 蓄積と洗い出し
 !         (4) ダム・湖沼の捕捉 (4b) ダムの放流 (5) 減衰と沈降 (6) 析出と溶解
-!         導出濃度 cqc の更新は m_wq_derive(run_main が別に呼ぶ)
+!         導出濃度 cqc の更新は m_wq_derive(run_step が別に呼ぶ)
 !   無効時は no-op。冒頭の return 判定は全ランクで同一 = collective 安全
 !----------------------------------------------------------------------
 subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
@@ -1122,8 +1153,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   type(t_gwcond), intent(in) :: gwc    ! 管路層の状態(wq_gwc_conc の有効性検査。m_gwflow が所有)
   integer, intent(in) :: it
   integer :: i, j, k, m, nd, lk
-  real :: w, rate, fx, fp, a1, a2
-  real :: vb, cap, wd                  ! 析出と溶解(wq_csat。§145)
+  real :: w, rate, fx, fp, a1
+  real :: vb, cap                      ! 析出と溶解(wq_csat。§145)
   real(real64) :: acell, w8, m8
   real(real64) :: drow(dcp%js:dcp%je)
   real(real64) :: vout(wq%ndam), vrun(wq%ndam)
@@ -1131,16 +1162,8 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   if (it < 0) continue  ! 引数未使用の警告を抑制
   if (.not. wq%enabled) return
 
-  ! Kd 分配の前提の遅延検査(wq init は geomorph init より先のため。
-  ! 判定は全ランク同一 = par_stop も同時。§30.6)
-  if (wq%kdsi > 0.0 .and. .not. wq%kd_checked) then
-    if (.not. s%sed_active .or. s%sed_wf <= 0.0) then
-      call par_stop("list_wq: wq_kd requires suspended sediment " &
-                    //"(f_suspend=1 in fn_geomorph)")
-    end if
-    wq%rhos = (s%sed_sgrav + 1.0) * rhow            ! 水中比重 s -> ρs (kg/m3)
-    wq%kd_checked = .true.
-  end if
+  ! Kd 分配の前提の遅延検査(check_kd)
+  call check_kd(wq, s)
 
   acell = real(g%dx, real64) * real(g%dy, real64)
 
@@ -1159,61 +1182,10 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   !     水位規定セルの境界濃度(次ステップの swflow_enc の置き直しが読む。§30.9)
   call update_bound_conc(wq, g, b, s%t)
 
-  ! (2) 浸透同伴(fxg = このステップの浸透量。柱状量の同率移動なので
-  !     面積基底によらず質量保存が厳密。消費後ゼロ戻し)
-  if (wq%f_infil == 1 .and. allocated(s%fxg)) then
-    !$omp parallel do schedule(static) private(i, j, fx, w, vb, wd) &
-    !$omp   default(none) shared(dcp, g, s, wq, p, acell)
-    do j = dcp%js, dcp%je
-      do i = g%wx(1,j), g%wx(2,j)
-        if (g%x(i,j) <= 0) cycle
-        fx = s%fxg(i,j)
-        if (fx <= 0.0) cycle
-        s%fxg(i,j) = 0.0
-        ! 析出物を浸透水が溶かして地下へ運ぶ(wq_csat。§145): 浸透する水(浸透前の地表水の濃度。
-        ! 乾いた地面にしみ込む雨なら 0)は、析出物を通るときに飽和までの余地 (Csat − C)·fx だけ
-        ! 溶かして地下の質量プールへ運ぶ。wq_kdis を与えたときは、水柱の溶解と同じ形
-        ! 1 − exp(−k·Δt/fx) を掛ける。上限は析出物の在庫。台帳は溶解と浸透の両方に数える
-        ! (析出物 → 溶存 → 地下。地表の水柱 cq は通らない)
-        if (wq%have_sat) then
-          if (s%bp(i,j) > 0.0) then
-            if (sect_cell(s, i, j)) then
-              vb = sect_vh(s, i, j, s%h(i,j)) + fx
-            else
-              vb = s%h(i,j) + fx
-            end if
-            wd = max(wq%csat - max(s%cq(i,j), 0.0) / max(vb, tiny(fx)), 0.0) * fx
-            if (wq%kdis >= 0.0) wd = wd * (1.0 - exp(-wq%kdis * p%dt / fx))
-            wd = min(wd * gwfac_of(s, i, j), s%bp(i,j))       ! 幾何面積基底 (g/m2)
-            if (wd > 0.0) then
-              s%bp(i,j) = s%bp(i,j) - wd
-              s%cg(i,j) = s%cg(i,j) + wd
-              wq%vrow(j,24) = wq%vrow(j,24) + real(wd, real64) * acell
-              wq%vrow(j,3) = wq%vrow(j,3) + real(wd, real64) * acell
-            end if
-          end if
-        end if
-        if (s%cq(i,j) <= 0.0) cycle
-        ! 移動割合 = fx / 浸透前水深(浸透後の h に fx を足し戻して復元)。
-        ! 断面形 σ のセルの fx は体積(矩形換算水深)なので、水深も vh で(§26.2)
-        if (sect_cell(s, i, j)) then
-          w = s%cq(i,j) * (fx / max(sect_vh(s, i, j, s%h(i,j)) + fx, tiny(fx)))
-        else
-          w = s%cq(i,j) * (fx / max(s%h(i,j) + fx, tiny(fx)))
-        end if
-        ! Kd 分配有効時は溶存分 fd のみが浸透水に同伴する(粒子態は地表に残留。K1。§30.6)。
-        ! fd は浸透後の水深で求め、矩形換算水深が dd 以下(干上がる)なら fd = 1 で粒子態も入る
-        if (wq%kdsi > 0.0) w = w * fd_of(wq, p, i, j, s%h(i,j), s%hs(i,j))
-        if (w <= 0.0) cycle
-        s%cq(i,j) = s%cq(i,j) - w
-        ! cg は幾何面積基底 = cq 基底(gv×wfrac)から換算して積む
-        ! (台帳 to_gw = mass_of(w) = Δcg×A と厳密整合。W3)
-        s%cg(i,j) = s%cg(i,j) + w * gwfac_of(s, i, j)
-        wq%vrow(j,3) = wq%vrow(j,3) + mass_of(g, s, i, j, w)
-      end do
-    end do
-    !$omp end parallel do
-  end if
+  ! (2) 浸透同伴の残り: 鉛直の段の浸透は m_wq_infil が側方の段の前に同伴させた。ここでは
+  !     側方の段の補充(湛水の下で満ちていたセルが側方流で欠けた分を、同じステップに湛水から
+  !     補う。Green-Ampt のとき。§198.7)が記録した fxg を、同じステップのうちに同伴させる
+  if (s%gw_refill) call infil_transport(wq, p, g, s, acell)
 
   ! (2a) 湧出還元(W3): gwflow_lateral の飽和湧出に同伴して地下プールを
   !      抜けた質量(s%fxs。幾何面積基底)を、水と同じセルの地表 cq へ
@@ -1394,59 +1366,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
     !$omp end parallel do
   end if
 
-  ! (3c) 降雨中濃度(湿性沈着)の投入: このステップに swflow が加えた
-  !      有効雨量 s%pre·dt(遮断適用後 = 地表到達分)× 濃度。セル判定は
-  !      swflow の降雨適用と同一(sw セル除外)= 水と質量が厳密整合。
-  !      樹冠に遮断された雨の沈着分は水と同伴して系外(既知の妥協。§30)
-  if (wq%have_rain) then
-    if (wq%rain%nser > 0) then
-      rate = interp_series(wq%rain%ser, wq%rain%nser, s%t)     ! mg/L = g/m3
-    else
-      rate = wq%rain%q0
-    end if
-    if (rate > 0.0) then
-      !$omp parallel do schedule(static) private(i, j, w, a1, a2) &
-      !$omp   default(none) shared(dcp, g, s, rate, p, acell, wq)
-      do j = dcp%js, dcp%je
-        do i = g%wx(1,j), g%wx(2,j)
-          if (g%sw(i,j) > 0) cycle
-          if (g%x(i,j) <= 0) cycle
-          ! 水田貯留の集水面積率(fn_pd_catch。§127.15): 近傍の雨の降るセルから配られた雨の物質を、受けるセルの
-          ! タンクのプールへ(このセルの雨の有無によらない。水は m_paddy が s%pdcr の水深でタンクに入れている)
-          if (allocated(s%pdcr) .and. allocated(s%pdfa)) then
-            if (s%pdcr(i,j) > 0.0) then
-              if (allocated(s%cpn)) s%cpn(i,j) = s%cpn(i,j) + rate * s%pdcr(i,j) * s%pdfa(i,j,1)
-              if (allocated(s%cpd)) s%cpd(i,j) = s%cpd(i,j) + rate * s%pdcr(i,j) * s%pdfa(i,j,2)
-            end if
-          end if
-          if (s%pre(i,j) <= 0.0) cycle
-          ! セルの質量 = 濃度×雨量×面積。柱状量へは実効面積で除す
-          w = rate * s%pre(i,j) * p%dt * real(acell) / real(mass_of(g, s, i, j, 1.0))
-          if (allocated(s%pdfa)) then
-            ! 水田貯留のタンク(表現 A)のあるセル: 水田の上の雨の物質はタンクのプールへ(セル面積基底。
-            ! 水は m_paddy が地表から回収してタンクに入れている。§127.10)。集水面積率があれば、集水面積の
-            ! 雨の物質も地表から除く(行き先は上の近傍のプール。§127.15)
-            a1 = s%pdfa(i,j,1)
-            a2 = s%pdfa(i,j,2)
-            if (a1 + a2 > 0.0) then
-              if (allocated(s%pdfc)) then
-                w = w * (1.0 - a1 - a2 - s%pdfc(i,j))
-              else
-                w = w * (1.0 - a1 - a2)
-              end if
-              if (allocated(s%cpn)) s%cpn(i,j) = s%cpn(i,j) + rate * s%pre(i,j) * p%dt * a1
-              if (allocated(s%cpd)) s%cpd(i,j) = s%cpd(i,j) + rate * s%pre(i,j) * p%dt * a2
-            end if
-          end if
-          s%cq(i,j) = s%cq(i,j) + w
-          wq%vrow(j,8) = wq%vrow(j,8) &
-                         + real(rate, real64) * real(s%pre(i,j), real64) &
-                           * real(p%dt, real64) * acell
-        end do
-      end do
-      !$omp end parallel do
-    end if
-  end if
+  ! (3c) 降雨中濃度(湿性沈着)の投入は m_wq_infil(浸透の同伴より前。§30.13)
 
   ! (3d) 蓄積(buildup): dB/dt = r·(1 − B/Bmax)。Bmax=0 は線形 dB/dt = r。
   !      指数厳密更新(無条件安定)。B が既に Bmax 以上のセルは蓄積しない
@@ -1738,6 +1658,161 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
     !$omp end parallel do
   end if
 
+end subroutine
+
+
+!----------------------------------------------------------------------
+! Kd 分配の前提の遅延検査(wq init は geomorph init より先のため、最初の計算の
+! ステップで確かめる。判定は全ランク同一 = par_stop も同時。§30.6)
+!----------------------------------------------------------------------
+subroutine check_kd(wq, s)
+  type(t_wq), intent(inout) :: wq
+  type(t_state), intent(in) :: s
+  if (wq%kdsi > 0.0 .and. .not. wq%kd_checked) then
+    if (.not. s%sed_active .or. s%sed_wf <= 0.0) then
+      call par_stop("list_wq: wq_kd requires suspended sediment " &
+                    //"(f_suspend=1 in fn_geomorph)")
+    end if
+    wq%rhos = (s%sed_sgrav + 1.0) * rhow            ! 水中比重 s -> ρs (kg/m3)
+    wq%kd_checked = .true.
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
+! (2) 浸透同伴 cq→cg(m_wq_infil と m_wq_calc から呼ぶ)。fxg = このステップの浸透量。
+!     柱状量の同率移動なので面積基底によらず質量保存が厳密。消費後ゼロ戻し
+!----------------------------------------------------------------------
+subroutine infil_transport(wq, p, g, s, acell)
+  type(t_wq), intent(inout) :: wq
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(inout) :: s
+  real(real64), intent(in) :: acell    ! セル面積 dx·dy (m2)
+  integer :: i, j
+  real :: fx, w, vb, wd
+
+  if (wq%f_infil == 1 .and. allocated(s%fxg)) then
+    !$omp parallel do schedule(static) private(i, j, fx, w, vb, wd) &
+    !$omp   default(none) shared(dcp, g, s, wq, p, acell)
+    do j = dcp%js, dcp%je
+      do i = g%wx(1,j), g%wx(2,j)
+        if (g%x(i,j) <= 0) cycle
+        fx = s%fxg(i,j)
+        if (fx <= 0.0) cycle
+        s%fxg(i,j) = 0.0
+        ! 析出物を浸透水が溶かして地下へ運ぶ(wq_csat。§145): 浸透する水(浸透前の地表水の濃度。
+        ! このステップの雨の物質は m_wq_infil が先に入れるので、乾いた地面にしみ込む雨なら
+        ! 雨の濃度 wq_rain_conc。§30.13)は、析出物を通るときに飽和までの余地 (Csat − C)·fx だけ
+        ! 溶かして地下の質量プールへ運ぶ。wq_kdis を与えたときは、水柱の溶解と同じ形
+        ! 1 − exp(−k·Δt/fx) を掛ける。上限は析出物の在庫。台帳は溶解と浸透の両方に数える
+        ! (析出物 → 溶存 → 地下。地表の水柱 cq は通らない)
+        if (wq%have_sat) then
+          if (s%bp(i,j) > 0.0) then
+            if (sect_cell(s, i, j)) then
+              vb = sect_vh(s, i, j, s%h(i,j)) + fx
+            else
+              vb = s%h(i,j) + fx
+            end if
+            wd = max(wq%csat - max(s%cq(i,j), 0.0) / max(vb, tiny(fx)), 0.0) * fx
+            if (wq%kdis >= 0.0) wd = wd * (1.0 - exp(-wq%kdis * p%dt / fx))
+            wd = min(wd * gwfac_of(s, i, j), s%bp(i,j))       ! 幾何面積基底 (g/m2)
+            if (wd > 0.0) then
+              s%bp(i,j) = s%bp(i,j) - wd
+              s%cg(i,j) = s%cg(i,j) + wd
+              wq%vrow(j,24) = wq%vrow(j,24) + real(wd, real64) * acell
+              wq%vrow(j,3) = wq%vrow(j,3) + real(wd, real64) * acell
+            end if
+          end if
+        end if
+        if (s%cq(i,j) <= 0.0) cycle
+        ! 移動割合 = fx / 浸透前水深(浸透後の h に fx を足し戻して復元)。
+        ! 断面形 σ のセルの fx は体積(矩形換算水深)なので、水深も vh で(§26.2)
+        if (sect_cell(s, i, j)) then
+          w = s%cq(i,j) * (fx / max(sect_vh(s, i, j, s%h(i,j)) + fx, tiny(fx)))
+        else
+          w = s%cq(i,j) * (fx / max(s%h(i,j) + fx, tiny(fx)))
+        end if
+        ! Kd 分配有効時は溶存分 fd のみが浸透水に同伴する(粒子態は地表に残留。K1。§30.6)。
+        ! fd は浸透後の水深で求め、矩形換算水深が dd 以下(干上がる)なら fd = 1 で粒子態も入る
+        if (wq%kdsi > 0.0) w = w * fd_of(wq, p, i, j, s%h(i,j), s%hs(i,j))
+        if (w <= 0.0) cycle
+        s%cq(i,j) = s%cq(i,j) - w
+        ! cg は幾何面積基底 = cq 基底(gv×wfrac)から換算して積む
+        ! (台帳 to_gw = mass_of(w) = Δcg×A と厳密整合。W3)
+        s%cg(i,j) = s%cg(i,j) + w * gwfac_of(s, i, j)
+        wq%vrow(j,3) = wq%vrow(j,3) + mass_of(g, s, i, j, w)
+      end do
+    end do
+    !$omp end parallel do
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
+! (3c) 降雨中濃度(湿性沈着)の投入(m_wq_infil から、浸透の同伴より前に呼ぶ): このステップに swflow が加えた
+!      有効雨量 s%pre·dt(遮断適用後 = 地表到達分)× 濃度。セル判定は
+!      swflow の降雨適用と同一(sw セル除外)= 水と質量が厳密整合。
+!      樹冠に遮断された雨の沈着分は水と同伴して系外(既知の妥協。§30)
+!----------------------------------------------------------------------
+subroutine rain_input(wq, p, g, s, acell)
+  type(t_wq), intent(inout) :: wq
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(inout) :: s
+  real(real64), intent(in) :: acell    ! セル面積 dx·dy (m2)
+  integer :: i, j
+  real :: w, rate, a1, a2
+
+  if (wq%have_rain) then
+    if (wq%rain%nser > 0) then
+      rate = interp_series(wq%rain%ser, wq%rain%nser, s%t)     ! mg/L = g/m3
+    else
+      rate = wq%rain%q0
+    end if
+    if (rate > 0.0) then
+      !$omp parallel do schedule(static) private(i, j, w, a1, a2) &
+      !$omp   default(none) shared(dcp, g, s, rate, p, acell, wq)
+      do j = dcp%js, dcp%je
+        do i = g%wx(1,j), g%wx(2,j)
+          if (g%sw(i,j) > 0) cycle
+          if (g%x(i,j) <= 0) cycle
+          ! 水田貯留の集水面積率(fn_pd_catch。§127.15): 近傍の雨の降るセルから配られた雨の物質を、受けるセルの
+          ! タンクのプールへ(このセルの雨の有無によらない。水は m_paddy が s%pdcr の水深でタンクに入れている)
+          if (allocated(s%pdcr) .and. allocated(s%pdfa)) then
+            if (s%pdcr(i,j) > 0.0) then
+              if (allocated(s%cpn)) s%cpn(i,j) = s%cpn(i,j) + rate * s%pdcr(i,j) * s%pdfa(i,j,1)
+              if (allocated(s%cpd)) s%cpd(i,j) = s%cpd(i,j) + rate * s%pdcr(i,j) * s%pdfa(i,j,2)
+            end if
+          end if
+          if (s%pre(i,j) <= 0.0) cycle
+          ! セルの質量 = 濃度×雨量×面積。柱状量へは実効面積で除す
+          w = rate * s%pre(i,j) * p%dt * real(acell) / real(mass_of(g, s, i, j, 1.0))
+          if (allocated(s%pdfa)) then
+            ! 水田貯留のタンク(表現 A)のあるセル: 水田の上の雨の物質はタンクのプールへ(セル面積基底。
+            ! 水は m_paddy が地表から回収してタンクに入れている。§127.10)。集水面積率があれば、集水面積の
+            ! 雨の物質も地表から除く(行き先は上の近傍のプール。§127.15)
+            a1 = s%pdfa(i,j,1)
+            a2 = s%pdfa(i,j,2)
+            if (a1 + a2 > 0.0) then
+              if (allocated(s%pdfc)) then
+                w = w * (1.0 - a1 - a2 - s%pdfc(i,j))
+              else
+                w = w * (1.0 - a1 - a2)
+              end if
+              if (allocated(s%cpn)) s%cpn(i,j) = s%cpn(i,j) + rate * s%pre(i,j) * p%dt * a1
+              if (allocated(s%cpd)) s%cpd(i,j) = s%cpd(i,j) + rate * s%pre(i,j) * p%dt * a2
+            end if
+          end if
+          s%cq(i,j) = s%cq(i,j) + w
+          wq%vrow(j,8) = wq%vrow(j,8) &
+                         + real(rate, real64) * real(s%pre(i,j), real64) &
+                           * real(p%dt, real64) * acell
+        end do
+      end do
+      !$omp end parallel do
+    end if
+  end if
 end subroutine
 
 

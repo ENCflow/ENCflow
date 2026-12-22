@@ -30,6 +30,7 @@ is handled on the ENCflow grid as the following three parts.
 - [How it works](#how-it-works)
 - [Output and checks](#output-and-checks)
 - [Scope and restrictions on combinations](#scope-and-restrictions-on-combinations)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 - [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
 - [Verification and examples](#verification-and-examples)
 
@@ -355,10 +356,27 @@ distribution of soil depth in Tani (2023)).
 - **The time step falls below `vz_dt_min`**: review the properties, the initial
   condition and how the rain is given.
 
-Also note: water ponded on the surface does not return to VZ (one way).
-Evapotranspiration and root uptake do not act on the VZ storage (intended for
-event computations). Flooding of an outlet does not hinder the drainage
-(backwater is not solved).
+## What it cannot do, and the limits of accuracy
+
+- **There is no horizontal flow**: the column is the one-dimensional Richards equation, and soil water does not flow
+  between cells or along the slope. Cells differ only in the depth read out (the soil depth) and the column they refer
+  to (up to 50 columns).
+- **There is no delay within a zone**: the drainage of a zone moves to its outlet within the same time (instantaneous
+  direct drainage). The time to flow through the zone to the outlet is not represented; beyond the outlet the water is
+  computed as surface flow.
+- **Ponding and upward flow are not handled**: rain so intense that positive pressure is needed at the surface (roughly
+  rain > Ks) and significant upward flux at a depth read out stop the computation ("States that stop the computation"
+  above). Fine soil textures with small Ks can be computed only with weak rain.
+- **It is one way and intended for events**: water ponded on the surface does not return to VZ. Evapotranspiration and
+  root uptake do not act on the VZ storage. Flooding of an outlet does not hinder the drainage (backwater is not
+  solved).
+- **What has been verified**: the tests [test/vzcol](../../../test/vzcol/en/README.md) and
+  [test/vzzone](../../../test/vzzone/en/README.md) check steady gravity drainage, the conservation law at each depth, the
+  values of the Kosugi model, the aggregation over zones, the budget and save → restart. The example
+  [vz_tani2023](../../../examples/vz_tani2023/en/README.md) recomputes the seven cases of Tani (2023) and compares them
+  with the values calculated in the paper (HYDRUS-1D): 90 % of the points in the range of large runoff are within 5 to
+  22 %, and the peaks differ by at most 2.3 %. Observed runoff can be seen overlaid in the figures, but nothing is tuned
+  to the observations, and no test judges the difference from observations.
 
 ## Parameters and the basis of their defaults
 
@@ -564,5 +582,5 @@ S_e for ψ = −1 cm to −100 m, and the largest ratio of K where K_r ≥ 10⁻
 [^kosugi1996]: Kosugi, K. (1996): Lognormal distribution model for unsaturated soil hydraulic properties. *Water Resources Research*, 32(9), 2697–2703. doi:10.1029/96WR01776 (equations (7), (8), (12) to (14), (20) and (24) to (26); checked against the original paper on 2026-10-26)
 [^carsel1988]: Carsel, R. F. and Parrish, R. S. (1988): Developing joint probability distributions of soil water retention characteristics. *Water Resources Research*, 24(5), 755–769. doi:10.1029/WR024i005p00755 (means of the van Genuchten parameters and Ks by soil texture class: Tables 2 to 5; checked against the original paper on 2026-10-27)
 [^celia1990]: Celia, M. A., Bouloutas, E. T. and Zarba, R. L. (1990): A general mass-conservative numerical solution for the unsaturated flow equation. *Water Resources Research*, 26(7), 1483–1496. doi:10.1029/WR026i007p01483
-[^kadoya1979]: Kadoya (1979). Cited by Tani (2023) for the straight-line baseflow separation; for the bibliographic details see the reference list of Tani (2023) (not checked in this guide).
+[^kadoya1979]: Kadoya, M. (1979): Ryūshutsu kaiseki shuhō (sono 1) 1. Usui ryūshutsu genshō to sono keisoku, kaiseki [Runoff analysis methods (1): 1. Rainfall-runoff phenomena, their measurement and analysis] (in Japanese). *Journal of the Agricultural Engineering Society, Japan*, 47(10), 811–821. doi:10.11408/jjsidre1965.47.10_811 (cited by Tani (2023) for the straight-line baseflow separation. Fig. 14 on p. 818 lists ways of separating direct runoff; one of them, described as commonly used in Japan, is the straight line from the rise point to the break of the recession on a semi-log plot, taken as the end of interflow (line AB).)
 [^rawls1985]: Rawls, W. J. and Brakensiek, D. L. (1985): Prediction of soil water properties for hydrologic modeling. In: Jones, E. B. and Ward, T. J. (eds.), *Watershed Management in the Eighties*, ASCE, 293–299. (The regression used by Carsel and Parrish (1988) to estimate the values of the texture classes. Bibliographic details from secondary sources; the paper itself not checked)

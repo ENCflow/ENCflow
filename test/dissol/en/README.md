@@ -309,11 +309,11 @@ python3 Fig.py      # draws Figures 1 and 2 in figs/ (English: python3 Fig.py en
 ```
 
 Only the `Log.txt` of A is compared with a reference (criterion 3); the rest is judged by `Check_analytic.py` (criterion 1),
-`cmp` (criterion 2) and the exit codes and screen messages (criterion 4). `Run_MPI.sh` runs the 10 configurations other than the round trips on N ranks, applies the same analytical
-checks and compares the `Log.txt` of A with the serial reference (ULP = 0). If the serial `result*` are copied to
-`result*_serial` beforehand, the bil files are also compared byte by byte with the serial ones (`Run.sh` does not make the
-copies). The pit (rows 10 to 12) straddles a band boundary on both 2 and 4 ranks, so the halo exchange of lateral dissolution is
-exercised as well.
+`cmp` (criterion 2) and the exit codes and screen messages (criterion 4). `Run_MPI.sh` runs the 10 configurations other than
+the round trips on N ranks, applies the same analytical checks and compares the `Log.txt` of A with the serial reference
+(ULP = 0). `Run.sh` also copies the `result*` of the 10 configurations to `result*_serial`, and `Run_MPI.sh` compares the bil
+files with them byte by byte (if `Run.sh` has not been run first, it prints a WARNING and does not compare). The pit (rows 10
+to 12) straddles a band boundary on both 2 and 4 ranks, so the halo exchange of lateral dissolution is exercised as well.
 
 | File | Contents |
 |---|---|
@@ -328,6 +328,7 @@ exercised as well.
 | `Fig.py` | Figures 1 and 2 |
 | `result*/Z9998.bil` | Final ground elevation (single precision; read by the checks and the figures). `result/Sd9998.bil` is the soil depth of A, `result_sink/Hgc0003.bil` the conduit storage of B |
 | `save_all/`, `save_rt/`, `save_surf_rt/` | Saves of the straight run and round trip of A and of the round trip of F (`state.dat`, `geomorph_dissol.dat`) |
+| `result*_serial/` | Copies of the serial results of the 10 configurations left by `Run.sh` (`Run_MPI.sh` compares the bil files) |
 | `result/Log.txt`, `reference/Log.txt` | Screen record of A and its reference |
 | `Screen.log`, `Screen_stop_*.log` | Screen records of the computations and of the settings that stop (searched by criterion 4) |
 

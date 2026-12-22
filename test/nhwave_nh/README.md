@@ -178,7 +178,7 @@ $`\Lambda_{\mathrm{wall}}/\Lambda = 0.9941`$ で、これを使った周期は 6
   違いが効くためと見られます。
 - CG の反復は $`\varepsilon = (H/\Delta x)^2`$(4・64・256)とともに増えます。
 
-**ソルバと活性集合を替えた計算(判定しない)。** `param.txt` に 1 行を足して回し、`result/Log.txt` と同じ量を
+**ソルバと活性集合を替えた計算(判定しない)。** `param.txt` の行を足すか書き替えて回し、`result/Log.txt` と同じ量を
 reference と比べました。
 
 | 構成 | 変えた行 | `Log.txt` の reference との差 | P2・P1 の周期 | 反復(平均・最大) | CPU |
@@ -186,14 +186,20 @@ reference と比べました。
 | 既定(`Run.sh`) | — | 0 桁(全列) | 6.3227 s・6.3304 s | 48・51 回 | 46 s |
 | 活性集合 | `f_nh_adaptive = 1` | 0 桁(全列) | 同じ | 48・51 回 | 45 s |
 | Jacobi | `nh_solver = 1` | S(3 行)・V_max・Q_max(各 1 行)が 1 桁、Runge が 16 行 | 同じ | 416・500 回(上限に届くステップ 9) | 2 分 30 秒 |
+| 底面勾配項 | `f_nh_slope = 1` | S(2 行)が 1 桁、Runge が 12 行 | 同じ | 60・66 回 | 約 1 分 |
+| Jacobi + 底面勾配項 | `nh_solver = 1`、`f_nh_slope = 1` | S(3 行)・V_max・Q_max(各 1 行)が 1 桁、Runge が 9 行 | 同じ | 416・500 回(上限に届くステップ 9) | 約 13 分 |
 
 - 活性集合では、波が水槽の全体にあるので全セル(10000)が活性になり、既定と同じ計算になります。縁の幅の効果は、
   この水槽では確かめられません。
 - Jacobi は ε = 64 の行列で収束が遅く、2000 ステップのうち 9 ステップが反復の上限で止まります。それでもプローブの
   水位は印字の最終桁($`10^{-5}`$ m)の 1 桁の中で既定と一致します。
-- Jacobi に底面勾配項(`f_nh_slope = 1`)を重ねた計算も、既定のビルドでは止まらずに回ります。ゼロ除算の例外を
-  捕まえる最適化のビルド(`-Ofast` と `-ffpe-trap`)を AVX2 の CPU 向けにすると、最初のステップで止まります
-  ([test/nhsolitary](../nhsolitary/README.md) の結果の節。docs/developer.md §69.12)。
+- 底面勾配項(`f_nh_slope = 1`)は、平坦な床でも圧力の項のうち水面の傾きの分が残ります([test/nhsolitary](../nhsolitary/README.md)
+  の結果の節)が、振幅が水深の $`10^{-3}`$ のこの波では小さく、`Log.txt` の差は印字の最終桁 1 つで、周期も同じです。CG は
+  勾配の項を Picard 反復で右辺に回すので、反復が 1.25 倍になります。Jacobi と組み合わせても、反復の回数と上限に届く
+  ステップは Jacobi だけの計算と同じで、プローブの水位は印字の最終桁($`10^{-5}`$ m)の 1 桁の中で底面勾配項の CG の
+  計算と一致します。Jacobi は掃引のたびに勾配の項の係数を計算し直すので、CPU 時間は Jacobi だけの計算の約 5 倍です。
+  ゼロ除算の例外を捕まえる最適化のビルド(`-Ofast` と `-ffpe-trap`)を AVX2 の CPU 向けにすると、Jacobi との
+  組み合わせは最初のステップで止まります([test/nhsolitary](../nhsolitary/README.md) の結果の節。docs/developer.md §69.12)。
 
 ## 限界
 
@@ -218,7 +224,8 @@ make
 python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。CI では回しません。
+reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。
+夜間の CI(`nightly.yml` の rest-ref)が、`Run.sh` と `Run_MPI.sh 2` を回します。
 `Fig.py` は [test/nhwave](../nhwave/README.md) の `Fig.py`・`Dispersion.py` の関数を使い、`../nhwave/result` があれば
 静水圧の水位と分布を図 2 に重ねます。
 

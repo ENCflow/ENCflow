@@ -67,6 +67,21 @@ states of a culvert ($`B = D`$ = 1 m, $`c_e`$ = 0.5, $`L`$ = 0, dry tailwater). 
 inlet is submerged ($`h_1 < D`$), after which the full-pipe discharge caps it; the discharge does not dip just after
 $`h_1 = D`$ (§2).
 
+**Weirs and dams built from the terrain.** When a weir or dam is represented by terrain cells instead of virtual walls
+or structures (structures do not carry sediment, so a computation that moves sediment does this), the overflow is solved
+by the shallow water equations, not by the weir formula above. If the crest of the spillway is only 1 cell long in the
+flow direction and a large drop lies right below it, the overflow comes out larger than the weir formula. The water of
+the crest cell is pulled by the steep water-surface gradient of the drop into supercritical flow, and the discharge of
+the edge from the pool onto the crest is not limited by the critical flow for the overflow depth of the pool (the cap
+on climbing edges, [`f_dry_head_cap`](dry_head_cap.md), does not act on a downward step). In a trial for the example
+[reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) (grid spacing 20 m), a 1-cell crest with a
+60 m wide spillway and a 30 m drop right below it passed 200 m³/s at an overflow depth of 0.53 m. Honma's free-overflow
+formula (above) gives 36 m³/s and the critical flow over a broad crest, $`q = (2/3)^{3/2}\sqrt{g}\,H^{3/2}`$, gives
+39 m³/s, so the overflow was about 5 times larger[^chow59]. With a 2-cell crest, 199 m³/s passed at an overflow depth of
+1.79 m, 0.89 times Honma's formula and about 0.8 times the critical flow over a broad crest. When a weir or dam is built
+from the terrain, make the crest of the spillway at least 2 cells long in the flow direction. Only these two crests were
+measured; crests with a small drop (such as a levee breach) have not shown this excess.
+
 ## 2. Culverts (sluices)
 
 A box culvert $`B \times D`$ with inverts $`z_{in}`$, $`z_{out}`$ and length
@@ -112,8 +127,8 @@ without iteration. As the barrel approaches capacity $`d_c \to D`$ and the
 reference returns to the crown, and right after the inlet submerges
 (h₁ = D) $`Q_p \approx Q_w`$, so the three regimes join smoothly through
 $`\min`$ (Figure 1 (b); in the tank drainage of [test/culvert](../../../test/culvert/en/README.md) the
-discharge recovered from the depth decreases monotonically with no dip just above $`h_1 = D`$, as the
-case's figure shows; the case judges only agreement with its reference). Using the crown as the reference
+discharge recovered from the depth is judged to decrease monotonically with no dip just above $`h_1 = D`$
+and to follow the law within 0.2 %). Using the crown as the reference
 regardless of inlet submergence would make $`Q_p \to 0`$ right after the
 upstream level passes the crown, and the discharge would dip temporarily
 (developer.md §22, Japanese; differences from earlier versions in §8). The gate opening (`culv_gate_rule`) is a linear multiplier of
@@ -358,6 +373,23 @@ $`\max(\hat{\mathbf{r}}\cdot\mathbf{n}, 0)`$ onto the outward direction of the e
 direction in boundary cells of a subgrid channel width) and distributed over the 3 open faces, so the total is per
 natural width.
 
+Type 2 passes without reflection small-amplitude long waves that reach the edge at normal incidence. For a plane linear
+long wave incident at an angle $`\theta`$ from the normal, with incident and reflected amplitudes $`a_i`$ and $`a_r`$,
+putting $`\eta - \eta_{ref} = a_i + a_r`$ and the normal velocity $`u_n = \sqrt{g/h}\,(a_i - a_r)\cos\theta`$ at the
+edge into the formula above gives the reflection coefficient
+
+```math
+\left|\frac{a_r}{a_i}\right| = \frac{1 - \cos\theta}{1 + \cos\theta}
+```
+
+(the reflection coefficient of a first-order absorbing boundary condition; this family of conditions is Engquist &
+Majda[^engquist77]). It is 0.07 at $`\theta`$ = 30°, 0.17 at 45° and 0.33 at 60°. These are values of the continuous
+equations; the reflection on the grid has not been measured. A wave whose amplitude is not small compared with the depth
+is partly reflected too, because the flux $`\sqrt{gh}\,(\eta - \eta_{ref})`$ differs from the flux of a nonlinear simple
+wave. A nonhydrostatic computation solves the cells within `nh_bc_margin` of the boundary as hydrostatic
+([nonhydrostatic](nonhydrostatic.md) §4), so a short dispersive wave changes speed where it enters that band and is
+partly reflected.
+
 **Lateral Neumann (type 3).** The partner cell $`(i_n, j_n)`$ outside the grid is
 taken as the mirror cell $`(\mathrm{clamp}(i_n), \mathrm{clamp}(j_n))`$ moved into the
 grid along the normal of the edge (Figure 5 (c)), and the momentum equation of the boundary face is
@@ -523,8 +555,9 @@ The § numbers of the development record are sections of docs/developer.md.
 [^honma40]: Honma, M. (1940): Coefficient of discharge of low overflow weirs. *J. Jpn. Soc. Civil Eng.*, 26(6), 635–645; 26(9), 849–862 (in Japanese). (Honma formula; coefficients 0.35 and 0.91)
 [^subramanya72]: Subramanya, K. and Awasthy, S. C. (1972): Spatially varied flow over side-weirs. *Journal of the Hydraulics Division*, ASCE, 98(HY1), 1–10. doi:10.1061/JYCEAJ.0003188 (bibliographic data and the presentation of the formula in secondary sources checked; the paper itself not checked. Relation between the De Marchi coefficient of side weirs in subcritical flow and the Froude number)
 [^fhwa12]: Schall, J. D., Thompson, P. L., Zerges, S. M., Kilgore, R. T. and Morris, J. L. (2012): Hydraulic Design of Highway Culverts, 3rd ed. *FHWA Hydraulic Design Series*, 5 (HDS-5), FHWA-HIF-12-026. (entrance loss coefficients and pipe friction of culverts)
-[^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill. (critical-depth drop, Manning conveyance)
+[^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill. (critical-depth drop and broad-crested weir, Manning conveyance)
 [^flather76]: Flather, R. A. (1976): A tidal model of the north-west European continental shelf. *Mém. Soc. R. Sci. Liège*, Ser. 6, 10, 141–164. (Flather radiation condition)
+[^engquist77]: Engquist, B. and Majda, A. (1977): Absorbing boundary conditions for the numerical simulation of waves. *Mathematics of Computation*, 31(139), 629–651. (The family of local absorbing boundary conditions and its application to the wave equation and the linearized shallow-water equations. Bibliographic data checked; the text not consulted. The reflection coefficient in §5 comes from the derivation given there.)
 [^takahashi90]: Takahashi, T., Nakagawa, H. and Nomura, I. (1990): Simulation method on inundation in an underground space due to intrusion of overland flood flows. *Disaster Prevention Research Institute Annuals*, Kyoto University, 33(B-2), 427–442 (in Japanese). http://hdl.handle.net/2433/72272 (the street and the underground mall solved on 2D shallow-water grids, joined at the stairs by the step-drop flux; the travel time and the acceleration on the stairs are neglected)
 [^toda04]: Toda, K., Oyagi, R., Inoue, K. and Mabata, S. (2004): Inundation process in underground space during urban floods (in Japanese: 都市水害時の地下空間の浸水過程について). *Disaster Prevention Research Institute Annuals*, Kyoto University, 47(B), 293–302. http://hdl.handle.net/2433/129236 (a pond model giving the inflow from the ground to the underground and from upper to lower floors by the step-drop formula, μ = 0.544)
 [^ishigaki05]: Ishigaki, T., Toda, K., Baba, Y., Inoue, K., Nakagawa, H., Yoshida, Y. and Tagawa, H. (2005): Hydraulic experiments on evacuation from underground spaces with full-scale models of stairs and doors (in Japanese: 実物大階段およびドア模型を用いた地下空間からの避難に関する水理実験). *Disaster Prevention Research Institute Annuals*, Kyoto University, 48(B), 639–646. http://hdl.handle.net/2433/26543 (q = 1.980 h^1.621 on a full-scale stair 1 m wide with 20 steps)

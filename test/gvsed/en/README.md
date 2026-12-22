@@ -256,8 +256,8 @@ make
 python3 Fig.py      # draws Figures 1–3 into figs/ (python3 Fig.py en draws the English version into en/figs/)
 ```
 
-There is no comparison with a reference. `Check_gvsed.py` decides pass or fail. The CI (ci.yml and nightly.yml in
-.github/workflows) does not run this case.
+There is no comparison with a reference. `Check_gvsed.py` decides pass or fail.
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 
 | File | Contents |
 |---|---|

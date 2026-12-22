@@ -268,7 +268,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 ## Tests and examples
 
 - Working example: [test/tide](../../../test/tide/en/README.md) (drainage -> rising-tide
-  flooding). Worked examples of the format:
+  flooding; it also checks that the same tide given by titype = 2, 3 and 4 agrees, and that a map whose values vary in
+  space, times the factor, is placed on the sea cells in the right orientation). Worked examples of the format:
   [examples/List_samples/list_tide.txt](../../../examples/List_samples/en/list_tide.txt).
 - Coupling tide with a conduit outfall and pumping station: [test/coastal_drain](../../../test/coastal_drain/en/README.md).
 - The tide passed into the groundwater of an aquifer (requires the sea boundary of the fresh/salt two-layer model): [test/gwtide](../../../test/gwtide/en/README.md) (comparison with the solution of Jacob and Ferris), [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) (the tidal method and the tidal response across the cutoff wall of a subsurface dam).

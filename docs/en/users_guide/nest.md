@@ -250,6 +250,12 @@ the same conditions. The acceptance test is [test/bmi_nest](../../../test/bmi_ne
   and 5 (comparison with a uniform fine grid; figures of the levels, errors,
   one-way band vs Flather and the non-hydrostatic band) is in
   [examples/nest_reflect](../../../examples/nest_reflect/en/README.md).
+- The interface has been checked only for a single wave crossing it in a closed basin with a
+  flat bottom. A step in the terrain or a wet–dry boundary across the interface, a lasting flow
+  through it, ratios above 5, and two-way mode combined with Flather radiation have not been
+  checked (see
+  [What this example does not check, and the limits of accuracy](../../../examples/nest_reflect/en/README.md#what-this-example-does-not-check-and-the-limits-of-accuracy)
+  in examples/nest_reflect).
 
 ## Tests and examples
 

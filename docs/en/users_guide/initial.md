@@ -17,6 +17,8 @@ through rainfall runoff or river inflow, that is often sufficient.
 - [Using a warmed-up field as the initial condition](#using-a-warmed-up-field-as-the-initial-condition)
 - [Output and monitoring](#output-and-monitoring)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
+- [Changes that altered results (for comparing with earlier versions)](#changes-that-altered-results-for-comparing-with-earlier-versions)
 
 ```
 &list_initial
@@ -78,13 +80,22 @@ the retained depth h to bed elevation: `z ← z + h`, `h ← 0`. This raises
 the channel bed without retaining the fill water as initial water volume.
 Types 2 and 3 require the channel mask `fn_rw`.
 
-Filling compares bed elevations and water levels over eight neighbours,
-lowering levels to obtain the retained depths. Cells adjacent to the sea
-act as drainage outlets with zero depth. For types 2 and 3, neighbour
-comparisons are restricted to channel cells, apart from the sea-adjacency
-drainage rule. A path towards the sea does not prevent water retention
-below an intervening rise in the ground. Panel (c) illustrates a hollow
-with such a spill point.
+Filling sets the water level of each target cell to its spill height. Among the paths from the cell to an outlet
+that follow the eight neighbours, the one whose highest ground is lowest is taken, and that height is the water
+level. The depth is the water level minus the ground elevation, and cells whose ground is above the spill height
+stay dry. An outlet is a target cell that has, among its eight neighbours, a cell outside the grid, a cell outside
+the computational area (0 in the domain mask) or a sea cell; its depth is 0. Water of an inland river without a sea
+also drains from the cells that touch the grid edge or the outside of the computational area. A hollow that touches
+the grid edge or the outside of the computational area is filled only up to the ground of the cell that touches
+it ([What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)). For types 2
+and 3 the paths follow channel cells only, so the connected channel must touch an outlet. If some channel cells
+cannot reach an outlet, the run stops at start-up and reports their number and the first such cell. Panel (c) is a
+schematic cross-section of a hollow with a spill point.
+
+The water levels are found by priority-flood depression filling ([References](#references)), which fixes the
+level of each cell once, in order from the lowest water level, starting from the outlets. There is no limit on the
+number of iterations, and the result does not depend on the scan direction or on the number of parallel ranks. At
+start-up the screen shows the number of filled cells and the largest depth.
 
 The order is **depth initialization by `f_htype` → filling by
 `f_fill_depres` → addition of `h0_rw` on channel cells**. When filling
@@ -172,15 +183,55 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - Regression case with an initial water hump over still water: [test/wave](../../../test/wave/en/README.md)
 - Real-terrain case starting from dry ground with rainfall: [test/chichibu](../../../test/chichibu/en/README.md)
 - Example treating the sea as normal cells with an initial water level specified by `f_htype=2`: [examples/tsunami_fault](../../../examples/tsunami_fault/en/README.md)
+- The spill levels and the outlet rule of depression filling (a pond with a notch, hollows touching the outside of
+  the computational area and the grid edge, a long channel to the outlet, a river without a sea, filling of channel
+  cells only with 2 and 3, and the stop for a channel that reaches no outlet): [test/filldep](../../../test/filldep/en/README.md)
+
+## What it cannot do, and the limits of accuracy
+
+- **The initial conditions are used as given.** Whether the distributions of depth, level and velocity are in
+  balance is not checked. A uniform depth `h0` on uneven terrain gives a sloping water surface, which starts to flow
+  right after the start. The initial velocity can only be uniform over the domain.
+- **Depression filling is decided by eight-neighbour paths on the grid.** It does not look at the terrain inside a
+  cell or the cross-section of a channel, and decides the spill points from the cell ground elevations only. A
+  ridge whose cells are offset diagonally by one cell lets water pass diagonally.
+- **The grid edge and the outside of the computational area are taken as low outlets.** This is a rule separate
+  from the edge boundary condition (wall by default): a hollow that touches a wall edge or the outside of the
+  computational area is filled only up to the ground of the cell that touches it. To fill a hollow that touches the
+  edge, enlarge the domain or give the water level directly (`f_htype = 2, 3`).
+- **Types 2 and 3 follow only the connections of the channel mask.** If the channel mask is broken even by one cell,
+  the channel upstream of the gap cannot reach the outlet downstream. If it reaches no outlet at all, the run stops,
+  but if it touches the grid edge (for example, where a river enters at the upstream edge), it is filled up to the
+  ground of that edge cell. Check the number of filled cells and the largest depth on the screen at start-up, and
+  fix gaps in the channel mask in the preprocessing that makes the mask
+  ([Channel mask](geoinfo.md#sea-mask-and-channel-mask)).
+- **The filling is done once, at the start.** Hollows formed by terrain change during the run are not filled.
+- **Range checked.** The spill levels and the outlet rule are checked on idealized terrain (a pond with a notch,
+  hollows touching the edges, a long channel, a river without a sea) in [test/filldep](../../../test/filldep/en/README.md).
+  The results on real terrain have not been compared with the filling of other tools.
+
+## Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. As a guide when comparing with
+results run earlier, the main changes to the initial conditions are listed (newest first). The development record
+(developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-12-21 | The water levels of depression filling (`f_fill_depres`) are found by priority-flood filling, and cells that touch the grid edge or the outside of the computational area are also outlets. With 2 and 3, the run stops if some channel cells cannot reach an outlet ([Depression filling and initial channel depth](#depression-filling-and-initial-channel-depth)) | The initial depths (for 3, the ground elevations) of runs that use `f_fill_depres`. Before, the iteration that lowers the water levels stopped silently at its limit of 3000 sweeps, and water remained in hollows with a long path to the outlet (about 6000 cells or more against the sweep direction). Hollows touching the outside of the computational area were filled, and the grid edge was handled by reading outside the arrays, with no defined result (water remained at the east edge and drained at the south edge). Filling a channel without a sea with 2 or 3 put water up to the lowest channel ground + 1000 m | §199 |
+
+The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 
-Depression filling (`f_fill_depres`) is a simple iteration original to ENCflow. A high water level
-is placed in the target cells and lowered to the water level of the eight neighbours, repeated until
-nothing changes (the water of cells next to the sea drains away, and water-level differences below
-1 mm are taken as balanced). The idea of first filling with water and then removing the excess
-belongs to the same family as the depression filling of Planchon and Darboux (2001)[^pd01]. The
-initial depth increment of the channel `h0_rw` and `f_fill_depres = 3`, which turns the filling
-water into raising the bed, are also ENCflow's own settings.
+The water levels of depression filling (`f_fill_depres`) are found by the priority-flood filling of Barnes et al.
+(2014)[^blm14]. The outlet cells are put in a priority queue, the cell with the lowest water level is taken out
+first, and each neighbour whose level is not yet fixed gets the larger of its own ground elevation and the water
+level of the cell taken out. The depression filling of Planchon and Darboux (2001)[^pd01], which first fills with
+water and then removes the excess, belongs to the same family of ideas. The outlet rule (cells touching the outside
+of the grid, the outside of the computational area or the sea), the filling of channel cells only with 2 and 3, the
+initial depth increment of the channel `h0_rw` and `f_fill_depres = 3`, which turns the filling water into raising
+the bed, are ENCflow's own settings.
 
+[^blm14]: Barnes, R., Lehman, C. and Mulla, D. (2014): Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. *Computers & Geosciences*, 62, 117–127. https://doi.org/10.1016/j.cageo.2013.04.024 (checked against the abstract)
 [^pd01]: Planchon, O. and Darboux, F. (2001): A fast, simple and versatile algorithm to fill the depressions of digital elevation models. *Catena*, 46(2–3), 159–176. (checked against the abstract)

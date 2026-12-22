@@ -29,6 +29,7 @@ are in [Groundwater models](gwflow_models.md).
 - [Output and monitoring](#output-and-monitoring)
 - [Worked examples of the format](#worked-examples-of-the-format)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 Groundwater in ENCflow is a **shallow-groundwater model** for runoff
 analysis, with a soil layer and an optional weathered bedrock layer
@@ -98,7 +99,9 @@ default).
 (the same cell mean as the ground of the landform model; [sediment](sediment.md) §1). The surface depth is a
 column in the voids between the buildings (volume = h × gv × cell area), so the exchange with the surface is
 converted to match the volumes. Infiltration (bucket, Green-Ampt) divides the volume removed from the surface
-by the cell area and adds it to the subsurface; exfiltration, the hand-over of the excess over the capacity, the
+by the cell area and adds it to the subsurface (the remaining capacity of the soil layer in the infiltration bound is
+also converted to a surface depth before the comparison, so the subsurface storage fills exactly to its capacity);
+exfiltration, the hand-over of the excess over the capacity, the
 water released from the soil layer by the landform model and the spouting of the conduit layer become a surface
 depth 1/gv times the subsurface depth (1/(gv × wfrac) on channel-width cells). The groundwater stage of
 evapotranspiration evaporates from the ground between the buildings: the demand per unit void area is
@@ -250,7 +253,11 @@ diagonal partitioning as the ENC core). Groundwater moves in response to
 head differences computed from the soil-base elevation and saturated
 thickness (surface-water depth adds to the head when soil is saturated).
 Storage above saturation capacity exfiltrates to the surface
-(return flow = generation of saturation-excess overland flow).
+(return flow = generation of saturation-excess overland flow). When a full
+cell under ponded water loses water to the lateral flow, runs combined with
+Green-Ampt refill it from the ponded water in the same step and keep it full
+(the refill counts as infiltration; the cells that are not refilled are in
+[supplement](gwflow_models.md#4-lateral-flow-f_gwlateral--1) §4).
 
 ![Head of the lateral flow and how to read Hg](../../figs/gwflow_lateral_en.svg)
 
@@ -928,6 +935,7 @@ The judgement formulas and the results are in the README of each case.
     produced by the lateral flow and the sea boundary of the fresh/salt two-layer model with the solution of Jacob
     and Ferris, with the solutions including the reflection at an inland end and at a cutoff wall, and with
     Philip's solution for the rise of the mean water table.
+  - [test/lake](../../../test/lake/en/README.md): the steady seepage, lake level and groundwater head between level-held and storage lakes joined to the lateral flow by forcing the groundwater head to the lake level (`dam_gw`), compared with the Dupuit solution. In a closed system it also checks the conservation of the total water of the lakes and the ground and the common level, and a save and restart round trip.
 - Conduit continuum layer:
   - [test/conduit](../../../test/conduit/en/README.md): three schematic experiments confirm that a uniform field
     matches the analytical equilibrium in all printed digits and that the distribution of a local inflow is
@@ -1007,6 +1015,51 @@ The judgement formulas and the results are in the README of each case.
   - [examples/stone_forest](../../../examples/stone_forest/en/README.md): a limestone plateau dissolved along its
     joints splits into pillars and grooves, forming a stone forest (all rain soaks in by Green-Ampt and the
     soil-layer water drains to the conduit layer).
+
+## What it cannot do, and the limits of accuracy
+
+Details for each function are in "what it can and cannot do" of the
+[conduit continuum layer](#conduit-continuum-layer-f_gwconduit1-list_gwflow_conduit) and in the sections on well pumping,
+frozen ground and streambed exchange. Those that concern the whole chapter are the following.
+
+- **Only shallow groundwater is handled**: the soil layer and, if needed, the weathered bedrock layer; natural confined
+  aquifers and deep groundwater are out of scope.
+- **Lateral flow uses the Dupuit approximation**: the horizontal flow of the saturated zone is solved from differences of
+  the total head (the Boussinesq equation), without the vertical component of the flow or horizontal flow in the
+  unsaturated zone. Ponded water is added to the head of lateral flow only in saturated cells
+  ([explanation](gwflow_models.md#4-lateral-flow-f_gwlateral--1) §4). The scheme is explicit, so the update interval has two
+  stability conditions. Exceeding the diffusion condition stops the run at initialization; exceeding the slope condition
+  only gives a warning, and Hg can become negative in cells of steep slopes ("Stability conditions" in
+  [Lateral flow](#lateral-flow-f_gwlateral1-list_gwflow_lateral)).
+- **Refill of the full soil layer under ponded water**: when a full cell under ponded water loses water to the lateral flow,
+  it is refilled from the ponded water in the same step (the refill counts as infiltration). This is our own treatment,
+  which regards the ponded water above a full soil layer as connected to the groundwater and does not limit the inflow to the
+  full soil layer by the infiltration capacity. River cells with streambed exchange, frozen cells, cells with
+  $`K_{sv}`$ = 0 and river cells with a σ cross section are not refilled, so where a full cell and a slightly short cell sit
+  side by side under ponded water there, neighbouring cells can still become full in turn every step in a numerical
+  oscillation. Where it oscillates, the same water goes back and forth between the ponded water and the soil layer, and the
+  cumulative infiltration and seepage (for water quality, the amount of mass passing through the ground) come out large. A
+  cell that is not refilled but is surrounded by refilled cells (such as a paved strip under ponded water) goes back and
+  forth especially strongly. The total water and mass are conserved
+  ([explanation](gwflow_models.md#4-lateral-flow-f_gwlateral--1) §4).
+- **Vertical infiltration uses simple models**: the bucket has a constant infiltration capacity, and Green-Ampt is a piston
+  flow in a variant that takes the cumulative infiltration as equal to the current storage (a design choice;
+  [explanation](gwflow_models.md#3-green-ampt-f_gwvertical--2) §3). The distribution of moisture in the unsaturated zone
+  (the Richards equation) is not solved. Frozen ground only lowers the infiltration capacity; the depth of freezing is not
+  solved.
+- **Groundwater exchange with the sea**: lateral flow alone does not discharge groundwater to the sea. Exchange with the
+  sea is handled by `f_salt_gw = 1` of the [fresh and salt water layers](salt.md).
+- **Wells and conduits work per cell**: a well is a sink per cell, without well radius, partial penetration and so on. The
+  conduit continuum layer represents a pipe network as an equivalent continuum, without individual pipes or manholes and
+  without control structures operated by rules.
+- **Streambed exchange**: the leakance form puts the resistance only on the edges at the rim of the channel and does not
+  represent exchange through the whole bed of a wide channel
+  ([streambed exchange](#streambed-exchange-f_gwbed1-2-list_gwflow_bed)).
+- **What has been verified**: the tests check analytic solutions (the Gaussian spreading of the linearized Boussinesq
+  equation, the steady Dupuit solution, the Hantush mound, bank storage after Cooper & Rorabaugh and Hall & Moench, and
+  the tidal response after Jacob and Ferris), analytic values for pumping and frozen ground, the equivalence of defaults
+  and the conservation of totals. No test or example compares numerically with measured groundwater levels or discharges
+  (examples/source_area does not compare with observations either).
 
 ## References
 

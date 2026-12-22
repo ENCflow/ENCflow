@@ -24,7 +24,7 @@ from make_init import Q_PER_COL, J1, J2, hn_steep, z_osc
 
 TOL_OSC, TOL_OSC_MAX, TOL_Q, TOL_E = 0.002, 0.005, 1.0e-3, 0.05
 TOL_EJ, TOL_FR, TOL_HIN, TOL_HN, J_JET = 0.1, 1.0, 0.045, 0.02, 10
-G = 9.81
+G = 9.8            # 実行ファイルの重力加速度の既定(list_sysparam の gg)
 
 
 def flux_series(rdir):

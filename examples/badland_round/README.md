@@ -116,12 +116,14 @@ make run                                     # クリープの 4 ケースを順
 python3 plot_setup.py                        # figs/mechanism.png・setup.png(計算結果は使わない)
 python3 plot_results.py | tee analysis.txt   # figs/maps・sections・radial・rounding.png と数表
 make strata                                  # 互層の 5 ケースを順に計算
-python3 plot_results.py strata               # 層厚 1.5 m: figs/*_strata.png
-python3 plot_results.py strata3              # 層厚 3 m: figs/*_strata3.png
+python3 plot_results.py strata               # 層厚 1.5 m: figs/maps_strata.png・sections_strata.png・radial_strata.png
+python3 plot_results.py strata3              # 層厚 3 m: figs/sections_strata3.png・radial_strata3.png
 ```
 
 引数 `en` を付けると英語ラベルの図を en/figs/ に描きます(`python3 plot_setup.py en`、
 `python3 plot_results.py en`、`python3 plot_results.py strata en` など)。
+描く図はここに載せたものだけです。載せていない図(rounding_strata・maps_strata3・rounding_strata3)も描くときは、
+引数 `all` を足します(`python3 plot_results.py strata3 all` など)。
 
 ## 結果
 

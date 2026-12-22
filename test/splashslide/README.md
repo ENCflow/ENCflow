@@ -215,9 +215,11 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 ```
 
 合否は `Check_contrast.py` が判定します(reference との比較はしません)。`Run.sh` は `save_c/`・`save_l/` を
-`save_c_serial/`・`save_l_serial/` に複製し、`Fig.py` はその複製を読みます。このケースは CI では回しません。np = 2, 4 の
-state.dat が逐次とバイト一致することは、帯の境界の不具合をこのケースで見つけて直したとき、勾配の評価を最急降下に
-変えたとき、崩れたセルの岩盤を削る不具合を直したとき(np = 1 も)に確かめています(developer.md §48.1・§48.4・§48.9)。
+`save_c_serial/`・`save_l_serial/` に複製し、`Fig.py` はその複製を読みます。
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します(`Run_MPI.sh` は回しません)。
+np = 2, 4 の state.dat が逐次とバイト一致することは、帯の境界の不具合をこのケースで見つけて直したとき、
+勾配の評価を最急降下に変えたとき、崩れたセルの岩盤を削る不具合を直したとき(np = 1 も)に確かめています
+(developer.md §48.1・§48.4・§48.9)。
 
 | ファイル | 内容 |
 |---|---|

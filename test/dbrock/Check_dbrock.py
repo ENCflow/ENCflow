@@ -179,8 +179,9 @@ def check_db2(logfile):
     sri = sum(ri[j][i] for j, i in cells) * area
     tot = shs + (1.0 - LAM) * sdz
     mob = shs + (1.0 - LAM) * sdsd
-    ok = report("(DB2-1) all solids", abs(tot) < TOL_SUM * max(1.0, shs),
-                "Σh_s A + (1 − λ)Σ(z − z0)A = %.3e m3 (tol %.0e)" % (tot, TOL_SUM))
+    tol1 = TOL_SUM * max(1.0, shs)
+    ok = report("(DB2-1) all solids", abs(tot) < tol1,
+                "Σh_s A + (1 − λ)Σ(z − z0)A = %.3e m3 (tol %.0e × max(1, Σh_s A) = %.1e m3)" % (tot, TOL_SUM, tol1))
     ok = report("(DB2-2) solids of the mobile layer", abs(mob / ((1.0 - LAM) * vd) - 1.0) < TOL_LEDGER,
                 "Σh_s A + (1 − λ)Σ(sd − sd0)A = %.9e m3, (1 − λ) × ledger %.9e m3 (relative tol %.0e)"
                 % (mob, (1.0 - LAM) * vd, TOL_LEDGER)) and ok

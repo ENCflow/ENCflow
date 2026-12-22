@@ -390,7 +390,7 @@ module m_boundary
       type(t_boundary), intent(in) :: b
       logical, intent(in) :: gw_ok
     end subroutine
-    ! 湖水位の地下水頭強制の適用(gwflow と同周期・m_gwflow_calc の直前に
+    ! 湖水位の地下水頭強制の適用(gwflow と同周期・m_gwflow_calc_vert の直前に
     ! 呼ぶ。湖面セルの hg を規定水頭相当へ設定し、差分体積を湖の貯留と
     ! 交換・計上する。§22 第3弾)
     module subroutine m_boundary_dam_gwforce(b, p, g, s, dts)

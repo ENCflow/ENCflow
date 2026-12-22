@@ -184,9 +184,9 @@ runs and 0 otherwise.
 5. Conservative correction and field table (wave_fb3, chichibu_fb3, chichibu_gw): the same as item 4.
 6. flather: the `Log.txt` of the child is byte-identical (`cmp`) to the `Log.txt` of the stand-alone run with the
    radiation boundary only.
-7. nh: nestcheck (τ = 1e-10; `OMP_NUM_THREADS=1`).
+7. nh: nestcheck (τ = 1e-10).
 8. nh0, nha: nestcheck runs with τ = 1e-10 and its values are printed only; they do not enter the verdict.
-9. Time centering: nestcheck of wave_tc (τ = 0) and nestcheck of nhtc (τ = 1e-10; `OMP_NUM_THREADS=1`).
+9. Time centering: nestcheck of wave_tc (τ = 0) and nestcheck of nhtc (τ = 1e-10).
 
 ## Results
 
@@ -257,9 +257,9 @@ the values in memory).
 - The values of the band cells are not compared (as the results show, they differ from the parent by design).
 - The Flather identity holds only with a still parent. With a flowing parent $`u_{n,e} \ne 0`$, and differing from the
   existing radiation boundary is the correct behaviour.
-- Non-hydrostatic pressure is judged with a tolerance of 1e-10, not bitwise. The runs use one OpenMP thread. The nh and
-  nhtc differences are of the size of rounding, so their values can vary with the build (compiler, optimization
-  options, machine).
+- Non-hydrostatic pressure is judged with a tolerance of 1e-10, not bitwise. The output does not depend on the number
+  of OpenMP threads (bit-identical with 1, 2 and 4 threads). The nh and nhtc differences are of the size of rounding,
+  so their values can vary with the build (compiler, optimization options, machine).
 - The time centering is checked only one-way on the wave in wet water (wave_tc, nhtc). Run.sh has no run with the time
   centering on chichibu, which wets and dries, or with two-way nesting or a restart.
 - There is one child; multiple levels, several children and operation from BMI are not checked. The same identity through
@@ -281,8 +281,8 @@ python3 Fig.py      # draw Figures 1 and 2 into figs/ (English: python3 Fig.py e
 
 There is no comparison with a reference. The exit codes of nestcheck, `cmp` and the matching of Log.txt rows in Run.sh (the
 body is `Run_nest.sh`) decide pass or fail. `./Run_MPI.sh N` runs the same configurations with the same criteria on N ranks
-(the stand-alone runs also use the same N ranks; it does not compare with the serial results). The test is run neither in
-the per-push CI (ci.yml) nor in the nightly CI (nightly.yml).
+(the stand-alone runs also use the same N ranks; it does not compare with the serial results).
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 
 | File | Contents |
 |---|---|

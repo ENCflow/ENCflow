@@ -9,7 +9,7 @@ module m_state
   use m_sysdep_util, only : sysdep_mkdir
   use m_fileio, only : fileio_read_rle_win, fileio_read_window
   use m_restart, only : restart_write_cell, restart_write_zero
-  use iso_fortran_env, only : output_unit, real64, int64
+  use iso_fortran_env, only : real64, int64
   implicit none
   private
 
@@ -22,6 +22,7 @@ module m_state
   public :: m_state_set_gv
   public :: m_state_printstate
   public :: gw_to_h
+  public :: gw_infil_fac, gw_room_h   ! 浸透の換算係数と、残容量を受け取れる地表の水深(§198)
   public :: sect_cell, sect_vh, sect_h_of, sect_add_vh, sect_dvh, sect_sig, wfr_of   ! σ 断面のセルの体積換算(§26.2)
 
 
@@ -487,6 +488,12 @@ module m_state
                                         ! 河道・非河道間エッジに直列抵抗の係数を掛け、鉛直
                                         ! 浸透モデルが河道セルの鉛直交換を決める。
                                         ! 確保は gwflow_bed_init(f_gwbed=2 のみ)。§157)
+    logical :: gw_refill = .false.      ! 層1の側方流で満ちていたセルが容量を下回ったら、同じ
+                                        ! ステップで湛水から補う(鉛直が Green-Ampt のとき。
+                                        ! gwflow_greenampt_init が立て、lateral_core が読む。§198)
+    logical, allocatable :: gwseal(:,:) ! K_sv = 0(マップで指定した不浸透)のセル。上の補充を
+                                        ! しない。確保は gwflow_greenampt_init(K_sv のマップに
+                                        ! 0 があるときのみ。§198)
     logical :: wq_active = .false.  ! 水質輸送の有効化(m_wq_init が設定。
                                     ! swflow_enc がステップ内で s%cq を移流する)
     real :: cg_rginv = 1.0          ! 地下輸送の移流分担率 1/R(遅延化係数 wq_rg の
@@ -1290,6 +1297,7 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%frofac)) deallocate(s%frofac)
   if (allocated(s%kbed)) deallocate(s%kbed)
   if (allocated(s%kbleak)) deallocate(s%kbleak)
+  if (allocated(s%gwseal)) deallocate(s%gwseal)
   if (allocated(s%tide)) deallocate(s%tide)
   if (allocated(s%hmax)) deallocate(s%hmax)
   if (allocated(s%hmaxt)) deallocate(s%hmaxt)
@@ -1370,103 +1378,127 @@ subroutine read_hinit(p, g, ini, wk)
 end subroutine
 
 !----------------------------------------------------------------------
-! 窪地を水で埋める
+! 窪地を水で埋める(f_fill_depres。初期化で全ランクが全域窓で冗長に実行する)
+!   優先度付きの充填(Priority-Flood。Barnes et al. 2014, Computers & Geosciences 62,
+!   117–127): 排水口のセルから水位の低い順に広げ、対象のセルの水位を「排水口へ下る
+!   経路の最も高い地盤」(越流点)の高さにする。水深 = 水位 − 地盤高。
+!   対象: 1 は海を除く有効なセル、2・3 はそのうち河道のセル(近傍も河道のセルどうしだけ)。
+!   排水口: 8 近傍に格子の外・計算の外(x = 0)・海のセルを持つ対象のセル(水深 0)。
+!   結果は経路の最小・最大の値だけで決まり、広げる順序(同じ水位の並び)によらない。
+!   排水口に届かない対象のセル(2・3 の、河道のつながりが排水口に接しない部分)があれば止める。
+!   3 は求めた水深を地盤高へ移す(z ← z + h、h ← 0)
 !----------------------------------------------------------------------
 subroutine fill_depression(p, g, s)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
-  integer :: i, j, k
-  integer :: in, jn
-  integer :: l
-  integer :: iadj, nadj
-  real :: ec, en, ec1, en1
-  ! 水位比較の許容差 (m)。これ未満の水位差は平衡とみなす。
-  ! 許容差なしの大小比較は収束条件が水位 z+h のビット一致要求になり、
-  ! 単精度では丸め(ulp ~ 0.1mm 級)により収束しない。
-  ! 入力地形の不確実性から 1mm 未満の水位差は物理的に無意味(§9)。
-  real, parameter :: tol = 1.0e-3
   integer, parameter :: din(1:8) = [ -1,  0,  1, -1,  1, -1,  0,  1]
   integer, parameter :: djn(1:8) = [ -1, -1, -1,  0,  0,  1,  1,  1]
+  integer :: i, j, k, in, jn, i0, j0, ni, nj, kc
+  integer :: nheap, npit, nfill, nunreach, iu, ju
+  real :: lc, hmax
+  real, allocatable :: lev(:,:)          ! 水位(未到達は huge)
+  real, allocatable :: hl(:)             ! ヒープの水位
+  integer, allocatable :: hk(:)          ! ヒープのセル番号(窓内の 0 始まりの通し番号)
+  integer, allocatable :: pk(:)          ! 窪地の中のセル(水位 = 今の水位。スタック)
+  logical :: river_only
 
   if (p%initialized) continue  ! 引数未使用の警告を抑制
 
-  ! 注意: 本ルーチンは全域窓(g%wy)で全ランク冗長実行する。
-  !       近傍セルへの書き込みを含む緩和反復のため行分割できない。
+  ! 注意: 本ルーチンは全域窓(g%wy)で全ランク冗長実行する(結果は全ランク同一)。
   !       受け取る s は全域一時状態 ts(m_state_init 参照)なので、
-  !       帯確保の下でも全域添字で安全に動く。
+  !       帯確保の下でも全域添字で安全に動く。z・h は窓形 (iwh, jwh)、
+  !       マスク x は格子の外に 1 セルの枠(0)を持ち、sw・rw は格子の範囲だけ
 
-  if (is_root) then
-    write(output_unit, '(a)', advance='no') " filling depressions "
-    flush(output_unit)
+  river_only = s%ini%f_fill_depres >= 2
+  i0 = g%iwh(1); j0 = g%jwh(1)
+  ni = g%iwh(2) - g%iwh(1) + 1
+  nj = g%jwh(2) - g%jwh(1) + 1
+  if (real(ni) * real(nj) >= real(huge(ni))) then
+    call par_stop("list_initial: f_fill_depres: the window has too many cells for the cell numbering")
   end if
 
-  ! 対象セルに初期水深を与える
+  allocate(lev(g%iwh(1):g%iwh(2), g%jwh(1):g%jwh(2)), source = huge(1.0))
+  allocate(hl(1024), hk(1024), pk(1024))
+  nheap = 0
+  npit = 0
+
+  ! 排水口のセルを水深 0 で積む
   do j = g%wy(1), g%wy(2)
     do i = g%wx(1,j), g%wx(2,j)
-      if (g%x(i,j) < 1) cycle        ! 領域外は除外
-      if (g%sw(i,j) > 0) cycle       ! 海は除外
-      if (s%ini%f_fill_depres >= 2 .and. g%rw(i,j) < 1) cycle   ! 河道以外は除外
-      s%h(i,j) = 1000
+      if (.not. is_target(i, j)) cycle
+      if (.not. is_outlet(i, j)) cycle
+      lev(i,j) = g%z(i,j)
+      call heap_push(lev(i,j), (j - j0) * ni + (i - i0))
     end do
   end do
-  
 
-  do l = 1, 3000
-    if (mod(l, 100) == 0) then
-      if (is_root) then
-        write(output_unit, '(a)', advance='no') ">"
-        flush(output_unit)
+  ! 水位の低い順に広げる。今の水位以下の地盤の近傍は今の水位で満たし(窪地の中)、
+  ! 先に処理する(水位が今の水位に等しいので順序は崩れない)
+  do
+    if (npit > 0) then
+      kc = pk(npit)
+      npit = npit - 1
+      j = kc / ni + j0
+      i = mod(kc, ni) + i0
+      lc = lev(i,j)
+    else if (nheap > 0) then
+      call heap_pop(lc, kc)
+      j = kc / ni + j0
+      i = mod(kc, ni) + i0
+    else
+      exit
+    end if
+    do k = 1, 8
+      in = i + din(k)
+      jn = j + djn(k)
+      if (in < 1 .or. in > g%nx .or. jn < 1 .or. jn > g%ny) cycle
+      if (.not. is_target(in, jn)) cycle
+      if (lev(in,jn) < huge(1.0)) cycle            ! 到達済み
+      if (g%z(in,jn) <= lc) then
+        lev(in,jn) = lc
+        call pit_push((jn - j0) * ni + (in - i0))
+      else
+        lev(in,jn) = g%z(in,jn)
+        call heap_push(lev(in,jn), (jn - j0) * ni + (in - i0))
       end if
-    end if
-    nadj = 0
-    do j = g%wy(1), g%wy(2)
-      do i = g%wx(1,j), g%wx(2,j)
-        if (g%x(i,j) < 1) cycle                                 ! 領域外は除外
-        if (s%ini%f_fill_depres >= 2 .and. g%rw(i,j) < 1) cycle  ! 河道以外は除外
-        if (s%h(i,j) <= 0) cycle                                ! 既に水が無いセルは除外
-        ec = g%z(i,j) + s%h(i,j)                                ! 自セルの水位
-        iadj = 0
-        do k = 1, 8
-          in = i + din(k)
-          jn = j + djn(k)
-          if (g%sw(in,jn) > 0) then                             ! 海に隣接する場合は
-            s%h(i,j) = 0                                        ! 自セルの水深をゼロに
-            ! 水位も更新(古い水位のまま後続の近傍比較で復水させない)
-            ec = g%z(i,j)
-          else
-            if (s%ini%f_fill_depres >= 2 .and. g%rw(in,jn) < 1) cycle   ! 近傍セルが河道以外は除外
-            en = g%z(in,jn) + s%h(in,jn)      ! 近傍セルの水位
-            if (ec > en + tol) then           ! 自セルの方が水位が高い場合は自セルの水位を下げる
-              ec1 = max(en, g%z(i,j))         ! 自セルの水位は自セルの標高以下にはならない
-              s%h(i,j) = ec1 - g%z(i,j)       ! 水深は水位から標高を減じる
-              ec = g%z(i,j) + s%h(i,j)        ! 下げた水位を以降の近傍比較に使う
-              iadj = 1
-            else if (en > ec + tol .and. s%h(in,jn) > 0) then   ! 近傍セルに水が有りかつ水位が高い
-              ! 近傍セルを自セルの水位まで下げる(近傍セルの標高以下にはならない)
-              en1 = max(ec, g%z(in,jn))
-              s%h(in,jn) = en1 - g%z(in,jn)     ! 水深は水位から標高を減じる
-              iadj = 1
-            end if
-          end if
-        end do
-        nadj = nadj + iadj
-
-      end do
     end do
-    if (nadj == 0) exit
   end do
 
+  ! 水深を置く。排水口に届かない対象のセルがあれば止める
+  nfill = 0
+  nunreach = 0
+  hmax = 0.0
+  iu = 0; ju = 0
+  do j = g%wy(1), g%wy(2)
+    do i = g%wx(1,j), g%wx(2,j)
+      if (.not. is_target(i, j)) cycle
+      if (lev(i,j) >= huge(1.0)) then
+        nunreach = nunreach + 1
+        if (iu == 0) then
+          iu = i; ju = j
+        end if
+        cycle
+      end if
+      s%h(i,j) = lev(i,j) - g%z(i,j)
+      if (s%h(i,j) > 0.0) nfill = nfill + 1
+      hmax = max(hmax, s%h(i,j))
+    end do
+  end do
+  if (nunreach > 0) then
+    call par_stop("list_initial: f_fill_depres = "//itoa(s%ini%f_fill_depres)//": "//itoa(nunreach) &
+                  //" channel cell(s) cannot drain to an outlet (a channel cell next to the sea, the grid edge" &
+                  //" or a cell outside the computational area), e.g. (i, j) = ("//itoa(iu)//", "//itoa(ju) &
+                  //"). Connect the channel mask fn_rw to an outlet")
+  end if
+  call par_info("initial: f_fill_depres = "//itoa(s%ini%f_fill_depres)//": filled "//itoa(nfill) &
+                //" cell(s), max depth "//rtoa(hmax)//" m")
+
+  ! 3: 充填水を地盤高へ移す
   if (s%ini%f_fill_depres >= 3) then
-    if (is_root) then
-      write(output_unit, '(a)', advance='no') " lifting riverbed"
-      flush(output_unit)
-    end if
     do j = g%wy(1), g%wy(2)
       do i = g%wx(1,j), g%wx(2,j)
-        if (g%x(i,j) < 1) cycle        ! 領域外は除外
-        if (g%sw(i,j) > 0) cycle       ! 海は除外
-        if (g%rw(i,j) < 1) cycle       ! 河道以外は除外
+        if (.not. is_target(i, j)) cycle
         if (s%h(i,j) > 0) then
           s%z(i,j) = s%z(i,j) + s%h(i,j)
           s%h(i,j) = 0
@@ -1474,11 +1506,100 @@ subroutine fill_depression(p, g, s)
       end do
     end do
   end if
-  if (is_root) then
-    write(output_unit, *)
-    flush(output_unit)
-  end if
-  
+
+contains
+
+  ! 充填の対象のセル(有効・海でない・2・3 は河道)
+  logical function is_target(ii, jj)
+    integer, intent(in) :: ii, jj
+    is_target = .false.
+    if (g%x(ii,jj) < 1) return
+    if (g%sw(ii,jj) > 0) return
+    if (river_only) then
+      if (g%rw(ii,jj) < 1) return
+    end if
+    is_target = .true.
+  end function
+
+  ! 排水口(8 近傍に格子の外・計算の外・海のセルがある)
+  logical function is_outlet(ii, jj)
+    integer, intent(in) :: ii, jj
+    integer :: kk, ia, ja
+    is_outlet = .true.
+    do kk = 1, 8
+      ia = ii + din(kk)
+      ja = jj + djn(kk)
+      if (ia < 1 .or. ia > g%nx .or. ja < 1 .or. ja > g%ny) return
+      if (g%x(ia,ja) < 1) return
+      if (g%sw(ia,ja) > 0) return
+    end do
+    is_outlet = .false.
+  end function
+
+  ! 最小ヒープ(水位、セル番号)に積む
+  subroutine heap_push(lv, kv)
+    real, intent(in) :: lv
+    integer, intent(in) :: kv
+    integer :: c, pa
+    if (nheap == size(hl)) call grow_heap()
+    nheap = nheap + 1
+    c = nheap
+    do while (c > 1)
+      pa = c / 2
+      if (hl(pa) <= lv) exit
+      hl(c) = hl(pa); hk(c) = hk(pa)
+      c = pa
+    end do
+    hl(c) = lv; hk(c) = kv
+  end subroutine
+
+  ! 最小ヒープから水位の最も低いものを取り出す
+  subroutine heap_pop(lv, kv)
+    real, intent(out) :: lv
+    integer, intent(out) :: kv
+    real :: ll
+    integer :: kl, c, ch
+    lv = hl(1); kv = hk(1)
+    ll = hl(nheap); kl = hk(nheap)
+    nheap = nheap - 1
+    c = 1
+    do
+      ch = 2 * c
+      if (ch > nheap) exit
+      if (ch < nheap) then
+        if (hl(ch + 1) < hl(ch)) ch = ch + 1
+      end if
+      if (ll <= hl(ch)) exit
+      hl(c) = hl(ch); hk(c) = hk(ch)
+      c = ch
+    end do
+    if (nheap > 0) then
+      hl(c) = ll; hk(c) = kl
+    end if
+  end subroutine
+
+  subroutine pit_push(kv)
+    integer, intent(in) :: kv
+    integer, allocatable :: w(:)
+    if (npit == size(pk)) then
+      allocate(w(2 * size(pk)))
+      w(1:npit) = pk(1:npit)
+      call move_alloc(w, pk)
+    end if
+    npit = npit + 1
+    pk(npit) = kv
+  end subroutine
+
+  subroutine grow_heap()
+    real, allocatable :: wl(:)
+    integer, allocatable :: wk(:)
+    allocate(wl(2 * size(hl)), wk(2 * size(hk)))
+    wl(1:nheap) = hl(1:nheap)
+    wk(1:nheap) = hk(1:nheap)
+    call move_alloc(wl, hl)
+    call move_alloc(wk, hk)
+  end subroutine
+
 end subroutine
 
 !----------------------------------------------------------------------
@@ -1782,6 +1903,37 @@ pure real function gw_to_h(s, i, j) result(f)
   f = 1.0
   if (allocated(s%wfr)) f = 1.0 / s%wfr(i,j)
   if (s%gv_gw) f = f / s%gv(i,j)       ! 家屋の空隙率: 地表の水深は空隙の柱(§148.7)
+end function
+
+!----------------------------------------------------------------------
+! 浸透の換算(地表→地下。§26.1・§148.7)と、残容量を受け取れる地表の水深(§198.6)
+!   gw_infil_fac: 浸透で地表から移した水深 fx が、地下の貯留(セルの面積あたり)を増やす
+!     係数(fx·af。家屋の空隙率のない河道幅セルは af/gv)。σ 断面のセルには使わない
+!     (減った矩形換算水深の wfrac·gv 倍。浸透モデル側で扱う)
+!   gw_room_h: 地下の残容量 room(= cap − hg。地下の貯留の単位)をちょうど満たす地表の
+!     水深 room/fac。地表の水深のまま比べると、fac < 1 のセルは 1 回の浸透で残容量の
+!     fac 倍しか満たせず満杯に戻れない(§198.6)。fac = 1 のセルと σ 断面のセル(体積で
+!     受け渡す。§26.2)は room のまま返す(従来とビット一致)
+!----------------------------------------------------------------------
+pure real function gw_infil_fac(s, i, j) result(f)
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j
+  if (s%gv_gw) then
+    f = s%af(i,j)
+  else
+    f = s%af(i,j) / s%gv(i,j)
+  end if
+end function
+
+pure real function gw_room_h(s, i, j, room) result(f)
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j
+  real, intent(in) :: room
+  real :: fac
+  f = room
+  if (sect_cell(s, i, j)) return
+  fac = gw_infil_fac(s, i, j)
+  if (fac > 0.0 .and. fac < 1.0) f = room / fac
 end function
 
 

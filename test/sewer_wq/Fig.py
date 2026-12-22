@@ -269,7 +269,7 @@ def result():
     c.set_ylabel(T('残差 (単位)', 'residual (units)'))
     c.legend(loc='lower left', fontsize=7)
     F.grid(c)
-    c.set_title(T('(c) 台帳の閉合(判定しない)', '(c) Ledger closure (not judged)'))
+    c.set_title(T('(c) 台帳の閉合(判定 3)', '(c) Ledger closure (criterion 3)'))
 
     # (d) 管路の水頭の縦断(30・60 分)
     xc = (np.arange(NX) + 0.5) * DX

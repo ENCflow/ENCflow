@@ -34,7 +34,8 @@
   逐次↔MPI のビルド間も一致するので、どちらも reference と完全一致で照合する。§9・§169。
   それまでは -Ofast が既定で、厳密なビット検証は -O2 厳密数学で行っていた。§28.3・§63.6)。
   毎 push の CI(ci.yml)と夜間の Nightly(nightly.yml。逐次・np=1,2,4・-Og -fcheck=all の
-  逐次と np=2・BMI・gfortran 14・OPT = fast)が回る(§10)。
+  逐次と np=2・BMI・gfortran 14・OPT = fast・ほかのジョブが回さない残りの検証ケース)が回り、
+  `Run.sh` を持つ検証ケースはどれもいずれかのジョブで回る(§10)。
 - 動的状態化: s%z(計算標高。g%z = 入力地形。帯で持つ §81)に加え、
   空隙率 s%gv / 有効慣性係数 s%lm(§63.1。変更は m_state_set_gv 経由で
   体積保存)。
@@ -90,7 +91,6 @@
 - [00aa](handoff/00aa.md) 非静水圧 + MUSCL(`f_nonhydrostatic = 1`・`f_advection_scheme = 3`)で、壁ぎわの行に短い波が育つ(2026-11-20 発見。developer.md §113.9 (6)。未調査。4 つの値・既定の切り替えとは別の件 = 利用者の決定)
 - [00ab](handoff/00ab.md) 波浪場(`f_wf_current = 1`)の準定常の反復が、逆流の上で発散する(2026-11-20 発見。developer.md §113.9 (8)。未調査。今の既定でも起きる)
 - [00bs](handoff/00bs.md) 流れの壁が鏡映の線にならず、対称性で半分にした領域で流れと連成すると全体と一致しない(2026-12-19。test/wfreflect で発見。developer.md §90.27。保留: 流れの鏡映の境界は費用に見合わないので今は足さない = 利用者の決定。§90.28)
-- [00ac](handoff/00ac.md) 開発記録の分割の残り(2026-11-22。developer.md §116)
 - [00ae](handoff/00ae.md) 混合粒径(粒径階 × 交換層。方針 6 の例外。2026-11-22 合意)の段階実装。段 1(掃流砂 f_bedmix)は 2026-11-23、段 2a(浮遊砂の結合・プローブの Dm・組成からの D84)と段 2b(崩落・クリープ・沿岸漂砂の組成)は 2026-11-24、段 2c-1(土石流との併用)は 2026-11-27、段 2c-4(土石流の式の侵食を動ける粒径階に限る選択子)は 2026-11-28 に済み、段 2c の残りと段 3 が残り
 - [00af](handoff/00af.md) 1 層非静水圧の段波で分かった 2 つの挙動: 壁ぎわの 2 行で波の山が低い・砕波スイッチは一度掛かると静水圧の段波になって外れない(2026-11-25 発見。developer.md §124。(1) は未調査)
 - [00ag](handoff/00ag.md) 管路連続体層: 1 セル幅の幹線の通水能・1 セルに流量を集める吐口の頭打ち・機場の時刻の履歴(2026-11-25。例題 coastal_compound_flood の作成で見つかった。developer.md §125)
@@ -104,19 +104,16 @@
 - [00at](handoff/00at.md) 家屋の空隙率の連続式(2026-11-28 に辺の流量へ辺の通過率を掛ける修正をした。developer.md §148)の残り
 - [00au](handoff/00au.md) 淡水レンズの検定・例題(2026-11-30 作成。developer.md §149)の残り
 - [00av](handoff/00av.md) 掃流砂の 3 件の修正(2026-12-01。developer.md §152)の残り
-- [00ax](handoff/00ax.md) 例題 reservoir_sediment(2026-12-01。developer.md §153)で見つけた点
 - [00ay](handoff/00ay.md) 沿岸帯水層の潮汐応答と地下ダム(2026-12-01。developer.md §154・§155)の残り
 - [00az](handoff/00az.md) 地下空間の浸水(階を並べた格子と階段の堰・構造物の流量の台帳・カルバートの堰の係数。2026-12-01。developer.md §156)の残り
 - [00ba](handoff/00ba.md) 河床交換能の漏水係数形 f_gwbed = 2 と洪水による河岸貯留の検定 test/gwbank(2026-12-02。developer.md §157)の残り
 - [00bb](handoff/00bb.md) 例題 snowmelt_frost(融雪・凍土と春の出水。2026-12-02。developer.md §159)で見えた凍土・積雪のモデルの限界
 - [00bc](handoff/00bc.md) 川の立体交差(底樋・水路橋)のガイド(2026-12-02。developer.md §161)の残り
 - [00bd](handoff/00bd.md) 例題 retention_basin・detention_infiltration と検定 test/gwmound(遊水地・雨水貯留浸透。2026-12-02。developer.md §162)の残り
-- [00be](handoff/00be.md) 計測の CSV の見出しの、経緯度格子での座標の書式(2026-12-02。developer.md §163)の残り
 - [00bf](handoff/00bf.md) 検証ケースの README を図と数式で書き直す作業(2026-12-04。developer.md §35.19)で見つかったこと
 - [00bi](handoff/00bi.md) 細粒分の帳簿の利用可能率の変更(2026-12-05。developer.md §84.20)で、f_bedfines を使う例題の再計算が要る
 - [00bj](handoff/00bj.md) 時間中心のフラグ `f_time_center`(2026-12-05。developer.md §166)の残り: 既定を見直すときの材料、警告と回帰ケースの残り、段波、確かめていない組み合わせ
 - [00bk](handoff/00bk.md) 非静水圧の鉛直加速度の移流項 `f_nh_advection`(2026-12-04。developer.md §165.7〜165.9)の残り
-- [00bl](handoff/00bl.md) 非静水圧補正の private 漏れの修正(developer.md §164)で残したこと: 出力引数の形の機械検査・v3.0.0 のリリースノート
 - [00bm](handoff/00bm.md) 弱く砕ける波状段波: 非静水圧のまま波の山の砕波を渦粘性で減衰させる案(砕波スイッチの置き換え。developer.md §165 の案 C)
 - [00bn](handoff/00bn.md) リファクタリングの残り(developer.md §167〜§172): 段 1 基準ビルドの移行(手順 (4) とチュートリアルまで済み。残りは例題の回し直し)・段 3 写しの統合(済み。残りは速さと、ほかの写し)・段 4 m_swflow_enc.f90 の整理(済み。残りは写しのまとめ直し)
 - [00bt](handoff/00bt.md) 例題 examples/tsunami_harbor(2026-12-18 作成。港に入る津波の水理実験の流れと地形変化。developer.md §181)の残り
@@ -130,6 +127,8 @@
 - [00bz](handoff/00bz.md) 井戸揚水の終了時の総括(demand・pumped)の全ランクの集約が決定的な総和の規律に合っていない(2026-12-20。地下水の章の点検で発見。developer.md §192)
 - [00ca](handoff/00ca.md) セル一覧と時系列のファイルの汎用の読み込み(read_cell_file2・read_val_file2)が、末尾の空行で読み込みの誤りになり、時刻の昇順を確かめない(2026-12-20。地下水の章の点検で発見。developer.md §192)
 - [00cd](handoff/00cd.md) 方針 14(文書を ENCflow の外でも通用する解説として書く。policy.md。2026-12-20 制定)の既存の解説ページへの遡及
+- [00cl](handoff/00cl.md) 案 A' と修正 X(湛水の下の満ちたセルの補充と浸透の残容量の単位。2026-12-21。developer.md §198.7)で変わった例題の README の数の書き換え
+- [00cn](handoff/00cn.md) examples/tower_karst の基準面の 2 構成の回し直し(崩落の測り方 rf_iso = 2 と dissol_src = 5 の修正を合わせた実行ファイル。2026-12-22。main の取り込み)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
 - [00s](handoff/00s.md) 流木の集積(構造物での捕捉・集積と流れへの作用。2026-11-12 合意・第 1 段と第 2 段を実装。 developer.md §50.7・§50.8、docs/woodjam_plan.md)の残り
@@ -154,7 +153,6 @@
 - [1e](handoff/1e.md) 構造物族(&list_struct_*。§15・§22)の残検証
 - [1g](handoff/1g.md) 潮位境界 m_tide(2026-08-08 実装。仕様は developer.md §23)の残検証
 - [1h](handoff/1h.md) 計測(実座標指定 §36・フラックス測線 §24)の残項目
-- [4](handoff/4.md) 降雨遮断モジュール(m_intercept)の残検証
 - [1j](handoff/1j.md) 土石流・地滑りモデル(f_debris/f_release/f_slide。2026-08-09 実装。 developer.md §28、docs/debris_plan.md)の残作業
 - [1k](handoff/1k.md) 流木モジュール(fn_driftwood。2026-08-21 実装。developer.md §50、 docs/driftwood_plan.md)の残作業
 - [1i](handoff/1i.md) ダム・湖沼(&list_struct_dam。族の第四号。§22「ダム・湖沼への一般化」、 lake_plan.md)の残検証・第2弾

@@ -16,10 +16,11 @@ module m_main
   use m_geomorph, only : t_geomorph, m_geomorph_init, m_geomorph_calc, m_geomorph_dispose, &
                          m_geomorph_dissol_gwcheck
   use m_gwflow, only : t_gwflow, m_gwflow_init, m_gwflow_check_meteo, &
-                       m_gwflow_calc, m_gwflow_dispose, m_gwflow_can_replace_hg
+                       m_gwflow_calc_vert, m_gwflow_calc_lat, &
+                       m_gwflow_dispose, m_gwflow_can_replace_hg
   use m_evap, only : t_evap, m_evap_init, m_evap_calc, m_evap_record, m_evap_dispose
   use m_meteo, only : t_meteo, m_meteo_init, m_meteo_dispose
-  use m_wq, only : t_wq, m_wq_init, m_wq_calc, m_wq_derive, m_wq_record, m_wq_dispose
+  use m_wq, only : t_wq, m_wq_init, m_wq_infil, m_wq_calc, m_wq_derive, m_wq_record, m_wq_dispose
   use m_driftwood, only : t_driftwood, m_driftwood_init, m_driftwood_calc, &
                           m_driftwood_record, m_driftwood_dispose
   use m_bldgdebris, only : t_bldgdebris, m_bldgdebris_init, m_bldgdebris_calc, &
@@ -121,8 +122,9 @@ module m_main
     real, allocatable :: exth(:,:)      ! ステージング場 (m。帯形状)
     ! BMI 外部状態(hg, swe)のステージング(§76。S 区分 = データ同化型の
     ! 置換。h と同じ一回適用で、所有モジュールの calc の前に適用する。
-    ! 受理は所有モデルが置換に整合できるときのみ: hg は鉛直モデルが
-    ! Green-Ampt でないとき(m_gwflow_can_replace_hg)、swe は常時)
+    ! 受理は所有モデルが置換に整合できるときのみ: hg は鉛直モデルが hg 以外に
+    ! 私有の状態を持たないとき(m_gwflow_can_replace_hg。今のモデルはすべて)、
+    ! swe は常時)
     logical :: exthg_fresh = .false.    ! 未適用の hg があるか
     real, allocatable :: exthg(:,:)     ! ステージング場 (m。帯形状)
     logical :: extswe_fresh = .false.   ! 未適用の swe があるか
@@ -887,7 +889,8 @@ end subroutine
 !     一回適用。
 !   - 'hg':  地下貯留(層1)の置換(§76 の S 区分。h と同じ意味論)。
 !     存在(gwflow 有効)かつ鉛直モデルが置換に整合できるとき
-!     (m_gwflow_can_replace_hg: Green-Ampt 以外)のみ受理。一回適用、
+!     (m_gwflow_can_replace_hg: hg 以外に私有の状態を持たないモデル。
+!     バケツ・Green-Ampt・鉛直なしのすべて。§76.2)のみ受理。一回適用、
 !     陸セルのみ、適用後ハロ交換。
 !   - 'swe': 積雪水量の置換(同上。fn_snow 有効時のみ存在)。一回適用、
 !     陸セルのみ。
@@ -951,8 +954,9 @@ subroutine m_main_set_value(name, src, ierr)
     call par_scatter_cell(src, enc%exth)
     enc%exth_fresh = .true.
   case ('hg')
-    ! S 区分(§76): 所有モデルが置換に整合できるときのみ(Green-Ampt は
-    ! 累積浸透の私有状態と不整合になるため拒否)。判定材料は全ランク同一
+    ! S 区分(§76): 所有モデルが置換に整合できるときのみ(hg 以外に私有の
+    ! 状態を持つ鉛直モデルは拒否する。今のモデルはすべて受理。§76.2)。
+    ! 判定材料は全ランク同一
     if (.not. m_gwflow_can_replace_hg(enc%gw)) then
       ierr = 2
       return
@@ -1127,6 +1131,7 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, dw, bd, ou, ierror)
   type(t_output), intent(inout) :: ou     ! 分布出力(集約バッファ・装置番号)
   integer, intent(out) :: ierror
   logical :: pr_updated    ! このコールで降雨分布が実際に更新されたか
+  integer :: it_pr         ! 降水分布を作る時刻のステップ(再開では最後の更新のステップ)
 
   call par_info("main: number of processes: "//itoa(nproc))
   call par_info("main: number of threads: "//itoa(p%num_threads))
@@ -1138,7 +1143,14 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, dw, bd, ou, ierror)
   !   restore 時は save 記録の it(s%it0)から継続する(§7)。
   !   出力ファイル番号 s%ifn も restore 時は続き番号(m_state_init が設定済み)
   call m_state_updatetime(s, p, s%it0)    ! 時刻情報を初期化
-  call m_precip_makepre(pr, p, g, s, mt, pr_updated)  ! 初期降水分布を作成
+  ! 初期降水分布を作成。降水は dt_prupdate ごとに作り、次の更新まで同じ値を持つ(prtype = 1・2)。
+  ! 再開の時刻が更新の境目でなければ、中断なしランがいま持っている値(最後の更新の時刻で作った値)を
+  ! その時刻で作り直す(降水は保存しない。§7.8)。prtype = 3 は idt_prupdate = 1 なので it_pr = it0。
+  ! 標高勾配 f_prec_lapse の係数は、いまの z(氷河があれば z + hi)で掛かる
+  it_pr = s%it0 - mod(s%it0, pr%idt_prupdate)
+  if (it_pr /= s%it0) call m_state_updatetime(s, p, it_pr)
+  call m_precip_makepre(pr, p, g, s, mt, pr_updated)
+  if (it_pr /= s%it0) call m_state_updatetime(s, p, s%it0)
   if (pr_updated) call m_intercept_calc(ic, p, g, s, 0)  ! 遮断による有効雨量化(fn_intercept 未指定なら no-op)
   call m_state_calcstat(s, p, g)          ! 統計情報を計算
   call m_wq_derive(wq, p, g, s)           ! 初期濃度場の導出(初期出力・プローブより
@@ -1422,7 +1434,7 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
   call m_paddy_calc(pd, p, g, s)
 
   ! 湖水位の地下水頭強制(dam_gw 指定の湖沼のみ。gwflow と同周期で
-  ! m_gwflow_calc の直前に湖面セルの hg を規定し、交換量を湖の貯留と
+  ! m_gwflow_calc_vert の直前に湖面セルの hg を規定し、交換量を湖の貯留と
   ! やり取りする。未指定なら実質 no-op。§22 第3弾)
   if (gw%enabled .and. gw%lat_enabled) then
     if (mod(it, gw%idt_gwflow) == 0) then
@@ -1430,16 +1442,23 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, dw, b
     end if
   end if
 
-  ! 地下水を計算(fn_gwflow 未指定なら no-op。流れ→水収支→地形の順)
-  call m_gwflow_calc(gw, p, g, s, mt, it)
+  ! 地下水を計算(fn_gwflow 未指定なら no-op。流れ→水収支→地形の順)。
+  ! 鉛直(セル内の浸透)→ 側方(近傍結合・湧出・層2・管路・揚水)の順
+  call m_gwflow_calc_vert(gw, p, g, s, mt, it)
+  ! 水質の雨の物質の投入と浸透の同伴(fn_wq 未指定なら no-op)。鉛直の段が記録した浸透量
+  ! fxg を側方の段の前に消費する: 側方流が地下の濃度を出す貯留に、このステップにしみ込んだ
+  ! 水とその物質の両方が入る。雨の物質は浸透より前に入れる(§30.13)
+  call m_wq_infil(wq, p, g, s)
+  call m_gwflow_calc_lat(gw, p, g, s, it)
 
   ! 淡塩2層を適用(fn_salt 未指定なら no-op。地表重力流・地下塩水 zone・
   ! 海側境界。合計 h/hg の確定後に塩水層厚を追随させる。§47)
   call m_saltwater_calc(sl, p, g, s, it)
 
   ! 水質過程を適用(fn_wq 未指定なら no-op。境界流入濃度の更新・
-  ! 浸透同伴・発生源投入・ダム捕捉。gwflow が記録した浸透量 fxg を
-  ! 消費するため直後に置く。§30)
+  ! 湧出還元・発生源投入・ダム捕捉。gwflow の側方の段が記録した湧出 fxs と
+  ! 補充の浸透量 fxg を消費するため直後に置く。雨の物質の投入と鉛直の
+  ! 浸透の同伴は m_wq_infil。§30)
   call m_wq_calc(wq, p, g, b, s, gw%cond, it)
 
   ! 蒸発散を適用(fn_evap 未指定なら no-op。樹冠→地表水→hrs→地下水の

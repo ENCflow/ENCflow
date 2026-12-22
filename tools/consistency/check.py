@@ -2,8 +2,8 @@
 """設定例(List_samples)・検証ケースと例題の一覧(test/README・examples/README)・チュートリアルの詳説ページの表の一貫性検査。
 Python 標準ライブラリのみ。
 
-  python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [lengths] [usecases]
-                                     [emphasis] [testfigs] [math] [dates] [deps] [omp] [pagetoc] [anchors]
+  python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [cicases] [lengths]
+                                     [usecases] [emphasis] [testfigs] [math] [dates] [deps] [omp] [pagetoc] [anchors]
                                      [tables] [footnotes] [ascii] [console] (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
@@ -38,12 +38,21 @@ toc: ユーザーガイド(docs/users_guide.md と英語版)の目次(見出し�
      各章の表、根拠はどの解説ページにもある)。件数は、全パラメータ索引の行の「全 N パラメータ」だけを書く
      (TOC_CHECKED_COUNT。tools/params_index/check.py が索引の行数と照合するので古くならない。§35.1)
 imports: 毎 push の CI(.github/workflows/ci.yml の `for c in …` の一覧)と夜間(nightly.yml の REF_CASES・VERIFY_CASES・
-  VERIFY_MPI_CASES・FAST_CASES)で回すケースの Run.sh・Run_MPI.sh が実行する Python(呼ぶスクリプト、`python3 -c` の文字列、
-  `python3 - <<EOF` のヒアドキュメント)と、そこから読む同じディレクトリのモジュールの import を調べる。
+  VERIFY_MPI_CASES・FAST_CASES・REST_REF_CASES・REST_CASES_<n>)で回すケースの Run.sh・Run_MPI.sh が実行する Python(呼ぶ
+  スクリプト、`python3 -c` の文字列、`python3 - <<EOF` のヒアドキュメント)と、そこから読む同じディレクトリのモジュールの
+  import を調べる。
   1. 読むモジュールは Python の標準ライブラリ(sys.stdlib_module_names)か、同じディレクトリのモジュールに限る
-     (ランナーには numpy などがない。developer.md §10)。ImportError を捕まえる try の中の import は数えない
+     (ランナーには numpy などがない。developer.md §10)。ImportError を捕まえる try の中の import は数えない。
+     残りのケースの一覧(REST_LIST の形の名前。そのジョブは numpy を入れる)だけにあるケースは、REST_IMPORTS の
+     モジュール(numpy)も読んでよい。ほかの一覧のケースと共有するモジュールは、厳しい方の決まりで調べる
   シェルのコメント行とヒアドキュメントの中に書かれたファイル名は、実行するスクリプトに数えない。
   Python 3.10 より前の Python では調べない(参考として表示し、失敗にはしない)。
+cicases: 検証ケース(test/ の各ディレクトリ。Scripts を除く)のうち Run.sh を持つものが、どれも CI で回ることを調べる
+  (手元で回すだけのケースを置かない規約。developer.md §10)。調べないケースの一覧は置かない。
+  1. Run.sh を持つケースが、ci.yml の `for c in …` の一覧、nightly.yml の一覧(NIGHTLY_LISTS)、ワークフローの
+     `cd test/<ケース>` の手順(BMI のジョブ)のどれかにある
+  2. 残りのケースの一覧(REST_LIST の形の名前)のケースは、ほかの一覧になく、残りの一覧の 1 つに 1 回だけある
+     (残りの一覧は、ほかのジョブが回さないケースを、numpy を入れたジョブで 1 回だけ回すためのもの)
 lengths: 検証ケースの一覧(test/README.md)と例題の一覧(examples/README.md)の表(英語版も)の「内容」の列が、
   上限 INDEX_LIMITS の字数以下であること(1 文の要約にし、細部は各ケースの README に置く規約。developer.md §35.7)。
   末尾に添えた開発記録の §の括弧(「(§110・§114)」など)は数えない。上限は日本語が目安の上端、英語版はその約 4 倍。
@@ -86,7 +95,8 @@ math: 利用者向けの Markdown(内部の作業記録 docs/developer/・docs/h
   コメントの中は数式として読まない。
   1. `$$ … $$` と素の `$ … $` を使わない(ブロックは ```math のフェンス、インラインは $`…`$。ドル記号そのものは \\$)
   2. インラインの $`…`$ は 1 行に収め、`$ で閉じる
-  3. ```math のフェンスを字下げしない(箇条の項目の中では数式にならない。式を置く項目は太字の見出しの段落に書く)
+  3. ```math のフェンスを字下げしない(箇条の項目の中では数式にならない。式を置く項目は太字の見出しの段落に書く。
+     developer.md §35.20)
   4. 数式の中で \\operatorname を使わない(GitHub が許可しないマクロで、式全体が描画されない。\\mathrm を使う)
   5. 表の行のインライン数式の中で | を使わない(セルの区切りになる。\\lvert・\\rvert、ノルムは \\Vert を使う)
   6. 見出し(# で始める行)にインラインの数式 $`…`$ を書かない(見出しの id を、GitHub は数式の文字を残して作り、
@@ -116,7 +126,14 @@ omp: OpenMP の parallel 構文(src/・utils/・bmi/ の *.f90 の `!$omp parall
      critical・single・master・masked のブロックの中と、atomic の直後の文は数えない。直していない既知の箇所
      OMP_SHARED_WRITE_PENDING は報告しない(一覧は減る向きにだけ変わる。書き込みがなくなった名前が一覧に残って
      いたら報告する)
-  手続きの出力引数に渡して書く形(developer.md §8.1)と、配列の要素への書き込みの重なりは、この検査では見つからない。
+  4. shared に載せた組み込み型のスカラー(配列・派生型でない変数。宣言を手続き・親の手続き・モジュールの順に引き、
+     ない名前は use するモジュールの宣言から引く)を、構文の中の call 文と関数の参照の実引数(添字・成分のない名前。
+     キーワード引数を含む)にして、intent(in)・value でない仮引数に渡さない(手続きが書けば、すべてのスレッドが同じ
+     変数に書く競合になる。developer.md §8.1)。呼び出し先は src/・utils/・bmi/ の定義から、通常の名前・総称名・
+     型束縛手続き(渡す実体の仮引数を除いて数える)・手続きポインタの成分の型の名前で引き、出力の引数を持つ
+     組み込みのサブルーチン(random_number など)も読む。OpenMP の実行時の手続き omp_* は数えない。呼び出し先の
+     定義も型も分からないときは、確かめられないとして報告する。critical などの中は 3 と同じく数えない
+  配列の要素への書き込みの重なりと、派生型の変数を出力引数に渡して書く形は、この検査では見つからない。
 pagetoc: ユーザーガイドの章・解説のページ(docs/users_guide/*.md と英語版。目次 users_guide.md を除く)、docs 直下の文書
   (docs/*.md と docs/en/*.md。目次のページと内部の作業記録 PAGETOC_NOT・MATH_INTERNAL を除く)と、例題・
   検証ケース・チュートリアルのケースの中のページ(examples/・test/・tutorials/ の下のフォルダーにある *.md。en/ の英語版と、
@@ -229,10 +246,14 @@ TOC_SUB = re.compile(r"^ {2,4}- \[[^\]]*\]\((users_guide/[\w.-]+\.md)\)")
 GUIDE_LINK = re.compile(r"\]\((users_guide/[\w.-]+\.md)\)")
 CI_WORKFLOW = ".github/workflows/ci.yml"
 NIGHTLY_WORKFLOW = ".github/workflows/nightly.yml"
-NIGHTLY_LISTS = ("REF_CASES", "VERIFY_CASES", "VERIFY_MPI_CASES", "FAST_CASES")
+NIGHTLY_LISTS = ("REF_CASES", "VERIFY_CASES", "VERIFY_MPI_CASES", "FAST_CASES", "REST_REF_CASES", r"REST_CASES_\d+")
+# ほかのジョブが回さない残りのケースの一覧(そのジョブは numpy を入れる。developer.md §10)
+REST_LIST = re.compile(r"REST_(?:REF_CASES|CASES_\d+)")
+REST_IMPORTS = frozenset({"numpy"})   # 残りのケースの判定が読んでよい、標準ライブラリにないモジュール
 RUN_SCRIPTS = ("Run.sh", "Run_MPI.sh")
 CASE_LOOP = re.compile(r"for c in ([^;$\n]+); do")
 ENV_LIST = re.compile(r"^[ \t]+(" + "|".join(NIGHTLY_LISTS) + r"):[ \t]*(.*?)[ \t]*$", re.M)
+WORKFLOW_CD = re.compile(r"\bcd\s+[\"']?test/([\w.-]+)")   # ワークフローの手順がケースへ移る cd(BMI のジョブ)
 PY_REF = re.compile(r"[\w./-]*\.py\b")
 PY_INLINE = re.compile(r"""\bpython3?\s+-c\s+(?:"([^"]*)"|'([^']*)')""")
 HEREDOC = re.compile(r"(?<!<)<<(-?)(?!<)\s*(['\"]?)([A-Za-z_]\w*)\2")
@@ -593,17 +614,30 @@ def check_toc(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
-def ci_cases(root: Path) -> list[str]:
-    """毎 push の CI と夜間で Run.sh・Run_MPI.sh を回すケースの名前(重複なし、名前の順)"""
-    cases: set[str] = set()
+def ci_case_lists(root: Path) -> dict[str, list[str]]:
+    """毎 push の CI と夜間の一覧で Run.sh・Run_MPI.sh を回すケース → 載っている一覧の名前の並び(ci.yml の `for c in …` の
+    一覧は "ci.yml"、nightly.yml の一覧はその名前。同じ一覧に 2 回あれば 2 回並ぶ)"""
+    where: dict[str, list[str]] = {}
     ci, nightly = root / CI_WORKFLOW, root / NIGHTLY_WORKFLOW
     if ci.exists():
         for m in CASE_LOOP.finditer(text(ci)):
-            cases.update(m.group(1).split())
+            for case in m.group(1).split():
+                where.setdefault(case, []).append("ci.yml")
     if nightly.exists():
         for m in ENV_LIST.finditer(text(nightly)):
-            cases.update(m.group(2).split())
-    return sorted(cases)
+            for case in m.group(2).split():
+                where.setdefault(case, []).append(m.group(1))
+    return where
+
+
+def ci_cases(root: Path) -> list[str]:
+    """毎 push の CI と夜間で Run.sh・Run_MPI.sh を回すケースの名前(重複なし、名前の順)"""
+    return sorted(ci_case_lists(root))
+
+
+def rest_only(lists: list[str]) -> bool:
+    """残りのケースの一覧(numpy を入れるジョブが回す)だけに載っている"""
+    return bool(lists) and all(REST_LIST.fullmatch(name) for name in lists)
 
 
 def strip_shell_comment(line: str) -> str:
@@ -697,25 +731,29 @@ def check_imports(root: Path) -> tuple[list[str], list[str]]:
     if stdlib is None:
         notes.append("skipped: Python 3.10 or later is needed (sys.stdlib_module_names)")
         return errors, notes
-    cases = ci_cases(root)
+    lists = ci_case_lists(root)
+    cases = sorted(lists)
     if not cases:
         errors.append(f"no case lists found in {CI_WORKFLOW} / {NIGHTLY_WORKFLOW}")
         return errors, notes
-    queue: list[tuple[str, str, Path]] = []    # (表示名, ソース, 同じディレクトリのモジュールを探す場所)
-    seen: set[Path] = set()
+    # (表示名, ソース, 同じディレクトリのモジュールを探す場所, 標準ライブラリのほかに読んでよいモジュール)
+    queue: list[tuple[str, str, Path, frozenset]] = []
+    seen: dict[Path, frozenset] = {}    # 調べたファイル → そのとき読んでよいとしたモジュール
 
-    def add_file(path: Path):
+    def add_file(path: Path, allowed: frozenset):
         path = path.resolve()
-        if path in seen or not path.is_file():
-            return
-        seen.add(path)
-        queue.append((str(path.relative_to(root.resolve())), text(path), path.parent))
+        if not path.is_file() or (path in seen and seen[path] <= allowed):
+            return                      # 同じか厳しい決まりで調べた(numpy を許さないケースと共有するものは調べ直す)
+        allowed = seen[path] & allowed if path in seen else allowed
+        seen[path] = allowed
+        queue.append((str(path.relative_to(root.resolve())), text(path), path.parent, allowed))
 
     for case in cases:
         cdir = root / TEST_DIR / case
         if not cdir.is_dir():
             errors.append(f"test/{case}/: listed in the CI or nightly case lists but does not exist")
             continue
+        allowed = REST_IMPORTS if rest_only(lists[case]) else frozenset()
         for script in RUN_SCRIPTS:
             sh = cdir / script
             if not sh.is_file():
@@ -723,13 +761,13 @@ def check_imports(root: Path) -> tuple[list[str], list[str]]:
             refs, inline = shell_python(sh)
             for ref in refs:
                 if "/" in ref and not ref.startswith(("sdir/", "/")):
-                    add_file(cdir / ref)
-                add_file(cdir / Path(ref).name)
+                    add_file(cdir / ref, allowed)
+                add_file(cdir / Path(ref).name, allowed)
             for no, kind, source in inline:
-                queue.append((f"test/{case}/{script}:{no} ({kind})", source, cdir))
+                queue.append((f"test/{case}/{script}:{no} ({kind})", source, cdir, allowed))
     checked = 0
     while queue:
-        label, source, base = queue.pop(0)
+        label, source, base, allowed = queue.pop(0)
         checked += 1
         try:
             tree = ast.parse(source)
@@ -737,16 +775,48 @@ def check_imports(root: Path) -> tuple[list[str], list[str]]:
             errors.append(f"{label}: cannot parse as Python ({e.msg}, line {e.lineno})")
             continue
         for no, name in python_imports(tree):
-            if name in stdlib:
+            if name in stdlib or name in allowed:
                 continue
             mod = local_module(base, name)
             if mod is not None:
-                add_file(mod)
+                add_file(mod, allowed)
                 continue
             where = f"{label}:{no}" if label.endswith(".py") else f"{label}, line {no}"
-            errors.append(f"{where}: imports {name}, which is not in the Python standard library "
-                          f"(the CI and nightly runners have no numpy etc.; developer.md §10)")
+            if allowed:
+                errors.append(f"{where}: imports {name}, which is neither in the Python standard library nor installed "
+                              f"by the jobs of the remaining cases ({', '.join(sorted(allowed))} only; developer.md §10)")
+            else:
+                errors.append(f"{where}: imports {name}, which is not in the Python standard library "
+                              f"(the CI and nightly runners have no numpy etc.; developer.md §10)")
     notes.append(f"info: {checked} Python source(s) run by {len(cases)} CI/nightly case(s) checked")
+    return errors, notes
+
+
+def check_cicases(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    lists = ci_case_lists(root)
+    if not lists:
+        errors.append(f"no case lists found in {CI_WORKFLOW} / {NIGHTLY_WORKFLOW}")
+        return errors, notes
+    stepped: set[str] = set()           # ワークフローの手順が cd test/<ケース> で回すケース(BMI のジョブ)
+    wdir = (root / CI_WORKFLOW).parent
+    for wf in sorted(wdir.glob("*.yml")) if wdir.is_dir() else []:
+        stepped.update(WORKFLOW_CD.findall(text(wf)))
+    tdir = root / TEST_DIR
+    cases = sorted(d.name for d in tdir.iterdir()
+                   if d.is_dir() and d.name not in EXCLUDE_TEST_DIRS and not d.name.startswith((".", "_"))
+                   and (d / "Run.sh").is_file()) if tdir.is_dir() else []
+    for case in cases:
+        if case not in lists and case not in stepped:
+            errors.append(f"test/{case}/: has Run.sh but no CI job runs it; add it to a case list of {CI_WORKFLOW} "
+                          f"or {NIGHTLY_WORKFLOW} (a case no other job runs goes to a REST list; developer.md §10)")
+    for case, names in sorted(lists.items()):
+        if any(REST_LIST.fullmatch(name) for name in names) and len(names) > 1:
+            errors.append(f"test/{case}/: listed in {', '.join(names)}; a case of a REST list is in no other list "
+                          f"and only once (the REST jobs run the cases no other job runs; developer.md §10)")
+    rest = sum(1 for names in lists.values() if rest_only(names))
+    notes.append(f"info: {len(cases)} case(s) with Run.sh; {len(lists)} in the case lists ({rest} in REST lists), "
+                 f"{len(stepped - set(lists))} run only by workflow steps (cd test/<case>)")
     return errors, notes
 
 
@@ -1377,8 +1447,7 @@ def check_math(root: Path) -> tuple[list[str], list[str]]:
         path = root / rel
         if not path.is_file():
             continue
-        issues = math_issues(text(path))
-        for no, why in dict.fromkeys((no, why) for no, _kind, why in issues):
+        for no, why in dict.fromkeys((no, why) for no, _kind, why in math_issues(text(path))):
             errors.append(f"{rel}:{no}: {why} (developer.md §34.2)")
     notes.append(f"info: {len(files)} Markdown file(s) checked (internal records under docs/developer/, docs/handoff/ "
                  f"and docs/*_plan.md, docs/*_design.md are skipped)")
@@ -1908,10 +1977,12 @@ def omp_written(part: str):
     return (m.group(1).lower(), "assigned") if m else None
 
 
-def omp_issues(rel: str, source: str, pending: set[str]) -> tuple[list[str], int, set[str]]:
-    """(問題, parallel 構文の数, 見つかった保留中の名前)"""
+def omp_issues(rel: str, source: str, pending: set[str], index: "FortranIndex | None" = None,
+               functions: set[str] | None = None, checked: list[int] | None = None) -> tuple[list[str], int, set[str]]:
+    """(問題, parallel 構文の数, 見つかった保留中の名前)。index があれば検査の 4 も行い、調べた実引数の数を checked[0] に足す"""
     lines = source.split("\n")
     directives = omp_directives(lines)
+    statements = numbered_statements(lines) if index is not None else []
     errors: list[str] = []
     found: set[str] = set()
     count = 0
@@ -1942,6 +2013,7 @@ def omp_issues(rel: str, source: str, pending: set[str]) -> tuple[list[str], int
         shared = {name.strip() for clause in OMP_SHARED.findall(body) for name in clause.split(",")} - {""}
         inner = {d[0]: d for d in directives[k + 1:end]}
         guard, atomic, continued = 0, False, False
+        guarded: set[int] = set()                       # critical などの中のコードの行
         no = last + 1
         while no < directives[end][0]:
             if no in inner:
@@ -1955,6 +2027,8 @@ def omp_issues(rel: str, source: str, pending: set[str]) -> tuple[list[str], int
             raw = lines[no - 1]
             m = OMP_CONDITIONAL.match(raw)
             code = fortran_code(m.group(1) + "  " + m.group(2) if m else raw)
+            if guard:
+                guarded.add(no)
             if code.strip():
                 parts = code.split(";")
                 for part in (parts[1:] if continued else parts):
@@ -1971,8 +2045,409 @@ def omp_issues(rel: str, source: str, pending: set[str]) -> tuple[list[str], int
                         atomic = False
                 continued = code.rstrip().endswith("&")
             no += 1
+        if index is not None:
+            body = [(n, st) for n, st in statements if last < n < directives[end][0] and n not in guarded]
+            issues, n_args = omp_argument_issues(rel, first, body, shared, index, functions or set())
+            errors += issues
+            if checked is not None:
+                checked[0] += n_args
         k = end + 1
     return errors, count, found
+
+
+# 検査 omp の 4(developer.md §8.1・§168.7): shared の組み込み型のスカラーを、構文の中で intent(in)・value でない仮引数に
+# 渡さない。手続きの定義・総称名・型束縛・手続きポインタの成分・宣言を src/・utils/・bmi/ から読む
+F_TYPES = r"(?:real|integer|logical|complex|character|double\s*precision)"
+F_UNIT_START = re.compile(r"(module|program)\s+(\w+)$")
+F_SUBMODULE_START = re.compile(r"submodule\s*\(\s*(?:\w+\s*:\s*)?(\w+)\s*\)\s*(\w+)$")
+F_UNIT_END = re.compile(r"end\s*(?:module|submodule|program)\b")
+F_PROC_START = re.compile(r"(?:(?:pure|elemental|impure|recursive|non_recursive|module)\s+|"
+                          r"(?:" + F_TYPES + r"|type|class)\s*(?:\([^()]*\))?\s+)*(subroutine|function)\s+(\w+)\s*"
+                          r"(?:\(([^()]*)\))?")
+F_PROC_END = re.compile(r"end\s*(?:subroutine|function)\b")
+F_INTERFACE = re.compile(r"(abstract\s+)?interface\b\s*(\w*)\s*$")
+F_INTERFACE_END = re.compile(r"end\s*interface\b")
+F_MODULE_PROCEDURE = re.compile(r"(?:module\s+)?procedure\s*(?:::)?\s*(\w+(?:\s*,\s*\w+)*)$")
+F_TYPE_START = re.compile(r"type\s*(?:,[^:]*)?(?:::)?\s*(\w+)$")
+F_TYPE_END = re.compile(r"end\s*type\b")
+F_BINDING = re.compile(r"procedure\s*(?:,([^:]*))?::\s*(.+)$")
+F_GENERIC_BINDING = re.compile(r"generic\s*(?:,[^:]*)?::\s*(\w+)\s*=>\s*(.+)$")
+F_PROC_DECL = re.compile(r"procedure\s*\(\s*(\w+)\s*\)\s*(?:,([^:]*))?::\s*(.+)$")
+F_DECL = re.compile(r"(" + F_TYPES + r"|type\s*\(|class\s*\()[^:]*::")
+F_INTRINSIC_DECL = re.compile(F_TYPES + r"\b")
+F_CALL = re.compile(r"(?:\d+\s+)?call\s+(.+)$")
+F_IF = re.compile(r"(?:\d+\s+)?if\s*\(")
+F_KEYWORD = re.compile(r"(\w+)\s*=(?![=>])\s*(.*)$")
+# 出力の引数を持つ組み込みのサブルーチン: 仮引数の名前と、書くかどうか(intent が in でない)
+F_INTRINSIC_SUBROUTINES = {
+    "random_number": [("harvest", True)], "random_seed": [("size", True), ("put", False), ("get", True)],
+    "cpu_time": [("time", True)], "system_clock": [("count", True), ("count_rate", True), ("count_max", True)],
+    "date_and_time": [("date", True), ("time", True), ("zone", True), ("values", True)],
+    "get_command": [("command", True), ("length", True), ("status", True)],
+    "get_command_argument": [("number", False), ("value", True), ("length", True), ("status", True)],
+    "get_environment_variable": [("name", False), ("value", True), ("length", True), ("status", True),
+                                 ("trim_name", False)],
+    "execute_command_line": [("command", False), ("wait", False), ("exitstat", True), ("cmdstat", True),
+                             ("cmdmsg", True)],
+    "move_alloc": [("from", True), ("to", True)],
+    "mvbits": [("from", False), ("frompos", False), ("len", False), ("to", True), ("topos", False)],
+}
+
+
+def numbered_statements(lines: list[str]) -> list[tuple[int, str]]:
+    """自由形式のソースの文を、継続行をつないで (最初の行番号, 本文) で返す。本文は小文字で空白を 1 つに詰め、
+    文字列定数の中身とコメントを除く。`;` で区切った文は分ける。OpenMP の指示行は除き、条件付きコンパイルの
+    行 `!$ 文` はコードとして読む"""
+    out, buf, first = [], [], 0
+    for no, raw in enumerate(lines, 1):
+        if OMP_SENTINEL.match(raw):
+            continue
+        m = OMP_CONDITIONAL.match(raw)
+        code = fortran_code(m.group(1) + "  " + m.group(2) if m else raw).strip()
+        if not code:
+            continue
+        if buf and code.startswith("&"):
+            code = code[1:].strip()
+        if not buf:
+            first = no
+        more = code.endswith("&")
+        buf.append(code[:-1] if more else code)
+        if not more:
+            for part in " ".join(buf).split(";"):
+                if part.strip():
+                    out.append((first, " ".join(part.lower().split())))
+            buf = []
+    return out
+
+
+def fortran_split(text_: str, sep: str = ",") -> list[str]:
+    """括弧の外の sep で分ける"""
+    out, cur, depth = [], [], 0
+    for ch in text_:
+        depth += {"(": 1, "[": 1, ")": -1, "]": -1}.get(ch, 0)
+        if ch == sep and depth == 0:
+            out.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    out.append("".join(cur).strip())
+    return out
+
+
+def fortran_entities(entities: str) -> dict[str, bool]:
+    """宣言の `::` の後の並び → {名前: 配列か(名前の後に括弧がある)}"""
+    out = {}
+    for item in fortran_split(entities):
+        m = re.match(r"(\w+)\s*(\()?", item.split("=")[0].strip())
+        if m:
+            out[m.group(1)] = bool(m.group(2))
+    return out
+
+
+def fortran_closing(text_: str, start: int) -> int:
+    """text_[start] の "(" に対応する ")" の次の位置(閉じていなければ len)"""
+    depth = 0
+    for i in range(start, len(text_)):
+        depth += {"(": 1, ")": -1}.get(text_[i], 0)
+        if depth == 0:
+            return i + 1
+    return len(text_)
+
+
+class FortranIndex:
+    """手続きの定義(仮引数と、宣言の属性)・総称名・型束縛・手続きポインタの成分と、有効範囲ごとの宣言"""
+
+    def __init__(self):
+        self.procs: dict[str, list[dict]] = {}          # 名前 → 有効範囲(subroutine・function。インターフェースの本体を含む)
+        self.generic: dict[str, set[str]] = {}          # 総称名 → 個別の名前(型束縛の generic は "%名前")
+        self.bindings: dict[str, set[tuple]] = {}       # 型束縛の名前 → {(実装の名前, 渡す実体の仮引数 or None)}
+        self.pointers: dict[str, set[tuple]] = {}       # 手続きポインタの成分 → {(型の名前, 渡す実体の仮引数 or None)}
+        self.proc_vars: dict[str, set[str]] = {}        # 手続きの仮引数・手続きポインタの変数 → {型の名前}
+        self.units: dict[str, dict] = {}                # モジュール・プログラムの名前 → 有効範囲
+        self.scopes: dict[str, list[dict]] = {}         # ファイル → 有効範囲(行の範囲・宣言・親)
+
+    def add_files(self, root: Path, files: list[Path]) -> dict[str, list[str]]:
+        sources = {}
+        for path in files:
+            rel = path.relative_to(root).as_posix()
+            sources[rel] = text(path).split("\n")
+            self._read(rel, numbered_statements(sources[rel]))
+        return sources
+
+    @staticmethod
+    def _passed(attrs: str):
+        """型束縛・手続きポインタの属性 → 渡す実体の仮引数(nopass なら None、pass(名前) ならその名前、既定は "")"""
+        attrs = attrs.replace(" ", "")
+        if "nopass" in attrs.split(","):
+            return None
+        m = re.search(r"\bpass\((\w+)\)", attrs)
+        return m.group(1) if m else ""
+
+    def _read(self, rel: str, statements: list[tuple[int, str]]):
+        stack: list[dict] = []
+        scopes = self.scopes.setdefault(rel, [])
+        iface = None                    # 開いているインターフェース・ブロック {"name"}(総称名のないときは "")
+        in_type, type_contains = False, False
+        for no, st in statements:
+            if F_UNIT_END.match(st):
+                while stack and stack[-1]["kind"] not in ("module", "program"):
+                    stack.pop()["last"] = no
+                if stack:
+                    stack.pop()["last"] = no
+                continue
+            m = F_UNIT_START.match(st) or F_SUBMODULE_START.match(st)
+            if m and not st.startswith(("module procedure", "module subroutine", "module function")):
+                sub = st.startswith("submodule")
+                scope = {"kind": "program" if st.startswith("program") else "module", "name": m.group(2),
+                         "parent": None, "host_unit": m.group(1) if sub else None, "decls": {}, "dummies": [],
+                         "first": no, "last": None, "spec": True}
+                self.units[scope["name"]] = scope
+                scopes.append(scope)
+                stack.append(scope)
+                continue
+            if F_INTERFACE_END.match(st):
+                iface = None
+                continue
+            m = F_INTERFACE.match(st)
+            if m:
+                iface = {"name": m.group(2)}
+                continue
+            if iface is not None and not (stack and stack[-1].get("interface_body")):
+                m = F_MODULE_PROCEDURE.match(st)
+                if m and iface["name"]:
+                    self.generic.setdefault(iface["name"], set()).update(
+                        x.strip() for x in m.group(1).split(","))
+                    continue
+            if in_type:
+                if F_TYPE_END.match(st):
+                    in_type = False
+                elif st == "contains":
+                    type_contains = True
+                elif (m := F_PROC_DECL.match(st)):
+                    passed = self._passed(m.group(2) or "")
+                    for name in fortran_entities(m.group(3)):
+                        self.pointers.setdefault(name, set()).add((m.group(1), passed))
+                elif type_contains and (m := F_GENERIC_BINDING.match(st)):
+                    self.generic.setdefault("%" + m.group(1), set()).update(
+                        "%" + x.strip() for x in m.group(2).split(","))
+                elif type_contains and (m := F_BINDING.match(st)):
+                    passed = self._passed(m.group(1) or "")
+                    for item in m.group(2).split(","):
+                        binding, _, impl = item.partition("=>")
+                        self.bindings.setdefault(binding.strip(), set()).add(((impl or binding).strip(), passed))
+                continue
+            m = F_TYPE_START.match(st)
+            if m and not st.startswith(("type(", "type (")):
+                in_type, type_contains = True, False
+                continue
+            if F_PROC_END.match(st):
+                if stack and stack[-1]["kind"] == "procedure":
+                    stack.pop()["last"] = no
+                continue
+            m = F_PROC_START.match(st)
+            if m and m.end() == len(st) or (m and st[m.end():].lstrip().startswith(("result", "bind"))):
+                scope = {"kind": "procedure", "function": m.group(1) == "function", "name": m.group(2),
+                         "parent": stack[-1] if stack else None, "host_unit": None, "decls": {},
+                         "dummies": [x.strip() for x in (m.group(3) or "").split(",") if x.strip()],
+                         "first": no, "last": None, "spec": True, "interface_body": iface is not None}
+                self.procs.setdefault(scope["name"], []).append(scope)
+                if iface is not None and iface["name"]:
+                    self.generic.setdefault(iface["name"], set()).add(scope["name"])
+                scopes.append(scope)
+                stack.append(scope)
+                continue
+            if st == "contains" and stack:
+                stack[-1]["spec"] = False
+                continue
+            if stack and stack[-1]["spec"] and (m := F_PROC_DECL.match(st)):
+                for name in fortran_entities(m.group(3)):
+                    self.proc_vars.setdefault(name, set()).add(m.group(1))
+                    stack[-1]["decls"][name] = (False, False, "procedure")
+                continue
+            if stack and stack[-1]["spec"] and F_DECL.match(st):
+                head, _, entities = st.partition("::")
+                intrinsic = bool(F_INTRINSIC_DECL.match(head))
+                array_attr = bool(re.search(r"\bdimension\s*\(", head))
+                for name, shaped in fortran_entities(entities).items():
+                    old = stack[-1]["decls"].get(name)
+                    attrs = head + ("," + old[2] if old else "")
+                    stack[-1]["decls"][name] = (intrinsic if not old else old[0], shaped or array_attr or
+                                                bool(old and old[1]), attrs)
+
+    def enclosing(self, rel: str, line: int):
+        best = None
+        for scope in self.scopes.get(rel, []):
+            if scope["first"] <= line and (scope["last"] is None or line <= scope["last"]):
+                if best is None or scope["first"] >= best["first"]:
+                    best = scope
+        return best
+
+    def declaration(self, scope, name: str, used: bool = True):
+        """名前の宣言 (組み込み型か, 配列か, 属性)。手続き・親の手続き・モジュール(サブモジュールは親のモジュール)の
+        順に引き、なければ(used のとき)、その名前を宣言するモジュールの宣言(どれも同じ型・形なら)。分からなければ None"""
+        while scope is not None:
+            if name in scope["decls"]:
+                return scope["decls"][name]
+            scope = scope["parent"] or self.units.get(scope.get("host_unit") or "")
+        if not used:
+            return None
+        found = {u["decls"][name][:2] for u in self.units.values() if u["kind"] == "module" and name in u["decls"]}
+        return (*found.pop(), "") if len(found) == 1 else None
+
+    def callees(self, designator: str) -> list[tuple[dict, object]]:
+        """呼び出し先の書き方(`名前`・`a%b(i)%名前`)→ [(手続きの有効範囲, 渡す実体の仮引数 or None)]"""
+        out = []
+        if "%" in designator:
+            name = re.sub(r"\([^()]*\)", "", designator).split("%")[-1].strip()
+            names = {x[1:] for x in self.generic.get("%" + name, {"%" + name})}
+            for n in names:
+                for impl, passed in self.bindings.get(n, set()) | self.pointers.get(n, set()):
+                    out += [(scope, passed) for scope in self.procs.get(impl, [])]
+            return out
+        for n in self.generic.get(designator, {designator}):
+            out += [(scope, None) for scope in self.procs.get(n, [])]
+            out += [(scope, None) for iface in self.proc_vars.get(n, ()) for scope in self.procs.get(iface, [])]
+        return out
+
+    @staticmethod
+    def dummy(scope: dict, passed, position: int | None, keyword: str | None):
+        """実引数の位置(0 から)かキーワード → (仮引数の名前, 書くかどうか, intent の表示)。対応しなければ None"""
+        dummies = list(scope["dummies"])
+        if passed is not None and dummies:
+            dummies.remove(passed if passed in dummies else dummies[0])
+        if keyword is not None:
+            name = keyword if keyword in dummies else None
+        else:
+            name = dummies[position] if position < len(dummies) else None
+        if name is None:
+            return None
+        attrs = scope["decls"].get(name, (None, None, ""))[2].replace(" ", "")
+        if re.search(r"(?:^|,)value(?:,|$)", attrs):
+            return name, False, "value"
+        m = re.search(r"intent\((inout|out|in)\)", attrs)
+        return name, not (m and m.group(1) == "in"), f"intent({m.group(1)})" if m else "no intent"
+
+    def functions_with_outputs(self) -> set[str]:
+        """intent(in)・value でない仮引数を持つ関数を呼べる名前(通常の名前・総称名、型束縛・成分は "%名前")"""
+        def writes(scope):
+            return scope["function"] and any(self.dummy(scope, None, k, None)[1] for k in range(len(scope["dummies"])))
+        names = {n for n, scopes in self.procs.items() if any(writes(s) for s in scopes)}
+        names |= {g for g, specs in self.generic.items() if not g.startswith("%") and specs & names}
+        names |= {"%" + b for table in (self.bindings, self.pointers) for b, impls in table.items()
+                  if any(writes(s) for impl, _ in impls for s in self.procs.get(impl, []))}
+        names |= {v for v, ifaces in self.proc_vars.items()
+                  if any(writes(s) for iface in ifaces for s in self.procs.get(iface, []))}
+        names |= {g for g, specs in self.generic.items() if g.startswith("%") and specs & names}
+        return names
+
+
+def omp_references(st: str, functions: set[str]) -> list[tuple[str, str]]:
+    """文の中の呼び出し → [(呼び出し先の書き方, 実引数の並びの括弧の中)]。call 文と、functions の関数の参照"""
+    out = []
+    head = 0                                            # `if (…)` の後の位置
+    if F_IF.match(st):
+        head = fortran_closing(st, st.index("("))
+    m = F_CALL.match(st[head:].strip())
+    call_paren = -1                                     # call 文の実引数の並びの "(" の位置
+    if m:
+        rest = m.group(1).strip()
+        start = len(st) - len(rest)
+        if rest.endswith(")"):
+            depth, k = 0, len(rest) - 1
+            while k >= 0:
+                depth += {")": 1, "(": -1}.get(rest[k], 0)
+                if depth == 0:
+                    break
+                k -= 1
+            designator, args = rest[:k].strip(), rest[k + 1:-1]
+            if re.search(r"\w\s*$", designator):
+                out.append((designator.replace(" ", ""), args))
+                call_paren = start + k
+            else:                                       # `call x%a(i)%p` の (i) は引数でない
+                out.append((rest.replace(" ", ""), ""))
+        else:
+            out.append((rest.replace(" ", ""), ""))
+    for fm in re.finditer(r"(%\s*)?\b(\w+)\s*\(", st):
+        name = ("%" if fm.group(1) else "") + fm.group(2)
+        if name not in functions or fm.end() - 1 == call_paren:
+            continue
+        designator = fm.group(2)
+        if fm.group(1):                                 # `a(i)%b%名前(` の `a(i)%b` を後ろへたどる
+            k, depth = fm.start(), 0
+            while k > 0:
+                ch = st[k - 1]
+                if ch == ")":
+                    depth += 1
+                elif ch == "(":
+                    if depth == 0:
+                        break
+                    depth -= 1
+                elif depth == 0 and not (ch.isalnum() or ch in "_% "):
+                    break
+                k -= 1
+            designator = st[k:fm.start()].replace(" ", "") + "%" + fm.group(2)
+        start = st.index("(", fm.end() - 1)
+        out.append((designator, st[start + 1:fortran_closing(st, start) - 1]))
+    return out
+
+
+def omp_argument_issues(rel: str, construct_first: int, statements: list[tuple[int, str]], shared: set[str],
+                        index: FortranIndex, functions: set[str]) -> tuple[list[str], int]:
+    """構文の中の文(critical などの中を除く)について、検査 omp の 4。(問題, 調べた組み込み型のスカラーの実引数の数)"""
+    errors, checked = [], 0
+    scope = index.enclosing(rel, construct_first)
+    for no, st in statements:
+        for designator, args in omp_references(st, functions):
+            if not args.strip():
+                continue
+            if "%" not in designator and index.declaration(scope, designator, used=False) and \
+                    designator not in index.proc_vars:
+                continue                                # 関数と同じ名前の配列の参照
+            for position, arg in enumerate(fortran_split(args)):
+                keyword = None
+                mk = F_KEYWORD.match(arg)
+                if mk:
+                    keyword, arg = mk.group(1), mk.group(2).strip()
+                if arg not in shared or not re.fullmatch(r"\w+", arg):
+                    continue
+                name = designator.split("%")[-1]
+                if name.startswith("omp_") and "%" not in designator:
+                    continue                            # OpenMP の実行時の手続き(ロックの変数は共有して使う)
+                decl = index.declaration(scope, arg)
+                if decl is not None and (not decl[0] or decl[1]):
+                    continue                            # 派生型・配列の変数
+                checked += decl is not None
+                # 受ける仮引数のうち書くもの(なければ None)。呼び出し先が分からなければ resolved = False
+                writer, resolved = None, True
+                if name in F_INTRINSIC_SUBROUTINES and "%" not in designator and name not in index.procs:
+                    dummies = F_INTRINSIC_SUBROUTINES[name]
+                    hits = [d for d in dummies if d[0] == keyword] if keyword else dummies[position:position + 1]
+                    if hits and hits[0][1]:
+                        writer = f"the intrinsic `{name}` writes its argument `{hits[0][0]}`"
+                else:
+                    callees = index.callees(designator)
+                    resolved = bool(callees)
+                    for callee, passed in callees:
+                        hit = FortranIndex.dummy(callee, passed, position, keyword)
+                        if hit and hit[1]:
+                            writer = f"`{callee['name']}` receives it as `{hit[0]}` ({hit[2]})"
+                            break
+                if resolved and writer is None:
+                    continue                            # intent(in)・value の仮引数だけ
+                where = f"{rel}:{no}: `{arg}` is listed in shared(...) of the parallel construct at line " \
+                        f"{construct_first} and is an argument of `{designator}` here"
+                if not resolved:
+                    errors.append(f"{where}, but the check cannot find the definition of `{designator}` in src/, "
+                                  f"utils/ or bmi/, so it cannot tell whether it writes the argument (pass a private "
+                                  f"copy. developer.md §8.1)")
+                elif decl is None:
+                    errors.append(f"{where}, and {writer}, but the check cannot find the declaration of `{arg}`, "
+                                  f"so it cannot tell whether it is a scalar (declare it in the procedure or its "
+                                  f"module, or pass a private copy. developer.md §8.1)")
+                else:
+                    errors.append(f"{where}, and {writer}, so every thread may write the same variable (a data "
+                                  f"race). List it in private (developer.md §8.1・§8.2)")
+    return errors, checked
 
 
 def check_omp(root: Path) -> tuple[list[str], list[str]]:
@@ -1982,13 +2457,18 @@ def check_omp(root: Path) -> tuple[list[str], list[str]]:
     files = constructs = 0
     kept: list[str] = []
     seen: set[str] = set()
-    for path in sorted(p for d in OMP_DIRS for p in (root / d).rglob("*.f90")):
+    paths = sorted(p for d in OMP_DIRS for p in (root / d).rglob("*.f90"))
+    index = FortranIndex()
+    sources = index.add_files(root, paths)
+    functions = index.functions_with_outputs()
+    checked = [0]
+    for path in paths:
         rel = path.relative_to(root).as_posix()
-        source = text(path)
+        source = "\n".join(sources[rel])
         if "!$" not in source:
             continue
         pending = OMP_SHARED_WRITE_PENDING.get(rel, set())
-        issues, count, found = omp_issues(rel, source, pending)
+        issues, count, found = omp_issues(rel, source, pending, index, functions, checked)
         seen.add(rel)
         files += 1 if count else 0
         constructs += count
@@ -2000,6 +2480,8 @@ def check_omp(root: Path) -> tuple[list[str], list[str]]:
     for rel in sorted(set(OMP_SHARED_WRITE_PENDING) - seen):
         errors.append(f"{rel} is in OMP_SHARED_WRITE_PENDING but has no OpenMP directive; remove it from the list")
     notes.append(f"info: {constructs} parallel construct(s) in {files} file(s)")
+    notes.append(f"info: {checked[0]} shared scalar argument(s) of calls in the constructs checked against "
+                 f"{sum(len(v) for v in index.procs.values())} procedure definition(s)")
     if kept:
         notes.append(f"info: {len(kept)} known write(s) to a shared variable not reported "
                      f"(OMP_SHARED_WRITE_PENDING): {', '.join(kept)}")
@@ -2788,17 +3270,18 @@ def main(argv=None) -> int:
                                  "the documents and the scripts (all checks when none is named).")
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
-                    choices=["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis",
-                             "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables",
+                    choices=["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases",
+                             "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables",
                              "footnotes", "ascii", "console"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
-    what = args.what or ["samples", "tests", "guide", "toc", "imports", "lengths", "usecases", "emphasis", "testfigs",
-                         "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables", "footnotes", "ascii",
-                         "console"]
+    what = args.what or ["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases", "emphasis",
+                         "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables", "footnotes",
+                         "ascii", "console"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide), ("toc", check_toc),
-                     ("imports", check_imports), ("lengths", check_lengths), ("usecases", check_usecases),
+                     ("imports", check_imports), ("cicases", check_cicases), ("lengths", check_lengths),
+                     ("usecases", check_usecases),
                      ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math),
                      ("dates", check_dates), ("deps", check_deps), ("omp", check_omp), ("pagetoc", check_pagetoc),
                      ("anchors", check_anchors), ("tables", check_tables), ("footnotes", check_footnotes),

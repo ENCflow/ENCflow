@@ -15,7 +15,7 @@ default combination of four values), are computed with three discharge ratios an
 With the default combination of four values, the backwater does not depend on the wetness of the banks (the difference
 between wet and dry banks is at most 0.006 m), and the position p between the two theories is 0.47–0.57 for the junction
 along the axes and 0.81–0.84 for the rotated junction (0.08–0.28 m shallower than the momentum theory).
-`f_advection_lateral = 0` counts little loss with dry banks (p is 0.01–0.45 for the junction along the axes and
+`f_advection_lateral = 0` counts little loss with dry banks (p is 0.00–0.45 for the junction along the axes and
 −0.01–0.00 for the rotated junction), and the difference from wet banks is 0.14–1.09 m.
 
 **Contents**
@@ -164,7 +164,7 @@ and $`\omega_o`$ are the degrees to which the destination cell and the source ce
 | $`S_f`$ | friction slope | − |
 | $`h_f`$ | friction loss over the reach | m |
 | $`n`$ | Manning roughness coefficient (0.03) | s/m^(1/3) |
-| $`g`$ | gravitational acceleration (9.81) | m/s² |
+| $`g`$ | gravitational acceleration (the executable's default 9.8) | m/s² |
 | $`h_M, h_E`$ | $`h_1`$ of the momentum theory and of the no-loss theory | m |
 | $`h`$ | computed depth at J−1 (mean over the last 10 minutes) | m |
 | $`p`$ | position between the two theories | − |
@@ -249,37 +249,37 @@ Values of the checks for each group (item 5 gives the values for the three disch
 
 | Group | 1. Largest range (m) | 2. Largest relative mass difference | 3. Largest relative difference at J+6 | 4. Smallest $`\bar h_{J-1} - h_E`$ (m) | 5. Wet − dry (m) | 6. Position p |
 |---|---|---|---|---|---|---|
-| (none) | 0.011 | 2.6 × 10⁻⁵ | 1.5 × 10⁻⁴ | +0.002 | +0.507, +0.450, +0.349 | 0.01–1.63 |
-| `l1_` | 0.012 | 4.6 × 10⁻⁵ | 1.6 × 10⁻⁴ | +0.195 | +0.003, +0.001, +0.000 | 0.57–0.62 |
+| (none) | 0.011 | 2.6 × 10⁻⁵ | 1.5 × 10⁻⁴ | +0.002 | +0.507, +0.450, +0.349 | 0.00–1.63 |
+| `l1_` | 0.012 | 4.6 × 10⁻⁵ | 1.6 × 10⁻⁴ | +0.194 | +0.003, +0.001, +0.000 | 0.57–0.62 |
 | `c4_` | 0.008 | 2.7 × 10⁻⁵ | 1.5 × 10⁻⁴ | +0.162 | +0.004, +0.003, +0.003 | 0.47–0.57 |
-| `r_` | 0.027 | 6.1 × 10⁻³ | 3.2 × 10⁻³ | −0.006 | +0.137, +0.681, +1.090 | −0.01–1.37 |
+| `r_` | 0.027 | 6.1 × 10⁻³ | 3.2 × 10⁻³ | −0.007 | +0.137, +0.681, +1.090 | −0.01–1.36 |
 | `rl1_` | 0.000 | 1.2 × 10⁻⁴ | 6.4 × 10⁻⁴ | +0.365 | +0.003, +0.005, +0.006 | 0.81–0.84 |
 | `rc4_` | 0.000 | 1.2 × 10⁻⁴ | 6.4 × 10⁻⁴ | +0.365 | +0.003, +0.005, +0.006 | 0.81–0.84 |
 
 Depth at J−1 (mean over 110–120 minutes) and the theories. The theoretical values are those of the configurations with dry
 banks (in the configurations with wet banks they differ, by as much as the depth at J+2 differs, by up to 0.05 m in the
-groups with `f_advection_lateral = 0` and by 0.0011 m or less in the other groups; p uses the theory of each configuration).
+groups with `f_advection_lateral = 0` and by 0.0012 m or less in the other groups; p uses the theory of each configuration).
 
 | Group | Main, tributary (m³/s) | $`h_E`$ / $`h_M`$ (m) | Dry banks h (m), p | Wet banks h (m), p |
 |---|---|---|---|---|
-| (none) | 800, 200 | 5.062 / 5.405 | 5.064, 0.01 | 5.571, 1.63 |
-| (none) | 500, 500 | 5.332 / 5.886 | 5.480, 0.27 | 5.930, 1.11 |
-| (none) | 200, 800 | 5.457 / 6.098 | 5.746, 0.45 | 6.095, 0.99 |
-| `l1_` | 800, 200 | 5.044 / 5.384 | 5.239, 0.57 | 5.241, 0.58 |
-| `l1_` | 500, 500 | 5.324 / 5.873 | 5.665, 0.62 | 5.666, 0.62 |
-| `l1_` | 200, 800 | 5.455 / 6.093 | 5.843, 0.61 | 5.844, 0.61 |
-| `c4_` | 800, 200 | 5.053 / 5.395 | 5.215, 0.47 | 5.219, 0.48 |
-| `c4_` | 500, 500 | 5.334 / 5.888 | 5.617, 0.51 | 5.620, 0.52 |
-| `c4_` | 200, 800 | 5.465 / 6.108 | 5.833, 0.57 | 5.835, 0.57 |
-| `r_` | 800, 200 | 6.289 / 6.742 | 6.283, −0.01 | 6.420, 0.32 |
-| `r_` | 500, 500 | 6.656 / 7.382 | 6.659, 0.00 | 7.339, 1.00 |
-| `r_` | 200, 800 | 6.821 / 7.662 | 6.822, 0.00 | 7.912, 1.37 |
-| `rl1_` | 800, 200 | 6.268 / 6.717 | 6.633, 0.81 | 6.636, 0.82 |
-| `rl1_` | 500, 500 | 6.642 / 7.358 | 7.239, 0.83 | 7.244, 0.84 |
-| `rl1_` | 200, 800 | 6.812 / 7.638 | 7.504, 0.84 | 7.509, 0.84 |
-| `rc4_` | 800, 200 | 6.268 / 6.717 | 6.633, 0.81 | 6.636, 0.82 |
-| `rc4_` | 500, 500 | 6.642 / 7.358 | 7.239, 0.83 | 7.244, 0.84 |
-| `rc4_` | 200, 800 | 6.812 / 7.638 | 7.504, 0.84 | 7.509, 0.84 |
+| (none) | 800, 200 | 5.062 / 5.406 | 5.064, 0.00 | 5.571, 1.63 |
+| (none) | 500, 500 | 5.332 / 5.887 | 5.480, 0.27 | 5.930, 1.10 |
+| (none) | 200, 800 | 5.458 / 6.100 | 5.746, 0.45 | 6.095, 0.99 |
+| `l1_` | 800, 200 | 5.044 / 5.385 | 5.239, 0.57 | 5.241, 0.58 |
+| `l1_` | 500, 500 | 5.325 / 5.875 | 5.665, 0.62 | 5.666, 0.62 |
+| `l1_` | 200, 800 | 5.456 / 6.094 | 5.843, 0.61 | 5.844, 0.61 |
+| `c4_` | 800, 200 | 5.054 / 5.396 | 5.215, 0.47 | 5.219, 0.48 |
+| `c4_` | 500, 500 | 5.335 / 5.889 | 5.617, 0.51 | 5.620, 0.51 |
+| `c4_` | 200, 800 | 5.466 / 6.109 | 5.833, 0.57 | 5.835, 0.57 |
+| `r_` | 800, 200 | 6.290 / 6.743 | 6.283, −0.01 | 6.420, 0.32 |
+| `r_` | 500, 500 | 6.657 / 7.384 | 6.659, 0.00 | 7.339, 0.99 |
+| `r_` | 200, 800 | 6.822 / 7.663 | 6.822, −0.00 | 7.912, 1.36 |
+| `rl1_` | 800, 200 | 6.268 / 6.719 | 6.633, 0.81 | 6.636, 0.82 |
+| `rl1_` | 500, 500 | 6.643 / 7.360 | 7.239, 0.83 | 7.244, 0.84 |
+| `rl1_` | 200, 800 | 6.813 / 7.640 | 7.504, 0.84 | 7.509, 0.84 |
+| `rc4_` | 800, 200 | 6.268 / 6.719 | 6.633, 0.81 | 6.636, 0.82 |
+| `rc4_` | 500, 500 | 6.643 / 7.360 | 7.239, 0.83 | 7.244, 0.84 |
+| `rc4_` | 200, 800 | 6.813 / 7.640 | 7.504, 0.84 | 7.509, 0.84 |
 
 ![Results: depth along the main channel and the theories](figs/result_profile.webp)
 
@@ -293,7 +293,7 @@ junction.
   +0.003 to +0.006 m for the rotated junction.
 - **The backwater lies between the two theories, toward the momentum theory** (item 6). The position p is 0.47–0.57 for
   the junction along the axes and 0.81–0.84 for the rotated junction, and the depth at J−1 is shallower than the momentum
-  theory by 0.18–0.28 m for the junction along the axes and 0.08–0.13 m for the rotated junction. p differs by about 0.3
+  theory by 0.18–0.28 m for the junction along the axes and 0.08–0.14 m for the rotated junction. p differs by about 0.3
   with the grid orientation (the first limitation).
 - **What sets the values of the junction along the axes is `f_advection_bend = 2`.** In runs that add the four values
   one at a time (outside the configurations of this test; developer.md §113.5), `f_advection_bend = 2` alone gives the
@@ -302,9 +302,9 @@ junction.
   values agree with those of the `f_advection_lateral = 1` group within $`10^{-5}`$ m (during the rise they differ by up
   to 0.01 m).
 - **With `f_advection_lateral = 0`, the backwater changes greatly with the wetness of the banks** (recorded). p with dry
-  banks is 0.01–0.45 for the junction along the axes and −0.01–0.00 for the rotated junction, and with wet banks it is
+  banks is 0.00–0.45 for the junction along the axes and −0.01–0.00 for the rotated junction, and with wet banks it is
   0.32–1.63, beyond the momentum theory in some configurations. With dry banks at the rotated junction, the depth at J−1
-  is up to 0.006 m below the no-loss theory (within the tolerance of −0.03 m of item 4).
+  is up to 0.007 m below the no-loss theory (within the tolerance of −0.03 m of item 4).
 - **The rotated junction with `f_advection_lateral = 0` and wet banks does not become fully steady in 2 hours.**
   `r_m200_wet` has a range of 0.027 m over the last 10 minutes, and the transect discharge is 0.6 % less than the sum of
   the imposed discharges, so water is still being stored upstream of the transect (within the tolerances of 0.05 m and

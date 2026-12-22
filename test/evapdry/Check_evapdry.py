@@ -14,6 +14,11 @@
 #                        AREA = 有効セルの総面積 m2。相対 1e-6 = es15.7 の精度)
 #   ledger DIR           : 水質の台帳が閉じる(閉領域: 入力 = 現在の質量。蒸発では
 #                        物質が残る。相対 1e-6)
+#   surface DIR          : 雨の物質が水のない地表に残らない。地表の水は雨の間もすべて
+#                        しみ込んで 0(浸透能 200 mm/h > 雨 50 mm/h。Log.txt の S_surf = 0)
+#                        なので、地表の質量 mass_surface_g も 0 になる(雨の物質は浸透
+#                        より前に地表へ入り、同じステップの浸透が運ぶ。developer.md
+#                        §30.13)。全行で mass_surface_g ≤ 1e-6 × in_rain_g
 #   nogw DIR             : fn_gwflow を外した再開(構成 N2。developer.md §192.2)で、
 #                        蒸発散を地下の貯留 hg から引かず(evap.csv の ev_gw_m3 と
 #                        ev_total_m3 が全行 0。地表は乾いている)、Hg の分布が再開の
@@ -132,9 +137,25 @@ def nogw(d):
         ng(f"{d}: Hg changed although groundwater is not computed")
 
 
+def surface(d):
+    wet = max(r[1] for r in log_rows(d))
+    if wet > 0.0:
+        ng(f"{d}: water on the surface (max S_surf {wet:.3e} m); the premise of this item (S_surf = 0) does not hold")
+    rows = list(csv.reader(open(os.path.join(d, "wq.csv"))))
+    head = rows[0]
+    worst = 0.0
+    for r in rows[1:]:
+        v = dict(zip(head, (float(x) for x in r)))
+        if v["in_rain_g"] > 0:
+            worst = max(worst, v["mass_surface_g"] / v["in_rain_g"])
+    print(f"  {d}: surface mass left by the rain, max over rows {worst:.2e} of in_rain_g")
+    if worst > 1e-6:
+        ng(f"{d}: rain mass is left on the dry surface ({worst:.2e} of the rain mass)")
+
+
 def main(argv):
     if len(argv) < 3:
-        print("usage: Check_evapdry.py decay|evbal|ledger|nogw DIR [ARG...]")
+        print("usage: Check_evapdry.py decay|evbal|ledger|surface|nogw DIR [ARG...]")
         return 2
     mode, d = argv[1], argv[2]
     if mode == "decay":
@@ -143,6 +164,8 @@ def main(argv):
         evbal(d, float(argv[3]))
     elif mode == "ledger":
         ledger(d)
+    elif mode == "surface":
+        surface(d)
     elif mode == "nogw":
         nogw(d)
     else:

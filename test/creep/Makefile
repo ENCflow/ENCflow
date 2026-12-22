@@ -30,8 +30,8 @@ links:
 install: all
 
 clean:
-	rm -rf result result_serial
-	rm -f encflow encflow_mpi a.out Screen.log
+	rm -rf result result_* save save_*
+	rm -f encflow encflow_mpi a.out Screen*.log
 
 cleanref:
 	rm -rf reference

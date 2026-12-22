@@ -95,8 +95,10 @@ c_g + U = 0,\quad \omega = \sigma + \frac{\sigma^2 U}{g}
 \quad\Longrightarrow\quad \sigma = -\frac{g}{2U},\qquad U_b = -\frac{g}{4\omega}
 ```
 
-The model treats a bin with no root, or with $`c_g + U \le 0`$, as blocked, records the action reaching it in the ledger as blocked
-and removes it.
+This expression is derived here from the dispersion relation above[^bg68] and the tangent condition, not taken from a
+reference (in deep water the blocking speed is a quarter of the deep-water phase speed g/ω without a current). The model
+treats a bin with no root, or with $`c_g + U \le 0`$, as blocked, records the action reaching it in the ledger as
+blocked and removes it.
 
 **Conservation of the wave action flux.** On a current the wave energy is not conserved, but the wave action N = E/σ is[^bg68]. The
 model solves the wave action balance (the form of SWAN[^swan] reduced to one frequency; D on the right is the dissipation by

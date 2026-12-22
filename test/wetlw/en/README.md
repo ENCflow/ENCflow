@@ -210,9 +210,10 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (python3 Fig.py en draws 
 ```
 
 `../suspend/Check_suspend.py` and `Check_spread.py` decide pass or fail (there is no comparison with a reference).
-`Run.sh` copies `save_0/` and `save_l/` to `save_0_serial/` and `save_l_serial/`, and `Fig.py` reads the copies. This
-case is not run in CI. The smoothing exchanges the halo after each pass, and the state.dat files for np = 2, 4 were
-confirmed byte-identical to the serial ones when the feature was implemented (developer.md §84.16).
+`Run.sh` copies `save_0/` and `save_l/` to `save_0_serial/` and `save_l_serial/`, and `Fig.py` reads the copies.
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
+The smoothing exchanges the halo after each pass, and the state.dat files for np = 2, 4 were confirmed byte-identical to
+the serial ones when the feature was implemented (developer.md §84.16).
 
 | File | Contents |
 |---|---|

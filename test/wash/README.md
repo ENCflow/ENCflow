@@ -165,8 +165,10 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 ```
 
 合否は `../suspend/Check_suspend.py` が判定します(reference との比較はしません)。`Run.sh` は `save/` を `save_serial/`
-に複製し、`Fig.py` は `save_serial/` を読みます。このケースは CI では回しません。斜面浸食は近傍を読まない 1 パスの
-地形プロセスで、np = 1, 2, 4 の state.dat が逐次とバイト一致することを実装時に確かめています(developer.md §19.5)。
+に複製し、`Fig.py` は `save_serial/` を読みます。
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します(`Run_MPI.sh` は回しません)。
+斜面浸食は近傍を読まない 1 パスの地形プロセスで、np = 1, 2, 4 の state.dat が逐次とバイト一致することを実装時に
+確かめています(developer.md §19.5)。
 
 | ファイル | 内容 |
 |---|---|

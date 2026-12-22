@@ -386,18 +386,30 @@ def case_rt(res_all, res_rt2):
     a = {r["t_s"]: r for r in read_csv(res_all + "/wavefield.csv")}
     b = read_csv(res_rt2 + "/wavefield.csv")
     check(len(b) > 0, "the continuation writes ledger rows (%d)" % len(b))
+    # 累積の台帳の全列と貯留。通し計算の値が 0 の列は、再開も 0 であること(相対差では比べられない)
+    keys = ("in_J", "out_J", "absorbed_J", "breaking_J", "friction_J", "limit_J", "dry_J", "trunc_J",
+            "storage_J", "storage0_J")
     worst = 0.0
+    zero_cols = set(keys)          # 通し計算で全行が 0 の列
+    zero_bad = set()               # 通し計算が 0 の行で、再開が 0 でない列
     for r in b:
         ra = a.get(r["t_s"])
         if ra is None:
             check(False, "time %s of the continuation is in the straight run" % r["t_s"])
             return
-        for key in ("in_J", "out_J", "absorbed_J", "breaking_J", "limit_J", "storage_J", "storage0_J"):
+        for key in keys:
             va, vb = float(ra[key]), float(r[key])
             if va != 0.0:
+                zero_cols.discard(key)
                 worst = max(worst, abs(va - vb) / abs(va))
+            elif vb != 0.0:
+                zero_bad.add(key)
     check(worst < 1e-12, "cumulative ledger and storage of the continuation equal the straight run"
           " (max rel diff %.1e; the restart re-associates the row sums)" % worst)
+    zeros = ", ".join(k[:-2] for k in keys if k in zero_cols)
+    check(not zero_bad, "where the straight run is 0 the continuation is 0 too"
+          + (" (0 in every row: %s)" % zeros if zeros else "")
+          + ("" if not zero_bad else ": nonzero in %s" % ", ".join(k[:-2] for k in keys if k in zero_bad)))
 
 
 def case_base(res):

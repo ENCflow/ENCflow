@@ -7,5 +7,6 @@ export FILES="Log.txt wq.csv"
 "$sdir/../Scripts/Run_case.sh" mpi "$@" || exit 1
 
 python3 Check_gwseep.py closure result/wq.csv || exit 1
+python3 Check_gwseep.py conc result || exit 1
 
 echo "=== gwseep verification PASS ==="

@@ -80,9 +80,9 @@ f_v = \min\left(k_{bed}\,\Delta t,\ h,\ \mathrm{cap} - h_g\right),
 ```
 
 **Gaining flow in configuration 1.** The floodplain saturates in about 20 s (capacity 0.2 m at an infiltration capacity of
-1e-2 m/s). After that, the infiltration of each step refills from the surface water what was lost laterally in the
-previous step, so the floodplain is always saturated when the lateral flow is computed (interface saturated thickness
-$`h_e = s_d`$). The channel cells also saturate between 100 and 200 s, and all further inflow seeps out to the surface.
+1e-2 m/s). After that, what is lost laterally in each step is refilled from the surface water within the same step
+([groundwater models §4](../../../docs/en/users_guide/gwflow_models.md#4-lateral-flow-f_gwlateral--1)), so the floodplain is
+always saturated (interface saturated thickness $`h_e = s_d`$). The channel cells also saturate between 100 and 200 s, and all further inflow seeps out to the surface.
 $`K_{sh}`$ is large so that the Darcy discharge far exceeds the cap (still more than 6 times at 1800 s; see Results), and
 the edge discharge equals the cap $`k_{bed} L_k s_d`$. Each floodplain cell touches the channel through one axial and one
 diagonal edge, and each channel cell receives through four edges from both sides.
@@ -100,15 +100,14 @@ $`L_{\mathrm{diag}} = (d/2)\sqrt{\Delta x^2 + \Delta y^2}`$ = 0.4714 m ($`d`$ = 
 width of one diagonal pointing outside the domain from each end cell (`f_gw_opening = 1`; the transfer rule is specific to
 ENCflow), so $`L_{\mathrm{ax}} = (1 - d + d/2)\Delta y`$ = 1.6667 m. $`A = \Delta x \Delta y`$ = 4 m² is the cell area.
 
-At the output times the groundwater storage of the floodplain still lacks the lateral loss $`\lambda' \Delta t`$ of that
-step, which is refilled only in the next step. The mean groundwater storage is constant and the total water is conserved.
+All cells are saturated at the output times as well, so the mean groundwater storage equals the capacity and stays
+constant, and the total water is conserved. The cap on the lateral discharge does not show in the groundwater storage, only
+in the rise and fall of the surface water depths ($`\lambda'`$ above).
 
 ```math
-h_{g,\mathrm{bank}} = \mathrm{cap} - \lambda'\,\Delta t = 0.2 - 1.33629 \times 10^{-4},
+h_{g,\mathrm{bank}} = h_{g,\mathrm{chan}} = \mathrm{cap},
 \qquad
-h_{g,\mathrm{chan}} = \mathrm{cap},
-\qquad
-S_{\mathrm{grnd}} = \frac{12\,h_{g,\mathrm{bank}} + 6\,h_{g,\mathrm{chan}}}{18} = 0.19991091370052
+S_{\mathrm{grnd}} = \frac{12\,h_{g,\mathrm{bank}} + 6\,h_{g,\mathrm{chan}}}{18} = \mathrm{cap} = 0.2
 ```
 
 **Configuration 2 (cut-off).** With $`k_{bed} = 0`$ the channel cells have neither vertical infiltration nor lateral
@@ -148,10 +147,11 @@ c = \frac{f\,K_{sh}\,s_d}{A}\left(\frac{L_{\mathrm{ax}}}{\Delta y} + \frac{L_{\m
 \Delta_{n+1} = \Delta_n\,(1 - 3c\,\Delta t)
 ```
 
-$`\mathrm{cap} - S_{\mathrm{grnd}}`$ in the Log is the mean floodplain loss of that step, $`(2/3)\,c\,\Delta t\,\Delta_n`$,
-and decreases at the same ratio. The value $`3 + h_{\mathrm{bank}} - h_{\mathrm{chan}}`$ built from the probe depths is taken
-after the channel has received the seepage of that step, $`2c\,\Delta t\,\Delta_n`$, so it equals
-$`\Delta_n (1 - 2c\,\Delta t)`$.
+The floodplain is refilled from the surface water within the same step for what it loses, so the groundwater storage stays
+at the capacity ($`S_{\mathrm{grnd}}`$ = cap) and the decrease of the head difference shows in the surface water depths.
+The value $`D = 3 + h_{\mathrm{bank}} - h_{\mathrm{chan}}`$ built from the probe depths is taken after the floodplain loss of
+that step, $`c\,\Delta t\,\Delta_n`$, and the channel seepage, $`2c\,\Delta t\,\Delta_n`$, so it equals $`\Delta_{n+1}`$ of
+the next step and decreases at the same ratio for each step between outputs.
 
 **Vertical leakance form (configuration 5).** While the depth $`d_w`$ of the water table of a channel cell below the bed is
 greater than $`M = K_b/\lambda`$, the stream is disconnected and infiltrates by the column version of the RIV cap,
@@ -205,7 +205,8 @@ equations as in Theory.
 **1. Water conservation** (all configurations). In every Log row, $`\lvert S_{\mathrm{total}}(t_n) - S_0 \rvert \le 10^{-12} S_0`$.
 
 **2. Groundwater storage after saturation** (configurations 1, 2). In rows with $`t_n \ge 300`$ s the storage is compared
-with the theoretical value $`S_{\mathrm{grnd}}^{\mathrm{an}}`$ (configuration 2: $`\lambda' = 0`$, $`h_{g,\mathrm{chan}} = 0`$):
+with the theoretical value $`S_{\mathrm{grnd}}^{\mathrm{an}}`$ (configuration 1: cap; configuration 2: $`12 \times 0.2/18`$ with
+$`h_{g,\mathrm{chan}} = 0`$):
 $`\lvert S_{\mathrm{grnd}}(t_n) - S_{\mathrm{grnd}}^{\mathrm{an}} \rvert \le 10^{-12} S_{\mathrm{grnd}}^{\mathrm{an}}`$.
 
 **3. Increments of the probe depths** (configurations 1, 2). The depth differences between consecutive outputs after 300 s
@@ -233,24 +234,18 @@ with the initial 1.2 m.
 **5. Vertical replacement** (configuration 3). In every Log row, $`\lvert S_{\mathrm{grnd}}(t_n) - 7 \times 10^{-6} t_n \rvert \le 10^{-10} \times (7 \times 10^{-6} \times 3600)`$
 (relative 1e-10 of the value at 3600 s).
 
-**6. Geometric decay of the head difference** (configuration 4). For consecutive Log rows after 300 s, the ratio of
-$`\mathrm{cap} - S_{\mathrm{grnd}}`$ is compared with the geometric factor over the number of steps between them,
-$`N_n = (t_{n+1} - t_n)/\Delta t`$ (= 400).
+**6. Geometric decay of the head difference** (configuration 4). For consecutive probe outputs after 300 s, the value
+$`D = 3 + h_{\mathrm{P2}} - h_{\mathrm{P1}}`$ built from the depths is compared with the geometric factor over the number of
+steps between them, $`N_n = (t_{n+1} - t_n)/\Delta t`$ (= 400). The probes are written with 5 decimals, so the rounding of
+$`D`$ is at most 1e-5 m.
 
 ```math
-\left\lvert \frac{\mathrm{cap} - S_{\mathrm{grnd}}(t_{n+1})}{\mathrm{cap} - S_{\mathrm{grnd}}(t_n)} - q^{N_n} \right\rvert \le 10^{-8}\,q^{N_n},
+\left\lvert D(t_{n+1}) - q^{N_n}\,D(t_n) \right\rvert \le 3 \times 10^{-5}\ \mathrm{m},
 \qquad
 q = 1 - 3c\,\Delta t
 ```
 
-**7. Head difference at the probes** (configuration 4). In the Log rows after 300 s (at the same times as the probe output),
-the probes are compared with $`\Delta_n`$ obtained from the Log.
-
-```math
-\left\lvert \left(3 + h_{\mathrm{P2}} - h_{\mathrm{P1}}\right) - \Delta_n\,(1 - 2c\,\Delta t) \right\rvert \le 10^{-4}\ \mathrm{m},
-\qquad
-\Delta_n = \frac{\mathrm{cap} - S_{\mathrm{grnd}}(t_n)}{(2/3)\,c\,\Delta t}
-```
+**7. Saturation kept** (configuration 4). In rows with $`t_n \ge 300`$ s, $`\lvert S_{\mathrm{grnd}}(t_n) - \mathrm{cap} \rvert \le 10^{-12}\,\mathrm{cap}`$.
 
 **8. Vertical leakance form** (configuration 5). $`h_g^{\mathrm{rec}}`$ is obtained by running the cases of $`f_v`$ in
 Theory in Python every 0.5 s.
@@ -269,30 +264,30 @@ whitespace-separated token to match (ULP = 0; RTOL = ATOL = 0).
 **Figure 2** (a) Probe depths in configurations 1 and 2. The lines are the analytical slopes $`+2\lambda'`$ and
 $`-\lambda'`$ from 300 s. In configuration 2 ($`k_{bed} = 0`$) the channel depth stays at 1.2 m. (b) Mean groundwater
 storage in configurations 1 and 2 and the analytical values (horizontal lines). (c) Groundwater storage of configuration 3
-and $`7 \times 10^{-6} t`$. (d) Head difference $`\Delta`$ in configuration 4 (log scale). The values from
-$`\mathrm{cap} - S_{\mathrm{grnd}}`$ in the Log (dots) and from the probe depths (crosses) lie on the geometric decay (line).
+and $`7 \times 10^{-6} t`$. (d) Head difference in configuration 4 (log scale). The values $`D`$ from the probe depths (dots) lie on the
+geometric decay drawn from the value at 300 s (line).
 (e) Groundwater storage of configuration 5 and the recursion. The dashed line is the storage of 0.1 m at which the stream
 connects, and the dotted line is the time of filling from the surface. (f) For every item of Check_gwbed.py, the value
 judged divided by its tolerance (the grey band is the passing range). Open triangles are 0 (all digits equal).
 
 | Configuration | Quantity judged | Computed | Analytical | Value / tolerance | Result |
 |---|---|---:|---:|---:|---|
-| 1 | $`S_{\mathrm{grnd}}`$ (after 300 s) | 0.19991091370052 | 0.199910913700523 | 0.013 | pass |
+| 1 | $`S_{\mathrm{grnd}}`$ (after 300 s) | 0.20000000000000 | 0.2 (cap) | 0.00014 | pass |
 | 1 | Increment of P1 per 100 s | 0.10690–0.10691 m | 0.1069036 m | 0.34 | pass |
 | 1 | Increment of P2 per 100 s | −0.05346 to −0.05345 m | −0.0534518 m | 0.41 | pass |
-| 1 | $`h_g`$ of P1, P2 | 0.20000, 0.19987 m | 0.2, 0.1998664 m | 0, 0.36 | pass |
+| 1 | $`h_g`$ of P1, P2 | 0.20000, 0.20000 m | 0.2, 0.2 m | 0, 0 | pass |
 | 1–5 | Largest relative deviation of $`S_{\mathrm{total}}`$ | 1.9e-13 (configuration 1), 2.0e-13 (configuration 3), others below 1e-14 | 0 | 0.20 or less | pass |
 | 2 | $`h`$, $`h_g`$ of P1 and $`S_{\mathrm{grnd}}`$ | 1.2, 0 m; 0.13333333333333 | 1.2, 0; 12 × 0.2/18 | 0, 0.025 | pass |
 | 3 | $`S_{\mathrm{grnd}}`$ (3600 s) | 0.02520000000000 m | 0.0252 m | 0 | pass |
-| 4 | Ratio of $`\mathrm{cap} - S_{\mathrm{grnd}}`$ | largest relative deviation 2.1e-10 | $`q^{400}`$ | 0.021 | pass |
-| 4 | Probe head difference | largest deviation 8.3e-6 m | $`\Delta_n (1 - 2c\Delta t)`$ | 0.083 | pass |
+| 4 | Decay of the probe head difference $`D`$ | largest deviation 5.9e-6 m | $`q^{400} D`$ | 0.20 | pass |
+| 4 | $`S_{\mathrm{grnd}}`$ (after 300 s) | 0.20000000000000 | 0.2 (cap) | 0 | pass |
 | 5 | $`S_{\mathrm{grnd}}`$ | largest relative deviation 3.6e-13 | recursion | 0.0036 | pass |
 | 1 | Regression (Log.txt) | all digits equal | reference | — | pass |
 
-- From 200 s on, the mean groundwater storage of configuration 1 matches the analytical value in all 14 digits of the Log.
-  It is the value in which each of the 12 floodplain cells lacks the loss of one step, $`\lambda' \Delta t`$ = 1.33629e-4 m,
-  which shows that the lateral discharge equals the cap exactly. The differences in the probe increments are within the
-  rounding of the 5-digit output.
+- From 200 s on, the mean groundwater storage of configuration 1 equals the capacity of 0.2 m in all 14 digits of the Log.
+  The 12 floodplain cells are refilled from the surface water within the same step for the lateral loss of that step,
+  $`\lambda' \Delta t`$ = 1.33629e-4 m. That the lateral discharge equals the cap is confirmed by the probe increments, whose
+  differences are within the rounding of the 5-digit output.
 - The head difference of configuration 1 shrinks to 0.171 m at 1800 s, but the Darcy discharge is still 8.6 times (axial)
   and 6.1 times (diagonal) the cap, so the cap keeps acting.
 - In configuration 2, $`h`$ and $`h_g`$ of the channel and the mean groundwater storage do not change at any time, so the
@@ -300,9 +295,10 @@ judged divided by its tolerance (the grey band is the passing range). Open trian
 - In configuration 3, all digits of the Log equal $`7 \times 10^{-6} t`$. On the flat surface the surface water flows towards
   the floodplain because the channel infiltrates less, and at 3600 s both probes show the same depth of 0.0748 m, but the
   amount of infiltration does not change.
-- In configuration 4, $`\Delta`$ decreases geometrically from 1.97 m at 300 s to 0.217 m at 1800 s. Allocating by the link
+- In configuration 4, $`D`$ decreases geometrically from 1.97 m at 300 s to 0.217 m at 1800 s. Allocating by the link
   centre distance $`\Delta s_k`$ instead of $`d_\perp`$ would give the diagonal links a factor of 0.0275 and change $`c`$ to
-  5.23e-4 1/s, shifting the 100 s ratio from 0.863 to 0.855, so this criterion distinguishes the allocations.
+  5.23e-4 1/s, shifting the 100 s ratio from 0.863 to 0.855. The prediction of $`D`$ at the next output would change by
+  2.1e-3 to 1.7e-2 m (more than 70 times the tolerance), so this criterion distinguishes the allocations.
 - In configuration 5, after 0.09697 m at 5100 s, the storage reaches 0.1 m at 5268 s (the water table at M = 0.5 m below the
   bed) and in the next step (5268.5 s) the column is filled from the surface water at once to 0.2 m. The discontinuity in
   which about 0.1 m of water (at most $`M s_y`$) moves in one step at the moment of connection is how the connection is
@@ -310,8 +306,10 @@ judged divided by its tolerance (the grey band is the passing range). Open trian
 - Unfavourable points:
   - The deviation in water conservation grows with time through accumulated rounding. In configuration 1 it is 1e-14 m up
     to 900 s and 2.3e-13 m at 1800 s (0.19 of the tolerance), so longer runs approach the tolerance.
-  - The probes are written with 5 digits, so the increment and $`h_g`$ criteria (tolerances 2e-5 and 1e-5 m) have small
-    margins of 0.34–0.41.
+  - The cap on the lateral discharge in configuration 1 and the decay of the head difference in configuration 4 are
+    confirmed only by the probe depths with 5 digits, because the floodplain is refilled from the surface water within the
+    same step and the groundwater storage, written with all digits in the Log, stays at the capacity. The increment criteria
+    (tolerance 2e-5 m) have small margins of 0.34–0.41.
   - Configurations 1 and 2 are judged only after saturation (from 300 s); the process up to saturation is not judged.
 
 ## Limitations

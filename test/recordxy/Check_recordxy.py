@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/recordxy の検定: 計測の CSV の見出しの座標(developer.md §163)。
 
-  python3 Check_recordxy.py <local|geo> <セル番号指定の結果> <実座標指定の結果>
+  python3 Check_recordxy.py <local|geo|ll> <セル番号指定の結果> <実座標指定の結果>
 
 同じ 4 点のプローブと 3 本の測線を、セル番号で指定した計算(pbxytype = flxytype = 0)と、そのセルの中心の
 実座標で指定した計算(pbxytype = flxytype = 1)の CSV を比べる。
@@ -10,7 +10,9 @@
      座標から求めたセル番号が同じセルになる)
   2. 見出しの座標(x, y。測線は xR, yR, xL, yL)が、どちらの計算でも、そのセルの中心の実座標(x 東・y 北が正)
      に一致する。ローカル座標は ((i − 0.5) Δx, (ny − j + 0.5) Δy)(南西端が原点)、地理参照は北西隅の外縁
-     (xul, yul) から (xul + (i − 0.5) Δx, yul − (j − 0.5) Δy)。見出しは小数 3 桁で書かれるので、差 0.0015 以下
+     (xul, yul) から (xul + (i − 0.5) Δx, yul − (j − 0.5) Δy)(経緯度の格子では Δx・Δy がセルの大きさの度)。
+     見出しの単位の表記が (m)(経緯度の格子は (deg))で、見出しは m なら小数 3 桁、度なら小数 6 桁で書かれる
+     ので、差は 0.0015 m 以下・1.5e-6 度以下(単位の表記がなければ、その項目は不合格)
   3. プローブの最初の記録(t = 0)の水深が、そのセルの初期水深 1.0 + 0.01 i + 0.1 j に一致する(記録したのが、
      西から i 列目・北から j 行目のセル)
   4. 2 つの計算のプローブの記録(# で始まらない行)が全行一致する(同じセルを記録する)
@@ -27,26 +29,33 @@ import sys
 USAGE = """Check_recordxy.py: checks of test/recordxy: the coordinates in the headers of the record CSV files
 (developer.md §163)
 
-  python3 Check_recordxy.py <local|geo> <result with cell indices> <result with coordinates>
+  python3 Check_recordxy.py <local|geo|ll> <result with cell indices> <result with coordinates>
 
 Compares the CSV files of the same 4 probes and 3 transects given by cell indices (pbxytype = flxytype = 0) and by
-the coordinates of the cell centres (pbxytype = flxytype = 1).
+the coordinates of the cell centres (pbxytype = flxytype = 1). local: local coordinates, geo: a georeferenced
+grid in m, ll: a latitude-longitude grid (the header coordinates in degrees).
 """
 
 NX, NY = 8, 12
-DX, DY = 100.0, 50.0
-ORIGIN = {'local': None, 'geo': (500000.0, 4000600.0)}   # 地理参照の北西隅の外縁
+DX, DY = 100.0, 50.0          # セルの大きさ (m)。測線の長さは、経緯度の格子でもこの m で測る
+# 格子ごとの北西隅の外縁(ローカル座標は None)、見出しの座標のセルの大きさ、単位の表記、判定 2 の許容
+GRIDS = {
+    'local': {'origin': None, 'cell': (DX, DY), 'unit': 'm', 'tol': 0.0015},
+    'geo': {'origin': (500000.0, 4000600.0), 'cell': (DX, DY), 'unit': 'm', 'tol': 0.0015},
+    'll': {'origin': (140.0, 44.0), 'cell': (0.00125, 0.00045), 'unit': 'deg', 'tol': 1.5e-6},
+}
 PROBES = [(1, 1), (8, 12), (3, 2), (6, 9)]
 FLUXES = [((2, 1), (2, 12)), ((1, 5), (8, 5)), ((2, 3), (7, 11))]
-TOL_XY = 0.0015
+TOL_LEN = 0.0015              # 測線の長さ(m、小数 3 桁)の許容
 
 
 def center(mode, i, j):
-    """セル (i, j) の中心の実座標"""
-    if ORIGIN[mode] is None:
+    """セル (i, j) の中心の実座標(経緯度の格子は度)"""
+    gr = GRIDS[mode]
+    if gr['origin'] is None:
         return (i - 0.5) * DX, (NY - j + 0.5) * DY
-    xul, yul = ORIGIN[mode]
-    return xul + (i - 0.5) * DX, yul - (j - 0.5) * DY
+    (xul, yul), (csx, csy) = gr['origin'], gr['cell']
+    return xul + (i - 0.5) * csx, yul - (j - 0.5) * csy
 
 
 def h0(i, j):
@@ -81,10 +90,12 @@ def read_csv(path):
 
 
 def main():
-    if len(sys.argv) != 4 or sys.argv[1] not in ORIGIN:
+    if len(sys.argv) != 4 or sys.argv[1] not in GRIDS:
         print(USAGE)
         sys.exit(2)
     mode, rcell, rxy = sys.argv[1:]
+    unit, tol = GRIDS[mode]['unit'], GRIDS[mode]['tol']
+    fmt = '%.3f' if unit == 'm' else '%.6f'
     ng = 0
 
     def check(cond, msg):
@@ -100,12 +111,18 @@ def main():
         for tag, rdir in (('cell', rcell), ('xy', rxy)):
             head, rows, cols = read_csv(os.path.join(rdir, 'probes', 'probe%04d.csv' % k))
             ix, iy = int(head['ix'][0]), int(head['iy'][0])
-            x, y = float(head['x(m)'][0]), float(head['y(m)'][0])
             hcol = cols.index('h(m)')
             hfirst = float(rows[0].split(',')[hcol])
             check((ix, iy) == (i, j), 'probe %d (%s): cell (%d, %d), expected (%d, %d)' % (k, tag, ix, iy, i, j))
-            check(abs(x - xe) <= TOL_XY and abs(y - ye) <= TOL_XY,
-                  'probe %d (%s): header (x, y) = (%.3f, %.3f), cell center (%.3f, %.3f)' % (k, tag, x, y, xe, ye))
+            kx, ky = 'x(%s)' % unit, 'y(%s)' % unit
+            if kx in head and ky in head:
+                x, y = float(head[kx][0]), float(head[ky][0])
+                check(abs(x - xe) <= tol and abs(y - ye) <= tol,
+                      ('probe %%d (%%s): header (x, y) = (%s, %s) %s, cell center (%s, %s)' % (fmt, fmt, unit, fmt, fmt))
+                      % (k, tag, x, y, xe, ye))
+            else:
+                check(False, 'probe %d (%s): header has no %s, %s (labels: %s)'
+                      % (k, tag, kx, ky, ', '.join(h for h in head if h.startswith(('x', 'y')))))
             check(abs(hfirst - h0(i, j)) < 1e-4,
                   'probe %d (%s): first recorded depth %.5f m, initial depth of cell (%d, %d) %.5f m'
                   % (k, tag, hfirst, i, j, h0(i, j)))
@@ -118,14 +135,19 @@ def main():
         for tag, rdir in (('cell', rcell), ('xy', rxy)):
             head, rows, cols = read_csv(os.path.join(rdir, 'fluxes', 'flux%04d.csv' % k))
             ixy = tuple(int(v) for v in head['ixR, iyR, ixL, iyL'])
-            xy = [float(v) for v in head['xR, yR, xL, yL(m)']]
             check(ixy == (i0, j0, i1, j1), 'flux %d (%s): cells %s, expected %s' % (k, tag, ixy, (i0, j0, i1, j1)))
-            check(max(abs(a - b) for a, b in zip(xy, e)) <= TOL_XY,
-                  'flux %d (%s): header (xR, yR, xL, yL) = (%s), cell centers (%s)'
-                  % (k, tag, ', '.join('%.3f' % v for v in xy), ', '.join('%.3f' % v for v in e)))
+            kxy = 'xR, yR, xL, yL(%s)' % unit
+            if kxy in head:
+                xy = [float(v) for v in head[kxy]]
+                check(max(abs(a - b) for a, b in zip(xy, e)) <= tol,
+                      'flux %d (%s): header (xR, yR, xL, yL) = (%s) %s, cell centers (%s)'
+                      % (k, tag, ', '.join(fmt % v for v in xy), unit, ', '.join(fmt % v for v in e)))
+            else:
+                check(False, 'flux %d (%s): header has no %s (labels: %s)'
+                      % (k, tag, kxy, ', '.join(h for h in head if h.startswith('xR'))))
             tl = float(head['length of transect(m)'][0])
             tle = transect_length(tag, i0, j0, i1, j1)
-            check(abs(tl - tle) <= TOL_XY,
+            check(abs(tl - tle) <= TOL_LEN,
                   'flux %d (%s): header length %.3f m, definition %.3f m' % (k, tag, tl, tle))
 
     if ng:

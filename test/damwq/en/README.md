@@ -11,9 +11,8 @@ dam mass = concentration × storage). The treatment is in "Reservoirs and retent
 [water-quality](../../../docs/en/users_guide/wq.md#reservoirs-and-retention-ponds) chapter.
 
 The ledger closes in every recorded row, and the cumulative release and the pond mass agree with the analytical values in
-every printed digit (2700.0000 g, 120.00000 g). `Check_damwq.py` judges the closure of the last row and the uniformity of the
-concentration at the last output. The agreement with the analytical values is kept by the comparison with the reference
-`wq.csv` (ULP = 0).
+every printed digit (2700.0000 g, 120.00000 g). `Check_damwq.py` judges the closure of the last row and its agreement with the
+analytical values, and the uniformity of the concentration at the last output.
 
 **Contents**
 
@@ -157,14 +156,23 @@ value and $`q`$ the last printed digit of that number.
 Every number must satisfy this (ULP = 0, RTOL = 0: all printed digits agree). If `param.txt` differs from
 `reference/param.txt`, the comparison stops as impossible.
 
-**2. The ledger closes** (`Check_damwq.py closure`). In the last row of `wq.csv` (t = 5400 s), the following two hold, and
-$`F_d`$, $`F_o`$, $`F_r`$ and $`M_r`$ are all positive. The relative tolerance $`10^{-6}`$ is looser than the printout of the
-ledger (8 significant digits).
+**2. The ledger closes and agrees with the analytical values** (`Check_damwq.py closure`). In the last row of `wq.csv`
+(t = 5400 s), the following five hold, and $`F_d`$, $`F_o`$, $`F_r`$ and $`M_r`$ are all positive. The analytical values in the
+second block are $`F_o = C_0 Q_0 t`$ and $`F_r`$ (120 g) of the theory section. The relative tolerance $`10^{-6}`$ is looser than
+the printout of the ledger (8 significant digits).
 
 ```math
 \left| M_s + M_d + M_r - 4000 \right| \le 10^{-6} \times 4000,
 \qquad
 \left| (F_d - F_o) - M_d \right| \le 10^{-6}\,F_d
+```
+
+```math
+\left| F_o - C_0\,Q_0\,t \right| \le 10^{-6}\,C_0\,Q_0\,t,
+\qquad
+\left| F_r - 120 \right| \le 10^{-6} \times 120,
+\qquad
+\left| M_r - 120 \right| \le 10^{-6} \times 120
 ```
 
 **3. The concentration stays uniform** (`Check_damwq.py uniform`). In the last concentration output (the last `C0*.txt` in name
@@ -176,10 +184,6 @@ the depth is $`d_d`$ or less are not included.
 \qquad
 \max C \le 100.1 \quad (\mathrm{mg/L})
 ```
-
-`Check_damwq.py` does not judge the analytical values of the cumulative release and the pond mass themselves (only that they
-are positive). The values in the reference `wq.csv` agree with the analytical values in every printed digit, and item 1 keeps
-that agreement.
 
 ## Results
 
@@ -196,8 +200,8 @@ where the concentration is written as 0.
 |---|---|---|---|
 | Sum of the three stores | 2041.6263 + 1838.3737 + 120.00000 = 4000.0000 g | 4000 g, difference up to 0.004 g | pass (item 2) |
 | Capture − release and dam mass | 4538.3737 − 2700.0000 = 1838.3737 g and 1838.3737 g | difference up to 0.0045 g | pass (item 2) |
-| Cumulative release | 2700.0000 g | 100 × 0.005 × 5400 = 2700 g | every printed digit agrees (kept by item 1) |
-| Pond absorption and mass | 120.00000 g (both) | 100 × 1.2 = 120 g | every printed digit agrees (kept by item 1) |
+| Cumulative release | 2700.0000 g | 100 × 0.005 × 5400 = 2700 g, difference up to 0.0027 g | pass (item 2; every printed digit agrees) |
+| Pond absorption and mass | 120.00000 g (both) | 100 × 1.2 = 120 g, difference up to 0.00012 g | pass (item 2; every printed digit agrees) |
 | Dam mass and concentration × storage | 1838.3737 g and 100 × 18.383737 m³ | — | every printed digit agrees in all 10 rows (not judged) |
 | Final concentration (80 cells with positive values) | 100.0000–100.0000 mg/L | 99.9–100.1 mg/L | pass (item 3) |
 | Comparison with the reference | `Log.txt` and `wq.csv` both identical | all printed digits agree | pass (item 1) |

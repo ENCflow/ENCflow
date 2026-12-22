@@ -569,7 +569,8 @@ python3 Current.py  # 15 構成の波数と振幅の変化の表
 python3 Fig.py      # 図 1〜4 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。CI では回しません。
+reference は、人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。
+夜間の CI(`nightly.yml` の rest-ref)が、`Run.sh` と `Run_MPI.sh 2` を回します。
 図 2 は `Run.sh` の計算(`result/`)だけから、図 3 は `Run_theory.sh` の Δt = 0.02 s の 7 構成から描きます(7 構成が
 そろっていなければ図 3 は描きません)。図 4 は、時間中心の 4 構成と、時間中心なしの非静水圧の順流・逆流の 4 構成
 (`result/`・`result_dt/`・`result_c/`・`result_c_dt/`)から描きます(8 構成がそろっていなければ描きません)。

@@ -107,10 +107,10 @@ v_i = \left(v_{i-1} + d_i\right) \bmod 2^{b}
 ```
 
 QGIS high compression uses predictor 2 on f32 too, differencing the 32-bit words as integers. Predictor 3
-(floating point) rearranges the bytes of a row by significance and then takes byte differences; the differences
+(floating point)[^tiffnote3] rearranges the bytes of a row by significance and then takes byte differences; the differences
 are undone first and then the rearrangement.
 
-**Georeference.** The position is held in GeoTIFF tags. ModelTiepoint gives the upper-left corner
+**Georeference.** The position is held in GeoTIFF tags[^geotiff11]. ModelTiepoint gives the upper-left corner
 $`(X_0, Y_0)`$, ModelPixelScale the cell size $`(s_x, s_y)`$, and the GeoKeys the coordinate system (the EPSG code
 of ProjectedCSType for projected, GeographicType for geographic). When a pixel represents an area (PixelIsArea),
 the centre of cell $`(i, j)`$ is at ($`i`$ counted from the west, $`j`$ from the north)
@@ -254,9 +254,10 @@ python3 Fig.py      # draws Figures 1 and 2 into figs/ (English: python3 Fig.py 
 
 `test_gtif_reader` judges pass or fail, which becomes the exit code of `Run.sh` (no comparison with a reference).
 The build follows `../../make.inc` (compiler, `PREC`) and links `libencflow.a` of src (building src first if it is
-missing). CI does not run it. The assets and expected values are in the repository, so `make_testdata.sh` is used
-only to add combinations (it needs gdal_translate and python3 + tifffile, and recreates data_gtif/ and
-expected/).
+missing).
+The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh`.
+The assets and expected values are in the repository, so `make_testdata.sh` is used only to add combinations (it needs
+gdal_translate and python3 + tifffile, and recreates data_gtif/ and expected/).
 
 | File | Content |
 |---|---|
@@ -280,3 +281,5 @@ expected/).
 
 [^tiff6]: Adobe Developers Association (1992): TIFF Revision 6.0, Final — June 3, 1992. Adobe Systems Incorporated. (first issued by Aldus Corporation)
 [^rfc1951]: Deutsch, L. P. (1996): DEFLATE Compressed Data Format Specification version 1.3. RFC 1951. doi:10.17487/RFC1951.
+[^tiffnote3]: Adobe Systems Incorporated (2005): Adobe Photoshop TIFF Technical Note 3, April 8, 2005. (floating-point pixels and predictor 3)
+[^geotiff11]: Devys, E., Habermann, T., Heazel, C., Lott, R. and Rouault, E. (eds.) (2019): OGC GeoTIFF Standard, version 1.1. OGC 19-008r4. Open Geospatial Consortium. (GeoTIFF tags and GeoKeys)

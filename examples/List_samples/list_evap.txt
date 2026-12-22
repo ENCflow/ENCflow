@@ -9,8 +9,8 @@
   ! ---- 可能蒸発散(PET)の決定法(排他切替)----
   !   1: 一定速度(evap0)
   !   2: 月別気候値(evap_monthly)
-  !   3: Hamon 式(気温+可照時間)
-  !   4: Thornthwaite 式(3 に加えて temp_normal が必要)
+  !   3: Hamon 式(気温+可照時間。0 ℃ 未満で 0)
+  !   4: Thornthwaite 式(3 に加えて temp_normal が必要。26.5 ℃ 以上は高温の式)
   !   5: 時系列(evap_val。暦を使わない。周期強制 t_cycle で折り返す)
   f_evmodel = 3
 

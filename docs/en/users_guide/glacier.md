@@ -24,6 +24,7 @@ the accumulation source). Like landform change, the processes are
 - [Combination requirements](#combination-requirements)
 - [Parameters and the basis of their defaults](#parameters-and-the-basis-of-their-defaults)
 - [Tests and examples](#tests-and-examples)
+- [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 - [Changes that altered results (for comparing with earlier versions)](#changes-that-altered-results-for-comparing-with-earlier-versions)
 
 | Process | Flag | Description |
@@ -466,6 +467,12 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - Handled automatically by the private file `glacier.dat` (fn_glacier
   must have been enabled at save time; the saved thickness takes
   precedence over fn_glacier_hi0).
+- A run saved and restarted agrees byte for byte with an uninterrupted
+  run (configuration 8 of test/glacier checks this at two save times, on
+  the boundary of a glacier update and between updates). With the
+  elevation gradient of precipitation (`f_prec_lapse = 1`) the runs do not
+  agree (the exception in
+  [Suspend and restart](restart.md#agreement-with-an-uninterrupted-run)).
 
 **How to read and check**
 
@@ -530,6 +537,41 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - [test/glacier/](../../../test/glacier/en/README.md): benchmark against the SIA analytical solution (including a check that the result does not depend on the grid orientation, also with the 8-neighbour 9-point stencil), the cirque-formation test, a check of the isotropy of the avalanche redistribution, a check of the erosion coupling length, and a check of ice flow in valleys at 0° and 45° (independent of the orientation with the 8-neighbour 9-point stencil and reassignment) (idealised verification experiments).
 - [examples/glacier_valley/](../../../examples/glacier_valley/en/README.md): an example that grows a glacier in a fluvial V-shaped valley and looks at where 6000 years of erosion concentrate and how fast they proceed. A supplement with ten times the erosion coefficient (60,000 years of erosion) and a lake stage shows closed basins with lakes, the step of a hanging valley and the shortening of the glacier by erosion, and the limit that no U-shaped cross-section forms.
 - Worked example of the format: [examples/List_samples/en/list_glacier.txt](../../../examples/List_samples/en/list_glacier.txt).
+
+## What it cannot do, and the limits of accuracy
+
+- **The flow is solved with the shallow-ice approximation (SIA)**: it has no transfer of force between ice columns (the
+  resistance of the valley walls, the push and pull along the flow), so the accuracy drops at steep places and
+  short-wavelength terrain such as icefalls, cliffs and the headwalls of cirques, and at the snout. Higher-order mechanics
+  (full Stokes and others) is not used. A U-shaped cross-section of a valley is not guaranteed (erosion stays largest at the
+  valley axis; [erosion coupling length](#erosion-coupling-length-gl_lc), example
+  [glacier_valley](../../../examples/glacier_valley/en/README.md)).
+- **Ice temperature and water under the glacier are not represented**: the flow-law coefficient A (gl_afl) and the sliding
+  coefficient As (gl_as) are uniform over the domain and do not change with ice temperature or with the water pressure at
+  the bed. For a glacier frozen to its bed, set f_glslide = 0 (there is no threshold that stops erosion under a frozen
+  bed). Seasonal changes of speed and surges are not represented.
+- **The mass balance is a degree-day method**: ice melts by air temperature and the degree-day factor, without the effects
+  of solar radiation, slope aspect or debris covering the surface. Snow turns into ice by an exponential relaxation with a
+  single time constant, without firn density or compaction.
+- **Exchange with the outside of the glacier**: calving into the sea, glacial lakes and the englacial and subglacial
+  drainage systems are out of scope (a glacier stops at the coast and thickens there). The edges of the domain are walls for
+  ice ([ice flow](#ice-flow-f_glflow)). Meltwater flows on the ground surface, and the ice thickness does not obstruct the
+  flow of water.
+- **Eroded debris leaves the system**: deposition of moraines and debris carried by the ice are not represented. The amount
+  of erosion changes with the erosion coupling length gl_lc, and a finer grid made the erosion at the valley axis about
+  20 % larger ([erosion coupling length](#erosion-coupling-length-gl_lc)).
+- **Time acceleration**: keep the landscape time advanced in one update to about 1 year or less (the guideline comes from
+  our own trial computations; [execution control and the notion of time](#execution-control-and-the-notion-of-time)).
+  With gl_morfac > 1, the decrease of ice (multiplied by gl_morfac) and the meltwater that enters the surface water (in
+  real time) do not balance.
+- **Avalanches**: one redistribution moves snow only to the neighbouring cells, without the runout distance or speed of an
+  avalanche.
+- **What has been verified**: [test/glacier](../../../test/glacier/en/README.md) checks the Halfar dome on a flat bed (an
+  analytic solution of SIA), independence of the grid orientation, the isotropy of avalanche redistribution, the erosion
+  coupling length and the flow of ice in valleys at 0° and 45°. The example glacier_valley shows that the rate of erosion
+  falls within the range of measured rates (Hallet et al. 1996), but no test or example compares with the measurements of
+  a specific glacier (mass balance, velocity, rate of erosion). The design compromises are collected in §7 of
+  [docs/glacier_plan.md](../../glacier_plan.md) (Japanese).
 
 ## Changes that altered results (for comparing with earlier versions)
 

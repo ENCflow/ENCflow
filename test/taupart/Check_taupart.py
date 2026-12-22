@@ -19,12 +19,12 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_init import NX, DX, S, N, Q_UNIT, H0, X1, X2, JC
 
-D50, TSC, SG, G, T1, T2 = 0.01, 0.05, 1.65, 9.81, 1500.0, 3000.0
+D50, TSC, SG, T1, T2 = 0.01, 0.05, 1.65, 1500.0, 3000.0
+G = 9.8             # 実行ファイルの重力加速度の既定(list_sysparam の gg。流砂量の単位と式 (11) の係数に使う)
 # f_gravity_correction = 2(既定)の流砂のせん断の倍率(developer.md §93): (1 + (V̂·∇z)²)(1 + |∇z|²)^{1/6}。
 # 出口セルの勾配は片側差分で S、流れは下り向きなので (1 + S²)^{7/6}(既定の 2 で掛かる倍率)
 FAC_G2 = (1.0 + S * S) ** (7.0 / 6.0)
 A1, A2 = 6.5, 2.5
-GG = 9.8            # 実行ファイルの重力加速度の既定(式 (11) の係数の評価に使う)
 # 構成: (D84 [m]。None = 2.2 d50, e, 流砂量式, f_taupart, d50 [m])
 CFG = [("off", None, 1.5, 1, 0, D50), ("d044", 0.044, 1.5, 1, 1, D50), ("d19", 0.19, 1.5, 1, 1, D50),
        ("d76", 0.76, 1.5, 1, 1, D50), ("d0", None, 1.5, 1, 1, D50), ("d19_mpm", 0.19, 1.5, 2, 1, D50),
@@ -40,7 +40,7 @@ def te_factor(h, ts, d):
     den = 6.0 + 5.75 * math.log10(h / (d * (1.0 + 2.0 * ts)))
     if den <= 0.0:
         return 1.0
-    r = h ** (1.0 / 3.0) / (GG * N ** 2 * den ** 2)
+    r = h ** (1.0 / 3.0) / (G * N ** 2 * den ** 2)
     return min(1.0, r) ** 1.5
 
 

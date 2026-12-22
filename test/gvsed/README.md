@@ -231,8 +231,8 @@ make
 python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-reference との比較はしません。合否は `Check_gvsed.py` が判定します。CI(.github/workflows の ci.yml・nightly.yml)
-では回していません。
+reference との比較はしません。合否は `Check_gvsed.py` が判定します。
+夜間の CI(`nightly.yml` の rest-serial)が `Run.sh` を回します(`Run_MPI.sh` は回しません)。
 
 | ファイル | 内容 |
 |---|---|
