@@ -1,0 +1,54 @@
+!======================================================================
+! test/overfall: 格子の軸と 0°・26.6°・45° をなす、厚さ 1 セルの堤防の越流
+!   格子 10 m、32 × 32 セルの領域を 3 つ横に並べる。池の深さは天端の下 5 m、水位は天端 + 1 m、
+!   堤防の外は 10 m 低い乾いた盆地。盆地にたまる水量の増え方から、堤防の長さあたりの越流量を求める
+!   入力(data_oblique/)は make_overfall.py が作る。判定は Check_overfall.py
+!======================================================================
+&list_sysparam
+  dt = 0.15                 ! 時間刻み (s)
+  t0 = 0
+  tt = 120
+  dt_disp = 40
+  dt_file = 40             ! 分布の出力の間隔 (s)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_boundary = '-'
+  dir_data = 'data_oblique'
+  dir_result = 'result_oblique_ov1'
+  dir_save = 'save_oblique_ov1'
+  f_state_save = 1          ! 逐次と MPI の結果のバイト比較(Run_MPI.sh)に使う
+  f_output_mode = 2         ! bil(float32)。Check_overfall.py が読む
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+  f_out_m = 1
+  f_out_n = 1
+/
+
+&list_enc
+  f_overfall = 1           ! 1 = 段の縁の駆動力の下限と、1 セルの天端の流量の頭打ち。ほかの項目は既定値
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'hinit.txt'
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'pool.txt'
+  stage_eta(1) = 1001.0     ! 池の水位 = 天端 + 1 m(堤防から 6 セル以上離れた池のセル)
+/
+
+&list_geoinfo
+  nx = 98
+  ny = 32
+  dx = 10
+  dy = 10
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 0
+  rn0 = 0
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 3 つの領域の間の列は領域外
+/

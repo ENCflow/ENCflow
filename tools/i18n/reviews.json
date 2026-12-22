@@ -122,18 +122,18 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "9a1dc7ed3390709836b032054fa3f2ccd90f2ceaf00cd179a7e0d496f07a8e2b",
-      "target_sha256": "e191363922868245d444c9a02ffb6bc511571a0cd65d81d6c16b31c7e2a28991",
-      "reviewer": "Claude (Claude Code session; the link to the new page front_lag added at the same place of the shallow-water row in both files)",
+      "source_sha256": "64211346865957f5fdaa6d87ef321371fdc448341d1d72606adc4bdd98b301ee",
+      "target_sha256": "a6727a4dc2f216b43d926ab3f0a2cfac8b6792277083eecd8363b4cbf7bf7535",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "47a7abbae7e2fb5582c1c6594a3326e71371da39da12aa4c805cb46ca04fca02",
-      "target_sha256": "7278d423b9a2c84bf63e03e91af5f70baa5a40f7997c51aba060ff3d9679b51d",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "716a1580e90f37cf3b736ddb212fcf4cd7a2077aabf005ef9b9d053e6ea46235",
+      "target_sha256": "b47e1f9067cdd5a99a1e9977040908980cf05da086d1f7d73f7129b45cfb9c75",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -212,18 +212,18 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "75a240bd5673037225590ba5579f56110948c6587b9e9b457f0d8ead89c4a018",
-      "target_sha256": "4d9e8ef138350cdb72a5d9ea068cfb81651e6e589809bd748648d9f4ca27ba8c",
-      "reviewer": "Claude (Claude Code session; the footnote moved off the parenthesis in the master (form only, developer.md §34.2), compared with the same sentence of the English mirror)",
+      "source_sha256": "cc666c371379cdf2ad08c1b112b0e10cad9a8f4ab8846ba4c76ec35b45b263fe",
+      "target_sha256": "8629621501fe0acde596aea1947ad72aca87c0dcea3333fd33b96df8d559ffb2",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "f6daf6198f4260f27e833840b8bb9f7b062b1110ba5797a8d55468c288dc98da",
-      "target_sha256": "b4774c107454c0f491368adad969d9f4e3cb21b1856d83c53a119100711e36c6",
-      "reviewer": "Claude (Claude Code session; in section 4 the 0.414 passage-width sentence now links to the figure at the top of diagratio.md and the ENC grid explanation link moved to the finite-volume sentence, in both files, compared side by side)",
+      "source_sha256": "62e5fa4106a9aeefb101d0af66d43e9b404cba91df05f443574c901f3f5a1323",
+      "target_sha256": "9ddd95c0c7cf00b0b7ac2a7cf6bb21d02e75cceacf2769046e970bb785016e6a",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -293,11 +293,11 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "e679cc42e4f610dc0a20241540848ef3e5d8d4cd62347bbf5fb2d6b1e68190ae",
-      "target_sha256": "260995cbb5054ba9282a4bd67c93414b659cc14ca0f4b60c00bc9f8c0bd2e145",
-      "reviewer": "Claude (Claude Code session; only the citations of the developer records renumbered in both files, developer.md 193 -> 194 and 194 -> 195, before merging main which uses 193; the same number of citations changed on both sides, checked by script; no other text changed)",
+      "source_sha256": "d7a2f227444d7358dc80d040800768ef69e1ae40efdae72366af79873154b1f1",
+      "target_sha256": "79d6a88f10c014cb29e869ca1306984a0d7a70bffc89ceab261650ac37b5d4c3",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/encgrid.md",
@@ -392,9 +392,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "4869b8a7d82dbaa971489d3b4d5cd14815a4a36ca84a5d72138f4c58af853cc6",
-      "target_sha256": "6d451bd162aece12e501e17d7e8bb9e016d4206609c9427379351c70655fe7d3",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "4c9b3ff3b147872474049da10ab4de0cf202d0d05e6a30e7a97e0db3aca2afa4",
+      "target_sha256": "c8e1cfed292a70b68476806541ac967c353ec3b0fc06e3816b292112fcb5ce91",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -462,6 +462,15 @@
       "reviewed_on": "2026-12-22"
     },
     {
+      "source": "docs/users_guide/overflow.md",
+      "target": "docs/en/users_guide/overflow.md",
+      "source_sha256": "1452d348e440a92f695906bf163aec615c51d0c3eadc601e1bd7b936ab07b9be",
+      "target_sha256": "058ace50772573c86e1e794dbf6d326e7c03e93a7adec9b6454aa3da349e304b",
+      "reviewer": "Claude (AI assistant); read the Japanese and English pages in full and compared the numbers section by section: same structure, meaning, equations and numbers",
+      "method": "assistant",
+      "reviewed_on": "2026-12-22"
+    },
+    {
       "source": "docs/users_guide/paddy.md",
       "target": "docs/en/users_guide/paddy.md",
       "source_sha256": "5089befb0c27048786b1c0095f62427278b45a2122be8db1591e2f3839c5f68f",
@@ -491,9 +500,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "58ac0d9b3040e429c40f7f2846f9c60b41985c17cdcc435fe0a549341550c153",
-      "target_sha256": "2c04ce9d1942606c174380130286dd2b25053e9af9aa43ef3f5f33ca9e6521dd",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "681bc518d415bea65e44f34e43fd94bca8171aeeb7117ef8e595d735f43467bb",
+      "target_sha256": "ac0ccd2049f88e03c4ab7b93fa51b2fa27bb8417f3db0537fb3b1a6e8c280b42",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -572,27 +581,27 @@
     {
       "source": "docs/users_guide/steep_slope.md",
       "target": "docs/en/users_guide/steep_slope.md",
-      "source_sha256": "34d3fb7d17dd81f1f74cdefe9b510247cdaaaee3fac43dd5ac9ede8fe5766d08",
-      "target_sha256": "778c58cabad63316b11b29320641127c745754d9c8c4103120bf2578918d51a5",
-      "reviewer": "Claude (Claude Code session; formulas removed from the headings 2.5 (the letter θ), 3.3 (g_e dropped) and 3.5 (effective gravity in words) in both files; compared side by side)",
+      "source_sha256": "ff48ff582c96b3c13089e453ca9f5b226519cdc97c6d568e4ea07653824294e5",
+      "target_sha256": "c1f0349c4f56992440abe793608284822f74793b0fb960e44c4c5007f6843170",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "f9252dd1c7a6ec6e2d287d7ef14977eadada0195ff16eef3438214bd67130a56",
-      "target_sha256": "2446119961ea98e9492157dd33f0c1fd014afb3ae5764a6ce363dc23c81e80fe",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "71614c521a0bb088e068a197c2417b492be1ebe552165fc80a4084c6bb146598",
+      "target_sha256": "fc7430026ae719f652afd4ae5f30316b5a329a2a78d44d6b47daaa9280f4f7ec",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "cbb80281708301366e888795ff3d1d7a428e97d1971ed5c7c03e8d362a01f693",
-      "target_sha256": "e2a7a34dd9f39ac0577d4af3471067430c05d82071f8f34dcf075a6140d01124",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "267626144fa454aba1bd356ab29a603a8da12b22dd07fe45b49d0ffe94aba427",
+      "target_sha256": "ecaab0b5fc7f1a68e85899fa6656bda2551fb68dde542cb62e81d1b4bbff00ea",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -635,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "5569abdf29b1d430eeb91b4fe92b29d51b80bb6a15f47a7fd99da758de6bdbe1",
-      "target_sha256": "edc9c9f9111888328e834ba7fa9894bee3de12b7c7d4982be875733453ebbdd2",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "55fe6591757b4588d6d4fdef9a15dc6bd27a192819d0950286dc882150ea3f9f",
+      "target_sha256": "45439db7b8949cdab7b7d2b6e017b13b566436724b0ae73088402deed3c6b676",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -761,11 +770,11 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "1eb80c1d7a57409eb156fda0dd245e93d5f0d307e14328b3993f9fd2d57416cb",
-      "target_sha256": "8a5c8064e4ded57b234003a32b795ee08a0d2ce1cb3e954f6da7588af1232e1a",
-      "reviewer": "Claude (Claude Code session; Japanese master and English mirror updated together in the same session for the new definition of f_front_velocity = 1; changed passages compared sentence by sentence, numbers in the changed lines compared by script; figures redrawn by Fig.py and Fig.py en from the same results)",
+      "source_sha256": "5f75fbdeeff9029bac244425226b5a87ed12bb7dd8a22524b66641acdeaa5f79",
+      "target_sha256": "8adea3b482ec15affd909defccc80e97cdb5ded83d8be1e36bd5f72061cb7347",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "examples/List_samples/list_evap.txt",
@@ -5666,9 +5675,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "f25e00f5fd9071c3c4bcee5f100a23d3c35aab13faca217c6c55ba96f87f34b7",
-      "target_sha256": "f255501c39c46dac20df6469b9160a2c2976993b06bfb646b163783e5a2ca12c",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "b70679a283bb8eacdeb47e24ef1714bda4d41470c0e4cc49f7243853dc5e8830",
+      "target_sha256": "de62e1bf52eebe4af5548bd1a1a79522c51d6b909f70f68a2bffb7942cf7cad1",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -8380,6 +8389,33 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/overfall/README.md",
+      "target": "test/overfall/en/README.md",
+      "source_sha256": "3b6605b98f81ae89c7c079edd7dab861c48927cc31301e64308e897db3f2aa6a",
+      "target_sha256": "3283ebe837cd5ab7271be8942ef51ac4b9f29e4f67f0a5a4127ffa8675e055db",
+      "reviewer": "Claude (AI assistant); read the Japanese and English pages in full and compared the numbers section by section: same structure, meaning, equations and numbers",
+      "method": "assistant",
+      "reviewed_on": "2026-12-22"
+    },
+    {
+      "source": "test/overfall/figs/result.svg",
+      "target": "test/overfall/en/figs/result.svg",
+      "source_sha256": "ec4a3bbb978b876f3e122451334d80912531612a195297abc0c7f9185d665b5b",
+      "target_sha256": "231f8818789b03df7e95453065a586e645b7b786e6af2abcec5f5694bb0a673d",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-22"
+    },
+    {
+      "source": "test/overfall/figs/setup.svg",
+      "target": "test/overfall/en/figs/setup.svg",
+      "source_sha256": "ef051cbaf4b30a19381137b75c5f9350929a8dc40b7fda3dbc8682d80a6e5a82",
+      "target_sha256": "961cf163e07d27b431067cc86de51bb81f4ad4fc30dbe939037e8846001ead22",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/paddy/README.md",

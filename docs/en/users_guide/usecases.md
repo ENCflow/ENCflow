@@ -142,13 +142,13 @@ in Part I of the user's guide.
 | [Rain-on-grid inundation](#uc-rain-on-grid) | [Rainfall and weather](forcing.md) (+ [Groundwater](gwflow.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
 | [Tributary flooding by backwater at a confluence](#uc-confluence) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[test/tjunction](../../../test/tjunction/en/README.md) |
 | [Rivers crossing at different levels (inverted siphons, aqueducts)](#uc-river-crossing) | [Channels](channel.md) + [Structures](structure.md#rivers-crossing-at-different-levels-inverted-siphons-aqueducts) | [test/crossing](../../../test/crossing/en/README.md) |
-| [Open levees, overflow levees, secondary levees and ring levees](#uc-levee-system) | [Channels](channel.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md) |
+| [Open levees, overflow levees, secondary levees and ring levees](#uc-levee-system) | [Channels](channel.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md)<br>[test/overfall](../../../test/overfall/en/README.md) |
 | [Resistance of flood-defence forests and riparian forests in channels](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) | [floodplain_forest](../../../examples/floodplain_forest/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Retention basins and detention ponds](#uc-retention) | [Geographic information](geoinfo.md) + [Channels](channel.md) + [Structures](structure.md) | [retention_basin](../../../examples/retention_basin/en/README.md)<br>[detention_infiltration](../../../examples/detention_infiltration/en/README.md) |
 | [Flood control by dams, replay of past floods](#uc-dam-control) | [Structures](structure.md) | [test/damops](../../../test/damops/en/README.md) |
 | [Dam and pond break flooding](#uc-dam-break) | [Channels](channel.md) (+ [Initial conditions](initial.md)) | [debris_dam](../../../examples/debris_dam/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[test/dambreak](../../../test/dambreak/en/README.md)<br>[test/dryfront](../../../test/dryfront/en/README.md) |
 | [Outburst floods from landslide dams](#uc-landslide-dam) | [Sediment and landform change](geomorph_applications.md#7-formation-and-breach-of-natural-dams) | [debris_dam](../../../examples/debris_dam/en/README.md) |
-| [Levee breach flooding](#uc-levee-breach) | [Channels](channel.md), or [Prescribed bed motion](bedmotion.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md) |
+| [Levee breach flooding](#uc-levee-breach) | [Channels](channel.md), or [Prescribed bed motion](bedmotion.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[test/overfall](../../../test/overfall/en/README.md) |
 | [Inundation reaching a town](#uc-urban) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) | [toce_urban](../../../examples/toce_urban/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[underground_mall](../../../examples/underground_mall/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md) |
 | [Houses washed away by floods and debris flows](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
 | [Floods carrying driftwood](#uc-driftwood) | [Driftwood](driftwood.md) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[test/driftwood](../../../test/driftwood/en/README.md) |
@@ -198,6 +198,9 @@ in Part I of the user's guide.
 - The overflow is the Honma formula for frontal overflow; side overflow and the crest shape can only be changed
   uniformly with the coefficient bank_cw. For how the stored water works, see
   [Retention basins and detention ponds](#uc-retention).
+- The virtual walls of channels can be placed only along the river, so represent secondary levees and road embankments away from the river
+  with terrain cells. With a one-cell crest, set f_overfall = 1
+  ([Overflow and free overfall](overflow.md#4-how-to-use-it)).
 
 <a id="uc-vegetation"></a>**Resistance of flood-defence forests, riparian forests in channels and coastal forests (attenuation of floods and tsunamis by forests)**
 - Give the tree groups as the drag density of each layer in the geographic information (fn_vegdrag1–3,
@@ -245,7 +248,9 @@ in Part I of the user's guide.
   levee), lower the ground of the breach cells over time (make_breach.py writes the table and the windowed displacement file).
   Add building destruction (fn_bldgdebris) to wash houses away.
 - The progression of the breach width and depth is an input. A resolved-levee breach is a prescribed change of shape and does
-  not change the soil depth.
+  not change the soil depth. The overtopping discharge of a resolved levee nearly matches critical flow if the crest is two
+  cells or more in the flow direction; with one cell, set f_overfall = 1
+  ([Overflow and free overfall](overflow.md#42-when-a-levee-made-of-terrain-is-overtopped)).
 - At laboratory scale, the tip of a flood spreading over the dry protected land comes out late and the spread narrow (in the
   flume experiment of the breach_forest example, the tip at 1.25 s is 0.7 m behind the measurement, and 0.4 m with
   f_front_velocity = 1 in &list_enc). In field-scale levee-breach flooding, the lag of the tip hardly shows in the results
@@ -595,8 +600,8 @@ in Part I of the user's guide.
 <a id="uc-reservoir-sediment"></a>**Reservoir sedimentation and flushing**
 - Represent the dam and the flushing gate by the terrain (structures do not carry sediment). Open the gate by lowering
   the ground of its cells with prescribed bed motion (fn_bedmotion), continuing from the saved sedimentation state with
-  f_state_restore = 2. Make the spillway crest two cells or more (with one cell the drop just below it makes the overflow
-  too large).
+  f_state_restore = 2. Make the spillway crest two cells or more (with one cell the overflow is too large; if two cells are
+  not possible, f_overfall = 1; [Overflow and free overfall](overflow.md#41-choosing-how-to-represent-a-levee-or-weir)).
 - Gravel as bed load f_fluvial (fluv_route = 1, fluv_stepcap = 1), silt as suspended load f_suspend with f_bedfines,
   decades with morfac.
 - The delta front is set by the angle of repose and is steeper than observed. Plunging turbid water (density currents)

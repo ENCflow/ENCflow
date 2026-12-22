@@ -1,0 +1,58 @@
+!======================================================================
+! test/overfall: 凹凸のある緩い斜面(1 セルごとに ±0.3 m)
+!   格子 10 m、30 × 12 セル。勾配 0.01、n = 0.03、凹凸がないときの等流水深は 1 m。1 セルの山が多数ある河床に、
+!   f_overfall = 1 が余計な抵抗を足さないことを、同じ地形を 3 × 3 に割った格子(fine)と比べて確かめる
+!   入力(data_rough/)は make_overfall.py が作る。判定は Check_overfall.py
+!======================================================================
+&list_sysparam
+  dt = 0.4                 ! 時間刻み (s)
+  t0 = 0
+  tt = 480
+  dt_disp = 240
+  dt_file = 240             ! 分布の出力の間隔 (s)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_boundary = '-'
+  dir_data = 'data_rough'
+  dir_result = 'result_rough_ov0'
+  dir_save = 'save_rough_ov0'
+  f_state_save = 1          ! 逐次と MPI の結果のバイト比較(Run_MPI.sh)に使う
+  f_output_mode = 2         ! bil(float32)。Check_overfall.py が読む
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+  f_out_m = 1
+  f_out_n = 1
+/
+
+&list_enc
+  f_overfall = 0           ! 0 = 段を越える・落ちる流れの扱いなし(既定)。ほかの項目は既定値
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 1.0
+/
+
+&list_bound_source
+  fn_src_cell(1) = 'source.txt'
+  src_val(:,1,1) = 0, 399.956671   ! 上流端の列へ、等流水深 1 m の流量 (m3/s。12 行の合計)
+  src_val(:,2,1) = 1000, 399.956671
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'drain.txt'
+  stage_eta(1) = -9000      ! 下流端の列は常に空
+/
+
+&list_geoinfo
+  nx = 30
+  ny = 12
+  dx = 10
+  dy = 10
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 0
+  rn0 = 0.03
+/

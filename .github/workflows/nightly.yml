@@ -28,7 +28,7 @@
 #                   (ci.yml の MPI のジョブと同じ環境。Run_MPI.sh の終了コードで判定)
 #     rest-ref    : ほかのジョブが回さない、reference を持つ 20 ケース(REST_REF_CASES)を、既定のビルドの逐次で回して
 #                   reference と照合し、続けて MPI np=2 でも照合する(2026-12-19。developer.md §10)
-#     rest-serial : ほかのジョブが回さない検定型の 54 ケース(REST_CASES_1〜3。実行時間がそろうように
+#     rest-serial : ほかのジョブが回さない検定型の 55 ケース(REST_CASES_1〜3。実行時間がそろうように
 #                   3 つの組に分ける)を、既定のビルドの逐次で回す。Run.sh の終了コードで判定(2026-12-19。
 #                   developer.md §10)
 #                   rest-ref と rest-serial のジョブにだけ numpy を入れる(判定のスクリプトに numpy を使うケースが
@@ -102,7 +102,7 @@ env:
   # ので、判定のスクリプトが numpy を読んでよい(tools/consistency/check.py の imports)
   REST_REF_CASES: chichibu_icmap culvert dissol evapdry gwsect gwwidth nhbore nhbottom nhbreak nhcurrent nhshelf nhsolitary nhwave nhwave_nh splashsat splashstrata taupart tracer wqbound wqstruct
   REST_CASES_1: wave_shore
-  REST_CASES_2: avalanche bedfines creep dbrock debris diffusion dryfront fluvial fluxline gvsed hillsoil lava nest_identity repose rockfall secsusp sedfeed splashslide steepwave sublattice suspend uniflow wash wetbank
+  REST_CASES_2: avalanche bedfines creep dbrock debris diffusion dryfront fluvial fluxline gvsed hillsoil lava nest_identity overfall repose rockfall secsusp sedfeed splashslide steepwave sublattice suspend uniflow wash wetbank
   REST_CASES_3: bankface bedmix bedslide bendloss bendsed berode curvature dbmix dbonset dbslope fixation glacier gtif gvchange gwdefault icevap inflowadv nest_twin rockinc sedinflow slide slopefric splashlc stencil9 swi vegdrag volcano wave_river wetlw
 
 jobs:
