@@ -193,12 +193,12 @@ the valley line around H. Both make the valley pass through H, which is not on t
 The ENC grid treats each cell as an octagon with its corners cut off. The cut corners become diagonal sides,
 through which water is exchanged with the diagonal neighbours that touch at a corner. In this way **it
 exchanges water with all 8 touching neighbours** (panel (d) of the figure in section 3). Each of the 8 sides is
-given a passage width; by default, on square cells, all 8 are equal, 0.414 times the cell width
-([ENC grid explanation](encgrid.md) §2).
+given a passage width; by default, on square cells, all 8 are equal, 0.414 times the cell width (the figure
+at the top of [Choosing the diagonal share d](diagratio.md)).
 
-The computation applies the finite volume method to this virtual octagonal cell and conserves water exactly.
-The passage widths are also adjusted to the terrain and the flow, making use of the resolution of the DEM
-([Passage-width adjustment](passage_width.md)).
+The computation applies the finite volume method to this virtual octagonal cell and conserves water exactly
+([ENC grid explanation](encgrid.md)). The passage widths are also adjusted to the terrain and the flow, making
+use of the resolution of the DEM ([Passage-width adjustment](passage_width.md)).
 
 As a result:
 

@@ -221,11 +221,11 @@
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "b2342f6c9f52ae206ee9530ced5479580b4f81f836a11de6cdc94ededa59b645",
-      "target_sha256": "39dcde83455ab273f6df0dcd7a8a1045d3e10b6adc56eebeb7028ce905a488cc",
-      "reviewer": "Claude (Claude Code session; the same 13 footnote citations of Tada 2025 and Tada 2026 removed from both files (definitions, the figure elevations, consequences of the preceding sentence, and the description of the ENC method); the remaining 3 citations (potential maximum storage, structured and unstructured grids, computational cost) checked to sit at the same places in both; no other text changed)",
+      "source_sha256": "f6daf6198f4260f27e833840b8bb9f7b062b1110ba5797a8d55468c288dc98da",
+      "target_sha256": "b4774c107454c0f491368adad969d9f4e3cb21b1856d83c53a119100711e36c6",
+      "reviewer": "Claude (Claude Code session; in section 4 the 0.414 passage-width sentence now links to the figure at the top of diagratio.md and the ENC grid explanation link moved to the finite-volume sentence, in both files, compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/coordinates.md",
