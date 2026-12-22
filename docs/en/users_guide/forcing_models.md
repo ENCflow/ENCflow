@@ -44,10 +44,12 @@ P_{out} = P - \frac{\Delta S}{\Delta t}
 ```
 
 This is the simplest form of the storage-type interception models of the
-Rutter and Gash family[^crockford00] with a canopy storage $`S_{\max}`$;
-drainage and evaporation in time are left to the evapotranspiration module
-(evapotranspiration through `fn_evap` reduces the canopy water and restores
-capacity; without it the spare capacity does not recover).
+Rutter and Gash family[^crockford00] with a canopy storage $`S_{\max}`$.
+Drip from the canopy (drainage) is not represented; rain beyond a full storage
+passes through as it is. The storage decreases only by evaporation, whose
+computation is left to the evapotranspiration module (evapotranspiration through
+`fn_evap` reduces the canopy water and restores capacity; without it the spare
+capacity does not recover).
 
 **Two interception ratios (optional).** When the ratio until full $`a_1`$
 (`ic_alpha_fill`) and the ratio after full $`a_2`$ (`ic_alpha_full`) are given,
@@ -143,23 +145,42 @@ I = \sum_{m=1}^{12}\left(\frac{\max(T_m, 0)}{5}\right)^{1.514},
 a = 6.75\times10^{-7}I^3 - 7.71\times10^{-5}I^2 + 1.792\times10^{-2}I + 0.49239
 ```
 
-The Hamon formula[^hamon61] is a temperature method using only the
-saturation vapour density (Tetens formula) and the daylight hours; the
-Thornthwaite formula[^thornthwaite48] is a climatological one whose heat
+Hamon's method[^hamon61] is a temperature method using only the
+saturation vapour density (Tetens formula) and the daylight hours. The
+implemented formula (first power of the daylight hours, coefficient 0.1651) is
+the form that a later comparison study[^lu05] uses as the Hamon method, with its
+correction coefficient set to 1 (the correction is given by `evap_kc`). The
+same family also has a form proportional to the square of the daylight hours
+(for example the NCL function refevt_hamon[^nclhamon]); the ratio of the two is
+inversely proportional to the daylight hours (the implemented formula gives
+relatively larger values in short winter days and at high latitudes). When
+comparing with Hamon values of other models or papers, check which form they
+use.
+
+The Thornthwaite formula[^thornthwaite48] is a climatological one whose heat
 index $`I`$ comes from the monthly normal temperatures, the monthly value
-being divided by 30 for a daily rate. Neither uses radiation, wind or
+being divided by 30 for a daily rate. The modified formula for the hot range
+above 26.5 °C is omitted (a simplification of our own), and a daily temperature
+is put into the monthly formula. If all the normal temperatures `temp_normal`
+are 0 °C or below, $`I = 0`$ and the run stops at start-up (use mode 3).
+Neither uses radiation, wind or
 humidity; calibrate with `evap_kc`. Modes 3 and 4 evaluate the PET of a day
 from the temperature at the start of that calendar day and keep it
-constant within the day (a daily-mean temperature series is recommended).
+constant within the day (a daily-mean temperature series is recommended). The
+monthly values of mode 2 are constant within a month and switch at the month
+boundary.
 
 **Order of withdrawal.** The PET is multiplied by `evap_kc`, converted from
 mm/day to m/s, and each step withdraws the depth $`PET\,\Delta t`$ in the
 order **canopy water (storage-type interception only) → surface water
 $`h`$ → storage $`h_{rs}`$ (ponds and dam/lake capture cells) → groundwater
 $`h_g`$**. Each withdrawal is capped by the available water and only the
-remaining demand passes to the next store. There is no dry-soil
-suppression beyond this supply limit and no sublimation from SWE. It acts
-on the state after the surface-flow and groundwater updates.
+remaining demand passes to the next store. The only reduction by dryness is
+`evap_hglim` at the groundwater stage (below), and there is no sublimation from
+SWE. The withdrawal goes in the same order under snow (a simplification of our
+own that does not look at the snow water equivalent; the Hamon PET is positive
+even at 0 °C or below, so the soil and groundwater under the snow keep drying).
+It acts on the state after the surface-flow and groundwater updates.
 
 **The surface-water stage.** Surface water evaporates over the area of its
 water surface (the depth $`w = \min(h,\ PET\,\Delta t)`$ is subtracted). The
@@ -303,11 +324,21 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 
 ## 6. Verification cases
 
+- [test/prmap](../../../test/prmap/en/README.md): the time handling of precipitation (the unit and interval of distribution files, the staircase of series updates, save → restart) and the runoff rate, checked by the depth in a flat closed domain equalling the accumulated rain. It also checks that distributed rain is placed only on land cells and the checks of distribution values.
+- [test/chichibu_icmap](../../../test/chichibu_icmap/en/README.md): regression of distributing a fixed-interception-ratio file to the bands on real terrain, and the water balance of the total rain after interception.
 - [test/icevap](../../../test/icevap/en/README.md): equivalence of minimal input and explicitly specified defaults for fixed-rate interception, initial loss and constant evapotranspiration.
 - [test/sfzone](../../../test/sfzone/en/README.md): the effective rainfall through the two interception ratios of the initial loss (Kimura's f1 and R_sa, and a fixed interception ratio after the initial loss) agrees with the closed form $`(1 - a_1)\min(R, R_f) + (1 - a_2)\max(R - R_f, 0)`$; maps are bit-identical to the same uniform values; save → restart.
 - [test/evapdry](../../../test/evapdry/en/README.md): reduction by the dryness of the soil. In a flat closed domain, the subsurface storage after rain matches the analytical solution of $`dh_g/dt = -E\min(1, h_g/h_{lim})`$ to rounding.
+- [test/gwwidth](../../../test/gwwidth/en/README.md), [test/gwsect](../../../test/gwsect/en/README.md): the increase of evapotranspiration on cells with a river width or a section shape σ (the surface-water stage of §3) equals PET × area × time.
+- [test/wqsalt](../../../test/wqsalt/en/README.md): the time-series input of the potential evapotranspiration (mode 5) repeated by the cyclic forcing; the cumulative evaporation matches the integral at the end of each cycle.
+- [test/bmi_vars](../../../test/bmi_vars/en/README.md): at or below the snow threshold, all precipitation becomes snow and the snow water equivalent grows by PΔt per step (the all-snow side of §4).
+- [test/glacier](../../../test/glacier/en/README.md): the cirque-formation configurations use the temperature lapse rate together with the precipitation elevation gradient (a check that it runs, not a check of the values of the formulas of §2).
 - [test/frost](../../../test/frost/en/README.md): comparison with analytical values for the freezing index and infiltration suppression under constant air temperature.
 - [test/chichibu](../../../test/chichibu/en/README.md): regression case of uniform rainfall on a real-terrain catchment.
+
+There is no test yet that compares the Hamon and Thornthwaite formulas (§3), the values
+of the elevation corrections of temperature and precipitation (§2), or the degree-day
+melt (§4) and the linear rain/snow mixture directly with analytical values.
 
 ## 7. Changes that altered results (for comparing with earlier versions)
 
@@ -320,6 +351,10 @@ undone by settings. The development record (developer.md) is in Japanese.
 |---|---|---|---|---|
 | 2026-12-22 | With `f_temp_lapse = 1` or `f_prec_lapse = 1`, the reference elevations `temp_zref` and `prec_zref` are required, and a run without them stops at start-up ([meteorological forcing field in the chapter](forcing.md#meteorological-forcing-field-list_meteo)) | Runs that omitted a reference elevation stop. Before, the default was the lowest elevation of the cells of the computational domain (sea included), and a restart of a run whose terrain changes took the lowest elevation at the restart time | Give the omitted reference elevation the lowest initial elevation of the cells of the computational domain (m) | §197.2 |
 | 2026-12-22 | With `prtype` = 1, 2, a restart from a state saved between updates gives the precipitation from the restart to the next update at the value of the time of the last update ([output and monitoring in the chapter](forcing.md#output-and-monitoring)) | The rain from the restart to the next update in runs with time-varying `prtype` = 1, 2 restarted between the `dt_prupdate` updates. Before, the value at the restart time was given, which did not agree with the uninterrupted run | | §197.2 |
+| 2026-12-22 | NaN on land cells of distribution files is set to 0 (also for `prtype` = 3), and negative values stop the run. Each frame of `prtype` = 3 is read at the time it is used, only over the rank's own part, and bil is read with the type of its header .hdr when there is one ([precipitation in the chapter](forcing.md#precipitation-list_precip)) | Runs with distributions that have NaN or negative values on land cells (before, NaN of `prtype` = 3 turned the water of the domain into NaN and negative values became negative rain; now negative values stop the run), and `prtype` = 3 series of bil whose .hdr gives a type other than 4-byte reals (before, they were read as 4-byte reals without looking at the .hdr) | | §197.2 |
+| 2026-12-22 | The rain of `prtype` = 3 is placed only on land cells, as for `prtype` = 1, 2 ([precipitation in the chapter](forcing.md#precipitation-list_precip)) | In `prtype` = 3 runs, the output Pr on sea and outside cells (before, the values of the file, including missing values filling the sea and NaN) and the rainfall accumulation of dissolution that reads the rain on sea cells. The water of land cells does not change | | §197.2 |
+| 2026-12-22 | Wrong inputs stop at start-up: skipped indices, negative or forgotten values and backward times in the precipitation series `prval`, a negative `runoff_rate`, NaN in the interception distributions, air temperatures below absolute zero, and a restart without snow while `snow.dat` remains ([precipitation](forcing.md#precipitation-list_precip), [interception](forcing.md#rainfall-interception-list_intercept) and [output and monitoring](forcing.md#output-and-monitoring) in the chapter) | Runs with such inputs stop. Before, the interpolation of the series broke, a negative `runoff_rate` was rounded to 0 and the rain vanished, NaN in the interception distributions slipped through the range check, missing values of air temperature were used as temperatures and changed evapotranspiration and snow, and the saved snow water equivalent was dropped | | §197.2 |
+| 2026-11-04 | On cells with a river width (`fn_width`) or a section shape σ, the water taken at the surface-water stage is converted by volume to a depth of the cell before being passed on (the evapotranspiration of the land part and the banks is drawn from the storage and groundwater; [§3](#3-potential-evapotranspiration-hamon-and-thornthwaite)) | Runs combining evapotranspiration with river widths or section shapes. Before, while the channel held water, the land part and the banks did not evaporate and evapotranspiration was too small (by 6.9, 7.3 and 6.3 % in the configurations of test/gwwidth and gwsect; the total water was conserved) | | §27.1 |
 | 2026-10-29 | The runoff rate `runoff_rate` scales both the precipitation intensity passed to the water budget and the output Pr, whatever the `prtype`, and the output Pr is the precipitation entering the water budget in mm/h ([precipitation in the chapter](forcing.md#precipitation-list_precip)) | Runs with `runoff_rate` other than 1, and runs with `prtype` = 3 that output the precipitation intensity (`f_out_pre = 1`). Before, with `prtype` = 1, 2 it scaled only the output Pr and did not affect the water budget, and with `prtype` = 3 it scaled only the water budget and the output Pr stayed at the values of the file (not in mm/h unless `dt_mapunit` was 60 min) |  | §88.5 |
 | 2026-10-27 | The times of distributed files are corrected: the value of `dt_mapunit` is read in minutes (before, in seconds), `dt_mapunit_c` takes effect, and `dt_maplist_c` sets the frame interval and the accumulation time. The frames of `prtype` = 3 switch at the steps of the `dt_maplist` boundaries ([precipitation in the chapter](forcing.md#precipitation-list_precip)) | Runs that give `dt_mapunit`, `dt_mapunit_c` or `dt_maplist_c` (`prtype` = 2, 3), and runs with `prtype` = 3 in which the number of steps of `dt_maplist` is not a multiple of that of `dt_prupdate` (default 1 min). Before, `dt_mapunit = 60` gave 60 times the rain, `dt_maplist_c` gave 1/60 of the rain, and `dt_mapunit_c` had no effect. The frames switched only at the common multiples of the two (with dt = 7 s and `dt_maplist` = 60 min, the hourly switch came about every 9 hours) |  | §88.2, §88.4 |
 
@@ -327,9 +362,11 @@ The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 
-[^crockford00]: Crockford, R. H. and Richardson, D. P. (2000): Partitioning of rainfall into throughfall, stemflow and interception: effect of forest type, ground cover and climate. *Hydrol. Process.*, 14, 2903–2920.
+[^crockford00]: Crockford, R. H. and Richardson, D. P. (2000): Partitioning of rainfall into throughfall, stemflow and interception: effect of forest type, ground cover and climate. *Hydrol. Process.*, 14, 2903–2920. (The ranges quoted in the text were taken down during development; the text has not been checked.)
 [^rossman15]: Rossman, L. A. (2015): Storm Water Management Model User's Manual Version 5.1. US EPA, EPA/600/R-14/413b. (customary depression storage)
-[^hamon61]: Hamon, W. R. (1961): Estimating potential evapotranspiration. *J. Hydraul. Div. ASCE*, 87(HY3), 107–120.
+[^hamon61]: Hamon, W. R. (1961): Estimating potential evapotranspiration. *J. Hydraul. Div. ASCE*, 87(HY3), 107–120. (The text has not been checked.)
+[^lu05]: Lu, J., Sun, G., McNulty, S. G. and Amatya, D. M. (2005): A comparison of six potential evapotranspiration methods for regional use in the southeastern United States. *J. Am. Water Resour. Assoc.*, 41(3), 621–633. (The bibliography is from web search results; the form of the formula has not been checked against the text.)
+[^nclhamon]: NCAR Command Language: refevt_hamon (description of the function for Hamon's potential evapotranspiration). https://www.ncl.ucar.edu/Document/Functions/Crop/refevt_hamon.shtml
 [^thornthwaite48]: Thornthwaite, C. W. (1948): An approach toward a rational classification of climate. *Geogr. Rev.*, 38, 55–94.
 [^allen98]: Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998): Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements. *FAO Irrigation and Drainage Paper*, 56.
 [^hock03]: Hock, R. (2003): Temperature index melt modelling in mountain areas. *J. Hydrol.*, 282, 104–115.

@@ -5,15 +5,16 @@
 ! Meteorological forcing settings sample (&list_meteo; developer.md Sec. 29)
 !   Enabled by fn_meteo = "this file" or "-" in the main parameters.
 !   The common input for features that use air temperature (Hamon /
-!   Thornthwaite evapotranspiration, temperature correction of water
-!   quality, etc.). The calendar origin of the time series is date0_c of
-!   &list_sysparam.
+!   Thornthwaite evapotranspiration, snow and snowmelt, glaciers, frozen
+!   ground, lava cooling). Series times are days elapsed from t=0; the
+!   calendar (date0_c of &list_sysparam) is not used.
 !======================================================================
 &list_meteo
   ! ---- Air temperature input (exactly one of these) ----
-  !   A series of daily mean temperatures is recommended (evaluated at
-  !   calendar-day granularity. Sparse points are linearly interpolated,
-  !   end values held)
+  !   A series of daily mean temperatures is recommended (evapotranspiration
+  !   evaluates it at the start of each day, snow and the others every step.
+  !   Sparse points are linearly interpolated, end values held. tempval
+  !   takes up to 4000 points)
   !temp0 = 15.0                 ! uniform constant (degC)
   tempval(:,1) = 0.0, 15.0     ! uniform time series (days elapsed from t=0, degC)
   tempval(:,2) = 1.0, 12.0

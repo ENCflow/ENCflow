@@ -38,9 +38,9 @@ P_{out} = P - \frac{\Delta S}{\Delta t}
 ```
 
 樹冠貯留 $`S_{\max}`$ で遮断を表す Rutter・Gash 系の貯留型モデル[^crockford00]の
-最簡形で、排水と蒸発の時間発展は蒸発散モジュールに委ねます(`fn_evap` の
-蒸発散で樹冠保水が減ると再び遮断できるようになり、蒸発散を使わなければ
-空き容量は回復しません)。
+最簡形です。樹冠からの滴下(排水)は表さず、満杯を超えた雨はそのまま通します。貯留が
+減るのは蒸発だけで、その計算は蒸発散モジュールに委ねます(`fn_evap` の蒸発散で樹冠保水が
+減ると再び遮断できるようになり、蒸発散を使わなければ空き容量は回復しません)。
 
 **2 段の遮断率(任意)。** 満杯までの遮断率 $`a_1`$(`ic_alpha_fill`)と満杯後の遮断率
 $`a_2`$(`ic_alpha_full`)を与えると、満杯まで雨の $`a_1`$ を蓄え、満杯の後は雨の
@@ -122,19 +122,28 @@ I = \sum_{m=1}^{12}\left(\frac{\max(T_m, 0)}{5}\right)^{1.514},
 a = 6.75\times10^{-7}I^3 - 7.71\times10^{-5}I^2 + 1.792\times10^{-2}I + 0.49239
 ```
 
-Hamon 式[^hamon61]は飽和水蒸気密度(Tetens 式)と可照時間だけで推算する
-気温法、Thornthwaite 式[^thornthwaite48]は月平均気温の平年値から熱指数
+Hamon の方法[^hamon61]は飽和水蒸気密度(Tetens 式)と可照時間だけで推算する
+気温法です。実装の式(可照時間の 1 乗、係数 0.1651)は、後の比較研究[^lu05]が Hamon 法として使う形で、
+そこでの補正係数を 1 としたものです(補正は `evap_kc` で与えます)。同じ系統の式には、可照時間の 2 乗に
+比例させる形(たとえば NCL の関数 refevt_hamon[^nclhamon])もあり、両者の比は可照時間に反比例します
+(日の短い冬や高緯度ほど、実装の式が相対的に大きく出ます)。ほかのモデルや文献の Hamon の値と比べるときは、
+どの形かを確かめてください。
+
+Thornthwaite 式[^thornthwaite48]は月平均気温の平年値から熱指数
 $`I`$ を作る気候学的な式で、月の値を 30 で割って日割りにしています。
+26.5 ℃ を超える高温域の修正式は省いており(独自の簡略化)、月の式に日の気温を入れています。
+平年値 `temp_normal` がすべて 0 ℃ 以下だと $`I = 0`$ になるので、起動時に止まります(モード 3 を使います)。
 どちらも放射・風・湿度を使わない簡便法で、`evap_kc` で校正します。
 モード 3・4 は暦日の先頭時刻の気温でその日の PET を評価し、日内は一定です
-(日平均気温の系列を推奨)。
+(日平均気温の系列を推奨)。モード 2 の月別値は月の中で一定で、月の境で切り替わります。
 
 **適用順。** PET に `evap_kc` を掛け、mm/day を内部の m/s に換算して、各
 ステップで $`PET\,\Delta t`$ に相当する水深を **樹冠保水(貯留型遮断のみ)→
 地表水 $`h`$ → 貯留 $`h_{rs}`$(ため池・ダム／湖沼捕捉帯)→ 地下水 $`h_g`$** の
 順に差し引きます。各段で存在する水量を上限とし、残った要求だけを次へ
-渡します。供給制限以外の乾燥抑制や、SWE からの昇華は扱いません。地表流と
-地下水計算の後の状態に作用します。
+渡します。乾燥の抑制は地下水の段の `evap_hglim`(下記)だけで、SWE からの昇華は扱いません。
+積雪の下でも同じ順に引きます(積雪水量を見ない独自の簡略化。Hamon の PET は 0 ℃ 以下でも正なので、雪の下の土と
+地下水も乾いていきます)。地表流と地下水計算の後の状態に作用します。
 
 **地表水の段。** 地表水は水面の面積の分だけ蒸発します(水深から
 $`w = \min(h,\ PET\,\Delta t)`$ を引く)。次の段へ渡す要求は、実際に減った体積
@@ -251,11 +260,20 @@ $`T \le`$ `snow_t_snow` は全雪、$`T \ge`$ `snow_t_rain` は全雨で、そ�
 
 ## 6. 検証ケース
 
+- [test/prmap](../../test/prmap/README.md): 降水の時間の扱い(分布ファイルの単位と間隔、系列の更新の階段、保存 → 再開)と流出率を、平らな閉領域の水深が雨の積算に等しいことで検定。分布の雨を陸のセルだけに置くこと、分布の値の検査も確かめる。
+- [test/chichibu_icmap](../../test/chichibu_icmap/README.md): 固定遮断率の分布ファイルを実地形で帯に配る回帰と、遮断の後の雨の総量の水収支。
 - [test/icevap](../../test/icevap/): 固定遮断率・初期損失・一定蒸発散について、最小入力と既定値を明示した入力の同値を検定。
 - [test/sfzone](../../test/sfzone/): 初期損失の 2 段の遮断率(木村の f1・R_sa と、初期損失の後の固定遮断率)を通した有効雨量が閉じた形 $`(1 - a_1)\min(R, R_f) + (1 - a_2)\max(R - R_f, 0)`$ に一致、分布ファイルと一様指定のビット一致、保存 → 再開。
 - [test/evapdry](../../test/evapdry/): 土の乾き具合による抑制。平らな閉領域で、雨の後の地下の貯留が $`dh_g/dt = -E\min(1, h_g/h_{lim})`$ の解析解に丸めの範囲で一致。
+- [test/gwwidth](../../test/gwwidth/README.md)・[test/gwsect](../../test/gwsect/README.md): 河道幅・断面形 σ のセルの蒸発散(§3 の地表水の段)の増分が PET × 面積 × 時間 に一致。
+- [test/wqsalt](../../test/wqsalt/): 可能蒸発散の時系列入力(モード 5)を周期強制で繰り返し、累積蒸発量が周期の終わりに積分と一致。
+- [test/bmi_vars](../../test/bmi_vars/README.md): 気温が雪の閾値以下で、降水がすべて雪になり積雪水量が 1 ステップに PΔt ずつ増えること(§4 の全雪の側)。
+- [test/glacier](../../test/glacier/README.md): 気温減率と降水の標高勾配を併せて使うカール形成の構成(動くことの確認で、§2 の式の値の検定ではない)。
 - [test/frost](../../test/frost/): 一定気温による凍結指数の増加と浸透抑制を解析値と比較。
 - [test/chichibu](../../test/chichibu/): 実地形流域への一様降雨の回帰ケース。
+
+Hamon・Thornthwaite の式(§3)、気温と降水の標高補正の値(§2)、度日法の融雪量(§4)と雨雪の線形混合を、解析値と
+直接比べる検定はまだありません。
 
 ## 7. 結果が変わった変更(以前の版と比べるとき)
 
@@ -267,6 +285,10 @@ $`T \le`$ `snow_t_snow` は全雪、$`T \ge`$ `snow_t_rain` は全雨で、そ�
 |---|---|---|---|---|
 | 2026-12-22 | `f_temp_lapse = 1`・`f_prec_lapse = 1` のとき、基準標高 `temp_zref`・`prec_zref` を必須にし、省くと起動時に止める([章の気象強制場](forcing.md#気象強制場list_meteo)) | 基準標高を省いていた計算は止まる。それまでは計算領域のセル(海を含む)の最低標高を既定にしており、地形の変わる計算を再開すると再開の時刻の最低標高に変わった | 省いていた基準標高に、計算領域のセルの初期の最低標高(m)を与える | §197.2 |
 | 2026-12-22 | `prtype` = 1・2 で、更新の間に保存した状態から再開したとき、再開から次の更新までの降水を最後の更新の時刻の値にする([章の出力・確認](forcing.md#出力確認)) | 降水が時間で変わる `prtype` = 1・2 を `dt_prupdate` の更新の間の時刻で再開した計算の、再開から次の更新までの雨。それまでは再開の時刻の値を与え、中断なしの計算と合わなかった | | §197.2 |
+| 2026-12-22 | 分布ファイルの陸のセルの NaN を 0 にし(`prtype` = 3 も)、負の値で止める。`prtype` = 3 の各フレームを使う時刻に担当する範囲だけ読み、bil はヘッダ .hdr があればその型で読む([章の降水](forcing.md#降水list_precip)) | 陸のセルに NaN か負の値のある分布の計算(それまでは `prtype` = 3 の NaN が領域の水量を NaN にし、負の値は負の雨になった。今は負の値で止まる)と、.hdr が 4 バイトの実数以外の型を示す bil の `prtype` = 3 の列(それまでは .hdr を見ずに 4 バイトの実数として読んだ) | | §197.2 |
+| 2026-12-22 | `prtype` = 3 の雨を、`prtype` = 1・2 と同じく陸のセルにだけ置く([章の降水](forcing.md#降水list_precip)) | `prtype` = 3 の計算の、海と領域外のセルの出力 Pr(それまではファイルの値。海を埋めた欠損値や NaN も出た)と、海のセルの雨を読む溶食の降雨の積算。陸のセルの水は変わらない | | §197.2 |
+| 2026-12-22 | 誤った入力を起動時に止める: 降水の系列 `prval` の歯抜け・負の値や書き忘れ・時刻の逆行、負の `runoff_rate`、遮断の分布の NaN、絶対零度より低い気温、`snow.dat` を残したまま積雪を外した再開([章の降水](forcing.md#降水list_precip)・[降雨遮断](forcing.md#降雨遮断list_intercept)・[出力・確認](forcing.md#出力確認)) | 該当する入力の計算は止まる。それまでは系列の補間が壊れ、負の `runoff_rate` は 0 に丸められて雨が消え、遮断の分布の NaN は範囲の判定をすり抜け、気温の欠損値は気温として蒸発散と積雪を変え、保存した積雪水量は捨てられた | | §197.2 |
+| 2026-11-04 | 河道幅(`fn_width`)・断面形 σ のセルで、地表水の段で引いた水を体積でセルの水深に直して次の段へ渡す(陸の部分と河岸の蒸発散を貯留・地下水から引く。[§3](#3-可能蒸発散hamonthornthwaite)) | 蒸発散と河道幅・断面形を併せた計算。それまでは河道に水がある間、陸の部分と河岸が蒸発せず、蒸発散が少なかった(test/gwwidth・gwsect の構成で 6.9・7.3・6.3 % 少ない。水の総量は保たれていた) | | §27.1 |
 | 2026-10-29 | 流出率 `runoff_rate` を、どの `prtype` でも水収支へ渡す降水強度と出力 Pr の両方に掛け、出力 Pr を水収支に入る降水の mm/h にする([章の降水](forcing.md#降水list_precip)) | `runoff_rate` に 1 以外を与えた計算と、`prtype` = 3 で降水強度の分布(`f_out_pre = 1`)を出す計算。それまでは `prtype` = 1・2 では出力 Pr だけに掛かって水収支には効かず、`prtype` = 3 では水収支だけに掛かって出力 Pr はファイルの値のままだった(`dt_mapunit` が 60 分でなければ mm/h でもなかった) |  | §88.5 |
 | 2026-10-27 | 分布ファイルの時間の指定を直す: `dt_mapunit` の数値を分として読み(それまでは秒)、`dt_mapunit_c` を効かせ、`dt_maplist_c` をフレームの間隔と積算の時間に効かせる。`prtype` = 3 のフレームを、`dt_maplist` の境界のステップで切り替える([章の降水](forcing.md#降水list_precip)) | `dt_mapunit`・`dt_mapunit_c`・`dt_maplist_c` を与えた計算(`prtype` = 2・3)と、`prtype` = 3 で `dt_maplist` のステップ数が `dt_prupdate`(既定 1 分)のステップ数で割り切れない計算。それまでは `dt_mapunit = 60` で雨が 60 倍、`dt_maplist_c` を与えると雨が 60 分の 1 になり、`dt_mapunit_c` は効かなかった。フレームは両者の公倍数のステップでしか切り替わらなかった(dt = 7 s・`dt_maplist` = 60 分で、毎時のはずの切替が約 9 時間ごと) |  | §88.2・§88.4 |
 
@@ -274,9 +296,11 @@ $`T \le`$ `snow_t_snow` は全雪、$`T \ge`$ `snow_t_rain` は全雨で、そ�
 
 ## 参考文献
 
-[^crockford00]: Crockford, R. H. and Richardson, D. P. (2000): Partitioning of rainfall into throughfall, stemflow and interception: effect of forest type, ground cover and climate. *Hydrol. Process.*, 14, 2903–2920.
+[^crockford00]: Crockford, R. H. and Richardson, D. P. (2000): Partitioning of rainfall into throughfall, stemflow and interception: effect of forest type, ground cover and climate. *Hydrol. Process.*, 14, 2903–2920.(本文の範囲の数値は開発時の採録による。本文は未照合)
 [^rossman15]: Rossman, L. A. (2015): Storm Water Management Model User's Manual Version 5.1. US EPA, EPA/600/R-14/413b.(窪地貯留の慣用値)
-[^hamon61]: Hamon, W. R. (1961): Estimating potential evapotranspiration. *J. Hydraul. Div. ASCE*, 87(HY3), 107–120.
+[^hamon61]: Hamon, W. R. (1961): Estimating potential evapotranspiration. *J. Hydraul. Div. ASCE*, 87(HY3), 107–120.(本文は未照合)
+[^lu05]: Lu, J., Sun, G., McNulty, S. G. and Amatya, D. M. (2005): A comparison of six potential evapotranspiration methods for regional use in the southeastern United States. *J. Am. Water Resour. Assoc.*, 41(3), 621–633.(書誌はウェブ検索の結果による。式の形は本文と未照合)
+[^nclhamon]: NCAR Command Language: refevt_hamon(Hamon の可能蒸発散の関数の説明)。https://www.ncl.ucar.edu/Document/Functions/Crop/refevt_hamon.shtml
 [^thornthwaite48]: Thornthwaite, C. W. (1948): An approach toward a rational classification of climate. *Geogr. Rev.*, 38, 55–94.
 [^allen98]: Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998): Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements. *FAO Irrigation and Drainage Paper*, 56.
 [^hock03]: Hock, R. (2003): Temperature index melt modelling in mountain areas. *J. Hydrol.*, 282, 104–115.

@@ -311,18 +311,18 @@
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "1726e7706f6750a206b3c162f6f60df84349da014948ffc81d6ce0ef0622228d",
-      "target_sha256": "f635f68a0a6544833157824835720bba01cab346237b59ff091f293ef1f1c17d",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese source and the English mirror line by line, with formulas, code spans, links and numbers checked by script)",
+      "source_sha256": "20afe915ae9102d4bd1041a142164fa79b8cc4282f02b4f54d4b80e91d26dc69",
+      "target_sha256": "3eaf577f22108ad25884d0d979b21f8fba9082cb151015150d561212dc85e8f8",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror of the forcing brush-up B)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "1212435cbbee7efe02deabcbbd092166abdc5b288152fb14a4c4ddc9b75d3965",
-      "target_sha256": "c24cd12551801247863370073fc268e77039f8764dc6d39dcd1105a899072f94",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese source and the English mirror line by line, with formulas, code spans, links and numbers checked by script)",
+      "source_sha256": "a0fc94deeefed5475e5fa36a3faccf9dccf8c5a1ced30c15739bb5ea9a552647",
+      "target_sha256": "82ccf1320dd048dca116e81eb29ad97bf95c34380a100fb6ccb0d668f804c69a",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror of the forcing brush-up B)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
@@ -410,11 +410,11 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "2887888d6b82b9f28d31582bab820f5a412e2c349ee4da32d0aac3a750baaea9",
-      "target_sha256": "8d15560494393bd75f01bcf1de55c2f6c1ff38ae4a9a7e6e664ca36f89924511",
-      "reviewer": "Claude (Claude Code session; channel guide mismatches with the code fixed in both languages: width-cell Q/m/n, sigma-cell H and volume, sigma calibration direction, sigma as wetted-width fraction, high-flow width excess, width >= 2x cell size, open edge-boundary q_b, f_opening_dynamic default 3, breach table, sluice gate, crest lower bound, advection stop, sigma infiltration condition, bendloss scope, bank0 = 0 note; the changed lines compared between Japanese and English)",
+      "source_sha256": "23157ee2a218df6c6e433b6853a3ffcf9bfaf5b2e65cceefbd2d5b993f61a5e4",
+      "target_sha256": "a0cbf415066c6bf81efb3036f5f89a0143a83c9612021d3745fb18e6a704d165",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror of the forcing brush-up B)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/lavaflow.md",
@@ -617,11 +617,11 @@
     {
       "source": "docs/users_guide/time.md",
       "target": "docs/en/users_guide/time.md",
-      "source_sha256": "14474f35f69de38f0adf955fd66646f1ae04976153096f9b1c7ceebae8bcd31d",
-      "target_sha256": "00b79d13df3bab11d4864a7beeac48a8d3eff4d4701f25e6bc4c5834e526c790",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's table of contents plus the line for the branch's section on changes that altered results, in both files; the branch's other edits as reviewed; pagetoc and anchors checks pass)",
+      "source_sha256": "0b5dd8f6ec8ab220e3332d584dd8814f576d9cb96509f5fbb4afa39b7cf5a83d",
+      "target_sha256": "d032d1cc8bd383ca957be1d7cbb74d4bad7442c9de77f0b9e39fa1fa34224a72",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror of the forcing brush-up B)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/timestep_policy.md",
@@ -824,11 +824,11 @@
     {
       "source": "examples/List_samples/list_intercept.txt",
       "target": "examples/List_samples/en/list_intercept.txt",
-      "source_sha256": "d69ca40b0a9c122518e85602c46c7ab1f845f678df2c3c46e4cbfecb80373b20",
-      "target_sha256": "7fab8527b9103e2378496ae8f19d95fba8a141f8edb0ac33623a2d8fd537ea55",
-      "reviewer": "Claude (Claude Code session; two interception ratios of the initial loss and the separation of effective rainfall for the storage function method (§106.8): Japanese and English edited together and the changed passages compared, no model execution)",
+      "source_sha256": "8498ee76a5e0752a30a6c9650f1f07b12b759bf3d80de80e09d33eff383ae247",
+      "target_sha256": "604d942837c71b4be191cf2e3d7b25301965ee3c32a14e0c3bc9b4d8fda23a3d",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror of the forcing brush-up B)",
       "method": "assistant",
-      "reviewed_on": "2026-11-11"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "examples/List_samples/list_lavaflow.txt",
@@ -842,9 +842,9 @@
     {
       "source": "examples/List_samples/list_meteo.txt",
       "target": "examples/List_samples/en/list_meteo.txt",
-      "source_sha256": "05032b85a61a4f978d905daf9f4fdddd63a6507383b12ef06c0045a8d11654a0",
-      "target_sha256": "44a47aa1ffbb09b4591d0dba152d175de2d0a61a4308a5f1ae6745f732132da1",
-      "reviewer": "Claude (Claude Code session; compared the changed comment lines of both files; values, identifiers and the active state of each line match)",
+      "source_sha256": "7d48cf2b079693efa3b67458da1e6432b68d66cca65f916acdfe960b5fb478be",
+      "target_sha256": "2e9b0155a222983165bc6960bae085868f5d6f054361e7a43a2624f7af17ea79",
+      "reviewer": "Claude (Claude Code session; compared the Japanese source and the English mirror of the forcing brush-up B)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },

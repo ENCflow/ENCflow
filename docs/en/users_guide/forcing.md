@@ -93,11 +93,11 @@ Select how rainfall is given with `prtype`. When `fn_precip` reads a settings fi
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| prval | - | Time-series pairs `(time (min), value)`. The value is rainfall intensity (mm/h) for prtype=1 and a multiplier for prtype=2. After the last time, the last value persists |
-| dt_prupdate | 1 | Rainfall update interval (min) (prtype=1, 2; not used with prtype=3) |
+| prval | - | Time-series pairs `(time (min), value)` (up to 999 points). The value is rainfall intensity (mm/h) for prtype=1 and a multiplier for prtype=2. Linearly interpolated between points; before the first time the first value applies and after the last time the last value persists ("How the series is read" below) |
+| dt_prupdate | 1 | Rainfall update interval (min) (prtype=1, 2). The series is evaluated at this interval and the value is held until the next update. Rounded to a whole number of time steps dt. Not used with prtype=3 |
 | fn_prmap | "" | Precipitation distribution file (prtype=2) |
-| fn_maplist | "" | List of distribution file names (one file per line; prtype=3). **Paths inside the list are also relative to dir_data** (not relative to the list file) |
-| dt_maplist(_c) | 60 | Time interval of the distribution files (min) (prtype=3). `_c` takes a string with a unit (below) |
+| fn_maplist | "" | List of distribution file names (one file per line; prtype=3). **Paths inside the list are also relative to dir_data** (not relative to the list file). The file format follows f_input_mode (text, bil, GeoTIFF) |
+| dt_maplist(_c) | 60 | Time interval of the distribution files (min) (prtype=3). Rounded to a whole number of time steps dt. `_c` takes a string with a unit (below) |
 | dt_mapunit(_c) | 0 | Specifies over how many minutes the values in the distribution files are accumulated rainfall (mm) (prtype=2, 3). With 0 (default), prtype=2 assumes one day (= mm/day) and prtype=3 assumes the file interval (accumulated mm between dt_maplist frames; with a 1-hour interval this equals mm/h). `_c` takes a string with a unit (below) |
 | runoff_rate | 1.0 | Runoff coefficient. A factor on the given precipitation that scales both the precipitation passed to the water budget and the output Pr (the same in every prtype; below). Use 1.0 with groundwater computation or interception |
 
@@ -110,6 +110,31 @@ unit is taken as minutes** (not seconds, as it is for the `_c` parameters of
 value is shown on the screen, for example
 `precip: dt_mapunit = 1440.00000 min (default)`, so a mix-up of units can be
 checked there.
+
+**How the series is read (prtype = 1, 2)**: `prval` is linearly interpolated
+between points; before the first time the first value applies and after the last
+time the last value. The value is evaluated at the time of each update step (every
+`dt_prupdate`) and held until the next update, so rain that changes in time is given
+as a staircase with the update interval (shorten `dt_prupdate` for short peaked
+storms). Write the times in increasing order from `prval(:,1)` without skipping
+indices; to switch a value in a step, repeat the same time (for example
+`prval(:,3) = 1440, 15` followed by `prval(:,4) = 1440, 0`). Times that go backward,
+negative values, forgotten values and skipped indices stop the run at start-up with
+the reason. With [cyclic forcing](time.md#cyclic-forcing-for-long-term-runs)
+`t_cycle_c`, the series is folded by the period and repeated.
+
+**Series of distribution files (prtype = 3)**: frames are counted from the start of
+the time axis (step 0, time t0), and the frame that contains the end time of the step
+is used. So only the first frame is one step short, and each later frame starts one
+step early (with dt = 600 s and hourly frames, the first hour gets 1/6 less rain and
+later frames start 10 minutes early). When `dt_maplist` is not divisible by the time
+step, the frames switch at the rounded number of steps (with dt = 7 s and hourly
+frames, every 514 steps = 3598 s) and the frame times drift. After the list ends the
+rain is 0 (unlike `prval`, the last value is not continued; the end is shown once).
+Frames are not repeated by cyclic forcing either. Blank lines at the end of the list
+are not counted; a blank line in the middle and a listed file that does not exist stop
+the run at start-up. Each frame is read at the time it is used, only over the rank's
+own part.
 
 ```
 &list_precip                ! example: map of 1-hour rainfall (mm) x multiplier
@@ -129,12 +154,14 @@ losses before the water reaches the ground all at once, so combined with
 models of infiltration, groundwater, interception and the like it counts the
 losses twice. For the coupled chain shown here, keep the default `1.0`. A value
 other than 1 is shown on the screen, for example
-`precip: runoff_rate = .50000 (applied to the rainfall and Pr)`. Differences
+`precip: runoff_rate = .50000 (applied to the rainfall and Pr)`. A negative value
+stops the run at start-up, and a value above 1 is used but warned about. It acts
+before the rain/snow split, so with snow it also scales the snow. Differences
 from earlier versions are in the table of §7 of the [supplement](forcing_models.md)
 (developer.md §88.5).
 
 ```
-&list_precip                ! example: uniform 15 mm/h from minute 10 for 24 hours
+&list_precip                ! example: uniform 15 mm/h (a trapezoid rising over 0-10 min and ending over 1440-1450 min)
   prtype = 1
   prval(:,1) =    0,  0
   prval(:,2) =   10, 15
@@ -143,10 +170,25 @@ from earlier versions are in the table of §7 of the [supplement](forcing_models
 /
 ```
 
-Worked examples of the format for all four types are in
+Worked examples of the format for the three types are in
 [examples/List_samples/list_precip.txt](../../../examples/List_samples/en/list_precip.txt).
 The rainfall intensity distribution can be output as `Pr0001` with
 `f_out_pre = 1` (in mm/h for every prtype).
+
+**Values in distribution files (prtype = 2, 3)**: the values on sea and outside
+cells are not used, so missing values can be placed only there. NaN on land cells
+is treated as 0 and the number of such cells is shown. Negative values on land cells
+(such as a map that left the missing value -9999 on land) stop the run (for
+prtype = 3 at the time the frame is read).
+
+**Cells that receive rain**: rain falls only on land cells (inside the domain and
+outside the sea mask). On cells with a building porosity (`fn_gv`) the volume that
+fell on the whole cell is added to the water between the buildings, and on cells with
+a river width (`fn_width`) to the water of the channel. In a run that gives the
+precipitation intensity through BMI `set_value` (without `&list_precip`;
+[BMI](../../../bmi/README.en.md)), the runoff rate and the elevation correction of
+precipitation are not applied to that value; from interception and the rain/snow
+split on it is treated the same.
 
 **Rainfall type guides** (rainfall is given data; as a starting point.
 Values vary by about a factor of 2 with region and return period)
@@ -160,7 +202,7 @@ Values vary by about a factor of 2 with region and return period)
 | Inundation mapping (maximum assumed scale) | 100+ (peak) | several hours | 300-1000 | prtype=1 hyetograph |
 | Snowmelt runoff | 0 (no rain) to 10 | daily | - | air temperature 5-10 degC via fn_meteo + fn_snow |
 
-**Outputs for this section**: the rainfall intensity field `Pr0001...` (`f_out_pre=1`; mm/h; the liquid precipitation reaching the ground, that is, the given precipitation × runoff rate after the elevation correction, interception and the rain/snow split). The total entering the domain is Σ(Pr × dt / 1000 × A), to be compared with the increase of S in the log ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: the rainfall intensity field `Pr0001...` (`f_out_pre=1`; mm/h; the liquid precipitation reaching the ground, that is, the given precipitation × runoff rate after the elevation correction, interception and the rain/snow split). The total entering the domain is the sum over land cells of Pr (mm/h) converted to m/s and multiplied by time and area, Σ Pr / (3.6 × 10⁶) × Δt × A (Δt in seconds, A the cell area in m²), to be compared with the increase of S in the log ([Output and monitoring](#output-and-monitoring)).
 
 ## Rainfall interception (&list_intercept)
 
@@ -177,15 +219,20 @@ Model-specific settings go in dedicated groups within the same file.
 **Fixed interception ratio (f_icmodel = 1, &list_intercept_fixed)** -
 removes a constant fraction alpha as a loss and passes the remainder to
 the rain/snow partition (no canopy storage). Use `ic_alpha` (uniform
-value; default 0.15) or `fn_icalpha` (distribution; ic_alpha is ignored
-when given).
+value; default 0.15; 0 < α < 1) or `fn_icalpha` (distribution; ic_alpha is
+ignored when given; 0 ≤ α < 1 per cell, 0 meaning no interception).
 
 **Initial loss (f_icmodel = 2, &list_intercept_initloss)** - stores
 the first part of the rainfall up to a maximum storage, then passes
 everything through once the storage is full. Use `ic_smax_mm` (uniform
-value, mm; default 1.5) or `fn_icsmax` (distribution). ET through
+value, mm; default 1.5; greater than 0) or `fn_icsmax` (distribution; 0 or
+more per cell, 0 meaning no interception). ET through
 `fn_evap` reduces the canopy water and restores capacity (without ET the
-spare capacity does not recover).
+spare capacity does not recover). Drip from the canopy is not represented;
+rain beyond a full storage passes through as it is.
+
+The values in the distribution files are checked on land cells; values outside
+the range and NaN stop the run at start-up.
 
 Optionally, **two interception ratios** can be given: `ic_alpha_fill` (the
 fraction of the rain intercepted and stored until the storage is full;
@@ -198,34 +245,40 @@ of effective rainfall of the [storage function method](sfm.md) (Kimura's
 primary runoff ratio f1 and saturation rainfall R_sa:
 `ic_alpha_fill = 1 − f1`, `ic_smax_mm = (1 − f1)·R_sa`,
 `ic_alpha_full = 0`) (equations in [the explanation](forcing_models.md) §1).
+With two interception ratios, a cell with a maximum storage of 0 is taken as full
+and `ic_alpha_full` of the rain is removed.
 
 When the uniform value is unspecified the default is adopted and
 printed with "(default)" (the minimal input is f_icmodel and an empty
 model group). The equations and the basis of the defaults are in
 [the explanation](forcing_models.md) §1. Guide values by vegetation
-(calibration quantities):
+(calibration quantities; the ranges of interception ratio and canopy storage by
+forest type are the review values in §1 of the explanation, and the leafless row
+and the canopy storage of grassland are rough guides without a source):
 
 | Type | ic_alpha (interception ratio) | ic_smax_mm (canopy storage, mm) |
 |---|---|---|
-| Dense conifer forest | 0.25-0.4 | 1.5-3 |
-| Broadleaf / mixed forest (default) | 0.1-0.2 | 0.8-1.5 |
-| Leafless deciduous forest | 0.05-0.1 | 0.3-0.8 |
-| Grassland / cropland | 0.05-0.1 | 0.3-0.5 |
-| Urban (initial loss as depression storage) | - | 1-2.5 (depression storage of impervious surfaces; SWMM convention) |
+| Conifer forest | 0.2-0.4 | 1.5-3 |
+| Broadleaf / mixed forest (default) | 0.1-0.25 | 0.8-1.5 |
+| Leafless deciduous forest | 0.05-0.1 (rough guide) | 0.3-0.8 (rough guide) |
+| Grassland / cropland | 0.05-0.1 | 0.3-0.5 (rough guide) |
+| Urban (initial loss as depression storage) | - | 1.3-2.5 (depression storage of impervious surfaces; SWMM convention) |
 
 **Outputs for this section**: no field or ledger of interception. `Pr0001...` is the value after interception (the part reaching the ground), so without snow the interception is the difference between the given precipitation (after the runoff rate and the elevation correction) and Pr. In a closed domain it also follows by difference: total given precipitation − increase of S_total − evaporation from other than the canopy (`ev_total_m3` − `ev_canopy_m3` of evap.csv). The canopy storage of the initial-loss model is saved in `intercept_initloss.dat` ([Output and monitoring](#output-and-monitoring)).
 
 ## Meteorological forcing field (&list_meteo)
 
-Manages air temperature in one place and provides it to
-evapotranspiration, snowmelt, water quality, and so on. The input is
-**exactly one of three forms**.
+Manages air temperature in one place and provides it to evapotranspiration
+(Hamon and Thornthwaite, modes 3 and 4), snow and snowmelt,
+[glaciers](glacier.md),
+[frozen ground](gwflow.md#infiltration-suppression-by-frozen-ground-f_gwfrost1-list_gwflow_frost)
+and the cooling of [lava](lavaflow.md). The input is **exactly one of three forms**.
 
 | Parameter | Default | Meaning |
 |---|---|---|
 | temp0 | - | Uniform constant (deg C) |
-| tempval | - | Uniform time series `(elapsed days, deg C)`. Times are elapsed **days** from t=0 |
-| fn_tempmap | "" | List of temperature distribution files (one file per line, applied sequentially at dt_tempmap_c intervals; the last frame persists) |
+| tempval | - | Uniform time series `(elapsed days, deg C)` (up to 4000 points; about 11 years of daily values). Times are elapsed **days** from t=0. Linearly interpolated between points, end values held. Folded by the cyclic forcing t_cycle |
+| fn_tempmap | "" | List of temperature distribution files (one file per line, applied sequentially at dt_tempmap_c intervals; the last frame persists). All files are checked to exist at start-up. Not folded by the cyclic forcing |
 | dt_tempmap_c | "1 day" | Time interval of the distribution files |
 | f_temp_lapse | 0 | 1: enable the temperature lapse rate with elevation (uniform inputs only) |
 | temp_lapse | 0.65 | Lapse rate (degC/100 m) |
@@ -239,14 +292,17 @@ temperature input applies; without it the run stops at start-up (for the
 default of earlier versions see [the explanation, §7](forcing_models.md#7-changes-that-altered-results-for-comparing-with-earlier-versions)).
 Combining the lapse rate with temperature maps (`fn_tempmap`) is rejected
 at initialization. With snow enabled, the lapse rate produces
-elevation-dependent rain/snow partitioning and melt.
+elevation-dependent rain/snow partitioning and melt. Air temperatures below absolute
+zero (-273.15 °C; `temp0`, `tempval` and land cells of the distributions, such as the
+missing value -9999) and NaN on land cells of the distributions stop the run (a
+distribution is checked at the time its file is used).
 
 Two further options target long-term runs
 ([glaciers](glacier.md), long-term landform change).
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| tempofs | - | Long-period air temperature offset series `(elapsed days, dT degC)`, added to the temperature input (uniform and distributed alike). It is interpolated on the real time axis, which is not folded by the cyclic forcing t_cycle, so **a cooling/warming trend or a glacial cycle can be superimposed on a repeated representative year** |
+| tempofs | - | Long-period air temperature offset series `(elapsed days, dT degC)` (up to 4000 points), added to the temperature input (uniform and distributed alike). It is interpolated on the real time axis, which is not folded by the cyclic forcing t_cycle, so **a cooling/warming trend or a glacial cycle can be superimposed on a repeated representative year** |
 | f_prec_lapse | 0 | 1: enable the precipitation elevation gradient (a simple representation of orographic precipitation and glacier accumulation; prefer distributed input when available; factor in [the explanation](forcing_models.md) §2) |
 | prec_lapse | 0.0 | Precipitation increase rate (%/100 m) |
 | prec_zref | - | Reference elevation of the precipitation gradient (m). Required when `f_prec_lapse = 1` |
@@ -267,9 +323,9 @@ Select how potential evapotranspiration (PET) is given with `f_evmodel`.
 
 | f_evmodel | Method | Requirements |
 |---|---|---|
-| 0 (default) | None (temporarily disabled) | - |
+| 0 (default) | None (temporarily disabled; shown as disabled) | - |
 | 1 | Constant rate evap0 (mm/day) | - |
-| 2 | Monthly climatology evap_monthly (mm/day x 12) | Calendar (date0_c) |
+| 2 | Monthly climatology evap_monthly (mm/day x 12; constant within a month, switched at the month boundary) | Calendar (date0_c) |
 | 3 | Hamon formula (estimated from temperature and daylight hours) | Calendar, temperature (fn_meteo), latitude lat |
 | 4 | Thornthwaite formula | As 3, plus monthly normal temperatures temp_normal (x 12) |
 | 5 | Time series evap_val (elapsed days, mm/day) given directly | - (the calendar is not used) |
@@ -280,7 +336,7 @@ Select how potential evapotranspiration (PET) is given with `f_evmodel`.
 | evap_monthly | - | Mode 2: monthly PET (mm/day). 12 months |
 | evap_val | - | Mode 5: time series of PET (elapsed days, mm/day; up to 4000 points). Linear interpolation, end values held. Folded by the cyclic forcing t_cycle |
 | evap_kc | 1.0 | Conversion coefficient (pan coefficient / calibration; common to all modes) |
-| evap_hglim | - | Subsurface storage (m) below which the dryness of the soil reduces evapotranspiration (common to all modes). When given, the evapotranspiration taken from groundwater is reduced to the fraction hg/evap_hglim while the subsurface storage hg is smaller than this. No reduction when unspecified |
+| evap_hglim | - | Subsurface storage (m) below which the dryness of the soil reduces evapotranspiration (common to all modes). When given, the evapotranspiration taken from groundwater is reduced to the fraction hg/evap_hglim while the subsurface storage hg is smaller than this. No reduction when unspecified. Has no effect without groundwater computation (fn_gwflow; a warning is shown) |
 | lat | - | Representative latitude (deg). Required for modes 3, 4 |
 | temp_normal | - | Monthly normal mean temperatures (deg C). Required for mode 4 |
 
@@ -307,10 +363,12 @@ values of mode 2 are tied to the calendar and cannot be shortened).
 /
 ```
 
-PET is evaluated daily, scaled by `evap_kc`, and each step withdraws the
+PET is scaled by `evap_kc` and evaluated (daily for modes 1-4, every step
+for mode 5), and each step withdraws the
 depth `PET × dt` in the order **canopy water (storage interception only)
 → surface water `h` → storage `hrs` (ponds and dam/lake capture cells) →
-groundwater `hg`**, each capped by the available water. Surface water
+groundwater `hg`**, each capped by the available water. It is withdrawn the
+same way under snow (the snow water equivalent is not looked at). Surface water
 evaporates over the area of its water surface: on channel-width cells
 (`fn_width`) over the channel's water surface, and on section-shape cells
 (`p_sect_m`) over the current water-surface width; the rest of the demand
@@ -332,8 +390,10 @@ only). When `evap_hglim` is given, only the groundwater stage is reduced to the
 fraction `hg / evap_hglim` while `hg` is smaller than it (the same linear
 reduction as the water stress coefficient of FAO-56). Without recharge, once
 `hg` falls below `evap_hglim` it decreases exponentially with the time
-constant `evap_hglim / PET` (12.5 days for a PET of 4 mm/day and an
-`evap_hglim` of 0.05 m). Evaporation from the canopy, surface water and water
+constant `evap_hglim / E` (E is the rate of the demand reaching the
+groundwater stage; with no water in the stages above it is `evap_kc × PET`;
+12.5 days for `evap_kc` = 1, a PET of 4 mm/day and an `evap_hglim` of
+0.05 m). Evaporation from the canopy, surface water and water
 surfaces such as ponds is not reduced. The value is given data of the soil and
 vegetation and has no default. How to estimate it from the available water of
 the root zone and the depletion fraction, and its limits, are in
@@ -370,6 +430,11 @@ the melt threshold, capped by the SWE (equation and a numerical example in
 surface water `h` and is not included in the rainfall intensity `pre`.
 Refreezing, rain retention within snow and sublimation are not
 represented. Initial SWE can melt without new precipitation.
+The runoff rate `runoff_rate` acts before the rain/snow split, so it also scales
+the snow. Snow cannot be combined with [vertical unsaturated infiltration (VZ)](vz.md)
+or the [storage function method](sfm.md) (the meltwater would not pass through their
+soil columns or tanks), nor with the [soil water index](swi.md) (its definition takes
+the rainfall at the ground itself as the input); the run stops at start-up.
 
 The minimal input to "just try it" is **an empty &list_snow in
 fn_snow** (plus the air temperature of fn_meteo). The default
@@ -385,7 +450,7 @@ factor (a calibration quantity):
 | Late melt season, open high elevation | 5-7 | Larger with dirty snow and stronger radiation (no seasonal variation is implemented, so give a period average) |
 | Snow on a glacier | 3-5 | The ice surface uses gl_ddfi ([Glaciers](glacier.md)) |
 
-**Outputs for this section**: snow water equivalent `Sw0001...` (mm, automatic), included in S_total of the log, restart in `snow.dat`. Melt = decrease of Sw × A; the melt runoff appears as an increase of S_surf and of transect Q ([Output and monitoring](#output-and-monitoring)).
+**Outputs for this section**: snow water equivalent `Sw0001...` (mm, automatic), included in S_total of the log, restart in `snow.dat`. While no snow falls and no water is exchanged with a glacier, melt = decrease of Sw × A; the melt runoff appears as an increase of S_surf and of transect Q ([Output and monitoring](#output-and-monitoring)).
 
 ## Output and monitoring
 
@@ -395,7 +460,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 
 | File | How | Contents |
 |---|---|---|
-| Pr0001... | f_out_pre = 1 | intensity of the liquid precipitation reaching the ground (mm/h): the given precipitation × runoff_rate after the elevation correction, interception and the rain/snow split (the liquid part); the same quantity as the precipitation entering the water budget |
+| Pr0001... | f_out_pre = 1 | intensity of the liquid precipitation reaching the ground (mm/h): the given precipitation × runoff_rate after the elevation correction, interception and the rain/snow split (the liquid part); the same quantity as the precipitation entering the water budget. The starting Pr0000 is the value before the initial-loss interception and the rain/snow split (with the fixed interception ratio applied) |
 | Sw0001... | automatic (fn_snow) | snow water equivalent SWE (mm of water; geometric area basis) |
 
 Temperature, interception and evapotranspiration are not written as fields.
@@ -410,7 +475,12 @@ Temperature, interception and evapotranspiration are not written as fields.
   cumulative evaporated volumes (m³) from the canopy `ev_canopy_m3`,
   surface water `ev_surface_m3`, storages (ponds, dam capture zones)
   `ev_pond_m3`, groundwater `ev_gw_m3` and the total `ev_total_m3`
-  (accumulated from the start of the run; reset at restart).
+  (following the record time window `st_recrd`, `et_recrd`; accumulated from the
+  start of the run; reset at restart). The reference PET is the value with
+  `evap_kc` applied; in modes 3 and 4 it is computed, for uniform temperature
+  input, from the temperature at the reference elevation (before the lapse rate)
+  and, for a distribution, from the mean temperature of the domain cells. The first
+  row (the start and the restart time) is 0 because PET has not been evaluated yet.
 - There is no ledger of interception or snowmelt; derive them by
   difference as below.
 
@@ -423,7 +493,14 @@ Temperature, interception and evapotranspiration are not written as fields.
 
 - Snow uses `snow.dat` and the canopy storage of the initial-loss
   interception model `intercept_initloss.dat` automatically. Fixed-ratio
-  interception, temperature and evapotranspiration have no saved state.
+  interception, temperature and evapotranspiration have no saved state. When the
+  file of a model used on restart is missing from `dir_save`, the run stops. When
+  restarting without snow (no `fn_snow`, or `f_snow = 0`) while `snow.dat` remains in
+  `dir_save`, the run stops (so the saved snow water equivalent is not dropped
+  silently).
+- The series of rainfall distribution files (`prtype` = 3) reads the frame of the
+  current time again right after the restart, so a restart in the middle of a frame
+  agrees with the uninterrupted run (also with interception).
 - Precipitation series (`prtype` = 1, 2) are rebuilt every `dt_prupdate` and held until the next update. A restart
   from a state saved between updates gives the value at the time of the last update from the first step on, so it
   agrees with the uninterrupted run (for the difference from earlier versions see
@@ -434,11 +511,14 @@ Temperature, interception and evapotranspiration are not written as fields.
 
 **How to read and check**
 
-- Precipitation check: liquid water reaching the ground = Σ(Pr × dt / 1000 × A)
-  (Pr is the value after interception and the rain/snow split). In a closed
+- Precipitation check: liquid water reaching the ground = Σ Pr / (3.6 × 10⁶) × Δt × A
+  over land cells (Pr is the value in mm/h after interception and the rain/snow split,
+  Δt in seconds). In a closed
   domain without snow it equals the increase of S_total × number of valid
   cells × A plus `ev_total_m3` − `ev_canopy_m3` of evap.csv (evaporation from
-  other than the canopy). The interception is the difference between the given
+  other than the canopy). Summing the output frames (instantaneous values every
+  `dt_file`) takes the rain between frames as constant, so it is off while the rain
+  changes. The interception is the difference between the given
   precipitation (after the runoff rate and the elevation correction) and Pr.
 - None of precipitation, interception, evapotranspiration or snow acts on
   the cells of the sea mask (fn_sw) (Pr is 0 over the sea, SWE stays 0,
@@ -452,15 +532,22 @@ Temperature, interception and evapotranspiration are not written as fields.
 
 ## Summary of combination requirements
 
-| Feature | Other features required |
-|---|---|
-| Precipitation | None (works on its own) |
-| Interception | Acts when precipitation is present; no mandatory dependency for enabling it |
-| Meteorological forcing field | None (used together with a consuming feature) |
-| Evapotranspiration (modes 1 and 5) | None |
-| Evapotranspiration (modes 2-4) | Calendar date0_c; 3 and 4 also need meteorological forcing and latitude; 4 also needs temp_normal |
-| Snowpack / snowmelt | Meteorological forcing; precipitation supplies new snow but is not required to enable the module |
-| Glaciers ([dedicated chapter](glacier.md)) | Meteorological forcing + active snowpack/snowmelt; precipitation supplies accumulation but is not required to enable the module |
+| Feature | Other features required | Features it cannot be combined with |
+|---|---|---|
+| Precipitation | None (works on its own) | - |
+| Interception | Acts when precipitation is present; no mandatory dependency for enabling it | - |
+| Meteorological forcing field | None (used together with a consuming feature) | - |
+| Evapotranspiration (modes 1 and 5) | None | - |
+| Evapotranspiration (modes 2-4) | Calendar date0_c; 3 and 4 also need meteorological forcing and latitude; 4 also needs temp_normal | - |
+| Reduction of evapotranspiration by dryness (evap_hglim) | Groundwater computation (without it there is no effect, with a warning) | - |
+| Snowpack / snowmelt | Meteorological forcing; precipitation supplies new snow but is not required to enable the module | VZ, storage function method |
+| Glaciers ([dedicated chapter](glacier.md)) | Meteorological forcing + active snowpack/snowmelt; precipitation supplies accumulation but is not required to enable the module | VZ, storage function method |
+| Frozen ground ([groundwater chapter](gwflow.md#infiltration-suppression-by-frozen-ground-f_gwfrost1-list_gwflow_frost)) | Groundwater computation and meteorological forcing. Snow insulation (`fro_swe0 > 0`) also needs snowpack/snowmelt (stopping the snow with `f_snow = 0` also removes the insulation) | - |
+
+Settings that lack a required feature and combinations that are not allowed stop at
+start-up with the reason (except the warning for `evap_hglim`). The
+[soil water index](swi.md) cannot be combined with the processes other than the fixed
+interception ratio (meteorological forcing, evapotranspiration, snow, glaciers and so on).
 
 For worked examples of the settings, see list_precip / list_intercept /
 list_meteo / list_evap / list_snow in
@@ -469,10 +556,15 @@ list_meteo / list_evap / list_snow in
 ## Tests and examples
 
 - [test/chichibu](../../../test/chichibu/en/README.md): uniform rainfall on a real-terrain catchment, with regression checks for runoff collection and flood-wave propagation.
-- [test/prmap](../../../test/prmap/en/README.md): the time units of rainfall distributions (dt_mapunit, dt_maplist), the runoff rate runoff_rate and a save and restart in the middle of a frame, checked by the depth in a flat closed domain equalling the accumulated rain. It also checks the format of the time column of Log.txt in long runs.
+- [test/prmap](../../../test/prmap/en/README.md): the time units of rainfall distributions (dt_mapunit, dt_maplist), the runoff rate runoff_rate, the staircase of series updates (dt_prupdate) and a save and restart, checked by the depth in a flat closed domain equalling the accumulated rain. It also checks that distributed rain is placed only on land cells, the checks of distribution values (NaN, negative values), reading bil, GeoTIFF and lists with more frames than the number of files that can be open, and the format of the time column of Log.txt in long runs.
+- [test/chichibu_icmap](../../../test/chichibu_icmap/en/README.md): regression of distributing a fixed-interception-ratio file to the bands on real terrain whose domain-mask window does not start at the origin, and the water balance of the total rain after interception.
 - [test/icevap](../../../test/icevap/en/README.md): equivalence of minimal input and explicitly specified defaults for fixed-rate interception, initial loss and constant evapotranspiration.
+- [test/sfzone](../../../test/sfzone/en/README.md): the effective rainfall through the two interception ratios of the initial loss (Kimura's f1 and R_sa, and a fixed ratio after the initial loss) matches the closed form, a distribution file and a uniform value agree bit for bit, and a save and restart agrees.
 - [test/evapdry](../../../test/evapdry/en/README.md): reduction by the dryness of the soil (evap_hglim). In a flat closed domain, the subsurface storage after rain matches the analytical solution (linear, then exponential decay).
+- [test/gwwidth](../../../test/gwwidth/en/README.md), [test/gwsect](../../../test/gwsect/en/README.md): on cells with a river width or a section shape σ, the increase of evapotranspiration equals PET × area × time (gwsect also has a snowmelt configuration in which the sum of the snow and the surface water stays constant).
 - [test/wqsalt](../../../test/wqsalt/en/README.md): time-series input of the potential evapotranspiration (case evts: a triangular series repeated twice by the cyclic forcing; the cumulative evaporation matches the integral at the end of each cycle and exceeds it by (Δt/2)·PET, at most 0.033 mm, in between).
+- [test/bmi_vars](../../../test/bmi_vars/en/README.md): in a closed domain whose air temperature is at or below the snow threshold, all precipitation becomes snow and the snow water equivalent grows by PΔt per step (the all-snow side of the rain/snow split).
+- [test/glacier](../../../test/glacier/en/README.md): the cirque-formation configurations use the temperature lapse rate together with the precipitation elevation gradient (a check that it runs, not a check of the values of the elevation corrections).
 - [test/frost](../../../test/frost/en/README.md): comparison with analytical values for the freezing index and infiltration suppression under constant air temperature.
 
 ## References
