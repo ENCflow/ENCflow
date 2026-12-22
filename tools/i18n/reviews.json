@@ -131,11 +131,11 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "758f8baa1c201a9efd0e35f39bcf996605eff2353c3d37f237577b5db603341d",
-      "target_sha256": "4af83ed033a913aa6002301757bdc2d2430e62c2bc27e7948c94796c7f48c47d",
-      "reviewer": "Claude (Claude Code session; after merging main: the sentence linking reading.md from main and the two fresh/salt TOC lines, compared side by side in both files)",
+      "source_sha256": "e5ed23b4c15e90d8d3f48686450de72a59694330900f1e06b82b723dc57bc382",
+      "target_sha256": "d79ba0c5768ac34f591629360914466854797a6d10d7a909a4cfca34cc4ecead",
+      "reviewer": "Claude (Claude Code session; compared the two changed TOC lines of the rainfall and meteorology chapter and its explanation page)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -311,18 +311,18 @@
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "5ab7417393f3eb435f245ede57f3402daed0cda50333a5b0a111c742c0c509ef",
-      "target_sha256": "ec1ccda0f3eb48171f59969294a05551259bff61380ea1ae3e5d9f2bc355d494",
-      "reviewer": "Claude (Claude Code session; the test/meteo item added to the verification list, compared side by side with the master; the rest unchanged since the last record)",
+      "source_sha256": "e3d500abfb157c48d079657d57c4de7a9d6e11af3f07b3c76efa87ed9acec639",
+      "target_sha256": "3b9a0d35565fc23970283a9113f19785e721dafea81e3b139422b97f714e0f96",
+      "reviewer": "Claude (Claude Code session; compared the restructured Japanese chapter with the English mirror section by section)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "f673ab2d2e413b8e84a7bbba7c9c9bdebb5c4759c8a1e28c51beee5e3ab4f063",
-      "target_sha256": "fb9f70c02576f6cedd934839524b74bac59550819313d78cdeea0d305b6a4081",
-      "reviewer": "Claude (Claude Code session; the test/meteo item of §6 and the rewritten sentence after the list compared side by side with the master; the rest unchanged since the last record)",
+      "source_sha256": "ef0c9ea1b5929fb1140038325067db47e017804dbc6050972bb5cc7b216b6417",
+      "target_sha256": "307ae0a4774eef3902b27397044555f770ea8ff2e6dd27d84540e3f6a7ae5dae",
+      "reviewer": "Claude (Claude Code session; compared the restructured Japanese explanation page with the English mirror section by section)",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },

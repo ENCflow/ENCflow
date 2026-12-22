@@ -85,8 +85,8 @@ related checks and examples.
 - [Channels](users_guide/channel.md) (&list_channel) — levees, channel width, making the channel mask, cross-section shape, breach <details><summary>Explanations (1)</summary>
   - [Channels explained](users_guide/channel_models.md) — crest and opening correction of the virtual walls, plan-area fraction of the subgrid width, equivalent depth of the section shape σ, breach crest
   </details>
-- [Rainfall and weather](users_guide/forcing.md) (&list_precip / intercept / meteo / evap / snow) — precipitation, interception, air temperature, evapotranspiration, snow accumulation and snowmelt <details><summary>Explanations (1)</summary>
-  - [Rainfall and meteorology models explained](users_guide/forcing_models.md) — interception models, elevation corrections of temperature and precipitation, Hamon and Thornthwaite potential evapotranspiration, degree-day snowpack and snowmelt
+- [Rainfall and weather](users_guide/forcing.md) (&list_precip / intercept / meteo / evap / snow) — precipitation, interception, air temperature and elevation corrections, evapotranspiration, snow accumulation and snowmelt <details><summary>Explanations (1)</summary>
+  - [Rainfall and meteorology models explained](users_guide/forcing_models.md) — interception models, elevation corrections of temperature and precipitation, Hamon and Thornthwaite potential evapotranspiration, rain–snow partition and degree-day snowmelt
   </details>
 - [Groundwater](users_guide/gwflow.md) (&list_gwflow plus model-specific settings) — infiltration, lateral flow, weathered bedrock layer, conduit continuum layer (sewer networks, fractured bedrock), pumping, frozen ground, streambed exchange <details><summary>Explanations (1)</summary>
   - [Groundwater models](users_guide/gwflow_models.md) — bucket, Green-Ampt, Boussinesq lateral flow, weathered bedrock layer, conduit continuum layer, pumping, frozen ground, streambed exchange

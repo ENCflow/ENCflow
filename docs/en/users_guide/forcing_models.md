@@ -4,14 +4,38 @@
 
 [Back to the rainfall and meteorology chapter](forcing.md) | [Back to the user's guide index](../users_guide.md)
 
-This page gives the equations and the basis of the default values for the
-models of the [rainfall and meteorology chapter](forcing.md): rainfall
-interception (fixed ratio and initial loss), the elevation corrections of
-temperature and precipitation, potential evapotranspiration (Hamon and
-Thornthwaite) and degree-day snowpack and snowmelt. The implementation is
-in `src/m_intercept*.f90`, `src/m_meteo.f90`, `src/m_evap.f90` and
-`src/m_snow.f90`; the history of the defaults is in developer.md §65 and
-§66 (in Japanese).
+For each model of the [rainfall and meteorology chapter](forcing.md) — rainfall interception, the elevation
+corrections of temperature and precipitation, potential evapotranspiration, and the rain–snow partition with
+degree-day snowmelt — this page explains, in this order, the ideas that do not depend on a particular code (with
+sources), the equations of ENCflow, and the use and the basis of the defaults that follow from them, and it closes
+with the accuracy and limits. The settings and how to read the outputs are on the chapter page. The implementation is
+in `src/m_intercept*.f90`, `src/m_meteo.f90`, `src/m_evap.f90` and `src/m_snow.f90`; the history of the defaults and
+of the verification is in developer.md §65, §66 and §197 (in Japanese).
+
+**Key points**
+
+- Interception and evapotranspiration: part of the rain caught by the canopy evaporates without reaching the ground
+  (interception loss). The standard for potential evapotranspiration is the Penman–Monteith equation of FAO-56; the
+  temperature methods that estimate it from air temperature and day length alone (Hamon, Thornthwaite) need fewer
+  inputs but differ more from one method to another.
+- Temperature and snow: the lapse rate of the International Standard Atmosphere is 6.5 °C/km. The near-surface air
+  temperature at which rain and snow are equally likely averages 1.0 °C in Northern Hemisphere observations and is
+  higher where the air is drier. The degree-day method takes the melt as proportional to the excess of air temperature
+  over a threshold.
+- The ENCflow implementation: interception has three forms — a fixed ratio, an initial loss and two ratios — and the
+  canopy storage decreases only by evapotranspiration. A uniform temperature gets a constant lapse rate, and
+  precipitation a factor linear in elevation. Potential evapotranspiration has two temperature methods and three ways
+  of giving it directly, and it is withdrawn in the order canopy → surface water → storage such as ponds → groundwater.
+  Rain and snow are split linearly between 0 and 2 °C, and snow melts with a constant degree-day factor.
+- Guides for use: calibrate the potential evapotranspiration of the temperature methods with `evap_kc`, and the
+  degree-day factor against snow observations (in a trial calculation, changing the degree-day factor over
+  3–5 mm/°C/day moves the melt-out by 12 days). For runs through the seasons give a daily-mean temperature series, and
+  as the reference elevations of the elevation corrections give the elevation of the site where the temperature and
+  the precipitation were measured.
+- Limits: radiation, wind and humidity are not used, and rain and snow are split by air temperature alone.
+  Evapotranspiration is drawn from the soil and groundwater under snow too, and evaporation from the wet canopy is not
+  given a rate separate from the potential evapotranspiration. The degree-day factor does not change with the season,
+  and temperature inversions cannot be represented.
 
 **Contents**
 
@@ -20,10 +44,43 @@ in `src/m_intercept*.f90`, `src/m_meteo.f90`, `src/m_evap.f90` and
 3. [Potential evapotranspiration (Hamon and Thornthwaite)](#3-potential-evapotranspiration-hamon-and-thornthwaite)
 4. [Degree-day snowpack and snowmelt](#4-degree-day-snowpack-and-snowmelt)
 5. [Parameters and the basis of their defaults](#5-parameters-and-the-basis-of-their-defaults)
-6. [Verification cases](#6-verification-cases)
-7. [Changes that altered results (for comparing with earlier versions)](#7-changes-that-altered-results-for-comparing-with-earlier-versions)
+6. [Accuracy and limits](#6-accuracy-and-limits)
+7. [Verification cases](#7-verification-cases)
+8. [Changes that altered results (for comparing with earlier versions)](#8-changes-that-altered-results-for-comparing-with-earlier-versions)
 
 ## 1. Rainfall interception
+
+![Cumulative curves of the three interception models and the time course of the initial-loss storage](../../figs/forcing_intercept_en.svg)
+
+**Figure 1:** The three rainfall-interception models (values are examples for illustration). (a) Cumulative rain and
+rain reaching the ground for one storm (no evaporation). The fixed ratio removes a constant fraction of the rain, the
+initial loss the first rain up to the maximum storage, and the two ratios both (Kimura's separation of effective
+rainfall by $`f_1`$ and $`R_{sa}`$ uses the same equations). (b) Time course of the initial loss ($`S_{\max}`$ = 2 mm;
+evapotranspiration 3 mm/day). The first rain fills the storage, and after the rain evaporation restores the spare
+capacity. In this trial calculation the interception is 2.73 mm in the first storm and 2.35 mm in the second: more
+than $`S_{\max}`$ by the evaporation during the rain (which is stored again).
+
+### Interception loss and canopy storage (general)
+
+Part of the rain falling on vegetation is caught by leaves and branches and evaporates without reaching the ground
+(interception loss). The rest reaches the ground as rain that passes through or drips from the canopy (throughfall)
+and as rain running down the stems (stemflow). The interception loss is set by the amount of water the canopy can hold
+(the canopy storage capacity) and by the evaporation from the wet canopy; the storage-type models of the Rutter and
+Gash family represent this by a water balance of the canopy[^crockford00]. In the review of Crockford & Richardson,
+the interception loss is 20–40 % of the rainfall for conifer forests, 10–25 % for broadleaf forests and 5–10 % for
+grassland, and the canopy storage capacity is 0.3–3 mm[^crockford00].
+
+Runoff computations also treat the first rain up to a certain amount as a loss (initial loss), or remove a constant
+fraction of the rain. The storage function method of Japan separates the effective rainfall by letting only the
+fraction $`f_1`$ (the primary runoff ratio) of the rain contribute to runoff until the cumulative rainfall reaches the
+saturation rainfall $`R_{sa}`$, and all of it afterwards[^kimura1961]. On impervious urban surfaces, the water held in
+depressions (depression storage) plays the same role as an initial loss; the customary values of SWMM are
+1.3–2.5 mm[^rossman15].
+
+### ENCflow equations: fixed ratio, initial loss and two ratios
+
+Precipitation (after the elevation correction) is intercepted before it is split into rain and snow (snow is
+intercepted by the same equations as rain).
 
 **Fixed interception ratio (f_icmodel = 1).** A constant fraction
 $`\alpha`$ of the precipitation $`P`$ is removed as a loss and the
@@ -43,13 +100,12 @@ Each step stores water up to the spare capacity and passes the excess.
 P_{out} = P - \frac{\Delta S}{\Delta t}
 ```
 
-This is the simplest form of the storage-type interception models of the
-Rutter and Gash family[^crockford00] with a canopy storage $`S_{\max}`$.
-Drip from the canopy (drainage) is not represented; rain beyond a full storage
-passes through as it is. The storage decreases only by evaporation, whose
-computation is left to the evapotranspiration module (evapotranspiration through
-`fn_evap` reduces the canopy water and restores capacity; without it the spare
-capacity does not recover).
+This is the simplest form of the storage-type models above. Drip from the canopy (drainage) is not represented; rain
+beyond a full storage passes through as it is. The storage decreases only by evaporation, whose computation is left to
+the evapotranspiration module (the first stage of the order of withdrawal in §3; evapotranspiration through `fn_evap`
+reduces the canopy water and restores capacity, and without it the spare capacity does not recover). The canopy
+storage evaporates at the rate of the potential evapotranspiration (with `evap_kc` applied) during rain as well (the
+part stored again after the storage is full in Figure 1(b)).
 
 **Two interception ratios (optional).** When the ratio until full $`a_1`$
 (`ic_alpha_fill`) and the ratio after full $`a_2`$ (`ic_alpha_full`) are given,
@@ -69,24 +125,49 @@ P_{out} = \frac{R - \Delta S - L}{\Delta t}
 ($`R_f = 0`$ when $`C = 0`$). The defaults $`a_1 = 1`$ and $`a_2 = 0`$ are the initial
 loss above. Applying the initial loss and a fixed interception ratio in turn (a fixed
 interception ratio after the initial loss: $`a_1 = 1`$, $`a_2 = \alpha`$) is a
-construction of this model. With the same equation, the separation of effective
-rainfall of the storage function method (Kimura's primary runoff ratio $`f_1`$ and
-saturation rainfall $`R_{sa}`$[^kimura1961]: until the cumulative rainfall reaches
-$`R_{sa}`$ only the fraction $`f_1`$ of the rain contributes to runoff, and all of it
-afterwards) is represented by $`a_1 = 1 - f_1`$, $`S_{\max} = (1 - f_1) R_{sa}`$ and
-$`a_2 = 0`$ (the cumulative rainfall needed to fill is $`S_{\max}/a_1 = R_{sa}`$).
-The capacity recovers only by evapotranspiration, so the recovery between floods
-differs from Kimura's method, which counts $`R_{sa}`$ again for each flood.
+construction of this model. With the same equations, the separation of effective rainfall of the storage function
+method is also represented by $`a_1 = 1 - f_1`$, $`S_{\max} = (1 - f_1) R_{sa}`$ and $`a_2 = 0`$ (the cumulative
+rainfall needed to fill is $`S_{\max}/a_1 = R_{sa}`$). The capacity recovers only by evapotranspiration, so the
+recovery between floods differs from Kimura's method, which counts $`R_{sa}`$ again for each flood.
 
-**Basis of the defaults.** $`\alpha`$ = 0.15 and $`S_{\max}`$ = 1.5 mm are
-the broadleaf/mixed-forest values of the review of Crockford &
-Richardson[^crockford00] (interception loss 20–40 % for conifers, 10–25 %
-for broadleaf forests, 5–10 % for grassland; canopy storage 0.3–3 mm), and
-are comparable with the depression storage of impervious urban surfaces
-(SWMM customary values 1.3–2.5 mm[^rossman15]). Guide values by vegetation
-are in the table of the chapter.
+### Using interception and its defaults
+
+The defaults $`\alpha`$ = 0.15 and $`S_{\max}`$ = 1.5 mm are values in the broadleaf/mixed-forest range of the review
+above, and they are comparable with the depression storage of impervious urban surfaces (1.3–2.5 mm). Guide values by
+forest type and season are in the table of the chapter.
+
+- Choose the fixed ratio to reduce the total of a storm by a constant fraction, and the initial loss to make the first
+  rain less likely to reach the ground (Figure 1(a)). In the trial calculation of Figure 1(b), the interception of one
+  storm is 1.2–1.4 times $`S_{\max}`$ even with the evaporation during the rain added (the longer the rain, the more
+  the evaporation during it adds).
+- To let the capacity of the initial loss recover between floods, use evapotranspiration (`fn_evap`) as well.
+- In a catchment whose $`f_1`$ and $`R_{sa}`$ of the storage function method are known, the correspondence above
+  replaces them by the two interception ratios.
 
 ## 2. Elevation corrections of temperature and precipitation
+
+![Air temperature, snow fraction and precipitation factor with elevation](../../figs/forcing_elev_en.svg)
+
+**Figure 2:** Air temperature, snow fraction and precipitation factor against elevation (an example of a uniform input
+with the temperature lapse rate and the precipitation elevation gradient: 4 °C at the reference elevation of 500 m,
+lapse rate 0.65 °C/100 m, precipitation increase 5 %/100 m, rain/snow thresholds 0 and 2 °C). (a) Air temperature
+decreases linearly with elevation. (b) The snow fraction changes linearly between 0 °C and 2 °C, and the band of
+mixed rain and snow is 2 °C ÷ 0.65 °C/100 m ≈ 310 m wide (808–1115 m in this example). (c) The precipitation factor is
+linear in elevation and is applied before the split into rain and snow.
+
+### Lapse rate and orographic precipitation (general)
+
+Air temperature decreases with height. The International Standard Atmosphere (the U.S. Standard Atmosphere 1976 is the
+same in the troposphere) sets the lapse rate of the troposphere at 6.5 °C/km (0.65 °C/100 m)[^ussa76]. This is a
+conventional value representing an average state of the atmosphere; the lapse rate of the near-surface air
+temperature along mountain slopes changes with season, time of day and terrain (about 0.5–0.7 °C/100 m over the
+seasons; a rough guide without a source).
+
+The rate at which precipitation increases with elevation (orographic precipitation) has no conventional value like
+the standard atmosphere and differs greatly with region, season and wind direction (a general explanation without a
+source).
+
+### ENCflow equations: corrections of temperature and precipitation
 
 With a uniform temperature input and `f_temp_lapse = 1`, the temperature at
 elevation $`z`$ (m) is
@@ -101,8 +182,7 @@ where $`z_{T,\mathrm{ref}}`$ is `temp_zref` (required) and $`\Delta T`$ the valu
 `tempofs` (zero if omitted). A lapse rate of 0.65 °C/100 m over 1000 m
 lowers the temperature by 6.5 °C. Combining the lapse rate with temperature
 maps (`fn_tempmap`) is rejected at initialisation (the offset `tempofs`
-also applies to maps). The default 0.65 °C/100 m is that of the standard
-atmosphere (empirical).
+also applies to maps).
 
 The precipitation correction (`f_prec_lapse = 1`) converts `prec_lapse`
 from %/100 m to 1/m and applies the following factor when precipitation is
@@ -115,15 +195,58 @@ F_P = \max\!\left(0,\ 1 + \beta\,(z - z_{P,\mathrm{ref}})\right),
 ```
 
 with $`z_{P,\mathrm{ref}}`$ = `prec_zref` (required). A gradient of 10 %/100 m over
-500 m gives a factor of 1.5; negative factors are clamped to 0. Neither reference elevation is derived from the
-terrain; the user gives both. A value derived from the terrain, such as the lowest elevation of the domain, would
-change when a run whose terrain changes by erosion, deposition or glaciers is restarted, and the restarted run would
-no longer agree with the uninterrupted one. The
+500 m gives a factor of 1.5; negative factors are clamped to 0. The
 precipitation correction and the snow temperature use the ice-surface
 elevation $`z + h_i`$ when a glacier is active; evapotranspiration uses
 the ground elevation $`z`$.
 
+### Using the elevation corrections
+
+- As the reference elevations, give the elevation of the site where the uniform temperature and precipitation were
+  measured. Neither reference elevation is derived from the terrain; the user gives both. A value derived from the
+  terrain, such as the lowest elevation of the domain, would change when a run whose terrain changes by erosion,
+  deposition or glaciers is restarted, and the restarted run would no longer agree with the uninterrupted one.
+- The lapse rate can be taken directly from the temperatures and the elevation difference of two nearby stations
+  (weather offices, AMeDAS and the like).
+- The width of the band of mixed rain and snow is (`snow_t_rain` − `snow_t_snow`) ÷ lapse rate, about 310 m with the
+  defaults (Figure 2). If the elevation range of the domain is larger than this width, the rain/snow boundary moving
+  with elevation shows up.
+- The precipitation increase rate is given data determined from observations for each region; the default is no
+  correction (0). If distributed precipitation can be given, use it instead.
+
 ## 3. Potential evapotranspiration (Hamon and Thornthwaite)
+
+![Seasonal potential evapotranspiration (Hamon, Thornthwaite, monthly; trial calculation)](../../figs/forcing_pet_en.svg)
+
+**Figure 3:** Seasonal change of potential evapotranspiration (a trial calculation with an assumed daily mean
+temperature at 36° N, mean 15 °C, amplitude 10.5 °C). (a) Potential evapotranspiration over a year. The Hamon formula
+(mode 3) gives 887 mm a year and the Thornthwaite formula (mode 4) 808 mm; the July means are 4.6 and 5.0 mm/day and
+the January means 0.9 and 0.2 mm/day. The monthly values (mode 2; an example given the monthly means of Hamon) are
+constant within a month and step at the month boundaries. The grey dashed line is the default 3 mm/day of the
+constant mode 1. (b) Potential evapotranspiration against temperature for a 12-hour day. Thornthwaite is 0 at or below
+0 °C, and Hamon is positive even below 0 °C. (c) Seasonal change of day length by latitude.
+
+### Potential evapotranspiration and temperature methods (general)
+
+The rate of evapotranspiration when water is ample is called potential evapotranspiration. FAO-56 defines the
+reference evapotranspiration $`ET_0`$ of a well-watered short grass and makes the Penman–Monteith equation the
+standard method to compute it from weather observations; the equation uses radiation, air temperature, humidity and
+wind speed. FAO-56 also gives rough ranges of $`ET_0`$: in humid and sub-humid temperate regions, 1–2 mm/day at a mean
+daily temperature of about 10 °C, 2–4 mm/day at about 20 °C and 4–7 mm/day above 30 °C (it notes that the table shows
+rough values and is not meant for direct use)[^allen98].
+
+Temperature methods, which estimate it from air temperature and day length alone, can be used without observations
+of radiation, humidity and wind. Hamon's method[^hamon61] estimates it from the saturation vapour density and the day
+length, and Thornthwaite's method[^thornthwaite48] from a heat index built from the monthly normal temperatures and
+from the day length. A study comparing six methods in the southeastern United States found the methods highly
+correlated (correlation coefficients 0.85–1.00) but significantly different in value, especially among the
+temperature methods (Thornthwaite, Hamon, Hargreaves–Samani), and recommended the Priestley–Taylor, Turc and Hamon
+methods for regional use[^lu05].
+
+In a trial calculation (the Hamon formula below, 12-hour day), 10, 20 and 30 °C give 1.6, 2.9 and 5.0 mm/day, within
+the FAO-56 ranges of humid temperate regions above.
+
+### ENCflow equations: five modes and the order of withdrawal
 
 Modes 1 (constant), 2 (monthly) and 5 (time series) give the potential evapotranspiration
 (PET) directly.
@@ -145,30 +268,20 @@ I = \sum_{m=1}^{12}\left(\frac{\max(T_m, 0)}{5}\right)^{1.514},
 a = 6.75\times10^{-7}I^3 - 7.71\times10^{-5}I^2 + 1.792\times10^{-2}I + 0.49239
 ```
 
-Hamon's method[^hamon61] is a temperature method using only the
-saturation vapour density (Tetens formula) and the daylight hours. The
-implemented formula (first power of the daylight hours, coefficient 0.1651) is
-the form that a later comparison study[^lu05] uses as the Hamon method, with its
-correction coefficient set to 1 (the correction is given by `evap_kc`). The
-same family also has a form proportional to the square of the daylight hours
-(for example the NCL function refevt_hamon[^nclhamon]); the ratio of the two is
-inversely proportional to the daylight hours (the implemented formula gives
-relatively larger values in short winter days and at high latitudes). When
-comparing with Hamon values of other models or papers, check which form they
-use.
+The saturation vapour pressure of the Hamon formula is the Tetens formula. The implemented formula (first power of the
+daylight hours, coefficient 0.1651) is the form that the comparison study above[^lu05] uses as the Hamon method, with
+its correction coefficient set to 1 (the correction is given by `evap_kc`). The same family also has a form
+proportional to the square of the daylight hours (for example the NCL function refevt_hamon[^nclhamon]); the ratio of
+the two is inversely proportional to the daylight hours (the implemented formula gives relatively larger values in
+short winter days and at high latitudes). When comparing with Hamon values of other models or papers, check which form
+they use.
 
-The Thornthwaite formula[^thornthwaite48] is a climatological one whose heat
-index $`I`$ comes from the monthly normal temperatures, the monthly value
-being divided by 30 for a daily rate. The modified formula for the hot range
-above 26.5 °C is omitted (a simplification of our own), and a daily temperature
-is put into the monthly formula. If all the normal temperatures `temp_normal`
-are 0 °C or below, $`I = 0`$ and the run stops at start-up (use mode 3).
-Neither uses radiation, wind or
-humidity; calibrate with `evap_kc`. Modes 3 and 4 evaluate the PET of a day
-from the temperature at the start of that calendar day and keep it
-constant within the day (a daily-mean temperature series is recommended). The
-monthly values of mode 2 are constant within a month and switch at the month
-boundary.
+The Thornthwaite formula divides the monthly value by 30 for a daily rate. The modified formula for the hot range above
+26.5 °C is omitted (a simplification of our own), and a daily temperature is put into the monthly formula. If all the
+normal temperatures `temp_normal` are 0 °C or below, $`I = 0`$ and the run stops at start-up (use mode 3). Modes 3 and
+4 evaluate the PET of a day from the temperature at the start of that calendar day and keep it constant within the day
+(a daily-mean temperature series is recommended). The monthly values of mode 2 are constant within a month and switch
+at the month boundary. Mode 5 is evaluated by linear interpolation every step.
 
 **Order of withdrawal.** The PET is multiplied by `evap_kc`, converted from
 mm/day to m/s, and each step withdraws the depth $`PET\,\Delta t`$ in the
@@ -228,40 +341,64 @@ reduction as the soil-moisture reduction of evapotranspiration in HBV
 (LP)[^bergstrom95]. Reading `evap_kc` as the crop coefficient $`K_c`$ gives the
 same construction as $`K_s K_c ET_0`$ of FAO-56.
 
-$`h_{lim}`$ can be estimated as $`(1-p)\,TAW`$ from the total available water of
-the root zone $`TAW = 1000(\theta_{FC} - \theta_{WP})Z_r`$ (mm; $`\theta_{FC}`$ and
-$`\theta_{WP}`$ are the volumetric water contents at field capacity and wilting
-point, $`Z_r`$ the rooting depth in m) and the depletion fraction $`p`$ (around
-0.5 for many crops)[^allen98]. However, $`h_g`$ in ENCflow is the storage of the
-whole layer 1 without a vertical distribution, so $`h_{lim}`$ does not represent
-the rooting depth or the water retention of the soil directly. Nor can it
-represent a state in which only the surface layer is wet just after rain, or
-the difference between evaporation from bare soil and transpiration by plants.
-Treat it as a value to calibrate, for example against observed dry-season
-discharges (no default; without it there is no reduction, i.e. the supply limit
-only, as before).
-
 For contrast, the EVT package of MODFLOW[^harbaugh05] reduces the rate linearly
 with the depth of the water table (the extinction depth). In ENCflow the
 Green-Ampt infiltration reads $`h_g`$ as "water that has soaked in from the
 top" and the lateral flow as "a water table from the bottom", so a form that
 uses depth is not adopted (developer.md §27.2).
 
-**Basis of the default.** The mode-1 default of 3 mm/day is the lower side
-of the warm-season reference evapotranspiration of a humid temperate
-climate (FAO-56[^allen98] $`ET_0`$ of 3–5 mm/day): larger than the annual
-mean of Japan (2–2.5 mm/day) and smaller than summer (4–5). Use modes 2–4
-for runs spanning seasons (monthly values, latitude and normal temperatures
-are given data and have no default).
+### Using evapotranspiration and its defaults
+
+- The mode-1 default of 3 mm/day is in the middle of $`ET_0`$ (2–4 mm/day as a rough guide of FAO-56) in humid
+  temperate regions in a season with a mean daily temperature of about 20 °C. Use modes 2–4 for runs spanning seasons
+  (monthly values, latitude and normal temperatures are given data and have no default).
+- Modes 3 and 4 are simple methods without radiation, wind or humidity, so match them to the water balance (annual
+  runoff and the like) with `evap_kc`. For the same temperatures, Hamon and Thornthwaite differ by about 10 % over a
+  year (887 and 808 mm in the trial calculation of Figure 3), and their ratio in winter differs much more.
+- If a potential evapotranspiration from observations or from another estimate (such as Penman–Monteith) is
+  available, give it directly as monthly values (mode 2) or as a time series (mode 5).
+- $`h_{lim}`$ can be estimated as $`(1-p)\,TAW`$ from the total available water of the root zone
+  $`TAW = 1000(\theta_{FC} - \theta_{WP})Z_r`$ (mm; $`\theta_{FC}`$ and $`\theta_{WP}`$ are the volumetric water
+  contents at field capacity and wilting point, $`Z_r`$ the rooting depth in m) and the depletion fraction $`p`$
+  (around 0.5 for many crops)[^allen98]. However, $`h_g`$ in ENCflow is the storage of the whole layer 1 without a
+  vertical distribution, so $`h_{lim}`$ does not represent the rooting depth or the water retention of the soil
+  directly. Nor can it represent a state in which only the surface layer is wet just after rain, or the difference
+  between evaporation from bare soil and transpiration by plants. Treat it as a value to calibrate, for example
+  against observed dry-season discharges (no default; without it there is no reduction, i.e. the supply limit only).
 
 ## 4. Degree-day snowpack and snowmelt
+
+![Seasonal snow water equivalent by the degree-day method (trial calculation)](../../figs/forcing_snow_en.svg)
+
+**Figure 4:** Snow water equivalent by the degree-day method (a trial calculation with an assumed daily mean
+temperature and daily precipitation for a snowy mountain site). (a) Daily mean temperature, (b) daily precipitation
+and its split into rain and snow (of the 870 mm of precipitation from November to May, 562 mm is snow), (c) snow water
+equivalent. With degree-day factors of 3, 4 and 5 mm/°C/day, the maximum snow water equivalent on 16 March is 415, 387
+and 359 mm, and the melt-out is on 3 May, 25 April and 21 April, 12 days apart.
+
+### The rain–snow transition and the degree-day method (general)
+
+Whether precipitation reaching the ground is rain or snow depends not only on the air temperature near the ground but
+also on humidity. In Northern Hemisphere observations, the near-surface air temperature at which rain and snow are
+equally likely averages 1.0 °C, lies between −0.4 and 2.4 °C at 95 % of the stations, and is 0.7 °C at 90–100 %
+relative humidity and 4.5 °C at 40–50 %. Many land surface models split rain and snow by a uniform air-temperature
+threshold, but the choice of the threshold is a large source of uncertainty in the computed snowfall[^jennings18].
+
+The degree-day method takes the melt rate as proportional to the excess of air temperature over a threshold; the
+factor of proportionality is called the degree-day factor. It is a simple method that folds the melt by radiation,
+wind and rain into the factor, yet at the catchment scale it is said to perform as well as energy-balance models and
+often better. The degree-day factor varies with place and season; for snow it is smaller under forest and larger in
+the open[^hock03]. In a Japanese example, a study on predicting snowmelt runoff from precipitation and air temperature
+alone took 0.18 mm/°C/h, counted with hourly temperatures, as the melt factor of a whole basin[^sakai93].
+
+### ENCflow equations: rain–snow split and melt
 
 Post-interception precipitation is partitioned into rain and snow and the
 snow accumulates as snow water equivalent SWE. At $`T \le`$ `snow_t_snow` it
 is all snow, at $`T \ge`$ `snow_t_rain` all rain, with a linear mixture
 between (require `snow_t_rain ≥ snow_t_snow`; if equal, that temperature
-and below give all snow). Only the liquid part reaches the surface as
-rainfall.
+and below give all snow and above it all rain). Only the liquid part reaches the surface as
+rainfall. The air temperature is evaluated at the ice-surface elevation when a glacier is active (§2).
 
 After adding the snowfall, the melt of a step (mm; $`\Delta t`$ in seconds)
 is capped by the available SWE:
@@ -272,9 +409,7 @@ is capped by the available SWE:
 \frac{\Delta t}{86400}\right)
 ```
 
-The degree-day method[^hock03] estimates melt from air temperature alone,
-folding radiation, wind and rain melt into the degree-day factor. The melt
-is converted to metres and added directly to the surface water $`h`$ with
+The melt is converted to metres and added directly to the surface water $`h`$ with
 the area conversion for void fraction and active channel width (it is not
 included in the rainfall intensity `pre`). For example, `snow_ddf` = 4, a
 temperature 3 °C above the melt threshold and $`\Delta t`$ = 3600 s give a
@@ -282,12 +417,20 @@ melt demand of 0.5 mm; if only 0.2 mm of SWE is available, 0.2 mm melts.
 Refreezing, rain retention within the snow and sublimation are not
 represented.
 
-**Basis of the defaults.** `snow_ddf` = 4 mm/°C/day is the middle of
-Hock's compilation[^hock03] (mostly 2.5–6 for snow; smaller under forest,
-larger in the open) and of the customary 3–5 of snowmelt floods in Japanese
-mountain basins. The rain/snow thresholds 0–2 °C are customary values after
-the observation that the transition occurs around a wet-bulb temperature of
-1 °C. Guide values by type are in the table of the chapter.
+### Using snowpack and snowmelt and their defaults
+
+- The default `snow_ddf` = 4 mm/°C/day is in the middle of Hock's compilation (mostly 2.5–6 for snow) and close to
+  4.3 mm/°C/day, 24 times the 0.18 mm/°C/h of the Japanese example above. A factor counted with hourly temperatures,
+  however, does not equal a degree-day factor counted with daily mean temperatures even when multiplied by 24 (when
+  the temperature varies within the day, there are melting hours even on days whose mean is below the threshold, so
+  the degree-day factor that represents the same melt is larger than 24 times the hourly one). The range
+  3–5 mm/°C/day used in Japanese mountain basins is a rough guide without a source.
+- Calibrate the degree-day factor against snow-depth gauges or the waxing and waning of the satellite-derived
+  snow-covered area. In the trial calculation (Figure 4), a difference of 3–5 mm/°C/day changes the melt-out by
+  12 days and the maximum snow water equivalent by 56 mm.
+- The default rain/snow thresholds of 0 and 2 °C bracket the Northern Hemisphere mean of 1.0 °C above. In dry regions
+  the temperature at which rain and snow are equally likely is higher (4.5 °C at 40–50 % relative humidity), so
+  consider raising the thresholds.
 
 ## 5. Parameters and the basis of their defaults
 
@@ -295,18 +438,22 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 
 | Parameter | Default | Meaning | Basis |
 |---|---:|---|---|
+| dt_prupdate | 1 min | update interval of the precipitation series | **numerical** when the time step is longer than 1 minute, the series is updated every step |
+| dt_maplist | 60 min | time interval of the distribution files | **given** give the interval of the files; the default assumes hourly rainfall maps |
+| runoff_rate | 1 | runoff rate | **method** losses are not subtracted all at once by a runoff rate (represent them with the interception, infiltration and other models) |
 | ic_alpha | 0.15 | fixed interception ratio $`\alpha`$ | **literature value** interception loss 10–25 % of broadleaf and mixed forests[^crockford00] |
 | ic_smax_mm | 1.5 mm | maximum storage $`S_{\max}`$ of the initial loss | **literature value** canopy storage 0.3–3 mm[^crockford00]; comparable with the urban depression storage 1.3–2.5 mm[^rossman15] |
 | ic_alpha_fill | 1 | interception ratio until full $`a_1`$ (0 < $`a_1`$ ≤ 1; two ratios only when given) | **method** 1 is the usual initial loss |
 | ic_alpha_full | 0 | interception ratio after full $`a_2`$ (0 ≤ $`a_2`$ ≤ 1) | **method** 0 passes everything after full (the usual initial loss) |
-| temp_lapse | 0.65 °C/100 m | temperature lapse rate | **customary value** lapse rate of the standard atmosphere |
+| temp_lapse | 0.65 °C/100 m | temperature lapse rate | **customary value** tropospheric lapse rate of the standard atmosphere, 6.5 °C/km[^ussa76] |
 | prec_lapse | 0 | precipitation gradient | **given** no correction by default |
-| evap0 | 3 mm/day | constant PET | **literature value** lower side of the warm-season $`ET_0`$ 3–5 of a humid temperate climate[^allen98] |
+| dt_tempmap_c | 1 day | time interval of the temperature distribution files | **given** give the interval of the files; the default assumes daily temperature maps |
+| evap0 | 3 mm/day | constant PET | **literature value** middle of $`ET_0`$ 2–4 in humid and sub-humid temperate regions at a mean daily temperature of about 20 °C[^allen98] |
 | evap_kc | 1 | PET conversion coefficient | **calibration** plays the role of a pan or crop coefficient |
 | evap_hglim | none (no reduction when unspecified) | subsurface storage $`h_{lim}`$ below which the dryness of the soil reduces evapotranspiration | **given and calibration** start from $`(1-p)\,TAW`$[^allen98] and calibrate against observed dry-season discharges |
-| snow_t_snow / snow_t_rain | 0 / 2 °C | rain/snow thresholds | **customary value** range based on the observed transition around a wet-bulb temperature of 1 °C |
+| snow_t_snow / snow_t_rain | 0 / 2 °C | rain/snow thresholds | **customary value** a range bracketing the Northern Hemisphere mean of 1.0 °C of the temperature at which rain and snow are equally likely[^jennings18] |
 | snow_t_melt | 0 °C | melt threshold | **customary value** standard of the degree-day method |
-| snow_ddf | 4 mm/°C/day | degree-day factor | **literature value** middle of 2.5–6 for snow[^hock03]; middle of the customary 3–5 of Japanese mountain basins |
+| snow_ddf | 4 mm/°C/day | degree-day factor | **literature value** middle of 2.5–6 for snow[^hock03]; close to a Japanese basin example (0.18 mm/°C/h)[^sakai93] |
 
 **Where to look when revising the defaults**
 
@@ -314,15 +461,60 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   (conifer / broadleaf / leafless season); the review by Crockford &
   Richardson[^crockford00] gives ranges by type.
 - The lapse rate can be taken directly from two nearby weather stations
-  at different elevations (0.5–0.7 °C/100 m depending on season).
+  at different elevations (about 0.5–0.7 °C/100 m over the seasons; a rough guide without a source).
 - Set the constant PET from FAO-56[^allen98] Penman–Monteith evaluated with
   monthly climate; when using Hamon or Thornthwaite (§3), adjust evap_kc to
   close the water balance (annual runoff).
 - The degree-day factor is usually calibrated against snow-depth gauges or
   the satellite-derived snow-covered area; Hock's review[^hock03] compiles
   values by region.
+- Raise the rain/snow thresholds in regions with low humidity (§4).
 
-## 6. Verification cases
+## 6. Accuracy and limits
+
+**Evapotranspiration**
+
+- The temperature methods (modes 3 and 4) use no radiation, wind or humidity, and for the same temperatures the
+  methods give very different values (§3). Do not trust the magnitude of their values until `evap_kc` has been matched
+  to the water balance.
+- In modes 1–4 the PET is evaluated once a day (in modes 3 and 4 from the temperature at the start of the calendar
+  day), and the change within the day (large by day, small at night) is not represented.
+- It is drawn from the soil and groundwater under snow too (the snow water equivalent is not looked at). The Hamon PET
+  is positive even below 0 °C, so the soil and groundwater dry out over a long snow season.
+- The reduction at the groundwater stage is set by the storage $`h_g`$ of layer 1 alone; the rooting depth and the
+  water of each soil layer are not represented. Evaporation from sea cells is not computed.
+
+**Interception**
+
+- Evaporation from the wet canopy is not given a rate separate from the potential evapotranspiration (it evaporates at
+  the rate of the potential evapotranspiration during rain as well).
+- Drip from the canopy is not represented; rain beyond a full storage passes through as it is. Snow is intercepted by
+  the same equations as rain (there is no separate model for snow interception).
+- The capacity of the initial loss recovers only by evapotranspiration (the treatment between floods differs from the
+  separation of the storage function method, which counts again for each flood).
+
+**Elevation corrections of temperature and precipitation**
+
+- The lapse rate is constant over the domain and does not change with season or time of day; temperature inversions
+  (warmer air higher up) cannot be represented.
+- The precipitation factor is linear in elevation; distributions with a maximum at middle elevations or with less on
+  the lee side of mountains cannot be represented. If distributed precipitation can be given, use it instead.
+
+**Snowpack and snowmelt**
+
+- Rain and snow are split by air temperature alone, without humidity (as the general part of §4 shows, humidity moves
+  the transition temperature by several °C).
+- The degree-day factor is constant over the whole domain and period (the difference between forest and open land and
+  the increase late in the melt season are given as averages over the period and the area).
+- Melt by the heat of rain, retention and refreezing of water in the snowpack, sublimation and redistribution of snow
+  by wind are not represented. Meltwater is added to the surface water without the delay of passing through the
+  snowpack.
+
+**What is verified**: test/meteo (§7) checks the transcription of the equations (coefficients, units, calendar,
+evaluation times); it does not check how well the equations fit actual evapotranspiration and snowmelt (comparison
+with observations).
+
+## 7. Verification cases
 
 - [test/prmap](../../../test/prmap/en/README.md): the time handling of precipitation (the unit and interval of distribution files, the staircase of series updates, save → restart) and the runoff rate, checked by the depth in a flat closed domain equalling the accumulated rain. It also checks that distributed rain is placed only on land cells and the checks of distribution values.
 - [test/chichibu_icmap](../../../test/chichibu_icmap/en/README.md): regression of distributing a fixed-interception-ratio file to the bands on real terrain, and the water balance of the total rain after interception.
@@ -337,10 +529,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - [test/frost](../../../test/frost/en/README.md): comparison with analytical values for the freezing index and infiltration suppression under constant air temperature.
 - [test/chichibu](../../../test/chichibu/en/README.md): regression case of uniform rainfall on a real-terrain catchment.
 
-test/meteo checks the transcription of the equations (coefficients, units, calendar, evaluation times); it does not check
-how well the equations fit actual evapotranspiration and snowmelt (comparison with observations).
-
-## 7. Changes that altered results (for comparing with earlier versions)
+## 8. Changes that altered results (for comparing with earlier versions)
 
 With the same input, versions before the following dates give different results. As a guide when comparing with
 results run earlier, the main changes in the meteorological forcing chapter are listed (newest first). "Settings
@@ -364,12 +553,15 @@ The § numbers of the development record are sections of docs/developer.md.
 
 [^crockford00]: Crockford, R. H. and Richardson, D. P. (2000): Partitioning of rainfall into throughfall, stemflow and interception: effect of forest type, ground cover and climate. *Hydrol. Process.*, 14, 2903–2920. (The ranges quoted in the text were taken down during development; the text has not been checked.)
 [^rossman15]: Rossman, L. A. (2015): Storm Water Management Model User's Manual Version 5.1. US EPA, EPA/600/R-14/413b. (customary depression storage)
+[^ussa76]: NOAA, NASA and USAF (1976): U.S. Standard Atmosphere, 1976. NOAA-S/T 76-1562, U.S. Government Printing Office, Washington, D.C. (Tropospheric lapse rate 6.5 K/km. The bibliography is from web search results; the text has not been checked.)
 [^hamon61]: Hamon, W. R. (1961): Estimating potential evapotranspiration. *J. Hydraul. Div. ASCE*, 87(HY3), 107–120. (The text has not been checked.)
-[^lu05]: Lu, J., Sun, G., McNulty, S. G. and Amatya, D. M. (2005): A comparison of six potential evapotranspiration methods for regional use in the southeastern United States. *J. Am. Water Resour. Assoc.*, 41(3), 621–633. (The bibliography is from web search results; the form of the formula has not been checked against the text.)
+[^lu05]: Lu, J., Sun, G., McNulty, S. G. and Amatya, D. M. (2005): A comparison of six potential evapotranspiration methods for regional use in the southeastern United States. *J. Am. Water Resour. Assoc.*, 41(3), 621–633. (The bibliography and the abstract are from web search results; the text and the form of the formula have not been checked.)
 [^nclhamon]: NCAR Command Language: refevt_hamon (description of the function for Hamon's potential evapotranspiration). https://www.ncl.ucar.edu/Document/Functions/Crop/refevt_hamon.shtml
 [^thornthwaite48]: Thornthwaite, C. W. (1948): An approach toward a rational classification of climate. *Geogr. Rev.*, 38, 55–94.
-[^allen98]: Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998): Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements. *FAO Irrigation and Drainage Paper*, 56.
-[^hock03]: Hock, R. (2003): Temperature index melt modelling in mountain areas. *J. Hydrol.*, 282, 104–115.
+[^allen98]: Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998): Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements. *FAO Irrigation and Drainage Paper*, 56. (The ranges of $`ET_0`$ by region were checked against Table 2 of Chapter 1 on the FAO web edition.)
+[^jennings18]: Jennings, K. S., Winchell, T. S., Livneh, B. and Molotch, N. P. (2018): Spatial variation of the rain–snow temperature threshold across the Northern Hemisphere. *Nat. Commun.*, 9, 1148. (The values were checked against the abstract and the results section.)
+[^hock03]: Hock, R. (2003): Temperature index melt modelling in mountain areas. *J. Hydrol.*, 282, 104–115. (The abstract is from web search results; the values of the compilation of degree-day factors have not been checked against the text.)
+[^sakai93]: Sakai, S. (principal investigator, Iwate University) (FY1992–1993): Improving the accuracy and the practical use of a snowmelt runoff prediction model using only precipitation and air temperature (in Japanese: 降水量と気温のみを用いた融雪流出予測モデルの精度向上と実用化に関する研究). Summary of research results of a Grant-in-Aid for Scientific Research (project number 04650449). https://kaken.nii.ac.jp/grant/KAKENHI-PROJECT-04650449/ (Checked against the summary of research results, which does not name the basin.)
 [^bergstrom95]: Bergström, S. (1995): The HBV model. In: Singh, V. P. (ed.), *Computer Models of Watershed Hydrology*, Water Resources Publications, 443–476.
 [^kimura1961]: Kimura, T. (1961): Flood runoff routing by the storage function method (in Japanese: 貯留関数法による洪水流出追跡法). Public Works Research Institute, Ministry of Construction. (Separation of effective rainfall by the primary runoff ratio and the saturation rainfall. The bibliography is from web search results; the text has not been checked.)
 [^harbaugh05]: Harbaugh, A. W. (2005): MODFLOW-2005, the U.S. Geological Survey modular ground-water model — the Ground-Water Flow Process. *U.S. Geological Survey Techniques and Methods*, 6-A16.
