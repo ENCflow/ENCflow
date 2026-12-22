@@ -127,14 +127,27 @@ Modes 3 and 4 estimate the PET (mm/day) from the daylight hours $`N`$
 temperature $`T`$ (°C):
 
 ```math
-PET_{\text{Hamon}} = 0.1651\,\frac{N}{12}\,\frac{216.7\,e_s}{T + 273.3},
+PET_{\text{Hamon}} =
+\begin{cases}
+0 & (T < 0)\\
+0.1651\,\dfrac{N}{12}\,\dfrac{216.7\,e_s}{T + 273.3} & (T \ge 0)
+\end{cases},
 \qquad
 e_s = 6.108\,\exp\!\left(\frac{17.27\,T}{T + 237.3}\right)\ [\mathrm{hPa}]
 ```
 
 ```math
-PET_{\text{Thornthwaite}} = \frac{16}{30}\left(\frac{10\,\max(T, 0)}{I}\right)^{a}\frac{N}{12},
+PET_{\text{Thornthwaite}} = \frac{E(T)}{30}\,\frac{N}{12},
 \qquad
+E(T) =
+\begin{cases}
+0 & (T \le 0)\\
+16\left(\dfrac{10\,T}{I}\right)^{a} & (0 < T < 26.5)\\
+\max\left(-415.85 + 32.24\,T - 0.43\,T^2,\ 0\right) & (T \ge 26.5)
+\end{cases}
+```
+
+```math
 I = \sum_{m=1}^{12}\left(\frac{\max(T_m, 0)}{5}\right)^{1.514},
 \quad
 a = 6.75\times10^{-7}I^3 - 7.71\times10^{-5}I^2 + 1.792\times10^{-2}I + 0.49239
@@ -146,18 +159,22 @@ density (Tetens formula) and the daylight hours. The form and the coefficient
 they give as the method of Hamon[^hamon63]; $`216.7\,e_s/(T + 273.3)`$ is the
 saturated vapor density in g/m³), with the first power of the daylight ratio
 $`N/12`$. Hamon's 1961 paper[^hamon61] gives a different form, proportional to
-the square of the daylight hours (according to its abstract). Lu et al.
-multiply by the coefficient KPEC = 1.2 and set PET = 0 below 0 °C; ENCflow
-leaves the coefficient to `evap_kc` (default 1) and uses the formula value also
-below 0 °C (our own choice; it includes evapotranspiration on days below
-0 °C, which adds to the total: 10 % of the total over the 6 March days of
-test/petmelt). The Thornthwaite formula[^thornthwaite48] is a climatological
-one whose heat index $`I`$ comes from the monthly normal temperatures, the
-monthly value being divided by 30 for a daily rate. Thornthwaite's method
-uses different values for mean monthly temperatures above 26.5 °C; this
-correction is omitted, and the same formula is used at high temperatures as
-well (our own simplification; developer.md §27). Neither uses radiation,
-wind or humidity; calibrate with `evap_kc`. Modes 3 and 4 evaluate the PET
+the square of the daylight hours (according to its abstract). PET = 0 below
+0 °C is also the form of Appendix A of Lu et al., and across 0 °C the PET jumps
+from 0 to the formula value (0.79 mm/day for 12 daylight hours). Lu et al.
+multiply by the coefficient KPEC = 1.2, while ENCflow leaves the coefficient to
+`evap_kc` (default 1; `evap_kc` = 1.2 gives the values of Lu et al.). The
+Thornthwaite formula[^thornthwaite48] is a climatological one whose heat index
+$`I`$ comes from the monthly normal temperatures; the monthly value $`E`$
+(mm/month) for a 30-day month of 12-hour days is divided by 30 for a daily
+rate. At 26.5 °C and above it uses the high-temperature form of Willmott et
+al.[^willmott85] (independent of $`I`$). The two forms do not join at 26.5 °C,
+and the monthly value jumps by +0.7 to +3.4 mm/month for $`I`$ = 25 to 150
+(+1.9 mm/month, +1.4 %, for $`I`$ = 74.6). The high-temperature form is largest
+at 37.5 °C (188.5 mm/month), and at higher temperatures PET falls as the
+temperature rises. Above 58.4 °C it becomes negative, so it is stopped at 0
+(a safeguard of our own; developer.md §27.5). Neither uses radiation, wind or
+humidity; calibrate with `evap_kc`. Modes 3 and 4 evaluate the PET
 of a day from the temperature at the start of that calendar day and keep it
 constant within the day (a daily-mean temperature series is recommended).
 Modes 2 to 4 judge the change of calendar day at the end time of the step,
@@ -320,7 +337,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - [test/sfzone](../../../test/sfzone/en/README.md): the effective rainfall through the two interception ratios of the initial loss (Kimura's f1 and R_sa, and a fixed interception ratio after the initial loss) and through the fixed interception rate agrees with the closed form $`(1 - a_1)\min(R, R_f) + (1 - a_2)\max(R - R_f, 0)`$ (the fixed rate as $`a_1 = a_2 = \alpha`$); maps of the interception ratios and the maximum storage are bit-identical to the same uniform values; save → restart while the canopy storage is filling; stop when the save lacks the canopy storage file.
 - [test/prmap](../../../test/prmap/en/README.md): with rainfall maps (prtype = 3) and the fixed interception rate, interception is applied only once, when the map is rebuilt (Log.txt bit-identical to the configuration with runoff rate 0.75), and a save → restart in the middle of a frame agrees with the uninterrupted run.
 - [test/evapdry](../../../test/evapdry/en/README.md): reduction by the dryness of the soil. In a flat closed domain, the subsurface storage after rain matches the analytical solution of $`dh_g/dt = -E\min(1, h_g/h_{lim})`$ to rounding.
-- [test/petmelt](../../../test/petmelt/en/README.md): potential evapotranspiration by the Hamon and Thornthwaite formulas and by monthly values (§3), and degree-day snowmelt (§4). In a flat closed domain the depth and the snow water equivalent match, within rounding, the accumulation by the rule that evaluates the calendar day and the temperature at the end time of the step, and their deviation from the continuously evaluated solution stays within a bound proportional to $`\Delta t`$ (the Hamon values below 0 °C are also shown).
+- [test/petmelt](../../../test/petmelt/en/README.md): potential evapotranspiration by the Hamon and Thornthwaite formulas and by monthly values (§3), and degree-day snowmelt (§4). In a flat closed domain the depth and the snow water equivalent match, within rounding, the accumulation by the rule that evaluates the calendar day and the temperature at the end time of the step, and their deviation from the continuously evaluated solution stays within a bound proportional to $`\Delta t`$. It also checks which side is used on days that start exactly at a switch of the formulas (0 °C for Hamon, 26.5 °C for Thornthwaite), the high-temperature form of Thornthwaite and its stop at 0 above 58.4 °C.
 - [test/frost](../../../test/frost/en/README.md): comparison with analytical values for the freezing index and infiltration suppression under constant air temperature.
 - [test/chichibu](../../../test/chichibu/en/README.md): regression case of uniform rainfall on a real-terrain catchment.
 
@@ -332,6 +349,7 @@ development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-22 | Potential evapotranspiration by the Hamon formula (`f_evmodel = 3`) is 0 below 0 °C, and the Thornthwaite formula (`f_evmodel = 4`) uses the high-temperature form of Willmott et al. at 26.5 °C and above ([§3](#3-potential-evapotranspiration-hamon-and-thornthwaite)) | Runs with the Hamon formula that have calendar days starting below 0 °C (before, those days also evaporated at the formula value), and runs with the Thornthwaite formula that have days at 26.5 °C or above (before, the form below 26.5 °C was used as is, and the larger the heat index $`I`$, the larger the values at high temperatures; the new values are 13.5 % smaller at 35 °C for $`I`$ = 74.6 and 15 % smaller at 30 °C for $`I`$ = 125) | §27.5 |
 | 2026-12-21 | The value of a precipitation time series (`prval`; intensity for `prtype` = 1, multiplier for `prtype` = 2) exactly at its last time is its last value ([precipitation in the chapter](forcing.md#precipitation-list_precip)) | Runs whose series ends exactly at the time of a precipitation update (every `dt_prupdate`) with a last value other than 0. Before, the value at that time was 0, and the rain (the multiplier for `prtype` = 2) from that update to the next was 0 | §88.6 |
 | 2026-12-21 | At the start of a restart (`f_state_restore = 1`), the precipitation (`prtype` = 1, 2) is built at the time of the last update ([restart chapter](restart.md#agreement-with-an-uninterrupted-run)) | Restarts of runs whose saved time is not a `dt_prupdate` update boundary (when the precipitation changes with time). Before, it was built again at the time of the restart and kept until the next update, so the run differed from an uninterrupted run | §7.6 |
 | 2026-10-29 | The runoff rate `runoff_rate` scales both the precipitation intensity passed to the water budget and the output Pr, whatever the `prtype`, and the output Pr is the precipitation entering the water budget in mm/h ([precipitation in the chapter](forcing.md#precipitation-list_precip)) | Runs with `runoff_rate` other than 1, and runs with `prtype` = 3 that output the precipitation intensity (`f_out_pre = 1`). Before, with `prtype` = 1, 2 it scaled only the output Pr and did not affect the water budget, and with `prtype` = 3 it scaled only the water budget and the output Pr stayed at the values of the file (not in mm/h unless `dt_mapunit` was 60 min) | §88.5 |
@@ -344,10 +362,11 @@ The § numbers of the development record are sections of docs/developer.md.
 [^crockford00]: Crockford, R. H. and Richardson, D. P. (2000): Partitioning of rainfall into throughfall, stemflow and interception: effect of forest type, ground cover and climate. *Hydrol. Process.*, 14, 2903–2920.
 [^rossman15]: Rossman, L. A. (2015): Storm Water Management Model User's Manual Version 5.1. US EPA, EPA/600/R-14/413b. (customary depression storage)
 [^hamon61]: Hamon, W. R. (1961): Estimating potential evapotranspiration. *J. Hydraul. Div. ASCE*, 87(HY3), 107–120. (The form is from the abstract, seen in search results; the text and the coefficient were not consulted.)
-[^lu05]: Lu, J., Sun, G., McNulty, S. G. and Amatya, D. M. (2005): A comparison of six potential evapotranspiration methods for regional use in the southeastern United States. *J. Am. Water Resour. Assoc.*, 41(3), 621–633. (Checked in the Hamon formula of Appendix A.)
+[^lu05]: Lu, J., Sun, G., McNulty, S. G. and Amatya, D. M. (2005): A comparison of six potential evapotranspiration methods for regional use in the southeastern United States. *J. Am. Water Resour. Assoc.*, 41(3), 621–633. (Checked in the Hamon formula of Appendix A and its zero below 0 °C.)
 [^hamon63]: Hamon, W. R. (1963): Computation of direct runoff amounts from storm rainfall. *Int. Assoc. Sci. Hydrol. Publ.*, 63, 52–62. (Bibliographic data from the reference list of Lu et al. 2005; the text was not consulted.)
 [^cooper69]: Cooper, P. I. (1969): The absorption of radiation in solar stills. *Solar Energy*, 12(3), 333–346. (The text was not consulted.)
 [^thornthwaite48]: Thornthwaite, C. W. (1948): An approach toward a rational classification of climate. *Geogr. Rev.*, 38, 55–94.
+[^willmott85]: Willmott, C. J., Rowe, C. M. and Mintz, Y. (1985): Climatology of the terrestrial seasonal water cycle. *J. Climatol.*, 5, 589–606. (The high-temperature form, the switches at 26.5 °C and 0 °C, and the statement that the computations are made daily were checked in the manuscript included in NASA report N84-17729, the final report of NASA grant NAG 5-107, 1984; the published version was not consulted.)
 [^allen98]: Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998): Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements. *FAO Irrigation and Drainage Paper*, 56.
 [^hock03]: Hock, R. (2003): Temperature index melt modelling in mountain areas. *J. Hydrol.*, 282, 104–115.
 [^bergstrom95]: Bergström, S. (1995): The HBV model. In: Singh, V. P. (ed.), *Computer Models of Watershed Hydrology*, Water Resources Publications, 443–476.

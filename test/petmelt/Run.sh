@@ -6,7 +6,7 @@
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh serial || exit 1
 
-tags="hamon thorn monthly melt"
+tags="hamon thorn thorn_hot monthly melt"
 for tag in $tags; do
     rm -rf result_$tag
     ./encflow param_$tag.txt > Screen_$tag.log 2>&1 \
@@ -16,5 +16,5 @@ python3 "$sdir/Check_petmelt.py" $tags || exit 1
 
 rm -rf result_serial && mkdir result_serial
 for tag in $tags; do cp result_$tag/Log.txt result_serial/Log_$tag.txt; done
-for tag in hamon thorn monthly; do cp result_$tag/evap.csv result_serial/evap_$tag.csv; done
+for tag in hamon thorn thorn_hot monthly; do cp result_$tag/evap.csv result_serial/evap_$tag.csv; done
 echo "=== petmelt verification PASS ==="

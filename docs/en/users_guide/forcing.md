@@ -484,10 +484,16 @@ list_meteo / list_evap / list_snow in
   give it instead.
 - **Potential evapotranspiration comes from a temperature formula or a given value**: the Hamon and
   Thornthwaite formulas (`f_evmodel` = 3 and 4) are simple methods that use no radiation, wind or
-  humidity, and are meant to be calibrated with `evap_kc`. The Thornthwaite formula omits the
-  correction for mean monthly temperatures above 26.5 °C. The Hamon formula returns a positive
-  value also below 0 °C (the form of the source is 0 below 0 °C). The temperature at the start of
-  each calendar day sets that day's value, which stays constant within the day. There is no
+  humidity, and are meant to be calibrated with `evap_kc`. Both are discontinuous at their
+  switches. The Hamon formula is 0 below 0 °C and jumps to the formula value at 0 °C. The
+  Thornthwaite formula jumps a little where it switches to the high-temperature form at 26.5 °C,
+  and above 37.5 °C its value falls as the temperature rises (0 above 58.4 °C). The Thornthwaite
+  formula and its high-temperature form are formulas for monthly mean temperatures, and ENCflow
+  uses the temperature at the start of the calendar day as is. Daily temperatures swing more than
+  monthly means, so they cross the switches more easily and also fall more easily above 37.5 °C
+  ([explanation §3](forcing_models.md#3-potential-evapotranspiration-hamon-and-thornthwaite)). The
+  temperature at the start of each calendar day sets that day's value, which stays constant within
+  the day. There is no
   Penman-Monteith or similar formula. Evapotranspiration is taken, as far as water is available,
   from the canopy storage, then surface water, then storage, then groundwater; the vertical
   distribution of soil moisture, the difference between bare-soil evaporation and plant
@@ -501,8 +507,8 @@ list_meteo / list_evap / list_snow in
   dryness, the time series of potential evapotranspiration, potential evapotranspiration by the
   Hamon and Thornthwaite formulas and by monthly values, and the degree-day melt are checked
   against analytical solutions or closed forms (the list above). The check of Hamon and
-  Thornthwaite covers only March at 35° N and confirms that ENCflow computes the formulas as
-  written. No comparison has been made with observed evapotranspiration, snowpack or snowmelt
+  Thornthwaite covers only March at 35° N (and, for Thornthwaite, high temperatures in July) and
+  confirms that ENCflow computes the formulas as written. No comparison has been made with observed evapotranspiration, snowpack or snowmelt
   runoff (the examples with snow or evapotranspiration are idealized set-ups).
 
 ## References

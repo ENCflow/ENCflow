@@ -4,9 +4,9 @@
   python3 Fig.py        → figs/setup.svg(配置と与える気温・暦)・figs/result.svg(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
-結果図は ./Run.sh の結果(result_hamon/・result_thorn/・result_monthly/・result_melt/ の Log.txt・evap.csv)を
-読み、式の値・規則どおりの積算・連続の解は Check_petmelt.py の関数と値(EVAP・MELT・day_info・log_rows・
-melt_cont)で計算する。
+結果図は ./Run.sh の結果(result_hamon/・result_thorn/・result_thorn_hot/・result_monthly/・result_melt/ の
+Log.txt・evap.csv)を読み、式の値・規則どおりの積算・連続の解は Check_petmelt.py の関数と値(EVAP・MELT・day_info・
+log_rows・melt_cont・thorn_low・thorn_high)で計算する。
 """
 import csv
 import math
@@ -24,11 +24,14 @@ from figlib import T  # noqa: E402
 import Check_petmelt as CK  # noqa: E402
 
 os.chdir(HERE)                             # CK.log_rows は result_<tag>/ を相対で読む
-COL = {'hamon': F.SERIES[0], 'thorn': F.SERIES[1], 'monthly': F.SERIES[2], 'swe': F.SERIES[3],
-       'surf': F.SERIES[4]}
+COL = {'hamon': F.SERIES[0], 'thorn': F.SERIES[1], 'monthly': F.SERIES[2], 'thorn_hot': F.SERIES[3],
+       'swe': F.SERIES[4], 'surf': F.SERIES[5]}
+MARK = {'hamon': 'o', 'thorn': 's', 'thorn_hot': '^', 'monthly': 'D'}   # 色だけに頼らない構成の印
 NAME = {'hamon': T('hamon(Hamon、kc = 1.2)', 'hamon (Hamon, kc = 1.2)'),
-        'thorn': T('thorn(Thornthwaite)', 'thorn (Thornthwaite)'),
+        'thorn': T('thorn(Thornthwaite、3 月)', 'thorn (Thornthwaite, March)'),
+        'thorn_hot': T('thorn_hot(Thornthwaite、7 月)', 'thorn_hot (Thornthwaite, July)'),
         'monthly': T('monthly(月別、kc = 0.8)', 'monthly (monthly, kc = 0.8)')}
+EVTAGS = ('hamon', 'thorn', 'thorn_hot', 'monthly')
 H = 3600.0
 
 
@@ -49,6 +52,13 @@ def days_of(tag):
 
 def mmdd(date):
     return '%d/%d' % (date.month, date.day)
+
+
+def day_tag(date, doy, width):
+    """暦日の札。幅が 1 日に満たない最後の日は通日の語を省く"""
+    if width < 0.75 * CK.SECDAY:
+        return '%s\n(%d)' % (mmdd(date), doy)
+    return '%s\n(%s %d)' % (mmdd(date), T('通日', 'doy'), doy)
 
 
 def evap_rows(tag):
@@ -85,12 +95,16 @@ def melt_phases():
 
 
 def setup():
-    fig = F.plt.figure(figsize=(11.0, 7.6))
-    gs = fig.add_gridspec(2, 2, width_ratios=[0.8, 1.2], hspace=0.42, wspace=0.28)
-    a = fig.add_subplot(gs[0, 0])
-    b = fig.add_subplot(gs[0, 1])
-    c = fig.add_subplot(gs[1, 0])
-    d = fig.add_subplot(gs[1, 1])
+    fig = F.plt.figure(figsize=(11.0, 11.4))
+    outer = fig.add_gridspec(3, 1, hspace=0.42)
+    top = outer[0:2].subgridspec(2, 2, width_ratios=[0.8, 1.2], hspace=0.42, wspace=0.28)
+    bot = outer[2].subgridspec(1, 2, width_ratios=[1.2, 0.8], wspace=0.28)
+    a = fig.add_subplot(top[0, 0])
+    b = fig.add_subplot(top[0, 1])
+    c = fig.add_subplot(top[1, 0])
+    d = fig.add_subplot(top[1, 1])
+    e = fig.add_subplot(bot[0, 0])
+    f = fig.add_subplot(bot[0, 1])
 
     # (a) 平面: 平らな閉領域
     n, dx = 12, 100.0
@@ -98,8 +112,8 @@ def setup():
     F.rect(a, 0, 0, L, L, F.WATER, zorder=0)
     F.cellgrid(a, 0, L, 0, L, dx, dx, color='white', lw=0.6)
     F.rect(a, 0, 0, L, L, 'none', ec=F.WALL, lw=2.4, zorder=5)
-    F.label(a, L / 2, L * 0.70, T('hamon・thorn・monthly:\n水深 0.1 m の水 → 蒸発散だけで減る',
-                                  'hamon, thorn, monthly:\n0.1 m of water,\nlost only to evaporation'),
+    F.label(a, L / 2, L * 0.70, T('hamon・thorn・thorn_hot・\nmonthly: 水深 0.1 m の水\n→ 蒸発散だけで減る',
+                                  'hamon, thorn, thorn_hot,\nmonthly: 0.1 m of water,\nlost only to evaporation'),
             ha='center', va='center')
     F.label(a, L / 2, L * 0.30, T('melt: 積雪水量 20 mm\n+ 一様な雨 1 mm/h → 融雪',
                                   'melt: snow water equivalent\n20 mm + uniform rain 1 mm/h\n→ snowmelt'),
@@ -112,7 +126,7 @@ def setup():
     a.set_ylim(-260, L + 40)
     a.set_aspect('equal')
     a.axis('off')
-    a.set_title(T('(a) 平面(4 構成で共通)', '(a) Plan (all four configurations)'))
+    a.set_title(T('(a) 平面(5 構成で共通)', '(a) Plan (all five configurations)'))
 
     # (b) hamon・thorn の気温と暦日。その暦日の可能蒸発散は暦日の先頭の気温で決まる
     c0 = CK.EVAP['hamon']
@@ -129,8 +143,7 @@ def setup():
                label=T('その暦日の PET に使う気温(暦日の先頭の値)', "temperature for the day's PET (value at its start)")
                if first else None)
         b.plot([max(tday, -12 * H) / H], [tc], marker='o', ms=5, color=F.TEXT, mec='white', mew=0.8, ls='none')
-        F.note(b, (lo + hi) / 2 / H, 25.5, '%s\n(%s %d)' % (mmdd(date), T('通日', 'doy'), doy), ha='center',
-               va='bottom', fontsize=7.5)
+        F.note(b, (lo + hi) / 2 / H, 25.5, day_tag(date, doy, hi - lo), ha='center', va='bottom', fontsize=7.5)
         first = False
     b.set_xlim(-12, c0['tt'] / H)
     b.set_ylim(-9, 31)
@@ -185,6 +198,71 @@ def setup():
     d.set_ylabel(T('気温 (℃)', 'air temperature (°C)'))
     d.set_title(T('(d) melt: 気温と、雨と雪・融雪の閾値', '(d) melt: temperature and the rain/snow and melt thresholds'))
     F.grid(d, axis='y')
+
+    # (e) thorn_hot の気温と暦日。系列は折れ線なので節と端だけで描ける
+    ch = CK.EVAP['thorn_hot']
+    ser = CK.secs(ch['temp'])
+    pts = [(-12 * H, ser[0][1])] + ser + ([(ch['tt'], CK.interp(ser, ch['tt']))] if ser[-1][0] < ch['tt'] else [])
+    e.plot([t / H for t, _ in pts], [v for _, v in pts], color=F.THEORY, lw=1.4,
+           label=T('気温の系列(t < 0 は最初の値)', 'air temperature series (first value for t < 0)'))
+    for v, txt, x, ha in ((CK.TW_ZERO, T('%.1f ℃: 高温の式が負(超えると 0)', '%.1f °C: high form negative (0 above)'),
+                           ch['tt'] / H - 1.0, 'right'),
+                          (CK.TW_PEAK, T('%.1f ℃: 高温の式の最大', '%.1f °C: maximum of the high form'), 15.0, 'left'),
+                          (CK.TW_HIGH, T('%.1f ℃: 高温の式に替わる', '%.1f °C: switch to the high form'),
+                           ch['tt'] / H - 1.0, 'right')):
+        e.axhline(v, color=F.TEXT2, lw=0.9, ls=(0, (1, 2)))
+        F.note(e, x, v + 0.5, txt % v, ha=ha, va='bottom', fontsize=7.5)
+    first = True
+    for dd, date, doy, tday, tc, _ in days_of('thorn_hot'):
+        e.axvline(tday / H, color=F.GRID, lw=1.0, zorder=0)
+        lo, hi = max(tday, -12 * H), min(tday + CK.SECDAY, ch['tt'])
+        e.plot([lo / H, hi / H], [tc, tc], color=F.TEXT2, lw=1.2, ls=(0, (4, 2)),
+               label=T('その暦日の PET に使う気温(暦日の先頭の値)', "temperature for the day's PET (value at its start)")
+               if first else None)
+        e.plot([max(tday, -12 * H) / H], [tc], marker='o', ms=5, color=F.TEXT, mec='white', mew=0.8, ls='none')
+        F.note(e, (lo + hi) / 2 / H, 63.0, day_tag(date, doy, hi - lo), ha='center', va='bottom', fontsize=7.5)
+        first = False
+    e.set_xlim(-12, ch['tt'] / H)
+    e.set_ylim(17, 69)
+    e.set_xticks(np.arange(0, ch['tt'] / H + 1, 24))
+    e.set_xlabel(T('時刻 t (時間)。縦線: 暦日の境目(12 時)', 'time t (h); vertical lines: day boundaries (12:00)'))
+    e.set_ylabel(T('気温 (℃)', 'air temperature (°C)'))
+    e.set_title(T('(e) thorn_hot: 気温と暦日(2026 年 7 月、北緯 35°)',
+                  '(e) thorn_hot: temperature and calendar days (July 2026, 35° N)'))
+    e.legend(loc='lower right', fontsize=7.5)
+    F.grid(e, axis='y')
+
+    # (f) Thornthwaite の月の値 E(T)(可照時間で補正する前)。26.5 ℃ 未満の式(実線)と 26.5 ℃ 以上の式(破線)
+    i, aa = CK.heat_index(CK.NORMAL)
+    t_lo = np.linspace(0.0, CK.TW_HIGH, 200)
+    f.plot([-8.0, 0.0], [0.0, 0.0], color=F.THEORY, lw=1.4)
+    f.plot(t_lo, [CK.thorn_low(i, aa, x) for x in t_lo], color=F.THEORY, lw=1.4,
+           label=T('26.5 ℃ 未満の式(I = %.2f)' % i, 'form below 26.5 °C (I = %.2f)' % i))
+    t_hi = np.linspace(CK.TW_HIGH, 63.0, 300)
+    f.plot(t_hi, [max(CK.thorn_high(x), 0.0) for x in t_hi], color=F.THEORY, lw=1.4, ls=(0, (6, 2)),
+           label=T('26.5 ℃ 以上の式(Willmott ら)', 'form at 26.5 °C and above (Willmott et al.)'))
+    for tag in ('thorn', 'thorn_hot'):
+        cc = CK.EVAP[tag]
+        tcs = [tc for _, _, _, _, tc, _ in days_of(tag)]
+        f.plot(tcs, [CK.thorn_month(cc, x) for x in tcs], ls='none', marker=MARK[tag], ms=6, color=COL[tag],
+               mec='white', mew=0.8, label=T('%s の暦日' % tag, 'days of %s' % tag), zorder=4)
+    F.note(f, CK.TW_HIGH + 2.0, 112.0,
+           T('26.5 ℃ で\n%+.1f mm/month' % (CK.thorn_high(CK.TW_HIGH) - CK.thorn_low(i, aa, CK.TW_HIGH)),
+             '%+.1f mm/month\nat 26.5 °C' % (CK.thorn_high(CK.TW_HIGH) - CK.thorn_low(i, aa, CK.TW_HIGH))),
+           ha='left', va='top', fontsize=7.5)
+
+    F.note(f, CK.TW_PEAK + 1.0, CK.thorn_high(CK.TW_PEAK) + 8.0,
+           T('最大 %.1f(%.1f ℃)' % (CK.thorn_high(CK.TW_PEAK), CK.TW_PEAK),
+             'max %.1f (%.1f °C)' % (CK.thorn_high(CK.TW_PEAK), CK.TW_PEAK)), ha='left', va='bottom', fontsize=7.5)
+    F.note(f, 52.0, 12.0, T('%.1f ℃ を超えると 0 →' % CK.TW_ZERO, '0 above %.1f °C →' % CK.TW_ZERO),
+           ha='right', va='bottom', fontsize=7.5)
+    f.set_xlim(-8, 63)
+    f.set_ylim(-8, 285)
+    f.set_xlabel(T('暦日の先頭の気温 T (℃)', 'temperature at the start of the day T (°C)'))
+    f.set_ylabel(T('月の値 E (mm/month、補正の前)', 'monthly value E (mm/month, unadjusted)'))
+    f.set_title(T('(f) Thornthwaite 式の月の値', '(f) Thornthwaite: monthly value'))
+    f.legend(loc='upper left', fontsize=7.0)
+    F.grid(f, axis='y')
     F.save(fig, 'setup.svg')
 
 
@@ -198,7 +276,7 @@ def result():
     e = fig.add_subplot(gs[1, 9:12])
 
     # (a) 暦日ごとの可能蒸発散: 式(線)と evap.csv の pet_ref_mmday(点)
-    for tag in ('hamon', 'thorn'):
+    for tag in ('hamon', 'thorn', 'thorn_hot'):
         cc = CK.EVAP[tag]
         first = True
         for dd, date, doy, tday, tc, petd in days_of(tag):
@@ -207,16 +285,21 @@ def result():
                    label=T('式(kc × PET_d)', 'formula (kc × PET_d)') if tag == 'hamon' and first else None)
             first = False
         r = [(t, p) for t, p in evap_rows(tag) if t > 0 and int(round(t / H)) % 3 == 0]
-        a.plot([t / H for t, _ in r], [p for _, p in r], ls='none', marker='o', ms=3.5, color=COL[tag],
+        a.plot([t / H for t, _ in r], [p for _, p in r], ls='none', marker=MARK[tag], ms=3.5, color=COL[tag],
                label=NAME[tag] + T(': evap.csv', ': evap.csv'))
     cold = [tday for dd, date, doy, tday, tc, petd in days_of('hamon') if tc < 0.0]
     hi = cold[-1] + CK.SECDAY
     a.axvspan(0.0, hi / H, color=F.WINDOW, lw=0, zorder=0)
-    F.note(a, 2, 1.85, T('気温 0 ℃ 未満の 2 日:\nHamon は正の値(Lu ら 2005 の\n付録の形では 0)、Thornthwaite は 0',
-                         'two days below 0 °C:\nHamon is positive (0 in the form\nof Lu et al. 2005, Appendix A);\nThornthwaite is 0'),
+    F.note(a, 2, 1.7, T('hamon: 0 ℃ 未満の 2 日は 0\nthorn: 0 ℃ 以下の 3 日は 0\nthorn_hot: 最初の 12 時間(60 ℃)は 0',
+                         'hamon: 0 on the two days below 0 °C\nthorn: 0 on the three days at or below 0 °C\n'
+                         'thorn_hot: 0 in the first 12 h (60 °C)'),
            ha='left', va='bottom', fontsize=7.5)
+    d5, d6 = [x for x in days_of('thorn_hot') if x[0] in (5, 6)]
+    F.note(a, 126, 6.5, T('40.5 ℃ の日は\n37.0 ℃ の日より\n%.1f %% 小さい' % ((1.0 - d6[5] / d5[5]) * 100),
+                                   '40.5 °C day is\n%.1f %% below\nthe 37.0 °C day' % ((1.0 - d6[5] / d5[5]) * 100)),
+           ha='center', va='top', fontsize=7.5)
     a.set_xlim(0, 144)
-    a.set_ylim(-0.15, 4.2)
+    a.set_ylim(-0.15, 9.6)
     a.set_xticks(np.arange(0, 145, 24))
     a.set_xlabel(T('時刻 t (時間)', 'time t (h)'))
     a.set_ylabel(T('可能蒸発散 kc × PET (mm/day)', 'potential evapotranspiration kc × PET (mm/day)'))
@@ -225,7 +308,7 @@ def result():
     F.grid(a, axis='y')
 
     # (b) 積算の蒸発量: Log の S から h0 − S(点)と連続の解(線)
-    for tag in ('hamon', 'thorn', 'monthly'):
+    for tag in EVTAGS:
         cc = CK.EVAP[tag]
         rows = CK.log_rows(tag)
         col = 'S' if 'S' in rows[0][1] else 'S_surf'
@@ -234,10 +317,10 @@ def result():
         b.plot(tl / H, [cont_loss(tag, x) * 1e3 for x in tl], color=F.THEORY, lw=1.0, ls=(0, (5, 2)),
                label=T('連続の解(暦日の間ずっと kc × PET_d)', 'continuous (kc × PET_d all through the day)')
                if tag == 'hamon' else None, zorder=2)
-        b.plot([t / H for t, _ in r], [x for _, x in r], ls='none', marker='o', ms=3.5, color=COL[tag],
+        b.plot([t / H for t, _ in r], [x for _, x in r], ls='none', marker=MARK[tag], ms=3.5, color=COL[tag],
                label=NAME[tag] + T(': 0.1 m − S', ': 0.1 m − S'), zorder=3)
     b.set_xlim(0, 144)
-    b.set_ylim(0, 11)
+    b.set_ylim(0, 36)
     b.set_xticks(np.arange(0, 145, 24))
     b.set_xlabel(T('時刻 t (時間)', 'time t (h)'))
     b.set_ylabel(T('積算の蒸発量 (mm)', 'cumulative evaporation (mm)'))
@@ -280,25 +363,24 @@ def result():
     F.grid(c, axis='y')
 
     # (d) 蒸発散: モデル − 連続の解 (µm) と上限 −Δt·Σ|kc·ΔPET_d|
-    for tag in ('hamon', 'thorn', 'monthly'):
+    for tag in EVTAGS:
         cc = CK.EVAP[tag]
         rows = CK.log_rows(tag)
         col = 'S' if 'S' in rows[0][1] else 'S_surf'
         tv = [t for t, _ in rows]
         diff = [((cc['h0'] - v[col]) - cont_loss(tag, t)) * -1e6 for t, v in rows]
-        d.plot([t / H for t in tv], diff, color=COL[tag], lw=1.3, label=tag)
+        d.plot([t / H for t in tv], diff, color=COL[tag], lw=1.3, label=tag, marker=MARK[tag], ms=3.5,
+               markevery=(6 * EVTAGS.index(tag), 24))
         pets = [p for _, _, _, _, _, p in days_of(tag)]
         bound = CK.DT * sum(abs(y - x) for x, y in zip(pets, pets[1:])) * cc['kc'] * CK.MMDAY2MS
         d.axhline(-bound * 1e6, color=COL[tag], lw=0.9, ls=(0, (2, 2)))
-    F.note(d, 2, -2.45, T('破線: 上限 −Δt·Σ|kc·ΔPET_d|', 'dashed: bound −Δt·Σ|kc·ΔPET_d|'), ha='left', va='top',
-           fontsize=7.5)
     d.set_xlim(0, 144)
-    d.set_ylim(-2.7, 0.3)
+    d.set_ylim(-6.9, 0.3)
     d.set_xticks(np.arange(0, 145, 48))
     d.set_xlabel(T('時刻 t (時間)', 'time t (h)'))
     d.set_ylabel(T('水深: モデル − 連続の解 (µm)', 'depth: model − continuous (µm)'))
     d.set_title(T('(d) 蒸発散の差', '(d) Evaporation: difference'))
-    d.legend(loc='upper right', fontsize=7.5)
+    d.legend(loc='lower center', ncol=2, fontsize=7.0, columnspacing=0.8, handlelength=1.6)
     F.grid(d, axis='y')
 
     # (e) 融雪: モデル − 連続の解 (µm) と上限 −Δt × 速さの全変動

@@ -451,14 +451,24 @@ function pet_mmday(ev, tc, doy) result(petd)
   select case (ev%model)
     case (3)
       ! Hamon: Lu ら (2005) の付録 A の形 0.1651・(N/12)・飽和水蒸気密度 216.7 es/(T+273.3)。
-      !   Lu らの係数 1.2 は evap_kc に任せ、0 ℃ 未満も 0 にしない(独自。developer.md §27.4)。
-      !   es (hPa) = 6.108 exp(17.27 T / (T + 237.3))(Tetens)
-      es = 6.108 * exp(17.27 * tc / (tc + 237.3))
-      petd = 0.1651 * (dn / 12.0) * 216.7 * es / (tc + 273.3)
+      !   0 ℃ 未満は 0(同付録の "PET = 0 when T < 0")。Lu らの係数 1.2 は evap_kc に任せる
+      !   (developer.md §27.4・§27.5)。es (hPa) = 6.108 exp(17.27 T / (T + 237.3))(Tetens)
+      if (tc < 0.0) then
+        petd = 0.0
+      else
+        es = 6.108 * exp(17.27 * tc / (tc + 237.3))
+        petd = 0.1651 * (dn / 12.0) * 216.7 * es / (tc + 273.3)
+      end if
     case (4)
-      ! Thornthwaite (1948) の日割り: 16・(10 T+/I)^a・(N/12)/30
-      !   高温域(>26.5℃)の修正式は省略(§27 既知の妥協)
-      petd = 16.0 * (10.0 * max(tc, 0.0) / ev%tw_i)**ev%tw_a * (dn / 12.0) / 30.0
+      ! Thornthwaite (1948) の日割り: 月の値 E (mm/month) × (N/12)/30。E は 0 ℃ 以下で 0、
+      !   26.5 ℃ 未満で 16・(10 T/I)^a、26.5 ℃ 以上で Willmott ら (1985) の高温の式
+      !   −415.85 + 32.24 T − 0.43 T²(I によらない。37.5 ℃ で最大)。58.4 ℃ を超えると
+      !   高温の式が負になるので 0 で止める(独自の安全策。§27.5)
+      if (tc >= 26.5) then
+        petd = max(-415.85 + 32.24 * tc - 0.43 * tc * tc, 0.0) * (dn / 12.0) / 30.0
+      else
+        petd = 16.0 * (10.0 * max(tc, 0.0) / ev%tw_i)**ev%tw_a * (dn / 12.0) / 30.0
+      end if
     case default
       petd = 0.0
   end select

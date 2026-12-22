@@ -14,8 +14,9 @@
   !      (exclusive choice) ----
   !   1: constant rate (evap0)
   !   2: monthly climatology (evap_monthly)
-  !   3: Hamon formula (air temperature + possible sunshine duration)
-  !   4: Thornthwaite formula (temp_normal required in addition to 3)
+  !   3: Hamon formula (air temperature + possible sunshine duration; 0 below 0 degC)
+  !   4: Thornthwaite formula (temp_normal required in addition to 3; high-temperature
+  !      form at 26.5 degC and above)
   !   5: time series (evap_val; no calendar; folded by the cyclic forcing t_cycle)
   f_evmodel = 3
 

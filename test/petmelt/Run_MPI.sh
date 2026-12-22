@@ -1,7 +1,7 @@
 #!/bin/bash
 # petmelt: MPI 実行(N ランク)+ 解析検定(可能蒸発散の式 f_evmodel = 2・3・4 と度日法の融雪。developer.md §27・§29・§31)
 #   ./Run_MPI.sh [N](既定 2。行は 12 なので N <= 6)
-# Run.sh と同じ 4 本を N ランクで回し、同じ判定(Check_petmelt.py)を行う。全セルが同じ状態で流れがないので、
+# Run.sh と同じ 5 本を N ランクで回し、同じ判定(Check_petmelt.py)を行う。全セルが同じ状態で流れがないので、
 # 結果はランク数によらない。N が 1 でなければ、全部の構成を同じ実行ファイルの 1 ランクでも回し、Log.txt と
 # evap.csv がバイト一致することを確かめる。Run.sh が残した result_serial/ があれば、逐次ともバイト一致する
 # ことを確かめる(既定のビルドでは不一致を不合格にし、fast のビルドでは警告だけにする。serial_cmp.sh。
@@ -13,7 +13,7 @@ sdir=$(dirname "$(readlink -f "$0")")
 . "$sdir/../Scripts/mpi_env.sh" "$NP"
 export ENCFLOW_EXPECT_NP="$NP"
 
-tags="hamon thorn monthly melt"
+tags="hamon thorn thorn_hot monthly melt"
 outs() {   # outs <構成> → 比べる出力(melt は蒸発散を使わないので evap.csv がない)
     if [ "$1" = melt ]; then echo Log.txt; else echo Log.txt evap.csv; fi
 }

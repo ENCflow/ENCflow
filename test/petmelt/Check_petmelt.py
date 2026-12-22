@@ -2,17 +2,17 @@
 # =====================================================================
 # petmelt: 可能蒸発散の式(Hamon・Thornthwaite・月別の値)と度日法の融雪の検定
 # (reference なし。developer.md §27・§29・§31)
-#   使い方: Check_petmelt.py [tag ...]   (省略時は hamon thorn monthly melt)
+#   使い方: Check_petmelt.py [tag ...]   (省略時は hamon thorn thorn_hot monthly melt)
 #   読むもの: result_<tag>/Log.txt と result_<tag>/evap.csv(Run.sh・Run_MPI.sh が作る)
 #
 #   平らな閉領域(12 × 12 セル)で、全セルが同じ状態のまま流れが起きないので、Log の
 #   S(S_surf。領域平均の水深)はセルの水深そのもの。
 #
-#   hamon・thorn・monthly: 水深 h0 = 0.1 m の水が蒸発散だけで減る。ステップ k(時刻
+#   hamon・thorn・thorn_hot・monthly: 水深 h0 = 0.1 m の水が蒸発散だけで減る。ステップ k(時刻
 #     (k−1)Δt → kΔt)の減りは kc·PET_d·Δt で、d はステップの終わりの時刻 kΔt の暦日
 #     floor((kΔt + sec0)/86400)(sec0 = date0_c の時刻の秒)。PET_d は、その暦日の先頭の時刻
 #     d·86400 − sec0 の気温(系列の線形補間。系列より前は最初の値)と通日から式で求める
-#     (hamon: Hamon、thorn: Thornthwaite。可照時間は Cooper の赤緯)か、その暦日の月の値
+#     (hamon: Hamon、thorn・thorn_hot: Thornthwaite。可照時間は Cooper の赤緯)か、その暦日の月の値
 #     (monthly)。暦(日付・通日・月)は Python の datetime で求める(ENCflow の暦の計算とは
 #     独立)。判定:
 #     (1) この規則で同じ順に積算した水深と Log の S の差が、全体の減りの 1e-9 以下
@@ -24,11 +24,15 @@
 #     (4) 連続の解(暦日 d の間ずっと kc·PET_d で減る)との差が Δt·Σ_d |kc·(PET_{d+1} − PET_d)|
 #         以下(暦日の替わりをステップの終わりの時刻で判定するので、替わり目ごとに 1 ステップ
 #         早く新しい値になる)。
-#     thorn は (5) 気温が 0 ℃ 以下の暦日(0・1 日目)は PET が 0 で、水深が h0 のまま、
-#     monthly は (5) 閏日 2028-02-29 をはさみ、3 月 1 日の 0 時(t = 42 時間)のステップから
-#     3 月の値になる(41・42 時間の pet_ref_mmday)ことも確かめる。
-#     報告のみ(判定しない): 可照時間の Cooper の式と FAO-56(Allen ら 1998)の式の差、
-#     hamon の 0 ℃ 未満の日の蒸発量(Lu ら 2005 の付録の形は 0 ℃ 未満で PET = 0)。
+#     hamon・thorn・thorn_hot は (5) 式の値が 0 になる最初の暦日(hamon は 0 ℃ 未満の 0・1 日目、thorn は
+#     0 ℃ 以下の 0〜2 日目、thorn_hot は高温の式が負になる 58.4 ℃ 超の 0 日目)は PET が 0 で、水深が h0 の
+#     まま(hamon は、ちょうど 0 ℃ の 2 日目の pet_ref_mmday が式の正の値であることも確かめる)、
+#     thorn_hot は (6) 先頭の気温がちょうど 26.5 ℃ の暦日の pet_ref_mmday が高温の式の値で、26.5 ℃ 未満の
+#     式の値とは許容の 10 倍より離れる(≥ と > の取り違えを見分ける)、monthly は (5) 閏日 2028-02-29 を
+#     はさみ、3 月 1 日の 0 時(t = 42 時間)のステップから 3 月の値になる(41・42 時間の pet_ref_mmday)ことも
+#     確かめる。
+#     報告のみ(判定しない): 可照時間の Cooper の式と FAO-56(Allen ら 1998)の式の差、hamon の 0 ℃ 未満の
+#     日の式の値(使わない値)、thorn_hot の 26.5 ℃ での 2 つの式の差(熱指数 I ごと)と高温の式の最大。
 #
 #   melt: 積雪水量 swe0 = 20 mm に一様な雨 P = 1 mm/h。ステップの終わりの時刻の気温 T で、
 #     降水の雪の割合 fs(T)(snow_t_snow 以下で 1、snow_t_rain 以上で 0、間は直線)を決め、
@@ -59,9 +63,10 @@ PET_ATOL = 5e-5                            # pet_ref_mmday の f0.4 の丸め (m
 VTOL = 1e-6                                # evap.csv の体積の es15.7 の精度(相対)
 LOG_ATOL = 2e-14                           # Log の 14 桁の表示の丸め(2 列の差)
 
-# 蒸発散の構成(param_hamon.txt・param_thorn.txt・param_monthly.txt と同じ値)
+# 蒸発散の構成(param_hamon.txt・param_thorn.txt・param_thorn_hot.txt・param_monthly.txt と同じ値)
 # temp: 気温の系列 (経過日, ℃)
-TEMP = [(0.0, -6.0), (6.0, 24.0)]
+TEMP = [(0.0, -7.5), (6.0, 22.5)]                      # param_hamon.txt・param_thorn.txt
+TEMP_HOT = [(0.0, 60.0), (0.5, 23.0), (1.5, 26.5), (6.0, 42.25)]     # param_thorn_hot.txt
 NORMAL = [5.4, 6.1, 9.4, 14.3, 18.8, 21.9, 25.7, 26.9, 23.3, 18.0, 12.5, 7.7]
 PMON = [0.6, 0.9, 1.5, 2.4, 3.0, 3.3, 3.9, 4.2, 3.0, 2.1, 1.2, 0.6]
 EVAP = {
@@ -69,6 +74,8 @@ EVAP = {
                   h0=0.1, temp=TEMP),
     "thorn": dict(model=4, kc=1.0, lat=35.0, date0=datetime.datetime(2026, 3, 18, 12, 0), tt=6 * SECDAY,
                   h0=0.1, temp=TEMP, normal=NORMAL),
+    "thorn_hot": dict(model=4, kc=1.0, lat=35.0, date0=datetime.datetime(2026, 7, 20, 12, 0), tt=6 * SECDAY,
+                      h0=0.1, temp=TEMP_HOT, normal=NORMAL),
     "monthly": dict(model=2, kc=0.8, lat=None, date0=datetime.datetime(2028, 2, 28, 6, 0), tt=4 * SECDAY,
                     h0=0.1, pmon=PMON),
 }
@@ -155,19 +162,49 @@ def heat_index(normal):
     i = 0.0
     for tn in normal:
         i = i + (max(tn, 0.0) / 5.0) ** 1.514
-    a = ((6.75e-7 * i - 7.71e-5) * i + 1.792e-2) * i + 0.49239
-    return i, a
+    return i, tw_exponent(i)
+
+
+def tw_exponent(i):
+    """Thornthwaite の指数 a(熱指数 I の 3 次式)"""
+    return ((6.75e-7 * i - 7.71e-5) * i + 1.792e-2) * i + 0.49239
+
+
+TW_HIGH = 26.5                             # Thornthwaite の高温の式に替わる気温 (℃。Willmott ら 1985)
+TW_PEAK = 32.24 / (2.0 * 0.43)             # 高温の式が最大になる気温 (℃)
+TW_ZERO = (32.24 + math.sqrt(32.24 ** 2 - 4.0 * 0.43 * 415.85)) / (2.0 * 0.43)   # 高温の式が負になる気温 (℃)
+
+
+def thorn_low(i, a, tc):
+    """Thornthwaite の月の値 (mm/month。可照時間で補正する前) の 26.5 ℃ 未満の式 16 (10 max(T, 0)/I)^a"""
+    return 16.0 * (10.0 * max(tc, 0.0) / i) ** a
+
+
+def thorn_high(tc):
+    """26.5 ℃ 以上の式(Willmott ら 1985。I によらない。mm/month)"""
+    return -415.85 + 32.24 * tc - 0.43 * tc * tc
+
+
+def thorn_month(c, tc):
+    """Thornthwaite の月の値 E (mm/month)。26.5 ℃ 以上は高温の式(負になる 58.4 ℃ 超は 0)"""
+    if tc >= TW_HIGH:
+        return max(thorn_high(tc), 0.0)
+    return thorn_low(*heat_index(c["normal"]), tc)
+
+
+def hamon_value(tc, dn):
+    """Hamon の式の値 (mm/day。0 ℃ 未満で 0 にする前)。Lu ら 2005 の付録の形。0.1651 = 0.0065 in × 25.4"""
+    es = 6.108 * math.exp(17.27 * tc / (tc + 237.3))
+    return 0.1651 * (dn / 12.0) * 216.7 * es / (tc + 273.3)
 
 
 def pet_formula(c, tc, doy, dn=None):
     """PET (mm/day。kc を掛ける前)。docs/users_guide/forcing_models.md §3 の式"""
     if dn is None:
         dn = daylight_cooper(c["lat"], doy)
-    if c["model"] == 3:                    # Hamon(Lu ら 2005 の付録の形。0.1651 = 0.0065 in × 25.4)
-        es = 6.108 * math.exp(17.27 * tc / (tc + 237.3))
-        return 0.1651 * (dn / 12.0) * 216.7 * es / (tc + 273.3)
-    i, a = heat_index(c["normal"])        # Thornthwaite の日割り
-    return 16.0 * (10.0 * max(tc, 0.0) / i) ** a * (dn / 12.0) / 30.0
+    if c["model"] == 3:                    # Hamon。0 ℃ 未満は 0(Lu ら 2005 の付録 A)
+        return 0.0 if tc < 0.0 else hamon_value(tc, dn)
+    return thorn_month(c, tc) * (dn / 12.0) / 30.0     # Thornthwaite の日割り
 
 
 def day_info(c, day):
@@ -289,13 +326,48 @@ def evap_case(tag):
             info(f"day {d} = {date} (doy {doy}, starts at t = {tday / 3600:+.0f} h): T {tc:+.2f} °C, "
                  f"N {nc:.4f} h, PET {petd:.4f} mm/day × kc = {petd * kc:.4f}")
 
-    if tag == "thorn":
-        cold = [d for d in dlist if days[d][3] <= 0.0]
-        t_cold = (max(cold) + 1) * SECDAY - sec0 - DT          # 最後の 0 ℃ 以下の暦日の、最後のステップの始まり
-        flat = [v[scol] for t, v in rows if t <= t_cold]
-        check(bool(cold) and all(pet_of(d) == 0.0 for d in cold) and all(x == h0 for x in flat),
-              f"(5) days with T <= 0 °C ({', '.join(str(days[d][0]) for d in cold)}) have PET 0 and S stays "
-              f"{h0} m exactly up to {t_cold / 3600:.2f} h ({len(flat)} rows)")
+    if tag in ("hamon", "thorn", "thorn_hot"):
+        # (5) 式の値が 0 になる暦日(最初から続く日): その間の全行で水深が h0 のまま(許容なし)
+        rule = {"hamon": (lambda tc: tc < 0.0, "T < 0 °C"),
+                "thorn": (lambda tc: tc <= 0.0, "T <= 0 °C"),
+                "thorn_hot": (lambda tc: tc > TW_ZERO, f"T > {TW_ZERO:.2f} °C, where the high form is negative")}
+        is_zero, text = rule[tag]
+        zero = [d for d in dlist if is_zero(days[d][3])]
+        t_zero = (max(zero) + 1) * SECDAY - sec0 - DT if zero else -1.0   # 最後の 0 の暦日の、最後のステップの始まり
+        flat = [v[scol] for t, v in rows if t <= t_zero]
+        # Hamon は 0 ℃ ちょうどの暦日に式の値を使う(0 にするのは 0 ℃ 未満だけ)。evap.csv の行で確かめる
+        at0, msg0 = True, ""
+        if tag == "hamon":
+            d0s = [d for d in dlist if days[d][3] == 0.0]
+            got0 = [float(r[ix["pet_ref_mmday"]]) for r in er[1:] if float(r[ix["time_s"]]) > 0.0 and d0s
+                    and math.floor((float(r[ix["time_s"]]) + sec0) / SECDAY) == d0s[0]]
+            want0 = pet_of(d0s[0]) * kc if d0s else 0.0
+            at0 = (len(d0s) == 1 and bool(got0) and want0 > 10.0 * PET_ATOL
+                   and all(abs(g - want0) <= PET_ATOL for g in got0))
+            msg0 = (f"; the day at exactly 0 °C ({days[d0s[0]][0]}) uses the formula: pet_ref_mmday {want0:.4f} "
+                    f"on its {len(got0)} rows" if d0s else "; no day starts at exactly 0 °C")
+        check(bool(zero) and zero == dlist[:len(zero)] and all(pet_of(d) == 0.0 for d in zero)
+              and all(pet_of(d) > 0.0 for d in dlist if d not in zero) and all(x == h0 for x in flat) and at0,
+              f"(5) days with {text} ({', '.join(f'{days[d][0]} {days[d][3]:+.1f} °C' for d in zero)}) have PET 0 and S "
+              f"stays {h0} m exactly up to {t_zero / 3600:.2f} h ({len(flat)} rows)" + msg0)
+    if tag == "thorn_hot":
+        # (6) 先頭の気温がちょうど 26.5 ℃ の暦日は高温の式(26.5 ℃ 未満の式とは許容の 10 倍より離れる)
+        sw = [d for d in dlist if days[d][3] == TW_HIGH]
+        ok6, msg6 = False, "no day starts at exactly 26.5 °C"
+        if len(sw) == 1:
+            d = sw[0]
+            date, doy, tday, tc, petd = days[d]
+            nc = daylight_cooper(c["lat"], doy)
+            hi = thorn_high(tc) * (nc / 12.0) / 30.0 * kc
+            lo = thorn_low(*heat_index(c["normal"]), tc) * (nc / 12.0) / 30.0 * kc
+            got = [float(r[ix["pet_ref_mmday"]]) for r in er[1:]
+                   if float(r[ix["time_s"]]) > 0.0 and math.floor((float(r[ix["time_s"]]) + sec0) / SECDAY) == d]
+            worst6 = max(abs(g - hi) for g in got) if got else float("inf")
+            ok6 = bool(got) and petd * kc == hi and worst6 <= PET_ATOL and abs(hi - lo) > 10.0 * PET_ATOL
+            msg6 = (f"day {d} = {date} starts at exactly {tc:g} °C: pet_ref_mmday on its {len(got)} rows is the high "
+                    f"form {hi:.4f} mm/day (max |diff| {worst6:.1e}); the form below 26.5 °C would give {lo:.4f} "
+                    f"({hi - lo:+.4f}, more than 10 × the rounding {PET_ATOL:g})")
+        check(ok6, "(6) " + msg6)
     if tag == "monthly":
         r41 = [r for r in er[1:] if float(r[ix["time_s"]]) == 41 * 3600.0][0]
         r42 = [r for r in er[1:] if float(r[ix["time_s"]]) == 42 * 3600.0][0]
@@ -314,14 +386,36 @@ def evap_case(tag):
              f"{dnmax * 60:.2f} min ({relmax * 100:.2f} % of N; PET is proportional to N)")
     if tag == "hamon":
         sub0 = [d for d in dlist if days[d][3] < 0.0]
-        loss_sub0 = 0.0
+        loss_sub0, vals = 0.0, []
         for d in sub0:
             a = max(d * SECDAY - sec0, 0.0)
             b = min((d + 1) * SECDAY - sec0, c["tt"])
-            loss_sub0 += days[d][4] * kc * (b - a) / SECDAY
-        info(f"days below 0 °C ({', '.join(f'{days[d][3]:+.1f} °C' for d in sub0)}) evaporate {loss_sub0:.3f} mm "
-             f"in the run ({loss_sub0 / (total * 1e3) * 100:.1f} % of the total {total * 1e3:.3f} mm); "
-             f"the form in Lu et al. (2005, Appendix A) sets PET = 0 below 0 °C")
+            v = hamon_value(days[d][3], daylight_cooper(c["lat"], days[d][1])) * kc
+            vals.append(v)
+            loss_sub0 += v * (b - a) / SECDAY
+        info(f"below 0 °C PET is 0 (Lu et al. 2005, Appendix A); kc × the formula on these days "
+             f"({', '.join(f'{days[d][3]:+.1f} °C: {v:.4f}' for d, v in zip(sub0, vals))} mm/day) is not used "
+             f"and would add {loss_sub0:.3f} mm ({loss_sub0 / (total * 1e3) * 100:.1f} %) to the total "
+             f"{total * 1e3:.3f} mm")
+    if tag == "thorn_hot":
+        i, a = heat_index(c["normal"])
+        lo, hi = thorn_low(i, a, TW_HIGH), thorn_high(TW_HIGH)
+        info(f"at 26.5 °C the form below gives {lo:.2f} mm/month (I = {i:.2f}, a = {a:.3f}) and the high form "
+             f"{hi:.2f} ({hi - lo:+.2f}, {(hi / lo - 1.0) * 100:+.1f} %); the high form peaks at {TW_PEAK:.2f} °C "
+             f"({thorn_high(TW_PEAK):.2f} mm/month) and is negative above {TW_ZERO:.2f} °C")
+        jumps = []
+        for ii in (25.0, 50.0, 75.0, 100.0, 125.0, 150.0):
+            lo_i = thorn_low(ii, tw_exponent(ii), TW_HIGH)
+            jumps.append(f"I = {ii:g}: {lo_i:.1f} ({hi - lo_i:+.1f})")
+        info("the form below at 26.5 °C for other heat indices, mm/month (jump to the high form " + f"{hi:.1f}): "
+             + ", ".join(jumps))
+        hot = [d for d in dlist if days[d][3] >= TW_HIGH and pet_of(d) > 0.0]
+        for d0, d1 in zip(hot, hot[1:]):
+            if days[d1][3] > TW_PEAK and pet_of(d1) < pet_of(d0):
+                info(f"day {d1} ({days[d1][3]:.1f} °C) has PET {pet_of(d1) * kc:.4f} mm/day, lower than day {d0} "
+                     f"({days[d0][3]:.1f} °C, {pet_of(d0) * kc:.4f}; {(pet_of(d1) / pet_of(d0) - 1.0) * 100:+.1f} %): "
+                     f"the high form falls above {TW_PEAK:.2f} °C (and N gets shorter by "
+                     f"{(daylight_cooper(c['lat'], days[d0][1]) - daylight_cooper(c['lat'], days[d1][1])) * 60:.1f} min)")
 
 
 # --- 融雪 ---------------------------------------------------------------
