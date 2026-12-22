@@ -70,7 +70,8 @@ subroutine list_precip_read(p, list)
 
   !---- 設定ファイルを読み込む ----
   call par_info("reading list_precip in "//trim(p%fn_precip))
-  open(newunit=un, file=trim(p%fn_precip), status='old')
+  open(newunit=un, file=trim(p%fn_precip), status='old', iostat=ios, iomsg=iom)
+  if (ios /= 0) call par_stop("list_precip: cannot open fn_precip ("//trim(p%fn_precip)//"): "//trim(iom))
   read(un, nml=list_precip, iostat=ios, iomsg=iom)
   if (ios /= 0) call par_stop("list_precip: failed to read namelist: "//trim(iom))
   close(un)

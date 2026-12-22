@@ -26,6 +26,7 @@ module m_intercept_fixed
   !      係数の分布は前処理で作成しファイルで与える(§41 の原則。
   !      モデル内での土地利用等からの変換は行わない)
   ! ==============================================================
+  use, intrinsic :: ieee_arithmetic, only : ieee_is_nan
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state
@@ -126,9 +127,9 @@ subroutine read_alpha_map(icf, p, g, fn)
     do j = 1, g%ny
       do i = 1, g%nx
         if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
-        if (amap(i,j) < 0.0 .or. amap(i,j) >= 1.0) then
+        if (ieee_is_nan(amap(i,j)) .or. amap(i,j) < 0.0 .or. amap(i,j) >= 1.0) then
           write(msg,'(a,2i7,es12.4)') &
-                "list_intercept_fixed: fn_icalpha has a value outside [0,1) at cell", i, j, amap(i,j)
+                "list_intercept_fixed: fn_icalpha has a value outside [0,1) or NaN at cell", i, j, amap(i,j)
           call par_abort(trim(msg))
         end if
       end do

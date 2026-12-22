@@ -39,7 +39,7 @@ module m_evap
   use m_intercept, only : t_intercept
   use m_meteo, only : t_meteo, meteo_temp_set, meteo_temp_cell, meteo_temp_mean
   use list_evap, only : t_list_evap, list_evap_read, nevmax
-  use m_parallel, only : dcp, is_root, par_info, par_stop, par_sum_rows
+  use m_parallel, only : dcp, is_root, par_info, par_warn, par_stop, par_sum_rows
   use m_util, only : itoa, jdn_to_ymd, ymd_to_jdn, param_default, es_out
   implicit none
   private
@@ -102,7 +102,10 @@ subroutine m_evap_init(ev, p, g, b, s, mt)
   if (len_trim(p%fn_evap) == 0) return
 
   call list_evap_read(p, list)
-  if (list%f_evmodel == 0) return    ! fn を書いたまま一時無効化する経路
+  if (list%f_evmodel == 0) then      ! fn を書いたまま一時無効化する経路(黙って無効にしない。§197.2)
+    call par_info("evap: f_evmodel = 0, evapotranspiration is off")
+    return
+  end if
 
   if (list%f_evmodel < 1 .or. list%f_evmodel > 5) then
     call par_stop("list_evap: f_evmodel must be 0(none), 1(constant), 2(monthly), " &
@@ -218,6 +221,10 @@ subroutine m_evap_init(ev, p, g, b, s, mt)
     write(buf, '(es12.4)') ev%hglim
     call par_info("evap: groundwater draw reduced below evap_hglim = "//trim(adjustl(buf)) &
                   //" m (Ks = min(1, hg/evap_hglim))")
+    ! 地下水を計算しないと地下水の段がないので効かない(§197.2。設定だけで決まる警告は rank 0。§4.4)
+    if (.not. s%gw_active .and. is_root) then
+      call par_warn("list_evap: evap_hglim has no effect without groundwater (fn_gwflow)")
+    end if
   end if
 end subroutine
 

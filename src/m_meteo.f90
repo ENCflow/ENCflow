@@ -24,6 +24,7 @@ module m_meteo
   !        代表セル値の共有(_global)は単一寄与の allreduce(厳密)
   ! ====================================================================
   use iso_fortran_env, only : real64
+  use, intrinsic :: ieee_arithmetic, only : ieee_is_nan
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state
@@ -31,9 +32,9 @@ module m_meteo
   use list_meteo, only : t_list_meteo, list_meteo_read, nmtmax
   use m_fileio, only : fileio_read_matrix
   use m_parallel, only : dcp, is_root, par_info, par_stop, &
-                         par_allreduce_min, par_allreduce_sumr, par_sum_rows, &
+                         par_allreduce_min, par_allreduce_sumr, par_allreduce_sumi, par_sum_rows, &
                          par_scatter_cell
-  use m_util, only : str2sec
+  use m_util, only : str2sec, itoa
   implicit none
   private
   public :: t_meteo
@@ -46,6 +47,7 @@ module m_meteo
   public :: meteo_prec_factor
 
   real, parameter :: secday = 86400.0
+  real, parameter :: tabs0 = -273.15     ! 絶対零度 (℃)。これより低い気温は欠損値の取り込み(§197.2)
 
   ! 気温入力の種別
   integer, parameter :: e_tsrc_const = 1, e_tsrc_series = 2, e_tsrc_map = 3
@@ -103,6 +105,7 @@ subroutine m_meteo_init(mt, p, g, s)
     nsrc = nsrc + 1
     mt%tsrc = e_tsrc_const
     mt%t0c = list%temp0
+    if (mt%t0c < tabs0) call par_stop("list_meteo: temp0 is below absolute zero (-273.15 degC)")
   end if
   if (list%tempval(1,1) > -9998.0) then
     nsrc = nsrc + 1
@@ -217,6 +220,12 @@ subroutine setup_tseries(mt, list)
       call par_stop("list_meteo: tempval must have monotonically increasing times (elapsed days)")
     end if
   end do
+  ! 絶対零度より低い値は欠損値(-9999 など)の取り込み。気温として使わずに止める(§197.2)
+  do k = 1, n
+    if (list%tempval(2,k) < tabs0) then
+      call par_stop("list_meteo: tempval has a value below absolute zero (-273.15 degC); fill missing values")
+    end if
+  end do
   allocate(mt%tser(1:2, 1:n))
   mt%tser(1,1:n) = list%tempval(1,1:n) * secday    ! 日 -> 秒
   mt%tser(2,1:n) = list%tempval(2,1:n)
@@ -268,6 +277,16 @@ subroutine setup_tmaplist(mt, p, g, list)
   close(un)
   mt%nmap = n
 
+  ! 並べたファイルは開始時に全部あるか確かめる(使う時まで待つと途中で止まる。§197.2)。
+  ! inquire は全ランク同一の判定
+  do n = 1, mt%nmap
+    inquire(file=trim(mt%mapfiles(n)), exist=found)
+    if (.not. found) then
+      call par_stop("list_meteo: air temperature map file listed in fn_tempmap not found: " &
+                    //trim(mt%mapfiles(n)))
+    end if
+  end do
+
   allocate(mt%tmap(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
 end subroutine
 
@@ -283,7 +302,7 @@ subroutine meteo_temp_set(mt, p, g, teval)
   real, intent(in) :: teval          ! シミュレーション時刻 (s)
   real, allocatable :: wk(:,:)
   real :: dum(1,1)
-  integer :: need
+  integer :: need, nbad(1), i, j
   logical :: found
 
   if (.not. mt%enabled) call par_stop("meteo: air temperature requested but fn_meteo is not set")
@@ -314,6 +333,20 @@ subroutine meteo_temp_set(mt, p, g, teval)
         call par_scatter_cell(wk, mt%tmap)
       else
         call par_scatter_cell(dum, mt%tmap)
+      end if
+      ! 陸のセルの NaN と絶対零度より低い値(欠損値 -9999 など)は止める(§197.2)。帯ごとに
+      ! 数えて全ランクで足す(collective。全ランクが同じ判定で止まる)
+      nbad(1) = 0
+      do j = dcp%js, dcp%je
+        do i = g%wx(1,j), g%wx(2,j)
+          if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
+          if (ieee_is_nan(mt%tmap(i,j)) .or. mt%tmap(i,j) < tabs0) nbad(1) = nbad(1) + 1
+        end do
+      end do
+      call par_allreduce_sumi(nbad)
+      if (nbad(1) > 0) then
+        call par_stop("list_meteo: "//trim(mt%mapfiles(need))//" has "//itoa(nbad(1))// &
+                      " land cells with NaN or values below absolute zero; fill missing values")
       end if
       mt%imap = need
   end select

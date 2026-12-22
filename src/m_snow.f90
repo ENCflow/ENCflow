@@ -91,10 +91,17 @@ subroutine m_snow_init(sn, p, g, s, mt)
   type(t_list_snow) :: list
   integer :: i, j
 
-  if (len_trim(p%fn_snow) == 0) return
+  if (len_trim(p%fn_snow) == 0) then
+    call stop_if_orphan_snow(p, "fn_snow is not given")
+    return
+  end if
 
   call list_snow_read(p, list)
-  if (list%f_snow == 0) return    ! fn を書いたまま一時無効化する経路
+  if (list%f_snow == 0) then      ! fn を書いたまま一時無効化する経路(黙って無効にしない。§197.2)
+    call par_info("snow: f_snow = 0, snow accumulation and snowmelt are off")
+    call stop_if_orphan_snow(p, "f_snow = 0")
+    return
+  end if
 
   if (.not. mt%enabled) then
     call par_stop("list_snow: snow accumulation and snowmelt require air temperature " &
@@ -289,6 +296,25 @@ subroutine save_state(p, g, s)
   end if
   call restart_write_cell(un, s%swe)       ! 帯を窓形に集約しながら RLE で書く(§83)
   if (is_root) close(un)
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 積雪を外した再開で snow.dat が dir_save に残っていれば停止する(§197.2)
+!   積雪水量は台帳の S_total に入るので、黙って捨てると保存が崩れる(地下水の
+!   stop_if_orphan_state と同じ門番。§192.2)。inquire は全ランク同一の判定
+!----------------------------------------------------------------------
+subroutine stop_if_orphan_snow(p, why)
+  type(t_sysparam), intent(in) :: p
+  character(len=*), intent(in) :: why
+  logical :: found
+  if (p%f_state_restore == 0) return
+  inquire(file=trim(p%dir_save)//'/snow.dat', exist=found)
+  if (found) then
+    call par_stop("snow: snow.dat exists in "//trim(p%dir_save)//" but "//why//" at restart "// &
+                  "(the stored snow water equivalent would be dropped); enable snow or remove the file "// &
+                  "if the drop is intended")
+  end if
 end subroutine
 
 

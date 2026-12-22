@@ -7,7 +7,7 @@ module m_precip
   use m_util, only : str2sec, itoa, rtoa
   use m_fileio, only : fileio_un_open, fileio_un_read_matrix, fileio_read_window
   use list_precip, only : t_list_precip, list_precip_read
-  use m_parallel, only : par_info, par_stop, dcp
+  use m_parallel, only : par_info, par_stop, par_warn, is_root, dcp
   implicit none
   private
 
@@ -74,9 +74,15 @@ subroutine m_precip_init(pr, p, g)
   pr%prtype = prtype
   pr%dt_prupdate = list%dt_prupdate
   pr%idt_prupdate = max(nint(pr%dt_prupdate * 60 / p%dt), 1)
-  pr%runoff_rate = max(list%runoff_rate, 0.0)
+  ! 流出率: 負は誤りなので止め、1 を超える値(雨を増やす)は使うが警告する(§197.2。
+  ! namelist の値だけで決まるので警告は rank 0 だけ。§4.4)
+  if (list%runoff_rate < 0.0) call par_stop("list_precip: runoff_rate must be >= 0")
+  pr%runoff_rate = list%runoff_rate
   if (pr%runoff_rate /= 1.0) call par_info("precip: runoff_rate = "//rtoa(pr%runoff_rate)// &
                                            " (applied to the rainfall and Pr)")
+  if (pr%runoff_rate > 1.0 .and. is_root) then
+    call par_warn("list_precip: runoff_rate > 1 increases the rainfall reaching the ground")
+  end if
 
   ! 分布ファイルの時間(内部は秒。developer.md §88)。数値の dt_maplist・
   ! dt_mapunit は分。文字列の *_c は単位付き(単位を省いた数値は分)で、
@@ -103,6 +109,7 @@ contains
 subroutine set_precip
   integer :: npr
   integer :: i
+  character(len=256) :: msg
 
   !---- 降水時系列データ数をカウント----
   npr = 0
@@ -110,14 +117,37 @@ subroutine set_precip
     if (prval(1,i) < 0) exit  ! 有効なデータが無い場合は終了
     npr = npr + 1
   end do
+  if (npr <= 0) call par_stop("list_precip: prval has no valid entries (required for prtype=1 and 2)")
+
+  !---- 系列の検査(§197.2)----
+  !   終端(時刻 < 0 の最初の点)より後ろに時刻のある点があれば歯抜け。値の負は誤りか書き忘れ
+  !   (番兵 -9999 のまま)。時刻の逆行は補間が壊れるので止める。同じ時刻が続くのは
+  !   値を段で切り替える書き方として認める(後の点の区間が使われる)
+  do i = npr + 2, ubound(prval, 2)
+    if (prval(1,i) >= 0) then
+      write(msg, '(a,i0,a,i0,a)') "list_precip: prval(:,", i, ") comes after the end of the series at prval(:,", &
+                                  npr + 1, "); entries must be consecutive from prval(:,1)"
+      call par_stop(trim(msg))
+    end if
+  end do
+  do i = 1, npr
+    if (prval(2,i) < 0) then
+      write(msg, '(a,i0,a)') "list_precip: prval(2,", i, ") is negative or missing; give a value >= 0"
+      call par_stop(trim(msg))
+    end if
+  end do
+  do i = 2, npr
+    if (prval(1,i) < prval(1,i-1)) then
+      write(msg, '(a,i0,a)') "list_precip: prval(1,", i, ") is earlier than the previous time; times must not decrease"
+      call par_stop(trim(msg))
+    end if
+  end do
 
   !---- 降水時系列データを保存 ----
   allocate(pr%prval(1:2,npr))
   pr%prval(1,1:npr) = prval(1,1:npr) * 60    ! 分を秒に換算
   pr%prval(2,1:npr) = prval(2,1:npr)
   pr%npr = npr
-
-  if (npr <= 0) call par_stop("list_precip: prval has no valid entries (required for prtype=1 and 2)")
 
 end subroutine
 
