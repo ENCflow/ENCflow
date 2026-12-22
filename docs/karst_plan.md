@@ -265,7 +265,7 @@ frn は geomorph_dissol.dat に 3 面目として save/restore。src = 3 では 
 ## 3. 検証(test/dissol)
 
 今の構成(A〜J)・判定・誤差は test/dissol の README にある。下の表は計画の時点の 6 構成で、F(浸透 + 裸岩の
-流出)・H(可溶率 2)・I(岩への涵養)・J(岩への涵養 + 裸岩の流出)は後で足した(developer.md §193.6)。
+流出)・H(可溶率 2)・I(岩への涵養)・J(岩への涵養 + 裸岩の流出)は後で足した(developer.md §193.7)。
 
 | 構成 | 内容 | 解析解 |
 |---|---|---|
