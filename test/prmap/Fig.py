@@ -31,7 +31,10 @@ BASE = {tag: (case[4] if case[4] else tag) for tag, case in CK.CASES.items()}
 BASE['p3_prupdate'] = 'p3_def'
 # 配置図 (a) の行: 構成、Log.txt を比べる相手(Check_prmap.py の CASES と restart)
 ROWS = ['p2_def', 'p2_min', 'p2_c1h', 'p2_c60', 'p2_prio', 'p3_def', 'p3_c30', 'p3_unit',
-        'p3_prupdate', 'p3_save', 'p1_rr', 'p2_rr', 'p3_rr']
+        'p3_prupdate', 'p3_save', 'p1_rr', 'p2_rr', 'p3_rr', 'p3_mask']
+# 海と領域外を含む構成(p3_mask)の色と、平面の塗り(陸の雨・海・領域外)
+COL['p3_mask'] = F.SERIES[7]
+SEA, OUTSIDE = '#5b9be6', F.BAND
 
 
 def nml(path):
@@ -63,6 +66,8 @@ def spec(tag):
            and not k[1].startswith('prval')]
     if p[('list_precip', 'prtype')] == '1':
         out.insert(0, '%g mm/h' % float(p[('list_precip', 'prval(1:2,1)')].split(',')[1]))
+    if ('list_geoinfo', 'fn_sw') in p:
+        out.append(T('海と領域外を含む(図 (b))', 'with sea and outside cells (b)'))
     return ', '.join(out) if out else T('指定なし', 'not given')
 
 
@@ -96,6 +101,14 @@ def log(tag):
     return np.array(CK.read_log(os.path.join(HERE, 'result_%s' % tag, 'Log.txt')))
 
 
+def plan_mask():
+    """p3_mask の平面: ファイルの並び(先頭行が北)の領域マスクと海域マスク。"""
+    p = par('p3_mask')
+    d = os.path.join(HERE, p[('list_sysparam', 'dir_data')])
+    return (np.loadtxt(os.path.join(d, p[('list_geoinfo', 'fn_mask')])),
+            np.loadtxt(os.path.join(d, p[('list_geoinfo', 'fn_sw')])))
+
+
 def frames():
     """maplist.txt のファイル名と全セルの値 (mm)。"""
     d = os.path.join(HERE, par('p3_def')[('list_sysparam', 'dir_data')])
@@ -111,8 +124,8 @@ def setup():
     fr = frames()
     nfr = int(round(CK.CASES['p3_def'][2] * 60 / CK.DT))
 
-    fig = F.plt.figure(figsize=(11.0, 9.0))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1.45, 1.0], width_ratios=[0.55, 1.55, 0.95],
+    fig = F.plt.figure(figsize=(12.2, 9.6))
+    gs = fig.add_gridspec(2, 3, height_ratios=[1.5, 1.0], width_ratios=[0.9, 1.55, 0.95],
                           hspace=0.22, wspace=0.28)
     a = fig.add_subplot(gs[0, :])
     b = fig.add_subplot(gs[1, 0])
@@ -155,7 +168,7 @@ def setup():
         else:
             same = ('= ' + CK.CASES[tag][4]) if CK.CASES[tag][4] else ''
         a.text(XR2, y + 0.3, same, fontsize=7.5, color=F.TEXT, va='center')
-    for y in (n - 5, n - 10):
+    for y in (n - 5, n - 10, n - 13):
         a.plot([XL, XMAX], [y - 0.02, y - 0.02], color=F.TEXT2, lw=0.5, zorder=1)
     a.set_xlim(XL, XMAX)
     a.set_ylim(-0.25, n + 0.75)
@@ -165,27 +178,49 @@ def setup():
     a.set_xticks(np.arange(0, CK.TT / 60 + 1, 15))
     a.text(CK.TT / 120, -1.25, T('時刻 (分)', 'time (min)'), fontsize=9, color=F.TEXT, ha='center', va='top')
 
-    # (b) 平面
+    # (b) 平面。左はほかの構成、右は p3_mask(ファイルの先頭行が北)
     b.set_title(T('(b) 平面', '(b) Plan'))
     W, H = nx * dx, ny * dy
+    X2 = W + 20                               # p3_mask の平面の西端
     F.rect(b, 0, 0, W, H, F.WATER, zorder=1)
     F.cellgrid(b, 0, W, 0, H, dx=dx, dy=dy, color='white', lw=0.8)
     b.plot([0, W, W, 0, 0], [0, 0, H, H, 0], color=F.WALL, lw=2.4, zorder=5)
     for k in range(1, 4):
         yk = H * k / 4
         b.plot([-2, W + 2], [yk, yk], color=F.TEXT2, lw=0.9, ls=(0, (3, 2)), zorder=6)
-    F.note(b, W + 3, H * 0.5, T('破線: np = 4 の\n帯の境(各 %d 行)', 'dashed: band\nboundaries at\nnp = 4 (%d rows\neach)') % (ny // 4),
-           va='center', ha='left')
+    mk, sea = plan_mask()
+    for r in range(ny):
+        for q in range(nx):
+            x0, y0 = X2 + q * dx, H - (r + 1) * dy
+            col = SEA if sea[r, q] > 0 else (F.WATER if mk[r, q] > 0 else OUTSIDE)
+            F.rect(b, x0, y0, dx, dy, col, zorder=1)
+            if sea[r, q] <= 0 and mk[r, q] <= 0:      # 領域外のセルの縁は壁
+                b.plot([x0, x0 + dx, x0 + dx, x0, x0], [y0, y0, y0 + dy, y0 + dy, y0], color=F.WALL, lw=1.6,
+                       zorder=5)
+    F.cellgrid(b, X2, X2 + W, 0, H, dx=dx, dy=dy, color='white', lw=0.8)
+    b.plot([X2, X2 + W, X2 + W, X2, X2], [0, 0, H, H, 0], color=F.WALL, lw=2.4, zorder=5)
+    b.text(W / 2, H + 14, T('ほかの構成', 'other configs'), fontsize=8, color=F.TEXT, ha='center', va='bottom')
+    b.text(X2 + W / 2, H + 14, 'p3_mask', fontsize=8, color=F.TEXT, ha='center', va='bottom', family=MONO)
     F.dim(b, (0, -7), (W, -7), '%g m (%d)' % (W, nx))
     F.dim(b, (-7, 0), (-7, H), '%g m (%d)' % (H, ny), rotation=90)
     F.dim(b, (0, H + 5), (dx, H + 5), 'Δx = %g m' % dx, offset=(17, 0))
-    F.note(b, -9, -20, T('平坦 z = 0・閉じた壁・一様な雨\nprmap.txt: 全セル %g mm\n水面は平らで流れない\n→ S = 雨の積算',
-                         'flat z = 0, closed walls,\nuniform rain\nprmap.txt: %g mm in all cells\nthe surface stays flat\n'
-                         '→ S = accumulated rain') % nmap,
+    for k, (col, s) in enumerate([(F.WATER, T('陸(雨を置く)', 'land (rain)')),
+                                  (SEA, T('海(sw = 1)', 'sea (sw = 1)')),
+                                  (OUTSIDE, T('領域外(mask = 0)', 'outside (mask = 0)'))]):
+        yl = -12 - 9 * k
+        F.rect(b, X2, yl - 3, 6, 6, col, ec=F.WALL if col == OUTSIDE else 'none', lw=0.8, zorder=2)
+        b.text(X2 + 9, yl, s, fontsize=7, color=F.TEXT, va='center', ha='left')
+    F.note(b, -12, -40, T('破線: np = 4 の帯の境(各 %d 行)\nほかの構成: 平坦 z = 0・閉じた壁・\n'
+                          '一様な雨(prmap.txt は全セル %g mm)。\n水面は平らで流れない → S = 雨の積算\n'
+                          'p3_mask: 陸の雨は海へ流れ出る\n→ S は比べない',
+                          'dashed: band boundaries at np = 4\n(%d rows each)\nother configs: flat z = 0, closed walls,\n'
+                          'uniform rain (prmap.txt: %g mm in all\ncells); the surface stays flat\n→ S = accumulated rain\n'
+                          'p3_mask: the rain on land flows into\nthe sea → S not compared') % (ny // 4, nmap),
            va='top', ha='left')
-    b.set_xlim(-14, W + 26)
-    b.set_ylim(-24, H + 12)
+    b.set_xlim(-14, X2 + W + 4)
+    b.set_ylim(-94, H + 22)
     b.set_aspect('equal')
+    b.set_anchor('W')                         # 注記の文字が右へはみ出せるよう、枠を左に寄せる
     b.axis('off')
 
     # (c) 時間軸
@@ -217,7 +252,8 @@ def setup():
     c.plot([ts, ts], [0.0, 3.6], color=F.TEXT2, lw=0.8, ls=(0, (2, 2)))
     lab = [(3.55, T('フレーム(prtype = 3)。切替は %d ステップごと' % nfr, 'frames (prtype = 3), switched every %d steps' % nfr)),
            (2.42, T('Log.txt の行(dt_disp = %g s)' % disp, 'Log.txt rows (dt_disp = %g s)' % disp)),
-           (1.62 + 0.25, T('出力 Pr(*_rr。dt_file = %g s)' % CK.DT_FILE, 'output Pr (*_rr; dt_file = %g s)' % CK.DT_FILE)),
+           (1.62 + 0.25, T('出力 Pr(*_rr・p3_mask。dt_file = %g s)' % CK.DT_FILE,
+                           'output Pr (*_rr, p3_mask; dt_file = %g s)' % CK.DT_FILE)),
            (0.86, T('保存 → 再開(◆ 比べる行: t > %g s)' % CK.T_SAVE, 'save → restart (◆ rows compared: t > %g s)' % CK.T_SAVE))]
     for y, s in lab:
         c.text(0.5, y, s, fontsize=7.5, color=F.TEXT2, ha='left', va='bottom')
@@ -294,7 +330,7 @@ def result():
 
     # (b) 最大の相対差と許容
     b.set_title(T('(b) S の最大の相対差(Log の行。t > 0)', '(b) Largest relative difference of S (Log rows, t > 0)'))
-    tags = list(CK.CASES)
+    tags = [t for t in CK.CASES if t not in CK.MASKED]    # p3_mask は S を比べない
     yk = np.arange(len(tags))[::-1]
     tol = '%.0e' % CK.RTOL
     tol = tol.replace('e-0', 'e-')
@@ -326,8 +362,7 @@ def result():
     b.legend(loc='center', fontsize=7, bbox_to_anchor=(0.66, 0.66))
 
     # (c) 出力 Pr
-    c.set_title(T('(c) 出力 Pr(流出率 0.75 の構成。32 セルとも同じ値)',
-                  '(c) Output Pr (runoff rate 0.75; the same in all 32 cells)'))
+    c.set_title(T('(c) 出力 Pr(*_rr は 32 セルとも同じ値)', '(c) Output Pr (*_rr: same in all 32 cells)'))
     nk = int(round(CK.TT / CK.DT_FILE))
     hands = []
     for tag in CK.RR:
@@ -343,8 +378,29 @@ def result():
         c.plot(tk, pk, 'o', ms=5.5, color=COL[tag], mec='white', mew=0.6, ls='none', zorder=3)
         hands.append(F.plt.Line2D([], [], color=COL[tag], lw=1.0, marker='o', ms=5.5, mec='white', mew=0.6,
                                   label=tag))
-    hands.append(F.plt.Line2D([], [], color=F.TEXT2, lw=1.0, label=T('線: ステップの強度 × 3.6e6', 'line: step intensity × 3.6e6')))
+    for tag in CK.MASKED:
+        v = intensity(tag)
+        te = np.arange(NSTEP + 1) * CK.DT / 60
+        c.step(te, np.concatenate([[v[0]], v]), where='pre', color=COL[tag], lw=1.0, zorder=2)
+        x = np.loadtxt(os.path.join(HERE, 'result_%s' % tag, 'X0000.txt')).ravel()
+        tk, pland, poff = [], [], []
+        for k in range(nk + 1):
+            vals = np.loadtxt(os.path.join(HERE, 'result_%s' % tag, 'Pr%04d.txt' % k)).ravel()
+            tk.append(k * CK.DT_FILE / 60)
+            pland.append(vals[x == 1].mean())
+            poff.append(np.abs(vals[x != 1]).max())
+            assert vals[x == 1].min() == vals[x == 1].max()
+        c.plot(tk, pland, 'o', ms=5.5, color=COL[tag], mec='white', mew=0.6, ls='none', zorder=3)
+        c.plot(tk, poff, 'x', ms=6, color=COL[tag], mew=1.2, ls='none', zorder=4)
+        nland = int((x == 1).sum())
+        hmask = [F.plt.Line2D([], [], color=COL[tag], lw=1.0, marker='o', ms=5.5, mec='white', mew=0.6,
+                              label=T('%s: 陸(%d セル)' % (tag, nland), '%s: land (%d cells)' % (tag, nland))),
+                 F.plt.Line2D([], [], color=COL[tag], lw=0, marker='x', ms=6, mew=1.2,
+                              label=T('%s: 海・領域外の最大 |Pr|' % tag, '%s: max |Pr|, sea and outside' % tag))]
+    # 凡例は 2 列(左に *_rr と印、右に線と p3_mask)
     hands.append(F.plt.Line2D([], [], color=F.TEXT2, lw=0, marker='o', ms=5.5, label=T('印: Pr0000〜Pr%04d' % nk, 'dots: Pr0000–Pr%04d' % nk)))
+    hands.append(F.plt.Line2D([], [], color=F.TEXT2, lw=1.0, label=T('線: ステップの強度 × 3.6e6', 'line: step intensity × 3.6e6')))
+    hands += hmask
     fr = frames()
     F.note(c, 31.0, 19.2, T('p3_rr: %s・%s の %g・%g mm/30 分\n→ %g・%g mm/h × 0.75 = %g・%g mm/h'
                             % (fr[0][0], fr[1][0], fr[0][1], fr[1][1], 2 * fr[0][1], 2 * fr[1][1],
@@ -354,12 +410,12 @@ def result():
                                1.5 * fr[0][1], 1.5 * fr[1][1])),
            va='bottom', ha='left')
     c.set_xlim(-2, CK.TT / 60 + 2)
-    c.set_ylim(-1, 23)
+    c.set_ylim(-1, 36)
     c.set_xticks(np.arange(0, CK.TT / 60 + 1, 15))
     c.set_xlabel(T('時刻 (分)', 'time (min)'))
     c.set_ylabel('Pr (mm/h)')
     F.grid(c)
-    c.legend(handles=hands, loc='center right', fontsize=7, bbox_to_anchor=(1.0, 0.42))
+    c.legend(handles=hands, loc='upper center', fontsize=7, ncol=2, columnspacing=1.0)
 
     # (d) 保存と再開
     d.set_title(T('(d) フレームの途中の保存 → 再開(prtype = 3)', '(d) Save in the middle of a frame → restart (prtype = 3)'))

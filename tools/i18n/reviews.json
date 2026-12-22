@@ -8438,20 +8438,20 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "cd2eafea1b28ee6fe94e916dd792193845aee7b14cd2717762fda867ef86f0a7",
-      "target_sha256": "2fdab8a5a17652e6af36370e742dbf8a0a3ea4e4a25abcc2b1aab7f72a65c1ad",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "0986e13d2abcce0e893ab71d8cd1133fa67f11569ed8860b6f764f2d4dfa60ad",
+      "target_sha256": "7df94ace4e37273154027a58845b1481b4dff39cc01cc75116ded77e1622f5dc",
+      "reviewer": "Claude (Claude Code session; the changes for the land-only rain of prtype 3 (configuration p3_mask, the theory paragraph, item 10, the counts, results, limits and file table) compared paragraph by paragraph between the two files: same content and values, translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/prmap/figs/result.webp",
       "target": "test/prmap/en/figs/result.webp",
-      "source_sha256": "21718a5e9a781b5a74789b361f3ee76b9f6b1f47ce9628aadff7eadb94f36cb8",
-      "target_sha256": "f486e34c837c718539e8722169bb1713cf1f82e996f2b612638d2af41427afcc",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "2ad13462e5e370e0f9548794b18179e570ea9f1ae6f2be00ade3342af6157cad",
+      "target_sha256": "cd18e46dcca52494a3e28ea9904ee65db5a8d9a500393fbc249da5b0357f0364",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/prmap/figs/result_time.webp",
@@ -8465,11 +8465,11 @@
     {
       "source": "test/prmap/figs/setup.webp",
       "target": "test/prmap/en/figs/setup.webp",
-      "source_sha256": "a161b4838ac13933832a6daffa5bfd11eeab7c27e7c22345e36d1b7413e5d6f1",
-      "target_sha256": "cba50155db1de2d3ffc7eef7e69ce628d70bf70a2b63cff602b6b8300923f1a0",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "2a6b7daea8b1c05a373aa90aaa88d76c1b3facf5281d9c326780fc9308f55262",
+      "target_sha256": "bd202a81cffcba9ae5c3a58b38799595793d5e04dbaa9a41979de53d358ee2bd",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/pump/README.md",

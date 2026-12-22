@@ -21,6 +21,10 @@
 #   restart は、prtype = 3 をフレームの途中で保存して再開した結果(p3_restart)の
 #   再開後の Log が連続計算(p3_prupdate)とビット一致すること。構成は param_*.txt と
 #   対で保守する。
+#   p3_mask は海(1 列目)と領域外(3・4 行目の 4 列目)を含む構成で、出力 Pr が領域内の陸のセル(X0000 = 1)だけで
+#   降水強度、海(2)と領域外(0)では 0 であること(フレームの海と領域外の値は -9999 と NaN。prtype = 1・2 と同じ規則。
+#   developer.md §197.2)。陸の雨は海へ流れ出るので S は比べない。3 枚目のフレームが 0 でないので、リストの後
+#   (ステップ 540)を 0 にする規則も確かめる。
 #   long_h・long_y・long_rec(雨なし)は、Log.txt の各行の先頭 12 文字と FILENUMBER.csv の 2 列目の時刻の文字列が、
 #   1000 時間未満は 'hhh:mm:ss.ss'、1000 時間から 'hhhhhh:mm:ss'、100 万時間から 'hhhhhhhhh:mm'、10 億時間から
 #   時だけ('hhhhhhhhhhhh')で、どれも幅 12 文字であること(developer.md §160)。時刻は t0 + Log の行の順 × dt_disp と
@@ -43,6 +47,9 @@ DT, TT = 10.0, 5400.0
 P1 = 4.0                        # param_p1_rr.txt の prval (mm/h)
 MAP2 = 24.0                     # prmap.txt の値 (mm)
 FRAMES = [6.0, 12.0, 0.0]       # f1〜f3.txt の値 (mm)
+FRAMES_TAG = {"p3_mask": [6.0, 12.0, 3.0]}   # m1〜m3.txt の陸のセルの値 (mm)
+# 海と領域外を含む構成: tag: X0000 の陸(1)・海(2)・領域外(0)のセルの数
+MASKED = {"p3_mask": (22, 8, 2)}
 RTOL = 1e-9
 T_SAVE = 2700.0                 # param_p3_save.txt の tt (s)
 # 流出率を与えた構成(S と出力 Pr の両方に掛かる)。Pr は dt_file ごとに全 NCELL セルを
@@ -114,6 +121,8 @@ CASES = {
     "p2_rr": (2, 1440.0, None, ["precip: dt_mapunit = 1440.00000 min (default)", RR_LINE], None),
     "p3_rr": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
                               "precip: dt_mapunit = 30.00000 min (default)", RR_LINE], None),
+    "p3_mask": (3, 30.0, 30.0, ["precip: dt_maplist = 30.00000 min (180 steps)",
+                                "precip: dt_mapunit = 30.00000 min (default)"], None),
 }
 
 
@@ -149,7 +158,8 @@ def rate(tag, it):
         val = MAP2
     else:
         k = it // int(round(list_min * 60 / DT))
-        val = FRAMES[k] if k < len(FRAMES) else 0.0
+        frames = FRAMES_TAG.get(tag, FRAMES)
+        val = frames[k] if k < len(frames) else 0.0
     return val / 1000.0 / (unit_min * 60.0) * rr
 
 
@@ -276,6 +286,45 @@ def main(tags):
             check(len(rows) >= 5 and all(t in b and a[t] == b[t] for t in rows),
                   f"Log.txt rows after the restart at {T_SAVE:g} s identical to the "
                   f"continuous run ({len(rows)} rows)")
+            continue
+        if tag in MASKED:
+            # 雨は領域内の陸のセルだけ(海と領域外は 0)。S は海への流出があるので比べない
+            print(f"== prmap {tag} (rain only on the land cells)")
+            log, xfn = f"result_{tag}/Log.txt", f"result_{tag}/X0000.txt"
+            if not (os.path.exists(log) and os.path.exists(xfn)):
+                check(False, f"{log} or {xfn} not found")
+                continue
+            rows = read_log(log)
+            check(abs(rows[-1][0] - TT) < 1e-6, f"Log reaches t = {TT:g} s ({len(rows)} rows)")
+            with open(xfn) as f:
+                x = [int(round(float(v))) for line in f for v in line.split()]
+            cnt = (x.count(1), x.count(2), x.count(0))
+            check(cnt == MASKED[tag], f"X0000: {cnt[0]} land, {cnt[1]} sea and {cnt[2]} outside cells "
+                  f"(expected {MASKED[tag][0]}, {MASKED[tag][1]} and {MASKED[tag][2]})")
+            nk = int(round(TT / DT_FILE))
+            bad, shown = [], []
+            for k in range(nk + 1):
+                fn = f"result_{tag}/Pr{k:04d}.txt"
+                if not os.path.exists(fn):
+                    bad.append(f"{fn} not found")
+                    continue
+                with open(fn) as f:
+                    vals = [float(v) for line in f for v in line.split()]
+                want = rate(tag, int(round(k * DT_FILE / DT))) * 1000.0 * 3600.0
+                shown.append(f"{want:g}")
+                land = [v for v, c in zip(vals, x) if c == 1]
+                other = [v for v, c in zip(vals, x) if c != 1]
+                # NaN も外れにする(比較が偽になる向きで書く)
+                if len(vals) != len(x) or any(not abs(v - want) <= PR_ATOL for v in land) \
+                        or any(not abs(v) <= PR_ATOL for v in other):
+                    bad.append(f"{fn}: land {sorted(set(land))}, sea and outside {sorted(set(other))} "
+                               f"(expected {want:g} and 0)")
+            check(not bad, f"Pr0000-Pr{nk:04d} = rainfall intensity in mm/h on the {cnt[0]} land cells "
+                  f"({', '.join(shown)}) and 0 on the sea and outside cells" + ("" if not bad else ": " + "; ".join(bad)))
+            with open(f"Screen_{tag}.log") as f:
+                screen = f.read()
+            for line in CASES[tag][3]:
+                check(line in screen, f"screen shows '{line}'")
             continue
         case = CASES[tag]
         print(f"== prmap {tag}")

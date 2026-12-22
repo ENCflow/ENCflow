@@ -266,7 +266,7 @@ subroutine m_precip_makepre(pr, p, g, s, mt, updated)
   logical, intent(out) :: updated
   real :: prval     ! 降水強度(mm/h)
   real :: f
-  integer :: i, j
+  integer :: i, j, k
   integer :: un
 
   updated = .false.
@@ -311,24 +311,33 @@ subroutine m_precip_makepre(pr, p, g, s, mt, updated)
     ! 分布境界ステップで次のフレームへ。restore 直後の初回呼び出し
     ! (s%it = s%it0 > 0)は境界ステップでなくても現在時刻を含む
     ! フレームを読み直す(中断なしランと同じ分布で継続する条件。§7)
+    ! 雨を置くのは prtype = 1・2 と同じく領域内の陸のセル(担当帯 js..je)だけで、
+    ! 海(sw > 0)・領域外(x <= 0)・ハロは 0(§197.2)
     if (mod(s%it, pr%idt_maplist) == 0 .or. (s%it0 > 0 .and. s%it == s%it0)) then
       updated = .true.
-      i = s%it / pr%idt_maplist + 1
-      if (i <= size(pr%un_maplist)) then
-        un = pr%un_maplist(i)
-        ! 全域一時配列に読み、担当帯(+ハロ)を切り出す
+      s%pre(:,:) = 0.0
+      s%prh(:,:) = 0.0
+      k = s%it / pr%idt_maplist + 1
+      if (k <= size(pr%un_maplist)) then
+        un = pr%un_maplist(k)
+        ! 全域一時配列に読み、担当帯の陸のセルへ移す
         ! (降雨分布ファイルは全ランクが冗長に読む。developer.md §11)
         block
           real, allocatable :: wk(:,:)
           allocate(wk(1:g%nx, 1:g%ny))
-          call fileio_un_read_matrix(un, g%nx, g%ny, wk, p%f_input_mode)
-          s%prh(:,:) = wk(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh)   ! ファイルの値 (mm/dt_mapunit)
+          call fileio_un_read_matrix(un, g%nx, g%ny, wk, p%f_input_mode)   ! (mm/dt_mapunit)
+          !$omp parallel do private(i, j) &
+          !$omp   default(none) shared(dcp, g, s, pr, wk)
+          do j = dcp%js, dcp%je
+            do i = g%wx(1,j), g%wx(2,j)
+              if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
+              s%pre(i,j) = wk(i,j) / pr%dt_mapunit / 1000. * pr%runoff_rate   ! (m/s)
+              s%prh(i,j) = s%pre(i,j) * 3600 * 1000                           ! (mm/h)
+            end do
+          end do
+          !$omp end parallel do
         end block
-      else
-        s%prh(:,:) = 0.0
       end if
-      s%pre(:,:) = s%prh(:,:) / pr%dt_mapunit / 1000. * pr%runoff_rate   ! (m/s)
-      s%prh(:,:) = s%pre(:,:) * 3600 * 1000                              ! (mm/h)
     end if
   end if
 
