@@ -302,11 +302,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "c1de4b85077d86a7eb6b49075f575cccf36c3c5257dc6638630400ba61b05b52",
-      "target_sha256": "998474e1e215a843aaffaeb3f28ec41cfacc647cadda0f855403c4c0ce48cd0d",
-      "reviewer": "Claude (Claude Code session; the two links to steep_slope.md 2.5 and 3.3 changed to the new heading ids in both files; compared side by side)",
+      "source_sha256": "e14faf4f51cd1df2fd6ae75f8d8dd0b8caa95dcb8fda4c493a552fe3181471a5",
+      "target_sha256": "20a978ed0829fdf54936a808223e0dc4d4d69abca2bc7024df725e5cfa9e323c",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (checks that do not pass with the time centring: two instead of three): same meaning and numbers",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -6701,29 +6701,29 @@
     {
       "source": "test/dbmix/README.md",
       "target": "test/dbmix/en/README.md",
-      "source_sha256": "94ccca9c4adbbd5c04308dd437df5a3f53fab5c69810098fba7d9a59ff60f7c8",
-      "target_sha256": "bdf3467065baa7a5a097eaf7754e0bf6e852cd5f67d2ca19215952fa55f88bc4",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "4f4766cf297f229b74241ce24d887ac6ee5a35615ab7ac6cb5a2974f8b95256b",
+      "target_sha256": "f4cc34048ae5f5e5a7e498a8fa7d2edb8579e96c7f1430376374a0c5614f9af5",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (check 5 at 2.5 s, the runs r1e and r3e, the 20 s difference that is no longer judged, MPI): same meaning, table rows and numbers",
       "method": "assistant",
       "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/dbmix/figs/result_checks.webp",
       "target": "test/dbmix/en/figs/result_checks.webp",
-      "source_sha256": "961650528e2344984d18fe95bf87df888cdcba3f781adf5f09e0ac5e741ec133",
-      "target_sha256": "9ad03f33da05671e0de7c458967de23c1b3d456b39f2279c3115cff55b8f228f",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures side by side after the redraw: same data, layout and values, labels translated)",
+      "source_sha256": "05b36a9431da37005d9f6e4c55a9950458f7dd37d6e4abd4edaf840c0c769c54",
+      "target_sha256": "3b7fc587a931e2ca0889d0482bae35bf52f2187f7dadabe69a3a362c3d2364b3",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results (python3 Fig.py / python3 Fig.py en); the Japanese and English figures viewed one above the other: same data, layout and values",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/dbmix/figs/result_maps.webp",
       "target": "test/dbmix/en/figs/result_maps.webp",
-      "source_sha256": "f160b2f3cd01afd2f12a0d06c55038a494624262d1d4bbae5fac415a47a2e4c0",
-      "target_sha256": "6fc31af23d1a9df32e5eb586a4a16c299d88c3ba8e34d0a3548a84ed14b0b695",
-      "reviewer": "Claude (Claude Code session; compared the Japanese and English figures side by side after the redraw: same data, layout and values, labels translated)",
+      "source_sha256": "d6f9107bfab8b36428939b403677316336a7e24f79b464153d235475bf2a5260",
+      "target_sha256": "d04471a8d6e3b32875514e70131e3c3998d78e63d36b5110f6c87479e7964e9e",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same Fig.py from the same results (python3 Fig.py / python3 Fig.py en); the Japanese and English figures viewed one above the other: same data, layout and values",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-22"
     },
     {
       "source": "test/dbmix/figs/result_select.webp",
