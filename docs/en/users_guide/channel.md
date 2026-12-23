@@ -503,9 +503,9 @@ a failure (levees must be enabled).
 
 - A site is "a pair of adjacent channel and landside cells", and the crest of that single boundary edge varies as
   effective crest = landside ground elevation + fraction × (crest − landside ground elevation). The landside ground
-  elevation and the crest are fixed at their values at the start of the run (they do not change when landform change
-  moves the ground). Even on a one-cell-wide channel, the left and right banks are distinguished by which landside cell
-  is specified.
+  elevation is that of the input ground (`fn_z`); like the crest, it does not change during the run (also when landform
+  change moves the ground, and when the run starts from a saved state). Even on a one-cell-wide channel, the left and
+  right banks are distinguished by which landside cell is specified.
 - Cell coordinates are **1-based** (beware the 0-based numbering of GIS; [coordinates chapter](coordinates.md)).
 - Number the sites from 1 without gaps. Reading stops at the first number whose br_cell has no first value, so the
   sites after it are not used (the run does not stop). Up to 100 sites, and up to 200 points in the time series of a
@@ -543,6 +543,12 @@ time history (both methods are compared in the supplement of
 - The discharge of a breach lowered to the ground is 3–7 % smaller than that of a resolved levee (under the conditions of
   the supplement above). For levees that run between a grid axis and 45°, the opened length of a breach is a little longer
   (1.05 to 1.14 times for 1 to 4 sites at 26.6°; [the explanation](channel_models.md) §4).
+- **Scour does not deepen a breach.** The floor of a breach never goes below the input ground, and a
+  breached edge passes no bed load either. In a run with a moving bed ([landform change](geomorph.md)), a step at the
+  height of the input ground remains after the ground beyond the breach has been scoured, and the discharge is too
+  small (less than half that of a resolved levee in the one trial with bed load; [the explanation](channel_models.md)
+  §4). To see the scour of a breach, represent the levee by the terrain and breach it with the procedure of
+  [prescribed bed motion](bedmotion.md) §5.
 
 **Outputs for this section**: the breach width and depth are not written. Check with the landward transect Q, the
 spread of `H0001...` behind the levee and the drop of transect Q downstream in the channel
@@ -675,9 +681,13 @@ written as fields.
 
 **Restart**
 
-- Width and section shape are re-read as geographic information. The
-  breach progress is derived again from the time series at the restart
-  time.
+- Width, section shape and the levee crest are re-read as geographic information. The breach progress is derived again
+  from the time series at the restart time.
+- The crest, the floor of a breach and the datum of the depth of the section shape are set again from the input (`fn_z`
+  and the settings of the levee and the incision), not from the ground at the time of the save. A run saved and restarted
+  after the ground has moved agrees with the uninterrupted run. Also in a run that uses a saved state as its initial
+  condition (`f_state_restore = 2`) the datum is the input ground, not the inherited ground
+  ([Suspend and restart](restart.md#using-as-an-initial-condition-f_state_restore--2)).
 
 **How to read and check**
 
@@ -704,7 +714,7 @@ written as fields.
 - [test/bendloss](../../../test/bendloss/en/README.md): in a one-cell-wide channel, compares the depth under lateral inflow with the theory of spatially varied flow (judged) and the artificial loss at 90° bends with a straight channel (displayed). Uniform flow in subgrid-width and diagonal channels and with the opening correction are experiments outside Run.sh, with no judgement.
 - [test/chichibu](../../../test/chichibu/en/README.md): real-terrain examples comparing channel masks, roughness, width and levee settings through flood-wave behaviour.
 - [test/wallpond](../../../test/wallpond/en/README.md): with a still pond behind the virtual walls of straight and 45° channels, the level in front of the walls agrees with the runs whose landside behind the walls is dry and with a resolved levee (the advection term does not count the cells behind the wall).
-- [test/wallflow](../../../test/wallflow/en/README.md): over levees, seawalls and paddy ridges that differ in direction and width of the river, and through breaches, the overflow equals the value of the overflow formula per unit length of the wall. No water leaks over the levees of rivers joined only at corners.
+- [test/wallflow](../../../test/wallflow/en/README.md): over levees, seawalls and paddy ridges that differ in direction and width of the river, and through breaches, the overflow equals the value of the overflow formula per unit length of the wall. No water leaks over the levees of rivers joined only at corners. Runs with breaches and with a section shape, saved and restarted on the way, agree with the uninterrupted runs.
 - [test/sliver](../../../test/sliver/en/README.md): adding channel cells 0.01 m wide to a 45° one-cell channel and an axis-aligned two-cell channel leaves the channel level unchanged (cells of extremely small width count as outside the domain in the reassignment of openings and the conveyance ratio).
 - [test/bankhalo](../../../test/bankhalo/en/README.md): in a closed box with a levee-lined channel, the levels of both banks become equal over a deeply submerged levee, and the result agrees with one rank even when an MPI band boundary crosses the channel.
 - [test/gwwidth](../../../test/gwwidth/en/README.md): on channel-width cells, the volume exchanged between the subsurface and the surface is conserved and matches the rain total and a control without a channel width.
@@ -747,14 +757,15 @@ following.
 - **Levees are walls on edges, and breaches are given**: the width and slopes of levees and seepage inside the levee
   body are not represented, and failure by seepage (piping, sliding) is not computed ([use cases](usecases.md#uc-piping)).
   A breach gives the remaining fraction of the crest in time; the growth of the breach is not derived from erosion by
-  overtopping. The discharge over levees that run obliquely to the grid is up to 8 % too large
-  ([limits of levees](#limits-of-levees)).
+  overtopping. Scour does not deepen a breach of a virtual wall ([limits of breaches](#limits-of-breaches)). The discharge
+  over levees that run obliquely to the grid is up to 8 % too large ([limits of levees](#limits-of-levees)).
 - **What has been verified**: the tests check uniform flow in straight, bent and diagonal channels and with subgrid width
-  (bendloss), a pond beyond a wall (wallpond), the overflow of levees (wallflow), cells of extremely narrow width (sliver)
-  and the exchange of water in cells with a cross-section shape (gwsect). The examples coarse_channel and confluence_backwater compare the ways of
-  making channels on coarse grids with fine grids, and only steady conveyance and a flood at one confluence have been
-  checked. The example levee_breach compares breaches with a computation of a resolved levee. No test or example
-  compares with observed water levels or discharges of real rivers.
+  (bendloss), a pond beyond a wall (wallpond), the overflow of levees and restarts with breaches and section shapes
+  (wallflow), cells of extremely narrow width (sliver) and the exchange of water in cells with a cross-section shape
+  (gwsect). The examples coarse_channel and confluence_backwater compare the ways of making channels on coarse grids with
+  fine grids, and only steady conveyance and a flood at one confluence have been checked. The example levee_breach
+  compares breaches with a computation of a resolved levee. No test or example compares with observed water levels or
+  discharges of real rivers.
 
 ## References
 
