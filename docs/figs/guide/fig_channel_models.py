@@ -18,7 +18,7 @@ channel_width_cells(図 3): 河道幅のセルの平面積率と通過幅の上�
 channel_section(図 4): 断面形 σ。sect_sigma・sect_v(σ = (h/D)^m、下限 0.01。v_h は §3 の式)。グラフは式そのもの。
 channel_breach_diag(図 5): 破堤の斜めエッジの連動。breach_crest_halves(f_br_diag = 1 で、サイトの面の端を受け持つ斜めエッジの、
   サイトの側の半分も下げる。f_wall_length = 1)と、ENC の辺の分け方(既定 p_diagratio = 0.586: 法線は辺の中央 0.414Δ、
-  斜めは角を挟む辺の端 0.293Δ ずつ)。(b) の値は examples/levee_breach の README の補足の表(sweep_width.py。§202)。
+  斜めは角を挟む辺の端 0.293Δ ずつ)。(b) の値は examples/levee_breach の README の補足の表(sweep_width.py。§210)。
 データ不要。
 """
 import numpy as np

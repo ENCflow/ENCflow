@@ -545,7 +545,7 @@ to [local scour around bridge piers and structures](usecases.md#uc-local-scour) 
   ground higher than its energy head
 - [Eight and four neighbours](connectivity.md) — how to join crest and wall cells
 - [Shallow water flow computation](swflow.md) — list and defaults of the parameters of `&list_enc`
-- docs/developer.md §201 and §202 (record of the design, trials and verification)
+- docs/developer.md §201 and §210 (record of the design, trials and verification)
 
 ## References
 
