@@ -515,6 +515,23 @@ Use a computation of such a flow to look at the discharge, the water level and t
 the scour depth right below the weir from experiments, empirical formulas or three-dimensional computations (the same applies
 to [local scour around bridge piers and structures](usecases.md#uc-local-scour) in the use cases).
 
+### 5.3 Comparison with an experiment: a step up from a reservoir to a channel
+
+In an experiment in which the gate of a reservoir is opened suddenly and the water flows into a dry channel (Soares Frazão
+and Zech, 2002)[^soares02], the bed of the reservoir is 0.33 m below that of the channel, and the water enters the channel
+over the step. The example [dambreak_bend](../../../examples/dambreak_bend/en/README.md) computes it on a grid of 2.06 cm
+(the step is 16 times the cell width). The flow out of the reservoir and the times when the front advancing in the channel
+reaches 7 points are as follows.
+
+| Setting | Discharge (ratio to the critical flow for the water level of the reservoir) | Arrival times of the front (ratio to the experiment) |
+|---|---|---|
+| Default | 0.15 | 2.2 to 2.7 |
+| `f_overfall = 1` | 0.98 | 0.92 to 1.16 |
+
+In the default computation, the shortfall for a high wall in front (§3.2) appears as it is, and the water level in the channel
+does not reach half the experimental one. With `f_overfall = 1` the arrival times of the front differ from the experiment by
+0.11 s or less (both with `f_front_velocity = 1`).
+
 ## 6. Verification cases
 
 - **[test/overfall](../../../test/overfall/en/README.md)** — `f_overfall`. Free overflow and submergence over one-cell and
@@ -534,6 +551,8 @@ to [local scour around bridge piers and structures](usecases.md#uc-local-scour) 
   of terrain (two-cell crest).
 - **[examples/retention_basin](../../../examples/retention_basin/en/README.md)** — an overflow levee of virtual walls, and
   the range of `bank_cw`.
+- **[examples/dambreak_bend](../../../examples/dambreak_bend/en/README.md)** — a high step up from a reservoir to a channel
+  (§5.3).
 
 ## Related documents
 
@@ -562,3 +581,4 @@ to [local scour around bridge piers and structures](usecases.md#uc-local-scour) 
 [^chen17]: Chen, G. and Noelle, S. (2017): A new hydrostatic reconstruction scheme based on subcell reconstructions. *SIAM Journal on Numerical Analysis*, 55(2), 758–784. doi:10.1137/15M1053074
 [^bates10]: Bates, P. D., Horritt, M. S. and Fewtrell, T. J. (2010): A simple inertial formulation of the shallow water equations for efficient two-dimensional flood inundation modelling. *Journal of Hydrology*, 387(1–2), 33–45. doi:10.1016/j.jhydrol.2010.03.027. (The flow depth between cells is taken as the higher water level minus the higher ground level. Not read in full)
 [^une18]: Une, H. and Ohmoto, T. (2018): Effects of oblique weir with an opening on river bed and flow structure (in Japanese). *Journal of Japan Society of Civil Engineers, Ser. B1 (Hydraulic Engineering)*, 74(5), I_829–I_834.
+[^soares02]: Soares Frazão, S. and Zech, Y. (2002): Dam break in channels with 90° bend. *Journal of Hydraulic Engineering*, 128(11), 956–968. doi:10.1061/(ASCE)0733-9429(2002)128:11(956)
