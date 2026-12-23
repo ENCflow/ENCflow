@@ -354,7 +354,8 @@ initial terrain z.txt of the resolved levee; the same in both rows).
 - With the virtual wall, the edges made into sites pass water by the Homma formula. With
   `f_br_diag = 1` the diagonal edges touching the sites drop to the same crest, so the
   passage width per breached cell is one cell width (normal 0.414 + diagonals 2 × 0.293), and
-  with 5 cells the discharge is nearly the same as that of the resolved levee (0.97 times). With `f_br_diag = 0`,
+  with 5 cells the discharge is nearly the same as that of the resolved levee (0.97 times; with a time step of 0.5 s. With
+  0.25 s it is 1.18 times; see below). With `f_br_diag = 0`,
   which lowers only the normal edges of the sites, the diagonal links between neighbouring
   sites remain walls and the discharge stays at 0.44 times (table below). Even when the landside
   behind the virtual walls outside the opening is flooded, the advection term does not count the
@@ -382,8 +383,11 @@ The resolved levee gives 0.85-0.93 times the broad-crested weir estimate (B = ce
 landside water level rises (138 against 162 for 5 cells). The discharge of the virtual wall
 with f_br_diag = 0 is nearly proportional to the number of sites and stays at 0.37-0.44 times
 that of the resolved levee (close to the passage-width share of the normal edge, 0.414);
-f_br_diag = 1 is nearly the same as the resolved levee for 3-5 cells (1.07 and 0.97 times),
-and too large for one cell (1.58 times) by the two diagonals at both ends (0.59 cell widths).
+f_br_diag = 1 gives 1.58 times for one cell and nearly the same as the resolved levee for 3-5 cells (1.07 and
+0.97 times), but this agreement holds for the time step of 0.5 s. With 0.25 s the ratios rise to 1.80, 1.46, 1.31 and 1.18
+for 1, 2, 3 and 5 cells (the resolved levee does not change). The passage widths of the opened edges add up to more than the
+breach width, which makes the discharge too large, and the cap that prevents oscillations holds it down more, the coarser
+the time step.
 f_br_diag = 1 gives the diagonal edges the same effective crest as adding the diagonal pairs
 explicitly as sites. How the
 effective crest of the breach sites and the linkage of the diagonal edges work is explained in

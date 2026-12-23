@@ -151,9 +151,9 @@ Froude numbers of the river flow of 0.3–0.5 ([hydraulic laws](hydraulics.md) �
 ### Limits of levees
 
 - The weir formula has no inertia. When a levee is deeply submerged (landside ponding far above the crest, a closed
-  depression), the submerged-weir discharge is capped so that one step closes at most half of the level difference
-  between the two sides; this prevents the flow direction from reversing every other step (it has no effect on ordinary
-  overtopping near the crest).
+  depression), the flow direction would reverse every other step, so the discharge is capped so that one step closes at
+  most half of the level difference between the two sides. The cap has no effect on ordinary overtopping, where the level
+  difference is large, but it can act in a breach lowered to the ground ([limits of breaches](#limits-of-breaches)).
 - The advection term does not count the cell behind a virtual wall, even when it is wet. When a levee is deeply
   submerged and both banks form one flow, this is an approximation that does not count the lateral momentum exchange
   across the wall (the shear between the channel flow and the landside flow; [the explanation](channel_models.md) §1).
@@ -512,13 +512,13 @@ a failure (levees must be enabled).
 ### Breach width and diagonal edges
 
 A failure spanning several cells is specified as multiple sites (the breach width is per edge). With the default
-f_br_diag = 1 the diagonal edges touching the sites open as well, and a breach 3–5 cells wide gives nearly the same
-discharge as a resolved levee (a levee present as DEM elevation; [prescribed bed motion](bedmotion.md) §5): 1.6 times for
-one cell, 1.2 for two (measured with 10 m cells and 1.5–1.7 m of head in the supplement of
-[examples/levee_breach](../../../examples/levee_breach/en/README.md)). With f_br_diag = 0, which lowers only the site
-edges, the diagonal links between neighbouring sites stay walls, so one site passes only about 0.4 dx of effective
-passage width (the passage-width share of a normal edge), 0.4 times the discharge of the resolved levee (for comparing
-with earlier versions see
+f_br_diag = 1 the diagonal edges touching the sites open as well, and a breach 3–5 cells wide gives 1.0–1.3 times the
+discharge of a resolved levee (a levee present as DEM elevation; [prescribed bed motion](bedmotion.md) §5): 1.6–1.8
+times for one cell, 1.2–1.5 for two (measured under the conditions of the supplement of
+[examples/levee_breach](../../../examples/levee_breach/en/README.md), with 10 m cells, 1.5–1.7 m of head and time
+steps of 0.25–0.5 s). With f_br_diag = 0, which lowers only the site edges, the diagonal links between neighbouring
+sites stay walls, so one site passes only about 0.4 dx of effective passage width (the passage-width share of a normal
+edge), 0.4 times the discharge of the resolved levee (for comparing with earlier versions see
 [changes that altered results](channel_models.md#7-changes-that-altered-results-for-comparing-with-earlier-versions)).
 
 ### Breach of a resolved levee
@@ -534,8 +534,11 @@ time history (both methods are compared in the supplement of
   levee body.
 - Flow through the breach also follows the weir formula (Honma); a breach lowered to the ground flows as a weir whose
   crest is the higher of the landside ground and the bed ([the explanation](channel_models.md) §4).
-- Breaches 1–2 cells wide pass more than the resolved levee (1.6 and 1.2 times). Read the discharge of a breach from
-  breaches 3 cells wide or more.
+- Breaches 1–2 cells wide pass more than the resolved levee (1.6–1.8 and 1.2–1.5 times). Read the discharge of a breach
+  from breaches 3 cells wide or more.
+- The discharge of a breach lowered to the ground increases when the time step is made smaller. Under the conditions of the
+  supplement above, changing 0.5 s to 0.25 s raised a breach 5 cells wide from 0.97 to 1.18 times the resolved levee.
+  Compare with a run at half the time step as well ([the explanation](channel_models.md) §4).
 
 **Outputs for this section**: the breach width and depth are not written. Check with the landward transect Q, the
 spread of `H0001...` behind the levee and the drop of transect Q downstream in the channel
@@ -739,9 +742,9 @@ following.
 - **Levees are walls on edges, and breaches are given**: the width and slopes of levees and seepage inside the levee
   body are not represented, and failure by seepage (piping, sliding) is not computed ([use cases](usecases.md#uc-piping)).
   A breach gives the remaining fraction of the crest in time; the growth of the breach is not derived from erosion by
-  overtopping. A breach one or two cells wide carries more than a resolved levee (1.6 and 1.2 times with the default
-  `f_br_diag = 1`; read the discharge through a breach at widths of three cells or more;
-  [limits of breaches](#limits-of-breaches)).
+  overtopping. A breach one or two cells wide carries more than a resolved levee (1.6–1.8 and 1.2–1.5 times with the
+  default `f_br_diag = 1`; read the discharge through a breach at widths of three cells or more, and compare it with a run
+  at half the time step; [limits of breaches](#limits-of-breaches)).
 - **What has been verified**: the tests check uniform flow in straight, bent and diagonal channels and with subgrid width
   (bendloss), a pond beyond a wall (wallpond), cells of extremely narrow width (sliver) and the exchange of water in
   cells with a cross-section shape (gwsect). The examples coarse_channel and confluence_backwater compare the ways of

@@ -234,8 +234,11 @@ Being connected through the 8-neighbourhood also has a flip side and limits.
   least two cells thick, or use the virtual walls for levees and seawalls (`fn_bank`, `fn_seawall`) (Step 4 of
   the [wave tutorial](../../../tutorials/wave/en/README.md)). When a levee is a single line of cells that is
   to be overtopped, arrange the crest cells like stairs, always sharing a side
-  ([Overflow and free overfall](overflow.md#41-choosing-how-to-represent-a-levee-or-weir)). Things that should not slip diagonally through
-  corners, such as the cells that catch driftwood, are laid out 4-connected
+  ([Overflow and free overfall](overflow.md#41-choosing-how-to-represent-a-levee-or-weir)). A channel with virtual-wall
+  levees behaves in the same way: if it is one cell wide and its cells touch only at corners, the land cells on its two
+  sides are linked through the diagonal sides, and water behind the levee crosses the channel to the other side. Where the
+  inundation of the two banks is to be kept apart, arrange the channel cells like stairs too. Things that should not
+  slip diagonally through corners, such as the cells that catch driftwood, are laid out 4-connected
   ([example bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)).
 - **A diagonal line of cells has a cap on the width it can carry.** Even a line of resolved cells carries only
   0.71 cell widths at 45° and 0.89 at 11.3°. Conversely, 4-connected staircases and channel cells lying side by

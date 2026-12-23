@@ -447,6 +447,9 @@ What cannot be done:
   [channel chapter](channel.md#breach-list_channel_breach)).
 - The width and slopes of the seawall are not represented. The wall stands on edges and does not reduce the cell
   area.
+- Where the sea is computed too (`fn_seaside`), the discharge over the seawall is, per unit length of the wall, 1.8 to 2.2
+  times the value of the formula, that is, too large, with the default `f_opening_dynamic` (1.2 to 1.3 times with a sea
+  given by `fn_sw`; [Overflow and free overfall](overflow.md#51-list) §5.1).
 - Seawalls are a feature of the ENC grid and cannot be used on the legacy STG grid (the run stops at start-up).
 
 ## Output and monitoring
