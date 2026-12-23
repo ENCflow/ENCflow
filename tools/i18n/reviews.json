@@ -329,11 +329,11 @@
     {
       "source": "docs/users_guide/front_lag.md",
       "target": "docs/en/users_guide/front_lag.md",
-      "source_sha256": "f9e47c1a469f618ce321b715088f15c5c2aa8726b693f6d92028c2fcfd499f64",
-      "target_sha256": "a6920de640ee56031066e771b24fa33d87e8360b4e1ee7f403108530b6493236",
-      "reviewer": "Claude (Claude Code session; one bullet added at the end of 'Settings that reduce the lag' in section 5 of both files: 4 neighbours (p_diagratio = 0) and a lower dd do not remove the lag, with the front positions moved from the ENC grid notes section 5.3; the bullet compared sentence by sentence and its numbers checked against developer.md 194.11 and the former text; no other text changed)",
+      "source_sha256": "c8c2c48e953e2ae89237dddc829853a926cf9a4382974e8fec2fc32d658d5ed4",
+      "target_sha256": "74e9b16a9fd1b28ae70bd1cd2364d42426c21cd03b73224b3a293e30dbfb224a",
+      "reviewer": "Claude (Claude Code session; merge of main (dambreak_bend) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/geoinfo.md",
@@ -464,9 +464,9 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "667572dfd773012ae2fcbb92a916b1ce3886ac96e6081429cde00d15492cbb9a",
-      "target_sha256": "7dafe665e1da18dc837ec97b223a49fc315a95e0e691a08fc387f285a55cf22b",
-      "reviewer": "Claude (Claude Code session; results recomputed after the change of the velocity beside virtual walls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "f0c1fd5f48c534dfcd3a5db807d70af3adf64bee177f642c81a2004b96d994e9",
+      "target_sha256": "c2753157f2b71bfaa0e3041fc47d29c43a9342d5abaea2ff67a596a3b6d7b3d1",
+      "reviewer": "Claude (Claude Code session; merge of main (dambreak_bend) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -599,9 +599,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "db0a64c542e68eb3e0aaa919f4ccbc186b746184ec8f6eb4190bc100b1bd7c34",
-      "target_sha256": "86982e1150277fe85ee22245a0d140c92936df2855899475f8464407e34294eb",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "2c6ef8a6114a893accca396887edebebd316d350a9f2e512754127582218f021",
+      "target_sha256": "61f672a109ee0fc5068b01a6ec5e5c88cb2f597ec60f46940c97dbee0b659523",
+      "reviewer": "Claude (Claude Code session; merge of main (dambreak_bend) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "e09ad994c159886967fbb71b2340112c339de242a4532905dba210e417154fc3",
-      "target_sha256": "6384c53e5bcbea8d64830523fa572664361fb7893e756f6c5e7a6f7646a04310",
-      "reviewer": "Claude (Claude Code session; merge of main (canal_tracer) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
+      "source_sha256": "4076329ba6201af4ae849af86ad59b2fb022a27143c4a108aa72a32bbca4522c",
+      "target_sha256": "6a1eecf1fc31e95a8211de56b7689ca3113cc33486f97bee9035a9c88ca0b485",
+      "reviewer": "Claude (Claude Code session; merge of main (dambreak_bend) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -1013,9 +1013,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "511e92cf98633bb0247ba3e223a5433eb62fccc3a26364147e7d1c3551427449",
-      "target_sha256": "08e3a5a11c09af506ab65018a0929dab4f03df60e16e9bb53171be55926e9f86",
-      "reviewer": "Claude (Claude Code session; merge of main (canal_tracer) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
+      "source_sha256": "a36746cb685c6937ef2bd8f7d48396cec60fe32c4d0774bc321c9d0cda363492",
+      "target_sha256": "07c67762c7b17472c07e385aa99f42151d10c891915b26e391aebc6690cb089c",
+      "reviewer": "Claude (Claude Code session; merge of main (dambreak_bend) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -2206,6 +2206,15 @@
       "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the rerun results, same data as the Japanese figure, English labels checked)",
       "method": "assistant",
       "reviewed_on": "2026-11-26"
+    },
+    {
+      "source": "examples/dambreak_bend/README.md",
+      "target": "examples/dambreak_bend/en/README.md",
+      "source_sha256": "eb6ad7bde87becbf763c36470d946afe13ab8ca11a57aa7e58d5acff14c5b763",
+      "target_sha256": "522c95b8bee1f8a372480616d35498967f40c9ef9d36aa8981055605525cd642",
+      "reviewer": "Claude (Claude Code session; new example; both files compared section by section, all numbers checked by script, the four result tables, links and the list of contents)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/debris_bedrock/README.md",

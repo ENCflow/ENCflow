@@ -432,6 +432,20 @@ $`t/E \approx 0.9`$ まで 0.95 を保ち、0.95 で 0.79 になります。本�
 このような流れの計算は、流量・水位・流れのおおよその向きを見るのに使い、堰の直下の洗掘の深さは、実験・経験式・3 次元の
 計算で見積もります(用途集の[橋脚・構造物まわりの局所洗掘](usecases.md#uc-local-scour)と同じ扱いです)。
 
+### 5.3 実験との比較: 貯水槽から水路へ上がる段
+
+貯水槽のゲートを急に開けて、乾いた水路へ流す実験(Soares Frazão・Zech 2002)[^soares02]では、貯水槽の床が水路の床より
+0.33 m 低く、水は段を越えて水路に入ります。例題 [dambreak_bend](../../examples/dambreak_bend/README.md) は、これを格子幅
+2.06 cm(段の高さが格子幅の 16 倍)で計算します。貯水槽から出る流量と、水路を進む前縁が 7 点に着く時刻は、次のとおりです。
+
+| 設定 | 流量(貯水槽の水位の限界流に対する比) | 前縁の到達時刻(実験に対する比) |
+|---|---|---|
+| 既定 | 0.15 | 2.2〜2.7 |
+| `f_overfall = 1` | 0.98 | 0.92〜1.16 |
+
+既定の計算は、手前の壁が高い段の過小(§3.2)がそのまま出て、水路の水位も実験の半分に届きません。`f_overfall = 1` の前縁は、
+実験との時刻の差で 0.11 秒以内です(どちらも `f_front_velocity = 1`)。
+
 ## 6. 検証ケース
 
 - **[test/overfall](../../test/overfall/README.md)** — `f_overfall`。1 セル・3 セルの天端の自由越流と潜り、斜めの堤防、静水、
@@ -446,6 +460,7 @@ $`t/E \approx 0.9`$ まで 0.95 を保ち、0.95 で 0.79 になります。本�
 - **[examples/levee_breach](../../examples/levee_breach/README.md)** — 地形で表した堤防の越水と破堤。
 - **[examples/reservoir_sediment](../../examples/reservoir_sediment/README.md)** — 地形で表したダムの越流部(天端 2 セル)。
 - **[examples/retention_basin](../../examples/retention_basin/README.md)** — 仮想壁面の越流堤と `bank_cw` の幅。
+- **[examples/dambreak_bend](../../examples/dambreak_bend/README.md)** — 貯水槽から水路へ上がる高い段(§5.3)。
 
 ## 関連文書
 
@@ -472,3 +487,4 @@ $`t/E \approx 0.9`$ まで 0.95 を保ち、0.95 で 0.79 になります。本�
 [^chen17]: Chen, G. and Noelle, S. (2017): A new hydrostatic reconstruction scheme based on subcell reconstructions. *SIAM Journal on Numerical Analysis*, 55(2), 758–784. doi:10.1137/15M1053074
 [^bates10]: Bates, P. D., Horritt, M. S. and Fewtrell, T. J. (2010): A simple inertial formulation of the shallow water equations for efficient two-dimensional flood inundation modelling. *Journal of Hydrology*, 387(1–2), 33–45. doi:10.1016/j.jhydrol.2010.03.027.(セル間の流れの深さを、高い方の水位 − 高い方の地盤高 で取る扱い。原文は未照合)
 [^une18]: 宇根拓孝・大本照憲 (2018): 開口部を有する斜め越流堰が河床変動および流れの構造に与える影響. 土木学会論文集 B1(水工学), 74(5), I_829–I_834.
+[^soares02]: Soares Frazão, S. and Zech, Y. (2002): Dam break in channels with 90° bend. *Journal of Hydraulic Engineering*, 128(11), 956–968. doi:10.1061/(ASCE)0733-9429(2002)128:11(956)
