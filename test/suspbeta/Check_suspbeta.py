@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# suspbeta 検定(developer.md §204・§206)
+# suspbeta 検定(developer.md §212・§206)
 #   沈降の係数を濃度の鉛直分布から求める浮遊砂(f_suspbeta = 1)と、砂粒の粗度(sed_rn)、van Rijn の巻き上げ関数
 #   (f_esform = 3)を確かめる。
 #   等流の水路(構成 bp・lo・hi・rn・mix・vr・vm。水路 A・B・C)で、3 つの水路のそれぞれについて

@@ -504,9 +504,9 @@ module m_geomorph
     real :: stausc = 0.05            ! 浮遊の限界無次元掃流力 τ*c
     real :: wf = 0.0                 ! 沈降速度 (m/s)(指定 or Rubey 式で導出)
     real :: beta = 1.0               ! 沈降の底面濃度係数(c_b = β・C)
-    logical :: bprof = .false.       ! β を濃度の鉛直の指数分布から求める(f_suspbeta = 1。sed_beta_prof。§204)
+    logical :: bprof = .false.       ! β を濃度の鉛直の指数分布から求める(f_suspbeta = 1。sed_beta_prof。§212)
     real :: sck = 0.2                ! その鉛直拡散係数 ε = c_k κ u* h の c_k(susp_ck。bprof のとき init_suspend が設定)
-    real :: rns = huge(1.0)          ! 砂粒の粗度 n_s(sed_rn)。流砂の τ* は min(n, n_s) で求める(huge = 使わない。§204)
+    real :: rns = huge(1.0)          ! 砂粒の粗度 n_s(sed_rn)。流砂の τ* は min(n, n_s) で求める(huge = 使わない。§212)
     logical :: vtb = .false.         ! 幹の後流の乱れによるせん断の増し(fn_vegturb の指定あり。§208)
     real, allocatable :: ct(:,:)     ! その係数 c_t = 足すせん断速度の 2 乗 / 流速の 2 乗(>= 0。帯±ハロ。指定時のみ確保)
     real, allocatable :: ct0(:,:)    ! 木の流出と倒伏(fn_vegloss)があるときの、すべての木が立っている c_t(与えた値の写し)
@@ -1461,14 +1461,14 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   if (list%susp_secflow > 0 .and. gm%f_suspend <= 0) then
     call par_stop("list_geomorph: susp_secflow=1 requires f_suspend=1")
   end if
-  ! 沈降の係数 β の決め方(§204)。組み合わせの検査と c_k は init_suspend
+  ! 沈降の係数 β の決め方(§212)。組み合わせの検査と c_k は init_suspend
   if (list%f_suspbeta < 0 .or. list%f_suspbeta > 1) then
     call par_stop("list_geomorph: f_suspbeta must be 0(constant susp_beta) or 1(exponential concentration profile)")
   end if
   if (list%f_suspbeta > 0 .and. gm%f_suspend <= 0) then
     call par_stop("list_geomorph: f_suspbeta=1 requires f_suspend=1")
   end if
-  ! 砂粒の粗度(§204): 掃流砂の容量を使う所と浮遊砂の巻き上げの τ* を、流れの粗度 n の代わりに min(n, n_s) で求める
+  ! 砂粒の粗度(§212): 掃流砂の容量を使う所と浮遊砂の巻き上げの τ* を、流れの粗度 n の代わりに min(n, n_s) で求める
   if (list%sed_rn < 0.0) call par_stop("list_geomorph: sed_rn must be >= 0 (0 = the flow roughness is used)")
   if (list%sed_rn > 0.0) then
     if (gm%f_fluvial <= 0 .and. gm%f_suspend <= 0) then

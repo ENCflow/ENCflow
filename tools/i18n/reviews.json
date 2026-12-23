@@ -9617,9 +9617,9 @@
     {
       "source": "test/suspbeta/README.md",
       "target": "test/suspbeta/en/README.md",
-      "source_sha256": "7fbdb6fb7346bb27bd326517d9266abd500d55a046e7f9828089e432e9eb5546",
-      "target_sha256": "d696065694d9de1a575784d5b22c327883cf90656e9df65ab2aa29feb3db51c6",
-      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
+      "source_sha256": "6683278cc8bd57b7dec2a6bda2f787f856288a2cd7f178575defb40ce99f38fb",
+      "target_sha256": "290632603962eee87f14b23ad4c9c0a6fe1f240b168fd78f1e532bdf4daf4adc",
+      "reviewer": "Claude (Claude Code session; only the section number of a reference to the developer notes changed, in the same way in Japanese and English; compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
