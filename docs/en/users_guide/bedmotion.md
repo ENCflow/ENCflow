@@ -354,7 +354,9 @@ Notes:
   (from observed breach geometries or empirical relations).
 - Sediment and landform change (geomorph) may move the breach cells in
   the same run: the displacement is applied incrementally, so they do not
-  conflict. Bed scour and breaching can be handled together.
+  conflict. Bed scour and breaching can be handled together (the floor of a
+  virtual-wall breach stops at the input ground, and scour does not deepen
+  it; [Channel models](channel_models.md) §4).
 - The effective width of a resolved-levee breach is close to the number
   of cells × dx and matches the broad-crested weir estimate 1.7·B·H^1.5.
   A virtual-wall breach with f_br_diag = 1 (diagonal edges lowered too)

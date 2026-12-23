@@ -1,0 +1,59 @@
+!======================================================================
+! test/wallflow: 途中で保存して再開した計算(2)断面形のある川(restart_check.sh)
+!   天端 0.5 m の堤防の川(河床 −2 m)に、断面形(p_sect_m)を付ける。規定底面運動で、河床を 5〜20 秒に 3 m 上げて
+!   天端より高くし、40〜55 秒に戻す。Run.sh は、この設定の通しの計算(60 秒)と、河床が天端より高い 30 秒で保存して
+!   60 秒まで再開した計算の状態を比べる。断面形に天端を使うかどうかを、保存した時刻の河床から決め直すと違う。
+!   入力(data_restart/)は make_wallflow.py が作る
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 0.25
+  t0 = 0
+  tt = 60
+  dt_disp = 60
+  dt_file = 60
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_channel = '-'
+  fn_bedmotion = '-'
+  dir_data = 'data_restart'
+  dir_result = 'result_restart_sect'
+  dir_save = 'save_restart_sect'
+  f_state_save = 1
+  f_state_restore = 0       ! restart_check.sh が、再開の計算で 1 にする
+  f_output_mode = 2
+  f_out_h = 1
+  f_out_z = 1
+  f_check_cfl = 0
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 2
+  e0 = -0.2                 ! 初期の水位 (m)。陸(0 m)は乾く
+/
+
+&list_channel
+  bank0 = 0.5               ! 天端の標高 (m)
+  f_bank_datum = 2
+  p_sect_m = 0.5            ! 断面形の指数(水面の幅が水深の 0.5 乗)
+/
+
+&list_bedmotion
+  fn_bmlist = 'motion.txt'  ! 川のセルの河床を上げて戻す変位の表
+/
+
+&list_geoinfo
+  nx = 23
+  ny = 30
+  dx = 10
+  dy = 10
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  fn_rw = 'rw.txt'
+/

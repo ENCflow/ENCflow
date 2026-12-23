@@ -148,7 +148,8 @@
 !   by the landside cell. A breach spanning multiple cells is specified
 !   as multiple sites (breach width has the granularity of the edge
 !   opening width). The reference landside ground elevation is fixed at
-!   its value at the start of the run (does not follow erosion)
+!   the input ground (fn_z; does not follow erosion. Scour does not
+!   deepen the breach, also in a run with a moving bed)
 !----------------------------------------------------------------------
 !&list_channel_breach
 !  f_br_diag = 1                           ! diagonal-edge coupling (0: site edges only,
