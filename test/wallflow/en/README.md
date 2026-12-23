@@ -241,7 +241,7 @@ same place, `Run_MPI.sh` compares `save_<configuration>/state.dat` of the nine c
 - [Overflow and free overfall](../../../docs/en/users_guide/overflow.md) — where the weir formula is used, and the discharge over oblique walls
 - [Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) — the passage widths of the eight-direction edges and `p_diagratio`
 - [Eight and four neighbours](../../../docs/en/users_guide/connectivity.md) — how cells that join at corners are treated
-- developer.md §202 (design of `f_wall_length` and this verification; Japanese)
+- developer.md §203 (design of `f_wall_length` and this verification; Japanese)
 - [test/overfall](../../overfall/en/README.md) (overflow of weirs and cliffs made of terrain cells),
   [test/wallpond](../../wallpond/en/README.md) (still water beside levees), [test/bankhalo](../../bankhalo/en/README.md) (agreement of MPI
   runs with levees)

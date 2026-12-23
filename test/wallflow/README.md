@@ -223,7 +223,7 @@ reference との比較はしません。合否は `Check_wallflow.py` が、上�
 - [越流と段落ちの解説](../../docs/users_guide/overflow.md) — どこで越流の式を使うか、斜めの壁の流量
 - [通過幅の調整](../../docs/users_guide/passage_width.md) — 8 方向の辺の通過幅と `p_diagratio`
 - [8 近傍と 4 近傍](../../docs/users_guide/connectivity.md) — 角でつながるセルの扱い
-- developer.md §202(`f_wall_length` の設計と、この検定)
+- developer.md §203(`f_wall_length` の設計と、この検定)
 - [test/overfall](../overfall/README.md)(地形で表した堰・崖の越流)・[test/wallpond](../wallpond/README.md)(堤防のある
   池の静水)・[test/bankhalo](../bankhalo/README.md)(堤防の MPI の一致)
 

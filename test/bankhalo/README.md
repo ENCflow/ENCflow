@@ -98,7 +98,7 @@ q = 0.91\,h_2\sqrt{2g\,(h_1 - h_2)}
 
 **追い越しの上限。** 堰の式は慣性を持たない代数式で、水位差 $`\Delta\eta = h_1 - h_2`$ が 0 に近づくと利得
 $`dq/d\Delta\eta`$ が発散します。深く潜った堤防では、1 ステップで動く水が水位差を追い越して流向が 1 ステップごとに
-反転するので、流量に次の上限を掛けます(developer.md §68.29 (C')・§202。ENCflow 独自の数値上の扱い)。
+反転するので、流量に次の上限を掛けます(developer.md §68.29 (C')・§203。ENCflow 独自の数値上の扱い)。
 
 ```math
 \lvert q \rvert \le q_{\mathrm{cap}}
@@ -230,7 +230,7 @@ reference との比較はしません。合否は `Check_bankhalo.py`(判定 1�
   §3(断面形)
 - [構造物と境界の水理則の解説](../../docs/users_guide/hydraulics.md) §1 — 本間公式
 - [並列計算](../../docs/users_guide/parallel.md) — 帯の分割とハロ
-- developer.md §128(実効平面積率 $`a`$ のハロの行)・§68.29・§202(越流の追い越しの上限)・§18(平面積率)
+- developer.md §128(実効平面積率 $`a`$ のハロの行)・§68.29・§203(越流の追い越しの上限)・§18(平面積率)
 - [test/wallpond](../wallpond/README.md) — 仮想壁面の向こうの池と移流項
 
 ## 参考文献

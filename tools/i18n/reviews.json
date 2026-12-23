@@ -212,8 +212,8 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "890154c641aadbf997a699299b3132f3bb767774ac6f5d5bcbcd19f89c4be841",
-      "target_sha256": "3377a20addaa34ec212cd6ca2754dd253f0bdee6cc5814b12b3734d20072f781",
+      "source_sha256": "7ce00f12fdc80de9d68ac69cc99072540b55cc2e8c2a5c680439ce896d3ddd6f",
+      "target_sha256": "ba38d85f18b38725c66fe447bd1334c7233a8f0547a1ce75c0465d7c4b21cd89",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
@@ -464,8 +464,8 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "05595faa1a40c7470c06563195620bc9cbeb9d930a5f43be1bcf63d8f372998b",
-      "target_sha256": "cea9c99124cc84a7e96419796f16065bcbb537e0f8fae1f1ec1fae3ae2e18670",
+      "source_sha256": "e5b9cdb8dc8b73b216c1a57c2cab991ba12a20eefa82d4bf150a75cc1928ce0b",
+      "target_sha256": "3fe5275fc95e5ed76c94a5c5a8dabddd4c5fa764e2a1ac2230a9715300627777",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
@@ -5675,8 +5675,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "ecb802b57296e3016ed9b3f74f5fba131fac1a68673c4685c013738b8b97a436",
-      "target_sha256": "82b906411eeecd3fdb4ca6b7e2878b305815e4bba973f2cf71fcd61e270d4d13",
+      "source_sha256": "01570d858129603009e7ea3e8d0cae37abbfda5434e060066df0ea5fc50dd5c6",
+      "target_sha256": "d631be77fc1213089fc0b2159f46762a50b135176b125c8d590b6523fbb846a6",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
@@ -5783,8 +5783,8 @@
     {
       "source": "test/bankhalo/README.md",
       "target": "test/bankhalo/en/README.md",
-      "source_sha256": "61f7ada2e3f008426910d8303d31e30729d0c481687585772b5a4bf97f358402",
-      "target_sha256": "d689aa0ef5afd0b142408be7bf9e960d5dcf593d0a1c4c5aa9cfaa5e487962c6",
+      "source_sha256": "1489b0e231892209e09bb54f7cc671fecf4d79c7b8274c0070c394ae8559ad30",
+      "target_sha256": "e1aadee2cb1b5f7ec2ae167b0584f48dab2dad16606a7331ce97ae52cf44b0f0",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
@@ -9824,8 +9824,8 @@
     {
       "source": "test/wallflow/README.md",
       "target": "test/wallflow/en/README.md",
-      "source_sha256": "fb855992eb1cce4442bd5f724af32f9b0a7f12b7b05b89e658cb8791660d3323",
-      "target_sha256": "0d44971c9d3f1c1d30c43f0fad83e30ebcd2af6c5a03a047778a49607a29833f",
+      "source_sha256": "afbeaf8b8c13ba1903cc226476ae26f2175cf615df8081b1985c70fd68373171",
+      "target_sha256": "31add143bec80190617f44bc78701000205b3f287ecb919232f8279304c79daf",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"

@@ -471,7 +471,7 @@ module subroutine nh_project(p, g, s, sx)
           if (swall_edge(g, i, j, in, jn)) cycle
         end if
         if (chn%have_wclose) then
-          if (chn%frw(k,ie,je) <= 0.0) cycle   ! 壁のある川を角でまたぐ陸どうしの、閉じた斜めの辺(§202)
+          if (chn%frw(k,ie,je) <= 0.0) cycle   ! 壁のある川を角でまたぐ陸どうしの、閉じた斜めの辺(§203)
         end if
         nh_mod%emask(k,ie,je) = .true.
       end do
