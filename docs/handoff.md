@@ -132,6 +132,7 @@
 - [00co](handoff/00co.md) 段を越える・落ちる流れの f_overfall を既定にするか(2026-12-22。developer.md §201)
 - [00cp](handoff/00cp.md) 仮想壁面(河道の堤防・海岸堤防)の越流量が、壁の長さあたり 1.15〜1.31 倍になる(2026-12-22。developer.md §201.7)
 - [00cq](handoff/00cq.md) 通過幅の動的な振り替えの塞がり率が、乾いたセルでは地盤の差の符号だけで 0 か 1 に跳ぶ(2026-12-22。developer.md §201.11)
+- [00cr](handoff/00cr.md) 例題 examples/street_washoff(2026-12-23 作成。実物大の街路の洗い出しの実験。developer.md §202)の残りと、水質の次の例題の候補
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
 - [00s](handoff/00s.md) 流木の集積(構造物での捕捉・集積と流れへの作用。2026-11-12 合意・第 1 段と第 2 段を実装。 developer.md §50.7・§50.8、docs/woodjam_plan.md)の残り
