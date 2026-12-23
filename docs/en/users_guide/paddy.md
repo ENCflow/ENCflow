@@ -428,6 +428,8 @@ storage and conveyance change in the same proportion, so the speed of gravity wa
 is not limited further. B uses the step of the shallow water flow itself; on a 5 m grid with gravity waves at depths of
 0.3–1 m, about 0.5–1 s is a guide. Like the overflow of river banks, the levee overflow and the outlet discharge are
 capped at the amount that just removes the difference of the levels of the two sides in one step (to prevent overshoot).
+The amount passing over submerged levees is set by this cap and depends on the time step
+([Channels explained](channel_models.md) §1).
 
 ## Output and checks
 
