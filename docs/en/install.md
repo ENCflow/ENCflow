@@ -360,9 +360,15 @@ change floating-point values;
 [Sec. 6](#6-configuration-reference-makeinc)) have been checked on real
 machines only for gfortran and LLVM Flang (20.1, serial); the other
 blocks of `make.inc` say "未検証" (not verified). If the compilation fails,
-switch to `OPT = fast`. The references of the regression tests hold
-gfortran results, so with other compilers the tests can FAIL on
-last-digit differences ([Sec. 7](#7-troubleshooting)).
+switch to `OPT = fast`. The run-time check that finds NaN left on land
+cells of the input distribution files (rainfall, air temperature and
+interception) has been confirmed to work in an `OPT = fast` build only
+for gfortran and LLVM Flang (20.1). In an `OPT = fast` build of the other
+compilers the NaN may be missed, and the amount of water may become NaN
+or a different value without any warning, so make sure before the run
+that the distribution files contain no NaN. The references of the
+regression tests hold gfortran results, so with other compilers the tests
+can FAIL on last-digit differences ([Sec. 7](#7-troubleshooting)).
 **Only when you switch the compiler itself while staying in serial
 mode**, run `make clean` in `src/` after the switch (all other
 switches -- optimization flags, MODE, precision -- are detected
