@@ -3,7 +3,7 @@
 #   ./Run.sh
 # 合否は Check_sedfeed.py。save_* は save_*_serial にも複製(Run_MPI.sh の比較用)。
 # 構成ごとの画面出力(台帳の行を含む)は Screen_<構成>.log にも残す(検定 7 が読む)
-# param_bad1・bad2(幅 1 セルの格子の側方 Neumann の辺と掃流砂)は起動時に止まることを確かめる(判定 9。§200)
+# param_bad1・bad2(幅 1 セルの格子の側方 Neumann の辺と掃流砂)は起動時に止まることを確かめる(判定 9。§202)
 
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh serial || exit 1

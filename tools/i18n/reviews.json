@@ -5189,9 +5189,9 @@
     {
       "source": "examples/tsunami_deposit/README.md",
       "target": "examples/tsunami_deposit/en/README.md",
-      "source_sha256": "9dc67db93cfeb3eabcaa951350c9c5f7d995e38b3cf456791f642bbf7651a63c",
-      "target_sha256": "74bf7f1a932c53248ab10676fc5a8e9a7edecd14b55352316bd2c626928abf36",
-      "reviewer": "Claude (Claude Code session; limits of the coastal forest found by trial runs: the changed passages were written in Japanese and English in the same work and read side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "17829cda8b567adab10dffa31db1cba7ec493bc547fee6deaecd1b31e36a863a",
+      "target_sha256": "3d34959aa2f8fadae18007ec09e88a2c6d888e556d146f3fc4743cf9948d6321",
+      "reviewer": "Claude (Claude Code session; only the numbers of the developer-notes sections changed, in the same places of both pages; compared by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -8951,11 +8951,11 @@
     {
       "source": "test/sedfeed/README.md",
       "target": "test/sedfeed/en/README.md",
-      "source_sha256": "8da8637c6d57ba2aca48bea946f367f7383bc5493e6af6d2f64171afb01101f1",
-      "target_sha256": "b4e768859a7f4acacdbabde39de76cea55e0e9325380269bdc55b66d9b623ea4",
-      "reviewer": "Claude (Claude Code session; check 9 (settings that must stop) translated and compared in every section it touches; no other text changed)",
+      "source_sha256": "6c4de30410545a8a190e32704311be81966fa99f5ad818666b95640a86ad23d8",
+      "target_sha256": "5dc8989bfb74bbb71ac5edc1fa7705e353548840775c1227a1b6e3990411e8c5",
+      "reviewer": "Claude (Claude Code session; only the numbers of the developer-notes sections changed, in the same places of both pages; compared by script)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "test/sedfeed/figs/result_bed.webp",
@@ -9491,9 +9491,9 @@
     {
       "source": "test/suspbeta/README.md",
       "target": "test/suspbeta/en/README.md",
-      "source_sha256": "55e021658a95ed253986cbe8f2c20d75acf78ed742472e0310a27bf09c770595",
-      "target_sha256": "a14d24c273d8f506cc94c26011a4be85114c50844b8e96c7cb4b5274a3e4c822",
-      "reviewer": "Claude (Claude Code session; new page written in Japanese and English in the same work and compared section by section; numbers, code spans and footnote keys compared by script; values checked against the test runs)",
+      "source_sha256": "ed032577412ab8bf0333047465c4af0669a67e7dc037dcfa1c65758e79a7b47a",
+      "target_sha256": "1428d464d01fb54faedd109da8ddad6811d2bf86dcc0350e03fd1dbefb655a3a",
+      "reviewer": "Claude (Claude Code session; only the numbers of the developer-notes sections changed, in the same places of both pages; compared by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },

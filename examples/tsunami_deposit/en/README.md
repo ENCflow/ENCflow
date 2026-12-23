@@ -303,7 +303,7 @@ plain without protection (121 m³/m).
   trunks makes the sand of the floor move more easily, but this computation does not include it. By a formula based on flume
   experiments (Tanino and Nepf 2008, as given in Eq. (25) of Tseng and Tinoco 2021), the shear on the sand in this forest
   with the base setting becomes 4 to 6 times as large at depths of 1 to 5 m. In a trial version with this effect (not
-  included in ENCflow; developer.md §202.6, in Japanese), the forest floor was eroded by 0.2 to 0.5 m, its sand was carried
+  included in ENCflow; developer.md §204.6, in Japanese), the forest floor was eroded by 0.2 to 0.5 m, its sand was carried
   to the plain, and the sand on the plain returned to 110 % of that without protection (75 % with one third of the
   coefficient of the formula). In a trial with a floor protected from erosion by undergrowth, litter and roots, the ratio
   was 48 %, nearly the same as the result above. Do not apply the ratio of 47 % to a coast whose forest floor is bare sand.
@@ -318,7 +318,7 @@ plain without protection (121 m³/m).
     Environment Research Institute 2012). An average tree remains, and trees with shallow roots would fall in about the
     seaward half of the forest. The flow farther inland speeds up when the seaward trees fall, so the trees fall over a wider
     range than this estimate. In a trial version in which fallen trees lose their drag (not included in ENCflow;
-    developer.md §202.6, in Japanese), nearly the whole forest fell within about one minute with the lower-bound strength,
+    developer.md §204.6, in Japanese), nearly the whole forest fell within about one minute with the lower-bound strength,
     and the sand on the plain returned to 88 % of that without protection. With the turbulence of the trunks as well, the
     scour weakens the roots, and 97 % of the trees fell even with 1.4 times the lower-bound strength (14 kN·m).
   - The forest floor is eroded by 6 cm at most with the base setting, and by 0.5 m at the seaward end of the forest in the

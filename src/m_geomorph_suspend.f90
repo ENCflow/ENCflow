@@ -8,7 +8,7 @@ submodule(m_geomorph) m_geomorph_suspend
   use m_parallel, only : par_info, par_stop, dcp
   use m_swflow_enc, only : sct, sect_v, sect_sigma   ! σ 断面の濃度解釈(sct%have_sect, sct%sdep。§26)
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
-  use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_rubey_wf, sed_beta_prof   ! 平衡濃度・沈降速度・沈降の係数の式(§84.9・§201)
+  use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_rubey_wf, sed_beta_prof   ! 平衡濃度・沈降速度・沈降の係数の式(§84.9・§203)
   use m_boundary, only : m_boundary_set_ceq   ! 平衡濃度給砂が使う係数の登録(§84.9・§167)
   use m_swflow_enc, only : m_swflow_enc_set_secflow   ! 浮遊砂の二次流の輸送の設定口(§182)
   use m_util, only : rtoa
@@ -24,7 +24,7 @@ module subroutine init_suspend(gm, p, b, list)
   type(t_list_geomorph), intent(in) :: list
   character(len=256) :: msg
   real :: d50, esa                     ! 既定適用後の有効値(§62)
-  real :: ck                           ! 浮遊砂の鉛直拡散係数の c_k(susp_secflow・f_suspbeta。§182・§201)
+  real :: ck                           ! 浮遊砂の鉛直拡散係数の c_k(susp_secflow・f_suspbeta。§182・§203)
 
   esa = list%susp_esa
   if (list%f_bedmix > 0) then
@@ -58,7 +58,7 @@ module subroutine init_suspend(gm, p, b, list)
   gm%sd50 = d50
   gm%stausc = list%susp_tausc
   gm%beta = list%susp_beta
-  ! 沈降の係数 β を濃度の鉛直の指数分布から求める(§201)。c_k は二次流の輸送(susp_secflow)と共用
+  ! 沈降の係数 β を濃度の鉛直の指数分布から求める(§203)。c_k は二次流の輸送(susp_secflow)と共用
   gm%bprof = (list%f_suspbeta > 0)
   if (gm%bprof) then
     if (list%susp_beta /= 1.0) then
@@ -202,7 +202,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
       else
         ! 平衡濃度(浸食レート E = wf・ceq に相当する濃度換算)
         hh = max(s%h(i,j), p%dv)
-        rne = min(g%rn(i,j), gm%rns)       ! 砂粒の粗度(sed_rn。指定しなければ n のまま。§201)
+        rne = min(g%rn(i,j), gm%rns)       ! 砂粒の粗度(sed_rn。指定しなければ n のまま。§203)
         taus = rne**2 * s%vv(i,j)**2 / (gm%sgrav * gm%sd50 * hh**(1.0/3.0))
         if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
         if (wsed) then
@@ -266,7 +266,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
         ! 交換量に σ(h) を掛ける(満杯以上・矩形では 1)。河床変動 Δz は
         ! 平面積平均のまま(§26 の近似)
         be = gm%beta
-        if (gm%bprof) be = sed_beta_prof(gm%wf, gm%sck, p%gg, g%rn(i,j), s%vv(i,j), hh)   ! 濃度分布から(§201)
+        if (gm%bprof) be = sed_beta_prof(gm%wf, gm%sck, p%gg, g%rn(i,j), s%vv(i,j), hh)   ! 濃度分布から(§203)
         fx = gm%wf * (ceq - be * cc) * dtw
         if (sct%have_sect) fx = fx * sect_sigma(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
         if (fx > 0.0) then

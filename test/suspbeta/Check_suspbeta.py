@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# suspbeta 検定(developer.md §201)
+# suspbeta 検定(developer.md §203)
 #   沈降の係数を濃度の鉛直分布から求める浮遊砂(f_suspbeta = 1)と、砂粒の粗度(sed_rn)を確かめる。
 #   等流の水路(構成 bp・lo・hi・rn・mix。水路 A・B・C)で、3 つの水路のそれぞれについて
 #     (0) 等流・定常: 判定の区間で水深が等流水深に 1 ± TOL_UNI、900 s と 1350 s の h_s の差が相対 TOL_STEADY 以下

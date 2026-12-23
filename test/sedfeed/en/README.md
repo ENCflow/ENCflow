@@ -150,7 +150,7 @@ C_{\mathrm{in}} = C_{eq} = \mathrm{esa}\left(\frac{\tau_*}{\tau_{*c}} - 1\right)
 **Lateral Neumann edges of a grid one cell wide.** The bed load of a lateral Neumann edge is copied to the boundary face
 from the interior edge shifted one cell inward along the edge normal. A grid with only one cell in that direction has no
 such edge; the diagonal boundary faces would keep the treatment of an open boundary (outflow at capacity, zero inflow), and
-the whole bed would keep dropping even in uniform flow. The run therefore stops at start-up (developer.md §200).
+the whole bed would keep dropping even in uniform flow. The run therefore stops at start-up (developer.md §202).
 
 **Combination with creep.** The height that creep with `creep_d` = 1e-30 m²/s moves in one update is many orders of
 magnitude below the ULP of the bed elevation (about 2e-15 m at about 10 m), so the bed should be bit-identical to
@@ -342,7 +342,7 @@ them (the comparison uses serial and MPI executables built with strict floating-
 - [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — `fluv_bcfeed`, `fluv_bcfeed_fac` and the ledger lines on the screen
 - [The cap on the edge depth toward higher ground](../../../docs/en/users_guide/dry_head_cap.md) §4 — computations where a mobile bed reaches a free-outflow boundary
 - developer.md §84.9 (the three ways of feeding), §89.12 (open-boundary ledger), §19.12 (faces of the inflow segment),
-  §19.10 (combination with creep), §110.23 and §110.32 (non-erodible bed at the downstream end), §200 (lateral Neumann
+  §19.10 (combination with creep), §110.23 and §110.32 (non-erodible bed at the downstream end), §202 (lateral Neumann
   edges of a grid one cell wide). The design of the feeds is in docs/meander_plan.md §3.6a (in Japanese)
 - [test/fluvial](../../fluvial/en/README.md), [test/suspend](../../suspend/en/README.md),
   [test/sedinflow](../../sedinflow/en/README.md), [test/creep](../../creep/en/README.md)

@@ -278,7 +278,7 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
                 gm[k] = (None, None)
         if "b2" in tags:
             gm["susp_beta"] = ("2.0", "沈降の底面濃度係数(既定 1)。論文の底面濃度の式で u* = 0.04 m/s のときの比 2 に近い")
-        if "beta" in tags:          # 論文と同じ指数分布の底面濃度(developer.md §201)
+        if "beta" in tags:          # 論文と同じ指数分布の底面濃度(developer.md §203)
             gm["f_suspbeta"] = ("1", "沈降の底面濃度係数 β = a/(1 − e^(−a))、a = w_f/(c_k κ u*)(c_k = 0.2 は既定)")
         if "sec" in tags:           # 掃流砂の向きの補正(蛇行の例題と同じ 2 つの項。係数は既定)
             gm["fluv_slope"] = ("1", "掃流砂の向きの補正: 河床勾配の項(係数は既定)")

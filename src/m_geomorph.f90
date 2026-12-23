@@ -49,7 +49,7 @@ module m_geomorph
   use m_state, only : t_state, gw_to_h, sect_cell, sect_vh, sect_add_vh
   use m_boundary, only : t_boundary, &     ! 区間流入の掃流砂給砂表 b%qbin(§84.9。読み取り専用。書くのは init の
                                            !   平衡濃度式の係数の登録 m_boundary_set_ceq だけ。§167)
-                         e_side_w, e_side_e, e_side_n, e_side_s, e_bc_neumann   ! 辺の型と格子の幅の照合(§200)
+                         e_side_w, e_side_e, e_side_n, e_side_s, e_bc_neumann   ! 辺の型と格子の幅の照合(§202)
   use list_geomorph, only : t_list_geomorph, list_geomorph_read, nbmixmax
   use list_wave, only : t_list_wave, list_wave_read   ! 波浪条件(沿岸漂砂。§84.15)
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell, &
@@ -503,9 +503,9 @@ module m_geomorph
     real :: stausc = 0.05            ! 浮遊の限界無次元掃流力 τ*c
     real :: wf = 0.0                 ! 沈降速度 (m/s)(指定 or Rubey 式で導出)
     real :: beta = 1.0               ! 沈降の底面濃度係数(c_b = β・C)
-    logical :: bprof = .false.       ! β を濃度の鉛直の指数分布から求める(f_suspbeta = 1。sed_beta_prof。§201)
+    logical :: bprof = .false.       ! β を濃度の鉛直の指数分布から求める(f_suspbeta = 1。sed_beta_prof。§203)
     real :: sck = 0.2                ! その鉛直拡散係数 ε = c_k κ u* h の c_k(susp_ck。bprof のとき init_suspend が設定)
-    real :: rns = huge(1.0)          ! 砂粒の粗度 n_s(sed_rn)。流砂の τ* は min(n, n_s) で求める(huge = 使わない。§201)
+    real :: rns = huge(1.0)          ! 砂粒の粗度 n_s(sed_rn)。流砂の τ* は min(n, n_s) で求める(huge = 使わない。§203)
     real :: esa = 0.0                ! 平衡濃度係数(C_eq = esa・(τ*/τ*c - 1))
     ! 濃い浮遊砂(§183): 体積濃度 hs/(vh + hs) の上限と、希薄の目安 0.1 を超えたセル更新の診断
     real :: scmax = 0.0              ! 上限 susp_cmax(体積濃度。0 = 上限なし)
@@ -1383,7 +1383,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   gm%f_fluvial = list%f_fluvial
   ! 側方 Neumann(f_bc_* = 3)の辺の掃流砂は、辺の法線方向に 1 つ内側へ平行移動した内部のエッジの流束を境界面に写す
   ! (neumann_bed_pass。混合粒径も同じ)。法線方向に 1 セルしかない格子には写す元のエッジがなく、斜めの境界面が開境界の
-  ! 扱い(流出は容量、流入は 0)のまま残って、一様な流れでも河床が全域で下がり続けるので止める(§200)
+  ! 扱い(流出は容量、流入は 0)のまま残って、一様な流れでも河床が全域で下がり続けるので止める(§202)
   if (gm%f_fluvial > 0) then
     if ((dcp%ny_g < 2 .and. (b%edge%btype(e_side_n) == e_bc_neumann .or. b%edge%btype(e_side_s) == e_bc_neumann)) .or. &
         (dcp%nx_g < 2 .and. (b%edge%btype(e_side_w) == e_bc_neumann .or. b%edge%btype(e_side_e) == e_bc_neumann))) then
@@ -1409,14 +1409,14 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   if (list%susp_secflow > 0 .and. gm%f_suspend <= 0) then
     call par_stop("list_geomorph: susp_secflow=1 requires f_suspend=1")
   end if
-  ! 沈降の係数 β の決め方(§201)。組み合わせの検査と c_k は init_suspend
+  ! 沈降の係数 β の決め方(§203)。組み合わせの検査と c_k は init_suspend
   if (list%f_suspbeta < 0 .or. list%f_suspbeta > 1) then
     call par_stop("list_geomorph: f_suspbeta must be 0(constant susp_beta) or 1(exponential concentration profile)")
   end if
   if (list%f_suspbeta > 0 .and. gm%f_suspend <= 0) then
     call par_stop("list_geomorph: f_suspbeta=1 requires f_suspend=1")
   end if
-  ! 砂粒の粗度(§201): 掃流砂の容量を使う所と浮遊砂の巻き上げの τ* を、流れの粗度 n の代わりに min(n, n_s) で求める
+  ! 砂粒の粗度(§203): 掃流砂の容量を使う所と浮遊砂の巻き上げの τ* を、流れの粗度 n の代わりに min(n, n_s) で求める
   if (list%sed_rn < 0.0) call par_stop("list_geomorph: sed_rn must be >= 0 (0 = the flow roughness is used)")
   if (list%sed_rn > 0.0) then
     if (gm%f_fluvial <= 0 .and. gm%f_suspend <= 0) then

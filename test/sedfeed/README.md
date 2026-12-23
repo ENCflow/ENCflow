@@ -135,7 +135,7 @@ C_{\mathrm{in}} = C_{eq} = \mathrm{esa}\left(\frac{\tau_*}{\tau_{*c}} - 1\right)
 
 **幅 1 セルの格子の側方 Neumann の辺。** 側方 Neumann の辺の掃流砂は、辺の法線方向に 1 つ内側へ平行移動した内部のエッジの
 流砂量を境界面に写します。法線方向に 1 セルしかない格子には写す元のエッジがなく、斜めの境界面が開境界の扱い(流出は
-容量、流入は 0)のまま残って、一様な流れでも河床が全域で下がり続けます。そのため開始時に止めます(developer.md §200)。
+容量、流入は 0)のまま残って、一様な流れでも河床が全域で下がり続けます。そのため開始時に止めます(developer.md §202)。
 
 **クリープとの併用。** `creep_d` = 1e-30 m²/s のクリープが 1 回の更新で動かす高さは、河床の高さ(約 10 m)の ULP
 (約 2e-15 m)より何桁も小さいので、河床は nofeed とビット単位で同じになるはずです。クリープの更新が、エッジの
@@ -309,7 +309,7 @@ reference との比較はしません。合否は `Check_sedfeed.py` が判定�
 - [土砂・地形変化](../../docs/users_guide/geomorph.md) — `fluv_bcfeed`・`fluv_bcfeed_fac` と、画面出力の台帳の行
 - [高い地盤へ登るエッジ水深の頭打ち](../../docs/users_guide/dry_head_cap.md) §4 — 移動床が自由流出の境界に達する計算
 - developer.md §84.9(給砂の 3 方式)・§89.12(開境界の台帳)・§19.12(区間流入の面)・§19.10(クリープとの併用)・
-  §110.23・§110.32(下流端の侵食しない床)・§200(幅 1 セルの格子の側方 Neumann の辺)。給砂の設計は docs/meander_plan.md §3.6a
+  §110.23・§110.32(下流端の侵食しない床)・§202(幅 1 セルの格子の側方 Neumann の辺)。給砂の設計は docs/meander_plan.md §3.6a
 - [test/fluvial](../fluvial/README.md)・[test/suspend](../suspend/README.md)・[test/sedinflow](../sedinflow/README.md)・
   [test/creep](../creep/README.md)
 
