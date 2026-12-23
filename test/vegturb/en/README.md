@@ -213,7 +213,7 @@ cores, one thread each, and copies the final states to `save_<configuration>_ser
 - [Sediment-transport explanation](../../../docs/en/users_guide/sediment.md) §3 and §4 — the formulas of bed load and suspended
   sediment
 - [Vegetation drag](../../../docs/en/users_guide/vegetation.md) — the drag of the trees `fn_vegdrag1` and its limits
-- developer.md §207 (turbulence in the wakes of stems, this test; in Japanese)
+- developer.md §208 (turbulence in the wakes of stems, this test; in Japanese)
 - [test/vegdrag](../../vegdrag/en/README.md) (drag of trees), [test/suspbeta](../../suspbeta/en/README.md) (pickup function,
   settling coefficient, grain roughness), [test/overfall](../../overfall/en/README.md) (cap at upward steps)
 - Example [tsunami_deposit](../../../examples/tsunami_deposit/en/README.md) (sediment transport by a tsunami on a coast with a

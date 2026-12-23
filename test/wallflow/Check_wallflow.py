@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/wallflow の判定(仮想壁面を越える流量と壁の長さ。&list_enc の f_wall_length。developer.md §210。
+"""test/wallflow の判定(仮想壁面を越える流量と壁の長さ。&list_enc の f_wall_length。developer.md §203。
 Python の標準ライブラリだけ)。
 
   python3 Check_wallflow.py        f_wall_length = 1(既定)の結果を判定し、= 0 の同じ量を並べる

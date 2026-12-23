@@ -114,7 +114,7 @@ $`n(1 + c_n a)`$ (the dimensionless shear stress of sediment transport is evalua
 sediment only the erosion term (the equilibrium concentration) is reduced with the same c_τ, and settling is unchanged.
 The linear excess-shear formula (`f_esform = 1`) and the pickup function of van Rijn (`f_esform = 3`)[^vanrijn19] raise
 their threshold to $`\tau_{*c,s}(1 + c_\tau a)`$, and the Itakura–Kishi formula (`f_esform = 2`)[^itakura80], which has no
-threshold, divides the equilibrium concentration by $`1 + c_\tau a`$ (developer.md §84.8, §205).
+threshold, divides the equilibrium concentration by $`1 + c_\tau a`$ (developer.md §84.8, §206).
 
 ```math
 n \;\to\; n\left(1 + c_n\,a\right),
@@ -338,7 +338,7 @@ byte-identical to the serial run with the `-Ofast` flags too (§84.13).
   `fix_ctau`, `fix_dzreset`, `fix_cn`, `fix_tdec`
 - developer.md §84.6 (fixation), §84.8 (capture of suspended sediment and dynamic roughness), §84.13 (decay under water
   and the bank coefficient), §84.12 (checking the coefficients against the literature), §84.7 (conveyance of the rows
-  next to the walls), §205 (the pickup function of van Rijn)
+  next to the walls), §206 (the pickup function of van Rijn)
 - docs/meander_plan.md §3.4 (study of fixation)
 - [test/berode](../../berode/en/README.md), [test/bendsed](../../bendsed/en/README.md),
   [test/repose](../../repose/en/README.md)

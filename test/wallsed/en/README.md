@@ -215,4 +215,4 @@ There is no comparison with a reference; `Check_wallsed.py` decides. `Run.sh` cr
   [test/bankface](../../bankface/en/README.md) (blocking at bank faces above the water level),
   [test/wallpond](../../wallpond/en/README.md) (a pond beyond the wall and the water level in front of it)
 - [examples/tsunami_deposit](../../../examples/tsunami_deposit/en/README.md) (sand carried by a tsunami over a seawall)
-- developer.md §206 (stopping bedload at the edges of seawalls)
+- developer.md §207 (stopping bedload at the edges of seawalls)

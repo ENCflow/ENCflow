@@ -44,7 +44,7 @@
 submodule(m_geomorph) m_geomorph_wave
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell
   use m_swflow_enc, only : chn, gv_edge   ! gv_edge: 家屋の空隙率の辺の通過率(§148.4)
-  use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§206)
+  use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
   use m_util, only : rtoa, itoa
   implicit none
   real, parameter :: deg = acos(-1.0) / 180.0

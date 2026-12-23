@@ -269,7 +269,7 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
             gm["susp_esa"] = (f"{esa:g}", "係数。計測の侵食量に合わせた値" + ("" if esa == ESA else
                               f"の {esa / ESA:g} 倍(校正の感度)"))
             gm["susp_tausc"] = ("0.12", "浮遊の限界無次元掃流力(掃流砂と同じ)")
-        if pick == "vr":            # van Rijn の巻き上げ関数(developer.md §205)。限界無次元掃流力は mov_lin と同じ
+        if pick == "vr":            # van Rijn の巻き上げ関数(developer.md §206)。限界無次元掃流力は mov_lin と同じ
             gm["f_esform"] = ("3", "平衡濃度(巻き上げ量)の式: van Rijn の巻き上げ関数。係数は既定の 3.3e-4 で、校正しない")
             gm["susp_tausc"] = ("0.12", "浮遊の限界無次元掃流力(掃流砂と同じ)")
         if pick is None:            # mov_bl: 浮遊砂なし
@@ -283,7 +283,7 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
                 gm[k] = (None, None)
         if "b2" in tags:
             gm["susp_beta"] = ("2.0", "沈降の底面濃度係数(既定 1)。論文の底面濃度の式で u* = 0.04 m/s のときの比 2 に近い")
-        if "beta" in tags:          # 論文と同じ指数分布の底面濃度(developer.md §203)
+        if "beta" in tags:          # 論文と同じ指数分布の底面濃度(developer.md §204)
             gm["f_suspbeta"] = ("1", "沈降の底面濃度係数 β = a/(1 − e^(−a))、a = w_f/(c_k κ u*)(c_k = 0.2 は既定)")
         if "sec" in tags:           # 掃流砂の向きの補正(蛇行の例題と同じ 2 つの項。係数は既定)
             gm["fluv_slope"] = ("1", "掃流砂の向きの補正: 河床勾配の項(係数は既定)")

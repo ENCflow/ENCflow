@@ -111,7 +111,7 @@ q = 0.91\,h_2\sqrt{2g\,(h_1 - h_2)}
 **Overshoot cap.** The weir formula is an algebraic law without inertia, and its gain $`dq/d\Delta\eta`$ diverges as the
 level difference $`\Delta\eta = h_1 - h_2`$ approaches 0. Over a deeply submerged levee the water moved in one step
 overtakes the level difference and the flow direction reverses every step, so the discharge is capped as follows
-(developer.md §68.29 (C') and §210; a numerical treatment specific to ENCflow).
+(developer.md §68.29 (C') and §203; a numerical treatment specific to ENCflow).
 
 ```math
 \lvert q \rvert \le q_{\mathrm{cap}}
@@ -253,7 +253,7 @@ comparison in `Run_MPI.sh`.
   (sub-grid channel width), §3 (section shape)
 - [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md) §1 — the Honma formula
 - [Parallel execution](../../../docs/en/users_guide/parallel.md) — band decomposition and halos
-- developer.md §128 (halo rows of the effective plan-area ratio $`a`$), §68.29 and §210 (overflow overshoot cap), §18
+- developer.md §128 (halo rows of the effective plan-area ratio $`a`$), §68.29 and §203 (overflow overshoot cap), §18
   (plan-area ratio)
 - [test/wallpond](../../wallpond/en/README.md) — a pond behind a virtual wall and the advection term
 

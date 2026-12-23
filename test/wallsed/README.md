@@ -196,4 +196,4 @@ reference との比較はなく、`Check_wallsed.py` が合否を決めます。
 - [test/wallflow](../wallflow/README.md)(壁を越える流量)・[test/bankface](../bankface/README.md)(水面より高い河岸の面の
   遮断)・[test/wallpond](../wallpond/README.md)(壁の向こうの池と壁の手前の水位)
 - [examples/tsunami_deposit](../../examples/tsunami_deposit/README.md)(海岸堤防を越える津波が運ぶ砂)
-- developer.md §206(海岸堤防の辺で掃流砂を止める)
+- developer.md §207(海岸堤防の辺で掃流砂を止める)

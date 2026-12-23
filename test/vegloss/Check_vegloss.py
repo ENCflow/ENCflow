@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# vegloss 検定(developer.md §207)
+# vegloss 検定(developer.md §208)
 #   木の流出と倒伏(fn_vegloss)が、根の深さ・根の強さ・流れのモーメントの式どおりに起き、流れ・砂・流木へ正しく伝わる
 #   ことを確かめる。幅 1 セルの水路 A〜E の設定は make_init.py の CONF
 #   moment・moment0

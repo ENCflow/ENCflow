@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# vegturb 検定(developer.md §207)
+# vegturb 検定(developer.md §208)
 #   幹の後流の乱れが砂に足すせん断(fn_vegturb: u*² + c_t U²)が、浮遊砂と掃流砂の式に正しく入っていることを確かめる。
 #   等流の水路 A・B・C(A は木なし)
 #     (0) 流れが等流(水深・流速が理論値に 1 ± TOL_UNI)で、h_s が定常(2 つの時刻の差が相対 TOL_STEADY 以下)

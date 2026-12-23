@@ -212,9 +212,9 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "fc6185ec9c66d2c088b535bae758e936e384ecf16a21181564175c5c10714169",
-      "target_sha256": "70bad4ef6e43bf9d9944ff9c998221c9ec630050c3aa6bc167d09738bb091001",
-      "reviewer": "Claude (Claude Code session; only the number of a cited section of the developer notes changed in both files, 202 to 210; compared the changed lines)",
+      "source_sha256": "7ce00f12fdc80de9d68ac69cc99072540b55cc2e8c2a5c680439ce896d3ddd6f",
+      "target_sha256": "ba38d85f18b38725c66fe447bd1334c7233a8f0547a1ce75c0465d7c4b21cd89",
+      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -464,9 +464,9 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "cd99ff6cbe8f1424e40b2b8fd5dcad7468d866bdc0953c05970c137e686fdc77",
-      "target_sha256": "b56546fbd15e3fb4524e4b49e3b972a353dd1bf96bbd1ca845c1d2586de4c60b",
-      "reviewer": "Claude (Claude Code session; only the number of a cited section of the developer notes changed in both files, 202 to 210; compared the changed lines)",
+      "source_sha256": "e5b9cdb8dc8b73b216c1a57c2cab991ba12a20eefa82d4bf150a75cc1928ce0b",
+      "target_sha256": "3fe5275fc95e5ed76c94a5c5a8dabddd4c5fa764e2a1ac2230a9715300627777",
+      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "9bad26dff7b6925110db4d5d446010986a5706e64de834782ec08cff39e6a3d8",
-      "target_sha256": "a874e8ffb5eef4e8c05f013547fbe394aed978b6f1a15f0ac40167939b0645d8",
-      "reviewer": "Claude (Claude Code session; one limit on the rows at the edge of a forest added in both files; compared the added text and its position; no other text changed)",
+      "source_sha256": "87ce7c8f9874169868d1e74e38363c9780f8939de362960ab1135a41969dc6d0",
+      "target_sha256": "d667f6d44a1cdbbec44bce4d3de829983672f3d59d93d3f9ac49bb9d72c60834",
+      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5909,9 +5909,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "1a2d9cf5475c778b22aa61430a74fcf4f8fcf6ad17b1f73c789770b333ae38b5",
-      "target_sha256": "14bc3d424ee0acc37d1aa08e3a9ed31173aaeb95a4dbf787cd5381d4b799f37b",
-      "reviewer": "Claude (Claude Code session; merge of the virtual-wall fix (f_wall_length) with the tsunami sediment branch: read the lines changed on both sides in both languages after the merge, and compared the headings, table rows, bullets, numbers and code spans)",
+      "source_sha256": "d09330b6c602914ab6c4a635bafa624f4b989fdbec01c72b380b0090cb796f03",
+      "target_sha256": "c0e714268800e1db2d92a48d76bfc0b12a2febe91966130ab935cce23c795cf5",
+      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -6017,9 +6017,9 @@
     {
       "source": "test/bankhalo/README.md",
       "target": "test/bankhalo/en/README.md",
-      "source_sha256": "8aa4d3410b17c3cb23e3fd3537313e6cfe5bd4d2cbca6342d5c6d18c5b5066dd",
-      "target_sha256": "0136cbeebaa513abf005596fcd5b4a940f476900ead5566a4212bd52b9d2e84c",
-      "reviewer": "Claude (Claude Code session; only the number of a cited section of the developer notes changed in both files, 202 to 210; compared the changed lines)",
+      "source_sha256": "1489b0e231892209e09bb54f7cc671fecf4d79c7b8274c0070c394ae8559ad30",
+      "target_sha256": "e1aadee2cb1b5f7ec2ae167b0584f48dab2dad16606a7331ce97ae52cf44b0f0",
+      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -7331,9 +7331,9 @@
     {
       "source": "test/fixation/README.md",
       "target": "test/fixation/en/README.md",
-      "source_sha256": "53b2a063bae25f8a23509a9baafd434b60a2b9a608f5e36a5b9b4761eb994ba6",
-      "target_sha256": "a2afded1cced420e7a0d2847b5776042e11b59fb97843f6f7721d17ecdb22a55",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "dfad1f6693b184b1e4538f37386c5768a1d5e279c4f70fc5304c53b9b533eadf",
+      "target_sha256": "ca6410d8b6d525a72252cb254e76da394d302df5e01b94f8cbd1fae2c7962535",
+      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -9077,9 +9077,9 @@
     {
       "source": "test/sedfeed/README.md",
       "target": "test/sedfeed/en/README.md",
-      "source_sha256": "95567a9cdb87d45acd5a03a7b461378c3f8a4994398f06463ec04f213aceb6c3",
-      "target_sha256": "d4290ae592c67efb01697a2b0199a7fb0096d6f07de5dbfa37f69cf643855201",
-      "reviewer": "Claude (Claude Code session; only the number of a cited section of the developer notes changed in both files, 202 to 209; compared the changed lines)",
+      "source_sha256": "d648314fa3481bacdb527ded6ddad74b1490e65337dc231278ada70c0531e7cf",
+      "target_sha256": "c2070b6b4b79ab0c66627493d9169360a38bdef942a11f9a35958613b277b737",
+      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -9617,9 +9617,9 @@
     {
       "source": "test/suspbeta/README.md",
       "target": "test/suspbeta/en/README.md",
-      "source_sha256": "d2f3ee46c8e54b321449352e4740d927fa7ed49faf52e960512c9b2b0bd7053a",
-      "target_sha256": "22d00fc46c0edd017a0ab6df828f998c8070ed1d5cdc3be9745b4d2e2f458866",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "7fbdb6fb7346bb27bd326517d9266abd500d55a046e7f9828089e432e9eb5546",
+      "target_sha256": "d696065694d9de1a575784d5b22c327883cf90656e9df65ab2aa29feb3db51c6",
+      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -9950,9 +9950,9 @@
     {
       "source": "test/vegloss/README.md",
       "target": "test/vegloss/en/README.md",
-      "source_sha256": "64282b869608fdefdc4da6b7f9a2e5e624e42fdaf377d7d8a0769d641f624a5f",
-      "target_sha256": "359d40e0b831bfe28bdeb1848ffadad1e6f7c891966df7a97eaeffe179ec174e",
-      "reviewer": "Claude (Claude Code session; tsunami_treeloss: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "8b7dbed33890699ef2ef7c9016659615e2e5452647c8e30b1abfdbbf7641ac16",
+      "target_sha256": "670e07cd7f849a558d35e284bcbf9a1debe3ba71f8965e34aad1aab5aba3a7c8",
+      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -9977,9 +9977,9 @@
     {
       "source": "test/vegturb/README.md",
       "target": "test/vegturb/en/README.md",
-      "source_sha256": "b0be3778bab368ff97a410d8936ec3a1cc8b8410ebd823a4350bfdf198863446",
-      "target_sha256": "7c5e85864133ef750256ea1e453a2b593b51ca15cd96c61ad4e6e980de1b5be1",
-      "reviewer": "Claude (Claude Code session; new page: the Japanese and the English text written in the same work and read side by side from beginning to end; numbers and code spans compared by script)",
+      "source_sha256": "23614ae4b5f7c588de1c87edd21640b47469da0d4b08d1b53243e7420db49956",
+      "target_sha256": "a5cb55290e114a5c8bd412560c442a9975f554116644ea224ed4b43dc59b2468",
+      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -10139,9 +10139,9 @@
     {
       "source": "test/wallflow/README.md",
       "target": "test/wallflow/en/README.md",
-      "source_sha256": "460b1b1326ff02358f50b0ecc0dd43d9c4675dcb2ed099afcd27e8dc79a65607",
-      "target_sha256": "c0eb3691ec48871432969443281e7e629ff0e761a78a8b17d8aed40e86cfbccd",
-      "reviewer": "Claude (Claude Code session; only the number of a cited section of the developer notes changed in both files, 202 to 210; compared the changed lines)",
+      "source_sha256": "afbeaf8b8c13ba1903cc226476ae26f2175cf615df8081b1985c70fd68373171",
+      "target_sha256": "31add143bec80190617f44bc78701000205b3f287ecb919232f8279304c79daf",
+      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -10211,9 +10211,9 @@
     {
       "source": "test/wallsed/README.md",
       "target": "test/wallsed/en/README.md",
-      "source_sha256": "4633049461f57acc069f67e733c09b8f826b9a32ab00ba2e2b1b1a6ca7ee88f8",
-      "target_sha256": "8865212b1dcda75305e2386b57b70c036170e28fd1748e33646f94a6c8b71c11",
-      "reviewer": "Claude (Claude Code session; read the changed lines in both languages against the recomputed results of the levee cases, and compared the numbers)",
+      "source_sha256": "e24a90baf1ce506836b627d784f63a4509c464f51d31ff8cd0075e87a82f16eb",
+      "target_sha256": "2fd341ce40bdfedeaa6f553cbabb09779e305744dbf7c74396514fe4ece71adc",
+      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },

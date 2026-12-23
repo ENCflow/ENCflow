@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""wallsed: 堤防の仮想壁面(河道の堤防・海岸堤防)を掃流砂が通らないことの検定の入力(developer.md §206)
+"""wallsed: 堤防の仮想壁面(河道の堤防・海岸堤防)を掃流砂が通らないことの検定の入力(developer.md §207)
 
   python3 make_wallsed.py        入力の分布と、構成ごとのパラメータ wrk_<過程>_<壁>.txt を作る(作るファイルの名前は wrk_ で始まる)
   python3 make_wallsed.py list   構成の名前を 1 行ずつ書く
@@ -106,7 +106,7 @@ def param(proc, wall):
     channel = "&list_channel\n  fn_bank = 'wrk_crest_b.txt'\n  f_bank_datum = 2\n/\n\n" if wall == 'bank' else ''
     init = "  f_htype = 1\n  fn_hinit = 'wrk_h.txt'\n" if flow else "  f_htype = 2\n  e0 = 0.0\n"
     return f"""!======================================================================
-! wallsed 構成 {tag}: 堤防の仮想壁面と掃流砂の検定(make_wallsed.py が作る。developer.md §206)
+! wallsed 構成 {tag}: 堤防の仮想壁面と掃流砂の検定(make_wallsed.py が作る。developer.md §207)
 !======================================================================
 &list_sysparam
   f_gridsystem = 0

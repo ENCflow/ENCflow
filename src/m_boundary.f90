@@ -562,7 +562,7 @@ subroutine m_boundary_makebdc(b, p, g, s, gwc)
     ! 混合粒径(s%bmf がある)では、流入セルの交換層の粒径階 1 の割合も掛ける(河床からの巻き上げと
     ! 同じ = 流入が流入セルの河床と釣り合う。掛けないと割合が 1 未満のとき入口に粒径階 1 が溜まる。§123.7)
     ! 砂粒の粗度 sed_rn は巻き上げと同じく τ* に使い、沈降の係数を流れで変えるとき(f_suspbeta = 1)は平衡の
-    ! 水深平均濃度 C_eq/β にする(一定の susp_beta では割らない。§203)
+    ! 水深平均濃度 C_eq/β にする(一定の susp_beta では割らない。§204)
     if (b%inflow(ifl)%cs_eq > 0) then
       if (.not. b%have_ceq) then
         call par_stop("list_bound_inflow: inflow_cs_eq=1 requires suspended sediment (f_suspend=1)")

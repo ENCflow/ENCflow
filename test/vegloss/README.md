@@ -184,7 +184,7 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 
 - [木の流出と倒伏](../../docs/users_guide/vegloss.md) — 式の出典、根の強さと深さの決め方、限界
 - [樹木・樹林の抵抗](../../docs/users_guide/vegetation.md) — 木の層と抗力 `fn_vegdrag1`
-- developer.md §207(木の流出と倒伏、この検定)
+- developer.md §208(木の流出と倒伏、この検定)
 - [test/vegdrag](../vegdrag/README.md)(木の抗力)・[test/vegturb](../vegturb/README.md)(幹の後流の乱れ)・
   [test/driftwood](../driftwood/README.md)(流木)
 - 例題 [tsunami_treeloss](../../examples/tsunami_treeloss/README.md)(津波で海岸林の林床が掘れ、木が倒れて流される過程)・

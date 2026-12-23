@@ -1,7 +1,7 @@
 module list_vegloss
   ! 木の流出と倒伏の設定ファイル(fn_vegloss の namelist)の読み込み専任
   ! (層契約 §12)。生の値を t_list_vegloss に運ぶだけで、解釈・検証・既定値の適用・
-  ! 導出は m_vegloss の init が行う(developer.md §207)。
+  ! 導出は m_vegloss の init が行う(developer.md §208)。
   !   &list_vegloss : 有効化・木 1 本が倒れるモーメント(根の強さ)・本数密度・根の深さ(それぞれ一様か分布)と、
   !                   失われた木がその場に残す抵抗の割合
   ! 未指定の番兵は実数 −9999。グループ不在は全番兵のまま(init が判定)。

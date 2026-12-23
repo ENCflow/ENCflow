@@ -59,7 +59,7 @@ module m_driftwood
   !           現在貯留。系外流出は収支残差。rank0、dt_recrd 間隔。
   !           総和は par_sum_rows = 決定的)。fn_dwtrap を与えたときだけ、捕捉の
   !           累積 trap_m3 と現在の集積 vol_jam_m3 の 2 列が末尾に増える
-  !   木の流出と倒伏(fn_vegloss。§207)が木を管理するセルでは、上の 2 つの発生の規則を使わず、
+  !   木の流出と倒伏(fn_vegloss。§208)が木を管理するセルでは、上の 2 つの発生の規則を使わず、
   !           木が失われたステップに、m_vegloss が s%vgl に書いた割合の立木を流動流木へ移す
   !           (その場に残る割合 r_b の分は立木のストックに残す)。診断の CSV の末尾に、その
   !           累積 rec_veg_m3 の列が増える
@@ -344,7 +344,7 @@ subroutine m_driftwood_init(dw, p, g, b, s)
     head = "time_s,rec_hyd_m3,rec_ero_m3,deposit_m3,refloat_m3,to_dam_m3," &
            //"vol_stock_m3,vol_float_m3,vol_deposit_m3"
     if (dw%have_jam) head = head//",trap_m3,vol_jam_m3"
-    if (s%vl_active) head = head//",rec_veg_m3"          ! 木の流出と倒伏(§207)
+    if (s%vl_active) head = head//",rec_veg_m3"          ! 木の流出と倒伏(§208)
     write(dw%un, '(a)') head
   end if
 
@@ -677,7 +677,7 @@ subroutine m_driftwood_calc(dw, p, g, s, b, it)
       if (g%sw(i,j) > 0) cycle
       hh = s%h(i,j) + max(s%hs(i,j), 0.0)     ! 混合流動深(判定は h+hs。§50)
 
-      ! (0b) 木の流出と倒伏(fn_vegloss。§207)が木を管理するセル: 木が失われたステップに、その場に
+      ! (0b) 木の流出と倒伏(fn_vegloss。§208)が木を管理するセル: 木が失われたステップに、その場に
       !      残る分を除いた割合 s%vgl の立木を流動流木へ移す。(1)・(2) の規則は使わない(立っている
       !      木の抵抗と、流木になった材積がずれないように、発生のきっかけを 1 つにする)
       byveg = .false.

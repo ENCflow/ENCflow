@@ -90,7 +90,7 @@ module list_sysparam
     integer :: f_out_wd = 0                       ! ファイル出力(堆積流木Wd0001+期間最大到達量Wd9999)
     integer :: f_out_wj = 0                       ! ファイル出力(集積流木Wj0001。fn_dwtrap 必須。§50.7)
     integer :: f_out_vgs = 0                      ! ファイル出力(立っている木の割合Vs0001+モーメントの比の期間最大
-                                                  !   Vm9999。fn_vegloss 必須。§207)
+                                                  !   Vm9999。fn_vegloss 必須。§208)
     integer :: f_out_hbd = 0                      ! ファイル出力(流動瓦礫Bf0001。fn_bldgdebris 必須。§63)
     integer :: f_out_wbd = 0                      ! ファイル出力(堆積瓦礫Bd0001+期間最大到達量Bd9999)
     integer :: f_out_bds = 0                      ! ファイル出力(家屋の破壊率Bs0001)
@@ -131,7 +131,7 @@ module list_sysparam
     character(len=maxpathlen) :: fn_salt = ""            ! 淡塩2層設定ファイル
     character(len=maxpathlen) :: fn_swi = ""             ! 土壌雨量指数設定ファイル(§49)
     character(len=maxpathlen) :: fn_driftwood = ""       ! 流木設定ファイル(§50)
-    character(len=maxpathlen) :: fn_vegloss = ""         ! 木の流出と倒伏の設定ファイル(§207)
+    character(len=maxpathlen) :: fn_vegloss = ""         ! 木の流出と倒伏の設定ファイル(§208)
     character(len=maxpathlen) :: fn_bldgdebris = ""      ! 家屋破壊・瓦礫設定ファイル(§63)
     character(len=maxpathlen) :: fn_vz = ""              ! 鉛直不飽和浸透(VZ)流出設定ファイル(§87)
     character(len=maxpathlen) :: fn_sfm = ""             ! 貯留関数法の区画流出設定ファイル(§106)

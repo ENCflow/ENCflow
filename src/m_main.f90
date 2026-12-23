@@ -91,7 +91,7 @@ module m_main
     type(t_meteo) :: mt
     type(t_wq) :: wq
     type(t_driftwood) :: dw
-    type(t_vegloss) :: vl            ! 木の流出と倒伏(fn_vegloss。§207)
+    type(t_vegloss) :: vl            ! 木の流出と倒伏(fn_vegloss。§208)
     type(t_bldgdebris) :: bd
     type(t_snow) :: sn
     type(t_swi) :: si
@@ -307,7 +307,7 @@ subroutine init_instance(fn_param, align)
     call m_vegloss_init(vl, p, g, s)        ! vegloss を初期化(fn_vegloss 指定時のみ有効。侵食を
                                             ! 測る基準に地盤高を写すため geomorph init より後、
                                             ! 流木へ渡す配列 s%vgl を用意するため driftwood init
-                                            ! より前に。§207)
+                                            ! より前に。§208)
     call m_driftwood_init(dw, p, g, b, s)   ! driftwood を初期化(fn_driftwood 指定時のみ
                                             ! 有効。s%dw_active を立てるため swflow init
                                             ! より前、morfac 検査(s%geo_morfac)のため
@@ -1133,7 +1133,7 @@ subroutine run_init(p, g, b, pr, ic, s, r, sl, ev, mt, wq, vl, dw, bd, ou, ierro
   type(t_evap), intent(inout) :: ev    ! 蒸発散(PET の日次更新・累積診断を保持)
   type(t_meteo), intent(inout) :: mt   ! 気象強制場(分布気温の読み進みを保持)
   type(t_wq), intent(inout) :: wq      ! 水質(発生源・台帳を保持)
-  type(t_vegloss), intent(inout) :: vl    ! 木の流出と倒伏(根の強さ・深さと台帳を保持。§207)
+  type(t_vegloss), intent(inout) :: vl    ! 木の流出と倒伏(根の強さ・深さと台帳を保持。§208)
   type(t_driftwood), intent(inout) :: dw  ! 流木(立木ストック・台帳を保持。§50)
   type(t_bldgdebris), intent(inout) :: bd ! 家屋瓦礫(家屋ストック・台帳を保持。§63)
   type(t_output), intent(inout) :: ou     ! 分布出力(集約バッファ・装置番号)
@@ -1212,7 +1212,7 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, vl, d
   type(t_evap), intent(inout) :: ev    ! 蒸発散(PET の日次更新・累積診断を保持)
   type(t_meteo), intent(inout) :: mt   ! 気象強制場(分布気温の読み進みを保持)
   type(t_wq), intent(inout) :: wq      ! 水質(発生源・台帳を保持)
-  type(t_vegloss), intent(inout) :: vl    ! 木の流出と倒伏(根の強さ・深さと台帳を保持。§207)
+  type(t_vegloss), intent(inout) :: vl    ! 木の流出と倒伏(根の強さ・深さと台帳を保持。§208)
   type(t_driftwood), intent(inout) :: dw  ! 流木(立木ストック・台帳を保持。§50)
   type(t_bldgdebris), intent(inout) :: bd ! 家屋瓦礫(家屋ストック・台帳を保持。§63)
   type(t_snow), intent(inout) :: sn    ! 積雪・融雪(SWE とスナップショットを保持)
@@ -1492,7 +1492,7 @@ subroutine run_step(p, g, b, pr, ti, ic, s, r, sw, gm, gw, sl, ev, mt, wq, vl, d
   call m_geomorph_calc(gm, p, g, s, b, it)
 
   ! 木の流出と倒伏を判定(fn_vegloss 未指定なら no-op。geomorph の後 = 同一ステップの
-  ! z 更新を見た侵食、driftwood の前 = 失われた木を同じステップで流木へ渡す。§207)
+  ! z 更新を見た侵食、driftwood の前 = 失われた木を同じステップで流木へ渡す。§208)
   call m_vegloss_calc(vl, p, g, s)
 
   ! 流木過程を適用(fn_driftwood 未指定なら no-op。発生・停止・再流動・

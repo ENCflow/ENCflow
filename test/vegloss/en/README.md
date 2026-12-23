@@ -204,7 +204,7 @@ files of the MPI runs with them byte by byte.
 
 - [Trees washed out and overturned](../../../docs/en/users_guide/vegloss.md) — sources of the formulas, how to choose root strength and depth, limits
 - [Drag of trees and forests](../../../docs/en/users_guide/vegetation.md) — layers of trees and the drag `fn_vegdrag1`
-- developer.md §207 (the loss of trees and this test; in Japanese)
+- developer.md §208 (the loss of trees and this test; in Japanese)
 - [test/vegdrag](../../vegdrag/en/README.md) (drag of trees), [test/vegturb](../../vegturb/en/README.md) (stem-wake turbulence),
   [test/driftwood](../../driftwood/en/README.md) (driftwood)
 - Examples [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md) (a tsunami scours the floor of a coastal forest, and trees

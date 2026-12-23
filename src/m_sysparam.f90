@@ -82,7 +82,7 @@ module m_sysparam
     integer :: f_out_hd                        ! ファイル出力(流動流木Hd0001。§50)
     integer :: f_out_wd                        ! ファイル出力(堆積流木Wd0001/Wd9999)
     integer :: f_out_wj                        ! ファイル出力(集積流木Wj0001。§50.7)
-    integer :: f_out_vgs                       ! ファイル出力(立っている木の割合Vs0001/Vm9999。§207)
+    integer :: f_out_vgs                       ! ファイル出力(立っている木の割合Vs0001/Vm9999。§208)
     integer :: f_out_hbd                       ! ファイル出力(流動瓦礫Bf0001。§63)
     integer :: f_out_wbd                       ! ファイル出力(堆積瓦礫Bd0001/Bd9999)
     integer :: f_out_bds                       ! ファイル出力(家屋の破壊率Bs0001)
@@ -114,7 +114,7 @@ module m_sysparam
     character(:), allocatable :: fn_salt       ! 淡塩2層設定ファイル
     character(:), allocatable :: fn_swi        ! 土壌雨量指数設定ファイル(§49)
     character(:), allocatable :: fn_driftwood  ! 流木設定ファイル(§50)
-    character(:), allocatable :: fn_vegloss    ! 木の流出と倒伏の設定ファイル(§207)
+    character(:), allocatable :: fn_vegloss    ! 木の流出と倒伏の設定ファイル(§208)
     character(:), allocatable :: fn_bldgdebris ! 家屋破壊・瓦礫設定ファイル(§63)
     character(:), allocatable :: fn_vz         ! 鉛直不飽和浸透(VZ)流出設定ファイル(§87)
     character(:), allocatable :: fn_sfm        ! 貯留関数法の区画流出設定ファイル(§106)

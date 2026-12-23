@@ -189,7 +189,7 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 
 - [土砂輸送の解説](../../docs/users_guide/sediment.md) §3・§4 — 掃流砂と浮遊砂の式
 - [植生の抵抗](../../docs/users_guide/vegetation.md) — 木の抗力 `fn_vegdrag1` と、その限界
-- developer.md §207(幹の後流の乱れ、この検定)
+- developer.md §208(幹の後流の乱れ、この検定)
 - [test/vegdrag](../vegdrag/README.md)(木の抗力)・[test/suspbeta](../suspbeta/README.md)(巻き上げ関数・沈降の係数・砂粒の粗度)・
   [test/overfall](../overfall/README.md)(段の上りの頭打ち)
 - 例題 [tsunami_deposit](../../examples/tsunami_deposit/README.md)(海岸林のある浜での津波の土砂移動)

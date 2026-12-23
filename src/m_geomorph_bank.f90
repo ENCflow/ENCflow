@@ -15,7 +15,7 @@
 !     なので、エッジの固体流量は q = E_b·h_w·wl(k)/poroi。削った土砂は脚部
 !     セルに堆積し(保存的)、以後の掃流砂が運ぶ。適用は apply_edge_flux
 !     (供給量制限が b の可動層 sd に効く)。堤防エッジ(bank_active 時の
-!     rw 不一致と、海岸堤防の壁のエッジ。§206)は河岸侵食も遮断する。
+!     rw 不一致と、海岸堤防の壁のエッジ。§207)は河岸侵食も遮断する。
 !   安息角崩落(calc_repose): 隣接セル間の勾配 (z_c − z_n)/dist_k が
 !     tanφ_r を超えた分の高さ差 excess について、1 更新に relax·excess/2/8
 !     の高さ(8 方向同時の合計が relax·excess_max/2 を超えない = 行き過ぎ
@@ -30,7 +30,7 @@ submodule(m_geomorph) m_geomorph_bank
   use m_parallel, only : par_info, par_stop, dcp
   use m_util, only : rtoa
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
-  use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§206)
+  use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
   implicit none
 
 contains
@@ -157,7 +157,7 @@ module subroutine bank_edge_pass(gm, p, g, s, dts)
         if (s%sd(ib,jb) <= 0.0) cycle
         hw = s%h(iw,jw)
         hhe = max(hw, p%dv)
-        ! 脚部セルの無次元掃流力(calc_fluvial と同じマニング閉じ・有効掃流力比・砂粒の粗度 sed_rn(§203))
+        ! 脚部セルの無次元掃流力(calc_fluvial と同じマニング閉じ・有効掃流力比・砂粒の粗度 sed_rn(§204))
         taus = taufac_h(gm%flv, hhe) * min(g%rn(iw,jw), gm%rns)**2 * s%vv(iw,jw)**2 &
                / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
         if (ssh) taus = taus * slope_shear_factor(g, s, iw, jw)   ! 斜面に沿うせん断(§93)

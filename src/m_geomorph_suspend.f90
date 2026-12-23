@@ -9,7 +9,7 @@ submodule(m_geomorph) m_geomorph_suspend
   use m_swflow_enc, only : sct, sect_v, sect_sigma   ! σ 断面の濃度解釈(sct%have_sect, sct%sdep。§26)
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
   use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_ceq_vanrijn, sed_rubey_wf, sed_beta_prof   ! 平衡濃度・沈降速度・
-                                                                                                  ! 沈降の係数の式(§84.9・§203・§205)
+                                                                                                  ! 沈降の係数の式(§84.9・§204・§206)
   use m_boundary, only : m_boundary_set_ceq   ! 平衡濃度給砂が使う係数の登録(§84.9・§167)
   use m_swflow_enc, only : m_swflow_enc_set_secflow   ! 浮遊砂の二次流の輸送の設定口(§182)
   use m_util, only : rtoa
@@ -25,7 +25,7 @@ module subroutine init_suspend(gm, p, b, list)
   type(t_list_geomorph), intent(in) :: list
   character(len=256) :: msg
   real :: d50, esa                     ! 既定適用後の有効値(§62)
-  real :: ck                           ! 浮遊砂の鉛直拡散係数の c_k(susp_secflow・f_suspbeta。§182・§203)
+  real :: ck                           ! 浮遊砂の鉛直拡散係数の c_k(susp_secflow・f_suspbeta。§182・§204)
 
   esa = list%susp_esa
   if (list%f_bedmix > 0) then
@@ -51,7 +51,7 @@ module subroutine init_suspend(gm, p, b, list)
       end if
     case (2)      ! 板倉・岸(定数は原式固定。esa/tausc は不使用)
       continue
-    case (3)      ! van Rijn の巻き上げ関数(強い流れの減衰つき。§205)。esa は原式の α、tausc は限界無次元掃流力
+    case (3)      ! van Rijn の巻き上げ関数(強い流れの減衰つき。§206)。esa は原式の α、tausc は限界無次元掃流力
       esa = gm_param("susp_esa", list%susp_esa, 3.3e-4, "")
       if (esa <= 0.0) then
         call par_stop("list_geomorph: f_esform=3 requires susp_esa > 0 (coefficient alpha of the pickup function)")
@@ -64,7 +64,7 @@ module subroutine init_suspend(gm, p, b, list)
   gm%sd50 = d50
   gm%stausc = list%susp_tausc
   gm%beta = list%susp_beta
-  ! 沈降の係数 β を濃度の鉛直の指数分布から求める(§203)。c_k は二次流の輸送(susp_secflow)と共用
+  ! 沈降の係数 β を濃度の鉛直の指数分布から求める(§204)。c_k は二次流の輸送(susp_secflow)と共用
   gm%bprof = (list%f_suspbeta > 0)
   if (gm%bprof) then
     if (list%susp_beta /= 1.0) then
@@ -208,9 +208,9 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
       else
         ! 平衡濃度(浸食レート E = wf・ceq に相当する濃度換算)
         hh = max(s%h(i,j), p%dv)
-        rne = min(g%rn(i,j), gm%rns)       ! 砂粒の粗度(sed_rn。指定しなければ n のまま。§203)
+        rne = min(g%rn(i,j), gm%rns)       ! 砂粒の粗度(sed_rn。指定しなければ n のまま。§204)
         taus = rne**2 * s%vv(i,j)**2 / (gm%sgrav * gm%sd50 * hh**(1.0/3.0))
-        if (gm%vtb) taus = taus + gm%ct(i,j) * s%vv(i,j)**2 / (gm%sgrav * p%gg * gm%sd50)   ! 幹の後流の乱れ(§207)
+        if (gm%vtb) taus = taus + gm%ct(i,j) * s%vv(i,j)**2 / (gm%sgrav * p%gg * gm%sd50)   ! 幹の後流の乱れ(§208)
         if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
         if (wsed) then
           ! 攪拌(§90): 平衡濃度は波・流れの最大のせん断 τ*_max(Soulsby 1997)で決める。
@@ -232,7 +232,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
           ! 超過掃流力線形(簡易式)
           if (taus > gm%stausc) ceq = gm%esa * (taus / gm%stausc - 1.0)
         else if (gm%f_esform == 3) then
-          ! van Rijn の巻き上げ関数(ceq = E / (ρ_s wf)。§205)
+          ! van Rijn の巻き上げ関数(ceq = E / (ρ_s wf)。§206)
           ceq = sed_ceq_vanrijn(gm%sgrav, p%gg, gm%sd50, gm%wf, gm%esa, gm%stausc, taus)
         else
           ! 板倉・岸(ceq = q_su / wf)
@@ -279,7 +279,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
         ! 交換量に σ(h) を掛ける(満杯以上・矩形では 1)。河床変動 Δz は
         ! 平面積平均のまま(§26 の近似)
         be = gm%beta
-        if (gm%bprof) be = sed_beta_prof(gm%wf, gm%sck, p%gg, g%rn(i,j), s%vv(i,j), hh)   ! 濃度分布から(§203)
+        if (gm%bprof) be = sed_beta_prof(gm%wf, gm%sck, p%gg, g%rn(i,j), s%vv(i,j), hh)   ! 濃度分布から(§204)
         fx = gm%wf * (ceq - be * cc) * dtw
         if (sct%have_sect) fx = fx * sect_sigma(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
         if (fx > 0.0) then

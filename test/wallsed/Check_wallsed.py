@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""wallsed の判定(developer.md §206)
+"""wallsed の判定(developer.md §207)
 
   python3 Check_wallsed.py   save_<過程>_<壁>/state.dat(倍精度)から終了時の水深 h と地盤高 z を読む
 

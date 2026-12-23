@@ -46,9 +46,9 @@ module list_geomorph
                                      ! 除く簡略分離。1 = 分離なし。§84.3)
     real :: sed_rn = 0.0             ! 砂粒の粗度 n_s(マニング則。m^(-1/3) s。0 = 使わない)。掃流砂と
                                      ! 浮遊砂の巻き上げの τ* を、流れの粗度 n の代わりに min(n, n_s) で
-                                     ! 求める。fluv_taufac(≠ 1)・f_taupart とは排他。§203)
+                                     ! 求める。fluv_taufac(≠ 1)・f_taupart とは排他。§204)
     character(len=256) :: fn_vegturb = ""  ! 幹の後流の乱れが砂に足すせん断の係数 c_t の分布ファイル(無次元。>= 0)。
-                                     ! 掃流砂と浮遊砂の巻き上げのせん断速度の 2 乗に c_t U² を足す。空 = なし。§207)
+                                     ! 掃流砂と浮遊砂の巻き上げのせん断速度の 2 乗に c_t U² を足す。空 = なし。§208)
     integer :: f_taupart = 0         ! 急勾配礫床の抵抗分割(0: なし、1: 相対水深 h/D84 の係数
                                      ! φ = (1 + 6.76 (h/D84)^(−5/3))^(−e/2) を流砂量式に渡す τ* に
                                      ! 掛ける。Rickenmann & Recking 2011、Nitsche ら 2011。
@@ -162,13 +162,13 @@ module list_geomorph
 
     integer :: f_suspend = 0         ! 浮遊砂(移流+浸食・沈降)(0:無効, 1:有効)
     integer :: f_esform = 1          ! 平衡濃度(巻き上げ量)の式(1:超過掃流力線形(簡易), 2:板倉・岸,
-                                     ! 3:van Rijn の巻き上げ関数(強い流れの減衰つき。§205))
+                                     ! 3:van Rijn の巻き上げ関数(強い流れの減衰つき。§206))
     real :: susp_d50 = 0.0           ! 浮遊砂の代表粒径 (m)。0 = 既定 0.0002(§62)
     real :: susp_wf = 0.0            ! 沈降速度 (m/s)。0 なら Rubey 式で d50 から導出
     real :: susp_tausc = 0.05        ! 浮遊の限界無次元掃流力 τ*c
     real :: susp_beta = 1.0          ! 沈降の底面濃度係数(c_b = β・C)
     integer :: f_suspbeta = 0        ! β の決め方(0: 一定 susp_beta, 1: 濃度の鉛直の指数分布から
-                                     ! β = a/(1 − e^(−a))、a = w_f/(c_k κ u*)。c_k = susp_ck。§203)
+                                     ! β = a/(1 − e^(−a))、a = w_f/(c_k κ u*)。c_k = susp_ck。§204)
     real :: susp_esa = 0.0           ! 巻き上げの係数。f_esform = 1: C_eq = esa・(τ*/τ*c - 1) の esa(0 = 既定 1e-4)、
                                      ! 3: 巻き上げ関数の α(0 = 既定 3.3e-4 = 原式)。2 では使わない
     integer :: susp_secflow = 0      ! 浮遊砂の二次流の輸送(0:なし, 1:平衡型。水深平均の流速に加えて

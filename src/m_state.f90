@@ -392,7 +392,7 @@ module m_state
     real :: dw_jamphi = 0.0             ! 集積体の充填率 φ(水柱に占める実材積の割合の上限)
     logical :: vl_active = .false.      ! 木の流出と倒伏の有効化(m_vegloss_init が設定。
                                         ! swflow_enc・geomorph・driftwood・bedmotion が下の
-                                        ! 配列を読み書きする判定。§207)
+                                        ! 配列を読み書きする判定。§208)
     real, allocatable :: vgs(:,:)       ! 立っている木の割合(0〜1。木を管理しないセルは −1)。
                                         ! 確保・更新・保存は m_vegloss、m_output が Vs 場を書く
     real, allocatable :: vgf(:,:)       ! 樹木の抵抗 C_D·a に掛ける割合 r_b + (1 − r_b)·vgs

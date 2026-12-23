@@ -42,8 +42,8 @@ submodule(m_geomorph) m_geomorph_bedmix
   use m_swflow_enc, only : gv_edge                           ! 家屋の空隙率の辺の通過率(§148.4)
   use m_swflow_enc, only : m_swflow_enc_edge_flux            ! 辺の水の流量(fluv_route = 1。§152.3)
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
-  use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§206)
-  use m_sedform, only : sed_ceq_itakura, sed_ceq_vanrijn, sed_beta_prof   ! 浮遊砂の平衡濃度(§84.9・§205)・沈降の係数(§203)
+  use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
+  use m_sedform, only : sed_ceq_itakura, sed_ceq_vanrijn, sed_beta_prof   ! 浮遊砂の平衡濃度(§84.9・§206)・沈降の係数(§204)
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
   use m_util, only : itoa, rtoa
@@ -949,7 +949,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
             if (g%bank_active) then
               okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
             end if
-            ! 海岸堤防の仮想壁面のエッジも掃流砂を運ばない(calc_fluvial と同じ。§206)
+            ! 海岸堤防の仮想壁面のエッジも掃流砂を運ばない(calc_fluvial と同じ。§207)
             if (g%swall_active .and. okbank) okbank = .not. swall_edge(g, i, j, in, jn)
             ! 水田の区画の畦畔・落水口のエッジ(表現 B)も掃流砂を運ばない(calc_fluvial と同じ。§127.11)
             if (pwon .and. okbank) okbank = .not. m_swflow_enc_plot_wall(g, i, j, k, in, jn)
@@ -959,7 +959,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
               ue = (s%u(i,j) + s%u(in,jn)) / 2 * gm%flv%ex(k) &
                  + (s%v(i,j) + s%v(in,jn)) / 2 * gm%flv%ey(k)
               hhe = max(hhe, p%dv)
-              rne = min((g%rn(i,j) + g%rn(in,jn)) / 2, gm%rns)   ! 砂粒の粗度(sed_rn。§203)
+              rne = min((g%rn(i,j) + g%rn(in,jn)) / 2, gm%rns)   ! 砂粒の粗度(sed_rn。§204)
               ! 粒径によらない部分(τ*_k = base / d_k。calc_fluvial と同じ閉じと補正)
               if (gm%flv%d84map) then
                 ! 抵抗分割の D84 はセルごとの組成からの値(d_m と同じ平均の取り方。§122)
@@ -995,7 +995,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                                                 s%vv(i,j), s%vv(in,jn), ue, rne, gm%sgrav, 1.0, p%dv))
                 end if
               end if
-              if (gm%vtb) base = base + vegturb_tau_e(gm, p%gg, s, i, j, in, jn, vve, ue, 1.0)   ! 幹の後流の乱れ(§207)
+              if (gm%vtb) base = base + vegturb_tau_e(gm, p%gg, s, i, j, in, jn, vve, ue, 1.0)   ! 幹の後流の乱れ(§208)
               if (ssh) base = base * slope_shear_factor_e(g, s, i, j, in, jn)
               ! 辺の水の流量に沿う配分(§152.3): 辺の水の流量 Q_k と 1 / q_w(粒径階によらない)
               if (gm%flv%route) then
@@ -1133,14 +1133,14 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
             end if
             if (okout .and. .not. bc_inflow_nooutflow(i, j, in, jn)) then
               hhe = max(hhe, p%dv)
-              rne = min(g%rn(i,j), gm%rns)       ! 砂粒の粗度(sed_rn。§203)
+              rne = min(g%rn(i,j), gm%rns)       ! 砂粒の粗度(sed_rn。§204)
               if (gm%flv%d84map) then
                 tfc = taupart_phi(gm%flv, hhe, d84c(i,j))   ! §122
               else
                 tfc = taufac_h(gm%flv, hhe)
               end if
               base = tfc * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))   ! 内部の辺と同じ形(係数を先に選ぶ)
-              if (gm%vtb) base = base + gm%ct(i,j) * vve**2 / (gm%sgrav * p%gg)   ! 幹の後流の乱れ(§207)
+              if (gm%vtb) base = base + gm%ct(i,j) * vve**2 / (gm%sgrav * p%gg)   ! 幹の後流の乱れ(§208)
               if (ssh) base = base * slope_shear_factor(g, s, i, j)
               dme = s%bmdm(i,j)
               if (gm%flv%taueff) then
@@ -1840,8 +1840,8 @@ module subroutine calc_suspend_bmix(gm, p, g, s, dtw)
       else
         ! 平衡濃度(粒径 d_1。浸食レート E = wf・ceq に相当する濃度換算)
         hh = max(s%h(i,j), p%dv)
-        taus = min(g%rn(i,j), gm%rns)**2 * s%vv(i,j)**2 / (gm%sgrav * gm%sd50 * hh**(1.0/3.0))   ! sed_rn は §203
-        if (gm%vtb) taus = taus + gm%ct(i,j) * s%vv(i,j)**2 / (gm%sgrav * p%gg * gm%sd50)   ! 幹の後流の乱れ(§207)
+        taus = min(g%rn(i,j), gm%rns)**2 * s%vv(i,j)**2 / (gm%sgrav * gm%sd50 * hh**(1.0/3.0))   ! sed_rn は §204
+        if (gm%vtb) taus = taus + gm%ct(i,j) * s%vv(i,j)**2 / (gm%sgrav * p%gg * gm%sd50)   ! 幹の後流の乱れ(§208)
         if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
         ceq = 0.0
         if (gm%f_esform == 1) then
@@ -1878,7 +1878,7 @@ module subroutine calc_suspend_bmix(gm, p, g, s, dtw)
           end if
         end if
         be = gm%beta
-        if (gm%bprof) be = sed_beta_prof(gm%wf, gm%sck, p%gg, g%rn(i,j), s%vv(i,j), hh)   ! 濃度分布から(§203)
+        if (gm%bprof) be = sed_beta_prof(gm%wf, gm%sck, p%gg, g%rn(i,j), s%vv(i,j), hh)   ! 濃度分布から(§204)
         fx = gm%wf * (ceq - be * cc) * dtw
         if (sct%have_sect) fx = fx * sect_sigma(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
         if (fx > 0.0) then
