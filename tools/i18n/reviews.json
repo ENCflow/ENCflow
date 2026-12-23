@@ -1436,11 +1436,11 @@
     {
       "source": "examples/benchmark/README.md",
       "target": "examples/benchmark/en/README.md",
-      "source_sha256": "16bf8bcf532607c15f8c555ed974a8c31215b76d6b53ac6b134422b069b0073f",
-      "target_sha256": "6df740a99d0be94291c91bda273351420e518183eae6465aa1ed16f94829d5cd",
-      "reviewer": "Claude (Claude Code session; links to the shallow-water primer and the renaming of f_govequation = 1 to local inertia (note at first mention in tutorials, examples and tests): Japanese and English edited together and the changed passages compared)",
+      "source_sha256": "629817b108a3c4cd17bd34740f2e39b04b877f424192021d6e31ba1125d2e110",
+      "target_sha256": "32fb1e852a846add60d3f57e6e3698584b4dbf6f9c00de52e45e7942832787e1",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English entry pages of examples/benchmark section by section: same results, numbers, figures and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-11-11"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/benchmark/v-shaped/README.md",
