@@ -121,7 +121,7 @@
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
 | [河川洪水の氾濫(外水)](#uc-river-flood) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[coarse_channel](../../examples/coarse_channel/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[retention_basin](../../examples/retention_basin/README.md) |
-| [降雨をそのまま載せる氾濫(rain-on-grid)](#uc-rain-on-grid) | [降雨・気象](forcing.md)(+[地下水](gwflow.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md) |
+| [降雨をそのまま載せる氾濫(rain-on-grid)](#uc-rain-on-grid) | [降雨・気象](forcing.md)(+[地下水](gwflow.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[street_washoff](../../examples/street_washoff/README.md) |
 | [合流点の背水による支川の氾濫](#uc-confluence) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [confluence_backwater](../../examples/confluence_backwater/README.md)<br>[test/tjunction](../../test/tjunction/README.md) |
 | [川の立体交差(底樋・水路橋)](#uc-river-crossing) | [河道](channel.md)+[構造物](structure.md#川の立体交差底樋水路橋) | [test/crossing](../../test/crossing/README.md) |
 | [霞堤・越流堤・二線堤・輪中の治水効果](#uc-levee-system) | [河道](channel.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[retention_basin](../../examples/retention_basin/README.md)<br>[test/overfall](../../test/overfall/README.md) |
@@ -153,6 +153,8 @@
 <a id="uc-rain-on-grid"></a>**降雨をそのまま載せる氾濫(rain-on-grid)**
 - fn_precip(一様・分布)を地形に直接載せる。
 - 損失は流出係数でなく、浸透([地下水](gwflow.md)の Green-Ampt)で表すのが流儀。
+- 路面の薄い流れ(深さ 1 mm 前後)まで計算するときは、移動限界水深 dd を 1e-4 m に下げる。実物大の街路の実験では、桝への
+  流量が粗度を合わせなくても合う(例題 street_washoff)。
 
 <a id="uc-confluence"></a>**合流点の背水による支川の氾濫**
 - 本川・支川の流入の時系列と、本川の下流端の水位を与える。支川の堤防は地盤高(解像)か、粗い格子ではサブグリッド河道
@@ -317,7 +319,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [汚濁負荷の流出・ファーストフラッシュ](#uc-first-flush) | [水質](wq.md) | [paddy_dam](../../examples/paddy_dam/README.md) |
+| [汚濁負荷の流出・ファーストフラッシュ](#uc-first-flush) | [水質](wq.md) | [street_washoff](../../examples/street_washoff/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md) |
 | [水田からの物質の流出](#uc-paddy) | [水田貯留](paddy.md)+[水質](wq.md) | [paddy_dam](../../examples/paddy_dam/README.md) |
 | [大腸菌・栄養塩・農薬などの流出](#uc-decay) | [水質](wq.md) | [test/sewer_wq](../../test/sewer_wq/README.md) |
 | [重金属など吸着性物質の流域輸送](#uc-metals) | [水質](wq.md)+[土砂・地形変化](geomorph.md) | [catchment_metal](../../examples/catchment_metal/README.md)<br>[test/kdpart](../../test/kdpart/README.md) |
@@ -333,7 +335,9 @@
 **要点**
 
 <a id="uc-first-flush"></a>**汚濁負荷の流出・ファーストフラッシュ**
-- 堆積・洗い流し(buildup-washoff)と移流。
+- 堆積・洗い流し(buildup-washoff)と移流。洗い出しの係数は、路面の土砂の粒径で 3 倍以上変わる。
+- 初めの濃い流出まで見るときは、負荷を速く洗われる分と遅く洗われる分に分けた 2 回の計算を足す(例題 street_washoff)。
+- 弱い雨で細砂が動きにくいことと、雨がやんだ後の濁りの急な低下は、洗い出しの式では表せない。
 
 <a id="uc-decay"></a>**大腸菌・栄養塩・農薬などの流出(一次近似)**
 - 減衰係数と沈降速度を、対象の物質に合わせる。

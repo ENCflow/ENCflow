@@ -194,11 +194,11 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "f61b61bb06e81e29e76924d09a9ddfd1dc90326847e0a01e36efa05c37222201",
-      "target_sha256": "260e0b764fdecc04f1bb0e4b69116c6fd93b6113a6b6195c5572ff1dad6c29cb",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "11e1e60168aad0f9759bf303c8343fa720ce8ba87befe18c638b06be23069d3e",
+      "target_sha256": "394a91579bd3520ab0db5449401839887e42b4c0dfad583c35cdd6d9c9042159",
+      "reviewer": "Claude (Claude Code session; one item on using an always-empty stage cell for a gully pot added in both files; compared; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/channel.md",
@@ -311,9 +311,9 @@
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "9b4189fad215567e668654afaf7a2a15dcc6345921345b88333fba8e0e2557a0",
-      "target_sha256": "de90477b5b975dee5b6d4b7ce9958bbd761b25ca5ae4d6e08892213318a14f51",
-      "reviewer": "Claude (Claude Code session; only the passages on finding NaN in input distributions changed (OPT = fast builds, configurations ica_nan, ics_nan and temp_nan of test/prmap); the Japanese and English diffs compared line by line)",
+      "source_sha256": "8e57e61228f3efaeb3fd388c01b97dc886865f7fd40c0421613c5d560a322b5f",
+      "target_sha256": "aa1a1d3fd8c8f31ecf33140d5965d1cef6bd3d1b14b6a24f4adf575db2c5882f",
+      "reviewer": "Claude (Claude Code session; one item for street_washoff added to the list of examples in both files; compared; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -644,11 +644,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "ddbe25a01099d9931c9070113d637a23c16bac69e04989742e2ac9106aad4958",
-      "target_sha256": "51efd11aca8d9eabfee7fb450c3c81785787e1fc8787b991f2075ba1c4d4f429",
-      "reviewer": "Claude (AI assistant); merge of main: test/meteo in the water balance and snowmelt rows from main, and test/overfall and the notes on levee crests from this branch, compared in the two files",
+      "source_sha256": "ced5081cbf0b4d4e2d6d8d316f468bb2b006958661e1407a962ccc6047b144b2",
+      "target_sha256": "6e6ee01039d03af408264edc86472bc8c54c392dff84bc2021e0f3023d27ab05",
+      "reviewer": "Claude (Claude Code session; street_washoff added to the rain-on-grid and first-flush rows, key points on the thin road flow and on the washoff coefficients added in both files; compared line by line; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -698,20 +698,20 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "5057326723bbbdedce567edbe5f5075609bfb56d11ff2e3a0eb6e04fb49f3e76",
-      "target_sha256": "8d7267dece886182aeda34a1021a3bea99e053215ddb7e3867fe66c4978d753a",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "64989062a4d8f179936a4fcfd21b5b1599ce5bd5b348b596d54bf67fc459c2af",
+      "target_sha256": "89db8477ca30ccf0352042bebc5c6a53f20ded2faa4d4083cc558195326f5fc6",
+      "reviewer": "Claude (Claude Code session; washoff section: guide values of wq_wash_kr; list of examples; limits: washoff has no stopping condition, the only comparison with measurements is street_washoff; compared paragraph by paragraph; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "d492e084e03925e76c2e8f57c52e97d53c0c487fc0a6a1db97c6787c0a08b448",
-      "target_sha256": "3b5dc765c7d9b914c13f6a2b6a38d92343e6730794d24d2c1c202a508c672f48",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "4506381837b7bb9c76a68f97cd53906d3b4116119778a51b2f220647df8d54c4",
+      "target_sha256": "dc7d2138e9eefd9a232c1e26eadd837c02c234b27f822faa27965d14d63ed83f",
+      "reviewer": "Claude (Claude Code session; section 5 rewritten in both files as 5.1 general theory, 5.2 implementation and 5.3 use and limits, the wq_wash_kr row and the hint of section 9, one row of section 10 and four footnotes; compared paragraph by paragraph and every number compared by script; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/windows.md",
@@ -995,11 +995,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "8fc414c45e26e3c4d4f6d06746ad51499a461f22b360605242c9845dbd1a9671",
-      "target_sha256": "320eaa19c4ea5fb5ab5d1720ab2b481ec030042e79cb94707e714e111bec4a20",
-      "reviewer": "Claude (Claude Code session; only the main-features cell of the breach_forest row changed in both files: front velocity f_front_velocity (sensitivity) added before probes; compared item by item)",
+      "source_sha256": "d6be577fed643282eb6308a28b375e3f90f84bbd529fc77b8aedbc6f673b4216",
+      "target_sha256": "28a7bb558f4205e5cb498aaa199fb3d6f3dc8fb218782cc63f3b8ef0814e405c",
+      "reviewer": "Claude (Claude Code session; one row and one bullet added for street_washoff in both files; compared the added text, the position in the lists and the flag names; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -4699,6 +4699,15 @@
       "reviewer": "Claude (Claude Code session; English figure drawn by the same script with the en switch from the same results of 2026-11-10; compared side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-11-10"
+    },
+    {
+      "source": "examples/street_washoff/README.md",
+      "target": "examples/street_washoff/en/README.md",
+      "source_sha256": "052138e525b522189338228373ebce298a7d260abc7ce8cbe9645dff3253bed9",
+      "target_sha256": "f570807790db96d7939d147cb940f2a8a3d4e1b023f45ae746b1c916f4aed0e3",
+      "reviewer": "Claude (Claude Code session; new example, whole document: compared section by section; every number in the text and Tables 1-8 compared by script, and the tables checked against the plot_results.py output)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/terminal_lake/README.md",

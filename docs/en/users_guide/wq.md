@@ -411,6 +411,12 @@ ground (the exponential washoff of the urban drainage model SWMM is
 proportional to the runoff rate, so the two correspond on impervious
 surfaces where runoff nearly equals rainfall).
 
+As a guide, `wq_wash_kr` is 90 /m for road sediment of mixed grain sizes and 200 /m for fine sediment (values set from a
+full-scale street experiment; [supplement](wq_models.md#5-surface-buildup-and-washoff) §5). The customary value of SWMM,
+181 /m (4.6 /in), is rather large for mixed sediment. To reproduce the high concentration at the start as well, split the
+load into a part washed off quickly and a part washed off slowly, and add the 2 runs
+([example street_washoff](../../../examples/street_washoff/en/README.md)).
+
 **Outputs for this section**: the [field](#fields) `B0001...` (the load still lying on the
 surface) and `in_bldup_g` (cumulative buildup), `wash_g` (cumulative washoff) and `mass_pool_g`
 (current pool mass) of the [ledger](#ledger). A first flush is seen by overlaying the load `L` of a
@@ -1037,6 +1043,7 @@ Points to note:
 - [test/paddy](../../../test/paddy/en/README.md): checks of the pools of the paddy tanks (exact solution of first-order decay of the concentration, rain substance, concentration of the water entering by backflow in the two-way mode, settling and two-phase partitioning, save → restart) and of the substance taken out by the decrease in depth of resolved plots (closure of the ledger).
 - [test/wqstruct](../../../test/wqstruct/en/README.md): checks that pumps, culverts, diversions, sinks of internal sources and well pumping carry the substance with the water (concentration, closure of the ledger, `out_intake_g`).
 - [test/sewer_wq](../../../test/sewer_wq/en/README.md): regression of sewer surcharge in a town with a conduit network (agreement with the reference results; how the network was built: [examples/sewer_hybrid](../../../examples/sewer_hybrid/)).
+- [examples/street_washoff](../../../examples/street_washoff/en/README.md): washoff of street sediment compared with the measurements of a full-scale street experiment (discharge into the gully pots, mass and places of the sediment left, concentration at the inlets).
 - [examples/terminal_lake](../../../examples/terminal_lake/en/README.md): the shrinking of a lake whose inflow decreased and the rise of its salinity, the salt left on the exposed lake bed, and how it dissolves when the level recovers (comparison of mixing, solubility and dissolution rate).
 - [examples/irrigation_salt](../../../examples/irrigation_salt/en/README.md): salt accumulating in the soil of an irrigated field and the effect of a drain (decades computed with time compression).
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) (supplementary cases): a conservative tracer with a concentration of 1 on the surcharged water (`wq_gwc_conc = 1`), used to read the share of the flood water that came through the sewers (the surface concentration C) and the volume of surcharged water (`in_gwc_g`).
@@ -1066,6 +1073,10 @@ are the following.
 - **The decay coefficient is constant**: the first-order decay coefficient is a constant value at 20 °C, and changes with
   water temperature or sunlight (including a temperature correction) are not represented
   ([explanation](wq_models.md#2-first-order-decay) §2).
+- **The washoff formulas have no condition for stopping**: as long as rain, or flow above the critical shear stress,
+  continues, the surface pool keeps falling toward 0. The fact that fine sand hardly moves in weak rain, an upper limit of
+  the fraction that a single rain can wash off, and the sudden drop of the turbidity after the rain stops are not represented
+  ([explanation](wq_models.md#5-surface-buildup-and-washoff) §5).
 - **The pools are fully mixed**: dams and lakes, retention ponds, the tanks of paddy-field storage and the subsurface pool
   (one soil layer) are each a single fully mixed pool, and there is no settling inside dams and lakes
   ([reservoirs and retention ponds](#reservoirs-and-retention-ponds)). Transfers by structures are instantaneous, without
@@ -1076,7 +1087,9 @@ are the following.
 - **What has been verified**: the tests check the closure of the ledger (damwq, wqbound, wqstruct, gwseep, sewer_wq,
   paddy), the exact solution of first-order decay (paddy), Kd two-phase partitioning (kdpart), the growth of the variance
   by mixing as 2·D·t and precipitation and dissolution (wqsalt), and the theoretical value of numerical diffusion (tracer).
-  No test or example compares with measured water quality.
+  The only comparison with measurements is that of the washoff of street sediment
+  ([example street_washoff](../../../examples/street_washoff/en/README.md)). The water quality of catchments, rivers and
+  lakes has not been compared with measurements.
 
 ## References
 

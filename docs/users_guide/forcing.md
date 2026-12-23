@@ -549,6 +549,8 @@ vevap に数えます)。
   雨の損失のケースに固定遮断率(遮断率 0.2)と浸透を足します。遮断は雨の総量を削り、浸透は雨の降り始めほど効きます。
 - [examples/badland_storm](../../examples/badland_storm/README.md): 1 時間周期の降雨(50 分 10 mm/h + 10 分 60 mm/h)を、
   `prval` の各区間の両端を与えた段で表し、豪雨の間だけ表面流が現れる崖の侵食を見ます。
+- [examples/street_washoff](../../examples/street_washoff/README.md): 雨量計 144 個の実測から作った雨の分布
+  (`prtype = 2`)と、流出の立ち上がりから決めた初期損失 0.5 mm で、街路の流出を計測と比べます。
 - [examples/source_area](../../examples/source_area/README.md): 山地の源流域に同じ雨を 2 回降らせ、流出寄与域の
   広がりと縮みを見ます。蒸発散と遮断は入れていないので、雨の合間に土の水が減るのは谷への排水だけです。
 - [examples/snowmelt_frost](../../examples/snowmelt_frost/README.md): 同じ 200 mm の雪の融雪出水(雨なし)を、地面の
