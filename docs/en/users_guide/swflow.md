@@ -396,6 +396,10 @@ concern the whole chapter are the following.
 - **Friction is the Manning law only**: bed friction applies the Manning law of uniform flow also to unsteady flow and to
   sheet flow a few mm deep ([ENC grid §5](encgrid.md#5-terms-of-the-momentum-equation)). The laminar resistance of sheet
   flow is not represented, and the roughness coefficient is a value set by matching observations or experiments.
+  The friction of side walls (faces against cells outside the domain or the holes of buildings) is not counted, so the
+  flow comes out faster in channels only a few times wider than the depth (the example
+  [dambreak_bend](../../../examples/dambreak_bend/en/README.md) compares this with a computation that represents the
+  side-wall friction by the roughness of the cells).
 - **Thin water does not flow**: edges where the depth on both sides is below the threshold depth for motion `dd`
   (1 mm by default) carry no discharge, so water thinner than that stays where it is until infiltration or
   evapotranspiration reduces it ([ENC grid §8](encgrid.md#8-parameters-and-the-basis-of-their-defaults)).
@@ -417,7 +421,9 @@ concern the whole chapter are the following.
   (the tests of each term of the ENC grid are in [ENC grid §11](encgrid.md#11-verification-cases), and all cases in
   [test/README.en.md](../../../test/README.en.md)). Comparisons with measurements of laboratory
   experiments are in the examples [toce_urban](../../../examples/toce_urban/en/README.md) (a flood through a group of
-  buildings; the RMSE of the depth in the urban area is about 20 % of the depth) and
+  buildings; the RMSE of the depth in the urban area is about 20 % of the depth),
+  [dambreak_bend](../../../examples/dambreak_bend/en/README.md) (a dam-break flow in a channel with a right-angle bend; the
+  arrival of the front agrees within 0.11 s, and the bore receding from the bend lags by 0.2 to 0.3 m) and
   [tsunami_meander](../../../examples/tsunami_meander/en/README.md) (bores in meandering channels; for the breaking bore
   the cross-section mean wave height is within 4 %, while the undular bore is not matched quantitatively by either the
   hydrostatic or the non-hydrostatic computation). No test or example compares with observations (discharge, extent of

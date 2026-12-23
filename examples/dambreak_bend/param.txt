@@ -1,0 +1,37 @@
+!======================================================================
+! examples/dambreak_bend: 直角に曲がる水路のダム破壊流(Soares Frazão & Zech 2002 の水路実験)— 基本、幅 24 セル(格子 2.06 cm)
+!   貯水槽(床は水路の床より 0.33 m 低い)のゲートを開けると、乾いた水路へ流れ出した水が 90° の曲がりの外側の壁に
+!   当たって跳ね返り、段波が上流へ遡り、前縁は下流へ進む。水路の終わりは自由落下(README)。
+!   このファイルは bend(幅 24 セル)の注釈付きの雛形。ほかのケースの param_<ケース>.txt は、make_init.py が
+!   時間刻み・入力・結果の場所と &list_enc の行を差し替えて書く。入力は make(make_init.py)が input_n24/ に作る
+!======================================================================
+&list_sysparam
+  dt = 0.004                ! 時間刻み (s)。0.2 Δx 以下で、dt_recrd を割り切る値
+  t0 = 0
+  tt = 16                   ! 計算終了 (s。計測は 14 s まで。t = 0 にゲートが開く)
+  dt_disp = 2
+  dt_file = 1               ! 分布の出力は 1 秒おき(論文の縦断形の時刻 3・5・7・14 s を含む)
+  dt_recrd = 0.02           ! プローブの出力は 0.02 秒おき(前縁の到達時刻を読む)
+  fn_geoinfo = 'input_n24/geoinfo.txt'   ! 格子・地盤高・領域・粗度(make_init.py)
+  fn_initial = '-'          ! 初期条件(下の &list_initial。貯水槽に水を張る)
+  fn_enc = '-'              ! 浅水流の計算の設定(下の &list_enc)
+  fn_boundary = 'input_n24/boundary.txt' ! 水路の終わりの先の、格子の枠の自由流出
+  fn_record = 'input_n24/record.txt'     ! 水路の軸に沿うプローブ(probes.csv)
+  dir_data = 'input_n24'
+  dir_result = 'result_bend'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_u = 1               ! 流速 u(東 = X の向きが正)
+  f_out_v = 1               ! 流速 v(南 = Y の負の向きが正)
+  f_check_cfl = 1
+/
+
+&list_initial
+  f_htype = 1               ! 初期水深の分布ファイル
+  fn_hinit = 'hinit.txt'    ! 貯水槽に 0.58 m(水面が水路の床から 0.25 m)、ほかは 0(dir_data の中)
+/
+
+&list_enc
+  f_overfall = 1            ! 格子幅より高い段を越える流れ(貯水槽から水路へ。既定 0 では流量が小さくなりすぎる)
+  f_front_velocity = 1      ! 乾いた床へ進む前縁の遅れを減らす(既定 0)
+/

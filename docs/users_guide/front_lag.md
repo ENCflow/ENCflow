@@ -201,9 +201,10 @@ ENCflow の 8 近傍の格子では、エッジが格子の軸の向きの組と
 | [landslide_tsunami](../../examples/landslide_tsunami/README.md) | 水を多く含む土石流が乾いた斜面を下り、湖へ入って起こす波(パターン B、2 分) | 5 m | 斜面と湖の 6 か所の水位の最高・最低 | 差は 5 mm 以下 |
 | [chichibu_flood](../../examples/chichibu_flood/README.md) | 山地の流域の洪水(6 時間) | 200 m・100 m | 4 つの測線の流量 | ピークの差は 0.02 % 以下。減水期で最大 1.2 % |
 | [breach_forest](../../examples/breach_forest/README.md)(実験室) | 破堤の氾濫流と水害防備林の水槽実験(1.75 秒) | 1 cm | 前縁の位置・浸水面積 | 2.27 → 2.69 m(実験 2.88 m)、3.44 → 4.03 m²(実験 4.60 m²) |
+| [dambreak_bend](../../examples/dambreak_bend/README.md)(実験室) | 直角に曲がる水路のダム破壊流の実験(16 秒) | 2.06 cm | 水路の軸の 6 点の前縁の到達時刻(ゲートから 1.85〜6.49 m) | 実験との差が 0.23〜0.31 秒の遅れ → 0.11 秒以内(実験の到達は 0.68〜3.59 秒) |
 
 現地の規模の例題では、先端の速さが摩擦と建物の抵抗で決まるので、`f_front_velocity` によらず同じ結果に
-なります。最後の行の実験室の水路では、前縁の遅れがそのまま結果の差になります。
+なります。最後の 2 行の実験室の水路では、前縁の遅れがそのまま結果の差になります。
 
 ### 遅れを減らす設定
 
@@ -245,6 +246,7 @@ ENCflow の 8 近傍の格子では、エッジが格子の軸の向きの組と
 - [高い地盤へ登るエッジ水深の頭打ち](dry_head_cap.md)(`f_dry_head_cap = 2` と組めない理由)
 - [test/dryfront](../../test/dryfront/README.md)(乾いた床のダム崩壊の検定)
 - [examples/breach_forest](../../examples/breach_forest/README.md)(実験室の規模の氾濫の例題)
+- [examples/dambreak_bend](../../examples/dambreak_bend/README.md)(実験室の水路のダム破壊流の例題)
 - docs/developer.md §191.5・§194(前縁の遅れの仕組み、`f_front_velocity` の設計、このページの試算)
 
 ## 参考文献
