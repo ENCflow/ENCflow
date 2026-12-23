@@ -4703,8 +4703,8 @@
     {
       "source": "examples/street_washoff/README.md",
       "target": "examples/street_washoff/en/README.md",
-      "source_sha256": "052138e525b522189338228373ebce298a7d260abc7ce8cbe9645dff3253bed9",
-      "target_sha256": "f570807790db96d7939d147cb940f2a8a3d4e1b023f45ae746b1c916f4aed0e3",
+      "source_sha256": "3e53598c87ec09818b5700c204fe9b120506f36e0bfc419a51e33efec57428ca",
+      "target_sha256": "db3c27c7d9d79433c285dfc58d9a9f32680e81c90a87ba2bbd50c521d2604f67",
       "reviewer": "Claude (Claude Code session; new example, whole document: compared section by section; every number in the text and Tables 1-8 compared by script, and the tables checked against the plot_results.py output)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
