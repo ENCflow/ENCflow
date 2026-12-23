@@ -28,7 +28,7 @@ Comparing the method with the measurements of a flume experiment is the task of
   is bare sand.
 - **The settings of the sand computation also spread the amounts by a factor of 3.5 and the ratios by a factor of 1.6 to 2.2.**
   Over three settings the sand on the unprotected coast ranges from 82 to 290 m³/m, and the ratio from 14 to 21 % for the
-  levee, 38 to 64 % for the forest (with a floor that is not eroded) and 7 to 15 % for both.
+  levee, 38 to 64 % for the forest (with a floor that is not eroded) and 7 to 16 % for both.
 - **The offshore mud is thin and does not reach the inundation limit.** The mud from the seabed is about 0.2 mm thick on
   the plain. The mud layer at Odaka (0.2 to 13.5 cm) is of another order. Most of the mud in the field is thought to be soil
   eroded from the land by the tsunami, which this computation does not include.
@@ -169,9 +169,9 @@ the beginning.
 | Condition | Sand on the plain (m³/m) | Relative to no protection | Mean thickness (cm) 0.5–1 / 1–2 / 2–3 km | Limit of 5 mm (km) | Ratio to the inundation distance |
 |---|---:|---:|---|---:|---:|
 | No protection | 121 | 100 % | 5.5 / 6.0 / 2.9 | 3.3 | 0.77 |
-| Levee | 21 | 18 % | 2.9 / 0.6 / 0 | 1.5 | 0.55 |
+| Levee | 22 | 18 % | 2.9 / 0.6 / 0 | 1.5 | 0.55 |
 | Forest | 57 | 47 % | 2.3 / 3.1 / 1.3 | 2.8 | 0.72 |
-| Levee + forest | 12 | 10 % | 1.4 / 0.5 / 0 | 1.4 | 0.53 |
+| Levee + forest | 12 | 10 % | 1.5 / 0.5 / 0 | 1.4 | 0.53 |
 
 The amounts are bulk volumes including the pores, per metre of coast.
 
@@ -193,8 +193,8 @@ Positive values are net deposition and negative values net erosion.
   erosion). Sand equal to three quarters of it settles on the plain and the rest returns to the sea with the backflow. The
   seabed gains sand on balance. The deposits on the Sendai Plain within about 1 km of the shoreline are also attributed
   mostly to the erosion of the beach and the dunes (Szczuciński et al. 2012).
-- **With the levee**, the ridge on its landward side is eroded by 0.25 m at most and sand accumulates on the beach on the
-  seaward side. Landward of the levee, 31 m³/m of sand is deposited on the plain and the sandy ground together: 19 m³/m comes
+- **With the levee**, the ridge on its landward side is eroded by 0.24 m at most and sand accumulates on the beach on the
+  seaward side. Landward of the levee, 32 m³/m of sand is deposited on the plain and the sandy ground together: 20 m³/m comes
   from the eroded ridge behind the levee and 12 m³/m was carried over the levee from the seaward side.
 - **With the forest**, the beach and the ridge lose 59 m³/m, against 157 m³/m without protection. The sandy ground in and
   around the trees gains slightly.
@@ -245,9 +245,9 @@ agreement or disagreement cannot be used to choose the settings of the computati
 
 | Sand setting | Sand on the plain (m³/m) none / levee / forest / both | Relative to no protection (%) levee / forest / both |
 |---|---|---|
-| Base (grain roughness) | 121 / 21 / 57 / 12 | 18 / 47 / 10 |
+| Base (grain roughness) | 121 / 22 / 57 / 12 | 18 / 47 / 10 |
 | `_beta` (base + settling coefficient from the vertical profile) | 82 / 11 / 32 / 6 | 14 / 38 / 7 |
-| `_def` (defaults) | 290 / 62 / 185 / 45 | 21 / 64 / 15 |
+| `_def` (defaults) | 290 / 62 / 185 / 45 | 21 / 64 / 16 |
 
 - **The settings decide the amounts.** Using the grain roughness or not changes them by a factor of 2.4, and the settling
   coefficient by a factor of 1.5. In the comparison with the flume experiment
@@ -270,7 +270,7 @@ figure). The ratio is relative to the run without protection with the same sand 
 | same, coefficient of the turbulence one third | `forest_turb3` | 91 | 75 % | 0.18 |
 | same, sand setting `_beta` | `forest_beta_turb` | 83 | 101 % | 0.36 |
 | same, sand setting `_def` | `forest_def_turb` | 217 | 75 % | 0.97 |
-| levee + forest, floor of bare sand | `both_turb` | 34 | 28 % | 0.22 |
+| levee + forest, floor of bare sand | `both_turb` | 34 | 28 % | 0.21 |
 
 - **A forest floor of bare sand becomes a new source of the sand on the plain.** 67 m³/m of sand leaves the forest, and a mean
   of 12 cm settles just landward of it (0.5 to 1 km; 5.5 cm without protection). Farther than 2 km inland the deposit is half
@@ -284,7 +284,7 @@ plain without protection (121 m³/m).
 
 | Changed item | Cases | Sand on the plain (m³/m) | Ratio |
 |---|---|---:|---:|
-| Crest of the levee 6.2 m → 5.2 / 7.2 m | `levee_h52`, `levee_h72` | 42 / 7 | 34 % / 6 % (18 % with 6.2 m) |
+| Crest of the levee 6.2 m → 5.2 / 7.2 m | `levee_h52`, `levee_h72` | 42 / 7 | 35 % / 6 % (18 % with 6.2 m) |
 | Width of the forest 300 m → 150 / 600 m | `forest_w150`, `forest_w600` | 80 / 41 | 66 % / 33 % (47 % with 300 m) |
 | Drag of the forest $`C_D a`$ 0.025 1/m → 0.0125 / 0.05 1/m | `forest_n05`, `forest_n2` | 77 / 37 | 64 % / 30 % (47 % with 0.025) |
 | Grain size 0.2 mm → 0.3 mm (no protection) | `none_g03` | 63 | 52 % |
@@ -329,14 +329,8 @@ plain without protection (121 m³/m).
 - **Only suspended sand is carried over the levee.** The bedload, which moves along the ground, stops at the face of the levee
   ([geographic information](../../../docs/en/users_guide/geoinfo.md#seawall)). Sand that piles up in front of the levee into a
   ramp to the crest and passes over it is not represented. In this example the sand deposited on the beach in front of the
-  levee is 10 cm thick on average (24 cm with `_def`) and does not reach the crest, which is 3.7 m above the ground. Even in a
-  computation that lets the bedload pass the face of the levee, the sand on the plain differs by 0.02 % or less.
-- **The velocity is too small in the two cells next to the levee.** On a grid one row wide the discharge over the levee agrees
-  with the formula, but the velocity in the cells on both sides of the levee is 0.5 to 0.6 of that on a grid without diagonal
-  edges (`p_diagratio = 0`; trial in a flat channel). The erosion at the landward toe of the levee is therefore too shallow
-  (1 cm with the base setting, 35 cm with `_def`). With `f_wall_length = 0` of `&list_enc`, which on this grid leaves the
-  discharge over the levee unchanged, the velocity is right and the erosion of the toe becomes 11 cm and 65 cm. The sand on
-  the plain differs by 2 % or less.
+  levee is 9 cm thick on average (19 cm with `_def`) and does not reach the crest, which is 3.7 m above the ground. Even in a
+  computation that lets the bedload pass the face of the levee, the sand on the plain differs by 0.2 % or less.
 - **The ratio for the forest depends on whether its floor is eroded.** The formula for the turbulence in the wakes of the trunks
   was made from flume experiments with arrays of cylinders (Tanino and Nepf 2008; converted into a shear by Tseng and Tinoco
   2021). In this forest it makes the shear on the sand, with the base setting, 4 to 6 times as large at depths of 1 to 5 m. It

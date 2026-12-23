@@ -12,7 +12,7 @@ bedload. A closed beach is divided into west and east by a wall running from nor
 side must be conserved ([guide to sediment transport](../../../docs/en/users_guide/sediment.md) §3, seawalls in
 [geographic information](../../../docs/en/users_guide/geoinfo.md#seawall)).
 
-In the 12 configurations with a wall, the sum of the bed change on the west side and on the east side is 1e-13 m cell or less
+In the 12 configurations with a wall, the sum of the bed change on the west side and on the east side is 2e-13 m cell or less
 (round-off). Without the wall, the same processes carry 0.11–124 m³ of sediment across the line. In the configurations with a
 difference in water level, 30,000 m³ of water crosses the wall. The test does not check the overflow rate itself or the accuracy
 of the scour next to the wall (see Limitations).
@@ -141,15 +141,15 @@ sediment on the east side (bulk volume). (g) Absolute sum of the bed change on t
 
 | Configuration | No wall: sum of the west side (m cell) | Levee: larger of the sums of the west and east sides | Seawall: the same | Largest change of the cells next to the wall (levee west, east / seawall west, east) (mm) | Water that crossed the wall (levee / seawall) (m³) |
 |---|---:|---:|---:|---|---|
-| fluv | −0.225 | 9e-14 | 5e-14 | 7.5, 87 / 6.6, 100 | 30,418 / 30,395 |
-| route | −0.230 | 1e-14 | 4e-14 | 7.4, 88 / 4.8, 114 | 30,417 / 30,395 |
-| mix | −0.214 | 9e-14 | 5e-14 | 6.2, 83 / 5.3, 95 | 30,418 / 30,395 |
-| berode | −0.00111 | 3e-14 | 1e-14 | 0.9, 11 / 1.2, 11 | 30,413 / 30,389 |
+| fluv | −0.225 | 4e-14 | 9e-14 | 7.5, 87 / 6.6, 100 | 30,418 / 30,395 |
+| route | −0.230 | 5e-14 | 1e-13 | 7.4, 88 / 4.8, 114 | 30,417 / 30,395 |
+| mix | −0.214 | 1e-13 | 2e-14 | 6.2, 83 / 5.3, 95 | 30,418 / 30,395 |
+| berode | −0.00111 | 2e-14 | 4e-14 | 0.9, 11 / 1.2, 11 | 30,413 / 30,389 |
 | wave | −1.24 | 4e-14 | 2e-14 | 278, 281 / 280, 291 | — |
 | swash | −0.0335 | 2e-14 | 2e-14 | 20, 29 / 20, 29 | — |
 | threshold | > 1e-4 (absolute) | < 1e-9 | < 1e-9 | > 0.1 | > 10,000 |
 
-1 m cell is a bulk volume of 100 m³. The total (criterion 2) is 1e-13 m cell or less in all 18 configurations.
+1 m cell is a bulk volume of 100 m³. The total (criterion 2) is 2e-13 m cell or less in all 18 configurations.
 
 - Bedload ((b) and (c) of Figure 2): on the east side, where the overflowing water lands, the cells next to the wall are scoured
   and the sand settles east of them. On the west side the sediment stays in front of the wall. Without a wall, 22.5 m³ of sediment

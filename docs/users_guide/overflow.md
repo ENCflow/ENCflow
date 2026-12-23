@@ -438,8 +438,8 @@ $`t/E \approx 0.9`$ まで 0.95 を保ち、0.95 で 0.79 になります。本�
   一様な急斜面、凹凸のある斜面、急な谷。
 - **[test/brink](../../test/brink/README.md)** — 池の出口の段落ち。水面の形と跳水の位置を 1 次元の理論と比べる。
 - **[test/slopefric](../../test/slopefric/README.md)** — 急斜面の薄い流れの等流水深。
-- **[test/wallflow](../../test/wallflow/README.md)** — 仮想壁面(堤防・海岸堤防・畦畔)を越える流量と破堤口の流量が、壁の
-  向きによらず壁の長さあたりの式の値になること。
+- **[test/wallflow](../../test/wallflow/README.md)** — 仮想壁面(堤防・海岸堤防・畦畔)を越える流量、壁に接するセルの流速、
+  破堤口の流量が、壁の向きによらず壁の長さあたりの式の値になること。
 - **[test/wallpond](../../test/wallpond/README.md)**・**[test/bankhalo](../../test/bankhalo/README.md)** — 仮想壁面の向こうの池と、
   深く潜った堤防。
 - **[test/culvert](../../test/culvert/README.md)**・**[test/floors](../../test/floors/README.md)** — カルバート・階段の堰の式。

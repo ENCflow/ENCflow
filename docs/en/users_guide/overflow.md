@@ -524,8 +524,9 @@ to [local scour around bridge piers and structures](usecases.md#uc-local-scour) 
 - **[test/slopefric](../../../test/slopefric/en/README.md)** — uniform-flow depth of thin flows on steep slopes.
 - **[test/wallpond](../../../test/wallpond/en/README.md)**, **[test/bankhalo](../../../test/bankhalo/en/README.md)** — ponds
   beyond virtual walls, and deeply submerged levees.
-- **[test/wallflow](../../../test/wallflow/en/README.md)** — the overflow of virtual walls (levees, seawalls, paddy ridges)
-  and the discharge of breaches equal the value of the formula per unit length of the wall, whatever its direction.
+- **[test/wallflow](../../../test/wallflow/en/README.md)** — the overflow of virtual walls (levees, seawalls, paddy ridges),
+  the velocity in the cells next to them and the discharge of breaches equal the values of the formula per unit length of the
+  wall, whatever its direction.
 - **[test/culvert](../../../test/culvert/en/README.md)**, **[test/floors](../../../test/floors/en/README.md)** — the weir
   formula of culverts and stairs.
 - **[examples/levee_breach](../../../examples/levee_breach/en/README.md)** — overtopping and breaching of a levee made of
