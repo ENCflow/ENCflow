@@ -88,7 +88,11 @@ amount that just removes the level difference in one step. The cap is set as if
 all wall edges of a cell carried the same discharge per unit width; where water
 moves through wall edges only, the new level stays between the levels of the two
 sides. The cap has no effect on ordinary overtopping, where the level difference is
-large.
+large. Where water passes over a deeply submerged wall, the level difference is small
+and this cap sets the discharge. The amount that passes grows as the time step is
+refined, while the water levels hardly change (over the submerged ridges of the
+example [paddy_dam](../../../examples/paddy_dam/en/README.md), about 1.8 times with a
+time step of 0.25 s instead of 1 s, with levels within 2 mm; a trial).
 
 **Opening correction (f_bank_opening = 1).** The passage width of openings
 blocked by levee walls is reallocated to the open channel–channel edges of
