@@ -4990,7 +4990,7 @@ subroutine build_fwd(p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer :: i, j, jlo, jhi
-  integer :: mw                   ! 仮想壁面の辺の扱い(fwd_wall。1: 振り替えない, 2: 壁がないものとして数える)
+  integer :: mw                   ! 仮想壁面の辺の扱い(fwd_wall の 0〜3)
   real :: nb, sh, s1d, ka, kb
   logical :: ok_c, ok_n, plane, walls
 
@@ -5024,7 +5024,10 @@ subroutine build_fwd(p, g, s)
       if (i < g%nx .and. j >= dcp%js - 1) then
         ok_n = fwd_cell(g, i+1, j)
         if (walls) mw = fwd_wall(g, s, i, j, 5, i+1, j)
-        if (ok_c .and. ok_n .and. mw /= 1 .and. fwd_pair(g, i, j, i+1, j)) then
+        if (mw == 1) then
+          ! 流量が式だけで決まる壁の辺: 受け持つ壁の長さの、通過幅を超える分だけを持つ(壁の端・閉じた角。§211)
+          chn%fwd(4,i,j) = max(chn%wlw(4,i,j), 1.0)
+        else if (ok_c .and. ok_n .and. mw /= 3 .and. fwd_pair(g, i, j, i+1, j)) then
           ! 3: 斜め先は相手の端の横のセル。κ は相手の端の横断(j 方向)の 2 階差分
           if (plane) then
             ka = kap_lat(g, s, i+1, j, 0, 1)
@@ -5039,7 +5042,9 @@ subroutine build_fwd(p, g, s)
         ! 成分2: (i,j)-(i,j+1)。斜め先は (i±1,j+1) と (i±1,j)
         ok_n = fwd_cell(g, i, j+1)
         if (walls) mw = fwd_wall(g, s, i, j, 7, i, j+1)
-        if (ok_c .and. ok_n .and. mw /= 1 .and. fwd_pair(g, i, j, i, j+1)) then
+        if (mw == 1) then
+          chn%fwd(2,i,j) = max(chn%wlw(2,i,j), 1.0)
+        else if (ok_c .and. ok_n .and. mw /= 3 .and. fwd_pair(g, i, j, i, j+1)) then
           if (plane) then
             ka = kap_lat(g, s, i, j+1, 1, 0)
             kb = kap_lat(g, s, i, j, 1, 0)
@@ -5051,7 +5056,7 @@ subroutine build_fwd(p, g, s)
         if (i < g%nx) then
           ! 成分1: (i,j)-(i+1,j+1)。両端が共有する側方セル (i+1,j), (i,j+1)
           if (walls) mw = fwd_wall(g, s, i, j, 8, i+1, j+1)
-          if (ok_c .and. mw /= 1 .and. fwd_cell(g, i+1, j+1) .and. fwd_pair(g, i, j, i+1, j+1)) then
+          if (ok_c .and. mw /= 1 .and. mw /= 3 .and. fwd_cell(g, i+1, j+1) .and. fwd_pair(g, i, j, i+1, j+1)) then
             ! 3: κ は両端と側方セルの組の 2 階差分(側方セルの和 − 両端の和)
             if (plane) ka = kap_diag(g, s, i+1, j, i, j+1, i, j, i+1, j+1)
             sh = (sblk(g, s, i, j, i+1, j, i+1, j+1, ka, mw == 2) + sblk(g, s, i, j, i, j+1, i+1, j+1, ka, mw == 2) &
@@ -5061,7 +5066,7 @@ subroutine build_fwd(p, g, s)
           end if
           ! 成分3: (i,j+1)-(i+1,j)。共有する側方セル (i+1,j+1), (i,j)
           if (walls) mw = fwd_wall(g, s, i, j+1, 3, i+1, j)
-          if (ok_n .and. mw /= 1 .and. fwd_cell(g, i+1, j) .and. fwd_pair(g, i, j+1, i+1, j)) then
+          if (ok_n .and. mw /= 1 .and. mw /= 3 .and. fwd_cell(g, i+1, j) .and. fwd_pair(g, i, j+1, i+1, j)) then
             if (plane) ka = kap_diag(g, s, i+1, j+1, i, j, i, j+1, i+1, j)
             sh = (sblk(g, s, i, j+1, i+1, j+1, i+1, j, ka, mw == 2) + sblk(g, s, i, j+1, i, j, i+1, j, ka, mw == 2) &
                 + sblk(g, s, i+1, j, i+1, j+1, i, j+1, ka, mw == 2) &
@@ -5082,34 +5087,49 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 仮想壁面の辺 (i,j)-(in,jn) の、開口の動的な振り替えの扱い(f_wall_length = 1 だけが呼ぶ。§203)。k は向き 1〜8
-!   0: 壁でない辺と、逆止弁(f_bank_mode = 1)の河道の堤防。これまでどおり振り替える
-!   1: 流量が越流などの式だけで決まる壁。振り替えない(受け持つ壁の長さは、重み wlw が決めている)
-!   2: 逆止弁(f_seawall_mode = 1)の海岸堤防。陸から海へ出る流れは壁のない計算と同じなので、壁の向こうのセルを
-!      塞がりと数えずに振り替える
-!   逆止弁の壁を越える越流の流量は、重みを fwd で割って掛ける(wall_weight)ので、ここの扱いによらない
+!   0: 壁でない辺と、逆止弁(f_bank_mode = 1)の河道の堤防が開いているとき(陸の水位 ≥ 川の水位。水は壁のない計算と
+!      同じに流れる)。塞がりに応じて振り替える
+!   1: 流量が越流などの式だけで決まる壁(閉じた逆止弁を含む)。塞がりによる振り替えはしない。受け持つ壁の長さは重み wlw が
+!      決めていて、軸の辺の重みが 1 を超える所(壁の端・閉じた角)では、fwd = 重みにする。辺の流速を式の流速より大きく
+!      せずに、セルの平均の流速も、流量と同じ重みで足すため(fwd はセルの平均の流速・流量と連続式の両方に掛かる。§211)
+!   2: 逆止弁(f_seawall_mode = 1)の海岸堤防が開いているとき。0 と同じだが、壁の向こうのセルを塞がりと数えない
+!   3: 水田の区画の落水口。振り替えない(装置の流量は管・堰の流量そのもので、壁の長さによらない)
+!   壁の式の流量は、重みを fwd で割って掛ける(wall_weight)ので、ここの扱いによらない
 !----------------------------------------------------------------------
 function fwd_wall(g, s, i, j, k, in, jn) result(mode)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer, intent(in) :: i, j, k, in, jn
   integer :: mode
-  real :: zc
+  integer :: kp
+  real :: zc, wsd                 ! wsd: 水位の差(中心 − 近傍)
   mode = 0
   if (chn%have_swall) then
     if (swall_edge(g, i, j, in, jn)) then
       mode = 1
-      if (chn%f_swall_mode == e_bank_oneway) mode = 2
+      if (chn%f_swall_mode == e_bank_oneway) then
+        wsd = (s%z(i,j) + max(s%h(i,j), 0.0)) - (s%z(in,jn) + max(s%h(in,jn), 0.0))
+        if (g%ssw(i,j) > 0) wsd = -wsd
+        if (wsd >= 0.0) mode = 2
+      end if
       return
     end if
   end if
   if (chn%have_bank) then
     if (bank_edge(g, s, i, j, in, jn)) then
-      if (opt%f_bank_mode /= e_bank_oneway) mode = 1
+      mode = 1
+      if (opt%f_bank_mode == e_bank_oneway) then
+        wsd = (s%z(i,j) + max(s%h(i,j), 0.0)) - (s%z(in,jn) + max(s%h(in,jn), 0.0))
+        if (g%rw(i,j) > 0) wsd = -wsd
+        if (wsd >= 0.0) mode = 0
+      end if
       return
     end if
   end if
   if (chn%have_pwall) then
-    if (pwall_kind(g, i, j, k, in, jn, zc) > 0) mode = 1
+    kp = pwall_kind(g, i, j, k, in, jn, zc)
+    if (kp == 1) mode = 1
+    if (kp == 2) mode = 3
   end if
 end function
 

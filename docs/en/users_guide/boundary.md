@@ -468,6 +468,11 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   sides near the inflow end. In a trial of a section (three cells wide) where the front of a tsunami ran up along the edges,
   the water volume grew by 0.7 %. When you compute a laterally uniform flow on one to a few cells, use walls (type 0) on the
   sides (wall friction is not counted).
+- **Levees, seawalls and paddy ridges that reach a lateral Neumann (type 3) edge do not hold the water there**: the boundary
+  faces of the edge have none of the walls that stand on cell boundaries (virtual walls), and the flow to and from the mirror
+  cells is solved as without a wall. Water passes round to the other side even when its level is below the crest. In a trial
+  with a seawall nine cells (90 m) long and the sea 0.5 m below the crest, 22 m³ of water per metre of wall came out on the
+  land within 40 s (0 with type 0). Use a wall (type 0) for the edges that a levee or seawall reaches.
 - **Long-wave radiation (type 2) passes without reflection only small-amplitude long waves that reach the edge at normal
   incidence**: a wave arriving obliquely is partly reflected (for a plane linear long wave, 7 % of the amplitude at 30°
   from the normal, 17 % at 45° and 33 % at 60°; the formula is in §5 of the [explanation](hydraulics.md#5-edge-boundaries)).

@@ -202,11 +202,12 @@ def put_drain(p, a, c):
                 ssw=1 if w and p.kind == "sea" else 0)
 
 
-def write_channel(path):
-    """over の河道の設定: 堤防の天端と、破堤のサイト(計算の始めから、陸の地盤まで開いている)。"""
+def write_channel(path, mode=0):
+    """over の河道の設定: 堤防の天端と水理(mode。1 = 逆止弁)と、破堤のサイト(計算の始めから、陸の地盤まで開いている)。"""
     k = 0
     with open(path, "w") as fp:
-        fp.write("&list_channel\n  bank0 = %.1f\n  f_bank_datum = 2\n/\n\n&list_channel_breach\n" % CREST)
+        fp.write("&list_channel\n  bank0 = %.1f\n  f_bank_datum = 2\n%s/\n\n&list_channel_breach\n"
+                 % (CREST, "  f_bank_mode = %d\n" % mode if mode else ""))
         for p in OVER:
             if p.kind != "gap":
                 continue
@@ -247,6 +248,7 @@ def main():
         os.makedirs(d, exist_ok=True)
         dump(d, fill(panels, nx, ny, put), files)
     write_channel(os.path.join(HERE, "data_over", "channel.txt"))
+    write_channel(os.path.join(HERE, "data_over", "channel_flap.txt"), 1)
     return 0 if check_params() else 1
 
 

@@ -10,7 +10,7 @@ sdir=$(dirname "$(readlink -f "$0")")
 
 python3 "$sdir/make_wallflow.py" || exit 1
 
-configs="over_wl1 over_wl0 over_r0 over_rect hold_wl1 hold_wl0
+configs="over_wl1 over_wl0 over_r0 over_rect over_flap hold_wl1 hold_wl0
          drain_flap_wl1 drain_flap_wl0 drain_pump_wl1"
 export ENCFLOW_EXPECT_NP="$NP"
 set -o pipefail

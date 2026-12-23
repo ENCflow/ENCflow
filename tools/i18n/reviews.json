@@ -194,27 +194,27 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "855c5366b09bc37f8fafa4d1ada5a2b3a100f16859884a344a96d72d7f029ba7",
-      "target_sha256": "ebc7c17c260f4e4d483c5bb6ef87a6a026355d29d0744191f512d7ff83e6f951",
-      "reviewer": "Claude (Claude Code session; merge of main (street_washoff) with the tsunami examples of this branch: both sides' texts were compared before the merge; after it the Japanese and English pages were compared for the position of the merged passages, the number of headings, table rows and bullets, the order of the examples, and the numbers and code spans of the merged lines)",
+      "source_sha256": "d559f57f260f48096845fc55e22d96f314be191fb5aa187b17954ff19e4eff9a",
+      "target_sha256": "78aecda55692c8a2919ae365d970d6e988f5f97991ba793e829fe32365f0cf40",
+      "reviewer": "Claude (Claude Code session; velocity beside virtual walls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "70c3579a0fec45958d73983f1b4b3f103a274504f117529d305d08f418cef597",
-      "target_sha256": "0615c4d0e6405e85f559838277ab6c716bbe5508813914b3e78aadaedb60225a",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "504278e7bf58105f28ac8c67cd070f775d192be0cf6e7381d027936534905382",
+      "target_sha256": "05c41ee4977a38cadbdfe432ffaa886bbdbed3868fb01b7e144b572ae34878e8",
+      "reviewer": "Claude (Claude Code session; velocity beside virtual walls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "7bab3ad8d7f690d5afd029939296a54414d441cb105b0da840e8d9996cab845e",
-      "target_sha256": "20c37d269e50e15ce602a949c3713804e21c44436beed0b04b34f8ea51c5b666",
-      "reviewer": "Claude (Claude Code session; the passages from both branches were read side by side in both languages after the merge; numbers compared by script)",
+      "source_sha256": "a95c2d8abdf198c8cc6d9c2d7d85dc82b484b8acf7779c7f572b45c618cbc072",
+      "target_sha256": "8a6b4c395a6efa826119f984d869e577cb54d521d25a07d37f648ac7f1276c3c",
+      "reviewer": "Claude (Claude Code session; velocity beside virtual walls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -338,9 +338,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "beceb95cc35c7bcb108a9284561db5646b1ee7e2ac3591c851977424c24a6ff0",
-      "target_sha256": "7e24229f4bb1c184983d549f35d0c418ffefe9f7b795ab9b5835accd958ddd68",
-      "reviewer": "Claude (Claude Code session; merge of the virtual-wall fix (f_wall_length) with the tsunami sediment branch: read the lines changed on both sides in both languages after the merge, and compared the headings, table rows, bullets, numbers and code spans)",
+      "source_sha256": "1b121579b038ce46bab77cb3c2eea687129b49e9c1e0533af222f5c278c51615",
+      "target_sha256": "002cddbe767ea449f38b04252ecc7240b68728d5a505f2583724be2fcef3d750",
+      "reviewer": "Claude (Claude Code session; velocity beside virtual walls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5909,9 +5909,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "d09330b6c602914ab6c4a635bafa624f4b989fdbec01c72b380b0090cb796f03",
-      "target_sha256": "c0e714268800e1db2d92a48d76bfc0b12a2febe91966130ab935cce23c795cf5",
-      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
+      "source_sha256": "54129120fbdaadee8e66dae1aeda1f99531332c2d9d9d08b5e498254260019da",
+      "target_sha256": "934a3450471beea964d6252daf342864edacee06068210a267c97a995c7ba945",
+      "reviewer": "Claude (Claude Code session; velocity beside virtual walls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -10139,9 +10139,9 @@
     {
       "source": "test/wallflow/README.md",
       "target": "test/wallflow/en/README.md",
-      "source_sha256": "afbeaf8b8c13ba1903cc226476ae26f2175cf615df8081b1985c70fd68373171",
-      "target_sha256": "31add143bec80190617f44bc78701000205b3f287ecb919232f8279304c79daf",
-      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
+      "source_sha256": "b40475f232bbc0b97c50fe6d0f89564991ff4f4a2f9d876ff520ac67619dcada",
+      "target_sha256": "0046f672558d4d052fba86289c1cf1b1cfeed5e0037c5ae23e3159ef3031f3b4",
+      "reviewer": "Claude (Claude Code session; velocity beside virtual walls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
