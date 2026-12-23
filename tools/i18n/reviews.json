@@ -9068,9 +9068,9 @@
     {
       "source": "test/sedfeed/README.md",
       "target": "test/sedfeed/en/README.md",
-      "source_sha256": "6c4de30410545a8a190e32704311be81966fa99f5ad818666b95640a86ad23d8",
-      "target_sha256": "5dc8989bfb74bbb71ac5edc1fa7705e353548840775c1227a1b6e3990411e8c5",
-      "reviewer": "Claude (Claude Code session; only the numbers of the developer-notes sections changed, in the same places of both pages; compared by script)",
+      "source_sha256": "95567a9cdb87d45acd5a03a7b461378c3f8a4994398f06463ec04f213aceb6c3",
+      "target_sha256": "d4290ae592c67efb01697a2b0199a7fb0096d6f07de5dbfa37f69cf643855201",
+      "reviewer": "Claude (Claude Code session; only the number of a cited section of the developer notes changed in both files, 202 to 209; compared the changed lines)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
