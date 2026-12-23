@@ -5225,9 +5225,9 @@
     {
       "source": "examples/tsunami_deposit/README.md",
       "target": "examples/tsunami_deposit/en/README.md",
-      "source_sha256": "9c2321ad223ef0ebce0f8daa138794d028e3c17af77484cf0bbc8b5f4fcfb5c3",
-      "target_sha256": "1599bb094ffae3f5f80e9b8b8b3f8e5ac3a8b36dc56e9ed0baedbbcf0d0b4efb",
-      "reviewer": "Claude (Claude Code session; the changed passage was written in both languages in the same work and read side by side; numbers compared by script)",
+      "source_sha256": "d1e74b638ba150e375c69e3e3b22445d023ae0bb44514d5ec659828b51d7e0ed",
+      "target_sha256": "566c436f7bd6fe6a35eeeeb0b44886007ba530790ffbb604d166d5e1d34aa958",
+      "reviewer": "Claude (Claude Code session; the changed sentence was written in both languages in the same work and read side by side; numbers compared by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },

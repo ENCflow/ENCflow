@@ -301,7 +301,8 @@ plain without protection (121 m³/m).
 - **The amount of mud follows the erosion coefficient M.** With M at 1/10 the mud left on land is 17 kg/m, and with M five
   times as large it is 573 kg/m (152 kg/m in the base setting; `none_mlo`, `none_mhi`). Even then the thickest place has
   only 0.8 mm, less than the mud layer at Odaka (2 mm or more).
-- **The 10 m grid changes the sand on the plain by only 1 %.**
+- **The 10 m grid changes the sand on the plain by only 1 %.** With a time step of 0.1 s instead of 0.4 s, the sand on
+  the plain and the water that stays behind the levee also change by less than 1 % in the case with the levee (a trial).
 
 ## Using it with other conditions
 
