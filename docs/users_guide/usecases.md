@@ -533,6 +533,7 @@
 | [流木を伴う洪水・土石流](#uc-driftwood) | [流木](driftwood.md)(+[土砂・地形変化](geomorph.md)) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[test/driftwood](../../test/driftwood/README.md) |
 | [橋・堰堤の流木の詰まりと迂回氾濫](#uc-bridge-jam) | [流木](driftwood.md) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md) |
 | [スリット堰堤・暗渠の流木による閉塞](#uc-culvert-jam) | [流木](driftwood.md)+[構造物](structure.md) | [test/driftwood](../../test/driftwood/README.md) |
+| [海岸林・河畔林の木の流出](#uc-tree-loss) | [木の流出と倒伏](vegloss.md)+[土砂・地形変化](geomorph.md)(+[流木](driftwood.md)) | [tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[test/vegloss](../../test/vegloss/README.md) |
 | [高潮による貯木場からの材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
 | [津波・高潮・洪水による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)(+[流木](driftwood.md)・[潮位・海面](tide.md)) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
 | [船・車両などの漂流と衝突(個々の物体)](#uc-floating-objects) | 未対応 | — |
@@ -557,6 +558,13 @@
 - 損失は集積の実材積と開口の断面積だけの関数(独自の定式)。完全な閉塞にはならない。流木は水と同じ割合で流入口へ向かう
   とみなす。
 
+<a id="uc-tree-loss"></a>**海岸林・河畔林の木の流出(林床の侵食と倒伏)**
+- 樹木の抵抗 fn_vegdrag1 に、根の強さと深さ fn_vegloss・幹の後流の乱れ fn_vegturb・砂の計算を組む。林床が掘れて根の支えが
+  減り、流れの力で倒れ、抵抗が減って流れが集まる。立木の材積 fn_dwstock を与えると流木になる。
+- 残るか全部失われるかの境目が鋭いので、波の高さと長さ・根の強さ・林床が掘れるかどうかを変えた幅で読む。どこの木が残るかは
+  当てられない([tsunami_treeloss](../../examples/tsunami_treeloss/README.md))。
+- 木 1 本ごとの違い、漂流物や波の先端の衝撃、浮力は入らない([限界](vegloss.md#できないことと精度の限界))。
+
 <a id="uc-timberyard"></a>**高潮による貯木場からの材木の流入(伊勢湾台風型)**
 - 貯木場・市街地は通常セルと初期水位(海域マスクは沖側だけ)。材木のストックを貯木場のセルに与え、水理的流失を「高潮に
   よる係留切れ」として使う(dw_hrec を平常の水深より高く)。
@@ -576,9 +584,10 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [高潮・津波の遡上](#uc-surge-runup) | [潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/tide](../../test/tide/README.md) |
+| [高潮・津波の遡上](#uc-surge-runup) | [潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/tide](../../test/tide/README.md) |
 | [津波による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)+[潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md) |
-| [海岸林による津波の減勢](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗)+[潮位・海面](tide.md) | [tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
+| [海岸林による津波の減勢](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗)+[潮位・海面](tide.md) | [tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
+| [津波による海岸林の木の流出](#uc-tree-loss) | [木の流出と倒伏](vegloss.md)+[土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [tsunami_treeloss](../../examples/tsunami_treeloss/README.md) |
 | [高潮による貯木場の材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
 | [高潮と豪雨が重なる沿岸の浸水](#uc-compound) | [潮位・海面](tide.md)+[境界条件](boundary.md)+[降雨・気象](forcing.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md) |
 | [津波・高潮で浸水した低地の排水と塩水](#uc-salinity-recovery) | [淡塩2層](salt.md)+[構造物](structure.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md) |

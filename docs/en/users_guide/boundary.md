@@ -82,7 +82,7 @@ are added)
 |---|---|---|---|---|
 | Catchment rainfall runoff | 0 (default) | rainfall | stage_eta = -999 at the outlet cell (complete drain) | Edge boundaries do not act on catchment terrain surrounded by nodata (Figure 2) |
 | River flood inundation | 0 (the downstream edge may be 1) | segment inflow Q(t), inflow_dist=2 | prescribed level (time series) or free outflow at the downstream end | Specific discharge guide: annual maximum 1-5, design flood 5-20 m³/s/km² (catchments of 10-100 km²) |
-| Tsunami | 2 (long-wave radiation) on the seaward edges | initial level e0 + prescribed level stage_val on the seaward edge (incident waveform) | 2 | Inland edges 0 or 1 |
+| Tsunami | 2 (long-wave radiation) on the seaward edges | a hump of water placed offshore (initial level, fn_hinit), or a long wave of constant height made by a raised reference level `bc_eta_w` ([edge boundaries](#edge-boundaries-list_bound_edge)) | 2 | Inland edges 0 or 1. If prescribed water level cells give the waveform, they also reflect the wave that returns from the coast ([limits](#what-it-cannot-do-and-the-limits-of-accuracy)) |
 | Storm surge | - | the sea is fn_tide ([tide](tide.md)) | same | Edge boundaries do not act on sea-mask cells (nothing happens even when a sea cell touches the grid frame; the sea level is forced by the tide) |
 | Pluvial (urban) flooding | 0 | rainfall | drainage pumps ([structures](structure.md)); sewers via the [conduit layer](gwflow.md) | Omitting the outlet drains out of the domain |
 | Dam break, bore | 0 | initial level (fn_hinit) | downstream edge 1 | Check the initial Cn_max |
@@ -143,6 +143,14 @@ the frame as a mirror. The shapes of the water surface and the lengths of the ar
   keeps leaving, as the discharge of a river does, the level at the edge rises above the reference by q/√(gh) (q is the
   unit discharge; about 0.21 m in the setup of [test/wfdoppler](../../../test/wfdoppler/en/README.md)). For the outlet
   of a current, use type 1 or prescribed water level cells.
+- A reference level of type 2 set above the still water makes a long wave of constant height enter from outside without end.
+  The height of the incoming wave is half the difference between the reference level and the still water, because the level
+  doubled by reflection at a wall balances the reference level. The waves reflected by the coast leave through the same edge.
+  In a trial with a channel 10 m deep and 40 cells wide, a difference of 0.2 m let in a wave 0.099 m high and a difference of
+  4 m a wave 1.94 m high, and the levels at the wall became 0.199 m and 4.1 m. Where the wave is higher than the water is deep,
+  half is only a guide: in the example [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md), with 10.5 m at an
+  offshore end 3 m deep, the wave grows from 4.5 to 6.2 m within about 2 minutes. The reference level is a constant; it cannot
+  vary in time.
 - For a nested child with `nest_bc = 3`, type 2 uses the parent level
   and outward normal velocity in a Flather condition:
   `u_n = u_n,e + sqrt(g/h) (η − η_e)`. Configure this in the child's

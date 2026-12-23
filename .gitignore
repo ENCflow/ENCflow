@@ -140,6 +140,8 @@ examples/tsunami_dune/input_*/
 examples/tsunami_dune/param_*.txt
 examples/tsunami_deposit/input_*/
 examples/tsunami_deposit/param_*.txt
+examples/tsunami_treeloss/input_*/
+examples/tsunami_treeloss/param_*.txt
 examples/tsunami_mangrove/input_*/
 examples/tsunami_mangrove/param_*.txt
 examples/floodplain_forest/input_*/

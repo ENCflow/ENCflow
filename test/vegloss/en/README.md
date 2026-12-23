@@ -207,7 +207,9 @@ files of the MPI runs with them byte by byte.
 - developer.md §207 (the loss of trees and this test; in Japanese)
 - [test/vegdrag](../../vegdrag/en/README.md) (drag of trees), [test/vegturb](../../vegturb/en/README.md) (stem-wake turbulence),
   [test/driftwood](../../driftwood/en/README.md) (driftwood)
-- Example [tsunami_deposit](../../../examples/tsunami_deposit/en/README.md) (sand moved by a tsunami on a beach with a coastal forest)
+- Examples [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md) (a tsunami scours the floor of a coastal forest, and trees
+  fall and are washed away) and [tsunami_deposit](../../../examples/tsunami_deposit/en/README.md) (sand moved by a tsunami on a beach with
+  a coastal forest)
 
 ## References
 

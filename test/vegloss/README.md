@@ -187,7 +187,8 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
 - developer.md §207(木の流出と倒伏、この検定)
 - [test/vegdrag](../vegdrag/README.md)(木の抗力)・[test/vegturb](../vegturb/README.md)(幹の後流の乱れ)・
   [test/driftwood](../driftwood/README.md)(流木)
-- 例題 [tsunami_deposit](../../examples/tsunami_deposit/README.md)(海岸林のある浜での津波の土砂移動)
+- 例題 [tsunami_treeloss](../../examples/tsunami_treeloss/README.md)(津波で海岸林の林床が掘れ、木が倒れて流される過程)・
+  [tsunami_deposit](../../examples/tsunami_deposit/README.md)(海岸林のある浜での津波の土砂移動)
 
 ## 参考文献
 

@@ -316,8 +316,9 @@ R(h) = \frac{D(z_\mathrm{top})}{2h}
 - **しなる植生**: ヨシ・ヤナギの枝のしなりによる抵抗の減少(流速の冪で減る)は入りません。流速の大きい出水で
   抵抗を大きく見積もります。
 - **C_D の変化**: Re と空隙率による $`C_D`$ の変化は、与える値で表します。
-- **樹木の破壊**: `fn_vegloss` を指定しない計算では、樹木は倒れず、大きな津波・洪水で抵抗を大きく見積もります。指定したときの
-  限界は、[木の流出と倒伏の章](vegloss.md#できないことと精度の限界)にあります。
+- **樹木の破壊**: `fn_vegloss` を指定しない計算では、樹木は倒れず、大きな津波・洪水で抵抗を大きく見積もります
+  ([例題 tsunami_treeloss](../../examples/tsunami_treeloss/README.md) は、木が失われる計算と失われない計算を並べます)。
+  指定したときの限界は、[木の流出と倒伏の章](vegloss.md#できないことと精度の限界)にあります。
 - **波**: 風波・うねりの植生による減衰は扱いません([沿岸の波浪場の章](wavefield.md)の外)。
 - **衝撃と慣性**: 砕波の衝撃圧と、非定常の慣性力は浅水方程式の外です(付加質量は `fn_gv` を与えたときだけ入ります)。
 - **格子**: 樹林の範囲はセルの単位で表されます。樹林帯の幅が数セル以下のときは、縁の辺の半分の抵抗の扱いが結果を
@@ -348,7 +349,7 @@ R(h) = \frac{D(z_\mathrm{top})}{2h}
 [^hkd11]: 北海道開発局(2011): 河道の樹木を扱う指針(ヤナギ林の本数密度・胸高直径・枝下高の図 5-4)。
 [^pwri10]: 土木研究所 水災害・リスクマネジメント国際センター(2010): 土木研究所資料 第 4177 号(津波を減勢する海岸林の手引き。英文)。(田中ら 2007 の C_D-all と α β の定義、C_D-ref = 1.0)
 [^tanaka11]: Tanaka, N. (2011): InTech の書籍の章(熱帯の樹種の α β。高さ 3〜5 m の津波)。
-[^tanaka12]: Tanaka, N. (2012): 土木学会論文集 B1(水工学), 68(4), II_7–II_15. doi:10.2208/jscejhe.68.II_7.(2011 年の仙台平野の海岸林、折れた木の C_d = 0.2)
+[^tanaka12]: Tanaka, N. (2012): Effectiveness and limitations of coastal forest in large tsunami: Conditions of Japanese pine trees on coastal sand dunes in tsunami caused by Great East Japan Earthquake. *Journal of Japan Society of Civil Engineers, Ser. B1 (Hydraulic Engineering)*, 68(4), II_7–II_15. doi:10.2208/jscejhe.68.II_7(2011 年の仙台平野の海岸林、折れた木の C_d = 0.2)
 [^tseng21]: Tseng, C.-Y. and Tinoco, R. O. (2021): A two-layer turbulence-based model to predict suspended sediment concentration in flows with aquatic vegetation. *Geophysical Research Letters*, 48(3), e2020GL091255. doi:10.1029/2020GL091255.(式 (25)・(27)。式 (25) は Tanino, Y. and Nepf, H. M. (2008): *Journal of Fluid Mechanics*, 600, 339–371 から。著者の受理稿で照合)
 [^mangoku]: 国土交通省 関東地方整備局 甲府河川国道事務所: 万力林の解説のページと冊子(約 500 本・約 15 ha)。
 [^ji26]: Ji ら(2026): KICT の野外規模の複断面水路の植生実験のデータ. Zenodo, doi:10.5281/zenodo.19063367(CC BY 4.0。論文は投稿中)。

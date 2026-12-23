@@ -305,7 +305,7 @@ $`(1 + C_A/3)^{-3/2}`$ 倍になり、満管の流量は損失の和 $`1 + c_e +
 | 渓流の土石流流木(砂防計画) | 侵食連行(dw_droot 0.3〜1.0 m)+水理的流失 | 針葉樹 1e-3、広葉樹 1e-4 m³/m²(指針の実績包絡)。dw_dlog = 平均胸高直径(0.2〜0.4 m)、sg 0.5 | dw_hrec 0.3〜0.5 m、dw_vrec 1〜2 m/s、dw_wrec 1e-5 | dw_wstop 0.01、dw_vstop 0.02〜0.05(遷緩点で止める) | f_debris と同時有効化。流木流出率 0.8〜0.9 で検証 |
 | 洪水氾濫の河畔林・氾濫原 | 水理的流失のみ | 河畔林帯に fn_dwstock(1e-3〜1e-2)。dlog 0.3、sg 0.5 | dw_hrec 1.0 m、dw_vrec 1.0〜1.5 m/s、dw_wrec 1e-5〜1e-4 | dw_wstop 0.01、dw_vstop 0.02 | 根系が水に抉られる効果を侵食連行で加えるなら f_fluvial |
 | 高潮の貯木場(伊勢湾台風型) | 水理的流失を「係留切れ」として使う | 貯木場セルに 0.5 m³/m²。dlog 0.6(原木)、sg 0.5 | dw_hrec = 平常水深 + 1 m、dw_vrec 0、dw_wrec 2e-4(高潮の継続時間で全量) | dw_wstop 0.005、dw_vstop 0.02 | 例題 timberyard |
-| 津波の海岸林・貯木場 | 同上 | 海岸林 1e-3〜1e-2、貯木場 0.5〜1.0 m³/m² | dw_hrec = 平常水深 + 1〜2 m、dw_vrec 0、dw_wrec 5e-4(押し波の間に全量) | dw_wstop 0.005、dw_vstop 0.05 | 例題 tsunami_town(家屋破壊との連鎖) |
+| 津波の海岸林・貯木場 | 同上 | 海岸林 1e-3〜1e-2、貯木場 0.5〜1.0 m³/m² | dw_hrec = 平常水深 + 1〜2 m、dw_vrec 0、dw_wrec 5e-4(押し波の間に全量) | dw_wstop 0.005、dw_vstop 0.05 | 例題 tsunami_town(家屋破壊との連鎖)。木が失われて林の抵抗も減る計算は [fn_vegloss](vegloss.md)(例題 tsunami_treeloss) |
 | 到達範囲の上限側評価(ハザードマップ) | 事例の発生 | 同上 | 同上 | dw_vstop 0、dw_wfloat 0 | Wd9999 を使う。残留は dw_vstop・dw_wfloat に敏感(timberyard README) |
 | 施設の捕捉効果(2ケース比較) | 事例の発生 | 同上 | 同上 | 同上 | ダム・遊砂地・カルバートあり/なしで Wd9999 の差分 |
 | 橋・透過型堰堤の閉塞と堰上げ | 事例の発生 | 同上 | 同上 | dw_vstop 0(集積の上流の淀みで止めない)か、事例の値 | `fn_dwtrap` に捕捉率(与件)。`f_dwjam` 0 と 1、流木なしの 3 ケース比較。Wj と上流の水位を見る |

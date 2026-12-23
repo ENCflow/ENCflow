@@ -22,7 +22,7 @@ Without `fn_vegloss` trees never fall and their drag does not change during the 
 - [Output and checks](#output-and-checks)
 - [Reading the results](#reading-the-results)
 - [Combinations and constraints](#combinations-and-constraints)
-- [Verification](#verification)
+- [Tests and examples](#tests-and-examples)
 - [What it cannot do and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
 ## What is computed
@@ -130,16 +130,23 @@ are in the water fall at a smaller $`q`$.
   of 2011, trees where the groundwater was less than about 1 m deep were uprooted and carried away regardless of their size
   (Watanabe et al.[^watanabe14]). Give shallow-rooted places a smaller $`M_c`$ than the formula of the diameter and a smaller
   $`D_{root}`$.
+- **The difference in diameter also shows in the damage by one tsunami.** In a national forest on the coast of Soma City
+  (tsunami height estimated at 10–12 m), on the higher ground where the trees were not washed away, nearly all trees of
+  40 cm or more in diameter were unharmed, about 40 % of those of 20–40 cm were uprooted or otherwise damaged, and all of
+  those under 20 cm were (Yumoto and Mori[^yumoto11]).
 - Compute with both the mean and the lower bound, and read the results as a range.
 
 **Root depth $`D_{root}`$.** The thickness of the rooted soil that holds the tree; when the bed is scoured this far the tree is
 taken to be washed out. It depends on the groundwater level, on hard layers and on the species, so use a survey of the depth
-of the root plates if there is one. Otherwise vary it between 0.3 and 1 m and look at the range of the results (the range is an
-assumption of this guide; the default of the root depth `dw_droot` in the driftwood chapter is 0.5 m).
+of the root plates if there is one. In the survey in Soma City mentioned above, the vertical roots were 40–80 cm deep where
+trees had been uprooted or broken[^yumoto11]. Without a survey, vary it between 0.3 and 1 m and look at the range of the results
+(the range is an assumption of this guide; the default of the root depth `dw_droot` in the driftwood chapter is 0.5 m).
 
 **Remaining drag $`r_b`$.** The default of 0.2 is from Tanaka[^tanaka12], who found for the coastal forests of the Sendai
-Plain in 2011 that lowering the drag coefficient of broken trees from 1.0 to 0.2 agrees with the inundation marks. Many of the
-broken trees stayed inside the forest. Use a value close to 0 where trees are carried away with their roots.
+Plain in 2011 that lowering the drag coefficient of broken trees from 1.0 to 0.2 agrees with the inundation marks. In the same
+survey most of the broken trees stayed inside the forest, and the large pieces of driftwood came from scoured ground behind the
+sea wall and on the down-slopes of the dunes. Use a value close to 0 where the ground is scoured and trees are carried away with
+their roots.
 
 ## Output and checks
 
@@ -167,10 +174,20 @@ broken trees stayed inside the forest. Use a value close to 0 where trees are ca
   the flow there speeds up and the moment in the neighbouring cells grows. In a forest with one root strength the line
   between standing and falling is therefore sharp, and a small change of the root strength or of the discharge can change the
   result a lot. Where `Vm9999` is between 0.7 and 1 over a wide area, repeat the computation over the range of the root strength
-  and read the results together.
+  and read the results together. Close to that line the share of the trees that remain also changes with the grid size, and which
+  trees stay cannot be predicted (on the protected floor of the
+  [tsunami_treeloss example](../../../examples/tsunami_treeloss/en/README.md) 56, 32 and 26 % remain on grids of 10, 5 and
+  2.5 m).
 - **Whether the floor is scoured decides how trees fall in a weak flow.** A tree scoured by half of its root depth falls at half
   the moment. With the drag of the trees but without the turbulence of the stem wakes (`fn_vegturb`) the floor of the
   forest is hardly scoured, and too few trees are lost.
+- **If the floor is scoured, the duration of the strong flow also decides the result.** The scour grows with time, so a low
+  wave that lasts long enough also topples the trees. On the floor of bare sand of the same example half of the
+  trees were lost after 10 minutes with an incoming wave of 5.9 m, and after 17 minutes with one of 5.1 m. Vary the duration
+  as well as the height of the wave.
+- **While the trees are falling, the flow is stronger downstream of the gaps**, because it gathers there. In the same example
+  the flow behind the forest was locally faster for some minutes than without a forest. Look at the map, not at the mean, for
+  the largest values behind the forest.
 - **With both the root strength and the root depth given, the recorded cause is almost always overturning.** As the scour
   approaches the root depth the remaining root strength approaches 0, so the trees fall even in a weak flow before the bed is
   scoured down to the root depth. To see how much the scour matters, look at the difference from a run without `vl_droot` (a root
@@ -195,11 +212,15 @@ broken trees stayed inside the forest. Use a value close to 0 where trees are ca
 - Cells of the **sea mask** are not examined.
 - The results are identical to the last bit for any number of MPI ranks and threads.
 
-## Verification
+## Tests and examples
 
 - [test/vegloss](../../../test/vegloss/en/README.md): compares where and when trees are lost with the formulas of the root depth,
   the root strength and the moment. It also examines the drag, the stem-wake turbulence and the handing over of the wood
   after the loss, the subsidence of the ground and the restart.
+- [examples/tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md): an idealized two-dimensional computation of a
+  tsunami that scours the floor of a coastal forest, topples its trees and carries them away. It varies the wave height, the
+  state of the forest floor, the strength and depth of the roots, the remaining drag and the grid to show the range of the
+  results.
 
 ## What it cannot do and the limits of accuracy
 
@@ -226,4 +247,5 @@ broken trees stayed inside the forest. Use a value close to 0 where trees are ca
 [^caponi18]: Caponi, F. and Siviglia, A. (2018): Numerical modeling of plant root controls on gravel bed river morphodynamics. *Geophysical Research Letters*, 45(17), 9013–9023. doi:10.1029/2018GL078696
 [^shokusei12]: River Environment Research Institute (2012): 河川植生管理論 (river vegetation management). Report No. 31. (In Japanese.) (Values of $`\alpha`$ from pull-down tests; the tests of the former Ministry of Construction are cited from this report.)
 [^watanabe14]: Watanabe, K., Ebina, H., Furukawa, K., Horigome, H., Otsuki, K., Ueno, M., Miyashita, T. and Sakamoto, T. (2014): Relationship of coastal forest damage in the Sendai Plain caused by the 2011 off the pacific coast of Tohoku Earthquake Tsunami between depth of groundwater and tree size. *Journal of the Japanese Society of Coastal Forest*, 13(1), 7–14 (in Japanese). doi:10.60398/kaiganrin.13.1_7 (survey of the coastal forests of the Sendai Plain after the tsunami of 2011)
-[^tanaka12]: Tanaka, N. (2012): Journal of JSCE, Ser. B1 (Hydraulic Engineering), 68(4), II_7–II_15 (in Japanese). doi:10.2208/jscejhe.68.II_7 (coastal forests of the Sendai Plain in 2011, drag coefficient of 0.2 for broken trees)
+[^yumoto11]: Yumoto and Mori (Iwaki District Forest Office, Kanto Regional Forest Office): Report on the damage of coastal disaster-prevention forests by the Great East Japan Earthquake (abstract of a presentation, in Japanese; survey of the Osu national forest in Soma City in 2011). https://www.rinya.maff.go.jp/kanto/koho/event/pdf/kadai6.pdf
+[^tanaka12]: Tanaka, N. (2012): Effectiveness and limitations of coastal forest in large tsunami: Conditions of Japanese pine trees on coastal sand dunes in tsunami caused by Great East Japan Earthquake. *Journal of Japan Society of Civil Engineers, Ser. B1 (Hydraulic Engineering)*, 68(4), II_7–II_15. doi:10.2208/jscejhe.68.II_7 (coastal forests of the Sendai Plain in 2011, drag coefficient of 0.2 for broken trees)
