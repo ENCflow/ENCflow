@@ -233,10 +233,11 @@ arrival times.
 | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) | A watery debris flow runs down a dry slope into a lake and raises waves (pattern B, 2 minutes) | 5 m | Highest and lowest water levels at 6 places on the slope and in the lake | Differences of 5 mm or less |
 | [chichibu_flood](../../../examples/chichibu_flood/en/README.md) | Flood in a mountain basin (6 hours) | 200 m and 100 m | Discharge at 4 transects | Peaks differ by 0.02 % or less; up to 1.2 % in the recession |
 | [breach_forest](../../../examples/breach_forest/en/README.md) (laboratory) | Flume experiment on a breach flood and a flood-defence forest (1.75 s) | 1 cm | Front position, flooded area | 2.27 → 2.69 m (experiment 2.88 m), 3.44 → 4.03 m² (experiment 4.60 m²) |
+| [dambreak_bend](../../../examples/dambreak_bend/en/README.md) (laboratory) | Experiment of a dam-break flow in a channel with a right-angle bend (16 s) | 2.06 cm | Arrival times of the front at 6 points on the axis of the channel (1.85 to 6.49 m from the gate) | lag behind the experiment of 0.23 to 0.31 s → within 0.11 s (arrivals in the experiment at 0.68 to 3.59 s) |
 
 In the field-scale examples, the speed of the tip is set by friction and the resistance of buildings, so the results
-are the same whatever `f_front_velocity` is. In the laboratory flume of the last row, the lag of the front becomes a
-difference in the results as it is.
+are the same whatever `f_front_velocity` is. In the laboratory flumes of the last two rows, the lag of the front
+becomes a difference in the results as it is.
 
 ### Settings that reduce the lag
 
@@ -284,6 +285,8 @@ that sets the flow at a front edge from the theory, and the results of `f_front_
 - [The cap on the edge depth toward higher ground](dry_head_cap.md) (why `f_dry_head_cap = 2` cannot be combined)
 - [test/dryfront](../../../test/dryfront/en/README.md) (verification with a dam break on a dry bed)
 - [examples/breach_forest](../../../examples/breach_forest/en/README.md) (a laboratory-scale flood example)
+- [examples/dambreak_bend](../../../examples/dambreak_bend/en/README.md) (an example of a dam-break flow in a laboratory
+  channel)
 - docs/developer.md §191.5 and §194 (how the front lag arises, the design of `f_front_velocity`, the estimates on this
   page)
 
