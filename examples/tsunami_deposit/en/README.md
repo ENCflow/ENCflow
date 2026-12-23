@@ -332,9 +332,10 @@ plain without protection (121 m³/m).
   computation that lets the bedload pass the face of the levee, the sand on the plain differs by 0.02 % or less.
 - **The velocity is too small in the two cells next to the levee.** On a grid one row wide the discharge over the levee agrees
   with the formula, but the velocity in the cells on both sides of the levee is 0.5 to 0.6 of that on a grid without diagonal
-  edges (`p_diagratio = 0`; trial in a flat channel). The landward toe of the levee is therefore hardly eroded (1 cm with the
-  base setting, 35 cm with `_def`). With `f_wall_length = 0`, which on this grid leaves the discharge over the levee unchanged,
-  the velocity is right and the erosion of the toe becomes 11 cm and 65 cm. The sand on the plain differs by 2 % or less.
+  edges (`p_diagratio = 0`; trial in a flat channel). The erosion at the landward toe of the levee is therefore too shallow
+  (1 cm with the base setting, 35 cm with `_def`). With `f_wall_length = 0` of `&list_enc`, which on this grid leaves the
+  discharge over the levee unchanged, the velocity is right and the erosion of the toe becomes 11 cm and 65 cm. The sand on
+  the plain differs by 2 % or less.
 - **The ratio for the forest depends on whether its floor is eroded.** The formula for the turbulence in the wakes of the trunks
   was made from flume experiments with arrays of cylinders (Tanino and Nepf 2008; converted into a shear by Tseng and Tinoco
   2021). In this forest it makes the shear on the sand, with the base setting, 4 to 6 times as large at depths of 1 to 5 m. It

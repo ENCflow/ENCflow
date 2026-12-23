@@ -194,6 +194,10 @@ with these theoretical values within 0.5 %.
   20, 26 and 35 % for aspect ratios of 1.5, 2 and 3 (the value of the formula for walls along a grid axis; trials). With
   `p_diagratio = 0` (4 neighbours) the diagonal edges have no width, so the length of the staircase remains (1.41 times at
   45°).
+- **Velocity in the cells at the end of a wall**: where a wall ends at the edge of the domain, the velocity is too small in
+  the cells of the end row that touch the wall. In trials with a straight wall it is 0.8 times the right value in the end
+  rows, and 0.5 to 0.6 times on a grid one row wide. The overflow agrees with the formula, so only computations that use the
+  velocity, such as sediment, are affected.
 - **`f_wall_length = 0`**: every edge uses its full passage width, and the edges that cross a river are not closed. One
   cell of a wall along a grid axis then counts as 3 × 0.414Δ = 1.243Δ, and the overflow is, per unit length of the wall,
   1.17 to 1.31 times the value of the formula (0.88 to 1.24 times for a river one cell wide joined only at corners). Use

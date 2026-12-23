@@ -212,9 +212,9 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "7ce00f12fdc80de9d68ac69cc99072540b55cc2e8c2a5c680439ce896d3ddd6f",
-      "target_sha256": "ba38d85f18b38725c66fe447bd1334c7233a8f0547a1ce75c0465d7c4b21cd89",
-      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
+      "source_sha256": "a57f511296a20ec88ee3777c79a79b6035c2ed0fb5264b097cf7f6dda5867d1c",
+      "target_sha256": "41b6e78dccd0edcdd88e46cd768379f3b7e43d82825b0d734f1db7dc501bb71a",
+      "reviewer": "Claude (Claude Code session; the changed passage was written in both languages in the same work and read side by side; numbers compared by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5225,9 +5225,9 @@
     {
       "source": "examples/tsunami_deposit/README.md",
       "target": "examples/tsunami_deposit/en/README.md",
-      "source_sha256": "2f377202f29dc46d423f6f1488f0aa72e43af245aea172e79250b8ed79c47ebf",
-      "target_sha256": "3b05577b8389853290c0aa53294755245126caf26cb14b1af61155ae64a22b52",
-      "reviewer": "Claude (Claude Code session; read the changed lines in both languages against the recomputed results of the levee cases, and compared the numbers)",
+      "source_sha256": "9c2321ad223ef0ebce0f8daa138794d028e3c17af77484cf0bbc8b5f4fcfb5c3",
+      "target_sha256": "1599bb094ffae3f5f80e9b8b8b3f8e5ac3a8b36dc56e9ed0baedbbcf0d0b4efb",
+      "reviewer": "Claude (Claude Code session; the changed passage was written in both languages in the same work and read side by side; numbers compared by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
