@@ -254,7 +254,11 @@ needs no extra correction. The rule is ENCflow's own (developer.md §18,
 | Static opening correction | openings blocked by levees (virtual walls) | whether there is a wall (once, at initialization) | `f_bank_opening` (&list_channel; default 1) |
 | Dynamic reassignment | openings blocked by terrain and water level (high dry banks, outside the domain, invalid cells) and openings blocked by seawalls (virtual walls) | blockage ratio $`s`$ (0 to 1) from the depth and ground at every step; 1 behind a seawall | `f_opening_dynamic` (&list_enc; default 3) |
 | Subgrid channel width | channels narrower than a cell | conveyance cap and storage area fraction from the width $`W`$ | `fn_width` (&list_channel). On edges that involve a width cell, the dynamic reassignment is limited to channel-to-channel edges (to avoid a double correction). A channel cell of extremely small width (below 5 % of the width it is compared with) counts as outside the domain in the reassignment and the conveyance ratio (§4.3) |
-| Diagonal linkage of breaches | the diagonal openings at both ends of a breach | follows the lowering of the crest at the breach sites | `f_br_diag` (&list_channel_breach; default 1) |
+| Diagonal linkage of breaches | the diagonal openings of a breach (at both ends, the half on the side of the site) | follows the lowering of the crest at the breach sites | `f_br_diag` (&list_channel_breach; default 1) |
+
+The discharge over walls (levees, seawalls, ridges of paddy plots) is set by the overflow formula and is not subject to
+the reassignment. Its width is not the passage width either, but the length of the wall carried by the edge
+(`f_wall_length`; [channel models page](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges)).
 
 Blockage by terrain is not put into a static table because, when the
 landside floods, the diagonal flow comes back and would be counted twice
@@ -464,7 +468,7 @@ The following computations support this view.
    in the same configurations.
 5. **Levees, breaches and channel widths given finer than the grid.** With
    the diagonal linkage of breaches (`f_br_diag = 1`), the discharge through
-   breaches 3 to 5 cells wide is 1.0 to 1.3 times that of a computation
+   breaches 1 to 5 cells wide is 0.93 to 0.97 times that of a computation
    with the levee resolved in the DEM (0.4 times without the linkage;
    [channel models page](channel_models.md) §4). The subgrid channel width reduces to the resolved channel when the
    width equals the cell width (peak difference within 0.05 % on the 50 m
@@ -602,7 +606,7 @@ conveyance.
 | Reproducing runs calibrated with an earlier version | the defaults of that version ("Settings that reproduce earlier results" in the table of §11) | return the defaults of the advection term and `f_dry_head_cap` together |
 | A flow (snow avalanche, debris avalanche and the like) advancing in a V-shaped gully resolved with a flow 8 cells wide or more, when the dependence of the head shape on the direction of the valley is to be reduced | `f_opening_dynamic = 0` | "thin flows advancing in a V-shaped valley resolved by the grid" in §7. Keep the default in valleys with a flat floor and in valleys where the flow is a few cells wide or less ("do not use 0 in a valley with a flat floor and steep walls" in §7) |
 | Comparison with a 4-neighbour grid | `p_diagratio = 0` | closes the diagonal exchange (example chichibu_flood) |
-| Breaches 3 cells wide or more | the default (`f_br_diag = 1`) | 1.0 to 1.3 times the discharge of a resolved levee ([channel models page](channel_models.md) §4) |
+| Breaches of virtual walls | the default (`f_br_diag = 1`) | 0.93 to 0.97 times the discharge of a resolved levee (breaches 1 to 5 cells wide; [channel models page](channel_models.md) §4) |
 | Channels narrower than a cell | `fn_width` (the wall-free width mode if there is no levee) + the default reassignment | the double correction between width cells and slopes is avoided automatically |
 
 ### 8.2 Estimating whether it matters in your case
@@ -633,7 +637,8 @@ The master tables of defaults and their basis are on the linked pages.
 | f_opening_dynamic | 3 | dynamic reassignment of openings blocked by terrain and water level (0: off, 1: channel-mask edges, 2: all edges, measured from the cell itself, 3: all edges, measured from the local plane) | [shallow water](swflow.md), [advection](advection.md) §5 |
 | p_diagratio | 2/(2+√2) | split ratio $`p_d`$ of a side to the diagonals (0 gives a 4-neighbour grid) | [ENC grid and time integration](encgrid.md) §2 |
 | f_bank_opening | 1 | static reassignment of openings blocked by levee walls | [channel models page](channel_models.md) §1 |
-| f_br_diag | 1 | linkage of the diagonal openings at both ends of a breach | [channel models page](channel_models.md) §4 |
+| f_br_diag | 1 | linkage of the diagonal openings of a breach | [channel models page](channel_models.md) §4 |
+| f_wall_length | 1 | width that multiplies the discharge over a wall (1: the length of the wall carried by the edge, 0: the passage width) | [channel models page](channel_models.md) §1 |
 | fn_width | -- | subgrid channel width (conveyance cap and storage area fraction) | [channel models page](channel_models.md) §2 |
 | f_dry_head_cap | 4 | caps the depth on edges towards high ground by the energy head (treats a bank above the water level like a wall). 1 caps toward a dry bank only; 2 applies the same cap to a thinly wet bank as well, as long as its bed is above the water level of the sender; 3 caps climbing edges, whether the receiver is dry or wet, counting also the velocity head of the entering flow; 4 limits the speed of that entering flow from above by the mean velocity of the sending cell (1 to 3 are earlier defaults) | [cap on the edge depth](dry_head_cap.md) |
 | fluv_diagratio | 2/(2+√2) | diagonal split of bedload (keep it equal to `p_diagratio`) | [sediment and geomorphology](geomorph.md) |
@@ -652,7 +657,7 @@ The master tables of defaults and their basis are on the linked pages.
 | [test/wfcurrent](../../../test/wfcurrent/en/README.md) | longshore current on a beach of uniform slope | the first-order friction bias of 3 (the beach configurations specify 2) |
 | [test/vchannel](../../../test/vchannel/en/README.md) | cross-channel distribution of the flow in a uniform V-channel (flow 8 cells wide) against the exact solution (flow directions 0°, 22.5° and 45°; water and the Voellmy law) | the acceleration without friction is within 1 % of g S. The discharge is 0.90 to 0.98 times the exact solution for the Voellmy law with 3, 0.89 to 0.93 times with 0, and 0.84 to 0.86 times for water |
 | v-shaped in [examples/benchmark](../../../examples/benchmark/) | theoretical rainfall-runoff of a V-shaped catchment | the error of 3 stays about the same on every grid; that of 2 grows with refinement |
-| [examples/levee_breach](../../../examples/levee_breach/en/README.md) | diagonal linkage of breaches | breaches 3 to 5 cells wide carry 1.0 to 1.3 times the discharge of a resolved levee (it varies with the time step) |
+| [examples/levee_breach](../../../examples/levee_breach/en/README.md) | diagonal linkage of breaches | breaches 1 to 5 cells wide carry 0.93 to 0.97 times the discharge of a resolved levee |
 | [examples/chichibu_flood](../../../examples/chichibu_flood/en/README.md) | ENC and 4-neighbour grids, 200, 100 and 50 m | the 4-neighbour channel network stays cut even on a four times finer grid |
 
 <a id="changes"></a>

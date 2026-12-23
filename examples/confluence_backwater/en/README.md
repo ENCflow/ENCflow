@@ -300,13 +300,13 @@ contraction, expansion or junction losses.
 | Case | Grid, method | Highest main-river stage at the confluence (m) | Max. water on the landside (million m³) | Flooded area (km²) |
 |---|---|---:|---:|---:|
 | main | Δx = 20 m | 24.14 | 2.49 | 3.08 |
-| | Simple | 24.07 (−0.06) | 0.82 (0.33 times) | 1.57 |
-| | Covered fraction as is | 23.96 (−0.17) | 0.30 (0.12 times) | 0.83 |
-| | Corrected | 24.20 (+0.06) | 1.90 (0.76 times) | 2.66 |
+| | Simple | 24.09 (−0.05) | 0.74 (0.30 times) | 1.57 |
+| | Covered fraction as is | 23.97 (−0.17) | 0.27 (0.11 times) | 0.83 |
+| | Corrected | 24.22 (+0.08) | 1.75 (0.70 times) | 2.66 |
 | same | Δx = 20 m | 24.24 | 4.00 | 3.93 |
-| | Simple | 24.23 (−0.01) | 2.02 (0.51 times) | 2.72 |
-| | Covered fraction as is | 24.15 (−0.10) | 1.25 (0.31 times) | 2.20 |
-| | Corrected | 24.33 (+0.08) | 3.35 (0.84 times) | 3.57 |
+| | Simple | 24.26 (+0.01) | 1.86 (0.47 times) | 2.72 |
+| | Covered fraction as is | 24.16 (−0.08) | 1.15 (0.29 times) | 1.97 |
+| | Corrected | 24.36 (+0.11) | 3.13 (0.78 times) | 3.51 |
 
 The main-river stage at the confluence is that on the north bank (P1). Brackets: difference from and ratio to
 Δx = 20 m.
@@ -315,19 +315,25 @@ The main-river stage at the confluence is that on the north bank (P1). Brackets:
   tributary levees is only 0.4–0.5 m in the main part, and the overflow is roughly proportional to the 1.5 power of the
   overflow depth. A stage difference of 0.1 m at the confluence changes the overflow by 30–40 %.
   - With the covered fraction as is, the stage at the confluence is 0.2–0.4 m low while the flood rises (panel (e)),
-    and the water on the landside is 0.12–0.31 times as much.
-- **The peak stage alone cannot judge a method**: the peak stage of the simple method is only 0.01–0.06 m low, but
-  while the flood rises it is 0.1–0.2 m low, the overtopping starts later, and the water on the landside is 0.33–0.51
-  times as much.
-- **Even with the corrected mask, the water on the landside is 0.76–0.84 times as much**: before the overtopping, the
-  stage at the confluence agrees within 0.05 m. Once the overtopping begins, the coarse grid comes out 0.03–0.09 m
+    and the water on the landside is 0.11–0.29 times as much.
+- **The peak stage alone cannot judge a method**: the peak stage of the simple method agrees with the fine grid within
+  0.05 m, but while the flood rises it is 0.1–0.2 m low, the overtopping starts later, and the water on the landside is
+  0.30–0.47 times as much.
+- **Even with the corrected mask, the water on the landside is 0.70–0.78 times as much**: before the overtopping, the
+  stage at the confluence agrees within 0.05 m. Once the overtopping begins, the coarse grid comes out 0.03–0.12 m
   higher, yet the water on the landside is less.
-  - The coarse grid represents the overtopping by the weir formula of the virtual walls, the fine grid by shallow-water
-    flow over the levee cells. On the coarse grid the main river and the tributary border the landside directly across
-    the walls, and the advection term does not count the cells behind the walls in the momentum exchange even when
-    they are wet ([advection schemes](../../../docs/en/users_guide/advection.md) §4.4 of the user's guide). On the fine
-    grid the main river borders dry levee cells. These differences are thought to matter, but the breakdown has not
-    been separated.
+  - **50–60 % of the gap is excess overflow on the fine grid.** The coarse grid represents the overtopping by the weir
+    formula of the virtual walls, the fine grid by shallow-water flow over the levee cells. The crest of the tributary
+    levees is one cell wide on the fine grid, and in the default computation the discharge over such a crest is larger
+    than critical flow ([Overflow and free overfall](../../../docs/en/users_guide/overflow.md) §3.2). When the fine grid
+    is computed with the setting that caps the discharge over the crest at critical flow (`f_overfall = 1` of
+    `&list_enc`), the maximum water on the landside falls to 2.02 and 3.53 million m³ (main, same). The corrected mask
+    then gives 0.87 and 0.89 times that water, and its stage differs by −0.01 to +0.03 m while the levees are overtopped.
+  - The breakdown of the rest has not been separated. Free overflow by the weir formula is 0.91 times critical flow, less
+    than the capped fine grid (1.0 times). Also, on the coarse grid the main river and the tributary border the landside
+    directly across the walls, and the advection term does not count the cells behind the walls in the momentum exchange
+    even when they are wet ([advection schemes](../../../docs/en/users_guide/advection.md) §4.4 of the user's guide). On
+    the fine grid the main river borders dry levee cells.
 
 **Points to watch when making a channel mask**
 
@@ -348,7 +354,7 @@ The main-river stage at the confluence is that on the north bank (P1). Brackets:
 **Limits of what can be reproduced**
 
 - No method reproduces the fine-grid result as it is. Even the corrected mask, the best in this example, differs by
-  0.05–0.1 m in the stage at the confluence and by about 20 % in the water on the landside. Since the amount of
+  0.05–0.12 m in the stage at the confluence and by 20–30 % in the water on the landside. Since the amount of
   backwater flooding changes greatly with small differences of the stage at the confluence, read coarse-grid results as
   whether flooding occurs and as a guide to its amount; when the amount matters, check it with a fine grid or with
   observations.
@@ -472,8 +478,14 @@ the mouth. The downstream uniform-flow velocity is 2.59 m/s.
   represent, such as the size of the separation zone and secondary currents, is not included.
 - **On a coarse grid the way the channel mask is made governs the result**: as in supplement 1, giving the covered
   fraction as the width as it is turns the narrows along a grid axis into 2 cells of 60 m, and the stage at the
-  confluence comes out 0.5 m low. Even when corrected, the stage at the confluence is 0.03–0.09 m higher while the levees
-  are overtopped, and the water on the landside is 0.76–0.84 times as much (the breakdown has not been separated).
+  confluence comes out 0.5 m low. Even when corrected, the stage at the confluence is 0.03–0.12 m higher while the levees
+  are overtopped, and the water on the landside is 0.70–0.78 times as much (50–60 % of the gap is the excess of the next
+  item).
+- **The overtopping on the fine grid comes out large**: the crest of the tributary levees is one cell wide, so the default
+  computation lets too much water over it ([Overflow and free overfall](../../../docs/en/users_guide/overflow.md) §3.2).
+  When the discharge over the crest is capped at critical flow (`f_overfall = 1` of `&list_enc`), the maximum water on the
+  landside falls from 2.49 to 2.02 million m³ in main and from 4.00 to 3.53 million m³ in same, and the highest main-river
+  stage at the confluence rises by 0.07 and 0.09 m.
 - **The downstream stage is the normal depth of the sum of the inflows**: the drop of the stage when flooding reduces
   the main-river discharge, and the delay by storage in the channels, are not counted.
 - **Sediment does not move**: bed changes by deposition and scour at the confluence are not computed.

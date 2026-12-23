@@ -226,7 +226,9 @@ The upper four rows are levees and structures; the lower three are places other 
   only on edges where the crest is higher than the ground on both sides, and Honma's formula gives the discharge with
   $`h_1`$ and $`h_2`$, the differences between the water levels of the two cells and the crest. Velocities are not used.
   An edge whose crest is at or below the ground of one side gets no wall and is solved with the shallow water equations
-  as a step of the ground (details are in [Channels explained](channel_models.md#1-levees-virtual-walls) §1).
+  as a step of the ground (details are in [Channels explained](channel_models.md#1-levees-virtual-walls) §1). The value of
+  the formula is multiplied by the length of the wall carried by the edge, not by the passage width of the edge
+  ([same section](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges)).
 - **Steps of the terrain.** Levees, weirs, cliffs and cut slopes made of terrain cells are all solved with the shallow
   water equations, whatever their height.
 
@@ -448,20 +450,11 @@ When a levee or weir made of terrain is the key point of a computation, obtain t
   `f_overfall = 1`. In trials it was 1.3 to 1.4 times when the drop is 0.75 times the total head, and 1.1 to 2.2 times when
   it is 0.35 to 0.6 times (the default gives 1.3 to 2.9 times). Where a low embankment is deeply covered by water, make the
   crest two cells or more.
-- **Overflow length of virtual walls.** The discharges of the edges in eight directions are simply added up, so the
-  overflow per unit length of the wall becomes 1.17 to 1.31 times the value of the formula (trials; it varies with the
-  direction of the wall). Relative to critical flow this is 1.06 to 1.19 times. For seawalls whose sea is computed too, as
-  in tsunami runs (`fn_seaside`), the reassignment of passage widths (`f_opening_dynamic`; default 3) also acts on the edges
-  that cross the wall, and the overflow becomes 1.8 to 2.2 times (1.2 to 1.3 times with `f_opening_dynamic = 0`).
-- **Deeply submerged seawalls.** Over a seawall whose crest lies several metres below the water surface, the difference
-  between the water levels on the two sides reverses at every time step. The levees of channels and the ridges of paddy
-  plots have a limit on the discharge that prevents this; the seawall does not (see "What cannot be done" in
-  [geographic information](geoinfo.md#seawall)).
-- **Levees of oblique channels one cell wide.** Where the channel cells touch only at corners, the overflow decreases as the
-  channel turns away from the grid axes, to 0.88 times the value of the formula at 45°. The land cells on the two sides of
-  such a channel touch at corners as well, so water behind the levee crosses the channel to the other side, whatever the
-  height of the levee. It does not if the channel cells are arranged like stairs, always sharing a side
-  ([Eight and four neighbours](connectivity.md#5-the-flip-side-of-the-8-neighbourhood-and-its-limits) §5).
+- **Overflow length of virtual walls.** The overflow per unit length of the wall is the value of the formula for walls
+  along a grid axis and at 45°. In between it is larger, because a wall drawn as a staircase is counted longer than it is
+  (at most 8 % on square cells, at 22.5°). Relative to critical flow it is 0.91 to 0.98 times. On rectangular cells the
+  difference is larger, up to 20 % for an aspect ratio of 1.5
+  ([Channels explained](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges) §1).
 - **Winding steep valleys, and high ground jutting into a valley.** The cap for one-cell crests of `f_overfall = 1` does not
   act on the side walls of straight valleys, but in winding valleys it still acts on some of the edges that climb the side
   walls. In trials with valleys whose floor is one cell wide and winds with an amplitude of 60 m and a wavelength of 400 m
@@ -531,6 +524,8 @@ to [local scour around bridge piers and structures](usecases.md#uc-local-scour) 
 - **[test/slopefric](../../../test/slopefric/en/README.md)** — uniform-flow depth of thin flows on steep slopes.
 - **[test/wallpond](../../../test/wallpond/en/README.md)**, **[test/bankhalo](../../../test/bankhalo/en/README.md)** — ponds
   beyond virtual walls, and deeply submerged levees.
+- **[test/wallflow](../../../test/wallflow/en/README.md)** — the overflow of virtual walls (levees, seawalls, paddy ridges)
+  and the discharge of breaches equal the value of the formula per unit length of the wall, whatever its direction.
 - **[test/culvert](../../../test/culvert/en/README.md)**, **[test/floors](../../../test/floors/en/README.md)** — the weir
   formula of culverts and stairs.
 - **[examples/levee_breach](../../../examples/levee_breach/en/README.md)** — overtopping and breaching of a levee made of
@@ -550,7 +545,7 @@ to [local scour around bridge piers and structures](usecases.md#uc-local-scour) 
   ground higher than its energy head
 - [Eight and four neighbours](connectivity.md) — how to join crest and wall cells
 - [Shallow water flow computation](swflow.md) — list and defaults of the parameters of `&list_enc`
-- docs/developer.md §201 (record of the design, trials and verification)
+- docs/developer.md §201 and §202 (record of the design, trials and verification)
 
 ## References
 

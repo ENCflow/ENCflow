@@ -2640,8 +2640,8 @@ z
      <use xlink:href="#IPAGothic-11a" transform="translate(3750 0)"/>
      <use xlink:href="#IPAGothic-117" transform="translate(3800 0)"/>
     </g>
-    <!-- diagonal edges touching the site (dotted) drop to the same effective crest -->
-    <g style="fill: #282c30" transform="translate(16.8 488.122312) scale(0.084 -0.084)">
+    <!-- diagonal edges touching the site (dotted) drop too, over the half on its side -->
+    <g style="fill: #282c30" transform="translate(16.8 488.027812) scale(0.084 -0.084)">
      <use xlink:href="#IPAGothic-109"/>
      <use xlink:href="#IPAGothic-10e" transform="translate(50 0)"/>
      <use xlink:href="#IPAGothic-106" transform="translate(100 0)"/>
@@ -2691,31 +2691,34 @@ z
      <use xlink:href="#IPAGothic-c6" transform="translate(2300 0)"/>
      <use xlink:href="#IPAGothic-119" transform="translate(2350 0)"/>
      <use xlink:href="#IPAGothic-114" transform="translate(2400 0)"/>
-     <use xlink:href="#IPAGothic-c6" transform="translate(2450 0)"/>
-     <use xlink:href="#IPAGothic-119" transform="translate(2500 0)"/>
-     <use xlink:href="#IPAGothic-10d" transform="translate(2550 0)"/>
-     <use xlink:href="#IPAGothic-10a" transform="translate(2600 0)"/>
-     <use xlink:href="#IPAGothic-c6" transform="translate(2650 0)"/>
-     <use xlink:href="#IPAGothic-118" transform="translate(2700 0)"/>
-     <use xlink:href="#IPAGothic-106" transform="translate(2750 0)"/>
-     <use xlink:href="#IPAGothic-112" transform="translate(2800 0)"/>
-     <use xlink:href="#IPAGothic-10a" transform="translate(2850 0)"/>
-     <use xlink:href="#IPAGothic-c6" transform="translate(2900 0)"/>
+     <use xlink:href="#IPAGothic-114" transform="translate(2450 0)"/>
+     <use xlink:href="#IPAGothic-d2" transform="translate(2500 0)"/>
+     <use xlink:href="#IPAGothic-c6" transform="translate(2550 0)"/>
+     <use xlink:href="#IPAGothic-114" transform="translate(2600 0)"/>
+     <use xlink:href="#IPAGothic-11b" transform="translate(2650 0)"/>
+     <use xlink:href="#IPAGothic-10a" transform="translate(2700 0)"/>
+     <use xlink:href="#IPAGothic-117" transform="translate(2750 0)"/>
+     <use xlink:href="#IPAGothic-c6" transform="translate(2800 0)"/>
+     <use xlink:href="#IPAGothic-119" transform="translate(2850 0)"/>
+     <use xlink:href="#IPAGothic-10d" transform="translate(2900 0)"/>
      <use xlink:href="#IPAGothic-10a" transform="translate(2950 0)"/>
-     <use xlink:href="#IPAGothic-10b" transform="translate(3000 0)"/>
-     <use xlink:href="#IPAGothic-10b" transform="translate(3050 0)"/>
-     <use xlink:href="#IPAGothic-10a" transform="translate(3100 0)"/>
-     <use xlink:href="#IPAGothic-108" transform="translate(3150 0)"/>
-     <use xlink:href="#IPAGothic-119" transform="translate(3200 0)"/>
-     <use xlink:href="#IPAGothic-10e" transform="translate(3250 0)"/>
-     <use xlink:href="#IPAGothic-11b" transform="translate(3300 0)"/>
-     <use xlink:href="#IPAGothic-10a" transform="translate(3350 0)"/>
+     <use xlink:href="#IPAGothic-c6" transform="translate(3000 0)"/>
+     <use xlink:href="#IPAGothic-10d" transform="translate(3050 0)"/>
+     <use xlink:href="#IPAGothic-106" transform="translate(3100 0)"/>
+     <use xlink:href="#IPAGothic-111" transform="translate(3150 0)"/>
+     <use xlink:href="#IPAGothic-10b" transform="translate(3200 0)"/>
+     <use xlink:href="#IPAGothic-c6" transform="translate(3250 0)"/>
+     <use xlink:href="#IPAGothic-114" transform="translate(3300 0)"/>
+     <use xlink:href="#IPAGothic-113" transform="translate(3350 0)"/>
      <use xlink:href="#IPAGothic-c6" transform="translate(3400 0)"/>
-     <use xlink:href="#IPAGothic-108" transform="translate(3450 0)"/>
-     <use xlink:href="#IPAGothic-117" transform="translate(3500 0)"/>
-     <use xlink:href="#IPAGothic-10a" transform="translate(3550 0)"/>
-     <use xlink:href="#IPAGothic-118" transform="translate(3600 0)"/>
-     <use xlink:href="#IPAGothic-119" transform="translate(3650 0)"/>
+     <use xlink:href="#IPAGothic-10e" transform="translate(3450 0)"/>
+     <use xlink:href="#IPAGothic-119" transform="translate(3500 0)"/>
+     <use xlink:href="#IPAGothic-118" transform="translate(3550 0)"/>
+     <use xlink:href="#IPAGothic-c6" transform="translate(3600 0)"/>
+     <use xlink:href="#IPAGothic-118" transform="translate(3650 0)"/>
+     <use xlink:href="#IPAGothic-10e" transform="translate(3700 0)"/>
+     <use xlink:href="#IPAGothic-109" transform="translate(3750 0)"/>
+     <use xlink:href="#IPAGothic-10a" transform="translate(3800 0)"/>
     </g>
    </g>
   </g>

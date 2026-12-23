@@ -127,6 +127,7 @@ module m_saltwater
   use m_geoinfo, only : t_geoinfo, zbank_min
   use m_state, only : t_state, gw_to_h, sect_cell, sect_add_vh, wfr_of
   use m_swflow_enc, only : gv_edge, chn, chn_width_cap   ! 辺の通過率・河道幅のキャップ(重力流。§148.9)
+  use m_swflow_enc, only : wall_closed                   ! 壁のある川を角でまたぐ陸どうしの、閉じた斜めの辺(§202)
   use m_gwflow_lateral, only : t_gwlat, t_latlayer, gwflow_lateral_geom_init, &
                                gwflow_lateral_geom_get, gwflow_lateral_layer1_get, &
                                gwflow_lateral_open_get
@@ -740,6 +741,7 @@ subroutine surf_gravity_current(sl, g, s, dts)
                     end if
                   end if
                   if (zsill > zbup) hup = max(hup - (zsill - zbup), 0.0)
+                  if (wall_closed(i, j, in, jn)) hup = 0.0        ! 浅水流が閉じる辺は重力流も通さない(§202)
                   if (hup > sl%sw%eps) then
                     hse = min(0.5 * (s%hss(i,j) + s%hss(in,jn)), hup)
                     dp = pc - pn

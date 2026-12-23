@@ -23,7 +23,7 @@ T = {"ja": {
     "sigma": "断面形 σ(h) = (h/D)^m(p_sect_m)\nm = 0 矩形(既定)、0.5 放物線的、1 三角形的\nh ≥ D では矩形に戻る",
     "land": "堤内地セル", "ch": "河道セル(fn_rw)",
     "edges": "壁エッジ = 河道セル × 堤内地セルの全エッジ(対角を含む)\n天端は河道側セルの値(fn_bank は河道セル位置に与える)",
-    "site": "破堤サイト = 隣接する河道セル (ic, jc) と堤内地セル (il, jl) の対\n(法線エッジ 1 本。br_cell(:,n) = ic, jc, il, jl)。f_br_diag = 1 では\nサイトに触れる斜めエッジ 4 本(点線)も同じ実効天端で下がる",
+    "site": "破堤サイト = 隣接する河道セル (ic, jc) と堤内地セル (il, jl) の対\n(法線エッジ 1 本。br_cell(:,n) = ic, jc, il, jl)。f_br_diag = 1 では\nサイトに触れる斜めエッジ 4 本(点線)も、サイトの側の半分が下がる",
     "xlabel": "時刻 (min)", "ylabel": "天端の残存割合 f",
     "eff": "実効天端 = 堤内地盤高\n + f × (天端 − 堤内地盤高)",
     "ws": "水位(河道部分の状態量)",
@@ -41,7 +41,7 @@ T = {"ja": {
     "sigma": "section shape σ(h) = (h/D)^m (p_sect_m)\nm = 0 rectangle (default), 0.5 parabolic, 1 triangular\nback to the rectangle for h ≥ D",
     "land": "landside cells", "ch": "channel cells (fn_rw)",
     "edges": "wall edges = every edge between channel and landside cells (diagonals included)\ncrest = value of the channel-side cell (fn_bank is given at channel cells)",
-    "site": "breach site = pair of adjacent channel cell (ic, jc) and landside cell (il, jl)\n(one normal edge; br_cell(:,n) = ic, jc, il, jl). With f_br_diag = 1 the four\ndiagonal edges touching the site (dotted) drop to the same effective crest",
+    "site": "breach site = pair of adjacent channel cell (ic, jc) and landside cell (il, jl)\n(one normal edge; br_cell(:,n) = ic, jc, il, jl). With f_br_diag = 1 the four\ndiagonal edges touching the site (dotted) drop too, over the half on its side",
     "xlabel": "time (min)", "ylabel": "remaining crest fraction f",
     "eff": "effective crest = landside ground\n + f × (crest − landside ground)",
     "ws": "water level (state of the channel part)",
@@ -174,7 +174,8 @@ def panel_plan(ax, t):
         # The four diagonals touching the breach site (channel cell of the site
         # to the landside neighbours of (il, jl), and the channel neighbours of
         # (ic, jc) to (il, jl)) are drawn dotted: with f_br_diag = 1 they drop to
-        # the effective crest of the site together with its normal edge.
+        # the effective crest of the site together with its normal edge, over the half
+        # on the side of the site (f_wall_length = 1; breach_crest_halves).
         d = end-start
         i0 = int(round(start[0]-.5)); i1 = int(round(end[0]-.5))
         lowered = (end[1] > start[1]) and (i0 == BREACH_COL or i1 == BREACH_COL)

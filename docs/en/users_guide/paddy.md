@@ -329,7 +329,8 @@ docs/paddy_plan.md §14).
 
 - **Levees (virtual walls)**: a wall stands on every edge (including the diagonals) between two cells with different plot
   numbers. Below the crest no water passes; above it the levee overflows in both directions by the Honma formula
-  ([hydraulic laws](hydraulics.md) §1; the same formula as the virtual walls of river banks).
+  ([hydraulic laws](hydraulics.md) §1; the same formula as the virtual walls of river banks, multiplied likewise by the
+  [length of the wall](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges) carried by the edge).
 - **Crest height**: the larger of "field surface + levee height (plot cells) or ground (cells that are not plots)" of the
   two cells of the edge. Between terraced plots it is the higher field surface + levee height. Edges whose crest is not
   above both grounds (such as the edge of a road higher than the levee) are not walls (the water flows over the step of
@@ -425,8 +426,8 @@ by the storage above the level at which the outlet starts to drain and by the am
 difference of the levels to the downstream (to prevent overshoot of the explicit scheme). In the two-way mode too,
 storage and conveyance change in the same proportion, so the speed of gravity waves does not change and the time step
 is not limited further. B uses the step of the shallow water flow itself; on a 5 m grid with gravity waves at depths of
-0.3–1 m, about 0.5–1 s is a guide. Like the overflow of river banks, the levee overflow and the outlet discharge move at
-most half the difference of the levels of the two sides in one step (to prevent overshoot).
+0.3–1 m, about 0.5–1 s is a guide. Like the overflow of river banks, the levee overflow and the outlet discharge are
+capped at the amount that just removes the difference of the levels of the two sides in one step (to prevent overshoot).
 
 ## Output and checks
 
@@ -575,8 +576,9 @@ Points to keep in mind when reading the results.
   crests are set from the initial terrain and do not change during the run. The actual variation of the levee heights
   and overflow from low points depend on the accuracy of the terrain, like the field surface.
 - An outlet is one edge of the outlet cell and passes only the discharge of the device law (the width of the edge has
-  nothing to do with the width of the device). The levee overflow occurs over the whole width of an edge, so the length
-  of the overflow above the crest is set by the arrangement of the grid (including the diagonal edges).
+  nothing to do with the width of the device). The levee overflow occurs over the whole length of the levee. Where levees do
+  not run along the grid axes, the length of the overflow is up to 8 % longer than it really is
+  ([Channels explained](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges)).
 - The drains and roads outside the plots are solved at the width of the grid. A small drain narrower than a cell, drawn on
   the grid as it is, flows as a channel as wide as the grid, and its storage and conveyance come out too large.
   - In the example [paddy_dam](../../../examples/paddy_dam/en/README.md), solving small drains 1–2 m wide as cells 10 m
