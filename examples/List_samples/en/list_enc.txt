@@ -70,7 +70,9 @@
                             !   1-5: table approximation. Larger numbers are
                             !   coarser and faster)
   !p_diagratio = 0.5857864376  ! diagonal share of the 8-direction fluxes
-                            !   (= 2/(2+sqrt(2)); normally no need to change)
+                            !   (= 2/(2+sqrt(2)); normally no need to change.
+                            !   At least 0 and less than 1; 0 gives a
+                            !   4-neighbour computation)
 
   ! ---- Advection and diffusion terms ----
   !f_advection_scheme = 3   ! advection scheme (1: cell-centre gradient =

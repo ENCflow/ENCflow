@@ -681,7 +681,7 @@ module m_swflow_enc
     real :: l8x(1:8)               ! k軸方向のフラックス通過幅の重み
     real :: l8y(1:8)               ! k軸方向のフラックス通過幅の重み
     real :: l8(1:8)                ! k軸方向のフラックス通過幅の重み
-    logical :: skip8(1:8)          ! 通過幅ゼロのエッジ(p_diagratio=0/1 の対角・法線)
+    logical :: skip8(1:8)          ! 通過幅ゼロのエッジ(p_diagratio=0 の対角)
     real :: lpx, lpy, ldx, ldy     ! 通過幅シェア(法線 lp・斜め ld。開口補正が使う)
     real :: r8x(1:8)               ! din(:)/dx
     real :: r8y(1:8)               ! djn(:)/dy
@@ -1251,6 +1251,11 @@ subroutine m_swflow_enc_init(p, g, b, s)
     call par_stop("list_enc: f_rivermouth_drop cannot be used together with tide (fn_tide)")
   end if
   opt%p_diagratio = list%p_diagratio
+  ! 1 では軸の辺の幅が 0 になり、開口の振り替え(軸の辺の幅で割る)が成り立たない。格子も市松の 2 組に分かれるので
+  ! 使い道がない。list_enc は 1 を超える値も 1 に直して渡す
+  if (opt%p_diagratio >= 1.0) then
+    call par_stop("list_enc: p_diagratio must be less than 1 (at 1 the edges along the grid axes have no width)")
+  end if
   opt%p_adv_upwind_index = list%p_adv_upwind_index
   opt%p_adv_donor_eps = list%p_adv_donor_eps
   opt%p_adprunge_thresh = list%p_adprunge_thresh

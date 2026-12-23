@@ -302,11 +302,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "455c907fb238c5cca454786410f6a1afaa13e39122b9c7ab7072ca35b9abf602",
-      "target_sha256": "7d58a89c4872399caf7b4e9a4a5008ff6f73e929cc133578f05a8423d903b823",
-      "reviewer": "Claude (AI assistant); only the cited section number of docs/developer.md changed (200 -> 201) on both sides since the last review",
+      "source_sha256": "620a9a05dfe2079610fd3b6964dbc3232bc3556f3ddc545440e4440c7a679c12",
+      "target_sha256": "03540394d160af532ea5c10909116511fee5afc2ea2dd41f4766cadc10a7db05",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -770,11 +770,11 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "5f75fbdeeff9029bac244425226b5a87ed12bb7dd8a22524b66641acdeaa5f79",
-      "target_sha256": "8adea3b482ec15affd909defccc80e97cdb5ded83d8be1e36bd5f72061cb7347",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
+      "source_sha256": "2d4820d25c564b4573f7cb6e9f9b97cf13ed810e08a077e04b2d8342eb10110b",
+      "target_sha256": "ec606bcada13dc2cc1e166f6192189dd77b49666134f515f86378e7aec85b51f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/List_samples/list_evap.txt",

@@ -122,8 +122,8 @@ module subroutine build_channel_frw(g)
   ! 直線の軸 1 セル河道で lpy·dy → dy(自然幅)にするのと対称。塞がり判定は
   ! 両端セルから見た平均(軸の規則と同形)。屈曲部では開いた軸エッジと
   ! 斜めエッジの両方が増強されるため横断合計が自然幅を超える
-  ! (channel_model.md §3)
-  if (chn%have_bopen) then
+  ! (channel_model.md §3)。4 近傍(p_diagratio = 0)は斜めの辺に幅がないので、振り替え先がない
+  if (chn%have_bopen .and. geo%l8(1) > 0) then
     do j = jlo, min(dcp%jeh - 1, g%ny - 1)
       do i = dcp%ish, dcp%ieh - 1
         if (is_channel(g, i, j) .and. is_channel(g, i+1, j+1)) then
