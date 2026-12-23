@@ -140,9 +140,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "b7225e8503d2d75fa45578b9a12eac67b90e63a6a6fe94b8361864573391ba0e",
-      "target_sha256": "809a3aa5c48c9081d0d137e7c28b55887a06d6e3d8cd1f47aa0d3b27c021b13e",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "49bc419c62ad86c3289de33b72bede68e21ce12f79ede3b2a8d57679c1fc5fd6",
+      "target_sha256": "c0180f3b9ba3bb07217cdd11cbf05fce69e1846d4e1ecb152f1ee4d7d1358cb8",
+      "reviewer": "Claude (Claude Code session; one limit (extra resistance in a channel with sloping banks) added to 4.4.5 in both files; compared the added text and numbers; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -194,9 +194,9 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "d559f57f260f48096845fc55e22d96f314be191fb5aa187b17954ff19e4eff9a",
-      "target_sha256": "78aecda55692c8a2919ae365d970d6e988f5f97991ba793e829fe32365f0cf40",
-      "reviewer": "Claude (Claude Code session; velocity beside virtual walls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "c42ca4dd7b59e468f3f6b3977f13acdfd4d54f5e1959fc1bb9f69c302d5c90d0",
+      "target_sha256": "46c3f3b50fc539b6cb228b6a94dbb4c873cae2c846e40f18d8506d79227030b3",
+      "reviewer": "Claude (Claude Code session; merge of main (canal_tracer) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -248,11 +248,11 @@
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
       "target": "docs/en/users_guide/diagonal_diffusion.md",
-      "source_sha256": "594e3cca2d2d6873bd487593b1ed8f348386fcab85645ea2be53f4ca80a8afcd",
-      "target_sha256": "e476a1d29306f97d0172c182ef7886e3fb55014af0227741b306c60f934bcda8",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1b4693785cea7f6e41022921c9e717f48e990cc15ceefb6dcbe01e1d86dee4ba",
+      "target_sha256": "5c5c4708c525fe37848cec96655a20cf26f13a6ef64c9ee663a87435434229b0",
+      "reviewer": "Claude (Claude Code session; one paragraph on cells longer along the flow added at the end of 2.2 in both files; compared the added text, the formula and the numbers; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/diagratio.md",
@@ -338,9 +338,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "1b121579b038ce46bab77cb3c2eea687129b49e9c1e0533af222f5c278c51615",
-      "target_sha256": "002cddbe767ea449f38b04252ecc7240b68728d5a505f2583724be2fcef3d750",
-      "reviewer": "Claude (Claude Code session; velocity beside virtual walls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "03eff07b441638146a3df04ef9c6c4b30c133ca357d87dbb005f8efb951981ef",
+      "target_sha256": "e9b263f596d31bd6c078dedcb88fb518d2baff7027d220662029c5cdb60bb778",
+      "reviewer": "Claude (Claude Code session; merge of main (canal_tracer) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "8288da4b22aeccf849ed6f6874586924bff41a74d744c9c1dfe8f3bc891afd14",
-      "target_sha256": "3a75a08af800db2f7eba4e9616ee5e05523d1ccad4d700919f231d5f1175e8c5",
-      "reviewer": "Claude (Claude Code session; merge of the virtual-wall fix (f_wall_length) with the tsunami sediment branch: read the lines changed on both sides in both languages after the merge, and compared the headings, table rows, bullets, numbers and code spans)",
+      "source_sha256": "e09ad994c159886967fbb71b2340112c339de242a4532905dba210e417154fc3",
+      "target_sha256": "6384c53e5bcbea8d64830523fa572664361fb7893e756f6c5e7a6f7646a04310",
+      "reviewer": "Claude (Claude Code session; merge of main (canal_tracer) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -707,18 +707,18 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "64989062a4d8f179936a4fcfd21b5b1599ce5bd5b348b596d54bf67fc459c2af",
-      "target_sha256": "89db8477ca30ccf0352042bebc5c6a53f20ded2faa4d4083cc558195326f5fc6",
-      "reviewer": "Claude (Claude Code session; washoff section: guide values of wq_wash_kr; list of examples; limits: washoff has no stopping condition, the only comparison with measurements is street_washoff; compared paragraph by paragraph; no other text changed)",
+      "source_sha256": "c1bb63c59cf1bb96ca9fb16b5156ae14e26c5f8f45b62da88ca4ac8ea46f3c83",
+      "target_sha256": "099004b6868b62f7b5a79768f43a011b4f4f3d334116fb39e912f18beaf3f90d",
+      "reviewer": "Claude (Claude Code session; horizontal mixing: limit for short releases, example canal_tracer; list of examples; what has been compared with measurements; compared the added text; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "ae7da3dc3d9cf9901e4bb4aee8f6310a3ca76b6085dc77a2e89f1a015f310061",
-      "target_sha256": "8a336ba0478ced09f2fd32e6ad9b96f120ffb23db433d52e93b2a05e296b5f32",
-      "reviewer": "Claude (Claude Code session; merge of main (street_washoff) with the tsunami examples of this branch: both sides' texts were compared before the merge; after it the Japanese and English pages were compared for the position of the merged passages, the number of headings, table rows and bullets, the order of the examples, and the numbers and code spans of the merged lines)",
+      "source_sha256": "9c11e485057f67a6774802778acc10a4be7c6d99da2eac03ea03f972956ecec6",
+      "target_sha256": "13fc1795b179baabd28133eb407ae6d01d89cc9f2cf049fd14586c67aab23d6e",
+      "reviewer": "Claude (Claude Code session; merge of main (canal_tracer) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -1013,9 +1013,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "310d5a7270ae3318a2340f29b0d0a3085f7cbb92181d294cd6461fb371cf5c1c",
-      "target_sha256": "ee149457b7593f17c4d73a1019b46fd1066b56e15244e384a9db708c0420032a",
-      "reviewer": "Claude (Claude Code session; merge of main (street_washoff) with the tsunami examples of this branch: both sides' texts were compared before the merge; after it the Japanese and English pages were compared for the position of the merged passages, the number of headings, table rows and bullets, the order of the examples, and the numbers and code spans of the merged lines)",
+      "source_sha256": "511e92cf98633bb0247ba3e223a5433eb62fccc3a26364147e7d1c3551427449",
+      "target_sha256": "08e3a5a11c09af506ab65018a0929dab4f03df60e16e9bb53171be55926e9f86",
+      "reviewer": "Claude (Claude Code session; merge of main (canal_tracer) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -1639,6 +1639,15 @@
       "reviewer": "Claude (Claude Code session; example bridge_wood_jam rerun with the continuous capture law (one-layer saturation in the base cases, new case slow): Japanese README and English mirror updated together, every changed number checked against the rerun results; figures re-rendered from the same script and the changed English figures inspected)",
       "method": "assistant",
       "reviewed_on": "2026-11-13"
+    },
+    {
+      "source": "examples/canal_tracer/README.md",
+      "target": "examples/canal_tracer/en/README.md",
+      "source_sha256": "9a49db24d0645cf1ab40bce734046aecc3a677b13a5c5b7fea313095996daf21",
+      "target_sha256": "1f8608507e95bb1f03c8c9b5907f6a980e14a11b55a3f3d4d0344e427159ac91",
+      "reviewer": "Claude (Claude Code session; new example; both files compared section by section, all numbers, the seven tables, links and the list of contents)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/catchment_metal/README.md",

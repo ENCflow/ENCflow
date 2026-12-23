@@ -109,6 +109,13 @@
 | 草地・公園 | 0.03〜0.05 | |
 | 森林 | 0.1〜0.15 | 樹木と林床の下草・倒木を込めた値。[樹木・樹林の抵抗](#樹木樹林の抵抗)を与えるときは林床の 0.03〜0.04 |
 
+**岸の斜面のあるセルの粗度**: 川や水路の横断を数セル以上で表すと、急な岸のセルの流速が速く出ます。摩擦の径深に水深を
+使うので、岸の斜面の摩擦が入らないためです。岸のそばの流速や、物質が流れの方向に広がる速さを見るときは、`fn_rn` で岸の
+セルの粗度を $`(P/b)^{2/3}`$ 倍にします。$`P`$ はセルの中の川底と斜面の長さ(横断面の潤辺)、$`b`$ はセルの横断の幅です。
+径深を断面積 / $`P`$ とした Manning の式と同じ流速になります(使用例: [examples/canal_tracer](../../examples/canal_tracer/README.md))。
+岸の斜面のある水路では、移流項の余分な抵抗が格子の幅で変わるので、格子を変えたら粗度を流量に合わせ直します
+([移流項のスキーム](advection.md#445-既定の規則の限界) §4.4.5)。
+
 ## 領域マスク(計算対象の限定)
 
 | パラメータ | 既定値 | 意味 |
@@ -469,6 +476,7 @@ $`C_D a`$ で表します。流速の式に $`-R(h)\,\lvert V\rvert\,V`$ の項�
 - [examples/breach_forest](../../examples/breach_forest/): 破堤の氾濫流と水害防備林の水理実験で、樹林を C_D·a(fn_vegdrag1)で与え、家屋を領域マスクの穴で表す格子と、家屋の空隙率・寸法で表す粗い格子を計測と比べる例題。
 - [examples/coastal_compound_flood](../../examples/coastal_compound_flood/): 海域マスクと一律の海岸堤防(seawall0)の内側で、雨と高潮が重なって町が浸水する例題。
 - [examples/tsunami_town](../../examples/tsunami_town/): 海域マスクから領域マスクを自動生成し(f_masktype = 2)、家屋を空隙率(fn_gv)で表す津波の例題。
+- [examples/canal_tracer](../../examples/canal_tracer/README.md): 運河の 6 断面の測量から地盤高を作り、岸のセルの粗度を斜面の長さの分だけ大きくする(fn_rn)例題。流速の分布を実測と比べる。
 - 全パラメータの注釈付き一覧: [examples/List_samples/list_geoinfo.txt](../../examples/List_samples/list_geoinfo.txt)
 - 最小構成: [tutorials/wave](../../tutorials/wave/)(格子のみ+ユーザールーチン)
 - 実地形: [tutorials/chichibu](../../tutorials/chichibu/)

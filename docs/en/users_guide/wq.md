@@ -288,11 +288,19 @@ one channel of test/tracer as a guide.
 - Numerical diffusion remains even with the default transport scheme (per-link MUSCL), so a
   small D is buried in it (Figure 2; compare with the estimate in §1.2 of the
   [supplement](wq_models.md#12-numerical-diffusion)).
+- For a substance that entered a river in a short time (an accident or an injection), the peak
+  concentration and the passage time depend on the cell size. The spreading along the flow due to
+  the velocity difference between the surface and the bed is not included, and the numerical
+  diffusion of the grid stands in for part of it. On a fine grid the peak is too high and the
+  passage too short. The difference is small when the release lasts 10 minutes or longer. A larger
+  D is no substitute ([supplement](wq_models.md#7-horizontal-mixing) §7.3 and §7.4).
 
 Examples: [test/wqsalt](../../../test/wqsalt/en/README.md) (the variance of a substance in still
 water grows as 2·D·t; virtual walls pass no mixing),
 [examples/terminal_lake](../../../examples/terminal_lake/en/README.md) (the salinity distribution
-of a lake with and without mixing).
+of a lake with and without mixing),
+[examples/canal_tracer](../../../examples/canal_tracer/en/README.md) (comparison with a tracer
+experiment in a canal, including runs with other values of D).
 
 **Outputs for this section**: the [field](#fields) `C0001...`. The adopted D and the stability
 number (1 or less) are printed at the start of the run.
@@ -1044,6 +1052,7 @@ Points to note:
 - [test/wqstruct](../../../test/wqstruct/en/README.md): checks that pumps, culverts, diversions, sinks of internal sources and well pumping carry the substance with the water (concentration, closure of the ledger, `out_intake_g`).
 - [test/sewer_wq](../../../test/sewer_wq/en/README.md): regression of sewer surcharge in a town with a conduit network (agreement with the reference results; how the network was built: [examples/sewer_hybrid](../../../examples/sewer_hybrid/)).
 - [examples/street_washoff](../../../examples/street_washoff/en/README.md): washoff of street sediment compared with the measurements of a full-scale street experiment (discharge into the gully pots, mass and places of the sediment left, concentration at the inlets).
+- [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): arrival, peak concentration and passage of a tracer released in a canal, compared with the measurements of an experiment in 1960; also the spreading of a release from the bank.
 - [examples/terminal_lake](../../../examples/terminal_lake/en/README.md): the shrinking of a lake whose inflow decreased and the rise of its salinity, the salt left on the exposed lake bed, and how it dissolves when the level recovers (comparison of mixing, solubility and dissolution rate).
 - [examples/irrigation_salt](../../../examples/irrigation_salt/en/README.md): salt accumulating in the soil of an irrigated field and the effect of a drain (decades computed with time compression).
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) (supplementary cases): a conservative tracer with a concentration of 1 on the surcharged water (`wq_gwc_conc = 1`), used to read the share of the flood water that came through the sewers (the surface concentration C) and the volume of surcharged water (`in_gwc_g`).
@@ -1087,9 +1096,10 @@ are the following.
 - **What has been verified**: the tests check the closure of the ledger (damwq, wqbound, wqstruct, gwseep, sewer_wq,
   paddy), the exact solution of first-order decay (paddy), Kd two-phase partitioning (kdpart), the growth of the variance
   by mixing as 2·D·t and precipitation and dissolution (wqsalt), and the theoretical value of numerical diffusion (tracer).
-  The only comparison with measurements is that of the washoff of street sediment
-  ([example street_washoff](../../../examples/street_washoff/en/README.md)). The water quality of catchments, rivers and
-  lakes has not been compared with measurements.
+  Two comparisons with measurements have been made: the washoff of street sediment
+  ([example street_washoff](../../../examples/street_washoff/en/README.md)) and a tracer released in a straight canal
+  ([example canal_tracer](../../../examples/canal_tracer/en/README.md)). The water quality of catchments and lakes, and of
+  natural rivers with bends and pools, has not been compared with measurements.
 
 ## References
 

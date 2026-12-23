@@ -62,7 +62,9 @@ through the outlet, and 0.93 times laterally).
 The default `f_scalar_scheme = 3` (link-wise MUSCL; [Advection](advection.md)
 §7) reduces this to 1/5–1/14 longitudinally and 1/14 laterally; where the
 arrival time or the peak of a concentration front still matters, refine the
-grid. Integrated quantities are unaffected. How this compares with the
+grid. The peak of a substance that entered a river in a short time is an exception:
+a finer grid can move it away from the measurements (§7.4).
+Integrated quantities are unaffected. How this compares with the
 guide values of the horizontal mixing coefficient is shown in
 [Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff).
 
@@ -424,15 +426,74 @@ storage). Verification: [test/wqstruct](../../../test/wqstruct/en/README.md).
 
 ## 7. Horizontal mixing
 
-With `wq_diff` (mixing coefficient $`D`$ [m²/s]), a diffusive flux proportional to the gradient
-of the concentration, integrated over the depth, is added to the advection.
+### 7.1 How a substance spreads in rivers and lakes
+
+A substance that enters a river spreads while it moves with the water. There are three ways of spreading, by
+direction. $`h`$ is the depth, $`u_*`$ the shear velocity and $`u`$ the mean velocity of the section.
+
+- **Mixing over the depth**: the turbulence produced at the bed mixes the water up and down. The mixing coefficient
+  is about $`0.067\,h\,u_*`$[^fischer79], and the concentrations near the surface and near the bed become equal
+  within a travel distance of around 100 depths.
+- **Mixing across the river**: the mixing coefficient $`\varepsilon_t`$ is about $`0.15\,h\,u_*`$ in straight
+  channels and about $`0.6\,h\,u_*`$ in gently curving natural rivers (both ±50 %)[^fischer79]. The measured value in a
+  straight sand-bed canal 18 m wide was $`0.24\,h\,u_*`$[^fischer67]. A substance entering from the bank needs a distance
+  of about $`0.4\,u\,W^2/\varepsilon_t`$ ($`W`$ is the width of the river) to be nearly mixed across the
+  river[^fischer79].
+- **Dispersion along the flow**: the differences of the velocity within the section stretch the substance along the
+  flow. The water near the surface and in the middle of the river goes ahead, and the water near the bed and the banks
+  falls behind. The mixing within the section evens out this difference, so after a long travel the substance spreads in
+  the same form as by diffusion.
+  - The dispersion coefficient due to the velocity differences over the depth is $`5.93\,h\,u_*`$ for a logarithmic
+    velocity profile[^elder59][^fischer68].
+  - The part due to the velocity differences across the river is far larger. The dispersion coefficients measured in
+    natural rivers are $`40\,h\,u_*`$ to $`800\,h\,u_*`$[^fischer68].
+
+The velocity differences across the river do not take full effect until the substance is mixed across the river. In this
+first reach, the peak concentration of a substance that entered in a short time is governed by the dispersion due to the
+velocity differences over the depth, although its coefficient is orders of magnitude smaller. The table shows a trial
+calculation for the conditions of an experiment in a straight canal 24 m wide and 1.6 m deep[^godfrey70]: how many
+times higher the peak concentration becomes when this dispersion is left out (the auxiliary solution of the example
+[canal_tracer](../../../examples/canal_tracer/en/README.md)).
+
+| Length of the release | 0.3 km downstream | 0.9 km | 1.8 km | 2.7 km | 5.5 km |
+|---|---|---|---|---|---|
+| 1 min | 1.42 | 1.98 | 2.00 | 1.85 | 1.35 |
+| 5 min | 1.00 | 1.02 | 1.09 | 1.13 | 1.16 |
+| 10 min | 1.00 | 1.00 | 1.01 | 1.03 | 1.10 |
+| 30 min | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+This dispersion matters when the release is short. For a release that lasts 10 minutes, the difference is within 10 %.
+
+In a depth-averaged two-dimensional computation, the velocity differences across the river are solved as the velocity
+distribution, and the dispersion they cause comes out as a result of the computation. The velocity differences over the
+depth are lost in the averaging. One way to restore their effect is to give mixing coefficients of different size along
+and across the flow. The Elder option of TELEMAC-2D, for example, uses $`6\,h\,u_*`$ along the flow and
+$`0.6\,h\,u_*`$ across it by default[^chagdali21].
+
+In lakes and the sea, larger eddies take part in the mixing as the patch grows, so the mixing coefficient grows with
+the size of the patch $`\ell`$. The empirical law compiled from dye diffusion experiments,
+$`K_a = 0.0103\,\ell^{1.15}`$ (cm²/s, $`\ell`$ in cm)[^okubo71], gives about 0.6 m²/s at 1 km, 8 m²/s at 10 km and
+100 m²/s at 100 km.
+
+### 7.2 What ENCflow computes
+
+ENCflow solves the depth-averaged concentration in two horizontal dimensions together with the flow. With `wq_diff`
+(mixing coefficient $`D`$ [m²/s]), a diffusive flux proportional to the gradient of the concentration, integrated over
+the depth, is added to the advection.
 
 ```math
 \frac{\partial (v_h C)}{\partial t} + \nabla\!\cdot(\boldsymbol{q}\,C)
  = \nabla\!\cdot\left(D\,v_h\,\nabla C\right)
 ```
 
-### 7.1 Discretization and stability condition
+$`D`$ is uniform over the domain and acts with the same size in every direction. The dispersion due to the velocity
+differences across the river comes from the computed velocity distribution. The dispersion due to the velocity
+differences over the depth is not included.
+
+The mixing that actually acts in the computation is $`D`$ plus the numerical diffusion of the grid (§1.2). In the canal of
+the example [canal_tracer](../../../examples/canal_tracer/en/README.md) (velocity 0.7 m/s, cells of 4 m along the flow and
+2 m across), a computation with $`D = 0.24\,h\,u_*`$ = 0.015 m²/s mixed with 0.19 m²/s along the flow and
+$`0.61\,h\,u_*`$ across it. The value along the flow is about half of the missing $`5.93\,h\,u_*`$ = 0.37 m²/s.
 
 The discretization uses the same 8-neighbour links as the advection: the flux of link $`k`$
 (passing width $`l_k`$, centre distance $`\Delta r_k`$) is
@@ -467,19 +528,53 @@ The shape of a cell with a cross-section shape enters only through the face dept
 rectangular-equivalent depth). Mixing also acts towards water-level cells (water outside the
 system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
 
-### 7.2 Guide values of the mixing coefficient
+### 7.3 How to use it
 
-$`D`$ is a calibrated quantity that represents the mixing by wind, eddies, secondary flow and
-the non-uniformity of the velocity with one coefficient. As a guide, transverse mixing in
-rivers is $`\varepsilon_t \approx 0.15\,h\,u_*`$ (straight channels) to $`0.6\,h\,u_*`$ (gently
-meandering natural rivers, ±50 %; $`u_*`$ is the shear velocity)[^fischer79], and horizontal mixing in
-lakes and the sea grows with the size of the patch $`\ell`$: the empirical law compiled from dye
-diffusion experiments, $`K_a = 0.0103\,\ell^{1.15}`$ (cm²/s, $`\ell`$ in cm)[^okubo71], gives
-about 0.6 m²/s at 1 km, 8 m²/s at 10 km and 100 m²/s at 100 km. Values smaller than the
-numerical diffusion (§1.2) have no effect
-([Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff)). Wind-driven currents and
-density-driven circulation are not solved, so the speed at which a whole lake mixes is set by
-the choice of $`D`$.
+- **Rivers**: give `wq_diff` the coefficient of mixing across the river. The guide values are $`0.15\,h\,u_*`$ to
+  $`0.24\,h\,u_*`$ in straight channels and $`0.6\,h\,u_*`$ in gently curving rivers. The shear velocity is
+  $`u_* = \sqrt{g R S}`$ ($`R`$ is the hydraulic radius and $`S`$ the slope of the water surface).
+- **Roughness of the bank cells**: the friction of the banks creates the velocity differences across the river. In a
+  channel with steep banks, raise the roughness of the bank cells by the length of the slope
+  ([terrain chapter](geoinfo.md#roughness-manning-coefficient)). In the example canal_tracer, the peak at 5.5 km was
+  1.94 times the measured value without this and 1.53 times with it.
+- **Lakes and the sea**: choose $`D`$ from the empirical law of §7.1 for the size of the patch you want to see. $`D`$
+  is a calibrated quantity that represents the mixing by wind, eddies and secondary flow with one coefficient.
+- **Comparison with the numerical diffusion**: a $`D`$ smaller than the numerical diffusion of the transport (§1.2) has
+  no effect ([Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff)). A guide value for the numerical diffusion across the
+  flow with the default scheme on square cells is 0.02-0.04 times velocity × cell size (trial runs: 0.019 times in the plume
+  of a point source in [test/tracer](../../../test/tracer/en/README.md), and about 0.04 times with cells of 2 m in the example
+  canal_tracer). In a straight channel where $`u_*`$ is 6 % of the velocity, it exceeds the actual mixing
+  $`0.24\,h\,u_*`$ when the cells are larger than 0.4-0.8 times the depth. On a grid that divides the river into only a few
+  cells it is larger still, by an order of magnitude (cells of 4 m in the example, 6 cells for the width). It is smaller on
+  cells that are longer along the flow ([explanation of the diagonal links](diagonal_diffusion.md#scalar-mechanism)).
+- **Peak of a short release** (an accident or an injection): when the release is shorter than 10 minutes, the peak depends on
+  the cell size, because numerical diffusion mixes both along the flow and across the river. In the example canal_tracer, the
+  peak at 2.7 km was 1.54, 0.86 and 1.29 times the measured value with cells of 4, 2 and 1 m across the canal (4 m along the
+  flow; computed without the momentum advection). It does not change in one direction, so similar values on two grids do not
+  show that the result is close to the right one.
+- **Adding the missing dispersion after the computation**: this works in a steady flow, on a grid that is fine enough in both
+  directions to make the numerical diffusion small. Average the time series of the concentration at a probe at the distance
+  $`x`$ from the release over time, with the weights of a normal distribution whose standard deviation is
+  $`\sigma_t = \sqrt{2 \cdot 5.93\,h\,u_*\,x/u^3}`$. In the example canal_tracer with cells of 2 m along the flow and 1 m across,
+  the peaks at 0.9-2.7 km were 1.47-1.77 times the measured values as computed and 0.80-0.89 times after the averaging (they
+  come out low mainly because some numerical diffusion remains on that grid). On a grid with a large numerical diffusion, the
+  spreading would be counted twice.
+
+### 7.4 Limits
+
+- **The peak of a substance that entered a river in a short time depends on the cell size.** The dispersion due to the velocity
+  differences over the depth is not included, and the numerical diffusion of the grid stands in for part of it. On a fine
+  grid with little numerical diffusion, the peak is too high and the passage too short. When the release lasts 10 minutes or
+  longer, the difference is within 10 % (table of §7.1).
+- **A value close to the measurement does not mean that the mixing is right.** At 0.9-2.7 km in the example canal_tracer, the
+  missing dispersion along the flow and the excessive mixing across it cancelled out. At 5.5 km they did not, and the peak
+  was 1.5 times the measured one.
+- **A larger `wq_diff` is no substitute.** It acts with the same size in every direction and also mixes fast across the
+  river, which weakens the stretching by the velocity differences across the river. In a trial with
+  $`D = 5.93\,h\,u_*`$ in the canal of §7.1, the peak was 0.68 times the measured value at 0.3 km and 2.0 times at 5.5 km.
+- **$`D`$ is constant.** It cannot vary with the place, the depth or the velocity.
+- **The speed at which a whole lake mixes is set by the choice of $`D`$.** Wind-driven currents and density-driven
+  circulation are not solved.
 
 ## 8. Concentration by evaporation, precipitation and dissolution
 
@@ -571,7 +666,7 @@ representative values.
 | wq_rain_conc / wq_in_conc | — | rain and boundary-inflow concentrations (mg/L) | **given** |
 | wq_stage_conc / wq_stage_series | — | concentration of water entering from water-level cells (mg/L; constant / time series); clean water when omitted | **given** |
 | wq_sea_conc | — | concentration of water entering the land from the sea (mg/L) | **given** the salinity of seawater is about 35 g/L |
-| wq_diff | — | horizontal mixing coefficient $`D`$ (m²/s) (§7) | **calibration** transverse mixing in rivers 0.15–0.6 $`h u_*`$[^fischer79]; lakes and the sea 0.6–100 m²/s for patch sizes of 1–100 km[^okubo71] |
+| wq_diff | — | horizontal mixing coefficient $`D`$ (m²/s) (§7) | **calibration** transverse mixing in rivers 0.15–0.6 $`h u_*`$[^fischer79]; 0.24 measured in a straight canal[^fischer67]; lakes and the sea 0.6–100 m²/s for patch sizes of 1–100 km[^okubo71] |
 | wq_csat | — | solubility (mg/L) (§8) | **literature value** sodium chloride 3.6×10⁵[^haynes14], gypsum 2–2.6×10³ |
 | wq_kdis | — (instant) | mass-transfer coefficient of the dissolution of the precipitate (m/day) (§8) | **calibration** no universal value; give it to slow down hardened or covered precipitate |
 
@@ -603,6 +698,7 @@ representative values.
 | [test/wqstruct](../../../test/wqstruct/en/README.md) | Proportional transfer by structures and withdrawals | Water at 1 mg/L stays at 1 in every compartment, closure of the ledger, out_intake_g = volume of water leaving the system × concentration |
 | [test/wqsalt](../../../test/wqsalt/en/README.md) | Horizontal mixing, precipitation and dissolution, sea concentration, map of the initial concentration | Variance increment = 2·D·t, precipitation by evaporation agrees with the formula, dissolution agrees with $`C_s(1 - e^{-kt/h})`$, dissolution by infiltrating water and the cap on the subsurface concentration, closure of the ledger |
 | [examples/street_washoff](../../../examples/street_washoff/en/README.md) | Washoff of street sediment (comparison with measurements) | Compares the discharge into the gully pots, the mass and places of the sediment left and the concentration at the inlets with a full-scale street experiment (an example; it also shows where they do not agree) |
+| [examples/canal_tracer](../../../examples/canal_tracer/en/README.md) | Tracer experiment in a canal (comparison with measurements) | Compares the discharge, the water level and the concentration curves at five sections (arrival, peak, passage) with an experiment in a canal 24 m wide (an example; it also shows where they do not agree) |
 | [test/paddy](../../../test/paddy/en/README.md) | Pools of the paddy-field tanks and the decrease in depth of plots | Exact solution of first-order decay of the tank concentration, rain substance, concentration of the two-way backflow, settling and two-phase partitioning, save → restart, closure of the ledger |
 
 ## 11. Changes that altered results (for comparing with earlier versions)
@@ -643,6 +739,11 @@ The § numbers of the development record are sections of docs/developer.md.
 [^muthusamy18]: Muthusamy, M., Tait, S., Schellart, A., Beg, M. N. A., Carvalho, R. F. and de Lima, J. L. M. P. (2018): Improving understanding of the underlying physical process of sediment wash-off from urban road surfaces. *J. Hydrol.*, 557, 426–433. (experiment on 1 m² of road surface; the upper limit of the fraction changes with the rain intensity and the slope)
 [^moe_bath]: Ministry of the Environment of Japan: Criteria for judging the water quality of bathing areas (in Japanese). <https://www.env.go.jp/content/000406324.pdf> (E. coli counts are judged by the maximum of the measured values; the table gives the classes quality AA, A, B (suitable), C (acceptable) and unsuitable. Measured by JIS K0102-5 5.6.2. Checked on 2026-12-20)
 [^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press. (transverse mixing coefficient of rivers)
+[^fischer67]: Fischer, H. B. (1967): Transverse mixing in a sand-bed channel. *U.S. Geological Survey Professional Paper*, 575-D, D267–D272. <https://pubs.usgs.gov/pp/0575d/report.pdf> (the Atrisco Feeder Canal, about 0.6 m deep and 18 m wide)
+[^fischer68]: Fischer, H. B. (1968): Methods for predicting dispersion coefficients in natural streams, with applications to lower reaches of the Green and Duwamish Rivers, Washington. *U.S. Geological Survey Professional Paper*, 582-A. <https://pubs.usgs.gov/pp/0582a/report.pdf> (citation of Elder's value, range of the dispersion coefficients of natural rivers, the initial period before complete mixing)
+[^elder59]: Elder, J. W. (1959): The dispersion of marked fluid in turbulent shear flow. *J. Fluid Mech.*, 5, 544–560. (dispersion due to the velocity differences over the depth; from the abstract and the citation in Fischer 1968)
+[^godfrey70]: Godfrey, R. G. and Frederick, B. J. (1970): Stream dispersion at selected sites. *U.S. Geological Survey Professional Paper*, 433-K. <https://pubs.usgs.gov/pp/0433k/report.pdf> (tests 8 and 9 in the Coachella Canal)
+[^chagdali21]: Chagdali, E. M., Goeury, C., Fontaine, J., Secher, M., Erpicum, S., Dewals, B. and El Kadi Abderrezzak, K. (2021): Two and three-dimensional numerical modelling of flow patterns in shallow rectangular reservoirs. *TELEMAC User Conference 2021*. <https://orbi.uliege.be/bitstream/2268/308762/1/24_TUC_2021_EL_MEHDI_CHAGDALI.pdf> (defaults of the Elder option of TELEMAC-2D)
 [^okubo71]: Okubo, A. (1971): Oceanic diffusion diagrams. *Deep-Sea Res.*, 18, 789–802. (empirical law between the size of the patch and the apparent diffusivity)
 [^noyes1897]: Noyes, A. A. and Whitney, W. R. (1897): The rate of solution of solid substances in their own solutions. *J. Am. Chem. Soc.*, 19, 930–934. (the rate of dissolution is proportional to the difference from the saturation concentration)
 [^haynes14]: Haynes, W. M. (ed.) (2014): *CRC Handbook of Chemistry and Physics*, 95th ed. CRC Press. (solubility of inorganic compounds in water; sodium chloride 36.0 g per 100 g of water at 25 °C)

@@ -384,6 +384,7 @@ in Part I of the user's guide.
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
 | [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | [street_washoff](../../../examples/street_washoff/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md) |
+| [Arrival time and concentration of a substance spilled into a river](#uc-spill) | [Water quality](wq.md) + [Boundary conditions](boundary.md) | [canal_tracer](../../../examples/canal_tracer/en/README.md)<br>[test/tracer](../../../test/tracer/en/README.md) |
 | [Substances running off paddy fields](#uc-paddy) | [Paddy-field storage](paddy.md) + [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
 | [Runoff of E. coli, nutrients, pesticides](#uc-decay) | [Water quality](wq.md) | [test/sewer_wq](../../../test/sewer_wq/en/README.md) |
 | [Catchment transport of heavy metals and sorbing substances](#uc-metals) | [Water quality](wq.md) + [Sediment and landform change](geomorph.md) | [catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[test/kdpart](../../../test/kdpart/en/README.md) |
@@ -405,6 +406,15 @@ in Part I of the user's guide.
   off slowly, and add the 2 runs (the street_washoff example).
 - The washoff formulas cannot represent that fine sand hardly moves in weak rain, nor the sudden drop of the turbidity after
   the rain stops.
+
+<a id="uc-spill"></a>**Arrival time and concentration of a substance spilled into a river (effect on an intake)**
+- Give the amount and the duration with the point-source time series wq_pt_series and read the probe at the intake. The
+  arrival time is set by the velocity, so first fit the roughness to the discharge and the depth. A substance that entered
+  from a bank stays concentrated along that bank, so read the side where the intake is.
+- The concentration is proportional to the amount released. While the amount is unknown, compute 1 kg and multiply later
+  (except in runs with the solubility wq_csat).
+- When the release is shorter than 10 minutes, the peak concentration and the passage time depend on the cell size (the
+  canal_tracer example). The [explanation](wq_models.md#7-horizontal-mixing) describes why and how to compensate.
 
 <a id="uc-decay"></a>**Runoff of E. coli, nutrients, pesticides (first-order approximation)**
 - Match the decay coefficient and the settling velocity to the substance.

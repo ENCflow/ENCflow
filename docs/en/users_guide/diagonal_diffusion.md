@@ -168,6 +168,13 @@ the theoretical values of the modified equation (4.7 m²/s longitudinal and
 2.7 m²/s crosswind at u = 1.0 m/s and Δ = 10 m, against 4.5 and 2.9; the
 ratios to the theory are 0.93 to 1.05).
 
+On cells that are longer along the flow ($`\Delta x > \Delta y`$), the crosswind
+numerical diffusion falls to
+$`D_\perp = (p_d/2)\,u\,\Delta y^2/\Delta x`$. The share of the flux on the
+diagonal links stays the same, and the flow moves to the next row fewer times
+over the same distance. In trial runs with $`\Delta x`$ = 20 m and 40 m at
+$`\Delta y`$ = 10 m, the result was 1.00 times this formula in both.
+
 <a id="orientation"></a>
 
 ### 2.3 Dependence on the direction (comparison with the 4-neighbour grid and the two-link decomposition)

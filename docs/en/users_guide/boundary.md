@@ -444,6 +444,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - [test/wqbound](../../../test/wqbound/en/README.md): check that a water-level cell acts as outside water for water-quality substances (it passes on the substance that flows in without storing it, and backflow brings in water at the boundary concentration).
 - [test/nest_identity](../../../test/nest_identity/en/README.md): the `flather` configuration compares a nested boundary driven by a still-water parent with a stand-alone radiation boundary.
 - [test/nhcurrent](../../../test/nhcurrent/en/README.md): prescribed-stage settings that maintain a uniform current and generate a sinusoidal wave.
+- [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): an example with prescribed water level cells at both ends of a canal reach, set to the measured level. The discharge is fitted with the roughness, and the water surface and velocity are compared with measurements.
 - Annotated example of all parameters: [examples/List_samples/list_boundary.txt](../../../examples/List_samples/en/list_boundary.txt)
 - Edge boundaries (walls compared with long-wave radiation): [tutorials/wave](../../../tutorials/wave/en/README.md) Step 3
 - Structures such as drainage pumps and sluice gates are on the fn_structure side ([structures chapter](structure.md)).
@@ -499,6 +500,13 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   the section follows the rule of `inflow_dist` and is not the distribution of a computed upstream flow. Results near the
   inlet depend on that rule and on `f_inflow_edge`, so keep the reach of interest away from the inflow segment
   ([segment inflow](#segment-inflow-list_bound_inflow)).
+- **In a channel whose banks are walls, the velocity downstream of a segment inflow is uneven across the channel**: the
+  inflow faces of the cells at the wall corners close and their share of the water goes to the inner cells. Friction evens
+  it out over 1 to 2 times the length $`h^{4/3}/(2 g n^2)`$ ($`h`$ is the depth and $`n`$ Manning's roughness). In a trial
+  with a flat channel 12 m wide and 1.55 m deep with n = 0.020 on 2 m cells, this length was 230 m and the velocity was
+  0.86-1.13 times the mean of the section at 100 m and 0.96-1.04 times at 400 m. When the velocity distribution across the
+  channel matters, use prescribed water level cells at the upstream end too and fit the discharge with the roughness
+  (example [canal_tracer](../../../examples/canal_tracer/en/README.md)).
 - **Substances in water entering through open edges**: water that enters through a type 2 edge is clean for transported
   substances, and through a type 3 edge it enters with the concentration of the mirror cell. No setting gives a
   concentration to an edge (bring in water carrying substances with a segment inflow; prescribed water level cells take a

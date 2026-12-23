@@ -1,0 +1,11 @@
+# Coachella Canal near Holtville, California: channel geometry and flow data of the six sections
+# Source: Godfrey and Frederick (1963), USGS open-file report "Dispersion in natural streams", tables 27 and 30, https://pubs.usgs.gov/unnumbered/1686/report.pdf
+#   (the same values, without the fall at 13,000 ft, are in table 12B of USGS Professional Paper 433-K)
+# q, v, area, width, depth, rh: from the discharge measurements of 10 May 1960; fall: drop of the water surface from the injection section, observed during the tracer tests
+section,x_ft,q_cfs,v_fps,area_ft2,width_ft,depth_ft,rh_ft,fall_ft
+1,1000,911,2.20,414,80,5.18,4.88,0.12
+2,3000,897,2.19,410,78,5.26,5.02,0.37
+3,6000,885,2.33,379,80,4.74,4.55,0.76
+4,9000,900,2.17,415,82,5.06,4.87,0.97
+5,13000,901,2.00,450,89,5.06,4.85,1.47
+6,18000,903,2.32,390,72,5.42,5.10,2.01
