@@ -55,13 +55,14 @@ related checks and examples.
 - [Interoperability (BMI)](../../bmi/README.en.md) — advancing the run from Python or other models and exchanging state and inputs with it (BMI 2.0; built separately)
 
 **Part III: Feature reference**
-- [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) — choice of grid and governing equations, numerical constants, adaptive Runge-Kutta, fluxes and stabilization, advection and diffusion terms, non-hydrostatic correction <details><summary>Explanations (13)</summary>
+- [Shallow water computation](users_guide/swflow.md) (&list_enc, numerical parameters) — choice of grid and governing equations, numerical constants, adaptive Runge-Kutta, fluxes and stabilization, advection and diffusion terms, non-hydrostatic correction <details><summary>Explanations (14)</summary>
   - [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md) — terms of the shallow water equations, sub- and supercritical flow, uses of the dynamic, diffusion and kinematic waves, why the dynamic wave is the default, limits of the hydrostatic approximation (primer)
   - [Eight and four neighbours](users_guide/connectivity.md) — the 4- and 8-neighbourhood, the spurious depressions that a 4-neighbour computation makes in oblique valleys and their cause, exchange with cells that touch at a corner and its limits (primer)
   - [ENC grid and time integration](users_guide/encgrid.md) — passage widths of the eight-direction grid, continuity, cell-velocity reconstruction, pressure/friction/drag terms, adaptive Runge-Kutta, time centering, Courant number
   - [Choosing the diagonal share d](users_guide/diagratio.md) — conveyance, direction of the error, time-step limit and crosswind numerical diffusion as d changes, the best value for each criterion, the recommended value for each process (intermediate to advanced)
   - [Passage-width adjustment](users_guide/passage_width.md) — reassignment of the passage widths of blocked directions, how blockage is measured, the view of effective resolution, known biases (intermediate to advanced)
   - [Steep-slope gravity correction](users_guide/steep_slope.md) — the effective gravity g cos²θ, slope-parallel friction and sediment shear, which gradient each edge uses, comparison with published studies (intermediate to advanced)
+  - [Overflow and free overfall](users_guide/overflow.md) — where formulas are used and where the shallow water equations are solved, submerged and oblique overflow, levees made of terrain, telling a step from a steep slope
   - [Advection schemes](users_guide/advection.md) — the default computation in brief, the momentum control volume of the conservative form, stencils and the limiter, choosing a scheme, scalar transport
   - [One-cell-wide channels and the upwind donors of the advection term](users_guide/advection_donor.md) — physical and artificial braking, jumps at the wet/dry switch, the rule that treats thin donors as neutral, the difference in the Chichibu catchment
   - [The cap on the edge depth toward higher ground](users_guide/dry_head_cap.md) — why the edge depth toward higher ground is capped by the energy head, how the options differ, the velocity head of the entering flow and its upper limit, limits
@@ -121,7 +122,7 @@ related checks and examples.
 - [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
-- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 906 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 907 parameter names to their chapters
 
 ---
 

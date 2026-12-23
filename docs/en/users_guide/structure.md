@@ -11,9 +11,9 @@ type). The discharge formulas and the basis of the coefficients are in
 [the hydraulics of structures and boundaries](hydraulics.md).
 
 When a weir or dam is built from the terrain instead of a structure (for example, in a computation that moves
-sediment), make the crest of the spillway at least 2 cells long in the flow direction. A 1-cell crest with a large drop
-right below it overestimates the overflow ("Weirs and dams built from the terrain" in §1 of
-[the hydraulics supplement](hydraulics.md#1-weir-formula-honma)).
+sediment), make the crest of the spillway at least 2 cells long in the flow direction. A 1-cell crest passes
+more water than the weir formula. If 2 cells are not possible, use `f_overfall = 1` in `&list_enc`
+([Overflow and free overfall](overflow.md#41-choosing-how-to-represent-a-levee-or-weir) §4.1).
 
 **Contents**
 

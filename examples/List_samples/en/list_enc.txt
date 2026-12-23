@@ -50,6 +50,15 @@
                             !   term with a variable gravity g' (returns to g in
                             !   deep water with a horizontal surface;
                             !   experimental; developer.md §100)
+  !f_overfall = 0           ! flow over and down steps of the terrain (crests of
+                            !   levees and weirs, edges of cliffs)
+                            !   (0: no special treatment (default), 1: put a
+                            !   floor under the force that pushes the water out
+                            !   at the edge of a step, and cap the discharge
+                            !   over a one-cell crest with critical flow. No
+                            !   threshold of step height; it does not act on
+                            !   continuous slopes. Needs f_govequation = 0.
+                            !   Explained in docs/en/users_guide/overflow.md)
   !f_exflux_reduction = 1   ! suppression of excessive outgoing fluxes (prevents
                             !   negative depths at dry-bed fronts; on is
                             !   recommended for runs with dry beds)

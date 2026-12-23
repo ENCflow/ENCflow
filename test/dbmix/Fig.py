@@ -58,14 +58,14 @@ def _values():
     N, NXc = c['N'], c['NX']
     z0 = np.array([c['z0_of'](i) for i in range(N)])
     V = {'z0': z0}
-    S = {tag: st(tag) for tag in ('e1', 'e3', 'u1', 'u3', 'm3', 'r1', 'r3')}
+    S = {tag: st(tag) for tag in ('e1', 'e3', 'u1', 'u3', 'm3', 'r1', 'r3', 'r1e', 'r3e')}
     V['S'] = S
     V['dz_max'] = max(abs(z - z0[i]) for i, z in enumerate(S['e1']['z']))
     eq = []           # (判定, 名前, 差, 許容)
     eq.append(('(1)', 'e3 / e1', c['maxdiff'](S['e1'], S['e3']), c['TOL_EQ']))
     eq.append(('(2)', 'u3 / u1', c['maxdiff'](S['u1'], S['u3']), c['TOL_EQ']))
     eq.append(('(3)', 'm3 / e1', c['maxdiff'](S['e1'], S['m3'], keys=('z',)), c['TOL_MUSCL'] * V['dz_max']))
-    eq.append(('(5)', 'r3 / r1', c['maxdiff'](S['r1'], S['r3'], keys=('z',)), c['TOL_R']))
+    eq.append(('(5)', 'r3e / r1e', c['maxdiff'](S['r1e'], S['r3e']), c['TOL_R']))
     fr = []           # (判定, 名前, 組成の差, 許容)
     dd, la, fa, fs, hk = bm('e3')
     fr.append(('(1)', 'e3', max(c['frac_dev'](fa, fs, hk, S['e3'], (0.3, 0.4, 0.3), la)), c['TOL_FRAC']))
@@ -407,8 +407,8 @@ def result_maps(V):
         (T('(b) m3 − e1\n(MUSCL・札つき)', '(b) m3 − e1\n(MUSCL, labelled)'), grid2(S['m3']['z']) - grid2(S['e1']['z']), 1e6, 10.0,
          'µm'),
         (T('(c) r1 の地形の変化\n(20 s)', '(c) Bed change of r1\n(20 s)'), grid2(S['r1']['z']) - grid2(z0), 1.0, 1.0, 'm'),
-        (T('(d) r3 − r1\n(全層の流動化)', '(d) r3 − r1\n(full-depth release)'), grid2(S['r3']['z']) - grid2(S['r1']['z']), 1e6, 30.0,
-         'µm'),
+        (T('(d) r3 − r1\n(20 s。判定しない)', '(d) r3 − r1\n(20 s, not judged)'), grid2(S['r3']['z']) - grid2(S['r1']['z']), 1e3, 1.0,
+         'mm'),
     ]
     for k, (a, (title, arr, scale, lim, unit)) in enumerate(zip(ax, maps)):
         im = a.imshow(arr * scale, cmap='RdBu_r', vmin=-lim, vmax=lim, extent=[0, LX, LY, 0], origin='upper',

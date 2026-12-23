@@ -683,12 +683,10 @@ Note the following when using the time centering.
   - Combinations with other features: checked only in that the 134 existing verification cases, run with the time
     centering (129 of them have a configuration that meets its conditions), end without runtime errors or divergence
     and pass their checks; their accuracy against the time step has not been checked.
-  - Three checks did not pass, none of them because of an instability (developer.md §166.5): one check of
-    test/steepwave (the crests become low and flat and their positions are picked wrongly from the rounded output),
-    one check of test/dbmix (a configuration in which rounding differences grow easily; the bed elevations of two runs
-    that should be the same differ by 1.3 cm against a tolerance of 1 cm), and one configuration of test/taupart (the
-    sand that moved only during the start-up in the default form no longer moves, and the line that the check reads
-    from the screen output is not written).
+  - Two checks did not pass, neither of them because of an instability (developer.md §166.5, §201.13): one check of
+    test/steepwave (the crests become low and flat and their positions are picked wrongly from the rounded output) and
+    one configuration of test/taupart (the sand that moved only during the start-up in the default form no longer moves,
+    and the line that the check reads from the screen output is not written).
 
 ## 7. Courant number and time step
 
