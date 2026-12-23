@@ -17,7 +17,8 @@
   121 m³/m の砂を積もらせます。厚さは汀線から 0.5〜2 km の平均で 6 cm ほどです。砂のもとは海底ではなく、砂浜と浜堤です。
 - **海岸堤防は低地の砂を 18 %に、海岸林は 47 %に減らします。** 堤防(天端 6.2 m)は、津波が 2.5 m ほど越えても、
   低地へ入る水を 2 割強に減らします。海岸林(幅 300 m)は、浸水の距離を 9 %しか縮めませんが、砂を半分にします。両方が
-  あると 10 %です。
+  あると 10 %です。海岸林の値は、林床の砂が動きにくいときのものです。幹のまわりの乱れで裸の砂の林床が掘れるとした試作の
+  計算では、75〜110 %に戻りました([限界](#このモデルで表せないこと精度の限界)の節)。
 - **効く順は砂の計算の設定を変えても同じですが、量は 3.5 倍、割合も 1.6〜2.2 倍の幅があります。** 3 通りの設定で、何もない
   海岸の砂の量は 82〜290 m³/m、割合は堤防が 14〜21 %、海岸林が 38〜64 %、両方が 7〜16 %に広がります。
 - **沖の泥は薄く、浸水の端まで届きません。** 海底から来た泥は、低地で厚さ 0.2 mm ほどです。小高の泥の層(0.2〜13.5 cm)
@@ -259,6 +260,14 @@ make figs           # 図(日英)と数表
 - **堤防の面を通る砂**: 掃流砂は海岸堤防の面で止まらず、壁がないかのように通り抜けます
   ([地理情報](../../docs/users_guide/geoinfo.md#海岸堤防))。面を塞いだ計算と比べると、その量は基準で 0.1 m³/m、`_def` で
   1.6 m³/m で、低地の砂の量は 0.2 %以下しか変わりません。
+- **海岸林が砂を減らす割合は、林床の砂が動きにくいときの値です。** 幹の後流の乱れは林床の砂を動きやすくしますが、この計算
+  には入っていません。水路実験から作られた式(Tanino と Nepf 2008。Tseng と Tinoco 2021 の式 (25) による)で見積もると、
+  この林では、基準の設定の砂に働くせん断が、水深 1〜5 m で 4〜6 倍になります。これを入れた試作の計算(本体には入れて
+  いません。開発記録 §202.6)では、林床が 0.2〜0.5 m 掘れ、その砂が低地へ運ばれて、低地の砂は何もなしの 110 %に戻りました
+  (式の係数を 3 分の 1 にすると 75 %)。林床が下草・落ち葉・根に守られて掘れないとした試作では 48 %で、上の結果とほぼ同じ
+  です。林床が裸の砂の海岸に、47 %という割合を当てはめないでください。
+- **林の中に積もる砂は、平均で 1〜3 cm です。** 2011 年の仙台平野の測線では、堆積は海岸林の中で最も厚く、砂が 30 cm ほど
+  だったと報告されています(Richmond ら 2012)。地形も津波も違うので直接は比べられませんが、1 桁小さい値です。
 - **海岸林は倒れず、林床が掘れても流出しません。** 根が砂を留める効果も入りません。木が流出する条件を結果から見積もると、
   次のとおりです。
   - 流れが幹を倒すモーメント($`\frac{1}{4}\rho C_D d\,U^2 h^2`$。d は幹の直径)は、海岸林だけのとき海側の端で 14 kN·m、
@@ -266,10 +275,10 @@ make figs           # 図(日英)と数表
     下限で 10 kN·m です(河川環境総合研究所 2012)。平均の木は残り、根の浅い木は林の海側の半分ほどで倒れる大きさです。海側の
     木が倒れると奥の流れが速くなるので、実際に倒れる範囲はさらに広がります。木が倒れると抵抗が消える試作の計算(本体には
     入れていません。開発記録 §202.6)では、下限の強さで林のほぼ全部が 1 分ほどの間に倒れ、低地の砂は何もなしの 88 %に
-    戻りました。
-  - 林床の侵食は、基準の設定で 6 cm までです。`_def` では林の海側 50 m が 0.5 m より深く掘れ(最大 1.3 m)、根が洗い出される
-    深さになります。深く掘れたセルの木を流木として流す計算は[流木](../../docs/users_guide/driftwood.md)の機能でできますが、
-    流出した後も林の抵抗は残ります。
+    戻りました。幹の乱れも入れると、根元が掘れて根が弱くなるので、下限の 1.4 倍の強さ(14 kN·m)でも 97 %が倒れました。
+  - 林床の侵食は、基準の設定で 6 cm まで、幹の乱れを入れた試作では林の海側の端で 0.5 m です。`_def` では林の海側 50 m が
+    0.5 m より深く掘れ(最大 1.3 m)、根が洗い出される深さになります。深く掘れたセルの木を流木として流す計算は
+    [流木](../../docs/users_guide/driftwood.md)の機能でできますが、流出した後も林の抵抗は残ります。
 - **砂の量は、設定で数倍変わります。** 絶対値を使うときは、砂の設定を変えた計算の幅を添えてください。
 - **単一の粒径**です。陸へ向かって細かくなる分布や、級化の構造は出ません。
 - **泥と砂は独立に動きます。** 泥が砂を覆って守ること、泥が混じって砂が動きにくくなることは入りません。陸の土は削れません。
@@ -296,6 +305,10 @@ make figs           # 図(日英)と数表
 - Kusumoto, S., Imai, K., Gusman, A. R. and Satake, K. (2020): Reduction effect of tsunami sediment transport by a
   coastal forest: Numerical simulation of the 2011 Tohoku tsunami on the Sendai Plain, Japan, *Sedimentary Geology*, 407,
   105740. doi:[10.1016/j.sedgeo.2020.105740](https://doi.org/10.1016/j.sedgeo.2020.105740)
+- Richmond, B., Szczuciński, W., Chagué-Goff, C., Goto, K., Sugawara, D., Witter, R., Tappin, D. R., Jaffe, B., Fujino,
+  S., Nishimura, Y. and Goff, J. (2012): Erosion, deposition and landscape change on the Sendai coastal plain, Japan,
+  resulting from the March 11, 2011 Tohoku-oki tsunami, *Sedimentary Geology*, 282, 27–39.
+  doi:[10.1016/j.sedgeo.2012.08.005](https://doi.org/10.1016/j.sedgeo.2012.08.005)(要旨で確かめた)
 - Szczuciński, W., Kokociński, M., Rzeszewski, M., Chagué-Goff, C., Cachão, M., Goto, K. and Sugawara, D. (2012):
   Sediment sources and sedimentation processes of 2011 Tohoku-oki tsunami deposits on the Sendai Plain, Japan — Insights
   from diatoms, nannoliths and grain size distribution, *Sedimentary Geology*, 282, 40–56.
@@ -303,6 +316,11 @@ make figs           # 図(日英)と数表
 - Takashimizu, Y., Urabe, A., Suzuki, K. and Sato, Y. (2012): Deposition by the 2011 Tohoku-oki tsunami on coastal
   lowland controlled by beach ridges near Sendai, Japan, *Sedimentary Geology*, 282, 124–141.
   doi:[10.1016/j.sedgeo.2012.07.004](https://doi.org/10.1016/j.sedgeo.2012.07.004)
+- Tanino, Y. and Nepf, H. M. (2008): Lateral dispersion in random cylinder arrays at high Reynolds number, *Journal of
+  Fluid Mechanics*, 600, 339–371.(Tseng と Tinoco 2021 からの引用)
+- Tseng, C.-Y. and Tinoco, R. O. (2021): A two-layer turbulence-based model to predict suspended sediment concentration in
+  flows with aquatic vegetation, *Geophysical Research Letters*, 48(3), e2020GL091255.
+  doi:[10.1029/2020GL091255](https://doi.org/10.1029/2020GL091255)
 - Winterwerp, J. C., van Kesteren, W. G. M., van Prooijen, B. and Jacobs, W. (2012): A conceptual framework for shear
   flow–induced erosion of soft cohesive sediment beds, *Journal of Geophysical Research*, 117, C10020.
   doi:[10.1029/2012JC008072](https://doi.org/10.1029/2012JC008072)

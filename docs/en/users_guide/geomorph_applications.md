@@ -90,7 +90,9 @@ strong flow is too weak.
 at the shoreline erodes the beach and the beach ridge and deposits sand and mud on the lowland, for the four combinations
 with and without a coastal levee and a coastal forest. The sand on the lowland falls to about 20 % with the levee and to
 about half with the forest. With other sand settings the order of the effects is the same, but the ratio with the forest
-ranges from 40 to 60 % and the amount of sand itself changes by a factor of more than three.
+ranges from 40 to 60 % and the amount of sand itself changes by a factor of more than three. The ratio with the forest
+holds where the sand of the forest floor hardly moves. The erosion of a bare sandy floor by the turbulence of the trunks is
+not included in the computation ("What this model cannot represent and the limits of accuracy" of the example).
 
 [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) computes a flume experiment of a tsunami
 entering a harbor and compares the erosion and deposition around the harbor with the measurements. It gives the measured

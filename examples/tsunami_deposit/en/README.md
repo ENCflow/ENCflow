@@ -21,7 +21,10 @@ Comparing the method with the measurements of a flume experiment is the task of
   shoreline is about 6 cm. The sand comes from the beach and the beach ridge, not from the seabed.
 - **The coastal levee reduces the sand on the plain to 18 % and the coastal forest to 47 %.** Although the tsunami overtops
   the levee (crest 6.2 m) by about 2.5 m, the levee reduces the water entering the plain to a little over 20 %. The forest
-  (300 m wide) shortens the inundation by only 9 % but halves the sand. With both, the sand is 10 %.
+  (300 m wide) shortens the inundation by only 9 % but halves the sand. With both, the sand is 10 %. The value for the
+  forest holds where the sand of the forest floor hardly moves. In a trial computation in which the turbulence around the
+  trunks erodes a floor of bare sand, it returned to 75 to 110 % (see the section on the
+  [limits](#what-this-model-cannot-represent-and-the-limits-of-accuracy)).
 - **The order of the effects does not depend on the sand settings, but the amounts vary by a factor of 3.5 and the ratios
   by a factor of 1.6 to 2.2.** Over three settings the sand on the unprotected coast ranges from 82 to 290 m³/m, and the
   ratio from 14 to 21 % for the levee, 38 to 64 % for the forest and 7 to 16 % for both.
@@ -296,6 +299,17 @@ plain without protection (121 m³/m).
   wall ([geographic information](../../../docs/en/users_guide/geoinfo.md#seawall)). Compared with a computation whose levee
   face is closed to bedload, the amount is 0.1 m³/m with the base setting and 1.6 m³/m with `_def`, and the sand on the plain
   changes by 0.2 % or less.
+- **The ratio for the forest holds where the sand of the forest floor hardly moves.** The turbulence in the wakes of the
+  trunks makes the sand of the floor move more easily, but this computation does not include it. By a formula based on flume
+  experiments (Tanino and Nepf 2008, as given in Eq. (25) of Tseng and Tinoco 2021), the shear on the sand in this forest
+  with the base setting becomes 4 to 6 times as large at depths of 1 to 5 m. In a trial version with this effect (not
+  included in ENCflow; developer.md §202.6, in Japanese), the forest floor was eroded by 0.2 to 0.5 m, its sand was carried
+  to the plain, and the sand on the plain returned to 110 % of that without protection (75 % with one third of the
+  coefficient of the formula). In a trial with a floor protected from erosion by undergrowth, litter and roots, the ratio
+  was 48 %, nearly the same as the result above. Do not apply the ratio of 47 % to a coast whose forest floor is bare sand.
+- **The sand left inside the forest is 1 to 3 cm thick on average.** On a transect of the Sendai Plain in 2011 the deposit
+  was thickest in the coastal forest, with about 30 cm of sand (Richmond et al. 2012). The terrain and the tsunami differ, so
+  the two cannot be compared directly, but the computed value is one order smaller.
 - **The trees do not fall, and they are not washed away when the forest floor is scoured.** The binding of sand by roots is
   not included either. The results give the following estimate of the conditions for losing the trees.
   - The moment of the flow that overturns a trunk ($`\frac{1}{4}\rho C_D d\,U^2 h^2`$, with d the trunk diameter) is 14 kN·m at
@@ -305,11 +319,12 @@ plain without protection (121 m³/m).
     seaward half of the forest. The flow farther inland speeds up when the seaward trees fall, so the trees fall over a wider
     range than this estimate. In a trial version in which fallen trees lose their drag (not included in ENCflow;
     developer.md §202.6, in Japanese), nearly the whole forest fell within about one minute with the lower-bound strength,
-    and the sand on the plain returned to 88 % of that without protection.
-  - The forest floor is eroded by 6 cm at most with the base setting. With `_def`, the seaward 50 m of the forest is scoured
-    by more than 0.5 m (up to 1.3 m), a depth at which the roots are washed out. The [driftwood](../../../docs/en/users_guide/driftwood.md)
-    function can carry away the trees of deeply scoured cells as driftwood, but the drag of the forest remains after they
-    are gone.
+    and the sand on the plain returned to 88 % of that without protection. With the turbulence of the trunks as well, the
+    scour weakens the roots, and 97 % of the trees fell even with 1.4 times the lower-bound strength (14 kN·m).
+  - The forest floor is eroded by 6 cm at most with the base setting, and by 0.5 m at the seaward end of the forest in the
+    trial with the turbulence of the trunks. With `_def`, the seaward 50 m of the forest is scoured by more than 0.5 m (up to
+    1.3 m), a depth at which the roots are washed out. The [driftwood](../../../docs/en/users_guide/driftwood.md) function can
+    carry away the trees of deeply scoured cells as driftwood, but the drag of the forest remains after they are gone.
 - **The amount of sand changes several-fold with the settings.** When you use absolute values, give the spread of runs with
   different sand settings as well.
 - **A single grain size**: fining toward the land and graded bedding do not appear.
@@ -341,6 +356,10 @@ the inundation limit (2,818 m) are the values of the paper (CC BY 4.0).
 - Kusumoto, S., Imai, K., Gusman, A. R. and Satake, K. (2020): Reduction effect of tsunami sediment transport by a
   coastal forest: Numerical simulation of the 2011 Tohoku tsunami on the Sendai Plain, Japan, *Sedimentary Geology*, 407,
   105740. doi:[10.1016/j.sedgeo.2020.105740](https://doi.org/10.1016/j.sedgeo.2020.105740)
+- Richmond, B., Szczuciński, W., Chagué-Goff, C., Goto, K., Sugawara, D., Witter, R., Tappin, D. R., Jaffe, B., Fujino,
+  S., Nishimura, Y. and Goff, J. (2012): Erosion, deposition and landscape change on the Sendai coastal plain, Japan,
+  resulting from the March 11, 2011 Tohoku-oki tsunami, *Sedimentary Geology*, 282, 27–39.
+  doi:[10.1016/j.sedgeo.2012.08.005](https://doi.org/10.1016/j.sedgeo.2012.08.005) (checked in the abstract)
 - Szczuciński, W., Kokociński, M., Rzeszewski, M., Chagué-Goff, C., Cachão, M., Goto, K. and Sugawara, D. (2012):
   Sediment sources and sedimentation processes of 2011 Tohoku-oki tsunami deposits on the Sendai Plain, Japan — Insights
   from diatoms, nannoliths and grain size distribution, *Sedimentary Geology*, 282, 40–56.
@@ -348,6 +367,11 @@ the inundation limit (2,818 m) are the values of the paper (CC BY 4.0).
 - Takashimizu, Y., Urabe, A., Suzuki, K. and Sato, Y. (2012): Deposition by the 2011 Tohoku-oki tsunami on coastal
   lowland controlled by beach ridges near Sendai, Japan, *Sedimentary Geology*, 282, 124–141.
   doi:[10.1016/j.sedgeo.2012.07.004](https://doi.org/10.1016/j.sedgeo.2012.07.004)
+- Tanino, Y. and Nepf, H. M. (2008): Lateral dispersion in random cylinder arrays at high Reynolds number, *Journal of
+  Fluid Mechanics*, 600, 339–371. (Quoted from Tseng and Tinoco 2021)
+- Tseng, C.-Y. and Tinoco, R. O. (2021): A two-layer turbulence-based model to predict suspended sediment concentration in
+  flows with aquatic vegetation, *Geophysical Research Letters*, 48(3), e2020GL091255.
+  doi:[10.1029/2020GL091255](https://doi.org/10.1029/2020GL091255)
 - Winterwerp, J. C., van Kesteren, W. G. M., van Prooijen, B. and Jacobs, W. (2012): A conceptual framework for shear
   flow–induced erosion of soft cohesive sediment beds, *Journal of Geophysical Research*, 117, C10020.
   doi:[10.1029/2012JC008072](https://doi.org/10.1029/2012JC008072)

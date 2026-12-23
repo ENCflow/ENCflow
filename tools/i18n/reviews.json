@@ -356,9 +356,9 @@
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "f74a315e9d30ed3b05859dab0172ed2dfe097862f1fa0e759a17cb249d1e2561",
-      "target_sha256": "dbe5c02f5bc4359b928a952c0f82cfa3ff3d63dcb3b036d7dac81baf388ee7e3",
-      "reviewer": "Claude (Claude Code session; tsunami_dune, tsunami_deposit and the limits found while making them: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "2404433de6c9407dd81505351c4cad9a612d69fc93374c6ca10e78ee8e4375ea",
+      "target_sha256": "603a24f3f85923eee47bacae0d6eed0dbb021f65c3911ad7591f68e566f4e7d5",
+      "reviewer": "Claude (Claude Code session; limits of the coastal forest found by trial runs: the changed passages were written in Japanese and English in the same work and read side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -653,9 +653,9 @@
     {
       "source": "docs/users_guide/vegetation.md",
       "target": "docs/en/users_guide/vegetation.md",
-      "source_sha256": "8dfd78eebb38824b7b08e20093514a9f94df0de92d17f0b8b0ea4693e0c1e9df",
-      "target_sha256": "f8da312bd77fe60e12f47091bc3a548932e70d3b6c4f00a9cc60788bdd048312",
-      "reviewer": "Claude (Claude Code session; tsunami_dune, tsunami_deposit and the limits found while making them: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "2ae9d27e2476bfbef5282d2e292100fab268c501de7f496d9cd03f3526c55599",
+      "target_sha256": "2f1cc8494a23fb3c6cfaeac6a6e33a0bd4697bc2e1a30d973d93e0bae70ba74c",
+      "reviewer": "Claude (Claude Code session; limits of the coastal forest found by trial runs: the changed passages were written in Japanese and English in the same work and read side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5189,9 +5189,9 @@
     {
       "source": "examples/tsunami_deposit/README.md",
       "target": "examples/tsunami_deposit/en/README.md",
-      "source_sha256": "16d1ca61441ef0622c10905d03aab900fb0b0d1767709a53914e1209bca13bdd",
-      "target_sha256": "65f14b457f1ef5e565752c63bcf825def468db36ef1a6123036afc5ab27e0b10",
-      "reviewer": "Claude (Claude Code session; new page: the Japanese and the English text written in the same work and read side by side from beginning to end; numbers and code spans compared by script)",
+      "source_sha256": "9dc67db93cfeb3eabcaa951350c9c5f7d995e38b3cf456791f642bbf7651a63c",
+      "target_sha256": "74bf7f1a932c53248ab10676fc5a8e9a7edecd14b55352316bd2c626928abf36",
+      "reviewer": "Claude (Claude Code session; limits of the coastal forest found by trial runs: the changed passages were written in Japanese and English in the same work and read side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },

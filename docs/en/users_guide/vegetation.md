@@ -366,8 +366,14 @@ resistance of the trees in n, and using it together with the drag of trees and f
 - **Vertical structure**: the turbulence of the trunk wakes and the flow beneath the crowns (flow with velocities
   separated in the vertical) are not represented.
 - **Sediment in submerged vegetation**: the bed shear is computed with the depth-averaged velocity, so it is
-  overestimated inside submerged vegetation. The increase of bed load by the turbulence of the trunk wakes is not
-  included either. The vegetation drag does not enter the bed shear (as for buildings).
+  overestimated inside submerged vegetation. The vegetation drag does not enter the bed shear (as for buildings).
+- **Sediment inside a forest**: the turbulence of the trunk wakes makes the sand of the bed move more easily, but this
+  effect enters neither the bed load nor the suspended load. By a formula based on flume experiments[^tseng21], the
+  shear on the sand (computed with a grain roughness of 0.012) becomes about 5 times as large at a depth of 3 m in a
+  forest with a trunk diameter of 20 cm and 0.1 trees/m². On a forest floor of bare sand the erosion inside the forest
+  is underestimated, and the reduction of the sand by the forest is overestimated. The
+  [tsunami_deposit example](../../../examples/tsunami_deposit/en/README.md), a coastal section with a tsunami, gives
+  the results of a trial with this effect.
 - **Flexible vegetation**: the reduction of resistance by the bending of reeds and willow branches (a decrease with
   a power of the velocity) is not included. The resistance is overestimated in floods with high velocities.
 - **Variation of C_D**: the variation of $`C_D`$ with Re and porosity is represented by the values given.
@@ -407,6 +413,7 @@ resistance of the trees in n, and using it together with the drag of trees and f
 [^pwri10]: International Centre for Water Hazard and Risk Management, Public Works Research Institute (2010): Technical Memorandum of PWRI No. 4177 (guideline for coastal forests that attenuate tsunamis; in English). (The definition of C_D-all and α β of Tanaka et al. 2007, C_D-ref = 1.0.)
 [^tanaka11]: Tanaka, N. (2011): a chapter in an InTech book (α β of tropical species; tsunamis 3–5 m high).
 [^tanaka12]: Tanaka, N. (2012): Journal of JSCE, Ser. B1 (Hydraulic Engineering), 68(4), II_7–II_15. doi:10.2208/jscejhe.68.II_7. (Coastal forests on the Sendai plain in 2011, C_d = 0.2 of broken trees.)
+[^tseng21]: Tseng, C.-Y. and Tinoco, R. O. (2021): A two-layer turbulence-based model to predict suspended sediment concentration in flows with aquatic vegetation. *Geophysical Research Letters*, 48(3), e2020GL091255. doi:10.1029/2020GL091255. (Eqs. (25) and (27). Eq. (25) is from Tanino, Y. and Nepf, H. M. (2008): *Journal of Fluid Mechanics*, 600, 339–371. Checked in the accepted manuscript.)
 [^mangoku]: Kofu River and National Highway Office, Kanto Regional Development Bureau, MLIT: description page and booklet of Mangokurin (in Japanese; about 500 trees, about 15 ha).
 [^ji26]: Ji et al. (2026): data of vegetation experiments in a field-scale compound channel of KICT. Zenodo, doi:10.5281/zenodo.19063367 (CC BY 4.0; the paper is under review).
 [^shigeeda02]: Shigeeda, M., Akiyama, J. and Kobayashi, T. (2002): Control of flood flows by placing flood retarding plantations. Advances in River Engineering (河川技術論文集), 8, 133–138. doi:10.11532/river.8.0_133 (In Japanese.)
