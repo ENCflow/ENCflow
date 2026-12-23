@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "fc986ec1dc91d3636ab9c640dcd0bbea2844b596d80e0485b9801b03f657fbd6",
-      "target_sha256": "e15d66e13f4d5f7b95f2e051f4202ce704718fccc98f9522e621f46e900b7297",
-      "reviewer": "Claude (Claude Code session; loss of trees by scour and overturning (fn_vegloss) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
+      "source_sha256": "9bad26dff7b6925110db4d5d446010986a5706e64de834782ec08cff39e6a3d8",
+      "target_sha256": "a874e8ffb5eef4e8c05f013547fbe394aed978b6f1a15f0ac40167939b0645d8",
+      "reviewer": "Claude (Claude Code session; one limit on the rows at the edge of a forest added in both files; compared the added text and its position; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5765,9 +5765,9 @@
     {
       "source": "examples/tsunami_treeloss/README.md",
       "target": "examples/tsunami_treeloss/en/README.md",
-      "source_sha256": "f0fbada8c12445ff065fc8d1be9a14efb5a129f988253d6196a825eae4a6fdbf",
-      "target_sha256": "df2923ee0253aecc243ba63ec673607e78a3faaac9eeefb57de8880372cab49f",
-      "reviewer": "Claude (Claude Code session; new page: the Japanese and the English text written in the same work and read side by side from beginning to end; numbers and code spans compared by script)",
+      "source_sha256": "2ad19fda2cbe09d133ad90c5d65a7a7ca7d69a09bd748b363b34b80529bc0080",
+      "target_sha256": "33817b044402139e4de1c7ebe971597cb535073daaaeb154dc00431a141f87df",
+      "reviewer": "Claude (Claude Code session; new page: the Japanese and the English text written in the same work and read side by side from beginning to end; numbers and code spans compared by script; one sentence on the case names added in both files afterwards)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },

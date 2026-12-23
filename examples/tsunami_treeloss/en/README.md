@@ -214,7 +214,9 @@ With an incoming wave of 6.1 m (`loss_floor_h110`) the gaps on the protected flo
 flow, and after 4 minutes the loss stops, leaving strips along the flow. The flow gathers in the gaps: after 5 minutes the unit
 discharge is 22 m²/s in the gaps and 16 m²/s inside the strips. Where the flow gathers on one side it weakens on the other, so
 trees of the same strength fall in one place and stay in the next. The strips are narrow on the seaward side and wide on the
-landward side (11 % of the trees stand in the seaward 50 m of the forest and 40 % in the landward 50 m).
+landward side (11 % of the trees stand in the seaward 50 m of the forest and 40 % in the landward 50 m). The runs with
+other settings are `loss_floor_h110_<setting>_t10` (stopped after 10 minutes); the head of `make_init.py` explains `<setting>`
+(in Japanese).
 
 **The strips form because the flow gathers.** If the flow does not change when a tree falls (a hypothetical case with a
 residual drag of 1), only 1 to 5 rows at the seaward edge fall and 97 % of the trees stay. If a fallen tree leaves no drag

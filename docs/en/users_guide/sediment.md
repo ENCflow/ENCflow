@@ -775,6 +775,11 @@ What it cannot do, and limits of accuracy:
   layers of branches, leaves and prop roots is not included either (the formula uses only the stem diameter).
 - The local scour by the vortices around the foot of the stems (horseshoe vortices) is not included. The original paper adds
   this part as a third term.
+- The erosion and deposition in the one or two rows at the edge of a forest are set by the grid size, because the drag of the
+  trees and the turbulence of the stems change within one cell. In the example
+  [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md) the rows at the edge were scoured about twice as deep as
+  those around them, and with half the grid size the same rows, counted in cells, were affected. Read the depth of the scour a few
+  rows inside the edge.
 - The effect of the turbulence that strengthens the vertical mixing and slows the settling of suspended sediment is not
   included, nor is the binding of sand by roots.
 
