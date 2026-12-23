@@ -298,7 +298,8 @@ other side. The boundary faces are treated as follows (panel (c)).
   one cell in the normal direction has no such edge, so the run stops at start-up.
 - **Walls, river levees (virtual walls) and sea cells**: no bed load passes. The same holds for the edges of the
   levees and outlets of resolved plots of [paddy-field storage](paddy.md) (the flow over the walls carries suspended
-  sediment; sea cells in §1).
+  sediment; sea cells in §1). The edges of a seawall (coastal levee; `fn_seawall`, `seawall0`) are an exception: bed load
+  passes them ("What cannot be done" under [seawalls](geoinfo.md#seawall)).
 
 **Cap on climbing steps (`fluv_stepcap`).** Because the edge hydraulics are two-cell averages, an edge between a deep
 pool and a shallow, fast cell on a step higher than half the pool depth (such as the crest of a dam or weir) gives the

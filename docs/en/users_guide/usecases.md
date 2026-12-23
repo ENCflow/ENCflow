@@ -677,9 +677,9 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
+| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
 | [Destruction of houses and debris by tsunamis](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) + [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md) |
-| [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
+| [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
 | [Coastal flooding when storm surge and heavy rain coincide](#uc-compound) | [Tide and sea surface](tide.md) + [Boundary conditions](boundary.md) + [Rainfall and weather](forcing.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
 | [Draining lowlands flooded by tsunamis or surges, and the salt water left](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
@@ -687,7 +687,7 @@ in Part I of the user's guide.
 | [River tsunamis (tsunamis running up rivers)](#uc-river-tsunami) | [Tide and sea surface](tide.md) + [Channels](channel.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md) |
 | [Dispersive tsunamis and waves (soliton fission etc.)](#uc-dispersive) | [Shallow water computation](swflow.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md)<br>[landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[test/nhbore](../../../test/nhbore/en/README.md)<br>[test/nhsolitary](../../../test/nhsolitary/en/README.md)<br>[test/nhshelf](../../../test/nhshelf/en/README.md)<br>[test/nhbreak](../../../test/nhbreak/en/README.md) |
 | [Tsunamis from landslides and submarine slides](#uc-landslide-tsunami) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[test/bedslide](../../../test/bedslide/en/README.md) |
-| [Tsunami deposits (resuspension and deposition in the run-up zone)](#uc-tsunami-deposit) | [Sediment and landform change](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) | [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) |
+| [Tsunami deposits (resuspension and deposition in the run-up zone)](#uc-tsunami-deposit) | [Sediment and landform change](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) (+ [Water quality](wq.md)) | [tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_harbor](../../../examples/tsunami_harbor/en/README.md)<br>[test/suspbeta](../../../test/suspbeta/en/README.md) |
 | [Coastal wave height and direction](#uc-waves) | [Coastal wave field](wavefield.md) | [test/wfshoal](../../../test/wfshoal/en/README.md)<br>[test/wfshadow](../../../test/wfshadow/en/README.md)<br>[test/wfreflect](../../../test/wfreflect/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
 | [Wave setup and longshore currents](#uc-setup) | [Coastal wave field](wavefield.md#action-on-the-flow-wf_flow) + [Boundary conditions](boundary.md) | [test/wfcurrent](../../../test/wfcurrent/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
 | [Waves on river mouths, tidal and rip currents](#uc-wave-current) | [Coastal wave field](wavefield.md#change-of-waves-by-currents-f_wf_current) | [test/wfdoppler](../../../test/wfdoppler/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
@@ -739,17 +739,18 @@ in Part I of the user's guide.
   narrow bays and shallow coasts are the right places). Use the non-hydrostatic correction at scales needing dispersion (limits
   section of the example).
 
-<a id="uc-tsunami-deposit"></a>**Resuspension of mud and sand in a bay by tsunamis and deposition in the run-up zone (tsunami deposits)**
-- Suspended sediment f_suspend (bedload f_fluvial for sand as well). The bay is ordinary cells with the initial level
-  f_htype = 2, not the sea mask, and the tsunami enters by long-wave radiation at the edge. The erodible layer is the soil depth sd.
-- Landform change does not act on sea-mask cells, so how the water body is represented is the key. Sand needs no calibration
-  with Itakura-Kishi (f_esform = 2); mud needs calibration of susp_wf, susp_esa, susp_tausc. Single grain size, so up to the
-  thickness and extent of deposits (no landward fining).
-- In a harbor flume experiment (example tsunami_harbor), Itakura-Kishi as it is gives an eroded volume close to the
-  measurement, but the deepest erosion at the main breakwater tip is about half the measured one (the sub tip too deep),
-  the harbor deposition about 60 %, and over 60 % of the eroded sand goes offshore. The eddy-centre deposition (about
-  1 cm measured) is missing by default; susp_secflow alone gathers too much, and adding sec_sat brings it close (one
-  experiment, default coefficients).
+<a id="uc-tsunami-deposit"></a>**Resuspension of seabed mud and sand by tsunamis and deposition in the run-up zone (tsunami deposits)**
+- Suspended sediment f_suspend and bedload f_fluvial. The sea is ordinary cells with the initial level f_htype, not the
+  sea mask (landform change does not act there). The tsunami enters by prescribed water level cells or as a mound of water
+  placed offshore, and the offshore edge is long-wave radiation (in a section one row wide it reflects 40 % of the wave).
+  The erodible layer is the soil depth sd.
+- Sand needs no calibration with Itakura-Kishi (f_esform = 2), but the deposited amount changes several-fold with the
+  grain roughness sed_rn and the settling coefficient f_suspbeta: read the range over the settings (examples tsunami_dune
+  and tsunami_deposit). Single grain size, so up to thickness and extent (no landward fining). Mud is the suspended
+  sediment reinterpreted or, together with sand, one water quality constituent.
+- Compared with flume experiments, the pickup in strong flow is too weak (tsunami_dune), and the deposition in the harbor
+  is about 60 % of the measured one, without the sand at the centre of the eddy by default (tsunami_harbor; the
+  secondary-flow settings bring it close, checked with one experiment).
 
 <a id="uc-waves"></a>**Coastal wave height and direction (shoaling, refraction, breaking, shadows of breakwaters and islands)**
 - The offshore is "computed sea" (ordinary cells with the initial level f_htype = 2). The offshore edge is incident

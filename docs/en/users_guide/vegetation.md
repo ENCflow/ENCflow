@@ -335,7 +335,9 @@ resistance of the trees in n, and using it together with the drag of trees and f
 - The source of driftwood (the standing volume `wst`) is also a separate input. To use the same forest both as drag
   and as a source of driftwood, make both rasters.
 - In this version trees are not bent over or broken by the flow, and the resistance does not change. Fallen trees
-  do not become driftwood either.
+  do not become driftwood either. The drag of the trees also remains in cells whose standing trees were carried away by the
+  function of the driftwood chapter (by erosion of the forest floor, for example). For the flow after the forest is gone,
+  run the case without the drag of the trees as well and read the two results as a range.
 
 ## 11. Limitations and accuracy
 

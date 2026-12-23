@@ -118,6 +118,7 @@
 - [00bn](handoff/00bn.md) リファクタリングの残り(developer.md §167〜§172): 段 1 基準ビルドの移行(手順 (4) とチュートリアルまで済み。残りは例題の回し直し)・段 3 写しの統合(済み。残りは速さと、ほかの写し)・段 4 m_swflow_enc.f90 の整理(済み。残りは写しのまとめ直し)
 - [00bt](handoff/00bt.md) 例題 examples/tsunami_harbor(2026-12-18 作成。港に入る津波の水理実験の流れと地形変化。developer.md §181)の残り
 - [00co](handoff/00co.md) 津波による土砂の巻き上げと堆積の残り(強い流れの巻き上げの式・濃度分布の遅れ・粒径階ごとの浮遊砂。2026-12-22。developer.md §201・§202)
+- [00cp](handoff/00cp.md) 海岸堤防の辺を掃流砂が通る・放射の辺が幅の狭い水路で波を反射する(2026-12-22。developer.md §202.5)
 - [00bu](handoff/00bu.md) 浮遊砂の二次流の輸送 susp_secflow と、急な湾曲での飽和 sec_sat・濃い浮遊砂の上限 susp_cmax(2026-12-19。developer.md §182・§183)の残り
 - [00bw](handoff/00bw.md) Kd 二相分配で、浸透で干上がるセルの粒子態が地下へ入る(2026-12-20。水質の章の点検で発見。developer.md §187.4)
 - [00bv](handoff/00bv.md) 樹木・樹林の抵抗(水害防備林・河道内樹林・海岸林と津波。2026-12-19 合意。docs/vegetation_plan.md)の残り

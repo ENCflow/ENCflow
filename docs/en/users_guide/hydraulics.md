@@ -384,11 +384,25 @@ edge into the formula above gives the reflection coefficient
 
 (the reflection coefficient of a first-order absorbing boundary condition; this family of conditions is Engquist &
 Majda[^engquist77]). It is 0.07 at $`\theta`$ = 30°, 0.17 at 45° and 0.33 at 60°. These are values of the continuous
-equations; the reflection on the grid has not been measured. A wave whose amplitude is not small compared with the depth
-is partly reflected too, because the flux $`\sqrt{gh}\,(\eta - \eta_{ref})`$ differs from the flux of a nonlinear simple
-wave. A nonhydrostatic computation solves the cells within `nh_bc_margin` of the boundary as hydrostatic
-([nonhydrostatic](nonhydrostatic.md) §4), so a short dispersive wave changes speed where it enters that band and is
-partly reflected.
+equations; the reflection of obliquely incident waves on the grid has not been measured. A wave whose amplitude is not
+small compared with the depth is partly reflected too, because the flux $`\sqrt{gh}\,(\eta - \eta_{ref})`$ differs from
+the flux of a nonlinear simple wave. A nonhydrostatic computation solves the cells within `nh_bc_margin` of the boundary
+as hydrostatic ([nonhydrostatic](nonhydrostatic.md) §4), so a short dispersive wave changes speed where it enters that
+band and is partly reflected.
+
+In a narrow channel, a wave at normal incidence is reflected as well. In a corner cell next to a wall edge the diagonal
+face that leaves through the corner is closed, so the width open to the wave is narrower by $`1 - 1/\sqrt{2}`$ = 0.29 of a
+cell for each corner. For a channel $`N`$ cells wide between two walls the open share of the width is
+$`r = 1 - (2 - \sqrt{2})/N`$. The discharge leaving at the edge, $`r\sqrt{gh}\,(a_i + a_r)`$, equals the discharge in the
+channel, $`\sqrt{gh}\,(a_i - a_r)`$, which gives the reflection coefficient
+
+```math
+\left|\frac{a_r}{a_i}\right| = \frac{1 - r}{1 + r}
+```
+
+(0.41 for $`N`$ = 1, 0.11 for 3 and 0.03 for 10). In trial runs of a wave reaching the edge of a channel 30 m deep, a wave
+0.1 m high was reflected with a coefficient of 0.414 for $`N`$ = 1, 0.108 for 3 and 0.013 for 61 (0.005 by the formula),
+and a wave 4 m high with 0.44 for $`N`$ = 1.
 
 **Lateral Neumann (type 3).** The partner cell $`(i_n, j_n)`$ outside the grid is
 taken as the mirror cell $`(\mathrm{clamp}(i_n), \mathrm{clamp}(j_n))`$ moved into the

@@ -461,10 +461,17 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   incidence**: a wave arriving obliquely is partly reflected (for a plane linear long wave, 7 % of the amplitude at 30°
   from the normal, 17 % at 45° and 33 % at 60°; the formula is in §5 of the [explanation](hydraulics.md#5-edge-boundaries)).
   A wave whose amplitude is not small compared with the depth and a short dispersive wave (nonhydrostatic) are partly
-  reflected too. No test or example measures the size of the reflection in a computation. A single grid has no absorbing
-  layer (sponge), so keep the edge away from the area of interest and end the computation before reflected waves return,
-  or place the edge where waves reach it as nearly normally as possible. At an edge through which a flow keeps leaving,
-  the water level rises ([edge boundaries](#edge-boundaries-list_bound_edge)).
+  reflected too. No test or example measures the size of the reflection of obliquely incident waves in a computation. A
+  single grid has no absorbing layer (sponge), so keep the edge away from the area of interest and end the computation
+  before reflected waves return, or place the edge where waves reach it as nearly normally as possible. At an edge through
+  which a flow keeps leaving, the water level rises ([edge boundaries](#edge-boundaries-list_bound_edge)).
+- **Long-wave radiation (type 2) also reflects waves in a narrow channel**: in a corner cell next to a wall edge the
+  diagonal face that leaves through the corner is closed, so the width open to the wave is narrower. In a channel between
+  two walls, 41 % of the height of a wave at normal incidence is reflected at a width of one cell, 11 % at three cells and
+  3 % at ten (formula and trial runs in §5 of the [explanation](hydraulics.md#5-edge-boundaries)). When you compute a
+  tsunami or the like on a section one row wide, place the offshore end far enough away for the computation to end before
+  the reflected wave returns to the shore (example
+  [tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)).
 - **Prescribed water level cells reflect waves that reach them from inside**: they hold the water level at the given
   value, so a wave that arrives is reflected there ([test/nhcurrent](../../../test/nhcurrent/en/README.md) ends its
   analysis before the waves reflected by the prescribed-level cells at the far end return). When an incident wave is given

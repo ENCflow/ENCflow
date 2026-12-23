@@ -1,0 +1,89 @@
+!======================================================================
+! examples/tsunami_deposit: 津波が海底の砂と泥・砂浜を削り、低地に積もらせる計算と、海岸堤防・海岸林の効果 — none
+!   水深 30 m の沖から砂浜・浜堤・低地(勾配 1/2000)までの理想化した断面 68 km に、汀線で 7 m ほどになる津波を 1 波入れる。
+!   砂は掃流砂 + 浮遊砂、海底の泥は水質の物質(沈降と洗い出し)で同時に運ぶ(README)。
+!   このファイルは none(堤防も海岸林もない)の注釈付きの雛形。levee・forest・both(両方)は、&list_geoinfo の終わりの
+!   コメントアウトした行を使う。ほかのケースの param_<ケース>.txt は make_init.py が行を差し替えて書く。入力は
+!   make(make_init.py)が input_dx20/ に作る
+!======================================================================
+&list_sysparam
+  dt = 0.4                  ! 時間刻み (s)。dt = 0.02 Δx(沖の長波のクーラン数で 0.35 ほど)
+  t0 = 0
+  tt = 5400                 ! 計算終了 (s)。陸の流れは 1 時間ほどで弱まり、残りは浮いた砂と泥が沈む時間
+  dt_disp = 600
+  dt_file = 60              ! 分布の出力は 1 分おき
+  dt_recrd = 5              ! プローブの出力は 5 秒おき
+  fn_geoinfo = '-'          ! 格子・地盤高・粗度・砂の厚さ・堤防・樹林(下の &list_geoinfo)
+  fn_initial = '-'          ! 初期水位(下の &list_initial。沖の水の山)
+  fn_boundary = '-'         ! 4 辺の境界(下の &list_bound_edge)
+  fn_record = 'input_dx20/record.txt'         ! 沖・汀線・低地のプローブ
+  fn_geomorph = '-'         ! 砂(下の &list_geomorph)
+  fn_wq = '-'               ! 泥(下の &list_wq)
+  dir_data = 'input_dx20'
+  dir_result = 'result_none'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_u = 1               ! 流速 u(東 = 陸向きが正)
+  f_out_z = 1               ! 地盤高 Z(砂の堆積・侵食 = Z − Z0000)
+  f_out_hs = 1              ! 浮遊砂の柱状量 Hs(固体の体積 / 面積)
+  f_out_hmax = 1            ! 最大水深 H9999
+  f_out_vvmax = 1           ! 最大流速 V9999
+/
+
+&list_geoinfo
+  nx = 3400                 ! x = −62〜6 km(x = 0 が汀線、陸向きが正)
+  ny = 1                    ! 幅 1 行の断面。海岸に沿う方向には一様とみなす
+  dx = 20
+  dy = 20
+  f_ztype = 1               ! 地盤高は分布のファイル(静水面が標高 0)
+  fn_z = 'z.txt'
+  f_rntype = 1              ! Manning の粗度: 海 0.025、陸 0.030
+  fn_rn = 'rn.txt'
+  f_sdtype = 1              ! 削れる砂の厚さ: 海 5 m、砂浜と浜堤 3 m、その背後の 300 m は 1 m、低地(水田)は 0
+  fn_sd = 'sd.txt'
+  !fn_seaside = 'seaside.txt'     ! 海岸堤防(levee・both): 海側のマスク
+  !fn_seawall = 'seawall.txt'     ! 同: 天端高 6.2 m を、堤防の陸側のセル(x = 60〜80 m)に与える
+  !fn_vegdrag1 = 'forest.txt'     ! 海岸林(forest・both): 樹木の抵抗 C_D a = 0.025 1/m を x = 150〜450 m に与える
+/
+
+&list_initial
+  f_htype = 3               ! 初期水位の分布(標高)
+  fn_hinit = 'eta.txt'      ! 沖の x = −27.6〜−7.0 km に置いた高さ 8 m の水の山。半分の高さの波が岸と沖へ分かれて進む
+/
+
+&list_bound_edge
+  f_bc_w = 2                ! 沖は長波の放射条件。幅 1 行の格子では正面の面しか開かず、波の高さの 4 割が反射する。
+                            ! 反射した波が岸へ戻る前に計算が終わるように、沖の端を遠くに置く
+  bc_eta_w = 0.0
+  f_bc_e = 1                ! 陸の端は自由流出(津波は届かない)
+  f_bc_n = 0                ! 幅 1 行の格子では、流れに沿う 2 辺を壁にする
+  f_bc_s = 0
+/
+
+&list_geomorph
+  f_fluvial = 1             ! 掃流砂
+  f_qbform = 1              ! 芦田・道上の式
+  fluv_d50 = 0.0002         ! 粒径 0.2 mm(細かい海浜砂)
+  fluv_tausc = 0.05         ! 限界無次元掃流力
+  fluv_sgrav = 1.65         ! 砂の水中比重(石英)
+  fluv_porosity = 0.4       ! 空隙率
+  fluv_slope = 1            ! 掃流砂の向きに河床勾配を入れる
+  fluv_stepcap = 1          ! 1 セルの段差を上る掃流力の頭打ち
+  f_suspend = 1             ! 浮遊砂
+  f_esform = 2              ! 平衡濃度(巻き上げ量)の式: 板倉・岸
+  susp_d50 = 0.0002         ! 浮遊砂の粒径(掃流砂と同じ砂)
+  susp_wf = 0               ! 沈降速度は粒径から Rubey の式で求める
+  sed_rn = 0.012            ! 砂に働くせん断は砂粒の粗度で求める(粗度 0.025〜0.030 は地表の凹凸・植生の抵抗を含む)
+  !f_suspbeta = 1           ! 沈降の係数を濃度の鉛直分布から求める(none_beta などで使う。既定は 1 = 鉛直に一様)
+  f_repose = 1              ! 安息角より急な斜面を崩す
+  repose_phi = 34
+/
+
+&list_wq
+  wq_vs = 43.2              ! 泥の沈降速度 (m/day)。0.5 mm/s(凝集した泥の仮定の値)
+  f_wq_settle = 1           ! 沈んだ泥は床の泥(表面蓄積の量 B)に入り、また洗い出される
+  f_wq_infil = 0            ! 浸透に伴う移動はなし
+  fn_wq_bd0 = 'mud0.txt'    ! 初めの床の泥 (kg/ha): 沖(x < −500 m)に 5 kg/m²(乾燥密度 500 kg/m³ なら厚さ 1 cm)
+  wq_wash_kf = 2e-5         ! 洗い出しの速さ (1/s)。床の泥 5 kg/m² で、侵食の係数 M = 1e-4 kg/m²/s にあたる
+  wq_wash_tauc = 1.0        ! 泥が動き始めるせん断応力 (N/m²)
+/

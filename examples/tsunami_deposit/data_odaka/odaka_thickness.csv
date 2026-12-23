@@ -1,0 +1,30 @@
+# Source: Mitra, R., Naruse, H. and Abe, T. (2021): Odaka_DNN_inverse_2011_tsunami: DNN inverse model for 2011 Tohoku-oki tsunami at Odaka, Japan, Zenodo, doi:10.5281/zenodo.4764153 (odaka_increased_class_edit3.csv), MIT License, Copyright (c) 2021 Rimali Mitra (LICENSE_odaka.txt)
+# Paper: Mitra, R., Naruse, H. and Abe, T. (2024): Understanding flow characteristics from tsunami deposits at Odaka, Joban Coast, using a deep neural network (DNN) inverse model, Nat. Hazards Earth Syst. Sci., 24, 429-444, doi:10.5194/nhess-24-429-2024 (CC BY 4.0)
+# Adapted: x = distance from the shoreline (the first point of the file is 183 m from the shoreline), thickness = sum of the volumes per unit area of the six grain-size classes (841, 595, 420, 297, 210, 149 micrometres)
+x_m,thickness_cm
+183,15.35
+235,15.13
+330,13.20
+397,21.14
+454,21.76
+547,13.81
+670,7.91
+766,3.72
+873,1.94
+939,3.58
+1046,8.29
+1127,9.41
+1223,5.58
+1293,7.38
+1403,1.82
+1514,3.79
+1636,5.26
+1721,0.92
+1815,1.72
+1909,0.87
+2025,3.66
+2099,2.72
+2185,1.83
+2341,0.80
+2465,1.66
+2563,0.34
