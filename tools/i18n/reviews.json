@@ -131,9 +131,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "f63605bd4b3172c03c3061ef35bbb04c754117544b5d52adf4c9072a01f1be3c",
-      "target_sha256": "bae2e5abac295ef75fb51eaf5088a8fcce6a8e2c852f5e83e310f82825cf96c3",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "694070ec8e36ca1f7e4b092a6be1696ea2bdf763684ae0bc5f4291255cdd4da1",
+      "target_sha256": "1cc0b89ecd7011a818322dfee559d2c1160026033d858f4c3a67b0d6b3b65e7f",
+      "reviewer": "Claude (Claude Code session; the number of parameters in the index line (909) changed in both files; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -482,11 +482,11 @@
     {
       "source": "docs/users_guide/parallel.md",
       "target": "docs/en/users_guide/parallel.md",
-      "source_sha256": "1c17ab77245decf30f7239d7eb1c19a230bb7c74ccc728f2c149ceb4f9b9334b",
-      "target_sha256": "5eebad8432fd4a1eab692cb48e30f67dc9e260381c5b0ffa1f5488495adc9061",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "072124083d0f1c1133dfafbe779f880dc95ff472b10febbae85107f5c52a1f21",
+      "target_sha256": "9b3c63046fecba4859ec5423e2efc4b1e05fbea3671aa76a825b04fd7bc1e4de",
+      "reviewer": "Claude (Claude Code session; one example of single precision (buildup of the surface pool) added in both files; compared the text and the numbers; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/parallel_run.md",
@@ -500,9 +500,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "df1b1d714991d881c1bac1f7daaad87868313c854f916fa37cce57017a7171f0",
-      "target_sha256": "f1a2f9d575e1e5ba1afc1a44f83c8a6eaad9b4792dcb6171ddd1d5d2a345ca02",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "3b3693db86638817e65ac3bd873ec47687a52ec940098eb17893ff554a5d4e0c",
+      "target_sha256": "323006e3ebcc653a72d093d454deb82dc4a3d1257b3bd99256d17122bc581491",
+      "reviewer": "Claude (Claude Code session; row wq_pool_frac and the number of entries (909) in both files; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "dba65a1749ce2113948462b340c6c7bd372201ca2fc180d28b44893a4e51e941",
-      "target_sha256": "ae17043802cf2c4bd8347199ab804b2f2cea4c38da30b760c6d4e50fdea7cf55",
-      "reviewer": "Claude (Claude Code session; one row and key points for a substance spilled into a river added in both files; compared line by line; no other text changed)",
+      "source_sha256": "c3a9fc01f74835f436dbc3f579c7180b6eb2c667e0f62a57f396c3f6a42441df",
+      "target_sha256": "0578b26d8a790daa1efce2a9e38dc0101d5eb5eae9919a9ba7189c10e0fb11e2",
+      "reviewer": "Claude (Claude Code session; first flush: one key point rewritten and test/wqwash added to the row in both files; compared line by line; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -698,18 +698,18 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "c1bb63c59cf1bb96ca9fb16b5156ae14e26c5f8f45b62da88ca4ac8ea46f3c83",
-      "target_sha256": "099004b6868b62f7b5a79768f43a011b4f4f3d334116fb39e912f18beaf3f90d",
-      "reviewer": "Claude (Claude Code session; horizontal mixing: limit for short releases, example canal_tracer; list of examples; what has been compared with measurements; compared the added text; no other text changed)",
+      "source_sha256": "185df964348b770f70664ac66adf107d1842f328ad1a90a3daab0be961cce3a0",
+      "target_sha256": "c15d04c1ae1b7765f40cd22c961e28b9783b83de571abf8bed74a3b484d37484",
+      "reviewer": "Claude (Claude Code session; wq_pool_frac added in both files: row and section on splitting the surface pool, the depth limit of the washoff, field B, ledger columns, restart, balance, tests, limits; compared the added text, the settings and all numbers; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "68816fcefb5d77307bc21595e98882cef5d3b0819076281c74d638aa0e3f4cd7",
-      "target_sha256": "ed8df3beb364fad2de8b8494d784e357f46567913d6516c003a4d4331e98da24",
-      "reviewer": "Claude (Claude Code session; section 7 rewritten in both files: 7.1 how a substance spreads, table by the length of the release, 7.2 what is computed, 7.3 use, 7.4 limits; one sentence in 1.2, the wq_diff row in 9, one row in 10, five references; compared paragraph by paragraph and all numbers; no other text changed)",
+      "source_sha256": "94dd6169989f95363f6c069bb7863f1a0801cf9777b3da1f1752376637c29149",
+      "target_sha256": "b0fad0caa2c2f7e7e1548e0fab17ce32a8ce836ad5f5818379b9715d9efbc9b2",
+      "reviewer": "Claude (Claude Code session; components of the surface pool added in both files: one property in 5.1, formulas and rules in 5.2, use in 5.3, one row each in 9 and 10; compared the added text, the formulas and all numbers; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -986,11 +986,11 @@
     {
       "source": "examples/List_samples/list_wq.txt",
       "target": "examples/List_samples/en/list_wq.txt",
-      "source_sha256": "6b06c1ad8338b5530e9386c17419daf67acff4d164e9aa379ef18394d3faf8b7",
-      "target_sha256": "afbbe1da612a7a4bf6661202f846d3fec1be60fa58ddf1bf9040789097d906f5",
-      "reviewer": "Claude (Claude Code session; added comment lines compared with the Japanese source; values, identifiers and commented-out state unchanged)",
+      "source_sha256": "7890813fbba5a025225d4155bce2ccc9e29f14d6ddf53c08edcbe57752b69a70",
+      "target_sha256": "79cbcc9f0809530cc04008533f377910e863667bbc0fe5b6c4ac3f90d303f4d6",
+      "reviewer": "Claude (Claude Code session; commented-out example of wq_pool_frac added in both files; compared the value and the comment; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/README.md",
@@ -5693,9 +5693,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "01570d858129603009e7ea3e8d0cae37abbfda5434e060066df0ea5fc50dd5c6",
-      "target_sha256": "d631be77fc1213089fc0b2159f46762a50b135176b125c8d590b6523fbb846a6",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "ed4e4627060e42117174a5750bb4228394c80e0c7de50279c6c2bf4595f16e9f",
+      "target_sha256": "32db918f65f2320ba57bc689f0646743338ff1fbfe595f53bfedd1f2c13f36ec",
+      "reviewer": "Claude (Claude Code session; row of wqwash added in both files; compared the text and the flag names; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -10567,6 +10567,42 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/wqwash/README.md",
+      "target": "test/wqwash/en/README.md",
+      "source_sha256": "334db552c9da89b32142672c79c8b014bd1c82d00b66769a36574025161beaad",
+      "target_sha256": "c519c8557bc133d97cae13e9094ae9f10069ff8d281d128ddb1ae9d52c54556f",
+      "reviewer": "Claude (Claude Code session; new test case; both files compared section by section, all numbers, the tables, the formulas, links and the list of contents)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
+    },
+    {
+      "source": "test/wqwash/figs/result.svg",
+      "target": "test/wqwash/en/figs/result.svg",
+      "source_sha256": "c8e72fda5ba1c1e101c44e6112f625b3fae53d8b7bd1f66eebd70e90f0685175",
+      "target_sha256": "965dcbea2c32a6b13f991e193859d44ac86cc17ef0d70e6bf22bdd22c516ee1e",
+      "reviewer": "Claude (Claude Code session; new figure; the labels of both languages compared in the rendered images)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
+    },
+    {
+      "source": "test/wqwash/figs/result_outlet.svg",
+      "target": "test/wqwash/en/figs/result_outlet.svg",
+      "source_sha256": "7820b70169c08370f305fa1250f57eb2ec6a3004fedbbc7628e956278f45ecb5",
+      "target_sha256": "3c2354d133fd524dd4f2ce2ecb73dadc9d83469cd4fc8b77161e8dea1a1135d2",
+      "reviewer": "Claude (Claude Code session; new figure; the labels of both languages compared in the rendered images)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
+    },
+    {
+      "source": "test/wqwash/figs/setup.svg",
+      "target": "test/wqwash/en/figs/setup.svg",
+      "source_sha256": "35f84e9ecdfe4977f992e211b9e0bdbfb99f8748aaa5124e840301afa9e38700",
+      "target_sha256": "b999fcf3df45f89d9f5ba29697ad937bb5da3ad58a64c473b054a8804f79d906",
+      "reviewer": "Claude (Claude Code session; new figure; the labels of both languages compared in the rendered images)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "tutorials/README.md",

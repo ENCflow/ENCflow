@@ -9,7 +9,7 @@ module list_wq
   private
   public :: t_list_wq
   public :: list_wq_read
-  public :: nwqgmax, nwqcmax, nwqvmax, nwqfmax, nwqsmax
+  public :: nwqgmax, nwqcmax, nwqvmax, nwqfmax, nwqsmax, nwqpmax
 
   integer, parameter :: maxpathlen = 256
   integer, parameter :: nwqgmax = 20     ! 発生源グループの最大数(点源・面源各)
@@ -17,6 +17,7 @@ module list_wq
   integer, parameter :: nwqvmax = 400    ! 負荷・濃度時系列の最大点数
   integer, parameter :: nwqfmax = 40     ! 境界流入区間の最大数
   integer, parameter :: nwqsmax = 50     ! 水位規定セル群の最大数(&list_bound_stage と同じ)
+  integer, parameter :: nwqpmax = 4      ! 表面蓄積プールの成分の最大数(wq_pool_frac。§205)
 
   type t_list_wq
     integer :: f_wq = 1                            ! 0 でファイルを残したまま一時無効化
@@ -65,10 +66,12 @@ module list_wq
     real :: wq_bd_max = -9999.0                    ! 蓄積上限 (kg/ha。省略で線形無限)
     real :: wq_bd0 = -9999.0                       ! 一様初期プール (kg/ha)
     character(len=maxpathlen) :: fn_wq_bd0 = ""    ! 初期プール分布 (kg/ha。wq_bd0 と排他)
-    real :: wq_wash_kr = -9999.0                   ! 雨滴洗い出し係数 (1/m。雨 1 m あたりの
-                                                   !   洗い出し割合 = SWMM c1[1/mm]×1000)
-    real :: wq_wash_kf = -9999.0                   ! せん断洗い出し係数 (1/s)
-    real :: wq_wash_tauc = -9999.0                 ! 限界せん断応力 (N/m2。kf に必須)
+    real :: wq_pool_frac(1:nwqpmax) = -9999.0      ! プールを洗い出されやすさの違う成分に分ける割合
+                                                   !   (合計 1。省略 = 1 成分。§205)
+    real :: wq_wash_kr(1:nwqpmax) = -9999.0        ! 雨滴洗い出し係数 (1/m。雨 1 m あたりの
+                                                   !   洗い出し割合 = SWMM c1[1/mm]×1000。成分ごと)
+    real :: wq_wash_kf(1:nwqpmax) = -9999.0        ! せん断洗い出し係数 (1/s。成分ごと)
+    real :: wq_wash_tauc = -9999.0                 ! 限界せん断応力 (N/m2。kf に必須。全成分に共通)
     integer :: f_wq_settle = 0                     ! 沈降の行き先 (0:河床へ消失,
                                                    !   1:蓄積プールへ=再懸濁サイクル)
     ! ---- 降雨中濃度(湿性沈着。地表到達雨量 × 濃度で全域投入)----
@@ -120,7 +123,7 @@ subroutine list_wq_read(p, list)
   integer :: f_wq_map
   real :: wq_bd_rate, wq_bd_max, wq_bd0
   character(len=maxpathlen) :: fn_wq_bd0
-  real :: wq_wash_kr, wq_wash_kf, wq_wash_tauc
+  real :: wq_pool_frac(1:nwqpmax), wq_wash_kr(1:nwqpmax), wq_wash_kf(1:nwqpmax), wq_wash_tauc
   integer :: f_wq_settle
   real :: wq_gwc_conc
   integer :: f_wq_gwc_in
@@ -141,7 +144,7 @@ subroutine list_wq_read(p, list)
                      wq_ar_cell, fn_wq_ar_cell, wq_ar_load, wq_ar_series, &
                      fn_wq_map, wq_map_factor, f_wq_map, &
                      wq_bd_rate, wq_bd_max, wq_bd0, fn_wq_bd0, &
-                     wq_wash_kr, wq_wash_kf, wq_wash_tauc, f_wq_settle, &
+                     wq_pool_frac, wq_wash_kr, wq_wash_kf, wq_wash_tauc, f_wq_settle, &
                      wq_gwc_conc, f_wq_gwc_in, &
                      wq_rain_conc, wq_rain_series, &
                      wq_in_conc, wq_in_series, &
@@ -175,6 +178,7 @@ subroutine list_wq_read(p, list)
   wq_bd_max = list%wq_bd_max
   wq_bd0 = list%wq_bd0
   fn_wq_bd0 = list%fn_wq_bd0
+  wq_pool_frac = list%wq_pool_frac
   wq_wash_kr = list%wq_wash_kr
   wq_wash_kf = list%wq_wash_kf
   wq_wash_tauc = list%wq_wash_tauc
@@ -223,6 +227,7 @@ subroutine list_wq_read(p, list)
   list%wq_bd_max = wq_bd_max
   list%wq_bd0 = wq_bd0
   list%fn_wq_bd0 = fn_wq_bd0
+  list%wq_pool_frac = wq_pool_frac
   list%wq_wash_kr = wq_wash_kr
   list%wq_wash_kf = wq_wash_kf
   list%wq_wash_tauc = wq_wash_tauc

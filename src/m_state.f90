@@ -266,7 +266,11 @@ module m_state
                                         ! 担う。確保は m_wq_init(f_wq_infil=1 のみ))
     real, allocatable :: bp(:,:)        ! 表面蓄積プール (g/m2。幾何面積基底 =
                                         ! セル内質量 bp×A。m_wq が確保・更新・保存し、
-                                        ! m_output が B 場(kg/ha)を書く。§30)
+                                        ! m_output が B 場(kg/ha)を書く。§30)。プールを
+                                        ! 成分に分けたとき(wq_pool_frac)は成分 1
+    real, allocatable :: bpx(:,:,:)     ! 表面蓄積プールの成分 2 以降 (g/m2。基底と担当は
+                                        ! bp と同じ。第 3 添字 2:成分の数。2 成分以上の
+                                        ! ときだけ m_wq が確保する。§205)
     real, allocatable :: hg2(:,:)       ! 風化基岩層の貯留水深 (m。柱状換算。
                                         ! m_gwflow_layer2 が確保・更新・保存する。
                                         ! f_gwlayer2=0 なら未確保。§16)
@@ -1208,6 +1212,7 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%cqc)) deallocate(s%cqc)
   if (allocated(s%cg)) deallocate(s%cg)
   if (allocated(s%bp)) deallocate(s%bp)
+  if (allocated(s%bpx)) deallocate(s%bpx)
   if (allocated(s%hg2)) deallocate(s%hg2)
   if (allocated(s%vzp)) deallocate(s%vzp)
   if (allocated(s%sfp)) deallocate(s%sfp)

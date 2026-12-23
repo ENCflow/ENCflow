@@ -76,6 +76,10 @@ module m_wq
   !           未指定は瞬時)。浸透する水は析出物を飽和まで溶かして地下の質量プールへ運ぶ。
   !           地下水と一緒に動く濃度 cg/hg も溶解度で頭打ちにする(s%cg_csat 経由で
   !           m_gwflow_lateral・m_gwflow_pump が読む)。wq.csv に precip_g・dissol_g を足す(§145)
+  !   成分:   wq_pool_frac を与えると、表面蓄積プールを洗い出されやすさの違う成分(4 つまで)に
+  !           分ける。成分 1 は s%bp、成分 2 以降は s%bpx。初期プール・蓄積レート・蓄積上限・沈降の
+  !           戻りを割合で分け、洗い出しの係数だけを成分ごとに変える。水柱の物質 cq は 1 つのまま
+  !           (§205)
   !   海:     海域マスクの海セルは質量を持たない(点源・面源のセルに海セルがあれば init で止め、
   !           分布面源・降雨・蓄積は海セルに入れない。§187.2)。海から陸へ入る水は清水だが、wq_sea_conc
   !           (mg/L)を与えると、輸送カーネルが海セルを供給元とする面にその濃度を使う
@@ -85,12 +89,13 @@ module m_wq
   !           係数 1 つに代表させる校正値)。実体は輸送カーネル advect_scalar(§145)
   !   save:   s%cq・cg・プール bp・ため池 crs・ダムの M をモジュール私有ファイル
   !           wq.dat で保存(§7 の契約C と同型。state.dat の形式は不変。cg の
-  !           基底変更(2026-08-26)で save_version を更新済み。累積の台帳は保存しない)
+  !           基底変更(2026-08-26)で save_version を更新済み。累積の台帳は保存しない)。
+  !           プールを成分に分けたときは、末尾に成分の数の印と成分 2 以降を足す(§205)
   !   診断:   result/wq.csv(投入・浸透・ダム捕捉・減衰など。海セル・開いた辺・
   !           水位規定セルとの出入りは swflow_enc が記録場 s%cqx に積み、末尾の
   !           out_*/in_* 列へ。§30.9。取水で系外へ持ち出した量は boundary_h と
   !           m_gwflow_pump が同じ記録場に積み、列 out_intake_g へ。§30.10。その後ろに水田・
-  !           析出と溶解・海から入る量の条件付きの列が続く。rank0、dt_recrd 間隔)。
+  !           析出と溶解・海から入る量・プールの成分の条件付きの列が続く。rank0、dt_recrd 間隔)。
   !   取水:   内部ソースの吸い込み・ポンプ・カルバート・分水は、取水した水と同じ
   !           割合で取水セルの cq を運ぶ(Kd 分配が有効なら溶存分 fd だけ。粒子態は
   !           浮遊砂と一緒に取水側に残る)。ため池から汲むポンプは crs から、管路から
@@ -108,7 +113,7 @@ module m_wq
   use m_boundary, only : t_boundary, e_struct_dam, interp_series, read_cell_file2
   use m_swflow_enc, only : swflow_vh, chn
   use m_gwflow_conduit, only : t_gwcond, gwflow_conduit_ready
-  use list_wq, only : t_list_wq, list_wq_read, nwqgmax, nwqcmax, nwqvmax, nwqfmax, nwqsmax
+  use list_wq, only : t_list_wq, list_wq_read, nwqgmax, nwqcmax, nwqvmax, nwqfmax, nwqsmax, nwqpmax
   use m_fileio, only : fileio_read_matrix
   use m_restart, only : restart_write_cell, restart_read_cell, restart_write_zero, restart_skip
   use m_sysdep_util, only : sysdep_mkdir
@@ -185,16 +190,19 @@ module m_wq
                                                     !   面積あたり。帯。未指定なら未確保)
     logical :: have_rain = .false.                  ! 降雨中濃度(湿性沈着)の有効
     type(t_wqsrc) :: rain                           ! 降雨中濃度 (mg/L。q0 か ser)
-    ! 表面蓄積プール+洗い出し(buildup-washoff。プール本体は s%bp。§30)
+    ! 表面蓄積プール+洗い出し(buildup-washoff。プール本体は s%bp と s%bpx。§30・§205)
     logical :: have_pool = .false.                  ! プールの有効(確保・保存・出力)
     logical :: have_bd = .false.                    ! 蓄積レートあり
     logical :: map_to_pool = .false.                ! rmap を蓄積レートとして使う
     real :: bdrate = 0.0                            ! 一様蓄積レート (g/s/m2)
     real :: bmax = 0.0                              ! 蓄積上限 (g/m2。0=線形無限)
+    integer :: ncp = 1                              ! プールの成分の数(1〜nwqpmax)
+    real :: frac(1:nwqpmax) = 1.0                   ! 成分の割合(1:ncp の合計が 1)
     logical :: have_wash = .false.                  ! 洗い出しの有効
-    real :: wkr = 0.0                               ! 雨滴洗い出し係数 (1/m)
-    real :: wkf = 0.0                               ! せん断洗い出し係数 (1/s)
-    real :: wtauc = 1.0                             ! 限界せん断応力 (N/m2)
+    logical :: have_shear = .false.                 ! せん断の項の有効(どれかの成分の wkf > 0)
+    real :: wkr(1:nwqpmax) = 0.0                    ! 雨滴洗い出し係数 (1/m。成分ごと)
+    real :: wkf(1:nwqpmax) = 0.0                    ! せん断洗い出し係数 (1/s。成分ごと)
+    real :: wtauc = 1.0                             ! 限界せん断応力 (N/m2。全成分に共通)
     integer :: f_settle = 0                         ! 沈降の行き先 (0:消失, 1:プール)
     ! 析出と溶解(wq_csat。析出物は表面蓄積プール s%bp に置く。§145)
     logical :: have_sat = .false.                   ! 溶解度の指定あり(wq.csv に析出・溶解の 2 列を足す)
@@ -470,8 +478,8 @@ subroutine m_wq_init(wq, p, g, b, s)
   wq%have_pd = len_trim(p%fn_paddy) > 0
   if (is_root) then
     open(newunit=wq%un, file=trim(p%dir_result)//"/wq.csv", status='replace')
-    ! 条件付きの列は末尾に、水田(fn_paddy)→ 析出と溶解(wq_csat)→ 海からの流入(wq_sea_conc)の
-    ! 順で足す(指定のない計算の列は変わらない)
+    ! 条件付きの列は末尾に、水田(fn_paddy)→ 析出と溶解(wq_csat)→ 海からの流入(wq_sea_conc)→
+    ! プールの成分ごとの質量(wq_pool_frac)の順で足す(指定のない計算の列は変わらない)
     block
       character(len=:), allocatable :: head
       head = "time_s,in_point_g,in_area_g,in_map_g,in_rain_g,in_gwc_g," &
@@ -482,6 +490,11 @@ subroutine m_wq_init(wq, p, g, b, s)
       if (wq%have_pd) head = head//",mass_paddy_g,out_paddy_perc_g"
       if (wq%have_sat) head = head//",precip_g,dissol_g"
       if (wq%have_sea) head = head//",in_sea_g"
+      if (wq%ncp > 1) then
+        do k = 1, wq%ncp
+          head = head//",mass_pool"//itoa(k)//"_g"
+        end do
+      end if
       write(wq%un, '(a)') head
     end block
   end if
@@ -889,7 +902,9 @@ end subroutine
 !   蓄積 dB/dt = r·(1 − B/Bmax)(Bmax 省略で線形 dB/dt = r)。
 !   洗い出し率 λ = kr·P + kf·max(τ/τc − 1, 0)(m_geomorph_wash と同型。
 !   kr は SWMM 指数型洗い出し c1[1/mm]×1000 と互換)。
-!   プール本体 s%bp はここで確保する(restore より前に呼ぶこと)
+!   wq_pool_frac を与えると、プールを成分に分ける(§205)。どの成分も独立したプールとして、
+!   蓄積レート・蓄積上限・初期プールを割合の分だけ受け取り、自分の係数で洗い出される。
+!   プール本体 s%bp(成分 2 以降は s%bpx)はここで確保する(restore より前に呼ぶこと)
 !----------------------------------------------------------------------
 subroutine setup_pool(wq, p, g, s, list)
   type(t_wq), intent(inout) :: wq
@@ -898,6 +913,7 @@ subroutine setup_pool(wq, p, g, s, list)
   type(t_state), intent(inout) :: s
   type(t_list_wq), intent(in) :: list
   logical :: have_bd0
+  integer :: k
 
   ! --- 蓄積レート(一様値か分布の排他) ---
   if (list%f_wq_map < 0 .or. list%f_wq_map > 1) then
@@ -927,23 +943,22 @@ subroutine setup_pool(wq, p, g, s, list)
     wq%bmax = list%wq_bd_max * kgha2gm2
   end if
 
-  ! --- 洗い出し係数 ---
-  if (list%wq_wash_kr > -9998.0) then
-    if (list%wq_wash_kr < 0.0) call par_stop("list_wq: wq_wash_kr must be >= 0")
-    wq%wkr = list%wq_wash_kr
-  end if
-  if (list%wq_wash_kf > -9998.0) then
-    if (list%wq_wash_kf < 0.0) call par_stop("list_wq: wq_wash_kf must be >= 0")
-    wq%wkf = list%wq_wash_kf
-    if (wq%wkf > 0.0) then
-      if (list%wq_wash_tauc <= -9998.0) then
-        call par_stop("list_wq: wq_wash_kf requires wq_wash_tauc (N/m2)")
-      end if
-      if (list%wq_wash_tauc <= 0.0) call par_stop("list_wq: wq_wash_tauc must be > 0")
-      wq%wtauc = list%wq_wash_tauc
+  ! --- 成分の割合と洗い出し係数 ---
+  call setup_pool_frac(wq, list)
+  call wash_coef("wq_wash_kr", list%wq_wash_kr, wq%ncp, wq%wkr)
+  call wash_coef("wq_wash_kf", list%wq_wash_kf, wq%ncp, wq%wkf)
+  wq%have_shear = any(wq%wkf > 0.0)
+  if (wq%have_shear) then
+    if (list%wq_wash_tauc <= -9998.0) then
+      call par_stop("list_wq: wq_wash_kf requires wq_wash_tauc (N/m2)")
     end if
+    if (list%wq_wash_tauc <= 0.0) call par_stop("list_wq: wq_wash_tauc must be > 0")
+    wq%wtauc = list%wq_wash_tauc
   end if
-  wq%have_wash = wq%wkr > 0.0 .or. wq%wkf > 0.0
+  wq%have_wash = any(wq%wkr > 0.0) .or. wq%have_shear
+  if (wq%ncp > 1 .and. .not. wq%have_wash) then
+    call par_stop("list_wq: wq_pool_frac requires a washoff coefficient (wq_wash_kr or wq_wash_kf)")
+  end if
 
   ! --- 沈降の行き先 ---
   if (list%f_wq_settle < 0 .or. list%f_wq_settle > 1) then
@@ -988,6 +1003,64 @@ subroutine setup_pool(wq, p, g, s, list)
       end do
     end do
   end block
+
+  ! --- 初期プールを成分に分ける ---
+  if (wq%ncp > 1) then
+    allocate(s%bpx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh, 2:wq%ncp))
+    do k = 2, wq%ncp
+      s%bpx(:,:,k) = s%bp(:,:) * wq%frac(k)
+    end do
+    s%bp(:,:) = s%bp(:,:) * wq%frac(1)
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
+! プールの成分の割合 wq_pool_frac の解釈(省略 = 1 成分。§205)
+!   値は成分 1 から詰めて書き、どれも正で、合計が 1(1e-5 までのずれは、合計で割って 1 にする)。
+!   析出物(wq_csat)とは併用しない(溶け戻る物質がどの成分のものかを決められない)
+!----------------------------------------------------------------------
+subroutine setup_pool_frac(wq, list)
+  type(t_wq), intent(inout) :: wq
+  type(t_list_wq), intent(in) :: list
+  integer :: n
+  real :: total
+
+  if (all(list%wq_pool_frac <= -9998.0)) return
+  n = count(list%wq_pool_frac > -9998.0)
+  if (any(list%wq_pool_frac(1:n) <= 0.0)) then
+    call par_stop("list_wq: wq_pool_frac must be > 0 and given from component 1 without gaps")
+  end if
+  total = sum(list%wq_pool_frac(1:n))
+  if (abs(total - 1.0) > 1.0e-5) then
+    call par_stop("list_wq: the sum of wq_pool_frac must be 1")
+  end if
+  if (n > 1 .and. wq%have_sat) then
+    call par_stop("list_wq: wq_pool_frac cannot be combined with wq_csat (the component of the " &
+                  //"dissolving precipitate is not defined)")
+  end if
+  wq%ncp = n
+  wq%frac(1:n) = list%wq_pool_frac(1:n) / total
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 洗い出し係数(wq_wash_kr・wq_wash_kf)の解釈。書くときは、プールの成分と同じ数だけ書く
+! (0 = その項では洗い出されない)。書かなければ全成分 0
+!----------------------------------------------------------------------
+subroutine wash_coef(name, val, ncp, coef)
+  character(len=*), intent(in) :: name
+  real, intent(in) :: val(1:)
+  integer, intent(in) :: ncp
+  real, intent(inout) :: coef(1:)
+
+  if (all(val <= -9998.0)) return
+  if (any(val(1:ncp) <= -9998.0) .or. any(val(ncp+1:) > -9998.0)) then
+    call par_stop("list_wq: "//name//" needs one value for each component of the surface pool " &
+                  //"(wq_pool_frac gives "//itoa(ncp)//")")
+  end if
+  if (any(val(1:ncp) < 0.0)) call par_stop("list_wq: "//name//" must be >= 0")
+  coef(1:ncp) = val(1:ncp)
 end subroutine
 
 
@@ -1153,7 +1226,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   type(t_gwcond), intent(in) :: gwc    ! 管路層の状態(wq_gwc_conc の有効性検査。m_gwflow が所有)
   integer, intent(in) :: it
   integer :: i, j, k, m, nd, lk
-  real :: w, rate, fx, fp, a1
+  real :: w, dw, rate, fx, fp, a1
   real :: vb, cap                      ! 析出と溶解(wq_csat。§145)
   real(real64) :: acell, w8, m8
   real(real64) :: drow(dcp%js:dcp%je)
@@ -1370,9 +1443,11 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
 
   ! (3d) 蓄積(buildup): dB/dt = r·(1 − B/Bmax)。Bmax=0 は線形 dB/dt = r。
   !      指数厳密更新(無条件安定)。B が既に Bmax 以上のセルは蓄積しない
-  !      (沈降還流などで上限超過したプールを蓄積式が削らない条件)
+  !      (沈降還流などで上限超過したプールを蓄積式が削らない条件)。成分に分けた
+  !      ときは、割合の分のレートと上限で成分ごとに解く(上限を超える成分がなければ、
+  !      合計は分けないときの式になる。§205)
   if (wq%have_bd) then
-    !$omp parallel do schedule(static) private(i, j, w, rate) &
+    !$omp parallel do schedule(static) private(i, j, k, w, dw, rate) &
     !$omp   default(none) shared(dcp, g, wq, s, p, acell)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
@@ -1384,13 +1459,14 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
           rate = wq%bdrate
         end if
         if (rate <= 0.0) cycle
-        if (wq%bmax > 0.0) then
-          if (s%bp(i,j) >= wq%bmax) cycle
-          w = (wq%bmax - s%bp(i,j)) * (1.0 - exp(-rate * p%dt / wq%bmax))
-        else
-          w = rate * p%dt
-        end if
+        w = buildup(s%bp(i,j), rate * wq%frac(1), wq%bmax * wq%frac(1), p%dt)
         s%bp(i,j) = s%bp(i,j) + w
+        do k = 2, wq%ncp
+          dw = buildup(s%bpx(i,j,k), rate * wq%frac(k), wq%bmax * wq%frac(k), p%dt)
+          s%bpx(i,j,k) = s%bpx(i,j,k) + dw
+          w = w + dw
+        end do
+        if (w <= 0.0) cycle
         wq%vrow(j,9) = wq%vrow(j,9) + real(w, real64) * acell
       end do
     end do
@@ -1400,25 +1476,33 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   ! (3e) 洗い出し(washoff): λ = kr·P + kf·max(τ/τc − 1, 0)。
   !      P = 地表到達降雨強度(m/s)、τ = ρg·n²·vv²/h^(1/3)(マニング閉じ。
   !      m_geomorph_wash の面状侵食と同型)。湿潤セルのみ。
-  !      移送 ΔB = B·(1 − e^(−λΔt))(指数厳密・質量保存厳密)
+  !      移送 ΔB = B·(1 − e^(−λΔt))(指数厳密・質量保存厳密)。成分に分けたときは、
+  !      係数 kr・kf だけを成分ごとに変え、洗い出した合計を 1 つの水柱に入れる(§205)
   if (wq%have_wash) then
-    !$omp parallel do schedule(static) private(i, j, w, fx, rate) &
+    !$omp parallel do schedule(static) private(i, j, k, w, dw, fx, rate) &
     !$omp   default(none) shared(dcp, g, s, p, wq, acell)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
         if (g%sw(i,j) > 0) cycle
         if (g%x(i,j) <= 0) cycle
-        if (s%bp(i,j) <= 0.0) cycle
+        if (s%bp(i,j) <= 0.0 .and. wq%ncp == 1) cycle
         if (s%h(i,j) <= p%dd) cycle          ! 乾燥セルは輸送水がなく洗えない
-        rate = wq%wkr * s%pre(i,j)           ! 雨滴項 (1/s)
-        if (wq%wkf > 0.0) then
+        fx = 0.0                             ! せん断の項 max(τ/τc − 1, 0)
+        if (wq%have_shear) then
           fx = max(s%h(i,j), p%dv)
           fx = rhow * p%gg * g%rn(i,j)**2 * s%vv(i,j)**2 / fx**(1.0/3.0)  ! τ (N/m2)
-          if (fx > wq%wtauc) rate = rate + wq%wkf * (fx / wq%wtauc - 1.0)
+          fx = max(fx / wq%wtauc - 1.0, 0.0)
         end if
-        if (rate <= 0.0) cycle
-        w = s%bp(i,j) * (1.0 - exp(-rate * p%dt))          ! g/m2(幾何面積基底)
+        rate = wq%wkr(1) * s%pre(i,j) + wq%wkf(1) * fx     ! 雨滴項+せん断項 (1/s)
+        w = washoff(s%bp(i,j), rate, p%dt)                 ! g/m2(幾何面積基底)
         s%bp(i,j) = s%bp(i,j) - w
+        do k = 2, wq%ncp
+          rate = wq%wkr(k) * s%pre(i,j) + wq%wkf(k) * fx
+          dw = washoff(s%bpx(i,j,k), rate, p%dt)
+          s%bpx(i,j,k) = s%bpx(i,j,k) - dw
+          w = w + dw
+        end do
+        if (w <= 0.0) cycle
         s%cq(i,j) = s%cq(i,j) + w * real(acell) / real(mass_of(g, s, i, j, 1.0))
         wq%vrow(j,10) = wq%vrow(j,10) + real(w, real64) * acell
       end do
@@ -1502,7 +1586,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   !     c·(1 - vs·Δt/vh)、下限 0)か wq_kd(粒子態 fp = 1 − fd のみが
   !     浮遊砂の沈降速度 wf で沈む。§30.6)の排他
   if (wq%fdec < 1.0 .or. wq%vs > 0.0 .or. wq%kdsi > 0.0) then
-    !$omp parallel do schedule(static) private(i, j, w, fx, fp) &
+    !$omp parallel do schedule(static) private(i, j, k, w, dw, fx, fp) &
     !$omp   default(none) shared(dcp, g, wq, s, acell, p)
     do j = dcp%js, dcp%je
       do i = g%wx(1,j), g%wx(2,j)
@@ -1528,6 +1612,11 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
               s%bp(i,j) = s%bp(i,j) - w
               wq%vrow(j,5) = wq%vrow(j,5) + real(w, real64) * acell
             end if
+            do k = 2, wq%ncp                  ! 成分 2 以降も同じ割合で減る(§205)
+              w = s%bpx(i,j,k) * (1.0 - wq%fdec)
+              s%bpx(i,j,k) = s%bpx(i,j,k) - w
+              wq%vrow(j,5) = wq%vrow(j,5) + real(w, real64) * acell
+            end do
           end if
           if (wq%have_rs) then
             if (s%crs(i,j) > 0.0) then
@@ -1588,9 +1677,14 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
             if (w > 0.0) then
               s%cq(i,j) = s%cq(i,j) - w
               ! 行き先: 消失(河床外)かプール(再懸濁サイクル。f_wq_settle=1)。
-              ! 台帳 settle は行き先によらず沈降量を数える(閉合の解釈は §30)
+              ! 台帳 settle は行き先によらず沈降量を数える(閉合の解釈は §30)。
+              ! 水柱の物質は成分を区別しないので、プールの割合で分けて戻す(独自の簡略化。§205)
               if (wq%f_settle == 1) then
-                s%bp(i,j) = s%bp(i,j) + real(mass_of(g, s, i, j, w)) / real(acell)
+                dw = real(mass_of(g, s, i, j, w)) / real(acell)
+                s%bp(i,j) = s%bp(i,j) + dw * wq%frac(1)
+                do k = 2, wq%ncp
+                  s%bpx(i,j,k) = s%bpx(i,j,k) + dw * wq%frac(k)
+                end do
               end if
               wq%vrow(j,6) = wq%vrow(j,6) + mass_of(g, s, i, j, w)
             end if
@@ -1659,6 +1753,33 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   end if
 
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 1 ステップの蓄積の量 (g/m2)。b = 今のプール、r = 蓄積レート (g/s/m2)、
+! bmax = 蓄積上限(0 = 上限なし)。dB/dt = r·(1 − B/Bmax) の厳密解
+!----------------------------------------------------------------------
+pure real function buildup(b, r, bmax, dt) result(w)
+  real, intent(in) :: b, r, bmax, dt
+  if (bmax <= 0.0) then
+    w = r * dt
+  else if (b >= bmax) then
+    w = 0.0
+  else
+    w = (bmax - b) * (1.0 - exp(-r * dt / bmax))
+  end if
+end function
+
+
+!----------------------------------------------------------------------
+! 1 ステップの洗い出しの量 (g/m2)。b = 今のプール、rate = 洗い出し率 λ (1/s)。
+! dB/dt = −λB の厳密解
+!----------------------------------------------------------------------
+pure real function washoff(b, rate, dt) result(w)
+  real, intent(in) :: b, rate, dt
+  w = 0.0
+  if (b > 0.0 .and. rate > 0.0) w = b * (1.0 - exp(-rate * dt))
+end function
 
 
 !----------------------------------------------------------------------
@@ -1953,10 +2074,10 @@ subroutine m_wq_record(wq, p, g, s)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
-  real(real64) :: v(1:25), msur, mgw, mpool, mdam, mrs, mpd, acell
+  real(real64) :: v(1:25), msur, mgw, mpool(1:wq%ncp), mdam, mrs, mpd, acell
   real(real64), allocatable :: vals(:)
   character(len=40) :: fmt
-  real(real64) :: rows(dcp%js:dcp%je), rows2(dcp%js:dcp%je), rows3(dcp%js:dcp%je)
+  real(real64) :: rows(dcp%js:dcp%je), rows2(dcp%js:dcp%je), rows3(dcp%js:dcp%je, 1:wq%ncp)
   real(real64) :: rows4(dcp%js:dcp%je), rows5(dcp%js:dcp%je)
   integer :: i, j, k
   if (p%initialized) continue  ! 引数未使用の警告を抑制
@@ -1968,7 +2089,7 @@ subroutine m_wq_record(wq, p, g, s)
   end do
   rows(:) = 0.0_real64
   rows2(:) = 0.0_real64
-  rows3(:) = 0.0_real64
+  rows3(:,:) = 0.0_real64
   rows4(:) = 0.0_real64
   rows5(:) = 0.0_real64
   do j = dcp%js, dcp%je
@@ -1978,7 +2099,10 @@ subroutine m_wq_record(wq, p, g, s)
       rows(j) = rows(j) + mass_of(g, s, i, j, s%cq(i,j))
       ! cg は幾何面積基底(質量 = cg×A。W3)
       if (allocated(s%cg)) rows2(j) = rows2(j) + real(s%cg(i,j), real64) * acell
-      if (wq%have_pool) rows3(j) = rows3(j) + real(s%bp(i,j), real64) * acell
+      if (wq%have_pool) rows3(j,1) = rows3(j,1) + real(s%bp(i,j), real64) * acell
+      do k = 2, wq%ncp
+        rows3(j,k) = rows3(j,k) + real(s%bpx(i,j,k), real64) * acell
+      end do
       ! crs も幾何面積基底(§30.7)
       if (wq%have_rs) rows4(j) = rows4(j) + real(s%crs(i,j), real64) * acell
       ! 水田貯留のタンクのプール(セル面積基底。§127.10)
@@ -1988,7 +2112,9 @@ subroutine m_wq_record(wq, p, g, s)
   end do
   call par_sum_rows(rows, msur)
   call par_sum_rows(rows2, mgw)
-  call par_sum_rows(rows3, mpool)
+  do k = 1, wq%ncp                      ! プールの成分ごと(分けないときは 1 つ。§205)
+    call par_sum_rows(rows3(:,k), mpool(k))
+  end do
   call par_sum_rows(rows4, mrs)
   call par_sum_rows(rows5, mpd)
   ! ダムプールの現在質量(M は全ランク同値 = 集計不要)と減衰の別置台帳
@@ -1998,14 +2124,15 @@ subroutine m_wq_record(wq, p, g, s)
   end do
 
   if (is_root .and. wq%un /= 0) then
-    ! 条件付きの列(水田・析出と溶解・海からの流入)は末尾に足す。書式は列数だけが変わる
-    ! (既存の列の値と表記は変わらない)
+    ! 条件付きの列(水田・析出と溶解・海からの流入・プールの成分)は末尾に足す。書式は列数だけが
+    ! 変わる(既存の列の値と表記は変わらない)
     vals = [v(1), v(2), v(7), v(8), v(11), v(9), v(10), v(3), v(13), v(12), v(4), v(14), v(15), &
-            v(5) + wq%dam_decay, v(6), msur, mgw, mpool, mdam, mrs, &
+            v(5) + wq%dam_decay, v(6), msur, mgw, sum(mpool), mdam, mrs, &
             v(16), v(17), v(18), v(19), v(20), v(21)]
     if (wq%have_pd) vals = [vals, mpd, v(22)]
     if (wq%have_sat) vals = [vals, v(23), v(24)]
     if (wq%have_sea) vals = [vals, v(25)]
+    if (wq%ncp > 1) vals = [vals, mpool]
     write(fmt, '(a,i0,a)') '(f0.2,', size(vals), '(",",es15.7))'
     write(wq%un, fmt) s%t, es_out(vals)
     flush(wq%un)
@@ -2015,7 +2142,9 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 内部状態の保存・復元(モジュール私有ファイル wq.dat。契約C。§7)
-!   保存対象: s%cq・cg・bp・crs・ダムの数と M(cqc は導出量、fxg 等はスクラッチ、累積の台帳は対象外)
+!   保存対象: s%cq・cg・bp・crs・ダムの数と M(cqc は導出量、fxg 等はスクラッチ、累積の台帳は対象外)。
+!   プールを成分に分けたときだけ、末尾に成分の数の印と成分 2 以降 s%bpx を足す(§205。分けない計算の
+!   ファイルは変わらないので save_version は変えていない)
 !----------------------------------------------------------------------
 subroutine save_state(wq, p, g, s)
   type(t_wq), intent(in) :: wq
@@ -2052,8 +2181,15 @@ subroutine save_state(wq, p, g, s)
   if (is_root) then
     write(un) wq%ndam
     if (wq%ndam > 0) write(un) (wq%dam(k)%mass, k = 1, wq%ndam)
-    close(un)
   end if
+  ! プールの成分 2 以降(2 成分以上のときだけ)
+  if (wq%ncp > 1) then
+    if (is_root) write(un) wq%ncp
+    do k = 2, wq%ncp
+      call restart_write_cell(un, s%bpx(:,:,k))
+    end do
+  end if
+  if (is_root) close(un)
 end subroutine
 
 
@@ -2066,7 +2202,7 @@ subroutine restore_state(wq, p, g, s)
   real(real64) :: mv8(max(wq%ndam, 1))
   character(:), allocatable :: fname
   logical :: found
-  integer :: un, k, nd0
+  integer :: un, k, nd0, nc0, ios
 
   ! 版・格子・精度の検証は m_state(check_save_info)が済ませている。
   ! 自ファイルの有無のみ確認(無ければ「保存時は wq 無効だった」として
@@ -2117,6 +2253,21 @@ subroutine restore_state(wq, p, g, s)
       wq%dam(k)%mass = real(mv(k), real64)
     end do
   end if
+  ! プールの成分 2 以降(§205): 成分に分けた計算の保存だけが、末尾に成分の数の印を持つ
+  ! (なければ 1 成分)。数が今の設定と違えば、質量の行き先が決まらないので止める
+  nc0 = 0
+  if (is_root) then
+    read(un, iostat=ios) nc0
+    if (ios /= 0) nc0 = 1
+  end if
+  call par_allreduce_maxi(nc0)
+  if (nc0 /= wq%ncp) then
+    call par_stop("wq: number of surface-pool components in the state file ("//itoa(nc0) &
+                  //") does not match the current setup ("//itoa(wq%ncp)//", wq_pool_frac)")
+  end if
+  do k = 2, wq%ncp
+    call restart_read_cell(un, s%bpx(:,:,k))
+  end do
   if (is_root) close(un)
 end subroutine
 

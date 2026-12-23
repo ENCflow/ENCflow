@@ -1,0 +1,56 @@
+!======================================================================
+! wqwash / settle: 沈んだ物質がプールに戻り、雨でまた洗い出される(2 成分。減衰つき)
+!   平らな閉じた水域(10 × 8 セル、dx = 10 m)に、水深 0.5 m・濃度 100 mg/L の水を張る。初めの 12 時間は
+!   雨がなく、水中の物質が 2 m/day で沈んで表面の蓄積プールにたまる。次の 12 時間は 10 mm/h の雨が降り、
+!   たまった物質が水へ戻る。すべての物質は半減期 2 日で減る。水は動かないので、どのセルも同じ値になり、
+!   水柱とプールの 2 成分の量は、3 本の常微分方程式で決まる(Check_wqwash.py が解いて比べる)。
+!   沈んだ物質は、割合 wq_pool_frac で成分に分けてプールへ戻る(ENCflow 独自の簡略化)。
+!======================================================================
+&list_sysparam
+  dt = 10.0
+  tt_c = "1d"
+  dt_disp_c = "6h"
+  dt_file_c = "12h"
+  dt_recrd_c = "10m"
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_precip = '-'
+  fn_wq = '-'
+  dir_result = 'result_settle'
+  f_output_mode = 2
+  f_disp_debug = 1
+  f_check_cfl = 0           ! 水が動かない検定なので、クーラン数の検査を外す
+/
+
+&list_geoinfo
+  nx = 10
+  ny = 8
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  rn0 = 0.03
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.5                  ! 初期水深 (m)
+/
+
+&list_precip
+  prtype = 1
+  dt_prupdate = 1
+  prval(:,1) =    0,  0.0   ! (min, mm/h)。12 時間たってから 10 mm/h
+  prval(:,2) =  720,  0.0
+  prval(:,3) =  721, 10.0
+  prval(:,4) = 9999, 10.0
+/
+
+&list_wq
+  wq_c0 = 100.0             ! 初期濃度 (mg/L)
+  wq_vs = 2.0               ! 沈降速度 (m/day)
+  wq_thalf = 2.0            ! 半減期 (day)
+  f_wq_settle = 1           ! 沈んだ物質は表面の蓄積プールへ
+  wq_pool_frac = 0.12, 0.88
+  wq_wash_kr = 500.0, 60.0
+/
