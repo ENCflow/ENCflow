@@ -176,7 +176,8 @@ end subroutine
 ! (developer.md §134。ENCflow 独自)。水平の混合(advect_scalar の dcoef)も、壁のエッジを通さない判定に使う(§187)。
 !   - 壁のエッジは bank_wall が流速・流量を上書きするエッジ(bank_edge。天端が両側の地盤より高い)。破堤サイトは
 !     実効天端(breach_crest)で判定し、天端が地盤まで下がって開いた破堤口は壁と数えない。海岸堤防は seawall_wall が
-!     上書きするエッジ(swall_edge。海側マスクのセルと、天端を持つ陸側セルの間)。水位には依らない
+!     上書きするエッジ(swall_edge。海側マスクのセルと、天端を持つ陸側セルの間)。壁のある川を角でまたぐ陸どうしの
+!     閉じた斜めのエッジ(wall_closed。f_wall_length = 1。§210)も壁と数える。水位には依らない
 !     (越流中も壁: 壁のエッジの流量は堰の式で決まり、運動量の式を通らない)。
 !   - 同じセル・8 近傍でない組・確保範囲の外・無効のセルを含む組は偽(呼び出し側の cell_ok・wet_weight が
 !     偽・0 を返すので、判定はそれで足りる)。鏡像のセル(側方 Neumann の辺の外)は、呼び出し側が両方を鏡像に
@@ -200,6 +201,10 @@ pure module function vwall_between(g, s, ai, aj, bi, bj) result(res)
   if (g%x(ai,aj) <= 0 .or. g%x(bi,bj) <= 0) return
   if (chn%have_swall) then                      ! 海岸堤防の壁(§134.9)
     res = swall_edge(g, ai, aj, bi, bj)
+    if (res) return
+  end if
+  if (chn%have_wclose) then                     ! 壁のある川を角でまたぐ陸どうしの、閉じた斜めの辺(§210)
+    res = wall_closed(ai, aj, bi, bj)
     if (res) return
   end if
   if (.not. chn%have_bank) return

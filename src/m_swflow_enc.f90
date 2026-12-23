@@ -50,6 +50,7 @@ module m_swflow_enc
   ! gv_edge(家屋の空隙率の辺の通過率。§148)も submodule(enc_nh)が呼ぶので同じ理由で public
   public :: gv_edge
   public :: chn_width_cap                      ! 辺の幅キャップ(淡塩2層の重力流が読む。frw と同じ q。§148.9)
+  public :: wall_closed                        ! 閉じた斜めの辺か(淡塩2層の重力流と submodule が読む。§210)
   public :: sct                                ! m_geomorph の浮遊砂 E-D が読む(have_sect, sdep。§26)
   public :: m_swflow_enc_post            ! ステップ末尾の u,v 正規化パス(§26)
   public :: m_swflow_enc_sdep_update     ! 河床変動後の σ 遷移深さ D の更新(§26)
@@ -106,6 +107,8 @@ module m_swflow_enc
     integer :: f_overfall = 0                 ! 格子の段を越える・落ちる流れの扱い (0: なし, 1: 段の縁の辺の駆動力に
                                             !   静水圧の下限を置き(edge_force_floor)、1 セルの天端へ登る辺の流量を
                                             !   限界流で頭打ちする(crest_flow_cap)。calc_kth_flux。§201)
+    integer :: f_wall_length = 1              ! 仮想壁面を越える流量の、辺が受け持つ壁の長さ (1: 壁の長さに合わせた重み
+                                            !   chn%wlw を式の流速・流量に掛ける, 0: 通過幅の全部。§210)
     integer :: f_friction_fastmath != 0        ! 摩擦項計算の高速化
     type(t_ffactor) :: ff                     ! 摩擦項の係数 1/h^(4/3) の状態(べき指数と表。m_ffactor。init が設定)
     integer :: f_advection_scheme             ! 移流項のスキーム (1: セル中心勾配 v1,
@@ -345,7 +348,16 @@ module m_swflow_enc
     logical :: have_bank = .false.            ! 堤防天端が有効か
     integer, allocatable :: nwall(:,:)       ! セルの堤防壁エッジ本数(堰流量の追い越し禁止上限の分母。
                                             !   §68.29 (C')。have_bank のとき bank_init が帯+ハロで構築。
-                                            !   水田の区画の畦畔・落水口(have_pwall)のエッジも足す。§127.8)
+                                            !   水田の区画の畦畔・落水口(have_pwall)のエッジも足す。§127.8)。
+                                            !   f_wall_length = 0 だけが使う(1 は wws)
+    ! 仮想壁面の辺が受け持つ壁の長さ(f_wall_length = 1。§210)。壁のある計算だけで確保する。静的
+    ! (wall_length_init と、水田の区画の登録 m_swflow_enc_set_plot_walls が作る)
+    logical :: have_wclose = .false.          ! 閉じた辺(壁のある川を角でまたぐ陸どうしの斜めの辺)があるか。
+                                              !   閉じた辺は frw = 0(全ランク同一)
+    real, allocatable :: wlw(:,:,:)           ! 壁の辺の重み = 受け持つ壁の長さ / 通過幅。越流の式の流速・流量に
+                                              !   掛ける。(1:4, ish-1:ieh, jsh-1:jeh)。壁でない辺は 1
+    real, allocatable :: wws(:,:)             ! セルの壁の辺の mn2dh × 重み の合計(1 ステップで水位差を追い越さない
+                                              !   上限の分母)。(ish:ieh, jsh:jeh)。水位を与えるセル(sw)は 0
     logical :: have_swall = .false.           ! 海岸堤防天端が有効か(§17 一般化)
     logical :: have_vwall = .false.           ! 移流項の近傍の判定で見る仮想壁面があるか(河道の堤防・海岸堤防。
                                             !   §134・§134.9)
@@ -370,6 +382,7 @@ module m_swflow_enc
     logical :: have_breach = .false.          ! 破堤サイトがあるか(breach_init が設定)
     integer :: br_diag = 1                    ! 斜めエッジの連動(f_br_diag。0: サイトのエッジだけ、
                                               !   1: 法線サイトに触れる斜めエッジも同じ実効天端。既定。
+                                              !   f_wall_length = 1 では、サイトの側の半分だけ(§210)。
                                               !   破堤サイトがあるときだけ breach_init が設定して使う)
     integer :: nbr = 0                        ! 破堤サイト数
     type(t_breach), allocatable :: br(:)      ! サイトリスト(全ランク同一)
@@ -682,7 +695,7 @@ module m_swflow_enc
     real :: l8x(1:8)               ! k軸方向のフラックス通過幅の重み
     real :: l8y(1:8)               ! k軸方向のフラックス通過幅の重み
     real :: l8(1:8)                ! k軸方向のフラックス通過幅の重み
-    logical :: skip8(1:8)          ! 通過幅ゼロのエッジ(p_diagratio=0/1 の対角・法線)
+    logical :: skip8(1:8)          ! 通過幅ゼロのエッジ(p_diagratio=0 の対角)
     real :: lpx, lpy, ldx, ldy     ! 通過幅シェア(法線 lp・斜め ld。開口補正が使う)
     real :: r8x(1:8)               ! din(:)/dx
     real :: r8y(1:8)               ! djn(:)/dy
@@ -929,11 +942,15 @@ module m_swflow_enc
       real, intent(in) :: sig
       real, intent(out) :: cx, cy
     end subroutine
-    module subroutine seawall_wall(p, g, s, i, j, in, jn, uve1, mne1)
+    ! 仮想壁面の辺が受け持つ壁の長さの重みと、閉じる斜めの辺の構築(f_wall_length = 1。§210)
+    module subroutine wall_length_init(g)
+      type(t_geoinfo), intent(in) :: g
+    end subroutine
+    module subroutine seawall_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
-      integer, intent(in) :: i, j, in, jn
+      integer, intent(in) :: i, j, k, in, jn
       real, intent(inout) :: uve1, mne1
     end subroutine
 
@@ -1243,6 +1260,18 @@ subroutine m_swflow_enc_init(p, g, b, s)
       call par_stop("list_enc: f_overfall must be 0(none) or 1(hydrostatic force at step edges and " // &
                     "critical flow at one-cell crests)")
   end select
+  ! 仮想壁面を越える流量の、辺が受け持つ壁の長さ(§210)
+  opt%f_wall_length = list%f_wall_length
+  select case (opt%f_wall_length)
+    case (0)      ! どの辺も通過幅の全部(2026-12-23 までの既定)
+      call par_info("swflow_enc: f_wall_length = 0 (overflow of levees, seawalls and paddy ridges uses the full " // &
+                    "passage width of every edge, 1.17 to 1.31 times the length of the wall; the default until " // &
+                    "2026-12-23)")
+    case (1)      ! 壁の長さに合わせる(既定)
+    case default
+      call par_stop("list_enc: f_wall_length must be 0(full passage width of every edge) or " // &
+                    "1(edge shares that add up to the length of the wall)")
+  end select
   opt%f_rivermouth_drop = list%f_rivermouth_drop
   opt%f_diffusion_term = list%f_diffusion_term
   ! 河口の強制段落ちは潮位(fn_tide)と両立しない(高潮位時の背水を
@@ -1252,6 +1281,11 @@ subroutine m_swflow_enc_init(p, g, b, s)
     call par_stop("list_enc: f_rivermouth_drop cannot be used together with tide (fn_tide)")
   end if
   opt%p_diagratio = list%p_diagratio
+  ! 1 では軸の辺の幅が 0 になり、開口の振り替え(軸の辺の幅で割る)が成り立たない。格子も市松の 2 組に分かれるので
+  ! 使い道がない。list_enc は 1 を超える値も 1 に直して渡す
+  if (opt%p_diagratio >= 1.0) then
+    call par_stop("list_enc: p_diagratio must be less than 1 (at 1 the edges along the grid axes have no width)")
+  end if
   opt%p_adv_upwind_index = list%p_adv_upwind_index
   opt%p_adv_donor_eps = list%p_adv_donor_eps
   opt%p_adprunge_thresh = list%p_adprunge_thresh
@@ -1325,7 +1359,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
 
   ! 堤防(仮想壁面)・河道幅の有効判定は geoinfo の構築結果に従う
   chn%have_bank = g%bank_active
-  if (chn%have_bank) call bank_init(g)
+  if (chn%have_bank .and. opt%f_wall_length == 0) call bank_init(g)
   chn%have_swall = g%swall_active
   chn%f_swall_mode = g%f_swall_mode             ! 検証は geoinfo(setup_seawall)済み
   chn%have_vwall = chn%have_bank .or. chn%have_swall   ! 移流項の近傍の判定(vwall_between)の入口。§134・§134.9
@@ -1625,6 +1659,8 @@ subroutine m_swflow_enc_init(p, g, b, s)
   call bc_init(p, g, b)
 
   if (chn%have_frw) call build_channel_frw(g)
+  ! 仮想壁面の辺が受け持つ壁の長さ(閉じる斜めの辺を frw に書くので、build_channel_frw の後・frw の交換の前。§210)
+  if (chn%have_vwall .and. opt%f_wall_length > 0) call wall_length_init(g)
   ! f_advection_lateral = 1 は、エッジ行 js − 3 の frw も読む(line_flow の実流量。§110.25)。build_channel_frw の
   ! 冗長構築は行 jsh .. jeh − 1 なので、行 jsh − 1 を隣のランクの値で埋める(静的。1 回だけ)
   if (chn%have_frw .and. opt%adv_wide) call par_halo_edge(chn%frw, 2)
@@ -3079,6 +3115,14 @@ subroutine calc_kth_momentum(p, g, s, sx, i, j, k, have_exflux, have_runge, have
     sx%mn1(k,ie,je) = 0
     return
   end if
+  ! 閉じた斜めの辺(壁のある川を角でまたぐ陸どうしの辺。f_wall_length = 1。§210)も同じ
+  if (chn%have_wclose) then
+    if (chn%frw(k,ie,je) <= 0.0) then
+      sx%uv(k,ie,je) = 0
+      sx%mn1(k,ie,je) = 0
+      return
+    end if
+  end if
 
   ! 移動限界水深未満の場合は流量ゼロ(ddを大きくすると過大流出が増える)
   if (s%h(i,j) < p%dd .and. s%h(in,jn) < p%dd) then
@@ -3182,7 +3226,7 @@ subroutine calc_kth_momentum(p, g, s, sx, i, j, k, have_exflux, have_runge, have
 
   ! 海岸堤防(仮想壁面)エッジの流速・流量の上書き(同 submodule。
   ! bank_wall は sw エッジに触れないため干渉しない)
-  if (chn%have_swall) call seawall_wall(p, g, s, i, j, in, jn, uve1, mne1)
+  if (chn%have_swall) call seawall_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
 
   ! 水田の区画の畦畔(仮想壁面)と落水口の装置則による上書き(同 submodule。表現 B。§127.8)
   if (pwk > 0) call pwall_apply(p, g, s, i, j, k, in, jn, ie, je, pwk, pwz, uve1, mne1)
@@ -4946,10 +4990,12 @@ subroutine build_fwd(p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer :: i, j, jlo, jhi
+  integer :: mw                   ! 仮想壁面の辺の扱い(fwd_wall。1: 振り替えない, 2: 壁がないものとして数える)
   real :: nb, sh, s1d, ka, kb
-  logical :: ok_c, ok_n, plane
+  logical :: ok_c, ok_n, plane, walls
 
   if (p%initialized) continue  ! 引数未使用の警告を抑制
+  walls = opt%f_wall_length > 0 .and. (chn%have_vwall .or. chn%have_pwall)
   ! 斜めの振り替え量: 斜め先 1 つあたり (自然幅 − l8_d)/2(静的規則と同形)
   s1d = (g%dx * g%dy / sqrt(g%dx**2 + g%dy**2) - geo%l8(1)) / 2
   jlo = max(dcp%js - 2, 1)
@@ -4964,55 +5010,62 @@ subroutine build_fwd(p, g, s)
   ! スロットは書き手がなく確保時の 1.0 のままなので、毎ステップの全域
   ! 初期化は不要: 走査する各スロットを計算の直前に 1.0 へ戻す(書き手は
   ! 行 j のループだけなので OpenMP の競合もない。§79)
-  !$omp parallel do schedule(dynamic) private(i, j, nb, sh, ok_c, ok_n) firstprivate(ka, kb) &
-  !$omp   default(none) shared(jlo, jhi, g, chn, dcp, plane, s, geo, s1d)
+  !$omp parallel do schedule(dynamic) private(i, j, nb, sh, ok_c, ok_n, mw) firstprivate(ka, kb) &
+  !$omp   default(none) shared(jlo, jhi, g, chn, dcp, plane, walls, s, geo, s1d)
   do j = jlo, jhi
     do i = g%wx(1,j), g%wx(2,j)
       chn%fwd(:, i, j) = 1.0
       ok_c = fwd_cell(g, i, j)
+      mw = 0
       ! 成分4: (i,j)-(i+1,j)。斜め先は (i+1,j±1)(自セル側)と (i,j±1)(近傍側)
       !   読み手が参照する成分4の行は js-1..je+1(行 js-2 の成分4は近傍セル
       !   の 8 近傍にも含まれない)。行 js-2 で計算すると斜め先 js-3 が
       !   セル確保範囲 jsh の外になるため除く
       if (i < g%nx .and. j >= dcp%js - 1) then
         ok_n = fwd_cell(g, i+1, j)
-        if (ok_c .and. ok_n .and. fwd_pair(g, i, j, i+1, j)) then
+        if (walls) mw = fwd_wall(g, s, i, j, 5, i+1, j)
+        if (ok_c .and. ok_n .and. mw /= 1 .and. fwd_pair(g, i, j, i+1, j)) then
           ! 3: 斜め先は相手の端の横のセル。κ は相手の端の横断(j 方向)の 2 階差分
           if (plane) then
             ka = kap_lat(g, s, i+1, j, 0, 1)
             kb = kap_lat(g, s, i, j, 0, 1)
           end if
-          nb = (sblk(g, s, i, j, i+1, j-1, i+1, j, ka) + sblk(g, s, i, j, i+1, j+1, i+1, j, ka) &
-              + sblk(g, s, i+1, j, i, j-1, i, j, kb) + sblk(g, s, i+1, j, i, j+1, i, j, kb)) / 2
+          nb = (sblk(g, s, i, j, i+1, j-1, i+1, j, ka, mw == 2) + sblk(g, s, i, j, i+1, j+1, i+1, j, ka, mw == 2) &
+              + sblk(g, s, i+1, j, i, j-1, i, j, kb, mw == 2) + sblk(g, s, i+1, j, i, j+1, i, j, kb, mw == 2)) / 2
           if (nb > 0) chn%fwd(4,i,j) = (geo%lpy + nb * geo%ldy) / geo%lpy
         end if
       end if
       if (j < g%ny) then
         ! 成分2: (i,j)-(i,j+1)。斜め先は (i±1,j+1) と (i±1,j)
         ok_n = fwd_cell(g, i, j+1)
-        if (ok_c .and. ok_n .and. fwd_pair(g, i, j, i, j+1)) then
+        if (walls) mw = fwd_wall(g, s, i, j, 7, i, j+1)
+        if (ok_c .and. ok_n .and. mw /= 1 .and. fwd_pair(g, i, j, i, j+1)) then
           if (plane) then
             ka = kap_lat(g, s, i, j+1, 1, 0)
             kb = kap_lat(g, s, i, j, 1, 0)
           end if
-          nb = (sblk(g, s, i, j, i-1, j+1, i, j+1, ka) + sblk(g, s, i, j, i+1, j+1, i, j+1, ka) &
-              + sblk(g, s, i, j+1, i-1, j, i, j, kb) + sblk(g, s, i, j+1, i+1, j, i, j, kb)) / 2
+          nb = (sblk(g, s, i, j, i-1, j+1, i, j+1, ka, mw == 2) + sblk(g, s, i, j, i+1, j+1, i, j+1, ka, mw == 2) &
+              + sblk(g, s, i, j+1, i-1, j, i, j, kb, mw == 2) + sblk(g, s, i, j+1, i+1, j, i, j, kb, mw == 2)) / 2
           if (nb > 0) chn%fwd(2,i,j) = (geo%lpx + nb * geo%ldx) / geo%lpx
         end if
         if (i < g%nx) then
           ! 成分1: (i,j)-(i+1,j+1)。両端が共有する側方セル (i+1,j), (i,j+1)
-          if (ok_c .and. fwd_cell(g, i+1, j+1) .and. fwd_pair(g, i, j, i+1, j+1)) then
+          if (walls) mw = fwd_wall(g, s, i, j, 8, i+1, j+1)
+          if (ok_c .and. mw /= 1 .and. fwd_cell(g, i+1, j+1) .and. fwd_pair(g, i, j, i+1, j+1)) then
             ! 3: κ は両端と側方セルの組の 2 階差分(側方セルの和 − 両端の和)
             if (plane) ka = kap_diag(g, s, i+1, j, i, j+1, i, j, i+1, j+1)
-            sh = (sblk(g, s, i, j, i+1, j, i+1, j+1, ka) + sblk(g, s, i, j, i, j+1, i+1, j+1, ka) &
-                + sblk(g, s, i+1, j+1, i+1, j, i, j, ka) + sblk(g, s, i+1, j+1, i, j+1, i, j, ka)) / 2 * s1d
+            sh = (sblk(g, s, i, j, i+1, j, i+1, j+1, ka, mw == 2) + sblk(g, s, i, j, i, j+1, i+1, j+1, ka, mw == 2) &
+                + sblk(g, s, i+1, j+1, i+1, j, i, j, ka, mw == 2) &
+                + sblk(g, s, i+1, j+1, i, j+1, i, j, ka, mw == 2)) / 2 * s1d
             if (sh > 0 .and. geo%l8(1) > 0) chn%fwd(1,i,j) = 1.0 + sh / geo%l8(1)
           end if
           ! 成分3: (i,j+1)-(i+1,j)。共有する側方セル (i+1,j+1), (i,j)
-          if (ok_n .and. fwd_cell(g, i+1, j) .and. fwd_pair(g, i, j+1, i+1, j)) then
+          if (walls) mw = fwd_wall(g, s, i, j+1, 3, i+1, j)
+          if (ok_n .and. mw /= 1 .and. fwd_cell(g, i+1, j) .and. fwd_pair(g, i, j+1, i+1, j)) then
             if (plane) ka = kap_diag(g, s, i+1, j+1, i, j, i, j+1, i+1, j)
-            sh = (sblk(g, s, i, j+1, i+1, j+1, i+1, j, ka) + sblk(g, s, i, j+1, i, j, i+1, j, ka) &
-                + sblk(g, s, i+1, j, i+1, j+1, i, j+1, ka) + sblk(g, s, i+1, j, i, j, i, j+1, ka)) / 2 * s1d
+            sh = (sblk(g, s, i, j+1, i+1, j+1, i+1, j, ka, mw == 2) + sblk(g, s, i, j+1, i, j, i+1, j, ka, mw == 2) &
+                + sblk(g, s, i+1, j, i+1, j+1, i, j+1, ka, mw == 2) &
+                + sblk(g, s, i+1, j, i, j, i, j+1, ka, mw == 2)) / 2 * s1d
             if (sh > 0 .and. geo%l8(3) > 0) chn%fwd(3,i,j) = 1.0 + sh / geo%l8(3)
           end if
         end if
@@ -5025,6 +5078,40 @@ subroutine build_fwd(p, g, s)
   ! 法線方向に一つ内側の(平行移動した)内部の面の係数を写す(§90)
   if (bcs%have_neumann) call bc_neumann_fwd(jlo, jhi)
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 仮想壁面の辺 (i,j)-(in,jn) の、開口の動的な振り替えの扱い(f_wall_length = 1 だけが呼ぶ。§210)。k は向き 1〜8
+!   0: 壁でない辺と、逆止弁(f_bank_mode = 1)の河道の堤防。これまでどおり振り替える
+!   1: 流量が越流などの式だけで決まる壁。振り替えない(受け持つ壁の長さは、重み wlw が決めている)
+!   2: 逆止弁(f_seawall_mode = 1)の海岸堤防。陸から海へ出る流れは壁のない計算と同じなので、壁の向こうのセルを
+!      塞がりと数えずに振り替える
+!   逆止弁の壁を越える越流の流量は、重みを fwd で割って掛ける(wall_weight)ので、ここの扱いによらない
+!----------------------------------------------------------------------
+function fwd_wall(g, s, i, j, k, in, jn) result(mode)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j, k, in, jn
+  integer :: mode
+  real :: zc
+  mode = 0
+  if (chn%have_swall) then
+    if (swall_edge(g, i, j, in, jn)) then
+      mode = 1
+      if (chn%f_swall_mode == e_bank_oneway) mode = 2
+      return
+    end if
+  end if
+  if (chn%have_bank) then
+    if (bank_edge(g, s, i, j, in, jn)) then
+      if (opt%f_bank_mode /= e_bank_oneway) mode = 1
+      return
+    end if
+  end if
+  if (chn%have_pwall) then
+    if (pwall_kind(g, i, j, k, in, jn, zc) > 0) mode = 1
+  end if
+end function
 
 
 ! 動的振り替えの対象になりうるセルか(有効な陸セル)
@@ -5068,18 +5155,20 @@ end function
 !   河岸の高さで決まり、2 とほぼ同じ値になる(差は河床の縦断の勾配の分)。
 !   サブグリッド河道幅のある計算では、斜め先 (id,jd) が幅の極端に狭い河道のセル
 !   (corner_closed。§137)なら 1(その道は斜め先の幅キャップでほぼ閉じている)。
-!   io, jo, kap は build_fwd だけが渡す
+!   io, jo, kap は build_fwd だけが渡す。thru が真なら、海岸堤防の壁の向こうを塞がりと数えない(逆止弁の
+!   海岸堤防の辺。fwd_wall。§210)
 !----------------------------------------------------------------------
-function sblk(g, s, ic, jc, id, jd, io, jo, kap) result(res)
+function sblk(g, s, ic, jc, id, jd, io, jo, kap, thru) result(res)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer, intent(in) :: ic, jc, id, jd
   integer, intent(in), optional :: io, jo
   real, intent(in), optional :: kap
+  logical, intent(in), optional :: thru
   real :: res
   real :: dz, hc
   integer :: ii, jj
-  logical :: ok
+  logical :: ok, swall
   res = 1.0
   ii = id
   jj = jd
@@ -5094,7 +5183,9 @@ function sblk(g, s, ic, jc, id, jd, io, jo, kap) result(res)
   if (g%x(ii,jj) <= 0) return
   ! 海岸堤防の壁の向こうは塞がり 1(領域の外・無効のセルと同じ振り替え。河道の堤防は静的な開口補正 frw が受け持つ
   ! ので下で 0 を返すが、海岸堤防には静的な表がない。§134.9)
-  if (chn%have_swall) then
+  swall = chn%have_swall
+  if (present(thru)) swall = swall .and. .not. thru
+  if (swall) then
     if (swall_edge(g, ic, jc, ii, jj)) return
   end if
   res = 0.0
@@ -5227,6 +5318,23 @@ pure function is_wall(zb, zc, zl) result(res)
   real, intent(in) :: zb, zc, zl
   logical :: res
   res = zb > zbank_min .and. zb > max(zc, zl)
+end function
+
+
+!----------------------------------------------------------------------
+! 隣り合う 2 セルの間が、閉じた斜めの辺か(壁のある川を角でまたぐ陸どうしの辺。f_wall_length = 1。§210)
+!   移流項の近傍の仮想壁面の判定(vwall_between)と、淡塩2層の地表の重力流が読む。閉じた辺がない計算では常に偽
+!----------------------------------------------------------------------
+pure function wall_closed(ai, aj, bi, bj) result(res)
+  integer, intent(in) :: ai, aj, bi, bj
+  logical :: res
+  integer :: kk
+  res = .false.
+  if (.not. chn%have_wclose) return
+  if (abs(ai - bi) /= 1 .or. abs(aj - bj) /= 1) return
+  kk = 3
+  if ((bi - ai) * (bj - aj) > 0) kk = 1
+  res = chn%frw(kk, min(ai, bi), min(aj, bj)) <= 0.0
 end function
 
 

@@ -6,14 +6,19 @@ channel_crest(図 1): 堤防の天端の基準と壁の立つエッジ。m_geoin
   1: 8 近傍の堤内地のセル(河道・海のセルを除く)の地盤 + 高さを平均・最小・最大で 1 つに、2: 標高。天端は河道の
   セルごとに 1 つ。堤内地に接しない河道のセルは天端なし)と、m_swflow_enc_channel の is_wall(天端 > 両側の地盤の
   高い方のエッジだけが壁)に合わせる。(b) の標高は説明のための例。
-channel_width_cells(図 2): 河道幅のセルの平面積率と通過幅の上限。build_wfrac・lch_cell(L_ch = 河道の 8 近傍への
+channel_wall_length(図 2): 壁の長さの数え方(&list_enc の f_wall_length。m_swflow_enc_channel の wall_length_init・closed_corner・
+  axis_wall_weight・diag_wall_weight)。辺が壁に沿って受け持つ長さは、軸の辺 (1 − r)Δ = 0.414Δ、斜めの辺 rΔ/2 = 0.293Δ
+  (r = p_diagratio の既定 2 − √2)。角でつながる幅 1 セルの川では、陸どうしの斜めの辺を閉じ、軸の辺 4 本に rΔ/4 = 0.146Δ
+  ずつ足す。(c) の線は辺を数えた式(1: cosθ + 0.414 sinθ、0: 広い川 0.414(3cosθ + sinθ)、角でつながる 1 セルの川
+  1.243cosθ)、点は test/wallflow の Check_wallflow.py の値。
+channel_width_cells(図 3): 河道幅のセルの平面積率と通過幅の上限。build_wfrac・lch_cell(L_ch = 河道の 8 近傍への
   半距離の和。まっすぐ Δ、端 Δ/2、45° √2Δ)、build_channel_frw(河道—河道エッジの q = min(W_e/面長, 1)。面長は軸
   Δ、斜め Δ²/dr = 0.707Δ。海のセルとの面も同じ。河道—堤内地のエッジには掛けない)、qb_bound(開いた辺境界の面に共通の
   q_b = min(W/W_n, 1)。流入の面は 1)に合わせる。
-channel_section(図 3): 断面形 σ。sect_sigma・sect_v(σ = (h/D)^m、下限 0.01。v_h は §3 の式)。グラフは式そのもの。
-channel_breach_diag(図 4): 破堤の斜めエッジの連動。breach_crest(f_br_diag = 1 で、サイトの河道のセル・堤内地の
-  セルに触れる斜めエッジも下げる)と、ENC の辺の分け方(既定 p_diagratio = 0.586: 法線は辺の中央 0.414Δ、斜めは角を挟む辺の端
-  0.293Δ ずつ)。(b) の値は examples/levee_breach の README の補足の表(§184.1 の計測)。
+channel_section(図 4): 断面形 σ。sect_sigma・sect_v(σ = (h/D)^m、下限 0.01。v_h は §3 の式)。グラフは式そのもの。
+channel_breach_diag(図 5): 破堤の斜めエッジの連動。breach_crest_halves(f_br_diag = 1 で、サイトの面の端を受け持つ斜めエッジの、
+  サイトの側の半分も下げる。f_wall_length = 1)と、ENC の辺の分け方(既定 p_diagratio = 0.586: 法線は辺の中央 0.414Δ、
+  斜めは角を挟む辺の端 0.293Δ ずつ)。(b) の値は examples/levee_breach の README の補足の表(sweep_width.py。§210)。
 データ不要。
 """
 import numpy as np
@@ -232,7 +237,156 @@ def build_crest(lang):
     return fig
 
 
-# ---------------------------------------------------------------- 図 2 河道幅のセル
+# ---------------------------------------------------------------- 図 2 壁の長さの数え方
+T5 = {'ja': {
+    'title': '壁をまたぐ辺が受け持つ壁の長さ(f_wall_length)と、壁の長さあたりの越流量',
+    'pa': '(a) 格子の軸に沿う壁(平面)', 'pb': '(b) 角だけでつながる幅 1 セルの川(平面)', 'pc': '(c) 壁の長さあたりの越流量 ÷ 式の値',
+    'land': '陸', 'chan': '川',
+    'ax': '軸の辺 0.414Δ', 'dg': '斜めの辺 2 本 2 × 0.293Δ',
+    'sum1': '1 セル分: 0.414Δ + 2 × 0.293Δ = Δ', 'sum0': 'f_wall_length = 0(通過幅の全部): 3 × 0.414Δ = 1.243Δ',
+    'cl': '閉じる辺(陸と陸を、川をまたいでつなぐ)', 'add': '閉じた角の分: 軸の辺 4 本に 0.146Δ ずつ',
+    'wall': '壁', 'kax': '軸の辺', 'kdg': '斜めの辺',
+    'gx': '壁と格子の軸の角度 θ(度)', 'gy': '比',
+    'l1': 'f_wall_length = 1(既定)', 'l0': '0、幅の広い川', 'l8': '0、角でつながる\n幅 1 セルの川',
+    'ref': '越流の式の値',
+    'foot': '(a)(b) は模式図。(c) の線は辺を数えた理論値、点は検証ケース test/wallflow の計算(○ 幅の広い川、◇ 角でつながる幅 1 セルの川)。'},
+ 'en': {
+    'title': 'Length of the wall carried by each edge (f_wall_length), and the overflow per length of the wall',
+    'pa': '(a) A wall along a grid axis (plan)', 'pb': '(b) One-cell river joined at corners (plan)',
+    'pc': '(c) Overflow per length of the wall ÷ weir formula',
+    'land': 'land', 'chan': 'river',
+    'ax': 'axis edge 0.414Δ', 'dg': '2 diagonal edges 2 × 0.293Δ',
+    'sum1': 'per cell: 0.414Δ + 2 × 0.293Δ = Δ', 'sum0': 'f_wall_length = 0 (full widths): 3 × 0.414Δ = 1.243Δ',
+    'cl': 'closed edge (joins land to land across the river)', 'add': 'share of the closed corner: 0.146Δ to each of 4 axis edges',
+    'wall': 'wall', 'kax': 'axis edge', 'kdg': 'diagonal edge',
+    'gx': 'angle θ between the wall and a grid axis (degrees)', 'gy': 'ratio',
+    'l1': 'f_wall_length = 1 (default)', 'l0': '0, wide river', 'l8': '0, one-cell river\njoined at corners',
+    'ref': 'value of the weir formula',
+    'foot': '(a) and (b) are schematic. (c) Lines: theory from counting the edges; points: computations of the verification '
+            'case test/wallflow (○ wide river, ◇ one-cell river joined at corners).'}}
+
+R_DG = 2 - 2 ** .5                      # p_diagratio の既定
+AX_L, DG_L = 1 - R_DG, R_DG / 2         # 軸の辺・斜めの辺が受け持つ壁の長さ / Δ
+# test/wallflow の Check_wallflow.py の over_wl1・over_wl0(0・18.4・26.6・45°)。順に 幅の広い川、角でつながる 1 セルの川
+WF_T = (0.0, 18.4349, 26.5651, 45.0)
+WF_1 = ((0.999, 1.078, 1.078, 0.999), (0.997, 1.076, 1.076, 0.996))
+WF_0 = ((1.240, 1.307, 1.294, 1.170), (1.238, 1.175, 1.107, 0.875))
+
+
+def bracket(ax, x1, x2, y, color, dy=8):
+    """壁に沿う長さの括弧(下向き)。"""
+    line(ax, [(x1, y), (x1, y + dy), (x2, y + dy), (x2, y)], color, 1.4, z=9)
+
+
+def wall_axis_plan(ax, x0, y0, cs, t):
+    """(a) 上の行が陸、下の行が川。壁は 2 行の境。"""
+    n = 4
+    for i in range(n):
+        rect(ax, x0 + i * cs, y0, cs, cs, LAND_F, 'none', zorder=1)
+        rect(ax, x0 + i * cs, y0 + cs, cs, cs, CHAN_F, 'none', zorder=1)
+    grid(ax, x0, y0, n, 2, cs)
+    yl = y0 + cs
+    ax.plot([x0, x0 + n * cs], [yl, yl], color=WALL, lw=5.0, solid_capstyle='butt', zorder=7)
+    for i in range(n):                                  # 軸の辺
+        x = x0 + (i + .5) * cs
+        arrow(ax, [(x, yl + .30 * cs), (x, yl - .30 * cs)], CHAN_E, 1.7, size=10, z=9)
+    for i in range(1, n):                               # 角を通る斜めの辺 2 本
+        x = x0 + i * cs
+        for d in (-1, 1):
+            arrow(ax, [(x - d * .30 * cs, yl + .30 * cs), (x + d * .30 * cs, yl - .30 * cs)], GREEN, 1.4, size=8, z=9)
+    text(ax, x0 - 10, y0 + .5 * cs, t['land'], 9.0, BED, ha='right', va='center')
+    text(ax, x0 - 10, y0 + 1.5 * cs, t['chan'], 9.0, CHAN_E, ha='right', va='center')
+    # 受け持つ長さ: 軸の辺は辺の中央 0.414Δ、斜めの辺 2 本は角の両側 0.293Δ ずつ
+    yb = y0 + 2 * cs + 10
+    x = x0 + .5 * cs
+    bracket(ax, x - AX_L / 2 * cs, x + AX_L / 2 * cs, yb, CHAN_E)
+    for a in (x - AX_L / 2 * cs, x + AX_L / 2 * cs):
+        line(ax, [(a, yl), (a, yb)], CHAN_E, .8, ls=(0, (2, 2)), z=5)
+    text(ax, x, yb + 13, t['ax'], 9.0, CHAN_E, ha='center')
+    x = x0 + 3 * cs
+    bracket(ax, x - DG_L * cs, x + DG_L * cs, yb, GREEN)
+    for a in (x - DG_L * cs, x + DG_L * cs):
+        line(ax, [(a, yl), (a, yb)], GREEN, .8, ls=(0, (2, 2)), z=5)
+    text(ax, x, yb + 13, t['dg'], 9.0, GREEN, ha='center')
+    return yb + 44
+
+
+def wall_corner_plan(ax, x0, y0, cs, t):
+    """(b) 対角に並ぶ川のセル。川と陸の境が壁。真ん中の角で、閉じる辺と、配る先の軸の辺 4 本を示す。"""
+    n = 4
+    for j in range(n):
+        for i in range(n):
+            rect(ax, x0 + i * cs, y0 + j * cs, cs, cs, CHAN_F if i == j else LAND_F, 'none', zorder=1)
+    grid(ax, x0, y0, n, n, cs)
+    for i in range(n):                                  # 川のセルの、陸との境
+        X, Y = x0 + i * cs, y0 + i * cs
+        for p, q, on in (((X, Y), (X + cs, Y), i > 0), ((X, Y), (X, Y + cs), i > 0),
+                         ((X, Y + cs), (X + cs, Y + cs), i < n - 1), ((X + cs, Y), (X + cs, Y + cs), i < n - 1)):
+            if on:
+                ax.plot([p[0], q[0]], [p[1], q[1]], color=WALL, lw=5.0, solid_capstyle='butt', zorder=7)
+    c = (x0 + 2 * cs, y0 + 2 * cs)                      # 真ん中の角
+    line(ax, [(c[0] - .5 * cs, c[1] + .5 * cs), (c[0] + .5 * cs, c[1] - .5 * cs)], MUTED, 1.6, ls=(0, (4, 3)), z=9)
+    for d in (-1, 1):
+        line(ax, [(c[0] - 9, c[1] - d * 9), (c[0] + 9, c[1] + d * 9)], INK, 2.4, z=12)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):   # 角から軸の辺 4 本へ
+        arrow(ax, [(c[0] + dx * 15, c[1] + dy * 15), (c[0] + dx * .74 * cs, c[1] + dy * .74 * cs)], GREEN, 2.6, size=13, z=11)
+    text(ax, x0 + .5 * cs, y0 + 3.5 * cs, t['land'], 9.0, BED, ha='center', va='center')
+    text(ax, x0 + 3.5 * cs, y0 + .5 * cs, t['land'], 9.0, BED, ha='center', va='center')
+    text(ax, x0 + .5 * cs, y0 + .5 * cs, t['chan'], 9.0, CHAN_E, ha='center', va='center')
+    text(ax, x0 + 3.5 * cs, y0 + 3.5 * cs, t['chan'], 9.0, CHAN_E, ha='center', va='center')
+    return y0 + n * cs
+
+
+def build_wall_length(lang):
+    t = T5[lang]
+    fig, ax = canvas(1000)
+    text(ax, LEFT, 30, t['title'], 12.5, weight='bold')
+    yp = 84
+    # (a)
+    xa, cs = LEFT + 44, 116
+    text(ax, LEFT, yp, t['pa'], 10.6, weight='bold')
+    y = wall_axis_plan(ax, xa, yp + 50, cs, t)
+    y = mparagraph(ax, LEFT, y + 14, t['sum1'], 530, 9.8, INK) + 6
+    ya = mparagraph(ax, LEFT, y, t['sum0'], 530, 9.2, MUTED)
+    # (b)
+    xb, cb = 670, 84
+    text(ax, xb - 20, yp, t['pb'], 10.6, weight='bold')
+    y = wall_corner_plan(ax, xb, yp + 50, cb, t) + 18
+    for col, ls, s in ((MUTED, (0, (4, 3)), t['cl']), (GREEN, '-', t['add'])):
+        if ls == '-':
+            arrow(ax, [(xb, y + 13), (xb + 34, y + 13)], col, 2.6, size=13)
+        else:
+            line(ax, [(xb, y + 13), (xb + 34, y + 13)], col, 1.6, ls=ls)
+            for d in (-1, 1):
+                line(ax, [(xb + 10, y + 13 - d * 7), (xb + 24, y + 13 + d * 7)], INK, 2.0, z=12)
+        y = mparagraph(ax, xb + 46, y, s, 390, 9.2, INK) + 6
+    yb = y
+    # (c)
+    xc = 1190
+    text(ax, xc - 60, yp, t['pc'], 10.6, weight='bold')
+    g = plot_axes(fig, xc, yp + 50, RIGHT - xc, 400)
+    th = np.linspace(0, 45, 91)
+    r = np.radians(th)
+    g.axhline(1.0, color=INK, lw=1.0, zorder=1)
+    g.plot(th, AX_L * (3 * np.cos(r) + np.sin(r)), color=WALL, lw=2.0, zorder=3)
+    g.plot(th, 3 * AX_L * np.cos(r), color=WALL, lw=2.0, ls=(0, (5, 3)), zorder=3)
+    g.plot(th, np.cos(r) + AX_L * np.sin(r), color=BLUE, lw=2.0, zorder=3)
+    for v, col in ((WF_0, WALL), (WF_1, BLUE)):
+        g.plot(WF_T, v[1], 'D', ms=8.5, mfc='white', mec=col, mew=1.4, zorder=4, ls='none')
+        g.plot(WF_T, v[0], 'o', ms=5.5, color=col, zorder=5, ls='none')
+    g.set(xlim=(-1.5, 46.5), ylim=(.8, 1.4), xticks=[0, 15, 30, 45], yticks=[.8, .9, 1.0, 1.1, 1.2, 1.3, 1.4])
+    g.set_xlabel(t['gx'], fontsize=9.6)
+    g.set_ylabel(t['gy'], fontsize=9.6)
+    style_axes(g)
+    g.text(35, 1.285, t['l0'], fontsize=9.4, color=WALL, weight='bold', ha='center', va='bottom')
+    g.text(28.5, .945, t['l8'], fontsize=9.4, color=WALL, weight='bold', ha='center', va='top')
+    g.text(22.5, 1.012, t['l1'], fontsize=9.4, color=BLUE, weight='bold', ha='center', va='bottom')
+    g.text(.6, .993, t['ref'], fontsize=9.0, color=INK, ha='left', va='top')
+    fit_height(fig, ax, footer(ax, max(ya, yb, yp + 50 + 400 + 66) + 10, t['foot']))
+    return fig
+
+
+# ---------------------------------------------------------------- 図 3 河道幅のセル
 T2 = {'ja': {
     'title': r'河道幅のセル: 平面積率 $f_w$ と、通水のキャップ $q$',
     'pa': r'(a) セルの中の河道の長さ $L_{\mathrm{ch}}$ と平面積率 $f_w$(平面。幅 $W = 0.25\Delta$ の例)',
@@ -408,7 +562,7 @@ def build_width(lang):
     return fig
 
 
-# ---------------------------------------------------------------- 図 3 断面形 σ
+# ---------------------------------------------------------------- 図 4 断面形 σ
 T3 = {'ja': {
     'title': r'断面形: 湿潤幅率 $\sigma(h) = (h/D)^m$ と矩形換算水深 $v_h$',
     'pa': r'(a) 断面(横断面。水深 $h = 0.5D$ の水。$W$ はセルの河道幅)',
@@ -561,47 +715,45 @@ def build_section(lang):
     return fig
 
 
-# ---------------------------------------------------------------- 図 4 破堤の斜めエッジの連動
+# ---------------------------------------------------------------- 図 5 破堤の斜めエッジの連動
 T4 = {'ja': {
     'title': '破堤の斜めエッジの連動(f_br_diag)と、破堤口の流量',
     'pa': '(a) 開く範囲(平面。破堤幅 3 セル。太線は堤防の線)',
     'p0': 'f_br_diag = 0(法線エッジだけ)', 'p1': 'f_br_diag = 1(既定)',
     'land': '堤内地', 'chan': '河道', 'site': '破堤サイト',
-    'open0': '開く長さ 3 × 0.414Δ = 1.24Δ', 'open1': '開く長さ 3Δ + 2 × 0.293Δ = 3.59Δ',
-    'share': '辺の分け方: 斜め 0.293Δ | 法線 0.414Δ | 斜め 0.293Δ',
-    'k': [('open', '開いた部分(実効天端まで下がる)'), ('wall', '壁のまま'), ('diag', '下がる斜めエッジの流れ')],
+    'open0': '開く長さ 3 × 0.414Δ = 1.24Δ', 'open1': '開く長さ 3Δ',
+    'share': '1 セルの辺の分け方: 斜め 0.293Δ | 法線 0.414Δ | 斜め 0.293Δ(角の両側に半分ずつまたがる斜めエッジ 2 本)',
+    'k': [('open', '開いた部分(実効天端まで下がる)'), ('wall', '壁のまま'), ('diag', '下がる斜めエッジ'), ('half', '半分だけ下がる斜めエッジ')],
     'pb': '(b) 破堤口の流量 ÷ 解像した堤防の流量',
     'bx': '破堤幅(セル)', 'by': '流量の比',
     'l0': 'f_br_diag = 0', 'l1': 'f_br_diag = 1(既定)',
     'ref': '解像した堤防の流量(= 1)', 'ref414': '法線エッジの割合 0.414',
-    'end': '(両端の斜めの分 0.59 セル幅が加わる)',
     'notes': ['ENC 格子は、辺の中央 0.414Δ を法線エッジに、角を挟む辺の端 0.293Δ ずつを斜めエッジに配ります(既定 '
               'p_diagratio = 0.586。通過幅の調整 §2)。f_br_diag = 0 では破堤サイトの法線エッジだけが下がり、斜めエッジは壁のまま'
               '残ります。',
-              'f_br_diag = 1 では、サイトの河道のセル・堤内地のセルに触れる斜めエッジも同じ実効天端まで下がります。破堤口の'
-              '両端の外側へ向かう斜めも開くので、開く長さは破堤幅 + 0.586Δ です。',
-              '流量は examples/levee_breach の補足(セル幅 10 m、越流水深 1.5〜1.7 m、100 分の流量)の計測値です。'],
+              'f_br_diag = 1 では、サイトの辺の端を受け持つ斜めエッジも、同じ実効天端まで下がります。破堤口の両端の斜めエッジは、'
+              '残る堤防にもまたがるので、サイトの側の半分だけが下がります。開く長さは破堤幅と同じです。',
+              '流量は examples/levee_breach の補足(セル幅 10 m、越流水深 1.5〜1.7 m、100 分の流量)の計測値です。'],
     'foot': '(a) は模式図。(b) は計測値(解説 §4 の表)。'},
  'en': {
     'title': 'Diagonal coupling of breaches (f_br_diag) and the breach discharge',
     'pa': '(a) What opens (plan; breach 3 cells wide; the thick line is the levee line)',
     'p0': 'f_br_diag = 0 (normal edges only)', 'p1': 'f_br_diag = 1 (default)',
     'land': 'landside', 'chan': 'channel', 'site': 'breach sites',
-    'open0': 'opened length 3 × 0.414Δ = 1.24Δ', 'open1': 'opened length 3Δ + 2 × 0.293Δ = 3.59Δ',
-    'share': 'side shares: diagonal 0.293Δ | normal 0.414Δ | diagonal 0.293Δ',
+    'open0': 'opened length 3 × 0.414Δ = 1.24Δ', 'open1': 'opened length 3Δ',
+    'share': 'shares of one cell side: diagonal 0.293Δ | normal 0.414Δ | diagonal 0.293Δ (two diagonal edges, each half on either side of the corner)',
     'k': [('open', 'opened part (lowered to the effective crest)'), ('wall', 'still a wall'),
-          ('diag', 'flow through a lowered diagonal edge')],
+          ('diag', 'lowered diagonal edge'), ('half', 'diagonal edge lowered over half its length')],
     'pb': '(b) Breach discharge ÷ discharge of the resolved levee',
     'bx': 'breach width (cells)', 'by': 'discharge ratio',
     'l0': 'f_br_diag = 0', 'l1': 'f_br_diag = 1 (default)',
     'ref': 'discharge of the resolved levee (= 1)', 'ref414': 'normal-edge share 0.414',
-    'end': '(the end diagonals add 0.59 cell widths)',
     'notes': ['The ENC grid gives the middle 0.414Δ of a side to the normal edge and the end parts of 0.293Δ at each '
               'corner to the diagonal edges (default p_diagratio = 0.586; passage widths §2). With f_br_diag = 0 only the '
               'normal edges of the breach sites are lowered and the diagonal edges stay walls.',
-              'With f_br_diag = 1 the diagonal edges touching the channel cell or the landside cell of a site are '
-              'lowered to the same effective crest. The diagonals toward the outside of both ends of the breach also '
-              'open, so the opened length is the breach width + 0.586Δ.',
+              'With f_br_diag = 1 the diagonal edges that carry the end parts of a site side are lowered to the same '
+              'effective crest. The diagonal edges at both ends of the breach also cover the levee that remains, so '
+              'only the half on the side of the site is lowered. The opened length equals the breach width.',
               'The discharges are measured in the supplement of examples/levee_breach (cell size 10 m, overflow '
               'depth 1.5–1.7 m, discharge at 100 min).'],
     'foot': '(a) is schematic. (b) shows measured values (table in §4).'}}
@@ -623,14 +775,8 @@ def breach_plan(ax, x0, y0, cs, diag, t):
     for i in range(NB_COL):
         parts = ((0, PD2, 'L'), (PD2, 1 - PD2, 'N'), (1 - PD2, 1, 'R'))
         for a, b, kind in parts:
-            if kind == 'N':
-                op = i in SITES
-            elif not diag:
-                op = False
-            else:
-                # 斜めエッジが下がる: サイトの河道のセル (i) から出る斜め(この辺の両端)と、隣の列の河道のセルから
-                # サイトの堤内地のセルへ入る斜め(サイトの隣の辺の、サイト側の端)
-                op = i in SITES or (kind == 'R' and i + 1 in SITES) or (kind == 'L' and i - 1 in SITES)
+            # サイトの辺は、法線エッジの分と、f_br_diag = 1 なら両端の斜めエッジの分も開く。となりの辺は壁のまま
+            op = i in SITES and (kind == 'N' or diag)
             col, lw = (BLUE, 5.0) if op else (WALL, 5.0)
             ax.plot([x0 + (i + a) * cs + (1.5 if a > 0 else 0), x0 + (i + b) * cs - (1.5 if b < 1 else 0)],
                     [yl, yl], color=col, lw=lw, solid_capstyle='butt', zorder=8)
@@ -643,7 +789,8 @@ def breach_plan(ax, x0, y0, cs, diag, t):
                     continue
                 p = np.array([x0 + (i + .5) * cs, y0 + 1.5 * cs])
                 q = np.array([x0 + (l + .5) * cs, y0 + .5 * cs])
-                arrow(ax, [p + .14 * (q - p), p + .84 * (q - p)], BLUE, 1.2, size=7, z=9)
+                half = not (i in SITES and l in SITES)     # 破堤口の両端: サイトの側の半分だけが下がる
+                arrow(ax, [p + .14 * (q - p), p + .84 * (q - p)], BLUE, 1.2, size=7, z=9, ls=(0, (3, 2)) if half else '-')
     for i in SITES:
         p = (x0 + (i + .5) * cs, y0 + 1.5 * cs - 6)
         arrow(ax, [p, (p[0], y0 + .5 * cs + 6)], BLUE, 1.6, size=9, z=9)
@@ -675,7 +822,7 @@ def build_breach(lang):
         elif key == 'wall':
             ax.plot([x, x + 34], [ky + 12, ky + 12], color=WALL, lw=5.0, solid_capstyle='butt', zorder=8)
         else:
-            arrow(ax, [(x + 4, ky + 22), (x + 30, ky + 2)], BLUE, 1.2, size=7)
+            arrow(ax, [(x + 4, ky + 22), (x + 30, ky + 2)], BLUE, 1.2, size=7, ls=(0, (3, 2)) if key == 'half' else '-')
         a = text(ax, x + 44, ky + 2, lab, 9.2)
         bb = a.get_window_extent(rend)
         x = ax.transData.inverted().transform((bb.x1, bb.y0))[0] + 36
@@ -685,29 +832,29 @@ def build_breach(lang):
     g = plot_axes(fig, LEFT + 90, yg + 50, 700, 380)
     n = [1, 2, 3, 5]
     q0 = [12.7 / 34.3, 25.1 / 64.6, 37.1 / 92.2, 60.5 / 138.1]
-    q1 = [54.1 / 34.3, 78.0 / 64.6, 98.5 / 92.2, 134.1 / 138.1]
+    q1 = [31.8 / 34.3, 60.4 / 64.6, 87.1 / 92.2, 134.3 / 138.1]
     g.axhline(1.0, color=INK, lw=1.0, ls='-', zorder=1)
     g.axhline(.414, color=MUTED, lw=1.0, ls=(0, (2, 2)), zorder=1)
     g.plot(n, q0, '-o', color=WALL, lw=2.0, ms=7, zorder=3)
     g.plot(n, q1, '-o', color=BLUE, lw=2.0, ms=7, zorder=3)
     # 値は両端の点だけ(表は解説 §4)
-    g.annotate(f'{q1[0]:.2f}  ' + t['end'], (n[0], q1[0]), xytext=(10, 2), textcoords='offset points',
-               fontsize=8.8, color=INK, va='center')
+    g.annotate(f'{q1[0]:.2f}', (n[0], q1[0]), xytext=(0, -16), textcoords='offset points', fontsize=8.8,
+               color=INK, ha='center')
     g.annotate(f'{q1[-1]:.2f}', (n[-1], q1[-1]), xytext=(0, -16), textcoords='offset points', fontsize=8.8,
                color=INK, ha='center')
     g.annotate(f'{q0[0]:.2f}', (n[0], q0[0]), xytext=(0, -16), textcoords='offset points', fontsize=8.8,
                color=INK, ha='center')
     g.annotate(f'{q0[-1]:.2f}', (n[-1], q0[-1]), xytext=(0, 9), textcoords='offset points', fontsize=8.8,
                color=INK, ha='center')
-    g.set(xlim=(.5, 5.6), ylim=(0, 1.8), xticks=[1, 2, 3, 4, 5])
+    g.set(xlim=(.5, 5.6), ylim=(0, 1.2), xticks=[1, 2, 3, 4, 5])
     g.set_xlabel(t['bx'], fontsize=9.6)
     g.set_ylabel(t['by'], fontsize=9.6)
     style_axes(g)
-    g.text(2.1, 1.0 - .03, t['ref'], fontsize=9.0, color=INK, ha='left', va='top')
-    g.text(.56, .414 + .03, t['ref414'], fontsize=9.0, color=MUTED, ha='left', va='bottom')
+    g.text(.56, 1.0 + .02, t['ref'], fontsize=9.0, color=INK, ha='left', va='bottom')
+    g.text(.56, .414 + .02, t['ref414'], fontsize=9.0, color=MUTED, ha='left', va='bottom')
     # 系列のラベル(凡例の代わりに線の横)
-    g.text(2.15, 1.33, t['l1'], fontsize=9.4, color=BLUE, ha='left', va='bottom', weight='bold')
-    g.text(2.15, .31, t['l0'], fontsize=9.4, color=WALL, ha='left', va='top', weight='bold')
+    g.text(3.0, .905, t['l1'], fontsize=9.4, color=BLUE, ha='left', va='top', weight='bold')
+    g.text(3.0, .37, t['l0'], fontsize=9.4, color=WALL, ha='left', va='top', weight='bold')
     xn = LEFT + 880
     y = bullets(ax, xn, yg + 50, t['notes'], RIGHT - xn, 9.2)
     y = max(y, yg + 50 + 380 + 60)
@@ -720,6 +867,7 @@ def draw(lang):
         raise ValueError('lang must be ja or en')
     with drawing_style():
         out = export(build_crest(lang), 'channel_crest', lang)
+        export(build_wall_length(lang), 'channel_wall_length', lang)
         export(build_width(lang), 'channel_width_cells', lang)
         export(build_section(lang), 'channel_section', lang)
         export(build_breach(lang), 'channel_breach_diag', lang)

@@ -454,17 +454,13 @@ What cannot be done:
   Sand that piles up in front of the wall into a ramp to the crest and passes over it is not represented. The collapse to
   the angle of repose (`f_repose`) and hillslope creep (`f_creep`) look neither at the levees of channels nor at seawalls:
   they move sediment through the wall according to the step of the ground between its two sides.
-- Where the sea is computed too (`fn_seaside`), the discharge over the seawall is, per unit length of the wall, 1.8 to 2.2
-  times the value of the formula, that is, too large, with the default `f_opening_dynamic` (1.2 to 1.3 times with a sea
-  given by `fn_sw`; [Overflow and free overfall](overflow.md#51-list) §5.1). For the same reason, the passage width of the
-  flow from the land to the sea through a flap (`f_seawall_mode = 1`) is 1.6 to 1.8 times that of the computation without
-  the wall.
-- Where the water surface stands several metres above the crest, as over a seawall drowned by a tsunami, the difference
-  between the water levels on the two sides of the wall reverses at every time step. The seawall lacks the limit on the
-  discharge that prevents this for the levees of channels. In trials (sea computed too, 10 m cells, 0.25 s) the difference
-  swung by ±0.7 m with 4 m of water above the crest, and by ±0.2 m with 2 m. The swing is proportional to the square of the
-  depth above the crest and to the square of the time step, so it settles with a shorter time step (±0.05 m at 0.0625 s
-  with 4 m of water). With a sea of given level (`fn_sw`) it is small: 0.03 m under the same conditions.
+- The discharge over the seawall is the value of the overflow formula, set only by the water levels on the two sides. Wave
+  run-up on the wall, spray and wave overtopping are not represented ([use cases](usecases.md#uc-overtopping)). On coasts
+  oblique to the grid axes the length of the wall is counted up to 8 % too long
+  ([Channels explained](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges) §1).
+- Even where the water surface stands several metres above the crest, as over a seawall drowned by a tsunami, the flow is
+  set by the overflow formula (submerged overflow) and its inertia is not counted. The discharge has a limit so that the
+  level difference between the two sides does not reverse in one step.
 - Seawalls are a feature of the ENC grid and cannot be used on the legacy STG grid (the run stops at start-up).
 
 ## Output and monitoring

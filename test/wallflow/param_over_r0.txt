@@ -1,0 +1,59 @@
+!======================================================================
+! test/wallflow: 壁の長さあたりの越流量(p_diagratio = 0 = 4 近傍)
+!   川・海の水位は天端の 0.5 m 上、陸は乾いている。10 ステップで壁を越えた水量から、壁の長さあたりの流量を求める。
+!   入力(data_over/)は make_wallflow.py が作る(区画の並びと破堤のサイトも)。判定は Check_wallflow.py
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 0.002
+  t0 = 0
+  tt = 0.02
+  dt_disp = 0.02
+  dt_file = 0.02
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_channel = 'data_over/channel.txt'  ! 天端 bank0 = 2 m と、破堤のサイト(&list_channel_breach)
+  fn_paddy = '-'
+  dir_data = 'data_over'
+  dir_result = 'result_over_r0'
+  dir_save = 'save_over_r0'
+  f_state_save = 1          ! 逐次と MPI の結果のバイト比較(Run_MPI.sh)に使う
+  f_output_mode = 2         ! bil(float32)。Check_wallflow.py が読む
+  f_out_h = 1
+  f_check_cfl = 0
+/
+
+&list_enc
+  f_wall_length = 1
+  p_diagratio = 0.0         ! 斜めの辺に幅がない
+/
+
+&list_initial
+  f_htype = 3
+  fn_hinit = 'eta.txt'      ! 初期の水位(床より低いセルは乾く)
+/
+
+&list_paddy
+  fn_pd_plot = 'plot.txt'   ! 区画の番号。番号の違うセルの境に畦畔が立つ
+  pd_hlev = 0.30            ! 畦畔の高さ (m)
+  pd_h0 = 0.0
+  pd_perc_mmd = 0.0
+/
+
+&list_geoinfo
+  nx = 649
+  ny = 30
+  dx = 10
+  dy = 10
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  rn0_rw = 0.03
+  fn_rw = 'rw.txt'
+  fn_seaside = 'ssw.txt'
+  seawall0 = 2.0            ! 海岸堤防の天端の標高 (m)
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 区画の間の列は領域外
+/

@@ -70,6 +70,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [overfall/](overfall/) | 地形で表した堰・崖の越流量が、1 セルと 3 セルの天端、段の高さ、潜り、斜めの堰で限界流の理論に合い、急斜面・急な谷の流れを変えないこと(§201) | 浅水流 f_overfall・f_gravity_correction | 解析 |
 | [wetbank/](wetbank/) | 雨で濡れた河岸が、格子に斜めの 1 セル幅のラスタ河道の水深を、雨の流入の分を超えて 5 % 以上変えないこと | 河道・移流スキーム f_advection_donor・f_advection_lateral | 解析 |
 | [wallpond/](wallpond/) | 河道の堤防・海岸堤防の仮想壁面の向こうに静かな池があっても、壁の手前の水位が、壁の向こうが乾いた計算や解像した堤防の計算と 1 mm 以内で一致すること(§134・§134.9・§134.10・§186.1) | 河道・堤防 fn_bank・海岸堤防 seawall0・移流スキーム・非静水圧 f_nonhydrostatic | 解析 |
+| [wallflow/](wallflow/) | 仮想壁面(堤防・海岸堤防・畦畔)の越流量と破堤口の流量が、壁の長さあたりの越流の式に合い、角でつながる川を水が越えないこと(§210) | 河道・堤防 bank0・破堤・海岸堤防 seawall0・水田 fn_pd_plot・浅水流 f_wall_length | 解析 |
 | [sliver/](sliver/) | 幅が 0 に近いサブグリッド河道のセル(占有率の細片)を添えても、河道の水位の変化が許容(2 mm・等流水深の 1 %)に収まること(§137) | 河道(サブグリッド河道幅)・塞がれた開口の動的振り替え | 解析 |
 | [tjunction/](tjunction/) | 1 セル幅の T 字の合流の直上流の本川の水深を 1 次元の運動量の理論と比べ、堰上げが岸の濡れによらず、格子を反転しても同じになること(§110.19・§110.22・§110.25・§113) | 河道・移流スキーム f_advection_lateral・f_advection_donor・f_advection_bend | 解析 |
 | [stairbank/](stairbank/) | 格子に斜めの 1 セル幅の河道と脇の高いセルで、流量を上げ下げしても同じ水深になり、最大流速が壁だけの河道を超えず、壁のセルに水が登らないこと(§112・§113) | 河道・移流スキーム f_advection_donor・f_advection_bend・f_advection_lateral・f_dry_head_cap | 解析 |
