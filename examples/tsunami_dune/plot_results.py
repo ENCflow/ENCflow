@@ -8,8 +8,8 @@
   setup.svg          水路の縦断(陸の勾配 3 通り)、砂丘のまわり、沖の境界に与える水位
   hydro.svg          固定床の水路の水位(陸では水深)と流速(計測と _fix。C2・C8・C13)
   evolution.webp     C8 の水面・河床と、浮遊砂の濃度の移り変わり
-  bedchange.svg      砂丘のまわり(x 30〜50 m)の地形の変化(計測、既定、_beta)
-  deposits.svg       砂のない陸(x > 50 m)に積もった砂の質量(採取試料、既定、_beta)
+  bedchange.svg      砂丘のまわり(x 30〜50 m)の地形の変化(計測、既定、_beta、_vr)
+  deposits.svg       砂のない陸(x > 50 m)に積もった砂の質量(採取試料、既定、_beta、_vr)
   amounts.svg        砂丘の侵食・50 m より奥へ運ばれた砂・端からあふれた砂・陸の堆積の重心
   concentration.svg  x = 44 m の浮遊砂の濃度(計測は床から 5 cm、計算は水深平均)
   sensitivity.svg    感度: 一定の沈降の係数 3、砂粒の粗度、格子 5 cm(C7・C8・C13)
@@ -76,14 +76,16 @@ def L(ja, en):
     return en if EN else ja
 
 
-# 色: 計測 = 黒、既定 = 青、沈降の係数を濃度の分布から = 橙、感度 = 緑・紫・紅
+# 色: 計測 = 黒、既定 = 青、沈降の係数を濃度の分布から = 橙、van Rijn の巻き上げ関数 = 緑、感度 = 黄土・紫・紅
 C_MEAS, C_WATER, C_SAND, C_BED = "#191919", "#9cc4f0", "#e6cf9c", "#7a6a4f"
-COL = {"": "#257de0", "_beta": "#e0591a", "_b3": "#00906f", "_rn": "#8a4fd0", "_dx5": "#d0416f", "_fix": "#257de0"}
+COL = {"": "#257de0", "_beta": "#e0591a", "_vr": "#00906f", "_b3": "#a07400", "_rn": "#8a4fd0", "_dx5": "#d0416f", "_fix": "#257de0"}
 NAME = {"": L("既定(沈降の係数 1)", "default (settling coefficient 1)"),
         "_beta": L("沈降の係数を濃度分布から(f_suspbeta)", "settling coefficient from the profile (f_suspbeta)"),
+        "_vr": L("さらに van Rijn の巻き上げ関数(f_esform = 3)", "the same with the van Rijn pickup function (f_esform = 3)"),
         "_b3": L("沈降の係数 3", "settling coefficient 3"), "_rn": L("砂粒の粗度(sed_rn)", "grain roughness (sed_rn)"),
         "_dx5": L("格子 5 cm", "5 cm grid"), "_fix": L("計算(固定床)", "computed (fixed bed)")}
 MEAS = L("計測", "measured")
+MAIN = ("", "_beta", "_vr")    # 9 つの実験すべてで比べる設定
 CASES = list(mi.EXPS)
 GRID9 = [["C1", "C6", "C11"], ["C2", "C7", "C12"], ["C3", "C8", "C13"]]    # 行 = 波と砂丘、列 = 陸の勾配
 SENS5 = ["C2", "C3", "C7", "C8", "C13"]
@@ -193,7 +195,7 @@ def metrics_meas(exp):
 
 
 def tables():
-    tags = [t for t in ("", "_beta", "_b3", "_rn", "_dx5") if any(finished(c + t) for c in CASES)]
+    tags = [t for t in ("", "_beta", "_vr", "_vrh", "_b3", "_rn", "_dx5") if any(finished(c + t) for c in CASES)]
     print("# sand: dune erosion (L/m, bulk volume), sand carried beyond x = 50 m = land deposit + overflow (kg/m), "
           "overflow (kg/m), centroid of the land deposit (m)")
     print("case      dune  meas  calc | beyond 50 m  meas   calc  ratio | overflow  meas  calc | centroid  meas  calc | "
@@ -240,7 +242,7 @@ def tables():
 def table_scour():
     print("\n# largest scour behind the dune (kg/m): computed (x 41.25-50 m, lowest bed of every second) | paper")
     for c in SCOUR:
-        for t in ("", "_beta", "_dx5"):
+        for t in ("", "_beta", "_vr", "_vrh", "_dx5"):
             if finished(c + t):
                 x, _, dx, _ = bed(c + t)
                 w = (x > DUNE_X[1]) & (x < 50)
@@ -250,9 +252,9 @@ def table_scour():
 
 def table_more():
     print("\n# bed change offshore, x 20-40 m (L/m) | mean deposit at x 50-60 m (kg/m2) | concentration at x = 44 m, mean of "
-          "38-46 s (volume %): measured, default, _beta")
+          "38-46 s (volume %): measured, default, _beta, _vr")
     for c in CASES:
-        if not (finished(c) and finished(c + "_beta")):
+        if not all(finished(c + t) for t in MAIN):
             continue
         xm, dm = bed_meas(c)
         xd, a = deposit_meas(c)
@@ -260,7 +262,7 @@ def table_more():
         if c in ("C2", "C3", "C8", "C13"):
             t, v = conc_meas(c)
             con = [np.nanmean(v[(t >= 38) & (t <= 46)])]
-        for tag in ("", "_beta"):
+        for tag in MAIN:
             x, d, dx, _ = bed(c + tag)
             off.append(d[(x > 20) & (x < 40)].sum() * dx * 1e3)
             near.append((d[(x > X_LAND) & (x < 60)] * RHOS * (1 - LAM)).mean())
@@ -442,10 +444,10 @@ def fig_evolution(case="C8", times=(33, 35, 38, 45, 60, 100)):
         a.plot(x[w], z[w], color=C_BED, lw=1.1)
         a.set_ylim(-0.42, 0.82)
         a.set_ylabel(L(f"{t} 秒\n標高 (m)", f"{t} s\nelevation (m)"))
-        for tag in ("", "_beta"):
+        for tag in MAIN:
             if finished(case + tag):
                 b.plot(x[w], conc(case + tag, t)[w], color=COL[tag], lw=1.2, label=NAME[tag])
-        b.set_ylim(0, 3.2)
+        b.set_ylim(0, 6)
         b.set_ylabel(L("濃度 (体積 %)", "concentration\n(volume %)"))
         for v in (a, b):
             v.grid(alpha=0.25, lw=0.5)
@@ -475,7 +477,7 @@ def fig_bedchange():
             w = (x > 30) & (x < 50)
             ax.fill_between(x[w][::2], 0, 100 * d[w][::2], color="#c9c9c9", lw=0)
             ax.plot(x[w][::2], 100 * d[w][::2], color=C_MEAS, lw=0.9, label=MEAS)
-            for tag in ("", "_beta"):
+            for tag in MAIN:
                 if finished(c + tag):
                     xc, dc, _, _ = bed(c + tag)
                     q = (xc > 30) & (xc < 50)
@@ -494,7 +496,8 @@ def fig_bedchange():
                 ax.text(40.8, 4.4, L("砂丘", "dune"), ha="center", va="top", fontsize=7, color="#555")
     for j, s in enumerate((0.02, 0.01, 0.0)):
         axs[0, j].text(0.5, 1.2, L(f"陸の勾配 {s:g}", f"land slope {s:g}"), transform=axs[0, j].transAxes, ha="center", fontsize=9.5)
-    axs[0, 0].legend(fontsize=7.5, frameon=False, loc="lower left")
+    h, lb = axs[0, 0].get_legend_handles_labels()
+    fig.legend(h, lb, loc="outside lower center", ncol=2, fontsize=8, frameon=False)
     savefig(fig, "bedchange.svg")
 
 
@@ -506,7 +509,7 @@ def fig_deposits():
             c, ax = GRID9[i][j], axs[i, j]
             x, a = deposit_meas(c)
             ax.plot(x, np.maximum(a, 1e-9), ".", color=C_MEAS, ms=2.6, label=L("計測(採取試料)", "measured (samples)"))
-            for tag in ("", "_beta"):
+            for tag in MAIN:
                 if finished(c + tag):
                     xc, dc, _, n = bed(c + tag)
                     q = (xc > X_LAND) & (np.arange(len(xc)) < n)
@@ -522,7 +525,8 @@ def fig_deposits():
                 ax.set_xlabel("x (m)")
     for j, s in enumerate((0.02, 0.01, 0.0)):
         axs[0, j].text(0.5, 1.2, L(f"陸の勾配 {s:g}", f"land slope {s:g}"), transform=axs[0, j].transAxes, ha="center", fontsize=9.5)
-    axs[0, 2].legend(fontsize=7, frameon=False, loc="upper right")
+    h, lb = axs[0, 2].get_legend_handles_labels()
+    fig.legend(h, lb, loc="outside lower center", ncol=2, fontsize=8, frameon=False)
     savefig(fig, "deposits.svg")
 
 
@@ -540,7 +544,7 @@ def fig_amounts():
                 continue
             if not (k == "over" and c not in OVERFLOW):
                 ax.plot(a[k], yy, "o", color=C_MEAS, ms=6, label=MEAS if c == "C3" else None, zorder=3)
-            for tag, mk, dy in (("", "s", 0.17), ("_beta", "D", -0.17)):
+            for tag, mk, dy in (("", "s", 0.24), ("_beta", "D", 0.0), ("_vr", "^", -0.24)):
                 if finished(c + tag):
                     ax.plot(metrics(c + tag)[k], yy + dy, mk, color=COL[tag], ms=5, label=NAME[tag] if c == "C3" else None, zorder=2)
         ax.set_title(ttl, loc="left", fontsize=8.5)
@@ -548,7 +552,7 @@ def fig_amounts():
         ax.set_ylim(-0.6, len(CASES) - 0.4)
         for v in (2.5, 5.5):
             ax.axhline(v, color="#bbb", lw=0.6)
-        ax.set_xlim(left=50 if k == "xc" else -2)
+        ax.set_xlim(left=50 if k == "xc" else -0.03 * ax.get_xlim()[1])
     axs[0].set_yticks(y, [c + (L("(勾配 0.02)", " (slope 0.02)") if c == "C1" else L("(勾配 0.01)", " (slope 0.01)") if c == "C6"
                                else L("(勾配 0)", " (slope 0)") if c == "C11" else "") for c in CASES])
     h, lb = axs[1].get_legend_handles_labels()
@@ -563,7 +567,7 @@ def fig_concentration():
         t, a = conc_meas(c)
         ax.plot(t, a, color=C_MEAS, lw=1.0, label=MEAS)
         tt = np.arange(25, T_END + 1)
-        for tag in ("", "_beta"):
+        for tag in MAIN:
             if finished(c + tag):
                 x = bed(c + tag)[0]
                 k = int(np.argmin(np.abs(x - 44.0)))
@@ -575,7 +579,7 @@ def fig_concentration():
         panel_title(ax, c)
     axs[0, 0].set_ylabel(L("x = 44 m の濃度 (体積 %)", "concentration at x = 44 m\n(volume %)"))
     h, lb = axs[0, 1].get_legend_handles_labels()
-    fig.legend(h, lb, loc="outside lower center", ncol=3, fontsize=8, frameon=False)
+    fig.legend(h, lb, loc="outside lower center", ncol=2, fontsize=8, frameon=False)
     savefig(fig, "concentration.svg")
 
 

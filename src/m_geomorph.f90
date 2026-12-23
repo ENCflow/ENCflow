@@ -498,7 +498,7 @@ module m_geomorph
     real :: dzmax = 0.0              ! 1エッジ・1更新の河床変動上限 (m)
     integer :: f_bcfeed = 0          ! 開境界の掃流砂給砂(0:流入は無給砂, 1:平衡給砂)
     integer :: f_suspend = 0         ! 浮遊砂(0:無効, 1:有効)
-    integer :: f_esform = 1          ! 平衡濃度式(1:超過掃流力線形(簡易))
+    integer :: f_esform = 1          ! 平衡濃度(巻き上げ量)の式(1:超過掃流力線形, 2:板倉・岸, 3:van Rijn)
     real :: sd50 = 0.0               ! 浮遊砂の代表粒径 (m)
     real :: stausc = 0.05            ! 浮遊の限界無次元掃流力 τ*c
     real :: wf = 0.0                 ! 沈降速度 (m/s)(指定 or Rubey 式で導出)
@@ -2216,8 +2216,8 @@ end subroutine
 !   平衡濃度 C_eq への緩和として河床との交換を行う:
 !     E = w_f・C_eq(浸食。可動層 sd の範囲でクランプ)
 !     D = w_f・β・C (沈降。浮遊量 hs の範囲でクランプ。C = hs/h)
-!   C_eq は f_esform で選択(1: 超過掃流力線形 C_eq = esa・(τ*/τ*c − 1)。
-!   板倉・岸等の実装は式の case 追加で閉じる)。
+!   C_eq は f_esform で選択(1: 超過掃流力線形 C_eq = esa・(τ*/τ*c − 1)、2: 板倉・岸、
+!   3: van Rijn の巻き上げ関数 C_eq = E/(ρ_s w_f)。式は m_sedform。§84.9・§205)。
 !   τ* はセル値(rn, vv, h)からマニング閉じで導出(calc_fluvial と同型)。
 !   乾燥セル(h <= dd)は浮遊分を全量河床へ繰り入れる(水のない浮遊砂を
 !   残さない。乾湿の激しい氾濫原で必須の閉じ)。

@@ -12,9 +12,10 @@ also used as a benchmark problem for computations of tsunami sediment transport.
 
 The example computes nine of the published experiments (three land slopes, bores and peaked waves, with and without the
 dune) with the shallow water equations on a grid one row wide with 10 cm cells, and with bedload (Ashida-Michiue) and
-suspended load (Itakura-Kishi). No coefficient is calibrated. Two settings of the settling coefficient of the suspended
-sand are shown side by side: the default 1 (the concentration taken as vertically uniform) and the coefficient from the
-vertical profile of the concentration (`f_suspbeta = 1`).
+suspended load. No coefficient is calibrated. Three settings of the suspended load are shown side by side: the pickup law
+of Itakura and Kishi with the default settling coefficient 1 (the concentration taken as vertically uniform), the same law
+with the settling coefficient from the vertical profile of the concentration (`f_suspbeta = 1`), and the latter with the
+van Rijn pickup function for fast flows (`f_esform = 3`) in place of the pickup law.
 
 **Summary of the results**
 
@@ -22,8 +23,6 @@ vertical profile of the concentration (`f_suspbeta = 1`).
   difference of the level (the depth on land) is 0.3 to 5.0 cm and that of the velocity 0.12 to 0.80 m/s. On land the
   front arrives up to 1.7 s earlier than measured, and the maximum velocity around the dune is 0.9 to 1.6 times the
   measured one.
-- **The dune erosion is 70 to 80 % of the measured one.** Only the peaked wave on the flat land (C13) gives 1.1 times
-  the measurement. The two settings hardly differ.
 - **The total sand carried inland is 0.6 to 1.1 times the measured one with the default setting, but it settles too far
   inland.** The centroid of the deposit on land lies 5.5 m farther inland on average over the nine experiments (15 m at
   most), and the sand overflowing the end of the channel is 2 to 9 times the measured one. At x = 50 to 60 m, where the
@@ -31,14 +30,21 @@ vertical profile of the concentration (`f_suspbeta = 1`).
 - **With the settling coefficient from the vertical profile, the place gets closer and the amount falls to 30 to 60 % of
   the measurement.** The error of the centroid is 2.9 m on average and the overflowing sand 0.8 to 3.8 times the measured
   one. For the small bores C1 and C2 almost no sand remains inland (0.03 to 0.05 times the measurement).
-- **The pickup is too small.** After the front has passed, the concentration of suspended sand at x = 44 m is 1.8 to
-  2.9 % by volume in the measurement and 0.6 to 0.7 % (default) and 0.2 to 0.4 % (`f_suspbeta = 1`) in the computation.
-  The scour just behind the dune is also 20 % of the measured one (250 to 350 kg/m) or less. The total of the default
-  setting probably agrees because settling that is too slow makes up for the missing pickup.
+- **The pickup of the Itakura-Kishi law is too small.** After the front has passed, the concentration of suspended sand at
+  x = 44 m is 1.8 to 2.9 % by volume in the measurement and 0.6 to 0.7 % (default) and 0.2 to 0.4 % (`f_suspbeta = 1`) in
+  the computation. The scour just behind the dune is also 20 % of the measured one (250 to 350 kg/m) or less. The total of
+  the default setting probably agrees because settling that is too slow makes up for the missing pickup.
+- **With its published coefficient, the van Rijn pickup function brings the concentration (0.9 to 1.0 times the
+  measurement) and the scour behind the dune (80 to 90 %) close to the measurements. In return it erodes and carries too
+  much sand.** The sand carried inland is 1.5 to 2.6 times the measured one in the six experiments other than the small
+  bores, and the sand overflowing the end of the channel 4 to 13 times.
+- **The dune erosion** is 70 to 80 % of the measured one with the Itakura-Kishi law (1.1 times in C13 only) and 1.1 to 1.9
+  times with the van Rijn pickup function.
 
 The computation can be used for a rough estimate of how much sand is carried and how far, but the local thickness differs
-by a factor of about 5 on average. The default is closer where the amount matters, `f_suspbeta = 1` is closer where the
-distribution matters, and no setting fits both. Compute both and read the spread as the uncertainty of the result.
+by a factor of 3 to 5 on average. The default is closest for the total sand carried inland, and the van Rijn pickup
+function for the process of pickup (concentration and scour) and for the distribution of the thickness; no setting fits
+everything. Compute with different settings and read the spread as the uncertainty of the result.
 
 **Contents**
 
@@ -143,25 +149,29 @@ Decisions made in handling the data:
 | Critical Shields number | 0.07 | papers |
 | Porosity | 0.4 | default (not given in the papers) |
 | Bedload | Ashida-Michiue, with the bed-slope correction `fluv_slope = 1` | default law, coefficient not calibrated |
-| Pickup of suspended sand | Itakura-Kishi (`f_esform = 2`) | coefficients not calibrated |
+| Pickup of suspended sand | Itakura-Kishi (`f_esform = 2`), or the van Rijn pickup function (`f_esform = 3`, coefficient 0.00033) | coefficients not calibrated (the one of the latter is the value of van Rijn et al. 2019) |
 | Slopes | collapse at a repose angle of 34 degrees `f_repose = 1`, step cap `fluv_stepcap = 1` | to break down the steep sides of the dune smoothly |
 
 The time step is 0.008 s and the computed time 100 s. The settling of suspended sand onto the bed is
-$`D = w_f\,\beta\,C`$ (C is the depth-averaged concentration), and two settings of the coefficient β are used. The
-formulas are in [Sediment transport](../../../docs/en/users_guide/sediment.md).
+$`D = w_f\,\beta\,C`$ (C is the depth-averaged concentration), and three settings that differ in the pickup law and in the
+coefficient β are used. The formulas are in [Sediment transport](../../../docs/en/users_guide/sediment.md).
 
-| Case | Settling coefficient β |
-|---|---|
-| `C1` to `C13` | 1 (default; vertically uniform concentration) |
-| `C1_beta` to `C13_beta` | $`\beta = a/(1-e^{-a})`$, $`a = w_f/(0.2\,\kappa\,u_*)`$ (`f_suspbeta = 1`); larger where the flow is weak and the sand gathers at the bed |
+| Case | Pickup law | Settling coefficient β |
+|---|---|---|
+| `C1` to `C13` | Itakura-Kishi | 1 (default; vertically uniform concentration) |
+| `C1_beta` to `C13_beta` | Itakura-Kishi | $`\beta = a/(1-e^{-a})`$, $`a = w_f/(0.2\,\kappa\,u_*)`$ (`f_suspbeta = 1`); larger where the flow is weak and the sand gathers at the bed |
+| `C1_vr` to `C13_vr` | van Rijn pickup function (made from experiments at 1.5 to 6 m/s, with a damping in strong flows) | as in `_beta` |
+
+The shear stress in the van Rijn pickup function is the one for the roughness of the grains, but the beds of the flume are
+smooth sand and mortar, so the roughness of the flow, 0.012, is used as it is (`sed_rn` is not given).
 
 ## How to run
 
 ```bash
 cd examples/tsunami_dune
 make                # links to the executables, and the input and settings
-make -j4 run        # 9 experiments x 2 settings (18 cases)
-make -j4 sens       # sensitivity (20 cases)
+make -j4 run        # 9 experiments x 3 settings (27 cases)
+make -j4 sens       # sensitivity (25 cases)
 make figs           # figures (Japanese and English) and tables
 ```
 
@@ -196,21 +206,27 @@ with the measurements without fitting any coefficient.
 This is the computation of C8. The tsunami reaches the shoreline at 33 s, passes the dune, and advances to x = 49 m at
 35 s and 79 m at 45 s. The sand gathers at the front, and with the default setting the concentration at the front is
 still 2 % at 45 s. With the settling coefficient from the vertical profile the sand behind the front settles first, and
-the concentration at the front is 1 % or less at 45 s.
+the concentration at the front is 1 % or less at 45 s. With the van Rijn pickup function the concentration is several times
+that of the default and reaches 11 to 13 % at the front at 35 to 38 s (the vertical axis of panel (b) ends at 6 %). A
+concentration above 10 % by volume is outside the assumption of the model that the sand does not affect the flow.
 
 ### The bed around the dune
 
 ![Bed change around the dune](figs/bedchange.svg)
 
-Gray and black are the measurement, blue and orange the computations (the dune is 20 cm high, so the change continues
-below the panels). The loss of the dune and the thin deposit beyond it agree. The following do not:
+Gray and black are the measurement, the colored lines the computations (the dune is 20 cm high, so the change continues
+below the panels). The loss of the dune and the thin deposit beyond it agree with every setting. The differences are:
 
 - **Scour behind the dune**: the measurement scours the landward foot of the dune (x = 41.2 to 43 m) by 4 to 9 cm, and
-  the computation hardly at all. The erosion at the time of the deepest scour is given in the paper as 250, 280 and
-  350 kg/m for the peaked waves C3, C8 and C13. The computation gives 53, 52 and 69 kg/m (default) and 27, 31 and 45 kg/m
-  (`_beta`), 20 % or less. A 5 cm grid does not change this (54, 54 and 66 kg/m).
+  the computations with the Itakura-Kishi law hardly at all. The erosion at the time of the deepest scour during the
+  experiment is given in the paper as 250, 280 and 350 kg/m for the peaked waves C3, C8 and C13. The computation gives 53,
+  52 and 69 kg/m (default) and 27, 31 and 45 kg/m (`_beta`), 20 % or less. A 5 cm grid does not change this (54, 54 and
+  66 kg/m). The van Rijn pickup function scours 199, 256 and 309 kg/m, 80 to 90 % of the measurement. The scoured stretch is
+  longer than measured, and the scour shallower.
 - **Offshore deposit**: at x = 20 to 40 m the measurement deposits 93, 66, 37 and 44 L/m in C2, C3, C7 and C8. The
-  default computation gives 25, 25, 12 and 4 L/m, 40 % or less.
+  default computation gives 25, 25, 12 and 4 L/m, 40 % or less. The van Rijn pickup function gives 37, 14, −4 and −23 L/m:
+  in C7 and C8 it erodes the stretch where sand should settle. On the land with the slope 0 (C12 and C13) the measurement
+  also erodes this stretch (15 and 39 L/m), but the computation erodes 155 and 145 L/m.
 
 ### The sand deposited on land
 
@@ -226,44 +242,56 @@ Mass of the sand deposited on the land without sand, x > 50 m (logarithmic verti
   the flow is strong and settles farther inland where the flow weakens.
 - **`_beta`** brings the decrease inland closer to the measurement and deposits more sand at x = 50 to 60 m in C3 and C8
   (31 % and 13 % of the measurement), but the whole deposit gets smaller.
-- For means over 5 m, the geometric mean of the ratio computed / measured is 0.58 (default) and 0.33 (`_beta`), and the
-  rms of its common logarithm 0.71 and 0.66. The amount in a 5 m stretch differs by a factor of about 5 on average.
+- **`_vr`** brings the amount at x = 50 to 60 m closer to the measurement (132 %, 44 % and 44 % in C3, C8 and C13), but with
+  the peaked waves it passes above the measured points farther inland: too much sand.
+- For means over 5 m, the geometric mean of the ratio computed / measured is 0.58 (default), 0.33 (`_beta`) and 1.72
+  (`_vr`), and the rms of its common logarithm 0.71, 0.66 and 0.49. The amount in a 5 m stretch differs by a factor of
+  about 5 on average (about 3 with `_vr`).
 
 ### Comparison of the amounts
 
 ![Dune erosion, sand carried inland, overflowing sand and centroid of the deposit](figs/amounts.svg)
 
-The values are measured / default / `_beta`. The sand carried inland is the sum of the sand deposited on land and the sand
-that overflowed the end of the channel.
+The values are measured / default / `_beta` / `_vr`. The sand carried inland is the sum of the sand deposited on land and
+the sand that overflowed the end of the channel.
 
 | Experiment | Dune erosion (L/m) | Sand carried inland (kg/m) | Overflowing sand (kg/m) | Centroid of the deposit on land x (m) |
 |---|---|---|---|---|
-| C1 | — | 7.2 / 4.6 / 0.2 | — / 0 / 0 | 52.0 / 52.9 / 53.8 |
-| C2 | 117 / 80 / 80 | 8.5 / 9.4 / 0.4 | — / 0 / 0 | 52.0 / 52.4 / 52.1 |
-| C3 | 110 / 89 / 88 | 114 / 98 / 67 | 24.4 / 65.6 / 29.6 | 56.7 / 61.3 / 59.2 |
-| C6 | — | 46 / 41 / 19 | — / 0 / 0 | 58.3 / 64.8 / 58.8 |
-| C7 | 102 / 84 / 82 | 85 / 55 / 26 | — / 0 / 0 | 55.9 / 61.5 / 57.3 |
-| C8 | 103 / 81 / 79 | 181 / 108 / 82 | 1.0 / 8.8 / 3.8 | 60.9 / 76.2 / 69.1 |
-| C11 | 43 / 36 / 36 | 14.9 / 8.9 / 4.9 | — / 0 / 0 | 53.7 / 55.6 / 56.9 |
-| C12 | 70 / 57 / 56 | 158 / 134 / 80 | 9.4 / 32.3 / 15.6 | 64.5 / 67.7 / 62.9 |
-| C13 | 45 / 52 / 51 | 261 / 190 / 140 | 48.0 / 88.3 / 38.0 | 65.7 / 76.2 / 71.9 |
+| C1 | — | 7.2 / 4.6 / 0.2 / 1.6 | — / 0 / 0 / 0 | 52.0 / 52.9 / 53.8 / 51.3 |
+| C2 | 117 / 80 / 80 / 125 | 8.5 / 9.4 / 0.4 / 6.2 | — / 0 / 0 / 0 | 52.0 / 52.4 / 52.1 / 51.1 |
+| C3 | 110 / 89 / 88 / 125 | 114 / 98 / 67 / 294 | 24.4 / 65.6 / 29.6 / 122.6 | 56.7 / 61.3 / 59.2 / 59.6 |
+| C6 | — | 46 / 41 / 19 / 104 | — / 0 / 0 / 0 | 58.3 / 64.8 / 58.8 / 60.7 |
+| C7 | 102 / 84 / 82 / 115 | 85 / 55 / 26 / 131 | — / 0 / 0 / 0 | 55.9 / 61.5 / 57.3 / 58.5 |
+| C8 | 103 / 81 / 79 / 113 | 181 / 108 / 82 / 351 | 1.0 / 8.8 / 3.8 / 13.0 | 60.9 / 76.2 / 69.1 / 69.6 |
+| C11 | 43 / 36 / 36 / 54 | 14.9 / 8.9 / 4.9 / 15.0 | — / 0 / 0 / 0 | 53.7 / 55.6 / 56.9 / 56.2 |
+| C12 | 70 / 57 / 56 / 98 | 158 / 134 / 80 / 360 | 9.4 / 32.3 / 15.6 / 90.8 | 64.5 / 67.7 / 62.9 / 64.5 |
+| C13 | 45 / 52 / 51 / 86 | 261 / 190 / 140 / 568 | 48.0 / 88.3 / 38.0 / 182.2 | 65.7 / 76.2 / 71.9 / 72.6 |
 
-- **The order of the experiments is right.** Both settings reproduce that more sand is carried inland on gentler land
+- **The order of the experiments is right.** Every setting reproduces that more sand is carried inland on gentler land
   slopes and by larger waves (default: C2 < C7 < C12, C3 < C8 < C13).
+- **The amount changes by a factor of 4 to 5 with the setting.** In C3, C6, C7, C8, C12 and C13 the ratio of the sand
+  carried inland to the measurement is 0.60 to 0.89 (default), 0.30 to 0.59 (`_beta`) and 1.54 to 2.59 (`_vr`). The
+  measurement lies between them.
 - **Effect of the dune**: with the dune more sand is carried inland. For the slope 0.01 the ratio of C7 to C6 is 1.9 in
-  the measurement and 1.4 (default) and 1.3 (`_beta`) in the computation. For the slope 0.02 the ratio of C2 to C1 is 1.2
-  in the measurement and 2 in the computation: the direction agrees and the size does not.
+  the measurement and 1.4 (default) and 1.3 (`_beta` and `_vr`) in the computation. For the slope 0.02 the ratio of C2 to
+  C1 is 1.2 in the measurement and 2 to 4 in the computation: the direction agrees and the size does not.
 
 ### Concentration of suspended sand
 
 ![Concentration of suspended sand at x = 44 m](figs/concentration.svg)
 
 After the front has passed (mean of 38 to 46 s), the measurement of C2, C3, C8 and C13 is 1.8 to 2.9 %, and the
-computation 0.6 to 0.7 % (default) and 0.2 to 0.4 % (`_beta`). The measurement is a point 5 cm above the bed and the
-computation a depth average, but the depth in this period is 6 to 22 cm, and with the exponential profile used by
-`f_suspbeta` the concentration at 5 cm is at most 1.6 times the depth average. The position of the sensor cannot explain
-the difference, and the pickup is probably too small. The second hump of the measurement in C2 and C3 (the return flow at
-60 to 80 s) is also too low in the computation.
+computation with the Itakura-Kishi law 0.6 to 0.7 % (default) and 0.2 to 0.4 % (`_beta`). The measurement is a point 5 cm
+above the bed and the computation a depth average, but the depth in this period is 6 to 22 cm, and with the exponential
+profile used by `f_suspbeta` the concentration at 5 cm is at most 1.6 times the depth average. The position of the sensor
+cannot explain the difference, and the pickup of the Itakura-Kishi law is probably too small. The second hump of the
+measurement in C2 and C3 (the return flow at 60 to 80 s) is also too low.
+
+With the van Rijn pickup function the concentration is 1.7 to 2.8 %, 0.9 to 1.0 times the measurement (converted to the
+height of 5 cm it becomes up to 1.6 times larger). The second hump in C2 and C3 also appears. The concentration and the
+scour behind the dune agree and yet too much sand arrives inland, so the excess probably comes less from the pickup than
+from too little settling on the way and from the simplification to one grain size (30 % of the sand of the experiment is
+coarse, 0.5 mm and 2 mm); the causes have not been separated.
 
 ## Sensitivity
 
@@ -276,13 +304,20 @@ five experiments, or ratios computed / measured in the order C2 / C3 / C7 / C8 /
 |---|---:|---|---:|
 | default | 0.85 | 1.11 / 0.87 / 0.65 / 0.60 / 0.73 | 7.3 |
 | `_beta` (settling coefficient from the vertical profile) | 0.83 | 0.05 / 0.59 / 0.30 / 0.45 / 0.54 | 3.7 |
-| `_b3` (constant settling coefficient 3) | 0.83 | 0.06 / 0.57 / 0.32 / 0.42 / 0.53 | 3.8 |
+| `_vr` (the same with the van Rijn pickup function) | 1.26 | 0.73 / 2.59 / 1.54 / 1.94 / 2.18 | 4.4 |
+| `_vrh` (`_vr` with half the coefficient) | 1.03 | 0.29 / 1.44 / 0.84 / 1.07 / 1.25 | 4.4 |
+| `_b3` (Itakura-Kishi law with the constant settling coefficient 3) | 0.83 | 0.06 / 0.57 / 0.32 / 0.42 / 0.53 | 3.8 |
 | `_rn` (shear stress on the sand from the grain roughness 0.0101) | 0.58 | 0.87 / 0.62 / 0.58 / 0.50 / 0.49 | 6.2 |
 | `_dx5` (5 cm grid) | 0.89 | 1.31 / 0.93 / 0.69 / 0.62 / 0.74 | 7.5 |
 
 - **Settling coefficient**: the constant value 3 gives almost the same result as `_beta`, because the coefficient from the
   vertical profile has a median of 2.9 to 4.1 on land, weighted by the suspended sand. Instead of searching for a constant
   value, the setting that derives it from the flow can be used.
+- **Coefficient of the van Rijn pickup function**: with half the value (0.000165) the dune erosion and the amount of sand
+  carried inland agree with the measurement, but the concentration at x = 44 m falls to 50 % and the scour behind the dune
+  to 40 % of the measured ones (92, 120 and 152 kg/m in C3, C8 and C13). The range of the coefficient given in the paper is
+  ±30 %, and half the value lies outside it. It is a value fitted to these measurements, and there is no basis for using it
+  elsewhere.
 - **Grain roughness** (`sed_rn`): the bed of the flume is smooth and the roughness of the flow, 0.012, is close to that of
   the grains, 0.0101. Using the grain roughness reduces the erosion and the transport and moves the result away from the
   measurement. At field scale, where the roughness of the flow is much larger than that of the grains, the situation is
@@ -292,15 +327,17 @@ five experiments, or ratios computed / measured in the order C2 / C3 / C7 / C8 /
 
 ## What this model cannot represent and the limits of accuracy
 
-- **The local thickness differs by a factor of about 5 on average.** Use the result for a rough estimate of the amount
+- **The local thickness differs by a factor of 3 to 5 on average.** Use the result for a rough estimate of the amount
   and the extent. It is not suited for inferring the size of a tsunami from the thickness at a point.
-- **The scour behind the dune** is not represented, because a depth-averaged flow has no plunging flow, eddies and
-  vertical motion that dig behind the dune. According to the paper, 14 to 30 % of the sand deposited on land by the peaked
-  waves comes from offshore and the rest from the dune and the area behind it. The missing scour is one reason for the
-  small computed deposit.
-- **Pickup in strong flows**: the pickup laws of ENCflow are Itakura-Kishi and a linear law, and in the flows of this
-  experiment (2 to 5 m/s) they give smaller concentrations than measured. A pickup law for high velocities (for example
-  van Rijn et al. 2019) is not available.
+- **The choice of the pickup law and of the settling coefficient changes the amount of sand inland by a factor of 4 to
+  5.** In the flows of this experiment (2 to 5 m/s) the Itakura-Kishi law gives smaller concentrations than measured. The
+  van Rijn pickup function gives the right concentration but carries too much sand inland.
+- **The scour behind the dune** is dug by the plunging flow behind the dune with its eddies and vertical motion. A
+  depth-averaged flow does not have this process. Where the van Rijn pickup function gives the right amount, the sand is
+  dug only by the bed shear stress of the fast flow after the plunge, and the scoured stretch is longer than measured.
+  According to the paper, 14 to 30 % of the sand deposited on land by the peaked waves comes from offshore and the rest
+  from the dune and the area behind it. The missing scour with the Itakura-Kishi law is one reason for the small computed
+  deposit.
 - **Mixture**: the computation uses one grain size (0.2 mm). The fining inland and the inverse grading seen in the
   measurement cannot be represented.
 - **Floating mud**: in the experiment a foam of fine particles floats on the water surface to the limit of the run-up.
@@ -340,12 +377,13 @@ computation and the figures do not need the original data.
 
 - [Sediment and terrain change](../../../docs/en/users_guide/geomorph.md) (tables of the bedload and suspended-load
   settings)
-- [Sediment transport](../../../docs/en/users_guide/sediment.md) (formulas of the settling coefficient `f_suspbeta` and
-  the grain roughness `sed_rn`)
+- [Sediment transport](../../../docs/en/users_guide/sediment.md) (formulas of the pickup laws `f_esform`, the settling
+  coefficient `f_suspbeta` and the grain roughness `sed_rn`)
 - [Applications of sediment and terrain change](../../../docs/en/users_guide/geomorph_applications.md) (how to set up a
   computation of tsunami deposits)
 - [Boundary conditions](../../../docs/en/users_guide/boundary.md) (cells with a prescribed level `&list_bound_stage`)
-- [test/suspbeta](../../../test/suspbeta/en/README.md) (verification of the settling coefficient and the grain roughness)
+- [test/suspbeta](../../../test/suspbeta/en/README.md) (verification of the settling coefficient, the pickup function and
+  the grain roughness)
 - [tsunami_deposit](../../tsunami_deposit/en/README.md) (a section at field scale: effects of a coastal levee and a
   coastal forest, and mud)
 - [tsunami_harbor](../../tsunami_harbor/en/README.md) (flume experiment of a tsunami in a harbor and the bed changes)

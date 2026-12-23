@@ -42,7 +42,7 @@ submodule(m_geomorph) m_geomorph_bedmix
   use m_swflow_enc, only : gv_edge                           ! 家屋の空隙率の辺の通過率(§148.4)
   use m_swflow_enc, only : m_swflow_enc_edge_flux            ! 辺の水の流量(fluv_route = 1。§152.3)
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
-  use m_sedform, only : sed_ceq_itakura, sed_beta_prof       ! 浮遊砂の平衡濃度(板倉・岸。§84.9)・沈降の係数(§203)
+  use m_sedform, only : sed_ceq_itakura, sed_ceq_vanrijn, sed_beta_prof   ! 浮遊砂の平衡濃度(§84.9・§205)・沈降の係数(§203)
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
   use m_util, only : itoa, rtoa
@@ -1840,6 +1840,8 @@ module subroutine calc_suspend_bmix(gm, p, g, s, dtw)
         ceq = 0.0
         if (gm%f_esform == 1) then
           if (taus > gm%stausc) ceq = gm%esa * (taus / gm%stausc - 1.0)
+        else if (gm%f_esform == 3) then
+          ceq = sed_ceq_vanrijn(gm%sgrav, p%gg, gm%sd50, gm%wf, gm%esa, gm%stausc, taus)
         else
           ceq = sed_ceq_itakura(gm%sgrav, p%gg, gm%sd50, gm%wf, taus)
         end if
@@ -1851,6 +1853,9 @@ module subroutine calc_suspend_bmix(gm, p, g, s, dtw)
               tsce = gm%stausc * (1.0 + gm%fix%ctau * afx)
               ceq = 0.0
               if (taus > tsce) ceq = gm%esa * (taus / tsce - 1.0)
+            else if (gm%f_esform == 3) then
+              tsce = gm%stausc * (1.0 + gm%fix%ctau * afx)
+              ceq = sed_ceq_vanrijn(gm%sgrav, p%gg, gm%sd50, gm%wf, gm%esa, tsce, taus)
             else
               ceq = ceq / (1.0 + gm%fix%ctau * afx)
             end if

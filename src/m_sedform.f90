@@ -13,11 +13,11 @@ module m_sedform
   use, intrinsic :: iso_fortran_env, only : real64
   implicit none
   private
-  public :: t_ceqpar, sed_ceq, sed_ceq_itakura, sed_rubey_wf, sed_beta_prof
+  public :: t_ceqpar, sed_ceq, sed_ceq_itakura, sed_ceq_vanrijn, sed_rubey_wf, sed_beta_prof
 
   type t_ceqpar
-    integer :: form = 1              ! 平衡濃度式(1: 超過掃流力線形, 2: 板倉・岸)
-    real :: esa = 0.0                ! 線形式の係数
+    integer :: form = 1              ! 平衡濃度式(1: 超過掃流力線形, 2: 板倉・岸, 3: van Rijn の巻き上げ関数)
+    real :: esa = 0.0                ! 線形式の係数(3 では巻き上げ関数の α)
     real :: stausc = 0.05            ! 浮遊の限界無次元掃流力
     real :: sgrav = 1.65             ! 土粒子の水中比重
     real :: d50 = 0.0                ! 浮遊砂の代表粒径 (m)
@@ -30,6 +30,8 @@ module m_sedform
 
   real, parameter :: vkarman = 0.4       ! カルマン定数(β の ε = c_k κ u* h。m_secflow の α_s と同じ値)
   real, parameter :: abeta_max = 1.0e6   ! β の a = w_f/(c_k κ u*) の数値の上限(u* → 0 の桁あふれを避ける。独自)
+
+  real, parameter :: nu_w = 1.0e-6       ! 水の動粘性係数 (m2/s。Rubey 式と van Rijn の D*)
 
   real, parameter :: ik_k = 0.008        ! K
   real, parameter :: ik_alpha = 0.14     ! α*
@@ -46,6 +48,8 @@ pure function sed_ceq(par, taus) result(ceq)
   ceq = 0.0
   if (par%form == 1) then
     if (taus > par%stausc) ceq = par%esa * (taus / par%stausc - 1.0)
+  else if (par%form == 3) then
+    ceq = sed_ceq_vanrijn(par%sgrav, par%gg, par%d50, par%wf, par%esa, par%stausc, taus)
   else
     ceq = sed_ceq_itakura(par%sgrav, par%gg, par%d50, par%wf, taus)
   end if
@@ -72,6 +76,30 @@ pure function sed_ceq_itakura(sgrav, gg, d50, wf, taus) result(ceq)
   qsu = ik_k * (ik_alpha / (sgrav + 1.0) &
                 * (sgrav * gg * d50 / ustar) * omega - wf)
   ceq = max(qsu, 0.0) / wf
+end function
+
+
+!----------------------------------------------------------------------
+! van Rijn の巻き上げ関数(強い流れの減衰つき。f_esform = 3。§205)。ceq = E/(ρ_s w_f)
+!   E/ρ_s = α √(s g d) D*^0.3 f_D [(θ − θ_c)/θ_c]^1.5(θ > θ_c。以下では 0)
+!   D* = d (s g/ν²)^(1/3)、f_D = min(1, 1/θ)
+!   van Rijn・Bisschop・van Rhee (2019, J. Hydraul. Eng. 145(1)) の式 (5)。f_D = 1 とすると van Rijn (1984) の式。
+!   原式の α は 0.00033(±30 %)で、θ は砂粒の抵抗だけのせん断で定義される(呼び出し側が min(n, sed_rn) で渡す)。
+!   s は水中比重(原論文の s − 1)。θ_c は namelist の値(原論文は Shields の値)
+!----------------------------------------------------------------------
+pure function sed_ceq_vanrijn(sgrav, gg, d50, wf, alpha, tausc, taus) result(ceq)
+  real, intent(in) :: sgrav, gg, d50, wf
+  real, intent(in) :: alpha    ! 巻き上げの係数 α
+  real, intent(in) :: tausc    ! 限界無次元掃流力 θ_c(> 0)
+  real, intent(in) :: taus     ! 無次元掃流力 θ
+  real :: ceq
+  real :: dstar, fd
+  ceq = 0.0
+  if (taus <= tausc) return
+  dstar = d50 * (sgrav * gg / nu_w**2)**(1.0/3.0)
+  fd = 1.0
+  if (taus > 1.0) fd = 1.0 / taus
+  ceq = alpha * sqrt(sgrav * gg * d50) * dstar**0.3 * fd * ((taus - tausc) / tausc)**1.5 / wf
 end function
 
 

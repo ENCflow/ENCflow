@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""test/suspbeta の図: 沈降の係数 β を濃度の鉛直分布から求める浮遊砂(f_suspbeta)と砂粒の粗度(sed_rn)。
+"""test/suspbeta の図: 沈降の係数 β を濃度の鉛直分布から求める浮遊砂(f_suspbeta)・砂粒の粗度(sed_rn)・
+van Rijn の巻き上げ関数(f_esform = 3)。
 
   python3 Fig.py        → figs/setup.svg(配置)・figs/result.svg(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
@@ -131,18 +132,20 @@ def result():
     a.plot(x, C.beta_of(x), color=F.THEORY, lw=1.4, label=T('β = a/(1 − e$^{−a}$)', 'β = a/(1 − e$^{−a}$)'))
     a.plot(x, np.ones_like(x), color=F.TEXT2, lw=0.9, ls=':')
     a.plot(x[x > 1], x[x > 1], color=F.TEXT2, lw=0.9, ls=':', label=T('漸近形 1 と a', 'asymptotes 1 and a'))
-    marks = {'bp': 'o', 'lo': 'v', 'hi': '^', 'rn': 's', 'mix': 'D'}
-    for t, (tag, chans) in enumerate(ds.items()):
-        xa = [q['a'][C.seg(C.J_EQ)].mean() for q in chans]
-        yb = [(q['ceq'] / q['c'])[C.seg(C.J_EQ)].mean() for q in chans]
-        a.plot(xa, yb, ls='none', marker=marks[tag], ms=10.5 - 1.7 * t if tag in ('bp', 'rn', 'mix') else 7,
-               color=F.SERIES[t], mec='white', mew=0.8, label=T('構成 ', 'config. ') + tag, zorder=5 + t)
+    same = [tag for tag in ds if tag not in ('lo', 'hi')]     # a(水深・勾配・w_f・c_k)が同じ構成は、点が重なるので同じ印
+    for t, (tags, mk) in enumerate(((same, 'o'), (['lo'], 'v'), (['hi'], '^'))):
+        for tag in tags:
+            xa = [q['a'][C.seg(C.J_EQ)].mean() for q in ds[tag]]
+            yb = [(q['ceq'] / q['c'])[C.seg(C.J_EQ)].mean() for q in ds[tag]]
+            a.plot(xa, yb, ls='none', marker=mk, ms=8, color=F.SERIES[t], mec='white', mew=0.8, zorder=5 + t,
+                   label=T('構成 ', 'config. ') + T('・', ', ').join(tags) if tag == tags[0] else None)
     a.set_xscale('log')
     a.set_yscale('log')
     a.set_xlabel(T('a = w$_f$/(c$_k$ κ u$_*$)', 'a = w$_f$/(c$_k$ κ u$_*$)'))
     a.set_ylabel(T('平衡の C$_{eq}$F/C(計算)と β(式)', 'C$_{eq}$F/C at equilibrium (computed) and β (formula)'))
-    a.legend(loc='upper left', ncol=2)
-    a.set_title(T('(a) 平衡の濃度から求めた β(15 点)', '(a) β from the equilibrium concentration (15 points)'))
+    a.legend(loc='upper left')
+    npt = sum(len(q) for q in ds.values())
+    a.set_title(T('(a) 平衡の濃度から求めた β(%d 点)' % npt, '(a) β from the equilibrium concentration (%d points)' % npt))
     F.grid(a)
 
     # (b) 適応: 入口からの C/(C_eq/β)
@@ -172,8 +175,9 @@ def result():
                      [np.abs((q['c'] * q['beta'] / q['ceq'])[C.seg(C.J_EQ)] - 1).max() for q in chans], C.TOL_EQ))
     rows.append((T('適応の率 bp', 'decay rate bp'),
                  [abs(np.divide(*C.rates(q, k)[:2]) - 1) for k, q in enumerate(ds['bp'])], C.TOL_RATE))
-    rows.append((T('平衡の給砂 rn', 'equilibrium feed rn'),
-                 [np.abs((q['c'] * q['beta'] / q['ceq'])[C.seg(C.J_FEED)] - 1).max() for q in ds['rn']], C.TOL_FEED))
+    for tag in C.FEED:
+        rows.append((T('平衡の給砂 ', 'equilibrium feed ') + tag,
+                     [np.abs((q['c'] * q['beta'] / q['ceq'])[C.seg(C.J_FEED)] - 1).max() for q in ds[tag]], C.TOL_FEED))
     for p in ('pool', 'pmix'):
         u, v = C.pool(p + '_rn'), C.pool(p + '_tf')
         rows.append((T('等価 %s(m)' % p, 'equivalence %s (m)' % p),

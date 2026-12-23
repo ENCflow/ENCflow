@@ -6,7 +6,7 @@ NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh mpi || exit 1
 . ../Scripts/mpi_env.sh "$NP"
-CASES="bp lo hi rn mix cons pool_rn pool_tf pmix_rn pmix_tf"
+CASES="bp lo hi rn mix vr vm cons pool_rn pool_tf pmix_rn pmix_tf"
 
 python3 "$sdir/make_init.py" z > zinit.txt
 python3 "$sdir/make_init.py" h > hinit.txt

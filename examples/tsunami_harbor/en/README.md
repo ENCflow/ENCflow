@@ -49,6 +49,11 @@ runs):
   from 24.1 L to 30.2 L, closer to the measurement, but lowers the eroded volume from 68.8 L to 54.6 L. On a 5 cm grid the
   deposition in the harbor grows from 21.9 L to 26.9 L (measured 34.7 L), but the deposition in the middle of the harbor
   stays at about 0.2 cm (measured 0.7 cm; "Sensitivity").
+- **With the pickup function of van Rijn the volumes come closer to the measurement without calibration.** With the
+  settling coefficient from the vertical profile of concentration and the pickup coefficient of the literature, the eroded
+  volume is 74.0 L (measured 66.5 L), the deposited volume 41.5 L (measured 50.2 L) and the deposition in the harbor
+  34.3 L (measured 34.7 L). The scour at the tips still does not agree and the deposition in the middle of the harbor
+  stays thin (0.19 cm; "Sensitivity").
 - **The deposition at the centre of the eddy approaches the measurement when the saturation correction is added to the
   secondary-flow transport of the suspended load.** Correcting the direction of the bedload for the bed slope and the
   secondary flow reduces the over-scour at the tip of the sub breakwater (from 2.5 cm to 1.4 cm; measured 1.0 cm), but
@@ -210,7 +215,9 @@ is the total depth); for this sand it is 1.5, 2.1 and 3.6 at friction velocities
 strengthens settling where the flow is slow, such as in the harbor. In the two basic cases β is a constant 1 and this effect
 is not included. The sensitivity case mov_ik_beta evaluates β with the same formula as the paper (`f_suspbeta = 1`), and
 mov_lin_b2 uses β = 2. ENCflow does not have the pickup law of the paper, so the example replaces it with the linear law and
-fits the coefficient (the proposal to add the law of the paper is handoff 00bt).
+fits the coefficient (the proposal to add the law of the paper is handoff 00bt). The sensitivity case mov_vr_beta combines
+the β of the paper's formula with the pickup function of van Rijn (`f_esform = 3`;
+[explanation in the sediment chapter](../../../docs/en/users_guide/sediment.md#pickup-in-fast-flows-f_esform--3)).
 
 ## How to run
 
@@ -219,12 +226,12 @@ cd examples/tsunami_harbor
 make              # link the executables and build the inputs and settings of all cases (make_init.py)
 make run          # compute fix, mov_ik and mov_lin in turn
 make figs         # figures (Japanese and English) and tables (English)
-make sens         # the 12 sensitivity cases ("Sensitivity"; optional)
+make sens         # the 13 sensitivity cases ("Sensitivity"; optional)
 ```
 
 On a computer with 4 threads, `make run` takes about 35 minutes (fix 5 min, mov_ik 15 min, mov_lin 14 min) and
-`make sens` about 4 hours 40 minutes (on the 5 cm grid, fix_dx5 40 min and mov_lin_dx5 1 hour 45 min; the ten 10 cm
-cases 2 hours 15 minutes). The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`.
+`make sens` about 4 hours 55 minutes (on the 5 cm grid, fix_dx5 40 min and mov_lin_dx5 1 hour 45 min; the eleven 10 cm
+cases 2 hours 30 minutes). The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`.
 `plot_results.py` uses only the cases whose computation has finished for the figures and tables. The warning
 `geomorph: fluvial supply limiter (soil depth) fired in … cell-updates` at the end of the movable-bed cases counts the
 cell updates in which the bedload outflow from sand thinly deposited on the fixed bed outside the movable bed was held to
@@ -387,7 +394,7 @@ the measured mean is shallower than that of each run because the deepest point d
 
 ## Sensitivity
 
-`make sens` computes 12 cases, each changing one setting. The values are copied from the tables of `plot_results.py`.
+`make sens` computes 13 cases with changed settings. The values are copied from the tables of `plot_results.py`.
 
 | Case | What is changed |
 |---|---|
@@ -396,6 +403,7 @@ the measured mean is shallower than that of each run because the deepest point d
 | `mov_bl` | movable bed; bedload only (suspended load not computed) |
 | `mov_ik_nobl` | movable bed; suspended load (Itakura-Kishi) only (bedload not computed) |
 | `mov_ik_beta` | the bottom-concentration coefficient of settling β of mov_ik evaluated from the same vertical profile of concentration as in the paper (`f_suspbeta = 1`) |
+| `mov_vr_beta` | mov_ik_beta with the pickup function of van Rijn (`f_esform = 3`; the coefficient is the default 3.3e-4 and the critical dimensionless shear stress is 0.12, the same as for the bedload) |
 | `mov_lin_half`, `mov_lin_dbl` | the coefficient `susp_esa` of mov_lin halved and doubled |
 | `mov_lin_b2` | the bottom-concentration coefficient of settling β of mov_lin set to 2 |
 | `mov_lin_sec` | mov_lin with the corrections of the bedload direction (the bed-slope term `fluv_slope = 1` and the equilibrium secondary-flow term `f_secflow = 1`) |
@@ -441,6 +449,7 @@ bulk; the deposition outside the movable bed is summed over the cells)
 | mov_bl | 9.9 | 6.1 | 4.9 | -1.31 | 0.47 | 0.02 | 0.27 | 1.9 |
 | mov_ik_nobl | 63.1 | 22.2 | 18.8 | -1.21 | 0.32 | 0.11 | 0.65 | 50.7 |
 | mov_ik_beta | 54.6 | 30.2 | 23.9 | -1.85 | 0.44 | 0.13 | 0.62 | 31.6 |
+| mov_vr_beta | 74.0 | 41.5 | 34.3 | -2.41 | 0.56 | 0.19 | 0.65 | 40.5 |
 | mov_lin_half | 37.4 | 15.0 | 12.9 | -1.90 | 0.18 | 0.09 | 0.60 | 24.6 |
 | mov_lin_dbl | 121.0 | 45.2 | 39.2 | -3.81 | 0.56 | 0.25 | 0.64 | 89.4 |
 | mov_lin_b2 | 57.6 | 28.1 | 23.8 | -2.43 | 0.34 | 0.16 | 0.63 | 34.5 |
@@ -478,7 +487,18 @@ mean bed change of the 12 points around the centre of the eddy (x 28.1 to 29.6 m
   1.3 cm; measured 3.7 cm) and the deposition in the middle of the harbor (0.13 cm) hardly change. The RMSE of the bed
   change stays at 0.36 cm, and the correlation falls from 0.64 to 0.62 (from 0.72 to 0.66 for the points in the harbor
   only). Using the settling law of the paper explains only part of the missing deposition; the deposition at the centre of
-  the eddy needs the secondary flow of the next figure.
+  the eddy needs the secondary flow of the second figure.
+- **Pickup function of van Rijn** (mov_vr_beta; the figure below): replacing the pickup law of mov_ik_beta by one made
+  from experiments in fast flows (`f_esform = 3`) raises the eroded volume from 54.6 L to 74.0 L (measured 66.5 L), the
+  deposited volume from 30.2 L to 41.5 L (50.2 L) and the deposition in the harbor from 23.9 L to 34.3 L (34.7 L). The
+  coefficient is that of the literature and is not fitted to this experiment. This case and mov_lin_ssec_sat, which adds
+  the secondary-flow terms, are the only ones with both the eroded and the deposited volumes within 20 % of the
+  measurement. Some disagreements remain. The tip of the sub breakwater deepens from 1.9 cm to 2.4 cm, away from the
+  measurement (1.0 cm), the tip of the main breakwater deepens only from 1.3 cm to 1.8 cm (measured 3.7 cm), and the
+  middle of the harbor rises only from 0.13 cm to 0.19 cm (0.73 cm). The correlation (0.65) and the RMSE (0.36 cm) are
+  almost the same as those of mov_ik. The grain size of 0.08 mm is in the range of fine sand in which the original paper shows
+  that this function gives about half the measured pickup, so the agreement of the volumes alone does not show that the
+  function is right.
 - **Grid** (mov_lin_dx5): a 5 cm grid hardly changes the eroded volume (63.7 L; 66.1 L on the 10 cm grid, measured
   66.5 L) or the pattern of the bed change (correlation 0.67), so the coefficient of the linear law fitted on the 10 cm
   grid serves as it is. The deposition in the harbor grows to 26.9 L (21.9 L), but the deposition in the middle of the
@@ -490,7 +510,7 @@ mean bed change of the 12 points around the centre of the eddy (x 28.1 to 29.6 m
   the table). The deepest measured point (in the mouth, 0.5 m from the tip of the main breakwater; 3.7 cm) is still only
   1.5 cm on the 5 cm grid.
 
-![Sensitivity to the settling coefficient: the measured mean and the bed change of mov_ik and mov_ik_beta (the dashed frame encloses the 12 points of "Middle of the harbor")](figs/bedchange_beta.webp)
+![Sensitivity to the settling coefficient and the pickup law: the measured mean and the bed change of mov_ik, mov_ik_beta and mov_vr_beta (the dashed frame encloses the 12 points of "Middle of the harbor")](figs/bedchange_beta.webp)
 
 ![Sensitivity to the secondary-flow terms: the measured mean and the bed change of mov_lin, mov_lin_sec, mov_lin_ssec and mov_lin_ssec_sat (the dashed frame encloses the 12 points of "Middle of the harbor")](figs/bedchange_sec.webp)
 
@@ -569,8 +589,9 @@ mean bed change of the 12 points around the centre of the eddy (x 28.1 to 29.6 m
 - **Pickup law and coefficient**: the coefficient of the linear law is fitted to the eroded volume of this experiment and
   cannot be used as it is for other grain sizes or tsunami sizes. Making the pickup proportional to the square of
   (ψ − ψc), as the law of the paper does, raises the pickup where the flow is strong and may change the distribution of
-  the erosion (the proposal to add the law of the paper is handoff 00bt). Itakura-Kishi brought the eroded volume close to
-  the measurement without calibration, but one experiment does not show that it fits in general.
+  the erosion (the proposal to add the law of the paper is handoff 00bt). Without calibration, Itakura-Kishi brought the
+  eroded volume close to the measurement, and the pickup function of van Rijn (the sensitivity case mov_vr_beta) the eroded
+  volume and the deposition in the harbor, but one experiment does not show that they fit in general.
 - **Scatter of the measurement**: the eroded volumes of the two runs are 80.6 L and 54.7 L (without the points inside the
   breakwaters), ±20 % from the mean. The differences between the computation and the measurement should be read against
   this range.
@@ -581,8 +602,8 @@ mean bed change of the 12 points around the centre of the eddy (x 28.1 to 29.6 m
   used, so whether the discharge entering through the boundary is right has not been checked.
 - **Single grain size, constant β, no diffusion of concentration**: the suspended load is a single grain size, and
   horizontal diffusion of concentration is not computed. The bottom-concentration coefficient of settling is constant in
-  the basic cases (the run that evaluates it from the vertical profile of concentration is the sensitivity case
-  mov_ik_beta).
+  the basic cases (the runs that evaluate it from the vertical profile of concentration are the sensitivity cases
+  mov_ik_beta and mov_vr_beta).
 
 ## Source of the data and conditions of use
 

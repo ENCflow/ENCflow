@@ -347,18 +347,18 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "508c3a88e6a49d1b1f4702be3b439960a6f22ad26db952eaddbc94e1687ddec0",
-      "target_sha256": "8ebbd8a789fd48fab94c3d5d67e53bb0eb4ea4a8dbca635f8db9bf7f2b2f6f3c",
-      "reviewer": "Claude (Claude Code session; sed_rn and f_suspbeta: the additions were written in Japanese and English in the same work and the changed passages compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "a58d8c03a5e10aef15dca29bb8423a8ee8f0f6d3ef7eea772c265f6f59f6e571",
+      "target_sha256": "8234e16e5d33ce195ec4101ede5a2bec50e899a895fb08a3b941be5b8c2bf737",
+      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "2404433de6c9407dd81505351c4cad9a612d69fc93374c6ca10e78ee8e4375ea",
-      "target_sha256": "603a24f3f85923eee47bacae0d6eed0dbb021f65c3911ad7591f68e566f4e7d5",
-      "reviewer": "Claude (Claude Code session; limits of the coastal forest found by trial runs: the changed passages were written in Japanese and English in the same work and read side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "d3d5ab64a3abcd55ddb8edd4a512acc0af78dc00123a3f8f3e2baf63bf13b662",
+      "target_sha256": "0a2d4275987e22a3ed1af4510daee606c7eb531c3a1340b7c686d893039bc45f",
+      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "93120e83f039d0567bf9068fb8544bc728ba82f9b11b3f129695e928f19da60c",
-      "target_sha256": "3eb7ef3659aa410173c3de31abafe818c833dd65abc43f3372bfcb328a5e96f9",
-      "reviewer": "Claude (Claude Code session; merge of main: the edits of both sides are in different places of the page, each pair was compared by its own session, and the merged change equals main's change in both languages; compared by script)",
+      "source_sha256": "b401517b683291a1508d38edb70ae83b090335222a44eb3a28e749b4cdb0b4fb",
+      "target_sha256": "57d59ebb9bd9281b8860e0b4c427ddd58c6e584ba32a7e3b3ac9380fa548c324",
+      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "0afcf7fe4e1417dd44e359c2181f35438bdcdcb08abeb8a11929aa081db3f0c1",
-      "target_sha256": "e51e73453333db870674c5f3645adc860930e7dc68dff05a564f0cee03c05279",
-      "reviewer": "Claude (Claude Code session; merge of main: the edits of both sides are in different places of the page, each pair was compared by its own session, and the merged change equals main's change in both languages; compared by script)",
+      "source_sha256": "bf7ecf0fc8947a133761b25b4bc6054081069516c7e5be7d1420f98ce72cf26f",
+      "target_sha256": "5b8d1101bd4c036a6cd6f6a84813907425a60a63339064338ec0c7284366be4d",
+      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -797,9 +797,9 @@
     {
       "source": "examples/List_samples/list_geomorph.txt",
       "target": "examples/List_samples/en/list_geomorph.txt",
-      "source_sha256": "cc79108533db53a2c24aea0c5bd6d2a2072183bd65cb6047140ac70f41bb6a38",
-      "target_sha256": "0226f601b327953ff727c61037d9b12f62349d593f3215a60378faefe7f3fc1b",
-      "reviewer": "Claude (Claude Code session; comments on sed_rn, f_suspbeta and susp_ck written in both languages in the same work and compared; values unchanged)",
+      "source_sha256": "d748ed6c831e5ab9be368299197ab11a2a445b262233e3532fd5f18112314991",
+      "target_sha256": "85cfebf80128a26ca7f223d973de5adea86f01bc5740de860877716fdb734d09",
+      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -995,9 +995,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "46ce2cc23079143837f36283cdb833651f3ef07fed55e0c0f2a10e6fda54db75",
-      "target_sha256": "763058c37a235ba433c5af7612f64a38f4c07ba55d6a229a7508e727d6ce6049",
-      "reviewer": "Claude (Claude Code session; one cell of the tsunami_harbor row extended in Japanese and English in the same work and read side by side; no other text changed)",
+      "source_sha256": "bf70473d474d5f58f3cd37370d536e0906be990e3387370af7a5002648577b8f",
+      "target_sha256": "9e140f87dd910b8703647f26a6053328fff455315f0f860914ba17a616e4e07f",
+      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5198,9 +5198,9 @@
     {
       "source": "examples/tsunami_deposit/README.md",
       "target": "examples/tsunami_deposit/en/README.md",
-      "source_sha256": "17829cda8b567adab10dffa31db1cba7ec493bc547fee6deaecd1b31e36a863a",
-      "target_sha256": "3d34959aa2f8fadae18007ec09e88a2c6d888e556d146f3fc4743cf9948d6321",
-      "reviewer": "Claude (Claude Code session; only the numbers of the developer-notes sections changed, in the same places of both pages; compared by script)",
+      "source_sha256": "5b518a01c684d8071d23290db3f1377dabb337756985866648e970f544858017",
+      "target_sha256": "4d7e58459326a938b345ab172f7ec7789274b4c6f58c4f9ea9bd05ecce44f72e",
+      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5261,54 +5261,54 @@
     {
       "source": "examples/tsunami_dune/README.md",
       "target": "examples/tsunami_dune/en/README.md",
-      "source_sha256": "c31d37f31f9a8f93d7168e2a9f4c48af005cd985a7ff8cfa178c387318221d8f",
-      "target_sha256": "c96d268d3adbd32e0f47f6248b867a741368ed4c7e3f2c0323284483e0ecbe50",
-      "reviewer": "Claude (Claude Code session; new page: the Japanese and the English text written in the same work and read side by side from beginning to end; numbers and code spans compared by script)",
+      "source_sha256": "bc966bcf750265a4ba01af326e75b500b08fc001ee596997855d7a752f90ef38",
+      "target_sha256": "8dda560347a4a45c2bc411bc9a7fb101357ae4dbaa6858322191a709badd0b00",
+      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/tsunami_dune/figs/amounts.svg",
       "target": "examples/tsunami_dune/en/figs/amounts.svg",
-      "source_sha256": "2d06076138ce1500903caf2c5fafa0badd8bcc4cc7ba0056165f34da1c859785",
-      "target_sha256": "64381fc1e5568507c36a2134a72fb094a4a3cfbb8ed48a8aadf49b10d5d2a136",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "3e4cb7e30b56f63791272fe8a5bf37feea188b614ef6cfc0a55da05b16258c81",
+      "target_sha256": "cf11bff334f75f84c3393eeee53d530a4dd42343c901c7fde6f9a746a94c5114",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/tsunami_dune/figs/bedchange.svg",
       "target": "examples/tsunami_dune/en/figs/bedchange.svg",
-      "source_sha256": "35c0c0f1ebbae08b744f0e915832f0ea8d42457ae2095176b7c968cac7acb40b",
-      "target_sha256": "f752a3ed5c44a2357f853cb039c0a2809bb8ac452720aff650f0ddd4fc0a0802",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "6f57924bfc02cd36278184b07267def22edf47803f8f089e35dee5d37964f9c7",
+      "target_sha256": "ceb7ecb13d0d61004317d9081ed4a8cb2bb3c6ecd367c181408543d55cd6af46",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/tsunami_dune/figs/concentration.svg",
       "target": "examples/tsunami_dune/en/figs/concentration.svg",
-      "source_sha256": "7357aef6eb675595436d20e2817b94f5fe71823def5936d0c3d6b14f86e5781f",
-      "target_sha256": "34e92e2606e06b578b1861cbbe78ba6ffcc02506729f0ae42c1692aec6a8ce0a",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "092272e3bb83da7ecc59fe3f7e465821dfae11e38f514ef367c5a436b8d07586",
+      "target_sha256": "49cfb2c9e826b3d7a18761222846c470f346ec78efc73f80d4d98fb76e60b609",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/tsunami_dune/figs/deposits.svg",
       "target": "examples/tsunami_dune/en/figs/deposits.svg",
-      "source_sha256": "56368023c861a3ebde9ee079111ca4bd6fc0e80bf95dada2bf0f81d275d671c7",
-      "target_sha256": "67097b36b4718f191ff4f66ff17c9afaf1c1e1f99703b33a1b45d3b0da8d1b3a",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "d5e28996ec950cf0212f8b6a9a8109d2967eee2315ce8749e97d6a3056d7b094",
+      "target_sha256": "ad7310876666266519be1ecbc80c2bfb87943a44b9670a4c6514fb64b28f204e",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/tsunami_dune/figs/evolution.webp",
       "target": "examples/tsunami_dune/en/figs/evolution.webp",
-      "source_sha256": "b05862dc178fe9865ca3438ba5bf8fbac3051c30a12840ce5ca2f7b54f0c960c",
-      "target_sha256": "282b7df82b41e7f98f805162e9ac7b0f1315db5f0d10b05f821c5b4cbcc8bf0c",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "cdef82263bbd0302b8b1f392391daf1847e1803d00d3549c8986b4c01615bd03",
+      "target_sha256": "98b95c2cc1098d8cac9a1568bc293782e616cf0d2717fcdeaf427b32752285df",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5324,9 +5324,9 @@
     {
       "source": "examples/tsunami_dune/figs/sensitivity.svg",
       "target": "examples/tsunami_dune/en/figs/sensitivity.svg",
-      "source_sha256": "0443ec202f72d4a10bc04f127304ddeb6d4c924315bb782e500ccda550a62718",
-      "target_sha256": "652a7a0294b255267d9b5e4ed37daee05064088aef57a24b26d127644cc21ae4",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "4e5074b5168fa9bdb11d33979c8129286254d2c545b314c2e68576cfe6579f70",
+      "target_sha256": "9549f581bed9695da5dac7ca515d3b303b9efae518371355b27be9ad4e764404",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5396,9 +5396,9 @@
     {
       "source": "examples/tsunami_harbor/README.md",
       "target": "examples/tsunami_harbor/en/README.md",
-      "source_sha256": "f4ca8b3ec3685cc0ca360bd1310fd3648cf980c99dcc3fc7e21a2e4845153c6e",
-      "target_sha256": "6099e3be8d14eb585d3865a4efea7ea578c8c637953efcaa3a2da3c4a38291c3",
-      "reviewer": "Claude (Claude Code session; comparison case mov_ik_beta added: the changed passages were written in Japanese and English in the same work and read side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
+      "source_sha256": "b95e4f43df011efbdb96f7c685f1e8328fa1c653020653d00eebd8cdb9282e37",
+      "target_sha256": "453f85dceaf31815a21b8eb237164f490630c302da2423cffcd77ebf291cb16c",
+      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5414,9 +5414,9 @@
     {
       "source": "examples/tsunami_harbor/figs/bedchange_beta.webp",
       "target": "examples/tsunami_harbor/en/figs/bedchange_beta.webp",
-      "source_sha256": "b67560857df098f373c2d8fd408ca03d726efbb3b28dd875eacc1271ed19d96d",
-      "target_sha256": "71bc9e1a4337ed1d75aa1a93c46a046528b0ea023026e7b151889a0e821dea94",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "adcde2f05699487ad599ceff33a78565ea4102a9703870cca75b68848fac6d3a",
+      "target_sha256": "21bde91f72e5988a43f2ca7206e9f9e336abb5a51eeb195300710b618a11b9fc",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5828,9 +5828,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "43bb1d729a945296c9a7590d61c3858edcc6f4979c53dfe28cbbb5df525a14bd",
-      "target_sha256": "a89022f30813b27855a0845f7a48b61f33e7ec00f950e0db1d8fa700d791002b",
-      "reviewer": "Claude (Claude Code session; merge of main: the edits of both sides are in different places of the page, each pair was compared by its own session, and the merged change equals main's change in both languages; compared by script)",
+      "source_sha256": "b37cd83acdfdacd6373ee58d664efeb0fb6ff59ee4f2a62ffde8af6dc3e9b929",
+      "target_sha256": "31d1f165e0c8f8e580457eea576119aca88192b7cbd8b8aef7a7328e176fcf43",
+      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -7250,20 +7250,20 @@
     {
       "source": "test/fixation/README.md",
       "target": "test/fixation/en/README.md",
-      "source_sha256": "7d4f0da761d694014f993184eff873dcd2010260000b19b60b1785f4607ac756",
-      "target_sha256": "156e22ac61fd356f6bfefc04b7217adfab62021754329158edeafdebd4d63295",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "53b2a063bae25f8a23509a9baafd434b60a2b9a608f5e36a5b9b4761eb994ba6",
+      "target_sha256": "a2afded1cced420e7a0d2847b5776042e11b59fb97843f6f7721d17ecdb22a55",
+      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "test/fixation/figs/result.webp",
       "target": "test/fixation/en/figs/result.webp",
-      "source_sha256": "ac8fd612adbd218fd65476680f18dba54069e310e866248fc4513d8af830cd1c",
-      "target_sha256": "dde7387b007c1f9f4c5ca5005c3ea68034eb98049b1bd722959cbd1b17fe737a",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "7bf73125b4a7e6ac79583c5dcd938ada01602d5e9e3747d03bb6ca8548d8cdf5",
+      "target_sha256": "2191f6916061000aa5150287ba9daaff90480e66c1cc174910dc9eff0e02d058",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "test/fixation/figs/setup.webp",
@@ -9536,18 +9536,18 @@
     {
       "source": "test/suspbeta/README.md",
       "target": "test/suspbeta/en/README.md",
-      "source_sha256": "ed032577412ab8bf0333047465c4af0669a67e7dc037dcfa1c65758e79a7b47a",
-      "target_sha256": "1428d464d01fb54faedd109da8ddad6811d2bf86dcc0350e03fd1dbefb655a3a",
-      "reviewer": "Claude (Claude Code session; only the numbers of the developer-notes sections changed, in the same places of both pages; compared by script)",
+      "source_sha256": "d2f3ee46c8e54b321449352e4740d927fa7ed49faf52e960512c9b2b0bd7053a",
+      "target_sha256": "22d00fc46c0edd017a0ab6df828f998c8070ed1d5cdc3be9745b4d2e2f458866",
+      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "test/suspbeta/figs/result.svg",
       "target": "test/suspbeta/en/figs/result.svg",
-      "source_sha256": "4f3c453b1418ccfbb313d01bd21f37489937cebce3fab0790bbd9796694c2986",
-      "target_sha256": "0e85efe227b31891b27c2f4d112ce1ac81b6b5c233113a75cce5e415dd1a787b",
-      "reviewer": "Claude (Claude Code session; new figure drawn by Fig.py from the same model results, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "57425c0f47686c4ed3541b5dfcbaa44d424b8588cd2cda1dc20f0d7edda01768",
+      "target_sha256": "0762adadcce04ea4237ffbca720d14617289e49a16ecc1cf2a3f020e0f79e5b9",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },

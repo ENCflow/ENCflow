@@ -948,9 +948,10 @@ Combined with the two-way mode of [paddy-field storage](paddy.md) (`f_pd_exchang
 water entering the paddy tanks from the surface (backflow through the outlets, filling over the levees) is deposited on
 the bed of the cell with the same conversion (an original simplification; the water leaving the tanks is clear).
 
-**Equilibrium concentration.** `f_esform` = 1 is the simple calibration
-form $`C_{eq} = \texttt{susp\_esa}\,(\tau_*/\tau_{*c} - 1)`$; `f_esform` = 2 is
-the Itakura–Kishi entrainment formula[^itakura80]:
+**Equilibrium concentration.** `f_esform` selects the formula. `f_esform` = 1 is the simple calibration
+form $`C_{eq} = \texttt{susp\_esa}\,(\tau_*/\tau_{*c} - 1)`$, `f_esform` = 2 the Itakura–Kishi entrainment
+formula[^itakura80], and `f_esform` = 3 a pickup function for fast flows
+([the subsection below](#pickup-in-fast-flows-f_esform--3)). The Itakura–Kishi formula is
 
 ```math
 C_{eq} = \frac{\max(q_{su}, 0)}{w_f},
@@ -964,7 +965,8 @@ q_{su} = K\left[\frac{\alpha_*}{s+1}\,\frac{s\,g\,d}{u_*}\,\Omega - w_f\right],
 $`K`$ = 0.008, $`\alpha_*`$ = 0.14, $`B_*`$ = 0.143 and $`\eta_0`$ = 0.5 are the
 constants of the original formula and $`u_* = \sqrt{\tau_* s g d}`$. It gives
 the entrainment of sand without a calibration parameter, so 2 is
-recommended for sand.
+recommended for sand. In flows faster than 2 m/s, such as tsunamis and dike breaches, compare it with 3 and read the
+range.
 
 **Settling velocity.** With `susp_wf` = 0 it is derived from the grain size
 with Rubey's formula[^rubey33]:
@@ -985,7 +987,7 @@ and `susp_tausc`. The figure of how the settling velocity and the equilibrium-co
 size of suspended load; `susp_esa` = 1e-4 is the coefficient of the simple
 form, which has no published value (**empirical**;
 [test/suspend](../../../test/suspend/en/README.md) also runs with this value, but does not calibrate it).
-Verification: in the same test the total solid is conserved to round-off with both equilibrium formulas, the
+Verification: in the same test the total solid is conserved to round-off with `f_esform` = 1 and 2, the
 equilibrium concentration in a uniform-flow channel agrees with the formula within 1.4e-6 and 1.5e-6, and the decay
 rate of the adaptation agrees with the discretised prediction within 1.5e-5 and 3e-6.
 With mixed grain sizes (f_bedmix), `susp_d50` is the size of class 1 and
@@ -1001,6 +1003,75 @@ formula and is set by the settling velocity. Panel (b) plots $`L`$ against the g
 of metres for fine sand, close to a cell size, and kilometres for silt and mud flocs, so mud travels far from where
 it was entrained before it settles. The curves evaluate the expressions for illustrative values; they are not
 computed results.
+
+### Pickup in fast flows (f_esform = 3)
+
+Most pickup formulas were made from channel experiments with velocities up to about 1.5 m/s. The flows of tsunamis and dike
+breaches reach 2 to 6 m/s, and at these velocities a sand bed moves in several layers at once instead of grain by grain.
+The dense sand near the bed damps the turbulence, and water drawn into the bed, which loosens as it shears, tightens the
+sand, so the pickup does not grow as much as a formula for slow flows extended to these velocities. From experiments in a
+pipe, in which water at 1.5 to 6 m/s eroded sand beds with grain sizes of 0.05 to 0.56 mm, van Rijn et al.
+(2019)[^vanrijn19] gave the pickup function of van Rijn (1984)[^vanrijn84] multiplied by a damping $`f_D`$ in strong flows
+(their eq. (5)).
+
+```math
+\frac{E}{\rho_s} = \alpha\,\sqrt{s g d}\;D_*^{0.3}\,f_D\left(\frac{\tau_*' - \tau_{*c}}{\tau_{*c}}\right)^{1.5},
+\qquad
+D_* = d\left(\frac{s g}{\nu^2}\right)^{1/3},
+\qquad
+f_D = \min\left(1,\ \frac{1}{\tau_*'}\right)
+```
+
+$`E`$ is the mass of sand leaving the bed per unit area and time, $`\rho_s`$ the density of the sand and $`\alpha`$ =
+0.00033. $`\tau_*'`$ is the Shields number for the roughness of the grains, not the value from the whole flow resistance.
+For $`\tau_*'`$ ≤ 1 the function is that of 1984 itself (experiments at 0.5 to 1.5 m/s with grain sizes of 0.1 to 1.5 mm),
+which grows with the cube of the velocity. For $`\tau_*'`$ > 1 the growth weakens to a proportional one.
+
+`f_esform` = 3 is this function. With $`C_{eq} = E/(\rho_s w_f)`$ the entrainment $`w_f C_{eq}`$ of the exchange equals
+$`E/\rho_s`$. The coefficient $`\alpha`$ is given with `susp_esa` (the original 3.3e-4 if omitted) and the critical value
+$`\tau_{*c}`$ with `susp_tausc`. Fixation (`f_fixation`) raises the critical value, as in the simple formula.
+
+Usage:
+
+- **Give the grain roughness.** $`\tau_*'`$ is the value for the roughness of the grains, so where the roughness of the flow
+  contains the irregularities of the ground or the resistance of grass, give [`sed_rn`](#grain-roughness-sed_rn) (about
+  0.012 for 0.2 mm sand). Without it the $`\tau_*`$ of the flow roughness is used as it is and the pickup comes out too
+  large. It is not needed where the roughness of the flow is close to that of the grains, as in an experiment in a smooth
+  channel.
+- **Take the settling coefficient from the vertical profile.** The function is a gross pickup, obtained by adding the sand
+  settling with the concentration near the bed back to the lowering of the bed. Combine it with `f_suspbeta = 1` (next
+  subsection), which also settles the sand with the concentration near the bed. With the default $`\beta`$ = 1 the settling
+  is too small and too much sand stays in suspension.
+- Read the critical value from the Shields curve for the grain size (about 0.05 for 0.2 mm sand). Because of the form
+  $`(\tau_*'/\tau_{*c} - 1)^{1.5}`$, doubling the critical value reduces the pickup to about one third.
+- For 0.2 mm sand the equilibrium concentration is 11 to 23 times that of the Itakura–Kishi formula at the same
+  $`\tau_*`$ ($`\tau_*`$ = 1 to 5; [figure in the chapter](geomorph.md#suspended-sediment-f_suspend), panel (b)).
+  $`\alpha`$ has a range of ±30 % (original paper); add computations over this range to the result.
+
+What it cannot do, and limits of accuracy:
+
+- It is a function for beds of dense sand without clay, with a porosity of 0.40 ± 0.03. Loosely deposited sand erodes faster
+  and beds with clay more slowly.
+- In the experiments of the original paper it agrees with most of the measurements within a factor of 2, but for fine sand
+  of 0.05 to 0.125 mm it gives about half of them. The measurements themselves have errors of 20 to 70 %.
+- It depends on the bed shear stress of a uniform flow. The turbulence at the front of a bore and the vertical motion of
+  flow falling over a dune or a levee are not included.
+- Used without fitting in a flume experiment of a tsunami (example
+  [tsunami_dune](../../../examples/tsunami_dune/en/README.md)), it gives 0.9 to 1.0 times the measured concentration and 80
+  to 90 % of the scour behind the dune, but 1.5 to 2.6 times the sand carried inland in six of the nine experiments and 1.1
+  to 1.9 times the dune erosion: too much. The Itakura–Kishi formula, on the contrary, gives too little (10 to 30 % of the
+  concentration and 20 % of the scour or less).
+- Used without fitting in a hydraulic experiment of a tsunami entering a harbor (mov_vr_beta of the example
+  [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md#sensitivity); grain size 0.08 mm), it gives 1.1 times the
+  measured eroded volume, 0.8 times the deposited volume and 1.0 times the deposition in the harbor (the Itakura–Kishi
+  formula with the same settling coefficient: 0.8, 0.6 and 0.7 times). The scour at the tips of the breakwaters and the
+  deposition at the centre of the eddy agree with neither.
+- Combined with the wave-driven sediment (`f_wfsed`), $`\tau_*'`$ includes the part of the waves. The function was made from
+  experiments without waves, and the accuracy of this combination has not been checked.
+
+Verification: [test/suspbeta](../../../test/suspbeta/en/README.md) (the equilibrium concentration in three channels with
+uniform flow agrees with the formula within 4.5e-6 both with and without the damping, and also with mixed grain sizes). The
+combination with fixation is in [test/fixation](../../../test/fixation/en/README.md).
 
 ### Settling coefficient and the vertical concentration profile (f_suspbeta)
 
@@ -1035,8 +1106,8 @@ Usage:
   weakens (the far end of a tsunami run-up, a river entering a lake or the sea, a floodplain) the sand is deposited
   sooner. For the default fine sand, 0.2 mm ($`w_f`$ = 2.5 cm/s), $`\beta`$ is 1.6 at $`u_*`$ = 0.3 m/s, 3.3 at 0.1 m/s and 10 at
   0.03 m/s. For mud flocs it is small: even at $`u_*`$ = 0.03 m/s it is 1.2 for $`w_f`$ = 1 mm/s and 1.02 for 0.1 mm/s.
-- Combine it with the Itakura–Kishi formula (`f_esform = 2`). If the `susp_esa` of the simple formula (`f_esform = 1`) keeps a
-  value calibrated with the default $`\beta`$ = 1, the equilibrium depth-mean concentration falls to $`1/\beta`$ of it, so
+- Combine it with the Itakura–Kishi formula (`f_esform = 2`) or the van Rijn pickup function (`f_esform = 3`). If the
+  `susp_esa` of the simple formula (`f_esform = 1`) keeps a value calibrated with the default $`\beta`$ = 1, the equilibrium depth-mean concentration falls to $`1/\beta`$ of it, so
   calibrate it again.
 - The equilibrium feed (`inflow_cs_eq = 1`) supplies $`C_{eq}/\beta`$ of the inflow cell (it does not divide by a constant
   `susp_beta`).
@@ -1060,7 +1131,7 @@ What it cannot do, and limits of accuracy:
   settling velocity $`w_f`$.
 
 Verification: [test/suspbeta](../../../test/suspbeta/en/README.md) (in uniform-flow channels, the equilibrium
-concentration at 15 points agrees with $`C_{eq}/\beta`$ within 3.2e-6 and the decay rate of the adaptation with the
+concentration at 21 points agrees with $`C_{eq}/\beta`$ within 4.5e-6 and the decay rate of the adaptation with the
 discretised prediction within 3.7e-4; in a closed box the total solid is conserved to round-off).
 
 ### Secondary-flow transport of suspended sediment (susp_secflow)
@@ -1814,11 +1885,11 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | fluv_dzmax | 0.05 m | limit of the bed change per edge and update (§3) | **numerical** safety valve (Courant condition of bed waves) |
 | fluv_bcfeed | 0 | feeding at open boundaries (§3) | **method** 0: no feeding, 1: capacity feeding (net outflow of the inflow cell times the factor) |
 | fluv_bcfeed_fac | 1.0 | factor of the capacity feed | 1 = fixed inlet bed, 0 = no feed |
-| f_esform | 1 | equilibrium concentration (§4) | **method** 1: simple (calibration), 2: Itakura–Kishi[^itakura80] (recommended for sand) |
+| f_esform | 1 | formula of the equilibrium concentration (pickup) (§4) | **method** 1: simple (calibration), 2: Itakura–Kishi[^itakura80] (recommended for sand), 3: van Rijn pickup function (with damping in strong flows)[^vanrijn19] |
 | susp_d50 / susp_wf | 0.2 mm / 0 | grain size / settling velocity | **customary value** fine sand / **derived** 0 uses the Rubey formula[^rubey33] |
 | susp_beta | 1.0 | near-bed concentration factor $`\beta`$ | **method** 1 = vertically uniform approximation |
 | f_suspbeta | 0 | how $`\beta`$ is set (§4) | **method** 0: the constant `susp_beta`; 1: from the exponential vertical profile of the concentration (eqs. (8)–(10) of Fujii et al. 2009[^fujii09]) |
-| susp_esa | 1e-4 | coefficient of the simple form | **empirical** no published value ([test/suspend](../../../test/suspend/en/README.md) also runs with this value; it is not calibrated) |
+| susp_esa | 1e-4 (f_esform = 1), 3.3e-4 (f_esform = 3) | coefficient of the simple form; $`\alpha`$ of the pickup function (§4) | **empirical** no published value for the simple form ([test/suspend](../../../test/suspend/en/README.md) also runs with this value; it is not calibrated) / **literature value** eq. (5) of van Rijn et al. 2019[^vanrijn19] (±30 %) |
 | susp_secflow | 0 | secondary-flow transport of suspended sediment (§4) | **method** 0: none, 1: equilibrium (the coefficient $`\alpha_s`$ comes from the exponential concentration profile and a straight profile of the secondary flow; the straight line is our own simplification) |
 | susp_ck | 0.2 | $`c_k`$ of the vertical diffusivity $`k_z = c_k\,\kappa_K\,u_*\,h`$ (§4; shared by `f_suspbeta` and `susp_secflow`) | **literature value** eq. (9) of Fujii et al. 2009[^fujii09] (following Fujii et al. 1998) |
 | sec_sat | 0 | Saturation correction of the secondary flow in sharp bends (§3; bed-load direction and secondary-flow transport of suspended sediment) | **method** 0: none, 1: multiplies $`r`$ by the correction $`f(\beta)`$ of Blanckaert and de Vriend 2010[^bdv10] ($`f`$ is our own fit to curve 2 of Fig. 2b) |
@@ -1894,7 +1965,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/wave_shore](../../../test/wave_shore/en/README.md) | longshore transport on a straight shoreline and shadowing by a submerged breakwater (fn_wave) | with σ = 2Δx the low-angle decay rate is 1.03 and the high-angle growth rate 0.77 of the linear theory (0.52 in the second 2.5 h); bed change at the centre of the breakwater shadow 0.21 times |
 | [test/wave_river](../../../test/wave_river/en/README.md) | mobile bed of a river mouth and waves (wave_vmax) | with the rule the channel bed differs from the run without waves by at most 0.0142 m (0.012 of the 1.18 m difference without the rule); waves still act on the sea side (17.3 m³) |
 | [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved to round-off; equilibrium concentration within 1.4e-6 and 1.5e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
-| [test/suspbeta](../../../test/suspbeta/en/README.md) | the settling coefficient from the vertical concentration profile (f_suspbeta) and the grain roughness (sed_rn) (§3, §4) | the equilibrium concentration at 15 points in uniform-flow channels agrees with the formula within 3.2e-6 and the decay rate of the adaptation with the discretised prediction within 3.7e-4; residual of the total solid in a closed box 1.7e-18 m·cell; with a uniform roughness sed_rn and fluv_taufac give the same result within 7.2e-16 m |
+| [test/suspbeta](../../../test/suspbeta/en/README.md) | the settling coefficient from the vertical concentration profile (f_suspbeta), the van Rijn pickup function (f_esform = 3) and the grain roughness (sed_rn) (§3, §4) | the equilibrium concentration at 21 points in uniform-flow channels agrees with the formula within 4.5e-6 and the decay rate of the adaptation with the discretised prediction within 3.7e-4; residual of the total solid in a closed box 1.7e-18 m·cell; with a uniform roughness sed_rn and fluv_taufac give the same result within 7.2e-16 m |
 | [test/secsusp](../../../test/secsusp/en/README.md) | secondary-flow transport of suspended sediment in a rotating flow in an annular channel, with the saturation correction for sharp bends and the volume-fraction limit (§3, §4) | the amount that crossed circles at least 2 m from the walls inward is 0.993–1.025 times the theory (1.001–1.039 times with the correction), at most 0.7 % without the transport, agreement with the reversed rotation to 5e-8, the amount crossing the circles within 0.13 % when the limit of 0.002 acts, residual of the total solids of order 1e-16 m³ |
 | [test/bedfines](../../../test/bedfines/en/README.md) | ledger of fines in the bed (f_bedfines): a dam break in a closed box and a straight channel fed with sediment | with 100 % fines every byte of the saved files matches the run without the ledger; in the closed box the residual of the total solids is 0 and that of the fines 2.1e-14 m³; a purely coarse bed produces no suspended load; the stock of supplied fines equals the deposit to within 2.9e-13 m; with capacity feed the bed elevation and the stock at the inlet do not move |
 | [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solid and total water kept to round-off (3.9e-7 m·cell in the configuration exchanging water with groundwater), the bed side and the flow side of the mixed-size ledgers agree to all digits, np = 1, 2, 4 identical |
@@ -1970,6 +2041,8 @@ The § numbers of the development record are sections of docs/developer.md.
 [^nitsche11]: Nitsche, M., Rickenmann, D., Turowski, J. M., Badoux, A. and Kirchner, J. W. (2011): Evaluation of bedload transport predictions using flow resistance equations to account for macro-roughness in steep mountain streams. *Water Resour. Res.*, 47, W08513. doi:10.1029/2011WR010645 (comparison of five partitioning approaches; the Rickenmann & Recking approach is eqs. (15)–(18), the slope reduction eq. (26), e = 1.5)
 [^exner25]: Exner, F. M. (1925): Über die Wechselwirkung zwischen Wasser und Geschiebe in Flüssen. *Sitzungsber. Akad. Wiss. Wien, Math.-Naturwiss. Kl.*, 134, 165–204.
 [^itakura80]: Itakura, T. and Kishi, T. (1980): Open channel flow with suspended sediments. *J. Hydraul. Div. ASCE*, 106(HY8), 1325–1343. (implemented in the form of eqs. (3)–(5) of chapter 4 of the iRIC textbook "Practical river hydraulics")
+[^vanrijn84]: van Rijn, L. C. (1984): Sediment pick-up functions. *J. Hydraul. Eng.*, 110(10), 1494–1502. doi:[10.1061/(ASCE)0733-9429(1984)110:10(1494)](https://doi.org/10.1061/%28ASCE%290733-9429%281984%29110%3A10%281494%29) (the formula and its range follow van Rijn et al. 2019; the original text has not been checked)
+[^vanrijn19]: van Rijn, L. C., Bisschop, R. and van Rhee, C. (2019): Modified sediment pick-up function. *J. Hydraul. Eng.*, 145(1), 06018017. doi:[10.1061/(ASCE)HY.1943-7900.0001549](https://doi.org/10.1061/%28ASCE%29HY.1943-7900.0001549)
 [^rubey33]: Rubey, W. W. (1933): Settling velocities of gravel, sand, and silt particles. *Am. J. Sci.*, 25, 325–338.
 [^partheniades65]: Partheniades, E. (1965): Erosion and deposition of cohesive soils. *J. Hydraul. Div. ASCE*, 91(HY1), 105–139.
 [^blanckaert09]: Blanckaert, K. (2009): Saturation of curvature-induced secondary flow, energy losses, and turbulence in sharp open-channel bends: Laboratory experiments, analysis, and modeling. *J. Geophys. Res.*, 114, F03015. doi:10.1029/2008JF001137 (In sharp bends the secondary flow does not grow in proportion to the curvature but levels off: "saturation". As summarised by Blanckaert and de Vriend (2010); the paper itself not checked)

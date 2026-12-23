@@ -454,19 +454,27 @@ param_fix.txt、浮遊砂併用は param_fixsusp.txt)。再開は `geomorph_fixa
 
 | パラメータ | 既定値 | 意味 |
 |---|---|---|
-| f_esform | 1 | 平衡濃度式。1: 超過掃流力線形(簡易)、2: 板倉・岸式 |
+| f_esform | 1 | 平衡濃度(巻き上げ量)の式。1: 超過掃流力線形(簡易)、2: 板倉・岸式、3: van Rijn の巻き上げ関数(速い流れ。下の本文) |
 | susp_d50 | 0.0002 | 代表粒径 (m)。既定は細砂(浮遊砂の代表)。混合粒径では粒径階 1 の粒径(書かなければ bmix_d の 1 番目。[混合粒径](#混合粒径f_bedmix)) |
 | susp_wf | 0 | 沈降速度 (m/s)。0 なら Rubey 式で d50 から導出 |
-| susp_tausc | 0.05 | 浮遊の限界無次元掃流力 |
+| susp_tausc | 0.05 | 浮遊の限界無次元掃流力(f_esform=1・3 で使用) |
 | susp_beta | 1.0 | 沈降の底面濃度係数 β(一定値) |
 | f_suspbeta | 0 | β の決め方。0: 一定値 `susp_beta`、1: 濃度の鉛直分布から、流れが弱いほど大きくする(下の本文) |
-| susp_esa | 1e-4 | 平衡濃度係数(f_esform=1 で使用。校正パラメータ。板倉・岸式では不使用) |
+| susp_esa | 1e-4(f_esform=3 では 3.3e-4) | f_esform=1 の平衡濃度係数(校正パラメータ)、f_esform=3 の巻き上げ関数の係数 α(**文献値**)。板倉・岸式では不使用 |
 | susp_secflow | 0 | 浮遊砂の二次流の輸送。1: 平衡型(水深平均の流速に加えて、湾曲や渦の内側へ α_s r の速度比で運ぶ)。下の注意 |
 | susp_ck | 0.2 | 鉛直拡散係数 k_z = c_k κ u* h の c_k(f_suspbeta の β と、susp_secflow の係数 α_s を決める濃度の鉛直分布)。**文献値**(藤井ら 2009[^fujii09] 式 (9)) |
 | susp_cmax | なし | 浮遊砂の体積濃度 hs/(h + hs) の上限(0 < c ≤ 1 − fluv_porosity)。超えた分を河床との交換のたびに河床へ移す。なしなら上限を置かない。下の注意 |
 
 「とりあえず濁りを流してみる」最小入力は `f_suspend = 1` と `sd0` です
 (粒径は既定の細砂 0.2 mm、沈降速度は Rubey 式で自動)。
+
+巻き上げの式は、流れの速さと材料で選びます。川の砂には校正の要らない板倉・岸式(`f_esform = 2`)、係数を計測に合わせる
+計算と泥には簡易式(`f_esform = 1`)が向きます。津波や破堤のような流速 2 m/s を超える流れには、流速 1.5〜6 m/s の実験から作られた
+van Rijn ら(2019)の巻き上げ関数(`f_esform = 3`)[^vanrijn19]があります。砂粒の粗度 `sed_rn` と、下の `f_suspbeta = 1` を
+組み合わせて使います。巻き上げは板倉・岸式の 10〜20 倍になり、津波の水路の実験では濃度と洗掘が計測に近づきますが、9 つの
+実験のうち 6 つで、陸へ運ばれる砂が計測の 1.5〜2.6 倍と多すぎます([適用例 §1](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積))。
+1 つに決めず、式を変えた計算の幅を見ます。式と限界は[解説](sediment.md#速い流れの巻き上げの式f_esform--3)、検証は
+[test/suspbeta](../../test/suspbeta/README.md) です。
 
 既定では、浮遊砂は水深方向に一様な濃度とみなして沈めます(β = 1)。実際の砂は流れが弱まるほど河床の近くに集まり、同じ
 水深平均の濃度でも速く沈みます。`f_suspbeta = 1` は、沈降の係数 β を濃度の鉛直の指数分布からセルごとに求めます
@@ -494,7 +502,7 @@ param_fix.txt、浮遊砂併用は param_fixsusp.txt)。再開は `geomorph_fixa
 
 ![浮遊砂の式の振る舞い: 沈降速度(Rubey 式)と平衡濃度(f_esform)](../figs/geomorph_suspend.svg)
 
-図の (a) は Rubey 式の沈降速度で、既定の 0.2 mm の細砂では約 2.5 cm/s です。粘土の粒径では Rubey 式の値が泥のフロックの実効値(10⁻⁴〜10⁻³ m/s)より 1〜2 桁小さいので、泥は susp_wf を直接与えます([適用例 §1](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積)の「泥(粘着性)」)。(b) は平衡濃度の 2 つの式で、板倉・岸(f_esform = 2)は浮上量が沈降を上回るまで 0 で、粒径が大きいほど大きな τ* で立ち上がります。曲線は src の式を説明用の値で描いたもので、計算結果ではありません。
+図の (a) は Rubey 式の沈降速度で、既定の 0.2 mm の細砂では約 2.5 cm/s です。粘土の粒径では Rubey 式の値が泥のフロックの実効値(10⁻⁴〜10⁻³ m/s)より 1〜2 桁小さいので、泥は susp_wf を直接与えます([適用例 §1](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積)の「泥(粘着性)」)。(b) は平衡濃度の 3 つの式です。板倉・岸(f_esform = 2)は浮上量が沈降を上回るまで 0 で、粒径が大きいほど大きな τ* で立ち上がります。van Rijn の巻き上げ関数(f_esform = 3)は限界値から急に増え、τ* > 1 で増え方が弱まります。曲線は src の式を説明用の値で描いたもので、計算結果ではありません。
 
 境界からの土砂流入(濃度・流砂量の時系列)は
 [境界条件](boundary.md)の区間流入(inflow_cs / inflow_qs)で与えます。
@@ -1503,6 +1511,7 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
 [^bdv10]: Blanckaert, K. and de Vriend, H. J. (2010): Meander dynamics: A nonlinear model without curvature restrictions for flow in open-channel bends. *J. Geophys. Res.*, 115, F04011. doi:10.1029/2009JF001301(式 (16) の曲げの指標と、図 2b の非線形の補正。補正の曲線は図からの読み取り。developer.md §183)
 [^xbeach]: XBeach の文書 Input parameters(https://xbeach.readthedocs.io/en/latest/input_parameters.html)の cmax(浮遊砂の濃度の上限。既定 0.1)
 [^fujii09]: 藤井直樹・池野正明・榊山勉・松山昌史・高尾誠・向原健 (2009): 津波による港湾内の流況と地形変化に関する実験およびその数値計算. 土木学会論文集 B2(海岸工学), 65(1), 291–295. doi:10.2208/kaigan.65.291(式 (9) の鉛直拡散係数 $`k_z = \kappa u_* (h + \eta) c_k`$・$`c_k`$ = 0.2。藤井ら 1998 にならう)
+[^vanrijn19]: van Rijn, L. C., Bisschop, R. and van Rhee, C. (2019): Modified sediment pick-up function. *J. Hydraul. Eng.*, 145(1), 06018017. doi:[10.1061/(ASCE)HY.1943-7900.0001549](https://doi.org/10.1061/%28ASCE%29HY.1943-7900.0001549)(式 (5)。係数 0.00033、±30 %)
 [^parker11]: Parker, G., Shimizu, Y., Wilkerson, G. V., Eke, E. C., Abad, J. D., Lauer, J. W., Paola, C., Dietrich, W. E. and Voller, V. R. (2011): A new framework for modeling the migration of meandering rivers. *Earth Surf. Process. Landforms*, 36(1), 70–86.(侵食する河岸と堆積する河岸の移動を別の関係で扱う枠組み。要旨で確認)
 [^am06]: Ashton, A. D. and Murray, A. B. (2006): High-angle wave instability and emergent shoreline shapes: 1. Modeling of sand waves, flying spits, and capes. *J. Geophys. Res.*, 111, F04011. doi:10.1029/2005JF000422(沖波で書いた CERC 式(式 (2))と、直線汀線の擾乱の線形理論。developer.md §84.15)
 [^nienhuis15]: Nienhuis, J. H., Ashton, A. D. and Giosan, L. (2015): What makes a delta wave-dominated? *Geology*, 43(6), 511–514. doi:10.1130/G36518.1(河川の給砂と波の運び去る力の比 R による波浪卓越型デルタの分類)

@@ -62,6 +62,7 @@ the scour at the inflow end, which has no sediment supply, and at the free-outfl
 | susp_off | off + suspended sediment (grain size 0.2 mm, inflow concentration 0.002 from 11 minutes) | 8 |
 | susp_on | on + suspended sediment (equilibrium concentration by the linear excess-shear formula; `f_esform = 1`) | 8 |
 | susp_on2 | on + suspended sediment (Itakura–Kishi formula; `f_esform = 2`) | 8 |
+| susp_on3 | on + suspended sediment (pickup function of van Rijn; `f_esform = 3`, default coefficient) | 8 |
 | rt1 → rt2 | rough split into two runs at 10 minutes; rt2 restarts from the save of rt1 | 1, restart agreement |
 
 ## Theory
@@ -111,9 +112,9 @@ The dimensionless shear stress on the bar during the flood, estimated from the c
 **Roughness and suspended sediment.** With c_n > 0, the Manning coefficient in the friction term of the flow becomes
 $`n(1 + c_n a)`$ (the dimensionless shear stress of sediment transport is evaluated with the original $`n`$). For suspended
 sediment only the erosion term (the equilibrium concentration) is reduced with the same c_τ, and settling is unchanged.
-The linear excess-shear formula (`f_esform = 1`) raises its threshold to $`\tau_{*c,s}(1 + c_\tau a)`$, and the
-Itakura–Kishi formula (`f_esform = 2`)[^itakura80] divides the equilibrium concentration by $`1 + c_\tau a`$
-(developer.md §84.8).
+The linear excess-shear formula (`f_esform = 1`) and the pickup function of van Rijn (`f_esform = 3`)[^vanrijn19] raise
+their threshold to $`\tau_{*c,s}(1 + c_\tau a)`$, and the Itakura–Kishi formula (`f_esform = 2`)[^itakura80], which has no
+threshold, divides the equilibrium concentration by $`1 + c_\tau a`$ (developer.md §84.8, §205).
 
 ```math
 n \;\to\; n\left(1 + c_n\,a\right),
@@ -195,8 +196,8 @@ approximated with the cell-centre $`V`$ and $`h`$ (for each of on and rough).
 Q_{\mathrm{sec}} = \frac{1}{24}\sum_{i=26}^{49}\sum_{j=6}^{15} V_{i,j}\,h_{i,j}\,\Delta y
 ```
 
-**8. Suspended sediment settles on the fixed bar** (each of susp_on and susp_on2). The mean on the right-hand side is that
-of the bar of susp_off.
+**8. Suspended sediment settles on the fixed bar** (each of susp_on, susp_on2 and susp_on3). The mean on the right-hand
+side is that of the bar of susp_off.
 
 ```math
 \min_{\text{bar}}\Delta z > 0,
@@ -238,7 +239,7 @@ reach, and the grey band marks the rows of the bar.
 | 5 | range of $`a`$ | 0–0.9933 | 0–1 | pass |
 | 6 | Fx output and saved file of off | none | none | pass |
 | 7 | ratio of the bar speeds / section discharge | 0.237/0.480 = 0.494 / on 1.758, rough 1.716 m³/s | below 0.7 / 1.7 ± 5 % | pass |
-| 8 | smallest and mean Δz of the bar (susp_on / susp_on2) and the mean of susp_off | 0.4, 49.5 mm / 0.4, 58.2 mm and −1.8 mm | smallest positive, means differ by more than 20 mm | pass |
+| 8 | smallest and mean Δz of the bar (susp_on / susp_on2 / susp_on3) and the mean of susp_off | 0.4, 49.5 mm / 0.4, 58.2 mm / 0.1, 57.0 mm and −1.8 mm | smallest positive, means differ by more than 20 mm | pass |
 | 9 | relative deviation of decay / differences in banks and channel | 6.43e-13 / 0, 0 | below 1e-3 / 0 | pass |
 | restart | saves of rt1 → rt2 and rough | byte-identical | identical | pass |
 
@@ -252,6 +253,7 @@ reach, and the grey band marks the rows of the bar.
 | susp_off | — | −1.8 | −9.9 to +5.2 | −41.1 | +3.6 |
 | susp_on | 0.811, 0.838, 0.838 | +49.5 | +0.4 to +150.9 | −200.5 | +142.5 |
 | susp_on2 | 0.811, 0.838, 0.838 | +58.2 | +0.4 to +175.1 | −294.1 | +165.6 |
+| susp_on3 | 0.811, 0.846, 0.846 | +57.0 | +0.1 to +187.6 | −951.1 | +166.1 |
 
 - At 10 minutes $`a`$ matches the analytic solution within 4.0e-14 in the saved values in every cell of the bar and the
   banks; the error of 2.4e-5 in the text output is the rounding of the 4-decimal print. The banks that stay dry follow the
@@ -272,9 +274,17 @@ reach, and the grey band marks the rows of the bar.
   erosion.
 - The speed on the bar in rough is 0.494 times that in on. The section discharge approximated with the cell-centre values
   is +3.4 % in on, +1.0 % in rough and +0.5 % in off, so on keeps a margin of 1.6 % to the allowance of 5 %.
-- With suspended sediment, the fixed bar gains in every cell (means +49.5 mm and +58.2 mm), and the difference from the bar
+- With suspended sediment, the fixed bar gains in every cell (means +49.5 to +58.2 mm), and the difference from the bar
   without fixation (−1.8 mm) is 2.5–3 times the bound of 20 mm. Most of the deposit is in row 13, however; rows 14 and 15
-  gain +0.5 to +8 mm, and the smallest gain of +0.4 mm is close to the bound of 0.
+  gain +0.1 to +9 mm, and the smallest gains of +0.1 mm (susp_on3) and +0.4 mm (the other two) are close to the bound
+  of 0.
+- In susp_on3 the channel is scoured by 0.95 m in row 12 (5 times susp_on, 3 times susp_on2), and the run warns that the
+  volume concentration exceeded the dilute limit of 0.1 (at most 0.146). The formula takes the shear by the roughness of
+  the grains, but this configuration evaluates it with the roughness of the channel, n = 0.03, so the pickup comes out
+  large (by an estimate at a speed of 0.9 m/s and a depth of 0.3 m, about 6 times that with the grain roughness of
+  0.0117 for sand of 0.2 mm). In a real computation, use the grain roughness `sed_rn` together with this formula
+  ("Pickup in fast flows" of the [supplement](../../../docs/en/users_guide/sediment.md)). This test looks only at the
+  fixed bar; the scour of the channel is not judged.
 - Outside the judged reach, the column just downstream of the non-erodible columns (column 6) is scoured in the flood
   (0.29 m in on), and the largest depth in the screen output (0.57 m at 30 minutes of on) is there. The ramps reduce this
   scour but do not remove it (a reach that is not judged).
@@ -298,14 +308,14 @@ reach, and the grey band marks the rows of the bar.
 
 ```
 make
-./Run.sh            # serial (10 runs; at most about 8 minutes on 1 thread)
+./Run.sh            # serial (11 runs; at most about 8 minutes on 1 thread)
 ./Run_MPI.sh 2      # MPI (N ranks; default 2)
 python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```
 
 There is no comparison with a reference. `Check_fixation.py` and the restart comparison of `Run.sh` judge pass or fail.
 `Run.sh` copies the final states to `save_<configuration>_serial/`, and `Run_MPI.sh` also checks that the MPI
-`state.dat` and `geomorph_fixation.dat` are byte-identical to them (with the default build and np = 2, all 8
+`state.dat` and `geomorph_fixation.dat` are byte-identical to them (with the default build and np = 2, all 9
 configurations agree). A computation not included in Run.sh: the saves of serial and MPI (np = 2, 4) runs built with
 strict math flags (-O2 -ffp-contract=off) are byte-identical (developer.md §84.6, §84.8), and np = 2, 4 are recorded as
 byte-identical to the serial run with the `-Ofast` flags too (§84.13).
@@ -313,8 +323,8 @@ byte-identical to the serial run with the `-Ofast` flags too (§84.13).
 | File | Contents |
 |---|---|
 | `make_init.py` | generates the ground (`zinit.txt`), the initial depth (`hinit.txt`) and the soil thickness (`sdinit.txt`); shares the rows of the channel and the bar and the columns of the judged reach with `Check_fixation.py` and `Fig.py` |
-| `param_off.txt` and 9 others | parameters of each configuration |
-| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 10 configurations, judge, compare the restart |
+| `param_off.txt` and 10 others | parameters of each configuration |
+| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 11 configurations, judge, compare the restart |
 | `Check_fixation.py` | the pass criteria (items 1–9) |
 | `Fig.py` | Figures 1 and 2 |
 | `result_<configuration>/` | output of H, V, Z, Sd and Fx (0, 10, 20, 30 minutes) |
@@ -328,7 +338,7 @@ byte-identical to the serial run with the `-Ofast` flags too (§84.13).
   `fix_ctau`, `fix_dzreset`, `fix_cn`, `fix_tdec`
 - developer.md §84.6 (fixation), §84.8 (capture of suspended sediment and dynamic roughness), §84.13 (decay under water
   and the bank coefficient), §84.12 (checking the coefficients against the literature), §84.7 (conveyance of the rows
-  next to the walls)
+  next to the walls), §205 (the pickup function of van Rijn)
 - docs/meander_plan.md §3.4 (study of fixation)
 - [test/berode](../../berode/en/README.md), [test/bendsed](../../bendsed/en/README.md),
   [test/repose](../../repose/en/README.md)
@@ -337,4 +347,5 @@ byte-identical to the serial run with the `-Ofast` flags too (§84.13).
 
 [^ashida72]: Ashida, K. and Michiue, M. (1972): Study on hydraulic resistance and bed-load transport rate in alluvial streams. *Proc. JSCE*, 206, 59–69 (in Japanese). doi:10.2208/jscej1969.1972.206_59
 [^itakura80]: Itakura, T. and Kishi, T. (1980): Open channel flow with suspended sediments. *J. Hydraul. Div. ASCE*, 106(HY8), 1325–1343. (implemented in the form of eqs. (3)–(5) of chapter 4 of the iRIC textbook "Practical river hydraulics")
+[^vanrijn19]: van Rijn, L. C., Bisschop, R. and van Rhee, C. (2019): Modified sediment pick-up function. *J. Hydraul. Eng.*, 145(1), 06018017. doi:[10.1061/(ASCE)HY.1943-7900.0001549](https://doi.org/10.1061/%28ASCE%29HY.1943-7900.0001549)
 [^asahi13]: Asahi, K., Shimizu, Y., Nelson, J. and Parker, G. (2013): Numerical simulation of river meandering with self-evolving banks. *J. Geophys. Res. Earth Surf.*, 118(4), 2208–2229. (§2.4, eq. (33): cells whose dry duration exceeds T_Land are incorporated into the floodplain and removed from the computational domain; the ratio of T_Land to the return period of floods separates the development of meanders; developer.md §84.12)

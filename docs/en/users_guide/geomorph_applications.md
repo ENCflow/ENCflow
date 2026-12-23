@@ -45,7 +45,7 @@ computation ends before the reflected wave returns to the coast.
   susp_wf=0 (Rubey-derived) works without calibration parameters.
   Where the bedload contribution matters (run-up front, shallow
   high-velocity return flow), superpose f_fluvial.
-  With the defaults the sand can be carried too far inland, and the amount changes a great deal with the two settings
+  With the defaults the sand can be carried too far inland, and the amount changes a great deal with the three settings
   below. Do not rely on one setting: report the range of the results over the settings.
   - **Shear stress on the sand**: Manning's n on land (about 0.03) includes the drag of the uneven ground and of grass,
     and used as it is it moves too much sand. With the grain roughness given as `sed_rn` (about 0.012 for 0.2 mm sand),
@@ -54,6 +54,9 @@ computation ends before the reflected wave returns to the coast.
   - **Settling**: the default coefficient `susp_beta` = 1 assumes a sand concentration uniform over the depth and
     underestimates the settling where the flow weakens. `f_suspbeta = 1` obtains the coefficient from the strength of the
     flow ([explanation](sediment.md#settling-coefficient-and-the-vertical-concentration-profile-f_suspbeta)).
+  - **Pickup formula**: in flows faster than 2 m/s the pickup of the Itakura-Kishi formula can be too small. `f_esform = 3`
+    is a formula made from experiments at 1.5 to 6 m/s; combine it with the two settings above. Its pickup is 10 to 20 times
+    larger and can also miss on the high side ([explanation](sediment.md#pickup-in-fast-flows-f_esform--3)).
 - **Mud (cohesive)**: give the effective settling velocity of the flocs directly (on the order of 1e-4 to 1e-3 m/s).
   Flocculation and consolidation are not represented explicitly. There are two ways to set it up.
   - **Mud alone**: reinterpret the suspended sediment as mud. Give the settling velocity as susp_wf (the Rubey derivation
@@ -80,11 +83,13 @@ There are three **examples**: two are compared with the measurements of flume ex
 scale.
 
 [tsunami_dune](../../../examples/tsunami_dune/en/README.md) computes, without calibration, a large-flume experiment in
-which a sandy seabed and a dune are eroded and the sand is deposited on land. With the defaults the total amount of sand
-carried inland is 0.6 to 1.1 times the measured one and the centroid of the deposit lies 5.5 m too far inland on average.
-With `f_suspbeta = 1` the error of the centroid falls to 2.9 m and the amount to 30 to 60 % of the measurement. With
-either setting the suspended concentration after the front has passed is at most 40 % of the measured one: the pickup in
-strong flow is too weak.
+which a sandy seabed and a dune are eroded and the sand is deposited on land. With the default settling coefficient and the
+Itakura-Kishi formula the total amount of sand carried inland is 0.6 to 1.1 times the measured one and the centroid of the
+deposit lies 5.5 m too far inland on average. With `f_suspbeta = 1` the error of the centroid falls to 2.9 m and the amount
+to 30 to 60 % of the measurement. With either setting the suspended concentration after the front has passed is at most
+40 % of the measured one: the pickup in strong flow is too weak. With `f_esform = 3` in addition, the concentration becomes
+0.9 to 1.0 times the measured one and the scour behind the dune 80 to 90 %, but the sand carried inland is 1.5 to 2.6 times
+the measured one in six of the nine experiments: too much.
 
 [tsunami_deposit](../../../examples/tsunami_deposit/en/README.md) is an idealized section in which a tsunami about 7 m high
 at the shoreline erodes the beach and the beach ridge and deposits sand and mud on the lowland, for the four combinations
@@ -99,7 +104,9 @@ entering a harbor and compares the erosion and deposition around the harbor with
 offshore water level by prescribed water level cells and the soil depth only over the movable bed, and computes the pickup
 in two ways: Itakura-Kishi (no calibration) and f_esform=1 with its coefficient fitted to the measured eroded volume. The
 eroded volume comes close to the measurement, but the deposited volume is half the measured one and the sand deposited at
-the centre of the eddy in the harbor is not represented. With the secondary-flow transport of suspended sediment
+the centre of the eddy in the harbor is not represented. With `f_suspbeta = 1` and `f_esform = 3` together, without
+calibration, the eroded volume is 1.1 times and the deposited volume 0.8 times the measured one, but the deposition at the
+centre of the eddy stays thin. With the secondary-flow transport of suspended sediment
 (susp_secflow), the sand gathers at the centre of the eddy, but too much; adding also the correction for the saturation
 of the secondary flow in sharp bends (sec_sat) brings the deposition in the middle of the harbor close to the
 measurement (with the coefficients at their defaults, checked with this experiment only; the sections "Sensitivity" and

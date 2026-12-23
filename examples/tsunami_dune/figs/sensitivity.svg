@@ -484,7 +484,7 @@ L 233.762874 57.371911
 L 236.5362 58.378402 
 L 240.69619 58.765809 
 L 240.69619 58.765809 
-" clip-path="url(#pc35b9b2157)" style="fill: none; stroke: #00906f; stroke-width: 1.1; stroke-linecap: square"/>
+" clip-path="url(#pc35b9b2157)" style="fill: none; stroke: #a07400; stroke-width: 1.1; stroke-linecap: square"/>
    </g>
    <g id="line2d_32">
     <path d="M 49.336663 60.69701 
@@ -1002,7 +1002,7 @@ L 436.849554 49.344273
 L 438.236218 49.659616 
 L 449.329523 58.969131 
 L 449.329523 58.969131 
-" clip-path="url(#pbf98ee99e0)" style="fill: none; stroke: #00906f; stroke-width: 1.1; stroke-linecap: square"/>
+" clip-path="url(#pbf98ee99e0)" style="fill: none; stroke: #a07400; stroke-width: 1.1; stroke-linecap: square"/>
    </g>
    <g id="line2d_66">
     <path d="M 257.969997 58.376122 
@@ -1499,7 +1499,7 @@ L 620.522949 61.775735
 L 634.389582 61.215742 
 L 657.962857 59.554235 
 L 657.962857 59.554235 
-" clip-path="url(#p0ac832fba0)" style="fill: none; stroke: #00906f; stroke-width: 1.1; stroke-linecap: square"/>
+" clip-path="url(#p0ac832fba0)" style="fill: none; stroke: #a07400; stroke-width: 1.1; stroke-linecap: square"/>
    </g>
    <g id="line2d_100">
     <path d="M 466.60333 61.225428 
@@ -2346,7 +2346,7 @@ L 227.280223 318.453
 L 229.221552 359.148329 
 L 229.300326 368.39976 
 L 229.300326 368.39976 
-" clip-path="url(#pb107f2d9be)" style="fill: none; stroke: #00906f; stroke-width: 1.1; stroke-linecap: square"/>
+" clip-path="url(#pb107f2d9be)" style="fill: none; stroke: #a07400; stroke-width: 1.1; stroke-linecap: square"/>
    </g>
    <g id="line2d_150">
     <path d="M 48.677998 224.74139 
@@ -3221,7 +3221,7 @@ L 448.532192 264.206367
 L 449.017524 296.8399 
 L 449.130765 368.39976 
 L 449.130765 368.39976 
-" clip-path="url(#p4a4a928a4f)" style="fill: none; stroke: #00906f; stroke-width: 1.1; stroke-linecap: square"/>
+" clip-path="url(#p4a4a928a4f)" style="fill: none; stroke: #a07400; stroke-width: 1.1; stroke-linecap: square"/>
    </g>
    <g id="line2d_199">
     <path d="M 257.311332 218.034069 
@@ -4068,7 +4068,7 @@ L 656.680193 269.231944
 L 657.165525 367.849605 
 L 659.106854 367.812687 
 L 659.106854 367.812687 
-" clip-path="url(#p8e416591ef)" style="fill: none; stroke: #00906f; stroke-width: 1.1; stroke-linecap: square"/>
+" clip-path="url(#p8e416591ef)" style="fill: none; stroke: #a07400; stroke-width: 1.1; stroke-linecap: square"/>
    </g>
    <g id="line2d_248">
     <path d="M 465.944665 236.462943 
@@ -4229,7 +4229,7 @@ L 195.79976 356.43851
     <path d="M 290.19976 356.43851 
 L 298.19976 356.43851 
 L 306.19976 356.43851 
-" style="fill: none; stroke: #00906f; stroke-width: 1.1; stroke-linecap: square"/>
+" style="fill: none; stroke: #a07400; stroke-width: 1.1; stroke-linecap: square"/>
    </g>
    <g id="text_59">
     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="312.59976" y="359.23851" transform="rotate(-0 312.59976 359.23851)">沈降の係数 3</text>

@@ -1,14 +1,15 @@
 #!/bin/bash
-# suspbeta: 沈降の係数を濃度の鉛直分布から求める浮遊砂(f_suspbeta)と砂粒の粗度(sed_rn)の検定(逐次実行。10 構成)
+# suspbeta: 沈降の係数を濃度の鉛直分布から求める浮遊砂(f_suspbeta)・砂粒の粗度(sed_rn)・van Rijn の巻き上げ関数
+#   (f_esform = 3)の検定(逐次実行。12 構成)
 #   ./Run.sh
-# 1. 等流の水路 bp・lo・hi・rn・mix、閉じた箱 cons、池 pool_rn・pool_tf・pmix_rn・pmix_tf を回し、Check_suspbeta.py で判定する
+# 1. 等流の水路 bp・lo・hi・rn・mix・vr・vm、閉じた箱 cons、池 pool_rn・pool_tf・pmix_rn・pmix_tf を回し、Check_suspbeta.py で判定する
 #    (構成は互いに独立なので、コアの数だけ 1 スレッドで同時に回す)
 # 2. 止まるべき設定(cons を元に sed で作る)が、理由の文を出して開始時に止まることを確かめる
 # 実行後の save_*/ は save_*_serial/ にも複製する(Run_MPI.sh のバイト比較用)
 
 sdir=$(dirname "$(readlink -f "$0")")
 ../Scripts/Check_mode.sh serial || exit 1
-CASES="bp lo hi rn mix cons pool_rn pool_tf pmix_rn pmix_tf"
+CASES="bp lo hi rn mix vr vm cons pool_rn pool_tf pmix_rn pmix_tf"
 
 python3 "$sdir/make_init.py" z > zinit.txt
 python3 "$sdir/make_init.py" h > hinit.txt
@@ -49,6 +50,8 @@ stopcheck bad3 's/^  sed_rn = 0.012/  sed_rn = 0.012, f_fluvial = 1, fluv_taufac
 stopcheck bad4 's/^  sed_rn = 0.012/  sed_rn = 0.012, f_fluvial = 1, f_taupart = 1/' "the shear would be partitioned twice" \
           "sed_rn with f_taupart"
 stopcheck bad5 's/^  sed_rn = 0.012/  sed_rn = -0.012/' "sed_rn must be >= 0" "a negative sed_rn"
+stopcheck bad6 's/^  f_esform = 2/  f_esform = 4/' "f_esform must be 1" "an unknown f_esform"
+stopcheck bad7 's/^  f_esform = 2/  f_esform = 3, susp_esa = -1.0/' "f_esform=3 requires susp_esa > 0" "f_esform = 3 with a negative susp_esa"
 
 if [ $rc -eq 0 ]; then
     echo "=== suspbeta verification PASS ==="

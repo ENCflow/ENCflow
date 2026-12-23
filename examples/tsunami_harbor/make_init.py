@@ -10,6 +10,7 @@
   mov_ik     移動床実験: 沖の計測点 H2 の水位で駆動し、移動床(8 m × 8 m、厚さ 0.15 m、中央粒径 0.08 mm)の
              地形変化を比べる(240 秒)。掃流砂(芦田・道上)+ 浮遊砂(巻き上げは板倉・岸の式。校正なし)
   mov_lin    mov_ik の浮遊砂の平衡濃度を超過掃流力に線形な簡易式にし、係数 susp_esa を計測の侵食量に合わせたもの
+  mov_vr     mov_ik の浮遊砂の巻き上げを van Rijn の巻き上げ関数にしたもの(f_esform = 3。係数は既定の値で、校正なし)
   mov_bl     掃流砂だけ(浮遊砂なし)
   末尾の _dx5 は格子 5 cm(省略時 10 cm。論文の計算は 5 cm)
   末尾の _nobl は掃流砂なし(浮遊砂だけ)
@@ -73,18 +74,18 @@ SMOOTH_S = 1.0                 # 沖の水位の中心移動平均の幅 (s)。_
 ESA = 0.0037                   # mov_lin の susp_esa(計測の侵食量に合わせた値。README の「侵食量・堆積量と校正」)
 BASE = "mov_ik"                # param.txt そのもののケース
 CASES = ["fix", "mov_ik", "mov_lin"]
-SENS = ["fix_raw", "mov_bl", "mov_ik_nobl", "mov_ik_beta", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2", "mov_lin_sec",
-        "mov_lin_ssec", "mov_lin_ssec_sat", "fix_dx5", "mov_lin_dx5"]
+SENS = ["fix_raw", "mov_bl", "mov_ik_nobl", "mov_ik_beta", "mov_vr_beta", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2",
+        "mov_lin_sec", "mov_lin_ssec", "mov_lin_ssec_sat", "fix_dx5", "mov_lin_dx5"]
 
 
 def parse_case(name):
     """ケース名から (床, 巻き上げ, 格子, 感度の印の集合) を返す"""
-    m = re.fullmatch(r"(fix|mov_ik|mov_lin|mov_bl)((?:_dx5|_nobl|_b2|_beta|_half|_dbl|_raw|_ssec|_sec|_sat)*)", name)
+    m = re.fullmatch(r"(fix|mov_ik|mov_vr|mov_lin|mov_bl)((?:_dx5|_nobl|_b2|_beta|_half|_dbl|_raw|_ssec|_sec|_sat)*)", name)
     if not m:
         sys.exit(f"make_init.py: unknown case {name}")
     tags = set(re.findall(r"_(dx5|nobl|b2|beta|half|dbl|raw|ssec|sec|sat)", m.group(2)))
     bed = "fix" if m.group(1) == "fix" else "mov"
-    pick = {"mov_ik": "ik", "mov_lin": "lin"}.get(m.group(1))
+    pick = {"mov_ik": "ik", "mov_vr": "vr", "mov_lin": "lin"}.get(m.group(1))
     dx = 0.05 if "dx5" in tags else DX_BASE
     return bed, pick, dx, tags
 
@@ -96,6 +97,7 @@ def case_title(name):
         t = "固定床実験"
     else:
         t = "移動床実験、" + {"ik": "巻き上げは板倉・岸(校正なし)",
+                             "vr": "巻き上げは van Rijn の巻き上げ関数(校正なし)",
                              "lin": "巻き上げは超過掃流力に線形な簡易式(係数を計測の侵食量に合わせた)",
                              None: "掃流砂だけ"}[pick]
     t += "".join(s for k, s in (("nobl", "、掃流砂なし(浮遊砂だけ)"), ("half", "、係数 1/2"), ("dbl", "、係数 2 倍"),
@@ -266,6 +268,9 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
             gm["f_esform"] = ("1", "平衡濃度の式: 超過掃流力に線形な簡易式 Ceq = susp_esa (τ*/τ*c − 1)")
             gm["susp_esa"] = (f"{esa:g}", "係数。計測の侵食量に合わせた値" + ("" if esa == ESA else
                               f"の {esa / ESA:g} 倍(校正の感度)"))
+            gm["susp_tausc"] = ("0.12", "浮遊の限界無次元掃流力(掃流砂と同じ)")
+        if pick == "vr":            # van Rijn の巻き上げ関数(developer.md §205)。限界無次元掃流力は mov_lin と同じ
+            gm["f_esform"] = ("3", "平衡濃度(巻き上げ量)の式: van Rijn の巻き上げ関数。係数は既定の 3.3e-4 で、校正しない")
             gm["susp_tausc"] = ("0.12", "浮遊の限界無次元掃流力(掃流砂と同じ)")
         if pick is None:            # mov_bl: 浮遊砂なし
             gm["f_suspend"] = ("0", "浮遊砂なし(掃流砂だけ)")

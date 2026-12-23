@@ -749,13 +749,14 @@ in Part I of the user's guide.
   sea mask (landform change does not act there). The tsunami enters by prescribed water level cells or as a mound of water
   placed offshore, and the offshore edge is long-wave radiation (in a section one row wide it reflects 40 % of the wave).
   The erodible layer is the soil depth sd.
-- Sand needs no calibration with Itakura-Kishi (f_esform = 2), but the deposited amount changes several-fold with the
-  grain roughness sed_rn and the settling coefficient f_suspbeta: read the range over the settings (examples tsunami_dune
-  and tsunami_deposit). Single grain size, so up to thickness and extent (no landward fining). Mud is the suspended
-  sediment reinterpreted or, together with sand, one water quality constituent.
-- Compared with flume experiments, the pickup in strong flow is too weak (tsunami_dune), and the deposition in the harbor
-  is about 60 % of the measured one, without the sand at the centre of the eddy by default (tsunami_harbor; the
-  secondary-flow settings bring it close, checked with one experiment).
+- Sand needs no calibration with Itakura-Kishi (f_esform = 2). The deposited amount changes several-fold with the grain
+  roughness sed_rn, the settling coefficient f_suspbeta and the pickup formula for fast flows f_esform = 3, so read the
+  range over the settings (examples tsunami_dune and tsunami_deposit). Single grain size, so up to thickness and extent
+  (no landward fining). Mud is the suspended sediment reinterpreted or, together with sand, one water quality constituent.
+- Compared with flume experiments, the pickup in strong flow is too weak with Itakura-Kishi, while f_esform = 3 gives the
+  right concentration and scour but carries too much sand inland (tsunami_dune). The deposition in the harbor is about
+  60 % of the measured one (about equal with f_esform = 3 and f_suspbeta = 1), without the sand at the centre of the eddy
+  by default (tsunami_harbor; the secondary-flow settings bring it close, checked with one experiment).
 
 <a id="uc-waves"></a>**Coastal wave height and direction (shoaling, refraction, breaking, shadows of breakwaters and islands)**
 - The offshore is "computed sea" (ordinary cells with the initial level f_htype = 2). The offshore edge is incident

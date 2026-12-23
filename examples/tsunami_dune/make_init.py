@@ -12,6 +12,8 @@
   _beta    沈降の係数を濃度の鉛直分布から求める(f_suspbeta = 1。流れの遅い所ほど大きい)
   _b3      沈降の係数を一定値 3 にする
   _rn      砂に働くせん断を、水路の粗度 0.012 でなく砂粒の粗度 0.0101 で求める(sed_rn)
+  _vr      巻き上げを van Rijn の巻き上げ関数(f_esform = 3。係数は文献の値)で、沈降の係数を _beta と同じに求める
+  _vrh     _vr の巻き上げの係数を半分にする
   _dx5     格子 5 cm(省略時 10 cm)
   _fix     固定床(土砂を計算しない)。水位・流速の比べに使う
   param.txt は C8 の注釈付きの雛形で、ほかのケースの param_<ケース>.txt は、入力・結果・時間刻み・格子の行を差し替え、
@@ -56,18 +58,20 @@ GAUGES = [20.0, 30.0, 40.0, 44.0, 50.0, 56.0, 64.0, 72.0, 80.0]     # プロー�
 DX_BASE = 0.10
 DT_PER_DX = 0.08               # dt = 0.08 Δx(クーラン数 0.4 前後)
 SMOOTH_S = 0.25                # 沖の水位の移動平均の幅 (s)
+ALPHA = {"vr": 3.3e-4, "vrh": 1.65e-4}      # van Rijn の巻き上げ関数の係数 α(文献の値と、その半分)
+TAUSC = 0.07                   # 限界無次元掃流力(論文の値。掃流砂の fluv_tausc と同じ)
 RN_GRAIN = 0.0101              # 砂粒の粗度 n_s = k_s^(1/6) / (7.66 √g)、k_s = d50 = 0.2 mm
 BASE = "C8"                    # param.txt そのもののケース
-CASES = list(EXPS) + [c + "_beta" for c in EXPS]
-SENS = [c + s for s in ("_b3", "_rn", "_dx5", "_fix") for c in ("C2", "C3", "C7", "C8", "C13")]
+CASES = [c + s for s in ("", "_beta", "_vr") for c in EXPS]
+SENS = [c + s for s in ("_b3", "_rn", "_vrh", "_dx5", "_fix") for c in ("C2", "C3", "C7", "C8", "C13")]
 
 
 def parse_case(name):
     """ケース名から (実験, 格子, 設定の印の集合) を返す"""
-    m = re.fullmatch(r"(C\d+)((?:_beta|_b3|_rn|_dx5|_fix)*)", name)
+    m = re.fullmatch(r"(C\d+)((?:_beta|_b3|_rn|_dx5|_fix|_vrh|_vr)*)", name)
     if not m or m.group(1) not in EXPS:
         sys.exit(f"make_init.py: unknown case {name}")
-    tags = set(re.findall(r"_(beta|b3|rn|dx5|fix)", m.group(2)))
+    tags = set(re.findall(r"_(beta|b3|rn|dx5|fix|vrh|vr)", m.group(2)))
     return m.group(1), 0.05 if "dx5" in tags else DX_BASE, tags
 
 
@@ -78,7 +82,10 @@ def case_title(name):
     t = f"{exp}({wave}、{'砂丘あり' if dune else '砂丘なし'}、陸の勾配 {slope:g}、格子 {dx * 100:g} cm"
     if "fix" in tags:
         return t + "、固定床)"
-    t += "、沈降の係数は" + ("濃度の鉛直分布から" if "beta" in tags else "一定値 3" if "b3" in tags else "既定の 1")
+    for k, txt in (("vr", "文献の値"), ("vrh", "文献の値の半分")):
+        if k in tags:
+            t += f"、van Rijn の巻き上げ関数(係数は{txt})"
+    t += "、沈降の係数は" + ("濃度の鉛直分布から" if tags & {"beta", "vr", "vrh"} else "一定値 3" if "b3" in tags else "既定の 1")
     return t + ("、砂粒の粗度)" if "rn" in tags else ")")
 
 
@@ -158,7 +165,11 @@ def write_param(name, exp, dx, nx, tags):
     if fix:
         for k in ("fn_geomorph", "f_out_z", "f_out_hs", "f_sdtype", "fn_sd"):
             rep[k] = (None, None)
-    if "beta" in tags:
+    for k in tags & set(ALPHA):
+        gm["f_esform"] = ("3", "巻き上げ量の式: van Rijn の巻き上げ関数(強い流れの減衰つき)")
+        gm["susp_esa"] = (f"{ALPHA[k]:g}", "巻き上げ関数の係数 α" + ("(文献の値 0.00033 = 既定)" if k == "vr" else "(文献の値の半分)"))
+        gm["susp_tausc"] = (f"{TAUSC:g}", "浮遊砂の限界無次元掃流力(掃流砂と同じ値)")
+    if tags & {"beta", "vr", "vrh"}:
         gm["f_suspbeta"] = ("1", "沈降の係数 β = a/(1 − e^(−a))、a = w_f/(c_k κ u*)(c_k = 0.2 は既定)。流れが弱いほど大きい")
     if "b3" in tags:
         gm["susp_beta"] = ("3.0", "沈降の係数(既定 1 = 濃度が鉛直に一様)")

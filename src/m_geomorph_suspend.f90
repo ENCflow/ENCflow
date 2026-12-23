@@ -8,7 +8,8 @@ submodule(m_geomorph) m_geomorph_suspend
   use m_parallel, only : par_info, par_stop, dcp
   use m_swflow_enc, only : sct, sect_v, sect_sigma   ! σ 断面の濃度解釈(sct%have_sect, sct%sdep。§26)
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
-  use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_rubey_wf, sed_beta_prof   ! 平衡濃度・沈降速度・沈降の係数の式(§84.9・§203)
+  use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_ceq_vanrijn, sed_rubey_wf, sed_beta_prof   ! 平衡濃度・沈降速度・
+                                                                                                  ! 沈降の係数の式(§84.9・§203・§205)
   use m_boundary, only : m_boundary_set_ceq   ! 平衡濃度給砂が使う係数の登録(§84.9・§167)
   use m_swflow_enc, only : m_swflow_enc_set_secflow   ! 浮遊砂の二次流の輸送の設定口(§182)
   use m_util, only : rtoa
@@ -50,8 +51,13 @@ module subroutine init_suspend(gm, p, b, list)
       end if
     case (2)      ! 板倉・岸(定数は原式固定。esa/tausc は不使用)
       continue
+    case (3)      ! van Rijn の巻き上げ関数(強い流れの減衰つき。§205)。esa は原式の α、tausc は限界無次元掃流力
+      esa = gm_param("susp_esa", list%susp_esa, 3.3e-4, "")
+      if (esa <= 0.0) then
+        call par_stop("list_geomorph: f_esform=3 requires susp_esa > 0 (coefficient alpha of the pickup function)")
+      end if
     case default
-      call par_stop("list_geomorph: f_esform must be 1(excess-shear linear) or 2(Itakura-Kishi)")
+      call par_stop("list_geomorph: f_esform must be 1(excess-shear linear), 2(Itakura-Kishi) or 3(van Rijn)")
   end select
 
   gm%f_esform = list%f_esform
@@ -224,12 +230,15 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
         if (gm%f_esform == 1) then
           ! 超過掃流力線形(簡易式)
           if (taus > gm%stausc) ceq = gm%esa * (taus / gm%stausc - 1.0)
+        else if (gm%f_esform == 3) then
+          ! van Rijn の巻き上げ関数(ceq = E / (ρ_s wf)。§205)
+          ceq = sed_ceq_vanrijn(gm%sgrav, p%gg, gm%sd50, gm%wf, gm%esa, gm%stausc, taus)
         else
           ! 板倉・岸(ceq = q_su / wf)
           ceq = sed_ceq_itakura(gm%sgrav, p%gg, gm%sd50, gm%wf, taus)
         end if
         ! 定着(§84.8): 浸食項(平衡濃度)だけを定着度 a で減らす。沈降は不変。
-        ! f_esform=1 は限界掃流力を τ*c,s (1 + c_τ a) に上げ、2(τ*c を持たない)は
+        ! f_esform=1・3 は限界掃流力を τ*c,s (1 + c_τ a) に上げ、2(τ*c を持たない)は
         ! ceq に 1/(1 + c_τ a) を乗じる。a = 0 のセルは分岐に入らず厳密に不変
         if (gm%f_fixation > 0 .and. ceq > 0.0) then
           afx = s%fx(i,j)
@@ -238,6 +247,9 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
               tsce = gm%stausc * (1.0 + gm%fix%ctau * afx)
               ceq = 0.0
               if (taus > tsce) ceq = gm%esa * (taus / tsce - 1.0)
+            else if (gm%f_esform == 3) then
+              tsce = gm%stausc * (1.0 + gm%fix%ctau * afx)
+              ceq = sed_ceq_vanrijn(gm%sgrav, p%gg, gm%sd50, gm%wf, gm%esa, tsce, taus)
             else
               ceq = ceq / (1.0 + gm%fix%ctau * afx)
             end if

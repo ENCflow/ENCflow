@@ -247,8 +247,8 @@ agreement or disagreement cannot be used to choose the settings of the computati
 
 - **The settings decide the amounts.** Using the grain roughness or not changes them by a factor of 2.4, and the settling
   coefficient by a factor of 1.5. In the comparison with the flume experiment
-  ([tsunami_dune](../../tsunami_dune/en/README.md)) the sand carried inland also differs by a factor of about 2 between the
-  settings, and none of them can be called the right one.
+  ([tsunami_dune](../../tsunami_dune/en/README.md)) the sand carried inland also differs by a factor of 4 to 5 between the
+  choices of the pickup formula and the settling coefficient, and none of them can be called the right one.
 - **The order of the ratios does not depend on the settings.** To judge the effect of a levee or a forest, use the ratio
   within one setting rather than the amounts. The ratios have a spread too (38 to 64 % for the forest), so read them from
   runs with several sand settings side by side.
