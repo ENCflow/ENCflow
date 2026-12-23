@@ -447,6 +447,13 @@ What cannot be done:
   [channel chapter](channel.md#breach-list_channel_breach)).
 - The width and slopes of the seawall are not represented. The wall stands on edges and does not reduce the cell
   area.
+- The discharge over the seawall is the value of the overflow formula, set only by the water levels on the two sides. Wave
+  run-up on the wall, spray and wave overtopping are not represented ([use cases](usecases.md#uc-overtopping)). On coasts
+  oblique to the grid axes the length of the wall is counted up to 8 % too long
+  ([Channels explained](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges) §1).
+- Even where the water surface stands several metres above the crest, as over a seawall drowned by a tsunami, the flow is
+  set by the overflow formula (submerged overflow) and its inertia is not counted. The discharge has a limit so that the
+  level difference between the two sides does not reverse in one step.
 - Seawalls are a feature of the ENC grid and cannot be used on the legacy STG grid (the run stops at start-up).
 
 ## Output and monitoring

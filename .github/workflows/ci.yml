@@ -1,13 +1,13 @@
 # ENCflow CI: ビルド+回帰テスト(既定のビルド OPT = strict の結果を、コミット済みの reference と完全一致で照合。
 #   許容なし・全列。逐次も MPI np=2 も同じ逐次の reference と比べる。developer.md §9・§169)
-#   毎 push で、reference を持つ 18 ケースと、実行時間の短い検定型の 28 ケースを回す(逐次 46 ケース、うち 45 ケースは
+#   毎 push で、reference を持つ 18 ケースと、実行時間の短い検定型の 29 ケースを回す(逐次 47 ケース、うち 46 ケースは
 #   MPI np=2 でも)。chichibu は実行時間の都合で対象外(ローカルで test/chichibu/Run.sh を実行すること)。test/paddy も
 #   実行時間の都合で、夜間の nightly.yml だけで回す(developer.md §127.16)。実行時間の長い検定型の 5 ケース
 #   (tjunction・stairbank・vchannel・bldgdrag・driftwood。ランナーで 1 本 2〜6 分)は、夜間の nightly.yml の
 #   verify-serial・verify-mpi で回す(逐次のジョブが 30 分の制限で打ち切られていたため。developer.md §10)。src を
 #   変える作業では、手元でこの 5 ケースも回すこと。
 #   prmap・wfswash・gwlateral・gwtani・stg・vshaped・bankcap・brink・bankspill・chutepool・cascade・stageside・bankhalo・
-#   wallpond・sliver・crossing・wqsalt・saltledger・gwtide・gwsill・gwbank・gwmound・lake・recordxy・filldep・petmelt・meteo は reference を持たない検定型(Check_*.py・再開と並列のバイト比較。Run.sh の終了コードで判定)。
+#   wallpond・wallflow・sliver・crossing・wqsalt・saltledger・gwtide・gwsill・gwbank・gwmound・lake・recordxy・filldep・petmelt・meteo は reference を持たない検定型(Check_*.py・再開と並列のバイト比較。Run.sh の終了コードで判定)。
 #   stg は STG 格子の動作確認で、MPI の 2 ランクでは初期化で止まることを確かめる。
 #   vshaped は V 字流域の降雨流出の運動学的波の理論解との比較。bankcap は、エッジ水深の頭打ち f_dry_head_cap = 2・3 と、
 #   既定の 4 つの値の組み合わせで、河道の水が濡れた河岸へ登らないことの検定で、逐次と MPI の両方で回す(np = 2 では
@@ -45,6 +45,11 @@
 #   逐次と MPI の両方で回す(逐次はランナーで約 35 秒、MPI は約 1 分。MPI のジョブは湛水の 9 ケースを 2 ランクと
 #   1 ランクで回して Log・水位・水深をバイト比較する。帯の境が河道と堤防を横切る。MPI は 2026-11-28 に足した。
 #   developer.md §10)
+#   wallflow は、仮想壁面(堤防・海岸堤防・水田の畦畔)を越える流量が、壁の長さあたりで越流の式の値になることの検定
+#   (壁の向き・川の幅・破堤口の幅・計算領域の端での終わり方を変える。角でつながる 1 セル幅の川を越える漏れ、深く沈んだ
+#   海岸堤防の水位差の反転、逆止弁・強制排水も見る。developer.md §203)。逐次と MPI の両方で回す(1 スレッドで約 15 秒。
+#   Run_MPI.sh は、同じ場所で先に Run.sh を回したときだけ、9 構成の state.dat を逐次とバイト比較する。帯の境が
+#   壁を横切る)
 #   sliver は、幅 0.01 m のサブグリッド河道のセル(占有率の細片)を河道に添えても、河道の水位が添えない計算と
 #   変わらないことの検定(開口の動的な振り替えと通水率で、幅の極端に狭いセルを計算の外と同じに数える。45° の
 #   1 列に 1 セルの河道と格子に沿う 2 行の河道。developer.md §137)。逐次と MPI の両方で回す(ランナーで数秒。
@@ -129,7 +134,7 @@ jobs:
       - name: Regression tests
         run: |
           set -e
-          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside river_flowline bankhalo wallpond sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound lake recordxy filldep petmelt meteo; do
+          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside river_flowline bankhalo wallpond wallflow sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound lake recordxy filldep petmelt meteo; do
             echo "===== test/$c ====="
             (cd "test/$c" && ./Run.sh)
           done
@@ -154,7 +159,7 @@ jobs:
         run: |
           set -e
           export OMP_NUM_THREADS=1
-          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside bankhalo wallpond sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound lake recordxy filldep petmelt meteo; do
+          for c in wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside bankhalo wallpond wallflow sliver damops floors timecenter crossing wqsalt saltledger gwtide gwsill gwbed gwbank gwmound lake recordxy filldep petmelt meteo; do
             echo "===== test/$c (np=2) ====="
             (cd "test/$c" && ./Run_MPI.sh 2)
           done

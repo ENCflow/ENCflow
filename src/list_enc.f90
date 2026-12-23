@@ -35,6 +35,12 @@ module list_enc
                                               !   1 セルだけの天端へ登る辺の流量を、送り手の全水頭の限界流で頭打ち
                                               !   する。落差のしきい値と経験係数を持たない。f_govequation = 0 が
                                               !   必要。ENCflow 独自。developer.md §201)
+    integer :: f_wall_length = 1              ! 仮想壁面(河道の堤防・海岸堤防・水田の畦畔)を越える流量の、辺が
+                                              !   受け持つ壁の長さ (1: 辺ごとの長さの合計を壁の長さに合わせる
+                                              !   (既定)。角でつながる川をまたぐ陸どうしの斜めの辺を閉じ、破堤口の
+                                              !   端の斜めの辺は半分だけ開き、海岸堤防にも流量の上限を掛ける,
+                                              !   0: どの辺も通過幅の全部(2026-12-23 までの既定。流量が壁の長さ
+                                              !   あたり 1.17〜1.31 倍になる)。ENCflow 独自。developer.md §203)
     integer :: f_friction_fastmath = 0        ! 摩擦項計算の高速化 (0:厳密,
                                               !   1~5:テーブル近似。大きいほど粗く速い)
     integer :: f_advection_scheme = 3         ! 移流項のスキーム (1: セル中心勾配(旧既定。非保存形),
@@ -244,6 +250,7 @@ subroutine list_enc_read(p, list)
   integer :: f_front_velocity           ! 乾いた床へ進む前縁のエッジの流速(0: 従来, 1: 濡れた側のセルの流速の射影)
   integer :: f_overfall                 ! 格子の段を越える・落ちる流れの扱い(0: なし, 1: 段の縁の駆動力の下限と、
                                         !   1 セルの天端の流量の頭打ち)
+  integer :: f_wall_length              ! 仮想壁面を越える流量の辺の長さ(1: 壁の長さに合わせる, 0: 通過幅の全部)
   integer :: f_friction_fastmath        ! 摩擦項計算の高速化
   integer :: f_advection_scheme         ! 移流項のスキーム
   integer :: f_opening_dynamic          ! 塞がれた開口の動的振り替え (0:なし, 1:河道, 2:全域)
@@ -306,7 +313,7 @@ subroutine list_enc_read(p, list)
                       f_nh_breaking, nh_break_alpha, nh_break_beta, nh_break_type, nh_break_fr, &
                       nh_break_slope, nh_break_margin, nh_break_visc, nh_bc_margin, f_nh_slope, &
                       f_nh_bottom, wf_break_visc, f_nh_advection, nh_adv_gmax, f_time_center, &
-                      f_front_velocity, f_overfall
+                      f_front_velocity, f_overfall, f_wall_length
 
   f_gravity_correction = list%f_gravity_correction 
   f_exflux_reduction = list%f_exflux_reduction 
@@ -315,6 +322,7 @@ subroutine list_enc_read(p, list)
   f_time_center = list%f_time_center
   f_front_velocity = list%f_front_velocity
   f_overfall = list%f_overfall
+  f_wall_length = list%f_wall_length
   f_friction_fastmath = list%f_friction_fastmath 
   f_advection_scheme = list%f_advection_scheme
   f_rivermouth_drop = list%f_rivermouth_drop
@@ -374,6 +382,7 @@ subroutine list_enc_read(p, list)
   list%f_time_center = f_time_center
   list%f_front_velocity = f_front_velocity
   list%f_overfall = f_overfall
+  list%f_wall_length = f_wall_length
   list%f_friction_fastmath = f_friction_fastmath 
   list%f_advection_scheme = f_advection_scheme
   list%f_rivermouth_drop = f_rivermouth_drop

@@ -46,7 +46,10 @@ planning for levee overtopping and breach discharge. When both water
 levels exceed the crest with a small difference, a critical-flow drop
 formula gives too much discharge and oscillates, which is why the
 submerged branch is needed for levee overtopping ([channels](channel.md)).
-The flow goes from the higher to the lower level.
+The flow goes from the higher to the lower level. For the overflow of virtual
+walls this discharge per unit width is multiplied by the length of the wall
+carried by each edge of the grid
+([Channels explained](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges)).
 
 **Levee overflow coefficient (`bank_cw`) and side overflow.** For the levees of the channel, giving `bank_cw`
 replaces the free-overflow coefficient 0.35 with that value $`C`$ and the submerged-overflow coefficient with

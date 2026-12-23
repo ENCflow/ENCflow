@@ -2,7 +2,7 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 907 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 908 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
@@ -362,6 +362,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | f_vz_kface | &list_vz | [鉛直不飽和浸透(VZ)流出](vz.md) |
 | f_vz_outprof | &list_vz | [鉛直不飽和浸透(VZ)流出](vz.md) |
 | f_vz_rain | &list_vz | [鉛直不飽和浸透(VZ)流出](vz.md) |
+| f_wall_length | &list_enc | [浅水流計算](swflow.md) |
 | f_wash | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_wave_longshore | &list_wave | [土砂・地形変化](geomorph.md) |
 | f_wave_shadow | &list_wave | [土砂・地形変化](geomorph.md) |

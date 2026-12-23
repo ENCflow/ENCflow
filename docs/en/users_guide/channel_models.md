@@ -14,8 +14,8 @@ implementation is in the following files.
 
 - `src/list_channel.f90`: reading &list_channel and &list_channel_breach
 - `src/m_geoinfo.f90`: preprocessing and checks of the crest (f_bank_datum, f_bank_aggr) and of the channel width
-- `src/m_swflow_enc_channel.f90`: levee walls, overflow and hydraulic modes, breaches, and the channel width (plan-area
-  fraction, conveyance cap, conveyance ratio, $`q_b`$ of edge boundaries)
+- `src/m_swflow_enc_channel.f90`: levee walls, overflow, the length of the wall carried by each edge, hydraulic modes,
+  breaches, and the channel width (plan-area fraction, conveyance cap, conveyance ratio, $`q_b`$ of edge boundaries)
 - `src/m_swflow_enc.f90`: the section shape σ and the transition depth, and the checks of the settings
 - `src/m_swflow_enc_bc.f90`: the outlet flux of channels that end at an open edge boundary
 - `src/m_swflow_enc_adv.f90`: not counting cells behind a wall in the advection term
@@ -74,19 +74,25 @@ eight neighbours is combined into one value by the mean, the minimum or the maxi
 where the crest is higher than the higher ground of the two sides. Even with bank0 = 0, edges toward landside cells
 lower than the mean get a wall.
 
-Whatever exceeds the crest spills to the landside as Honma weir
-overtopping ([hydraulic laws](hydraulics.md) §1). When the levee is deeply
-submerged (landside ponding far above the crest, a closed depression) the
-submerged-weir discharge is capped so that one step closes at most half of
-the level difference between the two sides. This prevents the inertialess
-weir formula from reversing the flow direction every other step in deep
-water; it has no effect on ordinary overtopping near the crest.
+Whatever exceeds the crest spills to the landside as Honma weir overtopping
+([hydraulic laws](hydraulics.md) §1). The discharge of the formula is multiplied
+not by the passage width of the edge but by the length of the wall that the edge
+carries ([Length of the wall and passage widths of the
+edges](#length-of-the-wall-and-passage-widths-of-the-edges) below).
 
-The weir discharge is computed for each edge of the eight directions and
-simply added up. The total passage width of the edges is longer than the
-wall, so the discharge over a long wall is, per unit length of the wall,
-1.15 to 1.31 times the value of the formula (trials; it depends on the
-direction of the wall; [Overflow and free overfall](overflow.md#51-list) §5.1).
+The weir formula has no inertia. When the levee is deeply submerged (landside
+ponding far above the crest, a closed depression), the water moved in one step
+would overshoot the level difference between the two sides and the flow direction
+would reverse every other step. To prevent this, the discharge is capped at the
+amount that just removes the level difference in one step. The cap is set as if
+all wall edges of a cell carried the same discharge per unit width; where water
+moves through wall edges only, the new level stays between the levels of the two
+sides. The cap has no effect on ordinary overtopping, where the level difference is
+large. Where water passes over a deeply submerged wall, the level difference is small
+and this cap sets the discharge. The amount that passes grows as the time step is
+refined, while the water levels hardly change (over the submerged ridges of the
+example [paddy_dam](../../../examples/paddy_dam/en/README.md), about 1.8 times with a
+time step of 0.25 s instead of 1 s, with levels within 2 mm; a trial).
 
 **Opening correction (f_bank_opening = 1).** The passage width of openings
 blocked by levee walls is reallocated to the open channel–channel edges of
@@ -134,6 +140,69 @@ that does not count the lateral momentum exchange across the wall (the shear
 between the channel flow and the landside flow; the exchange of water is
 counted by the weir formula. developer.md §134).
 
+### Length of the wall and passage widths of the edges
+
+The formula for the overflow of a weir or levee gives the discharge per unit
+length of the wall. A wall on a grid is a staircase of cell sides, so a rule is
+needed for counting the length of an oblique wall. A wall at an angle θ (0 to
+45°) to a grid axis, counted by the length of its staircase, becomes
+cos θ + sin θ times too long, 1.41 times at 45°. Counted as 1 for each step along
+an axis and √2 for each diagonal step, it becomes cos θ + 0.414 sin θ times: exact
+at 0° and 45°, and at most 8 % too long in between (at 22.5°)[^dorst87].
+
+**Length carried by an edge (`f_wall_length = 1` of `&list_enc`; default).** A wall
+is crossed by edges along the grid axes and by diagonal edges. With the default
+`p_diagratio` the passage width of every edge is 0.414Δ (Δ: cell width), but this is
+the width that lets flow in any direction pass equally over open water
+([Passage-width adjustment](passage_width.md) §2), not a length measured along a
+wall. One cell of a wall along a grid axis is crossed by one axis edge and two
+diagonal edges, and a diagonal edge covers a length of 0.293Δ along the wall. The
+sum is 0.414 + 2 × 0.293 = 1, exactly Δ (Figure 2 (a)). The discharge of the
+overflow formula is multiplied by this length instead of the passage width. The
+rule is common to the levees of channels, seawalls (`fn_seawall`) and the ridges of
+paddy plots (`fn_pd_plot`); the way the length is shared out is ENCflow's own
+(developer.md §203).
+
+- **Oblique walls**: the axis edges and diagonal edges along the staircase use the
+  same lengths, so the total is cos θ + 0.414 sin θ times the length of the wall.
+- **Rivers one cell wide joined only at corners** (Figure 2 (b)): the land cells on
+  either side of the river touch at corners as well. If water passed through the
+  diagonal edge between them, it would cross the river to the other side whatever
+  the height of the levee. As the river is joined at the corner, the land is taken
+  to be separated there, and this edge is closed. The length that the corner
+  carried is added to the four axis edges that meet at the corner, 0.146Δ each. For
+  seawalls, cells on the sea side are treated like the river. Along a river without
+  levees the edges are not closed.
+- **Walls that end at the edge of the domain**: there is no diagonal edge beyond the
+  end, so its 0.293Δ is added to the axis edge.
+- **Rectangular cells**: the length covered by a diagonal edge depends on which axis
+  the wall follows. It is chosen from the arrangement of water and land in the four
+  cells that meet at the corner, and is the mean where the arrangement does not
+  decide.
+- **Discharges that are not multiplied**: the flow that passes from the landside to
+  the channel as in the ordinary computation through a check valve
+  (f_bank_mode = 1), and discharges set by the width of a device, such as paddy
+  outlets and culverts.
+
+![Length of the wall carried by the edges that cross it, and the overflow per length of the wall](../../figs/channel_wall_length_en.svg)
+
+**Figure 2:** Counting the length of a wall. (a) Edges that cross a wall along a grid axis, cell by cell (schematic).
+(b) A river one cell wide joined only at corners (schematic); × marks the closed edge. (c) Overflow per unit length of
+the wall divided by the value of the overflow formula. Lines are the theoretical values from counting the edges; points
+are computations of the verification case [test/wallflow](../../../test/wallflow/en/README.md).
+
+In the verification case, the discharges of 23 walls that differ in direction, width of the river and kind of wall agree
+with these theoretical values within 0.5 %.
+
+- **Remaining error**: over oblique walls the discharge is up to 8 % too large. On rectangular cells it is larger, up to
+  20, 26 and 35 % for aspect ratios of 1.5, 2 and 3 (the value of the formula for walls along a grid axis; trials). With
+  `p_diagratio = 0` (4 neighbours) the diagonal edges have no width, so the length of the staircase remains (1.41 times at
+  45°).
+- **`f_wall_length = 0`**: every edge uses its full passage width, and the edges that cross a river are not closed. One
+  cell of a wall along a grid axis then counts as 3 × 0.414Δ = 1.243Δ, and the overflow is, per unit length of the wall,
+  1.17 to 1.31 times the value of the formula (0.88 to 1.24 times for a river one cell wide joined only at corners). Use
+  it only to reproduce results of earlier versions (§7).
+
 ## 2. Subgrid channel width
 
 On a cell with width $`W`$ the plan-area fraction
@@ -161,7 +230,7 @@ size, is summed up in [Channels](channel.md#subgrid-channel-width).
 
 ![Plan-area fraction and conveyance cap of channel-width cells](../../figs/channel_width_cells_en.svg)
 
-**Figure 2:** Plan-area fraction and conveyance cap of channel-width cells (schematic). (a) $`L_{\mathrm{ch}}`$ is the
+**Figure 3:** Plan-area fraction and conveyance cap of channel-width cells (schematic). (a) $`L_{\mathrm{ch}}`$ is the
 sum of half the distances to the neighbouring channel cells: $`\Delta`$ along a straight channel, $`\Delta/2`$ at the
 upstream and downstream end cells and $`\sqrt{2}\,\Delta`$ along a 45° channel. (b) The conveyance cap applies to
 channel–channel edges and to edges between a channel cell and a sea cell, not to channel–landside edges. Open side
@@ -280,7 +349,7 @@ degenerate to the rectangle.
 
 ![Cross-section shape σ and the rectangular-equivalent depth](../../figs/channel_section_en.svg)
 
-**Figure 3:** Cross-section shape σ (schematic and graphs). (a) Sections for $`m = 0`$, 0.5 and 1 with water at depth
+**Figure 4:** Cross-section shape σ (schematic and graphs). (a) Sections for $`m = 0`$, 0.5 and 1 with water at depth
 $`h = 0.5D`$. (b) Wetted-width fraction $`\sigma(h)`$. (c) Rectangular-equivalent depth $`v_h`$. For the same $`v_h`$
 (volume) a larger $`m`$ gives deeper water, and for $`h \ge D`$ every $`m`$ gives a rectangle.
 
@@ -365,46 +434,52 @@ sites; the breach width is per edge. Flow through a wall edge follows the Honma 
 the sites, the number of points and the times are in [Channels](channel.md#specifying-sites).
 
 **Coupling of the diagonal edges (f_br_diag; default 1).** With f_br_diag = 0 the
-edges that are not sites (the diagonal links included) remain walls. The
-passage-width share of a normal edge is $`1 - p_{\mathrm{diag}} = 0.414`$,
-and the measured discharge is 0.37–0.44 times that of the resolved levee (table below). With f_br_diag = 1 a
-diagonal edge (c, l) is lowered to the minimum effective crest of the
-sites whose channel cell is c and whose landside cell is a 4-neighbour of
-l, or whose landside cell is l and whose channel cell is a 4-neighbour of
-c (the diagonals on both sides of a normal site, including those leading
-outward at the two ends of the opening). The passage width per breached
-cell then becomes 0.414 (normal) + 2 × 0.293 (diagonals) = one cell width
-(projected onto the normal of the breach; the weir discharge is added up
-without the projection, so it is that of 1.24 cell widths; §1).
-A site of two diagonally adjacent cells (8 neighbours) lowers only its own edge and creates no coupled diagonal edges
-(the coupling is derived from normal sites only; our own simplification).
+edges that are not sites (the diagonal links included) remain walls. A normal edge
+carries 0.414 times the side of a cell (§1), and the measured discharge is
+0.37–0.44 times that of the resolved levee (table below). With f_br_diag = 1 the
+diagonal edges that carry the two ends of a site's side (the border between its
+channel cell and its landside cell) are lowered to the effective crest of the site
+as well. A diagonal edge straddles the two sides that meet at a corner, half of it
+(0.146Δ) on each, so only the half on the side of the site is lowered. Diagonal
+edges inside the breach are lowered completely by the sites on both sides; at the
+two ends of the breach one half remains a levee (the discharge is the mean of the
+two halves). For a levee along a grid axis, a breach of n sites thus opens a length
+of exactly nΔ. For a levee at 45° too, the opened length equals the length of the
+wall carried by the n sides (0.707Δ each). In between it is a little longer: 1.05
+to 1.14 times for breaches of 1 to 4 sites at 26.6°
+([test/wallflow](../../../test/wallflow/en/README.md)). A site of two diagonally
+adjacent cells (8 neighbours) lowers only its own edge and creates no coupled
+diagonal edges. The rules of the coupling are ENCflow's own simplification.
+
 Measured in the supplement of examples/levee_breach (10 m cells, 1.5–1.7 m of head, the
 default advection scheme 3; the breach fails fully between 70 and 80 min and
 the discharge at 100 min is compared):
 
 | Breach width (cells) | Resolved levee Q (m³/s) | f_br_diag = 0 Q / ratio | f_br_diag = 1 Q / ratio |
 |---:|---:|---:|---:|
-| 1 | 34.3 | 12.7 / 0.37 | 54.1 / 1.58 |
-| 2 | 64.6 | 25.1 / 0.39 | 78.0 / 1.21 |
-| 3 | 92.2 | 37.1 / 0.40 | 98.5 / 1.07 |
-| 5 | 138.1 | 60.5 / 0.44 | 134.1 / 0.97 |
+| 1 | 34.3 | 12.7 / 0.37 | 31.8 / 0.93 |
+| 2 | 64.6 | 25.1 / 0.39 | 60.4 / 0.93 |
+| 3 | 92.2 | 37.1 / 0.40 | 87.1 / 0.94 |
+| 5 | 138.1 | 60.5 / 0.44 | 134.3 / 0.97 |
 
 ![Diagonal coupling of breaches and the breach discharge](../../figs/channel_breach_diag_en.svg)
 
-**Figure 4:** Diagonal coupling of breaches (schematic and measured values). (a) A breach 3 cells wide. With
-f_br_diag = 0 only the normal edges (the middle 0.414Δ of each side) open; with f_br_diag = 1 the diagonal edges
-touching the sites open too, and the opened length becomes the breach width + 0.586Δ. (b) The discharges of the table
-above divided by the discharge of the resolved levee.
+**Figure 5:** Diagonal coupling of breaches (schematic and measured values). (a) A breach 3 cells wide. With
+f_br_diag = 0 only the normal edges (the middle 0.414Δ of each side) open; with f_br_diag = 1 the diagonal edges open
+too, on the side of the sites, and the opened length equals the breach width. (b) The discharges of the table above
+divided by the discharge of the resolved levee.
 
 The resolved levee gives 0.85–0.93 times the broad-crested weir estimate derived from the critical depth,
 $`Q = (2/3)^{3/2}\sqrt{g}\,B\,H^{3/2} \approx 1.7\,B\,H^{3/2}`$[^chow59] (B = cells × dx, H = river level − floor):
 34 vs 37 for one cell, 138 vs 162 for five; the wider the opening, the more the rising landside level holds it below
-the weir formula. f_br_diag = 1 is nearly equal to the resolved levee at 3–5 cells (1.07 and 0.97 times). The factor
-1.58 at one cell comes from the two end diagonals (0.59 cell widths) added to it. Switching the wall off once the
-effective crest reaches the ground on both sides was rejected: solving a 3 m step with a single shallow-water edge has
-no critical-flow control and produces a jet, 1.3–3 times the resolved discharge. The breach of a resolved levee
-(elevation in the DEM) lies outside the virtual walls and is handled by [prescribed bed motion](bedmotion.md) §5
-(lowering the bed of the breach cells along a time history).
+the weir formula. The discharge with f_br_diag = 1 is 3–7 % smaller than that of the resolved levee (the coefficient 0.35
+of the Honma formula corresponds to 0.91 times the estimate above). It does not change when the time step is changed from
+0.5 s to 0.25 s.
+
+Switching the wall off once the effective crest reaches the ground on both sides was rejected: solving a 3 m step with
+a single shallow-water edge has no critical-flow control and produces a jet, 1.3–3 times the resolved discharge. The
+breach of a resolved levee (elevation in the DEM) lies outside the virtual walls and is handled by [prescribed bed
+motion](bedmotion.md) §5 (lowering the bed of the breach cells along a time history).
 
 ## 5. Parameters and the basis of their defaults
 
@@ -419,7 +494,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | f_bank_opening | 1 | opening correction | **verification case** in experiments outside Run.sh of [test/bendloss](../../../test/bendloss/en/README.md), the uniform-flow depths of one-cell straight and diagonal channels match the Manning values (no judgement; §1) |
 | p_sect_m | 0 | shape exponent of the section | **compatibility** rectangle by default; the recommended 0.3–1 is empirical (table in the chapter) |
 | f_channel_advection | 1 | advection term on edges involving channel cells (0 only in runs with a levee; without a levee it stops) | **method** normal by default; 0 is for stabilisation under strong width heterogeneity |
-| f_br_diag | 1 | coupling of the diagonal edges of a breach | **method** makes the passage width per breached cell one cell width (normal 0.414 + diagonals 2 × 0.293); with 0 only 0.4 times the discharge of a resolved levee's breach passes (§4) |
+| f_wall_length (`&list_enc`) | 1 | width that multiplies the discharge over a wall | **method** the length of the wall carried by the edge. The overflow of a straight wall stays within 1.00–1.08 times the value of the formula per unit length of the wall. With 0 (the full passage width) it is 1.17–1.31 times; for reproducing earlier results (§1) |
+| f_br_diag | 1 | coupling of the diagonal edges of a breach | **method** makes the opened length equal to the breach width (normal 0.414 + diagonals 2 × 0.293 per cell); with 0 only 0.4 times the discharge of a resolved levee's breach passes (§4) |
 | rn0_rw | — | channel roughness | **customary value** Manning n (concrete 0.015–0.02, sand bed 0.025–0.035, gravel bed 0.035–0.05, vegetated floodplain 0.05–0.1; Chow's tables[^chow59]) |
 
 **Where to look when revising the defaults**
@@ -437,6 +513,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - [test/bendloss](../../../test/bendloss/en/README.md): in a one-cell-wide channel, compares the depth under lateral inflow with the theory of spatially varied flow (judged) and the artificial loss at 90° bends with a straight channel (displayed). Uniform flow in subgrid-width and diagonal channels and with the opening correction are experiments outside Run.sh, with no judgement.
 - [test/chichibu](../../../test/chichibu/en/README.md): real-terrain examples comparing channel masks, roughness, width and levee settings through flood-wave behaviour.
 - [test/wallpond](../../../test/wallpond/en/README.md): a test with a still pond behind the virtual walls of straight and 45° channels, judging that the channel level agrees with the runs whose landside behind the walls is dry and with a resolved levee (that the advection term does not count the cells behind the wall).
+- [test/wallflow](../../../test/wallflow/en/README.md): a test judging that the overflow of levees, seawalls and paddy ridges that differ in direction and width of the river equals the value of the overflow formula per unit length of the wall. It also judges the width of breaches, leakage across rivers joined only at corners, and the oscillation of the levels on the two sides of a deeply submerged wall (§1, §4).
 - [test/sliver](../../../test/sliver/en/README.md): a test judging that the channel level of a 45° one-cell channel and an axis-aligned two-cell channel agrees with and without added channel cells 0.01 m wide (that a cell of extremely small width counts as outside the domain in the reassignment of openings and the conveyance ratio).
 - [test/bankhalo](../../../test/bankhalo/en/README.md): a test in a closed box with a levee-lined channel, judging that the levels of both banks become equal over a deeply submerged levee and that the result agrees with one rank even when an MPI band boundary crosses the channel (the overflow cap of §1).
 - [test/gwwidth](../../../test/gwwidth/en/README.md): a test of the exchange of water between channel-width cells and groundwater and the conduit layer, judging that the volume exchanged is conserved and matches the rain total and a control without a channel width.
@@ -456,7 +533,8 @@ that concern channels (`f_advection_lateral` and others) are in the table of §9
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
-| 2026-12-19 | The default of the coupling of the diagonal edges of a breach, `f_br_diag`, changed from 0 to 1 (§4) | Runs that use breaches (`&list_channel_breach`) without writing `f_br_diag`. Before, only the site edges dropped and the diagonal edges between neighbouring sites and at both ends of the opening stayed walls, so the discharge through the breach was 0.37–0.44 times that of a resolved levee (breaches 1–5 cells wide in the supplement of examples/levee_breach; now 0.97–1.07 times for 3–5 cells and 1.58 times for one cell) | `f_br_diag = 0` | §184 |
+| 2026-12-23 | The discharge over walls (levees of channels, seawalls, ridges of paddy plots) is multiplied by the length of the wall carried by the edge instead of its passage width (§1). The diagonal edges between land cells that cross a river one cell wide joined only at corners are closed. The diagonal edges at both ends of a breach open only over the half on the side of the breach (§4). The cap on the discharge of one step is relaxed from the amount that halves the level difference to the amount that removes it, and applies to seawalls too | Runs in which water overflows levees (`fn_bank`, `bank0`), seawalls (`fn_seawall`, `seawall0`) or ridges (`fn_pd_plot`), runs with breaches, runs in which a river with levees is joined only at corners, and runs that drain through walls (forced drainage, `f_bank_mode = 2` and `f_seawall_mode = 2`; flaps in seawalls, `f_seawall_mode = 1`). Before, the overflow was, per unit length of the wall, 1.17–1.31 times the value of the formula (0.88–1.24 times for rivers one cell wide joined only at corners, 1.8–2.1 times for seawalls whose sea is computed). The discharge of a breach was 1.58 / 1.21 / 1.07 / 0.97 times that of a resolved levee (breaches 1 / 2 / 3 / 5 cells wide in the supplement of examples/levee_breach, time step 0.5 s) and rose to 1.80 / 1.46 / 1.31 / 1.18 times with 0.25 s. The flow through flaps in seawalls was 1.5–1.6 times the flow without a wall. Where a river was joined only at corners, water below the crest passed to the other bank (25 % in 100 s for the river at 26.6° in test/wallflow). The two can be compared in [test/wallflow](../../../test/wallflow/en/README.md) | `f_wall_length = 0` (`&list_enc`) | §203 |
+| 2026-12-19 | The default of the coupling of the diagonal edges of a breach, `f_br_diag`, changed from 0 to 1 (§4) | Runs that use breaches (`&list_channel_breach`) without writing `f_br_diag`. Before, only the site edges dropped and the diagonal edges between neighbouring sites and at both ends of the opening stayed walls, so the discharge through the breach was 0.37–0.44 times that of a resolved levee (breaches 1–5 cells wide in the supplement of examples/levee_breach; now 0.93–0.97 times) | `f_br_diag = 0` | §184 |
 | 2026-11-27 | The dynamic reassignment of openings and the conveyance ratio count a channel cell whose width is below 5 % of the width (capped at the face length) of the cell it is compared with as outside the domain (§2) | Runs with a channel width that includes cells of extremely small width (slivers), such as widths made without a cutoff of the covered fraction. Before, slivers also counted as open openings and the channel carried more (in the oblique rivers without a cutoff in examples/coarse_channel, the median of conveyance width ÷ river width was 0.80 / 0.93 / 0.93 for rivers 1.2 / 2 / 3 cells wide; now 0.95 / 0.96 / 1.00. In test/sliver the difference in level when the slivers were added was 1,216 mm for the 45° channel and 329 mm for the axis-aligned channel; now 0.7 mm and 17.5 mm). Runs whose widths are all at least 5 % of the compared cell do not change | | §137 |
 | 2026-11-24 | In MPI parallel runs, the cap on the overflow of deeply submerged levees (§1) reads the effective area factor of the neighbouring cell across a band boundary at its value in the current step | Runs that combine levees with a channel width, a section shape or porosity changed by building collapse, run with MPI on 2 or more processes. Before, levee edges at a band boundary read stale values and the results did not match the serial run (with 2 and 4 processes in test/bankhalo, water levels differed by up to 1×10⁻⁴ m and velocities by up to 0.058 m/s). Serial results do not change | | §128 |
 | 2026-11-04 | In cells with a section shape σ, the water exchanged with processes outside the shallow-water flow (infiltration and seepage of groundwater, the conduit layer, pore water of landform change, melt water of snow and glaciers, etc.) is handled as volume (§3) | Runs that combine a section shape with groundwater, the conduit layer, landform change, snowmelt and the like. Before, seepage and melt raised the surface volume by only $`\sigma(h)`$ times the water and the rest was lost, and infiltration handed the ground $`1/(m+1)`$ of the volume removed (while the depth was below D) | | §26.2 |
@@ -473,6 +551,7 @@ The § numbers of the development record are sections of docs/developer.md.
 
 ## References
 
+[^dorst87]: Dorst, L. and Smeulders, A. W. M. (1987): Length estimators for digitized contours. *Computer Vision, Graphics, and Image Processing*, 40(3), 311–333. doi:10.1016/S0734-189X(87)80145-7. (a comparison of ways to measure the length of lines on a grid; counting 1 for each step along an axis and √2 for each diagonal step always overestimates)
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York. (tables of Manning's n; critical flow and broad-crested weirs)
 [^honma40]: Honma, M. (1940): Coefficient of discharge of low overflow weirs. *J. Jpn. Soc. Civil Eng.*, 26(6), 635–645; 26(9), 849–862 (in Japanese). (Honma formula; coefficients 0.35 and 0.91)
 [^sayama12]: Sayama, T., Ozawa, G., Kawakami, T., Nabesaka, S. and Fukami, K. (2012): Rainfall–runoff–inundation analysis of the 2010 Pakistan flood in the Kabul River basin. *Hydrological Sciences Journal*, 57, 298–312. doi:10.1080/02626667.2011.644245. (the RRI model: a cell with a channel holds two water levels, the slope and the channel)
