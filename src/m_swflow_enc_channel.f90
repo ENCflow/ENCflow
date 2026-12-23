@@ -1378,12 +1378,13 @@ end subroutine
 !   zcrest0/zgnd0 の取得は帯を持つランクのみが行い、エラーは
 !   par_allreduce_maxi で全ランク共有してから collective に par_stop(§11)。
 !   セル対を帯内(jsh..jeh)に持たないランクの zcrest0/zgnd0 は 0 の
-!   ままだが、そのランクの bank_wall は当該エッジに触れないため無害
+!   ままだが、そのランクの bank_wall は当該エッジに触れないため無害。
+!   基準地盤 zgnd0 は、天端・壁の有無と同じく入力の地盤 g%z から読む。s%z から読むと、
+!   地盤の動く計算を再開したときだけ、保存した時点の地盤に変わる(実バグ。§7.10)
 !----------------------------------------------------------------------
-module subroutine breach_init(p, g, s, ch)
+module subroutine breach_init(p, g, ch)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(in) :: s
   type(t_list_channel), intent(in) :: ch
   integer :: isite, k, n, ierr
   integer :: ic, jc, il, jl
@@ -1476,7 +1477,7 @@ module subroutine breach_init(p, g, s, ch)
     if (jc >= dcp%jsh .and. jc <= dcp%jeh .and. &
         chn%br(isite)%jl >= dcp%jsh .and. chn%br(isite)%jl <= dcp%jeh) then
       chn%br(isite)%zcrest0 = g%zbank(ic,jc)
-      chn%br(isite)%zgnd0 = s%z(chn%br(isite)%il, chn%br(isite)%jl)
+      chn%br(isite)%zgnd0 = g%z(chn%br(isite)%il, chn%br(isite)%jl)
       chn%br(isite)%zeff = chn%br(isite)%zcrest0
     end if
   end do
