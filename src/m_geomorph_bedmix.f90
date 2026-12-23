@@ -42,6 +42,7 @@ submodule(m_geomorph) m_geomorph_bedmix
   use m_swflow_enc, only : gv_edge                           ! 家屋の空隙率の辺の通過率(§148.4)
   use m_swflow_enc, only : m_swflow_enc_edge_flux            ! 辺の水の流量(fluv_route = 1。§152.3)
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
+  use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§206)
   use m_sedform, only : sed_ceq_itakura, sed_ceq_vanrijn, sed_beta_prof   ! 浮遊砂の平衡濃度(§84.9・§205)・沈降の係数(§203)
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
@@ -948,6 +949,8 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
             if (g%bank_active) then
               okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
             end if
+            ! 海岸堤防の仮想壁面のエッジも掃流砂を運ばない(calc_fluvial と同じ。§206)
+            if (g%swall_active .and. okbank) okbank = .not. swall_edge(g, i, j, in, jn)
             ! 水田の区画の畦畔・落水口のエッジ(表現 B)も掃流砂を運ばない(calc_fluvial と同じ。§127.11)
             if (pwon .and. okbank) okbank = .not. m_swflow_enc_plot_wall(g, i, j, k, in, jn)
             vve = (s%vv(i,j) + s%vv(in,jn)) / 2

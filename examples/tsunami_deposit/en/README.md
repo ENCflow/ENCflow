@@ -295,10 +295,11 @@ plain without protection (121 m³/m).
 
 - **The levee does not break.** Scour of its landward toe by the overtopping flow is not included either. For a tsunami that
   breaks the levee the effect is smaller than in this computation.
-- **Sand passing the levee face**: the bedload does not stop at the face of a coastal levee but passes it as if there were no
-  wall ([geographic information](../../../docs/en/users_guide/geoinfo.md#seawall)). Compared with a computation whose levee
-  face is closed to bedload, the amount is 0.1 m³/m with the base setting and 1.6 m³/m with `_def`, and the sand on the plain
-  changes by 0.2 % or less.
+- **Only suspended sand is carried over the levee.** The bedload, which moves along the ground, stops at the face of the levee
+  ([geographic information](../../../docs/en/users_guide/geoinfo.md#seawall)). Sand that piles up in front of the levee into a
+  ramp to the crest and passes over it is not represented. In this example the sand deposited on the beach in front of the
+  levee is 9 cm thick on average (19 cm with `_def`) and does not reach the crest, which is 3.7 m above the ground. Even in a
+  computation that lets the bedload pass the face of the levee, the sand on the plain differs by 0.2 % or less.
 - **The ratio for the forest holds where the sand of the forest floor hardly moves.** The turbulence in the wakes of the
   trunks makes the sand of the floor move more easily, but this computation does not include it. By a formula based on flume
   experiments (Tanino and Nepf 2008, as given in Eq. (25) of Tseng and Tinoco 2021), the shear on the sand in this forest

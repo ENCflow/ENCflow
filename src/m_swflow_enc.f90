@@ -57,6 +57,7 @@ module m_swflow_enc
   public :: m_swflow_enc_set_plot_walls  ! 水田の区画の畦畔・落水口の登録(表現 B。m_paddy が呼ぶ。§127.8)
   public :: m_swflow_enc_plot_walls_on   ! 区画の畦畔があるか(m_geomorph の掃流砂の除外。§127.11)
   public :: m_swflow_enc_plot_wall       ! エッジが区画の畦畔・落水口か(同上)
+  public :: swall_edge                   ! エッジが海岸堤防の仮想壁面か(m_geomorph の掃流砂の除外。§206)
   public :: m_swflow_enc_edge_flux             ! 測線計測のエッジ流量の観測口(opt%have_edge_flux と対)
   public :: m_swflow_enc_nest_export, m_swflow_enc_nest_import   ! ネスティングのエッジ量の窓・帯(nesting_plan §3.5)
   public :: e_bc_wall                          ! m_nest が子の外縁条件(壁)を検査するため

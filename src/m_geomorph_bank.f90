@@ -15,7 +15,7 @@
 !     なので、エッジの固体流量は q = E_b·h_w·wl(k)/poroi。削った土砂は脚部
 !     セルに堆積し(保存的)、以後の掃流砂が運ぶ。適用は apply_edge_flux
 !     (供給量制限が b の可動層 sd に効く)。堤防エッジ(bank_active 時の
-!     rw 不一致)は河岸侵食も遮断する。
+!     rw 不一致と、海岸堤防の壁のエッジ。§206)は河岸侵食も遮断する。
 !   安息角崩落(calc_repose): 隣接セル間の勾配 (z_c − z_n)/dist_k が
 !     tanφ_r を超えた分の高さ差 excess について、1 更新に relax·excess/2/8
 !     の高さ(8 方向同時の合計が relax·excess_max/2 を超えない = 行き過ぎ
@@ -30,6 +30,7 @@ submodule(m_geomorph) m_geomorph_bank
   use m_parallel, only : par_info, par_stop, dcp
   use m_util, only : rtoa
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
+  use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§206)
   implicit none
 
 contains
@@ -137,6 +138,7 @@ module subroutine bank_edge_pass(gm, p, g, s, dts)
         ! 堤防(仮想壁面)エッジは河岸侵食も遮断(護岸・築堤の表現)
         okbank = .true.
         if (g%bank_active) okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
+        if (g%swall_active .and. okbank) okbank = .not. swall_edge(g, i, j, in, jn)
         if (.not. okbank) cycle
         ! 河岸面の向き: 脚部 w(湿潤)と河岸 b(地盤 >= w の水面)
         if (s%h(i,j) > p%dd .and. s%z(in,jn) >= s%z(i,j) + s%h(i,j)) then

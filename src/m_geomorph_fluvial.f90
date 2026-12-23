@@ -9,6 +9,7 @@
 submodule(m_geomorph) m_geomorph_fluvial
   use m_parallel, only : par_info, par_stop, dcp, par_halo_cell
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
+  use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§206)
   use m_swflow_enc, only : chn, bcs, bc_open_face, bc_neumann_cell, bc_inflow_nooutflow, &
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
   use m_swflow_enc, only : gv_edge   ! 家屋の空隙率の辺の通過率(水の辺の流量と同じ。§148.4)
@@ -332,6 +333,8 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
             if (g%bank_active) then
               okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
             end if
+            ! 海岸堤防の仮想壁面のエッジ(海側のセルと、天端を持つ陸側のセルの間)も掃流砂を運ばない(§206)
+            if (g%swall_active .and. okbank) okbank = .not. swall_edge(g, i, j, in, jn)
             ! 水田の区画の畦畔・落水口のエッジ(表現 B)も掃流砂を運ばない(§127.11。越流で運ばれるのは浮遊砂)
             if (pwon .and. okbank) okbank = .not. m_swflow_enc_plot_wall(g, i, j, k, in, jn)
             ! エッジ水理量(両セル平均)と法線流速。土砂を運ぶ速度 (ubar, vbar) は両セルの流速の平均、速さ vve は

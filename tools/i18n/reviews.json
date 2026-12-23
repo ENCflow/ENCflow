@@ -338,18 +338,18 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "0f378f7dc05f7f4ddeeadfc5d7f2b5c2b7fba8e0a295814316f544c8a69d5365",
-      "target_sha256": "d47503eed9243d472705cee3050b0d4ddfd2d84381f35448f7c1900fb53a0183",
-      "reviewer": "Claude (Claude Code session; merge of claude/elegant-hopper-g2rzq1: the bullets on bed load and on the discharge over seawalls were added independently on the two branches and reviewed there; after the merge the whole list of limits of the seawall was read side by side in both languages; no other text changed)",
+      "source_sha256": "4789dd0371bcfb471e2c662ef768f169dafe1885e77adbbb50f6584401bc24a8",
+      "target_sha256": "2adba88f86fa426063480ea4e81cf0f8a6b9056826421a53bbca518cf7fc0373",
+      "reviewer": "Claude (Claude Code session; sediment moving along the bed stops at seawalls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "a58d8c03a5e10aef15dca29bb8423a8ee8f0f6d3ef7eea772c265f6f59f6e571",
-      "target_sha256": "8234e16e5d33ce195ec4101ede5a2bec50e899a895fb08a3b941be5b8c2bf737",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "9236ba1eec5a172d1ead660360b5b87bb707152c3178c39e81cadbdb345dc2a0",
+      "target_sha256": "2661f53e51a808e9b89a3536daa0a396d1f0465528f323c3c90a95b825748de9",
+      "reviewer": "Claude (Claude Code session; sediment moving along the bed stops at seawalls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "b401517b683291a1508d38edb70ae83b090335222a44eb3a28e749b4cdb0b4fb",
-      "target_sha256": "57d59ebb9bd9281b8860e0b4c427ddd58c6e584ba32a7e3b3ac9380fa548c324",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "24d526519f6a4e76e4f104dcced1efaf1321e9e859e38c6436546dbad74b48a2",
+      "target_sha256": "437c0396eb2117f5d38f99e24ed82c12d2058211284e8546f33158670d19f3f5",
+      "reviewer": "Claude (Claude Code session; sediment moving along the bed stops at seawalls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5198,45 +5198,45 @@
     {
       "source": "examples/tsunami_deposit/README.md",
       "target": "examples/tsunami_deposit/en/README.md",
-      "source_sha256": "5b518a01c684d8071d23290db3f1377dabb337756985866648e970f544858017",
-      "target_sha256": "4d7e58459326a938b345ab172f7ec7789274b4c6f58c4f9ea9bd05ecce44f72e",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "a67cfb64dd5e943231eaf2a5ada4f02a7e1ee0d7bf21a8ba42460fa189aed5b5",
+      "target_sha256": "3bf7f3597dc31576f3d345ebae0fd2de5b518a5548bc1e6bcc6cbd0de2382ddb",
+      "reviewer": "Claude (Claude Code session; sediment moving along the bed stops at seawalls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/tsunami_deposit/figs/budget.svg",
       "target": "examples/tsunami_deposit/en/figs/budget.svg",
-      "source_sha256": "eb869ece26970e7081c1a68d9ac9899a1075ac0e8c03edc834d4fc16ee458435",
-      "target_sha256": "2d9afba88763c73f4ec27d7854c07e8cec3bad81c66fcf627c170375cb811c92",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "f618685d26254870a534770566e230cdbff2381de477816036d6a9922eb27811",
+      "target_sha256": "f4edf27d9cae940938374401e571a45cac7b9172f63aab577c8d7a94d722b85c",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/tsunami_deposit/figs/deposits.svg",
       "target": "examples/tsunami_deposit/en/figs/deposits.svg",
-      "source_sha256": "4ddef896e114405b877ba0aa1568f3131b9e01be686fca587c1b1f0a0799ab9b",
-      "target_sha256": "cfcaae695d306b97b96fd96eafd1ae8dfb28fb0fc8c7739c2895d687190dc213",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "30d94859b1131bc4fc351762c7e2735431e72bd34a8cdeab81bb3a6e9b08d96e",
+      "target_sha256": "8255d1548ef9d5d5a9144ebd4a490c50d55b9faab8bbf977b2254e3ce4205ae0",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/tsunami_deposit/figs/flow.svg",
       "target": "examples/tsunami_deposit/en/figs/flow.svg",
-      "source_sha256": "afc85ddfdb91219e28c2524c674def8492d4cd2048dc8acb96c7bd88cc2aa563",
-      "target_sha256": "ddba539fb31ed92d1e35ec205be1bf1035cd30effb6efc3051793a6eacf94a8e",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "a9a079bd0c6d529bbe7fc5a122f2fe5784397954b89c277dba1a468788029644",
+      "target_sha256": "73b7d18e04e04e111d3f1be0f4971e6bd5bc66c64ca5d6d84824d6cd5013682a",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/tsunami_deposit/figs/settings.svg",
       "target": "examples/tsunami_deposit/en/figs/settings.svg",
-      "source_sha256": "eed6ed7ef2edbaf796ed3d61f06fb6de668618da2aa998238b7cb19be7194a20",
-      "target_sha256": "f9c0e7719885b8ec4beb8a0da763916c468a4dcfc830aa2f45933f2de6fbe1cb",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "8cf5036016cd5404ef793f3d33ea5cb515e9d95e34193b0438316640f9b67dbc",
+      "target_sha256": "21f8c2405e03910eea78e77442aeeff01e71e812d342bcf080688a4fdedcfa9e",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5252,9 +5252,9 @@
     {
       "source": "examples/tsunami_deposit/figs/xt.webp",
       "target": "examples/tsunami_deposit/en/figs/xt.webp",
-      "source_sha256": "8023b40ab303382b0be83876232ad6cc4730f00c955ba4e8552d073483680ed7",
-      "target_sha256": "6d34f453dd4120253bca0f095cad9cbeb0746f3d3a240a90142ae75775f6543b",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "c9c684cd67316d3e5140295d942c01084e5ffd606e8dcb980f79d5d831262326",
+      "target_sha256": "4d27f2b88fe977966931d2607516b348ca9e9be634555690a884520dc3865251",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5828,9 +5828,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "b37cd83acdfdacd6373ee58d664efeb0fb6ff59ee4f2a62ffde8af6dc3e9b929",
-      "target_sha256": "31d1f165e0c8f8e580457eea576119aca88192b7cbd8b8aef7a7328e176fcf43",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "f7fc0b917799cbe4145a4ae146180ae614a189f3a1de54e4563d6b6009e8a04d",
+      "target_sha256": "f1e9de953aacd8fcc05b4b4a5e08faf486ac7f86e0960f904783a49c811573ac",
+      "reviewer": "Claude (Claude Code session; sediment moving along the bed stops at seawalls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -10045,6 +10045,33 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/wallsed/README.md",
+      "target": "test/wallsed/en/README.md",
+      "source_sha256": "62a218d6611ef63ae52c5d18b59251cea4c923c7441580583e2f11adcfa4cc0b",
+      "target_sha256": "684983b363e584ee90543eff69bbf6f6a3ae8d17fb965f5cede3fdc271f697bd",
+      "reviewer": "Claude (Claude Code session; new page: the Japanese and the English text written in the same work and read side by side from beginning to end; numbers and code spans compared by script)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
+    },
+    {
+      "source": "test/wallsed/figs/result.webp",
+      "target": "test/wallsed/en/figs/result.webp",
+      "source_sha256": "d2cacb3aedebe0b7e006c045948ed06f537f8a5c71da939074c1fe040fe96563",
+      "target_sha256": "c75cb6267240052d29e08d6e1656c17a09a97e21efdd00010405b24f64602001",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
+    },
+    {
+      "source": "test/wallsed/figs/setup.webp",
+      "target": "test/wallsed/en/figs/setup.webp",
+      "source_sha256": "c4715238ba5ccabac9f2cada87f21748f0ee61cee659c4abed177e0531ccd8fb",
+      "target_sha256": "9352934ac9df10bf8c92b1a8069a936500b5d212daaab343ee0fcea43b10187a",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "test/wash/README.md",

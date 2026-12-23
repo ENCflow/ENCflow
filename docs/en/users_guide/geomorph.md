@@ -386,7 +386,7 @@ toe cell, and the same volume is deposited on the toe cell (the bed load
 carries it on; sediment is conserved). `berode_kb` is a calibration value
 without default (the erodibility of a cohesive bank, i.e. the retreat
 speed for a given flow at the toe). Banks do not erode at levee edges (walls given by `fn_bank` or
-`bank0` on the channel-mask boundary), so revetted or embanked reaches are expressed by levees
+`bank0` on the channel-mask boundary, and seawalls), so revetted or embanked reaches are expressed by levees
 (the channel mask `fn_rw` alone does not block). `f_repose = 1` is a conservative relaxation that
 collapses slopes steeper than the angle of repose `repose_phi` (default
 30°) from the higher to the lower cell; it handles the collapsed material

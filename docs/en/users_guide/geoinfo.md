@@ -447,12 +447,12 @@ What cannot be done:
   [channel chapter](channel.md#breach-list_channel_breach)).
 - The width and slopes of the seawall are not represented. The wall stands on edges and does not reduce the cell
   area.
-- Bed load does not stop at the wall (it does not pass the edges of river levees). Even when no water flows over the
-  crest, it passes the edge by the same formula as without a wall if the water level is above the ground behind the wall
-  and the flow in the cell in front of it moves the sand. With [`fluv_route = 1`](geomorph.md#bedload-f_fluvial) only the
-  share given by the discharge over the crest passes. Suspended sediment is carried only by the water that flows over the
-  wall. In the section with a levee of the example [tsunami_deposit](../../../examples/tsunami_deposit/en/README.md), the
-  difference from a computation that stops the bed load at the wall is 0.2 % or less of the sand deposited on the lowland.
+- Sediment that moves along the bed (bed load, bank erosion, and the longshore and swash-zone transport by waves) does not
+  pass the wall even where water flows over the crest, as with the levees of channels
+  ([test/wallsed](../../../test/wallsed/en/README.md)). The water that flows over the wall carries only suspended sediment.
+  Sand that piles up in front of the wall into a ramp to the crest and passes over it is not represented. The collapse to
+  the angle of repose (`f_repose`) and hillslope creep (`f_creep`) look neither at the levees of channels nor at seawalls:
+  they move sediment through the wall according to the step of the ground between its two sides.
 - Where the sea is computed too (`fn_seaside`), the discharge over the seawall is, per unit length of the wall, 1.8 to 2.2
   times the value of the formula, that is, too large, with the default `f_opening_dynamic` (1.2 to 1.3 times with a sea
   given by `fn_sw`; [Overflow and free overfall](overflow.md#51-list) §5.1). For the same reason, the passage width of the

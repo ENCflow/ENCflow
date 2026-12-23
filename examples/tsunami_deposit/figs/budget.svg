@@ -66,32 +66,32 @@ z
    <g id="patch_7">
     <path d="M 101.694448 100.605737 
 L 128.529925 100.605737 
-L 128.529925 110.95999 
-L 101.694448 110.95999 
+L 128.529925 110.959334 
+L 101.694448 110.959334 
 z
 " clip-path="url(#p10b0555f49)" style="fill: #e0591a; stroke: #e0591a; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
     <path d="M 250.780431 100.605737 
 L 277.615908 100.605737 
-L 277.615908 109.175677 
-L 250.780431 109.175677 
+L 277.615908 109.17269 
+L 250.780431 109.17269 
 z
 " clip-path="url(#p10b0555f49)" style="fill: #e0591a; stroke: #e0591a; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 399.866415 100.605737 
 L 426.701892 100.605737 
-L 426.701892 94.218135 
-L 399.866415 94.218135 
+L 426.701892 94.220007 
+L 399.866415 94.220007 
 z
 " clip-path="url(#p10b0555f49)" style="fill: #e0591a; stroke: #e0591a; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
     <path d="M 548.952399 100.605737 
 L 575.787876 100.605737 
-L 575.787876 88.07047 
-L 548.952399 88.07047 
+L 575.787876 88.072 
+L 548.952399 88.072 
 z
 " clip-path="url(#p10b0555f49)" style="fill: #e0591a; stroke: #e0591a; stroke-linejoin: miter"/>
    </g>
@@ -130,32 +130,32 @@ z
    <g id="patch_15">
     <path d="M 161.328841 100.605737 
 L 188.164318 100.605737 
-L 188.164318 110.960038 
-L 161.328841 110.960038 
+L 188.164318 110.959378 
+L 161.328841 110.959378 
 z
 " clip-path="url(#p10b0555f49)" style="fill: url(#h17a9ef4789); stroke: #e0591a; stroke-linejoin: miter"/>
    </g>
    <g id="patch_16">
     <path d="M 310.414825 100.605737 
 L 337.250302 100.605737 
-L 337.250302 102.431494 
-L 310.414825 102.431494 
+L 337.250302 102.429493 
+L 310.414825 102.429493 
 z
 " clip-path="url(#p10b0555f49)" style="fill: url(#h17a9ef4789); stroke: #e0591a; stroke-linejoin: miter"/>
    </g>
    <g id="patch_17">
     <path d="M 459.500808 100.605737 
 L 486.336285 100.605737 
-L 486.336285 95.633554 
-L 459.500808 95.633554 
+L 486.336285 95.635021 
+L 459.500808 95.635021 
 z
 " clip-path="url(#p10b0555f49)" style="fill: url(#h17a9ef4789); stroke: #e0591a; stroke-linejoin: miter"/>
    </g>
    <g id="patch_18">
     <path d="M 608.586792 100.605737 
 L 635.422269 100.605737 
-L 635.422269 93.399194 
-L 608.586792 93.399194 
+L 635.422269 93.40012 
+L 608.586792 93.40012 
 z
 " clip-path="url(#p10b0555f49)" style="fill: url(#h17a9ef4789); stroke: #e0591a; stroke-linejoin: miter"/>
    </g>
@@ -352,16 +352,16 @@ L 663.59952 214.79952
     <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="532.55294" y="26.153882" transform="rotate(-0 532.55294 26.153882)">121</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="115.112186" y="120.030665" transform="rotate(-0 115.112186 120.030665)">-18</text>
+    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="115.112186" y="120.030009" transform="rotate(-0 115.112186 120.030009)">-18</text>
    </g>
    <g id="text_18">
-    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="264.19817" y="118.246352" transform="rotate(-0 264.19817 118.246352)">-15</text>
+    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="264.19817" y="118.243365" transform="rotate(-0 264.19817 118.243365)">-15</text>
    </g>
    <g id="text_19">
-    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="413.284153" y="90.46582" transform="rotate(-0 413.284153 90.46582)">11</text>
+    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="413.284153" y="90.467692" transform="rotate(-0 413.284153 90.467692)">11</text>
    </g>
    <g id="text_20">
-    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="562.370137" y="84.318155" transform="rotate(-0 562.370137 84.318155)">22</text>
+    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="562.370137" y="84.319685" transform="rotate(-0 562.370137 84.319685)">22</text>
    </g>
    <g id="text_21">
     <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="144.929383" y="110.089526" transform="rotate(-0 144.929383 110.089526)">-1</text>
@@ -376,16 +376,16 @@ L 663.59952 214.79952
     <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="592.187334" y="63.802692" transform="rotate(-0 592.187334 63.802692)">57</text>
    </g>
    <g id="text_25">
-    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="174.74658" y="120.030712" transform="rotate(-0 174.74658 120.030712)">-18</text>
+    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="174.74658" y="120.030053" transform="rotate(-0 174.74658 120.030053)">-18</text>
    </g>
    <g id="text_26">
-    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="323.832563" y="111.502169" transform="rotate(-0 323.832563 111.502169)">-3</text>
+    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="323.832563" y="111.500168" transform="rotate(-0 323.832563 111.500168)">-3</text>
    </g>
    <g id="text_27">
-    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="472.918547" y="91.881239" transform="rotate(-0 472.918547 91.881239)">9</text>
+    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="472.918547" y="91.882706" transform="rotate(-0 472.918547 91.882706)">9</text>
    </g>
    <g id="text_28">
-    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="622.004531" y="89.646879" transform="rotate(-0 622.004531 89.646879)">12</text>
+    <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="622.004531" y="89.647805" transform="rotate(-0 622.004531 89.647805)">12</text>
    </g>
    <g id="legend_1">
     <g id="patch_21">
