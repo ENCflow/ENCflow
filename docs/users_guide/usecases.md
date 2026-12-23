@@ -323,7 +323,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [汚濁負荷の流出・ファーストフラッシュ](#uc-first-flush) | [水質](wq.md) | [street_washoff](../../examples/street_washoff/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md) |
+| [汚濁負荷の流出・ファーストフラッシュ](#uc-first-flush) | [水質](wq.md) | [street_washoff](../../examples/street_washoff/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[test/wqwash](../../test/wqwash/README.md) |
 | [水質事故などで川に入った物質の到達時刻と濃度](#uc-spill) | [水質](wq.md)+[境界条件](boundary.md) | [canal_tracer](../../examples/canal_tracer/README.md)<br>[test/tracer](../../test/tracer/README.md) |
 | [水田からの物質の流出](#uc-paddy) | [水田貯留](paddy.md)+[水質](wq.md) | [paddy_dam](../../examples/paddy_dam/README.md) |
 | [大腸菌・栄養塩・農薬などの流出](#uc-decay) | [水質](wq.md) | [test/sewer_wq](../../test/sewer_wq/README.md) |
@@ -341,7 +341,7 @@
 
 <a id="uc-first-flush"></a>**汚濁負荷の流出・ファーストフラッシュ**
 - 堆積・洗い流し(buildup-washoff)と移流。洗い出しの係数は、路面の土砂の粒径で 3 倍以上変わる。
-- 初めの濃い流出まで見るときは、負荷を速く洗われる分と遅く洗われる分に分けた 2 回の計算を足す(例題 street_washoff)。
+- 初めの濃い流出まで見るときは、`wq_pool_frac` で負荷を速く洗われる成分と遅く洗われる成分に分ける(例題 street_washoff)。
 - 弱い雨で細砂が動きにくいことと、雨がやんだ後の濁りの急な低下は、洗い出しの式では表せない。
 
 <a id="uc-spill"></a>**水質事故などで川に入った物質の到達時刻と濃度(取水口への影響)**

@@ -1,0 +1,33 @@
+!======================================================================
+! wqwash / buildlin: 雨のない日の蓄積(上限なし。1 成分)
+!   param_build.txt と同じ面と初めの蓄積量に、一様な速さ 5 kg/ha/day で 20 日間たまり続ける。
+!   上限を与えないと、蓄積量は B = B0 + r t でまっすぐ増える。
+!======================================================================
+&list_sysparam
+  dt = 600.0
+  tt_c = "20d"
+  dt_disp_c = "10d"
+  dt_file_c = "2d"
+  dt_recrd_c = "1d"
+  fn_geoinfo = '-'
+  fn_wq = '-'
+  dir_data = 'data_wqwash'
+  dir_result = 'result_buildlin'
+  f_output_mode = 2
+  f_disp_debug = 1
+/
+
+&list_geoinfo
+  nx = 12
+  ny = 8
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  rn0 = 0.015
+/
+
+&list_wq
+  wq_bd_rate = 5.0          ! 蓄積の速さ (kg/ha/day)
+  fn_wq_bd0 = 'b0_build.txt'
+/

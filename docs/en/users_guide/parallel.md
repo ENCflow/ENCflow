@@ -136,6 +136,10 @@ test cases in single precision:
 - Dams: at the floor level the release differs from the inflow by the order of 10⁻⁴ m³/s, in the mode that
   follows a water-level series the release is off by the order of 10⁻² m³/s, and the total water decreased
   by 0.013 % in 5.5 hours ([test/damops](../../../test/damops/en/README.md)).
+- Water quality: the smaller the time step, the larger the error of the mass that builds up in the surface pool.
+  After 6 hours at 5 kg/ha/day, the difference from the exact solution was 0.2 % with a time step of 10 s, 0.7 %
+  with 1 s and 16 % with 0.1 s (the setup `buildlin` of [test/wqwash](../../../test/wqwash/en/README.md) with other
+  time steps).
 - Ledgers (structure discharges, water-quality masses) close only to the order of 10⁻⁶ to 10⁻⁴ (relative).
 
 Run calculations that use groundwater, dams or lakes, and calculations that look at balances over long

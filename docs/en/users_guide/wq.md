@@ -411,6 +411,7 @@ used together, they enter the same pool.
 | wq_bd0 / fn_wq_bd0 | — / "" | Initial pool (kg/ha) (uniform value / distribution; mutually exclusive) |
 | wq_wash_kr | — | Raindrop washoff coefficient (1/m; corresponds to 1000 x the exponential washoff coefficient c1 [1/mm] customary in urban drainage models) |
 | wq_wash_kf / wq_wash_tauc | — / — | Shear washoff coefficient (1/s) and critical shear stress (N/m^2) (required with kf) |
+| wq_pool_frac | — (not split) | Fractions that split the pool into components washed off at different rates (up to 4; they add up to 1, e.g. `0.12, 0.88`). `wq_wash_kr` and `wq_wash_kf` then take one value for each component ([explained below](#splitting-the-pool-into-components-washed-off-at-different-rates-wq_pool_frac)) |
 
 Washoff (`wq_wash_*`) needs a source for the pool (a buildup rate, an
 initial pool or `f_wq_settle = 1`; stops at initialization otherwise).
@@ -421,13 +422,46 @@ surfaces where runoff nearly equals rainfall).
 
 As a guide, `wq_wash_kr` is 90 /m for road sediment of mixed grain sizes and 200 /m for fine sediment (values set from a
 full-scale street experiment; [supplement](wq_models.md#5-surface-buildup-and-washoff) §5). The customary value of SWMM,
-181 /m (4.6 /in), is rather large for mixed sediment. To reproduce the high concentration at the start as well, split the
-load into a part washed off quickly and a part washed off slowly, and add the 2 runs
-([example street_washoff](../../../examples/street_washoff/en/README.md)).
+181 /m (4.6 /in), is rather large for mixed sediment.
+
+Washoff acts only in cells deeper than the moving-front depth limit `dd` (1 mm by default). When computing a thin flow
+around 1 mm deep, as on pavement, reduce `dd` and the lower limit of the depth in the friction term `dv` to about 0.1 mm
+(with the defaults, washoff stops in the cells at the upstream end during weak rain;
+[test/wqwash](../../../test/wqwash/en/README.md)).
+
+### Splitting the pool into components washed off at different rates (wq_pool_frac)
+
+The sediment leaving a road is concentrated at the start of the rain and then stays thin for a long time. One coefficient
+does not match both this high concentration at the start and the total washed off. With the fractions in `wq_pool_frac` and
+the same number of coefficients in `wq_wash_kr` (and `wq_wash_kf`), the pool is split into components washed off at
+different rates.
+
+```
+&list_wq
+  wq_bd0 = 50.0                  ! initial pool 50 kg/ha
+  wq_pool_frac = 0.12, 0.88      ! 12 % is washed off quickly and 88 % slowly
+  wq_wash_kr = 500, 60           ! raindrop washoff coefficient (1/m), one for each component
+/
+```
+
+- There can be up to 4 components. The fractions must add up to 1, and the coefficients need one value for each component
+  (0 for a component that the term does not wash off). `wq_wash_tauc` is common to all components. The run stops at
+  initialization when the number or the sum does not match (with 5 or more values, it stops while reading the settings
+  file, with `list_wq: cannot read namelist`).
+- The initial pool, the buildup rate and the buildup limit are split by the fractions. The total buildup is the same as
+  without the split.
+- Only the pool on the surface is split. The concentration in the water is a single one that does not tell the components
+  apart. Matter that settles back (`f_wq_settle = 1`) enters the components by the fractions. The split cannot be combined
+  with the precipitate (`wq_csat`; stops at initialization).
+- Set the fractions and the coefficients to match observations. The values above match sediment of mixed grain sizes to a
+  full-scale street experiment ([example street_washoff](../../../examples/street_washoff/en/README.md)). To search for the
+  fractions, run each component once as a single component, then multiply by the fractions and add; no further run is needed
+  (the washoff formula is proportional to the mass, so the result is almost the same as that of one run).
 
 **Outputs for this section**: the [field](#fields) `B0001...` (the load still lying on the
-surface) and `in_bldup_g` (cumulative buildup), `wash_g` (cumulative washoff) and `mass_pool_g`
-(current pool mass) of the [ledger](#ledger). A first flush is seen by overlaying the load `L` of a
+surface) and `in_bldup_g` (cumulative buildup), `wash_g` (cumulative washoff), `mass_pool_g`
+(current pool mass) and `mass_pool1_g` and so on (current mass of each component) of the
+[ledger](#ledger). A first flush is seen by overlaying the load `L` of a
 [transect](#probes-and-transects) with the discharge time series.
 
 ## Concentration by evaporation, precipitation and dissolution (wq_csat, wq_kdis)
@@ -914,7 +948,7 @@ Rasters in `result/`, written every `dt_file`.
 | File | How | Contents |
 |---|---|---|
 | C0001... | automatic | volume-averaged concentration (mg/L = g/m³); meaningful in wet cells only, 0 in dry cells |
-| B0001... | automatic (when there is a surface buildup pool: a buildup rate, an initial pool, f_wq_settle = 1 or wq_csat is specified) | surface buildup pool (kg/ha; geometric area basis). Includes the precipitate when wq_csat is specified |
+| B0001... | automatic (when there is a surface buildup pool: a buildup rate, an initial pool, f_wq_settle = 1 or wq_csat is specified) | surface buildup pool (kg/ha; geometric area basis). Includes the precipitate when wq_csat is specified; the total of the components when wq_pool_frac splits it |
 | Cg0001... | rides on f_out_hg (with infiltration entrainment f_wq_infil=1) | subsurface mass pool (g/m²; geometric area basis = mass in the cell is Cg × A); groundwater concentration = Cg / Hg (mg/L; Hg is a column-equivalent water depth, so do not divide by θ; in cells with building porosity gv < 1 an approximation of order gv applies; with a retardation factor R > 1 it includes the sorbed part, and the concentration moving with the water is Cg/(R·Hg)) |
 
 - Concentration `C = cq / v_h` [mg/L = g/m³] is a wet-cell quantity. cq is
@@ -930,7 +964,7 @@ Rasters in `result/`, written every `dt_file`.
 
 `result/wq.csv` has the time `time_s` [s] and the mass columns [g] of the table below, written every
 `dt_recrd`. `mass_*_g` are current stores at the record time; the others are cumulative. The
-columns are in the order of the table (the last 3 rows are columns added only in runs that specify
+columns are in the order of the table (the last 4 rows are columns added only in runs that specify
 them; the columns of runs without them do not change). The screen and Log.txt have no
 water-quality column (the storage column S of the water budget is unchanged).
 
@@ -949,6 +983,7 @@ water-quality column (the storage column S of the water budget is unchanged).
 | mass_paddy_g, out_paddy_perc_g | only in runs with paddy-field storage (`fn_paddy`): current mass of the pools of the paddy tanks (representation A), cumulative mass that left the system with the decrease in depth |
 | precip_g, dissol_g | only in runs that specify the solubility (`wq_csat`): cumulative precipitation into the surface buildup pool, cumulative dissolution of the precipitate (the part dissolved into the water column and the part that infiltrating water dissolved and carried underground; the latter is also counted in `to_gw_g`) |
 | in_sea_g | only in runs that specify the concentration of water entering from the sea (`wq_sea_conc`): cumulative inflow from sea cells onto land |
+| mass_pool1_g, mass_pool2_g, ... | only in runs that split the surface pool into components (`wq_pool_frac`): current mass of each component (they add up to `mass_pool_g`) |
 
 - The exchange with the outside of the system is recorded cumulatively in
   the five columns `out_sea_g` to `in_stage_g`: outflow to the sea cells of the sea mask
@@ -974,8 +1009,9 @@ water-quality column (the storage column S of the water budget is unchanged).
 - The conditional columns follow `out_intake_g` in this order: `mass_paddy_g` and
   `out_paddy_perc_g` of [paddy-field storage](paddy.md) (`fn_paddy`;
   [combination with paddy-field storage](#combination-with-paddy-field-storage)), `precip_g` and
-  `dissol_g` of the solubility `wq_csat`, and `in_sea_g` of the concentration of water entering
-  from the sea `wq_sea_conc`.
+  `dissol_g` of the solubility `wq_csat`, `in_sea_g` of the concentration of water entering
+  from the sea `wq_sea_conc`, and `mass_pool1_g` and so on of the surface pool split into components
+  `wq_pool_frac`.
 - Sea cells hold no mass (a sea area with an initial concentration
   is zeroed and no load is put into sea cells; sea cells are excluded
   from decay and from the ledger). Water
@@ -1002,7 +1038,9 @@ water-quality column (the storage column S of the water budget is unchanged).
   save/restore is automatic (fn_wq must have been enabled at save time; the
   run stops if the number of dams differs from the saved one). The pools of
   the paddy tanks are saved in the private file of paddy-field storage,
-  `paddy.dat`.
+  `paddy.dat`. A run whose surface pool is split into components
+  (`wq_pool_frac`) can be restarted only with the same number of components
+  as when it was saved (the run stops otherwise).
 - A restart rebuilds `wq.csv`, and the cumulative columns count again from 0
   at the restart time (`mass_*_g` continue). Writing to the same result
   folder does not keep the rows from before the restart, so copy the file
@@ -1017,8 +1055,9 @@ water-quality column (the storage column S of the water budget is unchanged).
 There is no separate residual column; check the closure by adding and subtracting the following.
 
 - **Mass of the whole system**: the sum of the five `mass_*_g` columns (in runs with paddy-field
-  storage, add `mass_paddy_g`). Its value at the start of the run (at the restart time after a
-  restart) is the initial mass.
+  storage, add `mass_paddy_g`; do not add `mass_pool1_g` and so on, which are the breakdown of
+  `mass_pool_g`). Its value at the start of the run (at the restart time after a restart) is the
+  initial mass.
 - **Cumulative inputs**: `in_point_g` to `in_gwc_g`, `in_bldup_g`, `in_edge_g`, `in_stage_g` (in
   runs that specify the concentration of water entering from the sea, add `in_sea_g`).
 - **Cumulative removals from the system**: `decay_g`, `settle_g` with `f_wq_settle=0`,
@@ -1045,6 +1084,7 @@ Points to note:
 - [test/wqbound](../../../test/wqbound/en/README.md): check that the ledger counts all the substance exchanged with the outside through sea cells, open edges and water-level cells (closure), that backflow from a water-level cell brings in water at the boundary concentration, and that the distributed source does not enter sea cells.
 - [test/tracer](../../../test/tracer/en/README.md): measurement of the numerical diffusion of the scalar transport (first-order upwind and MUSCL): the spreading of a clean-water front and the lateral variance of a steady plume, compared with the values of the modified equation.
 - [test/wqsalt](../../../test/wqsalt/en/README.md): checks of horizontal mixing (the variance grows as 2·D·t), precipitation by evaporation and dissolution of the precipitate (instantaneous and with a rate), dissolution by infiltrating water and the cap on the subsurface concentration, the concentration of water entering from the sea, and the map of the initial concentration.
+- [test/wqwash](../../../test/wqwash/en/README.md): compares the buildup of the surface pool and its washoff by rain and flow with the exact solutions, and checks that one run with the pool split into components equals the sum of one run per component.
 - [test/kdpart](../../../test/kdpart/en/README.md): Kd two-phase partitioning in a suspended-sediment dam break with a point source.
 - [test/gwseep](../../../test/gwseep/en/README.md): budget check of transport through infiltration and lateral groundwater flow.
 - [test/damwq](../../../test/damwq/en/README.md): check that completely mixed dam release and pond entrainment close the ledger and keep a uniform concentration uniform.
@@ -1071,7 +1111,9 @@ Details for each function are in the "what it cannot do" lists of the sections
 are the following.
 
 - **One run handles one substance**: reactions between substances (BOD and dissolved oxygen, nitrification and so on) and
-  changes of chemical species are not represented. For several substances, run one computation per substance.
+  changes of chemical species are not represented. For several substances, run one computation per substance. What can be
+  split into components is only the surface pool of one substance
+  ([components washed off at different rates](#splitting-the-pool-into-components-washed-off-at-different-rates-wq_pool_frac)).
 - **Uniform over the depth, and the concentration does not act on the flow**: the water is taken as fully mixed over the
   depth, and stratification, the sinking of dense water and density currents are not represented (sea water and fresh
   water separated by density are handled by the [fresh-salt two-layer model](salt.md)).
@@ -1094,8 +1136,9 @@ are the following.
   edge or from an internal source has concentration 0 (a concentration can be given with `wq_sea_conc` for the sea,
   `wq_in_conc` for segment inflow and `wq_stage_conc` for prescribed water level cells).
 - **What has been verified**: the tests check the closure of the ledger (damwq, wqbound, wqstruct, gwseep, sewer_wq,
-  paddy), the exact solution of first-order decay (paddy), Kd two-phase partitioning (kdpart), the growth of the variance
-  by mixing as 2·D·t and precipitation and dissolution (wqsalt), and the theoretical value of numerical diffusion (tracer).
+  paddy), the exact solution of first-order decay (paddy), the exact solutions of the buildup and washoff of the surface
+  pool (wqwash), Kd two-phase partitioning (kdpart), the growth of the variance by mixing as 2·D·t and precipitation and
+  dissolution (wqsalt), and the theoretical value of numerical diffusion (tracer).
   Two comparisons with measurements have been made: the washoff of street sediment
   ([example street_washoff](../../../examples/street_washoff/en/README.md)) and a tracer released in a straight canal
   ([example canal_tracer](../../../examples/canal_tracer/en/README.md)). The water quality of catchments and lakes, and of

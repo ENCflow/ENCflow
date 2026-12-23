@@ -79,6 +79,13 @@
   !wq_wash_kf = 1.0e-3              ! shear washoff coefficient (1/s)
   !wq_wash_tauc = 0.05              ! critical shear stress (N/m2. Required
                                     !   for kf)
+  !wq_pool_frac = 0.12, 0.88        ! fractions that split the pool into
+                                    !   components washed off at different
+                                    !   rates (up to 4; they add up to 1).
+                                    !   wq_wash_kr and kf then take one value
+                                    !   for each component (e.g. wq_wash_kr =
+                                    !   500, 60: 0.12 is washed off quickly
+                                    !   and 0.88 slowly)
   !f_wq_settle = 0                  ! destination of settling (0: lost to the
                                     !   bed (default), 1: to the accumulation
                                     !   pool = a resuspension cycle)

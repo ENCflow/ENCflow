@@ -2,7 +2,7 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 908 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 909 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
@@ -899,6 +899,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | wq_kd | &list_wq | [水質](wq.md) |
 | wq_kdis | &list_wq | [水質](wq.md) |
 | wq_map_factor | &list_wq | [水質](wq.md) |
+| wq_pool_frac | &list_wq | [水質](wq.md) |
 | wq_pt_cell | &list_wq | [水質](wq.md) |
 | wq_pt_load | &list_wq | [水質](wq.md) |
 | wq_pt_series | &list_wq | [水質](wq.md) |
