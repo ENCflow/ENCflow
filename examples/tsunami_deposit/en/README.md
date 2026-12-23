@@ -19,21 +19,22 @@ Comparing the method with the measurements of a flume experiment is the task of
 - **On the coast without protection, sand is deposited up to 3 km inland.** The tsunami inundates 4.3 km, and leaves
   121 m³/m of sand in total on the plain (farther than 480 m from the shoreline). The mean thickness 0.5 to 2 km from the
   shoreline is about 6 cm. The sand comes from the beach and the beach ridge, not from the seabed.
-- **The coastal levee reduces the sand on the plain to 18 % and the coastal forest to 47 %.** Although the tsunami overtops
-  the levee (crest 6.2 m) by about 2.5 m, the levee reduces the water entering the plain to a little over 20 %. The forest
-  (300 m wide) shortens the inundation by only 9 % but halves the sand. With both, the sand is 10 %. The value for the
-  forest holds where the sand of the forest floor hardly moves. In a trial computation in which the turbulence around the
-  trunks erodes a floor of bare sand, it returned to 75 to 110 % (see the section on the
-  [limits](#what-this-model-cannot-represent-and-the-limits-of-accuracy)).
-- **The order of the effects does not depend on the sand settings, but the amounts vary by a factor of 3.5 and the ratios
-  by a factor of 1.6 to 2.2.** Over three settings the sand on the unprotected coast ranges from 82 to 290 m³/m, and the
-  ratio from 14 to 21 % for the levee, 38 to 64 % for the forest and 7 to 16 % for both.
+- **The coastal levee reduces the sand on the plain to 18 %.** Although the tsunami overtops the levee (crest 6.2 m) by about
+  2.5 m, the levee reduces the water entering the plain to a little over 20 %.
+- **The coastal forest reduces the sand only if its floor is not eroded.** The forest (300 m wide) shortens the inundation by
+  only 9 %, but it reduces the sand on the plain to 47 to 50 % if undergrowth and roots protect its floor. On a floor of bare
+  sand the turbulence around the trunks erodes sand that is carried to the plain, and the sand on the plain is 75 to 110 %,
+  hardly less than without the forest. A forest behind the levee also raises the 18 % of the levee alone to 28 % if its floor
+  is bare sand.
+- **The settings of the sand computation also spread the amounts by a factor of 3.5 and the ratios by a factor of 1.6 to 2.2.**
+  Over three settings the sand on the unprotected coast ranges from 82 to 290 m³/m, and the ratio from 14 to 21 % for the
+  levee, 38 to 64 % for the forest (with a floor that is not eroded) and 7 to 16 % for both.
 - **The offshore mud is thin and does not reach the inundation limit.** The mud from the seabed is about 0.2 mm thick on
   the plain. The mud layer at Odaka (0.2 to 13.5 cm) is of another order. Most of the mud in the field is thought to be soil
   eroded from the land by the tsunami, which this computation does not include.
 
 The levee does not break and the trees do not fall in this computation, so both effects are overestimated for a tsunami
-that breaks them.
+that breaks them. [tsunami_treeloss](../../tsunami_treeloss/en/README.md) computes trees that fall and are carried away.
 
 **Contents**
 
@@ -74,7 +75,10 @@ from the shoreline, positive landward. Elevations are relative to the still wate
   `fn_seawall`). The flow over the crest follows the weir formula.
 - **Coastal forest**: x = 150 to 450 m has a drag of the trees per unit volume of $`C_D a`$ = 0.025 1/m (`fn_vegdrag1`). The
   assumption corresponds to trunks 0.2 m in diameter, 0.1 trees per m² and a drag coefficient of 1.25. The trees are taken
-  to be higher than the tsunami, so the flow never passes over the crowns.
+  to be higher than the tsunami, so the flow never passes over the crowns. The base computation assumes a forest whose floor
+  is protected by undergrowth and roots, so that the sand hardly moves, and leaves out the sand moved by the turbulence around
+  the trunks. Runs with it are compared in
+  [Spread by the settings and sensitivity](#spread-by-the-settings-and-sensitivity).
 
 ## Settings of the computation
 
@@ -124,7 +128,7 @@ The cases combine four conditions of the coast and three sand settings.
 cd examples/tsunami_deposit
 make                # links to the executables, inputs and settings
 make -j4 run        # 4 conditions of the coast x 3 sand settings (12 cases)
-make -j4 sens       # sensitivity (13 cases)
+make -j4 sens       # sensitivity (19 cases)
 make figs           # figures (Japanese and English) and tables
 ```
 
@@ -253,7 +257,29 @@ agreement or disagreement cannot be used to choose the settings of the computati
   within one setting rather than the amounts. The ratios have a spread too (38 to 64 % for the forest), so read them from
   runs with several sand settings side by side.
 
-The table lists runs that each change one item of the base setting (`make sens`). The ratio is relative to the sand on the
+**The floor of the coastal forest**: with the shear that the turbulence around the trunks adds to the sand
+([turbulence in the wakes of stems](../../../docs/en/users_guide/sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb),
+`fn_vegturb`, coefficient $`c_t`$ = 0.0042), the result depends strongly on how well the floor is protected (hollow symbols in the
+figure). The ratio is relative to the run without protection with the same sand setting.
+
+| Forest floor | Case | Sand on the plain (m³/m) | Ratio | Deepest erosion in the forest, without the cells at its ends (m) |
+|---|---|---:|---:|---:|
+| without the turbulence (base) | `forest` | 57 | 47 % | 0.03 |
+| with the turbulence, floor not eroded | `forest_turb_floor` | 60 | 50 % | 0 |
+| with the turbulence, floor of bare sand | `forest_turb` | 134 | 110 % | 0.41 |
+| same, coefficient of the turbulence one third | `forest_turb3` | 91 | 75 % | 0.18 |
+| same, sand setting `_beta` | `forest_beta_turb` | 83 | 101 % | 0.36 |
+| same, sand setting `_def` | `forest_def_turb` | 217 | 75 % | 0.97 |
+| levee + forest, floor of bare sand | `both_turb` | 34 | 28 % | 0.21 |
+
+- **A forest floor of bare sand becomes a new source of the sand on the plain.** 67 m³/m of sand leaves the forest, and a mean
+  of 12 cm settles just landward of it (0.5 to 1 km; 5.5 cm without protection). Farther than 2 km inland the deposit is half
+  of that without protection, because the flow is weaker.
+- **The same happens in a forest behind the levee.** The 18 % of the levee alone rises to 28 % if the floor is bare sand.
+- **A real coastal forest lies between the two.** This example has no method to compute how well undergrowth, litter and roots
+  protect the sand, so compute both the protected floor and the bare sand and read the results as a range.
+
+The next table lists runs that each change one of the other items (`make sens`). The ratio is relative to the sand on the
 plain without protection (121 m³/m).
 
 | Changed item | Cases | Sand on the plain (m³/m) | Ratio |
@@ -284,12 +310,16 @@ plain without protection (121 m³/m).
   channels. For coasts with bays or river mouths use a two-dimensional grid (the same settings with a larger `ny` and
   two-dimensional maps).
 - If the **waveform of the tsunami** is known, give the offshore level as a time series at cells with a prescribed level
-  (`&list_bound_stage`) or at a radiating side with an incident wave (a time series in `bc_eta_w`) instead of the hump of
-  water ([boundary conditions](../../../docs/en/users_guide/boundary.md)).
+  (`&list_bound_stage`) instead of the hump of water. These cells also reflect the waves that return from the coast, so place
+  them so far away that the run ends before the reflected waves reach the coast, or use the boundary of a
+  [nested grid](../../../docs/en/users_guide/nest.md) (`nest_bc = 3`), which lets the returning waves pass
+  ([limits of the boundary conditions](../../../docs/en/users_guide/boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 - To consider the **failure of the levee**, compare with the run without it and treat the difference as the range of the
   result.
 - The **value for the forest** follows from the product of the trunk diameter, the number of trees and the drag coefficient
-  ([geographic information](../../../docs/en/users_guide/geoinfo.md#drag-of-trees-and-forests)).
+  ([geographic information](../../../docs/en/users_guide/geoinfo.md#drag-of-trees-and-forests)). If the forest floor is bare
+  sand, give `fn_vegturb` as well, as in `forest_turb`. To see whether the trees fall, use the
+  [loss of trees by scour and overturning](../../../docs/en/users_guide/vegloss.md) (`fn_vegloss`).
 
 ## What this model cannot represent and the limits of accuracy
 
@@ -300,32 +330,24 @@ plain without protection (121 m³/m).
   ramp to the crest and passes over it is not represented. In this example the sand deposited on the beach in front of the
   levee is 9 cm thick on average (19 cm with `_def`) and does not reach the crest, which is 3.7 m above the ground. Even in a
   computation that lets the bedload pass the face of the levee, the sand on the plain differs by 0.2 % or less.
-- **The ratio for the forest holds where the sand of the forest floor hardly moves.** The turbulence in the wakes of the
-  trunks makes the sand of the floor move more easily, but this computation does not include it. By a formula based on flume
-  experiments (Tanino and Nepf 2008, as given in Eq. (25) of Tseng and Tinoco 2021), the shear on the sand in this forest
-  with the base setting becomes 4 to 6 times as large at depths of 1 to 5 m. In a trial version with this effect (not
-  included in ENCflow; developer.md §204.6, in Japanese), the forest floor was eroded by 0.2 to 0.5 m, its sand was carried
-  to the plain, and the sand on the plain returned to 110 % of that without protection (75 % with one third of the
-  coefficient of the formula). In a trial with a floor protected from erosion by undergrowth, litter and roots, the ratio
-  was 48 %, nearly the same as the result above. Do not apply the ratio of 47 % to a coast whose forest floor is bare sand.
-- **The sand left inside the forest is 1 to 3 cm thick on average.** On a transect of the Sendai Plain in 2011 the deposit
-  was thickest in the coastal forest, with about 30 cm of sand (Richmond et al. 2012). The terrain and the tsunami differ, so
-  the two cannot be compared directly, but the computed value is one order smaller.
+- **The ratio for the forest depends on whether its floor is eroded.** The formula for the turbulence in the wakes of the trunks
+  was made from flume experiments with arrays of cylinders (Tanino and Nepf 2008; converted into a shear by Tseng and Tinoco
+  2021). In this forest it makes the shear on the sand, with the base setting, 4 to 6 times as large at depths of 1 to 5 m. It
+  has not been tested on a floor with undergrowth, litter and roots, and the computation does not tell how well the sand is
+  protected. Do not apply the ratio of 47 % to a coast whose forest floor is bare sand.
+- **None of the runs leaves a thick layer of sand inside the forest.** On a transect of the Sendai Plain in 2011 the deposit
+  was thickest in the coastal forest, with about 30 cm of sand (Richmond et al. 2012). In this example the mean inside the forest
+  is a deposit of 1 to 3 cm in the base computation and, in the opposite direction, an erosion of 24 cm for the bare sand with
+  the turbulence of the trunks. The terrain and the tsunami differ, so the two cannot be compared directly, but neither the
+  tendency nor the order of magnitude agrees.
 - **The trees do not fall, and they are not washed away when the forest floor is scoured.** The binding of sand by roots is
-  not included either. The results give the following estimate of the conditions for losing the trees.
-  - The moment of the flow that overturns a trunk ($`\frac{1}{4}\rho C_D d\,U^2 h^2`$, with d the trunk diameter) is 14 kN·m at
-    the seaward end and 8 kN·m at the landward end of the forest without the levee, and 3 kN·m or less behind the levee. A
-    tree with a diameter of 20 cm is uprooted at 31 kN·m on average and 10 kN·m as the lower bound of pull-down tests (River
-    Environment Research Institute 2012). An average tree remains, and trees with shallow roots would fall in about the
-    seaward half of the forest. The flow farther inland speeds up when the seaward trees fall, so the trees fall over a wider
-    range than this estimate. In a trial version in which fallen trees lose their drag (not included in ENCflow;
-    developer.md §204.6, in Japanese), nearly the whole forest fell within about one minute with the lower-bound strength,
-    and the sand on the plain returned to 88 % of that without protection. With the turbulence of the trunks as well, the
-    scour weakens the roots, and 97 % of the trees fell even with 1.4 times the lower-bound strength (14 kN·m).
-  - The forest floor is eroded by 6 cm at most with the base setting, and by 0.5 m at the seaward end of the forest in the
-    trial with the turbulence of the trunks. With `_def`, the seaward 50 m of the forest is scoured by more than 0.5 m (up to
-    1.3 m), a depth at which the roots are washed out. The [driftwood](../../../docs/en/users_guide/driftwood.md) function can
-    carry away the trees of deeply scoured cells as driftwood, but the drag of the forest remains after they are gone.
+  not included either. The largest moment at the foot of one tree ($`\frac{1}{4}\rho C_D d\,U^2 h^2`$, with d the trunk diameter)
+  is 13 kN·m at the seaward end and 9 kN·m at the landward end of the forest without the levee, and 2 kN·m behind the levee. A
+  tree with a diameter of 20 cm is uprooted at 31 kN·m on average and 10 kN·m as the lower bound of pull-down tests (River
+  Environment Research Institute 2012). An average tree remains, and trees with shallow roots would fall in the seaward half of
+  the forest. Scour of the floor also weakens the support of the roots; with `_def` the seaward end of the forest is scoured by
+  about 1 m. [tsunami_treeloss](../../tsunami_treeloss/en/README.md) computes trees that fall and are carried away, and how this
+  changes the flow.
 - **The amount of sand changes several-fold with the settings.** When you use absolute values, give the spread of runs with
   different sand settings as well.
 - **A single grain size**: fining toward the land and graded bedding do not appear.
@@ -387,4 +409,5 @@ the inundation limit (2,818 m) are the values of the paper (CC BY 4.0).
 - [Geographic information](../../../docs/en/users_guide/geoinfo.md) (coastal levees, drag of trees and forests)
 - [tsunami_dune](../../tsunami_dune/en/README.md) (comparison with a large-flume experiment of a coast with a dune)
 - [tsunami_harbor](../../tsunami_harbor/en/README.md) (flume experiment of a tsunami in a harbor and the bed changes)
+- [tsunami_treeloss](../../tsunami_treeloss/en/README.md) (a tsunami overturns the trees of a coastal forest and washes them away)
 - [tsunami_mangrove](../../tsunami_mangrove/en/README.md) (a coastal forest weakening a tsunami)

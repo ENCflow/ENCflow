@@ -79,8 +79,8 @@ grain-size distribution (inland fining) is not represented. hs is a
 passive scalar under the dilute assumption; high-concentration mud
 flows (density currents) are out of scope.
 
-There are three **examples**: two are compared with the measurements of flume experiments and one is a section at field
-scale.
+There are four **examples**: two are compared with the measurements of flume experiments and two are idealized computations
+at field scale.
 
 [tsunami_dune](../../../examples/tsunami_dune/en/README.md) computes, without calibration, a large-flume experiment in
 which a sandy seabed and a dune are eroded and the sand is deposited on land. With the default settling coefficient and the
@@ -93,11 +93,16 @@ the measured one in six of the nine experiments: too much.
 
 [tsunami_deposit](../../../examples/tsunami_deposit/en/README.md) is an idealized section in which a tsunami about 7 m high
 at the shoreline erodes the beach and the beach ridge and deposits sand and mud on the lowland, for the four combinations
-with and without a coastal levee and a coastal forest. The sand on the lowland falls to about 20 % with the levee and to
-about half with the forest. With other sand settings the order of the effects is the same, but the ratio with the forest
-ranges from 40 to 60 % and the amount of sand itself changes by a factor of more than three. The ratio with the forest
-holds where the sand of the forest floor hardly moves. The erosion of a bare sandy floor by the turbulence of the trunks is
-not included in the computation ("What this model cannot represent and the limits of accuracy" of the example).
+with and without a coastal levee and a coastal forest. The sand on the lowland falls to about 20 % with the levee. With the
+forest it falls to about half if undergrowth and roots protect the forest floor from erosion; on a floor of bare sand with the
+[turbulence in the wakes of stems](sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb) it is 75 to 110 %, hardly any
+reduction. With other sand settings the ratio with the forest (floor not eroded) ranges from 40 to 60 % and the amount of sand
+itself changes by a factor of more than three.
+
+[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md) computes in a small two-dimensional area how a tsunami
+scours the floor of a coastal forest and how the trees whose roots have lost their support fall and are carried away
+([Trees washed out and overturned](vegloss.md)). With the same wave, all the trees are lost within 15 minutes on a floor of
+bare sand, and hardly any on a protected floor that is not scoured.
 
 [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) computes a flume experiment of a tsunami
 entering a harbor and compares the erosion and deposition around the harbor with the measurements. It gives the measured

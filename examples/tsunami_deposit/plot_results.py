@@ -10,7 +10,7 @@
   xt.webp        陸に浮いている砂と泥の濃度(横軸が距離、縦軸が時間)
   deposits.svg   砂の堆積の厚さと、泥の堆積の量(小高の 2011 年の津波の堆積物の厚さを、桁の目安に重ねる)
   budget.svg     どこの砂が減り、どこに積もったか(区間ごとの差し引き)
-  settings.svg   低地に積もる砂の量の、砂の設定による幅
+  settings.svg   低地に積もる砂の量の、砂の設定と海岸林の林床による幅
 
 指標の定義(数表と README):
   砂の厚さ     計算の終わり(5400 秒)の地盤高 − 初めの地盤高に、まだ浮いている砂 Hs / (1 − λ) をその場に沈めて足す
@@ -182,10 +182,18 @@ def tables():
         if finished(s):
             q = metrics(s)
             print(f"{s:12s} {q['mud']:7.0f} | {q['m1']:6.3f} {q['m2']:6.3f} {q['m3']:6.3f} | {q['mudlim']:5.0f}")
+    print("\n# forest floor: sand on the plain (m3/m; % of none with the same sand setting), net change of the sand at "
+          "x = 180-480 m (m3/m), deepest scour in the forest (m)")
+    for s in ["forest"] + mi.FLOOR:
+        if finished(s):
+            q, b = metrics(s), metrics("none" + next((t for t in ("_beta", "_def") if t in s), ""))
+            x = grid(s)[0]
+            dz = (bil(s, "Z", T_END) - bil(s, "Z", 0))[(x > mi.FOREST_X) & (x < mi.FOREST_X + mi.FOREST_W)]
+            print(f"{s:18s} {q['plain']:7.1f} {100 * q['plain'] / b['plain']:5.0f} | {q['belt']:7.1f} | {-dz.min():5.2f}")
     print("\n# sensitivity: sand on the plain (m3/m), change from the base case of the same coast, thickness 0.5-1 km (cm), "
           "limits (m)")
     for s in mi.SENS:
-        if finished(s):
+        if finished(s) and s not in mi.FLOOR:
             q, b = metrics(s), metrics(s.split("_")[0])
             print(f"{s:12s} {q['plain']:7.1f}  {100 * (q['plain'] / b['plain'] - 1):+5.0f} %  {q['t1']:5.1f}  sand {q['sandlim']:5.0f}  "
                   f"wet {q['wet']:5.0f}  level {q['eta0']:5.2f}  mud {q['mud']:5.0f} kg/m")
@@ -374,6 +382,17 @@ def fig_settings():
         v = np.array([metrics(s + t)["plain"] for s in SCEN])
         a.plot(v, y, mk[t], color=ck[t], ms=7, label=SETS[t])
         b.plot(100 * v / v[0], y, mk[t], color=ck[t], ms=7)
+    first = True                                             # 白抜き: 海岸林の幹の後流の乱れで裸の砂の林床が動く計算
+    for s in ("forest", "both"):
+        for t in SETS:
+            c = s + t + "_turb"
+            if finished(c):
+                v = metrics(c)["plain"]
+                lb = L("海岸林の幹の乱れを入れる(白抜き。裸の砂の林床)", "with stem turbulence (hollow; floor of bare sand)")
+                a.plot(v, y[SCEN.index(s)] - 0.27, mk[t], mfc="white", mec=ck[t], mew=1.3, ms=6.5, label=lb if first else None)
+                b.plot(100 * v / metrics("none" + t)["plain"], y[SCEN.index(s)] - 0.27, mk[t], mfc="white", mec=ck[t], mew=1.3,
+                       ms=6.5)
+                first = False
     a.axvline(odaka_plain(), color=C_OBS, lw=0.9, ls="--")
     a.text(odaka_plain() * 0.96, 3.42, L("小高の堆積物", "Odaka deposit"), fontsize=7.5, color=C_OBS, va="center", ha="right")
     a.set_xscale("log")
@@ -382,13 +401,13 @@ def fig_settings():
     a.minorticks_off()
     a.set_xlabel(L("低地に積もる砂 (m³/m)", "sand deposited on the plain (m³/m)"))
     b.set_xlabel(L("何もなしを 100 とした割合 (%)", "relative to “none” (%)"))
-    b.set_xlim(0, 105)
+    b.set_xlim(0, 118)
     a.set_yticks(y, [NAME[s] for s in SCEN])
     a.set_ylim(-0.5, 3.65)
     for v in (a, b):
         v.grid(alpha=0.3, lw=0.5)
     h, lb = a.get_legend_handles_labels()
-    fig.legend(h, lb, loc="outside lower center", ncol=3, fontsize=8, frameon=False)
+    fig.legend(h, lb, loc="outside lower center", ncol=2, fontsize=8, frameon=False)
     savefig(fig, "settings.svg")
 
 

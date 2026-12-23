@@ -356,9 +356,9 @@
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "d3d5ab64a3abcd55ddb8edd4a512acc0af78dc00123a3f8f3e2baf63bf13b662",
-      "target_sha256": "0a2d4275987e22a3ed1af4510daee606c7eb531c3a1340b7c686d893039bc45f",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "e2300928bcf129185f6b034d66a759d9b3b1bfad4e7a44ba75dcff3ed7f108c2",
+      "target_sha256": "77e833b814d52d8ae7e6d8640fe76ee65457a00772f50f64106f7f4288e56ef1",
+      "reviewer": "Claude (Claude Code session; stem-wake turbulence in tsunami_deposit: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5216,9 +5216,9 @@
     {
       "source": "examples/tsunami_deposit/README.md",
       "target": "examples/tsunami_deposit/en/README.md",
-      "source_sha256": "a67cfb64dd5e943231eaf2a5ada4f02a7e1ee0d7bf21a8ba42460fa189aed5b5",
-      "target_sha256": "3bf7f3597dc31576f3d345ebae0fd2de5b518a5548bc1e6bcc6cbd0de2382ddb",
-      "reviewer": "Claude (Claude Code session; sediment moving along the bed stops at seawalls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
+      "source_sha256": "db747ba84624206370638ae3addeb2ab75a3c3b1ea8577bcea1ef84b0da1b832",
+      "target_sha256": "93066f1423ba8c4b912bd6a261cd8d7d530281918d23f37268aecae0c8795191",
+      "reviewer": "Claude (Claude Code session; stem-wake turbulence in tsunami_deposit: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5252,9 +5252,9 @@
     {
       "source": "examples/tsunami_deposit/figs/settings.svg",
       "target": "examples/tsunami_deposit/en/figs/settings.svg",
-      "source_sha256": "8cf5036016cd5404ef793f3d33ea5cb515e9d95e34193b0438316640f9b67dbc",
-      "target_sha256": "21f8c2405e03910eea78e77442aeeff01e71e812d342bcf080688a4fdedcfa9e",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "2d979fb0c39dc6dfe832e5e894db3b991603b8e7b435263fcba28c20b2d575a9",
+      "target_sha256": "aa2faa2e59bce2598e9ac0acc3b5f7b2e5b759006ee0658ea3c4454c5d223bbd",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
