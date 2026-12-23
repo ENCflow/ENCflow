@@ -1,0 +1,53 @@
+!======================================================================
+! examples/street_washoff: 実物大の街路に敷いた土砂の洗い出しの実験(Naves ら 2020)— 土砂 D1(30 µm)、雨 50 mm/h
+!   歩道・縁石・車道と雨水桝 2 つの街路(5.7 × 5.8 m)の路肩に土砂を敷き、5 分間の雨で洗い流す。水は縁石に沿って
+!   桝へ集まり、残りは下流の端の排水溝へ出る(README)。
+!   このファイルは d1_50(土砂 D1、雨 50 mm/h、雨滴型の洗い出し、格子 10 cm)の注釈付きの雛形。ほかのケースの
+!   param_<ケース>.txt は make_init.py が雨・水質・結果などの行を差し替えて書く。入力は make(make_init.py)が
+!   input_dx10/ に作る
+!======================================================================
+&list_sysparam
+  dt = 0.1                  ! 時間刻み (s)
+  t0 = 0
+  tt = 420                  ! 計算終了 (s)。雨は 300 s まで
+  dt_disp = 60
+  dt_file = 60              ! 分布の出力は 60 秒おき(240 s を定常の値に使う)
+  dt_recrd = 2              ! 測線・プローブと水質の台帳(wq.csv)は 2 秒おき
+  dd = 1e-4                 ! 移動限界水深 (m。既定 1e-3 では、深さ 1 mm 前後の路面の流れが止まる)
+  dv = 1e-4                 ! 摩擦項の水深の下限 (m。dd にそろえる)
+  fn_geoinfo = 'input_dx10/geoinfo.txt'     ! 格子・地盤高・粗度(make_init.py)
+  fn_boundary = 'input_dx10/boundary.txt'   ! 雨水桝(水位規定セル)と、下流の端の排水溝(自由流出)
+  fn_record = 'input_dx10/record.txt'       ! 水深の計測点 S7〜S12 と、桝を囲む測線
+  fn_precip = '-'           ! 降雨(下の &list_precip)
+  fn_intercept = '-'        ! 初期損失(下の &list_intercept)
+  fn_wq = '-'               ! 土砂の洗い出し(下の &list_wq)
+  dir_data = 'input_dx10'
+  dir_result = 'result_d1_50'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_vv = 1              ! 流速の大きさ V
+  f_check_cfl = 1
+/
+
+&list_precip
+  prtype = 2                ! 固定の分布 × 時系列の倍率
+  fn_prmap = 'rain50.txt'   ! 雨量計 144 個の実測から作った雨の分布 (mm/h)
+  dt_mapunit = 60           ! 分布の値は 60 分間の積算雨量 (mm)
+  dt_prupdate = 0.05        ! 降雨の更新間隔 (min)
+  prval(:,1) = 0, 1         ! 5 分間、強さを変えない
+  prval(:,2) = 5, 1
+  prval(:,3) = 5, 0
+/
+
+&list_intercept
+  f_icmodel = 2             ! 初期損失(降り始めの雨が路面のくぼみと湿りに使われる)
+/
+
+&list_intercept_initloss
+  ic_smax_mm = 0.5          ! 初期損失 (mm。50 mm/h の流出の立ち上がりから決めた)
+/
+
+&list_wq
+  fn_wq_bd0 = 'bd0.txt'     ! 雨の前に敷いた土砂 (kg/ha = 0.1 g/m2。合計 99.44 g)
+  wq_wash_kr = 200          ! 雨滴型の洗い出し係数 (1/m。50 mm/h の試験の残留量から決めた)
+/

@@ -148,6 +148,8 @@ examples/floodplain_forest/input_*/
 examples/floodplain_forest/param_*.txt
 examples/breach_forest/input_*/
 examples/breach_forest/param_*.txt
+examples/street_washoff/input_*/
+examples/street_washoff/param_*.txt
 
 # --- BMI adapter (bmi/) ---
 bmi/test_encflow_bmi

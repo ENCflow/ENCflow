@@ -259,6 +259,9 @@ inflow volume is not preserved in that cell's budget.
   cells below the drop ordinary low cells and let the water out of them through the free outflow of an
   [edge boundary](#edge-boundaries-list_bound_edge). Once water collects in the cells below the drop, the flux over
   the drop returns to the critical flow (the example [breach_forest](../../../examples/breach_forest/en/README.md)).
+- An always-empty cell can also be used where all the arriving water is removed, such as a **gully pot** (a street inlet;
+  the example [street_washoff](../../../examples/street_washoff/en/README.md)). A limit by the capacity of the pipe is not
+  represented.
 - For **tidal reaches and backwater**, use a water level time series
   `stage_val(:,k,n) = t, eta`.
 - On a **restart** (`f_state_restore = 1`), a stage time series continues
