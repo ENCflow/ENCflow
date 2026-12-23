@@ -1,0 +1,57 @@
+! test/meteo 構成 sl: 気温の標高補正・気温オフセット・降水の標高倍率による積雪と融雪
+!   閉じた領域(8 × 8 セル)に、標高 200・600・1000・1400 m の 4 段の平らな段(東西 2 列ずつ)を置く。
+!   気温は基準標高 600 m の一様な時系列に減率 0.6 ℃/100 m を掛け、3 日で −0.5 ℃ から 1 ℃ へ
+!   上がるオフセットを足す。雨は 2 mm/h を 12 時間で、標高 200 m を基準に 100 m あたり 15 % 増やす。
+!   積雪は 30 mm から始める。度日係数は既定値(4 mm/℃/day)
+&list_sysparam
+  dt = 60.0                 ! 時間刻み (s)
+  tt_c = "4d"               ! 計算終了時刻
+  dt_disp_c = "6h"          ! 画面表示(Log.txt)の間隔
+  dt_file_c = "6h"          ! 分布ファイル出力の間隔(積雪水量 Sw)
+  fn_geoinfo = '-'
+  fn_precip = '-'
+  fn_meteo = '-'
+  fn_snow = '-'
+  dir_data = 'data_meteo'
+  dir_result = 'result_sl'
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_output_mode = 2         ! 分布は bil
+/
+
+&list_geoinfo
+  nx = 8
+  ny = 8
+  dx = 100.0
+  dy = 100.0
+  f_ztype = 1               ! 地盤高ファイル
+  fn_z = 'z_sl.txt'         ! 西から 200・600・1000・1400 m の段(2 列ずつ)
+  rn0 = 0.03
+/
+
+&list_precip
+  prtype = 1                ! 一様時系列
+  dt_prupdate = 1           ! 更新間隔 (min)。毎ステップ
+  prval(:,1) =     0, 2.0   ! (時刻 min, 降水強度 mm/h)
+  prval(:,2) =   720, 2.0
+  prval(:,3) =   721, 0.0
+  prval(:,4) = 99999, 0.0
+/
+
+&list_meteo
+  tempval(:,1) = 0, 3.0     ! 基準標高の気温の時系列(経過日, ℃)
+  tempval(:,2) = 1, 5.0
+  tempval(:,3) = 2, 2.0
+  tempval(:,4) = 4, 4.0
+  f_temp_lapse = 1          ! 気温の標高補正
+  temp_lapse = 0.6          ! 減率 (℃/100 m)
+  temp_zref = 600.0         ! 基準標高 (m)
+  tempofs(:,1) = 0, -0.5    ! 気温のオフセット(経過日, ℃)。3 日以降は 1 ℃ を保つ
+  tempofs(:,2) = 3, 1.0
+  f_prec_lapse = 1          ! 降水の標高倍率
+  prec_lapse = 15.0         ! 増率 (%/100 m)
+  prec_zref = 200.0         ! 基準標高 (m)
+/
+
+&list_snow
+  snow_swe0 = 30.0          ! 初期積雪水量 (mm)
+/

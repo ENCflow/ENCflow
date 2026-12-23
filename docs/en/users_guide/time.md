@@ -150,10 +150,12 @@ not a computed time series.
 
 ## Calendar (date and time)
 
-For features that depend on the season or the date (monthly
-coefficients of evapotranspiration, day-boundary handling of snow
-accumulation and snowmelt, temperature correction of water quality,
-etc.), the calendar date of simulation time t=0 can be specified.
+For features that depend on the season or the date, the calendar date of
+simulation time t=0 can be specified. Only evapotranspiration modes 2-4 use the
+calendar (monthly values and the date that sets the day length;
+[Rainfall and Meteorology](forcing.md#evapotranspiration-list_evap)); snow and
+snowmelt and the air temperature and precipitation series use the time elapsed
+from t=0.
 
 ```
   date0_c = "2019-10-11"          ! or "2019-10-11 09:00"
@@ -184,10 +186,23 @@ output number zero.
 
 Specifying a period in `t_cycle_c` (e.g. `"365d"`) repeats the
 time-series forcing cyclically, which can be used for
-millennium-scale landform development experiments and the like (for
-what it applies to, see the developer document
-[developer.md Sec. 32.4](../../developer.md) (in Japanese)). It is not
-used in ordinary computations.
+millennium-scale landform development experiments and the like
+(developer.md Sec. 32.4, in Japanese). It is not used in ordinary
+computations.
+
+- Inputs folded by the period: the precipitation series (`prval` of `prtype` = 1, 2), the
+  uniform air temperature series `tempval`, and the potential evapotranspiration series
+  (evapotranspiration mode 5).
+- Inputs not folded: the series of rainfall distribution files (`prtype` = 3; the rain is 0
+  after the list), the series of air temperature distributions `fn_tempmap` (the last file is
+  held), the air temperature offset `tempofs` (deliberately read on real time, to superimpose
+  long-period changes), the calendar of evapotranspiration modes 2-4, and the other time series
+  such as boundary conditions.
+- The calendar is not folded, so with a `"365d"` period the calendar date at the start of each
+  cycle moves 0.2425 day earlier per cycle (the difference from the Gregorian year of 365.2425
+  days; about 24 days in 100 cycles). The repeated air temperature and precipitation series and
+  the monthly values and day lengths of evapotranspiration modes 2-4, which follow the calendar,
+  drift apart little by little.
 
 ## Time compression (long-term water and salt balances)
 

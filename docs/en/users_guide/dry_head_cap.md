@@ -362,6 +362,9 @@ The § numbers of the development record are sections of docs/developer.md.
   `f_advection_lateral` (§4.4)
 - [ENC grid and time integration](encgrid.md) -- the edge depth and the
   continuity equation
+- [Overflow and free overfall](overflow.md) -- `f_overfall`, which caps the
+  discharge of climbing edges with critical flow. The rule of this page only
+  limits the edge depth and cannot limit the discharge over a one-cell crest
 - [Shallow water flow computation](swflow.md) -- the list of the parameters of
   `&list_enc` and their defaults
 - docs/developer.md §68.16, §108, §110.24, §110.30, §110.32, §112.11, §113

@@ -102,6 +102,9 @@ module m_swflow_enc
     integer :: f_front_velocity = 0           ! 乾いた床へ進む前縁のエッジの流速 (0: 従来, 1: 濡れた側のセルの水が乾いた
                                             !   側へ進んでいるとき、前ステップのエッジ流速と移流項の代わりに、濡れた
                                             !   側のセルの流速の射影を使う。calc_kth_momentum。§194)
+    integer :: f_overfall = 0                 ! 格子の段を越える・落ちる流れの扱い (0: なし, 1: 段の縁の辺の駆動力に
+                                            !   静水圧の下限を置き(edge_force_floor)、1 セルの天端へ登る辺の流量を
+                                            !   限界流で頭打ちする(crest_flow_cap)。calc_kth_flux。§201)
     integer :: f_friction_fastmath != 0        ! 摩擦項計算の高速化
     type(t_ffactor) :: ff                     ! 摩擦項の係数 1/h^(4/3) の状態(べき指数と表。m_ffactor。init が設定)
     integer :: f_advection_scheme             ! 移流項のスキーム (1: セル中心勾配 v1,
@@ -1222,6 +1225,22 @@ subroutine m_swflow_enc_init(p, g, b, s)
     case default
       call par_stop("list_enc: f_front_velocity must be 0(same as other edges) or 1(wet cell velocity " // &
                     "at edges with one dry side)")
+  end select
+  ! 格子の段を越える・落ちる流れ(§201)。慣性項のある流れの駆動力と限界流の扱いなので、f_govequation = 0 でだけ
+  ! 受ける(拡散波・キネマティック波は試していない)
+  opt%f_overfall = list%f_overfall
+  select case (opt%f_overfall)
+    case (0)      ! なし(既定)
+    case (1)
+      if (p%f_govequation /= 0) then
+        call par_stop("list_enc: f_overfall = 1 requires the dynamic wave equation (f_govequation = 0)")
+      end if
+      call par_info("swflow_enc: f_overfall = 1 (at step edges the driving force is at least the hydrostatic " // &
+                    "force of the water above the higher bed; discharge onto one-cell crests is limited to " // &
+                    "critical flow for the upstream total head)")
+    case default
+      call par_stop("list_enc: f_overfall must be 0(none) or 1(hydrostatic force at step edges and " // &
+                    "critical flow at one-cell crests)")
   end select
   opt%f_rivermouth_drop = list%f_rivermouth_drop
   opt%f_diffusion_term = list%f_diffusion_term
@@ -3628,6 +3647,183 @@ pure subroutine cap_approach(p, s, sx, i, j, k, in, jn, uac, uan)
 end subroutine
 
 
+!----------------------------------------------------------------------
+! 段の縁の割合 r_s(f_overfall = 1。developer.md §201.3。ENCflow 独自)
+!   格子の地盤はセルごとに一定なので、隣り合う 2 つのセルの落差だけでは、連続する斜面の途中か、段(崖・堤防・
+!   堰)の縁かを見分けられない。辺の高い側のセル H の地盤が、線に沿ってその先のセル B(低い側 L と反対の隣)へ
+!   どう続くかで見分ける:
+!     r_s = 1 − clamp( (z_B − z_H)/(z_H − z_L), 0, 1 )
+!   先が平らか下りなら 1(段の縁・天端)、同じ勾配で上り続けるなら 0(一様な斜面)、その間は比例(凸の肩)。
+!   勾配と落差の大きさのしきい値を持たない。先のセルが計算の外なら 0(分からないので従来の扱い)。
+!   読む行は j − 2..j + 1(z はステップの頭に幅 2 で交換済み、x は全域で確保 0:nx+1)。z_H = z_L では呼ばない
+!----------------------------------------------------------------------
+pure function step_edge_ratio(g, s, i, j, k, in, jn) result(rs)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j     ! 中心セルのインデックス
+  integer, intent(in) :: k        ! 近傍セルの方位
+  integer, intent(in) :: in, jn   ! 近傍セルのインデックス
+  real :: rs
+  integer :: ib, jb               ! 高い側のセルの先のセル
+  real :: zh, zl                  ! 高い側・低い側のセルの地盤
+  real :: rise                    ! 先のセルまでの上り
+
+  if (s%z(i,j) > s%z(in,jn)) then
+    ib = i - din(k)
+    jb = j - djn(k)
+    zh = s%z(i,j)
+    zl = s%z(in,jn)
+  else
+    ib = in + din(k)
+    jb = jn + djn(k)
+    zh = s%z(in,jn)
+    zl = s%z(i,j)
+  end if
+  rs = 0.0
+  if (g%x(ib,jb) <= 0) return
+  rise = s%z(ib,jb) - zh
+  if (rise <= 0.0) then
+    rs = 1.0
+  else if (rise < zh - zl) then
+    rs = 1.0 - rise / (zh - zl)
+  end if
+end function
+
+
+!----------------------------------------------------------------------
+! 段の縁の辺の駆動力の下限(f_overfall = 1。developer.md §201.3。ENCflow 独自)
+!   重力の補正(f_gravity_correction)は、地盤に沿って流れる薄い層の式から、水面の勾配の項を 1/(1 + |∇z|²) 倍に
+!   する。格子の段では |∇z| が落差 ÷ 格子幅で、段が高いほど、段を越える・落ちる水の駆動力が 0 に近づき、天端を
+!   何セルで解いても越流が絞られる。段の縁を通る水は、高い側の地盤の高さで水平に抜けるので、駆動力を、高い側の
+!   地盤 z_H より上にある水の静水圧の差で下から止める:
+!     |F| ≥ r_s g g_v |d_H − d_L|/Δs,  d_H = h_H(高い側の流れの深さ), d_L = max(z_L + h_L − z_H, 0)
+!   落ちる流れ(低い側の水面が z_H より低い)では r_s g g_v h_H/Δs = 縁の水深が Δs の間に 0 になる圧力の勾配、
+!   登る流れでは、補正なしの水面の勾配そのもの(水面が連続しているとき)。符号は常に水面の下る向きで、水面が
+!   水平なら 0(静止を保つ)。補正のない力(f_gravity_correction = 0)は常にこれ以上なので、0 では何も変わらない。
+!   高い側の地盤より上の水だけを数えるのは、静水圧の再構成(Audusse ら 2004)・セル間の流れの深さ(Bates ら
+!   2010)と同じ考え方(どちらも原文は未照合)。下限として使うことと r_s は ENCflow 独自。
+!   tgp は、移流項の側(tae0)に足してある g′ の補正の力(3 のとき。それ以外は 0)で、合計で下限を判定する
+!----------------------------------------------------------------------
+pure function edge_force_floor(tge, tgp, rs, hfc, hfn, zc, zn, ggv) result(tge_new)
+  real, intent(in) :: tge         ! 水面の勾配の項(地盤の勾配・水深の勾配・土砂柱。中心→近傍が正)
+  real, intent(in) :: tgp         ! g′ の補正の力
+  real, intent(in) :: rs          ! 段の縁の割合
+  real, intent(in) :: hfc, hfn    ! 中心セル・近傍セルの流れの深さ(水深。土石流では + hs)
+  real, intent(in) :: zc, zn      ! 中心セル・近傍セルの地盤
+  real, intent(in) :: ggv         ! g g_v/Δs
+  real :: tge_new
+  real :: ff                      ! 下限の力(中心→近傍が正)
+
+  if (zc > zn) then
+    ff = rs * ggv * (hfc - max(zn + hfn - zc, 0.0))
+  else
+    ff = rs * ggv * (max(zc + hfc - zn, 0.0) - hfn)
+  end if
+  tge_new = tge
+  if (ff > 0.0) then
+    if (tge + tgp < ff) tge_new = ff - tgp
+  else if (ff < 0.0) then
+    if (tge + tgp > ff) tge_new = ff - tgp
+  end if
+end function
+
+
+!----------------------------------------------------------------------
+! 1 セルの天端へ登る辺の流量の頭打ち(f_overfall = 1。developer.md §201.4。ENCflow 独自)
+!   天端が流れの向きに 1 セルしかないと、天端へ登る辺の駆動力が、天端のセルの水深(先の落差へ吸い出されて薄い)で
+!   決まり、限界流より多く流れる(試算で最大 10 倍ほど。2 セル以上なら 1 倍以下)。静水圧の浅水流が、全水頭 E(受け手の地盤
+!   から測る)で運べる単位幅流量は、水深によらず限界流の値を超えないので、これで上から止める:
+!     |u| h_e ≤ c √(8/27) √g E^(3/2) max(1, E/D),   E = z_送 + h_送 + u_a²/2g − z_受
+!   受け手の地盤が送り手より高い辺(登る辺)だけに掛ける。下る辺では、常流から射流へ移る所を絞ってしまう。
+!     D: 受け手の地盤から、その先の 3 つの隣(流れの向きと ±45°)のうち最も低い地盤までの落差。同じ向きの隣が
+!        送り手から見ても低いときは、その下がりを引いてから比べる(急な谷で、谷底から側壁へ斜めに登る辺では、
+!        ±45° の隣が谷の勾配 × 格子幅だけ受け手より低い。側壁は先へ登り続けていて、天端ではない。§201.12)。
+!        0 以下(先が平らか上り)なら 1 セルの天端でないので掛けない。E より小さい段では E/D 倍に緩め、D → 0 で
+!        連続に外れる(凹凸のある河床の小さな山に掛けると、流れの抵抗になる)。
+!     c: 辺の向きと、受け手のセルの流速の向きの余弦(1/√2 以上)。8 近傍の辺の幅の合計は、軸に沿う線の長さの
+!        1.243 倍(既定の p_diagratio)で、余弦を掛けると 1 倍になる(自由流出の境界の §68.30 と同じ補正)。4 近傍
+!        (対角の通過幅 0)では 1。
+!   下流の水位は使わない(上限なので、潜って流量がこれより小さければ何もしない)。流速だけを縮め、エッジ水深は
+!   変えない。経験的な越流係数は使っていない(E が定常の上限であることだけを使う)。読む行は j − 2..j + 1
+!----------------------------------------------------------------------
+pure subroutine crest_flow_cap(g, s, i, j, k, in, jn, hfc, hfn, hfe, uac, uan, gg, uve)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j     ! 中心セルのインデックス
+  integer, intent(in) :: k        ! 近傍セルの方位
+  integer, intent(in) :: in, jn   ! 近傍セルのインデックス
+  real, intent(in) :: hfc, hfn    ! 中心セル・近傍セルの流れの深さ(水深。土石流では + hs)
+  real, intent(in) :: hfe         ! エッジの流れの深さ(エッジ水深。土石流では + hs の両側の平均)
+  real, intent(in) :: uac, uan    ! 中心セル・近傍セルへ、線に沿って入ってくる流れの速さ(cap_approach。0 以上)
+  real, intent(in) :: gg          ! 重力加速度(補正前)
+  real, intent(inout) :: uve      ! セル境界の流速(中心→近傍が正)
+  real, parameter :: ccrit = 0.54433105395181736   ! (2/3)^(3/2) = √(8/27)
+  real, parameter :: cdiag = 0.70710678118654752   ! 1/√2
+  integer :: ir, jr               ! 受け手のセル
+  integer :: is, js               ! 送り手のセル
+  integer :: idn, jdn             ! 流れの向き(添字の増分)
+  integer :: kk, ii, jj
+  real :: zr                      ! 受け手の地盤
+  real :: fs                      ! 送り手から見た、同じ向きの隣への下がり(登りなら 0)
+  real :: ee                      ! 送り手の全水頭 E(受け手の地盤から)
+  real :: qe, qm                  ! 辺の単位幅流量、その上限
+  real :: zf, dd                  ! 受け手の先で最も低い地盤(fs を足して比べる)、そこまでの落差 D
+  real :: cmin, c, sp
+
+  if (uve > 0.0 .and. s%z(in,jn) > s%z(i,j)) then         ! 中心セルが送り手
+    ir = in
+    jr = jn
+    idn = din(k)
+    jdn = djn(k)
+    zr = s%z(in,jn)
+    ee = s%z(i,j) + hfc + uac**2 / (2 * gg) - zr
+  else if (uve < 0.0 .and. s%z(i,j) > s%z(in,jn)) then    ! 近傍セルが送り手
+    ir = i
+    jr = j
+    idn = -din(k)
+    jdn = -djn(k)
+    zr = s%z(i,j)
+    ee = s%z(in,jn) + hfn + uan**2 / (2 * gg) - zr
+  else
+    return
+  end if
+  qe = abs(uve) * hfe
+  if (qe <= 0.0) return
+  ee = max(ee, 0.0)
+  qm = ccrit * sqrt(gg * ee) * ee
+  cmin = cdiag
+  if (geo%skip8(1)) cmin = 1.0
+  if (qe <= cmin * qm) return
+
+  ! 受け手の先(流れの向きと ±45°)で最も低い地盤。地形の全体の下がり(送り手の同じ向きの隣への下がり)は除く。
+  ! 流れの向きの隣は、送り手から見ると受け手そのもの(登り)なので、除く分は 0
+  is = ir - idn
+  js = jr - jdn
+  zf = zr
+  do kk = 1, 8
+    if (din(kk) * idn + djn(kk) * jdn <= 0 .or. geo%skip8(kk)) cycle
+    ii = ir + din(kk)
+    jj = jr + djn(kk)
+    if (g%x(ii,jj) <= 0) cycle
+    fs = 0.0
+    if (g%x(is+din(kk),js+djn(kk)) > 0) fs = max(s%z(is,js) - s%z(is+din(kk),js+djn(kk)), 0.0)
+    zf = min(zf, s%z(ii,jj) + fs)
+  end do
+  dd = zr - zf
+  if (dd <= 0.0) return
+  if (ee > dd) qm = qm * (ee / dd)
+  if (qe <= cmin * qm) return
+
+  ! 辺の向きと受け手の流れの向きの余弦
+  c = cmin
+  if (cmin < 1.0) then
+    sp = sqrt(s%u(ir,jr)**2 + s%v(ir,jr)**2)
+    if (sp > 0.0) c = min(max(sign(1.0, uve) * (s%u(ir,jr) * geo%n8x(k) + s%v(ir,jr) * geo%n8y(k)) / sp, cmin), 1.0)
+  end if
+  if (qe > c * qm) uve = uve * (c * qm / qe)
+end subroutine
+
+
 subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1, mne1, hee)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
@@ -3680,6 +3876,10 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
   logical :: fb1                  ! 速度の 2 乗の抵抗が (d/h)^1 の形(高橋・中川の掃流状集合流動。§101)
   real :: gpr                     ! 3 の降伏の垂直応力と停止判定の接線方向の駆動の倍率 g′/g_e(§100。それ以外は 1)
   real :: emr                     ! 侵食・連行で加わる質量の相対的な増加率 ṁ/m の両セルの平均 (1/s。f_dbmom = 1。§129)
+  ! 格子の段を越える・落ちる流れ(f_overfall = 1。§201)
+  logical :: ovf                  ! この辺で使う(両側のセルの地盤の高さが違う内部の辺)
+  real :: rse                     ! 段の縁の割合(step_edge_ratio。0 = 一様な斜面の途中、1 = 段の縁・天端)
+  real :: tgpe                    ! tae0 に足してある g′ の補正の力(gp_edge。f_gravity_correction = 3 のとき)
   ! 波→流れ(段 W2。s%wv_flow > 0 のときだけ使う。§90)
   real :: wfe                     ! 辺の外力の成分 F_k/ρ (m2/s2。中心から近傍が正)
   real :: use_                    ! 辺の Stokes 輸送の成分 u^S_k (m/s。wv_flow = 2)
@@ -3876,6 +4076,20 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     end if
   end if
 
+  ! 格子の段を越える・落ちる流れ(f_overfall = 1。§201): 地盤だけで決まる段の縁の割合と、g′ の補正の力は、
+  ! ルンゲクッタの段の間で変わらないので、ここで 1 回求める。側方 Neumann の境界面(相手が鏡像セル。
+  ! put_neumann_face が k = 1..8 で呼ぶ)には使わない
+  ovf = .false.
+  rse = 0.0
+  tgpe = 0.0
+  if (opt%f_overfall > 0 .and. k <= 4) then
+    if (in == i + din(k) .and. jn == j + djn(k) .and. s%z(i,j) /= s%z(in,jn)) then
+      ovf = .true.
+      rse = step_edge_ratio(g, s, i, j, k, in, jn)
+      if (opt%have_gp) tgpe = gp_edge(p, s, sx, i, j, k, in, jn)
+    end if
+  end if
+
   ! ルンゲクッタの段数を初期化
   if (f_runge > 0) then
     l = 1                ! ルンゲクッタの場合は1段目から
@@ -3911,6 +4125,14 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
       tge = tg0e - ge * (hn - hc) / geo%w8dr(k) * gve + tgs
     else
       tge = tg0e
+    end if
+    ! 段の縁の辺の駆動力の下限(f_overfall = 1。§201.3)。土石流では流れの深さ h + hs で(水面 = z + h + hs)
+    if (ovf) then
+      if (have_db) then
+        tge = edge_force_floor(tge, tgpe, rse, hc + hsc, hn + hsn, s%z(i,j), s%z(in,jn), p%gg * gve / geo%w8dr(k))
+      else
+        tge = edge_force_floor(tge, tgpe, rse, hc, hn, s%z(i,j), s%z(in,jn), p%gg * gve / geo%w8dr(k))
+      end if
     end if
 
     ! l段目の時間刻み
@@ -4055,6 +4277,16 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
                           cap_m2(i, j, k, s%gv(i,j)), cap_m2(in, jn, k, s%gv(in,jn)))
         end if
         if (he <= 0.0) uve1 = 0.0
+      end if
+    end if
+    ! 1 セルの天端へ登る辺の流量の頭打ち(f_overfall = 1。§201.4)。送り手へ入ってくる流れの速さは、登る辺の
+    ! エッジ水深の頭打ち(f_dry_head_cap >= 3)が求めた値を使う
+    if (ovf) then
+      if (opt%f_dry_head_cap < 3) call cap_approach(p, s, sx, i, j, k, in, jn, uac, uan)
+      if (have_db) then
+        call crest_flow_cap(g, s, i, j, k, in, jn, hc + hsc, hn + hsn, he + hse, uac, uan, p%gg, uve1)
+      else
+        call crest_flow_cap(g, s, i, j, k, in, jn, hc, hn, he, uac, uan, p%gg, uve1)
       end if
     end if
     ! 送り手(流向の上流側)が完全に乾いた(h <= 0)エッジは流速・流量を 0 に

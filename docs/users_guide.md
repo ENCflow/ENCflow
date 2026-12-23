@@ -51,13 +51,14 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [外部連携(BMI)](../bmi/README.md) — Python や他のモデルから計算を進め、状態と入力をやり取りする(BMI 2.0。別ビルド)
 
 **第III部 機能別リファレンス**
-- [浅水流計算](users_guide/swflow.md)(&list_enc、数値パラメータ)— 格子と基礎式の選択・数値定数・適応的ルンゲクッタ・フラックスと安定化・移流項と拡散項・非静水圧補正 <details><summary>解説(13 件)</summary>
+- [浅水流計算](users_guide/swflow.md)(&list_enc、数値パラメータ)— 格子と基礎式の選択・数値定数・適応的ルンゲクッタ・フラックスと安定化・移流項と拡散項・非静水圧補正 <details><summary>解説(14 件)</summary>
   - [浅水方程式と力学波・拡散波・運動波](users_guide/shallow_water.md) — 浅水方程式の各項・常流と射流・力学波/拡散波/運動波の使い分け・力学波を既定にする理由・静水圧近似の限界(入門)
   - [8 近傍と 4 近傍](users_guide/connectivity.md) — 4 近傍と 8 近傍・4 近傍の計算が斜めの谷に作る疑似窪地とその原因・角で接するセルとのやり取りと限界(入門)
   - [ENC 格子と時間積分の解説](users_guide/encgrid.md) — 8 方向格子の通過幅・連続式・セル流速の再構成・圧力/摩擦/抗力項・適応的ルンゲクッタ・時間中心・クーラン数
   - [斜めの配分比 d の決め方](users_guide/diagratio.md) — d が変える通水能・誤差の向き・時間刻みの上限・横断の数値拡散・基準ごとの最適値・過程ごとの推奨値(中級〜上級)
   - [通過幅の調整](users_guide/passage_width.md) — 塞がれた方向の通過幅の振り替え・塞がりの測り方・実質的な解像度という見方・既知の偏り(中級〜上級)
   - [急勾配の重力補正の解説](users_guide/steep_slope.md) — 有効重力 g cos²θ・斜面に沿う摩擦と流砂のせん断・辺ごとの勾配の使い方・既往研究との比較(中級〜上級)
+  - [越流と段落ちの解説](users_guide/overflow.md) — 公式を使う所と浅水流で解く所・潜り越流・斜めの越流・解像した堤防・急斜面と段の見分け方
   - [移流項のスキーム](users_guide/advection.md) — 既定の計算の要点・運動量保存形の検査体積・ステンシルと限定器・スキームの使い分け・スカラー輸送
   - [1 セル幅の河道と移流項の風上供給元](users_guide/advection_donor.md) — 現実の減速と人工的な減速・乾湿の切り替わりの跳ね・薄い供給元を中立に扱う規則・秩父の流域での違い
   - [高い地盤へ登るエッジ水深の頭打ち](users_guide/dry_head_cap.md) — 高い地盤へ向かうエッジ水深をエネルギー頭で抑える理由・選択肢の違い・入ってくる流れの速度水頭とその上限・限界
@@ -81,8 +82,8 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [河道](users_guide/channel.md)(&list_channel)— 堤防・河道幅・河道マスクの作り方・断面形・破堤 <details><summary>解説(1 件)</summary>
   - [河道の解説](users_guide/channel_models.md) — 仮想壁面の天端と開口補正・サブグリッド幅の平面積率・断面形 σ の矩形換算水深・破堤の天端
   </details>
-- [降雨・気象](users_guide/forcing.md)(&list_precip / intercept / meteo / evap / snow)— 降水・遮断・気温・蒸発散・積雪融雪 <details><summary>解説(1 件)</summary>
-  - [降雨・気象のモデルの解説](users_guide/forcing_models.md) — 遮断モデル・気温と降水の標高補正・Hamon と Thornthwaite の可能蒸発散・度日法の積雪融雪
+- [降雨・気象](users_guide/forcing.md)(&list_precip / intercept / meteo / evap / snow)— 降水・遮断・気温と標高補正・蒸発散・積雪融雪 <details><summary>解説(1 件)</summary>
+  - [降雨・気象のモデルの解説](users_guide/forcing_models.md) — 遮断モデル・気温と降水の標高補正・Hamon と Thornthwaite の可能蒸発散・雨雪の分離と度日法の融雪
   </details>
 - [地下水](users_guide/gwflow.md)(&list_gwflow とモデル固有設定)— 浸透・側方流動・風化基岩層・管路連続体層(下水道網・岩盤亀裂網)・揚水・凍土・河床交換 <details><summary>解説(1 件)</summary>
   - [地下水モデルの解説](users_guide/gwflow_models.md) — バケツ・Green-Ampt・Boussinesq 側方流・風化基岩層・管路連続体層・揚水・凍土・河床交換能
@@ -117,7 +118,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [用途集](users_guide/usecases.md) — 現象から使う章・例題と、用途ごとの設定の要点を引く(未対応の現象も明示)
 
 **付録**
-- [全パラメータ索引](users_guide/params_index.md) — 全 908 パラメータの名前から章を引く
+- [全パラメータ索引](users_guide/params_index.md) — 全 909 パラメータの名前から章を引く
 
 ---
 

@@ -82,6 +82,12 @@ the level difference between the two sides. This prevents the inertialess
 weir formula from reversing the flow direction every other step in deep
 water; it has no effect on ordinary overtopping near the crest.
 
+The weir discharge is computed for each edge of the eight directions and
+simply added up. The total passage width of the edges is longer than the
+wall, so the discharge over a long wall is, per unit length of the wall,
+1.15 to 1.31 times the value of the formula (trials; it depends on the
+direction of the wall; [Overflow and free overfall](overflow.md#51-list) §5.1).
+
 **Opening correction (f_bank_opening = 1).** The passage width of openings
 blocked by levee walls is reallocated to the open channel–channel edges of
 the same cross-section. In an axis-aligned one-cell channel the blocked
@@ -367,7 +373,9 @@ sites whose channel cell is c and whose landside cell is a 4-neighbour of
 l, or whose landside cell is l and whose channel cell is a 4-neighbour of
 c (the diagonals on both sides of a normal site, including those leading
 outward at the two ends of the opening). The passage width per breached
-cell then becomes 0.414 (normal) + 2 × 0.293 (diagonals) = one cell width.
+cell then becomes 0.414 (normal) + 2 × 0.293 (diagonals) = one cell width
+(projected onto the normal of the breach; the weir discharge is added up
+without the projection, so it is that of 1.24 cell widths; §1).
 A site of two diagonally adjacent cells (8 neighbours) lowers only its own edge and creates no coupled diagonal edges
 (the coupling is derived from normal sites only; our own simplification).
 Measured in the supplement of examples/levee_breach (10 m cells, 1.5–1.7 m of head, the

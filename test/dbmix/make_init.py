@@ -73,6 +73,7 @@ def write_inputs():
 EQ = {"f_bedmix": "1", "bmix_d": "0.002, 0.002, 0.002"}                  # 全粒径階を同じ粒径に(等粒径の極限)
 WIDE = {"f_bedmix": "1", "bmix_d": "0.0005, 0.002, 0.008", "bmix_frac0": "0.2, 0.5, 0.3",
         "bmix_sub0": "0.5, 0.3, 0.2", "bmix_la": "0.004"}                # 粒度の幅のある河床(交換層と下層で違う組成)
+RELEASE = dict(EQ, bmix_frac0="0.6, 0.3, 0.1", bmix_sub0="0.1, 0.3, 0.6", bmix_la="0.05")   # 流動化する土層の組成(等粒径)
 LABEL = dict(EQ, bmix_frac0="1.0, 0.0, 0.0", bmix_sub0="0.0, 1.0, 0.0", bmix_la="0.002")   # 交換層と下層に別の札
 # 侵食を動ける粒径階に限る構成(f_dbsel = 1・2。developer.md §143)の部品
 TK = {"f_dbed": "3", "f_dbres": "3", "db_d50": "0.01", "db_delte": "0.005", "db_deltd": "0.5"}   # 高橋・中川則(tk3 と同じ)
@@ -112,10 +113,11 @@ CASES = {
     "alt3": ("e", dict(WIDE, f_debris=None, db_phi=None, db_delte=None, db_deltd=None, f_dbres=None, f_dbstop=None,
                        db_vstop=None, db_wstop=None, tt="1", dt_disp="1", f_state_restore="2", f_suspend="1")),
     # --- 瞬時流動化(崩壊域の土層を流動化。ほかは基盤) ---
-    "r1": ("r", {}),                                                     # 単一粒径(基準)
-    "r3": ("r", dict(EQ, bmix_frac0="0.6, 0.3, 0.1", bmix_sub0="0.1, 0.3, 0.6", bmix_la="0.05")),  # 全層の流動化
-    "rp3": ("r", dict(EQ, bmix_frac0="0.6, 0.3, 0.1", bmix_sub0="0.1, 0.3, 0.6", bmix_la="0.05",
-                      fn_dbinit="'dbinit_half.txt'", tt="0.02", dt_disp="0.02")),                  # 上半分・1 ステップ
+    "r1": ("r", {}),                                                     # 単一粒径
+    "r3": ("r", dict(RELEASE)),                                          # 全層の流動化(止まるまで)
+    "r1e": ("r", {"tt": "2.5", "dt_disp": "2.5"}),                       # r1 の 2.5 s まで(土砂の大部分が流れている。基準)
+    "r3e": ("r", dict(RELEASE, tt="2.5", dt_disp="2.5")),                # r3 の 2.5 s まで(r1e と丸めの範囲で一致)
+    "rp3": ("r", dict(RELEASE, fn_dbinit="'dbinit_half.txt'", tt="0.02", dt_disp="0.02")),         # 上半分・1 ステップ
     # 倍精度の下限に近い厚さの膜の上半分を流動化(1 ステップ)。交換層の組成が有効なまま残ること(§139.7)
     "film3": ("r", dict(EQ, bmix_frac0="0.4, 0.3, 0.3", bmix_sub0="0.3, 0.3, 0.4", bmix_la="0.05",
                         fn_sd="'sd_film.txt'", fn_dbinit="'dbinit_film.txt'", tt="0.02", dt_disp="0.02")),
@@ -132,7 +134,7 @@ CASES = {
     "selstop2": ("e", dict(TK, f_dbsel="2")),                            # f_dbsel = 2 に単一粒径
 }
 RUN = ["e1", "e3", "u1", "u3", "m3", "w3", "tk3", "tkb3", "sel3", "sel3b", "selp0", "selp1", "selp2", "sela0", "sela1", "selb0",
-       "selb1", "selc3", "r1", "r3", "rp3", "film3", "s3", "b3", "bt3"]  # 通しで回す構成
+       "selb1", "selc3", "r1", "r3", "r1e", "r3e", "rp3", "film3", "s3", "b3", "bt3"]  # 通しで回す構成
 STOP = ["bstop1", "bstop2", "selstop1", "selstop2"]
 
 

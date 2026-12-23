@@ -1,0 +1,46 @@
+!======================================================================
+! prmap: prtype = 3 のリストにないファイルがあると開始時に止まる検定(developer.md §200.2)
+!
+!   4 × 8 セル(Δx = Δy = 10 m)の平坦な閉領域。検定は Check_prmap.py(構成の一覧は README.md)。
+!
+!   この構成: p3_def と同じで、リスト maplist_nofile.txt の 2 行目のファイル(f2_missing.txt)がない。
+!   フレームを読む前の開始時に、リストの全部のファイルがあるかを確かめて止まる
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 10.0
+  t0 = 0
+  tt = 5400                 ! 1.5 h
+  dt_disp = 600
+  dt_file = 5400
+  dt_recrd = 5400
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_precip = '-'
+  dir_data = 'data_prmap'
+  dir_result = 'result_p3_nofile'
+  f_disp_debug = 1          ! S を全有効桁で表示
+  f_check_cfl = 0
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0
+/
+
+&list_geoinfo
+  nx = 4
+  ny = 8                    ! np = 4 でもランクあたり 2 行
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.03
+/
+
+&list_precip
+  prtype = 3
+  fn_maplist = 'maplist_nofile.txt'   ! 2 行目の f2_missing.txt はない
+  dt_maplist = 30           ! 分
+/

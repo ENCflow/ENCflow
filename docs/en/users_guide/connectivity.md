@@ -232,7 +232,9 @@ Being connected through the 8-neighbourhood also has a flip side and limits.
 - **A diagonal wall one cell thick lets water through.** Wall cells in a diagonal row touch only at corners, so
   the water cells on the two sides of the wall stay linked through the diagonal sides. Draw diagonal walls at
   least two cells thick, or use the virtual walls for levees and seawalls (`fn_bank`, `fn_seawall`) (Step 4 of
-  the [wave tutorial](../../../tutorials/wave/en/README.md)). Things that should not slip diagonally through
+  the [wave tutorial](../../../tutorials/wave/en/README.md)). When a levee is a single line of cells that is
+  to be overtopped, arrange the crest cells like stairs, always sharing a side
+  ([Overflow and free overfall](overflow.md#41-choosing-how-to-represent-a-levee-or-weir)). Things that should not slip diagonally through
   corners, such as the cells that catch driftwood, are laid out 4-connected
   ([example bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)).
 - **A diagonal line of cells has a cap on the width it can carry.** Even a line of resolved cells carries only

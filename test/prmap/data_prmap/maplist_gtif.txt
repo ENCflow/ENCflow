@@ -1,0 +1,3 @@
+g1.tif
+g2.tif
+g3.tif

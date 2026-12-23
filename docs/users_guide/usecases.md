@@ -41,7 +41,7 @@
 | [基底流・低水の逓減](#uc-baseflow) | [地下水](gwflow.md)+[中断と再開](restart.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md) |
 | [河川と帯水層の交換・洪水による河岸貯留](#uc-bank-storage) | [地下水](gwflow.md)+[境界条件](boundary.md)(+[水質](wq.md)) | [river_bank_storage](../../examples/river_bank_storage/README.md)<br>[estuary_barrage](../../examples/estuary_barrage/README.md)<br>[test/gwbank](../../test/gwbank/README.md)<br>[test/gwbed](../../test/gwbed/README.md) |
 | [湖と帯水層の交換・湖岸の地下水位](#uc-lake-aquifer) | [構造物](structure.md#湖水位の地下水頭強制dam_gw)+[地下水](gwflow.md) | [test/lake](../../test/lake/README.md) |
-| [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md)<br>[test/petmelt](../../test/petmelt/README.md) |
+| [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md)<br>[test/meteo](../../test/meteo/README.md)<br>[test/petmelt](../../test/petmelt/README.md) |
 | [農地の暗渠排水](#uc-tile-drain) | [地下水](gwflow.md) | — |
 | [井戸揚水・地下水位の低下](#uc-well) | [地下水](gwflow.md) | [river_bank_storage](../../examples/river_bank_storage/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/pump](../../test/pump/README.md) |
 | [カナート(横井戸)の集水と湧出](#uc-qanat) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md) |
@@ -124,13 +124,13 @@
 | [降雨をそのまま載せる氾濫(rain-on-grid)](#uc-rain-on-grid) | [降雨・気象](forcing.md)(+[地下水](gwflow.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md) |
 | [合流点の背水による支川の氾濫](#uc-confluence) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [confluence_backwater](../../examples/confluence_backwater/README.md)<br>[test/tjunction](../../test/tjunction/README.md) |
 | [川の立体交差(底樋・水路橋)](#uc-river-crossing) | [河道](channel.md)+[構造物](structure.md#川の立体交差底樋水路橋) | [test/crossing](../../test/crossing/README.md) |
-| [霞堤・越流堤・二線堤・輪中の治水効果](#uc-levee-system) | [河道](channel.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[retention_basin](../../examples/retention_basin/README.md) |
+| [霞堤・越流堤・二線堤・輪中の治水効果](#uc-levee-system) | [河道](channel.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[retention_basin](../../examples/retention_basin/README.md)<br>[test/overfall](../../test/overfall/README.md) |
 | [水害防備林・河道内樹林の抵抗](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗) | [floodplain_forest](../../examples/floodplain_forest/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
 | [遊水地・調節池の効果](#uc-retention) | [地理情報](geoinfo.md)+[河道](channel.md)+[構造物](structure.md) | [retention_basin](../../examples/retention_basin/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md) |
 | [ダムの洪水調節・過去の出水の再現](#uc-dam-control) | [構造物](structure.md) | [test/damops](../../test/damops/README.md) |
 | [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)) | [debris_dam](../../examples/debris_dam/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/dambreak](../../test/dambreak/README.md)<br>[test/dryfront](../../test/dryfront/README.md) |
 | [天然ダムの決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
-| [河川堤防の破堤氾濫](#uc-levee-breach) | [河道](channel.md)、または[規定底面運動](bedmotion.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[breach_forest](../../examples/breach_forest/README.md) |
+| [河川堤防の破堤氾濫](#uc-levee-breach) | [河道](channel.md)、または[規定底面運動](bedmotion.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/overfall](../../test/overfall/README.md) |
 | [市街地を襲う氾濫](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[underground_mall](../../examples/underground_mall/README.md)<br>[breach_forest](../../examples/breach_forest/README.md) |
 | [洪水・土石流による家屋の流失](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
 | [流木を伴う洪水](#uc-driftwood) | [流木](driftwood.md) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[test/driftwood](../../test/driftwood/README.md) |
@@ -172,6 +172,8 @@
   壁を立てない区間(fn_bank の −999)、越流堤は天端の低い区間。
 - 越流は正面越流の本間公式で、横越流と天端の形の違いは係数 bank_cw で一様に変えるだけ。遊水への効き方は
   [遊水地・調節池の効果](#uc-retention)。
+- 河道の仮想壁面は川沿いにしか置けないので、川から離れた二線堤・道路の盛土は地形のセルで表す。天端が 1 セルなら
+  f_overfall = 1([越流と段落ち](overflow.md#4-使い方))。
 
 <a id="uc-vegetation"></a>**水害防備林・河道内樹林・海岸林の抵抗(樹林による洪水・津波の減勢)**
 - 樹木群は地理情報の層ごとの抵抗の密度(fn_vegdrag1〜3・fn_vegtop1〜3)で与え、そのセルの粗度は林床の値にする
@@ -205,7 +207,9 @@
 <a id="uc-levee-breach"></a>**河川堤防の破堤氾濫**
 - 堤防が仮想壁面なら、&list_channel_breach の天端の時系列。DEM に堤防が標高として入っている(解像堤防)なら、破堤口の
   セルの地盤高を時刻歴で下げる(make_breach.py が表と窓付き変位ファイルを作る)。家屋の流失は家屋破壊 fn_bldgdebris を重ねる。
-- 決壊口の幅・深さの進行は入力で与える。解像堤防の破堤は規定の形状変化で、土層厚は変えない。
+- 決壊口の幅・深さの進行は入力で与える。解像堤防の破堤は規定の形状変化で、土層厚は変えない。解像堤防の越水量は、天端が
+  流れの向きに 2 セル以上あれば限界流とほぼ合い、1 セルなら f_overfall = 1 にする
+  ([越流と段落ち](overflow.md#42-地形で表した堤防で越流が起きたら))。
 - 実験室の規模では、乾いた堤内地へ広がる氾濫の先端は遅く、広がりは狭く出る(水槽実験の例題 breach_forest で、1.25 s の
   先端が計測より 0.7 m 後ろ。&list_enc の f_front_velocity = 1 で 0.4 m 後ろ)。現地の規模の破堤の氾濫では、先端の遅れは
   結果にほとんど表れない([前縁の遅れ](front_lag.md#5-encflow-での使い方) §5)。
@@ -500,7 +504,8 @@
 
 <a id="uc-reservoir-sediment"></a>**貯水池の堆砂・排砂**
 - ダムと排砂ゲートは地形で表す(構造物は土砂を運ばない)。ゲートは規定底面運動(fn_bedmotion)でセルの地盤を下げて開け、
-  堆砂の保存から f_state_restore = 2 で続ける。越流部の天端は 2 セル以上にする(1 セルでは直下の落差で越流量が過大)。
+  堆砂の保存から f_state_restore = 2 で続ける。越流部の天端は 2 セル以上にする(1 セルでは越流量が過大。
+  2 セルにできなければ f_overfall = 1。[越流と段落ち](overflow.md#41-堤防堰の表し方を選ぶ))。
 - 砂礫は掃流砂 f_fluvial(fluv_route = 1・fluv_stepcap = 1)、シルトは浮遊土砂 f_suspend と f_bedfines、何十年分は morfac。
 - デルタの前面は安息角で決まり観測より急。濁水の潜り込み(密度流)・成層は表さない
   ([貯水池の濁水の潜り込み](#uc-density-current))。粒径による分級は混合粒径 f_bedmix。
@@ -846,7 +851,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [融雪出水・融雪と降雨](#uc-snowmelt) | [降雨・気象](forcing.md) | [snowmelt_frost](../../examples/snowmelt_frost/README.md)<br>[test/petmelt](../../test/petmelt/README.md) |
+| [融雪出水・融雪と降雨](#uc-snowmelt) | [降雨・気象](forcing.md) | [snowmelt_frost](../../examples/snowmelt_frost/README.md)<br>[test/meteo](../../test/meteo/README.md)<br>[test/petmelt](../../test/petmelt/README.md) |
 | [凍土による浸透の抑制](#uc-frozen-soil) | [地下水](gwflow.md)+[降雨・気象](forcing.md) | [snowmelt_frost](../../examples/snowmelt_frost/README.md)<br>[test/frost](../../test/frost/README.md) |
 | [氷河湖決壊洪水(GLOF)](#uc-glof) | [氷河](glacier.md)+[河道](channel.md) | — |
 | [氷河の成長・後退と谷の侵食](#uc-glacier) | [氷河](glacier.md) | [glacier_valley](../../examples/glacier_valley/README.md)<br>[test/glacier](../../test/glacier/README.md) |

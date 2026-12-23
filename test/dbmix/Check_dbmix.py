@@ -10,11 +10,10 @@
 #   (4) 粒径階ごとの保存(w3・tk3・s3): 河床の台帳と流れの台帳の残差、河床の側と流れの側の交換の一致、
 #       保存から数えた粒径階ごとの総量(河床 + 流れ)= 初期の総量、柱の和 = hs、組成の和 = 1
 #   (5) 全層の流動化(r3): 流動化した柱の組成 φ* = {L_a A + (D − L_a) B}/D が、流れと積もった河床の
-#       どこでも保たれる(侵食される土層がほかにない)。単一粒径の r1 との地形の差は緩い許容(TOL_R)で
-#       比べる。流れが止まる判定(降伏・低速凝集)をまたぐ構成で、丸めの差が拡大するため(単一粒径の r1
-#       そのものが、最適化のビルドと境界検査つきのビルドで 2 cm 違う。厳密な一致は (1)・(2) で確かめる)。
-#       fast のビルド(make.inc の OPT = fast)では、この地形の差は判定しない(r1・r3 が既定のビルドと
-#       1.7〜1.8e-2 m 違い、r3 と r1 の差が TOL_R を超える。developer.md §170.7・§172)
+#       どこでも保たれる(侵食される土層がほかにない)。単一粒径の計算との一致は、2.5 s で終える r3e と r1e で
+#       確かめる(土砂の大部分がまだ流れていて、丸めの差が広がる前)。止まるまで進めると、流れの計算が、土石流の
+#       先端の乾いたセルでごく小さい地盤の差を大きな通過幅の差に変えるので、r3 と r1 の地形は 1e-3〜2e-2 m 違う。
+#       その差は表示するだけで、判定しない(developer.md §201.11・§201.13)
 #   (6) 上半分の流動化(rp3。1 ステップ): 崩壊域のセルの柱が (1 − λ){L_a A + (D − L_a) B}、残った土層の
 #       交換層と下層の組成が B(交換層は下層から作り直される)
 #   (7) 境界から入る土石流(b3): 流入と流出の粒径階の比 = inflow_csfrac、流れと堆積の組成 = 同じ、
@@ -44,8 +43,6 @@
 #   (15) 全域を掃流の型に(db_seltan = 10)、限界掃流力をほぼ 0 に(selb1): 粒径を選ばない selb0 と丸めの範囲で
 #       一致(流速がほぼ 0 の流れの先端のセルだけで判定が働く)
 #   (16) 全域を掃流の型に、限界掃流力を非常に大きく(selc3): 土石流の式は何も侵食しない
-import glob
-import os
 import re
 import struct
 import sys
@@ -62,7 +59,7 @@ TOL_FRAC = 1.0e-11      # 組成の差
 TOL_LED = 1.0e-9        # 台帳の残差・総量の差 (m3)
 TOL_PRINT = 1.0e-6      # 画面の台帳の在庫どうしの差 (m3。在庫は 10 桁の表示なので、100 m3 の在庫で 1e-7 まで)
 TOL_MUSCL = 0.02        # MUSCL の札つきの差の、地形の変化に対する比の上限
-TOL_R = 1.0e-2          # r1 と r3 の地形の差 (m。堆積の最大厚 0.7 m の 1.5 %。同じビルドの中では 3e-5〜1e-3 m)
+TOL_R = 1.0e-10         # r1e と r3e の差 (m。2.5 s。ビルドと設定を変えても 1.1e-13 m まで)
 SD_FILM = 4.6e-308      # film3 の膜の厚さ (m。崩壊深はその半分)
 MIN_ACT = 1.0e-2        # 交換の活性の下限 (m3)
 
@@ -74,15 +71,6 @@ def check(ok, msg):
     print(("PASS: " if ok else "FAIL: ") + msg)
     if not ok:
         rc = 1
-
-
-def build_opt():
-    """直近のビルドの最適化(make.inc の OPT)。src のスタンプ .mode_<MODE>_<MPIID>_<PREC>_<OPT> の末尾から読む
-    (Compare_ref.sh と同じ。fast・strict 以外 = スタンプがない・OPT を持たない古い形式のときは空)"""
-    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src")
-    stamps = sorted(glob.glob(os.path.join(src, ".mode_*")))
-    opt = stamps[0].rsplit("_", 1)[-1] if stamps else ""
-    return opt if opt in ("fast", "strict") else ""
 
 
 def read_rec(f):
@@ -280,13 +268,16 @@ npatch = (RI2 - RI1 + 1) * (RJ2 - RJ1 + 1)
 tot0 = [CSTAR * SD_REL * p * npatch for p in phi]
 dtot = max(abs(a - b) for a, b in zip(tot, tot0))
 check(dtot < TOL_LED, "(5) r3: class totals = the fluidized totals (max diff %.1e of %.1f m3)" % (dtot, sum(tot0)))
-d = maxdiff(r1, r3, keys=("z",))
-msg = ("(5) r3 vs single-size r1: bed elevation within %.0e m (max diff %.1e m; deposit up to %.2f m)"
-       % (TOL_R, d, max(r3["sd"][i] for i in range(N) if not in_patch(i))))
-if build_opt() == "fast":
-    print("SKIP: " + msg + " -- not judged in the OPT=fast build")
-else:
-    check(d < TOL_R, msg)
+r1e, r3e = state("r1e"), state("r3e")
+moving = sum(r1e["hs"]) * DX * DX
+dzout = max(abs(r1e["z"][i] - z0_of(i)) for i in range(N) if not in_patch(i))
+check(moving > 0.9 * sum(tot0) and dzout > 1.0e-2, "(5) r1e: at 2.5 s the solids are on the move (%.1f of %.1f m3) and "
+      "the bed outside the release area has changed (max %.1e m)" % (moving, sum(tot0), dzout))
+d = maxdiff(r1e, r3e)
+check(d < TOL_R, "(5) r3e vs single-size r1e: same depth, bed, soil depth and solids at 2.5 s (max diff %.1e m)" % d)
+print("NOTE: (5) r3 vs single-size r1 at 20 s: bed elevation max diff %.1e m, deposit up to %.2f m (not judged: "
+      "rounding differences grow at the dry front)"
+      % (maxdiff(r1, r3, keys=("z",)), max(r3["sd"][i] for i in range(N) if not in_patch(i))))
 
 # ---- (6) 上半分の流動化(1 ステップ)
 rp = state("rp3")

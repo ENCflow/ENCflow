@@ -80,6 +80,9 @@ summary.csv にも適用されます。`FILENUMBER.csv`・ログ・設定ファ�
   (GDAL なら `gdal_translate -of EHdr -ot Float32 in.txt out.bil`、
   `gdal_translate -of GTiff in.txt out.tif` で変換できます)。
   マスク類(領域・海域・河道)は窓を決めるために全域を読みます(整数)。
+  降水の分布(`prtype` = 2・3)も、各ランクが担当する範囲だけを読みます。気温の分布(`fn_tempmap`)・遮断の分布・
+  初期の積雪水量(`fn_snow_swe0`)・氷河の初期の氷厚(`fn_glacier_hi0`)は rank 0 が全域を読んで配るので、
+  ファイルの全体を読みます。
 
 ## 出力形式(f_output_mode)
 

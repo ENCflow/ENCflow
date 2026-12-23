@@ -832,7 +832,12 @@ the maximum velocity V9999) with speeds along the slope needs a conversion.
   crest of a wall) the cell at the brink tends to dry, and the water surface upstream
   can become deeper than the friction-controlled estimate (6.2 mm on a schematic flat
   roof on a 1 m grid, against an estimate of about 4 mm at the centre of the roof from
-  friction; developer.md §93). At a cell next to an inactive cell, the gradient along
+  friction; developer.md §93). When a step is higher than the cell width, the
+  correction $`1/(1 + \lvert\nabla z\rvert^2)`$ weakens even the force that pushes the
+  water off the step. The higher the step, the smaller the overflow (0.67 to 0.84 times
+  critical flow when the wall in front is twice the cell width), so computations that
+  look at the discharge over levees, weirs or cliffs use `f_overfall = 1`
+  ([Overflow and free overfall](overflow.md) §3). At a cell next to an inactive cell, the gradient along
   that axis is the difference toward the valid side only (a correct estimate on a slope
   at the edge of the domain), so a step on the other side makes the factor of 2 too
   large. In a test of a one-cell channel with an inactive cell on one side and a bank

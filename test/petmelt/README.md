@@ -404,7 +404,8 @@ $`-\Delta t\,\mathrm{TV}(r)`$(項目 4)です。
 - **暦と可照時間**: 北緯 35° の 3 月(春分の近く)と 7 月だけで、白夜・極夜のクランプ、南半球、ほかの季節は確かめません。Cooper の式も
   FAO-56 の式も 1 年を 365 日とする近似で、赤緯が 0 になる日は実際の春分(2026 年は 3 月 20 日)から 1〜2 日ずれます。この近似の
   誤差は両方に共通に残り、判定しません。
-- **気温**: 一様な気温の系列(構成ごとに折れ線 1 本)だけで、標高による補正(`temp_lapse`)と気温の分布は使いません。
+- **気温**: 一様な気温の系列(構成ごとに折れ線 1 本)だけで、標高による補正(`temp_lapse`)と気温の分布は使いません
+  (標高補正・気温の地図・オフセットと、1 年を通す暦は [test/meteo](../meteo/README.md) が見ます)。
 - **蒸発散の段**: 水は地表水だけで、樹冠保水・ため池やダム・地下水の段への配分はこの検定に入りません(地下水の段と抑制は
   [test/evapdry](../evapdry/README.md)、河道幅・断面形のセルは [test/gwwidth](../gwwidth/README.md)・[test/gwsect](../gwsect/README.md))。
   一定の PET(`f_evmodel = 1`)と時系列(`f_evmodel = 5`)は [test/icevap](../icevap/README.md)・[test/wqsalt](../wqsalt/README.md) にあります。
@@ -442,8 +443,8 @@ N が 1 でなければ全部の構成を同じ実行ファイルの 1 ランク
 
 - [降雨・気象](../../docs/users_guide/forcing.md#蒸発散list_evap) — 蒸発散(`f_evmodel`・`evap_kc`・`lat`・`temp_normal`・
   `evap_monthly`)、[積雪・融雪](../../docs/users_guide/forcing.md#積雪融雪list_snow)、[気象強制場](../../docs/users_guide/forcing.md#気象強制場list_meteo)の
-  気温の系列と、[できないことと精度の限界](../../docs/users_guide/forcing.md#できないことと精度の限界)
-- [降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md) — 可能蒸発散の式(§3)と度日法(§4)
+  気温の系列と、[できること・できないこと](../../docs/users_guide/forcing.md#できることできないこと)
+- [降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md) — 可能蒸発散の式(§3)と度日法(§4)、[精度と限界](../../docs/users_guide/forcing_models.md#6-精度と限界)(§6)
 - developer.md §27(蒸発散)・§27.4(この検定と Hamon 式の出典)・§27.5(Hamon 式の 0 ℃ 未満と Thornthwaite 式の高温の式)・
   §29(気象強制場と暦)・§31(積雪・融雪)
 

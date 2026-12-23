@@ -36,6 +36,7 @@ module m_intercept_initloss
   !      端数を持つ(乗除の往復)。質量台帳との突き合わせは相対
   !      1e-14 程度を同値とみなすこと
   ! ==============================================================
+  use, intrinsic :: ieee_arithmetic, only : ieee_is_nan
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo
   use m_state, only : t_state
@@ -181,9 +182,9 @@ subroutine read_smax_map(ici, p, g, fn)
     do j = 1, g%ny
       do i = 1, g%nx
         if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
-        if (smap(i,j) < 0.0) then
+        if (ieee_is_nan(smap(i,j)) .or. smap(i,j) < 0.0) then
           write(msg,'(a,2i7,es12.4)') &
-                "list_intercept_initloss: fn_icsmax has a negative value at cell", i, j, smap(i,j)
+                "list_intercept_initloss: fn_icsmax has a negative or NaN value at cell", i, j, smap(i,j)
           call par_abort(trim(msg))
         end if
       end do

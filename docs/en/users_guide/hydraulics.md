@@ -27,10 +27,11 @@ overtopping); the design history is in developer.md §17, §22, §68.30 and
 
 ## 1. Weir formula (Honma)
 
-Levee overtopping, the free-surface regime of culverts and the drop at a
-river mouth all use Honma's weir formula[^honma40]. With the upstream
-overflow depth $`h_1`$ and the downstream one $`h_2`$ (both above the crest
-or invert):
+Levee (virtual wall) overtopping and the free-surface regime of culverts use
+Honma's weir formula[^honma40] (for where formulas are used and where the
+shallow water equations are solved as they are, see
+[Overflow and free overfall](overflow.md)). With the upstream overflow depth
+$`h_1`$ and the downstream one $`h_2`$ (both above the crest or invert):
 
 ```math
 q = 0.35\,h_1\sqrt{2g\,h_1}\quad\left(\frac{h_2}{h_1} < \frac{2}{3},\ \text{free}\right),
@@ -73,14 +74,16 @@ by the shallow water equations, not by the weir formula above. If the crest of t
 flow direction and a large drop lies right below it, the overflow comes out larger than the weir formula. The water of
 the crest cell is pulled by the steep water-surface gradient of the drop into supercritical flow, and the discharge of
 the edge from the pool onto the crest is not limited by the critical flow for the overflow depth of the pool (the cap
-on climbing edges, [`f_dry_head_cap`](dry_head_cap.md), does not act on a downward step). In a trial for the example
+on climbing edges, [`f_dry_head_cap`](dry_head_cap.md), limits the depth but not the velocity). In a trial for the example
 [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) (grid spacing 20 m), a 1-cell crest with a
 60 m wide spillway and a 30 m drop right below it passed 200 m³/s at an overflow depth of 0.53 m. Honma's free-overflow
 formula (above) gives 36 m³/s and the critical flow over a broad crest, $`q = (2/3)^{3/2}\sqrt{g}\,H^{3/2}`$, gives
 39 m³/s, so the overflow was about 5 times larger[^chow59]. With a 2-cell crest, 199 m³/s passed at an overflow depth of
 1.79 m, 0.89 times Honma's formula and about 0.8 times the critical flow over a broad crest. When a weir or dam is built
-from the terrain, make the crest of the spillway at least 2 cells long in the flow direction. Only these two crests were
-measured; crests with a small drop (such as a levee breach) have not shown this excess.
+from the terrain, make the crest of the spillway at least 2 cells long in the flow direction. The excess of a 1-cell
+crest appears even when the drop is smaller than the cell width. If 2 cells are not possible, `f_overfall = 1` in
+`&list_enc` brings the discharge of a 1-cell crest to critical flow. High steps, oblique overflow and submergence are
+covered in [Overflow and free overfall](overflow.md).
 
 ## 2. Culverts (sluices)
 
@@ -528,7 +531,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   gross and effective storage of the dam specifications.
 
 The coefficients 0.35 and 0.91 of levee overtopping ([channels](channel.md))
-are the Honma values of §1 and are not user parameters.
+are those of the Honma formula in §1. For channel levees they can be changed
+with `bank_cw` (§1); for seawalls they are fixed.
 
 ## 7. Verification cases
 
