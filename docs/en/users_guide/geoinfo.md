@@ -449,7 +449,15 @@ What cannot be done:
   area.
 - Where the sea is computed too (`fn_seaside`), the discharge over the seawall is, per unit length of the wall, 1.8 to 2.2
   times the value of the formula, that is, too large, with the default `f_opening_dynamic` (1.2 to 1.3 times with a sea
-  given by `fn_sw`; [Overflow and free overfall](overflow.md#51-list) §5.1).
+  given by `fn_sw`; [Overflow and free overfall](overflow.md#51-list) §5.1). For the same reason, the passage width of the
+  flow from the land to the sea through a flap (`f_seawall_mode = 1`) is 1.6 to 1.8 times that of the computation without
+  the wall.
+- Where the water surface stands several metres above the crest, as over a seawall drowned by a tsunami, the difference
+  between the water levels on the two sides of the wall reverses at every time step. The seawall lacks the limit on the
+  discharge that prevents this for the levees of channels. In trials (sea computed too, 10 m cells, 0.25 s) the difference
+  swung by ±0.7 m with 4 m of water above the crest, and by ±0.2 m with 2 m. The swing is proportional to the square of the
+  depth above the crest and to the square of the time step, so it settles with a shorter time step (±0.05 m at 0.0625 s
+  with 4 m of water). With a sea of given level (`fn_sw`) it is small: 0.03 m under the same conditions.
 - Seawalls are a feature of the ENC grid and cannot be used on the legacy STG grid (the run stops at start-up).
 
 ## Output and monitoring

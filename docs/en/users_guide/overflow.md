@@ -453,6 +453,10 @@ When a levee or weir made of terrain is the key point of a computation, obtain t
   direction of the wall). Relative to critical flow this is 1.06 to 1.19 times. For seawalls whose sea is computed too, as
   in tsunami runs (`fn_seaside`), the reassignment of passage widths (`f_opening_dynamic`; default 3) also acts on the edges
   that cross the wall, and the overflow becomes 1.8 to 2.2 times (1.2 to 1.3 times with `f_opening_dynamic = 0`).
+- **Deeply submerged seawalls.** Over a seawall whose crest lies several metres below the water surface, the difference
+  between the water levels on the two sides reverses at every time step. The levees of channels and the ridges of paddy
+  plots have a limit on the discharge that prevents this; the seawall does not (see "What cannot be done" in
+  [geographic information](geoinfo.md#seawall)).
 - **Levees of oblique channels one cell wide.** Where the channel cells touch only at corners, the overflow decreases as the
   channel turns away from the grid axes, to 0.88 times the value of the formula at 45°. The land cells on the two sides of
   such a channel touch at corners as well, so water behind the levee crosses the channel to the other side, whatever the

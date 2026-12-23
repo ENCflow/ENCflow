@@ -338,9 +338,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "dc2d4e059c91a422557c2795a119c61752ef5b534c62f59b3cb3bb329542194c",
-      "target_sha256": "b452e55f6b775ebe297970015ff6cb0ab8fec12ff098ae74bb35e5a9c9d722da",
-      "reviewer": "Claude (Claude Code session; the limit on the overflow over seawalls; changed lines compared side by side)",
+      "source_sha256": "f58b789956c4950d8235aadffe18b738879f0b7ab050fb109e0228e31064b50a",
+      "target_sha256": "536602ba102c3656536fc279f56b4829236392fe80fe26673841a4567a324205",
+      "reviewer": "Claude (Claude Code session; the limits on seawalls: the overflow length, the passage width of the flap mode and the reversal of the level difference over deeply submerged seawalls; changed lines compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -464,9 +464,9 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "dc2ffb0fddd905ec0e466a448fe7da87a22ec6570eabb3c865042d040b7215fb",
-      "target_sha256": "7d1d6aa65f52f59fba8fd2b2e2d3602826d9f236eab05633b70cfb024b7df988",
-      "reviewer": "Claude (Claude Code session; the overflow-length item of section 5.1 and the new item on oblique one-cell channels; changed lines compared side by side)",
+      "source_sha256": "0f53853f53b28057f2618f3712336123d67caf93d90c64d8251af8c0d5b751a2",
+      "target_sha256": "4b63ef2d0621af694e7177cf511e6737a3225a8664830ea2933b9617723badba",
+      "reviewer": "Claude (Claude Code session; the overflow-length item, the items on oblique one-cell channels and on deeply submerged seawalls of section 5.1; changed lines compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
