@@ -53,7 +53,6 @@ drainage model SWMM.
 - [Guide for use elsewhere](#guide-for-use-elsewhere)
 - [What this model cannot represent, and the limits of accuracy](#what-this-model-cannot-represent-and-the-limits-of-accuracy)
 - [Source of the data and conditions of use](#source-of-the-data-and-conditions-of-use)
-- [References](#references)
 - [Related documents](#related-documents)
 
 ## Experiment and data
