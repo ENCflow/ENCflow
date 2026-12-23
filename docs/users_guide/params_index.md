@@ -2,7 +2,7 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 910 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 920 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
@@ -308,6 +308,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | f_out_qqmaxt | &list_sysparam | [入出力](io.md) |
 | f_out_u | &list_sysparam | [入出力](io.md) |
 | f_out_v | &list_sysparam | [入出力](io.md) |
+| f_out_vgs | &list_sysparam | [入出力](io.md) |
 | f_out_vv | &list_sysparam | [入出力](io.md) |
 | f_out_vvmax | &list_sysparam | [入出力](io.md) |
 | f_out_wbd | &list_sysparam | [入出力](io.md) |
@@ -357,6 +358,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | f_user_routine | &list_geoinfo | [地理情報](geoinfo.md) |
 | f_user_routine | &list_initial | [初期条件](initial.md) |
 | f_uvtype | &list_initial | [初期条件](initial.md) |
+| f_vegloss | &list_vegloss | [木の流出と倒伏](vegloss.md) |
 | f_vegsub | &list_geoinfo | [地理情報](geoinfo.md) |
 | f_vz | &list_vz | [鉛直不飽和浸透(VZ)流出](vz.md) |
 | f_vz_bottom | &list_vz_column | [鉛直不飽和浸透(VZ)流出](vz.md) |
@@ -521,10 +523,14 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | fn_vegdrag1 | &list_geoinfo | [地理情報](geoinfo.md) |
 | fn_vegdrag2 | &list_geoinfo | [地理情報](geoinfo.md) |
 | fn_vegdrag3 | &list_geoinfo | [地理情報](geoinfo.md) |
+| fn_vegloss | &list_sysparam | [第I部(機能の有効化)](../users_guide.md) |
 | fn_vegtop1 | &list_geoinfo | [地理情報](geoinfo.md) |
 | fn_vegtop2 | &list_geoinfo | [地理情報](geoinfo.md) |
 | fn_vegtop3 | &list_geoinfo | [地理情報](geoinfo.md) |
 | fn_vegturb | &list_geomorph | [土砂・地形変化](geomorph.md) |
+| fn_vl_droot | &list_vegloss | [木の流出と倒伏](vegloss.md) |
+| fn_vl_mcrit | &list_vegloss | [木の流出と倒伏](vegloss.md) |
+| fn_vl_ntree | &list_vegloss | [木の流出と倒伏](vegloss.md) |
 | fn_vz | &list_sysparam | [鉛直不飽和浸透(VZ)流出](vz.md) |
 | fn_vz_base | &list_vz_zone | [鉛直不飽和浸透(VZ)流出](vz.md) |
 | fn_vz_zone | &list_vz | [鉛直不飽和浸透(VZ)流出](vz.md) |
@@ -815,6 +821,10 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | u0 | &list_initial | [初期条件](initial.md) |
 | uplift0 | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | v0 | &list_initial | [初期条件](initial.md) |
+| vl_droot | &list_vegloss | [木の流出と倒伏](vegloss.md) |
+| vl_mcrit | &list_vegloss | [木の流出と倒伏](vegloss.md) |
+| vl_ntree | &list_vegloss | [木の流出と倒伏](vegloss.md) |
+| vl_resid | &list_vegloss | [木の流出と倒伏](vegloss.md) |
 | vv | &list_sysparam | [浅水流計算](swflow.md) |
 | vz_base | &list_vz_zone | [鉛直不飽和浸透(VZ)流出](vz.md) |
 | vz_depth | &list_vz_column | [鉛直不飽和浸透(VZ)流出](vz.md) |

@@ -38,6 +38,10 @@ test $`h \le d_d`$.
 | ③ stopping / deposition $`h_d \to w_d`$ | all if $`h \le d_d`$; otherwise $`H < h_f`$ or $`V <`$ dw_vstop | rate dw_wstop |
 | ④ refloating $`w_d \to h_d`$ | with dw_wfloat > 0, $`H >`$ dw_rfloat $`\times h_f`$ and $`V >`$ dw_vfloat | rate dw_wfloat |
 
+In cells whose trees are managed by [Trees washed out and overturned](vegloss.md) (`fn_vegloss`), the
+share 1 − `vl_resid` of the standing stock goes to the moving wood in the step in which the trees are
+lost, in place of ① and ②.
+
 For each rate $`w`$ (m³/m²/s) the transfer in one step is capped by the
 remaining amount $`S`$ of the source ledger:
 

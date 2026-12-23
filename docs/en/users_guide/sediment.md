@@ -742,7 +742,8 @@ turbulence to the $`\tau_*`$ that moves the sand.
   uses the flow roughness alone.
 - **Relation to other settings**: `sed_rn`, `fluv_taufac` and `f_taupart = 1` act on the friction part only and leave the
   part of the turbulence unchanged. It cannot be combined with `f_taupart = 2` (which multiplies the transport itself) or
-  with the sediment of the wave field `f_wfsed` (the run stops at the start).
+  with the sediment of the wave field `f_wfsed` (the run stops at the start). In cells that lost their trees by
+  [Trees washed out and overturned](vegloss.md) (`fn_vegloss`), $`c_t`$ becomes smaller as well.
 
 Usage:
 

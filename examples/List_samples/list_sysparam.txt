@@ -59,6 +59,7 @@
   !fn_bedmotion = ""        ! 規定底面運動(地盤変位の時刻歴で z を強制。断層津波)
   !fn_gwflow = ""           ! 地下水
   !fn_geomorph = ""         ! 土砂・地形変化
+  !fn_vegloss = ""          ! 木の流出と倒伏(地理情報の fn_vegdrag1 が必須。users_guide/vegloss.md)
   !fn_wq = ""               ! 水質(負荷流出)
   !fn_swi = ""              ! 土壌雨量指数(専用ラン。users_guide/swi.md)
   !fn_vz = ""               ! 鉛直不飽和浸透(VZ)流出(users_guide/vz.md)

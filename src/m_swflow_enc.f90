@@ -4192,8 +4192,16 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     !   辺の両側のセルの係数 R (1/m) を、摩擦と同じ辺の水深 hhe と辺の Manning の n で計算して
     !   平均し、半陰の抗力 R_e·|V| を足す。家屋の抗力と同じく gv を掛けない(単位面積あたりの
     !   力を ρh で割った項)。無効のときは配列がなく、この判定だけが増える
-    if (g%nveg > 0) tfe = tfe - 0.5 * (vegdrag_coef(g, i, j, hhe, rne, ge) &
-                                       + vegdrag_coef(g, in, jn, hhe, rne, ge)) * vve
+    if (g%nveg > 0) then
+      if (s%vl_active) then
+        ! 木の流出と倒伏(fn_vegloss。§207): セルの C_D·a に、残っている抵抗の割合 s%vgf を掛ける
+        tfe = tfe - 0.5 * (vegdrag_coef(g, i, j, hhe, rne, ge, s%vgf(i,j)) &
+                           + vegdrag_coef(g, in, jn, hhe, rne, ge, s%vgf(in,jn))) * vve
+      else
+        tfe = tfe - 0.5 * (vegdrag_coef(g, i, j, hhe, rne, ge) &
+                           + vegdrag_coef(g, in, jn, hhe, rne, ge)) * vve
+      end if
+    end if
 
     ! 集積流木の抵抗(fn_dwtrap と f_dwjam = 1。§50.7)
     !   集積を多孔質の障害物として、半陰の抗力 κ0·min(w_e/h_f, φ)·|V| を足す。

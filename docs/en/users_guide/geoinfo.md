@@ -303,7 +303,8 @@ omitted.
 - Values in cells outside the domain are not used. A negative $`C_D a`$ and a wrong order of the layer tops (the
   top of a layer with drag at or below the top of the layer below) stop the computation at its start, with the
   position and the value.
-- Trees do not bend over or break, and the resistance does not change during the computation. Mixing in the
+- Trees do not fall, and the resistance does not change during the computation. The loss of trees by scour of the forest
+  floor or by the force of the flow is computed when [Trees washed out and overturned](vegloss.md) is enabled. Mixing in the
   shear layer at the forest margin, the reconfiguration of flexible branches and the bed shear inside submerged
   vegetation are not represented (limitations in the [explanation](vegetation.md#11-limitations-and-accuracy)
   §11).

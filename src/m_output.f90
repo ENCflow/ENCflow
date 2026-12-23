@@ -165,6 +165,9 @@ subroutine output_state(o, p, g, s, k)
   if (p%f_out_wd > 0 .and. allocated(s%wd)) call output_matrix(o, p, g, "Wd", s%wd, k)
   ! 集積流木 (m3/m2。fn_dwtrap 指定時のみ = 前提検証は m_driftwood_init。§50.7)
   if (p%f_out_wj > 0 .and. allocated(s%wj)) call output_matrix(o, p, g, "Wj", s%wj, k)
+  ! 立っている木の割合(0〜1。木を管理しないセルは −1。fn_vegloss 有効時のみ = 前提検証は
+  ! m_vegloss_init。§207)
+  if (p%f_out_vgs > 0 .and. allocated(s%vgs)) call output_matrix(o, p, g, "Vs", s%vgs, k)
   ! 流動瓦礫・堆積瓦礫・家屋の破壊率(fn_bldgdebris 有効時のみ = 前提検証は
   ! m_bldgdebris_init。§63)
   if (p%f_out_hbd > 0 .and. allocated(s%hbd)) call output_matrix(o, p, g, "Bf", s%hbd, k)
@@ -306,6 +309,9 @@ subroutine output_summary(o, p, g, s, k)
   ! 流木の期間最大到達量 max(hd+wd)(f_out_wd。§50)
   if (p%f_out_wd > 0 .and. allocated(s%wdmax)) &
     call output_matrix(o, p, g, "Wd", s%wdmax, k)
+  ! 残っている根の強さに対する、木に働くモーメントの比の期間最大(f_out_vgs。倒伏を判定しないセルは −1。§207)
+  if (p%f_out_vgs > 0 .and. allocated(s%vgm)) &
+    call output_matrix(o, p, g, "Vm", s%vgm, k)
   ! 瓦礫の期間最大到達量 max(hbd+wbd)と流木・瓦礫込み最大流体力(§63)
   if (p%f_out_wbd > 0 .and. allocated(s%wbdmax)) &
     call output_matrix(o, p, g, "Bd", s%wbdmax, k)

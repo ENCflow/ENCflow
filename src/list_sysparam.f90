@@ -89,6 +89,8 @@ module list_sysparam
     integer :: f_out_hd = 0                       ! ファイル出力(流動流木Hd0001。fn_driftwood 必須。§50)
     integer :: f_out_wd = 0                       ! ファイル出力(堆積流木Wd0001+期間最大到達量Wd9999)
     integer :: f_out_wj = 0                       ! ファイル出力(集積流木Wj0001。fn_dwtrap 必須。§50.7)
+    integer :: f_out_vgs = 0                      ! ファイル出力(立っている木の割合Vs0001+モーメントの比の期間最大
+                                                  !   Vm9999。fn_vegloss 必須。§207)
     integer :: f_out_hbd = 0                      ! ファイル出力(流動瓦礫Bf0001。fn_bldgdebris 必須。§63)
     integer :: f_out_wbd = 0                      ! ファイル出力(堆積瓦礫Bd0001+期間最大到達量Bd9999)
     integer :: f_out_bds = 0                      ! ファイル出力(家屋の破壊率Bs0001)
@@ -129,6 +131,7 @@ module list_sysparam
     character(len=maxpathlen) :: fn_salt = ""            ! 淡塩2層設定ファイル
     character(len=maxpathlen) :: fn_swi = ""             ! 土壌雨量指数設定ファイル(§49)
     character(len=maxpathlen) :: fn_driftwood = ""       ! 流木設定ファイル(§50)
+    character(len=maxpathlen) :: fn_vegloss = ""         ! 木の流出と倒伏の設定ファイル(§207)
     character(len=maxpathlen) :: fn_bldgdebris = ""      ! 家屋破壊・瓦礫設定ファイル(§63)
     character(len=maxpathlen) :: fn_vz = ""              ! 鉛直不飽和浸透(VZ)流出設定ファイル(§87)
     character(len=maxpathlen) :: fn_sfm = ""             ! 貯留関数法の区画流出設定ファイル(§106)
@@ -224,6 +227,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   integer :: f_out_hd                        ! ファイル出力(流動流木Hd0001)
   integer :: f_out_wd                        ! ファイル出力(堆積流木Wd0001/Wd9999)
   integer :: f_out_wj                        ! ファイル出力(集積流木Wj0001)
+  integer :: f_out_vgs                       ! ファイル出力(立っている木の割合Vs0001/Vm9999)
   integer :: f_out_hbd, f_out_wbd, f_out_bds, f_out_fdmax  ! ファイル出力(瓦礫 Bf/Bd/Bs/Fd。§63)
   integer :: f_disp_debug                    ! 画面表示(S 系列を全有効桁で表示)
   integer :: f_disp_h                        ! 画面表示(最大水深 h_max)
@@ -252,6 +256,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   character(:), allocatable :: fn_salt       ! 淡塩2層設定ファイル
   character(:), allocatable :: fn_swi        ! 土壌雨量指数設定ファイル
   character(:), allocatable :: fn_driftwood  ! 流木設定ファイル
+  character(:), allocatable :: fn_vegloss    ! 木の流出と倒伏の設定ファイル
   character(:), allocatable :: fn_bldgdebris ! 家屋破壊・瓦礫設定ファイル
   character(:), allocatable :: fn_vz         ! 鉛直不飽和浸透(VZ)流出設定ファイル
   character(:), allocatable :: fn_sfm        ! 貯留関数法の区画流出設定ファイル
@@ -280,12 +285,12 @@ subroutine list_sysparam_read(list, fn_sysparam)
                         f_out_vv, f_out_qq, f_out_qc, f_out_qd, &
                         f_out_hmax, f_out_hmaxt, f_out_vvmax, f_out_qqmax, f_out_qqmaxt, f_out_qqmaxd, &
                         f_out_hs, f_out_fs, f_out_bmix, f_out_dmax, f_out_dmaxt, f_out_fmax, &
-                        f_out_hd, f_out_wd, f_out_wj, f_out_hbd, f_out_wbd, f_out_bds, f_out_fdmax, &
+                        f_out_hd, f_out_wd, f_out_wj, f_out_vgs, f_out_hbd, f_out_wbd, f_out_bds, f_out_fdmax, &
                         f_disp_debug, f_disp_h, f_disp_vv, f_disp_qq, f_disp_cn, &
                         f_out_ddd, f_out_dda, f_out_pre, f_out_hrs, f_out_fr, f_out_cn, f_out_hg, &
                         fn_geoinfo, fn_initial, fn_precip, fn_reservoir, fn_tide, fn_boundary, &
                         fn_structure, &
-                        fn_record, fn_geomorph, fn_wave, fn_gwflow, fn_intercept, fn_evap, fn_meteo, fn_wq, fn_snow, fn_glacier, fn_lavaflow, fn_bedmotion, fn_salt, fn_swi, fn_driftwood, fn_bldgdebris, fn_vz, fn_sfm, fn_paddy, fn_wavefield, fn_channel, fn_enc, fn_nest, &
+                        fn_record, fn_geomorph, fn_wave, fn_gwflow, fn_intercept, fn_evap, fn_meteo, fn_wq, fn_snow, fn_glacier, fn_lavaflow, fn_bedmotion, fn_salt, fn_swi, fn_driftwood, fn_vegloss, fn_bldgdebris, fn_vz, fn_sfm, fn_paddy, fn_wavefield, fn_channel, fn_enc, fn_nest, &
                         fn_log, dir_data, dir_result, dir_save, outfn_suffix, out_fill
 
   ! ネームリストにありながらファイルに記述のなかった変数は、
@@ -359,6 +364,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   f_out_hd = list%f_out_hd
   f_out_wd = list%f_out_wd
   f_out_wj = list%f_out_wj
+  f_out_vgs = list%f_out_vgs
   f_out_hbd = list%f_out_hbd
   f_out_wbd = list%f_out_wbd
   f_out_bds = list%f_out_bds
@@ -390,6 +396,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   fn_salt = list%fn_salt
   fn_swi = list%fn_swi
   fn_driftwood = list%fn_driftwood
+  fn_vegloss = list%fn_vegloss
   fn_bldgdebris = list%fn_bldgdebris
   fn_vz = list%fn_vz
   fn_sfm = list%fn_sfm
@@ -480,6 +487,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   list%f_out_hd = f_out_hd
   list%f_out_wd = f_out_wd
   list%f_out_wj = f_out_wj
+  list%f_out_vgs = f_out_vgs
   list%f_out_hbd = f_out_hbd
   list%f_out_wbd = f_out_wbd
   list%f_out_bds = f_out_bds
@@ -511,6 +519,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   list%fn_salt = fn_salt
   list%fn_swi = fn_swi
   list%fn_driftwood = fn_driftwood
+  list%fn_vegloss = fn_vegloss
   list%fn_bldgdebris = fn_bldgdebris
   list%fn_vz = fn_vz
   list%fn_sfm = fn_sfm
@@ -547,6 +556,7 @@ subroutine list_sysparam_read(list, fn_sysparam)
   if (trim(list%fn_salt) == "-") list%fn_salt = trim(fn_sysparam)
   if (trim(list%fn_swi) == "-") list%fn_swi = trim(fn_sysparam)
   if (trim(list%fn_driftwood) == "-") list%fn_driftwood = trim(fn_sysparam)
+  if (trim(list%fn_vegloss) == "-") list%fn_vegloss = trim(fn_sysparam)
   if (trim(list%fn_bldgdebris) == "-") list%fn_bldgdebris = trim(fn_sysparam)
   if (trim(list%fn_vz) == "-") list%fn_vz = trim(fn_sysparam)
   if (trim(list%fn_sfm) == "-") list%fn_sfm = trim(fn_sysparam)

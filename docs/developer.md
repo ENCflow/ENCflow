@@ -128,7 +128,7 @@
 ### 流木
 
 - 現行: [流木](users_guide/driftwood.md)・[流木モデルの解説](users_guide/driftwood_models.md)
-- 記録: [§50](developer/050.md)・[§50.12](developer/050.md)(test/driftwood の判定 (3) を遷緩点を越えた正味の運搬に。土石流で生じた流木の運搬は未検定)・[§204.6](developer/204.md)(海岸林の林床の侵食と木の流出: 試作で見た効き方と案)
+- 記録: [§50](developer/050.md)・[§50.12](developer/050.md)(test/driftwood の判定 (3) を遷緩点を越えた正味の運搬に。土石流で生じた流木の運搬は未検定)・[§204.6](developer/204.md)(海岸林の林床の侵食と木の流出: 試作で見た効き方と案)・[§207](developer/207.md)(木の流出と倒伏 fn_vegloss: 失われた木の材積を流木へ渡す)
 
 ### 溶岩流
 

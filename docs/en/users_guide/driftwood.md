@@ -408,7 +408,9 @@ field.
   `vol_deposit_m3` (deposited), all in m³ after the area conversion.
   Only when `fn_dwtrap` is given (or a culvert has `culv_jam = 1`), two columns are added at
   the end: the cumulative `trap_m3` (capture at structures) and the current store `vol_jam_m3`
-  (jam). There is no breakdown per culvert (read it from the inlet cells of `Wj0001...`).
+  (jam). There is no breakdown per culvert (read it from the inlet cells of `Wj0001...`). With
+  [Trees washed out and overturned](vegloss.md) (`fn_vegloss`), the cumulative wood released by its
+  conditions is added as the last column, `rec_veg_m3`.
 - Log.txt has no driftwood column.
 
 **Measurements** (probe and transect columns)
@@ -448,6 +450,9 @@ field.
   surges). Hydraulic recruitment also works without geomorph. Erosion
   entrainment does not trigger unless z falls below the reference level
   by more than the rooting threshold.
+- In cells whose trees are managed by [Trees washed out and overturned](vegloss.md) (`fn_vegloss`), the rules
+  of hydraulic recruitment and erosion entrainment do not act. The share 1 − `vl_resid` of the standing stock
+  becomes floating wood in the step in which the trees are lost, and the rest stays in the standing stock.
 - Floating wood entering a **dam capture zone** is trapped by the dam
   (releases carry no wood). **Culverts and pumps** transfer water only,
   so wood accumulates upstream of such works (= upper-bound estimate of

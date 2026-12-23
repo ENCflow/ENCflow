@@ -509,6 +509,7 @@ module m_geomorph
     real :: rns = huge(1.0)          ! 砂粒の粗度 n_s(sed_rn)。流砂の τ* は min(n, n_s) で求める(huge = 使わない。§203)
     logical :: vtb = .false.         ! 幹の後流の乱れによるせん断の増し(fn_vegturb の指定あり。§207)
     real, allocatable :: ct(:,:)     ! その係数 c_t = 足すせん断速度の 2 乗 / 流速の 2 乗(>= 0。帯±ハロ。指定時のみ確保)
+    real, allocatable :: ct0(:,:)    ! 木の流出と倒伏(fn_vegloss)があるときの、すべての木が立っている c_t(与えた値の写し)
     real :: esa = 0.0                ! 平衡濃度係数(C_eq = esa・(τ*/τ*c - 1))
     ! 濃い浮遊砂(§183): 体積濃度 hs/(vh + hs) の上限と、希薄の目安 0.1 を超えたセル更新の診断
     real :: scmax = 0.0              ! 上限 susp_cmax(体積濃度。0 = 上限なし)
@@ -1204,6 +1205,27 @@ pure function vegturb_tau_e(gm, gg, s, i, j, in, jn, vve, ue, d) result(t)
   end if
   t = t / (gm%sgrav * gg * d)
 end function
+
+!----------------------------------------------------------------------
+! 木の流出と倒伏(fn_vegloss。§207)で抵抗が減ったセルの、幹の後流の乱れの係数 c_t を減らす
+!   後流の乱れのエネルギーは (C_D φ/(1 − φ))^(2/3) に比例する(Tanino と Nepf 2008)。樹林の φ は小さく 1 − φ の
+!   変化は無視できるので、C_D·a に掛ける割合 F = s%vgf に対して c_t = c_t0·F^(2/3) とする。すべての木が立っている
+!   セル(F = 1)は与えた値のまま。s%vgf はハロまで交換済み(m_vegloss。判定は前のステップの末尾の値)
+!----------------------------------------------------------------------
+subroutine vegturb_follow_loss(gm, s)
+  type(t_geomorph), intent(inout) :: gm
+  type(t_state), intent(in) :: s
+  integer :: i, j
+  if (.not. allocated(gm%ct0)) allocate(gm%ct0, source = gm%ct)
+  !$omp parallel do schedule(static) private(i, j) &
+  !$omp   default(none) shared(dcp, gm, s)
+  do j = dcp%jsh, dcp%jeh
+    do i = dcp%ish, dcp%ieh
+      if (s%vgf(i,j) < 1.0) gm%ct(i,j) = gm%ct0(i,j) * s%vgf(i,j)**(2.0/3.0)
+    end do
+  end do
+  !$omp end parallel do
+end subroutine
 
 !----------------------------------------------------------------------
 ! 抵抗分割の係数 φ(h) を、セルごとの D84 で求める(taufac_h の抵抗分割の式。混合粒径の組成からの D84 の
@@ -2075,6 +2097,9 @@ subroutine m_geomorph_calc(gm, p, g, s, b, it)
   ! 実効時間刻み(間欠実行 × 加速係数)
   dts = p%dt * gm%idt_geomorph * gm%morfac
 
+  ! 木の流出と倒伏(fn_vegloss。§207)で抵抗が減ったセルは、幹の後流の乱れの係数も減らす
+  if (gm%vtb .and. s%vl_active) call vegturb_follow_loss(gm, s)
+
   ! --- 有効なプロセスを順に適用(それぞれ自帯 js..je を更新) ---
   ! 浮遊砂の E-D は水柱側が水理時間(morfac なし)、河床側が ×morfac の
   ! 台帳分離(MORFAC 方式。geomorph_plan.md §4)のため dtw を別に渡す
@@ -2464,6 +2489,7 @@ subroutine m_geomorph_dispose(gm, p, g, s)
   if (allocated(gm%upmap)) deallocate(gm%upmap)
   if (allocated(gm%wmap)) deallocate(gm%wmap)
   if (allocated(gm%ct)) deallocate(gm%ct)
+  if (allocated(gm%ct0)) deallocate(gm%ct0)
   if (allocated(gm%flv%rsec)) deallocate(gm%flv%rsec)
   if (allocated(gm%fix%zref)) deallocate(gm%fix%zref)
   if (allocated(gm%dbr%fx)) deallocate(gm%dbr%fx)

@@ -339,10 +339,9 @@ resistance of the trees in n, and using it together with the drag of trees and f
   the drag of trees and forests.
 - The source of driftwood (the standing volume `wst`) is also a separate input. To use the same forest both as drag
   and as a source of driftwood, make both rasters.
-- In this version trees are not bent over or broken by the flow, and the resistance does not change. Fallen trees
-  do not become driftwood either. The drag of the trees also remains in cells whose standing trees were carried away by the
-  function of the driftwood chapter (by erosion of the forest floor, for example). For the flow after the forest is gone,
-  run the case without the drag of the trees as well and read the two results as a range.
+- The loss of trees by scour of the forest floor or by the force of the flow, with the weaker drag and the wood that becomes
+  driftwood, is computed by [Trees washed out and overturned](vegloss.md) (`fn_vegloss`). Without it the drag remains even in
+  cells whose standing trees were carried away by the rules of the driftwood chapter.
 
 ## 11. Limitations and accuracy
 
@@ -382,8 +381,9 @@ resistance of the trees in n, and using it together with the drag of trees and f
 - **Flexible vegetation**: the reduction of resistance by the bending of reeds and willow branches (a decrease with
   a power of the velocity) is not included. The resistance is overestimated in floods with high velocities.
 - **Variation of C_D**: the variation of $`C_D`$ with Re and porosity is represented by the values given.
-- **Failure of trees**: trees do not bend over or break. The resistance is overestimated in large tsunamis and
-  floods.
+- **Failure of trees**: without `fn_vegloss` trees never fall, and the resistance is overestimated in large tsunamis and
+  floods. The limits with it are in the chapter
+  [Trees washed out and overturned](vegloss.md#what-it-cannot-do-and-the-limits-of-accuracy).
 - **Waves**: the damping of wind waves and swell by vegetation is not treated (outside the
   [coastal wave field chapter](wavefield.md)).
 - **Impact and inertia**: the impact pressure of breaking waves and the unsteady inertia force are outside the

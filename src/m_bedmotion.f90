@@ -307,6 +307,7 @@ subroutine m_bedmotion_calc(bm, p, g, s, it)
       if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
       dd = d(i,j) - bm%dprev(i,j)
       if (dd /= 0.0) s%z(i,j) = s%z(i,j) + dd
+      if (s%vl_active) s%vgz(i,j) = s%vgz(i,j) + dd   ! 木は地盤と一緒に動く(侵食に数えない。§207)
       bm%dprev(i,j) = d(i,j)
     end do
   end do

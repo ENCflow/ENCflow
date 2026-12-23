@@ -208,11 +208,11 @@ in Part I of the user's guide.
   stand data is in [Choosing the drag of trees and forests](vegetation.md)). For a flood-defence forest combined
   with an open levee, give both the levee openings ([open and overflow levees](#uc-levee-system)) and the forest
   drag.
-- Combine with [Tide and sea surface](tide.md) for tsunamis and storm surges. Trees do not bend over or break, so
-  the resistance is overestimated in large tsunamis and floods. Where the sand of the forest floor moves, give the
-  [turbulence of the stem wakes](sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb), fn_vegturb, together with the
-  drag (the drag alone protects the sand too much). The capture of driftwood by a forest is fn_dwtrap of
-  [Driftwood](driftwood.md).
+- Combine with [Tide and sea surface](tide.md) for tsunamis and storm surges. For strong flows put a run in which the drag
+  stays next to one in which trees are lost ([Trees washed out and overturned](vegloss.md), fn_vegloss). Where the sand of
+  the forest floor moves, give the [turbulence of the stem wakes](sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb),
+  fn_vegturb, together with the drag (the drag alone protects the sand too much). The capture of driftwood by a forest is
+  fn_dwtrap of [Driftwood](driftwood.md).
 - The mixing in the shear layer at the forest margin is weak with the diffusion term; the tendency is to
   overestimate the velocity in the main channel and underestimate that in the forest. The sideways spreading of the
   flow caused by a forest in front of a breach does not appear either
