@@ -77,16 +77,19 @@ lower than the mean get a wall.
 Whatever exceeds the crest spills to the landside as Honma weir
 overtopping ([hydraulic laws](hydraulics.md) §1). When the levee is deeply
 submerged (landside ponding far above the crest, a closed depression) the
-submerged-weir discharge is capped so that one step closes at most half of
-the level difference between the two sides. This prevents the inertialess
-weir formula from reversing the flow direction every other step in deep
-water; it has no effect on ordinary overtopping near the crest.
+inertialess weir formula would reverse the flow direction every other step,
+so the discharge is capped so that one step closes at most half of the
+level difference between the two sides. The cap has no effect on ordinary
+overtopping, where the level difference is large, but it can act where a
+small level difference drives a large flow, as in a breach lowered to the
+ground, and the discharge then depends on the time step (§4).
 
 The weir discharge is computed for each edge of the eight directions and
 simply added up. The total passage width of the edges is longer than the
 wall, so the discharge over a long wall is, per unit length of the wall,
-1.15 to 1.31 times the value of the formula (trials; it depends on the
-direction of the wall; [Overflow and free overfall](overflow.md#51-list) §5.1).
+1.17 to 1.31 times the value of the formula (trials; it depends on the
+direction of the wall, and on oblique channels one cell wide it becomes
+smaller instead; [Overflow and free overfall](overflow.md#51-list) §5.1).
 
 **Opening correction (f_bank_opening = 1).** The passage width of openings
 blocked by levee walls is reallocated to the open channel–channel edges of
@@ -380,31 +383,39 @@ A site of two diagonally adjacent cells (8 neighbours) lowers only its own edge 
 (the coupling is derived from normal sites only; our own simplification).
 Measured in the supplement of examples/levee_breach (10 m cells, 1.5–1.7 m of head, the
 default advection scheme 3; the breach fails fully between 70 and 80 min and
-the discharge at 100 min is compared):
+the discharge at 100 min is compared; time step 0.5 s, and 0.25 s in the last column only):
 
-| Breach width (cells) | Resolved levee Q (m³/s) | f_br_diag = 0 Q / ratio | f_br_diag = 1 Q / ratio |
-|---:|---:|---:|---:|
-| 1 | 34.3 | 12.7 / 0.37 | 54.1 / 1.58 |
-| 2 | 64.6 | 25.1 / 0.39 | 78.0 / 1.21 |
-| 3 | 92.2 | 37.1 / 0.40 | 98.5 / 1.07 |
-| 5 | 138.1 | 60.5 / 0.44 | 134.1 / 0.97 |
+| Breach width (cells) | Resolved levee Q (m³/s) | f_br_diag = 0 Q / ratio | f_br_diag = 1 Q / ratio | f_br_diag = 1, 0.25 s Q / ratio |
+|---:|---:|---:|---:|---:|
+| 1 | 34.3 | 12.7 / 0.37 | 54.1 / 1.58 | 61.8 / 1.80 |
+| 2 | 64.6 | 25.1 / 0.39 | 78.0 / 1.21 | 94.2 / 1.46 |
+| 3 | 92.2 | 37.1 / 0.40 | 98.5 / 1.07 | 120.8 / 1.31 |
+| 5 | 138.1 | 60.5 / 0.44 | 134.1 / 0.97 | 163.1 / 1.18 |
 
 ![Diagonal coupling of breaches and the breach discharge](../../figs/channel_breach_diag_en.svg)
 
 **Figure 4:** Diagonal coupling of breaches (schematic and measured values). (a) A breach 3 cells wide. With
 f_br_diag = 0 only the normal edges (the middle 0.414Δ of each side) open; with f_br_diag = 1 the diagonal edges
 touching the sites open too, and the opened length becomes the breach width + 0.586Δ. (b) The discharges of the table
-above divided by the discharge of the resolved levee.
+above (time step 0.5 s) divided by the discharge of the resolved levee.
 
 The resolved levee gives 0.85–0.93 times the broad-crested weir estimate derived from the critical depth,
 $`Q = (2/3)^{3/2}\sqrt{g}\,B\,H^{3/2} \approx 1.7\,B\,H^{3/2}`$[^chow59] (B = cells × dx, H = river level − floor):
 34 vs 37 for one cell, 138 vs 162 for five; the wider the opening, the more the rising landside level holds it below
-the weir formula. f_br_diag = 1 is nearly equal to the resolved levee at 3–5 cells (1.07 and 0.97 times). The factor
-1.58 at one cell comes from the two end diagonals (0.59 cell widths) added to it. Switching the wall off once the
-effective crest reaches the ground on both sides was rejected: solving a 3 m step with a single shallow-water edge has
-no critical-flow control and produces a jet, 1.3–3 times the resolved discharge. The breach of a resolved levee
-(elevation in the DEM) lies outside the virtual walls and is handled by [prescribed bed motion](bedmotion.md) §5
-(lowering the bed of the breach cells along a time history).
+the weir formula.
+
+With a time step of 0.5 s, f_br_diag = 1 is nearly equal to the resolved levee at 3–5 cells (1.07 and 0.97 times), but
+with 0.25 s it rises to 1.31 and 1.18 times (the discharge of the resolved levee is the same with both). The passage
+widths of the opened edges add up to 2.1, 3.3, 4.6 and 7.0 cell widths for breaches 1, 2, 3 and 5 cells wide, because
+the two end diagonals are added and no projection is applied, and the discharge is too large by that much. The cap of
+§1 is inversely proportional to the time step and holds this down more, the coarser the step. The agreement at 0.5 s
+is these two cancelling each other. When the discharge through a breach is read, compare it with a run at half the
+time step as well.
+
+Switching the wall off once the effective crest reaches the ground on both sides was rejected: solving a 3 m step with
+a single shallow-water edge has no critical-flow control and produces a jet, 1.3–3 times the resolved discharge. The
+breach of a resolved levee (elevation in the DEM) lies outside the virtual walls and is handled by [prescribed bed
+motion](bedmotion.md) §5 (lowering the bed of the breach cells along a time history).
 
 ## 5. Parameters and the basis of their defaults
 

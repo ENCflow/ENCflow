@@ -158,11 +158,11 @@
     {
       "source": "docs/users_guide/bedmotion.md",
       "target": "docs/en/users_guide/bedmotion.md",
-      "source_sha256": "7ec21c627b2ec9e995f94c6e2e825a803690a395f708e8a1e386de91a6dadcb5",
-      "target_sha256": "792589237443990ea17fcc3e4ae258e0c5b72e77e9a8def63b95cb4aa482786b",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "6140be5ef6f355408752480f34b5b45b41909393078ce468b712db4ea81c3338",
+      "target_sha256": "5c29821e821e65c45dc291e403e97e9dbc959a1241251b2661e13d7ceee4e170",
+      "reviewer": "Claude (Claude Code session; the breach discharge ratio in section 5; changed lines compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/bedmotion_models.md",
@@ -203,29 +203,29 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "6556ed5227922c63317d3ff4ff8e4116bdb15a1903c1d8822bcc7834ae6ac089",
-      "target_sha256": "39e15b83124f5fbedcbb18e8dc647884ab4a288fe514a94ea00131a4cc0449fd",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side compared hunk by hunk by a Claude subagent; contradictions left by combining the two versions corrected in both languages by the main session and the two files compared again)",
+      "source_sha256": "58eea0edc5828f3b716acfe8e620a7b5f9e648577d41e3d88f12b4bb623b5079",
+      "target_sha256": "e67ca8c0ab0328d1c0fd169bb6ac9e6efddaa1a9f0a1ccc9ff4ee4a6b38ebe76",
+      "reviewer": "Claude (Claude Code session; the limits of levees, the breach width, the limits of breaches and the summary item on breaches; changed lines compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "cc666c371379cdf2ad08c1b112b0e10cad9a8f4ab8846ba4c76ec35b45b263fe",
-      "target_sha256": "8629621501fe0acde596aea1947ad72aca87c0dcea3333fd33b96df8d559ffb2",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
+      "source_sha256": "5a782535211af1f4d5a5cfc11009a079bda93d1364e548d61d8f91e938292704",
+      "target_sha256": "da6e8a475c7dfbef3ae4fe0ad7931c9c33a0e8b7ea6e6cd070cc99e140cf1ecf",
+      "reviewer": "Claude (Claude Code session; the discharge cap and overflow length in section 1, and the breach table and its explanation in section 4; changed lines compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "62e5fa4106a9aeefb101d0af66d43e9b404cba91df05f443574c901f3f5a1323",
-      "target_sha256": "9ddd95c0c7cf00b0b7ac2a7cf6bb21d02e75cceacf2769046e970bb785016e6a",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
+      "source_sha256": "07126dcca966f8d542a10474e563b09a1947ca68a5ba1cb0045b7d00d2cf482e",
+      "target_sha256": "5ab3aa6a892cf3121f10ea235083da0c967ed868660710037c86e98ae84723d1",
+      "reviewer": "Claude (Claude Code session; the sentences on channels with virtual-wall levees in section 5; changed lines compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/coordinates.md",
@@ -338,9 +338,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "cf719398a941096224438bcc3830b481feb8883bbb89448fcd815a39d8b2595d",
-      "target_sha256": "26098112bfa6a2f6140bccf075b8039cd54941d1b102eb55c999467cb5d97069",
-      "reviewer": "Claude (Claude Code session; tsunami_dune, tsunami_deposit and the limits found while making them: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "0f378f7dc05f7f4ddeeadfc5d7f2b5c2b7fba8e0a295814316f544c8a69d5365",
+      "target_sha256": "d47503eed9243d472705cee3050b0d4ddfd2d84381f35448f7c1900fb53a0183",
+      "reviewer": "Claude (Claude Code session; merge of claude/elegant-hopper-g2rzq1: the bullets on bed load and on the discharge over seawalls were added independently on the two branches and reviewed there; after the merge the whole list of limits of the seawall was read side by side in both languages; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -464,11 +464,11 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "2e9c74c75cee06f40809eecbd96ffe6475734b89ca1b50d2d3b87905b12cf98e",
-      "target_sha256": "9fd1be14fb943b56e262d0a7f052a6d0b06713553922a02ecb7e979abbd6773d",
-      "reviewer": "Claude (AI assistant); only the cited section number of docs/developer.md changed (200 -> 201) on both sides since the last review",
+      "source_sha256": "0f53853f53b28057f2618f3712336123d67caf93d90c64d8251af8c0d5b751a2",
+      "target_sha256": "4b63ef2d0621af694e7177cf511e6737a3225a8664830ea2933b9617723badba",
+      "reviewer": "Claude (Claude Code session; the overflow-length item, the items on oblique one-cell channels and on deeply submerged seawalls of section 5.1; changed lines compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -509,11 +509,11 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "35dc6d2099dbee70ec75ee0b021fa48ce966c4cd0307e7a124f0f07b3dfb515c",
-      "target_sha256": "b1596e7d2421f8f83fdd2484aa12b3d29d5ed10942bc142e2761f47747d776a8",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "42e93a7c17be85110ae4353fb79c01b92f231b2f9f91cd38b8e4dce836377f4f",
+      "target_sha256": "6270ba48144ddf75fc7854424dfa1ec48edda93d2dbe30fce0b2a946d12ec6c3",
+      "reviewer": "Claude (Claude Code session; the three statements of the breach discharge ratio; changed lines compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/record.md",
@@ -3281,11 +3281,11 @@
     {
       "source": "examples/levee_breach/README.md",
       "target": "examples/levee_breach/en/README.md",
-      "source_sha256": "d8dae801f701142e657ff6f2cb8da15da23e896299061176da04e9992bdd9953",
-      "target_sha256": "35cb148c19c1c69a8736a73e21983608328b0cf1adde53ee5c66c5ab80e4c839",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "841d74d72ac53ac37dc48715d40743a803a79e296c09b989d22aee441991fe63",
+      "target_sha256": "a22fd42e6bea81e17e1401926ad3ceb022f08e479327bfb169ea1f486edd54b0",
+      "reviewer": "Claude (Claude Code session; the two statements of the breach discharge ratio and its time-step dependence; changed lines compared side by side)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/levee_breach/figs/laws.png",

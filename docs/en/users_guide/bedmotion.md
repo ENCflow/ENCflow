@@ -358,8 +358,10 @@ Notes:
 - The effective width of a resolved-levee breach is close to the number
   of cells × dx and matches the broad-crested weir estimate 1.7·B·H^1.5.
   A virtual-wall breach with f_br_diag = 1 (diagonal edges lowered too)
-  gives nearly the same discharge at 3–5 cells of width (1.6 times for one
-  cell, 1.2 for two; measured in examples/levee_breach).
+  gives 1.0–1.3 times that discharge at 3–5 cells of width (1.6–1.8 times
+  for one cell, 1.2–1.5 for two; it varies with the time step; measured
+  under the conditions of examples/levee_breach;
+  [the explanation of channels](channel_models.md) §4).
 - An opening narrower than a cell cannot be represented (the resolution
   of a resolved levee is the cell). On a coarse grid use the breach of the
   virtual (subgrid) wall.

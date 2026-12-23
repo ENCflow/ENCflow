@@ -449,8 +449,19 @@ When a levee or weir made of terrain is the key point of a computation, obtain t
   it is 0.35 to 0.6 times (the default gives 1.3 to 2.9 times). Where a low embankment is deeply covered by water, make the
   crest two cells or more.
 - **Overflow length of virtual walls.** The discharges of the edges in eight directions are simply added up, so the
-  overflow per unit length of the wall becomes 1.15 to 1.31 times the value of the formula (trials; it varies with the
-  direction of the wall). Relative to critical flow this is 1.05 to 1.19 times.
+  overflow per unit length of the wall becomes 1.17 to 1.31 times the value of the formula (trials; it varies with the
+  direction of the wall). Relative to critical flow this is 1.06 to 1.19 times. For seawalls whose sea is computed too, as
+  in tsunami runs (`fn_seaside`), the reassignment of passage widths (`f_opening_dynamic`; default 3) also acts on the edges
+  that cross the wall, and the overflow becomes 1.8 to 2.2 times (1.2 to 1.3 times with `f_opening_dynamic = 0`).
+- **Deeply submerged seawalls.** Over a seawall whose crest lies several metres below the water surface, the difference
+  between the water levels on the two sides reverses at every time step. The levees of channels and the ridges of paddy
+  plots have a limit on the discharge that prevents this; the seawall does not (see "What cannot be done" in
+  [geographic information](geoinfo.md#seawall)).
+- **Levees of oblique channels one cell wide.** Where the channel cells touch only at corners, the overflow decreases as the
+  channel turns away from the grid axes, to 0.88 times the value of the formula at 45°. The land cells on the two sides of
+  such a channel touch at corners as well, so water behind the levee crosses the channel to the other side, whatever the
+  height of the levee. It does not if the channel cells are arranged like stairs, always sharing a side
+  ([Eight and four neighbours](connectivity.md#5-the-flip-side-of-the-8-neighbourhood-and-its-limits) §5).
 - **Winding steep valleys, and high ground jutting into a valley.** The cap for one-cell crests of `f_overfall = 1` does not
   act on the side walls of straight valleys, but in winding valleys it still acts on some of the edges that climb the side
   walls. In trials with valleys whose floor is one cell wide and winds with an amplitude of 60 m and a wavelength of 400 m
