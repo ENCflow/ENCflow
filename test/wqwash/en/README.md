@@ -195,4 +195,4 @@ file, and `Check_wqwash.py` and `Fig.py` read them.
 - [Surface buildup and washoff in the explanation of the water quality model](../../../docs/en/users_guide/wq_models.md#5-surface-buildup-and-washoff) (equations and sources of the coefficients)
 - [The street_washoff example](../../../examples/street_washoff/en/README.md) (comparison with an experiment on a full-scale street; one and two components)
 - [test/wqsalt](../../wqsalt/en/README.md) (check of `wq_csat` and `wq_kdis`, which use the pool for the precipitate)
-- [Development record §205](../../../docs/developer/205.md) (in Japanese)
+- [Development record §206](../../../docs/developer/206.md) (in Japanese)

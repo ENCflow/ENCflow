@@ -270,7 +270,7 @@ module m_state
                                         ! 成分に分けたとき(wq_pool_frac)は成分 1
     real, allocatable :: bpx(:,:,:)     ! 表面蓄積プールの成分 2 以降 (g/m2。基底と担当は
                                         ! bp と同じ。第 3 添字 2:成分の数。2 成分以上の
-                                        ! ときだけ m_wq が確保する。§205)
+                                        ! ときだけ m_wq が確保する。§206)
     real, allocatable :: hg2(:,:)       ! 風化基岩層の貯留水深 (m。柱状換算。
                                         ! m_gwflow_layer2 が確保・更新・保存する。
                                         ! f_gwlayer2=0 なら未確保。§16)

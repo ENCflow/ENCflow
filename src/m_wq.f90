@@ -79,7 +79,7 @@ module m_wq
   !   成分:   wq_pool_frac を与えると、表面蓄積プールを洗い出されやすさの違う成分(4 つまで)に
   !           分ける。成分 1 は s%bp、成分 2 以降は s%bpx。初期プール・蓄積レート・蓄積上限・沈降の
   !           戻りを割合で分け、洗い出しの係数だけを成分ごとに変える。水柱の物質 cq は 1 つのまま
-  !           (§205)
+  !           (§206)
   !   海:     海域マスクの海セルは質量を持たない(点源・面源のセルに海セルがあれば init で止め、
   !           分布面源・降雨・蓄積は海セルに入れない。§187.2)。海から陸へ入る水は清水だが、wq_sea_conc
   !           (mg/L)を与えると、輸送カーネルが海セルを供給元とする面にその濃度を使う
@@ -90,7 +90,7 @@ module m_wq
   !   save:   s%cq・cg・プール bp・ため池 crs・ダムの M をモジュール私有ファイル
   !           wq.dat で保存(§7 の契約C と同型。state.dat の形式は不変。cg の
   !           基底変更(2026-08-26)で save_version を更新済み。累積の台帳は保存しない)。
-  !           プールを成分に分けたときは、末尾に成分の数の印と成分 2 以降を足す(§205)
+  !           プールを成分に分けたときは、末尾に成分の数の印と成分 2 以降を足す(§206)
   !   診断:   result/wq.csv(投入・浸透・ダム捕捉・減衰など。海セル・開いた辺・
   !           水位規定セルとの出入りは swflow_enc が記録場 s%cqx に積み、末尾の
   !           out_*/in_* 列へ。§30.9。取水で系外へ持ち出した量は boundary_h と
@@ -190,7 +190,7 @@ module m_wq
                                                     !   面積あたり。帯。未指定なら未確保)
     logical :: have_rain = .false.                  ! 降雨中濃度(湿性沈着)の有効
     type(t_wqsrc) :: rain                           ! 降雨中濃度 (mg/L。q0 か ser)
-    ! 表面蓄積プール+洗い出し(buildup-washoff。プール本体は s%bp と s%bpx。§30・§205)
+    ! 表面蓄積プール+洗い出し(buildup-washoff。プール本体は s%bp と s%bpx。§30・§206)
     logical :: have_pool = .false.                  ! プールの有効(確保・保存・出力)
     logical :: have_bd = .false.                    ! 蓄積レートあり
     logical :: map_to_pool = .false.                ! rmap を蓄積レートとして使う
@@ -902,7 +902,7 @@ end subroutine
 !   蓄積 dB/dt = r·(1 − B/Bmax)(Bmax 省略で線形 dB/dt = r)。
 !   洗い出し率 λ = kr·P + kf·max(τ/τc − 1, 0)(m_geomorph_wash と同型。
 !   kr は SWMM 指数型洗い出し c1[1/mm]×1000 と互換)。
-!   wq_pool_frac を与えると、プールを成分に分ける(§205)。どの成分も独立したプールとして、
+!   wq_pool_frac を与えると、プールを成分に分ける(§206)。どの成分も独立したプールとして、
 !   蓄積レート・蓄積上限・初期プールを割合の分だけ受け取り、自分の係数で洗い出される。
 !   プール本体 s%bp(成分 2 以降は s%bpx)はここで確保する(restore より前に呼ぶこと)
 !----------------------------------------------------------------------
@@ -1016,7 +1016,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! プールの成分の割合 wq_pool_frac の解釈(省略 = 1 成分。§205)
+! プールの成分の割合 wq_pool_frac の解釈(省略 = 1 成分。§206)
 !   値は成分 1 から詰めて書き、どれも正で、合計が 1(1e-5 までのずれは、合計で割って 1 にする)。
 !   析出物(wq_csat)とは併用しない(溶け戻る物質がどの成分のものかを決められない)
 !----------------------------------------------------------------------
@@ -1445,7 +1445,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   !      指数厳密更新(無条件安定)。B が既に Bmax 以上のセルは蓄積しない
   !      (沈降還流などで上限超過したプールを蓄積式が削らない条件)。成分に分けた
   !      ときは、割合の分のレートと上限で成分ごとに解く(上限を超える成分がなければ、
-  !      合計は分けないときの式になる。§205)
+  !      合計は分けないときの式になる。§206)
   if (wq%have_bd) then
     !$omp parallel do schedule(static) private(i, j, k, w, dw, rate) &
     !$omp   default(none) shared(dcp, g, wq, s, p, acell)
@@ -1477,7 +1477,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
   !      P = 地表到達降雨強度(m/s)、τ = ρg·n²·vv²/h^(1/3)(マニング閉じ。
   !      m_geomorph_wash の面状侵食と同型)。湿潤セルのみ。
   !      移送 ΔB = B·(1 − e^(−λΔt))(指数厳密・質量保存厳密)。成分に分けたときは、
-  !      係数 kr・kf だけを成分ごとに変え、洗い出した合計を 1 つの水柱に入れる(§205)
+  !      係数 kr・kf だけを成分ごとに変え、洗い出した合計を 1 つの水柱に入れる(§206)
   if (wq%have_wash) then
     !$omp parallel do schedule(static) private(i, j, k, w, dw, fx, rate) &
     !$omp   default(none) shared(dcp, g, s, p, wq, acell)
@@ -1612,7 +1612,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
               s%bp(i,j) = s%bp(i,j) - w
               wq%vrow(j,5) = wq%vrow(j,5) + real(w, real64) * acell
             end if
-            do k = 2, wq%ncp                  ! 成分 2 以降も同じ割合で減る(§205)
+            do k = 2, wq%ncp                  ! 成分 2 以降も同じ割合で減る(§206)
               w = s%bpx(i,j,k) * (1.0 - wq%fdec)
               s%bpx(i,j,k) = s%bpx(i,j,k) - w
               wq%vrow(j,5) = wq%vrow(j,5) + real(w, real64) * acell
@@ -1678,7 +1678,7 @@ subroutine m_wq_calc(wq, p, g, b, s, gwc, it)
               s%cq(i,j) = s%cq(i,j) - w
               ! 行き先: 消失(河床外)かプール(再懸濁サイクル。f_wq_settle=1)。
               ! 台帳 settle は行き先によらず沈降量を数える(閉合の解釈は §30)。
-              ! 水柱の物質は成分を区別しないので、プールの割合で分けて戻す(独自の簡略化。§205)
+              ! 水柱の物質は成分を区別しないので、プールの割合で分けて戻す(独自の簡略化。§206)
               if (wq%f_settle == 1) then
                 dw = real(mass_of(g, s, i, j, w)) / real(acell)
                 s%bp(i,j) = s%bp(i,j) + dw * wq%frac(1)
@@ -2112,7 +2112,7 @@ subroutine m_wq_record(wq, p, g, s)
   end do
   call par_sum_rows(rows, msur)
   call par_sum_rows(rows2, mgw)
-  do k = 1, wq%ncp                      ! プールの成分ごと(分けないときは 1 つ。§205)
+  do k = 1, wq%ncp                      ! プールの成分ごと(分けないときは 1 つ。§206)
     call par_sum_rows(rows3(:,k), mpool(k))
   end do
   call par_sum_rows(rows4, mrs)
@@ -2143,7 +2143,7 @@ end subroutine
 !----------------------------------------------------------------------
 ! 内部状態の保存・復元(モジュール私有ファイル wq.dat。契約C。§7)
 !   保存対象: s%cq・cg・bp・crs・ダムの数と M(cqc は導出量、fxg 等はスクラッチ、累積の台帳は対象外)。
-!   プールを成分に分けたときだけ、末尾に成分の数の印と成分 2 以降 s%bpx を足す(§205。分けない計算の
+!   プールを成分に分けたときだけ、末尾に成分の数の印と成分 2 以降 s%bpx を足す(§206。分けない計算の
 !   ファイルは変わらないので save_version は変えていない)
 !----------------------------------------------------------------------
 subroutine save_state(wq, p, g, s)
@@ -2253,7 +2253,7 @@ subroutine restore_state(wq, p, g, s)
       wq%dam(k)%mass = real(mv(k), real64)
     end do
   end if
-  ! プールの成分 2 以降(§205): 成分に分けた計算の保存だけが、末尾に成分の数の印を持つ
+  ! プールの成分 2 以降(§206): 成分に分けた計算の保存だけが、末尾に成分の数の印を持つ
   ! (なければ 1 成分)。数が今の設定と違えば、質量の行き先が決まらないので止める
   nc0 = 0
   if (is_root) then

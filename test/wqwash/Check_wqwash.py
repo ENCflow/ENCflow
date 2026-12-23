@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/wqwash の判定(表面の蓄積プールの蓄積と洗い出し、プールの成分 wq_pool_frac。developer.md §205。
+"""test/wqwash の判定(表面の蓄積プールの蓄積と洗い出し、プールの成分 wq_pool_frac。developer.md §206。
 Python の標準ライブラリだけ)。
 
   python3 Check_wqwash.py        result_<構成>/ を判定する(構成は param_<構成>.txt)

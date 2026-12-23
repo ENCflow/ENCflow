@@ -1,5 +1,5 @@
 #!/bin/bash
-# wqwash: 表面の蓄積プールの蓄積と洗い出し・プールの成分(wq_pool_frac)の検定(逐次実行。developer.md §205)
+# wqwash: 表面の蓄積プールの蓄積と洗い出し・プールの成分(wq_pool_frac)の検定(逐次実行。developer.md §206)
 #   ./Run.sh
 # 8 構成(param_<名前>.txt)を実行して Check_wqwash.py が理論と台帳で判定し、続けて、保存と再開
 # (restart_check.sh)と、誤った設定が開始時に止まることを確かめる。reference は持たない。

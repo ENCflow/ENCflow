@@ -176,4 +176,4 @@ python3 Fig.py       # 図(要 numpy・matplotlib。英語版は python3 Fig.py 
 - [水質モデルの解説の表面蓄積と洗い出し](../../docs/users_guide/wq_models.md#5-表面蓄積と洗い出しbuildupwashoff)(式と係数の出典)
 - [例題 street_washoff](../../examples/street_washoff/README.md)(実物大の街路の実験との比べ。1 成分と 2 成分)
 - [test/wqsalt](../wqsalt/README.md)(プールを析出物に使う `wq_csat`・`wq_kdis` の検定)
-- [開発記録 §205](../../docs/developer/205.md)
+- [開発記録 §206](../../docs/developer/206.md)

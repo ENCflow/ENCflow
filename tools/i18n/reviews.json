@@ -707,8 +707,8 @@
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "94dd6169989f95363f6c069bb7863f1a0801cf9777b3da1f1752376637c29149",
-      "target_sha256": "b0fad0caa2c2f7e7e1548e0fab17ce32a8ce836ad5f5818379b9715d9efbc9b2",
+      "source_sha256": "f5b0e7cd8e6eeb3bfb50fd92ed6c013ff93a096af723d8bd69855d24f632f2d1",
+      "target_sha256": "0353580a7011bc22b94a8614ee5fd6e448daed30bed2126124ee2ed3f394829c",
       "reviewer": "Claude (Claude Code session; components of the surface pool added in both files: one property in 5.1, formulas and rules in 5.2, use in 5.3, one row each in 9 and 10; compared the added text, the formulas and all numbers; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
@@ -5693,8 +5693,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "ed4e4627060e42117174a5750bb4228394c80e0c7de50279c6c2bf4595f16e9f",
-      "target_sha256": "32db918f65f2320ba57bc689f0646743338ff1fbfe595f53bfedd1f2c13f36ec",
+      "source_sha256": "8c6fa2b4287a564656d0415d37b3338d25174b506770fe997d964d3eb78619c4",
+      "target_sha256": "6b37d073aaad1dd1c4c8154175b069735c0aeebdede6186719cbad022d293976",
       "reviewer": "Claude (Claude Code session; row of wqwash added in both files; compared the text and the flag names; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
@@ -10571,8 +10571,8 @@
     {
       "source": "test/wqwash/README.md",
       "target": "test/wqwash/en/README.md",
-      "source_sha256": "334db552c9da89b32142672c79c8b014bd1c82d00b66769a36574025161beaad",
-      "target_sha256": "c519c8557bc133d97cae13e9094ae9f10069ff8d281d128ddb1ae9d52c54556f",
+      "source_sha256": "56ead6419b4b641085f6f8c9fac82905e27fdb8a162d67720fc7bd5aa0e22abe",
+      "target_sha256": "6c3d5524ac122ebc2d3760520eb5527d9629d2d0bf90032c6aaf6a8235a0e92e",
       "reviewer": "Claude (Claude Code session; new test case; both files compared section by section, all numbers, the tables, the formulas, links and the list of contents)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"

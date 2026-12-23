@@ -17,7 +17,7 @@ module list_wq
   integer, parameter :: nwqvmax = 400    ! 負荷・濃度時系列の最大点数
   integer, parameter :: nwqfmax = 40     ! 境界流入区間の最大数
   integer, parameter :: nwqsmax = 50     ! 水位規定セル群の最大数(&list_bound_stage と同じ)
-  integer, parameter :: nwqpmax = 4      ! 表面蓄積プールの成分の最大数(wq_pool_frac。§205)
+  integer, parameter :: nwqpmax = 4      ! 表面蓄積プールの成分の最大数(wq_pool_frac。§206)
 
   type t_list_wq
     integer :: f_wq = 1                            ! 0 でファイルを残したまま一時無効化
@@ -67,7 +67,7 @@ module list_wq
     real :: wq_bd0 = -9999.0                       ! 一様初期プール (kg/ha)
     character(len=maxpathlen) :: fn_wq_bd0 = ""    ! 初期プール分布 (kg/ha。wq_bd0 と排他)
     real :: wq_pool_frac(1:nwqpmax) = -9999.0      ! プールを洗い出されやすさの違う成分に分ける割合
-                                                   !   (合計 1。省略 = 1 成分。§205)
+                                                   !   (合計 1。省略 = 1 成分。§206)
     real :: wq_wash_kr(1:nwqpmax) = -9999.0        ! 雨滴洗い出し係数 (1/m。雨 1 m あたりの
                                                    !   洗い出し割合 = SWMM c1[1/mm]×1000。成分ごと)
     real :: wq_wash_kf(1:nwqpmax) = -9999.0        ! せん断洗い出し係数 (1/s。成分ごと)

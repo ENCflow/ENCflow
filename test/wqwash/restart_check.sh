@@ -1,5 +1,5 @@
 #!/bin/bash
-# wqwash: 保存 → 再開の確認(Run.sh と Run_MPI.sh が呼ぶ。developer.md §205)
+# wqwash: 保存 → 再開の確認(Run.sh と Run_MPI.sh が呼ぶ。developer.md §206)
 #   restart_check.sh <実行のコマンド…>    例: restart_check.sh ./encflow
 #                                            restart_check.sh mpirun -np 2 ./encflow_mpi
 # (a) 2 成分のプール(param_rain.txt)を、1800 s の通しの計算と、900 s で保存して 1800 s まで続けた計算で回し、

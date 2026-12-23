@@ -214,7 +214,7 @@ subroutine output_state(o, p, g, s, k)
   if (allocated(s%ri)) call output_matrix(o, p, g, "Ri", s%ri, k)
   ! 土層厚 (m。sd を実際に使うモデルの有効時のみ = require_sd 済み。§32)
   if (allocated(g%sd) .and. allocated(s%sd)) call output_matrix(o, p, g, "Sd", s%sd, k)
-  ! 表面蓄積プール (kg/ha = g/m2 × 10。プール有効時のみ。§30)。成分に分けたとき(§205)は合計
+  ! 表面蓄積プール (kg/ha = g/m2 × 10。プール有効時のみ。§30)。成分に分けたとき(§206)は合計
   if (s%wq_active .and. allocated(s%bpx)) then
     call output_matrix(o, p, g, "B", 10.0*(s%bp + sum(s%bpx, dim=3)), k)
   else if (s%wq_active .and. allocated(s%bp)) then
