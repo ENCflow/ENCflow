@@ -140,9 +140,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "49bc419c62ad86c3289de33b72bede68e21ce12f79ede3b2a8d57679c1fc5fd6",
-      "target_sha256": "c0180f3b9ba3bb07217cdd11cbf05fce69e1846d4e1ecb152f1ee4d7d1358cb8",
-      "reviewer": "Claude (Claude Code session; one limit (extra resistance in a channel with sloping banks) added to 4.4.5 in both files; compared the added text and numbers; no other text changed)",
+      "source_sha256": "6531a7bca13b11b8c9e1b28bec6ca33df5b4402106e4b589c85805e75e6a2b5f",
+      "target_sha256": "2e465de4e8841b00849076d85606fccf48ffefd85c2ba8cd23823e7b836b4d7c",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -194,18 +194,18 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "ddab56aa00f5d9ba2fc6982cdaef9d88b33754fc9577520cdc768146ac77d4a8",
-      "target_sha256": "21ee82bd27e2c4fe47258c9a146ffc82cdf6a2f2ed14c3addededc92815c54d4",
-      "reviewer": "Claude (Claude Code session; one example and one limit (uneven velocity downstream of a segment inflow between walls) added in both files; compared the added text and numbers; no other text changed)",
+      "source_sha256": "963b3eac1d44039dad9143e3ee62e5a504c78ee1d1ec4da38ae9acc950f371a3",
+      "target_sha256": "c4c9421c3bb09120e883ecedbd12128c131ce110d5aeb3ba322e3c2b05438a33",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "70c3579a0fec45958d73983f1b4b3f103a274504f117529d305d08f418cef597",
-      "target_sha256": "0615c4d0e6405e85f559838277ab6c716bbe5508813914b3e78aadaedb60225a",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "4b423563dcf4808135d10adc25fe45f3777468de6ec06835620ec7393e1d39d0",
+      "target_sha256": "75ec9d2e49bf408b8ef16938818f264a2154606e6a79fdb21d21c4e591bef107",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -590,18 +590,18 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "71614c521a0bb088e068a197c2417b492be1ebe552165fc80a4084c6bb146598",
-      "target_sha256": "fc7430026ae719f652afd4ae5f30316b5a329a2a78d44d6b47daaa9280f4f7ec",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
+      "source_sha256": "c3a32c51becdca608eb31b2c2f1a5f0bfea2e8cbad6209b424be4119f49fdf1d",
+      "target_sha256": "5ffc119ff0311974e6431fcf35bf14f6fb19e8a090e57d9078d0fcca64330c65",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "2c6ef8a6114a893accca396887edebebd316d350a9f2e512754127582218f021",
-      "target_sha256": "61f672a109ee0fc5068b01a6ec5e5c88cb2f597ec60f46940c97dbee0b659523",
-      "reviewer": "Claude (Claude Code session; only the passages about the new example examples/dambreak_bend: side-wall friction added to the bullet on the Manning law and the example added to the bullet on what has been verified, both in the section on limits; compared sentence by sentence; no other text changed)",
+      "source_sha256": "6d6aa4b0d1a95e95b69deadb3f2031080b83d1cc34ddff3f07608866dab540a3",
+      "target_sha256": "34324bc72ddb1309420ca6f14f8317f288db7f4b5978e9e853918875036ad49e",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "1d8a9d61afa873adca1b1b86da56c256d7fafa2232d158b899610ba214105d15",
-      "target_sha256": "cd07d434678188ffc2b7707a05106ea1ec43d0f261034a06ec95b09d950c573e",
-      "reviewer": "Claude (Claude Code session; only the passages about the new example examples/dambreak_bend: one link in the row on dam and pond break flooding and its key points rewritten into three bullets; compared sentence by sentence; no other text changed)",
+      "source_sha256": "ad279f4376e62b05415645398237f5ab0e61f29e8a4b7536666faf19636ef63f",
+      "target_sha256": "9d2b32a91f80d30885dc5e5cb2fff64336acdf34916d880cb5317e3bafb3cc40",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -995,9 +995,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "8f181bb78c6457b654e6e2eeb13c940de2c7f299ecf294c548e9a6409c948aaf",
-      "target_sha256": "9eb1d7938b3ea9c38115463d7a2b51567915553bb5896f8dfae326895219772d",
-      "reviewer": "Claude (Claude Code session; only the passages about the new example examples/dambreak_bend: one row of the table and one bullet of the process chains; compared sentence by sentence; no other text changed)",
+      "source_sha256": "d6708dfce5e943cdc48cf8e5778b8e528239843b9fc1e9f6fc5758cdffe1d898",
+      "target_sha256": "d2b1770647e5353a7acab4695ef44682530b153cdf2e823c50bbc6cb6fabb33d",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },

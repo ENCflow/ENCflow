@@ -21,7 +21,7 @@
              水が届いていない時刻は数えない
   はずれ     幅の外にあるときの、幅の縁からの差の最大
   計算の値   出力点を囲むセルの値の、双 1 次補間の重みの平均(probes.csv。Test 7 の氾濫原は、点を含むセルの値)。Test 7 の川の
-             断面は、水位 = 断面の線の通る河道のセルのうち最も低いセルの水位、流速 = 断面の線に直交する流量 ÷ 断面積
+             断面は、水位 = 断面の線の通る河道のセルのうち最も低いセルの水位、流速 = 川を横切る測線の流量 ÷ 公式の横断面の面積
 終わった計算の結果だけを扱う。依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
 """
 import csv
@@ -39,6 +39,7 @@ from matplotlib.colors import LightSource, LinearSegmentedColormap
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_init as mi  # noqa: E402
+import refs  # noqa: E402
 
 
 def find_figsave():
@@ -136,31 +137,31 @@ def load(case, partial=False):
     with open(os.path.join(d, "probes.csv")) as f:
         for r in csv.DictReader(v for v in f if not v.startswith("#")):
             a = np.genfromtxt(os.path.join(res, "probes", "probe%04d.csv" % int(r["no"])), delimiter=",", comments="#", invalid_raise=False)
+            if a.ndim < 2:                                    # 始まったばかりの計算(記録がまだ 2 行ない)
+                return None
             a = a[np.isfinite(a[:, 1])]
             P.setdefault(r["point"], []).append((float(r["w"]), a))
-    out, sec = {}, {}
+    out = {}
     n = min(len(a) for v in P.values() for _, a in v)
     for k, v in P.items():
-        if "_" in k:
-            sec.setdefault(k.split("_")[0], []).append((v[0][0], v[0][1][:n]))
-            continue
         q = lambda c: sum(w * a[:n, c] for w, a in v)
         out[k] = {"t": v[0][1][:n, 1], "z": q(2)[0], "h": q(3), "level": q(2) + q(3), "speed": q(6)}
-    out.update({k: section(k, v) for k, v in sec.items()})
+    for n, k in enumerate(mi.SECTIONS7 if "M015" in out else (), 1):
+        out[k]["speed"] = section(case, n, k, out[k])
     if "MH" in out:
         out["MH"]["discharge"] = manhole(case, out["MH"])
     CACHE[case] = out
     return out
 
 
-def section(name, cells):
-    """川の断面: 最も低いセルの水位と、断面平均の流速(断面に直交する流量 ÷ 断面積)。cells = [(断面の線がセルを通る長さ m, プローブの表)]"""
-    e = np.array([[float(r["x_m"]), float(r["y_m"])] for r in mi.table("test7_sections.csv.gz") if r["section"] == name])
-    tx, ty = (e[-1] - e[0]) / np.hypot(*(e[-1] - e[0]))        # 左岸から右岸へ
-    A = np.array([w * a[:, 3] for w, a in cells])
-    q = np.array([-(a[:, 4] * ty + a[:, 5] * tx) for _, a in cells])   # 下流向きの流速(プローブの v は南向きが正)
-    a = min((a for _, a in cells), key=lambda a: a[0, 2])
-    return {"t": a[:, 1], "z": a[0, 2], "h": a[:, 3], "level": a[:, 2] + a[:, 3], "speed": (A * q).sum(0) / np.maximum(A.sum(0), 1e-6)}
+def section(case, n, name, s):
+    """川の断面の平均流速 = 測線 n を通る流量 ÷ 公式の横断面の、計算した水位より下の面積(1 次元の川のモデルの流速と同じ定義)"""
+    q = np.genfromtxt(os.path.join(HERE, "result_" + case, "fluxes", "flux%04d.csv" % n), delimiter=",", comments="#", invalid_raise=False)
+    q = q[np.isfinite(q[:, 2])]                               # 1 列目(0 始まり)= 時刻 (分)、2 列目 = 流量
+    a = refs.sections7()[0][name]
+    e = np.arange(a[:, 1].min() + 0.05, s["level"].max() + 0.1, 0.05)
+    A = np.array([refs.conveyance(a, v, False)[0] for v in e])
+    return np.interp(s["t"], q[:, 1], q[:, 2]) / np.interp(s["level"], e, A)
 
 
 def manhole(case, m):
@@ -420,7 +421,7 @@ def fig_sens():
          (("5", "4", "speed"), [("t5_4nb", sch, nb4), ("t5_li", eq, li)], (1.2, 3.0), None),
          (("2", "6", "level"), [("t2_dx10", dx, L("格子 10 m", "grid 10 m"))], (0, 12), None),
          (("6A", "G6", "level"), [("t6a_dx0p05", dx, L("格子 0.05 m", "grid 0.05 m"))], (0, 30), None),
-         (("6B", "G2", "level"), [("t6b_li", eq, li)], (0, 600), None),
+         (("6B", "G6", "level"), [("t6b_li", eq, li)], (0, 600), None),
          (("7", "M025", "level"), [("t7_rivadv", sch, L("河道の移流項あり", "advection term in the river"))], (0, 24), None)]
     fig, axs = plt.subplots(2, 4, figsize=(12.4, 5.3))
     R3, M = reference("t3"), measured()
@@ -434,7 +435,7 @@ def fig_sens():
                 h = list(r.values())
                 a.axhline(np.interp(-0.15, -h[1], h[0]), color=C_REF, lw=0.9, ls=(0, (4, 2)))
             a.set_xlim(0, 90)
-            a.set_ylim(400, 560)
+            a.set_ylim(500, 525)
             a.set_xticks(range(0, 91, 15))
             a.set_title(L("4  3 時間後の水深 0.15 m の線までの距離 (m)", "4  distance to the 0.15 m depth contour at 3 h (m)"), fontsize=8.5, loc="left", pad=3)
             a.set_xlabel(L("流入の中心から見た向き(度。0 = 格子の向き)", "direction from the inflow (deg, 0 = along the grid)"), color=C_NOTE, labelpad=1)
@@ -513,7 +514,7 @@ def tables():
         if a and b:
             t = c.split("_")[0][1:].upper()
             K, end = keys_of(t), min(next(iter(a.values()))["t"][-1], next(iter(b.values()))["t"][-1])
-            m = lambda s, q: np.nanmean([verdict(k, s[k[1]], end)[0] for k in K if k[2] == q] or [np.nan])
+            m = lambda s, q: np.nanmean([verdict(k, s[k[1]], end)[0] for k in K if k[2] == q]) if any(k[2] == q for k in K) else np.nan
             T = b[K[0][1]]["t"]
             T = T[T <= end + 1e-6]
             d = np.array([np.interp(T, a[k[1]]["t"], a[k[1]]["level"]) - np.interp(T, b[k[1]]["t"], b[k[1]]["level"]) for k in K if k[2] == "level"])

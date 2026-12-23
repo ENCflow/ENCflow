@@ -9,3 +9,4 @@
 *.bil binary
 *.png binary
 *.webp binary
+*.gz binary

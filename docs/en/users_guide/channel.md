@@ -182,7 +182,7 @@ specifying `fn_width`.
 | Parameter | Default | Meaning |
 |---|---|---|
 | fn_width | "" | distribution of the channel width (m). Effective on channel cells only; 0 or below means no width information (treated as a resolved channel). Requires the channel mask fn_rw |
-| f_channel_advection | 1 | advection term on edges involving channel cells. 1: normal, 0: dropped (a stabilisation option under strong width heterogeneity; usable only with a levee, and a run without a levee stops at start-up) |
+| f_channel_advection | 1 | advection term on edges involving channel cells. 1: normal, 0: dropped (for stabilisation under strong width heterogeneity, and to avoid the [extra resistance of a river a few cells wide](#limits-on-coarse-grids); usable only with a levee, and a run without a levee stops at start-up) |
 
 **Key premise of the model**: once the width is active, the depth, water
 level, discharge and storage of that cell represent **only the channel
@@ -396,6 +396,12 @@ inside channel cells (mean of oblique rivers; section 7 of coarse_channel).
   corrected by step 4, but no correction has been found for reaches near 45°.
 - **Oblique rivers 1–1.5 cells wide keep an error of about 10 %**: the conveyance depends on the shape of the band of
   cells (its waists). Where the stage must be accurate, refine the grid or check against observed stages.
+- **A river whose depth changes across the flow, represented by a few cells, has too high a stage**: the advection
+  term adds resistance ([Advection schemes](advection.md#445-limits-of-the-default-rules) §4.4.5). In a trial with a river
+  92 m wide and about 9 m deep on a 20 m grid (a constant 200 m³/s), the stage was 0.2–0.7 m higher than a one-dimensional
+  backwater computation. In runs that give a bank crest (fn_bank), f_channel_advection = 0 avoids it (within 0.05 m in the
+  same trial; Test 7 of the example [ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md)). It also removes the
+  slope of the water surface across a bend and the losses at confluences and sudden expansions.
 - **The amount of backwater flooding changes greatly with small differences of the stage at the confluence**: when the
   overflow is shallow, a stage difference of only 0.1 m at the confluence changes the overflow by 30–40 %. Even with the
   recommended method, the water on the landside was 0.70–0.78 times that of the fine grid (50–60 % of the gap is excess
@@ -713,6 +719,7 @@ written as fields.
 - [test/stg](../../../test/stg/en/README.md): on the legacy STG grid, writing ENC settings such as fn_channel stops the run at start-up.
 - [examples/coarse_channel](../../../examples/coarse_channel/en/README.md): ways of making the channel mask and channel width that represent a river on a coarse grid, compared over river width, direction to the grid, bends, connectivity of the channel mask and water beside the channel (the basis of [making the channel mask and width](#making-the-channel-mask-and-width-coarse-grids)).
 - Supplement 1 of [examples/confluence_backwater](../../../examples/confluence_backwater/en/README.md): backwater flooding at a confluence computed on a coarse grid (Δx = 100 m), with three ways of making the channel mask (simple, covered fraction as is, corrected) compared with the fine grid.
+- Test 7 of [examples/ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md): 42 cross-sections of a real river (about 19 km of the River Severn) and the lines of its banks and embankments, turned into the channel mask, the channel width, the bed elevation and the bank crest of a 20 m grid; the levels and speeds in the river and on its floodplains are compared with the range of the results of six models (not with observations).
 - The supplement of [examples/benchmark/v-shaped](../../../examples/benchmark/v-shaped/en/README.md): a 20 m wide channel on a 40 m grid, with and without the channel mask and the sub-grid channel width (fn_width), compared with the kinematic-wave theory in the outlet discharge and the channel depth (an example of the rise and the depth approaching the theory on a grid coarser than the channel).
 - [examples/retention_basin](../../../examples/retention_basin/en/README.md): river water is let into the same storage area through a natural levee, the gap of a kasumi levee or an overflow levee (three crest heights), given by the distribution of the levee crest, and the downstream peaks of five floods are compared. It also shows the sensitivity to the overflow coefficient `bank_cw` and the difference from a simple storage calculation that uses the water level without the basin.
 - The supplement of [examples/levee_breach](../../../examples/levee_breach/en/README.md): breaches of virtual walls (&list_channel_breach) and of a levee in the DEM ([prescribed bed motion](bedmotion.md)) compared by the discharge of breaches 1–5 cells wide (the basis of f_br_diag).

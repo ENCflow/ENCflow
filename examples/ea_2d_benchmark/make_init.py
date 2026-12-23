@@ -40,6 +40,7 @@ TIMES = {"t1": (72000, 60, 72000), "t2": (172800, 300, 172800), "t3": (900, 2, 9
          "t6a": (120, 0.1, 120), "t6b": (1800, 1, 1800), "t7": (259200, 300, 259200), "t8a": (18000, 30, 18000), "t8b": (18000, 30, 18000)}
 TT_SENS = {"t2": 43200, "t6a": 30, "t6b": 600, "t7": 86400}      # 感度のケースの計算時間 (s)(比べる図の範囲まで)
 RN7 = (0.028, 0.04)          # Test 7 の河道・氾濫原の粗度係数(報告書の指定)
+SECTIONS7 = ("M015", "M025", "M035", "M045")      # Test 7 の川の出力の断面(流量の測線 1〜4)
 DRY = 9999.0                 # 計算領域の外の地盤高(使われない)
 
 
@@ -103,8 +104,9 @@ def bound(kind, ij, tv, k=1):
     return "&list_bound_%s\n%s%s/\n" % (kind, cells(c + "_cell", k, ij), pairs(c + "_val", k, tv))
 
 
-def write(d, g, z, mask, rn, probes, level=None, h0=None, files=None, geo=()):
-    """入力のフォルダー d に、格子・地盤高・初期条件・プローブと、files(名前 → 中身)を書く。probes = [(点, i, j, 重み)]"""
+def write(d, g, z, mask, rn, probes, level=None, h0=None, files=None, geo=(), lines=()):
+    """入力のフォルダー d に、格子・地盤高・初期条件・プローブと、files(名前 → 中身)を書く。probes = [(点, i, j, 重み)]、
+    lines = 流量の測線 [(右岸の i, j, 左岸の i, j)]"""
     os.makedirs(d, exist_ok=True)
     save = lambda name, a, fmt: np.savetxt(os.path.join(d, name), a, fmt=fmt)
     save("z.txt", np.where(mask & np.isfinite(z), z, DRY), "%.5f")
@@ -124,7 +126,8 @@ def write(d, g, z, mask, rn, probes, level=None, h0=None, files=None, geo=()):
         f["initial.txt"] = "&list_initial\n  f_htype = 2\n  e0 = %g\n/\n" % level
     else:
         f["initial.txt"] = "&list_initial\n  f_htype = 0\n  h0 = 0.0\n/\n"
-    f["record.txt"] = "&list_record\n  pbxytype = 0\n" + "".join("  pbxy(:,%d) = %d, %d\n" % (n, i, j) for n, (_, i, j, _) in enumerate(probes, 1)) + "/\n"
+    f["record.txt"] = ("&list_record\n  pbxytype = 0\n" + "".join("  pbxy(:,%d) = %d, %d\n" % (n, i, j) for n, (_, i, j, _) in enumerate(probes, 1))
+                       + "".join("  flxy(:,%d) = %d, %d, %d, %d\n" % ((n,) + v) for n, v in enumerate(lines, 1)) + "/\n")
     f["probes.csv"] = ("# x0=%.10g y0=%.10g nx=%d ny=%d dx=%g cells=%d\nno,point,w,i,j,z_m\n" % (g.x0, g.y0, g.nx, g.ny, g.dx, mask.sum())
                        + "".join("%d,%s,%.6f,%d,%d,%.5f\n" % (n, p, w, i, j, z[j - 1, i - 1]) for n, (p, i, j, w) in enumerate(probes, 1)))
     f.update(files or {})
@@ -245,6 +248,22 @@ def test7(d, dx, var):
         k = np.argwhere(sel & (np.hypot(g.X - x, g.Y - y) < r))
         j, i = min(k, key=lambda c: z[c[0], c[1]])
         return int(i) + 1, int(j) + 1
+
+    def crossing(name):
+        """断面の最も低いセルを通って河道を両岸まで横切る、行か列(短い方)に沿う測線の (右岸の i, j, 左岸の i, j)。両端は河道の外の 1 セル"""
+        i, j = min(across(name), key=lambda c: z[c[1] - 1, c[0] - 1])
+        runs = []
+        for a, b in ((1, 0), (0, 1)):
+            e = []
+            for s in (-1, 1):
+                k = 1
+                while riv[j + s * k * b - 1, i + s * k * a - 1]:
+                    k += 1
+                e.append((i + s * k * a, j + s * k * b))
+            runs.append(e)
+        e = min(runs, key=lambda e: abs(e[1][0] - e[0][0]) + abs(e[1][1] - e[0][1]))
+        t = np.subtract(S[name][-1][2:], S[name][0][2:])      # 左岸から右岸へ
+        return sum(sorted(e, key=lambda c: c[1] * t[1] - c[0] * t[0]), ())
     # プールブルック川の暗渠(直径 5 m の円形 = 同じ断面積の幅 3.927 × 高さ 5 m)と、氾濫原 1 の南端の堤防の開口(幅 10 m、敷高 10 m)
     L = "&list_struct_culvert\n"
     for n, (a, b, B, H, zb, ln) in enumerate(((lowest(384893, 240875, 25, plain), lowest(384925, 240915, 30, riv), math.pi * 1.25, 5, 6.25, 10),
@@ -259,11 +278,11 @@ def test7(d, dx, var):
     L += "/\n&list_struct_diversion\n" + cells("div_in_cell", 1, [(int(i) + 1, int(j) + 1) for j, i in sorted(end, key=lambda c: z[c[0], c[1]])])
     L += "".join("  div_rule(:,%d,1) = %.6g, %.6g\n" % (k, a, b) for k, (a, b) in enumerate(series("7", "rating"), 1)) + "/\n"
     P = [(n,) + g.cell(x, y) + (1.0,) for n, x, y in points("7")]
-    P += [("%s_%02d" % (n, k), i, j, w) for n in ("M015", "M025", "M035", "M045") for k, ((i, j), w) in enumerate(across(n).items())]
+    P += [(n,) + min(across(n), key=lambda c: z[c[1] - 1, c[0] - 1]) + (1.0,) for n in SECTIONS7]
     write(d, g, z, m, np.where(riv, *RN7), P, h0=np.where(m, np.maximum(9.8 - np.nan_to_num(z), 0), 0),
           files={"boundary.txt": bound("source", list(across("M013", 9.0)), series("7", "inflow_m3s")), "structure.txt": L,
                  "channel.txt": CHANNEL7 % 0},
-          geo=("fn_rw = 'rw.txt'", "depth_rw = 0.0", "rn0_rw = %.5g" % RN7[0]))
+          geo=("fn_rw = 'rw.txt'", "depth_rw = 0.0", "rn0_rw = %.5g" % RN7[0]), lines=[crossing(n) for n in SECTIONS7])
     np.savetxt(os.path.join(d, "rw.txt"), riv.astype(int), fmt="%d")
     np.savetxt(os.path.join(d, "width.txt"), np.where(riv, np.where(share >= 0.975, 9999.0, share * dx), 0.0), fmt="%.2f")
     np.savetxt(os.path.join(d, "crest.txt"), crest, fmt="%.3f")
@@ -371,6 +390,8 @@ def write_param(case):
     s = re.sub(r"(?m) +$", "", s)
     if tt != TIMES[t][0]:
         s = s.replace("報告書が指定した時刻", "感度を比べる時間の終わりまで(報告書の指定より短い)")
+    if t == "t7":
+        s = s.replace("報告書が指定した間隔", "報告書の指定は 60 s")
     s = s.replace("'input_t2/", "'%s/" % d)
     add = ["  fn_%s = '%s/%s.txt'" % (k, d, k) for k in ("precip", "channel", "structure") if os.path.exists(os.path.join(HERE, d, k + ".txt"))]
     enc = {"4nb": "  p_diagratio = 0          ! 斜めのエッジを使わない(4 近傍)\n", "adv1": "  f_advection_scheme = 1   ! 移流項は 1 次精度の風上差分\n"}
