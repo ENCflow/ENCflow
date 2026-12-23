@@ -301,6 +301,7 @@ deposits on steep slopes), so it is not the default. It cannot be combined with 
 |---|---|---|
 | fluv_taufac | 1.0 | Effective shear-stress ratio f_τ (the τ* passed to the transport formula = f_τ × τ* of the total resistance; a simple separation of form drag by dunes or vegetation. 1 = no separation) |
 | sed_rn | 0 | Grain roughness n_s (Manning's law, m^(−1/3) s). The τ* of the sediment transport is evaluated with min(n, n_s) instead of the flow roughness n. 0 = not used (see the text below) |
+| fn_vegturb | none | Map of the coefficient c_t of the shear that the turbulence in the wakes of tree stems adds to the sand (dimensionless, ≥ 0). c_t U² is added to the square of the shear velocity of bed load and of the entrainment of suspended sediment (see the text below) |
 | f_taupart | 0 | Choice of the resistance partition of bed load. 1: flow resistance partitioning on steep gravel beds, 2: effective shear stress of Ashida and Michiue (1972) (see the text below) |
 | fluv_d84 | 0.0 | D84 of the partitioning (m). 0 = 2.2 × fluv_d50 (with mixed grain sizes, from the exchange-layer composition of each cell) |
 | taupart_e | 1.5 | Exponent e of the partitioning. **Literature value** (1.5 of Nitsche et al. 2011; Rickenmann & Recking 2011 give 1.33–2) |
@@ -322,6 +323,14 @@ deposits on steep slopes), so it is not the default. It cannot be combined with 
   Estimate the value from the grain size (about 0.012 for 0.2 mm). With a uniform roughness it is the same as
   `fluv_taufac` = (n_s/n)². The equation, a guide to the value and the limits are in the
   [explanation](sediment.md#grain-roughness-sed_rn); it is verified by [test/suspbeta](../../../test/suspbeta/en/README.md).
+- `fn_vegturb`: for a sand bed among trees ([drag of trees and forests](geoinfo.md#drag-of-trees-and-forests)), to include
+  the sand motion by the vortices behind the stems. With the drag of the trees alone, only the slower flow that keeps the
+  sand in place is included, and a forest floor of bare sand is protected too much. The value follows from the number of
+  trees, the stem diameter and the drag coefficient (0.004 for a diameter of 20 cm and 0.1 trees/m²). It needs bed load or
+  suspended sediment and cannot be combined with `f_taupart = 2` or `f_wfsed` (the run stops at start-up). The equation, a
+  guide to the value and the limits are in the
+  [explanation](sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb); it is verified by
+  [test/vegturb](../../../test/vegturb/en/README.md).
 - `f_taupart = 1` and `2` and `sed_rn` can be used only with `fluv_taufac = 1`, and not with each other.
   `f_taupart = 2` cannot be combined with the wave-driven bed load
   `f_wfsed` or with bedrock incision `f_rockinc` either (the run stops at start-up in each case).

@@ -369,6 +369,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
               ! 上り段差では供給側セル自身の掃流力で頭打ちにする(§152.2。段でなければ値は不変)
               if (gm%flv%stepcap) taus = min(taus, step_cap_tau(gm%flv, s%z(i,j), s%z(in,jn), s%h(i,j), s%h(in,jn), &
                                             s%vv(i,j), s%vv(in,jn), ue, rne, gm%sgrav, gm%d50, p%dv))
+              if (gm%vtb) taus = taus + vegturb_tau_e(gm, p%gg, s, i, j, in, jn, vve, ue, gm%d50)   ! 幹の後流の乱れ(§207)
               if (ssh) taus = taus * slope_shear_factor_e(g, s, i, j, in, jn)   ! 斜面に沿うせん断(§93)
               if (wfon) then
                 ! 攪拌(§90): 閾値と流砂量は波・流れ(u^E)の最大のせん断 τ*_max、輸送は u_s。
@@ -575,6 +576,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
               hhe = max(hhe, p%dv)
               rne = min(g%rn(i,j), gm%rns)   ! 砂粒の粗度(sed_rn。§203)
               taus = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
+              if (gm%vtb) taus = taus + gm%ct(i,j) * vve**2 / (gm%sgrav * p%gg * gm%d50)   ! 幹の後流の乱れ(§207)
               if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
               if (wfon) then                 ! 攪拌(§90。内部の辺と同じ)
                 tauc = taufac_h(gm%flv, hhe) * rne**2 * vvc**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))

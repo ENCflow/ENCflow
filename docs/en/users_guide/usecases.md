@@ -209,8 +209,10 @@ in Part I of the user's guide.
   with an open levee, give both the levee openings ([open and overflow levees](#uc-levee-system)) and the forest
   drag.
 - Combine with [Tide and sea surface](tide.md) for tsunamis and storm surges. Trees do not bend over or break, so
-  the resistance is overestimated in large tsunamis and floods. Give the capture of driftwood by a forest
-  separately with fn_dwtrap of [Driftwood](driftwood.md).
+  the resistance is overestimated in large tsunamis and floods. Where the sand of the forest floor moves, give the
+  [turbulence of the stem wakes](sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb), fn_vegturb, together with the
+  drag (the drag alone protects the sand too much). The capture of driftwood by a forest is fn_dwtrap of
+  [Driftwood](driftwood.md).
 - The mixing in the shear layer at the forest margin is weak with the diffusion term; the tendency is to
   overestimate the velocity in the main channel and underestimate that in the forest. The sideways spreading of the
   flow caused by a forest in front of a breach does not appear either

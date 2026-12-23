@@ -700,6 +700,88 @@ equilibrium concentration of suspended sediment agrees with the formula evaluate
 a pool with uniform roughness, bed load, bank erosion and abrasion of the bedrock are the same as with
 `fluv_taufac` = $`(n_s/n)^2`$ within 7.2e-16 m).
 
+### Turbulence in the wakes of stems (fn_vegturb)
+
+Inside a forest the drag of the trees slows the flow, and the shear by the friction of the bed becomes smaller. The
+turbulence of the vortices behind the stems, on the other hand, moves the sand of the bed. Flume experiments with arrays of
+cylinders that emerge from the water have shown that the stem turbulence affects both the onset of sand motion and the
+entrainment of suspended sediment, and that the bed load follows the combined energy of the turbulence of the bed friction
+and of the stem wakes (summary in Tseng and Tinoco 2021[^tseng21]). A forest protects the sand or lets it be scoured,
+depending on which of the two wins: slowing the flow or moving the sand.
+
+The energy of the wake turbulence $`k_t`$ (per unit mass) has been estimated from the volume fraction of the stems $`\phi`$
+and the drag coefficient $`C_D`$ (formula of Tanino and Nepf 2008[^tanino08jfm], as given in Eq. (25) of [^tseng21]). N is
+the number of stems per unit area, $`d_t`$ the stem diameter and U the velocity. When 0.19 times the turbulent energy is
+taken as the square of the shear velocity (Eq. (27) of [^tseng21]), the square of the shear velocity that acts on the sand
+is the part of the bed friction plus a part proportional to the square of the velocity.
+
+```math
+u_{*s}^2 = \frac{g\,n_s^2\,U^2}{h^{1/3}} + c_t\,U^2,
+\qquad
+c_t = 0.19\,\frac{k_t}{U^2} = 0.19 \times 1.2\left[\frac{C_D\,\phi}{(1 - \phi)\,\pi/2}\right]^{2/3},
+\qquad
+\phi = \frac{\pi}{4} N d_t^2
+```
+
+In ENCflow, a map of the coefficient $`c_t`$ (dimensionless, 0 or larger) given as `fn_vegturb` adds the part of the
+turbulence to the $`\tau_*`$ that moves the sand.
+
+```math
+\Delta\tau_* = \frac{c_t\,|\mathbf{V}|^2}{s\,g\,d}
+```
+
+- **Where it applies**: bed load (internal edges and open-boundary faces; single and mixed grain sizes) and the entrainment
+  of suspended sediment (§4). At an edge, both $`c_t`$ and the velocity are the means of the cells on its two sides; at an
+  edge where `fluv_stepcap = 1` caps the shear on a climbing step, the part of the turbulence is capped by the value of the
+  supplying cell as well. The correction for the shear along the slope (§1) is applied to the sum with the friction part.
+- **Where it does not apply**: the resistance of the flow does not change (give the drag of the trees separately with
+  `fn_vegdrag1` of [vegetation drag](vegetation.md)). It is not added at the toe of eroding banks, in the capacity used for
+  the abrasion of bedrock incision, in the feed at equilibrium concentration (`inflow_cs_eq`), in the test of which size
+  classes can move in a debris flow, or in hillslope wash `f_wash` (§5). The $`u_*`$ that sets the vertical mixing of
+  suspended sediment (the [settling coefficient](#settling-coefficient-and-the-vertical-concentration-profile-f_suspbeta) of §4)
+  uses the flow roughness alone.
+- **Relation to other settings**: `sed_rn`, `fluv_taufac` and `f_taupart = 1` act on the friction part only and leave the
+  part of the turbulence unchanged. It cannot be combined with `f_taupart = 2` (which multiplies the transport itself) or
+  with the sediment of the wave field `f_wfsed` (the run stops at the start).
+
+Usage:
+
+- Make the raster of $`c_t`$ in pre-processing. Use the same N, $`d_t`$ and $`C_D`$ as for the drag $`C_D a`$
+  ($`a = N d_t`$) of the trees ([steps from stand data](vegetation.md#2-making-c_da-from-stand-data)). Cells without trees
+  are 0.
+- Give it together with the drag of the trees. A run with the drag alone protects the sand of the forest floor too much. With
+  the turbulence alone the velocity does not drop and too much sand moves (a warning appears at the start).
+- The table gives a guide to the values. The two columns on the right are the shear including the turbulence relative to the
+  friction part computed with a grain roughness of 0.012 (ratio at the same velocity; computed for this guide).
+
+| Forest | N (stems/m²) | $`d_t`$ (m) | $`C_D`$ | $`\phi`$ | $`c_t`$ | depth 1 m | depth 3 m |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| coastal forest of the example [tsunami_deposit](../../../examples/tsunami_deposit/en/README.md) | 0.1 | 0.2 | 1.25 | 0.0031 | 0.0042 | 4.0 | 5.3 |
+| Japanese black pine coastal forest (50 years old; [stand data](vegetation.md#9-typical-values)) | 0.3 | 0.15 | 1.0 | 0.0053 | 0.0051 | 4.6 | 6.3 |
+| dense forest of thick trees (channel C of [test/vegturb](../../../test/vegturb/en/README.md)) | 0.3 | 0.3 | 1.25 | 0.021 | 0.0152 | 11.8 | 16.6 |
+
+- Where the forest floor is protected by grass, litter and roots and cannot be scoured, set the soil depth `sd` to 0 (only
+  deposited sand moves). When it is not known whether the floor is bare sand or protected, compute both and read them as a
+  range. In the coastal section of the example, the reduction of the sand on the lowland by the forest depends strongly on
+  this difference ([tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)).
+
+What it cannot do, and limits of accuracy:
+
+- The formula was made from steady-flow flume experiments with arrays of thin cylinders; its range is a stem Re > 120 and a
+  ratio of diameter to spacing < 0.56. Using it for stems some tens of centimetres thick and for the unsteady flow of a
+  tsunami or a flood is an extrapolation. Vary the coefficient $`c_t`$ and check the range of the results.
+- It is a formula for stems that emerge from the water. It does not suit submerged forests or grass. The turbulence of the
+  layers of branches, leaves and prop roots is not included either (the formula uses only the stem diameter).
+- The local scour by the vortices around the foot of the stems (horseshoe vortices) is not included. The original paper adds
+  this part as a third term.
+- The effect of the turbulence that strengthens the vertical mixing and slows the settling of suspended sediment is not
+  included, nor is the binding of sand by roots.
+
+Verification: [test/vegturb](../../../test/vegturb/en/README.md) (in a channel without trees and two channels with a forest,
+the equilibrium concentration of suspended sediment agrees with the formula above within 2.4e-7 and the bed change by bed
+load within 5.4e-7, including flow up a step and mixed grain sizes; it does not compare the formula of the coefficient itself
+with experiments).
+
 ### Mixed grain sizes (f_bedmix)
 
 The bed load is split into size classes $`k = 1..N`$ (grain size $`d_k`$, $`N`$ = 2 to 8) and the bed
@@ -1882,6 +1964,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | fluv_d50 | 0.01 m | representative grain size of bedload (§3) | **empirical** a medium gravel between sand beds (0.5 mm) and mountain gravel beds (5 cm). Guides for sand and gravel beds are in [recommended values by pattern in the chapter](geomorph.md#recommended-values-by-pattern) |
 | fluv_tausc / susp_tausc / wash_tausc | 0.05 | critical dimensionless shear stress (§1) | **literature value** representative value of the Shields curve for coarse sand to gravel[^shields36]; Ashida–Michiue[^ashida72] also use 0.05 for the mean grain size of a mixed bed (eq. (31)) |
 | sed_rn | 0 (not used) | grain roughness $`n_s`$ (§3) | **given** estimate it from the grain size (0.0117 for 0.2 mm with the Manning–Strickler formula and $`k_s = 2.5\,d_{50}`$). Using a grain roughness different from the n of the flow follows Yamashita et al. 2022[^yamashita22]; $`\min(n, n_s)`$ is original |
+| fn_vegturb | none | map of the coefficient $`c_t`$ of the turbulence in the wakes of stems (§3) | **given** from the stem density, the stem diameter and the drag coefficient. Formula of Tanino and Nepf 2008[^tanino08jfm], conversion to shear of Tseng and Tinoco 2021[^tseng21] |
 | fluv_porosity / fluv_sgrav | 0.4 / 1.65 | bed porosity / submerged specific gravity | **customary value** standard values of sand and gravel |
 | fluv_dzmax | 0.05 m | limit of the bed change per edge and update (§3) | **numerical** safety valve (Courant condition of bed waves) |
 | fluv_bcfeed | 0 | feeding at open boundaries (§3) | **method** 0: no feeding, 1: capacity feeding (net outflow of the inflow cell times the factor) |
@@ -1967,6 +2050,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/wave_river](../../../test/wave_river/en/README.md) | mobile bed of a river mouth and waves (wave_vmax) | with the rule the channel bed differs from the run without waves by at most 0.0142 m (0.012 of the 1.18 m difference without the rule); waves still act on the sea side (17.3 m³) |
 | [test/suspend](../../../test/suspend/en/README.md) | two equilibrium formulas; equilibrium and adaptation in a uniform channel | total solid conserved to round-off; equilibrium concentration within 1.4e-6 and 1.5e-6 of the formula; decay rate of adaptation within 1.5e-5 and 3e-6 of the discrete prediction |
 | [test/suspbeta](../../../test/suspbeta/en/README.md) | the settling coefficient from the vertical concentration profile (f_suspbeta), the van Rijn pickup function (f_esform = 3) and the grain roughness (sed_rn) (§3, §4) | the equilibrium concentration at 21 points in uniform-flow channels agrees with the formula within 4.5e-6 and the decay rate of the adaptation with the discretised prediction within 3.7e-4; residual of the total solid in a closed box 1.7e-18 m·cell; with a uniform roughness sed_rn and fluv_taufac give the same result within 7.2e-16 m |
+| [test/vegturb](../../../test/vegturb/en/README.md) | the shear that the turbulence in the wakes of stems adds to the sand (fn_vegturb) (§3) | the equilibrium concentration at 12 points in uniform-flow channels agrees with the formula within 2.4e-7 and the bed change by bed load within 5.4e-7; residual of the total sand in a pool 4.3e-15 m·cell |
 | [test/secsusp](../../../test/secsusp/en/README.md) | secondary-flow transport of suspended sediment in a rotating flow in an annular channel, with the saturation correction for sharp bends and the volume-fraction limit (§3, §4) | the amount that crossed circles at least 2 m from the walls inward is 0.993–1.025 times the theory (1.001–1.039 times with the correction), at most 0.7 % without the transport, agreement with the reversed rotation to 5e-8, the amount crossing the circles within 0.13 % when the limit of 0.002 acts, residual of the total solids of order 1e-16 m³ |
 | [test/bedfines](../../../test/bedfines/en/README.md) | ledger of fines in the bed (f_bedfines): a dam break in a closed box and a straight channel fed with sediment | with 100 % fines every byte of the saved files matches the run without the ledger; in the closed box the residual of the total solids is 0 and that of the fines 2.1e-14 m³; a purely coarse bed produces no suspended load; the stock of supplied fines equals the deposit to within 2.9e-13 m; with capacity feed the bed elevation and the stock at the inlet do not move |
 | [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solid and total water kept to round-off (3.9e-7 m·cell in the configuration exchanging water with groundwater), the bed side and the flow side of the mixed-size ledgers agree to all digits, np = 1, 2, 4 identical |
@@ -2052,6 +2136,8 @@ The § numbers of the development record are sections of docs/developer.md.
 [^rz54]: Richardson, J. F. and Zaki, W. N. (1954): Sedimentation and fluidisation: Part I. *Trans. Inst. Chem. Eng.*, 32, 35–53. (Settling velocity $`w = w_0 (1 - C)^{4.65}`$ (at small particle Reynolds numbers); the paper itself not checked)
 [^xbeach]: XBeach documentation, Input parameters (https://xbeach.readthedocs.io/en/latest/input_parameters.html): cmax (upper limit on the sediment concentration; default 0.1)
 [^yamashita22]: Yamashita, K., Yamazaki, Y., Bai, Y., Takahashi, T., Imamura, F. and Cheung, K. F. (2022): Modeling of sediment transport in rapidly-varying flow for coastal morphological changes caused by tsunamis. *Marine Geology*, 449, 106823. doi:10.1016/j.margeo.2022.106823 (the friction velocity that moves the sand uses a grain roughness coefficient $`n_s`$ different from Manning's n; the n = 0.01 of a flume experiment with 0.2 mm sand is estimated as $`k_s^{1/6}/(7.66\sqrt{g})`$ with $`k_s = 2.5\,d_{50}`$)
+[^tanino08jfm]: Tanino, Y. and Nepf, H. M. (2008): Lateral dispersion in random cylinder arrays at high Reynolds number. *Journal of Fluid Mechanics*, 600, 339–371. (formula cited from Eq. (25) of [^tseng21])
+[^tseng21]: Tseng, C.-Y. and Tinoco, R. O. (2021): A two-layer turbulence-based model to predict suspended sediment concentration in flows with aquatic vegetation. *Geophysical Research Letters*, 48(3), e2020GL091255. doi:10.1029/2020GL091255 (Eqs. (25) and (27) and the summary of studies on stem turbulence; checked against the authors' accepted manuscript)
 [^fujii09]: Fujii, N., Ikeno, M., Sakakiyama, T., Matsuyama, M., Takao, M. and Mukohara, T. (2009): Hydraulic experiment on flow and topography change in harbor due to tsunami and its numerical simulation. *J. JSCE, Ser. B2 (Coastal Eng.)*, 65(1), 291–295 (in Japanese). doi:10.2208/kaigan.65.291 (Eq. (8) is the exponential concentration profile, and eq. (9) the vertical diffusivity $`k_z = \kappa u_* (h + \eta) c_k`$ with $`c_k`$ = 0.2, following Fujii et al. 1998. The printed eq. (10) lacks $`k_z`$ in the denominator; by dimensions it reads as the near-bed concentration $`a\,\bar C/(1 - e^{-a})`$. developer.md §182)
 [^trottet25]: Trottet, B., Noto, D., Jerolmack, D. J. and Ulloa, H. N. (2025): Sandball genesis from raindrops. *Proc. Natl. Acad. Sci. USA*, 122(52), e2519392122. (grain aggregates rolled by raindrops)
 [^smith72]: Smith, T. R. and Bretherton, F. P. (1972): Stability and the conservation of mass in drainage basin evolution. *Water Resour. Res.*, 8, 1506–1529.

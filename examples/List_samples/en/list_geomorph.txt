@@ -79,6 +79,12 @@
                             !   sediment) uses min(n, n_s); the flow resistance keeps n.
                             !   0 = not used = default. Exclusive with fluv_taufac /= 1 and
                             !   f_taupart
+  !fn_vegturb = 'vegturb.txt'  ! map of the coefficient c_t of the shear that the turbulence in
+                            !   the wakes of tree stems adds to the sand (dimensionless, >= 0).
+                            !   c_t U^2 is added to the square of the shear velocity of bed load
+                            !   and of the entrainment of suspended sediment. Give it together
+                            !   with the drag of the trees (fn_vegdrag1 of &list_geoinfo).
+                            !   0.004 for a diameter of 0.2 m and 0.1 stems/m2
   !fluv_d84 = 0.0           ! D84 of the partitioning (m). 0 = 2.2 x fluv_d50 (with mixed sizes,
                             !   from the exchange-layer composition of each cell)
   !taupart_e = 1.5          ! exponent e of the partitioning (default 1.5. Nitsche et al. 2011)

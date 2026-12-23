@@ -160,6 +160,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [uniflow/](uniflow/) | 乾いた地盤に挟まれた幅 1・5 セルの直線水路の等流が、開口の動的振り替えで Manning に一致し、振り替えなしでは流量が足りないこと | ENC の通水能、f_opening_dynamic | 解析 |
 | [suspend/](suspend/) | 浮遊砂の疎通と保存則と、等流の水路の巻き上げと沈降の釣り合いで、平衡濃度が式の値に、適応の減衰率が離散の予測に合うこと | 土砂 f_suspend | 解析 |
 | [suspbeta/](suspbeta/) | van Rijn の巻き上げ関数・濃度分布から求める沈降の係数・砂粒の粗度で、等流の水路の平衡濃度と適応の率が式に合うこと | 土砂 f_esform・f_suspbeta・susp_ck・sed_rn・inflow_cs_eq・f_suspend・f_bedmix・f_berode・f_rockinc | 解析・自己検証 |
+| [vegturb/](vegturb/) | 幹の後流の乱れを足したせん断で、樹林のある等流の水路の浮遊砂の平衡濃度と、辺の掃流砂の収支が式の値に合うこと | 土砂 fn_vegturb・f_suspend・f_fluvial・f_bedmix・fluv_stepcap・sed_rn、樹木の抵抗 fn_vegdrag1 | 解析・自己検証 |
 | [secsusp/](secsusp/) | 円環の水路を回る流れで、浮遊砂が二次流の輸送で内側へ運ばれる量が、計算の流れで評価した理論の流束に合うこと | 土砂 susp_secflow・susp_ck・sec_sat・susp_cmax・f_suspend | 解析 |
 | [wash/](wash/) | 一様な雨と閉領域のダム破壊を重ね、雨滴侵食と面状侵食が働くことと、固体の総量が保存されること | 土砂 f_wash・f_suspend | 解析 |
 | [wetlw/](wetlw/) | 湿潤侵食の剥離深の横方向拡散 wet_lw で、固体の総量が保存され、格子規模の凹凸が拡散なしの半分未満になること | 土砂 wet_lw | 解析・自己検証 |

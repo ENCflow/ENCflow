@@ -295,6 +295,11 @@ resistance of the trees in n, and using it together with the drag of trees and f
   vegetation that gets submerged, a layer brings in the formulas of [6](#6-submerged-vegetation).
 - Giving the same vegetation both here and in the vegetation establishment of landform change (the dynamic roughness
   of the [sediment chapter](geomorph.md)) counts it twice.
+- In runs in which the sand of the forest floor moves, give the shear that the turbulence in the trunk wakes adds to the sand
+  as `fn_vegturb` (&list_geomorph), a raster of the coefficient computed from the same stand data (N, D, $`C_D`$)
+  ([sediment-transport explanation](sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb)). The resistance of the flow
+  does not change. In a forest whose floor is protected by grass, litter and roots and cannot be scoured, set the soil depth
+  `sd` to 0.
 
 ## 9. Typical values
 
@@ -363,17 +368,17 @@ resistance of the trees in n, and using it together with the drag of trees and f
   the forest or the flow spreading sideways near the gate. On 10 and 25 cm grids with the houses represented by porosity, the delay of
   the tip and the reduction of the velocity still appear, but the effects of the forest on the flow away from it
   hardly appear.
-- **Vertical structure**: the turbulence of the trunk wakes and the flow beneath the crowns (flow with velocities
-  separated in the vertical) are not represented.
+- **Vertical structure**: the flow beneath the crowns (flow with velocities separated in the vertical) and the vertical
+  mixing by the turbulence of the trunk wakes are not represented.
 - **Sediment in submerged vegetation**: the bed shear is computed with the depth-averaged velocity, so it is
   overestimated inside submerged vegetation. The vegetation drag does not enter the bed shear (as for buildings).
-- **Sediment inside a forest**: the turbulence of the trunk wakes makes the sand of the bed move more easily, but this
-  effect enters neither the bed load nor the suspended load. By a formula based on flume experiments[^tseng21], the
-  shear on the sand (computed with a grain roughness of 0.012) becomes about 5 times as large at a depth of 3 m in a
-  forest with a trunk diameter of 20 cm and 0.1 trees/m². On a forest floor of bare sand the erosion inside the forest
-  is underestimated, and the reduction of the sand by the forest is overestimated. The
-  [tsunami_deposit example](../../../examples/tsunami_deposit/en/README.md), a coastal section with a tsunami, gives
-  the results of a trial with this effect.
+- **Sediment inside a forest**: the effect of the turbulence of the trunk wakes, which makes the sand of the bed move more
+  easily, enters only when `fn_vegturb` is given. In a forest with a trunk diameter of 20 cm and 0.1 trees/m² the shear on
+  the sand (computed with a grain roughness of 0.012) becomes about 5 times as large at a depth of 3 m, so a run without it
+  underestimates the erosion of a forest floor of bare sand and overestimates the reduction of the sand by the forest (the
+  [tsunami_deposit example](../../../examples/tsunami_deposit/en/README.md), a coastal section with a tsunami). The formula
+  is an extrapolation of flume experiments with thin cylinders; the local scour around single trunks and the protection of
+  the sand by roots and undergrowth are not included ([limits](sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb)).
 - **Flexible vegetation**: the reduction of resistance by the bending of reeds and willow branches (a decrease with
   a power of the velocity) is not included. The resistance is overestimated in floods with high velocities.
 - **Variation of C_D**: the variation of $`C_D`$ with Re and porosity is represented by the values given.

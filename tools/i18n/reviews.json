@@ -131,9 +131,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "694070ec8e36ca1f7e4b092a6be1696ea2bdf763684ae0bc5f4291255cdd4da1",
-      "target_sha256": "1cc0b89ecd7011a818322dfee559d2c1160026033d858f4c3a67b0d6b3b65e7f",
-      "reviewer": "Claude (Claude Code session; merge of main: the edits of both sides are in different places of the page, each pair was compared by its own session, and the merged change equals main's change in both languages; compared by script)",
+      "source_sha256": "5f74d187ce24d8d5b28082b8078c430cd5ecf687a21e3705c018231747fb33af",
+      "target_sha256": "d80de6289a830f48ec356e7bed4bb9728ebf7fb26286fe2c1b693ddb075bca01",
+      "reviewer": "Claude (Claude Code session; shear of the stem-wake turbulence (fn_vegturb) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -347,9 +347,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "9236ba1eec5a172d1ead660360b5b87bb707152c3178c39e81cadbdb345dc2a0",
-      "target_sha256": "2661f53e51a808e9b89a3536daa0a396d1f0465528f323c3c90a95b825748de9",
-      "reviewer": "Claude (Claude Code session; sediment moving along the bed stops at seawalls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
+      "source_sha256": "0c0345791aeefe0c50b8cb3a46594c62fe5c1b86e658fbc7960383c09fa2c181",
+      "target_sha256": "b37cd90ee9db2d42f5fa7ef9b9c730b302b0ead7867a863cc5d17c9742310cf1",
+      "reviewer": "Claude (Claude Code session; shear of the stem-wake turbulence (fn_vegturb) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -500,9 +500,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "84780f6ec25d6e1e548d1d7eeb2db3e43f0861c2af515656153002ef62f1e501",
-      "target_sha256": "f40e126ac12543fe6473508ff9da160d2708b2fbaf0dc85affe156c9a210264f",
-      "reviewer": "Claude (Claude Code session; merge of main: the edits of both sides are in different places of the page, each pair was compared by its own session, and the merged change equals main's change in both languages; compared by script)",
+      "source_sha256": "93c90561a91f95978bbce566c128e65c27efb5308985f724b4bbf8c71c74c3d2",
+      "target_sha256": "99da9473442b3abe2abb018e31b2cf6c64aeac529ab23ac66e328b117a5f2800",
+      "reviewer": "Claude (Claude Code session; shear of the stem-wake turbulence (fn_vegturb) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "24d526519f6a4e76e4f104dcced1efaf1321e9e859e38c6436546dbad74b48a2",
-      "target_sha256": "437c0396eb2117f5d38f99e24ed82c12d2058211284e8546f33158670d19f3f5",
-      "reviewer": "Claude (Claude Code session; sediment moving along the bed stops at seawalls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
+      "source_sha256": "c8d7f54d93a8049b1e88ed373cdfb0df18573c183f299f3c1cec165d2560a682",
+      "target_sha256": "718c050dcb38212c1ebadf55071a7ec7fcddbaed5ff2ebf22c86ad94d6f201d9",
+      "reviewer": "Claude (Claude Code session; shear of the stem-wake turbulence (fn_vegturb) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "bf7ecf0fc8947a133761b25b4bc6054081069516c7e5be7d1420f98ce72cf26f",
-      "target_sha256": "5b8d1101bd4c036a6cd6f6a84813907425a60a63339064338ec0c7284366be4d",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "e15acc176cb22f97f048114e752e4895a3af01179f12a7d117c9e33ed3c720f9",
+      "target_sha256": "e150ccec808cbedbadd44a64b27c8f4ad01adee762ab92c98201b66bdc53759a",
+      "reviewer": "Claude (Claude Code session; shear of the stem-wake turbulence (fn_vegturb) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -662,9 +662,9 @@
     {
       "source": "docs/users_guide/vegetation.md",
       "target": "docs/en/users_guide/vegetation.md",
-      "source_sha256": "2ae9d27e2476bfbef5282d2e292100fab268c501de7f496d9cd03f3526c55599",
-      "target_sha256": "2f1cc8494a23fb3c6cfaeac6a6e33a0bd4697bc2e1a30d973d93e0bae70ba74c",
-      "reviewer": "Claude (Claude Code session; limits of the coastal forest found by trial runs: the changed passages were written in Japanese and English in the same work and read side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "560cf0316196b5a70c8dd48fc81cf5c4155ed36cebc2f6ab607cfcc5a3809521",
+      "target_sha256": "4adfc43619a0a6f1a6434463839c5eb9cb81ac9dfc180e3bc38c20ce388fa5bf",
+      "reviewer": "Claude (Claude Code session; shear of the stem-wake turbulence (fn_vegturb) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -797,9 +797,9 @@
     {
       "source": "examples/List_samples/list_geomorph.txt",
       "target": "examples/List_samples/en/list_geomorph.txt",
-      "source_sha256": "d748ed6c831e5ab9be368299197ab11a2a445b262233e3532fd5f18112314991",
-      "target_sha256": "85cfebf80128a26ca7f223d973de5adea86f01bc5740de860877716fdb734d09",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "89f78ac8d0bda6bdf7e54312c35c5591ac4c0e16c28f6bf90e4631c247432a7b",
+      "target_sha256": "5703e7892048cf969dfc080aa53576ab24b2df109b28f72ddeccb593f57810c2",
+      "reviewer": "Claude (Claude Code session; shear of the stem-wake turbulence (fn_vegturb) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5828,9 +5828,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "f7fc0b917799cbe4145a4ae146180ae614a189f3a1de54e4563d6b6009e8a04d",
-      "target_sha256": "f1e9de953aacd8fcc05b4b4a5e08faf486ac7f86e0960f904783a49c811573ac",
-      "reviewer": "Claude (Claude Code session; sediment moving along the bed stops at seawalls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
+      "source_sha256": "c93bf65258eecb20c7de362cd885c83d31f472566026aa1106d81293a908765a",
+      "target_sha256": "2643c9a154c9e58d461c58ab924e5c1798997cd84cb4ce5684d7aeee0cb1c710",
+      "reviewer": "Claude (Claude Code session; shear of the stem-wake turbulence (fn_vegturb) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -9865,6 +9865,33 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same default-build (OPT=strict) results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
+    },
+    {
+      "source": "test/vegturb/README.md",
+      "target": "test/vegturb/en/README.md",
+      "source_sha256": "b0be3778bab368ff97a410d8936ec3a1cc8b8410ebd823a4350bfdf198863446",
+      "target_sha256": "7c5e85864133ef750256ea1e453a2b593b51ca15cd96c61ad4e6e980de1b5be1",
+      "reviewer": "Claude (Claude Code session; new page: the Japanese and the English text written in the same work and read side by side from beginning to end; numbers and code spans compared by script)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
+    },
+    {
+      "source": "test/vegturb/figs/result.svg",
+      "target": "test/vegturb/en/figs/result.svg",
+      "source_sha256": "f8931e9316bb9ac90191418f92ed257c77a1e8393deb81b099112acb7e1b2d2e",
+      "target_sha256": "8dd138667c09eff87f0b5327fc113475bc49004a034dae367cc8a2e4788006e7",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
+    },
+    {
+      "source": "test/vegturb/figs/setup.svg",
+      "target": "test/vegturb/en/figs/setup.svg",
+      "source_sha256": "0870df7b92fe730c4772baee70503397925509b3a6f6d6aa3a906a0f7c7f53fb",
+      "target_sha256": "25c817556d77bb42b620d3781f60c19c710c7704f8cbe45e5db7ce1cc8c72725",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "test/volcano/README.md",

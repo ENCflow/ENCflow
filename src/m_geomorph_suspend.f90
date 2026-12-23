@@ -210,6 +210,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
         hh = max(s%h(i,j), p%dv)
         rne = min(g%rn(i,j), gm%rns)       ! 砂粒の粗度(sed_rn。指定しなければ n のまま。§203)
         taus = rne**2 * s%vv(i,j)**2 / (gm%sgrav * gm%sd50 * hh**(1.0/3.0))
+        if (gm%vtb) taus = taus + gm%ct(i,j) * s%vv(i,j)**2 / (gm%sgrav * p%gg * gm%sd50)   ! 幹の後流の乱れ(§207)
         if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
         if (wsed) then
           ! 攪拌(§90): 平衡濃度は波・流れの最大のせん断 τ*_max(Soulsby 1997)で決める。

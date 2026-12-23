@@ -995,6 +995,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                                                 s%vv(i,j), s%vv(in,jn), ue, rne, gm%sgrav, 1.0, p%dv))
                 end if
               end if
+              if (gm%vtb) base = base + vegturb_tau_e(gm, p%gg, s, i, j, in, jn, vve, ue, 1.0)   ! 幹の後流の乱れ(§207)
               if (ssh) base = base * slope_shear_factor_e(g, s, i, j, in, jn)
               ! 辺の水の流量に沿う配分(§152.3): 辺の水の流量 Q_k と 1 / q_w(粒径階によらない)
               if (gm%flv%route) then
@@ -1139,6 +1140,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                 tfc = taufac_h(gm%flv, hhe)
               end if
               base = tfc * rne**2 * vve**2 / (gm%sgrav * hhe**(1.0/3.0))   ! 内部の辺と同じ形(係数を先に選ぶ)
+              if (gm%vtb) base = base + gm%ct(i,j) * vve**2 / (gm%sgrav * p%gg)   ! 幹の後流の乱れ(§207)
               if (ssh) base = base * slope_shear_factor(g, s, i, j)
               dme = s%bmdm(i,j)
               if (gm%flv%taueff) then
@@ -1839,6 +1841,7 @@ module subroutine calc_suspend_bmix(gm, p, g, s, dtw)
         ! 平衡濃度(粒径 d_1。浸食レート E = wf・ceq に相当する濃度換算)
         hh = max(s%h(i,j), p%dv)
         taus = min(g%rn(i,j), gm%rns)**2 * s%vv(i,j)**2 / (gm%sgrav * gm%sd50 * hh**(1.0/3.0))   ! sed_rn は §203
+        if (gm%vtb) taus = taus + gm%ct(i,j) * s%vv(i,j)**2 / (gm%sgrav * p%gg * gm%sd50)   ! 幹の後流の乱れ(§207)
         if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
         ceq = 0.0
         if (gm%f_esform == 1) then

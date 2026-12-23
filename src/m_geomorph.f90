@@ -52,7 +52,7 @@ module m_geomorph
                          e_side_w, e_side_e, e_side_n, e_side_s, e_bc_neumann   ! 辺の型と格子の幅の照合(§202)
   use list_geomorph, only : t_list_geomorph, list_geomorph_read, nbmixmax
   use list_wave, only : t_list_wave, list_wave_read   ! 波浪条件(沿岸漂砂。§84.15)
-  use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell, &
+  use m_parallel, only : par_info, par_warn, par_stop, is_root, dcp, par_halo_cell, &
                          par_allreduce_max, par_sum_rows
   use m_util, only : itoa, rtoa, param_default, es_out
   use m_secflow, only : t_secflow     ! 平衡二次流の係数(§84.3・§182)
@@ -68,6 +68,7 @@ module m_geomorph
   public :: gm_param
   public :: taufac_h                ! 有効掃流力の比(submodule から呼ぶため public。§89.30)
   public :: step_cap_tau            ! 上り段差の掃流力の上限(submodule から呼ぶため public。§152.2)
+  public :: vegturb_tau_e           ! 幹の後流の乱れが辺の掃流力に足す分(submodule から呼ぶため public。§207)
   public :: taueff_fac              ! 芦田・道上の有効掃流力の流砂量の比(submodule から呼ぶ。§121)
   public :: taupart_phi             ! 抵抗分割の係数を D84 を与えて求める(混合粒径の掃流砂から呼ぶ。§122)
   public :: retain_exchange         ! 保持水の授受(debris・bedslide の submodule から呼ぶため public。§28.17)
@@ -506,6 +507,8 @@ module m_geomorph
     logical :: bprof = .false.       ! β を濃度の鉛直の指数分布から求める(f_suspbeta = 1。sed_beta_prof。§203)
     real :: sck = 0.2                ! その鉛直拡散係数 ε = c_k κ u* h の c_k(susp_ck。bprof のとき init_suspend が設定)
     real :: rns = huge(1.0)          ! 砂粒の粗度 n_s(sed_rn)。流砂の τ* は min(n, n_s) で求める(huge = 使わない。§203)
+    logical :: vtb = .false.         ! 幹の後流の乱れによるせん断の増し(fn_vegturb の指定あり。§207)
+    real, allocatable :: ct(:,:)     ! その係数 c_t = 足すせん断速度の 2 乗 / 流速の 2 乗(>= 0。帯±ハロ。指定時のみ確保)
     real :: esa = 0.0                ! 平衡濃度係数(C_eq = esa・(τ*/τ*c - 1))
     ! 濃い浮遊砂(§183): 体積濃度 hs/(vh + hs) の上限と、希薄の目安 0.1 を超えたセル更新の診断
     real :: scmax = 0.0              ! 上限 susp_cmax(体積濃度。0 = 上限なし)
@@ -1176,6 +1179,33 @@ pure function step_cap_tau(flv, zc, zn, hc, hn, vc, vn, ue, rne, sgrav, d, dv) r
 end function
 
 !----------------------------------------------------------------------
+! 幹の後流の乱れが辺の無次元掃流力に足す分 c_t U²/(s g d)(fn_vegturb。§207。掃流砂の内部の辺の全経路が共用)
+!   c_t は両セルの平均、U は流砂量式に使う辺の流速 vve(両セルの流速の大きさの平均)。粗度による分(taufac_h の
+!   係数・step_cap_tau の頭打ちを適用した値)とは別の量として足す。上り段差の上限(fluv_stepcap = 1)が
+!   働く辺では、step_cap_tau と同じ段の判定で、供給側セル自身の値で頭打ちにする。粒径 d は呼び出し側の値
+!   (混合粒径は 1 で、粒径によらない部分 τ* × d を返す)
+!----------------------------------------------------------------------
+pure function vegturb_tau_e(gm, gg, s, i, j, in, jn, vve, ue, d) result(t)
+  type(t_geomorph), intent(in) :: gm
+  real, intent(in) :: gg                   ! 重力加速度 (m/s2)
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j, in, jn      ! 辺の両側のセル
+  real, intent(in) :: vve                  ! 辺の流速の大きさ (m/s)
+  real, intent(in) :: ue                   ! 両セル平均の法線流速(正 = (i,j) → (in,jn))
+  real, intent(in) :: d                    ! 粒径 (m)(混合粒径は 1)
+  real :: t
+  t = (gm%ct(i,j) + gm%ct(in,jn)) / 2 * vve**2
+  if (gm%flv%stepcap) then
+    if (ue > 0.0) then
+      if (s%z(in,jn) - s%z(i,j) > 0.5 * s%h(i,j)) t = min(t, gm%ct(i,j) * s%vv(i,j)**2)
+    else if (ue < 0.0) then
+      if (s%z(i,j) - s%z(in,jn) > 0.5 * s%h(in,jn)) t = min(t, gm%ct(in,jn) * s%vv(in,jn)**2)
+    end if
+  end if
+  t = t / (gm%sgrav * gg * d)
+end function
+
+!----------------------------------------------------------------------
 ! 抵抗分割の係数 φ(h) を、セルごとの D84 で求める(taufac_h の抵抗分割の式。混合粒径の組成からの D84 の
 !   分岐で calc_fluvial_bmix が呼ぶ。§122)
 !----------------------------------------------------------------------
@@ -1305,7 +1335,7 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   type(t_list_geomorph) :: list
   real :: wp0                          ! wthr_p0 の有効値(既定適用後。§62)
   integer :: i, j
-  real :: bad(1)
+  real :: bad(1), ctm(1)               ! 分布の検査(負値の有無、fn_vegturb の最大)
 
   ! 設定ファイル未指定 = 地形変化なし(デフォルトの enabled = .false.)
   if (len_trim(p%fn_geomorph) == 0) then
@@ -1429,6 +1459,45 @@ subroutine m_geomorph_init(gm, p, g, s, b)
     gm%rns = list%sed_rn
     call par_info("geomorph: shear stress on the grains of the bed load and the entrained sand from the grain " &
                   // "roughness sed_rn = " // rtoa(gm%rns) // " (where it is below the flow roughness)")
+  end if
+  ! 幹の後流の乱れによるせん断の増し(§207): 掃流砂の辺・開境界の面と、浮遊砂の巻き上げの τ* に c_t U²/(s g d) を足す。
+  ! 側岸侵食の脚部・岩盤の研磨の容量・土石流の動ける粒径階の判定・平衡濃度の給砂には足さない
+  if (len_trim(list%fn_vegturb) > 0) then
+    if (gm%f_fluvial <= 0 .and. gm%f_suspend <= 0) then
+      call par_stop("list_geomorph: fn_vegturb requires f_fluvial=1 or f_suspend=1")
+    end if
+    if (list%f_wfsed > 0) then
+      call par_stop("list_geomorph: fn_vegturb cannot be combined with f_wfsed yet " &
+                    // "(the joint shear of waves, current and stem turbulence is not defined)")
+    end if
+    if (list%f_taupart == 2) then
+      call par_stop("list_geomorph: fn_vegturb cannot be combined with f_taupart = 2 " &
+                    // "(the effective shear is defined for the friction of the bed only)")
+    end if
+    gm%vtb = .true.
+    allocate(gm%ct(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+    call read_cellmap(p, g, list%fn_vegturb, gm%ct)
+    bad(1) = 0.0
+    ctm(1) = 0.0
+    do j = dcp%js, dcp%je
+      do i = g%wx(1,j), g%wx(2,j)
+        if (g%x(i,j) <= 0) cycle
+        if (.not. (gm%ct(i,j) >= 0.0)) bad(1) = 1.0          ! 負値と非数
+        ctm(1) = max(ctm(1), gm%ct(i,j))
+      end do
+    end do
+    call par_allreduce_max(bad)
+    if (bad(1) > 0.0) call par_stop("list_geomorph: fn_vegturb must be >= 0: " // trim(list%fn_vegturb))
+    call par_allreduce_max(ctm)
+    call par_info("geomorph: turbulence of the stem wakes added to the shear on the sand (u*^2 + c_t U^2, " &
+                  // "largest c_t = " // rtoa(ctm(1)) // ")")
+    if (is_root .and. ctm(1) > 0.2) then
+      call par_warn("geomorph: the largest c_t in fn_vegturb is " // rtoa(ctm(1)) // "; the formula of the users " &
+                    // "guide gives less than 0.1 for stems filling up to 30 % of the volume (check the input)")
+    end if
+    if (is_root .and. g%nveg == 0) then
+      call par_warn("geomorph: fn_vegturb is given without the drag of the trees (fn_vegdrag1 in list_geoinfo)")
+    end if
   end if
   ! 急な湾曲での二次流の飽和(§183)。f_secflow と susp_secflow が共用する r に掛けるので、どちらかが要る
   ! (値は set_secflow_coef が gm%sec に置く)
@@ -2394,6 +2463,7 @@ subroutine m_geomorph_dispose(gm, p, g, s)
   if (allocated(gm%flv%voutrow)) deallocate(gm%flv%voutrow)
   if (allocated(gm%upmap)) deallocate(gm%upmap)
   if (allocated(gm%wmap)) deallocate(gm%wmap)
+  if (allocated(gm%ct)) deallocate(gm%ct)
   if (allocated(gm%flv%rsec)) deallocate(gm%flv%rsec)
   if (allocated(gm%fix%zref)) deallocate(gm%fix%zref)
   if (allocated(gm%dbr%fx)) deallocate(gm%dbr%fx)
