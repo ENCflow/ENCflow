@@ -1,7 +1,7 @@
 # ENCflow/examples/street_washoff/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力(input_dx<格子>/)・設定(param_<ケース>.txt)を作る
 #   make run      3 つの雨(30・50・80 mm/h)について、流れだけ(tr)、土砂 5 種の雨滴型の洗い出し(d1〜d5)、2 成分の
-#                 速い成分(fast)、せん断型(shear)を格子 10 cm で計算する(24 ケース)
+#                 速い成分(fast)、D5 の 2 成分の 1 回の計算(d5two)、せん断型(shear)を格子 10 cm で計算する(27 ケース)
 #   make sens     感度のケース(50 mm/h): 巻き上げと沈降の釣り合い、格子 5 cm、粗度、初期損失、速い成分の係数(15 ケース)
 #   make figs     図(日英)と数表(英語。plot_results.py)
 #   make clean    リンクと生成物を削除する(data_naves2020/ は残す)
@@ -11,7 +11,7 @@ TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
 RAINS	= 30 50 80
-SERIES	= tr d1 d2 d3 d4 d5 fast shear
+SERIES	= tr d1 d2 d3 d4 d5 fast d5two shear
 RUNS	= $(foreach r,$(RAINS),$(foreach s,$(SERIES),$(s)_$(r)))
 SENS	= tr_50_dx5 d1_50_dx5 d4_50_dx5 fast_50_dx5 settle_50 tr_50_n12 d1_50_n12 tr_50_n20 d1_50_n20 \
 	  tr_50_il0 d1_50_il0 tr_50_il15 d1_50_il15 fast_50_k250 fast_50_k1000

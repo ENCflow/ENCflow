@@ -9,6 +9,7 @@
   tr         流れだけ: 雨に濃度 1000 mg/L の標識を付ける(負荷 1 g/s が流量 1 L/s にあたる。土砂は入れない)
   d1〜d5     土砂 5 種の洗い出し。雨滴型の係数 1 つ(KR。50 mm/h の試験の残留量から決めた値を、3 つの雨に使う)
   fast       2 成分の「速い成分」: 雨滴型の係数 KR_FAST(「遅い成分」は d4 の計算と同じ。plot_results.py が重ねる)
+  d5two      土砂 D5 を 2 成分(割合 FRAC_D5、係数 KR_FAST と KR["d4"])に分けて、1 回で計算する(wq_pool_frac)
   shear      土砂 D1 の洗い出しを、せん断型(KF・TAUC)で計算する
   settle     土砂 D1 の巻き上げ(KR_SETTLE)と、沈んで路面に戻る沈降(VS_SETTLE)の釣り合いで計算する
   感度       _dx5 = 格子 5 cm(既定 10 cm)、_n12・_n20 = Manning の n を 0.012・0.020(既定 0.015)、
@@ -62,12 +63,13 @@ LOSS = 0.5                                 # 初期損失 (mm)
 TRACER = 1000.0                            # 標識の濃度 (mg/L)
 KR = {"d1": 200, "d2": 135, "d3": 120, "d4": 60, "d5": 88}     # 雨滴型の係数 (1/m)
 KR_FAST = 500                              # 速い成分の係数 (1/m。D1 の濃度の下がり方から選んだ。遅い成分は d4 の 60)
+FRAC_D5 = (0.12, 0.88)                     # D5 の速い成分・遅い成分の割合(50 mm/h の試験の残留量から決めた)
 KF, TAUC = 0.003, 0.1                      # せん断型の係数 (1/s) と限界せん断応力 (N/m2)
 KR_SETTLE, VS_SETTLE = 10000, 64.0         # 沈降つきの計算の巻き上げの係数 (1/m) と沈降速度 (m/day = 0.74 mm/s)
 SENS_TAG = {"dx5": ("dx", 0.05), "n12": ("rn", 0.012), "n20": ("rn", 0.020), "il0": ("loss", 0.0),
             "il15": ("loss", 1.5), "k250": ("kfast", 250), "k1000": ("kfast", 1000)}
 SENS_KIND = {"dx5": ("tr", "d1", "d4", "fast"), "k250": ("fast",), "k1000": ("fast",)}     # 感度ごとの計算(既定は tr と d1)
-SERIES = ("tr", "d1", "d2", "d3", "d4", "d5", "fast", "shear")
+SERIES = ("tr", "d1", "d2", "d3", "d4", "d5", "fast", "d5two", "shear")
 BASE = "d1_50"
 CASES = [f"{s}_{r}" for r in RAINS for s in SERIES]
 SENS = ["settle_50"] + [f"{s}_50_{t}" for t in SENS_TAG for s in SENS_KIND.get(t, ("tr", "d1"))]
@@ -75,7 +77,7 @@ SENS = ["settle_50"] + [f"{s}_50_{t}" for t in SENS_TAG for s in SENS_KIND.get(t
 
 def parse_case(name):
     """ケース名から (計算の種類, 雨, 設定の辞書) を返す"""
-    m = re.fullmatch(r"(tr|d[1-5]|fast|shear|settle)_(30|50|80)(?:_(%s))?" % "|".join(SENS_TAG), name)
+    m = re.fullmatch(r"(tr|d[1-5]|d5two|fast|shear|settle)_(30|50|80)(?:_(%s))?" % "|".join(SENS_TAG), name)
     if not m or (m.group(3) in ("k250", "k1000") and m.group(1) != "fast"):
         sys.exit(f"make_init.py: unknown case {name}")
     opt = {"dx": DX_BASE, "rn": RN, "loss": LOSS, "kfast": KR_FAST}
@@ -239,6 +241,9 @@ def wq_lines(kind, kfast):
         return [bed, (f"wq_wash_kr = {KR_SETTLE}", "雨滴の巻き上げの係数 (1/m)"),
                 (f"wq_vs = {VS_SETTLE:g}", "沈降速度 (m/day)。30 µm の土砂の 0.74 mm/s"),
                 ("f_wq_settle = 1", "沈んだ土砂を路面のプールへ戻す")]
+    if kind == "d5two":
+        return [bed, (f"wq_pool_frac = {FRAC_D5[0]:g}, {FRAC_D5[1]:g}", "土砂を分ける 2 成分の割合(50 mm/h の試験の残留量から決めた)"),
+                (f"wq_wash_kr = {KR_FAST}, {KR['d4']}", "雨滴型の洗い出し係数 (1/m)。速い成分、遅い成分")]
     if kind == "fast":
         return [bed, (f"wq_wash_kr = {kfast}", "雨滴型の洗い出し係数 (1/m)。2 成分の速い成分")]
     return [bed, (f"wq_wash_kr = {KR[kind]}", "雨滴型の洗い出し係数 (1/m。50 mm/h の試験の残留量から決めた)")]
@@ -247,7 +252,7 @@ def wq_lines(kind, kfast):
 def case_title(name):
     kind, rain, opt = parse_case(name)
     t = {"tr": "流れだけ(雨に標識)", "fast": "2 成分の速い成分", "shear": "土砂 D1、せん断型",
-         "settle": "土砂 D1、巻き上げと沈降"}.get(kind, f"土砂 {kind.upper()}、雨滴型")
+         "settle": "土砂 D1、巻き上げと沈降", "d5two": "土砂 D5、2 成分を 1 回で計算"}.get(kind, f"土砂 {kind.upper()}、雨滴型")
     t += f"、雨 {rain} mm/h"
     if opt["rn"] != RN:
         t += f"、n = {opt['rn']:g}"

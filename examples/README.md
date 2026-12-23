@@ -45,7 +45,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [sewer_hybrid/](sewer_hybrid/) | 幹線 1 本と枝管網を同じ管路連続体層で表し、都市の雨水が下水道を流れて噴出・排水される様子を見る模式実験 | 管路連続体層 f_gwconduit |
 | [underground_mall/](underground_mall/) | 地上の氾濫が階段と斜路から地下街・駅・駐車場の各階へ広がる順序と、止水板の効果を見る | 内部水理構造物(カルバート・堰の係数 culv_cw・開度ルール culv_gate_rule・流量の台帳)、展開配置の領域マスク、区間流入 |
 | [coastal_compound_flood/](coastal_compound_flood/) | 高潮で吐口が閉じ、下水道を通った雨水が低地の枡から噴き出す町の浸水を、豪雨・高潮・高い地下水位を重ねて見る | 管路連続体層 f_gwconduit(海域吐口 fn_gwc_outfall)、管路から汲むポンプ f_pump_src、潮位 fn_tide と防潮堤、Green-Ampt |
-| [street_washoff/](street_washoff/) | 実物大の街路の実験(Naves ら 2020)で、路面の土砂の洗い出しと桝へ入る水の濁りを計測と比べる | 水質 fn_wq(初期プール fn_wq_bd0・雨滴型 wq_wash_kr・せん断型 wq_wash_kf の洗い出し・雨の標識 wq_rain_conc)、降雨の分布 fn_prmap、初期損失 f_icmodel = 2、水位規定セル(雨水桝) |
+| [street_washoff/](street_washoff/) | 実物大の街路の実験(Naves ら 2020)で、路面の土砂の洗い出しと桝へ入る水の濁りを計測と比べる | 水質 fn_wq(初期プール fn_wq_bd0・雨滴型 wq_wash_kr・せん断型 wq_wash_kf の洗い出し・プールの成分 wq_pool_frac・雨の標識 wq_rain_conc)、降雨の分布 fn_prmap、初期損失 f_icmodel = 2、水位規定セル(雨水桝) |
 | [canal_tracer/](canal_tracer/) | 運河のトレーサ実験(1960 年)で、流した物質の到達時刻・ピークの濃度・通過時間を計測と比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff)、輸送のスキーム f_scalar_scheme、水位規定セル &list_bound_stage、プローブと測線 |
 | [catchment_metal/](catchment_metal/) | 流域の重金属(鉱山の排水・農地の負荷)の行き先と川の濃度を、機構を一つずつ加えて比べ、ため池と蒸発散の効果を見る | 水質 fn_wq(点源・面源・浸透同伴・遅延化 wq_rg・沈降 wq_vs・再懸濁 wq_wash_kf)、Green-Ampt、地下水の側方流、蒸発散 fn_evap |
 | [irrigation_salt/](irrigation_salt/) | 灌漑水の塩が 30 年かけて農地の土にたまる過程と、排水路・多めの灌漑の効果を、時間の圧縮で見る | 水質 fn_wq(降雨中濃度 wq_rain_conc・浸透同伴)、蒸発散 fn_evap(evap_hglim)、Green-Ampt、地下水の側方流、水位規定セル、時間の圧縮 |
@@ -137,7 +137,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 豪雨 → 開発地の速い流出 → 開発地ごとの調整池で絞った放流・浸透施設で減る流出・出口の調節池 → 流域の出口の流量(調整池は寸法を決めた雨では効くが、小さい雨では絞れず、大きい雨では満水になる。開発前が畑だと、遅れた放流が上流の流れと重なる。浸透施設は量を減らすが、地下水位が浅いと土層が満ちて、後から来る強い雨には効かない): [detention_infiltration/](detention_infiltration/)。
 - 山からの涵養 → 扇状地の地下水 → カナートの集水・湧出(揚水井で細る): [qanat/](qanat/)。
 - 雨 → 浸透 → 土層の側方流 → 谷の飽和域の発達・縮小 → 湧出 → 河道 → 出口の流量(等価粗度の地表流と比べる): [source_area/](source_area/)。
-- 雨 → 路面の土砂の洗い出し → 縁石沿いの流れ → 雨水桝へ入る初めの濃い濁り(実物大の街路の実験の計測との比較。係数 1 つでは総量は合うが、初めの濃さが足りない。弱い雨で細砂が動きにくいことは表せない): [street_washoff/](street_washoff/)。
+- 雨 → 路面の土砂の洗い出し → 縁石沿いの流れ → 雨水桝へ入る初めの濃い濁り(実物大の街路の実験の計測との比較。係数 1 つでは総量は合うが初めの濃さが足りず、プールを 2 成分に分けると近づく。弱い雨で細砂が動きにくいことは表せない): [street_washoff/](street_washoff/)。
 - 川への物質の流入(事故・投入)→ 流れに運ばれながら広がる → 下流の到達時刻・ピークの濃度・通過時間(運河の実験の計測との比較。短い時間の流入では、ピークが格子の幅で変わる。岸から入ると同じ岸の下流で濃い): [canal_tracer/](canal_tracer/)。
 - 雨 → 地表流と浸透 → 地下水の流れ → 湧出(基底流)→ 川の重金属の濃度(吸着の遅れ・ため池・粒子態の沈降・蒸発散で変わる): [catchment_metal/](catchment_metal/)。
 - 洪水の水位 → 川の水が河岸の帯水層へ入る → 地下水位の上昇が谷へ広がる(川の水そのものは河岸の近くだけ)→ 水位が下がると川へゆっくり戻る → 河岸の井戸が戻る水と川から引き込む水を汲む(洪水の長さ・地盤・目詰まり・谷の幅で変わる): [river_bank_storage/](river_bank_storage/)。

@@ -995,9 +995,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "8e9b9861a1543139a0bafcd496ddfc429f6a97b23a1fe71b26fd981cd8ffc736",
-      "target_sha256": "70c77b9e3dfa2e680aa108bc3665fc4ff83fa527e2300902c3673f6f40cd7e63",
-      "reviewer": "Claude (Claude Code session; one row and one bullet added for canal_tracer in both files; compared the added text and the flag names; no other text changed)",
+      "source_sha256": "d6a6189fcf7e81fdef7f1db3c52a4c1b67bb32bff68d59dee27078535fe30f08",
+      "target_sha256": "f354f3f3252bb967109b0674423e07b14441888ec7bf894cc9c53501ce30fa85",
+      "reviewer": "Claude (Claude Code session; street_washoff: wq_pool_frac added to the row and one clause on the two components to the bullet in both files; compared the text; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -4712,9 +4712,9 @@
     {
       "source": "examples/street_washoff/README.md",
       "target": "examples/street_washoff/en/README.md",
-      "source_sha256": "3e53598c87ec09818b5700c204fe9b120506f36e0bfc419a51e33efec57428ca",
-      "target_sha256": "db3c27c7d9d79433c285dfc58d9a9f32680e81c90a87ba2bbd50c521d2604f67",
-      "reviewer": "Claude (Claude Code session; new example, whole document: compared section by section; every number in the text and Tables 1-8 compared by script, and the tables checked against the plot_results.py output)",
+      "source_sha256": "fbf5fc79dbb21651817a4ef79ceda76d830c67a7973b72d5cffabaa3b1ef499e",
+      "target_sha256": "c51782b1a2572771f52a2ad9fb8fd591f7d9b25b418574b60a8f646ef481e665",
+      "reviewer": "Claude (Claude Code session; two components in one run added in both files: summary, settings table and bullets, run commands, comparison after Table 5, guide, limits, links; compared the added text and all numbers; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
