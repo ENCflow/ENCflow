@@ -1,0 +1,27 @@
+!======================================================================
+! examples/ea_2d_benchmark: 英国環境庁の 2 次元洪水モデルのベンチマーク(SC120002、2013)— Test 2(窪地の氾濫)
+!   2 km 四方の、深さ約 0.5 m の窪地が 4 × 4 個並ぶ緩い斜面へ、北西の角の 100 m から水を入れ、水が窪地を順に満たして
+!   止まるまでの 48 時間を計算する。窪地の中心 16 点の水位を、報告書に載っている各社のモデルの結果の幅と比べる(README)。
+!   このファイルは Test 2(ケース t2)の注釈付きの雛形。ほかのテストと感度のケースの param_<ケース>.txt は、make_init.py が
+!   時間・入力・結果の行を差し替え、テストに要る機能の行を足して書く。入力は make(make_init.py)が input_t2/ に作る
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0         ! 力学波(浅水流方程式。既定)。1 = 局所慣性(感度の _li のケース)
+  dt = 4                    ! 時間刻み (s)。クーラン数の最大が 0.3〜0.6 になる値
+  t0 = 0
+  tt = 172800               ! 計算終了 (s)。報告書が指定した時刻
+  dt_disp = 8640
+  dt_file = 172800          ! 分布の出力の間隔 (s)
+  dt_recrd = 300            ! プローブの出力の間隔 (s)。報告書が指定した間隔
+  fn_geoinfo = 'input_t2/geoinfo.txt'       ! 格子・地盤高・計算領域のマスク・粗度(make_init.py)
+  fn_initial = 'input_t2/initial.txt'       ! 初期条件
+  fn_boundary = 'input_t2/boundary.txt'     ! 境界条件(流入か水位)
+  fn_record = 'input_t2/record.txt'         ! 出力点のまわりのセルのプローブ(probes.csv の重みで平均する)
+  dir_data = 'input_t2'
+  dir_result = 'result_t2'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_hmax = 1            ! 最大水深 H9999
+  f_out_vvmax = 1           ! 最大流速 V9999
+/

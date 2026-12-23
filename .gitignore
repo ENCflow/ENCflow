@@ -148,6 +148,9 @@ examples/canal_tracer/input_*/
 examples/canal_tracer/param_*.txt
 examples/dambreak_bend/input_*/
 examples/dambreak_bend/param_*.txt
+examples/ea_2d_benchmark/input_*/
+examples/ea_2d_benchmark/param_*.txt
+examples/ea_2d_benchmark/data_test8/
 
 # --- BMI adapter (bmi/) ---
 bmi/test_encflow_bmi
