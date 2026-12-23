@@ -128,7 +128,7 @@
 | [水害防備林・河道内樹林の抵抗](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗) | [floodplain_forest](../../examples/floodplain_forest/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
 | [遊水地・調節池の効果](#uc-retention) | [地理情報](geoinfo.md)+[河道](channel.md)+[構造物](structure.md) | [retention_basin](../../examples/retention_basin/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md) |
 | [ダムの洪水調節・過去の出水の再現](#uc-dam-control) | [構造物](structure.md) | [test/damops](../../test/damops/README.md) |
-| [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)) | [debris_dam](../../examples/debris_dam/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/dambreak](../../test/dambreak/README.md)<br>[test/dryfront](../../test/dryfront/README.md) |
+| [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)) | [debris_dam](../../examples/debris_dam/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[dambreak_bend](../../examples/dambreak_bend/README.md)<br>[test/dambreak](../../test/dambreak/README.md)<br>[test/dryfront](../../test/dryfront/README.md) |
 | [天然ダムの決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
 | [河川堤防の破堤氾濫](#uc-levee-breach) | [河道](channel.md)、または[規定底面運動](bedmotion.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/overfall](../../test/overfall/README.md)<br>[test/wallflow](../../test/wallflow/README.md) |
 | [市街地を襲う氾濫](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[underground_mall](../../examples/underground_mall/README.md)<br>[breach_forest](../../examples/breach_forest/README.md) |
@@ -202,8 +202,11 @@
   流入量と記録のずれが、モード 4 は貯水位に、モード 5 は放流量に出る。
 
 <a id="uc-dam-break"></a>**ダム・ため池の決壊氾濫**
-- 貯水域を河道セル(rw)、堤体を堤防(bank)で表し、決壊は破堤(&list_channel_breach)の天端の時系列で与える。
-- 決壊口の拡大は入力で与える(侵食による拡大は予測しない)。
+- 貯水域を河道セル(rw)、堤体を堤防(bank)で表し、決壊は破堤(&list_channel_breach)の天端の時系列で与える。決壊口の
+  拡大も入力で与える(侵食による拡大は予測しない)。
+- 貯水域を地形のセルで解き、水が格子幅より高い段を上がって出るなら、`&list_enc` の f_overfall = 1 にする。既定では
+  出る流量が小さすぎる(床が水路より低い貯水槽の実験の例題 dambreak_bend で、限界流の 15 %。
+  [越流と段落ち](overflow.md#53-実験との比較-貯水槽から水路へ上がる段))。
 - 乾いた土地へ広がる先端が遅れる限界は、[河川堤防の破堤氾濫](#uc-levee-breach)の要点にある。
 
 <a id="uc-levee-breach"></a>**河川堤防の破堤氾濫**
