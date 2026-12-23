@@ -341,7 +341,7 @@ module m_swflow_enc
     integer :: nval = 0                     ! 時系列データ数
     real, allocatable :: val(:,:)           ! 時系列 (1:2, 1:nval) = (s, 割合0〜1)
     real :: zcrest0 = 0.0                   ! 初期天端(セル対を帯内に持つランクのみ有効)
-    real :: zgnd0 = 0.0                     ! 基準地盤(同上)
+    real :: zgnd0 = 0.0                     ! 基準地盤 = 入力の地盤(同上)
     real :: zeff = 0.0                      ! 現時刻の実効天端(breach_update が更新)
   end type
   type t_enc_channel
@@ -466,7 +466,7 @@ module m_swflow_enc
   !     zeff(t) = zgnd0 + f(t)·(zcrest0 − zgnd0)
   !   f>=1 は zcrest0、f<=0 は zgnd0 に厳密固定=無破堤とのビット一致条件。
   !   履歴状態なし(t の純関数)のため save/restore 対象外。基準地盤
-  !   zgnd0 は init 時の堤内地セルの s%z で静的(侵食に追従しない)。
+  !   zgnd0 は堤内地セルの入力の地盤 g%z で静的(侵食に追従しない。§7.10)。
   !   型と状態を親に置くのは frw/wfrac/cwx と同じ様式(submodule 内に
   !   置けない理由は §13 の classic flang 系不具合2件)
   ! 行バケット: 行 jc にあるサイトの並び ibrs(ibr0(jc):ibr1(jc))。
@@ -1015,10 +1015,9 @@ module m_swflow_enc
       integer, intent(in) :: ai, aj, bi, bj
       logical :: res
     end function
-    module subroutine breach_init(p, g, s, ch)
+    module subroutine breach_init(p, g, ch)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
-      type(t_state), intent(in) :: s
       type(t_list_channel), intent(in) :: ch
     end subroutine
     module subroutine breach_update(t)
@@ -1690,9 +1689,9 @@ subroutine m_swflow_enc_init(p, g, b, s)
   ! 空隙率が時間変化する機能(s%gv_active。§63.1)も毎ステップ更新の対象)
   if (chn%have_width .or. sct%have_sect .or. s%gv_active) call update_af(g, s)
 
-  ! 破堤サイトの解釈・検証・行バケット構築(zbank の帯と s%z を読むため
-  ! この位置。have_breach を設定する)
-  call breach_init(p, g, s, chlist)
+  ! 破堤サイトの解釈・検証・行バケット構築(入力の地盤 g%z と zbank の帯を読む。
+  ! have_breach を設定する)
+  call breach_init(p, g, chlist)
 
   ! 初期条件を設定する
   call init_enc_status(p, g, s, sx_mod)
@@ -1716,12 +1715,13 @@ subroutine m_swflow_enc_init(p, g, b, s)
   !   降雨は s%pre=0(makepre は run_main が初期化後に呼ぶ)、ソースは q=0
   !   (makebdc 未実行)で、どちらも構造的に +0 となる。規定水位は
   !   m_boundary_set_stage_start が時間ループの開始の時刻で埋めてある。
-  !   restore 時も安全: 保存状態は最終ステップの boundary_h 適用後
-  !   なので、ため池転送は冪等(保存 h>0 はため池満杯時のみ)で、規定セルも
-  !   保存の時刻の規定水位で置いた水深に戻る(§7.4)。
   !   この前提を崩す変更(makepre の前倒し、pre の初期条件化等)を
-  !   する場合はここを要再検討(developer.md §15)
-  call boundary_h(p, g, b, s, sx_mod)
+  !   する場合はここを要再検討(developer.md §15)。
+  ! 再開(f_state_restore = 1)では呼ばない: 保存した水深は、最終ステップの
+  ! boundary_h の後に河床変動・浸透・蒸発散が進めた値で、通しの計算はその値で
+  ! 次のステップに入る。ここで置き直すと、規定セルの水深がその分だけずれる
+  ! (実バグ。§7.10)。f_state_restore = 2 は新しい時間軸で始まるので置き直す
+  if (p%f_state_restore /= 1) call boundary_h(p, g, b, s, sx_mod)
 
   ! エッジの強制条件(境界面流量)を初期水深から初期化する(complete が
   ! mn1→mn にコミットするので、初回ステップの RK が読む「前ステップの
@@ -5613,7 +5613,10 @@ end function
 !   遷移点と堰天端が入力から整合する)。なければ掘り込み深さ分布 g%drw。
 !   河道セル(rw>0)のみ。ため池(rscap>0)とダム捕捉帯は hrs 系の
 !   機構と競合するため σ 非適用(D=0)。天端 screst を記録して init 時点の
-!   河床 s%z との差で D を作り、河床変動後は m_swflow_enc_sdep_update が追従させる
+!   河床 s%z との差で D を作り、河床変動後は m_swflow_enc_sdep_update が追従させる。
+!   どの天端を記録するかは入力の河床 g%z で決める。s%z で決めると、河床が天端より
+!   高い時に保存して再開したセルだけ天端の記録がなくなり、河床が下がっても D が
+!   戻らない(実バグ。§7.10)
 !----------------------------------------------------------------------
 subroutine build_sdep(g, b, s)
   type(t_geoinfo), intent(in) :: g
@@ -5621,6 +5624,7 @@ subroutine build_sdep(g, b, s)
   type(t_state), intent(in) :: s
   integer :: i, j, ist, k
   real :: d
+  logical :: okbank
 
   allocate(sct%sdep(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   allocate(sct%sfl(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)   ! 河道は冪の形(§26.3)
@@ -5630,16 +5634,16 @@ subroutine build_sdep(g, b, s)
       if (g%x(i,j) <= 0) cycle
       if (g%rw(i,j) <= 0) cycle
       if (g%rscap(i,j) > 0.0) cycle
-      ! 天端: 堤防の天端が河床より上ならそれ、なければ掘り込み指定の
+      ! 天端: 堤防の天端が入力の河床より上ならそれ、なければ掘り込み指定の
       ! 元地盤 g%z + drw(g%z は入力地形 = 初期河床。河床が動いても天端は
       ! 動かない = 河床低下で D が増え、堆積で減る。天端まで埋まれば D = 0 で
       ! 矩形に退化)。初期(s%z = g%z)の D は従来の定義と同値
       d = 0.0
-      if (g%bank_active) then
-        if (g%zbank(i,j) > zbank_min) d = max(g%zbank(i,j) - s%z(i,j), 0.0)
-      end if
-      if (d > 0.0) then
+      okbank = .false.
+      if (g%bank_active) okbank = g%zbank(i,j) > max(zbank_min, g%z(i,j))
+      if (okbank) then
         sct%screst(i,j) = g%zbank(i,j)
+        d = max(sct%screst(i,j) - s%z(i,j), 0.0)
       else if (g%drw_active) then
         if (g%drw(i,j) > 0.0) then
           sct%screst(i,j) = g%z(i,j) + g%drw(i,j)

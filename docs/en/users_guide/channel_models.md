@@ -370,7 +370,7 @@ $`h = 0.5D`$. (b) Wetted-width fraction $`\sigma(h)`$. (c) Rectangular-equivalen
 (volume) a larger $`m`$ gives deeper water, and for $`h \ge D`$ every $`m`$ gives a rectangle.
 
 **Transition depth D.** Not specified directly. For each channel cell, when a levee is active and the crest $`z_c`$ of
-the cell is above the bed $`z_b`$, $`D = z_c - z_b`$ (with f_bank_datum = 1, bank0 + landside elevation − bed; bank0 +
+the cell is above the input bed $`z_b`$, $`D = z_c - z_b`$ (with f_bank_datum = 1, bank0 + landside elevation − bed; bank0 +
 depth_rw when channel cell and landside have the same ground level; with f_bank_datum = 0, bank0). Otherwise, when the
 incision depth_rw is positive, the initial bed + depth_rw (the ground before incision) is taken as the crest and
 D = depth_rw; with neither, D = 0 and the cell stays rectangular. With f_bank_datum = 1, inner channel cells that touch
@@ -444,8 +444,8 @@ interpolation of br_series):
 z_c^{\mathrm{eff}}(t) = z_l + r(t)\,\bigl(z_c - z_l\bigr)
 ```
 
-with $`z_l`$ the landside ground elevation at the start of the run and $`z_c`$ the crest of the channel cell at the
-start of the run (neither changes when the ground moves). A failure spanning several cells is specified as several
+with $`z_l`$ the landside elevation of the input ground and $`z_c`$ the crest of the channel cell (neither changes when
+the ground moves during a run). A failure spanning several cells is specified as several
 sites; the breach width is per edge. Flow through a wall edge follows the Honma weir formula. The rules for numbering
 the sites, the number of points and the times are in [Channels](channel.md#specifying-sites).
 
@@ -492,6 +492,25 @@ the weir formula. The discharge with f_br_diag = 1 is 3–7 % smaller than that 
 of the Honma formula corresponds to 0.91 times the estimate above). It does not change when the time step is changed from
 0.5 s to 0.25 s.
 
+**Scour of the breach (not represented).** The effective crest never goes below $`z_l`$, and a breached edge passes no
+bed load (in runs with levees, bed load crosses no edge between the channel and the landside; ENCflow's own
+simplification). When the ground beyond the breach is scoured in a run with a moving bed, a step at the height
+$`z_l`$ remains as a wall, and the breach does not become deeper. The following 3-hour trial adds bed load (grain size
+1 mm, 20 m of movable soil) to the computation of the supplement of examples/levee_breach (five cells fail between 70
+and 90 min).
+
+| Representation of the levee | Bed | Peak discharge (m³/s) | Total discharge (10⁴ m³) |
+|---|---|---:|---:|
+| Resolved levee | fixed | 138 | 36.2 |
+| Virtual wall | fixed | 135 | 35.3 |
+| Resolved levee (the breach cells are scoured too) | moved by bed load | 302 | 69.0 |
+| Virtual wall | moved by bed load | 121 | 32.0 |
+
+With a fixed bed the two representations agree within 3 %. With a moving bed the discharge of the virtual wall is less
+than half that of the resolved levee, because in the run with the resolved levee the 10 cells of the breach are scoured
+by 1.0–5.3 m and the flow grows. Neither run has been compared with an experiment or an event in which the scour of a
+breach was measured, so the value of the resolved levee is not necessarily right either.
+
 Switching the wall off once the effective crest reaches the ground on both sides was rejected: solving a 3 m step with
 a single shallow-water edge has no critical-flow control and produces a jet, 1.3–3 times the resolved discharge. The
 breach of a resolved levee (elevation in the DEM) lies outside the virtual walls and is handled by [prescribed bed
@@ -529,7 +548,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - [test/bendloss](../../../test/bendloss/en/README.md): in a one-cell-wide channel, compares the depth under lateral inflow with the theory of spatially varied flow (judged) and the artificial loss at 90° bends with a straight channel (displayed). Uniform flow in subgrid-width and diagonal channels and with the opening correction are experiments outside Run.sh, with no judgement.
 - [test/chichibu](../../../test/chichibu/en/README.md): real-terrain examples comparing channel masks, roughness, width and levee settings through flood-wave behaviour.
 - [test/wallpond](../../../test/wallpond/en/README.md): a test with a still pond behind the virtual walls of straight and 45° channels, judging that the channel level agrees with the runs whose landside behind the walls is dry and with a resolved levee (that the advection term does not count the cells behind the wall).
-- [test/wallflow](../../../test/wallflow/en/README.md): a test judging that the overflow of levees, seawalls and paddy ridges that differ in direction and width of the river, and the velocity in the cells next to them, equal the values of the overflow formula per unit length of the wall. It also judges the width of breaches, leakage across rivers joined only at corners, and the oscillation of the levels on the two sides of a deeply submerged wall (§1, §4).
+- [test/wallflow](../../../test/wallflow/en/README.md): a test judging that the overflow of levees, seawalls and paddy ridges that differ in direction and width of the river, and the velocity in the cells next to them, equal the values of the overflow formula per unit length of the wall. It also judges the width of breaches, leakage across rivers joined only at corners, and the oscillation of the levels on the two sides of a deeply submerged wall (§1, §4). It also checks that runs with breaches and with a section shape, saved and restarted on the way, agree with the uninterrupted runs (§3, §4).
 - [test/sliver](../../../test/sliver/en/README.md): a test judging that the channel level of a 45° one-cell channel and an axis-aligned two-cell channel agrees with and without added channel cells 0.01 m wide (that a cell of extremely small width counts as outside the domain in the reassignment of openings and the conveyance ratio).
 - [test/bankhalo](../../../test/bankhalo/en/README.md): a test in a closed box with a levee-lined channel, judging that the levels of both banks become equal over a deeply submerged levee and that the result agrees with one rank even when an MPI band boundary crosses the channel (the overflow cap of §1).
 - [test/gwwidth](../../../test/gwwidth/en/README.md): a test of the exchange of water between channel-width cells and groundwater and the conduit layer, judging that the volume exchanged is conserved and matches the rain total and a control without a channel width.
@@ -549,6 +568,7 @@ that concern channels (`f_advection_lateral` and others) are in the table of §9
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-23 | The floor of a breach (§4), and whether the depth of the section shape is measured from the levee crest (§3), are set by the input ground (`fn_z`) instead of the ground at the moment the run starts | Runs that start from a saved state when the ground moved before the save and the run uses a breach (`&list_channel_breach`) or a levee with a section shape (`p_sect_m` > 0). In a restart (`f_state_restore = 1`) these were set again from the ground at the time of the save, so the run did not agree with the uninterrupted run (the virtual-wall run with bed load of §4, saved at 80–120 min and restarted: the total discharge through the breach grew by 7–27 %, and by 33 % with the movable soil limited to 0.5 m; the section shape differed only when the bed was above the crest at the time of the save). In runs that use a saved state as the initial condition (`f_state_restore = 2`), the floor of the breach changes from the inherited ground to the input ground. Runs that do not use a saved state do not change | | §7.11 |
 | 2026-12-23 | The velocity in the cells beside a wall also counts the part of the wall carried by an axis edge that exceeds its passage width (§1) | Runs in which water overflows walls: the velocity in the cells beside walls that end at the edge of the domain and beside rivers one cell wide joined only at corners, and what is computed from it (advection, sediment, drifting objects, trees and so on). Before, in versions after the change in the next row, the overflow was right but the velocity was 0.41 times the right value on a grid one row wide, 0.59 to 0.74 times in the end rows of a wall and 0.74 to 0.81 times at the corners of a river | | §211 |
 | 2026-12-23 | The discharge over walls (levees of channels, seawalls, ridges of paddy plots) is multiplied by the length of the wall carried by the edge instead of its passage width (§1). The diagonal edges between land cells that cross a river one cell wide joined only at corners are closed. The diagonal edges at both ends of a breach open only over the half on the side of the breach (§4). The cap on the discharge of one step is relaxed from the amount that halves the level difference to the amount that removes it, and applies to seawalls too | Runs in which water overflows levees (`fn_bank`, `bank0`), seawalls (`fn_seawall`, `seawall0`) or ridges (`fn_pd_plot`), runs with breaches, runs in which a river with levees is joined only at corners, and runs that drain through walls (forced drainage, `f_bank_mode = 2` and `f_seawall_mode = 2`; flaps in seawalls, `f_seawall_mode = 1`). Before, the overflow was, per unit length of the wall, 1.17–1.31 times the value of the formula (0.88–1.24 times for rivers one cell wide joined only at corners, 1.8–2.1 times for seawalls whose sea is computed). The discharge of a breach was 1.58 / 1.21 / 1.07 / 0.97 times that of a resolved levee (breaches 1 / 2 / 3 / 5 cells wide in the supplement of examples/levee_breach, time step 0.5 s) and rose to 1.80 / 1.46 / 1.31 / 1.18 times with 0.25 s. The flow through flaps in seawalls was 1.5–1.6 times the flow without a wall. Where a river was joined only at corners, water below the crest passed to the other bank (25 % in 100 s for the river at 26.6° in test/wallflow). The two can be compared in [test/wallflow](../../../test/wallflow/en/README.md) | `f_wall_length = 0` (`&list_enc`) | §203 |
 | 2026-12-19 | The default of the coupling of the diagonal edges of a breach, `f_br_diag`, changed from 0 to 1 (§4) | Runs that use breaches (`&list_channel_breach`) without writing `f_br_diag`. Before, only the site edges dropped and the diagonal edges between neighbouring sites and at both ends of the opening stayed walls, so the discharge through the breach was 0.37–0.44 times that of a resolved levee (breaches 1–5 cells wide in the supplement of examples/levee_breach; now 0.93–0.97 times) | `f_br_diag = 0` | §184 |

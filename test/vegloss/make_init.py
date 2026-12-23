@@ -161,8 +161,7 @@ def bound(cfg):
             for m, (t, v) in enumerate(((0, QS * q), (RAMP, q), (9999, q))):
                 f.write("  inflow_val(1:2,%d,%d) = %g, %.9f\n" % (m + 1, k + 1, t, v))
         f.write("/\n")
-        if cfg == "scour":                          # 南端は自由流出(規定水位は、河床が動くと再開で水深が置き直され、
-                                                    # 再開の結果が通しの計算とビット一致しなくなる。Run.sh の 2)
+        if cfg == "scour":                          # 南端は自由流出
             f.write("&list_bound_edge\n  f_bc_s = 1\n/\n")
             return
         f.write("&list_bound_stage\n")
