@@ -44,7 +44,9 @@ runs):
 - **Changing the pickup or the settling coefficient, or the grid, does not remove the shortfall of deposition.**
   Doubling the coefficient of the linear law raises the deposited volume to 45.2 L, but the eroded volume becomes 1.8
   times the measured one (121.0 L), and the deposition in the middle of the harbor stays at a third of the measured one.
-  With the bottom-concentration coefficient of settling at 2, the deposited volume grows only by 10 %. On a 5 cm grid the
+  With the bottom-concentration coefficient of settling at 2, the deposited volume grows only by 10 %. Evaluating the
+  coefficient from the vertical profile of concentration as in the paper (with Itakura-Kishi) raises the deposited volume
+  from 24.1 L to 30.2 L, closer to the measurement, but lowers the eroded volume from 68.8 L to 54.6 L. On a 5 cm grid the
   deposition in the harbor grows from 21.9 L to 26.9 L (measured 34.7 L), but the deposition in the middle of the harbor
   stays at about 0.2 cm (measured 0.7 cm; "Sensitivity").
 - **The deposition at the centre of the eddy approaches the measurement when the saturation correction is added to the
@@ -199,15 +201,16 @@ advection-diffusion equation of suspended sand (the model of Ikeno et al. 2009a)
 | Roughness | n = 0.012 | the same |
 | Bedload | Ashida-Michiue | the same (critical dimensionless shear stress from Iwagaki's formula) |
 | Pickup | dimensionless pickup rate proportional to the square of (ψ − ψc), with the effect of the grain size in the coefficient (eq. (5) of the paper; eq. (13) of Ikeno et al. 2009b); the coefficient a was tried at 0.1, 0.15 and 0.2, and 0.15 fits best | E = w_f C_eq, where C_eq is Itakura-Kishi (not calibrated) or a law linear in (τ*/τ*c − 1) (coefficient calibrated) |
-| Settling | w C_b, where C_b is the bottom concentration of an exponential vertical profile of concentration | w_f β C (β = 1; β = 2 in a sensitivity run) |
+| Settling | w C_b, where C_b is the bottom concentration of an exponential vertical profile of concentration | w_f β C (β = 1; β = 2 and the bottom concentration of the paper in sensitivity runs) |
 | Horizontal diffusion | diffusion terms in the flow and concentration equations (diffusion coefficient of the tsunami computation 1e-4 m²/s) | none (the diffusion term of the flow is the default 0; no horizontal diffusion of concentration) |
 
 The ratio of the bottom concentration C_b of the paper to the depth-averaged concentration C̄ follows from the exponential
 profile as C_b / C̄ = r / (1 − e^(−r)), r = w_f / (0.2 κ u*) (with the vertical diffusion coefficient 0.2 κ u* D, where D
 is the total depth); for this sand it is 1.5, 2.1 and 3.6 at friction velocities u* of 0.08, 0.04 and 0.02 m/s. It
-strengthens settling where the flow is slow, such as in the harbor. β of ENCflow is constant, so this effect is not included
-(the sensitivity case mov_lin_b2 uses β = 2). ENCflow does not have the pickup law of the paper, so the example replaces
-it with the linear law and fits the coefficient (the proposal to add the law of the paper is handoff 00bt).
+strengthens settling where the flow is slow, such as in the harbor. In the two basic cases β is a constant 1 and this effect
+is not included. The sensitivity case mov_ik_beta evaluates β with the same formula as the paper (`f_suspbeta = 1`), and
+mov_lin_b2 uses β = 2. ENCflow does not have the pickup law of the paper, so the example replaces it with the linear law and
+fits the coefficient (the proposal to add the law of the paper is handoff 00bt).
 
 ## How to run
 
@@ -216,12 +219,12 @@ cd examples/tsunami_harbor
 make              # link the executables and build the inputs and settings of all cases (make_init.py)
 make run          # compute fix, mov_ik and mov_lin in turn
 make figs         # figures (Japanese and English) and tables (English)
-make sens         # the 11 sensitivity cases ("Sensitivity"; optional)
+make sens         # the 12 sensitivity cases ("Sensitivity"; optional)
 ```
 
 On a computer with 4 threads, `make run` takes about 35 minutes (fix 5 min, mov_ik 15 min, mov_lin 14 min) and
-`make sens` about 4 hours 25 minutes (on the 5 cm grid, fix_dx5 40 min and mov_lin_dx5 1 hour 45 min; the nine 10 cm
-cases 2 hours). The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`.
+`make sens` about 4 hours 40 minutes (on the 5 cm grid, fix_dx5 40 min and mov_lin_dx5 1 hour 45 min; the ten 10 cm
+cases 2 hours 15 minutes). The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`.
 `plot_results.py` uses only the cases whose computation has finished for the figures and tables. The warning
 `geomorph: fluvial supply limiter (soil depth) fired in … cell-updates` at the end of the movable-bed cases counts the
 cell updates in which the bedload outflow from sand thinly deposited on the fixed bed outside the movable bed was held to
@@ -384,7 +387,7 @@ the measured mean is shallower than that of each run because the deepest point d
 
 ## Sensitivity
 
-`make sens` computes 11 cases, each changing one setting. The values are copied from the tables of `plot_results.py`.
+`make sens` computes 12 cases, each changing one setting. The values are copied from the tables of `plot_results.py`.
 
 | Case | What is changed |
 |---|---|
@@ -392,6 +395,7 @@ the measured mean is shallower than that of each run because the deepest point d
 | `fix_dx5` | fixed bed; 5 cm grid (time step 0.008 s) |
 | `mov_bl` | movable bed; bedload only (suspended load not computed) |
 | `mov_ik_nobl` | movable bed; suspended load (Itakura-Kishi) only (bedload not computed) |
+| `mov_ik_beta` | the bottom-concentration coefficient of settling β of mov_ik evaluated from the same vertical profile of concentration as in the paper (`f_suspbeta = 1`) |
 | `mov_lin_half`, `mov_lin_dbl` | the coefficient `susp_esa` of mov_lin halved and doubled |
 | `mov_lin_b2` | the bottom-concentration coefficient of settling β of mov_lin set to 2 |
 | `mov_lin_sec` | mov_lin with the corrections of the bedload direction (the bed-slope term `fluv_slope = 1` and the equilibrium secondary-flow term `f_secflow = 1`) |
@@ -436,6 +440,7 @@ bulk; the deposition outside the movable bed is summed over the cells)
 | mov_lin | 66.1 | 25.4 | 21.9 | -2.52 | 0.30 | 0.15 | 0.64 | 46.9 |
 | mov_bl | 9.9 | 6.1 | 4.9 | -1.31 | 0.47 | 0.02 | 0.27 | 1.9 |
 | mov_ik_nobl | 63.1 | 22.2 | 18.8 | -1.21 | 0.32 | 0.11 | 0.65 | 50.7 |
+| mov_ik_beta | 54.6 | 30.2 | 23.9 | -1.85 | 0.44 | 0.13 | 0.62 | 31.6 |
 | mov_lin_half | 37.4 | 15.0 | 12.9 | -1.90 | 0.18 | 0.09 | 0.60 | 24.6 |
 | mov_lin_dbl | 121.0 | 45.2 | 39.2 | -3.81 | 0.56 | 0.25 | 0.64 | 89.4 |
 | mov_lin_b2 | 57.6 | 28.1 | 23.8 | -2.43 | 0.34 | 0.16 | 0.63 | 34.5 |
@@ -462,6 +467,18 @@ mean bed change of the 12 points around the centre of the eddy (x 28.1 to 29.6 m
   10 % (28.1 L). The sand carried outside the movable bed decreases from 46.9 L to 34.5 L, but the deposition in the
   middle of the harbor hardly changes (0.16 cm; mov_lin 0.15 cm). Strengthening settling uniformly does not represent the
   deposition at the centre of the eddy.
+- **Settling coefficient from the vertical profile of concentration** (mov_ik_beta; the figure below): when β is evaluated
+  in every cell from the friction velocity (`f_suspbeta = 1`;
+  [explanation in the sediment chapter](../../../docs/en/users_guide/sediment.md#settling-coefficient-and-the-vertical-concentration-profile-f_suspbeta)),
+  the sand settles faster the slower the flow. The deposited volume grows from the 24.1 L of mov_ik to 30.2 L and that in
+  the harbor from 20.3 L to 23.9 L, closer to the measurement (50.2 L and 34.7 L), and the sand carried outside the
+  movable bed decreases from 52.7 L to 31.6 L. The eroded volume, on the other hand, decreases from 68.8 L to 54.6 L and
+  moves away from the measurement (66.5 L; it is about the 54.7 L of the smaller of the two runs). The over-scour at the
+  tip of the sub breakwater falls from 2.3 cm to 1.9 cm (measured 1.0 cm), but the tip of the main breakwater (1.4 cm and
+  1.3 cm; measured 3.7 cm) and the deposition in the middle of the harbor (0.13 cm) hardly change. The RMSE of the bed
+  change stays at 0.36 cm, and the correlation falls from 0.64 to 0.62 (from 0.72 to 0.66 for the points in the harbor
+  only). Using the settling law of the paper explains only part of the missing deposition; the deposition at the centre of
+  the eddy needs the secondary flow of the next figure.
 - **Grid** (mov_lin_dx5): a 5 cm grid hardly changes the eroded volume (63.7 L; 66.1 L on the 10 cm grid, measured
   66.5 L) or the pattern of the bed change (correlation 0.67), so the coefficient of the linear law fitted on the 10 cm
   grid serves as it is. The deposition in the harbor grows to 26.9 L (21.9 L), but the deposition in the middle of the
@@ -472,6 +489,8 @@ mean bed change of the 12 points around the centre of the eddy (x 28.1 to 29.6 m
   end of the tip of the sub breakwater shows 0.93 cm of deposition (measured 0.03 cm; this is the largest deposition in
   the table). The deepest measured point (in the mouth, 0.5 m from the tip of the main breakwater; 3.7 cm) is still only
   1.5 cm on the 5 cm grid.
+
+![Sensitivity to the settling coefficient: the measured mean and the bed change of mov_ik and mov_ik_beta (the dashed frame encloses the 12 points of "Middle of the harbor")](figs/bedchange_beta.webp)
 
 ![Sensitivity to the secondary-flow terms: the measured mean and the bed change of mov_lin, mov_lin_sec, mov_lin_ssec and mov_lin_ssec_sat (the dashed frame encloses the 12 points of "Middle of the harbor")](figs/bedchange_sec.webp)
 
@@ -560,8 +579,10 @@ mean bed change of the 12 points around the centre of the eddy (x 28.1 to 29.6 m
   The boundary is given the 1 s moving average of the water level at the offshore gauge, so the waves with periods shorter
   than 1 s and the 0.4 m offset between the gauge and the boundary have no effect. The measured velocity at AA3 is not
   used, so whether the discharge entering through the boundary is right has not been checked.
-- **Single grain size, constant β, no diffusion of concentration**: the suspended load is a single grain size, the
-  bottom-concentration coefficient of settling is constant, and horizontal diffusion of concentration is not computed.
+- **Single grain size, constant β, no diffusion of concentration**: the suspended load is a single grain size, and
+  horizontal diffusion of concentration is not computed. The bottom-concentration coefficient of settling is constant in
+  the basic cases (the run that evaluates it from the vertical profile of concentration is the sensitivity case
+  mov_ik_beta).
 
 ## Source of the data and conditions of use
 

@@ -65,7 +65,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [tsunami_coast/](tsunami_coast/) | 断層運動による沿岸の沈降・隆起と沖からの津波の到達の時間差が、沈降した湾奥平野の浸水をどう変えるかを見る | 規定底面運動 fn_bedmotion |
 | [landslide_tsunami/](landslide_tsunami/) | 陸上崩壊・海底地滑り・土石流が水域に突入して起こす津波の発生と伝播を、4 パターンと非静水圧版で比べる | 動く底層 f_bedslide、非静水圧補正 |
 | [tsunami_meander/](tsunami_meander/) | 蛇行水路を遡る段波の水理実験(小林ら 2019・2021)を静水圧と非静水圧で計算し、岸沿いの波高を計測と比べる | 領域マスク(格子の階段の側壁)、初期水位の分布 fn_hinit、非静水圧補正 f_nonhydrostatic・鉛直加速度の移流項 f_nh_advection、プローブ |
-| [tsunami_harbor/](tsunami_harbor/) | 港に入る津波の水理実験(藤井ら 2009)を計算し、港の水位・流速と防波堤のまわりの地形変化を計測と比べる | 掃流砂 f_fluvial(芦田・道上の式)+ 浮遊砂 f_suspend(板倉・岸の式と、係数を校正する線形の式 f_esform)、移動床の範囲の土層厚 fn_sd、水位規定セル &list_bound_stage、領域マスク(防波堤)、プローブ、二次流の項の感度(f_secflow・susp_secflow・sec_sat) |
+| [tsunami_harbor/](tsunami_harbor/) | 港に入る津波の水理実験(藤井ら 2009)を計算し、港の水位・流速と防波堤のまわりの地形変化を計測と比べる | 掃流砂 f_fluvial(芦田・道上の式)+ 浮遊砂 f_suspend(板倉・岸の式と、係数を校正する線形の式 f_esform)、移動床の範囲の土層厚 fn_sd、水位規定セル &list_bound_stage、領域マスク(防波堤)、プローブ、二次流の項(f_secflow・susp_secflow・sec_sat)と沈降の係数(f_suspbeta)の感度 |
 | [tsunami_dune/](tsunami_dune/) | 津波が砂の海底と砂丘を削って陸に積もらせる大型水路の実験(Yoshii ら 2017・2018)を計算し、計測と比べる | 掃流砂 f_fluvial(芦田・道上の式)+ 浮遊砂 f_suspend(板倉・岸の式)、濃度の鉛直分布から求める沈降の係数 f_suspbeta、固定床の範囲の土層厚 fn_sd、水位規定セル &list_bound_stage、プローブ、砂粒の粗度の感度(sed_rn) |
 | [tsunami_deposit/](tsunami_deposit/) | 津波が砂浜と海底の砂・泥を低地に積もらせる断面で、海岸堤防と海岸林が堆積の量と範囲をどう減らすかを見る | 掃流砂 f_fluvial + 浮遊砂 f_suspend、砂粒の粗度 sed_rn、沈降の係数 f_suspbeta、海岸堤防 fn_seaside・fn_seawall、樹木・樹林の抵抗 fn_vegdrag1、水質の物質で表す泥(沈降 wq_vs・洗い出し wq_wash_kf)、初期水位の分布 fn_hinit、長波放射 f_bc_w |
 | [tsunami_mangrove/](tsunami_mangrove/) | マングローブの模型林が津波を弱める水理実験(Tomiczek ら 2020)で、林の背後の水深と建物の力を計測と比べる | 樹木・樹林の抵抗 fn_vegdrag1〜3・fn_vegtop1〜3(根と幹の 3 層)、領域マスク(建物の模型)、水位規定セル &list_bound_stage、自由流出 f_bc_e、プローブ |

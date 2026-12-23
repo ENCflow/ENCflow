@@ -986,9 +986,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "286dbf9bb073d2561c766e8dadbc34501080889b776003580f138244c95c1063",
-      "target_sha256": "a463afbfa6d2f3e88afbe5343866ba4a4ca19189f0b74b89eb75d69567d7a42d",
-      "reviewer": "Claude (Claude Code session; tsunami_dune, tsunami_deposit and the limits found while making them: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "46ce2cc23079143837f36283cdb833651f3ef07fed55e0c0f2a10e6fda54db75",
+      "target_sha256": "763058c37a235ba433c5af7612f64a38f4c07ba55d6a229a7508e727d6ce6049",
+      "reviewer": "Claude (Claude Code session; one cell of the tsunami_harbor row extended in Japanese and English in the same work and read side by side; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5387,11 +5387,11 @@
     {
       "source": "examples/tsunami_harbor/README.md",
       "target": "examples/tsunami_harbor/en/README.md",
-      "source_sha256": "e2abe057e6f73f5757898d1687405b526cacc12cfb069527da07f0f7fafab635",
-      "target_sha256": "e7ba8208eb08bd3627d7629b7a1ecc9d5da9b9726de7e57818bdb13359e6ea0d",
-      "reviewer": "Claude (Claude Code session; the make figs line changed in both files because plot_results.py now prints its tables in English (developer.md §4.7); the changed line compared)",
+      "source_sha256": "f4ca8b3ec3685cc0ca360bd1310fd3648cf980c99dcc3fc7e21a2e4845153c6e",
+      "target_sha256": "6099e3be8d14eb585d3865a4efea7ea578c8c637953efcaa3a2da3c4a38291c3",
+      "reviewer": "Claude (Claude Code session; comparison case mov_ik_beta added: the changed passages were written in Japanese and English in the same work and read side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/tsunami_harbor/figs/bedchange.webp",
@@ -5401,6 +5401,15 @@
       "reviewer": "Claude (Claude Code session; viewed the Japanese and English figures side by side: the same data, panels, scales and colours; titles, labels and legends translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-18"
+    },
+    {
+      "source": "examples/tsunami_harbor/figs/bedchange_beta.webp",
+      "target": "examples/tsunami_harbor/en/figs/bedchange_beta.webp",
+      "source_sha256": "b67560857df098f373c2d8fd408ca03d726efbb3b28dd875eacc1271ed19d96d",
+      "target_sha256": "71bc9e1a4337ed1d75aa1a93c46a046528b0ea023026e7b151889a0e821dea94",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/tsunami_harbor/figs/bedchange_sec.webp",
