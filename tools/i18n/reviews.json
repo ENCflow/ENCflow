@@ -140,9 +140,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "b7225e8503d2d75fa45578b9a12eac67b90e63a6a6fe94b8361864573391ba0e",
-      "target_sha256": "809a3aa5c48c9081d0d137e7c28b55887a06d6e3d8cd1f47aa0d3b27c021b13e",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "49bc419c62ad86c3289de33b72bede68e21ce12f79ede3b2a8d57679c1fc5fd6",
+      "target_sha256": "c0180f3b9ba3bb07217cdd11cbf05fce69e1846d4e1ecb152f1ee4d7d1358cb8",
+      "reviewer": "Claude (Claude Code session; one limit (extra resistance in a channel with sloping banks) added to 4.4.5 in both files; compared the added text and numbers; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -194,9 +194,9 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "11e1e60168aad0f9759bf303c8343fa720ce8ba87befe18c638b06be23069d3e",
-      "target_sha256": "394a91579bd3520ab0db5449401839887e42b4c0dfad583c35cdd6d9c9042159",
-      "reviewer": "Claude (Claude Code session; one item on using an always-empty stage cell for a gully pot added in both files; compared; no other text changed)",
+      "source_sha256": "ddab56aa00f5d9ba2fc6982cdaef9d88b33754fc9577520cdc768146ac77d4a8",
+      "target_sha256": "21ee82bd27e2c4fe47258c9a146ffc82cdf6a2f2ed14c3addededc92815c54d4",
+      "reviewer": "Claude (Claude Code session; one example and one limit (uneven velocity downstream of a segment inflow between walls) added in both files; compared the added text and numbers; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -248,11 +248,11 @@
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
       "target": "docs/en/users_guide/diagonal_diffusion.md",
-      "source_sha256": "594e3cca2d2d6873bd487593b1ed8f348386fcab85645ea2be53f4ca80a8afcd",
-      "target_sha256": "e476a1d29306f97d0172c182ef7886e3fb55014af0227741b306c60f934bcda8",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1b4693785cea7f6e41022921c9e717f48e990cc15ceefb6dcbe01e1d86dee4ba",
+      "target_sha256": "5c5c4708c525fe37848cec96655a20cf26f13a6ef64c9ee663a87435434229b0",
+      "reviewer": "Claude (Claude Code session; one paragraph on cells longer along the flow added at the end of 2.2 in both files; compared the added text, the formula and the numbers; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/diagratio.md",
@@ -338,9 +338,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "d58c38dc51a906df6223532712267a4d9bb262fb2fb5d801f27283467b284c6e",
-      "target_sha256": "f7476f2ced1fabe72ffb20f7e4dc027ec1159c1b3c78e07c777dccb2fa76e2a2",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "c7811862f8a0bf1241326ffa65d75c5d91bbb6f01a49da6d06cbbb94851626d0",
+      "target_sha256": "d5a5c2c3915ed39abe3fb554167af9ce8c2bc6ab55d1790e1f3a1a23e485bce4",
+      "reviewer": "Claude (Claude Code session; paragraph on the roughness of cells with a bank slope and one example added in both files; compared the added text; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "e5a5a66d1ef0b76050a17a397a61eea81a289623fbc762357688a898ae018908",
-      "target_sha256": "2ae487293d58bdd0cb0de8d03488f3c84160a70452f99ae4a080a33c5667a995",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "dba65a1749ce2113948462b340c6c7bd372201ca2fc180d28b44893a4e51e941",
+      "target_sha256": "ae17043802cf2c4bd8347199ab804b2f2cea4c38da30b760c6d4e50fdea7cf55",
+      "reviewer": "Claude (Claude Code session; one row and key points for a substance spilled into a river added in both files; compared line by line; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -698,18 +698,18 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "64989062a4d8f179936a4fcfd21b5b1599ce5bd5b348b596d54bf67fc459c2af",
-      "target_sha256": "89db8477ca30ccf0352042bebc5c6a53f20ded2faa4d4083cc558195326f5fc6",
-      "reviewer": "Claude (Claude Code session; washoff section: guide values of wq_wash_kr; list of examples; limits: washoff has no stopping condition, the only comparison with measurements is street_washoff; compared paragraph by paragraph; no other text changed)",
+      "source_sha256": "c1bb63c59cf1bb96ca9fb16b5156ae14e26c5f8f45b62da88ca4ac8ea46f3c83",
+      "target_sha256": "099004b6868b62f7b5a79768f43a011b4f4f3d334116fb39e912f18beaf3f90d",
+      "reviewer": "Claude (Claude Code session; horizontal mixing: limit for short releases, example canal_tracer; list of examples; what has been compared with measurements; compared the added text; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "4506381837b7bb9c76a68f97cd53906d3b4116119778a51b2f220647df8d54c4",
-      "target_sha256": "dc7d2138e9eefd9a232c1e26eadd837c02c234b27f822faa27965d14d63ed83f",
-      "reviewer": "Claude (Claude Code session; section 5 rewritten in both files as 5.1 general theory, 5.2 implementation and 5.3 use and limits, the wq_wash_kr row and the hint of section 9, one row of section 10 and four footnotes; compared paragraph by paragraph and every number compared by script; no other text changed)",
+      "source_sha256": "68816fcefb5d77307bc21595e98882cef5d3b0819076281c74d638aa0e3f4cd7",
+      "target_sha256": "ed8df3beb364fad2de8b8494d784e357f46567913d6516c003a4d4331e98da24",
+      "reviewer": "Claude (Claude Code session; section 7 rewritten in both files: 7.1 how a substance spreads, table by the length of the release, 7.2 what is computed, 7.3 use, 7.4 limits; one sentence in 1.2, the wq_diff row in 9, one row in 10, five references; compared paragraph by paragraph and all numbers; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -995,9 +995,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "d6be577fed643282eb6308a28b375e3f90f84bbd529fc77b8aedbc6f673b4216",
-      "target_sha256": "28a7bb558f4205e5cb498aaa199fb3d6f3dc8fb218782cc63f3b8ef0814e405c",
-      "reviewer": "Claude (Claude Code session; one row and one bullet added for street_washoff in both files; compared the added text, the position in the lists and the flag names; no other text changed)",
+      "source_sha256": "8e9b9861a1543139a0bafcd496ddfc429f6a97b23a1fe71b26fd981cd8ffc736",
+      "target_sha256": "70c77b9e3dfa2e680aa108bc3665fc4ff83fa527e2300902c3673f6f40cd7e63",
+      "reviewer": "Claude (Claude Code session; one row and one bullet added for canal_tracer in both files; compared the added text and the flag names; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -1621,6 +1621,15 @@
       "reviewer": "Claude (Claude Code session; example bridge_wood_jam rerun with the continuous capture law (one-layer saturation in the base cases, new case slow): Japanese README and English mirror updated together, every changed number checked against the rerun results; figures re-rendered from the same script and the changed English figures inspected)",
       "method": "assistant",
       "reviewed_on": "2026-11-13"
+    },
+    {
+      "source": "examples/canal_tracer/README.md",
+      "target": "examples/canal_tracer/en/README.md",
+      "source_sha256": "9a49db24d0645cf1ab40bce734046aecc3a677b13a5c5b7fea313095996daf21",
+      "target_sha256": "1f8608507e95bb1f03c8c9b5907f6a980e14a11b55a3f3d4d0344e427159ac91",
+      "reviewer": "Claude (Claude Code session; new example; both files compared section by section, all numbers, the seven tables, links and the list of contents)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/catchment_metal/README.md",

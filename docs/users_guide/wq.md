@@ -234,9 +234,14 @@ MUSCL の線は、test/tracer の 1 つの水路で測った比を延ばした�
   界面の水深(矩形換算水深)にだけ入ります。
 - 既定の輸送スキーム(リンクごとの MUSCL)でも数値拡散は残るので、小さな D は数値拡散に
   埋もれます(図 2。[解説](wq_models.md#12-数値拡散) §1.2 の見積もりと比べてください)。
+- 川に短い時間だけ入った物質(事故や投入)のピークの濃度と通過時間は、格子の幅で変わります。水面の近くと川底の近くの
+  流速差による、流れの方向の広がりが入っておらず、格子の数値拡散がその一部を代わりに生じさせるためです。細かい格子では、
+  ピークを高く、通過時間を短く見積もります。流入が 10 分以上続けば、差は小さくなります。D を大きくしても代わりには
+  なりません([解説](wq_models.md#7-水平の混合) §7.3・§7.4)。
 
 例題: [test/wqsalt](../../test/wqsalt/)(静水の中の物質の分散が 2·D·t で増える検定。仮想壁面が混合を通さない検定)、
-[examples/terminal_lake](../../examples/terminal_lake/)(混合の有無で湖の塩分の分布が変わる)。
+[examples/terminal_lake](../../examples/terminal_lake/)(混合の有無で湖の塩分の分布が変わる)、
+[examples/canal_tracer](../../examples/canal_tracer/)(運河のトレーサ実験との比較。D を変えた計算もある)。
 
 **この節に関係する出力**: [分布](#分布)の `C0001…`。実行の初めに、採用した D と安定条件の数(1 以下)を表示します。
 
@@ -791,6 +796,7 @@ R > 1 のとき、地下プールの濃度 Cg/Hg は吸着分を含む値で、�
 - [test/wqstruct](../../test/wqstruct/): ポンプ・カルバート・分水・内部ソースの吸い込み・井戸揚水が水と一緒に物質を運ぶことの検定(濃度・台帳の閉合・`out_intake_g`)。
 - [test/sewer_wq](../../test/sewer_wq/): 管路網をもつ市街地の下水噴出の回帰(基準の結果との一致。管路網の作り方は [examples/sewer_hybrid](../../examples/sewer_hybrid/))。
 - [examples/street_washoff](../../examples/street_washoff/): 路面の土砂の洗い出しを、実物大の街路の実験の計測(桝への流量・残った土砂の量と場所・桝の入口の濃度)と比べる例。
+- [examples/canal_tracer](../../examples/canal_tracer/): 運河に投入したトレーサの到達時刻・ピークの濃度・通過時間を、1960 年の実験の計測と比べる例。岸から入ったときの広がり方も計算する。
 - [examples/terminal_lake](../../examples/terminal_lake/): 流入の減った湖の縮小と塩分の上昇、陸地化した湖底に残る塩、水位が戻ったときの溶け方(混合・溶解度・溶解の速さの比較)。
 - [examples/irrigation_salt](../../examples/irrigation_salt/): 灌漑農地の土にたまる塩と、排水路の効果(数十年を時間の圧縮で計算)。
 - [examples/coastal_compound_flood](../../examples/coastal_compound_flood/)(補足のケース): 噴出した水に濃度 1 を付けた保存性のトレーサ(`wq_gwc_conc = 1`)で、浸水した水のうち下水道を通ってきた水の割合(地表の濃度 C)と、噴出した水の体積(`in_gwc_g`)を読む例。
@@ -823,8 +829,9 @@ R > 1 のとき、地下プールの濃度 Cg/Hg は吸着分を含む値で、�
   `wq_sea_conc`、区間流入は `wq_in_conc`、水位規定セル群は `wq_stage_conc` で濃度を与えられます)。
 - **確かめた範囲**: 検定が確かめるのは、台帳の閉合(damwq・wqbound・wqstruct・gwseep・sewer_wq・paddy)、一次減衰の
   厳密解(paddy)、Kd の二相分配(kdpart)、混合による分散の増え方 2·D·t と析出・溶解(wqsalt)、数値拡散の理論値
-  (tracer)です。実測と比べたのは、街路の土砂の洗い出し([例題 street_washoff](../../examples/street_washoff/README.md))
-  だけです。流域・川・湖の水質は、実測と比べていません。
+  (tracer)です。実測と比べたのは、街路の土砂の洗い出し([例題 street_washoff](../../examples/street_washoff/README.md))と、
+  まっすぐな運河に投入したトレーサ([例題 canal_tracer](../../examples/canal_tracer/README.md))の 2 つです。流域・湖と、
+  曲がりや淵のある自然の川の水質は、実測と比べていません。
 
 ## 参考文献
 

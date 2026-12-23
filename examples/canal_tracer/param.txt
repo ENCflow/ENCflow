@@ -1,0 +1,54 @@
+!======================================================================
+! examples/canal_tracer: 運河のトレーサ実験(Coachella 運河、1960 年。Godfrey・Frederick 1970)— 試験 8(25.5 m3/s)、5.5 km 先まで
+!   幅 24 m・深さ 1.6 m のまっすぐな灌漑用の運河で、水路を横切る線の上に 1 分間トレーサを入れ、下流の 5 つの断面の
+!   中央で濃度の時間変化を測った実験を、平面 2 次元の流れと物質の輸送で計算する(README)。
+!   このファイルは t8(試験 8、全区間、格子 4 m × 2 m)の注釈付きの雛形。ほかのケースの param_<ケース>.txt は
+!   make_init.py が格子・境界・水質・結果などの行を差し替えて書く。入力は make(make_init.py)が input_dx4dy2/ に作る
+!======================================================================
+&list_sysparam
+  dt = 0.3                  ! 時間刻み (s)
+  t0 = 0
+  tt = 11100                ! 計算終了 (s)。投入の前の 1500 s(短い区間は 900 s)で流れを落ち着かせる
+  dt_disp = 600
+  dt_file = 600             ! 分布の出力 (s)
+  dt_recrd = 10             ! プローブ・測線・台帳(wq.csv)の出力 (s)
+  f_govequation = 0         ! 流れの式: 運動量の移流項を入れる(既定)。1 で省く(感度の noadv など)
+  fn_geoinfo = 'input_dx4dy2/geoinfo.txt'     ! 格子・地盤高・粗度(make_init.py)
+  fn_initial = '-'          ! 初期の水深と流速(下の &list_initial)
+  fn_boundary = '-'         ! 上流端と下流端の水位(下の &list_bound_stage)
+  fn_record = 'input_dx4dy2/record.txt'       ! 計測した断面の中央の 2 点と、水路を横切る測線
+  fn_enc = '-'              ! 物質の輸送のスキーム(下の &list_enc)
+  fn_wq = '-'               ! トレーサ(下の &list_wq)
+  dir_data = 'input_dx4dy2'
+  dir_result = 'result_t8'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_u = 1               ! 流れの方向の流速 u
+/
+
+&list_enc
+  f_scalar_scheme = 3       ! 物質の輸送: リンクごとの MUSCL(既定)
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h0.txt'       ! 実測の水面までの深さ
+  u0 = 0.68                 ! 流れの方向の流速 (m/s。断面の平均の流速に近い値)
+/
+
+! 上流端と下流端の水位を実測の落差に合わせる。流量は粗度で決まる
+&list_bound_stage
+  fn_stage_cell(1) = 'upstream.txt'
+  stage_eta(1) = 0.0142     ! 上流端の水位 (m。投入の断面の水面が 0)
+  fn_stage_cell(2) = 'downstream.txt'
+  stage_eta(2) = -0.6349    ! 下流端の水位 (m)
+/
+
+&list_wq
+  fn_wq_pt_cell(1) = 'source.txt'             ! トレーサを入れるセル(make_init.py)
+  wq_pt_series(:,1,1) = 0.0173608796, 0.000000     ! 投入 (経過日, g/s): 流れが落ち着いてから 60 s 間、合わせて 1 kg
+  wq_pt_series(:,2,1) = 0.0173609954, 16.666667
+  wq_pt_series(:,3,1) = 0.0180553241, 16.666667
+  wq_pt_series(:,4,1) = 0.0180554398, 0.000000
+  wq_diff = 0.0153          ! 水平の混合係数 (m2/s)。横断の混合 0.24 h u*(Fischer 1967)
+/

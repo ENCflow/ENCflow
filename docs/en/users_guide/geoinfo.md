@@ -123,6 +123,16 @@ quantities)
 | Grassland, parks | 0.03-0.05 | |
 | Forest | 0.1-0.15 | Includes the trees, the understory and fallen trees. With the [drag of trees and forests](#drag-of-trees-and-forests), use the forest floor value 0.03-0.04 |
 
+**Roughness of cells with a bank slope**: when a river or canal is several cells wide, the velocity in the cells of a
+steep bank comes out too high. The friction uses the depth as the hydraulic radius, so the friction of the bank slope is
+missing. To look at the velocity near the bank, or at how fast a substance spreads along the flow, multiply the
+roughness of the bank cells by $`(P/b)^{2/3}`$ in `fn_rn`. $`P`$ is the length of the bed and the slope within the cell
+(the wetted perimeter in the cross-section) and $`b`$ the width of the cell across the flow. The velocity then equals that
+of the Manning formula with the hydraulic radius area / $`P`$ (example:
+[examples/canal_tracer](../../../examples/canal_tracer/en/README.md)). In a channel with sloping banks, the extra resistance
+of the advection term changes with the cell size, so fit the roughness to the discharge again when you change the grid
+([advection term](advection.md#445-limits-of-the-default-rules) §4.4.5).
+
 ## Domain mask (restricting the computed area)
 
 | Parameter | Default | Meaning |
@@ -543,6 +553,7 @@ defaults. The basis of soil thickness and specific yield is also in
 - [examples/breach_forest](../../../examples/breach_forest/en/README.md): an example comparing, against a flume experiment of a levee-breach flood flow and a flood-defence forest, with the forest given as C_D·a (fn_vegdrag1), a grid with the houses as holes in the domain mask and coarse grids with the houses as building porosity and size.
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md): an example in which rain and a storm surge together flood a town behind a sea mask and a uniform seawall (seawall0).
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): a tsunami example that auto-generates the domain mask from the sea mask (f_masktype = 2) and represents the buildings by porosity (fn_gv).
+- [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): an example that builds the bed from six surveyed sections of a canal and raises the roughness of the bank cells by the length of the slope (fn_rn). The velocity distribution is compared with measurements.
 - Annotated list of all parameters: [examples/List_samples/list_geoinfo.txt](../../../examples/List_samples/en/list_geoinfo.txt)
 - Minimal configuration: [tutorials/wave](../../../tutorials/wave/en/README.md) (grid only + a user routine)
 - Real terrain: [tutorials/chichibu](../../../tutorials/chichibu/en/README.md)
