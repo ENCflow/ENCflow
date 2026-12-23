@@ -212,8 +212,8 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "a57f511296a20ec88ee3777c79a79b6035c2ed0fb5264b097cf7f6dda5867d1c",
-      "target_sha256": "41b6e78dccd0edcdd88e46cd768379f3b7e43d82825b0d734f1db7dc501bb71a",
+      "source_sha256": "3254bb59bf7bf5f47d527b69fdf89993c540338055040efaf4fddfb6f844966e",
+      "target_sha256": "7a6ff1fad35943edaa39da803d5940c96017f8f2c3efe6a1629391a606a6ec41",
       "reviewer": "Claude (Claude Code session; the changed passage was written in both languages in the same work and read side by side; numbers compared by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
