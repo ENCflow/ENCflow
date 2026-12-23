@@ -139,7 +139,7 @@ in Part I of the user's guide.
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
 | [River flood inundation (fluvial)](#uc-river-flood) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[coarse_channel](../../../examples/coarse_channel/en/README.md)<br>[confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md) |
-| [Rain-on-grid inundation](#uc-rain-on-grid) | [Rainfall and weather](forcing.md) (+ [Groundwater](gwflow.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
+| [Rain-on-grid inundation](#uc-rain-on-grid) | [Rainfall and weather](forcing.md) (+ [Groundwater](gwflow.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[street_washoff](../../../examples/street_washoff/en/README.md) |
 | [Tributary flooding by backwater at a confluence](#uc-confluence) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[test/tjunction](../../../test/tjunction/en/README.md) |
 | [Rivers crossing at different levels (inverted siphons, aqueducts)](#uc-river-crossing) | [Channels](channel.md) + [Structures](structure.md#rivers-crossing-at-different-levels-inverted-siphons-aqueducts) | [test/crossing](../../../test/crossing/en/README.md) |
 | [Open levees, overflow levees, secondary levees and ring levees](#uc-levee-system) | [Channels](channel.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md)<br>[test/overfall](../../../test/overfall/en/README.md)<br>[test/wallflow](../../../test/wallflow/en/README.md) |
@@ -173,6 +173,9 @@ in Part I of the user's guide.
 - Put fn_precip (uniform or distributed) directly on the terrain.
 - The usual practice is to represent losses by infiltration (Green-Ampt in [Groundwater](gwflow.md)), not by a runoff
   coefficient.
+- To compute the thin flow on a road surface as well (about 1 mm deep), lower the moving-front depth limit dd to 1e-4 m. In a
+  full-scale street experiment, the discharge into the gully pots agrees without fitting the roughness (the street_washoff
+  example).
 
 <a id="uc-confluence"></a>**Tributary flooding by backwater at a confluence**
 - Give the inflow time series of the main river and the tributary and the level at the downstream end of the main river.
@@ -378,7 +381,7 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
+| [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | [street_washoff](../../../examples/street_washoff/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md) |
 | [Substances running off paddy fields](#uc-paddy) | [Paddy-field storage](paddy.md) + [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
 | [Runoff of E. coli, nutrients, pesticides](#uc-decay) | [Water quality](wq.md) | [test/sewer_wq](../../../test/sewer_wq/en/README.md) |
 | [Catchment transport of heavy metals and sorbing substances](#uc-metals) | [Water quality](wq.md) + [Sediment and landform change](geomorph.md) | [catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[test/kdpart](../../../test/kdpart/en/README.md) |
@@ -394,7 +397,12 @@ in Part I of the user's guide.
 **Key points**
 
 <a id="uc-first-flush"></a>**Pollutant runoff, first flush**
-- Buildup-washoff and advection.
+- Buildup-washoff and advection. The washoff coefficient changes by more than 3 times with the grain size of the road
+  sediment.
+- To reproduce the high concentration at the start as well, split the load into a part washed off quickly and a part washed
+  off slowly, and add the 2 runs (the street_washoff example).
+- The washoff formulas cannot represent that fine sand hardly moves in weak rain, nor the sudden drop of the turbidity after
+  the rain stops.
 
 <a id="uc-decay"></a>**Runoff of E. coli, nutrients, pesticides (first-order approximation)**
 - Match the decay coefficient and the settling velocity to the substance.

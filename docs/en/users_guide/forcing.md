@@ -664,6 +664,9 @@ interception ratio (meteorological forcing, evapotranspiration, snow, glaciers a
 - [examples/badland_storm](../../../examples/badland_storm/en/README.md): a rainfall with a one-hour period (10 mm/h for
   50 minutes + 60 mm/h for 10 minutes), given as steps by writing both ends of each interval of `prval`, shows the
   erosion of a cliff where surface flow appears only during the downpours.
+- [examples/street_washoff](../../../examples/street_washoff/en/README.md): with a rain distribution made from the
+  measurements of 144 gauges (`prtype = 2`) and an initial loss of 0.5 mm set from the rise of the runoff, the runoff of a
+  street is compared with measurements.
 - [examples/source_area](../../../examples/source_area/en/README.md): the same rain falls twice on a mountain headwater
   catchment to show the source area of runoff expanding and shrinking. Evapotranspiration and interception are not
   included, so between the rains the soil water decreases only by drainage to the valley.

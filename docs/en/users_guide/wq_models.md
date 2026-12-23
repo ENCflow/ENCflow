@@ -239,9 +239,59 @@ to_gw − seep = mass_gw; $`R`$ = 1e12 immobilises the mass).
 
 ## 5. Surface buildup and washoff
 
-Accumulation on the surface and rain washoff represent mechanistically the
-nonlinear load–discharge relation and the first flush (the same framework
-as the buildup–washoff of the urban drainage model SWMM[^rossman15]).
+### 5.1 The exponential washoff and its coefficient
+
+The pollutant load on roads and roofs grows in dry weather and is washed off by rain. The urban drainage model
+SWMM[^rossman15] and others represent this with two formulas, buildup and washoff. The form often used for the washoff
+is the exponential one, in which the load falls in proportion to the mass left and to the runoff rate[^rossman16].
+
+```math
+\frac{dB}{dt} = -k\,q\,B
+\quad\Rightarrow\quad
+B = B_0\,e^{-kR},
+\qquad
+C = k\,B
+```
+
+$`B`$ is the mass left on the surface (g/m²), $`q`$ the runoff rate (m/s), $`R`$ the accumulated runoff depth (m),
+$`k`$ the washoff coefficient (1/m) and $`C`$ the concentration of the runoff (g/m³). This form has the following
+properties.
+
+- **The fraction washed off depends only on the runoff depth, not on the rain intensity.** The mass left falls to 1/10
+  for every runoff depth of $`2.3/k`$ (12.7 mm for $`k`$ = 181 /m).
+- **The concentration at the start and the total washoff are set by the same coefficient.** The concentration only falls
+  in proportion to the mass left, so when the measurements show a high concentration at the start and a small total, no
+  value of $`k`$ matches both.
+- **The mass left keeps approaching 0.** On real roads, washoff may almost stop with a part of the load still there. Forms
+  that multiply the formula by an upper limit of the fraction that can be washed off have also been
+  proposed[^egodawatta07][^muthusamy18].
+- **Another form raises the runoff rate to a power (exponent).** SWMM added the exponent for data that a concentration that
+  only falls did not fit. Its reference manual gives 1.5 to 2.5 as a first guess[^rossman16].
+
+Washoff is caused by the detachment of particles by raindrop impacts and by the shear of the flow[^naves20]. The
+exponential form represents both together through the runoff rate and does not tell them apart. A shear formula washes off
+only where the water gathers, so it can represent where the load remains.
+
+The coefficient varies greatly with the grain size of the sediment.
+
+| Origin of the value | Coefficient (1/m) | How it was set |
+|---|---|---|
+| customary value of SWMM | 181 (4.6 /in) | the assumption that 0.5 in (12.7 mm) of runoff in 1 hour washes off 90 % of the load; no direct measurements support it[^rossman16] |
+| sediment transport theory (Sonnen 1980) | 2 to 260 (0.052 to 6.6 /in) | larger for smaller grains, smaller catchments and weaker rain; mostly smaller than 4.6 /in (cited after the reference manual[^rossman16]) |
+| street experiment, sediment with a median grain size of 30 µm | 200 (173 to 270) | obtained backwards from the mass left after the experiment (a trial computation; explained below) |
+| same, 99 µm | 135 (50 to 135) | same |
+| same, 144 µm | 120 (21 to 120) | same |
+| same, 274 µm | 60 (58 to 73) | same |
+| same, sediment of mixed grain sizes (median 165 µm) | 88 (67 to 94) | same |
+
+In the street experiment, Naves et al.[^naves20] placed sediment on a full-scale street and applied rain of 30, 50 and
+80 mm/h for 5 minutes. The values in the table are the coefficients set from the mass left at 50 mm/h, and those in
+parentheses are the range over the tests of the 3 rains. The small values for the fine sands of 99 and 144 µm (50 and
+21 /m) are those of 30 mm/h and show that these sands hardly move in weak rain. For the other sediments the difference
+with the rain intensity is small, and an exponent of 1 is enough.
+
+### 5.2 Computation in ENCflow
+
 Buildup proceeds every step regardless of weather and ponding, and during
 rain it acts together with washoff (Figure 1 (b)).
 
@@ -258,17 +308,39 @@ $`r`$ is the buildup rate (`wq_bd_rate` or the map `fn_wq_map` with
 `f_wq_map = 1`), $`P`$ the rainfall intensity reaching the ground and
 $`\tau = \rho g n^2 |\mathbf{V}|^2/h^{1/3}`$ the bed shear stress closed with
 the Manning law (N/m²). The buildup update is the exact exponential form
-(unconditionally stable) and the washoff acts on wet cells only. The
-raindrop term corresponds to the exponential washoff of SWMM
-(exponent 1) through $`k_r\,[1/\mathrm{m}] = 1000\,c_1\,[1/\mathrm{mm}]`$, and the
-super-linearity (exponent > 1) is carried by the shear term. SWMM makes it
-proportional to the runoff rate and this model to the intensity $`P`$ of rain
-reaching the ground, so the two agree on impervious surfaces where runoff
-nearly equals rainfall. `wq_bd_max` needs a buildup rate, and washoff needs a
-source for the pool (a buildup rate, an initial pool or `f_wq_settle = 1`);
-otherwise the run stops at initialization. A deposition
-map of radionuclides is represented as "rate 0 + initial pool `fn_wq_bd0` +
-washoff + decay".
+(unconditionally stable) and the washoff acts on wet cells only.
+
+- **The raindrop term** $`k_r P`$ (`wq_wash_kr`) corresponds to the exponential form of §5.1 (with an exponent of 1).
+  It is related to the coefficient of SWMM by $`k_r\,[1/\mathrm{m}] = 1000\,c_1\,[1/\mathrm{mm}]`$.
+- **It is proportional to the rain, not to the runoff.** SWMM makes the washoff proportional to the runoff rate and this
+  model to the intensity $`P`$ of rain reaching the ground, so the two agree on impervious surfaces where runoff nearly
+  equals rainfall.
+- **The shear term** $`k_f`$ (`wq_wash_kf`, `wq_wash_tauc`) carries the washoff where the flow gathers and the
+  super-linearity (equivalent to an exponent > 1) with which it grows quickly in stronger flow.
+- **A source is needed.** `wq_bd_max` needs a buildup rate, and washoff needs a source for the pool (a buildup rate, an
+  initial pool or `f_wq_settle = 1`); otherwise the run stops at initialization. A deposition map of radionuclides is
+  represented as "rate 0 + initial pool `fn_wq_bd0` + washoff + decay".
+
+### 5.3 How to use it, and its limits
+
+From the results of the [example street_washoff](../../../examples/street_washoff/en/README.md), which computes the street
+experiment, choose as follows.
+
+- **For the total load**, `wq_wash_kr` alone is enough. As a guide, it is 90 /m for road sediment of mixed grain sizes and
+  200 /m for fine, silt-sized sediment. With the customary value of SWMM, 181 /m, the washoff of the mixed sediment was
+  1.7 to 2.4 times that of the experiment.
+- **For the high concentration at the start**, split the load into a part washed off quickly and a part washed off slowly,
+  and add 2 runs with different coefficients. The washoff formula is proportional to $`B`$, so the results can be
+  superposed.
+- **For where the load remains**, use the shear term. With this term alone, however, the difference of the total with the
+  rain intensity comes out smaller than in the experiment. The washoff also continues after the rain while the flow
+  exceeds the critical value, so the concentration rose instead of falling as in the experiment.
+- **If a single rain can wash off only a limited fraction**, put only that fraction into the initial pool. There is no
+  formula that computes the limit.
+- **The sudden drop of the turbidity after the rain stops** does not come out with washoff alone. It does when settling is
+  added (`wq_vs` and `f_wq_settle = 1`), but in the computation of this experiment the mass left on the street then became
+  1/7 of the measured one.
+- **The immobility of fine sand in weak rain** cannot be represented, because the raindrop term has no threshold of motion.
 
 ## 6. Reservoirs, ponds, sewer surcharge, structures and withdrawals
 
@@ -493,7 +565,7 @@ representative values.
 | f_wq_infil | 1 | accompanying infiltration. 1: dissolved, 0: stays on the surface (§4) | **method** 0 for particulates and pathogen indicators |
 | wq_rg | 1 | retardation factor $`R`$ of the underground transport (§4) | **derived** $`1 + \rho_b K_d/\theta`$ ($`\rho_b`$ [kg/L], $`K_d`$ [L/kg])[^freeze79]; heavy metals and Cs 10²–10⁴ |
 | wq_bd_rate / wq_bd_max / wq_bd0 | — | buildup rate (kg/ha/day), cap and initial pool (kg/ha) (§5) | **literature value** ranges of the SWMM buildup[^rossman15]; a radionuclide deposition map goes in bd0 |
-| wq_wash_kr | — | raindrop washoff coefficient (1/m) | **literature value** SWMM exponential washoff $`c_1`$ [1/mm] × 1000[^rossman15] |
+| wq_wash_kr | — | raindrop washoff coefficient (1/m) | **literature value** customary value of SWMM 4.6 /in = 181 /m[^rossman16]; values obtained backwards from a street experiment are 60 to 200 /m by the grain size of the sediment (§5.1) |
 | wq_wash_kf / wq_wash_tauc | — | shear washoff coefficient (1/s) and critical shear stress (N/m²) | **calibration** no universal value |
 | wq_gwc_conc / f_wq_gwc_in | — / 1 | fixed concentration of surcharge water (mg/L), removal at inlets (§6) | **customary value** sewage 10⁵–10⁷ CFU/100 mL (table of the chapter) / **method** |
 | wq_rain_conc / wq_in_conc | — | rain and boundary-inflow concentrations (mg/L) | **given** |
@@ -512,9 +584,9 @@ representative values.
   magnitude with soil pH, organic matter and clay content, so pick values
   for soils like those of your basin and bracket with a low and a high
   case.
-- For buildup and washoff start from the land-use examples of the SWMM
-  user manual[^rossman15] and calibrate on local L-Q observations (event
-  loads vs. discharge).
+- For the buildup coefficients, start from the land-use examples of the SWMM user manual[^rossman15] and calibrate on
+  local L-Q observations (event load against discharge). For the raindrop washoff coefficient, start from the value in
+  the table of §5.1 closest in grain size to the sediment.
 - Representative sewage concentrations and T90 values, with the unit
   conversion, are tabulated in the chapter (sewer surcharge section).
 
@@ -530,6 +602,7 @@ representative values.
 | [test/wqbound](../../../test/wqbound/en/README.md) | Exchange with the outside (sea cells, open edges, water-level cells) | Closure of the ledger, backflow from a water-level cell brings in water at the boundary concentration, the distributed source does not enter sea cells, save → restart bit-identical to the straight run |
 | [test/wqstruct](../../../test/wqstruct/en/README.md) | Proportional transfer by structures and withdrawals | Water at 1 mg/L stays at 1 in every compartment, closure of the ledger, out_intake_g = volume of water leaving the system × concentration |
 | [test/wqsalt](../../../test/wqsalt/en/README.md) | Horizontal mixing, precipitation and dissolution, sea concentration, map of the initial concentration | Variance increment = 2·D·t, precipitation by evaporation agrees with the formula, dissolution agrees with $`C_s(1 - e^{-kt/h})`$, dissolution by infiltrating water and the cap on the subsurface concentration, closure of the ledger |
+| [examples/street_washoff](../../../examples/street_washoff/en/README.md) | Washoff of street sediment (comparison with measurements) | Compares the discharge into the gully pots, the mass and places of the sediment left and the concentration at the inlets with a full-scale street experiment (an example; it also shows where they do not agree) |
 | [test/paddy](../../../test/paddy/en/README.md) | Pools of the paddy-field tanks and the decrease in depth of plots | Exact solution of first-order decay of the tank concentration, rain substance, concentration of the two-way backflow, settling and two-phase partitioning, save → restart, closure of the ledger |
 
 ## 11. Changes that altered results (for comparing with earlier versions)
@@ -564,6 +637,10 @@ The § numbers of the development record are sections of docs/developer.md.
 [^epa99]: US EPA (1999): Understanding Variation in Partition Coefficient, Kd, Values. EPA 402-R-99-004A.
 [^freeze79]: Freeze, R. A. and Cherry, J. A. (1979): *Groundwater*. Prentice-Hall. (retardation factor of linear equilibrium sorption)
 [^rossman15]: Rossman, L. A. (2015): Storm Water Management Model User's Manual Version 5.1. US EPA, EPA/600/R-14/413b. (buildup–washoff)
+[^rossman16]: Rossman, L. A. and Huber, W. C. (2016): *Storm Water Management Model Reference Manual, Volume III – Water Quality*. US EPA, EPA/600/R-16/093. (origin of the exponential washoff, the assumption behind the customary value 4.6 /in, the theoretical values of Sonnen (1980), and the guide for the exponent)
+[^naves20]: Naves, J., Anta, J., Suárez, J. and Puertas, J. (2020): Hydraulic, wash-off and sediment transport experiments in a full-scale urban drainage physical model. *Scientific Data*, 7, 44. doi:10.1038/s41597-020-0384-z (the full-scale street experiment; data published under CC BY 4.0)
+[^egodawatta07]: Egodawatta, P., Thomas, E. and Goonetilleke, A. (2007): Mathematical interpretation of pollutant wash-off from urban road surfaces using simulated rainfall. *Water Res.*, 41(13), 3025–3031. (an upper limit of the fraction that can be washed off; the text of the paper has not been read, and this is based on its abstract and the citation in Muthusamy et al. 2018)
+[^muthusamy18]: Muthusamy, M., Tait, S., Schellart, A., Beg, M. N. A., Carvalho, R. F. and de Lima, J. L. M. P. (2018): Improving understanding of the underlying physical process of sediment wash-off from urban road surfaces. *J. Hydrol.*, 557, 426–433. (experiment on 1 m² of road surface; the upper limit of the fraction changes with the rain intensity and the slope)
 [^moe_bath]: Ministry of the Environment of Japan: Criteria for judging the water quality of bathing areas (in Japanese). <https://www.env.go.jp/content/000406324.pdf> (E. coli counts are judged by the maximum of the measured values; the table gives the classes quality AA, A, B (suitable), C (acceptable) and unsuitable. Measured by JIS K0102-5 5.6.2. Checked on 2026-12-20)
 [^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press. (transverse mixing coefficient of rivers)
 [^okubo71]: Okubo, A. (1971): Oceanic diffusion diagrams. *Deep-Sea Res.*, 18, 789–802. (empirical law between the size of the patch and the apparent diffusivity)
