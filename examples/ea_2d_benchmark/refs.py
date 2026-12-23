@@ -7,7 +7,8 @@
   t4.csv           流入口を中心とする半円に広がるとみた、半径方向の 1 次元(格子 2.5 m。流入口は同じ幅の半円、反対側の縁に
                    届く 3 時間まで)。t4_1h.csv・t4_3h.csv は 1 時間後・3 時間後の水深の半径方向の分布
   t7.csv           Test 7 の河道の、流量 200・400・600 m³/s の不等流の水面形(標準逐次法)。同じ断面と粗度係数で、通水能を
-                   1 次元の式(径深 = 断面積 / 潤辺)と、水深平均の平面 2 次元の式(幅ごとの水深の 5/3 乗の和)で求めた 2 通り
+                   1 次元の式(径深 = 断面積 / 潤辺)と、水深平均の平面 2 次元の式(幅ごとの水深の 5/3 乗の和)で求めた 2 通りと、
+                   後者で、川底を 20 m ごとの平均の高さにならした(20 m 格子のセルと同じにした)もの
 1 次元の浅水流方程式は、有限体積法(HLL の流束、水位・水深・流速の 2 次精度の再構成、地形の段差の静水圧の再構成、2 段の
 ルンゲ・クッタ、摩擦は陰的)で解く。ENCflow の数値解法(食い違い格子の差分)とは独立。
 """
@@ -112,8 +113,15 @@ def sections7():
     return {k: np.array(v) for k, v in S.items()}, D
 
 
-def backwater(Q, two_d, sub=4):
-    """下流端の水位流量曲線の水位から上流へたどる不等流の水面形: {断面: 水位}"""
+def cells(a, off, B=20.0):
+    """断面 a の川底を、幅 B の区切り(端から off ずらす)ごとの平均の高さにならす"""
+    y = np.linspace(a[0, 0], a[-1, 0], int(4 * (a[-1, 0] - a[0, 0])) + 1)
+    k, zb = ((y - y[0] + off) / B).astype(int), np.interp(y, a[:, 0], a[:, 1])
+    return np.c_[y, (np.bincount(k, zb) / np.maximum(np.bincount(k), 1))[k]]
+
+
+def backwater(Q, two_d, sub=4, off=None):
+    """下流端の水位流量曲線の水位から上流へたどる不等流の水面形: {断面: 水位}。off を与えると、川底を 20 m ごとにならす"""
     S, D = sections7()
     names, rate = list(S), np.array(mi.series("7", "rating"))
     eta = np.interp(Q, rate[:, 1], rate[:, 0])
@@ -123,7 +131,8 @@ def backwater(Q, two_d, sub=4):
         ya, yb = (np.linspace(s[0, 0], s[-1, 0], 400) for s in (a, b))
 
         def mid(w):                                           # 2 つの断面の間の断面(w = 1 が下流)
-            return np.c_[(1 - w) * (ya - ya[0]) + w * (yb - yb[0]), (1 - w) * np.interp(ya, a[:, 0], a[:, 1]) + w * np.interp(yb, b[:, 0], b[:, 1])]
+            s = np.c_[(1 - w) * (ya - ya[0]) + w * (yb - yb[0]), (1 - w) * np.interp(ya, a[:, 0], a[:, 1]) + w * np.interp(yb, b[:, 0], b[:, 1])]
+            return s if off is None else cells(s, off)
         for m in range(sub):
             s0, s1 = mid(1 - m / sub), mid(1 - (m + 1) / sub)
             A0, K0 = conveyance(s0, eta, two_d)
@@ -167,8 +176,11 @@ def main():
     save("t4.csv", ["t_min"] + [k + str(n) for n in range(1, 7) for k in ("eta", "u")], o / np.r_[60, np.ones(12)])
     for name, h in zip(("t4_1h.csv", "t4_3h.csv"), P):
         save(name, ("r_m", "h_m"), np.c_[X, h])
-    rows = [[k, str(Q), "%.3f" % a[k], "%.3f" % b[k]] for Q in (200, 400, 600) for a, b in [(backwater(Q, False), backwater(Q, True))] for k in a]
-    save("t7.csv", ("section", "Q_m3s", "level_1d", "level_2d"), rows)
+    rows = []
+    for Q in (200, 400, 600):
+        a, b, c = backwater(Q, False), backwater(Q, True), [backwater(Q, True, off=v) for v in (0, 5, 10, 15)]
+        rows += [[k, str(Q), "%.3f" % a[k], "%.3f" % b[k], "%.3f" % np.mean([v[k] for v in c])] for k in a]
+    save("t7.csv", ("section", "Q_m3s", "level_1d", "level_2d", "level_2d_20m"), rows)
 
 
 if __name__ == "__main__":

@@ -58,11 +58,11 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "ddbb949d29d764cc7df731f9754692a3c260d0502a44b0be47f6a14afc38c1e6",
-      "target_sha256": "436adf55ccc48c8a211bd886e6e73c1935d956d0a8357bc107c12448bda896c9",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
+      "source_sha256": "414941db829c75cb311b87319ffec94c28d5e3eeb5236aadf531a06935bc7a71",
+      "target_sha256": "ef8439a29d767060a4eb8c91d42237f6e2f6a758deff679dc8c68436a156963d",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/developer.md",
@@ -140,8 +140,8 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "6531a7bca13b11b8c9e1b28bec6ca33df5b4402106e4b589c85805e75e6a2b5f",
-      "target_sha256": "2e465de4e8841b00849076d85606fccf48ffefd85c2ba8cd23823e7b836b4d7c",
+      "source_sha256": "d3392736c47b9d6b5b2607c31cd850a026781b46ff715cfce15d58138f04962e",
+      "target_sha256": "d1dbe61c78ec687355cea47edfcafc8bb8bfe71a39cf4a3c03a8c69d1e36e542",
       "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
@@ -203,8 +203,8 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "4b423563dcf4808135d10adc25fe45f3777468de6ec06835620ec7393e1d39d0",
-      "target_sha256": "75ec9d2e49bf408b8ef16938818f264a2154606e6a79fdb21d21c4e591bef107",
+      "source_sha256": "5b96a82353128eedf6e3aef9cbbdbe071118319b3fa6542bd0399f4d5d2f31b1",
+      "target_sha256": "b733b215e8ea756361de2829f105ada5c16b56d0856689d024c30eaa54ad1ecd",
       "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
@@ -572,11 +572,11 @@
     {
       "source": "docs/users_guide/shallow_water.md",
       "target": "docs/en/users_guide/shallow_water.md",
-      "source_sha256": "b61b624ffaf9ea96d0ec9e4cdea331d2147e753af27410c6181c2e702deb00a5",
-      "target_sha256": "109800726f009307b000981ab4341310d549acd45a49c328856ba5bea90f5d77",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "59e5208fef749347c67317ced7397c559953acad9255a394f03d263f1d811ed2",
+      "target_sha256": "4ffc06598fdf1627eeddc04e66f4f47360fb9914886bd57d827caab399a60195",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/steep_slope.md",

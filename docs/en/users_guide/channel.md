@@ -398,10 +398,15 @@ inside channel cells (mean of oblique rivers; section 7 of coarse_channel).
   cells (its waists). Where the stage must be accurate, refine the grid or check against observed stages.
 - **A river whose depth changes across the flow, represented by a few cells, has too high a stage**: the advection
   term adds resistance ([Advection schemes](advection.md#445-limits-of-the-default-rules) §4.4.5). In a trial with a river
-  92 m wide and about 9 m deep on a 20 m grid (a constant 200 m³/s), the stage was 0.2–0.7 m higher than a one-dimensional
-  backwater computation. In runs that give a bank crest (fn_bank), f_channel_advection = 0 avoids it (within 0.05 m in the
-  same trial; Test 7 of the example [ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md)). It also removes the
-  slope of the water surface across a bend and the losses at confluences and sudden expansions.
+  92 m wide and about 9 m deep on a 20 m grid (a constant 200 m³/s and 600 m³/s), the stage was 0.6–0.9 m higher than a
+  one-dimensional backwater computation. In runs that give a bank crest (fn_bank), f_channel_advection = 0 reduces it (to
+  0.1–0.2 m at 200 m³/s in the same trial; Test 7 of the example
+  [ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md)). It also removes the slope of the water surface across a
+  bend and the losses at confluences and sudden expansions.
+- **Averaging the bed of a river over coarse cells raises the stage at low discharges**: the deep part becomes shallower
+  and the conveyance falls. For the cross-sections of the same river, averaging the bed over every 20 m raised the stage of
+  the one-dimensional backwater computation (conveyance as a sum over the depths) as well, by 0.2 m at 200 m³/s and 0.1 m
+  at 600 m³/s. Where low stages matter, refine the grid.
 - **The amount of backwater flooding changes greatly with small differences of the stage at the confluence**: when the
   overflow is shallow, a stage difference of only 0.1 m at the confluence changes the overflow by 30–40 %. Even with the
   recommended method, the water on the landside was 0.70–0.78 times that of the fine grid (50–60 % of the gap is excess

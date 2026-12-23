@@ -156,7 +156,19 @@ make tables       # tables
 make sens         # cases of the sensitivity (optional)
 ```
 
-(The computation is still running; the results follow with the next update.)<!-- @TIMES@ -->
+The run times are as follows. Those of this example were measured on a virtual machine with 4 cores (Xeon, 2.1 GHz) that ran two
+computations with 2 threads each side by side; those of the participating models are the shortest and the longest among the
+models of the range (tables of the report; the computers differ, and many of the models ran on a GPU).
+
+| Test | 1 | 2 | 3 | 4 | 5 | 6A | 6B | 7 | 8A | 8B |
+|---|---|---|---|---|---|---|---|---|---|---|
+| This example | 39 s | 6 min | 2 s | 54 min | 8 min | 9 min | 38 min | 3.8 h | (running) | (running) |
+| Participating models | 1–205 s | 6 s–19 min | 1–20 s | 18 s–61 min | 9 s–69 min | 3 s–12 min | 5 s–23 min | 3 min–3.2 h | 1–25 min | 0.6–19 min |
+
+ENCflow takes longer than most of the participating models. It is explicit and keeps the time step constant during the whole
+run, so that the time step is shorter than theirs (0.8 s in Test 7 against 1 to 15 s; 0.25 s in Test 8A against 0.3 to 2 s in
+most of them). In total, `make run` takes about 2 hours, `make run7` about 4 hours, `make run8` is still running and `make sens`
+about 2.7 hours. The number of threads is set with `OMP_NUM_THREADS`.
 
 ## Results
 
@@ -177,6 +189,7 @@ the highest of the series (median in brackets).
 | 5 | 4 | 100 % | 0 | 4 | 42 to 98 % (93 %) | +0.08 m/s |
 | 6A | 4 | 17 to 100 % (97 %) | −13 mm | 2 | 91 to 98 % | −0.03 m/s |
 | 6B | 4 | 60 to 100 % (98 %) | −72 mm | 2 | 98 to 99 % | −0.01 m/s |
+| 7 | 13 | 0 to 100 % (78 %) | −0.36 m | 5 | 25 to 87 % (57 %) | −0.61 m/s |
 
 ### Tests 1 to 3: depressions and an obstruction
 
@@ -233,7 +246,40 @@ the highest of the series (median in brackets).
 
 ![Levels and speeds at four cross-sections of the river and in the floodplains of Test 7](figs/test7.svg)
 
-(The computation is still running; the results follow with the next update.)<!-- @T7@ -->
+The flood passes the embankments and banks, spreads over three floodplains and drains when the river falls. The run covers the
+72 hours asked for by the report, and the comparison covers the time shown in the figures of the report (72 hours at points 6
+and 8, the first 40 hours elsewhere). The peak level is inside the range at 12 of the 13 places compared, all except point 9.
+The error in the total amount of water is less than 10⁻⁸ of the inflow (87.67 million m³).
+
+- **Levels of the river** (sections M015, M025, M035, M045): during the flood they are inside the range or up to 6 cm above it
+  (only at M045, the section furthest downstream, up to 10 cm after 12 to 14 hours). They leave the range when the discharge has
+  fallen back almost to the initial 200 m³/s (from 31 to 34 hours on), by up to 11 to 14 cm above the upper edge at all four
+  sections. At low levels the coarse representation of the bed by cells of 20 m is thought to matter ("Sensitivity"). The shares
+  of the time inside the range are 78, 78, 78 and 72 %, from the upstream section to the downstream one.
+- **Speeds of the river**: at section M025 the flow is up to 0.17 m/s faster than the upper edge during the flood (from 7 to
+  23 hours; 57 % of the time inside). Because the level there is inside the range, more water flows through this section than in
+  the participating models (929 m³/s after 9 hours; the ranges of their levels and speeds give an estimate of 756 to 890 m³/s),
+  which means that less water leaves the river for the floodplains further upstream. At section M035 the speed is inside for 87 %
+  of the time. The largest deviation in the table (−0.61 m/s) is that at the start: the run starts from still water, as the report
+  asks, while the curves of the participating models start from flowing water.
+- **Levels on the floodplains**: at the eight points other than point 9 the level is inside the range from the arrival of the
+  water until it starts to fall (only at point 14 it is 8 cm too high for a moment right after the arrival). The deviations come
+  after 26 hours, while the water drains: points 2 and 6 are up to 3 cm and 11 cm above the range, points 12, 14 and 17 up to 4 cm
+  above it, and point 11 up to 13 cm below it. At point 11 the water runs out to the river through the culvert when the river
+  falls, and the point becomes almost dry, while in the participating models water stays at 11.3 to 12.0 m (0.1 to 0.8 m deep).
+  The shares are 100 % at points 1 and 8, 93 and 92 % at points 2 and 6, and 55 to 60 % at points 11, 12, 14 and 17. The levels
+  left after 72 hours, 12.18 m at point 1, 12.52 m at points 7 and 8 and 11.57 m at points 12 to 17, are close to those the report
+  expects from the lowest places of the banks and embankments (12.13, 12.5 and 11.5 m).
+- **Point 9 lies below the range all the time after the water arrives** (by up to 0.36 m). Water enters there only while the river
+  around section M035 stands above the low place of the embankment (12.49 m). The peak in ENCflow is 12.57 m, so that the water
+  passes the crest with a depth of only 8 cm (8 to 13 cm in the participating models, according to the report). Little water
+  passes, and the level at point 9 stops at 11.19 m. In four of the six participating models the area fills to the level of the
+  river, in the other two (SOBEK and XPSTORM) it does not. A difference of a few centimetres in the overtopping depth changes the
+  depth of the flood here by more than 1 m.
+- **Speeds on the floodplains** are inside the range for 25, 69 and 44 % of the time at points 2, 6 and 17. They are up to 0.07 to
+  0.08 m/s below the lower edge at points 2 and 6, and up to 0.14 m/s above the upper edge at point 17 when the water arrives
+  (differences of a few mm/s after the water has drained also count as deviations). The report, too, considers predictions of
+  speed unlikely to be accurate in river and floodplain models of this kind.
 
 ### Test 8: urban area
 
@@ -288,24 +334,32 @@ differences in level are taken between the time series at the output points and 
 ### The advection term in the river of Test 7
 
 By default the advection term is also computed between the cells of a channel. In the river of Test 7 it acts as an additional
-resistance and raises the water level too much, so that this example uses `f_channel_advection = 0`. The levels (m) in a trial with
-only the cells of the river and a constant discharge for three hours are as follows ("one-dimensional" is a computation of
-gradually varied flow from the cross-sections, `refs.py`).
+resistance and raises the water level too much, so that this example uses `f_channel_advection = 0`. The levels (m) in a trial
+with only the cells of the river and a constant discharge, run until the level no longer changes (24 hours), are as follows.
+"One-dimensional" is a computation of gradually varied flow from the cross-sections (`refs.py`). ENCflow computes the friction
+from the depth of each cell, which corresponds to the conveyance as a sum over the depths.
 
 | Discharge | Computation | M015 | M025 | M035 | M045 |
 |---|---|---|---|---|---|
-| 200 m³/s | One-dimensional | 10.04 | 9.42 | 8.71 | 7.76 |
-| | Default of ENCflow (still rising) | 10.71 | 9.90 | 8.98 | 7.96 |
-| | `f_channel_advection = 0` | 10.09 | 9.43 | 8.73 | 7.78 |
-| 600 m³/s | One-dimensional | 13.90 | 13.20 | 12.32 | 11.59 |
+| 200 m³/s | One-dimensional (conveyance from the hydraulic radius of the section) | 10.04 | 9.42 | 8.71 | 7.76 |
+| | One-dimensional (conveyance as a sum over the depths) | 9.79 | 9.21 | 8.54 | 7.61 |
+| | The same, with the bed averaged over every 20 m | 10.03 | 9.43 | 8.74 | 7.81 |
+| | Default of ENCflow | 10.91 | 10.18 | 9.35 | 8.39 |
+| | `f_channel_advection = 0` | 10.14 | 9.52 | 8.84 | 7.95 |
+| 600 m³/s | One-dimensional (conveyance from the hydraulic radius of the section) | 13.90 | 13.20 | 12.32 | 11.59 |
 | | One-dimensional (conveyance as a sum over the depths) | 13.19 | 12.58 | 11.98 | 11.34 |
-| | Default of ENCflow (still rising) | 14.26 | 13.48 | 12.53 | 11.55 |
-| | `f_channel_advection = 0` | 13.50 | 12.83 | 12.14 | 11.49 |
+| | The same, with the bed averaged over every 20 m | 13.31 | 12.69 | 12.07 | 11.41 |
+| | Default of ENCflow | 14.52 | 13.89 | 13.19 | 12.33 |
+| | `f_channel_advection = 0` | 13.55 | 12.89 | 12.22 | 11.59 |
 
-- **The cause is that the depth changes across the river.** The slow water in the shallow cells near the banks slows down the flow
-  in the middle more than it should. With the bed made uniform across the river, the difference with and without the advection term
-  was within 0.05 m. The effect is large when the river is only a few cells wide
+- **With the default, the level is 0.6 to 0.9 m higher than in the one-dimensional computation.** The cause is that the depth
+  changes across the river. The slow water in the shallow cells near the banks slows down the flow in the middle more than it
+  should. In a trial with a bed that is flat across the river, the difference made by the advection term falls from 0.4–0.8 m to
+  about 0.1 m. The effect is large when the river is only a few cells wide
   ([advection schemes](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules) §4.4.5).
+- **Without the advection term, the level at a low discharge is still 0.1 to 0.2 m higher than in the one-dimensional computation
+  with the hydraulic radius.** One reason is that averaging the bed over cells of 20 m makes the deep part shallower: in the
+  one-dimensional computation, too, averaging the bed over every 20 m alone raises the level at 200 m³/s by 0.2 m.
 - **At 600 m³/s the one-dimensional computations differ from each other by 0.3 to 0.7 m**, depending on whether the conveyance is
   taken from the hydraulic radius of the cross-section or as a sum over the depths. The computation without the advection term lies
   between the two.
