@@ -80,7 +80,7 @@ end function
 
 
 !----------------------------------------------------------------------
-! van Rijn の巻き上げ関数(強い流れの減衰つき。f_esform = 3。§206)。ceq = E/(ρ_s w_f)
+! van Rijn の巻き上げ関数(強い流れの減衰つき。f_esform = 3。§214)。ceq = E/(ρ_s w_f)
 !   E/ρ_s = α √(s g d) D*^0.3 f_D [(θ − θ_c)/θ_c]^1.5(θ > θ_c。以下では 0)
 !   D* = d (s g/ν²)^(1/3)、f_D = min(1, 1/θ)
 !   van Rijn・Bisschop・van Rhee (2019, J. Hydraul. Eng. 145(1)) の式 (5)。f_D = 1 とすると van Rijn (1984) の式。

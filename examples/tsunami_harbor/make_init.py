@@ -269,7 +269,7 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
             gm["susp_esa"] = (f"{esa:g}", "係数。計測の侵食量に合わせた値" + ("" if esa == ESA else
                               f"の {esa / ESA:g} 倍(校正の感度)"))
             gm["susp_tausc"] = ("0.12", "浮遊の限界無次元掃流力(掃流砂と同じ)")
-        if pick == "vr":            # van Rijn の巻き上げ関数(developer.md §206)。限界無次元掃流力は mov_lin と同じ
+        if pick == "vr":            # van Rijn の巻き上げ関数(developer.md §214)。限界無次元掃流力は mov_lin と同じ
             gm["f_esform"] = ("3", "平衡濃度(巻き上げ量)の式: van Rijn の巻き上げ関数。係数は既定の 3.3e-4 で、校正しない")
             gm["susp_tausc"] = ("0.12", "浮遊の限界無次元掃流力(掃流砂と同じ)")
         if pick is None:            # mov_bl: 浮遊砂なし

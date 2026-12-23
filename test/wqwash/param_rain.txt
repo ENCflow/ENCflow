@@ -1,0 +1,69 @@
+!======================================================================
+! wqwash / rain: 雨による洗い出し(雨滴の項 wq_wash_kr。2 成分)
+!   幅 90 m・長さ 120 m・勾配 0.005 の舗装の面(18 × 24 セル、dx = 5 m)に、30 分間の雨
+!   (およそ 10 分ごとに 60・20・100 mm/h。合わせて 29 mm)を降らせる。
+!   面の初めの蓄積量は、西から 0・100・300 kg/ha の 3 区域。蓄積の 12 % は速く(kr = 500 /m)、
+!   残りの 88 % は遅く(60 /m)洗い出される。水と洗い出された物質は、南の辺から出ていく。
+!   蓄積量は、雨の強さや水の流れによらず、積算の雨量 R だけで B = B0 (0.12 e^(-500 R) + 0.88 e^(-60 R))
+!   と決まる(Check_wqwash.py が判定する)。
+!======================================================================
+&list_sysparam
+  dt = 1.0
+  tt = 1800
+  dd = 1.0e-4               ! 上流端の薄い流れも濡れたセルとして扱う(既定は 1 mm)
+  dt_disp = 600
+  dt_file = 300
+  dt_recrd = 30
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_precip = '-'
+  fn_record = '-'
+  fn_wq = '-'
+  dir_data = 'data_wqwash'
+  dir_result = 'result_rain'
+  f_output_mode = 2
+  f_disp_debug = 1
+/
+
+&list_geoinfo
+  nx = 18
+  ny = 24
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z_rain.txt'       ! 南へ 0.005 の勾配(make_wqwash.py)
+  rn0 = 0.015
+/
+
+! 初めから全面が濡れているように、2 mm の水を置く(洗い出しは、水深が dd を超えるセルで働く)
+&list_initial
+  f_htype = 0
+  h0 = 0.002
+/
+
+&list_bound_edge
+  f_bc_s = 1                ! 南の辺から自由に流出
+/
+
+&list_precip
+  prtype = 1
+  dt_prupdate = 1
+  prval(:,1) =    0,  60.0  ! (min, mm/h)
+  prval(:,2) =   10,  60.0
+  prval(:,3) =   11,  20.0
+  prval(:,4) =   20,  20.0
+  prval(:,5) =   21, 100.0
+  prval(:,6) = 9999, 100.0
+/
+
+&list_record
+  flxytype = 0
+  flxy(:,1) = 1, 23, 18, 23 ! 南の辺の 2 行手前を横切る測線(流量と物質の量)
+/
+
+&list_wq
+  wq_pool_frac = 0.12, 0.88 ! 表面の蓄積プールの 2 成分の割合(速い・遅い)
+  wq_wash_kr = 500.0, 60.0  ! 雨滴の洗い出し係数 (1/m)。成分ごと
+  fn_wq_bd0 = 'b0_rain.txt' ! 初めの蓄積量 (kg/ha)
+/

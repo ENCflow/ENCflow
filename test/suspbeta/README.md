@@ -247,7 +247,7 @@ python3 Fig.py      # 図 1・図 2 を figs/ に描く(英語版は python3 Fig
   §4([速い流れの巻き上げの式](../../docs/users_guide/sediment.md#速い流れの巻き上げの式f_esform--3)・
   [沈降の係数と濃度の鉛直分布](../../docs/users_guide/sediment.md#沈降の係数と濃度の鉛直分布f_suspbeta))
 - [土砂・地形変化](../../docs/users_guide/geomorph.md) — `f_esform`・`susp_esa`・`f_suspbeta`・`susp_ck`・`sed_rn` のパラメータ
-- developer.md §212(沈降の係数と砂粒の粗度、この検定)・§206(巻き上げ関数)
+- developer.md §212(沈降の係数と砂粒の粗度、この検定)・§214(巻き上げ関数)
 - [test/suspend](../suspend/README.md)(一定の係数の浮遊砂の平衡と適応)・[test/secsusp](../secsusp/README.md)(同じ濃度分布を使う
   二次流の輸送)・[test/taupart](../taupart/README.md)(ほかの抵抗分割)
 

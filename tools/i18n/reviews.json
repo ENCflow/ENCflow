@@ -131,9 +131,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "a193ccaa5da856e4f53b0c4608030dd3df6c39be81b7bd9e2f333254994c3d6e",
-      "target_sha256": "98a8077a3265e8470edb23fe4d9131ac4d3071c8ef7e9713b62be48006245693",
-      "reviewer": "Claude (Claude Code session; merge of the virtual-wall fix (f_wall_length) with the tsunami sediment branch: read the lines changed on both sides in both languages after the merge, and compared the headings, table rows, bullets, numbers and code spans)",
+      "source_sha256": "1c6a409121c4830f17fe08fef9adb8859304cbf7cb0c579fc24fcef46ef53802",
+      "target_sha256": "6219d1cf31dc99b6d8bf43cb9187ce61f88592d7219b61a9b139f191f58f5129",
+      "reviewer": "Claude (Claude Code session; merge of main (wq_pool_frac, developer.md §206) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the number of parameters, changed on both sides, was set to the sum in both languages), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -482,11 +482,11 @@
     {
       "source": "docs/users_guide/parallel.md",
       "target": "docs/en/users_guide/parallel.md",
-      "source_sha256": "1c17ab77245decf30f7239d7eb1c19a230bb7c74ccc728f2c149ceb4f9b9334b",
-      "target_sha256": "5eebad8432fd4a1eab692cb48e30f67dc9e260381c5b0ffa1f5488495adc9061",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "072124083d0f1c1133dfafbe779f880dc95ff472b10febbae85107f5c52a1f21",
+      "target_sha256": "9b3c63046fecba4859ec5423e2efc4b1e05fbea3671aa76a825b04fd7bc1e4de",
+      "reviewer": "Claude (Claude Code session; one example of single precision (buildup of the surface pool) added in both files; compared the text and the numbers; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/parallel_run.md",
@@ -500,9 +500,9 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "5750c430b64bff521b14f87175e84bdf2a8e96f058e3d9a68598ab75d56a2679",
-      "target_sha256": "574d0c7673bef09d38b8c3879d1009547e227eb4811f3599df472c12308e82e3",
-      "reviewer": "Claude (Claude Code session; merge of the virtual-wall fix (f_wall_length) with the tsunami sediment branch: read the lines changed on both sides in both languages after the merge, and compared the headings, table rows, bullets, numbers and code spans)",
+      "source_sha256": "3b444e75deb2a71704416eae28499a4bca1f95ba2e7e1679f62ab98a417b90b1",
+      "target_sha256": "f7f790d4591b8ef790a33154d9f137745b08d323826415b45053bff2d40a880c",
+      "reviewer": "Claude (Claude Code session; merge of main (wq_pool_frac, developer.md §206) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the number of parameters, changed on both sides, was set to the sum in both languages), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "7bb41e03c38c63bb9ec07c2c3d880d82e216cdc7f8bcddca14a8865dea1d9166",
-      "target_sha256": "1d9a5c8e78d6e5910fe9f27de2a66e91d7fa608ccd4343570f2794215c9e90e5",
-      "reviewer": "Claude (Claude Code session; merge of main (restart fix, developer.md §7.11) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the lines changed on both sides were combined by hand in both languages), and the merged passages were read)",
+      "source_sha256": "e208779175d3fa64642054a319386d0aa49e3c3c132c5abe852696b4e54c484c",
+      "target_sha256": "5965a3c73549b769cb334f78113c16b58e746c88c5de737ee4c4cdcca09dc1ba",
+      "reviewer": "Claude (Claude Code session; merge of main (wq_pool_frac, developer.md §206) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the number of parameters, changed on both sides, was set to the sum in both languages), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -707,18 +707,18 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "c1bb63c59cf1bb96ca9fb16b5156ae14e26c5f8f45b62da88ca4ac8ea46f3c83",
-      "target_sha256": "099004b6868b62f7b5a79768f43a011b4f4f3d334116fb39e912f18beaf3f90d",
-      "reviewer": "Claude (Claude Code session; horizontal mixing: limit for short releases, example canal_tracer; list of examples; what has been compared with measurements; compared the added text; no other text changed)",
+      "source_sha256": "185df964348b770f70664ac66adf107d1842f328ad1a90a3daab0be961cce3a0",
+      "target_sha256": "c15d04c1ae1b7765f40cd22c961e28b9783b83de571abf8bed74a3b484d37484",
+      "reviewer": "Claude (Claude Code session; wq_pool_frac added in both files: row and section on splitting the surface pool, the depth limit of the washoff, field B, ledger columns, restart, balance, tests, limits; compared the added text, the settings and all numbers; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "9c11e485057f67a6774802778acc10a4be7c6d99da2eac03ea03f972956ecec6",
-      "target_sha256": "13fc1795b179baabd28133eb407ae6d01d89cc9f2cf049fd14586c67aab23d6e",
-      "reviewer": "Claude (Claude Code session; merge of main (canal_tracer) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
+      "source_sha256": "e56038f2e2378750248870771417bd2a8254268b7301645ef28ce64b9e6bbeef",
+      "target_sha256": "82edd31ed3e9458cfdb26ffa734defa51be49bd89635fc062c6954b81856f1d7",
+      "reviewer": "Claude (Claude Code session; merge of main (wq_pool_frac, developer.md §206) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the number of parameters, changed on both sides, was set to the sum in both languages), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -1004,18 +1004,18 @@
     {
       "source": "examples/List_samples/list_wq.txt",
       "target": "examples/List_samples/en/list_wq.txt",
-      "source_sha256": "6b06c1ad8338b5530e9386c17419daf67acff4d164e9aa379ef18394d3faf8b7",
-      "target_sha256": "afbbe1da612a7a4bf6661202f846d3fec1be60fa58ddf1bf9040789097d906f5",
-      "reviewer": "Claude (Claude Code session; added comment lines compared with the Japanese source; values, identifiers and commented-out state unchanged)",
+      "source_sha256": "7890813fbba5a025225d4155bce2ccc9e29f14d6ddf53c08edcbe57752b69a70",
+      "target_sha256": "79cbcc9f0809530cc04008533f377910e863667bbc0fe5b6c4ac3f90d303f4d6",
+      "reviewer": "Claude (Claude Code session; commented-out example of wq_pool_frac added in both files; compared the value and the comment; no other text changed)",
       "method": "assistant",
-      "reviewed_on": "2026-11-28"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "a36746cb685c6937ef2bd8f7d48396cec60fe32c4d0774bc321c9d0cda363492",
-      "target_sha256": "07c67762c7b17472c07e385aa99f42151d10c891915b26e391aebc6690cb089c",
-      "reviewer": "Claude (Claude Code session; merge of main (dambreak_bend) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
+      "source_sha256": "73579c345bb5395cb96b6f5074db6cd7a064f845f4df7644d5318955b0b5bec9",
+      "target_sha256": "36431734898fa3e6f322d873fde30291060838f18755b6dc3bf9aff9855e8f21",
+      "reviewer": "Claude (Claude Code session; merge of main (wq_pool_frac, developer.md §206) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the number of parameters, changed on both sides, was set to the sum in both languages), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -4739,9 +4739,9 @@
     {
       "source": "examples/street_washoff/README.md",
       "target": "examples/street_washoff/en/README.md",
-      "source_sha256": "3e53598c87ec09818b5700c204fe9b120506f36e0bfc419a51e33efec57428ca",
-      "target_sha256": "db3c27c7d9d79433c285dfc58d9a9f32680e81c90a87ba2bbd50c521d2604f67",
-      "reviewer": "Claude (Claude Code session; new example, whole document: compared section by section; every number in the text and Tables 1-8 compared by script, and the tables checked against the plot_results.py output)",
+      "source_sha256": "fbf5fc79dbb21651817a4ef79ceda76d830c67a7973b72d5cffabaa3b1ef499e",
+      "target_sha256": "c51782b1a2572771f52a2ad9fb8fd591f7d9b25b418574b60a8f646ef481e665",
+      "reviewer": "Claude (Claude Code session; two components in one run added in both files: summary, settings table and bullets, run commands, comparison after Table 5, guide, limits, links; compared the added text and all numbers; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5927,9 +5927,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "dd38634d9c6abfefffed353c8951dfb5d6187900a6e4eed6c4f603d08e732add",
-      "target_sha256": "3221851f1b923c399a749d248d1b4cb9dcf07a9e248f1c9912721990f71bdf43",
-      "reviewer": "Claude (Claude Code session; merge of main (restart fix, developer.md §7.11) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the lines changed on both sides were combined by hand in both languages), and the merged passages were read)",
+      "source_sha256": "8a8503dc41fba271605c03e409f9b499cb89dccf7059cee73604a02ec2fdc764",
+      "target_sha256": "4cbcf91cfb6ac367d7ba027d1af37becc4c8660ffc36e9bc713cb0dd7c3b02a8",
+      "reviewer": "Claude (Claude Code session; merge of main (wq_pool_frac, developer.md §206) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the number of parameters, changed on both sides, was set to the sum in both languages), and the merged passages were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -7349,9 +7349,9 @@
     {
       "source": "test/fixation/README.md",
       "target": "test/fixation/en/README.md",
-      "source_sha256": "dfad1f6693b184b1e4538f37386c5768a1d5e279c4f70fc5304c53b9b533eadf",
-      "target_sha256": "ca6410d8b6d525a72252cb254e76da394d302df5e01b94f8cbd1fae2c7962535",
-      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
+      "source_sha256": "44d007782d7743e657c591ceb949b3d66ff417db576aa7afa836790e7a429c6c",
+      "target_sha256": "594cb70daeb9c8f60cdfaa9c759b2b34623da31a21671f156b0aa395f3ad0cc7",
+      "reviewer": "Claude (Claude Code session; only the number of a cited section of the development record changed, §206 → §214, in both languages; checked with git diff)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -9635,9 +9635,9 @@
     {
       "source": "test/suspbeta/README.md",
       "target": "test/suspbeta/en/README.md",
-      "source_sha256": "6683278cc8bd57b7dec2a6bda2f787f856288a2cd7f178575defb40ce99f38fb",
-      "target_sha256": "290632603962eee87f14b23ad4c9c0a6fe1f240b168fd78f1e532bdf4daf4adc",
-      "reviewer": "Claude (Claude Code session; only the section number of a reference to the developer notes changed, in the same way in Japanese and English; compared side by side)",
+      "source_sha256": "01a7da07f519d24eee9016734539ef3933f3e676c91a788a3737c902db4bcda7",
+      "target_sha256": "db17bfd9f34f079720de38cc44b5837d24efce39e4990f4b5d9cf69c9b32997c",
+      "reviewer": "Claude (Claude Code session; only the number of a cited section of the development record changed, §206 → §214, in both languages; checked with git diff)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -10909,6 +10909,42 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/wqwash/README.md",
+      "target": "test/wqwash/en/README.md",
+      "source_sha256": "56ead6419b4b641085f6f8c9fac82905e27fdb8a162d67720fc7bd5aa0e22abe",
+      "target_sha256": "6c3d5524ac122ebc2d3760520eb5527d9629d2d0bf90032c6aaf6a8235a0e92e",
+      "reviewer": "Claude (Claude Code session; new test case; both files compared section by section, all numbers, the tables, the formulas, links and the list of contents)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
+    },
+    {
+      "source": "test/wqwash/figs/result.svg",
+      "target": "test/wqwash/en/figs/result.svg",
+      "source_sha256": "c8e72fda5ba1c1e101c44e6112f625b3fae53d8b7bd1f66eebd70e90f0685175",
+      "target_sha256": "965dcbea2c32a6b13f991e193859d44ac86cc17ef0d70e6bf22bdd22c516ee1e",
+      "reviewer": "Claude (Claude Code session; new figure; the labels of both languages compared in the rendered images)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
+    },
+    {
+      "source": "test/wqwash/figs/result_outlet.svg",
+      "target": "test/wqwash/en/figs/result_outlet.svg",
+      "source_sha256": "7820b70169c08370f305fa1250f57eb2ec6a3004fedbbc7628e956278f45ecb5",
+      "target_sha256": "3c2354d133fd524dd4f2ce2ecb73dadc9d83469cd4fc8b77161e8dea1a1135d2",
+      "reviewer": "Claude (Claude Code session; new figure; the labels of both languages compared in the rendered images)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
+    },
+    {
+      "source": "test/wqwash/figs/setup.svg",
+      "target": "test/wqwash/en/figs/setup.svg",
+      "source_sha256": "35f84e9ecdfe4977f992e211b9e0bdbfb99f8748aaa5124e840301afa9e38700",
+      "target_sha256": "b999fcf3df45f89d9f5ba29697ad937bb5da3ad58a64c473b054a8804f79d906",
+      "reviewer": "Claude (Claude Code session; new figure; the labels of both languages compared in the rendered images)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "tutorials/README.md",

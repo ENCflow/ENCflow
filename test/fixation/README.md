@@ -103,7 +103,7 @@ $`a \approx 0.84`$ なら限界は 4.2 になって砂州は削られず、c_τ 
 元の $`n`$ で評価する)。浮遊砂では浸食項(平衡濃度)だけを同じ c_τ で減らし、沈降は変えません。超過掃流力の
 線形式(`f_esform = 1`)と van Rijn の巻き上げ関数(`f_esform = 3`)[^vanrijn19]は限界値を $`\tau_{*c,s}(1 + c_\tau a)`$ に
 上げ、限界値を持たない板倉・岸式(`f_esform = 2`)[^itakura80]は平衡濃度を $`1 + c_\tau a`$ で割ります(developer.md §84.8・
-§206)。
+§214)。
 
 ```math
 n \;\to\; n\left(1 + c_n\,a\right),
@@ -307,7 +307,7 @@ reference との比較はしません。合否は `Check_fixation.py` と、`Run
 - [土砂・地形変化](../../docs/users_guide/geomorph.md) — `f_fixation`・`fix_tfix`・`fix_ctau`・`fix_dzreset`・`fix_cn`・
   `fix_tdec` のパラメータ
 - developer.md §84.6(定着)・§84.8(浮遊砂の捕捉と動的粗度)・§84.13(冠水中の減衰と河岸の係数)・§84.12(係数の
-  文献照合)・§84.7(壁際の行の通水能)・§206(van Rijn の巻き上げ関数)
+  文献照合)・§84.7(壁際の行の通水能)・§214(van Rijn の巻き上げ関数)
 - docs/meander_plan.md §3.4(定着の検討)
 - [test/berode](../berode/README.md)・[test/bendsed](../bendsed/README.md)・[test/repose](../repose/README.md)
 

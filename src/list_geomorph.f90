@@ -162,7 +162,7 @@ module list_geomorph
 
     integer :: f_suspend = 0         ! 浮遊砂(移流+浸食・沈降)(0:無効, 1:有効)
     integer :: f_esform = 1          ! 平衡濃度(巻き上げ量)の式(1:超過掃流力線形(簡易), 2:板倉・岸,
-                                     ! 3:van Rijn の巻き上げ関数(強い流れの減衰つき。§206))
+                                     ! 3:van Rijn の巻き上げ関数(強い流れの減衰つき。§214))
     real :: susp_d50 = 0.0           ! 浮遊砂の代表粒径 (m)。0 = 既定 0.0002(§62)
     real :: susp_wf = 0.0            ! 沈降速度 (m/s)。0 なら Rubey 式で d50 から導出
     real :: susp_tausc = 0.05        ! 浮遊の限界無次元掃流力 τ*c

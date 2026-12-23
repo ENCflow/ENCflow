@@ -388,7 +388,7 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | [street_washoff](../../../examples/street_washoff/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md) |
+| [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | [street_washoff](../../../examples/street_washoff/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[test/wqwash](../../../test/wqwash/en/README.md) |
 | [Arrival time and concentration of a substance spilled into a river](#uc-spill) | [Water quality](wq.md) + [Boundary conditions](boundary.md) | [canal_tracer](../../../examples/canal_tracer/en/README.md)<br>[test/tracer](../../../test/tracer/en/README.md) |
 | [Substances running off paddy fields](#uc-paddy) | [Paddy-field storage](paddy.md) + [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
 | [Runoff of E. coli, nutrients, pesticides](#uc-decay) | [Water quality](wq.md) | [test/sewer_wq](../../../test/sewer_wq/en/README.md) |
@@ -407,8 +407,8 @@ in Part I of the user's guide.
 <a id="uc-first-flush"></a>**Pollutant runoff, first flush**
 - Buildup-washoff and advection. The washoff coefficient changes by more than 3 times with the grain size of the road
   sediment.
-- To reproduce the high concentration at the start as well, split the load into a part washed off quickly and a part washed
-  off slowly, and add the 2 runs (the street_washoff example).
+- To reproduce the high concentration at the start as well, split the load with `wq_pool_frac` into a component washed off
+  quickly and one washed off slowly (the street_washoff example).
 - The washoff formulas cannot represent that fine sand hardly moves in weak rain, nor the sudden drop of the turbidity after
   the rain stops.
 

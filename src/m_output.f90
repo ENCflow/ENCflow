@@ -217,8 +217,12 @@ subroutine output_state(o, p, g, s, k)
   if (allocated(s%ri)) call output_matrix(o, p, g, "Ri", s%ri, k)
   ! 土層厚 (m。sd を実際に使うモデルの有効時のみ = require_sd 済み。§32)
   if (allocated(g%sd) .and. allocated(s%sd)) call output_matrix(o, p, g, "Sd", s%sd, k)
-  ! 表面蓄積プール (kg/ha = g/m2 × 10。プール有効時のみ。§30)
-  if (s%wq_active .and. allocated(s%bp)) call output_matrix(o, p, g, "B", 10.0*s%bp, k)
+  ! 表面蓄積プール (kg/ha = g/m2 × 10。プール有効時のみ。§30)。成分に分けたとき(§206)は合計
+  if (s%wq_active .and. allocated(s%bpx)) then
+    call output_matrix(o, p, g, "B", 10.0*(s%bp + sum(s%bpx, dim=3)), k)
+  else if (s%wq_active .and. allocated(s%bp)) then
+    call output_matrix(o, p, g, "B", 10.0*s%bp, k)
+  end if
   ! 沿岸の波浪場(fn_wavefield 有効時のみ。§90): 波高 Wh(不規則波は H_m0、規則波は H)・
   ! 平均波向 Wa(deg。進む向き、x 軸から反時計回り。無波セルは −9999)。f_wf_outdiag = 1
   ! のとき底面軌道流速 Wu(u_rms。m/s)・砕波散逸 Wb(W/m2)も。段 W2(wf_flow >= 1)は

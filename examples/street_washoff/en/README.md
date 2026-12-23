@@ -30,10 +30,10 @@ drainage model SWMM.
   2.4 times the measured one.
 - **One coefficient does not give the high turbidity at the start of the rain.** For the fine sediment (D1) at 50
   and 80 mm/h, the concentration in the first 100 s is less than half the measured one, and in the later part it is
-  instead 1.3 to 2.7 times. Splitting the sediment into a part washed off quickly and a part washed off slowly,
-  computing them in 2 runs and adding the results narrows this difference. For the mixed sediment at 50 and 80 mm/h,
-  the concentration at the start is then 0.90 to 1.04 times the measured one. At 30 mm/h, both computations tend to
-  give too high a concentration at the start.
+  instead 1.3 to 2.7 times. Splitting the sediment into two components, one washed off quickly and one slowly
+  (`wq_pool_frac`), narrows this difference. For the mixed sediment at 50 and 80 mm/h, the concentration at the start is
+  then 0.90 to 1.04 times the measured one. At 30 mm/h, both computations tend to give too high a concentration at the
+  start.
 - **The shear washoff gives the right places where sediment remains, but not the difference with the rain intensity.**
   The distribution with sediment remaining away from the curb agrees better than with the raindrop washoff. On the
   other hand, the measured washoff grows from 41 g to 70 g with the rain intensity, while the computed one only grows
@@ -145,7 +145,8 @@ raindrop washoff has the same form as the exponential washoff of SWMM (with an e
 |---|---|---|---|
 | flow only | a tracer of 1000 mg/L in the rain | — | `tr` |
 | one coefficient | raindrop | D1 200, D2 135, D3 120, D4 60, D5 88 /m | `d1` to `d5` |
-| two components | raindrop, computed twice and added | fast component 500 /m, slow component 60 /m | `fast` and `d4` |
+| two components (runs of each component added) | raindrop | fast component 500 /m, slow component 60 /m | `fast` and `d4` |
+| two components (one run; D5 only) | raindrop, the pool split into two components | the same; fractions 0.12 and 0.88 | `d5two` |
 | shear | shear (D1 only) | $`k_f`$ = 0.003 /s, $`\tau_c`$ = 0.1 N/m² | `shear` |
 
 - **How the coefficients are set**: to match the mass left in the 50 mm/h tests. The 30 and 80 mm/h tests and the
@@ -159,7 +160,12 @@ raindrop washoff has the same form as the exponential washoff of SWMM (with an e
   - The fraction $`a`$ is set for each sediment from the mass left at 50 mm/h. The values are 0.51 for D1, 0.31 for
     D2, 0.26 for D3, 0 for D4 and 0.12 for D5.
 - **Superposition**: the washoff formula is proportional to B, so results computed with the pool split into parts can be
-  added. Every run places 99.44 g, and `plot_results.py` multiplies by the fractions after the computation.
+  added. Every run places 99.44 g, and `plot_results.py` multiplies by the fractions after the computation. "Two
+  components" in the figures and tables is this value. As the fractions can be changed without running again, this suits
+  the search for them.
+- **One run**: once the fractions are known, `wq_pool_frac` splits the pool into components and one run is enough.
+  `d5two` computes D5 with `wq_pool_frac = 0.12, 0.88` and `wq_wash_kr = 500, 60`. Its difference from the superposition
+  is given after Table 5.
 - **Tracer**: the discharge written for transects has steps of 0.1 L/s, too coarse for this experiment. The discharge is
   therefore read from the load of a run with a tracer of 1000 mg/L in the rain (1 g/s corresponds to 1 L/s).
 - **Mass entering the gully pots**: the total of the 2 gully pots is taken from `out_stage_g` of the ledger `wq.csv`,
@@ -175,12 +181,12 @@ the lower limit of the depth in the friction term `dv` are 1e-4 m, because with 
 ```bash
 cd examples/street_washoff
 make                                # links to the executables, and the input and settings (make_init.py)
-OMP_NUM_THREADS=1 make -j4 run      # the 24 cases of the 3 rains (10 cm grid)
+OMP_NUM_THREADS=1 make -j4 run      # the 27 cases of the 3 rains (10 cm grid)
 make figs                           # figures (Japanese and English) and the tables (English)
 OMP_NUM_THREADS=1 make -j4 sens     # the 15 sensitivity cases (optional; "Sensitivity")
 ```
 
-On a 4-core machine, `make run` takes about 5 minutes, `make sens` about 8 minutes and `make figs` about 20 seconds.
+On a 4-core machine, `make run` takes about 6 minutes, `make sens` about 8 minutes and `make figs` about 20 seconds.
 
 The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`. `plot_results.py` uses only
 the finished cases for the figures and tables. The measured values `data_naves2020/` are included in the example, so the
@@ -339,6 +345,14 @@ For D5, which is closer to real road sediment, the concentration at 50 and 80 mm
 one coefficient, and within 10 % with two components. At 30 mm/h, the difference in the mass left (4 g) is a large part of
 the washoff, and the concentration is also too high, 1.3 to 2.7 times.
 
+**Computing the two components in one run gives almost the same result.** With the same fractions (0.12 and 0.88), the one run
+(`d5two`) and the superposition of the two runs, one for each component, agree to rounding (10⁻⁷ of the maximum) in the
+distribution of the sediment left on the street and to within 0.1 % in the mass that entered the 2 gully pots. The
+concentration at the pots differs by at most 0.3 % of the maximum from 100 s until the rain stops. While the flow into the
+pots is very small, the difference grows to 1.0 to 2.5 % just after the runoff starts and to 0.8 to 1.6 % after the rain
+stops. The difference appears because the scheme that carries the concentration is not proportional to the
+concentration (see the limitations of [test/wqwash](../../../test/wqwash/en/README.md)).
+
 **The samples of the coarse sediments do not agree with the mass washed off.** Table 6 is the load into the gully pots
 obtained from the concentration of the samples and the discharge, divided by the washoff obtained from the mass left
 (which includes the part that left through the outflow channel). In the computations it is 0.87 to 0.91 in every
@@ -442,10 +456,11 @@ them as a starting point until they are set again from observations.
 - **For the total load**, the raindrop washoff with one coefficient is enough. As a guide, `wq_wash_kr` is 90 /m for road
   sediment of mixed grain sizes and 200 /m for fine, silt-sized sediment. The customary value of SWMM (181 /m)
   overestimates the washoff of mixed sediment.
-- **For the high concentration of the first flush**, use two components. Run the same flow twice, split the initial pool (`wq_bd0`,
-  `fn_wq_bd0`) by the fractions, and set `wq_wash_kr` to 500 /m and 60 /m. Add the concentrations, the loads and the
-  values of the ledger. The fraction of the fast component is 0.12 for the mixed sediment of this experiment and 0.51 for
-  the fine sediment.
+- **For the high concentration of the first flush**, use two components. With settings such as `wq_pool_frac = 0.12, 0.88`
+  and `wq_wash_kr = 500, 60`, one run gives the concentration, the load and the ledger together. The fraction of the fast
+  component is 0.12 for the mixed sediment of this experiment and 0.51 for the fine sediment. To search for the fractions
+  that match observations, run each component once as a single component, then multiply by the fractions and add; no
+  further run is needed.
 - **For pollutants attached to fine sediment**, use the coefficient of the fine sediment, not that of the whole sediment.
   If the grain size carrying the pollutant is known, choose from the figure of "Washoff coefficient and grain size".
 - **Match the initial loss first.** When the start of the runoff moves by some tens of seconds, the comparison of the
@@ -472,7 +487,8 @@ them as a starting point until they are set again from observations.
   small, and with the shear washoff the concentration rises instead. With settling the drop appears, but too little sediment
   is left on the street ("Sensitivity").
 - **Sediment is carried in the same way as a dissolved substance.** Coarse grains moving close to the bed and deposition in
-  the gully pots and pipes are not computed. Grain sizes and components are computed in separate runs and added.
+  the gully pots and pipes are not computed. `wq_pool_frac` splits only the sediment lying on the street; the
+  concentration in the water is the total of the components. For the concentration of each grain size, use separate runs.
 - **The depth of the thin flow on the roadway is around half the measured one or less.** The depth along the curb also
   differs by −31 to +53 % at each point.
 - **The difference between the rain gauges and the runoff is left as it is.** The total rain is about 0.03 L/s more than the
@@ -527,9 +543,11 @@ python3 -I extract_naves2020.py <directory of the extracted files>
 ## Related documents
 
 - [Surface buildup and washoff in the water-quality chapter](../../../docs/en/users_guide/wq.md#surface-buildup--washoff-nonlinear-l-q)
-  (how to use `wq_bd0`, `wq_wash_kr` and `wq_wash_kf`)
+  (how to use `wq_bd0`, `wq_pool_frac`, `wq_wash_kr` and `wq_wash_kf`)
 - [Surface buildup and washoff in the water-quality models](../../../docs/en/users_guide/wq_models.md#5-surface-buildup-and-washoff)
   (the formulas, the sources of the coefficients and the values of this experiment)
+- [test/wqwash](../../../test/wqwash/en/README.md) (check that the formulas of washoff and buildup are computed as their
+  exact solutions, and of the runs split into components)
 - [Prescribed water level cells in the chapter on boundary conditions](../../../docs/en/users_guide/boundary.md#prescribed-water-level-cells-list_bound_stage)
   (how the gully pots are represented)
 - [Example catchment_metal](../../catchment_metal/en/README.md) (heavy metals in a catchment; washoff and sorption to

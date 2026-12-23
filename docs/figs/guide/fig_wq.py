@@ -3,7 +3,8 @@
 模式図で、入力のパラメータや計算結果は使わない。経路と台帳の列は src/m_wq.f90(calc・record と
 wq.csv の見出し)、m_gwflow_lateral・m_gwflow_pump、m_paddy、swflow_enc のスカラー輸送に合わせる。
 条件付きの列(水田 mass_paddy_g・out_paddy_perc_g、析出と溶解 precip_g・dissol_g、海から入る水 in_sea_g)は
-指定した計算だけに出る(m_wq の見出しの組み立て)。
+指定した計算だけに出る(m_wq の見出しの組み立て)。表面プールを成分に分けた計算(wq_pool_frac)の mass_pool1_g などは
+mass_pool_g の内訳なので、図には載せない。
 """
 from _terms import *
 

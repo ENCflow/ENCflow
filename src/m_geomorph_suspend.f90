@@ -9,7 +9,7 @@ submodule(m_geomorph) m_geomorph_suspend
   use m_swflow_enc, only : sct, sect_v, sect_sigma   ! σ 断面の濃度解釈(sct%have_sect, sct%sdep。§26)
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
   use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_ceq_vanrijn, sed_rubey_wf, sed_beta_prof   ! 平衡濃度・沈降速度・
-                                                                                                  ! 沈降の係数の式(§84.9・§212・§206)
+                                                                                                  ! 沈降の係数の式(§84.9・§212・§214)
   use m_boundary, only : m_boundary_set_ceq   ! 平衡濃度給砂が使う係数の登録(§84.9・§167)
   use m_swflow_enc, only : m_swflow_enc_set_secflow   ! 浮遊砂の二次流の輸送の設定口(§182)
   use m_util, only : rtoa
@@ -51,7 +51,7 @@ module subroutine init_suspend(gm, p, b, list)
       end if
     case (2)      ! 板倉・岸(定数は原式固定。esa/tausc は不使用)
       continue
-    case (3)      ! van Rijn の巻き上げ関数(強い流れの減衰つき。§206)。esa は原式の α、tausc は限界無次元掃流力
+    case (3)      ! van Rijn の巻き上げ関数(強い流れの減衰つき。§214)。esa は原式の α、tausc は限界無次元掃流力
       esa = gm_param("susp_esa", list%susp_esa, 3.3e-4, "")
       if (esa <= 0.0) then
         call par_stop("list_geomorph: f_esform=3 requires susp_esa > 0 (coefficient alpha of the pickup function)")
@@ -232,7 +232,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
           ! 超過掃流力線形(簡易式)
           if (taus > gm%stausc) ceq = gm%esa * (taus / gm%stausc - 1.0)
         else if (gm%f_esform == 3) then
-          ! van Rijn の巻き上げ関数(ceq = E / (ρ_s wf)。§206)
+          ! van Rijn の巻き上げ関数(ceq = E / (ρ_s wf)。§214)
           ceq = sed_ceq_vanrijn(gm%sgrav, p%gg, gm%sd50, gm%wf, gm%esa, gm%stausc, taus)
         else
           ! 板倉・岸(ceq = q_su / wf)

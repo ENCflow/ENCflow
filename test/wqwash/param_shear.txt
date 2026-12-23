@@ -1,0 +1,59 @@
+!======================================================================
+! wqwash / shear: 流れによる洗い出し(せん断の項 wq_wash_kf。2 成分)
+!   幅 40 m・長さ 400 m・勾配 0.001 のまっすぐな水路 2 本(40 × 9 セル、dx = 10 m)に、水深 1.0 m と
+!   0.3 m の等流を流す。両端のセルの水位を規定して、水面の勾配を河床と同じに保つ。
+!   等流の底面せん断応力は τ = ρ g h S で、北の水路(1.0 m)は 9.8 N/m2、南の水路(0.3 m)は 2.94 N/m2。
+!   限界せん断応力 τc = 4 N/m2 を超える北の水路だけが、λ = kf (τ/τc - 1) の速さで洗い出され、南の水路の
+!   蓄積量は変わらない。初めの蓄積量は、水位を規定するセルから離れた列 11〜30 に 300 kg/ha。
+!======================================================================
+&list_sysparam
+  dt = 1.0
+  tt = 3600
+  dt_disp = 600
+  dt_file = 300
+  dt_recrd = 60
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_wq = '-'
+  dir_data = 'data_wqwash'
+  dir_result = 'result_shear'
+  f_output_mode = 2
+  f_out_vv = 1              ! 流速 V
+  f_disp_debug = 1
+/
+
+&list_geoinfo
+  nx = 40
+  ny = 9
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z_shear.txt'      ! 東へ 0.001 の勾配。5 行目は 2 本の水路を分ける乾いた高まり
+  rn0 = 0.03
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h_shear.txt'  ! 北の水路 1.0 m、南の水路 0.3 m
+  u0 = 0.4                  ! どちらの水路の等流の流速よりも遅い流れから始める (m/s)
+/
+
+! 両端のセルの水位: 上流端の河床高は 0.39 m、下流端は 0 m
+&list_bound_stage
+  fn_stage_cell(1) = 'up1.txt'
+  stage_eta(1) = 1.39
+  fn_stage_cell(2) = 'down1.txt'
+  stage_eta(2) = 1.00
+  fn_stage_cell(3) = 'up2.txt'
+  stage_eta(3) = 0.69
+  fn_stage_cell(4) = 'down2.txt'
+  stage_eta(4) = 0.30
+/
+
+&list_wq
+  wq_pool_frac = 0.12, 0.88
+  wq_wash_kf = 2.0e-3, 2.0e-4   ! せん断の洗い出し係数 (1/s)。成分ごと
+  wq_wash_tauc = 4.0        ! 限界せん断応力 (N/m2)。全成分に共通
+  fn_wq_bd0 = 'b0_shear.txt'
+/
