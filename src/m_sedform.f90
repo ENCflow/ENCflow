@@ -1,5 +1,5 @@
 !======================================================================
-! m_sedform: 浮遊砂の平衡濃度式と沈降速度式(葉モジュール。依存なし)
+! m_sedform: 浮遊砂の平衡濃度式・沈降速度式・沈降の係数 β(葉モジュール。m_* への依存なし)
 !   m_geomorph_suspend(E-D)と m_boundary(区間流入の平衡濃度給砂 inflow_cs_eq。
 !   §84.9)が同じ式を使うために切り出した(m_boundary → m_geomorph の依存を
 !   作ると m_geomorph → m_swflow_enc → m_boundary と循環するため、両者が
@@ -10,9 +10,10 @@
 !   原典: 板倉忠興, 土木試験所報告 第83号, 1984)で namelist にしない。
 !======================================================================
 module m_sedform
+  use, intrinsic :: iso_fortran_env, only : real64
   implicit none
   private
-  public :: t_ceqpar, sed_ceq, sed_ceq_itakura, sed_rubey_wf
+  public :: t_ceqpar, sed_ceq, sed_ceq_itakura, sed_rubey_wf, sed_beta_prof
 
   type t_ceqpar
     integer :: form = 1              ! 平衡濃度式(1: 超過掃流力線形, 2: 板倉・岸)
@@ -22,7 +23,13 @@ module m_sedform
     real :: d50 = 0.0                ! 浮遊砂の代表粒径 (m)
     real :: wf = 0.0                 ! 沈降速度 (m/s)
     real :: gg = 9.8                 ! 重力加速度
+    real :: rns = huge(1.0)          ! 砂粒の粗度(sed_rn。huge = 使わない。§201)
+    logical :: bprof = .false.       ! 沈降の係数 β を濃度の指数分布から求める(f_suspbeta = 1。§201)
+    real :: ck = 0.2                 ! β の鉛直拡散係数 ε = c_k κ u* h の c_k(bprof のとき)
   end type
+
+  real, parameter :: vkarman = 0.4       ! カルマン定数(β の ε = c_k κ u* h。m_secflow の α_s と同じ値)
+  real, parameter :: abeta_max = 1.0e6   ! β の a = w_f/(c_k κ u*) の数値の上限(u* → 0 の桁あふれを避ける。独自)
 
   real, parameter :: ik_k = 0.008        ! K
   real, parameter :: ik_alpha = 0.14     ! α*
@@ -65,6 +72,36 @@ pure function sed_ceq_itakura(sgrav, gg, d50, wf, taus) result(ceq)
   qsu = ik_k * (ik_alpha / (sgrav + 1.0) &
                 * (sgrav * gg * d50 / ustar) * omega - wf)
   ceq = max(qsu, 0.0) / wf
+end function
+
+
+!----------------------------------------------------------------------
+! 沈降の係数 β = c_b/C(河床の濃度と水深平均濃度の比)を、濃度の鉛直の指数分布から求める(f_suspbeta = 1。§201)
+!   c(z) = c_b exp(−a z/h)、a = w_f h/ε = w_f/(c_k κ u*)(鉛直拡散係数 ε = c_k κ u* h が水深方向に一様なときの
+!   平衡の分布。藤井ら 2009 の式 (8)・(9)。二次流の輸送の α_s(m_secflow の secflow_alpha)と同じ分布)を水深で
+!   平均すると C = c_b (1 − e^(−a))/a なので、β = a/(1 − e^(−a))(同じ論文の式 (10))。強い流れ(a → 0)で 1
+!   (鉛直に一様)、弱い流れ(a → ∞)で a(河床に集中)に近づく。u* = √(g n² U²/h^(1/3)) は流れの粗度 n
+!   (流れ全体の抵抗 = 鉛直混合の強さ)で求め、砂粒の粗度 sed_rn は使わない(hh は水深の下限 dv を適用した値)。
+!   小さい a で桁落ちするので a < 1e-2 は級数 1 + a/2 + a²/12(次の項は a⁴/720 = 1.4e-11 未満)、a > 40 は a。
+!   計算は倍精度(単精度の実行でも)
+!----------------------------------------------------------------------
+pure function sed_beta_prof(wf, ck, gg, rn, vv, hh) result(be)
+  real, intent(in) :: wf, ck, gg    ! 沈降速度 (m/s)・c_k・重力加速度
+  real, intent(in) :: rn, vv, hh    ! 流れの粗度 n・流速 |V| (m/s)・水深 (m。> 0)
+  real :: be
+  real :: us, a
+  real(real64) :: ad
+  us = sqrt(gg) * rn * vv / hh**(1.0/6.0)
+  a = abeta_max
+  if (ck * vkarman * us * abeta_max > wf) a = wf / (ck * vkarman * us)
+  ad = real(a, real64)
+  if (ad < 1.0e-2_real64) then
+    be = real(1.0_real64 + ad / 2.0_real64 + ad**2 / 12.0_real64)
+  else if (ad > 40.0_real64) then
+    be = a
+  else
+    be = real(ad / (1.0_real64 - exp(-ad)))
+  end if
 end function
 
 

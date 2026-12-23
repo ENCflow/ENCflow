@@ -2,7 +2,7 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 906 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 908 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
@@ -346,6 +346,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | f_splash | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_state_restore | &list_sysparam | [中断と再開](restart.md) |
 | f_state_save | &list_sysparam | [中断と再開](restart.md) |
+| f_suspbeta | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_suspend | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_swi | &list_swi | [土壌雨量指数](swi.md) |
 | f_taupart | &list_geomorph | [土砂・地形変化](geomorph.md) |
@@ -742,6 +743,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | sec_rmax | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | sec_sat | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | sec_vmin | &list_geomorph | [土砂・地形変化](geomorph.md) |
+| sed_rn | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | sfm_base | &list_sfm_zone | [貯留関数法の区画流出](sfm.md) |
 | sfm_dt_min | &list_sfm | [貯留関数法の区画流出](sfm.md) |
 | sfm_elim_mm | &list_sfm_zone | [貯留関数法の区画流出](sfm.md) |

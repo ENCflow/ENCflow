@@ -155,8 +155,8 @@ module subroutine bank_edge_pass(gm, p, g, s, dts)
         if (s%sd(ib,jb) <= 0.0) cycle
         hw = s%h(iw,jw)
         hhe = max(hw, p%dv)
-        ! 脚部セルの無次元掃流力(calc_fluvial と同じマニング閉じ・有効掃流力比)
-        taus = taufac_h(gm%flv, hhe) * g%rn(iw,jw)**2 * s%vv(iw,jw)**2 &
+        ! 脚部セルの無次元掃流力(calc_fluvial と同じマニング閉じ・有効掃流力比・砂粒の粗度 sed_rn(§201))
+        taus = taufac_h(gm%flv, hhe) * min(g%rn(iw,jw), gm%rns)**2 * s%vv(iw,jw)**2 &
                / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
         if (ssh) taus = taus * slope_shear_factor(g, s, iw, jw)   ! 斜面に沿うせん断(§93)
         ! 崩落土塊による遮蔽(§84.17): 脚部の崖錐 ht の分だけ河岸面に届く掃流力を減らす

@@ -202,6 +202,12 @@ test/rockfall/sw_sea.txt
 test/rockfall/sd_zero.txt
 test/rockfall/zcone.txt
 test/rockfall/zshoulder.txt
+test/suspbeta/zinit.txt
+test/suspbeta/hinit.txt
+test/suspbeta/rn.txt
+test/suspbeta/zpool.txt
+test/suspbeta/hpool.txt
+test/suspbeta/param_bad*.txt
 
 # --- tutorials/bmi(BMI チュートリアル。Python 環境と実行生成物)---
 tutorials/bmi/result_norain/

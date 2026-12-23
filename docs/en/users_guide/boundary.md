@@ -341,7 +341,7 @@ If nothing is specified, the inflow is clear water.
 |---|---|---|
 | Concentration of suspended sediment | `inflow_cs` (series of volume concentration) | concentration of the inflowing water |
 | Discharge of suspended sediment | `inflow_qs` (series in m³/s solid volume) | exclusive with `inflow_cs` |
-| Equilibrium concentration of suspended sediment | `inflow_cs_eq(n) = 1`, factor `inflow_cs_fac(n)` (default 1) | equilibrium concentration from the shear stress of the inflow cells times the factor. Exclusive with `inflow_cs` and `inflow_qs`; needs `f_suspend = 1` |
+| Equilibrium concentration of suspended sediment | `inflow_cs_eq(n) = 1`, factor `inflow_cs_fac(n)` (default 1) | equilibrium concentration from the shear stress of the inflow cells times the factor (it follows `sed_rn` and `f_suspbeta = 1` of the geomorph side). Exclusive with `inflow_cs` and `inflow_qs`; needs `f_suspend = 1` |
 | Bed-load feed | `inflow_qb(:,k,n) = t, Qb` or `fn_inflow_qb(n)` (m³/s solid volume) | added to the bed of the inflow cells, divided equally among them |
 | Capacity feed of bed load | `fluv_bcfeed = 1` on the geomorph side, factor `fluv_bcfeed_fac` | supply through the inflow face = net outflow of the inflow cell times the factor |
 | Grain-size composition of the feed | `inflow_qbfrac(:,n)` or `fn_inflow_qbmix(n)` | needed for a feed with mixed grain sizes (`f_bedmix = 1`) |

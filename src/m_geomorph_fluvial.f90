@@ -359,7 +359,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
               end if
               ue = ubar * gm%flv%ex(k) + vbar * gm%flv%ey(k)
               hhe = max(hhe, p%dv)           ! 極浅水深での τ* 発散を防ぐ
-              rne = (g%rn(i,j) + g%rn(in,jn)) / 2
+              rne = min((g%rn(i,j) + g%rn(in,jn)) / 2, gm%rns)   ! 砂粒の粗度(sed_rn。指定しなければ n のまま。§201)
               ! 無次元掃流力(マニング閉じ。g は分子分母で相殺)。taufac は
               ! 有効掃流力の比(1 = 分離なし。1.0 の乗算は厳密に不変)
               taus = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
@@ -570,7 +570,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
             end if
             if (okout .and. .not. bc_inflow_nooutflow(i, j, in, jn)) then
               hhe = max(hhe, p%dv)
-              rne = g%rn(i,j)
+              rne = min(g%rn(i,j), gm%rns)   ! 砂粒の粗度(sed_rn。§201)
               taus = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
               if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
               if (wfon) then                 ! 攪拌(§90。内部の辺と同じ)
@@ -1040,13 +1040,13 @@ subroutine wfsed_bed_diag(gm, p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   integer :: i, j
-  real :: uec, vec, usc, vsc, vv, vs, hh, tauc, taus, tmax, qb
+  real :: uec, vec, usc, vsc, vv, vs, hh, rne, tauc, taus, tmax, qb
   logical :: stk, asym
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
   stk = allocated(s%wvus)
   asym = allocated(s%wvua)
   ssh = slope_shear_on()
-  !$omp parallel do schedule(static) private(i, j, uec, vec, usc, vsc, vv, vs, hh, tauc, taus, tmax, qb) &
+  !$omp parallel do schedule(static) private(i, j, uec, vec, usc, vsc, vv, vs, hh, rne, tauc, taus, tmax, qb) &
   !$omp   default(none) shared(dcp, g, s, p, stk, asym, gm, ssh)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
@@ -1059,8 +1059,9 @@ subroutine wfsed_bed_diag(gm, p, g, s)
       vs = sqrt(usc * usc + vsc * vsc)
       if (vs <= 0.0) cycle
       hh = max(s%h(i,j), p%dv)
-      tauc = taufac_h(gm%flv, hh) * g%rn(i,j)**2 * vv**2 / (gm%sgrav * gm%d50 * hh**(1.0/3.0))
-      taus = taufac_h(gm%flv, hh) * g%rn(i,j)**2 * vs**2 / (gm%sgrav * gm%d50 * hh**(1.0/3.0))
+      rne = min(g%rn(i,j), gm%rns)       ! 砂粒の粗度(sed_rn。§201)
+      tauc = taufac_h(gm%flv, hh) * rne**2 * vv**2 / (gm%sgrav * gm%d50 * hh**(1.0/3.0))
+      taus = taufac_h(gm%flv, hh) * rne**2 * vs**2 / (gm%sgrav * gm%d50 * hh**(1.0/3.0))
       if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
       if (ssh) tauc = tauc * slope_shear_factor(g, s, i, j)
       tmax = wfsed_taumax(tauc, sqrt(2.0) * s%wvub(i,j), s%wvae(i,j), &

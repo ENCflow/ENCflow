@@ -292,7 +292,7 @@ B・C・D のセル集合と時系列は namelist に直接記入するほか、
 |---|---|---|
 | 浮遊砂の濃度 | `inflow_cs`(体積濃度の時系列) | 流入する水の濃度 |
 | 浮遊砂の流砂量 | `inflow_qs`(m³/s 固体体積の時系列) | `inflow_cs` と排他 |
-| 浮遊砂の平衡濃度 | `inflow_cs_eq(n) = 1`、倍率 `inflow_cs_fac(n)`(既定 1) | 流入セルの掃流力から求めた平衡濃度 × 倍率。`inflow_cs`・`inflow_qs` と排他。`f_suspend = 1` が必要 |
+| 浮遊砂の平衡濃度 | `inflow_cs_eq(n) = 1`、倍率 `inflow_cs_fac(n)`(既定 1) | 流入セルの掃流力から求めた平衡濃度 × 倍率(geomorph 側の `sed_rn` と `f_suspbeta = 1` にも合わせる)。`inflow_cs`・`inflow_qs` と排他。`f_suspend = 1` が必要 |
 | 掃流砂の給砂量 | `inflow_qb(:,k,n) = t, Qb` か `fn_inflow_qb(n)`(m³/s 固体体積) | 流入セルの河床へ、セル数で等分して足す |
 | 掃流砂の容量給砂 | geomorph 側の `fluv_bcfeed = 1`、倍率 `fluv_bcfeed_fac` | 流入面の供給 = 流入セルの正味の流出 × 倍率 |
 | 給砂の粒径の組成 | `inflow_qbfrac(:,n)` か `fn_inflow_qbmix(n)` | 混合粒径(`f_bedmix = 1`)の給砂に必要 |

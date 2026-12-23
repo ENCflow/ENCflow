@@ -503,6 +503,9 @@ module m_geomorph
     real :: stausc = 0.05            ! 浮遊の限界無次元掃流力 τ*c
     real :: wf = 0.0                 ! 沈降速度 (m/s)(指定 or Rubey 式で導出)
     real :: beta = 1.0               ! 沈降の底面濃度係数(c_b = β・C)
+    logical :: bprof = .false.       ! β を濃度の鉛直の指数分布から求める(f_suspbeta = 1。sed_beta_prof。§201)
+    real :: sck = 0.2                ! その鉛直拡散係数 ε = c_k κ u* h の c_k(susp_ck。bprof のとき init_suspend が設定)
+    real :: rns = huge(1.0)          ! 砂粒の粗度 n_s(sed_rn)。流砂の τ* は min(n, n_s) で求める(huge = 使わない。§201)
     real :: esa = 0.0                ! 平衡濃度係数(C_eq = esa・(τ*/τ*c - 1))
     ! 濃い浮遊砂(§183): 体積濃度 hs/(vh + hs) の上限と、希薄の目安 0.1 を超えたセル更新の診断
     real :: scmax = 0.0              ! 上限 susp_cmax(体積濃度。0 = 上限なし)
@@ -1405,6 +1408,27 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   end if
   if (list%susp_secflow > 0 .and. gm%f_suspend <= 0) then
     call par_stop("list_geomorph: susp_secflow=1 requires f_suspend=1")
+  end if
+  ! 沈降の係数 β の決め方(§201)。組み合わせの検査と c_k は init_suspend
+  if (list%f_suspbeta < 0 .or. list%f_suspbeta > 1) then
+    call par_stop("list_geomorph: f_suspbeta must be 0(constant susp_beta) or 1(exponential concentration profile)")
+  end if
+  if (list%f_suspbeta > 0 .and. gm%f_suspend <= 0) then
+    call par_stop("list_geomorph: f_suspbeta=1 requires f_suspend=1")
+  end if
+  ! 砂粒の粗度(§201): 掃流砂の容量を使う所と浮遊砂の巻き上げの τ* を、流れの粗度 n の代わりに min(n, n_s) で求める
+  if (list%sed_rn < 0.0) call par_stop("list_geomorph: sed_rn must be >= 0 (0 = the flow roughness is used)")
+  if (list%sed_rn > 0.0) then
+    if (gm%f_fluvial <= 0 .and. gm%f_suspend <= 0) then
+      call par_stop("list_geomorph: sed_rn requires f_fluvial=1 or f_suspend=1")
+    end if
+    if (list%fluv_taufac /= 1.0 .or. list%f_taupart > 0) then
+      call par_stop("list_geomorph: sed_rn cannot be combined with fluv_taufac or f_taupart " &
+                    // "(the shear would be partitioned twice)")
+    end if
+    gm%rns = list%sed_rn
+    call par_info("geomorph: shear stress on the grains of the bed load and the entrained sand from the grain " &
+                  // "roughness sed_rn = " // rtoa(gm%rns) // " (where it is below the flow roughness)")
   end if
   ! 急な湾曲での二次流の飽和(§183)。f_secflow と susp_secflow が共用する r に掛けるので、どちらかが要る
   ! (値は set_secflow_coef が gm%sec に置く)

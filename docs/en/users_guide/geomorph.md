@@ -300,6 +300,7 @@ deposits on steep slopes), so it is not the default. It cannot be combined with 
 | Parameter | Default | Meaning |
 |---|---|---|
 | fluv_taufac | 1.0 | Effective shear-stress ratio f_τ (the τ* passed to the transport formula = f_τ × τ* of the total resistance; a simple separation of form drag by dunes or vegetation. 1 = no separation) |
+| sed_rn | 0 | Grain roughness n_s (Manning's law, m^(−1/3) s). The τ* of the sediment transport is evaluated with min(n, n_s) instead of the flow roughness n. 0 = not used (see the text below) |
 | f_taupart | 0 | Choice of the resistance partition of bed load. 1: flow resistance partitioning on steep gravel beds, 2: effective shear stress of Ashida and Michiue (1972) (see the text below) |
 | fluv_d84 | 0.0 | D84 of the partitioning (m). 0 = 2.2 × fluv_d50 (with mixed grain sizes, from the exchange-layer composition of each cell) |
 | taupart_e | 1.5 | Exponent e of the partitioning. **Literature value** (1.5 of Nitsche et al. 2011; Rickenmann & Recking 2011 give 1.33–2) |
@@ -315,7 +316,14 @@ deposits on steep slopes), so it is not the default. It cannot be combined with 
   keep the total τ*; capped at u*e = u*; d_m as d for mixed sizes). It does not apply to the bank-retreat law or to
   suspended load. It requires `f_qbform = 1`. The equations are in the
   [explanation](sediment.md#effective-shear-stress-f_taupart--2).
-- Both can be used only with `fluv_taufac = 1`. `f_taupart = 2` cannot be combined with the wave-driven bed load
+- `sed_rn`: for runs whose roughness varies in space (seabed, beach, farmland, woodland), to keep the resistance of
+  vegetation and land use out of the shear stress on the sand. It applies everywhere the bed-load capacity is used and
+  to the entrainment of [suspended sediment](#suspended-sediment-f_suspend); the resistance of the flow keeps n.
+  Estimate the value from the grain size (about 0.012 for 0.2 mm). With a uniform roughness it is the same as
+  `fluv_taufac` = (n_s/n)². The equation, a guide to the value and the limits are in the
+  [explanation](sediment.md#grain-roughness-sed_rn); it is verified by [test/suspbeta](../../../test/suspbeta/en/README.md).
+- `f_taupart = 1` and `2` and `sed_rn` can be used only with `fluv_taufac = 1`, and not with each other.
+  `f_taupart = 2` cannot be combined with the wave-driven bed load
   `f_wfsed` or with bedrock incision `f_rockinc` either (the run stops at start-up in each case).
 
 ### Cross-sectional bed shape in bends
@@ -545,15 +553,27 @@ exchange with the bed is reduced in proportion to the width.
 | susp_d50 | 0.0002 | Representative grain size (m). The default is fine sand (representative of suspended load). With mixed grain sizes, the size of class 1 (if left out, the first bmix_d; [Mixed grain sizes](#mixed-grain-sizes-f_bedmix)) |
 | susp_wf | 0 | Settling velocity (m/s). If 0, derived from d50 by the Rubey formula |
 | susp_tausc | 0.05 | Critical dimensionless shear stress for suspension |
-| susp_beta | 1.0 | Near-bed concentration coefficient for settling |
+| susp_beta | 1.0 | Near-bed concentration coefficient β for settling (a constant) |
+| f_suspbeta | 0 | How β is set. 0: the constant `susp_beta`, 1: from the vertical concentration profile, larger the weaker the flow (see the note below) |
 | susp_esa | 1e-4 | Equilibrium concentration coefficient (used by f_esform=1; a calibration parameter; not used by Itakura-Kishi) |
 | susp_secflow | 0 | Secondary-flow transport of suspended sediment. 1: equilibrium (in addition to the depth-mean velocity, carries it toward the inside of bends and eddies with the velocity ratio α_s r). See the note below |
-| susp_ck | 0.2 | c_k of the vertical diffusivity k_z = c_k κ u* h (the vertical concentration profile that sets the coefficient α_s of susp_secflow). **Literature value** (Fujii et al. 2009[^fujii09], eq. (9)) |
+| susp_ck | 0.2 | c_k of the vertical diffusivity k_z = c_k κ u* h (the vertical concentration profile that sets β of f_suspbeta and the coefficient α_s of susp_secflow). **Literature value** (Fujii et al. 2009[^fujii09], eq. (9)) |
 | susp_cmax | none | Upper limit of the suspended volume fraction hs/(h + hs) (0 < c ≤ 1 − fluv_porosity). The excess is moved to the bed at each exchange with the bed. With none there is no limit. See the note below |
 
 The minimal input to "just carry some turbidity" is `f_suspend = 1` and
 `sd0` (grain size defaults to fine sand 0.2 mm; the settling velocity is
 derived automatically by the Rubey formula).
+
+By default suspended sediment settles as if its concentration were uniform over the depth (β = 1). Real sand gathers near
+the bed as the flow weakens, and settles faster at the same depth-mean concentration. `f_suspbeta = 1` evaluates the
+settling coefficient β in every cell from the exponential vertical profile of the concentration (β = a/(1 − e^(−a)),
+a = w_f/(c_k κ u*)). For fine sand of 0.2 mm, β = 3.3 at u* = 0.1 m/s and 10 at 0.03 m/s. Use it in runs in which the flow
+weakens and sand is deposited, such as the far end of a tsunami run-up or a river mouth. The entrainment does not change,
+so the equilibrium depth-mean concentration falls to 1/β (calibrate `susp_esa` again in runs that had it calibrated). The
+equilibrium profile is assumed at once, so the settling is overestimated where the flow stops suddenly. It cannot be
+combined with `susp_beta` ≠ 1 or `f_wfsed` (the run stops at the start). The equations and limits are in the
+[supplement](sediment.md#settling-coefficient-and-the-vertical-concentration-profile-f_suspbeta), and it is verified by
+[test/suspbeta](../../../test/suspbeta/en/README.md).
 
 By default suspended sediment moves with the depth-mean velocity, and the secondary flow that gathers it toward the
 centre of bends and eddies is not included. `susp_secflow = 1` adds the part carried by the inward flow near the bed

@@ -218,7 +218,8 @@
 !                                  concentration is the equilibrium
 !                                  concentration of the inflow cells times
 !                                  inflow_cs_fac(n) (exclusive with cs/qs;
-!                                  requires f_suspend=1)
+!                                  requires f_suspend=1; follows sed_rn
+!                                  and f_suspbeta=1)
 !     inflow_cs_fac(n) = 1.0     : factor of the equilibrium concentration feed
 !       0: even apportionment. By opening-width apportionment the
 !          unit-width discharge (m2/s) is uniform over the section
