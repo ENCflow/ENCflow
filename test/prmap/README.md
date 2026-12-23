@@ -9,6 +9,7 @@
 Log.txt がビット一致すること、出力 Pr が流出率を含む mm/h であること、降雨遮断の固定遮断率を併用しても遮断が分布を作り直した
 ときに 1 回だけ掛かること(保存 → 再開の後も)、分布ファイルの雨は領域内の陸のセルだけに置き、海と領域外のセルは 0 にすること、
 分布ファイルの陸のセルの NaN を 0 にして数を表示し、陸のセルの負の値・リストにないファイル・リストの途中の空行では止まること、
+雨と一緒に読む固定遮断率・初期損失の最大貯留量・気温の分布の陸のセルの NaN でも止まること、
 フレームを bil・GeoTIFF でも同じに読み、開けるファイルの数より多い枚数のリストも読めること、採用値の表示、長い計算の
 Log.txt・FILENUMBER.csv の時刻の欄が幅 12 文字のまま桁あふれしないこと、FILENUMBER.csv・プローブ・測線・ダム・カルバート・
 summary.csv の数値の時刻の列が幅に収まらない時刻でも小数の桁を保って書かれること、`tt / dt` が既定の整数の上限を超えても
@@ -18,7 +19,7 @@ summary.csv の数値の時刻の列が幅に収まらない時刻でも小数�
 時刻の欄は[入出力の形式](../../docs/users_guide/io.md#出力ファイルの体系)、出力の窓は[時刻の管理](../../docs/users_guide/time.md#表示と出力の間隔)の章にあります。
 
 21 構成の S の最大の相対差は 4.0e−10 以下で、どれも Log.txt の 14 桁の表示の丸めの範囲です。単位を取り違えたときの差(24 倍・
-60 倍とその逆。相対差 0.96 以上)とは 9 桁離れています。判定の 112 項目はすべて合格します。
+60 倍とその逆。相対差 0.96 以上)とは 9 桁離れています。判定の 115 項目はすべて合格します。
 
 **目次**
 
@@ -35,7 +36,7 @@ summary.csv の数値の時刻の列が幅に収まらない時刻でも小数�
 ![配置図: 構成ごとの降水強度、平面、時間軸、フレームの境のステップ](figs/setup.webp)
 
 **図 1** 配置。(a) 構成ごとの、地表に届く降水強度(流出率・遮断を掛けた後。mm/h)。帯の高さは強度に比例し、数字は強度、右は
-1.5 h の雨(理論。p3_mask は陸のセルの雨)と、Log.txt がビット一致するはずの構成です。入力の検査の 9 構成(下の 2 つ目の表)は
+1.5 h の雨(理論。p3_mask は陸のセルの雨)と、Log.txt がビット一致するはずの構成です。入力の検査の 12 構成(下の 2 つ目の表)は
 描いていません。(b) 平面。左は p3_mask 以外の構成で、破線は np = 4 のときの帯の境です(どの帯も 2 行)。右は p3_mask で、
 1 列目が海、北から 3・4 行目の 4 列目が領域外です。(c) 時間軸。prtype = 3 のフレーム、Log.txt の行(600 s ごと)、流出率の
 構成と p3_ic・p3_mask の出力 Pr(900 s ごと)、保存と再開(◆ は比べる行)。(d) フレームの境のステップ。ステップ $`i`$(時刻 $`(i-1)\Delta t \to i\Delta t`$)は終わりの時刻 $`i\Delta t`$ を含む
@@ -76,9 +77,11 @@ summary.csv の数値の時刻の列が幅に収まらない時刻でも小数�
 | `p2_hold_save` → `p2_hold_restart` | p2_hold を同じく保存し、再開 | 同上 | 4.525 mm | 再開後の行が p2_hold |
 | `p1_end` | prtype = 1、`prval` が 0 分の 0 → 60 分の 6 mm/h(系列は 60 分で終わる)、`dt_prupdate = 30` | 0・3 mm/h のあと、系列の最後の時刻ちょうどの 60 分の更新で最後の値 6 mm/h を作り、その後も 6 mm/h | 4.517 mm | — |
 
-入力の検査の 9 構成は、p2_def・p3_def と同じ平面と時間の単位で、分布ファイル・リスト・形式だけを替えます(データは
-`make_frames.py` が作る。NaN は北から 2 行目の 2・3 列目と 6 行目の 1・4 列目、負の値は 4 行目の 3 列目)。止まる 4 構成は
-計算が最後まで回らないことを確かめます。
+入力の検査の 12 構成のうち、降雨の分布の 9 構成は、p2_def・p3_def と同じ平面と時間の単位で、分布ファイル・リスト・形式だけを
+替えます。残りの 3 構成(ica_nan・ics_nan・temp_nan)は、4 mm/h の一様な雨(prtype = 1)に、NaN を 1 つ含む固定遮断率・初期
+損失の最大貯留量・気温の分布を併用します(temp_nan は気温を使う積雪も)。データは `make_frames.py` が作ります。降雨の NaN は
+北から 2 行目の 2・3 列目と 6 行目の 1・4 列目、負の値と、残りの 3 構成の NaN は 4 行目の 3 列目です。止まる 7 構成は計算が
+最後まで回らないことを確かめます。
 
 | 構成 | 分布ファイル・リスト | 期待 | 1.5 h の雨 | Log.txt の一致 |
 |---|---|---|---|---|
@@ -91,6 +94,9 @@ summary.csv の数値の時刻の列が幅に収まらない時刻でも小数�
 | `p3_neg` | `maplist_neg.txt`: `f1.txt`・`neg2.txt`(12 mm、陸の 1 セルが −9999)・`f3.txt` | 2 枚目を読む 30 分(ステップ 180)で止まる | — | — |
 | `p3_nofile` | `maplist_nofile.txt`: 2 行目の `f2_missing.txt` がない | 開始時に止まる | — | — |
 | `p3_blank` | `maplist_blank.txt`: 2 行目が空行 | 開始時に止まる | — | — |
+| `ica_nan` | 固定遮断率の分布 `icalpha_nan.txt`(0.3、陸の 1 セルが NaN) | 開始時に止まる | — | — |
+| `ics_nan` | 初期損失の最大貯留量の分布 `icsmax_nan.txt`(1 mm、陸の 1 セルが NaN) | 開始時に止まる | — | — |
+| `temp_nan` | `tempmap_nan.txt`: 気温の地図 `temp_nan.txt`(5 ℃、陸の 1 セルが NaN)の 1 枚。気温を使う積雪も併用 | 地図を読む最初のステップで止まる | — | — |
 
 時刻の欄の 3 構成は、同じ 4 × 8 セルの閉領域に雨を与えず、Log.txt の各行の先頭と FILENUMBER.csv の 2 列目の時刻の文字列と、
 FILENUMBER.csv の `t(s)` の列を確かめます。long_rec は開始時刻 `t0` を 200 万時間にし、水深 0.1 m と東向き 0.05 m/s の初めの
@@ -286,8 +292,8 @@ $`t_{\mathrm{end}}/\Delta t = 7.2 \times 10^9`$ が上限を超えます。
 
 ## 判定
 
-`Run.sh` は 38 本を回した後(long_steps と入力の検査の 4 構成は止まることを終了コードで確かめる)、`Check_prmap.py` に
-30 構成と `restart`・`restart_ic`・`restart_p1`・`restart_p2` を渡し、次の 112 項目をすべて満たせば合格です(1 つでも外れると
+`Run.sh` は 41 本を回した後(long_steps と入力の検査の 7 構成は止まることを終了コードで確かめる)、`Check_prmap.py` に
+33 構成と `restart`・`restart_ic`・`restart_p1`・`restart_p2` を渡し、次の 115 項目をすべて満たせば合格です(1 つでも外れると
 終了コード 1)。reference は使いません。
 
 **1. 終了時刻**(22 構成。p3_mask を含む)。Log.txt の最後の行の時刻 $`t_{\mathrm{last}}`$ が計算の終わりです。
@@ -401,9 +407,9 @@ FILENUMBER.csv の集計(9998・9999)より前の番号がちょうど 0 と 1(6
 \qquad (k = 0, \dots, 6)
 ```
 
-**11. 分布ファイルの検査で止まる構成**(p2_neg・p3_neg・p3_nofile・p3_blank。4 項目)。終了コードが 0 でなく(`Run.sh`・
-`Run_MPI.sh` が確かめる)、画面の記録に次の停止のメッセージがあること(文字列の一致)。p3_neg は 2 枚目のフレームを読むとき、
-ほかは開始時に止まります。
+**11. 分布ファイルの検査で止まる構成**(p2_neg・p3_neg・p3_nofile・p3_blank・ica_nan・ics_nan・temp_nan。7 項目)。終了コードが
+0 でなく(`Run.sh`・`Run_MPI.sh` が確かめる)、画面の記録に次の停止のメッセージがあること(文字列の一致。表の … の後の文は
+比べない)。p3_neg は 2 枚目のフレームを読むとき、temp_nan は気温の地図を読む最初のステップ、ほかは開始時に止まります。
 
 | 構成 | 画面に出るはずの停止のメッセージ |
 |---|---|
@@ -411,6 +417,9 @@ FILENUMBER.csv の集計(9998・9999)より前の番号がちょうど 0 と 1(6
 | p3_neg | `ERROR: precip: data_prmap/neg2.txt has negative values on 1 land cell(s)` |
 | p3_nofile | `ERROR: list_precip: precipitation map not found: data_prmap/f2_missing.txt (line 2 of fn_maplist)` |
 | p3_blank | `ERROR: list_precip: line 2 of fn_maplist (data_prmap/maplist_blank.txt) is empty` |
+| ica_nan | `list_intercept_fixed: fn_icalpha has a value outside [0,1) or NaN at cell      3      4         NaN` |
+| ics_nan | `list_intercept_initloss: fn_icsmax has a negative or NaN value at cell      3      4         NaN` |
+| temp_nan | `ERROR: list_meteo: data_prmap/temp_nan.txt has 1 land cells with NaN or values below absolute zero` … |
 
 ## 結果
 
@@ -477,7 +486,7 @@ Log.txt の行の先頭 12 文字(結果のファイルから。␣ は空白)�
   海と領域外のセルの雨を使わないため。どちらもそう置くコードで回した値。developer.md §200.2)。
 - 入力の検査: p2_nan・p3_nan は NaN の 4 セルの雨が 0 になり、S が理論の 1.3125 mm・17.221 mm に合い、画面に NaN の数 4 が
   出ます。p3_bil・p3_gtif の Log.txt は p3_def とバイト一致します。p3_many は開けるファイルの数を 64 に絞っても最後まで回り、
-  1100 枚と表示します。止まる 4 構成は、どれも表のメッセージで止まり(終了コード 1)、p3_neg は 2 枚目のフレームを読む 30 分
+  1100 枚と表示します。止まる 7 構成は、どれも表のメッセージで止まり(終了コード 1)、p3_neg は 2 枚目のフレームを読む 30 分
   (ステップ 180)で止まるので、Log.txt は 20 分の行までです。分布ファイルを開始時に全部開いておき、陸のセルの値を確かめずに
   使うと、p3_many は開けるファイルの数(64)に当たって止まり(絞らなくても末尾の空行をファイルとして開こうとして止まる)、
   p3_nan の S が NaN になり、p2_neg・p3_neg は負の雨のまま最後まで回り(S は 1.4512 mm・17.405 mm)、p3_gtif は GeoTIFF の
@@ -548,13 +557,13 @@ Log.txt の行の先頭 12 文字(結果のファイルから。␣ は空白)�
 
 ```
 make
-./Run.sh            # 逐次(38 本 + 判定。経過時間で数秒)
+./Run.sh            # 逐次(41 本 + 判定。経過時間で数秒)
 ./Run_MPI.sh 2      # MPI(N ランク。既定 2。行が 8 なので N ≤ 4)
 python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
 reference との比較はしません。合否は `Run.sh` が `Check_prmap.py` の項目 1〜11 で判定し、逐次の Log.txt を `result_serial/` に
-写します。`Run_MPI.sh N` は同じ 38 本を N ランクで回して同じ判定をし、`result_serial/` があれば、29 本(25 構成と
+写します。`Run_MPI.sh N` は同じ 41 本を N ランクで回して同じ判定をし、`result_serial/` があれば、29 本(25 構成と
 p3_restart・p3_ic_restart・p1_hold_restart・p2_hold_restart)の Log.txt を逐次の写しとバイトで比べます(違えば失敗)。毎 push の CI(ci.yml)は逐次の `Run.sh` と MPI の
 `./Run_MPI.sh 2` を回します。MPI のジョブは逐次を回さないので、そこでは逐次との比較はなく、`Check_prmap.py` の判定だけです。
 `Run_MPI.sh` は `result_<構成>/`・`save/`・`save_ic/`・`save_hold1/`・`save_hold2/`・`Screen_<構成>.log` を上書きします。Fig.py は `Run.sh` の結果を読みます。
@@ -562,11 +571,12 @@ p3_restart・p3_ic_restart・p1_hold_restart・p2_hold_restart)の Log.txt を�
 | ファイル | 内容 |
 |---|---|
 | `param_p1_*.txt`・`param_p2_*.txt`・`param_p3_*.txt` | 降水の 26 構成(うち入力の検査が 9)と保存・再開の 4 組(p3_save・p3_restart、p3_ic_save・p3_ic_restart、p1_hold_save・p1_hold_restart、p2_hold_save・p2_hold_restart)。`param_p3_ic*.txt` は遮断の設定(`&list_intercept`・`&list_intercept_fixed`)も同じファイルに持つ(`fn_intercept = '-'`) |
+| `param_ica_nan.txt`・`param_ics_nan.txt`・`param_temp_nan.txt` | 雨と一緒に読む分布(固定遮断率・初期損失の最大貯留量・気温)の NaN で止まる 3 構成 |
 | `param_long_h.txt`・`param_long_y.txt`・`param_long_rec.txt` | 時刻の欄の 3 構成(雨なし) |
 | `param_long_steps.txt` | 総ステップ数が上限を超え、開始時に止まる構成(項目 9) |
-| `data_prmap/` | `prmap.txt`(全セル 24 mm)、`maplist.txt` と `f1.txt`〜`f3.txt`(全セル 6・12・0 mm)。p3_mask の `mask.txt`・`sw.txt`(領域マスク・海域マスク)、`maplist_mask.txt` と `m1.txt`〜`m3.txt`(陸 6・12・3 mm)。入力の検査の `prmap_nan.txt`・`prmap_neg.txt`・`n1.txt`・`neg2.txt`・`b1`〜`b3.bil`(と `.hdr`)・`g1`〜`g3.tif`・`maplist_{nan,neg,nofile,blank,bil,gtif,many}.txt` |
+| `data_prmap/` | `prmap.txt`(全セル 24 mm)、`maplist.txt` と `f1.txt`〜`f3.txt`(全セル 6・12・0 mm)。p3_mask の `mask.txt`・`sw.txt`(領域マスク・海域マスク)、`maplist_mask.txt` と `m1.txt`〜`m3.txt`(陸 6・12・3 mm)。入力の検査の `prmap_nan.txt`・`prmap_neg.txt`・`n1.txt`・`neg2.txt`・`b1`〜`b3.bil`(と `.hdr`)・`g1`〜`g3.tif`・`maplist_{nan,neg,nofile,blank,bil,gtif,many}.txt`・`icalpha_nan.txt`・`icsmax_nan.txt`・`temp_nan.txt`・`tempmap_nan.txt` |
 | `make_frames.py` | 入力の検査の分布ファイルとリストを作る(コミット済みなので、通常は回さなくてよい) |
-| `Run.sh`・`Run_MPI.sh` | 38 本の実行と判定、逐次の Log.txt の写しと MPI との比較 |
+| `Run.sh`・`Run_MPI.sh` | 41 本の実行と判定、逐次の Log.txt の写しと MPI との比較 |
 | `Check_prmap.py` | 判定(項目 1〜11) |
 | `Fig.py` | 図 1〜3 |
 | `result_<構成>/` | Log.txt と H などの分布。`*_rr` と p3_ic は Pr0000〜Pr0006、p3_mask は Pr0000〜Pr0006 と X0000、long_h・long_y・long_rec は FILENUMBER.csv、long_rec は `probes/`・`fluxes/`・`dams/`・`structures/`・summary.csv も判定に使う |

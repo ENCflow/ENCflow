@@ -77,11 +77,11 @@
     {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
-      "source_sha256": "2976e36c7e9471360636f4caa3d17f09714a86c019ac0c0caa7c037e5183d399",
-      "target_sha256": "dc81bcd0ba98ea4aae6c8f0b4badb0182cfb5dc54b561f68be5a30dbaee4910b",
-      "reviewer": "Claude (Claude Code session; one line in the opening list and one sentence at the end of 1.2 linking the new page docs/reading.md added in both files; compared side by side)",
+      "source_sha256": "b866fdbda6327b72021aea7722fabc159de2352aa19675617f0c0f30c1649b1d",
+      "target_sha256": "8c5eca6cd0cca795fec61e3cb3525f0536ef586d8e3f2ee858a7b34616281d35",
+      "reviewer": "Claude (Claude Code session; only the passages on finding NaN in input distributions changed (OPT = fast builds, configurations ica_nan, ics_nan and temp_nan of test/prmap); the Japanese and English diffs compared line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/multilingual.md",
@@ -311,20 +311,20 @@
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "fe3534cd33f7e93f95899ee9bbee51a92d9aef20f52b0df1116d8331e8d4b43c",
-      "target_sha256": "29e1d684839037002bca07ecb44c9fad012620ad68819a350531e0e2528e2e39",
-      "reviewer": "Claude (Claude Code session; merge of main: the limits of main moved into the can and cannot section, test/petmelt in the verification cases and one test/prmap item; the merged sections read side by side and numbers, links and code compared per section)",
+      "source_sha256": "9b4189fad215567e668654afaf7a2a15dcc6345921345b88333fba8e0e2557a0",
+      "target_sha256": "de90477b5b975dee5b6d4b7ce9958bbd761b25ca5ae4d6e08892213318a14f51",
+      "reviewer": "Claude (Claude Code session; only the passages on finding NaN in input distributions changed (OPT = fast builds, configurations ica_nan, ics_nan and temp_nan of test/prmap); the Japanese and English diffs compared line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "917e776502150bb337ab0c87247f2e615e3b02e65d1a8475fae31561fb0f52f9",
-      "target_sha256": "8b2506eaffc97e7e414ac90f04fd896f6afc1581ea6dd03f8ab32ce24402a5a2",
-      "reviewer": "Claude (Claude Code session; compared ja/en of the figure 3 caption (b) for the new Hamon/Thornthwaite boundaries and the 0.80 mm/day jump at 0 C in section 3; other sections unchanged and compared per section for numbers, links and footnotes)",
+      "source_sha256": "265e3e75189f3764aaae5a8ea529a69354e1981c44063c74e6e0627608c9073d",
+      "target_sha256": "de28ea8ada2c11674e50f63dc2841adb2bb9226085a80d243b00ceed5151d9eb",
+      "reviewer": "Claude (Claude Code session; only the passages on finding NaN in input distributions changed (OPT = fast builds, configurations ica_nan, ics_nan and temp_nan of test/prmap); the Japanese and English diffs compared line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/front_lag.md",
@@ -8645,11 +8645,11 @@
     {
       "source": "test/prmap/README.md",
       "target": "test/prmap/en/README.md",
-      "source_sha256": "d89f2eb06550c98e465d0bd5654afb422335add52ae3d977cb76ffee4e67b05f",
-      "target_sha256": "0eda79555edd9dc7db4ecb3e0545964881e111df2e504e5525b33d87c16efb26",
-      "reviewer": "Claude (Claude Code session; merge of main: both sets of configurations merged; every section compared side by side for numbers, links, code and equations, and the text of the intro, setup, theory, criteria, results, limits and how to run read)",
+      "source_sha256": "8a2c0d6aeb76ce9ec77c98eb96bc988ec32df49d2dc50f97f213d1f13e14c69a",
+      "target_sha256": "466d0614aa9fc9e18baa5e0dbedbe2463b41f15a111ba397afcc699c1ef52033",
+      "reviewer": "Claude (Claude Code session; only the passages on finding NaN in input distributions changed (OPT = fast builds, configurations ica_nan, ics_nan and temp_nan of test/prmap); the Japanese and English diffs compared line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "test/prmap/figs/result.webp",

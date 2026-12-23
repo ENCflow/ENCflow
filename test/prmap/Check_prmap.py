@@ -46,6 +46,9 @@
 #   p3_def(text)とバイト一致すること。p3_many は f1.txt を 1100 行並べたリスト(末尾に空行 2 行)で、Run.sh は開ける
 #   ファイルの数を 64 に絞って回す(フレームを読むときだけ開くので通る)。p2_neg・p3_neg(陸のセルの負の値)・p3_nofile
 #   (リストのファイルがない)・p3_blank(リストの途中の空行)は止まること(STOPS。p3_neg は 2 枚目を読むときに止まる)。
+#   ica_nan・ics_nan・temp_nan は、雨と一緒に読む固定遮断率・初期損失の最大貯留量・気温の分布の陸の 1 セルが NaN で、
+#   止まること(NaN を見つけられないビルドでは最後まで回ってしまう。developer.md §169.8)。temp_nan は、気温を使う
+#   積雪も併用し、地図を読む最初のステップで止まる。
 #   long_h・long_y・long_rec(雨なし)は、Log.txt の各行の先頭 12 文字と FILENUMBER.csv の 2 列目の時刻の文字列が、
 #   1000 時間未満は 'hhh:mm:ss.ss'、1000 時間から 'hhhhhh:mm:ss'、100 万時間から 'hhhhhhhhh:mm'、10 億時間から
 #   時だけ('hhhhhhhhhhhh')で、どれも幅 12 文字であること(developer.md §160)。時刻は t0 + Log の行の順 × dt_disp と
@@ -111,14 +114,20 @@ REC_FILES = (("probes/probe0001.csv", "probe", 14, 5, 7), ("fluxes/flux0001.csv"
              ("dams/dam0001.csv", "dam", 13, 4, None), ("structures/culvert0001.csv", "culvert", 13, 4, None))
 # 出力の窓のステップ換算を確かめる構成(tt / dt が既定の整数の上限を超える。§160.6): tag: dt_file (s)
 WINDOW = {"long_rec": 600.0}
-# 止まる構成: tag: 画面の記録(Screen_<tag>.log)に出る停止のメッセージ(§160.6・§200.2)。p3_neg だけは 2 枚目の
-# フレームを読むとき(30 分)に止まり、ほかは開始時に止まる
+# 止まる構成: tag: 画面の記録(Screen_<tag>.log)に出る停止のメッセージ(§160.6・§200.2・§169.8)。p3_neg は
+# 2 枚目のフレームを読むとき(30 分)、temp_nan は気温の地図を読む最初のステップに止まり、ほかは開始時に止まる
+# (STOP_WHEN)。遮断の 2 つは rank 0 だけが見つけて止めるので、行の先頭が逐次は「ABORT: 」、MPI は
+# 「ABORT (rank 0): 」で、その後を比べる
 STOPS = {"long_steps": "ERROR: list_sysparam: the number of steps (tt - t0) / dt exceeds the largest step number",
          "p2_neg": "ERROR: precip: data_prmap/prmap_neg.txt has negative values on 1 land cell(s)",
          "p3_neg": "ERROR: precip: data_prmap/neg2.txt has negative values on 1 land cell(s)",
          "p3_nofile": "ERROR: list_precip: precipitation map not found: data_prmap/f2_missing.txt "
                       "(line 2 of fn_maplist)",
-         "p3_blank": "ERROR: list_precip: line 2 of fn_maplist (data_prmap/maplist_blank.txt) is empty"}
+         "p3_blank": "ERROR: list_precip: line 2 of fn_maplist (data_prmap/maplist_blank.txt) is empty",
+         "ica_nan": "list_intercept_fixed: fn_icalpha has a value outside [0,1) or NaN at cell      3      4         NaN",
+         "ics_nan": "list_intercept_initloss: fn_icsmax has a negative or NaN value at cell      3      4         NaN",
+         "temp_nan": "ERROR: list_meteo: data_prmap/temp_nan.txt has 1 land cells with NaN or values below absolute zero"}
+STOP_WHEN = {"p3_neg": "when it reads the second frame", "temp_nan": "when it reads the map at the first step"}
 
 
 def csv_rows(path):
@@ -367,7 +376,7 @@ def main(tags):
                       f"the end of the output window is capped at the largest step number)")
             continue
         if tag in STOPS:
-            when = "when it reads the second frame" if tag == "p3_neg" else "at start-up"
+            when = STOP_WHEN.get(tag, "at start-up")
             print(f"== prmap {tag} (stops {when})")
             fn = f"Screen_{tag}.log"
             text = open(fn).read() if os.path.exists(fn) else ""

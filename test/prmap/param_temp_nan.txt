@@ -1,0 +1,57 @@
+!======================================================================
+! prmap: 気温の地図の陸のセルの NaN で止まる検定(developer.md §169.8)
+!
+!   4 × 8 セル(Δx = Δy = 10 m)の平坦な閉領域。検定は Check_prmap.py(構成の一覧は README.md)。
+!
+!   この構成: 4 mm/h の一様な雨に、気温の地図 temp_nan.txt(5 ℃、陸の 1 セルが NaN)と、気温を使う
+!   積雪を併用する。地図は使うときに読むので、最初のステップで止まる(気温は陸のセルで絶対零度以上)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 10.0
+  t0 = 0
+  tt = 5400                 ! 1.5 h
+  dt_disp = 600
+  dt_file = 5400
+  dt_recrd = 5400
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_precip = '-'
+  dir_data = 'data_prmap'
+  fn_meteo = '-'            ! 気象強制場の設定はこのファイルの &list_meteo
+  fn_snow = '-'             ! 積雪の設定はこのファイルの &list_snow
+  dir_result = 'result_temp_nan'
+  f_disp_debug = 1          ! S を全有効桁で表示
+  f_check_cfl = 0
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0
+/
+
+&list_geoinfo
+  nx = 4
+  ny = 8                    ! np = 4 でもランクあたり 2 行
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.03
+/
+
+&list_precip
+  prtype = 1
+  prval(1:2,1) = 0, 4       ! (min, mm/h)。4 mm/h で一定
+  prval(1:2,2) = 9999, 4
+/
+
+&list_meteo
+  fn_tempmap = 'tempmap_nan.txt'   ! 気温の地図のリスト(temp_nan.txt の 1 枚)
+  dt_tempmap_c = "12h"      ! 地図の時間間隔
+/
+
+&list_snow
+  snow_ddf = 4.0            ! 度日係数 (mm/℃/day)
+/

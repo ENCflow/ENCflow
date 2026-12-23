@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/prmap の入力の検査の構成が読む分布ファイルとリストを data_prmap/ に作る(developer.md §200.2)。
+"""test/prmap の入力の検査の構成が読む分布ファイルとリストを data_prmap/ に作る(developer.md §200.2・§169.8)。
 
   python3 make_frames.py
 
@@ -7,6 +7,9 @@
   prmap_nan.txt・prmap_neg.txt  prtype = 2 の分布(24 mm)。陸の 4 セルが NaN・陸の 1 セルが −1
   n1.txt・neg2.txt              prtype = 3 のフレーム。n1 は 6 mm で陸の 4 セルが NaN、neg2 は 12 mm で
                                 陸の 1 セルが −9999(欠損値の取り込み)
+  icalpha_nan.txt・icsmax_nan.txt・temp_nan.txt
+                                雨と一緒に読む分布。固定遮断率 0.3・最大貯留量 1 mm・気温 5 ℃ で、どれも
+                                陸の 1 セルが NaN。tempmap_nan.txt は temp_nan.txt の 1 枚のリスト
   b1〜b3.bil(+ .hdr)           f1〜f3.txt と同じ値(6・12・0 mm)の bil(32 ビット浮動小数点、リトル
                                 エンディアン、1 バンド)
   g1〜g3.tif                    同じ値の GeoTIFF(32 ビット浮動小数点、圧縮なし、1 ストリップ、位置情報なし)
@@ -74,6 +77,10 @@ def main():
     for k, v in enumerate(FRAMES, 1):
         write_bil('b%d' % k, v)
         write_tif('g%d' % k, v)
+    write_text('icalpha_nan.txt', 0.3, [NEG_CELL], 'NaN')
+    write_text('icsmax_nan.txt', 1.0, [NEG_CELL], 'NaN')
+    write_text('temp_nan.txt', 5.0, [NEG_CELL], 'NaN')
+    write_list('tempmap_nan.txt', ['temp_nan.txt'])
     write_list('maplist_nan.txt', ['n1.txt', 'f2.txt', 'f3.txt'])
     write_list('maplist_neg.txt', ['f1.txt', 'neg2.txt', 'f3.txt'])
     write_list('maplist_nofile.txt', ['f1.txt', 'f2_missing.txt', 'f3.txt'])
