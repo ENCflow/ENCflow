@@ -7,6 +7,9 @@ tests: each has an automatic comparison against a reference, a script
 that checks analytical solutions or conservation (Check_*.py), or both.
 Teaching material is in [tutorials/](../tutorials/); worked examples by
 phenomenon are in [examples/](../examples/README.en.md).
+[Verification and validation](../docs/en/validation.md) lists, field by
+field and including the examples, what the results have been compared
+with, how far they agree and where they do not.
 
 ## How to run
 

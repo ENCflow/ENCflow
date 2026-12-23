@@ -22,9 +22,10 @@ This guide has three kinds of pages.
   Open "▸ Explanations" under a chapter in the table of contents to see pages such as "... explained".
   Primers for newcomers are marked "(primer)", and pages for intermediate to advanced users "(intermediate to advanced)".
 
-The checks and how to run them are in the [test catalogue](../../test/README.en.md), and setups by
-phenomenon are in the [examples catalogue](../../examples/README.en.md). Each chapter also links to the
-related checks and examples.
+How far the results agree with theory, experiments and field observations, and where they do not, is listed field by
+field in [Verification and validation](validation.md). The checks and how to run them are in the
+[test catalogue](../../test/README.en.md), and setups by phenomenon are in the
+[examples catalogue](../../examples/README.en.md). Each chapter also links to the related checks and examples.
 
 ## Table of contents
 
@@ -123,6 +124,7 @@ related checks and examples.
 
 **Appendix**
 - [Full parameter index](users_guide/params_index.md) — reverse lookup from all 909 parameter names to their chapters
+- [Verification and validation](validation.md) — comparisons with analytical solutions, experiments and field observations: what agrees, what does not, what has not been compared
 
 ---
 

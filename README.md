@@ -26,6 +26,7 @@ Replacing each field's specialist models is not the goal.
 [Tutorial](docs/en/tutorial.md) /
 [User's Guide](docs/en/users_guide.md) /
 [Examples](examples/README.en.md) /
+[Verification and validation](docs/en/validation.md) /
 [Comparison with other models](docs/en/comparison.md)
 
 ---
@@ -252,9 +253,11 @@ belong to specialized models
   no literature are labelled as such. Behaviour with an analytical
   solution or a conservation law is checked by self-judging
   verification scripts, separately from the regression against
-  reference results. Keeping the state in which a third party can trace
-  "why this result" is a basic policy alongside full source disclosure
-  ([docs/en/policy.md](docs/en/policy.md)).
+  reference results. How far the results agree with theory, experiments
+  and field observations, and where they do not, is listed by field in
+  [Verification and validation](docs/en/validation.md). Keeping the state
+  in which a third party can trace "why this result" is a basic policy
+  alongside full source disclosure ([docs/en/policy.md](docs/en/policy.md)).
 - **Sustainability as a project** — everything from the overall map
   ([docs/architecture.md](docs/architecture.md), in Japanese) to the
   reasoning behind each design decision
@@ -282,7 +285,10 @@ belong to specialized models
   [comparison with other models](docs/en/comparison.md)).
 - **No track record yet** — the record of applications and
   verification that established software has built up over many years
-  is worth its weight in gold, and ENCflow does not have it yet.
+  is worth its weight in gold, and ENCflow does not have it yet. Only a
+  few examples compare with field observations; most fields stop at
+  laboratory experiments or theory
+  ([Verification and validation](docs/en/validation.md)).
 - **Free of charge, with no warranty** — provided under Apache-2.0
   without warranty. The current developers do their best to support
   users, but this can be a fatal problem in public-sector work that
@@ -395,10 +401,11 @@ grid and numerical scheme** ([Tada, 2026](https://doi.org/10.3178/hrl.25-00052),
 Hydrological Research Letters). See [CITATION.cff](CITATION.cff) for
 the formats. That article covers the base scheme; a model description
 paper of ENCflow as a whole (the individual process models and their
-coupling) has not been published yet. For what each feature has been
-verified against and the limits of its applicability, see the
-[list of verification cases](test/README.en.md) and the
-[users guide](docs/en/users_guide.md).
+coupling) has not been published yet. For what the results have been
+compared with and how far they agree, see
+[Verification and validation](docs/en/validation.md); for the individual
+checks, the [list of verification cases](test/README.en.md); and for the
+limits of applicability, the [users guide](docs/en/users_guide.md).
 For the use of the ENCflow name and official logos, see the
 [ENCflow Name and Trademark Policy](TRADEMARKS.md).
 

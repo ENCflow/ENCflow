@@ -13,11 +13,11 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "189e79b4de0fac2a1dad2add418b05398d95c0fee5a32f045d3bade540708e09",
-      "target_sha256": "62c0e3e2ea4ceac081686f9877eb82bb74bf27edaac1f3fa30ab5aec089581fc",
-      "reviewer": "Claude (Claude Code session; a sentence after the download paragraph and list item 7 linking the new page docs/reading.md added in both files; compared side by side)",
+      "source_sha256": "dcb6d74490664273338d93536b14dac48af008ad5c087ac53ad62bc12d2babcb",
+      "target_sha256": "209a4ec34a791c24f4b5e6394749f09ab8b15cd75d51d9253d3b09d6ed53dd54",
+      "reviewer": "Claude (Claude Code session; only the header link, the items \"accountable through sources and verification\" and \"no track record yet\", and the sentence on verification in the license section changed (links to the new list of verification and validation), in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "TRADEMARKS.md",
@@ -58,11 +58,11 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "ddbb949d29d764cc7df731f9754692a3c260d0502a44b0be47f6a14afc38c1e6",
-      "target_sha256": "436adf55ccc48c8a211bd886e6e73c1935d956d0a8357bc107c12448bda896c9",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
+      "source_sha256": "dcb020b6cd95bbaf04d9782cf1e171581cc7915daa1107708075604cc0569df9",
+      "target_sha256": "2f31943ab28ea5f3c47ad796a4bfab92b17206929590255cf774269ed8d0d071",
+      "reviewer": "Claude (Claude Code session; only the two sentences in the reproducibility item of section 3.3 that point to the new list of verification and validation were added, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/developer.md",
@@ -122,18 +122,18 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "64211346865957f5fdaa6d87ef321371fdc448341d1d72606adc4bdd98b301ee",
-      "target_sha256": "a6727a4dc2f216b43d926ab3f0a2cfac8b6792277083eecd8363b4cbf7bf7535",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
+      "source_sha256": "ffe3187997300b257f759729d0ae9120a393c6b70817187ec0025b95a707229d",
+      "target_sha256": "46df1d0a185acf4515e4b3693231219e78d2816bd45b037e956449eefbce2050",
+      "reviewer": "Claude (Claude Code session; only the sentence linking to the new list of verification and validation (docs/validation.md) was added, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "694070ec8e36ca1f7e4b092a6be1696ea2bdf763684ae0bc5f4291255cdd4da1",
-      "target_sha256": "1cc0b89ecd7011a818322dfee559d2c1160026033d858f4c3a67b0d6b3b65e7f",
-      "reviewer": "Claude (Claude Code session; the number of parameters in the index line (909) changed in both files; no other text changed)",
+      "source_sha256": "9a0a108d5c65d705bd22b405c168f2cdb9c5ecb8e3b2e656d2fb82008a95d328",
+      "target_sha256": "3a91bfeb2dce4454d851036c9f244d9ca645aee66fe107267370915499be2b01",
+      "reviewer": "Claude (Claude Code session; only the sentence on the checks in the introduction and the appendix line linking to the new list of verification and validation changed, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "0e5850543e6c13e123d33779db4018f2d9cf6aeca0eb27a29457c33ff0aa3188",
-      "target_sha256": "ad13e24e1316065df9cd20c15434967a629559a4fda8e138b2edac705546c4c9",
-      "reviewer": "Claude (Claude Code session; merge of the changes of two branches, each present in both files: first flush (one key point on wq_pool_frac rewritten, test/wqwash added to the row) and levee breach (one key point on resolved levees and the limits of breaches); the merged passages of both files compared line by line; no other text changed)",
+      "source_sha256": "018b271c928c669be4471c0e92b472cf387e55d3ea264a70f9af138de8f760ec",
+      "target_sha256": "f881b285d4e6f78d08f97dfaf51ddfedbaf85ef93013abe4c5f1663b92700d0e",
+      "reviewer": "Claude (Claude Code session; only the sentence linking to the new list of verification and validation (docs/validation.md) was added, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -710,6 +710,15 @@
       "source_sha256": "f5b0e7cd8e6eeb3bfb50fd92ed6c013ff93a096af723d8bd69855d24f632f2d1",
       "target_sha256": "0353580a7011bc22b94a8614ee5fd6e448daed30bed2126124ee2ed3f394829c",
       "reviewer": "Claude (Claude Code session; components of the surface pool added in both files: one property in 5.1, formulas and rules in 5.2, use in 5.3, one row each in 9 and 10; compared the added text, the formulas and all numbers; no other text changed)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-23"
+    },
+    {
+      "source": "docs/validation.md",
+      "target": "docs/en/validation.md",
+      "source_sha256": "4a83f02485d343c0e75dfabcc4589febd80a164605cd34c5d4652c2f109b83f7",
+      "target_sha256": "1a4db621e46112c7affa6f21880219654bacbc9fe084c87298e058fd6eebcafc",
+      "reviewer": "Claude (Claude Code session; new page: the Japanese and English rows were written together, the numbers and setting names of every row were compared between the two languages by script, and both pages were read through)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -995,9 +1004,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "4938d734908f19e125873b35a49bb7f9bc9e1b184cc50141295b58949f39860d",
-      "target_sha256": "65e2071fb5bda657536edec687d8f5788878e2a92ffa06538a1bd31314cccd1d",
-      "reviewer": "Claude (Claude Code session; merge of two changes, each present in both files: street_washoff (wq_pool_frac in the row, one clause on the two components in the bullet) and dambreak_bend (one row and one bullet); the merged passages of both files compared; no other text changed)",
+      "source_sha256": "976ea79aefa556392b749443651641a75997650a3abc45c12a31ae00b52aafe3",
+      "target_sha256": "8c81544af897f234e1fa2cc01f1b8a30e6d935854fbd707a55de1c7a892336a6",
+      "reviewer": "Claude (Claude Code session; only the sentence linking to the new list of verification and validation (docs/validation.md) was added, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -5702,9 +5711,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "a59aac7bd2ec875209f3d78855753a74513c8a658965537391e2c4a309a0cb59",
-      "target_sha256": "bacfed18bc0751c0a9041485fc8d04e403d6f1c82af4984d45eb92d8b2cd8991",
-      "reviewer": "Claude (Claude Code session; merge of the changes of two branches, each present in both files: row of wqwash added, row of wallflow extended by the restart checks; the two rows of both files compared; no other text changed)",
+      "source_sha256": "349471fb20466c8c050ff8d4e64340266428d7d1778668ad38b021162b13cb69",
+      "target_sha256": "5e12f41fff2ef9149b0f50c4788b78389b9feda1921311f42ada8272ffcff9e7",
+      "reviewer": "Claude (Claude Code session; only the sentence linking to the new list of verification and validation (docs/validation.md) was added, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },

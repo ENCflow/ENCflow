@@ -3,8 +3,8 @@
 Python 標準ライブラリのみ。
 
   python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [cicases] [lengths]
-                                     [usecases] [emphasis] [testfigs] [math] [dates] [deps] [omp] [pagetoc] [anchors]
-                                     [tables] [footnotes] [ascii] [console] (省略時はすべて)
+                                     [usecases] [validation] [emphasis] [testfigs] [math] [dates] [deps] [omp]
+                                     [pagetoc] [anchors] [tables] [footnotes] [ascii] [console] (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -77,6 +77,19 @@ usecases: 用途集(docs/users_guide/usecases.md と英語版)と、ユーザー
   7. 第I部の表は GUIDE_TASK_ROWS 行以下。用途集へリンクする行(users_guide/usecases.md#uc-…)の現象名と使う章の列は、
      用途集の同じ項目へリンクする対応済みの行のどれかと同じ(リンク先はリポジトリの根からのパスで比べる)で、日英で同じ
      行を同じ順に並べる
+validation: 検証の一覧(docs/validation.md と英語版)を調べる(何と比べて、どこまで合い、どこが合わないかを、分野の節ごとに
+  2 つの表で示し、比べていないケースも隠さずに挙げる規約。developer.md §207)。
+  1. すべての検証ケース(test/ の README を持つディレクトリ。Scripts を除く)と例題(examples/ の README を持つディレクトリ。
+     List_samples を除く。VAL_GROUPS のディレクトリは、その下のケース)が、分野の節(番号付きの ##)の表か、「理論とも
+     計測とも比べていないもの」の一覧のどちらかにある(両方にあるのは誤り。表の行は複数あってよく、一覧には 1 回だけ)
+  2. 分野の節には、見出し VAL_HEADINGS の 1 つ目(解析解・理論)と 2 つ目(実験・現地観測)がこの順にあり、その下に
+     VAL_TABLES の形の表か、比べたものがない理由の文がある。3 つ目(比べていないもの)は、載せるケースのある分野に置く
+  3. 表のセルに空・— ・「なし」がない(特に「合わない所」。合わない所を書かない比較は載せない)。ケースの列は、ケースの
+     ページへのリンクを 1 行に 1 つ(<br> で区切る)並べ、表示の文字はケースの名前にする。一覧の項目は「- [ケース](リンク)
+     — 説明」。リンク先のページがある(英語版はケースの en/ のページ)
+  4. セルと一覧の説明の見える字数が上限 VAL_LIMITS 以下(細部は各ケースの README に置く)。英語版は約 2.5〜3 倍
+  5. 「分野ごとのまとめ」の表が、分野の節を順に 1 行ずつ並べる
+  6. 英語版が、同じ分野の節に同じケースの行を同じ順に並べる
 emphasis: リポジトリの Markdown(git の管理下の *.md。git がなければ --root 以下の *.md)で、太字の `**…**` が太字に
   ならない組を探す。CommonMark では、区切りの ** の内側の端が句読点(括弧・かぎ括弧・句点など)で、外側が文字のとき、その **
   は開きにも閉じにもならず、記号がそのまま表示される(「**▶(再生)**を押す」「**…「時間刻み」**です」など。日本語の文で
@@ -289,6 +302,22 @@ UC_ITEM = re.compile(r'^<a id="(uc-[a-z0-9-]+)"></a>\*\*[^*]+\*\*$')
 UC_NAME = re.compile(r"^\[([^\]]+)\]\(#(uc-[a-z0-9-]+)\)$")
 UC_ANCHOR_LINK = re.compile(r"\]\(#(uc-[a-z0-9-]+)\)")
 GUIDE_UC_NAME = re.compile(r"^\[([^\]]+)\]\(users_guide/usecases\.md#(uc-[a-z0-9-]+)\)$")
+# 検証の一覧の書き方(分野の節ごとの 2 つの表と、比べていないケースの一覧。developer.md §207)
+VALIDATION = {"ja": "docs/validation.md", "en": "docs/en/validation.md"}
+VAL_HEADINGS = {"ja": ("解析解・理論と比べる", "実験・現地観測と比べる", "理論とも計測とも比べていないもの"),
+                "en": ("Compared with analytical solutions and theory", "Compared with experiments and field observations",
+                       "Compared with neither")}
+VAL_TABLES = {"ja": ("| 対象 | 比べる相手 | 合い方 | ケース |", "| 対象 | 比べる相手 | 合う所 | 合わない所 | ケース |"),
+              "en": ("| Subject | Compared with | Agreement | Cases |",
+                     "| Subject | Compared with | What agrees | What does not agree | Cases |")}
+VAL_SUMMARY = {"ja": "| 分野 | 解析解・理論 | 実験・現地観測 |",
+               "en": "| Field | Analytical solutions and theory | Experiments and field observations |"}
+# 見える字数の上限: 1 つ目の表の列・2 つ目の表の列(ケースの列を除く)・比べていないケースの説明
+VAL_LIMITS = {"ja": ((30, 50, 90), (30, 50, 90, 110), 60), "en": ((100, 150, 200), (100, 150, 200, 270), 170)}
+VAL_BLANK = {"", "—", "-", "なし", "特になし", "None", "none", "N/A"}
+VAL_GROUPS = {"examples/benchmark"}              # 下のディレクトリをケースとして数えるもの
+VAL_EXCLUDE = {f"{TEST_DIR}/{d}" for d in EXCLUDE_TEST_DIRS} | {SAMPLES}
+VAL_ITEM = re.compile(r"^- (\[[^\]]+\]\([^)\s]+\)) — (.+)$")
 MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]*)\)")
 TABLE_RULE = re.compile(r"\|(?:\s*:?-+:?\s*\|)+")
 # 表の行の読み方(GFM。developer.md §178): 字下げと引用の >(箇条・引用の中の表)、区切り行のセル、セルを分ける |
@@ -1143,6 +1172,183 @@ def check_usecases(root: Path) -> tuple[list[str], list[str]]:
     if len(tasks) == 2 and tasks["ja"] != tasks["en"]:
         errors.append(f"{GUIDE['en']}: the use-case rows of {GUIDE_TASKS['en'][3:]!r} ({tasks['en']}) differ from "
                       f"{GUIDE['ja']} ({tasks['ja']})")
+    return errors, notes
+
+
+def validation_cases(root: Path) -> list[str]:
+    """検証の一覧に載せるケース(test/<名前>・examples/<名前>。VAL_GROUPS のディレクトリは、その下のケース)"""
+    out = []
+    for top in (TEST_DIR, "examples"):
+        for d in sorted((root / top).iterdir()) if (root / top).is_dir() else []:
+            rel = f"{top}/{d.name}"
+            if rel in VAL_EXCLUDE or not (d / "README.md").is_file():
+                continue
+            if rel in VAL_GROUPS:
+                out += [f"{rel}/{c.name}" for c in sorted(d.iterdir()) if c.name != "en" and (c / "README.md").is_file()]
+            else:
+                out.append(rel)
+    return out
+
+
+def validation_link(cell: str, rel: str, lang: str, root: Path, cases: list[str]) -> tuple[str, str]:
+    """ケースへのリンク [名前](ページ) → (ケース, 誤りの文。正しければ空)"""
+    m = MD_LINK.fullmatch(cell)
+    if not m:
+        return "", f"{cell!r} is not one link [name](page of the case); list one link per line, separated by <br>"
+    page = posixpath.normpath(posixpath.join(posixpath.dirname(rel), m.group(2).partition("#")[0]))
+    case = posixpath.dirname(page)
+    if lang == "en":
+        if posixpath.basename(case) != "en":
+            return case, f"{m.group(2)} is not the English page of the case (…/en/README.md)"
+        case = posixpath.dirname(case)
+    if not (root / page).is_file():
+        return case, f"{m.group(2)} does not exist"
+    if case not in cases:
+        return case, f"{m.group(2)} is not a page of a test or example case"
+    name = case if case.startswith(f"{TEST_DIR}/") else case.partition("/")[2]
+    if m.group(1) != name:
+        return case, f"the link to {case} reads {m.group(1)!r}; write {name!r}"
+    return case, ""
+
+
+def validation_page(rel: str, source: str, lang: str, root: Path, cases: list[str], errors: list[str]) -> list[dict]:
+    """検証の一覧の 1 つの言語のページを調べ、分野の節を順に返す(見出し・行番号と、表・一覧のケースの並び)"""
+    sections, summary, sec, part, header, in_summary = [], [], None, None, None, False
+    heads, tables, (*limits, item_limit) = VAL_HEADINGS[lang], VAL_TABLES[lang], VAL_LIMITS[lang]
+
+    def over(no, what, cell, limit):
+        n = len(visible(cell))
+        if n > limit:
+            errors.append(f"{rel}:{no}: {what} has {n} visible characters, over the limit of {limit}. Keep it to the "
+                          f"point and leave the details to the README of the case (developer.md §207)")
+
+    for no, line in enumerate(source.split("\n"), 1):
+        if line.startswith("## "):
+            title = line[3:].strip()
+            sec = part = header = None
+            if HEADING_NUMBER.match(title):
+                sec = {"title": title, "no": no, "heads": [], "cases": ([], [], []), "text": [0, 0, 0]}
+                sections.append(sec)
+            continue
+        if line.startswith("### ") and sec is not None:
+            title, header = line[4:].strip(), None
+            part = heads.index(title) if title in heads else None
+            if part is None or part in sec["heads"] or (sec["heads"] and part < sec["heads"][-1]):
+                errors.append(f"{rel}:{no}: the headings of a field are, once each and in this order, "
+                              f"{', '.join(map(repr, heads))}; found {title!r} (developer.md §207)")
+            if part is not None:
+                sec["heads"].append(part)
+            continue
+        if not line.startswith("|"):
+            header, in_summary = None, False
+            if sec is None or part is None or not line.strip():
+                continue
+            sec["text"][part] += 1
+            if part == 2 and line.startswith("- "):
+                m = VAL_ITEM.match(line)
+                if not m:
+                    errors.append(f"{rel}:{no}: an item of {heads[2]!r} is '- [case](page) — what the case shows' "
+                                  f"(developer.md §207)")
+                    continue
+                case, why = validation_link(m.group(1), rel, lang, root, cases)
+                if why:
+                    errors.append(f"{rel}:{no}: {why} (developer.md §207)")
+                over(no, f"the description of {case}", m.group(2), item_limit)
+                sec["cases"][2].append((no, (case,)))
+            continue
+        if sec is None:
+            if line.strip() == VAL_SUMMARY[lang]:
+                in_summary = True
+            elif in_summary and not TABLE_RULE.fullmatch(line.strip()):
+                summary.append((no, visible(table_cells(line)[0])))
+            continue
+        if header is None:
+            header = line.strip()
+            want = tables[part] if part in (0, 1) else None
+            if header != want:
+                errors.append(f"{rel}:{no}: the table header {header!r} is not "
+                              + (repr(want) if want else "expected here: tables go under the first two headings of a field")
+                              + " (developer.md §207)")
+            continue
+        if TABLE_RULE.fullmatch(line.strip()) or part not in (0, 1) or header != tables[part]:
+            continue
+        cells, names = table_cells(line), table_cells(tables[part])
+        if len(cells) != len(names):
+            errors.append(f"{rel}:{no}: a row has {len(cells)} cells; this table has {len(names)} columns "
+                          f"(developer.md §207)")
+            continue
+        for cell, name, limit in zip(cells, names, limits[part]):
+            if visible(cell) in VAL_BLANK:
+                errors.append(f"{rel}:{no}: the cell {name!r} is empty. State the result, unfavourable ones included "
+                              f"(policy.md, developer.md §207)")
+            over(no, f"the cell {name!r}", cell, limit)
+        row = []
+        for one in UC_BR.split(cells[-1]):
+            case, why = validation_link(one, rel, lang, root, cases)
+            if why:
+                errors.append(f"{rel}:{no}: {why} (developer.md §207)")
+            row.append(case)
+        sec["cases"][part].append((no, tuple(row)))
+    for sec in sections:
+        for part in (0, 1):
+            if part not in sec["heads"]:
+                errors.append(f"{rel}:{sec['no']}: {sec['title']!r} lacks the heading {heads[part]!r} (developer.md §207)")
+            elif not sec["cases"][part] and not sec["text"][part]:
+                errors.append(f"{rel}:{sec['no']}: {sec['title']!r}: nothing under {heads[part]!r}; write the table, or a "
+                              f"sentence saying that nothing has been compared yet (developer.md §207)")
+        if 2 in sec["heads"] and not sec["cases"][2]:
+            errors.append(f"{rel}:{sec['no']}: {sec['title']!r}: no case under {heads[2]!r}; remove the heading "
+                          f"(developer.md §207)")
+    if [name for _, name in summary] != [sec["title"] for sec in sections]:
+        errors.append(f"{rel}: the table {VAL_SUMMARY[lang]!r} should list the numbered sections, one row each and in "
+                      f"order (developer.md §207)")
+    return sections
+
+
+def check_validation(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes, pages = [], [], {}
+    cases = validation_cases(root)
+    for lang, rel in VALIDATION.items():
+        path = root / rel
+        if not path.is_file():
+            errors.append(f"{rel}: not found")
+            continue
+        pages[lang] = validation_page(rel, text(path), lang, root, cases, errors)
+        compared, listed = {}, {}                 # ケース → 最初に出てくる行(表・比べていないものの一覧)
+        for sec in pages[lang]:
+            for part in (0, 1):
+                for no, row in sec["cases"][part]:
+                    for case in row:
+                        compared.setdefault(case, no)
+            for no, (case,) in sec["cases"][2]:
+                if case in listed:
+                    errors.append(f"{rel}:{no}: {case} is already listed at line {listed[case]} (developer.md §207)")
+                listed.setdefault(case, no)
+        for case in sorted(set(compared) & set(listed)):
+            errors.append(f"{rel}:{listed[case]}: {case} is in a table (line {compared[case]}) and also listed as "
+                          f"{VAL_HEADINGS[lang][2]!r}; remove it from this list (developer.md §207)")
+        for case in cases:
+            if case not in compared and case not in listed:
+                errors.append(f"{rel}: {case} is missing. This page covers every test and example case: add a row to a "
+                              f"table of its field (what the results are compared with, what agrees and what does not), "
+                              f"or, if they are compared with neither theory nor measurements, an item to the list "
+                              f"{VAL_HEADINGS[lang][2]!r} (developer.md §207)")
+        rows = [sum(len(sec["cases"][k]) for sec in pages[lang]) for k in (0, 1, 2)]
+        notes.append(f"info: {rel}: {len(pages[lang])} fields, {rows[0]} rows compared with theory, {rows[1]} with "
+                     f"experiments or observations, {rows[2]} cases compared with neither")
+    if len(pages) == 2:
+        if len(pages["ja"]) != len(pages["en"]):
+            errors.append(f"{VALIDATION['en']}: {len(pages['en'])} numbered sections, while {VALIDATION['ja']} has "
+                          f"{len(pages['ja'])}")
+        for ja, en in zip(pages["ja"], pages["en"]):
+            for part in (0, 1, 2):
+                a, b = ([row for _, row in sec["cases"][part]] for sec in (ja, en))
+                if a != b:
+                    k = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+                    no = en["cases"][part][k][0] if k < len(b) else en["no"]
+                    want = ", ".join(a[k]) if k < len(a) else "nothing more"
+                    errors.append(f"{VALIDATION['en']}:{no}: {en['title']!r}, {VAL_HEADINGS['en'][part]!r}: entry {k + 1} "
+                                  f"should be {want}, as in {VALIDATION['ja']} (developer.md §207)")
     return errors, notes
 
 
@@ -3271,17 +3477,17 @@ def main(argv=None) -> int:
     ap.add_argument("--root", default=Path(__file__).resolve().parents[2], type=Path)
     ap.add_argument("what", nargs="*",
                     choices=["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases",
-                             "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables",
-                             "footnotes", "ascii", "console"],
+                             "validation", "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc",
+                             "anchors", "tables", "footnotes", "ascii", "console"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
-    what = args.what or ["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases", "emphasis",
-                         "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors", "tables", "footnotes",
-                         "ascii", "console"]
+    what = args.what or ["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases",
+                         "validation", "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors",
+                         "tables", "footnotes", "ascii", "console"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide), ("toc", check_toc),
                      ("imports", check_imports), ("cicases", check_cicases), ("lengths", check_lengths),
-                     ("usecases", check_usecases),
+                     ("usecases", check_usecases), ("validation", check_validation),
                      ("emphasis", check_emphasis), ("testfigs", check_testfigs), ("math", check_math),
                      ("dates", check_dates), ("deps", check_deps), ("omp", check_omp), ("pagetoc", check_pagetoc),
                      ("anchors", check_anchors), ("tables", check_tables), ("footnotes", check_footnotes),

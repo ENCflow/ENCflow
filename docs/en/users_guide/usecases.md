@@ -11,6 +11,8 @@ A lookup from "the phenomenon you want to compute" to the combination of chapter
   subject is another phenomenon, followed by the verification cases (test/) that check it. Rows with "—" have neither yet.
 - The fields are a rough guide, and the same phenomenon may appear in more than one section. Such rows link to the same
   key points.
+- How far the computation of a phenomenon agrees with theory, experiments and field observations, and where it does not,
+  is listed by field in [Verification and validation](../validation.md).
 - Each phenomenon name links to a few lines of key points and caveats for that use. The detailed set-up is in each chapter,
   and the exact meaning of every parameter is in the [full parameter index](params_index.md).
 - Rows whose "Chapters" say "Not supported" are phenomena that ENCflow cannot compute yet (at the end of each table). Their

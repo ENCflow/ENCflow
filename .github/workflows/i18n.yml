@@ -1,5 +1,6 @@
 # ENCflow 文書の多言語化検査(docs/multilingual.md §7–§8)と文書・コードの一貫性検査
 #   合格条件は「検査ツールの単体テスト」「namelist と索引・設定例・検証ケース一覧の一致」と
+#   「検証の一覧(docs/validation.md)に、すべての検証ケースと例題が載っている」と
 #   「CI・夜間で回すケースが実行する Python が標準ライブラリだけを読む」と
 #   「src/Makefile の依存行が src/*.f90 の use 文と過不足なく一致する」と
 #   「OpenMP の parallel 構文が default(none) で、shared に載せた名前に構文の中で代入していない」と
@@ -115,7 +116,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/devdocs -p 'test_*.py'
       - name: Parameter index (ja/en) must match the namelist declarations
         run: python3 tools/params_index/check.py
-      - name: Settings examples and the test case list must match the code and the directories, the CI test scripts must import only the Python standard library, the dependency lines of src/Makefile must match the use statements, every OpenMP parallel construct must have default(none), the Fortran sources must have no non-ASCII text outside comments, and the shell and Python scripts must print no Japanese
+      - name: Settings examples and the test case list must match the code and the directories, the verification and validation list must cover every test case and example, the CI test scripts must import only the Python standard library, the dependency lines of src/Makefile must match the use statements, every OpenMP parallel construct must have default(none), the Fortran sources must have no non-ASCII text outside comments, and the shell and Python scripts must print no Japanese
         run: python3 tools/consistency/check.py
       - name: Module-scope state in src must match the ledger (no unregistered module variable, every group-B variable in a ctx swap, no implicit SAVE)
         run: python3 test/Scripts/Check_modstate.py --check
