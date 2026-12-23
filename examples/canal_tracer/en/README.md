@@ -151,7 +151,7 @@ make sens           # the 11 cases of the sensitivity study (optional; "Sensitiv
 ```
 
 On a computer with 4 cores (Xeon 2.1 GHz, 4 threads), `make run` takes about 45 minutes, `make sens` about 1 hour and
-15 minutes (estimated from short runs) and `make tables` about 2 minutes. The results do not depend on the number of threads.
+20 minutes (estimated from short runs) and `make tables` about 2 minutes. The results do not depend on the number of threads.
 
 The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`. `plot_results.py` uses only the
 finished cases for the figures and tables. The measured values in `data_godfrey1970/` are part of the example, so the

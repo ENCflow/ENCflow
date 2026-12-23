@@ -40,7 +40,8 @@ shape σ(h) is the fraction of the water-surface width at depths below the trans
 pair of an adjacent channel cell (ic, jc) and landside cell (il, jl), and it lowers the crest of the normal edge
 between them. By default (f_br_diag = 1) the four diagonal edges touching the site (dotted: two from the site's
 channel cell to the neighbours of the landside cell, two from the neighbours of the channel cell to the landside
-cell) drop to the same effective crest, so the passage width per breached cell becomes a full cell width. (c) The
+cell) drop to the same effective crest over the half on the side of the site, so the opened length per site becomes a
+full cell width. (c) The
 effective crest is lowered by the remaining fraction of br_series. The formulation of each mechanism and the basis of
 the defaults are in [Channels explained](channel_models.md).
 
@@ -151,9 +152,13 @@ Froude numbers of the river flow of 0.3–0.5 ([hydraulic laws](hydraulics.md) �
 ### Limits of levees
 
 - The weir formula has no inertia. When a levee is deeply submerged (landside ponding far above the crest, a closed
-  depression), the submerged-weir discharge is capped so that one step closes at most half of the level difference
-  between the two sides; this prevents the flow direction from reversing every other step (it has no effect on ordinary
-  overtopping near the crest).
+  depression), the flow direction would reverse every other step, so the discharge is capped at the amount that just
+  removes the level difference between the two sides in one step. The cap has no effect on ordinary overtopping, where the
+  level difference is large. The discharge over a deeply submerged levee is set by this cap and is smaller than the value
+  of the weir formula.
+- The discharge of the overflow formula is multiplied by the length of the wall carried by each edge. For levees along a
+  grid axis and at 45° the discharge per unit length of the wall is the value of the formula; in between it is up to 8 %
+  too large ([the explanation](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges)).
 - The advection term does not count the cell behind a virtual wall, even when it is wet. When a levee is deeply
   submerged and both banks form one flow, this is an approximation that does not count the lateral momentum exchange
   across the wall (the shear between the channel flow and the landside flow; [the explanation](channel_models.md) §1).
@@ -369,7 +374,7 @@ estimates, and remake the reaches whose stage you read with the recommended meth
 | River narrower than one cell | 0.99–1.00 (up to 0.6 cells), 0.88–0.97 (0.8 cells) | The channel mask often breaks |
 | Backwater upstream of a bend (2 cells wide, radius 2.5–7.5 times the width) | −1.0 to −0.1 cm from the fine grid | +1.7 to +7.5 cm |
 | Main-river stage at a confluence (bend + narrows, steady) | −0.05 m (−0.53 m without step 4) | −0.26 m |
-| Water on the landside in backwater flooding | 0.76–0.84 times (0.12–0.31 times without step 4) | 0.33–0.51 times |
+| Water on the landside in backwater flooding | 0.70–0.78 times (0.11–0.29 times without step 4) | 0.30–0.47 times |
 | Floodplain width along a river (both banks together) | about 0.9 cell narrower | about no error |
 
 The first six rows are conveyance width ÷ river width. At 1 the river carries what its width should; below 1 the
@@ -393,8 +398,10 @@ inside channel cells (mean of oblique rivers; section 7 of coarse_channel).
   cells (its waists). Where the stage must be accurate, refine the grid or check against observed stages.
 - **The amount of backwater flooding changes greatly with small differences of the stage at the confluence**: when the
   overflow is shallow, a stage difference of only 0.1 m at the confluence changes the overflow by 30–40 %. Even with the
-  recommended method, the water on the landside was 0.76–0.84 times that of the fine grid. Read coarse-grid results as
-  whether flooding occurs and as a guide to its amount.
+  recommended method, the water on the landside was 0.70–0.78 times that of the fine grid (50–60 % of the gap is excess
+  overflow over the one-cell crests of the fine grid; compared with a fine grid that caps it, 0.87–0.89 times;
+  [Overflow and free overfall](overflow.md) §3.2). Read coarse-grid results as whether flooding occurs and as a guide to
+  its amount.
 - **Only steady conveyance and the flood at one confluence have been checked**: the delay and attenuation of flood
   waves (channel storage), meanders, mid-channel bars, reaches of changing width and the connectivity of channel
   networks have not been checked.
@@ -477,7 +484,7 @@ a failure (levees must be enabled).
 
 ```
 &list_channel_breach
-  f_br_diag = 1                     ! also lower the diagonal edges touching the sites (default)
+  f_br_diag = 1                     ! also lower the diagonal edges at the ends of a site, on its side (default)
   br_cell(:,1) = 120, 45, 120, 44   ! site 1: channel cell ic,jc and landside cell il,jl
   br_series(:,1,1) = 0.0,  1.0      ! (time min, remaining crest fraction 0-1)
   br_series(:,2,1) = 60.0, 1.0      !   no breach until 60 min
@@ -490,7 +497,7 @@ a failure (levees must be enabled).
 |---|---|---|
 | br_cell(:,n) | (required) | channel cell (ic, jc) and landside cell (il, jl) of site n, adjacent within the 8 neighbours |
 | br_series(:,k,n) | (required) | (time min, remaining crest fraction 0–1) of site n; linear interpolation, end values held |
-| f_br_diag | 1 | 1 also lowers, to the same effective crest, the diagonal edges touching the channel cell or landside cell of a normal site (including the diagonals leading outward at both ends of the opening). 0 lowers only the site edges |
+| f_br_diag | 1 | 1 also lowers, to the same effective crest, the diagonal edges that carry the two ends of the side of a normal site, over the half on the side of the site (the opened length then equals the breach width). 0 lowers only the site edges |
 
 ### Specifying sites
 
@@ -512,13 +519,12 @@ a failure (levees must be enabled).
 ### Breach width and diagonal edges
 
 A failure spanning several cells is specified as multiple sites (the breach width is per edge). With the default
-f_br_diag = 1 the diagonal edges touching the sites open as well, and a breach 3–5 cells wide gives nearly the same
-discharge as a resolved levee (a levee present as DEM elevation; [prescribed bed motion](bedmotion.md) §5): 1.6 times for
-one cell, 1.2 for two (measured with 10 m cells and 1.5–1.7 m of head in the supplement of
-[examples/levee_breach](../../../examples/levee_breach/en/README.md)). With f_br_diag = 0, which lowers only the site
-edges, the diagonal links between neighbouring sites stay walls, so one site passes only about 0.4 dx of effective
-passage width (the passage-width share of a normal edge), 0.4 times the discharge of the resolved levee (for comparing
-with earlier versions see
+f_br_diag = 1 the diagonal edges at both ends of a site open as well, on the side of the site, and the opened length
+equals the breach width. The discharge is 0.93–0.97 times that of a resolved levee (a levee present as DEM elevation;
+[prescribed bed motion](bedmotion.md) §5) for breaches 1–5 cells wide (measured under the conditions of the supplement
+of [examples/levee_breach](../../../examples/levee_breach/en/README.md), with 10 m cells and 1.5–1.7 m of head). With
+f_br_diag = 0, which lowers only the site edges, the diagonal edges stay walls, so one site opens only about 0.4 dx (the
+length carried by a normal edge), 0.4 times the discharge of the resolved levee (for comparing with earlier versions see
 [changes that altered results](channel_models.md#7-changes-that-altered-results-for-comparing-with-earlier-versions)).
 
 ### Breach of a resolved levee
@@ -534,8 +540,9 @@ time history (both methods are compared in the supplement of
   levee body.
 - Flow through the breach also follows the weir formula (Honma); a breach lowered to the ground flows as a weir whose
   crest is the higher of the landside ground and the bed ([the explanation](channel_models.md) §4).
-- Breaches 1–2 cells wide pass more than the resolved levee (1.6 and 1.2 times). Read the discharge of a breach from
-  breaches 3 cells wide or more.
+- The discharge of a breach lowered to the ground is 3–7 % smaller than that of a resolved levee (under the conditions of
+  the supplement above). For levees that run between a grid axis and 45°, the opened length of a breach is a little longer
+  (1.05 to 1.14 times for 1 to 4 sites at 26.6°; [the explanation](channel_models.md) §4).
 
 **Outputs for this section**: the breach width and depth are not written. Check with the landward transect Q, the
 spread of `H0001...` behind the levee and the drop of transect Q downstream in the channel
@@ -697,6 +704,7 @@ written as fields.
 - [test/bendloss](../../../test/bendloss/en/README.md): in a one-cell-wide channel, compares the depth under lateral inflow with the theory of spatially varied flow (judged) and the artificial loss at 90° bends with a straight channel (displayed). Uniform flow in subgrid-width and diagonal channels and with the opening correction are experiments outside Run.sh, with no judgement.
 - [test/chichibu](../../../test/chichibu/en/README.md): real-terrain examples comparing channel masks, roughness, width and levee settings through flood-wave behaviour.
 - [test/wallpond](../../../test/wallpond/en/README.md): with a still pond behind the virtual walls of straight and 45° channels, the level in front of the walls agrees with the runs whose landside behind the walls is dry and with a resolved levee (the advection term does not count the cells behind the wall).
+- [test/wallflow](../../../test/wallflow/en/README.md): over levees, seawalls and paddy ridges that differ in direction and width of the river, and through breaches, the overflow equals the value of the overflow formula per unit length of the wall. No water leaks over the levees of rivers joined only at corners.
 - [test/sliver](../../../test/sliver/en/README.md): adding channel cells 0.01 m wide to a 45° one-cell channel and an axis-aligned two-cell channel leaves the channel level unchanged (cells of extremely small width count as outside the domain in the reassignment of openings and the conveyance ratio).
 - [test/bankhalo](../../../test/bankhalo/en/README.md): in a closed box with a levee-lined channel, the levels of both banks become equal over a deeply submerged levee, and the result agrees with one rank even when an MPI band boundary crosses the channel.
 - [test/gwwidth](../../../test/gwwidth/en/README.md): on channel-width cells, the volume exchanged between the subsurface and the surface is conserved and matches the rain total and a control without a channel width.
@@ -739,12 +747,11 @@ following.
 - **Levees are walls on edges, and breaches are given**: the width and slopes of levees and seepage inside the levee
   body are not represented, and failure by seepage (piping, sliding) is not computed ([use cases](usecases.md#uc-piping)).
   A breach gives the remaining fraction of the crest in time; the growth of the breach is not derived from erosion by
-  overtopping. A breach one or two cells wide carries more than a resolved levee (1.6 and 1.2 times with the default
-  `f_br_diag = 1`; read the discharge through a breach at widths of three cells or more;
-  [limits of breaches](#limits-of-breaches)).
+  overtopping. The discharge over levees that run obliquely to the grid is up to 8 % too large
+  ([limits of levees](#limits-of-levees)).
 - **What has been verified**: the tests check uniform flow in straight, bent and diagonal channels and with subgrid width
-  (bendloss), a pond beyond a wall (wallpond), cells of extremely narrow width (sliver) and the exchange of water in
-  cells with a cross-section shape (gwsect). The examples coarse_channel and confluence_backwater compare the ways of
+  (bendloss), a pond beyond a wall (wallpond), the overflow of levees (wallflow), cells of extremely narrow width (sliver)
+  and the exchange of water in cells with a cross-section shape (gwsect). The examples coarse_channel and confluence_backwater compare the ways of
   making channels on coarse grids with fine grids, and only steady conveyance and a flood at one confluence have been
   checked. The example levee_breach compares breaches with a computation of a resolved levee. No test or example
   compares with observed water levels or discharges of real rivers.

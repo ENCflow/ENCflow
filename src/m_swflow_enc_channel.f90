@@ -5,6 +5,8 @@ submodule(m_swflow_enc) m_swflow_enc_channel
   !   - build_channel_frw : エッジ別通過幅係数 frw(開口補正+幅キャップ)と
   !                         セル方向別通水率 cwx/cwy の構築(init で1回)
   !   - build_wfrac       : セルの河道平面積率 wfrac の構築(init で1回)
+  !   - wall_length_init  : 仮想壁面のエッジが受け持つ壁の長さの重み wlw・wws と、閉じる斜めの辺
+  !                         (f_wall_length = 1。init で1回。§203)
   !   - bank_wall         : 堤防(仮想壁面)エッジの uve1/mne1 上書き
   !                         (calc_kth_momentum から毎エッジ呼ばれるホット
   !                          コール。submodule 境界のインライン化は
@@ -24,7 +26,7 @@ submodule(m_swflow_enc) m_swflow_enc_channel
   use m_sysparam, only : t_sysparam
   use m_geoinfo, only : t_geoinfo, zbank_min
   use m_state, only : t_state
-  use m_parallel, only : dcp, par_stop, par_allreduce_maxi
+  use m_parallel, only : dcp, par_stop, par_info, par_allreduce_maxi, par_allreduce_sumi
   use m_util, only : itoa
   use list_channel, only : t_list_channel, nbrsmax, nbrvmax
   ! 時系列補間は m_boundary の公開手続きを共用する(以前あった同一実装の
@@ -122,8 +124,8 @@ module subroutine build_channel_frw(g)
   ! 直線の軸 1 セル河道で lpy·dy → dy(自然幅)にするのと対称。塞がり判定は
   ! 両端セルから見た平均(軸の規則と同形)。屈曲部では開いた軸エッジと
   ! 斜めエッジの両方が増強されるため横断合計が自然幅を超える
-  ! (channel_model.md §3)
-  if (chn%have_bopen) then
+  ! (channel_model.md §3)。4 近傍(p_diagratio = 0)は斜めの辺に幅がないので、振り替え先がない
+  if (chn%have_bopen .and. geo%l8(1) > 0) then
     do j = jlo, min(dcp%jeh - 1, g%ny - 1)
       do i = dcp%ish, dcp%ieh - 1
         if (is_channel(g, i, j) .and. is_channel(g, i+1, j+1)) then
@@ -335,6 +337,290 @@ end subroutine
 
 
 !----------------------------------------------------------------------
+! 仮想壁面のエッジが受け持つ壁の長さ(f_wall_length = 1。developer.md §203。ENCflow 独自)
+!
+!   8 方向の辺は、軸の辺も斜めの辺も通過幅 l8 を持つ(正方セルの既定で 0.414Δ)。まっすぐな壁(格子の軸に平行)を
+!   またぐ辺は、1 セルあたり軸の辺 1 本と斜めの辺 2 本で、斜めの辺が壁に沿って受け持つ長さは ldy·dy(0.293Δ)なのに、
+!   通過幅 0.414Δ をそのまま使うと合計が 1.243Δ になり、越流の式の流量が壁の長さあたり 1.24 倍になる。
+!   辺ごとの重み w = 受け持つ壁の長さ / 通過幅 を、越流の式が決めた流速・流量に掛ける。
+!
+!   - 斜めの辺(2 × 2 のセルの対角): 2 × 2 のセルの水・陸が
+!       列でそろう(壁は y 方向に走る): ldy·dy / l8(1)
+!       行でそろう(壁は x 方向に走る): ldx·dx / l8(1)
+!       どちらでもない(壁の角)       : 2 つの平均
+!     正方セルではどれも 1/√2。まっすぐな壁では、壁に直角な単位ベクトルの、辺の向きの成分に等しい
+!     (壁を直角に越える流れの、斜めの辺の成分)
+!   - 角でつながる川(2 × 2 のセルの対角 2 つが川、もう 2 つが陸)に壁があるとき: 陸どうしの斜めの辺が川をまたいで
+!     両岸をつないでいる。川がつながっているのだから陸は切れていると見なして、この辺を閉じ(frw = 0)、
+!     この角で消えた「陸—川の斜めの辺」の分(左右の岸に 1 本ずつ)を、角に接する軸の辺 4 本に等分して足す
+!     (1 本あたり (ldx·dx + ldy·dy)/4)。海岸堤防では海側のセルを川と同じに数える
+!   - 壁が計算領域の端(領域の外・無効のセル)で終わる軸の辺: 端の先に斜めの辺がないので、端の分(ldy·dy か ldx·dx)を
+!     その辺に足す(壁でない辺では、開口の動的な振り替え fwd が同じ量を足している)
+!   - p_diagratio = 0(4 近傍)では斜めの辺に幅がないので、重みは 1 のまま、閉じる辺もない(軸の辺の合計は階段の長さ)
+!
+!   この重みで、まっすぐな壁を越える幅の合計は、壁の長さの cosθ + 0.414 sinθ 倍(θ は壁と格子の軸の角度 0〜45°。
+!   0°・45° で 1、最大 1.082)になる。向きによらず 1 にする配分は、通過幅を使うかぎり作れない。
+!
+!   wws は、セルに接する壁の辺の mn2dh × w の合計(全部の壁の辺が同じ単位幅流量で流れたときの、水位の変化の係数)。
+!   1 ステップで水位差を追い越さない上限(wall_cap)の分母。水位を与える海のセル(sw)は流量で水位が変わらないので 0
+!
+!   MPI: 行 jsh..jeh のセルだけから、各ランクが冗長に作る。正しい値になるのは、2 × 2 のセルと 8 近傍がこの範囲に
+!   収まる行で、読み手(js-1..je+1 のセルに接する辺)をすべて含む。壁の判定は bank_init と同じく初期の地盤 g%z。
+!   河床が動いて後から壁になった辺のために、天端を持つセルの辺には、壁でなくても重みを入れておく
+!----------------------------------------------------------------------
+module subroutine wall_length_init(g)
+  type(t_geoinfo), intent(in) :: g
+  integer :: i, j, k, in, jn, ie, je, jlo, jhi, ilo, ihi, kc
+  integer :: nc(1)                          ! 閉じた辺の数(全域)
+  integer, allocatable :: ic(:,:)           ! 角 (i+1/2, j+1/2): 閉じる斜めの辺の成分 1・3(なければ 0)
+
+  jlo = max(dcp%jsh, 1)
+  jhi = min(dcp%jeh, g%ny)
+  ilo = max(dcp%ish, 1)
+  ihi = min(dcp%ieh, g%nx)
+  allocate(chn%wlw(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 1.0)
+  allocate(chn%wws(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+
+  ! --- 閉じる斜めの辺 ---
+  allocate(ic(dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0)
+  nc(1) = 0
+  if (geo%l8(1) > 0.0) then
+    do j = jlo, jhi - 1
+      do i = ilo, ihi - 1
+        kc = closed_corner(g, i, j)
+        if (kc == 0) cycle
+        ic(i,j) = kc
+        if (j >= dcp%js .and. j <= dcp%je) nc(1) = nc(1) + 1
+      end do
+    end do
+  end if
+  call par_allreduce_sumi(nc)
+  chn%have_wclose = nc(1) > 0
+  if (chn%have_wclose) then
+    if (.not. chn%have_frw) then            ! 開口補正も河道幅もない計算(f_bank_opening = 0・海岸堤防だけ)
+      allocate(chn%frw(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 1.0)
+      chn%have_frw = .true.
+    end if
+    do j = jlo, jhi - 1
+      do i = ilo, ihi - 1
+        if (ic(i,j) > 0) chn%frw(ic(i,j),i,j) = 0.0
+      end do
+    end do
+  end if
+
+  ! --- 辺の重み ---
+  do j = jlo, jhi
+    do i = ilo, ihi
+      do k = 1, 4
+        in = i + din(k)
+        jn = j + djn(k)
+        if (in < ilo .or. in > ihi .or. jn < jlo) cycle
+        if (static_wall(g, i, j, in, jn) == 0) cycle
+        ie = i + die(k)
+        je = j + dje(k)
+        select case (k)
+          case (4)
+            chn%wlw(k,ie,je) = axis_wall_weight(g, k, ie, je, min(ic(ie,je-1), 1) + min(ic(ie,je), 1))
+          case (2)
+            chn%wlw(k,ie,je) = axis_wall_weight(g, k, ie, je, min(ic(ie-1,je), 1) + min(ic(ie,je), 1))
+          case default
+            if (geo%skip8(k)) cycle
+            chn%wlw(k,ie,je) = diag_wall_weight(wall_water(g, ie, je), wall_water(g, ie+1, je), &
+                                                wall_water(g, ie, je+1), wall_water(g, ie+1, je+1), g%dx, g%dy)
+        end select
+      end do
+    end do
+  end do
+
+  ! --- セルに接する壁の辺の合計 ---
+  do j = jlo, jhi
+    do i = ilo, ihi
+      if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
+      do k = 1, 8
+        in = i + din(k)
+        jn = j + djn(k)
+        if (in < ilo .or. in > ihi .or. jn < jlo .or. jn > jhi) cycle
+        if (static_wall(g, i, j, in, jn) < 2) cycle
+        chn%wws(i,j) = chn%wws(i,j) + geo%mn2dh(k) * chn%wlw(ke(k), i+die(k), j+dje(k))
+      end do
+    end do
+  end do
+
+  call par_info("swflow_enc: overflow of levees and seawalls per length of the wall (f_wall_length = 1); " // &
+                itoa(nc(1)) // " diagonal land link(s) across walled channels closed")
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 2 × 2 のセル (i,j)・(i+1,j)・(i,j+1)・(i+1,j+1) の角で閉じる斜めの辺の成分(1・3)。なければ 0
+!   対角 2 つが水(川・海側)、もう 2 つが陸で、角に接する軸の辺 4 本のどれかが壁のとき、陸どうしの辺を閉じる
+!----------------------------------------------------------------------
+function closed_corner(g, i, j) result(kc)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: i, j
+  integer :: kc
+  integer :: la, lb, lc, ld
+  kc = 0
+  if (min(g%x(i,j), g%x(i+1,j), g%x(i,j+1), g%x(i+1,j+1)) <= 0) return
+  la = wall_water(g, i, j)
+  lb = wall_water(g, i+1, j)
+  lc = wall_water(g, i, j+1)
+  ld = wall_water(g, i+1, j+1)
+  if (la /= ld .or. lb /= lc .or. la == lb) return
+  if (max(static_wall(g, i, j, i+1, j), static_wall(g, i, j, i, j+1), &
+          static_wall(g, i+1, j, i+1, j+1), static_wall(g, i, j+1, i+1, j+1)) < 2) return
+  kc = 1                          ! (i,j)-(i+1,j+1) が陸どうし
+  if (la > 0) kc = 3              ! (i,j+1)-(i+1,j) が陸どうし
+end function
+
+
+!----------------------------------------------------------------------
+! 仮想壁面の水の側のセルか(1: 川・海、0: 陸・無効のセル)
+!----------------------------------------------------------------------
+function wall_water(g, i, j) result(n)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: i, j
+  integer :: n
+  n = 0
+  if (g%x(i,j) <= 0) return
+  if (g%rw(i,j) > 0 .or. g%sw(i,j) > 0) n = 1
+  if (chn%have_swall) then
+    if (g%ssw(i,j) > 0) n = 1
+  end if
+end function
+
+
+!----------------------------------------------------------------------
+! 2 セルの間の仮想壁面(河道の堤防・海岸堤防)の、初期の地盤での判定
+!   0: 天端が与えられていない、1: 天端はあるが両側の地盤より高くない(壁でない)、2: 壁
+!   bank_edge(時刻の地盤)・swall_edge と同じセルの組。水田の畦畔は含まない
+!----------------------------------------------------------------------
+function static_wall(g, ia, ja, ib, jb) result(n)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: ia, ja, ib, jb
+  integer :: n
+  n = 0
+  if (g%x(ia,ja) <= 0 .or. g%x(ib,jb) <= 0) return
+  if (chn%have_swall) then
+    if (swall_edge(g, ia, ja, ib, jb)) then
+      n = 2
+      return
+    end if
+  end if
+  if (.not. chn%have_bank) return
+  if (g%sw(ia,ja) > 0 .or. g%sw(ib,jb) > 0) return
+  if (g%rw(ia,ja) > 0 .and. g%rw(ib,jb) <= 0) then
+    if (g%zbank(ia,ja) <= zbank_min) return
+    n = 1
+    if (is_wall(g%zbank(ia,ja), g%z(ia,ja), g%z(ib,jb))) n = 2
+  else if (g%rw(ib,jb) > 0 .and. g%rw(ia,ja) <= 0) then
+    if (g%zbank(ib,jb) <= zbank_min) return
+    n = 1
+    if (is_wall(g%zbank(ib,jb), g%z(ib,jb), g%z(ia,ja))) n = 2
+  end if
+end function
+
+
+!----------------------------------------------------------------------
+! 軸の辺(成分 4: (ie,je)-(ie+1,je)、成分 2: (ie,je)-(ie,je+1))が受け持つ壁の長さ / 通過幅
+!   nc: 辺の両端の角のうち、斜めの辺を閉じた(水田では重みを 0 にした)角の数
+!----------------------------------------------------------------------
+function axis_wall_weight(g, k, ie, je, nc) result(w)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: k, ie, je, nc
+  real :: w
+  w = geo%l8(k) + nc * (geo%ldy * g%dy + geo%ldx * g%dx) / 4
+  if (k == 4) then
+    if (off_cell(g, ie, je-1) .and. off_cell(g, ie+1, je-1)) w = w + geo%ldy * g%dy
+    if (off_cell(g, ie, je+1) .and. off_cell(g, ie+1, je+1)) w = w + geo%ldy * g%dy
+  else
+    if (off_cell(g, ie-1, je) .and. off_cell(g, ie-1, je+1)) w = w + geo%ldx * g%dx
+    if (off_cell(g, ie+1, je) .and. off_cell(g, ie+1, je+1)) w = w + geo%ldx * g%dx
+  end if
+  w = w / geo%l8(k)
+end function
+
+
+! 計算領域の外か、無効のセルか
+function off_cell(g, i, j) result(res)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: i, j
+  logical :: res
+  res = .true.
+  if (i < 1 .or. i > g%nx .or. j < 1 .or. j > g%ny) return
+  res = g%x(i,j) <= 0
+end function
+
+
+!----------------------------------------------------------------------
+! 斜めの辺が受け持つ壁の長さ / 通過幅。2 × 2 のセルの札(水・陸、または区画の番号)が壁の向きを決める
+!   la: (i,j)、lb: (i+1,j)、lc: (i,j+1)、ld: (i+1,j+1)。斜めの辺に幅があるときだけ呼ぶ
+!----------------------------------------------------------------------
+function diag_wall_weight(la, lb, lc, ld, dx, dy) result(w)
+  integer, intent(in) :: la, lb, lc, ld
+  real, intent(in) :: dx, dy
+  real :: w
+  if (la == lb .and. lc == ld) then             ! 行でそろう(壁は x 方向に走る)
+    w = geo%ldx * dx / geo%l8(1)
+  else if (la == lc .and. lb == ld) then        ! 列でそろう(壁は y 方向に走る)
+    w = geo%ldy * dy / geo%l8(1)
+  else
+    w = (geo%ldx * dx + geo%ldy * dy) / 2 / geo%l8(1)
+  end if
+end function
+
+
+!----------------------------------------------------------------------
+! 越流の式の流速・流量に、辺が受け持つ壁の長さの重みを掛ける(f_wall_length = 1。k は 1〜4、(ie,je) は辺のスロット)
+!   流量: 重みを掛ける。連続式が後で掛ける動的な振り替えの係数 fwd は割っておく(逆止弁の堤防の辺だけ 1 と
+!     違い得る。fwd_wall)
+!   流速: 式の流速は壁に直角なので、辺の向きの成分にする。まっすぐな壁の斜めの辺では成分が重みに等しい
+!     (正方セルで 1/√2)。これで、壁の両側のセルの流速が、斜めの辺のない 4 近傍の計算と合う(掛けないと
+!     1.1〜1.2 倍になる。§203)。閉じた角に接する軸の辺の重みは 1 を超えるが、流速は式の流速を超えない
+!----------------------------------------------------------------------
+subroutine wall_weight(k, ie, je, uve1, mne1)
+  integer, intent(in) :: k, ie, je
+  real, intent(inout) :: uve1, mne1
+  real :: w
+  w = chn%wlw(k,ie,je)
+  uve1 = uve1 * min(w, 1.0)
+  if (chn%have_fwd) w = w / chn%fwd(k,ie,je)
+  mne1 = mne1 * w
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 越流の式の流量が、1 ステップで両側の水位差を追い越さない上限(f_wall_length = 1。§68.29 (C') の改定。§203)
+!   堰公式は慣性のない代数則で、天端が水面より十分下(深い湛水)では、1 ステップで移る水量が水位差を追い越して
+!   2Δt 振動になる。両側のセルの壁の辺がすべてこの単位幅流量で流れたとき、水位差がちょうどなくなる流量を上限にする:
+!     q ≤ |Δws| / (Σ_1(mn2dh·w)/af_1 + Σ_2(mn2dh·w)/af_2)
+!   水位の応答は実効平面積率 af(gv·wfrac·σ 比)で換算する。水位を与える海のセル(sw)は流量で変わらない。上限が
+!   効くのは追い越し域だけで、天端近くの本来の堰流れでは恒等。w は呼び出しの辺の重み(初期化の後に壁になった辺は
+!   合計に入っていないので、少なくとも自分の分は数える)。重みを掛ける前の流量に掛ける
+!----------------------------------------------------------------------
+subroutine wall_cap(g, s, k, w, ia, ja, ib, jb, dws, uve1, mne1)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: k                  ! 近傍方向(mn2dh の添字)
+  real, intent(in) :: w                     ! この辺の重み
+  integer, intent(in) :: ia, ja, ib, jb     ! 辺の両側のセル
+  real, intent(in) :: dws                   ! 両側の水位の差
+  real, intent(inout) :: uve1, mne1
+  real :: own, a, qcap, cor
+  own = geo%mn2dh(k) * w
+  a = 0.0
+  if (g%sw(ia,ja) <= 0) a = a + max(chn%wws(ia,ja), own) / s%af(ia,ja)
+  if (g%sw(ib,jb) <= 0) a = a + max(chn%wws(ib,jb), own) / s%af(ib,jb)
+  if (abs(mne1) * a > abs(dws)) then
+    qcap = abs(dws) / a
+    cor = qcap / abs(mne1)
+    mne1 = mne1 * cor
+    uve1 = uve1 * cor
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
 ! 堤防(仮想壁面)エッジの処理(developer.md §17)
 !   河道セル(rw>0)と堤内地セル(rw=0 の陸)の間の全エッジ(対角含む)に
 !   セル天端標高 g%zbank(河道セル持ち)の仮想壁を立て、f_bank_mode に
@@ -343,7 +629,7 @@ end subroutine
 !   海(sw)が絡むエッジは rivermouth_drop の管轄なので対象外。
 !   calc_kth_momentum から対象エッジ判定込みで毎エッジ呼ばれる
 !----------------------------------------------------------------------
-module subroutine seawall_wall(p, g, s, i, j, in, jn, uve1, mne1)
+module subroutine seawall_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
   ! 海岸堤防(仮想壁面の海岸応用。§17.1・handoff 1o 改訂設計)。
   ! 「天端を持つ陸側セル」と「海側セル(ssw = fn_seaside ∪ sw)」の間の
   ! 全エッジ(対角含む)に仮想壁を立てる。天端は陸側(保護側)セルの
@@ -353,15 +639,20 @@ module subroutine seawall_wall(p, g, s, i, j, in, jn, uve1, mne1)
   ! 開口。水理モード f_swall_mode は f_bank_mode と同義(0:越流のみ,
   ! 1:フラップ=陸閘・水門相当(陸→海の排水のみ通し海→陸は天端まで
   ! 遮断), 2:強制排水=排水機場相当)。越流は本間公式(bank_weir_flux
-  ! を共用)
+  ! を共用)。f_wall_length = 1 では、式の流量に、1 ステップで水位差を
+  ! 追い越さない上限と、辺が受け持つ壁の長さの重みを掛ける(§203。
+  ! 0 では河道の堤防にある上限もない)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer, intent(in) :: i, j     ! 中心セルのインデックス
+  integer, intent(in) :: k        ! 近傍方向(1〜4。mn2dh の添字)
   integer, intent(in) :: in, jn   ! 近傍セルのインデックス
   real, intent(inout) :: uve1, mne1  ! エッジの流速・流量(中心→近傍が正)
   integer :: ic, jc               ! 海側セルのインデックス
   integer :: il, jl               ! 陸側セルのインデックス
+  integer :: ie, je               ! エッジのスロット
+  integer :: nf                   ! 流量を決めた式(0: なし(閉じた壁・逆止弁を通る流れ)、1: 越流、2: 強制排水)
   real :: sgn                     ! 陸→海向きの符号(中心→近傍が正)
   real :: zc                      ! 天端標高
   real :: wsr, wsl                ! 海側・陸側の水位
@@ -383,17 +674,20 @@ module subroutine seawall_wall(p, g, s, i, j, in, jn, uve1, mne1)
   wsr = s%z(ic,jc) + max(s%h(ic,jc), 0.0)
   wsl = s%z(il,jl) + max(s%h(il,jl), 0.0)
 
+  nf = 0
   select case (chn%f_swall_mode)
   case (e_bank_pump)
     ! 強制排水(排水機場): 天端以下では海側水位によらず陸側の全水深で
     ! 段落ち排水。どちらかの水位が天端を超えたら双方向の堰越流に切替
     if (max(wsr, wsl) > zc) then
       call bank_weir_flux(p%gg, wsr, wsl, zc, sgn, uve1, mne1)
+      nf = 1
     else
       h = max(s%h(il,jl), 0.0)
       u = ((2. / 3.)**(3. / 2)) * sqrt(p%gg * h)
       uve1 = sgn * u
       mne1 = sgn * u * h
+      nf = 2
     end if
   case (e_bank_oneway)
     ! フラップ(陸閘・水門): 陸側水位が高い間は壁なしの通常計算のまま
@@ -406,6 +700,7 @@ module subroutine seawall_wall(p, g, s, i, j, in, jn, uve1, mne1)
       end if
     else if (wsr > zc) then
       call bank_weir_flux(p%gg, wsr, wsl, zc, sgn, uve1, mne1)
+      nf = 1
     else
       uve1 = 0
       mne1 = 0
@@ -414,11 +709,20 @@ module subroutine seawall_wall(p, g, s, i, j, in, jn, uve1, mne1)
     ! 越流のみ(単純堤防): 双方向とも天端までは不透過、超えたら堰越流
     if (max(wsr, wsl) > zc) then
       call bank_weir_flux(p%gg, wsr, wsl, zc, sgn, uve1, mne1)
+      nf = 1
     else
       uve1 = 0
       mne1 = 0
     end if
   end select
+
+  ! 式が決めた流量の上限と、辺が受け持つ壁の長さ(§203)
+  if (opt%f_wall_length > 0 .and. nf > 0) then
+    ie = i + die(k)
+    je = j + dje(k)
+    if (nf == 1) call wall_cap(g, s, k, chn%wlw(k,ie,je), ic, jc, il, jl, wsr - wsl, uve1, mne1)
+    call wall_weight(k, ie, je, uve1, mne1)
+  end if
 end subroutine
 
 
@@ -505,9 +809,50 @@ end function
 
 
 !----------------------------------------------------------------------
+! 堤防の壁のエッジ (ic,jc)-(il,jl) を、壁に沿う 2 つの半分に分けた、破堤後の天端(f_wall_length = 1。§203)
+!   斜めのエッジは、2 × 2 のセルを通る壁の、となり合う 2 つの面の半分ずつを受け持つ。半分 1 は横のセル (il,jc) に
+!   接する面((il,jc) が陸なら (ic,jc)-(il,jc)、川なら (il,jc)-(il,jl))、半分 2 は横のセル (ic,jl) に接する面。
+!   破堤サイト(軸のエッジ)は、自分の面の側の半分だけを下げる。破堤口の端の斜めのエッジは、半分が破堤口、半分が
+!   残った堤防になる。斜めのエッジを直に指定したサイトと、軸のエッジのサイトは、エッジの全部を下げる。
+!   f_br_diag = 0 では、指定したエッジだけが下がる
+!   照合する行は breach_crest と同じ(河道セルの行 jc−1..jc+1)
+!----------------------------------------------------------------------
+subroutine breach_crest_halves(ic, jc, il, jl, z1, z2)
+  integer, intent(in) :: ic, jc, il, jl
+  real, intent(inout) :: z1, z2             ! 半分 1・2 の天端(入り: 堤防の天端、出: 破堤後の天端)
+  integer :: n, isite, jr
+  if (jc < lbound(chn%ibr0,1) .or. jc > ubound(chn%ibr0,1)) return
+  do n = chn%ibr0(jc), chn%ibr1(jc)         ! この行のサイトだけ照合
+    isite = chn%ibrs(n)
+    if (chn%br(isite)%ic == ic .and. chn%br(isite)%il == il .and. chn%br(isite)%jl == jl) then
+      z1 = chn%br(isite)%zeff
+      z2 = z1
+      exit
+    end if
+  end do
+  if (chn%br_diag == 0) return
+  if (abs(ic - il) /= 1 .or. abs(jc - jl) /= 1) return
+  do jr = max(jc - 1, lbound(chn%ibr0,1)), min(jc + 1, ubound(chn%ibr0,1))
+    do n = chn%ibr0(jr), chn%ibr1(jr)
+      isite = chn%ibrs(n)
+      if (chn%br(isite)%ic == ic .and. chn%br(isite)%jc == jc) then
+        ! 同じ河道セルの軸の面: (ic,jc)-(il,jc) は半分 1、(ic,jc)-(ic,jl) は半分 2
+        if (chn%br(isite)%il == il .and. chn%br(isite)%jl == jc) z1 = min(z1, chn%br(isite)%zeff)
+        if (chn%br(isite)%il == ic .and. chn%br(isite)%jl == jl) z2 = min(z2, chn%br(isite)%zeff)
+      else if (chn%br(isite)%il == il .and. chn%br(isite)%jl == jl) then
+        ! 同じ堤内地セルの軸の面: (il,jc)-(il,jl) は半分 1、(ic,jl)-(il,jl) は半分 2
+        if (chn%br(isite)%ic == il .and. chn%br(isite)%jc == jc) z1 = min(z1, chn%br(isite)%zeff)
+        if (chn%br(isite)%ic == ic .and. chn%br(isite)%jc == jl) z2 = min(z2, chn%br(isite)%zeff)
+      end if
+    end do
+  end do
+end subroutine
+
+
+!----------------------------------------------------------------------
 ! セルごとの堤防壁エッジ本数 nwall(帯+ハロ)。bank_wall が参照するのは
 ! 自帯セルとその近傍(js-1..je+1)で、その 8 近傍は jsh..jeh に収まる
-! (ハロ 2)。壁判定は静的(g%z)。§68.29 (C')
+! (ハロ 2)。壁判定は静的(g%z)。§68.29 (C')。f_wall_length = 0 だけが使う
 !----------------------------------------------------------------------
 module subroutine bank_init(g)
   type(t_geoinfo), intent(in) :: g
@@ -544,8 +889,10 @@ module subroutine bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
   real, intent(inout) :: uve1, mne1  ! エッジの流速・流量(中心→近傍が正)
   integer :: ic, jc               ! 河道側セルのインデックス
   integer :: il, jl               ! 堤内地側セルのインデックス
+  integer :: ie, je               ! エッジのスロット
   real :: sgn                     ! 堤内地→河道向きの符号(中心→近傍が正)
-  real :: zc                      ! 天端標高
+  real :: z1, z2                  ! エッジの 2 つの半分の天端標高(破堤口の端の斜めのエッジだけ違う。§203)
+  real :: zc                      ! 天端標高(2 つの半分の低い方)
   real :: zp                      ! 水田の区画の畦畔の天端標高
   real :: wsr, wsl                ! 河道側・堤内地側の水位
   real :: h, u
@@ -561,27 +908,43 @@ module subroutine bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
   else
     return
   end if
-  zc = g%zbank(ic,jc)
+  z1 = g%zbank(ic,jc)
   ! 天端が両側地盤より高いエッジだけが壁(§68.29 (B)。天端なし、または
   ! 天端が河床・堤内地地盤以下のエッジは通常計算のまま = 地盤が段差)
-  if (.not. is_wall(zc, s%z(ic,jc), s%z(il,jl))) return
+  if (.not. is_wall(z1, s%z(ic,jc), s%z(il,jl))) return
+  ie = i + die(k)
+  je = j + dje(k)
 
   ! 破堤サイトのエッジなら実効天端に差し替える(行バケットで
-  ! サイトのない行は整数比較1回で素通り。§18)
-  if (chn%have_breach) zc = breach_crest(ic, jc, il, jl, zc)
+  ! サイトのない行は整数比較1回で素通り。§18)。f_wall_length = 1 では、破堤口の
+  ! 端の斜めのエッジは破堤口の側の半分だけを下げる(§203)
+  z2 = z1
+  if (chn%have_breach) then
+    if (opt%f_wall_length > 0) then
+      call breach_crest_halves(ic, jc, il, jl, z1, z2)
+    else
+      z1 = breach_crest(ic, jc, il, jl, z1)
+      z2 = z1
+    end if
+  end if
 
   ! エッジごとの実効天端: 天端は堤内地側の地盤と河道側の河床を下回れない
   ! (セル 1 値の天端が堤内地地盤を下回るエッジでは、越流水深 h1 に地盤差が
   ! 乗って斜面側の水量を超える落差流が立つ。§68.12 の発散機構。河床を
   ! 下回る天端も同様に河道側で落差が乗るため河床で下限する。天端が両地盤
   ! 以上のエッジでは恒等。§68.25)
-  zc = max(zc, s%z(il,jl), s%z(ic,jc))
+  z1 = max(z1, s%z(il,jl), s%z(ic,jc))
+  z2 = max(z2, s%z(il,jl), s%z(ic,jc))
 
   ! 水田の区画の畦畔と重なるエッジ(区画のセルが堤防のある河道セルに接する)は天端の大きい方
   ! (破堤で堤防の天端が下がっても畦畔は残る。表現 B。§127.8)
   if (chn%have_pwall) then
-    if (pwall_kind(g, i, j, k, in, jn, zp) > 0) zc = max(zc, zp)
+    if (pwall_kind(g, i, j, k, in, jn, zp) > 0) then
+      z1 = max(z1, zp)
+      z2 = max(z2, zp)
+    end if
   end if
+  zc = min(z1, z2)
 
   wsr = s%z(ic,jc) + max(s%h(ic,jc), 0.0)
   wsl = s%z(il,jl) + max(s%h(il,jl), 0.0)
@@ -600,6 +963,7 @@ module subroutine bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
       u = ((2. / 3.)**(3. / 2)) * sqrt(p%gg * h)
       uve1 = sgn * u
       mne1 = sgn * u * h
+      if (opt%f_wall_length > 0) call wall_weight(k, ie, je, uve1, mne1)
     end if
   case (e_bank_oneway)
     ! 樋門(逆止弁): 堤内水位が高い間は壁なしの通常計算のまま通す
@@ -632,13 +996,27 @@ contains
   !--------------------------------------------------------------------
   ! 堤防の天端の堰越流(本間公式)。係数 bank_cw を与えたときだけ係数を変える(省略時は従来の
   ! 式のまま = 0.35・0.91 の定数の式。C × (0.91/0.35) の形で既定を計算すると 0.91 と最終桁が
-  ! 違い得るため、経路を分ける。§162)
+  ! 違い得るため、経路を分ける。§162)。2 つの半分の天端が違うエッジ(破堤口の端の斜めのエッジ。
+  ! f_wall_length = 1 だけ。§203)は、流量が半分ずつの流量の平均、流速が流量で重み付けした平均
+  ! (通っている水の流速。閉じた半分では薄まらない)
   !--------------------------------------------------------------------
   subroutine levee_weir
+    real :: u2, q2
+    call weir_at(z1, uve1, mne1)
+    if (z2 /= z1) then
+      call weir_at(z2, u2, q2)
+      if (mne1 + q2 /= 0.0) uve1 = (uve1 * mne1 + u2 * q2) / (mne1 + q2)
+      mne1 = (mne1 + q2) / 2
+    end if
+  end subroutine
+
+  subroutine weir_at(z, ue, qe)
+    real, intent(in) :: z
+    real, intent(out) :: ue, qe
     if (opt%bank_cw > -9998.0) then
-      call bank_weir_flux(p%gg, wsr, wsl, zc, sgn, uve1, mne1, opt%bank_cw)
+      call bank_weir_flux(p%gg, wsr, wsl, z, sgn, ue, qe, opt%bank_cw)
     else
-      call bank_weir_flux(p%gg, wsr, wsl, zc, sgn, uve1, mne1)
+      call bank_weir_flux(p%gg, wsr, wsl, z, sgn, ue, qe)
     end if
   end subroutine
 
@@ -650,10 +1028,17 @@ contains
   ! 1 ステップで縮めないよう流量に上限を掛ける。セルの壁エッジ本数 nwall
   ! で按分する(全壁エッジが同時に同じ上限まで流しても追い越さない)。
   ! 水位の応答は実効平面積率 af(gv·wfrac·σ 比)で換算する。上限が効くのは
-  ! 追い越し域だけで、天端近くの本来の堰流れでは恒等
+  ! 追い越し域だけで、天端近くの本来の堰流れでは恒等。
+  ! f_wall_length = 1 では、辺が受け持つ壁の長さで数えた、水位差までの上限
+  ! (wall_cap)と、その長さの重み(wall_weight)に替わる(§203)
   !--------------------------------------------------------------------
   subroutine cap_overshoot
     real :: qcap, cor
+    if (opt%f_wall_length > 0) then
+      call wall_cap(g, s, k, chn%wlw(k,ie,je), ic, jc, il, jl, wsr - wsl, uve1, mne1)
+      call wall_weight(k, ie, je, uve1, mne1)
+      return
+    end if
     qcap = 0.5 * abs(wsr - wsl) / (geo%mn2dh(k) * (real(chn%nwall(ic,jc)) / s%af(ic,jc) &
                                               + real(chn%nwall(il,jl)) / s%af(il,jl)))
     if (abs(mne1) > qcap) then
@@ -674,7 +1059,8 @@ end subroutine
 !   高い先は停止。collective)、セルの壁エッジの本数 nwall に畦畔・落水口のエッジを足す
 !   (堤防の壁と重なるエッジは bank_init が数えているので足さない)。静的(初期の地盤
 !   g%z)。nwall は bank_init と同じく行 jsh..jeh の
-!   範囲で数える(使うのは js-1..je+1)
+!   範囲で数える(使うのは js-1..je+1)。f_wall_length = 1 では、nwall の代わりに、エッジが受け持つ
+!   壁の長さの重み wlw と、その合計 wws を作る(plot_wall_length。§203)
 !----------------------------------------------------------------------
 module subroutine m_swflow_enc_set_plot_walls(g, pid, pod, pcl, hlev, dev, gt)
   type(t_geoinfo), intent(in) :: g
@@ -755,6 +1141,12 @@ module subroutine m_swflow_enc_set_plot_walls(g, pid, pod, pcl, hlev, dev, gt)
     call par_stop(trim(msg)//" (outlet cell ("//itoa(ib)//","//itoa(jb)//"))")
   end if
 
+  ! --- エッジが受け持つ壁の長さ(f_wall_length = 1。§203) ---
+  if (opt%f_wall_length > 0) then
+    call plot_wall_length(g, ilo, ihi, jlo, jhi)
+    return
+  end if
+
   ! --- セルの壁エッジの本数(堰流量の追い越しの上限の分母)に畦畔・落水口のエッジを足す ---
   if (.not. allocated(chn%nwall)) then
     allocate(chn%nwall(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0)
@@ -775,6 +1167,84 @@ module subroutine m_swflow_enc_set_plot_walls(g, pid, pod, pcl, hlev, dev, gt)
           end if
         end if
         if (pwall_kind(g, i, j, k, in, jn, zc) > 0) chn%nwall(i,j) = chn%nwall(i,j) + 1
+      end do
+    end do
+  end do
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 水田の区画の畦畔のエッジが受け持つ壁の長さの重み wlw と、セルの合計 wws(f_wall_length = 1。§203)
+!   考え方は wall_length_init と同じで、水・陸の代わりに区画番号 pid(0 = 水田でない)で 2 × 2 のセルを見る。
+!   2 × 2 の対角 2 つが同じ番号で、もう 2 つがどちらもそれと違う角では、畦畔が角を挟んで 2 本走っている。この角の
+!   斜めの畦畔のエッジは重みを 0 にし(角の点でしか接しない)、その分を、角に接する軸の畦畔のエッジに足す。
+!   堤防の壁と重なるエッジは wall_length_init の値のまま(bank_wall が扱う)。落水口のエッジの合計は、装置の流量に
+!   重みを掛けないので 1 で数える
+!----------------------------------------------------------------------
+subroutine plot_wall_length(g, ilo, ihi, jlo, jhi)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: ilo, ihi, jlo, jhi
+  integer :: i, j, k, in, jn, ie, je, kd
+  integer :: la, lb, lc, ld
+  integer, allocatable :: ic(:,:)           ! 畦畔が角を挟んで 2 本走る角 (i+1/2, j+1/2): 1
+  real :: zc
+
+  if (.not. allocated(chn%wlw)) then
+    allocate(chn%wlw(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 1.0)
+    allocate(chn%wws(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  end if
+  allocate(ic(dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0)
+  if (geo%l8(1) > 0.0) then
+    do j = jlo, jhi - 1
+      do i = ilo, ihi - 1
+        if (min(g%x(i,j), g%x(i+1,j), g%x(i,j+1), g%x(i+1,j+1)) <= 0) cycle
+        la = chn%pid(i,j)
+        lb = chn%pid(i+1,j)
+        lc = chn%pid(i,j+1)
+        ld = chn%pid(i+1,j+1)
+        if (la == ld .and. lb /= la .and. lc /= la) ic(i,j) = 1
+        if (lb == lc .and. la /= lb .and. ld /= lb) ic(i,j) = 1
+      end do
+    end do
+  end if
+  do j = jlo, jhi
+    do i = ilo, ihi
+      if (g%x(i,j) <= 0) cycle
+      do k = 1, 4
+        in = i + din(k)
+        jn = j + djn(k)
+        if (in < ilo .or. in > ihi .or. jn < jlo) cycle
+        if (g%x(in,jn) <= 0) cycle
+        if (static_wall(g, i, j, in, jn) == 2) cycle           ! 堤防の壁
+        if (pwall_kind(g, i, j, k, in, jn, zc) <= 0) cycle
+        ie = i + die(k)
+        je = j + dje(k)
+        select case (k)
+          case (4)
+            chn%wlw(k,ie,je) = axis_wall_weight(g, k, ie, je, ic(ie,je-1) + ic(ie,je))
+          case (2)
+            chn%wlw(k,ie,je) = axis_wall_weight(g, k, ie, je, ic(ie-1,je) + ic(ie,je))
+          case default
+            if (geo%skip8(k)) cycle
+            chn%wlw(k,ie,je) = 0.0
+            if (ic(ie,je) == 0) chn%wlw(k,ie,je) = &
+              diag_wall_weight(chn%pid(ie,je), chn%pid(ie+1,je), chn%pid(ie,je+1), chn%pid(ie+1,je+1), g%dx, g%dy)
+        end select
+      end do
+    end do
+  end do
+  do j = jlo, jhi
+    do i = ilo, ihi
+      if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
+      do k = 1, 8
+        in = i + din(k)
+        jn = j + djn(k)
+        if (in < ilo .or. in > ihi .or. jn < jlo .or. jn > jhi) cycle
+        if (g%x(in,jn) <= 0) cycle
+        if (static_wall(g, i, j, in, jn) == 2) cycle           ! wall_length_init が数えた
+        kd = pwall_kind(g, i, j, k, in, jn, zc)
+        if (kd == 1) chn%wws(i,j) = chn%wws(i,j) + geo%mn2dh(k) * chn%wlw(ke(k), i+die(k), j+dje(k))
+        if (kd == 2) chn%wws(i,j) = chn%wws(i,j) + geo%mn2dh(k)
       end do
     end do
   end do
@@ -829,6 +1299,8 @@ end function
 !     流速 = 単位幅流量/上流の水深。
 !   上限: 堤防の cap_overshoot と同じ式(水位差の半分まで。セルの壁エッジの本数 nwall は
 !     堤防・畦畔・落水口の和)
+!   f_wall_length = 1 では、畦畔の越流に辺が受け持つ壁の長さの重みを掛け、上限は wall_cap(§203)。装置の流量は
+!     管・堰の流量そのもので、壁の長さによらないので、重みを掛けない
 !----------------------------------------------------------------------
 module subroutine pwall_apply(p, g, s, i, j, k, in, jn, ie, je, kind, zc, uve1, mne1)
   type(t_sysparam), intent(in) :: p
@@ -848,6 +1320,11 @@ module subroutine pwall_apply(p, g, s, i, j, k, in, jn, ie, je, kind, zc, uve1, 
   else
     uve1 = 0
     mne1 = 0
+  end if
+  if (opt%f_wall_length > 0) then
+    if (kind /= 2) call wall_cap(g, s, k, chn%wlw(k,ie,je), i, j, in, jn, wsc - wsn, uve1, mne1)
+    call wall_weight(k, ie, je, uve1, mne1)
+    if (kind /= 2) return
   end if
   ! 落水口の装置則
   if (kind == 2) then
@@ -877,6 +1354,10 @@ module subroutine pwall_apply(p, g, s, i, j, k, in, jn, ie, je, kind, zc, uve1, 
         uve1 = uve1 + md / max(hup, p%dd)
       end if
     end if
+  end if
+  if (opt%f_wall_length > 0) then          ! 落水口: 畦畔の越流と装置の流量の和の上限(重み 1 で数えてある)
+    call wall_cap(g, s, k, 1.0, i, j, in, jn, wsc - wsn, uve1, mne1)
+    return
   end if
   ! 追い越しの上限(堤防の cap_overshoot と同じ式)
   if (mne1 /= 0.0) then

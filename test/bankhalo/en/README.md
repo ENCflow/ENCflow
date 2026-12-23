@@ -13,8 +13,8 @@ byte-identical to one rank when an MPI band boundary crosses the channel
 ([parallel execution](../../../docs/en/users_guide/parallel.md)).
 
 In both serial configurations the water volume S in the closed box does not change in the 15 digits printed in
-Log.txt. The difference between the mean levels of the two banks shrinks in 10 minutes from 50 mm to 0.006 mm
-(0.015 mm in the configuration with channel width + section shape σ), and the east bank rises by 23.70 mm to the common
+Log.txt. The difference between the mean levels of the two banks shrinks in 10 minutes from 50 mm to 0.012 mm
+(0.005 mm in the configuration with channel width + section shape σ), and the east bank rises by 23.71 mm to the common
 level of 1.47371 m set by the water volume.
 
 **Contents**
@@ -111,22 +111,22 @@ q = 0.91\,h_2\sqrt{2g\,(h_1 - h_2)}
 **Overshoot cap.** The weir formula is an algebraic law without inertia, and its gain $`dq/d\Delta\eta`$ diverges as the
 level difference $`\Delta\eta = h_1 - h_2`$ approaches 0. Over a deeply submerged levee the water moved in one step
 overtakes the level difference and the flow direction reverses every step, so the discharge is capped as follows
-(developer.md §68.29 (C'); a numerical treatment specific to ENCflow).
+(developer.md §68.29 (C') and §203; a numerical treatment specific to ENCflow).
 
 ```math
 \lvert q \rvert \le q_{\mathrm{cap}}
-= \frac{\tfrac{1}{2}\,\lvert \eta_c - \eta_l \rvert}{m_k\left(\dfrac{n_c}{a_c} + \dfrac{n_l}{a_l}\right)},
-\qquad
-m_k = \frac{l_k\,\Delta t}{\Delta x\,\Delta y}
+= \frac{\lvert \eta_c - \eta_l \rvert\,\Delta x\,\Delta y}{\Delta t\left(\dfrac{b_c}{a_c} + \dfrac{b_l}{a_l}\right)}
 ```
 
-Even if every wall edge of both cells carries this discharge, the level difference shrinks by at most half in one step.
-The cap reads $`a`$ of the cells on both sides, so at a band boundary the N-rank result differs from the one-rank result
-unless $`a`$ of the cell in the halo row equals the value held by the owning rank. An estimate with the values of the
-width-only configuration ($`l_k`$ = 4.14 m, $`n_c`$ = 6, $`n_l`$ = 3, $`a_c`$ = 0.4) gives a cap of 0.034 m²/s at the
-initial level difference of 25 mm (between the channel and a bank), about 1/18 of the 0.62 m²/s of the weir formula.
-The ratio of the cap to the weir formula decreases in proportion to $`\sqrt{\Delta\eta}`$, so the discharge across the
-levees is set by this cap throughout.
+$`b_c`$ and $`b_l`$ are the lengths of wall bordering the cell, the sum of the lengths carried by its wall edges (for a
+straight levee, $`2\Delta y`$ for a channel cell with a wall on both sides and $`\Delta y`$ for a bank cell;
+[channel models](../../../docs/en/users_guide/channel_models.md) §1). When every wall edge of both cells carries this
+unit discharge, the level difference vanishes exactly in one step. The cap reads $`a`$ of the cells on both sides, so at
+a band boundary the N-rank result differs from the one-rank result unless $`a`$ of the cell in the halo row equals the
+value held by the owning rank. An estimate with the values of the width-only configuration ($`b_c`$ = 20 m,
+$`b_l`$ = 10 m, $`a_c`$ = 0.4, $`a_l`$ = 1) gives a cap of 0.083 m²/s at the initial level difference of 25 mm (between
+the channel and a bank), about 1/7 of the 0.62 m²/s of the weir formula. The ratio of the cap to the weir formula
+decreases in proportion to $`\sqrt{\Delta\eta}`$, so the discharge across the levees is set by this cap throughout.
 
 **What the results are compared with.** There is no analytic solution for the rate at which the levels equalise. In the
 serial runs the case checks a conservation law (S) and the direction of equalisation (the difference between the banks
@@ -144,8 +144,7 @@ executable.
 | $`h_1`$, $`h_2`$ | heights of the levels on both sides of the levee above the crest (higher side, lower side) | m |
 | $`q`$, $`q_{\mathrm{cap}}`$ | unit discharge across the levee, its cap | m²/s |
 | $`c`$, $`l`$ | channel cell, bank cell (subscripts) | — |
-| $`n_c`$, $`n_l`$ | number of wall edges of the cell | — |
-| $`l_k`$, $`m_k`$ | passage width of edge $`k`$, factor converting unit discharge to the depth change in one step | m, s/m |
+| $`b_c`$, $`b_l`$ | length of wall bordering the cell (sum of the lengths carried by its wall edges) | m |
 | $`\Delta t`$, $`\Delta x`$, $`\Delta y`$ | time step (0.5), cell size (10) | s, m |
 | $`g`$ | gravitational acceleration (9.8) | m/s² |
 
@@ -195,18 +194,18 @@ the printed digits, so zero is drawn at 1e-17.
 | Item | Width only (`result`) | Width + σ (`result_sect`) | Allowed |
 |---|---|---|---|
 | 1 Water volume S | 1.44640625000000 m (same in all 11 rows) | 1.43703125000000 m (same) | relative 1e-12 |
-| 2 Level difference $`d_0 \to d_1`$ | 0.0500 → 0.0000058 m | 0.0500 → 0.0000154 m | $`d_1`$ < 0.025 m |
-| 3 Mean level of the east bank | 1.4500 → 1.4737025 m (+23.70 mm) | 1.4500 → 1.4737013 m (+23.70 mm) | more than +5 mm |
-| For reference: mean level of the west bank | 1.5000 → 1.4737083 m | 1.5000 → 1.4737167 m | common level 1.47371 m |
+| 2 Level difference $`d_0 \to d_1`$ | 0.0500 → 0.0000118 m | 0.0500 → 0.0000051 m | $`d_1`$ < 0.025 m |
+| 3 Mean level of the east bank | 1.4500 → 1.4737062 m (+23.71 mm) | 1.4500 → 1.4737088 m (+23.71 mm) | more than +5 mm |
+| For reference: mean level of the west bank | 1.5000 → 1.4737181 m | 1.5000 → 1.4737139 m | common level 1.47371 m |
 
 - In both configurations the levels of both banks equalise within 0.01 mm to the common level of 1.47371 m set by the
-  volume. The rise of the east bank, 23.70 mm, agrees with the 23.71 mm from the volume.
-- After 10 minutes the water still moves a little. The levels of the cells spread over 1.4733–1.4741 m
-  (1.4733–1.4742 m with σ), and the maximum velocity in `Log.txt` is 0.0023 m/s (0.0019 m/s with σ).
-- The level maps are written to 0.1 mm, so the values of $`d_1`$, 0.006 and 0.015 mm, are smaller than the output
+  volume. The rise of the east bank, 23.71 mm, equals the value set by the volume.
+- After 10 minutes the water still moves a little. The levels of the cells spread over 1.4734–1.4741 m
+  (the same with σ), and the maximum velocity in `Log.txt` is 0.0043 m/s (0.0035 m/s with σ).
+- The level maps are written to 0.1 mm, so the values of $`d_1`$, 0.012 and 0.005 mm, are smaller than the output
   digits. They only show that the difference between the bank means has shrunk below the output resolution.
-- The allowed ranges of items 2 and 3 (25 mm and 5 mm) are wide compared with the results (0.015 mm or less and
-  23.70 mm); they only check the direction of equalisation.
+- The allowed ranges of items 2 and 3 (25 mm and 5 mm) are wide compared with the results (0.012 mm or less and
+  23.71 mm); they only check the direction of equalisation.
 
 ## Limitations
 
@@ -254,7 +253,7 @@ comparison in `Run_MPI.sh`.
   (sub-grid channel width), §3 (section shape)
 - [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md) §1 — the Honma formula
 - [Parallel execution](../../../docs/en/users_guide/parallel.md) — band decomposition and halos
-- developer.md §128 (halo rows of the effective plan-area ratio $`a`$), §68.29 (overflow overshoot cap), §18
+- developer.md §128 (halo rows of the effective plan-area ratio $`a`$), §68.29 and §203 (overflow overshoot cap), §18
   (plan-area ratio)
 - [test/wallpond](../../wallpond/en/README.md) — a pond behind a virtual wall and the advection term
 

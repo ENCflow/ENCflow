@@ -1,0 +1,64 @@
+!======================================================================
+! test/wallflow: 対岸への漏れと、深く沈んだ海岸堤防(f_wall_length = 1。既定)
+!   leak: 高い堤防の、幅 1 セルの川の片側だけに深さ 1 m の水をためる。対岸へ出た水量を見る。
+!   sub: 天端より 4 m 深い水の中の海岸堤防。両側の水位差 0.5 m がならされる途中で、1 ステップごとに反転しないかを見る。
+!   入力(data_hold/)は make_wallflow.py が作る。判定は Check_wallflow.py
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 0.25
+  t0 = 0
+  tt = 100
+  dt_disp = 100
+  dt_file = 100
+  dt_recrd = 0.25
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_channel = '-'
+  fn_record = '-'
+  dir_data = 'data_hold'
+  dir_result = 'result_hold_wl1'
+  dir_save = 'save_hold_wl1'
+  f_state_save = 1          ! 逐次と MPI の結果のバイト比較(Run_MPI.sh)に使う
+  f_output_mode = 2         ! bil(float32)。Check_wallflow.py が読む
+  f_out_h = 1
+  f_check_cfl = 0
+/
+
+&list_enc
+  f_wall_length = 1
+/
+
+&list_initial
+  f_htype = 3
+  fn_hinit = 'eta.txt'      ! 初期の水位(床より低いセルは乾く)
+/
+
+&list_channel
+  bank0 = 10.0              ! 天端の標高 (m)。水位より 9 m 高く、越流しない
+  f_bank_datum = 2
+/
+
+&list_record
+  pbxytype = 0
+  pbxy(:,1) = 124, 21       ! 海岸堤防の海側のセル
+  pbxy(:,2) = 125, 21       ! 同じ堤防の陸側のセル
+/
+
+&list_geoinfo
+  nx = 134
+  ny = 41
+  dx = 10
+  dy = 10
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  rn0_rw = 0.03
+  fn_rw = 'rw.txt'
+  fn_seaside = 'ssw.txt'
+  seawall0 = 1.0            ! 海岸堤防の天端の標高 (m)。初期の水位は 5 m
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 区画の間の列は領域外
+/
