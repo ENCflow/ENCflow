@@ -140,9 +140,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "e604349279f1b307fbab64050ae9c3761014b565a5085df38918283d643e199c",
-      "target_sha256": "3336df43e0a6875aafee0e23b3b80ef715a386cea1810e4ead5c7511e83758c0",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "4a9a03caafd45d771b52aa08957164911d94e9d540a116c05eb8181d8cc30162",
+      "target_sha256": "bdf71cde19ad7e83255192e17d1932e0641dc4a7939dcfccf07d8e8e2ef48499",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "d175f4e353c289bc10b52c3b9cbea900a45717f0863dbbe638c115816897a76d",
-      "target_sha256": "101b676094d7b615107576c5a509b557a2d95434f8f63213ca9287e4674f2e36",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "b1e041a4957e00fec9b8fbca8a9494e085e51acdae7f1f6e5e1bbad43659d5f0",
+      "target_sha256": "fc1ecbdd94bdb92b5c99335ae4f4bfcefa8c77f0e2723c386e7084d83a2cb0c1",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -725,9 +725,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "b4f9dffb8c4547bee4b750924fa91ff3af8ef34784067af1dca203d02f1a61e0",
-      "target_sha256": "79a18eeaaecb20f5988182215a0bea0ee673e29b38d57c5c07a18388704d42ce",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221) line by line: same meaning, numbers and link targets; after merging main, checked that both files also hold its changes for the example lava_lab",
+      "source_sha256": "bfb6ea577b3c0317ed2dd9d30e59fdb989d29f882639870306e4c230f8e64cf8",
+      "target_sha256": "44963830e045bac885e967341b09da2c0616209ed68d9e480b3a77cc94b60d2e",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3128,9 +3128,9 @@
     {
       "source": "examples/ea_2d_benchmark/test7/README.md",
       "target": "examples/ea_2d_benchmark/test7/en/README.md",
-      "source_sha256": "1129f5899217c94e643ed7426515e2ef3ec8d267de1e9a3571b0a3b0639c8764",
-      "target_sha256": "eb33cd0e4466ef098189ab85e0029fa4b2d6ca522260e2833ca19208963974e0",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "9927ef9a0ec4e63cd79e344a2b73c84d013ab5653beced4783cf92481c146ba0",
+      "target_sha256": "d878774a2a7b32ac340bd5a258a4319df9fa455e24e17844dbf94d4d41b919ac",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
