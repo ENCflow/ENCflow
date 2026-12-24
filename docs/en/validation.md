@@ -73,7 +73,7 @@ An overview of what has been compared.
 | [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city and of a levee breach, a forest on a floodplain |
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, tidal response, freshwater lenses, exchange of salt water | Tank experiment of a freshwater lens, observed salt–fresh interface of an island |
-| [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | None yet |
+| [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
 | [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour and through a forest, a dune eroded by a tsunami in a large flume |
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiment of rip currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
@@ -259,9 +259,10 @@ Examples that have nothing to compare with yet.
 
 ## 4. Structures and urban drainage
 
-The checks show that culverts, weirs, dams and conduits follow the discharge formulas and operation rules they are given. How well those
-formulas fit real structures and sewers has been compared neither with experiments nor with observations. The volume that spills from a
-single sewer main is compared with the results of other models.
+The checks show that culverts, weirs, dams and conduits follow the discharge formulas and operation rules they are given. The volume that
+spills from a single sewer main is compared with the results of other models. Only the discharge of culverts has been compared with flume
+experiments: it is somewhat lower than measured until the inlet is submerged, and too high for a short, deeply submerged culvert. No
+comparison has been made with records of real structures and sewers.
 
 ### Compared with analytical solutions and theory
 
@@ -277,8 +278,12 @@ single sewer main is compared with the results of other models.
 
 ### Compared with experiments and field observations
 
-None yet. The closest check is a full-scale street experiment, in which the discharge into the gully pots is 1.04–1.11 times the measured
-one ([street_washoff](../../examples/street_washoff/en/README.md) in [10. Water quality](#10-water-quality)).
+| Subject | Compared with | What agrees | What does not agree | Cases |
+|---|---|---|---|---|
+| Discharge and headwater of a box culvert | 198 measurements in flume experiments at 1:6 (Charbeneau et al. 2002, 2004) | Discharge within −14 to +6 % while the inlet is not submerged. With the design value 0.7 of the entrance loss coefficient, the shape with parallel wingwalls stays within −6 to +5 % when submerged | At headwaters above 1.5 barrel heights and with the default coefficients, the discharge is 0–20 % too high and the headwater 0–0.26 barrel heights too low (means for each shape). The effect of the inlet shape does not appear | [culvert_flume](../../examples/culvert_flume/en/README.md) |
+
+In addition, the discharge into the gully pots of a full-scale street experiment is 1.04–1.11 times the measured one
+([street_washoff](../../examples/street_washoff/en/README.md) in [10. Water quality](#10-water-quality)).
 
 ### Compared with neither
 
