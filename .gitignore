@@ -162,6 +162,9 @@ examples/dambreak_bend/input_*/
 examples/dambreak_bend/param_*.txt
 examples/lava_lab/input_*/
 examples/lava_lab/param_*.txt
+examples/snowpack_snotel/input/
+examples/snowpack_snotel/input_adj/
+examples/snowpack_snotel/param_*.txt
 examples/ea_2d_benchmark/*/input/
 examples/ea_2d_benchmark/*/input_*/
 examples/ea_2d_benchmark/*/param_*.txt
