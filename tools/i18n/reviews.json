@@ -266,8 +266,8 @@
     {
       "source": "docs/users_guide/diffusion.md",
       "target": "docs/en/users_guide/diffusion.md",
-      "source_sha256": "2bdc3d114ec349f18dfce7f476409e9aadfc93181bd4c8113b98f74a20e3e908",
-      "target_sha256": "db7a54a93c11517206a18848754ac7767e5cb0c617478f7ce9a5fe969227f5fd",
+      "source_sha256": "ffff733ea272cd6e2b140703171c3307408135ad507b59c6784194f99040cfad",
+      "target_sha256": "17c6d9463b804463c44a3a123d54dda283344cc047708e3ed55a95531a1393c8",
       "reviewer": "Claude (Claude Code session; the number of the developer note, all other text unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -6530,9 +6530,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "33714be5b4b49bc7fc916a5722f790851d099429385987e8a474f45478545b0f",
-      "target_sha256": "081325ef05876fd42b82d0907601c77d94c1b25acf65d65caad5e4272bfb19f9",
-      "reviewer": "Claude (Claude Code session; merge of main: confirmed that both pages are the sum of the pairs reviewed on each side)",
+      "source_sha256": "3aa9c64520b153223da1ec3ad44a02718c48ee11a6d54b6b2e52c8341e2ada85",
+      "target_sha256": "8776ed680f5352b8914902f6b8953920bf59fbeea5f7c69e69f2bdb8860f8218",
+      "reviewer": "Claude (Claude Code session; the number of the developer note, all other text unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -7745,8 +7745,8 @@
     {
       "source": "test/diffusion/README.md",
       "target": "test/diffusion/en/README.md",
-      "source_sha256": "7d5cdb1ce0255299f2d29d399342133014099bfc93f78680eb9c36e554035279",
-      "target_sha256": "3ccc0b1a51cda07808633a882d09d959a946dd4f21d35329a8f39c818d922d94",
+      "source_sha256": "0ecdbd932c12599c2141ea379458021ba46b4ccef7b218e9fecea4d8bc308d23",
+      "target_sha256": "de14b8111371f307ae2305d1d0a0ff95c9e69fb6c4b8b717b6c044d73d6504c7",
       "reviewer": "Claude (Claude Code session; the number of the developer note, all other text unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
