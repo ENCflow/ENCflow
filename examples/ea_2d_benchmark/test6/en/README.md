@@ -157,6 +157,8 @@ contain them.
 - **The discharge of ENCflow is 1.15 times the measured one and 1.1 times that of the independent solution.** Between the reservoir, 3.6 m
   wide, and the gate, 1 m wide, the flow has to turn sharply at the corners and contracts. The flow that separates at the corners and
   becomes narrow (the contracted jet) reduces the amount of water that can pass the gate. ENCflow represents this contraction too weakly.
+  The causes are that the water cuts diagonally across the corners of the gate, and the way the momentum of the water going round the
+  corners is counted ([passage-width adjustment](../../../../docs/en/users_guide/passage_width.md#limits) §7).
 - **A finer grid does not cure it.** With a grid of 0.05 m the coefficient from the mean level drops only from 0.96 to 0.94, and the gap
   to the independent solution closes by only one fifth.
 - **The independent solution of the same equations is, at G6, also about one tenth above the measurements.** The likely reason is that the

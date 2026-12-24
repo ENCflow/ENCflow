@@ -140,9 +140,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "7580b4bf54afab463e854d19df6f9f5317659e99f79c279f53108634536780d3",
-      "target_sha256": "9dd9289d97668d5c1ac979e559c0f95a4f7d23c5e96b4109909f4a491fea6cd2",
-      "reviewer": "Claude (Claude Code session; merge of main: confirmed that both pages are the sum of the pairs reviewed on each side)",
+      "source_sha256": "3b9ef69317d46c53b8a7e88a15e24fdf6db82ee7d7e2928a065d09e562fd64c5",
+      "target_sha256": "a7ee5809a50deb42488dc776683ae4cd5542d0af4962966cf352620aab3bf009",
+      "reviewer": "Claude (AI assistant; only the item on narrow openings (gates, breaches, gaps between buildings) in §4.4.5 was added in both files; the added lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -212,9 +212,9 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "e0f7a66b7fd4bb4d795e456eae11c5ba57445c11d11a28703ae458246c4442ff",
-      "target_sha256": "3f70fa0d80bffe129d89bc4bf1a957e99e09a4f4d779e51696584dcfe6f2cd2f",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "50bc6e16fe3ed39eaba9c19316c2955953e9a5940e318ef1faed542a21602b76",
+      "target_sha256": "df9c3ea7cf08b473dcbc6749bc81b96dd6a664a2f9bb5fa612dd2b7aad36b461",
+      "reviewer": "Claude (AI assistant; only the item on breaches with vertical edges in the limits of §4 was added in both files; the added lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -509,9 +509,9 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "a09f4bf63415ebe6d8ee1c679af3da2d3251f59a22150b8a305dbf34b962e47f",
-      "target_sha256": "3d6068e9bf8c4c8e4981c5edf97ba785cc65bc25ecb7487ba92634ee39cd7f09",
-      "reviewer": "Claude (AI assistant; merge of two reviewed changes: the sum of the changes of both sides, and one table row (static opening correction) that combines both; that row compared in Japanese and English)",
+      "source_sha256": "314cb398e084aef45fb00289fdae735a6f0c3502f6583cc13594b0bca8f3fd1d",
+      "target_sha256": "d6ee0db4fc07628594654dad569436169db1a474ec48bcec4b4282224a8f2ce2",
+      "reviewer": "Claude (AI assistant; only the item on the corners of narrow openings in §7 and its footnote were added in both files; the added lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3101,9 +3101,9 @@
     {
       "source": "examples/ea_2d_benchmark/test6/README.md",
       "target": "examples/ea_2d_benchmark/test6/en/README.md",
-      "source_sha256": "90f24ab44b38f8b46bf1830d7ed8455c399d63b747ee5377d4aa38892a56dd53",
-      "target_sha256": "3dffa13942416b9a5a127270eeb2dbe7397bf51e6ce1766529c1fa69267cc78b",
-      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "source_sha256": "f783ad2588efb992d8d15ef01e6e79ff955aae40f6c791ce660d3f2bb55bd798",
+      "target_sha256": "3cd9fd382065173937dabab7d786398df19632f2f928828442e9488118b1e5e4",
+      "reviewer": "Claude (AI assistant; only the sentence on the causes of the early emptying of the reservoir was added in both files; the added lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3974,9 +3974,9 @@
     {
       "source": "examples/levee_breach/README.md",
       "target": "examples/levee_breach/en/README.md",
-      "source_sha256": "ac2842bb20192298c6f1a0d9c806c5d1907e5a5ae7b2a5254b3bb01478017efa",
-      "target_sha256": "4dca4847edbaaad2b9fe659304dec750ffd92d2c28cdef2f3168198b9d9c56b7",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "57de5c8b11c9dde8e10190f5b08132de5078d2fd77ffa1e67eec8aab679ff8f1",
+      "target_sha256": "62ee11d13824131c32ec75e3e43e9052b7267a953b890f41996ec21384716fbb",
+      "reviewer": "Claude (AI assistant; only the note that the discharge through the resolved levee is not an exact answer was added in both files; the added lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

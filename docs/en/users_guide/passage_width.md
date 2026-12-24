@@ -546,6 +546,46 @@ conveyance.
   the channel width by about 25 % on one side (the limits of accuracy in §2
   of the [channel models page](channel_models.md);
   [docs/channel_model.md](../../channel_model.md) §1 and §3, in Japanese).
+- **The corners of narrow openings (gates, breaches, gaps between buildings)**:
+  where the flow contracts into a narrow opening in a wall, the discharge through
+  the opening comes out too large.
+  - **Size**: in a trial of steady flow through a gate 1 m wide (free outflow, about
+    0.4 m deep upstream), the discharge coefficient C (from the energy head E
+    upstream, $`Q = 1.705\,C\,b\,E^{3/2}`$ with the width b of the opening) is 0.83 to
+    0.84 in a shallow-water solution on a fine grid. ENCflow gives 0.94 to 0.96 with
+    10 cells across the opening, 0.96 to 1.06 with 5, 0.98 to 1.17 with 3, 1.01 to
+    1.26 with 2 and 0.90 to 1.53 with 1. The range for a given number of cells is
+    the effect of the thickness of the wall; it is largest for a wall one cell
+    thick. Breaches in a levee represented by the elevation of cells behave the
+    same way: for a levee two cells thick along a flowing river, the discharge
+    through breaches of 1 to 5 cells was about 1.5 times that of the fine-grid
+    solution. A breach in a virtual wall, which has no thickness
+    ([channel explained](channel_models.md) §4), does not count the contraction at the
+    two ends of the opening either and gives 1.4 to 1.5 times under the same
+    conditions. The difference is small where the edges of the opening are gentle: in a
+    trial with the terrain measured in a laboratory experiment on a sand levee with
+    slopes of 1:2[^rifai19], the discharge through the breach was 0.97 times the
+    measured one.
+  - **Cause 1: the diagonal edge across the corner**: the two cells on either side
+    of the corner of the opening are connected by a diagonal edge. Water that has
+    come along the wall enters the opening through this edge without the loss of
+    turning. The edge also acts as if the opening were a quarter of a cell wider at
+    each end. It has the same form as the edge in "Shortcuts in staircase raster
+    channels" above, and the dynamic reassignment does not tell the two apart.
+  - **Cause 2: the momentum of the water going round the corner**: water that has
+    come along the wall and goes round the corner has no momentum in the direction
+    of the opening. The advection term counts it as water flowing side by side with
+    the flow toward the opening, so part of the inertia needed to accelerate it is
+    missing ([advection schemes](advection.md#444-lateral-face-water-entering-from-the-side-f_advection_lateral--2)
+    §4.4.4).
+  - **How to reduce it**: for gates, sluices and culverts whose discharge coefficient
+    is known from measurements or formulas, give the discharge by a formula as a
+    [structure](structure.md). When the opening itself has to be computed, make the
+    wall at least two cells thick (for openings of 1 to 3 cells, C is 1.17 to 1.53
+    with a wall one cell thick and 0.90 to 1.01 with a thicker wall) and represent the
+    opening with small cells (10 % remains even with 10 cells). Other values of
+    `f_opening_dynamic` and similar settings, and 4 neighbours, do not cure it
+    (developer.md §227).
 - **Sheet flow on coarse grids**: on the 20 m grid of the V-shaped catchment,
   the error of 3 (0.019) is larger than that of 2 (0.017) (§5.3). Also, in
   sheet flow running diagonally on a slope, the unit discharge obtained from
@@ -702,3 +742,4 @@ The § numbers of the development record are sections of docs/developer.md.
 
 [^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052. (The original paper of the ENC grid: eight-neighbourhood connected collocated grid and the split of passage widths.)
 [^stoker57]: Stoker, J. J. (1957): *Water Waves*. Interscience, New York. (Analytical solution of the wet-bed dam break.)
+[^rifai19]: Rifai, I., El kadi Abderrezzak, K., Erpicum, S., Archambeau, P., Violeau, D., Pirotton, M. and Dewals, B. (2019): Flow and detailed 3D morphodynamic data from laboratory experiments of fluvial dike breaching. *Scientific Data*, 6, 53. doi:10.1038/s41597-019-0057-y. (Measured discharge and terrain of sand levees along a channel breached by overtopping.)

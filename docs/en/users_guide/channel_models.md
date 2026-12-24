@@ -620,6 +620,12 @@ with measurements.
   the floor to go down to the base after the opening has widened. Lower the crest fraction over time.
 - **In runs that look at the highest level of a low, enclosed landside, compare with a resolved levee as well** (the last row of
   the table above).
+- **For a breach with vertical edges in a levee along a flowing river, the discharge comes out too large.** The contraction of the
+  flow at the two ends of the opening is not counted. In trials of steady flow through breaches 1 to 5 cells wide beside a river
+  flowing at 3 m/s, the discharge was 1.4 to 1.5 times that of a shallow-water solution on a fine grid. Runs with a resolved levee
+  are too large by about as much, so the rows of the table above that compare with a resolved levee do not show it. The rows that
+  compare with experiments do not show a difference of this size
+  ([passage-width adjustment](passage_width.md#limits) §7).
 - **With the advection term of the channel dropped (`f_channel_advection = 0`), the discharge of a breach comes out too large.** The
   advection term is dropped at the edges of the breach as well, and the head needed to accelerate the flow is no longer counted. In
   trial runs of a breach along a river, the volume of water that left for the land was 1.1–1.2 times that of the run with the resolved
