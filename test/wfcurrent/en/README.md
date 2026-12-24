@@ -7,8 +7,9 @@
 Waves are sent onto a beach of slope 1/80, and the mean water level (set-down and set-up) and the longshore current
 driven by the radiation stress of the wave field are compared with theoretical formulas and with the momentum balance of
 each cell. The test also checks the roller, the GLM Stokes drift, wave-current bed friction, the lateral Neumann boundary,
-the action of the current on the waves (two-way coupling), the diffusion term and the horizontal mixing by wave breaking,
-the orientation of the grid and the restart. The mechanisms are in "Action on the flow" of the
+a shore made of uncomputed cells that touches that boundary, the action of the current on the waves (two-way coupling), the
+diffusion term and the horizontal mixing by wave breaking, the orientation of the grid and the restart. The mechanisms are
+in "Action on the flow" of the
 [coastal wave field](../../../docs/en/users_guide/wavefield.md) chapter and in §6 of its [notes](../../../docs/en/users_guide/wavefield_models.md).
 
 The set-down agrees with the formula of Longuet-Higgins & Stewart within 0.081 mm (0.17 % of the set-down of 48.6 mm at
@@ -48,13 +49,14 @@ A beach of uniform slope 1/80 with the shoreline at x = 1100 m. The dashed line 
 | Wave action | `wf_flow = 2` (force, GLM, wave-current friction) with the roller (β = 0.1) |
 | Duration | 3600 s. The checks use the central row of the final output (`*9998.bil`) |
 
-There are 12 configurations (parameter files); the item numbers are those of Pass criteria.
+There are 13 configurations (parameter files); the item numbers are those of Pass criteria.
 
 | Configuration | Difference from the base | Items |
 |---|---|---|
 | base `param.txt` | — | 1, 4, 5, 9, 10 |
 | setup | Regular waves H = 1 m at normal incidence. `wf_flow = 1` (force only), no roller, lower bound of the friction velocity vv = 0.2 m/s | 2 |
 | flat | Flat bed 5 m deep with a wall in the east. $`H_{m0}`$ = 1.5 m at 30°, bottom friction $`f_w`$ = 0.05, no roller, n = 0.05, `f_opening_dynamic` default (3) | 3 |
+| mask | flat with 3 uncomputed columns (outside the domain mask) added in the east (123 × 8). The shore is made of uncomputed cells instead of the wall at the edge of the grid | 12 |
 | long | No roller | 4, 5 |
 | cur | Action of the current on the waves `f_wf_current = 1` | 4, 6 |
 | diff | Diffusion term with a constant eddy viscosity ν = 0.5 m²/s | 7, 9 |
@@ -145,6 +147,12 @@ viscosity is a combination specific to ENCflow.
 \nu_w = M\,h\left(\frac{D_r}{\rho}\right)^{1/3}
 ```
 
+**A shore made of uncomputed cells (mask).** Outside a lateral Neumann side lies the mirror image of the cells that touch
+it. Where uncomputed cells touch the side, the outside is a continuation of them, and the shoreline runs straight on beyond
+the side. The diagonal face that leads there from the cell next to the shore is closed, like a face towards an uncomputed
+cell in the interior (Figure 4 (a)). flat and mask differ only in whether the shore is the wall at the edge of the grid or
+the uncomputed cells, so they should have the same solution.
+
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`\eta`$, $`h`$, $`z`$ | Mean water level, depth, bed elevation | m |
@@ -162,7 +170,7 @@ viscosity is a combination specific to ENCflow.
 
 ## Pass criteria
 
-`Run.sh` judges the following 11 items and passes when all hold. Items 2 to 9 are judged by `Check_wfcurrent.py` on the
+`Run.sh` judges the following 12 items and passes when all hold. Items 2 to 9 are judged by `Check_wfcurrent.py` on the
 wave cells deeper than 0.1 m in the central row (j = 4) of the final output (uniformity over all rows).
 
 **1. Agreement with the reference** (base; `../Scripts/Run_case.sh`, `Compare_ref.sh`). The numbers in `Log.txt`,
@@ -228,6 +236,14 @@ lateral Neumann sides (mirror cells; specific to ENCflow) gives the same solutio
 
 **11. Invalid setting** (`Run.sh`). `wf_flow = 3` stops with the message "wf_flow must be 0".
 
+**12. A shore made of uncomputed cells** (mask and flat; `Check_wfcurrent.py`, all rows). In columns 1 to 120 of the final
+output, the differences of the water level and wave height (m) and of the velocities (m/s) are at most $`10^{-6}`$.
+
+```math
+\max_{i \le 120,\,j}\left|\phi^{\mathrm{mask}}_{i,j} - \phi^{\mathrm{flat}}_{i,j}\right| \le 10^{-6},
+\qquad \phi = \eta,\ u,\ v,\ H_{m0}
+```
+
 ## Results
 
 ![Results: wave height, set-up, set-down, slope in the surf zone](figs/result_setup.webp)
@@ -249,6 +265,7 @@ tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of 
 | setup | K in the surf zone (12 cells; Bowen 0.1858) | 0.1766 to 0.1834 | 0.1709 to 0.1932 |
 | flat | Difference from the closed form / integral ratio | 0.87 % (i = 117) / 0.9863 | 2 % / ±2 % |
 | flat | Relative cross-shore residual / max u ÷ max u_S | 2.48e-4 / 9.9e-6 ÷ 0.0336 | 1e-2 / 1 % |
+| mask | Maximum difference from flat: water level / u / v / wave height | 1.9e-9 m / 1.7e-11 / 7.5e-9 m/s / 0 m | 1e-6 |
 | long | Maximum v / difference from the closed form / integral ratio | 0.2241 m/s / 2.89 % (i = 89) / 1.0020 | — / 5 % / ±2 % |
 | base | Maximum v / difference from the closed form / integral ratio | 0.2289 m/s / 2.78 % (i = 90) / 1.0003 | — / 5 % / ±2 % |
 | base | Shift of the force peak and centroid / residual of the roller budget | +1 cell, +7.0 m / 0.00 % | > 0, 3 m / 1 % |
@@ -279,6 +296,17 @@ tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of 
   Among the row differences and the rotated-grid differences, the smallest margin is the v difference of rotdiff, at 0.55 of
   its tolerance.
 
+![Results: corner of the side where the shore is made of uncomputed cells, and the current next to the shore](figs/result_mask.svg)
+
+**Figure 4** mask and flat. (a) The north-east corner of mask. Open faces (arrows) of column 120, next to the shore, and the
+closed diagonal faces towards the uncomputed cells (×). The same shape continues outside the side (row 0). (b) Northward
+longshore current in column 120.
+
+- With a shore made of uncomputed cells, the longshore current is 0.0265 m/s in every row and agrees with flat, whose shore
+  is the wall at the edge of the grid, to the digits of the single-precision output (Figure 4 (b)). If the diagonal face that
+  leads outside the side is solved instead of closed, the flow next to the shore scatters between 0.017 and 0.059 m/s from row
+  to row, and its mean changes too (trial; developer.md §227).
+
 ## Limitations
 
 - The theoretical comparisons cover only a beach uniform alongshore and a flat bed. Topography that varies alongshore
@@ -299,31 +327,34 @@ tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of 
   original paper of Battjes (1975). Only M = 1 is used.
 - Only a weak action of the current on the waves is covered. Opposing and following currents and blocking are checked in
   [test/wfdoppler](../../wfdoppler/en/README.md).
+- Uncomputed cells that touch a lateral Neumann side are checked only for a straight shore (mask). Places where sea cells
+  (`fn_sw`) touch the side are not checked (the treatment of that border is in the limitations of
+  [boundary conditions](../../../docs/en/users_guide/boundary.md)).
 
 ## How to run
 
 ```
 make
-./Run.sh            # serial + comparison with the reference + 11 items (about 3 minutes or less on one thread)
+./Run.sh            # serial + comparison with the reference + 12 items (about 3 minutes on one thread)
 ./Run_MPI.sh 2      # MPI (2 ranks; 8 rows, so np ≤ 4)
-python3 Fig.py      # draws Figures 1 to 3 into figs/ (English labels: python3 Fig.py en, into en/figs/)
+python3 Fig.py      # draws Figures 1 to 4 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```
 
-Pass or fail is decided by the comparison with the reference (item 1), by `Check_wfcurrent.py` (items 2 to 9) and by the
+Pass or fail is decided by the comparison with the reference (item 1), by `Check_wfcurrent.py` (items 2 to 9 and 12) and by the
 comparisons inside `Run.sh` (items 10 and 11). `Run_MPI.sh` runs long, rot, cur, diff, rotdiff, mix and the restart on N
-ranks with the same criteria, and compares the distributions and `wavefield.csv` of rot, cur, diff, rotdiff and mix byte
-for byte with a 1-rank run of the same binary. The reference is rebuilt with `./Run.sh -u` only after a human has checked
+ranks with the same criteria, and compares the distributions and `wavefield.csv` of rot, cur, diff, rotdiff, mix and mask
+byte for byte with a 1-rank run of the same binary. The reference is rebuilt with `./Run.sh -u` only after a human has checked
 the results (absolute rule 1 of CLAUDE.md). The CI runs the case on every push serially and with MPI (np = 2), and nightly
 serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
 
 | File | Contents |
 |---|---|
-| `make_z.py` | Generates the topography `z.txt` and `z_rot.txt` (the inputs are committed) |
-| `param.txt` and `param_*.txt` | Parameters of each configuration (12 files) |
-| `Run.sh`, `Run_MPI.sh` | Runs and criteria (items 1 to 11) |
-| `Check_wfcurrent.py` | Criteria (items 2 to 9; standard library only) |
+| `make_z.py` | Generates the topography `z.txt` and `z_rot.txt` and the domain mask `mask.txt` (the inputs are committed) |
+| `param.txt` and `param_*.txt` | Parameters of each configuration (13 files) |
+| `Run.sh`, `Run_MPI.sh` | Runs and criteria (items 1 to 12) |
+| `Check_wfcurrent.py` | Criteria (items 2 to 9 and 12; standard library only) |
 | `reference/` | `Log.txt`, `E9998.txt`, `v9998.txt`, `wavefield.csv` and `param.txt` to compare with, and the build record (`env/`) |
-| `Fig.py` | Figures 1 to 3 (uses the reading and dispersion functions of `Check_wfcurrent.py`) |
+| `Fig.py` | Figures 1 to 4 (uses the reading and dispersion functions of `Check_wfcurrent.py`) |
 | `result*/` | Results. The criteria use the final output (`*9998.bil`) |
 
 ## Related documents
@@ -332,8 +363,9 @@ serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
 - [Notes on the coastal wave field](../../../docs/en/users_guide/wavefield_models.md) §6 — formulas of the radiation stress, roller, GLM, horizontal mixing and lateral Neumann boundary
 - [Advection term schemes](../../../docs/en/users_guide/advection.md) §4.4 — lateral Neumann boundary faces and the advection defaults
 - developer.md §90.4 and §90.5 (implementation and verification of stage W2), §90.12 (diffusion term at lateral Neumann
-  sides), §90.13 (horizontal mixing by wave breaking), §90.19 (advection term on lateral Neumann boundary faces), §68.41
-  (`f_opening_dynamic = 3` and the longshore current on a beach) (Japanese)
+  sides), §90.13 (horizontal mixing by wave breaking), §90.19 (advection term on lateral Neumann boundary faces), §227
+  (uncomputed cells that touch a lateral Neumann side), §68.41 (`f_opening_dynamic = 3` and the longshore current on a beach)
+  (Japanese)
 - [test/wfshoal](../../wfshoal/en/README.md) (wave transformation), [test/wfdoppler](../../wfdoppler/en/README.md) (action of the current on the waves), [test/wfsed](../../wfsed/en/README.md) (longshore sediment transport)
 
 ## References

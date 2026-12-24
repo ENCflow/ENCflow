@@ -61,6 +61,7 @@ module subroutine bc_init(p, g, b)
   bcs%bt_cell(:,e_side_e) = bcs%f_bc_side(e_side_e)
   bcs%bt_cell(:,e_side_n) = bcs%f_bc_side(e_side_n)
   bcs%bt_cell(:,e_side_s) = bcs%f_bc_side(e_side_s)
+  if (bcs%have_neumann) call neumann_void_init(g)
   ! 外部データ付き放射境界(Flather)の添字表(登録済みなら。nesting_plan §15)
   call bc_ext_init(g, b)
   do ifl = 1, b%ninflow
@@ -133,11 +134,30 @@ end subroutine
 
 
 !----------------------------------------------------------------------
+! 側方 Neumann の辺に接する、計算しないセル(領域マスクの外・無効値。x = 0)の位置を記録する(§227)
+!   辺の外は辺に接するセルの鏡像なので、計算しないセルの外も計算しない所の続きになる。隣のセルからそこへ向かう
+!   斜めの面を、内部の、無効なセルへの面と同じく閉じるために、bc_open_face が読む。
+!   全ランクで同じ値にするため、マスク x が全域のうち(初期化のゾーン 2)に一度だけ作る
+!----------------------------------------------------------------------
+subroutine neumann_void_init(g)
+  type(t_geoinfo), intent(in) :: g
+  allocate(bcs%nm_void(1:max(g%nx, g%ny), 1:4), source = .false.)
+  if (bcs%f_bc_side(e_side_w) == e_bc_neumann) bcs%nm_void(1:g%ny, e_side_w) = g%x(1, 1:g%ny) <= 0
+  if (bcs%f_bc_side(e_side_e) == e_bc_neumann) bcs%nm_void(1:g%ny, e_side_e) = g%x(g%nx, 1:g%ny) <= 0
+  if (bcs%f_bc_side(e_side_n) == e_bc_neumann) bcs%nm_void(1:g%nx, e_side_n) = g%x(1:g%nx, 1) <= 0
+  if (bcs%f_bc_side(e_side_s) == e_bc_neumann) bcs%nm_void(1:g%nx, e_side_s) = g%x(1:g%nx, g%ny) <= 0
+  bcs%have_nm_void = any(bcs%nm_void)
+  if (.not. bcs%have_nm_void) deallocate(bcs%nm_void)
+end subroutine
+
+
+!----------------------------------------------------------------------
 ! 境界条件の適用層の破棄
 !----------------------------------------------------------------------
 module subroutine bc_dispose()
   if (allocated(bcs%bc_eta_cell)) deallocate(bcs%bc_eta_cell)
   if (allocated(bcs%bt_cell)) deallocate(bcs%bt_cell)
+  if (allocated(bcs%nm_void)) deallocate(bcs%nm_void)
   if (allocated(bcs%infl_wseg)) deallocate(bcs%infl_wseg)
   if (allocated(bcs%infl_cfac)) deallocate(bcs%infl_cfac)
   if (allocated(bcs%infl_hseg)) deallocate(bcs%infl_hseg)
@@ -1171,8 +1191,11 @@ end subroutine
 !   枠外の相手セルを、辺の法線方向に枠内へ寄せたセル(鏡像。角の外は両方向に寄せる)と
 !   みなし、境界面の運動方程式を内部の面と同じ calc_kth_flux で解く。法線方向の水位・
 !   地盤の勾配が 0 になり、圧力勾配は鏡像セルとの差 = 境界に沿う成分だけが残る。岸沿いに
-!   一様な流れでは内部の面と同じ式になり、流入(負の流速)も許す。鏡像セルが無効・海
-!   セルなら自セル(全方向の勾配 0)。内部の面(calc_kth_momentum)に合わせる規則:
+!   一様な流れでは内部の面と同じ式になり、流入(負の流速)も許す。鏡像セルが海セルなら
+!   自セル(全方向の勾配 0)。鏡像セルが無効(領域マスクの外など)なら、内部の、無効なセルへの
+!   面と同じく閉じる(bc_open_face が選ばない。§227。自セルに替えて解くと、圧力の勾配が
+!   ないまま波の外力などで流れ続け、岸に沿う流れが壁ぎわで乱れる)。
+!   内部の面(calc_kth_momentum)に合わせる規則:
 !   両側が乾いたときだけ閉じる、適応的ルンゲクッタの判定、過大な流出の抑制(流出は
 !   自セル、流入は鏡像セルが送り手。通過幅係数と動的振り替えの係数 = bc_neumann_fwd を
 !   掛ける)。移流の項は、運動量保存形(f_advection_scheme = 2, 3)なら、この面の検査体積を
@@ -1210,7 +1233,7 @@ subroutine put_neumann_face(p, g, s, sx, i, j, k, in, jn, ie, je)
   h = s%h(i,j)
   im = min(max(in, 1), dcp%nx_g)
   jm = min(max(jn, 1), dcp%ny_g)
-  if (g%x(im,jm) <= 0 .or. g%sw(im,jm) > 0) then
+  if (g%sw(im,jm) > 0) then
     im = i
     jm = j
   end if
@@ -1291,7 +1314,9 @@ end subroutine
 ! 対応するセルの面型を参照し、流入区間の上書き(e_bc_inflow)が効く。
 ! 角の斜め面はゴースト座標が両軸とも枠外になり、添字が範囲外の辺は
 ! 辺の型(f_bc_side)に落ちる=従来どおり両辺 open が条件(壁の水密性)。
-! 枠内の x=0(無効セル)への面は常に閉(偽を返す)
+! 枠内の x=0(無効セル)への面は常に閉(偽を返す)。
+! 側方 Neumann の辺の外は鏡像なので、辺に接する無効なセルの外(鏡像が無効なセル)への
+! 斜めの面も閉じる(nm_void。§227)。角の外の鏡像は自セルなので当たらない
 !----------------------------------------------------------------------
 pure module function bc_open_face(in, jn) result(op)
   integer, intent(in) :: in, jn
@@ -1302,6 +1327,12 @@ pure module function bc_open_face(in, jn) result(op)
   if (in > dcp%nx_g .and. bc_face_type(e_side_e, jn) == e_bc_wall) op = .false.
   if (jn < 1        .and. bc_face_type(e_side_n, in) == e_bc_wall) op = .false.
   if (jn > dcp%ny_g .and. bc_face_type(e_side_s, in) == e_bc_wall) op = .false.
+  if (.not. bcs%have_nm_void) return
+  if (jn >= 1 .and. jn <= dcp%ny_g) then           ! 西・東の辺の外
+    if (bcs%nm_void(jn, merge(e_side_w, e_side_e, in < 1))) op = .false.
+  else if (in >= 1 .and. in <= dcp%nx_g) then      ! 北・南の辺の外
+    if (bcs%nm_void(in, merge(e_side_n, e_side_s, jn < 1))) op = .false.
+  end if
 end function
 
 
@@ -1331,9 +1362,9 @@ end subroutine
 !   辺に沿って隣り合う 2 セルの間に仮想壁面(堤防・海岸堤防)があるとき、壁をまたぐ境界の面はこの面だけ。
 !   壁の式で流量を決める面(put_neumann_face)と、壁の長さ・開口を数える面(m_swflow_enc_channel の
 !   wall_length_init・bank_init・bound_opening など)を、同じ判定でそろえる。鏡像の規則は put_neumann_face と同じ:
-!   鏡像が無効・海セルなら自セル(= 偽)。辺の法線方向の面と、角の斜めの面は、鏡像が自セルなので偽。斜めの辺に
-!   通過幅のない計算(p_diagratio = 0)も偽。面を put_neumann_face が書くのは辺の型(f_bc_side)が型 3 のときなので、
-!   セル別の面型(区間流入の上書き)ではなく辺の型を見る
+!   鏡像が海セルなら自セル(= 偽)、無効なら閉じた面(= 偽。§227)。辺の法線方向の面と、角の斜めの面は、鏡像が
+!   自セルなので偽。斜めの辺に通過幅のない計算(p_diagratio = 0)も偽。面を put_neumann_face が書くのは辺の型
+!   (f_bc_side)が型 3 のときなので、セル別の面型(区間流入の上書き)ではなく辺の型を見る
 !----------------------------------------------------------------------
 pure module subroutine bc_neumann_link(g, i, j, in, jn, ok, im, jm)
   type(t_geoinfo), intent(in) :: g

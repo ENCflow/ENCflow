@@ -4,7 +4,8 @@
 
 勾配 1/80 の海浜に波を入れ、波浪場の放射応力がつくる平均水位(set-down・set-up)と沿岸流を、理論の式と
 セルごとの運動量の釣り合いと比べる検定です。ローラー、GLM の Stokes 輸送、波と流れの底面摩擦、側方 Neumann の
-境界、流れの波への作用(双方向の連成)、拡散項と砕波による水平混合、格子の向き、再開も確かめます。仕組みは
+境界、その境界に計算しないセルが接する岸、流れの波への作用(双方向の連成)、拡散項と砕波による水平混合、格子の向き、
+再開も確かめます。仕組みは
 [沿岸の波浪場](../../docs/users_guide/wavefield.md)の章の「流れへの作用」と、[解説](../../docs/users_guide/wavefield_models.md) §6 にあります。
 
 set-down は Longuet-Higgins & Stewart の式に 0.081 mm(砕波点の set-down 48.6 mm の 0.17 %)で一致し、
@@ -42,13 +43,14 @@ set-down は Longuet-Higgins & Stewart の式に 0.081 mm(砕波点の set-down 
 | 波の作用 | `wf_flow = 2`(外力・GLM・波と流れの摩擦)、ローラーあり(β = 0.1) |
 | 計算時間 | 3600 s。判定は最終出力(`*9998.bil`)の中央の行を使う |
 
-構成(パラメータのファイル)は 12 本です(判定の項目の番号は判定の節のもの)。
+構成(パラメータのファイル)は 13 本です(判定の項目の番号は判定の節のもの)。
 
 | 構成 | 基本との違い | 判定の項目 |
 |---|---|---|
 | 基本 `param.txt` | — | 1・4・5・9・10 |
 | setup | 規則波 H = 1 m を直角に入れる。`wf_flow = 1`(外力だけ)、ローラーなし、摩擦の流速の下限 vv = 0.2 m/s | 2 |
 | flat | 水深 5 m の平坦な海底、東は壁。$`H_{m0}`$ = 1.5 m・30°、底面摩擦 $`f_w`$ = 0.05、ローラーなし、n = 0.05、`f_opening_dynamic` は既定(3) | 3 |
+| mask | flat の東に、計算しないセル(領域マスクの外)を 3 列足した格子(123 × 8)。岸が、格子の端の壁ではなく、計算しないセルでできている | 12 |
 | long | ローラーなし | 4・5 |
 | cur | 流れの波への作用 `f_wf_current = 1` | 4・6 |
 | diff | 定数の渦動粘性 ν = 0.5 m²/s の拡散項 | 7・9 |
@@ -129,6 +131,11 @@ nuhfac と同じで[^xbeach]、背景の粘性との和にするのは ENCflow �
 \nu_w = M\,h\left(\frac{D_r}{\rho}\right)^{1/3}
 ```
 
+**計算しないセルでできた岸(mask)。** 側方 Neumann の辺の外は、辺に接するセルの鏡像です。計算しないセルが辺に接していれば、
+その外も計算しない所の続きになり、岸線は辺を越えてまっすぐ続きます。岸のすぐ隣のセルから、その外へ向かう斜めの面は、
+内部の、計算しないセルへ向かう面と同じく閉じます(図 4 (a))。岸を作るのが、格子の端の壁か、計算しないセルかだけが違う
+flat と mask は、同じ解になるはずです。
+
 | 記号 | 意味 | 単位 |
 |---|---|---|
 | $`\eta`$, $`h`$, $`z`$ | 平均水位、水深、地盤の標高 | m |
@@ -146,8 +153,8 @@ nuhfac と同じで[^xbeach]、背景の粘性との和にするのは ENCflow �
 
 ## 判定
 
-`Run.sh` が次の 11 項目を判定し、すべて満たせば合格です。2〜9 は `Check_wfcurrent.py` が、最終出力の中央の行(j = 4)の
-水深 0.1 m 以上の波浪セルで判定します(一様性は全行)。
+`Run.sh` が次の 12 項目を判定し、すべて満たせば合格です。2〜9 は `Check_wfcurrent.py` が、最終出力の中央の行(j = 4)の
+水深 0.1 m 以上の波浪セルで判定します(一様性は全行)。12 も `Check_wfcurrent.py` が、全行で判定します。
 
 **1. reference と一致する**(基本。`../Scripts/Run_case.sh`・`Compare_ref.sh`)。`result/` の `Log.txt`・`E9998.txt`・`v9998.txt`・
 `wavefield.csv` の数値を `reference/` の同じ位置の数値と比べます(`Log.txt` の 4 列目の Runge と、`wavefield.csv` の反復の回数 iter・
@@ -202,6 +209,14 @@ Wh・Wr・Wfx・Wfy・Wsx・Wsy はそれぞれの場の最大の $`10^{-3}`$ �
 
 **11. 不正な設定**(`Run.sh`)。`wf_flow = 3` が「wf_flow must be 0」の表示で止まる。
 
+**12. 計算しないセルでできた岸**(mask と flat)。最終出力の列 1〜120 の全行で、水位・波高の差(m)と流速の差(m/s)が
+$`10^{-6}`$ 以下。
+
+```math
+\max_{i \le 120,\,j}\left|\phi^{\mathrm{mask}}_{i,j} - \phi^{\mathrm{flat}}_{i,j}\right| \le 10^{-6},
+\qquad \phi = \eta,\ u,\ v,\ H_{m0}
+```
+
 ## 結果
 
 ![結果: 波高、set-up、set-down、砕波帯の勾配](figs/result_setup.webp)
@@ -221,6 +236,7 @@ set-down と Longuet-Higgins & Stewart の式。(d) 砕波帯の勾配の比 K�
 | setup | 砕波帯の K(12 セル。Bowen 0.1858) | 0.1766〜0.1834 | 0.1709〜0.1932 |
 | flat | 閉じた形との差 / 積分の比 | 0.87 %(i = 117)/ 0.9863 | 2 % / ±2 % |
 | flat | 岸沖の面の相対残差 / max u ÷ max u_S | 2.48e-4 / 9.9e-6 ÷ 0.0336 | 1e-2 / 1 % |
+| mask | flat との差の最大: 水位 / u / v / 波高 | 1.9e-9 m / 1.7e-11 / 7.5e-9 m/s / 0 m | 1e-6 |
 | long | v の最大 / 閉じた形との差 / 積分の比 | 0.2241 m/s / 2.89 %(i = 89)/ 1.0020 | — / 5 % / ±2 % |
 | 基本 | v の最大 / 閉じた形との差 / 積分の比 | 0.2289 m/s / 2.78 %(i = 90)/ 1.0003 | — / 5 % / ±2 % |
 | 基本 | 外力の最大・重心のずれ / ローラーの収支の残差 | +1 セル・+7.0 m / 0.00 % | > 0・3 m / 1 % |
@@ -247,6 +263,15 @@ set-down と Longuet-Higgins & Stewart の式。(d) 砕波帯の勾配の比 K�
 - 海浜の構成の行の差は、v の最大に対して long 0.06 %・基本 0.11 %・cur 0.10 % です(許容 1 %)。行の差と回した格子の差のうち、
   余裕が最も小さいのは rotdiff の v の差で、許容の 0.55 倍です。
 
+![結果: 計算しないセルでできた岸の、辺の角と、岸の列の沿岸流](figs/result_mask.svg)
+
+**図 4** mask と flat。(a) mask の北東の角。岸のすぐ隣の列 120 の、開いた面(矢印)と、計算しないセルの側へ向かう閉じた
+斜めの面(×)。辺の外(行 0)でも同じ形が続きます。(b) 列 120 の北向きの沿岸流。
+
+- 岸を計算しないセルで作っても、沿岸流は全行で 0.0265 m/s で、格子の端の壁で作った flat と単精度の出力の桁まで一致します
+  (図 4 (b))。辺の外へ向かうこの斜めの面を閉じずに解くと、岸の列の流れは行ごとに 0.017〜0.059 m/s とばらつき、平均も
+  変わります(試算。developer.md §227)。
+
 ## 限界
 
 - 理論の比較は、岸沿いに一様な海浜と平坦な海底だけです。沿岸方向に変わる地形(突堤・離岸流の循環)、岸沖に閉じない
@@ -262,30 +287,32 @@ set-down と Longuet-Higgins & Stewart の式。(d) 砕波帯の勾配の比 K�
   Δx = 10 m だけで、格子を変えた切り分けはしていません。
 - 砕波の渦動粘性の式の形は XBeach の実装により、Battjes (1975) の原論文とは照合していません。係数 M は 1 だけです。
 - 流れの波への作用は弱い構成だけです。逆流・順流・阻止は [test/wfdoppler](../wfdoppler/README.md) で確かめます。
+- 側方 Neumann の辺に接する計算しないセルは、岸沿いにまっすぐな岸(mask)だけで確かめます。海セル(`fn_sw`)が辺に接する所は
+  確かめません(その境目の扱いは[境界条件](../../docs/users_guide/boundary.md)の限界)。
 
 ## 実行
 
 ```
 make
-./Run.sh            # 逐次 + reference との比較 + 11 項目の判定(1 スレッドで約 3 分以下)
+./Run.sh            # 逐次 + reference との比較 + 12 項目の判定(1 スレッドで約 3 分)
 ./Run_MPI.sh 2      # MPI(2 ランク。行が 8 なので np ≤ 4)
-python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
+python3 Fig.py      # 図 1〜4 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-合否は、reference との比較(項目 1)と `Check_wfcurrent.py`(項目 2〜9)、`Run.sh` の中の比較(項目 10・11)で決めます。
-`Run_MPI.sh` は、long・rot・cur・diff・rotdiff・mix と再開を N ランクで回して同じ判定を行い、rot・cur・diff・rotdiff・mix の分布と
-`wavefield.csv` を同じバイナリの 1 ランクの計算とバイト単位で比べます。reference は、人間が結果を確かめてから `./Run.sh -u` で
+合否は、reference との比較(項目 1)と `Check_wfcurrent.py`(項目 2〜9・12)、`Run.sh` の中の比較(項目 10・11)で決めます。
+`Run_MPI.sh` は、long・rot・cur・diff・rotdiff・mix と再開を N ランクで回して同じ判定を行い、rot・cur・diff・rotdiff・mix・mask の
+分布と `wavefield.csv` を同じバイナリの 1 ランクの計算とバイト単位で比べます。reference は、人間が結果を確かめてから `./Run.sh -u` で
 作り直します(CLAUDE.md の絶対規律 1)。CI は、毎 push で逐次と MPI(np = 2)、夜間に逐次・MPI(np = 1・2・4)・
 `-fcheck=all` のビルドで回します。
 
 | ファイル | 内容 |
 |---|---|
-| `make_z.py` | 地形 `z.txt`・`z_rot.txt` の生成(入力はコミット済み) |
-| `param.txt` ほか `param_*.txt` | 構成ごとのパラメータ(12 本) |
-| `Run.sh`・`Run_MPI.sh` | 実行と判定(項目 1〜11) |
-| `Check_wfcurrent.py` | 判定(項目 2〜9。標準ライブラリだけ) |
+| `make_z.py` | 地形 `z.txt`・`z_rot.txt` と領域マスク `mask.txt` の生成(入力はコミット済み) |
+| `param.txt` ほか `param_*.txt` | 構成ごとのパラメータ(13 本) |
+| `Run.sh`・`Run_MPI.sh` | 実行と判定(項目 1〜12) |
+| `Check_wfcurrent.py` | 判定(項目 2〜9・12。標準ライブラリだけ) |
 | `reference/` | 比べる相手の `Log.txt`・`E9998.txt`・`v9998.txt`・`wavefield.csv`・`param.txt` と、ビルドの記録(`env/`) |
-| `Fig.py` | 図 1〜3(`Check_wfcurrent.py` の読み込みと分散関係の関数を使う) |
+| `Fig.py` | 図 1〜4(`Check_wfcurrent.py` の読み込みと分散関係の関数を使う) |
 | `result*/` | 計算結果。判定は最終出力(`*9998.bil`)を使う |
 
 ## 関連文書
@@ -294,7 +321,8 @@ python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py 
 - [沿岸の波浪場の解説](../../docs/users_guide/wavefield_models.md) §6 — 放射応力・ローラー・GLM・水平混合・側方 Neumann の式
 - [移流項のスキーム](../../docs/users_guide/advection.md) §4.4 — 側方 Neumann の境界面と移流項の既定
 - developer.md §90.4・§90.5(段 W2 の実装と検証)・§90.12(側方 Neumann の辺の拡散項)・§90.13(砕波による水平混合)・
-  §90.19(側方 Neumann の境界面の移流項)・§68.41(`f_opening_dynamic = 3` と海浜の沿岸流)
+  §90.19(側方 Neumann の境界面の移流項)・§227(側方 Neumann の辺に接する計算しないセル)・§68.41(`f_opening_dynamic = 3` と
+  海浜の沿岸流)
 - [test/wfshoal](../wfshoal/README.md)(波の変形)・[test/wfdoppler](../wfdoppler/README.md)(流れの波への作用)・[test/wfsed](../wfsed/README.md)(沿岸漂砂)
 
 ## 参考文献

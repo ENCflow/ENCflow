@@ -254,6 +254,10 @@ module m_swflow_enc
     logical :: have_neumann = .false.         ! 側方 Neumann の辺があるか(bc_init が設定。§90)
     logical :: adv_neumann = .false.          ! 側方 Neumann の境界面の移流項を adv_neumann で求めるか
                                             !   (側方 Neumann の辺があり運動量保存形の移流のとき。bc_init)
+    logical :: have_nm_void = .false.         ! 側方 Neumann の辺に、計算しないセル(x = 0)が接するか
+                                            !   (neumann_void_init が設定。§227)
+    logical, allocatable :: nm_void(:,:)      ! 辺に接するそのセルの位置((j,W/E)・(i,N/S)。接するときだけ
+                                            !   確保。bc_open_face が、その外への面を閉じる)
     integer, allocatable :: bt_cell(:,:)      ! 外縁面の型(セル別。(j,W/E)・(i,N/S)。
                                             !   辺の型を初期値とし流入区間が上書き)
     real, allocatable :: bc_eta_cell(:,:)     ! 放射境界の基準水位(セル別)
