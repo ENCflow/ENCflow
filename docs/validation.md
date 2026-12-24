@@ -104,6 +104,7 @@
 | 乾いた床へ広がるダム破壊 | Ritter の解析解 | 水の重心 1.7 % 以内、水深の分布の差 1.3〜2.0 %。前縁は 12〜18 % 遅れる(既定の `f_front_velocity = 0` は 16〜30 %) | [test/dryfront](../test/dryfront/README.md) |
 | 一様流の上を進む小さな山 | 線形の長波の理論 | `f_time_center = 1` で山の高さが 1.6〜2.2 % 低い。既定は下流へ進む山が 12 % 高く、上流へ進む山が 5 % 低い | [test/timecenter](../test/timecenter/README.md) |
 | 直線水路の等流 | Manning の式 | 水深・流速とも 0.1 % 以内(1 セル幅と 5 セル幅) | [test/uniflow](../test/uniflow/README.md) |
+| 堤防・海岸堤防・畦畔の壁に沿う一様な流れ | Manning の式 | 壁に接する行も流量が 0.011 % 以内で、壁の向こうの水によらない。`f_wall_length = 0` では壁に接する陸の行で 0.77〜0.82 倍 | [test/uniflow](../test/uniflow/README.md) |
 | 岸が斜めの川の等流(横断 4〜5 セル) | Manning の式(水深ごとの和) | 流量は床が平らで 0.94〜1.02 倍、岸が斜めだと 0.67〜0.92 倍(水深は 5〜17 % 深い) | [test/rivsect](../test/rivsect/README.md) |
 | 1 セル幅の河道へ横から入る流れ | 空間変化流の常微分方程式 | 水深 0.998〜1.000 倍。90° の屈曲による余分な損失は 0.000 m | [test/bendloss](../test/bendloss/README.md) |
 | 段落ちの水面形と跳水の位置 | 限界流・不等流・跳水の 1 次元の理論 | 池の水深 ±1.2 %。落ちる手前の棚の上は 4〜10 % 深く、跳水は 50〜112 m(1〜2 セル)上流に立つ | [test/brink](../test/brink/README.md) |
@@ -175,7 +176,7 @@
 | 森林の斜面・小流域の鉛直の不飽和浸透と流出(7 事例) | 独立な計算(谷 2023 の HYDRUS-1D) | ピーク流量 −7.2〜+4.0 %。基底流を加えない 1 事例は、流量が 3 割低い(中央値) | [vz_tani2023](../examples/vz_tani2023/README.md) |
 | 1 次元の不飽和土壌の柱(Richards の式) | 重力排水・固定圧の定常解 | 相対 2e-15 以内。固定圧の定常解は数値積分と最大 0.11 mm の差 | [test/vzcol](../test/vzcol/README.md) |
 | 貯留関数法のタンク | 線形貯留の厳密解・逓減の解析解・独立な計算 | 3.6e-7 以内 | [test/sfzone](../test/sfzone/README.md) |
-| 水田の落水口から出る流量 | 落水口の式の厳密解・独立な計算 | 1.3e-4 以内。水田の区画を格子で表すと 8.7e-4 | [test/paddy](../test/paddy/README.md) |
+| 水田の落水口から出る流量 | 落水口の式の厳密解・独立な計算 | 1.3e-4 以内。水田の区画を格子で表すと 6.7e-4 | [test/paddy](../test/paddy/README.md) |
 | 土壌雨量指数 | 独立な計算(同じタンクを細かい時間刻みで解く) | 最終値 −0.33 %、期間の最大 −0.28 %、最大の時刻の差 0.8 分 | [test/swi](../test/swi/README.md) |
 | 土の乾きによる蒸発散の抑制 | 解析解 | 相対 2.6e-13 | [test/evapdry](../test/evapdry/README.md) |
 | 可能蒸発散・雨雪の分離・融雪の式 | 独立な計算(同じ式を Python で解く) | 印字の桁まで一致。可能蒸発散の式が観測に合うかは確かめていない | [test/meteo](../test/meteo/README.md)<br>[test/petmelt](../test/petmelt/README.md) |

@@ -252,7 +252,7 @@ needs no extra correction. The rule is ENCflow's own (developer.md §18,
 | Mechanism | Target | How blockage is decided | Setting |
 |---|---|---|---|
 | Static opening correction | openings on the channel side blocked by levees (virtual walls) | whether there is a wall (once, at initialization) | `f_bank_opening` (&list_channel; default 1) |
-| Dynamic reassignment | openings blocked by terrain and water level (high dry banks, outside the domain, invalid cells) and openings blocked by seawalls (virtual walls) | blockage ratio $`s`$ (0 to 1) from the depth and ground at every step; 1 behind a seawall | `f_opening_dynamic` (&list_enc; default 3) |
+| Dynamic reassignment | openings blocked by terrain and water level (high dry banks, outside the domain, invalid cells) and, of the openings blocked by walls (virtual walls), those on the landside of levees and on both sides of seawalls and of the ridges of paddy plots | blockage ratio $`s`$ (0 to 1) from the depth and ground at every step; 1 behind a wall | `f_opening_dynamic` (&list_enc; default 3) |
 | Subgrid channel width | channels narrower than a cell | conveyance cap and storage area fraction from the width $`W`$ | `fn_width` (&list_channel). On edges that involve a width cell, the dynamic reassignment is limited to channel-to-channel edges (to avoid a double correction). A channel cell of extremely small width (below 5 % of the width it is compared with) counts as outside the domain in the reassignment and the conveyance ratio (§4.3) |
 | Diagonal linkage of breaches | the diagonal openings of a breach (at both ends, the half on the side of the site) | follows the lowering of the crest at the breach sites | `f_br_diag` (&list_channel_breach; default 1) |
 
@@ -260,8 +260,9 @@ The discharge over walls (levees, seawalls, ridges of paddy plots) is set by the
 the reassignment. Its width is not the passage width either, but the length of the wall carried by the edge
 (`f_wall_length`; [channel models page](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges)).
 
-No mechanism hands back the openings blocked on the landside of levees and on both sides of the ridges of paddy plots
-(see §7 for the size of the effect).
+With the default settings, where the first two mechanisms work together, a row next to a wall has the same conveyance as
+the interior rows on either side of the wall, whether or not there is water behind it
+([test/uniflow](../../../test/uniflow/en/README.md)). The settings that leave openings beside a wall blocked are in §7.
 
 Blockage by terrain is not put into a static table because, when the
 landside floods, the diagonal flow comes back and would be counted twice
@@ -286,13 +287,21 @@ blocked); if the water surface rises above that ground, the diagonal edge
 carries the excess and the blockage is partial; if $`d`$ is lower, $`s = 0`$.
 It is a continuous function of the water level, so there is no flicker at a
 threshold, no history and no extra parameter. Outside the domain and invalid
-cells give 1, sea cells 0. Openings already reassigned statically at a levee
-are not counted, so as not to hand them back twice. Behind a seawall
-(between a sea-side cell and a land cell with a crest) the ratio is 1. Coastal
-levees have no static table, so this dynamic reassignment hands back the
-openings blocked by the wall in the same way as outside the domain (with
-`f_opening_dynamic = 0` they are not handed back, and the conveyance of a narrow
-flow along the wall drops by nearly 10 %; developer.md §134.9).
+cells give 1, sea cells 0. A cell behind a wall (levee, seawall or ridge of a
+paddy plot) gives 1 whatever its water level and ground, so the share blocked by
+the wall goes to the axis in the same way as outside the domain. There are two
+exceptions.
+
+- Seen from the channel side of a levee, the landside gives 0, so as not to hand
+  back twice what the static opening correction already hands back.
+- On edges across a wall whose flap gate (`f_bank_mode` or `f_seawall_mode` = 1) is
+  open, the ratio is taken from the terrain and water level alone, as without the
+  wall, because the water flows as in a computation without the wall.
+
+A breach counts as a wall even after it has opened, because the discharge through
+it is set by the weir formula and it does not carry the flow along the wall.
+Counting the cells behind a wall as 1 is ENCflow's own convention (developer.md
+§134.9, §226).
 
 In computations with a subgrid channel width, a blocking cell $`d`$ that is a
 channel cell of extremely small width counts as 1, the same as outside the
@@ -380,7 +389,7 @@ s = \mathrm{clamp}\!\left(\frac{dz}{h_c},\ 0,\ 1\right)
 | Plane tilted across the flow (diagonal neighbour on the rising side) | $`S_y\Delta`$ | 0 |
 | One-cell channel between banks of height $`H`$ | $`H`$ | $`H`$ |
 | Bank of height $`H`$ on one side only (row along a wall) | $`H`$ | $`H`$ |
-| Outside the domain, invalid cells | blockage ratio 1 | blockage ratio 1 |
+| Outside the domain, invalid cells, behind a wall | blockage ratio 1 | blockage ratio 1 |
 
 When a cell used for $`\kappa`$ is outside the domain, invalid or sea,
 $`\kappa`$ is not used and the height is the smaller of $`z_d - z_c`$ and
@@ -520,23 +529,27 @@ conveyance.
   wall": the bore is about 0.25 % slow and the velocity peak behind it a few
   % low. In a dam break in a two-cell-wide channel, the bore still lags by
   4 % after the reassignment (not yet analysed).
-- **The landside of levees and both sides of the ridges of paddy plots**: the
-  share of the diagonal openings blocked by the wall is not handed back to the
-  axis edges (it is handed back only on the channel side of levees and on both
-  sides of seawalls). In the row next to the wall, the passage width for the
-  flow along the wall is 0.71 times that of open ground (the sum of 0.414 for
-  the axis and 0.293 for the diagonal on the side without the wall). In a trial
-  of steady uniform flow 1 m deep (slope 1/1000, Δx = 10 m), the unit discharge
-  of the row next to the wall was 0.80 times the uniform value on the landside of
-  a levee and 0.72 to 0.75 times on the two sides of a ridge. With a levee only
-  the one row next to the wall is slower; with a ridge the next two rows are
-  slower as well, because the advection term counts the water behind the ridge
-  ([advection schemes](advection.md#441-cells-that-supply-no-momentum-and-edges-without-an-advection-term) §4.4.1).
-  Water that flows along the walls on land a few cells wide between levees and
-  ridges, or inside a plot a few cells wide, comes out slower and deeper than it
-  really is. To avoid this, represent the levee or the ridge by the elevation of
-  cells (the blockage is then one by terrain, which the dynamic reassignment
-  hands back).
+- **The height of the ground behind a wall**: in the row next to a wall, the
+  $`\kappa`$ of setting 3 also uses the ground of the cell behind the wall (but
+  not the water there). On uneven ground, the blockage on the side without the
+  wall then varies with the height of the ground behind the wall. In a trial of
+  flow 0.6 m deep on ground with a relief of ±0.25 m and a slope of 1/500
+  (Δx = 10 m), the difference from a run that does not compute the cells behind
+  the wall was at most 4 mm in depth (8 mm for a 45° staircase wall) and 4 % in
+  unit discharge. On smooth ground there is no difference
+  ([test/uniflow](../../../test/uniflow/en/README.md)).
+- **Settings that leave openings beside a wall blocked**: the blocked diagonal
+  share is not handed back to the axis on the landside of levees and at seawalls
+  and ridges with `f_opening_dynamic = 0` or `1`; on the landside of levees and at
+  ridges with `f_wall_length = 0`; and on both sides of levees with
+  `f_bank_opening = 0`. In the row next to the wall, the passage width for the
+  flow along the wall is then 0.71 times that of open ground (the sum of 0.414
+  for the axis and 0.293 for the diagonal on the side without the wall). In a
+  uniform flow the unit discharge of the row next to the wall is 0.77 to 0.82
+  times the solution, and the deficit reaches two to three rows further
+  (wall_off of test/uniflow, with `f_wall_length = 0`). Water that flows over
+  land a few cells wide between walls comes out slower and deeper than it really
+  is.
 - **Shortcuts in staircase raster channels**: in channel cells arranged as a
   staircase, the two cells around a corner are connected diagonally and flow
   as a shortcut. If the real channel is smoother than the staircase, the
@@ -658,7 +671,7 @@ The master tables of defaults and their basis are on the linked pages.
 | p_diagratio | 2/(2+√2) | split ratio $`p_d`$ of a side to the diagonals (0 gives a 4-neighbour grid) | [ENC grid and time integration](encgrid.md) §2 |
 | f_bank_opening | 1 | static reassignment of openings blocked by levee walls | [channel models page](channel_models.md) §1 |
 | f_br_diag | 1 | linkage of the diagonal openings of a breach | [channel models page](channel_models.md) §4 |
-| f_wall_length | 1 | width that multiplies the discharge over a wall (1: the length of the wall carried by the edge, 0: the passage width) | [channel models page](channel_models.md) §1 |
+| f_wall_length | 1 | width that multiplies the discharge over a wall (1: the length of the wall carried by the edge, 0: the passage width). With 0, the openings blocked on the landside of levees and at the ridges of paddy plots are not handed back either (§7) | [channel models page](channel_models.md) §1 |
 | fn_width | -- | subgrid channel width (conveyance cap and storage area fraction) | [channel models page](channel_models.md) §2 |
 | f_dry_head_cap | 4 | caps the depth on edges towards high ground by the energy head (treats a bank above the water level like a wall). 1 caps toward a dry bank only; 2 applies the same cap to a thinly wet bank as well, as long as its bed is above the water level of the sender; 3 caps climbing edges, whether the receiver is dry or wet, counting also the velocity head of the entering flow; 4 limits the speed of that entering flow from above by the mean velocity of the sending cell (1 to 3 are earlier defaults) | [cap on the edge depth](dry_head_cap.md) |
 | fluv_diagratio | 2/(2+√2) | diagonal split of bedload (keep it equal to `p_diagratio`) | [sediment and geomorphology](geomorph.md) |
@@ -669,7 +682,7 @@ The master tables of defaults and their basis are on the linked pages.
 
 | Case | Content | Key point |
 |---|---|---|
-| [test/uniflow](../../../test/uniflow/en/README.md) | uniform flow in channels one and five cells wide between dry ground | without reassignment, conveyance 64 % and bank rows 0.80; with 2 and 3, Manning within 1 ± 0.5 % |
+| [test/uniflow](../../../test/uniflow/en/README.md) | uniform flow in channels one and five cells wide between dry ground, and uniform flow along walls (levees, ridges of paddy plots, seawalls) | without reassignment, conveyance 64 % and bank rows 0.80; with 2 and 3, Manning within 1 ± 0.5 %. Rows next to a wall also match the uniform-flow solution within 0.011 %, whatever the water behind the wall |
 | [test/bendloss](../../../test/bendloss/en/README.md) | one-cell-wide straight, bent and diagonal channels, opening correction, channel width | axis and diagonal both match Manning, with no bend loss. With the default reassignment the diagonal channel's uniform-flow depth is 0.9999 times Manning (1.17 times without reassignment) |
 | [test/dambreak](../../../test/dambreak/en/README.md) | dam break in channels one and two cells wide (`Make_incised.py`) | in the one-cell channel the bore error is +1.1 % (−36 % without reassignment) |
 | [test/rockinc](../../../test/rockinc/en/README.md) | steep uniform flow (T9) and orientation of sheet flow (T10) | with 3 the bed shear stress matches uniform flow and the local balance |
@@ -691,6 +704,7 @@ by settings. The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-24 | a cell behind a wall counts as blockage ratio 1 on the landside of levees and on both sides of the ridges of paddy plots as well (§4.2, §4.3) | runs in which water flows along the landside of a levee or along the ridges of paddy plots. In uniform flow, the discharge of the row next to the wall was 0.77 to 0.82 times the solution ([test/uniflow](../../../test/uniflow/en/README.md)). The channel side of levees and seawalls do not change | `f_wall_length = 0` (the width used for the discharge over walls also returns to the earlier treatment) | §226 |
 | 2026-11-25 | in computations with the sediment-flow model (`f_debris`), the water column of the blockage ratio is the flow depth h + hs instead of the water depth h (§4.3) | flows with a thin carrier (one tenth of the flow depth in the avalanche settings). Diagonals that were submerged were counted as blocked, and the diagonal edges that kept flowing and the axis edges that received the reassignment counted the same passage width twice (discharge 21 % too large in a uniform V-shaped channel; [test/vchannel](../../../test/vchannel/en/README.md)) | | §130 |
 | 2026-10-31 | the default of `f_opening_dynamic` 2 → 3 (§5) | computations in which shallow water flowing on slopes matters (40 of all 86 tests at that time gave exactly the same output). Sediment running down steep slopes travels less far (values at the time of the switch: maximum deposition outside the failure zone in test/slide 0.61 → 0.24 m, deposition below the slope break in test/debris 5.5 → 2.5 mm, and so on; [docs/opening_plan.md](../../opening_plan.md) §8, in Japanese). Computation takes 8 to 12 % longer. Roughness and sediment coefficients tuned with 2 need to be revisited | `f_opening_dynamic = 2` | §68.41 |
 | 2026-10-18 | the default of `f_opening_dynamic` 1 → 2 | incised channels without a channel mask and rows along walls. With 1 the reassignment did not act: the conveyance of a channel one cell wide was 64 % of Manning, and the velocity of the bank rows of a channel five cells wide 0.80 times the interior (with 2, widths of 1 to 10 cells match Manning to 1e-3) | `f_opening_dynamic = 1` | §84.7, §68.38 |

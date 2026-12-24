@@ -107,9 +107,10 @@ under-conveyance of one-cell channels regardless of
 orientation; 0 means no correction (in experiments outside Run.sh of
 [test/bendloss](../../../test/bendloss/en/README.md), the uniform-flow depths of
 straight and diagonal one-cell channels match the Manning values; there is no
-judgement; developer.md §68.11, Japanese). The overall idea, including the
-dynamic reassignment of openings blocked by terrain and water level
-(`f_opening_dynamic`), is in [Passage-width adjustment](passage_width.md).
+judgement; developer.md §68.11, Japanese). The openings blocked by a levee on its
+landside and the openings blocked by terrain and water level are handed back by
+the dynamic reassignment (`f_opening_dynamic`). The overall idea is in
+[Passage-width adjustment](passage_width.md).
 
 **Hydraulic mode (f_bank_mode).** Real pumping stations and sluices use the pumps and culverts of the
 [structures chapter](structure.md).
@@ -132,7 +133,8 @@ dynamic reassignment of openings blocked by terrain and water level
 as a momentum donor, a parallel link or an opening, even when it is wet (it is
 treated like a dry cell; [advection schemes](advection.md) §4.4,
 [test/wallpond](../../../test/wallpond/en/README.md)). Even when the landside
-behind the walls is flooded, the flow in the channel does not change. Because
+behind the walls is flooded, the flow in the channel does not change, and the
+flow on the landside does not depend on the water in the channel either. Because
 whether an edge is a wall does not depend on the water level, the cell behind
 the wall is not counted during overtopping or submergence either. For shallow
 overtopping this matches a resolved levee, whose thin overflow sheet on the
@@ -226,8 +228,11 @@ divided by the head over the crest within 0.6 %.
   [boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 - **`f_wall_length = 0`**: every edge uses its full passage width, and the edges that cross a river are not closed. One
   cell of a wall along a grid axis then counts as 3 × 0.414Δ = 1.243Δ, and the overflow is, per unit length of the wall,
-  1.17 to 1.31 times the value of the formula (0.88 to 1.24 times for a river one cell wide joined only at corners). Use
-  it only to reproduce results of earlier versions (§7).
+  1.17 to 1.31 times the value of the formula (0.88 to 1.24 times for a river one cell wide joined only at corners). On the
+  landside of levees and at the ridges of paddy plots, the diagonal openings blocked by the wall are not handed back to the
+  axis edges either, and the flow along the wall becomes slower
+  ([passage-width adjustment](passage_width.md#7-limits-and-known-biases-of-the-adjustment) §7). Use it only to reproduce
+  results of earlier versions (§7).
 
 ## 2. Subgrid channel width
 
@@ -540,7 +545,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | f_bank_opening | 1 | opening correction | **verification case** in experiments outside Run.sh of [test/bendloss](../../../test/bendloss/en/README.md), the uniform-flow depths of one-cell straight and diagonal channels match the Manning values (no judgement; §1) |
 | p_sect_m | 0 | shape exponent of the section | **compatibility** rectangle by default; the recommended 0.3–1 is empirical (table in the chapter) |
 | f_channel_advection | 1 | advection term on edges involving channel cells (0 only in runs with a levee; without a levee it stops) | **method** normal by default; 0 is for stabilisation under strong width heterogeneity |
-| f_wall_length (`&list_enc`) | 1 | width that multiplies the discharge over a wall | **method** the length of the wall carried by the edge. The overflow of a straight wall stays within 1.00–1.08 times the value of the formula per unit length of the wall. With 0 (the full passage width) it is 1.17–1.31 times; for reproducing earlier results (§1) |
+| f_wall_length (`&list_enc`) | 1 | width that multiplies the discharge over a wall | **method** the length of the wall carried by the edge. The overflow of a straight wall stays within 1.00–1.08 times the value of the formula per unit length of the wall. With 0 (the full passage width) it is 1.17–1.31 times; for reproducing earlier results; the passage width of rows next to a wall also returns to the earlier treatment (§1) |
 | f_br_diag | 1 | coupling of the diagonal edges of a breach | **method** makes the opened length equal to the breach width (normal 0.414 + diagonals 2 × 0.293 per cell); with 0 only 0.4 times the discharge of a resolved levee's breach passes (§4) |
 | rn0_rw | — | channel roughness | **customary value** Manning n (concrete 0.015–0.02, sand bed 0.025–0.035, gravel bed 0.035–0.05, vegetated floodplain 0.05–0.1; Chow's tables[^chow59]) |
 

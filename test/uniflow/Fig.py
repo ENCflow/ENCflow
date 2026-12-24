@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""test/uniflow の図: 乾いた地盤に挟まれた直線水路の等流。
+"""test/uniflow の図: 乾いた地盤に挟まれた直線水路の等流と、仮想壁面に沿う一様な流れ。
 
-  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)・figs/setup_wall.svg・figs/result_wall.svg(壁の構成)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)から描く。結果図は ./Run.sh の結果(result_*)を読み、
@@ -19,6 +19,7 @@ sys.path.insert(0, HERE)
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
 from make_init import NX, NY, DX, S, N, BANK, H0, Q_UNIT, X1, X2, rows, S_SC, H_SC  # noqa: E402
+from make_init import WNX, WNY, WDX, WS, WT, WX1, WX2, STRIPS, strip_rows, wall_strip, wall_velocity  # noqa: E402
 
 VN = Q_UNIT / H0                         # Manning の等流の流速 (m/s)
 VN_SC = Q_UNIT / H_SC
@@ -208,6 +209,87 @@ def result():
     F.save(fig, 'result.webp')
 
 
+# 壁の構成(developer.md §226)。帯の名前と、帯の境の壁
+STRIP_NAME = {'land': T('陸', 'land'), 'river': T('川', 'river'), 'plot': T('水田の区画', 'paddy plot'), 'sea': T('海側', 'sea side')}
+WALL_NAME = {'river': T('堤防', 'levee'), 'plot': T('畦畔', 'ridge'), 'sea': T('海岸堤防', 'seawall')}
+
+
+def wall_lines(ax, y0, y1, names=True, dy=0.0):
+    """帯の境の壁(横軸は行の番号)。"""
+    for k, (j1, _) in enumerate(strip_rows()):
+        if k == 0:
+            continue
+        ax.plot([j1 - 0.5] * 2, [y0, y1], color=F.WALL, lw=2.6, solid_capstyle='butt', zorder=6)
+        if names:
+            kind = STRIPS[k][0] if STRIPS[k][0] != 'land' else STRIPS[k - 1][0]
+            F.label(ax, j1 - 0.5, y1 + dy, WALL_NAME[kind], ha='center', va='bottom')
+
+
+def setup_wall():
+    fig, (a, b) = F.figure(1, 2, width=12.2, height=4.0, gridspec_kw=dict(width_ratios=[1.0, 1.9], wspace=0.12))
+    # (a) 平面
+    lx, ly = WNX * WDX, WNY * WDX
+    for (kind, _, _, _, _), (j1, j2) in zip(STRIPS, strip_rows()):
+        y0, y1 = ly - j2 * WDX, ly - (j1 - 1) * WDX
+        F.rect(a, 0, y0, lx, y1 - y0, F.WATER if kind != 'land' else '#dcebfb')
+        F.label(a, 60, (y0 + y1) / 2, STRIP_NAME[kind], ha='left', va='center')
+        F.arrow(a, (420, (y0 + y1) / 2), (560, (y0 + y1) / 2))
+        if j1 > 1:
+            a.plot([0, lx], [y1, y1], color=F.WALL, lw=2.4, solid_capstyle='butt', zorder=4)
+    F.rect(a, WX1, 0, WX2 - WX1, ly, F.WINDOW, alpha=0.85, zorder=2)
+    F.label(a, (WX1 + WX2) / 2, ly / 2, T('計測\n区間', 'measured\nwindow'), ha='center', va='center')
+    F.note(a, lx + 15, ly / 2, T('自由流出', 'free outflow'), ha='left', va='center', rotation=90)
+    a.set_xlim(-10, lx + 70)
+    a.set_ylim(0, ly)
+    a.set_xlabel(T('x (m)  ― 勾配 0.01 で西(左)が高い', 'x (m)  ― slope 0.01, higher in the west (left)'))
+    a.set_ylabel('y (m)')
+    a.set_title(T('(a) 平面(太線: 仮想壁面)', '(a) Plan (thick lines: virtual walls)'))
+    # (b) 横断(下流から見る)
+    j = np.arange(1, WNY + 1)
+    zb = np.array([STRIPS[wall_strip(q)][2] for q in j])
+    F.section(b, j, zb, zb + np.array([STRIPS[wall_strip(q)][3] for q in j]), zmin=-3.6)
+    wall_lines(b, -3.6, 2.4, dy=0.05)
+    for (kind, _, _, h, n), (j1, j2) in zip(STRIPS, strip_rows()):
+        z = STRIPS[wall_strip(j1)][2]
+        F.label(b, (j1 + j2) / 2, z - 0.3, '%s\nh = %.1f m\nn = %.2f' % (STRIP_NAME[kind], h, n), ha='center', va='top')
+    F.note(b, 6.0, 1.7, T('壁の天端は\n図の上の外\n(8 m 以上)', 'the wall crests\nare off the top\n(8 m or more)'), ha='center', va='center')
+    b.set_xlim(0.4, WNY + 0.6)
+    b.set_ylim(-4.4, 3.0)
+    b.set_xlabel(T('行(北 → 南)', 'row (north → south)'))
+    b.set_ylabel(T('地盤と水面(陸の帯から。m)', 'ground and water surface (m)'))
+    b.set_title(T('(b) 横断(白線はセルの境。水深は帯ごとに一定で、静止から始める)', '(b) Cross-section (white lines: cell edges; constant depth in each strip, starts at rest)'))
+    F.save(fig, 'setup_wall.svg')
+
+
+def result_wall():
+    def bil(tag, name):
+        return np.fromfile(os.path.join(HERE, 'result_%s' % tag, '%s9998.bil' % name), '<f4').reshape(WNY, WNX).astype(float)
+    i1, i2 = int(WX1 / WDX), int(WX2 / WDX)
+    j = np.arange(1, WNY + 1)
+    q = np.array([wall_velocity(wall_strip(x), WT)[1] * STRIPS[wall_strip(x)][3] for x in j])
+    fig, a = F.figure(1, 1, width=9.6, height=3.9)
+    a.axhline(1.0, color=F.THEORY, lw=1.0, ls=(0, (4, 2)), label=T('一様流の解', 'uniform-flow solution'))
+    for tag, col, mk, name in (('wall_off', F.SERIES[1], 'o', T('f_wall_length = 0(以前の扱い)', 'f_wall_length = 0 (former treatment)')),
+                               ('wall', F.SERIES[0], 's', T('既定(1)', 'default (1)'))):
+        r = bil(tag, 'm')[:, i1:i2].mean(axis=1) / q
+        for k, (j1, j2) in enumerate(strip_rows()):
+            a.plot(j[j1 - 1:j2], r[j1 - 1:j2], color=col, lw=1.2, marker=mk, ms=5.5, mec='white', mew=0.6, label=name if k == 0 else None)
+        print('%-9s q/q_exact %.4f..%.4f' % (tag, r.min(), r.max()))
+    wall_lines(a, 0.70, 1.055, dy=0.003)
+    for (kind, _, _, _, _), (j1, j2) in zip(STRIPS, strip_rows()):
+        F.label(a, (j1 + j2) / 2, 0.713, STRIP_NAME[kind], ha='center', va='bottom')
+    a.set_xlim(0.4, WNY + 0.6)
+    a.set_ylim(0.70, 1.085)
+    a.set_xlabel(T('行(北 → 南)', 'row (north → south)'))
+    a.set_ylabel(T('単位幅流量 / 一様流の解', 'unit discharge / uniform-flow solution'))
+    a.set_title(T('壁に沿う流れの行ごとの流量(太線: 仮想壁面)', 'Discharge of each row of the flow along the walls (thick lines: virtual walls)'), pad=16)
+    a.legend(loc='upper center', bbox_to_anchor=(0.5, -0.16), ncol=3)
+    F.grid(a, axis='y')
+    F.save(fig, 'result_wall.svg')
+
+
 if __name__ == '__main__':
     setup()
     result()
+    setup_wall()
+    result_wall()

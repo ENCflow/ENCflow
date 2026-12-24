@@ -1321,13 +1321,13 @@ L 627.382555 188.35932
    </g>
    <g id="line2d_123">
     <path d="M 416.599588 193.301065 
-L 521.991071 193.305865 
-L 627.382555 193.373688 
+L 521.991071 193.305863 
+L 627.382555 193.37369 
 " clip-path="url(#p4b4a5dfe70)" style="fill: none; stroke-dasharray: 1.4,1.68; stroke-dashoffset: 0; stroke: #257de0; stroke-width: 1.4"/>
     <g clip-path="url(#p4b4a5dfe70)">
      <use xlink:href="#m21de74774e" x="416.599588" y="193.301065" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
-     <use xlink:href="#m21de74774e" x="521.991071" y="193.305865" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
-     <use xlink:href="#m21de74774e" x="627.382555" y="193.373688" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
+     <use xlink:href="#m21de74774e" x="521.991071" y="193.305863" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
+     <use xlink:href="#m21de74774e" x="627.382555" y="193.37369" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
     </g>
    </g>
    <g id="legend_3">
@@ -2083,7 +2083,7 @@ L 645.299107 396.732945
 L 648.72433 396.733658 
 L 652.149554 396.734371 
 L 655.574777 396.734371 
-L 659 396.731518 
+L 659 396.732231 
 " clip-path="url(#p28cb3b1174)" style="fill: none; stroke: #257de0; stroke-width: 1.2; stroke-linecap: square"/>
    </g>
    <g id="line2d_179">

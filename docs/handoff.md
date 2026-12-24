@@ -136,7 +136,6 @@
 - [00cq](handoff/00cq.md) 通過幅の動的な振り替えの塞がり率が、乾いたセルでは地盤の差の符号だけで 0 か 1 に跳ぶ(2026-12-22。developer.md §201.11)
 - [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush(いずれも 2026-12-23 作成。developer.md §202・§204・§216)の残りと、次の候補
 - [00da](handoff/00da.md) 仮想壁面の破堤口の洗掘を、流量に反映するか(2026-12-23 記録。限界はガイドに書いた。底を地盤に追従させるかどうかは利用者の判断待ち。developer.md §7.10)
-- [00df](handoff/00df.md) 堤防の堤内地の側と水田の畦畔の両側で、壁に接する行の流れが遅く出る(2026-12-24 記録。限界はガイドに書いた。直すかどうかは利用者の判断待ち。developer.md §224.4)
 - [00dg](handoff/00dg.md) 側方 Neumann(型 3)の辺に接する行で、計算しないセルの隣の流れが乱れる(2026-12-24 記録。限界はガイドに書いた。直すかどうかは利用者の判断待ち。developer.md §224.4)
 - [00de](handoff/00de.md) 幅が急に狭まる所(門・開口)を通る流量が、1 割ほど多い(2026-12-23 に例題 ea_2d_benchmark の Test 6 で見つけた。developer.md §217.5)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…

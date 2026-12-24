@@ -12,11 +12,19 @@
 #         流れの水深を超えない)
 #     (6) f_opening_dynamic = 3(塞がりを局所の平面から測る。developer.md §68.41。構成
 #         w{1,5}_on3)も (1)(2) と、Manning に全行で 1 ± TOL_MAN で一致(河道の性質を保つ)
+#     (7) 仮想壁面に沿う一様な流れ(構成 wall。developer.md §226): 川の堤防・水田の畦畔・海岸堤防で区切った 7 本の帯の
+#         全行で、水深が初めの値に、単位幅流量が静止から立ち上がる一様流の解に 1 ± TOL_WALL で一致
+#     (8) 壁の向こうに水があってもなくても同じ流れ: 陸のセルの H・m・n が wall と wall_land(陸だけに水)で、川・水田・
+#         海側のセルの H・m・n が wall と wall_in(陸以外だけに水)で、全セル・全桁一致
+#     (9) f_wall_length = 0(構成 wall_off)の既知の性質を記録: 堤内地の側で堤防に接する行と、陸の側で畦畔に接する行の
+#         単位幅流量が 0.9 倍未満
 import sys, os, math
+from array import array
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_init import NX, NY, DX, S, N, H0, Q_UNIT, X1, X2, rows, S_SC, H_SC
+from make_init import WNX, WNY, WDX, WT, WX1, WX2, STRIPS, strip_rows, wall_kind, wall_velocity
 
-TOL_SLOPE, TOL_Q, TOL_MAN, TOL_IN = 0.02, 1.0e-3, 0.005, 0.01
+TOL_SLOPE, TOL_Q, TOL_MAN, TOL_IN, TOL_WALL = 0.02, 1.0e-3, 0.005, 0.01, 1.0e-3
 HN, VN = H0, Q_UNIT / H0
 
 
@@ -84,5 +92,49 @@ for W in (1, 5):
           "max|V/V_n − 1| = %.4f (tol %.3f) : %s" % (W, slope, qsum / (Q_UNIT * W), hr, vr, TOL_MAN,
                                                      "PASS" if g1 and g2 and g6 else "FAIL"))
     ok = ok and g1 and g2 and g6
+
+
+# (7)〜(9) 仮想壁面に沿う一様な流れ
+def bil(tag, name, k=9998):
+    """bil(float32。北の行から)を行のリストにする。"""
+    a = array("f")
+    with open("result_%s/%s%04d.bil" % (tag, name, k), "rb") as f:
+        a.frombytes(f.read())
+    if sys.byteorder == "big":
+        a.byteswap()
+    assert len(a) == WNX * WNY
+    return [a[j * WNX:(j + 1) * WNX] for j in range(WNY)]
+
+
+wi1, wi2 = int(WX1 / WDX), int(WX2 / WDX)
+fld = {tag: {v: bil(tag, v) for v in ("H", "m", "n")} for tag in ("wall", "wall_land", "wall_in", "wall_off")}
+mean = lambda tag, v, j: sum(fld[tag][v][j - 1][wi1:wi2]) / (wi2 - wi1)
+where = {"river": "river (levee)", "plot": "paddy plot (ridge)", "sea": "sea side (seawall)"}
+g7 = True
+for k, (j1, j2) in enumerate(strip_rows()):
+    kind, _, _, hs, _ = STRIPS[k]
+    q = wall_velocity(k, WT)[1] * hs
+    rh = [mean("wall", "H", j) / hs for j in range(j1, j2 + 1)]
+    rq = [mean("wall", "m", j) / q for j in range(j1, j2 + 1)]
+    cross = max(abs(x) for j in range(j1, j2 + 1) for x in fld["wall"]["n"][j - 1][wi1:wi2]) / q
+    good = max(abs(x - 1.0) for x in rh + rq) < TOL_WALL and cross < TOL_WALL
+    print("(7) strip %d %-18s rows %2d-%2d: h/h0 %.5f..%.5f, q/q_exact %.5f..%.5f, |q_y|/q %.1e (tol %.0e) : %s"
+          % (k + 1, where.get(kind, "land"), j1, j2, min(rh), max(rh), min(rq), max(rq), cross, TOL_WALL, "PASS" if good else "FAIL"))
+    g7 = g7 and good
+g8 = True
+for tag, land in (("wall_land", True), ("wall_in", False)):
+    cells = [(i, j) for j in range(1, WNY + 1) for i in range(1, WNX + 1) if (wall_kind(i, j) == "land") == land]
+    nd = sum(any(fld[tag][v][j - 1][i - 1] != fld["wall"][v][j - 1][i - 1] for v in ("H", "m", "n")) for i, j in cells)
+    print("(8) %-9s cells that differ from 'wall' on the side that holds water in both runs: %d of %d (must be 0) : %s"
+          % (tag, nd, len(cells), "PASS" if nd == 0 else "FAIL"))
+    g8 = g8 and nd == 0
+# 壁に接する陸の行: 帯 1・3 の川に接する行、帯 3・5 の区画に接する行
+(a1, a2), _, (c1, c2), _, (e1, e2) = strip_rows()[:5]
+off = {name: [mean("wall_off", "m", j) / (wall_velocity(k, WT)[1] * STRIPS[k][3]) for k, j in rowsets]
+       for name, rowsets in (("levee", ((0, a2), (2, c1))), ("ridge", ((2, c2), (4, e1))))}
+g9 = max(off["levee"] + off["ridge"]) < 0.9
+print("(9) f_wall_length = 0, known property: q/q_exact of the land rows beside the levee %.3f, %.3f and beside the ridge %.3f, %.3f (< 0.9) : %s"
+      % (*off["levee"], *off["ridge"], "PASS" if g9 else "FAIL"))
+ok = ok and g7 and g8 and g9
 print("=== uniflow checks %s ===" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

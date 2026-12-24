@@ -1,4 +1,4 @@
-# test/uniflow — Uniform flow in a straight channel between dry ground
+# test/uniflow — Uniform flow in a straight channel and along virtual walls
 
 > English mirror of test/uniflow/README.md. The Japanese file is the master copy.
 
@@ -6,12 +6,16 @@
 
 A constant discharge runs down a straight channel between dry high ground, and the uniform-flow depth and velocity
 are compared with the Manning formula. The channel is simply cut into the ground, with neither a channel mask
-(`fn_rw`) nor a channel width, and the test checks the conveyance of the rows next to the banks.
+(`fn_rw`) nor a channel width, and the test checks the conveyance of the rows next to the banks. The conveyance of
+the rows next to virtual walls (river levees, paddy ridges and seawalls) is checked too, with a uniform flow down a
+slope divided by walls.
 
 With the default reassignment (`f_opening_dynamic = 3`) and with reassignment on all edges (2), the depth and
 velocity of every row match Manning within 0.1 %, for channels 1 and 5 cells wide. Without reassignment (0), the
 depth of the 1-cell channel is 1.30 times too deep, and in the 5-cell channel the bank rows flow at 0.80 times the
-velocity of the inner rows. The mechanism is explained in the chapter
+velocity of the inner rows. The flow along virtual walls matches the uniform-flow solution within 0.011 % in every
+row on both sides of the three kinds of wall, and does not change by a single digit whether or not there is water
+beyond the wall. The mechanism is explained in the chapter
 [Passage-width adjustment](../../../docs/en/users_guide/passage_width.md).
 
 **Contents**
@@ -45,7 +49,7 @@ Manning uniform-flow depth $`h_n`$. (c) The 8 edges of one cell. Edges toward dr
 | Run time | 3600 s (1200 s in the supercritical configuration); judged on the last output |
 | Measurement window | x = 400–700 m (avoids most of the drawdown near the outlet) |
 
-There are 7 configurations. `f_opening_dynamic` selects how blocked passage widths are reassigned.
+There are 7 channel configurations. `f_opening_dynamic` selects how blocked passage widths are reassigned.
 
 | Configuration | Width W | Slope S | `f_opening_dynamic` | Items judged |
 |---|---|---|---|---|
@@ -53,6 +57,32 @@ There are 7 configurations. `f_opening_dynamic` selects how blocked passage widt
 | w1_on, w5_on | 1, 5 | 0.002 | 2 (all edges) | 1, 2, 3 |
 | w1_on3, w5_on3 | 1, 5 | 0.002 | 3 (default) | 1, 2, 6 |
 | w1_sc | 1 | 0.05 (supercritical) | 2 | 1, 2, 5 |
+
+![Setup: plan and cross-section of 7 strips divided by virtual walls](figs/setup_wall.svg)
+
+**Figure 2** The configurations with virtual walls. (a) Plan. Walls stand on the borders of 7 strips that run from
+west to east. (b) Cross-section. Ground, depth and roughness differ from strip to strip. The river strip has river
+levees on both sides, the paddy plot has ridges along its border, and the sea-side strip has seawalls on both sides.
+All of them are too high to be overtopped.
+
+| Item | Value |
+|---|---|
+| Domain | 1200 m × 310 m (120 × 31 cells, Δx = Δy = 10 m) |
+| Slope | 0.01 (higher in the west), the same in every strip |
+| Strips (from the north) | land 3 rows, river 5, land 5, paddy plot 5, land 5, sea side 5, land 3; depth 0.5–2.0 m, roughness 0.05–0.08 |
+| Initial state | constant depth in each strip, at rest |
+| Edges | east: free outflow; the others are closed |
+| Run time | 100 s (Δt = 0.5 s); judged on the last output |
+| Measurement window | x = 700–850 m (out of reach of the upstream and downstream ends up to 100 s) |
+
+There are 4 wall configurations, all with the default `f_opening_dynamic` = 3.
+
+| Configuration | Strips that hold water | `f_wall_length` | Items judged |
+|---|---|---|---|
+| wall | all | 1 (default) | 7, 8 |
+| wall_land | land only | 1 | 8 |
+| wall_in | river, paddy plot and sea side only | 1 | 8 |
+| wall_off | all | 0 (former treatment) | 9 |
 
 ## Theory
 
@@ -125,6 +155,22 @@ the inflow cell would flow slower than the uniform flow (formula in
 [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md) §5; the floor is ENCflow's own
 simplification).
 
+**Uniform flow along a virtual wall.** A wall passes no water and has no friction on its face, so the flow along it
+should be the same in the rows next to the wall as in the inner rows. When water of constant depth starts from rest on
+a slope and stays uniform along the flow, the depth does not change, and the velocity approaches the Manning
+uniform-flow velocity $`V_n`$ as follows (the integral of the balance between gravity and bed friction).
+
+```math
+\frac{du}{dt} = g\,S\left(1 - \frac{u^2}{V_n^2}\right)
+\quad\Longrightarrow\quad
+u(t) = V_n\tanh\frac{g\,S\,t}{V_n}
+```
+
+At 100 s, when the flow is judged, $`u/V_n`$ is at least 0.9997, so the flow is almost uniform. The diagonal edges
+toward the other side of a wall carry no flow, just like the edges toward dry banks. For the rows next to a wall to
+receive this diagonal share on their axis edges, blocking has to be judged from the wall itself, not from the water or
+the ground beyond it.
+
 | Symbol | Meaning | Unit |
 |---|---|---|
 | $`h`$, $`V`$ | depth, and velocity along the flow | m, m/s |
@@ -139,6 +185,7 @@ simplification).
 | $`L_{\mathrm{axis}}`$, $`L_{\mathrm{diag}}`$ | passage widths of the axis and diagonal edges | m |
 | $`n_b`$ | blocked fraction of the diagonal shares at the two ends of a side (0 to 2) | — |
 | Fr | Froude number | — |
+| $`u`$, $`t`$ | velocity of the uniform flow that starts from rest, and time since the start | m/s, s |
 
 ## Pass criteria
 
@@ -194,11 +241,37 @@ $`h_{\mathrm{in}}`$ and $`V_{\mathrm{in}}`$ are the values in the inflow cell (t
 **6. The default reassignment 3 also matches Manning** (w1_on3, w5_on3; items 1 and 2 are judged too). The
 inequalities are those of item 3.
 
+**7. The flow along virtual walls matches the uniform-flow solution** (wall). The depth $`\bar h_j`$ and the unit
+discharge $`\bar q_j`$, averaged over the 15 columns of the window, are compared with the initial depth $`h_0`$ of
+the strip and with $`u(t)\,h_0`$, using $`u(t)`$ of the Theory section. The north–south unit discharge $`q_y`$ is the
+maximum over all cells of the window. All 31 rows of the 7 strips must satisfy the inequalities.
+
+```math
+\max_j\left|\frac{\bar h_j}{h_0} - 1\right| < 10^{-3},
+\qquad
+\max_j\left|\frac{\bar q_j}{u(t)\,h_0} - 1\right| < 10^{-3},
+\qquad
+\max\frac{\left|q_y\right|}{u(t)\,h_0} < 10^{-3}
+```
+
+**8. The flow is the same with and without water beyond the wall** (wall against wall_land and wall_in). The depth and
+both components of the unit discharge must agree in every cell and every digit (single-precision output): land cells
+between wall and wall_land, and river, paddy and sea-side cells between wall and wall_in. The number of cells that
+differ must be 0.
+
+**9. The known property of the former treatment is still there** (wall_off). With `f_wall_length = 0`, the diagonal
+share is not returned to the rows next to a wall (except on the river side of a levee and on both sides of a seawall).
+This is a loose bound on the 2 land rows next to the levees and the 2 land rows next to the ridges.
+
+```math
+\max_j\frac{\bar q_j}{u(t)\,h_0} < 0.9
+```
+
 ## Results
 
 ![Results: long profile, cross-section and deviation from Manning](figs/result.webp)
 
-**Figure 2** The last output. (a) Long profile of the depth in the 1-cell channel, divided by the
+**Figure 3** The last output. (a) Long profile of the depth in the 1-cell channel, divided by the
 Manning depth. (b) Velocity of each row of the 5-cell channel divided by the Manning velocity (mean over the
 window). The grey band is the tolerance. (c) The largest deviation over the rows for each configuration (log scale).
 The dashed line is the tolerance of items 3 and 6. The points of setting 0 lie outside it and are judged by the
@@ -225,13 +298,36 @@ separate condition of item 4.
 - In the supercritical configuration, the depth and velocity of the inflow cell match the window means within 1e-4
   (Froude number 1.80).
 - In the subcritical configurations the surface drops toward the free outflow at the downstream end
-  (Figure 2 (a)). The drop just reaches the downstream end of the window.
+  (Figure 3 (a)). The drop just reaches the downstream end of the window.
   - Inside the window the depth falls by 0.4 mm (0.08 %) with reassignment 2 or 3, and by 2 mm (0.3 %) in the
     deeper w1_off.
   - This is why the surface slope is slightly steeper than the bed slope (1.001 and 1.003 times). It is well within
     the tolerance of 2 %.
   - In the supercritical configuration the outlet has no influence upstream, and the surface stays level with the
     uniform flow down to the outlet.
+
+![Results: unit discharge of each row of the flow along the walls](figs/result_wall.svg)
+
+**Figure 4** Unit discharge of each row in the wall configurations, divided by the uniform-flow solution (mean over the
+window).
+
+| Strip, and the wall next to it | Depth / h₀ | Unit discharge / solution (default) | Same, `f_wall_length = 0` |
+|---|---|---|---|
+| Land (2 rows next to the levees) | 1.0000 | 0.9999 | 0.816, 0.813 |
+| Land (2 rows next to the ridges) | 1.0000 | 0.9999 | 0.769, 0.768 |
+| Land (2 rows next to the seawalls) | 1.0000 | 0.9999 | 0.998, 1.000 |
+| River (5 rows) | 1.0000 | 0.9999 | 1.000 |
+| Paddy plot (5 rows) | 1.0000 | 0.9999 | 0.892–0.995 |
+| Sea side (5 rows) | 1.0000 | 0.9999 | 1.000 |
+
+- With the default, the unit discharge of every row is 0.99989 times the solution, on either side of the three kinds of
+  wall. The remaining 1.1e-4 is the default gravity correction for steep slopes (`f_gravity_correction`; 1e-4 at a
+  slope of 0.01); without the correction the difference is 2.1e-6. The north–south discharge is below 1e-3 of the
+  solution.
+- The water beyond the walls does not change a single digit, neither in the 1930 land cells nor in the 1790 river,
+  paddy and sea-side cells.
+- With `f_wall_length = 0` the rows next to a wall carry up to 23 % too little. The slow rows exchange water with their
+  neighbours, so the shortfall reaches 2 or 3 rows further (Figure 4).
 
 ## Limitations
 
@@ -246,26 +342,31 @@ separate condition of item 4.
 - Only steady uniform flow. The effect of reassignment on unsteady flow such as a bore is checked by
   [test/dambreak](../../dambreak/en/README.md).
 - Only the widths of 1 and 5 cells.
+- The virtual walls, too, run along the x axis only, and they are not overtopped. The ground within a strip is a plane
+  slope. What remains in the depth of the diagonal edges when the ground beyond a wall is uneven is not exercised here
+  ([Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) §7). Flow over walls and the ends of walls
+  are covered by [test/wallflow](../../wallflow/en/README.md) and [test/stg](../../stg/en/README.md).
 
 ## How to run
 
 ```
 make
-./Run.sh            # serial (7 runs, about 6 minutes)
+./Run.sh            # serial (11 runs, about 6 minutes; the 4 wall runs take a few seconds in all)
 ./Run_MPI.sh 2      # MPI (N ranks; default 2)
-python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
+python3 Fig.py      # draws Figures 1–4 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```
 
 There is no comparison with a reference. `Check_uniflow.py` judges pass or fail against the analytic solution.
 
 | File | Contents |
 |---|---|
-| `make_init.py` | generates the ground and the initial depth; shares the slope, roughness, discharge and window constants with `Check_uniflow.py` and `Fig.py` |
-| `param_w1_off.txt` and 6 others | parameters of each configuration |
-| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 7 configurations, judge |
-| `Check_uniflow.py` | the pass criteria (items 1–6) |
-| `Fig.py` | Figures 1 and 2 |
-| `result_<configuration>/` | results; the criteria use the third output of H and V |
+| `make_init.py` | generates the ground, the initial depth and the maps of the wall configurations; shares the slope, roughness, discharge, strip and window constants with `Check_uniflow.py` and `Fig.py` |
+| `param_w1_off.txt` and others, 7 in all | parameters of the channel configurations |
+| `param_wall.txt` and others, 4 in all | parameters of the wall configurations |
+| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 11 configurations, judge |
+| `Check_uniflow.py` | the pass criteria (items 1–9) |
+| `Fig.py` | Figures 1–4 |
+| `result_<configuration>/` | results; the criteria use the third output of H and V for the channel and the last output (`*9998.bil`) for the walls |
 
 ## Related documents
 
@@ -273,10 +374,11 @@ There is no comparison with a reference. `Check_uniflow.py` judges pass or fail 
   blocked fraction
 - [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md) §5 — the face depth of a
   segment inflow
+- [Channels explained](../../../docs/en/users_guide/channel_models.md) §1 — virtual walls and `f_wall_length`
 - developer.md §84.7 (this test, and the values for widths of 2 and 10 cells), §68.14 and §68.41 (reassignment
-  and setting 3), §89.25 (the supercritical segment inflow)
+  and setting 3), §89.25 (the supercritical segment inflow), §226 (the openings of rows next to virtual walls)
 - [test/bendloss](../../bendloss/en/README.md), [test/dambreak](../../dambreak/en/README.md),
-  [test/vchannel](../../vchannel/en/README.md)
+  [test/vchannel](../../vchannel/en/README.md), [test/wallflow](../../wallflow/en/README.md)
 
 ## References
 
