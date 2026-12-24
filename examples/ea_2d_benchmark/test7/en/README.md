@@ -216,7 +216,7 @@ cross-sections.
 | | steady profile (conveyance summed over the depths) | 9.79 | 9.21 | 8.54 | 7.61 |
 | | the same, bed levelled every 20 m | 10.03 | 9.43 | 8.74 | 7.81 |
 | | ENCflow without the advection term (this example) | 10.14 | 9.52 | 8.84 | 7.95 |
-| | ENCflow, default | 10.90 | 10.17 | 9.34 | 8.37 |
+| | ENCflow, default | 10.90 | 10.18 | 9.34 | 8.38 |
 | 600 m³/s | steady profile (conveyance from the hydraulic radius of the section) | 13.90 | 13.20 | 12.32 | 11.59 |
 | | steady profile (conveyance summed over the depths) | 13.19 | 12.58 | 11.98 | 11.34 |
 | | the same, bed levelled every 20 m | 13.31 | 12.69 | 12.07 | 11.41 |

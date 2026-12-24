@@ -149,9 +149,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "a9363abead70fa128e4a61d0cd475767231e1e1e33a6126baef7c0ebe3606647",
-      "target_sha256": "0e1e2ba3a166b680004525ff23a5f2159f84bd5db8b6940307573ea405af3395",
-      "reviewer": "Claude (Claude Code session; the merged Japanese and English texts were compared section by section after both branches had changed the page)",
+      "source_sha256": "977b85f77bbc49dc630beaa93ba23b0e4c894594da30c04aba83014c9c5a343b",
+      "target_sha256": "630c918bc23e7bb50e766113c3c6a69415aa7ccde250a2d7fe608600d077670f",
+      "reviewer": "Claude (Claude Code session; changed section numbers compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -383,27 +383,27 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "3991dce81cfc561614fbe14b936267f4e4d4b44d64bb9b9f6f782f9fd8480078",
-      "target_sha256": "422ba79e9a3c77e9c84dde1ceb1117d7a3d1e8bfa83224cc168f7ab142796de9",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side compared hunk by hunk by a Claude subagent; contradictions left by combining the two versions corrected in both languages by the main session and the two files compared again)",
+      "source_sha256": "3b118e2294b3506fbd2d81987a709aa3e72fe07007ab9a6bb78b2561076fb9cd",
+      "target_sha256": "79e3c14de3fe234ecd8987c577f8cc60abdea1a8c81e2de7f803bcaa23745aa9",
+      "reviewer": "Claude (AI assistant); compared the changed parts: well pumping (level of the well cell, values of the aquifer), the row for aquifers of sand and gravel, the note on measured conductivity, the example, the limits and the range of comparison with measurements",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "cf56804a2edfe3b35b42cf410632a33fefe2b0cd1b916dabec8caab20661d8bc",
-      "target_sha256": "bd30a353f5dead7ca351a2aeb85fa1c2e7fa0e3c4338a9aa6681dcd07a5fc047",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "1686f0fb4a0e8822f7592cf774444a5e30f2cf1fc5f1fb35e7cb10033ffd7a57",
+      "target_sha256": "48ceb6c40009e939ac4001e599238ebdf4ccaa8db21e9f5123826f05754993ea",
+      "reviewer": "Claude (AI assistant); compared the changed parts: use for aquifers in section 4, the rewritten section 7 on well pumping (formulas, use, limits), the hint in section 10, the table row of pumping_test in section 11 and the references",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "4e02d9232654c2339f6703f0c91e33db67fb86ed8f7dac4f5719683b8c6ce412",
-      "target_sha256": "82f52c0231900438b2403b4570e9fe8d2153246eda84737ac3e139e8641a71ff",
-      "reviewer": "Claude (Claude Code session; only the cited section number of the development record changed in both)",
+      "source_sha256": "3a387e5c722fd31f28a517f70a716476dec6b6e7babda68a60e3cd3552871573",
+      "target_sha256": "5d06da75ff1a836afed6dd4ae398b13c51fe2c08ed774c75c568d83dd601d9b4",
+      "reviewer": "Claude (Claude Code session; changed section numbers compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -518,9 +518,9 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "023c01fa59c558ad31a6946b20952757b3051bbb68e4f22baf47621991cbd877",
-      "target_sha256": "758b12e1976bcd4ddf53749709c544ac41449f6e9937d08d54621b90bd5375f8",
-      "reviewer": "Claude (Claude Code session; only the cited section number of the development record changed in both)",
+      "source_sha256": "340943e41cabc06bf6c2e0a8310823b61b66719068767c56f3568c324c099957",
+      "target_sha256": "99edb39460630a18c5142bbf3c495987598b7d2dd85da1cd8c01a825a3b35e53",
+      "reviewer": "Claude (Claude Code session; changed section numbers compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -653,9 +653,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "1ceb838c8a47b9e7e4320eb33b152e464fa5dbf9de8417b13e8896ef76826f13",
-      "target_sha256": "b25de1b8f272b51b89ac595fa116fc13dc8989605691ada1afe9af702707e901",
-      "reviewer": "Claude (AI assistant); merge of main: confirmed that both pages are the sum of the pairs reviewed on each side (the setting that matches the edge depth in both directions, developer.md §221; breached levee edges and the example woodjam_flume, developer.md §226, §227)",
+      "source_sha256": "181541c54f69ab688daceeb3765817df6ca56e08801608164798c5851c9c23b8",
+      "target_sha256": "8961caf1f3ef3d80955d31ee10db8e556ae76952a743a6df8eb4389042f17d1d",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the row and the points on well pumping and groundwater drawdown",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "3d3cb4cf824aa7fd2770d1334166675b76b754009704ca8468d590310992653f",
-      "target_sha256": "303bd1cf1088dc3ff79994c6ffe4c245bddf62530ccafd81607b221f0793988c",
-      "reviewer": "Claude (Claude Code session; the merged Japanese and English texts were compared section by section after both branches had changed the page)",
+      "source_sha256": "3d341c249fe48ed5e99dc38672d77486b3abe352b1d77d7f123814b5b7c22274",
+      "target_sha256": "4dc3281b5cb3a3dd1ec22ccb21e9d2be4db7852bfeb77c0cab2fffa190a850d2",
+      "reviewer": "Claude (Claude Code session; rows changed on both merged sides compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -842,11 +842,11 @@
     {
       "source": "examples/List_samples/list_gwflow.txt",
       "target": "examples/List_samples/en/list_gwflow.txt",
-      "source_sha256": "0e6eb00332688b1cdd278d0d31477e37c411be2dffdf71f372c4270c7b81c7ce",
-      "target_sha256": "2926188c146ac04b5a4bf6304162f5c504f80714d2217916145e5ba05452ed65",
-      "reviewer": "Claude (Claude Code session; changed sections compared side by side with the Japanese source; numbers checked against the test runs)",
+      "source_sha256": "8dd9a9db53be712e7b3926332ffd49778d2938f5bb6c76176622b72a04899f24",
+      "target_sha256": "3c33aee1d2b5e27531a4aaa441b74b16503d52e9cc5f793b3cc80930939dd47b",
+      "reviewer": "Claude (AI assistant); compared the comments added on the lateral conductivity of aquifers and on the water level of the well cell; values, identifiers and active lines are unchanged",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/List_samples/list_initial.txt",
@@ -1031,9 +1031,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "0472eef9ef76e5ad15d40bb0fd7e7616803a480d581d9037b0068bffd875b11a",
-      "target_sha256": "ce83aa1ed8e99ec28ecb3184ab3aa9ebf8ceda3a2ca0cbd18849dda5dabedb50",
-      "reviewer": "Claude (AI assistant); after merging main, compared the rows and items added on both sides: breach_flume and woodjam_flume",
+      "source_sha256": "fc8278d92ef690c98139c82f79a6f92ab51059a05b76fd66c1ea0c77e47c5548",
+      "target_sha256": "27db17637062318ef6a6531f6a5137f8faf2810b55a3ef60407025202b10fe66",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the row of pumping_test and the entry in the list of linked processes",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3191,9 +3191,9 @@
     {
       "source": "examples/ea_2d_benchmark/test7/README.md",
       "target": "examples/ea_2d_benchmark/test7/en/README.md",
-      "source_sha256": "6734a1fa69020cad0c5069a5dafdd3040f0f3f7613e6d17ac57aff172495b275",
-      "target_sha256": "aa1fbfbb6ae52670fbb986994d248cd2dad39eb9bb230132a2d2f6b74d2a19a4",
-      "reviewer": "Claude (Claude Code session; the merged Japanese and English texts were compared section by section after both branches had changed the page)",
+      "source_sha256": "cc3d1d545ddad9c59e950887731fe0f1a5f3247211502c63a641fc5836e08a4a",
+      "target_sha256": "0a63363310f53c7ece950fe30f815a9475696606e41fbecc03c8852a59b133ff",
+      "reviewer": "Claude (Claude Code session; values changed on both merged sides compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3254,9 +3254,9 @@
     {
       "source": "examples/ea_2d_benchmark/test7/figs/steady.svg",
       "target": "examples/ea_2d_benchmark/test7/en/figs/steady.svg",
-      "source_sha256": "f3c622e061bcd4fa21871f39fe5468e103f5aba081ac18d6715e49272b019339",
-      "target_sha256": "7dd4e1c0c3676c99ab4eb6394caf8c5d186f214bcdf1e3a639cc3f07353539e2",
-      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "source_sha256": "188f7645caba16ea0ffc9f79023f1f5c340cfaf326ce9b7e7b27345fc12372ec",
+      "target_sha256": "475a63dd68e8d4c7f7b40ad7ea018c5f748ed8b161c69c12c00b367538ef40fd",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same recomputed runs; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -4481,6 +4481,15 @@
       "source_sha256": "8a1267bb8a293f84af3d5b94b20a3e7ff4da7f38799cd48e83b2021d6da4890f",
       "target_sha256": "d6f748af96f4d480c5f1d63313e4a2d86c34ecf4989fdf5212827f5f94b90718",
       "reviewer": "Claude (Claude Code session; both figures were redrawn from the same results; labels and curves were compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/pumping_test/README.md",
+      "target": "examples/pumping_test/en/README.md",
+      "source_sha256": "e33ce2454c886022ec26caeeaaf4813d9c76762f624bc0d81feb16527ba6844c",
+      "target_sha256": "d397bf54aae0a4e64636638263f30e63346f5c5679ab0313f603ef47334430b3",
+      "reviewer": "Claude (AI assistant); wrote the English README from the Japanese one for the new example pumping_test and compared them section by section: same headings, bullets and table rows, every value of tables 2 to 9 checked by script against the results in both languages",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -9509,11 +9518,11 @@
     {
       "source": "test/pump/README.md",
       "target": "test/pump/en/README.md",
-      "source_sha256": "0d13cd11403a53713f7036ab2dd4be8e3b864238e20d59f29735cad46411e5db",
-      "target_sha256": "ed6cdf93e42b92652625c87a29dc587ad50a5dffec65c262b6f802eb2450a762",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "ef3d2d66876c4659b683dfac223ea815cc373ee642a9b375c46252611ee58c26",
+      "target_sha256": "a9bb2498b221933f78397090c4c422719d7bb6baaf5a4bc5dea974fcb4af6dd4",
+      "reviewer": "Claude (AI assistant); compared the changed limitation that links to the example pumping_test",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/pump/figs/map.webp",
@@ -10643,9 +10652,9 @@
     {
       "source": "test/uniflow/README.md",
       "target": "test/uniflow/en/README.md",
-      "source_sha256": "b944e75b6e7c1f1d7d7846d0d5baaf9d3288bd2993114cdc65ce437b0f4973ab",
-      "target_sha256": "07c7784a6a02bfa1db93bfcfd782fb34f615e187eed7158c37f1802c315e7bc6",
-      "reviewer": "Claude (Claude Code session; only the cited section number of the development record changed in both)",
+      "source_sha256": "554af25004983d3dc49041176e83c5155b56fb671c2d781d164dc40a68d48b63",
+      "target_sha256": "e046a0aaa6cf4bbfbd3cc1f9acb054927cf2dcbc59e6e1d73d1b828ab30e671d",
+      "reviewer": "Claude (Claude Code session; changed section numbers compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -11291,9 +11300,9 @@
     {
       "source": "test/wfcurrent/README.md",
       "target": "test/wfcurrent/en/README.md",
-      "source_sha256": "3e88482b9c792347b92958cf1232261cb7f89eb29223e7fb87c14e7b2e443352",
-      "target_sha256": "faacb3785274c7d91f73d7144b95781b127f30bd7881c9827b0a4319ad682f2b",
-      "reviewer": "Claude (Claude Code session; only the cited section number of the development record changed in both)",
+      "source_sha256": "d00ca1f1dcf5244def694430a9f04a0a1315daee09055ef7963182b29e5d6f55",
+      "target_sha256": "3372dee515568d6cb2f0428d077cd5221d3be378425b811ba012738c8b6380f4",
+      "reviewer": "Claude (Claude Code session; changed section numbers compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

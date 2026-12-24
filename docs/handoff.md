@@ -129,6 +129,7 @@
 - [00cc](handoff/00cc.md) 管路連続体層の層間交換(gwc_leak_layer)に水頭の等化の上限がない(2026-12-20。地下水の章の点検で発見。developer.md §192)
 - [00bz](handoff/00bz.md) 井戸揚水の終了時の総括(demand・pumped)の全ランクの集約が決定的な総和の規律に合っていない(2026-12-20。地下水の章の点検で発見。developer.md §192)
 - [00ca](handoff/00ca.md) セル一覧と時系列のファイルの汎用の読み込み(read_cell_file2・read_val_file2)が、末尾の空行で読み込みの誤りになり、時刻の昇順を確かめない(2026-12-20。地下水の章の点検で発見。developer.md §192)
+- [00di](handoff/00di.md) 帯水層の揚水: 遅れて抜ける水と、実際の井戸の水位の出力(2026-12-24。例題 examples/pumping_test で見えた限界。developer.md §228)
 - [00cd](handoff/00cd.md) 方針 14(文書を ENCflow の外でも通用する解説として書く。policy.md。2026-12-20 制定)の既存の解説ページへの遡及
 - [00cl](handoff/00cl.md) 案 A' と修正 X(湛水の下の満ちたセルの補充と浸透の残容量の単位。2026-12-21。developer.md §198.7)で変わった例題の README の数の書き換え
 - [00cn](handoff/00cn.md) examples/tower_karst の基準面の 2 構成の回し直し(崩落の測り方 rf_iso = 2 と dissol_src = 5 の修正を合わせた実行ファイル。2026-12-22。main の取り込み)

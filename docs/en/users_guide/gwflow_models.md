@@ -256,6 +256,12 @@ water movement in the soil much faster than expected from the conductivity of th
 measured[^mosley79]). The value itself is our own guide chosen from this range, and it is a quantity to calibrate
 against the recession of baseflow in dry periods (§10).
 
+**Use for aquifers.** In an aquifer of sand or gravel, $`K_{sh}`$ is the hydraulic conductivity of the aquifer, $`s_y`$ its
+specific yield, and $`s_d`$ the thickness from the ground surface to the bottom of the aquifer. Unlike the effective value of
+the soil on hillslopes, a value measured by a pumping test, for example, can be given as it is. In three tests in aquifers of
+sand and gravel in the United States, $`K_{sh}`$ is 1700 to 9800 mm/h (5 to 27 times the default) and $`s_y`$ 0.2 to 0.3
+([examples/pumping_test](../../../examples/pumping_test/en/README.md)).
+
 ## 5. Weathered bedrock layer (f_gwlayer2 = 1)
 
 A second layer of thickness $`d_2`$ and specific yield $`s_{y2}`$ under the
@@ -438,7 +444,35 @@ model carries 0.41 times its nominal capacity (developer.md §125, in Japanese).
 
 ## 7. Well pumping (f_gwpump = 1)
 
-The demand $`Q_n(t)`$ of well $`n`$ is shared equally among its $`N_n`$ cells
+**Water level around a pumped well (in general).** When a well keeps pumping at a constant rate $`Q`$, the shape of the
+water level near the well becomes nearly fixed and changes with the logarithm of the distance from the well. In an
+unconfined aquifer with horizontal flow, the water level $`h`$ measured from the bottom of the aquifer is related at two
+distances $`r_1`$ and $`r_2`$ as follows (formula of Thiem)[^wenzel42]. $`K`$ is the hydraulic conductivity.
+
+```math
+h(r_2)^2 - h(r_1)^2 = \frac{Q}{\pi K}\,\ln\frac{r_2}{r_1}
+```
+
+How the drawdown spreads outwards with time is described by the solution of Theis[^theis35]. Real wells depart from these
+formulas for the following three reasons.
+
+- **Water that drains late**: the sand above the lowered water table does not lose all its water at once. A calculation in
+  which the share given by the specific yield drains at once gives too small a drawdown. In a test in an aquifer of sand and
+  gravel, the difference from the measured drawdown stands out from 1 to 1000 minutes after the start of pumping[^moench01].
+- **Wells that reach only part of the aquifer**: when a well does not reach the bottom of the aquifer, water converges on it
+  from above and below as well, and the drawdown near it becomes larger. The effect is said to reach up to 2 times the
+  thickness of the aquifer when the conductivity is the same horizontally and vertically, and up to 8 times when the
+  horizontal one is 16 times as large[^jacob63].
+- **Well loss**: the head lost where the water passes the disturbed soil around the well and the screen in its
+  wall[^konikow09]. The water level inside the well is lower than just outside it by that amount.
+
+**Water level of a well in a gridded calculation (in general).** In a calculation that places a well in one cell of a grid,
+the water level of that cell is not the level inside the well. It corresponds to the level in a well of a radius $`r_o`$ set
+by the cell size. For a square grid that exchanges water with the four neighbouring cells, $`r_o`$ is about 0.2 times the
+cell size[^konikow09]. Since $`r_o`$ is usually much larger than the radius $`r_w`$ of the real well, the level in the real
+pumped well is lower than that of the cell.
+
+**Pumping in ENCflow.** The demand $`Q_n(t)`$ of well $`n`$ is shared equally among its $`N_n`$ cells
 and capped by the storage of each cell (no redistribution: a dry well is
 supply-limited).
 
@@ -457,8 +491,51 @@ same formula. With the [fresh/salt two-layer model](salt.md) fresh water is pump
 (shallow-screen approximation) and the shortfall comes from the salt
 layer. With water quality, wells drawing from layer 1 carry the same fraction of the substances as of the water
 (at the concentration of the groundwater of the cell; capped at `wq_csat` when it is given;
-[water-quality supplement](wq_models.md) §4). Verification: [test/pump](../../../test/pump/en/README.md) (total
-storage within 13 digits of the analytical value, demand = abstraction).
+[water-quality supplement](wq_models.md) §4).
+
+**Water level of the well cell in ENCflow.** The lateral flow (§4) exchanges water with the eight neighbouring cells. For
+square cells, the passage width ÷ distance is $`1 - d`$ along the grid axes and $`d/2`$ along the diagonals
+($`d`$ = `gw_diagratio`). If the levels of the neighbouring cells lie on the formula of Thiem and the total flow into the
+well cell equals $`Q`$, the radius $`r_o`$ to which the level of the well cell corresponds is given by the following formula
+(our own derivation).
+
+```math
+\ln\frac{\Delta x}{r_o} = \frac{2\pi - d\ln 2}{4 - 2d}
+```
+
+With $`d`$ = 0 (only the four along the axes), $`r_o`$ = 0.21 $`\Delta x`$, which agrees with the value of the literature
+above. With the default $`d`$ = 1/3, $`r_o`$ = 0.163 $`\Delta x`$. The values found from calculated results were 0.163 to
+0.165 $`\Delta x`$ for cells of 5 to 40 m, and 0.173 $`\Delta x`$ for 80 m
+([examples/pumping_test](../../../examples/pumping_test/en/README.md#cell-size)).
+
+With this radius, the level $`h_w`$ in the real well (radius $`r_w`$) follows from the level $`h_c`$ of the well cell. Both
+are measured from the bottom of the aquifer.
+
+```math
+h_w^2 = h_c^2 - \frac{Q}{\pi K_{sh}}\,\ln\frac{r_o}{r_w}
+```
+
+When the right-hand side is negative, the real well cannot pump that rate even if the well cell does not run dry in the
+calculation. The formula holds for a well placed in a single cell that reaches the bottom of the aquifer and has no well loss,
+once the shape of the water level around it is nearly fixed.
+
+**How to use it.** For pumping from an aquifer, give $`K_{sh}`$, $`s_y`$ and $`s_d`$ the values of the aquifer (§4). To look at
+the first hours to days of pumping, use a smaller $`s_y`$, because of the water that drains late
+([choosing K and Sy](../../../examples/pumping_test/en/README.md#choosing-k-and-sy)). Check with the level in the real well,
+found by the formula above, whether it can pump the planned amount. The level of the well cell changes with $`\Delta x`$, so do
+not read it as the level in the well. To look at the changes up to about a day after the start of pumping, make $`\Delta x`$ a
+quarter of the distance of interest or smaller (in the [grid study](../../../examples/pumping_test/en/README.md#cell-size) of
+the example, the drawdown at 80 m with $`\Delta x`$ = 20 m is within 7 % of the theory from 3 hours on).
+
+**Limits.** The water that drains late, the vertical flow around a well that reaches only part of the aquifer, and the well
+loss are not represented. Compared with three pumping tests in unconfined aquifers of sand and gravel
+([examples/pumping_test](../../../examples/pumping_test/en/README.md)), the drawdown at the end of pumping (after 2 to 18 days) is
+0.82 to 1.08 times the measured one at half the thickness of the saturated zone or more from the well ($`K_{sh}`$ and $`s_y`$ from the
+same tests; without the 2 farthest wells, where the drawdown is less than 5 cm). At first the drawdown is
+too small (0.08 to 0.80 times on average from 3 to 6 hours, 0.68 to 0.94 times from 1 to 2 days), and after the pump is stopped
+the level recovers more slowly than measured. The balance of the
+amount pumped is checked by [test/pump](../../../test/pump/en/README.md) (total storage within 13 digits of the analytical value,
+demand = abstraction).
 
 ## 8. Infiltration suppression by frozen ground (f_gwfrost = 1)
 
@@ -650,7 +727,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   borehole logs when available; otherwise 0.5–1.5 m on forested
   slopes[^tani97] is a guide.
 - The lateral $`K_{sh}`$ is in practice calibrated on the recession curve of
-  baseflow in dry periods (faster recession → larger value).
+  baseflow in dry periods (faster recession → larger value). For aquifers of sand or gravel, use the value of a pumping
+  test (§4, §7).
 - Outside granitic mountains[^kosugi06][^katsura08] the bedrock-layer
   parameters vary strongly with geology; back-calculate capacity and
   infiltration rate from the annual baseflow (precipitation − direct
@@ -678,6 +756,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/gwsect](../../../test/gwsect/en/README.md), [test/gwwidth](../../../test/gwwidth/en/README.md) | hand-over in cells with a cross-section shape or a subgrid channel width | volume is conserved in the exchange between surface, subsurface and conduit layer, and matches the total rain within a relative 2e-8 |
 | [test/lake](../../../test/lake/en/README.md) | seepage between lakes joined by forcing the groundwater head to the lake level (dam_gw) | seepage 0.9450 m³/s (solution 0.94500 m³/s) and groundwater head within 6.6×10⁻⁷ m of the steady Dupuit solution; change of the total water of a closed system 9.8×10⁻¹⁵ m (as a mean depth) |
 | [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) | trunk + branch network conversion | cell-wise sy map |
+| [examples/pumping_test](../../../examples/pumping_test/en/README.md) | lateral flow + well pumping | compared with the records of drawdown and recovery of three pumping tests in the United States; also 0.97 to 1.02 times the solution of Theis |
 | [examples/qanat](../../../examples/qanat/en/README.md) | conduit layer + layer 2 + well pumping | collection, conveyance and outlet of a gallery; reduction of its flow by a pumping well |
 | [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) | conduit layer (branch network + trunk + pump well) + sea outfall + Green-Ampt + pumping station | flooding of a coastal town whose outfall is closed by the tide; closure of the water budget; sensitivity to the time step, the pseudo-slot and the grid |
 
@@ -720,6 +799,11 @@ The § numbers of the development record are sections of docs/developer.md.
 [^cunge64]: Cunge, J. A. and Wegner, M. (1964): Intégration numérique des équations d'écoulement de Barré de Saint-Venant par un schéma implicite de différences finies. *La Houille Blanche*, 1, 33–39. (Preissmann slot)
 [^andersland04]: Andersland, O. B. and Ladanyi, B. (2004): *Frozen Ground Engineering*, 2nd ed. Wiley. (Stefan equation)
 [^zhao99]: Zhao, L. and Gray, D. M. (1999): Estimating snowmelt infiltration into frozen soils. *Hydrol. Process.*, 13, 1827–1842.
+[^wenzel42]: Wenzel, L. K. (1942): Methods for determining permeability of water-bearing materials, with special reference to discharging-well methods. *USGS Water-Supply Paper*, 887. https://pubs.usgs.gov/wsp/0887/report.pdf
+[^theis35]: Theis, C. V. (1935): The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage. *Trans. Am. Geophys. Union*, 16, 519–524. (Its text has not been read; the formula is taken from Wenzel (1942))
+[^moench01]: Moench, A. F., Garabedian, S. P. and LeBlanc, D. R. (2001): Estimation of hydraulic parameters from an unconfined aquifer test conducted in a glacial outwash deposit, Cape Cod, Massachusetts. *USGS Professional Paper*, 1629. https://doi.org/10.3133/pp1629
+[^jacob63]: Jacob, C. E. (1963): Correction of drawdowns caused by a pumped well tapping less than the full thickness of an aquifer. In: *USGS Water-Supply Paper*, 1536-I, 272–282. https://pubs.usgs.gov/wsp/1536i/report.pdf (the distances are on page 274; the factor of 2 is quoted from Muskat (1937))
+[^konikow09]: Konikow, L. F., Hornberger, G. Z., Halford, K. J. and Hanson, R. T. (2009): Revised multi-node well (MNW2) package for MODFLOW ground-water flow model. *USGS Techniques and Methods*, 6-A30. https://pubs.usgs.gov/tm/tm6a30/ ($`r_o`$ is on page 5, quoted from Peaceman (1983))
 [^harbaugh05]: Harbaugh, A. W. (2005): MODFLOW-2005, the U.S. Geological Survey modular ground-water model — the Ground-Water Flow Process. *USGS Techniques and Methods*, 6-A16. (RIV package)
 [^calver01]: Calver, A. (2001): Riverbed permeabilities: information from pooled data. *Ground Water*, 39, 546–553.
 [^brunke99]: Brunke, M. (1999): Colmation and depth filtration within streambeds: retention of particles in hyporheic interstices. *Int. Rev. Hydrobiol.*, 84, 99–117.
