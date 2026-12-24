@@ -1,0 +1,15 @@
+# 出典: Dietterich, H. R., Lev, E., Chen, J., Richardson, J. A. and Cashman, K. V. (2017): Benchmarking computational fluid dynamics
+#       models of lava flow simulation for hazard assessment, forecasting, and risk management. Journal of Applied Volcanology,
+#       6, 9 (doi:10.1186/s13617-017-0061-x。CC BY 4.0)の追加データ(Additional file 1)のシート "BM-A H"。
+# 障害物のない実験の、噴火口から 24.5 cm 下流の中心線の厚さ。t_s = 前縁がこの点に着いてからの時刻 (s)、h_mm = 斜面に垂直な厚さ (mm)。
+t_s,h_mm
+4,5.24
+16,6.25
+27,6.81
+44,7
+62,6.92
+80,7.07
+104,7.14
+187,7.02
+384,7.12
+506,7.22

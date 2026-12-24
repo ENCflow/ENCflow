@@ -1,0 +1,35 @@
+!======================================================================
+! examples/lava_lab: 斜面を下る粘い流れの室内実験(Dietterich ら 2015・2017)— 障害物なし、格子 0.5 cm
+!   15° に傾けた板の穴から、粘いシロップを毎秒 1 mL で出し続ける。シロップは広がりながら斜面を下る。
+!   座標は斜面に沿った距離で、溶岩厚 Hl は斜面に垂直な厚さになる(README の「計算の設定」)
+!   このファイルは free(障害物なし)の注釈付きの雛形。ほかのケースの param_<ケース>.txt は、make_init.py が
+!   入力と結果の場所・粘度などの行を差し替えて書く。入力は make(make_init.py)が input_free/ に作る
+!======================================================================
+&list_sysparam
+  dt = 0.5                  ! 時間刻み (s)。溶岩の流動は、この中をさらに細かく刻んで解く
+  t0 = 0
+  tt = 800                  ! 計算終了 (s)。障害物の手前の厚さがほぼ変わらなくなる
+  dt_disp = 100
+  dt_file = 2               ! 溶岩厚の分布の出力の間隔 (s)
+  fn_geoinfo = 'input_free/geoinfo.txt'  ! 格子・地盤高(make_init.py)
+  fn_initial = '-'          ! 初期条件(下の &list_initial。水はない)
+  fn_lavaflow = '-'         ! 溶岩流(下の &list_lavaflow)
+  dir_data = 'input_free'
+  dir_result = 'result_free'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 0               ! 地表水の水深は出さない(溶岩厚 Hl は自動で出る)
+  f_out_hmax = 0
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0                  ! 地表水なし
+/
+
+&list_lavaflow
+  lv_rho = 1393.83          ! 密度 (kg/m3)。シロップの 1443 に cos 15° を掛けた値(README の「計算の設定」)
+  lv_visc = 78.1            ! 粘度 (Pa s)
+  lv_tauy = 0.0             ! 降伏応力 (Pa)。シロップには降伏応力がないので 0(Newton 流体)
+  fn_lv_cell(1) = 'vent.txt' ! 噴火口のセル(板の穴。1 × 1 cm)
+  lv_q0(1) = 1.0e-6         ! 噴出率 (m3/s)。毎秒 1 mL
+/

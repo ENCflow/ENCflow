@@ -824,7 +824,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [溶岩流の到達範囲・溶岩原](#uc-lava) | [溶岩流](lavaflow.md) | [shield_volcano](../../examples/shield_volcano/README.md)<br>[stratovolcano](../../examples/stratovolcano/README.md)<br>[test/lava](../../test/lava/README.md) |
+| [溶岩流の到達範囲・溶岩原](#uc-lava) | [溶岩流](lavaflow.md) | [shield_volcano](../../examples/shield_volcano/README.md)<br>[stratovolcano](../../examples/stratovolcano/README.md)<br>[lava_lab](../../examples/lava_lab/README.md)<br>[test/lava](../../test/lava/README.md) |
 | [楯状火山の成長・溶岩ドーム](#uc-shield) | [溶岩流](lavaflow.md) | [shield_volcano](../../examples/shield_volcano/README.md) |
 | [成層火山の成長](#uc-strato) | [溶岩流](lavaflow.md)+[地下水](gwflow.md)+[土砂・地形変化](geomorph.md) | [stratovolcano](../../examples/stratovolcano/README.md) |
 | [岩屑なだれ・火砕流の到達範囲](#uc-volcanic-flow) | [土砂・地形変化](geomorph_applications.md#3-火山流動岩屑なだれ火砕流火山泥流) | [test/volcano](../../test/volcano/README.md) |
@@ -840,6 +840,8 @@
 - 噴火口のセル群、噴出率の時系列、η・τ_y(固化は lv_wsol・lv_vsol)。既定は等温で、温度モード f_lvtemp = 1
   では深さ平均の温度を計算し、冷えて粘度と降伏応力が上がって止まり、固化温度で固まる。
 - 固化した溶岩は地盤になり、同じ計算で降雨・洪水・土砂が新しい地形の上を流れる。溶岩と水の熱的な相互作用は対象外。
+- 堤や壁の手前の盛り上がりは小さく、前縁の到達は遅く出る(室内実験の例題 lava_lab で、流れに直交する壁の手前の厚さが −22 %、
+  前縁の速さが −9〜−16 %)。溶岩流をそらす堤の高さには余裕を足し、到達は計算より早いことがあると見込む。
 
 <a id="uc-shield"></a>**楯状火山の成長・溶岩ドームの静止形**
 - 噴火口を、時刻をずらして 1 回ずつ使う(lv_cell・lv_val。1 回の計算で 20 個まで、それ以上は再開でつなぐ)。τ_y・η と固化。

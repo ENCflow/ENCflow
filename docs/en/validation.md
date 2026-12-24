@@ -80,7 +80,7 @@ An overview of what has been compared.
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
 | [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | None yet |
 | [10. Water quality](#10-water-quality) | Numerical diffusion, complete mixing, precipitation and dissolution of salt, washoff | Washoff of street sediment, tracer in a canal (field) |
-| [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava | Rate of glacial erosion (measured range) |
+| [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
 
 Most of the experiments and observations are laboratory experiments and scale models. Only three examples compare directly with field
@@ -541,9 +541,10 @@ Examples that have nothing to compare with yet.
 
 ## 11. Glaciers, lava and volcanoes
 
-The spreading of ice and lava agrees with similarity solutions within a few per cent, except at the edge of the ice. The measured range of
-glacial erosion rates spans orders of magnitude, so that comparison hardly counts as a check. Real lava flows and glacier changes have not
-been compared.
+The spreading of ice and lava agrees with similarity solutions within a few per cent, except at the edge of the ice. Against laboratory
+experiments of a viscous flow running down a slope, the thickness without an obstacle is 3 % off, the thickness upslope of an obstacle
+comes out too small and the front too slow. The measured range of glacial erosion rates spans orders of magnitude, so that comparison
+hardly counts as a check. Real lava flows and glacier changes have not been compared.
 
 ### Compared with analytical solutions and theory
 
@@ -551,11 +552,13 @@ been compared.
 |---|---|---|---|
 | Spreading of an ice dome | Halfar's similarity solution | Thickness 0.17 % off on average, up to 12.2 m at the edge of the ice (initial thickness 200 m) | [test/glacier](../../test/glacier/en/README.md) |
 | Spreading and stopping of lava | Huppert's similarity solution, thickness at which a Bingham fluid stops, dome of a plastic material | Radius +3.7 %, stopping thickness +7.1 %, dome ±1.3 %. In the example height +1.4 % and radius −0.6 % (10 % higher at the centre with solidification) | [test/lava](../../test/lava/en/README.md)<br>[shield_volcano](../../examples/shield_volcano/en/README.md) |
+| Thickness of a viscous flow down a slope | Similarity solution of the steady flow from a point (Smith 1973) | Within 0.3 % on the centre line 10–40 cm from the vent | [lava_lab](../../examples/lava_lab/en/README.md) |
 
 ### Compared with experiments and field observations
 
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
+| Viscous flow down a slope into an obstacle | Laboratory experiments with syrup (Dietterich et al. 2015, 2017) | Thickness on the slope without an obstacle +3 % (7.3 mm, measured 7.1 ± 0.2 mm) | Thickness upslope of the obstacle −9 % for a 90° obstacle and −22 % for a wall across the flow. Speed of the front −9 to −16 %, half width +12 % | [lava_lab](../../examples/lava_lab/en/README.md) |
 | Rate of glacial erosion | Empirical range (measurements, Hallet et al. 1996) | The mean of 4.8 mm/yr on the valley floor lies between small temperate glaciers (1 mm/yr) and large fast ones (10–100 mm/yr) | The measured range spans orders of magnitude, so this shows neither agreement nor disagreement | [glacier_valley](../../examples/glacier_valley/en/README.md) |
 
 ### Compared with neither

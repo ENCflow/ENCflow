@@ -1,0 +1,25 @@
+# 出典: Dietterich, H. R., Lev, E., Chen, J., Richardson, J. A. and Cashman, K. V. (2017): Benchmarking computational fluid dynamics
+#       models of lava flow simulation for hazard assessment, forecasting, and risk management. Journal of Applied Volcanology,
+#       6, 9 (doi:10.1186/s13617-017-0061-x。CC BY 4.0)の追加データ(Additional file 1)のシート "BM-A XY"。
+# 流れの前縁の広がり。t_s = 噴出を始めてからの時刻 (s)、x_cm = 噴火口の中心から斜面を下る向きの前縁までの距離 (cm)、y_cm = 中心線から
+# 流れの縁までの横の距離 (cm。片側)。シートの題名は課題 A(障害物のない流れ)だが、流れに直交する壁の実験の値として扱う(README)。同じ
+# 追加データのモデルの前進の表(シート "BM-A model XYH")に "180 deg exp"(壁の実験)とあり、終わりの 60 秒の速さ 0.119 cm/s も、原典の
+# 壁の実験の値 0.118 ± 0.001 cm/s と合う(障害物なしは 0.086、90° の障害物は 0.078)。
+t_s,x_cm,y_cm
+0,0,0
+10,3.916,1.842
+20,5.92,2.688
+30,7.592,3.286
+40,9.173,3.833
+50,10.663,4.182
+60,12.041,4.58
+70,13.439,4.879
+80,14.781,5.227
+90,16.031,5.426
+100,17.317,5.625
+110,18.549,5.775
+120,19.744,5.974
+130,20.939,6.173
+140,22.134,6.422
+150,23.255,6.671
+160,24.469,6.77
