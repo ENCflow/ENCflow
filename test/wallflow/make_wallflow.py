@@ -223,10 +223,12 @@ def write_motion(d, rw):
 
 
 def write_channel(path, mode=0):
-    """over の河道の設定: 堤防の天端と水理(mode。1 = 逆止弁)と、破堤のサイト(計算の始めから、陸の地盤まで開いている)。"""
+    """over の河道の設定: 堤防の天端と水理(mode。1 = 逆止弁)と、破堤のサイト(計算の始めから、陸の地盤まで開いている)。
+    破堤口は f_br_flow = 0(陸の地盤を底にした堰の式)にする。静止した水から 10 ステップだけ計算して式の流量を測るので、
+    運動方程式で加速していく既定の 1 では測れない(1 の検定は test/breachflow)。"""
     k = 0
     with open(path, "w") as fp:
-        fp.write("&list_channel\n  bank0 = %.1f\n  f_bank_datum = 2\n%s/\n\n&list_channel_breach\n"
+        fp.write("&list_channel\n  bank0 = %.1f\n  f_bank_datum = 2\n%s/\n\n&list_channel_breach\n  f_br_flow = 0\n"
                  % (CREST, "  f_bank_mode = %d\n" % mode if mode else ""))
         for p in OVER:
             if p.kind != "gap":

@@ -10,6 +10,7 @@ submodule(m_geomorph) m_geomorph_fluvial
   use m_parallel, only : par_info, par_stop, dcp, par_halo_cell
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
+  use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§218)
   use m_swflow_enc, only : chn, bcs, bc_open_face, bc_neumann_cell, bc_inflow_nooutflow, &
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
   use m_swflow_enc, only : gv_edge   ! 家屋の空隙率の辺の通過率(水の辺の流量と同じ。§148.4)
@@ -262,6 +263,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
   logical :: wfon, stk, asym      ! 波浪場の攪拌と輸送が有効・Stokes ドリフトを引く(GLM)・歪度と非対称の速度を足す
   logical :: pwon                 ! 水田の区画の畦畔がある(表現 B。掃流砂は畦畔を越えない。§127.11)
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
+  real :: wbr                     ! 堤防エッジのうち、全壊した破堤口として開いている割合(§218。堤防エッジでなければ 1)
 
   ! 混合粒径(f_bedmix。§84.19)は、粒径階ごとの流束を作る手続きで(docs/mixed_sediment_plan.md §4)
   if (gm%f_bedmix > 0) then
@@ -306,7 +308,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
   ! 自帯の行(j <= je)だけで数え、ランクごとの値の和が逐次の値と一致するようにする(§84.22)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nclip, nfix) &
-  !$omp   private(gqx, qwf, okout) &
+  !$omp   private(gqx, qwf, okout, wbr) &
   !$omp   private(i, j, k, in, jn, okc, okbank, gq, ue, vve, hhe, rne, taus, qbs, qb, &
   !$omp           sdup, dze, winvd, dirp, ubar, vbar, dxv, dyv, re, gam, afx, tsce, &
   !$omp           uec, vec, uen, ven, usc, vsc, usn, vsn, vvc, tauc, cphi, tmax, fadv) &
@@ -323,15 +325,21 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
         ! 堤防(仮想壁面)エッジ = 河道—非河道の境界では掃流砂を運ばない
         ! (掃流砂は河道内に閉じる。越流時の土砂輸送は浮遊砂(移流が
         ! 壁を含む実フラックス mn1 を使う)が担う。§17 の壁は水理側で
-        ! 動的(越流)だが、河床材料の掃流は堤防を越えないとする)
+        ! 動的(越流)だが、河床材料の掃流は堤防を越えないとする)。
+        ! 全壊した破堤口のエッジは、開いた割合 wbr だけ通す(f_br_flow = 1。§218)
         if (okc .and. g%x(in,jn) > 0) then
           if (g%sw(in,jn) <= 0) then
             ! 堤防エッジ判定は近傍が有効セルと確定してから行う
             ! (rw の確保範囲は x と違い番兵なし。x 番兵ガードより先に
             ! rw(in,jn) を読むと i=0/nx+1 で範囲外 — -fcheck np=2 で実検出)
             okbank = .true.
+            wbr = 1.0
             if (g%bank_active) then
               okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
+              if (.not. okbank) then
+                wbr = breach_share(g, s, i, j, in, jn)
+                okbank = (wbr > 0.0)
+              end if
             end if
             ! 海岸堤防の仮想壁面のエッジ(海側のセルと、天端を持つ陸側のセルの間)も掃流砂を運ばない(§207)
             if (g%swall_active .and. okbank) okbank = .not. swall_edge(g, i, j, in, jn)
@@ -432,6 +440,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                     if (chn%have_frw) gqx = gqx * chn%frw(k, i+die(k), j+dje(k))
                     if (chn%have_fwd) gqx = gqx * chn%fwd(k, i+die(k), j+dje(k))
                     if (chn%have_gvw) gqx = gqx * gv_edge(s, i, j, in, jn)
+                    if (wbr < 1.0) gqx = gqx * wbr         ! 破堤口の端。Q_k は開いた分の流量を既に含む
                     gq = qb / max(hhe * vve, tiny(1.0)) * m_swflow_enc_edge_flux(i, j, in, jn) + gqx
                   else
                     gq = qb * dirp * gm%flv%wl(k)
@@ -488,6 +497,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                   if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
                   ! 家屋の空隙率の辺の通過率 φ(水の辺の流量と同じ調和平均。§148.4)
                   if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)
+                  if (wbr < 1.0) gq = gq * wbr             ! 破堤口の端の半分だけ開いたエッジ(§218)
                   end if
                   ! 可動層クランプ: 供給側(風上)セルの土層厚を超える
                   ! 浸食をこのエッジ単独で起こさない(複数エッジの同時
