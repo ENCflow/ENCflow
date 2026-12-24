@@ -1,0 +1,55 @@
+!======================================================================
+! test/breachflow: 型 3 の辺まで続く破堤口 — 堤防が南北向きの計算
+!   8 行 × 32 列。川(幅 3 セル)と堤内地(幅 7 セル)の組を 3 つ、領域外の 1 列を挟んで並べる(堤内地の地盤が川底より 2 m
+!   高い・同じ・3 m 低い)。間の堤防は、計算領域の端から端まで初めから全壊していて、破堤口の両端は北と南の辺(型 3)に接する。
+!   水位が破堤口の底より 1 m 高い川の水が、堤内地へ出ていき、河床を掘る(掃流砂の時間を 20 倍に速める)
+!   型 3 は、辺の外にも同じ川と堤防が続くとみなす境界条件なので、どの行も同じ結果になる。f_govequation = 1(拡散波)で解く:
+!   力学波では、型 3 の辺の移流項が近似なので、壁のない計算でも、辺に接する行が内側とわずかに違う
+!   入力(data_edge_ns/)は make_breachflow.py が作る。判定は Check_breachflow.py
+!======================================================================
+&list_sysparam
+  f_govequation = 1         ! 拡散波(移流項を解かない)
+  dt = 0.1                  ! 時間刻み (s)
+  t0 = 0
+  tt = 30
+  dt_disp = 30
+  dt_file = 15
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = 'data_edge_ns/boundary.txt'     ! 堤防の両端の辺を型 3 にする
+  fn_channel = 'data_edge_ns/channel_1.txt'     ! 堤防(天端 20 m)と、全壊した破堤のサイト(f_br_flow = 1)
+  fn_geomorph = '-'
+  dir_data = 'data_edge_ns'
+  dir_result = 'result_edge_ns'
+  dir_save = 'save_edge_ns'
+  f_state_save = 1          ! 逐次と MPI の結果のバイト比較(Run_MPI.sh)に使う
+  f_output_mode = 2         ! bil(float32)。Check_breachflow.py が読む
+  f_out_h = 1
+  f_out_z = 1
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'hinit.txt'
+/
+
+&list_geoinfo
+  nx = 32
+  ny = 8
+  dx = 10
+  dy = 10
+  f_ztype = 1
+  fn_z = 'z.txt'
+  fn_rw = 'rw.txt'          ! 河道マスク
+  f_rntype = 0
+  rn0 = 0.03
+  sd0 = 30.0                ! 動ける土の厚さ (m)
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 川と堤内地の組の間は領域外(壁)
+/
+
+&list_geomorph
+  f_fluvial = 1
+  fluv_d50 = 0.002
+  morfac = 20.0
+/

@@ -354,13 +354,26 @@ Notes:
   (from observed breach geometries or empirical relations).
 - Sediment and landform change (geomorph) may move the breach cells in
   the same run: the displacement is applied incrementally, so they do not
-  conflict. Bed scour and breaching can be handled together (the floor of a
-  virtual-wall breach stops at the input ground, and scour does not deepen
-  it; [Channel models](channel_models.md) §4).
+  conflict. Bed scour and breaching can be handled together (with a virtual-wall
+  breach too; for the choice see [the explanation of channels](channel_models.md) §4).
+- When the shape of the breach is known, the discharge agrees well. In the
+  example [breach_flume](../../../examples/breach_flume/en/README.md), a
+  laboratory experiment with sand levees, runs that were given the measured
+  topography of the breach yielded a total outflow of 98–99 % of the
+  measurement (two tests).
+- With a sand levee, the flow itself can also erode and widen the breach. Make
+  only the low part of the crest in the terrain, include the body of the levee
+  in the soil depth sd, and use [bedload](geomorph.md#bedload-f_fluvial) and
+  the slope collapse at the angle of repose (`f_repose`) of landform change. In
+  two tests of the same example, the width after 10 minutes was
+  0.9–1.2 times the measured one (angle of repose 33°). With an angle of repose
+  of 60°, however, the breach stopped at 0.3 to 0.5 times the measured width in
+  trial runs, and levees of cohesive soil have not been checked, so this cannot
+  be used to predict the breach of a real levee.
 - The effective width of a resolved-levee breach is close to the number
   of cells × dx and matches the broad-crested weir estimate 1.7·B·H^1.5.
   A virtual-wall breach with f_br_diag = 1 (diagonal edges lowered too)
-  gives 0.93–0.97 times the discharge of the resolved levee (1–5 cells of
+  gives 0.96–0.98 times the discharge of the resolved levee (1–5 cells of
   width; measured under the conditions of examples/levee_breach;
   [the explanation of channels](channel_models.md) §4).
 - An opening narrower than a cell cannot be represented (the resolution
@@ -468,11 +481,12 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   out and overturned](vegloss.md) (fn_vegloss) and [fixation of inner-bank
   bars](geomorph.md#fixation-of-inner-bank-bars) (f_fixation) — move by the
   same displacement.
-- Quantities fixed as elevations — the crests of levees and the floor of a
-  breach (converted to elevations at the start even when given as heights
-  above the ground), the inverts of culverts and dams, and the water levels
-  at boundaries — do not move. For a structure that subsides with the
-  ground, give the elevations after the subsidence.
+- Quantities fixed as elevations — the crests of levees and the elevation to
+  which a breach lowers them (converted to elevations at the start even when
+  given as heights above the ground), the inverts of culverts and dams, and
+  the water levels at boundaries — do not move. For a structure that subsides
+  with the ground, give the elevations after the subsidence. The floor of a
+  fully breached opening is the present ground, so it moves with it.
 - A restart continues from the same table, treating the displacement at the
   restart time as already applied (for the caveat about saving and
   restarting exactly at a switch time of the step interpolation, see
@@ -509,9 +523,10 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   applied, so the momentum with which a moving slope or the front of a submarine landslide pushes the water
   does not enter. To let a landslide move the water, use the [moving bed
   layer](massflow.md#5-moving-bed-layer-f_bedslide), which solves the bed layer as a flow.
-- **A resolved levee breaches exactly at the given times, widths and depths** (§5). The growth of a breach by
-  erosion from overtopping or seepage is not computed, so give the progress of the breach from observations or
-  another model.
+- **A resolved levee breaches exactly at the given times, widths and depths** (§5). Prescribed bed motion does not
+  compute the growth of a breach by erosion from overtopping or seepage, so give the progress of the breach from
+  observations or another model (for the accuracy of runs in which landform change erodes a sand levee, see the notes of
+  §5).
 - **Ocean-crossing tsunamis are out of scope.** The equations are solved on a projected plane without Coriolis
   or Earth-curvature terms ([shallow water explanation](shallow_water.md) §3), so generation, propagation and
   run-up are handled within the extent a projected coordinate system can represent.
@@ -544,6 +559,12 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   breach. Four cases: overtopping only, breach, breach one hour later,
   breach + secondary levee. Its supplement gives the same breach schedule
   to a virtual wall through &list_channel_breach for comparison.
+- [examples/breach_flume](../../../examples/breach_flume/en/README.md):
+  a laboratory experiment on the overtopping breach of a sand levee. Runs that
+  are given the measured terrain as it is, that lower the levee cells to the
+  measured width with the floor moved by bed load, that let the flow erode the
+  levee, and that use a virtual wall are compared with the measured discharge,
+  water level and terrain.
 
 ## References
 

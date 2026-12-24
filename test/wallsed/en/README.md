@@ -176,7 +176,9 @@ sediment on the east side (bulk volume). (g) Absolute sum of the bed change on t
 - Slope failure at the angle of repose (`f_repose`) does not look at walls (neither river levees nor seawalls). If the step of the
   ground across the wall exceeds the angle of repose, sediment moves across the wall. It is not used in this test.
 - Only walls with overflow (`f_bank_mode = 0`, `f_seawall_mode = 0`) are tested. The types with flap gates and forced drainage (1
-  and 2) and the breaches of a river levee use the same test of the edges, but they are not run here.
+  and 2) use the same test of the edges, but they are not run here. The breach of a river levee is judged like a wall while some
+  crest is left, and passes sediment once it has failed down to the ground (checked in
+  [test/breachflow](../../breachflow/en/README.md)).
 - For the water that crosses the wall, only a lower limit is checked. [test/wallflow](../../wallflow/en/README.md) confirms that
   the discharge agrees with the weir formula.
 - The waves (wave, swash) do not know the wall. Reflection, diffraction and sheltering by the wall are not included, and the sand

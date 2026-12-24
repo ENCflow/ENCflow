@@ -1,0 +1,44 @@
+!======================================================================
+! test/breachflow: 落ちる流れ(1 セル幅の水路 18 本。川底と堤内地の高さの差 6 通り × 水頭 3 通り)
+!   格子 10 m、35 行 × 24 列。1 行おきに水路を 1 本ずつ置く。西の 12 セルが川、東の 12 セルが堤内地で、間の堤防は初めから
+!   全壊している。上流端に流量を与え、堤内地の東の端は常に空のセル。条件の一覧は make_breachflow.py の FREE
+!   f_br_flow = 0: 全壊した破堤口を、入力の地盤を底にした堰の式で解く
+!   入力(data_free/)は make_breachflow.py が作る。判定は Check_breachflow.py
+!======================================================================
+&list_sysparam
+  dt = 0.4                  ! 時間刻み (s)
+  t0 = 0
+  tt = 600
+  dt_disp = 600
+  dt_file = 300
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = 'data_free/boundary.txt'
+  fn_channel = 'data_free/channel_0.txt'     ! 堤防(天端 20 m)と、全壊した破堤のサイト(f_br_flow = 0)
+  dir_data = 'data_free'
+  dir_result = 'result_free_f0'
+  dir_save = 'save_free_f0'
+  f_state_save = 1          ! 逐次と MPI の結果のバイト比較(Run_MPI.sh)に使う
+  f_output_mode = 2         ! bil(float32)。Check_breachflow.py が読む
+  f_out_h = 1
+  f_out_m = 1
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'hinit.txt'
+/
+
+&list_geoinfo
+  nx = 24
+  ny = 35
+  dx = 10
+  dy = 10
+  f_ztype = 1
+  fn_z = 'z.txt'
+  fn_rw = 'rw.txt'          ! 河道マスク(西の 12 列)
+  f_rntype = 0
+  rn0 = 0.015
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 水路を 1 行おきに並べる(間の行は領域外 = 壁)
+/

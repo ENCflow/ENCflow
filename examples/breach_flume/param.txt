@@ -1,0 +1,61 @@
+!======================================================================
+! examples/breach_flume: 川沿いの砂の堤防が越水で壊れる室内実験(Rifai ら 2019)— 試験 53、堤防は仮想壁面
+!   幅 1.8 m の水路の右岸に、高さ 0.3 m・長さ 7 m の砂の堤防がある。天端の切り欠きから越水が始まり、堤防が
+!   壊れて、水が氾濫原(台。縁で落ちる)へ出る。試験 53 は、水路と氾濫原の底にも厚さ 0.1 m の砂を敷いている。
+!   破堤口の幅の広がりは計測した値を与え、破堤口を通る流量と、破堤口のまわりの底の洗掘を計算する。
+!   このファイルは wall_53(仮想壁面・測った幅・試験 53)の注釈付きの雛形。ほかのケースの param_<ケース>.txt は
+!   make_init.py が、入力の場所・時間刻み・粗度などの行を差し替えて書く。入力は make(make_init.py)が
+!   input_<ケース>/ に作る
+!======================================================================
+&list_sysparam
+  dt = 0.04                 ! 時間刻み (s)。0.2 × 格子間隔
+  t0 = 0
+  tt = 660                  ! 計算の終了 (s)。助走 60 秒 + 越水が始まってから 600 秒
+  dt_disp = 165
+  dt_file = 60              ! 分布の出力の間隔 (s)
+  dt_recrd = 1              ! 測線の流量とプローブの出力の間隔 (s)
+  fn_geoinfo = '-'          ! 格子・地盤高・粗度・河道(下の &list_geoinfo)
+  fn_initial = '-'          ! 初めの水深(下の &list_initial)
+  fn_boundary = 'input_wall_53/boundary.txt'    ! 流入量と、氾濫原の縁の自由流出(make_init.py)
+  fn_structure = 'input_wall_53/structure.txt'  ! 水路の出口の多孔板(水位と流量の関係で水を抜く。make_init.py)
+  fn_channel = 'input_wall_53/channel.txt'      ! 仮想壁面の堤防と破堤(&list_channel・&list_channel_breach。make_init.py)
+  fn_geomorph = '-'         ! 掃流砂(下の &list_geomorph)
+  fn_record = 'input_wall_53/record.txt'        ! 測線 1 = 破堤口から出る流量、プローブ = 水位計 G1〜G3(make_init.py)
+  dir_data = 'input_wall_53'
+  dir_result = 'result_wall_53'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_z = 1               ! 地盤高 Z(洗掘と堆積)
+  f_out_vv = 1              ! 流速 VV
+/
+
+&list_geoinfo
+  nx = 96                   ! 東西(流れの向き x = −6.6〜12.6 m)のセル数
+  ny = 18                   ! 南北(y = 2.5〜−1.1 m。北が水路、南が氾濫原)のセル数
+  dx = 0.2                  ! 格子間隔 (m)
+  dy = 0.2
+  f_masktype = 1
+  fn_mask = 'x.txt'         ! 水路と氾濫原のセル = 1
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 地盤高 (m)。底は 0
+  f_rntype = 0
+  rn0 = 0.015               ! 粗度係数。砂(d50 = 1.03 mm)の底。動かない底の試験(36・38・39)は 0.013
+  fn_rw = 'rw.txt'          ! 河道のセル(水路) = 1。水路と氾濫原の境に仮想壁面が立つ
+  f_sdtype = 1
+  fn_sd = 'sd.txt'          ! 動く砂の厚さ (m)。0.10(流入槽と固定ののり面は 0)
+/
+
+&list_initial
+  f_htype = 1               ! 初めの水深の分布のファイル
+  fn_hinit = 'h.txt'        ! 水路に、越水が始まる 60 秒前の水位まで水を入れる(make_init.py)
+  u0 = 0.197                ! 初めの流速 (m/s)。流入と出口の流量の平均に当たる値(make_init.py が確かめる)
+/
+
+&list_geomorph
+  f_fluvial = 1             ! 掃流砂による河床の変動
+  f_qbform = 1              ! 芦田・道上の式
+  fluv_d50 = 0.00103        ! 粒径 (m)。実験の砂
+  fluv_tausc = 0.05         ! 無次元限界掃流力
+  fluv_porosity = 0.37      ! 空隙率。実験の砂
+  fluv_sgrav = 1.47         ! 砂の水中比重。実験の砂(密度 2470 kg/m3)
+/

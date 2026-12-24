@@ -148,8 +148,10 @@
 !   by the landside cell. A breach spanning multiple cells is specified
 !   as multiple sites (breach width has the granularity of the edge
 !   opening width). The reference landside ground elevation is fixed at
-!   the input ground (fn_z; does not follow erosion. Scour does not
-!   deepen the breach, also in a run with a moving bed)
+!   the input ground (fn_z). By default (f_br_flow = 1), an edge whose
+!   crest has dropped to the higher of the present grounds on its two sides
+!   (a fully breached edge) flows as an edge without a wall and lets sediment
+!   pass (with a moving bed, scour also deepens the breach)
 !----------------------------------------------------------------------
 !&list_channel_breach
 !  f_br_diag = 1                           ! diagonal-edge coupling (0: site edges only,
@@ -157,6 +159,12 @@
 !                                          !   normal site, over the half on the side of the site,
 !                                          !   so that the opened length equals the breach width.
 !                                          !   Default. users_guide/channel_models.md section 4)
+!  f_br_flow = 1                           ! flow and sediment at fully breached edges (0: only the
+!                                          !   weir formula over the input ground, no sediment
+!                                          !   passes, 1: shallow-water equations with the discharge
+!                                          !   capped by the free-overflow formula; the floor is the
+!                                          !   present ground and sediment passes. Default.
+!                                          !   users_guide/channel_models.md section 4)
 !  br_cell(:,1) = 120, 45, 120, 44         ! site 1: ic, jc, il, jl
 !  br_series(:,1,1) = 0.0,  1.0            ! (time min, fraction 0-1)
 !  br_series(:,2,1) = 60.0, 1.0            !   no breach until 60 min
