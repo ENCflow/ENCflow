@@ -526,9 +526,9 @@ conveyance.
   sides of seawalls). In the row next to the wall, the passage width for the
   flow along the wall is 0.71 times that of open ground (the sum of 0.414 for
   the axis and 0.293 for the diagonal on the side without the wall). In a trial
-  of uniform flow 1 m deep (slope 1/1000, Δx = 10 m), the unit discharge of the
-  row next to the wall was 0.78 times the uniform value on the landside of a
-  levee and 0.67 to 0.70 times on the two sides of a ridge. With a levee only
+  of steady uniform flow 1 m deep (slope 1/1000, Δx = 10 m), the unit discharge
+  of the row next to the wall was 0.80 times the uniform value on the landside of
+  a levee and 0.72 to 0.75 times on the two sides of a ridge. With a levee only
   the one row next to the wall is slower; with a ridge the next two rows are
   slower as well, because the advection term counts the water behind the ridge
   ([advection schemes](advection.md#441-cells-that-supply-no-momentum-and-edges-without-an-advection-term) §4.4.1).

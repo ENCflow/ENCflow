@@ -140,9 +140,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "eaad5a892201d2acb3bbff79120d036e26b423a08523d56d20b832bbfbab1ef0",
-      "target_sha256": "453902560c850c0479fbac526c23d8c33a5b1ba735f479be1d23df5a24c8a231",
-      "reviewer": "Claude (Claude Code session; compared the added limits on flow beside levees, paddy ridges and excluded cells)",
+      "source_sha256": "92e236414a09cf909bd5543a2e8ab112a5929ebee692160fd134999346dd3cb7",
+      "target_sha256": "35f10f165170d271c14ecd6b3243e24f134e8fcebd3e133fce97c7b72027307d",
+      "reviewer": "Claude (Claude Code session; compared the limits on flow beside levees and paddy ridges, steady-state values)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "661b0dbde9000c89074c371bee4f8047db8b75868e690bb2b609fd2ca6fbd24c",
-      "target_sha256": "9854704b3f3630decaeea4952cf6305e7eb8f5784face76c38be5a8728d329af",
-      "reviewer": "Claude (Claude Code session; compared the added limits on flow beside levees, paddy ridges and excluded cells)",
+      "source_sha256": "4c6e9247ee3bc3ed6565791f4694f8698f534723dcd06c2dad870563241f2f2a",
+      "target_sha256": "644c9174d82ba8b9b795fb58e7d4074da7a3fdb288daf52261be68233cdfee53",
+      "reviewer": "Claude (Claude Code session; compared the limits on flow beside levees and paddy ridges, steady-state values)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -473,9 +473,9 @@
     {
       "source": "docs/users_guide/paddy.md",
       "target": "docs/en/users_guide/paddy.md",
-      "source_sha256": "db3f93343935c886d3235ae6584659f0fdc657b976f30aee5f27260e1fcbb00c",
-      "target_sha256": "4999bf3abe1b79c94d20695430ed3e90e7aac6c45b321f8ad20f057f426452a9",
-      "reviewer": "Claude (Claude Code session; compared the added limits on flow beside levees, paddy ridges and excluded cells)",
+      "source_sha256": "bc43e87892dae9f1d72fcc21bf5f3eb145af1bb2acb7d1ac7f04490c4d0baa92",
+      "target_sha256": "2dbcec7e09ea6bf052c88d606aabfd75c8c1024ec7b860e09f86fe51b3e20009",
+      "reviewer": "Claude (Claude Code session; compared the limits on flow beside levees and paddy ridges, steady-state values)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -509,9 +509,9 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "a1faa608f062cc51cbe902671ae4a91a1cc776f16f74176fa2168eedbd0e3d3e",
-      "target_sha256": "d945d41535553535e90415a6da7016d5052ba92ca02fcf9d3a56ec1bf6f9f51c",
-      "reviewer": "Claude (Claude Code session; compared the added limits on flow beside levees, paddy ridges and excluded cells)",
+      "source_sha256": "89ba8cef704f33f96060f71d83d7151aa2eb13f1b583ce0e5f1500e9f2308b94",
+      "target_sha256": "3191fb213f4e76a6acb29beb1bcbbacfd25dc942ba36bcfb2c415e0b0b055a3c",
+      "reviewer": "Claude (Claude Code session; compared the limits on flow beside levees and paddy ridges, steady-state values)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

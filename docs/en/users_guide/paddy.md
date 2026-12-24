@@ -582,7 +582,7 @@ Points to keep in mind when reading the results.
   not run along the grid axes, the length of the overflow is up to 8 % longer than it really is
   ([Channels explained](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges)).
 - In the cells next to a levee, inside and outside the plots alike, the flow along the levee comes out slower. In a trial of
-  uniform flow 1 m deep, the discharge was 0.67 to 0.70 times the uniform value in the rows next to the levees and 0.77 to 0.90
+  uniform flow 1 m deep, the discharge was 0.72 to 0.75 times the uniform value in the rows next to the levees and 0.80 to 0.91
   times in the rows after them ([passage-width adjustment](passage_width.md#7-limits-and-known-biases-of-the-adjustment) §7).
   Where water only collects in the plots and drains away, the velocities are small and so is the effect; it matters where flood
   water flows through the plots or between the levees of the plots and a river levee.
