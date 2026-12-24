@@ -13,6 +13,11 @@ developer.md §112.11 のもの(2,000 m³/s・Δx 50 m・水深 6.6 m: 河道の
 1.41U は射流の側で v_a = 3/2 h_c − h_s = 3.7 m、4 の u_a = 1.06U は常流で 2.1 m)。セルの平均流量 (M, N) は、
 入る対角の連結と出る軸の連結が同じ流量 Q を運ぶとき (Q/Δ, Q/2Δ)(m_swflow_enc の w8mx・w8my の合成。
 振り替えの係数は打ち消し合う)なので、平均流速は (U, U/2)。データ不要。
+
+図 3(dry_head_cap_slope): 沈んだ斜面のエッジ水深(5 と f_hcap_upwind = 3。本文 §4.2)。(a) 水面が水平な川の岸(浅い側
+1.3 m、深い側 2.3 m。test/rivsect の V 字の断面の隣り合う 2 セル)、(b) 斜面に沿って流れ下る水、(c) 水面の落差 ÷ 地盤の
+落差とエッジ水深。(c) の値は m_swflow_enc の cap_he_upwind・cap_he_slope・climb_limit と同じ式で、速度水頭と φ の
+分(流れの速さ)は数えない。データ不要。
 """
 from _terms import *
 
@@ -421,9 +426,132 @@ def build_stair(lang):
     return fig
 
 
+# ------------------------------------------------------------------ 図 3: 沈んだ斜面のエッジ水深
+L = {'ja': {
+ 'a': '(a) 水面が水平な、沈んだ斜面(川の岸)', 'b': '(b) 斜面に沿って流れ下る水', 'c': '(c) 水面の傾きとエッジ水深',
+ 'u': '浅い側 u\n水深 1.3 m', 'd': '深い側 d(水深 2.3 m)',
+ 'down': '下る向き\nu → d', 'up': '登る向き\nd → u', 'both': 'どちらの\n向きも',
+ 'old': '既定', 'new': 'この設定', 'ub': '上流側 u', 'db': '下流側 d', 'same': '上流側の水深\n(既定も、この設定も)',
+ 'cx': '水面の落差 ÷ 地盤の落差', 'cy': 'エッジ水深 (m)', 'level': '水平', 'par': '地盤に\n平行',
+ 'climb': '登る向き', 'fall': '下る向き',
+ 'lold': '既定(f_dry_head_cap 4・f_hcap_upwind 1)',
+ 'lnew': 'この設定(f_dry_head_cap 5・f_hcap_upwind 3)', 'lmean': '両側の平均',
+ 'note_a': 'エッジ水深(2 つのセルの間を流れる水の厚さ)を、水面から下へ描いた帯で示す。',
+ 'note_b': '水面が地盤に平行なら余裕は 0 で、エッジ水深は上流側の水深のまま。',
+}, 'en': {
+ 'a': '(a) Submerged slope, level water surface', 'b': '(b) Water running down a slope',
+ 'c': '(c) Surface tilt and edge depth',
+ 'u': 'shallow u\n1.3 m deep', 'd': 'deep side d (2.3 m deep)',
+ 'down': 'running down\nu → d', 'up': 'climbing\nd → u', 'both': 'both\ndirections',
+ 'old': 'default', 'new': 'this setting', 'ub': 'upstream u', 'db': 'downstream d', 'same': 'upstream depth\n(both settings)',
+ 'cx': 'drop of the surface ÷ drop of the ground', 'cy': 'edge depth (m)', 'level': 'level', 'par': 'parallel to\nthe ground',
+ 'climb': 'climbing', 'fall': 'running down',
+ 'lold': 'default (f_dry_head_cap 4, f_hcap_upwind 1)', 'lnew': 'this setting (f_dry_head_cap 5, f_hcap_upwind 3)',
+ 'lmean': 'mean of the two depths',
+ 'note_a': 'The edge depth (thickness of the water flowing between the two cells) is drawn as a band hanging from the surface.',
+ 'note_b': 'With the surface parallel to the ground the margin is 0 and the edge depth stays at the upstream depth.',
+}}
+HU, DZ = 1.3, 1.0                       # 浅い側の水深、地盤の落差 (m)
+
+
+def slope_depths(r):
+    """水面の落差 ÷ 地盤の落差 r(負 = d から u へ登る流れ)のときの (両側平均, 既定, 5 と 3)。"""
+    hd = HU + DZ * (1.0 - r)
+    mean = 0.5 * (HU + hd)
+    a = HU - r * DZ                      # 深い側の水面 − 浅い側の地盤
+    if r < 0:                            # 登る向き: max(下限, σ)。速度水頭は数えない
+        return mean, min(mean, max(2 * HU * hd / (HU + hd), a)), min(mean, max(min(mean, 2 * HU), a))
+    x = min(0.5 * max((hd - HU) - r * DZ, 0.0), HU)
+    return mean, min(mean, HU), min(mean, HU + min(max(a / HU, 0.0), 1.0) * x)
+
+
+def slope_level(ax, t, x0):
+    """(a) 水面が水平。1 m = 130 px。"""
+    Y = lambda z: 560 - 130 * z
+    xe, x1 = x0 + 160, x0 + 580
+    ax.add_patch(Polygon([(x0, Y(DZ)), (xe, Y(DZ)), (xe, Y(0)), (x1, Y(0)), (x1, 600), (x0, 600)], closed=True, fc=SOIL,
+                         ec='none', zorder=1))
+    ax.add_patch(Polygon([(x0, Y(HU + DZ)), (x1, Y(HU + DZ)), (x1, Y(0)), (xe, Y(0)), (xe, Y(DZ)), (x0, Y(DZ))], closed=True,
+                         fc=WATER, ec='none', zorder=1))
+    line(ax, [(x0, Y(DZ)), (xe, Y(DZ)), (xe, Y(0)), (x1, Y(0))], BED, 1.6, z=5)
+    line(ax, [(x0, Y(HU + DZ)), (x1, Y(HU + DZ))], BLUE, 1.6, z=6)
+    text(ax, x0 + 74, Y(DZ) + 12, t['u'], 10, ha='center')
+    text(ax, (xe + x1) / 2, Y(0) + 10, t['d'], 10, ha='center')
+    mean, _, new = slope_depths(0.0)
+    up = 2 * HU * (HU + DZ) / (2 * HU + DZ)
+    for k, (h, who, way, col, fill) in enumerate([(HU, t['old'], t['down'], MUTED, '#dcdad5'), (up, t['old'], t['up'], MUTED, '#dcdad5'),
+                                                  (new, t['new'], t['both'], ORANGE, '#fbe3d6')]):
+        xb = xe + 28 + 134 * k
+        rect(ax, xb, Y(HU + DZ), 92, 130 * h, fill, col, 1.6, zorder=8)
+        text(ax, xb + 46, Y(HU + DZ) + 65 * h, '%.2f m' % h, 10.5, color=INK, ha='center', va='center')
+        text(ax, xb + 46, Y(HU + DZ) - 54, way, 9.6, color=INK, ha='center', va='bottom')
+        text(ax, xb + 46, Y(HU + DZ) - 14, who, 10, color=col, ha='center', va='bottom', weight='bold')
+
+
+def slope_parallel(ax, t, x0):
+    """(b) 水面が地盤に平行(水深 0.6 m)。1 m = 130 px。"""
+    Y = lambda z: 560 - 130 * z
+    h, xe, x1 = 0.6, x0 + 220, x0 + 440
+    ax.add_patch(Polygon([(x0, Y(DZ)), (xe, Y(DZ)), (xe, Y(0)), (x1, Y(0)), (x1, 600), (x0, 600)], closed=True, fc=SOIL,
+                         ec='none', zorder=1))
+    rect(ax, x0, Y(DZ + h), xe - x0, 130 * h, WATER, zorder=1)
+    rect(ax, xe, Y(h), x1 - xe, 130 * h, WATER, zorder=1)
+    line(ax, [(x0, Y(DZ)), (xe, Y(DZ)), (xe, Y(0)), (x1, Y(0))], BED, 1.6, z=5)
+    line(ax, [(x0, Y(DZ + h)), (xe, Y(DZ + h))], BLUE, 1.6, z=6)
+    line(ax, [(xe, Y(h)), (x1, Y(h))], BLUE, 1.6, z=6)
+    rect(ax, xe - 46, Y(DZ + h), 92, 130 * h, '#fbe3d6', ORANGE, 1.6, zorder=8)
+    text(ax, xe, Y(DZ + h / 2), '0.60 m', 10.5, ha='center', va='center')
+    text(ax, xe + 60, Y(DZ + h / 2), t['same'], 9.6, va='center')
+    arrow(ax, [(x0 + 30, Y(DZ + h / 2)), (xe - 66, Y(DZ + h / 2))], BLUE, 2.0, size=13)
+    arrow(ax, [(xe + 60, Y(h / 2)), (x1 - 40, Y(h / 2))], BLUE, 2.0, size=13)
+    text(ax, (x0 + xe) / 2, Y(DZ) + 12, t['ub'], 10, ha='center')
+    text(ax, (xe + x1) / 2, Y(0) + 10, t['db'], 10, ha='center')
+
+
+def slope_graph(ax, t):
+    """(c) 水面の傾きとエッジ水深。"""
+    left, right = np.linspace(-0.45, -1e-9, 60), np.linspace(0.0, 1.0, 120)
+    both = np.concatenate([left, right])
+    ax.plot(both, [slope_depths(r)[0] for r in both], ':', color=INK, lw=1.2, zorder=3)
+    for r in (left, right):
+        ax.plot(r, [slope_depths(v)[1] for v in r], '--', color=MUTED, lw=2.0, zorder=4)
+        ax.plot(r, [slope_depths(v)[2] for v in r], '-', color=ORANGE, lw=2.4, zorder=5)
+    up, down = slope_depths(-1e-9)[1], slope_depths(0.0)[1]
+    ax.plot([0, 0], [down, up], '-', color=MUTED, lw=1.0, zorder=2)
+    ax.plot([0, 0], [up, down], 'o', color=MUTED, ms=4.5, zorder=5)
+    ax.axvline(0, color=RULE, lw=1.0, ls=':', zorder=1)
+    ax.text(0.03, down + 0.03, '%.2f' % down, fontsize=9.2, color=MUTED, va='bottom')
+    ax.text(-0.03, up - 0.03, '%.2f' % up, fontsize=9.2, color=MUTED, va='top', ha='right')
+    ax.text(0.03, slope_depths(0.0)[2] + 0.02, '%.2f' % slope_depths(0.0)[2], fontsize=9.2, color=ORANGE, va='bottom')
+    ax.text(-0.225, 1.07, t['climb'], fontsize=9.4, color=INK, ha='center')
+    ax.text(0.5, 1.07, t['fall'], fontsize=9.4, color=INK, ha='center')
+    ax.set(xlim=(-0.45, 1.02), ylim=(1.0, 2.1))
+    ax.set_xticks([0, 0.5, 1.0], ['0\n' + t['level'], '0.5', '1\n' + t['par']])
+    ax.set_yticks([1.0, 1.2, 1.4, 1.6, 1.8, 2.0])
+    ax.set_xlabel(t['cx'], fontsize=10)
+    ax.set_ylabel(t['cy'], fontsize=10)
+
+
+def build_slope(lang):
+    t = L[lang]
+    fig, ax = canvas(840)
+    text(ax, 48, 30, t['a'], 12.5, weight='bold')
+    text(ax, 700, 30, t['b'], 12.5, weight='bold')
+    text(ax, 1220, 30, t['c'], 12.5, weight='bold')
+    slope_level(ax, t, 60)
+    slope_parallel(ax, t, 712)
+    ya = mparagraph(ax, 60, 626, t['note_a'], 580, 9.6, MUTED)
+    yb = mparagraph(ax, 712, 626, t['note_b'], 440, 9.6, MUTED)
+    slope_graph(plot_axes(fig, 1300, 96, 440, 440), t)
+    yc = legend_lines(ax, 1230, 662, [(MUTED, '--', 2.0, t['lold']), (ORANGE, '-', 2.4, t['lnew']), (INK, ':', 1.2, t['lmean'])])
+    fit_height(fig, ax, max(ya, yb, yc) + 24)
+    return fig
+
+
 def draw(lang):
     out = []
     with drawing_style():
         out.append(export(build_rule(lang), 'dry_head_cap_rule', lang))
         out.append(export(build_stair(lang), 'dry_head_cap_stair', lang))
+        out.append(export(build_slope(lang), 'dry_head_cap_slope', lang))
     return out[-1]

@@ -140,18 +140,18 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "bf245fe48845b54d4911aef4957960126612733abf20a8f06c531a6fe51bcc0e",
-      "target_sha256": "cfa757b7813692aa62a929d384a4d20230af40cad32c77b55cb853748f166940",
-      "reviewer": "Claude (AI assistant; merge of two reviewed changes: the Japanese and English files are each exactly the sum of the changes of both sides, checked with git diff)",
+      "source_sha256": "68a8c0c26cb292c5224fea56575813177d7c275e2a14f6ba101de3c0b1463954",
+      "target_sha256": "96bb485715c68db2a18254c9e84c827cf5cef6d4a3d15c4dee2640517a406aa7",
+      "reviewer": "Claude (AI assistant); merge of main: confirmed that both pages are the sum of the pairs reviewed on each side (the setting that matches the edge depth in both directions, developer.md §221; breached levee edges and the example woodjam_flume, developer.md §226, §227)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "1d5d56b57dbd9594f223c6336c3fa27ba43a523249fe7c19b1969dc4b1559d49",
-      "target_sha256": "958d0b9ed4adb4892697420af5c9d1e88a7bd1e4830eb5d31708f148f535e752",
-      "reviewer": "Claude (Claude Code session; only the cited section number of the development record changed in both)",
+      "source_sha256": "a9363abead70fa128e4a61d0cd475767231e1e1e33a6126baef7c0ebe3606647",
+      "target_sha256": "0e1e2ba3a166b680004525ff23a5f2159f84bd5db8b6940307573ea405af3395",
+      "reviewer": "Claude (Claude Code session; the merged Japanese and English texts were compared section by section after both branches had changed the page)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -212,9 +212,9 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "bb1fc2a3b9bf0ce74ec38b8c54c9650afaa313220a8341bdad9961de33910635",
-      "target_sha256": "1a83d1172cdcb57b022fc199fe48bcf9d74dc7b592dd30dd7acf8c47234a5e00",
-      "reviewer": "Claude (Claude Code session; compared the merged paragraphs, tables and numbers of both languages)",
+      "source_sha256": "c5c9cb13729872db44a8efcfb1ac8ea117540f05bdd485ab4257fb8e4cd95a08",
+      "target_sha256": "9688c4ca0ae6707d3b93e9fcb8dcdc638da382a0d16da46c58d5853e2ad1e9a4",
+      "reviewer": "Claude (Claude Code session; the merged Japanese and English texts were compared section by section after both branches had changed the page)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -302,18 +302,18 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "cdd21a799e9d1c23e4458867357ad38b91b52b723c7818358898b4d399594ca1",
-      "target_sha256": "d39db84946580b9c912e24f75371a8bf16837eae719197fcbca41765ad58d048",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "e299c9d16b3239edb60c368f95d91336e30189a8b2e574e11fa17c5a5759526f",
+      "target_sha256": "150d066c42f5a7eb6d222beae7e7ebeb552df34e8a0a677cfc2a55fec4531f5d",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221), including the limit on submerged steps, line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "d96999e964b4d1a54de577229125389888777f263fbf04fca618213ae32759b0",
-      "target_sha256": "4e4317fb194e08fcdf43150e892722141829ce7f17d209759753a09432d17b52",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "faf943ab17d047e32c31abbb32c0b97040a8f2454f79d10a16f259e50a0e3697",
+      "target_sha256": "8f406d6293f1576d9e27c3b73e79e3b6650c12d974d5c7049b1c4332c25c5db9",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -608,9 +608,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "2c9576e7387b3eae11f567341b85e06762c6c8ee8d92ae12c99576bda3a59f6b",
-      "target_sha256": "52b1053756b4516bb790d4211ba6d9fb289d1412a4653bd8b4bb9ada4dfaa996",
-      "reviewer": "Claude (Claude Code session; text of the changed sections compared line by line: rows next to virtual walls (developer.md §226))",
+      "source_sha256": "4fc7d5087667cbc851677655fdb98c4ab8dd8f33a44b99d26446c4da7238b74e",
+      "target_sha256": "9290dbe1d386c7e87f9583c38f1ec598d3257063ccf6d6f749b02bc7b28342a7",
+      "reviewer": "Claude (Claude Code session; the merged Japanese and English texts were compared section by section after both branches had changed the page)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -653,9 +653,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "271a8a189dfde2b6f73c13d51264bef8c588d1eea8b489d2349060332a3a7352",
-      "target_sha256": "fa29c5a1b2d0463e1fbef35235b6d3a3d80b3a31a4d7a856dd2b36f6bb8707ec",
-      "reviewer": "Claude (AI assistant); after merging main, compared the parts changed on both sides: levee breach flooding, river-bed change, and wood jams at bridges and dams",
+      "source_sha256": "1ceb838c8a47b9e7e4320eb33b152e464fa5dbf9de8417b13e8896ef76826f13",
+      "target_sha256": "b25de1b8f272b51b89ac595fa116fc13dc8989605691ada1afe9af702707e901",
+      "reviewer": "Claude (AI assistant); merge of main: confirmed that both pages are the sum of the pairs reviewed on each side (the setting that matches the edge depth in both directions, developer.md §221; breached levee edges and the example woodjam_flume, developer.md §226, §227)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "59a178285115fa9f9e2e2e22277617e07c249050694f5302f880c8768967b16e",
-      "target_sha256": "94eb9168c00c70ae28f91d375cef3efe4adbeff01890fd03ceb8362811f65aab",
-      "reviewer": "Claude (Claude Code session; merge of two branches; the rows changed on either side were compared in both languages)",
+      "source_sha256": "3d3cb4cf824aa7fd2770d1334166675b76b754009704ca8468d590310992653f",
+      "target_sha256": "303bd1cf1088dc3ff79994c6ffe4c245bddf62530ccafd81607b221f0793988c",
+      "reviewer": "Claude (Claude Code session; the merged Japanese and English texts were compared section by section after both branches had changed the page)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -797,9 +797,9 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "f2f4ef4ed307b68b8815715d82cd9ee85d78fab6b617fb599160aa71bde2c516",
-      "target_sha256": "fa3c79ccbce883c2b639fa9b6c88419da0965e2160bb42b7b6d1723da75b0ba7",
-      "reviewer": "Claude (Claude Code session; comment of f_wall_length compared; values and keys unchanged)",
+      "source_sha256": "afa6045735cc3e22be842ec5dec7fb69b07d45bd171af09c5ea0ff1f66937765",
+      "target_sha256": "50f4ca9e9ccdb52a94d299a22553a0714730cb66f27839f4030671f30f9c530a",
+      "reviewer": "Claude (Claude Code session; the merged Japanese and English texts were compared section by section after both branches had changed the page)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3191,9 +3191,9 @@
     {
       "source": "examples/ea_2d_benchmark/test7/README.md",
       "target": "examples/ea_2d_benchmark/test7/en/README.md",
-      "source_sha256": "4b5ff2b362388672aec1bb26f4b072eb3146d5e46f88e8ddd076f450d10d3938",
-      "target_sha256": "3dc4b1e3fa6fe968891a8fe56712628d4569ce6cd27faf1fca4855b649c5197f",
-      "reviewer": "Claude (Claude Code session; numbers of the re-run compared with the Japanese page)",
+      "source_sha256": "6734a1fa69020cad0c5069a5dafdd3040f0f3f7613e6d17ac57aff172495b275",
+      "target_sha256": "aa1fbfbb6ae52670fbb986994d248cd2dad39eb9bb230132a2d2f6b74d2a19a4",
+      "reviewer": "Claude (Claude Code session; the merged Japanese and English texts were compared section by section after both branches had changed the page)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -9626,27 +9626,27 @@
     {
       "source": "test/rivsect/README.md",
       "target": "test/rivsect/en/README.md",
-      "source_sha256": "cd57784a84242cf546d5b2a69867d39c9269e6e5c846058ea3a38ca57eb98b80",
-      "target_sha256": "bc21aa5e89ac81bfa56ed146c6a2eb2a2d1464ee0e623d7903a646661b12392d",
-      "reviewer": "Claude (Claude Code session; new test case; both files compared section by section, all numbers, the tables, the formulas, links and the list of contents)",
+      "source_sha256": "d86cbc362119a5789577dd7dc8fbdb2d58cac0f459256019261029722798078f",
+      "target_sha256": "09ff0bd7e03159b91c217fb49c92b3684376a1f3c2d73ae51e7ae7262e485a0f",
+      "reviewer": "Claude (Claude Code session); compared the new configurations, criterion (4), the results table and the limits section by section: same numbers, formulas and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/rivsect/figs/cause.svg",
       "target": "test/rivsect/en/figs/cause.svg",
-      "source_sha256": "91f9d063fad1b770c48deceed07a705eaf3e60c855e5ed6b7cebcbe4ab46e273",
-      "target_sha256": "9730b68ac44898e5a007f2dd89714a14e44a53bd3732547b5147f71e668f855f",
-      "reviewer": "Claude (Claude Code session; new test case; both figures rendered and compared: same values, labels with the same meaning)",
+      "source_sha256": "1463bd5f5d8f71a66305d0b67479ad322311eec2cdf6601e726236fd17274149",
+      "target_sha256": "ad6e5224deae19bb2c0dc203a86be7a96daeb664007fda927a196be33f6a47c1",
+      "reviewer": "Claude (Claude Code session); both figures rendered and compared: same values, labels with the same meaning",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/rivsect/figs/rivsect.svg",
       "target": "test/rivsect/en/figs/rivsect.svg",
-      "source_sha256": "0686288590a8f2c340178c8019fb8f0fac28c272b1e99236c78c64605e81879c",
-      "target_sha256": "f0191cd2905eacabe88d3ee73f8a52fa8afb2cfe00536d927981ea0704c142b5",
-      "reviewer": "Claude (Claude Code session; new test case; both figures rendered and compared: same values, labels with the same meaning)",
+      "source_sha256": "953324dab2b5bb951842ad4e9ae7b0ff47a4708dc834f6e6889b3328304567cd",
+      "target_sha256": "d89a3e9292d1fc6ee75b939f6304afb210406905ac4ee380f973822ce55ed815",
+      "reviewer": "Claude (Claude Code session); both figures rendered and compared: same values, labels with the same meaning",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

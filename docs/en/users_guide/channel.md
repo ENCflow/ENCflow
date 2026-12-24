@@ -409,11 +409,13 @@ inside channel cells (mean of oblique rivers; section 7 of coarse_channel).
   ([test/rivsect](../../../test/rivsect/en/README.md)), and more in a river with a gentle slope that is deep for its width.
   In a trial with a river 92 m wide and about 9 m deep on a 20 m grid (a constant 200 m³/s and 600 m³/s), the stage was
   0.6–1.3 m higher than a one-dimensional backwater computation (the span includes the way in which that computation obtains
-  the conveyance). In runs that give a bank crest (fn_bank),
-  f_channel_advection = 0 reduces it (to 0.1–0.35 m at 200 m³/s in the same trial;
-  [Test 7](../../../examples/ea_2d_benchmark/test7/en/README.md#advection-term-in-the-river) of the example
-  ea_2d_benchmark). It also removes the slope of the water surface across a bend and the losses at confluences and
-  sudden expansions, and makes the discharge of a breach too large ([explanation](channel_models.md) §4).
+  the conveyance). There are two ways to reduce it, and they can be combined. One is the setting that uses the same edge
+  depth in both directions between the bank and the middle (f_hcap_upwind = 3 together with f_dry_head_cap = 5;
+  [explanation](dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope) §4.2;
+  0–0.7 m in the same trial). The other is f_channel_advection = 0, for runs that give a bank crest (fn_bank) (0.1–0.35 m
+  at 200 m³/s in the same trial; [Test 7](../../../examples/ea_2d_benchmark/test7/en/README.md#advection-term-in-the-river)
+  of the example ea_2d_benchmark). It also removes the slope of the water surface across a bend and the losses at
+  confluences and sudden expansions, and makes the discharge of a breach too large ([explanation](channel_models.md) §4).
 - **Averaging the bed of a river over coarse cells raises the stage at low discharges**: the deep part becomes shallower
   and the conveyance falls. For the cross-sections of the same river, averaging the bed over every 20 m raised the stage of
   the one-dimensional backwater computation (conveyance as a sum over the depths) as well, by 0.2 m at 200 m³/s and 0.1 m

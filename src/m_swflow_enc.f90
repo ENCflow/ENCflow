@@ -99,7 +99,9 @@ module m_swflow_enc
     integer :: f_pressure_term                ! 圧力項の計算の有無
     integer :: f_gravity_correction != 1       ! 重力の補正
     integer :: f_exflux_reduction != 1         ! reduction of excessive flux
-    integer :: f_hcap_upwind != 1              ! セル境界水深 (0:両側平均, 1:上流側水深で頭打ち, 2:上流側水深)
+    integer :: f_hcap_upwind != 1              ! セル境界水深 (0:両側平均, 1:上流側水深で頭打ち, 2:上流側水深,
+                                            !   3:1 の頭打ちを、深く沈んだ斜面を下る辺でだけ、水面が水平なら
+                                            !   両側平均までゆるめる。cap_he_slope。§221)
     integer :: f_adaptive_runge != 1           ! 適応的ルンゲクッタ
     integer :: f_time_center = 0              ! 時間中心 (0: なし, 1: 移流項と連続式のエッジ水深を半ステップ先の値に
                                             !   する。§166)
@@ -151,6 +153,8 @@ module m_swflow_enc
                                             !   水より速いとき、流量の比で、代表させる度合いを下げる(lateral_flux)
     logical :: cap_cellmean = .false.         ! f_dry_head_cap = 4: 3 の規則の、入ってくる流れの速さ u_a を、送り手の
                                             !   セルの平均流速の、辺の向きの成分で上から止める(cap_approach)
+    logical :: cap_meanfloor = .false.        ! f_dry_head_cap = 5: 4 の規則の、沈んだ段の下限の調和平均を、
+                                            !   min(両側平均, 受け手の水深の 2 倍) に置き換える(climb_limit。§221)
     logical :: adv_wide = .false.             ! 運動量保存形移流が、面のセルの隣のセルの 8 リンクの流量を読む
                                             !   (f_advection_lateral >= 1 の line_flow、f_advection_donor = 4 の
                                             !   src_fwd)。mn・fwd・frw をエッジ幅 2 で交換する(init が設定)
@@ -168,7 +172,8 @@ module m_swflow_enc
                                             !   受け手の乾湿によらず、送り手へ入ってくる流れの
                                             !   速度水頭も数えたエネルギー頭と、調和平均の下限で
                                             !   頭打ち。cap_he_climb。§110.24)。list_enc の 4(既定)は、
-                                            !   init が 3 と cap_cellmean に直す
+                                            !   init が 3 と cap_cellmean に、5 は、3 と cap_cellmean・
+                                            !   cap_meanfloor に直す
     integer :: f_bank_mode                    ! 堤防の水理モード(下の e_bank_*)
     real :: bank_cw = -9999.0                 ! 堤防の越流の自由越流の係数 C(-9998 以下 = 未指定 = 本間の
                                             !   0.35・0.91 の式のまま。指定時は潜り越流を C × 0.91/0.35。§162)
@@ -1210,9 +1215,17 @@ subroutine m_swflow_enc_init(p, g, b, s)
     case (0, 1)   ! なし / 上流側水深で頭打ち(既定)
     case (2)      ! 上流側水深そのもの(§68.7)
       call par_info("swflow_enc: f_hcap_upwind = 2 (edge depth = upwind cell depth)")
+    case (3)      ! 1 を、深く沈んだ斜面を下る辺でだけゆるめる(§221)。下流側の水深を使う根拠は水面の勾配で
+                  ! 決まる流れなので、圧力項のない運動波では受けない
+      if (p%f_govequation /= 0 .and. p%f_govequation /= 1) then
+        call par_stop("list_enc: f_hcap_upwind = 3 requires the pressure term (f_govequation = 0 or 1)")
+      end if
+      call par_info("swflow_enc: f_hcap_upwind = 3 (edge depth capped by the upwind depth, but on edges running down " // &
+                    "a deeply submerged slope under a nearly level water surface it may rise to the mean depth, at " // &
+                    "most twice the upwind depth; ENCflow original, for rivers with sloping banks a few cells wide)")
     case default
-      call par_stop("list_enc: f_hcap_upwind must be 0(none), 1(cap by upwind depth) " // &
-                    "or 2(upwind depth)")
+      call par_stop("list_enc: f_hcap_upwind must be 0(none), 1(cap by upwind depth), " // &
+                    "2(upwind depth) or 3(1, relaxed on edges running down a submerged slope)")
   end select
   opt%f_adaptive_runge = list%f_adaptive_runge
   opt%f_friction_fastmath = list%f_friction_fastmath
@@ -1223,14 +1236,16 @@ subroutine m_swflow_enc_init(p, g, b, s)
   opt%f_advection_bend = list%f_advection_bend
   opt%f_advection_lateral = list%f_advection_lateral
   ! 2026-11 に足した値(§113)を「1 つ前の値 + 追加の規則のフラグ」に直す。以降の検証と、時間ループの中の判定は、
-  ! 従来の値(f_advection_donor = 0・3、f_advection_bend・f_advection_lateral = 0・1、f_dry_head_cap = 0〜3)で読む
+  ! 従来の値(f_advection_donor = 0・3、f_advection_bend・f_advection_lateral = 0・1、f_dry_head_cap = 0〜3)で読む。
+  ! f_dry_head_cap = 5(§221)も同じで、4 の規則に下限の置き換えを重ねる
   opt%adv_stream = opt%f_advection_donor == 4
   if (opt%adv_stream) opt%f_advection_donor = 3
   opt%adv_energy = opt%f_advection_bend == 2
   if (opt%adv_energy) opt%f_advection_bend = 1
   opt%adv_latflux = opt%f_advection_lateral == 2
   if (opt%adv_latflux) opt%f_advection_lateral = 1
-  opt%cap_cellmean = opt%f_dry_head_cap == 4
+  opt%cap_cellmean = opt%f_dry_head_cap == 4 .or. opt%f_dry_head_cap == 5
+  opt%cap_meanfloor = opt%f_dry_head_cap == 5
   if (opt%cap_cellmean) opt%f_dry_head_cap = 3
   opt%f_inflow_edge = list%f_inflow_edge
   opt%f_scalar_scheme = list%f_scalar_scheme
@@ -1274,7 +1289,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
   ! なので、スキーム 2・3 と、移流項のある基礎式(f_govequation = 0)でだけ受ける。以前の版の再現用の頭打ち 2
   ! (濡れた受け手のエッジ水深もエッジ自身の流速の速度水頭で頭打ちする)と組むと、乾いた岸を持つ急な河道で下流の
   ! 流量が脈打つ(濡れる岸のセルも増える。test/cascade の c2。仕組みは調べていない。§194.9)ので受けない
-  ! (opt%f_dry_head_cap は上で設定済み。4 は 3 になる)
+  ! (opt%f_dry_head_cap は上で設定済み。4・5 は 3 になる)
   opt%f_front_velocity = list%f_front_velocity
   select case (opt%f_front_velocity)
     case (0)      ! ほかのエッジと同じ(既定)
@@ -1586,8 +1601,9 @@ subroutine m_swflow_enc_init(p, g, b, s)
   if (opt%f_dry_head_cap < 0 .or. opt%f_dry_head_cap > 3) then
     call par_stop("list_enc: f_dry_head_cap must be 0(off), 1(cap edge depth toward dry cells by energy head), " &
                   //"2(1 + also toward wet cells whose bed is above the water level of the sending cell), " &
-                  //"3(cap edge depth on climbing edges by the energy head taken with the approach flow) " &
-                  //"or 4(3 + the approach speed limited by the mean velocity of the sending cell)")
+                  //"3(cap edge depth on climbing edges by the energy head taken with the approach flow), " &
+                  //"4(3 + the approach speed limited by the mean velocity of the sending cell) " &
+                  //"or 5(4 + mean depth, at most twice the receiving depth, as the floor on submerged slopes)")
   end if
   ! 2 は 2026-11-16 までの既定(頭打ちの速度水頭を、この辺自身の流速から取る)。河道の水が岸へあふれ始める
   ! 時刻と量が時間刻みに依り(test/bankspill)、急な段々の河道で、乾いた岸へ射流が乗り上げる所の流れの水頭が
@@ -1609,10 +1625,22 @@ subroutine m_swflow_enc_init(p, g, b, s)
   end if
   ! 4(§113): 3 の規則の、入ってくる流れの速さ u_a を、送り手のセルの平均の流量(s%m, s%n)の、辺の向きの成分 ÷
   ! 水深で上から止める(階段状の河道の対角の連結の流速を、そのまま速度水頭に数えない)
-  if (opt%cap_cellmean) then
+  if (opt%cap_cellmean .and. .not. opt%cap_meanfloor) then
     call par_info("swflow_enc: f_dry_head_cap = 4 (the rule of 3 (edge depth on climbing edges capped by the energy " &
                   //"head with the approach flow counted, and a harmonic-mean floor), with the speed of the approach " &
                   //"flow limited by the mean velocity of the sending cell projected on the edge)")
+  end if
+  ! 5(§221): 4 の規則の、沈んだ段の下限(調和平均)を min(両側平均, 受け手の水深の 2 倍) にする。下る辺の
+  ! f_hcap_upwind = 3 と組で、水面が水平に近い沈んだ斜面のエッジ水深が、流れの向きによらず同じ値になる。
+  ! 片方だけでは向きによる食い違いが残るので、起動時に知らせる
+  if (opt%cap_meanfloor) then
+    call par_info("swflow_enc: f_dry_head_cap = 5 (the rule of 4, with the harmonic-mean floor on submerged slopes " &
+                  //"replaced by the mean depth, at most twice the receiving depth; ENCflow original, for rivers with " &
+                  //"sloping banks a few cells wide)")
+  end if
+  if ((opt%f_hcap_upwind == 3) .neqv. opt%cap_meanfloor) then
+    call par_info("swflow_enc: f_hcap_upwind = 3 and f_dry_head_cap = 5 are meant to be used together: with only one " &
+                  //"of them the edge depth on submerged slopes still depends on the direction of the flow")
   end if
   if (opt%f_inflow_edge < 0 .or. opt%f_inflow_edge > 2) then
     call par_stop("list_enc: f_inflow_edge must be 0(no advection on edges touching inflow cells), " &
@@ -2374,7 +2402,17 @@ subroutine init_enc_status(p, g, s, sx)
           cycle
         end if
         he = (hc + hn) / 2
-        if (opt%f_hcap_upwind > 0) he = cap_he_upwind(he, hc, hn, uve)
+        if (opt%f_hcap_upwind == 3) then
+          ! 3: 沈んだ斜面を下る辺でゆるめる頭打ち(§221。土石流が有効なら、流れの表面は z + h + hs)
+          if (s%debris_active) then
+            he = cap_he_slope(he, hc, hn, uve, uve, s%z(i,j) + max(s%hs(i,j), 0.0), &
+                              s%z(in,jn) + max(s%hs(in,jn), 0.0), p%gg)
+          else
+            he = cap_he_slope(he, hc, hn, uve, uve, s%z(i,j), s%z(in,jn), p%gg)
+          end if
+        else if (opt%f_hcap_upwind > 0) then
+          he = cap_he_upwind(he, hc, hn, uve)
+        end if
         if (opt%f_dry_head_cap >= 3) then
           ! 3: 登る辺の頭打ち(§110.24。calc_kth_flux と同じ規則。初期状態には前ステップの流量がないので、
           ! 送り手へ入ってくる流れの速さは数えず、この辺の流速だけを使う。土石流が有効なら、水位は
@@ -3463,6 +3501,61 @@ end function
 
 
 !----------------------------------------------------------------------
+! 深く沈んだ斜面を下る辺でゆるめる、上流側水深の頭打ち(f_hcap_upwind = 3。§221。ENCflow 独自)
+!   1 の頭打ち min(両側平均, 上流側水深 h_u) は、斜面に沿って流れ下る水(水面が地盤に平行)に合う。水面が水平に
+!   近い深い水の下の斜面(川の岸)では、岸から中央へ向かう水の厚さが浅い側の水深になり、両側平均(斜面の中点の
+!   水深)より小さく、中央から岸へ向かう水の厚さ(cap_he_climb の下限)とも違う。数セルで表した川は、その分だけ
+!   流れにくく、水位が高く出る(test/rivsect)。受け手の地盤が低い辺(z_u > z_d)でだけ、頭打ちに余裕を足す:
+!     he ← min( he, h_u + φ w x )
+!       x = min( max( (h_d − h_u) − |η_u − η_d|, 0 )/2, h_u )
+!       w = clamp( (η_d − z_u)/h_u, 0, 1 )
+!       φ = max( 1 − u²/(g h_u), 0 )
+!     x: 水面が水平なら深さの差の半分(he = 両側平均)、水面が地盤に平行なら 0。h_u を超えない(he ≤ 2 h_u)
+!     w: 下流側の水面が、上流側の地盤をどれだけ超えているか。段落ち・急斜面の薄い流れでは 0
+!     φ: 辺の流れが射流に近いほど 0(下流側の水深は、射流の上流へは伝わらない)。u はステップの頭のエッジ流速で、
+!        頭打ちの値が時間刻みによらないように、向きの予測 upre(時間刻み 1 つ分の加速を含む)は使わない
+!   余裕が 0 なら 1 と同じ値。水面が水平なら he = min(両側平均, 2 h_u) で、登る向きの f_dry_head_cap = 5 の下限
+!   min(両側平均, 2 h_受) と同じ値になる(流れの向きが変わっても値が跳ばない。2 つを組で使う)。
+!   上流側は uve の符号で決める(cap_he_upwind と同じ)。土石流が有効な計算では、呼び出し側が地盤に固体の柱状量 hs を
+!   足して渡す(流れの表面は z + h + hs)
+!----------------------------------------------------------------------
+pure function cap_he_slope(he, hc, hn, uve, uv0, zc, zn, gg) result(he_corr)
+  real, intent(in) :: he          ! 両側平均のセル境界水深
+  real, intent(in) :: hc, hn      ! 中心セル・近傍セルの水深
+  real, intent(in) :: uve         ! 上流側を決める流速(中心→近傍が正)
+  real, intent(in) :: uv0         ! φ に使うエッジの流速(ステップの頭の値)
+  real, intent(in) :: zc, zn      ! 中心セル・近傍セルの地盤
+  real, intent(in) :: gg          ! 重力加速度(補正前)
+  real :: he_corr
+  if (uve > 0.0) then             ! 中心セルが上流側
+    he_corr = min(he, hc + slope_margin(hc, hn, zc, zn))
+  else if (uve < 0.0) then        ! 近傍セルが上流側
+    he_corr = min(he, hn + slope_margin(hn, hc, zn, zc))
+  else
+    he_corr = he
+  end if
+contains
+  ! 上流側水深に足す余裕 φ w x(下る辺でなければ 0)
+  pure function slope_margin(hu, hd, zu, zd) result(r)
+    real, intent(in) :: hu, hd    ! 上流側・下流側のセルの水深
+    real, intent(in) :: zu, zd    ! 上流側・下流側のセルの地盤
+    real :: r
+    real :: a                     ! 下流側の水面 − 上流側の地盤
+    real :: w, gh
+    r = 0.0
+    if (zu <= zd .or. hu <= 0.0 .or. hd <= hu) return
+    a = zd + hd - zu
+    if (a <= 0.0) return
+    ! w = clamp(a/h_u, 0, 1)。割り算は 0 < a < h_u のときだけ(ごく薄い上流側で商があふれないように)
+    w = 1.0
+    if (a < hu) w = a / hu
+    gh = gg * hu
+    r = w * min(0.5 * max((hd - hu) - abs((zu + hu) - (zd + hd)), 0.0), hu) * (max(gh - uv0**2, 0.0) / gh)
+  end function
+end function
+
+
+!----------------------------------------------------------------------
 ! 濡れた受け手へ向かうエッジ水深のエネルギー頭による頭打ち(f_dry_head_cap = 2。§108)
 !   受け手(流向の下流側)の地盤が送り手の水位より d 高い(d = z_受 − (z_送 + h_送) > 0)とき、
 !   エッジ水深を
@@ -3603,7 +3696,8 @@ end function
 !     v_h    = max( u_n²/2g,  v_a )(速度水頭)。u_n はこの辺の法線流速。v_a は、送り手のセルへ同じ線に沿って
 !              入ってくる流れ(速さ u_a。cap_approach。時刻 n)の分で、常流(Fr_a = u_a/√(g h_送) ≤ 1)は
 !              u_a²/2g、射流は 1.5 h_c − h_送(h_c = (u_a² h_送²/g)^(1/3) は、同じ流量の限界水深。下の注)
-!     h_harm = 2 h_送 h_受/(h_送 + h_受)(両側の流れの深さの調和平均)
+!     h_harm = 2 h_送 h_受/(h_送 + h_受)(両側の流れの深さの調和平均)。f_dry_head_cap = 5(opt%cap_meanfloor。
+!              §221)では min( (h_送 + h_受)/2, 2 h_受 )
 !     w      = clamp(σ/h_受, 0, 1)(受け手の水位が送り手の水位以下なら 1。受け手が乾いていれば 0)
 !   第 2 項: 水は、送り手のエネルギー水頭が受け手の地盤を越える分より厚くは登れない(Bernoulli。乾いた
 !   受け手への頭打ち §68.16 と同じ考え方。σ は、セル間の流れの深さを「高い方の水位 − 高い方の地盤高」で
@@ -3619,6 +3713,9 @@ end function
 !   波が遅くなる(test/steepwave)。調和平均は、受け手が薄い水膜のとき 0 へ、両側の水深が近いとき両側の
 !   平均へ寄る(差は水深の差の 2 次)。摩擦に支配される流れで、深さの違う 2 つの半セルを直列につないだ
 !   等価な水深が浅い側に寄ること(h_eq^(−10/3) = (h_送^(−10/3) + h_受^(−10/3))/2)にも合う。
+!   川の岸のように、続いた斜面が深く沈んでいる所では、調和平均は斜面の中点の水深(両側の平均)より小さく、岸へ
+!   向かう水が流れにくい。5 の下限はそこで両側の平均になり、下る向きの f_hcap_upwind = 3(cap_he_slope)と同じ
+!   値になる。受け手が薄いときの値 2 h_受 は、調和平均の極限と同じ(ENCflow 独自。§221)。
 !   速度水頭を送り手へ入ってくる流れから取ること、調和平均を下限に使うこと、w の形は ENCflow 独自。
 !   射流の v_a(§110.26・§110.29・§110.30。独自): u_a は「上流の辺の流量 q_a ÷ 送り手の水深」なので、速度水頭を
 !   そのまま数えると、流量が同じなら d(σ + u_a²/2g)/dh_送 = 1 − Fr_a²。射流(Fr_a > 1)では負で、送り手の水深の
@@ -3671,7 +3768,11 @@ contains
       else if (sig > 0.0) then
         w = sig / hr
       end if
-      harm = 2.0 * hs * hr / (hs + hr)
+      if (opt%cap_meanfloor) then
+        harm = min(0.5 * (hs + hr), 2.0 * hr)
+      else
+        harm = 2.0 * hs * hr / (hs + hr)
+      end if
     end if
     ! 入ってくる流れの分 v_a: 常流(u_a² ≤ g h_送)は速度水頭 u_a²/2g。射流は、同じ流量の限界流の比エネルギー
     ! 1.5 h_c から送り手の流れの深さを引いた分(h_c = (u_a² h_送²/g)^(1/3)。Fr_a = 1 で h_送/2 に一致して連続)。
@@ -4259,7 +4360,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     ! l段目の時間刻み
     dtl = p%dt / a(l) / lme
 
-    ! セル境界での水深が上流側水深よりも深くならない様に調整(f_hcap_upwind)
+    ! セル境界での水深が上流側水深よりも深くならない様に調整(f_hcap_upwind。3 は cap_he_slope)
     !   上流側は新しい流速の向きで決める(developer.md §95)。半陰解法の分母 1 − tfe·dtl は
     !   1 以上(tfe ≤ 0)なので、新しい流速の向きは分子 upre = uve0 + (tae + tge)·dtl(波の外力
     !   があればその項も)の符号で、摩擦より先に決まる。前ステップの流速 uve0 の向きで決めると、
@@ -4270,7 +4371,16 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     if (opt%f_hcap_upwind > 0) then
       upre = uve0 + (tae + tge) * dtl
       if (s%wv_flow > 0) upre = upre + wfe / max((hc + hn) / 2, p%dv) * dtl
-      he = cap_he_upwind(he, hxc, hxn, upre)
+      if (opt%f_hcap_upwind == 3) then
+        ! 深く沈んだ斜面を下る辺では、頭打ちをゆるめる(§221)。土石流が有効なら、流れの表面は z + h + hs
+        if (have_db) then
+          he = cap_he_slope(he, hxc, hxn, upre, uve0, s%z(i,j) + hsc, s%z(in,jn) + hsn, p%gg)
+        else
+          he = cap_he_slope(he, hxc, hxn, upre, uve0, s%z(i,j), s%z(in,jn), p%gg)
+        end if
+      else
+        he = cap_he_upwind(he, hxc, hxn, upre)
+      end if
     end if
 
     ! 摩擦項で使用する水深

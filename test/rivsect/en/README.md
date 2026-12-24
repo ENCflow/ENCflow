@@ -8,10 +8,14 @@ This test computes uniform flow in a straight river on a grid with 4 to 5 cells 
 Manning formula applied to the same depths. The shape of the section (flat bed, trapezoid, V shape) and the direction of the
 river relative to the grid (0°, 26.6°, 45°) are varied.
 
-**The flat-bed section agrees; the sections with sloping banks carry too little water.** The ratio to the Manning formula is
-0.94–1.02 for the flat bed, 0.75–0.92 for the trapezoid and 0.67–0.82 for the V shape. To carry the same discharge, the depth
-must be 8–16 % larger in the V shape and 5–17 % larger in the trapezoid. In a computation of a real river, the water level comes
-out too high by this amount.
+**The flat-bed section agrees; the sections with sloping banks carry too little water.** With the default settings, the ratio to the
+Manning formula is 0.94–1.02 for the flat bed, 0.75–0.92 for the trapezoid and 0.67–0.82 for the V shape. To carry the same
+discharge, the depth must be 8–16 % larger in the V shape and 5–17 % larger in the trapezoid. In a computation of a real river, the
+water level comes out too high by this amount.
+
+**Two settings make the shortfall smaller.** With `f_hcap_upwind = 3` and `f_dry_head_cap = 5` of `&list_enc` used together, the
+ratio becomes 0.82–0.99 for the trapezoid and 0.79–0.93 for the V shape, and the extra depth shrinks to 1–11 % in the trapezoid and
+3–9 % in the V shape. The discharge of the flat bed does not change.
 
 **A pass does not mean agreement with the Manning formula.** The test measures this error of the present version and watches that
 it does not grow. The causes are given in [Results](#results), and the points to note in use in [Limitations](#limitations).
@@ -45,9 +49,15 @@ a flat bed, so the banks become steps (the dashed lines are the original shapes)
 | Boundaries | Walls at both ends |
 | Output | Depth every 60 s |
 
-The 15 configurations are the default runs (`def`) for all nine combinations of section and direction, and the runs without the
-advection term (`noadv`, `f_govequation = 1`) for the six combinations with the trapezoid and the V shape. Apart from the advection
-term, all settings are the defaults.
+The nine combinations of section and direction are computed with the following three settings, 24 configurations in all.
+
+| Configuration | Settings | Runs |
+|---|---|---|
+| Default (`def`) | All defaults | 9 |
+| Matched edge depth (`edge`) | `f_hcap_upwind = 3`, `f_dry_head_cap = 5` | 9 |
+| No advection term (`noadv`) | `f_govequation = 1` | 6 (trapezoid and V shape) |
+
+The edge depth is the thickness of the water that flows between two neighbouring cells.
 
 ## Theory
 
@@ -105,7 +115,8 @@ initial depth (the influence of the ends has not arrived).
 \left|R - 1\right| \le 0.03
 ```
 
-**(3) The other 13 runs.** The discharge ratio is at least the lower limit in the table and at most 1.05.
+**(3) Flat bed at 26.6°, and the sections with sloping banks (19 runs).** The discharge ratio is at least the lower limit in the
+table and at most 1.05.
 
 ```math
 R_{lo} \le R \le 1.05
@@ -115,11 +126,19 @@ R_{lo} \le R \le 1.05
 |---|---|---|---|---|
 | Flat bed | Default | Judged by (2) | 0.92 | Judged by (2) |
 | Trapezoid | Default | 0.88 | 0.72 | 0.88 |
+| Trapezoid | Matched edge depth | 0.96 | 0.79 | 0.93 |
 | Trapezoid | No advection term | 0.94 | 0.94 | 0.97 |
 | V shape | Default | 0.80 | 0.64 | 0.79 |
+| V shape | Matched edge depth | 0.90 | 0.76 | 0.86 |
 | V shape | No advection term | 0.84 | 0.82 | 0.88 |
 
 The values are $`R_{lo}`$: the results of the present version minus 0.02–0.03. They are not derived from theory.
+
+**(4) Flat bed with the matched edge depth (3 runs).** The discharge ratio does not change from the default settings.
+
+```math
+\left|R_{\mathrm{edge}} - R_{\mathrm{def}}\right| \le 0.005
+```
 
 `Run_MPI.sh N` applies the same criteria and also checks that the depth output is byte-identical to the serial result. There is no
 reference.
@@ -130,30 +149,31 @@ reference.
 
 **Figure 2** Discharge ratio. The black line is the Manning formula, and the grey bands are the accepted ranges.
 
-| Section | Direction | Manning discharge | Ratio (default) | Ratio (no advection term) | Extra depth for the same discharge (default) |
-|---|---|---|---|---|---|
-| Flat bed | 0° | 99.4 m³/s | 1.000 | — | 0.00 m (0 %) |
-| Flat bed | 26.6° | 97.8 m³/s | 0.936 | — | +0.07 m (4 %) |
-| Flat bed | 45° | 98.4 m³/s | 1.022 | — | −0.02 m (−1 %) |
-| Trapezoid | 0° | 69.3 m³/s | 0.915 | 0.967 | +0.08 m (5 %) |
-| Trapezoid | 26.6° | 73.1 m³/s | 0.747 | 0.964 | +0.30 m (17 %) |
-| Trapezoid | 45° | 73.2 m³/s | 0.899 | 1.003 | +0.10 m (6 %) |
-| V shape | 0° | 57.7 m³/s | 0.819 | 0.862 | +0.18 m (8 %) |
-| V shape | 26.6° | 54.8 m³/s | 0.672 | 0.845 | +0.37 m (16 %) |
-| V shape | 45° | 55.9 m³/s | 0.807 | 0.909 | +0.19 m (8 %) |
+| Section | Direction | Manning discharge | Ratio: default | Ratio: matched edge depth | Ratio: no advection term | Extra depth for the same discharge: default | Same: matched edge depth |
+|---|---|---|---|---|---|---|---|
+| Flat bed | 0° | 99.4 m³/s | 1.000 | 1.000 | — | 0.00 m (0 %) | 0.00 m (0 %) |
+| Flat bed | 26.6° | 97.8 m³/s | 0.936 | 0.937 | — | +0.07 m (4 %) | +0.07 m (4 %) |
+| Flat bed | 45° | 98.4 m³/s | 1.022 | 1.022 | — | −0.02 m (−1 %) | −0.02 m (−1 %) |
+| Trapezoid | 0° | 69.3 m³/s | 0.915 | 0.985 | 0.967 | +0.08 m (5 %) | +0.01 m (1 %) |
+| Trapezoid | 26.6° | 73.1 m³/s | 0.747 | 0.819 | 0.964 | +0.30 m (17 %) | +0.20 m (11 %) |
+| Trapezoid | 45° | 73.2 m³/s | 0.899 | 0.953 | 1.003 | +0.10 m (6 %) | +0.05 m (3 %) |
+| V shape | 0° | 57.7 m³/s | 0.819 | 0.929 | 0.862 | +0.18 m (8 %) | +0.07 m (3 %) |
+| V shape | 26.6° | 54.8 m³/s | 0.672 | 0.789 | 0.845 | +0.37 m (16 %) | +0.21 m (9 %) |
+| V shape | 45° | 55.9 m³/s | 0.807 | 0.883 | 0.909 | +0.19 m (8 %) | +0.11 m (5 %) |
 
 `Check_rivsect.py` prints `== rivsect (uniform flow in a river with sloping banks, a few cells wide) check: PASS ==`, and the test
 passes.
 
-**Mixing in a real river does not explain the shortfall.** Mixing between the strips takes away 1–3 %, while the computation is short by
-8–33 %.
+**Mixing in a real river does not explain the shortfall.** Mixing between the strips takes away 1–3 %, while the computation with the
+default settings is short by 8–33 %.
 
 **There are two causes.** Both concern the water that moves between the bank and the middle through the diagonal links.
 
 ![Causes: different depths on the way in and out, and momentum lost at the bank](figs/cause.svg)
 
 **Figure 3** Why the discharge is too small. (a), (b) Two neighbouring cells of the V-shaped section. Orange is the thickness of the
-water that flows between them (the edge depth). (c) Plan of the river. The orange arrows are the flow along the diagonal links.
+water that flows between them (the edge depth, with the default settings), and the dashed line is the mean of the two depths. (c) Plan
+of the river. The orange arrows are the flow along the diagonal links.
 
 1. **The thickness of the flowing water differs between the two directions.** Even with a level surface, water going from the bank to the
    middle flows with the depth of the shallow side, and water going from the middle to the bank flows with the harmonic mean of the two
@@ -166,21 +186,32 @@ water that flows between them (the edge depth). (c) Plan of the river. The orang
    the arriving water to the link by which it leaves. The leaving water has to speed up again from a slow state every time, and the whole
    river slows down by that amount. The shortfall of the flat bed at 26.6° is also this effect, at its stepped banks.
 
+**The matched edge depth removes cause 1.** On a deep slope under a nearly level surface, water flows with the mean of the two depths in
+both directions (the dashed line in Figure 3; at most twice the depth of the shallow side). The flowing water becomes thicker, and the
+circulation that does not exist in reality disappears. The formulas are in
+[The cap on the edge depth toward higher ground §4.2](../../../docs/en/users_guide/dry_head_cap.md). The shortfall of 20 % that remains
+at 26.6° is taken to be the part of cause 2 and the part by which the computation evens out the velocity differences between the strips
+when the flow is oblique to the grid (developer.md §221; in Japanese).
+
 ## Limitations
 
 - **In a river 4 to 5 cells wide, the water level comes out too high.** When a river with sloping banks is computed with the defaults,
   use this table as a guide to the error, and adjust the roughness against observed levels or a one-dimensional steady-flow calculation.
   The error depends on the direction of the river, so in a winding river a single roughness cannot match everywhere.
+- **Even with the matched edge depth, a shortfall of 10 to 30 % remains in a river oblique to the grid.** Adjust the roughness after
+  choosing this setting. Oscillations of the water surface take longer to settle
+  ([The cap on the edge depth toward higher ground §4.2](../../../docs/en/users_guide/dry_head_cap.md)).
 - **The shortfall is larger in a river with a gentle slope that is deep for its width.** In a trial with a river 92 m wide, 7 to
-  9 m deep, with a slope of 1.2×10⁻⁴ and a roughness of 0.028 on a 20 m grid (4.6 cells across), the discharge ratio was 0.56 to
-  0.87 for a trapezoid and 0.56 to 0.81 for a V shape. The depth needed to carry the same discharge was 8 to 38 % larger
-  (developer.md §221).
-- **Halving the cell size does not reduce the error much.** With the V-shaped section on a 2.5 m grid (9.2 cells), the discharge ratio is
-  0.88, 0.75 and 0.80 (0°, 26.6° and 45°; 0.82, 0.67 and 0.81 on the 5 m grid; `./Run.sh fine`).
-- **In a river with a given bank crest height, the error can be reduced by leaving out the advection term of the river cells.** This is
+  9 m deep, with a slope of 1.2×10⁻⁴ and a roughness of 0.028 on a 20 m grid (4.6 cells across), the discharge ratio with the
+  default settings was 0.56 to 0.87 for a trapezoid and 0.56 to 0.81 for a V shape. The depth needed to carry the same discharge was 8
+  to 38 % larger. With the matched edge depth the ratio is 0.77 to 0.92 for the V shape and 0.77 to 0.96 for the trapezoid, but for a
+  trapezoid with shallow bank cells that runs along the grid (0°) it stays at 0.77 (developer.md §221).
+- **Halving the cell size does not reduce the error much.** With the V-shaped section on a 2.5 m grid (9.2 cells) and the default
+  settings, the discharge ratio is 0.88, 0.75 and 0.80 (0°, 26.6° and 45°; 0.82, 0.67 and 0.81 on the 5 m grid; `./Run.sh fine`).
+- **In a river with a given bank crest height, leaving out the advection term of the river cells is another way.** This is
   `f_channel_advection = 0` ([River channels](../../../docs/en/users_guide/channel.md#limits-on-coarse-grids); example
-  [ea_2d_benchmark/test7](../../../examples/ea_2d_benchmark/test7/en/README.md#advection-term-in-the-river)). Even then, a shortfall of 9–16 %
-  remains in the V-shaped section.
+  [ea_2d_benchmark/test7](../../../examples/ea_2d_benchmark/test7/en/README.md#advection-term-in-the-river)). It removes the part
+  of cause 2. Even then, a shortfall of 9–16 % remains in the V-shaped section (the part of cause 1).
 - **Do not use depth × velocity to obtain a discharge from the output.** In the V-shaped section, the product of the outputs of depth `H`
   and velocity `u`, `v` is 5–12 % larger than the discharge that actually flows. The velocity output is the mean velocity of the links in
   eight directions, and the different thickness of the water in each link does not enter it. Use the output of the discharge per unit width
@@ -191,7 +222,7 @@ water that flows between them (the edge depth). (c) Plan of the river. The orang
 
 ```
 make
-./Run.sh          # generate the input → 15 runs → Check_rivsect.py (about 3 minutes, serial)
+./Run.sh          # generate the input → 24 runs → Check_rivsect.py (about 5 minutes, serial)
 ./Run.sh fine     # 3 runs of the V-shaped section on a 2.5 m grid (optional, about 30 minutes on one core; prints values only)
 ./Run_MPI.sh 2    # MPI (2 ranks). Applies the criteria and compares the depth output with the serial result
 python3 Fig.py    # draw Figures 1–3 in figs/ (python3 Fig.py en for the English version in en/figs/)
@@ -212,9 +243,10 @@ python3 Fig.py    # draw Figures 1–3 in figs/ (python3 Fig.py en for the Engli
 
 - [Advection term §4.4.5](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules) — limits of the default rules
 - [The ENC grid §3](../../../docs/en/users_guide/encgrid.md) — links in eight directions and the edge depth
-- [The cap on the edge depth toward higher ground §3 and §4](../../../docs/en/users_guide/dry_head_cap.md) — edge depth of a climbing edge, and its limits
+- [The cap on the edge depth toward higher ground §3 and §4](../../../docs/en/users_guide/dry_head_cap.md) — edge depth of a climbing edge, its limits,
+  and the formulas of the matched edge depth
 - [test/uniflow](../../uniflow/en/README.md) (uniform flow in channels with a flat bed), [test/vchannel](../../vchannel/en/README.md) (flow in a steep V-shaped valley)
-- developer.md §221 (separation of the causes, and trials of a correction; in Japanese)
+- developer.md §221 (separation of the causes, and the design of the matched edge depth; in Japanese)
 
 ## References
 

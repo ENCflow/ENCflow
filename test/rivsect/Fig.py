@@ -110,18 +110,21 @@ def setup():
 def cause():
     fig, axes = F.figure(1, 3, width=11.0, height=3.9, gridspec_kw=dict(wspace=0.22))
     hs, hd = 1.3, 2.3                                      # 岸側の浅いセルと、中央の深いセルの水深 (m)
-    he = {0: hs, 1: 2 * hs * hd / (hs + hd)}               # 浅 → 深、深 → 浅 のエッジ水深(調和平均)
+    he = {0: hs, 1: 2 * hs * hd / (hs + hd)}               # 既定の、浅 → 深、深 → 浅(調和平均)のエッジ水深
+    hm = min((hs + hd) / 2, 2 * hs)                        # エッジ水深をそろえる設定(どちらの向きも同じ)
     for k, ax in enumerate(axes[:2]):
         F.section(ax, np.array([0.0, 5.0]), np.array([hd - hs, 0.0]), eta=np.array([hd, hd]), zmin=-0.4)
         F.rect(ax, 1.9, hd - he[k], 1.2, he[k], '#f47230', zorder=6, alpha=0.75)
         x0, x1 = (0.2, 4.8) if k == 0 else (4.8, 0.2)
         F.arrow(ax, (x0, hd - he[k] / 2), (x1, hd - he[k] / 2), color=F.TEXT, lw=1.6)
         F.dim(ax, (3.45, hd - he[k]), (3.45, hd), '%.2f m' % he[k], offset=(0.75, -0.25))
+        ax.plot([1.5, 3.5], [hd - hm, hd - hm], color=F.TEXT, lw=1.4, ls=(0, (4, 2)), zorder=9)
+        F.label(ax, 3.65, hd - hm - 0.04, T('平均 %.2f m' % hm, 'mean %.2f m' % hm), ha='left', va='center', zorder=10)
         ax.set_xlim(-2.5, 7.5)
         ax.set_ylim(-0.4, 3.2)
         ax.set_xticks([])
         F.note(ax, 0, 0.35, T('岸側のセル\n水深 %.1f m' % hs, 'bank side\ndepth %.1f m' % hs), ha='center', va='center', color=F.TEXT, zorder=8)
-        F.note(ax, 5.9, 0.35, T('中央のセル\n水深 %.1f m' % hd, 'middle\ndepth %.1f m' % hd), ha='center', va='center', color=F.TEXT, zorder=8)
+        F.note(ax, 6.0, 0.95, T('中央のセル\n水深 %.1f m' % hd, 'middle\ndepth %.1f m' % hd), ha='center', va='center', color=F.TEXT, zorder=8)
         ax.set_title((T('(a) 岸 → 中央: 浅い側の水深で流す', '(a) Bank to middle: shallower depth') if k == 0 else
                       T('(b) 中央 → 岸: 調和平均の水深で流す', '(b) Middle to bank: harmonic mean')))
     axes[0].set_ylabel(T('高さ (m)', 'height (m)'))
@@ -153,21 +156,23 @@ def cause():
 def result(res):
     fig, axes = F.figure(1, 3, width=11.0, height=4.0, sharey=True, gridspec_kw=dict(wspace=0.08))
     style = {'def': dict(marker='o', color=F.SERIES[0], label=T('既定', 'default')),
+             'edge': dict(marker='D', color=F.SERIES[2], label=T('エッジ水深をそろえる設定', 'matched edge depth')),
              'noadv': dict(marker='s', color=F.SERIES[1], mfc='white', mew=1.5, label=T('移流項なし', 'no advection term'))}
     for ax, sec in zip(axes, M.DEPTH):
-        for m, mode in enumerate(M.MODES):
-            if (sec, 'r0', mode, M.DX) not in res:
-                continue
-            xs = [k + (0.13 if m else -0.13 if sec != 'flat' else 0) for k in range(3)]
+        modes = [m for m in style if (sec, 'r0', m, M.DX) in res]
+        for m, mode in enumerate(modes):
+            xs = [k + (0.28 if len(modes) == 3 else 0.36) * (m - (len(modes) - 1) / 2) for k in range(3)]
             r = [res[(sec, o, mode, M.DX)][0] for o, _ in M.ORIENT]
-            low = C.LOWER[(sec, mode)]
+            low = C.LOWER.get((sec, mode), (None, None, None))
             for k, x in enumerate(xs):
                 lo, hi = (low[k], C.UPPER) if low[k] is not None else (1 - C.TOL_FLAT, 1 + C.TOL_FLAT)
-                F.rect(ax, x - 0.11, lo, 0.22, hi - lo, F.BAND, zorder=0, label=T('判定の幅', 'accepted range') if k == 0 and m == 0 else None)
-            ax.plot(xs, r, ls='none', ms=7, zorder=4, **style[mode])
-            for x, v in zip(xs, r):
-                F.label(ax, x + (0.14 if m or sec == 'flat' else -0.14), v + (0.018 if abs(v - 1) < 0.005 else 0), '%.2f' % v,
-                        ha='left' if m or sec == 'flat' else 'right', va='center')
+                if (sec, mode) == ('flat', 'edge'):         # 判定は、既定との差
+                    lo, hi = (res[(sec, M.ORIENT[k][0], 'def', M.DX)][0] + d for d in (-C.TOL_SAME, C.TOL_SAME))
+                F.rect(ax, x - 0.12, lo, 0.24, hi - lo, F.BAND, zorder=0, label=T('判定の幅', 'accepted range') if k == 0 and m == 0 else None)
+            ax.plot(xs, r, ls='none', ms=6.5, zorder=4, **style[mode])
+            for x, v in zip(xs, r):                         # 値は点の下(マニングの式の線に掛かるときは上)
+                up = v > 0.99
+                F.label(ax, x, v + (0.016 if up else -0.016), '%.2f' % v, ha='center', va='bottom' if up else 'top')
         ax.axhline(1.0, color=F.THEORY, lw=1.3, zorder=2, label=T('マニングの式', 'Manning'))
         ax.set_xticks(range(3))
         ax.set_xticklabels(['%.4g°' % round(C.ANGLE[o], 1) for o, _ in M.ORIENT])
@@ -178,7 +183,7 @@ def result(res):
         F.grid(ax, axis='y')
     axes[0].set_ylabel(T('流量 ÷ 列ごとのマニングの式', 'discharge / column-by-column Manning'))
     h, lab = axes[2].get_legend_handles_labels()
-    fig.legend(h, lab, loc='lower center', ncol=4, bbox_to_anchor=(0.5, -0.07))
+    fig.legend(h, lab, loc='lower center', ncol=5, bbox_to_anchor=(0.5, -0.07))
     F.save(fig, 'rivsect.svg')
 
 
