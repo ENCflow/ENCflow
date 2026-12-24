@@ -311,18 +311,18 @@
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "852dfcd3edf5b898faedb1104707ad97d3c71a05468ca086402dd28ed4193e0c",
-      "target_sha256": "f0f0dfd314273a750012c5c3935936f4a165f36d9125ce68c34c07b6efa05124",
-      "reviewer": "Claude (Claude Code session; one line in the example list added in both files; compared the text and the numbers; no other text changed)",
+      "source_sha256": "f2c891e8aedbcfb033f987602c9f4599774c3de3fe9946e70abd022ba6f7a937",
+      "target_sha256": "2cc56eb361ade3bda6bb894daf0c8816dbc97e494c80c4bbd1d4496defec07be",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example snowpack_snotel line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "934171d6d0dae027911acb0d2d3a20db9c4f9d5248e62621155aef48d52104a8",
-      "target_sha256": "555689ebaba2ecce07718d076f59a9b7ab5e9616ac461a3fd2d529e825b3027e",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line; then only the section number of the development record changed from 217 to 218 in both files)",
+      "source_sha256": "f5075ea484abaece85609e997d5fde68e2a05d1adf14e4f911e20b59912e18d3",
+      "target_sha256": "b087c269a273dfde808266421899a257bc81cd5874095aaa415d7699f588fcec",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example snowpack_snotel line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "78fa4f1f90faba679b31b9e3194f88daa1d76655286ef70a1b1898ba6f60df76",
-      "target_sha256": "c58069aa4dbb772963e8a61c0feab37af8ff9b5470e56b392f8e24e063db9e3f",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example lava_lab line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
+      "source_sha256": "bdf9c03985cca96654c42a45fd2d6a80c5bed3566aaa4728d331f845ac2cc7f0",
+      "target_sha256": "e793caaedac3450deaa10e20dd476cffba6b637b39dc09761fdec7aa400bf2c1",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example snowpack_snotel line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -725,8 +725,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "74dea51e8aa3bfe8ed94eb32856db0f4ee3461b6b4e079194069d89ed5219455",
-      "target_sha256": "1a7552d0b4146c9a81458f846621c126c917c10ee188f948a023438c03e82937",
+      "source_sha256": "1b286e3c4ad3819487e534bd079297f173a48055e49c985abda66d4e62f3cde7",
+      "target_sha256": "527ada49e4548fd7f933f78e981b7f43a2e5f3e6eb3d32c17026ea5b9d7cf261",
       "reviewer": "Claude (Claude Code session; merge of main: confirmed that both pages are the sum of the pairs reviewed on each side)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -932,11 +932,11 @@
     {
       "source": "examples/List_samples/list_snow.txt",
       "target": "examples/List_samples/en/list_snow.txt",
-      "source_sha256": "7651c7801f9082bf6beab84d49d4a649e5e241d7db80e24d2fb8c0908ebc87dc",
-      "target_sha256": "b3d243034f91c009a73e5afe4099084a68b68a23152bb5e1b932202015375ce9",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "aa653583a9fba2254b85f1843d5eb04a63acd01c13c9d94c765b1249e07d3ac4",
+      "target_sha256": "5c0749f8d50af718ecdafa539ec4fac2f4618651f8b53a173461f786d8684836",
+      "reviewer": "Claude (AI assistant); compared the changed comment of snow_t_melt in both languages: same meaning and the same example named; the values and the rest of both files are unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-10-24"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/List_samples/list_structure.txt",
@@ -1022,9 +1022,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "9c9e5c39bbe1130b3b65678623c511ca513dcc94799a6e597b7801335eb62968",
-      "target_sha256": "24081b3509afcd69cb10e91d8bad1a5ee396e4c6b1aa2b792484cca6f1be2bda",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example lava_lab line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
+      "source_sha256": "68dd6dedbfd56864d82048a3e947e88bc814ac5f522f6dbcca1850f301d636ca",
+      "target_sha256": "7886917be8e545e976c92dee1e8d4081c15380574f9772ea0db6e67456c22654",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example snowpack_snotel line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -5095,6 +5095,15 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same inputs/results and compared visually)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/snowpack_snotel/README.md",
+      "target": "examples/snowpack_snotel/en/README.md",
+      "source_sha256": "3e32d2efd2bcd57778a9b90cba132ccf18721156c8096a4fdd6fa121be37d102",
+      "target_sha256": "a03c80f00e27d920e6c09316c2700fa9e199b1dbbd6191d21e96809c5b964a5b",
+      "reviewer": "Claude (AI assistant); wrote the English README from the Japanese one for the new example snowpack_snotel and compared them section by section: same headings, bullets and table rows, every table value checked by script against the computed results in both languages, same equation, settings, links and sources",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/source_area/README.md",

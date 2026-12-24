@@ -21,7 +21,8 @@ of the verification is in developer.md §65, §66 and §200 (in Japanese).
 - Temperature and snow: the lapse rate of the International Standard Atmosphere is 6.5 °C/km. The near-surface air
   temperature at which rain and snow are equally likely averages 1.0 °C in Northern Hemisphere observations and is
   higher where the air is drier. The degree-day method takes the melt as proportional to the excess of air temperature
-  over a threshold.
+  over a threshold. The factor of proportionality (the degree-day factor) is small in winter and grows from spring to
+  early summer.
 - The ENCflow implementation: interception has three forms — a fixed ratio, an initial loss and two ratios — and the
   canopy storage decreases only by evapotranspiration. A uniform temperature gets a constant lapse rate, and
   precipitation a factor linear in elevation. Potential evapotranspiration has two temperature methods and three ways
@@ -29,9 +30,10 @@ of the verification is in developer.md §65, §66 and §200 (in Japanese).
   Rain and snow are split linearly between 0 and 2 °C, and snow melts with a constant degree-day factor.
 - Guides for use: calibrate the potential evapotranspiration of the temperature methods with `evap_kc`, and the
   degree-day factor against snow observations (in a trial calculation, changing the degree-day factor over
-  3–5 mm/°C/day moves the melt-out by 12 days). For runs through the seasons give a daily-mean temperature series, and
-  as the reference elevations of the elevation corrections give the elevation of the site where the temperature and
-  the precipitation were measured.
+  3–5 mm/°C/day moves the melt-out by 12 days). Compared with observations in the mountains of the western US, the
+  defaults melt too much snow in winter and the snowpack comes out too small; raise the melt threshold `snow_t_melt` in
+  that case. For runs through the seasons give a daily-mean temperature series, and as the reference elevations of the
+  elevation corrections give the elevation of the site where the temperature and the precipitation were measured.
 - Limits: radiation, wind and humidity are not used, and rain and snow are split by air temperature alone.
   Evapotranspiration is drawn from the soil and groundwater under snow too, and evaporation from the wet canopy is not
   given a rate separate from the potential evapotranspiration. The degree-day factor does not change with the season,
@@ -433,6 +435,15 @@ often better. The degree-day factor varies with place and season; for snow it is
 the open[^hock03]. In a Japanese example, a study on predicting snowmelt runoff from precipitation and air temperature
 alone took 0.18 mm/°C/h, counted with hourly temperatures, as the melt factor of a whole basin[^sakai93].
 
+Degree-day factors derived from a US network that weighs the snow every day grow as the melt season advances. The mean of
+87 stations in the southern Rocky Mountains rises from 0.5 mm/°C/day in early March to 2.8 mm/°C/day in late June; the
+reasons given are more solar radiation and more radiation from the atmosphere, a lower reflectivity of the snow surface,
+and a snowpack that comes closer to 0 °C throughout[^fassnacht17]. The mean of 7 stations in the upper Rio Grande is
+4.3 mm/°C/day (2.9–5.9 depending on the station), and at the 4 stations with the densest forest the factor grew from day
+to day[^dewalle02]. The handbook of the US Department of Agriculture gives 1.6–6.0 mm/°C/day as typical values and
+2.74 mm/°C/day as the value often used when there is no other information, with 0 °C as the usual temperature at which
+melt starts[^nrcs04].
+
 ### ENCflow equations: rain–snow split and melt
 
 Post-interception precipitation is partitioned into rain and snow and the
@@ -470,9 +481,24 @@ represented.
 - Calibrate the degree-day factor against snow-depth gauges or the waxing and waning of the satellite-derived
   snow-covered area. In the trial calculation (Figure 4), a difference of 3–5 mm/°C/day changes the melt-out by
   12 days and the maximum snow water equivalent by 56 mm.
+- With the defaults, too much snow can melt in winter and the snowpack come out too small. Compared with ten years of
+  observations at 33 stations in the mountains of the western US, the annual maximum of the snow water equivalent is 0.69
+  times the observed one (median) and the snow is gone 16 days too early (example
+  [snowpack_snotel](../../../examples/snowpack_snotel/en/README.md)). The degree-day factor derived from the observed loss
+  of snow grows from 0.05 in December to 4.0 mm/°C/day in July, so the constant 4 mm/°C/day is the value at the end of the
+  melt season.
+- Set the degree-day factor by the speed of melting in spring, and reduce excess melt in winter by raising the melt
+  threshold `snow_t_melt`: a higher threshold reduces the melt by a larger share on cooler days. In the same comparison a
+  threshold of 2 °C gives an annual maximum of 0.87 times the observed one, a difference of 1 day in the day the snow is
+  gone, and 0.97 times the observed largest 7-day melt of the year. Lowering the degree-day factor to 2 mm/°C/day brings
+  the 7-day melt down to 0.71 times the observed one, which underestimates snowmelt floods.
+- No single set of coefficients fits everywhere. With the threshold of 2 °C, 7 of the 33 stations become worse than with
+  the defaults. Check the coefficients with snow observations nearby.
 - The default rain/snow thresholds of 0 and 2 °C bracket the Northern Hemisphere mean of 1.0 °C above. In dry regions
   the temperature at which rain and snow are equally likely is higher (4.5 °C at 40–50 % relative humidity), so
-  consider raising the thresholds.
+  consider raising the thresholds. In the comparison above, half of the precipitation stays as snow at 1.0 °C at 31
+  stations, and at 0.0 °C at the 2 stations with winter temperatures around 0 °C and much precipitation. These 2 agree
+  much better when the thresholds are lowered to −1 and 1 °C.
 
 ## 5. Parameters and the basis of their defaults
 
@@ -494,8 +520,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | evap_kc | 1 | PET conversion coefficient | **calibration** plays the role of a pan or crop coefficient |
 | evap_hglim | none (no reduction when unspecified) | subsurface storage $`h_{lim}`$ below which the dryness of the soil reduces evapotranspiration | **given and calibration** start from $`(1-p)\,TAW`$[^allen98] and calibrate against observed dry-season discharges |
 | snow_t_snow / snow_t_rain | 0 / 2 °C | rain/snow thresholds | **customary value** a range bracketing the Northern Hemisphere mean of 1.0 °C of the temperature at which rain and snow are equally likely[^jennings18] |
-| snow_t_melt | 0 °C | melt threshold | **customary value** standard of the degree-day method |
-| snow_ddf | 4 mm/°C/day | degree-day factor | **literature value** middle of 2.5–6 for snow[^hock03]; close to a Japanese basin example (0.18 mm/°C/h)[^sakai93] |
+| snow_t_melt | 0 °C | melt threshold | **customary value** standard of the degree-day method[^nrcs04]; 2 °C agrees better with observations in the mountains of the western US (§4) |
+| snow_ddf | 4 mm/°C/day | degree-day factor | **literature value** middle of 2.5–6 for snow[^hock03]; close to a Japanese basin example (0.18 mm/°C/h)[^sakai93]; large for winter (§4) |
 
 **Where to look when revising the defaults**
 
@@ -509,7 +535,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   close the water balance (annual runoff).
 - The degree-day factor is usually calibrated against snow-depth gauges or
   the satellite-derived snow-covered area; Hock's review[^hock03] compiles
-  values by region.
+  values by region. When too much snow melts in winter, raise the melt threshold `snow_t_melt` (§4).
 - Raise the rain/snow thresholds in regions with low humidity (§4).
 
 ## 6. Accuracy and limits
@@ -558,7 +584,9 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - Rain and snow are split by air temperature alone, without humidity (as the general part of §4 shows, humidity moves
   the transition temperature by several °C).
 - The degree-day factor is constant over the whole domain and period (the difference between forest and open land and
-  the increase late in the melt season are given as averages over the period and the area).
+  the increase late in the melt season are given as averages over the period and the area). With a value that fits the
+  speed of melting in spring, too much snow tends to melt in winter and the snowpack to come out too small (the comparison
+  with observations in §4).
 - Melt by the heat of rain, retention and refreezing of water in the snowpack, sublimation and redistribution of snow
   by wind (drifts) are not represented. Meltwater is added to the surface water without the delay of passing through the
   snowpack.
@@ -566,9 +594,10 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 **What is verified**: test/meteo and test/petmelt (§7) check the transcription of the equations (coefficients, units,
 calendar, evaluation times). The periods in which the Hamon and Thornthwaite formulas are checked are March at 35° N in
 test/petmelt (for Thornthwaite also the heat of July), and in test/meteo a year at 36° N (Hamon), a year at 43° N
-(Thornthwaite) and 4 days of January at 43° N (Hamon). How well the equations fit actual evapotranspiration and
-snowmelt (comparison with observations) is not checked, and the examples that use snow and evapotranspiration are
-idealized settings.
+(Thornthwaite) and 4 days of January at 43° N (Hamon). How well the equations fit reality has been compared only for the
+snow water equivalent at 33 stations in the mountains of the western US (daily values of ten years; example
+[snowpack_snotel](../../../examples/snowpack_snotel/en/README.md), §4). Snow in Japan, snowmelt runoff and
+evapotranspiration have not been compared with observations, and the examples that use them are idealized settings.
 
 ## 7. Verification cases
 
@@ -626,6 +655,9 @@ The § numbers of the development record are sections of docs/developer.md.
 [^jennings18]: Jennings, K. S., Winchell, T. S., Livneh, B. and Molotch, N. P. (2018): Spatial variation of the rain–snow temperature threshold across the Northern Hemisphere. *Nat. Commun.*, 9, 1148. (The values were checked against the abstract and the results section.)
 [^hock03]: Hock, R. (2003): Temperature index melt modelling in mountain areas. *J. Hydrol.*, 282, 104–115. (The abstract is from web search results; the values of the compilation of degree-day factors have not been checked against the text.)
 [^sakai93]: Sakai, S. (principal investigator, Iwate University) (FY1992–1993): Improving the accuracy and the practical use of a snowmelt runoff prediction model using only precipitation and air temperature (in Japanese: 降水量と気温のみを用いた融雪流出予測モデルの精度向上と実用化に関する研究). Summary of research results of a Grant-in-Aid for Scientific Research (project number 04650449). https://kaken.nii.ac.jp/grant/KAKENHI-PROJECT-04650449/ (Checked against the summary of research results, which does not name the basin.)
+[^fassnacht17]: Fassnacht, S. R., López-Moreno, J. I., Ma, C., Weber, A. N., Pfohl, A. K. D., Kampf, S. K. and Kappas, M. (2017): Spatio-temporal snowmelt variability across the headwaters of the Southern Rocky Mountains. *Frontiers of Earth Science*, 11(3), 505–514. (The values and the reasons were checked against the text. They are slopes of half-monthly regressions of the daily loss on the daily mean temperature and include days below 0 °C.)
+[^dewalle02]: DeWalle, D. R., Henderson, Z. and Rango, A. (2002): Spatial and temporal variations in snowmelt degree-day factors computed from SNOTEL data in the Upper Rio Grande Basin. *Western Snow Conference 2002*, 73–80. (The values were checked against the text.)
+[^nrcs04]: NRCS (2004): *National Engineering Handbook*, Part 630 Hydrology, Chapter 11 Snowmelt. U.S. Department of Agriculture. (The values were checked against the text.)
 [^bergstrom95]: Bergström, S. (1995): The HBV model. In: Singh, V. P. (ed.), *Computer Models of Watershed Hydrology*, Water Resources Publications, 443–476.
 [^kimura1961]: Kimura, T. (1961): Flood runoff routing by the storage function method (in Japanese: 貯留関数法による洪水流出追跡法). Public Works Research Institute, Ministry of Construction. (Separation of effective rainfall by the primary runoff ratio and the saturation rainfall. The bibliography is from web search results; the text has not been checked.)
 [^harbaugh05]: Harbaugh, A. W. (2005): MODFLOW-2005, the U.S. Geological Survey modular ground-water model — the Ground-Water Flow Process. *U.S. Geological Survey Techniques and Methods*, 6-A16.

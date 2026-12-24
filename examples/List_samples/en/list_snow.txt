@@ -25,7 +25,9 @@
                             !   if equal, a single threshold)
 
   ! ---- Degree-day snowmelt ----
-  snow_t_melt = 0.0         ! snowmelt threshold (degC)
+  snow_t_melt = 0.0         ! snowmelt threshold (degC; raise it when too much
+                            !   snow melts in winter and too little is left;
+                            !   example snowpack_snotel)
   snow_ddf = 4.0            ! degree-day factor (mm/degC/day; default 4 = open
                             !   land. Literature values about 3-5. Smaller in
                             !   forests, larger in open land and in the late
