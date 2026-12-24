@@ -536,7 +536,7 @@ Hamon・Thornthwaite の式を確かめた期間は、test/petmelt が北緯 35�
 [^allen98]: Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998): Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements. *FAO Irrigation and Drainage Paper*, 56.($`ET_0`$ の地域別の範囲は第 1 章の表 2 を FAO のウェブ版で照合)
 [^jennings18]: Jennings, K. S., Winchell, T. S., Livneh, B. and Molotch, N. P. (2018): Spatial variation of the rain–snow temperature threshold across the Northern Hemisphere. *Nat. Commun.*, 9, 1148.(値は要旨と結果の節で照合)
 [^hock03]: Hock, R. (2003): Temperature index melt modelling in mountain areas. *J. Hydrol.*, 282, 104–115.(要旨はウェブ検索の結果による。度日係数の集計の値は本文と未照合)
-[^sakai93]: 堺茂樹(研究代表者、岩手大学)(1992〜1993 年度): 降水量と気温のみを用いた融雪流出予測モデルの精度向上と実用化に関する研究. 科学研究費補助金(課題番号 04650449)の研究成果の概要. https://kaken.nii.ac.jp/grant/KAKENHI-PROJECT-04650449/(研究成果の概要で照合。流域の名は書かれていない)
+[^sakai93]: 堺茂樹(研究代表者、岩手大学)(1992〜1993 年度): 降水量と気温のみを用いた融雪流出予測モデルの精度向上と実用化に関する研究. 科学研究費補助金(課題番号 04650449)の研究成果の概要. <https://kaken.nii.ac.jp/grant/KAKENHI-PROJECT-04650449/>(研究成果の概要で照合。流域の名は書かれていない)
 [^fassnacht17]: Fassnacht, S. R., López-Moreno, J. I., Ma, C., Weber, A. N., Pfohl, A. K. D., Kampf, S. K. and Kappas, M. (2017): Spatio-temporal snowmelt variability across the headwaters of the Southern Rocky Mountains. *Frontiers of Earth Science*, 11(3), 505–514.(値と理由は本文で照合。半月ごとの、日の減りと日平均気温の回帰の傾きで、0 ℃ 未満の日も含む)
 [^dewalle02]: DeWalle, D. R., Henderson, Z. and Rango, A. (2002): Spatial and temporal variations in snowmelt degree-day factors computed from SNOTEL data in the Upper Rio Grande Basin. *Western Snow Conference 2002*, 73–80.(値は本文で照合)
 [^nrcs04]: NRCS (2004): *National Engineering Handbook*, Part 630 Hydrology, Chapter 11 Snowmelt. U.S. Department of Agriculture.(値は本文で照合)

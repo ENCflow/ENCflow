@@ -570,7 +570,7 @@ catch_sp・catch_sp_tw は湛水深と `wq.csv` も)、水質(wq_a・wq_tw・wq_
 
 ## 参考文献
 
-[^maff2026]: 農林水産省 農村振興局 (2026):「田んぼダム」の手引き(改訂版)と参考資料(水田流出簡易計算プログラムの説明)。https://www.maff.go.jp/j/nousin/mizu/kurasi_agwater/attach/pdf/ryuuiki_tisui-207.pdf(初版は 2022 年 4 月)
+[^maff2026]: 農林水産省 農村振興局 (2026):「田んぼダム」の手引き(改訂版)と参考資料(水田流出簡易計算プログラムの説明)。<https://www.maff.go.jp/j/nousin/mizu/kurasi_agwater/attach/pdf/ryuuiki_tisui-207.pdf>(初版は 2022 年 4 月)
 [^yoshikawa2010]: 吉川・小出・三沢 (2010): 農業農村工学会論文集, 78(4), 273–279. doi:10.11408/jsidre.78.273
 [^miyazu2012]: 宮津ほか (2012): 農業農村工学会論文集, 80(6), 479–488. doi:10.11408/jsidre.80.479
 [^nihei2024]: Nihei et al. (2024): *Water*, 16(2), 255. doi:10.3390/w16020255

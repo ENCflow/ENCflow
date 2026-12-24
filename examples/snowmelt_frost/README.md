@@ -248,17 +248,17 @@ python3 plot_results.py   # 結果の図と数表
 ## 参考文献
 
 - Granger, R. J., Gray, D. M., Dyck, G. E. (1984): Snowmelt infiltration to frozen Prairie soils. *Canadian Journal of
-  Earth Sciences*, 21(6), 669–677. https://doi.org/10.1139/e84-073(索引の要旨のみ確認)
+  Earth Sciences*, 21(6), 669–677. <https://doi.org/10.1139/e84-073>(索引の要旨のみ確認)
 - Zhao, L., Gray, D. M. (1999): Estimating snowmelt infiltration into frozen soils. *Hydrological Processes*, 13,
   1827–1842.(書誌と、二次資料による内容の紹介のみ確認)
 - Hirota, T., Iwata, Y., Hayashi, M., Suzuki, S., Hamasaki, T., Sameshima, R., Takayabu, I. (2006): Decreasing soil-frost
   depth and its relation to climate change in Tokachi, Hokkaido, Japan. *Journal of the Meteorological Society of Japan*,
-  84(4), 821–833. https://doi.org/10.2151/jmsj.84.821(要旨のみ確認)
+  84(4), 821–833. <https://doi.org/10.2151/jmsj.84.821>(要旨のみ確認)
 - Iwata, Y., Hayashi, M., Suzuki, S., Hirota, T., Hasegawa, S. (2010): Effects of snow cover on soil freezing, water
   movement, and snowmelt infiltration: A paired plot experiment. *Water Resources Research*, 46, W09504.
-  https://doi.org/10.1029/2009WR008070(要旨のみ確認)
+  <https://doi.org/10.1029/2009WR008070>(要旨のみ確認)
 - Shanley, J. B., Chalmers, A. (1999): The effect of frozen soil on snowmelt runoff at Sleepers River, Vermont.
-  *Hydrological Processes*, 13(12–13), 1843–1857. https://doi.org/10.1002/(SICI)1099-1085(199909)13:12/13<1843::AID-HYP879>3.0.CO;2-G
+  *Hydrological Processes*, 13(12–13), 1843–1857. https://doi.org/10.1002/(SICI)1099-1085(199909)13:12/13%3C1843::AID-HYP879%3E3.0.CO;2-G
   (要旨のみ確認)
 - Hock, R. (2003): Temperature index melt modelling in mountain areas. *Journal of Hydrology*, 282, 104–115.(書誌のみ確認。
   ユーザーガイドの解説で引用)

@@ -220,4 +220,4 @@ reference は持たず、合否は `Check_gwmound.py` の検定で決まりま�
 ## 参考文献
 
 [^hantush67]: Hantush, M. S. (1967): Growth and decay of groundwater-mounds in response to uniform percolation. *Water Resources Research*, 3(1), 227–234. doi:10.1029/WR003i001p00227(書誌と、二次資料の式の紹介を確認。本文は未確認。式は、H = h² の線形化した拡散方程式の、長方形の一様な湧き出しの解を自分で導いて確かめた)
-[^carleton10]: Carleton, G. B. (2010): Simulation of groundwater mounding beneath hypothetical stormwater infiltration basins. U.S. Geological Survey Scientific Investigations Report 2010–5102. https://pubs.usgs.gov/sir/2010/5102(書誌のみ確認。雨水浸透池の下の盛り上がりに Hantush の解を使う例)
+[^carleton10]: Carleton, G. B. (2010): Simulation of groundwater mounding beneath hypothetical stormwater infiltration basins. U.S. Geological Survey Scientific Investigations Report 2010–5102. <https://pubs.usgs.gov/sir/2010/5102>(書誌のみ確認。雨水浸透池の下の盛り上がりに Hantush の解を使う例)

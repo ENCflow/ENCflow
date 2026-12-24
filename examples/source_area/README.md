@@ -1458,11 +1458,11 @@ DOI と検索で確かめた 124982 としました)。
   分布型モデルでの流域地質分布の考慮. 第 65 回(2021 年度)北海道開発技術研究発表会論文.
 - wflow_sbm の水平方向の透水係数の比についての、EGU General Assembly 2024 の発表要旨
   (EGU24-8347、EGU24-11384。既定の値と、試した範囲)。
-- tRIBS のモデルの文書(Model Parameters and Forcings。土壌パラメータの飽和の異方性比):
-  https://tribshms.readthedocs.io/en/latest/man/Model_Parameters_Forcings.html
+- tRIBS のモデルの文書(Model Parameters。土壌パラメータの飽和の異方性比):
+  https://tribshms.readthedocs.io/en/latest/man/Model_Parameters.html
 - 国土交通省近畿地方整備局 和歌山河川国道事務所の流域委員会の資料(等価粗度の表を河川砂防技術
   基準(案)から引き、現況の山地に N = 0.6 を使う):
-  https://www-2.kkr.mlit.go.jp/wakayama/ryuiki_iinkai/ryuiki/comm08/pdf/data1/refe-data1_2.pdf
+  https://www.kkr.mlit.go.jp/wakayama/pdf/ryuiki/8th/data1_07.pdf
 - 国土交通省北海道開発局の資料(河川砂防技術基準 調査編(平成 24 年 6 月版)の等価粗度の標準値の
   表を引く。林相のよい山地流域で 0.4〜0.8):
   https://www.hkd.mlit.go.jp/ky/kn/kawa_kei/splaat0000017ws4-att/splaat0000017wum.pdf
