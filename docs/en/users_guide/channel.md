@@ -399,12 +399,16 @@ inside channel cells (mean of oblique rivers; section 7 of coarse_channel).
   corrected by step 4, but no correction has been found for reaches near 45°.
 - **Oblique rivers 1–1.5 cells wide keep an error of about 10 %**: the conveyance depends on the shape of the band of
   cells (its waists). Where the stage must be accurate, refine the grid or check against observed stages.
-- **A river whose depth changes across the flow, represented by a few cells, has too high a stage**: the advection term
-  adds resistance ([Advection schemes](advection.md#445-limits-of-the-default-rules) §4.4.5). In a trial with a river 92
-  m wide and about 9 m deep on a 20 m grid (a constant 200 m³/s and 600 m³/s), the stage was 0.6–1.3 m higher than a
-  one-dimensional backwater computation (the span includes the way in which that computation obtains the conveyance). In
-  runs that give a bank crest (fn_bank), f_channel_advection = 0 reduces it (to 0.1–0.35 m at 200 m³/s in the same
-  trial; [Test 7](../../../examples/ea_2d_benchmark/test7/en/README.md#advection-term-in-the-river) of the example
+- **A river whose depth changes across the flow, represented by a few cells, has too high a stage**: the computation of
+  the water that moves between the bank and the middle adds resistance
+  ([Advection schemes](advection.md#445-limits-of-the-default-rules) §4.4.5). For uniform flow in a straight river 4 to 5
+  cells wide, the depth is 5–17 % larger with a trapezoid of 1:2 banks and 8–16 % larger with a V shape
+  ([test/rivsect](../../../test/rivsect/en/README.md)), and more in a river with a gentle slope that is deep for its width.
+  In a trial with a river 92 m wide and about 9 m deep on a 20 m grid (a constant 200 m³/s and 600 m³/s), the stage was
+  0.6–1.3 m higher than a one-dimensional backwater computation (the span includes the way in which that computation obtains
+  the conveyance). In runs that give a bank crest (fn_bank),
+  f_channel_advection = 0 reduces it (to 0.1–0.35 m at 200 m³/s in the same trial;
+  [Test 7](../../../examples/ea_2d_benchmark/test7/en/README.md#advection-term-in-the-river) of the example
   ea_2d_benchmark). It also removes the slope of the water surface across a bend and the losses at confluences and
   sudden expansions.
 - **Averaging the bed of a river over coarse cells raises the stage at low discharges**: the deep part becomes shallower
