@@ -81,7 +81,7 @@ are added)
 | Type | Edges | Inflow | Outflow | Guides / notes |
 |---|---|---|---|---|
 | Catchment rainfall runoff | 0 (default) | rainfall | stage_eta = -999 at the outlet cell (complete drain) | Edge boundaries do not act on catchment terrain surrounded by nodata (Figure 2) |
-| River flood inundation | 0 (the downstream edge may be 1) | segment inflow Q(t), inflow_dist=2 | prescribed level (time series) or free outflow at the downstream end | Specific discharge guide: annual maximum 1-5, design flood 5-20 m³/s/km² (catchments of 10-100 km²) |
+| River flood inundation | 0 (the downstream edge may be 1) | segment inflow Q(t), inflow_dist=2 | prescribed level (time series) or free outflow at the downstream end; for a rating curve, `div_rule` of a [diversion](structure.md#diversions-list_struct_diversion) | Specific discharge guide: annual maximum 1-5, design flood 5-20 m³/s/km² (catchments of 10-100 km²) |
 | Tsunami | 2 (long-wave radiation) on the seaward edges | a hump of water placed offshore (initial level, fn_hinit), or a long wave of constant height made by a raised reference level `bc_eta_w` ([edge boundaries](#edge-boundaries-list_bound_edge)) | 2 | Inland edges 0 or 1. If prescribed water level cells give the waveform, they also reflect the wave that returns from the coast ([limits](#what-it-cannot-do-and-the-limits-of-accuracy)) |
 | Storm surge | - | the sea is fn_tide ([tide](tide.md)) | same | Edge boundaries do not act on sea-mask cells (nothing happens even when a sea cell touches the grid frame; the sea level is forced by the tide) |
 | Pluvial (urban) flooding | 0 | rainfall | drainage pumps ([structures](structure.md)); sewers via the [conduit layer](gwflow.md) | Omitting the outlet drains out of the domain |

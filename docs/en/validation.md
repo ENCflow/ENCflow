@@ -70,10 +70,10 @@ An overview of what has been compared.
 
 | Field | Analytical solutions and theory | Experiments and field observations |
 |---|---|---|
-| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, confluences, flow with drag | Dam break in a bent channel, models of a city and of a levee breach, a forest on a floodplain |
+| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city and of a levee breach, a forest on a floodplain |
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments |
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, tidal response, freshwater lenses, exchange of salt water | Tank experiment of a freshwater lens, observed salt–fresh interface of an island |
-| [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits | None yet |
+| [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | None yet |
 | [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour and through a forest, a dune eroded by a tsunami in a large flume |
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiment of rip currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
@@ -98,9 +98,11 @@ disaster is not known. For practical use, compare the results with records of th
 
 Depths and velocities of uniform and gradually varied flow agree with theory to about 1 %. The systematic differences are the front
 advancing onto a dry bed (it lags), the discharge over steps higher than a cell width (throttled too much with the default settings), the
-discharge of narrow V-shaped valleys (somewhat small) and the loss at confluences (too small). Compared with experiments, most depths agree
-to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests, and the speed at which the flood of a levee
-breach spreads.
+discharge of narrow V-shaped valleys (somewhat small), the loss at confluences (too small), the discharge through gates and openings where
+the flow contracts abruptly (about 10 % too large) and the level of rivers only a few cells wide (too high). In the benchmark of the UK
+Environment Agency, most flood levels lie within the range of the results of other models that solve the same equations. Compared with
+experiments, most depths agree to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests, and the speed
+at which the flood of a levee breach spreads.
 
 ### Compared with analytical solutions and theory
 
@@ -123,12 +125,16 @@ breach spreads.
 | Levels of the depression filling in the pre-processing | Independent computation (the same levels by another method) | Difference 0 | [test/filldep](../../test/filldep/en/README.md) |
 | Uniform flow with the drag of vegetation or buildings, and backwater of a forest belt | Balance of forces with the drag, 1-D gradually varied flow equation | Depth and velocity of uniform flow within 1e-4. Height of the backwater within 0.4 % | [test/vegdrag](../../test/vegdrag/en/README.md)<br>[test/bldgdrag](../../test/bldgdrag/en/README.md) |
 | Conveyance of channels made from occupancy fractions on a coarse grid | Manning's uniform flow, independent computation (fine grid) | Discharge 0.90–1.03 times for rivers oblique to the grid (1.6–3 cells wide). 0.40–1.03 times when the channel is chosen by 50 % occupancy | [coarse_channel](../../examples/coarse_channel/en/README.md) |
+| The ten tests of a flood benchmark (UK Environment Agency) | Independent computations (range of the 6–13 participating shallow water models, Néelz and Pender 2013) | Time of the levels inside the range: 99–100 % (sill, plain, valley, town in a cloudburst), at least 81 % (hollows), 0–100 % (hump, gate, river, sewer). Speeds 25–100 % | [ea_2d_benchmark](../../examples/ea_2d_benchmark/en/README.md) |
+| Water passing a sill or a hump, and spreading over a plain | Independent computation (1-D shallow water equations on a fine grid) | Level behind the sill 1 mm off, front on the plain within 1 m (at 390 m). Volume passing the hump +4 %, and +14 % on a finer grid | [ea_2d_benchmark](../../examples/ea_2d_benchmark/en/README.md) |
+| Level of a river 92 m wide on a 20 m grid | Independent computation (1-D gradually varied flow) | 0.6–1.3 m high with the default. With `f_channel_advection = 0`, 0.1–0.35 m high at 200 m³/s, and within the spread of the 1-D computations at 600 m³/s | [ea_2d_benchmark](../../examples/ea_2d_benchmark/en/README.md) |
 
 ### Compared with experiments and field observations
 
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Dam-break flow in a channel with a 90° bend | Laboratory experiment (Soares Frazão and Zech 2002) | Arrival of the front within 0.11 s at all 7 points. Level at the outer wall 12 mm off on average (mean level 120 mm) | The bore travelling back lags by about 0.3 m, the level at the outer wall after the bend is 16–30 mm low, and the slow flow at the inner wall is half as wide. With the default `f_overfall = 0` the front arrives at 2.2–2.7 times the measured time | [dambreak_bend](../../examples/dambreak_bend/en/README.md) |
+| Dam-break flow from a gate hitting a building | Laboratory experiment (Soares-Frazão and Zech 2002, read from the figures of the benchmark report) | Depths around the building 14–18 mm off (rms; mean depths 63–86 mm), velocities 0.12–0.22 m/s off (means 1.1–1.3 m/s) | The hydraulic jump passes the points a few seconds early or late. The discharge through the narrow gate is 1.15 times the measured one, so the reservoir empties too early (a finer grid does not cure it) | [ea_2d_benchmark](../../examples/ea_2d_benchmark/en/README.md) |
 | Flood between the buildings of a city | 12 runs of a 1/100 scale model (Testa et al. 2007) | RMSE of the depth at 8 points in the city 0.74–1.32 cm on average (about 20 % of the depth, like the shallow water computations in the literature) | Just below the inlet the depth is 1.2–1.8 times too large. The front is 0.2–1.1 s early. On coarse grids with buildings as porosity, the default drag gives maximum depths 16–30 % low | [toce_urban](../../examples/toce_urban/en/README.md) |
 | Compound channel with a forest of cylinders on the floodplain | Field-scale flume experiment (Ji et al. 2026) | Water level within 3 mm (two roughness values were fitted to the drop of the water level and the share of the discharge) | The velocity inside the forest is 0.14 m/s, 3 times the measured 0.04 m/s. The lateral velocity profile of the main channel also differs | [floodplain_forest](../../examples/floodplain_forest/en/README.md) |
 | Flood from a levee breach and a flood-defence forest | Basin experiment (Shigeeda et al. 2002) | Delay of the front by the forest (0.13 m in both). RMSE of the depth 4–6 mm after 2 s | The front is 0.6–0.8 m behind and the flooded area is 73–76 % of the measured one. The sideways spreading of the flow caused by the forest does not appear | [breach_forest](../../examples/breach_forest/en/README.md) |
@@ -250,7 +256,8 @@ Examples that have nothing to compare with yet.
 ## 4. Structures and urban drainage
 
 The checks show that culverts, weirs, dams and conduits follow the discharge formulas and operation rules they are given. How well those
-formulas fit real structures and sewers has been compared neither with experiments nor with observations.
+formulas fit real structures and sewers has been compared neither with experiments nor with observations. The volume that spills from a
+single sewer main is compared with the results of other models.
 
 ### Compared with analytical solutions and theory
 
@@ -262,6 +269,7 @@ formulas fit real structures and sewers has been compared neither with experimen
 | Releases of dam operation rules | Formulas of the rules, given time series | Relative difference within 6.0e-5 (rounding of the 4 printed digits) | [test/damops](../../test/damops/en/README.md) |
 | Equilibrium of the layer that lumps a pipe network (conduit continuum layer) | Analytical solution of the weir formula, equilibrium head | Within 1.5e-4 until the pipes are full. Equilibrium agrees to the 14 printed digits | [test/conduit](../../test/conduit/en/README.md) |
 | Conduits of land below the sea level | Equilibrium with the tide level | Stored depth agrees with 0.126 m to the 4 printed digits | [test/coastal_drain](../../test/coastal_drain/en/README.md) |
+| Water spilling from a surcharged sewer main through a manhole | Independent computations (range of 6 participating models that solve the pipe in 1-D, Néelz and Pender 2013) | Volume 5,573 m³ (range 4,954–5,840 m³), peak 2.15 m³/s (2.00–2.23 m³/s). Levels on the streets on the way up to 1.5 cm below the range | [ea_2d_benchmark](../../examples/ea_2d_benchmark/en/README.md) |
 
 ### Compared with experiments and field observations
 
