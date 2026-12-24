@@ -3312,7 +3312,7 @@ subroutine calc_kth_momentum(p, g, s, sx, i, j, k, have_exflux, have_runge, have
   end if
 
   ! 河口から海への段落ち強制
-  if (opt%f_rivermouth_drop > 0) call rivermouth_drop
+  if (opt%f_rivermouth_drop > 0) call rivermouth_drop(p, g, s, i, j, in, jn, uve1, mne1)
 
   ! 堤防(仮想壁面)エッジの流速・流量の上書き(submodule m_swflow_enc_channel)
   if (chn%have_bank) call bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
@@ -3438,29 +3438,38 @@ contains
     if (bc_inflow_cell(iu, ju)) v = max(v, bc_inflow_supply_speed(p, g, s, sx, iu, ju))
   end function
 
-  !--------------------------------------------------------------------
-  ! 河口から海への段落ち強制
-  subroutine rivermouth_drop
-    real :: h
-    if (g%rw(i,j) > 0 .and. g%sw(in,jn) > 0) then
-      ! 中心から近傍に段落ち
-      h = max(s%h(i,j), 0.0)      ! 中心セルの水深
-      uve1 = ((2. / 3.)**(3. / 2)) * sqrt(p%gg * h)
-      mne1 = uve1 * h
-      if (sct%have_sect) mne1 = uve1 * sect_v(h, sct%sdep(i,j), sct%sfl(i,j))   ! 断面積ベース(§68.28)
-      if (chn%have_gvw) mne1 = mne1 * gv_edge(s, i, j, in, jn)                  ! 辺の通過率(§148)
-    else if (g%rw(in,jn) > 0 .and. g%sw(i,j) > 0) then
-      ! 近傍から中心に段落ち
-      h = max(s%h(in,jn), 0.0)    ! 近傍セルの水深
-      uve1 = -((2. / 3.)**(3. / 2)) * sqrt(p%gg * h)
-      mne1 = uve1 * h
-      if (sct%have_sect) mne1 = uve1 * sect_v(h, sct%sdep(in,jn), sct%sfl(in,jn))
-      if (chn%have_gvw) mne1 = mne1 * gv_edge(s, i, j, in, jn)
-    end if
-  end subroutine
-
-
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 河口から海への段落ち強制(f_rivermouth_drop。旧方式)。エッジ (i,j)-(in,jn) の一方が河道セル、もう一方が海セルなら、
+! 計算済みの流速・流量(中心→近傍が正)を、河道セルの水深の自由越流の値に置き換える
+!----------------------------------------------------------------------
+subroutine rivermouth_drop(p, g, s, i, j, in, jn, uve1, mne1)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j       ! 中心セル
+  integer, intent(in) :: in, jn     ! 近傍セル
+  real, intent(inout) :: uve1, mne1
+  real :: h
+  if (g%rw(i,j) > 0 .and. g%sw(in,jn) > 0) then
+    ! 中心から近傍に段落ち
+    h = max(s%h(i,j), 0.0)      ! 中心セルの水深
+    uve1 = ((2. / 3.)**(3. / 2)) * sqrt(p%gg * h)
+    mne1 = uve1 * h
+    if (sct%have_sect) mne1 = uve1 * sect_v(h, sct%sdep(i,j), sct%sfl(i,j))   ! 断面積ベース(§68.28)
+    if (chn%have_gvw) mne1 = mne1 * gv_edge(s, i, j, in, jn)                  ! 辺の通過率(§148)
+  else if (g%rw(in,jn) > 0 .and. g%sw(i,j) > 0) then
+    ! 近傍から中心に段落ち
+    h = max(s%h(in,jn), 0.0)    ! 近傍セルの水深
+    uve1 = -((2. / 3.)**(3. / 2)) * sqrt(p%gg * h)
+    mne1 = uve1 * h
+    if (sct%have_sect) mne1 = uve1 * sect_v(h, sct%sdep(in,jn), sct%sfl(in,jn))
+    if (chn%have_gvw) mne1 = mne1 * gv_edge(s, i, j, in, jn)
+  end if
+end subroutine
+
 
 !----------------------------------------------------------------------
 ! 中心セルi,jからk近傍セルへin,jnの流速uve1と単位幅流量mne1を計算する
