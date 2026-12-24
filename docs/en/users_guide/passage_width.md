@@ -480,7 +480,13 @@ the result is exactly the same as with 3. The remaining differences are in §7.
 schemes (`f_advection_scheme = 2` and `3`); otherwise it is the same as 3 (the start-up message says so). Keep
 `f_advection_donor`, `f_advection_bend`, `f_advection_lateral` and `f_dry_head_cap` at their defaults. Combined with earlier
 values, the head of a channel with a series of steps and the depths at a confluence got worse in some cases, so a warning is
-printed at start-up. With 4 neighbours (`p_diagratio = 0`) there are no diagonal edges to close, and only the treatment of the
+printed at start-up. The settings that make the edge depth on river banks independent of the flow direction
+(`f_hcap_upwind = 3` together with `f_dry_head_cap = 5`; [The cap on the edge depth toward higher ground
+§4.2](dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope)) can be used with it (in trial
+computations the corner rule did not change the discharge of straight rivers, and the two settings did not change the discharge
+coefficient of gates). The limit of the two settings, that oscillations of the water surface settle slowly, remains.
+
+With 4 neighbours (`p_diagratio = 0`) there are no diagonal edges to close, and only the treatment of the
 momentum acts (in a trial with gates 1 to 8 cells wide, the discharge coefficient went from 0.92–0.98 to 0.81–0.86). In
 [nesting](nest.md), the boundary band becomes 4 cells wide (automatic with `nest_nb = 0`). The computation takes 1.1 to 1.4
 times as long as with 3 (three trial computations; the most in a town with little water and many steps in the ground).
@@ -743,7 +749,7 @@ conveyance.
 | Situation | Setting | Reason |
 |---|---|---|
 | Most computations | the defaults (`f_opening_dynamic = 3`; `p_diagratio` and `f_bank_opening` also at their defaults) | §5.3 |
-| An opening a few cells wide in a wall (a gate, a breach, a gap between buildings) is computed from the terrain, without the formula of a structure, and its discharge matters | `f_opening_dynamic = 4` (the three settings of the advection term and `f_dry_head_cap` at their defaults) | §5.4; for the remaining differences see "The corners of narrow openings" in §7 |
+| An opening a few cells wide in a wall (a gate, a breach, a gap between buildings) is computed from the terrain, without the formula of a structure, and its discharge matters | `f_opening_dynamic = 4` (the three settings of the advection term at their defaults; `f_dry_head_cap` at its default or 5) | §5.4; for the remaining differences see "The corners of narrow openings" in §7 |
 | Longshore current along a beach of uniform slope (driven by waves or wind) | `f_opening_dynamic = 2` | first item of §7 |
 | Reassigning only where there is a channel mask | `f_opening_dynamic = 1` | an earlier default; has no effect without a channel mask (`fn_rw`) |
 | Reproducing runs calibrated with an earlier version | the defaults of that version ("Settings that reproduce earlier results" in the table of §11) | return the defaults of the advection term and `f_dry_head_cap` together |

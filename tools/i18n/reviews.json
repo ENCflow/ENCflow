@@ -293,9 +293,9 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "e299c9d16b3239edb60c368f95d91336e30189a8b2e574e11fa17c5a5759526f",
-      "target_sha256": "150d066c42f5a7eb6d222beae7e7ebeb552df34e8a0a677cfc2a55fec4531f5d",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221), including the limit on submerged steps, line by line: same meaning, numbers and link targets",
+      "source_sha256": "92a1b97ec59f4963d44be6b423531d5b977b25ea127f8c6b66c93d4cc1edce53",
+      "target_sha256": "8596b83b8ba251907ff4738c144f9a2e917b0952d54ea9dd02d17dc57927b876",
+      "reviewer": "Claude (AI assistant; compared the changed passages of the Japanese and English files)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -509,9 +509,9 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "f9e40a560d3b4e8391f1624b923228f50a8677f0b15223352de11ff95a3d1ae0",
-      "target_sha256": "36a924857e6e9b04afb7f6a00d9f14b9f1271ba9fd5bf1befe404b0a65e331bf",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "78edac91d352cd5ede217e99e7d80c10488bb2c8c4b7aec60d9cbb8846688b5e",
+      "target_sha256": "0523249bc66c293497444df98a4377a548d747136157bae8b9983a9c6c889668",
+      "reviewer": "Claude (AI assistant; compared the changed passages of the Japanese and English files)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

@@ -1675,10 +1675,11 @@ subroutine m_swflow_enc_init(p, g, b, s)
       ! 4(§229): 3 の規則に、壁の角の規則を重ねる
       call par_info("swflow: dynamic opening reassignment enabled (f_opening_dynamic=4: 3 + the corner rule, which closes " &
                     //"the diagonal edges cutting the corner of a wall)")
-      ! 移流項の以前の設定と組み合わせると、合流点の水位の揺れや、急な階段状の河道の流れのエネルギーが増える(§228.10)
+      ! 移流項の以前の設定と組み合わせると、合流点の水位の揺れや、急な階段状の河道の流れのエネルギーが増える(§228.10)。
+      ! f_dry_head_cap は、4 の規則を含む 5 でもよい(どちらも cap_cellmean。§229.9)
       if (.not. (opt%adv_stream .and. opt%adv_energy .and. opt%adv_latflux .and. opt%cap_cellmean)) then
         if (is_root) call par_warn("swflow_enc: f_opening_dynamic = 4 is meant to be used with f_advection_donor = 4, " &
-                                   //"f_advection_bend = 2, f_advection_lateral = 2 and f_dry_head_cap = 4 (the defaults); " &
+                                   //"f_advection_bend = 2, f_advection_lateral = 2 and f_dry_head_cap = 4 (the defaults) or 5; " &
                                    //"with other values the water level may oscillate where channels meet")
       end if
     end if
