@@ -390,11 +390,25 @@ edge into the formula above gives the reflection coefficient
 
 (the reflection coefficient of a first-order absorbing boundary condition; this family of conditions is Engquist &
 Majda[^engquist77]). It is 0.07 at $`\theta`$ = 30°, 0.17 at 45° and 0.33 at 60°. These are values of the continuous
-equations; the reflection on the grid has not been measured. A wave whose amplitude is not small compared with the depth
-is partly reflected too, because the flux $`\sqrt{gh}\,(\eta - \eta_{ref})`$ differs from the flux of a nonlinear simple
-wave. A nonhydrostatic computation solves the cells within `nh_bc_margin` of the boundary as hydrostatic
-([nonhydrostatic](nonhydrostatic.md) §4), so a short dispersive wave changes speed where it enters that band and is
-partly reflected.
+equations; the reflection of obliquely incident waves on the grid has not been measured. A wave whose amplitude is not
+small compared with the depth is partly reflected too, because the flux $`\sqrt{gh}\,(\eta - \eta_{ref})`$ differs from
+the flux of a nonlinear simple wave. A nonhydrostatic computation solves the cells within `nh_bc_margin` of the boundary
+as hydrostatic ([nonhydrostatic](nonhydrostatic.md) §4), so a short dispersive wave changes speed where it enters that
+band and is partly reflected.
+
+In a narrow channel, a wave at normal incidence is reflected as well. In a corner cell next to a wall edge the diagonal
+face that leaves through the corner is closed, so the width open to the wave is narrower by $`1 - 1/\sqrt{2}`$ = 0.29 of a
+cell for each corner. For a channel $`N`$ cells wide between two walls the open share of the width is
+$`r = 1 - (2 - \sqrt{2})/N`$. The discharge leaving at the edge, $`r\sqrt{gh}\,(a_i + a_r)`$, equals the discharge in the
+channel, $`\sqrt{gh}\,(a_i - a_r)`$, which gives the reflection coefficient
+
+```math
+\left|\frac{a_r}{a_i}\right| = \frac{1 - r}{1 + r}
+```
+
+(0.41 for $`N`$ = 1, 0.11 for 3 and 0.03 for 10). In trial runs of a wave reaching the edge of a channel 30 m deep, a wave
+0.1 m high was reflected with a coefficient of 0.414 for $`N`$ = 1, 0.108 for 3 and 0.013 for 61 (0.005 by the formula),
+and a wave 4 m high with 0.44 for $`N`$ = 1.
 
 **Lateral Neumann (type 3).** The partner cell $`(i_n, j_n)`$ outside the grid is
 taken as the mirror cell $`(\mathrm{clamp}(i_n), \mathrm{clamp}(j_n))`$ moved into the
@@ -546,6 +560,7 @@ the water-quality mass carried by structures and withdrawals is in the table of 
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-23 | At the start of a restart (`f_state_restore = 1`), the depth of the prescribed water level cells is not set again from the stage; the run continues from the saved depth ([prescribed water level cells in the boundary chapter](boundary.md#prescribed-water-level-cells-list_bound_stage)) | Restarted runs that combine prescribed water level cells with a process that changes the bed or the depth of those cells (landform change, infiltration, evapotranspiration and so on). Before, the depth of the cells differed from the uninterrupted run by the change of one step, and the difference remained (in the virtual-wall run with bed load of §4 of [Channel models](channel_models.md), the depth differed by up to 5 mm 90–100 minutes after the restart, and by 9 mm with the movable soil limited to 0.5 m) | §7.11 |
 | 2026-12-20 | The volume exchanged between a lake and the groundwater by the lake-level groundwater forcing (`dam_gw`) is computed without multiplying by the building porosity gv of the lake cells (the groundwater amount is per cell area; [forcing the groundwater head to the lake level in the structures chapter](structure.md#forcing-the-groundwater-head-to-the-lake-level-dam_gw)) | Runs that give gv < 1 to the lake cells of `dam_gw`. Before, the volume the lake lost was gv times the volume the groundwater gained, and the difference was created (in the groundwater-forcing setting of test/damops, when the soil of two lake cells with gv 0.5 and 0.8 filled in the first step, the lakes lost 26 m³, the groundwater gained 40 m³ and the total water grew by 14 m³). Runs whose lake cells all have gv = 1 do not change | §192.3 |
 | 2026-12-17 | The stage to which the depth of a prescribed water level cell is reset at the start of a restart (`f_state_restore = 1`) is the value of the saved time ([prescribed water level cells in the boundary chapter](boundary.md#prescribed-water-level-cells-list_bound_stage)) | Restarted runs whose stage is given as a time series, when the stage at the restart time differs from its value at the start time of the run. Before, only in the first step after the restart the depth of the prescribed cells was set from the stage at the start time, and the run departed from the straight run (param_rev.txt of test/wqbound restarted at 3900 s, when the stage is 0.083 m: the total depth differed by relative 3e-6 at 90 minutes and 3e-5 at 120 minutes). Now it is bit-identical to the straight run | §7.4 |
 | 2026-12-17 | The `t(hour)` and `t(min)` of the dam CSV files and of the discharge ledgers of structures are written wider with 4 decimals when they do not fit the width of 13 ([Input and output formats](io.md#output-file-scheme)) | Dam CSV files and discharge ledgers of runs with very long times. Before, `t(min)` was filled with `*` from 1×10⁸ minutes (about 190 years). The output of times that fit the width and the value columns do not change | §160.5 |

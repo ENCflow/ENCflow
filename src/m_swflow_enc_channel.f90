@@ -572,11 +572,12 @@ end function
 
 !----------------------------------------------------------------------
 ! 越流の式の流速・流量に、辺が受け持つ壁の長さの重みを掛ける(f_wall_length = 1。k は 1〜4、(ie,je) は辺のスロット)
-!   流量: 重みを掛ける。連続式が後で掛ける動的な振り替えの係数 fwd は割っておく(逆止弁の堤防の辺だけ 1 と
-!     違い得る。fwd_wall)
+!   流量: 重みを掛ける。連続式が後で掛ける動的な振り替えの係数 fwd は割っておく(重みが 1 を超える軸の辺で 1 と違う。
+!     fwd_wall)
 !   流速: 式の流速は壁に直角なので、辺の向きの成分にする。まっすぐな壁の斜めの辺では成分が重みに等しい
 !     (正方セルで 1/√2)。これで、壁の両側のセルの流速が、斜めの辺のない 4 近傍の計算と合う(掛けないと
-!     1.1〜1.2 倍になる。§203)。閉じた角に接する軸の辺の重みは 1 を超えるが、流速は式の流速を超えない
+!     1.1〜1.2 倍になる。§203)。壁の端と閉じた角に接する軸の辺の重みは 1 を超えるが、辺の流速は式の流速を超えない。
+!     超える分は fwd が持ち、セルの平均の流速を求めるときに掛かる(§211。fwd のない f_opening_dynamic = 0 では掛からない)
 !----------------------------------------------------------------------
 subroutine wall_weight(k, ie, je, uve1, mne1)
   integer, intent(in) :: k, ie, je
@@ -1378,12 +1379,13 @@ end subroutine
 !   zcrest0/zgnd0 の取得は帯を持つランクのみが行い、エラーは
 !   par_allreduce_maxi で全ランク共有してから collective に par_stop(§11)。
 !   セル対を帯内(jsh..jeh)に持たないランクの zcrest0/zgnd0 は 0 の
-!   ままだが、そのランクの bank_wall は当該エッジに触れないため無害
+!   ままだが、そのランクの bank_wall は当該エッジに触れないため無害。
+!   基準地盤 zgnd0 は、天端・壁の有無と同じく入力の地盤 g%z から読む。s%z から読むと、
+!   地盤の動く計算を再開したときだけ、保存した時点の地盤に変わる(実バグ。§7.10)
 !----------------------------------------------------------------------
-module subroutine breach_init(p, g, s, ch)
+module subroutine breach_init(p, g, ch)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
-  type(t_state), intent(in) :: s
   type(t_list_channel), intent(in) :: ch
   integer :: isite, k, n, ierr
   integer :: ic, jc, il, jl
@@ -1476,7 +1478,7 @@ module subroutine breach_init(p, g, s, ch)
     if (jc >= dcp%jsh .and. jc <= dcp%jeh .and. &
         chn%br(isite)%jl >= dcp%jsh .and. chn%br(isite)%jl <= dcp%jeh) then
       chn%br(isite)%zcrest0 = g%zbank(ic,jc)
-      chn%br(isite)%zgnd0 = s%z(chn%br(isite)%il, chn%br(isite)%jl)
+      chn%br(isite)%zgnd0 = g%z(chn%br(isite)%il, chn%br(isite)%jl)
       chn%br(isite)%zeff = chn%br(isite)%zcrest0
     end if
   end do

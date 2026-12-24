@@ -22,9 +22,10 @@ This guide has three kinds of pages.
   Open "▸ Explanations" under a chapter in the table of contents to see pages such as "... explained".
   Primers for newcomers are marked "(primer)", and pages for intermediate to advanced users "(intermediate to advanced)".
 
-The checks and how to run them are in the [test catalogue](../../test/README.en.md), and setups by
-phenomenon are in the [examples catalogue](../../examples/README.en.md). Each chapter also links to the
-related checks and examples.
+How far the results agree with theory, experiments and field observations, and where they do not, is listed field by
+field in [Verification and validation](validation.md). The checks and how to run them are in the
+[test catalogue](../../test/README.en.md), and setups by phenomenon are in the
+[examples catalogue](../../examples/README.en.md). Each chapter also links to the related checks and examples.
 
 ## Table of contents
 
@@ -100,6 +101,7 @@ related checks and examples.
   - [Debris flow, slope failure and moving bed layer](users_guide/massflow.md) — single-layer mixture, resistance laws, erosion and deposition laws, triggering and the safety factor, moving bed layer, curvature term, the models referred to
   - [Applications of sediment and landform change](users_guide/geomorph_applications.md) — setups for tsunami deposits, river-mouth deltas, volcanic flows, lahars, snow avalanches, sabo facilities and natural dams
   </details>
+- [Trees washed out and overturned](users_guide/vegloss.md) (&list_vegloss) — trees lost by scour of the forest floor and by the force of the flow, the weaker drag, hand-over to the driftwood
 - [Driftwood](users_guide/driftwood.md) (&list_driftwood) — wood recruitment (hydraulic washout / erosion entrainment), transport and deposition, and backwater from capture and jamming at structures (raster-field estimate) <details><summary>Explanations (1)</summary>
   - [Driftwood models explained](users_guide/driftwood_models.md) — transfer rules of the three ledgers, draft, area bases and volume budget, sources of the practical values, capture at structures and the drag of the jam
   </details>
@@ -122,7 +124,8 @@ related checks and examples.
 - [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
-- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 908 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 922 parameter names to their chapters
+- [Verification and validation](validation.md) — comparisons with analytical solutions, experiments and field observations: what agrees, what does not, what has not been compared
 
 ---
 
@@ -201,6 +204,7 @@ The additional features below stay disabled unless you specify their `fn_XXX` en
 | [Groundwater](users_guide/gwflow.md) | `fn_gwflow` | &list_gwflow (+ model-specific) |
 | [Fresh and salt water layers](users_guide/salt.md) | `fn_salt` | &list_salt |
 | [Sediment and landform change](users_guide/geomorph.md) | `fn_geomorph` | &list_geomorph |
+| [Trees washed out and overturned](users_guide/vegloss.md) | `fn_vegloss` | &list_vegloss (needs `fn_vegdrag1` in the geographic information) |
 | [Driftwood](users_guide/driftwood.md) | `fn_driftwood` | &list_driftwood |
 | [Building destruction and debris](users_guide/bldgdebris.md) | `fn_bldgdebris` | &list_bldgdebris |
 | [Water quality](users_guide/wq.md) | `fn_wq` | &list_wq |

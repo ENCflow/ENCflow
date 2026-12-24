@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/wallflow の入力を作る(Run.sh が呼ぶ。Python の標準ライブラリだけ)。
 
-  python3 make_wallflow.py    data_over/・data_hold/・data_drain/ に地形・初期水位・マスク・破堤のサイトを書き、
-                              param_*.txt の格子がこの幾何と合っているか確かめる(違えば終了コード 1)
+  python3 make_wallflow.py    data_over/・data_hold/・data_drain/・data_restart/ に地形・初期水位・マスク・破堤の
+                              サイトを書き、param_*.txt の格子がこの幾何と合っているか確かめる(違えば終了コード 1)
 
 仮想壁面(セルの境に立つ堤防・海岸堤防・水田の畦畔)を越える流れの検定(&list_enc の f_wall_length)。1 つの格子に、
 領域外の列で仕切った区画を横に並べる。区画の中の壁は、格子の列(行が進む向き)から角 θ だけ傾いて走る。
@@ -17,6 +17,9 @@ tan θ = 0・1/3・1/2・1 なので、階段の模様は 1・3・2・1 行ご�
         はさむ水位差(1 ステップごとに反転しないか)
   drain 陸の水位が川・海より高い。wide・sea は天端より低い水位の堤防・海岸堤防、none は同じ地形で壁のないもの。
         逆止弁(mode = 1)と強制排水(mode = 2)で、陸から出る水量を見る
+  restart  幅 1 セルの川(one8 と同じ形。tan θ = 1/2)1 本だけの格子。河床の動く計算を途中で保存して再開した結果を、
+        続けて回した結果と比べる(restart_check.sh)。破堤のサイトと水位規定セルは param_restart_breach.txt に、
+        河床を上げて戻す変位は data_restart/ に書く
 行の番号 j は入力のファイルの先頭行が 1。
 """
 import math
@@ -46,6 +49,8 @@ H_LEAK = 1.0                  # leak: ためる水の深さ (m)
 CR_SUB, H_SUB, D_SUB = 1.0, 5.0, 0.5          # sub: 天端の標高、海の水位、陸の水位の上乗せ (m)
 NX_SUB = 21                   # sub: 列の数。壁は列 NX_SUB//2 の右
 E_DRAIN = (0.5, 1.0)          # drain: 川・海と陸の水位 (m)。陸の水深は 1 m
+E_RST = 1.2                   # restart: 川の初めの水位 (m)。param_restart_breach.txt
+UP_RST, T_RST = 3.0, (5.0, 20.0, 40.0, 55.0)  # restart: 河床を上げる高さ (m) と、上げ始め・上げ終わり・戻し始め・戻し終わり (s)
 
 
 def honma(h):
@@ -123,7 +128,8 @@ OVER += [Panel(k, t, NY, True) for k, t in (("wide", SLOPES[0]), ("wide", SLOPES
 OVER += [Panel("ends", SLOPES[0], sum(STRIPS) + len(STRIPS) - 1, True)]
 HOLD = [Panel("leak", t, N_HOLD) for t in SLOPES] + [Panel("sub", SLOPES[0], N_HOLD)]
 DRAIN = [Panel(k, t, NY) for t in SLOPES for k in ("wide", "sea", "none")]
-NX_OVER, NX_HOLD, NX_DRAIN = grid_of(OVER), grid_of(HOLD), grid_of(DRAIN)
+RESTART = [Panel("one8", SLOPES[2], NY)]
+NX_OVER, NX_HOLD, NX_DRAIN, NX_RST = grid_of(OVER), grid_of(HOLD), grid_of(DRAIN), grid_of(RESTART)
 
 
 def gap_sites(p):
@@ -202,11 +208,26 @@ def put_drain(p, a, c):
                 ssw=1 if w and p.kind == "sea" else 0)
 
 
-def write_channel(path):
-    """over の河道の設定: 堤防の天端と、破堤のサイト(計算の始めから、陸の地盤まで開いている)。"""
+def put_restart(p, a, c):
+    w = p.water(a, c)
+    return dict(z=Z_WATER if w else Z_LAND, eta=E_RST if w else Z_LAND, rw=1 if w else 0)
+
+
+def write_motion(d, rw):
+    """restart の規定底面運動: 川のセルの河床を UP_RST だけ上げて、元に戻す。"""
+    write(os.path.join(d, "up0.txt"), [[0.0] * len(r) for r in rw])
+    write(os.path.join(d, "up1.txt"), [[UP_RST * v for v in r] for r in rw])
+    with open(os.path.join(d, "motion.txt"), "w") as fp:
+        for t, k in zip(T_RST, (0, 1, 1, 0)):
+            fp.write("%.1f up%d.txt\n" % (t, k))
+
+
+def write_channel(path, mode=0):
+    """over の河道の設定: 堤防の天端と水理(mode。1 = 逆止弁)と、破堤のサイト(計算の始めから、陸の地盤まで開いている)。"""
     k = 0
     with open(path, "w") as fp:
-        fp.write("&list_channel\n  bank0 = %.1f\n  f_bank_datum = 2\n/\n\n&list_channel_breach\n" % CREST)
+        fp.write("&list_channel\n  bank0 = %.1f\n  f_bank_datum = 2\n%s/\n\n&list_channel_breach\n"
+                 % (CREST, "  f_bank_mode = %d\n" % mode if mode else ""))
         for p in OVER:
             if p.kind != "gap":
                 continue
@@ -221,7 +242,7 @@ def write_channel(path):
 
 def check_params():
     """param_*.txt の格子がこの幾何と合っているか。"""
-    want = {"over": (NX_OVER, NY), "hold": (NX_HOLD, N_HOLD), "drain": (NX_DRAIN, NY)}
+    want = {"over": (NX_OVER, NY), "hold": (NX_HOLD, N_HOLD), "drain": (NX_DRAIN, NY), "restart": (NX_RST, NY)}
     ok = True
     for f in sorted(os.listdir(HERE)):
         if not (f.startswith("param_") and f.endswith(".txt")):
@@ -242,11 +263,16 @@ def main():
     for name, panels, nx, ny, put, files in (
             ("over", OVER, NX_OVER, NY, put_over, ("z", "eta", "mask", "rw", "ssw", "plot")),
             ("hold", HOLD, NX_HOLD, N_HOLD, put_hold, ("z", "eta", "mask", "rw", "ssw")),
-            ("drain", DRAIN, NX_DRAIN, NY, put_drain, ("z", "eta", "mask", "rw", "ssw"))):
+            ("drain", DRAIN, NX_DRAIN, NY, put_drain, ("z", "eta", "mask", "rw", "ssw")),
+            ("restart", RESTART, NX_RST, NY, put_restart, ("z", "eta", "rw"))):
         d = os.path.join(HERE, "data_" + name)
         os.makedirs(d, exist_ok=True)
-        dump(d, fill(panels, nx, ny, put), files)
+        v = fill(panels, nx, ny, put)
+        dump(d, v, files)
+        if name == "restart":
+            write_motion(d, v["rw"])
     write_channel(os.path.join(HERE, "data_over", "channel.txt"))
+    write_channel(os.path.join(HERE, "data_over", "channel_flap.txt"), 1)
     return 0 if check_params() else 1
 
 

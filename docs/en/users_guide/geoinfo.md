@@ -313,7 +313,8 @@ omitted.
 - Values in cells outside the domain are not used. A negative $`C_D a`$ and a wrong order of the layer tops (the
   top of a layer with drag at or below the top of the layer below) stop the computation at its start, with the
   position and the value.
-- Trees do not bend over or break, and the resistance does not change during the computation. Mixing in the
+- Trees do not fall, and the resistance does not change during the computation. The loss of trees by scour of the forest
+  floor or by the force of the flow is computed when [Trees washed out and overturned](vegloss.md) is enabled. Mixing in the
   shear layer at the forest margin, the reconfiguration of flexible branches and the bed shear inside submerged
   vegetation are not represented (limitations in the [explanation](vegetation.md#11-limitations-and-accuracy)
   §11).
@@ -340,6 +341,15 @@ cell's surface and does not depict the shape below the ground.
   suffices, the surface depth of the cell becomes 0; otherwise the cell takes in its spare capacity, becomes full, and
   the rest flows on as surface water. Rain is added to the surface after the intake of the step, so it is taken in at
   the next step.
+- The capacity is given as a depth over the area of the cell. In a cell with a [channel width](channel.md)
+  (`fn_width`), the pond holds less water, in proportion to the share of the cell that the channel takes up. With a
+  10 m grid, rscap = 1 m in a channel cell 2 m wide holds 20 m³, not 100 m³. To place a storage tank in the middle of
+  a channel, set the width of that cell to 0 (the whole cell is channel); the capacity is then used as given (example
+  [first_flush](../../../examples/first_flush/en/README.md)). In a cell with building porosity (`fn_gv`), the pond
+  also holds less water, in proportion to the porosity.
+- For a pond in a cell that keeps its channel width, the storage columns on the screen and in Log.txt (`S`, `S_surf`) and
+  `ev_pond_m3` of `evap.csv` count more water than the pond holds. They leave out the share of the width, so in the 2 m wide
+  cell above they count 5 times the water. The water and the matter in the pond itself are computed correctly.
 - Only pump intake and evaporation reduce the storage. A pump whose intake cell is a pond draws from hrs. A pump whose
   representative cell is a pond reads hrs with the depth reference (`f_pump_ref = 1`); the water-level reference
   `f_pump_ref = 0` stops the run at start-up. Evaporation draws from hrs after the surface water is used up
@@ -457,6 +467,12 @@ What cannot be done:
   [channel chapter](channel.md#breach-list_channel_breach)).
 - The width and slopes of the seawall are not represented. The wall stands on edges and does not reduce the cell
   area.
+- Sediment that moves along the bed (bed load, bank erosion, and the longshore and swash-zone transport by waves) does not
+  pass the wall even where water flows over the crest, as with the levees of channels
+  ([test/wallsed](../../../test/wallsed/en/README.md)). The water that flows over the wall carries only suspended sediment.
+  Sand that piles up in front of the wall into a ramp to the crest and passes over it is not represented. The collapse to
+  the angle of repose (`f_repose`) and hillslope creep (`f_creep`) look neither at the levees of channels nor at seawalls:
+  they move sediment through the wall according to the step of the ground between its two sides.
 - The discharge over the seawall is the value of the overflow formula, set only by the water levels on the two sides. Wave
   run-up on the wall, spray and wave overtopping are not represented ([use cases](usecases.md#uc-overtopping)). On coasts
   oblique to the grid axes the length of the wall is counted up to 8 % too long
@@ -464,6 +480,9 @@ What cannot be done:
 - Even where the water surface stands several metres above the crest, as over a seawall drowned by a tsunami, the flow is
   set by the overflow formula (submerged overflow) and its inertia is not counted. The discharge has a limit so that the
   level difference between the two sides does not reverse in one step.
+- A seawall that reaches a lateral Neumann edge (`f_bc_* = 3`) does not hold the water there, even when the level is below
+  the crest ([boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)). Use a wall (type 0) for the
+  edges that the seawall reaches.
 - Seawalls are a feature of the ENC grid and cannot be used on the legacy STG grid (the run stops at start-up).
 
 ## Output and monitoring
@@ -554,6 +573,7 @@ defaults. The basis of soil thickness and specific yield is also in
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md): an example in which rain and a storm surge together flood a town behind a sea mask and a uniform seawall (seawall0).
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): a tsunami example that auto-generates the domain mask from the sea mask (f_masktype = 2) and represents the buildings by porosity (fn_gv).
 - [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): an example that builds the bed from six surveyed sections of a canal and raises the roughness of the bank cells by the length of the slope (fn_rn). The velocity distribution is compared with measurements.
+- [examples/first_flush](../../../examples/first_flush/en/README.md): an example that uses ponds (fn_rscap) in the channel cells as storage tanks for the first flush of a town, and compares how much less load reaches the river for different volumes and places.
 - Annotated list of all parameters: [examples/List_samples/list_geoinfo.txt](../../../examples/List_samples/en/list_geoinfo.txt)
 - Minimal configuration: [tutorials/wave](../../../tutorials/wave/en/README.md) (grid only + a user routine)
 - Real terrain: [tutorials/chichibu](../../../tutorials/chichibu/en/README.md)

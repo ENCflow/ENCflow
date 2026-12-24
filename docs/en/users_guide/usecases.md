@@ -11,6 +11,8 @@ A lookup from "the phenomenon you want to compute" to the combination of chapter
   subject is another phenomenon, followed by the verification cases (test/) that check it. Rows with "—" have neither yet.
 - The fields are a rough guide, and the same phenomenon may appear in more than one section. Such rows link to the same
   key points.
+- How far the computation of a phenomenon agrees with theory, experiments and field observations, and where it does not,
+  is listed by field in [Verification and validation](../validation.md).
 - Each phenomenon name links to a few lines of key points and caveats for that use. The detailed set-up is in each chapter,
   and the exact meaning of every parameter is in the [full parameter index](params_index.md).
 - Rows whose "Chapters" say "Not supported" are phenomena that ENCflow cannot compute yet (at the end of each table). Their
@@ -139,7 +141,7 @@ in Part I of the user's guide.
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
 | [River flood inundation (fluvial)](#uc-river-flood) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[coarse_channel](../../../examples/coarse_channel/en/README.md)<br>[confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md)<br>[ea_2d_benchmark/test7](../../../examples/ea_2d_benchmark/test7/en/README.md) |
-| [Rain-on-grid inundation](#uc-rain-on-grid) | [Rainfall and weather](forcing.md) (+ [Groundwater](gwflow.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[street_washoff](../../../examples/street_washoff/en/README.md)<br>[ea_2d_benchmark/test8a](../../../examples/ea_2d_benchmark/test8a/en/README.md) |
+| [Rain-on-grid inundation](#uc-rain-on-grid) | [Rainfall and weather](forcing.md) (+ [Groundwater](gwflow.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[street_washoff](../../../examples/street_washoff/en/README.md)<br>[first_flush](../../../examples/first_flush/en/README.md)<br>[ea_2d_benchmark/test8a](../../../examples/ea_2d_benchmark/test8a/en/README.md) |
 | [Tributary flooding by backwater at a confluence](#uc-confluence) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[test/tjunction](../../../test/tjunction/en/README.md) |
 | [Rivers crossing at different levels (inverted siphons, aqueducts)](#uc-river-crossing) | [Channels](channel.md) + [Structures](structure.md#rivers-crossing-at-different-levels-inverted-siphons-aqueducts) | [test/crossing](../../../test/crossing/en/README.md) |
 | [Open levees, overflow levees, secondary levees and ring levees](#uc-levee-system) | [Channels](channel.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md)<br>[test/overfall](../../../test/overfall/en/README.md)<br>[test/wallflow](../../../test/wallflow/en/README.md) |
@@ -211,9 +213,11 @@ in Part I of the user's guide.
   stand data is in [Choosing the drag of trees and forests](vegetation.md)). For a flood-defence forest combined
   with an open levee, give both the levee openings ([open and overflow levees](#uc-levee-system)) and the forest
   drag.
-- Combine with [Tide and sea surface](tide.md) for tsunamis and storm surges. Trees do not bend over or break, so
-  the resistance is overestimated in large tsunamis and floods. Give the capture of driftwood by a forest
-  separately with fn_dwtrap of [Driftwood](driftwood.md).
+- Combine with [Tide and sea surface](tide.md) for tsunamis and storm surges. For strong flows put a run in which the drag
+  stays next to one in which trees are lost ([Trees washed out and overturned](vegloss.md), fn_vegloss). Where the sand of
+  the forest floor moves, give the [turbulence of the stem wakes](sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb),
+  fn_vegturb, together with the drag (the drag alone protects the sand too much). The capture of driftwood by a forest is
+  fn_dwtrap of [Driftwood](driftwood.md).
 - The mixing in the shear layer at the forest margin is weak with the diffusion term; the tendency is to
   overestimate the velocity in the main channel and underestimate that in the forest. The sideways spreading of the
   flow caused by a forest in front of a breach does not appear either
@@ -255,8 +259,9 @@ in Part I of the user's guide.
   levee), lower the ground of the breach cells over time (make_breach.py writes the table and the windowed displacement file).
   Add building destruction (fn_bldgdebris) to wash houses away.
 - The progression of the breach width and depth is an input. A resolved-levee breach is a prescribed change of shape and does
-  not change the soil depth. The overtopping discharge of a resolved levee nearly matches critical flow if the crest is two
-  cells or more in the flow direction; with one cell, set f_overfall = 1
+  not change the soil depth. To see the scour of the breach, use a resolved levee (the floor of a virtual-wall breach stops at
+  the input ground; [limits of breaches](channel.md#limits-of-breaches)). The overtopping discharge of a resolved levee nearly
+  matches critical flow if the crest is two cells or more in the flow direction; with one cell, set f_overfall = 1
   ([Overflow and free overfall](overflow.md#42-when-a-levee-made-of-terrain-is-overtopped)).
 - At laboratory scale, the tip of a flood spreading over the dry protected land comes out late and the spread narrow (in the
   flume experiment of the breach_forest example, the tip at 1.25 s is 0.7 m behind the measurement, and 0.4 m with
@@ -306,7 +311,7 @@ in Part I of the user's guide.
 | [Pluvial flooding with sewer drainage and surcharge](#uc-sewer) | [Groundwater](gwflow.md) | [sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[ea_2d_benchmark/test8b](../../../examples/ea_2d_benchmark/test8b/en/README.md)<br>[test/conduit](../../../test/conduit/en/README.md) |
 | [Pluvial flooding of a coastal town when the surge closes the outfalls](#uc-coastal-pluvial) | [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) + [Structures](structure.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[test/coastal_drain](../../../test/coastal_drain/en/README.md) |
 | [Storage of underground tanks and storm-water trunks](#uc-storage-tunnel) | [Groundwater](gwflow.md) | [sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) |
-| [Storage and infiltration facilities, green infrastructure](#uc-green-infra) | [Structures](structure.md) + [Groundwater](gwflow.md) | [detention_infiltration](../../../examples/detention_infiltration/en/README.md)<br>[test/gwmound](../../../test/gwmound/en/README.md) |
+| [Storage and infiltration facilities, green infrastructure](#uc-green-infra) | [Structures](structure.md) + [Groundwater](gwflow.md) | [detention_infiltration](../../../examples/detention_infiltration/en/README.md)<br>[first_flush](../../../examples/first_flush/en/README.md)<br>[test/gwmound](../../../test/gwmound/en/README.md) |
 | [Sanitary risk of flood water from sewer surcharge](#uc-sewer-hygiene) | [Groundwater](gwflow.md) + [Water quality](wq.md) | [test/sewer_wq](../../../test/sewer_wq/en/README.md) |
 | [Destruction of houses in a town and debris](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
 | [Inundation of underground malls, subway stations and parking garages](#uc-underground) | [Structures](structure.md#joining-several-floors-underground-malls-and-parking-garages) | [underground_mall](../../../examples/underground_mall/en/README.md)<br>[test/floors](../../../test/floors/en/README.md) |
@@ -388,7 +393,7 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | [street_washoff](../../../examples/street_washoff/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md) |
+| [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | [street_washoff](../../../examples/street_washoff/en/README.md)<br>[first_flush](../../../examples/first_flush/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[test/wqwash](../../../test/wqwash/en/README.md) |
 | [Arrival time and concentration of a substance spilled into a river](#uc-spill) | [Water quality](wq.md) + [Boundary conditions](boundary.md) | [canal_tracer](../../../examples/canal_tracer/en/README.md)<br>[test/tracer](../../../test/tracer/en/README.md) |
 | [Substances running off paddy fields](#uc-paddy) | [Paddy-field storage](paddy.md) + [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
 | [Runoff of E. coli, nutrients, pesticides](#uc-decay) | [Water quality](wq.md) | [test/sewer_wq](../../../test/sewer_wq/en/README.md) |
@@ -406,11 +411,13 @@ in Part I of the user's guide.
 
 <a id="uc-first-flush"></a>**Pollutant runoff, first flush**
 - Buildup-washoff and advection. The washoff coefficient changes by more than 3 times with the grain size of the road
-  sediment.
-- To reproduce the high concentration at the start as well, split the load into a part washed off quickly and a part washed
-  off slowly, and add the 2 runs (the street_washoff example).
+  sediment. To reproduce the high concentration at the start as well, split the load with `wq_pool_frac` into a component
+  washed off quickly and one washed off slowly (the street_washoff example).
+- Represent a storage tank for the first flush by a pond (fn_rscap) in a channel cell. For the same volume, the share of the
+  load caught changes by a factor of two with the place of the dirty blocks and the place of the tank (the first_flush
+  example).
 - The washoff formulas cannot represent that fine sand hardly moves in weak rain, nor the sudden drop of the turbidity after
-  the rain stops.
+  the rain stops. The conduit layer does not carry matter, so open channels take the place of the sewers.
 
 <a id="uc-spill"></a>**Arrival time and concentration of a substance spilled into a river (effect on an intake)**
 - Give the amount and the duration with the point-source time series wq_pt_series and read the probe at the intake. The
@@ -659,6 +666,7 @@ in Part I of the user's guide.
 | [Floods and debris flows with driftwood](#uc-driftwood) | [Driftwood](driftwood.md) (+ [Sediment and landform change](geomorph.md)) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[test/driftwood](../../../test/driftwood/en/README.md) |
 | [Wood jams at bridges and dams, and bypass flooding](#uc-bridge-jam) | [Driftwood](driftwood.md) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) |
 | [Clogging of slit dams and culvert inlets by wood](#uc-culvert-jam) | [Driftwood](driftwood.md) + [Structures](structure.md) | [test/driftwood](../../../test/driftwood/en/README.md) |
+| [Trees of coastal and riparian forests washed away](#uc-tree-loss) | [Trees washed out and overturned](vegloss.md) + [Sediment and landform change](geomorph.md) (+ [Driftwood](driftwood.md)) | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegloss](../../../test/vegloss/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
 | [Destruction of houses and debris by tsunamis, storm surges and floods](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) (+ [Driftwood](driftwood.md), [Tide and sea surface](tide.md)) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
 | [Drift and impact of ships and vehicles (individual objects)](#uc-floating-objects) | Not supported | — |
@@ -685,6 +693,16 @@ in Part I of the user's guide.
 - The loss is a function only of the jam's solid volume and the opening's cross-section (own formulation). Complete blockage
   does not occur. Wood is assumed to head to the inlet in the same share as the water.
 
+<a id="uc-tree-loss"></a>**Trees of coastal and riparian forests washed away (scour of the forest floor and overturning)**
+- Combine the drag of the trees fn_vegdrag1 with their root strength and depth fn_vegloss, the stem-wake turbulence fn_vegturb and
+  a computation of the sand. The floor is scoured, the roots lose support, the flow overturns the trees, and the flow gathers
+  where the drag is gone. With a standing stock fn_dwstock, the lost trees become driftwood.
+- The step between a forest that stays and one that is lost completely is sharp, so read a range over the height and duration of
+  the wave, the root strength, and whether the floor can be eroded. Where trees stay cannot be predicted
+  ([tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)).
+- Differences between single trees, the impact of debris or of the wave front, and buoyancy are not included
+  ([limits](vegloss.md#what-it-cannot-do-and-the-limits-of-accuracy)).
+
 <a id="uc-timberyard"></a>**Timber washed out of log ponds by storm surges (Isewan Typhoon type)**
 - Log ponds and the town are ordinary cells with an initial level (sea mask only offshore). Give the timber stock to the log-pond
   cells and use hydraulic recruitment as "mooring failure by the surge" (dw_hrec above the normal depth).
@@ -707,9 +725,10 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
+| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
 | [Destruction of houses and debris by tsunamis](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) + [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md) |
-| [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
+| [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
+| [Coastal-forest trees washed away by tsunamis](#uc-tree-loss) | [Trees washed out and overturned](vegloss.md) + [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
 | [Coastal flooding when storm surge and heavy rain coincide](#uc-compound) | [Tide and sea surface](tide.md) + [Boundary conditions](boundary.md) + [Rainfall and weather](forcing.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
 | [Draining lowlands flooded by tsunamis or surges, and the salt water left](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
@@ -717,7 +736,7 @@ in Part I of the user's guide.
 | [River tsunamis (tsunamis running up rivers)](#uc-river-tsunami) | [Tide and sea surface](tide.md) + [Channels](channel.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md) |
 | [Dispersive tsunamis and waves (soliton fission etc.)](#uc-dispersive) | [Shallow water computation](swflow.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md)<br>[landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[test/nhbore](../../../test/nhbore/en/README.md)<br>[test/nhsolitary](../../../test/nhsolitary/en/README.md)<br>[test/nhshelf](../../../test/nhshelf/en/README.md)<br>[test/nhbreak](../../../test/nhbreak/en/README.md) |
 | [Tsunamis from landslides and submarine slides](#uc-landslide-tsunami) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[test/bedslide](../../../test/bedslide/en/README.md) |
-| [Tsunami deposits (resuspension and deposition in the run-up zone)](#uc-tsunami-deposit) | [Sediment and landform change](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) | [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) |
+| [Tsunami deposits (resuspension and deposition in the run-up zone)](#uc-tsunami-deposit) | [Sediment and landform change](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) (+ [Water quality](wq.md)) | [tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_harbor](../../../examples/tsunami_harbor/en/README.md)<br>[test/suspbeta](../../../test/suspbeta/en/README.md) |
 | [Coastal wave height and direction](#uc-waves) | [Coastal wave field](wavefield.md) | [test/wfshoal](../../../test/wfshoal/en/README.md)<br>[test/wfshadow](../../../test/wfshadow/en/README.md)<br>[test/wfreflect](../../../test/wfreflect/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
 | [Wave setup and longshore currents](#uc-setup) | [Coastal wave field](wavefield.md#action-on-the-flow-wf_flow) + [Boundary conditions](boundary.md) | [test/wfcurrent](../../../test/wfcurrent/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
 | [Waves on river mouths, tidal and rip currents](#uc-wave-current) | [Coastal wave field](wavefield.md#change-of-waves-by-currents-f_wf_current) | [test/wfdoppler](../../../test/wfdoppler/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
@@ -769,17 +788,19 @@ in Part I of the user's guide.
   narrow bays and shallow coasts are the right places). Use the non-hydrostatic correction at scales needing dispersion (limits
   section of the example).
 
-<a id="uc-tsunami-deposit"></a>**Resuspension of mud and sand in a bay by tsunamis and deposition in the run-up zone (tsunami deposits)**
-- Suspended sediment f_suspend (bedload f_fluvial for sand as well). The bay is ordinary cells with the initial level
-  f_htype = 2, not the sea mask, and the tsunami enters by long-wave radiation at the edge. The erodible layer is the soil depth sd.
-- Landform change does not act on sea-mask cells, so how the water body is represented is the key. Sand needs no calibration
-  with Itakura-Kishi (f_esform = 2); mud needs calibration of susp_wf, susp_esa, susp_tausc. Single grain size, so up to the
-  thickness and extent of deposits (no landward fining).
-- In a harbor flume experiment (example tsunami_harbor), Itakura-Kishi as it is gives an eroded volume close to the
-  measurement, but the deepest erosion at the main breakwater tip is about half the measured one (the sub tip too deep),
-  the harbor deposition about 60 %, and over 60 % of the eroded sand goes offshore. The eddy-centre deposition (about
-  1 cm measured) is missing by default; susp_secflow alone gathers too much, and adding sec_sat brings it close (one
-  experiment, default coefficients).
+<a id="uc-tsunami-deposit"></a>**Resuspension of seabed mud and sand by tsunamis and deposition in the run-up zone (tsunami deposits)**
+- Suspended sediment f_suspend and bedload f_fluvial. The sea is ordinary cells with the initial level f_htype, not the
+  sea mask (landform change does not act there). The tsunami enters by prescribed water level cells or as a mound of water
+  placed offshore, and the offshore edge is long-wave radiation (in a section one row wide it reflects 40 % of the wave).
+  The erodible layer is the soil depth sd.
+- Sand needs no calibration with Itakura-Kishi (f_esform = 2). The deposited amount changes several-fold with the grain
+  roughness sed_rn, the settling coefficient f_suspbeta and the pickup formula for fast flows f_esform = 3, so read the
+  range over the settings (examples tsunami_dune and tsunami_deposit). Single grain size, so up to thickness and extent
+  (no landward fining). Mud is the suspended sediment reinterpreted or, together with sand, one water quality constituent.
+- Compared with flume experiments, the pickup in strong flow is too weak with Itakura-Kishi, while f_esform = 3 gives the
+  right concentration and scour but carries too much sand inland (tsunami_dune). The deposition in the harbor is about
+  60 % of the measured one (about equal with f_esform = 3 and f_suspbeta = 1), without the sand at the centre of the eddy
+  by default (tsunami_harbor; the secondary-flow settings bring it close, checked with one experiment).
 
 <a id="uc-waves"></a>**Coastal wave height and direction (shoaling, refraction, breaking, shadows of breakwaters and islands)**
 - The offshore is "computed sea" (ordinary cells with the initial level f_htype = 2). The offshore edge is incident

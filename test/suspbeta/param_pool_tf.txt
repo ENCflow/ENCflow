@@ -1,0 +1,57 @@
+!======================================================================
+! suspbeta 構成 pool_tf: 一様な粗度 n = 0.025 の池で水の山を崩したときの単一粒径の掃流砂・側岸侵食・岩盤の研磨(fluv_taufac = (0.012/0.025)²)
+!   粗度が一様なら、砂粒の粗度 n_s = 0.012 で求めた τ* は全抵抗の τ* の (n_s/n)² = 0.2304 倍なので、
+!   pool_rn と丸めの範囲で同じ結果になる(Check_suspbeta.py の項目 5)。東は自由流出で、西と北は高さ 1.2 m の岸
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0
+  dt = 0.05
+  t0 = 0
+  tt = 20
+  dt_disp = 20
+  dt_file = 20
+  dt_recrd = 20
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_geomorph = '-'
+  dir_result = 'result_pool_tf'
+  dir_save = 'save_pool_tf'
+  f_state_save = 1
+  f_check_cfl = 0
+  f_out_z = 1
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'hpool.txt'
+/
+&list_geoinfo
+  lx = 41.0
+  ly = 41.0
+  nx = 41
+  ny = 41
+  f_ztype = 1
+  fn_z = 'zpool.txt'
+  f_rntype = 0
+  rn0 = 0.025
+  sd0 = 0.05
+/
+&list_bound_edge
+  f_bc_e = 1                 ! 東辺は自由流出(境界面の掃流砂も通す)
+/
+&list_geomorph
+  dt_geomorph = 0.0
+  morfac = 1.0
+  fluv_porosity = 0.4
+  f_fluvial = 1
+  fluv_d50 = 0.001
+  fluv_stepcap = 1           ! 上り段差の掃流力の上限
+  f_berode = 1               ! 側岸侵食(岸の脚部の τ*)
+  berode_kb = 1.0e-3
+  berode_tausc = 0.05
+  f_rockinc = 1              ! 岩盤の研磨(掃流砂の容量に比例)
+  rock_beta = 0.05
+  rock_hstar = 0.05
+  fluv_taufac = 0.2304       ! (n_s/n)² = (0.012/0.025)²
+/

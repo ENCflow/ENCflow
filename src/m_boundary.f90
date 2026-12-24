@@ -36,7 +36,7 @@ module m_boundary
   use m_parallel, only : par_stop, par_warn, is_root, dcp, &
                        par_allreduce_sumr, par_allreduce_maxi
   use m_util, only : itoa
-  use m_sedform, only : t_ceqpar, sed_ceq    ! 区間流入の平衡濃度給砂(§84.9)
+  use m_sedform, only : t_ceqpar, sed_ceq, sed_beta_prof    ! 区間流入の平衡濃度給砂(§84.9)
   use list_boundary, only : t_list_boundary, list_boundary_read, &
                             nbsrcmax, nsrccmax, nsrcvmax
   use list_geomorph, only : nbmixmax         ! 混合粒径の粒径階の上限(区間流入の給砂の粒径階。§84.19)
@@ -561,6 +561,8 @@ subroutine m_boundary_makebdc(b, p, g, s, gwc)
     ! 乾いたセルは 0。係数は geomorph の init_suspend が m_boundary_set_ceq で b に登録済み。
     ! 混合粒径(s%bmf がある)では、流入セルの交換層の粒径階 1 の割合も掛ける(河床からの巻き上げと
     ! 同じ = 流入が流入セルの河床と釣り合う。掛けないと割合が 1 未満のとき入口に粒径階 1 が溜まる。§123.7)
+    ! 砂粒の粗度 sed_rn は巻き上げと同じく τ* に使い、沈降の係数を流れで変えるとき(f_suspbeta = 1)は平衡の
+    ! 水深平均濃度 C_eq/β にする(一定の susp_beta では割らない。§212)
     if (b%inflow(ifl)%cs_eq > 0) then
       if (.not. b%have_ceq) then
         call par_stop("list_bound_inflow: inflow_cs_eq=1 requires suspended sediment (f_suspend=1)")
@@ -577,8 +579,10 @@ subroutine m_boundary_makebdc(b, p, g, s, gwc)
           b%csin(i2,j2) = 0.0
           if (s%h(i2,j2) <= p%dd) cycle
           hh = max(s%h(i2,j2), p%dv)
-          taus = g%rn(i2,j2)**2 * s%vv(i2,j2)**2 / (b%ceqpar%sgrav * b%ceqpar%d50 * hh**(1.0/3.0))
+          taus = min(g%rn(i2,j2), b%ceqpar%rns)**2 * s%vv(i2,j2)**2 / (b%ceqpar%sgrav * b%ceqpar%d50 * hh**(1.0/3.0))
           b%csin(i2,j2) = b%inflow(ifl)%cs_fac * sed_ceq(b%ceqpar, taus)
+          if (b%ceqpar%bprof) b%csin(i2,j2) = b%csin(i2,j2) / sed_beta_prof(b%ceqpar%wf, b%ceqpar%ck, &
+                                                b%ceqpar%gg, g%rn(i2,j2), s%vv(i2,j2), hh)
           if (bmx) b%csin(i2,j2) = b%csin(i2,j2) * s%bmf(i2,j2,1)
         end do
       end block
@@ -698,12 +702,13 @@ end subroutine
 !   時刻は t0 + dt·it0(新しい計算は t0、再開(f_state_restore = 1)は保存の
 !   時刻)。式は m_state_updatetime が s%t に入れる式と同じで(既定のビルドは
 !   -ffp-contract=off なので同じ値)、通しの計算がステップ it0 の makebdc で
-!   埋めた値と一致する。swflow の init の boundary_h がこの値で規定セルの水深を
-!   置き直すので、埋めないと型既定値 0 で置かれて規定セルが計算の初めに不正に
-!   排水され(実際に踏んだバグ)、t0 の値で埋めると再開の最初のステップだけ保存
-!   した水深が t0 の規定水位で上書きされる(§7.4)。m_boundary_init は状態の
-!   読み込みより前に走って it0 を知らないので、ここで埋める。init の時点の s%t は
-!   再開でも t0 のまま(m_main が全モジュールの init の後で進める)なので使わない。
+!   埋めた値と一致する。新しい計算と f_state_restore = 2 では、swflow の init の
+!   boundary_h がこの値で規定セルの水深を置くので、埋めないと型既定値 0 で置かれて
+!   規定セルが計算の初めに不正に排水される(実際に踏んだバグ)。再開
+!   (f_state_restore = 1)の init は、保存した水深をそのまま使い、置き直さない
+!   (§7.10)。m_boundary_init は状態の読み込みより前に走って it0 を知らないので、
+!   ここで埋める。init の時点の s%t は再開でも t0 のまま(m_main が全モジュールの
+!   init の後で進める)なので使わない。
 !   MPI: 値は群ごとのスカラーで、全ランクが同じ時系列から同じ値を求める(通信不要)
 !----------------------------------------------------------------------
 subroutine m_boundary_set_stage_start(b, p, s)

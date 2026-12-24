@@ -58,6 +58,7 @@ module m_swflow_enc
   public :: m_swflow_enc_set_plot_walls  ! 水田の区画の畦畔・落水口の登録(表現 B。m_paddy が呼ぶ。§127.8)
   public :: m_swflow_enc_plot_walls_on   ! 区画の畦畔があるか(m_geomorph の掃流砂の除外。§127.11)
   public :: m_swflow_enc_plot_wall       ! エッジが区画の畦畔・落水口か(同上)
+  public :: swall_edge                   ! エッジが海岸堤防の仮想壁面か(m_geomorph の掃流砂の除外。§207)
   public :: m_swflow_enc_edge_flux             ! 測線計測のエッジ流量の観測口(opt%have_edge_flux と対)
   public :: m_swflow_enc_nest_export, m_swflow_enc_nest_import   ! ネスティングのエッジ量の窓・帯(nesting_plan §3.5)
   public :: e_bc_wall                          ! m_nest が子の外縁条件(壁)を検査するため
@@ -340,7 +341,7 @@ module m_swflow_enc
     integer :: nval = 0                     ! 時系列データ数
     real, allocatable :: val(:,:)           ! 時系列 (1:2, 1:nval) = (s, 割合0〜1)
     real :: zcrest0 = 0.0                   ! 初期天端(セル対を帯内に持つランクのみ有効)
-    real :: zgnd0 = 0.0                     ! 基準地盤(同上)
+    real :: zgnd0 = 0.0                     ! 基準地盤 = 入力の地盤(同上)
     real :: zeff = 0.0                      ! 現時刻の実効天端(breach_update が更新)
   end type
   type t_enc_channel
@@ -465,7 +466,7 @@ module m_swflow_enc
   !     zeff(t) = zgnd0 + f(t)·(zcrest0 − zgnd0)
   !   f>=1 は zcrest0、f<=0 は zgnd0 に厳密固定=無破堤とのビット一致条件。
   !   履歴状態なし(t の純関数)のため save/restore 対象外。基準地盤
-  !   zgnd0 は init 時の堤内地セルの s%z で静的(侵食に追従しない)。
+  !   zgnd0 は堤内地セルの入力の地盤 g%z で静的(侵食に追従しない。§7.10)。
   !   型と状態を親に置くのは frw/wfrac/cwx と同じ様式(submodule 内に
   !   置けない理由は §13 の classic flang 系不具合2件)
   ! 行バケット: 行 jc にあるサイトの並び ibrs(ibr0(jc):ibr1(jc))。
@@ -1014,10 +1015,9 @@ module m_swflow_enc
       integer, intent(in) :: ai, aj, bi, bj
       logical :: res
     end function
-    module subroutine breach_init(p, g, s, ch)
+    module subroutine breach_init(p, g, ch)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
-      type(t_state), intent(in) :: s
       type(t_list_channel), intent(in) :: ch
     end subroutine
     module subroutine breach_update(t)
@@ -1689,9 +1689,9 @@ subroutine m_swflow_enc_init(p, g, b, s)
   ! 空隙率が時間変化する機能(s%gv_active。§63.1)も毎ステップ更新の対象)
   if (chn%have_width .or. sct%have_sect .or. s%gv_active) call update_af(g, s)
 
-  ! 破堤サイトの解釈・検証・行バケット構築(zbank の帯と s%z を読むため
-  ! この位置。have_breach を設定する)
-  call breach_init(p, g, s, chlist)
+  ! 破堤サイトの解釈・検証・行バケット構築(入力の地盤 g%z と zbank の帯を読む。
+  ! have_breach を設定する)
+  call breach_init(p, g, chlist)
 
   ! 初期条件を設定する
   call init_enc_status(p, g, s, sx_mod)
@@ -1715,12 +1715,13 @@ subroutine m_swflow_enc_init(p, g, b, s)
   !   降雨は s%pre=0(makepre は run_main が初期化後に呼ぶ)、ソースは q=0
   !   (makebdc 未実行)で、どちらも構造的に +0 となる。規定水位は
   !   m_boundary_set_stage_start が時間ループの開始の時刻で埋めてある。
-  !   restore 時も安全: 保存状態は最終ステップの boundary_h 適用後
-  !   なので、ため池転送は冪等(保存 h>0 はため池満杯時のみ)で、規定セルも
-  !   保存の時刻の規定水位で置いた水深に戻る(§7.4)。
   !   この前提を崩す変更(makepre の前倒し、pre の初期条件化等)を
-  !   する場合はここを要再検討(developer.md §15)
-  call boundary_h(p, g, b, s, sx_mod)
+  !   する場合はここを要再検討(developer.md §15)。
+  ! 再開(f_state_restore = 1)では呼ばない: 保存した水深は、最終ステップの
+  ! boundary_h の後に河床変動・浸透・蒸発散が進めた値で、通しの計算はその値で
+  ! 次のステップに入る。ここで置き直すと、規定セルの水深がその分だけずれる
+  ! (実バグ。§7.10)。f_state_restore = 2 は新しい時間軸で始まるので置き直す
+  if (p%f_state_restore /= 1) call boundary_h(p, g, b, s, sx_mod)
 
   ! エッジの強制条件(境界面流量)を初期水深から初期化する(complete が
   ! mn1→mn にコミットするので、初回ステップの RK が読む「前ステップの
@@ -4235,8 +4236,16 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     !   辺の両側のセルの係数 R (1/m) を、摩擦と同じ辺の水深 hhe と辺の Manning の n で計算して
     !   平均し、半陰の抗力 R_e·|V| を足す。家屋の抗力と同じく gv を掛けない(単位面積あたりの
     !   力を ρh で割った項)。無効のときは配列がなく、この判定だけが増える
-    if (g%nveg > 0) tfe = tfe - 0.5 * (vegdrag_coef(g, i, j, hhe, rne, ge) &
-                                       + vegdrag_coef(g, in, jn, hhe, rne, ge)) * vve
+    if (g%nveg > 0) then
+      if (s%vl_active) then
+        ! 木の流出と倒伏(fn_vegloss。§208): セルの C_D·a に、残っている抵抗の割合 s%vgf を掛ける
+        tfe = tfe - 0.5 * (vegdrag_coef(g, i, j, hhe, rne, ge, s%vgf(i,j)) &
+                           + vegdrag_coef(g, in, jn, hhe, rne, ge, s%vgf(in,jn))) * vve
+      else
+        tfe = tfe - 0.5 * (vegdrag_coef(g, i, j, hhe, rne, ge) &
+                           + vegdrag_coef(g, in, jn, hhe, rne, ge)) * vve
+      end if
+    end if
 
     ! 集積流木の抵抗(fn_dwtrap と f_dwjam = 1。§50.7)
     !   集積を多孔質の障害物として、半陰の抗力 κ0·min(w_e/h_f, φ)·|V| を足す。
@@ -4981,7 +4990,7 @@ subroutine build_fwd(p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer :: i, j, jlo, jhi
-  integer :: mw                   ! 仮想壁面の辺の扱い(fwd_wall。1: 振り替えない, 2: 壁がないものとして数える)
+  integer :: mw                   ! 仮想壁面の辺の扱い(fwd_wall の 0〜3)
   real :: nb, sh, s1d, ka, kb
   logical :: ok_c, ok_n, plane, walls
 
@@ -5015,7 +5024,10 @@ subroutine build_fwd(p, g, s)
       if (i < g%nx .and. j >= dcp%js - 1) then
         ok_n = fwd_cell(g, i+1, j)
         if (walls) mw = fwd_wall(g, s, i, j, 5, i+1, j)
-        if (ok_c .and. ok_n .and. mw /= 1 .and. fwd_pair(g, i, j, i+1, j)) then
+        if (mw == 1) then
+          ! 流量が式だけで決まる壁の辺: 受け持つ壁の長さの、通過幅を超える分だけを持つ(壁の端・閉じた角。§211)
+          chn%fwd(4,i,j) = max(chn%wlw(4,i,j), 1.0)
+        else if (ok_c .and. ok_n .and. mw /= 3 .and. fwd_pair(g, i, j, i+1, j)) then
           ! 3: 斜め先は相手の端の横のセル。κ は相手の端の横断(j 方向)の 2 階差分
           if (plane) then
             ka = kap_lat(g, s, i+1, j, 0, 1)
@@ -5030,7 +5042,9 @@ subroutine build_fwd(p, g, s)
         ! 成分2: (i,j)-(i,j+1)。斜め先は (i±1,j+1) と (i±1,j)
         ok_n = fwd_cell(g, i, j+1)
         if (walls) mw = fwd_wall(g, s, i, j, 7, i, j+1)
-        if (ok_c .and. ok_n .and. mw /= 1 .and. fwd_pair(g, i, j, i, j+1)) then
+        if (mw == 1) then
+          chn%fwd(2,i,j) = max(chn%wlw(2,i,j), 1.0)
+        else if (ok_c .and. ok_n .and. mw /= 3 .and. fwd_pair(g, i, j, i, j+1)) then
           if (plane) then
             ka = kap_lat(g, s, i, j+1, 1, 0)
             kb = kap_lat(g, s, i, j, 1, 0)
@@ -5042,7 +5056,7 @@ subroutine build_fwd(p, g, s)
         if (i < g%nx) then
           ! 成分1: (i,j)-(i+1,j+1)。両端が共有する側方セル (i+1,j), (i,j+1)
           if (walls) mw = fwd_wall(g, s, i, j, 8, i+1, j+1)
-          if (ok_c .and. mw /= 1 .and. fwd_cell(g, i+1, j+1) .and. fwd_pair(g, i, j, i+1, j+1)) then
+          if (ok_c .and. mw /= 1 .and. mw /= 3 .and. fwd_cell(g, i+1, j+1) .and. fwd_pair(g, i, j, i+1, j+1)) then
             ! 3: κ は両端と側方セルの組の 2 階差分(側方セルの和 − 両端の和)
             if (plane) ka = kap_diag(g, s, i+1, j, i, j+1, i, j, i+1, j+1)
             sh = (sblk(g, s, i, j, i+1, j, i+1, j+1, ka, mw == 2) + sblk(g, s, i, j, i, j+1, i+1, j+1, ka, mw == 2) &
@@ -5052,7 +5066,7 @@ subroutine build_fwd(p, g, s)
           end if
           ! 成分3: (i,j+1)-(i+1,j)。共有する側方セル (i+1,j+1), (i,j)
           if (walls) mw = fwd_wall(g, s, i, j+1, 3, i+1, j)
-          if (ok_n .and. mw /= 1 .and. fwd_cell(g, i+1, j) .and. fwd_pair(g, i, j+1, i+1, j)) then
+          if (ok_n .and. mw /= 1 .and. mw /= 3 .and. fwd_cell(g, i+1, j) .and. fwd_pair(g, i, j+1, i+1, j)) then
             if (plane) ka = kap_diag(g, s, i+1, j+1, i, j, i, j+1, i+1, j)
             sh = (sblk(g, s, i, j+1, i+1, j+1, i+1, j, ka, mw == 2) + sblk(g, s, i, j+1, i, j, i+1, j, ka, mw == 2) &
                 + sblk(g, s, i+1, j, i+1, j+1, i, j+1, ka, mw == 2) &
@@ -5073,34 +5087,49 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 仮想壁面の辺 (i,j)-(in,jn) の、開口の動的な振り替えの扱い(f_wall_length = 1 だけが呼ぶ。§203)。k は向き 1〜8
-!   0: 壁でない辺と、逆止弁(f_bank_mode = 1)の河道の堤防。これまでどおり振り替える
-!   1: 流量が越流などの式だけで決まる壁。振り替えない(受け持つ壁の長さは、重み wlw が決めている)
-!   2: 逆止弁(f_seawall_mode = 1)の海岸堤防。陸から海へ出る流れは壁のない計算と同じなので、壁の向こうのセルを
-!      塞がりと数えずに振り替える
-!   逆止弁の壁を越える越流の流量は、重みを fwd で割って掛ける(wall_weight)ので、ここの扱いによらない
+!   0: 壁でない辺と、逆止弁(f_bank_mode = 1)の河道の堤防が開いているとき(陸の水位 ≥ 川の水位。水は壁のない計算と
+!      同じに流れる)。塞がりに応じて振り替える
+!   1: 流量が越流などの式だけで決まる壁(閉じた逆止弁を含む)。塞がりによる振り替えはしない。受け持つ壁の長さは重み wlw が
+!      決めていて、軸の辺の重みが 1 を超える所(壁の端・閉じた角)では、fwd = 重みにする。辺の流速を式の流速より大きく
+!      せずに、セルの平均の流速も、流量と同じ重みで足すため(fwd はセルの平均の流速・流量と連続式の両方に掛かる。§211)
+!   2: 逆止弁(f_seawall_mode = 1)の海岸堤防が開いているとき。0 と同じだが、壁の向こうのセルを塞がりと数えない
+!   3: 水田の区画の落水口。振り替えない(装置の流量は管・堰の流量そのもので、壁の長さによらない)
+!   壁の式の流量は、重みを fwd で割って掛ける(wall_weight)ので、ここの扱いによらない
 !----------------------------------------------------------------------
 function fwd_wall(g, s, i, j, k, in, jn) result(mode)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer, intent(in) :: i, j, k, in, jn
   integer :: mode
-  real :: zc
+  integer :: kp
+  real :: zc, wsd                 ! wsd: 水位の差(中心 − 近傍)
   mode = 0
   if (chn%have_swall) then
     if (swall_edge(g, i, j, in, jn)) then
       mode = 1
-      if (chn%f_swall_mode == e_bank_oneway) mode = 2
+      if (chn%f_swall_mode == e_bank_oneway) then
+        wsd = (s%z(i,j) + max(s%h(i,j), 0.0)) - (s%z(in,jn) + max(s%h(in,jn), 0.0))
+        if (g%ssw(i,j) > 0) wsd = -wsd
+        if (wsd >= 0.0) mode = 2
+      end if
       return
     end if
   end if
   if (chn%have_bank) then
     if (bank_edge(g, s, i, j, in, jn)) then
-      if (opt%f_bank_mode /= e_bank_oneway) mode = 1
+      mode = 1
+      if (opt%f_bank_mode == e_bank_oneway) then
+        wsd = (s%z(i,j) + max(s%h(i,j), 0.0)) - (s%z(in,jn) + max(s%h(in,jn), 0.0))
+        if (g%rw(i,j) > 0) wsd = -wsd
+        if (wsd >= 0.0) mode = 0
+      end if
       return
     end if
   end if
   if (chn%have_pwall) then
-    if (pwall_kind(g, i, j, k, in, jn, zc) > 0) mode = 1
+    kp = pwall_kind(g, i, j, k, in, jn, zc)
+    if (kp == 1) mode = 1
+    if (kp == 2) mode = 3
   end if
 end function
 
@@ -5584,7 +5613,10 @@ end function
 !   遷移点と堰天端が入力から整合する)。なければ掘り込み深さ分布 g%drw。
 !   河道セル(rw>0)のみ。ため池(rscap>0)とダム捕捉帯は hrs 系の
 !   機構と競合するため σ 非適用(D=0)。天端 screst を記録して init 時点の
-!   河床 s%z との差で D を作り、河床変動後は m_swflow_enc_sdep_update が追従させる
+!   河床 s%z との差で D を作り、河床変動後は m_swflow_enc_sdep_update が追従させる。
+!   どの天端を記録するかは入力の河床 g%z で決める。s%z で決めると、河床が天端より
+!   高い時に保存して再開したセルだけ天端の記録がなくなり、河床が下がっても D が
+!   戻らない(実バグ。§7.10)
 !----------------------------------------------------------------------
 subroutine build_sdep(g, b, s)
   type(t_geoinfo), intent(in) :: g
@@ -5592,6 +5624,7 @@ subroutine build_sdep(g, b, s)
   type(t_state), intent(in) :: s
   integer :: i, j, ist, k
   real :: d
+  logical :: okbank
 
   allocate(sct%sdep(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   allocate(sct%sfl(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)   ! 河道は冪の形(§26.3)
@@ -5601,16 +5634,16 @@ subroutine build_sdep(g, b, s)
       if (g%x(i,j) <= 0) cycle
       if (g%rw(i,j) <= 0) cycle
       if (g%rscap(i,j) > 0.0) cycle
-      ! 天端: 堤防の天端が河床より上ならそれ、なければ掘り込み指定の
+      ! 天端: 堤防の天端が入力の河床より上ならそれ、なければ掘り込み指定の
       ! 元地盤 g%z + drw(g%z は入力地形 = 初期河床。河床が動いても天端は
       ! 動かない = 河床低下で D が増え、堆積で減る。天端まで埋まれば D = 0 で
       ! 矩形に退化)。初期(s%z = g%z)の D は従来の定義と同値
       d = 0.0
-      if (g%bank_active) then
-        if (g%zbank(i,j) > zbank_min) d = max(g%zbank(i,j) - s%z(i,j), 0.0)
-      end if
-      if (d > 0.0) then
+      okbank = .false.
+      if (g%bank_active) okbank = g%zbank(i,j) > max(zbank_min, g%z(i,j))
+      if (okbank) then
         sct%screst(i,j) = g%zbank(i,j)
+        d = max(sct%screst(i,j) - s%z(i,j), 0.0)
       else if (g%drw_active) then
         if (g%drw(i,j) > 0.0) then
           sct%screst(i,j) = g%z(i,j) + g%drw(i,j)

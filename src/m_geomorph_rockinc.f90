@@ -204,10 +204,11 @@ module subroutine calc_rockinc(gm, p, g, s, dts)
       vv2 = s%vv(i,j)**2
       rn2 = g%rn(i,j)**2
       h0 = max(s%sd(i,j), 0.0)
-      ! セルの掃流砂容量(単位幅の固体流砂量。流砂量式・有効掃流力の比は calc_fluvial と同じ)。
+      ! セルの掃流砂容量(単位幅の固体流砂量。流砂量式・有効掃流力の比・砂粒の粗度 sed_rn(§212)は
+      ! calc_fluvial と同じ。下の剥離の τ_b は流れの粗度 n のまま)。
       ! 研磨の駆動量と薄層の排出率の診断に使う
       qc = 0.0
-      taus = taufac_h(gm%flv, hh) * rn2 * vv2 / (gm%sgrav * gm%d50 * hh**(1.0/3.0))
+      taus = taufac_h(gm%flv, hh) * min(g%rn(i,j), gm%rns)**2 * vv2 / (gm%sgrav * gm%d50 * hh**(1.0/3.0))
       if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
       if (taus > gm%tausc) then
         qc = qbs_rock(gm%f_qbform, taus, gm%tausc) * gm%flv%qbcoef

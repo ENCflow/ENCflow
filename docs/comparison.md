@@ -91,7 +91,7 @@
 | [非静水圧・分散波(ソリトン分裂・波状段波・孤立波)](users_guide/nonhydrostatic.md) | △ 1 層非静水圧補正(射影法。活性集合・砕波スイッチ) | SWASH, NEOWAVE, FUNWAVE, GeoClaw-Bouss | 専用モデルの精度は競わず、分散性が本質の区間だけ補正する(無効時はゼロ追加)。線形波・孤立波は 1 層理論に 1% 以内 |
 | [サブグリッド河道(σ断面・幅)](users_guide/channel.md) | ○ | LISFLOOD-FP, HEC-RAS(1D-2D), SFINCS(サブグリッド地形。河道に限らない) | 1 セル 1 水位+σ(h) は独自色 |
 | [構造物(破堤・ポンプ・カルバート・樋門・分水・ダム操作)](users_guide/structure.md) | ○ | HEC-RAS, TUFLOW, MIKE, SOBEK(SFINCS は薄い壁・堰・排水ポンプ・カルバートまで) | 無償・公開勢では手薄な領域 |
-| [樹木・樹林の抵抗(水害防備林・河道内樹林・海岸林)](users_guide/geoinfo.md#樹木樹林の抵抗) | ○ 層ごとの C_D·a(3 層まで)。水没時は Baptist の式か樹高までの抗力 | Delft3D(trachytope), Nays2DH(樹木の抗力) | Delft3D と同じ水没の式を、家屋群と独立の層で与える。林分の諸元から値を作る手引き付き。倒伏・折損・流木化はない |
+| [樹木・樹林の抵抗(水害防備林・河道内樹林・海岸林)](users_guide/geoinfo.md#樹木樹林の抵抗) | ○ 層ごとの C_D·a(3 層まで)。水没時は Baptist の式か樹高までの抗力 | Delft3D(trachytope), Nays2DH(樹木の抗力) | Delft3D と同じ水没の式を、家屋群と独立の層で与える。林分の諸元から値を作る手引き付き。[木の流出と倒伏](users_guide/vegloss.md)はセル単位の概算 |
 | [降雨流出・遮断・蒸発散](users_guide/forcing.md) | ○ 樹冠・Hamon/Thornthwaite・減率 | RRI, GSSHA, MIKE SHE, SHETRAN | 水理特化勢は持たない(SFINCS は rain-on-grid+浸透(定数・CN・Green-Ampt・Horton)まで。遮断・蒸発散・地下水はない) |
 | [地下水](users_guide/gwflow.md) | ○ 2 層(土層+風化基岩層)+井戸揚水+河床交換能(上限形と、MODFLOW RIV 相当の漏水係数形) | MIKE SHE, SHETRAN, GSSHA, ParFlow | 平面 2 次元で 2 層は少数派。河川との交換は河道マスクのセルで表す。河岸貯留を Cooper & Rorabaugh・Hall & Moench の解で検定 |
 | [鉛直不飽和浸透(Richards)](users_guide/vz.md) | △ 少数の共有参照柱で 1 次元 Richards(小杉式)を解き、区画の土層厚で読み出す(谷 2023) | HYDRUS-1D(鉛直 1 次元の専用), MIKE SHE, SHETRAN, ParFlow | セルごとの鉛直格子は持たない(状態は柱数×層数)。出口へ直接排水し、側方の遅れは解かない。地下水(2 層)・積雪・地形変化などとは併用不可 |
@@ -237,6 +237,8 @@ ENCflow の位置づけを、全体の位置(3.1)、個別のモデルとの対�
 
 - **再現性**: ランク数によらないビット再現、リスタートの厳密性、結果を ULP=0(ビット単位の完全一致)で照合する検証の規律
   を、商用を含めて明示して保証する製品はほぼない。研究の再現性の主張として強い(§2 の並列化・リスタート厳密性の行)。
+  これは同じ結果を何度でも得られることで、結果が現実に合うこととは別である。理論・実験・現地の観測とどこまで合うかは
+  [検証の一覧](validation.md)にある。
 - **移植性(外部ライブラリなし)**: 外部のライブラリを使わず(標準規格の MPI と OpenMP だけ)、Fortran だけで書き、GeoTIFF
   と inflate(圧縮の展開)も自前で実装する。この移植性はほかに例がない。
   - ほかのモデル: TELEMAC は METIS などに、Delft3D は多数のライブラリに依存し、ANUGA は Python の環境を前提にする。

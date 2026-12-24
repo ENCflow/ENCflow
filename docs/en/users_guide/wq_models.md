@@ -13,7 +13,7 @@ by evaporation with precipitation and dissolution. The implementation is in
 `src/m_wq.f90` (sources, vertical exchange, ledger), with the transport in
 `src/m_swflow_enc_scalar.f90` (`advect_scalar`) and `src/m_gwflow_lateral.f90`
 (accompanying transport underground); the design history is in
-developer.md §30, §145 and docs/wq_metal_plan.md.
+developer.md §30, §145, §206 and docs/wq_metal_plan.md.
 
 **Contents**
 
@@ -166,8 +166,8 @@ cells that dry up by infiltration the particulate part goes underground too
 (all of it when the cell dries up; the suspended sediment drops to the bed in
 the same cell). $`(1 - f_d)c_q w_f/v_h`$ is identical to "metal/sand mass
 ratio × sand deposition flux $`w_f C_{ss}`$" (when the settling coefficient of
-suspended sediment `susp_beta` is 1), the gross deposition of the
-particulate phase. Resuspension from the bed is left to the surface pool
+suspended sediment is 1: `susp_beta` = 1 and `f_suspbeta` = 0), the gross
+deposition of the particulate phase. Resuspension from the bed is left to the surface pool
 plus shear washoff (§5), so `f_wq_settle = 1` is recommended. The published
 $`K_d`$ ranges (Pb 10⁴–10⁶, Cu, Zn, Cd 10³–10⁵, As 10¹–10³ L/kg, Cs 10³–10⁴)
 are the compilations of Sheppard & Thibault[^sheppard90], IAEA
@@ -264,6 +264,9 @@ properties.
 - **The concentration at the start and the total washoff are set by the same coefficient.** The concentration only falls
   in proportion to the mass left, so when the measurements show a high concentration at the start and a small total, no
   value of $`k`$ matches both.
+- **A sum of components with different coefficients can match the concentration at the start and the total separately.** The
+  formula is proportional to $`B`$, so the results of the components can simply be added. The concentration of the runoff is
+  $`C = \sum_i k_i B_i`$, set at first by the component washed off quickly and later by the one washed off slowly.
 - **The mass left keeps approaching 0.** On real roads, washoff may almost stop with a part of the load still there. Forms
   that multiply the formula by an upper limit of the fraction that can be washed off have also been
   proposed[^egodawatta07][^muthusamy18].
@@ -310,7 +313,8 @@ $`r`$ is the buildup rate (`wq_bd_rate` or the map `fn_wq_map` with
 `f_wq_map = 1`), $`P`$ the rainfall intensity reaching the ground and
 $`\tau = \rho g n^2 |\mathbf{V}|^2/h^{1/3}`$ the bed shear stress closed with
 the Manning law (N/m²). The buildup update is the exact exponential form
-(unconditionally stable) and the washoff acts on wet cells only.
+(unconditionally stable) and the washoff acts only on cells deeper than the
+moving-front depth limit `dd` (1 mm by default).
 
 - **The raindrop term** $`k_r P`$ (`wq_wash_kr`) corresponds to the exponential form of §5.1 (with an exponent of 1).
   It is related to the coefficient of SWMM by $`k_r\,[1/\mathrm{m}] = 1000\,c_1\,[1/\mathrm{mm}]`$.
@@ -323,6 +327,33 @@ the Manning law (N/m²). The buildup update is the exact exponential form
   initial pool or `f_wq_settle = 1`); otherwise the run stops at initialization. A deposition map of radionuclides is
   represented as "rate 0 + initial pool `fn_wq_bd0` + washoff + decay".
 
+With fractions $`a_i`$ in `wq_pool_frac` (up to 4; they add up to 1), the pool is split into components with different
+washoff coefficients. Each component has the same form as the formulas above; splitting by fixed fractions and adding up
+is a simplification of ENCflow's own.
+
+```math
+\frac{dB_i}{dt} = a_i\,r\left(1 - \frac{B_i}{a_i B_{\max}}\right),
+\qquad
+\lambda_i = k_{r,i}\,P + k_{f,i}\,\max\!\left(\frac{\tau}{\tau_c} - 1,\ 0\right),
+\qquad
+\sum_i B_i\left(1 - e^{-\lambda_i\Delta t}\right) \to c_q
+```
+
+- **The total buildup is the same as without the split.** Adding the formula over the components gives back the buildup
+  formula of $`B = \sum_i B_i`$. The initial pool is split by the fractions as well. The exception is when the initial
+  pool or matter that settled back exceeds the limit $`a_i B_{\max}`$ of a component: that component only stops building
+  up and is not reduced, so the total becomes slightly larger than without the split.
+- **In the water there is a single concentration.** Which component the washed-off matter came from is not kept. Matter that
+  settles back (`f_wq_settle = 1`) therefore enters the components by the fractions $`a_i`$ (also a simplification of
+  ENCflow's own).
+- **First-order decay takes the same fraction from every component.** The critical shear stress $`\tau_c`$ is common to all
+  components as well.
+- **It cannot be combined with the precipitate**, because the component that dissolves again is not defined (the run stops
+  at initialization).
+- **The flow and the transport are computed once.** More components only add their arrays and updates of the pool.
+- **The sum of the fractions** may differ from 1 by up to 10⁻⁵ (three values of `0.333333`, for example); the fractions are
+  then divided by the sum. A larger difference stops the run at initialization.
+
 ### 5.3 How to use it, and its limits
 
 From the results of the [example street_washoff](../../../examples/street_washoff/en/README.md), which computes the street
@@ -331,9 +362,17 @@ experiment, choose as follows.
 - **For the total load**, `wq_wash_kr` alone is enough. As a guide, it is 90 /m for road sediment of mixed grain sizes and
   200 /m for fine, silt-sized sediment. With the customary value of SWMM, 181 /m, the washoff of the mixed sediment was
   1.7 to 2.4 times that of the experiment.
-- **For the high concentration at the start**, split the load into a part washed off quickly and a part washed off slowly,
-  and add 2 runs with different coefficients. The washoff formula is proportional to $`B`$, so the results can be
-  superposed.
+- **For the high concentration at the start**, split the pool into a component washed off quickly and one washed off slowly
+  (`wq_pool_frac`). For the mixed sediment of the experiment, with 12 % at 500 /m and 88 % at 60 /m, the concentration at
+  the start in the rains of 50 and 80 mm/h was 0.90 to 1.04 times the measured one (0.75 to 0.84 times with one
+  component). To search for the fractions that match observations, run each component once as a single component, then
+  multiply by the fractions and add; no further run is needed.
+- **To estimate the volume that stores the first runoff at the outlet of a town**, the change of the concentration at the outlet of a
+  street cannot be used as it is. At the outlet of a large town, water from near that has become weaker mixes with the
+  concentrated first water from far away. In a model town of 1.1 km × 0.55 km with a shower of 20 mm, the first 30 % of
+  the runoff carried 52 % of the load at the outlets of the streets and 34 to 57 % at the outlet of the town. The value at
+  the outlet of the town is smaller the farther the dirty blocks are from it (the
+  [example first_flush](../../../examples/first_flush/en/README.md), which also has a formula that ignores the travel time).
 - **For where the load remains**, use the shear term. With this term alone, however, the difference of the total with the
   rain intensity comes out smaller than in the experiment. The washoff also continues after the rain while the flow
   exceeds the critical value, so the concentration rose instead of falling as in the experiment.
@@ -662,6 +701,7 @@ representative values.
 | wq_bd_rate / wq_bd_max / wq_bd0 | — | buildup rate (kg/ha/day), cap and initial pool (kg/ha) (§5) | **literature value** ranges of the SWMM buildup[^rossman15]; a radionuclide deposition map goes in bd0 |
 | wq_wash_kr | — | raindrop washoff coefficient (1/m) | **literature value** customary value of SWMM 4.6 /in = 181 /m[^rossman16]; values obtained backwards from a street experiment are 60 to 200 /m by the grain size of the sediment (§5.1) |
 | wq_wash_kf / wq_wash_tauc | — | shear washoff coefficient (1/s) and critical shear stress (N/m²) | **calibration** no universal value |
+| wq_pool_frac | — (not split) | fractions of the components of the pool (up to 4; they add up to 1) (§5.2) | **calibration** no universal value; the values that match the mixed sediment of the street experiment are 0.12 for the component of 500 /m and 0.88 for that of 60 /m (§5.3) |
 | wq_gwc_conc / f_wq_gwc_in | — / 1 | fixed concentration of surcharge water (mg/L), removal at inlets (§6) | **customary value** sewage 10⁵–10⁷ CFU/100 mL (table of the chapter) / **method** |
 | wq_rain_conc / wq_in_conc | — | rain and boundary-inflow concentrations (mg/L) | **given** |
 | wq_stage_conc / wq_stage_series | — | concentration of water entering from water-level cells (mg/L; constant / time series); clean water when omitted | **given** |
@@ -691,6 +731,7 @@ representative values.
 |---|---|---|
 | [test/damwq](../../../test/damwq/en/README.md) | reservoir (completely mixed) and pond | closure of the ledger and preservation of a uniform concentration (the values of the analytical solution are kept by agreement with the reference results) |
 | [test/kdpart](../../../test/kdpart/en/README.md) | Kd partitioning and particulate settling | ledger closure and monotonicity with increasing Kd |
+| [test/wqwash](../../../test/wqwash/en/README.md) | buildup and washoff of the surface pool, components of the pool | exact solutions of the buildup, the raindrop term and the shear term; one run equals the sum of one run per component; settling back and decay; closure of the ledger; save → restart |
 | [test/gwseep](../../../test/gwseep/en/README.md) | infiltration → lateral flow → seepage | to_gw − seep = mass_gw; immobile at $`R`$ = 1e12 |
 | [test/sewer_wq](../../../test/sewer_wq/en/README.md) | sanitary risk of sewer surcharge | regression that checks the chain surcharge → inundation → spreading → decay by agreement with the reference results (closure of the ledger checked by hand) |
 | [test/tracer](../../../test/tracer/en/README.md) | Numerical diffusion of the first-order upwind transport | Spreading of a clean-water front D = u·Δx·(1−Cr)/2 at 1.03–1.07 times the theory, and lateral variance of a steady plume Dy = 0.29·u·Δy at 0.93 times (tolerance ±20 %) |

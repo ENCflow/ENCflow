@@ -266,7 +266,11 @@ module m_state
                                         ! 担う。確保は m_wq_init(f_wq_infil=1 のみ))
     real, allocatable :: bp(:,:)        ! 表面蓄積プール (g/m2。幾何面積基底 =
                                         ! セル内質量 bp×A。m_wq が確保・更新・保存し、
-                                        ! m_output が B 場(kg/ha)を書く。§30)
+                                        ! m_output が B 場(kg/ha)を書く。§30)。プールを
+                                        ! 成分に分けたとき(wq_pool_frac)は成分 1
+    real, allocatable :: bpx(:,:,:)     ! 表面蓄積プールの成分 2 以降 (g/m2。基底と担当は
+                                        ! bp と同じ。第 3 添字 2:成分の数。2 成分以上の
+                                        ! ときだけ m_wq が確保する。§206)
     real, allocatable :: hg2(:,:)       ! 風化基岩層の貯留水深 (m。柱状換算。
                                         ! m_gwflow_layer2 が確保・更新・保存する。
                                         ! f_gwlayer2=0 なら未確保。§16)
@@ -390,6 +394,21 @@ module m_state
                                         ! 抗力項に足す。§50.7)
     real :: dw_jamk = 0.0               ! 集積の抵抗の係数 κ0 = 2 C_D / (π d (1−φ)³) (1/m)
     real :: dw_jamphi = 0.0             ! 集積体の充填率 φ(水柱に占める実材積の割合の上限)
+    logical :: vl_active = .false.      ! 木の流出と倒伏の有効化(m_vegloss_init が設定。
+                                        ! swflow_enc・geomorph・driftwood・bedmotion が下の
+                                        ! 配列を読み書きする判定。§208)
+    real, allocatable :: vgs(:,:)       ! 立っている木の割合(0〜1。木を管理しないセルは −1)。
+                                        ! 確保・更新・保存は m_vegloss、m_output が Vs 場を書く
+    real, allocatable :: vgf(:,:)       ! 樹木の抵抗 C_D·a に掛ける割合 r_b + (1 − r_b)·vgs
+                                        ! (木を管理しないセルと、すべて立っているセルは 1。
+                                        ! m_vegloss が更新してハロまで交換し、swflow_enc が読む)
+    real, allocatable :: vgz(:,:)       ! 侵食を測る基準の地盤高 (m。計算の始めの s%z。
+                                        ! 規定底面運動の変位は m_bedmotion が一緒に加える)
+    real, allocatable :: vgl(:,:)       ! このステップに流木へ渡す立木の割合(m_vegloss が書き、
+                                        ! m_driftwood が直後に読む。木を管理しないセルは −1。
+                                        ! fn_driftwood の指定があるときだけ確保)
+    real, allocatable :: vgm(:,:)       ! 残っている根の強さに対するモーメントの比の期間最大
+                                        ! (f_out_vgs 指定時のみ確保。save 対象外。§7)
     real, allocatable :: hbd(:,:)       ! 流動瓦礫柱状量 (m3/m2 = m。貯留の意味論は
                                         ! h・hd と同一)。移流は swflow_enc がステップ
                                         ! 内で行い(bd_active)、破壊・停止・再流動は
@@ -1208,6 +1227,7 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%cqc)) deallocate(s%cqc)
   if (allocated(s%cg)) deallocate(s%cg)
   if (allocated(s%bp)) deallocate(s%bp)
+  if (allocated(s%bpx)) deallocate(s%bpx)
   if (allocated(s%hg2)) deallocate(s%hg2)
   if (allocated(s%vzp)) deallocate(s%vzp)
   if (allocated(s%sfp)) deallocate(s%sfp)
@@ -1279,6 +1299,11 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%wd)) deallocate(s%wd)
   if (allocated(s%wdmax)) deallocate(s%wdmax)
   if (allocated(s%wj)) deallocate(s%wj)
+  if (allocated(s%vgs)) deallocate(s%vgs)
+  if (allocated(s%vgf)) deallocate(s%vgf)
+  if (allocated(s%vgz)) deallocate(s%vgz)
+  if (allocated(s%vgl)) deallocate(s%vgl)
+  if (allocated(s%vgm)) deallocate(s%vgm)
   if (allocated(s%fxg)) deallocate(s%fxg)
   if (allocated(s%fxs)) deallocate(s%fxs)
   if (allocated(s%cqx)) deallocate(s%cqx)

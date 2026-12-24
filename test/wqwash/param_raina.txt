@@ -1,0 +1,64 @@
+!======================================================================
+! wqwash / raina: param_rain.txt の 2 成分を 2 回の計算に分けたときの、速い成分(1 成分)
+!   param_rain.txt と同じ面と雨で、初めの蓄積量の 12 % だけを置く。raina と rainb の和が、
+!   2 成分を 1 回で計算した param_rain.txt の結果と一致するかを見る。
+!======================================================================
+&list_sysparam
+  dt = 1.0
+  tt = 1800
+  dd = 1.0e-4               ! 上流端の薄い流れも濡れたセルとして扱う(既定は 1 mm)
+  dt_disp = 600
+  dt_file = 300
+  dt_recrd = 30
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_precip = '-'
+  fn_record = '-'
+  fn_wq = '-'
+  dir_data = 'data_wqwash'
+  dir_result = 'result_raina'
+  f_output_mode = 2
+  f_disp_debug = 1
+/
+
+&list_geoinfo
+  nx = 18
+  ny = 24
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'z_rain.txt'       ! 南へ 0.005 の勾配(make_wqwash.py)
+  rn0 = 0.015
+/
+
+! 初めから全面が濡れているように、2 mm の水を置く(洗い出しは、水深が dd を超えるセルで働く)
+&list_initial
+  f_htype = 0
+  h0 = 0.002
+/
+
+&list_bound_edge
+  f_bc_s = 1                ! 南の辺から自由に流出
+/
+
+&list_precip
+  prtype = 1
+  dt_prupdate = 1
+  prval(:,1) =    0,  60.0  ! (min, mm/h)
+  prval(:,2) =   10,  60.0
+  prval(:,3) =   11,  20.0
+  prval(:,4) =   20,  20.0
+  prval(:,5) =   21, 100.0
+  prval(:,6) = 9999, 100.0
+/
+
+&list_record
+  flxytype = 0
+  flxy(:,1) = 1, 23, 18, 23 ! 南の辺の 2 行手前を横切る測線(流量と物質の量)
+/
+
+&list_wq
+  wq_wash_kr = 500.0        ! 雨滴の洗い出し係数 (1/m)
+  fn_wq_bd0 = 'b0_raina.txt'   ! 初めの蓄積量 (kg/ha)
+/

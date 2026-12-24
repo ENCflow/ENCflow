@@ -23,7 +23,8 @@
                   水理試験の流量 × 試料の濃度(間は直線、初めの試料より前は初めの値)を雨の終わりまで積算する
   定常の値        STEADY の範囲(雨の 200〜290 s)の平均。立ち上がりの時刻は、定常の半分を初めて超えた時刻
   残留量          台帳の mass_pool_g の終わりの値(路面のプール)。計測は 7 区画の合計
-  2 成分          速い成分(fast)× a + 遅い成分(d4)×(1 − a)。a は 50 mm/h の残留量から決め、ほかの雨にも使う
+  2 成分          速い成分(fast)× a + 遅い成分(d4)×(1 − a)。a は 50 mm/h の残留量から決め、ほかの雨にも使う。
+                  D5 を 1 回で計算した結果(d5two。wq_pool_frac)は、同じ割合で足した値と比べる(one_run_table)
   D1〜D4 の重ね   D5 の粒度分布に最も近い D1〜D4 の割合(1 % 刻み)で、d1〜d4 の計算を足す
   係数の逆算      雨ごとに、雨滴型の計算(d1〜d5・fast)の係数と −ln(残留の割合)の関係を直線でつないで読む
 終わった計算の結果だけを扱う(H9999 がないものは表と図から外す)。
@@ -185,7 +186,7 @@ CACHE = {}
 
 def run(case):
     """1 つの計算の台帳と測線: t (s)、pot = 桝の測線の負荷 (g/s。2 列)、dep = 桝が取り除いた物質の積算 (g。2 列。
-    台帳の合計を測線の比で分ける)、edge・pool・rain (g)"""
+    台帳の合計を測線の比で分ける)、edge・pool・rain (g)、parts = プールの成分ごとの量 (g。成分に分けた計算だけ)"""
     if case in CACHE:
         return CACHE[case]
     d = rdir(case)
@@ -204,6 +205,7 @@ def run(case):
     s = pot.sum(axis=1)
     share = np.where(s[:, None] > 0, pot / np.maximum(s, 1e-30)[:, None], 0.5)
     CACHE[case] = {"t": t, "pot": pot, "dep": np.cumsum(out[:, None] * share, axis=0),
+                   "parts": [a[:n, k] for k, c in enumerate(head) if c.startswith("mass_pool") and c[9:10].isdigit()],
                    **{k: led[k + "_g"][:n] for k in ("out_stage", "out_edge", "mass_pool", "in_rain", "mass_surface",
                                                      "wash", "settle")}}
     return CACHE[case]
@@ -503,7 +505,31 @@ def tables():
                     hh, g = computed_curve(p)
                     txt += f" | {k} (runoff {hh[-1]:.2f} mm) " + " ".join(f"{x:.0f}" for x in flush(None, g, hh))
             print(f"  {c} {rain} mm/h: " + txt)
+    one_run_table()
     sens_table()
+
+
+def one_run_table():
+    """D5 の 2 成分を 1 回で計算した結果(d5two)と、同じ割合で 2 回の計算(fast・d4)を足した値の比べ"""
+    a1, a2 = mi.FRAC_D5
+    print(f"== D5 with two components in one run (wq_pool_frac = {a1:g}, {a2:g}) / sum of the runs fast and d4 with the same "
+          "fractions")
+    for rain in RAINS:
+        p, q = [(1.0, f"d5two_{rain}")], [(a1, f"fast_{rain}"), (a2, f"d4_{rain}")]
+        if not (have(p) and have(q)):
+            continue
+        x, y = series(p), series(q)
+        s = x["t"] <= mi.T_RAIN + 0.1
+        b = read_map(p[0][1], "B", None)
+        db = np.abs(b - sum(w * read_map(c, "B", None) for w, c in q)).max() / b.max()
+        early = x["t"] < T_EARLY
+        dc = [100 * np.nanmax(np.abs(x["c"] - y["c"])[w]) / np.nanmax(y["c"][s]) for w in (early, s & ~early, ~s)]
+        d = [r["dep"][s][-1] for r in (x, y)]
+        print(f"  {rain} mm/h: left {x['left']:.2f} / {y['left']:.2f} g (components in the one run: "
+              + " ".join(f"{v[-1]:.2f}" for v in run(p[0][1])["parts"]) + f" g), load into GP1 {d[0][0]:.2f} / {d[1][0]:.2f} and "
+              f"GP2 {d[0][1]:.2f} / {d[1][1]:.2f} g | largest difference: field of the sediment left {db:.0e}, concentration at "
+              f"the pots {dc[0]:.1f} / {dc[1]:.1f} / {dc[2]:.1f} % of the maximum (before {T_EARLY:g} s / until the rain "
+              "stops / after it)")
 
 
 def probe_col(case):

@@ -1,5 +1,5 @@
 #!/bin/bash
-# fixation: 定着の検定(逐次実行。off / on / weak / decay / rough / susp_off / susp_on / susp_on2
+# fixation: 定着の検定(逐次実行。off / on / weak / decay / rough / susp_off / susp_on / susp_on2 / susp_on3
 #   + リスタート分割 rt1 → rt2(rough と同じ設定))
 #   ./Run.sh
 # 合否は Check_fixation.py。save_* は save_*_serial にも複製(Run_MPI.sh の比較用)
@@ -20,6 +20,7 @@ set -o pipefail
 ./encflow param_susp_off.txt | tee -a Screen.log || exit 1
 ./encflow param_susp_on.txt | tee -a Screen.log || exit 1
 ./encflow param_susp_on2.txt | tee -a Screen.log || exit 1
+./encflow param_susp_on3.txt | tee -a Screen.log || exit 1
 rm -rf save_rt
 ./encflow param_rt1.txt | tee -a Screen.log || exit 1
 rm -rf save_rt1 && cp -r save_rt save_rt1       # 前半(t = 600 s)の保存値は成長則の検定が読む
@@ -37,7 +38,7 @@ for f in state.dat geomorph_fixation.dat; do
         rc=1
     fi
 done
-for c in off on weak decay rough susp_off susp_on susp_on2; do rm -rf save_${c}_serial && cp -r save_$c save_${c}_serial; done
+for c in off on weak decay rough susp_off susp_on susp_on2 susp_on3; do rm -rf save_${c}_serial && cp -r save_$c save_${c}_serial; done
 
 if [ $rc -eq 0 ]; then
     echo "=== fixation verification PASS ==="

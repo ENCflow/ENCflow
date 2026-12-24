@@ -21,6 +21,10 @@
   f_state_save = 1          ! 逐次と MPI の結果のバイト比較(Run_MPI.sh)に使う
   f_output_mode = 2         ! bil(float32)。Check_wallflow.py が読む
   f_out_h = 1
+  f_out_u = 1               ! 流速・単位幅流量。壁に接するセルの流速の判定に使う
+  f_out_v = 1
+  f_out_m = 1
+  f_out_n = 1
   f_check_cfl = 0
 /
 

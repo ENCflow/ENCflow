@@ -111,5 +111,7 @@ wave の Step 1 に出てくるクーラン数(`Cn_max` 列)と時間刻み `dt`
 
 - [ユーザーガイド](users_guide.md) — 設定と実行のリファレンス
   (第I部 全体像、第II部 横断機能、第III部 機能別リファレンスと解説ページ)
+- [検証の一覧](validation.md) — 理論・実験・現地の観測と、どこまで合い、
+  どこが合わないか
 - [他モデルとの比較](comparison.md) — ENCflow の位置付け
 - [developer.md](developer.md) — 設計思想と開発規約(開発に参加する方へ)

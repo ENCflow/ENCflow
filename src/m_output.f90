@@ -165,6 +165,9 @@ subroutine output_state(o, p, g, s, k)
   if (p%f_out_wd > 0 .and. allocated(s%wd)) call output_matrix(o, p, g, "Wd", s%wd, k)
   ! 集積流木 (m3/m2。fn_dwtrap 指定時のみ = 前提検証は m_driftwood_init。§50.7)
   if (p%f_out_wj > 0 .and. allocated(s%wj)) call output_matrix(o, p, g, "Wj", s%wj, k)
+  ! 立っている木の割合(0〜1。木を管理しないセルは −1。fn_vegloss 有効時のみ = 前提検証は
+  ! m_vegloss_init。§208)
+  if (p%f_out_vgs > 0 .and. allocated(s%vgs)) call output_matrix(o, p, g, "Vs", s%vgs, k)
   ! 流動瓦礫・堆積瓦礫・家屋の破壊率(fn_bldgdebris 有効時のみ = 前提検証は
   ! m_bldgdebris_init。§63)
   if (p%f_out_hbd > 0 .and. allocated(s%hbd)) call output_matrix(o, p, g, "Bf", s%hbd, k)
@@ -214,8 +217,12 @@ subroutine output_state(o, p, g, s, k)
   if (allocated(s%ri)) call output_matrix(o, p, g, "Ri", s%ri, k)
   ! 土層厚 (m。sd を実際に使うモデルの有効時のみ = require_sd 済み。§32)
   if (allocated(g%sd) .and. allocated(s%sd)) call output_matrix(o, p, g, "Sd", s%sd, k)
-  ! 表面蓄積プール (kg/ha = g/m2 × 10。プール有効時のみ。§30)
-  if (s%wq_active .and. allocated(s%bp)) call output_matrix(o, p, g, "B", 10.0*s%bp, k)
+  ! 表面蓄積プール (kg/ha = g/m2 × 10。プール有効時のみ。§30)。成分に分けたとき(§206)は合計
+  if (s%wq_active .and. allocated(s%bpx)) then
+    call output_matrix(o, p, g, "B", 10.0*(s%bp + sum(s%bpx, dim=3)), k)
+  else if (s%wq_active .and. allocated(s%bp)) then
+    call output_matrix(o, p, g, "B", 10.0*s%bp, k)
+  end if
   ! 沿岸の波浪場(fn_wavefield 有効時のみ。§90): 波高 Wh(不規則波は H_m0、規則波は H)・
   ! 平均波向 Wa(deg。進む向き、x 軸から反時計回り。無波セルは −9999)。f_wf_outdiag = 1
   ! のとき底面軌道流速 Wu(u_rms。m/s)・砕波散逸 Wb(W/m2)も。段 W2(wf_flow >= 1)は
@@ -306,6 +313,9 @@ subroutine output_summary(o, p, g, s, k)
   ! 流木の期間最大到達量 max(hd+wd)(f_out_wd。§50)
   if (p%f_out_wd > 0 .and. allocated(s%wdmax)) &
     call output_matrix(o, p, g, "Wd", s%wdmax, k)
+  ! 残っている根の強さに対する、木に働くモーメントの比の期間最大(f_out_vgs。倒伏を判定しないセルは −1。§208)
+  if (p%f_out_vgs > 0 .and. allocated(s%vgm)) &
+    call output_matrix(o, p, g, "Vm", s%vgm, k)
   ! 瓦礫の期間最大到達量 max(hbd+wbd)と流木・瓦礫込み最大流体力(§63)
   if (p%f_out_wbd > 0 .and. allocated(s%wbdmax)) &
     call output_matrix(o, p, g, "Bd", s%wbdmax, k)
