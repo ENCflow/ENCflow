@@ -294,7 +294,7 @@ Run everything directly in `test/diffusion`.
 
 ```
 make
-./Run.sh            # serial; runs the four configurations and judges them with Check_analytic.py (about 2 min)
+./Run.sh            # serial; runs the four configurations and judges them with Check_analytic.py (about 1 min with 4 threads, 2.5 min with 1)
 ./Run_MPI.sh 2      # MPI (N ranks, default 2); runs all but param_fine.txt, judges them and compares with the serial copies
 python3 Fig.py      # draws Figures 1 to 3 into figs/ (python3 Fig.py en draws the English ones into en/figs/)
 ```

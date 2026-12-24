@@ -256,7 +256,7 @@ $`(p_d/4)\Delta^2\partial^2 u/\partial y^2`$ です。(d) 判定。プローブ�
 
 ```
 make
-./Run.sh            # 逐次。4 つの構成を回し、Check_analytic.py で判定する(約 2 分)
+./Run.sh            # 逐次。4 つの構成を回し、Check_analytic.py で判定する(4 スレッドで約 1 分、1 スレッドで約 2 分半)
 ./Run_MPI.sh 2      # MPI(N ランク。既定 2)。param_fine.txt のほかの 3 つを回して判定し、逐次の写しとバイト比較
 python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```

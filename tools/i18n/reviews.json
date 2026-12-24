@@ -7736,9 +7736,9 @@
     {
       "source": "test/diffusion/README.md",
       "target": "test/diffusion/en/README.md",
-      "source_sha256": "7ca76f503c576c3844cd4f6a3c1d90f88f49afd55482056c386d3d9b33c12d21",
-      "target_sha256": "43cb839c69f62e5c5bf3225c01d37e9ffeed1200602a393d736aa43951b96516",
-      "reviewer": "Claude (Claude Code session; compared the text on the two configurations with virtual walls, the check, the table and the limits)",
+      "source_sha256": "4afaae88ff999eec6c5ab6c0c12b0331b51f2849c84ae5401d78e161bc44988d",
+      "target_sha256": "a4133588da1b56f5f0a7fb3266ae72c7cbbacaa6b01adf939ee59fa30de9e7ae",
+      "reviewer": "Claude (Claude Code session; the run time of Run.sh in the section on running, all other text unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
