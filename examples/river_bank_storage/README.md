@@ -331,18 +331,18 @@ Hall & Moench の形。下の段落)で、灰色の面は河道の水位の上�
 ## 参考文献
 
 - Cooper, H. H., Jr., Rorabaugh, M. I. (1963): Ground-water movements and bank storage due to flood stages in surface
-  streams. U.S. Geological Survey Water-Supply Paper 1536-J, 343–366. https://pubs.usgs.gov/publication/wsp1536J(要旨と
+  streams. U.S. Geological Survey Water-Supply Paper 1536-J, 343–366. <https://pubs.usgs.gov/publication/wsp1536J>(要旨と
   序論(p. 343–344)を確認)
 - Hall, F. R., Moench, A. F. (1972): Application of the convolution equation to stream-aquifer relationships. *Water
   Resources Research*, 8(2), 487–493.(書誌と要旨のみ確認)
 - Doble, R., Brunner, P., McCallum, J., Cook, P. G. (2012): An analysis of river bank slope and unsaturated flow effects on
-  bank storage. *Ground Water*, 50(1), 77–86. https://doi.org/10.1111/j.1745-6584.2011.00821.x(要旨のみ確認)
+  bank storage. *Ground Water*, 50(1), 77–86. <https://doi.org/10.1111/j.1745-6584.2011.00821.x>(要旨のみ確認)
 - Welch, C., Cook, P. G., Harrington, G. A., Robinson, N. I. (2013): Propagation of solutes and pressure into aquifers
-  following river stage rise. *Water Resources Research*, 49(9), 5246–5259. https://doi.org/10.1002/wrcr.20408(要旨のみ確認)
+  following river stage rise. *Water Resources Research*, 49(9), 5246–5259. <https://doi.org/10.1002/wrcr.20408>(要旨のみ確認)
 - McCallum, J. L., Cook, P. G., Brunner, P., Berhane, D. (2010): Solute dynamics during bank storage flows and implications
-  for chemical base flow separation. *Water Resources Research*, 46, W07541. https://doi.org/10.1029/2009WR008539(要旨のみ
+  for chemical base flow separation. *Water Resources Research*, 46, W07541. <https://doi.org/10.1029/2009WR008539>(要旨のみ
   確認)
 - 石井吉之・中尾欣四郎(1981): 河川水位の季節変動による地下水流出の調節. 北海道大学地球物理学研究報告, 40, 31–45.
-  https://doi.org/10.14943/gbhu.40.31(要旨と序論の p. 31–32 を確認)
+  <https://doi.org/10.14943/gbhu.40.31>(要旨と序論の p. 31–32 を確認)
 - 原田守博(2025): 洪水時における河川と地下水の相互作用のモデル化と河岸浸透貯留による洪水流量低減効果の評価.
-  土木学会論文集, 81(3), 24-00126. https://doi.org/10.2208/jscejj.24-00126(要旨のみ確認)
+  土木学会論文集, 81(3), 24-00126. <https://doi.org/10.2208/jscejj.24-00126>(要旨のみ確認)

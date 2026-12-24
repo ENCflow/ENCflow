@@ -255,8 +255,8 @@ make figs           # 図と数表
 
 ## 参考文献
 
-- 国土交通省: 河川用語集「霞堤」. https://www.mlit.go.jp/river/pamphlet_jirei/kasen/jiten/yougo/05_06.htm(霞堤の定義を確認)
-- 国土交通省 北陸地方整備局 富山河川国道事務所: 霞堤の効果. https://www.hrr.mlit.go.jp/toyama/common/old/k004siryo/kasumikouka.pdf(開口部から洪水を一時的に遊水させる働き・氾濫水を河道に戻す働きの説明を確認)
-- 国土交通省 関東地方整備局 京浜河川事務所: 記者発表(鶴見川多目的遊水地)。https://www.ktr.mlit.go.jp/kisha/kisha_01696.pdf(令和元年台風第 19 号で 10 月 12 日 8:50 ごろに流入が始まったことを確認。総貯水量 約 390 万 m³ は同事務所の 2023 年の発表による)
+- 国土交通省: 河川用語集「霞堤」. <https://www.mlit.go.jp/river/pamphlet_jirei/kasen/jiten/yougo/05_06.htm>(霞堤の定義を確認)
+- 国土交通省 北陸地方整備局 富山河川国道事務所: 霞堤の効果. <https://www.hrr.mlit.go.jp/toyama/common/old/k004siryo/kasumikouka.pdf>(開口部から洪水を一時的に遊水させる働き・氾濫水を河道に戻す働きの説明を確認)
+- 国土交通省 関東地方整備局 京浜河川事務所: 記者発表(鶴見川多目的遊水地)。<https://www.ktr.mlit.go.jp/kisha/kisha_01696.pdf>(令和元年台風第 19 号で 10 月 12 日 8:50 ごろに流入が始まったことを確認。総貯水量 約 390 万 m³ は同事務所の 2023 年の発表による)
 - 国土交通省: 特定都市河川浸水被害対策法等の一部を改正する法律(流域治水関連法、令和 3 年法律第 31 号)の概要(貯留機能保全区域の創設を確認)
 - Subramanya, K. and Awasthy, S. C. (1972): Spatially varied flow over side-weirs. *Journal of the Hydraulics Division*, ASCE, 98(HY1), 1–10. doi:10.1061/JYCEAJ.0003188(書誌と、二次資料の式の紹介を確認)

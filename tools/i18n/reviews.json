@@ -58,9 +58,9 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "e95f3b3157e5f8649805447c20edcdb07393306027f0390cd8bb4d217df79265",
-      "target_sha256": "369d49f02ea3895df2f44f8684db55c0a06b4b503765481eaa388fb5051d5b08",
-      "reviewer": "Claude (AI assistant); compared the changed notes of the row on driftwood blockage",
+      "source_sha256": "0469c65b3b78f04781419859cd6efb433e5b54134a782f26804075ccbe39143f",
+      "target_sha256": "77507a2fe5c9528b16c2a9a9919a7b75ecae99ea7727e0492b03347dec7bb67a",
+      "reviewer": "Claude (AI assistant); only reference links changed: compared the changed references in Japanese and English (current address of a page that had moved or a DOI that had been cut off, with the same content cited); the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -122,11 +122,11 @@
     {
       "source": "docs/reading.md",
       "target": "docs/en/reading.md",
-      "source_sha256": "1eb296f6e56643b9a41b6da37a4ae22e4049b253cb4314bd0edcf35019e81b9c",
+      "source_sha256": "e68d2c5f5febfb2197b66c0e5a519fe5b82749d0f088bb950ae0e5e7062ee76b",
       "target_sha256": "44f51fafdab0295745c71f3d986826ff36b2ccce1ed5cf4b8b0ce8e5dd785e5d",
-      "reviewer": "Claude (Claude Code session; one sentence added to the dialects item of 2.2 in both files (the documents do not put equations in headings); compared side by side)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/tutorial.md",
@@ -329,9 +329,9 @@
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "f5075ea484abaece85609e997d5fde68e2a05d1adf14e4f911e20b59912e18d3",
+      "source_sha256": "79126566068d48a3d64456a48581b5e6d851665ea099ae4a87365f8599f174cc",
       "target_sha256": "b087c269a273dfde808266421899a257bc81cd5874095aaa415d7699f588fcec",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example snowpack_snotel line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -356,9 +356,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "583193c783a8aff4322a93ddeb7a61965354d71ea2abdfa11399cb4f9e74bbb7",
+      "source_sha256": "4e59cb769a87d9c98e861367803b11dcafe7ad175c4ee83a24e6ed6a8aeb3a4c",
       "target_sha256": "9ad57117f6f11218e3143fe57155f72cc9bb5fa33c651badfb277419b9e15fa6",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -410,11 +410,11 @@
     {
       "source": "docs/users_guide/initial.md",
       "target": "docs/en/users_guide/initial.md",
-      "source_sha256": "d6d0a46c1680f9269d84882695bd175c9622f9a243d8f3b0a5eef12cbdaa69aa",
+      "source_sha256": "fb335727f2004ea8cd8faaa388fef42ce4b2ec10705d49fccc336ef69b02b90c",
       "target_sha256": "9a56574a5b5c101c2106b358cc039d9457b5e531191fd78e5d57ece31a01f299",
-      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/io.md",
@@ -482,9 +482,9 @@
     {
       "source": "docs/users_guide/paddy.md",
       "target": "docs/en/users_guide/paddy.md",
-      "source_sha256": "b4d09ac726335b039ecbe64a429cc84d26682fd2dffe96992e0f4d9e6fa6bfc9",
+      "source_sha256": "c315473bd5af05e55ee0307459ae92a24509e0943326f67278dcee76457179ac",
       "target_sha256": "947b7b766fa1eaa4f0fbe45dc47e633968f250790d372776872071edc79ba508",
-      "reviewer": "Claude (Claude Code session; text of the changed sections compared line by line: rows next to virtual walls (developer.md §226))",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -554,18 +554,18 @@
     {
       "source": "docs/users_guide/salt_models.md",
       "target": "docs/en/users_guide/salt_models.md",
-      "source_sha256": "cf3138a79bb3395ef75db2e6503750080561939c458e0ef30c41f75f2de37fc1",
+      "source_sha256": "057a4525996ebb1f89fc6f2dc714095117aeee17af212143d47cde6fd9fd0121",
       "target_sha256": "0073d1565595fc752bd24a9222db9bdc5ef0f0665796b45847be0c36906ce8b0",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "c086c195b1e8c0084a50635f9d1836c69ddd4c18054dd9d6c3fe562adea1ac23",
+      "source_sha256": "b66fce20047fd9764893a17251a778f4b29a7df5739056426961e82caee61a4a",
       "target_sha256": "5786eb7c4b0eb259678f8445e88aea9f84841e663a98482f0f572563da023022",
-      "reviewer": "Claude (AI assistant; merge of main (levees at lateral Neumann edges and the prescribed bed motion, developer.md §219 and §220) with this branch: the passages that each side changed were compared in Japanese and English; the merged files are the sum of both sides)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -2777,11 +2777,11 @@
     {
       "source": "examples/detention_infiltration/README.md",
       "target": "examples/detention_infiltration/en/README.md",
-      "source_sha256": "c1721f83391857dba3ffde897044a66d7a4cce8cbee7be9ffe54d12d3762c95c",
-      "target_sha256": "ef86224413403041716399e9e528ee379f31e5216c13ae2bc891a43c77dcecf1",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "0f1ca2cf1adcefc29eb5420020cb3ce84e9f8e03952c2a0e6c895c6e396c0be2",
+      "target_sha256": "c9bf578771d5dcdec379037dbc1db4d088b9c12fb9f4bdc8bb765ebba3292022",
+      "reviewer": "Claude (AI assistant); only reference links changed: compared the changed references in Japanese and English (current address of a page that had moved or a DOI that had been cut off, with the same content cited); the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/detention_infiltration/figs/ground.png",
@@ -3524,11 +3524,11 @@
     {
       "source": "examples/freshlens_island/README.md",
       "target": "examples/freshlens_island/en/README.md",
-      "source_sha256": "665933e49ffc8605a682e51d2d0cca537870f376936bb4c791cd7a0be30c4984",
+      "source_sha256": "6c7415d13604932d5be3df97654c18fc44fa446e61d5ad6dea88e10e725a1dd9",
       "target_sha256": "4e88b41b94cc4af1c2910b97b2e055e7dda460022df163455d57fb91223c2fc8",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/freshlens_island/figs/island.png",
@@ -4667,9 +4667,9 @@
     {
       "source": "examples/retention_basin/README.md",
       "target": "examples/retention_basin/en/README.md",
-      "source_sha256": "59ac520c75c46ccbae04a7365678f53dabaec5be7c359cf1166299bd5bec4053",
+      "source_sha256": "5124f997cacb7fc331089d7b07667ada6f216d36b46f1d5446fed1040844813a",
       "target_sha256": "ef4176767b4c855a2f82bbcd966d8127c6be8dc3664a3922439eb3bbb20e84bd",
-      "reviewer": "Claude (Claude Code session; numbers of the re-run compared with the Japanese page)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -4856,11 +4856,11 @@
     {
       "source": "examples/river_bank_storage/README.md",
       "target": "examples/river_bank_storage/en/README.md",
-      "source_sha256": "a2c76d8b78e63ce183ecf944527147fb02d82c704e666dc87f6dc00740656900",
+      "source_sha256": "1267d82bce499b7a61ea4520d6e383c11fee3f6c0a6ae04cb69cc46f24a91565",
       "target_sha256": "e33444482cb97273989d7edba00bacc9e5289f06a17311931f548baa456f89d6",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/river_bank_storage/figs/mechanism.png",
@@ -5126,11 +5126,11 @@
     {
       "source": "examples/snowmelt_frost/README.md",
       "target": "examples/snowmelt_frost/en/README.md",
-      "source_sha256": "d3231e41d64e18516efa5999c80bb1bd48d6cf4c1d1bc167c090e90af4f3cee6",
-      "target_sha256": "f8eafa0c395c5c65139b9dc43e7a36a6de9489881e8de06391c708eb697330aa",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "7fd70aa97ec1126b69ad47179cb11d5bde4631f3903d8518a8dfd4550b80deb1",
+      "target_sha256": "ef9fb881c6a05e0c83fe9b0c0e7c5972f19a9b0031630540b0db441ceb19c6d6",
+      "reviewer": "Claude (AI assistant); only reference links changed: compared the changed references in Japanese and English (current address of a page that had moved or a DOI that had been cut off, with the same content cited); the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/snowmelt_frost/figs/mechanism.png",
@@ -5180,11 +5180,11 @@
     {
       "source": "examples/source_area/README.md",
       "target": "examples/source_area/en/README.md",
-      "source_sha256": "871e1120668372983e4aed9e852f305c8e5bd05d7f39037d2d5f43bef969b133",
-      "target_sha256": "8a7a657fd98fbd013080e1a4d9b984a9bc323ceb2fefabb395871cd62eac14c8",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "1821f258c5ee2ac58ccb8c24a18aac9ffeb19c58a72f01a60e6a0707875ed7dc",
+      "target_sha256": "d2ddeea59257c4b5ebb5d38d1fb3175cf243a000c9c3f65e46ca4bad293e331c",
+      "reviewer": "Claude (AI assistant); only reference links changed: compared the changed references in Japanese and English (current address of a page that had moved or a DOI that had been cut off, with the same content cited); the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/source_area/figs/compare.png",
@@ -5477,11 +5477,11 @@
     {
       "source": "examples/tidal_aquifer/README.md",
       "target": "examples/tidal_aquifer/en/README.md",
-      "source_sha256": "7bc18ab9db1be0d732562976b54ebf3862cf12cc4ff8ce60b5850d2eee784979",
+      "source_sha256": "0313483dd1652c2cb25af8c054a45038b0f2d0bd6fe6f1a548cad75f90a661fd",
       "target_sha256": "ff47ed9512c4eb506d52cfedac82c7396c5f0104d584b942ce9e4ad4e3324867",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/tidal_aquifer/figs/dam.png",
@@ -8051,11 +8051,11 @@
     {
       "source": "test/filldep/README.md",
       "target": "test/filldep/en/README.md",
-      "source_sha256": "0bb8b4e365900fdbde087112c80394ffb86c50f9b7bdd67251d783af959d6625",
+      "source_sha256": "41427099417a219d25b8e74f0bf59415fcd2a046fef80663bc448b4faaf0fe9d",
       "target_sha256": "cd93bf8458e391b2c23b01e3dc318f99ffb50643e720a1cfd5df35ed68d863d5",
-      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/filldep/figs/basin.webp",
@@ -8456,11 +8456,11 @@
     {
       "source": "test/gwbank/README.md",
       "target": "test/gwbank/en/README.md",
-      "source_sha256": "9c2b6145c7270d59d0cffc5e47d4a397baa89d118204600e7c565eb54c45dfc4",
+      "source_sha256": "536ba6e2b6a67ea156a90bf3b90dd864c7ba889ea3f6e5380e6cae16a63b75cf",
       "target_sha256": "29d7951f824168ba00bd7312edf56781716f05218ed6cbbe45970ae6e7569d98",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/gwbank/figs/gwbank.webp",
@@ -8564,11 +8564,11 @@
     {
       "source": "test/gwmound/README.md",
       "target": "test/gwmound/en/README.md",
-      "source_sha256": "d493854d9fb91f5585a79a9efacc0f5d80b5bb3635cc8d91bdae92dfa3674e43",
+      "source_sha256": "560c841e762bd0b226a70744a235813987bbda8a558f9b6fa3d328a6d67ac439",
       "target_sha256": "67790c79135a4a0b22164f5eff7e0dd5c8de04b60e02b8523dfad0c28e45fa5c",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/gwmound/figs/gwmound.webp",
@@ -8699,11 +8699,11 @@
     {
       "source": "test/gwtide/README.md",
       "target": "test/gwtide/en/README.md",
-      "source_sha256": "3382909b0f3a28bef88bf9a44500d494e6b20bbe62ee75ef22364ff2fefaad88",
+      "source_sha256": "17a5bacf3d069fe654e6b2fd19328da14051245c69e12f5a426d436b35f96696",
       "target_sha256": "a395db33b99ed130120c2a806f1226467845f371561955b257128b230ab344fb",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/gwtide/figs/gwtide.webp",
@@ -9419,9 +9419,9 @@
     {
       "source": "test/paddy/README.md",
       "target": "test/paddy/en/README.md",
-      "source_sha256": "143ea4147c1ae409f552b461ff73817ab6fc71c2c6633ebbb961fa563e6a4690",
+      "source_sha256": "222ea9c78399f8ca136320eb54db854528e5eb818e3d06a984494252212b93d5",
       "target_sha256": "294e026be461ec732273e3e67398a707ae737aa2d0d3bb293da1fa8ee8bea4a2",
-      "reviewer": "Claude (Claude Code session; updated values and changed bullets compared (developer.md §226))",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -9842,11 +9842,11 @@
     {
       "source": "test/secsusp/README.md",
       "target": "test/secsusp/en/README.md",
-      "source_sha256": "fbf477c49d5f77e7dc3a22be10ae802ccae48aa779d58dbc5c20c70cb13f73b2",
+      "source_sha256": "a1a563690e729db5d4e4b4d6dd7050266a90e78a54b9c119be349eb69b622824",
       "target_sha256": "a38abf40bfd1f9bed1af32a53c114f18a4ab33484194eeaf61c1a9d450173873",
-      "reviewer": "Claude (Claude Code session; developer sections and handoff items renumbered before merging main: the same reference numbers changed in the Japanese master and the English mirror, compared line by line)",
+      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/secsusp/figs/result.webp",
