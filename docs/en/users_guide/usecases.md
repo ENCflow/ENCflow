@@ -979,7 +979,7 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Runout of lava flows, lava fields](#uc-lava) | [Lava flows](lavaflow.md) | [shield_volcano](../../../examples/shield_volcano/en/README.md)<br>[stratovolcano](../../../examples/stratovolcano/en/README.md)<br>[test/lava](../../../test/lava/en/README.md) |
+| [Runout of lava flows, lava fields](#uc-lava) | [Lava flows](lavaflow.md) | [shield_volcano](../../../examples/shield_volcano/en/README.md)<br>[stratovolcano](../../../examples/stratovolcano/en/README.md)<br>[lava_lab](../../../examples/lava_lab/en/README.md)<br>[test/lava](../../../test/lava/en/README.md) |
 | [Growth of shield volcanoes, lava domes](#uc-shield) | [Lava flows](lavaflow.md) | [shield_volcano](../../../examples/shield_volcano/en/README.md) |
 | [Growth of stratovolcanoes](#uc-strato) | [Lava flows](lavaflow.md) + [Groundwater](gwflow.md) + [Sediment and landform change](geomorph.md) | [stratovolcano](../../../examples/stratovolcano/en/README.md) |
 | [Runout of debris avalanches and pyroclastic flows](#uc-volcanic-flow) | [Sediment and landform change](geomorph_applications.md#3-volcanic-flows-debris-avalanches-dense-pyroclastic-flows-lahars) | [test/volcano](../../../test/volcano/en/README.md) |
@@ -997,6 +997,9 @@ in Part I of the user's guide.
   until it stops, and it solidifies at the solidification temperature.
 - Solidified lava becomes ground, and in the same run rain, floods and sediment flow over the new terrain. Thermal interaction
   of lava and water is out of scope.
+- Upslope of a barrier or wall the flow comes out too thin, and the front arrives too late (in the laboratory experiments of the
+  example lava_lab, −22 % in thickness upslope of a wall across the flow and −9 to −16 % in the speed of the front). Add a margin to the
+  height of a barrier against a lava flow, and allow for an arrival earlier than computed.
 
 <a id="uc-shield"></a>**Growth of shield volcanoes, rest shapes of lava domes**
 - Use the vents one at a time at staggered times (lv_cell, lv_val; up to 20 in one run, more by chaining restarts), with τ_y, η
