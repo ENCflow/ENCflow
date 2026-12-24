@@ -725,9 +725,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "a777634513bdeaa491c42dc19a64a2e2b65fbea39788acf2268cb8f8d135d4ad",
-      "target_sha256": "bfbe110019396deafb5d780182decec48ca2c976febc90ba74f49402b4c74de3",
-      "reviewer": "Claude (AI assistant); merge of main: confirmed that both pages are the sum of the pairs reviewed on each side (the setting that matches the edge depth in both directions, developer.md §221; breached levee edges and the example woodjam_flume, developer.md §226, §227)",
+      "source_sha256": "93cacaeb1958c6fc2cd2df53ad5e3fa38e689b7ccbf8c803acc68e677d0b21ab",
+      "target_sha256": "2e558822f377ccfe1dccf203d4257c892e4243dc9fd7d6272a887dc04918809c",
+      "reviewer": "Claude (Claude Code session; the note 'About this list' (verification carried out with AI agents, no formal peer review, use as a reference for your own cases) added after the opening paragraphs in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

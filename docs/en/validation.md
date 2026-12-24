@@ -13,6 +13,10 @@ field has two tables.
 After the tables come the cases that only check conservation or a property, and the examples that have nothing to compare with yet. If
 the phenomenon you want to compute is in neither table, its computation has not been confirmed yet.
 
+> **About this list**: the verification and validation work listed here is carried out in collaboration with AI agents. Care is taken to
+> avoid mistakes, but the work has not been formally peer reviewed. When you set up and run your own case, use this list as a reference for
+> how to configure it and for a rough idea of the accuracy to expect.
+
 **Contents**
 
 - [How to read the tables](#how-to-read-the-tables)
