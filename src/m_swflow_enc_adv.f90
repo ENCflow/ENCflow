@@ -316,7 +316,7 @@ subroutine adv_prepare_mc(p, g, s, sx, tx)
         ! momentum と同じ除外条件(無効近傍・通過幅ゼロ・両側乾燥)
         if (g%x(in,jn) <= 0) cycle
         if (geo%skip8(k)) cycle
-        ! 壁の角を切るので閉じた斜めの辺(角の規則。§229)も同じ(流速 0。移流項はない)
+        ! 壁の角を切るので閉じた斜めの辺(角の規則。§232)も同じ(流速 0。移流項はない)
         if (opt%fwd_corner) then
           if (crn_at(i, j, in, jn) >= 1.0) cycle
         end if
@@ -400,7 +400,7 @@ subroutine adv_prepare_mc(p, g, s, sx, tx)
         ! 減速だけを消し、他のリンクの水の運動量は持ち込まない(面のセルへの全流入リンクの流量で
         ! 重み付けした平均を風上値にする旧 2 は持ち込むので、河岸の段差をまたぐ交換リンクへ本流の
         ! 運動量が注入されて横流入の水路が深くなり、渦・壁の検定も悪くした。2026-11-07 廃止。§102)
-        ! 角の規則(f_opening_dynamic = 4。§229)は、線 k 上の供給元のエッジが壁の角を切る度合い c だけ、重みを 1 − c 倍に
+        ! 角の規則(f_opening_dynamic = 4。§232)は、線 k 上の供給元のエッジが壁の角を切る度合い c だけ、重みを 1 − c 倍に
         ! し(閉じたエッジの流速 0 を、来る水の流速と数えない)、面値の 2 次の部分に、さらに風上のエッジの 1 − c を掛ける
         ! (face_open)
         if (qc >= 0) then
@@ -952,7 +952,7 @@ contains
 
   ! セル (ri, rj) から見て、隣のセル (oi, oj) が運動量の供給元になれるか(cell_ok に、間の仮想壁面を足したもの。
   ! 壁の向こうのセルは、濡れていても乾いたセルと同じに数えない。§134)。間の斜めのエッジが、壁の角を切るので閉じているとき
-  ! (角の規則の重み c = 1。§229)も、供給元にしない
+  ! (角の規則の重み c = 1。§232)も、供給元にしない
   pure function ok_from(ri, rj, oi, oj) result(ok)
     integer, intent(in) :: ri, rj, oi, oj
     logical :: ok
@@ -961,7 +961,7 @@ contains
     if (ok .and. opt%fwd_corner) ok = crn_at(ri, rj, oi, oj) < 1.0
   end function
 
-  ! wet_weight の、セル (ri, rj) から見た版(間に仮想壁面があれば 0。§134。角の規則では 1 − c を掛ける。§229)
+  ! wet_weight の、セル (ri, rj) から見た版(間に仮想壁面があれば 0。§134。角の規則では 1 − c を掛ける。§232)
   pure function wet_from(ri, rj, oi, oj) result(w)
     integer, intent(in) :: ri, rj, oi, oj
     real :: w
@@ -973,7 +973,7 @@ contains
   end function
 
   ! 面値 f = face_value(up, …) の 2 次の部分(f − up)に、さらに風上のエッジ(セル (i1, j1) と (i2, j2) の間)が開いている度合い
-  ! 1 − c を掛ける(角の規則。閉じたエッジの流速 0 を、面値の勾配に数えない。§229)
+  ! 1 − c を掛ける(角の規則。閉じたエッジの流速 0 を、面値の勾配に数えない。§232)
   pure function face_open(f, up, i1, j1, i2, j2) result(r)
     real, intent(in) :: f, up
     integer, intent(in) :: i1, j1, i2, j2
@@ -1060,7 +1060,7 @@ contains
   !   斜めエッジ: lateral_u_w の式(重み w1, w2 は R' を掛けたもの)+ (1 − w_rep) Δ。w_rep は平行リンクが面を
   !     代表する度合い(2 本とも使えれば 1。重みの欠ける分・深さ条件で使えない分だけ小さい)。
   ! 重みが 1 の面(薄い水膜を含まない一様な流れ)は lateral_u_w・lateral_u と同じ式・同じ値
-  ! 角の規則(f_opening_dynamic = 4。§229)では、斜めの平行リンクの重みに、そのリンクが壁の角を切らない度合い 1 − c を掛ける
+  ! 角の規則(f_opening_dynamic = 4。§232)では、斜めの平行リンクの重みに、そのリンクが壁の角を切らない度合い 1 − c を掛ける
   ! (閉じたリンクの流速 0 を読まない)
   pure function lateral_u_j(ci, cj, kk, sgn, ue0, he) result(u)
     integer, intent(in) :: ci, cj, kk, sgn
@@ -1353,7 +1353,7 @@ contains
   !        運動量 0、または上流側のセルへ入る分を逆向き(135°)と数えると、合流部の池が揺れ続けた(§110.23・
   !        §110.25)ので、斜めのリンクは cos 45° ぶんの運動量を持つと数える(独自の簡略化)。
   ! 流入元が乾燥・無効・海(cell_ok が偽)のリンクは不足分 0(流量は分母に数える)。流入がなければ 0
-  ! 角の規則(f_opening_dynamic = 4。§228.5・§229。ENCflow 独自)は、軸エッジの ω_o に 1 − c を掛ける。c は、流入元のセルと、
+  ! 角の規則(f_opening_dynamic = 4。§231.5・§232。ENCflow 独自)は、軸エッジの ω_o に 1 − c を掛ける。c は、流入元のセルと、
   !   この辺の向こう端のセルを結ぶ斜めのリンク(面を横切る斜めのリンクでは、そのリンク自身)が、壁の角を切る重み。門や
   !   破堤口の脇で、壁に沿って来て角を回る水は、流入元のセルに、壁へ向かう(= この辺の線と同じ向きの)流れがあっても、
   !   壁に突き当たって向きを変える水で、並んで流れている水ではない。c = 1 なら、辺の向きの運動量を持たない水として数える
@@ -1496,10 +1496,10 @@ contains
   end function
 
   ! 斜めエッジの側方面を横切る流量: 面のセル (ci, cj) からその kk 近傍(斜め)へ向かうエッジの単位幅流量(mnk)
-  ! 角の規則(f_opening_dynamic = 4。§229)では、壁の角を切るエッジ(重み c)は、mn の 1 − c 倍に、セル (ci, cj) 自身の平均の
+  ! 角の規則(f_opening_dynamic = 4。§232)では、壁の角を切るエッジ(重み c)は、mn の 1 − c 倍に、セル (ci, cj) 自身の平均の
   ! 流量の、kk 方向の成分の c 倍を足す。角を回る水は、閉じたエッジの代わりに軸のエッジを通るので、0 と数えると、横切る水の
   ! 慣性が抜ける。隣のセルの平均の流量で補うと、天端の薄い水に厚い水の流量が横切ると数えて壊れるので、いつも自分の水深と
-  ! つり合う、自分の流量で補う(§228.11)。平行な隣のエッジや、このエッジ自身の流量を読む所では使わない(補う元のセルが、
+  ! つり合う、自分の流量で補う(§231.11)。平行な隣のエッジや、このエッジ自身の流量を読む所では使わない(補う元のセルが、
   ! エッジを読む向きで変わり、裏返した計算と結果が合わなくなる)
   pure function cross_flow(ci, cj, kk) result(q)
     integer, intent(in) :: ci, cj, kk
@@ -1611,7 +1611,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 隣り合う 2 セル (i1,j1)・(i2,j2) を結ぶ斜めのエッジが、壁の角を切る重み c(chn%crn。f_opening_dynamic = 4。§229)
+! 隣り合う 2 セル (i1,j1)・(i2,j2) を結ぶ斜めのエッジが、壁の角を切る重み c(chn%crn。f_opening_dynamic = 4。§232)
 !   軸のエッジ・隣り合わない 2 セル・確保範囲の外は 0。側方 Neumann の辺の境界の面のスロットは、0 のまま(角の規則を掛けない)。
 !   親の corner_fwd がステップの頭に作る。opt%fwd_corner が真のときだけ呼ぶ
 !----------------------------------------------------------------------
@@ -1957,7 +1957,7 @@ contains
     r = vwall_between(g, s, mri, mrj, moi, moj)
   end function
 
-  ! セル (ri, rj) から見て、隣のセル (oi, oj) が運動量の供給元になれるか(adv_prepare_mc の ok_from と同じ。§134・§229)
+  ! セル (ri, rj) から見て、隣のセル (oi, oj) が運動量の供給元になれるか(adv_prepare_mc の ok_from と同じ。§134・§232)
   pure function ok_from(ri, rj, oi, oj) result(ok)
     integer, intent(in) :: ri, rj, oi, oj
     logical :: ok
@@ -2782,7 +2782,7 @@ contains
     r = vwall_between(g, s, mri, mrj, moi, moj)
   end function
 
-  ! セル (ri, rj) から見て、隣のセル (oi, oj) が運動量の供給元になれるか(adv_prepare_mc の ok_from と同じ。§134・§229)
+  ! セル (ri, rj) から見て、隣のセル (oi, oj) が運動量の供給元になれるか(adv_prepare_mc の ok_from と同じ。§134・§232)
   pure function ok_from(ri, rj, oi, oj) result(ok)
     integer, intent(in) :: ri, rj, oi, oj
     logical :: ok

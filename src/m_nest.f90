@@ -326,7 +326,7 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
     ! 帯の外側(子の壁面)のエッジを読んでしまう → 3 が必要。
     ! 恒等テスト(test/nest_identity)で確認: wave(スキーム 1)= 2、
     ! chichibu(スキーム 3)= 3 で全ステップビット一致、2 では不一致
-    ! 壁の角の規則(f_opening_dynamic = 4。§229)は、斜めのエッジの重み c を、両端のセルのさらに 1 つ外まで見て決める。
+    ! 壁の角の規則(f_opening_dynamic = 4。§232)は、斜めのエッジの重み c を、両端のセルのさらに 1 つ外まで見て決める。
     ! 風上側 2 本目のエッジの c も読むので、帯は 4 が必要
     if (n%nest_bc == 3) then
       ! Flather 放射(§15): 帯なし。子の開いた辺(f_bc_* = 2)の外縁セルを外部データ付き

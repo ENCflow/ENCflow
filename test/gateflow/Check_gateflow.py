@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/gateflow の判定(壁の口を通る流れの流量。&list_enc の f_opening_dynamic = 4。developer.md §229。
+"""test/gateflow の判定(壁の口を通る流れの流量。&list_enc の f_opening_dynamic = 4。developer.md §232。
 Python の標準ライブラリだけ)。
 
   python3 Check_gateflow.py        result_*_v4(f_opening_dynamic = 4)を判定し、result_*_v3(= 3。既定)の同じ量を並べる

@@ -282,7 +282,7 @@ the 8 configurations byte by byte with the serial results (`save_<configuration>
 - [Passage-width adjustment](../../../docs/en/users_guide/passage_width.md#corner-rule) — the equations of the corner rule, how to choose the setting, remaining differences
 - [Schemes for the advection term](../../../docs/en/users_guide/advection.md) — how the momentum of water turning a corner is counted
 - [Shallow water flow computation](../../../docs/en/users_guide/swflow.md#tuning-the-enc-computation-list_enc) — the settings of `&list_enc`
-- developer.md §228 (search for the cause and prototypes) and §229 (implementation and this test) (Japanese)
+- developer.md §231 (search for the cause and prototypes) and §232 (implementation and this test) (Japanese)
 - [test/overfall](../../overfall/en/README.md) (discharge over crests), [test/tjunction](../../tjunction/en/README.md) (right-angle confluence), [examples/ea_2d_benchmark/test6](../../../examples/ea_2d_benchmark/test6/en/README.md) (dam-break experiment with a gate and a building), [examples/levee_breach](../../../examples/levee_breach/en/README.md) (levee breach)
 
 ## References

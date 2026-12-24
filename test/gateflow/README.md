@@ -252,7 +252,7 @@ reference との比較はしません。合否は `Check_gateflow.py` が、細�
 - [通過幅の調整](../../docs/users_guide/passage_width.md#corner-rule) — 角の規則の式と、設定の選び方・残る差
 - [移流項のスキーム](../../docs/users_guide/advection.md) — 角を回る水の運動量の数え方
 - [浅水流計算](../../docs/users_guide/swflow.md#enc-計算の調整list_enc) — `&list_enc` の設定
-- developer.md §228(原因の切り分けと試作)・§229(実装とこの検定)
+- developer.md §231(原因の切り分けと試作)・§232(実装とこの検定)
 - [test/overfall](../overfall/README.md)(天端を越える流れの流量)・[test/tjunction](../tjunction/README.md)(直角の合流)・
   [examples/ea_2d_benchmark/test6](../../examples/ea_2d_benchmark/test6/README.md)(門と建物のあるダム破壊の実験)・
   [examples/levee_breach](../../examples/levee_breach/README.md)(破堤)

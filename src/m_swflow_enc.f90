@@ -156,7 +156,7 @@ module m_swflow_enc
                                             !   セルの平均流速の、辺の向きの成分で上から止める(cap_approach)
     logical :: cap_meanfloor = .false.        ! f_dry_head_cap = 5: 4 の規則の、沈んだ段の下限の調和平均を、
                                             !   min(両側平均, 受け手の水深の 2 倍) に置き換える(climb_limit。§221)
-    logical :: fwd_corner = .false.           ! f_opening_dynamic = 4(§228・§229): 3 の規則に加えて、壁の角を切る斜めの
+    logical :: fwd_corner = .false.           ! f_opening_dynamic = 4(§231・§232): 3 の規則に加えて、壁の角を切る斜めの
                                             !   エッジを、角の重み chn%crn の分だけ閉じる(角の規則。corner_fwd と
                                             !   submodule m_swflow_enc_adv)
     logical :: adv_wide = .false.             ! 運動量保存形移流が、面のセルの隣のセルの 8 リンクの流量を読む
@@ -392,7 +392,7 @@ module m_swflow_enc
     real, allocatable :: fwd(:,:,:)           ! 動的通過幅係数 (1:4, 0:nx, jsh-1:jeh)
     real, allocatable :: crn(:,:,:)           ! 角の規則(opt%fwd_corner)の、斜めのエッジが壁の角を切る重み c(0〜1)。
                                             !   (1:2, ish-1:ieh, jsh-1:jeh)。1 は成分 1 のエッジ (i,j)-(i+1,j+1)、
-                                            !   2 は成分 3 のエッジ (i,j+1)-(i+1,j)。有効なときだけ確保する(§229)
+                                            !   2 は成分 3 のエッジ (i,j+1)-(i+1,j)。有効なときだけ確保する(§232)
     logical :: have_breach = .false.          ! 破堤サイトがあるか(breach_init が設定)
     integer :: br_diag = 1                    ! 斜めエッジの連動(f_br_diag。0: サイトのエッジだけ、
                                               !   1: 法線サイトに触れる斜めエッジも同じ実効天端。既定。
@@ -1242,7 +1242,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
   opt%cap_cellmean = opt%f_dry_head_cap == 4 .or. opt%f_dry_head_cap == 5
   opt%cap_meanfloor = opt%f_dry_head_cap == 5
   if (opt%cap_cellmean) opt%f_dry_head_cap = 3
-  opt%fwd_corner = opt%f_opening_dynamic == 4      ! 角の規則(§229)も同じ形
+  opt%fwd_corner = opt%f_opening_dynamic == 4      ! 角の規則(§232)も同じ形
   if (opt%fwd_corner) opt%f_opening_dynamic = 3
   opt%f_inflow_edge = list%f_inflow_edge
   opt%f_scalar_scheme = list%f_scalar_scheme
@@ -1472,7 +1472,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
                   //"3(all edges, blockage above the local plane) or 4(3 + diagonal edges cutting the corner of a wall " &
                   //"are closed)")
   end if
-  ! 4 の角の規則(§229)は、速い流れが壁の角を回るときの流れの縮みを、斜めのエッジを閉じることと、運動量保存形の移流項で
+  ! 4 の角の規則(§232)は、速い流れが壁の角を回るときの流れの縮みを、斜めのエッジを閉じることと、運動量保存形の移流項で
   ! 数える規則。移流項を解かない基礎式と、セル中心勾配の移流項では、確かめていないので 3 と同じにする
   if (opt%fwd_corner .and. (p%f_govequation /= 0 .or. opt%f_advection_scheme < 2)) then
     opt%fwd_corner = .false.
@@ -1672,11 +1672,11 @@ subroutine m_swflow_enc_init(p, g, b, s)
       call par_info("swflow: dynamic opening reassignment enabled (f_opening_dynamic=" &
                     //itoa(opt%f_opening_dynamic)//")")
     else
-      ! 4(§229): 3 の規則に、壁の角の規則を重ねる
+      ! 4(§232): 3 の規則に、壁の角の規則を重ねる
       call par_info("swflow: dynamic opening reassignment enabled (f_opening_dynamic=4: 3 + the corner rule, which closes " &
                     //"the diagonal edges cutting the corner of a wall)")
-      ! 移流項の以前の設定と組み合わせると、合流点の水位の揺れや、急な階段状の河道の流れのエネルギーが増える(§228.10)。
-      ! f_dry_head_cap は、4 の規則を含む 5 でもよい(どちらも cap_cellmean。§229.9)
+      ! 移流項の以前の設定と組み合わせると、合流点の水位の揺れや、急な階段状の河道の流れのエネルギーが増える(§231.10)。
+      ! f_dry_head_cap は、4 の規則を含む 5 でもよい(どちらも cap_cellmean。§232.9)
       if (.not. (opt%adv_stream .and. opt%adv_energy .and. opt%adv_latflux .and. opt%cap_cellmean)) then
         if (is_root) call par_warn("swflow_enc: f_opening_dynamic = 4 is meant to be used with f_advection_donor = 4, " &
                                    //"f_advection_bend = 2, f_advection_lateral = 2 and f_dry_head_cap = 4 (the defaults) or 5; " &
@@ -3234,8 +3234,8 @@ subroutine calc_kth_momentum(p, g, s, sx, i, j, k, have_exflux, have_runge, have
       return
     end if
   end if
-  ! 壁の角を切るので閉じた斜めの辺(角の規則の重み c = 1。§229)も同じ。通過幅が 0 でも流速を解き続けると、水位差で加速し
-  ! 続けた流速を、隣の辺の移流項が読んで壊れる(§228.11)
+  ! 壁の角を切るので閉じた斜めの辺(角の規則の重み c = 1。§232)も同じ。通過幅が 0 でも流速を解き続けると、水位差で加速し
+  ! 続けた流速を、隣の辺の移流項が読んで壊れる(§231.11)
   if (opt%fwd_corner .and. (k == 1 .or. k == 3)) then
     if (chn%crn((k + 1) / 2,ie,je) >= 1.0) then
       sx%uv(k,ie,je) = 0
@@ -5197,7 +5197,7 @@ end subroutine
 !   同じ確保範囲)。
 !   各 (k,ie,je) の書き手は 1 つ(行 je のループ)= OpenMP 競合なし。
 !   全ランクがハロ交換済みの h, z から同じ式で冗長構築する(決定的)。
-!   f_opening_dynamic = 4 は、3 の表を作ってから、壁の角を切る斜めの辺を閉じて、その幅を軸の辺へ移す(corner_fwd。§229)。
+!   f_opening_dynamic = 4 は、3 の表を作ってから、壁の角を切る斜めの辺を閉じて、その幅を軸の辺へ移す(corner_fwd。§232)。
 !   全壊した破堤口のそば(f_br_flow = 1。§226)では、静的な開口補正 frw が河道どうしの辺へ振り替えたままの
 !   通過幅を、壁が開いた割合だけ戻す(最後の段の release_breach_fwd)。開いた斜め先は、sblk がその割合だけ塞がり率を数える
 !----------------------------------------------------------------------
@@ -5302,7 +5302,7 @@ subroutine build_fwd(p, g, s)
     if (walls) call fwd_edge_walls(g, s, jlo, jhi)
   end if
 
-  ! 角の規則(f_opening_dynamic = 4。§229)。境界の面には掛けないので、上で写した後に行う
+  ! 角の規則(f_opening_dynamic = 4。§232)。境界の面には掛けないので、上で写した後に行う
   if (opt%fwd_corner) call corner_fwd(g, s, jlo, jhi, walls)
 
   ! 全壊した破堤口のそばの開口補正(§226)。破堤のない計算の上の走査に手間を足さないように、別に走査する。境界の面が
@@ -5361,14 +5361,14 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 角の規則: 壁の角を切る斜めの辺を閉じて、その幅を軸の辺へ移す(f_opening_dynamic = 4。§229。ENCflow 独自)
+! 角の規則: 壁の角を切る斜めの辺を閉じて、その幅を軸の辺へ移す(f_opening_dynamic = 4。§232。ENCflow 独自)
 !
 !      A | P(壁)      A・B: 斜めの辺の両端のセル
 !     ---+-------     P  : 辺の脇の、塞がれたセル(壁の角)
 !      Q | B          Q  : 辺の脇の、開いたセル
 !
 !   門・破堤口の縁、建物の角、直角の合流の角では、斜めの辺 A–B が、角を切って近道をする。速い流れでは、この水が、向きを
-!   変えるときの損失を受けずに口へ入り、口の通過幅も半セル分余るので、口を通る流量が多すぎる(§228.4)。ここでは、斜めの辺ごとに
+!   変えるときの損失を受けずに口へ入り、口の通過幅も半セル分余るので、口を通る流量が多すぎる(§231.4)。ここでは、斜めの辺ごとに
 !   角を切る重み c(0〜1。corner_weight)を求めて chn%crn に置き、3 の規則で作った fwd を、次のように直す。
 !     斜めの辺: fwd ← fwd (1 − c)
 !     軸の辺  : 斜め先ごとの塞がり率 s を max(s, c) に替えて、振り替えを受け直す(閉じた幅は、辺 A–Q・Q–B へ移る)
@@ -5475,7 +5475,7 @@ end function
 
 
 !----------------------------------------------------------------------
-! 斜めの辺 A–B(A = (ia,ja)、B = (ib,jb)。k は A から B への向き)が、壁の角を切る重み c(0〜1。§228.7・§229。ENCflow 独自)
+! 斜めの辺 A–B(A = (ia,ja)、B = (ib,jb)。k は A から B への向き)が、壁の角を切る重み c(0〜1。§231.7・§232。ENCflow 独自)
 !   脇の 2 セルのうち、塞がれた方を P、開いた方を Q、A と B の、Q と反対側のセルを A' = 2A − Q、B' = 2B − Q とする
 !   (P は A' と B' の中点にある)。塞がり率 s(X→Y)(X から見た Y。sblk。水深と地盤とともに連続に変わる)から、
 !     c = max(0, min(s(A→P), s(B→P)) − max(s(A→A'), s(B→B')))     P が、両隣のセルを結ぶ線から出っ張っている
@@ -5484,7 +5484,7 @@ end function
 !         × min(1, 10 (1 − s_AB))                                  辺自身が、水より高い段でない
 !   s_AB は、A と B の地盤の段差 ÷ 低い側のセルの水深(1 まで)。低い側の水深の 1 割以上が段を越えていれば、最後の因子は 1。
 !   - 直線の岸を写した階段・一様な斜面・V 字の谷では、P が塞がると A' か B' も同じだけ塞がるので、c = 0。
-!   - 河道と、水より高い岸を結ぶ辺には、角を回る水がないので、c = 0(河道の折れ点で水深が変わらないように。§228.7)。
+!   - 河道と、水より高い岸を結ぶ辺には、角を回る水がないので、c = 0(河道の折れ点で水深が変わらないように。§231.7)。
 !   - 平らな床では、P が塞がらない(sblk は、相手が自分より高いときだけ正)ので、2 回の sblk で終わる
 !----------------------------------------------------------------------
 function corner_weight(g, s, ia, ja, ib, jb, k, walls) result(c)

@@ -54,7 +54,7 @@ The equations are in [ENC grid and time integration](encgrid.md) §2 and §4,
 the list of settings in the [shallow water chapter](swflow.md), and the
 levee and channel-width side in the [channel models page](channel_models.md).
 The master records of the design and verification are developer.md (§18,
-§68.8 to §68.44, §84.7, §89.4, §228, §229) and [docs/opening_plan.md](../../opening_plan.md)
+§68.8 to §68.44, §84.7, §89.4, §231, §232) and [docs/opening_plan.md](../../opening_plan.md)
 (both in Japanese). The page is for intermediate to advanced users and
 developers; if you compute with the defaults, §1 and §8 are enough.
 
@@ -491,8 +491,8 @@ momentum acts (in a trial with gates 1 to 8 cells wide, the discharge coefficien
 [nesting](nest.md), the boundary band becomes 4 cells wide (automatic with `nest_nb = 0`). The computation takes 1.1 to 1.4
 times as long as with 3 (three trial computations; the most in a town with little water and many steps in the ground).
 
-This rule is ENCflow's own (the search for the cause and the prototypes are in developer.md §228, the implementation and
-verification in §229).
+This rule is ENCflow's own (the search for the cause and the prototypes are in developer.md §231, the implementation and
+verification in §232).
 
 <a id="effective-resolution"></a>
 
@@ -660,7 +660,7 @@ conveyance.
     (for openings of 1 to 3 cells, C is 1.17 to 1.46 with a wall one cell thick and 0.89
     to 1.01 with a thicker wall) and represent the opening with small cells (more than 10 %
     remains even with 8 cells). Values 0 to 2 of `f_opening_dynamic`, other values of similar
-    settings, and 4 neighbours do not cure it (developer.md §228).
+    settings, and 4 neighbours do not cure it (developer.md §231).
   - **What remains with 4**: at the corners of walls whose opening has its axis at 45° to
     the grid, 4 has no effect either, and C stays at 1.17 to 1.23 times the fine-grid
     solution. For openings at 18 to 37°, C of the same shape scatters from 0.93 to 1.16
