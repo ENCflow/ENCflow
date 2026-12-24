@@ -426,8 +426,11 @@ concern the whole chapter are the following.
   arrival of the front agrees within 0.11 s, and the bore receding from the bend lags by 0.2 to 0.3 m) and
   [tsunami_meander](../../../examples/tsunami_meander/en/README.md) (bores in meandering channels; for the breaking bore
   the cross-section mean wave height is within 4 %, while the undular bore is not matched quantitatively by either the
-  hydrostatic or the non-hydrostatic computation). No test or example compares with observations (discharge, extent of
-  inundation) of real catchments or rivers.
+  hydrostatic or the non-hydrostatic computation). A comparison with the range of the results of other models that solve the
+  shallow-water equations (up to 13) is in the example [ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md) (the
+  benchmark of two-dimensional models of the UK Environment Agency; the water levels on a flat floodplain and in a valley are
+  within the range, and the discharge through a gate 1 m wide is 1.15 times the measured one). No test or example compares with
+  observations (discharge, extent of inundation) of real catchments or rivers.
 
 ## References
 

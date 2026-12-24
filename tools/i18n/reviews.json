@@ -58,9 +58,9 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "933bf310b16749977bb9ab9caf5eb29b4c8a5abb709685a6ddb29f8c5d8050bf",
-      "target_sha256": "7523b723fad9b9493d2e875fe12eb17dfca32e5016c78b8ffeaac392a9a9ab5f",
-      "reviewer": "Claude (Claude Code session; merge of main: the lines added on both sides (the tsunami sediment work on main, and the link to the list of verification and validation here) stand together in both files; the changed lines of both sides compared between the two languages)",
+      "source_sha256": "7c7665dd26f601448d5af19d21d7e6bc554dfa8e816e35b1c11b56c067fa5e71",
+      "target_sha256": "afa4c707ce95b6d5d522f8a86c191624d193d5662d60964c9ec44dfa64e59fba",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark, and the changes that came from main, line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -140,11 +140,11 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "49bc419c62ad86c3289de33b72bede68e21ce12f79ede3b2a8d57679c1fc5fd6",
-      "target_sha256": "c0180f3b9ba3bb07217cdd11cbf05fce69e1846d4e1ecb152f1ee4d7d1358cb8",
-      "reviewer": "Claude (Claude Code session; one limit (extra resistance in a channel with sloping banks) added to 4.4.5 in both files; compared the added text and numbers; no other text changed)",
+      "source_sha256": "690a472552ebed9a0f7eba9a7645f42bc8d19f9b4eeaf48bef7f5973abf1057a",
+      "target_sha256": "11f4c5541bfd4d472d1f1c49d758f0d32d694a41731a215cbba0a628760a7a7c",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/advection_donor.md",
@@ -194,18 +194,18 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "c42ca4dd7b59e468f3f6b3977f13acdfd4d54f5e1959fc1bb9f69c302d5c90d0",
-      "target_sha256": "46c3f3b50fc539b6cb228b6a94dbb4c873cae2c846e40f18d8506d79227030b3",
-      "reviewer": "Claude (Claude Code session; merge of main (canal_tracer) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
+      "source_sha256": "8cf2292f816ba949af96045b35e2796fbca7c7115b5801b457c9843b4f724b6d",
+      "target_sha256": "e633ce6b136a7934a92c9416e826d9470954a783e1e272d81dcb842a86f0b235",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark, and the changes that came from main, line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "a031907b6ec735a20b5afdb84c9dcd557b0b52a4653eaac835ca616dad7957c3",
-      "target_sha256": "10b25ed84fb2b819fd81124b232cf7907a4cd1c957e2e2e0e2fd47ebac56b0d5",
-      "reviewer": "Claude (Claude Code session; merge of main (tsunami sediment examples and coastal forest loss, developer.md §207–§214) with this branch (first_flush): both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the two sides' changes, checked with git diff)",
+      "source_sha256": "1dcb577f44ebec3166fd093d9e654116bc3b513f721246d0eab1873e34ce4294",
+      "target_sha256": "c8bcc89e003c625edcf57bc383db88ee545a36e79292df477abb5a8faef0e99e",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark, and the changes that came from main, line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -221,11 +221,11 @@
     {
       "source": "docs/users_guide/connectivity.md",
       "target": "docs/en/users_guide/connectivity.md",
-      "source_sha256": "3a0bcca11703aecb467f1d5db9452870104641f37a51fe4a23080a122e217458",
-      "target_sha256": "8c4700748fd7773c21552940f86c17391f6119464e7eded300f36f0c891a53ce",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "44dee6ee3f944aa68424a0eb80e5cb2ba8ccdad38a02d61e876746609ad00b9a",
+      "target_sha256": "aaf668d1489d477c2cfa08bf14b912f3b2a168088dac6815d76fde7967a6d892",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/coordinates.md",
@@ -572,11 +572,11 @@
     {
       "source": "docs/users_guide/shallow_water.md",
       "target": "docs/en/users_guide/shallow_water.md",
-      "source_sha256": "b61b624ffaf9ea96d0ec9e4cdea331d2147e753af27410c6181c2e702deb00a5",
-      "target_sha256": "109800726f009307b000981ab4341310d549acd45a49c328856ba5bea90f5d77",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "8ecc2578504ce7f2fb70b27fbb87bbba228ec8dde02ff49dd58b462663c8b2e6",
+      "target_sha256": "7b309dbec8ab00e7fa63fe764f6f40164ea7889a830a8d4e21dd61fb3c71457e",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/steep_slope.md",
@@ -590,20 +590,20 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "71614c521a0bb088e068a197c2417b492be1ebe552165fc80a4084c6bb146598",
-      "target_sha256": "fc7430026ae719f652afd4ae5f30316b5a329a2a78d44d6b47daaa9280f4f7ec",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
+      "source_sha256": "6e6589ab0c3ad5e80c90846f605fe780ba4226644987f8987bac47e0c83a627c",
+      "target_sha256": "63339e856491053769ba786e547b555cf429f91761f80427d4d5569fdc753b1d",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "2c6ef8a6114a893accca396887edebebd316d350a9f2e512754127582218f021",
-      "target_sha256": "61f672a109ee0fc5068b01a6ec5e5c88cb2f597ec60f46940c97dbee0b659523",
-      "reviewer": "Claude (Claude Code session; merge of main (dambreak_bend) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
+      "source_sha256": "6d6aa4b0d1a95e95b69deadb3f2031080b83d1cc34ddff3f07608866dab540a3",
+      "target_sha256": "34324bc72ddb1309420ca6f14f8317f288db7f4b5978e9e853918875036ad49e",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark, and the changes that came from main, line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "5c3db4553eebb2cba42c46be4e194dc80e60e29a03ac370ff445771b880b1933",
-      "target_sha256": "26f2adcf9990ded09d42b656fd8122a2973d7a4783542668ea233806bd24b110",
-      "reviewer": "Claude (Claude Code session; merge of main (the list of verification and validation, developer.md §215) with this branch (first_flush): the merged files are each exactly the sum of the two sides' changes, checked with git diff, and the lines added on both sides were read against each other in the two languages)",
+      "source_sha256": "541203eac2a14cffdbed4362db79059e28600a6d1d68802da97fe5d565664f62",
+      "target_sha256": "35a352de3fc8fa1f03f8fb3e98f8fa1216f1f52a52929fd149cfb483b641fbc2",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark, and the changes that came from main, line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -725,9 +725,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "cccc3241d3e48e38a6db7f9b90981414d3c1d717863e81d58f39231628112a55",
-      "target_sha256": "0850f3b223e43b36b0297e5970fd029c4c670c3cdb38601b30916d566c084eeb",
-      "reviewer": "Claude (Claude Code session; one row added for examples/first_flush in the water-quality section, from the draft in handoff 00dc; both languages read against the README of the example and against each other)",
+      "source_sha256": "4afa71465cca0d0b0abc27130e9bc625ba689b11814118af8ba72f757064d310",
+      "target_sha256": "00e014996f006cb68a72354623a0ea69295c3f10b73cd59f54e3d7a18cc8c950",
+      "reviewer": "Claude (AI assistant); compared the rows and sentences added for the example ea_2d_benchmark line by line: same cases, meaning and numbers; the rest of the page is unchanged from main",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -1022,9 +1022,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "63c3d777ccc699a6d669d38f58bc1906ab6ca7f287d288d3ff294b272c3cce23",
-      "target_sha256": "7efe81c16d736b98470f2e60a776ff50b2f8377ef39dfa33b8080707d7f96d92",
-      "reviewer": "Claude (Claude Code session; merge of main (the list of verification and validation, developer.md §215) with this branch (first_flush): the merged files are each exactly the sum of the two sides' changes, checked with git diff, and the lines added on both sides were read against each other in the two languages)",
+      "source_sha256": "fa27460346acf8fff0c9c6053e822250afad9a69e59d14036be2971357801337",
+      "target_sha256": "c8c41b8a3d826f0698c5c6dd3235d75d53921255280cf4e22305d99796e79f8d",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark, and the changes that came from main, line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -1463,11 +1463,11 @@
     {
       "source": "examples/benchmark/README.md",
       "target": "examples/benchmark/en/README.md",
-      "source_sha256": "16bf8bcf532607c15f8c555ed974a8c31215b76d6b53ac6b134422b069b0073f",
-      "target_sha256": "6df740a99d0be94291c91bda273351420e518183eae6465aa1ed16f94829d5cd",
-      "reviewer": "Claude (Claude Code session; links to the shallow-water primer and the renaming of f_govequation = 1 to local inertia (note at first mention in tutorials, examples and tests): Japanese and English edited together and the changed passages compared)",
+      "source_sha256": "629817b108a3c4cd17bd34740f2e39b04b877f424192021d6e31ba1125d2e110",
+      "target_sha256": "32fb1e852a846add60d3f57e6e3698584b4dbf6f9c00de52e45e7942832787e1",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English entry pages of examples/benchmark section by section: same results, numbers, figures and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-11-11"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "examples/benchmark/v-shaped/README.md",
@@ -2755,6 +2755,582 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results and compared visually)",
       "method": "assistant",
       "reviewed_on": "2026-12-02"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/README.md",
+      "target": "examples/ea_2d_benchmark/en/README.md",
+      "source_sha256": "e33d1a955d487565a50ca709b9a1a811ccb006d684e942e9a8ad6a9bee3474d0",
+      "target_sha256": "a361a2e3f4d7eb2eb492023e01ea4760e467284c21a407c88e0914320508e0ef",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/figs/summary.svg",
+      "target": "examples/ea_2d_benchmark/en/figs/summary.svg",
+      "source_sha256": "418aa9441fd796cd5f133c3404da92ddc5da917cda1220be511647371c39be52",
+      "target_sha256": "35b005d1556b8c560ab906cd38b2babab551e6ccb56512af977cca0c1b28a2e0",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test1/README.md",
+      "target": "examples/ea_2d_benchmark/test1/en/README.md",
+      "source_sha256": "1a3e8008f6fd29bdc55717d5e660c5121cd12e7f56b8f31d958e6b139df4ae36",
+      "target_sha256": "e33fdc0cb850378b6dd45791ae6a848267c603bc05ea5f6d0ef7c492b05547a8",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test1/figs/levels.svg",
+      "target": "examples/ea_2d_benchmark/test1/en/figs/levels.svg",
+      "source_sha256": "a6545eb5a62bc7564ef401fefa816b3a3fb2ac8ce60cc41413e1c5dd1adcaa85",
+      "target_sha256": "5ccbeaeb297511975b9a8456a3f29579b57378442c20040d7aef99c0774c1cb5",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test1/figs/overview.svg",
+      "target": "examples/ea_2d_benchmark/test1/en/figs/overview.svg",
+      "source_sha256": "2f1d45e0ef5f89f0ec40b4e53d5d2f5726b22e91d42457c2daa6c5c9484d849d",
+      "target_sha256": "c95e6be0d73db39da14ca183e0568d320dbfb49d4d08fc7cd2c3aa9b9e2b18fb",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test1/figs/profiles.svg",
+      "target": "examples/ea_2d_benchmark/test1/en/figs/profiles.svg",
+      "source_sha256": "26c451efe543b0ab46f01559ba4ee0a600975a758c968e3e8167604da176659a",
+      "target_sha256": "41fc2b8b8c8541354f6ffa4c88d63a56f5d8349d43801877945a40e77dfaed6f",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test1/figs/sens.svg",
+      "target": "examples/ea_2d_benchmark/test1/en/figs/sens.svg",
+      "source_sha256": "cdcbb9b72c957930f0c8b2474b005ee72de24736c767a35257c970d22baed3eb",
+      "target_sha256": "c7df86a7299150eea0c0bb508c0faa2383034b88b50d09c6792ac593c7c46c1f",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test2/README.md",
+      "target": "examples/ea_2d_benchmark/test2/en/README.md",
+      "source_sha256": "1dc95b21b418f91d0ea2d71e1a98c04927902b21f41f2f656ca11f242b589dba",
+      "target_sha256": "6ba9dae68c9a6344200c060c17b092847f7f28453b860745da548154528a44a6",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test2/figs/levels.svg",
+      "target": "examples/ea_2d_benchmark/test2/en/figs/levels.svg",
+      "source_sha256": "5e1d5641c5ad6c5ef718940e0d3cbd5215aa001b52a876fec0490b1219177647",
+      "target_sha256": "f2514051dcdb0769731e8741426ca672c9884c9061ed6f3723b1565956a9e1fa",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test2/figs/overview.webp",
+      "target": "examples/ea_2d_benchmark/test2/en/figs/overview.webp",
+      "source_sha256": "bc6e8f640c6c13ec6dae1551596217ce5304cb0f2796062a41e756d2385e3c4e",
+      "target_sha256": "40d855d25ff2a33c5d8083c930e901d0a3ae5cacde57711396130521e869d900",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test2/figs/paths.svg",
+      "target": "examples/ea_2d_benchmark/test2/en/figs/paths.svg",
+      "source_sha256": "164dd4b4ba4c37d7eb25c63ee34004c4df20fa5422e32f8b4ee28efb36733393",
+      "target_sha256": "998f335d3b25d27ef3467ab17c1741c63abeeb9b7da761707d7e3388d1b38845",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test2/figs/profiles.svg",
+      "target": "examples/ea_2d_benchmark/test2/en/figs/profiles.svg",
+      "source_sha256": "cf9bbb6ec70045e42d3a2af9cb4ae825c187c8121390edd1ce8b12ed37de078f",
+      "target_sha256": "2ce826d6408517cdfa05deeb374a7dd4159707f956af4eb1b6b3aafc36399e18",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test2/figs/sens.svg",
+      "target": "examples/ea_2d_benchmark/test2/en/figs/sens.svg",
+      "source_sha256": "6ac1e7d2910150479806a35d04ff5500d88f11e8aa19d0f0b0a41292a15d00f1",
+      "target_sha256": "9443cfebce307dd265033444eb5e022afb732f5d715ac34db7fc6ab1fc085131",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test2/figs/spread.webp",
+      "target": "examples/ea_2d_benchmark/test2/en/figs/spread.webp",
+      "source_sha256": "e90d8fde5a093b2f8b3394487fc928001e0466cda664ca90eeee23e4b14d1749",
+      "target_sha256": "6a6a86d0f4d4efb6300650250ee69ccc326de73719c21fe01b629f366f8ba637",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test3/README.md",
+      "target": "examples/ea_2d_benchmark/test3/en/README.md",
+      "source_sha256": "ba49b81ca1fd01592805abc9b9e702d2f395a1665d7dbf827c5a5c2b0a681df4",
+      "target_sha256": "0f499346ceba758c8d9ebc1737d1a1ce7130278147a405d50d0dd46c111811b3",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test3/figs/overview.svg",
+      "target": "examples/ea_2d_benchmark/test3/en/figs/overview.svg",
+      "source_sha256": "7303fba61b8b0ac4710ea6b7f0f6c52e34d044cd75645a2212ebdbdb6d9a2fa8",
+      "target_sha256": "6e6b65aac5d7bd8dcc8496b94aa6b232a6328c399e18304abad30cc18ef7c330",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test3/figs/profiles.svg",
+      "target": "examples/ea_2d_benchmark/test3/en/figs/profiles.svg",
+      "source_sha256": "f5c7d5746bcd6ea9e799b07a2e1a2c14d04d4d4a6f1e867f03d061dbad681cfe",
+      "target_sha256": "f429e059b7c5406c952b47b94f33a3bd0e0eecdf9387c564bb4690d946fd2c68",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test3/figs/sens.svg",
+      "target": "examples/ea_2d_benchmark/test3/en/figs/sens.svg",
+      "source_sha256": "bbd3db3b2ec9a4d06bfe03a662865c14b82dde2c5f06aee48ad29aaa0a46c905",
+      "target_sha256": "8de166c27be756af74b8f55b835832e855b001eab35c412d12212d7236d5dc9e",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test3/figs/series.svg",
+      "target": "examples/ea_2d_benchmark/test3/en/figs/series.svg",
+      "source_sha256": "19925afba302e42271a712bf0375f5ed1538ac07b3f136816c53acbc35175de3",
+      "target_sha256": "6c9d48b5241ea5e2e969d63d2aa64f7d36c2f14e9a2038b6198fa3a339a49fe0",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test3/figs/volume.svg",
+      "target": "examples/ea_2d_benchmark/test3/en/figs/volume.svg",
+      "source_sha256": "c60d9b87b613dd915b61c00a1a6fcca4bbe31cefd42b53172828134914c08c0a",
+      "target_sha256": "a00d15b4a63b280ecff60c01ce2e8cd066ae81fee1c09027efe999445740e7bb",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test4/README.md",
+      "target": "examples/ea_2d_benchmark/test4/en/README.md",
+      "source_sha256": "f29d4f981993941e43d5a7169ee06738e62c640efcdad0a330967057599f7862",
+      "target_sha256": "1fac49a0f854cdcc05cd7970280d7b168e893f2c3ea4959db87fcde3169ff8fc",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test4/figs/isotropy.svg",
+      "target": "examples/ea_2d_benchmark/test4/en/figs/isotropy.svg",
+      "source_sha256": "7d778b63847fa6b61a437d9b9d1840926cc47443d6e9e3e83edf6544fb877d2a",
+      "target_sha256": "e6a11ca77ed209d04ec087625ef1a3e01708cdb2ecf7536c7684c544072f9657",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test4/figs/overview.webp",
+      "target": "examples/ea_2d_benchmark/test4/en/figs/overview.webp",
+      "source_sha256": "7d1e8ae7edd1f0dd1ac37745eaafc8396c856108a0a3f8ff44c345bab017b484",
+      "target_sha256": "2bb948392c301201d67ca0157ca205d1ccc044ed205ef5786f711cff4aefd193",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test4/figs/radial.svg",
+      "target": "examples/ea_2d_benchmark/test4/en/figs/radial.svg",
+      "source_sha256": "4e108829b4614f8c8cf4730ffad8ea5492395e55e5067cc6f669e4302f6dc7b9",
+      "target_sha256": "f4de1d129620503127c73ad7f610c6240244c078f7cd41484c7656a7fdf5a2b5",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test4/figs/series.svg",
+      "target": "examples/ea_2d_benchmark/test4/en/figs/series.svg",
+      "source_sha256": "73dba97ec0dd5e591599090d1937e44e00440a2ec9cc9928f0fce8dc87b4997d",
+      "target_sha256": "4028bd028f5a2b6cf83ef05f7b2608b53433f3a1361b0d8c92539766b4c1d1db",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test4/figs/spread.webp",
+      "target": "examples/ea_2d_benchmark/test4/en/figs/spread.webp",
+      "source_sha256": "c8255ef7acba1180c21b9c532706252e0849539006cd5b87f96a88db7e3f227a",
+      "target_sha256": "44a53877c45ff84c64a2371fd817f1ae9bb20f0cc69ef302d8c15aeb59cd7605",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test5/README.md",
+      "target": "examples/ea_2d_benchmark/test5/en/README.md",
+      "source_sha256": "c4ceb30441a0ee1bc930a93a3de182b1f206ad941912c75cdd29428217db0847",
+      "target_sha256": "6a0925ffc0ce2c514079e99652843985a840faaf0dee9ae9799b9a921187c329",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test5/figs/maps.webp",
+      "target": "examples/ea_2d_benchmark/test5/en/figs/maps.webp",
+      "source_sha256": "3349c0b4df076af4c409a97757f46b734a18bfd89917b7f0a2b24d42073f6e80",
+      "target_sha256": "ff1884b4f3514ef37ee5120038a933976f67a56c3816378064790452555b2305",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test5/figs/overview.webp",
+      "target": "examples/ea_2d_benchmark/test5/en/figs/overview.webp",
+      "source_sha256": "76d52f8b835e2d30f41b4999697d8a40e5dcfee5a530c17e4eb45ce5609d9d94",
+      "target_sha256": "5063cf3c6a52b33633faa796fb4f4e796238ceea7ad0810ccc75a3dacbfa2356",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test5/figs/profile.svg",
+      "target": "examples/ea_2d_benchmark/test5/en/figs/profile.svg",
+      "source_sha256": "fac1ae6b30966b57f751d3ed9715ab010fb9ed74047d2632ae21b3dba8caee68",
+      "target_sha256": "6f61a201a5cf5911ae28fada813abaf48bf26abac890ea7cb451bd72924aa577",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test5/figs/sens.svg",
+      "target": "examples/ea_2d_benchmark/test5/en/figs/sens.svg",
+      "source_sha256": "adab66d737c15c57506e93a2b899e5bd89024a9a26a972763331c2939b85263d",
+      "target_sha256": "e90660c40a9047db735c485db64ec6914a8f645cb197ba169ad32f7dee3f4d39",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test5/figs/series.svg",
+      "target": "examples/ea_2d_benchmark/test5/en/figs/series.svg",
+      "source_sha256": "4b82d368a8f6b201f26237841ee2064474ed164ab52b6366a81da937928cefc2",
+      "target_sha256": "f52198b92425a7761394b3e214a6698ec8a274dc8ea5a316094309d6ae5470e3",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test6/README.md",
+      "target": "examples/ea_2d_benchmark/test6/en/README.md",
+      "source_sha256": "90f24ab44b38f8b46bf1830d7ed8455c399d63b747ee5377d4aa38892a56dd53",
+      "target_sha256": "3dffa13942416b9a5a127270eeb2dbe7397bf51e6ce1766529c1fa69267cc78b",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test6/figs/depth.webp",
+      "target": "examples/ea_2d_benchmark/test6/en/figs/depth.webp",
+      "source_sha256": "0abe0c431ae51bd1b02aaf77b1315e48a4c43f839e4c2750d0be4c865890558e",
+      "target_sha256": "d2aae250ad0f9aa5ecca2b8022f266a2e83d0c6bc12f9727f5a007f43e5c890a",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test6/figs/froude.webp",
+      "target": "examples/ea_2d_benchmark/test6/en/figs/froude.webp",
+      "source_sha256": "05544580765ef086f07984e6b19e27645048be9aaa6a8a8ba5296ee6df90fea1",
+      "target_sha256": "6907ae9de95bf1879eb756c608a95f532dd7d55d8687f203b5d0d2e8cc2523cb",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test6/figs/gate.svg",
+      "target": "examples/ea_2d_benchmark/test6/en/figs/gate.svg",
+      "source_sha256": "d5339e9e25b18084539e03ed0d7cdc4f13c60e71898d663521f3d34a8060da91",
+      "target_sha256": "31b9304cd421716bccf22f1e533054dbef53a4bf7c82c4171d226176203e2ae3",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test6/figs/overview.webp",
+      "target": "examples/ea_2d_benchmark/test6/en/figs/overview.webp",
+      "source_sha256": "83dd59ab2ccd8cbd28391fedbb78b4eec0d8f0ab1ed3dc99bed8a3a93048dff5",
+      "target_sha256": "be77b28f18f990cfabefb23b4c75363d73f747f5949a0e58630f4303fe6ecb6e",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test6/figs/scale.svg",
+      "target": "examples/ea_2d_benchmark/test6/en/figs/scale.svg",
+      "source_sha256": "20b4b1e14ddfa1759e24a85362cedcdb3c800828d389fd20314c69a38ec9060b",
+      "target_sha256": "8a295c3c98f8518062d826ad70d51d11fd44e1de6eae97e0676c8a27ccd7fcec",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test6/figs/sens.svg",
+      "target": "examples/ea_2d_benchmark/test6/en/figs/sens.svg",
+      "source_sha256": "f1502a8c6fa57d86d33845ba94742079389000c4bd293276a769d55335ccc9ed",
+      "target_sha256": "a6183927a592b5cf0a350ec266c80f338aa06315ba598ffdd1e582de1176c3c0",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test6/figs/series6a.svg",
+      "target": "examples/ea_2d_benchmark/test6/en/figs/series6a.svg",
+      "source_sha256": "6c54f8711046378cfbf574756d0db7375f35844194ee2c291dda3947707f3719",
+      "target_sha256": "a022438fbbd5a11e3a298541644303d1ee15b8dc4cf0a75dcae5207f56da5f8a",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test6/figs/series6b.svg",
+      "target": "examples/ea_2d_benchmark/test6/en/figs/series6b.svg",
+      "source_sha256": "3df8c1ffc8c3e41c02c6c970b37dbe484bc628dc2a0568d8e0662b64957293c5",
+      "target_sha256": "7e74924033bb9750c7b5740880de23aed51a56e5d14b9add3633a63602c61c09",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test7/README.md",
+      "target": "examples/ea_2d_benchmark/test7/en/README.md",
+      "source_sha256": "56016efc054f8f75cb5f3ee3ccda766e4826c366b8993b707baaf20065bed001",
+      "target_sha256": "2de59f28a205895fa0001da97d7b3b36f8df691aa6debef9febf53996fef9d9f",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test7/figs/overview.webp",
+      "target": "examples/ea_2d_benchmark/test7/en/figs/overview.webp",
+      "source_sha256": "3c9a0cb10f1b2691acfddfd0c40fba5e24e31559d9e86de1a5a4745f54433cee",
+      "target_sha256": "ef29ae6a9dddefab042c370ff878a3ea36faa6847ebc251295d98102765376f0",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test7/figs/plain.svg",
+      "target": "examples/ea_2d_benchmark/test7/en/figs/plain.svg",
+      "source_sha256": "63734de4259b0173b23db9eaefba90018aee1ca515be28f52abd7ab4ad7df486",
+      "target_sha256": "3cc22d41324bb053570519b0e5092ade06b66e77fb7f66af7d6baa046b53a5ae",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test7/figs/river.svg",
+      "target": "examples/ea_2d_benchmark/test7/en/figs/river.svg",
+      "source_sha256": "e174aa069989a84b01780f9ddc6cb2e38b6ed794be2fc8c8b9178eeba8455837",
+      "target_sha256": "7b588286d941e0b384d3821e9a5d98a69b464551c57ff6c36542534769c73f7e",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test7/figs/sens.svg",
+      "target": "examples/ea_2d_benchmark/test7/en/figs/sens.svg",
+      "source_sha256": "9550e2bcccd3ba242ed3d63ddb245a6c1bfb22dcb720a8ff568a30c58b7188a2",
+      "target_sha256": "45e52b19cc5d1d64ab755a77e9a112f947565a21b7335b8252f408087bb6694d",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test7/figs/setup.webp",
+      "target": "examples/ea_2d_benchmark/test7/en/figs/setup.webp",
+      "source_sha256": "34c8ff549991e22cdbd85de17a9c9aa35555dad24a366a581b7431c8c686748b",
+      "target_sha256": "9157ecb0f274d2c14e0791e11d127284f76601c7ca6c9ba8bd421f7fcdd720cc",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test7/figs/spread.webp",
+      "target": "examples/ea_2d_benchmark/test7/en/figs/spread.webp",
+      "source_sha256": "714cd5747db091390ee18bc0044db574f9c651c7898d17387576ae44713d6284",
+      "target_sha256": "04c3a586db8f54da626b4d8cee96c321bba2766f76ac8aa6d09d1dfc3c4ea7ab",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test7/figs/steady.svg",
+      "target": "examples/ea_2d_benchmark/test7/en/figs/steady.svg",
+      "source_sha256": "f3c622e061bcd4fa21871f39fe5468e103f5aba081ac18d6715e49272b019339",
+      "target_sha256": "7dd4e1c0c3676c99ab4eb6394caf8c5d186f214bcdf1e3a639cc3f07353539e2",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8a/README.md",
+      "target": "examples/ea_2d_benchmark/test8a/en/README.md",
+      "source_sha256": "483c729651bdd0df79b43fe77d2844bb85eb738af72be8bae04c213db2ecc987",
+      "target_sha256": "93d1919f73777c69ea230958ea80ab823a0d419571bc403714062d2ee2565934",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8a/figs/grid.webp",
+      "target": "examples/ea_2d_benchmark/test8a/en/figs/grid.webp",
+      "source_sha256": "adfaf54f675649856e58498cf2b3f294d041a3d59e100ea139dfcf4574da2a60",
+      "target_sha256": "86440c656e14f63e51ee3121603381002a9e9f79c35176a5d25cb99a3fa7f934",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8a/figs/overview.webp",
+      "target": "examples/ea_2d_benchmark/test8a/en/figs/overview.webp",
+      "source_sha256": "2fef89bb9d4afb8fd696c74572e56344407b777be95111f556376ecebb84e6db",
+      "target_sha256": "8866279aab848c328bc9b3cefd2342b2d048cc708dbd3fc914993c1f8b09496e",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8a/figs/sens.svg",
+      "target": "examples/ea_2d_benchmark/test8a/en/figs/sens.svg",
+      "source_sha256": "4a5fac04c26df9d8303b4e241550db9205196a9090babb4e5cdb4e01faa4249d",
+      "target_sha256": "06a4834783af1fe3de39ea8b0f8ade9b52ccede40c74b164cda3ffe4bcb6e705",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8a/figs/series.svg",
+      "target": "examples/ea_2d_benchmark/test8a/en/figs/series.svg",
+      "source_sha256": "e5e882c2263b67e56f083a7953a75da0bcd6cdab42abe0f3fa3e3554a44e5d33",
+      "target_sha256": "14079f20b928c30c224ef5b7272cc37c6881fe20428f1c255980599b46cf954a",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8a/figs/setup.webp",
+      "target": "examples/ea_2d_benchmark/test8a/en/figs/setup.webp",
+      "source_sha256": "6dcbf4e1639d83a139c80c1cb99d9ff946ed9e152f447fbd95386fb745c4e353",
+      "target_sha256": "70fbc6440903fd44ffbdfa43233a83252315acfe86e39b6b75d9ae6f0da113c7",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8a/figs/speed.webp",
+      "target": "examples/ea_2d_benchmark/test8a/en/figs/speed.webp",
+      "source_sha256": "498200b8befb2c347f75418c031d1025f91c46547f9d1748db985f92bb72f500",
+      "target_sha256": "8278a4bea88c3d8dc591fccc5ad644842280c19e8c3481dfdf149db8a568f32e",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8a/figs/spread.webp",
+      "target": "examples/ea_2d_benchmark/test8a/en/figs/spread.webp",
+      "source_sha256": "2d74bf103d845355005f32c150c69e6d1f51cde9a7dbee6e37173edacd6ddc18",
+      "target_sha256": "363769392642b021ae8a03f64f20c332b29e0f066230a62ae58750bb4298df4c",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8b/README.md",
+      "target": "examples/ea_2d_benchmark/test8b/en/README.md",
+      "source_sha256": "1de7d468f08f96501c12b66499e6f032a028fdbe237ae02cd58ee8ba1a81eeed",
+      "target_sha256": "44d965a5d99331d49986d58d3b717bbaa9b9509dbf8cdd44e0d53ea8c55208c4",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8b/figs/buildings.webp",
+      "target": "examples/ea_2d_benchmark/test8b/en/figs/buildings.webp",
+      "source_sha256": "2e7753e1674ff3e27004ced475c73d3d8eca20c7c1a0d7a8afbf6fc8f78b5e2e",
+      "target_sha256": "271eba433873b9139edf9c87ffc25fc99da67a4eef02a43e3c6fa69ea1a9e1e2",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8b/figs/overview.webp",
+      "target": "examples/ea_2d_benchmark/test8b/en/figs/overview.webp",
+      "source_sha256": "af3dda872e4b610fd93c2497f1bea94045f1514d1b59ccf1cc6cf17ac2962074",
+      "target_sha256": "dd124b2c5c6d81ced91bd4b340dc56939ecfd8ae7b93c0a6904628f22fcefcda",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8b/figs/sens.svg",
+      "target": "examples/ea_2d_benchmark/test8b/en/figs/sens.svg",
+      "source_sha256": "d9ae7ee24b83ceb63522af7bac5b98a0734e77e6be64ca5d9dfb91b4a59dd23e",
+      "target_sha256": "6fcedba50d39b8c4bf4a27997ef2b4ba6c37e31f8d01c139c60823c1f7ac28e3",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8b/figs/series.svg",
+      "target": "examples/ea_2d_benchmark/test8b/en/figs/series.svg",
+      "source_sha256": "940461fed1ebfffb44200e4122accbf283b0c42a6a26f7abb9e2bc2ae3adc410",
+      "target_sha256": "deb7305b86a455d86e7eba4fe6a878761159fd9fdfe4d6c63f44ca5c99759f30",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8b/figs/setup.webp",
+      "target": "examples/ea_2d_benchmark/test8b/en/figs/setup.webp",
+      "source_sha256": "d46c4f1fda64ffbe1040889e15e01c05647dd9b0ed73ec2b289d99185ffb4a75",
+      "target_sha256": "8f137ba093b02f36f504c5b19cee2acdbcc419dea2987e0b1aad5744bb78571b",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "examples/ea_2d_benchmark/test8b/figs/spread.webp",
+      "target": "examples/ea_2d_benchmark/test8b/en/figs/spread.webp",
+      "source_sha256": "1b66d00c2705d7da8c9e52b254a316dd5c0ce4b3af162db3617e65d618959673",
+      "target_sha256": "f1278d3434404ea5309a9f323385c0881e38d90d2356246167ae352edc7fd386",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/estuary_barrage/README.md",

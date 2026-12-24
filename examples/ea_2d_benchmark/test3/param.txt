@@ -1,0 +1,43 @@
+!======================================================================
+! examples/ea_2d_benchmark/test3: 英国環境庁の 2 次元洪水モデルのベンチマーク Test 3(小さな障害を越える運動量の保存)
+!   勾配 1/200 の斜面を下った 1,310 m³ の水が、窪地の先の盛り上がりを越えて、奥の窪地へ入る。水の量は手前の窪地を満たすだけ
+!   しかなく、運動量(慣性)がなければ越えられない。2 点の水位と流速を、各社のモデルの結果の幅・独立の 1 次元の解と比べる(README)。
+!   入力は make(make_inputs.py)が input/ に作る。感度のケースの param_<ケース>.txt は、このファイルの値を差し替えて書く
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子(既定)
+  f_govequation = 0         ! 力学波(浅水流方程式。既定)
+  dt = 0.5                  ! 時間刻み (s)。クーラン数の最大は 0.52
+  t0 = 0
+  tt = 900                  ! 計算終了 (s)。報告書が指定した 15 分
+  dt_disp = 45
+  dt_file = 10              ! 分布の出力の間隔 (s)。縦断の図に使う
+  dt_recrd = 2              ! プローブの出力の間隔 (s)。報告書が指定した間隔
+  fn_geoinfo = 'param.txt'             ! 格子・地盤高・計算領域・粗度(下の &list_geoinfo)
+  fn_initial = 'param.txt'             ! 初期条件(下の &list_initial)
+  fn_boundary = 'input/boundary.txt'   ! 西の端の全幅からの流入(&list_bound_inflow)
+  fn_record = 'input/record.txt'       ! 出力点のまわりのセルのプローブ(probes.csv の重みで平均する)
+  dir_data = 'input'                   ! fn_z などのファイルのあるディレクトリ
+  dir_result = 'result'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_vv = 1              ! 流速 V
+  f_out_hmax = 1            ! 最大水深 H9999
+  f_out_vvmax = 1           ! 最大流速 V9999
+/
+&list_geoinfo
+  nx = 60
+  ny = 22
+  dx = 5                    ! 格子間隔 (m)。報告書の指定
+  dy = 5
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 地盤高 (m)
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 計算領域(1)と領域の外(0)
+  f_rntype = 0
+  rn0 = 0.01                ! マニングの粗度係数。報告書の指定
+/
+&list_initial
+  f_htype = 0
+  h0 = 0.0                  ! 乾いた地面から始める
+/
