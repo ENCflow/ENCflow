@@ -135,7 +135,7 @@
 - [00cn](handoff/00cn.md) examples/tower_karst の基準面の 2 構成の回し直し(崩落の測り方 rf_iso = 2 と dissol_src = 5 の修正を合わせた実行ファイル。2026-12-22。main の取り込み)
 - [00co](handoff/00co.md) 段を越える・落ちる流れの f_overfall を既定にするか(2026-12-22。developer.md §201)
 - [00cq](handoff/00cq.md) 通過幅の動的な振り替えの塞がり率が、乾いたセルでは地盤の差の符号だけで 0 か 1 に跳ぶ(2026-12-22。developer.md §201.11)
-- [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush(いずれも 2026-12-23 作成。developer.md §202・§204・§215)の残りと、次の候補
+- [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush(いずれも 2026-12-23 作成。developer.md §202・§204・§216)の残りと、次の候補
 - [00cz](handoff/00cz.md) 側方 Neumann(型 3)の辺に届く仮想壁面(堤防・海岸堤防・畦畔)が、辺の所で水を止めない(2026-12-23 記録。利用者の判断待ち。developer.md §211.5)
 - [00da](handoff/00da.md) 仮想壁面の破堤口の洗掘を、流量に反映するか(2026-12-23 記録。限界はガイドに書いた。底を地盤に追従させるかどうかは利用者の判断待ち。developer.md §7.10)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
