@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "2f0877b8e855d0657771076c979e77dcd3ad0f12bb3f5b332c01aee1b2400d78",
-      "target_sha256": "5f5c510e3ef38fb093ece6241b693d5e6e9fbcd50653c68afb1e37d0c85a6dc8",
-      "reviewer": "Claude (Claude Code session; compared the merged paragraphs, tables and numbers of both languages)",
+      "source_sha256": "7e8e2c9c009ac514d0a4bad452601bade07ec0818446067aa273e95612720342",
+      "target_sha256": "e485b652ddb452795e01f260ed2d0a36e559e67dd48dad48650888205bbc2348",
+      "reviewer": "Claude (Claude Code session; share of the ten tests compared with the Japanese page)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -2822,18 +2822,18 @@
     {
       "source": "examples/ea_2d_benchmark/README.md",
       "target": "examples/ea_2d_benchmark/en/README.md",
-      "source_sha256": "e33d1a955d487565a50ca709b9a1a811ccb006d684e942e9a8ad6a9bee3474d0",
-      "target_sha256": "a361a2e3f4d7eb2eb492023e01ea4760e467284c21a407c88e0914320508e0ef",
-      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "source_sha256": "adb74b5fb73a1222632172ca04b0e7e9df0dc119c9c2f4a08b6ca9870013fbfc",
+      "target_sha256": "961f53dea2e29eb380299de7d6a291e8853dd8bb20f944befeb3ec29c64085c2",
+      "reviewer": "Claude (Claude Code session; share of Test 7 compared with the Japanese page)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/ea_2d_benchmark/figs/summary.svg",
       "target": "examples/ea_2d_benchmark/en/figs/summary.svg",
-      "source_sha256": "418aa9441fd796cd5f133c3404da92ddc5da917cda1220be511647371c39be52",
-      "target_sha256": "35b005d1556b8c560ab906cd38b2babab551e6ccb56512af977cca0c1b28a2e0",
-      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "source_sha256": "8f4865a25479e1424172d7489824485807e494a5212029d49aeffe91e8315b2a",
+      "target_sha256": "cb65df4198c5a92150bb815afe0006ee6eebe54df338ce29a28a203fe2871054",
+      "reviewer": "Claude (Claude Code session; figure drawn by the same script from the same results)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3191,45 +3191,45 @@
     {
       "source": "examples/ea_2d_benchmark/test7/README.md",
       "target": "examples/ea_2d_benchmark/test7/en/README.md",
-      "source_sha256": "1129f5899217c94e643ed7426515e2ef3ec8d267de1e9a3571b0a3b0639c8764",
-      "target_sha256": "eb33cd0e4466ef098189ab85e0029fa4b2d6ca522260e2833ca19208963974e0",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "4b5ff2b362388672aec1bb26f4b072eb3146d5e46f88e8ddd076f450d10d3938",
+      "target_sha256": "3dc4b1e3fa6fe968891a8fe56712628d4569ce6cd27faf1fca4855b649c5197f",
+      "reviewer": "Claude (Claude Code session; numbers of the re-run compared with the Japanese page)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/ea_2d_benchmark/test7/figs/overview.webp",
       "target": "examples/ea_2d_benchmark/test7/en/figs/overview.webp",
-      "source_sha256": "3c9a0cb10f1b2691acfddfd0c40fba5e24e31559d9e86de1a5a4745f54433cee",
-      "target_sha256": "ef29ae6a9dddefab042c370ff878a3ea36faa6847ebc251295d98102765376f0",
-      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "source_sha256": "36ec25267681d16e532431763caab32db7ef511c86d8d5620ac30c417c854056",
+      "target_sha256": "02b1bc8aeebfb2a12fe954f2719c3828956a97919b427e3c0ba63fe40faf59b5",
+      "reviewer": "Claude (Claude Code session; figure drawn by the same script from the same results)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/ea_2d_benchmark/test7/figs/plain.svg",
       "target": "examples/ea_2d_benchmark/test7/en/figs/plain.svg",
-      "source_sha256": "63734de4259b0173b23db9eaefba90018aee1ca515be28f52abd7ab4ad7df486",
-      "target_sha256": "3cc22d41324bb053570519b0e5092ade06b66e77fb7f66af7d6baa046b53a5ae",
-      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "source_sha256": "f80a90e6ba292377a41a349901ba3d98f2d4246b8380b44aef35a129cd0f2cee",
+      "target_sha256": "290fb6f1d5c36e2a58bcd6de3fdfc7174930b7883d517c97b3b3c2ad2b2e4807",
+      "reviewer": "Claude (Claude Code session; figure drawn by the same script from the same results)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/ea_2d_benchmark/test7/figs/river.svg",
       "target": "examples/ea_2d_benchmark/test7/en/figs/river.svg",
-      "source_sha256": "e174aa069989a84b01780f9ddc6cb2e38b6ed794be2fc8c8b9178eeba8455837",
-      "target_sha256": "7b588286d941e0b384d3821e9a5d98a69b464551c57ff6c36542534769c73f7e",
-      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "source_sha256": "8de90a4c9034c211b7d3a2864e89b0b273ef10a60b90831ef7035ef2e037de12",
+      "target_sha256": "9e1285c59b83d7cd28d84d789a8daa72cd79cf8fc86a3d18958e5d11c3701175",
+      "reviewer": "Claude (Claude Code session; figure drawn by the same script from the same results)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/ea_2d_benchmark/test7/figs/sens.svg",
       "target": "examples/ea_2d_benchmark/test7/en/figs/sens.svg",
-      "source_sha256": "9550e2bcccd3ba242ed3d63ddb245a6c1bfb22dcb720a8ff568a30c58b7188a2",
-      "target_sha256": "45e52b19cc5d1d64ab755a77e9a112f947565a21b7335b8252f408087bb6694d",
-      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "source_sha256": "3acac34928efa5200d7a28d14f011c432789cfe07043ceb6def4cfb0aae71fd6",
+      "target_sha256": "a27fec5cf158570ce93744b578a43858dabbec63216a927a0100427b025a7588",
+      "reviewer": "Claude (Claude Code session; figure drawn by the same script from the same results)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3245,9 +3245,9 @@
     {
       "source": "examples/ea_2d_benchmark/test7/figs/spread.webp",
       "target": "examples/ea_2d_benchmark/test7/en/figs/spread.webp",
-      "source_sha256": "714cd5747db091390ee18bc0044db574f9c651c7898d17387576ae44713d6284",
-      "target_sha256": "04c3a586db8f54da626b4d8cee96c321bba2766f76ac8aa6d09d1dfc3c4ea7ab",
-      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "source_sha256": "753a5b9225b7816696707c8e91eff70bd250d2c0814ea984da26835d9417d928",
+      "target_sha256": "719254dbd0da6389479c610d15b37aef9f7709270b7414e6f45575083f917148",
+      "reviewer": "Claude (Claude Code session; figure drawn by the same script from the same results)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
