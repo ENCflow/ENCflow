@@ -140,9 +140,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "92e236414a09cf909bd5543a2e8ab112a5929ebee692160fd134999346dd3cb7",
-      "target_sha256": "35f10f165170d271c14ecd6b3243e24f134e8fcebd3e133fce97c7b72027307d",
-      "reviewer": "Claude (Claude Code session; compared the limits on flow beside levees and paddy ridges, steady-state values)",
+      "source_sha256": "7580b4bf54afab463e854d19df6f9f5317659e99f79c279f53108634536780d3",
+      "target_sha256": "9dd9289d97668d5c1ac979e559c0f95a4f7d23c5e96b4109909f4a491fea6cd2",
+      "reviewer": "Claude (Claude Code session; merge of main: confirmed that both pages are the sum of the pairs reviewed on each side)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "4c6e9247ee3bc3ed6565791f4694f8698f534723dcd06c2dad870563241f2f2a",
-      "target_sha256": "644c9174d82ba8b9b795fb58e7d4074da7a3fdb288daf52261be68233cdfee53",
-      "reviewer": "Claude (Claude Code session; compared the limits on flow beside levees and paddy ridges, steady-state values)",
+      "source_sha256": "37b9e5986788e361e3e4fbc4411d5110de340ae0c2ea55fac3012f4b275de0a9",
+      "target_sha256": "509f6924dfbefa672ca7bd0ef5d8de7947a06dcc2c18bcb17336118984f4bd3a",
+      "reviewer": "Claude (Claude Code session; merge of main: confirmed that both pages are the sum of the pairs reviewed on each side)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -293,20 +293,20 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "d7a2f227444d7358dc80d040800768ef69e1ae40efdae72366af79873154b1f1",
-      "target_sha256": "79d6a88f10c014cb29e869ca1306984a0d7a70bffc89ceab261650ac37b5d4c3",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
+      "source_sha256": "cdd21a799e9d1c23e4458867357ad38b91b52b723c7818358898b4d399594ca1",
+      "target_sha256": "d39db84946580b9c912e24f75371a8bf16837eae719197fcbca41765ad58d048",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "620a9a05dfe2079610fd3b6964dbc3232bc3556f3ddc545440e4440c7a679c12",
-      "target_sha256": "03540394d160af532ea5c10909116511fee5afc2ea2dd41f4766cadc10a7db05",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "d96999e964b4d1a54de577229125389888777f263fbf04fca618213ae32759b0",
+      "target_sha256": "4e4317fb194e08fcdf43150e892722141829ce7f17d209759753a09432d17b52",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -410,20 +410,20 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "af7bc4c2c7eb19f96c7fd6d8bba2eaea816fcf1818f4d2af4fca447130a5ceac",
-      "target_sha256": "60004fb584b089cfd12fdefd115301b2747b82e81770e0ff7c4ac5e39e163bcd",
-      "reviewer": "Claude (Claude Code session; loss of trees by scour and overturning (fn_vegloss) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
+      "source_sha256": "ea356c8630c10bb4a292672c33e6b1ef6127820edf41cdc46740c79417080c4f",
+      "target_sha256": "fe80e7c4f94e49cbaa99612870d310853acc40228e4433582428062f5089f8af",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/lavaflow.md",
       "target": "docs/en/users_guide/lavaflow.md",
-      "source_sha256": "b2616fc05c762ea98ea3622968cf2ee1d91c15808ec462256fef6a270c46dbad",
-      "target_sha256": "0bab19b6d9a9c4951bf69b200553967d5b413e35075aaf20ed1ee13a847430f2",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "8a1feed76da09d68a1d5b6e46bae9a79dbae839612705770913d8658f23029a8",
+      "target_sha256": "c680f2697f6df6f7f41b65a7988bd8985d15bf9503e3ea81cb0e2e7ff19db7d3",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example lava_lab line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/massflow.md",
@@ -581,11 +581,11 @@
     {
       "source": "docs/users_guide/steep_slope.md",
       "target": "docs/en/users_guide/steep_slope.md",
-      "source_sha256": "ff48ff582c96b3c13089e453ca9f5b226519cdc97c6d568e4ea07653824294e5",
-      "target_sha256": "c1f0349c4f56992440abe793608284822f74793b0fb960e44c4c5007f6843170",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
+      "source_sha256": "06faf5f64b44ae29d87eb5c1eafdc3eddefffec11b9e0e4c02f242fe59ab50ae",
+      "target_sha256": "dd873af97f2e0367aaa4b8953937c8931d5a2545b594f2047ebd7e3463eb6afc",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/structure.md",
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "541203eac2a14cffdbed4362db79059e28600a6d1d68802da97fe5d565664f62",
-      "target_sha256": "35a352de3fc8fa1f03f8fb3e98f8fa1216f1f52a52929fd149cfb483b641fbc2",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark, and the changes that came from main, line by line: same meaning, numbers and link targets",
+      "source_sha256": "78fa4f1f90faba679b31b9e3194f88daa1d76655286ef70a1b1898ba6f60df76",
+      "target_sha256": "c58069aa4dbb772963e8a61c0feab37af8ff9b5470e56b392f8e24e063db9e3f",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example lava_lab line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -725,9 +725,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "17cb043e6fa58c6def0e598772691989aff9c9215753c53d6b48d4a425df1f06",
-      "target_sha256": "f21eb4e32a2cedd12ee17186110760a26138df11a0c9e28b5378c3b409baede9",
-      "reviewer": "Claude (Claude Code session; compared the changed row on diffusion)",
+      "source_sha256": "74dea51e8aa3bfe8ed94eb32856db0f4ee3461b6b4e079194069d89ed5219455",
+      "target_sha256": "1a7552d0b4146c9a81458f846621c126c917c10ee188f948a023438c03e82937",
+      "reviewer": "Claude (Claude Code session; merge of main: confirmed that both pages are the sum of the pairs reviewed on each side)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -1022,9 +1022,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "fa27460346acf8fff0c9c6053e822250afad9a69e59d14036be2971357801337",
-      "target_sha256": "c8c41b8a3d826f0698c5c6dd3235d75d53921255280cf4e22305d99796e79f8d",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark, and the changes that came from main, line by line: same meaning, numbers and link targets",
+      "source_sha256": "9c9e5c39bbe1130b3b65678623c511ca513dcc94799a6e597b7801335eb62968",
+      "target_sha256": "24081b3509afcd69cb10e91d8bad1a5ee396e4c6b1aa2b792484cca6f1be2bda",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example lava_lab line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -1652,11 +1652,11 @@
     {
       "source": "examples/canal_tracer/README.md",
       "target": "examples/canal_tracer/en/README.md",
-      "source_sha256": "9a49db24d0645cf1ab40bce734046aecc3a677b13a5c5b7fea313095996daf21",
-      "target_sha256": "1f8608507e95bb1f03c8c9b5907f6a980e14a11b55a3f3d4d0344e427159ac91",
-      "reviewer": "Claude (Claude Code session; new example; both files compared section by section, all numbers, the seven tables, links and the list of contents)",
+      "source_sha256": "f236c984f27fc278fbc05bf7ba92471f1c9dd9f8981c6aa2880d71f07e13b8c1",
+      "target_sha256": "5fc6d762572be965a3f00af5f48b42e39414cf2cd37692b9d22d7ca4a69652cf",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/catchment_metal/README.md",
@@ -3128,9 +3128,9 @@
     {
       "source": "examples/ea_2d_benchmark/test7/README.md",
       "target": "examples/ea_2d_benchmark/test7/en/README.md",
-      "source_sha256": "56016efc054f8f75cb5f3ee3ccda766e4826c366b8993b707baaf20065bed001",
-      "target_sha256": "2de59f28a205895fa0001da97d7b3b36f8df691aa6debef9febf53996fef9d9f",
-      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "source_sha256": "1129f5899217c94e643ed7426515e2ef3ec8d267de1e9a3571b0a3b0639c8764",
+      "target_sha256": "eb33cd0e4466ef098189ab85e0029fa4b2d6ca522260e2833ca19208963974e0",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3907,6 +3907,15 @@
       "reviewer": "Claude (Claude Code session; schematic drawn by plot_schematic.py from the input files and closed-form expressions only (no model execution); viewed the Japanese and English images side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-11-08"
+    },
+    {
+      "source": "examples/lava_lab/README.md",
+      "target": "examples/lava_lab/en/README.md",
+      "source_sha256": "33ce5cd89f07728c93db12a036ee570dbc12274380294bfa12e5b2147ab2b222",
+      "target_sha256": "1f48b612fd08113af70ece56b5f0cb3686ea596723992ef52385ae8a6141a779",
+      "reviewer": "Claude (AI assistant); wrote the English README from the Japanese one for the new example lava_lab and compared them section by section: same headings, bullets and table rows, every table value checked by script against the unrounded results in both languages, same equations, links and sources; the English page adds only that the comments in the CSV files are in Japanese",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/levee_breach/README.md",
@@ -6521,9 +6530,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "4db44c5db2523c055b45b62ac84b38faf62429beb293bc206bf3f34325af6fb9",
-      "target_sha256": "98db2b0b497533f2796f6e21b7b9d05dec9f6fc2bff3cef99d203dde72575ecf",
-      "reviewer": "Claude (Claude Code session; the number of the developer note, all other text unchanged)",
+      "source_sha256": "33714be5b4b49bc7fc916a5722f790851d099429385987e8a474f45478545b0f",
+      "target_sha256": "081325ef05876fd42b82d0907601c77d94c1b25acf65d65caad5e4272bfb19f9",
+      "reviewer": "Claude (Claude Code session; merge of main: confirmed that both pages are the sum of the pairs reviewed on each side)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -9496,6 +9505,42 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/rivsect/README.md",
+      "target": "test/rivsect/en/README.md",
+      "source_sha256": "cd57784a84242cf546d5b2a69867d39c9269e6e5c846058ea3a38ca57eb98b80",
+      "target_sha256": "bc21aa5e89ac81bfa56ed146c6a2eb2a2d1464ee0e623d7903a646661b12392d",
+      "reviewer": "Claude (Claude Code session; new test case; both files compared section by section, all numbers, the tables, the formulas, links and the list of contents)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "test/rivsect/figs/cause.svg",
+      "target": "test/rivsect/en/figs/cause.svg",
+      "source_sha256": "91f9d063fad1b770c48deceed07a705eaf3e60c855e5ed6b7cebcbe4ab46e273",
+      "target_sha256": "9730b68ac44898e5a007f2dd89714a14e44a53bd3732547b5147f71e668f855f",
+      "reviewer": "Claude (Claude Code session; new test case; both figures rendered and compared: same values, labels with the same meaning)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "test/rivsect/figs/rivsect.svg",
+      "target": "test/rivsect/en/figs/rivsect.svg",
+      "source_sha256": "0686288590a8f2c340178c8019fb8f0fac28c272b1e99236c78c64605e81879c",
+      "target_sha256": "f0191cd2905eacabe88d3ee73f8a52fa8afb2cfe00536d927981ea0704c142b5",
+      "reviewer": "Claude (Claude Code session; new test case; both figures rendered and compared: same values, labels with the same meaning)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "test/rivsect/figs/setup.svg",
+      "target": "test/rivsect/en/figs/setup.svg",
+      "source_sha256": "a40457076d4337554157021312b2a25ae171445aae25187c5779945722812594",
+      "target_sha256": "a6cdcba965fc88e2ef5541597a0d024b2c1da2f7edfac65edb2fec014bfad27f",
+      "reviewer": "Claude (Claude Code session; new test case; both figures rendered and compared: same values, labels with the same meaning)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/rockfall/README.md",

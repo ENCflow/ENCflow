@@ -429,8 +429,8 @@ Smoothing the result of a grid with a large numerical diffusion would count the 
   curves are compared per kilogram. Losses by adsorption or settling were not tested either.
 - **The reach before the tracer is mixed over the depth is not represented.** The experiment released and measured near the
   surface. Over about 100 water depths (some 160 m in this canal) the concentration differs from the depth average.
-- **The flow has extra resistance in a channel with sloping banks.** The advection term removes too much momentum where the
-  depth changes across the flow
+- **The flow has extra resistance in a channel with sloping banks.** The computation of the advection term loses too much of
+  the momentum of the water that moves between the bank and the middle
   ([explanation, §4.4.5](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules)). On the grid of this
   example it amounts to about 2 % of the discharge and is contained in the fitted roughness. It grows on finer grids.
 

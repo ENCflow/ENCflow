@@ -225,14 +225,17 @@ cross-sections.
 The values are levels in metres. ENCflow computes the friction from the depth of each cell, which corresponds to the conveyance summed over
 the depths.
 
-- **By default the levels are 0.6 to 1.3 m above the steady profiles.** The cause is the change of the depth across the river: the slow water
-  in the shallow cells next to the banks slows the flow in the middle more than it should. In a trial with the bed made level across the
-  river, the difference made by the advection term shrinks from 0.4–0.8 m to about 0.1 m. The effect is large when the river is only a few
-  cells wide ([advection term](../../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules), §4.4.5).
+- **By default the levels are 0.6 to 1.3 m above the steady profiles.** The cause is that a river with sloping banks is represented by only a
+  few cells: the momentum of the water that moves between the shallow cells next to the banks and the middle is lost at the bank. In a trial
+  with the bed made level across the river, the difference made by the advection term shrinks from 0.4–0.8 m to about 0.1 m. It also happens
+  in uniform flow in a straight river ([advection term](../../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules),
+  §4.4.5; [test/rivsect](../../../../test/rivsect/en/README.md)).
 - **Without the advection term the levels at 200 m³/s are still 0.1 to 0.35 m above the steady profiles.** The difference from the profile
   with the conveyance summed over the depths, as in ENCflow, is 0.30 to 0.35 m. About 0.2 m of it comes from averaging the bed over 20 m
-  cells, which makes the deep part of the river shallower (levelling the bed every 20 m raises the steady profile by as much). The cause of
-  the remaining 0.1 m was not determined.
+  cells, which makes the deep part of the river shallower (levelling the bed every 20 m raises the steady profile by as much). The
+  remaining 0.1 m or so is attributed to the depth of the water that moves between the bank and the middle, which is set too small (cause 1 in
+  [test/rivsect](../../../../test/rivsect/en/README.md#results)). In a trial with modified code that uses the same depth in both directions,
+  the levels fell by about 0.2 m.
 - **At 600 m³/s the steady profiles themselves differ by 0.3 to 0.7 m**, depending on whether the conveyance follows from the hydraulic radius
   of the section or is summed over the depths. ENCflow without the advection term lies between them.
 - **The setting suits the comparison.** The specification of the report also neglects the losses in the bends of the river.

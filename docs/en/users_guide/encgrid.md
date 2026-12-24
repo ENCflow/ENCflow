@@ -164,6 +164,10 @@ $`h_{e,k}`$ is the edge depth: the mean of the two cells, capped by the
 upwind depth (`f_hcap_upwind`) and by the energy head towards high ground
 (`f_dry_head_cap`); the rules are in [Advection schemes](advection.md) §5 and
 in [The cap on the edge depth toward higher ground](dry_head_cap.md).
+The two caps also act on deeply submerged bank slopes, so the edge depth
+between the bank and the middle of a river is smaller than the mean of the two
+cells for flow in either direction (for the limits, see
+[Advection schemes](advection.md#445-limits-of-the-default-rules) §4.4.5).
 The upwind side is decided by the direction of the new velocity of the step
 (the denominator of the semi-implicit friction term in §5.2 is at least 1 and
 friction does not change the direction, so the direction is fixed by the sign

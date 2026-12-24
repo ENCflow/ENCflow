@@ -1,0 +1,11 @@
+# 出典: Dietterich, H. R., Lev, E., Chen, J., Richardson, J. A. and Cashman, K. V. (2017): Benchmarking computational fluid dynamics
+#       models of lava flow simulation for hazard assessment, forecasting, and risk management. Journal of Applied Volcanology,
+#       6, 9 (doi:10.1186/s13617-017-0061-x。CC BY 4.0)の追加データ(Additional file 1)のシート "BM-A&B parameters"・"BM-A&B model H"。
+# 3 つの実験の条件と、障害物の 0.5 cm 手前(噴火口から 24.5 cm 下流)の中心線の、ほぼ変わらなくなったときの厚さ (mm)。visc_pas = 粘度 (Pa s)、
+# err2s_mm = 実験の値の誤差(標準偏差の 2 倍)。visc2015_pas(粘度)と speed_cms・speed_err_cms(障害物の手前の前縁の速さと標準誤差、cm/s)は、
+# 同じ実験の原典 Dietterich, H. R., Cashman, K. V., Rust, A. C. and Lev, E. (2015): Diverting lava flows in the lab. Nature Geoscience, 8,
+# 494-496 (doi:10.1038/ngeo2470) の補足の表 3 の値。OpenFOAM から後ろは、論文が比べた 5 つのモデルの計算値。
+case,visc_pas,visc2015_pas,exp_mm,err2s_mm,speed_cms,speed_err_cms,OpenFOAM,FLOW-3D,VolcFlow,COMSOL,MOLASSES
+free,78.1,78.1,7.1,0.2,0.086,0.002,7.19,6.5,7.43,7.32,7.79
+v90,96,96,10.5,0.4,0.078,0.003,10.85,11.5,10.15,10.01,12.52
+wall,43.8,52,15.2,0.1,0.118,0.001,14,12.5,12.55,12.2,15.72

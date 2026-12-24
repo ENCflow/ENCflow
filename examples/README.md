@@ -97,6 +97,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [debris_bedrock/](debris_bedrock/) | 渓流に流した土石流が岩盤をどこでどれだけ削るか、土石流の頻度が渓流の定常勾配をどう変えるかを見る | 土石流 f_debris(高橋・中川、クーロン + Manning)、土石流による岩盤侵食 f_rockinc の rock_kdb |
 | [shield_volcano/](shield_volcano/) | 断続的な噴火の溶岩流が重なって楯状火山が育つ過程と、形を決めるのが降伏応力であることを見る(補足に溶岩ドーム) | 溶岩流 fn_lavaflow(複数噴火口 lv_cell・lv_val、Bingham 降伏応力 lv_tauy、固化 lv_wsol・lv_vsol) |
 | [stratovolcano/](stratovolcano/) | 溶岩流・降灰・豪雨の侵食を 10 回繰り返して成層火山を作り、噴火の仕方と侵食で形と内部の層がどう変わるかを見る | 溶岩流 fn_lavaflow(温度モード f_lvtemp)、降灰は前処理、Green-Ampt、掃流砂 f_fluvial + morfac、段をつなぐドライバ |
+| [lava_lab/](lava_lab/) | 斜面を下る粘い流れが障害物に当たる室内実験(Dietterich ら 2015)で、前縁と手前の厚さを計測と比べる | 溶岩流 fn_lavaflow(等温の Newton 流体、障害物の段、8 近傍と 4 近傍 lv_diagratio)、斜面に沿った座標の入力 |
 | [snow_avalanche/](snow_avalanche/) | 沢を下る流れ型雪崩が走路の雪を取り込んで大きくなり扇状地に堆積する過程と、誘導堤の効果・連行の与え方の限界を見る | 土石流 f_debris の雪への援用(Voellmy 則 f_dbres=4、連行 f_dbed=4・5、運動量 f_dbmom=1、瞬時流動化 fn_dbinit)、誘導堤(地形) |
 | [glacier_valley/](glacier_valley/) | 川の V 字谷に氷河を育て、6000 年の侵食が集まる場所と速さを見る。補足に侵食 10 倍の計算で凹地・湖・懸谷を見る | 氷河 fn_glacier(質量収支・雪崩 f_glava・SIA 流動 f_glflow・滑動 f_glslide・侵食 f_glero)、積雪、時間加速 gl_morfac |
 | [nest_reflect/](nest_reflect/) | 比 3・5 の双方向ネスト格子の界面をガウス波が横切るときの誤差と反射率を、一様細格子と比べて確かめる | ネスティング fn_nest(docs/users_guide/nest.md) |
@@ -121,6 +122,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 土石流 → 堆積層の剥離 → 岩盤の侵食 → 頻度ごとの定常勾配: [debris_bedrock/](debris_bedrock/)。
 - 断続的な噴火 → 溶岩流 → 停止・固化 → 地形の積み重ね → 楯状火山: [shield_volcano/](shield_volcano/)。
 - 溶岩流 → 灰の埋没 → 降灰 → 豪雨の侵食 → 麓への再堆積 の繰り返し → 成層火山: [stratovolcano/](stratovolcano/)。
+- 斜面の穴から出続ける粘い流れ → 斜面を下る広がり → 障害物の手前の盛り上がり → 左右へ分かれる流れ(室内実験の計測との比較。障害物のない斜面の厚さは合い、障害物の手前の厚さは小さく、前縁は遅く出る): [lava_lab/](lava_lab/)。
 - 降雪 → 氷化 → 氷河の流動・滑動 → 氷河侵食 → (長い時間では)閉じた凹地と湖・懸谷の段、侵食による氷河の短縮: [glacier_valley/](glacier_valley/)。
 - 断層 → 津波 → 浸水: [tsunami_fault/](tsunami_fault/)、[tsunami_coast/](tsunami_coast/)。
 - ゲート急開の段波 → 蛇行水路の伝播 → 外岸の波高(水理実験の計測との比較。静水圧と非静水圧の使い分け): [tsunami_meander/](tsunami_meander/)。
