@@ -181,8 +181,9 @@
 - 樹木群は地理情報の層ごとの抵抗の密度(fn_vegdrag1〜3・fn_vegtop1〜3)で与え、そのセルの粗度は林床の値にする
   (諸元からの値の決め方は[樹木・樹林の抵抗の決め方](vegetation.md))。霞堤と組む水害防備林は、堤防の開口
   ([霞堤・越流堤](#uc-levee-system))と樹林の抵抗を両方与える。
-- 津波・高潮は[潮位・海面](tide.md)と組む。樹木は倒れず折れないので、大きな津波・洪水で抵抗を大きく見積もる。樹林に
-  よる流木の捕捉は[流木](driftwood.md)の fn_dwtrap で別に与える。
+- 津波・高潮は[潮位・海面](tide.md)と組む。大きな流れでは、抵抗が続く計算と、木が失われる[木の流出と倒伏](vegloss.md) fn_vegloss を
+  並べる。林床の砂が動くなら抗力と組で[幹の後流の乱れ](sediment.md#幹の後流の乱れfn_vegturb) fn_vegturb を与える(抗力だけでは
+  砂を守りすぎる)。樹林による流木の捕捉は[流木](driftwood.md)の fn_dwtrap。
 - 樹林の縁のせん断層の混合は拡散項では弱く、主流路の流速を大きく、樹林の中の流速を小さく見積もる向き。破堤口の前の
   樹林で流れが横へ広がる働きも出ない([限界](vegetation.md#11-できないことと精度の限界))。
 
@@ -551,6 +552,7 @@
 | [流木を伴う洪水・土石流](#uc-driftwood) | [流木](driftwood.md)(+[土砂・地形変化](geomorph.md)) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[test/driftwood](../../test/driftwood/README.md) |
 | [橋・堰堤の流木の詰まりと迂回氾濫](#uc-bridge-jam) | [流木](driftwood.md) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md) |
 | [スリット堰堤・暗渠の流木による閉塞](#uc-culvert-jam) | [流木](driftwood.md)+[構造物](structure.md) | [test/driftwood](../../test/driftwood/README.md) |
+| [海岸林・河畔林の木の流出](#uc-tree-loss) | [木の流出と倒伏](vegloss.md)+[土砂・地形変化](geomorph.md)(+[流木](driftwood.md)) | [tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[test/vegloss](../../test/vegloss/README.md) |
 | [高潮による貯木場からの材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
 | [津波・高潮・洪水による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)(+[流木](driftwood.md)・[潮位・海面](tide.md)) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
 | [船・車両などの漂流と衝突(個々の物体)](#uc-floating-objects) | 未対応 | — |
@@ -575,6 +577,13 @@
 - 損失は集積の実材積と開口の断面積だけの関数(独自の定式)。完全な閉塞にはならない。流木は水と同じ割合で流入口へ向かう
   とみなす。
 
+<a id="uc-tree-loss"></a>**海岸林・河畔林の木の流出(林床の侵食と倒伏)**
+- 樹木の抵抗 fn_vegdrag1 に、根の強さと深さ fn_vegloss・幹の後流の乱れ fn_vegturb・砂の計算を組む。林床が掘れて根の支えが
+  減り、流れの力で倒れ、抵抗が減って流れが集まる。立木の材積 fn_dwstock を与えると流木になる。
+- 残るか全部失われるかの境目が鋭いので、波の高さと長さ・根の強さ・林床が掘れるかどうかを変えた幅で読む。どこの木が残るかは
+  当てられない([tsunami_treeloss](../../examples/tsunami_treeloss/README.md))。
+- 木 1 本ごとの違い、漂流物や波の先端の衝撃、浮力は入らない([限界](vegloss.md#できないことと精度の限界))。
+
 <a id="uc-timberyard"></a>**高潮による貯木場からの材木の流入(伊勢湾台風型)**
 - 貯木場・市街地は通常セルと初期水位(海域マスクは沖側だけ)。材木のストックを貯木場のセルに与え、水理的流失を「高潮に
   よる係留切れ」として使う(dw_hrec を平常の水深より高く)。
@@ -594,9 +603,10 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [高潮・津波の遡上](#uc-surge-runup) | [潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/tide](../../test/tide/README.md) |
+| [高潮・津波の遡上](#uc-surge-runup) | [潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/tide](../../test/tide/README.md) |
 | [津波による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)+[潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md) |
-| [海岸林による津波の減勢](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗)+[潮位・海面](tide.md) | [tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
+| [海岸林による津波の減勢](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗)+[潮位・海面](tide.md) | [tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
+| [津波による海岸林の木の流出](#uc-tree-loss) | [木の流出と倒伏](vegloss.md)+[土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [tsunami_treeloss](../../examples/tsunami_treeloss/README.md) |
 | [高潮による貯木場の材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
 | [高潮と豪雨が重なる沿岸の浸水](#uc-compound) | [潮位・海面](tide.md)+[境界条件](boundary.md)+[降雨・気象](forcing.md) | [coastal_compound_flood](../../examples/coastal_compound_flood/README.md) |
 | [津波・高潮で浸水した低地の排水と塩水](#uc-salinity-recovery) | [淡塩2層](salt.md)+[構造物](structure.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md) |
@@ -604,7 +614,7 @@
 | [河川津波(津波の河川遡上)](#uc-river-tsunami) | [潮位・海面](tide.md)+[河道](channel.md) | [tsunami_meander](../../examples/tsunami_meander/README.md) |
 | [分散性のある津波・波(ソリトン分裂など)](#uc-dispersive) | [浅水流計算](swflow.md) | [tsunami_meander](../../examples/tsunami_meander/README.md)<br>[landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[tsunami_fault](../../examples/tsunami_fault/README.md)<br>[test/nhbore](../../test/nhbore/README.md)<br>[test/nhsolitary](../../test/nhsolitary/README.md)<br>[test/nhshelf](../../test/nhshelf/README.md)<br>[test/nhbreak](../../test/nhbreak/README.md) |
 | [地すべり・海底地すべりによる津波](#uc-landslide-tsunami) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[test/bedslide](../../test/bedslide/README.md) |
-| [津波堆積物(巻き上げと遡上域への堆積)](#uc-tsunami-deposit) | [土砂・地形変化](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積) | [tsunami_harbor](../../examples/tsunami_harbor/README.md) |
+| [津波堆積物(巻き上げと遡上域への堆積)](#uc-tsunami-deposit) | [土砂・地形変化](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積)(+[水質](wq.md)) | [tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_harbor](../../examples/tsunami_harbor/README.md)<br>[test/suspbeta](../../test/suspbeta/README.md) |
 | [海岸の波高・波向の分布](#uc-waves) | [沿岸の波浪場](wavefield.md) | [test/wfshoal](../../test/wfshoal/README.md)<br>[test/wfshadow](../../test/wfshadow/README.md)<br>[test/wfreflect](../../test/wfreflect/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
 | [波によるセットアップ・沿岸流](#uc-setup) | [沿岸の波浪場](wavefield.md#流れへの作用wf_flow)+[境界条件](boundary.md) | [test/wfcurrent](../../test/wfcurrent/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
 | [河口・潮流・離岸流の上の波](#uc-wave-current) | [沿岸の波浪場](wavefield.md#流れによる波の変化f_wf_current) | [test/wfdoppler](../../test/wfdoppler/README.md)<br>[rip_current](../../examples/rip_current/README.md)<br>[rip_current_lab](../../examples/rip_current_lab/README.md) |
@@ -649,14 +659,16 @@
 - 慣性がない(発火の直後から終端速度)ので、近地の波形・最大波高は概算(貯水池・狭い湾・浅い沿岸が適所)。分散性が要る
   規模は非静水圧補正で(例題の限界の節)。
 
-<a id="uc-tsunami-deposit"></a>**津波による湾内の泥・砂の巻き上げと遡上域への堆積(津波堆積物)**
-- 浮遊砂 f_suspend(砂は掃流砂 f_fluvial も)。湾は海域マスクでなく、通常セルと初期水位 f_htype = 2 で表し、津波は辺の
-  長波放射で入れる。巻き上げられる層は土層厚 sd。
-- 海域マスクのセルには地形変化が働かないので、水域の表し方が要点。砂は板倉・岸式(f_esform = 2)で校正が要らず、泥は
-  susp_wf・susp_esa・susp_tausc を校正する。単一粒径なので、堆積の厚さと範囲まで(内陸への細粒化は表さない)。
-- 港の水理実験(例題 tsunami_harbor)では、板倉・岸式のままで侵食量は計測に近いが、主防波堤の堤頭の最も深い侵食は
-  計測の半分ほど(副防波堤は深すぎる)、港の中の堆積は 6 割ほどで、削った砂の 6 割余りは沖へ出る。渦の中心の堆積
-  (計測 1 cm ほど)は既定では表さず、susp_secflow だけでは集まりすぎ、sec_sat も足すと計測に近づく(1 例。係数は既定)。
+<a id="uc-tsunami-deposit"></a>**津波による海底の泥・砂の巻き上げと遡上域への堆積(津波堆積物)**
+- 浮遊砂 f_suspend と掃流砂 f_fluvial。海は海域マスクでなく(地形変化が働かない)、通常セルと初期水位 f_htype で表す。
+  津波は水位規定セルか、沖に置いた水の山で入れ、沖の辺は長波放射(幅 1 行の断面では波の 4 割が反射する)。巻き上げられる
+  層は土層厚 sd。
+- 砂は板倉・岸式(f_esform = 2)なら校正が要らない。積もる量は砂粒の粗度 sed_rn・沈降の係数 f_suspbeta・速い流れの
+  巻き上げの式 f_esform = 3 で数倍変わるので、設定による幅で読む(tsunami_dune・tsunami_deposit)。単一粒径なので
+  厚さと範囲まで(内陸への細粒化は表さない)。泥は浮遊砂の読み替えか、砂と同時なら水質の物質 1 つ。
+- 水理実験との比べでは、板倉・岸式は強い流れの巻き上げが足りず、f_esform = 3 は濃度と洗掘が合うが陸へ運ぶ砂が
+  多すぎる(tsunami_dune)。港の中の堆積は計測の 6 割ほど(f_esform = 3 と f_suspbeta = 1 で同じくらい)で、渦の中心に
+  積もる砂は既定では表さない(tsunami_harbor。二次流の設定で計測に近づくが、確かめたのは 1 例)。
 
 <a id="uc-waves"></a>**海岸の波高・波向の分布(浅水変形・屈折・砕波・防波堤や島の陰)**
 - 沖は「解く海」(通常セルと初期水位 f_htype = 2)。沖の辺を入射(wf_bc_side = 1)、海岸に交わる左右の辺を側方 Neumann

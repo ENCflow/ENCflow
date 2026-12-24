@@ -166,8 +166,8 @@ cells that dry up by infiltration the particulate part goes underground too
 (all of it when the cell dries up; the suspended sediment drops to the bed in
 the same cell). $`(1 - f_d)c_q w_f/v_h`$ is identical to "metal/sand mass
 ratio × sand deposition flux $`w_f C_{ss}`$" (when the settling coefficient of
-suspended sediment `susp_beta` is 1), the gross deposition of the
-particulate phase. Resuspension from the bed is left to the surface pool
+suspended sediment is 1: `susp_beta` = 1 and `f_suspbeta` = 0), the gross
+deposition of the particulate phase. Resuspension from the bed is left to the surface pool
 plus shear washoff (§5), so `f_wq_settle = 1` is recommended. The published
 $`K_d`$ ranges (Pb 10⁴–10⁶, Cu, Zn, Cd 10³–10⁵, As 10¹–10³ L/kg, Cs 10³–10⁴)
 are the compilations of Sheppard & Thibault[^sheppard90], IAEA

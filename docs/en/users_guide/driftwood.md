@@ -359,7 +359,7 @@ the practical values are in [the explanation](driftwood_models.md) §4):
 | Torrent debris flow with driftwood (sabo planning) | erosion entrainment (dw_droot 0.3-1.0 m) + hydraulic | conifer 1e-3, broadleaf 1e-4 m³/m² (observed envelopes); dw_dlog = mean DBH (0.2-0.4 m), sg 0.5 | dw_hrec 0.3-0.5 m, dw_vrec 1-2 m/s, dw_wrec 1e-5 | dw_wstop 0.01, dw_vstop 0.02-0.05 (stop at the slope break) | enable with f_debris; check with an outflow ratio of 0.8-0.9 |
 | River flood through riparian forest / floodplain | hydraulic only | fn_dwstock on riparian strips (1e-3 to 1e-2); dlog 0.3, sg 0.5 | dw_hrec 1.0 m, dw_vrec 1.0-1.5 m/s, dw_wrec 1e-5 to 1e-4 | dw_wstop 0.01, dw_vstop 0.02 | add f_fluvial for root undercutting via erosion entrainment |
 | Storm-surge log yard (Isewan-typhoon type) | hydraulic as "mooring loss" | 0.5 m³/m² on yard cells; dlog 0.6 (logs), sg 0.5 | dw_hrec = normal depth + 1 m, dw_vrec 0, dw_wrec 2e-4 (full release within the surge) | dw_wstop 0.005, dw_vstop 0.02 | example timberyard |
-| Tsunami through coastal forest / log yard | as above | coastal forest 1e-3 to 1e-2, log yard 0.5-1.0 m³/m² | dw_hrec = normal depth + 1-2 m, dw_vrec 0, dw_wrec 5e-4 (within the surge) | dw_wstop 0.005, dw_vstop 0.05 | example tsunami_town (chain with house destruction) |
+| Tsunami through coastal forest / log yard | as above | coastal forest 1e-3 to 1e-2, log yard 0.5-1.0 m³/m² | dw_hrec = normal depth + 1-2 m, dw_vrec 0, dw_wrec 5e-4 (within the surge) | dw_wstop 0.005, dw_vstop 0.05 | example tsunami_town (chain with house destruction). For trees whose loss also reduces the drag of the forest, use [fn_vegloss](vegloss.md) (example tsunami_treeloss) |
 | Upper-bound reach (hazard map) | per case | as above | as above | dw_vstop 0, dw_wfloat 0 | use Wd9999; the remaining amount is sensitive to dw_vstop and dw_wfloat (timberyard README) |
 | Trapping by works (two-case comparison) | per case | as above | as above | as above | difference of Wd9999 with and without dams, sand basins or culverts |
 | Blockage and backwater at bridges and open check dams | per case | as above | as above | dw_vstop 0 (no stopping in the slack water upstream of the jam) or the value of the case | capture ratio (a given) in `fn_dwtrap`; compare three cases, `f_dwjam` 0 and 1 and no driftwood; look at Wj and the water level upstream |
@@ -408,7 +408,9 @@ field.
   `vol_deposit_m3` (deposited), all in m³ after the area conversion.
   Only when `fn_dwtrap` is given (or a culvert has `culv_jam = 1`), two columns are added at
   the end: the cumulative `trap_m3` (capture at structures) and the current store `vol_jam_m3`
-  (jam). There is no breakdown per culvert (read it from the inlet cells of `Wj0001...`).
+  (jam). There is no breakdown per culvert (read it from the inlet cells of `Wj0001...`). With
+  [Trees washed out and overturned](vegloss.md) (`fn_vegloss`), the cumulative wood released by its
+  conditions is added as the last column, `rec_veg_m3`.
 - Log.txt has no driftwood column.
 
 **Measurements** (probe and transect columns)
@@ -448,6 +450,9 @@ field.
   surges). Hydraulic recruitment also works without geomorph. Erosion
   entrainment does not trigger unless z falls below the reference level
   by more than the rooting threshold.
+- In cells whose trees are managed by [Trees washed out and overturned](vegloss.md) (`fn_vegloss`), the rules
+  of hydraulic recruitment and erosion entrainment do not act. The share 1 − `vl_resid` of the standing stock
+  becomes floating wood in the step in which the trees are lost, and the rest stays in the standing stock.
 - Floating wood entering a **dam capture zone** is trapped by the dam
   (releases carry no wood). **Culverts and pumps** transfer water only,
   so wood accumulates upstream of such works (= upper-bound estimate of

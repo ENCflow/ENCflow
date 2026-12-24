@@ -8,7 +8,8 @@ submodule(m_geomorph) m_geomorph_suspend
   use m_parallel, only : par_info, par_stop, dcp
   use m_swflow_enc, only : sct, sect_v, sect_sigma   ! σ 断面の濃度解釈(sct%have_sect, sct%sdep。§26)
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
-  use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_rubey_wf   ! 平衡濃度・沈降速度の式(§84.9)
+  use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_ceq_vanrijn, sed_rubey_wf, sed_beta_prof   ! 平衡濃度・沈降速度・
+                                                                                                  ! 沈降の係数の式(§84.9・§212・§214)
   use m_boundary, only : m_boundary_set_ceq   ! 平衡濃度給砂が使う係数の登録(§84.9・§167)
   use m_swflow_enc, only : m_swflow_enc_set_secflow   ! 浮遊砂の二次流の輸送の設定口(§182)
   use m_util, only : rtoa
@@ -24,7 +25,7 @@ module subroutine init_suspend(gm, p, b, list)
   type(t_list_geomorph), intent(in) :: list
   character(len=256) :: msg
   real :: d50, esa                     ! 既定適用後の有効値(§62)
-  real :: ck                           ! 浮遊砂の鉛直拡散係数の c_k(susp_secflow。§182)
+  real :: ck                           ! 浮遊砂の鉛直拡散係数の c_k(susp_secflow・f_suspbeta。§182・§212)
 
   esa = list%susp_esa
   if (list%f_bedmix > 0) then
@@ -50,14 +51,35 @@ module subroutine init_suspend(gm, p, b, list)
       end if
     case (2)      ! 板倉・岸(定数は原式固定。esa/tausc は不使用)
       continue
+    case (3)      ! van Rijn の巻き上げ関数(強い流れの減衰つき。§214)。esa は原式の α、tausc は限界無次元掃流力
+      esa = gm_param("susp_esa", list%susp_esa, 3.3e-4, "")
+      if (esa <= 0.0) then
+        call par_stop("list_geomorph: f_esform=3 requires susp_esa > 0 (coefficient alpha of the pickup function)")
+      end if
     case default
-      call par_stop("list_geomorph: f_esform must be 1(excess-shear linear) or 2(Itakura-Kishi)")
+      call par_stop("list_geomorph: f_esform must be 1(excess-shear linear), 2(Itakura-Kishi) or 3(van Rijn)")
   end select
 
   gm%f_esform = list%f_esform
   gm%sd50 = d50
   gm%stausc = list%susp_tausc
   gm%beta = list%susp_beta
+  ! 沈降の係数 β を濃度の鉛直の指数分布から求める(§212)。c_k は二次流の輸送(susp_secflow)と共用
+  gm%bprof = (list%f_suspbeta > 0)
+  if (gm%bprof) then
+    if (list%susp_beta /= 1.0) then
+      call par_stop("list_geomorph: f_suspbeta=1 takes the settling coefficient from the concentration profile " &
+                    // "and cannot be combined with susp_beta (leave it at 1)")
+    end if
+    if (list%f_wfsed > 0) then
+      call par_stop("list_geomorph: f_suspbeta=1 cannot be combined with f_wfsed=1 yet " &
+                    // "(the profile does not include the mixing by waves)")
+    end if
+    gm%sck = gm_param("susp_ck", list%susp_ck, 0.2, "", unset=-9999.0)   ! 藤井ら 2009 の式 (9)
+    if (gm%sck <= 0.0) call par_stop("list_geomorph: susp_ck must be > 0")
+    call par_info("geomorph: settling coefficient from the exponential concentration profile on " &
+                  // "(beta = a/(1 - exp(-a)), a = wf/(ck kappa u*), ck = " // rtoa(gm%sck) // ")")
+  end if
   gm%esa = esa
   if (list%susp_wf > 0.0) then
     gm%wf = list%susp_wf
@@ -74,6 +96,7 @@ module subroutine init_suspend(gm, p, b, list)
     type(t_ceqpar) :: par
     par%form = gm%f_esform; par%esa = gm%esa; par%stausc = gm%stausc
     par%sgrav = gm%sgrav; par%d50 = gm%sd50; par%wf = gm%wf; par%gg = p%gg
+    par%rns = gm%rns; par%bprof = gm%bprof; par%ck = gm%sck
     call m_boundary_set_ceq(b, par)
   end block
   ! 浮遊砂の二次流の輸送(§182): 浮遊砂を水深平均の流速に加えて α_s r (−v, u) で運ぶ。r = N* h κ は
@@ -92,8 +115,12 @@ module subroutine init_suspend(gm, p, b, list)
       call par_stop("list_geomorph: susp_secflow=1 is not supported with nesting (fn_nest) yet")
     end if
     call set_secflow_coef(gm, list, "susp_secflow")
-    ck = gm_param("susp_ck", list%susp_ck, 0.2, "", unset=-9999.0)   ! 藤井ら 2009 の式 (9)
-    if (ck <= 0.0) call par_stop("list_geomorph: susp_ck must be > 0")
+    if (gm%bprof) then
+      ck = gm%sck                      ! 上で読んだ値(β と同じ濃度分布)
+    else
+      ck = gm_param("susp_ck", list%susp_ck, 0.2, "", unset=-9999.0)   ! 藤井ら 2009 の式 (9)
+      if (ck <= 0.0) call par_stop("list_geomorph: susp_ck must be > 0")
+    end if
     call m_swflow_enc_set_secflow(gm%sec, ck, gm%wf)
     if (gm%sec%sat > 0) then
       call par_info("geomorph: secondary-flow transport of the suspended sediment on (N* = " &
@@ -132,7 +159,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
   type(t_state), intent(inout) :: s
   real, intent(in) :: dtw       ! 水柱側の実効時間刻み(morfac を含まない)
   integer :: i, j
-  real :: hh, taus, ceq, cc, fx, dzb, cap, fxg, afx, tsce
+  real :: hh, rne, taus, ceq, cc, be, fx, dzb, cap, fxg, afx, tsce
   real :: uec, vec, rs                 ! 波浪場の攪拌(f_wfsed。§90)
   logical :: spread, wsed, stk
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
@@ -167,7 +194,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
   ncap = 0
   cmx = 0.0
   !$omp parallel do schedule(static) private(i, j, hh, taus, ceq, cc, fx, dzb, cap, fxg, afx, tsce, &
-  !$omp                                      uec, vec, vh) &
+  !$omp                                      uec, vec, vh, rne, be) &
   !$omp   default(none) shared(dcp, g, s, p, gm, ssh, wsed, stk, rs, sct, dtw, gva, spread) &
   !$omp   reduction(+: ndil, ncap) reduction(max: cmx)
   do j = dcp%js, dcp%je
@@ -181,7 +208,9 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
       else
         ! 平衡濃度(浸食レート E = wf・ceq に相当する濃度換算)
         hh = max(s%h(i,j), p%dv)
-        taus = g%rn(i,j)**2 * s%vv(i,j)**2 / (gm%sgrav * gm%sd50 * hh**(1.0/3.0))
+        rne = min(g%rn(i,j), gm%rns)       ! 砂粒の粗度(sed_rn。指定しなければ n のまま。§212)
+        taus = rne**2 * s%vv(i,j)**2 / (gm%sgrav * gm%sd50 * hh**(1.0/3.0))
+        if (gm%vtb) taus = taus + gm%ct(i,j) * s%vv(i,j)**2 / (gm%sgrav * p%gg * gm%sd50)   ! 幹の後流の乱れ(§208)
         if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
         if (wsed) then
           ! 攪拌(§90): 平衡濃度は波・流れの最大のせん断 τ*_max(Soulsby 1997)で決める。
@@ -192,7 +221,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
             uec = uec - rs * s%wvus(i,j)
             vec = vec - rs * s%wvvs(i,j)
           end if
-          taus = g%rn(i,j)**2 * (uec * uec + vec * vec) / (gm%sgrav * gm%sd50 * hh**(1.0/3.0))
+          taus = rne**2 * (uec * uec + vec * vec) / (gm%sgrav * gm%sd50 * hh**(1.0/3.0))
           if (ssh) taus = taus * slope_shear_factor(g, s, i, j)
           taus = max(taus, wfsed_taumax(taus, sqrt(2.0) * s%wvub(i,j), s%wvae(i,j), &
                                         wfsed_cphi(uec, vec, s%wvex(i,j), s%wvey(i,j)), &
@@ -202,12 +231,15 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
         if (gm%f_esform == 1) then
           ! 超過掃流力線形(簡易式)
           if (taus > gm%stausc) ceq = gm%esa * (taus / gm%stausc - 1.0)
+        else if (gm%f_esform == 3) then
+          ! van Rijn の巻き上げ関数(ceq = E / (ρ_s wf)。§214)
+          ceq = sed_ceq_vanrijn(gm%sgrav, p%gg, gm%sd50, gm%wf, gm%esa, gm%stausc, taus)
         else
           ! 板倉・岸(ceq = q_su / wf)
           ceq = sed_ceq_itakura(gm%sgrav, p%gg, gm%sd50, gm%wf, taus)
         end if
         ! 定着(§84.8): 浸食項(平衡濃度)だけを定着度 a で減らす。沈降は不変。
-        ! f_esform=1 は限界掃流力を τ*c,s (1 + c_τ a) に上げ、2(τ*c を持たない)は
+        ! f_esform=1・3 は限界掃流力を τ*c,s (1 + c_τ a) に上げ、2(τ*c を持たない)は
         ! ceq に 1/(1 + c_τ a) を乗じる。a = 0 のセルは分岐に入らず厳密に不変
         if (gm%f_fixation > 0 .and. ceq > 0.0) then
           afx = s%fx(i,j)
@@ -216,6 +248,9 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
               tsce = gm%stausc * (1.0 + gm%fix%ctau * afx)
               ceq = 0.0
               if (taus > tsce) ceq = gm%esa * (taus / tsce - 1.0)
+            else if (gm%f_esform == 3) then
+              tsce = gm%stausc * (1.0 + gm%fix%ctau * afx)
+              ceq = sed_ceq_vanrijn(gm%sgrav, p%gg, gm%sd50, gm%wf, gm%esa, tsce, taus)
             else
               ceq = ceq / (1.0 + gm%fix%ctau * afx)
             end if
@@ -243,7 +278,9 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
         ! 水に接する河床の幅が湿潤幅率 σ(h) 倍なので、河道平面積あたりの
         ! 交換量に σ(h) を掛ける(満杯以上・矩形では 1)。河床変動 Δz は
         ! 平面積平均のまま(§26 の近似)
-        fx = gm%wf * (ceq - gm%beta * cc) * dtw
+        be = gm%beta
+        if (gm%bprof) be = sed_beta_prof(gm%wf, gm%sck, p%gg, g%rn(i,j), s%vv(i,j), hh)   ! 濃度分布から(§212)
+        fx = gm%wf * (ceq - be * cc) * dtw
         if (sct%have_sect) fx = fx * sect_sigma(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
         if (fx > 0.0) then
           ! 可動層クランプ(河床側は ×morfac・poroi で減るため換算して制限)。細粒分の在庫も

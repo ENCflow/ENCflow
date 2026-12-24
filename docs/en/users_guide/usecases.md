@@ -211,9 +211,11 @@ in Part I of the user's guide.
   stand data is in [Choosing the drag of trees and forests](vegetation.md)). For a flood-defence forest combined
   with an open levee, give both the levee openings ([open and overflow levees](#uc-levee-system)) and the forest
   drag.
-- Combine with [Tide and sea surface](tide.md) for tsunamis and storm surges. Trees do not bend over or break, so
-  the resistance is overestimated in large tsunamis and floods. Give the capture of driftwood by a forest
-  separately with fn_dwtrap of [Driftwood](driftwood.md).
+- Combine with [Tide and sea surface](tide.md) for tsunamis and storm surges. For strong flows put a run in which the drag
+  stays next to one in which trees are lost ([Trees washed out and overturned](vegloss.md), fn_vegloss). Where the sand of
+  the forest floor moves, give the [turbulence of the stem wakes](sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb),
+  fn_vegturb, together with the drag (the drag alone protects the sand too much). The capture of driftwood by a forest is
+  fn_dwtrap of [Driftwood](driftwood.md).
 - The mixing in the shear layer at the forest margin is weak with the diffusion term; the tendency is to
   overestimate the velocity in the main channel and underestimate that in the forest. The sideways spreading of the
   flow caused by a forest in front of a breach does not appear either
@@ -659,6 +661,7 @@ in Part I of the user's guide.
 | [Floods and debris flows with driftwood](#uc-driftwood) | [Driftwood](driftwood.md) (+ [Sediment and landform change](geomorph.md)) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[test/driftwood](../../../test/driftwood/en/README.md) |
 | [Wood jams at bridges and dams, and bypass flooding](#uc-bridge-jam) | [Driftwood](driftwood.md) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) |
 | [Clogging of slit dams and culvert inlets by wood](#uc-culvert-jam) | [Driftwood](driftwood.md) + [Structures](structure.md) | [test/driftwood](../../../test/driftwood/en/README.md) |
+| [Trees of coastal and riparian forests washed away](#uc-tree-loss) | [Trees washed out and overturned](vegloss.md) + [Sediment and landform change](geomorph.md) (+ [Driftwood](driftwood.md)) | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegloss](../../../test/vegloss/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
 | [Destruction of houses and debris by tsunamis, storm surges and floods](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) (+ [Driftwood](driftwood.md), [Tide and sea surface](tide.md)) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
 | [Drift and impact of ships and vehicles (individual objects)](#uc-floating-objects) | Not supported | — |
@@ -685,6 +688,16 @@ in Part I of the user's guide.
 - The loss is a function only of the jam's solid volume and the opening's cross-section (own formulation). Complete blockage
   does not occur. Wood is assumed to head to the inlet in the same share as the water.
 
+<a id="uc-tree-loss"></a>**Trees of coastal and riparian forests washed away (scour of the forest floor and overturning)**
+- Combine the drag of the trees fn_vegdrag1 with their root strength and depth fn_vegloss, the stem-wake turbulence fn_vegturb and
+  a computation of the sand. The floor is scoured, the roots lose support, the flow overturns the trees, and the flow gathers
+  where the drag is gone. With a standing stock fn_dwstock, the lost trees become driftwood.
+- The step between a forest that stays and one that is lost completely is sharp, so read a range over the height and duration of
+  the wave, the root strength, and whether the floor can be eroded. Where trees stay cannot be predicted
+  ([tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)).
+- Differences between single trees, the impact of debris or of the wave front, and buoyancy are not included
+  ([limits](vegloss.md#what-it-cannot-do-and-the-limits-of-accuracy)).
+
 <a id="uc-timberyard"></a>**Timber washed out of log ponds by storm surges (Isewan Typhoon type)**
 - Log ponds and the town are ordinary cells with an initial level (sea mask only offshore). Give the timber stock to the log-pond
   cells and use hydraulic recruitment as "mooring failure by the surge" (dw_hrec above the normal depth).
@@ -707,9 +720,10 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
+| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
 | [Destruction of houses and debris by tsunamis](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) + [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md) |
-| [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
+| [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
+| [Coastal-forest trees washed away by tsunamis](#uc-tree-loss) | [Trees washed out and overturned](vegloss.md) + [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
 | [Coastal flooding when storm surge and heavy rain coincide](#uc-compound) | [Tide and sea surface](tide.md) + [Boundary conditions](boundary.md) + [Rainfall and weather](forcing.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
 | [Draining lowlands flooded by tsunamis or surges, and the salt water left](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
@@ -717,7 +731,7 @@ in Part I of the user's guide.
 | [River tsunamis (tsunamis running up rivers)](#uc-river-tsunami) | [Tide and sea surface](tide.md) + [Channels](channel.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md) |
 | [Dispersive tsunamis and waves (soliton fission etc.)](#uc-dispersive) | [Shallow water computation](swflow.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md)<br>[landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[test/nhbore](../../../test/nhbore/en/README.md)<br>[test/nhsolitary](../../../test/nhsolitary/en/README.md)<br>[test/nhshelf](../../../test/nhshelf/en/README.md)<br>[test/nhbreak](../../../test/nhbreak/en/README.md) |
 | [Tsunamis from landslides and submarine slides](#uc-landslide-tsunami) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[test/bedslide](../../../test/bedslide/en/README.md) |
-| [Tsunami deposits (resuspension and deposition in the run-up zone)](#uc-tsunami-deposit) | [Sediment and landform change](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) | [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) |
+| [Tsunami deposits (resuspension and deposition in the run-up zone)](#uc-tsunami-deposit) | [Sediment and landform change](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) (+ [Water quality](wq.md)) | [tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_harbor](../../../examples/tsunami_harbor/en/README.md)<br>[test/suspbeta](../../../test/suspbeta/en/README.md) |
 | [Coastal wave height and direction](#uc-waves) | [Coastal wave field](wavefield.md) | [test/wfshoal](../../../test/wfshoal/en/README.md)<br>[test/wfshadow](../../../test/wfshadow/en/README.md)<br>[test/wfreflect](../../../test/wfreflect/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
 | [Wave setup and longshore currents](#uc-setup) | [Coastal wave field](wavefield.md#action-on-the-flow-wf_flow) + [Boundary conditions](boundary.md) | [test/wfcurrent](../../../test/wfcurrent/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
 | [Waves on river mouths, tidal and rip currents](#uc-wave-current) | [Coastal wave field](wavefield.md#change-of-waves-by-currents-f_wf_current) | [test/wfdoppler](../../../test/wfdoppler/en/README.md)<br>[rip_current](../../../examples/rip_current/en/README.md)<br>[rip_current_lab](../../../examples/rip_current_lab/en/README.md) |
@@ -769,17 +783,19 @@ in Part I of the user's guide.
   narrow bays and shallow coasts are the right places). Use the non-hydrostatic correction at scales needing dispersion (limits
   section of the example).
 
-<a id="uc-tsunami-deposit"></a>**Resuspension of mud and sand in a bay by tsunamis and deposition in the run-up zone (tsunami deposits)**
-- Suspended sediment f_suspend (bedload f_fluvial for sand as well). The bay is ordinary cells with the initial level
-  f_htype = 2, not the sea mask, and the tsunami enters by long-wave radiation at the edge. The erodible layer is the soil depth sd.
-- Landform change does not act on sea-mask cells, so how the water body is represented is the key. Sand needs no calibration
-  with Itakura-Kishi (f_esform = 2); mud needs calibration of susp_wf, susp_esa, susp_tausc. Single grain size, so up to the
-  thickness and extent of deposits (no landward fining).
-- In a harbor flume experiment (example tsunami_harbor), Itakura-Kishi as it is gives an eroded volume close to the
-  measurement, but the deepest erosion at the main breakwater tip is about half the measured one (the sub tip too deep),
-  the harbor deposition about 60 %, and over 60 % of the eroded sand goes offshore. The eddy-centre deposition (about
-  1 cm measured) is missing by default; susp_secflow alone gathers too much, and adding sec_sat brings it close (one
-  experiment, default coefficients).
+<a id="uc-tsunami-deposit"></a>**Resuspension of seabed mud and sand by tsunamis and deposition in the run-up zone (tsunami deposits)**
+- Suspended sediment f_suspend and bedload f_fluvial. The sea is ordinary cells with the initial level f_htype, not the
+  sea mask (landform change does not act there). The tsunami enters by prescribed water level cells or as a mound of water
+  placed offshore, and the offshore edge is long-wave radiation (in a section one row wide it reflects 40 % of the wave).
+  The erodible layer is the soil depth sd.
+- Sand needs no calibration with Itakura-Kishi (f_esform = 2). The deposited amount changes several-fold with the grain
+  roughness sed_rn, the settling coefficient f_suspbeta and the pickup formula for fast flows f_esform = 3, so read the
+  range over the settings (examples tsunami_dune and tsunami_deposit). Single grain size, so up to thickness and extent
+  (no landward fining). Mud is the suspended sediment reinterpreted or, together with sand, one water quality constituent.
+- Compared with flume experiments, the pickup in strong flow is too weak with Itakura-Kishi, while f_esform = 3 gives the
+  right concentration and scour but carries too much sand inland (tsunami_dune). The deposition in the harbor is about
+  60 % of the measured one (about equal with f_esform = 3 and f_suspbeta = 1), without the sand at the centre of the eddy
+  by default (tsunami_harbor; the secondary-flow settings bring it close, checked with one experiment).
 
 <a id="uc-waves"></a>**Coastal wave height and direction (shoaling, refraction, breaking, shadows of breakwaters and islands)**
 - The offshore is "computed sea" (ordinary cells with the initial level f_htype = 2). The offshore edge is incident

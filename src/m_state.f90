@@ -394,6 +394,21 @@ module m_state
                                         ! 抗力項に足す。§50.7)
     real :: dw_jamk = 0.0               ! 集積の抵抗の係数 κ0 = 2 C_D / (π d (1−φ)³) (1/m)
     real :: dw_jamphi = 0.0             ! 集積体の充填率 φ(水柱に占める実材積の割合の上限)
+    logical :: vl_active = .false.      ! 木の流出と倒伏の有効化(m_vegloss_init が設定。
+                                        ! swflow_enc・geomorph・driftwood・bedmotion が下の
+                                        ! 配列を読み書きする判定。§208)
+    real, allocatable :: vgs(:,:)       ! 立っている木の割合(0〜1。木を管理しないセルは −1)。
+                                        ! 確保・更新・保存は m_vegloss、m_output が Vs 場を書く
+    real, allocatable :: vgf(:,:)       ! 樹木の抵抗 C_D·a に掛ける割合 r_b + (1 − r_b)·vgs
+                                        ! (木を管理しないセルと、すべて立っているセルは 1。
+                                        ! m_vegloss が更新してハロまで交換し、swflow_enc が読む)
+    real, allocatable :: vgz(:,:)       ! 侵食を測る基準の地盤高 (m。計算の始めの s%z。
+                                        ! 規定底面運動の変位は m_bedmotion が一緒に加える)
+    real, allocatable :: vgl(:,:)       ! このステップに流木へ渡す立木の割合(m_vegloss が書き、
+                                        ! m_driftwood が直後に読む。木を管理しないセルは −1。
+                                        ! fn_driftwood の指定があるときだけ確保)
+    real, allocatable :: vgm(:,:)       ! 残っている根の強さに対するモーメントの比の期間最大
+                                        ! (f_out_vgs 指定時のみ確保。save 対象外。§7)
     real, allocatable :: hbd(:,:)       ! 流動瓦礫柱状量 (m3/m2 = m。貯留の意味論は
                                         ! h・hd と同一)。移流は swflow_enc がステップ
                                         ! 内で行い(bd_active)、破壊・停止・再流動は
@@ -1284,6 +1299,11 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%wd)) deallocate(s%wd)
   if (allocated(s%wdmax)) deallocate(s%wdmax)
   if (allocated(s%wj)) deallocate(s%wj)
+  if (allocated(s%vgs)) deallocate(s%vgs)
+  if (allocated(s%vgf)) deallocate(s%vgf)
+  if (allocated(s%vgz)) deallocate(s%vgz)
+  if (allocated(s%vgl)) deallocate(s%vgl)
+  if (allocated(s%vgm)) deallocate(s%vgm)
   if (allocated(s%fxg)) deallocate(s%fxg)
   if (allocated(s%fxs)) deallocate(s%fxs)
   if (allocated(s%cqx)) deallocate(s%cqx)

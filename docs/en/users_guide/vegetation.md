@@ -295,6 +295,11 @@ resistance of the trees in n, and using it together with the drag of trees and f
   vegetation that gets submerged, a layer brings in the formulas of [6](#6-submerged-vegetation).
 - Giving the same vegetation both here and in the vegetation establishment of landform change (the dynamic roughness
   of the [sediment chapter](geomorph.md)) counts it twice.
+- In runs in which the sand of the forest floor moves, give the shear that the turbulence in the trunk wakes adds to the sand
+  as `fn_vegturb` (&list_geomorph), a raster of the coefficient computed from the same stand data (N, D, $`C_D`$)
+  ([sediment-transport explanation](sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb)). The resistance of the flow
+  does not change. In a forest whose floor is protected by grass, litter and roots and cannot be scoured, set the soil depth
+  `sd` to 0.
 
 ## 9. Typical values
 
@@ -334,8 +339,9 @@ resistance of the trees in n, and using it together with the drag of trees and f
   the drag of trees and forests.
 - The source of driftwood (the standing volume `wst`) is also a separate input. To use the same forest both as drag
   and as a source of driftwood, make both rasters.
-- In this version trees are not bent over or broken by the flow, and the resistance does not change. Fallen trees
-  do not become driftwood either.
+- The loss of trees by scour of the forest floor or by the force of the flow, with the weaker drag and the wood that becomes
+  driftwood, is computed by [Trees washed out and overturned](vegloss.md) (`fn_vegloss`). Without it the drag remains even in
+  cells whose standing trees were carried away by the rules of the driftwood chapter.
 
 ## 11. Limitations and accuracy
 
@@ -361,16 +367,24 @@ resistance of the trees in n, and using it together with the drag of trees and f
   the forest or the flow spreading sideways near the gate. On 10 and 25 cm grids with the houses represented by porosity, the delay of
   the tip and the reduction of the velocity still appear, but the effects of the forest on the flow away from it
   hardly appear.
-- **Vertical structure**: the turbulence of the trunk wakes and the flow beneath the crowns (flow with velocities
-  separated in the vertical) are not represented.
+- **Vertical structure**: the flow beneath the crowns (flow with velocities separated in the vertical) and the vertical
+  mixing by the turbulence of the trunk wakes are not represented.
 - **Sediment in submerged vegetation**: the bed shear is computed with the depth-averaged velocity, so it is
-  overestimated inside submerged vegetation. The increase of bed load by the turbulence of the trunk wakes is not
-  included either. The vegetation drag does not enter the bed shear (as for buildings).
+  overestimated inside submerged vegetation. The vegetation drag does not enter the bed shear (as for buildings).
+- **Sediment inside a forest**: the effect of the turbulence of the trunk wakes, which makes the sand of the bed move more
+  easily, enters only when `fn_vegturb` is given. In a forest with a trunk diameter of 20 cm and 0.1 trees/m² the shear on
+  the sand (computed with a grain roughness of 0.012) becomes about 5 times as large at a depth of 3 m, so a run without it
+  underestimates the erosion of a forest floor of bare sand and overestimates the reduction of the sand by the forest (the
+  [tsunami_deposit example](../../../examples/tsunami_deposit/en/README.md), a coastal section with a tsunami). The formula
+  is an extrapolation of flume experiments with thin cylinders; the local scour around single trunks and the protection of
+  the sand by roots and undergrowth are not included ([limits](sediment.md#turbulence-in-the-wakes-of-stems-fn_vegturb)).
 - **Flexible vegetation**: the reduction of resistance by the bending of reeds and willow branches (a decrease with
   a power of the velocity) is not included. The resistance is overestimated in floods with high velocities.
 - **Variation of C_D**: the variation of $`C_D`$ with Re and porosity is represented by the values given.
-- **Failure of trees**: trees do not bend over or break. The resistance is overestimated in large tsunamis and
-  floods.
+- **Failure of trees**: without `fn_vegloss` trees never fall, and the resistance is overestimated in large tsunamis and
+  floods (the [tsunami_treeloss example](../../../examples/tsunami_treeloss/en/README.md) puts runs with and without the loss
+  of trees side by side). The limits with it are in the chapter
+  [Trees washed out and overturned](vegloss.md#what-it-cannot-do-and-the-limits-of-accuracy).
 - **Waves**: the damping of wind waves and swell by vegetation is not treated (outside the
   [coastal wave field chapter](wavefield.md)).
 - **Impact and inertia**: the impact pressure of breaking waves and the unsteady inertia force are outside the
@@ -404,7 +418,8 @@ resistance of the trees in n, and using it together with the drag of trees and f
 [^hkd11]: Hokkaido Regional Development Bureau (2011): guideline for trees in river channels (in Japanese; figure 5-4 of stem density, diameter at breast height and crown base of willow forests).
 [^pwri10]: International Centre for Water Hazard and Risk Management, Public Works Research Institute (2010): Technical Memorandum of PWRI No. 4177 (guideline for coastal forests that attenuate tsunamis; in English). (The definition of C_D-all and α β of Tanaka et al. 2007, C_D-ref = 1.0.)
 [^tanaka11]: Tanaka, N. (2011): a chapter in an InTech book (α β of tropical species; tsunamis 3–5 m high).
-[^tanaka12]: Tanaka, N. (2012): Journal of JSCE, Ser. B1 (Hydraulic Engineering), 68(4), II_7–II_15. doi:10.2208/jscejhe.68.II_7. (Coastal forests on the Sendai plain in 2011, C_d = 0.2 of broken trees.)
+[^tanaka12]: Tanaka, N. (2012): Effectiveness and limitations of coastal forest in large tsunami: Conditions of Japanese pine trees on coastal sand dunes in tsunami caused by Great East Japan Earthquake. *Journal of Japan Society of Civil Engineers, Ser. B1 (Hydraulic Engineering)*, 68(4), II_7–II_15. doi:10.2208/jscejhe.68.II_7 (coastal forests on the Sendai plain in 2011, C_d = 0.2 of broken trees)
+[^tseng21]: Tseng, C.-Y. and Tinoco, R. O. (2021): A two-layer turbulence-based model to predict suspended sediment concentration in flows with aquatic vegetation. *Geophysical Research Letters*, 48(3), e2020GL091255. doi:10.1029/2020GL091255. (Eqs. (25) and (27). Eq. (25) is from Tanino, Y. and Nepf, H. M. (2008): *Journal of Fluid Mechanics*, 600, 339–371. Checked in the accepted manuscript.)
 [^mangoku]: Kofu River and National Highway Office, Kanto Regional Development Bureau, MLIT: description page and booklet of Mangokurin (in Japanese; about 500 trees, about 15 ha).
 [^ji26]: Ji et al. (2026): data of vegetation experiments in a field-scale compound channel of KICT. Zenodo, doi:10.5281/zenodo.19063367 (CC BY 4.0; the paper is under review).
 [^shigeeda02]: Shigeeda, M., Akiyama, J. and Kobayashi, T. (2002): Control of flood flows by placing flood retarding plantations. Advances in River Engineering (河川技術論文集), 8, 133–138. doi:10.11532/river.8.0_133 (In Japanese.)

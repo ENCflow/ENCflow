@@ -1,0 +1,46 @@
+!======================================================================
+! English mirror of examples/List_samples/list_vegloss.txt.
+! The Japanese file is the master copy; edit it first.
+!======================================================================
+!======================================================================
+! Trees washed out and overturned, sample (&list_vegloss; users_guide/vegloss.md)
+!   Enable with fn_vegloss = "this file" or "-" in the main parameter file.
+!   Estimates, with the share of standing trees in each cell, how the trees of
+!   cells with the drag of trees (fn_vegdrag1 in &list_geoinfo) are lost by the
+!   scour of the forest floor and by the force of the flow.
+!     scour: the trees of a cell are lost when the ground has been scoured by
+!            the root depth or more since the start of the run
+!     overturning: the trees of a cell are lost when the moment at the foot of
+!            one tree exceeds the remaining root strength (which falls in
+!            proportion to the scour)
+!   Lost trees leave the share vl_resid of their drag in place. With driftwood
+!   (fn_driftwood) the other share of the standing wood goes to the floating wood.
+!   The root strength and the root depth can also be given alone (only what is
+!   given is examined).
+!   Output: f_out_vgs = 1 (share of standing trees Vs0001..., largest moment
+!   ratio of the run Vm9999), result/vegloss.csv (area where the trees stand,
+!   areas lost by scour and by overturning).
+!======================================================================
+&list_vegloss
+  f_vegloss = 1                     ! 0 disables temporarily, keeping the file
+
+  ! ---- overturning (the root strength needs the number of trees; uniform or map, exclusive) ----
+  vl_mcrit = 3.0e4                  ! moment that overturns one tree (N m): the smaller of
+                                    !   uprooting and trunk breakage. Guide for uprooting:
+                                    !   alpha d^2 (d = diameter at breast height in cm; alpha = 76.4
+                                    !   mean, 24.5 lower bound; 3.1e4 and 9.8e3 for d = 20 cm)
+  !fn_vl_mcrit = "mc.txt"           ! map of the same quantity (matrix format as the ground;
+                                    !   0 = overturning is not examined)
+  vl_ntree = 0.1                    ! number of trees per area (1/m2); use the value from which
+                                    !   C_D*a was made
+  !fn_vl_ntree = "ntree.txt"        ! map of the same quantity (0 = overturning is not examined)
+
+  ! ---- scour (uniform or map, exclusive) ----
+  vl_droot = 0.5                    ! root depth (m); trees are washed out when scoured this far
+  !fn_vl_droot = "droot.txt"        ! map of the same quantity (0 = scour is not examined)
+
+  ! ---- after the loss ----
+  vl_resid = 0.2                    ! share of the drag that lost trees leave in place (0 to 1;
+                                    !   default 0.2; 0 = carried away without a trace,
+                                    !   1 = the drag does not change)
+/

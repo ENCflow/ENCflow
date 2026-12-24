@@ -96,6 +96,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
   - [土石流・斜面崩壊・動く底層の解説](users_guide/massflow.md) — 単層混合体・抵抗則・侵食堆積則・発生条件と安全率・動く底層・曲率項・参考にした他モデル
   - [土砂・地形変化の適用例](users_guide/geomorph_applications.md) — 津波堆積物・河口デルタ・火山流動・ラハール・雪崩・砂防施設・天然ダムの組み方
   </details>
+- [木の流出と倒伏](users_guide/vegloss.md)(&list_vegloss)— 林床の侵食・流れの力による樹木の流出と倒伏、抵抗の減り、流木への受け渡し
 - [流木](users_guide/driftwood.md)(&list_driftwood)— 流木化(水理的流失・侵食連行)・輸送・堆積、構造物での捕捉と集積による堰上げ(ラスタ場の概算) <details><summary>解説(1 件)</summary>
   - [流木モデルの解説](users_guide/driftwood_models.md) — 3 台帳の移送則・喫水・面積基準と材積収支・実務値の出典・構造物での捕捉と集積の抵抗
   </details>
@@ -118,7 +119,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [用途集](users_guide/usecases.md) — 現象から使う章・例題と、用途ごとの設定の要点を引く(未対応の現象も明示)
 
 **付録**
-- [全パラメータ索引](users_guide/params_index.md) — 全 909 パラメータの名前から章を引く
+- [全パラメータ索引](users_guide/params_index.md) — 全 922 パラメータの名前から章を引く
 
 ---
 
@@ -192,6 +193,7 @@ ENCflow の格子では、1 つのセルが、辺で接する上下左右の 4 �
 | [地下水](users_guide/gwflow.md) | `fn_gwflow` | &list_gwflow(+ モデル固有) |
 | [淡塩2層](users_guide/salt.md) | `fn_salt` | &list_salt |
 | [土砂・地形変化](users_guide/geomorph.md) | `fn_geomorph` | &list_geomorph |
+| [木の流出と倒伏](users_guide/vegloss.md) | `fn_vegloss` | &list_vegloss(地理情報の `fn_vegdrag1` が必須) |
 | [流木](users_guide/driftwood.md) | `fn_driftwood` | &list_driftwood |
 | [家屋破壊・瓦礫](users_guide/bldgdebris.md) | `fn_bldgdebris` | &list_bldgdebris |
 | [水質](users_guide/wq.md) | `fn_wq` | &list_wq |

@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""test/wallflow の判定(仮想壁面を越える流量と壁の長さ。&list_enc の f_wall_length。developer.md §203。
+"""test/wallflow の判定(仮想壁面を越える流量・流速と壁の長さ。&list_enc の f_wall_length。developer.md §203・§211。
 Python の標準ライブラリだけ)。
 
   python3 Check_wallflow.py        f_wall_length = 1(既定)の結果を判定し、= 0 の同じ量を並べる
 
-読むもの: result_<構成>/ の H(float32、北端の行が先頭)と、hold のプローブ。幾何と条件は make_wallflow.py。
+読むもの: result_<構成>/ の H・u・v・m・n(float32、北端の行が先頭)と、hold のプローブ。幾何と条件は make_wallflow.py。
 壁の長さあたりの流量の比 R は、壁を越えて出た水量 V から求める(L は壁の長さ、q は水位から決まる式の単位幅流量):
   R = V / (T L q)
 理論値は、壁と格子の軸の角度 θ(0〜45°)と、斜めの辺の配分 r(p_diagratio。既定 2 − √2)で決まる:
   R0 = cosθ + (1 − r) sinθ
 
 判定(f_wall_length = 1):
-  (1) 越流            正方形のセルの全区画(川の幅・壁の種類・向きによらず)で |R/R0 − 1| ≤ TOL_R。r = 0(4 近傍)も
+  (1) 越流            正方形のセルの全区画(川の幅・壁の種類・向きによらず)で |R/R0 − 1| ≤ TOL_R。r = 0(4 近傍)と、
+                      川・海の水位の方が高い逆止弁の壁も
   (2) 端              1・2・3 行だけの壁(計算領域の端で終わる)で |R − 1| ≤ TOL_R
   (3) 長方形のセル    軸に沿う壁(2 つの向き)で |R − 1| ≤ TOL_R、斜めの壁で RC_LO ≤ R ≤ RC_HI
   (4) 破堤口          n サイトの開口の長さを nΔ/(cosθ + sinθ) として、0°・45° で |R − 1| ≤ TOL_R、26.6° で
@@ -20,8 +21,11 @@ Python の標準ライブラリだけ)。
   (6) 沈んだ壁        水位差の増減が 1 ステップごとに反転する割合 ≤ REV_HI、2 ステップ目から後の水位差の最大 ≤ D_HI
   (7) 逆止弁          陸から出た水量が、壁のない同じ地形の量の 1 ± TOL_FL 倍
   (8) 強制排水        陸の水深の限界流に対する R が |R/R0 − 1| ≤ TOL_R
+  (9) 流速            壁に接する陸のセルで、単位幅流量 ÷ 流速が越流水深 h1 の 1 ± TOL_R 倍(壁の端・角でつながる川・
+                      長方形のセル・逆止弁を含む)。軸に沿う壁では、壁に直角な流速が q/(2 h1) の 1 ± TOL_R 倍
+                      (畦畔は、区画の角を除いた 18 行)
 f_wall_length = 0 の記録(判定が違いを見分けることの確認):
-  (9) 幅の広い川の堤防の R ≥ O_W、海岸堤防の R ≥ O_S、1 サイトの破堤口の R ≥ O_G、26.6° の漏れ ≥ O_L、反転の割合 ≥ O_R、
+  (10) 幅の広い川の堤防の R ≥ O_W、海岸堤防の R ≥ O_S、1 サイトの破堤口の R ≥ O_G、26.6° の漏れ ≥ O_L、反転の割合 ≥ O_R、
       海岸堤防の逆止弁の比 ≥ O_F
 終了コード: 0 = すべて合格、1 = 不合格がある、2 = 判定する結果が読めない
 """
@@ -44,12 +48,13 @@ GP_LO, GP_HI = 0.98, 1.16
 REV_HI, D_HI = 0.2, 0.1       # D_HI は m
 TOL_FL = 0.01
 K_REV = 80                    # 反転の割合を数え始めるステップ
+U_MIN = 1.0e-3                # 流速を判定するセルの流速の下限 (m/s)。壁の辺がどれも閉じている(幅のない)セルを除く
 O_W, O_S, O_G, O_L, O_R, O_F = 1.15, 1.7, 1.7, 0.2, 0.9, 1.4
 
 
-def grid(name, nx, ny, k=9998):
-    """result_<name>/H<k>.bil の行のリスト(北端の行が先頭)。9998 = 終了時。"""
-    path = os.path.join(HERE, "result_" + name, "H%04d.bil" % k)
+def grid(name, nx, ny, var="H"):
+    """result_<name>/<var>9998.bil(終了時)の行のリスト(北端の行が先頭)。"""
+    path = os.path.join(HERE, "result_" + name, var + "9998.bil")
     a = array.array("f")
     with open(path, "rb") as f:
         a.fromfile(f, nx * ny)
@@ -101,6 +106,31 @@ def over_ratio(p, H, dy=M.DX):
 def over(name, dy=M.DX):
     H = grid(name, M.NX_OVER, M.NY)
     return [(p, over_ratio(p, H, dy)) for p in M.OVER]
+
+
+def wall_velocity(name, dy=M.DX):
+    """壁に接する陸のセルの流速。(単位幅流量 ÷ 流速 ÷ 越流水深 の一覧, 軸に沿う壁の、直角な流速 ÷ 理論値 の一覧)"""
+    F = {v: grid(name, M.NX_OVER, M.NY, v) for v in "uvmn"}
+    depth, normal = [], []
+    for p in M.OVER:
+        if p.kind == "gap":
+            continue
+        h1 = M.H1_PD if p.kind == "ridge" else M.H1
+        for a in range(p.na):
+            for c in range(p.nc):
+                if not p.on(a) or p.water(a, c):
+                    continue
+                if not any(0 <= a + da < p.na and 0 <= c + dc < p.nc and p.on(a + da) and p.water(a + da, c + dc)
+                           for da in (-1, 0, 1) for dc in (-1, 0, 1)):
+                    continue
+                i, j = p.cell(a, c)
+                u, v, m, n = (F[q][j][i] for q in "uvmn")
+                if math.hypot(u, v) < U_MIN:
+                    continue
+                depth.append(math.hypot(m, n) / math.hypot(u, v) / h1)
+                if p.t[0] == 0 and (p.kind != "ridge" or M.W0 <= a < M.W1):    # 畦畔は区画の角の行を除く
+                    normal.append(abs(v if p.turn else u) / (M.honma(h1) / h1 / 2.0))
+    return depth, normal
 
 
 def leak(name):
@@ -160,7 +190,7 @@ RESULT = []
 
 def judge(no, text, ok):
     RESULT.append(ok)
-    print("  (%d) %-4s %s" % (no, "ok" if ok else "FAIL", text))
+    print("  %4s %-4s %s" % ("(%d)" % no, "ok" if ok else "FAIL", text))
 
 
 def deg(t):
@@ -170,11 +200,12 @@ def deg(t):
 def main():
     try:
         new, old = over("over_wl1"), over("over_wl0")
-        r4, rect = over("over_r0"), over("over_rect", DY_RECT)
+        r4, rect, fo = over("over_r0"), over("over_rect", DY_RECT), over("over_flap")
         lk = {f: leak("hold_wl%d" % f) for f in (1, 0)}
         sr = {f: gap_series("hold_wl%d" % f) for f in (1, 0)}
         fl = {f: flap("drain_flap_wl%d" % f) for f in (1, 0)}
         pm = pump("drain_pump_wl1")
+        ve = {c: wall_velocity(c) for c in ("over_wl1", "over_rect", "over_flap")}
     except (OSError, EOFError, ValueError) as e:
         print("Check_wallflow: cannot read the results (run ./Run.sh first): %s" % e, file=sys.stderr)
         return 2
@@ -189,8 +220,9 @@ def main():
 
     d1 = max(abs(new[k][1] / r0(new[k][0].t) - 1.0) for k in line)
     d2 = max(abs(r4[k][1] / r0(r4[k][0].t, 0.0) - 1.0) for k in line)
-    judge(1, "overflow of %d walls: largest difference from the theory %.2f %% (4-neighbour %.2f %%), limit %.0f %%"
-          % (len(line), 100 * d1, 100 * d2, 100 * TOL_R), max(d1, d2) <= TOL_R)
+    d3 = max(abs(fo[k][1] / r0(fo[k][0].t) - 1.0) for k in line)
+    judge(1, "overflow of %d walls: largest difference from the theory %.2f %% (4-neighbour %.2f %%, one-way walls %.2f %%), "
+             "limit %.0f %%" % (len(line), 100 * d1, 100 * d2, 100 * d3, 100 * TOL_R), max(d1, d2, d3) <= TOL_R)
 
     e, e0 = ([x for p, v in q if p.kind == "ends" for x in v] for q in (new, old))
     judge(2, "walls of 1, 2 and 3 rows that end at the edge of the domain: %.3f to %.3f (f=0: %.3f to %.3f)"
@@ -229,10 +261,15 @@ def main():
     d8 = max(abs(x / r0(k[1]) - 1.0) for k, x in pm.items())
     judge(8, "forced drainage: largest difference from the theory %.2f %%" % (100 * d8), d8 <= TOL_R)
 
+    dp, nm = ([x for v in ve.values() for x in v[k]] for k in (0, 1))
+    judge(9, "velocity in %d land cells at the walls: discharge / velocity %.3f to %.3f of the overflow depth, "
+             "velocity normal to the walls along the axes %.3f to %.3f of the theory"
+          % (len(dp), min(dp), max(dp), min(nm), max(nm)), max(abs(x - 1.0) for x in dp + nm) <= TOL_R)
+
     ow = min(v for k, (p, v) in enumerate(old) if p.kind == "wide")
     os_ = min(v for k, (p, v) in enumerate(old) if p.kind == "sea")
     og, ol, of = min(v[0] for v in g0.values()), lk[0][M.SLOPES[2]], rng["sea", 0][0]
-    judge(9, "record of f_wall_length = 0: levee >= %.2f, seawall >= %.2f, one-site breach >= %.2f, leak %.2f, one-way seawall >= %.2f"
+    judge(10, "record of f_wall_length = 0: levee >= %.2f, seawall >= %.2f, one-site breach >= %.2f, leak %.2f, one-way seawall >= %.2f"
           % (ow, os_, og, ol, of),
           ow >= O_W and os_ >= O_S and og >= O_G and ol >= O_L and rv[0] >= O_R and of >= O_F)
 

@@ -411,5 +411,6 @@ ERF2 の樹林なしと 8 列の計算の、0〜60 秒の最大水深と最大�
 - [地理情報の章の樹木・樹林の抵抗](../../docs/users_guide/geoinfo.md#樹木樹林の抵抗)(`fn_vegdrag1〜3`・`fn_vegtop1〜3`・`f_vegsub`)
 - [境界条件の章](../../docs/users_guide/boundary.md#水位規定セル群list_bound_stage)(水位規定セル)
 - [検証ケース test/vegdrag](../../test/vegdrag/README.md)(樹林の抵抗の等流・水没の式の確認)
+- [例題 tsunami_treeloss](../tsunami_treeloss/README.md)(津波で海岸林の木が倒れて流される過程)
 - [例題 tsunami_harbor](../tsunami_harbor/README.md)(港に入る津波の水理実験)
 - [例題の一覧](../README.md)

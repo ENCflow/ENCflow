@@ -1,4 +1,4 @@
-# test/wallflow — Flow over virtual walls and the length of the wall
+# test/wallflow — Discharge and velocity over virtual walls and the length of the wall
 
 > English mirror of test/wallflow/README.md. The Japanese file is the master copy.
 
@@ -8,15 +8,17 @@ This verification checks that the discharge over the walls that ENCflow places o
 seawalls `seawall0`, `fn_seawall`; paddy ridges `fn_pd_plot`) equals the weir formula per unit length of the wall. The direction of
 the wall, the width of the river, the width of breaches and the way a wall ends at the edge of the domain are varied. The results with
 `f_wall_length = 1` of `&list_enc` (the default) are judged, and the same quantities with `= 0` (every edge uses its full passage width)
-are listed beside them. The leak across a one-cell-wide oblique river and the oscillation of the water-level difference across a deeply
-submerged seawall are also checked. A further check is that runs in which the ground of a river with a breach or with a section shape
-moves can be saved and restarted, with the same result as an uninterrupted run.
+are listed beside them. The leak across a one-cell-wide oblique river, the oscillation of the water-level difference across a deeply
+submerged seawall, and whether the velocity in the cells beside a wall agrees with the discharge are also checked. A further check is
+that runs in which the ground of a river with a breach or with a section shape moves can be saved and restarted, with the same result as
+an uninterrupted run.
 
 With `f_wall_length = 1` the discharge over straight walls agrees within 0.5 % with the theoretical value cosθ + 0.414 sinθ (1 at 0° and
 45°, 1.08 at most), which depends only on the angle θ between the wall and the grid axis, and not on the kind of wall, the width of the
 river or the direction in which the wall runs. With `= 0` it is 0.88 to 1.31 times the formula for levees, 1.79 to 2.14 times for seawalls
 and 1.76 to 2.22 times for one-site breaches, and water leaks across the levees of a river whose cells join at corners. The factor of 1.08
-is an error that remains: over oblique walls the discharge is up to 8 % too large.
+is an error that remains: over oblique walls the discharge is up to 8 % too large. The velocity in the land cells beside a wall agrees
+within 0.6 % with the discharge divided by the head over the crest, also at the ends of walls and at rivers joined at corners.
 
 **Contents**
 
@@ -51,13 +53,14 @@ In the over cases the level of the river or sea is 0.5 m above the crest (0.05 m
 in the breach panels is the level below the crest, so that water leaves only through the openings, which reach down to the ground level of
 the land. Some panels have rows and columns exchanged, so that the wall runs along the rows.
 
-There are 11 configurations.
+There are 12 configurations.
 
 | Configuration | What changes |
 |---|---|
 | over_wl1, over_wl0 | `f_wall_length` = 1, 0 |
 | over_r0 | 1, with `p_diagratio = 0` (4-neighbour: the diagonal edges have no width) |
 | over_rect | 1, with cells 15 m long in the row direction |
+| over_flap | 1, with one-way levees and seawalls (`f_bank_mode = 1`, `f_seawall_mode = 1`). The level of the river or sea is the higher one, so the walls are closed and only overflow occurs |
 | hold_wl1, hold_wl0 | `f_wall_length` = 1, 0 |
 | drain_flap_wl1, drain_flap_wl0 | One-way walls (`f_bank_mode = 1`, `f_seawall_mode = 1`) with `f_wall_length` = 1, 0 |
 | drain_pump_wl1 | Forced drainage (`f_bank_mode = 2`, `f_seawall_mode = 2`) with 1 |
@@ -121,6 +124,20 @@ submerged, the volume moved in one step overtakes the level difference, and the 
 `f_wall_length = 1` limits the discharge to the one that removes the level difference in one step. With `= 0`, seawalls have no such limit
 (river levees and paddy ridges have one also with `= 0`).
 
+**Velocity.** The velocity of the formula for free overflow is q/h₁. The cell averages of the unit discharge M = (m, n) and of the velocity
+u = (u, v) are sums of the values on the edges of the cell with the same weights. When water begins to cross onto dry land, the edges of the
+wall are the only ones that carry water in a land cell beside the wall. The ratio of the two is therefore the head h₁, whatever the direction
+of the wall. At a straight wall along a grid axis only one side of the cell carries water, so the velocity normal to the wall, uₙ, is half the
+value on that side.
+
+```math
+\frac{\lvert \mathbf{M} \rvert}{\lvert \mathbf{u} \rvert} = h_1, \qquad u_n = \frac{q}{2 h_1}
+```
+
+Where a wall ends at the edge of the domain, and at rivers joined at corners, an axis edge carries a wall longer than its passage width (2.41
+times for a wall of one row, 1.35 times for an edge that touches such a corner). If only the discharge is counted with this length, the
+velocity comes out too small by that factor. The two equations tell whether the velocity is counted with the same length.
+
 **Restart.** A run that is restarted from a saved state (`f_state_restore = 1`) should give the same result as an uninterrupted run. The
 crest of the walls, the floor level of a breach and the crest from which the depth of the section shape is measured are set by the ground
 at the start of the run and do not change when the ground moves. If the preparation of the restart sets them again from the ground at the
@@ -129,9 +146,9 @@ motion of the bed and by infiltration, so the restart continues from the saved d
 
 ## Criteria
 
-`Check_wallflow.py` judges items 1 to 9, and `restart_check.sh` judges item 10. R₀ is the theoretical value above.
+`Check_wallflow.py` judges items 1 to 10, and `restart_check.sh` judges item 11. R₀ is the theoretical value above.
 
-**1. Overflow.** 23 walls with square cells, and the same walls with the 4-neighbour setting (over_r0).
+**1. Overflow.** 23 walls with square cells, and the same walls with the 4-neighbour setting (over_r0) and as one-way walls (over_flap).
 
 ```math
 \left\lvert R/R_0 - 1 \right\rvert \le 0.01
@@ -152,10 +169,18 @@ largest level difference from step 2 on is at most 0.1 m.
 
 **8. Forced drainage.** R with respect to the critical flow of the water depth h on land, $`\sqrt{8g/27}\,h^{3/2}`$, is within 1 % of R₀.
 
-**9. Record of `f_wall_length = 0`.** To confirm that the check tells the two apart: R ≥ 1.15 for levees, R ≥ 1.7 for seawalls, R ≥ 1.7
+**9. Velocity.** The first inequality in the land cells beside the walls of all panels except the breaches (over_wl1, over_rect and
+over_flap), and the second one as well at the walls along the axes.
+
+```math
+\left\lvert \frac{\lvert \mathbf{M} \rvert}{h_1 \lvert \mathbf{u} \rvert} - 1 \right\rvert \le 0.01, \qquad
+\left\lvert \frac{2 h_1 u_n}{q} - 1 \right\rvert \le 0.01
+```
+
+**10. Record of `f_wall_length = 0`.** To confirm that the check tells the two apart: R ≥ 1.15 for levees, R ≥ 1.7 for seawalls, R ≥ 1.7
 for one-site breaches, a leak ≥ 0.2 at 26.6°, a share of reversing steps ≥ 0.9, and a ratio ≥ 1.4 for one-way seawalls.
 
-**10. Restart.** For restart_breach and restart_sect, the state saved at the end (`state.dat`, `swflow_enc.dat`) of an uninterrupted run to
+**11. Restart.** For restart_breach and restart_sect, the state saved at the end (`state.dat`, `swflow_enc.dat`) of an uninterrupted run to
 60 s and of a run saved at 30 s and restarted to 60 s is identical byte by byte.
 
 The exit code of `Check_wallflow.py` is 0 if all items pass, 1 if an item fails, and 2 if the results to be judged cannot be read. That of
@@ -197,14 +222,15 @@ R of the breaches (each entry: 1, 2 and 4 sites):
 
 | Item | `f_wall_length = 1` | `f_wall_length = 0` (reference) |
 |---|---|---|
-| 1. Overflow | At most 0.42 % from the theory; 0.59 % with the 4-neighbour setting (pass) | 0.88 to 2.12 times the theory (R₀) |
+| 1. Overflow | At most 0.42 % from the theory; 0.59 % with the 4-neighbour setting, 0.42 % with one-way walls (pass) | 0.88 to 2.12 times the theory (R₀) |
 | 2. Ends (1, 2 and 3 rows) | 0.999 (pass) | 0.999, 1.119, 1.160 |
 | 3. Rectangular cells | 0.997 to 1.000 along the axes, 1.084 to 1.204 oblique (pass) | — |
 | 5. Leak (0°, 18.4°, 26.6°, 45°) | 0, 0, 0, 0 (pass) | 0, 23, 25, 25 % |
 | 6. Submerged seawall | 5 % of the steps reverse, level difference at most 0.091 m (pass) | 100 % of the steps reverse, at most 1.16 m |
 | 7. One-way walls | 1.002 to 1.004 for levees and seawalls (pass) | Levees 1.002 to 1.004, seawalls 1.47 to 1.65 |
 | 8. Forced drainage | At most 0.25 % from the theory (pass) | — |
-| 10. Restart | Identical in both configurations (pass) | — |
+| 9. Velocity | Discharge / velocity 0.994 to 1.000 times h₁, velocity normal to the walls along the axes 0.998 to 1.000 times the theory (pass) | — |
+| 11. Restart | Identical in both configurations (pass) | — |
 
 - With `f_wall_length = 0`, a seawall passes about 1.7 times as much as a levee of the same shape. On the edges of seawalls the
   coefficient that reassigns the openings beside a wall (`f_opening_dynamic`) also multiplies the discharge of the weir formula. With 1 it
@@ -213,7 +239,7 @@ R of the breaches (each entry: 1, 2 and 4 sites):
   and land is missing on each bank. Water also leaks through the edges between the land cells.
 - R of the breaches at 26.6° is 1.05 to 1.14. The length that one site carries depends on its place in the staircase, and with more sites
   the ratio approaches the theoretical value of the straight wall, 1.08.
-- Item 10 detects mistakes in the preparation of the restart. With a version changed so that it sets the floor of the breach from the
+- Item 11 detects mistakes in the preparation of the restart. With a version changed so that it sets the floor of the breach from the
   ground at the time of the save, the water depth at 60 s differs by up to 0.036 m; with the crest of the section shape, by 0.035 m. With a
   version that sets the depth of the cells of prescribed level again, the difference is less than 0.000001 m, and the byte comparison of
   the saved state detects it.
@@ -228,6 +254,9 @@ R of the breaches (each entry: 1, 2 and 4 sites):
 - The discharge of submerged overflow is not compared with the formula. Over a submerged wall the limit can make the discharge smaller
   than the formula. The hold case only checks that the level difference does not oscillate.
 - The leak, submerged-wall and one-way runs cover a short time and one condition each.
+- The velocity is judged only in the land cells beside the walls, over 10 steps that start from dry land. If the dynamic reassignment of the
+  openings is switched off (`f_opening_dynamic = 0`), the discharge stays the same, but the velocity in the cells at the ends of walls and at
+  rivers joined at corners becomes too small (in a trial with the same panels, discharge / velocity was up to 2.41 times h₁).
 - The restart is checked for one time of the save and for two processes that move the ground (bed load and prescribed bed motion). To give
   a difference within 60 s, the ground moves much faster than in nature (`morfac = 20` for the bed load).
 - The edges between land cells across a river joined at corners are closed also where the land should be connected (the head of a river,
@@ -239,22 +268,22 @@ R of the breaches (each entry: 1, 2 and 4 sites):
 
 ```
 make
-./Run.sh            # serial (11 configurations and the restarted runs, about 15 s with one thread)
+./Run.sh            # serial (12 configurations and the restarted runs, about 15 s with one thread)
 ./Run_MPI.sh 2      # MPI (N ranks, default 2); the same judgement, then a byte comparison of state.dat with the serial result
 python3 Fig.py      # draws Figures 1 and 2 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ```
 
 There is no comparison with a reference. `Check_wallflow.py` judges the results by the theory above, and `restart_check.sh` by the
 agreement with the uninterrupted run. If `Run.sh` has been run before in the same place, `Run_MPI.sh` compares
-`save_<configuration>/state.dat` of the 11 configurations with the serial results (`save_<configuration>_serial/`) byte by byte.
+`save_<configuration>/state.dat` of the 12 configurations with the serial results (`save_<configuration>_serial/`) byte by byte.
 
 | File | Contents |
 |---|---|
 | `make_wallflow.py` | Writes the input and holds the constants of the geometry and the conditions, shared with `Check_wallflow.py` and `Fig.py` |
 | `param_<configuration>.txt` | Parameters of each configuration |
-| `Run.sh`, `Run_MPI.sh` | Write the input, run the 11 configurations and judge |
-| `Check_wallflow.py` | Judgement (items 1 to 9) |
-| `restart_check.sh` | Judgement (item 10): runs the computation saved at 30 s and the restarted one, and compares the final states |
+| `Run.sh`, `Run_MPI.sh` | Write the input, run the 12 configurations and judge |
+| `Check_wallflow.py` | Judgement (items 1 to 10) |
+| `restart_check.sh` | Judgement (item 11): runs the computation saved at 30 s and the restarted one, and compares the final states |
 | `Fig.py` | Figures 1 and 2 |
 
 ## Related documents
@@ -264,7 +293,8 @@ agreement with the uninterrupted run. If `Run.sh` has been run before in the sam
 - [Passage-width adjustment](../../../docs/en/users_guide/passage_width.md) — the passage widths of the eight-direction edges and `p_diagratio`
 - [Eight and four neighbours](../../../docs/en/users_guide/connectivity.md) — how cells that join at corners are treated
 - [Suspend and restart](../../../docs/en/users_guide/restart.md) — what is saved, and the agreement with uninterrupted runs
-- developer.md §203 (design of `f_wall_length` and this verification) and §7.11 (the restart item; both in Japanese)
+- developer.md §203 (design of `f_wall_length` and this verification), §211 (velocity at the ends of walls) and §7.11 (the restart item), all
+  in Japanese
 - [test/overfall](../../overfall/en/README.md) (overflow of weirs and cliffs made of terrain cells),
   [test/wallpond](../../wallpond/en/README.md) (still water beside levees), [test/bankhalo](../../bankhalo/en/README.md) (agreement of MPI
   runs with levees)

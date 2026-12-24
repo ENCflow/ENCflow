@@ -4,8 +4,9 @@
     susp_wf = 0), with the effective floc settling velocity band given
     directly for cohesive mud (1e-4 to 1e-3 m/s);
 (b) equilibrium concentration c_eq versus tau* for f_esform = 1 (linear,
-    susp_esa = 1e-4, tau*c = 0.05) and f_esform = 2 (Itakura-Kishi).
-Same formulas as src/m_sedform.f90 (sed_rubey_wf, sed_ceq, sed_ceq_itakura),
+    susp_esa = 1e-4, tau*c = 0.05), f_esform = 2 (Itakura-Kishi) and
+    f_esform = 3 (van Rijn pickup function, alpha = 3.3e-4, tau*c = 0.05).
+Same formulas as src/m_sedform.f90 (sed_rubey_wf, sed_ceq, sed_ceq_itakura, sed_ceq_vanrijn),
 evaluated for illustrative values; not solver output.
 
 Generate: python docs/figs/make_guide_figs.py geomorph_suspend
@@ -15,7 +16,7 @@ import numpy as np
 from _geomorph import (canvas, header, panel, rule, chart, run, text, block, line,
                        INK, MUTED, RULE, SED, GREEN, BLUE, ORANGE)
 
-H = 676
+H = 702
 S, G, NU = 1.65, 9.8, 1.0e-6
 IK_K, IK_A, IK_B, IK_E0 = 0.008, 0.14, 0.143, 0.5
 
@@ -32,9 +33,10 @@ T = {
     'a_note': '粘土の粒径では、Rubey 式の値はフロックの実効値より 1〜2 桁小さく、ほとんど沈降しない計算になる。泥は susp_wf を直接与える(本文「泥(粘着性)」)。',
     'b': '(b) 平衡濃度 c_eq と無次元掃流力 τ*',
     'bx': '無次元掃流力 τ*', 'by': '平衡濃度 c_eq(体積濃度)',
-    'lin': 'f_esform = 1(既定): esa (τ*/τ*c − 1)、esa = 10⁻⁴',
+    'lin': 'f_esform = 1(既定。esa = 10⁻⁴)',
     'ik': 'f_esform = 2(板倉・岸)、{} mm',
-    'b_note': '巻き上げ E = w_f c_eq。mm の値は d50(susp_d50)。板倉・岸は浮上量が沈降を上回るまで 0 で、粒径が大きいほど立ち上がりが遅い(校正パラメータなし)。f_esform = 1 は τ*c を超えると直線に増え、esa は校正値。',
+    'vr': 'f_esform = 3(van Rijn)、0.2 mm',
+    'b_note': '巻き上げ E = w_f c_eq。mm の値は d50(susp_d50)。板倉・岸は浮上量が沈降を上回るまで 0 で、粒径が大きいほど立ち上がりが遅い(校正パラメータなし)。f_esform = 1 は τ*c を超えると直線に増え、esa は校正値。van Rijn の巻き上げ関数(τ*c = 0.05、係数は文献の値)は砂粒の粗度で求めた τ* で使う式で、τ* > 1 では増え方が弱まる。',
     'foot': '濃度は水の体積あたり(hs を矩形換算水深で割った値)。高濃度の泥水流(密度流)は対象外。',
  },
  'en': {
@@ -49,9 +51,10 @@ T = {
     'a_note': 'At clay sizes the Rubey value is one to two orders of magnitude below the effective floc value, so mud would hardly settle. Give susp_wf directly for mud ("mud (cohesive)" in the text).',
     'b': '(b) Equilibrium concentration c_eq and τ*',
     'bx': 'Shields number τ*', 'by': 'c_eq (volume concentration)',
-    'lin': 'f_esform = 1 (default): esa (τ*/τ*c − 1), esa = 10⁻⁴',
+    'lin': 'f_esform = 1 (default; esa = 10⁻⁴)',
     'ik': 'f_esform = 2 (Itakura–Kishi), {} mm',
-    'b_note': 'Entrainment E = w_f c_eq; mm values are d50 (susp_d50). Itakura–Kishi is 0 until the upward flux exceeds settling, and rises later for coarser grains (no calibration parameter). f_esform = 1 grows linearly above τ*c; esa is a calibration value.',
+    'vr': 'f_esform = 3 (van Rijn), 0.2 mm',
+    'b_note': 'Entrainment E = w_f c_eq; mm values are d50 (susp_d50). Itakura–Kishi is 0 until the upward flux exceeds settling, and rises later for coarser grains (no calibration parameter). f_esform = 1 grows linearly above τ*c; esa is a calibration value. The van Rijn pickup function (τ*c = 0.05, published coefficient) takes the τ* of the grain roughness and grows more slowly for τ* > 1.',
     'foot': 'Concentrations are per volume of water (hs divided by the rectangular-equivalent depth). High-concentration mud flows (density currents) are out of scope.',
  },
 }
@@ -76,6 +79,12 @@ def ceq_ik(d, taus):
         q = IK_K * (IK_A / (S + 1) * (S * G * d / us) * om - wf)
         out.append(max(q, 0.0) / wf)
     return np.array(out)
+
+
+def ceq_vr(d, taus, tausc=0.05, alpha=3.3e-4):
+    dstar = d * (S * G / NU ** 2) ** (1.0 / 3.0)
+    e = alpha * math.sqrt(S * G * d) * dstar ** 0.3 * np.minimum(1.0, 1.0 / taus) * (taus / tausc - 1.0) ** 1.5
+    return e / float(rubey(d))
 
 
 def build(lang):
@@ -110,15 +119,16 @@ def build(lang):
         y = ceq_ik(dd, ts)
         y = np.where(y > 0, y, np.nan)
         c.plot(ts, y, color=col, lw=1.6, ls=ls, label=t['ik'].format(f'{dd * 1000:g}'))
-    c.legend(loc='upper left', bbox_to_anchor=(0.0, 1.05), fontsize=7.2, frameon=False, labelspacing=0.25)
+    c.plot(ts, ceq_vr(2e-4, ts), color=ORANGE, lw=2.0, label=t['vr'])
+    c.legend(loc='lower right', bbox_to_anchor=(1.01, -0.02), fontsize=7.2, frameon=False, labelspacing=0.25)
     block(ax, 805, 520, t['b_note'], 735, size=7.9)
-    line(ax, [(787, 105), (787, 608)], RULE, .8)
-    rule(ax, 35, 1540, 616)
-    block(ax, 35, 628, t['foot'], 1505, size=7.9, color=MUTED)
+    line(ax, [(787, 105), (787, 634)], RULE, .8)
+    rule(ax, 35, 1540, 642)
+    block(ax, 35, 654, t['foot'], 1505, size=7.9, color=MUTED)
     return fig
 
 
 def draw(lang):
     return run(build, 'geomorph_suspend', lang,
                'Curves of the Rubey settling velocity versus grain size with the floc band for mud, and of the '
-               'equilibrium concentration of f_esform = 1 and 2 versus the Shields number. Not solver output.')
+               'equilibrium concentration of f_esform = 1, 2 and 3 versus the Shields number. Not solver output.')

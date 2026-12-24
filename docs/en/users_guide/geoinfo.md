@@ -313,7 +313,8 @@ omitted.
 - Values in cells outside the domain are not used. A negative $`C_D a`$ and a wrong order of the layer tops (the
   top of a layer with drag at or below the top of the layer below) stop the computation at its start, with the
   position and the value.
-- Trees do not bend over or break, and the resistance does not change during the computation. Mixing in the
+- Trees do not fall, and the resistance does not change during the computation. The loss of trees by scour of the forest
+  floor or by the force of the flow is computed when [Trees washed out and overturned](vegloss.md) is enabled. Mixing in the
   shear layer at the forest margin, the reconfiguration of flexible branches and the bed shear inside submerged
   vegetation are not represented (limitations in the [explanation](vegetation.md#11-limitations-and-accuracy)
   §11).
@@ -466,6 +467,12 @@ What cannot be done:
   [channel chapter](channel.md#breach-list_channel_breach)).
 - The width and slopes of the seawall are not represented. The wall stands on edges and does not reduce the cell
   area.
+- Sediment that moves along the bed (bed load, bank erosion, and the longshore and swash-zone transport by waves) does not
+  pass the wall even where water flows over the crest, as with the levees of channels
+  ([test/wallsed](../../../test/wallsed/en/README.md)). The water that flows over the wall carries only suspended sediment.
+  Sand that piles up in front of the wall into a ramp to the crest and passes over it is not represented. The collapse to
+  the angle of repose (`f_repose`) and hillslope creep (`f_creep`) look neither at the levees of channels nor at seawalls:
+  they move sediment through the wall according to the step of the ground between its two sides.
 - The discharge over the seawall is the value of the overflow formula, set only by the water levels on the two sides. Wave
   run-up on the wall, spray and wave overtopping are not represented ([use cases](usecases.md#uc-overtopping)). On coasts
   oblique to the grid axes the length of the wall is counted up to 8 % too long
@@ -473,6 +480,9 @@ What cannot be done:
 - Even where the water surface stands several metres above the crest, as over a seawall drowned by a tsunami, the flow is
   set by the overflow formula (submerged overflow) and its inertia is not counted. The discharge has a limit so that the
   level difference between the two sides does not reverse in one step.
+- A seawall that reaches a lateral Neumann edge (`f_bc_* = 3`) does not hold the water there, even when the level is below
+  the crest ([boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)). Use a wall (type 0) for the
+  edges that the seawall reaches.
 - Seawalls are a feature of the ENC grid and cannot be used on the legacy STG grid (the run stops at start-up).
 
 ## Output and monitoring

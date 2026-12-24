@@ -15,6 +15,8 @@
   bedchange_sec.webp   二次流の項の感度の地形変化(計測の 2 回の平均、mov_lin、掃流砂の向きの補正 mov_lin_sec、浮遊砂の
                        二次流の輸送 mov_lin_ssec、それに飽和の補正を足した mov_lin_ssec_sat。破線の枠は港の中ほどの
                        集計の 12 点)
+  bedchange_beta.webp  沈降の底面濃度係数を濃度の鉛直分布から求めた計算の地形変化(計測の 2 回の平均、mov_ik、mov_ik_beta、
+                       巻き上げを van Rijn の巻き上げ関数にした mov_vr_beta)
   bedchange_wide.webp  移動床の外(沖の棚)も含む地形変化(mov_ik・mov_lin。± 3 mm で色を飽和)
   concentration.webp 浮遊砂の体積濃度の分布(40・50・60 秒。mov_ik と mov_lin)
   volumes.svg        区域ごとの侵食量・堆積量(計測点で集計)と、mov_lin の係数と侵食量の関係(校正)
@@ -84,7 +86,8 @@ C_MEAS, C_MEAS2 = "#191919", "#8c8c8c"
 C_CASE = {"fix": "#257de0", "fix_raw": "#f47230", "fix_dx5": "#0e3d7e",
           "mov_ik": "#257de0", "mov_lin": "#f47230", "mov_bl": "#00b894", "mov_ik_nobl": "#6a4ce2",
           "mov_lin_half": "#f2a600", "mov_lin_dbl": "#c2185b", "mov_lin_b2": "#8d6e63", "mov_lin_dx5": "#0e3d7e",
-          "mov_lin_sec": "#2e7d32", "mov_lin_ssec": "#00acc1", "mov_lin_ssec_sat": "#9e9d24"}
+          "mov_ik_beta": "#00838f", "mov_vr_beta": "#ad1457", "mov_lin_sec": "#2e7d32", "mov_lin_ssec": "#00acc1",
+          "mov_lin_ssec_sat": "#9e9d24"}
 NAME = {"fix": L("固定床(10 cm)", "fixed bed (10 cm)"),
         "fix_raw": L("平滑化なし", "unsmoothed"),
         "fix_dx5": L("格子 5 cm", "5 cm grid"),
@@ -92,6 +95,8 @@ NAME = {"fix": L("固定床(10 cm)", "fixed bed (10 cm)"),
         "mov_lin": L("線形(校正)", "linear (calibrated)"),
         "mov_bl": L("掃流砂だけ", "bedload only"),
         "mov_ik_nobl": L("浮遊砂だけ(板倉・岸)", "suspended only (Itakura-Kishi)"),
+        "mov_ik_beta": L("板倉・岸・沈降の係数を濃度分布から", "Itakura-Kishi, settling coefficient from the profile"),
+        "mov_vr_beta": L("van Rijn・沈降の係数を濃度分布から", "van Rijn, settling coefficient from the profile"),
         "mov_lin_half": L("線形・係数 1/2", "linear, coefficient x1/2"),
         "mov_lin_dbl": L("線形・係数 2 倍", "linear, coefficient x2"),
         "mov_lin_b2": L("線形・底面濃度係数 2", "linear, bottom concentration factor 2"),
@@ -510,7 +515,8 @@ def fig_bedchange(cases, name):
     X, Y, d1, d2, mean = bed_points()
     xs = np.unique(X)
     ys = np.unique(Y)
-    sec = name == "bedchange_sec.webp"             # 二次流の項の感度: 計測の平均と比べ、港の中ほどの枠を描く
+    # 二次流の項と、沈降の係数の感度: 計測の平均と比べ、港の中ほどの枠を描く
+    sec = name in ("bedchange_sec.webp", "bedchange_beta.webp")
     if name == "bedchange.webp":
         panels = [(xs, ys, d1.reshape(len(xs), len(ys)).T, L("計測 1 回目", "measured, run 1")),
                   (xs, ys, d2.reshape(len(xs), len(ys)).T, L("計測 2 回目", "measured, run 2"))]
@@ -704,8 +710,8 @@ def main():
                    f"{np.nanmin(mean) * 100:.2f} | {np.nanmax(mean) * 100:.2f} | {np.nanmean(mean[hc]) * 100:.2f} | — | — |")
     target, target_dep = vol[3]                    # 計測(2 回の平均)の侵食量・堆積量
     calib = []
-    for c in ("mov_ik", "mov_lin", "mov_bl", "mov_ik_nobl", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2", "mov_lin_sec",
-              "mov_lin_ssec", "mov_lin_ssec_sat", "mov_lin_dx5"):
+    for c in ("mov_ik", "mov_lin", "mov_bl", "mov_ik_nobl", "mov_ik_beta", "mov_vr_beta", "mov_lin_half", "mov_lin_dbl",
+              "mov_lin_b2", "mov_lin_sec", "mov_lin_ssec", "mov_lin_ssec_sat", "mov_lin_dx5"):
         if not finished(c):
             continue
         dz, susp = model_bed(c)
@@ -755,6 +761,7 @@ def main():
     fig_bedchange(["mov_ik", "mov_lin"], "bedchange.webp")
     fig_bedchange(["mov_bl", "mov_ik_nobl", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2", "mov_lin_dx5"],
                   "bedchange_sens.webp")
+    fig_bedchange(["mov_ik", "mov_ik_beta", "mov_vr_beta"], "bedchange_beta.webp")
     fig_bedchange(["mov_lin", "mov_lin_sec", "mov_lin_ssec", "mov_lin_ssec_sat"], "bedchange_sec.webp")
     fig_bedwide()
     fig_concentration()
