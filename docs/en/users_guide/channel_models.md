@@ -604,6 +604,10 @@ with measurements.
   the floor to go down to the base after the opening has widened. Lower the crest fraction over time.
 - **In runs that look at the highest level of a low, enclosed landside, compare with a resolved levee as well** (the last row of
   the table above).
+- **With the advection term of the channel dropped (`f_channel_advection = 0`), the discharge of a breach comes out too large.** The
+  advection term is dropped at the edges of the breach as well, and the head needed to accelerate the flow is no longer counted. In
+  trial runs of a breach along a river, the volume of water that left for the land was 1.1–1.2 times that of the run with the resolved
+  levee with a fixed bed, and 1.4 times with a moving bed. The default of 1 is recommended for runs with a breach.
 - Edges that are not fully breached (a fraction above 0, or a crest above the ground of one side) keep the weir formula and pass no
   sediment.
 - The sill of a salt wedge ([salt explained](salt_models.md)) and the [non-hydrostatic correction](nonhydrostatic.md) use the

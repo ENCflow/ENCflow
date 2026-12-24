@@ -203,8 +203,8 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "2020ce46a113c5725cf757b8a32ab68353d9e22aa47d1b88454947c55a50c855",
-      "target_sha256": "072539d225ca8fc596da00bdc6666b9ca49e1467f8dbaf1088d2eb5b008b9989",
+      "source_sha256": "097ec87059841f962c33a264dde86c03210d11e0bed675b883471f2ffdcf5f1b",
+      "target_sha256": "41127fd82feff21e3f1d2ef8b05720376f7f6deb965f450eaf3e8f62a0480430",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -212,8 +212,8 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "9146de6b84c3571206e0e12ff568a92f93a818538bb4483507ca0ce6925229ae",
-      "target_sha256": "c292fcf37e3d60cdabc365bc53eeea69b16f31b1cd0400ea96feb3e2ee945760",
+      "source_sha256": "bac78ced788bfa69e0dcd45aefcb444ad93773f55755b0a51e7d0622d61143ab",
+      "target_sha256": "d2c69761e6041fa4dcfe223105884685d47b0a7791d787f98d1487d2ce1873f5",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -7088,9 +7088,9 @@
     {
       "source": "test/breachflow/README.md",
       "target": "test/breachflow/en/README.md",
-      "source_sha256": "89b36d40024707a50c6895069699d124b43077c412ec5090486fe4b7dc0dc7a8",
-      "target_sha256": "fd32124e8d0cb28a118b51454b7ea787fb396f993022efee1b722bc0e9e14be9",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English texts section by section, including the numbers)",
+      "source_sha256": "2ea09bd7a99a2bccc5149e5ffe7f9a1c0656968626fb349f09933553e29b599c",
+      "target_sha256": "7e88a7d25468f77ff87b9153a80557d227145cefaa98d0424f2a6619a6ed8435",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

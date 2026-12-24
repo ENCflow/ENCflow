@@ -406,7 +406,7 @@ inside channel cells (mean of oblique rivers; section 7 of coarse_channel).
   runs that give a bank crest (fn_bank), f_channel_advection = 0 reduces it (to 0.1–0.35 m at 200 m³/s in the same
   trial; [Test 7](../../../examples/ea_2d_benchmark/test7/en/README.md#advection-term-in-the-river) of the example
   ea_2d_benchmark). It also removes the slope of the water surface across a bend and the losses at confluences and
-  sudden expansions.
+  sudden expansions, and makes the discharge of a breach too large ([explanation](channel_models.md) §4).
 - **Averaging the bed of a river over coarse cells raises the stage at low discharges**: the deep part becomes shallower
   and the conveyance falls. For the cross-sections of the same river, averaging the bed over every 20 m raised the stage of
   the one-dimensional backwater computation (conveyance as a sum over the depths) as well, by 0.2 m at 200 m³/s and 0.1 m
