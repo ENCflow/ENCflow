@@ -18,9 +18,9 @@
 #     (7) 粗度(rough: c_n = 2): 出水時(1800 s)の定着砂州上の流速が on の
 #         RATIO_V 倍未満、断面流量 Σ V h dy は両構成とも Q_in に ±TOL_QSEC(セル中心の
 #         V・h による近似。既定の壁際の行の通水能補正 f_opening_dynamic = 3 で on +3.4 %)
-#     (8) 浮遊砂(susp_off / susp_on / susp_on2: 出水時に濃度 0.002 で給砂):
+#     (8) 浮遊砂(susp_off / susp_on / susp_on2 / susp_on3: 出水時に濃度 0.002 で給砂):
 #         定着ありの砂州は出水で全セル正味堆積(Δz > 0)、平均 Δz が定着なしより
-#         DZ_SUSP 以上大きい(f_esform = 1 と 2 の両方)
+#         DZ_SUSP 以上大きい(f_esform = 1・2・3 のどれも)
 #     (9) 冠水減衰(decay: on + T_dec = 0.1 h = 360 s。§84.13): 出水で水没した砂州の
 #         a(1800) = a_on·exp(−(1800 − t_w)/T_dec)。a_on は on の保存値(水没時刻 t_w で
 #         凍結した値)で t_w = −T_fix ln(1 − a_on)。保存値どうしで相対 1e-3(乾湿の
@@ -169,7 +169,7 @@ ok = ok and g7
 # (8) 浮遊砂: 定着した砂州は出水で正味堆積
 z1_so, z3_so = load_txt("susp_off", "Z", 1), load_txt("susp_off", "Z", 3)
 dz_off = [at(z3_so, ij) - at(z1_so, ij) for ij in bar]
-for tag in ("susp_on", "susp_on2"):
+for tag in ("susp_on", "susp_on2", "susp_on3"):
     z1s, z3s = load_txt(tag, "Z", 1), load_txt(tag, "Z", 3)
     dzs = [at(z3s, ij) - at(z1s, ij) for ij in bar]
     g8 = min(dzs) > 0.0 and sum(dzs) / len(dzs) > sum(dz_off) / len(dz_off) + DZ_SUSP

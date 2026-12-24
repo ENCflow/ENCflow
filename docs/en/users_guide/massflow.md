@@ -469,6 +469,9 @@ composition).
   baseline resistance of Rickenmann & Recking; "stress partition for steep gravel beds" in §3 of the
   [explanation of sediment transport](sediment.md)), which gives about 0.6 for grain sizes of 3–7 cm and
   n = 0.04. The total then becomes 1.4 to 1.5 times at slopes of 0.12–0.25 and 2 to 4 times at 0.02.
+  In a run whose roughness varies in space, give the grain roughness with [`sed_rn`](sediment.md#grain-roughness-sed_rn)
+  instead (the ratio of the shear stresses at the same velocity and depth, which is the ratio of the roughnesses
+  raised to the power 2 and smaller than with 1.5).
 - Set the bed-load grain size `fluv_d50` equal to `db_d50`.
 
 The transport capacity of gentle reaches changes several-fold depending on which formula is used down to

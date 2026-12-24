@@ -1,0 +1,57 @@
+!======================================================================
+! vegloss 構成 moment0: 木に働くモーメントと倒伏の判定(developer.md §208)
+!   南へ流れる幅 1 セルの水路 5 本。流量を等流の 0.9 倍から 20 分かけて増やし、等流(水深 1 m)にする。
+!     A: 幹が水面から出ている木。根の強さは等流のモーメントの 1.02 倍(倒れない)
+!     B: A と同じ木で、根の強さは 0.98 倍(倒れる。抵抗は 0.2 倍になる)
+!     C: 2 つの層(幹と樹冠)で、水面は樹冠の中。根の強さは 2 倍
+!     D: 高さ 0.5 m の木が水没する(f_vegsub = 0。水深平均の流速)。根の強さは 2 倍
+!     E: 本数密度 0(木を管理しない。抵抗だけが働く)
+!   モーメントの比の最大値・倒れた場所・倒れた後の等流を、式の値と比べる(Check_vegloss.py)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0
+  dt = 5.0
+  t0 = 0
+  tt = 28800
+  dt_disp = 28800
+  dt_file = 14400
+  dt_recrd = 600
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = 'bound_moment0.txt'  ! make_init.py が書く(流入と南端の水位)
+  fn_vegloss = '-'            ! 木の流出と倒伏(同じファイルの &list_vegloss)
+  dir_result = 'result_moment0'
+  dir_save = 'save_moment0'
+  f_state_save = 1            ! 検定は save_moment0/ の倍精度の値を読む
+  f_output_mode = 2           ! bil(float32)
+  f_check_cfl = 1
+  f_out_z = 0
+  f_out_vv = 1
+  f_out_vgs = 1               ! 立っている木の割合 Vs0001… とモーメントの比の期間最大 Vm9999
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'hinit.txt'
+/
+&list_geoinfo
+  lx = 550.0
+  ly = 5000.0
+  nx = 11
+  ny = 100
+  f_ztype = 1
+  fn_z = 'zinit.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  sd0 = 10.0
+  fn_vegdrag1 = 'vd1_moment0.txt'  ! 層 1 の C_D·a (1/m)
+  fn_vegtop1 = 'vt1_moment0.txt'  ! 層 1 の上端 (m)
+  fn_vegdrag2 = 'vd2_moment0.txt'  ! 層 2 の C_D·a (1/m)
+  fn_vegtop2 = 'vt2_moment0.txt'  ! 層 2 の上端 (m)
+  f_vegsub = 0
+/
+&list_vegloss
+  fn_vl_mcrit = 'mc_moment0.txt'  ! 木 1 本が倒れるモーメント (N m)
+  fn_vl_ntree = 'nt_moment0.txt'  ! 本数密度 (1/m2)
+  vl_resid = 0.2                   ! 失われた木がその場に残す抵抗の割合
+/

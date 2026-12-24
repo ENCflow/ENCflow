@@ -1,0 +1,44 @@
+!======================================================================
+! vegloss 構成 sub: 地盤の沈下は侵食に数えない(developer.md §208)
+!   水のない地盤が、規定底面運動(fn_bedmotion)で 1 分のうちに 1 m 沈下する。木は地盤と一緒に動くので、根の深さ
+!   0.3 m の木は 1 本も失われない(Check_vegloss.py)。止まるべき設定の確認(Run.sh)も、このファイルを元に作る
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0
+  dt = 5.0
+  t0 = 0
+  tt = 120
+  dt_disp = 120
+  dt_file = 60
+  dt_recrd = 60
+  fn_geoinfo = '-'
+  fn_bedmotion = '-'
+  fn_vegloss = '-'
+  dir_result = 'result_sub'
+  dir_save = 'save_sub'
+  f_state_save = 1
+  f_output_mode = 2
+  f_out_z = 1
+  f_out_vgs = 1
+/
+&list_geoinfo
+  lx = 550.0
+  ly = 5000.0
+  nx = 11
+  ny = 100
+  f_ztype = 1
+  fn_z = 'zinit.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  sd0 = 10.0
+  fn_vegdrag1 = 'vd1_scour.txt'
+/
+&list_vegloss
+  vl_droot = 0.3
+  vl_mcrit = 10000.0
+  vl_ntree = 0.1
+/
+&list_bedmotion
+  fn_bmlist = 'bm/bmlist.txt' ! 0 s で 0、60 s で −1 m(一様)
+/

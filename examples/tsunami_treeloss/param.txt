@@ -1,0 +1,87 @@
+!======================================================================
+! examples/tsunami_treeloss: 津波で海岸林の林床が掘れ、木が倒れて流される過程を、平面 2 次元の小さな区画で計算する — loss
+!   汀線から 150〜450 m の海岸林(幅 300 m × 300 m、直径 20 cm の木が 1 m² に 0.1 本)に、長い波を沖から 20 分間入れ続ける。
+!   幹の後流の乱れが林床の砂を掘り、根の支えが減った木から倒れ、倒れたセルでは抵抗が減って流れが集まる(README)。
+!   このファイルは loss(木が失われる)の注釈付きの雛形。ほかのケースの param_<ケース>.txt は make_init.py が行を
+!   差し替えて書く。入力は make(make_init.py)が input_dx5/ に作る
+!======================================================================
+&list_sysparam
+  dt = 0.15                 ! 時間刻み (s)。dt = 0.03 Δx(クーラン数の最大は 0.6 以下)
+  t0 = 0
+  tt = 1200                 ! 計算終了 (s)。波の先端は 80 秒ほどで林に届く
+  dt_disp = 60
+  dt_file = 15              ! 分布の出力は 15 秒おき
+  dt_recrd = 5              ! 失われた木の面積・流木の量の出力は 5 秒おき
+  fn_geoinfo = '-'          ! 格子・地盤高・粗度・砂の厚さ・海岸林の抵抗(下の &list_geoinfo)
+  fn_initial = '-'          ! 初期水位(下の &list_initial)
+  fn_boundary = '-'         ! 4 辺の境界(下の &list_bound_edge。津波は海側の辺から入れる)
+  fn_geomorph = '-'         ! 砂(下の &list_geomorph)
+  fn_vegloss = '-'          ! 木の流出と倒伏(下の &list_vegloss)
+  fn_driftwood = '-'        ! 流木(下の &list_driftwood)
+  dir_data = 'input_dx5'
+  dir_result = 'result_loss'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_u = 1               ! 流速 u(東 = 陸向きが正)
+  f_out_v = 1               ! 流速 v(北 = 海岸に沿う向き)
+  f_out_z = 1               ! 地盤高 Z(侵食・堆積 = Z − Z0000)
+  f_out_vgs = 1             ! 立っている木の割合 Vs と、モーメントの比の期間最大 Vm9999
+  f_out_hd = 1              ! 流動流木 Hd
+/
+
+&list_geoinfo
+  nx = 300                  ! x = −600〜900 m(x = 0 が汀線、陸向きが正)
+  ny = 60                   ! 海岸に沿って 300 m
+  dx = 5
+  dy = 5
+  f_ztype = 1               ! 地盤高は分布のファイル(静水面が標高 0)
+  fn_z = 'z.txt'
+  f_rntype = 1              ! Manning の粗度: 海 0.025、陸 0.030
+  fn_rn = 'rn.txt'
+  f_sdtype = 1              ! 削れる砂の厚さ: 海 5 m、海岸と林の床 3 m、x > 480 m の低地は 0
+  fn_sd = 'sd.txt'
+  fn_vegdrag1 = 'forest.txt'      ! 海岸林: 樹木の抵抗 C_D a = 0.025 1/m を x = 150〜450 m に与える(樹高は水深より高い)
+/
+
+&list_initial
+  f_htype = 2               ! 初期水位は一様
+  e0 = 0.0
+/
+
+&list_bound_edge
+  f_bc_w = 2                ! 海側の辺は長波の放射条件。岸や林で反射した波は外へ出る
+  bc_eta_w = 10.5           ! 放射条件の基準水位 (m)。水位がこれより低い間は、差に比例した流れが入り続ける
+  f_bc_e = 1                ! 陸の端は自由流出(林を抜けた水と流木は内陸へ出る)
+  f_bc_n = 0                ! 海岸に沿う両端は壁
+  f_bc_s = 0
+/
+
+&list_geomorph
+  f_fluvial = 1             ! 掃流砂
+  f_qbform = 1              ! 芦田・道上の式
+  fluv_d50 = 0.0002         ! 粒径 0.2 mm(細かい海浜砂)
+  fluv_tausc = 0.05         ! 限界無次元掃流力
+  fluv_sgrav = 1.65         ! 砂の水中比重(石英)
+  fluv_porosity = 0.4       ! 空隙率
+  fluv_slope = 1            ! 掃流砂の向きに河床勾配を入れる
+  fluv_stepcap = 1          ! 1 セルの段差を上る掃流力の頭打ち
+  f_suspend = 1             ! 浮遊砂
+  f_esform = 2              ! 平衡濃度(巻き上げ量)の式: 板倉・岸
+  susp_d50 = 0.0002         ! 浮遊砂の粒径(掃流砂と同じ砂)
+  susp_wf = 0               ! 沈降速度は粒径から Rubey の式で求める
+  sed_rn = 0.012            ! 砂に働くせん断は砂粒の粗度で求める(粗度 0.025〜0.030 は地表の凹凸・植生の抵抗を含む)
+  fn_vegturb = 'vegturb.txt'      ! 幹の後流の乱れが砂に足すせん断の係数 c_t = 0.0042(林の中)
+  f_repose = 1              ! 安息角より急な斜面を崩す
+  repose_phi = 34
+/
+
+&list_vegloss
+  vl_mcrit = 30560          ! 木 1 本が倒れるモーメント (N·m)。引き倒し試験の平均の式 76.4 d²(d = 20 cm)
+  vl_ntree = 0.1            ! 本数密度 (1/m²)。C_D a を作ったときと同じ値
+  fn_vl_droot = 'droot.txt' ! 根の深さ (m)。平均 1 m で、林床の低い所ほど浅い。根の強さは掘れた深さに比例して減り、ここまで掘れると 0 になる
+  vl_resid = 0.2            ! 失われた木がその場に残す抵抗の割合
+/
+
+&list_driftwood
+  fn_dwstock = 'wood.txt'   ! 立木の材積 0.019 m³/m²(0.1 本/m² × 直径 20 cm × 樹高 12 m、幹の形状係数 0.5)
+/

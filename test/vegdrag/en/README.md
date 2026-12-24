@@ -360,7 +360,7 @@ item 9.
   computation settles on is not checked (a property of the equations; the answer depends on the history of discharge
   and depth).
 - On the 5 m grid, item 10 does not separate the treatment of the margin edges (results above).
-- Toppling and breaking of trees are not represented. It cannot be used with STG (`f_gridsystem = 1`; the run stops at
+- Overturning and washout of trees (`fn_vegloss`) are not used here ([test/vegloss](../../vegloss/en/README.md)). The drag of trees cannot be used with STG (`f_gridsystem = 1`; the run stops at
   startup).
 
 ## How to run

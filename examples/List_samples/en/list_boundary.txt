@@ -50,6 +50,10 @@
 !      allowed. Use it for the left and right sides that cross a coast;
 !      the longshore current passes through the side
 !      (users_guide/wavefield.md, boundary.md).
+!      Do not use it for the sides of a one-dimensional channel or section;
+!      use walls (0) there. On a grid with only one cell in the direction
+!      normal to the side it cannot be combined with bed load
+!      (f_fluvial=1); the run stops.
 !
 !   Correspondence between directions and grid indices (raster row order
 !   = north to south):
@@ -214,7 +218,8 @@
 !                                  concentration is the equilibrium
 !                                  concentration of the inflow cells times
 !                                  inflow_cs_fac(n) (exclusive with cs/qs;
-!                                  requires f_suspend=1)
+!                                  requires f_suspend=1; follows sed_rn
+!                                  and f_suspbeta=1)
 !     inflow_cs_fac(n) = 1.0     : factor of the equilibrium concentration feed
 !       0: even apportionment. By opening-width apportionment the
 !          unit-width discharge (m2/s) is uniform over the section

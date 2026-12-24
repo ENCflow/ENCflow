@@ -493,5 +493,6 @@ The files in `data_tomiczek/` were made by processing the following data.
 - [Drag of trees and forests in the chapter on geographic information](../../../docs/en/users_guide/geoinfo.md#drag-of-trees-and-forests) (`fn_vegdrag1-3`, `fn_vegtop1-3`, `f_vegsub`)
 - [Chapter on boundary conditions](../../../docs/en/users_guide/boundary.md#prescribed-water-level-cells-list_bound_stage) (prescribed water level cells)
 - [Verification case test/vegdrag](../../../test/vegdrag/en/README.md) (checks of the uniform flow and the submergence formula of forest drag)
+- [Example tsunami_treeloss](../../tsunami_treeloss/en/README.md) (a tsunami overturns the trees of a coastal forest and washes them away)
 - [Example tsunami_harbor](../../tsunami_harbor/en/README.md) (flume experiment of a tsunami entering a harbor)
 - [List of examples](../../README.en.md)
