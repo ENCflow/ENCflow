@@ -43,8 +43,8 @@ submodule(m_geomorph) m_geomorph_bedmix
   use m_swflow_enc, only : m_swflow_enc_edge_flux            ! 辺の水の流量(fluv_route = 1。§152.3)
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
-  use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§225)
-  use m_swflow_enc, only : m_swflow_enc_edge_bedshare   ! 側方 Neumann の辺の面を横切る壁と破堤口(§220・§225)
+  use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§226)
+  use m_swflow_enc, only : m_swflow_enc_edge_bedshare   ! 側方 Neumann の辺の面を横切る壁と破堤口(§220・§226)
   use m_sedform, only : sed_ceq_itakura, sed_ceq_vanrijn, sed_beta_prof   ! 浮遊砂の平衡濃度(§84.9・§214)・沈降の係数(§212)
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
@@ -895,7 +895,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
   integer :: nclip, nfix
   logical :: okc, okbank, ssh
   logical :: pwon                    ! 水田の区画の畦畔がある(表現 B。掃流砂は畦畔を越えない。§127.11)
-  real :: wbr                        ! 堤防エッジのうち、全壊した破堤口として開いている割合(§225。堤防エッジでなければ 1)
+  real :: wbr                        ! 堤防エッジのうち、全壊した破堤口として開いている割合(§226。堤防エッジでなければ 1)
 
   nc = gm%bmx%nc
   nclip = 0
@@ -952,7 +952,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
             wbr = 1.0
             if (g%bank_active) then
               okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
-              ! 全壊した破堤口のエッジは、開いた割合だけ通す(calc_fluvial と同じ。§225)
+              ! 全壊した破堤口のエッジは、開いた割合だけ通す(calc_fluvial と同じ。§226)
               if (.not. okbank) then
                 wbr = breach_share(g, s, i, j, in, jn)
                 okbank = (wbr > 0.0)
@@ -1057,7 +1057,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                   if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
                   if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
                   if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)
-                  if (wbr < 1.0) gq = gq * wbr             ! 破堤口の端。Q_k は開いた分の流量を既に含む(§225)
+                  if (wbr < 1.0) gq = gq * wbr             ! 破堤口の端。Q_k は開いた分の流量を既に含む(§226)
                   gq = gq + qbs * gm%bmx%qc(kc) * cbw * qwk
                 else
                   gq = qbs * gm%bmx%qc(kc) * dirp * gm%flv%wl(k)
@@ -1094,7 +1094,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
                 if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
                 if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
                 if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)   ! 家屋の空隙率の辺の通過率 φ(§148.4)
-                if (wbr < 1.0) gq = gq * wbr                 ! 破堤口の端の半分だけ開いたエッジ(§225)
+                if (wbr < 1.0) gq = gq * wbr                 ! 破堤口の端の半分だけ開いたエッジ(§226)
                 end if
                 ! 可動層クランプ(calc_fluvial と同じ。粒径階版): 供給側の交換層にある粒径階 k の量
                 ! L_e F_k を超える流出をこのエッジ単独で起こさない(複数エッジの同時流出の超過は

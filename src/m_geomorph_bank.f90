@@ -31,7 +31,7 @@ submodule(m_geomorph) m_geomorph_bank
   use m_util, only : rtoa
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
-  use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§225)
+  use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§226)
   implicit none
 
 contains
@@ -113,7 +113,7 @@ module subroutine bank_edge_pass(gm, p, g, s, dts)
   real, intent(in) :: dts
   integer :: i, j, k, in, jn, jt, iw, jw, ib, jb, nbank, nbclip
   real :: sgn, hw, hhe, taus, tscb, eb, qs, dzb, vbank
-  real :: wbr                     ! 堤防エッジのうち、全壊した破堤口として開いている割合(§225。堤防エッジでなければ 1)
+  real :: wbr                     ! 堤防エッジのうち、全壊した破堤口として開いている割合(§226。堤防エッジでなければ 1)
   logical :: okc, okbank
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
 
@@ -138,7 +138,7 @@ module subroutine bank_edge_pass(gm, p, g, s, dts)
         if (g%x(in,jn) <= 0) cycle
         if (g%sw(in,jn) > 0) cycle
         ! 堤防(仮想壁面)エッジは河岸侵食も遮断(護岸・築堤の表現)。全壊した破堤口のエッジには、
-        ! 護岸も堤防もないので、開いた割合だけ通す(§225)
+        ! 護岸も堤防もないので、開いた割合だけ通す(§226)
         okbank = .true.
         wbr = 1.0
         if (g%bank_active) okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))

@@ -66,7 +66,7 @@ submodule(m_geomorph) m_geomorph_swash
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell
   use m_swflow_enc, only : chn
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
-  use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§225)
+  use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§226)
   use m_util, only : rtoa, itoa
   implicit none
   real, parameter :: deg = acos(-1.0) / 180.0
@@ -130,7 +130,7 @@ module subroutine calc_wfswash(gm, p, g, s, dts)
   real :: nx, ny, tx, ty, cosa, sina, us, vs, ws, aint, wb, ql
   real :: qe, gl, gc, gwd, sgn, etaw, zr, pr, qc, ls, dze, hr, winv
   real :: von, voff, vlong
-  real :: wbr                     ! 堤防エッジのうち、全壊した破堤口として開いている割合(§225。堤防エッジでなければ 1)
+  real :: wbr                     ! 堤防エッジのうち、全壊した破堤口として開いている割合(§226。堤防エッジでなければ 1)
   logical :: shore, reach, okc, okbank, okl, wetc, wetn
 
   hinc = s%wv_hinc
@@ -279,7 +279,7 @@ module subroutine calc_wfswash(gm, p, g, s, dts)
             okbank = .true.
             wbr = 1.0
             if (g%bank_active) okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
-            ! 全壊した破堤口のエッジは、開いた割合だけ通す(掃流砂と同じ。§225)
+            ! 全壊した破堤口のエッジは、開いた割合だけ通す(掃流砂と同じ。§226)
             if (.not. okbank) then
               wbr = breach_share(g, s, i, j, in, jn)
               okbank = (wbr > 0.0)
