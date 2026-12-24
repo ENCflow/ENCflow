@@ -354,6 +354,9 @@ module m_state
                                         !   xrow に渡す。台帳だけに使う。§122)
     real, allocatable :: fx(:,:)        ! 定着度 a ∈ [0,1](f_fixation。geomorph が確保・更新し
                                         !   出力 Fx。私有 save は geomorph_fixation.dat。§84.6)
+    real, allocatable :: fxz(:,:)       ! 定着面の基準高 (m。f_fixation。geomorph が確保・更新し、
+                                        !   規定底面運動の変位は m_bedmotion が一緒に加える。
+                                        !   geomorph_fixation.dat の 2 面目。§219)
     real, allocatable :: ht(:,:)        ! 崖錐の厚さ (m。f_rockfall。geomorph が確保・更新し
                                         !   出力 Ht。私有 save は geomorph_rockfall.dat。§48.7)
     real, allocatable :: ri(:,:)        ! 流水による岩盤の累積下刻 (m。剥離 + 研磨。f_rockinc。geomorph が
@@ -382,6 +385,9 @@ module m_state
                                         ! (f_out_wd 指定時のみ確保。save 対象外。§7)
     logical :: dw_active = .false.      ! 流木輸送の有効化(m_driftwood_init が設定。
                                         ! swflow_enc がステップ内で s%hd を移流する)
+    real, allocatable :: dwz(:,:)       ! 立木の侵食連行が侵食を測る基準の地盤高 (m。計算の始めの
+                                        ! s%z。確保・保存は m_driftwood。規定底面運動の変位は
+                                        ! m_bedmotion が一緒に加える。§219)
     real :: dw_sg = 0.0                 ! 流木の材比重(m_driftwood_init が設定。
                                         ! m_bldgdebris が荷重の付加質量に使う。§63.3)
     real, allocatable :: wj(:,:)        ! 集積流木 (m3/m2。柱状量。基底は hd・wd と同じ)。
@@ -1280,6 +1286,7 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%hb)) deallocate(s%hb)
   if (allocated(s%dbmr)) deallocate(s%dbmr)
   if (allocated(s%fx)) deallocate(s%fx)
+  if (allocated(s%fxz)) deallocate(s%fxz)
   if (allocated(s%ht)) deallocate(s%ht)
   if (allocated(s%ri)) deallocate(s%ri)
   if (allocated(s%sf)) deallocate(s%sf)
@@ -1299,6 +1306,7 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%wd)) deallocate(s%wd)
   if (allocated(s%wdmax)) deallocate(s%wdmax)
   if (allocated(s%wj)) deallocate(s%wj)
+  if (allocated(s%dwz)) deallocate(s%dwz)
   if (allocated(s%vgs)) deallocate(s%vgs)
   if (allocated(s%vgf)) deallocate(s%vgf)
   if (allocated(s%vgz)) deallocate(s%vgz)

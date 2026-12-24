@@ -9,6 +9,8 @@
 #              I_END 列から I_DOWN 列へ 0 に戻す(自由流出面の洗掘を止める)。
 #              検定は I_RAMP < i < I_END の区間だけを見る
 #   python3 make_init.py z > zinit.txt / h > hinit.txt / sd > sdinit.txt
+#   python3 make_init.py bm: 構成 sub の規定底面運動の入力 bm_list.txt・bm_d0.txt・bm_d1.txt を書く
+#              (全セルを同じだけ、T_SUB1 秒から T_SUB2 秒の間に D_SUB 動かす。出水で砂州が水没している間)
 import sys
 
 NX, NY, DX = 60, 20, 1.0
@@ -18,6 +20,7 @@ S, Z0, BANK, BAR = 0.002, 10.0, 2.0, 0.1
 H_LOW = 0.06                   # 低水の初期水深(砂州の高さ BAR より浅い)
 SD0, I_FIX, I_RAMP = 10.0, 5, 25   # 土層厚、非侵食の流入端の列数、ランプの終端列
 I_END, I_DOWN = 50, 55         # 下流端のランプ開始列と非侵食の開始列(自由流出面の洗掘を止める)
+D_SUB, T_SUB1, T_SUB2 = -0.2, 1200.0, 1260.0   # 構成 sub の変位 (m。沈下が負。dz_reset = 0.1 m の 2 倍)と時刻 (s)
 
 
 def in_channel(j):
@@ -45,8 +48,20 @@ def sd_of(i, j):
     return SD0 * min(1.0, (i - I_FIX) / float(I_RAMP - I_FIX), (I_DOWN - i) / float(I_DOWN - I_END))
 
 
+def write_bedmotion():
+    for name, d in (("bm_d0.txt", 0.0), ("bm_d1.txt", D_SUB)):
+        with open(name, "w") as f:
+            for _ in range(NY):
+                f.write(" ".join("%.2f" % d for _ in range(NX)) + "\n")
+    with open("bm_list.txt", "w") as f:
+        f.write("# time(s)  file\n0.0 bm_d0.txt\n%.1f bm_d0.txt\n%.1f bm_d1.txt\n" % (T_SUB1, T_SUB2))
+
+
 if __name__ == "__main__":
     kind = sys.argv[1] if len(sys.argv) > 1 else "z"
+    if kind == "bm":
+        write_bedmotion()
+        sys.exit(0)
     fn = {"z": z_of, "h": h_of, "sd": sd_of}[kind]
     for j in range(1, NY + 1):
         print(" ".join("%.6f" % fn(i, j) for i in range(1, NX + 1)))

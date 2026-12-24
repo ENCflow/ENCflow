@@ -44,6 +44,11 @@ z^{\,n+1} = z^{\,n} + \left[d(t_{n+1}) - d_{prev}\right],
 - Because the displacement is applied as an increment, it does not conflict
   with sediment/landform change, the moving bed layer or lava flow moving z
   in the same run (each module adds only its own increment).
+- The processes that measure the depth of erosion as "reference elevation −
+  current elevation" (erosion entrainment of driftwood, loss of trees by
+  uprooting, fixation of inner bars) have the same difference added to their
+  reference elevation, because the displacement moves the ground as a whole
+  and is neither erosion nor deposition.
 - Dry cells (h = 0) move by the same equation. The breach of a resolved
   levee (chapter §5) uses this: the dry crest cells are lowered to the
   floor and the river flows onto the floodplain. The displacement files are

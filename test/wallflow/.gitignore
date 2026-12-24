@@ -2,3 +2,7 @@ data_over/
 data_hold/
 data_drain/
 data_restart/
+data_edge_ns/
+data_edge_we/
+data_flow_ns/
+data_flow_we/

@@ -59,6 +59,7 @@ module m_swflow_enc
   public :: m_swflow_enc_plot_walls_on   ! 区画の畦畔があるか(m_geomorph の掃流砂の除外。§127.11)
   public :: m_swflow_enc_plot_wall       ! エッジが区画の畦畔・落水口か(同上)
   public :: swall_edge                   ! エッジが海岸堤防の仮想壁面か(m_geomorph の掃流砂の除外。§207)
+  public :: m_swflow_enc_edge_bedwall    ! 側方 Neumann の辺の面を、掃流砂を通さない壁が横切るか(m_geomorph の境界の面。§220)
   public :: m_swflow_enc_edge_flux             ! 測線計測のエッジ流量の観測口(opt%have_edge_flux と対)
   public :: m_swflow_enc_nest_export, m_swflow_enc_nest_import   ! ネスティングのエッジ量の窓・帯(nesting_plan §3.5)
   public :: e_bc_wall                          ! m_nest が子の外縁条件(壁)を検査するため
@@ -879,6 +880,13 @@ module m_swflow_enc
     end function
     pure module subroutine bc_neumann_cell(id, jd, ok, im, jm)
       integer, intent(in) :: id, jd
+      logical, intent(out) :: ok
+      integer, intent(out) :: im, jm
+    end subroutine
+    ! 側方 Neumann の辺の面が別のセルの鏡像へ向かうか(仮想壁面が辺を横切る所の判定。§220)
+    pure module subroutine bc_neumann_link(g, i, j, in, jn, ok, im, jm)
+      type(t_geoinfo), intent(in) :: g
+      integer, intent(in) :: i, j, in, jn
       logical, intent(out) :: ok
       integer, intent(out) :: im, jm
     end subroutine
@@ -5081,7 +5089,59 @@ subroutine build_fwd(p, g, s)
 
   ! 側方 Neumann の辺の境界面(枠外へ出る面)は上の走査が書かない(1.0 のまま)。辺の
   ! 法線方向に一つ内側の(平行移動した)内部の面の係数を写す(§90)
-  if (bcs%have_neumann) call bc_neumann_fwd(jlo, jhi)
+  if (bcs%have_neumann) then
+    call bc_neumann_fwd(jlo, jhi)
+    if (walls) call fwd_edge_walls(g, s, jlo, jhi)
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 側方 Neumann の辺の境界の面のうち、仮想壁面が絡む面の動的な振り替えの係数を 1 に戻す(bc_neumann_fwd が、1 つ内側の
+! 面の係数を写した後に呼ぶ。f_wall_length = 1 だけ。§220)
+!   - 壁が辺を横切る所の斜めの面(自セルと、壁の向こうのセルの鏡像の間。bc_neumann_link)で、流量が越流などの式だけで
+!     決まる面(fwd_wall の 1)。塞がりによる振り替えはしない。受け持つ壁の長さは重み wlw が決めていて、斜めの面では
+!     1 を超えないので、軸の辺のように係数に持たせる分もない
+!   - 写す元の辺が壁のときの、法線方向の面(fwd_wall の 1・3。堤防・海岸堤防のほか、外周のセルと 1 つ内側の水田の
+!     区画の間の畦畔)。元の係数は、辺に平行に走るその壁の、辺が受け持つ壁の長さで、この面の開口ではない
+!   逆止弁が開いている壁(fwd_wall の 0・2)では、内部の面と同じく、写した係数のままにする。
+!   jlo..jhi は build_fwd が作った行(スロットの行 0 は北の辺の境界の面)
+!----------------------------------------------------------------------
+subroutine fwd_edge_walls(g, s, jlo, jhi)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: jlo, jhi
+  integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
+  integer :: i, j, k, in, jn, im, jm, je, ist, mw
+  logical :: ok
+  do j = jlo, min(jhi + 1, g%ny)
+    ist = 1
+    if (j /= 1 .and. j /= g%ny) ist = max(g%nx - 1, 1)     ! 南北の辺の行のほかは、東西の端のセルだけ
+    do i = 1, g%nx, ist
+      if (.not. fwd_cell(g, i, j)) cycle
+      do k = 1, 8
+        in = i + din(k)
+        jn = j + djn(k)
+        if (in >= 1 .and. in <= g%nx .and. jn >= 1 .and. jn <= g%ny) cycle
+        je = j + dje(k)
+        if (je > jhi .or. (je < jlo .and. je /= 0)) cycle
+        call bc_neumann_link(g, i, j, in, jn, ok, im, jm)
+        if (ok) then
+          mw = fwd_wall(g, s, i, j, k, im, jm)
+        else
+          if (din(k) /= 0 .and. djn(k) /= 0) cycle          ! 角の斜めの面
+          call bc_neumann_cell(in, jn, ok, im, jm)
+          if (.not. ok) cycle
+          im = i - din(k)                                   ! 写す元の辺の、もう一方のセル
+          jm = j - djn(k)
+          if (im < 1 .or. im > g%nx .or. jm < 1 .or. jm > g%ny) cycle
+          if (.not. fwd_cell(g, im, jm)) cycle
+          mw = fwd_wall(g, s, i, j, 9 - k, im, jm)
+        end if
+        if (mw == 1 .or. mw == 3) chn%fwd(ke(k), i+die(k), je) = 1.0
+      end do
+    end do
+  end do
 end subroutine
 
 
@@ -5445,6 +5505,20 @@ logical function m_swflow_enc_plot_wall(g, i, j, k, in, jn)
   m_swflow_enc_plot_wall = .false.
   if (.not. chn%have_pwall) return
   m_swflow_enc_plot_wall = pwall_kind(g, i, j, k, in, jn, zc) > 0
+end function
+
+
+!----------------------------------------------------------------------
+! 側方 Neumann の辺の境界の面(自セル (i,j)、鏡像のセル (im,jm))を、掃流砂を通さない仮想壁面が横切るか。内部の
+! エッジで掃流砂を止める壁(m_geomorph_fluvial・m_geomorph_bedmix の okbank)と同じ組: 河道の堤防(堤防のある計算の、
+! 河道と陸の間。§17)と海岸堤防(§207)。水田の畦畔は外周のセルに立たない。§220
+!----------------------------------------------------------------------
+logical function m_swflow_enc_edge_bedwall(g, i, j, im, jm)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: i, j, im, jm
+  m_swflow_enc_edge_bedwall = .false.
+  if (g%bank_active) m_swflow_enc_edge_bedwall = (g%rw(i,j) > 0) .neqv. (g%rw(im,jm) > 0)
+  if (g%swall_active .and. .not. m_swflow_enc_edge_bedwall) m_swflow_enc_edge_bedwall = swall_edge(g, i, j, im, jm)
 end function
 
 

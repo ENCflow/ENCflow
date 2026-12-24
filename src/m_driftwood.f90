@@ -15,9 +15,11 @@ module m_driftwood
   !   発生:   (a) 水理的流失 — wst>0 かつ h+hs>dw_hrec かつ vv>dw_vrec で
   !           wst→hd をレート dw_wrec(数値的閉包【独自】・閾値は
   !           校正パラメータ。§50.5)。(b) 侵食連行 — 累積侵食深 zref−z が根系深
-  !           dw_droot を超えたセルの wst 全量→hd(zref は init 時 z の
-  !           私有写し。z 低下の事実だけを見るため f_fluvial/f_debris/
-  !           f_slide/f_release のどの侵食・崩壊とも自動連動)
+  !           dw_droot を超えたセルの wst 全量→hd(zref = s%dwz は init 時 z の
+  !           写し。z 低下の事実だけを見るため f_fluvial/f_debris/
+  !           f_slide/f_release のどの侵食・崩壊とも自動連動。規定底面運動
+  !           (fn_bedmotion)の変位は木と地盤が一緒に動くので侵食に数えない:
+  !           m_bedmotion が s%dwz も動かす。§219)
   !   停止:   喫水 hf = 円柱の浮力平衡の厳密解(Braudrick & Grant 2000
   !           式(23)(6)。sg・D の線形近似でなく円形セグメント面積で解く)。
   !           h+hs < hf または vv < dw_vstop で hd→wd をレート dw_wstop
@@ -52,7 +54,7 @@ module m_driftwood
   !   ダム:   捕捉帯セルは毎ステップ全量吸収されるため、流動流木 hd も
   !           同伴してダム別台帳へ移す(m_wq と同じ契約。放流流木 0 =
   !           既知の妥協。堆積 wd は接地済みのため残す)
-  !   save:   s%hd, s%wd, wst, zref をモジュール私有ファイル driftwood.dat
+  !   save:   s%hd, s%wd, wst, s%dwz をモジュール私有ファイル driftwood.dat
   !           で保存(§7 の契約C。state.dat の形式は不変)。fn_dwtrap を与えた
   !           ときだけ、末尾に集積の印(整数 1)と s%wj を追記する
   !   診断:   result/driftwood.csv(発生・堆積・再流動・ダム捕捉の累積と
@@ -117,7 +119,6 @@ module m_driftwood
     real, allocatable :: wst(:,:)        ! 立木ストック (m3/m2。幾何面積基底 =
                                          !   セル内材積 wst×A。帯 jsh:jeh で確保
                                          !   するが更新・参照は js:je のみ)
-    real, allocatable :: zref(:,:)       ! 侵食連行の基準地形 (m。init 時 z の写し)
     logical :: have_jam = .false.        ! 集積流木 s%wj あり(fn_dwtrap の指定、または
                                          !   culv_jam = 1 のカルバート。台帳の列・保存の対象)
     logical :: have_trap = .false.       ! 捕捉セルあり(fn_dwtrap の指定)
@@ -314,9 +315,9 @@ subroutine m_driftwood_init(dw, p, g, b, s)
   end if
   ! 侵食連行の基準地形(init 時 z の写し。海セルの潮位追随 z は
   ! 対象外セルのため影響しない)
-  allocate(dw%zref(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  allocate(s%dwz(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   do j = dcp%jsh, dcp%jeh
-    dw%zref(:,j) = s%z(:,j)
+    s%dwz(:,j) = s%z(:,j)
   end do
 
   ! --- 構造物での捕捉と集積(fn_dwtrap の指定、または culv_jam = 1 のカルバートで有効。
@@ -695,7 +696,7 @@ subroutine m_driftwood_calc(dw, p, g, s, b, it)
       !     (どの侵食・崩壊プロセスの z 低下でも効く。発生後は wst=0 =
       !     再判定は自然に停止)
       if (dw%have_ero .and. dw%wst(i,j) > 0.0 .and. .not. byveg) then
-        if (dw%zref(i,j) - s%z(i,j) > dw%droot) then
+        if (s%dwz(i,j) - s%z(i,j) > dw%droot) then
           w = dw%wst(i,j)
           dw%wst(i,j) = 0.0
           s%hd(i,j) = s%hd(i,j) + w / colfac(s, i, j)
@@ -903,7 +904,7 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 内部状態の保存・復元(モジュール私有ファイル driftwood.dat。契約C。§7)
-!   保存対象: s%hd, s%wd, wst, zref(4成分固定)。wdmax は統計 = 対象外。
+!   保存対象: s%hd, s%wd, wst, s%dwz(4成分固定)。wdmax は統計 = 対象外。
 !   捕捉セルを与えたとき(fn_dwtrap)だけ、末尾に集積の印(整数 1)と s%wj を
 !   追記する(§50.7)。与えないときのファイルは従来とバイト同一で、save_version は
 !   変えない(印のないファイルは「集積なし」として読める)
@@ -925,7 +926,7 @@ subroutine save_state(dw, p, g, s)
   call restart_write_cell(un, s%hd)
   call restart_write_cell(un, s%wd)
   call restart_write_cell(un, dw%wst)
-  call restart_write_cell(un, dw%zref)
+  call restart_write_cell(un, s%dwz)
   if (dw%have_jam) then
     if (is_root) write(un) 1
     call restart_write_cell(un, s%wj)
@@ -958,7 +959,7 @@ subroutine restore_state(dw, p, g, s)
   call restart_read_cell(un, s%hd)
   call restart_read_cell(un, s%wd)
   call restart_read_cell(un, dw%wst)
-  call restart_read_cell(un, dw%zref)
+  call restart_read_cell(un, s%dwz)
   ! 集積流木(§50.7): 保存した側が捕捉セルを与えていれば、末尾に印 1 と表がある。
   ! 印は rank0 が読み、和で全ランクに共有する(rank0 以外は 0 を持ち寄る。
   ! swflow_enc の動的振り替えの表と同じ手順)。印のないファイルは読めずに 0 になる
@@ -996,7 +997,6 @@ subroutine m_driftwood_dispose(dw, p, g, s)
   if (is_root .and. dw%un /= 0) close(dw%un)
   dw%un = 0
   if (allocated(dw%wst)) deallocate(dw%wst)
-  if (allocated(dw%zref)) deallocate(dw%zref)
   if (allocated(dw%trap)) deallocate(dw%trap)
   if (allocated(dw%culv)) deallocate(dw%culv)
   if (allocated(dw%dam)) deallocate(dw%dam)

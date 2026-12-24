@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # fixation 検定(developer.md §84.6)
-#   off / on / weak の 3 構成(低水 0〜10 分で砂州が乾き、出水 11 分〜で水没)の
+#   off / on / weak ほかの構成(低水 0〜10 分で砂州が乾き、出水 11 分〜で水没)の
 #   result_*(Fx・Z・H のテキスト出力)と save_*(state.dat の z、
 #   geomorph_fixation.dat の a・zref。RLE 形式)を読む。検定区間は土層厚の
 #   ランプを除く I_RAMP < i < I_END。
@@ -26,11 +26,14 @@
 #         凍結した値)で t_w = −T_fix ln(1 − a_on)。保存値どうしで相対 1e-3(乾湿の
 #         切り替わりの数ステップ分を許す)。乾いたままの河岸の a は on と同一
 #         (減衰は湿潤セルだけ)、河道セルの a は厳密に 0
+#     (10) 沈下(sub: on + 20〜21 分に全セルを同じだけ D_SUB 動かす規定底面運動。§219): 変位は定着面からの
+#         侵食ではないので、終了時の a が on と TOL_A 以内、地盤高が on + D_SUB と TOL_A 以内(全セル)。
+#         定着面が一緒に動かないと、変位が dz_reset を超えた時に、水没した砂州の a が 0 に戻って削られる
 #   リスタート往復(rough と同じ設定の rt1 → rt2)と MPI の一致は Run.sh /
 #   Run_MPI.sh が cmp で見る
 import sys, struct, os, math, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make_init import NX, NY, J1, J2, JB1, JB2, I_RAMP, I_END
+from make_init import NX, NY, J1, J2, JB1, JB2, I_RAMP, I_END, D_SUB
 
 T1, TFIX = 600.0, 0.1 * 3600.0
 DZRESET_WEAK = 0.002
@@ -193,6 +196,17 @@ g9 = dev < 1.0e-3 and bank_d == 0.0 and chan_d == 0.0
 print("(9) decay under water: relative deviation of a(1800) on the bar from a_on·exp(−(1800 − t_w)/360) %.2e (< 1e-3), a of the banks differs from on by %.1e (= 0), channel %.1e (= 0) : %s"
       % (dev, bank_d, chan_d, "PASS" if g9 else "FAIL"))
 ok = ok and g9
+
+# (10) 沈下(sub): 規定底面運動の変位を、定着面からの侵食に数えない
+a_sb, _ = load_fix("sub")
+z_on, z_sb = load_state_z("on"), load_state_z("sub")
+cells = [(i, j) for j in range(1, NY + 1) for i in range(1, NX + 1)]
+da = max(abs(at(a_sb, ij) - at(a_on, ij)) for ij in cells)
+dz = max(abs(at(z_sb, ij) - (at(z_on, ij) + D_SUB)) for ij in cells)
+g10 = da < TOL_A and dz < TOL_A
+print("(10) uniform bed motion of %+.1f m: a(1800) differs from on by %.1e, z from on %+.1f m by %.1e m (tol %.0e); a on the bar mean %.4f : %s"
+      % (D_SUB, da, D_SUB, dz, TOL_A, sum(at(a_sb, ij) for ij in bar) / len(bar), "PASS" if g10 else "FAIL"))
+ok = ok and g10
 
 print("=== fixation checks %s ===" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

@@ -436,6 +436,15 @@ Copying the velocity and flux of a boundary face directly from the face one cell
 is not used, because it diverges through a positive feedback between the water level of
 the boundary row and the boundary flux.
 
+Where a levee or seawall (a virtual wall on cell boundaries) reaches a type 3 edge, the same wall also stands between the
+mirror cells, so the wall is taken to continue straight on outside, normal to the edge. The cells on the two sides of the
+wall are neighbours along the edge, so the diagonal boundary faces that connect one of them with the mirror of the other cross
+the wall. The discharge of these faces is set by the same overflow formula and the same counting of the length of the wall as on
+the edges inside ([channels explained](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges) §1), and they pass
+no water while the level is below the crest. They pass no bed load either. In a flow that is uniform along the wall, the
+boundary rows have the same solution as the interior rows ([test/wallflow](../../../test/wallflow/en/README.md); in a trial with
+an overflow 1 m above the crest for 40 s, the depths of the rows differed by 0.2 mm, which comes from the advection term).
+
 ![Projection of the critical velocity of free outflow onto the three open faces, radiation, and the mirror cells of the side Neumann condition](../../figs/hydraulics_edge_en.svg)
 
 **Figure 5:** The three types of edge boundary (schematic; square cells, regular octagon of the default diagonal
@@ -556,7 +565,8 @@ with `bank_cw` (§1); for seawalls they are fixed.
 With the same input, versions before the following dates give different results. As a guide when comparing with
 results run earlier, the main changes to structures and boundary conditions are listed (newest first). The change to
 the water-quality mass carried by structures and withdrawals is in the table of §11 of the
-[water-quality supplement](wq_models.md). The development record (developer.md) is in Japanese.
+[water-quality supplement](wq_models.md), and the change to levees that reach a lateral Neumann edge (type 3) is in the table of
+§7 of [channels explained](channel_models.md). The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|

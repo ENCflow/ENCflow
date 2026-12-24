@@ -3,7 +3,7 @@
 #   ./Run.sh
 # 合否は Check_driftwood.py(材積保存・流木化/堆積の活性・遷緩点を越えた正味の運搬。運搬は構成 2・4)と、
 # 集積流木の構成 5・6 の Check_woodjam.py(材積保存・堰上げの解析解・捕捉率・カルバートの流量則・
-# カルバートが引いた水の割合の捕捉)。
+# カルバートが引いた水の割合の捕捉)、規定底面運動と併せる構成 7 の Check_bedmotion.py(変位を侵食に数えない)。
 # 実行後の save 系は save*_serial/ にも複製する(Run_MPI.sh のバイト比較用)
 
 sdir=$(dirname "$(readlink -f "$0")")
@@ -166,6 +166,28 @@ else
     echo "FAIL: param_jamculvbad.txt stopped for another reason" >&2
     rc=1
 fi
+
+# 構成7・7′: 構成 1 の地盤を一様に 1 m 沈める・持ち上げる(fn_bedmotion。入力 bm_*.txt は make_bed.py が作る)。
+#   変位は侵食ではないので、台帳は構成 1 と同じ。7a → 7b = 沈下の途中で保存して継続(developer.md §219)
+python3 "$sdir/make_bed.py"
+rm -rf save_subrt
+set -o pipefail
+for c in sub up subrt1 subrt2; do
+    ./encflow param_$c.txt | tee -a Screen.log || exit 1
+done
+set +o pipefail
+echo ""
+python3 "$sdir/Check_bedmotion.py" result_sub save_sub -1 || rc=1
+rm -rf save_sub_serial && cp -r save_sub save_sub_serial
+python3 "$sdir/Check_bedmotion.py" result_up save_up 1 || rc=1
+for f in driftwood.dat state.dat; do
+    if cmp -s save_subrt/$f save_sub/$f; then
+        echo "=== restart during the bed motion: $f is bit-identical to the straight run ==="
+    else
+        echo "FAIL: restart during the bed motion differs from the straight run: $f" >&2
+        rc=1
+    fi
+done
 
 if [ $rc -eq 0 ]; then
     echo "=== driftwood verification PASS ==="

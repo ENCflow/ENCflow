@@ -11,7 +11,8 @@ sdir=$(dirname "$(readlink -f "$0")")
 python3 "$sdir/make_wallflow.py" || exit 1
 
 configs="over_wl1 over_wl0 over_r0 over_rect over_flap hold_wl1 hold_wl0
-         drain_flap_wl1 drain_flap_wl0 drain_pump_wl1 restart_breach restart_sect"
+         drain_flap_wl1 drain_flap_wl0 drain_pump_wl1 edge_ns edge_we edge_wl0 flow_ns flow_we
+         restart_breach restart_sect"
 export ENCFLOW_EXPECT_NP="$NP"
 set -o pipefail
 : > Screen.log

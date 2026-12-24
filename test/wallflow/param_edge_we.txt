@@ -1,0 +1,69 @@
+!======================================================================
+! test/wallflow: 側方 Neumann の辺(型 3)を横切る堤防・海岸堤防(f_wall_length = 1。既定)
+!   edge_ns の行と列を入れ替えた格子で、壁が東西の辺を横切る。水位が天端の 0.5 m 上の区画では、辺に接する列の
+!   越流量が内側の列と同じになるはず。
+!   0.5 m 下の区画では、壁の向こうへ水が出ないはず。
+!   入力(data_edge_we/)は make_wallflow.py が作る。判定は Check_wallflow.py
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 0.002
+  t0 = 0
+  tt = 0.02
+  dt_disp = 0.02
+  dt_file = 0.02
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_channel = '-'
+  dir_data = 'data_edge_we'
+  dir_result = 'result_edge_we'
+  dir_save = 'save_edge_we'
+  f_state_save = 1          ! 逐次と MPI の結果のバイト比較(Run_MPI.sh)に使う
+  f_output_mode = 2         ! bil(float32)。Check_wallflow.py が読む
+  f_out_h = 1
+  f_out_u = 1               ! 流速・単位幅流量も、行の間で比べる
+  f_out_v = 1
+  f_out_m = 1
+  f_out_n = 1
+  f_check_cfl = 0
+/
+
+&list_enc
+  f_wall_length = 1
+/
+
+&list_initial
+  f_htype = 3
+  fn_hinit = 'eta.txt'      ! 初期の水位(床より低いセルは乾く)
+/
+
+&list_bound_edge
+  f_bc_w = 3
+  f_bc_e = 3
+  f_bc_s = 0
+  f_bc_n = 0
+/
+
+&list_channel
+  bank0 = 2.0               ! 堤防の天端の標高 (m)
+  f_bank_datum = 2
+/
+
+&list_geoinfo
+  nx = 12
+  ny = 196
+  dx = 10
+  dy = 10
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  rn0_rw = 0.03
+  fn_rw = 'rw.txt'
+  fn_seaside = 'ssw.txt'
+  seawall0 = 2.0            ! 海岸堤防の天端の標高 (m)
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 区画の間の行は領域外
+/
