@@ -71,7 +71,7 @@ An overview of what has been compared.
 | Field | Analytical solutions and theory | Experiments and field observations |
 |---|---|---|
 | [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city, breaches of levees, a forest on a floodplain |
-| [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments |
+| [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, tidal response, freshwater lenses, exchange of salt water | Tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | None yet |
 | [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour and through a forest, a dune eroded by a tsunami in a large flume |
@@ -83,16 +83,17 @@ An overview of what has been compared.
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
 
-Most of the experiments and observations are laboratory experiments and scale models. Only three examples compare directly with field
+Most of the experiments and observations are laboratory experiments and scale models. Only four examples compare directly with field
 observations.
 
 - Tracer released in a canal ([canal_tracer](../../examples/canal_tracer/en/README.md))
 - Freshwater lens of an island ([freshlens_island](../../examples/freshlens_island/en/README.md))
 - Infiltration and runoff of forested slopes and small catchments ([vz_tani2023](../../examples/vz_tani2023/en/README.md))
+- Snow in the mountains of the western US ([snowpack_snotel](../../examples/snowpack_snotel/en/README.md))
 
-Floods of catchments, flooding of cities, tsunami inundation, debris flows, volcanoes, glaciers and snow have not yet been compared with
-field records. Many of these examples simplify the terrain and the forcing to show how things work, and how well they would reproduce a real
-disaster is not known. For practical use, compare the results with records of the place in question.
+Floods of catchments, snowmelt floods, flooding of cities, tsunami inundation, debris flows, volcanoes and glaciers have not yet been compared
+with field records. Many of these examples simplify the terrain and the forcing to show how things work, and how well they would reproduce a
+real disaster is not known. For practical use, compare the results with records of the place in question.
 
 ## 1. Shallow water, channels and inundation
 
@@ -123,7 +124,7 @@ at which the flood of a levee breach spreads, and the discharge just after a bre
 | Cross-channel profile and discharge of flow down a V-shaped valley | Exact solution in which the velocity of each line of cells depends only on its flow depth | Discharge within 1 % with 4 neighbours, 0.84–0.97 times with the default 8 neighbours | [test/vchannel](../../test/vchannel/en/README.md) |
 | Thin flow on a steep slope, and onset of bed-load erosion | Analytical solutions of the along-slope and horizontally projected formulas | Depth 1.002–1.004 times. Position where erosion starts +0.5 to +5 % | [test/slopefric](../../test/slopefric/en/README.md) |
 | Long wave crossing a steep lake bed, and waves on a thin layer down a slope | Linear long-wave travel time, wave speed of the thin-layer equations | With `f_gravity_correction = 3`, travel time within 0.2–1.0 % and wave speed 1.007 times. With the default 2, travel time up to 1.10 times and wave speed +16 % | [test/steepwave](../../test/steepwave/en/README.md) |
-| Spreading of a jet by eddy viscosity | Analytical solution of the diffusion equation | Largest difference 0.14 % of the initial velocity (0.05 % with half the cell width) | [test/diffusion](../../test/diffusion/en/README.md) |
+| Spreading of a jet by eddy viscosity, and its reflection at a wall | Analytical solution of the diffusion equation | Largest difference 0.14 % of the initial velocity (0.05 % with half the cell width), 0.43 % beside the wall | [test/diffusion](../../test/diffusion/en/README.md) |
 | Levels of the depression filling in the pre-processing | Independent computation (the same levels by another method) | Difference 0 | [test/filldep](../../test/filldep/en/README.md) |
 | Uniform flow with the drag of vegetation or buildings, and backwater of a forest belt | Balance of forces with the drag, 1-D gradually varied flow equation | Depth and velocity of uniform flow within 1e-4. Height of the backwater within 0.4 % | [test/vegdrag](../../test/vegdrag/en/README.md)<br>[test/bldgdrag](../../test/bldgdrag/en/README.md) |
 | Conveyance of channels made from occupancy fractions on a coarse grid | Manning's uniform flow, independent computation (fine grid) | Discharge 0.90–1.03 times for rivers oblique to the grid (1.6–3 cells wide). 0.40–1.03 times when the channel is chosen by 50 % occupancy | [coarse_channel](../../examples/coarse_channel/en/README.md) |
@@ -173,8 +174,9 @@ Examples that have nothing to compare with yet.
 
 Runoff from slopes and channels agrees with kinematic-wave theory, and vertical unsaturated infiltration agrees with another program.
 Compared with observations on forested slopes, the time at which water reaches shallow depths agrees, while deeper soil gets wet earlier
-than computed at some points. Evapotranspiration and snowmelt are only checked to follow their formulas, and floods of real catchments have
-not been checked against observations.
+than computed at some points. Snow in mountains comes out too small with the default coefficients, which melt too much in winter. A higher
+melt threshold agrees at many stations, but no single set of coefficients fits all of them. Evapotranspiration is only checked to follow its
+formulas, and floods of real catchments have not been checked against observations.
 
 ### Compared with analytical solutions and theory
 
@@ -188,7 +190,7 @@ not been checked against observations.
 | Outflow from the outlet of a paddy field | Exact solutions of the outlet laws, independent computation | Within 1.3e-4. 8.7e-4 when the plots are resolved on the grid | [test/paddy](../../test/paddy/en/README.md) |
 | Soil Water Index | Independent computation (the same tanks with a fine time step) | Final value −0.33 %, maximum −0.28 %, time of the maximum 0.8 min off | [test/swi](../../test/swi/en/README.md) |
 | Suppression of evapotranspiration by dry soil | Analytical solution | Relative difference 2.6e-13 | [test/evapdry](../../test/evapdry/en/README.md) |
-| Formulas of potential evapotranspiration, rain–snow partition and snowmelt | Independent computation (the same formulas in Python) | Agree to the printed digits. Whether the formulas fit observations is not checked | [test/meteo](../../test/meteo/en/README.md)<br>[test/petmelt](../../test/petmelt/en/README.md) |
+| Formulas of potential evapotranspiration, rain–snow partition and snowmelt | Independent computation (the same formulas in Python) | Agree to the printed digits. Whether the formulas of potential evapotranspiration fit observations is not checked | [test/meteo](../../test/meteo/en/README.md)<br>[test/petmelt](../../test/petmelt/en/README.md) |
 | Rainfall maps, interception and constant evapotranspiration | Accumulated rain, formula of effective rainfall | Mean depth within 4.0e-10. Storage agrees to the 14 printed digits | [test/prmap](../../test/prmap/en/README.md)<br>[test/icevap](../../test/icevap/en/README.md) |
 
 ### Compared with experiments and field observations
@@ -196,6 +198,7 @@ not been checked against observations.
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Infiltration and runoff of forested slopes and small catchments | Artificial rainfall experiments and observations under natural rain (Kiryu, Mettman Ridge, Tatsunokuchiyama) | Without fitting, the rise of the hydraulic head at Mettman Ridge is within ±4 h. At Tatsunokuchiyama water reaches 10 cm depth at 8.1 h (observed 6.9–9.3 h) | At 30–50 cm depth at Tatsunokuchiyama the observed arrival is 12–58 h earlier than computed at 3 points and later at one. Runoff intensities are only plotted side by side | [vz_tani2023](../../examples/vz_tani2023/en/README.md) |
+| Snow water equivalent in mountains | Daily values of 33 stations of the US network SNOTEL (10 years) | Differences between years (correlation 0.92). With a melt threshold of 2 °C the annual maximum is 0.87 times the observed one and the day the snow is gone differs by 1 day (all medians) | The defaults melt too much in winter: annual maximum 0.69 times the observed one, snow gone 16 days early. With 2 °C, 7 stations are worse than with the defaults, and at 2 stations west of the Cascade crest the annual maximum is 1.6 and 2.4 times the observed one | [snowpack_snotel](../../examples/snowpack_snotel/en/README.md) |
 
 ### Compared with neither
 

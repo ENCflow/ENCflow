@@ -1052,7 +1052,7 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Snowmelt floods, snowmelt with rain](#uc-snowmelt) | [Rainfall and weather](forcing.md) | [snowmelt_frost](../../../examples/snowmelt_frost/en/README.md)<br>[test/meteo](../../../test/meteo/en/README.md)<br>[test/petmelt](../../../test/petmelt/en/README.md) |
+| [Snowmelt floods, snowmelt with rain](#uc-snowmelt) | [Rainfall and weather](forcing.md) | [snowmelt_frost](../../../examples/snowmelt_frost/en/README.md)<br>[snowpack_snotel](../../../examples/snowpack_snotel/en/README.md)<br>[test/meteo](../../../test/meteo/en/README.md)<br>[test/petmelt](../../../test/petmelt/en/README.md) |
 | [Infiltration suppressed by frozen soil](#uc-frozen-soil) | [Groundwater](gwflow.md) + [Rainfall and weather](forcing.md) | [snowmelt_frost](../../../examples/snowmelt_frost/en/README.md)<br>[test/frost](../../../test/frost/en/README.md) |
 | [Glacial lake outburst floods (GLOF)](#uc-glof) | [Glaciers](glacier.md) + [Channels](channel.md) | — |
 | [Glacier advance and retreat, valley erosion](#uc-glacier) | [Glaciers](glacier.md) | [glacier_valley](../../../examples/glacier_valley/en/README.md)<br>[test/glacier](../../../test/glacier/en/README.md) |
@@ -1068,6 +1068,9 @@ in Part I of the user's guide.
 - Meltwater is added to the surface water and, through infiltration and frozen ground ([Groundwater](gwflow.md)), splits into a
   part that leaves at once and a part delayed through the soil. Retention and refreezing in the snowpack and melt by the heat of
   rain are not treated ([snowmelt_frost](../../../examples/snowmelt_frost/en/README.md)).
+- With the default coefficients too much snow can melt in winter, and the snowpack is then too small and gone too early. Check the
+  degree-day factor snow_ddf, the melt threshold snow_t_melt and the thresholds that separate rain from snow with snow
+  observations nearby ([snowpack_snotel](../../../examples/snowpack_snotel/en/README.md)).
 
 <a id="uc-frozen-soil"></a>**Infiltration suppressed by frozen soil (meltwater running over frozen ground)**
 - f_gwfrost = 1 (fro_fifull defaults to 20 °C·day; fro_swe0 for insulation by snow, fro_fi0 to start frozen) with air temperature

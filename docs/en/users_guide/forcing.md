@@ -71,8 +71,8 @@ short note on just the outputs that concern it.
 
 - Evapotranspiration (Penman–Monteith and the like) and snowmelt (energy balance) that use radiation, wind and
   humidity. The simple methods based on air temperature alone are used instead, calibrated against observations with
-  `evap_kc` and `snow_ddf`. The Hamon and Thornthwaite formulas are discontinuous at their switches (0 °C and
-  26.5 °C), and the monthly formula of Thornthwaite is fed the daily temperature.
+  `evap_kc`, `snow_ddf` and `snow_t_melt`. The Hamon and Thornthwaite formulas are discontinuous at their switches
+  (0 °C and 26.5 °C), and the monthly formula of Thornthwaite is fed the daily temperature.
 - Rain–snow partition by humidity; retention, refreezing and sublimation of water in the snowpack; redistribution of
   snow by wind (drifts); a seasonal change of the degree-day factor.
 - A separate treatment of evaporation from the wet canopy, and drip from the canopy. Snow is intercepted by the same
@@ -85,9 +85,11 @@ short note on just the outputs that concern it.
   precipitation from the terrain. The elevation correction is only a factor linear in elevation; distributions such as
   rain shadows are given with distribution files made in preprocessing. A series of distribution files is not
   interpolated between frames (constant over `dt_maplist`).
-- Verification against observations (evapotranspiration, snowpack, snowmelt runoff). The verification cases check
-  that the formulas are computed as written, and the examples that use snow and evapotranspiration are idealized
-  settings.
+- Verification of evapotranspiration and snowmelt runoff against observations. The snowpack has been compared only
+  with observations in the mountains of the western US, in the example
+  [snowpack_snotel](../../../examples/snowpack_snotel/en/README.md), and not with snow in Japan. The verification cases
+  check that the formulas are computed as written, and the examples that use evapotranspiration and the other examples
+  with snow are idealized settings.
 
 ## Just try it (minimal input)
 
@@ -540,6 +542,15 @@ a source; the factor is a calibration quantity.
 | Late melt season, open high elevation | 5-7 | Larger with dirty snow and stronger radiation (no seasonal variation is implemented, so give a period average) |
 | Snow on a glacier | 3-5 | The ice surface uses gl_ddfi ([Glaciers](glacier.md)) |
 
+**With the defaults, too much snow can melt in winter and the snowpack come out too small.** Compared with ten years at
+33 stations in the mountains of the western US, the annual maximum of the snow water equivalent is 0.69 times the
+observed one (median) and the snow is gone 16 days too early
+([snowpack_snotel](../../../examples/snowpack_snotel/en/README.md)). When you fit the snowpack to observations, set the
+degree-day factor by the speed of melting in spring, and reduce excess melt in winter by raising the melt threshold
+`snow_t_melt`. In the same comparison a threshold of 2 °C brought the annual maximum to 0.87 times the observed one and
+the difference in the day the snow is gone to 1 day, but 7 of the 33 stations became worse than with the defaults (for
+the reasons, see [the explanation](forcing_models.md#4-degree-day-snowpack-and-snowmelt) §4).
+
 ## Output and monitoring
 
 The three ways a field gets written (automatic / flag / riding on a flag) and the area basis of column quantities are explained in [Input and output formats](io.md#how-state-variables-are-written); a reverse lookup from the quantity you want to the output is at the end of that section.
@@ -676,6 +687,10 @@ interception ratio (meteorological forcing, evapotranspiration, snow, glaciers a
 - [examples/snowmelt_frost](../../../examples/snowmelt_frost/en/README.md): compares the snowmelt runoff (no rain) of the
   same 200 mm of snow, changing how the ground freezes and when the snow falls in winter (degree-day factor
   4 mm/°C/day).
+- [examples/snowpack_snotel](../../../examples/snowpack_snotel/en/README.md): computes ten years of the snow water
+  equivalent at 33 stations in the mountains of the western US from precipitation and temperature, and compares it with
+  the daily observations. It also shows the effect of the melt threshold, the degree-day factor and the thresholds that
+  separate rain from snow.
 - [examples/glacier_valley](../../../examples/glacier_valley/en/README.md): with a lapse rate of 0.65 °C/100 m and a
   precipitation elevation gradient, snow accumulates above the equilibrium line and a glacier grows. The climate is a
   constant value without seasons.

@@ -173,7 +173,7 @@ end subroutine
 ! §134.9)が立っているか。移流項が隣のセルの
 ! 状態を読む判定(流向面の風上の供給元・側方面の平行リンク・斜めエッジの開口率・屈曲の規則の供給元と「線が続く」
 ! 判定・スキーム 1 のセル中心の勾配)で、壁の向こうのセルを、濡れていても乾いたセルと同じに数えないために使う
-! (developer.md §134。ENCflow 独自)。水平の混合(advect_scalar の dcoef)も、壁のエッジを通さない判定に使う(§187)。
+! (developer.md §134。ENCflow 独自)。水平の混合も、壁のエッジを通さない判定に使う(mixing_wall。§187)。
 !   - 壁のエッジは bank_wall が流速・流量を上書きするエッジ(bank_edge。天端が両側の地盤より高い)。破堤サイトは
 !     実効天端(breach_crest)で判定し、天端が地盤まで下がって開いた破堤口は壁と数えない。海岸堤防は seawall_wall が
 !     上書きするエッジ(swall_edge。海側マスクのセルと、天端を持つ陸側セルの間)。壁のある川を角でまたぐ陸どうしの
@@ -215,6 +215,26 @@ pure module function vwall_between(g, s, ai, aj, bi, bj) result(res)
   else
     res = is_wall(breach_crest(bi, bj, ai, aj, g%zbank(bi,bj)), s%z(bi,bj), s%z(ai,aj))
   end if
+end function
+
+
+!----------------------------------------------------------------------
+! エッジ (i,j)-(in,jn)(k は中心から近傍への向き 1〜8)が、水平の混合を通さない仮想壁面か(§187・§224)
+!   河道の堤防・海岸堤防と、壁のある川を角でまたぐ陸どうしの閉じた斜めの辺(vwall_between)、水田の区画の畦畔と
+!   落水口(pwall_kind)。水位には依らないので、越流中も壁(壁を越える水が運ぶ分は、流量と移流が数える)。開いた破堤口は
+!   壁と数えない。スカラーの水平の混合(advect_scalar の dcoef)と運動量の拡散項(m_swflow_enc_diff)が使う。
+!   側方 Neumann の辺の外の近傍は、鏡像のセルにして渡す(向き k を使うのは畦畔の判定だけで、畦畔は外周のセルどうしの
+!   間に立たない)
+!----------------------------------------------------------------------
+module function mixing_wall(g, s, i, j, k, in, jn) result(res)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j, k, in, jn
+  logical :: res
+  real :: zc                                    ! 畦畔の天端(pwall_kind の出力。使わない)
+  res = .false.
+  if (chn%have_vwall) res = vwall_between(g, s, i, j, in, jn)
+  if (chn%have_pwall .and. .not. res) res = pwall_kind(g, i, j, k, in, jn, zc) > 0
 end function
 
 

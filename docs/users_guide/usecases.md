@@ -885,7 +885,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [融雪出水・融雪と降雨](#uc-snowmelt) | [降雨・気象](forcing.md) | [snowmelt_frost](../../examples/snowmelt_frost/README.md)<br>[test/meteo](../../test/meteo/README.md)<br>[test/petmelt](../../test/petmelt/README.md) |
+| [融雪出水・融雪と降雨](#uc-snowmelt) | [降雨・気象](forcing.md) | [snowmelt_frost](../../examples/snowmelt_frost/README.md)<br>[snowpack_snotel](../../examples/snowpack_snotel/README.md)<br>[test/meteo](../../test/meteo/README.md)<br>[test/petmelt](../../test/petmelt/README.md) |
 | [凍土による浸透の抑制](#uc-frozen-soil) | [地下水](gwflow.md)+[降雨・気象](forcing.md) | [snowmelt_frost](../../examples/snowmelt_frost/README.md)<br>[test/frost](../../test/frost/README.md) |
 | [氷河湖決壊洪水(GLOF)](#uc-glof) | [氷河](glacier.md)+[河道](channel.md) | — |
 | [氷河の成長・後退と谷の侵食](#uc-glacier) | [氷河](glacier.md) | [glacier_valley](../../examples/glacier_valley/README.md)<br>[test/glacier](../../test/glacier/README.md) |
@@ -900,6 +900,8 @@
 - 積雪・融雪 fn_snow と気温(減率)。度日法(エネルギー収支法は未実装)。
 - 融雪水は地表の水に加わり、浸透と凍土([地下水](gwflow.md))で、すぐ出る分と土層を通って遅れて出る分に分かれる。積雪の中の
   水の保持・再凍結と、雨の熱による融雪は扱わない([snowmelt_frost](../../examples/snowmelt_frost/README.md))。
+- 既定の係数では、冬に融かしすぎて積雪が少なく、早く消えることがある。近くの積雪の観測で、度日係数 snow_ddf・融雪の閾値
+  snow_t_melt・雨と雪の境を確かめる([snowpack_snotel](../../examples/snowpack_snotel/README.md))。
 
 <a id="uc-frozen-soil"></a>**凍土による浸透の抑制(凍った地面の上を流れる融雪水)**
 - f_gwfrost = 1(fro_fifull は既定 20 °C·day。fro_swe0 で積雪の断熱、fro_fi0 で凍った状態から始める)と気温(と積雪)。

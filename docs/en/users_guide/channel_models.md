@@ -140,7 +140,9 @@ crest cell hardly affects the momentum exchange at the lateral faces; when a
 levee is deeply submerged and both banks form one flow, it is an approximation
 that does not count the lateral momentum exchange across the wall (the shear
 between the channel flow and the landside flow; the exchange of water is
-counted by the weir formula. developer.md §134).
+counted by the weir formula. developer.md §134). The diffusion term of the
+momentum equation ([diffusion](diffusion.md) §3) and the horizontal mixing of
+water quality ([water quality](wq_models.md) §7) do not pass the walls either.
 
 ### Length of the wall and passage widths of the edges
 
