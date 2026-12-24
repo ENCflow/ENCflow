@@ -212,8 +212,8 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "3d7b3d70ae87ebf8cdaadbfd1f2998516fd7a21b707202f50902b0a1c6f02d41",
-      "target_sha256": "7524a9b0321786471b02b7505296ba1c9e4754fe557b0cf48148654adfa98e25",
+      "source_sha256": "bc79501acfb3d9bb1b1e66167f6fdefbfbdf30808a1aadbb7819630c520539c1",
+      "target_sha256": "f8d4329a07d37e21197c038dcfdb93f671a8fe81b91e224aedc135f8f3c52554",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -464,8 +464,8 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "94751954e67f44a84949d54a5cba8e56dfc3bdbc4a56bc413a37db2cbc19732a",
-      "target_sha256": "e0939e6e94109b0e1d340adbf9a45e680e8ac01a331b03ae152a067b2ff6dbca",
+      "source_sha256": "c4138125c59a2970e37c513136cc1c04d66db880faf481d94d5a4e08b2a68380",
+      "target_sha256": "b5ce496f3794cd0e2d283e9bc4366c4b4aa54b7bbddbd7d2c65fefc9e77e6006",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -6566,9 +6566,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "52e6ff789e266ea48f2390f30ed852d475820427b0dfe8dcbc3963ebfd3adc96",
-      "target_sha256": "ae2937c878ed278c738cdb0ef7133127f6679d419941c4bba3634421ae6327c9",
-      "reviewer": "Claude (AI assistant; merge of main (levees at lateral Neumann edges and the prescribed bed motion, developer.md §219 and §220) with this branch: the passages that each side changed were compared in Japanese and English; the merged files are the sum of both sides)",
+      "source_sha256": "0666250db8a0fae9b5a49ea4a825625f50d67e4fd1cd7f9988c5408e73a84f5d",
+      "target_sha256": "f92921909667b1cd0e40f5a392181afa19ee17a8da6454a503ff083a26fe9f26",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -7088,8 +7088,8 @@
     {
       "source": "test/breachflow/README.md",
       "target": "test/breachflow/en/README.md",
-      "source_sha256": "c882f87314a54e0d6c6f5f5470a8c4719e68bda8750d40de28ad9dac0d570f69",
-      "target_sha256": "b485cc804474c2f45931635a44163440f0566a606f10366e4542b38d2b81432c",
+      "source_sha256": "6e596a51d42ed759cd57866f948a9784784bd41544d778932f694daf6d04fae2",
+      "target_sha256": "339a8e530e41ac4fe0a2d65b915cdd55f593765ae1c81d4793f9606300a41381",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"

@@ -296,7 +296,7 @@ twelve configurations byte by byte with the serial results (`save_<configuration
 - [Boundary conditions](../../../docs/en/users_guide/boundary.md) — edges of type 3
 - [Example breach_flume](../../../examples/breach_flume/en/README.md) — a flume experiment on a levee breach reproduced with a virtual
   wall and with a levee given as terrain
-- developer.md §221 (design of `f_br_flow` and of this test; Japanese)
+- developer.md §223 (design of `f_br_flow` and of this test; Japanese)
 - [test/wallflow](../../wallflow/en/README.md) (discharge over levees and wall length), [test/overfall](../../overfall/en/README.md)
   (flow over steps of the grid)
 

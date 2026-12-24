@@ -59,8 +59,8 @@ module m_swflow_enc
   public :: m_swflow_enc_plot_walls_on   ! 区画の畦畔があるか(m_geomorph の掃流砂の除外。§127.11)
   public :: m_swflow_enc_plot_wall       ! エッジが区画の畦畔・落水口か(同上)
   public :: swall_edge                   ! エッジが海岸堤防の仮想壁面か(m_geomorph の掃流砂の除外。§207)
-  public :: breach_share                 ! 河道と堤内地の間のエッジの、全壊した破堤口の割合(m_geomorph が土砂を通す分。§221)
-  public :: m_swflow_enc_edge_bedshare   ! 側方 Neumann の辺の面で、掃流砂を通す割合(m_geomorph の境界の面。§220・§221)
+  public :: breach_share                 ! 河道と堤内地の間のエッジの、全壊した破堤口の割合(m_geomorph が土砂を通す分。§223)
+  public :: m_swflow_enc_edge_bedshare   ! 側方 Neumann の辺の面で、掃流砂を通す割合(m_geomorph の境界の面。§220・§223)
   public :: m_swflow_enc_edge_flux             ! 測線計測のエッジ流量の観測口(opt%have_edge_flux と対)
   public :: m_swflow_enc_nest_export, m_swflow_enc_nest_import   ! ネスティングのエッジ量の窓・帯(nesting_plan §3.5)
   public :: e_bc_wall                          ! m_nest が子の外縁条件(壁)を検査するため
@@ -387,7 +387,7 @@ module m_swflow_enc
                                               !   f_wall_length = 1 では、サイトの側の半分だけ(§203)。
                                               !   破堤サイトがあるときだけ breach_init が設定して使う)
     integer :: br_flow = 1                    ! 全壊した破堤口の流れと土砂(f_br_flow。1: 浅水流の解を自由越流の
-                                              !   流量で頭打ちにし、土砂も通す。既定, 0: 堰の式だけ。§221)
+                                              !   流量で頭打ちにし、土砂も通す。既定, 0: 堰の式だけ。§223)
     integer :: nbr = 0                        ! 破堤サイト数
     type(t_breach), allocatable :: br(:)      ! サイトリスト(全ランク同一)
     integer, allocatable :: ibr0(:), ibr1(:)  ! (jsh:jeh)
@@ -470,7 +470,7 @@ module m_swflow_enc
   !     zeff(t) = zgnd0 + f(t)·(zcrest0 − zgnd0)
   !   f>=1 は zcrest0 に厳密固定=無破堤とのビット一致条件。f<=0(全壊)は、f_br_flow = 1(既定)では
   !   「壁なし」(番兵 zbank_none)で、エッジは両側の動いた地盤を底にした浅水流の解になる(自由越流の流量で
-  !   頭打ち。bank_wall の breach_flow。§221)。f_br_flow = 0 では zgnd0 に厳密固定した堰の越流のまま。
+  !   頭打ち。bank_wall の breach_flow。§223)。f_br_flow = 0 では zgnd0 に厳密固定した堰の越流のまま。
   !   履歴状態なし(t の純関数)のため save/restore 対象外。基準地盤
   !   zgnd0 は堤内地セルの入力の地盤 g%z で静的(侵食に追従しない。§7.10)。
   !   型と状態を親に置くのは frw/wfrac/cwx と同じ様式(submodule 内に
@@ -1015,7 +1015,7 @@ module m_swflow_enc
       real, intent(in) :: zc
       real :: z
     end function
-    ! 河道と堤内地の間のエッジのうち、全壊した破堤口として開いている割合(m_geomorph が土砂を通す分。§221)
+    ! 河道と堤内地の間のエッジのうち、全壊した破堤口として開いている割合(m_geomorph が土砂を通す分。§223)
     pure module function breach_share(g, s, i, j, in, jn, bnd) result(w)
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
@@ -1023,7 +1023,7 @@ module m_swflow_enc
       logical, intent(in), optional :: bnd
       real :: w
     end function
-    ! 静的な開口補正を、全壊した破堤口の割合だけ戻す(build_fwd の最後の段)・その割合(sblk も使う。§221)
+    ! 静的な開口補正を、全壊した破堤口の割合だけ戻す(build_fwd の最後の段)・その割合(sblk も使う。§223)
     module subroutine release_breach_fwd(g, s, jlo, jhi)
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
@@ -1823,7 +1823,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
     call par_halo_cell(s%n)
   else if (opt%cap_cellmean .or. (chn%have_breach .and. chn%br_flow > 0)) then
     ! f_dry_head_cap = 4 は、スキーム 1 でも、送り手のセル(行 j − 1)の m, n を読む(cap_approach。§113)。
-    ! 全壊した破堤口の流量の上限も同じ(breach_flow。§221)
+    ! 全壊した破堤口の流量の上限も同じ(breach_flow。§223)
     call par_halo_cell(s%m)
     call par_halo_cell(s%n)
   end if
@@ -3958,7 +3958,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
   real :: emr                     ! 侵食・連行で加わる質量の相対的な増加率 ṁ/m の両セルの平均 (1/s。f_dbmom = 1。§129)
   ! 格子の段を越える・落ちる流れ(f_overfall = 1。§201)
   logical :: ovf                  ! この辺で使う(両側のセルの地盤の高さが違う内部の辺)
-  logical :: brf                  ! 全壊した破堤口の辺(f_br_flow = 1。§221)。ovf によらず段の縁として扱う
+  logical :: brf                  ! 全壊した破堤口の辺(f_br_flow = 1。§223)。ovf によらず段の縁として扱う
   logical :: bnd                  ! 側方 Neumann の辺の境界の面(相手が鏡像のセル。put_neumann_face)
   real :: rse                     ! 段の縁の割合(step_edge_ratio。0 = 一様な斜面の途中、1 = 段の縁・天端)
   real :: tgpe                    ! tae0 に足してある g′ の補正の力(gp_edge。f_gravity_correction = 3 のとき)
@@ -4171,7 +4171,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
       if (opt%have_gp) tgpe = gp_edge(p, s, sx, i, j, k, in, jn)
     end if
   end if
-  ! 全壊した破堤口の辺(f_br_flow = 1。§221)は、f_overfall によらず段の縁(r_s = 1)として、駆動力に静水圧の下限を
+  ! 全壊した破堤口の辺(f_br_flow = 1。§223)は、f_overfall によらず段の縁(r_s = 1)として、駆動力に静水圧の下限を
   ! 置く。破堤口の底(両側の地盤の高い方)を越える水は、底の高さで水平に抜けるので、重力の補正で、川底と堤内地の
   ! 段が格子幅より高いほど流量が小さくなる(段が格子幅の 3 倍で半分)のを防ぐ。流量の上限は bank_wall の breach_flow が
   ! 掛けるので、crest_flow_cap は使わない。両側の地盤が同じ高さの辺には置かない(水面の勾配の項が下限と同じ大きさ。違いは
@@ -4226,7 +4226,7 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
     else
       tge = tg0e
     end if
-    ! 段の縁の辺の駆動力の下限(f_overfall = 1。§201.3。全壊した破堤口の辺ではいつも。§221)。土石流では流れの深さ
+    ! 段の縁の辺の駆動力の下限(f_overfall = 1。§201.3。全壊した破堤口の辺ではいつも。§223)。土石流では流れの深さ
     ! h + hs で(水面 = z + h + hs)
     if (ovf .or. brf) then
       if (have_db) then
@@ -5040,7 +5040,7 @@ end subroutine
 !   同じ確保範囲)。
 !   各 (k,ie,je) の書き手は 1 つ(行 je のループ)= OpenMP 競合なし。
 !   全ランクがハロ交換済みの h, z から同じ式で冗長構築する(決定的)。
-!   全壊した破堤口のそば(f_br_flow = 1。§221)では、静的な開口補正 frw が河道どうしの辺へ振り替えたままの
+!   全壊した破堤口のそば(f_br_flow = 1。§223)では、静的な開口補正 frw が河道どうしの辺へ振り替えたままの
 !   通過幅を、壁が開いた割合だけ戻す(最後の段の release_breach_fwd)。開いた斜め先は、sblk がその割合だけ塞がり率を数える
 !----------------------------------------------------------------------
 subroutine build_fwd(p, g, s)
@@ -5144,7 +5144,7 @@ subroutine build_fwd(p, g, s)
     if (walls) call fwd_edge_walls(g, s, jlo, jhi)
   end if
 
-  ! 全壊した破堤口のそばの開口補正(§221)。破堤のない計算の上の走査に手間を足さないように、別に走査する。境界の面が
+  ! 全壊した破堤口のそばの開口補正(§223)。破堤のない計算の上の走査に手間を足さないように、別に走査する。境界の面が
   ! 戻す割合は 1 つ内側の面と違いうるので、上で写した後に、面ごとに戻す
   if (chn%have_breach) call release_breach_fwd(g, s, jlo, jhi)
 end subroutine
@@ -5280,7 +5280,7 @@ end function
 ! セル (ic,jc) から見た斜め先セル (id,jd) の塞がり率 s(0〜1)
 !   領域外・無効セル = 壁(1)。海セル = 開水面(0)。堤防壁で静的に
 !   振り替え済みの堤内地セル(have_bopen)は数えない(0。全壊した破堤口では、opening_release が静的な振り替えを
-!   戻した割合だけ、地盤による塞がり率を数える。§221)。それ以外は
+!   戻した割合だけ、地盤による塞がり率を数える。§223)。それ以外は
 !   s = clamp((z_d − z_c)/h_c, 0, 1): 水面が斜め先の地盤より低ければ 1、
 !   地盤を越えた分は斜めが運ぶので地盤より下の水柱の割合だけ塞がる。
 !   h_c は流れの深さ(土砂流動モデルの計算では流動深 h + hs。2026-11-25 までは水深 h だけで測っていた。§130)。
@@ -5346,7 +5346,7 @@ function sblk(g, s, ic, jc, id, jd, io, jo, kap, thru) result(res)
     res = dz / hc
   end if
   ! 河道の堤防の壁の向こうは数えない。全壊した破堤口は、開いた割合だけ数える。この関数は計算の手間が大きいので、
-  ! 堤防のない計算の手間が増えないように、塞がり率を求めた後に調べる(§221.18)
+  ! 堤防のない計算の手間が増えないように、塞がり率を求めた後に調べる(§223.18)
   if (chn%have_bopen) then
     if (g%rw(ii,jj) <= 0 .and. is_wall(g%zbank(ic,jc), s%z(ic,jc), s%z(ii,jj))) then
       if (chn%have_breach) then
@@ -5577,7 +5577,7 @@ end function
 !   0: 掃流砂を通さない仮想壁面が横切る面。内部のエッジで掃流砂を止める壁(okbank)と同じ組: 河道の堤防(堤防のある
 !      計算の、河道と陸の間。§17)と海岸堤防(§207)。水田の畦畔は外周のセルに立たない。§220
 !   全壊した破堤口の続きの面(breach_share)は、全部が開いている。写す元のエッジが半分だけ開いている所(破堤口の端)では、
-!      写した流砂量も半分なので、その割合で割り戻す(1 か 2)。§221
+!      写した流砂量も半分なので、その割合で割り戻す(1 か 2)。§223
 !   1: それ以外
 !----------------------------------------------------------------------
 function m_swflow_enc_edge_bedshare(g, s, i, j, im, jm, it, jt) result(w)

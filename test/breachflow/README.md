@@ -264,7 +264,7 @@ reference との比較はしません。合否は `Check_breachflow.py` が、�
 - [越流と段落ちの解説](../../docs/users_guide/overflow.md) — どこで越流の式を使うか
 - [境界条件](../../docs/users_guide/boundary.md) — 型 3 の辺
 - [例題 breach_flume](../../examples/breach_flume/README.md) — 破堤の水路実験を、仮想壁面と地形の堤防で再現した例
-- developer.md §221(`f_br_flow` の設計と、この検定)
+- developer.md §223(`f_br_flow` の設計と、この検定)
 - [test/wallflow](../wallflow/README.md)(堤防を越える流量と壁の長さ)・[test/overfall](../overfall/README.md)(格子の段を
   越える流れ)
 
