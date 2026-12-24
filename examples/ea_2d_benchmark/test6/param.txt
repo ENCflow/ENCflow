@@ -1,0 +1,43 @@
+!======================================================================
+! examples/ea_2d_benchmark/test6: 英国環境庁の 2 次元洪水モデルのベンチマーク Test 6(建物に当たるダム破壊の流れ)
+!   幅 3.6 m の水路を仕切るダムの、幅 1 m の門が一瞬で開き、水深 0.4 m の水が、斜めに置かれた建物に当たる。このファイルは
+!   6A(模型実験の寸法。計測がある)の設定。6B(平面と水深が 20 倍)と感度のケースの param_<ケース>.txt は、make_inputs.py が、
+!   このファイルの値を差し替えて書く。水深と流速を、各社のモデルの結果の幅・計測と比べる(README)。
+!   側壁・ダム・建物は計算領域の外(穴)で、すべての境界は壁。入力は make(make_inputs.py)が input_6a/・input_6b/ に作る
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子(既定)
+  f_govequation = 0         ! 力学波(浅水流方程式。既定)
+  dt = 0.01                 ! 時間刻み (s)。クーラン数の最大は 0.34
+  t0 = 0
+  tt = 120                  ! 計算終了 (s)。報告書が指定した 2 分
+  dt_disp = 6
+  dt_file = 1               ! 分布の出力の間隔 (s)。報告書が指定した時刻(1〜5・10・15・20・25・30 秒)を含む
+  dt_recrd = 0.1            ! プローブの出力の間隔 (s)。報告書が指定した間隔
+  fn_geoinfo = 'param.txt'             ! 格子・地盤高・計算領域・粗度(下の &list_geoinfo)
+  fn_initial = 'param.txt'             ! 初期条件(下の &list_initial)
+  fn_record = 'input_6a/record.txt'    ! 出力点のまわりのセルのプローブ(probes.csv の重みで平均する)
+  dir_data = 'input_6a'                ! fn_z などのファイルのあるディレクトリ
+  dir_result = 'result_6a'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_vv = 1              ! 流速 V
+  f_out_hmax = 1            ! 最大水深 H9999
+  f_out_vvmax = 1           ! 最大流速 V9999
+/
+&list_geoinfo
+  nx = 991
+  ny = 36
+  dx = 0.1                  ! 格子間隔 (m)。報告書の指定
+  dy = 0.1
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 地盤高 (m)
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 計算領域(1)と領域の外(0)
+  f_rntype = 0
+  rn0 = 0.01                ! マニングの粗度係数。報告書の指定
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h0.txt'       ! 上流が水位 0.4 m、下流が 0.02 m の水平な水面(6B は 20 倍)
+/

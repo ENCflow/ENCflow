@@ -1,0 +1,45 @@
+!======================================================================
+! examples/ea_2d_benchmark/test8b: 英国環境庁の 2 次元洪水モデルのベンチマーク Test 8B(満杯になった下水の幹線からの溢水)
+!   グラスゴーの 0.4 × 0.96 km の市街地を 2 m の格子で表し、直径 1.4 m の管が満杯になってマンホールからあふれた水を、5 時間
+!   計算する。マンホールの流量、道路の上の 3 点の水位と流速を、各社のモデルの結果の幅と比べる(README)。
+!   マンホールは管の底まで掘った 1 セルで、管に与える流量をそこへ入れ、下流の管へ流れる量を分水の水位流量曲線で抜く。建物は計算領域の外。
+!   地形・粗度・建物・流入は公開データで、make(../fetch_test8.py)が ../data_test8/ に取り寄せ、make_inputs.py が input/ に直す。
+!   感度のケースの param_<ケース>.txt は、このファイルの値を差し替えて書く
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子(既定)
+  f_govequation = 0         ! 力学波(浅水流方程式。既定)
+  dt = 0.25                 ! 時間刻み (s)。クーラン数の最大は 0.67
+  t0 = 0
+  tt = 18000                ! 計算終了 (s)。報告書が指定した 5 時間
+  dt_disp = 900
+  dt_file = 1200            ! 分布の出力の間隔 (s)。広がり方の図に使う
+  dt_recrd = 30             ! プローブの出力の間隔 (s)。報告書が指定した間隔
+  fn_geoinfo = 'param.txt'             ! 格子・地盤高・計算領域・粗度(下の &list_geoinfo)
+  fn_initial = 'param.txt'             ! 初期条件(下の &list_initial)
+  fn_boundary = 'input/boundary.txt'   ! 管に与える流量を、マンホールのセルへ入れる(&list_bound_source)
+  fn_structure = 'input/structure.txt' ! 下流の管へ流れる量(&list_struct_diversion)
+  fn_record = 'input/record.txt'       ! 出力点のまわりのセルのプローブ(probes.csv の重みで平均する)
+  dir_data = 'input'                   ! fn_z などのファイルのあるディレクトリ
+  dir_result = 'result'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_hmax = 1            ! 最大水深 H9999
+  f_out_vvmax = 1           ! 最大流速 V9999
+/
+&list_geoinfo
+  nx = 482
+  ny = 200
+  dx = 2                    ! 格子間隔 (m)。報告書の指定
+  dy = 2
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 地盤高 (m)
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 計算領域(1)と領域の外(0)
+  f_rntype = 1
+  fn_rn = 'rn.txt'          ! 粗度係数。道路と歩道 0.02、ほか 0.05。報告書の指定
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h0.txt'       ! マンホールだけ、基底流量 1.6 m³/s のときの水深 0.62 m
+/

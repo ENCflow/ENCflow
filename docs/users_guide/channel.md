@@ -344,9 +344,10 @@ confluence_backwater の補足 1(Δx = 100 m と 20 m。川幅 200 m・狭窄部
   区間は、格子を細かくするか、観測水位で確かめてください。
 - **深さが横断に変わる川を数セルで表すと、水位が高めに出る**: 移流項が余分な抵抗になるためです
   ([移流項のスキーム](advection.md#445-既定の規則の限界) §4.4.5)。幅 92 m・深さ約 9 m の川を 20 m 格子で表した試算
-  (一定の 200 m³/s と 600 m³/s)では、1 次元の不等流計算より 0.6〜0.9 m 高くなりました。岸の天端(fn_bank)を与える計算なら、
-  f_channel_advection = 0 で小さくできます(同じ試算の 200 m³/s で 0.1〜0.2 m。例題
-  [ea_2d_benchmark](../../examples/ea_2d_benchmark/README.md) の Test 7)。ただし、湾曲部の水面の傾きと、合流や急拡大の
+  (一定の 200 m³/s と 600 m³/s)では、1 次元の不等流計算より 0.6〜1.3 m 高くなりました(1 次元の計算の通水能の求め方で変わる
+  分を含みます)。岸の天端(fn_bank)を与える計算なら、f_channel_advection = 0 で小さくできます(同じ試算の 200 m³/s で
+  0.1〜0.35 m。例題 ea_2d_benchmark の
+  [Test 7](../../examples/ea_2d_benchmark/test7/README.md#川の移流項))。ただし、湾曲部の水面の傾きと、合流や急拡大の
   損失も計算されなくなります。
 - **川底を粗いセルで平均すると、流量が少ないときの水位が上がる**: 深い所が浅くなって、通水能が減るためです。同じ川の横断面を
   20 m ごとの平均の高さにならすと、1 次元の不等流計算(通水能は水深ごとの和)でも、200 m³/s の水位が 0.2 m、600 m³/s の水位が
@@ -632,7 +633,7 @@ fn_rn(f_rntype=1)に河道セルごとの n を入れてください(掘り込�
 - [test/stg](../../test/stg/): 旧互換の STG 格子で、fn_channel などの ENC の設定を書くと起動時に止まること。
 - [examples/coarse_channel](../../examples/coarse_channel/README.md): 粗い格子で川を表す河道マスクと河道幅の作り方を、川幅・格子に対する向き・屈曲・河道マスクの連結・河道の脇の水で比べる([河道マスクと河道幅の作り方](#河道マスクと河道幅の作り方粗い格子)の根拠)。
 - [examples/confluence_backwater](../../examples/confluence_backwater/README.md) の補足 1: 合流点の背水による氾濫を粗い格子(Δx = 100 m)で計算し、河道マスクの作り方 3 通り(簡便・占有率のまま・直したもの)を細かい格子と比べる。
-- [examples/ea_2d_benchmark](../../examples/ea_2d_benchmark/README.md) の Test 7: 実在の川(セヴァーン川の約 19 km)の横断面 42 本と岸・堤防の線を、20 m 格子の河道マスク・河道幅・地盤高・堤防の天端に直し、川と氾濫原の水位・流速を、6 つのモデルの結果の幅と比べる(観測との比較ではない)。
+- [examples/ea_2d_benchmark/test7](../../examples/ea_2d_benchmark/test7/README.md): 実在の川(セヴァーン川の約 19 km)の横断面 42 本と岸・堤防の線を、20 m 格子の河道マスク・河道幅・地盤高・堤防の天端に直し、川と氾濫原の水位・流速を、6 つのモデルの結果の幅と比べる(観測との比較ではない)。
 - [examples/benchmark/v-shaped](../../examples/benchmark/v-shaped/README.md) の追補: 幅 20 m の水路を 40 m の格子に乗せ、河道マスクとサブグリッド河道幅(fn_width)の有無で、運動学的波の理論解との差と水路の水深を比べる(水路がセルより狭い格子で立ち上がりと水深が理論に近づく例)。
 - [examples/retention_basin](../../examples/retention_basin/README.md): 同じ遊水域に、自然堤防・霞堤の開口・越流堤(天端 3 通り)の堤防の天端の分布で川の水を入れ、5 つの洪水の下流のピークを比べる。越流堤の係数 `bank_cw` の感度と、遊水地なしの水位を使う簡便な貯留計算との違いも見る。
 - [examples/levee_breach](../../examples/levee_breach/README.md) の補足: 仮想壁面の破堤(&list_channel_breach)と DEM の堤防の破堤([規定底面運動](bedmotion.md))を、破堤幅 1〜5 セルの流量で比べる(f_br_diag の根拠)。

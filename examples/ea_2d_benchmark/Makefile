@@ -1,81 +1,63 @@
-# ENCflow/examples/ea_2d_benchmark/Makefile
-#   make          ../../bin/ の実行ファイルへのリンクと、Test 1〜7 の全ケースの入力(input_<ケース>/)・設定(param_<ケース>.txt)を作る
-#   make run      Test 1〜6(7 ケース)を計算する
-#   make run7     Test 7(川と氾濫原。72 時間分)を計算する
-#   make run8     Test 8A・8B(市街地)の公開データを取得し(fetch_test8.py。初回だけ。ネットワークが要る)、計算する
-#   make sens     感度のケース(格子間隔、4 近傍、移流項の補間、局所慣性方程式、河道の移流項)を計算する
-#   make refs     比べるための独立の 1 次元の解(refs.py)
-#   make figs     図(日英。plot_results.py)。計算が終わったケースだけを描く
-#   make tables   数表(英語。plot_results.py tables)
-#   make clean    リンクと生成物を削除する(data_ea2013/ と、取得した data_test8/ は残す)
-# 計算にかかる時間は README の「実行方法」。スレッド数は OMP_NUM_THREADS で指定する
+# ENCflow/examples/ea_2d_benchmark/Makefile: 9 つのテスト(test1/〜test8b/)をまとめて動かす
+#   1 つのテストだけなら、そのディレクトリで make(各テストの README。規則は case.mk)
+#   make          Test 1〜7 の入力と設定を作る
+#   make run      Test 1〜6 を計算する(1 時間 40 分ほど)
+#   make run7     Test 7(川と氾濫原。72 時間分)を計算する(4 時間ほど)
+#   make run8     Test 8A・8B(市街地)の公開データを取り寄せ(fetch_test8.py。初回だけ。ネットワークが要る)、計算する(2 時間ほど)
+#   make sens     Test 1〜7 の感度のケースを計算する(3 時間ほど)
+#   make sens8    Test 8A・8B の感度のケースを計算する(1 時間 20 分ほど)
+#   make figs     計算の終わったテストの図と、このページの図(plot_overview.py)
+#   make tables   計算の終わったテストの数表(英語)と、このページの表の値
+#   make clean    リンクと生成物を削除する(取り寄せた data_test8/ は残す)
+# 時間は、4 コアの計算機で 2 スレッドを使ったときの目安。スレッド数は OMP_NUM_THREADS で指定する
 # data_ea2013/ は英国環境庁の公開データと報告書の図から作ったデータ(extract_inputs.py。README の「データの出典と利用条件」)
 
-TOPDIR	= ../..
-BINDIR	= $(TOPDIR)/bin
-SRCDIR	= $(TOPDIR)/src
-# t2 は param.txt そのもの
-RUNS	= t1 t2 t3 t4 t5 t6a t6b
-# _dx<m> は格子間隔、_4nb は 4 近傍の対照、_adv1 は 1 次精度の移流、_li は局所慣性方程式、_rivadv は河道の移流項あり
-SENS	= t1_dx5 t2_dx10 t3_dx2p5 t3_adv1 t3_li t4_dx10 t4_dx10_4nb t4_dx10_li t5_4nb t5_li t6a_dx0p05 t6b_li t7_rivadv
+T16	= test1 test2 test3 test4 test5 test6
+T8	= test8a test8b
 
-all: links inputs
+define EACH
+@for d in $(1); do $(MAKE) --no-print-directory -C $$d $(2) || exit 1; done
+endef
 
-links:
-	@if [ ! -e $(BINDIR)/encflow ] && [ ! -e $(BINDIR)/encflow_mpi ]; then \
-	    $(MAKE) -C $(SRCDIR) install; \
-	fi
-	@for b in encflow encflow_mpi; do \
-	    if [ -e $(BINDIR)/$$b ]; then ln -sf $(BINDIR)/$$b $$b; \
-	    else rm -f $$b; fi; \
-	done
+# 既定の計算が終わっているテストだけで動かす
+define DONE
+@for d in $(T16) test7 $(T8); do \
+    if [ -e $$d/result/H9999.bil ] || [ -e $$d/result_6a/H9999.bil ]; then $(MAKE) --no-print-directory -C $$d $(1) || exit 1; \
+    else echo "$$d: not computed yet"; fi; \
+done
+endef
 
-inputs: input_t7/z.txt
+all:
+	$(call EACH,$(T16) test7,all)
 
-input_t7/z.txt: make_init.py param.txt
-	python3 make_init.py $(RUNS) t7 $(SENS)
+run:
+	$(call EACH,$(T16),run)
 
-# 2 つの記録から取るので、それぞれの最後のファイルを見る(あるものは取り直さない)
-DATA8	= data_test8/manning.asc data_test8/pipe_inflow.csv
-$(DATA8):
-	python3 fetch_test8.py
+run7:
+	$(call EACH,test7,run)
 
-input_t8b/z.txt: make_init.py param.txt $(DATA8)
-	python3 make_init.py t8a t8b
+run8:
+	$(call EACH,$(T8),run)
 
-# 計算済み(result_<ケース>/H9999.bil がある)のケースは飛ばす。設定を変えたら make clean から
-run: all
-	@$(MAKE) --no-print-directory $(foreach c,$(RUNS),result_$(c)/H9999.bil)
+sens:
+	$(call EACH,$(T16) test7,sens)
 
-run7: all
-	@$(MAKE) --no-print-directory result_t7/H9999.bil
+sens8:
+	$(call EACH,$(T8),sens)
 
-run8: links input_t8b/z.txt
-	@$(MAKE) --no-print-directory result_t8a/H9999.bil result_t8b/H9999.bil
+figs:
+	$(call DONE,figs)
+	python3 plot_overview.py
+	python3 plot_overview.py en
 
-sens: all
-	@$(MAKE) --no-print-directory $(foreach c,$(SENS),result_$(c)/H9999.bil)
-
-result_%/H9999.bil:
-	@if [ "$*" = t2 ]; then p=param.txt; else p=param_$*.txt; fi; \
-	    echo "== $$p"; ./encflow $$p > Screen_$*.log 2>&1 || { tail -n 20 Screen_$*.log; exit 1; }; tail -n 2 Screen_$*.log | head -n 1
-
-refs: result_refs/t7.csv
-
-result_refs/t7.csv: refs.py
-	python3 refs.py
-
-figs: refs
-	python3 plot_results.py
-	python3 plot_results.py en
-
-tables: refs
-	python3 plot_results.py tables
+tables:
+	$(call DONE,tables)
+	@python3 plot_overview.py tables
 
 install: all
 
 clean:
-	rm -rf result_* input_* __pycache__
-	rm -f encflow encflow_mpi Screen_*.log param_*.txt
+	$(call EACH,$(T16) test7 $(T8),clean)
+	rm -rf __pycache__
 
-.PHONY: all links inputs run run7 run8 sens refs figs tables install clean
+.PHONY: all run run7 run8 sens sens8 figs tables install clean

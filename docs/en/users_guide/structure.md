@@ -303,8 +303,8 @@ set (intake weirs, diversion channels).
 - **A rating curve at the downstream end**: take the cells at the downstream end of a river as intake cells, omit the
   delivery cells and give the stage-discharge relation in `div_rule`: the water leaves by that curve (the
   [boundary conditions](boundary.md) have no rating-curve type). The discharge is divided equally among the intake cells
-  and no cell gives more water than it holds, so choose low cells that stay under water when the stage falls (Test 7 of
-  the example [ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md)).
+  and no cell gives more water than it holds, so choose low cells that stay under water when the stage falls ([Test 7](../../../examples/ea_2d_benchmark/test7/en/README.md)
+  of the example ea_2d_benchmark).
 
 | Parameter | Default | Meaning |
 |---|---|---|
@@ -1047,7 +1047,7 @@ For levee overtopping and breach and channel conveyance, see the
 - [test/lake](../../../test/lake/en/README.md): verification of the lake features. The lake-number raster (`fn_dam_map`) and lists of cells give the same results; every recorded row of level-held lakes and of lakes with the linear HV (`dam_hmin`); the steady seepage, lake level and groundwater head between lakes joined by `dam_gw` and the lateral groundwater flow match the Dupuit solution; the total water of a closed system is conserved and the levels gather at the common level; a save and restart matches the straight run.
 - [test/driftwood](../../../test/driftwood/en/README.md) (configuration 6): checks that the discharge of a culvert with `culv_jam = 1` agrees with the discharge law including the loss of the wood jammed at the inlet (both the weir and the full-pipe regimes), that the share jamming at the inlet agrees with the share of the water drawn by the culvert, and that the flow with `culv_jam = 0` and with `f_dwjam = 0` is byte-identical to a run without driftwood.
 - [examples/retention_basin](../../../examples/retention_basin/en/README.md): the drain gate of a retention basin as two culverts with flaps; the water of the basin returns to the river after the river level has fallen.
-- Tests 7 and 8B of [examples/ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md): an opening in an embankment and a culvert as `&list_struct_culvert`; the rating curve at the downstream end of a river and the discharge from a manhole into the pipe downstream with `div_rule` of a diversion.
+- Tests [7](../../../examples/ea_2d_benchmark/test7/en/README.md) and [8B](../../../examples/ea_2d_benchmark/test8b/en/README.md) of [examples/ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md): an opening in an embankment and a culvert as `&list_struct_culvert`; the rating curve at the downstream end of a river and the discharge from a manhole into the pipe downstream with `div_rule` of a diversion.
 - [examples/detention_infiltration](../../../examples/detention_infiltration/en/README.md): detention ponds of development sites and a regional pond at the outlet as dams and lakes in mode 3 with an orifice (capture rows and release beside the stream). The orifice and the area are set by a storage calculation from the pre-development peak and the post-development runoff.
 - [test/wqstruct](../../../test/wqstruct/en/README.md): checks that pumps (in the domain, out of the domain, from a pond, from the conduit layer), culverts (forward and reverse flow), diversions (in and out of the domain), sinks of internal sources and well pumping carry the water-quality substance with the water (water at 1 mg/L stays at 1 wherever it moves, closure of the ledger, `out_intake_g` = volume of water leaving the system × concentration).
 
