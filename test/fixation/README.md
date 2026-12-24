@@ -327,7 +327,7 @@ reference との比較はしません。合否は `Check_fixation.py` と、`Run
   `fix_tdec` のパラメータ
 - [規定底面運動](../../docs/users_guide/bedmotion.md) §10 — 地盤の変位と、侵食を測る規則の関係
 - developer.md §84.6(定着)・§84.8(浮遊砂の捕捉と動的粗度)・§84.13(冠水中の減衰と河岸の係数)・§84.12(係数の
-  文献照合)・§84.7(壁際の行の通水能)・§214(van Rijn の巻き上げ関数)・§215(規定底面運動の変位と侵食の基準)
+  文献照合)・§84.7(壁際の行の通水能)・§214(van Rijn の巻き上げ関数)・§217(規定底面運動の変位と侵食の基準)
 - docs/meander_plan.md §3.4(定着の検討)
 - [test/berode](../berode/README.md)・[test/bendsed](../bendsed/README.md)・[test/repose](../repose/README.md)
 

@@ -1185,7 +1185,7 @@ end subroutine
 !   持たない。
 !   堤防・海岸堤防が辺を横切る所では、壁の両側のセルが辺に沿って並ぶので、斜めの面が自セルと、壁の向こうのセルの
 !   鏡像を結ぶ。壁は辺の外へまっすぐ続くとみなして、内部の面と同じ手続き(bank_wall・seawall_wall)で上書きする
-!   (§216。上書きしないと、水位が天端より低くても壁の向こうへ水が抜ける)。水田の区画は格子の外周のセルに置けない
+!   (§218。上書きしないと、水位が天端より低くても壁の向こうへ水が抜ける)。水田の区画は格子の外周のセルに置けない
 !   (m_paddy が起動時に止める)ので、畦畔が辺を横切ることはない。
 !   従来の型(put_bc_faces)とは別の手続きにして、振り分けも put_bc_faces の外
 !   (boundary_uvmn)で行い、従来の経路の命令列を変えない(reference が -Ofast の
@@ -1238,7 +1238,7 @@ subroutine put_neumann_face(p, g, s, sx, i, j, k, in, jn, ie, je)
     uve0 = sign_e(k) * sx%uv(ke(k), ie, je)
     mne0 = sign_e(k) * sx%mn(ke(k), ie, je)
     call calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, im, jm, 0, uve1, mne1, hee)
-    ! 自セルと鏡像セルの間の仮想壁面(内部の面 calc_kth_momentum と同じ判定・同じ順。§216)
+    ! 自セルと鏡像セルの間の仮想壁面(内部の面 calc_kth_momentum と同じ判定・同じ順。§218)
     other = (im /= i .or. jm /= j) .and. .not. geo%skip8(k)
     bank = .false.
     if (other .and. chn%have_bank) bank = bank_edge(g, s, i, j, im, jm)
@@ -1327,7 +1327,7 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! セル (i,j) から枠外の位置 (in,jn) への面が、側方 Neumann の辺の面で、別のセルの鏡像へ向かうか(ok)。真なら
-! (im,jm) に鏡像のセルを返す(§216)
+! (im,jm) に鏡像のセルを返す(§218)
 !   辺に沿って隣り合う 2 セルの間に仮想壁面(堤防・海岸堤防)があるとき、壁をまたぐ境界の面はこの面だけ。
 !   壁の式で流量を決める面(put_neumann_face)と、壁の長さ・開口を数える面(m_swflow_enc_channel の
 !   wall_length_init・bank_init・bound_opening など)を、同じ判定でそろえる。鏡像の規則は put_neumann_face と同じ:
@@ -1383,7 +1383,7 @@ end subroutine
 !   写しが有効。境界面の流速の処理順と同じ)。区間流入のセルの面は写さない。
 !   格納の列 0・nx が確保範囲(列窓 ± ハロ)の外なら、その辺に接する有効セルが
 !   ないので何もしない
-!   仮想壁面が絡む面は、この後で親の fwd_edge_walls が直す(f_wall_length = 1。§216)
+!   仮想壁面が絡む面は、この後で親の fwd_edge_walls が直す(f_wall_length = 1。§218)
 !----------------------------------------------------------------------
 module subroutine bc_neumann_fwd(jlo, jhi)
   integer, intent(in) :: jlo, jhi

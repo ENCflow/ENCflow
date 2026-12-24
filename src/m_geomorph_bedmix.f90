@@ -43,7 +43,7 @@ submodule(m_geomorph) m_geomorph_bedmix
   use m_swflow_enc, only : m_swflow_enc_edge_flux            ! 辺の水の流量(fluv_route = 1。§152.3)
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
-  use m_swflow_enc, only : m_swflow_enc_edge_bedwall   ! 側方 Neumann の辺の面を横切る壁(§216)
+  use m_swflow_enc, only : m_swflow_enc_edge_bedwall   ! 側方 Neumann の辺の面を横切る壁(§218)
   use m_sedform, only : sed_ceq_itakura, sed_ceq_vanrijn, sed_beta_prof   ! 浮遊砂の平衡濃度(§84.9・§214)・沈降の係数(§212)
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir

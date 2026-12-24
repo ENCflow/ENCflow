@@ -371,7 +371,7 @@ earlier. No setting reproduces the earlier results. The development record (deve
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
-| 2026-12-24 | The reference elevation $`z_{ref}`$ of the erosion entrainment moves with the displacement of the prescribed bed motion (`fn_bedmotion`) (§1) | Runs that combine the erosion entrainment of driftwood (`dw_droot`) with a prescribed bed motion whose displacement is comparable to `dw_droot`. Until then a subsidence was counted as erosion: when it exceeded `dw_droot` (default 0.5 m), all the trees became driftwood even where no water had arrived. An uplift made the erosion look smaller by the amount of the uplift (in configurations 7 and 7′ of test/driftwood, 12.0 m³ and 0 m³ of the trees became driftwood; now both give 5.6 m³, as in the run whose ground does not move). Cells whose trees are managed by `fn_vegloss` do not change | §215 |
+| 2026-12-24 | The reference elevation $`z_{ref}`$ of the erosion entrainment moves with the displacement of the prescribed bed motion (`fn_bedmotion`) (§1) | Runs that combine the erosion entrainment of driftwood (`dw_droot`) with a prescribed bed motion whose displacement is comparable to `dw_droot`. Until then a subsidence was counted as erosion: when it exceeded `dw_droot` (default 0.5 m), all the trees became driftwood even where no water had arrived. An uplift made the erosion look smaller by the amount of the uplift (in configurations 7 and 7′ of test/driftwood, 12.0 m³ and 0 m³ of the trees became driftwood; now both give 5.6 m³, as in the run whose ground does not move). Cells whose trees are managed by `fn_vegloss` do not change | §217 |
 
 ## References
 

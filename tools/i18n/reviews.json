@@ -160,7 +160,7 @@
       "target": "docs/en/users_guide/bedmotion.md",
       "source_sha256": "dadd9a7aed6756b274ee23411036dc6df66283036fcd27cf4c5875680eb228f7",
       "target_sha256": "4464c54f5978a0e7674a82fb9e1497153d59bac87c2e19c43b344c0f2abba7e3",
-      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §215): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §217): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -169,7 +169,7 @@
       "target": "docs/en/users_guide/bedmotion_models.md",
       "source_sha256": "ee1dcdf3b465b206cdef4d8abbb7948adcdd9d29c5d69ace209aed0da8a70baf",
       "target_sha256": "d54332c4cf7d8852b54ae166d42cdbd399addfaf889860090b513a0077be7297",
-      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §215): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §217): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -212,9 +212,9 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "00adfe77251bcfe08907569d262d16b389047cac5601af223705a2ace0d951f5",
-      "target_sha256": "ec6228260732243b14661251d31323360f9f6fd3a84ec9c258e72e3f1aa0d9a5",
-      "reviewer": "Claude (Claude Code session; compared the passages changed for walls that cross a lateral Neumann edge)",
+      "source_sha256": "19ed2640398f02f5883edc342e67a0f9ba6b5817667b849ef880337abf7566ae",
+      "target_sha256": "44d73705774987ff8a4e7f99812b3df2c05287bd6cfe81b90fa76787a3e08fdf",
+      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -277,16 +277,16 @@
       "target": "docs/en/users_guide/driftwood.md",
       "source_sha256": "637f2a76fd8e57f652ba8e4349be4c424aa2123d46a18845f748a1200a20db49",
       "target_sha256": "202e3cdfbb63da35c0c54f94b1a41fdff3d89f03bf49d75d65263e860ca3aca4",
-      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §215): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §217): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",
       "target": "docs/en/users_guide/driftwood_models.md",
-      "source_sha256": "3c2467b6b8d346681b3877efafbf33a8ec1b9fe71e60a9071677037510a194bd",
-      "target_sha256": "bf321b9552a9f2dfaa2c51a8f5a7a70ead08bfc745c5bf52cf9e0bf7ec67d6d7",
-      "reviewer": "Claude (Claude Code session; compared the passages on the reference elevations that move with a prescribed bed motion)",
+      "source_sha256": "d494c1faeab1eda2de4fe401519ad55669a8ba0adc5037e472e443aa5448c620",
+      "target_sha256": "424f18f0ebd79ed5b7a51a0bde6870a32c85b6f414b1ba3a92fc533c4b4d14c7",
+      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "ffc063024550294b8222b7f8958ad24954576ff6917c3269c346d99ccb33ec25",
-      "target_sha256": "ec35a2d4196fbbb913641704b18d363bbe9911fd634d0ea41c703aed6721ab17",
-      "reviewer": "Claude (Claude Code session; compared the passages changed for walls that cross a lateral Neumann edge)",
+      "source_sha256": "f99ae6f9d84dfe7efee2d9878dd348f2b36e7e3426318d3701bf4092bfca5d45",
+      "target_sha256": "69363e2888fcb83e7b70b3e7cd022be382402f034697c21afb39edb969d7883c",
+      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -7196,11 +7196,11 @@
     {
       "source": "test/driftwood/README.md",
       "target": "test/driftwood/en/README.md",
-      "source_sha256": "53bdcad236abe1468429bf35451e92cbb68671f96faec09ed801edf6f257a308",
-      "target_sha256": "57d15eb237d48b49c96926f7dd688cf17ce22dddb2ac373b248b0082dcb3ffe3",
-      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §215): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
+      "source_sha256": "201d278d793a11bf6f4e4ca21f4f39d9587197cf605d36043d1fcb6ad81e7342",
+      "target_sha256": "73667a00f5ecbb0c5123426312283c50d92eddc8fa599c73caa2147a56117982",
+      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/driftwood/figs/driftwood.webp",
@@ -7349,11 +7349,11 @@
     {
       "source": "test/fixation/README.md",
       "target": "test/fixation/en/README.md",
-      "source_sha256": "b3699b16c2bdcce427036461134b49655fbd5f163f04c3898384cd1a9ac59c9c",
-      "target_sha256": "a7c29ede7ceb7476c3e69cc80a970d18967e6b2c31a8464622c90f6211e7b23b",
-      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §215): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
+      "source_sha256": "cf05205f001657c3a6811f4c1da662a7ced8cd41aac766652348bd638b048af1",
+      "target_sha256": "20908c560e8474dc12e9aef6d1cc9635dc87f60dbd4ba46730548526e78d6fc8",
+      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/fixation/figs/result.webp",
@@ -10157,9 +10157,9 @@
     {
       "source": "test/wallflow/README.md",
       "target": "test/wallflow/en/README.md",
-      "source_sha256": "78d281e66ad52b9ac5c86eac136ffbaa70c871e0f9d3c38a5f45707cb909328f",
-      "target_sha256": "3e64ff846eeae82cefc4cb475de3ea72cf0eeedc8e898bb0ea14b7adf76edbbc",
-      "reviewer": "Claude (Claude Code session; compared the passages on walls that cross a type 3 edge, item 12 and figure 3)",
+      "source_sha256": "db2867ad8dc7dfb6c21759cbdd51793f49ec431577b3e593b9d9a7daa3b36148",
+      "target_sha256": "18fd4da87ff36c321123dd71a842b23b4ebedde3b2bfa6504feea2b9d8ce1927",
+      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
