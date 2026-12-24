@@ -4658,29 +4658,29 @@
     {
       "source": "examples/retention_basin/README.md",
       "target": "examples/retention_basin/en/README.md",
-      "source_sha256": "840c1a6f4145cdeca2f13aed4842a3a9febcf57cf695a83af65b40c653e3b5d2",
-      "target_sha256": "a81e87add215d189c263516b9ecd350c4ee8c9ecfe24cf75d2325a8b9cccb077",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "59ac520c75c46ccbae04a7365678f53dabaec5be7c359cf1166299bd5bec4053",
+      "target_sha256": "ef4176767b4c855a2f82bbcd966d8127c6be8dc3664a3922439eb3bbb20e84bd",
+      "reviewer": "Claude (Claude Code session; numbers of the re-run compared with the Japanese page)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/retention_basin/figs/hydro.png",
       "target": "examples/retention_basin/en/figs/hydro.png",
-      "source_sha256": "27b42d3424ab215c43f65e51a665bc820c7b8af72d72caad642ac8543c660d99",
-      "target_sha256": "970f4ac96bb0157d9d504158c15a9f990d33d85b63eecb6893411ab4978e375a",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "706b586d7e93c5c7f3c9a326ae63a4888e8855797f92229f6ebad93ce261d618",
+      "target_sha256": "63b6f397741406abb6f2f79ea48a623dc71d6fdbe402fd7c2a4fb09d5eae8f32",
+      "reviewer": "Claude (Claude Code session; figure drawn by the same script from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/retention_basin/figs/peaks.png",
       "target": "examples/retention_basin/en/figs/peaks.png",
-      "source_sha256": "3310506a9e9dcbfb24da7f75eafc522f84cc78b9d1df4bbf37179e771b112c1b",
-      "target_sha256": "c1502577d530f3ad474131b13770eec2502f8c1ef8e88f9e826be1dd7c2cbf6d",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "f3c281e1c22c98a4038142e971327c72d7546a020165a47990c038f45c7fea2f",
+      "target_sha256": "839e2dfbd70767b7e3eaa1073db4d55fba88aa376f276ff9ab4dfd2419671830",
+      "reviewer": "Claude (Claude Code session; figure drawn by the same script from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/retention_basin/figs/setup.png",
@@ -4694,11 +4694,11 @@
     {
       "source": "examples/retention_basin/figs/storage.png",
       "target": "examples/retention_basin/en/figs/storage.png",
-      "source_sha256": "1ef185f2d6256533aa78ca5cd02aa6e51220e46bcba1b2ae5199812e1e885766",
-      "target_sha256": "917897c2890a12ba90a61eec6f6eb038e162948c7c7a3ac18f7d386edfdf8907",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "12a8616b3ba98a4d214b3cea4d7d2c45737b958ebccbdb2564f7166b6124ddea",
+      "target_sha256": "8e4ce468105c460d0a8d12d5e1cddbb731dcc37d10d8b9eae972ce50f21d6f13",
+      "reviewer": "Claude (Claude Code session; figure drawn by the same script from the same results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/rip_current/README.md",
