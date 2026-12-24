@@ -979,6 +979,13 @@ module m_swflow_enc
       type(t_pddev), intent(in) :: dev(1:)
       type(t_gtab), intent(in) :: gt
     end subroutine
+    ! 2 セルの間に水田の区画の畦畔が立っているか(落水口のエッジを含む)と、その天端
+    pure module subroutine pwall_crest(g, i, j, in, jn, wall, zc)
+      type(t_geoinfo), intent(in) :: g
+      integer, intent(in) :: i, j, in, jn
+      logical, intent(out) :: wall
+      real, intent(out) :: zc
+    end subroutine
     module function pwall_kind(g, i, j, k, in, jn, zc) result(kind)
       type(t_geoinfo), intent(in) :: g
       integer, intent(in) :: i, j, k, in, jn

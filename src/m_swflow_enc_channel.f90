@@ -11,8 +11,8 @@ submodule(m_swflow_enc) m_swflow_enc_channel
   !                         (calc_kth_momentum から毎エッジ呼ばれるホット
   !                          コール。submodule 境界のインライン化は
   !                          nvfortran だけ効かない点は adv_edge と同じ。§3)
-  !   - pwall_kind / pwall_apply : 水田の区画の畦畔(仮想壁面)と落水口の装置則による
-  !                         エッジの上書き(水田貯留の表現 B。登録は
+  !   - pwall_crest / pwall_kind / pwall_apply : 水田の区画の畦畔(仮想壁面)の判定と、
+  !                         畦畔・落水口の装置則によるエッジの上書き(水田貯留の表現 B。登録は
   !                         m_swflow_enc_set_plot_walls。developer.md §127.8、
   !                         docs/paddy_plan.md §14)
   ! 設計の正本は developer.md §17(堤防)、§18(開口補正・河道幅)。
@@ -1395,39 +1395,57 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! エッジ (i,j)-(in,jn)(k は中心から近傍への向き 1〜8)の水田の区画の畦畔・落水口の種類
-!   0: なし、1: 畦畔(天端 zc)、2: 落水口(天端 zc の畦畔に装置がある)。
+! 隣り合う 2 セル (i,j)-(in,jn) の間に、水田の区画の畦畔が立っているか(wall。落水口のあるエッジを含む)と、
+! その天端 zc
 !   区画番号が違う 2 セルの間の全エッジ(対角を含む)が畦畔。区画番号が同じ 2 セルの
 !   対角エッジでも、両脇の 2 セルが同じ別の区画(番号 > 0)なら畦畔(市松の角。区画の
 !   くびれを横切らせない)。天端は pzl のエッジの両端(市松の角は 4 セル)の最大。天端が
 !   両側の初期の地盤以下なら壁でない(地盤の段差として通常の計算。堤防の is_wall と
-!   同じ考え方)。落水口は m_swflow_enc_set_plot_walls が天端より低い先だけを許す。
-!   静的(pid・pzl・g%z)
+!   同じ考え方)。静的(pid・pzl・g%z)
+!----------------------------------------------------------------------
+pure module subroutine pwall_crest(g, i, j, in, jn, wall, zc)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: i, j, in, jn
+  logical, intent(out) :: wall
+  real, intent(out) :: zc
+  integer :: ip, ir
+
+  wall = .false.
+  zc = 0.0
+  ip = chn%pid(i,j)
+  if (ip /= chn%pid(in,jn)) then
+    zc = max(chn%pzl(i,j), chn%pzl(in,jn))
+  else if (in /= i .and. jn /= j) then
+    ir = chn%pid(in,j)
+    if (ir <= 0 .or. ir == ip) return
+    if (chn%pid(i,jn) /= ir) return
+    zc = max(chn%pzl(i,j), chn%pzl(in,jn), chn%pzl(in,j), chn%pzl(i,jn))
+  else
+    return
+  end if
+  wall = zc > max(g%z(i,j), g%z(in,jn))
+end subroutine
+
+
+!----------------------------------------------------------------------
+! エッジ (i,j)-(in,jn)(k は中心から近傍への向き 1〜8)の水田の区画の畦畔・落水口の種類
+!   0: なし、1: 畦畔(天端 zc)、2: 落水口(天端 zc の畦畔に装置がある)。畦畔が立つエッジは pwall_crest が
+!   決める。落水口は m_swflow_enc_set_plot_walls が天端より低い先だけを許す。静的
 !----------------------------------------------------------------------
 module function pwall_kind(g, i, j, k, in, jn, zc) result(kind)
   type(t_geoinfo), intent(in) :: g
   integer, intent(in) :: i, j, k, in, jn
   real, intent(out) :: zc
   integer :: kind
-  integer :: ip, ir
+  logical :: wall
 
   kind = 0
-  zc = 0.0
-  ip = chn%pid(i,j)
-  if (ip /= chn%pid(in,jn)) then
-    zc = max(chn%pzl(i,j), chn%pzl(in,jn))
-    kind = 1
+  call pwall_crest(g, i, j, in, jn, wall, zc)
+  if (.not. wall) return
+  kind = 1
+  if (chn%pid(i,j) /= chn%pid(in,jn)) then
     if (chn%pod(i,j) == k .or. chn%pod(in,jn) == 9 - k) kind = 2
-  else if (in /= i .and. jn /= j) then
-    ir = chn%pid(in,j)
-    if (ir <= 0 .or. ir == ip) return
-    if (chn%pid(i,jn) /= ir) return
-    zc = max(chn%pzl(i,j), chn%pzl(in,jn), chn%pzl(in,j), chn%pzl(i,jn))
-    kind = 1
-  else
-    return
   end if
-  if (.not. (zc > max(g%z(i,j), g%z(in,jn)))) kind = 0
 end function
 
 
