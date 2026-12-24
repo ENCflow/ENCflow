@@ -1,0 +1,76 @@
+!======================================================================
+! examples/first_flush: 市街地の初期雨水をためる — 夕立(1 時間に 20 mm)、汚れの多い街区が上流、出口に 2.5 mm 分の貯留槽
+!   模擬の市街地(1.1 km × 0.55 km)に雨を降らせ、屋根・舗装・道路の汚れが側溝と幹線の水路を通って川へ出るまでを
+!   計算する。初めの濃い水をためる貯留槽は、水路のセルに置いたため池(fn_rscap)で表す(README)。
+!   このファイルは shower_up_outlet の注釈付きの雛形。ほかのケースの param_<ケース>.txt は、make_init.py が雨・汚れの
+!   分布・貯留槽・結果などの行を差し替えて書く。入力は make(make_init.py)が input_dx10/ に作る
+!======================================================================
+&list_sysparam
+  dt = 1.5                  ! 時間刻み (s)
+  t0 = 0
+  tt_c = '2h'               ! 計算終了。雨は初めの 1 時間
+  dt_disp_c = '30m'
+  dt_file = 120             ! 分布の出力 (s)。貯留槽にたまった水の量 Hrs の読み取りにも使う
+  dt_recrd = 60             ! 測線と水質の台帳(wq.csv)の出力 (s)
+  dd = 1e-4                 ! 移動限界水深 (m。既定の 1e-3 では、屋根や舗装の薄い流れが止まり、洗い出しも止まる)
+  dv = 1e-4                 ! 摩擦項の水深の下限 (m。dd にそろえる)
+  fn_geoinfo = '-'          ! 地形・粗度・側溝・貯留槽(下の &list_geoinfo)
+  fn_channel = '-'          ! 側溝と水路の幅(下の &list_channel)
+  fn_boundary = '-'         ! 川への出口(下の &list_bound_edge)
+  fn_precip = '-'           ! 降雨(下の &list_precip)
+  fn_intercept = '-'        ! 初期損失と、庭へのしみ込み(下の &list_intercept)
+  fn_wq = '-'               ! 汚れの洗い出しと輸送(下の &list_wq)
+  fn_record = 'input_dx10/record.txt'       ! 幹線の水路の測線(汚れの多い街区の下流・貯留槽の上流・川への出口)
+  dir_data = 'input_dx10'
+  dir_result = 'result_shower_up_outlet'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_hrs = 1             ! 貯留槽にたまった水の深さ Hrs
+  f_check_cfl = 1
+/
+
+&list_geoinfo
+  nx = 115
+  ny = 55
+  dx = 10
+  dy = 10
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 地盤高 (m。道路の面、縁石の分だけ高い街区)
+  f_rntype = 1
+  fn_rn = 'rn.txt'          ! Manning の n(道路と水路 0.015、屋根 0.02、庭 0.10)
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 計算する範囲(町と、川へ出る水路)
+  fn_rw = 'rw.txt'          ! 側溝と水路のあるセル
+  fn_depth_rw = 'depth.txt' ! 道路の面から側溝・水路の底までの深さ (m)
+  fn_rscap = 'rscap_outlet.txt'             ! 貯留槽の容量 (m。セルの面積あたりの深さ)。正の値のセルが貯留槽
+/
+
+&list_channel
+  fn_width = 'width_outlet.txt'             ! 側溝と水路の幅 (m)。貯留槽のセルは 0(セル全体を水路にする)
+/
+
+&list_bound_edge
+  f_bc_e = 1                ! 東の辺(幹線の水路の終わり = 川)は自由流出。ほかの辺は壁
+/
+
+&list_precip
+  prtype = 1                ! 町全体に一様な雨
+  prval(:,1) = 0, 0         ! 時刻 (min), 強さ (mm/h)。三角形で、合計 20 mm
+  prval(:,2) = 30, 40
+  prval(:,3) = 60, 0
+/
+
+&list_intercept
+  f_icmodel = 2             ! 初期損失と、その後にしみ込む割合
+/
+
+&list_intercept_initloss
+  fn_icsmax = 'loss.txt'    ! 初期損失 (mm)。屋根・舗装・道路 1、庭 10
+  fn_icalpha_full = 'infil.txt'             ! その後の雨のうち、しみ込んで流れ出ない割合。庭 0.8、ほかは 0
+/
+
+&list_wq
+  fn_wq_bd0 = 'load_up.txt' ! 雨の前にたまっている汚れ (kg/ha)
+  wq_pool_frac = 0.12, 0.88 ! 汚れのうち、速く洗われる分と遅く洗われる分の割合(例題 street_washoff の土砂 D5)
+  wq_wash_kr = 500, 60      ! 雨滴型の洗い出し係数 (1/m)。速い成分、遅い成分
+/

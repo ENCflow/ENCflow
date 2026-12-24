@@ -464,6 +464,11 @@ surface) and `in_bldup_g` (cumulative buildup), `wash_g` (cumulative washoff), `
 [ledger](#ledger). A first flush is seen by overlaying the load `L` of a
 [transect](#probes-and-transects) with the discharge time series.
 
+A tank that stores the first runoff can be represented by a [pond](geoinfo.md#ponds) (`fn_rscap`) in a channel cell. The
+pond takes in all the water that arrives until it is full, and then lets the rest pass. The stored matter is read from
+`mass_rs_g` of the ledger. The [example first_flush](../../../examples/first_flush/en/README.md) shows how to choose the
+volume and the place.
+
 ## Concentration by evaporation, precipitation and dissolution (wq_csat, wq_kdis)
 
 Equations and the sources of the representative values: [supplement](wq_models.md#8-concentration-by-evaporation-precipitation-and-dissolution).
@@ -1093,6 +1098,7 @@ Points to note:
 - [test/sewer_wq](../../../test/sewer_wq/en/README.md): regression of sewer surcharge in a town with a conduit network (agreement with the reference results; how the network was built: [examples/sewer_hybrid](../../../examples/sewer_hybrid/)).
 - [examples/street_washoff](../../../examples/street_washoff/en/README.md): washoff of street sediment compared with the measurements of a full-scale street experiment (discharge into the gully pots, mass and places of the sediment left, concentration at the inlets).
 - [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): arrival, peak concentration and passage of a tracer released in a canal, compared with the measurements of an experiment in 1960; also the spreading of a release from the bank.
+- [examples/first_flush](../../../examples/first_flush/en/README.md): how much less pollution reaches the river from a synthetic town when the first flush is stored, for different volumes and places of the tanks and different distributions of the load.
 - [examples/terminal_lake](../../../examples/terminal_lake/en/README.md): the shrinking of a lake whose inflow decreased and the rise of its salinity, the salt left on the exposed lake bed, and how it dissolves when the level recovers (comparison of mixing, solubility and dissolution rate).
 - [examples/irrigation_salt](../../../examples/irrigation_salt/en/README.md): salt accumulating in the soil of an irrigated field and the effect of a drain (decades computed with time compression).
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) (supplementary cases): a conservative tracer with a concentration of 1 on the surcharged water (`wq_gwc_conc = 1`), used to read the share of the flood water that came through the sewers (the surface concentration C) and the volume of surcharged water (`in_gwc_g`).
@@ -1142,7 +1148,9 @@ are the following.
   Two comparisons with measurements have been made: the washoff of street sediment
   ([example street_washoff](../../../examples/street_washoff/en/README.md)) and a tracer released in a straight canal
   ([example canal_tracer](../../../examples/canal_tracer/en/README.md)). The water quality of catchments and lakes, and of
-  natural rivers with bends and pools, has not been compared with measurements.
+  natural rivers with bends and pools, has not been compared with measurements. For the first flush of a whole town (the
+  [example first_flush](../../../examples/first_flush/en/README.md)), the only thing checked is that the runoff fraction,
+  the mean concentration and the load to the river fall within measured ranges.
 
 ## References
 

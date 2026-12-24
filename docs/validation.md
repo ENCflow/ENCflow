@@ -509,6 +509,7 @@
 比べる相手のまだない例題です。
 
 - [catchment_metal](../examples/catchment_metal/README.md) — 流域の重金属(地表・地下水・貯留タンクを 1 つずつ足す)
+- [first_flush](../examples/first_flush/README.md) — 市街地の初期雨水をためる量と、貯留槽の置き場所(汚れの量は、濃度が実測の範囲に入るように決めた)
 - [irrigation_salt](../examples/irrigation_salt/README.md) — 灌漑した畑の土にたまる塩と、排水路の効果
 - [terminal_lake](../examples/terminal_lake/README.md) — 流入が減って縮み、塩の濃くなる湖
 

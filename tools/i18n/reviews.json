@@ -203,11 +203,11 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "96daf2665b5a0b03745f1a40b9834a2f550ac65cb0aace732d504fefb66221f7",
-      "target_sha256": "428bfb46ac124ddf7e3b01826d645c79be67f2a586e449b9fce4887b91706d1a",
-      "reviewer": "Claude (Claude Code session; merge of main (restart fix, developer.md §7.11) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the lines changed on both sides were combined by hand in both languages), and the merged passages were read)",
+      "source_sha256": "a031907b6ec735a20b5afdb84c9dcd557b0b52a4653eaac835ca616dad7957c3",
+      "target_sha256": "10b25ed84fb2b819fd81124b232cf7907a4cd1c957e2e2e0e2fd47ebac56b0d5",
+      "reviewer": "Claude (Claude Code session; merge of main (tsunami sediment examples and coastal forest loss, developer.md §207–§214) with this branch (first_flush): both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the two sides' changes, checked with git diff)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/channel_models.md",
@@ -311,9 +311,9 @@
     {
       "source": "docs/users_guide/forcing.md",
       "target": "docs/en/users_guide/forcing.md",
-      "source_sha256": "8e57e61228f3efaeb3fd388c01b97dc886865f7fd40c0421613c5d560a322b5f",
-      "target_sha256": "aa1a1d3fd8c8f31ecf33140d5965d1cef6bd3d1b14b6a24f4adf575db2c5882f",
-      "reviewer": "Claude (Claude Code session; one item for street_washoff added to the list of examples in both files; compared; no other text changed)",
+      "source_sha256": "852dfcd3edf5b898faedb1104707ad97d3c71a05468ca086402dd28ed4193e0c",
+      "target_sha256": "f0f0dfd314273a750012c5c3935936f4a165f36d9125ce68c34c07b6efa05124",
+      "reviewer": "Claude (Claude Code session; one line in the example list added in both files; compared the text and the numbers; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -338,11 +338,11 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "03eff07b441638146a3df04ef9c6c4b30c133ca357d87dbb005f8efb951981ef",
-      "target_sha256": "e9b263f596d31bd6c078dedcb88fb518d2baff7027d220662029c5cdb60bb778",
-      "reviewer": "Claude (Claude Code session; merge of main (canal_tracer) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
+      "source_sha256": "3674a4d779cb894f6e427e5e15c4706f4d08ba04575c278a59bfe4ec047edfb4",
+      "target_sha256": "c085222dccb92bb1016650bf95237d6524fac9dc8ca4c8d65a4c3b7612a8b7a4",
+      "reviewer": "Claude (Claude Code session; merge of main (tsunami sediment examples and coastal forest loss, developer.md §207–§214) with this branch (first_flush): both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the two sides' changes, checked with git diff)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/geomorph.md",
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "b51739e0b1ba0382e2259fdbc8b4b5e3b04cb5c36bf081359fbd047d96cdbc71",
-      "target_sha256": "61b833c7004650184a048fbac87de2203d93e10d4756abfc9a32df842f0fc532",
-      "reviewer": "Claude (Claude Code session; merge of main: the lines added on both sides (the tsunami sediment work on main, and the link to the list of verification and validation here) stand together in both files; the changed lines of both sides compared between the two languages)",
+      "source_sha256": "5c3db4553eebb2cba42c46be4e194dc80e60e29a03ac370ff445771b880b1933",
+      "target_sha256": "26f2adcf9990ded09d42b656fd8122a2973d7a4783542668ea233806bd24b110",
+      "reviewer": "Claude (Claude Code session; merge of main (the list of verification and validation, developer.md §215) with this branch (first_flush): the merged files are each exactly the sum of the two sides' changes, checked with git diff, and the lines added on both sides were read against each other in the two languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -707,27 +707,27 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "185df964348b770f70664ac66adf107d1842f328ad1a90a3daab0be961cce3a0",
-      "target_sha256": "c15d04c1ae1b7765f40cd22c961e28b9783b83de571abf8bed74a3b484d37484",
-      "reviewer": "Claude (Claude Code session; wq_pool_frac added in both files: row and section on splitting the surface pool, the depth limit of the washoff, field B, ledger columns, restart, balance, tests, limits; compared the added text, the settings and all numbers; no other text changed)",
+      "source_sha256": "88441d529271230503dde6f13f7a67220c862a62952034206a49420c9fdf1347",
+      "target_sha256": "1b650bdf8a2539ccf1f6587a607b7f60423844d7ae59c8d064119eb6e446f5f3",
+      "reviewer": "Claude (Claude Code session; one paragraph on a tank for the first runoff, one sentence on what was checked and one line in the example list added in both files; compared the added text; no other text changed)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "e56038f2e2378750248870771417bd2a8254268b7301645ef28ce64b9e6bbeef",
-      "target_sha256": "82edd31ed3e9458cfdb26ffa734defa51be49bd89635fc062c6954b81856f1d7",
-      "reviewer": "Claude (Claude Code session; merge of main (wq_pool_frac, developer.md §206) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the number of parameters, changed on both sides, was set to the sum in both languages), and the merged passages were read)",
+      "source_sha256": "7d04620f4e4e4b88c7ef722e1ec5a4033ea4ed2118406e293f6b29e89144ad06",
+      "target_sha256": "ce1d96bc8b457f9371e99ceb02d9d36d6370dbf52303177888f156a7a62490e8",
+      "reviewer": "Claude (Claude Code session; merge of main (tsunami sediment examples and coastal forest loss, developer.md §207–§214) with this branch (first_flush): both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the two sides' changes, checked with git diff)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "9b3c5a402206e1b0f6740b6b4c9814f9b8f2222ab6feff3a54ca40abda752028",
-      "target_sha256": "4e9689538745da7718687d4e245a4b641c07c10c62c5d48122051a6bc283a427",
-      "reviewer": "Claude (Claude Code session; rows of the seven cases that had entered main were added, and the wallflow and tsunami_harbor rows and the introductions of fields 5 and 9 were changed; both languages were written together, the changed lines read in both, and the numbers compared by script)",
+      "source_sha256": "cccc3241d3e48e38a6db7f9b90981414d3c1d717863e81d58f39231628112a55",
+      "target_sha256": "0850f3b223e43b36b0297e5970fd029c4c670c3cdb38601b30916d566c084eeb",
+      "reviewer": "Claude (Claude Code session; one row added for examples/first_flush in the water-quality section, from the draft in handoff 00dc; both languages read against the README of the example and against each other)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -1022,9 +1022,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "f98e5ed05128fb801d86bede33797b419f08d81aded4765d498f12487c4b2726",
-      "target_sha256": "c74c0f54c5d413dbb5de40380a9907e67b6c2e1bb7f70115d612a0f5a69d36c7",
-      "reviewer": "Claude (Claude Code session; merge of main: the lines added on both sides (the tsunami sediment work on main, and the link to the list of verification and validation here) stand together in both files; the changed lines of both sides compared between the two languages)",
+      "source_sha256": "63c3d777ccc699a6d669d38f58bc1906ab6ca7f287d288d3ff294b272c3cce23",
+      "target_sha256": "7efe81c16d736b98470f2e60a776ff50b2f8377ef39dfa33b8080707d7f96d92",
+      "reviewer": "Claude (Claude Code session; merge of main (the list of verification and validation, developer.md §215) with this branch (first_flush): the merged files are each exactly the sum of the two sides' changes, checked with git diff, and the lines added on both sides were read against each other in the two languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -2818,6 +2818,15 @@
       "reviewer": "Claude (Claude Code session; example reruns with f_opening_dynamic default 3)",
       "method": "assistant",
       "reviewed_on": "2026-10-31"
+    },
+    {
+      "source": "examples/first_flush/README.md",
+      "target": "examples/first_flush/en/README.md",
+      "source_sha256": "2c9485c0fd69ed4b38c2aa7a20c6b3c2c795f08e6a7b19bf94abc039756dce41",
+      "target_sha256": "5ff1182e12ee1a2a2357cdeba2b8c3b4a8aa065bd5d655936badac3e092f8c2a",
+      "reviewer": "Claude (Claude Code session; new example; both files compared section by section, all numbers, the tables, the formula, the commands, links and the list of contents)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/floodplain_forest/README.md",

@@ -527,6 +527,7 @@ Cases that only check conservation or a property.
 Examples that have nothing to compare with yet.
 
 - [catchment_metal](../../examples/catchment_metal/en/README.md) — Heavy metals in a catchment (adding surface water, groundwater and tanks one at a time)
+- [first_flush](../../examples/first_flush/en/README.md) — Volume and place of the tanks that store the first flush of a town (the load is chosen so that the concentration falls within the measured range)
 - [irrigation_salt](../../examples/irrigation_salt/en/README.md) — Salt accumulating in the soil of an irrigated field, and the effect of a drain
 - [terminal_lake](../../examples/terminal_lake/en/README.md) — A lake shrinking and becoming saltier as its inflow decreases
 
