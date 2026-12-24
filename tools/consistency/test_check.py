@@ -1344,7 +1344,7 @@ class ValidationTest(unittest.TestCase):
         rel = self.JA if source is VAL_JA else self.EN
         self.assertTrue(errors[0].startswith(f"{rel}:{line_of(source, marker)}: "), errors[0])
         self.assertIn(fragment, errors[0])
-        self.assertIn("developer.md §217", errors[0])
+        self.assertIn("developer.md §215", errors[0])
 
     def test_clean(self):
         errors, notes = check.check_validation(validation_repo())
@@ -1364,7 +1364,7 @@ class ValidationTest(unittest.TestCase):
         errors = self.errors(extra=("examples/new", "examples/benchmark/b2"))
         self.assertEqual([e.partition(" is missing. ")[0] for e in errors],
                          [f"{rel}: examples/{c}" for rel in (self.JA, self.EN) for c in ("benchmark/b2", "new")])
-        self.assertIn("'理論とも計測とも比べていないもの' (developer.md §217)", errors[0])
+        self.assertIn("'理論とも計測とも比べていないもの' (developer.md §215)", errors[0])
 
     def test_table_and_list_exclude_each_other(self):
         twice = "- [test/t2](../test/t2/README.md) — 水量が保たれる\n"

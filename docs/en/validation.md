@@ -74,11 +74,11 @@ An overview of what has been compared.
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments |
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, tidal response, freshwater lenses, exchange of salt water | Tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits | None yet |
-| [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour and through a forest |
+| [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour and through a forest, a dune eroded by a tsunami in a large flume |
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiment of rip currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
-| [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts | None yet |
+| [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | None yet |
 | [10. Water quality](#10-water-quality) | Numerical diffusion, complete mixing, precipitation and dissolution of salt, washoff | Washoff of street sediment, tracer in a canal (field) |
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava | Rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
@@ -113,7 +113,7 @@ breach spreads.
 | Lateral inflow into a one-cell-wide channel | Ordinary differential equation of spatially varied flow | Depth 0.998–1.000 times. Artificial head loss at a 90° bend 0.000 m | [test/bendloss](../../test/bendloss/en/README.md) |
 | Water surface at a free overfall, and position of a hydraulic jump | 1-D theory of critical flow, gradually varied flow and the hydraulic jump | Pond depth ±1.2 %. The shelf before the drop is 4–10 % deeper, and the jump stands 50–112 m (1–2 cells) upstream | [test/brink](../../test/brink/en/README.md) |
 | Discharge over weirs and cliffs made of terrain cells | Critical-flow theory | 0.83–1.02 times with `f_overfall = 1` (1.35 for one low step). With the default 0, 0.10–8.55 times, smaller for higher steps | [test/overfall](../../test/overfall/en/README.md) |
-| Overflow of levees, seawalls and paddy ridges (walls on cell boundaries) | Weir formula per unit length of the wall | Within 0.5 % of a value that depends only on the direction; for walls oblique to the grid that value is up to 8 % above the formula | [test/wallflow](../../test/wallflow/en/README.md) |
+| Overflow of levees, seawalls and paddy ridges (walls on cell boundaries) | Weir formula per unit length of the wall | Within 0.5 % of a value that depends only on the direction; for walls oblique to the grid that value is up to 8 % above the formula. Velocity in the land cells beside the wall within 0.6 % | [test/wallflow](../../test/wallflow/en/README.md) |
 | Backwater caused by the loss at a confluence | 1-D momentum theory | Too small: 0.33–0.88 on a scale from 0 (no loss) to 1 (theory). Closer to the theory on finer grids | [test/tjunction](../../test/tjunction/en/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/en/README.md) |
 | Reach of a tributary affected by the level of the main river (backwater) | 1-D gradually varied flow equation | Depth within 2 cm. Length of the affected reach within one cell (100 m) | [confluence_backwater](../../examples/confluence_backwater/en/README.md) |
 | Cross-channel profile and discharge of flow down a V-shaped valley | Exact solution in which the velocity of each line of cells depends only on its flow depth | Discharge within 1 % with 4 neighbours, 0.84–0.97 times with the default 8 neighbours | [test/vchannel](../../test/vchannel/en/README.md) |
@@ -281,7 +281,9 @@ Examples that have nothing to compare with yet.
 The one-layer non-hydrostatic correction reproduces the wave speed and dispersion of the equations it solves. It lacks a mechanism that
 damps waves about to break, so undular bores and the run-up of breaking waves come out too large. For model tsunamis the shallow water
 computation gives roughly the right water levels and eroded volume, but neither the local scour at the tip of structures nor flow that
-shoots up when it hits a building. Records of real tsunamis have not been compared.
+shoots up when it hits a building. The total sand carried inland is 0.6–1.1 times the measured one with the default settings, but it settles
+too far inland, and the amount changes 4–5-fold with the choice of the pickup formula and the settling coefficient. Records of real tsunamis
+have not been compared, except for the order of magnitude of the thickness of deposits.
 
 ### Compared with analytical solutions and theory
 
@@ -301,7 +303,8 @@ shoots up when it hits a building. Records of real tsunamis have not been compar
 |---|---|---|---|---|
 | Run-up of a breaking solitary wave on a beach | Empirical relation (run-up law of breaking waves from the experiments of Synolakis 1987) | The breaking switch lowers the excessive run-up from 0.707H to 0.555H | 31 % above the run-up law of 0.424H (+9 % with a finer grid and time step, friction and eddy viscosity). Not judged | [test/nhbreak](../../test/nhbreak/en/README.md) |
 | Bores running up meandering channels | Flume experiments (Kobayashi et al. 2019, 2021) | Broken bores with the hydrostatic model: height within 4 %, arrival within 0.03 s | The first wave of undular bores (relative to the theoretical bore height) is 0.4 too small on average with the hydrostatic model and 0.4 too large with the non-hydrostatic one. It grows along the channel instead of decreasing as measured | [tsunami_meander](../../examples/tsunami_meander/en/README.md) |
-| Tsunami entering a harbour, and bed changes around the breakwaters | Basin experiment (Fujii et al. 2009) | Eroded volume 68.8 L (measured 66.5 L, no fitted coefficient). Position and depth of the erosion inside the main breakwater and off the entrance | The largest level is 7.9 cm on average, below the measured 9.0 cm. Scour at the tip of the main breakwater 1.4 cm (measured 4.9–5.4 cm). The deposited volume is half of the measured one | [tsunami_harbor](../../examples/tsunami_harbor/en/README.md) |
+| Tsunami entering a harbour, and bed changes around the breakwaters | Basin experiment (Fujii et al. 2009) | Eroded volume 68.8 L (measured 66.5 L, no fitted coefficient). Position and depth of the erosion inside the main breakwater and off the entrance | The largest level is 7.9 cm on average, below the measured 9.0 cm. Scour at the tip of the main breakwater 1.4 cm (measured 4.9–5.4 cm). The deposited volume is half of the measured one (80 % with other formulas for pickup and settling) | [tsunami_harbor](../../examples/tsunami_harbor/en/README.md) |
+| Dune eroded by a tsunami, and sand deposited on land | Nine experiments in a 205 m long wave flume (Yoshii et al. 2017, 2018) | Rms difference of the level 0.3–5.0 cm and of the velocity 0.12–0.80 m/s. Total sand carried inland 0.6–1.1 times the measured one (default settings) | The centroid of the deposit lies 5.5 m too far inland on average, and 2–9 times the measured sand overflows the end of the flume. Suspended concentration 0.6–0.7 % (measured 1.8–2.9 %). Scour behind the dune 20 % of the measured one or less | [tsunami_dune](../../examples/tsunami_dune/en/README.md) |
 | Tsunami passing a model mangrove forest | 1/16 scale basin experiment (Tomiczek et al. 2020) | In the 6 trials with a forest, depth behind the forest −6 to −17 % and force on a building +3 to +36 % (drag set from the dimensions of the model) | In the 3 trials without a forest the depth is 2.1–2.6 times and the force 1.1–1.8 times the measured one, so the reduction by the forest does not agree | [tsunami_mangrove](../../examples/tsunami_mangrove/en/README.md) |
 
 ### Compared with neither
@@ -314,6 +317,8 @@ Examples that have nothing to compare with yet.
 
 - [tsunami_fault](../../examples/tsunami_fault/en/README.md) — Tsunami generated from a fault (the utility that computes the sea-bed displacement is checked against the table of Okada 1985)
 - [tsunami_coast](../../examples/tsunami_coast/en/README.md) — Subsidence or uplift of the coast and the delay of the offshore tsunami
+- [tsunami_deposit](../../examples/tsunami_deposit/en/README.md) — Sand and mud laid on a lowland by a tsunami, and the effect of a levee and a forest (field deposits are shown only for the order of magnitude)
+- [tsunami_treeloss](../../examples/tsunami_treeloss/en/README.md) — Scour of the floor of a coastal forest by a tsunami, and trees that fall and are washed away
 - [landslide_tsunami](../../examples/landslide_tsunami/en/README.md) — Tsunamis generated by landslides and debris flows entering water
 
 ## 6. Coastal waves, currents and littoral drift
@@ -369,6 +374,8 @@ landforms.
 | Bed load on a steep gravel bed (partitioning of the resistance) | Formula of Ashida and Michiue | 0.9993–1.0004 times | [test/taupart](../../test/taupart/en/README.md) |
 | Coarsening of a bed of mixed grain sizes (armouring) | Theory of static armour, class-wise formula of Ashida and Michiue | Lowering of the bed agrees. Sediment outflow 1.0007–1.0008 times | [test/bedmix](../../test/bedmix/en/README.md) |
 | Suspended sediment in a uniform channel flow | Equilibrium concentration, rate of approach to equilibrium | Equilibrium concentration within 1.5e-6. The rate of approach matches the discrete formula and is 1.0–1.2 % faster than the continuous solution | [test/suspend](../../test/suspend/en/README.md) |
+| Suspended sediment in fast flow (vertical concentration profile, pickup function) | Equilibrium concentration formula, discretised prediction of the rate of approach to it | Equilibrium concentration within 4.5e-6, rate of approach within 3.7e-4. The formulas themselves are not compared with measurements | [test/suspbeta](../../test/suspbeta/en/README.md) |
+| Sand moved by the turbulence in the wakes of stems | Formulas of the equilibrium concentration and of bed load | Equilibrium concentration within 2.4e-7, bed change by bed load within 5.4e-7. The formula of the coefficient itself is not compared with measurements | [test/vegturb](../../test/vegturb/en/README.md) |
 | Suspended sediment carried by the secondary flow of a bend | Theoretical flux (formula applied to the computed flow) | 0.993–1.039 times. Smaller than the theory near the walls | [test/secsusp](../../test/secsusp/en/README.md) |
 | Incision of bedrock by flowing water | Analytical solution of the self-cover, steady long profile | Self-cover 4.1e-8. The steady slope is 0.5–2.2 % gentler. Incision rate of the example within 2.2 % | [test/rockinc](../../test/rockinc/en/README.md)<br>[bedrock_cover](../../examples/bedrock_cover/en/README.md) |
 | Erosion by rain of cliffs and slopes without surface flow (a formula of ENCflow's own) | Independent computation (1-D recomputation), analytical solution of each column | Agree to the printed digit (0.1 mm) | [test/splash](../../test/splash/en/README.md)<br>[test/splashstrata](../../test/splashstrata/en/README.md)<br>[test/splashsat](../../test/splashsat/en/README.md) |
@@ -390,6 +397,7 @@ Cases that only check conservation or a property.
 
 - [test/fluvial](../../test/fluvial/en/README.md) — A collapsing water mound moves the bed and conserves the sediment
 - [test/bankface](../../test/bankface/en/README.md) — Bed load does not pass through dry bank faces, and sediment is conserved
+- [test/wallsed](../../test/wallsed/en/README.md) — Bed load and littoral drift do not pass the walls of levees and seawalls, and sediment is conserved on each side
 - [test/bendsed](../../test/bendsed/en/README.md) — The outer bank of a bend becomes deeper than the inner bank
 - [test/berode](../../test/berode/en/README.md) — The volume of bank erosion is proportional to the erosion coefficient
 - [test/repose](../../test/repose/en/README.md) — A collapsing sand cone stops at a slope no steeper than the angle of repose
@@ -454,8 +462,9 @@ Examples that have nothing to compare with yet.
 
 ## 9. Driftwood and debris of buildings
 
-The backwater of jammed driftwood and the clogging of culverts agree with the formulas they assume. The coefficients of those formulas and
-the movement of driftwood and debris themselves have been compared neither with experiments nor with the field.
+The backwater of jammed driftwood, the clogging of culverts, and where and when trees are lost to the flow agree with the formulas they
+assume. The coefficients of those formulas, the way trees fall, and the movement of driftwood and debris themselves have been compared
+neither with experiments nor with the field.
 
 ### Compared with analytical solutions and theory
 
@@ -463,10 +472,12 @@ the movement of driftwood and debris themselves have been compared neither with 
 |---|---|---|---|
 | Backwater and capture of accumulated driftwood | Gradually varied flow with resistance, solution of the capture rule | Rise of the water level 0.986–1.005 times. Captured share 1.005–1.013 times | [test/driftwood](../../test/driftwood/en/README.md) |
 | Discharge of a culvert clogged by driftwood | Discharge law including the loss | Within 0.04–0.11 % | [test/driftwood](../../test/driftwood/en/README.md) |
+| Where and when trees are lost by scour or by the force of the flow | Formulas of the root depth, the root strength and the moment of the flow | The places agree, the times agree within one step (5 s), and so does the volume handed to the driftwood. The formulas themselves are not compared with experiments | [test/vegloss](../../test/vegloss/en/README.md) |
 
 ### Compared with experiments and field observations
 
-None yet. Comparisons with flume experiments of driftwood jamming at bridges and with surveys of flood and tsunami debris are needed.
+None yet. Comparisons with flume experiments of driftwood jamming at bridges, with surveys of flood and tsunami debris, and with surveys of
+trees lost from coastal forests are needed.
 
 ### Compared with neither
 

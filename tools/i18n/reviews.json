@@ -725,11 +725,11 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "4a83f02485d343c0e75dfabcc4589febd80a164605cd34c5d4652c2f109b83f7",
-      "target_sha256": "1a4db621e46112c7affa6f21880219654bacbc9fe084c87298e058fd6eebcafc",
-      "reviewer": "Claude (Claude Code session; new page: the Japanese and English rows were written together, the numbers and setting names of every row were compared between the two languages by script, and both pages were read through)",
+      "source_sha256": "9b3c5a402206e1b0f6740b6b4c9814f9b8f2222ab6feff3a54ca40abda752028",
+      "target_sha256": "4e9689538745da7718687d4e245a4b641c07c10c62c5d48122051a6bc283a427",
+      "reviewer": "Claude (Claude Code session; rows of the seven cases that had entered main were added, and the wallflow and tsunami_harbor rows and the introductions of fields 5 and 9 were changed; both languages were written together, the changed lines read in both, and the numbers compared by script)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/windows.md",

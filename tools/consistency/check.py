@@ -78,7 +78,7 @@ usecases: 用途集(docs/users_guide/usecases.md と英語版)と、ユーザー
      用途集の同じ項目へリンクする対応済みの行のどれかと同じ(リンク先はリポジトリの根からのパスで比べる)で、日英で同じ
      行を同じ順に並べる
 validation: 検証の一覧(docs/validation.md と英語版)を調べる(何と比べて、どこまで合い、どこが合わないかを、分野の節ごとに
-  2 つの表で示し、比べていないケースも隠さずに挙げる規約。developer.md §217)。
+  2 つの表で示し、比べていないケースも隠さずに挙げる規約。developer.md §215)。
   1. すべての検証ケース(test/ の README を持つディレクトリ。Scripts を除く)と例題(examples/ の README を持つディレクトリ。
      List_samples を除く。VAL_GROUPS のディレクトリは、その下のケース)が、分野の節(番号付きの ##)の表か、「理論とも
      計測とも比べていないもの」の一覧のどちらかにある(両方にあるのは誤り。表の行は複数あってよく、一覧には 1 回だけ)
@@ -302,7 +302,7 @@ UC_ITEM = re.compile(r'^<a id="(uc-[a-z0-9-]+)"></a>\*\*[^*]+\*\*$')
 UC_NAME = re.compile(r"^\[([^\]]+)\]\(#(uc-[a-z0-9-]+)\)$")
 UC_ANCHOR_LINK = re.compile(r"\]\(#(uc-[a-z0-9-]+)\)")
 GUIDE_UC_NAME = re.compile(r"^\[([^\]]+)\]\(users_guide/usecases\.md#(uc-[a-z0-9-]+)\)$")
-# 検証の一覧の書き方(分野の節ごとの 2 つの表と、比べていないケースの一覧。developer.md §217)
+# 検証の一覧の書き方(分野の節ごとの 2 つの表と、比べていないケースの一覧。developer.md §215)
 VALIDATION = {"ja": "docs/validation.md", "en": "docs/en/validation.md"}
 VAL_HEADINGS = {"ja": ("解析解・理論と比べる", "実験・現地観測と比べる", "理論とも計測とも比べていないもの"),
                 "en": ("Compared with analytical solutions and theory", "Compared with experiments and field observations",
@@ -1220,7 +1220,7 @@ def validation_page(rel: str, source: str, lang: str, root: Path, cases: list[st
         n = len(visible(cell))
         if n > limit:
             errors.append(f"{rel}:{no}: {what} has {n} visible characters, over the limit of {limit}. Keep it to the "
-                          f"point and leave the details to the README of the case (developer.md §217)")
+                          f"point and leave the details to the README of the case (developer.md §215)")
 
     for no, line in enumerate(source.split("\n"), 1):
         if line.startswith("## "):
@@ -1235,7 +1235,7 @@ def validation_page(rel: str, source: str, lang: str, root: Path, cases: list[st
             part = heads.index(title) if title in heads else None
             if part is None or part in sec["heads"] or (sec["heads"] and part < sec["heads"][-1]):
                 errors.append(f"{rel}:{no}: the headings of a field are, once each and in this order, "
-                              f"{', '.join(map(repr, heads))}; found {title!r} (developer.md §217)")
+                              f"{', '.join(map(repr, heads))}; found {title!r} (developer.md §215)")
             if part is not None:
                 sec["heads"].append(part)
             continue
@@ -1248,11 +1248,11 @@ def validation_page(rel: str, source: str, lang: str, root: Path, cases: list[st
                 m = VAL_ITEM.match(line)
                 if not m:
                     errors.append(f"{rel}:{no}: an item of {heads[2]!r} is '- [case](page) — what the case shows' "
-                                  f"(developer.md §217)")
+                                  f"(developer.md §215)")
                     continue
                 case, why = validation_link(m.group(1), rel, lang, root, cases)
                 if why:
-                    errors.append(f"{rel}:{no}: {why} (developer.md §217)")
+                    errors.append(f"{rel}:{no}: {why} (developer.md §215)")
                 over(no, f"the description of {case}", m.group(2), item_limit)
                 sec["cases"][2].append((no, (case,)))
             continue
@@ -1268,40 +1268,40 @@ def validation_page(rel: str, source: str, lang: str, root: Path, cases: list[st
             if header != want:
                 errors.append(f"{rel}:{no}: the table header {header!r} is not "
                               + (repr(want) if want else "expected here: tables go under the first two headings of a field")
-                              + " (developer.md §217)")
+                              + " (developer.md §215)")
             continue
         if TABLE_RULE.fullmatch(line.strip()) or part not in (0, 1) or header != tables[part]:
             continue
         cells, names = table_cells(line), table_cells(tables[part])
         if len(cells) != len(names):
             errors.append(f"{rel}:{no}: a row has {len(cells)} cells; this table has {len(names)} columns "
-                          f"(developer.md §217)")
+                          f"(developer.md §215)")
             continue
         for cell, name, limit in zip(cells, names, limits[part]):
             if visible(cell) in VAL_BLANK:
                 errors.append(f"{rel}:{no}: the cell {name!r} is empty. State the result, unfavourable ones included "
-                              f"(policy.md, developer.md §217)")
+                              f"(policy.md, developer.md §215)")
             over(no, f"the cell {name!r}", cell, limit)
         row = []
         for one in UC_BR.split(cells[-1]):
             case, why = validation_link(one, rel, lang, root, cases)
             if why:
-                errors.append(f"{rel}:{no}: {why} (developer.md §217)")
+                errors.append(f"{rel}:{no}: {why} (developer.md §215)")
             row.append(case)
         sec["cases"][part].append((no, tuple(row)))
     for sec in sections:
         for part in (0, 1):
             if part not in sec["heads"]:
-                errors.append(f"{rel}:{sec['no']}: {sec['title']!r} lacks the heading {heads[part]!r} (developer.md §217)")
+                errors.append(f"{rel}:{sec['no']}: {sec['title']!r} lacks the heading {heads[part]!r} (developer.md §215)")
             elif not sec["cases"][part] and not sec["text"][part]:
                 errors.append(f"{rel}:{sec['no']}: {sec['title']!r}: nothing under {heads[part]!r}; write the table, or a "
-                              f"sentence saying that nothing has been compared yet (developer.md §217)")
+                              f"sentence saying that nothing has been compared yet (developer.md §215)")
         if 2 in sec["heads"] and not sec["cases"][2]:
             errors.append(f"{rel}:{sec['no']}: {sec['title']!r}: no case under {heads[2]!r}; remove the heading "
-                          f"(developer.md §217)")
+                          f"(developer.md §215)")
     if [name for _, name in summary] != [sec["title"] for sec in sections]:
         errors.append(f"{rel}: the table {VAL_SUMMARY[lang]!r} should list the numbered sections, one row each and in "
-                      f"order (developer.md §217)")
+                      f"order (developer.md §215)")
     return sections
 
 
@@ -1322,17 +1322,17 @@ def check_validation(root: Path) -> tuple[list[str], list[str]]:
                         compared.setdefault(case, no)
             for no, (case,) in sec["cases"][2]:
                 if case in listed:
-                    errors.append(f"{rel}:{no}: {case} is already listed at line {listed[case]} (developer.md §217)")
+                    errors.append(f"{rel}:{no}: {case} is already listed at line {listed[case]} (developer.md §215)")
                 listed.setdefault(case, no)
         for case in sorted(set(compared) & set(listed)):
             errors.append(f"{rel}:{listed[case]}: {case} is in a table (line {compared[case]}) and also listed as "
-                          f"{VAL_HEADINGS[lang][2]!r}; remove it from this list (developer.md §217)")
+                          f"{VAL_HEADINGS[lang][2]!r}; remove it from this list (developer.md §215)")
         for case in cases:
             if case not in compared and case not in listed:
                 errors.append(f"{rel}: {case} is missing. This page covers every test and example case: add a row to a "
                               f"table of its field (what the results are compared with, what agrees and what does not), "
                               f"or, if they are compared with neither theory nor measurements, an item to the list "
-                              f"{VAL_HEADINGS[lang][2]!r} (developer.md §217)")
+                              f"{VAL_HEADINGS[lang][2]!r} (developer.md §215)")
         rows = [sum(len(sec["cases"][k]) for sec in pages[lang]) for k in (0, 1, 2)]
         notes.append(f"info: {rel}: {len(pages[lang])} fields, {rows[0]} rows compared with theory, {rows[1]} with "
                      f"experiments or observations, {rows[2]} cases compared with neither")
@@ -1348,7 +1348,7 @@ def check_validation(root: Path) -> tuple[list[str], list[str]]:
                     no = en["cases"][part][k][0] if k < len(b) else en["no"]
                     want = ", ".join(a[k]) if k < len(a) else "nothing more"
                     errors.append(f"{VALIDATION['en']}:{no}: {en['title']!r}, {VAL_HEADINGS['en'][part]!r}: entry {k + 1} "
-                                  f"should be {want}, as in {VALIDATION['ja']} (developer.md §217)")
+                                  f"should be {want}, as in {VALIDATION['ja']} (developer.md §215)")
     return errors, notes
 
 
