@@ -570,7 +570,7 @@ does not reach half the experimental one. With `f_overfall = 1` the arrival time
   ground higher than its energy head
 - [Eight and four neighbours](connectivity.md) — how to join crest and wall cells
 - [Shallow water flow computation](swflow.md) — list and defaults of the parameters of `&list_enc`
-- docs/developer.md §201, §203 and §223 (record of the design, trials and verification)
+- docs/developer.md §201, §203 and §225 (record of the design, trials and verification)
 
 ## References
 

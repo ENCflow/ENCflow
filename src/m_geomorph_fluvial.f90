@@ -10,8 +10,8 @@ submodule(m_geomorph) m_geomorph_fluvial
   use m_parallel, only : par_info, par_stop, dcp, par_halo_cell
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
-  use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§223)
-  use m_swflow_enc, only : m_swflow_enc_edge_bedshare   ! 側方 Neumann の辺の面を横切る壁と破堤口(§220・§223)
+  use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§225)
+  use m_swflow_enc, only : m_swflow_enc_edge_bedshare   ! 側方 Neumann の辺の面を横切る壁と破堤口(§220・§225)
   use m_swflow_enc, only : chn, bcs, bc_open_face, bc_neumann_cell, bc_inflow_nooutflow, &
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
   use m_swflow_enc, only : gv_edge   ! 家屋の空隙率の辺の通過率(水の辺の流量と同じ。§148.4)
@@ -264,7 +264,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
   logical :: wfon, stk, asym      ! 波浪場の攪拌と輸送が有効・Stokes ドリフトを引く(GLM)・歪度と非対称の速度を足す
   logical :: pwon                 ! 水田の区画の畦畔がある(表現 B。掃流砂は畦畔を越えない。§127.11)
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
-  real :: wbr                     ! 堤防エッジのうち、全壊した破堤口として開いている割合(§223。堤防エッジでなければ 1)
+  real :: wbr                     ! 堤防エッジのうち、全壊した破堤口として開いている割合(§225。堤防エッジでなければ 1)
 
   ! 混合粒径(f_bedmix。§84.19)は、粒径階ごとの流束を作る手続きで(docs/mixed_sediment_plan.md §4)
   if (gm%f_bedmix > 0) then
@@ -327,7 +327,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
         ! (掃流砂は河道内に閉じる。越流時の土砂輸送は浮遊砂(移流が
         ! 壁を含む実フラックス mn1 を使う)が担う。§17 の壁は水理側で
         ! 動的(越流)だが、河床材料の掃流は堤防を越えないとする)。
-        ! 全壊した破堤口のエッジは、開いた割合 wbr だけ通す(f_br_flow = 1。§223)
+        ! 全壊した破堤口のエッジは、開いた割合 wbr だけ通す(f_br_flow = 1。§225)
         if (okc .and. g%x(in,jn) > 0) then
           if (g%sw(in,jn) <= 0) then
             ! 堤防エッジ判定は近傍が有効セルと確定してから行う
@@ -498,7 +498,7 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                   if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
                   ! 家屋の空隙率の辺の通過率 φ(水の辺の流量と同じ調和平均。§148.4)
                   if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)
-                  if (wbr < 1.0) gq = gq * wbr             ! 破堤口の端の半分だけ開いたエッジ(§223)
+                  if (wbr < 1.0) gq = gq * wbr             ! 破堤口の端の半分だけ開いたエッジ(§225)
                   end if
                   ! 可動層クランプ: 供給側(風上)セルの土層厚を超える
                   ! 浸食をこのエッジ単独で起こさない(複数エッジの同時
@@ -688,7 +688,7 @@ end subroutine
 ! 行 je+1 の冗長計算が含む)。写す元が域外・無効セルにかかる面(角)は従来のまま。
 ! 自セルと鏡像のセルの間に仮想壁面がある面は 0(内部の壁のエッジと同じ。§220。壁が辺に直角にまっすぐなら、写す元の
 ! エッジも壁で 0 なので、変わるのは壁が辺の手前で折れているときだけ)。全壊した破堤口が辺まで続く所では、境界の面も
-! 通す(m_swflow_enc_edge_bedshare。§223)。
+! 通す(m_swflow_enc_edge_bedshare。§225)。
 ! 書き手は境界面に接するセルだけ(ループ 1 の開境界の面と同じ = 競合なし)
 !----------------------------------------------------------------------
 subroutine neumann_bed_pass(gm, g, s)
