@@ -70,7 +70,7 @@ An overview of what has been compared.
 
 | Field | Analytical solutions and theory | Experiments and field observations |
 |---|---|---|
-| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city and of a levee breach, a forest on a floodplain |
+| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city, breaches of levees, a forest on a floodplain |
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, tidal response, freshwater lenses, exchange of salt water | Tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
@@ -78,7 +78,7 @@ An overview of what has been compared.
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiment of rip currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
-| [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | None yet |
+| [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | Flume experiments on the backwater of driftwood jams |
 | [10. Water quality](#10-water-quality) | Numerical diffusion, complete mixing, precipitation and dissolution of salt, washoff | Washoff of street sediment, tracer in a canal (field) |
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
@@ -102,8 +102,8 @@ advancing onto a dry bed (it lags), the discharge over steps higher than a cell 
 discharge of narrow V-shaped valleys (somewhat small), the loss at confluences (too small), the discharge through gates and openings where
 the flow contracts abruptly (about 10 % too large) and the level of rivers only a few cells wide (too high). In the benchmark of the UK
 Environment Agency, most flood levels lie within the range of the results of other models that solve the same equations. Compared with
-experiments, most depths agree to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests, and the speed
-at which the flood of a levee breach spreads.
+experiments, most depths agree to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests, the speed
+at which the flood of a levee breach spreads, and the discharge just after a breach opens (too large when only its width is given).
 
 ### Compared with analytical solutions and theory
 
@@ -118,6 +118,7 @@ at which the flood of a levee breach spreads.
 | Water surface at a free overfall, and position of a hydraulic jump | 1-D theory of critical flow, gradually varied flow and the hydraulic jump | Pond depth ±1.2 %. The shelf before the drop is 4–10 % deeper, and the jump stands 50–112 m (1–2 cells) upstream | [test/brink](../../test/brink/en/README.md) |
 | Discharge over weirs and cliffs made of terrain cells | Critical-flow theory | 0.83–1.02 times with `f_overfall = 1` (1.35 for one low step). With the default 0, 0.10–8.55 times, smaller for higher steps | [test/overfall](../../test/overfall/en/README.md) |
 | Overflow of levees, seawalls and paddy ridges (walls on cell boundaries) | Weir formula per unit length of the wall | Within 0.5 % of a value that depends only on the direction; for walls oblique to the grid that value is up to 8 % above the formula. Velocity in the land cells beside the wall within 0.6 % | [test/wallflow](../../test/wallflow/en/README.md) |
+| Flow through a levee breached to the ground | Free-overflow formula; energy equation of the flow over a step | Coefficient of falling flow 0.350, as in the formula. Level of submerged flow within 0.026 m. Bed of a channel with a fully breached levee within 2.9 mm of one without a levee | [test/breachflow](../../test/breachflow/en/README.md) |
 | Backwater caused by the loss at a confluence | 1-D momentum theory | Too small: 0.33–0.88 on a scale from 0 (no loss) to 1 (theory). Closer to the theory on finer grids | [test/tjunction](../../test/tjunction/en/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/en/README.md) |
 | Reach of a tributary affected by the level of the main river (backwater) | 1-D gradually varied flow equation | Depth within 2 cm. Length of the affected reach within one cell (100 m) | [confluence_backwater](../../examples/confluence_backwater/en/README.md) |
 | Cross-channel profile and discharge of flow down a V-shaped valley | Exact solution in which the velocity of each line of cells depends only on its flow depth | Discharge within 1 % with 4 neighbours, 0.84–0.97 times with the default 8 neighbours | [test/vchannel](../../test/vchannel/en/README.md) |
@@ -139,6 +140,7 @@ at which the flood of a levee breach spreads.
 | Dam-break flow from a gate hitting a building | Laboratory experiment (Soares-Frazão and Zech 2002, read from the figures of the benchmark report) | Depths around the building 14–18 mm off (rms; mean depths 63–86 mm), velocities 0.12–0.22 m/s off (means 1.1–1.3 m/s) | The hydraulic jump passes the points a few seconds early or late. The discharge through the narrow gate is 1.15 times the measured one, so the reservoir empties too early (a finer grid does not cure it) | [ea_2d_benchmark](../../examples/ea_2d_benchmark/en/README.md) |
 | Flood between the buildings of a city | 12 runs of a 1/100 scale model (Testa et al. 2007) | RMSE of the depth at 8 points in the city 0.74–1.32 cm on average (about 20 % of the depth, like the shallow water computations in the literature) | Just below the inlet the depth is 1.2–1.8 times too large. The front is 0.2–1.1 s early. On coarse grids with buildings as porosity, the default drag gives maximum depths 16–30 % low | [toce_urban](../../examples/toce_urban/en/README.md) |
 | Compound channel with a forest of cylinders on the floodplain | Field-scale flume experiment (Ji et al. 2026) | Water level within 3 mm (two roughness values were fitted to the drop of the water level and the share of the discharge) | The velocity inside the forest is 0.14 m/s, 3 times the measured 0.04 m/s. The lateral velocity profile of the main channel also differs | [floodplain_forest](../../examples/floodplain_forest/en/README.md) |
+| Discharge through the breach of a sand levee along a channel | 6 runs of a laboratory experiment (Rifai et al. 2019) | With the measured width given, the discharge after the widening is 0.99–1.13 times the measured one (accurate to 6–7 %). With the measured terrain, the released volume agrees within 2 % | With only the width given, the discharge just after the opening is 1.7–2.4 times and the peak 1.2–1.9 times too large, and the channel level 1–4 cm low. The breach is scoured 3–8 cm too deep in tests with a sand bottom | [breach_flume](../../examples/breach_flume/en/README.md) |
 | Flood from a levee breach and a flood-defence forest | Basin experiment (Shigeeda et al. 2002) | Delay of the front by the forest (0.13 m in both). RMSE of the depth 4–6 mm after 2 s | The front is 0.6–0.8 m behind and the flooded area is 73–76 % of the measured one. The sideways spreading of the flow caused by the forest does not appear | [breach_forest](../../examples/breach_forest/en/README.md) |
 
 ### Compared with neither
@@ -480,8 +482,10 @@ Examples that have nothing to compare with yet.
 ## 9. Driftwood and debris of buildings
 
 The backwater of jammed driftwood, the clogging of culverts, and where and when trees are lost to the flow agree with the formulas they
-assume. The coefficients of those formulas, the way trees fall, and the movement of driftwood and debris themselves have been compared
-neither with experiments nor with the field.
+assume. Compared with flume experiments on the backwater of driftwood jams, the default coefficients fit jams formed by wood that arrives
+together with branches and leaves, but give too low a rise for jams packed as a box and too high a rise for jams of arriving logs only. How
+much wood is captured, the loss of clogged culverts, the way trees fall, and the movement of driftwood and debris have been compared neither
+with experiments nor with the field.
 
 ### Compared with analytical solutions and theory
 
@@ -493,8 +497,13 @@ neither with experiments nor with the field.
 
 ### Compared with experiments and field observations
 
-None yet. Comparisons with flume experiments of driftwood jamming at bridges, with surveys of flood and tsunami debris, and with surveys of
-trees lost from coastal forests are needed.
+| Subject | Compared with | What agrees | What does not agree | Cases |
+|---|---|---|---|---|
+| Backwater of a driftwood jam packed as a box | 548 flume tests at 1:30 and 1:6 (Schalko 2018) | With the measured packing ratio and fitted drag coefficients (1.7 for logs only, more with the share of branches and leaves), the median ratio is 0.98 and 0.99, and 89 % of the tests are within ±30 % | With the default coefficients, the median ratio is 0.80 for logs only and 0.34 with branches and leaves. The computed depth at the downstream end of the jam is lower | [woodjam_flume](../../examples/woodjam_flume/en/README.md) |
+| Backwater of a driftwood jam formed by arriving wood | 41 points of flume tests of the same study (read from a figure) | For the 11 points with branches and leaves, the ratio with the default coefficients is 0.86–1.21 | For the 30 points with logs only, the median ratio with the default coefficients is 1.75 (a drag coefficient of 0.3 fits). The more wood, the more the computation exceeds the measurements | [woodjam_flume](../../examples/woodjam_flume/en/README.md) |
+
+Comparisons with experiments in which wood jams at bridges, with surveys of flood and tsunami debris, and with surveys of trees lost from
+coastal forests are still missing.
 
 ### Compared with neither
 

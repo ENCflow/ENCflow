@@ -66,6 +66,7 @@ submodule(m_geomorph) m_geomorph_swash
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell
   use m_swflow_enc, only : chn
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
+  use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§226)
   use m_util, only : rtoa, itoa
   implicit none
   real, parameter :: deg = acos(-1.0) / 180.0
@@ -129,6 +130,7 @@ module subroutine calc_wfswash(gm, p, g, s, dts)
   real :: nx, ny, tx, ty, cosa, sina, us, vs, ws, aint, wb, ql
   real :: qe, gl, gc, gwd, sgn, etaw, zr, pr, qc, ls, dze, hr, winv
   real :: von, voff, vlong
+  real :: wbr                     ! 堤防エッジのうち、全壊した破堤口として開いている割合(§226。堤防エッジでなければ 1)
   logical :: shore, reach, okc, okbank, okl, wetc, wetn
 
   hinc = s%wv_hinc
@@ -260,7 +262,7 @@ module subroutine calc_wfswash(gm, p, g, s, dts)
   ! 自帯の行(j <= je)だけで数え、ランクごとの値の和が逐次の値と一致するようにする(§84.22)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: von, voff, vlong, nclip) &
-  !$omp   private(i, j, k, m, in, jn, iw, jw, id, jd, im, jm, nd, okc, okbank, okl, wetc, wetn, qe, gl, gc, gwd, &
+  !$omp   private(i, j, k, m, in, jn, iw, jw, id, jd, im, jm, nd, okc, okbank, wbr, okl, wetc, wetn, qe, gl, gc, gwd, &
   !$omp           sgn, rr, etaw, zr, gx, gy, gx2, gy2, tb, tf, fac, pr, qc, ls, dze, hr, winv) &
   !$omp   default(none) shared(dcp, jt, g, s, p, gm, tfm, tphi, kc, c2g, tbe, chn, dts)
   do j = dcp%js, jt
@@ -275,7 +277,13 @@ module subroutine calc_wfswash(gm, p, g, s, dts)
         if (okc .and. g%x(in,jn) > 0) then
           if (g%sw(in,jn) <= 0) then
             okbank = .true.
+            wbr = 1.0
             if (g%bank_active) okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
+            ! 全壊した破堤口のエッジは、開いた割合だけ通す(掃流砂と同じ。§226)
+            if (.not. okbank) then
+              wbr = breach_share(g, s, i, j, in, jn)
+              okbank = (wbr > 0.0)
+            end if
             if (g%swall_active .and. okbank) okbank = .not. swall_edge(g, i, j, in, jn)
             if (okbank) then
               wetc = (s%h(i,j) > p%dd)
@@ -295,8 +303,10 @@ module subroutine calc_wfswash(gm, p, g, s, dts)
                   okl = (s%z(i,j) < s%z(in,jn) + s%h(in,jn))
                 end if
                 if (okl) gl = qe * gm%flv%wl(k)
+                if (wbr < 1.0) gl = gl * wbr
               end if
-              ! 岸沖: 汀線の 4 近傍の面(湿ったセル w と、地盤が w より高い乾いたセル d の間)
+              ! 岸沖: 汀線の 4 近傍の面(湿ったセル w と、地盤が w より高い乾いたセル d の間)。4 近傍の面では
+              ! 破堤口の割合 wbr は 0 か 1 なので、ここでは掛けない
               iw = 0
               if (k == 1 .or. k == 3) then
                 continue                                 ! 斜めの面は使わない(ヘッダ)

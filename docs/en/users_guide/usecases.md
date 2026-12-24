@@ -151,7 +151,7 @@ in Part I of the user's guide.
 | [Flood control by dams, replay of past floods](#uc-dam-control) | [Structures](structure.md) | [test/damops](../../../test/damops/en/README.md) |
 | [Dam and pond break flooding](#uc-dam-break) | [Channels](channel.md) (+ [Initial conditions](initial.md)) | [debris_dam](../../../examples/debris_dam/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[dambreak_bend](../../../examples/dambreak_bend/en/README.md)<br>[ea_2d_benchmark/test5](../../../examples/ea_2d_benchmark/test5/en/README.md)<br>[ea_2d_benchmark/test6](../../../examples/ea_2d_benchmark/test6/en/README.md)<br>[test/dambreak](../../../test/dambreak/en/README.md)<br>[test/dryfront](../../../test/dryfront/en/README.md) |
 | [Outburst floods from landslide dams](#uc-landslide-dam) | [Sediment and landform change](geomorph_applications.md#7-formation-and-breach-of-natural-dams) | [debris_dam](../../../examples/debris_dam/en/README.md) |
-| [Levee breach flooding](#uc-levee-breach) | [Channels](channel.md), or [Prescribed bed motion](bedmotion.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[ea_2d_benchmark/test4](../../../examples/ea_2d_benchmark/test4/en/README.md)<br>[test/overfall](../../../test/overfall/en/README.md)<br>[test/wallflow](../../../test/wallflow/en/README.md) |
+| [Levee breach flooding](#uc-levee-breach) | [Channels](channel.md), or [Prescribed bed motion](bedmotion.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[breach_flume](../../../examples/breach_flume/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[ea_2d_benchmark/test4](../../../examples/ea_2d_benchmark/test4/en/README.md)<br>[test/breachflow](../../../test/breachflow/en/README.md)<br>[test/overfall](../../../test/overfall/en/README.md)<br>[test/wallflow](../../../test/wallflow/en/README.md) |
 | [Inundation reaching a town](#uc-urban) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) | [toce_urban](../../../examples/toce_urban/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[underground_mall](../../../examples/underground_mall/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[ea_2d_benchmark/test8b](../../../examples/ea_2d_benchmark/test8b/en/README.md) |
 | [Houses washed away by floods and debris flows](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
 | [Floods carrying driftwood](#uc-driftwood) | [Driftwood](driftwood.md) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[test/driftwood](../../../test/driftwood/en/README.md) |
@@ -272,11 +272,10 @@ in Part I of the user's guide.
 - For a virtual-wall levee, the crest time series of &list_channel_breach. If the levee is in the DEM as elevation (resolved
   levee), lower the ground of the breach cells over time (make_breach.py writes the table and the windowed displacement file).
   Add building destruction (fn_bldgdebris) to wash houses away.
-- The progression of the breach width and depth is an input. A resolved-levee breach is a prescribed change of shape and does
-  not change the soil depth. To see the scour of the breach, use a resolved levee (the floor of a virtual-wall breach stops at
-  the input ground; [limits of breaches](channel.md#limits-of-breaches)). The overtopping discharge of a resolved levee nearly
-  matches critical flow if the crest is two cells or more in the flow direction; with one cell, set f_overfall = 1
-  ([Overflow and free overfall](overflow.md#42-when-a-levee-made-of-terrain-is-overtopped)).
+- The progression of the breach width and depth is an input. With sediment and landform change added, the scour of the breach
+  floor affects the discharge in both representations ([limits of breaches](channel.md#limits-of-breaches)). The overtopping
+  discharge of a resolved levee nearly matches critical flow if the crest is two cells or more in the flow direction; with one
+  cell, set f_overfall = 1 ([Overflow and free overfall](overflow.md#42-when-a-levee-made-of-terrain-is-overtopped)).
 - At laboratory scale, the tip of a flood spreading over the dry protected land comes out late and the spread narrow (in the
   flume experiment of the breach_forest example, the tip at 1.25 s is 0.7 m behind the measurement, and 0.4 m with
   f_front_velocity = 1 in &list_enc). In field-scale levee-breach flooding, the lag of the tip hardly shows in the results
@@ -678,7 +677,7 @@ in Part I of the user's guide.
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
 | [Floods and debris flows with driftwood](#uc-driftwood) | [Driftwood](driftwood.md) (+ [Sediment and landform change](geomorph.md)) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[test/driftwood](../../../test/driftwood/en/README.md) |
-| [Wood jams at bridges and dams, and bypass flooding](#uc-bridge-jam) | [Driftwood](driftwood.md) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) |
+| [Wood jams at bridges and dams, and bypass flooding](#uc-bridge-jam) | [Driftwood](driftwood.md) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[woodjam_flume](../../../examples/woodjam_flume/en/README.md) |
 | [Clogging of slit dams and culvert inlets by wood](#uc-culvert-jam) | [Driftwood](driftwood.md) + [Structures](structure.md) | [test/driftwood](../../../test/driftwood/en/README.md) |
 | [Trees of coastal and riparian forests washed away](#uc-tree-loss) | [Trees washed out and overturned](vegloss.md) + [Sediment and landform change](geomorph.md) (+ [Driftwood](driftwood.md)) | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegloss](../../../test/vegloss/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
@@ -696,10 +695,13 @@ in Part I of the user's guide.
   individual logs, geometric judgement of whether a log catches, and impact forces are out of scope.
 
 <a id="uc-bridge-jam"></a>**Backwater and bypass flooding from driftwood jams at bridges and permeable dams**
-- Trapping ratio fn_dwtrap (given) on the permeable cells of bridges and dams. Jam resistance f_dwjam = 1 (the coefficients
-  dw_jamcd, dw_jamphi are calibration values). Compare three cases: no wood, f_dwjam = 0 and 1.
-- Whether wood catches is not judged. The shape and collapse of jams and pressure flow under girders are out of scope. There
-  is no comparison with measured backwater yet.
+- Trapping ratio fn_dwtrap (given) on the permeable cells of bridges and dams. Jam resistance f_dwjam = 1. Compare three
+  cases: no wood, f_dwjam = 0 and 1.
+- The coefficients of the resistance, dw_jamcd and dw_jamphi, are calibration values. The defaults fit flume experiments with
+  jams formed by wood arriving together with branches and leaves. For the largest case, a jam packed as a box without gaps, use
+  larger values ([choosing the coefficients](driftwood.md#capture-and-jamming-at-structures-fn_dwtrap)).
+- Whether wood catches is not judged. The shape and collapse of jams and pressure flow under girders are out of scope. The
+  backwater at bridges has not been compared with measurements.
 
 <a id="uc-culvert-jam"></a>**Reduced discharge when slit-dam openings or culvert inlets are clogged by wood**
 - Represent the opening by a culvert with culv_jam = 1 (of the wood in the inlet cell, the share the culvert draws of the water
@@ -882,7 +884,7 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [River-bed change, flushing of river-mouth bars](#uc-river-bed) | [Sediment and landform change](geomorph.md) (+ [Tide and sea surface](tide.md)) | [joganji_flume](../../../examples/joganji_flume/en/README.md)<br>[meander](../../../examples/meander/en/README.md)<br>[meander_cutoff](../../../examples/meander_cutoff/en/README.md)<br>[reservoir_sediment](../../../examples/reservoir_sediment/en/README.md)<br>[test/fluvial](../../../test/fluvial/en/README.md)<br>[test/suspend](../../../test/suspend/en/README.md) |
+| [River-bed change, flushing of river-mouth bars](#uc-river-bed) | [Sediment and landform change](geomorph.md) (+ [Tide and sea surface](tide.md)) | [joganji_flume](../../../examples/joganji_flume/en/README.md)<br>[breach_flume](../../../examples/breach_flume/en/README.md)<br>[meander](../../../examples/meander/en/README.md)<br>[meander_cutoff](../../../examples/meander_cutoff/en/README.md)<br>[reservoir_sediment](../../../examples/reservoir_sediment/en/README.md)<br>[test/fluvial](../../../test/fluvial/en/README.md)<br>[test/suspend](../../../test/suspend/en/README.md) |
 | [Bed change with mixed grain sizes, armouring of the surface](#uc-bedmix) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [joganji_flume](../../../examples/joganji_flume/en/README.md)<br>[debris_fan_flume](../../../examples/debris_fan_flume/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bedmix](../../../test/bedmix/en/README.md)<br>[test/dbmix](../../../test/dbmix/en/README.md) |
 | [Formation of river-mouth deltas](#uc-delta) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [delta](../../../examples/delta/en/README.md) |
 | [Meander development and neck cutoffs](#uc-meander) | [Sediment and landform change](geomorph.md) | [meander](../../../examples/meander/en/README.md)<br>[meander_cutoff](../../../examples/meander_cutoff/en/README.md)<br>[test/bendsed](../../../test/bendsed/en/README.md)<br>[test/secsusp](../../../test/secsusp/en/README.md)<br>[test/berode](../../../test/berode/en/README.md)<br>[test/fixation](../../../test/fixation/en/README.md) |
