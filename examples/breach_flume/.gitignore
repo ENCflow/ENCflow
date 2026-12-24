@@ -1,0 +1,7 @@
+result_*/
+input_*/
+param_*.txt
+Screen_*.log
+encflow
+encflow_mpi
+__pycache__/

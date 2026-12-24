@@ -202,12 +202,12 @@ level surface changes to a steep descent is a critical section, whether it is a 
 
 ### 3.1 Where formulas are used
 
-ENCflow uses overflow and free-overfall formulas in the following places. All of them are placed by the input, and the
-computation never switches between them and the shallow water equations by itself.
+ENCflow uses overflow and free-overfall formulas in the following places. All of them are placed by the input, and a step of the
+terrain never switches to a formula by itself during a computation.
 
 | Place | Input | Formula |
 |---|---|---|
-| Channel levees (virtual walls) | `fn_bank`, `bank0` ([channels](channel.md)) | Honma (free and submerged); the coefficient can be changed with `bank_cw`. A breach (`&list_channel_breach`) lowers the crest and uses the same formula |
+| Channel levees (virtual walls) | `fn_bank`, `bank0` ([channels](channel.md)) | Honma (free and submerged); the coefficient can be changed with `bank_cw`. A breach (`&list_channel_breach`) lowers the crest and uses the same formula; where the crest has come down to the ground, the edge is solved by the shallow water equations with the discharge capped at that of the free overflow ([channels explained](channel_models.md#4-breach) §4) |
 | Seawalls (virtual walls) | `fn_seawall`, `seawall0` ([geographic information](geoinfo.md)) | Honma (free and submerged) |
 | Ridges and outlets of paddy fields | `fn_paddy` ([paddy fields](paddy.md)) | Honma for the ridges; weir, notch and hole formulas for the outlets |
 | Culverts, sluices, stairs to underground floors | `&list_struct_culvert` ([structures](structure.md)) | Honma; orifice and pipe formulas once the water reaches the ceiling |
@@ -391,7 +391,8 @@ Honma's submerged formula because the water level recovers on the downstream slo
 experiments on embankments (§1.3).
 
 To lower the crest by erosion, lower the ground of the breach with [prescribed bed motion](bedmotion.md) (example
-[levee_breach](../../../examples/levee_breach/en/README.md)), or solve it with a [movable bed](geomorph.md).
+[levee_breach](../../../examples/levee_breach/en/README.md)), or solve it with a [movable bed](geomorph.md) (the example
+[breach_flume](../../../examples/breach_flume/en/README.md) compares both with the measurements of a laboratory experiment).
 
 ### 4.3 Flow crossing at an angle
 
@@ -544,10 +545,14 @@ does not reach half the experimental one. With `f_overfall = 1` the arrival time
 - **[test/wallflow](../../../test/wallflow/en/README.md)** — the overflow of virtual walls (levees, seawalls, paddy ridges),
   the velocity in the cells next to them and the discharge of breaches equal the values of the formula per unit length of the
   wall, whatever its direction.
+- **[test/breachflow](../../../test/breachflow/en/README.md)** — falling and submerged flow through a virtual-wall levee
+  breached to the ground.
 - **[test/culvert](../../../test/culvert/en/README.md)**, **[test/floors](../../../test/floors/en/README.md)** — the weir
   formula of culverts and stairs.
 - **[examples/levee_breach](../../../examples/levee_breach/en/README.md)** — overtopping and breaching of a levee made of
   terrain.
+- **[examples/breach_flume](../../../examples/breach_flume/en/README.md)** — the discharge in a laboratory experiment in which a
+  sand levee fails by overtopping, computed with a levee made of terrain and with a virtual wall.
 - **[examples/reservoir_sediment](../../../examples/reservoir_sediment/en/README.md)** — the overflow section of a dam made
   of terrain (two-cell crest).
 - **[examples/retention_basin](../../../examples/retention_basin/en/README.md)** — an overflow levee of virtual walls, and
@@ -565,7 +570,7 @@ does not reach half the experimental one. With `f_overfall = 1` the arrival time
   ground higher than its energy head
 - [Eight and four neighbours](connectivity.md) — how to join crest and wall cells
 - [Shallow water flow computation](swflow.md) — list and defaults of the parameters of `&list_enc`
-- docs/developer.md §201 and §203 (record of the design, trials and verification)
+- docs/developer.md §201, §203 and §226 (record of the design, trials and verification)
 
 ## References
 

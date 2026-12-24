@@ -111,11 +111,13 @@ claim about statistics, entire logs, or every combination of features.
   runs without $`\nu_b`$, and the run does not agree with an uninterrupted run
   if any cell carried the eddy viscosity at the saved time
   ([nonhydrostatic](nonhydrostatic.md) §6).
-- The crest of levees, the floor of a breach and the datum of the depth of the
-  section shape are built again at the start of a restart from the input (`fn_z`
-  and the settings of the levee and the incision), not from the saved ground.
-  They are values that do not change when the ground moves during a run, so the
-  run agrees with an uninterrupted run.
+- The crest of levees, the elevation to which a breach lowers the crest and the
+  datum of the depth of the section shape are built again at the start of a
+  restart from the input (`fn_z` and the settings of the levee and the
+  incision), not from the saved ground. They are values that do not change when
+  the ground moves during a run, so the run agrees with an uninterrupted run
+  (the floor of an edge breached down to the ground is the present ground, so it
+  continues from the saved ground).
   The depth of the prescribed water level cells is not set again from the
   stage; the run continues from the saved value (both are checked in
   [test/wallflow](../../../test/wallflow/en/README.md)).
@@ -195,8 +197,8 @@ When using `bedmotion`, mode 2 also starts its applied-displacement history
 from zero. Set the reference for the new displacement series so that it does
 not reapply displacement already present in the saved terrain.
 
-The crest of levees, the floor of a breach and the datum of the depth of the
-section shape are set by the input (`fn_z` and the settings of the levee and
+The crest of levees, the elevation to which a breach lowers the crest and the
+datum of the depth of the section shape are set by the input (`fn_z` and the settings of the levee and
 the incision) also in mode 2, not by the inherited ground. If the ground around the levees moved much during the
 spin-up and is to be the datum, use the ground elevation at the end of the
 spin-up, `Z9998` (written with `f_out_z = 1`), as `fn_z` of the new run. The

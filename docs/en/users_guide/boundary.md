@@ -164,7 +164,8 @@ the frame as a mirror. The shapes of the water surface and the lengths of the ar
   advection rules, `f_advection_donor = 4` and `f_advection_lateral = 2` do not act on boundary faces
   ([advection scheme](advection.md) §4.4).
 - A levee or seawall that reaches a type 3 edge is taken to continue straight on outside, normal to the edge. While the water
-  level is below its crest, it passes no water at the edge either ([supplement](hydraulics.md#5-edge-boundaries)).
+  level is below its crest, it passes no water at the edge either ([supplement](hydraulics.md#5-edge-boundaries)). A fully
+  breached opening that reaches the edge is taken to continue outside as well, so water and sediment also pass at the edge.
 - Type 3 cannot be used with bed load (`f_fluvial = 1`) on a grid that has only one cell in the direction normal to the
   edge (the run stops at start-up). The bed load of a type-3 edge is copied from the face one cell inward, so that face
   has to exist. For a channel or a cross-shore section one cell wide, use walls (type 0) on the sides

@@ -126,6 +126,10 @@ edges that touch it. The theoretical value of R is then the same as for a wide r
 **Breaches.** One axis edge of the staircase wall (one breach site) carries Δ/(cosθ + sinθ) of the wall on average. The length of an
 opening of n sites is taken as n times this value. Only the half of a diagonal edge on the side of the site that it touches opens
 (Figure 1(c)).
+What is checked here is how the discharge of a formula is distributed over the length, so the breaches are computed with the weir formula
+whose floor is the ground of the land (`f_br_flow = 0`). The default `f_br_flow = 1` accelerates the flow through a breach as shallow water,
+and the discharge cannot be compared in a computation of 10 steps from water at rest (it is verified in
+[test/breachflow](../../breachflow/en/README.md)).
 
 **Submerged walls.** The weir formula sets the discharge from the present levels on the two sides alone. When the wall is deeply
 submerged, the volume moved in one step overtakes the level difference, and the flow turns back in the next step: an oscillation.
@@ -174,7 +178,7 @@ motion of the bed and by infiltration, so the restart continues from the saved d
 
 **3. Rectangular cells.** |R − 1| ≤ 0.01 for walls along the axes (two directions), and 0.99 ≤ R ≤ 1.25 for oblique walls.
 
-**4. Breaches.** |R − 1| ≤ 0.01 at 0° and 45°, and 0.98 ≤ R ≤ 1.16 at 26.6°. |R − 1| ≤ 0.01 at 0° with rectangular cells.
+**4. Breaches (`f_br_flow = 0`).** |R − 1| ≤ 0.01 at 0° and 45°, and 0.98 ≤ R ≤ 1.16 at 26.6°. |R − 1| ≤ 0.01 at 0° with rectangular cells.
 
 **5. Leak.** The volume that reaches the other side is exactly 0 (four angles).
 
