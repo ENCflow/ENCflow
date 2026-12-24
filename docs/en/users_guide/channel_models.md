@@ -512,10 +512,10 @@ the discharge at 100 min is compared):
 
 | Breach width (cells) | Resolved levee Q (m³/s) | f_br_diag = 0 Q / ratio | f_br_diag = 1 Q / ratio |
 |---:|---:|---:|---:|
-| 1 | 34.3 | 12.7 / 0.37 | 33.7 / 0.98 |
-| 2 | 64.6 | 25.1 / 0.39 | 63.4 / 0.98 |
-| 3 | 92.2 | 37.2 / 0.40 | 88.6 / 0.96 |
-| 5 | 138.1 | 60.6 / 0.44 | 132.6 / 0.96 |
+| 1 | 34.3 | 12.7 / 0.37 | 33.6 / 0.98 |
+| 2 | 64.6 | 25.0 / 0.39 | 63.4 / 0.98 |
+| 3 | 92.2 | 37.1 / 0.40 | 88.8 / 0.96 |
+| 5 | 138.1 | 60.4 / 0.44 | 132.8 / 0.96 |
 
 ![Diagonal coupling of breaches and the breach discharge](../../figs/channel_breach_diag_en.svg)
 
@@ -584,7 +584,7 @@ The discharge divided by that of the counterpart:
 | The same, 3 tests with a sand bed | moved by bed load | the same | 0.99–1.04 / 1.07–1.09 | 0.95–0.99 / 1.01–1.02 |
 | Full-scale flume experiment (levee 3 m high, breach 53 m wide, river bed at the height of the landside)[^kakinuma14] | fixed | observed discharge, 52 m³/s | 0.97 | 0.99 |
 | The same | moved by bed load | the same (mean of 5–60 min) | 1.01 | 0.63 |
-| River whose bed is 3 m below the landside (levee 3 m high, five cells fail between 70 and 90 min) | fixed | total discharge of the run with a resolved levee | 0.97 | 0.97 |
+| River whose bed is 3 m below the landside (levee 3 m high, five cells fail between 70 and 90 min) | fixed | total discharge of the run with a resolved levee | 0.97 | 0.98 |
 | The same | moved by bed load | the same | 0.93 | 0.46 |
 | The same river with the landside lowered by 2.5 m and enclosed | fixed | largest discharge of the run with a resolved levee | 0.86 | 0.83 |
 

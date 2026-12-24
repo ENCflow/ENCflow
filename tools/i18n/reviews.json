@@ -75,6 +75,15 @@
       "source_section": "## 0."
     },
     {
+      "source": "docs/figs/channel_breach_diag.svg",
+      "target": "docs/figs/channel_breach_diag_en.svg",
+      "source_sha256": "e15d9385d945f5da94db0090490680c6a952b6bbcd527187fca50d174fd53fa3",
+      "target_sha256": "1817d4b5eb63da1c7f4eafcdc92149fe1e52e69d1bbda9ed1453885806030b87",
+      "reviewer": "Claude (Claude Code session; compared the changed values in both texts)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
       "source": "docs/install.md",
       "target": "docs/en/install.md",
       "source_sha256": "b866fdbda6327b72021aea7722fabc159de2352aa19675617f0c0f30c1649b1d",
@@ -212,9 +221,9 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "fdc86dbb11f9e4d5675db6120dba34196ca571c80f30297e2b7cfc69b16b0479",
-      "target_sha256": "ea9469ca62a361df638f286a716d749dbafd43cd058a8067a6046705f2009840",
-      "reviewer": "Claude (Claude Code session; compared the changed cells of the breach table and of the change table)",
+      "source_sha256": "e0c10513e7c4e88d462dd1afcfefb01036d376b3cfaa9790f6feb28ec5605eb4",
+      "target_sha256": "d9e973501f3be41e264bae1787bfa5bec6d8e18e581764d4c61832bb812c36c7",
+      "reviewer": "Claude (Claude Code session; compared the changed values in both texts)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3974,9 +3983,9 @@
     {
       "source": "examples/levee_breach/README.md",
       "target": "examples/levee_breach/en/README.md",
-      "source_sha256": "8744c34bb1fb305b7b5223156b3e5d3f7da898a6c380959349c59eb66e47f3d1",
-      "target_sha256": "121f2ae36a9cf5a217b4cb217392a30338acb5188b448ba2aef6e7bdf1e00011",
-      "reviewer": "Claude (Claude Code session; compared the changed row of the supplement table)",
+      "source_sha256": "dbc78ac99633077fae2649fe1fdcbc75549d9fc92ae109246fdd3d44d27271cc",
+      "target_sha256": "e9de260b9518f89ce315fecec041bc53eb179df49559de56381ba123f4207e39",
+      "reviewer": "Claude (Claude Code session; compared the changed values in both texts)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
