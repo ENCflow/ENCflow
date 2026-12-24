@@ -88,8 +88,8 @@ amount that just removes the level difference in one step. The cap is set as if
 all wall edges of a cell carried the same discharge per unit width; where water
 moves through wall edges only, the new level stays between the levels of the two
 sides. The cap has no effect on ordinary overtopping, where the level difference is
-large. Where water passes over a deeply submerged wall, the level difference is small
-and this cap sets the discharge. The amount that passes grows as the time step is
+large. Where water passes over a deeply submerged wall or through a deeply submerged
+breach (§4), the level difference is small and this cap sets the discharge. The amount that passes grows as the time step is
 refined, while the water levels hardly change (over the submerged ridges of the
 example [paddy_dam](../../../examples/paddy_dam/en/README.md), about 1.8 times with a
 time step of 0.25 s instead of 1 s, with levels within 2 mm; a trial).
@@ -478,22 +478,46 @@ of the Honma formula corresponds to 0.91 times the estimate above). It does not 
 
 **Scour of the breach (not represented).** The effective crest never goes below $`z_l`$, and a breached edge passes no
 bed load (in runs with levees, bed load crosses no edge between the channel and the landside; ENCflow's own
-simplification). When the ground beyond the breach is scoured in a run with a moving bed, a step at the height
-$`z_l`$ remains as a wall, and the breach does not become deeper. The following 3-hour trial adds bed load (grain size
-1 mm, 20 m of movable soil) to the computation of the supplement of examples/levee_breach (five cells fail between 70
-and 90 min).
+simplification). In a run with a moving bed, this treatment makes the discharge of the breach too small for two reasons.
 
-| Representation of the levee | Bed | Peak discharge (m³/s) | Total discharge (10⁴ m³) |
-|---|---|---:|---:|
-| Resolved levee | fixed | 138 | 36.2 |
-| Virtual wall | fixed | 135 | 35.3 |
-| Resolved levee (the breach cells are scoured too) | moved by bed load | 302 | 69.0 |
-| Virtual wall | moved by bed load | 121 | 32.0 |
+- **Sediment piles up**: the sediment that the river carries towards the breach cannot cross the edge, settles in the
+  channel cells in front of the breach and obstructs the flow.
+- **A step remains**: even when the ground beyond the breach is scoured, a step at the height $`z_l`$ remains as a wall,
+  and the breach does not become deeper.
 
-With a fixed bed the two representations agree within 3 %. With a moving bed the discharge of the virtual wall is less
-than half that of the resolved levee, because in the run with the resolved levee the 10 cells of the breach are scoured
-by 1.0–5.3 m and the flow grows. Neither run has been compared with an experiment or an event in which the scour of a
-breach was measured, so the value of the resolved levee is not necessarily right either.
+The following table compares trial runs with bed load added under two conditions. Condition 1 is a full-scale experiment on
+the overtopping breach of a sand levee[^kakinuma14]. The levee is 3 m high, the breach is 53 m wide, the river bed and the
+landside are at the same height, and the observed discharge of the breach is 52 m³/s. Condition 2 is the computation of the
+supplement of examples/levee_breach. The levee is 3 m high, five cells fail between 70 and 90 min, the river bed is 3 m below
+the landside, and there is no measurement.
+
+| Representation of the levee | Bed | Discharge in condition 1 (m³/s) | Peak discharge in condition 2 (m³/s) | Total discharge in condition 2 (10⁴ m³) |
+|---|---|---:|---:|---:|
+| Resolved levee | fixed | 43 | 138 | 36.2 |
+| Virtual wall | fixed | 51 | 135 | 35.3 |
+| Resolved levee (the breach cells are scoured too) | moved by bed load | 47–54 | 302 | 69.0 |
+| Virtual wall | moved by bed load | 30–47 | 121 | 32.0 |
+
+- **For a breach in a run with a fixed bed, virtual walls can be used.** Also in six laboratory tests with a sand levee
+  0.30 m high[^rifai19], giving only the measured breach width yields a discharge within −3 to +10 % of the measurement once
+  the breach has widened (trial runs). While it is widening, the discharge comes out 1.6–1.9 times too large, because the
+  floor is lowered to the base of the levee at once.
+- **Where the landside is about as low as the river bed and the water ponds there, the discharge of a virtual wall is too
+  small.** In a trial that lowers the landside of condition 2 by 2.5 m and encloses it, the largest discharge was 17 %
+  smaller than with the resolved levee and the highest level of the landside 0.45 m lower, even with a fixed bed (this is
+  not a comparison with a measurement). While the water falls through the breach, the weir formula does not count the
+  momentum of the flow towards it (the velocity head). After the water has ponded and the breach is deeply submerged, the
+  cap on the discharge (the amount that just removes the level difference in one step; §1) takes effect, and the discharge
+  also changes with `dt`. When you need the highest level of a low landside, compare with a resolved levee as well.
+- **For a breach in a run with a moving bed, use a resolved levee.** The computation with the resolved levee agrees with the
+  observation of condition 1. In the laboratory tests as well, giving the measured topography of the breach yields a total
+  outflow within −1 to +5 % of the measurement (trial runs).
+- **In a river whose bed is lower than the landside, scour can increase the discharge greatly.** The ground under the levee
+  is eroded and the sill of the flow goes down (about twice the discharge with the resolved levee in condition 2). Runs with
+  a fixed bed do not include this increase in either representation. In real breaches the ground under the levee is scoured
+  deeply as well (at six breaks of the Missouri River in 1993, the deepest point was 6–16 m below the
+  floodplain[^schalk97]). The discharge under this condition has not been compared with a measurement, however, so the factor
+  of two has not been confirmed.
 
 Switching the wall off once the effective crest reaches the ground on both sides was rejected: solving a 3 m step with
 a single shallow-water edge has no critical-flow control and produces a jet, 1.3–3 times the resolved discharge. The
@@ -575,3 +599,6 @@ The § numbers of the development record are sections of docs/developer.md.
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill, New York. (tables of Manning's n; critical flow and broad-crested weirs)
 [^honma40]: Honma, M. (1940): Coefficient of discharge of low overflow weirs. *J. Jpn. Soc. Civil Eng.*, 26(6), 635–645; 26(9), 849–862 (in Japanese). (Honma formula; coefficients 0.35 and 0.91)
 [^sayama12]: Sayama, T., Ozawa, G., Kawakami, T., Nabesaka, S. and Fukami, K. (2012): Rainfall–runoff–inundation analysis of the 2010 Pakistan flood in the Kabul River basin. *Hydrological Sciences Journal*, 57, 298–312. doi:10.1080/02626667.2011.644245. (the RRI model: a cell with a channel holds two water levels, the slope and the channel)
+[^rifai19]: Rifai, I., El kadi Abderrezzak, K., Erpicum, S., Archambeau, P., Violeau, D., Pirotton, M. and Dewals, B. (2019): Flow and detailed 3D morphodynamic data from laboratory experiments of fluvial dike breaching. *Scientific Data*, 6, 53. doi:10.1038/s41597-019-0057-y. (laboratory experiments on overtopping breaches of sand levees; open data of the discharge, the water level and the topography of the breach)
+[^kakinuma14]: Kakinuma, T. (2014): *Study on the breach mechanism of levees in alluvial-fan rivers and its quantitative evaluation* (the title is translated here). Doctoral thesis, Hokkaido University (in Japanese). doi:10.14943/doctoral.r6920. (full-scale breach experiments in the Chiyoda Experimental Channel of the Tokachi River, and computations)
+[^schalk97]: Schalk, G. K. and Jacobson, R. B. (1997): *Scour, sedimentation, and sediment characteristics at six levee-break sites in Missouri from the 1993 Missouri River flood*. U.S. Geological Survey Water-Resources Investigations Report 97-4110. (surveys of the depth, width and volume of the scour at levee breaks)

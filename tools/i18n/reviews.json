@@ -158,11 +158,11 @@
     {
       "source": "docs/users_guide/bedmotion.md",
       "target": "docs/en/users_guide/bedmotion.md",
-      "source_sha256": "0a28839e2130077cce4e665309fb18b07f74d925a4cbedf400b59620dfff2084",
-      "target_sha256": "e9034bc55dac486b72623cb119bf9913066cc43a2f412eeb86941c10f949103d",
+      "source_sha256": "c1195731bae22cd54c304b15f715d7bc0868cf96656b624c2c77e13f150f4965",
+      "target_sha256": "cf4d7b50e41303c3d3422fa6cebb9f6336e4f63d92e4b0c47a467dbaf66d3f58",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/bedmotion_models.md",
@@ -203,20 +203,20 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "a30593450b7d50c1a45b050a10ea54fc6c34b13f6d6b9151a220d616d16fc107",
-      "target_sha256": "4749adea3e64f29d5f39d0fededee988e23bf1da4a5dc4befecc334c04845b1d",
+      "source_sha256": "9fb9bd7e889ff41ef230eaf162157b644ce14414739d51b284324c9ee3e9d385",
+      "target_sha256": "100f8c4f52e355e2ebf78da1c18aaab2230688d5a516f31a34159f3577988775",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "71224e0ba798df4083a79bf35db7a0f7d9f4e2d2114b8f5c88a21a56a66d1e6e",
-      "target_sha256": "0776b65f7fb09415f5cbf7f3b47c1b9058c3df96c4c5cd8b5d47f0fc9058257a",
+      "source_sha256": "bf6171a122638073c6c18b54d95e83f0afe4941f8fb1423bd6e4918f8f9c7520",
+      "target_sha256": "0773091c89007dd96665258b914678aefaf11b9bdf0c9f83b39f9891f96e530b",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -644,11 +644,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "0e5850543e6c13e123d33779db4018f2d9cf6aeca0eb27a29457c33ff0aa3188",
-      "target_sha256": "ad13e24e1316065df9cd20c15434967a629559a4fda8e138b2edac705546c4c9",
-      "reviewer": "Claude (Claude Code session; merge of the changes of two branches, each present in both files: first flush (one key point on wq_pool_frac rewritten, test/wqwash added to the row) and levee breach (one key point on resolved levees and the limits of breaches); the merged passages of both files compared line by line; no other text changed)",
+      "source_sha256": "aabf9038a24fa9eeaa08e274f320e9c4420717edc04e3a46b47410d96547c4a3",
+      "target_sha256": "9f7c365afd158bca551b1b92e9cb611993fc9e9b8692ed61cd6606208017afaf",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/user_routines.md",

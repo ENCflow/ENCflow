@@ -255,8 +255,8 @@ in Part I of the user's guide.
   levee), lower the ground of the breach cells over time (make_breach.py writes the table and the windowed displacement file).
   Add building destruction (fn_bldgdebris) to wash houses away.
 - The progression of the breach width and depth is an input. A resolved-levee breach is a prescribed change of shape and does
-  not change the soil depth. To see the scour of the breach, use a resolved levee (the floor of a virtual-wall breach stops at
-  the input ground; [limits of breaches](channel.md#limits-of-breaches)). The overtopping discharge of a resolved levee nearly
+  not change the soil depth. With a moving bed, breach a resolved levee (a virtual-wall breach passes no sediment, and its
+  discharge is too small; [limits of breaches](channel.md#limits-of-breaches)). The overtopping discharge of a resolved levee nearly
   matches critical flow if the crest is two cells or more in the flow direction; with one cell, set f_overfall = 1
   ([Overflow and free overfall](overflow.md#42-when-a-levee-made-of-terrain-is-overtopped)).
 - At laboratory scale, the tip of a flood spreading over the dry protected land comes out late and the spread narrow (in the

@@ -354,9 +354,24 @@ Notes:
   (from observed breach geometries or empirical relations).
 - Sediment and landform change (geomorph) may move the breach cells in
   the same run: the displacement is applied incrementally, so they do not
-  conflict. Bed scour and breaching can be handled together (the floor of a
-  virtual-wall breach stops at the input ground, and scour does not deepen
-  it; [Channel models](channel_models.md) §4).
+  conflict. Bed scour and breaching can be handled together. In a run with a
+  moving bed, give the breach in this way (a virtual-wall breach passes no
+  sediment, and its discharge comes out too small;
+  [the explanation of channels](channel_models.md) §4).
+- When the shape of the breach is known, the discharge agrees well. For the
+  laboratory experiments of Rifai et al. (2019) on sand levees (see the
+  [references of the explanation of channels](channel_models.md#references)),
+  runs that were given the measured topography of the breach yielded a total
+  outflow within −1 to +5 % of the measurement (trial runs of six tests).
+- With a sand levee, the flow itself can also erode and widen the breach. Make
+  only the low part of the crest in the terrain, include the body of the levee
+  in the soil depth sd, and use [bedload](geomorph.md#bedload-f_fluvial) and
+  the slope collapse at the angle of repose (`f_repose`) of landform change. In
+  trial runs of two tests of the same experiments, the width after 10 minutes was
+  0.9 to 1.1 times the measured one (angle of repose 33°). With an angle of repose
+  of 60°, however, the breach stops at 0.3 to 0.6 times this width, and levees
+  of cohesive soil have not been checked, so this cannot be used to predict the
+  breach of a real levee.
 - The effective width of a resolved-levee breach is close to the number
   of cells × dx and matches the broad-crested weir estimate 1.7·B·H^1.5.
   A virtual-wall breach with f_br_diag = 1 (diagonal edges lowered too)
@@ -498,9 +513,10 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   applied, so the momentum with which a moving slope or the front of a submarine landslide pushes the water
   does not enter. To let a landslide move the water, use the [moving bed
   layer](massflow.md#5-moving-bed-layer-f_bedslide), which solves the bed layer as a flow.
-- **A resolved levee breaches exactly at the given times, widths and depths** (§5). The growth of a breach by
-  erosion from overtopping or seepage is not computed, so give the progress of the breach from observations or
-  another model.
+- **A resolved levee breaches exactly at the given times, widths and depths** (§5). Prescribed bed motion does not
+  compute the growth of a breach by erosion from overtopping or seepage, so give the progress of the breach from
+  observations or another model (for the accuracy of runs in which landform change erodes a sand levee, see the notes of
+  §5).
 - **Ocean-crossing tsunamis are out of scope.** The equations are solved on a projected plane without Coriolis
   or Earth-curvature terms ([shallow water explanation](shallow_water.md) §3), so generation, propagation and
   run-up are handled within the extent a projected coordinate system can represent.

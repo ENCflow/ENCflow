@@ -543,12 +543,18 @@ time history (both methods are compared in the supplement of
 - The discharge of a breach lowered to the ground is 3–7 % smaller than that of a resolved levee (under the conditions of
   the supplement above). For levees that run between a grid axis and 45°, the opened length of a breach is a little longer
   (1.05 to 1.14 times for 1 to 4 sites at 26.6°; [the explanation](channel_models.md) §4).
-- **Scour does not deepen a breach.** The floor of a breach never goes below the input ground, and a
-  breached edge passes no bed load either. In a run with a moving bed ([landform change](geomorph.md)), a step at the
-  height of the input ground remains after the ground beyond the breach has been scoured, and the discharge is too
-  small (less than half that of a resolved levee in the one trial with bed load; [the explanation](channel_models.md)
-  §4). To see the scour of a breach, represent the levee by the terrain and breach it with the procedure of
-  [prescribed bed motion](bedmotion.md) §5.
+- **In a run with a moving bed ([landform change](geomorph.md)), the discharge of a breach is too small.** A breached edge
+  passes no bed load, so the sediment carried by the river piles up in front of the breach and obstructs the flow. The
+  floor of the breach does not go below the input ground either. In trial runs under the conditions of a full-scale breach
+  experiment, the discharge was 0.6 to 0.9 times the observed one ([the explanation](channel_models.md) §4). In a run with
+  a moving bed, represent the levee by the terrain and breach it with the procedure of [prescribed bed
+  motion](bedmotion.md) §5.
+- With a fixed bed, the discharge of a breach is almost the same as the observed one in a trial run under the conditions of
+  the same experiment (51 against 52 m³/s). It is too small, however, in the following two cases ([the
+  explanation](channel_models.md) §4).
+  - The landside is about as low as the river bed, and the water ponds in an enclosed area. In a trial compared with a
+    resolved levee, the largest discharge was 17 % smaller and the highest level of the landside 0.45 m lower.
+  - The river bed is lower than the landside, and in reality the ground under the levee is scoured deeply.
 
 **Outputs for this section**: the breach width and depth are not written. Check with the landward transect Q, the
 spread of `H0001...` behind the levee and the drop of transect Q downstream in the channel
@@ -764,8 +770,9 @@ following.
   (wallflow), cells of extremely narrow width (sliver) and the exchange of water in cells with a cross-section shape
   (gwsect). The examples coarse_channel and confluence_backwater compare the ways of making channels on coarse grids with
   fine grids, and only steady conveyance and a flood at one confluence have been checked. The example levee_breach
-  compares breaches with a computation of a resolved levee. No test or example compares with observed water levels or
-  discharges of real rivers.
+  compares breaches with a computation of a resolved levee. The discharge of a breach has also been compared with the
+  measurements of laboratory experiments and a full-scale experiment on sand levees (trial runs; [the
+  explanation](channel_models.md) §4). No test or example compares with observed water levels or discharges of real rivers.
 
 ## References
 
