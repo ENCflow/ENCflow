@@ -128,6 +128,9 @@ The three easily confused directories are used as follows.
 - [User's guide](users_guide.md) -- the reference for configuration
   and execution (Part I big picture, Part II cross-cutting features,
   Part III feature reference with explanation pages)
+- [Verification and validation](validation.md) -- how far the results
+  agree with theory, experiments and field observations, and where they
+  do not
 - [Comparison with other models](comparison.md) -- where ENCflow
   stands
 - [developer.md](../developer.md) (in Japanese) -- design philosophy

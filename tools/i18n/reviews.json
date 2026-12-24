@@ -13,11 +13,11 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "189e79b4de0fac2a1dad2add418b05398d95c0fee5a32f045d3bade540708e09",
-      "target_sha256": "62c0e3e2ea4ceac081686f9877eb82bb74bf27edaac1f3fa30ab5aec089581fc",
-      "reviewer": "Claude (Claude Code session; a sentence after the download paragraph and list item 7 linking the new page docs/reading.md added in both files; compared side by side)",
+      "source_sha256": "dcb6d74490664273338d93536b14dac48af008ad5c087ac53ad62bc12d2babcb",
+      "target_sha256": "209a4ec34a791c24f4b5e6394749f09ab8b15cd75d51d9253d3b09d6ed53dd54",
+      "reviewer": "Claude (Claude Code session; only the header link, the items \"accountable through sources and verification\" and \"no track record yet\", and the sentence on verification in the license section changed (links to the new list of verification and validation), in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "TRADEMARKS.md",
@@ -58,11 +58,11 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "4679f46283a6aa053a1832547b208e9c9e67aca988d928132d01fb6f0aed8037",
-      "target_sha256": "7cbe66d9691b7e3d8bf8bf4dc062fccce412094c52eb770d2554c23d06559be6",
-      "reviewer": "Claude (Claude Code session; loss of trees by scour and overturning (fn_vegloss) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
+      "source_sha256": "933bf310b16749977bb9ab9caf5eb29b4c8a5abb709685a6ddb29f8c5d8050bf",
+      "target_sha256": "7523b723fad9b9493d2e875fe12eb17dfca32e5016c78b8ffeaac392a9a9ab5f",
+      "reviewer": "Claude (Claude Code session; merge of main: the lines added on both sides (the tsunami sediment work on main, and the link to the list of verification and validation here) stand together in both files; the changed lines of both sides compared between the two languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/developer.md",
@@ -122,20 +122,20 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "64211346865957f5fdaa6d87ef321371fdc448341d1d72606adc4bdd98b301ee",
-      "target_sha256": "a6727a4dc2f216b43d926ab3f0a2cfac8b6792277083eecd8363b4cbf7bf7535",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes line by line (links to the page on overflow and free overfall, f_overfall, and the corrected notes on virtual walls and one-cell crests): same meaning, numbers and link targets",
+      "source_sha256": "ffe3187997300b257f759729d0ae9120a393c6b70817187ec0025b95a707229d",
+      "target_sha256": "46df1d0a185acf4515e4b3693231219e78d2816bd45b037e956449eefbce2050",
+      "reviewer": "Claude (Claude Code session; only the sentence linking to the new list of verification and validation (docs/validation.md) was added, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "1c6a409121c4830f17fe08fef9adb8859304cbf7cb0c579fc24fcef46ef53802",
-      "target_sha256": "6219d1cf31dc99b6d8bf43cb9187ce61f88592d7219b61a9b139f191f58f5129",
-      "reviewer": "Claude (Claude Code session; merge of main (wq_pool_frac, developer.md §206) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the number of parameters, changed on both sides, was set to the sum in both languages), and the merged passages were read)",
+      "source_sha256": "352240c87fe800b7dcd45fb64398a008ad4e32b4fbf620aaf2ad88f0e3ce9597",
+      "target_sha256": "68b65db640f264b94618f466ff6f29d1755b061c087729a1e90920d08631f34a",
+      "reviewer": "Claude (Claude Code session; merge of main: the lines added on both sides (the tsunami sediment work on main, and the link to the list of verification and validation here) stand together in both files; the changed lines of both sides compared between the two languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "23fc5e768c8da7b601d68161bde9b2c4ad8e2a7c05c8efe666fe3e331db9084c",
-      "target_sha256": "c8e799ca5e19a54365ea986b80f259bdeec89344882e3b7af34270fee91300bd",
-      "reviewer": "Claude (Claude Code session; merge of main (tsunami sediment examples and coastal forest loss, developer.md §207–§214) with this branch (first_flush): both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the two sides' changes, checked with git diff)",
+      "source_sha256": "5c3db4553eebb2cba42c46be4e194dc80e60e29a03ac370ff445771b880b1933",
+      "target_sha256": "26f2adcf9990ded09d42b656fd8122a2973d7a4783542668ea233806bd24b110",
+      "reviewer": "Claude (Claude Code session; merge of main (the list of verification and validation, developer.md §215) with this branch (first_flush): the merged files are each exactly the sum of the two sides' changes, checked with git diff, and the lines added on both sides were read against each other in the two languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -719,6 +719,15 @@
       "source_sha256": "7d04620f4e4e4b88c7ef722e1ec5a4033ea4ed2118406e293f6b29e89144ad06",
       "target_sha256": "ce1d96bc8b457f9371e99ceb02d9d36d6370dbf52303177888f156a7a62490e8",
       "reviewer": "Claude (Claude Code session; merge of main (tsunami sediment examples and coastal forest loss, developer.md §207–§214) with this branch (first_flush): both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the two sides' changes, checked with git diff)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "docs/validation.md",
+      "target": "docs/en/validation.md",
+      "source_sha256": "cccc3241d3e48e38a6db7f9b90981414d3c1d717863e81d58f39231628112a55",
+      "target_sha256": "0850f3b223e43b36b0297e5970fd029c4c670c3cdb38601b30916d566c084eeb",
+      "reviewer": "Claude (Claude Code session; one row added for examples/first_flush in the water-quality section, from the draft in handoff 00dc; both languages read against the README of the example and against each other)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -1013,9 +1022,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "aa0add43d42c17122c9886c1c2849e79cdda7ecbc816c6850a79036d4af67125",
-      "target_sha256": "b645f47bf2d5e7a8c8740195ced1e3835e2a4806ab145ed82a2347ef875f6b60",
-      "reviewer": "Claude (Claude Code session; merge of main (tsunami sediment examples and coastal forest loss, developer.md §207–§214) with this branch (first_flush): both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the two sides' changes, checked with git diff)",
+      "source_sha256": "63c3d777ccc699a6d669d38f58bc1906ab6ca7f287d288d3ff294b272c3cce23",
+      "target_sha256": "7efe81c16d736b98470f2e60a776ff50b2f8377ef39dfa33b8080707d7f96d92",
+      "reviewer": "Claude (Claude Code session; merge of main (the list of verification and validation, developer.md §215) with this branch (first_flush): the merged files are each exactly the sum of the two sides' changes, checked with git diff, and the lines added on both sides were read against each other in the two languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -5936,11 +5945,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "8a8503dc41fba271605c03e409f9b499cb89dccf7059cee73604a02ec2fdc764",
-      "target_sha256": "4cbcf91cfb6ac367d7ba027d1af37becc4c8660ffc36e9bc713cb0dd7c3b02a8",
-      "reviewer": "Claude (Claude Code session; merge of main (wq_pool_frac, developer.md §206) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the number of parameters, changed on both sides, was set to the sum in both languages), and the merged passages were read)",
+      "source_sha256": "dd85809f491b0d3413bb5093e478f5866aacd85c0bbda86bca9c4bc192f7dc2f",
+      "target_sha256": "0be07e2c30660709f6bae0beb36f862cbd2d40cee3afdee84612fd28ac92eb7c",
+      "reviewer": "Claude (Claude Code session; merge of main: the lines added on both sides (the tsunami sediment work on main, and the link to the list of verification and validation here) stand together in both files; the changed lines of both sides compared between the two languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/avalanche/README.md",
