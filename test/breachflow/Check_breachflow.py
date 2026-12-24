@@ -20,6 +20,9 @@ f_br_flow = 0 の記録(判定が違いを見分けることの確認):
   (6) 沈んだ流れの水頭の差が理論値の O_SUB 倍以上の水路があり、平面の破堤で出た水の総量が O_PL 倍以下
 運動波(f_govequation = 2。f_br_flow = 1):
   (7) 落ちる流れ      両側の地盤が同じ高さの破堤口の流量の係数が、(1) と同じ範囲(7 本)。定常の条件は (3) と同じ
+型 3 の辺まで続く破堤口(拡散波。f_br_flow = 1):
+  (8) どの行も同じ    堤防に沿うどの行も真ん中の行と同じで、水深の差が TOL_EH (m)、河床の差が TOL_EZ (m) 以内(堤防の向き 2 ×
+                      地盤の高さの差 3)。河床は、どの計算でも EDGE_MOVE (m) 以上動いている
 終了コード: 0 = すべて合格、1 = 不合格がある、2 = 判定する結果が読めない
 """
 import array
@@ -29,8 +32,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
-from make_breachflow import (BR_ROWS, DX, FREE, G, KIN, NL, NR, NR_PL, NW_PS, NX_PL, NX_PS, NY_PL, NY_PS, PASS, SUB,  # noqa: E402
-                             q_cap, sub_theory)
+from make_breachflow import (BR_ROWS, DX, EDGE, FREE, G, KIN, NA_ED, NC_ED, NL, NL_ED, NR, NR_ED, NR_PL, NW_PS, NX_PL,  # noqa: E402
+                             NX_PS, NY_PL, NY_PS, PASS, SUB, q_cap, sub_theory)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 C_LO, C_HI = 0.32, 0.352
@@ -40,6 +43,7 @@ TOL_PASS, PASS_MOVE = 0.01, 0.2     # (m)
 I_PASS = (8, 31)              # (4) で比べる列の範囲(0 始まり。上流端と下流の池を除く)
 PL_LO, PL_HI, PL_DEEP = 0.85, 1.10, 1.0
 O_SUB, O_PL = 2.0, 0.6
+TOL_EH, TOL_EZ, EDGE_MOVE = 0.005, 0.001, 0.05    # (m)
 END = 9998                    # 計算の終わりの出力の番号
 
 
@@ -90,6 +94,20 @@ def passing():
     return out
 
 
+def edge(t):
+    """型 3 の辺まで続く破堤口の計算 edge_<t> の、地盤の高さの差ごとの (水深の、行の間の差の最大, 河床の同じ量, 河床の変化の最大)。"""
+    def rows(var, k):
+        a = grid("edge_" + t, var, k, *((NC_ED, NA_ED) if t == "ns" else (NA_ED, NC_ED)))
+        return a if t == "ns" else [list(r) for r in zip(*a)]        # どちらも、堤防に直角な断面を 1 行にする
+    h, z, z0 = rows("H", END), rows("Z", END), rows("Z", 0)
+    out = []
+    for c in range(len(EDGE)):
+        ks = range(c * (NR_ED + NL_ED + 1), c * (NR_ED + NL_ED + 1) + NR_ED + NL_ED)
+        d = [max(abs(q[a][k] - q[NA_ED // 2][k]) for a in range(NA_ED) for k in ks) for q in (h, z)]
+        out.append((d[0], d[1], max(abs(z[a][k] - z0[a][k]) for a in range(NA_ED) for k in ks)))
+    return out
+
+
 def outflow(name):
     """堤内地の測線の流量の時系列 [(s, m3/s)]。"""
     with open(os.path.join(HERE, "result_" + name, "fluxes", "flux0001.csv")) as f:
@@ -120,6 +138,7 @@ def main():
     try:
         fr, sb, ps = {f: free("free_f%d" % f, FREE) for f in (1, 0)}, {f: sub(f) for f in (1, 0)}, passing()
         kn = free("kin", [(0.0, e) for e in KIN])
+        ed = {t: edge(t) for t in ("ns", "we")}
         pl = {n: plan(n) for n in ("levee", "f1", "f0")}
     except (OSError, EOFError) as e:
         print("Check_breachflow: cannot read the results: %s" % e, file=sys.stderr)
@@ -164,6 +183,11 @@ def main():
     judge(min(c) >= C_LO and max(c) <= C_HI and d <= TOL_STD,
           "(7) free overflow with the kinematic wave, equal ground on both sides: C %.3f to %.3f (%.3f to %.3f), change of the river depth %.4f m (<= %.3f)"
           % (min(c), max(c), C_LO, C_HI, d, TOL_STD))
+    for t, wall in (("ns", "north-south"), ("we", "east-west")):
+        dh, dz, mv = max(r[0] for r in ed[t]), max(r[1] for r in ed[t]), min(r[2] for r in ed[t])
+        judge(dh <= TOL_EH and dz <= TOL_EZ and mv >= EDGE_MOVE,
+              "(8) breach reaching edges of type 3, %s levee: rows differ by %.4f m in depth (<= %.3f), %.5f m in bed level (<= %.3f; the bed moved by %.2f m or more)"
+              % (wall, dh, TOL_EH, dz, TOL_EZ, mv))
     print("breachflow: %s" % ("all checks passed" if ok else "FAILED"))
     return 0 if ok else 1
 

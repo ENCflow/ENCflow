@@ -194,9 +194,9 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "536e0773c6c69a1d90947664bc38bf729c7038ce087b13e5aa685daaa1347a41",
-      "target_sha256": "e896166c1699e5c780c7a83b6821b6b3ad2ecbefeb12d3c656427fd518b9639f",
-      "reviewer": "Claude (Claude Code session; merge of main (the ea_2d_benchmark example, developer.md §217) with this branch: the passages that each side changed were read side by side in Japanese and English; after the merge both files are the sum of the changes of both sides (checked by script))",
+      "source_sha256": "b3af1975d92e59faf016148a5b564d4104231f10370edab944fd7b218b354cd0",
+      "target_sha256": "af42b3b13da912f0d51bd017487c252dace682a0d37d21692006b446c1575d00",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -212,9 +212,9 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "639e0736e0b0fef2e97ad33ca0988b82015c33c070bd32dd9d29608d10684072",
-      "target_sha256": "6c0f3f9f69a497b9b35fae938d5a08a0c521295bd68db13894da1ab4500f66ad",
-      "reviewer": "Claude (AI assistant; merge of main (levees at lateral Neumann edges and the prescribed bed motion, developer.md §219 and §220) with this branch: the passages that each side changed were compared in Japanese and English; the merged files are the sum of both sides)",
+      "source_sha256": "3d7b3d70ae87ebf8cdaadbfd1f2998516fd7a21b707202f50902b0a1c6f02d41",
+      "target_sha256": "7524a9b0321786471b02b7505296ba1c9e4754fe557b0cf48148654adfa98e25",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -392,9 +392,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "67000a5a6b2571a0e272424c1e6be0671677703eefbb774f3028f44b174845b5",
-      "target_sha256": "6ac8a6caf1ed3659d5b446f1daeed3454119ccf26759868540b402d7b151a347",
-      "reviewer": "Claude (Claude Code session; compared the passages changed for walls that cross a lateral Neumann edge)",
+      "source_sha256": "349bf71174c5e1723021dac2a9cf472334c65959d6c802b609a769aa27b8e611",
+      "target_sha256": "c423f4d3fb19bfce821c3d9403b2be6f5f24429f3eb037dbc8fb711b3ac5e32f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -7088,8 +7088,8 @@
     {
       "source": "test/breachflow/README.md",
       "target": "test/breachflow/en/README.md",
-      "source_sha256": "9b859f92244c4ede081f1bea7be4d430ce0f825c3ddc6a660ee63f9465cd3717",
-      "target_sha256": "2bab4fc4aab618369333456e9ef2f9d315e7c301837f1bbc7a55b53192df1af2",
+      "source_sha256": "c882f87314a54e0d6c6f5f5470a8c4719e68bda8750d40de28ad9dac0d570f69",
+      "target_sha256": "b485cc804474c2f45931635a44163440f0566a606f10366e4542b38d2b81432c",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"

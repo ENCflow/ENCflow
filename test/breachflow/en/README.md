@@ -9,13 +9,15 @@ This verification checks how water and sediment pass where a levee represented a
 removed, the edge is solved by the shallow-water equations, the discharge is limited to that of a free overflow, and bed load
 passes) and lists the same quantities for `= 0` (a weir formula over the initial ground on the land side, no sediment). Falling
 and submerged flows are compared with theory, a channel with a moving bed with a run without a levee, and a breach along a river
-with a run in which the levee is given as terrain.
+with a run in which the levee is given as terrain. It also confirms that water and sediment pass in the same way at an edge of type 3
+of the domain when the breach reaches it.
 
 With `f_br_flow = 1`, the discharge coefficient of the falling flow is 0.350, the theoretical value, in all 18 channels, and the
 head difference of the submerged flow is within 0.026 m of the theory. The coefficient of the falling flow is also 0.350 when it is
 solved with the kinematic wave (`f_govequation = 2`). Once a levee that crosses a channel obliquely is fully
 breached, the bed level agrees within 3 mm with the run without a levee. For the breach along a river, the volume of water that
-leaves for the land is 0.90 times that of the run with the levee as terrain: about 10 % too little on a 10 m grid. With
+leaves for the land is 0.90 times that of the run with the levee as terrain: about 10 % too little on a 10 m grid. For a breach that
+reaches edges of type 3, all rows along the levee have the same bed level within 0.2 mm. With
 `f_br_flow = 0`, the head difference of the submerged flow is up to 7.7 times the theory, and the volume of the breach with a
 moving bed is 0.45 times the reference.
 
@@ -37,7 +39,7 @@ moving bed is 0.45 times the reference.
 total head of the river, t the water level on the land side and ΔE their difference, all measured from the breach floor. (c) The
 channel with a moving bed and the fully breached levee across it. (d) The breach of a levee along a river.
 
-The cell size is 10 m. Five geometries are run in ten configurations.
+The cell size is 10 m. Six geometries are run in twelve configurations.
 
 | Geometry | Contents | Grid | Compared with |
 |---|---|---|---|
@@ -45,6 +47,7 @@ The cell size is 10 m. Five geometries are run in ten configurations.
 | sub | 20 channels in the same arrangement; the water level at the eastern end of the land is given | 24 × 39 | energy equation of the flow over a step |
 | kin | 7 channels, one cell wide. The river and the land both descend eastward at 1/200, and the two cells on either side of the levee have the same ground level. The discharge is given, and the water falls into a cell kept empty at the eastern end. Solved with the kinematic wave | 24 × 13 | free-overflow formula |
 | pass | four channels, 6 cells wide and 40 cells long, with a moving bed. A fully breached levee crosses them at right angles or obliquely (26.6°) | 40 × 27 | the same channels without a levee |
+| edge | three pairs of a river 3 cells wide and land 7 cells wide. The levee between them is fully breached from one end of the domain to the other from the start, so that both ends of the breach touch edges of type 3. The sand bed moves. Solved with the diffusion wave | 32 × 8 and 8 × 32 | the middle row along the levee |
 | plan | 400 m square. 50 m of a 3 m high levee along a 50 m wide river (3 m below the land) breaches between 10 and 15 min. The river bed and the land are sand that the flow can erode | 40 × 40 | a run in which the levee is terrain (20 m thick) |
 
 The channels of free, sub and kin occupy every other row, and the rows between them are outside the domain (walls). Each channel
@@ -61,8 +64,16 @@ has its own conditions.
 In pass, a uniform flow 2 m deep (slope 0.001, n = 0.03) starts from a bed with a sand hump (0.2 m high) and moves bed load of
 2 mm grains, accelerated 20 times. There are channels in which the flow crosses the levee from the river to the land and the other
 way round, for each of the two wall directions. No sand enters at the upstream end, so the bed degrades from there, and a pond 5 m
-deep in the last 5 cells collects the sand that arrives. In plan, the river carries 700 m³/s (uniform depth 4.7 m) and bed load of
-1 mm grains moves in real time.
+deep in the last 5 cells collects the sand that arrives.
+
+In the three pairs of edge, the land level minus the river bed p is 2, 0 and −3 m. The river level starts 1 m above the breach floor,
+and within 30 s the water leaves for the land over the whole length of the levee and scours the bed (2 mm grains, accelerated
+20 times). Type 3 is a boundary condition which assumes that the same river and levee continue outside the edge
+([boundary conditions](../../../docs/en/users_guide/boundary.md)). With the dynamic wave, the advection term at an edge of type 3 is an
+approximation, and the rows next to the edge differ slightly from the inner ones even without a wall. The diffusion wave
+(`f_govequation = 1`), which has no advection term, is used here to examine the wall alone.
+
+In plan, the river carries 700 m³/s (uniform depth 4.7 m) and bed load of 1 mm grains moves in real time.
 
 | Configuration | Contents |
 |---|---|
@@ -70,6 +81,7 @@ deep in the last 5 cells collects the sand that arrives. In plan, the river carr
 | sub_f1, sub_f0 | `f_br_flow` = 1, 0 |
 | kin | kinematic wave (`f_govequation = 2`) with `f_br_flow = 1` |
 | pass_wall, pass_none | fully breached levee (`f_br_flow = 1`), no levee |
+| edge_ns, edge_we | levee running north–south, west–east (`f_br_flow = 1`) |
 | plan_levee | the levee is terrain, and the ground of the breach is lowered to the land level over the same period (`fn_bedmotion`) |
 | plan_f1, plan_f0 | levee as a virtual wall with `f_br_flow` = 1, 0 |
 
@@ -105,6 +117,11 @@ second value, given by that limit, is larger.
 
 **As if there were no wall.** A fully breached levee leaves nothing in the way of water or sediment. The run with a fully breached
 levee across the channel should give the same bed as the run without a levee.
+
+**A breach that reaches an edge of type 3.** The river, the levee and the breach are uniform along the levee and continue unchanged
+outside the edge of type 3, so all rows should give the same result. The diagonal neighbours of a cell next to the edge lie outside the
+domain, and the diagonal faces towards them are solved with the values of the cell moved back into the domain. Unless the breach is
+treated as reaching these faces, water and sediment pass differently in the row next to the edge.
 
 **Breach along a river.** There is no exact solution. The volume of water that leaves for the land is compared with a run in which
 the same levee is terrain and the ground of the breach is lowered. Runs with the levee as terrain have been compared with
@@ -156,6 +173,16 @@ the river depth is steady in the sense of item 3. The kinematic wave has no forc
 breach with the same ground level on both sides. Unless the edges of the breach are driven by the difference in water level, water
 keeps piling up in front of the levee. This item confirms that this treatment is at work.
 
+**8. Breach that reaches edges of type 3.** In the three pairs of edge_ns and edge_we, the differences in depth h and bed level Z
+between a row a along the levee and the middle row m are in the following range in every row and cell. The bed of each pair must also
+have moved by at least 0.05 m.
+
+```math
+\max \left\lvert h_a - h_m \right\rvert \le 0.005\ \mathrm{m},
+\qquad
+\max \left\lvert Z_a - Z_m \right\rvert \le 0.001\ \mathrm{m}
+```
+
 The exit code is 0 when everything passes, 1 when an item fails and 2 when the results cannot be read.
 
 ## Results
@@ -197,6 +224,7 @@ on p.
 | 5. Discharge after 50 min | 288 m³/s, 0.88 times the terrain levee (327 m³/s) (pass) | 118 m³/s, 0.36 times |
 | 5. Lowest bed | 5.7 m below the initial land (terrain levee: 6.7 m) (pass) | 4.0 m below |
 | 7. Coefficient of the falling flow with the kinematic wave | 0.350, depth changing by at most 0.004 m (pass) | — |
+| 8. Difference between rows for the breach that reaches edges of type 3 | at most 1.6 mm in depth and 0.14 mm in bed level for both levee directions; the bed of the pairs moves by up to 0.09–0.14 m (pass) | — |
 
 ![Results: bed 50 min into the run with a breach along a river, for the levee as terrain, f_br_flow = 1 and f_br_flow = 0](figs/bed.webp)
 
@@ -215,6 +243,9 @@ on p.
   (Figures 2(d) and 3).
 - **The breach along a river passes about 10 % less than the terrain levee, and the gap narrows on a finer grid.** In a trial on a 5 m
   grid (not part of this test), the volume is 0.94 times and the discharge after 50 min 0.95 times the terrain levee.
+- **Water and sediment pass in the same way at an edge of type 3 because the breach is taken to continue outside it.** If no sediment
+  passed the boundary faces and the lower limit of the driving force were missing there, the bed of the rows next to the edge would
+  differ from the middle row by up to 63 mm (not part of this test).
 
 ## Limits
 
@@ -229,6 +260,9 @@ on p.
   there into the deep pond, the bed moves by up to 5.9 m, and tiny initial differences grow large. A run without a levee in which a
   single cell in the middle of the channel starts 2 mm higher shows a difference of up to 0.25 m in the same place (not part of this
   test).
+- When item 8 is solved with the dynamic wave, the default, the bed of the rows next to the edge differs from the middle row by up to
+  26 mm because the advection term at an edge of type 3 is an approximation. In the same run without a levee, the difference is up to
+  50 mm in the two pairs whose river bed is as high as the land or lower (neither run is part of this test).
 - Edges that are not fully breached (crest ratio above 0) use the weir formula and stop sediment whatever `f_br_flow` is. The soil of
   the levee that is breaching is counted neither as fill of the breach nor as sediment carried downstream.
 - The widening of the breach is not computed. The width and the time are input.
@@ -237,21 +271,21 @@ on p.
 
 ```
 make
-./Run.sh            # serial (ten configurations; about 1 min on one thread)
+./Run.sh            # serial (twelve configurations; about 1 min on one thread)
 ./Run_MPI.sh 2      # MPI (N ranks, default 2); judged by the same Check_breachflow.py, state.dat compared with the serial run
 python3 Fig.py      # draw Figures 1-3 in figs/ (python3 Fig.py en for the English version in en/figs/)
 ```
 
 There is no comparison with a reference. `Check_breachflow.py` judges by the theory above and by the runs without a levee and with
 the terrain levee. If `Run.sh` has been run in the same place before, `Run_MPI.sh` compares `save_<configuration>/state.dat` of the
-ten configurations byte by byte with the serial results (`save_<configuration>_serial/`).
+twelve configurations byte by byte with the serial results (`save_<configuration>_serial/`).
 
 | File | Contents |
 |---|---|
 | `make_breachflow.py` | input and the constants of the geometry and conditions, shared with `Check_breachflow.py` and `Fig.py` |
 | `param_<configuration>.txt` | parameters of each configuration |
-| `Run.sh`, `Run_MPI.sh` | create the input, run the ten configurations and judge them |
-| `Check_breachflow.py` | criteria (items 1–7) |
+| `Run.sh`, `Run_MPI.sh` | create the input, run the twelve configurations and judge them |
+| `Check_breachflow.py` | criteria (items 1–8) |
 | `Fig.py` | Figures 1–3 |
 
 ## Related documents
@@ -259,6 +293,7 @@ ten configurations byte by byte with the serial results (`save_<configuration>_s
 - [Channel settings](../../../docs/en/users_guide/channel.md) — levees and breaches
 - [Channel models](../../../docs/en/users_guide/channel_models.md) — formulas of the breach and how fully breached edges are treated
 - [Overflow and free fall](../../../docs/en/users_guide/overflow.md) — where the overflow formulas are used
+- [Boundary conditions](../../../docs/en/users_guide/boundary.md) — edges of type 3
 - [Example breach_flume](../../../examples/breach_flume/en/README.md) — a flume experiment on a levee breach reproduced with a virtual
   wall and with a levee given as terrain
 - developer.md §221 (design of `f_br_flow` and of this test; Japanese)

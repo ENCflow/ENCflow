@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """test/breachflow の入力を作る(Run.sh が呼ぶ。Python の標準ライブラリだけ)。
 
-  python3 make_breachflow.py   data_free/・data_sub/・data_kin/・data_pass/・data_plan/ に地形・マスク・初期水深・境界の
-                               セルの一覧・堤防と破堤の設定(channel_*.txt)を書き、param_*.txt の格子がこの幾何と合っているか
-                               確かめる(違えば終了コード 1)
+  python3 make_breachflow.py   data_free/・data_sub/・data_kin/・data_pass/・data_edge_ns/・data_edge_we/・data_plan/ に
+                               地形・マスク・初期水深・境界の設定・堤防と破堤の設定(channel_*.txt)を書き、param_*.txt の
+                               格子がこの幾何と合っているか確かめる(違えば終了コード 1)
 
-全壊した破堤口(仮想壁面の天端の割合 0。&list_channel_breach の f_br_flow)の流れと土砂の検定。5 つの幾何。格子 10 m:
+全壊した破堤口(仮想壁面の天端の割合 0。&list_channel_breach の f_br_flow)の流れと土砂の検定。6 つの幾何。格子 10 m:
   free  東西に延びる 1 セル幅の水路を、領域外の行を挟んで並べたもの。1 行ごとに条件が違う。西半分が川、東半分が堤内地で、
         間の堤防は初めから全壊している。流量を与え、堤内地の水は東の端で常に空のセルへ落ちる(落ちる流れ)
   sub   同じ並びで、堤内地の東の端の水位を与える(沈んだ流れ)
   kin   同じ並びの、勾配のある水路。運動波(f_govequation = 2)で解き、破堤口の両側の地盤は同じ高さ(落ちる流れ)
   pass  河床が動く幅のある水路を、全壊した堤防が横切る。同じ水路で堤防を置かない計算と比べる。壁の向きと流れの向きを
         変えた 4 本
+  edge  川に沿う堤防が端から端まで壊れ、破堤口の両端が型 3 の辺に接する。堤防に沿うどの行も同じになる。堤防の向きが
+        南北の計算(edge_ns)と東西の計算(edge_we)
   plan  川に沿う堤防の 5 セルが壊れ、川底も破堤口も掃流砂で動く平面の計算。堤防を地形で表した計算と比べる
 行の番号 j は北端が 1(入力のファイルの先頭行)。
 """
@@ -85,6 +87,12 @@ def pass_sites(m):
             s.append((i, j + 1, i, j))
     return s
 
+
+# ---- edge: 型 3 の辺まで続く破堤口 ----
+EDGE = [2.0, 0.0, -3.0]       # 堤内地の地盤 − 川底 p (m)。1 本ずつ、堤防に直角な向きに、領域外の 1 セルを挟んで並べる
+NR_ED, NL_ED, NA_ED = 3, 7, 8 # 川・堤内地のセル数(堤防に直角な向き)と、堤防に沿うセル数
+E_ED = 1.0                    # 川の初めの水位(破堤口の底から測る)(m)。川の水は、壊れた堤防の全長から堤内地へ出ていく
+NC_ED = len(EDGE) * (NR_ED + NL_ED + 1) - 1
 
 # ---- plan: 川沿いの堤防の破堤 ----
 NX_PL, NY_PL = 40, 40
@@ -226,6 +234,25 @@ def make_pass(d):
         fp.write("/\n")
 
 
+def make_edge(d, we):
+    """堤防が端から端まで壊れた川と堤内地。we は堤防の向き(偽 = 南北、真 = 東西)。堤防の両端の辺が型 3。"""
+    z, h, mk, rw = [[0.0] * NC_ED for _ in range(4)]
+    cut = []                                               # 堤防をまたぐ 2 セルの、川の側の番号(堤防に直角な向き)
+    for c, p in enumerate(EDGE):
+        c0 = c * (NR_ED + NL_ED + 1)
+        for k in range(NR_ED + NL_ED):
+            mk[c0 + k] = 1
+            if k < NR_ED:
+                z[c0 + k], h[c0 + k], rw[c0 + k] = -p, max(-p, 0.0) + E_ED + p, 1
+        cut.append(c0 + NR_ED - 1)
+    for f, line, fmt in (("z", z, "%.6f"), ("hinit", h, "%.6f"), ("mask", mk, "%d"), ("rw", rw, "%d")):
+        write(d + "/%s.txt" % f, [[v] * NA_ED for v in line] if we else [line] * NA_ED, fmt)
+    sites = [((a + 1, k + 1, a + 1, k + 2) if we else (k + 1, a + 1, k + 2, a + 1)) for k in cut for a in range(NA_ED)]
+    write_channel(d + "/channel_1.txt", CREST, 2, sites, 1)
+    with open(d + "/boundary.txt", "w") as fp:
+        fp.write("&list_bound_edge\n  %s = 3\n  %s = 3\n/\n" % (("f_bc_w", "f_bc_e") if we else ("f_bc_n", "f_bc_s")))
+
+
 def make_plan(d):
     hn = plan_depth()
     zv = [[plan_land(i, j) - (DEEP if i < NR_PL else 0.0) for i in range(NX_PL)] for j in range(NY_PL)]
@@ -271,7 +298,7 @@ def make_plan(d):
 def check_params():
     """param_*.txt の格子がこの幾何と合っているか。"""
     want = {"free": (NR + NL, 2 * len(FREE) - 1), "sub": (NR + NL, 2 * len(SUB) - 1), "kin": (NR + NL, 2 * len(KIN) - 1),
-            "pass": (NX_PS, NY_PS), "plan": (NX_PL, NY_PL)}
+            "pass": (NX_PS, NY_PS), "edge_ns": (NC_ED, NA_ED), "edge_we": (NA_ED, NC_ED), "plan": (NX_PL, NY_PL)}
     ok = True
     for f in sorted(os.listdir(HERE)):
         if not (f.startswith("param_") and f.endswith(".txt")):
@@ -281,7 +308,8 @@ def check_params():
             s = line.split("!")[0].split("=")
             if len(s) == 2 and s[0].strip() in ("nx", "ny", "dx"):
                 v[s[0].strip()] = float(s[1])
-        w = want[f[len("param_"):-4].split("_")[0]]
+        name = f[len("param_"):-4]
+        w = want.get(name) or want[name.split("_")[0]]
         if (v["nx"], v["ny"]) != w or v["dx"] != DX:
             print("make_breachflow: %s: the grid %s does not match the geometry %s" % (f, v, w), file=sys.stderr)
             ok = False
@@ -289,12 +317,14 @@ def check_params():
 
 
 def main():
-    for g in ("free", "sub", "kin", "pass", "plan"):
+    for g in ("free", "sub", "kin", "pass", "edge_ns", "edge_we", "plan"):
         os.makedirs(os.path.join(HERE, "data_" + g), exist_ok=True)
     make_strips(os.path.join(HERE, "data_free"), FREE, False)
     make_strips(os.path.join(HERE, "data_sub"), SUB, True)
     make_kin(os.path.join(HERE, "data_kin"))
     make_pass(os.path.join(HERE, "data_pass"))
+    make_edge(os.path.join(HERE, "data_edge_ns"), False)
+    make_edge(os.path.join(HERE, "data_edge_we"), True)
     make_plan(os.path.join(HERE, "data_plan"))
     return 0 if check_params() else 1
 

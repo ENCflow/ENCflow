@@ -44,7 +44,7 @@ submodule(m_geomorph) m_geomorph_bedmix
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
   use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§221)
-  use m_swflow_enc, only : m_swflow_enc_edge_bedwall   ! 側方 Neumann の辺の面を横切る壁(§220)
+  use m_swflow_enc, only : m_swflow_enc_edge_bedshare   ! 側方 Neumann の辺の面を横切る壁と破堤口(§220・§221)
   use m_sedform, only : sed_ceq_itakura, sed_ceq_vanrijn, sed_beta_prof   ! 浮遊砂の平衡濃度(§84.9・§214)・沈降の係数(§212)
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
@@ -1211,7 +1211,7 @@ module subroutine calc_fluvial_bmix(gm, p, g, s, dts)
   !$omp end parallel do
 
   ! --- 側方 Neumann の辺(粒径階ごとに内側の流束を写す) ---
-  if (bcs%have_open_bc) call neumann_bed_pass_bmix(gm, g)
+  if (bcs%have_open_bc) call neumann_bed_pass_bmix(gm, g, s)
   ! --- 容量給砂は apply_edge_flux_bmix の中で、粒径階ごとの供給量制限の後に作る(feed_pass_bmix。§123.7) ---
   ! --- 側岸侵食(等移動度の流束として wrk%q に加算。脚部の τ* は代表粒径 gm%d50) ---
   if (gm%f_berode > 0) call bank_edge_pass(gm, p, g, s, dts)
@@ -1226,15 +1226,17 @@ end subroutine
 !----------------------------------------------------------------------
 ! 側方 Neumann の辺(neumann_bed_pass の粒径階版)
 !----------------------------------------------------------------------
-subroutine neumann_bed_pass_bmix(gm, g)
+subroutine neumann_bed_pass_bmix(gm, g, s)
   type(t_geomorph), intent(inout) :: gm
   type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
   integer :: i, j, k, in, jn, im, jm, it, jt, nc
   logical :: nmn
+  real :: w
 
   nc = gm%bmx%nc
-  !$omp parallel do schedule(static) private(i, j, k, in, jn, im, jm, it, jt, nmn) &
-  !$omp   default(none) shared(dcp, g, gm, nc)
+  !$omp parallel do schedule(static) private(i, j, k, in, jn, im, jm, it, jt, nmn, w) &
+  !$omp   default(none) shared(dcp, g, s, gm, nc)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1251,7 +1253,8 @@ subroutine neumann_bed_pass_bmix(gm, g)
         if (g%x(it,jt) <= 0 .or. g%x(im,jm) <= 0) cycle
         if (g%sw(it,jt) > 0 .or. g%sw(im,jm) > 0) cycle
         gm%bmx%qk(ke(k), i+die(k), j+dje(k), 1:nc) = gm%bmx%qk(ke(k), it+die(k), jt+dje(k), 1:nc)
-        if (m_swflow_enc_edge_bedwall(g, i, j, im, jm)) gm%bmx%qk(ke(k), i+die(k), j+dje(k), 1:nc) = 0.0
+        w = m_swflow_enc_edge_bedshare(g, s, i, j, im, jm, it, jt)
+        if (w /= 1.0) gm%bmx%qk(ke(k), i+die(k), j+dje(k), 1:nc) = gm%bmx%qk(ke(k), i+die(k), j+dje(k), 1:nc) * w
       end do
     end do
   end do
