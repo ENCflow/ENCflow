@@ -133,7 +133,7 @@
 - [00cq](handoff/00cq.md) 通過幅の動的な振り替えの塞がり率が、乾いたセルでは地盤の差の符号だけで 0 か 1 に跳ぶ(2026-12-22。developer.md §201.11)
 - [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer(どちらも 2026-12-23 作成。developer.md §202・§204)の残りと、次の候補
 - [00cs](handoff/00cs.md) 破堤と河床変動を使う計算を途中で保存して再開すると、続けて回した結果とわずかに違う(2026-12-23。developer.md §203.4)
-- [00cu](handoff/00cu.md) 幅が急に狭まる所(門・開口)を通る流量が、1 割ほど多い(2026-12-23 に例題 ea_2d_benchmark の Test 6 で見つけた。developer.md §206.5)
+- [00de](handoff/00de.md) 幅が急に狭まる所(門・開口)を通る流量が、1 割ほど多い(2026-12-23 に例題 ea_2d_benchmark の Test 6 で見つけた。developer.md §217.5)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
 - [00s](handoff/00s.md) 流木の集積(構造物での捕捉・集積と流れへの作用。2026-11-12 合意・第 1 段と第 2 段を実装。 developer.md §50.7・§50.8、docs/woodjam_plan.md)の残り

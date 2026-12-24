@@ -140,8 +140,8 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "0bded7d9d9cc8b2bc0269d698844aa0f3567dccf26b55123fd41470ed0359eca",
-      "target_sha256": "d178bb47b7b9a2644fba8563f68b8483a657bf76040baf7cb08aa75685138233",
+      "source_sha256": "690a472552ebed9a0f7eba9a7645f42bc8d19f9b4eeaf48bef7f5973abf1057a",
+      "target_sha256": "11f4c5541bfd4d472d1f1c49d758f0d32d694a41731a215cbba0a628760a7a7c",
       "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
