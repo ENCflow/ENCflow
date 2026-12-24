@@ -18,6 +18,8 @@ Python の標準ライブラリだけ)。
                       破堤口の前後の河床の最も低い所が、堤内地の初めの地盤より PL_DEEP (m) 以上低い
 f_br_flow = 0 の記録(判定が違いを見分けることの確認):
   (6) 沈んだ流れの水頭の差が理論値の O_SUB 倍以上の水路があり、平面の破堤で出た水の総量が O_PL 倍以下
+運動波(f_govequation = 2。f_br_flow = 1):
+  (7) 落ちる流れ      両側の地盤が同じ高さの破堤口の流量の係数が、(1) と同じ範囲(7 本)。定常の条件は (3) と同じ
 終了コード: 0 = すべて合格、1 = 不合格がある、2 = 判定する結果が読めない
 """
 import array
@@ -27,7 +29,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
-from make_breachflow import (BR_ROWS, DX, FREE, G, NL, NR, NR_PL, NW_PS, NX_PL, NX_PS, NY_PL, NY_PS, PASS, SUB,  # noqa: E402
+from make_breachflow import (BR_ROWS, DX, FREE, G, KIN, NL, NR, NR_PL, NW_PS, NX_PL, NX_PS, NY_PL, NY_PS, PASS, SUB,  # noqa: E402
                              q_cap, sub_theory)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -58,10 +60,10 @@ def river(name, cases):
     return [(h[2 * c][NR - 1], h1[2 * c][NR - 1], m[2 * c][NR - 1]) for c in range(len(cases))]
 
 
-def free(f):
-    """落ちる流れの水路ごとの (流量の係数 C, 水深の変わり方)。"""
+def free(name, cases):
+    """落ちる流れの水路ごとの (流量の係数 C, 水深の変わり方)。cases は (堤内地の地盤 − 川底 p, 全水頭 e) の並び。"""
     out = []
-    for (p, e), (h, h1, _) in zip(FREE, river("free_f%d" % f, FREE)):
+    for (p, e), (h, h1, _) in zip(cases, river(name, cases)):
         q = q_cap(e)
         head = h - p - max(-p, 0.0) + (q / h) ** 2 / (2.0 * G)
         out.append((q / (math.sqrt(2.0 * G) * head ** 1.5), abs(h - h1)))
@@ -116,7 +118,8 @@ def main():
         print("  %s  %s" % ("PASS" if cond else "FAIL", text))
 
     try:
-        fr, sb, ps = {f: free(f) for f in (1, 0)}, {f: sub(f) for f in (1, 0)}, passing()
+        fr, sb, ps = {f: free("free_f%d" % f, FREE) for f in (1, 0)}, {f: sub(f) for f in (1, 0)}, passing()
+        kn = free("kin", [(0.0, e) for e in KIN])
         pl = {n: plan(n) for n in ("levee", "f1", "f0")}
     except (OSError, EOFError) as e:
         print("Check_breachflow: cannot read the results: %s" % e, file=sys.stderr)
@@ -157,6 +160,10 @@ def main():
     judge(r >= O_SUB and rv["f0"] <= O_PL,
           "(6) f_br_flow = 0 differs: submerged head up to %.1f times the theory (>= %.1f), volume %.2f of the terrain levee (<= %.2f)"
           % (r, O_SUB, rv["f0"], O_PL))
+    c, d = [r[0] for r in kn], max(r[1] for r in kn)
+    judge(min(c) >= C_LO and max(c) <= C_HI and d <= TOL_STD,
+          "(7) free overflow with the kinematic wave, equal ground on both sides: C %.3f to %.3f (%.3f to %.3f), change of the river depth %.4f m (<= %.3f)"
+          % (min(c), max(c), C_LO, C_HI, d, TOL_STD))
     print("breachflow: %s" % ("all checks passed" if ok else "FAILED"))
     return 0 if ok else 1
 

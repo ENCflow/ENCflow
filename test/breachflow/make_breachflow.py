@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """test/breachflow の入力を作る(Run.sh が呼ぶ。Python の標準ライブラリだけ)。
 
-  python3 make_breachflow.py   data_free/・data_sub/・data_pass/・data_plan/ に地形・マスク・初期水深・境界のセルの一覧・
-                               堤防と破堤の設定(channel_*.txt)を書き、param_*.txt の格子がこの幾何と合っているか確かめる
-                               (違えば終了コード 1)
+  python3 make_breachflow.py   data_free/・data_sub/・data_kin/・data_pass/・data_plan/ に地形・マスク・初期水深・境界の
+                               セルの一覧・堤防と破堤の設定(channel_*.txt)を書き、param_*.txt の格子がこの幾何と合っているか
+                               確かめる(違えば終了コード 1)
 
-全壊した破堤口(仮想壁面の天端の割合 0。&list_channel_breach の f_br_flow)の流れと土砂の検定。4 つの幾何。格子 10 m:
+全壊した破堤口(仮想壁面の天端の割合 0。&list_channel_breach の f_br_flow)の流れと土砂の検定。5 つの幾何。格子 10 m:
   free  東西に延びる 1 セル幅の水路を、領域外の行を挟んで並べたもの。1 行ごとに条件が違う。西半分が川、東半分が堤内地で、
         間の堤防は初めから全壊している。流量を与え、堤内地の水は東の端で常に空のセルへ落ちる(落ちる流れ)
   sub   同じ並びで、堤内地の東の端の水位を与える(沈んだ流れ)
+  kin   同じ並びの、勾配のある水路。運動波(f_govequation = 2)で解き、破堤口の両側の地盤は同じ高さ(落ちる流れ)
   pass  河床が動く幅のある水路を、全壊した堤防が横切る。同じ水路で堤防を置かない計算と比べる。壁の向きと流れの向きを
         変えた 4 本
   plan  川に沿う堤防の 5 セルが壊れ、川底も破堤口も掃流砂で動く平面の計算。堤防を地形で表した計算と比べる
@@ -24,7 +25,7 @@ G = 9.8                       # 重力加速度(既定の gg)
 MU = 0.35                     # 越流の式の係数(仮想壁面の越流と同じ)
 DX = 10.0                     # 格子 (m)
 EMPTY = -9000.0               # 常に空にするセルの水位 (m)
-CREST = 20.0                  # free・sub・pass の堤防の天端(標高 m。どの水位よりも高い)
+CREST = 20.0                  # free・sub・kin・pass の堤防の天端(標高 m。どの水位よりも高い)
 
 
 def q_cap(e):
@@ -49,6 +50,11 @@ def sub_theory(p, t, q):
     u1, u2 = q / t, q / t2
     e = (u2 ** 2 + (u1 - u2) ** 2) / (2.0 * G)
     return max(e, (q / (MU * math.sqrt(2.0 * G))) ** (2.0 / 3.0) - t)
+
+
+# ---- kin: 運動波で落ちる流れ ----
+KIN = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0]     # 流量を決める全水頭 e (m)。流量は q_cap(e)
+S_KIN, N_KIN = 0.005, 0.015   # 川・堤内地の勾配(運動波は勾配のある所しか流れない)と粗度(param_kin.txt の rn0 と同じ)
 
 
 # ---- pass: 全壊した堤防が横切る、河床の動く水路 ----
@@ -168,6 +174,24 @@ def make_strips(d, cases, sub):
         fp.write("/\n")
 
 
+def make_kin(d):
+    """勾配のある 1 セル幅の水路。川は東の堤防へ、堤内地は堤防から東へ下り、堤防をまたぐ 2 セルの地盤は同じ高さ(0 m)。"""
+    nx, ny = NR + NL, 2 * len(KIN) - 1
+    zr = [S_KIN * DX * (NR - 1 - i) if i < NR else -S_KIN * DX * (i - NR) for i in range(nx)]
+    hn = [(q_cap(e) * N_KIN / math.sqrt(S_KIN)) ** 0.6 for e in KIN]      # 川の等流水深
+    write(d + "/z.txt", [zr] * ny)
+    write(d + "/hinit.txt", [[hn[j // 2] if j % 2 == 0 and i < NR else 0.0 for i in range(nx)] for j in range(ny)])
+    write(d + "/mask.txt", [[1 - j % 2] * nx for j in range(ny)], "%d")
+    write(d + "/rw.txt", [[1 if i < NR else 0 for i in range(nx)] for _ in range(ny)], "%d")
+    write_channel(d + "/channel_1.txt", CREST, 2, [(NR, 2 * c + 1, NR + 1, 2 * c + 1) for c in range(len(KIN))], 1)
+    with open(d + "/boundary.txt", "w") as fp:
+        write_sources(fp, [(1, 2 * c + 1, q_cap(e) * DX) for c, e in enumerate(KIN)])
+        fp.write("\n&list_bound_stage\n")
+        for c in range(len(KIN)):
+            fp.write("  stage_cell(:,1,%d) = %d, %d\n  stage_eta(%d) = %r\n" % (c + 1, nx, 2 * c + 1, c + 1, EMPTY))
+        fp.write("/\n")
+
+
 def make_pass(d):
     z = [[0.0] * NX_PS for _ in range(NY_PS)]
     mk = [[0] * NX_PS for _ in range(NY_PS)]
@@ -246,7 +270,8 @@ def make_plan(d):
 
 def check_params():
     """param_*.txt の格子がこの幾何と合っているか。"""
-    want = {"free": (NR + NL, 2 * len(FREE) - 1), "sub": (NR + NL, 2 * len(SUB) - 1), "pass": (NX_PS, NY_PS), "plan": (NX_PL, NY_PL)}
+    want = {"free": (NR + NL, 2 * len(FREE) - 1), "sub": (NR + NL, 2 * len(SUB) - 1), "kin": (NR + NL, 2 * len(KIN) - 1),
+            "pass": (NX_PS, NY_PS), "plan": (NX_PL, NY_PL)}
     ok = True
     for f in sorted(os.listdir(HERE)):
         if not (f.startswith("param_") and f.endswith(".txt")):
@@ -264,10 +289,11 @@ def check_params():
 
 
 def main():
-    for g in ("free", "sub", "pass", "plan"):
+    for g in ("free", "sub", "kin", "pass", "plan"):
         os.makedirs(os.path.join(HERE, "data_" + g), exist_ok=True)
     make_strips(os.path.join(HERE, "data_free"), FREE, False)
     make_strips(os.path.join(HERE, "data_sub"), SUB, True)
+    make_kin(os.path.join(HERE, "data_kin"))
     make_pass(os.path.join(HERE, "data_pass"))
     make_plan(os.path.join(HERE, "data_plan"))
     return 0 if check_params() else 1

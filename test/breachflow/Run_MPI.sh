@@ -10,7 +10,7 @@ sdir=$(dirname "$(readlink -f "$0")")
 
 python3 "$sdir/make_breachflow.py" || exit 1
 
-configs="free_f1 free_f0 sub_f1 sub_f0 pass_wall pass_none plan_levee plan_f1 plan_f0"
+configs="free_f1 free_f0 sub_f1 sub_f0 kin pass_wall pass_none plan_levee plan_f1 plan_f0"
 export ENCFLOW_EXPECT_NP="$NP"
 set -o pipefail
 : > Screen.log

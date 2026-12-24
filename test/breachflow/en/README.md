@@ -12,7 +12,8 @@ and submerged flows are compared with theory, a channel with a moving bed with a
 with a run in which the levee is given as terrain.
 
 With `f_br_flow = 1`, the discharge coefficient of the falling flow is 0.350, the theoretical value, in all 18 channels, and the
-head difference of the submerged flow is within 0.026 m of the theory. Once a levee that crosses a channel obliquely is fully
+head difference of the submerged flow is within 0.026 m of the theory. The coefficient of the falling flow is also 0.350 when it is
+solved with the kinematic wave (`f_govequation = 2`). Once a levee that crosses a channel obliquely is fully
 breached, the bed level agrees within 3 mm with the run without a levee. For the breach along a river, the volume of water that
 leaves for the land is 0.90 times that of the run with the levee as terrain: about 10 % too little on a 10 m grid. With
 `f_br_flow = 0`, the head difference of the submerged flow is up to 7.7 times the theory, and the volume of the breach with a
@@ -36,23 +37,26 @@ moving bed is 0.45 times the reference.
 total head of the river, t the water level on the land side and ΔE their difference, all measured from the breach floor. (c) The
 channel with a moving bed and the fully breached levee across it. (d) The breach of a levee along a river.
 
-The cell size is 10 m. Four geometries are run in nine configurations.
+The cell size is 10 m. Five geometries are run in ten configurations.
 
 | Geometry | Contents | Grid | Compared with |
 |---|---|---|---|
 | free | 18 channels, one cell wide. The western 12 cells are the river, the eastern 12 the land, and the levee between them is fully breached from the start. The discharge is given, and the water falls into a cell kept empty at the eastern end | 24 × 35 | free-overflow formula |
 | sub | 20 channels in the same arrangement; the water level at the eastern end of the land is given | 24 × 39 | energy equation of the flow over a step |
+| kin | 7 channels, one cell wide. The river and the land both descend eastward at 1/200, and the two cells on either side of the levee have the same ground level. The discharge is given, and the water falls into a cell kept empty at the eastern end. Solved with the kinematic wave | 24 × 13 | free-overflow formula |
 | pass | four channels, 6 cells wide and 40 cells long, with a moving bed. A fully breached levee crosses them at right angles or obliquely (26.6°) | 40 × 27 | the same channels without a levee |
 | plan | 400 m square. 50 m of a 3 m high levee along a 50 m wide river (3 m below the land) breaches between 10 and 15 min. The river bed and the land are sand that the flow can erode | 40 × 40 | a run in which the levee is terrain (20 m thick) |
 
-The channels of free and sub occupy every other row, and the rows between them are outside the domain (walls). Each channel has
-its own conditions.
+The channels of free, sub and kin occupy every other row, and the rows between them are outside the domain (walls). Each channel
+has its own conditions.
 
 - **free**: combinations of the land level minus the river bed, p = −3, −1, 0, 1, 3 and 6 m (negative: the river bed is higher),
   and the total head of the river, E = 0.5, 2 and 4 m. The given discharge is the one for which the theoretical coefficient 0.35
   yields that E.
 - **sub**: combinations of p = −3, 0, 3 and 6 m and five pairs of the land water level t and the unit discharge q (1.5 m with 2
   and 4 m²/s, 3 m with 4, 8 and 12 m²/s).
+- **kin**: the discharges for seven values of E from 0.5 to 4 m. The kinematic wave does not solve the gradient of the depth, so the river
+  and the land are given a slope to make the water flow.
 
 In pass, a uniform flow 2 m deep (slope 0.001, n = 0.03) starts from a bed with a sand hump (0.2 m high) and moves bed load of
 2 mm grains, accelerated 20 times. There are channels in which the flow crosses the levee from the river to the land and the other
@@ -64,6 +68,7 @@ deep in the last 5 cells collects the sand that arrives. In plan, the river carr
 |---|---|
 | free_f1, free_f0 | `f_br_flow` = 1, 0 |
 | sub_f1, sub_f0 | `f_br_flow` = 1, 0 |
+| kin | kinematic wave (`f_govequation = 2`) with `f_br_flow = 1` |
 | pass_wall, pass_none | fully breached levee (`f_br_flow = 1`), no levee |
 | plan_levee | the levee is terrain, and the ground of the breach is lowered to the land level over the same period (`fn_bedmotion`) |
 | plan_f1, plan_f0 | levee as a virtual wall with `f_br_flow` = 1, 0 |
@@ -146,6 +151,11 @@ of the run with the levee as terrain (subscript levee) are in the following rang
 **6. Record of `f_br_flow = 0`.** To confirm that the test can tell the difference: with `= 0`, at least one channel has a head
 difference of twice the theory or more, and the volume of the breach along the river is at most 0.6 times the reference.
 
+**7. Falling flow with the kinematic wave.** The discharge coefficients of the seven channels of kin are in the range of item 1, and
+the river depth is steady in the sense of item 3. The kinematic wave has no force (gradient of the depth) that drives water through a
+breach with the same ground level on both sides. Unless the edges of the breach are driven by the difference in water level, water
+keeps piling up in front of the levee. This item confirms that this treatment is at work.
+
 The exit code is 0 when everything passes, 1 when an item fails and 2 when the results cannot be read.
 
 ## Results
@@ -186,6 +196,7 @@ on p.
 | 5. Breach along a river: volume | 507,000 m³, 0.90 times the terrain levee (565,000 m³) (pass) | 255,000 m³, 0.45 times |
 | 5. Discharge after 50 min | 288 m³/s, 0.88 times the terrain levee (327 m³/s) (pass) | 118 m³/s, 0.36 times |
 | 5. Lowest bed | 5.7 m below the initial land (terrain levee: 6.7 m) (pass) | 4.0 m below |
+| 7. Coefficient of the falling flow with the kinematic wave | 0.350, depth changing by at most 0.004 m (pass) | — |
 
 ![Results: bed 50 min into the run with a breach along a river, for the levee as terrain, f_br_flow = 1 and f_br_flow = 0](figs/bed.webp)
 
@@ -226,21 +237,21 @@ on p.
 
 ```
 make
-./Run.sh            # serial (nine configurations; about 1 min on one thread)
+./Run.sh            # serial (ten configurations; about 1 min on one thread)
 ./Run_MPI.sh 2      # MPI (N ranks, default 2); judged by the same Check_breachflow.py, state.dat compared with the serial run
 python3 Fig.py      # draw Figures 1-3 in figs/ (python3 Fig.py en for the English version in en/figs/)
 ```
 
 There is no comparison with a reference. `Check_breachflow.py` judges by the theory above and by the runs without a levee and with
 the terrain levee. If `Run.sh` has been run in the same place before, `Run_MPI.sh` compares `save_<configuration>/state.dat` of the
-nine configurations byte by byte with the serial results (`save_<configuration>_serial/`).
+ten configurations byte by byte with the serial results (`save_<configuration>_serial/`).
 
 | File | Contents |
 |---|---|
 | `make_breachflow.py` | input and the constants of the geometry and conditions, shared with `Check_breachflow.py` and `Fig.py` |
 | `param_<configuration>.txt` | parameters of each configuration |
-| `Run.sh`, `Run_MPI.sh` | create the input, run the nine configurations and judge them |
-| `Check_breachflow.py` | criteria (items 1–6) |
+| `Run.sh`, `Run_MPI.sh` | create the input, run the ten configurations and judge them |
+| `Check_breachflow.py` | criteria (items 1–7) |
 | `Fig.py` | Figures 1–3 |
 
 ## Related documents

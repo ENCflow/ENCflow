@@ -125,7 +125,7 @@ def result():
     F.band(a, C.C_LO, C.C_HI)
     a.axhline(M.MU, color=F.THEORY, lw=0.9, ls=(0, (4, 2)))
     for f in (0, 1):
-        r = C.free(f)
+        r = C.free("free_f%d" % f, M.FREE)
         for e, mk, dx in zip((0.5, 2.0, 4.0), ('o', 's', '^'), (-0.09, 0.0, 0.09)):
             k = [n for n, v in enumerate(M.FREE) if v[1] == e]
             a.plot([M.FREE[n][0] + dx for n in k], [r[n][0] for n in k], color=FL_COLOR[f], marker=mk, ms=6, mec='white', mew=0.6,

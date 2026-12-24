@@ -4168,10 +4168,12 @@ subroutine calc_kth_flux(p, g, s, sx, uve0, tae0, i, j, k, in, jn, f_runge, uve1
   ! 全壊した破堤口の辺(f_br_flow = 1。§218)は、f_overfall によらず段の縁(r_s = 1)として、駆動力に静水圧の下限を
   ! 置く。破堤口の底(両側の地盤の高い方)を越える水は、底の高さで水平に抜けるので、重力の補正で、川底と堤内地の
   ! 段が格子幅より高いほど流量が小さくなる(段が格子幅の 3 倍で半分)のを防ぐ。流量の上限は bank_wall の breach_flow が
-  ! 掛けるので、crest_flow_cap は使わない
+  ! 掛けるので、crest_flow_cap は使わない。両側の地盤が同じ高さの辺には置かない(水面の勾配の項が下限と同じ大きさ。違いは
+  ! 辺に沿う地盤の傾きによる重力の補正だけ)。ただし、水深の勾配を解かない運動波(f_pressure_term = 0)では、その辺の
+  ! 駆動力が 0 になり、破堤口が流れなくなるので置く
   brf = .false.
   if (chn%have_breach .and. k <= 4) then
-    if (in == i + din(k) .and. jn == j + djn(k) .and. s%z(i,j) /= s%z(in,jn)) then
+    if (in == i + din(k) .and. jn == j + djn(k) .and. (s%z(i,j) /= s%z(in,jn) .or. opt%f_pressure_term == 0)) then
       brf = breach_share(g, s, i, j, in, jn) > 0.0
       if (brf) then
         rse = 1.0
