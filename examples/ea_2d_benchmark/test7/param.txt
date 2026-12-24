@@ -1,0 +1,55 @@
+!======================================================================
+! examples/ea_2d_benchmark/test7: 英国環境庁の 2 次元洪水モデルのベンチマーク Test 7(川と氾濫原のつながり)
+!   セヴァーン川の約 19 km と 3 つの氾濫原(アプトン・アポン・セヴァーンの町のまわり)を 20 m の格子で表し、200 → 1,000 →
+!   200 m³/s の洪水が堤防と岸を越えて広がり、引いていくまでの 72 時間を計算する。川の断面と氾濫原の水位・流速を、各社の
+!   モデルの結果の幅と比べる(README)。
+!   入力は make(make_inputs.py)が input/ に作る。感度のケースの param_<ケース>.txt は、このファイルの値を差し替えて書く
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子(既定)
+  f_govequation = 0         ! 力学波(浅水流方程式。既定)
+  dt = 0.8                  ! 時間刻み (s)。クーラン数の最大は 0.51
+  t0 = 0
+  tt = 259200               ! 計算終了 (s)。報告書が指定した 72 時間
+  dt_disp = 12960
+  dt_file = 21600           ! 分布の出力の間隔 (s)。6 時間
+  dt_recrd = 300            ! プローブの出力の間隔 (s)。報告書の指定は 60 s
+  fn_geoinfo = 'param.txt'             ! 格子・地盤高・計算領域・粗度(下の &list_geoinfo)
+  fn_initial = 'param.txt'             ! 初期条件(下の &list_initial)
+  fn_boundary = 'input/boundary.txt'   ! 上流端(断面 M013)のセルへの流入(&list_bound_source)
+  fn_channel = 'param.txt'             ! 川幅と岸の高さ(下の &list_channel)
+  fn_structure = 'input/structure.txt' ! プールブルック川の暗渠、氾濫原 1 の堤防の開口、下流端の水位流量曲線
+  fn_record = 'input/record.txt'       ! 出力点のまわりのセルのプローブ(probes.csv の重みで平均する)
+  dir_data = 'input'                   ! fn_z などのファイルのあるディレクトリ
+  dir_result = 'result'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_hmax = 1            ! 最大水深 H9999
+  f_out_vvmax = 1           ! 最大流速 V9999
+/
+&list_geoinfo
+  nx = 268
+  ny = 740
+  dx = 20                   ! 格子間隔 (m)。報告書の指定
+  dy = 20
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 地盤高 (m)
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 計算領域(1)と領域の外(0)
+  f_rntype = 1
+  fn_rn = 'rn.txt'          ! 粗度係数。川 0.028、氾濫原 0.04。報告書の指定
+  fn_rw = 'rw.txt'          ! 川のセル(1)
+  depth_rw = 0.0            ! 川のセルの地盤高は、すでに川底の高さ
+  rn0_rw = 0.028
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h0.txt'       ! 水位 9.8 m の水平な水面。報告書の指定
+/
+&list_channel
+  fn_width = 'width.txt'    ! 川幅 (m)。岸のセルには、セルの中で川が占める幅。9999 = 全幅
+  fn_bank = 'crest.txt'     ! 岸の天端。公式データの岸の線の高さ
+  f_bank_datum = 2          ! 天端は標高 (m) で与える
+  f_bank_mode = 0           ! 天端を越える流れは堰の公式で計算する(既定)
+  f_channel_advection = 0   ! 川のセルどうしの間の移流項を落とす(既定は 1)。理由は README の「川の移流項」
+/

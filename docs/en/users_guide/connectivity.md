@@ -249,6 +249,12 @@ Being connected through the 8-neighbourhood also has a flip side and limits.
   ([example coarse_channel](../../../examples/coarse_channel/en/README.md), sections 4 and 5).
 - **The diagonal links smooth the flow across its direction.** This is a kind of numerical diffusion
   ([Numerical diffusion from diagonal-edge fluxes](diagonal_diffusion.md)).
+- **On bumpy ground, water passes more easily than in the 4-neighbourhood, and the level comes out lower.** Low cells that
+  touch only at a corner are passages too. In a trial with water 4 to 50 cm deep running along the streets of a town, the
+  highest levels with 8 neighbours were 0.4 cm lower on average than with 4 neighbours, and 1.6 cm lower at one point;
+  refining the grid from 2 m to 1 m raised the highest levels of both by 0.6 to 0.7 cm on average ([Test 8B of the example
+  ea_2d_benchmark](../../../examples/ea_2d_benchmark/test8b/en/README.md#why-the-levels-at-points-1-and-2-are-low)). Where a few
+  centimetres matter, compare with a run on a finer grid.
 - **The computation is heavier.** As momentum equations are solved in 8 directions, the cost is estimated at 2
   to 3 times that of a 4-neighbour staggered grid[^tada26].
 - **Depressions of the DEM itself remain.** Water ponds in cells that are a depression even in the
