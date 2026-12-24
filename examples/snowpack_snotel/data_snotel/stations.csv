@@ -1,0 +1,37 @@
+# stations: lowest, middle and highest station of each state that meets the rule in fetch_snotel.py
+# SNOTEL daily data, U.S. Department of Agriculture, Natural Resources Conservation Service (AWDB REST API)
+# downloaded 2026-12-24; the data are subject to revision by NRCS
+state,class,station,name,elevation_ft,lat,lon
+AZ,low,861,White Horse Lake,7190,35.1419,-112.1497
+AZ,mid,705,Promontory,7930,34.3685,-111.0109
+AZ,high,310,Baldy,9210,33.9785,-109.5036
+CA,low,778,Spratt Creek,6060,38.6663,-119.8174
+CA,mid,508,Hagans Meadow,7740,38.8519,-119.9374
+CA,high,574,Leavitt Lake,9600,38.2759,-119.6128
+CO,low,457,Dry Lake,8240,40.5337,-106.7814
+CO,mid,380,Butte,10190,38.8944,-106.9533
+CO,high,1058,Grayback,11620,37.4705,-106.5379
+ID,low,752,Sherwin,3190,46.9503,-116.3397
+ID,mid,867,Wildhorse Divide,6480,42.7574,-112.4778
+ID,high,926,Smiley Mountain,9540,43.7272,-113.8340
+MT,low,918,Garver Creek,4250,48.9752,-115.8191
+MT,mid,858,Whiskey Creek,6790,44.6109,-111.1500
+MT,high,385,Carrot Basin,9200,44.9619,-111.2940
+NV,low,811,Taylor Canyon,6320,41.2287,-116.0293
+NV,mid,443,Diamond Peak,8030,39.5636,-115.8442
+NV,high,334,Berry Creek,9350,39.3192,-114.6228
+NM,low,755,Signal Peak,8390,32.9234,-108.1455
+NM,mid,1017,Vacas Locas,9350,36.0265,-106.8136
+NM,high,922,Santa Fe,11480,35.7715,-105.7849
+OR,low,614,Marion Forks,2590,44.5940,-121.9737
+OR,mid,608,Madison Butte,5150,45.1051,-119.4959
+OR,high,302,Aneroid Lake #2,7430,45.2133,-117.1925
+UT,low,582,Little Bear,6540,41.4056,-111.8261
+UT,mid,1097,Timberline,8720,39.6771,-110.4339
+UT,high,368,Brown Duck,10570,40.5810,-110.5859
+WA,low,1104,Pepper Creek,2140,46.1024,-121.9556
+WA,mid,352,Blewett Pass,4240,47.3504,-120.6796
+WA,high,824,Touchet,5520,46.1187,-117.8505
+WY,low,982,Cole Canyon,5930,44.4863,-104.4106
+WY,mid,501,Grave Springs,8560,43.4664,-107.2398
+WY,high,525,Hobbs Park,10080,42.8698,-109.0945
