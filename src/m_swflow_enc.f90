@@ -5302,7 +5302,6 @@ function sblk(g, s, ic, jc, id, jd, io, jo, kap, thru) result(res)
   logical, intent(in), optional :: thru
   real :: res
   real :: dz, hc
-  real :: shr                     ! 数える割合(堤防壁の向こうの、全壊した破堤口の割合。壁でなければ 1)
   integer :: ii, jj
   logical :: ok, swall
   res = 1.0
@@ -5334,14 +5333,6 @@ function sblk(g, s, ic, jc, id, jd, io, jo, kap, thru) result(res)
       return
     end if
   end if
-  shr = 1.0
-  if (chn%have_bopen) then
-    if (g%rw(ii,jj) <= 0 .and. is_wall(g%zbank(ic,jc), s%z(ic,jc), s%z(ii,jj))) then
-      if (.not. chn%have_breach) return
-      shr = opening_share(g, s, ic, jc, ii, jj, ii /= id .or. jj /= jd)
-      if (shr <= 0.0) return
-    end if
-  end if
   dz = s%z(ii,jj) - s%z(ic,jc)
   if (opt%f_opening_dynamic == 3 .and. present(kap)) dz = min(dz, s%z(ii,jj) - s%z(io,jo), kap)
   if (dz <= 0.0) return
@@ -5354,7 +5345,17 @@ function sblk(g, s, ic, jc, id, jd, io, jo, kap, thru) result(res)
   else
     res = dz / hc
   end if
-  if (shr < 1.0) res = res * shr
+  ! 河道の堤防の壁の向こうは数えない。全壊した破堤口は、開いた割合だけ数える。この関数は計算の手間が大きいので、
+  ! 堤防のない計算の手間が増えないように、塞がり率を求めた後に調べる(§221.18)
+  if (chn%have_bopen) then
+    if (g%rw(ii,jj) <= 0 .and. is_wall(g%zbank(ic,jc), s%z(ic,jc), s%z(ii,jj))) then
+      if (chn%have_breach) then
+        res = res * opening_share(g, s, ic, jc, ii, jj, ii /= id .or. jj /= jd)
+      else
+        res = 0.0
+      end if
+    end if
+  end if
 end function
 
 
