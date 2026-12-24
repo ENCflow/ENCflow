@@ -4,7 +4,7 @@
 Python 標準ライブラリのみ。使い方:
   python3 Check_wfcurrent.py setup  result_setup          # セットアップ(規則波・直角入射、wf_flow = 1)
   python3 Check_wfcurrent.py flat   result_flat           # 一様水深の沿岸流と岸沖の釣り合い(wf_flow = 2)
-  python3 Check_wfcurrent.py mask   result_mask result_flat   # flat の岸を、計算しないセルで作る(developer.md §227)
+  python3 Check_wfcurrent.py mask   result_mask result_flat   # flat の岸を、計算しないセルで作る(developer.md §228)
   python3 Check_wfcurrent.py long   result_long           # 海浜の沿岸流(不規則波、ローラーなし)
   python3 Check_wfcurrent.py roller result result_long    # 同じ構成でローラーあり(基本 param.txt)
   python3 Check_wfcurrent.py rot    result result_rot     # 基本を 90° 回した格子(W・E が側方 Neumann)
@@ -269,7 +269,7 @@ def check_flat(d):
 
 def check_mask(d, dflat):
     """岸を作るのが、格子の端の壁(flat)か、計算しないセル(mask。東に 3 列)かによらず、同じ解になる。側方 Neumann の辺の
-    外は鏡像なので、計算しないセルの外も計算しない所の続きになる(developer.md §227)"""
+    外は鏡像なので、計算しないセルの外も計算しない所の続きになる(developer.md §228)"""
     print("== mask (%s vs %s): the shore made of cells outside the domain mask" % (d, dflat))
     nxm = NX + 3
     dmax = {}

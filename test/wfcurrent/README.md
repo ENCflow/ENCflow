@@ -270,7 +270,7 @@ set-down と Longuet-Higgins & Stewart の式。(d) 砕波帯の勾配の比 K�
 
 - 岸を計算しないセルで作っても、沿岸流は全行で 0.0265 m/s で、格子の端の壁で作った flat と単精度の出力の桁まで一致します
   (図 4 (b))。辺の外へ向かうこの斜めの面を閉じずに解くと、岸の列の流れは行ごとに 0.017〜0.059 m/s とばらつき、平均も
-  変わります(試算。developer.md §227)。
+  変わります(試算。developer.md §228)。
 
 ## 限界
 
@@ -321,7 +321,7 @@ python3 Fig.py      # 図 1〜4 を figs/ に描く(英語版は python3 Fig.py 
 - [沿岸の波浪場の解説](../../docs/users_guide/wavefield_models.md) §6 — 放射応力・ローラー・GLM・水平混合・側方 Neumann の式
 - [移流項のスキーム](../../docs/users_guide/advection.md) §4.4 — 側方 Neumann の境界面と移流項の既定
 - developer.md §90.4・§90.5(段 W2 の実装と検証)・§90.12(側方 Neumann の辺の拡散項)・§90.13(砕波による水平混合)・
-  §90.19(側方 Neumann の境界面の移流項)・§227(側方 Neumann の辺に接する計算しないセル)・§68.41(`f_opening_dynamic = 3` と
+  §90.19(側方 Neumann の境界面の移流項)・§228(側方 Neumann の辺に接する計算しないセル)・§68.41(`f_opening_dynamic = 3` と
   海浜の沿岸流)
 - [test/wfshoal](../wfshoal/README.md)(波の変形)・[test/wfdoppler](../wfdoppler/README.md)(流れの波への作用)・[test/wfsed](../wfsed/README.md)(沿岸漂砂)
 

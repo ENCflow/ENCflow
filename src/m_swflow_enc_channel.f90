@@ -1235,7 +1235,7 @@ module subroutine m_swflow_enc_set_plot_walls(g, pid, pod, pcl, hlev, dev, gt)
     end do
   end do
   chn%have_pwall = .true.
-  if (opt%f_wall_length > 0) chn%have_vwall = .true.   ! 移流項の近傍の判定と開口の振り替えも畦畔を壁と数える(§226)
+  if (opt%f_wall_length > 0) chn%have_vwall = .true.   ! 移流項の近傍の判定と開口の振り替えも畦畔を壁と数える(§227)
 
   ! --- 落水口のエッジの検査(帯。誤りの種類と例のセルを 1 つの整数にまとめて
   !     全ランクの最大) ---

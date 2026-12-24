@@ -318,7 +318,7 @@ def result_current():
     F.save(fig, 'result_current.webp')
 
 
-# ---------------------------------------------------------------- 計算しないセルでできた岸(mask。developer.md §227)
+# ---------------------------------------------------------------- 計算しないセルでできた岸(mask。developer.md §228)
 def result_mask():
     nxm = 123
     v = np.fromfile(os.path.join(HERE, 'result_mask', 'v9998.bil'), '<f4').reshape(NY, nxm)[:, :NX].astype(float)

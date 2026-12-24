@@ -305,7 +305,7 @@ longshore current in column 120.
 - With a shore made of uncomputed cells, the longshore current is 0.0265 m/s in every row and agrees with flat, whose shore
   is the wall at the edge of the grid, to the digits of the single-precision output (Figure 4 (b)). If the diagonal face that
   leads outside the side is solved instead of closed, the flow next to the shore scatters between 0.017 and 0.059 m/s from row
-  to row, and its mean changes too (trial; developer.md §227).
+  to row, and its mean changes too (trial; developer.md §228).
 
 ## Limitations
 
@@ -363,7 +363,7 @@ serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
 - [Notes on the coastal wave field](../../../docs/en/users_guide/wavefield_models.md) §6 — formulas of the radiation stress, roller, GLM, horizontal mixing and lateral Neumann boundary
 - [Advection term schemes](../../../docs/en/users_guide/advection.md) §4.4 — lateral Neumann boundary faces and the advection defaults
 - developer.md §90.4 and §90.5 (implementation and verification of stage W2), §90.12 (diffusion term at lateral Neumann
-  sides), §90.13 (horizontal mixing by wave breaking), §90.19 (advection term on lateral Neumann boundary faces), §227
+  sides), §90.13 (horizontal mixing by wave breaking), §90.19 (advection term on lateral Neumann boundary faces), §228
   (uncomputed cells that touch a lateral Neumann side), §68.41 (`f_opening_dynamic = 3` and the longshore current on a beach)
   (Japanese)
 - [test/wfshoal](../../wfshoal/en/README.md) (wave transformation), [test/wfdoppler](../../wfdoppler/en/README.md) (action of the current on the waves), [test/wfsed](../../wfsed/en/README.md) (longshore sediment transport)

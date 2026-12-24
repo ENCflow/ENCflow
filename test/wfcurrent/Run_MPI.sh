@@ -10,7 +10,7 @@
 # (rt1 → rt2)は同じ並列数の通し計算とバイト比較する。双方向の連成(param_cur。段 W3)も
 # 同じ並列数で回して検定し、np = 1 とバイト比較する。拡散項(param_diff。側方 Neumann の辺の
 # 行のセルと境界面の拡散 = §90.12)とその 90° 回した格子(param_rotdiff。W・E の辺の拡散が
-# ランク界面をまたぐ)・砕波による水平混合(param_mix)・計算しないセルでできた岸(param_mask。§227)も
+# ランク界面をまたぐ)・砕波による水平混合(param_mix)・計算しないセルでできた岸(param_mask。§228)も
 # 同じ。基本の行は 8 なので 2 行/ランクの制約から np <= 4
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES=${FILES:-"Log.txt E9998.txt v9998.txt wavefield.csv"}

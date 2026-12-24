@@ -4,7 +4,7 @@
 # param.txt(海浜の沿岸流。不規則波・斜め入射・ローラーあり)は reference 比較(Log.txt・
 # E9998.txt・v9998.txt・wavefield.csv、ULP=0)と Check_wfcurrent.py roller。
 # param_setup(セットアップ)・param_flat(一様水深の沿岸流と岸沖の釣り合い)・param_mask(flat の岸を
-# 計算しないセルで作る。側方 Neumann の辺に無効なセルが接する。§227)・param_long
+# 計算しないセルで作る。側方 Neumann の辺に無効なセルが接する。§228)・param_long
 # (ローラーなし)・param_rot(90° 回した格子)・param_cur(流れの波への作用 = 段 W3 を加えた
 # 双方向の連成)・param_diff(拡散項。側方 Neumann の辺の拡散 = §90.12)・param_rotdiff(その 90° 回した
 # 格子)・param_mix(砕波による水平混合 wf_break_visc)は Check_wfcurrent.py の検定のみ
