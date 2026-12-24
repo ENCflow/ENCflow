@@ -31,7 +31,7 @@
 - 塞がった橋の上流では水位が上がり、河道からあふれた水が橋を迂回して流れます。流木の集積による
   橋の閉塞と、橋を迂回する氾濫流の流量を調べた水路実験があります(岡本ら 2018)。
 - 集積による堰上げは、集積の量と詰まり方、近づく流れの速さで変わることが、水路実験で調べられて
-  います(Schalko ら 2018、Follett ら 2020)。
+  います(Schalko 2018、Follett ら 2020)。
 
 ## 再現に必要な機構
 
@@ -213,8 +213,10 @@ python3 plot_results.py table   # 下の数表
 
 - **流木が橋に掛かるかどうかは解きません。** 捕捉率は与件です。流木の長さと、橋の径間や桁下の
   余裕との関係は見ません。
-- **集積の抵抗の係数は校正値です。** 抗力係数 1.0・充填率 0.3 は仮の置き値で、実測の堰上げとの照合は
-  まだありません。
+- **集積の抵抗の係数は校正値で、合う値は集積のでき方で変わります。** 水路の実験と比べると、既定の抗力係数 1.0・
+  充填率 0.3 は、枝葉と一緒に流れてきて溜まった集積に合います。丸太だけの集積では堰上げを高く、箱形に隙間なく
+  詰まった集積では低く見積もります(例題 [woodjam_flume](../woodjam_flume/README.md))。どの実験も、水路の幅いっぱいの
+  柵に溜めたもので、橋の集積とは比べていません。
 - **集積と橋の次の振る舞いは表しません。**
   - 集積の形の変化(上流へ伸びる、水面に浮く、桁の下へ潜る)
   - 集積の崩壊と、橋の流失
@@ -257,14 +259,14 @@ python3 plot_results.py table   # 下の数表
   - [test/driftwood](../../test/driftwood/): 集積の抵抗による堰上げと漸変流の式の解の一致、捕捉率、
     材積保存
   - [test/bankcap](../../test/bankcap/): 濡れた河岸へ河道の水が登らないこと
-- ほかの流木の例題: [timberyard](../timberyard/)(高潮と材木)、[tsunami_town](../tsunami_town/)
-  (津波と家屋・流木)
+- ほかの流木の例題: [woodjam_flume](../woodjam_flume/README.md)(集積による堰上げと水路の実験の比較、係数の
+  選び方)、[timberyard](../timberyard/)(高潮と材木)、[tsunami_town](../tsunami_town/)(津波と家屋・流木)
 
 ## 参考文献
 
 - 岡本・竹林・鈴木・山上・戸田 (2018): 流木集積による橋梁閉塞と迂回流の氾濫流量に関する実験的研究.
   自然災害科学, 36(4), 447–461.(原文は未照合)
-- Schalko, I., Schmocker, L., Weitbrecht, V. and Boes, R. M. (2018): Backwater rise due to large wood
-  accumulations. *J. Hydraul. Eng.*, 144(9), 04018056.(原文は未照合)
+- Schalko, I. (2018): Modeling hazards related to large wood in rivers. *VAW-Mitteilungen*, 249, ETH Zürich.
+  https://doi.org/10.3929/ethz-b-000293084
 - Follett, E., Schalko, I. and Nepf, H. (2020): Momentum and energy predict the backwater rise generated
-  by a large wood jam. *Geophys. Res. Lett.*, 47(17), e2020GL089346.(原文は未照合)
+  by a large wood jam. *Geophys. Res. Lett.*, 47(17), e2020GL089346.(本文は未読)
