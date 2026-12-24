@@ -585,7 +585,7 @@ conveyance.
     with a wall one cell thick and 0.90 to 1.01 with a thicker wall) and represent the
     opening with small cells (10 % remains even with 10 cells). Other values of
     `f_opening_dynamic` and similar settings, and 4 neighbours, do not cure it
-    (developer.md §227).
+    (developer.md §228).
 - **Sheet flow on coarse grids**: on the 20 m grid of the V-shaped catchment,
   the error of 3 (0.019) is larger than that of 2 (0.017) (§5.3). Also, in
   sheet flow running diagonally on a slope, the unit discharge obtained from

@@ -509,9 +509,9 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "314cb398e084aef45fb00289fdae735a6f0c3502f6583cc13594b0bca8f3fd1d",
-      "target_sha256": "d6ee0db4fc07628594654dad569436169db1a474ec48bcec4b4282224a8f2ce2",
-      "reviewer": "Claude (AI assistant; only the item on the corners of narrow openings in §7 and its footnote were added in both files; the added lines compared)",
+      "source_sha256": "87677413a3a8e81072ce9e4d5d7a73dc1c8a84992ed7407202380e3cad7e0e22",
+      "target_sha256": "5d7b54217f7d3930bdda4a84f8ccc632d8caa6a2cf92df658f99ca9878206703",
+      "reviewer": "Claude (AI assistant; only the developer record section number changed, 227 to 228)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
