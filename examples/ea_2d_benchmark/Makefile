@@ -6,7 +6,7 @@
 #   make run8     Test 8A・8B(市街地)の公開データを取り寄せ(fetch_test8.py。初回だけ。ネットワークが要る)、計算する(2 時間ほど)
 #   make sens     Test 1〜7 の感度のケースを計算する(3 時間ほど)
 #   make sens8    Test 8A・8B の感度のケースを計算する(1 時間 20 分ほど)
-#   make figs     計算の終わったテストの図と、このページの図(plot_overview.py)
+#   make figs     計算の終わったテストの図と、このページの図(plot_overview.py。すべてのテストが終わっているとき)
 #   make tables   計算の終わったテストの数表(英語)と、このページの表の値
 #   make clean    リンクと生成物を削除する(取り寄せた data_test8/ は残す)
 # 時間は、4 コアの計算機で 2 スレッドを使ったときの目安。スレッド数は OMP_NUM_THREADS で指定する

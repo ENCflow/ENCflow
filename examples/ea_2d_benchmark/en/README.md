@@ -226,6 +226,9 @@ make tables       # tables of the tests that have been computed, and the numbers
 make sens sens8   # sensitivity cases (optional; about 4.5 hours)
 ```
 
+The figures that also use the results of the sensitivity cases, and the figure of this page, are redrawn only when all the runs they need have
+finished; otherwise the figures supplied with the example stay as they are.
+
 The runs take the following times. The values of this example were measured on a virtual machine with 4 cores (Xeon, 2.1 GHz) with two runs
 of 2 threads side by side; those of the participating models are the shortest and the longest among the models of the range (tables of the
 report; the machines differ, and many used a GPU).

@@ -245,6 +245,14 @@ class Case:
         return float(np.nansum(s.field(name))) * g.dx**2
 
 
+def complete(here, cases, fig):
+    """図 fig が使う計算がすべて終わっているか。終わっていなければ、その図は描き直さない(線の欠けた図で、もとの図を上書きしない)"""
+    v = [c for c in cases if not Case(here, c).done]
+    if v:
+        print("%s: not redrawn (needs make sens; not computed yet: %s)" % (fig, ", ".join(v)))
+    return not v
+
+
 def inflow_volume(tq, tend):
     """流入の時系列 [(分, m³/s)] の、tend 分までの水の量 (m³)"""
     t, q = np.array(tq).T

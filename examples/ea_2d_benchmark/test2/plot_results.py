@@ -157,8 +157,9 @@ def figures():
 
     ef.sheet("levels.svg", ea2d.keys_of("2"), run, nc=4, legend=ef.handles())
 
-    v = [(ea2d.Case(HERE, c), n, col) for c, n, col in CASES]
-    v = [(c.points, n, col) for c, n, col in v if c.done]
+    if not ea2d.complete(HERE, [c for c, *_ in CASES], "sens.svg"):
+        return
+    v = [(ea2d.Case(HERE, c).points, n, col) for c, n, col in CASES]
     ef.sheet("sens.svg", [("2", p, "level") for p in ("4", "6", "11", "12")], [(p, col) for p, _, col in v] + run, nc=4, hgt=2.0, ncol=5,
              legend=ef.handles(runs=[(n, col) for _, n, col in v]), lims={("2", p, "level"): ((0, 12), None) for p in ("4", "6", "11", "12")})
 

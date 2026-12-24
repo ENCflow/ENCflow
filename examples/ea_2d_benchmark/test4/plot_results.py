@@ -103,13 +103,13 @@ def figures():
     fig.legend(*axs[0, 0].get_legend_handles_labels(), loc="upper center", ncol=4, frameon=False, fontsize=8.5, borderaxespad=0.1)
     ef.savefig(fig, "radial.svg")
 
-    v = [(ea2d.Case(HERE, c), n, col) for c, n, col in CASES]
+    if not ea2d.complete(HERE, [c for c, *_ in CASES], "isotropy.svg"):
+        return
     fig, axs = plt.subplots(1, 2, figsize=(9.6, 2.7))
     for a, h, y in zip(axs, (1, 3), ((240, 246), (511, 517))):
         a.plot(*front(BASE, 3600 * h), color=ef.C_CALC, lw=1.6, label=L("ENCflow(格子 5 m)", "ENCflow (5 m grid)"))
-        for c, n, col in v:
-            if c.done:
-                a.plot(*front(c, 3600 * h), color=col, lw=1.4, label=n)
+        for c, n, col in CASES:
+            a.plot(*front(ea2d.Case(HERE, c), 3600 * h), color=col, lw=1.4, label=n)
         a.axhline(radius(prof, h), color=ef.C_REF, lw=0.9, ls=(0, (4, 2)), label=SOL)
         a.set_xlim(0, 90)
         a.set_ylim(*y)

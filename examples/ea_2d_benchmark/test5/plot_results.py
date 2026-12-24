@@ -96,8 +96,11 @@ def figures():
     ef.colorbar(fig, ir, axs[2], "(h)", ticks=np.arange(0.5, 4.1, 0.5))
     ef.savefig(fig, "maps.webp")
 
+    ef.sheet("series.svg", ea2d.keys_of("5"), run, nc=4, legend=ef.handles(both=True), lims={k: ((0, 15 if k[1] == "5" else 6), None) for k in ea2d.keys_of("5")})
+
+    if not ea2d.complete(HERE, [c for c, *_ in CASES], "profile.svg, sens.svg"):
+        return
     v = [(ea2d.Case(HERE, c), n, col) for c, n, col in CASES]
-    v = [w for w in v if w[0].done]
     j, i, s = path(BASE)
     fig, (a, b) = plt.subplots(2, 1, figsize=(9.6, 4.2), sharex=True, height_ratios=(1.4, 1))
     km = s / 1000
@@ -122,7 +125,6 @@ def figures():
     fig.tight_layout(h_pad=0.5)
     ef.savefig(fig, "profile.svg")
 
-    ef.sheet("series.svg", ea2d.keys_of("5"), run, nc=4, legend=ef.handles(both=True), lims={k: ((0, 15 if k[1] == "5" else 6), None) for k in ea2d.keys_of("5")})
     ef.sheet("sens.svg", [("5", "1", "level"), ("5", "5", "level"), ("5", "3", "speed"), ("5", "4", "speed")], [(c.points, col) for c, _, col in v] + run, nc=4, hgt=2.0, ncol=5,
              legend=ef.handles(both=True, runs=[(n, col) for _, n, col in v]), lims={("5", "1", "level"): ((0.3, 3), None), ("5", "5", "level"): ((2, 12), None), ("5", "3", "speed"): ((0.5, 3), None), ("5", "4", "speed"): ((1, 4), None)})
 

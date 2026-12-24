@@ -89,6 +89,9 @@ The first `make` downloads the data of Tests 8A and 8B (about 23 MB) from two re
 are in `param.txt`. The run takes 82 minutes with 2 threads on a virtual machine with 4 cores (Xeon, 2.1 GHz); the participating models took 1
 to 25 minutes.
 
+`make figs` redraws the figures that also use the results of the sensitivity cases (`grid.webp` and `sens.svg`) only when `make sens` has finished;
+otherwise the figures supplied with the example stay as they are.
+
 ## Results
 
 ### Where the water collects

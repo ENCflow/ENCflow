@@ -79,7 +79,7 @@ def figures():
     ef.colorbar(fig, im, a, L("最大流速 (m/s)", "maximum speed (m/s)"), orientation="vertical", aspect=24, pad=0.01)
     ef.savefig(fig, "speed.webp")
 
-    if ea2d.Case(HERE, "dx4").done:
+    if ea2d.complete(HERE, ["dx4"], "grid.webp"):
         g4, d, w = grid_difference()
         fig, a = plt.subplots(figsize=(7.4, 3.1), layout="constrained")
         ef.plan(a, g, z, None, pts=PTS, bar=100, title=L("4 m 格子にしたときの、最高水位の差(4 m − 2 m。どちらも浸水する所)", "difference of the highest level on a 4 m grid (4 m − 2 m, where both are wet)"), **KW)
@@ -91,8 +91,9 @@ def figures():
 
     ef.sheet("series.svg", ea2d.keys_of("8A"), run, nc=3, w=3.2, legend=ef.handles())
 
-    v = [(ea2d.Case(HERE, c), n, col) for c, n, col in CASES]
-    v = [(c.points, n, col) for c, n, col in v if c.done]
+    if not ea2d.complete(HERE, [c for c, *_ in CASES], "sens.svg"):
+        return
+    v = [(ea2d.Case(HERE, c).points, n, col) for c, n, col in CASES]
     K = [("8A", "1", "level"), ("8A", "2", "level"), ("8A", "2", "speed"), ("8A", "6", "speed")]
     ef.sheet("sens.svg", K, [(p, col) for p, _, col in v] + run, nc=4, hgt=2.0, ncol=5, legend=ef.handles(runs=[(n, col) for _, n, col in v]), lims={k: ((0, 90), None) for k in K})
 

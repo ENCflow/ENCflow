@@ -116,6 +116,9 @@ The annotated settings are in `param.txt`. The run takes about 4 hours with 2 th
 the participating models took 3 minutes to 3.2 hours. Their time steps were 1 to 15 s, but ENCflow advances in time explicitly and needs
 0.8 s because of the speed of waves in a river 8 to 10 m deep.
 
+`make figs` redraws the figures that also use the results of the sensitivity cases (`steady.svg` and `sens.svg`) only when `make sens` has finished;
+otherwise the figures supplied with the example stay as they are.
+
 ## Results
 
 ### Spreading and draining of the flood

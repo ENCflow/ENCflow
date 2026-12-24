@@ -107,8 +107,8 @@ def figures():
     ef.sheet("plain.svg", [k for k in K if k[1][0] != "M"], run, nc=4, legend=ef.handles())
     steady()
 
-    c, s = load("rivadv")
-    if s:
+    if ea2d.complete(HERE, ["rivadv"], "sens.svg"):
+        s = load("rivadv")[1]
         K = [("7", "M025", "level"), ("7", "M045", "level"), ("7", "2", "level"), ("7", "14", "level")]
         ef.sheet("sens.svg", K, [(s, ef.C_SCH)] + run, nc=4, hgt=2.0, legend=ef.handles(runs=[(ADV, ef.C_SCH)]),
                  lims={k: ((0, 24), (min(np.nanmin(ea2d.BANDS[k][2]), s[k[1]]["level"].min()) - 0.2, s[k[1]]["level"].max() + 0.3)) for k in K})
@@ -166,6 +166,8 @@ def probe_cells():
 
 def steady():
     """川だけに一定の流量を流したときの水面"""
+    if not ea2d.complete(HERE, ["river%d%s" % (Q, a) for Q in refs.FLOWS for a in ("", "adv")], "steady.svg"):
+        return
     r = ea2d.read_reference(HERE, "river")
     fig, axs = plt.subplots(1, 2, figsize=(9.6, 3.2))
     x = r["dist_m"] / 1000
@@ -174,10 +176,8 @@ def steady():
         a.fill_between(x, r["2d_%d" % Q], r["1d_%d" % Q], color="#dedede", lw=0, label=L("1 次元の不等流計算(通水能の求め方による幅)", "1-D backwater curves (two ways to compute the conveyance)"))
         a.plot(x, r["2d20_%d" % Q], color=ef.C_REF, lw=0.9, ls=(0, (4, 2)), label=L("同上、川底を 20 m ごとにならす", "same, bed levelled every 20 m"))
         for c, col, lab in (("river%dadv" % Q, ef.C_SCH, ADV), ("river%d" % Q, ef.C_CALC, L("ENCflow(この例題の設定)", "ENCflow (setting of this example)"))):
-            k = ea2d.Case(HERE, c)
-            if k.done:
-                top.append(along(k, "H9998"))
-                a.plot(x, top[-1], color=col, lw=1.4, label=lab)
+            top.append(along(ea2d.Case(HERE, c), "H9998"))
+            a.plot(x, top[-1], color=col, lw=1.4, label=lab)
         for n in SECTIONS:
             k = x[r["section"] == int(n[1:])][0]
             a.axvline(k, color=ef.C_NOTE, lw=0.6, ls=(0, (1, 2)))

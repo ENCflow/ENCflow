@@ -89,6 +89,9 @@ make sens       # the two sensitivity cases (optional; about 10 minutes)
 The annotated settings are in `param.txt`. The run takes 6.9 minutes with 2 threads on a virtual machine with 4 cores (Xeon, 2.1 GHz);
 the participating models took 9 seconds to 69 minutes.
 
+`make figs` redraws the figures that also use the results of the sensitivity cases (`profile.svg` and `sens.svg`) only when `make sens` has finished;
+otherwise the figures supplied with the example stay as they are.
+
 ## Results
 
 ### The flood in the valley

@@ -55,8 +55,11 @@ def shares():
 
 
 def figures():
-    rows = shares()
-    tests = [t for t in TESTS if any(k[0] == t for k, *_ in rows)]
+    rows, tests = shares(), list(TESTS)
+    lack = [t for t in tests if not any(k[0] == t for k, *_ in rows)]
+    if lack:                                                  # 一部のテストだけの図で、もとの図を上書きしない
+        print("summary.svg: not redrawn (not computed yet: Test %s)" % ", ".join(lack))
+        return
     fig, ax = plt.subplots(figsize=(8.6, 0.4 * len(tests) + 0.9))
     mark = {"level": ("o", ef.C_CALC), "speed": ("D", ef.C_DX), "discharge": ("s", ef.C_SCH)}
     for y, t in enumerate(tests):

@@ -2759,9 +2759,9 @@
     {
       "source": "examples/ea_2d_benchmark/README.md",
       "target": "examples/ea_2d_benchmark/en/README.md",
-      "source_sha256": "dda16352c9183d05a216f68f4dab12dcadd2b1edf048b3632b2444276e28c5e1",
-      "target_sha256": "52976b00e0ab51b24c4ce0a5ea7f3624be6ee3708fb02edb8df8918fe8d5ee03",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages side by side in full: same statements, numbers, tables and links",
+      "source_sha256": "e33d1a955d487565a50ca709b9a1a811ccb006d684e942e9a8ad6a9bee3474d0",
+      "target_sha256": "a361a2e3f4d7eb2eb492023e01ea4760e467284c21a407c88e0914320508e0ef",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -2777,9 +2777,9 @@
     {
       "source": "examples/ea_2d_benchmark/test1/README.md",
       "target": "examples/ea_2d_benchmark/test1/en/README.md",
-      "source_sha256": "6b1b5aadfccfe6dc06a77a9acdbb28ac63ae5c142bde57a9b04d42622427eb75",
-      "target_sha256": "fe75b8f7953665880d8beabd7349576d19414cc53e974efebae2e795363043d4",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages side by side in full: same statements, numbers, tables and links",
+      "source_sha256": "1a3e8008f6fd29bdc55717d5e660c5121cd12e7f56b8f31d958e6b139df4ae36",
+      "target_sha256": "e33fdc0cb850378b6dd45791ae6a848267c603bc05ea5f6d0ef7c492b05547a8",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -2822,9 +2822,9 @@
     {
       "source": "examples/ea_2d_benchmark/test2/README.md",
       "target": "examples/ea_2d_benchmark/test2/en/README.md",
-      "source_sha256": "6f6e84dff8f644565c37cd23569d557b19a28d1391f541ac83d739b1135f6373",
-      "target_sha256": "80a5760ec0deb9cd1840ac8125ffc078f61c36011abb3d0c17d14e43e9948962",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages side by side in full: same statements, numbers, tables and links",
+      "source_sha256": "1dc95b21b418f91d0ea2d71e1a98c04927902b21f41f2f656ca11f242b589dba",
+      "target_sha256": "6ba9dae68c9a6344200c060c17b092847f7f28453b860745da548154528a44a6",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -2885,9 +2885,9 @@
     {
       "source": "examples/ea_2d_benchmark/test3/README.md",
       "target": "examples/ea_2d_benchmark/test3/en/README.md",
-      "source_sha256": "388a0f9318e2ab37ef8f349ecb6160a24a45a316088aec3ddcd8d194a8d9af40",
-      "target_sha256": "71083bd0f1cfa3b7213d600c94e67f95d51fea9ac09e615661be15b5b9a7366a",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages side by side in full: same statements, numbers, tables and links",
+      "source_sha256": "ba49b81ca1fd01592805abc9b9e702d2f395a1665d7dbf827c5a5c2b0a681df4",
+      "target_sha256": "0f499346ceba758c8d9ebc1737d1a1ce7130278147a405d50d0dd46c111811b3",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -2939,9 +2939,9 @@
     {
       "source": "examples/ea_2d_benchmark/test4/README.md",
       "target": "examples/ea_2d_benchmark/test4/en/README.md",
-      "source_sha256": "5f1daa2e68a43e4f8d083f308f722bd05bf40e567c355daf1ba99d65ed257586",
-      "target_sha256": "ab303ac15ec38202e988aac539fcfc22351f3d07e8445dc03e957960557e7620",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages side by side in full: same statements, numbers, tables and links",
+      "source_sha256": "f29d4f981993941e43d5a7169ee06738e62c640efcdad0a330967057599f7862",
+      "target_sha256": "1fac49a0f854cdcc05cd7970280d7b168e893f2c3ea4959db87fcde3169ff8fc",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -2993,9 +2993,9 @@
     {
       "source": "examples/ea_2d_benchmark/test5/README.md",
       "target": "examples/ea_2d_benchmark/test5/en/README.md",
-      "source_sha256": "67ec0849a1c8094652115117b3316b93b4604bdd131ae21e5a9d608614bdb150",
-      "target_sha256": "5bea65be6f35ecb9bc036052a695128c5a2d581e84a1edb85ae7a125ba78eb01",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages side by side in full: same statements, numbers, tables and links",
+      "source_sha256": "c4ceb30441a0ee1bc930a93a3de182b1f206ad941912c75cdd29428217db0847",
+      "target_sha256": "6a0925ffc0ce2c514079e99652843985a840faaf0dee9ae9799b9a921187c329",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3047,9 +3047,9 @@
     {
       "source": "examples/ea_2d_benchmark/test6/README.md",
       "target": "examples/ea_2d_benchmark/test6/en/README.md",
-      "source_sha256": "2c1b974f5a9fe47fb85f8ecfe1ddcd554bab0d48dfde9d388d26f2b04cc14d00",
-      "target_sha256": "41051459adec87a1f81e7ce2ac14d93d3174af162b002ab9e81944ad49f429bb",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages side by side in full: same statements, numbers, tables and links",
+      "source_sha256": "90f24ab44b38f8b46bf1830d7ed8455c399d63b747ee5377d4aa38892a56dd53",
+      "target_sha256": "3dffa13942416b9a5a127270eeb2dbe7397bf51e6ce1766529c1fa69267cc78b",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3128,9 +3128,9 @@
     {
       "source": "examples/ea_2d_benchmark/test7/README.md",
       "target": "examples/ea_2d_benchmark/test7/en/README.md",
-      "source_sha256": "a099ac4d06c1e0c3e63803c7044c0a3681e26903e4fe72e95f4bd960af43c9bf",
-      "target_sha256": "9e0f457c9c093508cbc67430d7bb745d29ae9e7f34d448c0b42f565e9c717d1b",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages side by side in full: same statements, numbers, tables and links",
+      "source_sha256": "56016efc054f8f75cb5f3ee3ccda766e4826c366b8993b707baaf20065bed001",
+      "target_sha256": "2de59f28a205895fa0001da97d7b3b36f8df691aa6debef9febf53996fef9d9f",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3200,9 +3200,9 @@
     {
       "source": "examples/ea_2d_benchmark/test8a/README.md",
       "target": "examples/ea_2d_benchmark/test8a/en/README.md",
-      "source_sha256": "e60f4388ad48884598e517bfd94fbd5154b201ea2e3e904e1323728676791cba",
-      "target_sha256": "f1ead15f8b8119e0bdd324319e4fa943d71512ff153dbc6165f6f9e43634a54e",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages side by side in full: same statements, numbers, tables and links",
+      "source_sha256": "483c729651bdd0df79b43fe77d2844bb85eb738af72be8bae04c213db2ecc987",
+      "target_sha256": "93d1919f73777c69ea230958ea80ab823a0d419571bc403714062d2ee2565934",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3272,9 +3272,9 @@
     {
       "source": "examples/ea_2d_benchmark/test8b/README.md",
       "target": "examples/ea_2d_benchmark/test8b/en/README.md",
-      "source_sha256": "b1747ddb05ae2bcb4694f793ff7d1de64eb11cf5eee5a75d4d2022835137b32e",
-      "target_sha256": "3d45b0d8a125d710e04274e71d482abdaec0f277d149c87f48885b89e6922cfc",
-      "reviewer": "Claude (AI assistant); read the Japanese and English pages side by side in full: same statements, numbers, tables and links",
+      "source_sha256": "1de7d468f08f96501c12b66499e6f032a028fdbe237ae02cd58ee8ba1a81eeed",
+      "target_sha256": "44d965a5d99331d49986d58d3b717bbaa9b9509dbf8cdd44e0d53ea8c55208c4",
+      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

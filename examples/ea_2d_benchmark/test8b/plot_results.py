@@ -110,9 +110,8 @@ def figures():
     ef.colorbar(fig, im, axs, L("水深 (m)", "depth (m)"), aspect=45, fraction=0.03)
     ef.savefig(fig, "spread.webp")
 
-    V = [(ea2d.Case(HERE, c), n) for c, n, _ in CASES[:2]]
-    if all(c.done for c, _ in V):
-        top = until200()
+    if ea2d.complete(HERE, [c for c, *_ in CASES[:2]], "buildings.webp"):
+        V, top = [(ea2d.Case(HERE, c), n) for c, n, _ in CASES[:2]], until200()
         fig, axs = plt.subplots(2, 2, figsize=(9.4, 4.7), squeeze=False, layout="constrained")
         fig.get_layout_engine().set(w_pad=0.03, h_pad=0.03)
         for n, (a, (c, t)) in enumerate(zip(axs.flat, [(BASE, L("建物が半分以上のセルを穴に(既定)", "hole if half building (default)"))] + V[::-1])):
@@ -134,8 +133,9 @@ def figures():
 
     ef.sheet("series.svg", ea2d.keys_of("8B"), run, nc=3, w=3.2, legend=ef.handles())
 
+    if not ea2d.complete(HERE, [c for c, *_ in CASES], "sens.svg"):
+        return
     v = [(load(c)[1], n, col) for c, n, col in CASES]
-    v = [w for w in v if w[0]]
     K = [("8B", "1", "level"), ("8B", "2", "level"), ("8B", "3", "level"), ("8B", "3", "speed")]
     ef.sheet("sens.svg", K, [(p, col) for p, _, col in v] + run, nc=4, hgt=2.0, ncol=5, legend=ef.handles(runs=[(n, col) for _, n, col in v]), lims={k: ((60, 200), None) for k in K})
 

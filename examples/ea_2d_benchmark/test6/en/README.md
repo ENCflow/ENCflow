@@ -98,6 +98,9 @@ make sens       # the five sensitivity cases (optional; about 20 minutes)
 virtual machine with 4 cores (Xeon, 2.1 GHz) and 2 threads, 6A takes 8.4 minutes and 6B 38 minutes (participating models: 3 seconds to 12
 minutes for 6A, 5 seconds to 23 minutes for 6B).
 
+`make figs` redraws the figures that also use the results of the sensitivity cases (`gate.svg` and `sens.svg`) only when `make sens` has finished;
+otherwise the figures supplied with the example stay as they are.
+
 ## Results
 
 ### The course of the flow

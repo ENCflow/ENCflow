@@ -108,7 +108,9 @@ def figures():
     ef.sheet("series.svg", [P1, P2, S1], run, nc=3, w=3.2, hgt=2.0, ncol=4, legend=ef.handles(both=True, ref=SOL), ref=sol,
              lims={P1: ((40, 400), (9.74, 10.1)), P2: ((100, 600), (9.74, 9.85)), S1: ((40, 200), (0, 3.6))})
 
-    v = [w for w in ((ea2d.Case(HERE, c), n, col) for c, n, col in CASES) if w[0].done]
+    if not ea2d.complete(HERE, [c for c, *_ in CASES], "volume.svg, sens.svg"):
+        return
+    v = [(ea2d.Case(HERE, c), n, col) for c, n, col in CASES]
     fig, (a, b) = plt.subplots(1, 2, figsize=(9.6, 3.2), width_ratios=(1, 1.25))
     lo, hi = (volume(e) for e in ea2d.band_end(P2)[1:])
     for ax, x in ((a, True), (b, False)):
@@ -122,7 +124,7 @@ def figures():
     a.minorticks_off()
     a.set_ylim(80, 200)
     ef.tidy(a, L("盛り上がりを越えて奥に残った水 (m³)", "water left beyond the hump (m³)"), L("格子間隔 (m)", "grid spacing (m)"))
-    a.annotate("ENCflow", e[len(e) // 2], xytext=(0, 6), textcoords="offset points", fontsize=8, ha="center", color=ef.C_NOTE)
+    a.annotate("ENCflow", e[1], xytext=(0, 6), textcoords="offset points", fontsize=8, ha="center", color=ef.C_NOTE)
     a.annotate(L("独立の解", "independent\nsolution"), r[1], xytext=(-6, -4), textcoords="offset points", fontsize=8, ha="right", va="top", color=ef.C_NOTE)
     a.annotate(L("参加モデルの幅(格子 5 m)", "range of the models (5 m grid)"), (0.45, (lo + hi) / 2), fontsize=7.5, va="center", color=ef.C_REF)
     names = [(L("既定(格子 5 m)", "default (5 m grid)"), over(BASE), ef.C_CALC)] + [(n, over(c), col) for c, n, col in v]
@@ -135,7 +137,7 @@ def figures():
     for n, (c, *_) in enumerate(v, 1):
         if c.name.startswith("n0"):
             b.plot([volume(solution(c.name.replace("p", "."))[P2][1][-1])] * 2, [n - 0.45, n + 0.45], color=ef.C_REF, lw=0.9, ls=(0, (4, 2)))
-    b.annotate(L("独立の解(格子 0.5 m)", "independent solution (0.5 m)"), (r[-1][1], max(same[-1] - 1, 0)), xytext=(5, 0), textcoords="offset points", fontsize=7.5, va="center", color=ef.C_REF)
+    b.annotate(L("独立の解(格子 0.5 m)", "independent solution (0.5 m)"), (r[-1][1], same[-1] - 1), xytext=(5, 0), textcoords="offset points", fontsize=7.5, va="center", color=ef.C_REF)
     b.set_yticks(range(len(names)), [n for n, *_ in names], fontsize=8, color=ef.C_REF)
     b.set_ylim(len(names) - 0.5, -0.5)
     b.set_xlim(60, 300)

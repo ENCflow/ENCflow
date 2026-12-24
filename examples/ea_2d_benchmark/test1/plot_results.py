@@ -95,9 +95,10 @@ def figures():
     fig.tight_layout(h_pad=0.8, w_pad=0.6, rect=(0, 0, 1, 0.935))
     fig.legend(handles=[ef.handles(ref=SOL)[k] for k in (0, 2)], loc="upper center", ncol=2, frameon=False, fontsize=8.5, borderaxespad=0.1)
     ef.savefig(fig, "profiles.svg")
-    # 感度
-    v = [(ea2d.Case(HERE, c), n, col) for c, n, col in CASES]
-    v = [(c.points, n, col) for c, n, col in v if c.done]
+
+    if not ea2d.complete(HERE, [c for c, *_ in CASES], "sens.svg"):
+        return
+    v = [(ea2d.Case(HERE, c).points, n, col) for c, n, col in CASES]
     fig, axs = plt.subplots(1, 3, figsize=(9.6, 2.45))
     for a, (k, x, y) in zip(axs, ((P1, (1, 4), None), (P2, (1, 4), None), (P1, (11, 20), (10.245, 10.31)))):
         ef.panel(a, k, run + [(p, col) for p, _, col in v], sol.get(k), xlim=x, ylim=y)

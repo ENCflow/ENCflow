@@ -105,6 +105,8 @@ def figures():
     fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=2, frameon=False, fontsize=8.5, borderaxespad=0.1)
     ef.savefig(fig, "scale.svg")
 
+    if not ea2d.complete(HERE, [c for c, *_ in CASES], "gate.svg, sens.svg"):
+        return
     fig, axs = plt.subplots(2, 2, figsize=(9.6, 3.6), width_ratios=(1, 1.15), height_ratios=(1, 1.15))
     [v.remove() for v in axs[:, 0]]
     a = fig.add_subplot(axs[0, 0].get_gridspec()[:, 0])
@@ -128,8 +130,7 @@ def figures():
     fig.tight_layout(w_pad=1.2)
     ef.savefig(fig, "gate.svg")
 
-    v = [(ea2d.Case(HERE, c), n, col) for c, n, col in CASES]
-    v = [(c.points, n, col) for c, n, col in v if c.done]
+    v = [(ea2d.Case(HERE, c).points, n, col) for c, n, col in CASES]
     K = [("6A", "G2", "level"), ("6A", "G4", "level"), ("6A", "G6", "level"), ("6A", "G4", "speed")]
     ef.sheet("sens.svg", K, [(p, col) for p, _, col in v] + run, nc=4, hgt=2.0, ncol=4, legend=ef.handles(meas=MEAS, runs=[(n, col) for _, n, col in v]), meas=M, lims={k: ((0, 30), None) for k in K})
 

@@ -85,6 +85,9 @@ make sens       # the three sensitivity cases (optional; about 13 minutes)
 The annotated settings are in `param.txt`. The run takes 40 minutes with 2 threads on a virtual machine with 4 cores (Xeon, 2.1 GHz);
 the participating models took 18 seconds to 61 minutes.
 
+`make figs` redraws the figure that also uses the results of the sensitivity cases (`isotropy.svg`) only when `make sens` has finished; otherwise the
+figure supplied with the example stays as it is.
+
 ## Results
 
 ### Spreading of the water

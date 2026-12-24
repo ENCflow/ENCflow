@@ -3,7 +3,7 @@
 #   make run      計算する(30 秒ほど)
 #   make sens     感度のケースを計算する(5 分ほど)
 #   make refs     比べるための、独立の 1 次元の解(refs.py。20 秒ほど)
-#   make figs     図(日英。plot_results.py)。終わった計算だけを描く
+#   make figs     図(日英。plot_results.py)。感度の結果も使う図は、make sens が終わっているときだけ描き直す
 #   make tables   数表(英語)
 #   make clean    リンクと生成物を削除する
 # 時間は、4 コアの計算機で 2 スレッドを使ったときの目安。スレッド数は OMP_NUM_THREADS で指定する

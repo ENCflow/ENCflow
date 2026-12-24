@@ -103,6 +103,9 @@ make sens       # the three sensitivity cases (optional; about 1 hour in all)
 The download is shared with [Test 8A](../../test8a/en/README.md#running). The annotated settings are in `param.txt`. The run takes 47
 minutes with 2 threads on a virtual machine with 4 cores (Xeon, 2.1 GHz); the participating models took 34 seconds to 19 minutes.
 
+`make figs` redraws the figures that also use the results of the sensitivity cases (`buildings.webp` and `sens.svg`) only when `make sens` has finished;
+otherwise the figures supplied with the example stay as they are.
+
 ## Results
 
 ### Discharge from the manhole
