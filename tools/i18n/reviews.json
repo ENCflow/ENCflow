@@ -266,11 +266,11 @@
     {
       "source": "docs/users_guide/diffusion.md",
       "target": "docs/en/users_guide/diffusion.md",
-      "source_sha256": "1ced78c3cc69024bdde5db8d6798433b39d8e0dc8cb0e34ed8b30faf2abaaab5",
-      "target_sha256": "895c5af75d1cbc33ac2a1faf72319e86b2e0c3aae72794beb0976f26e04d2ed2",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "2daae0834e53b917ad7b517a873c3bb120422d21845b700e6a376d9e1bf7a08a",
+      "target_sha256": "dda5447aca43ec47a6c9ef8182ab7bfb5e495fdacdf8abba0d903c33b410849a",
+      "reviewer": "Claude (Claude Code session; compared the new item on walls on the cell boundaries in §6)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/driftwood.md",
