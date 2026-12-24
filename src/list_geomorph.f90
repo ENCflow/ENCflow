@@ -44,6 +44,11 @@ module list_geomorph
     real :: fluv_taufac = 1.0        ! 有効掃流力の比 f_τ(流砂量式に渡す τ* =
                                      ! f_τ × 全抵抗の τ*。砂堆・植生の形状抵抗を
                                      ! 除く簡略分離。1 = 分離なし。§84.3)
+    real :: sed_rn = 0.0             ! 砂粒の粗度 n_s(マニング則。m^(-1/3) s。0 = 使わない)。掃流砂と
+                                     ! 浮遊砂の巻き上げの τ* を、流れの粗度 n の代わりに min(n, n_s) で
+                                     ! 求める。fluv_taufac(≠ 1)・f_taupart とは排他。§212)
+    character(len=256) :: fn_vegturb = ""  ! 幹の後流の乱れが砂に足すせん断の係数 c_t の分布ファイル(無次元。>= 0)。
+                                     ! 掃流砂と浮遊砂の巻き上げのせん断速度の 2 乗に c_t U² を足す。空 = なし。§208)
     integer :: f_taupart = 0         ! 急勾配礫床の抵抗分割(0: なし、1: 相対水深 h/D84 の係数
                                      ! φ = (1 + 6.76 (h/D84)^(−5/3))^(−e/2) を流砂量式に渡す τ* に
                                      ! 掛ける。Rickenmann & Recking 2011、Nitsche ら 2011。
@@ -156,17 +161,20 @@ module list_geomorph
                                      ! 負 = fix_ctau と同じ(既定)、0 = 河岸には効かせない。§84.13
 
     integer :: f_suspend = 0         ! 浮遊砂(移流+浸食・沈降)(0:無効, 1:有効)
-    integer :: f_esform = 1          ! 平衡濃度式(1:超過掃流力線形(簡易), 2:板倉・岸)
+    integer :: f_esform = 1          ! 平衡濃度(巻き上げ量)の式(1:超過掃流力線形(簡易), 2:板倉・岸,
+                                     ! 3:van Rijn の巻き上げ関数(強い流れの減衰つき。§214))
     real :: susp_d50 = 0.0           ! 浮遊砂の代表粒径 (m)。0 = 既定 0.0002(§62)
     real :: susp_wf = 0.0            ! 沈降速度 (m/s)。0 なら Rubey 式で d50 から導出
     real :: susp_tausc = 0.05        ! 浮遊の限界無次元掃流力 τ*c
     real :: susp_beta = 1.0          ! 沈降の底面濃度係数(c_b = β・C)
-    real :: susp_esa = 0.0           ! 平衡濃度係数(C_eq = esa・(τ*/τ*c - 1))。
-                                     ! f_suspend=1 で必須(体積濃度スケール)
+    integer :: f_suspbeta = 0        ! β の決め方(0: 一定 susp_beta, 1: 濃度の鉛直の指数分布から
+                                     ! β = a/(1 − e^(−a))、a = w_f/(c_k κ u*)。c_k = susp_ck。§212)
+    real :: susp_esa = 0.0           ! 巻き上げの係数。f_esform = 1: C_eq = esa・(τ*/τ*c - 1) の esa(0 = 既定 1e-4)、
+                                     ! 3: 巻き上げ関数の α(0 = 既定 3.3e-4 = 原式)。2 では使わない
     integer :: susp_secflow = 0      ! 浮遊砂の二次流の輸送(0:なし, 1:平衡型。水深平均の流速に加えて
                                      ! α_s r (−v, u) で運ぶ。r = N* h κ は f_secflow と同じ sec_nstar・
                                      ! sec_rmax・sec_vmin で求める。f_suspend=1 が必須。§182)
-    real :: susp_ck = -9999.0        ! 浮遊砂の鉛直拡散係数 ε = c_k κ u* h の c_k(α_s の濃度分布の a =
+    real :: susp_ck = -9999.0        ! 浮遊砂の鉛直拡散係数 ε = c_k κ u* h の c_k(α_s と β の濃度分布の a =
                                      ! w_f/(c_k κ u*))。−9999 = 既定 0.2 = 藤井ら 2009 の式 (9)。§182
     real :: susp_cmax = -9999.0      ! 浮遊砂の体積濃度 hs/(h + hs) の上限(超えた分はその場で河床へ。
                                      ! −9999 = 上限なし。0 < susp_cmax ≤ 1 − fluv_porosity。§183)
@@ -558,6 +566,8 @@ subroutine list_geomorph_read(p, list)
   integer :: fluv_bcfeed
   real :: fluv_bcfeed_fac
   real :: fluv_taufac, fluv_mus, fluv_muk, sec_nstar, sec_rmax, sec_vmin
+  real :: sed_rn
+  character(len=256) :: fn_vegturb
   integer :: sec_sat
   integer :: f_taupart
   real :: fluv_d84, taupart_e
@@ -576,6 +586,7 @@ subroutine list_geomorph_read(p, list)
   real :: susp_wf
   real :: susp_tausc
   real :: susp_beta
+  integer :: f_suspbeta
   real :: susp_esa
   integer :: susp_secflow
   real :: susp_ck, susp_cmax
@@ -652,14 +663,14 @@ subroutine list_geomorph_read(p, list)
                            f_fluvial, f_qbform, fluv_d50, fluv_tausc, &
                            fluv_porosity, fluv_sgrav, fluv_dzmax, fluv_diagratio, fluv_stepcap, fluv_route, &
                            fluv_bcfeed, fluv_bcfeed_fac, fluv_taufac, f_taupart, fluv_d84, taupart_e, fluv_slope, fluv_mus, fluv_muk, &
-                           f_secflow, sec_nstar, sec_rmax, sec_vmin, sec_sat, &
+                           sed_rn, fn_vegturb, f_secflow, sec_nstar, sec_rmax, sec_vmin, sec_sat, &
                            f_berode, berode_kb, berode_tausc, berode_m, berode_hcover, &
                            f_repose, repose_phi, repose_relax, &
                            f_rockfall, rf_hc, rf_phi, rf_relax, rf_ftalus, rf_hmin, rf_rc, rf_fface, rf_uc, &
                            rf_bedrock, rf_bank, rf_iso, rf_frac, &
                            f_fixation, fix_tfix, fix_ctau, fix_dzreset, fix_cn, fix_tdec, fix_ctau_bank, &
                            f_suspend, f_esform, susp_d50, susp_wf, susp_tausc, &
-                           susp_beta, susp_esa, susp_secflow, susp_ck, susp_cmax, f_bedfines, fines_la, fines_frac0, &
+                           susp_beta, f_suspbeta, susp_esa, susp_secflow, susp_ck, susp_cmax, f_bedfines, fines_la, fines_frac0, &
                            f_bedmix, bmix_d, bmix_frac0, fn_bmix, bmix_sub0, fn_bmixsub, bmix_la, bmix_hiding, &
                            f_wfsed, &
                            wfsed_facsk, wfsed_facas, f_wfsed_turb, &
@@ -703,6 +714,8 @@ subroutine list_geomorph_read(p, list)
   fluv_bcfeed = list%fluv_bcfeed
   fluv_bcfeed_fac = list%fluv_bcfeed_fac
   fluv_taufac = list%fluv_taufac
+  sed_rn = list%sed_rn
+  fn_vegturb = list%fn_vegturb
   f_taupart = list%f_taupart
   fluv_d84 = list%fluv_d84
   taupart_e = list%taupart_e
@@ -750,6 +763,7 @@ subroutine list_geomorph_read(p, list)
   susp_wf = list%susp_wf
   susp_tausc = list%susp_tausc
   susp_beta = list%susp_beta
+  f_suspbeta = list%f_suspbeta
   susp_esa = list%susp_esa
   susp_secflow = list%susp_secflow
   susp_ck = list%susp_ck
@@ -901,6 +915,8 @@ subroutine list_geomorph_read(p, list)
   list%fluv_bcfeed = fluv_bcfeed
   list%fluv_bcfeed_fac = fluv_bcfeed_fac
   list%fluv_taufac = fluv_taufac
+  list%sed_rn = sed_rn
+  list%fn_vegturb = fn_vegturb
   list%f_taupart = f_taupart
   list%fluv_d84 = fluv_d84
   list%taupart_e = taupart_e
@@ -948,6 +964,7 @@ subroutine list_geomorph_read(p, list)
   list%susp_wf = susp_wf
   list%susp_tausc = susp_tausc
   list%susp_beta = susp_beta
+  list%f_suspbeta = f_suspbeta
   list%susp_esa = susp_esa
   list%susp_secflow = susp_secflow
   list%susp_ck = susp_ck

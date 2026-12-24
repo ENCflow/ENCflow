@@ -215,8 +215,8 @@ def result():
         hi = np.maximum(np.array([v.max() for v in vals]) - mean, 0.0)
         a.errorbar(tk, mean, yerr=[lo, hi], color=col, marker=mk, ms=6, mec='white', mew=0.8, ls='none', capsize=2,
                    lw=1.0, label=name, zorder=5)
-    F.note(a, 1790, 1.1, T('出水(砂州は %.0f〜%.0f s に水没)' % (tw.min(), tw.max()),
-                           'flood (bar submerged at %.0f–%.0f s)' % (tw.min(), tw.max())), ha='right', va='top')
+    F.note(a, 1790, 0.78, T('出水(砂州は %.0f〜%.0f s に水没)' % (tw.min(), tw.max()),
+                            'flood (bar submerged at %.0f–%.0f s)' % (tw.min(), tw.max())), ha='right', va='top')
     F.note(a, 1790, 0.55, T('細い線: 平均の a_on の理論\n(水没後は凍結・exp(−(t − t_w)/T_dec))',
                             'thin lines: theory for the mean a_on\n(after submersion: frozen, exp(−(t − t_w)/T_dec))'),
            ha='right', va='center')
@@ -229,7 +229,7 @@ def result():
     F.grid(a)
 
     # (b) 砂州の 72 セルの Δz(10 → 30 分)
-    tags = ('off', 'on', 'weak', 'susp_off', 'susp_on', 'susp_on2')
+    tags = ('off', 'on', 'weak', 'susp_off', 'susp_on', 'susp_on2', 'susp_on3')
     a_w = fix_saved('weak')[BARR, MID].ravel()
     rng = np.random.default_rng(1)
     b.axhline(0, color=F.TEXT2, lw=0.8)
@@ -246,14 +246,14 @@ def result():
             b.plot(xj, v, 'o', ms=3.2, color=F.SERIES[0], alpha=0.75, mew=0,
                    label=T('セル(72)', 'cells (72)') if k == 0 else None)
         b.plot([k - 0.3, k + 0.3], [v.mean()] * 2, color=F.TEXT, lw=1.8, label=T('平均', 'mean') if k == 0 else None)
-        F.note(b, k, 186, '%+.1f' % v.mean(), ha='center', va='top', color=F.TEXT, fontsize=7.5)
-    F.note(b, 0.8, -12, T('判定 3:\non は全セル ≥ 0、\noff は 10 セル以上が\n破線(−5 mm)より下',
-                          'criterion 3:\non ≥ 0 in all cells;\nat least 10 cells\nof off below the\ndashed line (−5 mm)'),
+        F.note(b, k, 214, '%+.1f' % v.mean(), ha='center', va='top', color=F.TEXT, fontsize=7.5)
+    F.note(b, 2.0, 192, T('判定 3:\non は全セル ≥ 0、\noff は 10 セル以上が\n破線(−5 mm)より下',
+                          'criterion 3:\non ≥ 0 in all cells;\nat least 10 cells of off below\nthe dashed line (−5 mm)'),
            ha='center', va='top', fontsize=7)
     b.set_xticks(range(len(tags)))
-    b.set_xticklabels(tags, fontsize=8)
+    b.set_xticklabels([t.replace('susp_', 'susp_\n') for t in tags], fontsize=8)   # 7 つの名前が横に触れない
     b.set_xlim(-0.6, len(tags) - 0.4)
-    b.set_ylim(-75, 192)
+    b.set_ylim(-75, 220)
     b.set_ylabel(T('砂州の Δz(10 → 30 分, mm)', 'Δz of the bar (10 → 30 min, mm)'))
     b.set_title(T('(b) 砂州の地盤の変化(上の数字は平均 mm)', '(b) Change of the bar (numbers: mean in mm)'))
     b.legend(loc='lower right', fontsize=7)

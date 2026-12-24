@@ -52,7 +52,7 @@
 !   - 水の流路の幅の係数(河道幅 frw・塞がれた開口の振り替え fwd。掃流砂・沿岸漂砂は水と同じに
 !     掛ける)は掛けない: 遡上域の流束は面の幅ではなく汀線の長さ(岸沖)と帯の幅(沿岸)で決めて
 !     おり、振り替えを掛けると汀線の面で 1 + 1/√2 倍になる(乾いた側の斜めの面が水の流れでは
-!     塞がり、その幅が正規の面へ振り替わるため)。堤防の面の遮断(bank_active)は掃流砂と同じ。
+!     塞がり、その幅が正規の面へ振り替わるため)。堤防の面の遮断(bank_active・海岸堤防の swall_edge)は掃流砂と同じ。
 !
 !   MPI: 汀線セルの R と沿岸のベクトルは自帯で求めてハロ交換(3 回)、面の流束は
 !   calc_wave_longshore と同じ 2 ループ(書き手一意、je+1 行の冗長計算)。面は両側のセルの
@@ -65,6 +65,7 @@
 submodule(m_geomorph) m_geomorph_swash
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell
   use m_swflow_enc, only : chn
+  use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
   use m_util, only : rtoa, itoa
   implicit none
   real, parameter :: deg = acos(-1.0) / 180.0
@@ -275,6 +276,7 @@ module subroutine calc_wfswash(gm, p, g, s, dts)
           if (g%sw(in,jn) <= 0) then
             okbank = .true.
             if (g%bank_active) okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
+            if (g%swall_active .and. okbank) okbank = .not. swall_edge(g, i, j, in, jn)
             if (okbank) then
               wetc = (s%h(i,j) > p%dd)
               wetn = (s%h(in,jn) > p%dd)

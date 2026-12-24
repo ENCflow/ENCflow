@@ -159,6 +159,9 @@ Froude numbers of the river flow of 0.3–0.5 ([hydraulic laws](hydraulics.md) �
 - The discharge of the overflow formula is multiplied by the length of the wall carried by each edge. For levees along a
   grid axis and at 45° the discharge per unit length of the wall is the value of the formula; in between it is up to 8 %
   too large ([the explanation](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges)).
+- A levee that reaches a lateral Neumann edge (`f_bc_* = 3`) does not hold the water there, even when the level is below the
+  crest ([boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)). Use another type for the edges
+  that the levee reaches.
 - The advection term does not count the cell behind a virtual wall, even when it is wet. When a levee is deeply
   submerged and both banks form one flow, this is an approximation that does not count the lateral momentum exchange
   across the wall (the shear between the channel flow and the landside flow; [the explanation](channel_models.md) §1).
@@ -720,7 +723,7 @@ written as fields.
 - [test/bendloss](../../../test/bendloss/en/README.md): in a one-cell-wide channel, compares the depth under lateral inflow with the theory of spatially varied flow (judged) and the artificial loss at 90° bends with a straight channel (displayed). Uniform flow in subgrid-width and diagonal channels and with the opening correction are experiments outside Run.sh, with no judgement.
 - [test/chichibu](../../../test/chichibu/en/README.md): real-terrain examples comparing channel masks, roughness, width and levee settings through flood-wave behaviour.
 - [test/wallpond](../../../test/wallpond/en/README.md): with a still pond behind the virtual walls of straight and 45° channels, the level in front of the walls agrees with the runs whose landside behind the walls is dry and with a resolved levee (the advection term does not count the cells behind the wall).
-- [test/wallflow](../../../test/wallflow/en/README.md): over levees, seawalls and paddy ridges that differ in direction and width of the river, and through breaches, the overflow equals the value of the overflow formula per unit length of the wall. No water leaks over the levees of rivers joined only at corners. Runs with breaches and with a section shape, saved and restarted on the way, agree with the uninterrupted runs.
+- [test/wallflow](../../../test/wallflow/en/README.md): over levees, seawalls and paddy ridges that differ in direction and width of the river, and through breaches, the overflow equals the value of the overflow formula per unit length of the wall, and so does the velocity in the cells next to the wall. No water leaks over the levees of rivers joined only at corners. Runs with breaches and with a section shape, saved and restarted on the way, agree with the uninterrupted runs.
 - [test/sliver](../../../test/sliver/en/README.md): adding channel cells 0.01 m wide to a 45° one-cell channel and an axis-aligned two-cell channel leaves the channel level unchanged (cells of extremely small width count as outside the domain in the reassignment of openings and the conveyance ratio).
 - [test/bankhalo](../../../test/bankhalo/en/README.md): in a closed box with a levee-lined channel, the levels of both banks become equal over a deeply submerged levee, and the result agrees with one rank even when an MPI band boundary crosses the channel.
 - [test/gwwidth](../../../test/gwwidth/en/README.md): on channel-width cells, the volume exchanged between the subsurface and the surface is conserved and matches the rain total and a control without a channel width.

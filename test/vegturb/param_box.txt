@@ -1,0 +1,59 @@
+!======================================================================
+! vegturb 構成 box: 全部の向きの辺と、段の上りの頭打ち(developer.md §208)
+!   四方が壁の池で水の山が崩れ、東の高さ 0.45 m の段を上る。c_t はセルごとに違う。河床は最後の 1 回だけ更新し、そのときの
+!   水深・流速から、すべての内部の辺(軸と斜め)の流砂量を式で求めて、河床の変化と比べる(Check_vegturb.py)。
+!   fluv_stepcap = 1 で、段を上る辺の τ* は供給側のセルの値が上限になる(粗度の分と c_t の分のそれぞれ)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0
+  dt = 0.05
+  t0 = 0
+  tt = 4
+  dt_disp = 4
+  dt_file = 4
+  dt_recrd = 4
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_geomorph = '-'
+  dir_result = 'result_box'
+  dir_save = 'save_box'
+  f_state_save = 1            ! 検定は save_box/state.dat(倍精度)を読む
+  f_output_mode = 2           ! bil(float32)
+  f_check_cfl = 1
+  f_out_z = 0
+  f_out_vv = 1
+  f_out_u = 1
+  f_out_v = 1
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'hbox.txt'
+/
+&list_geoinfo
+  lx = 41.0
+  ly = 41.0
+  nx = 41
+  ny = 41
+  f_ztype = 1
+  fn_z = 'zbox.txt'
+  f_rntype = 0
+  rn0 = 0.025
+  sd0 = 1.0
+/
+&list_enc
+  f_opening_dynamic = 0       ! 段の足元の辺の通過幅を振り替えない(検定が辺の幅を一定として組むため)
+/
+&list_geomorph
+  dt_geomorph = 4.0           ! 最後の 1 回だけ更新する
+  morfac = 0.01
+  fluv_porosity = 0.4
+  f_fluvial = 1
+  f_qbform = 2                ! Meyer-Peter と Müller
+  fluv_d50 = 0.001
+  fluv_tausc = 0.05
+  sed_rn = 0.012
+  fluv_stepcap = 1
+  fn_vegturb = 'ctbox.txt'
+/

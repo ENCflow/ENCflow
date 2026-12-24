@@ -1,5 +1,5 @@
 #!/bin/bash
-# wallflow: 仮想壁面(堤防・海岸堤防・畦畔)を越える流量と壁の長さの検定(逐次実行。11 構成)
+# wallflow: 仮想壁面(堤防・海岸堤防・畦畔)を越える流量・流速と壁の長さの検定(逐次実行。12 構成)
 #   ./Run.sh
 # 合否は Check_wallflow.py(f_wall_length = 1 を判定し、0 と比べる)と restart_check.sh(途中で保存して再開した計算が、
 # 通しの計算とビット一致するか)。実行後の save_*/ は save_*_serial/ にも複製する(Run_MPI.sh のバイト比較用)
@@ -9,7 +9,7 @@ sdir=$(dirname "$(readlink -f "$0")")
 
 python3 "$sdir/make_wallflow.py" || exit 1
 
-configs="over_wl1 over_wl0 over_r0 over_rect hold_wl1 hold_wl0
+configs="over_wl1 over_wl0 over_r0 over_rect over_flap hold_wl1 hold_wl0
          drain_flap_wl1 drain_flap_wl0 drain_pump_wl1 restart_breach restart_sect"
 set -o pipefail
 : > Screen.log

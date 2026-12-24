@@ -59,6 +59,10 @@ module m_driftwood
   !           現在貯留。系外流出は収支残差。rank0、dt_recrd 間隔。
   !           総和は par_sum_rows = 決定的)。fn_dwtrap を与えたときだけ、捕捉の
   !           累積 trap_m3 と現在の集積 vol_jam_m3 の 2 列が末尾に増える
+  !   木の流出と倒伏(fn_vegloss。§208)が木を管理するセルでは、上の 2 つの発生の規則を使わず、
+  !           木が失われたステップに、m_vegloss が s%vgl に書いた割合の立木を流動流木へ移す
+  !           (その場に残る割合 r_b の分は立木のストックに残す)。診断の CSV の末尾に、その
+  !           累積 rec_veg_m3 の列が増える
   !   出力:   f_out_hd(流動 Hd0001…)、f_out_wd(堆積 Wd0001… +
   !           期間最大到達量 Wd9999 = max(hd+wd)。統計は save 対象外)、
   !           f_out_wj(集積 Wj0001…。fn_dwtrap 必須)
@@ -127,10 +131,11 @@ module m_driftwood
     integer :: ndam = 0
     type(t_dwdam), allocatable :: dam(:)
     ! 診断(行部分和 real64。材積 m3)
-    real(real64), allocatable :: vrow(:,:)  ! (js:je, 1:6) 1=水理的流失 2=侵食連行
+    real(real64), allocatable :: vrow(:,:)  ! (js:je, 1:7) 1=水理的流失 2=侵食連行
                                             !   3=堆積(hd→wd) 4=再流動(wd→hd)
                                             !   5=ダム捕捉 6=構造物での捕捉(hd→wj。
                                             !   have_jam のときだけ集計・出力する)
+                                            !   7=木の流出と倒伏(fn_vegloss のときだけ出力)
     integer :: un = 0                    ! CSV 装置番号(rank0)
   end type
 
@@ -154,6 +159,7 @@ subroutine m_driftwood_init(dw, p, g, b, s)
   integer :: j, nb
   integer :: nbv(1)
   real :: dlog, sg
+  character(:), allocatable :: head      ! 診断 CSV の見出し
 
   if (len_trim(p%fn_driftwood) == 0) then
     ! 流木出力は本モジュールが前提(§28.9 の f_out_hs と同じ様式)
@@ -329,19 +335,17 @@ subroutine m_driftwood_init(dw, p, g, b, s)
   ! --- リスタート ---
   if (p%f_state_restore > 0) call restore_state(dw, p, g, s)
 
-  allocate(dw%vrow(dcp%js:dcp%je, 1:6), source = 0.0_real64)
+  allocate(dw%vrow(dcp%js:dcp%je, 1:7), source = 0.0_real64)
 
   ! --- 診断 CSV(rank0。累積はラン先頭からの積算 = restore でリセット)。捕捉セルを
   !     与えたときだけ、捕捉の累積と現在の集積の 2 列を末尾に足す(§50.7) ---
   if (is_root) then
     open(newunit=dw%un, file=trim(p%dir_result)//"/driftwood.csv", status='replace')
-    if (dw%have_jam) then
-      write(dw%un, '(a)') "time_s,rec_hyd_m3,rec_ero_m3,deposit_m3,refloat_m3,to_dam_m3," &
-                          //"vol_stock_m3,vol_float_m3,vol_deposit_m3,trap_m3,vol_jam_m3"
-    else
-      write(dw%un, '(a)') "time_s,rec_hyd_m3,rec_ero_m3,deposit_m3,refloat_m3,to_dam_m3," &
-                          //"vol_stock_m3,vol_float_m3,vol_deposit_m3"
-    end if
+    head = "time_s,rec_hyd_m3,rec_ero_m3,deposit_m3,refloat_m3,to_dam_m3," &
+           //"vol_stock_m3,vol_float_m3,vol_deposit_m3"
+    if (dw%have_jam) head = head//",trap_m3,vol_jam_m3"
+    if (s%vl_active) head = head//",rec_veg_m3"          ! 木の流出と倒伏(§208)
+    write(dw%un, '(a)') head
   end if
 
   s%dw_active = .true.
@@ -625,6 +629,7 @@ subroutine m_driftwood_calc(dw, p, g, s, b, it)
   integer, intent(in) :: it
   integer :: i, j, k, nd, side, ncs
   real :: hh, w, ee, qcell, dht
+  logical :: byveg                       ! 木の流出と倒伏(fn_vegloss)が木を管理するセル
 
   if (it < 0) continue  ! 引数未使用の警告を抑制
   if (.not. dw%enabled) return
@@ -664,7 +669,7 @@ subroutine m_driftwood_calc(dw, p, g, s, b, it)
     end do
   end do
 
-  !$omp parallel do schedule(dynamic) private(i, j, hh, w, ee) &
+  !$omp parallel do schedule(dynamic) private(i, j, hh, w, ee, byveg) &
   !$omp   default(none) shared(dcp, g, s, dw, p)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
@@ -672,10 +677,24 @@ subroutine m_driftwood_calc(dw, p, g, s, b, it)
       if (g%sw(i,j) > 0) cycle
       hh = s%h(i,j) + max(s%hs(i,j), 0.0)     ! 混合流動深(判定は h+hs。§50)
 
+      ! (0b) 木の流出と倒伏(fn_vegloss。§208)が木を管理するセル: 木が失われたステップに、その場に
+      !      残る分を除いた割合 s%vgl の立木を流動流木へ移す。(1)・(2) の規則は使わない(立っている
+      !      木の抵抗と、流木になった材積がずれないように、発生のきっかけを 1 つにする)
+      byveg = .false.
+      if (s%vl_active) byveg = s%vgl(i,j) >= 0.0
+      if (byveg) then
+        if (s%vgl(i,j) > 0.0 .and. dw%wst(i,j) > 0.0) then
+          w = dw%wst(i,j) * s%vgl(i,j)
+          dw%wst(i,j) = dw%wst(i,j) - w
+          s%hd(i,j) = s%hd(i,j) + w / colfac(s, i, j)
+          dw%vrow(j,7) = dw%vrow(j,7) + vol_geo(g, w)
+        end if
+      end if
+
       ! (1) 侵食連行: 累積侵食深が根系深を超えたら立木は根系ごと全量流失
       !     (どの侵食・崩壊プロセスの z 低下でも効く。発生後は wst=0 =
       !     再判定は自然に停止)
-      if (dw%have_ero .and. dw%wst(i,j) > 0.0) then
+      if (dw%have_ero .and. dw%wst(i,j) > 0.0 .and. .not. byveg) then
         if (dw%zref(i,j) - s%z(i,j) > dw%droot) then
           w = dw%wst(i,j)
           dw%wst(i,j) = 0.0
@@ -686,7 +705,7 @@ subroutine m_driftwood_calc(dw, p, g, s, b, it)
 
       ! (2) 水理的流失: 浸水深・流速の閾値超過でレート流失
       !     (レート式は数値的閉包【独自】、閾値は校正パラメータ。§50.5)
-      if (dw%have_hyd .and. dw%wst(i,j) > 0.0) then
+      if (dw%have_hyd .and. dw%wst(i,j) > 0.0 .and. .not. byveg) then
         if (hh > dw%hrec .and. s%vv(i,j) > dw%vrec) then
           w = min(dw%wst(i,j), dw%wrec * p%dt)
           dw%wst(i,j) = dw%wst(i,j) - w
@@ -827,7 +846,7 @@ subroutine m_driftwood_record(dw, p, g, s)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
-  real(real64) :: v(1:5), vstk, vflt, vdep, vtrap, vjam
+  real(real64) :: v(1:5), vstk, vflt, vdep, vtrap, vjam, vveg
   real(real64) :: rows(dcp%js:dcp%je), rows2(dcp%js:dcp%je), rows3(dcp%js:dcp%je)
   real(real64) :: rows4(dcp%js:dcp%je)
   integer :: i, j, k
@@ -864,10 +883,16 @@ subroutine m_driftwood_record(dw, p, g, s)
     end do
     call par_sum_rows(rows4, vjam)
   end if
+  ! 木の流出と倒伏(fn_vegloss)で流木になった累積(判定は全ランクで同一)
+  if (s%vl_active) call par_sum_rows(dw%vrow(:,7), vveg)
 
   if (is_root .and. dw%un /= 0) then
-    if (dw%have_jam) then
+    if (dw%have_jam .and. s%vl_active) then
+      write(dw%un, '(f0.2,11(",",es15.7))') s%t, es_out([v(1:5), vstk, vflt, vdep, vtrap, vjam, vveg])
+    else if (dw%have_jam) then
       write(dw%un, '(f0.2,10(",",es15.7))') s%t, es_out([v(1:5), vstk, vflt, vdep, vtrap, vjam])
+    else if (s%vl_active) then
+      write(dw%un, '(f0.2,9(",",es15.7))') s%t, es_out([v(1:5), vstk, vflt, vdep, vveg])
     else
       write(dw%un, '(f0.2,8(",",es15.7))') s%t, es_out([v(1:5), vstk, vflt, vdep])
     end if

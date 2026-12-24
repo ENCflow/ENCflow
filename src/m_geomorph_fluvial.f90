@@ -9,6 +9,7 @@
 submodule(m_geomorph) m_geomorph_fluvial
   use m_parallel, only : par_info, par_stop, dcp, par_halo_cell
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
+  use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
   use m_swflow_enc, only : chn, bcs, bc_open_face, bc_neumann_cell, bc_inflow_nooutflow, &
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
   use m_swflow_enc, only : gv_edge   ! 家屋の空隙率の辺の通過率(水の辺の流量と同じ。§148.4)
@@ -332,6 +333,8 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
             if (g%bank_active) then
               okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
             end if
+            ! 海岸堤防の仮想壁面のエッジ(海側のセルと、天端を持つ陸側のセルの間)も掃流砂を運ばない(§207)
+            if (g%swall_active .and. okbank) okbank = .not. swall_edge(g, i, j, in, jn)
             ! 水田の区画の畦畔・落水口のエッジ(表現 B)も掃流砂を運ばない(§127.11。越流で運ばれるのは浮遊砂)
             if (pwon .and. okbank) okbank = .not. m_swflow_enc_plot_wall(g, i, j, k, in, jn)
             ! エッジ水理量(両セル平均)と法線流速。土砂を運ぶ速度 (ubar, vbar) は両セルの流速の平均、速さ vve は
@@ -359,13 +362,14 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
               end if
               ue = ubar * gm%flv%ex(k) + vbar * gm%flv%ey(k)
               hhe = max(hhe, p%dv)           ! 極浅水深での τ* 発散を防ぐ
-              rne = (g%rn(i,j) + g%rn(in,jn)) / 2
+              rne = min((g%rn(i,j) + g%rn(in,jn)) / 2, gm%rns)   ! 砂粒の粗度(sed_rn。指定しなければ n のまま。§212)
               ! 無次元掃流力(マニング閉じ。g は分子分母で相殺)。taufac は
               ! 有効掃流力の比(1 = 分離なし。1.0 の乗算は厳密に不変)
               taus = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
               ! 上り段差では供給側セル自身の掃流力で頭打ちにする(§152.2。段でなければ値は不変)
               if (gm%flv%stepcap) taus = min(taus, step_cap_tau(gm%flv, s%z(i,j), s%z(in,jn), s%h(i,j), s%h(in,jn), &
                                             s%vv(i,j), s%vv(in,jn), ue, rne, gm%sgrav, gm%d50, p%dv))
+              if (gm%vtb) taus = taus + vegturb_tau_e(gm, p%gg, s, i, j, in, jn, vve, ue, gm%d50)   ! 幹の後流の乱れ(§208)
               if (ssh) taus = taus * slope_shear_factor_e(g, s, i, j, in, jn)   ! 斜面に沿うせん断(§93)
               if (wfon) then
                 ! 攪拌(§90): 閾値と流砂量は波・流れ(u^E)の最大のせん断 τ*_max、輸送は u_s。
@@ -570,8 +574,9 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
             end if
             if (okout .and. .not. bc_inflow_nooutflow(i, j, in, jn)) then
               hhe = max(hhe, p%dv)
-              rne = g%rn(i,j)
+              rne = min(g%rn(i,j), gm%rns)   ! 砂粒の粗度(sed_rn。§212)
               taus = taufac_h(gm%flv, hhe) * rne**2 * vve**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
+              if (gm%vtb) taus = taus + gm%ct(i,j) * vve**2 / (gm%sgrav * p%gg * gm%d50)   ! 幹の後流の乱れ(§208)
               if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
               if (wfon) then                 ! 攪拌(§90。内部の辺と同じ)
                 tauc = taufac_h(gm%flv, hhe) * rne**2 * vvc**2 / (gm%sgrav * gm%d50 * hhe**(1.0/3.0))
@@ -1040,13 +1045,13 @@ subroutine wfsed_bed_diag(gm, p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
   integer :: i, j
-  real :: uec, vec, usc, vsc, vv, vs, hh, tauc, taus, tmax, qb
+  real :: uec, vec, usc, vsc, vv, vs, hh, rne, tauc, taus, tmax, qb
   logical :: stk, asym
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
   stk = allocated(s%wvus)
   asym = allocated(s%wvua)
   ssh = slope_shear_on()
-  !$omp parallel do schedule(static) private(i, j, uec, vec, usc, vsc, vv, vs, hh, tauc, taus, tmax, qb) &
+  !$omp parallel do schedule(static) private(i, j, uec, vec, usc, vsc, vv, vs, hh, rne, tauc, taus, tmax, qb) &
   !$omp   default(none) shared(dcp, g, s, p, stk, asym, gm, ssh)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
@@ -1059,8 +1064,9 @@ subroutine wfsed_bed_diag(gm, p, g, s)
       vs = sqrt(usc * usc + vsc * vsc)
       if (vs <= 0.0) cycle
       hh = max(s%h(i,j), p%dv)
-      tauc = taufac_h(gm%flv, hh) * g%rn(i,j)**2 * vv**2 / (gm%sgrav * gm%d50 * hh**(1.0/3.0))
-      taus = taufac_h(gm%flv, hh) * g%rn(i,j)**2 * vs**2 / (gm%sgrav * gm%d50 * hh**(1.0/3.0))
+      rne = min(g%rn(i,j), gm%rns)       ! 砂粒の粗度(sed_rn。§212)
+      tauc = taufac_h(gm%flv, hh) * rne**2 * vv**2 / (gm%sgrav * gm%d50 * hh**(1.0/3.0))
+      taus = taufac_h(gm%flv, hh) * rne**2 * vs**2 / (gm%sgrav * gm%d50 * hh**(1.0/3.0))
       if (ssh) taus = taus * slope_shear_factor(g, s, i, j)   ! 斜面に沿うせん断(§93)
       if (ssh) tauc = tauc * slope_shear_factor(g, s, i, j)
       tmax = wfsed_taumax(tauc, sqrt(2.0) * s%wvub(i,j), s%wvae(i,j), &
