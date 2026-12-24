@@ -3182,9 +3182,9 @@
     {
       "source": "examples/ea_2d_benchmark/test7/README.md",
       "target": "examples/ea_2d_benchmark/test7/en/README.md",
-      "source_sha256": "9927ef9a0ec4e63cd79e344a2b73c84d013ab5653beced4783cf92481c146ba0",
-      "target_sha256": "d878774a2a7b32ac340bd5a258a4319df9fa455e24e17844dbf94d4d41b919ac",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "54f19f48d82fba28445424599c721c050c75ca3132f5c9567d9a5d0a688e8f72",
+      "target_sha256": "49ac18ff2740f7c5c6a60ee086f27498f7abe373958e25c2a64819e3c4160cb8",
+      "reviewer": "Claude (AI assistant); compared the changed row of the table of steady levels (ENCflow default at 200 m³/s: 10.90, 10.18, 9.34, 8.38; developer.md §217.6) with the Japanese original and with the recomputed runs: the same ten rows of numbers in both languages",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3245,9 +3245,9 @@
     {
       "source": "examples/ea_2d_benchmark/test7/figs/steady.svg",
       "target": "examples/ea_2d_benchmark/test7/en/figs/steady.svg",
-      "source_sha256": "f3c622e061bcd4fa21871f39fe5468e103f5aba081ac18d6715e49272b019339",
-      "target_sha256": "7dd4e1c0c3676c99ab4eb6394caf8c5d186f214bcdf1e3a639cc3f07353539e2",
-      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "source_sha256": "188f7645caba16ea0ffc9f79023f1f5c340cfaf326ce9b7e7b27345fc12372ec",
+      "target_sha256": "475a63dd68e8d4c7f7b40ad7ea018c5f748ed8b161c69c12c00b367538ef40fd",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same recomputed runs; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
