@@ -212,9 +212,9 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "39a71c25d6dbd1ddd8bde44a8707f46d0ab01da12bf6d7a9bb660aceaba17443",
-      "target_sha256": "3a7af80540792ec402e041b1f0d5639f0783e2ec60b9ca1f325b8466286fa3aa",
-      "reviewer": "Claude (Claude Code session; the changed numbers of the breach comparison compared in both languages and with the printed table)",
+      "source_sha256": "5804c06e8234f14018f6642253e9bd88a17cfa69180a44be9235073c176b98e6",
+      "target_sha256": "6b9c3083317ef7e2263c93aaa3895edd2b409ab69a5cbef327122329362e3bce",
+      "reviewer": "Claude (Claude Code session; the range of the breach discharge in the change table compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
