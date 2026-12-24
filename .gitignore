@@ -74,6 +74,10 @@ Screen_*.log
 !examples/benchmark/*/figs/*.webp
 !examples/benchmark/*/en/figs/*.svg
 !examples/benchmark/*/en/figs/*.webp
+!examples/ea_2d_benchmark/*/figs/*.svg
+!examples/ea_2d_benchmark/*/figs/*.webp
+!examples/ea_2d_benchmark/*/en/figs/*.svg
+!examples/ea_2d_benchmark/*/en/figs/*.webp
 !test/*/figs/*.svg
 !test/*/figs/*.webp
 !test/*/en/figs/*.svg
@@ -156,6 +160,10 @@ examples/first_flush/input_*/
 examples/first_flush/param_*.txt
 examples/dambreak_bend/input_*/
 examples/dambreak_bend/param_*.txt
+examples/ea_2d_benchmark/*/input/
+examples/ea_2d_benchmark/*/input_*/
+examples/ea_2d_benchmark/*/param_*.txt
+examples/ea_2d_benchmark/data_test8/
 
 # --- BMI adapter (bmi/) ---
 bmi/test_encflow_bmi
