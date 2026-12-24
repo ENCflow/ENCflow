@@ -167,7 +167,10 @@ in [The cap on the edge depth toward higher ground](dry_head_cap.md).
 The two caps also act on deeply submerged bank slopes, so the edge depth
 between the bank and the middle of a river is smaller than the mean of the two
 cells for flow in either direction (for the limits, see
-[Advection schemes](advection.md#445-limits-of-the-default-rules) §4.4.5).
+[Advection schemes](advection.md#445-limits-of-the-default-rules) §4.4.5;
+`f_hcap_upwind = 3` together with `f_dry_head_cap = 5` makes it the mean of the
+two cells, [The cap on the edge depth toward higher ground](dry_head_cap.md)
+§4.2).
 The upwind side is decided by the direction of the new velocity of the step
 (the denominator of the semi-implicit friction term in §5.2 is at least 1 and
 friction does not change the direction, so the direction is fixed by the sign
@@ -794,7 +797,7 @@ edge flux by a porosity (the form with the passage ratio $`\phi_k`$ of §3 set t
 | f_gravity_correction | 2 | steep-slope correction (§5.1). 0: none, 1: effective gravity $`g\cos^2\theta`$, 2: 1 plus friction and sediment shear from the slope-parallel speed and the bed-normal depth, 3: 2 plus a variable gravity $`g'`$ in the water-surface gradient term (experimental; [Steep-slope gravity correction](steep_slope.md) §2.6) | **literature value** Ni et al.[^ni19]; uniform flow of 2 from Chow[^chow59] and Van Emelen et al.[^ve14]; $`g'`$ of 3 from Yuan et al. (2016); no effect on gentle slopes |
 | f_exflux_reduction | 1 | suppression of excessive outflow (§5.3) | **method** prevents negative depths at dry-bed fronts; keep on with dry beds |
 | f_front_velocity | 0 | velocity of the edges of a front advancing onto a dry bed (§5.3). 1: while the water of the wet cell heads to the dry side, start from the velocity of that cell projected onto the edge direction | **method** a simplification of our own; reduces the lag of the front and its dependence on the grid direction (a lag remains and shrinks in proportion to the time step); needs advection scheme 2 or 3 and the dynamic wave, and cannot be used with `f_dry_head_cap = 2` |
-| f_hcap_upwind | 1 | upwind cap of the edge depth (§3) | **method** 1: mean capped by the upwind depth. 2: the upwind depth itself = continuity of the conservative scheme[^sd03]; use 2 with bores and breaking, and 0 (the two-sided mean) for non-breaking dispersive waves with the non-hydrostatic correction |
+| f_hcap_upwind | 1 | upwind cap of the edge depth (§3) | **method** 1: mean capped by the upwind depth. 2: the upwind depth itself = continuity of the conservative scheme[^sd03]; use 2 with bores and breaking, and 0 (the two-sided mean) for non-breaking dispersive waves with the non-hydrostatic correction. 3: as 1, relaxed on deeply submerged slopes (original to ENCflow; use together with `f_dry_head_cap = 5`; [The cap on the edge depth toward higher ground](dry_head_cap.md) §4.2) |
 | f_friction_fastmath | 0 | table approximation of the friction (§8) | **numerical** 0: exact; the regression tests use 0 |
 | f_adaptive_runge | 1 | adaptive Runge-Kutta (§6.1) | **method** four-stage RK[^jst81] on the edges with abrupt changes only |
 | p_adprunge_thresh | 1.5 | threshold $`\theta`$ of the recomputation (§6.1) | **empirical** checked in tutorials/wave Step 2; 1.1 or more |

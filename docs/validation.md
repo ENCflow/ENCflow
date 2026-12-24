@@ -103,7 +103,7 @@
 | 乾いた床へ広がるダム破壊 | Ritter の解析解 | 水の重心 1.7 % 以内、水深の分布の差 1.3〜2.0 %。前縁は 12〜18 % 遅れる(既定の `f_front_velocity = 0` は 16〜30 %) | [test/dryfront](../test/dryfront/README.md) |
 | 一様流の上を進む小さな山 | 線形の長波の理論 | `f_time_center = 1` で山の高さが 1.6〜2.2 % 低い。既定は下流へ進む山が 12 % 高く、上流へ進む山が 5 % 低い | [test/timecenter](../test/timecenter/README.md) |
 | 直線水路の等流 | Manning の式 | 水深・流速とも 0.1 % 以内(1 セル幅と 5 セル幅) | [test/uniflow](../test/uniflow/README.md) |
-| 岸が斜めの川の等流(横断 4〜5 セル) | Manning の式(水深ごとの和) | 流量は床が平らで 0.94〜1.02 倍、岸が斜めだと 0.67〜0.92 倍(水深は 5〜17 % 深い) | [test/rivsect](../test/rivsect/README.md) |
+| 岸が斜めの川の等流(横断 4〜5 セル) | Manning の式(水深ごとの和) | 流量は床が平らで 0.94〜1.02 倍、岸が斜めだと 0.67〜0.92 倍(水深 5〜17 % 深い)。エッジ水深をそろえる設定なら 0.79〜0.99 倍 | [test/rivsect](../test/rivsect/README.md) |
 | 1 セル幅の河道へ横から入る流れ | 空間変化流の常微分方程式 | 水深 0.998〜1.000 倍。90° の屈曲による余分な損失は 0.000 m | [test/bendloss](../test/bendloss/README.md) |
 | 段落ちの水面形と跳水の位置 | 限界流・不等流・跳水の 1 次元の理論 | 池の水深 ±1.2 %。落ちる手前の棚の上は 4〜10 % 深く、跳水は 50〜112 m(1〜2 セル)上流に立つ | [test/brink](../test/brink/README.md) |
 | 地形で表した堰・崖を越える流量 | 限界流の理論 | `f_overfall = 1` で 0.83〜1.02 倍(低い段の 1 本は 1.35 倍)。既定の 0 は 0.10〜8.55 倍で、段が高いほど小さい | [test/overfall](../test/overfall/README.md) |

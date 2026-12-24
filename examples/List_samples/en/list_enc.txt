@@ -74,7 +74,13 @@
   !f_hcap_upwind = 1        ! cell-boundary depth (0: mean of both cells,
                             !   1: mean capped by the upstream depth = default,
                             !   2: upstream depth itself; removes the bore-front
-                            !   spike, increases front outflow onto dry ground)
+                            !   spike, increases front outflow onto dry ground,
+                            !   3: as 1, with the cap relaxed on edges running
+                            !   down a deeply submerged slope; makes smaller the
+                            !   error that raises the water level of a river with
+                            !   sloping banks represented by a few cells. Use
+                            !   together with f_dry_head_cap = 5. Explained in
+                            !   docs/en/users_guide/dry_head_cap.md section 4.2)
   !f_friction_fastmath = 0  ! faster friction term computation (0: exact,
                             !   1-5: table approximation. Larger numbers are
                             !   coarser and faster)
@@ -245,7 +251,13 @@
                             !   diagonal link of a one-cell-wide staircase
                             !   channel as it is counts the run-up height
                             !   twice; the same as 3 in a uniform flow and in a
-                            !   straight channel; test/stairbank) = default).
+                            !   straight channel; test/stairbank) = default,
+                            !   5: as 4, with the harmonic mean kept as a floor
+                            !   on submerged steps replaced by the mean of both
+                            !   sides (at most twice the depth of the receiver).
+                            !   Use together with f_hcap_upwind = 3 when a river
+                            !   with sloping banks is represented by a few cells;
+                            !   test/rivsect).
                             !   The default was 1 until 2026-11-13
   !f_opening_dynamic = 3    ! dynamic reassignment of blocked openings
                             !   (0: off, 1: edges between channel cells only
