@@ -256,7 +256,7 @@ module m_swflow_enc
     logical :: adv_neumann = .false.          ! 側方 Neumann の境界面の移流項を adv_neumann で求めるか
                                             !   (側方 Neumann の辺があり運動量保存形の移流のとき。bc_init)
     logical :: have_nm_void = .false.         ! 側方 Neumann の辺に、計算しないセル(x = 0)が接するか
-                                            !   (neumann_void_init が設定。§228)
+                                            !   (neumann_void_init が設定。§229)
     logical, allocatable :: nm_void(:,:)      ! 辺に接するそのセルの位置((j,W/E)・(i,N/S)。接するときだけ
                                             !   確保。bc_open_face が、その外への面を閉じる)
     integer, allocatable :: bt_cell(:,:)      ! 外縁面の型(セル別。(j,W/E)・(i,N/S)。
@@ -367,7 +367,7 @@ module m_swflow_enc
     logical :: have_swall = .false.           ! 海岸堤防天端が有効か(§17 一般化)
     logical :: have_vwall = .false.           ! 移流項の近傍の判定と開口の振り替えで見る仮想壁面があるか(河道の
                                             !   堤防・海岸堤防。f_wall_length = 1 では水田の区画の畦畔も。
-                                            !   §134・§134.9・§227)
+                                            !   §134・§134.9・§228)
     integer :: f_swall_mode = 0               ! 海岸堤防の水理モード(e_bank_* と同義)
     logical :: have_bopen = .false.           ! 開口補正が有効か(have_bank との合成)
     logical :: have_width = .false. ! サブグリッド河道幅が有効か(g%width_active)
@@ -1415,7 +1415,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
   if (chn%have_bank .and. opt%f_wall_length == 0) call bank_init(g)
   chn%have_swall = g%swall_active
   chn%f_swall_mode = g%f_swall_mode             ! 検証は geoinfo(setup_seawall)済み
-  chn%have_vwall = chn%have_bank .or. chn%have_swall   ! 水田の区画の畦畔は m_swflow_enc_set_plot_walls が立てる(§227)
+  chn%have_vwall = chn%have_bank .or. chn%have_swall   ! 水田の区画の畦畔は m_swflow_enc_set_plot_walls が立てる(§228)
   chn%have_width = g%width_active
   ! 曲率項の作業配列(f_dbcurv=1 のみ。set_debris は geomorph init から
   ! swflow init より前に呼ばれる契約なので db_curv はここで確定済み)
@@ -5308,14 +5308,14 @@ end function
 !   河岸の高さで決まり、2 とほぼ同じ値になる(差は河床の縦断の勾配の分)。
 !   サブグリッド河道幅のある計算では、斜め先 (id,jd) が幅の極端に狭い河道のセル
 !   (corner_closed。§137)なら 1(その道は斜め先の幅キャップでほぼ閉じている)。
-!   仮想壁面(海岸堤防・河道の堤防・水田の区画の畦畔)の向こうのセルは、水位と地盤によらず 1(§134.9・§227)。
+!   仮想壁面(海岸堤防・河道の堤防・水田の区画の畦畔)の向こうのセルは、水位と地盤によらず 1(§134.9・§228)。
 !   河道の堤防の河道の側だけは 0(静的な開口補正 frw が振り替え済み。have_bopen)。
 !   全壊した破堤口(f_br_flow = 1。§226)では、壁が開いた割合 w だけ、上の s を数える: 河道の側は w s(静的な
 !   振り替えは、opening_release が同じ割合だけ戻す)、堤内地の側は 1 − w + w s。全部が開けば、どちらの側からも、
 !   堤防のない計算と同じになる。f_br_flow = 0 では、開いた破堤口も壁と数える(w = 0。辺の流量は堰の式で決まり、
 !   壁に沿う流れを運ばない)。
 !   f_bank_opening = 0 では、河道の堤防の壁を、どちらの側からも見ない(地盤の高さだけで数える)。f_wall_length = 0 では、
-!   堤防の堤内地の側と畦畔を見ない(以前の結果と比べるときの扱い。§227)。
+!   堤防の堤内地の側と畦畔を見ない(以前の結果と比べるときの扱い。§228)。
 !   io, jo, kap は build_fwd だけが渡す。thru が真なら、仮想壁面の向こうを塞がりと数えない(逆止弁の開いている壁の
 !   辺。fwd_wall の 2。§203)
 !----------------------------------------------------------------------
@@ -5369,7 +5369,7 @@ function sblk(g, s, ic, jc, id, jd, io, jo, kap, thru) result(res)
     end if
   end if
   ! 仮想壁面の向こう。この関数は計算の手間が大きいので、壁のない計算の手間が増えないように、判定を最後の 1 つの if に
-  ! まとめる(§226.18・§227.5)
+  ! まとめる(§226.18・§228.5)
   if (chn%have_vwall) then
     seen = .true.                            ! 壁を数えるか(壁のない計算と同じに流れるエッジでは数えない)
     if (present(thru)) seen = .not. thru

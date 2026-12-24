@@ -376,7 +376,7 @@ There is no comparison with a reference. `Check_uniflow.py` judges pass or fail 
   segment inflow
 - [Channels explained](../../../docs/en/users_guide/channel_models.md) §1 — virtual walls and `f_wall_length`
 - developer.md §84.7 (this test, and the values for widths of 2 and 10 cells), §68.14 and §68.41 (reassignment
-  and setting 3), §89.25 (the supercritical segment inflow), §227 (the openings of rows next to virtual walls)
+  and setting 3), §89.25 (the supercritical segment inflow), §228 (the openings of rows next to virtual walls)
 - [test/bendloss](../../bendloss/en/README.md), [test/dambreak](../../dambreak/en/README.md),
   [test/vchannel](../../vchannel/en/README.md), [test/wallflow](../../wallflow/en/README.md)
 

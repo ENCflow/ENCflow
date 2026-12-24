@@ -1,6 +1,6 @@
 #!/bin/bash
 # uniflow: 乾いた地盤に挟まれた直線水路の等流(逐次実行。幅 1・5 × 振り替え off/on/on3 と、幅 1 の射流の区間流入)と、
-# 仮想壁面に沿う一様な流れ(wall の 4 本。developer.md §227)
+# 仮想壁面に沿う一様な流れ(wall の 4 本。developer.md §228)
 #   ./Run.sh
 # 合否は Check_uniflow.py
 
