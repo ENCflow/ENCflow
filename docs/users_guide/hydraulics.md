@@ -121,7 +121,48 @@ $`h_1 = \eta_u - z_{in}`$、$`h_2 = \max(\eta_d - z_{in}, 0)`$ です。管路�
 両セル群の代表水位差の半分を埋める体積 $`|Q| \le 0.5\,A_h\,|\eta_u - \eta_d|/\Delta t`$
 に制限します($`A_h = A_{in}A_{out}/(A_{in} + A_{out})`$。$`A_{in}`$・$`A_{out}`$ は両セル群の有効平面積 Σgv·Δx·Δy で、
 両側の水位をそろえる体積が $`A_h\,|\eta_u - \eta_d|`$ になる面積です(調和平均の半分)。河道幅
-fn_width は含みません。粗い Δt での往復振動を防ぐ上限で、developer.md §22)。
+fn_width は含みません。粗い Δt での往復振動を防ぐ上限で、developer.md §22)。両側が 1 セルずつ(面積 $`A`$)なら、
+$`\Delta t \le A\,|\eta_u - \eta_d|/(4Q)`$ のとき、この上限は効きません。上限が効いても警告は出ず、流量が流量則より少なく
+なります。
+
+**流入口が深く水没したとき。** カルバートの流量は、流入口で決まるとき(流入口支配)と、管と出口で決まるとき(出口支配)が
+あります。管が、流入口に入る量より多くの水を流せると流入口支配で、管の長さや粗さ、下流の水位は流量に影響しません[^txdot]。
+底が水平でも、流入口の角が立っていて、長さが断面高の 10 倍くらいまでなら、深く水没したときは流入口支配です[^bodhaine68]。
+流れは開口の上の縁ではがれて縮み、水路の実験では、流量は次の式に合います[^charbeneau04]。$`h`$ は流入口の敷高から測った
+上流の比エネルギーで、$`C_d`$ は 0.49〜0.68、$`C_c`$ は 0.57〜0.76 と、流入口の形で変わります。
+
+```math
+Q = C_d\,BD\sqrt{2g\,(h - C_c D)}
+```
+
+設計では、流入口支配と出口支配の両方を考えて、上流の水位を決めます[^txdot]。ENCflow の流量則は、流入口支配のこの式を持たず、
+水没した流入口には、出口支配に当たる $`Q_p`$ だけを使います。出口が水没せず、流入口が深く水没したときの $`Q_p`$ は、上の式で
+$`C_d = 1/\sqrt{1 + c_e + f_L}`$(既定の $`c_e`$ で、摩擦がなければ 0.82)、$`C_c`$ = 1 とした値に当たります。このため、短い
+カルバートが深く水没すると、流量が多めに出ます。
+
+例題 [culvert_flume](../../examples/culvert_flume/README.md) は、箱形カルバートの 1/6 の模型の実験[^charbeneau04]と、米国地質
+調査所(USGS)の手引きの流量係数[^bodhaine68]の両方と比べています。既定の係数での流量の差は次のとおりです。実験との差は、
+流入口の形ごとの平均です。
+
+| 上流の水位(敷高から) | 比べた相手 | 流量の差 |
+|---|---|---|
+| $`D`$ 未満(水没しない) | 実験(6 つの流入口の形) | −14〜+6 % |
+| 1.5〜2.1 $`D`$ | 実験(3 つの形) | 0〜+20 % |
+| 3〜5 $`D`$、長さ 1 $`D`$ の管 | USGS の係数 | +19〜+21 % |
+| 3〜5 $`D`$、長さ 30 $`D`$ の管 | USGS の係数 | −10〜−6 % |
+
+**流入損失係数の選び方。** 設計の手引きの、箱形の流入口の値です[^txdot]。
+
+| 流入口の形 | $`c_e`$ |
+|---|---|
+| 上の縁を丸めるか面取りする。または、流入口へ向けて管をすぼめる | 0.2 |
+| 上の縁の角が立つ。翼壁が 30〜75° に開く | 0.4 |
+| 上の縁の角が立つ。翼壁がないか、10〜25° に開く | 0.5(既定) |
+| 上の縁の角が立つ。翼壁が流れに平行 | 0.7 |
+
+平行な翼壁の形では、0.7 にすると、上の実験との差が水没しても −6〜+5 % に縮まります。短いカルバートの実験に合う値は、
+流入口の形と水位によって 0.4〜1.4 と変わり、水位が高いほど大きくなります。設計値より大きくすると、下流の水位が管の上端より高い
+場面で、流量を少なく見積もります。長いカルバートでは、既定の値でも USGS の係数より流量が少ないので、大きくしないでください。
 
 **流入口の集積流木の損失(`culv_jam = 1`)。** [流木](driftwood.md)モジュールと併用し、
 カルバートに `culv_jam = 1` を付けると、水位の高い側のセル群に集積した流木の実材積 $`V_j`$ から
@@ -432,7 +473,7 @@ $`q_c = 0.41\,q_m`$)。緩い勾配では $`h_c`$ の床、それより急な勾
 | culv_width / culv_height / culv_zin / culv_zout | 必須 | 断面と敷高(§2) | **与件** 構造物台帳の諸元 |
 | culv_length | 0 | 管路長 $`L`$ | **与件** 0 = 摩擦損失なし |
 | culv_manning | 0.02 | 管内粗度 $`n`$ | **慣用値** コンクリート管の上寄りの実用値 |
-| culv_ce | 0.5 | 流入損失係数 $`c_e`$ | **文献値** 角の立った流入口の代表値[^fhwa12] |
+| culv_ce | 0.5 | 流入損失係数 $`c_e`$ | **文献値** 角の立った流入口の代表値[^fhwa12]。形ごとの値と、実験との差は §2 |
 | culv_flap / culv_gate_rule / culv_gate_ref | 0 / なし / 1 | 逆止弁・開度折れ線・基準側 | **与件** 開度は流量の線形乗率(近似) |
 | culv_jam | 0 | 流入口の集積流木の損失を流量則に入れる(§2) | **方式** 1 で有効。損失の式は独自([流木モデルの解説](driftwood_models.md) §6) |
 | pump_q0 / pump_rule / f_pump_ref | — | 一定流量 / 運転折れ線 / 基準(§3) | **与件** 運転規則 |
@@ -449,8 +490,8 @@ $`q_c = 0.41\,q_m`$)。緩い勾配では $`h_c`$ の床、それより急な勾
 
 **既定値を見直すときの手がかり**
 
-- カルバートの流入損失係数は流入口の形状で 0.2〜0.9 と変わります。
-  FHWA の設計便覧[^fhwa12]の表から選んでください。管内粗度はコンクリート
+- カルバートの流入損失係数は流入口の形状で 0.2〜0.9 と変わります。箱形の値は §2 の表、
+  ほかの形は FHWA の設計便覧[^fhwa12]の表から選んでください。管内粗度はコンクリート
   0.012〜0.015(新設)〜0.02(老朽・堆積あり)、波付き鋼管 0.024。
 - ポンプ・ダムの運転規則は管理者の操作規則(放流規則・但し書き操作の
   規定)がそのまま与件になります。HV 曲線は湖沼の水深図か、ダム諸元の
@@ -463,6 +504,8 @@ $`q_c = 0.41\,q_m`$)。緩い勾配では $`h_c`$ の床、それより急な勾
 
 | ケース | 内容 | 要点 |
 |---|---|---|
+| [test/culvert](../../test/culvert/README.md) | カルバートの排水(3 つの区間) | 台帳の流量が流量則に一致、流入口が水没した直後も流量が落ち込まない |
+| [culvert_flume](../../examples/culvert_flume/README.md)(例題) | 箱形カルバートの流量と上流の水位 | 水路の実験・USGS の流量係数との差と、流入損失係数・格子・時間刻みによる違い |
 | [test/damwq](../../test/damwq/README.md) | ダムの一定放流とため池 | 貯留・放流の台帳が解析解に一致 |
 | [test/damops](../../test/damops/README.md) | ダムの運転則(制限水位・洪水調節開始流量・実績の時系列) | 記録行ごとに式・時系列と一致、閉じた系の体積保存、リスタートの継続 |
 | [test/bmi_dam](../../test/bmi_dam/README.md) | ダムの外部運転(BMI) | 外から与えた放流量が時系列のダムと全行一致、見本の制御器、閉じた系の体積保存 |
@@ -499,6 +542,9 @@ $`q_c = 0.41\,q_m`$)。緩い勾配では $`h_c`$ の床、それより急な勾
 [^honma40]: 本間仁 (1940): 低溢流堰堤の流量係数. 土木学会誌, 26(6), 635–645; 26(9), 849–862.(本間公式。係数 0.35・0.91)
 [^subramanya72]: Subramanya, K. and Awasthy, S. C. (1972): Spatially varied flow over side-weirs. *Journal of the Hydraulics Division*, ASCE, 98(HY1), 1–10. doi:10.1061/JYCEAJ.0003188(書誌と、二次資料の式の紹介を確認。本文は未確認。常流の横越流堰の De Marchi の係数とフルード数の関係)
 [^fhwa12]: Schall, J. D., Thompson, P. L., Zerges, S. M., Kilgore, R. T. and Morris, J. L. (2012): Hydraulic Design of Highway Culverts, 3rd ed. *FHWA Hydraulic Design Series*, 5 (HDS-5), FHWA-HIF-12-026.(暗渠の流入損失係数・管路摩擦)
+[^txdot]: Texas Department of Transportation: *Hydraulic Design Manual*, Chapter 8, Section 3. https://www.txdot.gov/manuals/des/hyd/chapter-8--culverts/section-3--hydraulic-operation-of-culverts.html (流入口支配・出口支配の説明と、流入損失係数の表 8-5。表は AASHTO の *Highway Drainage Manual Guidelines* 第 4 版の表 4-1 による)
+[^bodhaine68]: Bodhaine, G. L. (1968): Measurement of peak discharge at culverts by indirect methods. *Techniques of Water-Resources Investigations of the United States Geological Survey*, Book 3, Chapter A3. https://pubs.usgs.gov/twri/twri3-a3/ (カルバートの流れの 6 つの型と流量係数。図 15 が、流入口が水没したときに流入口支配になる長さと底の勾配)
+[^charbeneau04]: Charbeneau, R. J., Benson, K. S. and Trub, J. D. (2004): Evaluation of hydraulic effects of culvert safety end treatments. Technical Report 0-2109-2 (FHWA/TX-06/0-2109-2), Center for Transportation Research, The University of Texas at Austin. https://library.ctr.utexas.edu/ctr-publications/0-2109-2.pdf (箱形カルバートの模型の実験。流入口支配の式と、流入口の形ごとの係数)
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill.(限界流の段落ちと広頂堰、Manning 則の通水能)
 [^flather76]: Flather, R. A. (1976): A tidal model of the north-west European continental shelf. *Mém. Soc. R. Sci. Liège*, Ser. 6, 10, 141–164.(Flather 放射条件)
 [^engquist77]: Engquist, B. and Majda, A. (1977): Absorbing boundary conditions for the numerical simulation of waves. *Mathematics of Computation*, 31(139), 629–651.(局所的な吸収境界条件の系統と、波動方程式・線形化した浅水方程式への適用。書誌を確認。本文は未照合。反射率の式は §5 に書いた導出による)

@@ -258,7 +258,8 @@ differences: representative cell − tank mean (instantaneous values of the ledg
   depth away from the inlet by the drawdown towards the inlet (0.05–0.07 % here with Δx = 10 m; the size depends on the grid and
   the discharge).
 - The coefficients (0.35 of the weir, $`c_e`$ = 0.5) are empirical values, and this case only checks that the flow follows the
-  formulas. It is not compared with discharges of real culverts.
+  formulas. The example [culvert_flume](../../../examples/culvert_flume/en/README.md) gives the difference from measurements in flume
+  experiments. No comparison is made with discharges of real culverts.
 - The transfer is done outside the momentum equations, so it is not included in the fluxes of flux lines (the discharge is read
   from the ledger; developer.md §22).
 
@@ -291,6 +292,7 @@ The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
 - [Hydraulics of structures and boundaries](../../../docs/en/users_guide/hydraulics.md) §1 and §2 — Honma's weir formula and the three ranges of the culvert
 - developer.md §22 (the family of internal hydraulic structures: the culvert discharge law, the equalisation cap and known compromises)
 - [test/floors](../../floors/en/README.md), [test/wqstruct](../../wqstruct/en/README.md), [test/driftwood](../../driftwood/en/README.md)
+- [Example culvert_flume](../../../examples/culvert_flume/en/README.md) — difference of the discharge law from flume experiments and from the discharge coefficients of the U.S. Geological Survey
 
 ## References
 
