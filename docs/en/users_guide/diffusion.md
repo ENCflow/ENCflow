@@ -22,6 +22,7 @@ developers) are in docs/developer.md §20 (in Japanese).
 5. [Shared use with the breaking eddy viscosity](#5-shared-use-with-the-breaking-eddy-viscosity)
 6. [Where to use it, and cautions](#6-where-to-use-it-and-cautions)
 7. [Verification cases](#7-verification-cases)
+8. [Changes that altered results (for comparing with earlier versions)](#8-changes-that-altered-results-for-comparing-with-earlier-versions)
 
 ## 1. Equations and the role of the diffusion term
 
@@ -193,6 +194,20 @@ side (the same flow continues outside = zero gradient), and the boundary
 faces of that side also add the mean of their own cell and the mirror cell
 (developer.md §90.12).
 
+**Virtual walls.** The edges crossed by a wall standing on the boundary
+between two cells ([levees, seawalls](channel_models.md), the ridges and
+outlets of [paddy plots](paddy.md)) are dropped in the same way as edges to
+dry neighbours, even when there is water on both sides. The velocities on
+the two sides of the wall do not mix, and the wall gives no friction to a
+flow along it either (a free-slip wall; developer.md §221). What counts is
+only whether a wall stands there, not the water level, so diffusion does not
+pass a wall while water flows over it (the water crossing the wall is given
+by the weir formula). An opened breach does not count as a wall and is
+passed. The horizontal mixing of water quality stops at the same walls
+([water quality](wq_models.md) §7), and the advection term counts the cells
+behind levees and seawalls as dry cells ([advection schemes](advection.md)
+§4.4).
+
 **Insertion into the momentum equation.** At the start of the step
 $`\mathbf{T}^d_0 = \bigl(\nabla\cdot(\nu\nabla u),\;\nabla\cdot(\nu\nabla v)\bigr)_0`$
 is precomputed at the cell centres; on each edge the mean of the two cells
@@ -287,14 +302,14 @@ and the diffusion term is computed when `wf_break_visc > 0` even with
   cell width, so the effect of the term is grid dependent. Use at least about
   10 cells across the channel when the transverse velocity distribution is
   the subject.
-- Where there is water on both sides of a wall on the cell boundaries
-  ([levees, seawalls](channel_models.md), paddy ridges), the diffusion term
-  mixes the velocities across the wall (no water passes). In a trial with a
-  river and the water outside its levee, both 2 m deep and started at 1 m/s
-  (60 s, grid spacing 10 m), the velocity of the river cells beside the wall
-  was lower than without the diffusion term by 0.1 % with the zero-equation
-  model, 15 % with a constant viscosity of 1 m²/s and 53 % with 5 m²/s. When
-  both sides of a wall are under water, use model 2 or a small $`\nu`$.
+- Diffusion does not pass the walls standing on the cell boundaries
+  ([levees, seawalls](channel_models.md), paddy ridges; §3). No friction is
+  added beside the wall either, so the slowing of a flow along a wall (the
+  boundary layer of the transverse profile) does not appear. Diffusion does
+  not pass while water flows over the wall, so the mixing of the flows on the
+  two sides above a deeply submerged levee does not appear either. When that
+  mixing is the subject, represent the levee by cell elevations instead of a
+  wall (a levee resolved by one or more cells across its width).
 
 ## 7. Verification cases
 
@@ -307,7 +322,10 @@ and the diffusion term is computed when `wf_break_visc > 0` even with
   (0.5 m), in both cases the size of the smoothing $`(p_d/4)\Delta^2 u''`$
   of the cell-velocity reconstruction (the discretisation error of the
   diffusion term itself is smaller). Bitwise identical with 2 and 4 MPI
-  ranks.
+  ranks. The virtual walls (§3) are checked with the jet cut by one wall,
+  which differs from the analytical solution reflected at the wall by at most
+  0.43% of $`U_0`$, and with still water on land behind a levee, ridges and a
+  seawall, which stays exactly at rest.
 - The verification record of the implementation (developer.md §20):
   bitwise identity with every reference when off; bitwise identity across
   rank and thread counts for model 1 ($`\nu_0`$ = 0.1 m²/s) and model 2
@@ -338,6 +356,18 @@ and the diffusion term is computed when `wf_break_visc > 0` even with
   of the slope is not damped by momentum diffusion).
 - [examples/List_samples/list_enc.txt](../../../examples/List_samples/en/list_enc.txt) --
   annotated list of every `&list_enc` parameter with its default.
+
+## 8. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following date give different results.
+As a guide when comparing with results run earlier, the changes that altered the
+results of the diffusion term are listed.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-12-24 | The diffusion term does not pass the edges crossed by a virtual wall (river levees, seawalls, ridges and outlets of paddy plots; §3) | Computations with the diffusion term (`f_diffusion_term`) or the breaking eddy viscosity (`nh_break_visc`, `wf_break_visc`) in which there is water on both sides of a virtual wall. Before, the velocities on the two sides of the wall mixed even when no water crossed it. In a 60 s trial with a river 2 m deep (50 m wide) and the water outside its levees both started at 1 m/s (grid spacing 10 m), the velocity of the river cells beside the wall was 0.71 m/s with a constant viscosity of 1 m²/s and 0.40 m/s with 5 m²/s (now 0.98 m/s in both, the same as without the diffusion term). With the zero-equation model (default coefficients) the difference was 0.3 %. Computations without walls, without the diffusion term, or with one side of the walls always dry do not change | §221 |
+
+The § numbers of the development record refer to docs/developer.md (in Japanese).
 
 ## References
 

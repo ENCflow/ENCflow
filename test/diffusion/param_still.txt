@@ -1,0 +1,72 @@
+!======================================================================
+! diffusion / still: 壁の向こうの静水は、拡散項で動かない
+!   北から、川(行 1〜14)| 堤防 | 陸 | 畦畔 | 水田の区画(行 19〜23)| 畦畔 | 陸 | 海岸堤防 | 海側(行 29〜40)。陸の
+!   水面は水平で、ほかの 3 つの区画は西の半分の水位を 0.1 m 高くして水を動かす。壁の天端(2 m)は水面より高い。
+!   東西の辺は型 3(側方 Neumann)で、堤防と海岸堤防が辺を横切る。拡散項が壁を通さなければ、陸の流速は厳密に 0、
+!   水深は厳密に 1 m のまま。壁を見ない拡散項なら、陸の水が 0.075 m/s で動く
+!======================================================================
+&list_sysparam
+  dt = 0.1
+  tt = 12.0
+  dt_disp = 6.0
+  dt_file = 6.0
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_boundary = '-'
+  fn_channel = '-'
+  fn_paddy = '-'
+  dir_data = 'data_still'   ! make_walls.py が作る
+  dir_result = 'result_still'
+  dir_save = 'save_still'
+  f_state_save = 1          ! 逐次と MPI の結果のバイト比較(Run_MPI.sh)に使う
+  f_output_mode = 2         ! bil(float32)。Check_analytic.py が読む
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+  f_check_cfl = 0
+/
+
+&list_enc
+  f_diffusion_term = 1
+  p_diffusion_nu = 4.0
+/
+
+&list_initial
+  f_htype = 3
+  fn_hinit = 'eta.txt'      ! 初期の水位
+/
+
+&list_bound_edge
+  f_bc_w = 3
+  f_bc_e = 3
+  f_bc_s = 0
+  f_bc_n = 0
+/
+
+&list_channel
+  bank0 = 2.0               ! 堤防の天端の標高 (m)
+  f_bank_datum = 2
+/
+
+&list_paddy
+  fn_pd_plot = 'plot.txt'   ! 区画の番号(1 つだけ)。縁に畦畔が立つ
+  pd_hlev = 2.0             ! 畦畔の高さ (m)
+  pd_h0 = 0.0
+  pd_perc_mmd = 0.0
+/
+
+&list_geoinfo
+  nx = 24
+  ny = 40
+  dx = 2.0
+  dy = 2.0
+  f_ztype = 0
+  f_rntype = 0
+  z0 = 0.0
+  rn0 = 0.02
+  rn0_rw = 0.02
+  fn_rw = 'rw.txt'
+  fn_seaside = 'ssw.txt'
+  seawall0 = 2.0            ! 海岸堤防の天端の標高 (m)
+/

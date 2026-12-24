@@ -162,6 +162,9 @@ Froude numbers of the river flow of 0.3–0.5 ([hydraulic laws](hydraulics.md) �
 - A levee that reaches a lateral Neumann edge (`f_bc_* = 3`) is taken to continue straight on outside, normal to the edge.
   Where a levee meets the edge obliquely, the overflow in the row at the edge differs from that further inside
   ([boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
+- In the landside cells next to a levee, the flow along the levee comes out slower (0.78 times the discharge in a trial of
+  uniform flow 1 m deep; [passage-width adjustment](passage_width.md#7-limits-and-known-biases-of-the-adjustment) §7). This
+  matters for flood flow over a landside only a few cells wide.
 - The advection term does not count the cell behind a virtual wall, even when it is wet. When a levee is deeply
   submerged and both banks form one flow, this is an approximation that does not count the lateral momentum exchange
   across the wall (the shear between the channel flow and the landside flow; [the explanation](channel_models.md) §1).

@@ -131,18 +131,18 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "352240c87fe800b7dcd45fb64398a008ad4e32b4fbf620aaf2ad88f0e3ce9597",
-      "target_sha256": "68b65db640f264b94618f466ff6f29d1755b061c087729a1e90920d08631f34a",
-      "reviewer": "Claude (Claude Code session; merge of main: the lines added on both sides (the tsunami sediment work on main, and the link to the list of verification and validation here) stand together in both files; the changed lines of both sides compared between the two languages)",
+      "source_sha256": "69d5cb4fd5c101d41fefca6b10472cd94e253a8132462efaf26f9e7f621b12a1",
+      "target_sha256": "86fe55675af7dc108cf28c9305ba849a03408494e2fb7f428a32a7428ca1238a",
+      "reviewer": "Claude (Claude Code session; compared the changed table-of-contents line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "690a472552ebed9a0f7eba9a7645f42bc8d19f9b4eeaf48bef7f5973abf1057a",
-      "target_sha256": "11f4c5541bfd4d472d1f1c49d758f0d32d694a41731a215cbba0a628760a7a7c",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark line by line: same meaning, numbers and link targets",
+      "source_sha256": "eaad5a892201d2acb3bbff79120d036e26b423a08523d56d20b832bbfbab1ef0",
+      "target_sha256": "453902560c850c0479fbac526c23d8c33a5b1ba735f479be1d23df5a24c8a231",
+      "reviewer": "Claude (Claude Code session; compared the added limits on flow beside levees, paddy ridges and excluded cells)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -194,27 +194,27 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "536e0773c6c69a1d90947664bc38bf729c7038ce087b13e5aa685daaa1347a41",
-      "target_sha256": "e896166c1699e5c780c7a83b6821b6b3ad2ecbefeb12d3c656427fd518b9639f",
-      "reviewer": "Claude (Claude Code session; merge of main (the ea_2d_benchmark example, developer.md §217) with this branch: the passages that each side changed were read side by side in Japanese and English; after the merge both files are the sum of the changes of both sides (checked by script))",
+      "source_sha256": "e6cf91e495162f1644d12b017c09b8b3e2f86f7b50ba8a35f14721efdfcbba9d",
+      "target_sha256": "8f83bf890befc361cec7828b9310ddedd7acc18c6f680dae0e11751fb1bf7027",
+      "reviewer": "Claude (Claude Code session; compared the added limits on flow beside levees, paddy ridges and excluded cells)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "0932940ee386399535bff0ae03f4c271b848ef96a547a5072a7e73146dba20c9",
-      "target_sha256": "c1093697b60a056ca6024db9af91fa5a89ab6df46f6f39a99e21648c4b878262",
-      "reviewer": "Claude (Claude Code session; merge of main (the ea_2d_benchmark example, developer.md §217) with this branch: the passages that each side changed were read side by side in Japanese and English; after the merge both files are the sum of the changes of both sides (checked by script))",
+      "source_sha256": "661b0dbde9000c89074c371bee4f8047db8b75868e690bb2b609fd2ca6fbd24c",
+      "target_sha256": "9854704b3f3630decaeea4952cf6305e7eb8f5784face76c38be5a8728d329af",
+      "reviewer": "Claude (Claude Code session; compared the added limits on flow beside levees, paddy ridges and excluded cells)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "3f0f159a3d9795aada96f38f1547d6ce3a345a6b469fbbba870f0f1d967b5a24",
-      "target_sha256": "1882323e5507f955d3f7b775cb07b05c30f422c3931ff239779becf3ef3d0458",
-      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
+      "source_sha256": "c779ad557e59942f0bc3204d915bd1a496552467ca4818b900cedd12cca29a80",
+      "target_sha256": "0c2384f6a57b05d057ad54361bbb087a2eadf0b8ef395e50291a80579992bb22",
+      "reviewer": "Claude (Claude Code session; compared the paragraphs on virtual walls and the diffusion term)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -266,9 +266,9 @@
     {
       "source": "docs/users_guide/diffusion.md",
       "target": "docs/en/users_guide/diffusion.md",
-      "source_sha256": "2daae0834e53b917ad7b517a873c3bb120422d21845b700e6a376d9e1bf7a08a",
-      "target_sha256": "dda5447aca43ec47a6c9ef8182ab7bfb5e495fdacdf8abba0d903c33b410849a",
-      "reviewer": "Claude (Claude Code session; compared the new item on walls on the cell boundaries in §6)",
+      "source_sha256": "cdd710b21990fd220f6e29adcd7a8315140c545c523b88cd67719c5cfa8804e5",
+      "target_sha256": "57badd6f8754ef967743c12ea8fa719823c82b8c3e7d4b247d76bc7e6ebbb836",
+      "reviewer": "Claude (Claude Code session; compared the paragraphs on virtual walls and the diffusion term)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -338,9 +338,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "7ac69e540b63040266460b3b04d52bcec374f2347f74da0b54027c9c56eb9631",
-      "target_sha256": "1471e2e2722efe0019b11aa619ade7d1b8c7a570654b0147ad59b1e3251f0f8b",
-      "reviewer": "Claude (Claude Code session; merge of main (the pond fix, developer.md §218) with this branch: the passages that each side changed were read side by side in Japanese and English; after the merge both files are the sum of the changes of both sides (checked by script))",
+      "source_sha256": "384552c95a12ca3bb726a4eac2ee7969228576e5c1b41be95b27c1677e819572",
+      "target_sha256": "e257500cd3eab1b599819a5cb2ef5bb8cbfe2bd169d5dd37231f8e84c02429d0",
+      "reviewer": "Claude (Claude Code session; compared the added limits on flow beside levees, paddy ridges and excluded cells)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -473,11 +473,11 @@
     {
       "source": "docs/users_guide/paddy.md",
       "target": "docs/en/users_guide/paddy.md",
-      "source_sha256": "b7f3ee20819981093e1960a41a2deed206340cbbfd9396a3d706336c0c71d191",
-      "target_sha256": "68280880adbcee8dfb432333576dc1b81b5af7b4821ffb69474aaf6f980ed64b",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "db3f93343935c886d3235ae6584659f0fdc657b976f30aee5f27260e1fcbb00c",
+      "target_sha256": "4999bf3abe1b79c94d20695430ed3e90e7aac6c45b321f8ad20f057f426452a9",
+      "reviewer": "Claude (Claude Code session; compared the added limits on flow beside levees, paddy ridges and excluded cells)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/parallel.md",
@@ -509,11 +509,11 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "acd27d7fe90b340326d3ae87ce4fdef7fd362895923a74c7e0c09e98c4a76e4d",
-      "target_sha256": "87711b847b8ceaa3d64a0a54f7723ca09b87eb160bfa308168d9347fe2d7161a",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "a1faa608f062cc51cbe902671ae4a91a1cc776f16f74176fa2168eedbd0e3d3e",
+      "target_sha256": "d945d41535553535e90415a6da7016d5052ba92ca02fcf9d3a56ec1bf6f9f51c",
+      "reviewer": "Claude (Claude Code session; compared the added limits on flow beside levees, paddy ridges and excluded cells)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/record.md",
@@ -725,9 +725,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "c0f4cf63deff66606e36f9426ceea908833df63aa8681e7f968a0b89175d386b",
-      "target_sha256": "9ea54bf9d2ea24157470fb542c11e78a647e3b33c58a3a332ec20624fe86419a",
-      "reviewer": "Claude (AI assistant; merge of two reviewed changes: the rows and sentences for the example ea_2d_benchmark as reviewed on main, and the line on test/gwwidth, whose Japanese and English were compared; no other difference from main)",
+      "source_sha256": "17cb043e6fa58c6def0e598772691989aff9c9215753c53d6b48d4a425df1f06",
+      "target_sha256": "f21eb4e32a2cedd12ee17186110760a26138df11a0c9e28b5378c3b409baede9",
+      "reviewer": "Claude (Claude Code session; compared the changed row on diffusion)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -6521,9 +6521,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "3892318fa14f96c276327763570bc77c9560b6086f03457118508da06010f301",
-      "target_sha256": "a4b6b51322512d3bd4b8f91ae80210f6d72c70892f63f469568211145235faec",
-      "reviewer": "Claude (Claude Code session; merge of main (the pond fix, developer.md §218) with this branch: the passages that each side changed were read side by side in Japanese and English; after the merge both files are the sum of the changes of both sides (checked by script))",
+      "source_sha256": "07703b597830a49f4da58f80616480b8ab738c88d2019a6d0d27be3db662c8b7",
+      "target_sha256": "9663c880443925411c8fecaae6781529c9459d0410f3bdcca63aa8c3348a5484",
+      "reviewer": "Claude (Claude Code session; compared the changed row on test/diffusion)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -7736,11 +7736,11 @@
     {
       "source": "test/diffusion/README.md",
       "target": "test/diffusion/en/README.md",
-      "source_sha256": "d5f6f3a56d9a19b1a7fbf1dea595888bf38d4f981df86bfb001d31c11c657114",
-      "target_sha256": "5ab8e97eeb814628fad7c42e796c1361bcca1f955e10d9de4acef39662a6f551",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "7ca76f503c576c3844cd4f6a3c1d90f88f49afd55482056c386d3d9b33c12d21",
+      "target_sha256": "43cb839c69f62e5c5bf3225c01d37e9ffeed1200602a393d736aa43951b96516",
+      "reviewer": "Claude (Claude Code session; compared the text on the two configurations with virtual walls, the check, the table and the limits)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/diffusion/figs/profile.webp",
@@ -7759,6 +7759,15 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same Fig.py (python3 Fig.py / python3 Fig.py en) from the same results, written by a Claude subagent and compared side by side by the main session: same plotted data and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/diffusion/figs/walls.svg",
+      "target": "test/diffusion/en/figs/walls.svg",
+      "source_sha256": "348e9e0a5902e94c2143df0190080b70a01bfd107a438354236f70d61d1ed532",
+      "target_sha256": "7d0ef53411a87cd6df94978b8ac8bf10bceb5982dfa4dabc6a19f05230b276d1",
+      "reviewer": "Claude (Claude Code session; compared the rendered figures: labels, legend and curves)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/dissol/README.md",
@@ -10754,6 +10763,15 @@
       "source_sha256": "0a2f1dfffdfaa8c8c8c3ef8cf1aed0d879400d8a7855f8fcf540a20e4c9a114c",
       "target_sha256": "47ae9d8b5eebe5daf438ff46f6b1931a5209ebe1698cd79a796c661509ed867c",
       "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
+      "source": "test/wallflow/figs/edge.svg",
+      "target": "test/wallflow/en/figs/edge.svg",
+      "source_sha256": "7f1e518c6b3e6b7d375cc4bc8ffbddb07a411e8a15926e3a964bc40f03238d7b",
+      "target_sha256": "2c76c2c8bcdd97daca7d30a0f7745b943d89db8122f8952dccf28d9d17938cfc",
+      "reviewer": "Claude (Claude Code session; compared the rendered figures: labels, legend and curves)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

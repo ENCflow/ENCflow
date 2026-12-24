@@ -12,7 +12,9 @@ submodule(m_swflow_enc) m_swflow_enc_diff
   !   fxx, fyy の係数が厳密に 1、fxy と奇数次が 0 になる(整合な9点
   !   ラプラシアン。証明は §20)。全重み非負なので離散最大値原理も成立。
   !   勾配(get_diff)と違い再正規化はしない: 欠けたエッジ=そのエッジの
-  !   拡散フラックスがゼロ(no-flux 閉鎖)が物理的に正しい。
+  !   拡散フラックスがゼロ(no-flux 閉鎖)が物理的に正しい。欠けるのは、
+  !   無効・移動限界未満の近傍へのエッジと、仮想壁面(河道の堤防・海岸堤防・
+  !   水田の畦畔)のエッジ(mixing_wall。水位によらない。§221)。
   !   渦動粘性 ν のモデル(f_diffusion_term):
   !     1: 定数 ν = p_diffusion_nu(init で場を埋め、以後静的)
   !     2: ゼロ方程式 ν = ν0 + α·u*·h(毎ステップ更新。u* は Manning 則
@@ -68,7 +70,7 @@ module subroutine diff_prepare(p, g, s)
   type(t_state), intent(in) :: s
 
   integer :: i, j
-  logical :: any_clamp
+  logical :: any_clamp, walls
   real, parameter :: r56 = 5.0 / 6.0
   character(len=256) :: msg
 
@@ -132,8 +134,9 @@ module subroutine diff_prepare(p, g, s)
     end if
   end if
 
+  walls = chn%have_vwall .or. chn%have_pwall      ! 仮想壁面のある計算か(§221)
   !$omp parallel do schedule(dynamic) private(i, j) &
-  !$omp   default(none) shared(dcp, g, td_mod, s, p)
+  !$omp   default(none) shared(dcp, g, td_mod, s, p, walls)
   ! 全域窓の端でのみ1行縮める(dcp%js+1 とはしないこと)。
   ! td はハロ行 js-1/je+1 でも再計算する(taxy と同じ案A。ステンシル
   ! 幅1なので u,v の交換幅2の内側に収まり、追加のハロ交換は不要)
@@ -144,7 +147,7 @@ module subroutine diff_prepare(p, g, s)
       if (g%x(i,j) <= 0) cycle
       if (g%sw(i,j) > 0) cycle
       if (s%h(i,j) < p%dd) cycle
-      call get_diffusion(s%u, s%v, s%h, td_mod%nu, p%dd, td_mod%wd8, g%x, &
+      call get_diffusion(g, s, td_mod%nu, p%dd, td_mod%wd8, walls, &
                          i, j, td_mod%td(1,i,j), td_mod%td(2,i,j))
     end do
   end do
@@ -171,10 +174,11 @@ module subroutine diff_neumann(p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer :: i, j, k, in, jn, im, jm
-  logical :: ok, edge
+  logical :: ok, edge, walls
   real :: wnu, tdx, tdy
+  walls = chn%have_vwall .or. chn%have_pwall      ! 仮想壁面のある計算か(§221)
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, im, jm, ok, edge, wnu, tdx, tdy) &
-  !$omp   default(none) shared(dcp, g, td_mod, s, p)
+  !$omp   default(none) shared(dcp, g, td_mod, s, p, walls)
   do j = max(dcp%js - 1, dcp%jw1), min(dcp%je + 1, dcp%jw2)
     do i = g%wx(1,j), g%wx(2,j)
       if (i > 1 .and. i < dcp%nx_g .and. j > 1 .and. j < dcp%ny_g) cycle   ! 格子の辺に接しない
@@ -197,6 +201,10 @@ module subroutine diff_neumann(p, g, s)
         end if
         if (g%x(im,jm) <= 0) cycle
         if (s%h(im,jm) < p%dd) cycle
+        ! 仮想壁面のエッジは欠落させる。辺を横切る壁は、辺の外へ直角に続く(鏡像のセルとの間の壁で判定。§220)
+        if (walls) then
+          if (mixing_wall(g, s, i, j, k, im, jm)) cycle
+        end if
         wnu = td_mod%wd8(k) * (td_mod%nu(i,j) + td_mod%nu(im,jm)) / 2
         tdx = tdx + wnu * (s%u(im,jm) - s%u(i,j))
         tdy = tdy + wnu * (s%v(im,jm) - s%v(i,j))
@@ -225,7 +233,7 @@ module subroutine diff_wave_visc(p, g, s)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer :: i, j, k, in, jn
-  logical :: rebase, wclamp
+  logical :: rebase, wclamp, walls
   real :: wnu, tdx, tdy
   character(len=256) :: msg
 
@@ -257,8 +265,9 @@ module subroutine diff_wave_visc(p, g, s)
   end if
 
   ! セルの拡散を求め直す(diff_prepare の主ループと同じ範囲・同じ式)
+  walls = chn%have_vwall .or. chn%have_pwall      ! 仮想壁面のある計算か(§221)
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, wnu, tdx, tdy) &
-  !$omp   default(none) shared(dcp, g, td_mod, s, p)
+  !$omp   default(none) shared(dcp, g, td_mod, s, p, walls)
   do j = max(dcp%js - 1, dcp%jw1 + 1), min(dcp%je + 1, dcp%jw2 - 1)
     do i = g%wx(1,j)+1, g%wx(2,j)-1
       td_mod%td(1:2,i,j) = 0
@@ -272,6 +281,9 @@ module subroutine diff_wave_visc(p, g, s)
         jn = j + djn(k)
         if (g%x(in,jn) <= 0) cycle
         if (s%h(in,jn) < p%dd) cycle
+        if (walls) then
+          if (mixing_wall(g, s, i, j, k, in, jn)) cycle
+        end if
         wnu = td_mod%wd8(k) * (td_mod%nu(i,j) + td_mod%nu(in,jn)) / 2
         tdx = tdx + wnu * (s%u(in,jn) - s%u(i,j))
         tdy = tdy + wnu * (s%v(in,jn) - s%v(i,j))
@@ -312,15 +324,14 @@ end subroutine
 !----------------------------------------------------------------------
 ! 変数u, vの拡散項 ∇·(ν∇u)(エッジフラックス発散形。ν_e は両セル平均)
 !----------------------------------------------------------------------
-subroutine get_diffusion(u, v, h, nu, dd, wd, x, i, j, tdx, tdy)
+subroutine get_diffusion(g, s, nu, dd, wd, walls, i, j, tdx, tdy)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
   ! 帯確保の配列を渡すダミーは assumed-shape+下限指定(§12)
-  real, intent(in) :: u(dcp%ish:, dcp%jsh:)
-  real, intent(in) :: v(dcp%ish:, dcp%jsh:)
-  real, intent(in) :: h(dcp%ish:, dcp%jsh:)
   real, intent(in) :: nu(dcp%ish:, dcp%jsh:)
   real, intent(in) :: dd
   real, intent(in) :: wd(1:8)
-  integer, intent(in) :: x(dcp%ish-1:, dcp%jsh-1:)
+  logical, intent(in) :: walls                  ! 仮想壁面のある計算か
   integer, intent(in) :: i, j
   real, intent(out) :: tdx, tdy
 
@@ -332,13 +343,16 @@ subroutine get_diffusion(u, v, h, nu, dd, wd, x, i, j, tdx, tdy)
   do k = 1, 8
     in = i + din(k)
     jn = j + djn(k)
-    ! 無効セル・移動限界未満の近傍はエッジごと欠落させる(no-flux 閉鎖。
-    ! 勾配計算と違い残りの重みで再正規化しないこと)
-    if (x(in,jn) <= 0) cycle
-    if (h(in,jn) < dd) cycle
+    ! 無効セル・移動限界未満の近傍と、仮想壁面の向こうの近傍は、エッジごと欠落
+    ! させる(no-flux 閉鎖。勾配計算と違い残りの重みで再正規化しないこと)
+    if (g%x(in,jn) <= 0) cycle
+    if (s%h(in,jn) < dd) cycle
+    if (walls) then
+      if (mixing_wall(g, s, i, j, k, in, jn)) cycle
+    end if
     wnu = wd(k) * (nu(i,j) + nu(in,jn)) / 2
-    tdx = tdx + wnu * (u(in,jn) - u(i,j))
-    tdy = tdy + wnu * (v(in,jn) - v(i,j))
+    tdx = tdx + wnu * (s%u(in,jn) - s%u(i,j))
+    tdy = tdy + wnu * (s%v(in,jn) - s%v(i,j))
   end do
 
 end subroutine

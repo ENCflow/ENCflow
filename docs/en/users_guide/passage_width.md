@@ -251,7 +251,7 @@ needs no extra correction. The rule is ENCflow's own (developer.md §18,
 
 | Mechanism | Target | How blockage is decided | Setting |
 |---|---|---|---|
-| Static opening correction | openings blocked by levees (virtual walls) | whether there is a wall (once, at initialization) | `f_bank_opening` (&list_channel; default 1) |
+| Static opening correction | openings on the channel side blocked by levees (virtual walls) | whether there is a wall (once, at initialization) | `f_bank_opening` (&list_channel; default 1) |
 | Dynamic reassignment | openings blocked by terrain and water level (high dry banks, outside the domain, invalid cells) and openings blocked by seawalls (virtual walls) | blockage ratio $`s`$ (0 to 1) from the depth and ground at every step; 1 behind a seawall | `f_opening_dynamic` (&list_enc; default 3) |
 | Subgrid channel width | channels narrower than a cell | conveyance cap and storage area fraction from the width $`W`$ | `fn_width` (&list_channel). On edges that involve a width cell, the dynamic reassignment is limited to channel-to-channel edges (to avoid a double correction). A channel cell of extremely small width (below 5 % of the width it is compared with) counts as outside the domain in the reassignment and the conveyance ratio (§4.3) |
 | Diagonal linkage of breaches | the diagonal openings of a breach (at both ends, the half on the side of the site) | follows the lowering of the crest at the breach sites | `f_br_diag` (&list_channel_breach; default 1) |
@@ -259,6 +259,9 @@ needs no extra correction. The rule is ENCflow's own (developer.md §18,
 The discharge over walls (levees, seawalls, ridges of paddy plots) is set by the overflow formula and is not subject to
 the reassignment. Its width is not the passage width either, but the length of the wall carried by the edge
 (`f_wall_length`; [channel models page](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges)).
+
+No mechanism hands back the openings blocked on the landside of levees and on both sides of the ridges of paddy plots
+(see §7 for the size of the effect).
 
 Blockage by terrain is not put into a static table because, when the
 landside floods, the diagonal flow comes back and would be counted twice
@@ -517,6 +520,23 @@ conveyance.
   wall": the bore is about 0.25 % slow and the velocity peak behind it a few
   % low. In a dam break in a two-cell-wide channel, the bore still lags by
   4 % after the reassignment (not yet analysed).
+- **The landside of levees and both sides of the ridges of paddy plots**: the
+  share of the diagonal openings blocked by the wall is not handed back to the
+  axis edges (it is handed back only on the channel side of levees and on both
+  sides of seawalls). In the row next to the wall, the passage width for the
+  flow along the wall is 0.71 times that of open ground (the sum of 0.414 for
+  the axis and 0.293 for the diagonal on the side without the wall). In a trial
+  of uniform flow 1 m deep (slope 1/1000, Δx = 10 m), the unit discharge of the
+  row next to the wall was 0.78 times the uniform value on the landside of a
+  levee and 0.67 to 0.70 times on the two sides of a ridge. With a levee only
+  the one row next to the wall is slower; with a ridge the next two rows are
+  slower as well, because the advection term counts the water behind the ridge
+  ([advection schemes](advection.md#441-cells-that-supply-no-momentum-and-edges-without-an-advection-term) §4.4.1).
+  Water that flows along the walls on land a few cells wide between levees and
+  ridges, or inside a plot a few cells wide, comes out slower and deeper than it
+  really is. To avoid this, represent the levee or the ridge by the elevation of
+  cells (the blockage is then one by terrain, which the dynamic reassignment
+  hands back).
 - **Shortcuts in staircase raster channels**: in channel cells arranged as a
   staircase, the two cells around a corner are connected diagonally and flow
   as a shortcut. If the real channel is smoother than the staircase, the

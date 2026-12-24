@@ -1,0 +1,58 @@
+!======================================================================
+! diffusion / wall: ガウス形ジェットを、水路に沿う仮想壁面(海岸堤防)で切る
+!   param.txt と同じ水路・同じ初期の流速・同じ ν に、壁を 1 本立てる(行 41 と 42 の間。ジェットの中心から北へ 9.5 m)。
+!   天端(2 m)は水面(1 m)より高く、水は越えない。拡散項は壁のエッジを通さないので、壁の両側の流速は別々に広がり、
+!   壁で反射する解析解(鏡像の重ね合わせ)になる。壁を見ない拡散項なら param.txt と同じ流速になり、壁に接する行で
+!   0.0134 m/s 違う。
+!   プローブは中央の列(ix = 100)の、ジェットの中心・壁の両側のセル・中心から北へ 20 m
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0
+  dt = 0.05
+  t0 = 0
+  tt = 12.5
+  dt_disp = 2.5
+  dt_file = 6.25
+  dt_recrd = 0.25
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_record = '-'
+  dir_data = 'data_wall'    ! make_walls.py が作る
+  dir_result = 'result_wall'
+  f_check_cfl = 0
+  f_out_u = 1
+/
+
+&list_enc
+  f_diffusion_term = 1      ! 拡散項(1: 定数粘性)
+  p_diffusion_nu = 4.0      ! 動粘性係数 ν (m²/s)
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 1.0
+  f_user_routine = "jet_gaussian"   ! u(y) = U0 exp(−(y−yc)²/(2σ²))、v = 0
+/
+
+&list_geoinfo
+  lx = 200.0
+  ly = 101.0
+  nx = 200
+  ny = 101
+  f_ztype = 0
+  f_rntype = 0
+  z0 = 0.0
+  rn0 = 0.0
+  fn_seaside = 'ssw.txt'    ! 海側のセル(行 42〜101)。陸側のセルとの境に海岸堤防が立つ
+  seawall0 = 2.0            ! 海岸堤防の天端の標高 (m)
+/
+
+&list_record
+  pbxytype = 0
+  pbxy(1:2,1) = 100, 51
+  pbxy(1:2,2) = 100, 42     ! 壁の海側のセル
+  pbxy(1:2,3) = 100, 41     ! 壁の陸側のセル
+  pbxy(1:2,4) = 100, 31
+/

@@ -5,11 +5,13 @@
 平らで摩擦のない閉じた水路に、x 方向に一様で y 方向にガウス形の流速の分布(ジェット)を置き、定数の渦動粘性
 ν の拡散項(`f_diffusion_term = 1`)だけで広がる流速を、拡散方程式の解析解と比べます。reference との比較では
 なく解析解との差の大きさで合否を決めるので、計算機やコンパイラによらない検定です。格子を半分にした構成も同じ
-解析解と比べます。
+解析解と比べます。拡散項がセルの境の壁(仮想壁面: 河道の堤防・海岸堤防・水田の畦畔)を通らないことも、壁で反射する
+解析解と、壁の向こうの静水で確かめます。
 
 最大の誤差は U0 = 0.05 m/s の 0.14 %(Δx = 1 m)と 0.05 %(0.5 m)で、許容(U0 の 1 %)の 7 分の 1 以下です。
 誤差の大部分は拡散項ではなく、セルの流速をエッジの流速から作り直すときの平滑化で、その見積もりを引いた残りは
-プローブの印字の最終桁(1e-5 m/s)と同じ程度です。
+プローブの印字の最終桁(1e-5 m/s)と同じ程度です。壁を 1 本立てた構成の最大の誤差は U0 の 0.43 %(壁ぎわの、計算の
+初めの 1 秒ほど)で、壁で隔てた陸の静水はまったく動きません。
 
 **目次**
 
@@ -52,6 +54,12 @@ x 方向へ流れます。破線は中央の列、色の点はプローブです
 |---|---|---|
 | `param.txt` | Δx = 1 m、dt = 0.05 s | `./Run.sh`。解析解と比べる |
 | `param_fine.txt` | Δx = 0.5 m(400 × 202 セル)、dt = 0.02 s(ν_max = 4.42 m²/s)。プローブは中央の列 ix = 200 の r = 0.25・9.75・19.75・29.75 m。結果は `result_fine/` | `./Run.sh` が続けて回し、同じ解析解と比べる |
+| `param_wall.txt` | `param.txt` に、水路に沿う海岸堤防を 1 本足す(行 41 と 42 の間、y − yc = 9.5 m。天端 2 m は水面より高い)。プローブは中央の列の y − yc = 0・9・10・20 m(9 と 10 m が壁の両側のセル) | `./Run.sh` が続けて回し、壁で反射する解析解と比べる |
+| `param_still.txt` | 別の小さな領域(24 × 40 セル、Δx = 2 m、dt = 0.1 s、12 s。Manning の粗度 0.02、ν = 4 m²/s)。北から、川・陸・水田の区画 1 つ・陸・海側を並べ、境に堤防・畦畔・海岸堤防(天端 2 m)が立つ(図 3 (a)) | `./Run.sh` が続けて回し、陸の静水が動かないことを見る |
+
+`param_still.txt` の水位は、陸が 1.0 m で水平、川・水田・海側は西の半分だけ 1.1 m です。段差がならされる流れで、
+3 つの区画の水は動き続けます。東西の辺は型 3(側方 Neumann)で、堤防と海岸堤防が辺を横切ります。2 つの構成の地図
+(海側・河道・区画のマスクと初期の水位)は、`make_walls.py` が `data_wall/` と `data_still/` に書きます。
 
 ## 理論
 
@@ -96,6 +104,27 @@ u_c \approx u + \frac{p_d}{4}\,\Delta^2\,\frac{\partial^2 u}{\partial y^2}
 初期の中心では $`(p_d/4)\Delta^2 U_0/\sigma^2`$ = 7.32e-5 m/s(Δx = 1 m)、1.83e-5 m/s(0.5 m)です。これは
 拡散項の誤差ではなく、書き出す値の性質です。
 
+**壁で反射する解析解。** ENCflow の仮想壁面は厚さのない壁で、セルとセルの境に立ちます。拡散項の和からは、壁の
+エッジを、乾いた近傍へのエッジと同じように欠落させます(diffusion.md §3)。壁を通る拡散の流束は 0 で、壁の両側の
+流速は別々に広がります。中心からの距離を $`s = y - y_c`$、壁の位置を $`s = d`$ とすると、壁の片側の解は、初めの
+分布のうちその側にある分だけが広がったものと、その鏡像の和です(壁で流速の勾配が 0 になる。鏡像の方法[^carslaw59])。
+
+```math
+u_\mathrm{w}(s, t) = F(s) + F(2d - s),
+\qquad
+F(s) = u(\lvert s \rvert, t)\;\frac{1}{2}\left[1 \pm \mathrm{erf}\left(\frac{d - m}{\sqrt{2}\,\tau}\right)\right]
+```
+
+```math
+m = \frac{\sigma^2}{\sigma^2 + 2\nu t}\,s,
+\qquad
+\tau^2 = \frac{2\nu t\,\sigma^2}{\sigma^2 + 2\nu t}
+```
+
+$`u(r, t)`$ は壁のないジェットの解です。複号は、解を求める点が $`s < d`$ の側なら +、$`s > d`$ の側なら − で、鏡像の項
+$`F(2d - s)`$ でも同じ符号を使います。t = 12.5 s の壁の両側のセル(s = 9・10 m)の流速は 0.0423 m/s と 0.0141 m/s で、
+壁がなければ 0.0289 m/s と 0.0275 m/s です。
+
 | 記号 | 意味 | 単位 |
 |---|---|---|
 | $`u`$ | x 方向の流速 | m/s |
@@ -109,25 +138,45 @@ u_c \approx u + \frac{p_d}{4}\,\Delta^2\,\frac{\partial^2 u}{\partial y^2}
 | $`l_k`$, $`r_k`$, $`A`$ | エッジ $`k`$ の通過幅、セルの中心の間の距離、セルの面積 | m, m, m² |
 | $`\nu_{\max}`$ | 陽解法の安定の上限 | m²/s |
 | $`u_c`$ | 書き出すセルの流速 | m/s |
+| $`u_\mathrm{w}`$, $`F`$ | 壁で反射する解析解と、壁の片側の分だけの解 | m/s |
+| $`s`$, $`d`$ | ジェットの中心から北へ測った距離と、壁の位置(9.5) | m |
+| $`m`$, $`\tau`$ | 片側の分の解に入る位置と幅 | m |
 
 ## 判定
 
-`./Run.sh` は、ビルドの種類を確かめたあと(`../Scripts/Check_mode.sh serial`)、`./encflow param.txt` と
-`./encflow param_fine.txt` を回し、それぞれのプローブを `Check_analytic.py` で解析解と比べます。reference との
-比較はありません。
+`./Run.sh` は、ビルドの種類を確かめたあと(`../Scripts/Check_mode.sh serial`)、4 つの構成を順に回し、
+`Check_analytic.py` で判定します。reference との比較はありません。すべて満たせば合格(PASS)です。
 
-**解析解との差。** 各プローブで、記録した全時刻の差の最大が許容 5e-4 m/s(U0 の 1 %)より小さいこと。
-プローブの中心からの距離は、行の番号 iy から $`r = \lvert (i_y - 0.5)\,\Delta y - y_c \rvert`$ で求めます。
+**解析解との差**(`param.txt`・`param_fine.txt`)。各プローブで、記録した全時刻の差の最大が許容 5e-4 m/s
+(U0 の 1 %)より小さいこと。プローブの中心からの距離は、行の番号 iy(北から数える)から
+$`r = \lvert (i_y - 0.5)\,\Delta y - y_c \rvert`$ で求めます。
 
 ```math
 \max_t\ \bigl\lvert u_\mathrm{num}(t) - u(r, t) \bigr\rvert < 5\times10^{-4}\ \mathrm{m/s}
 ```
 
-2 つの構成の 4 プローブがすべて満たせば合格(PASS)です。`Run.sh` は最後に `result/probes/` の写しを
-`result_serial/` に置きます。
+**壁で反射する解析解との差**(`param_wall.txt`)。同じ 4 点の判定を、$`u`$ の代わりに $`u_\mathrm{w}(s, t)`$ と行います。
 
-**MPI。** `./Run_MPI.sh N` は `param.txt` だけを N ランクで回し、同じ規則で解析解と比べます。`result_serial/` が
-あれば、プローブの CSV が逐次の写しとバイト一致することも求めます。
+```math
+\max_t\ \bigl\lvert u_\mathrm{num}(t) - u_\mathrm{w}(s, t) \bigr\rvert < 5\times10^{-4}\ \mathrm{m/s}
+```
+
+**壁の向こうの静水**(`param_still.txt`)。t = 6 s と 12 s の分布で、陸のセルの流速と、水深の初期の値からの差が
+どちらも厳密に 0 で、ほかの区画の最大の流速が 0.1 m/s を超えること(壁の向こうの水が動いていることの確かめ)。
+
+```math
+\max_\mathrm{land}\sqrt{u^2 + v^2} = 0,
+\qquad
+\max_\mathrm{land}\lvert h - 1\ \mathrm{m}\rvert = 0,
+\qquad
+\max_\mathrm{others}\sqrt{u^2 + v^2} > 0.1\ \mathrm{m/s}
+```
+
+`Run.sh` は最後に、`result/probes/` と `result_wall/probes/` の写しを `result_serial/` に、`param_still.txt` の最後の
+状態の写しを `save_still_serial/` に置きます。
+
+**MPI。** `./Run_MPI.sh N` は `param.txt`・`param_wall.txt`・`param_still.txt` を N ランクで回し、同じ規則で判定します。
+逐次の写しがあれば、プローブの CSV と `param_still.txt` の最後の状態が、写しとバイト一致することも求めます。
 
 ## 結果
 
@@ -163,10 +212,35 @@ $`(p_d/4)\Delta^2\partial^2 u/\partial y^2`$ です。(d) 判定。プローブ�
   の範囲で印字の最終桁(1e-4 m/s)の差しかありません。
 - `f_adaptive_runge = 0` にして回しても、プローブの流速は印字の桁まで同じです。
 
+**仮想壁面のある構成。**
+
+![結果: 仮想壁面の構成の平面・断面・誤差](figs/walls.svg)
+
+**図 3** (a) `param_still.txt` の平面(48 m × 80 m)。数字は初期の水位、矢印は水が動き出す向き、太い線が壁です。
+(b) `param_wall.txt` の中央の列の断面。(c) `param_wall.txt` のプローブの誤差と許容。
+
+| プローブ(`param_wall.txt`) | 最大の誤差 | t > 3 s の最大 | t = 12.5 s の計算 | 壁で反射する解析解 | 壁のない解 |
+|---|---:|---:|---:|---:|---:|
+| y − yc = 0 m(ジェットの中心) | 6.94e-5 m/s | 1.7e-5 m/s | 0.03936 m/s | 0.03936 m/s | 0.03536 m/s |
+| 9 m(壁の、ジェットの中心の側) | 2.07e-4 m/s | 1.4e-5 m/s | 0.04226 m/s | 0.04227 m/s | 0.02887 m/s |
+| 10 m(壁の反対側) | 2.14e-4 m/s | 3.8e-5 m/s | 0.01413 m/s | 0.01414 m/s | 0.02753 m/s |
+| 20 m | 3.18e-5 m/s | 1.7e-5 m/s | 0.00963 m/s | 0.00964 m/s | 0.01301 m/s |
+
+- 判定: 4 プローブとも合格です。最大は壁に接するセルの t = 0.25 s の 2.14e-4 m/s(U0 の 0.43 %、許容の 4 割)です。
+  初めの分布は壁の所に勾配を持ち、解析解はそれを、壁ぎわの厚さ √(2νt) の層の中で 0 にします。この層がセルの幅
+  (1 m)と同じ程度に薄い間(t = 0.25 s で 1.4 m)だけ、誤差が大きくなります。3 秒を過ぎると 4e-5 m/s より小さく
+  なります。
+- 壁は流速の分布に段を作り(図 3 (b)。t = 12.5 s に、壁をはさんで 0.0423 m/s と 0.0141 m/s)、計算は断面の全体で
+  解析解に重なります。
+- `param_still.txt`: 陸の流速と、水深の初期の値からの差は、厳密に 0 です。ほかの区画の流速は最大 0.165 m/s です。
+
 ## 限界
 
 - 定数の ν の拡散だけを確かめます。ゼロ方程式モデル(`f_diffusion_term = 2`)、場所で変わる ν、乾いた隣や
   無効セルとの no-flux の閉じ方は、このケースでは確かめません。
+- 壁の構成は、水が壁を越えない計算だけです。壁を水が越えている間も、拡散項は壁を通しません(diffusion.md §6)が、
+  その計算と、開いた破堤口(壁と数えない)は確かめません。壁に沿う摩擦もありません。
+- 壁で反射する解析解と比べるのは、格子の軸に沿う壁だけです。斜めの壁では、壁が階段になります。
 - 流れが x に一様なので、移流項・圧力項と拡散項の組み合わせや、格子に斜めの向きの拡散は確かめません。
 - プローブの CSV は流速を小数 5 桁で書くので、1e-5 m/s より小さい誤差は読み取れません。格子の収束を見られるのは
   中心のプローブだけです。
@@ -182,31 +256,36 @@ $`(p_d/4)\Delta^2\partial^2 u/\partial y^2`$ です。(d) 判定。プローブ�
 
 ```
 make
-./Run.sh            # 逐次。2 つの構成を回し、Check_analytic.py で解析解と比べる(約 2 分)
-./Run_MPI.sh 2      # MPI(N ランク。既定 2)。param.txt を回して解析解と比べ、result_serial/ とバイト比較
-python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
+./Run.sh            # 逐次。4 つの構成を回し、Check_analytic.py で判定する(約 2 分)
+./Run_MPI.sh 2      # MPI(N ランク。既定 2)。param_fine.txt のほかの 3 つを回して判定し、逐次の写しとバイト比較
+python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
 | ファイル | 内容 |
 |---|---|
 | `param.txt` | Δx = 1 m の構成 |
 | `param_fine.txt` | Δx = 0.5 m の構成(結果は `result_fine/`) |
-| `Check_analytic.py` | プローブの CSV を解析解と比べる(引数はプローブのディレクトリとセルの幅) |
+| `param_wall.txt` | `param.txt` に仮想壁面を 1 本立てた構成(結果は `result_wall/`) |
+| `param_still.txt` | 壁で隔てた静水の構成(結果は `result_still/`、最後の状態は `save_still/`) |
+| `make_walls.py` | 壁の 2 つの構成の地図を `data_wall/`・`data_still/` に書く(`Run.sh`・`Run_MPI.sh` が呼ぶ) |
+| `Check_analytic.py` | 判定。プローブの CSV を解析解と比べる(引数はプローブのディレクトリとセルの幅。`wall` を付けると壁で反射する解析解)。`still` で静水の区画を調べる |
 | `Run.sh`・`Run_MPI.sh` | 実行と判定 |
-| `Fig.py` | 図 1・2 |
-| `result/`・`result_fine/` | 計算結果(プローブの CSV `probes/`、水深 H・流速 u の分布、`Log.txt`) |
-| `result_serial/` | `Run.sh` が残す逐次のプローブの写し(`Run_MPI.sh` が比べる) |
+| `Fig.py` | 図 1〜3 |
+| `result/`・`result_fine/`・`result_wall/`・`result_still/` | 計算結果(プローブの CSV `probes/`、水深 H・流速 u の分布、`Log.txt`) |
+| `result_serial/`・`save_still_serial/` | `Run.sh` が残す逐次のプローブと最後の状態の写し(`Run_MPI.sh` が比べる) |
 
 ## 関連文書
 
 - [運動方程式の拡散項の解説](../../docs/users_guide/diffusion.md) — 方程式、渦動粘性のモデル、9 点のラプラシアン、
   安定の上限、ほかの検証ケース
 - [浅水流計算](../../docs/users_guide/swflow.md) — `&list_enc` の各項目と既定
-- developer.md §20(拡散項の実装と検証、セルの流速の作り直しの平滑化)、§7(初期化でのエッジの単位幅流量)
+- developer.md §20(拡散項の実装と検証、セルの流速の作り直しの平滑化)、§221(仮想壁面のエッジ)、§7(初期化での
+  エッジの単位幅流量)
+- [test/wallflow](../wallflow/README.md) — 仮想壁面を越える流量と、型 3 の辺を横切る壁
 - [test/creep](../creep/README.md) — 斜面のクリープのガウス形の丘(同じ形の解析解)
 - [test/wfcurrent](../wfcurrent/README.md) — 海浜の沿岸流に定数の粘性を加えた検定
 
 ## 参考文献
 
-[^carslaw59]: Carslaw, H. S. and Jaeger, J. C. (1959): *Conduction of Heat in Solids*, 2nd ed. Oxford University Press.(1 次元の拡散方程式の基本解。ガウス形の初期分布は分散が 2νt ずつ増すガウス形のまま広がる)
+[^carslaw59]: Carslaw, H. S. and Jaeger, J. C. (1959): *Conduction of Heat in Solids*, 2nd ed. Oxford University Press.(1 次元の拡散方程式の基本解。ガウス形の初期分布は分散が 2νt ずつ増すガウス形のまま広がる。断熱の面のある半無限の領域は、鏡像の重ね合わせで解ける)
 [^tada26]: Tada, T. (2026): An eight-neighborhood connected collocated grid scheme for overland flow simulation. *Hydrological Research Letters*, 20(2), 113–118. doi:10.3178/hrl.25-00052.(ENC 格子の原論文: 八近傍連結コロケート格子と通過幅の配分)
