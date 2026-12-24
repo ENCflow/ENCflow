@@ -31,6 +31,9 @@
 | ③ 停止・堆積 $`h_d \to w_d`$ | $`h \le d_d`$ なら全量。それ以外は $`H < h_f`$ または $`V <`$ dw_vstop | レート dw_wstop |
 | ④ 再流動 $`w_d \to h_d`$ | dw_wfloat > 0 のとき、$`H >`$ dw_rfloat $`\times h_f`$ かつ $`V >`$ dw_vfloat | レート dw_wfloat |
 
+[木の流出と倒伏](vegloss.md)(`fn_vegloss`)が木を管理するセルでは、①・②の代わりに、木が失われたステップに立木の
+1 − `vl_resid` の割合が流動流木へ移ります。
+
 各レート $`w`$(m³/m²/s)による 1 ステップの移送量は、移送元台帳の残量
 $`S`$ を上限とします。
 

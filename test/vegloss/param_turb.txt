@@ -1,0 +1,64 @@
+!======================================================================
+! vegloss 構成 turb: 失われた木の、幹の後流の乱れ(fn_vegturb)が減ること(developer.md §208)
+!   等流の水路 5 本。A・C は木が立ったまま、B・D は始めに倒れて抵抗が 0.2 倍・乱れの係数が 0.2^(2/3) 倍になる。
+!   A・B は 0.1 本/m2・直径 0.2 m、C・D は 0.3 本/m2・直径 0.3 m、E は木がない。浮遊砂の濃度が、減った係数で計算した
+!   平衡の値になることを確かめる(Check_vegloss.py)
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  f_govequation = 0
+  dt = 5.0
+  t0 = 0
+  tt = 28800
+  dt_disp = 28800
+  dt_file = 14400
+  dt_recrd = 28800
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = 'bound_turb.txt'
+  fn_geomorph = '-'
+  fn_vegloss = '-'
+  dir_result = 'result_turb'
+  dir_save = 'save_turb'
+  f_state_save = 1
+  f_output_mode = 2
+  f_check_cfl = 1
+  f_out_z = 0
+  f_out_vv = 1
+  f_out_vgs = 1
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'hinit.txt'
+/
+&list_geoinfo
+  lx = 550.0
+  ly = 5000.0
+  nx = 11
+  ny = 100
+  f_ztype = 1
+  fn_z = 'zinit.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  sd0 = 10.0
+  fn_vegdrag1 = 'vd1_turb.txt'
+  fn_vegtop1 = 'vt1_turb.txt'
+  fn_vegdrag2 = 'vd2_turb.txt'
+  fn_vegtop2 = 'vt2_turb.txt'
+/
+&list_geomorph
+  dt_geomorph = 0.0
+  morfac = 1.0e-8             ! 河床の変化を無視できる大きさにする
+  fluv_porosity = 0.4
+  f_suspend = 1
+  f_esform = 2
+  susp_d50 = 0.0002
+  susp_wf = 0.02
+  sed_rn = 0.012
+  fn_vegturb = 'ct_turb.txt'  ! 木がすべて立っているときの係数 c_t
+/
+&list_vegloss
+  fn_vl_mcrit = 'mc_turb.txt'
+  fn_vl_ntree = 'nt_turb.txt'
+  vl_resid = 0.2
+/

@@ -256,6 +256,8 @@ H_ss = sd* ln(W0/U)、斜面の横断の曲率が −U/D_eff(D_eff = D (1 − e^
 | パラメータ | 既定値 | 意味 |
 |---|---|---|
 | fluv_taufac | 1.0 | 有効掃流力の比 f_τ(流砂量式に渡す τ* = f_τ × 全抵抗の τ*。砂堆・植生の形状抵抗を除く簡略分離。1 = 分離なし) |
+| sed_rn | 0 | 砂粒の粗度 n_s(Manning 則。m^(−1/3) s)。流砂の τ* を、流れの粗度 n の代わりに min(n, n_s) で求める。0 = 使わない(下の本文) |
+| fn_vegturb | なし | 樹林の幹の後流の乱れが砂に足すせん断の係数 c_t の分布(無次元。≥ 0)。掃流砂と浮遊砂の巻き上げのせん断速度の 2 乗に c_t U² を足す(下の本文) |
 | f_taupart | 0 | 掃流砂の抵抗分割の選択。1: 急勾配礫床の抵抗分割、2: 芦田・道上 (1972) の有効掃流力(下の本文) |
 | fluv_d84 | 0.0 | 抵抗分割の D84 (m)。0 = 2.2 × fluv_d50(混合粒径では交換層の組成からセルごとに求める) |
 | taupart_e | 1.5 | 抵抗分割の指数 e。**文献値**(Nitsche ら 2011 の 1.5。Rickenmann & Recking 2011 は 1.33〜2) |
@@ -268,7 +270,16 @@ H_ss = sd* ln(W0/U)、斜面の横断の曲率が −U/D_eff(D_eff = D (1 − e^
   掛けます(U/u*e = 6.0 + 5.75 log10{h/(d(1 + 2τ*))}、閾値の 2 因子は全 τ*、u*e ≤ u* で頭打ち、混合粒径は d に d_m)。
   側岸侵食の後退速度則と浮遊砂には掛かりません。`f_qbform = 1` が必要です。式は
   [解説](sediment.md#有効掃流力f_taupart--2)にあります。
-- どちらも `fluv_taufac = 1` のときだけ使えます。`f_taupart = 2` は波浪場の掃流砂 `f_wfsed`・岩盤下刻 `f_rockinc` とも
+- `sed_rn`: 粗度が場所で変わる計算(海底・砂浜・農地・樹林など)で、植生・土地利用の抵抗を砂に働くせん断から除くときに
+  使います。掃流砂の容量を使う所すべてと、[浮遊砂](#浮遊砂f_suspend)の巻き上げに掛かり、流れの抵抗は n のままです。値は砂の
+  粒径から見積もって与えます(0.2 mm で 0.012 ほど)。粗度が一様なら `fluv_taufac` = (n_s/n)² と同じです。式・値の目安・限界は
+  [解説](sediment.md#砂粒の粗度sed_rn)、検証は [test/suspbeta](../../test/suspbeta/README.md) です。
+- `fn_vegturb`: 樹林([樹木・樹林の抵抗](geoinfo.md#樹木樹林の抵抗))のある砂の床で、幹の後ろの渦が砂を動かす効果を入れるときに
+  与えます。木の抗力だけでは、流れが遅くなって砂が動きにくくなる側だけが入り、裸の砂の林床を守りすぎます。値は木の本数・直径・
+  抗力係数から求めます(直径 20 cm・0.1 本/m² で 0.004)。掃流砂か浮遊砂が必須で、`f_taupart = 2`・`f_wfsed` とは併用できません
+  (開始時に停止)。式・値の目安・限界は[解説](sediment.md#幹の後流の乱れfn_vegturb)、検証は
+  [test/vegturb](../../test/vegturb/README.md) です。
+- `f_taupart = 1`・`2` と `sed_rn` は `fluv_taufac = 1` のときだけ使え、互いに併用できません。`f_taupart = 2` は波浪場の掃流砂 `f_wfsed`・岩盤下刻 `f_rockinc` とも
   併用できません(いずれも開始時に停止)。
 
 ### 湾曲部の横断形状
@@ -322,7 +333,7 @@ r に掛けます。f は β = 0.5 で 0.94、1 で 0.52、2 で 0.15 です。f
 比例する速度 E_b = K_b (τ*/τ*c,b − 1)^m で河岸セルの地盤を下げ、同じ体積を
 脚部セルに積みます(以後の掃流砂が運びます。土砂は保存)。`berode_kb` は
 校正値で既定がありません(粘着性河岸の侵食係数として、脚部の流れに対する
-後退速度を与える量)。堤防(`fn_bank` か `bank0` で与えた河道マスクの境界の壁)のエッジでは
+後退速度を与える量)。堤防(`fn_bank` か `bank0` で与えた河道マスクの境界の壁と、海岸堤防)のエッジでは
 河岸侵食も起きないので、護岸・築堤区間は堤防で表せます(河道マスク `fn_rw` だけでは遮りません)。`f_repose = 1` は
 安息角 `repose_phi`(既定 30°)を超えた斜面を高い側から低い側へ崩す
 保存形の緩和で、河岸脚部の崩落土砂・掘削面・砂州側面の急斜面を扱います
@@ -449,18 +460,35 @@ param_fix.txt、浮遊砂併用は param_fixsusp.txt)。再開は `geomorph_fixa
 
 | パラメータ | 既定値 | 意味 |
 |---|---|---|
-| f_esform | 1 | 平衡濃度式。1: 超過掃流力線形(簡易)、2: 板倉・岸式 |
+| f_esform | 1 | 平衡濃度(巻き上げ量)の式。1: 超過掃流力線形(簡易)、2: 板倉・岸式、3: van Rijn の巻き上げ関数(速い流れ。下の本文) |
 | susp_d50 | 0.0002 | 代表粒径 (m)。既定は細砂(浮遊砂の代表)。混合粒径では粒径階 1 の粒径(書かなければ bmix_d の 1 番目。[混合粒径](#混合粒径f_bedmix)) |
 | susp_wf | 0 | 沈降速度 (m/s)。0 なら Rubey 式で d50 から導出 |
-| susp_tausc | 0.05 | 浮遊の限界無次元掃流力 |
-| susp_beta | 1.0 | 沈降の底面濃度係数 |
-| susp_esa | 1e-4 | 平衡濃度係数(f_esform=1 で使用。校正パラメータ。板倉・岸式では不使用) |
+| susp_tausc | 0.05 | 浮遊の限界無次元掃流力(f_esform=1・3 で使用) |
+| susp_beta | 1.0 | 沈降の底面濃度係数 β(一定値) |
+| f_suspbeta | 0 | β の決め方。0: 一定値 `susp_beta`、1: 濃度の鉛直分布から、流れが弱いほど大きくする(下の本文) |
+| susp_esa | 1e-4(f_esform=3 では 3.3e-4) | f_esform=1 の平衡濃度係数(校正パラメータ)、f_esform=3 の巻き上げ関数の係数 α(**文献値**)。板倉・岸式では不使用 |
 | susp_secflow | 0 | 浮遊砂の二次流の輸送。1: 平衡型(水深平均の流速に加えて、湾曲や渦の内側へ α_s r の速度比で運ぶ)。下の注意 |
-| susp_ck | 0.2 | 鉛直拡散係数 k_z = c_k κ u* h の c_k(susp_secflow の係数 α_s を決める濃度の鉛直分布)。**文献値**(藤井ら 2009[^fujii09] 式 (9)) |
+| susp_ck | 0.2 | 鉛直拡散係数 k_z = c_k κ u* h の c_k(f_suspbeta の β と、susp_secflow の係数 α_s を決める濃度の鉛直分布)。**文献値**(藤井ら 2009[^fujii09] 式 (9)) |
 | susp_cmax | なし | 浮遊砂の体積濃度 hs/(h + hs) の上限(0 < c ≤ 1 − fluv_porosity)。超えた分を河床との交換のたびに河床へ移す。なしなら上限を置かない。下の注意 |
 
 「とりあえず濁りを流してみる」最小入力は `f_suspend = 1` と `sd0` です
 (粒径は既定の細砂 0.2 mm、沈降速度は Rubey 式で自動)。
+
+巻き上げの式は、流れの速さと材料で選びます。川の砂には校正の要らない板倉・岸式(`f_esform = 2`)、係数を計測に合わせる
+計算と泥には簡易式(`f_esform = 1`)が向きます。津波や破堤のような流速 2 m/s を超える流れには、流速 1.5〜6 m/s の実験から作られた
+van Rijn ら(2019)の巻き上げ関数(`f_esform = 3`)[^vanrijn19]があります。砂粒の粗度 `sed_rn` と、下の `f_suspbeta = 1` を
+組み合わせて使います。巻き上げは板倉・岸式の 10〜20 倍になり、津波の水路の実験では濃度と洗掘が計測に近づきますが、9 つの
+実験のうち 6 つで、陸へ運ばれる砂が計測の 1.5〜2.6 倍と多すぎます([適用例 §1](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積))。
+1 つに決めず、式を変えた計算の幅を見ます。式と限界は[解説](sediment.md#速い流れの巻き上げの式f_esform--3)、検証は
+[test/suspbeta](../../test/suspbeta/README.md) です。
+
+既定では、浮遊砂は水深方向に一様な濃度とみなして沈めます(β = 1)。実際の砂は流れが弱まるほど河床の近くに集まり、同じ
+水深平均の濃度でも速く沈みます。`f_suspbeta = 1` は、沈降の係数 β を濃度の鉛直の指数分布からセルごとに求めます
+(β = a/(1 − e^(−a))、a = w_f/(c_k κ u*))。細砂 0.2 mm では u* = 0.1 m/s で β = 3.3、0.03 m/s で 10 です。津波の遡上の先や
+河口のように、流れが弱まって砂が積もる計算で使います。巻き上げは変わらないので、平衡の水深平均の濃度は 1/β に下がります
+(`susp_esa` を校正してある計算では校正し直す)。平衡の分布をその場で仮定するので、流れが急に止まる所では沈降を速く
+見積もります。`susp_beta` ≠ 1・`f_wfsed` とは併用できません(開始時に止まります)。式と限界は
+[解説](sediment.md#沈降の係数と濃度の鉛直分布f_suspbeta)、検証は [test/suspbeta](../../test/suspbeta/README.md) です。
 
 既定では浮遊砂は水深平均の流速で運ばれ、湾曲や渦の中心へ寄せる二次流の効果は入りません。`susp_secflow = 1` を
 入れると、河床近くの内向きの流れに乗る分を足します(式は[解説](sediment.md#浮遊砂の二次流の輸送susp_secflow))。
@@ -480,7 +508,7 @@ param_fix.txt、浮遊砂併用は param_fixsusp.txt)。再開は `geomorph_fixa
 
 ![浮遊砂の式の振る舞い: 沈降速度(Rubey 式)と平衡濃度(f_esform)](../figs/geomorph_suspend.svg)
 
-図の (a) は Rubey 式の沈降速度で、既定の 0.2 mm の細砂では約 2.5 cm/s です。粘土の粒径では Rubey 式の値が泥のフロックの実効値(10⁻⁴〜10⁻³ m/s)より 1〜2 桁小さいので、泥は susp_wf を直接与えます([適用例 §1](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積)の「泥(粘着性)」)。(b) は平衡濃度の 2 つの式で、板倉・岸(f_esform = 2)は浮上量が沈降を上回るまで 0 で、粒径が大きいほど大きな τ* で立ち上がります。曲線は src の式を説明用の値で描いたもので、計算結果ではありません。
+図の (a) は Rubey 式の沈降速度で、既定の 0.2 mm の細砂では約 2.5 cm/s です。粘土の粒径では Rubey 式の値が泥のフロックの実効値(10⁻⁴〜10⁻³ m/s)より 1〜2 桁小さいので、泥は susp_wf を直接与えます([適用例 §1](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積)の「泥(粘着性)」)。(b) は平衡濃度の 3 つの式です。板倉・岸(f_esform = 2)は浮上量が沈降を上回るまで 0 で、粒径が大きいほど大きな τ* で立ち上がります。van Rijn の巻き上げ関数(f_esform = 3)は限界値から急に増え、τ* > 1 で増え方が弱まります。曲線は src の式を説明用の値で描いたもので、計算結果ではありません。
 
 境界からの土砂流入(濃度・流砂量の時系列)は
 [境界条件](boundary.md)の区間流入(inflow_cs / inflow_qs)で与えます。
@@ -1489,6 +1517,7 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
 [^bdv10]: Blanckaert, K. and de Vriend, H. J. (2010): Meander dynamics: A nonlinear model without curvature restrictions for flow in open-channel bends. *J. Geophys. Res.*, 115, F04011. doi:10.1029/2009JF001301(式 (16) の曲げの指標と、図 2b の非線形の補正。補正の曲線は図からの読み取り。developer.md §183)
 [^xbeach]: XBeach の文書 Input parameters(https://xbeach.readthedocs.io/en/latest/input_parameters.html)の cmax(浮遊砂の濃度の上限。既定 0.1)
 [^fujii09]: 藤井直樹・池野正明・榊山勉・松山昌史・高尾誠・向原健 (2009): 津波による港湾内の流況と地形変化に関する実験およびその数値計算. 土木学会論文集 B2(海岸工学), 65(1), 291–295. doi:10.2208/kaigan.65.291(式 (9) の鉛直拡散係数 $`k_z = \kappa u_* (h + \eta) c_k`$・$`c_k`$ = 0.2。藤井ら 1998 にならう)
+[^vanrijn19]: van Rijn, L. C., Bisschop, R. and van Rhee, C. (2019): Modified sediment pick-up function. *J. Hydraul. Eng.*, 145(1), 06018017. doi:[10.1061/(ASCE)HY.1943-7900.0001549](https://doi.org/10.1061/%28ASCE%29HY.1943-7900.0001549)(式 (5)。係数 0.00033、±30 %)
 [^parker11]: Parker, G., Shimizu, Y., Wilkerson, G. V., Eke, E. C., Abad, J. D., Lauer, J. W., Paola, C., Dietrich, W. E. and Voller, V. R. (2011): A new framework for modeling the migration of meandering rivers. *Earth Surf. Process. Landforms*, 36(1), 70–86.(侵食する河岸と堆積する河岸の移動を別の関係で扱う枠組み。要旨で確認)
 [^am06]: Ashton, A. D. and Murray, A. B. (2006): High-angle wave instability and emergent shoreline shapes: 1. Modeling of sand waves, flying spits, and capes. *J. Geophys. Res.*, 111, F04011. doi:10.1029/2005JF000422(沖波で書いた CERC 式(式 (2))と、直線汀線の擾乱の線形理論。developer.md §84.15)
 [^nienhuis15]: Nienhuis, J. H., Ashton, A. D. and Giosan, L. (2015): What makes a delta wave-dominated? *Geology*, 43(6), 511–514. doi:10.1130/G36518.1(河川の給砂と波の運び去る力の比 R による波浪卓越型デルタの分類)

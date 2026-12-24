@@ -1,5 +1,5 @@
 #!/bin/bash
-# wallflow: 途中で保存して再開した計算が、通しの計算とビット一致することの検定(判定 10。developer.md §7.11)
+# wallflow: 途中で保存して再開した計算が、通しの計算とビット一致することの検定(判定 11。developer.md §7.11)
 #   restart_check.sh <実行のコマンド…>    例: restart_check.sh ./encflow
 #                                              restart_check.sh mpirun -np 2 ./encflow_mpi
 # param_restart_<構成>.txt の通しの計算(Run.sh・Run_MPI.sh が先に回す。60 秒)と、30 秒で保存して 60 秒まで再開した計算の、
@@ -33,9 +33,9 @@ for c in breach sect; do
         cmp -s "$f" "save_restart_${c}_rt/${f##*/}" || bad="$bad ${f##*/}"
     done
     if [ $n -ge 2 ] && [ -z "$bad" ]; then
-        echo "  (10) ok   restart_$c: the saved state at 60 s is identical between the straight run and the restart at 30 s"
+        echo "  (11) ok   restart_$c: the saved state at 60 s is identical between the straight run and the restart at 30 s"
     else
-        echo "  (10) FAIL restart_$c: the saved state at 60 s differs from the straight run after the restart at 30 s:$bad" >&2
+        echo "  (11) FAIL restart_$c: the saved state at 60 s differs from the straight run after the restart at 30 s:$bad" >&2
         rc=1
     fi
 done

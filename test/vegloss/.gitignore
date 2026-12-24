@@ -1,0 +1,15 @@
+# make_init.py が書く入力と、Run.sh の再開・停止の確認用の一時ファイル
+zinit.txt
+hinit.txt
+bound_*.txt
+vd[12]_*.txt
+vt[12]_*.txt
+mc_*.txt
+nt_*.txt
+dr_*.txt
+ct_*.txt
+neg.txt
+zero.txt
+bm/
+param_bad*.txt
+param_rt*.txt
