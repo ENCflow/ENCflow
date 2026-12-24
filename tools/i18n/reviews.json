@@ -205,7 +205,7 @@
       "target": "docs/en/users_guide/channel.md",
       "source_sha256": "e4993d4980f3591c661ba37d46f8c69cd3549fdb5990cfcd2087b4db636cdf7c",
       "target_sha256": "67252cf004c6997fffe696c89dd6d06d37de0eab6c0952534ef41f8188657d99",
-      "reviewer": "Claude (AI assistant; merge of main (tsunami sediment, developer.md §207-§214) with this branch (breach scour study, developer.md §215): the Japanese and English files are each the sum of the changes of both sides, checked by script)",
+      "reviewer": "Claude (AI assistant; merge of main (tsunami sediment, developer.md §207-§214) with this branch (breach scour study, developer.md §217): the Japanese and English files are each the sum of the changes of both sides, checked by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -214,7 +214,7 @@
       "target": "docs/en/users_guide/channel_models.md",
       "source_sha256": "015f1e81384ff67b34b802e4670e88c5f83a0f3776626c9aa0b08376e412a5f1",
       "target_sha256": "79d5af84c50662adfd0a5c91fd04ff45ca621bc404b2394eb17051b8734c9f7e",
-      "reviewer": "Claude (AI assistant; merge of main (tsunami sediment, developer.md §207-§214) with this branch (breach scour study, developer.md §215): the Japanese and English files are each the sum of the changes of both sides, checked by script)",
+      "reviewer": "Claude (AI assistant; merge of main (tsunami sediment, developer.md §207-§214) with this branch (breach scour study, developer.md §217): the Japanese and English files are each the sum of the changes of both sides, checked by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -646,7 +646,7 @@
       "target": "docs/en/users_guide/usecases.md",
       "source_sha256": "bc752ffd0493b8332d45c30090f6598bf988a8eb546441b8fba0b7d1472ae221",
       "target_sha256": "300318963e76ba2fd1f81f947e793be50c778efc37037858400ad498364750ee",
-      "reviewer": "Claude (AI assistant; merge of main (tsunami sediment, developer.md §207-§214) with this branch (breach scour study, developer.md §215): the Japanese and English files are each the sum of the changes of both sides, checked by script)",
+      "reviewer": "Claude (AI assistant; merge of main (tsunami sediment, developer.md §207-§214) with this branch (breach scour study, developer.md §217): the Japanese and English files are each the sum of the changes of both sides, checked by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
