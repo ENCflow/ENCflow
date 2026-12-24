@@ -41,6 +41,7 @@ def main():
     ea2d.write_param(HERE, "6a_dx0p05", fine, "input_6a_dx0p05", note=note)
     ea2d.write_param(HERE, "6a_4nb", short, enc=ea2d.NB4, note=note)
     ea2d.write_param(HERE, "6a_adv2", short, enc=ea2d.ADV2, note=note)
+    ea2d.write_param(HERE, "6a_corner", short, enc=ea2d.CORNER, note=note)
     ea2d.write_param(HERE, "6a_li", dict(short, f_govequation=1), note=dict(note, **li))
     b = dict(build("input_6b", 2.0, 20.0), dt=0.05, tt=1800, dt_disp=90, dt_file=60, dt_recrd=1, rn0=0.05)
     nb = {"報告書が指定した 2 分": "報告書が指定した 30 分", "報告書が指定した時刻(1〜5・10・15・20・25・30 秒)を含む": "報告書が指定した時刻(1〜5・10・15・20 分)を含む",

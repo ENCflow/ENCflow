@@ -9,7 +9,7 @@
   series6a.svg    6A の水深と流速(計測と)
   series6b.svg    6B の水深と流速
   scale.svg       6A と 6B を、相似の時間と大きさにそろえて重ねたもの
-  gate.svg        貯水池の水深の下がり方と、門の流量係数
+  gate.svg        貯水池の水深の下がり方と、門の流量係数(壁の角の規則 f_opening_dynamic = 4 の結果も)
   sens.svg        感度(格子間隔・近傍の数・移流項・支配方程式)
 """
 import os
@@ -27,6 +27,7 @@ A6, B6 = ea2d.Case(HERE), ea2d.Case(HERE, "6b")
 PTS = ea2d.points("6A")
 CASES = (("6a_dx0p05", L("格子 0.05 m", "grid 0.05 m"), ef.C_DX), ("6a_4nb", L("4 近傍", "4 neighbours"), "#7fd9c4"),
          ("6a_adv2", L("移流項: 1 次精度の風上", "advection: 1st-order upwind"), ef.C_SCH), ("6a_li", L("局所慣性方程式", "local inertia"), ef.C_EQ))
+CORNER = ("6a_corner", L("角の規則(f_opening_dynamic = 4)", "corner rule (f_opening_dynamic = 4)"), "#008a17")     # gate.svg と数表だけに載せる
 MEAS = L("計測(模型実験)", "measured (laboratory model)")
 SOL = L("独立の 2 次元の解", "independent 2-D solution")
 WIN = (-2.4, 9.4, -1.8, 1.8)
@@ -105,15 +106,15 @@ def figures():
     fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=2, frameon=False, fontsize=8.5, borderaxespad=0.1)
     ef.savefig(fig, "scale.svg")
 
-    if not ea2d.complete(HERE, [c for c, *_ in CASES], "gate.svg, sens.svg"):
+    if not ea2d.complete(HERE, [c for c, *_ in CASES + (CORNER,)], "gate.svg, sens.svg"):
         return
     fig, axs = plt.subplots(2, 2, figsize=(9.6, 3.6), width_ratios=(1, 1.15), height_ratios=(1, 1.15))
     [v.remove() for v in axs[:, 0]]
     a = fig.add_subplot(axs[0, 0].get_gridspec()[:, 0])
     k, r = ("6A", "G6", "level"), solution(0.025)
-    ef.panel(a, k, run, ref=(r["t_s"] / 60, r["h_G6"]), meas=M[k], xlim=(0, 30), ylim=(0.12, 0.5))
+    ef.panel(a, k, run + [(ea2d.Case(HERE, CORNER[0]).points, CORNER[2])], ref=(r["t_s"] / 60, r["h_G6"]), meas=M[k], xlim=(0, 30), ylim=(0.12, 0.5))
     a.set_xlabel(L("時間 (s)", "time (s)"), color=ef.C_NOTE, labelpad=1, fontsize=8)
-    a.legend(handles=ef.handles(ref=SOL, meas=MEAS), fontsize=7.5, frameon=False, loc="upper right")
+    a.legend(handles=ef.handles(ref=SOL, meas=MEAS, runs=[(L("ENCflow、", "ENCflow, ") + CORNER[1], CORNER[2])]), fontsize=7.5, frameon=False, loc="upper right")
     for b, rows, t in zip(axs[:, 1], gate_rows(), (L("門の流量係数 C: G6 の水深の下がり方(5〜26 秒)から", "discharge coefficient C of the gate, from the depth at G6 (5–26 s)"),
                                                    L("同: 貯水池の平均の水位の下がり方(5〜30 秒)から", "the same, from the mean level of the reservoir (5–30 s)"))):
         for n, (lab, c, col, lo, hi) in enumerate(rows):
@@ -137,7 +138,7 @@ def figures():
 
 def gate_rows():
     """門の流量係数の表の行 [(名前, C, 色, 幅の下限, 上限)]。G6 の水深から求めたものと、貯水池の平均の水位から求めたもの(6A)"""
-    g6, mean = [], []
+    g6, mean, corner = [], [], ea2d.Case(HERE, CORNER[0])
     for t, c, sc in (("6A", A6, 1), ("6B", B6, 20)):
         s, (T, _, F) = c.points["G6"], ea2d.BANDS[t, "G6", "level"]
         if t == "6A":
@@ -148,11 +149,14 @@ def gate_rows():
             r = solution(0.025)
             g6.append((L("6A  独立の 2 次元の解", "6A  independent 2-D solution"), coefficient(r["t_s"], r["h_G6"]), ef.C_REF, 0, 0))
         g6.append((t + "  ENCflow", coefficient(s["t"] * 60, s["h"], sc), ef.C_CALC, 0, 0))
+        if t == "6A" and corner.done:
+            s = corner.points["G6"]
+            g6.append((L("6A  ENCflow、角の規則", "6A  ENCflow, corner rule"), coefficient(s["t"] * 60, s["h"], sc), CORNER[2], 0, 0))
     for dx in (0.1, 0.05, 0.025):
         r = solution(dx)
         mean.append((L("独立の 2 次元の解(格子 %g m)", "independent 2-D solution (%g m)") % dx, coefficient(r["t_s"], r["h_mean"], 1, 5, 30), ef.C_REF, 0, 0))
     mean.append(("ENCflow", coefficient(*pool_depth(A6), 1, 5, 30), ef.C_CALC, 0, 0))
-    for n, lab, col in CASES[:3]:
+    for n, lab, col in ((CORNER[0], L("角の規則", "corner rule"), CORNER[2]),) + CASES[:3]:
         r = ea2d.Case(HERE, n)
         if r.done:
             mean.append(("ENCflow, " + lab, coefficient(*pool_depth(r), 1, 5, 30), col, 0, 0))
@@ -165,12 +169,14 @@ def tables():
     for t, c, sc in (("6A", A6, 1), ("6B", B6, 20)):
         a, b = c.volume("H0000"), c.volume("H9998")
         print("water balance %s: at the start %.3f m3, at the end %.3f, relative error %+.1e" % (t, a, b, b / a - 1))
-    print("difference from the measurements between 2 and 30 s (m, m/s): RMS and mean of ENCflow; RMS of the middle of the range of the models; mean of the measurements")
+    corner = ea2d.Case(HERE, CORNER[0])
+    print("difference from the measurements between 2 and 30 s (m, m/s): RMS and mean of ENCflow (%s); RMS of the middle of the range of the models; mean of the measurements"
+          % ("the default, and with f_opening_dynamic = 4" if corner.done else "the default"))
     for k, (t, y) in sorted(measured().items(), key=lambda v: v[0][::-1]):
         w, (T, _, F) = t * 60 > 2, ea2d.BANDS.get(k, (None,) * 3)
-        d = (np.interp(t, P["6A"][k[1]]["t"], P["6A"][k[1]][k[2]]) - y)[w]
+        D = [(np.interp(t, p[k[1]]["t"], p[k[1]][k[2]]) - y)[w] for p in [P["6A"]] + [corner.points] * corner.done]
         r = [np.sqrt(np.mean((np.interp(t, T, F.mean(1)) - y)[w]**2))] if T is not None else [np.nan]
-        print("  %s %-6s rms %.4f  mean %+.4f   middle of the models %.4f   mean measured %.3f" % (k[1], k[2], np.sqrt((d**2).mean()), d.mean(), r[0], y[w].mean()))
+        print("  %s %-6s" % k[1:], "".join("rms %.4f  mean %+.4f   " % (np.sqrt((d**2).mean()), d.mean()) for d in D) + "middle of the models %.4f   mean measured %.3f" % (r[0], y[w].mean()))
     for t, rows in zip(("the depth at G6 between %d and %d s (6B: × sqrt 20)" % (T1, T2), "the mean level of the reservoir between 5 and 30 s"), gate_rows()):
         print("discharge coefficient C of the gate, Q = 1.705 C b H^1.5, from " + t)
         for lab, c, _, lo, hi in rows:
@@ -180,7 +186,7 @@ def tables():
         if r.done:
             print("  %s, from the depth at G6: %.3f" % (lab, coefficient(r.points["G6"]["t"] * 60, r.points["G6"]["h"], sc)))
     print("time (s) at which the jump passes G2 (depth above 0.07 m, after 5 s), and C from the mean level between 5 and 30 s")
-    for lab, r in [("default", A6)] + [(c, ea2d.Case(HERE, c)) for c, *_ in CASES]:
+    for lab, r in [("default", A6)] + [(c, ea2d.Case(HERE, c)) for c, *_ in CASES + (CORNER,)]:
         if r.done:
             t, h = r.points["G2"]["t"] * 60, r.points["G2"]["h"]
             print("  %-10s %5.1f  %.3f" % (lab, t[(t > 5) & (h > 0.07)][0], coefficient(*pool_depth(r), 1, 5, 30)))
@@ -188,7 +194,7 @@ def tables():
     print("the same from the mean level, in windows of 5 s from 5 s:")
     for lab, v in [("ENCflow", pool_depth(A6))] + [("independent %g m" % dx, (solution(dx)["t_s"], solution(dx)["h_mean"])) for dx in (0.1, 0.05, 0.025)]:
         print("  %-20s" % lab, " ".join("%.3f" % coefficient(*v, 1, *w) for w in W))
-    v = [(c, ea2d.Case(HERE, c)) for c, *_ in CASES]
+    v = [(c, ea2d.Case(HERE, c)) for c, *_ in CASES + (CORNER,)]
     ea2d.sensitivity(["6A"], P["6A"], [(n, c.points) for n, c in v if c.done])
     c = ea2d.Case(HERE, "6b_li")
     if c.done:

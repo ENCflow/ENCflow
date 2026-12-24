@@ -11,7 +11,7 @@ where some directions are blocked -- walls, high dry banks, the edge of the
 computational domain, one-cell-wide channels -- the share of the blocked
 directions has to be handed back to the open directions. This is the
 **reassignment**. The rule that measures where, and how much, a direction is
-blocked has the options 0 to 3 of `f_opening_dynamic` (the default is 3; §5).
+blocked has the options 0 to 4 of `f_opening_dynamic` (the default is 3; §5).
 How to choose the split itself (the share $`p_d`$ by which a side is
 divided between the normal edge and the diagonal edges) is in
 [Choosing the diagonal share d](diagratio.md) (for how the two relate, see
@@ -54,7 +54,7 @@ The equations are in [ENC grid and time integration](encgrid.md) §2 and §4,
 the list of settings in the [shallow water chapter](swflow.md), and the
 levee and channel-width side in the [channel models page](channel_models.md).
 The master records of the design and verification are developer.md (§18,
-§68.8 to §68.44, §84.7, §89.4) and [docs/opening_plan.md](../../opening_plan.md)
+§68.8 to §68.44, §84.7, §89.4, §228, §229) and [docs/opening_plan.md](../../opening_plan.md)
 (both in Japanese). The page is for intermediate to advanced users and
 developers; if you compute with the defaults, §1 and §8 are enough.
 
@@ -91,6 +91,10 @@ developers; if you compute with the defaults, §1 and §8 are enough.
   both sides must be told apart from the upslope side of a uniform slope
   (part of a plane, blocking nothing). The default 3 measures the **rise of
   the blocking cell's ground above the local plane** (§5).
+- At the corners of an opening a few cells wide in a wall (a gate, a breach,
+  a gap between buildings) the opposite happens: a diagonal edge takes a
+  short cut across the corner, and the discharge comes out too large. 4 is 3
+  plus a rule that closes this edge (§5.4).
 - With this adjustment, one-cell-wide channels, rows along walls, thin flows
   on steep slopes, breaches and the like are represented with the correct
   conveyance whatever their orientation. A 4-neighbour grid cannot represent
@@ -253,6 +257,7 @@ needs no extra correction. The rule is ENCflow's own (developer.md §18,
 |---|---|---|---|
 | Static opening correction | openings on the channel side blocked by levees (virtual walls) | whether there is a wall (once, at initialization); next to a breach that has failed down to the ground, handed back for the part that is open | `f_bank_opening` (&list_channel; default 1) |
 | Dynamic reassignment | openings blocked by terrain and water level (high dry banks, outside the domain, invalid cells) and openings blocked by seawalls (virtual walls) | blockage ratio $`s`$ (0 to 1) from the depth and ground at every step; 1 behind a seawall | `f_opening_dynamic` (&list_enc; default 3) |
+| Corner rule | diagonal edges that cut the corner of a wall (corners of the openings of gates, breaches and gaps between buildings; the wall is represented by the elevation of cells or lies outside the domain) | weight $`c`$ of cutting a corner (0 to 1), from the blockage ratios at every step (§5.4) | `f_opening_dynamic = 4` |
 | Subgrid channel width | channels narrower than a cell | conveyance cap and storage area fraction from the width $`W`$ | `fn_width` (&list_channel). On edges that involve a width cell, the dynamic reassignment is limited to channel-to-channel edges (to avoid a double correction). A channel cell of extremely small width (below 5 % of the width it is compared with) counts as outside the domain in the reassignment and the conveyance ratio (§4.3) |
 | Diagonal linkage of breaches | the diagonal openings of a breach (at both ends, the half on the side of the site) | follows the lowering of the crest at the breach sites | `f_br_diag` (&list_channel_breach; default 1) |
 
@@ -319,10 +324,11 @@ surface is then z + h + hs.
 
 ## 5. How to measure "blocked" -- 2 and 3
 
-The options 0 to 3 of the dynamic reassignment successively widen "the situations where the virtual passage widths
+The options 0 to 4 of the dynamic reassignment successively widen "the situations where the virtual passage widths
 match the actual shape of the flow". 0 does no dynamic reassignment and only hands back, statically, the openings
 blocked by levee walls (`f_bank_opening`). 1 hands back at the banks of the channel mask, 2 at all banks and along
-walls, and 3 (the default) also tells banks from slopes. 2 and 3 differ in how they measure "blocked".
+walls, and 3 (the default) also tells banks from slopes. 4 adds to 3 a rule that closes the edges cutting the corner
+of a wall (§5.4). 2 and 3 differ in how they measure "blocked".
 
 ### 5.1 Why 2 does not fit slopes
 
@@ -420,6 +426,67 @@ the peak discharge. Figure 4 plots the T9, T10 and V-shaped values of the table.
   smaller error: 3 is not closer than 2 on every grid; the difference is that
   its error does not grow with refinement.
 - In channels between high banks, 3 is nearly the same as 2.
+
+<a id="corner-rule"></a>
+
+### 5.4 4 -- closing the diagonal edges that cut the corner of a wall
+
+2 and 3 deal with places where the diagonal path **is blocked**. At the corners of a narrow opening in a wall (a gate, a
+breach, a gap between buildings) the opposite happens. The diagonal edge between cell A in front of the wall and cell B
+in the opening is open, and water that has come along the wall takes a short cut across the corner into the opening
+(Figure 5(a)). Real water cannot turn sharply at the corner; it leaves the corner and contracts as it passes the opening.
+So the discharge through the opening comes out too large (for the size, see "The corners of narrow openings" in §7). 4
+adds the following rule (the **corner rule**) to 3.
+
+![The diagonal edge that cuts the corner of a wall, and the discharge coefficient of an opening](../../figs/passage_width_corner_en.svg)
+
+**Figure 5:** The diagonal edge that cuts the corner of a wall, and the corner rule. (a) With 3, the water of A takes a short cut across the corner through edge A–B. (b) 4 closes A–B and moves its width to the axis edges A–Q and Q–B. (c) In the steps of a straight bank drawn on the grid, A′ beside P is just as high, so A–B stays open. (d) Discharge coefficient of steady flow through an opening of width b in a wall across a channel 5b wide ([test/gateflow](../../../test/gateflow/en/README.md)). Grey: shallow water solution on a fine grid.
+
+**Recognizing the corner.** Of the two cells beside the diagonal edge A–B, let P be the blocked one and Q the open one, and
+let A′ and B′ be the cells on the far side of A and B from Q (P is the midpoint of A′ and B′). With the blockage ratio
+$`s_{XY}`$ of cell Y seen from cell X (measured as in §5.2), the weight $`c`$ (0 to 1) of cutting a corner is
+
+```math
+c = \max\{0,\ \min(s_{AP}, s_{BP}) - \max(s_{AA'}, s_{BB'})\}\;
+\{1 - \max(s_{AQ}, s_{BQ})\}\;(1 - s_1 s_2)\;\min\{1,\ 10\,(1 - s_{AB})\}
+```
+
+- The first factor is how far P sticks out from the line through A′ and B′. In the steps of a straight bank drawn on the
+  grid, on uniform slopes and in V-shaped valleys, A′ or B′ is blocked as much as P, so it is 0 (Figure 5(c)).
+- The second is how open Q is.
+- The third excludes the bends of one-cell-wide channels ($`s_1`$ and $`s_2`$ are the blockage ratios, seen from Q, of the
+  cells on the far sides from A and from B). The loss of a bend is handled by `f_advection_bend` of the advection term.
+- The fourth excludes edges between a channel and a bank higher than the water ($`s_{AB}`$ is the step between the ground of
+  A and B ÷ the depth of the lower cell, up to 1), because no water goes round the corner there.
+
+Like the blockage ratio, $`c`$ varies continuously with the water level.
+
+**Closing the edge and moving its width.** The passage width of A–B is multiplied by $`1 - c`$, and what it loses goes to
+A–Q and Q–B in the same way as the reassignment of §4.1 (Figure 5(b)). An edge with $`c = 1`$ has zero velocity and
+discharge.
+
+**Momentum of the water going round the corner.** Water that goes round the corner into the opening has no momentum in the
+direction of the opening. The advection term multiplies $`\omega_o`$, the degree to which this water is taken as "water
+flowing side by side", by $`1 - c`$, and counts the rest as a deficit of momentum along the edge, like water that joins
+from the side ([advection schemes](advection.md#444-lateral-face-water-entering-from-the-side-f_advection_lateral--2)
+§4.4.4). The zero velocity of a closed edge is not used as an upwind velocity in the advection terms of the edges around it.
+
+**Effect.** In twelve combinations of openings of 1 to 8 cells and walls 1 to 8 cells thick, the discharge coefficient is
+0.96 to 1.06 times that of a shallow water solution on a fine grid (1.07 to 1.75 times with 3; Figure 5(d);
+[test/gateflow](../../../test/gateflow/en/README.md)). In straight channels, on uniform slopes and in valleys, $`c = 0`$ and
+the result is exactly the same as with 3. The remaining differences are in §7.
+
+**Where it can be used.** It acts only with the full dynamic wave (`f_govequation = 0`) and the momentum-conserving advection
+schemes (`f_advection_scheme = 2` and `3`); otherwise it is the same as 3 (the start-up message says so). Keep
+`f_advection_donor`, `f_advection_bend`, `f_advection_lateral` and `f_dry_head_cap` at their defaults. Combined with earlier
+values, the head of a channel with a series of steps and the depths at a confluence got worse in some cases, so a warning is
+printed at start-up. With 4 neighbours (`p_diagratio = 0`) there are no diagonal edges to close, and only the treatment of the
+momentum acts (in a trial with gates 1 to 8 cells wide, the discharge coefficient went from 0.92–0.98 to 0.81–0.86). In
+[nesting](nest.md), the boundary band becomes 4 cells wide (automatic with `nest_nb = 0`). The computation takes 1.1 to 1.4
+times as long as with 3 (three trial computations; the most in a town with little water and many steps in the ground).
+
+This rule is ENCflow's own (the search for the cause and the prototypes are in developer.md §228, the implementation and
+verification in §229).
 
 <a id="effective-resolution"></a>
 
@@ -549,17 +616,18 @@ conveyance.
 - **The corners of narrow openings (gates, breaches, gaps between buildings)**:
   where the flow contracts into a narrow opening in a wall, the discharge through
   the opening comes out too large.
-  - **Size**: in a trial of steady flow through a gate 1 m wide (free outflow, about
-    0.4 m deep upstream), the discharge coefficient C (from the energy head E
+  - **Size**: in the verification case of steady flow through an opening in a wall
+    ([test/gateflow](../../../test/gateflow/en/README.md); free outflow, total head
+    upstream about 0.4 m), the discharge coefficient C (from the total head E
     upstream, $`Q = 1.705\,C\,b\,E^{3/2}`$ with the width b of the opening) is 0.83 to
-    0.84 in a shallow-water solution on a fine grid. ENCflow gives 0.94 to 0.96 with
-    10 cells across the opening, 0.96 to 1.06 with 5, 0.98 to 1.17 with 3, 1.01 to
-    1.26 with 2 and 0.90 to 1.53 with 1. The range for a given number of cells is
-    the effect of the thickness of the wall; it is largest for a wall one cell
+    0.85 in a shallow-water solution on a fine grid. With 3, ENCflow gives 0.95 to
+    0.98 with 8 cells across the opening, 0.96 to 1.06 with 5, 0.99 to 1.17 with 3,
+    1.01 to 1.25 with 2 and 0.89 to 1.46 with 1. The range for a given number of cells
+    is the effect of the thickness of the wall; it is largest for a wall one cell
     thick. Breaches in a levee represented by the elevation of cells behave the
     same way: for a levee two cells thick along a flowing river, the discharge
     through breaches of 1 to 5 cells was about 1.5 times that of the fine-grid
-    solution. A breach in a virtual wall, which has no thickness
+    solution (trial). A breach in a virtual wall, which has no thickness
     ([channel explained](channel_models.md) §4), does not count the contraction at the
     two ends of the opening either and gives 1.4 to 1.5 times under the same
     conditions. The difference is small where the edges of the opening are gentle: in a
@@ -580,12 +648,26 @@ conveyance.
     §4.4.4).
   - **How to reduce it**: for gates, sluices and culverts whose discharge coefficient
     is known from measurements or formulas, give the discharge by a formula as a
-    [structure](structure.md). When the opening itself has to be computed, make the
-    wall at least two cells thick (for openings of 1 to 3 cells, C is 1.17 to 1.53
-    with a wall one cell thick and 0.90 to 1.01 with a thicker wall) and represent the
-    opening with small cells (10 % remains even with 10 cells). Other values of
-    `f_opening_dynamic` and similar settings, and 4 neighbours, do not cure it
-    (developer.md §228).
+    [structure](structure.md). When the opening itself has to be computed, add the
+    corner rule with `f_opening_dynamic = 4` (§5.4; C becomes 0.80 to 0.89 for openings
+    of 1 to 8 cells). If it is computed with 3, make the wall at least two cells thick
+    (for openings of 1 to 3 cells, C is 1.17 to 1.46 with a wall one cell thick and 0.89
+    to 1.01 with a thicker wall) and represent the opening with small cells (more than 10 %
+    remains even with 8 cells). Values 0 to 2 of `f_opening_dynamic`, other values of similar
+    settings, and 4 neighbours do not cure it (developer.md §228).
+  - **What remains with 4**: at the corners of walls whose opening has its axis at 45° to
+    the grid, 4 has no effect either, and C stays at 1.17 to 1.23 times the fine-grid
+    solution. For openings at 18 to 37°, C of the same shape scatters from 0.93 to 1.16
+    times with its position on the grid (1.00 to 1.06 times on average; 1.13 times with
+    3), because where a corner of the wall becomes a step of one cell, it cannot be
+    told from a step of a straight bank drawn on the grid and the rule does not act. For
+    the same reason, it does not act on walls that stick out from the bank by only one cell
+    ([test/gateflow](../../../test/gateflow/en/README.md)). It has no effect on breaches in
+    virtual walls. For a breach of 2 to 5 cells in a levee along a flowing river, the
+    discharge remains 1.2 to 1.3 times that of the fine-grid solution (trial). In a flow
+    through a regular array of buildings, the loss changed from too small to too large (from
+    0.81 to 0.87 times the fine-grid solution to 1.11 to 1.19 times; trial). Nor is there any
+    guarantee that the depths around buildings are right.
 - **Sheet flow on coarse grids**: on the 20 m grid of the V-shaped catchment,
   the error of 3 (0.019) is larger than that of 2 (0.017) (§5.3). Also, in
   sheet flow running diagonally on a slope, the unit discharge obtained from
@@ -661,6 +743,7 @@ conveyance.
 | Situation | Setting | Reason |
 |---|---|---|
 | Most computations | the defaults (`f_opening_dynamic = 3`; `p_diagratio` and `f_bank_opening` also at their defaults) | §5.3 |
+| An opening a few cells wide in a wall (a gate, a breach, a gap between buildings) is computed from the terrain, without the formula of a structure, and its discharge matters | `f_opening_dynamic = 4` (the three settings of the advection term and `f_dry_head_cap` at their defaults) | §5.4; for the remaining differences see "The corners of narrow openings" in §7 |
 | Longshore current along a beach of uniform slope (driven by waves or wind) | `f_opening_dynamic = 2` | first item of §7 |
 | Reassigning only where there is a channel mask | `f_opening_dynamic = 1` | an earlier default; has no effect without a channel mask (`fn_rw`) |
 | Reproducing runs calibrated with an earlier version | the defaults of that version ("Settings that reproduce earlier results" in the table of §11) | return the defaults of the advection term and `f_dry_head_cap` together |
@@ -678,8 +761,8 @@ conveyance.
   reach where uniform flow can be expected, compare the depth and velocity
   with the Manning values. Also check that the velocity in the bank rows is
   in line with the interior rows.
-- **Check the sensitivity**: run with 2 and 3 (and 0 if needed) and look at
-  the differences in the quantities of interest (peak discharge, arrival
+- **Check the sensitivity**: run with 2 and 3 (0 if needed, 4 if there is a
+  narrow opening) and look at the differences in the quantities of interest (peak discharge, arrival
   time, maximum velocity, sediment run-out). If the differences are small
   for your purpose, the defaults are fine.
 - **Computations with sediment**: the reassignment also applies to the
@@ -694,7 +777,7 @@ The master tables of defaults and their basis are on the linked pages.
 
 | Parameter | Default | Role on this page | Details |
 |---|---|---|---|
-| f_opening_dynamic | 3 | dynamic reassignment of openings blocked by terrain and water level (0: off, 1: channel-mask edges, 2: all edges, measured from the cell itself, 3: all edges, measured from the local plane) | [shallow water](swflow.md), [advection](advection.md) §5 |
+| f_opening_dynamic | 3 | dynamic reassignment of openings blocked by terrain and water level (0: off, 1: channel-mask edges, 2: all edges, measured from the cell itself, 3: all edges, measured from the local plane, 4: 3 plus a rule that closes the edges cutting the corner of a wall) | [shallow water](swflow.md), [advection](advection.md) §5 |
 | p_diagratio | 2/(2+√2) | split ratio $`p_d`$ of a side to the diagonals (0 gives a 4-neighbour grid) | [ENC grid and time integration](encgrid.md) §2 |
 | f_bank_opening | 1 | static reassignment of openings blocked by levee walls | [channel models page](channel_models.md) §1 |
 | f_br_diag | 1 | linkage of the diagonal openings of a breach | [channel models page](channel_models.md) §4 |
@@ -716,6 +799,7 @@ The master tables of defaults and their basis are on the linked pages.
 | [test/hillslope](../../../test/hillslope/en/README.md) | rainfall-runoff of a planar slope, a stepped slope and a V-shaped catchment | compares the arrival time on the planar slope with the kinematic wave |
 | [test/wfcurrent](../../../test/wfcurrent/en/README.md) | longshore current on a beach of uniform slope | the first-order friction bias of 3 (the beach configurations specify 2) |
 | [test/vchannel](../../../test/vchannel/en/README.md) | cross-channel distribution of the flow in a uniform V-channel (flow 8 cells wide) against the exact solution (flow directions 0°, 22.5° and 45°; water and the Voellmy law) | the acceleration without friction is within 1 % of g S. The discharge is 0.90 to 0.98 times the exact solution for the Voellmy law with 3, 0.89 to 0.93 times with 0, and 0.84 to 0.86 times for water |
+| [test/gateflow](../../../test/gateflow/en/README.md) | discharge coefficient of steady flow through openings (1 to 8 cells) in a wall, compared with a shallow water solution on a fine grid (direction and position of the opening, thickness and height of the wall) | 0.96 to 1.06 times with 4 (oblique openings: 1.00 to 1.06 times as means over five positions); 1.07 to 1.75 times with 3 |
 | v-shaped in [examples/benchmark](../../../examples/benchmark/) | theoretical rainfall-runoff of a V-shaped catchment | the error of 3 stays about the same on every grid; that of 2 grows with refinement |
 | [examples/levee_breach](../../../examples/levee_breach/en/README.md) | diagonal linkage of breaches | breaches 1 to 5 cells wide carry 0.96 to 0.98 times the discharge of a resolved levee |
 | [examples/chichibu_flood](../../../examples/chichibu_flood/en/README.md) | ENC and 4-neighbour grids, 200, 100 and 50 m | the 4-neighbour channel network stays cut even on a four times finer grid |

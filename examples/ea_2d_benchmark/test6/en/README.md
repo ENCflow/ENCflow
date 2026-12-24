@@ -24,7 +24,7 @@ range of the models.
   participating models for 94 to 100 % of the time (depth) and 91 to 98 % (speed).
 - **The reservoir empties faster than measured.** The discharge through the gate is 1.15 times the measured one, and slightly above the
   upper limit of the participating models. The sudden contraction of the flow at the corners of the gate is represented too weakly, and
-  a finer grid does not cure it.
+  a finer grid does not cure it. The non-default setting `f_opening_dynamic = 4` reduces the discharge to 1.08 times the measured one.
 - **The hydraulic jump moves with time.** The jump that forms in front of the building moves upstream as the flow from the reservoir
   weakens, and when it passes point G2, the depth there grows almost threefold. In the measurements this happens gradually between 13 and
   19 seconds, in the computation at once between 16 and 18 seconds.
@@ -91,7 +91,7 @@ make            # link to the program, inputs input_6a/ and input_6b/, settings 
 make run        # 6A (about 8 minutes) and 6B (about 40 minutes)
 make figs       # figures in figs/ and en/figs/; also computes the independent solution if it is missing (refs.py, about 10 minutes)
 make tables     # the tables behind the numbers of this page
-make sens       # the five sensitivity cases (optional; about 20 minutes)
+make sens       # the six sensitivity cases (optional; about 25 minutes)
 ```
 
 `param.txt` holds the annotated settings of 6A; `make_inputs.py` writes the settings of 6B, `param_6b.txt`, by replacing values in it. On a
@@ -152,15 +152,23 @@ contain them.
 | Measurements | 0.80 | — | — |
 | Range of the participating models | 0.79–0.90 | 0.81–0.92 | — |
 | Independent two-dimensional solution (grid 0.025 m) | 0.88 | — | 0.84 (0.86 on grids of 0.1 and 0.05 m) |
-| ENCflow | 0.92 | 0.94 | 0.96 |
+| ENCflow (default) | 0.92 | 0.94 | 0.96 |
+| ENCflow, corner rule (`f_opening_dynamic = 4`) | 0.86 | — | 0.89 |
 
-- **The discharge of ENCflow is 1.15 times the measured one and 1.1 times that of the independent solution.** Between the reservoir, 3.6 m
-  wide, and the gate, 1 m wide, the flow has to turn sharply at the corners and contracts. The flow that separates at the corners and
-  becomes narrow (the contracted jet) reduces the amount of water that can pass the gate. ENCflow represents this contraction too weakly.
-  The causes are that the water cuts diagonally across the corners of the gate, and the way the momentum of the water going round the
-  corners is counted ([passage-width adjustment](../../../../docs/en/users_guide/passage_width.md#limits) §7).
+- **With the default settings, the discharge of ENCflow is 1.15 times the measured one and 1.1 times that of the independent solution.**
+  Between the reservoir, 3.6 m wide, and the gate, 1 m wide, the flow has to turn sharply at the corners and contracts. The flow that
+  separates at the corners and becomes narrow (the contracted jet) reduces the amount of water that can pass the gate. ENCflow represents
+  this contraction too weakly. The causes are that the water cuts diagonally across the corners of the gate, and the way the momentum of
+  the water going round the corners is counted ([passage-width
+  adjustment](../../../../docs/en/users_guide/passage_width.md#limits) §7).
 - **A finer grid does not cure it.** With a grid of 0.05 m the coefficient from the mean level drops only from 0.96 to 0.94, and the gap
   to the independent solution closes by only one fifth.
+- **With the corner rule (`f_opening_dynamic = 4`), less than half of the gap to the independent solution remains.** This setting stops the
+  flow that cuts diagonally across the corners and changes how the momentum of the water going round them is counted ([passage-width
+  adjustment](../../../../docs/en/users_guide/passage_width.md#corner-rule) §5.4). The difference of the depth at G6 from the measurements
+  (RMS) shrinks from 11 to 6 mm, and the time inside the range of the participating models grows from 31 to 95 % (up to 30 seconds). The
+  discharge is still 1.08 times the measured one. Downstream of the gate, some points improve and others get worse
+  ([Sensitivity](#sensitivity)).
 - **The independent solution of the same equations is, at G6, also about one tenth above the measurements.** The likely reason is that the
   shallow-water equations contain neither the vertical changes of the flow direction nor the losses by eddies. But the measurements at G6
   exist only at 5 to 6 seconds and around 26 seconds, and they contain the sloshing as well, so they do not tell how much of the difference
@@ -199,6 +207,7 @@ One thing at a time is changed from the default run. 6A is compared for the 30 s
 | 6A, grid 0.05 m | 82 %, 89 % | 13 mm, +91 mm | 14.9 s | 0.94 |
 | 6A, four neighbours (`p_diagratio = 0`) | 84 %, 94 % | 19 mm, +98 mm | 12.1 s | 0.95 |
 | 6A, advection term with first-order upwinding (`f_advection_scheme = 2`) | 82 %, 98 % | 12 mm, +75 mm | 14.5 s | 0.96 |
+| 6A, corner rule (`f_opening_dynamic = 4`) | 97 %, 82 % | 5 mm, −23 mm | 18.0 s | 0.89 |
 | 6A, local inertial equations (`f_govequation = 1`) | 37 %, 37 % | 93 mm, +195 mm | 5.1 s | 3.8 |
 | (default of 6B) | 89 %, 99 % | — | — | 0.94 |
 | 6B, local inertial equations | 12 %, 6 % | 0.60 m, −2.65 m | — | 1.9 |
@@ -210,6 +219,11 @@ mean level of the reservoir for 6A, and from the depth at G6 for 6B.
   time at which the jump in front of the building moves upstream and passes G2: it varies between 12 and 18 seconds. The largest
   differences of the depths come from this shift as well, because small differences in the forces move a jump. The participating models
   behave alike: their depths at G2 after 10 seconds range from 0.02 to 0.15 m.
+- **The corner rule** lets less water through the gate, so less water reaches the building. The difference from the measurements (RMS)
+  shrinks from 18 to 16 mm for the depth at G4, but grows from 14 to 17 mm at G2 and from 17.6 to 18.3 mm at G5. The differences of the
+  speeds at G2 and G4 hardly change. For a few seconds after the jump has passed, the speed at G2 is up to 0.07 m/s below the range of the
+  participating models, and the time inside the range drops from 88 to 67 %. The lines of this setting are only in the figure of the
+  discharge through the gate.
 - **The local inertial equations** let 4 times (6A) and twice (6B) as much water through the gate. The energy needed to accelerate the
   water in the narrow gate is what the advection term represents. Without it the water simply follows the slope of its surface and reaches
   6 m/s in 6A and 21 m/s in 6B (2.3 and 9.4 m/s in the default runs). The depth of the reservoir in 6A drops to 0.15 m within 9 seconds
@@ -218,8 +232,9 @@ mean level of the reservoir for 6A, and from the depth at G6 for 6B.
 ## Limits
 
 - **The discharge is too large where the flow narrows suddenly.** Where gates, openings or bridges with sharp corners control the
-  discharge, the level upstream falls too early. If measured or standard discharge coefficients are available, it is safer to prescribe
-  the discharge by a formula as a [structure](../../../../docs/en/users_guide/structure.md) (weir, culvert, gate).
+  discharge, the level upstream falls too early. Even with `f_opening_dynamic = 4`, 1.08 times the measured discharge remains. If measured
+  or standard discharge coefficients are available, it is safer to prescribe the discharge by a formula as a
+  [structure](../../../../docs/en/users_guide/structure.md) (weir, culvert, gate).
 - **The time at which the jump passes is uncertain by a few seconds.** The depth at G2 begins to rise about 3 seconds later than measured,
   and with another grid or numerical scheme the jump passes at any time between 12 and 18 seconds. At full scale (20 times larger),
   3 seconds correspond to more than ten seconds.
@@ -233,6 +248,8 @@ mean level of the reservoir for 6A, and from the depth at G6 for 6B.
 ## Related pages
 
 - [Test 3](../../test3/en/README.md): water that passes a hump by its momentum.
+- [test/gateflow](../../../../test/gateflow/en/README.md): discharge coefficients of flow through openings in a wall, for different widths and
+  directions, compared with a fine-grid solution.
 - [Example toce_urban](../../../toce_urban/en/README.md): a flood entering a model town of rows of buildings, compared with another
   laboratory experiment.
 - [Schemes of the advection term](../../../../docs/en/users_guide/advection.md), and

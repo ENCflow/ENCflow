@@ -413,8 +413,11 @@ Notes on the supplement:
   separately written finite-volume solution on a fine grid, because the contraction of the
   flow at the corners of the breach is represented too weakly
   ([passage-width adjustment](../../../docs/en/users_guide/passage_width.md#limits)
-  §7). Breaches in a virtual wall gave 1.4 to 1.5 times under the same conditions. The
-  broad-crested weir estimate does not include the contraction either.
+  §7). For the resolved levee, `f_opening_dynamic = 4`
+  ([§5.4](../../../docs/en/users_guide/passage_width.md#corner-rule)) reduces this to 1.0 to
+  1.3 times. Breaches in a virtual wall gave 1.4 to 1.5 times under the same conditions, and
+  the setting has no effect on them. The broad-crested weir estimate does not include the
+  contraction either.
 
 ## References
 

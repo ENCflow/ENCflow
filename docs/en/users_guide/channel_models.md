@@ -625,7 +625,9 @@ with measurements.
   flowing at 3 m/s, the discharge was 1.4 to 1.5 times that of a shallow-water solution on a fine grid. Runs with a resolved levee
   are too large by about as much, so the rows of the table above that compare with a resolved levee do not show it. The rows that
   compare with experiments do not show a difference of this size
-  ([passage-width adjustment](passage_width.md#limits) §7).
+  ([passage-width adjustment](passage_width.md#limits) §7). For resolved levees, `f_opening_dynamic = 4` reduces the difference
+  to 1.0 to 1.3 times (the same trials; [passage-width adjustment](passage_width.md#corner-rule) §5.4). The setting has no effect
+  on breaches in virtual walls.
 - **With the advection term of the channel dropped (`f_channel_advection = 0`), the discharge of a breach comes out too large.** The
   advection term is dropped at the edges of the breach as well, and the head needed to accelerate the flow is no longer counted. In
   trial runs of a breach along a river, the volume of water that left for the land was 1.1–1.2 times that of the run with the resolved

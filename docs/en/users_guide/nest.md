@@ -51,8 +51,9 @@ Yellow marks the child's outer **boundary band**. The example uses
 `nest_bc=2`, width `nb=3` child cells (one parent-cell width), and no
 sponge. For `nest_bc=1, 2, 4`, the parent supplies the band values while
 the child advances its interior. With `nest_nb=0`, the automatic width
-is nb=2 for advection scheme 1 and nb=3 for schemes 2 and 3. Flather
-(`nest_bc=3`) has no band and ignores `nest_nb`.
+is nb=2 for advection scheme 1 and nb=3 for schemes 2 and 3 (nb=4 when the
+parent and child use `f_opening_dynamic = 4`). Flather (`nest_bc=3`) has no
+band and ignores `nest_nb`.
 
 (b) The upper view shows interpolation from surrounding parent-cell
 centres to the centre of child band cell (1,4). The spatial interpolation
@@ -116,7 +117,7 @@ of the time stepping and interpolation in [the explanation](nest_models.md) §1)
   nest_fb = 2        ! child -> parent: 0 = none (one-way), 1 = area average of h/m/n (volume exact), 2 = wet-cell average (default; for coastlines),
                      !        3 = 2 + conservation correction (adjusts the parent outside the interface to the child's fluxes; conserves volume)
   nest_ns = 4        ! sponge width (cells; the relaxation zone inside the band for nest_bc = 4)
-  nest_nb = 0        ! boundary band width (cells). 0 = automatic (2 for advection scheme 1, 3 for schemes 2 and 3)
+  nest_nb = 0        ! boundary band width (cells). 0 = automatic (2 for advection scheme 1, 3 for schemes 2 and 3, 4 with f_opening_dynamic = 4)
   nest_nh = 1        ! non-hydrostatic child: 1 = the band holds the parent's phi as Dirichlet cells (default), 0 = band + margin hydrostatic
 /
 ```

@@ -70,7 +70,7 @@ An overview of what has been compared.
 
 | Field | Analytical solutions and theory | Experiments and field observations |
 |---|---|---|
-| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city, breaches of levees, a forest on a floodplain |
+| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, narrow openings in walls, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city, breaches of levees, a forest on a floodplain |
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, tidal response, freshwater lenses, exchange of salt water | Tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
@@ -97,13 +97,13 @@ real disaster is not known. For practical use, compare the results with records 
 
 ## 1. Shallow water, channels and inundation
 
-Depths and velocities of uniform and gradually varied flow agree with theory to about 1 %. The systematic differences are the front
-advancing onto a dry bed (it lags), the discharge over steps higher than a cell width (throttled too much with the default settings), the
-discharge of narrow V-shaped valleys (somewhat small), the loss at confluences (too small), the discharge through gates and openings where
-the flow contracts abruptly (about 10 % too large) and the level of rivers only a few cells wide (too high). In the benchmark of the UK
-Environment Agency, most flood levels lie within the range of the results of other models that solve the same equations. Compared with
-experiments, most depths agree to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests, the speed
-at which the flood of a levee breach spreads, and the discharge just after a breach opens (too large when only its width is given).
+Depths and velocities of uniform and gradually varied flow agree with theory to about 1 %. The systematic differences are the front advancing
+onto a dry bed (it lags), the discharge over steps higher than a cell width (throttled too much with the default settings), the discharge of
+narrow V-shaped valleys (somewhat small), the loss at confluences (too small), the discharge through narrow openings in a wall (too large with
+the default setting, the more so for narrower openings and thinner walls) and the level of rivers only a few cells wide (too high). In the
+benchmark of the UK Environment Agency, most flood levels lie within the range of the results of other models that solve the same equations.
+Compared with experiments, most depths agree to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests,
+the speed at which the flood of a levee breach spreads, and the discharge just after a breach opens (too large when only its width is given).
 
 ### Compared with analytical solutions and theory
 
@@ -117,6 +117,7 @@ at which the flood of a levee breach spreads, and the discharge just after a bre
 | Lateral inflow into a one-cell-wide channel | Ordinary differential equation of spatially varied flow | Depth 0.998–1.000 times. Artificial head loss at a 90° bend 0.000 m | [test/bendloss](../../test/bendloss/en/README.md) |
 | Water surface at a free overfall, and position of a hydraulic jump | 1-D theory of critical flow, gradually varied flow and the hydraulic jump | Pond depth ±1.2 %. The shelf before the drop is 4–10 % deeper, and the jump stands 50–112 m (1–2 cells) upstream | [test/brink](../../test/brink/en/README.md) |
 | Discharge over weirs and cliffs made of terrain cells | Critical-flow theory | 0.83–1.02 times with `f_overfall = 1` (1.35 for one low step). With the default 0, 0.10–8.55 times, smaller for higher steps | [test/overfall](../../test/overfall/en/README.md) |
+| Discharge through narrow openings in a wall (gates, breaches, gaps between buildings) | Independent computation (shallow water on a fine grid) | 0.96–1.06 times with `f_opening_dynamic = 4`, 0.93–1.23 times in walls oblique to the grid. 1.07–1.75 times with the default 3 | [test/gateflow](../../test/gateflow/en/README.md) |
 | Overflow of levees, seawalls and paddy ridges (walls on cell boundaries) | Weir formula per unit length of the wall | Within 0.5 % of a value that depends only on the direction; for walls oblique to the grid that value is up to 8 % above the formula. Velocity in the land cells beside the wall within 0.6 % | [test/wallflow](../../test/wallflow/en/README.md) |
 | Flow through a levee breached to the ground | Free-overflow formula; energy equation of the flow over a step | Coefficient of falling flow 0.350, as in the formula. Level of submerged flow within 0.026 m. Bed of a channel with a fully breached levee within 2.9 mm of one without a levee | [test/breachflow](../../test/breachflow/en/README.md) |
 | Backwater caused by the loss at a confluence | 1-D momentum theory | Too small: 0.33–0.88 on a scale from 0 (no loss) to 1 (theory). Closer to the theory on finer grids | [test/tjunction](../../test/tjunction/en/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/en/README.md) |
