@@ -145,7 +145,54 @@ difference, $`|Q| \le 0.5\,A_h\,|\eta_u - \eta_d|/\Delta t`$ ($`A_h = A_{in}A_{o
 where $`A_{in}`$ and $`A_{out}`$ are the effective plan areas Σgv·Δx·Δy of the two cell groups;
 the volume that levels the two sides is $`A_h\,|\eta_u - \eta_d|`$, and $`A_h`$ is half the harmonic
 mean; the channel width fn_width is not included). The cap prevents back-and-forth
-oscillation at coarse Δt (developer.md §22, Japanese).
+oscillation at coarse Δt (developer.md §22, Japanese). With one cell of area $`A`$ on each side, it does not act while
+$`\Delta t \le A\,|\eta_u - \eta_d|/(4Q)`$. There is no warning when it acts, and the discharge is then smaller than
+that of the law.
+
+**When the inlet is deeply submerged.** The discharge of a culvert is set either at the inlet (inlet control) or by the
+barrel and the outlet (outlet control). Under inlet control the barrel can convey more water than the inlet accepts, and
+the length and roughness of the barrel and the tailwater have no effect on the discharge[^txdot]. Even with a horizontal
+bed, a deeply submerged culvert with a square-edged inlet is under inlet control up to a length of about 10 barrel
+heights[^bodhaine68]. The flow separates at the upper edge of the opening and contracts, and in flume experiments the
+discharge follows the formula below[^charbeneau04]. $`h`$ is the specific energy upstream, measured from the inlet
+invert. $`C_d`$ is 0.49–0.68 and $`C_c`$ is 0.57–0.76, depending on the shape of the inlet.
+
+```math
+Q = C_d\,BD\sqrt{2g\,(h - C_c D)}
+```
+
+In design, the headwater is determined by considering both inlet control and outlet control[^txdot]. The discharge law
+of ENCflow does not contain this formula for inlet control: for a submerged inlet it uses only $`Q_p`$, which
+corresponds to outlet control. When the inlet is deeply submerged and the outlet is not, $`Q_p`$ equals the formula above
+with $`C_d = 1/\sqrt{1 + c_e + f_L}`$ (0.82 with the default $`c_e`$ and no friction) and $`C_c`$ = 1. The discharge of
+a short culvert is therefore too high under deep submergence.
+
+The example [culvert_flume](../../../examples/culvert_flume/en/README.md) compares the discharge with experiments on 1:6
+models of a box culvert[^charbeneau04] and with the discharge coefficients in a manual of the U.S. Geological Survey
+(USGS)[^bodhaine68]. With the default coefficients, the discharge differs as follows. The differences from the
+experiments are means for each inlet shape.
+
+| Headwater (from the invert) | Compared with | Difference of discharge |
+|---|---|---|
+| below $`D`$ (inlet not submerged) | experiments (6 inlet shapes) | −14 to +6 % |
+| 1.5–2.1 $`D`$ | experiments (3 of the shapes) | 0 to +20 % |
+| 3–5 $`D`$, barrel 1 $`D`$ long | USGS coefficients | +19 to +21 % |
+| 3–5 $`D`$, barrel 30 $`D`$ long | USGS coefficients | −10 to −6 % |
+
+**Choosing the entrance loss coefficient.** Values for the inlets of box culverts from a design manual[^txdot]:
+
+| Shape of the inlet | $`c_e`$ |
+|---|---|
+| Rounded or bevelled upper edge, or a barrel tapered towards the inlet | 0.2 |
+| Square upper edge, wingwalls flared by 30–75° | 0.4 |
+| Square upper edge, no wingwalls or wingwalls flared by 10–25° | 0.5 (default) |
+| Square upper edge, wingwalls parallel to the flow | 0.7 |
+
+For the shape with parallel wingwalls, 0.7 reduces the difference from the experiments above to −6 to +5 % even with the
+inlet submerged. The values that fit the experiments on short culverts range from 0.4 to 1.4 with the shape and the
+level, and they grow with the headwater. A value above the design value underestimates the discharge when the tailwater is
+above the top of the barrel. Do not increase the value for a long culvert: even with the default, its discharge is lower
+than that with the USGS coefficients.
 
 **Loss of driftwood jammed at the inlet (`culv_jam = 1`).** When the [Driftwood](driftwood.md)
 module is used and a culvert has `culv_jam = 1`, a loss coefficient
@@ -522,7 +569,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | culv_width / culv_height / culv_zin / culv_zout | required | section and inverts (§2) | **given** dimensions from the structure register |
 | culv_length | 0 | pipe length $`L`$ | **given** 0 = no friction loss |
 | culv_manning | 0.02 | pipe roughness $`n`$ | **customary value** upper practical value of concrete pipes |
-| culv_ce | 0.5 | entrance loss coefficient $`c_e`$ | **literature value** square-edged entrance[^fhwa12] |
+| culv_ce | 0.5 | entrance loss coefficient $`c_e`$ | **literature value** square-edged entrance[^fhwa12]; values for each shape and the difference from experiments in §2 |
 | culv_flap / culv_gate_rule / culv_gate_ref | 0 / none / 1 | flap, opening rule, reference side | **given** the opening is a linear multiplier (approximation) |
 | culv_jam | 0 | put the loss of the driftwood jammed at the inlet into the discharge law (§2) | **method** enabled with 1; the loss formula is ENCflow's own ([Driftwood models explained](driftwood_models.md) §6) |
 | pump_q0 / pump_rule / f_pump_ref | — | constant discharge / operation rule / reference (§3) | **given** operation rule |
@@ -540,7 +587,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 **Where to look when revising the defaults**
 
 - The culvert entrance loss coefficient ranges 0.2–0.9 with the inlet
-  shape; pick it from the tables of the FHWA design manual[^fhwa12]. Pipe
+  shape; pick it from the table in §2 for box culverts and from the tables
+  of the FHWA design manual[^fhwa12] for other shapes. Pipe
   roughness: concrete 0.012–0.015 (new) to 0.02 (aged, with deposits),
   corrugated steel 0.024.
 - Pump and dam operation rules come straight from the operator's rules
@@ -556,6 +604,8 @@ with `bank_cw` (§1); for seawalls they are fixed.
 
 | Case | Content | Point |
 |---|---|---|
+| [test/culvert](../../../test/culvert/en/README.md) | drainage through a culvert (three regimes) | the ledger agrees with the discharge law, and the discharge does not dip right after the inlet submerges |
+| [culvert_flume](../../../examples/culvert_flume/en/README.md) (example) | discharge and headwater of a box culvert | difference from flume experiments and the USGS discharge coefficients, and the effect of the entrance loss coefficient, the grid and the time step |
 | [test/damwq](../../../test/damwq/en/README.md) | constant release of a dam and a pond | storage and release ledger agree with the analytical solution |
 | [test/damops](../../../test/damops/en/README.md) | dam operation rules (restricted level, regulation start flow, record time series) | formulas and series match at every recorded row, volume of the closed system conserved, restart continuation |
 | [test/bmi_dam](../../../test/bmi_dam/en/README.md) | external operation of dams (BMI) | a release given from outside matches a time-series dam on every row, the sample controller, volume of the closed system conserved |
@@ -593,6 +643,9 @@ The § numbers of the development record are sections of docs/developer.md.
 [^honma40]: Honma, M. (1940): Coefficient of discharge of low overflow weirs. *J. Jpn. Soc. Civil Eng.*, 26(6), 635–645; 26(9), 849–862 (in Japanese). (Honma formula; coefficients 0.35 and 0.91)
 [^subramanya72]: Subramanya, K. and Awasthy, S. C. (1972): Spatially varied flow over side-weirs. *Journal of the Hydraulics Division*, ASCE, 98(HY1), 1–10. doi:10.1061/JYCEAJ.0003188 (bibliographic data and the presentation of the formula in secondary sources checked; the paper itself not checked. Relation between the De Marchi coefficient of side weirs in subcritical flow and the Froude number)
 [^fhwa12]: Schall, J. D., Thompson, P. L., Zerges, S. M., Kilgore, R. T. and Morris, J. L. (2012): Hydraulic Design of Highway Culverts, 3rd ed. *FHWA Hydraulic Design Series*, 5 (HDS-5), FHWA-HIF-12-026. (entrance loss coefficients and pipe friction of culverts)
+[^txdot]: Texas Department of Transportation: *Hydraulic Design Manual*, Chapter 8, Section 3. https://www.txdot.gov/manuals/des/hyd/chapter-8--culverts/section-3--hydraulic-operation-of-culverts.html (inlet control and outlet control, and Table 8-5 of entrance loss coefficients, which follows Table 4-1 of AASHTO, *Highway Drainage Manual Guidelines*, 4th ed.)
+[^bodhaine68]: Bodhaine, G. L. (1968): Measurement of peak discharge at culverts by indirect methods. *Techniques of Water-Resources Investigations of the United States Geological Survey*, Book 3, Chapter A3. https://pubs.usgs.gov/twri/twri3-a3/ (the six types of culvert flow and their discharge coefficients; Figure 15 gives the barrel length and bed slope for which a submerged inlet is under inlet control)
+[^charbeneau04]: Charbeneau, R. J., Benson, K. S. and Trub, J. D. (2004): Evaluation of hydraulic effects of culvert safety end treatments. Technical Report 0-2109-2 (FHWA/TX-06/0-2109-2), Center for Transportation Research, The University of Texas at Austin. https://library.ctr.utexas.edu/ctr-publications/0-2109-2.pdf (experiments on models of box culverts; formulas for inlet control and their coefficients for each inlet shape)
 [^chow59]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill. (critical-depth drop and broad-crested weir, Manning conveyance)
 [^flather76]: Flather, R. A. (1976): A tidal model of the north-west European continental shelf. *Mém. Soc. R. Sci. Liège*, Ser. 6, 10, 141–164. (Flather radiation condition)
 [^engquist77]: Engquist, B. and Majda, A. (1977): Absorbing boundary conditions for the numerical simulation of waves. *Mathematics of Computation*, 31(139), 629–651. (The family of local absorbing boundary conditions and its application to the wave equation and the linearized shallow-water equations. Bibliographic data checked; the text not consulted. The reflection coefficient in §5 comes from the derivation given there.)

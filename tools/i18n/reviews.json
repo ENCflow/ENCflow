@@ -392,9 +392,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "349bf71174c5e1723021dac2a9cf472334c65959d6c802b609a769aa27b8e611",
-      "target_sha256": "c423f4d3fb19bfce821c3d9403b2be6f5f24429f3eb037dbc8fb711b3ac5e32f",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "f583fccf3ada7c4ebdcc369d3fea31ea7f982deffe2d448c43ee3ca697d898ec",
+      "target_sha256": "2c2bf7ab260b8881f6a8a531f0f39bfb64fab8f05a76f368f5243d83fd5d63b2",
+      "reviewer": "Claude (AI assistant; merge of two reviewed changes: the Japanese and English files are each exactly the sum of the changes of both sides, checked with git diff)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -590,9 +590,9 @@
     {
       "source": "docs/users_guide/structure.md",
       "target": "docs/en/users_guide/structure.md",
-      "source_sha256": "5abd50b1b8c337d16b148b22b6dd7a7a86ae2f9b867dd6a863368f1b293e768f",
-      "target_sha256": "c025cab0627b9ab662d985736f5ccb3ae162a7ab458ee0180fea62e576cd0883",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "056df8dd9b837476b1d64a976229b8f0c654c76c2100c8a5d4f684fc99a4bfc1",
+      "target_sha256": "3895ebb90fa07ba2b96a04edb2b774e7a9d6a9da0b99b33335b87c29e21980ab",
+      "reviewer": "Claude (AI assistant; merge of two reviewed changes: the Japanese and English files are each exactly the sum of the changes of both sides, checked with git diff)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -644,8 +644,8 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "8ae4fcb5fcf35586ca417b5645f5673d3e06cd8ed82eb7d779607063467565c9",
-      "target_sha256": "b5a8e95d9a66253e7e31da1b5bad312a38544e934111634da2be81aa509ad63a",
+      "source_sha256": "3ca8cd5ef7e11d2d531948a557a579dc11031c0b5ffb40e0eb48dd7a7b4502fe",
+      "target_sha256": "bfb8e9fb23f4df5be14fb02b1daa8a2a153ebfe7ec102181a3c6b2a2d9b3a2cf",
       "reviewer": "Claude (AI assistant; merge of two reviewed changes: the Japanese and English files are each exactly the sum of the changes of both sides, checked with git diff)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -725,8 +725,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "aebfb69edecc200c6237f1c0832066936cdcbfa41744d5cd09533b891f7a6536",
-      "target_sha256": "916b013c669c02d0d9e4dae32a091c21dcf9a745133df4236217e5b573a8a374",
+      "source_sha256": "2d870905d836a4d07e7bdd52d604598261ef192fdd3d8b45f58784543dc632d5",
+      "target_sha256": "52113b4749c36b0331ca3cab90734ab390e5bc53fe293ec3d05ac2aca2c7a6e7",
       "reviewer": "Claude (AI assistant; merge of two reviewed changes: the Japanese and English files are each exactly the sum of the changes of both sides, checked with git diff)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -941,11 +941,11 @@
     {
       "source": "examples/List_samples/list_structure.txt",
       "target": "examples/List_samples/en/list_structure.txt",
-      "source_sha256": "11ec2a8c6d5051ec1f86cb4a4ed02fa762e6e1c5f27498d4e3f3dee579c4986a",
-      "target_sha256": "643df5b0c8ff36bed5fb4294530872bacd00de253d5f2f89b14ac94baac67eef",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source_sha256": "a6442e4f88767daf271aab14f8a04aa7a08454f7980bf711644f829a488a53c6",
+      "target_sha256": "08cf470075eff767f148c5fa101ae35aa00bceb66b5276c5546dd90cf1db8225",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example culvert_flume line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-02"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/List_samples/list_swi.txt",
@@ -1022,8 +1022,8 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "384b78b0baabc3f01930ea73a1c626a8c26c6c101de7ea66c53371ec9a47b405",
-      "target_sha256": "aa70b17bb158c0a15a46a2f78dc59f071d2feb661e1bdd5fe5ec08284aa90831",
+      "source_sha256": "517a710a678cf07cc4e41bfcd78d18b9aa471dacd4d0afa99a07a947e7e21a54",
+      "target_sha256": "0cc05ca2b783b6489daa9cd7b0c85f82c050f4026f74c736a659523a50a8a515",
       "reviewer": "Claude (AI assistant; merge of two reviewed changes: the Japanese and English files are each exactly the sum of the changes of both sides, checked with git diff)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -2260,6 +2260,15 @@
       "reviewer": "Claude (Claude Code session; figure redrawn by plot_results.py from the rerun results, same data as the Japanese figure, English labels checked)",
       "method": "assistant",
       "reviewed_on": "2026-11-26"
+    },
+    {
+      "source": "examples/culvert_flume/README.md",
+      "target": "examples/culvert_flume/en/README.md",
+      "source_sha256": "f6f74b05081c01309cd4b65cdb75adfe5afb0ed4305c721146546db2be675e01",
+      "target_sha256": "e53cf5ed08cba03865f75dd7e9f7b7b7d9e420f97b2668ef86b82a77e2719d70",
+      "reviewer": "Claude (AI assistant); wrote the English README from the Japanese one for the new example culvert_flume and compared them section by section: same headings, bullets and table rows, every table value checked by script against the results in both languages",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/dambreak_bend/README.md",
@@ -7502,11 +7511,11 @@
     {
       "source": "test/culvert/README.md",
       "target": "test/culvert/en/README.md",
-      "source_sha256": "81b586303c3af1024b06f3cacc83dd2c1a96c77d56c2fab7d702b1ea96bf6099",
-      "target_sha256": "95eb115a97866eba21feea78e668c0c40c1ea4c3b2bee19dd26a1bfe6c0e49f7",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "1a38d5ef6b5c5e17d81ec94db3d3192313c8cd3b96042ab585ed53b10cf4895c",
+      "target_sha256": "f3b501b8b69ca74b88fe19179b57aaaa223bab21abafd0555c15fb97bb5c643a",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example culvert_flume line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/culvert/figs/law.webp",

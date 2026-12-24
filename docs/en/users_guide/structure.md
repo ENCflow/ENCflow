@@ -212,6 +212,12 @@ submerged-overflow coefficient changes in the same ratio). The difference from t
 formulas for water flowing down stairs into underground spaces (the step-drop formula
 and others) is in the [explanation](hydraulics.md#2-culverts-sluices).
 
+Choose the entrance loss coefficient `culv_ce` for the shape of the inlet (0.7 for wingwalls parallel to the flow, for
+example; the [explanation](hydraulics.md#2-culverts-sluices) has a table). For a short culvert with a headwater above 1.5
+barrel heights, the discharge is too high and the headwater too low. The example
+[culvert_flume](../../../examples/culvert_flume/en/README.md) shows the difference from flume experiments and how to adjust
+the coefficients.
+
 **Sluice pipes and sluice gates (gate extension)**
 
 ```
@@ -263,6 +269,11 @@ of an open-type check dam - see the sabo-facilities paragraph in
 (conveyance on the order of cell area x depth) makes the receiving side
 diverge -- use realistic dimensions.
 
+There is also a limit for the time step. The volume moved in one step is at most half the volume that levels the water on
+the two sides. With one cell of area A on each side, a discharge Q at a difference of level Δη needs a time step of
+A Δη / (4Q) or less (0.83 s for 10 m cells, 0.5 m and 15 m³/s). With a larger time step the discharge drops without a
+warning.
+
 | Parameter | Default | Meaning |
 |---|---|---|
 | culv_in_cell(:,k,n) | -- (mandatory) | Set of upstream-side cells (i, j) (either this or fn_culv_in_cell) |
@@ -272,7 +283,7 @@ diverge -- use realistic dimensions.
 | culv_zin(n) / culv_zout(n) | -- (mandatory) | Upstream and downstream invert elevations (m) |
 | culv_length(n) | 0 | Conduit length L (m). 0 = no conduit friction loss |
 | culv_manning(n) | 0.02 | In-conduit Manning roughness n |
-| culv_ce(n) | 0.5 | Entrance loss coefficient |
+| culv_ce(n) | 0.5 | Entrance loss coefficient. The [explanation](hydraulics.md#2-culverts-sluices) has the values for each shape of the inlet |
 | culv_cw(n) | 0.35 (Honma) | Free-overflow weir coefficient C. The submerged-overflow coefficient is C × 0.91/0.35 (continuous at the switch). (0, 1] |
 | culv_flap(n) | 0 | 1: flap gate (an unpowered check valve blocking reverse flow out -> in) |
 | culv_gate_rule(:,k,n) | none | Gate opening polyline (reference water level eta m, opening 0-1). Omitted = always fully open. The opening is a linear multiplier on the discharge |
@@ -1050,6 +1061,7 @@ For levee overtopping and breach and channel conveyance, see the
 - [test/bmi_dam](../../../test/bmi_dam/en/README.md): verification of the external operation (mode 6). A dam given, through BMI, the same release as a time series matches the time-series dam (mode 4) on every row; the target, level and release of the dam operated by the sample controller; a set for dams not in external operation is ignored; the volume of the closed system is conserved.
 - [test/lake](../../../test/lake/en/README.md): verification of the lake features. The lake-number raster (`fn_dam_map`) and lists of cells give the same results; every recorded row of level-held lakes and of lakes with the linear HV (`dam_hmin`); the steady seepage, lake level and groundwater head between lakes joined by `dam_gw` and the lateral groundwater flow match the Dupuit solution; the total water of a closed system is conserved and the levels gather at the common level; a save and restart matches the straight run.
 - [test/driftwood](../../../test/driftwood/en/README.md) (configuration 6): checks that the discharge of a culvert with `culv_jam = 1` agrees with the discharge law including the loss of the wood jammed at the inlet (both the weir and the full-pipe regimes), that the share jamming at the inlet agrees with the share of the water drawn by the culvert, and that the flow with `culv_jam = 0` and with `f_dwjam = 0` is byte-identical to a run without driftwood.
+- [examples/culvert_flume](../../../examples/culvert_flume/en/README.md): discharge and headwater of a box culvert compared with flume experiments on 1:6 models and with the discharge coefficients of the U.S. Geological Survey; differences with the inlet shape, the entrance loss coefficient, the grid and the time step, and how to choose the coefficients.
 - [examples/retention_basin](../../../examples/retention_basin/en/README.md): the drain gate of a retention basin as two culverts with flaps; the water of the basin returns to the river after the river level has fallen.
 - Tests [7](../../../examples/ea_2d_benchmark/test7/en/README.md) and [8B](../../../examples/ea_2d_benchmark/test8b/en/README.md) of [examples/ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md): an opening in an embankment and a culvert as `&list_struct_culvert`; the rating curve at the downstream end of a river and the discharge from a manhole into the pipe downstream with `div_rule` of a diversion.
 - [examples/detention_infiltration](../../../examples/detention_infiltration/en/README.md): detention ponds of development sites and a regional pond at the outlet as dams and lakes in mode 3 with an orifice (capture rows and release beside the stream). The orifice and the area are set by a storage calculation from the pre-development peak and the post-development runoff.
@@ -1071,6 +1083,10 @@ that concern the whole chapter are the following.
   discharge depends on the cell size as far as the level drops in the flow towards the inlet (0.4 % from the analytic
   solution in [test/floors](../../../test/floors/en/README.md)). With several source cells, the discharge is divided equally
   by the number of cells, and what a cell cannot give is not drawn from the others (pumps, culverts and diversions alike).
+- **The discharge of a deeply submerged short culvert is too high**: there is no formula for the state in which the flow
+  contracted at the inlet sets the discharge (inlet control). Compared with flume experiments, the discharge is 0 to 20 %
+  too high (means for each inlet shape) at headwaters above 1.5 barrel heights, and flooding upstream is underestimated
+  (example [culvert_flume](../../../examples/culvert_flume/en/README.md)).
 - **Operating rules depend only on present values**: the operating rules of pumps, gates and dams are functions of the
   present reference value (and of time in the time-series modes) and have no history. Operation with separate start and
   stop levels (hysteresis), a rule that releases a constant discharge after the peak, and releases in advance based on a
@@ -1086,9 +1102,10 @@ that concern the whole chapter are the following.
 - **What has been verified**: the tests check the operating rules of dams (damops) and external operation (bmi_dam), lakes
   (lake), the culvert flow law (culvert; the pipe, submerged-inlet and weir regimes) and the loss from driftwood at the
   inlet (configurations 6 to 6h of driftwood), the discharge of stairs (floors), crossings (crossing; still rivers only),
-  the transfer of substances (wqstruct, damwq) and pumping stations drawing from conduits (coastal_drain). The values of
-  the examples are model values, and no test or example compares with the operation records or measured discharges of
-  real structures.
+  the transfer of substances (wqstruct, damwq) and pumping stations drawing from conduits (coastal_drain). Only the steady
+  discharge of culverts has been compared with experiments (example culvert_flume, a flume at 1:6). The values of the other
+  examples are model values, and no test or example compares with the operation records or measured discharges of real
+  structures.
 
 ## References
 
