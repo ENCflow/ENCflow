@@ -59,7 +59,7 @@ module m_swflow_enc
   public :: m_swflow_enc_plot_walls_on   ! 区画の畦畔があるか(m_geomorph の掃流砂の除外。§127.11)
   public :: m_swflow_enc_plot_wall       ! エッジが区画の畦畔・落水口か(同上)
   public :: swall_edge                   ! エッジが海岸堤防の仮想壁面か(m_geomorph の掃流砂の除外。§207)
-  public :: m_swflow_enc_edge_bedwall    ! 側方 Neumann の辺の面を、掃流砂を通さない壁が横切るか(m_geomorph の境界の面。§218)
+  public :: m_swflow_enc_edge_bedwall    ! 側方 Neumann の辺の面を、掃流砂を通さない壁が横切るか(m_geomorph の境界の面。§219)
   public :: m_swflow_enc_edge_flux             ! 測線計測のエッジ流量の観測口(opt%have_edge_flux と対)
   public :: m_swflow_enc_nest_export, m_swflow_enc_nest_import   ! ネスティングのエッジ量の窓・帯(nesting_plan §3.5)
   public :: e_bc_wall                          ! m_nest が子の外縁条件(壁)を検査するため
@@ -883,7 +883,7 @@ module m_swflow_enc
       logical, intent(out) :: ok
       integer, intent(out) :: im, jm
     end subroutine
-    ! 側方 Neumann の辺の面が別のセルの鏡像へ向かうか(仮想壁面が辺を横切る所の判定。§218)
+    ! 側方 Neumann の辺の面が別のセルの鏡像へ向かうか(仮想壁面が辺を横切る所の判定。§219)
     pure module subroutine bc_neumann_link(g, i, j, in, jn, ok, im, jm)
       type(t_geoinfo), intent(in) :: g
       integer, intent(in) :: i, j, in, jn
@@ -5098,7 +5098,7 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 側方 Neumann の辺の境界の面のうち、仮想壁面が絡む面の動的な振り替えの係数を 1 に戻す(bc_neumann_fwd が、1 つ内側の
-! 面の係数を写した後に呼ぶ。f_wall_length = 1 だけ。§218)
+! 面の係数を写した後に呼ぶ。f_wall_length = 1 だけ。§219)
 !   - 壁が辺を横切る所の斜めの面(自セルと、壁の向こうのセルの鏡像の間。bc_neumann_link)で、流量が越流などの式だけで
 !     決まる面(fwd_wall の 1)。塞がりによる振り替えはしない。受け持つ壁の長さは重み wlw が決めていて、斜めの面では
 !     1 を超えないので、軸の辺のように係数に持たせる分もない
@@ -5511,7 +5511,7 @@ end function
 !----------------------------------------------------------------------
 ! 側方 Neumann の辺の境界の面(自セル (i,j)、鏡像のセル (im,jm))を、掃流砂を通さない仮想壁面が横切るか。内部の
 ! エッジで掃流砂を止める壁(m_geomorph_fluvial・m_geomorph_bedmix の okbank)と同じ組: 河道の堤防(堤防のある計算の、
-! 河道と陸の間。§17)と海岸堤防(§207)。水田の畦畔は外周のセルに立たない。§218
+! 河道と陸の間。§17)と海岸堤防(§207)。水田の畦畔は外周のセルに立たない。§219
 !----------------------------------------------------------------------
 logical function m_swflow_enc_edge_bedwall(g, i, j, im, jm)
   type(t_geoinfo), intent(in) :: g

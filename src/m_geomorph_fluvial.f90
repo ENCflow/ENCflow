@@ -10,7 +10,7 @@ submodule(m_geomorph) m_geomorph_fluvial
   use m_parallel, only : par_info, par_stop, dcp, par_halo_cell
   use m_swflow_enc, only : m_swflow_enc_plot_walls_on, m_swflow_enc_plot_wall   ! 区画の畦畔(§127.11)
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
-  use m_swflow_enc, only : m_swflow_enc_edge_bedwall   ! 側方 Neumann の辺の面を横切る壁(§218)
+  use m_swflow_enc, only : m_swflow_enc_edge_bedwall   ! 側方 Neumann の辺の面を横切る壁(§219)
   use m_swflow_enc, only : chn, bcs, bc_open_face, bc_neumann_cell, bc_inflow_nooutflow, &
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
   use m_swflow_enc, only : gv_edge   ! 家屋の空隙率の辺の通過率(水の辺の流量と同じ。§148.4)
@@ -676,7 +676,7 @@ end subroutine
 ! 変わった(W4 の海浜の検定で実検出: 沿岸流の行の差が 1 時間で最大の 13%)。
 ! 写す元のエッジはループ 1 が計算済み(北の辺は行 2 のセル、南の辺は行 ny のセルが所有し、
 ! 行 je+1 の冗長計算が含む)。写す元が域外・無効セルにかかる面(角)は従来のまま。
-! 自セルと鏡像のセルの間に仮想壁面がある面は 0(内部の壁のエッジと同じ。§218。壁が辺に直角にまっすぐなら、写す元の
+! 自セルと鏡像のセルの間に仮想壁面がある面は 0(内部の壁のエッジと同じ。§219。壁が辺に直角にまっすぐなら、写す元の
 ! エッジも壁で 0 なので、変わるのは壁が辺の手前で折れているときだけ)。
 ! 書き手は境界面に接するセルだけ(ループ 1 の開境界の面と同じ = 競合なし)
 !----------------------------------------------------------------------

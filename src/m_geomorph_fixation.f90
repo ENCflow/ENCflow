@@ -13,7 +13,7 @@
 !                    zref = max(zref, z)(定着面への堆積は表層を更新)、
 !                    zref − z > dz_reset なら a = 0、zref = z(表層が剥がれる)
 !     規定底面運動(fn_bedmotion)の変位は定着面も地盤と一緒に動くので、浸食に数えない
-!     (m_bedmotion が zref も動かす。§217)
+!     (m_bedmotion が zref も動かす。§218)
 !   効果(標高・体積には触れない):
 !     τ*c,eff = τ*c·(1 + c_τ·a_donor) を供給(風上)側セルの掃流砂の閾値と
 !     流砂量式に(calc_fluvial ループ 1)、τ*c,b·(1 + c_τ,b·a_b) を側岸侵食の

@@ -270,7 +270,7 @@ Asahi ら (2013) / Parker ら (2011) の slump block(崩落土塊が脚部を覆
 - **状態**: 定着度 a(i,j) ∈ [0,1] は t_state の柱状量 `s%fx`(出力 Fx。
   f_bedslide の hb と同じ扱い = geomorph が確保し、m_output は allocated で
   出す)。基準高 zref(i,j)(定着面が形成されたときの地盤高)は共有状態の
-  s%fxz(規定底面運動の変位を m_bedmotion が一緒に足す。developer.md §217)。
+  s%fxz(規定底面運動の変位を m_bedmotion が一緒に足す。developer.md §218)。
   私有 save `geomorph_fixation.dat`(契約 5。a と zref の 2 面。
   m_restart の restart_write/read_cell 経由。§83)。
 - **発展**(地形時間 Δt_m = dts·morfac で評価する。植生の定着は地形変化と

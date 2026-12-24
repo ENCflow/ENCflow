@@ -356,7 +356,7 @@ module m_state
                                         !   出力 Fx。私有 save は geomorph_fixation.dat。§84.6)
     real, allocatable :: fxz(:,:)       ! 定着面の基準高 (m。f_fixation。geomorph が確保・更新し、
                                         !   規定底面運動の変位は m_bedmotion が一緒に加える。
-                                        !   geomorph_fixation.dat の 2 面目。§217)
+                                        !   geomorph_fixation.dat の 2 面目。§218)
     real, allocatable :: ht(:,:)        ! 崖錐の厚さ (m。f_rockfall。geomorph が確保・更新し
                                         !   出力 Ht。私有 save は geomorph_rockfall.dat。§48.7)
     real, allocatable :: ri(:,:)        ! 流水による岩盤の累積下刻 (m。剥離 + 研磨。f_rockinc。geomorph が
@@ -387,7 +387,7 @@ module m_state
                                         ! swflow_enc がステップ内で s%hd を移流する)
     real, allocatable :: dwz(:,:)       ! 立木の侵食連行が侵食を測る基準の地盤高 (m。計算の始めの
                                         ! s%z。確保・保存は m_driftwood。規定底面運動の変位は
-                                        ! m_bedmotion が一緒に加える。§217)
+                                        ! m_bedmotion が一緒に加える。§218)
     real :: dw_sg = 0.0                 ! 流木の材比重(m_driftwood_init が設定。
                                         ! m_bldgdebris が荷重の付加質量に使う。§63.3)
     real, allocatable :: wj(:,:)        ! 集積流木 (m3/m2。柱状量。基底は hd・wd と同じ)。

@@ -125,7 +125,7 @@ developer.md §50.5):
     utils/GIS 側)。
   - zref: 侵食連行の基準地形(init 時の s%z の写し)。規定底面運動の変位(地盤ごとの
     上下で、侵食ではない)を m_bedmotion が一緒に足すので、共有状態の s%dwz に置く
-    (developer.md §217)。
+    (developer.md §218)。
 - **s%dw_active**(logical。m_driftwood_init が設定。sed_active /
   wq_active と同じ様式)。
 - 単位は材積のみ(単一クラス)。本数・質量への換算は後処理
