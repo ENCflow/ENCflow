@@ -251,7 +251,7 @@ R = {'ja': {
  'nc': [r'$s = \mathrm{clamp}(dz/h_c,\ 0,\ 1)$。$dz$ は塞ぎの高さ(2 は $z_d - z_c$、3 は局所の平面からの'
         '盛り上がり。図 3)、$h_c$ は流れの深さ(土砂流動モデルでは $h + h_s$)。',
         '水位の連続関数なので、閾値でのちらつき・履歴・追加のパラメータがない。',
-        '計算領域の外・無効セル・海岸堤防の壁の向こうは 1、海のセルは 0。'],
+        '計算領域の外・無効セル・仮想壁面の向こうは 1、海のセルは 0。堤防の河道の側は、静的な補正が返すので 0。'],
 }, 'en': {
  'a': '(a) Passage width of an axis edge c → o (plan)',
  'b': '(b) Passage width of a diagonal edge c → o (plan)',
@@ -287,7 +287,8 @@ R = {'ja': {
         'local plane for 3, Figure 3) and $h_c$ the flow depth ($h + h_s$ with the mass-flow model).',
         'It is a continuous function of the water level: no flicker at a threshold, no history and no extra '
         'parameter.',
-        'Outside the domain, inactive cells and beyond a coastal-levee wall count as 1; sea cells as 0.'],
+        'Outside the domain, inactive cells and beyond a virtual wall (levee, seawall, paddy ridge) count as 1; sea '
+        'cells as 0. On the river side of a levee it is 0: the static correction hands that share back.'],
 }}
 
 

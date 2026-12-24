@@ -527,11 +527,11 @@
     {
       "source": "docs/users_guide/restart.md",
       "target": "docs/en/users_guide/restart.md",
-      "source_sha256": "5b1ab31a1af8aae74cdc12e2dc0b669d9ea79358de3a3d0d8617e692617cfd7b",
-      "target_sha256": "5a6d8760e2a837e37938683cdea217388597002b6d71a47c215448f3dbea651d",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "ef9b0c2023a7ccabb570c74485eb68a53b8b8064800e364352ee79689a67c5c1",
+      "target_sha256": "3f2f8f6ebd532982d3fcf9c6ae7454fdf1f0bfbb91ce3ec7eb6b8f0d8ed62cde",
+      "reviewer": "Claude (Claude Code session; the added paragraph on changing the side types compared, the rest unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/salt.md",
