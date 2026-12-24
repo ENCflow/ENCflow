@@ -383,7 +383,7 @@
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "aa2e367f63c663fbe381521b24d1494bd2c35ff25c491dc18c3fdb3db831885e",
+      "source_sha256": "1686f0fb4a0e8822f7592cf774444a5e30f2cf1fc5f1fb35e7cb10033ffd7a57",
       "target_sha256": "48ceb6c40009e939ac4001e599238ebdf4ccaa8db21e9f5123826f05754993ea",
       "reviewer": "Claude (AI assistant); compared the changed parts: use for aquifers in section 4, the rewritten section 7 on well pumping (formulas, use, limits), the hint in section 10, the table row of pumping_test in section 11 and the references",
       "method": "assistant",
