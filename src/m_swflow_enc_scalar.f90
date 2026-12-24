@@ -289,7 +289,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
             end if
           else
             ! 側方 Neumann の辺(外に同じ海岸が続く。§90)は鏡像セルの濃度(勾配 0)。
-            ! 鏡像が海セルなら自セル(計算しないセルの外への面は閉じていて、ここに来ない。§229)
+            ! 鏡像が海セルなら自セル(計算しないセルの外への面は閉じていて、ここに来ない。§230)
             call bc_neumann_cell(in, jn, nmn, im, jm)
             if (nmn) then
               if (g%x(im,jm) <= 0 .or. g%sw(im,jm) > 0) then

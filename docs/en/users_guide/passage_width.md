@@ -307,7 +307,7 @@ at both ends of a breach open by only half, and the other half stays a wall. A b
 whose crest still remains, and any breach with `f_br_flow = 0`, counts as a wall,
 because the discharge through it is set by the weir formula and it does not carry the
 flow along the wall. Counting the cells behind a wall as 1 is ENCflow's own convention
-(developer.md §134.9, §228, Japanese).
+(developer.md §134.9, §229, Japanese).
 
 In computations with a subgrid channel width, a blocking cell $`d`$ that is a
 channel cell of extremely small width counts as 1, the same as outside the
@@ -710,7 +710,7 @@ by settings. The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
-| 2026-12-24 | a cell behind a wall counts as blockage ratio 1 on the landside of levees and on both sides of the ridges of paddy plots as well (§4.2, §4.3) | runs in which water flows along the landside of a levee or along the ridges of paddy plots. In uniform flow, the discharge of the row next to the wall was 0.77 to 0.82 times the solution ([test/uniflow](../../../test/uniflow/en/README.md)). The channel side of levees and seawalls do not change | `f_wall_length = 0` (the width used for the discharge over walls also returns to the earlier treatment) | §228 |
+| 2026-12-24 | a cell behind a wall counts as blockage ratio 1 on the landside of levees and on both sides of the ridges of paddy plots as well (§4.2, §4.3) | runs in which water flows along the landside of a levee or along the ridges of paddy plots. In uniform flow, the discharge of the row next to the wall was 0.77 to 0.82 times the solution ([test/uniflow](../../../test/uniflow/en/README.md)). The channel side of levees and seawalls do not change | `f_wall_length = 0` (the width used for the discharge over walls also returns to the earlier treatment) | §229 |
 | 2026-11-25 | in computations with the sediment-flow model (`f_debris`), the water column of the blockage ratio is the flow depth h + hs instead of the water depth h (§4.3) | flows with a thin carrier (one tenth of the flow depth in the avalanche settings). Diagonals that were submerged were counted as blocked, and the diagonal edges that kept flowing and the axis edges that received the reassignment counted the same passage width twice (discharge 21 % too large in a uniform V-shaped channel; [test/vchannel](../../../test/vchannel/en/README.md)) | | §130 |
 | 2026-10-31 | the default of `f_opening_dynamic` 2 → 3 (§5) | computations in which shallow water flowing on slopes matters (40 of all 86 tests at that time gave exactly the same output). Sediment running down steep slopes travels less far (values at the time of the switch: maximum deposition outside the failure zone in test/slide 0.61 → 0.24 m, deposition below the slope break in test/debris 5.5 → 2.5 mm, and so on; [docs/opening_plan.md](../../opening_plan.md) §8, in Japanese). Computation takes 8 to 12 % longer. Roughness and sediment coefficients tuned with 2 need to be revisited | `f_opening_dynamic = 2` | §68.41 |
 | 2026-10-18 | the default of `f_opening_dynamic` 1 → 2 | incised channels without a channel mask and rows along walls. With 1 the reassignment did not act: the conveyance of a channel one cell wide was 64 % of Manning, and the velocity of the bank rows of a channel five cells wide 0.80 times the interior (with 2, widths of 1 to 10 cells match Manning to 1e-3) | `f_opening_dynamic = 1` | §84.7, §68.38 |

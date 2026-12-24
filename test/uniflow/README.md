@@ -332,7 +332,7 @@ reference との比較はしません。合否は `Check_uniflow.py` が解析�
 - [構造物と境界の水理則の解説](../../docs/users_guide/hydraulics.md) §5 — 区間流入の面の水深
 - [河道の解説](../../docs/users_guide/channel_models.md) §1 — 仮想壁面と `f_wall_length`
 - developer.md §84.7(この検定と、幅 2・10 セルの値)・§68.14・§68.41(振り替えと設定 3)・§89.25(射流の区間流入)・
-  §228(仮想壁面に接する行の開口)
+  §229(仮想壁面に接する行の開口)
 - [test/bendloss](../bendloss/README.md)・[test/dambreak](../dambreak/README.md)・[test/vchannel](../vchannel/README.md)・
   [test/wallflow](../wallflow/README.md)
 

@@ -209,7 +209,7 @@ def result():
     F.save(fig, 'result.webp')
 
 
-# 壁の構成(developer.md §228)。帯の名前と、帯の境の壁
+# 壁の構成(developer.md §229)。帯の名前と、帯の境の壁
 STRIP_NAME = {'land': T('陸', 'land'), 'river': T('川', 'river'), 'plot': T('水田の区画', 'paddy plot'), 'sea': T('海側', 'sea side')}
 WALL_NAME = {'river': T('堤防', 'levee'), 'plot': T('畦畔', 'ridge'), 'sea': T('海岸堤防', 'seawall')}
 

@@ -170,7 +170,7 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 隣り合う 2 セル (ai,aj)-(bi,bj) の間に、仮想壁面(河道の堤防 fn_bank、海岸堤防 seawall0・fn_seawall(§134.9)、
-! 水田の区画の畦畔 fn_pd_plot(f_wall_length = 1 だけ。§228))が立っているか。移流項が隣のセルの
+! 水田の区画の畦畔 fn_pd_plot(f_wall_length = 1 だけ。§229))が立っているか。移流項が隣のセルの
 ! 状態を読む判定(流向面の風上の供給元・側方面の平行リンク・斜めエッジの開口率・屈曲の規則の供給元と「線が続く」
 ! 判定・スキーム 1 のセル中心の勾配)で、壁の向こうのセルを、濡れていても乾いたセルと同じに数えないために使う
 ! (developer.md §134。ENCflow 独自)。水平の混合も、壁のエッジを通さない判定に使う(mixing_wall。§187)。
@@ -220,7 +220,7 @@ pure module function vwall_between(g, s, ai, aj, bi, bj) result(res)
     end if
     if (res) return
   end if
-  if (chn%have_pwall .and. opt%f_wall_length > 0) call pwall_crest(g, ai, aj, bi, bj, res, zp)   ! 水田の区画の畦畔(§228)
+  if (chn%have_pwall .and. opt%f_wall_length > 0) call pwall_crest(g, ai, aj, bi, bj, res, zp)   ! 水田の区画の畦畔(§229)
 end function
 
 
