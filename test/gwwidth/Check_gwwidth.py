@@ -6,7 +6,8 @@
 #                       一定(相対 1e-10。Log.txt は f_disp_debug=1 の全有効桁)。
 #                       修正前は湧出で水が減り(param.txt)、管路への流入で水が
 #                       増えた(param_gwc.txt)
-#   match DIR1 DIR2   : 最終の総水量が等しい(河道幅あり・なし。雨の総量は同じ)
+#   match DIR1 DIR2   : 最終の総水量が等しい(河道幅あり・なし、ため池あり・なし。どちらの組も
+#                       雨の総量は同じで、ため池の組は蒸発散の総量も同じ。§217)
 #   conc DIR [K]      : 濃度が、水深 1 mm(乾湿の閾値 dd の既定。dd 以下のセルは C = 0 と
 #                       出力される)を超える全セルで 1 mg/L ± 1e-5(雨・噴出の
 #                       濃度。湧出の水が縮むと 1/wfrac 倍 = 中ほどのセルで 5・端のセルで
@@ -22,7 +23,7 @@
 #                       相対 1e-6 = es15.7 の出力精度相当)
 #   evap DIR AREA PET [T0] : 時刻 T0 時間(既定 0.5)以降の蒸発散の増分(evap.csv の
 #                        ev_total_m3)が PET [mm/day] × AREA × 経過時間 に等しい(相対
-#                        1e-6 = es15.7 の出力精度相当)。param_evap*.txt は助走の後は全セルに
+#                        1e-6 = es15.7 の出力精度相当)。param_evap.txt・param_pond.txt は助走の後は全セルに
 #                        水が十分ある構成で、要求はすべて満たされるはず(§27.1。修正前は
 #                        河道に水がある間、河道セルの水面の外の部分が蒸発せず、総量が
 #                        足りなかった)。T0 は、雨の降り始めに河道セルの地下がまだ空で
@@ -76,7 +77,7 @@ def match(d1, d2):
     rel = abs(s1 - s2) / s2
     print(f"  final S_total: {d1} {s1:.14f}  {d2} {s2:.14f}  (relative {rel:.2e})")
     if rel > 1e-10:
-        ng(f"the final total water does not match the run without the channel width (relative {rel:.2e})")
+        ng(f"the final total water of {d1} does not match that of {d2} (relative {rel:.2e})")
 
 
 CTOL = 1e-5     # 濃度の 1 mg/L からのずれの許容(項目 4)

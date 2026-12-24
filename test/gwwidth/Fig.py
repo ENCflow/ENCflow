@@ -4,8 +4,8 @@
   python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
-配置図は入力(data_gwwidth/ の z.txt・rw.txt・width.txt・outfall.txt)と param*.txt の値から描く。
-結果図は ./Run.sh の結果(result/・result_nowidth/・result_gwc/・result_evap/ の Log.txt・wq.csv・
+配置図は入力(data_gwwidth/ の z.txt・rw.txt・width.txt・outfall.txt・rscap.txt)と param*.txt の値から描く。
+結果図は ./Run.sh の結果(result/・result_nowidth/・result_gwc/・result_evap/・result_pond/ の Log.txt・wq.csv・
 evap.csv・H*.bil・C*.bil)を読み、判定の値は Check_gwwidth.py と同じ式で計算する(Log.txt・evap.csv の
 読み方は Check_gwwidth.py の関数を使う)。
 """
@@ -27,12 +27,13 @@ import Check_gwwidth as C  # noqa: E402
 NX, NY = C.NX, C.NY
 DX = 10.0
 AREA = NX * NY * DX * DX                 # 有効セルの総面積 (m2)。Run.sh の AREA と同じ
-PET = 48.0                               # param_evap.txt の evap0 (mm/day)。Run.sh の PET と同じ
+PET = 48.0                               # param_evap.txt・param_pond.txt の evap0 (mm/day)。Run.sh の PET と同じ
 RUNS = (  # (結果, 判定の分布番号, 色, ラベル)
     ('result', 6, F.SERIES[0], T('河道幅あり(param.txt)', 'with width (param.txt)')),
     ('result_nowidth', 6, F.SERIES[1], T('河道幅なし(param_nowidth)', 'no width (param_nowidth)')),
     ('result_gwc', 4, F.SERIES[2], T('管路層(param_gwc)', 'conduit layer (param_gwc)')),
     ('result_evap', 4, F.SERIES[3], T('蒸発散(param_evap)', 'evapotranspiration (param_evap)')),
+    ('result_pond', 4, F.SERIES[5], T('ため池(param_pond)', 'ponds (param_pond)')),
 )
 
 
@@ -93,6 +94,7 @@ def setup():
     rw = grid('rw.txt')
     wd = grid('width.txt')
     of = grid('outfall.txt')
+    rs = grid('rscap.txt')
     jc = int(np.argmax(rw[0])) + 1                # 河道の列(1 始まり)
     wch = wd[0, jc - 1]                           # 河道幅 (m)
     sd0 = param_value('param.txt', 'sd0')
@@ -130,8 +132,15 @@ def setup():
     a.plot([xo], [yo], marker='s', ms=7, mfc='white', mec=F.WALL, mew=1.4, zorder=6)
     F.label(a, xo + 7, yo - 0.5, T('陸側吐口(管路層の構成)\nC_d A = %.2f m²' % oca,
                                    'land outfall (conduit case)\nC_d A = %.2f m²' % oca), ha='left', va='center', fontsize=7)
-    F.label(a, jc * DX - DX / 2, NY * DX / 2 + 8, T('河道\n幅 %g m' % wch, 'channel\n%g m wide' % wch),
-            ha='center', va='center', fontsize=7)
+    for j, i in np.argwhere(rs > 0):              # ため池のセル(ため池の構成)
+        a.plot([i * DX + DX / 2], [(NY - 1 - j) * DX + DX / 2], marker='o', ms=8, mfc='none', mec=F.WATER_LINE, mew=1.4, zorder=6)
+    jp = np.argwhere(rs > 0)[-2][0]
+    a.plot([jc * DX - DX / 2 + 3.2, NX * DX + 6], [(NY - 1 - jp) * DX + DX / 2, (NY - 1 - jp) * DX + DX / 2], color=F.TEXT2, lw=0.6, zorder=6)
+    F.label(a, NX * DX + 7, (NY - 1 - jp) * DX + DX / 2,
+            T('○ ため池\n(%d セル)' % (rs > 0).sum(), '○ ponds\n(%d cells)' % (rs > 0).sum()), ha='left', va='center', fontsize=7)
+    F.label(a, jc * DX - DX - 4, 1.5 * DX, T('河道\n幅 %g m' % wch, 'channel\n%g m wide' % wch),
+            ha='right', va='center', fontsize=7)
+    a.plot([jc * DX - DX - 3.5, jc * DX - DX / 2 - 1.2], [1.5 * DX, 1.5 * DX], color=F.TEXT2, lw=0.6, zorder=6)
     ye = (NY - 0.5) * DX
     a.plot([jc * DX - DX / 2 + 1.3, NX * DX + 6], [ye, ye - 4], color=F.TEXT2, lw=0.6, zorder=6)
     F.label(a, NX * DX + 7, ye - 4, T('河道の端のセル\nL_ch = %g m\nw_frac = %g' % (lch[0, jc - 1], f_end),
@@ -215,6 +224,7 @@ def setup():
              '・雨はセル全面の分を河道へ入れる\n'
              '・蒸発散は、河道の水面(w_frac)が地表水から、\n  残りの陸の部分(1 − w_frac)が地下水から\n'
              '・管路層の貯留もセルの平面の量で、同じ換算\n'
+             '・ため池の貯留は河道の平面の量で、体積は\n  貯留水深 × w_frac A\n'
              '・河道の端の 2 セルは L_ch = %g m で\n  w_frac = %g(換算は %g 倍)\n\n'
              '換算が抜けると、湧き出した水は w_frac 倍に縮んで\n'
              '残りが消え、湧き水の濃度は 1/w_frac = 5 倍に見える',
@@ -223,6 +233,7 @@ def setup():
              '• rain on the whole cell enters the channel\n'
              '• ET: the channel water surface (w_frac) from surface\n  water, the land part (1 − w_frac) from groundwater\n'
              '• the conduit storage is also per cell area (same rule)\n'
+             '• the pond storage is over the channel area: its volume\n  is storage depth × w_frac A\n'
              '• the 2 channel end cells: L_ch = %g m,\n  w_frac = %g (factor %g)\n\n'
              'Without the conversion, seeping water shrinks by w_frac,\n'
              'the rest is lost, and its concentration looks 5 times higher') % (lch[0, jc - 1], f_end, 1 / f_end),
@@ -286,12 +297,16 @@ def judged():
         return abs(s + et - rn) / rn
 
     W, N, G, E = T('幅あり', 'width'), T('幅なし', 'no width'), T('管路層', 'conduit'), T('蒸発散', 'ET')
+    P = T('ため池', 'ponds')
     out += [(1, W, conserve('result'), 1e-10), (1, N, conserve('result_nowidth'), 1e-10), (1, G, conserve('result_gwc'), 1e-10)]
     out += [(2, W, rain('result'), 1e-6), (2, G, rain('result_gwc'), 1e-6)]
     out += [(3, T('幅あり / 幅なし', 'width / no width'), match('result', 'result_nowidth'), 1e-10)]
+    out += [(3, T('ため池 / 蒸発散', 'ponds / ET'), match('result_pond', 'result_evap'), 1e-10)]
     out += [(4, W, conc('result'), C.CTOL), (4, N, conc('result_nowidth'), C.CTOL), (4, G, conc('result_gwc'), C.CTOL)]
     out += [(5, W, ledger('result'), 1e-6), (5, G, ledger('result_gwc'), 1e-6), (5, E, ledger('result_evap'), 1e-6)]
-    out += [(6, E, evap('result_evap'), 1e-6), (7, E, evbal('result_evap'), 1e-6)]
+    out += [(5, P, ledger('result_pond'), 1e-6)]
+    out += [(6, E, evap('result_evap'), 1e-6), (6, P, evap('result_pond'), 1e-6)]
+    out += [(7, E, evbal('result_evap'), 1e-6), (7, P, evbal('result_pond'), 1e-6)]
     return out
 
 
@@ -303,7 +318,8 @@ def result():
     for dname, k, col, lab in RUNS:
         lt = log_table(dname)
         sty = dict(lw=2.6, ms=4.5) if dname == 'result' else dict(lw=1.2, ms=2.5, ls=(0, (4, 2)), zorder=4) \
-            if dname == 'result_nowidth' else dict(lw=1.4, ms=3.5)
+            if dname == 'result_nowidth' else dict(ls='none', ms=8, mfc='none', mew=1.4, zorder=5) \
+            if dname == 'result_pond' else dict(lw=1.4, ms=3.5)
         a.plot(lt[:, 0], lt[:, 3] * 1e3, color=col, marker='o', label=lab + T(': 総水量', ': total'), **sty)
     lt = log_table('result_evap')
     et = np.array(C.evap_rows(os.path.join(HERE, 'result_evap')))
@@ -322,7 +338,8 @@ def result():
     a.set_ylabel(T('領域平均の水量 (mm)', 'domain-mean water (mm)'))
     a.set_title(T('(a) 総水量(Log.txt の S_total)と雨の総量(台帳)', '(a) Total water (S_total in Log.txt) and rain total (ledger)'))
     F.note(a, 4.3, 46.5, T('幅なしは幅ありと重なる(項目 3)', 'no width overlaps with width (item 3)'), ha='left', va='top', fontsize=7.5)
-    a.legend(loc='upper right', bbox_to_anchor=(1.0, 0.80), fontsize=7)
+    F.note(a, 4.12, 92.0, T('ため池ありは\nなしと重なる(項目 3)', 'ponds overlap with\nno ponds (item 3)'), ha='left', va='center', fontsize=7.5)
+    a.legend(loc='upper right', bbox_to_anchor=(1.0, 0.80), fontsize=7, labelspacing=0.3)
     F.grid(a)
 
     # (b) 谷の横断: 判定の時刻の水面(行の平均)
@@ -362,6 +379,11 @@ def result():
     c.plot(t, np.array(ev['ev_gw_m3']) / AREA * 1e3, color=F.SERIES[2], lw=1.2, label=T('うち地下水から', 'of which from groundwater'))
     c.axvline(0.5, color=F.TEXT2, lw=0.8, ls=(0, (1, 2)))
     F.note(c, 0.55, 4.6, T('判定は 0.5 h から', 'judged from 0.5 h'), ha='left', va='center')
+    ep = list(csv.DictReader(open(os.path.join(HERE, 'result_pond', 'evap.csv'))))[-1]
+    v = [float(ep[k]) / AREA * 1e3 for k in ('ev_surface_m3', 'ev_pond_m3', 'ev_gw_m3', 'ev_total_m3')]
+    F.note(c, 3.96, 0.25, T('ため池の構成の 4 h の値: 地表水 %.2f + ため池 %.2f\n+ 地下水 %.2f = %.2f mm' % tuple(v),
+                            'pond case at 4 h: surface %.2f + ponds %.2f\n+ groundwater %.2f = %.2f mm' % tuple(v)),
+           ha='right', va='bottom', fontsize=7.5)
     c.set_xlim(0, 4.0)
     c.set_ylim(0, 9.0)
     c.set_xlabel(T('時刻 (h)', 'time (h)'))
@@ -374,7 +396,7 @@ def result():
     rows = judged()
     floor = 1e-17
     names = {1: T('1 雨の後の保存', '1 conservation'), 2: T('2 総水量 = 雨', '2 total = rain'),
-             3: T('3 幅なしと一致', '3 match no width'), 4: T('4 濃度 − 1', '4 concentration − 1'),
+             3: T('3 対照と一致', '3 match control'), 4: T('4 濃度 − 1', '4 concentration − 1'),
              5: T('5 台帳の閉合', '5 ledger closure'), 6: T('6 蒸発散 = PET×面積×時間', '6 ET = PET×area×time'),
              7: T('7 総水量+蒸発散 = 雨', '7 total + ET = rain')}
     yy = np.arange(len(rows))[::-1].astype(float)

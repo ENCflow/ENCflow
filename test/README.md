@@ -125,7 +125,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [gwmound/](gwmound/) | 長方形の浸透域の下の地下水の盛り上がりの成長と減衰を、Hantush の解と比べること(§162) | 地下水 f_gwlateral・Green-Ampt、降雨の分布 prtype = 2 | 解析 |
 | [gwlateral/](gwlateral/) | 地下水の側方流の非線形 Boussinesq と線形化した解を比べ、小山の広がりと帯の起伏の減衰率が離散の予測に合うこと(§16.6) | 地下水 f_gwlateral・f_gw_opening | 解析 |
 | [gwtani/](gwtani/) | 急勾配・薄い土層の斜面に一定の雨を降らせ、飽和の時刻が鉛直到達時間に、定常の地下水位が運動学的な離散解に合うこと(§16.7) | 地下水 f_gwlateral・f_gwlayer2・f_gw_opening | 解析 |
-| [gwwidth/](gwwidth/) | サブグリッド河道幅のセルで、地下と地表の水の受け渡しの体積が保存され、雨の総量と河道幅なしの対照に一致し、蒸発散が PET × 面積 × 時間 に等しいこと(§26.1・§27.1) | 地下水 f_gwlateral・f_gwconduit、河道幅 fn_width、蒸発散 fn_evap、水質 | ref・解析 |
+| [gwwidth/](gwwidth/) | サブグリッド河道幅のセルで、地下と地表の受け渡しとため池の水の体積が保存され、雨の総量と対照に一致し、蒸発散が PET × 面積 × 時間 に等しいこと(§26.1・§27.1・§217) | 地下水 f_gwlateral・f_gwconduit、河道幅 fn_width、ため池 fn_rscap、蒸発散 fn_evap、水質 | ref・解析 |
 | [gwsect/](gwsect/) | 断面形 σ のセルで、地表と地下・水源の水の受け渡しの体積が保存されて雨の総量と一致し、蒸発散が PET × 面積 × 時間 に等しいこと(§26.2・§27.1) | 河道の断面形 p_sect_m、地下水 f_gwlateral・f_gwconduit、融雪、蒸発散 fn_evap、水質 | ref・解析 |
 | **降雨・遮断・土壌雨量指数** | | | |
 | [icevap/](icevap/) | 降雨遮断と蒸発散の 3 つの構成で、最小入力と既定値を明示した入力の結果がバイト一致し、貯留が既定値の理論に合い、表示が期待どおりであること | 遮断 fn_intercept・蒸発散 fn_evap の既定値 | 一致・画面出力・解析 |
