@@ -171,12 +171,12 @@ q_n \approx 1.70\,E_n^{3/2}\quad(\text{天端の長さあたり})
 
 ### 3.1 公式を使う所
 
-ENCflow が越流・段落ちの公式を使うのは、次の所です。どれも入力で置いたもので、計算の途中で浅水方程式と自動で
+ENCflow が越流・段落ちの公式を使うのは、次の所です。どれも入力で置いたもので、地形の段が、計算の途中で公式に自動で
 切り替わることはありません。
 
 | 所 | 入力 | 式 |
 |---|---|---|
-| 河道の堤防(仮想壁面) | `fn_bank`・`bank0`([河道](channel.md)) | 本間の式(自由・潜り)。係数は `bank_cw` で変えられる。破堤(`&list_channel_breach`)は、天端を下げて同じ式で流す |
+| 河道の堤防(仮想壁面) | `fn_bank`・`bank0`([河道](channel.md)) | 本間の式(自由・潜り)。係数は `bank_cw` で変えられる。破堤(`&list_channel_breach`)は、天端を下げて同じ式で流し、天端が地盤まで下がった辺は、浅水方程式を自由越流の流量で頭打ちにして解く([河道の解説](channel_models.md#4-破堤) §4) |
 | 海岸堤防(仮想壁面) | `fn_seawall`・`seawall0`([地理情報](geoinfo.md)) | 本間の式(自由・潜り) |
 | 水田の畦畔と落水口 | `fn_paddy`([水田](paddy.md)) | 畦畔は本間の式、落水口は堰・切り欠き・穴の式 |
 | カルバート・樋門・地下への階段 | `&list_struct_culvert`([構造物](structure.md)) | 本間の式。水面が天井に届くとオリフィス・管路の式 |
@@ -336,7 +336,8 @@ $`t/E \approx 0.9`$ まで 0.95 を保ち、0.95 で 0.79 になります。本�
 戻るためで、盛土の実験の傾向(§1.3)と同じです。
 
 洗掘で天端が下がる過程は、[規定底面運動](bedmotion.md)で破堤口の地盤を下げる(例題
-[levee_breach](../../examples/levee_breach/README.md))か、[移動床](geomorph.md)で解きます。
+[levee_breach](../../examples/levee_breach/README.md))か、[移動床](geomorph.md)で解きます(例題
+[breach_flume](../../examples/breach_flume/README.md) が、どちらも室内実験の計測と比べます)。
 
 ### 4.3 斜めに越える流れ
 
@@ -454,10 +455,13 @@ $`t/E \approx 0.9`$ まで 0.95 を保ち、0.95 で 0.79 になります。本�
 - **[test/slopefric](../../test/slopefric/README.md)** — 急斜面の薄い流れの等流水深。
 - **[test/wallflow](../../test/wallflow/README.md)** — 仮想壁面(堤防・海岸堤防・畦畔)を越える流量、壁に接するセルの流速、
   破堤口の流量が、壁の向きによらず壁の長さあたりの式の値になること。
+- **[test/breachflow](../../test/breachflow/README.md)** — 仮想壁面の堤防が地盤まで壊れた破堤口の、落ちる流れと沈んだ流れ。
 - **[test/wallpond](../../test/wallpond/README.md)**・**[test/bankhalo](../../test/bankhalo/README.md)** — 仮想壁面の向こうの池と、
   深く潜った堤防。
 - **[test/culvert](../../test/culvert/README.md)**・**[test/floors](../../test/floors/README.md)** — カルバート・階段の堰の式。
 - **[examples/levee_breach](../../examples/levee_breach/README.md)** — 地形で表した堤防の越水と破堤。
+- **[examples/breach_flume](../../examples/breach_flume/README.md)** — 砂の堤防が越水で壊れる室内実験の流量と、地形の堤防・
+  仮想壁面の計算。
 - **[examples/reservoir_sediment](../../examples/reservoir_sediment/README.md)** — 地形で表したダムの越流部(天端 2 セル)。
 - **[examples/retention_basin](../../examples/retention_basin/README.md)** — 仮想壁面の越流堤と `bank_cw` の幅。
 - **[examples/dambreak_bend](../../examples/dambreak_bend/README.md)** — 貯水槽から水路へ上がる高い段(§5.3)。
@@ -470,7 +474,7 @@ $`t/E \approx 0.9`$ まで 0.95 を保ち、0.95 で 0.79 になります。本�
 - [高い地盤へ登るエッジ水深の頭打ち](dry_head_cap.md) — `f_dry_head_cap`。水が、エネルギー頭より高い地盤へ登るのを防ぐ
 - [8 近傍と 4 近傍](connectivity.md) — 天端・壁のセルのつなぎ方
 - [浅水流計算](swflow.md) — `&list_enc` のパラメータの一覧と既定値
-- docs/developer.md §201・§203(設計・試算・検証の記録)
+- docs/developer.md §201・§203・§218(設計・試算・検証の記録)
 
 ## 参考文献
 

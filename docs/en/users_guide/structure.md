@@ -138,6 +138,10 @@ discharging to the sea.
 - The reference is `f_pump_ref(n)` = 0: water level eta of the
   representative intake cell (the first one), 1: depth h of the same
   cell.
+- **With several intake cells**: the discharge is divided equally by the number of cells, and each cell gives only the water
+  it holds. What a cell cannot give is not drawn from the others, so with a dry or shallow cell in the set the actual
+  discharge is smaller than the rule gives (seen as the difference between `Q` and `Qtarget` in the
+  [ledger](#output-and-monitoring)). Choose only cells that still hold water when the level has dropped.
 - **Pond intake**: if the intake cell is a pond (rscap > 0 in geoinfo),
   water is drawn from the pond storage instead of the surface water
   (forebay drainage). In this case only the depth (= pond depth) can be
@@ -1065,7 +1069,8 @@ that concern the whole chapter are the following.
 - **The discharge is set by the water level of the reference cells**: the flow laws ([the hydraulics supplement](hydraulics.md)
   §1 to §3) are evaluated with the water level (depth) of the reference cells on the intake and outlet sides, so the
   discharge depends on the cell size as far as the level drops in the flow towards the inlet (0.4 % from the analytic
-  solution in [test/floors](../../../test/floors/en/README.md)).
+  solution in [test/floors](../../../test/floors/en/README.md)). With several source cells, the discharge is divided equally
+  by the number of cells, and what a cell cannot give is not drawn from the others (pumps, culverts and diversions alike).
 - **Operating rules depend only on present values**: the operating rules of pumps, gates and dams are functions of the
   present reference value (and of time in the time-series modes) and have no history. Operation with separate start and
   stop levels (hysteresis), a rule that releases a constant discharge after the peak, and releases in advance based on a

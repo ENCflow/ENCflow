@@ -2,7 +2,7 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 922 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 923 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
@@ -209,6 +209,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | f_berode | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_bminterp | &list_bedmotion | [規定底面運動](bedmotion.md) |
 | f_br_diag | &list_channel_breach | [河道](channel.md) |
+| f_br_flow | &list_channel_breach | [河道](channel.md) |
 | f_bsplunge | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_bsres | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | f_bsvplunge | &list_geomorph | [土砂・地形変化](geomorph.md) |

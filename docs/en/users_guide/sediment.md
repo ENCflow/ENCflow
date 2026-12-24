@@ -300,7 +300,9 @@ other side. The boundary faces are treated as follows (panel (c)).
   (`fn_bank`, `bank0`), seawalls (coastal levees; `fn_seawall`, `seawall0`) and the edges of the levees and outlets of
   resolved plots of [paddy-field storage](paddy.md) alike: the water that flows over the crest carries only suspended
   sediment (sea cells in §1; verified by [test/wallsed](../../../test/wallsed/en/README.md); for the difference from
-  earlier versions at seawalls see [§10](#10-changes-that-altered-results-for-comparing-with-earlier-versions)).
+  earlier versions at seawalls see [§10](#10-changes-that-altered-results-for-comparing-with-earlier-versions)). The
+  exception is a breach of a channel levee that has failed down to the ground: bed load, bank erosion and the sediment transport
+  by waves pass there for the part that is open ([channels explained](channel_models.md) §4).
 
 **Cap on climbing steps (`fluv_stepcap`).** Because the edge hydraulics are two-cell averages, an edge between a deep
 pool and a shallow, fast cell on a step higher than half the pool depth (such as the crest of a dam or weir) gives the

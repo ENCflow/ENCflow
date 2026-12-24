@@ -354,28 +354,26 @@ Notes:
   (from observed breach geometries or empirical relations).
 - Sediment and landform change (geomorph) may move the breach cells in
   the same run: the displacement is applied incrementally, so they do not
-  conflict. Bed scour and breaching can be handled together. In a run with a
-  moving bed, give the breach in this way (a virtual-wall breach passes no
-  sediment, and its discharge comes out too small;
-  [the explanation of channels](channel_models.md) §4).
-- When the shape of the breach is known, the discharge agrees well. For the
-  laboratory experiments of Rifai et al. (2019) on sand levees (see the
-  [references of the explanation of channels](channel_models.md#references)),
-  runs that were given the measured topography of the breach yielded a total
-  outflow within −1 to +5 % of the measurement (trial runs of six tests).
+  conflict. Bed scour and breaching can be handled together (with a virtual-wall
+  breach too; for the choice see [the explanation of channels](channel_models.md) §4).
+- When the shape of the breach is known, the discharge agrees well. In the
+  example [breach_flume](../../../examples/breach_flume/en/README.md), a
+  laboratory experiment with sand levees, runs that were given the measured
+  topography of the breach yielded a total outflow of 98–99 % of the
+  measurement (two tests).
 - With a sand levee, the flow itself can also erode and widen the breach. Make
   only the low part of the crest in the terrain, include the body of the levee
   in the soil depth sd, and use [bedload](geomorph.md#bedload-f_fluvial) and
   the slope collapse at the angle of repose (`f_repose`) of landform change. In
-  trial runs of two tests of the same experiments, the width after 10 minutes was
-  0.9 to 1.1 times the measured one (angle of repose 33°). With an angle of repose
-  of 60°, however, the breach stops at 0.3 to 0.6 times this width, and levees
-  of cohesive soil have not been checked, so this cannot be used to predict the
-  breach of a real levee.
+  two tests of the same example, the width after 10 minutes was
+  0.9–1.2 times the measured one (angle of repose 33°). With an angle of repose
+  of 60°, however, the breach stopped at 0.2 to 0.6 times this width in trial runs,
+  and levees of cohesive soil have not been checked, so this cannot be used to
+  predict the breach of a real levee.
 - The effective width of a resolved-levee breach is close to the number
   of cells × dx and matches the broad-crested weir estimate 1.7·B·H^1.5.
   A virtual-wall breach with f_br_diag = 1 (diagonal edges lowered too)
-  gives 0.93–0.97 times the discharge of the resolved levee (1–5 cells of
+  gives 0.96–0.98 times the discharge of the resolved levee (1–5 cells of
   width; measured under the conditions of examples/levee_breach;
   [the explanation of channels](channel_models.md) §4).
 - An opening narrower than a cell cannot be represented (the resolution
@@ -549,6 +547,12 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   breach. Four cases: overtopping only, breach, breach one hour later,
   breach + secondary levee. Its supplement gives the same breach schedule
   to a virtual wall through &list_channel_breach for comparison.
+- [examples/breach_flume](../../../examples/breach_flume/en/README.md):
+  a laboratory experiment on the overtopping breach of a sand levee. Runs that
+  are given the measured terrain as it is, that lower the levee cells to the
+  measured width with the floor moved by bed load, that let the flow erode the
+  levee, and that use a virtual wall are compared with the measured discharge,
+  water level and terrain.
 
 ## References
 
