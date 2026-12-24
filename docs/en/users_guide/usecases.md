@@ -144,6 +144,7 @@ in Part I of the user's guide.
 | [Rain-on-grid inundation](#uc-rain-on-grid) | [Rainfall and weather](forcing.md) (+ [Groundwater](gwflow.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[street_washoff](../../../examples/street_washoff/en/README.md)<br>[first_flush](../../../examples/first_flush/en/README.md)<br>[ea_2d_benchmark/test8a](../../../examples/ea_2d_benchmark/test8a/en/README.md) |
 | [Tributary flooding by backwater at a confluence](#uc-confluence) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[test/tjunction](../../../test/tjunction/en/README.md) |
 | [Rivers crossing at different levels (inverted siphons, aqueducts)](#uc-river-crossing) | [Channels](channel.md) + [Structures](structure.md#rivers-crossing-at-different-levels-inverted-siphons-aqueducts) | [test/crossing](../../../test/crossing/en/README.md) |
+| [Backwater of road embankments and culverts](#uc-culvert) | [Structures](structure.md#culverts-list_struct_culvert) + [Geographic information](geoinfo.md) | [culvert_flume](../../../examples/culvert_flume/en/README.md)<br>[ea_2d_benchmark/test7](../../../examples/ea_2d_benchmark/test7/en/README.md)<br>[test/culvert](../../../test/culvert/en/README.md) |
 | [Open levees, overflow levees, secondary levees and ring levees](#uc-levee-system) | [Channels](channel.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md)<br>[test/overfall](../../../test/overfall/en/README.md)<br>[test/wallflow](../../../test/wallflow/en/README.md) |
 | [Resistance of flood-defence forests and riparian forests in channels](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) | [floodplain_forest](../../../examples/floodplain_forest/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Retention basins and detention ponds](#uc-retention) | [Geographic information](geoinfo.md) + [Channels](channel.md) + [Structures](structure.md) | [retention_basin](../../../examples/retention_basin/en/README.md)<br>[detention_infiltration](../../../examples/detention_infiltration/en/README.md) |
@@ -195,6 +196,17 @@ in Part I of the user's guide.
 - The delay and storage in the conduit and the momentum at the outlet are not represented (they do not matter for a crossing of
   a few tens of meters; long tunnels and underground rivers are out of scope). An aqueduct is approximated by the weir formula,
   without the friction in the trough.
+
+<a id="uc-culvert"></a>**Backwater of road embankments and culverts**
+- Raise the cells of the embankment in the terrain and join the cells on its two sides by a culvert. For flow over an
+  embankment with a crest one cell wide, set f_overfall = 1
+  ([Overflow and free overfall](overflow.md#4-how-to-use-it)). For wood that clogs the inlet, see
+  [clogging of culvert inlets by wood](#uc-culvert-jam). Sediment does not pass through.
+- The discharge is somewhat low while the inlet is not submerged and too high for a short, deeply submerged culvert (−14 to
+  +20 % in flume experiments). Choose the entrance loss coefficient for the shape of the inlet
+  ([explanation](hydraulics.md#2-culverts-sluices)).
+- With a large time step the discharge drops without a warning. The [chapter on structures](structure.md#culverts-list_struct_culvert)
+  gives a rule for the time step.
 
 <a id="uc-levee-system"></a>**Open levees, overflow levees, secondary levees and ring levees**
 - Virtual levee walls (fn_bank, bank0) and openings (f_bank_opening). Give the overflow width, crest height and opening

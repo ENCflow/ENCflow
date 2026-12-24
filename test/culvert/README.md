@@ -223,8 +223,8 @@ $`Q_{k+1} < Q_k`$ を満たし、区間の中央の槽の平均水深 $`\bar h_{
   [test/floors](../floors/README.md)、流入口の流木の集積は [test/driftwood](../driftwood/README.md) の構成 6 が使います。
 - 流量則は代表セル 1 つの水位で評価するので、流入口へ向かう水面の低下の分だけ、離れた所の水深で測った流量より小さくなります
   (このケースは Δx = 10 m で 0.05〜0.07 %。差の大きさは格子と流量によって変わります)。
-- 係数(堰の 0.35・$`c_e`$ = 0.5)は経験値で、このケースは式どおりに流れることを確かめるだけです。実物の暗渠の流量とは比べて
-  いません。
+- 係数(堰の 0.35・$`c_e`$ = 0.5)は経験値で、このケースは式どおりに流れることを確かめるだけです。計測との差は、水路の実験と
+  比べる例題 [culvert_flume](../../examples/culvert_flume/README.md) にあります。実物の暗渠の流量とは比べていません。
 - 転送は運動方程式の外で行うので、測線の流束には乗りません(流量は台帳で読みます。developer.md §22)。
 
 ## 実行
@@ -256,6 +256,7 @@ reference は、人間が結果を確かめてから `./Run.sh -u` で作り直�
 - [構造物と境界の水理則の解説](../../docs/users_guide/hydraulics.md) §1・§2 — 本間の堰公式とカルバートの 3 つの区間
 - developer.md §22(内部水理構造物族。カルバートの流量則・均衡上限・既知の妥協)
 - [test/floors](../floors/README.md)・[test/wqstruct](../wqstruct/README.md)・[test/driftwood](../driftwood/README.md)
+- [例題 culvert_flume](../../examples/culvert_flume/README.md) — 流量則の、水路の実験・米国地質調査所の流量係数との差
 
 ## 参考文献
 
