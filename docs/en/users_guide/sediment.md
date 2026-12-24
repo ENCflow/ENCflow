@@ -1159,6 +1159,15 @@ What it cannot do, and limits of accuracy:
   measured eroded volume, 0.8 times the deposited volume and 1.0 times the deposition in the harbor (the Itakura–Kishi
   formula with the same settling coefficient: 0.8, 0.6 and 0.7 times). The scour at the tips of the breakwaters and the
   deposition at the centre of the eddy agree with neither.
+- **In deep rivers the sand concentration comes out about 100 times the measured one.** In the Mississippi River during
+  the 1993 flood (Thebes, 11 m deep, mean velocity 2.2 to 2.5 m/s), the sand in the measured suspended sediment was 0.07 to
+  0.22 g/L in the mean of the cross-section (calculated from the values of four days in Table 2 of Holmes 1996[^holmes96]). Applied
+  to the same depth and velocity (a trial with `sed_rn` and `f_suspbeta = 1`), this formula gives an equilibrium concentration of
+  13 to 21 g/L for the median size of the bed sand, 0.45 mm (60 to 300 times the measurements), and 81 to 109 g/L for 0.2 mm. The likely reason is that the pickup of
+  the formula is the value at the surface of the bed, where most of the sand settles again within a thin dense layer just above
+  the bed. The concentration profile of `f_suspbeta` does not represent this layer and overestimates the sand spread over the
+  whole depth. In shallow flows, such as the tsunami experiments above, the difference is not noticeable. For large rivers and the
+  breaches of their levees use `f_esform = 2` (in the same conditions 0 for 0.45 mm and 4 to 5 g/L for 0.2 mm).
 - Combined with the wave-driven sediment (`f_wfsed`), $`\tau_*'`$ includes the part of the waves. The function was made from
   experiments without waves, and the accuracy of this combination has not been checked.
 
@@ -2140,6 +2149,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^itakura80]: Itakura, T. and Kishi, T. (1980): Open channel flow with suspended sediments. *J. Hydraul. Div. ASCE*, 106(HY8), 1325–1343. (implemented in the form of eqs. (3)–(5) of chapter 4 of the iRIC textbook "Practical river hydraulics")
 [^vanrijn84]: van Rijn, L. C. (1984): Sediment pick-up functions. *J. Hydraul. Eng.*, 110(10), 1494–1502. doi:[10.1061/(ASCE)0733-9429(1984)110:10(1494)](https://doi.org/10.1061/%28ASCE%290733-9429%281984%29110%3A10%281494%29) (the formula and its range follow van Rijn et al. 2019; the original text has not been checked)
 [^vanrijn19]: van Rijn, L. C., Bisschop, R. and van Rhee, C. (2019): Modified sediment pick-up function. *J. Hydraul. Eng.*, 145(1), 06018017. doi:[10.1061/(ASCE)HY.1943-7900.0001549](https://doi.org/10.1061/%28ASCE%29HY.1943-7900.0001549)
+[^holmes96]: Holmes, R. R., Jr. (1996): Sediment transport in the lower Missouri and the central Mississippi Rivers, June 26 through September 14, 1993. *U.S. Geological Survey Circular*, 1120-I. <https://pubs.usgs.gov/publication/cir1120I> (measurements of suspended sediment and bed sand during the 1993 flood)
 [^rubey33]: Rubey, W. W. (1933): Settling velocities of gravel, sand, and silt particles. *Am. J. Sci.*, 25, 325–338.
 [^partheniades65]: Partheniades, E. (1965): Erosion and deposition of cohesive soils. *J. Hydraul. Div. ASCE*, 91(HY1), 105–139.
 [^blanckaert09]: Blanckaert, K. (2009): Saturation of curvature-induced secondary flow, energy losses, and turbulence in sharp open-channel bends: Laboratory experiments, analysis, and modeling. *J. Geophys. Res.*, 114, F03015. doi:10.1029/2008JF001137 (In sharp bends the secondary flow does not grow in proportion to the curvature but levels off: "saturation". As summarised by Blanckaert and de Vriend (2010); the paper itself not checked)

@@ -356,9 +356,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "4e59cb769a87d9c98e861367803b11dcafe7ad175c4ee83a24e6ed6a8aeb3a4c",
-      "target_sha256": "9ad57117f6f11218e3143fe57155f72cc9bb5fa33c651badfb277419b9e15fa6",
-      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
+      "source_sha256": "fdad3757a4669a2936001c1157a9616da1325a59be5f2dcb82bad22c7ca5ff0d",
+      "target_sha256": "7bdcc112ef6e4fb5ab4d8b3424d4fc05d7d95ff52ac01851cdcb4ce6f4a4ec2b",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -563,9 +563,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "b66fce20047fd9764893a17251a778f4b29a7df5739056426961e82caee61a4a",
-      "target_sha256": "5786eb7c4b0eb259678f8445e88aea9f84841e663a98482f0f572563da023022",
-      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
+      "source_sha256": "348e8ef3dc84a7bae6945c73b06e6317f7db282c46e8de38fdc92bdc9b960e81",
+      "target_sha256": "6bb83948fba8ece2d17da7ed71d72ef3897fda8104e55ab243730aa13fcdab3d",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

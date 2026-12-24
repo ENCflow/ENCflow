@@ -581,7 +581,8 @@ roughness `sed_rn` and with `f_suspbeta = 1` below. Its pickup is 10 to 20 times
 flume experiment of a tsunami it brings the concentration and the scour close to the measurements, but in six of the nine
 experiments it carries 1.5 to 2.6 times the measured sand inland: too much
 ([applications §1](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)).
-Do not rely on one formula; read the range over the formulas. The equations and limits are in the
+Do not rely on one formula; read the range over the formulas. In large rivers about 10 m deep, however, the sand concentration
+of 3 comes out about 100 times the measured one, so use 2 there. The equations and limits are in the
 [supplement](sediment.md#pickup-in-fast-flows-f_esform--3), and it is verified by
 [test/suspbeta](../../../test/suspbeta/en/README.md).
 
