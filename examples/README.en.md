@@ -7,6 +7,10 @@ holds a README, parameter files, scripts that build the inputs and
 scripts that plot the results. Verification cases with regression
 references are in [test/](../test/README.en.md); step-by-step teaching
 material is in [tutorials/](../tutorials/).
+[Verification and validation](../docs/en/validation.md) lists, field by
+field, how far the results agree with theory, experiments and field
+observations, where they do not, and which examples have nothing to
+compare with yet.
 
 Every example runs the same way.
 

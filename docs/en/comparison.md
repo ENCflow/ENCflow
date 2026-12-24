@@ -270,6 +270,8 @@ the table of Sec. 2, and the references in Sec. 4.
 - **Reproducibility**: bit reproducibility for any rank count, restart exactness, and the discipline of verifying
   results at ULP=0 (bit-for-bit identity) are explicitly guaranteed by almost no product, commercial ones included.
   They make a strong research reproducibility claim (the parallelization and restart-exactness rows of Sec. 2).
+  This means that the same result can be obtained again, not that it agrees with reality: how far the results agree
+  with theory, experiments and field observations is listed in [Verification and validation](validation.md).
 - **Portability (no external libraries)**: ENCflow uses no external libraries (only the standard MPI and OpenMP
   specifications), is written in Fortran only, and implements GeoTIFF and inflate (decompression) in-house; this
   portability has no parallel elsewhere.

@@ -1213,6 +1213,256 @@ class UsecasesTest(unittest.TestCase):
         self.assertEqual(check.visible("[章](a.md)+<strong>**b**</strong> `c`"), "章+b c")
 
 
+VAL_JA = """\
+# 検証の一覧
+
+| 列 | 前置きの表は調べない |
+|---|---|
+| a | — |
+
+## 分野ごとのまとめ
+
+| 分野 | 解析解・理論 | 実験・現地観測 |
+|---|---|---|
+| [1. 分野A](#1-分野a) | ダム破壊 | 水路の実験 |
+| [2. 分野B](#2-分野b) | 移流 | まだない |
+
+## 1. 分野A
+
+分野の要点。
+
+### 解析解・理論と比べる
+
+| 対象 | 比べる相手 | 合い方 | ケース |
+|---|---|---|---|
+| ダム破壊 | 解析解 | 1 % 以内 | [test/t1](../test/t1/README.md)<br>[e1](../examples/e1/README.md) |
+| 段落ち | 理論 | 2 % 以内 | [benchmark/b1](../examples/benchmark/b1/README.md) |
+
+### 実験・現地観測と比べる
+
+| 対象 | 比べる相手 | 合う所 | 合わない所 | ケース |
+|---|---|---|---|---|
+| 水路の流れ | 実験 | 水深 | 先端が遅れる | [e1](../examples/e1/detail.md) |
+
+### 理論とも計測とも比べていないもの
+
+保存則や性質だけを確かめるケースです。
+
+- [test/t2](../test/t2/README.md) — 水量が保たれる
+
+## 2. 分野B
+
+### 解析解・理論と比べる
+
+| 対象 | 比べる相手 | 合い方 | ケース |
+|---|---|---|---|
+| 移流 | 解析解 | 一致 | [test/t1](../test/t1/README.md) |
+
+### 実験・現地観測と比べる
+
+まだありません。
+
+### 理論とも計測とも比べていないもの
+
+- [e2](../examples/e2/README.md) — 流域の洪水
+"""
+
+VAL_EN = """\
+# Verification and validation
+
+## Summary by field
+
+| Field | Analytical solutions and theory | Experiments and field observations |
+|---|---|---|
+| [1. Field A](#1-field-a) | Dam break | Flume |
+| [2. Field B](#2-field-b) | Advection | None yet |
+
+## 1. Field A
+
+### Compared with analytical solutions and theory
+
+| Subject | Compared with | Agreement | Cases |
+|---|---|---|---|
+| Dam break | Analytical solution | Within 1 % | [test/t1](../../test/t1/en/README.md)<br>[e1](../../examples/e1/en/README.md) |
+| Drop | Theory | Within 2 % | [benchmark/b1](../../examples/benchmark/b1/en/README.md) |
+
+### Compared with experiments and field observations
+
+| Subject | Compared with | What agrees | What does not agree | Cases |
+|---|---|---|---|---|
+| Flow in a flume | Experiment | Depth | The front lags | [e1](../../examples/e1/en/detail.md) |
+
+### Compared with neither
+
+- [test/t2](../../test/t2/en/README.md) — Water volume is conserved
+
+## 2. Field B
+
+### Compared with analytical solutions and theory
+
+| Subject | Compared with | Agreement | Cases |
+|---|---|---|---|
+| Advection | Analytical solution | Equal | [test/t1](../../test/t1/en/README.md) |
+
+### Compared with experiments and field observations
+
+None yet.
+
+### Compared with neither
+
+- [e2](../../examples/e2/en/README.md) — Flood of a catchment
+"""
+
+VAL_CASES = ("test/t1", "test/t2", "examples/e1", "examples/e2", "examples/benchmark", "examples/benchmark/b1",
+             "test/Scripts", "examples/List_samples")
+
+
+def validation_repo(ja=VAL_JA, en=VAL_EN, extra=()):
+    root = Path(tempfile.mkdtemp())
+    write(root, "docs/validation.md", ja)
+    write(root, "docs/en/validation.md", en)
+    for case in (*VAL_CASES, *extra):
+        write(root, f"{case}/README.md", "x")
+        write(root, f"{case}/en/README.md", "x")
+    write(root, "examples/e1/detail.md", "x")
+    write(root, "examples/e1/en/detail.md", "x")
+    write(root, "test/t1/data/README.md", "ケースの中のデータの説明はケースに数えない")
+    (root / "test" / "no_readme").mkdir()
+    return root
+
+
+class ValidationTest(unittest.TestCase):
+    JA, EN = "docs/validation.md", "docs/en/validation.md"
+
+    def errors(self, **kw):
+        return check.check_validation(validation_repo(**kw))[0]
+
+    def one(self, marker, fragment, source=VAL_JA, **kw):
+        """誤りが 1 つだけで、marker の行を指し、fragment を含む"""
+        errors = self.errors(**kw)
+        self.assertEqual(len(errors), 1, errors)
+        rel = self.JA if source is VAL_JA else self.EN
+        self.assertTrue(errors[0].startswith(f"{rel}:{line_of(source, marker)}: "), errors[0])
+        self.assertIn(fragment, errors[0])
+        self.assertIn("developer.md §215", errors[0])
+
+    def test_clean(self):
+        errors, notes = check.check_validation(validation_repo())
+        self.assertEqual(errors, [])
+        self.assertIn(f"info: {self.JA}: 2 fields, 3 rows compared with theory, 1 with experiments or observations, "
+                      "2 cases compared with neither", notes)
+
+    def test_real_repository_is_clean(self):
+        errors, _ = check.check_validation(Path(check.__file__).resolve().parents[2])
+        self.assertEqual(errors, [])
+
+    def test_cases_to_cover(self):
+        self.assertEqual(check.validation_cases(validation_repo()),
+                         ["test/t1", "test/t2", "examples/benchmark/b1", "examples/e1", "examples/e2"])
+
+    def test_missing_case(self):
+        errors = self.errors(extra=("examples/new", "examples/benchmark/b2"))
+        self.assertEqual([e.partition(" is missing. ")[0] for e in errors],
+                         [f"{rel}: examples/{c}" for rel in (self.JA, self.EN) for c in ("benchmark/b2", "new")])
+        self.assertIn("'理論とも計測とも比べていないもの' (developer.md §215)", errors[0])
+
+    def test_table_and_list_exclude_each_other(self):
+        twice = "- [test/t2](../test/t2/README.md) — 水量が保たれる\n"
+        ja = VAL_JA.replace(twice, twice + "- [e1](../examples/e1/README.md) — もう 1 つ\n")
+        en_item = "- [test/t2](../../test/t2/en/README.md) — Water volume is conserved\n"
+        en = VAL_EN.replace(en_item, en_item + "- [e1](../../examples/e1/en/README.md) — another\n")
+        errors = self.errors(ja=ja, en=en)
+        self.assertEqual(len(errors), 2)
+        self.assertIn(f"{self.JA}:{line_of(ja, 'もう 1 つ')}: examples/e1 is in a table (line "
+                      f"{line_of(ja, '| ダム破壊 | 解析解 |')}) and also listed as", errors[0])
+        errors = self.errors(ja=VAL_JA.replace(twice, twice * 2), en=VAL_EN.replace(en_item, en_item * 2))
+        self.assertEqual(len(errors), 2)
+        self.assertIn(f"test/t2 is already listed at line {line_of(VAL_JA, twice.strip())}", errors[0])
+
+    def test_cells_are_filled_and_short(self):
+        for blank in ("", "—", "なし"):
+            self.one("| 水路の流れ |", "the cell '合わない所' is empty",
+                     ja=VAL_JA.replace("| 先端が遅れる |", f"| {blank} |"))
+        limit = check.VAL_LIMITS["ja"][1][3]
+        link = "[測](https://example.org/)"      # リンクは表示の文字だけを数える
+        self.assertEqual(self.errors(ja=VAL_JA.replace("先端が遅れる", link + "あ" * (limit - 1))), [])
+        self.one("| 水路の流れ |", f"the cell '合わない所' has {limit + 1} visible characters, over the limit of {limit}",
+                 ja=VAL_JA.replace("先端が遅れる", link + "あ" * limit))
+        limit = check.VAL_LIMITS["en"][2]
+        self.one("- [test/t2]", f"the description of test/t2 has {limit + 1} visible characters", source=VAL_EN,
+                 en=VAL_EN.replace("Water volume is conserved", "x" * (limit + 1)))
+        errors = self.errors(ja=VAL_JA.replace("| 段落ち | 理論 |", "| 段落ち |"))
+        self.assertTrue(any("a row has 3 cells; this table has 4 columns" in e for e in errors))
+
+    def test_links_to_the_cases(self):
+        errors = self.errors(ja=VAL_JA.replace("README.md)<br>[e1]", "README.md)・[e1]"))
+        self.assertTrue(errors[0].startswith(f"{self.JA}:{line_of(VAL_JA, '| ダム破壊 | 解析解 |')}: "))
+        self.assertIn("is not one link [name](page of the case); list one link per line, separated by <br>", errors[0])
+        self.one("| ダム破壊 | 解析解 |", "the link to test/t1 reads 't1'; write 'test/t1'",
+                 ja=VAL_JA.replace("[test/t1](../test/t1/README.md)<br>", "[t1](../test/t1/README.md)<br>"))
+        self.one("| 段落ち |", "../examples/benchmark/b1/x.md does not exist",
+                 ja=VAL_JA.replace("benchmark/b1/README.md", "benchmark/b1/x.md"))
+        self.one("| Drop |", "is not the English page of the case", source=VAL_EN,
+                 en=VAL_EN.replace("benchmark/b1/en/README.md", "benchmark/b1/README.md"))
+        errors = self.errors(ja=VAL_JA.replace("[benchmark/b1](../examples/benchmark/b1/README.md)",
+                                               "[benchmark](../examples/benchmark/README.md)"))
+        self.assertIn("../examples/benchmark/README.md is not a page of a test or example case", errors[0])
+
+    def test_list_items(self):
+        errors = self.errors(ja=VAL_JA.replace(" — 流域の洪水", ": 流域の洪水"))
+        self.assertIn(f"{self.JA}:{line_of(VAL_JA, '流域の洪水')}: an item of '理論とも計測とも比べていないもの' is",
+                      errors[0])
+        self.assertTrue(any("examples/e2 is missing" in e for e in errors))
+
+    def test_headings_of_a_field(self):
+        self.one("## 2. 分野B", "'2. 分野B': nothing under '実験・現地観測と比べる'",
+                 ja=VAL_JA.replace("まだありません。\n", ""))
+        self.one("## 2. 分野B", "'2. 分野B' lacks the heading '実験・現地観測と比べる'",
+                 ja=VAL_JA.replace("### 実験・現地観測と比べる\n\nまだありません。\n\n", ""))
+        errors = self.errors(ja=VAL_JA.replace("### 実験・現地観測と比べる\n\nまだ", "### 実験と比べる\n\nまだ"))
+        self.assertIn("the headings of a field are, once each and in this order, '解析解・理論と比べる', "
+                      "'実験・現地観測と比べる', '理論とも計測とも比べていないもの'; found '実験と比べる'", errors[0])
+        swapped = VAL_JA.replace("まだありません。\n", "まだありません。\n\n### 解析解・理論と比べる\n")
+        self.assertTrue(any("once each and in this order" in e for e in self.errors(ja=swapped)))
+        empty = VAL_JA.replace("- [e2](../examples/e2/README.md) — 流域の洪水\n", "").replace(
+            "| 移流 | 解析解 | 一致 | [test/t1](../test/t1/README.md) |",
+            "| 移流 | 解析解 | 一致 | [e2](../examples/e2/README.md) |")
+        self.assertTrue(any("'2. 分野B': no case under '理論とも計測とも比べていないもの'; remove the heading" in e
+                            for e in self.errors(ja=empty)))
+
+    def test_table_headers(self):
+        errors = self.errors(ja=VAL_JA.replace("| 合い方 |", "| 結果 |"))
+        self.assertTrue(any("the table header '| 対象 | 比べる相手 | 結果 | ケース |' is not '| 対象 | 比べる相手 | 合い方 | "
+                            "ケース |'" in e for e in errors))
+        self.one("分野の要点。", "tables go under the first two headings of a field",
+                 ja=VAL_JA.replace("分野の要点。\n", "| 余分 |\n|---|\n"))
+
+    def test_summary_table_lists_the_fields(self):
+        errors = self.errors(ja=VAL_JA.replace("| [2. 分野B](#2-分野b) | 移流 | まだない |\n", ""))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("should list the numbered sections, one row each and in order", errors[0])
+
+    def test_english_page_lists_the_same_cases_in_the_same_order(self):
+        lines = VAL_EN.split("\n")
+        i = line_of(VAL_EN, "| Dam break | Analytical solution |") - 1
+        lines[i], lines[i + 1] = lines[i + 1], lines[i]
+        self.one("| Dam break | Analytical solution |",
+                 "'1. Field A', 'Compared with analytical solutions and theory': entry 1 should be test/t1, "
+                 "examples/e1, as in docs/validation.md", source=VAL_EN, en="\n".join(lines))
+        extra = "| Drop 2 | Theory | Equal | [benchmark/b1](../../examples/benchmark/b1/en/README.md) |\n"
+        self.assertTrue(any("entry 3 should be nothing more" in e
+                            for e in self.errors(en=VAL_EN.replace("| Drop |", extra + "| Drop |"))))
+        cut = VAL_EN[:VAL_EN.index("## 2. Field B")].replace("| [2. Field B](#2-field-b) | Advection | None yet |\n", "")
+        errors = self.errors(en=cut)
+        self.assertTrue(any("1 numbered sections, while docs/validation.md has 2" in e for e in errors))
+        self.assertTrue(any("examples/e2 is missing" in e for e in errors))
+
+    def test_missing_page(self):
+        root = validation_repo()
+        (root / self.EN).unlink()
+        self.assertEqual(check.check_validation(root)[0], [f"{self.EN}: not found"])
+
+
 DEPS_MAKEFILE = """\
 include ../make.inc
 PAR_OBJ\t= m_parallel_$(MODE).o
