@@ -1,0 +1,8 @@
+# 揚水した井戸そのものの、揚水の終わりの水位の低下。
+# 出典: Wichita と Grand Island は Water-Supply Paper 887 の 149〜150 ページの 2 つの表(井戸の効率の見積もりに使われた半径 r1 と、実測の低下 s1)、
+# Cape Cod は Professional Paper 1629 の本文(井戸の内径 8 インチ)と付録 II の表 A(cape_cod.csv の F507-080 の最後の値)。URL は wichita.csv と
+# cape_cod.csv。rw_ft = 井戸の半径 (ft)、s_ft = 水位の低下 (ft)
+test,rw_ft,s_ft
+wichita,1.17,15.0
+grand_island,1.0,20.0
+cape_cod,0.3333,4.35
