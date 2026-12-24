@@ -1014,21 +1014,16 @@ module m_swflow_enc
       integer, intent(in) :: i, j, in, jn
       real :: w
     end function
-    ! 静的な開口補正を、全壊した破堤口の割合だけ戻す(build_fwd・sblk が使う。§219)
-    pure module function breach_near(j) result(res)
-      integer, intent(in) :: j
-      logical :: res
-    end function
+    ! 静的な開口補正を、全壊した破堤口の割合だけ戻す(build_fwd の最後の段)・その割合(sblk も使う。§219)
+    module subroutine release_breach_fwd(g, s, jlo, jhi)
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(in) :: s
+      integer, intent(in) :: jlo, jhi
+    end subroutine
     pure module function opening_share(g, s, ic, jc, il, jl) result(w)
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
       integer, intent(in) :: ic, jc, il, jl
-      real :: w
-    end function
-    pure module function opening_release(g, s, ia, ja, ib, jb) result(w)
-      type(t_geoinfo), intent(in) :: g
-      type(t_state), intent(in) :: s
-      integer, intent(in) :: ia, ja, ib, jb
       real :: w
     end function
     pure module function swall_edge(g, i, j, in, jn) result(res)
@@ -5032,8 +5027,8 @@ end subroutine
 !   同じ確保範囲)。
 !   各 (k,ie,je) の書き手は 1 つ(行 je のループ)= OpenMP 競合なし。
 !   全ランクがハロ交換済みの h, z から同じ式で冗長構築する(決定的)。
-!   全壊した破堤口のそば(brel。f_br_flow = 1。§219)では、静的な開口補正 frw が河道どうしの辺へ振り替えたままの
-!   通過幅を、壁が開いた割合だけ戻す(opening_release)。開いた斜め先は、sblk がその割合だけ塞がり率を数える
+!   全壊した破堤口のそば(f_br_flow = 1。§219)では、静的な開口補正 frw が河道どうしの辺へ振り替えたままの
+!   通過幅を、壁が開いた割合だけ戻す(最後の段の release_breach_fwd)。開いた斜め先は、sblk がその割合だけ塞がり率を数える
 !----------------------------------------------------------------------
 subroutine build_fwd(p, g, s)
   type(t_sysparam), intent(in) :: p
@@ -5043,7 +5038,6 @@ subroutine build_fwd(p, g, s)
   integer :: mw                   ! 仮想壁面の辺の扱い(fwd_wall の 0〜3)
   real :: nb, sh, s1d, ka, kb
   logical :: ok_c, ok_n, plane, walls
-  logical :: brel                 ! この行の近くに破堤サイトがあり、河道どうしの辺の開口補正を戻しうるか
 
   if (p%initialized) continue  ! 引数未使用の警告を抑制
   walls = opt%f_wall_length > 0 .and. (chn%have_vwall .or. chn%have_pwall)
@@ -5061,11 +5055,9 @@ subroutine build_fwd(p, g, s)
   ! スロットは書き手がなく確保時の 1.0 のままなので、毎ステップの全域
   ! 初期化は不要: 走査する各スロットを計算の直前に 1.0 へ戻す(書き手は
   ! 行 j のループだけなので OpenMP の競合もない。§79)
-  !$omp parallel do schedule(dynamic) private(i, j, nb, sh, ok_c, ok_n, mw, brel) firstprivate(ka, kb) &
+  !$omp parallel do schedule(dynamic) private(i, j, nb, sh, ok_c, ok_n, mw) firstprivate(ka, kb) &
   !$omp   default(none) shared(jlo, jhi, g, chn, dcp, plane, walls, s, geo, s1d)
   do j = jlo, jhi
-    brel = .false.
-    if (chn%have_breach) brel = breach_near(j)
     do i = g%wx(1,j), g%wx(2,j)
       chn%fwd(:, i, j) = 1.0
       ok_c = fwd_cell(g, i, j)
@@ -5090,7 +5082,6 @@ subroutine build_fwd(p, g, s)
               + sblk(g, s, i+1, j, i, j-1, i, j, kb, mw == 2) + sblk(g, s, i+1, j, i, j+1, i, j, kb, mw == 2)) / 2
           if (nb > 0) chn%fwd(4,i,j) = (geo%lpy + nb * geo%ldy) / geo%lpy
         end if
-        if (brel) chn%fwd(4,i,j) = chn%fwd(4,i,j) * opening_release(g, s, i, j, i+1, j)
       end if
       if (j < g%ny) then
         ! 成分2: (i,j)-(i,j+1)。斜め先は (i±1,j+1) と (i±1,j)
@@ -5107,7 +5098,6 @@ subroutine build_fwd(p, g, s)
               + sblk(g, s, i, j+1, i-1, j, i, j, kb, mw == 2) + sblk(g, s, i, j+1, i+1, j, i, j, kb, mw == 2)) / 2
           if (nb > 0) chn%fwd(2,i,j) = (geo%lpx + nb * geo%ldx) / geo%lpx
         end if
-        if (brel) chn%fwd(2,i,j) = chn%fwd(2,i,j) * opening_release(g, s, i, j, i, j+1)
         if (i < g%nx) then
           ! 成分1: (i,j)-(i+1,j+1)。両端が共有する側方セル (i+1,j), (i,j+1)
           if (walls) mw = fwd_wall(g, s, i, j, 8, i+1, j+1)
@@ -5119,7 +5109,6 @@ subroutine build_fwd(p, g, s)
                 + sblk(g, s, i+1, j+1, i, j+1, i, j, ka, mw == 2)) / 2 * s1d
             if (sh > 0 .and. geo%l8(1) > 0) chn%fwd(1,i,j) = 1.0 + sh / geo%l8(1)
           end if
-          if (brel) chn%fwd(1,i,j) = chn%fwd(1,i,j) * opening_release(g, s, i, j, i+1, j+1)
           ! 成分3: (i,j+1)-(i+1,j)。共有する側方セル (i+1,j+1), (i,j)
           if (walls) mw = fwd_wall(g, s, i, j+1, 3, i+1, j)
           if (ok_n .and. mw /= 1 .and. mw /= 3 .and. fwd_cell(g, i+1, j) .and. fwd_pair(g, i, j+1, i+1, j)) then
@@ -5129,12 +5118,14 @@ subroutine build_fwd(p, g, s)
                 + sblk(g, s, i+1, j, i, j, i, j+1, ka, mw == 2)) / 2 * s1d
             if (sh > 0 .and. geo%l8(3) > 0) chn%fwd(3,i,j) = 1.0 + sh / geo%l8(3)
           end if
-          if (brel) chn%fwd(3,i,j) = chn%fwd(3,i,j) * opening_release(g, s, i, j+1, i+1, j)
         end if
       end if
     end do
   end do
   !$omp end parallel do
+
+  ! 全壊した破堤口のそばの開口補正(§219)。破堤のない計算の上の走査に手間を足さないように、別に走査する
+  if (chn%have_breach) call release_breach_fwd(g, s, jlo, jhi)
 
   ! 側方 Neumann の辺の境界面(枠外へ出る面)は上の走査が書かない(1.0 のまま)。辺の
   ! 法線方向に一つ内側の(平行移動した)内部の面の係数を写す(§90)

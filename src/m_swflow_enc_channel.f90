@@ -13,8 +13,8 @@ submodule(m_swflow_enc) m_swflow_enc_channel
   !                          nvfortran だけ効かない点は adv_edge と同じ。§3)。
   !                         全壊した破堤口の流れ(breach_flow。§219)も含む
   !   - breach_share      : 全壊した破堤口として開いている割合(掃流砂などが通す分。§219)
-  !   - opening_release   : 全壊した破堤口のそばで、静的な開口補正 frw を戻す係数(build_fwd が
-  !                         掛ける。breach_near・opening_share とともに §219)
+  !   - release_breach_fwd: 全壊した破堤口のそばで、静的な開口補正 frw の振り替えを戻す(build_fwd の最後の段。§219)
+  !   - opening_share     : 堤防壁の向こうの斜め先が、全壊した破堤口として開いている割合(sblk も使う。§219)
   !   - pwall_kind / pwall_apply : 水田の区画の畦畔(仮想壁面)と落水口の装置則による
   !                         エッジの上書き(水田貯留の表現 B。登録は
   !                         m_swflow_enc_set_plot_walls。developer.md §127.8、
@@ -2182,10 +2182,37 @@ end function
 
 
 !----------------------------------------------------------------------
-! エッジの行 j の近くに破堤サイトがあって、河道どうしのエッジの開口補正を戻しうるか(build_fwd が行ごとに呼ぶ。§219)
+! 全壊した破堤口のそばの河道どうしの辺で、静的な開口補正 frw の振り替えを、壁が開いた割合だけ戻す(f_br_flow = 1。§219)
+!   build_fwd が作った動的な係数 fwd に、opening_release の比を掛ける。破堤のある計算だけが、build_fwd の最後に呼ぶ。
+!   走査する行と辺、書き手の分担(行 j のループが (k,i,j) を書く)は、build_fwd と同じ
+!----------------------------------------------------------------------
+module subroutine release_breach_fwd(g, s, jlo, jhi)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: jlo, jhi
+  integer :: i, j
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(jlo, jhi, g, s, chn, dcp)
+  do j = jlo, jhi
+    if (.not. breach_near(j)) cycle
+    do i = g%wx(1,j), g%wx(2,j)
+      if (i < g%nx .and. j >= dcp%js - 1) chn%fwd(4,i,j) = chn%fwd(4,i,j) * opening_release(g, s, i, j, i+1, j)
+      if (j >= g%ny) cycle
+      chn%fwd(2,i,j) = chn%fwd(2,i,j) * opening_release(g, s, i, j, i, j+1)
+      if (i >= g%nx) cycle
+      chn%fwd(1,i,j) = chn%fwd(1,i,j) * opening_release(g, s, i, j, i+1, j+1)
+      chn%fwd(3,i,j) = chn%fwd(3,i,j) * opening_release(g, s, i, j+1, i+1, j)
+    end do
+  end do
+  !$omp end parallel do
+end subroutine
+
+
+!----------------------------------------------------------------------
+! エッジの行 j の近くに破堤サイトがあって、河道どうしのエッジの開口補正を戻しうるか(release_breach_fwd が行ごとに呼ぶ。§219)
 !   行 j のエッジの両端は行 j・j+1 で、斜め先は行 j−1〜j+2。サイトの河道セルは、そのどれかの行にある
 !----------------------------------------------------------------------
-pure module function breach_near(j) result(res)
+pure function breach_near(j) result(res)
   integer, intent(in) :: j
   logical :: res
   integer :: jr
@@ -2219,11 +2246,11 @@ end function
 ! 全壊した破堤口のそばで、静的な開口補正 frw(build_channel_frw)を戻す係数(f_br_flow = 1。§219)
 !   frw は、初期化時の壁の有無で、塞がれた斜めの通過幅を、河道どうしのエッジ (ia,ja)-(ib,jb) へ振り替えてある。壁が
 !   全壊すると斜めのエッジも水を通すので、そのままでは同じ通過幅を二重に数える。振り替えの件数(両端のセルから見た
-!   塞がりの平均)から、開いた割合(opening_share)を引いた振り替えとの比を返す。build_fwd が動的な係数 fwd に掛ける
+!   塞がりの平均)から、開いた割合(opening_share)を引いた振り替えとの比を返す。動的な係数 fwd に掛ける
 !   ので、水の流量・セルの平均の流速・土砂の流束のどれにも同じに効く。振り替えの量は nblk・nblk_y・diag_reassign と
 !   同じ。全部開けば、堤防のない計算と同じ通過幅になる
 !----------------------------------------------------------------------
-pure module function opening_release(g, s, ia, ja, ib, jb) result(w)
+pure function opening_release(g, s, ia, ja, ib, jb) result(w)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer, intent(in) :: ia, ja, ib, jb
