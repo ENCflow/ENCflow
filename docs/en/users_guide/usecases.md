@@ -676,7 +676,7 @@ in Part I of the user's guide.
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
 | [Floods and debris flows with driftwood](#uc-driftwood) | [Driftwood](driftwood.md) (+ [Sediment and landform change](geomorph.md)) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[test/driftwood](../../../test/driftwood/en/README.md) |
-| [Wood jams at bridges and dams, and bypass flooding](#uc-bridge-jam) | [Driftwood](driftwood.md) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) |
+| [Wood jams at bridges and dams, and bypass flooding](#uc-bridge-jam) | [Driftwood](driftwood.md) | [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[woodjam_flume](../../../examples/woodjam_flume/en/README.md) |
 | [Clogging of slit dams and culvert inlets by wood](#uc-culvert-jam) | [Driftwood](driftwood.md) + [Structures](structure.md) | [test/driftwood](../../../test/driftwood/en/README.md) |
 | [Trees of coastal and riparian forests washed away](#uc-tree-loss) | [Trees washed out and overturned](vegloss.md) + [Sediment and landform change](geomorph.md) (+ [Driftwood](driftwood.md)) | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegloss](../../../test/vegloss/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
@@ -694,10 +694,13 @@ in Part I of the user's guide.
   individual logs, geometric judgement of whether a log catches, and impact forces are out of scope.
 
 <a id="uc-bridge-jam"></a>**Backwater and bypass flooding from driftwood jams at bridges and permeable dams**
-- Trapping ratio fn_dwtrap (given) on the permeable cells of bridges and dams. Jam resistance f_dwjam = 1 (the coefficients
-  dw_jamcd, dw_jamphi are calibration values). Compare three cases: no wood, f_dwjam = 0 and 1.
-- Whether wood catches is not judged. The shape and collapse of jams and pressure flow under girders are out of scope. There
-  is no comparison with measured backwater yet.
+- Trapping ratio fn_dwtrap (given) on the permeable cells of bridges and dams. Jam resistance f_dwjam = 1. Compare three
+  cases: no wood, f_dwjam = 0 and 1.
+- The coefficients of the resistance, dw_jamcd and dw_jamphi, are calibration values. The defaults fit flume experiments with
+  jams formed by wood arriving together with branches and leaves. For the largest case, a jam packed as a box without gaps, use
+  larger values ([choosing the coefficients](driftwood.md#capture-and-jamming-at-structures-fn_dwtrap)).
+- Whether wood catches is not judged. The shape and collapse of jams and pressure flow under girders are out of scope. The
+  backwater at bridges has not been compared with measurements.
 
 <a id="uc-culvert-jam"></a>**Reduced discharge when slit-dam openings or culvert inlets are clogged by wood**
 - Represent the opening by a culvert with culv_jam = 1 (of the wood in the inlet cell, the share the culvert draws of the water

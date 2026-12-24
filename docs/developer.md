@@ -128,7 +128,7 @@
 ### 流木
 
 - 現行: [流木](users_guide/driftwood.md)・[流木モデルの解説](users_guide/driftwood_models.md)
-- 記録: [§50](developer/050.md)・[§50.12](developer/050.md)(test/driftwood の判定 (3) を遷緩点を越えた正味の運搬に。土石流で生じた流木の運搬は未検定)・[§213.6](developer/213.md)(海岸林の林床の侵食と木の流出: 試作で見た効き方と案)・[§208](developer/208.md)(木の流出と倒伏 fn_vegloss: 失われた木の材積を流木へ渡す)・[§209](developer/209.md)(例題 tsunami_treeloss: 津波で海岸林の木が失われる過程)・[§219](developer/219.md)(規定底面運動の変位を、立木の侵食連行で侵食に数えない。検定 test/driftwood)
+- 記録: [§50](developer/050.md)・[§50.12](developer/050.md)(test/driftwood の判定 (3) を遷緩点を越えた正味の運搬に。土石流で生じた流木の運搬は未検定)・[§213.6](developer/213.md)(海岸林の林床の侵食と木の流出: 試作で見た効き方と案)・[§208](developer/208.md)(木の流出と倒伏 fn_vegloss: 失われた木の材積を流木へ渡す)・[§209](developer/209.md)(例題 tsunami_treeloss: 津波で海岸林の木が失われる過程)・[§219](developer/219.md)(規定底面運動の変位を、立木の侵食連行で侵食に数えない。検定 test/driftwood)・[§226](developer/226.md)(例題 woodjam_flume。集積の抵抗の係数を水路の実験と比べ、集積のでき方ごとの目安を示す)
 
 ### 溶岩流
 
@@ -406,3 +406,4 @@
 - [§223](developer/223.md) 例題 examples/snowpack_snotel: 米国の観測網 SNOTEL の 33 の観測所で 10 年分の積雪水量を計算し、日ごとの観測と比べる(2026-12-24。利用者の指示「はい、積雪の例題を作り始めてください」)
 - [§224](developer/224.md) 運動量の拡散項を、仮想壁面のエッジに通さない(2026-12-24。利用者の承認「拡散項の修正も進めて」)
 - [§225](developer/225.md) 例題 examples/culvert_flume: 箱形カルバートの流量と上流の水位を、縮尺 1/6 の水路の実験(Charbeneau ら 2002・2004)と比べる(2026-12-24。利用者の指示「次はカルバートの流量の例題を作り始めてください」)
+- [§226](developer/226.md) 例題 examples/woodjam_flume: 流木の集積による堰上げを、水路の実験(Schalko 2018)と比べる(2026-12-24。利用者の指示「はい、流木の堰上げの例題を作り始めてください」)

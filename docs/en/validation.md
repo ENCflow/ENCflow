@@ -78,7 +78,7 @@ An overview of what has been compared.
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiment of rip currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
-| [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | None yet |
+| [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | Flume experiments on the backwater of driftwood jams |
 | [10. Water quality](#10-water-quality) | Numerical diffusion, complete mixing, precipitation and dissolution of salt, washoff | Washoff of street sediment, tracer in a canal (field) |
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
@@ -480,8 +480,10 @@ Examples that have nothing to compare with yet.
 ## 9. Driftwood and debris of buildings
 
 The backwater of jammed driftwood, the clogging of culverts, and where and when trees are lost to the flow agree with the formulas they
-assume. The coefficients of those formulas, the way trees fall, and the movement of driftwood and debris themselves have been compared
-neither with experiments nor with the field.
+assume. Compared with flume experiments on the backwater of driftwood jams, the default coefficients fit jams formed by wood that arrives
+together with branches and leaves, but give too low a rise for jams packed as a box and too high a rise for jams of arriving logs only. How
+much wood is captured, the loss of clogged culverts, the way trees fall, and the movement of driftwood and debris have been compared neither
+with experiments nor with the field.
 
 ### Compared with analytical solutions and theory
 
@@ -493,8 +495,13 @@ neither with experiments nor with the field.
 
 ### Compared with experiments and field observations
 
-None yet. Comparisons with flume experiments of driftwood jamming at bridges, with surveys of flood and tsunami debris, and with surveys of
-trees lost from coastal forests are needed.
+| Subject | Compared with | What agrees | What does not agree | Cases |
+|---|---|---|---|---|
+| Backwater of a driftwood jam packed as a box | 548 flume tests at 1:30 and 1:6 (Schalko 2018) | With the measured packing ratio and fitted drag coefficients (1.7 for logs only, more with the share of branches and leaves), the median ratio is 0.98 and 0.99, and 89 % of the tests are within ±30 % | With the default coefficients, the median ratio is 0.80 for logs only and 0.34 with branches and leaves. The computed depth at the downstream end of the jam is lower | [woodjam_flume](../../examples/woodjam_flume/en/README.md) |
+| Backwater of a driftwood jam formed by arriving wood | 41 points of flume tests of the same study (read from a figure) | For the 11 points with branches and leaves, the ratio with the default coefficients is 0.86–1.21 | For the 30 points with logs only, the median ratio with the default coefficients is 1.75 (a drag coefficient of 0.3 fits). The more wood, the more the computation exceeds the measurements | [woodjam_flume](../../examples/woodjam_flume/en/README.md) |
+
+Comparisons with experiments in which wood jams at bridges, with surveys of flood and tsunami debris, and with surveys of trees lost from
+coastal forests are still missing.
 
 ### Compared with neither
 

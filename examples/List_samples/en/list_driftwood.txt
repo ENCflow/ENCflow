@@ -68,11 +68,15 @@
                                     !   a given, the module does not judge whether a log is caught)
   !f_dwjam = 1                      ! effect of the jam on the flow (0: ledger only,
                                     !   1: drag in the cells holding the jam)
-  !dw_jamcd = 1.0                   ! drag coefficient C_D of the jam (calibration value;
-                                    !   the default 1.0 is provisional)
+  !dw_jamcd = 1.0                   ! drag coefficient C_D of the jam (calibration value). Flume
+                                    !   experiments fit about 1 with branches and leaves and about
+                                    !   0.3 for logs only when arriving wood forms the jam (packing
+                                    !   ratio 0.3); for a jam packed as a box, 1.7 for logs only and
+                                    !   about 5 and 8 when the volume of branches and leaves is 5 %
+                                    !   and 10 % of that of the logs (example woodjam_flume)
   !dw_jamphi = 0.3                  ! packing ratio of the jam (solid / bulk volume; 0-1;
-                                    !   calibration value; acts through (1-phi)^3 in the drag
-                                    !   coefficient 2 C_D/(pi d (1-phi)^3))
+                                    !   calibration value; 0.2-0.5 in the field; acts through
+                                    !   (1-phi)^3 in the drag coefficient 2 C_D/(pi d (1-phi)^3))
   !dw_jamgrow = 0.09                ! cells whose jammed amount (m3/m2) reaches this get a
                                     !   capture ratio of 1; until then the capture ratio rises from
                                     !   E to 1 in proportion to the jammed amount (not given =

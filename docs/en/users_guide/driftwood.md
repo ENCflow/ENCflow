@@ -21,6 +21,7 @@ driftwood, and where and how much of it arrives and deposits".
 - [Combinations and restrictions](#combinations-and-restrictions)
 - [Verification cases](#verification-cases)
 - [Worked example: backwater and bypass flooding from driftwood jammed at a bridge](#worked-example-backwater-and-bypass-flooding-from-driftwood-jammed-at-a-bridge)
+- [Worked example: backwater of a driftwood jam compared with flume experiments](#worked-example-backwater-of-a-driftwood-jam-compared-with-flume-experiments)
 - [Worked example: timber influx from a coastal log yard by storm surge](#worked-example-timber-influx-from-a-coastal-log-yard-by-storm-surge)
 - [What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy)
 
@@ -135,8 +136,8 @@ parameters:
 | dw_vfloat | — | velocity threshold of refloat (m/s; required with dw_wfloat > 0; must be >= dw_vstop) |
 | fn_dwtrap | — | map of the capture ratio E (0–1; same matrix format as the terrain; 0 = no capture). Giving it enables [capture and jamming at structures](#capture-and-jamming-at-structures-fn_dwtrap) |
 | f_dwjam | 1 | effect of the jam on the flow. 0: ledger only (no effect on the flow), 1: drag in the cells holding the jam |
-| dw_jamcd | 1.0 | drag coefficient C_D of the jam (calibration value) |
-| dw_jamphi | 0.3 | packing ratio φ of the jam (solid volume / bulk volume; 0 < φ < 1; calibration value) |
+| dw_jamcd | 1.0 | drag coefficient C_D of the jam (calibration value; guide values in [choosing the coefficients](#capture-and-jamming-at-structures-fn_dwtrap)) |
+| dw_jamphi | 0.3 | packing ratio φ of the jam (solid volume / bulk volume; 0 < φ < 1; calibration value; guide values as above) |
 | dw_jamgrow | — | cells whose jammed amount (m³/m²) reaches this capture all the wood; until then the capture ratio rises from E to 1 in proportion to the jammed amount (not given = the capture ratio stays constant) |
 
 The jam at a culvert inlet is enabled per culvert by the selector `culv_jam`
@@ -216,7 +217,7 @@ a constant capture ratio (the comparison in
 ENCflow's own simplification; the log length and the remaining width of the opening are not
 considered.
 
-**Drag formula and coefficients**
+**Drag formula**
 
 On the edges of the cells holding the jam, a drag in the same semi-implicit form as the
 friction is added:
@@ -232,19 +233,54 @@ $`C_D`$ the drag coefficient `dw_jamcd`. The $`\min`$ expresses that wood that d
 the water column (piled above the surface) adds no drag. The derivation and the sources are in
 [Driftwood models explained](driftwood_models.md) §6.
 
-- The drag is set by the solid volume of the jam. For the same solid volume per unit channel
+- **The drag is set by the solid volume of the jam.** For the same solid volume per unit channel
   width, the backwater is almost the same whether the wood sits in one cell or is split over
   two, and whatever the grid spacing.
-- **The coefficients are calibration values.** φ acts through (1 − φ)³, so the sensitivity is
-  large: φ = 0.2, 0.3, 0.4, 0.5 give κ₀ = 4.1, 6.2, 9.8, 17 m⁻¹ (d = 0.3 m, C_D = 1). Branches,
-  leaves and fine organic matter filling the jam are reported to raise the loss greatly
-  ([the explanation](driftwood_models.md) §6). Treat C_D and φ together as one calibration
-  value. The defaults 1.0 and 0.3 are provisional, and the model has not yet been compared with
-  measured backwater.
+- **Once the full depth is packed, more wood adds no drag.** This is the state in which the
+  jammed amount of the cell ÷ depth has reached φ. The drag is then set by the length of the jam.
+  It acts on the edges on both sides of the cells holding the jam, so a jam of N cells in a row
+  along the flow has the length of N + 1 cells.
+- **When you place wood computed from the size of a jam, count only the part below the water
+  surface.** If a cell is as wide as the jam is long, or wider, wood piled up above the surface is
+  also counted as an obstruction, and the backwater comes out too large (1.5–1.9 times for the
+  conditions of the experiments below).
 - Comparing three cases with the same settings — no driftwood, wood carried without acting on
   the flow (`f_dwjam = 0`) and a growing blockage (`f_dwjam = 1`) — isolates the effect of the
   blockage. The start time of the blockage, the water level upstream of the bridge and the
   discharge bypassing the bridge can be read from `driftwood.csv`, probes and transects.
+
+**Choosing the coefficients**
+
+`dw_jamcd` (drag coefficient) and `dw_jamphi` (packing ratio) are calibration values, and the values that
+fit differ greatly with the way the jam forms. Compared with flume experiments in which a jam blocked the
+full width, the following values are a guide (example
+[woodjam_flume](../../../examples/woodjam_flume/en/README.md); how they were obtained and the
+sources are in [the explanation](driftwood_models.md) §6).
+
+| How the jam forms | Wood | `dw_jamphi` | `dw_jamcd` | Backwater, computed ÷ measured (median) | Tests compared |
+|---|---|---|---|---|---|
+| arriving wood | with branches and leaves | 0.3 (default) | 1.0 (default) | 1.01 | 11 points |
+| arriving wood | logs only | 0.3 (default) | 0.3 | 1.01 (1.75 with the defaults) | 30 points |
+| packed as a box | logs only | solid volume of the logs ÷ bulk volume of the jam | 1.7 | 0.98 (0.80 with the defaults) | 334 tests |
+| packed as a box | with branches and leaves | same (value before adding branches and leaves) | 1.7 × (1 + 35 × volume of branches and leaves ÷ solid volume of the logs) | 0.99 (0.34 with the defaults) | 214 tests |
+
+- **To calculate how wood collects during a flood, start with the defaults.** Wood deposited by floods is
+  reported to contain 3–15 % of branches and leaves. The defaults fit the experiments with 8 % and 16 % of
+  them. However, there are only two such experiments.
+- **To estimate the largest backwater that can occur, use the values for a box.** This is a jam packed without
+  gaps over the full width and to above the water surface. When the volume of branches and leaves is 5 % of
+  that of the logs, `dw_jamcd` is about 5, and at 10 % about 8.
+- **Even for the same amount of wood, the backwater differs several times over.** In an estimate for the same
+  amount of logs in a river 3 m deep, it ranges from 0.6 to 5.8 m with the coefficients of the table. Do not
+  rely on the defaults alone; vary the values and look at the spread of the results.
+- **The values for a box are too large for wood caught at a single bridge pier.** Water passes at the sides of
+  a jam that blocks only part of the width of a cell.
+- **The packing ratio has a large effect.** φ = 0.2, 0.3, 0.4, 0.5 give κ₀ = 4.1, 6.2, 9.8,
+  17 m⁻¹ (d = 0.3 m, C_D = 1). Field jams are reported to have packing ratios of 0.2–0.5. The values of
+  `dw_jamcd` for arriving wood go together with φ = 0.3.
+- **`dw_dlog`, `dw_jamcd` and `dw_jamphi` are one value for the whole computation.** They cannot be
+  changed from place to place. They also act on the loss of a jam at a culvert inlet (below),
+  which has not been compared with measurements.
 
 **Jam at a culvert inlet (culv_jam)**
 
@@ -326,6 +362,8 @@ block it.
 - The shape of the jam (growing upstream, floating at the surface, diving under the deck).
   The ledger is only the volume in the capture cells, and wood that does not fit in the water
   column adds no drag.
+- The water surface and the velocity inside the jam. The drop where the water leaves the jam is not
+  represented, so the depth at the downstream end of the jam is lower than in the experiments.
 - Collapse and re-release of the jam, and the loss of the bridge. The jam does not move.
 - Pressure flow under the deck and overflow over the deck. The bridge has no deck.
 - The displacement of water by the wood.
@@ -365,7 +403,7 @@ the practical values are in [the explanation](driftwood_models.md) §4):
 | Tsunami through coastal forest / log yard | as above | coastal forest 1e-3 to 1e-2, log yard 0.5-1.0 m³/m² | dw_hrec = normal depth + 1-2 m, dw_vrec 0, dw_wrec 5e-4 (within the surge) | dw_wstop 0.005, dw_vstop 0.05 | example tsunami_town (chain with house destruction). For trees whose loss also reduces the drag of the forest, use [fn_vegloss](vegloss.md) (example tsunami_treeloss) |
 | Upper-bound reach (hazard map) | per case | as above | as above | dw_vstop 0, dw_wfloat 0 | use Wd9999; the remaining amount is sensitive to dw_vstop and dw_wfloat (timberyard README) |
 | Trapping by works (two-case comparison) | per case | as above | as above | as above | difference of Wd9999 with and without dams, sand basins or culverts |
-| Blockage and backwater at bridges and open check dams | per case | as above | as above | dw_vstop 0 (no stopping in the slack water upstream of the jam) or the value of the case | capture ratio (a given) in `fn_dwtrap`; compare three cases, `f_dwjam` 0 and 1 and no driftwood; look at Wj and the water level upstream |
+| Blockage and backwater at bridges and open check dams | per case | as above | as above | dw_vstop 0 (no stopping in the slack water upstream of the jam) or the value of the case | capture ratio (a given) in `fn_dwtrap`; `dw_jamcd` and `dw_jamphi` from "Choosing the coefficients" above; compare three cases, `f_dwjam` 0 and 1 and no driftwood; look at Wj and the water level upstream |
 | Blockage of the outlet of a slit dam or the mouth of a buried conduit | per case | as above | as above | as above | the opening as a [culvert](structure.md) with `culv_jam = 1`; compare `f_dwjam` 0 and 1; look at `vol_jam_m3` and the water level upstream |
 
 **Practical guidance** (from the Japanese sabo planning manual; sources
@@ -511,6 +549,17 @@ packing ratio are changed, the relation between the jam volume and the backwater
 gradually-varied-flow formula and the simulation), the outputs to read (`vol_jam_m3` of
 `driftwood.csv`, probes and transects) and the limits of accuracy.
 
+## Worked example: backwater of a driftwood jam compared with flume experiments
+
+[examples/woodjam_flume](../../../examples/woodjam_flume/en/README.md) compares the backwater from the
+drag of the jam with experiments that measured how much the depth upstream rose behind a driftwood jam
+blocking the full width of a flume (scales 1/30 and 1/6; `make && make -j4 run` for 196 computations,
+about 6 minutes with four at a time). There are 548 tests with jams packed as a box and 41 points with
+jams formed by arriving wood. The README explains the comparison of the default coefficients with
+coefficients fitted to the experiments, the relation between the share of branches and leaves and the
+drag coefficient, how the backwater changes with the grid and the placement of the wood, how to choose
+the coefficients, and an estimate at the size of a river.
+
 ## Worked example: timber influx from a coastal log yard by storm surge
 
 An idealized experiment of the Isewan-typhoon type — timber floating in
@@ -557,16 +606,26 @@ timber impact forces.
   mobilized, stops or refloats is decided by the draft of the representative log and by thresholds of depth and velocity
   with rates. The thresholds and the rate of hydraulic mobilization have no standard value in practice and are
   quantities to calibrate ([explanation §4](driftwood_models.md#4-sources-of-the-practical-values)).
-- **The capture ratio and the jam coefficients are given values and placeholders**: the fraction caught at a structure is
-  not computed but set by the given capture ratio. The drag coefficient and packing fraction of jams (1.0 and 0.3 by
-  default) are provisional values, not yet checked against measured backwater. The example
-  [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) shows the range of results when the capture
-  assumptions and the packing fraction are varied.
+- **The capture ratio is a given**: the fraction caught at a structure is not computed but set by the given capture ratio.
+  The example [bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md) shows the range of results when the
+  capture assumptions and the packing ratio are varied.
+- **The coefficients of the jam are calibration values, to be used with a range**: with the default drag coefficient and
+  packing ratio (1.0 and 0.3), the backwater fits experiments with jams formed by wood that arrives together with branches and
+  leaves (ratio 0.86–1.21; 11 points), but it is too high for logs only (median 1.75) and too low for jams packed as a box
+  (0.80 for logs only, 0.34 with branches and leaves). How the jam forms is not computed, so the user chooses the coefficients
+  (example [woodjam_flume](../../../examples/woodjam_flume/en/README.md)).
+- **The more wood there is, the more the backwater tends to be overestimated**: in flume experiments, the first wood blocks the
+  section of the flow, and the wood that arrives later attaches to the upstream side of the jam and adds little to the backwater.
+  ENCflow increases the drag in proportion to the amount until the full depth is packed.
+- **Only steady flow through jams blocking the full width has been compared for the backwater**: jams at a single bridge pier,
+  beds whose sand can be scoured, jams of full size and the backwater while the discharge changes have not been compared with
+  measurements.
 - **What has been verified**: the test [test/driftwood](../../../test/driftwood/en/README.md) checks the conservation of
   wood volume and deposition, that wood from hydraulic mobilization is carried past a knickpoint, the backwater from
   the resistance of jams (the solution of the gradually varied flow equation), the capture ratio and the loss at culvert
   inlets (the flow law). The transport of wood from erosional entrainment is not checked. No test or example compares
-  with the amount or reach of driftwood in real floods, and the values of the examples are model values.
+  with the amount or reach of driftwood in real floods, and the values of the examples (except woodjam_flume) are model
+  values.
 
 ## References
 
