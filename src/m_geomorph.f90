@@ -256,14 +256,13 @@ module m_geomorph
   end type
 
   type t_fixation
-    ! 定着(f_fixation)。§84.6。定着度 a は s%fx(出力 Fx)
+    ! 定着(f_fixation)。§84.6。定着度 a は s%fx(出力 Fx)、定着面の基準高 zref は s%fxz
     real :: tfix = 0.0               ! 定着時間 T_fix (s。地形時間)
     real :: ctau = 0.0               ! 定着時の限界掃流力の増分比 c_τ
     real :: dzreset = 0.0            ! 定着面からの累積浸食深のリセット閾値 (m)
     real :: cn = 0.0                 ! 定着時の粗度の増分比 c_n(0 = 粗度に効かせない。§84.8)
     real :: tdec = 0.0               ! 冠水時の減衰時間 T_dec (s。地形時間。0 = 減衰なし。§84.13)
     real :: ctaub = 0.0              ! 河岸侵食の河岸セルに効かせる増分比 c_τ,b(§84.13)
-    real, allocatable :: zref(:,:)   ! 定着面の基準高 (m)(帯±ハロ。私有 save の 2 面目)
     integer :: nreset = 0            ! 浸食でリセットしたセル更新数(累計。ランク局所)
     integer :: nfix = 0              ! τ*c,eff で流砂を止めた/減らしたエッジ数(累計)
   end type
@@ -2491,7 +2490,6 @@ subroutine m_geomorph_dispose(gm, p, g, s)
   if (allocated(gm%ct)) deallocate(gm%ct)
   if (allocated(gm%ct0)) deallocate(gm%ct0)
   if (allocated(gm%flv%rsec)) deallocate(gm%flv%rsec)
-  if (allocated(gm%fix%zref)) deallocate(gm%fix%zref)
   if (allocated(gm%dbr%fx)) deallocate(gm%dbr%fx)
   if (allocated(gm%dbr%tsel)) deallocate(gm%dbr%tsel)
   if (allocated(gm%dbr%rel)) deallocate(gm%dbr%rel)

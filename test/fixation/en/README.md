@@ -8,13 +8,15 @@ A bar in a straight channel checks whether fixation grows on a bar that dries at
 erosion once a flood submerges it. The growth of the degree of fixation $`a`$ and its decay under water are compared with
 analytic solutions, and the effects of fixation (the bar is not eroded, $`a`$ returns to 0 when the bar is eroded, the
 roughness slows the flow, suspended sediment settles) are judged by comparison with configurations without fixation and
-by inequalities. The equations are in "Fixation" of the
+by inequalities. That a subsidence of the ground as a whole (prescribed bed motion) is not counted as erosion is checked
+by agreement with the configuration without the subsidence. The equations are in "Fixation" of the
 [sediment transport supplement](../../../docs/en/users_guide/sediment.md) §3.
 
 The degree of fixation of the dry bar and banks at 10 minutes matches the analytic value 0.811124 within 4.0e-14 in the
 saved values, and the decay of the submerged bar matches the analytic solution within a relative 6.4e-13. During the
 20 minutes of the flood, the bar without fixation loses 6.5 mm on average, and the bar fixed with c_τ = 100 is not eroded
-in a single cell.
+in a single cell. Lowering the ground uniformly by 0.2 m during the flood leaves the degree of fixation and the change of
+the ground equal, to round-off, to those of the run without the subsidence.
 
 **Contents**
 
@@ -63,6 +65,7 @@ the scour at the inflow end, which has no sediment supply, and at the free-outfl
 | susp_on | on + suspended sediment (equilibrium concentration by the linear excess-shear formula; `f_esform = 1`) | 8 |
 | susp_on2 | on + suspended sediment (Itakura–Kishi formula; `f_esform = 2`) | 8 |
 | susp_on3 | on + suspended sediment (pickup function of van Rijn; `f_esform = 3`, default coefficient) | 8 |
+| sub | on + prescribed bed motion (`fn_bedmotion`): between 20 and 21 minutes, while the bar is submerged, all cells subside equally by 0.2 m (twice dz_reset) | 10 |
 | rt1 → rt2 | rough split into two runs at 10 minutes; rt2 restarts from the save of rt1 | 1, restart agreement |
 
 ## Theory
@@ -128,8 +131,16 @@ c_τ → ∞ corresponds to it. T_fix and c_τ have no standard values in the li
 (developer.md §84.12). The reset by accumulated erosion depth, the decay under water, and the effects on roughness and
 suspended sediment are simplifications of ENCflow's own.
 
-**What is compared.** Growth and decay are compared with the analytic solutions above, and the effects with the
-configurations without fixation (off, susp_off); properties that must follow from the rules are also checked ($`a = 0`$ in
+**Subsidence of the ground as a whole.** When the ground subsides in an earthquake, the fixed surface (the surface layer
+held by roots) moves with it, so the displacement is not erosion. The displacement that the prescribed bed motion adds to
+the ground level $`z`$ is also added to $`z_{\mathrm{ref}}`$, and $`z_{\mathrm{ref}} - z`$ does not change. If all cells
+move equally, the slopes of the ground and of the water surface and the depths do not change, and the boundaries (inflow
+of discharge and free outflow) do not depend on the elevation, so the flow, the degree of fixation and the change of the
+ground are those of the run without the subsidence.
+
+**What is compared.** Growth and decay are compared with the analytic solutions above, the effects with the
+configurations without fixation (off, susp_off), and the subsidence with the configuration without it (on); properties
+that must follow from the rules are also checked ($`a = 0`$ in
 wet cells, $`0 \le a \le 1`$, and the reset invariant $`z_{\mathrm{ref}} - z \le dz_{\mathrm{reset}}`$).
 
 | Symbol | Meaning | Unit |
@@ -216,6 +227,14 @@ $`-360\ln(1 - a^{\mathrm{on}})`$.
 \max_{\text{channel}}\left|a^{\mathrm{decay}}\right| = 0
 ```
 
+**10. A subsidence is not counted as erosion** (final saved values of sub and on; all cells).
+
+```math
+\max\left|a^{\mathrm{sub}} - a^{\mathrm{on}}\right| < 10^{-9},
+\qquad
+\max\left|z^{\mathrm{sub}} - \left(z^{\mathrm{on}} - 0.2\ \mathrm{m}\right)\right| < 10^{-9}\ \mathrm{m}
+```
+
 `Run.sh` also checks that `state.dat` and `geomorph_fixation.dat` of `save_rt/`, restarted as rt1 → rt2, are
 byte-identical to the straight run rough. There is no comparison with a reference.
 
@@ -241,6 +260,7 @@ reach, and the grey band marks the rows of the bar.
 | 7 | ratio of the bar speeds / section discharge | 0.237/0.480 = 0.494 / on 1.758, rough 1.716 m³/s | below 0.7 / 1.7 ± 5 % | pass |
 | 8 | smallest and mean Δz of the bar (susp_on / susp_on2 / susp_on3) and the mean of susp_off | 0.4, 49.5 mm / 0.4, 58.2 mm / 0.1, 57.0 mm and −1.8 mm | smallest positive, means differ by more than 20 mm | pass |
 | 9 | relative deviation of decay / differences in banks and channel | 6.43e-13 / 0, 0 | below 1e-3 / 0 | pass |
+| 10 | difference of $`a`$ between sub and on / remainder of the ground-level difference after removing the subsidence | 0 / 2.5e-13 m | 1e-9 / 1e-9 m | pass |
 | restart | saves of rt1 → rt2 and rough | byte-identical | identical | pass |
 
 | Configuration | a of the bar (means at 10, 20, 30 minutes) | mean Δz of the bar (mm) | range of Δz of the bar (mm) | Δz of row 12 (mm) | Δz of row 13 (mm) |
@@ -285,6 +305,10 @@ reach, and the grey band marks the rows of the bar.
   0.0117 for sand of 0.2 mm). In a real computation, use the grain roughness `sed_rn` together with this formula
   ("Pickup in fast flows" of the [supplement](../../../docs/en/users_guide/sediment.md)). This test looks only at the
   fixed bar; the scour of the channel is not judged.
+- In sub the submerged bar subsides by 0.2 m within one minute, and yet its $`a`$ keeps the mean of 0.838 and the change of
+  the ground is that of on. A program that does not move the fixed surface with the ground counts this subsidence as
+  erosion: $`a`$ returned to 0 in every cell of the bar, which was then eroded like a bar without fixation (smallest Δz
+  −5.8 mm after removing the subsidence; a computation not included in Run.sh).
 - Outside the judged reach, the column just downstream of the non-erodible columns (column 6) is scoured in the flood
   (0.29 m in on), and the largest depth in the screen output (0.57 m at 30 minutes of on) is there. The ramps reduce this
   scour but do not remove it (a reach that is not judged).
@@ -301,6 +325,8 @@ reach, and the grey band marks the rows of the bar.
 - There is a single flood in a straight channel. The development of a meandering channel under repeated floods and low
   water is shown by `param_fix.txt` and `param_fixsusp.txt` of the example
   [examples/meander](../../../examples/meander/en/README.md).
+- Only a subsidence that is equal in all cells is checked. A subsidence that varies in space changes the slopes, and with
+  them the flow and the sediment transport, so it cannot be compared with the run without the subsidence.
 - Fixation does not act on angle-of-repose avalanching. Its effect on bank erosion (`fix_ctau_bank`) is checked by fix0
   and fix1 of [test/berode](../../berode/en/README.md).
 
@@ -308,24 +334,24 @@ reach, and the grey band marks the rows of the bar.
 
 ```
 make
-./Run.sh            # serial (11 runs; at most about 8 minutes on 1 thread)
+./Run.sh            # serial (12 runs; at most about 9 minutes on 1 thread)
 ./Run_MPI.sh 2      # MPI (N ranks; default 2)
 python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```
 
 There is no comparison with a reference. `Check_fixation.py` and the restart comparison of `Run.sh` judge pass or fail.
 `Run.sh` copies the final states to `save_<configuration>_serial/`, and `Run_MPI.sh` also checks that the MPI
-`state.dat` and `geomorph_fixation.dat` are byte-identical to them (with the default build and np = 2, all 9
+`state.dat` and `geomorph_fixation.dat` are byte-identical to them (with the default build and np = 2, all 10
 configurations agree). A computation not included in Run.sh: the saves of serial and MPI (np = 2, 4) runs built with
 strict math flags (-O2 -ffp-contract=off) are byte-identical (developer.md §84.6, §84.8), and np = 2, 4 are recorded as
 byte-identical to the serial run with the `-Ofast` flags too (§84.13).
 
 | File | Contents |
 |---|---|
-| `make_init.py` | generates the ground (`zinit.txt`), the initial depth (`hinit.txt`) and the soil thickness (`sdinit.txt`); shares the rows of the channel and the bar and the columns of the judged reach with `Check_fixation.py` and `Fig.py` |
-| `param_off.txt` and 10 others | parameters of each configuration |
-| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 11 configurations, judge, compare the restart |
-| `Check_fixation.py` | the pass criteria (items 1–9) |
+| `make_init.py` | generates the ground (`zinit.txt`), the initial depth (`hinit.txt`) and the soil thickness (`sdinit.txt`); shares the rows of the channel and the bar and the columns of the judged reach with `Check_fixation.py` and `Fig.py`. With `bm` it also makes the displacement history of configuration sub (`bm_*.txt`) |
+| `param_off.txt` and 11 others | parameters of each configuration |
+| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 12 configurations, judge, compare the restart |
+| `Check_fixation.py` | the pass criteria (items 1–10) |
 | `Fig.py` | Figures 1 and 2 |
 | `result_<configuration>/` | output of H, V, Z, Sd and Fx (0, 10, 20, 30 minutes) |
 | `save_<configuration>/` | final state (`state.dat`, `geomorph_fixation.dat`); `save_rt1/` is the save of rt1 at 10 minutes |
@@ -336,9 +362,12 @@ byte-identical to the serial run with the `-Ofast` flags too (§84.13).
   it and choose its values
 - [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — the parameters `f_fixation`, `fix_tfix`,
   `fix_ctau`, `fix_dzreset`, `fix_cn`, `fix_tdec`
+- [Prescribed bed motion](../../../docs/en/users_guide/bedmotion.md) §10 — displacement of the ground and the rules that
+  measure erosion
 - developer.md §84.6 (fixation), §84.8 (capture of suspended sediment and dynamic roughness), §84.13 (decay under water
   and the bank coefficient), §84.12 (checking the coefficients against the literature), §84.7 (conveyance of the rows
-  next to the walls), §214 (the pickup function of van Rijn)
+  next to the walls), §214 (the pickup function of van Rijn), §215 (displacement of the prescribed bed motion and the
+  reference level of erosion)
 - docs/meander_plan.md §3.4 (study of fixation)
 - [test/berode](../../berode/en/README.md), [test/bendsed](../../bendsed/en/README.md),
   [test/repose](../../repose/en/README.md)

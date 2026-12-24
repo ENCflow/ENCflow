@@ -146,7 +146,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [bendsed/](bendsed/) | 90° 湾曲水路の流砂方向補正で外岸が内岸より深くなり、補正なしでは逆になり、left と right が鏡像になること | 掃流砂 fluv_slope・f_secflow | 自己検証 |
 | [berode/](berode/) | 乾いた河岸の側岸侵食で、接する河岸だけが後退し損失体積が K_b に比例し体積が保存され、崩落土塊の崖錐が侵食を遮り、安息角崩落が段差を保つと崩落が止まること | 掃流砂 f_berode、崩落 f_rockfall(rf_bank)、f_repose | 解析・自己検証 |
 | [repose/](repose/) | 乾いた 45° の砂山が崩れ、終わりの勾配が安息角 30° に届いて超えず、体積が保存されること | f_repose | 解析 |
-| [fixation/](fixation/) | 低水で露出した砂州の定着で、成長則の解析解に合い、定着した砂州が出水で削られず、累積の侵食でリセットされること | 掃流砂・浮遊砂 f_fixation、fix_cn | 解析・自己検証 |
+| [fixation/](fixation/) | 低水で露出した砂州の定着で、成長則の解析解に合い、定着した砂州が出水で削られず、累積の侵食でリセットされること | 掃流砂・浮遊砂 f_fixation、fix_cn、規定底面運動 fn_bedmotion | 解析・自己検証 |
 | [bedfines/](bedfines/) | 河床の細粒分の帳簿で、細粒 100 % が無効時とビット一致し、固体総量と細粒分が機械精度で保存され、給砂の細粒分の在庫が堆積に等しいこと | 掃流砂・浮遊砂 f_bedfines、fines_la、fines_frac0 | 解析・自己検証 |
 | [sedfeed/](sedfeed/) | 直線水路の区間流入への給砂で、容量給砂が入口の河床を固定し、給砂の台帳が機械精度で閉じ、開境界の流出を二重に数えないこと | 掃流砂 fluv_bcfeed・fluv_bcfeed_fac、inflow_qb、inflow_cs_eq | 解析・自己検証 |
 | [fluvroute/](fluvroute/) | 掃流砂を辺の水の流量に沿って配ると、一様な流れでは従来と一致し、急勾配の水路の市松状の振動が育たず、体積が保存されること | 掃流砂 fluv_route | 解析・自己検証 |
@@ -182,7 +182,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [avalanche/](avalanche/) | 流れ型の雪崩が走路の雪を取り込んで成長し、止まって堆積するまでの過程で、雪の量が保存されること | 等価流体 f_dbres・f_dbed・積雪 | 解析 |
 | [bedslide/](bedslide/) | 動く底層の速さが Voellmy 則の解析値に合い、湖への突入と土石流からの引き渡しで湖底に届き(突入は波も立てる)、保存則が成り立つこと | 動く底層 f_bedslide | 解析 |
 | **流木・家屋破壊** | | | |
-| [driftwood/](driftwood/) | 土石流と流木の混合流れ・洪水による流失と、構造物やカルバートの流入口での捕捉と集積で、材積の保存と堰上げの解析解が成り立つこと | 流木 fn_driftwood、fn_dwtrap、culv_jam | 解析 |
+| [driftwood/](driftwood/) | 土石流と流木の混合流れ・洪水による流失と、構造物やカルバートの流入口での捕捉と集積で、材積の保存と堰上げの解析解が成り立つこと | 流木 fn_driftwood、fn_dwtrap、culv_jam、規定底面運動 fn_bedmotion | 解析・自己検証 |
 | [bldgdebris/](bldgdebris/) | 氾濫流による家屋破壊と瓦礫の疎通・保存則。流木との併用、空隙率の帰還 | 家屋破壊 fn_bldgdebris | 解析 |
 | [gvchange/](gvchange/) | 空隙率変更手続きの単体検定(体積保存。時間ループは回さない) | m_state_set_gv | 単体テスト |
 | [bldgdrag/](bldgdrag/) | 家屋のある水路の等流の水深と流速が、家屋の抗力を含む運動方程式の釣り合いの理論値に一致すること(§107) | 家屋群の抗力 fn_gv・fn_bb、cd・kk | 解析 |

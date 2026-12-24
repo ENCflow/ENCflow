@@ -16,6 +16,10 @@
 !   e = z + h を回復し、z のハロを交換する(geomorph・extz と同じ契約)。
 !   増分適用なので geomorph・lavaflow・bedslide と同じランで z を動かして
 !   も衝突しない。sd は変えない(岩盤面 z − sd が変位する)。
+!   侵食を測る基準の地盤高(木の流出 s%vgz・立木の侵食連行 s%dwz・定着面
+!   s%fxz)にも同じ増分を加える: 変位は地盤ごとの上下で、侵食・堆積ではない
+!   (§215)。標高で与える量(堤防の天端・破堤の底・構造物の敷高など)は
+!   動かさない。
 !   運動量(u, v, m, n)は触らない。
 !
 !   【時刻歴の持ち方】帯形状の 3 枚(da: 直前のスナップショット、db: 次、
@@ -275,7 +279,7 @@ subroutine m_bedmotion_calc(bm, p, g, s, it)
   real, allocatable :: d(:,:)
   real :: t, dd
   integer :: i, j
-  logical :: last
+  logical :: last, have_fx
 
   if (.not. bm%enabled) return
   if (bm%stage == 2) return
@@ -300,14 +304,18 @@ subroutine m_bedmotion_calc(bm, p, g, s, it)
   call interp(bm, t, d)
 
   ! 適用は窓の和集合(全域なら帯全体)に限定する
+  have_fx = allocated(s%fxz)
   !$omp parallel do private(i, j, dd) &
-  !$omp   default(none) shared(dcp, bm, g, d, s)
+  !$omp   default(none) shared(dcp, bm, g, d, s, have_fx)
   do j = max(dcp%js, bm%jw1), min(dcp%je, bm%jw2)
     do i = max(g%wx(1,j), bm%iw1), min(g%wx(2,j), bm%iw2)
       if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
       dd = d(i,j) - bm%dprev(i,j)
       if (dd /= 0.0) s%z(i,j) = s%z(i,j) + dd
-      if (s%vl_active) s%vgz(i,j) = s%vgz(i,j) + dd   ! 木は地盤と一緒に動く(侵食に数えない。§208)
+      ! 侵食を測る基準の高さも地盤と一緒に動かす(変位を侵食に数えない。§208・§215)
+      if (s%vl_active) s%vgz(i,j) = s%vgz(i,j) + dd
+      if (s%dw_active) s%dwz(i,j) = s%dwz(i,j) + dd
+      if (have_fx) s%fxz(i,j) = s%fxz(i,j) + dd
       bm%dprev(i,j) = d(i,j)
     end do
   end do

@@ -21,6 +21,7 @@ developer.md §50 (in Japanese).
 5. [Parameters and the basis of their defaults](#5-parameters-and-the-basis-of-their-defaults)
 6. [Capture and jamming at structures](#6-capture-and-jamming-at-structures)
 7. [Verification cases](#7-verification-cases)
+8. [Changes that altered results (for comparing with earlier versions)](#8-changes-that-altered-results-for-comparing-with-earlier-versions)
 
 ## 1. Ledgers and transfer rules
 
@@ -54,7 +55,11 @@ structures; §6) → ③ → ④ → dam capture → period-maximum update. A ce
 still tested for refloating in ④ if enabled. The entrainment test uses the
 net lowering from the reference elevation $`z_{ref}`$ (at initialisation;
 the saved value on restart), not the accumulated erosion increments, and
-does not distinguish which process lowered $`z`$.
+does not distinguish which process lowered $`z`$. The subsidence or uplift
+given by a [prescribed bed motion](bedmotion.md), however, is not erosion,
+because the trees and their roots move with the ground: the displacement
+added to $`z`$ is also added to $`z_{ref}`$, and $`z_{ref} - z`$ does not
+change.
 
 ## 2. Draft of the representative log
 
@@ -354,10 +359,19 @@ The limits of this formulation are as follows.
 
 ## 7. Verification cases
 
-- [test/driftwood](../../../test/driftwood/en/README.md): volume conservation and deposition for both erosion entrainment and hydraulic recruitment, transport over a slope break of wood recruited hydraulically (wood from erosion entrainment stops nearby because the flow on the test slope is shallower than the draft, so its transport is not checked), and comparison of saved states from split and uninterrupted runs. Capture and jamming at structures are checked in a straight channel: volume conservation (including the jam), agreement of the backwater from the drag of the jam with the solution of the gradually-varied-flow equation above (ratio of the rises 1.005; 0.986 where the packing limit is active), the capture ratio (0.304 for 0.3), the capture ratio rising with the jam through `dw_jamgrow` (jammed shares 0.439 and 0.933 for the solutions 0.4345 and 0.928 above), byte identity of the flow with `f_dwjam = 0` with a run without driftwood, and split continuation. The loss at a culvert inlet is checked in a set-up that drains an upstream pool through a single culvert: the discharge obtained from the decrease of the storage agrees with the discharge law including the loss of the jam at that time (within 0.04 % in the weir regime with $`C_A`$ = 6.2, and within 0.12 % through the full-pipe and weir regimes with $`C_A`$ = 0.74), the flow with `culv_jam = 0` and with `f_dwjam = 0` is byte-identical to a run without driftwood, and split continuation. The capture at the inlet is checked in a set-up with a culvert that draws 15 % of the main flow: the jammed share (0.1510) agrees with the share of the water drawn (0.1512).
+- [test/driftwood](../../../test/driftwood/en/README.md): volume conservation and deposition for both erosion entrainment and hydraulic recruitment, transport over a slope break of wood recruited hydraulically (wood from erosion entrainment stops nearby because the flow on the test slope is shallower than the draft, so its transport is not checked), and comparison of saved states from split and uninterrupted runs. Capture and jamming at structures are checked in a straight channel: volume conservation (including the jam), agreement of the backwater from the drag of the jam with the solution of the gradually-varied-flow equation above (ratio of the rises 1.005; 0.986 where the packing limit is active), the capture ratio (0.304 for 0.3), the capture ratio rising with the jam through `dw_jamgrow` (jammed shares 0.439 and 0.933 for the solutions 0.4345 and 0.928 above), byte identity of the flow with `f_dwjam = 0` with a run without driftwood, and split continuation. The loss at a culvert inlet is checked in a set-up that drains an upstream pool through a single culvert: the discharge obtained from the decrease of the storage agrees with the discharge law including the loss of the jam at that time (within 0.04 % in the weir regime with $`C_A`$ = 6.2, and within 0.12 % through the full-pipe and weir regimes with $`C_A`$ = 0.74), the flow with `culv_jam = 0` and with `f_dwjam = 0` is byte-identical to a run without driftwood, and split continuation. The capture at the inlet is checked in a set-up with a culvert that draws 15 % of the main flow: the jammed share (0.1510) agrees with the share of the water drawn (0.1512). For the motion of the ground as a whole, lowering or raising the erosion-entrainment set-up uniformly by 1 m with a prescribed bed motion leaves the driftwood ledger equal to that of the run without the motion.
 - [examples/bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md): backwater and bypass flooding from driftwood jammed at a bridge (comparison of no driftwood, a jam that does not act on the flow and a jam with drag; spread from the capture assumption and the packing ratio; the relation between the jam volume and the backwater compared with the gradually-varied-flow formula above).
 - [examples/timberyard](../../../examples/timberyard/en/README.md): timber influx from a log yard by storm surge (comparison of countermeasures: delaying the release, moving the yard away, raising the seawall; a supplement compares the deposition parameters; the impact-force postprocessing).
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): coastal forest and log yard in a tsunami, chained with house destruction (supplement).
+
+## 8. Changes that altered results (for comparing with earlier versions)
+
+With the same input, versions before the following dates give different results. The table is a guide when comparing with results run
+earlier. No setting reproduces the earlier results. The development record (developer.md) is in Japanese.
+
+| Date | What changed | Effect on the results | Development record |
+|---|---|---|---|
+| 2026-12-24 | The reference elevation $`z_{ref}`$ of the erosion entrainment moves with the displacement of the prescribed bed motion (`fn_bedmotion`) (§1) | Runs that combine the erosion entrainment of driftwood (`dw_droot`) with a prescribed bed motion whose displacement is comparable to `dw_droot`. Until then a subsidence was counted as erosion: when it exceeded `dw_droot` (default 0.5 m), all the trees became driftwood even where no water had arrived. An uplift made the erosion look smaller by the amount of the uplift (in configurations 7 and 7′ of test/driftwood, 12.0 m³ and 0 m³ of the trees became driftwood; now both give 5.6 m³, as in the run whose ground does not move). Cells whose trees are managed by `fn_vegloss` do not change | §215 |
 
 ## References
 

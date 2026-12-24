@@ -36,7 +36,10 @@ immobile. Deposited volume `wd` is not added to bed elevation `z`.
   initialization (the saved value on restart); `z` is the current elevation.
   This tests **net lowering from the reference**, not the accumulated sum
   of erosion increments. It has no depth or speed test and does not
-  distinguish which process lowered `z`.
+  distinguish which process lowered `z`. In a subsidence or uplift given by a
+  [prescribed bed motion](bedmotion.md), the trees move with the ground, so
+  `zref` moves by the same displacement and the motion is not counted as
+  erosion.
 - **③ Stopping / deposition (`hd → wd`)**: transfer all `hd` in dry cells
   (`h ≤ dd`). Otherwise, deposit at rate `dw_wstop` when `H < hf` or
   `V < dw_vstop`, where `hf` is the representative log draft.
@@ -450,6 +453,11 @@ field.
   surges). Hydraulic recruitment also works without geomorph. Erosion
   entrainment does not trigger unless z falls below the reference level
   by more than the rooting threshold.
+- Can be combined with a [prescribed bed motion](bedmotion.md) (`fn_bedmotion`). The subsidence or uplift of an
+  earthquake is not counted as erosion, so the standing trees stay even where the ground subsides by more than the
+  rooting depth. They become driftwood when the flow, such as a tsunami, meets the conditions of hydraulic recruitment
+  or erosion entrainment ([differences from earlier
+  versions](driftwood_models.md#8-changes-that-altered-results-for-comparing-with-earlier-versions)).
 - In cells whose trees are managed by [Trees washed out and overturned](vegloss.md) (`fn_vegloss`), the rules
   of hydraulic recruitment and erosion entrainment do not act. The share 1 − `vl_resid` of the standing stock
   becomes floating wood in the step in which the trees are lost, and the rest stays in the standing stock.

@@ -158,20 +158,20 @@
     {
       "source": "docs/users_guide/bedmotion.md",
       "target": "docs/en/users_guide/bedmotion.md",
-      "source_sha256": "0a28839e2130077cce4e665309fb18b07f74d925a4cbedf400b59620dfff2084",
-      "target_sha256": "e9034bc55dac486b72623cb119bf9913066cc43a2f412eeb86941c10f949103d",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "dadd9a7aed6756b274ee23411036dc6df66283036fcd27cf4c5875680eb228f7",
+      "target_sha256": "4464c54f5978a0e7674a82fb9e1497153d59bac87c2e19c43b344c0f2abba7e3",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §215): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/bedmotion_models.md",
       "target": "docs/en/users_guide/bedmotion_models.md",
-      "source_sha256": "335d17936c2a245c42cbde209a8b43be441afb25b292c2cd7a5b192da1d0697a",
-      "target_sha256": "54cf316dd7203fb7e130ac15c391206b3440233b38047ec0fc5111678df1f7b0",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "ee1dcdf3b465b206cdef4d8abbb7948adcdd9d29c5d69ace209aed0da8a70baf",
+      "target_sha256": "d54332c4cf7d8852b54ae166d42cdbd399addfaf889860090b513a0077be7297",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §215): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/bldgdebris.md",
@@ -275,20 +275,20 @@
     {
       "source": "docs/users_guide/driftwood.md",
       "target": "docs/en/users_guide/driftwood.md",
-      "source_sha256": "0059ec81c50f69dcbd7ea07b49d0dddbb5e1538b2cb3b889a6c96eca6b15bb1c",
-      "target_sha256": "937472aacd19fc2a569bdc4effa73bc31bc58349e2970df1544030138f0f9615",
-      "reviewer": "Claude (Claude Code session; tsunami_treeloss: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "637f2a76fd8e57f652ba8e4349be4c424aa2123d46a18845f748a1200a20db49",
+      "target_sha256": "202e3cdfbb63da35c0c54f94b1a41fdff3d89f03bf49d75d65263e860ca3aca4",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §215): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",
       "target": "docs/en/users_guide/driftwood_models.md",
-      "source_sha256": "e24277f22ae32eb726084122a5d827bf4dc5f5ce7799caefceede07a98bfd833",
-      "target_sha256": "1892c3dc88330aa616c7b6758a70d8cf4a7cebcc2569f3c91b40a6f44417ae27",
-      "reviewer": "Claude (Claude Code session; loss of trees by scour and overturning (fn_vegloss) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
+      "source_sha256": "3c2467b6b8d346681b3877efafbf33a8ec1b9fe71e60a9071677037510a194bd",
+      "target_sha256": "bf321b9552a9f2dfaa2c51a8f5a7a70ead08bfc745c5bf52cf9e0bf7ec67d6d7",
+      "reviewer": "Claude (Claude Code session; compared the passages on the reference elevations that move with a prescribed bed motion)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/dry_head_cap.md",
@@ -554,11 +554,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "87ce7c8f9874169868d1e74e38363c9780f8939de362960ab1135a41969dc6d0",
-      "target_sha256": "d667f6d44a1cdbbec44bce4d3de829983672f3d59d93d3f9ac49bb9d72c60834",
-      "reviewer": "Claude (Claude Code session; only the numbers of cited developer.md sections and handoff items changed; compared by script: the same numbers the same number of times in both languages)",
+      "source_sha256": "41a2b9a5e1dd981f7151eac68e395306f77631d0cd40b9b6599b73b8d6f35c67",
+      "target_sha256": "b050cb5817a25b29940b31e86e3f4a74dd9f98f2b3460ee08906af275e5cd3d7",
+      "reviewer": "Claude (Claude Code session; compared the passages on the reference elevations that move with a prescribed bed motion)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -5927,11 +5927,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "8a8503dc41fba271605c03e409f9b499cb89dccf7059cee73604a02ec2fdc764",
-      "target_sha256": "4cbcf91cfb6ac367d7ba027d1af37becc4c8660ffc36e9bc713cb0dd7c3b02a8",
-      "reviewer": "Claude (Claude Code session; merge of main (wq_pool_frac, developer.md §206) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the number of parameters, changed on both sides, was set to the sum in both languages), and the merged passages were read)",
+      "source_sha256": "09119b32a3d107160525d408ba5c3a02b32f2e661e925c053a99e7e5e79966d4",
+      "target_sha256": "88dd11f31623cafb025dacca8b17a82ee8feef8db3bcff76c28f8209ee5c2b44",
+      "reviewer": "Claude (Claude Code session; compared the rows of driftwood and fixation)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/avalanche/README.md",
@@ -7196,11 +7196,11 @@
     {
       "source": "test/driftwood/README.md",
       "target": "test/driftwood/en/README.md",
-      "source_sha256": "eda6f8b29606ec6a772f39df061432601455468b094145affc13528f3da298f6",
-      "target_sha256": "b0158affbcc8e4ce8bc4801386069dc623b8c9ca241c5c5d1e0c0639f12f09a7",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "53bdcad236abe1468429bf35451e92cbb68671f96faec09ed801edf6f257a308",
+      "target_sha256": "57d15eb237d48b49c96926f7dd688cf17ce22dddb2ac373b248b0082dcb3ffe3",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §215): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "test/driftwood/figs/driftwood.webp",
@@ -7349,9 +7349,9 @@
     {
       "source": "test/fixation/README.md",
       "target": "test/fixation/en/README.md",
-      "source_sha256": "44d007782d7743e657c591ceb949b3d66ff417db576aa7afa836790e7a429c6c",
-      "target_sha256": "594cb70daeb9c8f60cdfaa9c759b2b34623da31a21671f156b0aa395f3ad0cc7",
-      "reviewer": "Claude (Claude Code session; only the number of a cited section of the development record changed, §206 → §214, in both languages; checked with git diff)",
+      "source_sha256": "b3699b16c2bdcce427036461134b49655fbd5f163f04c3898384cd1a9ac59c9c",
+      "target_sha256": "a7c29ede7ceb7476c3e69cc80a970d18967e6b2c31a8464622c90f6211e7b23b",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §215): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
