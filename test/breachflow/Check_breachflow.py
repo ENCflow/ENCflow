@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/breachflow の判定(全壊した破堤口の流れと土砂。&list_channel_breach の f_br_flow。developer.md §218。
+"""test/breachflow の判定(全壊した破堤口の流れと土砂。&list_channel_breach の f_br_flow。developer.md §219。
 Python の標準ライブラリだけ)。
 
   python3 Check_breachflow.py      f_br_flow = 1(既定)の結果を判定し、f_br_flow = 0 の同じ量を並べる

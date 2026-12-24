@@ -212,8 +212,8 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "bac78ced788bfa69e0dcd45aefcb444ad93773f55755b0a51e7d0622d61143ab",
-      "target_sha256": "d2c69761e6041fa4dcfe223105884685d47b0a7791d787f98d1487d2ce1873f5",
+      "source_sha256": "0d2a77341ef87ce2f35719970d98bf8c09ee20be9cc2fa734dc5b32ec2794189",
+      "target_sha256": "02881b6fe85f306d3dd0b4f55b10b792f8f0dd0bbb6616fbd64ac318b5605442",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -464,8 +464,8 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "5a812953a98fd8e01a2579a6a569eb656e787b356eb3bceb36981412aecfdc35",
-      "target_sha256": "9069f55a750281942bdb1781562fdcb2b049f5c3a25e3b78abb20eb8d5d51e85",
+      "source_sha256": "74954286374f17a2b3230df5c068185dea9b4b318638228806065c63e1ae7f02",
+      "target_sha256": "37706fc3d31053c393a9c5b066c52596d37146f290b0f2bc1495bef87a27c3c1",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -6566,8 +6566,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "f1b9a1a6bd935e8d367d5f5f63dfdea4c1a9de3cbb5c94bf99b11b13c2bbac9e",
-      "target_sha256": "f053b3ce518d3b1feb4d4ae19a16660073269a2920cc08c9a54577dc277c29c0",
+      "source_sha256": "f961e95e81b297e51b11c55ba013505ec8b3c0b211cca68dd50dd92e2fab6bec",
+      "target_sha256": "2777af51d904f52f6447daf1e7d4f9fab91fb3dbd4bebb8eb806e931f9e74138",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -7088,8 +7088,8 @@
     {
       "source": "test/breachflow/README.md",
       "target": "test/breachflow/en/README.md",
-      "source_sha256": "2ea09bd7a99a2bccc5149e5ffe7f9a1c0656968626fb349f09933553e29b599c",
-      "target_sha256": "7e88a7d25468f77ff87b9153a80557d227145cefaa98d0424f2a6619a6ed8435",
+      "source_sha256": "bae7854b0bc2933c3a0aca94c4da75bafe9d1838461bd90cf21a66a44fe94809",
+      "target_sha256": "31423d534510c46b96e3aa31cf6febaae08b08ad5c118dfb206d2a996378729d",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
