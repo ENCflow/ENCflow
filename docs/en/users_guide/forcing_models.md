@@ -342,6 +342,22 @@ evapotranspiration of the land part and the banks within a cell from the
 storage and groundwater the cell shares is our own simplification
 (developer.md §27.1).
 
+**The storage stage (ponds and dam/lake capture cells).** The remaining demand is drawn from the storage
+depth $`h_{rs}`$, and here too the demand passed on is reduced only by the volume removed. The water of a pond on a
+channel-width cell sits on the channel's plan area (its volume is $`g_v\,w_{\mathrm{frac}}\,A\,h_{rs}`$), so lowering
+the storage depth by $`w`$ reduces the demand by $`w \times`$ wfrac. Where the channel holds water and the
+storage and the groundwater suffice, the stages carry the following shares of the demand (surface water, pond
+and groundwater, in this order; the sum is 1):
+
+```math
+w_{\mathrm{frac}} + w_{\mathrm{frac}}\,(1 - w_{\mathrm{frac}}) + (1 - w_{\mathrm{frac}})^2 = 1
+```
+
+With wfrac = 0.2 they are 0.20, 0.16 and 0.64. The storage is not treated as lying below the water surface, so
+part of the demand of the land part is drawn from a full pond even when channel water covers it (a
+simplification of our own; the total does not change, only the split between the pond and the groundwater;
+developer.md §218). Dams and lakes cannot be placed on channel-width cells.
+
 **The groundwater stage.** The demand is a depth per unit void area, so in cells with a building porosity
 (fn_gv) it is converted to a cell depth gv times as large, as evaporation from the ground between the
 buildings, and drawn from the subsurface storage (per unit cell area); the soil under the buildings does not
@@ -563,7 +579,7 @@ idealized settings.
 - [test/evapdry](../../../test/evapdry/en/README.md): reduction by the dryness of the soil. In a flat closed domain, the subsurface storage after rain matches the analytical solution of $`dh_g/dt = -E\min(1, h_g/h_{lim})`$ to rounding.
 - [test/meteo](../../../test/meteo/en/README.md): compares the equations of §2–§4 (elevation correction, maps and offset of temperature, elevation factor of precipitation, Hamon, Thornthwaite and monthly potential evapotranspiration with the calendar, linear rain–snow mixture, degree-day snowmelt) with values solved in Python by the same procedure as ENCflow. It also shows unfavourable points, such as pet_ref being the value at the temperature of the reference elevation when temperature is corrected for elevation.
 - [test/petmelt](../../../test/petmelt/en/README.md): potential evapotranspiration by the Hamon and Thornthwaite formulas and by monthly values (§3), and degree-day snowmelt (§4). In a flat closed domain the depth and the snow water equivalent match, within rounding, the accumulation by the rule that evaluates the calendar day and the temperature at the end time of the step, and their deviation from the continuously evaluated solution stays within a bound proportional to $`\Delta t`$. It also checks which side is used on days that start exactly at a switch of the formulas (0 °C for Hamon, 26.5 °C for Thornthwaite), the high-temperature form of Thornthwaite and its stop at 0 above 58.4 °C.
-- [test/gwwidth](../../../test/gwwidth/en/README.md), [test/gwsect](../../../test/gwsect/en/README.md): the increase of evapotranspiration on cells with a river width or a section shape σ (the surface-water stage of §3) equals PET × area × time.
+- [test/gwwidth](../../../test/gwwidth/en/README.md), [test/gwsect](../../../test/gwsect/en/README.md): the increase of evapotranspiration on cells with a river width or a section shape σ (the surface-water stage of §3) equals PET × area × time. gwwidth also checks ponds on channel-width cells (the storage stage) with the same criteria and the total water.
 - [test/wqsalt](../../../test/wqsalt/en/README.md): the time-series input of the potential evapotranspiration (mode 5) repeated by the cyclic forcing; the cumulative evaporation matches the integral at the end of each cycle.
 - [test/bmi_vars](../../../test/bmi_vars/en/README.md): at or below the snow threshold, all precipitation becomes snow and the snow water equivalent grows by PΔt per step (the all-snow side of §4).
 - [test/glacier](../../../test/glacier/en/README.md): the cirque-formation configurations use the temperature lapse rate together with the precipitation elevation gradient (a check that it runs, not a check of the values of the formulas of §2).
@@ -579,6 +595,7 @@ undone by settings. The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-24 | For ponds on cells with a river width (`fn_width`), the water taken at the storage stage is converted by the volume over the channel's plan area to a depth of the cell before being passed on, and the storage `S`, `S_surf` on the screen and in Log.txt and `ev_pond_m3` in `evap.csv` count the same volume ([§3](#3-potential-evapotranspiration-hamon-and-thornthwaite)) | Runs that combine ponds on channel-width cells with evapotranspiration and groundwater. Before, while such a pond held water, the land part of its cell did not evaporate from the groundwater and evapotranspiration was too small (by 3.5 % in the pond configuration of test/gwwidth). `S`, `S_surf` and `ev_pond_m3` of ponds on channel-width cells left out the share of the width and counted too much (5 times for a 2 m width on a 10 m grid). The intake and withdrawal of the ponds and the water-quality calculation are unchanged | | §218 |
 | 2026-12-23 | The NaN checks of distribution files also work in the `OPT = fast` builds of gfortran and LLVM Flang ([precipitation](forcing.md#precipitation-list_precip), [interception](forcing.md#rainfall-interception-list_intercept) and [meteorological forcing field](forcing.md#meteorological-forcing-field-list_meteo) in the chapter) | Runs of an `OPT = fast` build with rainfall, interception or temperature distributions that have NaN on land cells. Before, the NaN was missed (by gfortran in every distribution, by LLVM Flang 20.1 in the distributions of the fixed interception ratio and of the maximum storage of the initial loss), and the amount of water became NaN or a different value without any warning (now, as in the default build, NaN of rainfall is set to 0 with the count shown, and NaN of interception and temperature stops the run). Results of the default build do not change | | §169.8 |
 | 2026-12-22 | Potential evapotranspiration by the Hamon formula (`f_evmodel = 3`) is 0 below 0 °C, and the Thornthwaite formula (`f_evmodel = 4`) uses the high-temperature form of Willmott et al. at 26.5 °C and above ([§3](#3-potential-evapotranspiration-hamon-and-thornthwaite)) | Runs with the Hamon formula that have calendar days starting below 0 °C (before, those days also evaporated at the formula value), and runs with the Thornthwaite formula that have days at 26.5 °C or above (before, the form below 26.5 °C was used as is, and the larger the heat index $`I`$, the larger the values at high temperatures; the new values are 13.5 % smaller at 35 °C for $`I`$ = 74.6 and 15 % smaller at 30 °C for $`I`$ = 125) | | §27.5 |
 | 2026-12-22 | With `f_temp_lapse = 1` or `f_prec_lapse = 1`, the reference elevations `temp_zref` and `prec_zref` are required, and a run without them stops at start-up ([meteorological forcing field in the chapter](forcing.md#meteorological-forcing-field-list_meteo)) | Runs that omitted a reference elevation stop. Before, the default was the lowest elevation of the cells of the computational domain (sea included), and a restart of a run whose terrain changes took the lowest elevation at the restart time | Give the omitted reference elevation the lowest initial elevation of the cells of the computational domain (m) | §200.2 |

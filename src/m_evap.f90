@@ -315,12 +315,15 @@ subroutine m_evap_calc(ev, p, g, b, s, ic, mt, it)
         end if
         if (dem <= 0.0) cycle
       end if
-      ! (3) ため池・ダム/湖沼捕捉帯の貯留 hrs
+      ! (3) ため池・ダム/湖沼捕捉帯の貯留 hrs。河道幅のセルのため池の水は河道の平面に
+      !     載るので、要求からは (2) と同じく体積の分だけを引き、残りの陸の部分は hg へ
+      !     渡す(§218。幅のないセルは wfrac = 1 で dem − w のまま)
       if (s%hrs(i,j) > 0.0) then
         w = min(s%hrs(i,j), dem)
         s%hrs(i,j) = s%hrs(i,j) - w
-        dem = dem - w
-        ev%vrow(j,3) = ev%vrow(j,3) + real(w, real64) * real(s%gv(i,j), real64) * acell
+        dem = dem - w * wfr_of(s, i, j)
+        ev%vrow(j,3) = ev%vrow(j,3) + real(w, real64) &
+                       * real(s%gv(i,j), real64) * real(wfr_of(s, i, j), real64) * acell
         if (dem <= 0.0) cycle
       end if
       ! (4) 地下水 hg(地下水を計算するときだけ。計算しないときの hg は 0 か、fn_gwflow を

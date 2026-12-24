@@ -245,7 +245,7 @@ of a laboratory tank, where vertical flow matters.
 
 Cases that only check conservation or a property.
 
-- [test/gwwidth](../../test/gwwidth/en/README.md) — The exchange of water between the ground and the surface balances in cells with a narrow channel
+- [test/gwwidth](../../test/gwwidth/en/README.md) — In cells with a narrow channel, the exchange of water between the ground and the surface and the storage and evaporation of ponds balance
 - [test/gwsect](../../test/gwsect/en/README.md) — The same balance closes in cells with a channel cross-section shape
 - [test/gwdefault](../../test/gwdefault/en/README.md) — Writing or omitting the default values gives the same results
 
