@@ -294,8 +294,9 @@ other side. The boundary faces are treated as follows (panel (c)).
   to the bed of the inflow cells) and the equilibrium-concentration feed `inflow_cs_eq` of the suspended sediment
   ([boundary conditions](boundary.md)).
 - **Side-Neumann edges**: the bed load also has a zero gradient; the face takes the flux of the edge one cell inward
-  along the edge normal (no feed; [boundary conditions](boundary.md#edge-boundaries-list_bound_edge)). A grid with only
-  one cell in the normal direction has no such edge, so the run stops at start-up.
+  along the edge normal (no feed; [boundary conditions](boundary.md#edge-boundaries-list_bound_edge)). It is 0 on the
+  faces crossed by a levee or seawall. A grid with only one cell in the normal direction has no such edge, so the run stops
+  at start-up.
 - **Walls, the virtual walls of levees, and sea cells**: no bed load passes. This holds for the levees of channels
   (`fn_bank`, `bank0`), seawalls (coastal levees; `fn_seawall`, `seawall0`) and the edges of the levees and outlets of
   resolved plots of [paddy-field storage](paddy.md) alike: the water that flows over the crest carries only suspended

@@ -159,9 +159,9 @@ Froude numbers of the river flow of 0.3–0.5 ([hydraulic laws](hydraulics.md) �
 - The discharge of the overflow formula is multiplied by the length of the wall carried by each edge. For levees along a
   grid axis and at 45° the discharge per unit length of the wall is the value of the formula; in between it is up to 8 %
   too large ([the explanation](channel_models.md#length-of-the-wall-and-passage-widths-of-the-edges)).
-- A levee that reaches a lateral Neumann edge (`f_bc_* = 3`) does not hold the water there, even when the level is below the
-  crest ([boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)). Use another type for the edges
-  that the levee reaches.
+- A levee that reaches a lateral Neumann edge (`f_bc_* = 3`) is taken to continue straight on outside, normal to the edge.
+  Where a levee meets the edge obliquely, the overflow in the row at the edge differs from that further inside
+  ([boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 - The advection term does not count the cell behind a virtual wall, even when it is wet. When a levee is deeply
   submerged and both banks form one flow, this is an approximation that does not count the lateral momentum exchange
   across the wall (the shear between the channel flow and the landside flow; [the explanation](channel_models.md) §1).

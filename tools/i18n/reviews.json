@@ -194,29 +194,29 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "c42ca4dd7b59e468f3f6b3977f13acdfd4d54f5e1959fc1bb9f69c302d5c90d0",
-      "target_sha256": "46c3f3b50fc539b6cb228b6a94dbb4c873cae2c846e40f18d8506d79227030b3",
-      "reviewer": "Claude (Claude Code session; merge of main (canal_tracer) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
+      "source_sha256": "547d2b86780085d099f99a90b6d694520c03fb6a38bfb46988edb9017612e440",
+      "target_sha256": "46a8d84924079ca41e3aa2352b8f08d233ebba7216a06ee8f9e19e884035c199",
+      "reviewer": "Claude (Claude Code session; compared the passages changed for walls that cross a lateral Neumann edge)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "96daf2665b5a0b03745f1a40b9834a2f550ac65cb0aace732d504fefb66221f7",
-      "target_sha256": "428bfb46ac124ddf7e3b01826d645c79be67f2a586e449b9fce4887b91706d1a",
-      "reviewer": "Claude (Claude Code session; merge of main (restart fix, developer.md §7.11) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the lines changed on both sides were combined by hand in both languages), and the merged passages were read)",
+      "source_sha256": "ced3565257a3b4af2d1bb64972eb05c48f147c75a36a42c730ad389944813bee",
+      "target_sha256": "6d0e461afe6f85b42a1b6b673ab72bd807b5aeb0958210f1ca65225122bcec34",
+      "reviewer": "Claude (Claude Code session; compared the passages changed for walls that cross a lateral Neumann edge)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "c781275b66dbfb0d1f2c584a2bc638f1a7d300d31fd6533692b8aa3b7b36abbe",
-      "target_sha256": "49545280a333882bcb60d7504a7b5c8001b53b9580c86b2fbc874da1c785b8fa",
-      "reviewer": "Claude (Claude Code session; merge of main (restart fix, developer.md §7.11) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the lines changed on both sides were combined by hand in both languages), and the merged passages were read)",
+      "source_sha256": "00adfe77251bcfe08907569d262d16b389047cac5601af223705a2ace0d951f5",
+      "target_sha256": "ec6228260732243b14661251d31323360f9f6fd3a84ec9c258e72e3f1aa0d9a5",
+      "reviewer": "Claude (Claude Code session; compared the passages changed for walls that cross a lateral Neumann edge)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -338,11 +338,11 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "03eff07b441638146a3df04ef9c6c4b30c133ca357d87dbb005f8efb951981ef",
-      "target_sha256": "e9b263f596d31bd6c078dedcb88fb518d2baff7027d220662029c5cdb60bb778",
-      "reviewer": "Claude (Claude Code session; merge of main (canal_tracer) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged passages were read)",
+      "source_sha256": "166588aaa5fdc6cf6e188205d6b1c90d489379532fe1d0708881a3c35062d67c",
+      "target_sha256": "784d860d34ec4cdd87a053093bb46c984aea662d60b75ff2666c151f83083663",
+      "reviewer": "Claude (Claude Code session; compared the passages changed for walls that cross a lateral Neumann edge)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/geomorph.md",
@@ -392,11 +392,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "cb21106e760aa971c29f9f8eb2451885abc9b903180040bf97f65874e7778fc5",
-      "target_sha256": "73f1e30f999a30ef2abf2d217c24b2a821321235eddff69e1657f02541b82f8f",
-      "reviewer": "Claude (Claude Code session; merge of main (restart fix, developer.md §7.11) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the lines changed on both sides were combined by hand in both languages), and the merged passages were read)",
+      "source_sha256": "67000a5a6b2571a0e272424c1e6be0671677703eefbb774f3028f44b174845b5",
+      "target_sha256": "6ac8a6caf1ed3659d5b446f1daeed3454119ccf26759868540b402d7b151a347",
+      "reviewer": "Claude (Claude Code session; compared the passages changed for walls that cross a lateral Neumann edge)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/initial.md",
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "41a2b9a5e1dd981f7151eac68e395306f77631d0cd40b9b6599b73b8d6f35c67",
-      "target_sha256": "b050cb5817a25b29940b31e86e3f4a74dd9f98f2b3460ee08906af275e5cd3d7",
-      "reviewer": "Claude (Claude Code session; compared the passages on the reference elevations that move with a prescribed bed motion)",
+      "source_sha256": "ffc063024550294b8222b7f8958ad24954576ff6917c3269c346d99ccb33ec25",
+      "target_sha256": "ec35a2d4196fbbb913641704b18d363bbe9911fd634d0ea41c703aed6721ab17",
+      "reviewer": "Claude (Claude Code session; compared the passages changed for walls that cross a lateral Neumann edge)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -5927,9 +5927,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "09119b32a3d107160525d408ba5c3a02b32f2e661e925c053a99e7e5e79966d4",
-      "target_sha256": "88dd11f31623cafb025dacca8b17a82ee8feef8db3bcff76c28f8209ee5c2b44",
-      "reviewer": "Claude (Claude Code session; compared the rows of driftwood and fixation)",
+      "source_sha256": "366a02d6cf9f70974b59a34164ccd1d121846fef2ddd10d4d6a7c99d066bc3ee",
+      "target_sha256": "ed8103b60249cdf25ff60650082552dfabd92f57f7b6ba5be667f5b3a8017825",
+      "reviewer": "Claude (Claude Code session; compared the row of wallflow)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -10157,11 +10157,11 @@
     {
       "source": "test/wallflow/README.md",
       "target": "test/wallflow/en/README.md",
-      "source_sha256": "a942cedd8fc53ffbdb80250f793d8870a0a9b6da66cba48605d07b2026d30fc9",
-      "target_sha256": "fc7782a6bffa438977f415461dec9e218c3c8d5ef19fc481e95a475cebe74b97",
-      "reviewer": "Claude (Claude Code session; merge of main (restart fix, developer.md §7.11) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the lines changed on both sides were combined by hand in both languages), and the merged passages were read)",
+      "source_sha256": "78d281e66ad52b9ac5c86eac136ffbaa70c871e0f9d3c38a5f45707cb909328f",
+      "target_sha256": "3e64ff846eeae82cefc4cb475de3ea72cf0eeedc8e898bb0ea14b7adf76edbbc",
+      "reviewer": "Claude (Claude Code session; compared the passages on walls that cross a type 3 edge, item 12 and figure 3)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/wallflow/figs/result.svg",

@@ -163,6 +163,8 @@ the frame as a mirror. The shapes of the water surface and the lengths of the ar
   [supplement](hydraulics.md#5-edge-boundaries); differences from earlier versions in §8 of the same page). Of the
   advection rules, `f_advection_donor = 4` and `f_advection_lateral = 2` do not act on boundary faces
   ([advection scheme](advection.md) §4.4).
+- A levee or seawall that reaches a type 3 edge is taken to continue straight on outside, normal to the edge. While the water
+  level is below its crest, it passes no water at the edge either ([supplement](hydraulics.md#5-edge-boundaries)).
 - Type 3 cannot be used with bed load (`f_fluvial = 1`) on a grid that has only one cell in the direction normal to the
   edge (the run stops at start-up). The bed load of a type-3 edge is copied from the face one cell inward, so that face
   has to exist. For a channel or a cross-shore section one cell wide, use walls (type 0) on the sides
@@ -469,11 +471,11 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   sides near the inflow end. In a trial of a section (three cells wide) where the front of a tsunami ran up along the edges,
   the water volume grew by 0.7 %. When you compute a laterally uniform flow on one to a few cells, use walls (type 0) on the
   sides (wall friction is not counted).
-- **Levees, seawalls and paddy ridges that reach a lateral Neumann (type 3) edge do not hold the water there**: the boundary
-  faces of the edge have none of the walls that stand on cell boundaries (virtual walls), and the flow to and from the mirror
-  cells is solved as without a wall. Water passes round to the other side even when its level is below the crest. In a trial
-  with a seawall nine cells (90 m) long and the sea 0.5 m below the crest, 22 m³ of water per metre of wall came out on the
-  land within 40 s (0 with type 0). Use a wall (type 0) for the edges that a levee or seawall reaches.
+- **Where a levee or seawall meets a lateral Neumann (type 3) edge obliquely, the overflow in the row at the edge differs from
+  that further inside**: outside the edge the wall is taken to continue normal to the edge. In a trial with a levee at 45°, the
+  overflow in the rows at the two opposite edges was 1.21 and 0.50 times that of the inner rows (while the level is below the
+  crest, an oblique wall passes no water either; [test/wallflow](../../../test/wallflow/en/README.md)). Keep the reach whose
+  overflow you want to examine away from the edge.
 - **Long-wave radiation (type 2) passes without reflection only small-amplitude long waves that reach the edge at normal
   incidence**: a wave arriving obliquely is partly reflected (for a plane linear long wave, 7 % of the amplitude at 30°
   from the normal, 17 % at 45° and 33 % at 60°; the formula is in §5 of the [explanation](hydraulics.md#5-edge-boundaries)).

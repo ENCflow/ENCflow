@@ -471,9 +471,9 @@ What cannot be done:
 - Even where the water surface stands several metres above the crest, as over a seawall drowned by a tsunami, the flow is
   set by the overflow formula (submerged overflow) and its inertia is not counted. The discharge has a limit so that the
   level difference between the two sides does not reverse in one step.
-- A seawall that reaches a lateral Neumann edge (`f_bc_* = 3`) does not hold the water there, even when the level is below
-  the crest ([boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)). Use a wall (type 0) for the
-  edges that the seawall reaches.
+- A seawall that reaches a lateral Neumann edge (`f_bc_* = 3`) is taken to continue straight on outside, normal to the edge.
+  Where a seawall meets the edge obliquely, the overflow in the row at the edge differs from that further inside
+  ([boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 - Seawalls are a feature of the ENC grid and cannot be used on the legacy STG grid (the run stops at start-up).
 
 ## Output and monitoring

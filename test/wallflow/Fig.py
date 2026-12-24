@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/wallflow の図: 仮想壁面を越える流量と壁の長さ(&list_enc の f_wall_length)。
 
-  python3 Fig.py        → figs/setup.svg(配置)・figs/result.svg(結果)
+  python3 Fig.py        → figs/setup.svg(配置)・figs/result.svg(結果)・figs/edge.svg(型 3 の辺を横切る壁)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の幾何(make_wallflow.py)から描く。結果図は ./Run.sh の結果(result_<構成>/)を、検定
@@ -229,6 +229,70 @@ def result():
     F.save(fig, 'result.svg')
 
 
+def edge():
+    """型 3 の辺を横切る壁: 辺の外の鏡像のセルと境界の面、壁で囲んだ水路を通る流れ。"""
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    fig, ax = F.figure(1, 2, width=11.0, height=4.6, gridspec_kw=dict(width_ratios=[1.0, 1.45]))
+    fig.subplots_adjust(wspace=0.2)
+
+    # (a) 平面: 上の 1 行が辺の外(鏡像)
+    p = ax[0]
+    for c in range(4):
+        for a in range(3):
+            F.rect(p, c, a, 1, 1, F.WATER if c < 2 else F.GROUND, ec='white', lw=0.8)
+        F.rect(p, c, -1, 1, 1, F.WATER if c < 2 else F.GROUND, ec=F.TEXT2, lw=0.8, alpha=0.45, ls=(0, (3, 2)))
+    p.plot([2, 2], [0, 3], color=F.WALL, lw=2.6, solid_capstyle='butt', zorder=5)
+    p.plot([2, 2], [-1, 0], color=F.WALL, lw=2.6, ls=(0, (1.6, 1.0)), zorder=5)
+    p.plot([0, 4], [0, 0], color=F.TEXT, lw=1.6, zorder=4)
+    for x0, y0, x1, y1 in ((1.5, 0.5, 2.5, -0.5), (2.5, 0.5, 1.5, -0.5)):       # 壁をまたぐ境界の面
+        p.plot([x0, x1], [y0, y1], color=DIAG, lw=1.6, solid_capstyle='round', zorder=6)
+    for x0, y0, x1, y1 in ((1.5, 0.5, 2.5, 1.5), (2.5, 0.5, 1.5, 1.5), (1.5, 1.5, 2.5, 2.5), (2.5, 1.5, 1.5, 2.5)):
+        p.plot([x0, x1], [y0, y1], color=DIAG, lw=1.0, ls=(0, (1, 1.2)), zorder=6)
+    for a in range(3):
+        p.plot([1.5, 2.5], [a + 0.5] * 2, color=AXIS, lw=1.6, solid_capstyle='round', zorder=6)
+    F.label(p, 0.5, 2.5, T('川・海', 'river, sea'), ha='center', va='center')
+    F.label(p, 3.5, 2.5, T('陸', 'land'), ha='center', va='center')
+    F.label(p, 0.62, -0.5, T('鏡像のセル', 'mirror cells'), ha='center', va='center')
+    F.label(p, 3.45, 0.22, T('型 3 の辺', 'type 3 edge'), ha='center', va='center')
+    p.set_xlim(-0.05, 4.05)
+    p.set_ylim(3.05, -1.05)
+    p.set_aspect('equal')
+    p.axis('off')
+    p.set_title(T('(a) 型 3 の辺を横切る壁の平面', '(a) wall across a type 3 edge (plan)'))
+    p.legend(handles=[Line2D([], [], color=DIAG, lw=1.6, label=T('壁をまたぐ境界の面(長さの分担 0.293Δ)',
+                                                                 'boundary face across the wall (share 0.293Δ)')),
+                      Line2D([], [], color=DIAG, lw=1.0, ls=(0, (1, 1.2)), label=T('内部の斜めの辺(同 0.293Δ)',
+                                                                                   'interior diagonal edge (share 0.293Δ)')),
+                      Line2D([], [], color=AXIS, lw=1.6, label=T('軸の辺(同 0.414Δ)', 'edge along an axis (share 0.414Δ)'))],
+             loc='upper center', bbox_to_anchor=(0.5, 0.02), ncol=1)
+
+    # (b) 水路に沿う流速
+    p = ax[1]
+    x = np.arange(M.N_EDGE) + 0.5
+    mark = {'one8': ('o', AXIS, 13), 'riv3': ('s', DIAG, 8), 'sea3': ('^', F.SERIES[2], 4)}      # 重なるので大きさを変えた白抜き
+    name = {'one8': T('幅 1 セルの川(堤防)', 'river of one cell (levees)'), 'riv3': T('幅 3 セルの川(堤防)', 'river of three cells (levees)'),
+            'sea3': T('幅 3 セルの水路(海岸堤防)', 'canal of three cells (seawalls)')}
+    for kind, _, v, _ in C.canal('flow_ns'):
+        v = np.array(v)
+        if kind == 'open':
+            p.plot(x, v[:, 0], color=F.THEORY, lw=1.0, zorder=3, label=T('壁のない広い水面', 'open water without walls'))
+            continue
+        m, col, ms = mark[kind]
+        for c in range(v.shape[1]):
+            p.plot(x, v[:, c], ls='none', marker=m, ms=ms, mfc='none', mec=col, mew=1.3, zorder=5,
+                   label=name[kind] if c == 0 else None)
+    F.grid(p)
+    p.set_xlim(0, M.N_EDGE)
+    p.set_ylim(0, 1.1)
+    p.set_xlabel(T('流入する側の型 3 の辺からの距離 (セル)', 'distance from the type 3 edge where the flow enters (cells)'))
+    p.set_ylabel(T('水路に沿う流速 (m/s)', 'velocity along the canal (m/s)'))
+    p.legend(loc='lower center', fontsize=8)
+    p.set_title(T('(b) 壁で囲んだ水路と広い水面の流速(2 秒後)', '(b) velocity in walled canals and in open water (after 2 s)'))
+    F.save(fig, 'edge.svg')
+
+
 if __name__ == '__main__':
     setup()
     result()
+    edge()

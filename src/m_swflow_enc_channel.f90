@@ -79,7 +79,8 @@ contains
 module subroutine build_channel_frw(g)
   type(t_geoinfo), intent(in) :: g
   integer :: i, j, jlo, jhi, k, in, jn, ie, je
-  real :: nb, capd, qb
+  real :: nb, capd, qb, f0
+  logical :: wall
 
   allocate(chn%frw(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 1.0)
 
@@ -134,6 +135,24 @@ module subroutine build_channel_frw(g)
         if (is_channel(g, i, j+1) .and. is_channel(g, i+1, j)) then
           chn%frw(3,i,j) = 1.0 + diag_reassign(g, i, j+1, i+1, j) / geo%l8(3)
         end if
+      end do
+    end do
+  end if
+
+  ! 側方 Neumann の辺を、河道が堤防ごと横切る所の境界の面(§216)。辺の外は鏡像なので、堤防に塞がれた斜めの面の
+  ! シェアを、内部の河道—河道の辺と同じ規則で、辺の法線方向の面へ振り替える
+  if (chn%have_bopen .and. bcs%have_neumann) then
+    do j = jlo, jhi
+      do i = max(dcp%ish, 1), min(dcp%ieh, g%nx)
+        if (i /= 1 .and. i /= g%nx .and. j /= 1 .and. j /= g%ny) cycle
+        if (.not. is_channel(g, i, j)) cycle
+        do k = 1, 8
+          in = i + din(k)
+          jn = j + djn(k)
+          if (in >= 1 .and. in <= g%nx .and. jn >= 1 .and. jn <= g%ny) cycle
+          call bound_opening(g, i, j, k, in, jn, f0, wall)
+          if (f0 /= 1.0) chn%frw(ke(k), i+die(k), j+dje(k)) = f0
+        end do
       end do
     end do
   end if
@@ -216,7 +235,10 @@ module subroutine build_channel_frw(g)
             ie = i + die(k)
             je = j + dje(k)
             if (je < dcp%jsh - 1 .or. je > dcp%jeh) cycle
-            chn%frw(ke(k), ie, je) = qb
+            ! 側方 Neumann の辺では、堤防の壁の面は 1(内部の壁の辺と同じ)、ほかの面は開口補正を重ねる(§216)
+            call bound_opening(g, i, j, k, in, jn, f0, wall)
+            chn%frw(ke(k), ie, je) = qb * f0
+            if (wall) chn%frw(ke(k), ie, je) = 1.0
           end do
         end do
       end do
@@ -234,7 +256,8 @@ end subroutine
 !   開面すべてに同じ q_b を与えると、流向 d̂ の流れに対する合計流出が
 !   ちょうど W·u·h になる(ENC の配分 Σ l8·n̂ が自然幅になる性質)。
 !   静的(マスク幾何のみ)なので cwx との整合が保てる。build_cw / cw_cell
-!   も同じ値を使う
+!   も同じ値を使う。側方 Neumann の辺で堤防が塞ぐ面は開面に数えず、残りの面は
+!   開口補正 f0 を掛けた幅で数える(bound_opening。§216)
 !----------------------------------------------------------------------
 !----------------------------------------------------------------------
 ! 境界河道セルの流向 d̂(河道マスク上の河道近傍から自セルへのベクトル和の
@@ -289,7 +312,8 @@ function qb_bound(g, i, j) result(q)
   integer, intent(in) :: i, j
   real :: q
   integer :: k, in, jn
-  real :: ux, uy, wn
+  real :: ux, uy, wn, f0
+  logical :: wall
   q = 1.0
   if (.not. chan_dir(g, i, j, ux, uy)) return
   wn = 0.0
@@ -299,10 +323,57 @@ function qb_bound(g, i, j) result(q)
     if (in >= 1 .and. in <= g%nx .and. jn >= 1 .and. jn <= g%ny) cycle
     if (.not. bc_open_face(in, jn)) cycle
     if (bc_inflow_face(in, jn)) cycle
-    wn = wn + geo%l8(k) * max(geo%n8x(k) * ux + geo%n8y(k) * uy, 0.0)
+    call bound_opening(g, i, j, k, in, jn, f0, wall)
+    if (wall) cycle
+    wn = wn + geo%l8(k) * f0 * max(geo%n8x(k) * ux + geo%n8y(k) * uy, 0.0)
   end do
   if (wn > 0.0) q = min(g%wrw(i,j) / wn, 1.0)
 end function
+
+
+!----------------------------------------------------------------------
+! 河道のセル (ic,jc) から枠外の位置 (in,jn) への面(向き k)の、静的な開口補正 f0 と、堤防の壁か(wall)。§216
+!   側方 Neumann の辺の外は鏡像なので、辺に届く堤防は、辺に直角に外へ続く。鏡像のセルが堤内地の斜めの面は壁で、
+!   内部の壁の辺と同じく開口和に入れない。辺の法線方向の面(鏡像は自セル = 同じ河道の続き)は、塞がれた斜めの面の
+!   シェアを、内部の河道—河道の辺と同じ規則で受け取る: f0 = (lp + nb·ld) / lp(nb は塞がれた斜めの面の数。鏡像の
+!   セルから見た数も同じなので、両端の平均もこの値)。斜めの面どうしの振り替え(diag_reassign)は、鏡像では側方の
+!   2 セルが両端の河道のセル自身になるので起きない。
+!   型 3 でない辺と、堤防のない計算では、f0 = 1・wall = .false.(辺の外に相手のセルがない)
+!----------------------------------------------------------------------
+subroutine bound_opening(g, ic, jc, k, in, jn, f0, wall)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: ic, jc, k, in, jn
+  real, intent(out) :: f0
+  logical, intent(out) :: wall
+  integer :: m, nb, im, jm
+  logical :: ok
+  f0 = 1.0
+  wall = .false.
+  if (.not. (bcs%have_neumann .and. g%bank_active)) return
+  if (din(k) /= 0 .and. djn(k) /= 0) then
+    call bc_neumann_link(g, ic, jc, in, jn, ok, im, jm)
+    if (ok) wall = blocked(g, ic, jc, im, jm)
+    return
+  end if
+  if (.not. chn%have_bopen) return
+  nb = 0
+  do m = -1, 1, 2
+    if (din(k) == 0) then
+      call bc_neumann_link(g, ic, jc, ic + m, jn, ok, im, jm)    ! 南北の辺の斜めの面
+    else
+      call bc_neumann_link(g, ic, jc, in, jc + m, ok, im, jm)    ! 東西の辺の斜めの面
+    end if
+    if (ok) then
+      if (blocked(g, ic, jc, im, jm)) nb = nb + 1
+    end if
+  end do
+  if (nb == 0) return
+  if (din(k) == 0) then
+    f0 = (geo%lpx + nb * geo%ldx) / geo%lpx
+  else
+    f0 = (geo%lpy + nb * geo%ldy) / geo%lpy
+  end if
+end subroutine
 
 
 !----------------------------------------------------------------------
@@ -356,6 +427,8 @@ end subroutine
 !     (1 本あたり (ldx·dx + ldy·dy)/4)。海岸堤防では海側のセルを川と同じに数える
 !   - 壁が計算領域の端(領域の外・無効のセル)で終わる軸の辺: 端の先に斜めの辺がないので、端の分(ldy·dy か ldx·dx)を
 !     その辺に足す(壁でない辺では、開口の動的な振り替え fwd が同じ量を足している)
+!   - 側方 Neumann(型 3)の辺を横切る壁: 辺の外は鏡像なので、壁は辺に直角に外へ続き、辺の境界の斜めの面
+!     (bc_neumann_link。put_neumann_face が壁の式で解く)が端の分を受け持つ。軸の辺には足さない(wall_end。§216)
 !   - p_diagratio = 0(4 近傍)では斜めの辺に幅がないので、重みは 1 のまま、閉じる辺もない(軸の辺の合計は階段の長さ)
 !
 !   この重みで、まっすぐな壁を越える幅の合計は、壁の長さの cosθ + 0.414 sinθ 倍(θ は壁と格子の軸の角度 0〜45°。
@@ -373,6 +446,7 @@ module subroutine wall_length_init(g)
   integer :: i, j, k, in, jn, ie, je, jlo, jhi, ilo, ihi, kc
   integer :: nc(1)                          ! 閉じた辺の数(全域)
   integer, allocatable :: ic(:,:)           ! 角 (i+1/2, j+1/2): 閉じる斜めの辺の成分 1・3(なければ 0)
+  logical :: ok, bnd
 
   jlo = max(dcp%jsh, 1)
   jhi = min(dcp%jeh, g%ny)
@@ -429,6 +503,12 @@ module subroutine wall_length_init(g)
                                                 wall_water(g, ie, je+1), wall_water(g, ie+1, je+1), g%dx, g%dy)
         end select
       end do
+      ! 側方 Neumann の辺の斜めの面(§216)
+      do k = 1, 8
+        call wall_neighbor(g, i, j, k, ilo, ihi, jlo, jhi, ok, bnd, in, jn)
+        if (.not. (ok .and. bnd)) cycle
+        if (static_wall(g, i, j, in, jn) > 0) chn%wlw(ke(k), i+die(k), j+dje(k)) = edge_wall_weight(g, j, jn)
+      end do
     end do
   end do
 
@@ -437,9 +517,8 @@ module subroutine wall_length_init(g)
     do i = ilo, ihi
       if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
       do k = 1, 8
-        in = i + din(k)
-        jn = j + djn(k)
-        if (in < ilo .or. in > ihi .or. jn < jlo .or. jn > jhi) cycle
+        call wall_neighbor(g, i, j, k, ilo, ihi, jlo, jhi, ok, bnd, in, jn)
+        if (.not. ok) cycle
         if (static_wall(g, i, j, in, jn) < 2) cycle
         chn%wws(i,j) = chn%wws(i,j) + geo%mn2dh(k) * chn%wlw(ke(k), i+die(k), j+dje(k))
       end do
@@ -449,6 +528,47 @@ module subroutine wall_length_init(g)
   call par_info("swflow_enc: overflow of levees and seawalls per length of the wall (f_wall_length = 1); " // &
                 itoa(nc(1)) // " diagonal land link(s) across walled channels closed")
 end subroutine
+
+
+!----------------------------------------------------------------------
+! セル (i,j) の向き k の辺で、仮想壁面をはさんで向き合う相手のセル (in,jn)(ok = 相手がいる)
+!   領域の中ならそのセル。側方 Neumann の辺の境界の面(bnd = .true.)なら、壁が辺を横切る所の斜めの面の、鏡像の
+!   セル(bc_neumann_link。§216)。ilo..ihi, jlo..jhi は読んでよいセルの範囲(確保範囲と領域の重なり)
+!----------------------------------------------------------------------
+subroutine wall_neighbor(g, i, j, k, ilo, ihi, jlo, jhi, ok, bnd, in, jn)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: i, j, k, ilo, ihi, jlo, jhi
+  logical, intent(out) :: ok, bnd
+  integer, intent(out) :: in, jn
+  integer :: im, jm
+  in = i + din(k)
+  jn = j + djn(k)
+  bnd = in < 1 .or. in > g%nx .or. jn < 1 .or. jn > g%ny
+  if (bnd) then
+    call bc_neumann_link(g, i, j, in, jn, ok, im, jm)
+    in = im
+    jn = jm
+    if (.not. ok) return
+  end if
+  ok = in >= ilo .and. in <= ihi .and. jn >= jlo .and. jn <= jhi
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 側方 Neumann の辺を横切る壁の、境界の斜めの面が受け持つ壁の長さ / 通過幅(§216)
+!   j・jm: 面の自セルと鏡像のセルの行。辺の外は鏡像なので、壁は辺に直角に走る: 南北の辺(鏡像が同じ行)では y 方向、
+!   東西の辺では x 方向(2 × 2 のセルが列・行でそろう。diag_wall_weight の場合分けと同じ値)
+!----------------------------------------------------------------------
+function edge_wall_weight(g, j, jm) result(w)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: j, jm
+  real :: w
+  if (jm == j) then
+    w = geo%ldy * g%dy / geo%l8(1)
+  else
+    w = geo%ldx * g%dx / geo%l8(1)
+  end if
+end function
 
 
 !----------------------------------------------------------------------
@@ -531,13 +651,27 @@ function axis_wall_weight(g, k, ie, je, nc) result(w)
   real :: w
   w = geo%l8(k) + nc * (geo%ldy * g%dy + geo%ldx * g%dx) / 4
   if (k == 4) then
-    if (off_cell(g, ie, je-1) .and. off_cell(g, ie+1, je-1)) w = w + geo%ldy * g%dy
-    if (off_cell(g, ie, je+1) .and. off_cell(g, ie+1, je+1)) w = w + geo%ldy * g%dy
+    if (wall_end(g, ie, je, ie+1, je, 0, -1)) w = w + geo%ldy * g%dy
+    if (wall_end(g, ie, je, ie+1, je, 0, 1)) w = w + geo%ldy * g%dy
   else
-    if (off_cell(g, ie-1, je) .and. off_cell(g, ie-1, je+1)) w = w + geo%ldx * g%dx
-    if (off_cell(g, ie+1, je) .and. off_cell(g, ie+1, je+1)) w = w + geo%ldx * g%dx
+    if (wall_end(g, ie, je, ie, je+1, -1, 0)) w = w + geo%ldx * g%dx
+    if (wall_end(g, ie, je, ie, je+1, 1, 0)) w = w + geo%ldx * g%dx
   end if
   w = w / geo%l8(k)
+end function
+
+
+! 軸の辺 (ia,ja)-(ib,jb) の壁が、(di,dj) の側で終わるか: 先の 2 セルがどちらも領域の外か無効で、壁を受け持つ斜めの辺が
+! 先にない。側方 Neumann の辺の外は、鏡像への斜めの面が壁を受け持つので終わらない(§216)
+function wall_end(g, ia, ja, ib, jb, di, dj) result(res)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: ia, ja, ib, jb, di, dj
+  logical :: res, ok
+  integer :: im, jm
+  res = off_cell(g, ia+di, ja+dj) .and. off_cell(g, ib+di, jb+dj)
+  if (.not. res) return
+  call bc_neumann_link(g, ia, ja, ib+di, jb+dj, ok, im, jm)
+  if (ok) res = .false.
 end function
 
 
@@ -571,7 +705,8 @@ end function
 
 
 !----------------------------------------------------------------------
-! 越流の式の流速・流量に、辺が受け持つ壁の長さの重みを掛ける(f_wall_length = 1。k は 1〜4、(ie,je) は辺のスロット)
+! 越流の式の流速・流量に、辺が受け持つ壁の長さの重みを掛ける(f_wall_length = 1。k は辺の向き(内部の辺は 1〜4、
+! 側方 Neumann の辺の境界の面は 1〜8)、(ie,je) は辺のスロット)
 !   流量: 重みを掛ける。連続式が後で掛ける動的な振り替えの係数 fwd は割っておく(重みが 1 を超える軸の辺で 1 と違う。
 !     fwd_wall)
 !   流速: 式の流速は壁に直角なので、辺の向きの成分にする。まっすぐな壁の斜めの辺では成分が重みに等しい
@@ -583,9 +718,9 @@ subroutine wall_weight(k, ie, je, uve1, mne1)
   integer, intent(in) :: k, ie, je
   real, intent(inout) :: uve1, mne1
   real :: w
-  w = chn%wlw(k,ie,je)
+  w = chn%wlw(ke(k),ie,je)
   uve1 = uve1 * min(w, 1.0)
-  if (chn%have_fwd) w = w / chn%fwd(k,ie,je)
+  if (chn%have_fwd) w = w / chn%fwd(ke(k),ie,je)
   mne1 = mne1 * w
 end subroutine
 
@@ -647,7 +782,7 @@ module subroutine seawall_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   integer, intent(in) :: i, j     ! 中心セルのインデックス
-  integer, intent(in) :: k        ! 近傍方向(1〜4。mn2dh の添字)
+  integer, intent(in) :: k        ! 近傍方向(mn2dh の添字。境界の面では 1〜8。§216)
   integer, intent(in) :: in, jn   ! 近傍セルのインデックス
   real, intent(inout) :: uve1, mne1  ! エッジの流速・流量(中心→近傍が正)
   integer :: ic, jc               ! 海側セルのインデックス
@@ -721,7 +856,7 @@ module subroutine seawall_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
   if (opt%f_wall_length > 0 .and. nf > 0) then
     ie = i + die(k)
     je = j + dje(k)
-    if (nf == 1) call wall_cap(g, s, k, chn%wlw(k,ie,je), ic, jc, il, jl, wsr - wsl, uve1, mne1)
+    if (nf == 1) call wall_cap(g, s, k, chn%wlw(ke(k),ie,je), ic, jc, il, jl, wsr - wsl, uve1, mne1)
     call wall_weight(k, ie, je, uve1, mne1)
   end if
 end subroutine
@@ -858,6 +993,7 @@ end subroutine
 module subroutine bank_init(g)
   type(t_geoinfo), intent(in) :: g
   integer :: i, j, k, in, jn, jlo, jhi
+  logical :: ok, bnd
   if (allocated(chn%nwall)) deallocate(chn%nwall)
   allocate(chn%nwall(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0)
   jlo = max(dcp%jsh, 1)
@@ -866,9 +1002,8 @@ module subroutine bank_init(g)
     do i = dcp%ish, dcp%ieh
       if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) cycle
       do k = 1, 8
-        in = i + din(k)
-        jn = j + djn(k)
-        if (in < 1 .or. in > g%nx .or. jn < jlo .or. jn > jhi) cycle
+        call wall_neighbor(g, i, j, k, 1, g%nx, jlo, jhi, ok, bnd, in, jn)   ! 側方 Neumann の辺の面を含む(§216)
+        if (.not. ok) cycle
         if (g%x(in,jn) <= 0 .or. g%sw(in,jn) > 0) cycle
         if (g%rw(i,j) > 0 .and. g%rw(in,jn) <= 0) then
           if (is_wall(g%zbank(i,j), g%z(i,j), g%z(in,jn))) chn%nwall(i,j) = chn%nwall(i,j) + 1
@@ -897,6 +1032,7 @@ module subroutine bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
   real :: zp                      ! 水田の区画の畦畔の天端標高
   real :: wsr, wsl                ! 河道側・堤内地側の水位
   real :: h, u
+  logical :: brk                  ! 破堤のサイトを照合するか
 
   ! 対象エッジの判定
   if (g%sw(i,j) > 0 .or. g%sw(in,jn) > 0) return
@@ -919,8 +1055,14 @@ module subroutine bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
   ! 破堤サイトのエッジなら実効天端に差し替える(行バケットで
   ! サイトのない行は整数比較1回で素通り。§18)。f_wall_length = 1 では、破堤口の
   ! 端の斜めのエッジは破堤口の側の半分だけを下げる(§203)
+  ! 側方 Neumann の辺の境界の面(斜めの向きの相手が、辺に沿って隣のセルの鏡像)は、軸の辺のサイトの続き。斜めの
+  ! エッジを連動させない設定(f_br_diag = 0)では下げない(§216)
   z2 = z1
-  if (chn%have_breach) then
+  brk = chn%have_breach
+  if (brk .and. chn%br_diag == 0) then
+    if (din(k) /= 0 .and. djn(k) /= 0 .and. (in == i .or. jn == j)) brk = .false.
+  end if
+  if (brk) then
     if (opt%f_wall_length > 0) then
       call breach_crest_halves(ic, jc, il, jl, z1, z2)
     else
@@ -1036,7 +1178,7 @@ contains
   subroutine cap_overshoot
     real :: qcap, cor
     if (opt%f_wall_length > 0) then
-      call wall_cap(g, s, k, chn%wlw(k,ie,je), ic, jc, il, jl, wsr - wsl, uve1, mne1)
+      call wall_cap(g, s, k, chn%wlw(ke(k),ie,je), ic, jc, il, jl, wsr - wsl, uve1, mne1)
       call wall_weight(k, ie, je, uve1, mne1)
       return
     end if
@@ -1623,6 +1765,7 @@ subroutine build_cw(g, capd)
   real :: f0, q, sx_, sy_
   real :: numx, denx, numy, deny
   real :: cap8(1:8)
+  logical :: wall
 
   ! 流速正規化のキャップ分母はセルの自然幅 dx·dy/L_ch(軸 1 セル河道で
   ! dy = 通過幅キャップの面長と同値、対角 1 セル河道で dx²/dr)。セル平均
@@ -1653,7 +1796,8 @@ subroutine build_cw(g, capd)
           ! 閉じた辺は無フラックス
           if (.not. bcs%have_open_bc) cycle
           if (.not. bc_open_face(in, jn)) cycle
-          f0 = 1.0
+          call bound_opening(g, ic, jc, k, in, jn, f0, wall)   ! 型 3 の辺の堤防(§216。ほかは f0 = 1)
+          if (wall) cycle
           if (bc_inflow_face(in, jn)) then
             q = 1.0                         ! 流入面は係数なし(frw も 1)
           else
@@ -1706,8 +1850,9 @@ module subroutine build_cwd(g, s)
   real :: f0, q, wgt, sx_, sy_
   real :: numx, denx, numy, deny
   real :: cap8(1:8)
+  logical :: wall
 
-  !$omp parallel do schedule(dynamic) private(ic, jc, k, in, jn, f0, q, wgt, sx_, sy_, numx, denx, numy, deny, cap8) &
+  !$omp parallel do schedule(dynamic) private(ic, jc, k, in, jn, f0, q, wgt, sx_, sy_, numx, denx, numy, deny, cap8, wall) &
   !$omp   default(none) shared(dcp, g, bcs, sct, s, geo, chn)
   do jc = dcp%js, dcp%je
     do ic = g%wx(1,jc), g%wx(2,jc)   ! 河道セルは x 窓の中にしかない(§79)
@@ -1725,7 +1870,8 @@ module subroutine build_cwd(g, s)
         if (in < 1 .or. in > g%nx .or. jn < 1 .or. jn > g%ny) then
           if (.not. bcs%have_open_bc) cycle
           if (.not. bc_open_face(in, jn)) cycle
-          f0 = 1.0
+          call bound_opening(g, ic, jc, k, in, jn, f0, wall)   ! build_cw と同じ(§216)
+          if (wall) cycle
           if (bc_inflow_face(in, jn)) then
             q = 1.0
           else
@@ -1855,6 +2001,7 @@ module subroutine cw_cell(g, i, j, sig, cx, cy)
   real :: f0, q, sx_, sy_
   real :: numx, denx, numy, deny
   real :: cap8(1:8), capd
+  logical :: wall
 
   cx = 1.0
   cy = 1.0
@@ -1878,7 +2025,8 @@ module subroutine cw_cell(g, i, j, sig, cx, cy)
       ! sig=1 で build_cw とビット同値)
       if (.not. bcs%have_open_bc) cycle
       if (.not. bc_open_face(in, jn)) cycle
-      f0 = 1.0
+      call bound_opening(g, i, j, k, in, jn, f0, wall)   ! build_cw と同じ(§216)
+      if (wall) cycle
       if (bc_inflow_face(in, jn)) then
         q = 1.0
       else
