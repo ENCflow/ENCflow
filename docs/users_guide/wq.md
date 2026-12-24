@@ -363,6 +363,10 @@ Kd は物質・土砂・水質(pH 等)で桁が変わる量です。文献値の
 蓄積)・`wash_g`(累積の洗い出し)・`mass_pool_g`(プールの現在質量)・`mass_pool1_g` など(成分ごとの現在質量)。
 ファーストフラッシュは、[測線](#プローブと測線)の負荷 `L` と流量の時系列を重ねて見ます。
 
+初めの流出をためる貯留槽は、水路のセルに置いた[ため池](geoinfo.md#ため池)(`fn_rscap`)で表せます。ため池は、届いた水を満水まで
+すべて吸い、その後は素通りさせます。たまった物質は、台帳の `mass_rs_g` で読みます。容量と置き場所の決め方は
+[例題 first_flush](../../examples/first_flush/README.md) にあります。
+
 ## 蒸発による濃縮と、析出・溶解(wq_csat・wq_kdis)
 
 式と代表値の出典: [解説](wq_models.md#8-蒸発による濃縮と析出溶解)。
@@ -829,6 +833,7 @@ R > 1 のとき、地下プールの濃度 Cg/Hg は吸着分を含む値で、�
 - [test/sewer_wq](../../test/sewer_wq/): 管路網をもつ市街地の下水噴出の回帰(基準の結果との一致。管路網の作り方は [examples/sewer_hybrid](../../examples/sewer_hybrid/))。
 - [examples/street_washoff](../../examples/street_washoff/): 路面の土砂の洗い出しを、実物大の街路の実験の計測(桝への流量・残った土砂の量と場所・桝の入口の濃度)と比べる例。
 - [examples/canal_tracer](../../examples/canal_tracer/): 運河に投入したトレーサの到達時刻・ピークの濃度・通過時間を、1960 年の実験の計測と比べる例。岸から入ったときの広がり方も計算する。
+- [examples/first_flush](../../examples/first_flush/): 模擬の市街地で、初期雨水をためる量・貯留槽の置き場所・汚れの偏りを変えて、川へ出る汚れがどれだけ減るかを比べる例。
 - [examples/terminal_lake](../../examples/terminal_lake/): 流入の減った湖の縮小と塩分の上昇、陸地化した湖底に残る塩、水位が戻ったときの溶け方(混合・溶解度・溶解の速さの比較)。
 - [examples/irrigation_salt](../../examples/irrigation_salt/): 灌漑農地の土にたまる塩と、排水路の効果(数十年を時間の圧縮で計算)。
 - [examples/coastal_compound_flood](../../examples/coastal_compound_flood/)(補足のケース): 噴出した水に濃度 1 を付けた保存性のトレーサ(`wq_gwc_conc = 1`)で、浸水した水のうち下水道を通ってきた水の割合(地表の濃度 C)と、噴出した水の体積(`in_gwc_g`)を読む例。
@@ -865,7 +870,8 @@ R > 1 のとき、地下プールの濃度 Cg/Hg は吸着分を含む値で、�
   析出・溶解(wqsalt)、数値拡散の理論値(tracer)です。実測と比べたのは、街路の土砂の洗い出し
   ([例題 street_washoff](../../examples/street_washoff/README.md))と、まっすぐな運河に投入したトレーサ
   ([例題 canal_tracer](../../examples/canal_tracer/README.md))の 2 つです。流域・湖と、曲がりや淵のある自然の川の水質は、
-  実測と比べていません。
+  実測と比べていません。町全体の初期雨水([例題 first_flush](../../examples/first_flush/README.md))は、流出の割合・
+  平均の濃度・川へ出る量が実測の範囲に入ることだけを確かめています。
 
 ## 参考文献
 

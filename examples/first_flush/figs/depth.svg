@@ -1,0 +1,833 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1139px" height="502px" viewBox="0 0 631.22 278.078945" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 278.078945 
+L 631.22 278.078945 
+L 631.22 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 39.45 242.878945 
+L 318.45 242.878945 
+L 318.45 21.118945 
+L 39.45 21.118945 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 39.45 242.878945 
+L 39.45 21.118945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="m4027a7dddc" d="M 0 0 
+L 0 3.5 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m4027a7dddc" x="39.45" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="39.45" y="257.357949" transform="rotate(-0 39.45 257.357949)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 95.25 242.878945 
+L 95.25 21.118945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="95.25" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="95.25" y="257.357949" transform="rotate(-0 95.25 257.357949)">2</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 151.05 242.878945 
+L 151.05 21.118945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="151.05" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="151.05" y="257.357949" transform="rotate(-0 151.05 257.357949)">4</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 206.85 242.878945 
+L 206.85 21.118945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="206.85" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="206.85" y="257.357949" transform="rotate(-0 206.85 257.357949)">6</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 262.65 242.878945 
+L 262.65 21.118945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="262.65" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="262.65" y="257.357949" transform="rotate(-0 262.65 257.357949)">8</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 318.45 242.878945 
+L 318.45 21.118945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="318.45" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="318.45" y="257.357949" transform="rotate(-0 318.45 257.357949)">10</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="178.95" y="269.857949" transform="rotate(-0 178.95 269.857949)">貯留槽の容量(町全体の平均の深さ mm)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13">
+      <path d="M 39.45 242.878945 
+L 318.45 242.878945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14">
+      <defs>
+       <path id="m2b4ea8645b" d="M 0 0 
+L -3.5 0 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="39.45" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="32.45" y="246.618447" transform="rotate(-0 32.45 246.618447)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_15">
+      <path d="M 39.45 198.526945 
+L 318.45 198.526945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="39.45" y="198.526945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="32.45" y="202.266447" transform="rotate(-0 32.45 202.266447)">20</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_17">
+      <path d="M 39.45 154.174945 
+L 318.45 154.174945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="39.45" y="154.174945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="32.45" y="157.914447" transform="rotate(-0 32.45 157.914447)">40</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_19">
+      <path d="M 39.45 109.822945 
+L 318.45 109.822945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="39.45" y="109.822945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="32.45" y="113.562447" transform="rotate(-0 32.45 113.562447)">60</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_21">
+      <path d="M 39.45 65.470945 
+L 318.45 65.470945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="39.45" y="65.470945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="32.45" y="69.210447" transform="rotate(-0 32.45 69.210447)">80</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_23">
+      <path d="M 39.45 21.118945 
+L 318.45 21.118945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_24">
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="39.45" y="21.118945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #666666" x="32.45" y="24.858447" transform="rotate(-0 32.45 24.858447)">100</text>
+     </g>
+    </g>
+    <g id="text_14">
+     <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="14.679004" y="131.998945" transform="rotate(-90 14.679004 131.998945)">止まる汚れの割合 (%)</text>
+    </g>
+   </g>
+   <g id="line2d_25">
+    <path d="M 39.45 242.878945 
+L 43.635 235.671406 
+L 47.82 228.887637 
+L 52.005 222.488623 
+L 56.19 216.439249 
+L 60.375 210.707907 
+L 65.955 203.512068 
+L 71.535 196.771614 
+L 77.115 190.434579 
+L 82.695 184.455752 
+L 88.275 178.795778 
+L 93.855 173.420387 
+L 100.83 167.056222 
+L 107.805 161.040292 
+L 114.78 155.33039 
+L 121.755 149.890884 
+L 130.125 143.678316 
+L 138.495 137.768554 
+L 146.865 132.125934 
+L 156.63 125.841618 
+L 166.395 119.843105 
+L 176.16 114.099768 
+L 187.32 107.816783 
+L 198.48 101.804912 
+L 209.64 96.040163 
+L 222.195 89.826069 
+L 234.75 83.877503 
+L 247.305 78.175898 
+L 259.86 72.70573 
+L 273.81 66.883166 
+L 287.76 61.314352 
+L 301.71 55.985586 
+L 315.66 50.884666 
+L 318.45 49.890835 
+L 318.45 49.890835 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke-dasharray: 5.6,2.8; stroke-dashoffset: 0; stroke: #191919; stroke-width: 1.4"/>
+   </g>
+   <g id="line2d_26">
+    <path d="M 39.45 242.878945 
+L 40.845 237.701263 
+L 43.635 228.445412 
+L 46.425 220.010569 
+L 47.82 216.338808 
+L 49.215 213.041038 
+L 52.005 207.540513 
+L 54.795 203.067294 
+L 57.585 198.868916 
+L 63.165 191.62311 
+L 70.14 183.632332 
+L 78.51 174.924953 
+L 86.88 166.856312 
+L 95.25 159.28957 
+L 105.015 151.019333 
+L 114.78 143.257037 
+L 124.545 135.945043 
+L 135.705 128.110051 
+L 146.865 120.75451 
+L 158.025 113.821712 
+L 169.185 107.269221 
+L 180.345 101.059579 
+L 191.505 95.161477 
+L 202.665 89.551249 
+L 213.825 84.206386 
+L 224.985 79.105368 
+L 234.75 74.830547 
+L 245.91 70.142214 
+L 255.675 66.209486 
+L 265.44 62.424329 
+L 277.995 57.781265 
+L 291.945 52.873671 
+L 307.29 47.796996 
+L 318.45 44.304242 
+L 318.45 44.304242 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #84b9f3; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_27">
+    <path d="M 39.45 242.878945 
+L 42.24 238.913096 
+L 46.425 233.620958 
+L 52.005 227.03171 
+L 58.98 219.242643 
+L 65.955 211.78392 
+L 72.93 204.60186 
+L 79.905 197.671473 
+L 88.275 189.665696 
+L 96.645 181.971397 
+L 106.41 173.370837 
+L 116.175 165.141549 
+L 125.94 157.261526 
+L 137.1 148.673083 
+L 146.865 141.484115 
+L 158.025 133.634745 
+L 169.185 126.143628 
+L 180.345 118.990601 
+L 191.505 112.156119 
+L 202.665 105.624531 
+L 213.825 99.377621 
+L 223.59 94.129554 
+L 234.75 88.365265 
+L 244.515 83.514542 
+L 255.675 78.173308 
+L 264.045 74.313681 
+L 273.81 69.946425 
+L 284.97 65.145833 
+L 298.92 59.392395 
+L 314.265 53.386345 
+L 318.45 51.799785 
+L 318.45 51.799785 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #338ced; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_28">
+    <path d="M 39.45 242.878945 
+L 42.24 240.388347 
+L 46.425 237.064824 
+L 52.005 232.926706 
+L 60.375 227.083326 
+L 67.35 222.431846 
+L 74.325 217.954292 
+L 81.3 213.635808 
+L 89.67 208.641942 
+L 98.04 203.843256 
+L 107.805 198.477553 
+L 113.385 195.4099 
+L 123.15 189.336455 
+L 138.495 178.10825 
+L 163.605 159.476988 
+L 173.37 152.456977 
+L 183.135 145.592682 
+L 194.295 137.953158 
+L 204.06 131.462972 
+L 215.22 124.256865 
+L 226.38 117.260825 
+L 237.54 110.456009 
+L 248.7 103.836281 
+L 266.835 93.457582 
+L 283.575 84.280927 
+L 300.315 75.490703 
+L 315.66 67.74596 
+L 318.45 66.364765 
+L 318.45 66.364765 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #0f4a96; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_29">
+    <path d="M 67.35 160.827745 
+L 67.35 143.086945 
+" clip-path="url(#p6a174eac78)" style="fill: none; stroke: #ec4647; stroke-opacity: 0.85; stroke-width: 5"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 39.45 242.878945 
+L 39.45 21.118945 
+" style="fill: none; stroke: #9c9c9c; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 39.45 242.878945 
+L 318.45 242.878945 
+" style="fill: none; stroke: #9c9c9c; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="39.45" y="15.118945" transform="rotate(-0 39.45 15.118945)">(a) 出口に 1 つ置くとき</text>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_30">
+     <path d="M 208.85 183.918008 
+L 216.85 183.918008 
+L 224.85 183.918008 
+" style="fill: none; stroke-dasharray: 5.6,2.8; stroke-dashoffset: 0; stroke: #191919; stroke-width: 1.4"/>
+    </g>
+    <g id="text_16">
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="231.25" y="186.718008" transform="rotate(-0 231.25 186.718008)">簡単な式(汚れが一様)</text>
+    </g>
+    <g id="line2d_31">
+     <path d="M 208.85 195.918008 
+L 216.85 195.918008 
+L 224.85 195.918008 
+" style="fill: none; stroke: #84b9f3; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="text_17">
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="231.25" y="198.718008" transform="rotate(-0 231.25 198.718008)">汚れの多い街区が下流</text>
+    </g>
+    <g id="line2d_32">
+     <path d="M 208.85 207.918008 
+L 216.85 207.918008 
+L 224.85 207.918008 
+" style="fill: none; stroke: #338ced; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="text_18">
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="231.25" y="210.718008" transform="rotate(-0 231.25 210.718008)">汚れが一様</text>
+    </g>
+    <g id="line2d_33">
+     <path d="M 208.85 219.918008 
+L 216.85 219.918008 
+L 224.85 219.918008 
+" style="fill: none; stroke: #0f4a96; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="text_19">
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="231.25" y="222.718008" transform="rotate(-0 231.25 222.718008)">汚れの多い街区が上流</text>
+    </g>
+    <g id="line2d_34">
+     <path d="M 208.85 231.918008 
+L 216.85 231.918008 
+L 224.85 231.918008 
+" style="fill: none; stroke: #ec4647; stroke-opacity: 0.85; stroke-width: 5"/>
+    </g>
+    <g id="text_20">
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="231.25" y="234.718008" transform="rotate(-0 231.25 234.718008)">環境省の資料の目安</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_5">
+    <path d="M 340.77 242.878945 
+L 619.77 242.878945 
+L 619.77 21.118945 
+L 340.77 21.118945 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_7">
+     <g id="line2d_35">
+      <path d="M 340.77 242.878945 
+L 340.77 21.118945 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_36">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="340.77" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_21">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="340.77" y="257.357949" transform="rotate(-0 340.77 257.357949)">0</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_37">
+      <path d="M 396.57 242.878945 
+L 396.57 21.118945 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_38">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="396.57" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_22">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="396.57" y="257.357949" transform="rotate(-0 396.57 257.357949)">2</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_39">
+      <path d="M 452.37 242.878945 
+L 452.37 21.118945 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_40">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="452.37" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_23">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="452.37" y="257.357949" transform="rotate(-0 452.37 257.357949)">4</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_41">
+      <path d="M 508.17 242.878945 
+L 508.17 21.118945 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_42">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="508.17" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_24">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="508.17" y="257.357949" transform="rotate(-0 508.17 257.357949)">6</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_43">
+      <path d="M 563.97 242.878945 
+L 563.97 21.118945 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_44">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="563.97" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_25">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="563.97" y="257.357949" transform="rotate(-0 563.97 257.357949)">8</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_45">
+      <path d="M 619.77 242.878945 
+L 619.77 21.118945 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_46">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="619.77" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_26">
+      <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="619.77" y="257.357949" transform="rotate(-0 619.77 257.357949)">10</text>
+     </g>
+    </g>
+    <g id="text_27">
+     <text style="font-size: 8.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle" x="480.27" y="269.857949" transform="rotate(-0 480.27 269.857949)">貯留槽の容量(町全体の平均の深さ mm)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_7">
+     <g id="line2d_47">
+      <path d="M 340.77 242.878945 
+L 619.77 242.878945 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_48">
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="340.77" y="242.878945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_49">
+      <path d="M 340.77 198.526945 
+L 619.77 198.526945 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_50">
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="340.77" y="198.526945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_51">
+      <path d="M 340.77 154.174945 
+L 619.77 154.174945 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_52">
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="340.77" y="154.174945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_53">
+      <path d="M 340.77 109.822945 
+L 619.77 109.822945 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_54">
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="340.77" y="109.822945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_55">
+      <path d="M 340.77 65.470945 
+L 619.77 65.470945 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_56">
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="340.77" y="65.470945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_57">
+      <path d="M 340.77 21.118945 
+L 619.77 21.118945 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #e4e4e4; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_58">
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="340.77" y="21.118945" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_59">
+    <path d="M 340.77 242.878945 
+L 342.165 237.186922 
+L 344.955 227.653837 
+L 346.35 223.253037 
+L 349.14 215.87704 
+L 351.93 209.415847 
+L 354.72 203.658594 
+L 357.51 198.424136 
+L 360.3 193.589365 
+L 364.485 187.078148 
+L 368.67 181.215211 
+L 372.855 175.881885 
+L 377.04 170.997853 
+L 381.225 166.504542 
+L 385.41 162.360571 
+L 389.595 158.532842 
+L 393.78 155.046845 
+L 397.965 151.838935 
+L 402.15 148.922844 
+L 404.94 147.196422 
+L 406.335 146.492882 
+L 407.73 146.271545 
+L 619.77 146.271545 
+L 619.77 146.271545 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #f47230; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_60">
+    <path d="M 340.77 242.878945 
+L 349.14 229.534719 
+L 357.51 217.75369 
+L 368.67 203.68116 
+L 379.83 191.86308 
+L 382.62 188.914284 
+L 397.965 174.694911 
+L 402.15 171.243469 
+L 416.1 159.941854 
+L 435.63 146.01242 
+L 456.555 132.764688 
+L 478.875 120.124104 
+L 499.8 109.35522 
+L 520.725 99.496157 
+L 540.255 90.997476 
+L 558.39 83.667053 
+L 575.13 77.350322 
+L 590.475 71.919361 
+L 604.425 67.266689 
+L 618.375 62.872858 
+L 619.77 62.443547 
+L 619.77 62.443547 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #00b894; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_61">
+    <path d="M 340.77 242.878945 
+L 343.56 240.388347 
+L 347.745 237.064824 
+L 353.325 232.926706 
+L 361.695 227.083326 
+L 368.67 222.431846 
+L 375.645 217.954292 
+L 382.62 213.635808 
+L 390.99 208.641942 
+L 399.36 203.843256 
+L 409.125 198.477553 
+L 414.705 195.4099 
+L 424.47 189.336455 
+L 439.815 178.10825 
+L 464.925 159.476988 
+L 474.69 152.456977 
+L 484.455 145.592682 
+L 495.615 137.953158 
+L 505.38 131.462972 
+L 516.54 124.256865 
+L 527.7 117.260825 
+L 538.86 110.456009 
+L 550.02 103.836281 
+L 568.155 93.457582 
+L 584.895 84.280927 
+L 601.635 75.490703 
+L 616.98 67.74596 
+L 619.77 66.364765 
+L 619.77 66.364765 
+" clip-path="url(#pea041f213d)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_62"/>
+   <g id="patch_6">
+    <path d="M 340.77 242.878945 
+L 340.77 21.118945 
+" style="fill: none; stroke: #9c9c9c; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 340.77 242.878945 
+L 619.77 242.878945 
+" style="fill: none; stroke: #9c9c9c; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="340.77" y="15.118945" transform="rotate(-0 340.77 15.118945)">(b) 置き場所の比べ(汚れの多い街区が上流)</text>
+   </g>
+   <g id="line2d_63">
+    <defs>
+     <path id="mcbcaa888be" d="M 0 4 
+C 1.060812 4 2.078319 3.578535 2.828427 2.828427 
+C 3.578535 2.078319 4 1.060812 4 0 
+C 4 -1.060812 3.578535 -2.078319 2.828427 -2.828427 
+C 2.078319 -3.578535 1.060812 -4 0 -4 
+C -1.060812 -4 -2.078319 -3.578535 -2.828427 -2.828427 
+C -3.578535 -2.078319 -4 -1.060812 -4 0 
+C -4 1.060812 -3.578535 2.078319 -2.828427 2.828427 
+C -2.078319 3.578535 -1.060812 4 0 4 
+z
+" style="stroke: #ffffff; stroke-width: 1.5"/>
+    </defs>
+    <g clip-path="url(#pea041f213d)">
+     <use xlink:href="#mcbcaa888be" x="410.52" y="146.063417" style="fill: #f47230; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="line2d_64">
+    <defs>
+     <path id="m40cb3b68b6" d="M 0 4 
+C 1.060812 4 2.078319 3.578535 2.828427 2.828427 
+C 3.578535 2.078319 4 1.060812 4 0 
+C 4 -1.060812 3.578535 -2.078319 2.828427 -2.828427 
+C 2.078319 -3.578535 1.060812 -4 0 -4 
+C -1.060812 -4 -2.078319 -3.578535 -2.828427 -2.828427 
+C -3.578535 -2.078319 -4 -1.060812 -4 0 
+C -4 1.060812 -3.578535 2.078319 -2.828427 2.828427 
+C -2.078319 3.578535 -1.060812 4 0 4 
+z
+" style="stroke: #ffffff; stroke-width: 1.5"/>
+    </defs>
+    <g clip-path="url(#pea041f213d)">
+     <use xlink:href="#m40cb3b68b6" x="410.52" y="163.802641" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="line2d_65">
+    <defs>
+     <path id="m6d06a3729d" d="M 0 4 
+C 1.060812 4 2.078319 3.578535 2.828427 2.828427 
+C 3.578535 2.078319 4 1.060812 4 0 
+C 4 -1.060812 3.578535 -2.078319 2.828427 -2.828427 
+C 2.078319 -3.578535 1.060812 -4 0 -4 
+C -1.060812 -4 -2.078319 -3.578535 -2.828427 -2.828427 
+C -3.578535 -2.078319 -4 -1.060812 -4 0 
+C -4 1.060812 -3.578535 2.078319 -2.828427 2.828427 
+C -2.078319 3.578535 -1.060812 4 0 4 
+z
+" style="stroke: #ffffff; stroke-width: 1.5"/>
+    </defs>
+    <g clip-path="url(#pea041f213d)">
+     <use xlink:href="#m6d06a3729d" x="410.52" y="197.618336" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="legend_2">
+    <g id="line2d_66">
+     <path d="M 347.97 32.558008 
+L 355.97 32.558008 
+L 363.97 32.558008 
+" style="fill: none; stroke: #f47230; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="text_29">
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="370.37" y="35.358008" transform="rotate(-0 370.37 35.358008)">汚れの多い街区の街路(4 か所)</text>
+    </g>
+    <g id="line2d_67">
+     <path d="M 347.97 44.558008 
+L 355.97 44.558008 
+L 363.97 44.558008 
+" style="fill: none; stroke: #00b894; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="text_30">
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="370.37" y="47.358008" transform="rotate(-0 370.37 47.358008)">すべての街路(20 か所)</text>
+    </g>
+    <g id="line2d_68">
+     <path d="M 347.97 56.558008 
+L 355.97 56.558008 
+L 363.97 56.558008 
+" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="text_31">
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="370.37" y="59.358008" transform="rotate(-0 370.37 59.358008)">町の出口(1 か所)</text>
+    </g>
+    <g id="line2d_69">
+     <defs>
+      <path id="m182ba72c87" d="M 0 3.5 
+C 0.928211 3.5 1.81853 3.131218 2.474874 2.474874 
+C 3.131218 1.81853 3.5 0.928211 3.5 0 
+C 3.5 -0.928211 3.131218 -1.81853 2.474874 -2.474874 
+C 1.81853 -3.131218 0.928211 -3.5 0 -3.5 
+C -0.928211 -3.5 -1.81853 -3.131218 -2.474874 -2.474874 
+C -3.131218 -1.81853 -3.5 -0.928211 -3.5 0 
+C -3.5 0.928211 -3.131218 1.81853 -2.474874 2.474874 
+C -1.81853 3.131218 -0.928211 3.5 0 3.5 
+z
+" style="stroke: #ffffff"/>
+     </defs>
+     <g>
+      <use xlink:href="#m182ba72c87" x="355.97" y="68.558008" style="fill: #666666; stroke: #ffffff"/>
+     </g>
+    </g>
+    <g id="text_32">
+     <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="370.37" y="71.358008" transform="rotate(-0 370.37 71.358008)">2.5 mm の貯留槽を置いた計算</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p6a174eac78">
+   <rect x="39.45" y="21.118945" width="279" height="221.76"/>
+  </clipPath>
+  <clipPath id="pea041f213d">
+   <rect x="340.77" y="21.118945" width="279" height="221.76"/>
+  </clipPath>
+ </defs>
+</svg>

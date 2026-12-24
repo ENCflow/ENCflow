@@ -282,6 +282,14 @@ $`C_D a`$ で表します。流速の式に $`-R(h)\,\lvert V\rvert\,V`$ の項�
 - 毎刻み、地表の水を余力 rscap − hrs まで吸います。余力が足りればセルの地表の水深は 0 になり、足りなければ
   余力の分だけ吸って満水になり、残りは地表の水として流れます。雨はその刻みの吸収の後に地表へ加わるので、
   次の刻みで吸われます。
+- 容量は、セルの面積あたりの深さで与えます。[河道の幅](channel.md)(`fn_width`)を与えたセルでは、たまる水が、セルに
+  占める河道の幅の割合だけ少なくなります。10 m の格子で幅 2 m の河道のセルに rscap = 1 m を与えると、たまるのは 100 m³
+  ではなく 20 m³ です。水路の途中に貯留槽を置くときは、そのセルの幅を 0(セル全体が河道)にすると、容量がそのまま
+  使われます(例題 [first_flush](../../examples/first_flush/README.md))。家屋の空隙率(`fn_gv`)を与えたセルでも、
+  空隙率の割合だけ少なくなります。
+- 河道の幅を与えたままのセルにため池を置くと、画面と Log.txt の貯留の列(`S`・`S_surf`)と、`evap.csv` の `ev_pond_m3` が、
+  その池の水を実際より多く数えます(幅の割合を掛けずに足すためで、上の幅 2 m のセルでは 5 倍)。池の水と物質の量そのものは、
+  正しく計算されます。
 - 貯留を減らすのは、ポンプの取水と蒸発だけです。ポンプの取水のセルがため池なら hrs から汲みます。代表セルが
   ため池のポンプは、水深の基準(`f_pump_ref = 1`)で hrs を読みます(水位の基準 `f_pump_ref = 0` では起動時に
   止まります)。蒸発は地表の水が尽きた後に hrs から引きます([蒸発散](forcing.md#蒸発散list_evap))。
@@ -477,6 +485,7 @@ $`C_D a`$ で表します。流速の式に $`-R(h)\,\lvert V\rvert\,V`$ の項�
 - [examples/coastal_compound_flood](../../examples/coastal_compound_flood/): 海域マスクと一律の海岸堤防(seawall0)の内側で、雨と高潮が重なって町が浸水する例題。
 - [examples/tsunami_town](../../examples/tsunami_town/): 海域マスクから領域マスクを自動生成し(f_masktype = 2)、家屋を空隙率(fn_gv)で表す津波の例題。
 - [examples/canal_tracer](../../examples/canal_tracer/README.md): 運河の 6 断面の測量から地盤高を作り、岸のセルの粗度を斜面の長さの分だけ大きくする(fn_rn)例題。流速の分布を実測と比べる。
+- [examples/first_flush](../../examples/first_flush/README.md): 水路のセルに置いたため池(fn_rscap)を、市街地の初期雨水の貯留槽にする例題。容量と置き場所を変えて、川へ出る汚れがどれだけ減るかを比べる。
 - 全パラメータの注釈付き一覧: [examples/List_samples/list_geoinfo.txt](../../examples/List_samples/list_geoinfo.txt)
 - 最小構成: [tutorials/wave](../../tutorials/wave/)(格子のみ+ユーザールーチン)
 - 実地形: [tutorials/chichibu](../../tutorials/chichibu/)

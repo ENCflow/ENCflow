@@ -367,6 +367,12 @@ experiment, choose as follows.
   the start in the rains of 50 and 80 mm/h was 0.90 to 1.04 times the measured one (0.75 to 0.84 times with one
   component). To search for the fractions that match observations, run each component once as a single component, then
   multiply by the fractions and add; no further run is needed.
+- **To estimate the volume that stores the first runoff at the outlet of a town**, the change of the concentration at the outlet of a
+  street cannot be used as it is. At the outlet of a large town, water from near that has become weaker mixes with the
+  concentrated first water from far away. In a model town of 1.1 km × 0.55 km with a shower of 20 mm, the first 30 % of
+  the runoff carried 52 % of the load at the outlets of the streets and 34 to 57 % at the outlet of the town. The value at
+  the outlet of the town is smaller the farther the dirty blocks are from it (the
+  [example first_flush](../../../examples/first_flush/en/README.md), which also has a formula that ignores the travel time).
 - **For where the load remains**, use the shear term. With this term alone, however, the difference of the total with the
   rain intensity comes out smaller than in the experiment. The washoff also continues after the rain while the flow
   exceeds the critical value, so the concentration rose instead of falling as in the experiment.
