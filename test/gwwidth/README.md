@@ -7,7 +7,7 @@
 両者のあいだの受け渡し(湧出・浸透・管路層の流入と噴出・蒸発散)で水の体積が保たれることを、閉じた谷の総水量、
 雨の総量、河道幅のない対照、雨に持たせたトレーサの濃度、蒸発散の総量で確かめる保存則の検定です。河道幅のセルに置いた
 [ため池](../../docs/users_guide/geoinfo.md#ため池)(`fn_rscap`)の水も、河道の平面に載る量として確かめます。換算の規則は
-[地下水の章](../../docs/users_guide/gwflow.md)と developer.md §26.1・§26.4・§27.1・§217 にあります。
+[地下水の章](../../docs/users_guide/gwflow.md)と developer.md §26.1・§26.4・§27.1・§218 にあります。
 
 雨の後の総水量は 3 つの構成で Log.txt の 14 桁が動かず、最終の総水量は雨の総量に相対 $`2 \times 10^{-8}`$
 以内で一致し、河道幅のない対照とは相対 $`2 \times 10^{-13}`$ で一致します。雨に持たせたトレーサの濃度は、水深が
@@ -306,6 +306,6 @@ python3 Fig.py    # 図(figs/)。python3 Fig.py en で英語の図(en/figs/)
 - [降雨・気象のモデルの解説](../../docs/users_guide/forcing_models.md) §3(蒸発散の段と河道幅のセル)
 - [水質の章](../../docs/users_guide/wq.md)(台帳 wq.csv)
 - developer.md §18(サブグリッド河道幅の平面積率)、developer.md §26.1(地下の貯留から地表水への受け渡しの体積換算)、
-  developer.md §26.4(家屋の空隙率)、developer.md §27.1(河道幅・断面形のセルの蒸発散)、developer.md §217(河道幅のセルの
+  developer.md §26.4(家屋の空隙率)、developer.md §27.1(河道幅・断面形のセルの蒸発散)、developer.md §218(河道幅のセルの
   ため池)
 - [test/gwsect](../gwsect/README.md)(断面形 σ のセル)、[test/gvsed](../gvsed/README.md)(家屋の空隙率のセル)

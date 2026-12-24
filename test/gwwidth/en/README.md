@@ -12,7 +12,7 @@ the total water of a closed valley, the rain total, a control without the channe
 carried by the rain, and the evapotranspiration total. It also checks that the water of a
 [pond](../../../docs/en/users_guide/geoinfo.md#ponds) (`fn_rscap`) placed on a channel-width cell sits on the channel's
 plan area. The conversion rules are in the
-[groundwater chapter](../../../docs/en/users_guide/gwflow.md) and developer.md §26.1, §26.4, §27.1 and §217.
+[groundwater chapter](../../../docs/en/users_guide/gwflow.md) and developer.md §26.1, §26.4, §27.1 and §218.
 
 After the rain none of the 14 digits of the total water in Log.txt moves in 3 configurations, the final total
 matches the rain total to a relative $`2 \times 10^{-8}`$, and it matches the control without the width to a relative
@@ -346,6 +346,6 @@ The nightly CI (rest-ref in `nightly.yml`) runs `Run.sh` and `Run_MPI.sh 2`.
 - [Water quality chapter](../../../docs/en/users_guide/wq.md) (the wq.csv ledger)
 - developer.md §18 (plan-area fraction of the subgrid channel width), developer.md §26.1 (volume conversion of transfers
   from subsurface storage to surface water), developer.md §26.4 (building porosity), developer.md §27.1
-  (evapotranspiration on channel-width and cross-section cells), developer.md §217 (ponds on channel-width cells)
+  (evapotranspiration on channel-width and cross-section cells), developer.md §218 (ponds on channel-width cells)
 - [test/gwsect](../../gwsect/en/README.md) (cells with a sigma cross-section), [test/gvsed](../../gvsed/en/README.md)
   (cells with building porosity)

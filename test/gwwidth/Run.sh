@@ -7,7 +7,7 @@
 #   param_nowidth.txt 河道幅なしの対照: 総水量の保存と param.txt との最終総水量の一致・濃度
 #   param_gwc.txt    管路層の流入・噴出・吐口: 総水量の保存・雨の総量との一致・濃度・台帳
 #   param_evap.txt   蒸発散(§27.1): 蒸発散 = PET × 面積 × 時間・総水量 + 蒸発散 = 雨・台帳
-#   param_pond.txt   河道幅のセルのため池(§217): param_evap.txt と同じ項目と、最終総水量の一致
+#   param_pond.txt   河道幅のセルのため池(§218): param_evap.txt と同じ項目と、最終総水量の一致
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES="Log.txt wq.csv"
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1

@@ -868,7 +868,7 @@ subroutine m_state_calcstat(s, p, g)
       ! ため池・ダムの貯留(hrs)は h と独立に貯水量へ計上する
       ! (h=0 のセルでも貯留は存在する。ゼロ加算はスキップ=従来ケースと
       !  総和のビット一致を保つ)。河道幅のセルのため池の水は、地表水と同じく
-      ! 河道の平面(wfrac)に載る(§217。幅のないセルは wfrac = 1)
+      ! 河道の平面(wfrac)に載る(§218。幅のないセルは wfrac = 1)
       if (s%hrs(i,j) > 0.0) then
         hsum_j(j) = hsum_j(j) + real(s%hrs(i,j), real64) * s%gv(i,j) * wfr_of(s, i, j)
       end if
