@@ -232,7 +232,7 @@
 
 保存則や性質だけを確かめるケースです。
 
-- [test/gwwidth](../test/gwwidth/README.md) — 細い河道のあるセルで、地下と地表の水の受け渡しの収支が合う
+- [test/gwwidth](../test/gwwidth/README.md) — 細い河道のあるセルで、地下と地表の水の受け渡しと、ため池の貯留・蒸発の収支が合う
 - [test/gwsect](../test/gwsect/README.md) — 断面の形を与えたセルで、同じ収支が合う
 - [test/gwdefault](../test/gwdefault/README.md) — 既定値を書いても省いても、結果が同じになる
 

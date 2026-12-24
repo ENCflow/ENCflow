@@ -347,13 +347,12 @@ cell's surface and does not depict the shape below the ground.
   a channel, set the width of that cell to 0 (the whole cell is channel); the capacity is then used as given (example
   [first_flush](../../../examples/first_flush/en/README.md)). In a cell with building porosity (`fn_gv`), the pond
   also holds less water, in proportion to the porosity.
-- For a pond in a cell that keeps its channel width, the storage columns on the screen and in Log.txt (`S`, `S_surf`) and
-  `ev_pond_m3` of `evap.csv` count more water than the pond holds. They leave out the share of the width, so in the 2 m wide
-  cell above they count 5 times the water. The water and the matter in the pond itself are computed correctly.
 - Only pump intake and evaporation reduce the storage. A pump whose intake cell is a pond draws from hrs. A pump whose
   representative cell is a pond reads hrs with the depth reference (`f_pump_ref = 1`); the water-level reference
-  `f_pump_ref = 0` stops the run at start-up. Evaporation draws from hrs after the surface water is used up
-  ([evapotranspiration](forcing.md#evapotranspiration-list_evap)).
+  `f_pump_ref = 0` stops the run at start-up. Evaporation draws from hrs what the surface water could not supply; in a
+  cell with a channel width, part of the demand of the land outside the channel is also drawn from the pond
+  ([evapotranspiration](forcing.md#evapotranspiration-list_evap); [explanation](forcing_models.md#3-potential-evapotranspiration-hamon-and-thornthwaite) §3;
+  for differences from earlier versions see [the table](forcing_models.md#8-changes-that-altered-results-for-comparing-with-earlier-versions)).
 - When [water quality](wq.md) is computed, the matter of the water taken in goes to a per-cell pond pool and is
   carried with the pump intake (the overflow after the pond is full is not taken in).
 - The storage depth is written to `Hrs0001...` with `f_out_hrs = 1`.

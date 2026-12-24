@@ -320,11 +320,11 @@
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "265e3e75189f3764aaae5a8ea529a69354e1981c44063c74e6e0627608c9073d",
-      "target_sha256": "de28ea8ada2c11674e50f63dc2841adb2bb9226085a80d243b00ceed5151d9eb",
-      "reviewer": "Claude (Claude Code session; only the passages on finding NaN in input distributions changed (OPT = fast builds, configurations ica_nan, ics_nan and temp_nan of test/prmap); the Japanese and English diffs compared line by line)",
+      "source_sha256": "934171d6d0dae027911acb0d2d3a20db9c4f9d5248e62621155aef48d52104a8",
+      "target_sha256": "555689ebaba2ecce07718d076f59a9b7ab5e9616ac461a3fd2d529e825b3027e",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line; then only the section number of the development record changed from 217 to 218 in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/front_lag.md",
@@ -338,9 +338,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "3674a4d779cb894f6e427e5e15c4706f4d08ba04575c278a59bfe4ec047edfb4",
-      "target_sha256": "c085222dccb92bb1016650bf95237d6524fac9dc8ca4c8d65a4c3b7612a8b7a4",
-      "reviewer": "Claude (Claude Code session; merge of main (tsunami sediment examples and coastal forest loss, developer.md §207–§214) with this branch (first_flush): both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the two sides' changes, checked with git diff)",
+      "source_sha256": "29245c31a0137a01032b16229fa111b37a914518ecb7113a9b48921d2dc7c6be",
+      "target_sha256": "e444a1587fd1feebab201771c1c99b72dfe0262c2e9b1ae05b694f31ceb50993",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -725,9 +725,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "4afa71465cca0d0b0abc27130e9bc625ba689b11814118af8ba72f757064d310",
-      "target_sha256": "00e014996f006cb68a72354623a0ea69295c3f10b73cd59f54e3d7a18cc8c950",
-      "reviewer": "Claude (AI assistant); compared the rows and sentences added for the example ea_2d_benchmark line by line: same cases, meaning and numbers; the rest of the page is unchanged from main",
+      "source_sha256": "c0f4cf63deff66606e36f9426ceea908833df63aa8681e7f968a0b89175d386b",
+      "target_sha256": "9ea54bf9d2ea24157470fb542c11e78a647e3b33c58a3a332ec20624fe86419a",
+      "reviewer": "Claude (AI assistant; merge of two reviewed changes: the rows and sentences for the example ea_2d_benchmark as reviewed on main, and the line on test/gwwidth, whose Japanese and English were compared; no other difference from main)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -6521,9 +6521,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "dd85809f491b0d3413bb5093e478f5866aacd85c0bbda86bca9c4bc192f7dc2f",
-      "target_sha256": "0be07e2c30660709f6bae0beb36f862cbd2d40cee3afdee84612fd28ac92eb7c",
-      "reviewer": "Claude (Claude Code session; merge of main: the lines added on both sides (the tsunami sediment work on main, and the link to the list of verification and validation here) stand together in both files; the changed lines of both sides compared between the two languages)",
+      "source_sha256": "3e847e40e9b375b497bf57834d47b735e0977980ab9b18bdcf58c13a2b04229a",
+      "target_sha256": "034665163ae44195006652bfe02038c66dbae256362b6575ed973eb28f5a139f",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line; then only the section number of the development record changed from 217 to 218 in both files)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -8582,29 +8582,29 @@
     {
       "source": "test/gwwidth/README.md",
       "target": "test/gwwidth/en/README.md",
-      "source_sha256": "8e746400d552125e5256a354d75208efd34bf4d53695dfd95b605737318295f0",
-      "target_sha256": "95624a917844db97d29db3e14ab537e06f0f1889bf79fc450e2630643f2bac7e",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "61aa017d71e2214fda9deb5d9184c586d2f4e0cc70a108f7499cf280bf975b29",
+      "target_sha256": "74738fc3af2109d9348acb7fab899210e4b8d610fe2aac2853d5c688feef1b9c",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line; then only the section number of the development record changed from 217 to 218 in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/gwwidth/figs/result.webp",
       "target": "test/gwwidth/en/figs/result.webp",
-      "source_sha256": "5ffa031db580d9d3468f379683943b1e1a8b2f1b5b47833e8635864417033691",
-      "target_sha256": "268792904b1f5d99fcf6d95bb1d0b4f7a89b5bbc5a6b2ba62c594250b6f4a5f8",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "a88f7d6567685b1d36f4aa03760b5dcfa85744b2481c694a451ff674838a222e",
+      "target_sha256": "e0ca71a7792535ab5a2677dd64b8051e602d0258646410d2ea4bf8ed632f0561",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/gwwidth/figs/setup.webp",
       "target": "test/gwwidth/en/figs/setup.webp",
-      "source_sha256": "e266a3c52727399ea3509c7fe54eaf415c06476fc98dd3d330935018bdcca8ee",
-      "target_sha256": "52eac791955a52029462c504ff4f6dbe4b8f18a6729b82831681dd40ec127a86",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "a9f618bb6f1c1c83679df6b9dee6d267dd97a0a1e767d7c5bc27fa5a59cac947",
+      "target_sha256": "9e3c41d2a5b4756bfec5b6b022bd5cac3b78a1d12fc61ced17c5b5b0deecfd4c",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/hillslope/README.md",
