@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """test/diffusion の図: 運動方程式の拡散項のガウス形ジェット・ベンチマーク。
 
-  python3 Fig.py        → figs/setup.webp(配置)・figs/profile.webp(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/profile.webp(結果)・figs/walls.svg(仮想壁面の構成)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は param.txt・param_fine.txt の値(領域・格子・時間刻み・ν・プローブ)と、Check_analytic.py の定数
 (U0・σ²・ν・yc。user_initial.f90 の jet_gaussian と対)から描く。結果の図は ./Run.sh の結果(result/ と
 result_fine/ のプローブ CSV、result/ の流速 u の分布)を読み、Check_analytic.py と同じ解析解と比べる。
 (c) の点線は、セルの流速をエッジの流速から作り直すときの平滑化 (p_d/4)Δ²∂²u/∂y² の見積もり
-(developer.md §20)。
+(developer.md §20)。walls.svg は param_wall.txt・param_still.txt の幾何(make_walls.py)と、result_wall/ の
+プローブ CSV・流速 u の分布から描く。
 """
 import glob
 import math
@@ -22,18 +23,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'Scripts'))
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
+sys.path.insert(0, HERE)
+import Check_analytic as C  # noqa: E402
+import make_walls as W  # noqa: E402
 
 G = 9.8                                  # 重力加速度(ENCflow の値)
 PD = 2.0 / (2.0 + math.sqrt(2.0))        # p_diagratio の既定(param.txt に書いていない)
-
-
-def read_check():
-    """Check_analytic.py の定数(U0, σ², ν, yc)と許容値の既定。"""
-    src = open(os.path.join(HERE, 'Check_analytic.py'), encoding='utf-8').read()
-    m = re.search(r'^U0, SIGMA2, NU, YC = ([^#\n]+)', src, re.M)
-    u0, s2, nu, yc = (float(v) for v in m.group(1).split(','))
-    tol = float(re.search(r'else ([0-9.eE+-]+)', src).group(1))
-    return u0, s2, nu, yc, tol
 
 
 def param(name, path):
@@ -56,7 +51,7 @@ def probes_xy(path):
     return out
 
 
-U0, SIGMA2, NU, YC, TOL = read_check()
+U0, SIGMA2, NU, YC, TOL = C.U0, C.SIGMA2, C.NU, C.YC, C.TOL
 SIGMA = math.sqrt(SIGMA2)
 LX, LY = param('lx', 'param.txt'), param('ly', 'param.txt')
 NX, NY = int(param('nx', 'param.txt')), int(param('ny', 'param.txt'))
@@ -300,9 +295,104 @@ def profile():
           % (numax(DX, DT), numax(DX2, DT2), PD / 4 * DX ** 2 * U0 / SIGMA2, PD / 4 * DX2 ** 2 * U0 / SIGMA2))
 
 
+def walls():
+    """仮想壁面のある 2 つの構成: still の平面、wall の断面と誤差"""
+    fig = F.plt.figure(figsize=(12.0, 4.6))
+    gs = fig.add_gridspec(1, 3, width_ratios=[0.95, 1.25, 1.1], wspace=0.28)
+    a, b, c = (fig.add_subplot(gs[0, k]) for k in range(3))
+
+    # (a) param_still の平面
+    dx = param('dx', 'param_still.txt')
+    lx, ly = W.NX_STILL * dx, W.NY_STILL * dx
+    top = lambda j: ly - (j - 1) * dx                      # 行 j の北の辺
+    F.rect(a, 0, 0, lx, ly, F.GROUND)
+    boxes = ((0, lx, W.RIVER, T('川', 'river')), (dx, lx - dx, W.PLOT, T('水田', 'paddy')), (0, lx, W.SEA, T('海側', 'sea side')))
+    for x0, x1, (j0, j1), name in boxes:
+        y0, y1, xm = top(j1 + 1), top(j0), lx / 2
+        F.rect(a, x0, y0, xm - x0, y1 - y0, '#8fbdf0')
+        F.rect(a, xm, y0, x1 - xm, y1 - y0, F.WATER)
+        ym = (y0 + y1) / 2
+        F.arrow(a, (xm - 7, ym), (xm + 7, ym))
+        F.label(a, x0 + 1.5, ym, name, ha='left', va='center')
+    for j in (W.RIVER[1] + 1, W.SEA[0]):
+        a.plot([0, lx], [top(j)] * 2, color=F.WALL, lw=3.0, solid_capstyle='butt', zorder=4)
+    x0, x1, y0, y1 = dx, lx - dx, top(W.PLOT[1] + 1), top(W.PLOT[0])
+    a.plot([x0, x1, x1, x0, x0], [y0, y0, y1, y1, y0], color=F.WALL, lw=1.8, zorder=4)
+    for y in (0, ly):
+        a.plot([0, lx], [y, y], color=F.WALL, lw=3.0, solid_capstyle='projecting', zorder=4)
+    for x in (0, lx):
+        a.plot([x, x], [0, ly], color=F.TEXT2, lw=1.0, ls=(0, (4, 2)), zorder=4)
+    for y, name in ((top(W.RIVER[1] + 1), T('堤防', 'levee')), (y1, T('畦畔', 'ridge')), (top(W.SEA[0]), T('海岸堤防', 'seawall'))):
+        F.note(a, lx + 1.5, y, name, ha='left', va='center', color=F.TEXT)
+    for j0, j1 in ((W.RIVER[1] + 1, W.PLOT[0] - 1), (W.PLOT[1] + 1, W.SEA[0] - 1)):
+        F.label(a, lx / 2, (top(j0) + top(j1 + 1)) / 2, T('陸の静水(水位 %.1f m)' % W.E_STILL, 'land: still water (%.1f m)' % W.E_STILL),
+                ha='center', va='center')
+    F.note(a, lx / 4, ly + 1.5, T('水位 %.1f m' % (W.E_STILL + W.E_STEP), 'level %.1f m' % (W.E_STILL + W.E_STEP)), ha='center', va='bottom', color=F.TEXT)
+    F.note(a, 3 * lx / 4, ly + 1.5, '%.1f m' % W.E_STILL, ha='center', va='bottom', color=F.TEXT)
+    F.note(a, lx / 2, -2.0, T('破線: 側方 Neumann の辺(型 3)', 'dashed: lateral Neumann edges (type 3)'), ha='center', va='top', color=F.TEXT)
+    a.set_xlim(-2, lx + 16)
+    a.set_ylim(-7, ly + 7)
+    a.set_aspect('equal')
+    a.axis('off')
+    a.set_title(T('(a) param_still.txt の平面', '(a) Plan of param_still.txt'))
+
+    # (b) param_wall の中央の列の断面
+    d = YC - W.J_WALL * DX
+    y = YC - (np.arange(W.NY_WALL) + 0.5) * DX             # 中心から北へ測った距離
+    times = {}
+    for line in open(os.path.join(HERE, 'result_wall', 'FILENUMBER.csv')):
+        if not line.startswith('#') and int(line.split(',')[0]) < 9000:
+            times[int(line.split(',')[0])] = float(line.split(',')[2])
+    ix = PROBES[0][0] - 1
+    for k, n in enumerate(sorted(times)[1:]):
+        u = np.loadtxt(os.path.join(HERE, 'result_wall', 'u%04d.txt' % n))[:, ix]
+        for y0, y1 in ((-45, d - 1e-6), (d + 1e-6, 45)):
+            yy = np.linspace(y0, y1, 300)
+            b.plot(yy, [C.uwall(q, times[n], d) for q in yy], color=F.SERIES[k], lw=1.3,
+                   label='t = %.2f s' % times[n] if y0 < 0 else None)
+        b.plot(y, u, 'o', ms=3.0, mfc='none', mec=F.SERIES[k], mew=0.8, zorder=3)
+    yy = np.linspace(-45, 45, 400)
+    b.plot([], [], color=F.TEXT, lw=1.3, label=T('壁で反射する解析解', 'reflected at the wall'))
+    b.plot([], [], 'o', ms=3.0, mfc='none', mec=F.TEXT, mew=0.8, label=T('計算', 'computed'))
+    b.plot(yy, uana(np.abs(yy), max(times.values())), color=F.TEXT2, lw=1.0, ls=(0, (4, 2)),
+           label=T('壁のない解(%.1f s)' % TT, 'without the wall (%.1f s)' % TT))
+    b.axvline(d, color=F.WALL, lw=2.4, zorder=1)
+    F.note(b, d + 1.5, U0 * 1.5, T('壁(y − yc = %.1f m)' % d, 'wall (y − yc = %.1f m)' % d), ha='left', va='top', color=F.TEXT)
+    b.set_xlim(-45, 45)
+    b.set_ylim(0, U0 * 1.56)
+    b.set_xlabel('y − yc (m)')
+    b.set_ylabel(T('流速 u (m/s)', 'velocity u (m/s)'))
+    b.legend(loc='upper left')
+    F.grid(b)
+    b.set_title(T('(b) param_wall.txt の中央の列', '(b) Middle column of param_wall.txt'))
+
+    # (c) param_wall のプローブの誤差
+    for k, (fn, iy, rows) in enumerate(C.read_probes(os.path.join(HERE, 'result_wall', 'probes'))):
+        s = YC - (iy - 0.5) * DX
+        t = np.array([r[0] for r in rows])
+        e = np.array([u - C.uwall(s, q, d) for q, u in rows])
+        c.plot(t, e * 1e5, color=F.SERIES[k], lw=1.2, label='y − yc = %.0f m' % s)
+        print('wall    y-yc=%6.2f  max|e| %.3e (t = %.2f s)  max|e| (t > 3 s) %.1e  last %.5f (reflected %.5f, no wall %.5f)'
+              % (s, np.abs(e).max(), t[np.argmax(np.abs(e))], np.abs(e[t > 3]).max(), rows[-1][1], C.uwall(s, t[-1], d), C.uana(s, t[-1])))
+    c.axhline(0, color=F.TEXT2, lw=0.6)
+    for q in (-TOL, TOL):
+        c.axhline(q * 1e5, color=F.THEORY, lw=1.0, ls=(0, (4, 2)),
+                  label=T('許容(U0 の %.0f %%)' % (100 * TOL / U0), 'tolerance (%.0f %% of U0)' % (100 * TOL / U0)) if q > 0 else None)
+    c.set_xlim(0, TT)
+    c.set_ylim(-65, 65)
+    c.set_xlabel('t (s)')
+    c.set_ylabel(T('計算 − 解析解 (10⁻⁵ m/s)', 'computed − analytical (10⁻⁵ m/s)'))
+    c.legend(loc='upper right', bbox_to_anchor=(1.0, 0.86))
+    F.grid(c)
+    c.set_title(T('(c) param_wall.txt のプローブの誤差', '(c) Error at the probes of param_wall.txt'))
+    F.save(fig, 'walls.svg')
+
+
 if __name__ == '__main__':
     setup()
     if os.path.isdir(os.path.join(HERE, 'result', 'probes')):
         profile()
     else:
         print('result/ not found; run ./Run.sh first (only the setup figure was drawn)')
+    if os.path.isdir(os.path.join(HERE, 'result_wall', 'probes')):
+        walls()

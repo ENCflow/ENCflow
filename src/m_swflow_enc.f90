@@ -1016,11 +1016,19 @@ module m_swflow_enc
       logical :: res
     end function
     ! 2 セルの間に河道の堤防・海岸堤防の仮想壁面が立っているか(submodule m_swflow_enc_adv。
-    ! 移流項の近傍の判定と水平の混合が使う。§134・§187)
+    ! 移流項の近傍の判定と、下の mixing_wall が使う。§134・§187)
     pure module function vwall_between(g, s, ai, aj, bi, bj) result(res)
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
       integer, intent(in) :: ai, aj, bi, bj
+      logical :: res
+    end function
+    ! エッジが、水平の混合を通さない仮想壁面か(vwall_between の壁と、水田の畦畔・落水口。スカラーの混合 §187 と
+    ! 運動量の拡散項 §224 が使う)
+    module function mixing_wall(g, s, i, j, k, in, jn) result(res)
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(in) :: s
+      integer, intent(in) :: i, j, k, in, jn
       logical :: res
     end function
     module subroutine breach_init(p, g, ch)

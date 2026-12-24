@@ -157,6 +157,8 @@ the window and the range in which arrays are allocated when a small mask is plac
   added to the domain (+ in Figure 2 (b)). They serve as an outlet for water leaving the mask; only one cell's width
   is added.
 - The values of `fn_mask` are 0 or 1 (other values stop the run at start-up).
+- Where the rim of the mask reaches a lateral Neumann edge (`f_bc_* = 3`), the flow in the cells next to the rim is
+  disturbed at the edge ([boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 - Check the effective mask used in the computation with the output X0000. Its values are those after the
   auto-generation and the added sea cells, so in general they do not coincide with the input `fn_mask`. The
   `number of valid cells` shown on screen counts the land cells in the domain (X0000 = 1).
