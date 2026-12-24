@@ -203,6 +203,11 @@ $`\Delta/6`$)。これで壁沿いの通水能が内部と同じになり、1 �
 見込むよりはるかに速い土中の水の移動が測られている[^mosley79])。値そのものはこの幅から選んだ
 独自の目安で、渇水期の基底流出の逓減に合わせて校正する量です(§10)。
 
+**帯水層で使うとき。** 砂や礫の帯水層では、$`K_{sh}`$ は帯水層の透水係数、$`s_y`$ は比湧水量、$`s_d`$ は地表から
+帯水層の底までの厚さです。斜面の土層の実効値と違い、揚水試験などで測った値をそのまま与えられます。米国の砂礫の
+帯水層の 3 つの試験では、$`K_{sh}`$ は 1700〜9800 mm/h(既定の 5〜27 倍)、$`s_y`$ は 0.2〜0.3 です
+([examples/pumping_test](../../examples/pumping_test/README.md))。
+
 ## 5. 風化基岩層(f_gwlayer2 = 1)
 
 土層の直下に厚さ $`d_2`$・比湧水量 $`s_{y2}`$ の第 2 層を置き、逓減の
@@ -359,7 +364,30 @@ $`(1-d)\Delta`$。既定の `gwc_diagratio` で $`0.414\Delta`$)だけを通り�
 
 ## 7. 井戸揚水(f_gwpump = 1)
 
-井戸 $`n`$ の需要 $`Q_n(t)`$ をセル集合 $`N_n`$ 個に等分配し、各セルの
+**汲み続けた井戸のまわりの水位(一般論)。** 一定の流量 $`Q`$ で汲み続けると、井戸の近くでは水位の形がほぼ決まり、
+井戸からの距離の対数で変わります。不圧帯水層で流れが水平なら、帯水層の底から測った水位 $`h`$ は、2 つの距離
+$`r_1`$・$`r_2`$ で次の関係にあります(Thiem の式)[^wenzel42]。$`K`$ は透水係数です。
+
+```math
+h(r_2)^2 - h(r_1)^2 = \frac{Q}{\pi K}\,\ln\frac{r_2}{r_1}
+```
+
+低下が時間とともに外へ広がる様子は、Theis の解[^theis35]が表します。実際の井戸は、次の 3 つの理由で、これらの式から外れます。
+
+- **遅れて抜ける水**: 水位が下がった所の砂から、水はすぐには抜けきりません。比湧水量の分がすぐ抜けるとした計算は、
+  低下を小さく見積もります。砂礫の帯水層の試験では、汲み始めて 1〜1000 分のあいだ、測った低下との差が目立ちます[^moench01]。
+- **一部にしか届かない井戸**: 井戸が帯水層の底まで届いていないと、水が上下からも集まり、近くの低下が大きくなります。
+  影響が及ぶ距離は、水の通しやすさが水平と鉛直で同じなら帯水層の厚さの 2 倍まで、水平が 16 倍なら 8 倍までと
+  されています[^jacob63]。
+- **井戸損失**: 水が井戸のまわりの乱された土や、井戸の壁のスクリーンを通るときに失う水頭です[^konikow09]。
+  井戸の中の水位は、そのぶん、すぐ外の水位より低くなります。
+
+**格子の計算の井戸の水位(一般論)。** 井戸を格子の 1 つのセルに置く計算では、そのセルの水位は、井戸の中の水位では
+ありません。セルの幅で決まる半径 $`r_o`$ の井戸の水位に当たります。隣の 4 つのセルとやり取りする正方形の格子では、
+$`r_o`$ はセルの幅の約 0.2 倍です[^konikow09]。ふつう $`r_o`$ は実際の井戸の半径 $`r_w`$ よりずっと大きいので、
+汲んでいる井戸の実際の水位は、計算のセルの水位より低くなります。
+
+**ENCflow の揚水。** 井戸 $`n`$ の需要 $`Q_n(t)`$ をセル集合 $`N_n`$ 個に等分配し、各セルの
 貯留で頭打ちにします(再配分なし = 涸れ井戸は供給律速)。
 
 ```math
@@ -374,8 +402,43 @@ $`(1-d)\Delta`$。既定の `gwc_diagratio` で $`0.414\Delta`$)だけを通り�
 風化基岩層の貯留 $`h_{g2}`$ から同じ式で汲みます。[淡塩 2 層](salt.md)が有効なら淡水を優先して汲み
 (浅い井戸スクリーンの近似)、不足分は塩水層から取ります。水質を併せると、層 1 から汲む井戸は汲んだ水と
 同じ割合の物質を運びます(濃度はセルの地下水の濃度。`wq_csat` を与えるとそれが上限。
-[水質の解説](wq_models.md) §4)。検証: [test/pump](../../test/pump/README.md)
-(全貯留の解析値に 13 桁一致、需要 = 実取水)。
+[水質の解説](wq_models.md) §4)。
+
+**ENCflow の井戸のセルの水位。** 側方流(§4)は、8 つの隣のセルとやり取りします。正方形のセルでは、通過幅 ÷ 距離は、
+格子の軸の向きで $`1 - d`$、斜めの向きで $`d/2`$ です($`d`$ = `gw_diagratio`)。隣のセルの水位が Thiem の式に
+乗るとして、井戸のセルに入る流量の合計を $`Q`$ と等しく置くと、井戸のセルの水位が当たる半径 $`r_o`$ は次の式になります
+(独自の導出)。
+
+```math
+\ln\frac{\Delta x}{r_o} = \frac{2\pi - d\ln 2}{4 - 2d}
+```
+
+$`d`$ = 0(軸の向きの 4 つだけ)なら $`r_o`$ = 0.21 $`\Delta x`$ で、上の文献の値に合います。既定の $`d`$ = 1/3 では
+$`r_o`$ = 0.163 $`\Delta x`$ です。計算の結果から求めた値は、セルの幅 5〜40 m で 0.163〜0.165 $`\Delta x`$、80 m で
+0.173 $`\Delta x`$ でした([examples/pumping_test](../../examples/pumping_test/README.md#格子の幅))。
+
+この半径を使うと、実際の井戸(半径 $`r_w`$)の水位 $`h_w`$ を、井戸のセルの水位 $`h_c`$ から求められます。どちらも
+帯水層の底から測ります。
+
+```math
+h_w^2 = h_c^2 - \frac{Q}{\pi K_{sh}}\,\ln\frac{r_o}{r_w}
+```
+
+右辺が負になるときは、計算の井戸のセルが涸れなくても、実際の井戸ではその流量を汲めません。式が成り立つのは、1 つの
+セルに置いた井戸が帯水層の底まで届き、井戸損失がなく、まわりの水位の形がほぼ決まった後です。
+
+**使い方。** 帯水層の揚水では、$`K_{sh}`$・$`s_y`$・$`s_d`$ を帯水層の値で与えます(§4)。汲み始めの数時間〜数日の変化を見るときは、
+遅れて抜ける水のために、$`s_y`$ を小さめにします([K と Sy の選び方](../../examples/pumping_test/README.md#k-と-sy-の選び方))。
+計画した量を汲めるかは、上の式で求めた実際の井戸の水位で確かめます。井戸のセルの水位は $`\Delta x`$ で変わるので、
+そのまま井戸の水位として読みません。汲み始めから 1 日くらいまでの変化を見るときは、$`\Delta x`$ を見たい距離の 1/4 以下に
+します(例題の[格子の試算](../../examples/pumping_test/README.md#格子の幅)では、80 m 離れた所の低下は、$`\Delta x`$ = 20 m なら
+3 時間後から理論解の 7 % 以内)。
+
+**限界。** 遅れて抜ける水、一部にしか届かない井戸のまわりの上下の流れ、井戸損失は表しません。砂礫の不圧帯水層の 3 つの揚水試験
+([examples/pumping_test](../../examples/pumping_test/README.md))と比べると、揚水の終わり(2〜18 日後)の低下は、井戸から飽和帯の厚さの半分以上
+離れた所で実測の 0.82〜1.08 倍です($`K_{sh}`$ と $`s_y`$ は同じ試験から求めた値。低下が 5 cm より小さい最も遠い 2 本を除く)。
+汲み始めの低下は小さく(3〜6 時間の平均で 0.08〜0.80 倍、1〜2 日の平均で 0.68〜0.94 倍)、揚水を止めた後の水位の戻りは
+実測より遅くなります。汲んだ量の収支は [test/pump](../../test/pump/README.md) が確かめます(全貯留の解析値に 13 桁一致、需要 = 実取水)。
 
 ## 8. 凍土による浸透抑制(f_gwfrost = 1)
 
@@ -542,7 +605,7 @@ $`Q = C(h_{riv} - z_{bot})`$ の柱状量版($`\lambda(h + M) = K_b + \lambda h`
 - 土層厚は、斜面崩壊の調査(簡易貫入試験)やボーリング柱状図があれば
   それを、なければ森林斜面 0.5〜1.5 m[^tani97]を目安にします。
 - 側方 $`K_{sh}`$ は、渇水期の基底流出の逓減曲線に合わせて校正するのが
-  実務的です(逓減が速ければ大きく)。
+  実務的です(逓減が速ければ大きく)。砂や礫の帯水層では、揚水試験の値を使います(§4・§7)。
 - 風化基岩層の諸元は、花崗岩山地の観測[^kosugi06][^katsura08]以外では
   地質により大きく異なります。基底流出の年間量(降水 − 直接流出 −
   蒸発散)から容量と浸透能を逆算してください。
@@ -569,6 +632,7 @@ $`Q = C(h_{riv} - z_{bot})`$ の柱状量版($`\lambda(h + M) = K_b + \lambda h`
 | [test/gwsect](../../test/gwsect/README.md)・[test/gwwidth](../../test/gwwidth/README.md) | 断面形・サブグリッド河道幅のセルの受け渡し | 地表と地下・管路層の受け渡しで体積が保たれ、雨の総量に相対 2e-8 以内で一致 |
 | [test/lake](../../test/lake/README.md) | 湖水位の地下水頭強制(dam_gw)でつないだ湖の間の浸出 | Dupuit の定常解に浸出量 0.9450 m³/s(解 0.94500 m³/s)、地下水頭 6.6×10⁻⁷ m 以内。閉じた系の全水量の変化 9.8×10⁻¹⁵ m(平均の水深) |
 | [examples/sewer_hybrid](../../examples/sewer_hybrid/) | 幹線 + 枝管網の換算 | セル別 sy マップの実演 |
+| [examples/pumping_test](../../examples/pumping_test/README.md) | 側方流 + 井戸揚水 | 米国の 3 つの揚水試験の、低下と回復の記録との比べ。Theis の解にも 0.97〜1.02 倍で一致 |
 | [examples/qanat](../../examples/qanat/) | 管路層 + 層 2 + 井戸揚水 | 横坑の集水・導水・出口湧出、揚水井による湧出の減少 |
 | [examples/coastal_compound_flood](../../examples/coastal_compound_flood/) | 管路層(枝管網 + 幹線 + ポンプ井)+ 海域吐口 + Green-Ampt + 機場 | 潮位で吐口が閉じる沿岸の町の浸水。水収支の閉合、時間刻み・疑似スロット・格子への感度 |
 
@@ -608,6 +672,11 @@ $`Q = C(h_{riv} - z_{bot})`$ の柱状量版($`\lambda(h + M) = K_b + \lambda h`
 [^cunge64]: Cunge, J. A. and Wegner, M. (1964): Intégration numérique des équations d'écoulement de Barré de Saint-Venant par un schéma implicite de différences finies. *La Houille Blanche*, 1, 33–39.(Preissmann スロット)
 [^andersland04]: Andersland, O. B. and Ladanyi, B. (2004): *Frozen Ground Engineering*, 2nd ed. Wiley.(Stefan 式)
 [^zhao99]: Zhao, L. and Gray, D. M. (1999): Estimating snowmelt infiltration into frozen soils. *Hydrol. Process.*, 13, 1827–1842.
+[^wenzel42]: Wenzel, L. K. (1942): Methods for determining permeability of water-bearing materials, with special reference to discharging-well methods. *USGS Water-Supply Paper*, 887. https://pubs.usgs.gov/wsp/0887/report.pdf
+[^theis35]: Theis, C. V. (1935): The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage. *Trans. Am. Geophys. Union*, 16, 519–524.(本文は未読。式は Wenzel (1942) による)
+[^moench01]: Moench, A. F., Garabedian, S. P. and LeBlanc, D. R. (2001): Estimation of hydraulic parameters from an unconfined aquifer test conducted in a glacial outwash deposit, Cape Cod, Massachusetts. *USGS Professional Paper*, 1629. https://doi.org/10.3133/pp1629
+[^jacob63]: Jacob, C. E. (1963): Correction of drawdowns caused by a pumped well tapping less than the full thickness of an aquifer. In: *USGS Water-Supply Paper*, 1536-I, 272–282. https://pubs.usgs.gov/wsp/1536i/report.pdf(距離の目安は 274 ページ。2 倍は Muskat (1937) からの引用)
+[^konikow09]: Konikow, L. F., Hornberger, G. Z., Halford, K. J. and Hanson, R. T. (2009): Revised multi-node well (MNW2) package for MODFLOW ground-water flow model. *USGS Techniques and Methods*, 6-A30. https://pubs.usgs.gov/tm/tm6a30/($`r_o`$ は 5 ページ。Peaceman (1983) からの引用)
 [^harbaugh05]: Harbaugh, A. W. (2005): MODFLOW-2005, the U.S. Geological Survey modular ground-water model — the Ground-Water Flow Process. *USGS Techniques and Methods*, 6-A16.(RIV パッケージ)
 [^calver01]: Calver, A. (2001): Riverbed permeabilities: information from pooled data. *Ground Water*, 39, 546–553.
 [^brunke99]: Brunke, M. (1999): Colmation and depth filtration within streambeds: retention of particles in hyporheic interstices. *Int. Rev. Hydrobiol.*, 84, 99–117.

@@ -174,9 +174,10 @@ analytical values (dashed). Only the centre cell is lower, by 0.018 m for well 2
 
 - The cap (supply limitation of a dried-up well) is not exercised. developer.md §16.3 has an example where a demand of
   1 m³/s is capped at the whole initial storage of 88.2 m³ without negative storage (not run by Run.sh).
-- Without lateral flow, the drawdown spreading around a well (the radius of influence) is not checked. A well is a sink
-  per cell and does not represent borehole hydraulics such as the well radius, skin or partial penetration
-  ([groundwater chapter](../../../docs/en/users_guide/gwflow.md#well-pumping--groundwater-abstraction-f_gwpump1-list_gwflow_pump)).
+- Without lateral flow, the drawdown spreading around a well (the radius of influence) is not checked. The example
+  [pumping_test](../../../examples/pumping_test/en/README.md) compares it with a theoretical solution and with pumping tests
+  in the field. A well is a sink per cell and does not represent borehole hydraulics such as the well radius, skin or partial
+  penetration ([groundwater chapter](../../../docs/en/users_guide/gwflow.md#well-pumping--groundwater-abstraction-f_gwpump1-list_gwflow_pump)).
 - The rates are constant (the time series has one point); the interpolation of a time-varying series, the time-series
   file (`fn_gwp_val`) and pumping from layer 2 (`gwp_layer = 2`) are not exercised.
 - Combined use with the two-layer freshwater–saltwater model (pumping freshwater first) is checked by
