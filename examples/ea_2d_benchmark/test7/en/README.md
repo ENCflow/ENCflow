@@ -234,8 +234,12 @@ the depths.
   with the conveyance summed over the depths, as in ENCflow, is 0.30 to 0.35 m. About 0.2 m of it comes from averaging the bed over 20 m
   cells, which makes the deep part of the river shallower (levelling the bed every 20 m raises the steady profile by as much). The
   remaining 0.1 m or so is attributed to the depth of the water that moves between the bank and the middle, which is set too small (cause 1 in
-  [test/rivsect](../../../../test/rivsect/en/README.md#results)). In a trial with modified code that uses the same depth in both directions,
-  the levels fell by about 0.2 m.
+  [test/rivsect](../../../../test/rivsect/en/README.md#results)). In a trial that adds the setting which uses the same depth in both
+  directions ([f_hcap_upwind = 3 with f_dry_head_cap = 5](../../../../docs/en/users_guide/dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope)),
+  the levels fell by about another 0.2 m.
+- **With that setting alone, keeping the advection term, the error is roughly halved.** The levels differ from the steady profiles by
+  0.3–0.6 m at 200 m³/s and by 0–0.7 m at 600 m³/s (a trial that adds the two lines of `&list_enc` to `param_river200adv.txt` and
+  `param_river600adv.txt`).
 - **At 600 m³/s the steady profiles themselves differ by 0.3 to 0.7 m**, depending on whether the conveyance follows from the hydraulic radius
   of the section or is summed over the depths. ENCflow without the advection term lies between them.
 - **The setting suits the comparison.** The specification of the report also neglects the losses in the bends of the river.

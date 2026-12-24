@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # rivsect: 岸が斜めの川を数セルで表したときの等流の流量を、列ごとのマニングの式と比べる
-#   使い方: Check_rivsect.py         5 m 格子の 15 本の判定(result_<断面>_<向き>_<構成>/ を読む)
+#   使い方: Check_rivsect.py         5 m 格子の 24 本の判定(result_<断面>_<向き>_<構成>/ を読む)
 #           Check_rivsect.py fine    2.5 m 格子の 3 本の値を表示する(判定なし。Run.sh fine の後)
 #   Python の標準ライブラリだけで書く(CI のランナーに numpy はない。developer.md §10)
 #
@@ -12,6 +12,7 @@
 #   (1) 測り方: 断面の上流・下流 100 m の平均の水深が、初めの水深から 5 mm 以内(両端の影響が届いていない)
 #   (2) 床が平らな断面: 流量の比が 0° と 45° で 1 ± 0.03
 #   (3) 岸が斜めの断面と、斜め 26.6° の平らな断面: 流量の比が表の下限以上・1.05 以下(いまの版の値を見張る)
+#   (4) 行きと帰りのエッジ水深をそろえる設定(edge)は、床が平らな断面の流量を変えない: 既定との差が 0.005 以内
 import math
 import os
 import struct
@@ -20,10 +21,11 @@ import sys
 import make_init as M
 
 NEAR, TOL_H = 100.0, 0.005
-TOL_FLAT, UPPER = 0.03, 1.05
+TOL_FLAT, UPPER, TOL_SAME = 0.03, 1.05, 0.005
 LOWER = {("flat", "def"): (None, 0.92, None),                 # 0°・26.6°・45°
-         ("trap", "def"): (0.88, 0.72, 0.88), ("trap", "noadv"): (0.94, 0.94, 0.97),
-         ("vee", "def"): (0.80, 0.64, 0.79), ("vee", "noadv"): (0.84, 0.82, 0.88)}
+         ("trap", "def"): (0.88, 0.72, 0.88), ("trap", "noadv"): (0.94, 0.94, 0.97), ("trap", "edge"): (0.96, 0.79, 0.93),
+         ("vee", "def"): (0.80, 0.64, 0.79), ("vee", "noadv"): (0.84, 0.82, 0.88), ("vee", "edge"): (0.90, 0.76, 0.86)}
+LABEL = {"def": "default", "noadv": "no advection", "edge": "matched edge depth"}
 ANGLE = {o: math.degrees(math.atan2(b, a)) for o, (a, b) in M.ORIENT}
 
 
@@ -123,7 +125,11 @@ def main():
                 continue
             r = res[(sec, ori, mode, M.DX)][0]
             judge(lo <= r <= UPPER, "(3) %s, %4.1f°, %s: ratio = %.4f (%.2f to %.2f)"
-                  % (sec, ANGLE[ori], "default" if mode == "def" else "no advection", r, lo, UPPER))
+                  % (sec, ANGLE[ori], LABEL[mode], r, lo, UPPER))
+    for ori, _ in M.ORIENT:
+        d = res[("flat", ori, "edge", M.DX)][0] - res[("flat", ori, "def", M.DX)][0]
+        judge(abs(d) <= TOL_SAME, "(4) flat bed, %4.1f°: ratio with %s minus ratio with the default = %+.4f (within %.3f)"
+              % (ANGLE[ori], LABEL["edge"], d, TOL_SAME))
     print("== rivsect (uniform flow in a river with sloping banks, a few cells wide) check: %s ==" % ("PASS" if ok_all else "FAIL"))
     return 0 if ok_all else 1
 

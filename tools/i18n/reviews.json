@@ -131,18 +131,18 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "1ac57d7b37844ec7d4d117a458135ca3a84c442d98ef210cf604e00b2ee9d298",
-      "target_sha256": "23a902ec902673809dd3baa4d779aa6a099ca80453f6869aaf6396b31603206f",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "84ae1d20ea6daa38badb698208baf83bfa6425c7d0e37628da9e50d141d4fdf5",
+      "target_sha256": "cef54a7040505f64e4ee219f8f84f0822158e0ce83f91a6f31de2cc49f4abdc4",
+      "reviewer": "Claude (AI assistant; merge of two reviewed changes: checked by script that the changed lines of both sides arrived unchanged in the Japanese and English files)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "763a970bde69bb0a18267f8a6ee1aa3464e789bdb4fa17bb8953871531d406fa",
-      "target_sha256": "fe11e5eba448ac4e160ac61265492b3e50d0e1d9ec63d539734771b975c0fa39",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "72ccb2bbb8acdcb3d753f94dcdc215bee9ae665c936a9980bafb7579a1049e82",
+      "target_sha256": "c7be487e7cab38e28f17da469d40054de12c8e804a56b53b33d47a029fbc68a7",
+      "reviewer": "Claude (AI assistant; merge of two reviewed changes: checked by script that the changed lines of both sides arrived unchanged in the Japanese and English files)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "81352005a844dfd73073484cb567c3f9cd95dcaddd53703ded8ca8052b467bbf",
-      "target_sha256": "28e20cf964d615920a5d76c17bb0e17011d45f65859b1901f339850e15e5db33",
-      "reviewer": "Claude (AI assistant; merge of two reviewed changes: the Japanese and English files are each exactly the sum of the changes of both sides, checked with git diff)",
+      "source_sha256": "73df49265244de938338f077f5e8aadb69ea0c8319932150989859fcdd02b595",
+      "target_sha256": "001d671f9c1049f3bc11163c8a30cb76b1e6e13b9008a7233662f7bb6862d6d9",
+      "reviewer": "Claude (AI assistant); merge of main: confirmed that both pages are the sum of the pairs reviewed on each side (the setting that matches the edge depth in both directions, developer.md §221; breached levee edges and the example woodjam_flume, developer.md §226, §227)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -293,18 +293,18 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "cdd21a799e9d1c23e4458867357ad38b91b52b723c7818358898b4d399594ca1",
-      "target_sha256": "d39db84946580b9c912e24f75371a8bf16837eae719197fcbca41765ad58d048",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "e299c9d16b3239edb60c368f95d91336e30189a8b2e574e11fa17c5a5759526f",
+      "target_sha256": "150d066c42f5a7eb6d222beae7e7ebeb552df34e8a0a677cfc2a55fec4531f5d",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221), including the limit on submerged steps, line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "d96999e964b4d1a54de577229125389888777f263fbf04fca618213ae32759b0",
-      "target_sha256": "4e4317fb194e08fcdf43150e892722141829ce7f17d209759753a09432d17b52",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "faf943ab17d047e32c31abbb32c0b97040a8f2454f79d10a16f259e50a0e3697",
+      "target_sha256": "8f406d6293f1576d9e27c3b73e79e3b6650c12d974d5c7049b1c4332c25c5db9",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -599,9 +599,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "633ad5dc0ad505c1c1084e3c57dbe3320b80ddd1a1d80e058b53750728d0c09d",
-      "target_sha256": "f3ca08675c4d77bf50f2c80f682571776f29dd4fec02e664bc546b2329a8d61c",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "cf20c18677647eba6ea4dab2fbc43b3e69fbd53747ce88433d84943aa61b2e71",
+      "target_sha256": "1124e8cfc3bc81b41f7e1d5c815fd5b85982e8348048c7faa842dc99b9e410af",
+      "reviewer": "Claude (AI assistant; merge of two reviewed changes: checked by script that the changed lines of both sides arrived unchanged in the Japanese and English files)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "6fe07ec61ed6d04e7e8ede738a06703abf0fa3a4b33d404e8484a5b82d3c71af",
-      "target_sha256": "117ddf7cb421ed479443fb12445b34530c742c0e4210f556a00852e473071350",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "19deb4da007a2ad703a815fbf9c10dc9211e44cd07a2d5429aa8d4c010d1b202",
+      "target_sha256": "c0649ff7207e888e425c8d7000be1e21d4a7430fb25cdd6e2f8a2d68b1ca4545",
+      "reviewer": "Claude (AI assistant; merge of two reviewed changes: checked by script that the changed lines of both sides arrived unchanged in the Japanese and English files)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -725,9 +725,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "3cc3f6a187f2d54e6b3db7a9c22a6c031eace50b2341326f2853b78f8ed9caa0",
-      "target_sha256": "c21bebe71a65400aa10551798e5eae7c37a39e330d72914f1bc78fbaf57c321f",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "463ec6bf8e327f0429817f00cd0be99dac09553f765ada8cf9dcf65be5fe2400",
+      "target_sha256": "56a1f42a0c965236449766e1fb6e2545a3e2cf07c8749a56944d1fb3789c403c",
+      "reviewer": "Claude (AI assistant; merge of two reviewed changes: checked by script that the changed lines of both sides arrived unchanged in the Japanese and English files)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -788,9 +788,9 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "e9602af008471cf795f567bc4dd51e671c9748d4e3dab4ef02dabdb92e802607",
-      "target_sha256": "081b197b7e014ce4823907669da719bb0531b474ecd4df40527d812862a2078d",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "1e7b7079bd281bf73ffe12ce3afbb04bfb579c30c43d6af7ebad877338cf94d4",
+      "target_sha256": "e349db1892dc50151a26b10dd2ec72be17aa997b57b6ba1b0e949f644fc70555",
+      "reviewer": "Claude (AI assistant; merge of two reviewed changes: checked by script that the changed lines of both sides arrived unchanged in the Japanese and English files)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3182,9 +3182,9 @@
     {
       "source": "examples/ea_2d_benchmark/test7/README.md",
       "target": "examples/ea_2d_benchmark/test7/en/README.md",
-      "source_sha256": "1129f5899217c94e643ed7426515e2ef3ec8d267de1e9a3571b0a3b0639c8764",
-      "target_sha256": "eb33cd0e4466ef098189ab85e0029fa4b2d6ca522260e2833ca19208963974e0",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "9927ef9a0ec4e63cd79e344a2b73c84d013ab5653beced4783cf92481c146ba0",
+      "target_sha256": "d878774a2a7b32ac340bd5a258a4319df9fa455e24e17844dbf94d4d41b919ac",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221) line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -9644,27 +9644,27 @@
     {
       "source": "test/rivsect/README.md",
       "target": "test/rivsect/en/README.md",
-      "source_sha256": "cd57784a84242cf546d5b2a69867d39c9269e6e5c846058ea3a38ca57eb98b80",
-      "target_sha256": "bc21aa5e89ac81bfa56ed146c6a2eb2a2d1464ee0e623d7903a646661b12392d",
-      "reviewer": "Claude (Claude Code session; new test case; both files compared section by section, all numbers, the tables, the formulas, links and the list of contents)",
+      "source_sha256": "d86cbc362119a5789577dd7dc8fbdb2d58cac0f459256019261029722798078f",
+      "target_sha256": "09ff0bd7e03159b91c217fb49c92b3684376a1f3c2d73ae51e7ae7262e485a0f",
+      "reviewer": "Claude (Claude Code session); compared the new configurations, criterion (4), the results table and the limits section by section: same numbers, formulas and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/rivsect/figs/cause.svg",
       "target": "test/rivsect/en/figs/cause.svg",
-      "source_sha256": "91f9d063fad1b770c48deceed07a705eaf3e60c855e5ed6b7cebcbe4ab46e273",
-      "target_sha256": "9730b68ac44898e5a007f2dd89714a14e44a53bd3732547b5147f71e668f855f",
-      "reviewer": "Claude (Claude Code session; new test case; both figures rendered and compared: same values, labels with the same meaning)",
+      "source_sha256": "1463bd5f5d8f71a66305d0b67479ad322311eec2cdf6601e726236fd17274149",
+      "target_sha256": "ad6e5224deae19bb2c0dc203a86be7a96daeb664007fda927a196be33f6a47c1",
+      "reviewer": "Claude (Claude Code session); both figures rendered and compared: same values, labels with the same meaning",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/rivsect/figs/rivsect.svg",
       "target": "test/rivsect/en/figs/rivsect.svg",
-      "source_sha256": "0686288590a8f2c340178c8019fb8f0fac28c272b1e99236c78c64605e81879c",
-      "target_sha256": "f0191cd2905eacabe88d3ee73f8a52fa8afb2cfe00536d927981ea0704c142b5",
-      "reviewer": "Claude (Claude Code session; new test case; both figures rendered and compared: same values, labels with the same meaning)",
+      "source_sha256": "953324dab2b5bb951842ad4e9ae7b0ff47a4708dc834f6e6889b3328304567cd",
+      "target_sha256": "d89a3e9292d1fc6ee75b939f6304afb210406905ac4ee380f973822ce55ed815",
+      "reviewer": "Claude (Claude Code session); both figures rendered and compared: same values, labels with the same meaning",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
