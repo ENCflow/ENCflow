@@ -171,6 +171,8 @@ in Part I of the user's guide.
   depressions were filled delay the flood wave and put unnatural wiggles in the discharge, so condition the bed
   elevation (how, and its effect, in the
   [chichibu tutorial](../../../tutorials/chichibu/en/README.md#conditioning-the-bed-elevation)).
+- A river with sloping banks represented by a few cells across has too high a stage. The settings that make this smaller are
+  in [Channels](channel.md#limits-on-coarse-grids).
 
 <a id="uc-rain-on-grid"></a>**Rain-on-grid inundation**
 - Put fn_precip (uniform or distributed) directly on the terrain.

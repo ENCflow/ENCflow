@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # rivsect: 入力(data_<断面>_<向き>/)と、構成ごとの設定 p_<断面>_<向き>_<構成>.txt の生成
-#   make_init.py          5 m 格子の 15 本を書く(Run.sh が呼ぶ)
+#   make_init.py          5 m 格子の 24 本を書く(Run.sh が呼ぶ)
 #   make_init.py fine     V 字の断面を 2.5 m 格子で表した 3 本だけを書く(Run.sh fine が呼ぶ。任意)
 #
 # 一様な勾配 S の直線の川に、等流の水深の水を静止させて置き、t = 0 に一斉に動かす。両端の影響が届く前の中央は、
@@ -23,7 +23,10 @@ TEND, TOUT, DT, Z0 = 240.0, 60.0, 0.25, 20.0   # 計算時間・出力の間隔�
 
 DEPTH = {"flat": 1.75, "trap": 1.75, "vee": 2.3}            # 断面ごとの、中央の水深 (m)
 ORIENT = (("r0", (1, 0)), ("r26", (2, 1)), ("r45", (1, 1)))
-MODES = {"def": {}, "noadv": {("list_sysparam", "f_govequation"): "1"}}     # 既定、移流項なし(局所慣性の式)
+MODES = {"def": {},                                         # 既定
+         "noadv": {("list_sysparam", "f_govequation"): "1"},                       # 移流項なし(局所慣性の式)
+         "edge": {("list_sysparam", "fn_enc"): "'-'",                              # 行きと帰りのエッジ水深をそろえる
+                  ("list_enc", "f_hcap_upwind"): "3", ("list_enc", "f_dry_head_cap"): "5"}}
 RUNS = [(sec, ori, mode, DX) for sec in DEPTH for ori, _ in ORIENT for mode in MODES if (sec, mode) != ("flat", "noadv")]
 FINE = [("vee", ori, "def", DX / 2) for ori, _ in ORIENT]
 
@@ -77,9 +80,10 @@ def write_data(sec, ori, dx, d):
 
 
 def setkey(text, group, key, val):
-    """namelist のグループの中の key を置き換える。なければグループの先頭に足す"""
+    """namelist のグループの中の key を置き換える。なければグループの先頭に足す(グループがなければ末尾に作る)"""
+    if not re.search(rf"^&{group}\b", text, flags=re.M):
+        text += f"\n&{group}\n\n/\n"
     m = re.search(rf"(&{group}\b.*?\n)(.*?)(\n/)", text, flags=re.S)
-    assert m, group
     body = m.group(2)
     pat = re.compile(rf"^(\s*){key}\s*=\s*[^!\n]*", flags=re.M)
     if pat.search(body):

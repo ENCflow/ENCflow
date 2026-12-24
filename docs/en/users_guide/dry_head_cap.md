@@ -7,13 +7,13 @@
 This page explains the rule that caps, by the energy head, the depth on edges
 toward ground above the water surface (banks, the land behind them, valley
 walls). It describes what `f_dry_head_cap` of `&list_enc` (default 4)
-prevents, how options 1, 2, 3 and 4 differ, their limits, and what to set to
+prevents, how options 1 to 5 differ, their limits, and what to set to
 reproduce earlier results. How the edge depth is defined in the first place
 is in [ENC grid and time integration](encgrid.md), the advection schemes are
 in [Advection schemes](advection.md), and the records of the design and the
 numerical experiments (for developers) are in docs/developer.md §68.16 (1),
-§108 (2), §110.24, §110.30 and §110.32 (3), and §112.11, §113 and §114 (4)
-(in Japanese).
+§108 (2), §110.24, §110.30 and §110.32 (3), §112.11, §113 and §114 (4), and
+§221 (5) (in Japanese).
 
 **Key points**
 
@@ -31,6 +31,10 @@ numerical experiments (for developers) are in docs/developer.md §68.16 (1),
   channel oblique to the grid, it keeps water from getting too early onto a
   bank that lies ahead of a diagonal link (§4.1; use it together with the
   three values of the advection term).
+- In a river with sloping banks represented by a few cells, the default caps
+  also act on the deeply submerged bank slopes, and the water level comes out
+  somewhat high. 5 together with `f_hcap_upwind = 3` makes this error smaller
+  (§4.2; not the default).
 - Of the earlier defaults, 1 caps only while the receiver is dry, and 2 also
   caps a wet receiver as long as its bed
   is above the water level of the sender. Both take the velocity head from the
@@ -73,6 +77,7 @@ are ENCflow's own.
 | 2 | as 1, and also edges whose receiver is wet but has its bed above the water level of the sender (with a transition at the threshold) | the same |
 | 3 | climbing edges (the bed of the receiver above the bed of the sender), whether the receiver is dry or wet | the larger of the velocity of the edge itself and the flow entering the sending cell (for a supercritical flow, up to the specific energy of the critical flow of the same discharge) |
 | 4 (default) | the same as 3 | the same as 3, except that the speed of the entering flow is limited from above by the mean velocity of the sending cell projected on the edge (§4.1) |
+| 5 | the same as 3 | the same as 4. Only the floor on submerged steps changes, from the harmonic mean to the mean of the two sides (use with `f_hcap_upwind = 3`; §4.2) |
 
 0 to 3 are the defaults of earlier versions, for reproducing the results of
 those versions (§7). 1 prevents the leaks and the blow-up at bore fronts and in incised channels.
@@ -171,7 +176,8 @@ as with 2, water does not climb onto a bank above the water level
   side (`f_hcap_upwind`). When a river with sloping banks is represented by a
   few cells, this raises the water level
   ([Advection schemes](advection.md#445-limits-of-the-default-rules) §4.4.5,
-  [test/rivsect](../../../test/rivsect/en/README.md)).
+  [test/rivsect](../../../test/rivsect/en/README.md)). 5 together with
+  `f_hcap_upwind = 3` makes it smaller (§4.2).
 - **Differences from 2.** Compared with 2, the results with 3 change; for
   example, the downstream peak falls by the amount that the step at the onset
   of spilling had added (how to reproduce earlier results is in §7).
@@ -229,6 +235,114 @@ maximum velocity in the domain from 26.8 to 41.3 m/s; developer.md §113). The
 limits are those of 3 (§4). The height
 to which the flow actually runs up the outer bank of a bend is counted only
 by the component of the mean velocity of the cell.
+
+### 4.2 5: the same edge depth in both directions on a deeply submerged slope
+
+**What happens on a submerged slope.** Where the ground slopes under deep
+water, as at the bank of a river, neighbouring cells have different depths
+even when the water surface is almost level. The thickness of the water that
+flows between the two cells should be the depth halfway down the slope (at the
+edge), that is, the mean of the two depths. The two default caps use values
+that differ between the two directions of the flow and are both smaller than
+the mean (with a level surface).
+
+| Direction of the flow | Cap that acts | Default edge depth |
+|---|---|---|
+| from the shallow side to the deep side (edge running down) | `f_hcap_upwind = 1`: up to the upstream depth | the depth of the shallow side |
+| from the deep side to the shallow side (climbing edge) | the floor of `f_dry_head_cap = 4` (the first term of §3) | the harmonic mean of the two depths |
+
+In a river with sloping banks represented by a few cells, the water moving
+between the bank and the middle flows less easily, and the difference between
+the two directions becomes a circulation that does not exist in reality. The
+water level comes out higher by that much
+([test/rivsect](../../../test/rivsect/en/README.md)).
+
+**Use the two settings together.** `f_hcap_upwind = 3` takes the edges running
+down and `f_dry_head_cap = 5` the climbing edges. On a submerged slope under a
+nearly level surface, both make the edge depth the mean of the two sides (at
+most twice the depth of the shallow side).
+
+- **Climbing edge (`f_dry_head_cap = 5`)**: the harmonic mean in the first
+  term of §3 is replaced by the following value. The rest is the same as 4.
+
+  $`h_\mathrm{floor} = \min\left(\tfrac{1}{2}(h_s + h_r),\ 2h_r\right)`$
+
+  The value $`2h_r`$ for a thin film in the receiver is the same as the limit
+  of the harmonic mean.
+- **Edge running down (`f_hcap_upwind = 3`)**: let u be the upstream cell, d
+  the downstream cell, $`h`$ the depth, $`z`$ the bed level,
+  $`\eta = z + h`$ the water level and $`u_e`$ the velocity of the edge. A
+  margin is added to the cap at the upstream depth.
+
+  $`h_e \le h_u + \varphi\,w\,x`$
+
+  - $`x = \min\left(\tfrac{1}{2}\max(h_d - h_u - \lvert\eta_u - \eta_d\rvert,\ 0),\ h_u\right)`$:
+    half the difference of the depths when the surface is level, which makes
+    the limit the mean of the two sides. It is 0 once the drop of the surface
+    exceeds half the drop of the ground.
+  - $`w = \min(\max((\eta_d - z_u)/h_u,\ 0),\ 1)`$: how far the
+    downstream surface is above the upstream bed. It is 0 at a free overfall
+    and in thin flow on a steep slope.
+  - $`\varphi = \max(1 - u_e^2/(g h_u),\ 0)`$: 0 in supercritical flow,
+    because the depth downstream does not act on a supercritical flow upstream
+    of it.
+
+For water running down along a slope (the surface parallel to the ground), at
+a free overfall and in supercritical flow, the margin is 0 and the value is
+the same as the default. When the flow turns around at a level surface, the
+edge depth does not jump (Figure 3(c)). The two formulas are ENCflow's own
+(developer.md §221).
+
+![The same edge depth in both directions on a submerged slope](../../figs/dry_head_cap_slope_en.svg)
+
+**Figure 3:** Edge depth on a submerged slope. (a) Section of a river bank under a level surface. The thickness of the water flowing between the shallow side u (1.3 m) and the deep side d (2.3 m) is 1.30 m running down and 1.66 m climbing with the default. With 5 and `f_hcap_upwind = 3` both are the mean, 1.80 m. (b) Water running down along a slope (the surface parallel to the ground). The value is the upstream depth with the default and with the new setting. (c) Tilt of the water surface and the edge depth (shallow side 1.3 m deep, drop of the ground 1 m, velocity head not counted). The horizontal axis is the drop of the surface divided by the drop of the ground: 0 is level, 1 is parallel to the ground, and negative values are climbing flow. The default jumps where the surface is level; the new setting is continuous.
+
+**How to use.** Use it when a river or canal with sloping banks is represented
+by a few cells across.
+
+```
+&list_enc
+  f_hcap_upwind = 3
+  f_dry_head_cap = 5
+/
+```
+
+- Set both. With only one of them, the difference between the two directions
+  remains (the run says so at start-up). Keep the three values of the advection
+  term at their defaults.
+- Calibrate the roughness after choosing this setting. A roughness fitted to
+  observed levels with the default setting is too small by the amount of the
+  extra resistance, so using it unchanged gives water levels that are too low.
+- `f_hcap_upwind = 3` cannot be used with the kinematic wave without a pressure
+  term (`f_govequation = 2` or `3`); the run stops at start-up.
+
+**Limits.**
+
+- **The shortfall that remains**: in a river oblique to the grid, 10 to 30 %
+  of the discharge is still missing. In a river whose bank cells are much
+  shallower than the middle (a trapezoid with shallow banks) and that runs
+  along the grid, the setting has almost no effect.
+- **Oscillations of the water surface take longer to settle.** The cap at the
+  upstream depth also damps waves, and this setting removes it where the
+  surface is nearly level. When you need a steady result, run longer and check
+  that the values no longer change.
+- **Over a submerged steep step, the drop in head departs from the theory in
+  the direction opposite to the defaults.** In a trial with channels one cell
+  wide and steps 3 to 6 m high (the submerged flow of
+  [test/breachflow](../../../test/breachflow/en/README.md), with 1.5 and 3 m
+  of water over the step), the difference in head across the step was up to
+  15 % larger than the theoretical value where the flow climbs the step and up
+  to 30 % smaller where it descends (by 5.1 cm at most). With the defaults it
+  is up to 15 % smaller and up to 14 % larger (by 2.6 cm at most).
+- **Do not combine it with the values of the advection term of earlier
+  versions.** In trials on a steep stepped channel (the terrain and discharge
+  of [test/cascade](../../../test/cascade/en/README.md)), the largest excess of
+  the head of the flow over the water level at the upstream end became 88 to
+  112 m when the values of the advection term were set back to the earlier 3,
+  1, 0 or 3, 1, 1. Even with `f_dry_head_cap` left at the default 4, setting
+  back only the advection term gives an excess of 40 m or stops the run on the
+  way. With the default values of the advection term (4, 2, 2) the excess is
+  4.5 m, the same as without this setting.
 
 ## 5. 1 and 2 (the earlier defaults)
 
@@ -340,6 +454,10 @@ mechanism has not been investigated; developer.md §194.9).
   one-cell-wide channel oblique to the grid and higher cells beside it. Water
   does not get onto a bank ahead of a diagonal link before the water level
   reaches it (4; §4.1).
+- **[test/rivsect](../../../test/rivsect/en/README.md)** -- the discharge of
+  uniform flow in a river with sloping banks represented by a few cells. The
+  error of the default, and the effect of the setting that makes the edge depth
+  the same in both directions (5; §4.2).
 - **[test/sedfeed](../../../test/sedfeed/en/README.md)** -- a run where a
   movable bed reaches a free-outflow boundary (§4).
 - **[test/chichibu](../../../test/chichibu/en/README.md)** -- the regression
@@ -375,8 +493,9 @@ The § numbers of the development record are sections of docs/developer.md.
   limits the edge depth and cannot limit the discharge over a one-cell crest
 - [Shallow water flow computation](swflow.md) -- the list of the parameters of
   `&list_enc` and their defaults
-- docs/developer.md §68.16, §108, §110.24, §110.30, §110.32, §112.11, §113
-  and §114 (records of the design, prototypes and verification; in Japanese)
+- docs/developer.md §68.16, §108, §110.24, §110.30, §110.32, §112.11, §113,
+  §114 and §221 (records of the design, prototypes and verification; in
+  Japanese)
 
 ## References
 

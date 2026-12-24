@@ -14,7 +14,7 @@ export ENCFLOW_EXPECT_NP="$NP"
 rc=0
 : > Screen.log
 set -o pipefail
-for p in p_*_def.txt p_*_noadv.txt; do
+for p in p_*_def.txt p_*_noadv.txt p_*_edge.txt; do
     mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi "$p" | tee -a Screen.log || exit 1
 done
 set +o pipefail
