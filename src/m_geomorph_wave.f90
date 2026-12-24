@@ -45,6 +45,7 @@ submodule(m_geomorph) m_geomorph_wave
   use m_parallel, only : par_info, par_warn, par_stop, dcp, par_halo_cell
   use m_swflow_enc, only : chn, gv_edge   ! gv_edge: 家屋の空隙率の辺の通過率(§148.4)
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
+  use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§226)
   use m_util, only : rtoa, itoa
   implicit none
   real, parameter :: deg = acos(-1.0) / 180.0
@@ -189,6 +190,7 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
   logical :: usev
   real :: gx, gy, sl, nx, ny, tx, ty, cosa, sina, qs, wb, q
   real :: qe, gq, vlong
+  real :: wbr                     ! 堤防エッジのうち、全壊した破堤口として開いている割合(§226。堤防エッジでなければ 1)
   logical :: okc, okbank
 
   ! --- 与件の現在値 ---
@@ -425,7 +427,7 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
   vlong = 0.0
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: vlong) &
-  !$omp   private(i, j, k, in, jn, okc, okbank, qe, gq) &
+  !$omp   private(i, j, k, in, jn, okc, okbank, wbr, qe, gq) &
   !$omp   default(none) shared(dcp, jt, g, gm, s, p, chn, dts)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
@@ -438,7 +440,13 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
         if (okc .and. g%x(in,jn) > 0) then
           if (g%sw(in,jn) <= 0) then
             okbank = .true.
+            wbr = 1.0
             if (g%bank_active) okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
+            ! 全壊した破堤口のエッジは、開いた割合だけ通す(掃流砂と同じ。§226)
+            if (.not. okbank) then
+              wbr = breach_share(g, s, i, j, in, jn)
+              okbank = (wbr > 0.0)
+            end if
             if (g%swall_active .and. okbank) okbank = .not. swall_edge(g, i, j, in, jn)
             if (okbank) then
               qe = 0.5 * (gm%wav%qx(i,j) + gm%wav%qx(in,jn)) * gm%flv%ex(k) &
@@ -454,6 +462,7 @@ module subroutine calc_wave_longshore(gm, p, g, s, dts)
                 if (chn%have_frw) gq = gq * chn%frw(k, i+die(k), j+dje(k))
                 if (chn%have_fwd) gq = gq * chn%fwd(k, i+die(k), j+dje(k))
                 if (chn%have_gvw) gq = gq * gv_edge(s, i, j, in, jn)   ! 家屋の空隙率の辺の通過率 φ(§148.4)
+                if (wbr < 1.0) gq = gq * wbr
                 if (j <= dcp%je) vlong = vlong + abs(gq) * dts
               end if
             end if

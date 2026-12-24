@@ -1,0 +1,55 @@
+!======================================================================
+! test/breachflow: 川沿いの堤防の破堤と洗掘(河床が動く) — 仮想壁面の堤防を破堤させる計算(f_br_flow = 1。既定)
+!   400 m × 400 m。西の 5 列が川(堤内地より 3 m 低い。流量 700 m3/s、等流水深 4.7 m)、堤防の高さ 3 m。
+!   600〜900 秒に 5 セル(50 m)が壊れ、破堤口が掃流砂で掘れる。川の流量は 0 から 300 秒で増やす
+!   入力(data_plan/)は make_breachflow.py が作る。判定は Check_breachflow.py
+!======================================================================
+&list_sysparam
+  dt = 0.5                  ! 時間刻み (s)
+  t0 = 0
+  tt = 3000
+  dt_disp = 3000
+  dt_file = 3000
+  dt_recrd = 30
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = 'data_plan/boundary.txt'
+  fn_channel = 'data_plan/channel_1.txt'     ! 堤防(堤内地 + 3 m)と、破堤のサイト 5 つ(f_br_flow = 1)
+  fn_geomorph = '-'
+  fn_record = '-'
+  dir_data = 'data_plan'
+  dir_result = 'result_plan_f1'
+  dir_save = 'save_plan_f1'
+  f_state_save = 1          ! 逐次と MPI の結果のバイト比較(Run_MPI.sh)に使う
+  f_output_mode = 2         ! bil(float32)。Check_breachflow.py が読む
+  f_out_h = 1
+  f_out_z = 1
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'hinit.txt'
+/
+
+&list_geoinfo
+  nx = 40
+  ny = 40
+  dx = 10
+  dy = 10
+  f_ztype = 1
+  fn_z = 'z_wall.txt'
+  fn_rw = 'rw.txt'          ! 河道マスク(西の 5 列)
+  sd0 = 20.0                ! 動ける土の厚さ (m)
+  f_rntype = 1
+  fn_rn = 'rn.txt'          ! 川 0.03、堤内地 0.05
+/
+
+&list_geomorph
+  f_fluvial = 1
+  fluv_d50 = 0.001
+/
+
+&list_record
+  flxytype = 0
+  flxy(:,1) = 9, 40, 9, 1   ! 堤内地へ出る流量(破堤口から 4 列目の、南北の全行)
+/

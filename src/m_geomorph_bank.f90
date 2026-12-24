@@ -31,6 +31,7 @@ submodule(m_geomorph) m_geomorph_bank
   use m_util, only : rtoa
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
   use m_swflow_enc, only : swall_edge   ! 海岸堤防のエッジ(§207)
+  use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§226)
   implicit none
 
 contains
@@ -112,6 +113,7 @@ module subroutine bank_edge_pass(gm, p, g, s, dts)
   real, intent(in) :: dts
   integer :: i, j, k, in, jn, jt, iw, jw, ib, jb, nbank, nbclip
   real :: sgn, hw, hhe, taus, tscb, eb, qs, dzb, vbank
+  real :: wbr                     ! 堤防エッジのうち、全壊した破堤口として開いている割合(§226。堤防エッジでなければ 1)
   logical :: okc, okbank
   logical :: ssh                  ! 斜面に沿う底面せん断(f_gravity_correction = 2。§93)
 
@@ -123,7 +125,7 @@ module subroutine bank_edge_pass(gm, p, g, s, dts)
   ! 自帯の行(j <= je)だけで数え、ランクごとの値の和が逐次の値と一致するようにする(§84.22)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) reduction(+: nbank, nbclip, vbank) &
-  !$omp   private(i, j, k, in, jn, iw, jw, ib, jb, okc, okbank, sgn, hw, hhe, taus, tscb, eb, qs, dzb) &
+  !$omp   private(i, j, k, in, jn, iw, jw, ib, jb, okc, okbank, wbr, sgn, hw, hhe, taus, tscb, eb, qs, dzb) &
   !$omp   default(none) shared(dcp, jt, g, s, p, gm, ssh, dts)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
@@ -135,9 +137,15 @@ module subroutine bank_edge_pass(gm, p, g, s, dts)
         jn = j + djn(k)
         if (g%x(in,jn) <= 0) cycle
         if (g%sw(in,jn) > 0) cycle
-        ! 堤防(仮想壁面)エッジは河岸侵食も遮断(護岸・築堤の表現)
+        ! 堤防(仮想壁面)エッジは河岸侵食も遮断(護岸・築堤の表現)。全壊した破堤口のエッジには、
+        ! 護岸も堤防もないので、開いた割合だけ通す(§226)
         okbank = .true.
+        wbr = 1.0
         if (g%bank_active) okbank = ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0))
+        if (.not. okbank) then
+          wbr = breach_share(g, s, i, j, in, jn)
+          okbank = (wbr > 0.0)
+        end if
         if (g%swall_active .and. okbank) okbank = .not. swall_edge(g, i, j, in, jn)
         if (.not. okbank) cycle
         ! 河岸面の向き: 脚部 w(湿潤)と河岸 b(地盤 >= w の水面)
@@ -175,6 +183,7 @@ module subroutine bank_edge_pass(gm, p, g, s, dts)
         if (taus <= tscb) cycle
         eb = gm%bnk%kb * (taus / tscb - 1.0)**gm%bnk%pm   ! 後退速度 (m/s)
         qs = eb * hw * gm%flv%wl(k) / gm%poroi                    ! 固体流量 (m3/s)
+        if (wbr < 1.0) qs = qs * wbr
         ! 1 エッジ・1 更新の河岸の低下量を dzmax で頭打ち(流量段階 = 保存則は保つ)
         dzb = qs * dts * gm%wrk%ainv * gm%poroi
         if (dzb > gm%dzmax) then

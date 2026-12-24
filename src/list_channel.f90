@@ -53,6 +53,9 @@ module list_channel
                                                !   f_wall_length = 1 では、サイトの側の半分だけを下げる
                                                !   (§203)。§18・2026-10-13 に導入、2026-12-19 に既定を
                                                !   0 から 1 に。§184)
+    integer :: f_br_flow = 1                   ! 全壊した破堤口(天端の割合 0)の流れと土砂 (1:浅水流の解を自由越流の
+                                               !   流量で頭打ちにし、底はその時刻の地盤、河床の土砂も通す(既定),
+                                               !   0:底を入力の地盤にした堰の式だけ。土砂は通さない。§226)
   end type
 
 
@@ -136,14 +139,15 @@ subroutine read_breach(un, list)
   type(t_list_channel), intent(inout) :: list
   integer :: br_cell(1:4, 1:nbrsmax)
   real :: br_series(1:2, 1:nbrvmax, 1:nbrsmax)
-  integer :: f_br_diag
+  integer :: f_br_diag, f_br_flow
   integer :: ios
   character(len=1024) :: iom
-  namelist /list_channel_breach/ br_cell, br_series, f_br_diag
+  namelist /list_channel_breach/ br_cell, br_series, f_br_diag, f_br_flow
 
   br_cell = -9999
   br_series = -9999.0
   f_br_diag = list%f_br_diag
+  f_br_flow = list%f_br_flow
 
   rewind(un)
   read(un, nml=list_channel_breach, iostat=ios, iomsg=iom)
@@ -154,6 +158,7 @@ subroutine read_breach(un, list)
   list%br_cell = br_cell
   list%br_series = br_series
   list%f_br_diag = f_br_diag
+  list%f_br_flow = f_br_flow
 
 end subroutine
 

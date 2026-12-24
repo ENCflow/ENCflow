@@ -10,7 +10,11 @@ submodule(m_swflow_enc) m_swflow_enc_channel
   !   - bank_wall         : 堤防(仮想壁面)エッジの uve1/mne1 上書き
   !                         (calc_kth_momentum から毎エッジ呼ばれるホット
   !                          コール。submodule 境界のインライン化は
-  !                          nvfortran だけ効かない点は adv_edge と同じ。§3)
+  !                          nvfortran だけ効かない点は adv_edge と同じ。§3)。
+  !                         全壊した破堤口の流れ(breach_flow。§226)も含む
+  !   - breach_share      : 全壊した破堤口として開いている割合(掃流砂などが通す分。§226)
+  !   - release_breach_fwd: 全壊した破堤口のそばで、静的な開口補正 frw の振り替えを戻す(build_fwd の最後の段。§226)
+  !   - opening_share     : 堤防壁の向こうの斜め先が、全壊した破堤口として開いている割合(sblk も使う。§226)
   !   - pwall_kind / pwall_apply : 水田の区画の畦畔(仮想壁面)と落水口の装置則による
   !                         エッジの上書き(水田貯留の表現 B。登録は
   !                         m_swflow_enc_set_plot_walls。developer.md §127.8、
@@ -24,7 +28,7 @@ submodule(m_swflow_enc) m_swflow_enc_channel
   ! バグ回避のため submodule 側で直接 use する(§13)。
   ! 補助手続きは contained にせず引数渡しの submodule レベル手続きにする(§13)
   use m_sysparam, only : t_sysparam
-  use m_geoinfo, only : t_geoinfo, zbank_min
+  use m_geoinfo, only : t_geoinfo, zbank_min, zbank_none
   use m_state, only : t_state
   use m_parallel, only : dcp, par_stop, par_info, par_allreduce_maxi, par_allreduce_sumi
   use m_util, only : itoa
@@ -338,14 +342,17 @@ end function
 !   シェアを、内部の河道—河道の辺と同じ規則で受け取る: f0 = (lp + nb·ld) / lp(nb は塞がれた斜めの面の数。鏡像の
 !   セルから見た数も同じなので、両端の平均もこの値)。斜めの面どうしの振り替え(diag_reassign)は、鏡像では側方の
 !   2 セルが両端の河道のセル自身になるので起きない。
-!   型 3 でない辺と、堤防のない計算では、f0 = 1・wall = .false.(辺の外に相手のセルがない)
+!   型 3 でない辺と、堤防のない計算では、f0 = 1・wall = .false.(辺の外に相手のセルがない)。
+!   状態 s を与えると、全壊した破堤口として開いている斜めの面を、塞がれた面に数えない(release_breach_fwd。§226)
 !----------------------------------------------------------------------
-subroutine bound_opening(g, ic, jc, k, in, jn, f0, wall)
+subroutine bound_opening(g, ic, jc, k, in, jn, f0, wall, s)
   type(t_geoinfo), intent(in) :: g
   integer, intent(in) :: ic, jc, k, in, jn
   real, intent(out) :: f0
   logical, intent(out) :: wall
+  type(t_state), intent(in), optional :: s
   integer :: m, nb, im, jm
+  real :: rel                     ! 塞がれた面のうち、開いている分
   logical :: ok
   f0 = 1.0
   wall = .false.
@@ -357,6 +364,7 @@ subroutine bound_opening(g, ic, jc, k, in, jn, f0, wall)
   end if
   if (.not. chn%have_bopen) return
   nb = 0
+  rel = 0.0
   do m = -1, 1, 2
     if (din(k) == 0) then
       call bc_neumann_link(g, ic, jc, ic + m, jn, ok, im, jm)    ! 南北の辺の斜めの面
@@ -364,14 +372,17 @@ subroutine bound_opening(g, ic, jc, k, in, jn, f0, wall)
       call bc_neumann_link(g, ic, jc, in, jc + m, ok, im, jm)    ! 東西の辺の斜めの面
     end if
     if (ok) then
-      if (blocked(g, ic, jc, im, jm)) nb = nb + 1
+      if (blocked(g, ic, jc, im, jm)) then
+        nb = nb + 1
+        if (present(s)) rel = rel + opening_share(g, s, ic, jc, im, jm, .true.)
+      end if
     end if
   end do
   if (nb == 0) return
   if (din(k) == 0) then
-    f0 = (geo%lpx + nb * geo%ldx) / geo%lpx
+    f0 = (geo%lpx + (nb - rel) * geo%ldx) / geo%lpx
   else
-    f0 = (geo%lpy + nb * geo%ldy) / geo%lpy
+    f0 = (geo%lpy + (nb - rel) * geo%ldy) / geo%lpy
   end if
 end subroutine
 
@@ -953,7 +964,7 @@ end function
 !   f_br_diag = 0 では、指定したエッジだけが下がる
 !   照合する行は breach_crest と同じ(河道セルの行 jc−1..jc+1)
 !----------------------------------------------------------------------
-subroutine breach_crest_halves(ic, jc, il, jl, z1, z2)
+pure subroutine breach_crest_halves(ic, jc, il, jl, z1, z2)
   integer, intent(in) :: ic, jc, il, jl
   real, intent(inout) :: z1, z2             ! 半分 1・2 の天端(入り: 堤防の天端、出: 破堤後の天端)
   integer :: n, isite, jr
@@ -983,6 +994,60 @@ subroutine breach_crest_halves(ic, jc, il, jl, z1, z2)
     end do
   end do
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 破堤サイトを照合した後の、エッジの 2 つの半分の天端(入り: 堤防の天端)。f_wall_length = 0 では半分に分けない
+!----------------------------------------------------------------------
+pure subroutine breach_crests(ic, jc, il, jl, z1, z2)
+  integer, intent(in) :: ic, jc, il, jl
+  real, intent(inout) :: z1, z2
+  if (opt%f_wall_length > 0) then
+    call breach_crest_halves(ic, jc, il, jl, z1, z2)
+  else
+    z1 = breach_crest(ic, jc, il, jl, z1)
+    z2 = z1
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 河道と堤内地の間のエッジ (i,j)-(in,jn) のうち、全壊した破堤口として開いている割合(0・1/2・1。f_br_flow = 1。§226)
+!   河床に沿って動く土砂(m_geomorph の掃流砂など)が、開いた分だけエッジを通るためと、破堤口の辺の駆動力の下限
+!   (calc_kth_flux)に使う。土砂は、河道と堤内地の境を、堤防の天端が与えられていない所でも通らない(§17)ので、
+!   破堤で天端が下がったエッジだけを数える。河道と堤内地の間でないエッジでは 0。
+!   開いたかどうかは bank_wall と同じ判定(下がった天端が、両側のその時刻の地盤の高い方以下)。
+!   bnd は、側方 Neumann の辺の境界の斜めの面((in,jn) は、辺に沿って隣のセルの鏡像)。軸の辺のサイトの続きとして開き、
+!   斜めのエッジを連動させない設定(f_br_diag = 0)では開かない(bank_wall と同じ。§220)
+!----------------------------------------------------------------------
+pure module function breach_share(g, s, i, j, in, jn, bnd) result(w)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j, in, jn
+  logical, intent(in), optional :: bnd
+  real :: w
+  real :: zb, zg, z1, z2
+  w = 0.0
+  if (.not. chn%have_breach .or. chn%br_flow <= 0) return
+  if (present(bnd)) then
+    if (bnd .and. chn%br_diag == 0) return
+  end if
+  if ((g%rw(i,j) > 0) .eqv. (g%rw(in,jn) > 0)) return
+  if (g%rw(i,j) > 0) then
+    zb = g%zbank(i,j)
+    z1 = zb
+    z2 = zb
+    call breach_crests(i, j, in, jn, z1, z2)
+  else
+    zb = g%zbank(in,jn)
+    z1 = zb
+    z2 = zb
+    call breach_crests(in, jn, i, j, z1, z2)
+  end if
+  zg = max(s%z(i,j), s%z(in,jn))
+  if (z1 < zb .and. z1 <= zg) w = w + 0.5
+  if (z2 < zb .and. z2 <= zg) w = w + 0.5
+end function
 
 
 !----------------------------------------------------------------------
@@ -1062,14 +1127,7 @@ module subroutine bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
   if (brk .and. chn%br_diag == 0) then
     if (din(k) /= 0 .and. djn(k) /= 0 .and. (in == i .or. jn == j)) brk = .false.
   end if
-  if (brk) then
-    if (opt%f_wall_length > 0) then
-      call breach_crest_halves(ic, jc, il, jl, z1, z2)
-    else
-      z1 = breach_crest(ic, jc, il, jl, z1)
-      z2 = z1
-    end if
-  end if
+  if (brk) call breach_crests(ic, jc, il, jl, z1, z2)
 
   ! エッジごとの実効天端: 天端は堤内地側の地盤と河道側の河床を下回れない
   ! (セル 1 値の天端が堤内地地盤を下回るエッジでは、越流水深 h1 に地盤差が
@@ -1091,6 +1149,15 @@ module subroutine bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
 
   wsr = s%z(ic,jc) + max(s%h(ic,jc), 0.0)
   wsl = s%z(il,jl) + max(s%h(il,jl), 0.0)
+
+  ! 全壊した破堤口(天端が両側の地盤の高い方まで下がったエッジ。f_br_flow = 1。§226)。壁がないので、
+  ! 堤防の水理モード f_bank_mode によらず同じ流れになる
+  if (chn%have_breach .and. chn%br_flow > 0) then
+    if (zc <= max(s%z(ic,jc), s%z(il,jl))) then
+      call breach_flow
+      return
+    end if
+  end if
 
   select case (opt%f_bank_mode)
   case (e_bank_pump)
@@ -1136,6 +1203,90 @@ module subroutine bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
   end select
 
 contains
+  !--------------------------------------------------------------------
+  ! 全壊した破堤口の流れ(f_br_flow = 1。§226。組み合わせ方は ENCflow 独自)
+  !   入りの uve1・mne1 は、このエッジを壁のないエッジとして解いた浅水流の解(段の縁として、駆動力に静水圧の下限を
+  !   置く。calc_kth_flux の brf)。それをそのまま使い、流量だけを、送り手の全水頭で決まる自由越流の流量で頭打ちにする:
+  !     |q| ≤ C √(2g) H^(3/2)、  H = 送り手の水位 + u_a²/2g − 底(両側の地盤の高い方)
+  !   C は堤防の越流と同じ(本間の 0.35、または bank_cw)。u_a は送り手のセルの平均の流速の、エッジへ向かう成分。
+  !   落ちる流れでは堰の式、沈んだ流れでは浅水流の解になるので、潜りの判定も、1 ステップで水位差を追い越さない上限
+  !   (wall_cap)も要らない。流速は流量と同じ比で縮める(流速を別に頭打ちにすると、次のステップの運動量まで減って、
+  !   流量が 3〜9 % 小さくなる)。
+  !   壁の長さ(f_wall_length = 1): 上限の流量には、エッジが受け持つ壁の長さの重みを掛ける(wall_weight と同じ)。
+  !   浅水流の解は通過幅の全部で流れ、まっすぐな壁では、軸のエッジと斜めのエッジの合計が壁の長さになる。壁の端と
+  !   閉じた角に接する軸のエッジは、重みの 1 を超える分も流す。
+  !   破堤口の端の斜めのエッジ(半分だけが開く。§203): 浅水流の流量の半分と、残った堤防の側の半分の流量を足す。
+  !   残った堤防の側は、天端を越える越流だけ(強制排水 f_bank_mode = 2 の排水は、この半分には数えない)。樋門(1)で
+  !   堤内地の水位が高い間は、開いた樋門として浅水流の解で川へ流す
+  !--------------------------------------------------------------------
+  subroutine breach_flow
+    real :: us, qs                ! 入りの流速・流量(浅水流の解)
+    real :: uo, qo                ! 開いた分の流速・流量
+    real :: wq, wm                ! 浅水流の流量・上限の流量に掛ける重み
+    real :: hm, qm                ! 送り手の全水頭(底から)、流量の上限
+    us = uve1
+    qs = mne1
+    wq = 1.0
+    wm = 1.0
+    if (opt%f_wall_length > 0) then
+      wm = chn%wlw(ke(k),ie,je)
+      wq = max(wm, 1.0)
+      if (chn%have_fwd) then
+        wm = wm / chn%fwd(ke(k),ie,je)
+        wq = wq / chn%fwd(ke(k),ie,je)
+      end if
+    end if
+    if (sgn * qs > 0.0) then      ! 堤内地 → 河道
+      hm = wsl - zc + approach_speed(il, jl, sgn)**2 / (2 * p%gg)
+    else
+      hm = wsr - zc + approach_speed(ic, jc, -sgn)**2 / (2 * p%gg)
+    end if
+    hm = max(hm, 0.0)
+    if (opt%bank_cw > -9998.0) then
+      qm = opt%bank_cw * sqrt(2 * p%gg * hm) * hm * wm
+    else
+      qm = 0.35 * sqrt(2 * p%gg * hm) * hm * wm
+    end if
+    uo = us
+    qo = qs * wq
+    if (abs(qo) > qm) then
+      uo = uo * (qm / abs(qo))
+      qo = sign(qm, qo)
+    end if
+    uve1 = uo
+    mne1 = qo
+    if (max(z1, z2) <= zc) return
+
+    ! 残った堤防の側の半分
+    uve1 = 0.0
+    mne1 = 0.0
+    if (opt%f_bank_mode == e_bank_oneway .and. wsl >= wsr) then
+      if (sgn * qs > 0.0) then
+        uve1 = us
+        mne1 = qs
+      end if
+    else if (max(wsr, wsl) > max(z1, z2)) then
+      call weir_at(max(z1, z2), uve1, mne1)
+      call cap_overshoot
+    end if
+    if (abs(qo) + abs(mne1) > 0.0) uve1 = (abs(qo) * uo + abs(mne1) * uve1) / (abs(qo) + abs(mne1))
+    mne1 = (qo + mne1) / 2
+  end subroutine
+
+  !--------------------------------------------------------------------
+  ! 送り手のセル (ia,ja) の平均の流速の、エッジへ向かう成分(0 以上。dir は中心 → 近傍の向きに流れ出るとき +1)。
+  ! セルの平均の単位幅流量 ÷ 水深(cap_approach の opt%cap_cellmean と同じ取り方。m, n はステップの頭に交換済み)
+  !--------------------------------------------------------------------
+  function approach_speed(ia, ja, dir) result(ua)
+    integer, intent(in) :: ia, ja
+    real, intent(in) :: dir
+    real :: ua, hv
+    hv = s%h(ia,ja)
+    if (sct%have_sect) hv = sect_v(hv, sct%sdep(ia,ja), sct%sfl(ia,ja))
+    if (chn%have_gvw) hv = hv * s%gv(ia,ja)
+    ua = max(dir * (s%m(ia,ja) * geo%n8x(k) + s%n(ia,ja) * geo%n8y(k)), 0.0) / max(hv, p%dd)
+  end function
+
   !--------------------------------------------------------------------
   ! 堤防の天端の堰越流(本間公式)。係数 bank_cw を与えたときだけ係数を変える(省略時は従来の
   ! 式のまま = 0.35・0.91 の定数の式。C × (0.91/0.35) の形で既定を計算すると 0.91 と最終桁が
@@ -1553,6 +1704,18 @@ module subroutine breach_init(p, g, ch)
     call par_stop("list_channel_breach: f_br_diag must be 0 or 1: "//itoa(ch%f_br_diag))
   end if
   chn%br_diag = ch%f_br_diag
+  if (ch%f_br_flow < 0 .or. ch%f_br_flow > 1) then
+    call par_stop("list_channel_breach: f_br_flow must be 0 (weir formula over the initial ground) or 1 (shallow-water " // &
+                  "flow capped by the free overflow): "//itoa(ch%f_br_flow))
+  end if
+  chn%br_flow = ch%f_br_flow
+  if (chn%br_flow > 0) then
+    call par_info("swflow_enc: fully breached levee edges are solved by the shallow-water equations, capped by the " // &
+                  "free overflow, and let bed sediment pass (f_br_flow = 1)")
+  else
+    call par_info("swflow_enc: fully breached levee edges use the weir formula over the initial ground and stop bed " // &
+                  "sediment (f_br_flow = 0)")
+  end if
 
   allocate(chn%br(chn%nbr))
   do isite = 1, chn%nbr
@@ -1662,7 +1825,8 @@ end subroutine
 !----------------------------------------------------------------------
 ! 破堤サイトの現時刻の実効天端 zeff の更新(毎ステップ。t の純関数で
 ! 全ランクが同値を冗長計算。f>=1 / f<=0 は端値に厳密固定=無破堤・
-! 全破堤とのビット一致条件)
+! 全破堤とのビット一致条件)。全壊(f<=0)は、f_br_flow = 1 では「壁なし」(番兵 zbank_none)にする:
+! 底は bank_wall がその時刻の両側の地盤から取るので、河床変動に追従し、再開しても変わらない(§226)
 !----------------------------------------------------------------------
 module subroutine breach_update(t)
   real, intent(in) :: t
@@ -1674,6 +1838,7 @@ module subroutine breach_update(t)
       chn%br(isite)%zeff = chn%br(isite)%zcrest0
     else if (f <= 0.0) then
       chn%br(isite)%zeff = chn%br(isite)%zgnd0
+      if (chn%br_flow > 0) chn%br(isite)%zeff = zbank_none
     else
       chn%br(isite)%zeff = chn%br(isite)%zgnd0 + f * (chn%br(isite)%zcrest0 - chn%br(isite)%zgnd0)
     end if
@@ -2108,7 +2273,7 @@ function lch_cell(g, i, j) result(lch)
   if (lch <= 0.0) lch = min(g%dx, g%dy)   ! 孤立河道セル
 end function
 
-function is_channel(g, ic, jc) result(res)
+pure function is_channel(g, ic, jc) result(res)
   type(t_geoinfo), intent(in) :: g
   integer, intent(in) :: ic, jc
   logical :: res
@@ -2166,7 +2331,7 @@ end function
 ! 述語。静的表なので g%z)。x 番兵が領域外を弾くため sw/rw の添字は
 ! 番兵通過後のみ触る
 !----------------------------------------------------------------------
-function blocked(g, ic, jc, id, jd) result(res)
+pure function blocked(g, ic, jc, id, jd) result(res)
   type(t_geoinfo), intent(in) :: g
   integer, intent(in) :: ic, jc, id, jd
   logical :: res
@@ -2174,6 +2339,143 @@ function blocked(g, ic, jc, id, jd) result(res)
   if (g%x(id,jd) <= 0) return               ! 領域外・無効: 元々無フラックス
   if (g%sw(id,jd) /= 0 .or. g%rw(id,jd) > 0) return
   res = is_wall(g%zbank(ic,jc), g%z(ic,jc), g%z(id,jd))
+end function
+
+
+!----------------------------------------------------------------------
+! 全壊した破堤口のそばの河道どうしの辺で、静的な開口補正 frw の振り替えを、壁が開いた割合だけ戻す(f_br_flow = 1。§226)
+!   build_fwd が作った動的な係数 fwd に、opening_release の比を掛ける。破堤のある計算だけが、build_fwd の最後に呼ぶ。
+!   走査する行と辺、書き手の分担(行 j のループが (k,i,j) を書く)は、build_fwd と同じ。
+!   側方 Neumann の辺の、法線方向の境界の面も戻す。この面の静的な開口補正は bound_opening が決めるので、同じ手続きで、
+!   開いている分を除いた値との比を掛ける
+!----------------------------------------------------------------------
+module subroutine release_breach_fwd(g, s, jlo, jhi)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: jlo, jhi
+  integer :: i, j, k, in, jn, ist
+  real :: f0, f1
+  logical :: wall
+  !$omp parallel do schedule(dynamic) private(i, j) &
+  !$omp   default(none) shared(jlo, jhi, g, s, chn, dcp)
+  do j = jlo, jhi
+    if (.not. breach_near(j)) cycle
+    do i = g%wx(1,j), g%wx(2,j)
+      if (i < g%nx .and. j >= dcp%js - 1) chn%fwd(4,i,j) = chn%fwd(4,i,j) * opening_release(g, s, i, j, i+1, j)
+      if (j >= g%ny) cycle
+      chn%fwd(2,i,j) = chn%fwd(2,i,j) * opening_release(g, s, i, j, i, j+1)
+      if (i >= g%nx) cycle
+      chn%fwd(1,i,j) = chn%fwd(1,i,j) * opening_release(g, s, i, j, i+1, j+1)
+      chn%fwd(3,i,j) = chn%fwd(3,i,j) * opening_release(g, s, i, j+1, i+1, j)
+    end do
+  end do
+  !$omp end parallel do
+
+  if (.not. bcs%have_neumann) return
+  do j = jlo, jhi
+    if (.not. breach_near(j)) cycle
+    ist = 1
+    if (j /= 1 .and. j /= g%ny) ist = max(g%nx - 1, 1)     ! 南北の辺の行のほかは、東西の端のセルだけ
+    do i = 1, g%nx, ist
+      if (.not. is_channel(g, i, j)) cycle
+      do k = 2, 7                                           ! 軸の向き(2・4・5・7)だけ
+        if (din(k) /= 0 .and. djn(k) /= 0) cycle
+        if (din(k) /= 0 .and. j < dcp%js - 1) cycle         ! 成分 4 は行 js−1 から(build_fwd と同じ)
+        in = i + din(k)
+        jn = j + djn(k)
+        if (in >= 1 .and. in <= g%nx .and. jn >= 1 .and. jn <= g%ny) cycle
+        call bound_opening(g, i, j, k, in, jn, f0, wall)
+        if (f0 <= 1.0) cycle
+        call bound_opening(g, i, j, k, in, jn, f1, wall, s)
+        chn%fwd(ke(k),i+die(k),j+dje(k)) = chn%fwd(ke(k),i+die(k),j+dje(k)) * (f1 / f0)
+      end do
+    end do
+  end do
+end subroutine
+
+
+!----------------------------------------------------------------------
+! エッジの行 j の近くに破堤サイトがあって、河道どうしのエッジの開口補正を戻しうるか(release_breach_fwd が行ごとに呼ぶ。§226)
+!   行 j のエッジの両端は行 j・j+1 で、斜め先は行 j−1〜j+2。サイトの河道セルは、そのどれかの行にある
+!----------------------------------------------------------------------
+pure function breach_near(j) result(res)
+  integer, intent(in) :: j
+  logical :: res
+  integer :: jr
+  res = .false.
+  if (.not. chn%have_breach .or. chn%br_flow <= 0 .or. .not. chn%have_bopen) return
+  do jr = max(j - 1, lbound(chn%ibr0,1)), min(j + 2, ubound(chn%ibr0,1))
+    if (chn%ibr1(jr) >= chn%ibr0(jr)) res = .true.
+  end do
+end function
+
+
+!----------------------------------------------------------------------
+! 河道セル (ic,jc) から見て堤防壁の向こうの斜め先 (il,jl) への通り道のうち、全壊した破堤口として開いた割合(0〜1)。
+! 静的な開口補正を戻す割合(opening_release)と、斜め先の地盤による塞がりを数える割合(sblk)に使う。§226
+!   河道幅のセル(wfrac < 1)では 0: 河道に沿う流れはセル内の河道の幅で流れ、破堤しても広がらないので、戻さない。
+!   bnd は、(il,jl) が枠外の斜め先の鏡像のとき真(breach_share と同じ)
+!----------------------------------------------------------------------
+pure module function opening_share(g, s, ic, jc, il, jl, bnd) result(w)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: ic, jc, il, jl
+  logical, intent(in), optional :: bnd
+  real :: w
+  w = 0.0
+  if (chn%have_width) then
+    if (chn%wfrac(ic,jc) < 1.0) return
+  end if
+  w = breach_share(g, s, ic, jc, il, jl, bnd)
+end function
+
+
+!----------------------------------------------------------------------
+! 全壊した破堤口のそばで、静的な開口補正 frw(build_channel_frw)を戻す係数(f_br_flow = 1。§226)
+!   frw は、初期化時の壁の有無で、塞がれた斜めの通過幅を、河道どうしのエッジ (ia,ja)-(ib,jb) へ振り替えてある。壁が
+!   全壊すると斜めのエッジも水を通すので、そのままでは同じ通過幅を二重に数える。振り替えの件数(両端のセルから見た
+!   塞がりの平均)から、開いた割合(opening_share)を引いた振り替えとの比を返す。動的な係数 fwd に掛ける
+!   ので、水の流量・セルの平均の流速・土砂の流束のどれにも同じに効く。振り替えの量は nblk・nblk_y・diag_reassign と
+!   同じ。全部開けば、堤防のない計算と同じ通過幅になる
+!----------------------------------------------------------------------
+pure function opening_release(g, s, ia, ja, ib, jb) result(w)
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: ia, ja, ib, jb
+  real :: w
+  real :: a, b                    ! 振り替えのないときの通過幅、塞がり 1 件あたりに振り替える幅
+  real :: nst, rel                ! 振り替えた件数(両端の平均)、そのうち開いた分
+  integer :: n, ic, jc
+  integer :: id(4), jd(4)         ! 斜め先(エッジの向きの、横のセル): 1・2 は (ia,ja) から、3・4 は (ib,jb) から見る
+  w = 1.0
+  if (.not. is_channel(g, ia, ja) .or. .not. is_channel(g, ib, jb)) return
+  if (ja == jb) then
+    a = geo%lpy
+    b = geo%ldy
+    id = [ib, ib, ia, ia]
+    jd = [ja-1, ja+1, ja-1, ja+1]
+  else if (ia == ib) then
+    a = geo%lpx
+    b = geo%ldx
+    id = [ia-1, ia+1, ia-1, ia+1]
+    jd = [jb, jb, ja, ja]
+  else
+    a = geo%l8(1)
+    if (a <= 0.0) return          ! 4 近傍(p_diagratio = 0)
+    b = (g%dx * g%dy / sqrt(g%dx**2 + g%dy**2) - a) / 2
+    id = [ib, ia, ib, ia]
+    jd = [ja, jb, ja, jb]
+  end if
+  nst = 0.0
+  rel = 0.0
+  do n = 1, 4
+    ic = merge(ia, ib, n <= 2)
+    jc = merge(ja, jb, n <= 2)
+    if (.not. blocked(g, ic, jc, id(n), jd(n))) cycle
+    nst = nst + 0.5
+    rel = rel + 0.5 * opening_share(g, s, ic, jc, id(n), jd(n))
+  end do
+  if (rel > 0.0) w = (a + (nst - rel) * b) / (a + nst * b)
 end function
 
 end submodule

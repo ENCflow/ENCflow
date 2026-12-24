@@ -124,7 +124,7 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
-- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 922 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 923 parameter names to their chapters
 - [Verification and validation](validation.md) — comparisons with analytical solutions, experiments and field observations: what agrees, what does not, what has not been compared
 
 ---

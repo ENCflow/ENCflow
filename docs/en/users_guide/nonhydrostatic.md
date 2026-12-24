@@ -436,7 +436,7 @@ edge is as valid as the less valid of its two cells).
 | not a breaking cell or its margin (§6) | the one-layer model cannot represent breaking, so it switches to hydrostatic |
 | not within `nh_bc_margin` cells of a forced boundary (prescribed-stage cells, and cells with reach-inflow, free-outflow, radiation or lateral Neumann faces; with 0, $`\max(2, \lceil 2H/\min(\Delta x, \Delta y)\rceil)`$ from the maximum initial depth $`H`$ over valid cells) | prescribed fluxes and stages interfere with the projection and blow up at the boundary |
 | in a nested child grid, not in the band | with `nest_nh = 1` (the default) the band holds the parent's $`\phi`$ as known (Dirichlet) values, with 0 it is hydrostatic ($`\phi = 0`$) ([Nesting](nest.md)) |
-| edge: both cells are candidates, the edge is not a wall of a channel levee or a [seawall](geoinfo.md#seawall), and its passage width is not zero | the momentum equation overwrites the velocity and discharge of a wall edge to close it; adding the correction would carry water across the closed wall |
+| edge: both cells are candidates, the edge is not a wall of a channel levee (breached edges included) or a [seawall](geoinfo.md#seawall), and its passage width is not zero | the momentum equation overwrites the velocity and discharge of a wall edge to close it; adding the correction would carry water across the closed wall |
 
 The intended spatial structure is "offshore and in-river = non-hydrostatic
 → shoaling, breaking, very shallow water = hydrostatic → run-up and
