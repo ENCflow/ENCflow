@@ -419,11 +419,11 @@
     {
       "source": "docs/users_guide/lavaflow.md",
       "target": "docs/en/users_guide/lavaflow.md",
-      "source_sha256": "b2616fc05c762ea98ea3622968cf2ee1d91c15808ec462256fef6a270c46dbad",
-      "target_sha256": "0bab19b6d9a9c4951bf69b200553967d5b413e35075aaf20ed1ee13a847430f2",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "8a1feed76da09d68a1d5b6e46bae9a79dbae839612705770913d8658f23029a8",
+      "target_sha256": "c680f2697f6df6f7f41b65a7988bd8985d15bf9503e3ea81cb0e2e7ff19db7d3",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example lava_lab line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/massflow.md",
@@ -644,9 +644,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "541203eac2a14cffdbed4362db79059e28600a6d1d68802da97fe5d565664f62",
-      "target_sha256": "35a352de3fc8fa1f03f8fb3e98f8fa1216f1f52a52929fd149cfb483b641fbc2",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark, and the changes that came from main, line by line: same meaning, numbers and link targets",
+      "source_sha256": "78fa4f1f90faba679b31b9e3194f88daa1d76655286ef70a1b1898ba6f60df76",
+      "target_sha256": "c58069aa4dbb772963e8a61c0feab37af8ff9b5470e56b392f8e24e063db9e3f",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example lava_lab line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -725,9 +725,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "a72b11e3d269254bc2b453380cc985aa2708ff54b70064d125f1f462db7497f4",
-      "target_sha256": "0ac95c7fd9884d591a0b99f8d47cafefa07dfc2a848ca16c1bb99a1045733e80",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "b345648e269a5ede213ba8aad69caef3214aa278811c504e098143de3d8ddbd5",
+      "target_sha256": "ca6292f05c34d6c752785bd2847d6ec17b3b0c8a4973a7a1090eeedc3f70b5ab",
+      "reviewer": "Claude (AI assistant; merge of two reviewed changes: the rows and sentences for the example lava_lab and the row for test/rivsect as reviewed on main; after the merge the Japanese and English files are each exactly the sum of the changes of both sides (checked by script), and the merged rows were read)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -1022,9 +1022,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "fa27460346acf8fff0c9c6053e822250afad9a69e59d14036be2971357801337",
-      "target_sha256": "c8c41b8a3d826f0698c5c6dd3235d75d53921255280cf4e22305d99796e79f8d",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark, and the changes that came from main, line by line: same meaning, numbers and link targets",
+      "source_sha256": "9c9e5c39bbe1130b3b65678623c511ca513dcc94799a6e597b7801335eb62968",
+      "target_sha256": "24081b3509afcd69cb10e91d8bad1a5ee396e4c6b1aa2b792484cca6f1be2bda",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that add the example lava_lab line by line: same rows, numbers, conditions, links and footnotes; the rest of both files is unchanged since the last record",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3907,6 +3907,15 @@
       "reviewer": "Claude (Claude Code session; schematic drawn by plot_schematic.py from the input files and closed-form expressions only (no model execution); viewed the Japanese and English images side by side: same shapes, values and layout, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-11-08"
+    },
+    {
+      "source": "examples/lava_lab/README.md",
+      "target": "examples/lava_lab/en/README.md",
+      "source_sha256": "33ce5cd89f07728c93db12a036ee570dbc12274380294bfa12e5b2147ab2b222",
+      "target_sha256": "1f48b612fd08113af70ece56b5f0cb3686ea596723992ef52385ae8a6141a779",
+      "reviewer": "Claude (AI assistant); wrote the English README from the Japanese one for the new example lava_lab and compared them section by section: same headings, bullets and table rows, every table value checked by script against the unrounded results in both languages, same equations, links and sources; the English page adds only that the comments in the CSV files are in Japanese",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/levee_breach/README.md",

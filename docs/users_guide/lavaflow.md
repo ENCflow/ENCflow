@@ -418,6 +418,9 @@ $`\eta_r`$・$`\tau_r`$ は `lv_visc`・`lv_tauy`(基準温度 `lv_tref` での�
   (土層があるとき)を、降灰・侵食と組み合わせて使う例です。最後の段で、育った山の凹凸のある地形に
   温度モードの 1 回の溶岩流を流し、火口の位置で流れる谷筋が変わる様子、噴出が終わると冷えて止まる
   様子、同じ体積でも噴出率が高いと遠くまで広く流れる様子を示します。
+- 例題: [examples/lava_lab](../../examples/lava_lab/README.md) — 15° の斜面を下るシロップの流れが障害物に当たる室内実験[^dietterich15]を
+  計算し、前縁の進み方と障害物の手前の厚さを、計測とも、同じ実験を計算したほかの 5 つのモデル[^dietterich17]とも比べます。
+  斜面に沿った座標で入力を作る例でもあります。
 
 ## できないことと精度の限界
 
@@ -462,6 +465,17 @@ $`\eta_r`$・$`\tau_r`$ は `lv_visc`・`lv_tauy`(基準温度 `lv_tref` での�
   斜めの帯の縁では、振り替えの規則で通水能が少し多めに出ます(3 本の帯で +6.5 %、5 本で +4.0 %。
   本数が増えると小さくなる)。斜めの谷は谷に沿うセルの間隔が √2 倍なので、谷に沿う分解能は格子軸の
   向きより粗くなります(8 近傍かどうかによらない格子の性質)。
+- **急な斜面の厚さと速さ**: 流量の式は、水平の距離と鉛直の厚さで書いた薄い層の式なので、斜面が急になるほど、斜面に沿った
+  距離・斜面に垂直な厚さとの違いが誤差になります。一様な斜面($`\theta`$ は傾き)では、斜面に垂直に測った厚さが、同じ流量で
+  流れる Newton 流体で $`\cos^{4/3}\theta`$ 倍(15° で −4.5 %、30° で −17.5 %)、止まった Bingham 流体で $`\cos^2\theta`$ 倍
+  (−6.7 %、−25 %)になります(2 つの座標で書いた式を比べて求めた値)。傾きの一定な斜面なら、斜面に沿った座標で入力を作ると
+  この誤差を除けます(例題 [lava_lab](../../examples/lava_lab/README.md#計算の設定))。
+- **堤・壁の手前の盛り上がり**: 流れが堤や壁に当たって厚くなる所は、実際より薄く出ます。室内実験[^dietterich15]との比較では、
+  先端を上流に向けた 90° の障害物の手前で −9 %、流れに直交する壁の手前で −22 % でした(例題
+  [lava_lab](../../examples/lava_lab/README.md#障害物の手前の盛り上がり))。薄い層の式は底の摩擦だけを数え、壁の面の摩擦や、壁の前で
+  上へ曲がる流れを表しません。同じ式や浅水近似を使うほかの深さ平均のモデルも、壁の手前で 17〜20 % 小さく、流れが障害物を越えるかの
+  判断には 3 次元のモデルの方が適切だろうとされています[^dietterich17]。溶岩流をそらす堤の高さを計算の厚さから決めるときは、余裕を
+  足してください。
 - STG(f_gridsystem=1)非対応。geomorph の morfac > 1(地形時間加速)
   とは併用できません(溶岩はイベント時間の現象)。
 - **温度モード**: 速度閾値の固化(`lv_wsol > 0`)とは併用できません(固化は温度で判定)。
@@ -473,7 +487,9 @@ $`\eta_r`$・$`\tau_r`$ は `lv_visc`・`lv_tauy`(基準温度 `lv_tref` での�
   dt_lavaflow_c を短くするか η を見直してください。lava_plan.md §6)。
 - **確かめた範囲**: 検定 [test/lava](../../test/lava/README.md) は、解析解(Huppert の相似解・Bingham の停止厚・
   塑性ドーム)、格子の向きと谷の向きによる違い、固化と土層の埋没、温度モードの冷却の厳密解と熱の保存を確かめます
-  ([検証・例題](#検証例題))。実在の噴火の溶岩流の到達範囲・厚さと比べた検定・例題はありません。例題
+  ([検証・例題](#検証例題))。室内の実験とは、例題 [lava_lab](../../examples/lava_lab/README.md) で比べています。15° の斜面の
+  Newton 流体の厚さは 3 % の差で合い、障害物の手前の厚さは 9〜22 % 小さく、前縁は 9〜16 % 遅く出ます。冷えて止まる流れを実験と
+  比べた例題と、実在の噴火の溶岩流の到達範囲・厚さと比べた検定・例題はありません。例題
   shield_volcano は、温度を計算しない設定で育てた火山の形を実在の楯状火山の統計(勾配・高さと直径の比)と目安として
   比べ、流動の実測の範囲の降伏応力では実在の火山より平らになることを示します(冷えて止まる効果を含めた実効値で
   与えると近づく)。
@@ -499,6 +515,8 @@ $`\eta_r`$・$`\tau_r`$ は `lv_visc`・`lv_tauy`(基準温度 `lv_tref` での�
 [^liu89]: Liu, K. F. and Mei, C. C. (1989): Slow spreading of a sheet of Bingham fluid on an inclined plane. *J. Fluid Mech.*, 207, 505–529.(Bingham 流体の潤滑近似)
 [^balmforth00]: Balmforth, N. J., Burbidge, A. S., Craster, R. V., Salzig, J. and Shen, A. (2000): Visco-plastic models of isothermal lava domes. *J. Fluid Mech.*, 403, 37–65.(等温の粘塑性溶岩モデル)
 [^blake90]: Blake, S. (1990): Viscoplastic models of lava domes. In: Fink, J. H. (ed.), *Lava Flows and Domes: Emplacement Mechanisms and Hazard Implications*, IAVCEI Proceedings in Volcanology 2, Springer, Berlin.(降伏応力で支えられた溶岩ドームの静止形。test/lava 構成 4 の解析解)
+[^dietterich15]: Dietterich, H. R., Cashman, K. V., Rust, A. C. and Lev, E. (2015): Diverting lava flows in the lab. *Nature Geoscience*, 8, 494–496. doi:10.1038/ngeo2470(斜面を下るシロップと融けた玄武岩の流れが障害物に当たる室内実験)
+[^dietterich17]: Dietterich, H. R., Lev, E., Chen, J., Richardson, J. A. and Cashman, K. V. (2017): Benchmarking computational fluid dynamics models of lava flow simulation for hazard assessment, forecasting, and risk management. *J. Appl. Volcanol.*, 6, 9. doi:10.1186/s13617-017-0061-x(5 つのモデルで同じ実験を計算した比較)
 [^huppert82]: Huppert, H. E. (1982): The propagation of two-dimensional and axisymmetric viscous gravity currents over a rigid horizontal surface. *J. Fluid Mech.*, 121, 43–58.(Newton 極限の相似解。test/lava の検定解)
 [^costa05]: Costa, A. and Macedonio, G. (2005): Numerical simulation of lava flows based on depth-averaged equations. *Geophys. Res. Lett.*, 32, L05304.(深さ平均の溶岩流モデルで粘度を温度の指数関数にする)
 [^walker73]: Walker, G. P. L. (1973): Lengths of lava flows. *Phil. Trans. R. Soc. Lond. A*, 274, 107–118.(溶岩流の長さと噴出率の関係)
