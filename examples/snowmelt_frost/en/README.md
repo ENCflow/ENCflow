@@ -293,7 +293,7 @@ differs by less than 0.001 mm in stage A and by 0.004 mm or less in stage B, and
   movement, and snowmelt infiltration: A paired plot experiment. *Water Resources Research*, 46, W09504.
   https://doi.org/10.1029/2009WR008070 (abstract only checked)
 - Shanley, J. B., Chalmers, A. (1999): The effect of frozen soil on snowmelt runoff at Sleepers River, Vermont.
-  *Hydrological Processes*, 13(12–13), 1843–1857. https://doi.org/10.1002/(SICI)1099-1085(199909)13:12/13<1843::AID-HYP879>3.0.CO;2-G
+  *Hydrological Processes*, 13(12–13), 1843–1857. https://doi.org/10.1002/(SICI)1099-1085(199909)13:12/13%3C1843::AID-HYP879%3E3.0.CO;2-G
   (abstract only checked)
 - Hock, R. (2003): Temperature index melt modelling in mountain areas. *Journal of Hydrology*, 282, 104–115. (bibliographic
   data only checked; cited in the users guide supplement)

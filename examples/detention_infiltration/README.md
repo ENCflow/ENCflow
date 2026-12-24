@@ -52,7 +52,7 @@
   流域の調整池群を観測した雨と HEC-HMS で評価し、流域全体のピークの低減は 0.3 % ほどで、ピークを増やす場合もある
   ことを示しています。
 - **浸透施設と地下水位**: 浸透施設は、雨水を地下へ戻して流出の量を減らします。一方で、浸透した水で地下水位が局所的に
-  上がる(地下水の盛り上がり)ので、地下水位の高い所では浸透できる量が減ります。たとえば埼玉県の設置基準は、浸透施設の
+  上がる(地下水の盛り上がり)ので、地下水位の高い所では浸透できる量が減ります。たとえば埼玉県の手引き(2025)は、浸透施設の
   底面を地下水位より 50 cm 以上上にするとしています(雨水浸透施設技術指針(案)を参考にした基準)。国土交通省の
   手引き(2010)は、目詰まりや地質の条件で浸透能力が変わり、効果を定量的に評価しにくいことを、普及の課題に挙げています。
 - **開発の影響と雨の大きさ**: Hollis(1975)は、公表された観測の結果をまとめ、都市化で洪水の流量が増える割合は小さい
@@ -271,6 +271,6 @@ make figs           # 図と数表
 - Hollis, G. E. (1975): The effect of urbanization on floods of different recurrence interval. *Water Resources Research*, 11(3), 431–435. doi:10.1029/WR011i003p00431(書誌と要旨を確認)
 - McCuen, R. H. (1979): Downstream effects of stormwater management basins. *Journal of the Hydraulics Division*, ASCE, 105(HY11), 1343–1356. doi:10.1061/JYCEAJ.0005300(書誌と要旨を確認)
 - Emerson, C. H., Welty, C. and Traver, R. G. (2005): Watershed-scale evaluation of a system of storm water detention basins. *Journal of Hydrologic Engineering*, 10(3), 237–242. doi:10.1061/(ASCE)1084-0699(2005)10:3(237)(書誌と要旨を確認)
-- 国土交通省: 特定都市河川浸水被害対策法 雨水浸透阻害行為の許可等の参考資料. https://www.mlit.go.jp/river/kasen/tokuteitoshikasen/amamizu_sankou.html(許可の規模と、対策工事で行為の後の流出雨水量の最大値を行為の前以下に抑える考え方を確認)
-- 国土交通省 都市・地域整備局下水道部・河川局治水課 (2010): 雨水浸透施設の整備促進に関する手引き(案). https://www.mlit.go.jp/common/000113727.pdf(目的と、浸透能力の変動が普及の課題であることを確認)
-- 埼玉県: 雨水浸透施設の設置基準. https://www.pref.saitama.lg.jp/documents/4610/523569.pdf(浸透施設の底面を地下水位より 50 cm 以上上にする基準を確認)
+- 国土交通省: 特定都市河川浸水被害対策法 雨水浸透阻害行為の許可等の参考資料. <https://www.mlit.go.jp/river/kasen/tokuteitoshikasen/amamizu_sankou.html>(許可の規模と、対策工事で行為の後の流出雨水量の最大値を行為の前以下に抑える考え方を確認)
+- 国土交通省 都市・地域整備局下水道部・河川局治水課 (2010): 雨水浸透施設の整備促進に関する手引き(案). <https://www.mlit.go.jp/common/000113727.pdf>(目的と、浸透能力の変動が普及の課題であることを確認)
+- 埼玉県 (2025): 埼玉県雨水流出抑制施設の設置等に関する条例 申請・届出の手引き(令和 7 年 7 月). <https://www.pref.saitama.lg.jp/documents/119594/tebiki2.pdf>(浸透施設の底面を地下水位より 50 cm 以上上にする基準を確認)

@@ -551,7 +551,15 @@ files). A well cell outside the domain, on an inactive cell or on a sea cell sto
   irrigation to the surface is given with &list_bound_source in
   [Boundary conditions](boundary.md)).
 - A well is a cell-scale sink (borehole-scale hydraulics - well
-  radius, skin, partial penetration - are not represented).
+  radius, skin, partial penetration - are not represented). The water level of the well cell comes out higher than in the real
+  well (for square cells it corresponds to the level in a well of radius 0.163 Δx). Find the level in the real well with the
+  [formula in the supplement](gwflow_models.md#7-well-pumping-f_gwpump--1), and check with that level whether the planned
+  amount can be pumped.
+- For pumping from an aquifer, give the lateral conductivity `gw_ksh_mmh`, the specific yield `sy0` and the soil depth `sd0`
+  the values of the aquifer (the defaults are meant for the soil on hillslopes; see the table "Configuration and values by
+  target" in [Recommended values](#recommended-values-by-pattern)). For the first one to several days of pumping, the
+  drawdown comes out too small (because all the water given by the specific yield is assumed to drain at once). The example
+  [examples/pumping_test](../../../examples/pumping_test/en/README.md) compares the model with three pumping tests.
 - With [water quality](wq.md) enabled, the same fraction of the subsurface
   mass as of the water pumped from layer 1 is taken out of the system at the
   concentration of the well cell (with the retardation factor wq_rg only the
@@ -772,6 +780,7 @@ psi_f is 0 (a constant infiltration capacity) and sy0 is 0.2)
 | Snowmelt runoff over frozen ground | Green-Ampt + frost + fn_snow | 0.5-1 | 10-50 | - | - | fifull 10-40 degC.day (smaller for moist soils), fro_swe0 0.05-0.2 m |
 | River-aquifer exchange (return of floodplain ponding, losing reaches, lined channels) | lateral + streambed exchange limit (+ Green-Ampt) | 1-5 | 10-50 | 360-36000 | - | k_bed: clogged sand bed 1-100 mm/h, gravel bed 100-3600 mm/h, concrete channel 0. No default (required) |
 | Bank storage during floods | Green-Ampt + lateral + leakance form of the streambed exchange (f_gwbed = 2) | aquifer thickness | soil value (not used on channel cells) | 360-36000 | - | K_b: same guide as k_bed above; λ = K_b/M (M 0.1-1 m). Make the resistance length of the bank a = K_sh/λ at least four times the grid. Verification [test/gwbank](../../../test/gwbank/en/README.md) |
+| Pumping from an aquifer of sand and gravel | Lateral + [well pumping](#well-pumping--groundwater-abstraction-f_gwpump1-list_gwflow_pump) | down to the bottom of the aquifer | - | 1700-9800 (the value of a pumping test if there is one) | - | sy0 0.2-0.3 (smaller to look at the first hours to days of pumping), gw_sat0 = initial thickness of the saturated zone ÷ sd0. Example [pumping_test](../../../examples/pumping_test/en/README.md) |
 | Coastal aquifer saltwater wedge | Lateral + [fresh/salt two-layer](salt.md) | 5-20 | - | 3600-36000 | - | Sandy aquifer K 1e-3-1e-2 m/s, sy0 0.2-0.3 |
 | Tidal response of a coastal aquifer, cutoff wall of a subsurface dam | Lateral + [fresh/salt two-layer](salt.md) (+ tide) | aquifer thickness | - | 3600-36000 | - | The tide reaches groundwater through the sea boundary of the fresh/salt two-layer model (f_salt_gw = 1). A cutoff wall: set the soil depth of the wall column to "ground - crest" (no water passes below the crest; f_salt_sill of the [fresh/salt two-layer](salt.md)). Example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) |
 | Simplest loss (calibration-driven) | Bucket | - | 5-50 (infil) | - | - | capacity 0.05-0.3 m. The SCS S (0.06-0.17 m for CN 60-80) is a guide |
@@ -804,7 +813,9 @@ soil depth or sy0 is changed, K_sh has to be determined again. Other distributed
 treat the lateral conductivity as a value to be calibrated. The discussion of what to call it
 and of how other models treat it is in
 [Supplement 2](../../../examples/source_area/en/README.md#supplement-2-what-the-lateral-saturated-conductivity-of-a-single-layer-is-equivalent-to)
-of the example.
+of the example. This applies to the soil on hillslopes; for aquifers of sand and gravel, give the
+conductivity measured by a pumping test as it is (example
+[pumping_test](../../../examples/pumping_test/en/README.md)).
 
 ## Output and monitoring
 
@@ -998,6 +1009,11 @@ The judgement formulas and the results are in the README of each case.
   - [examples/estuary_barrage](../../../examples/estuary_barrage/en/README.md): with the limit form of the
     streambed exchange and the fresh/salt two layers, looks at how an estuary barrage affects the salt wedge of a
     tidal river and the salt water entering the aquifer from the bed.
+- Well pumping:
+  - [examples/pumping_test](../../../examples/pumping_test/en/README.md): compares the drawdown around the well, and the
+    recovery after the pump is stopped, with the measurements of three pumping tests in unconfined aquifers of sand and
+    gravel. It also shows how to choose the conductivity and the specific yield, and how to read the water level of the
+    well cell.
 - Coastal aquifers:
   - [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md): an example looking at the tidal
     response of a coastal aquifer and the tidal method, the tidal response across the cutoff wall of a subsurface
@@ -1050,16 +1066,24 @@ frozen ground and streambed exchange. Those that concern the whole chapter are t
 - **Groundwater exchange with the sea**: lateral flow alone does not discharge groundwater to the sea. Exchange with the
   sea is handled by `f_salt_gw = 1` of the [fresh and salt water layers](salt.md).
 - **Wells and conduits work per cell**: a well is a sink per cell, without well radius, partial penetration and so on. The
+  water level of the well cell comes out higher than in the real well
+  ([well pumping](#well-pumping--groundwater-abstraction-f_gwpump1-list_gwflow_pump)). The
   conduit continuum layer represents a pipe network as an equivalent continuum, without individual pipes or manholes and
   without control structures operated by rules.
+- **Water drains at the moment the water table goes down**: the specific yield is constant in time and the same for a falling
+  and a rising water table. Real sand loses its water late, so for the first one to several days of pumping the drawdown
+  comes out too small ([examples/pumping_test](../../../examples/pumping_test/en/README.md)).
 - **Streambed exchange**: the leakance form puts the resistance only on the edges at the rim of the channel and does not
   represent exchange through the whole bed of a wide channel
   ([streambed exchange](#streambed-exchange-f_gwbed1-2-list_gwflow_bed)).
 - **What has been verified**: the tests check analytic solutions (the Gaussian spreading of the linearized Boussinesq
   equation, the steady Dupuit solution, the Hantush mound, bank storage after Cooper & Rorabaugh and Hall & Moench, and
   the tidal response after Jacob and Ferris), analytic values for pumping and frozen ground, the equivalence of defaults
-  and the conservation of totals. No test or example compares numerically with measured groundwater levels or discharges
-  (examples/source_area does not compare with observations either).
+  and the conservation of totals. The only numerical comparison with measured groundwater levels is that with three pumping
+  tests, in which one well was pumped for 2 to 18 days in an unconfined aquifer of sand and gravel
+  ([examples/pumping_test](../../../examples/pumping_test/en/README.md)). Groundwater in the soil on hillslopes, and changes of
+  the groundwater level over seasons or years, are not compared with measurements (examples/source_area does not compare with
+  observations either).
 
 ## References
 

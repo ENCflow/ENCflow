@@ -1,0 +1,46 @@
+# 3 つの揚水試験の井戸。出典: Wichita は USGS Water-Supply Paper 887 の 144 ページ、Grand Island は Water-Supply Paper 679-A の表 3、
+# Cape Cod は Professional Paper 1629 の表 2(それぞれの URL は wichita.csv・grand_island_48h.csv・cape_cod.csv)。
+# test = 試験、well = 井戸の名前(Wichita の N は地下水の流れの上流側、S は下流側。Grand Island は測線 A。Cape Cod の F507-080 は揚水した井戸)、
+# r_ft = 揚水した井戸の中心からの距離 (ft)、top_ft = 初めの地下水面からスクリーン(水が入る区間)の上端までの深さ (ft)、len_ft = スクリーンの長さ (ft)
+# (空欄 = 地下水面の近くまでの浅い井戸か、全長で測る井戸)。
+test,well,r_ft,top_ft,len_ft
+wichita,1N,49.2,,
+wichita,2N,100.7,,
+wichita,3N,189.4,,
+wichita,1S,49,,
+wichita,2S,100.4,,
+wichita,3S,190,,
+grand_island,71,2.6,,
+grand_island,72,12.3,,
+grand_island,1,24.9,,
+grand_island,2,59.9,,
+grand_island,3,114.4,,
+grand_island,4,164.2,,
+grand_island,5,229,,
+grand_island,6,354.1,,
+grand_island,7,429.3,,
+grand_island,8,478.9,,
+grand_island,9,604,,
+grand_island,10,754.6,,
+grand_island,11,903.8,,
+cape_cod,F507-080,0.333,13.2,47
+cape_cod,F505-032,23.9,10.7,2
+cape_cod,F505-059,19.5,30.6,9
+cape_cod,F505-080,21.6,58.4,2
+cape_cod,F504-032,46.6,9.6,2
+cape_cod,F504-060,49.8,30,9
+cape_cod,F504-080,53.1,57.5,2
+cape_cod,F377-037,85.1,13.3,2
+cape_cod,F383-032,93,12.1,2
+cape_cod,F383-061,92.9,39.9,2
+cape_cod,F383-082,94.8,61.8,2
+cape_cod,F383-129,96.7,107.8,2
+cape_cod,F384-033,137.3,15.8,2
+cape_cod,F381-056,159.8,20,2
+cape_cod,F347-031,225.7,14.8,2
+cape_cod,F434-060,38.6,2,39
+cape_cod,F450-061,66.3,1.7,39
+cape_cod,F476-061,65.6,2.2,39
+cape_cod,F478-061,101.3,2.2,39
+cape_cod,F385-032,224.6,10,2
+cape_cod,F376-037,227.6,13.2,2

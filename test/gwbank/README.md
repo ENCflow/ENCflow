@@ -254,7 +254,7 @@ reference は持たず、合否は `Check_gwbank.py` の検定で決まります
 
 ## 参考文献
 
-[^cooper63]: Cooper, H. H., Jr., Rorabaugh, M. I. (1963): Ground-water movements and bank storage due to flood stages in surface streams. U.S. Geological Survey Water-Supply Paper 1536-J, 343–366. https://pubs.usgs.gov/publication/wsp1536J(要旨と序論(p. 343–344)を確認)
+[^cooper63]: Cooper, H. H., Jr., Rorabaugh, M. I. (1963): Ground-water movements and bank storage due to flood stages in surface streams. U.S. Geological Survey Water-Supply Paper 1536-J, 343–366. <https://pubs.usgs.gov/publication/wsp1536J>(要旨と序論(p. 343–344)を確認)
 [^hall72]: Hall, F. R., Moench, A. F. (1972): Application of the convolution equation to stream-aquifer relationships. *Water Resources Research*, 8(2), 487–493.(書誌と要旨のみ確認)
 [^carslaw59]: Carslaw, H. S., Jaeger, J. C. (1959): *Conduction of Heat in Solids*, 2nd ed. Oxford University Press.(放射境界の半無限体の解。本文は未確認。式は、半透水性の河岸の段の応答が a → 0 で抵抗なしの解に戻ることと、地下水位の分布を積分した貯留との一致で確かめた)
 [^doble12]: Doble, R., Brunner, P., McCallum, J., Cook, P. G. (2012): An analysis of river bank slope and unsaturated flow effects on bank storage. *Ground Water*, 50(1), 77–86.(要旨のみ確認)

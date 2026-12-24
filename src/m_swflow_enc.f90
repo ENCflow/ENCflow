@@ -260,6 +260,10 @@ module m_swflow_enc
     logical :: have_neumann = .false.         ! 側方 Neumann の辺があるか(bc_init が設定。§90)
     logical :: adv_neumann = .false.          ! 側方 Neumann の境界面の移流項を adv_neumann で求めるか
                                             !   (側方 Neumann の辺があり運動量保存形の移流のとき。bc_init)
+    logical :: have_nm_void = .false.         ! 側方 Neumann の辺に、計算しないセル(x = 0)が接するか
+                                            !   (neumann_void_init が設定。§230)
+    logical, allocatable :: nm_void(:,:)      ! 辺に接するそのセルの位置((j,W/E)・(i,N/S)。接するときだけ
+                                            !   確保。bc_open_face が、その外への面を閉じる)
     integer, allocatable :: bt_cell(:,:)      ! 外縁面の型(セル別。(j,W/E)・(i,N/S)。
                                             !   辺の型を初期値とし流入区間が上書き)
     real, allocatable :: bc_eta_cell(:,:)     ! 放射境界の基準水位(セル別)
@@ -366,8 +370,9 @@ module m_swflow_enc
     real, allocatable :: wws(:,:)             ! セルの壁の辺の mn2dh × 重み の合計(1 ステップで水位差を追い越さない
                                               !   上限の分母)。(ish:ieh, jsh:jeh)。水位を与えるセル(sw)は 0
     logical :: have_swall = .false.           ! 海岸堤防天端が有効か(§17 一般化)
-    logical :: have_vwall = .false.           ! 移流項の近傍の判定で見る仮想壁面があるか(河道の堤防・海岸堤防。
-                                            !   §134・§134.9)
+    logical :: have_vwall = .false.           ! 移流項の近傍の判定と開口の振り替えで見る仮想壁面があるか(河道の
+                                            !   堤防・海岸堤防。f_wall_length = 1 では水田の区画の畦畔も。
+                                            !   §134・§134.9・§229)
     integer :: f_swall_mode = 0               ! 海岸堤防の水理モード(e_bank_* と同義)
     logical :: have_bopen = .false.           ! 開口補正が有効か(have_bank との合成)
     logical :: have_width = .false. ! サブグリッド河道幅が有効か(g%width_active)
@@ -989,6 +994,13 @@ module m_swflow_enc
       type(t_pddev), intent(in) :: dev(1:)
       type(t_gtab), intent(in) :: gt
     end subroutine
+    ! 2 セルの間に水田の区画の畦畔が立っているか(落水口のエッジを含む)と、その天端
+    pure module subroutine pwall_crest(g, i, j, in, jn, wall, zc)
+      type(t_geoinfo), intent(in) :: g
+      integer, intent(in) :: i, j, in, jn
+      logical, intent(out) :: wall
+      real, intent(out) :: zc
+    end subroutine
     module function pwall_kind(g, i, j, k, in, jn, zc) result(kind)
       type(t_geoinfo), intent(in) :: g
       integer, intent(in) :: i, j, k, in, jn
@@ -1418,7 +1430,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
   if (chn%have_bank .and. opt%f_wall_length == 0) call bank_init(g)
   chn%have_swall = g%swall_active
   chn%f_swall_mode = g%f_swall_mode             ! 検証は geoinfo(setup_seawall)済み
-  chn%have_vwall = chn%have_bank .or. chn%have_swall   ! 移流項の近傍の判定(vwall_between)の入口。§134・§134.9
+  chn%have_vwall = chn%have_bank .or. chn%have_swall   ! 水田の区画の畦畔は m_swflow_enc_set_plot_walls が立てる(§229)
   chn%have_width = g%width_active
   ! 曲率項の作業配列(f_dbcurv=1 のみ。set_debris は geomorph init から
   ! swflow init より前に呼ばれる契約なので db_curv はここで確定済み)
@@ -5171,7 +5183,7 @@ subroutine build_fwd(p, g, s)
   logical :: ok_c, ok_n, plane, walls
 
   if (p%initialized) continue  ! 引数未使用の警告を抑制
-  walls = opt%f_wall_length > 0 .and. (chn%have_vwall .or. chn%have_pwall)
+  walls = opt%f_wall_length > 0 .and. chn%have_vwall
   ! 斜めの振り替え量: 斜め先 1 つあたり (自然幅 − l8_d)/2(静的規則と同形)
   s1d = (g%dx * g%dy / sqrt(g%dx**2 + g%dy**2) - geo%l8(1)) / 2
   jlo = max(dcp%js - 2, 1)
@@ -5276,7 +5288,7 @@ end subroutine
 !     1 を超えないので、軸の辺のように係数に持たせる分もない
 !   - 写す元の辺が壁のときの、法線方向の面(fwd_wall の 1・3。堤防・海岸堤防のほか、外周のセルと 1 つ内側の水田の
 !     区画の間の畦畔)。元の係数は、辺に平行に走るその壁の、辺が受け持つ壁の長さで、この面の開口ではない
-!   逆止弁が開いている壁(fwd_wall の 0・2)では、内部の面と同じく、写した係数のままにする。
+!   逆止弁が開いている壁(fwd_wall の 2)では、内部の面と同じく、写した係数のままにする。
 !   jlo..jhi は build_fwd が作った行(スロットの行 0 は北の辺の境界の面)
 !----------------------------------------------------------------------
 subroutine fwd_edge_walls(g, s, jlo, jhi)
@@ -5319,12 +5331,12 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 仮想壁面の辺 (i,j)-(in,jn) の、開口の動的な振り替えの扱い(f_wall_length = 1 だけが呼ぶ。§203)。k は向き 1〜8
-!   0: 壁でない辺と、逆止弁(f_bank_mode = 1)の河道の堤防が開いているとき(陸の水位 ≥ 川の水位。水は壁のない計算と
-!      同じに流れる)。塞がりに応じて振り替える
+!   0: 壁でない辺。塞がりに応じて振り替える(ほかの壁の向こうも塞がりと数える。sblk)
 !   1: 流量が越流などの式だけで決まる壁(閉じた逆止弁を含む)。塞がりによる振り替えはしない。受け持つ壁の長さは重み wlw が
 !      決めていて、軸の辺の重みが 1 を超える所(壁の端・閉じた角)では、fwd = 重みにする。辺の流速を式の流速より大きく
 !      せずに、セルの平均の流速も、流量と同じ重みで足すため(fwd はセルの平均の流速・流量と連続式の両方に掛かる。§211)
-!   2: 逆止弁(f_seawall_mode = 1)の海岸堤防が開いているとき。0 と同じだが、壁の向こうのセルを塞がりと数えない
+!   2: 逆止弁(f_bank_mode・f_seawall_mode = 1)の壁が開いているとき(陸の水位 ≥ 川・海の水位。水は壁のない計算と
+!      同じに流れる)。0 と同じだが、壁の向こうのセルを塞がりと数えない
 !   3: 水田の区画の落水口。振り替えない(装置の流量は管・堰の流量そのもので、壁の長さによらない)
 !   壁の式の流量は、重みを fwd で割って掛ける(wall_weight)ので、ここの扱いによらない
 !----------------------------------------------------------------------
@@ -5353,7 +5365,7 @@ function fwd_wall(g, s, i, j, k, in, jn) result(mode)
       if (opt%f_bank_mode == e_bank_oneway) then
         wsd = (s%z(i,j) + max(s%h(i,j), 0.0)) - (s%z(in,jn) + max(s%h(in,jn), 0.0))
         if (g%rw(i,j) > 0) wsd = -wsd
-        if (wsd >= 0.0) mode = 0
+        if (wsd >= 0.0) mode = 2
       end if
       return
     end if
@@ -5396,9 +5408,7 @@ end function
 
 !----------------------------------------------------------------------
 ! セル (ic,jc) から見た斜め先セル (id,jd) の塞がり率 s(0〜1)
-!   領域外・無効セル = 壁(1)。海セル = 開水面(0)。堤防壁で静的に
-!   振り替え済みの堤内地セル(have_bopen)は数えない(0。全壊した破堤口では、opening_release が静的な振り替えを
-!   戻した割合だけ、地盤による塞がり率を数える。§226)。それ以外は
+!   領域外・無効セル = 壁(1)。海セル = 開水面(0)。それ以外は
 !   s = clamp((z_d − z_c)/h_c, 0, 1): 水面が斜め先の地盤より低ければ 1、
 !   地盤を越えた分は斜めが運ぶので地盤より下の水柱の割合だけ塞がる。
 !   h_c は流れの深さ(土砂流動モデルの計算では流動深 h + hs。2026-11-25 までは水深 h だけで測っていた。§130)。
@@ -5408,8 +5418,16 @@ end function
 !   河岸の高さで決まり、2 とほぼ同じ値になる(差は河床の縦断の勾配の分)。
 !   サブグリッド河道幅のある計算では、斜め先 (id,jd) が幅の極端に狭い河道のセル
 !   (corner_closed。§137)なら 1(その道は斜め先の幅キャップでほぼ閉じている)。
-!   io, jo, kap は build_fwd だけが渡す。thru が真なら、海岸堤防の壁の向こうを塞がりと数えない(逆止弁の
-!   海岸堤防の辺。fwd_wall。§203)
+!   仮想壁面(海岸堤防・河道の堤防・水田の区画の畦畔)の向こうのセルは、水位と地盤によらず 1(§134.9・§229)。
+!   河道の堤防の河道の側だけは 0(静的な開口補正 frw が振り替え済み。have_bopen)。
+!   全壊した破堤口(f_br_flow = 1。§226)では、壁が開いた割合 w だけ、上の s を数える: 河道の側は w s(静的な
+!   振り替えは、opening_release が同じ割合だけ戻す)、堤内地の側は 1 − w + w s。全部が開けば、どちらの側からも、
+!   堤防のない計算と同じになる。f_br_flow = 0 では、開いた破堤口も壁と数える(w = 0。辺の流量は堰の式で決まり、
+!   壁に沿う流れを運ばない)。
+!   f_bank_opening = 0 では、河道の堤防の壁を、どちらの側からも見ない(地盤の高さだけで数える)。f_wall_length = 0 では、
+!   堤防の堤内地の側と畦畔を見ない(以前の結果と比べるときの扱い。§229)。
+!   io, jo, kap は build_fwd だけが渡す。thru が真なら、仮想壁面の向こうを塞がりと数えない(逆止弁の開いている壁の
+!   辺。fwd_wall の 2。§203)
 !----------------------------------------------------------------------
 function sblk(g, s, ic, jc, id, jd, io, jo, kap, thru) result(res)
   type(t_geoinfo), intent(in) :: g
@@ -5420,8 +5438,10 @@ function sblk(g, s, ic, jc, id, jd, io, jo, kap, thru) result(res)
   logical, intent(in), optional :: thru
   real :: res
   real :: dz, hc
+  real :: w                       ! 全壊した破堤口として開いた割合
+  real :: zp                      ! 畦畔の天端(pwall_crest の出力。使わない)
   integer :: ii, jj
-  logical :: ok, swall
+  logical :: ok, seen, wall
   res = 1.0
   ii = id
   jj = jd
@@ -5434,43 +5454,54 @@ function sblk(g, s, ic, jc, id, jd, io, jo, kap, thru) result(res)
     if (.not. ok) return
   end if
   if (g%x(ii,jj) <= 0) return
-  ! 海岸堤防の壁の向こうは塞がり 1(領域の外・無効のセルと同じ振り替え。河道の堤防は静的な開口補正 frw が受け持つ
-  ! ので下で 0 を返すが、海岸堤防には静的な表がない。§134.9)
-  swall = chn%have_swall
-  if (present(thru)) swall = swall .and. .not. thru
-  if (swall) then
-    if (swall_edge(g, ic, jc, ii, jj)) return
-  end if
   res = 0.0
-  if (g%sw(ii,jj) > 0) return
-  ! 幅の極端に狭いサブグリッド河道の斜め先は、領域の外と同じに塞がり 1(§137。幅を 0 に近づけた
-  ! セルが、そのセルの無い構成と同じ振り替えになる)。io, jo を渡すのは build_fwd だけ
-  if (present(io) .and. chn%have_width) then
-    if (corner_closed(g, ic, jc, id, jd, ii, jj, io, jo)) then
-      res = 1.0
-      return
+  if (g%sw(ii,jj) <= 0) then
+    ! 幅の極端に狭いサブグリッド河道の斜め先は、領域の外と同じに塞がり 1(§137。幅を 0 に近づけた
+    ! セルが、そのセルの無い構成と同じ振り替えになる)。io, jo を渡すのは build_fwd だけ
+    if (present(io) .and. chn%have_width) then
+      if (corner_closed(g, ic, jc, id, jd, ii, jj, io, jo)) then
+        res = 1.0
+        return
+      end if
+    end if
+    dz = s%z(ii,jj) - s%z(ic,jc)
+    if (opt%f_opening_dynamic == 3 .and. present(kap)) dz = min(dz, s%z(ii,jj) - s%z(io,jo), kap)
+    if (dz > 0.0) then
+      ! 水柱 h_c は流れの深さ: 水だけの計算では水深 h、土砂流動モデルの計算では流動深 h + hs(flowdepth。流れの
+      ! 表面は z + h + hs。水深 h だけで測ると、キャリアの薄い流れが浸かっている斜め先まで塞がりと数え、
+      ! 流れ続けている斜めの辺と、振り替えを受けた軸の辺が、同じ通過幅を二重に数える。developer.md §130)
+      hc = flowdepth(s, ic, jc)
+      if (hc <= dz) then
+        res = 1.0
+      else
+        res = dz / hc
+      end if
     end if
   end if
-  dz = s%z(ii,jj) - s%z(ic,jc)
-  if (opt%f_opening_dynamic == 3 .and. present(kap)) dz = min(dz, s%z(ii,jj) - s%z(io,jo), kap)
-  if (dz <= 0.0) return
-  ! 水柱 h_c は流れの深さ: 水だけの計算では水深 h、土砂流動モデルの計算では流動深 h + hs(flowdepth。流れの
-  ! 表面は z + h + hs。水深 h だけで測ると、キャリアの薄い流れが浸かっている斜め先まで塞がりと数え、
-  ! 流れ続けている斜めの辺と、振り替えを受けた軸の辺が、同じ通過幅を二重に数える。developer.md §130)
-  hc = flowdepth(s, ic, jc)
-  if (hc <= dz) then
-    res = 1.0
-  else
-    res = dz / hc
-  end if
-  ! 河道の堤防の壁の向こうは数えない。全壊した破堤口は、開いた割合だけ数える。この関数は計算の手間が大きいので、
-  ! 堤防のない計算の手間が増えないように、塞がり率を求めた後に調べる(§226.18)
-  if (chn%have_bopen) then
-    if (g%rw(ii,jj) <= 0 .and. is_wall(g%zbank(ic,jc), s%z(ic,jc), s%z(ii,jj))) then
-      if (chn%have_breach) then
-        res = res * opening_share(g, s, ic, jc, ii, jj, ii /= id .or. jj /= jd)
-      else
-        res = 0.0
+  ! 仮想壁面の向こう。この関数は計算の手間が大きいので、壁のない計算の手間が増えないように、判定を最後の 1 つの if に
+  ! まとめる(§226.18・§229.5)
+  if (chn%have_vwall) then
+    seen = .true.                            ! 壁を数えるか(壁のない計算と同じに流れるエッジでは数えない)
+    if (present(thru)) seen = .not. thru
+    if (chn%have_swall .and. seen) then      ! 海岸堤防の両側(領域の外・無効のセルと同じ振り替え。§134.9)
+      if (swall_edge(g, ic, jc, ii, jj)) then
+        res = 1.0
+        return
+      end if
+    end if
+    seen = seen .and. opt%f_wall_length > 0  ! 0 は以前の扱い(畦畔と、堤内地の側から見た堤防を数えない)
+    if (chn%have_pwall .and. seen) then      ! 水田の区画の畦畔の両側
+      call pwall_crest(g, ic, jc, ii, jj, wall, zp)
+      if (wall) res = 1.0
+    end if
+    if (chn%have_bopen) then                 ! 河道の堤防
+      if (bank_edge(g, s, ic, jc, ii, jj)) then
+        if (g%rw(ic,jc) > 0) then
+          res = res * opening_share(g, s, ic, jc, ii, jj, ii /= id .or. jj /= jd)
+        else if (seen) then
+          w = breach_share(g, s, ic, jc, ii, jj, ii /= id .or. jj /= jd)
+          res = 1.0 - w + w * res
+        end if
       end if
     end if
   end if

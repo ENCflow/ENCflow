@@ -206,7 +206,7 @@ def bed():
     names = (('levee', T('(a) 堤防を地形で表した計算', '(a) levee given as terrain')),
              ('f1', T('(b) 仮想壁面、f_br_flow = 1(既定)', '(b) virtual wall, f_br_flow = 1 (default)')),
              ('f0', T('(c) 仮想壁面、f_br_flow = 0', '(c) virtual wall, f_br_flow = 0')))
-    lv = [-7, -6, -5, -4, -3.4, -2.6, -2, -1.5, -1, -0.5, -0.1, 0.1, 0.5]
+    lv = [-8, -6, -5, -4, -3.4, -2.6, -2, -1.5, -1, -0.5, -0.1, 0.1, 0.5]
     cm = F.plt.get_cmap('YlGnBu_r', len(lv) - 1)
     norm = F.matplotlib.colors.BoundaryNorm(lv, cm.N)
     w = M.NR_PL * M.DX

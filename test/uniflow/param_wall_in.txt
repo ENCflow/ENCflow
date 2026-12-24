@@ -1,0 +1,64 @@
+!======================================================================
+! uniflow: 仮想壁面に沿う一様な流れ(developer.md §229)。壁の向こうだけに水がある
+!   勾配 0.01 の斜面を東西に走る 7 本の帯(北から 陸・川・陸・水田の区画・陸・海側・陸)に分け、帯の境に河道の堤防・
+!   水田の畦畔・海岸堤防を立てる。帯ごとに地盤・水深・粗度が違う。地図は make_init.py wall が作る。
+!   水を置くのは川・水田・海側の帯だけ(陸は乾いている)
+!======================================================================
+&list_sysparam
+  dt = 0.5
+  tt = 100
+  dt_disp = 100
+  dt_file = 100
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_boundary = '-'
+  fn_channel = '-'
+  fn_paddy = '-'
+  dir_data = '.'
+  dir_result = 'result_wall_in'
+  f_check_cfl = 1
+  f_output_mode = 2         ! bil(float32)。Check_uniflow.py が読む
+  f_out_h = 1
+  f_out_m = 1
+  f_out_n = 1
+/
+
+&list_enc
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'wall_h_in.txt'
+/
+
+&list_geoinfo
+  nx = 120
+  ny = 31
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'wall_z.txt'
+  f_rntype = 1
+  fn_rn = 'wall_n.txt'
+  fn_rw = 'wall_rw.txt'
+  fn_seaside = 'wall_ssw.txt'
+  f_seawall_datum = 1       ! 海岸堤防の天端は、壁に接する陸のセルの地盤から
+  seawall0 = 10.0           ! 海岸堤防の高さ (m)
+/
+
+&list_channel
+  f_bank_datum = 0          ! 堤防の天端は河床から
+  bank0 = 10.0              ! 堤防の高さ (m)
+/
+
+&list_paddy
+  fn_pd_plot = 'wall_plot.txt'   ! 区画の番号(1 つだけ)。縁に畦畔が立つ。落水口は置かない
+  pd_hlev = 10.0            ! 畦畔の高さ (m)
+  pd_h0 = 0.0
+  pd_perc_mmd = 0.0
+/
+
+&list_bound_edge
+  f_bc_e = 1                ! 東辺は自由流出(計測区間には届かない)
+/

@@ -324,6 +324,6 @@ reference との比較はしません。合否は `Check_secsusp.py` が判定�
 [^engelund74]: Engelund, F. (1974): Flow and bed topography in channel bends. *J. Hydraul. Div. ASCE*, 100(HY11), 1631–1648.(平衡二次流の係数 N* = 7.0 の出典として Asahi ら (2013) が引く。本文は未照合)
 [^asahi13]: Asahi, K., Shimizu, Y., Nelson, J. and Parker, G. (2013): Numerical simulation of river meandering with self-evolving banks. *J. Geophys. Res. Earth Surf.*, 118(4), 2208–2229.(式 (18) で N* = 7.0 [Engelund 1974]。developer.md §84.12 で照合)
 [^bdv10]: Blanckaert, K. and de Vriend, H. J. (2010): Meander dynamics: A nonlinear model without curvature restrictions for flow in open-channel bends. *J. Geophys. Res.*, 115, F04011. doi:10.1029/2009JF001301(式 (15) の $`\alpha_s`$(この文書の $`\alpha_U`$)、式 (16) の曲げの指標、図 2b の曲線 2 の非線形の補正(値は図からの読み取り))
-[^xbeach]: XBeach の文書 Input parameters(https://xbeach.readthedocs.io/en/latest/input_parameters.html)の cmax(浮遊砂の濃度の上限。既定 0.1)
+[^xbeach]: XBeach の文書 Input parameters(<https://xbeach.readthedocs.io/en/latest/input_parameters.html>)の cmax(浮遊砂の濃度の上限。既定 0.1)
 [^rz54]: Richardson, J. F. and Zaki, W. N. (1954): Sedimentation and fluidisation: Part I. *Trans. Inst. Chem. Eng.*, 32, 35–53.(沈降速度 $`w = w_0 (1 - C)^{4.65}`$。体積濃度 0.1 で 39 % 遅い。本文は未照合)
 [^fujii09]: 藤井直樹・池野正明・榊山勉・松山昌史・高尾誠・向原健 (2009): 津波による港湾内の流況と地形変化に関する実験およびその数値計算. 土木学会論文集 B2(海岸工学), 65(1), 291–295. doi:10.2208/kaigan.65.291(式 (8) の指数分布、式 (9) の $`k_z = \kappa u_* (h + \eta) c_k`$・$`c_k`$ = 0.2(藤井ら 1998 にならう)、式 (10) の底面濃度。式 (10) の印刷は分母の $`k_z`$ を欠くが、次元から $`a/(1 - e^{-a})\,\bar C`$ と読む)

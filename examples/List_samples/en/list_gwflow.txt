@@ -179,7 +179,9 @@
 
   ! Lateral saturated hydraulic conductivity (mm/h). Must be greater
   ! than 0 (default 360 = 1e-4 m/s; the effective value including
-  ! macropore / pipe flow is 1-2 orders above the matrix)
+  ! macropore / pipe flow is 1-2 orders above the matrix. The default is
+  ! meant for the soil on hillslopes; for aquifers of sand and gravel, use
+  ! the value of a pumping test (1700-9800 in the example pumping_test))
   gw_ksh_mmh = 360.0
 
   ! Regularization thickness for the dryness judgment and the suppression
@@ -372,6 +374,9 @@
 !   surface goes through &list_bound_source). The subsurface water-quality
 !   (fn_wq) mass leaves the system with the dissolved part (1/R) in the
 !   same fraction as the water pumped from layer 1 (ledger out_intake_g).
+!   The water level of the well cell comes out higher than in the real
+!   well (for square cells it corresponds to the level in a well of
+!   radius 0.163 dx; formula to correct it in gwflow_models.md §7).
 !======================================================================
 &list_gwflow_pump
   ! Well 1: inline cells and a constant rate

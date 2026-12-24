@@ -1311,23 +1311,23 @@ L 629.422321 192.163909
    <g id="line2d_122">
     <path d="M 418.639354 176.566576 
 L 524.030837 176.62336 
-L 629.422321 187.158929 
+L 629.422321 187.15893 
 " clip-path="url(#pd41b05fbb9)" style="fill: none; stroke-dasharray: 5.6,2.8; stroke-dashoffset: 0; stroke: #257de0; stroke-width: 1.4"/>
     <g clip-path="url(#pd41b05fbb9)">
      <use xlink:href="#m21de74774e" x="418.639354" y="176.566576" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
      <use xlink:href="#m21de74774e" x="524.030837" y="176.62336" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
-     <use xlink:href="#m21de74774e" x="629.422321" y="187.158929" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
+     <use xlink:href="#m21de74774e" x="629.422321" y="187.15893" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
     </g>
    </g>
    <g id="line2d_123">
     <path d="M 418.639354 192.100674 
-L 524.030837 192.105474 
-L 629.422321 192.173297 
+L 524.030837 192.105472 
+L 629.422321 192.173299 
 " clip-path="url(#pd41b05fbb9)" style="fill: none; stroke-dasharray: 1.4,1.68; stroke-dashoffset: 0; stroke: #257de0; stroke-width: 1.4"/>
     <g clip-path="url(#pd41b05fbb9)">
      <use xlink:href="#m21de74774e" x="418.639354" y="192.100674" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
-     <use xlink:href="#m21de74774e" x="524.030837" y="192.105474" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
-     <use xlink:href="#m21de74774e" x="629.422321" y="192.173297" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
+     <use xlink:href="#m21de74774e" x="524.030837" y="192.105472" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
+     <use xlink:href="#m21de74774e" x="629.422321" y="192.173299" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.6"/>
     </g>
    </g>
    <g id="legend_3">
@@ -2083,7 +2083,7 @@ L 647.338873 395.532554
 L 650.764096 395.533267 
 L 654.189319 395.533981 
 L 657.614542 395.533981 
-L 661.039766 395.531127 
+L 661.039766 395.53184 
 " clip-path="url(#p57a2f812f4)" style="fill: none; stroke: #257de0; stroke-width: 1.2; stroke-linecap: square"/>
    </g>
    <g id="line2d_179">

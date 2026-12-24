@@ -187,6 +187,12 @@ uninterrupted run. The values of the previous step for the time centering
 (`f_time_center = 1`) are not read, and the first step is computed without
 the extrapolation.
 
+The types of the side boundaries (`f_bc_w`, `f_bc_e`, `f_bc_n`, `f_bc_s`; see
+[boundary conditions](boundary.md)) can also change in the new run. The
+velocities and discharges left on boundary faces that were open when the state
+was saved and are closed in the new run, such as the faces out of a side that
+has become a wall, are set to 0 right after they are read.
+
 When using `bedmotion`, mode 2 also starts its applied-displacement history
 from zero. Set the reference for the new displacement series so that it does
 not reapply displacement already present in the saved terrain.

@@ -276,6 +276,6 @@ python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py 
 ## 参考文献
 
 [^jacob50]: Jacob, C. E. (1950): Flow of ground water. Chapter 5 in Rouse, H. (ed.), *Engineering Hydraulics*. John Wiley and Sons, New York.(本文は未確認。Ferris 1951 の引用による。潮汐の解は p. 365)
-[^ferris51]: Ferris, J. G. (1951): Cyclic fluctuations of water level as a basis for determining aquifer transmissibility. 1951 年 8 月の国際測地学・地球物理学連合ブリュッセル総会の論文(国際水文科学協会の論文集に収録)。米国地質調査所が 1952 年 4 月に先に配布した版(16 p. https://pubs.usgs.gov/publication/70133368)で確認
+[^ferris51]: Ferris, J. G. (1951): Cyclic fluctuations of water level as a basis for determining aquifer transmissibility. 1951 年 8 月の国際測地学・地球物理学連合ブリュッセル総会の論文(国際水文科学協会の論文集に収録)。米国地質調査所が 1952 年 4 月に先に配布した版(16 p. <https://pubs.usgs.gov/publication/70133368>)で確認
 [^philip73]: Philip, J. R. (1973): Periodic nonlinear diffusion: an integral relation and its physical consequences. *Australian Journal of Physics*, 26(4), 513–520.(要旨のみ確認)
 [^nielsen90]: Nielsen, P. (1990): Tidal dynamics of the water table in beaches. *Water Resources Research*, 26(9), 2127–2134.(書誌のみ確認)

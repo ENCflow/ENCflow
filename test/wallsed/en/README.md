@@ -141,11 +141,11 @@ sediment on the east side (bulk volume). (g) Absolute sum of the bed change on t
 
 | Configuration | No wall: sum of the west side (m cell) | Levee: larger of the sums of the west and east sides | Seawall: the same | Largest change of the cells next to the wall (levee west, east / seawall west, east) (mm) | Water that crossed the wall (levee / seawall) (m³) |
 |---|---:|---:|---:|---|---|
-| fluv | −0.225 | 4e-14 | 9e-14 | 7.5, 87 / 6.6, 100 | 30,418 / 30,395 |
-| route | −0.230 | 5e-14 | 1e-13 | 7.4, 88 / 4.8, 114 | 30,417 / 30,395 |
-| mix | −0.214 | 1e-13 | 2e-14 | 6.2, 83 / 5.3, 95 | 30,418 / 30,395 |
-| berode | −0.00111 | 2e-14 | 4e-14 | 0.9, 11 / 1.2, 11 | 30,413 / 30,389 |
-| wave | −1.24 | 4e-14 | 2e-14 | 278, 281 / 280, 291 | — |
+| fluv | −0.225 | 6e-14 | 9e-14 | 7.5, 96 / 6.6, 100 | 30,402 / 30,395 |
+| route | −0.230 | 5e-14 | 1e-13 | 7.4, 95 / 4.8, 114 | 30,402 / 30,395 |
+| mix | −0.214 | 1e-13 | 2e-14 | 6.1, 92 / 5.3, 95 | 30,402 / 30,395 |
+| berode | −0.00111 | 3e-14 | 4e-14 | 0.9, 12 / 1.2, 11 | 30,398 / 30,389 |
+| wave | −1.24 | 3e-14 | 2e-14 | 280, 291 / 280, 291 | — |
 | swash | −0.0335 | 2e-14 | 2e-14 | 20, 29 / 20, 29 | — |
 | threshold | > 1e-4 (absolute) | < 1e-9 | < 1e-9 | > 0.1 | > 10,000 |
 
@@ -157,13 +157,15 @@ sediment on the east side (bulk volume). (g) Absolute sum of the bed change on t
 - Longshore drift ((e) and (f) of Figure 2): the sand that the waves carry towards the east piles up on the west side of the wall,
   and the east side is scoured. The shape is the same as on both sides of a groyne. Without a wall, 124 m³ of sand crosses the
   line, and only the ground in front of the closed walls at the west and east ends changes.
-- Difference between the levee and the seawall: both conserve the volume of sediment, and the water that crosses them differs by
-  less than 0.1 %, but the scour next to the wall differs somewhat (up to 87 mm and 100 mm on the east side in fluv; in the same
-  cell by up to 27 mm). There are two causes. One is that the dynamic reassignment of the opening widths of the edges near the
-  wall that are not wall edges (`f_opening_dynamic`) is different for the two walls. The other is that the crest is given in the
-  cells on the west side for the levee and on the east side for the seawall, so that where the crest rises with the ground, the
-  crest of a diagonal edge is shifted by one row. In runs without the reassignment (`f_opening_dynamic = 0`) and with a constant
-  crest (the ground cut off at 0.2 m; not part of Run.sh), the difference is 2 mm at most.
+- Difference between the levee and the seawall: both conserve the volume of sediment. In wave and swash, where no water crosses
+  the wall, the bed change with the two walls is the same to within 0.4 mm in every cell. Where water crosses the wall, its
+  volume differs by less than 0.1 %, but the scour next to the wall differs somewhat (up to 96 mm and 100 mm on the east side in
+  fluv; in the same cell by up to 24 mm in fluv and 28 mm in route). The reason is that the crest is given in the cells on the
+  west side for the levee and on the east side for the seawall, so that where the crest rises with the ground, the crest of a
+  diagonal edge is shifted by one row. In runs with a constant crest (the ground cut off at 0.2 m; not part of Run.sh), the
+  depths and the bed of the five processes other than wave agree between the two walls to the digits of the output (0.1 mm). The
+  difference that remains in wave (0.4 mm at most) comes from the static correction that returns the share of the diagonal
+  openings on the channel side of a levee only ([passage width](../../../docs/en/users_guide/passage_width.md) §4).
 - Runs that are not part of Run.sh (the same 18 configurations with a code that does not look at the edges of the seawall): all six
   configurations with a seawall fail criterion 1, and the sediment on the east side grows by 21 (fluv), 14 (route), 18 (mix),
   0.79 (berode), 121 (wave) and 3.4 m³ (swash). The results of the other 12 configurations are unchanged.

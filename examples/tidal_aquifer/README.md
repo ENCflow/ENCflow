@@ -349,17 +349,17 @@ D は振幅から 1.09 m²/s(壁のない計算で求めた 0.77 m²/s の +41 %
 - 白旗克志・福元雄也・吉本周平(2024): 地下水位潮汐応答の反射を考慮した地下止水壁透水係数推定手法開発の試み.
   2024 年度(第 73 回)農業農村工学会大会講演会講演要旨, [8-38]. https://soil.en.a.u-tokyo.ac.jp/jsidre/search/PDFs/24/[8-38].pdf
 - 吉本周平・土原健雄・白旗克志・石田聡(2015): 琉球石灰岩を帯水層とした塩水侵入阻止型地下ダムの貯留域における残留
-  塩水塊の分布と挙動. 土壌の物理性, 131, 37–43. https://doi.org/10.34467/jssoilphysics.131.0_37(要旨のみ確認)
+  塩水塊の分布と挙動. 土壌の物理性, 131, 37–43. <https://doi.org/10.34467/jssoilphysics.131.0_37>(要旨のみ確認)
 - 照井太一・萩原由訓・足立有史・福島誠二(2025): 地下ダム工事における振動計測を利用した地層判別技術. 2025 年度
   (第 74 回)農業農村工学会大会講演会講演要旨, [4-34]. https://soil.en.a.u-tokyo.ac.jp/jsidre/search/PDFs/25/[4-34].pdf
 - Nawa, N. and Miyazaki, K. (2009): The analysis of saltwater intrusion through Komesu underground dam and water quality
-  management for salinity. *Paddy and Water Environment*, 7(2), 71–82. https://doi.org/10.1007/s10333-009-0154-1(書誌のみ確認。
+  management for salinity. *Paddy and Water Environment*, 7(2), 71–82. <https://doi.org/10.1007/s10333-009-0154-1>(書誌のみ確認。
   白旗ら 2024 の引用による)
 - Jacob, C. E. (1950): Flow of ground water. Chapter 5 in Rouse, H. (ed.), *Engineering Hydraulics*. John Wiley and Sons,
   New York.(本文は未確認。Ferris 1951 の引用による)
 - Ferris, J. G. (1951): Cyclic fluctuations of water level as a basis for determining aquifer transmissibility.
   国際測地学・地球物理学連合ブリュッセル総会(1951 年 8 月)の論文。米国地質調査所が 1952 年に配布した版
-  (https://pubs.usgs.gov/publication/70133368)で確認
+  (<https://pubs.usgs.gov/publication/70133368>)で確認
 - Strack, O. D. L. (1976): A single-potential solution for regional interface problems in coastal aquifers.
   *Water Resources Research*, 12(6), 1165–1174.
 - 透水係数・有効間隙率・涵養の値の出典は [freshlens_island](../freshlens_island/) の参考文献

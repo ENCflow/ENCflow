@@ -1863,14 +1863,14 @@ reference list).
   Meeting (fiscal 2021) (in Japanese).
 - Abstracts of the EGU General Assembly 2024 on the ratio of horizontal conductivity in
   wflow_sbm (EGU24-8347, EGU24-11384; the default value and the range tested).
-- Documentation of the tRIBS model (Model Parameters and Forcings; the saturated anisotropy
-  ratio among the soil parameters):
-  https://tribshms.readthedocs.io/en/latest/man/Model_Parameters_Forcings.html
+- Documentation of the tRIBS model (Model Parameters; the saturated anisotropy ratio among the
+  soil parameters):
+  https://tribshms.readthedocs.io/en/latest/man/Model_Parameters.html
 - A document of the river basin committee of the Wakayama Office of River and National
   Highway, Kinki Regional Development Bureau, Ministry of Land, Infrastructure, Transport and
   Tourism (it quotes the table of equivalent roughness from the Technical Criteria for River
   Works (draft) and uses N = 0.6 for present mountain land; in Japanese):
-  https://www-2.kkr.mlit.go.jp/wakayama/ryuiki_iinkai/ryuiki/comm08/pdf/data1/refe-data1_2.pdf
+  https://www.kkr.mlit.go.jp/wakayama/pdf/ryuiki/8th/data1_07.pdf
 - A document of the Hokkaido Regional Development Bureau, Ministry of Land, Infrastructure,
   Transport and Tourism (it quotes the table of standard values of the equivalent roughness
   from the Technical Criteria for River Works, survey volume (June 2012 edition): 0.4–0.8 for

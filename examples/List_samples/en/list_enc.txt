@@ -66,7 +66,9 @@
                             !   of the wall = default, 0: add the passage widths
                             !   of the edges in eight directions as they are,
                             !   1.17 to 1.31 times the length of the wall; for
-                            !   reproducing earlier versions. Explained in
+                            !   reproducing earlier versions; the passage width
+                            !   of rows next to a wall also returns to the
+                            !   earlier treatment. Explained in
                             !   docs/en/users_guide/channel_models.md section 1)
   !f_exflux_reduction = 1   ! suppression of excessive outgoing fluxes (prevents
                             !   negative depths at dry-bed fronts; on is

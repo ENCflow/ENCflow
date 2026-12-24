@@ -16,7 +16,7 @@ With `f_br_flow = 1`, the discharge coefficient of the falling flow is 0.350, th
 head difference of the submerged flow is within 0.026 m of the theory. The coefficient of the falling flow is also 0.350 when it is
 solved with the kinematic wave (`f_govequation = 2`). Once a levee that crosses a channel obliquely is fully
 breached, the bed level agrees within 3 mm with the run without a levee. For the breach along a river, the volume of water that
-leaves for the land is 0.90 times that of the run with the levee as terrain: about 10 % too little on a 10 m grid. For a breach that
+leaves for the land is 0.92 times that of the run with the levee as terrain: a little less than 10 % too little on a 10 m grid. For a breach that
 reaches edges of type 3, all rows along the levee have the same bed level within 0.2 mm. With
 `f_br_flow = 0`, the head difference of the submerged flow is up to 7.7 times the theory, and the volume of the breach with a
 moving bed is 0.45 times the reference.
@@ -220,9 +220,9 @@ on p.
 | 2. Head difference of the submerged flow | at most 0.026 m from the theory (pass) | 1.2–7.7 times the theory |
 | 3. Steadiness | at most 0.004 m (pass) | — |
 | 4. Bed compared with the channel without a levee | at most 1.4 mm with the levee at right angles, 2.9 mm with the oblique one; the bed moves by up to 0.81 m (pass) | — |
-| 5. Breach along a river: volume | 507,000 m³, 0.90 times the terrain levee (565,000 m³) (pass) | 255,000 m³, 0.45 times |
-| 5. Discharge after 50 min | 288 m³/s, 0.88 times the terrain levee (327 m³/s) (pass) | 118 m³/s, 0.36 times |
-| 5. Lowest bed | 5.7 m below the initial land (terrain levee: 6.7 m) (pass) | 4.0 m below |
+| 5. Breach along a river: volume | 522,000 m³, 0.92 times the terrain levee (565,000 m³) (pass) | 255,000 m³, 0.45 times |
+| 5. Discharge after 50 min | 296 m³/s, 0.91 times the terrain levee (327 m³/s) (pass) | 118 m³/s, 0.36 times |
+| 5. Lowest bed | 7.7 m below the initial land (terrain levee: 6.7 m) (pass) | 3.9 m below |
 | 7. Coefficient of the falling flow with the kinematic wave | 0.350, depth changing by at most 0.004 m (pass) | — |
 | 8. Difference between rows for the breach that reaches edges of type 3 | at most 1.6 mm in depth and 0.14 mm in bed level for both levee directions; the bed of the pairs moves by up to 0.09–0.14 m (pass) | — |
 
@@ -241,8 +241,9 @@ on p.
   pass.** The weir floor remains the initial ground, and the discharge does not change even when the bed on both sides of the breach
   is scoured by 1 m. With `f_br_flow = 1`, the breach is scoured down to the level of the river bed and the discharge keeps growing
   (Figures 2(d) and 3).
-- **The breach along a river passes about 10 % less than the terrain levee, and the gap narrows on a finer grid.** In a trial on a 5 m
-  grid (not part of this test), the volume is 0.94 times and the discharge after 50 min 0.95 times the terrain levee.
+- **The breach along a river passes a little less than 10 % too little compared with the terrain levee, and the gap narrows on a finer
+  grid.** In a trial on a 5 m grid (not part of this test), both the volume and the discharge after 50 min are 0.95 times those of the
+  terrain levee.
 - **Water and sediment pass in the same way at an edge of type 3 because the breach is taken to continue outside it.** If no sediment
   passed the boundary faces and the lower limit of the driving force were missing there, the bed of the rows next to the edge would
   differ from the middle row by up to 63 mm (not part of this test).

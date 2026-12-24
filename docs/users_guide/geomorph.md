@@ -1515,7 +1515,7 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
 [^engelund74]: Engelund, F. (1974): Flow and bed topography in channel bends. *J. Hydraul. Div. ASCE*, 100(HY11), 1631–1648.(平衡二次流の係数 N* = 7.0 の出典として Asahi ら (2013) が引く。本文は未照合)
 [^struiksma85]: Struiksma, N., Olesen, K. W., Flokstra, C. and de Vriend, H. J. (1985): Bed deformation in curved alluvial channels. *J. Hydraul. Res.*, 23(1), 57–79. doi:10.1080/00221688509499377(式 (12) の螺旋流の係数 A = (2/κ²)(1 − √g/(κC))。§84.12 で照合)
 [^bdv10]: Blanckaert, K. and de Vriend, H. J. (2010): Meander dynamics: A nonlinear model without curvature restrictions for flow in open-channel bends. *J. Geophys. Res.*, 115, F04011. doi:10.1029/2009JF001301(式 (16) の曲げの指標と、図 2b の非線形の補正。補正の曲線は図からの読み取り。developer.md §183)
-[^xbeach]: XBeach の文書 Input parameters(https://xbeach.readthedocs.io/en/latest/input_parameters.html)の cmax(浮遊砂の濃度の上限。既定 0.1)
+[^xbeach]: XBeach の文書 Input parameters(<https://xbeach.readthedocs.io/en/latest/input_parameters.html>)の cmax(浮遊砂の濃度の上限。既定 0.1)
 [^fujii09]: 藤井直樹・池野正明・榊山勉・松山昌史・高尾誠・向原健 (2009): 津波による港湾内の流況と地形変化に関する実験およびその数値計算. 土木学会論文集 B2(海岸工学), 65(1), 291–295. doi:10.2208/kaigan.65.291(式 (9) の鉛直拡散係数 $`k_z = \kappa u_* (h + \eta) c_k`$・$`c_k`$ = 0.2。藤井ら 1998 にならう)
 [^vanrijn19]: van Rijn, L. C., Bisschop, R. and van Rhee, C. (2019): Modified sediment pick-up function. *J. Hydraul. Eng.*, 145(1), 06018017. doi:[10.1061/(ASCE)HY.1943-7900.0001549](https://doi.org/10.1061/%28ASCE%29HY.1943-7900.0001549)(式 (5)。係数 0.00033、±30 %)
 [^parker11]: Parker, G., Shimizu, Y., Wilkerson, G. V., Eke, E. C., Abad, J. D., Lauer, J. W., Paola, C., Dietrich, W. E. and Voller, V. R. (2011): A new framework for modeling the migration of meandering rivers. *Earth Surf. Process. Landforms*, 36(1), 70–86.(侵食する河岸と堆積する河岸の移動を別の関係で扱う枠組み。要旨で確認)

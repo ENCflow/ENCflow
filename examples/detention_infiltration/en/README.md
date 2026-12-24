@@ -67,7 +67,7 @@ of the facilities and the storage in their voids are not represented (see "What 
   increase the peak.
 - **Infiltration facilities and the water table**: infiltration facilities return storm water to the ground and reduce
   the volume of runoff. On the other hand, the infiltrated water raises the water table locally (a groundwater mound),
-  so less water can infiltrate where the water table is high. For example, the standard of Saitama Prefecture places the
+  so less water can infiltrate where the water table is high. For example, the guide of Saitama Prefecture (2025) places the
   bottom of an infiltration facility at least 50 cm above the water table (a standard based on the technical guideline
   of stormwater infiltration facilities). The MLIT guide (2010) lists, as a problem for their spread, that the
   infiltration capacity changes with clogging and the geological conditions and that the effect is hard to evaluate
@@ -329,4 +329,4 @@ parentheses, time h) and runoff volume 10³ m³
 - Emerson, C. H., Welty, C. and Traver, R. G. (2005): Watershed-scale evaluation of a system of storm water detention basins. *Journal of Hydrologic Engineering*, 10(3), 237–242. doi:10.1061/(ASCE)1084-0699(2005)10:3(237) (bibliographic data and abstract checked)
 - MLIT: Reference material on the permission for works that impede storm-water infiltration (Specified Urban River Inundation Countermeasures Act; in Japanese). https://www.mlit.go.jp/river/kasen/tokuteitoshikasen/amamizu_sankou.html (the area for permission and the idea of keeping the maximum runoff after the works at or below that before them checked)
 - MLIT City and Regional Development Bureau, Sewerage Department and River Bureau, Flood Control Division (2010): Guide for promoting stormwater infiltration facilities (draft; in Japanese). https://www.mlit.go.jp/common/000113727.pdf (the purpose and that the variation of the infiltration capacity is a problem for their spread checked)
-- Saitama Prefecture: Standard for installing stormwater infiltration facilities (in Japanese). https://www.pref.saitama.lg.jp/documents/4610/523569.pdf (the standard of placing the bottom of an infiltration facility at least 50 cm above the water table checked)
+- Saitama Prefecture (2025): Guide to applications and notifications under the prefectural ordinance on installing facilities to control stormwater runoff (July 2025; in Japanese). https://www.pref.saitama.lg.jp/documents/119594/tebiki2.pdf (the standard of placing the bottom of an infiltration facility at least 50 cm above the water table checked)

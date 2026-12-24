@@ -4,6 +4,7 @@
 Python 標準ライブラリのみ。使い方:
   python3 Check_wfcurrent.py setup  result_setup          # セットアップ(規則波・直角入射、wf_flow = 1)
   python3 Check_wfcurrent.py flat   result_flat           # 一様水深の沿岸流と岸沖の釣り合い(wf_flow = 2)
+  python3 Check_wfcurrent.py mask   result_mask result_flat   # flat の岸を、計算しないセルで作る(developer.md §230)
   python3 Check_wfcurrent.py long   result_long           # 海浜の沿岸流(不規則波、ローラーなし)
   python3 Check_wfcurrent.py roller result result_long    # 同じ構成でローラーあり(基本 param.txt)
   python3 Check_wfcurrent.py rot    result result_rot     # 基本を 90° 回した格子(W・E が側方 Neumann)
@@ -266,6 +267,25 @@ def check_flat(d):
     return vmax
 
 
+def check_mask(d, dflat):
+    """岸を作るのが、格子の端の壁(flat)か、計算しないセル(mask。東に 3 列)かによらず、同じ解になる。側方 Neumann の辺の
+    外は鏡像なので、計算しないセルの外も計算しない所の続きになる(developer.md §230)"""
+    print("== mask (%s vs %s): the shore made of cells outside the domain mask" % (d, dflat))
+    nxm = NX + 3
+    dmax = {}
+    for n in ("E", "u", "v", "Wh"):
+        with open("%s/%s9998.bil" % (d, n), "rb") as f:
+            v = struct.unpack("<%df" % (nxm * NY), f.read())
+        b = read_bil(dflat, n)
+        dmax[n] = max(abs(v[j * nxm + i] - b[j][i]) for j in range(NY) for i in range(NX))
+        if n == "v":
+            shore = [-v[j * nxm + NX - 1] for j in range(NY)]
+    print("  northward current in the column next to the shore: %.6f .. %.6f m/s over the rows" % (min(shore), max(shore)))
+    for n, unit in (("E", "m"), ("u", "m/s"), ("v", "m/s"), ("Wh", "m")):
+        check(dmax[n] <= 1.0e-6, "mask: %s in columns 1-%d agrees with the run whose shore is the edge of the grid "
+              "(max difference %.1e <= 1e-6 %s)" % (n, NX, dmax[n], unit))
+
+
 def beach_current(d, label):
     a = read_fields(d, ["E", "u", "v", "Wh", "Wu", "Wb", "Wfy", "Wsx", "Wsy"])
     rn = param_value("param_long.txt", "rn0")
@@ -505,6 +525,8 @@ def main():
         check_setup(sys.argv[2])
     elif mode == "flat":
         check_flat(sys.argv[2])
+    elif mode == "mask":
+        check_mask(sys.argv[2], sys.argv[3])
     elif mode == "long":
         check_long(sys.argv[2])
     elif mode == "roller":
