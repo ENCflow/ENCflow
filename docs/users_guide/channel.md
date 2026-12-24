@@ -634,6 +634,7 @@ fn_rn(f_rntype=1)に河道セルごとの n を入れてください(掘り込�
 - [examples/confluence_backwater](../../examples/confluence_backwater/README.md) の補足 1: 合流点の背水による氾濫を粗い格子(Δx = 100 m)で計算し、河道マスクの作り方 3 通り(簡便・占有率のまま・直したもの)を細かい格子と比べる。
 - [examples/benchmark/v-shaped](../../examples/benchmark/v-shaped/README.md) の追補: 幅 20 m の水路を 40 m の格子に乗せ、河道マスクとサブグリッド河道幅(fn_width)の有無で、運動学的波の理論解との差と水路の水深を比べる(水路がセルより狭い格子で立ち上がりと水深が理論に近づく例)。
 - [examples/retention_basin](../../examples/retention_basin/README.md): 同じ遊水域に、自然堤防・霞堤の開口・越流堤(天端 3 通り)の堤防の天端の分布で川の水を入れ、5 つの洪水の下流のピークを比べる。越流堤の係数 `bank_cw` の感度と、遊水地なしの水位を使う簡便な貯留計算との違いも見る。
+- [examples/first_flush](../../examples/first_flush/README.md): 10 m の格子の市街地で、街路の側溝(幅 1.0 m)・裏通りの側溝(0.6 m)・幹線の水路(1.5〜3.0 m)を、掘り込みとサブグリッド河道幅(fn_width)で表し、屋根・舗装・道路の水を川まで集める。
 - [examples/levee_breach](../../examples/levee_breach/README.md) の補足: 仮想壁面の破堤(&list_channel_breach)と DEM の堤防の破堤([規定底面運動](bedmotion.md))を、破堤幅 1〜5 セルの流量で比べる(f_br_diag の根拠)。
 - 書式の実例: [examples/List_samples/list_channel.txt](../../examples/List_samples/list_channel.txt)
 - 海岸堤防(fn_seawall)は同じ仮想壁面機構の海岸応用で、
