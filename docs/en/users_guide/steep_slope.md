@@ -811,8 +811,11 @@ the maximum velocity V9999) with speeds along the slope needs a conversion.
   landslide enters a lake, has both states in one computation: the flow of the
   landslide material needs the correction and the waves of the lake do not (the
   correction on the 0.4 slope edges of the lake shore changed the leading wave from
-  +1.37 to +1.41 m; developer.md §91). 3 (experimental) returns to $`g`$ for a
-  horizontal water surface and handles both in one computation (§2.6).
+  +1.37 to +1.41 m; developer.md §91). On the bank slopes of a river, too, the
+  transverse gradient weakens gravity along the river (in a trial with a V-shaped
+  river, the discharge falls by about 2 %; developer.md §221). 3 (experimental)
+  returns to $`g`$ for a horizontal water surface and handles both in one
+  computation (§2.6).
 - **Limits of 3 (experimental)**: at steep fronts and bores the limit on
   $`\nabla z\cdot\nabla h`$ acts, and the result departs from both the thin-layer
   equations and the formula of Yuan et al. No correction is added on boundary edges

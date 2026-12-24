@@ -164,6 +164,14 @@ as with 2, water does not climb onto a bank above the water level
   at the downstream end a non-erodible bed (a distribution with soil thickness
   0; `f_sdtype = 1` and `fn_sd`;
   [test/sedfeed](../../../test/sedfeed/en/README.md)).
+- **Deeply submerged bank slopes.** The harmonic mean of the first term is
+  smaller than the mean of the two sides, so where the ground slopes under deep
+  water, as at the bank of a river, less water passes toward the bank. The flow
+  from the bank back to the middle is also capped, by the depth of the shallow
+  side (`f_hcap_upwind`). When a river with sloping banks is represented by a
+  few cells, this raises the water level
+  ([Advection schemes](advection.md#445-limits-of-the-default-rules) §4.4.5,
+  [test/rivsect](../../../test/rivsect/en/README.md)).
 - **Differences from 2.** Compared with 2, the results with 3 change; for
   example, the downstream peak falls by the amount that the step at the onset
   of spilling had added (how to reproduce earlier results is in §7).
