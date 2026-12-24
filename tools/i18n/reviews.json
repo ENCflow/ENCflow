@@ -212,9 +212,9 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "7f551be2e04d82cd91c7bbb6a01b3726b636fce98ac58bf4872009baca832ef3",
-      "target_sha256": "7117bfe3b3be77d58864562b85fc6f72ec000e07533a572b387dba248327f27c",
-      "reviewer": "Claude (AI assistant; merge of two reviewed changes: the Japanese and English files are each exactly the sum of the changes of both sides, checked with git diff)",
+      "source_sha256": "7ef40a09cf19785b6ed5bf355138fbddf1bd637e0e2f507bbdbc79e046df1dee",
+      "target_sha256": "2022a59d944acab732b45a8e2c8a0fa9247f4300a08a06a9bc70c8c25053c020",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

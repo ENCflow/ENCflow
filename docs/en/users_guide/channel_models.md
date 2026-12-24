@@ -555,6 +555,9 @@ edge, and $`z_b`$ and $`z_l`$ are the present grounds on the two sides. $`\mu`$ 
   that is open. In a run in which a levee across a river is breached along its whole length, the bed is the same as in a run
   without a levee within 3 mm (the bed moves by up to 0.81 m;
   [test/breachflow](../../../test/breachflow/en/README.md)).
+- **Advection and horizontal mixing pass too.** The advection term, the diffusion term of the momentum and the horizontal mixing of
+  water quality do not count fully breached edges as walls (§1). For the mixing, the diagonal end edges of `f_br_diag = 1` count as
+  open over their whole length.
 - **An opening that reaches a type 3 edge of the domain is taken to continue outside the edge.** Water and sediment pass there in the
   same way as inside ([hydraulics supplement](hydraulics.md#5-edge-boundaries) §5).
 - The hydraulic mode of the levee, `f_bank_mode`, has no effect on fully breached edges.
