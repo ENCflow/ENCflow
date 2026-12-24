@@ -99,7 +99,8 @@ def main():
     # 川のセルだけに一定の流量を流す。初めの水面は、いちばん近い断面の、不等流の水面形の水位
     near = np.argmin([np.hypot(g.X - v[:, 2].mean(), g.Y - v[:, 3].mean()) for v in S.values()], axis=0)
     for Q in refs.FLOWS:
-        write("input_river%d" % Q, riv, np.array(list(refs.backwater(Q, True).values()))[near], [(0, Q), (1e5, Q)], R, out)
+        level = refs.backwater(Q, True)                       # {断面の番号: 水位}
+        write("input_river%d" % Q, riv, np.array([level[int(k[1:])] for k in S])[near], [(0, Q), (1e5, Q)], R, out)
         for adv in (0, 1):
             ea2d.write_param(HERE, "river%d%s" % (Q, "adv" * adv), {"tt": 57600, "dt_disp": 2880, "dt_file": 57600, "f_channel_advection": adv, "fn_hinit": "'h0.txt'"}, inp="input_river%d" % Q,
                              note=dict({"報告書が指定した 72 時間": "水位がほぼ変わらなくなるまでの 16 時間", "間隔 (s)。6 時間": "間隔 (s)。計算の終わり", "プールブルック川の暗渠、氾濫原 1 の堤防の開口、": "",
