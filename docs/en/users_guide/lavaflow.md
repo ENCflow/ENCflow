@@ -541,6 +541,10 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   temperature mode is run over the uneven terrain of the grown volcano, showing that the valley the lava
   follows changes with the vent position, that the lava stops by cooling once the effusion ends, and
   that at a higher effusion rate the same volume flows further and wider.
+- Example: [examples/lava_lab](../../../examples/lava_lab/en/README.md) — laboratory experiments[^dietterich15] in which a flow
+  of syrup runs down a slope of 15° into an obstacle, computed to compare the advance of the front and the thickness upslope
+  of the obstacle with the measurements and with five other models that computed the same experiments[^dietterich17]. It is also
+  an example of making the input in coordinates along the slope.
 
 ## What it cannot do, and the limits of accuracy
 
@@ -613,6 +617,21 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   diagonal valley the cells along the valley are √2 times farther apart, so
   the resolution along the valley is coarser than along a grid axis (a
   property of the grid, with or without the 8-neighbour stencil).
+- **Thickness and speed on steep slopes**: the discharge formula is that of a thin layer written with the horizontal distance
+  and the vertical thickness, so on steeper slopes the difference from the distance along the slope and the thickness normal to
+  it becomes a larger error. On a uniform slope ($`\theta`$ is its angle), the thickness measured normal to the slope becomes
+  $`\cos^{4/3}\theta`$ times as large for a Newtonian fluid flowing at the same discharge (−4.5 % at 15°, −17.5 % at 30°) and
+  $`\cos^2\theta`$ times for a Bingham fluid at rest (−6.7 %, −25 %); these factors were obtained by comparing the equations
+  written in the two coordinates. For a slope of constant angle, the error can be avoided by making the input in coordinates
+  along the slope (example [lava_lab](../../../examples/lava_lab/en/README.md#settings-of-the-computation)).
+- **Thickening upslope of barriers and walls**: where a flow meets a barrier or a wall and thickens, it comes out thinner than in
+  reality. Against laboratory experiments[^dietterich15] the thickness was −9 % upslope of a 90° obstacle pointing upslope and
+  −22 % upslope of a wall across the flow (example
+  [lava_lab](../../../examples/lava_lab/en/README.md#thickening-upslope-of-the-obstacle)). The equation of a thin layer counts only
+  the friction of the bed; it represents neither the friction on the face of the wall nor the flow turning upwards in front of it.
+  Other depth-averaged models, with the same equation or a shallow-water approximation, are also 17–20 % too thin upslope of the
+  wall, and three-dimensional models may be more appropriate to judge whether a flow overtops an obstacle[^dietterich17]. When the
+  height of a barrier against a lava flow is decided from the computed thickness, add a margin.
 - Not supported with STG (f_gridsystem=1), nor together with geomorph
   morfac > 1 (lava is an event-time process).
 - **Temperature mode**: cannot be combined with solidification by a speed
@@ -627,8 +646,11 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - **What has been verified**: the test [test/lava](../../../test/lava/en/README.md) checks the analytic solutions
   (the Huppert similarity solution, the Bingham stopping thickness, the plastic dome), the differences by grid and valley
   orientation, solidification and the burial of the soil layer, and in the temperature mode the exact solution of
-  cooling and the conservation of heat ([tests and examples](#tests-and-examples)). No test or example compares with the
-  reach or thickness of lava flows of real eruptions. The example shield_volcano compares, as a guide, the shape of a
+  cooling and the conservation of heat ([tests and examples](#tests-and-examples)). The example
+  [lava_lab](../../../examples/lava_lab/en/README.md) compares with laboratory experiments: on a slope of 15° the thickness of a
+  Newtonian fluid is 3 % off, the thickness upslope of an obstacle 9–22 % too small, and the front 9–16 % too slow. No example
+  compares a flow that stops by cooling with an experiment, and no test or example compares with the reach or thickness of lava
+  flows of real eruptions. The example shield_volcano compares, as a guide, the shape of a
   volcano grown without computing temperature with statistics of real shield volcanoes (slope, ratio of height to
   diameter), and shows that with yield stresses in the range measured for flowing lava the volcano comes out flatter
   than real ones (it approaches them when an effective value that includes stopping by cooling is given).
@@ -655,6 +677,8 @@ The § numbers of the development record are sections of docs/developer.md.
 [^liu89]: Liu, K. F. and Mei, C. C. (1989): Slow spreading of a sheet of Bingham fluid on an inclined plane. *J. Fluid Mech.*, 207, 505–529. (lubrication approximation of a Bingham fluid)
 [^balmforth00]: Balmforth, N. J., Burbidge, A. S., Craster, R. V., Salzig, J. and Shen, A. (2000): Visco-plastic models of isothermal lava domes. *J. Fluid Mech.*, 403, 37–65. (isothermal visco-plastic lava models)
 [^blake90]: Blake, S. (1990): Viscoplastic models of lava domes. In: Fink, J. H. (ed.), *Lava Flows and Domes: Emplacement Mechanisms and Hazard Implications*, IAVCEI Proceedings in Volcanology 2, Springer, Berlin. (shape at rest of a lava dome held by its yield stress; the analytic solution of test/lava configuration 4)
+[^dietterich15]: Dietterich, H. R., Cashman, K. V., Rust, A. C. and Lev, E. (2015): Diverting lava flows in the lab. *Nature Geoscience*, 8, 494–496. doi:10.1038/ngeo2470 (laboratory experiments in which flows of syrup and molten basalt run down a slope into obstacles)
+[^dietterich17]: Dietterich, H. R., Lev, E., Chen, J., Richardson, J. A. and Cashman, K. V. (2017): Benchmarking computational fluid dynamics models of lava flow simulation for hazard assessment, forecasting, and risk management. *J. Appl. Volcanol.*, 6, 9. doi:10.1186/s13617-017-0061-x (five models compared on the same experiments)
 [^huppert82]: Huppert, H. E. (1982): The propagation of two-dimensional and axisymmetric viscous gravity currents over a rigid horizontal surface. *J. Fluid Mech.*, 121, 43–58. (similarity solution of the Newtonian limit; the check of test/lava)
 [^costa05]: Costa, A. and Macedonio, G. (2005): Numerical simulation of lava flows based on depth-averaged equations. *Geophys. Res. Lett.*, 32, L05304. (a depth-averaged lava flow model with the viscosity an exponential function of temperature)
 [^walker73]: Walker, G. P. L. (1973): Lengths of lava flows. *Phil. Trans. R. Soc. Lond. A*, 274, 107–118. (the relation between the length of lava flows and the effusion rate)
