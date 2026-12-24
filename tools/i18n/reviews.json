@@ -158,11 +158,11 @@
     {
       "source": "docs/users_guide/bedmotion.md",
       "target": "docs/en/users_guide/bedmotion.md",
-      "source_sha256": "dadd9a7aed6756b274ee23411036dc6df66283036fcd27cf4c5875680eb228f7",
-      "target_sha256": "4464c54f5978a0e7674a82fb9e1497153d59bac87c2e19c43b344c0f2abba7e3",
-      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §219): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
+      "source_sha256": "8cc71f3a61b2f048e6a70cdeaf1b2d4e702f5ca38397208ed2edcf3afb6c7e0e",
+      "target_sha256": "c1c25eedf838188e725da4acc91eb6893c833268a6ff9e6840d82b33eff007f5",
+      "reviewer": "Claude (Claude Code session; the changed numbers of the breach comparison compared in both languages and with the printed table)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/bedmotion_models.md",
@@ -203,18 +203,18 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "e6780eb40fc713076f1540ef64d1b6c1e7819240d9c25405d2661de8cc83f800",
-      "target_sha256": "71d3f2fb6e3d43c5677d70d0216817f3d4a0ece9870a327a1d1f75cede676e29",
-      "reviewer": "Claude (Claude Code session; text of the changed sections compared line by line: rows next to virtual walls (developer.md §226))",
+      "source_sha256": "bf67e2bbad826c25c0281e024f14f48444f67ba9c8660a37a0398a020fcda04c",
+      "target_sha256": "75873c505d8beff451fa25dbbfc06165db2c40aa4cd5a1e2409ea3474fb025cd",
+      "reviewer": "Claude (Claude Code session; the changed numbers of the breach comparison compared in both languages and with the printed table)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "3f52a7c74fd033796e319075c4821915f9c8b4663ab9d4c31861703f05ab3717",
-      "target_sha256": "6b25fa65dddf99a826b7c9ba67aee5e8c9b046922b6616e1befeb432c8611f04",
-      "reviewer": "Claude (Claude Code session; text of the changed sections compared line by line: rows next to virtual walls (developer.md §226))",
+      "source_sha256": "39a71c25d6dbd1ddd8bde44a8707f46d0ab01da12bf6d7a9bb660aceaba17443",
+      "target_sha256": "3a7af80540792ec402e041b1f0d5639f0783e2ec60b9ca1f325b8466286fa3aa",
+      "reviewer": "Claude (Claude Code session; the changed numbers of the breach comparison compared in both languages and with the printed table)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -509,9 +509,9 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "b9b01e55198c64c54721e39d7faff572636876a141d31e36f5a4a0e87cccb969",
-      "target_sha256": "2263f015442d1bd74dc1bc863fa91a6c2bf280ed563ceabeceb16407142683c3",
-      "reviewer": "Claude (Claude Code session; text of the changed sections compared line by line: rows next to virtual walls (developer.md §226))",
+      "source_sha256": "102e4df11ca4ef08e70973adac320a96822de7c870455ee540e6a7560628b421",
+      "target_sha256": "55040d87a71d67e8a1fa58fa8aa839c9c478089f7714ba47ef53e13f76868df8",
+      "reviewer": "Claude (Claude Code session; the changed numbers of the breach comparison compared in both languages and with the printed table)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -3929,11 +3929,11 @@
     {
       "source": "examples/levee_breach/README.md",
       "target": "examples/levee_breach/en/README.md",
-      "source_sha256": "494be0c6f3105b14a104a3d0b116786c4a4ca2014c3b3b0368fa2681488ea30b",
-      "target_sha256": "3f7193b39333e23bd78279c140452c8215afc1171fe5eac28fa9efdd51b3fe7b",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "ac970e7a2de1d5777386cb281f9472ae67697daf0e636b0611f42cd0b952bbba",
+      "target_sha256": "d861096aa62548b3f89f2a9198d5407a3466eec57438a94b5c81f4257f29cec6",
+      "reviewer": "Claude (Claude Code session; the changed numbers of the breach comparison compared in both languages and with the printed table)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/levee_breach/figs/laws.png",
@@ -4001,11 +4001,11 @@
     {
       "source": "examples/levee_breach/figs/supp_timeseries.png",
       "target": "examples/levee_breach/en/figs/supp_timeseries.png",
-      "source_sha256": "87e4c542dbf7e59544c1014c562f0eb0559252f722fa6a9383833b948981ce7f",
-      "target_sha256": "40392e1212eaa3cd7cfb6a6385f7ed85ec4b1c2b95c6413fdc68d3aa9d6e3c6c",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "aa51a1da256b981c8a8dcbd4e813ad6f56cdd4c84b0085479fdde6525e6b048c",
+      "target_sha256": "0043440479acd8780a9bcd82f86e64c6331a07189481ab467917787480770fea",
+      "reviewer": "Claude (Claude Code session; both figures drawn by the same script from the same results, looked at)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/meander/README.md",

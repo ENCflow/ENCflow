@@ -831,8 +831,8 @@ def build_breach(lang):
     text(ax, LEFT, yg, t['pb'], 10.6, weight='bold')
     g = plot_axes(fig, LEFT + 90, yg + 50, 700, 380)
     n = [1, 2, 3, 5]
-    q0 = [12.7 / 34.3, 25.1 / 64.6, 37.1 / 92.2, 60.5 / 138.1]
-    q1 = [31.8 / 34.3, 60.4 / 64.6, 87.1 / 92.2, 134.3 / 138.1]
+    q0 = [12.7 / 34.3, 25.0 / 64.6, 37.0 / 92.2, 60.2 / 138.1]
+    q1 = [31.7 / 34.3, 60.2 / 64.6, 87.0 / 92.2, 134.8 / 138.1]
     g.axhline(1.0, color=INK, lw=1.0, ls='-', zorder=1)
     g.axhline(.414, color=MUTED, lw=1.0, ls=(0, (2, 2)), zorder=1)
     g.plot(n, q0, '-o', color=WALL, lw=2.0, ms=7, zorder=3)

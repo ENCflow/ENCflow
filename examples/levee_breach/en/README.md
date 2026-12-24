@@ -344,7 +344,7 @@ initial terrain z.txt of the resolved levee; the same in both rows).
 | Case | Peak discharge through the opening (m³/s) / time (min) | Flood volume (10⁴ m³) | Inundated area (ha; h > 0.01 m) | Maximum inundation depth (m) | Start of inundation at the toe (min) |
 |---|---:|---:|---:|---:|---:|
 | Resolved levee + prescribed bed motion | 138 / 120 | 36.2 | 69.4 | 1.13 | 76 |
-| Virtual wall + &list_channel_breach (f_br_diag = 1) | 135 / 120 | 35.3 | 68.5 | 0.93 | 77 |
+| Virtual wall + &list_channel_breach (f_br_diag = 1) | 135 / 120 | 35.4 | 68.2 | 0.93 | 77 |
 
 - With the resolved levee, once the levee cells drop to the floor the opening becomes
   ordinary cells and the shallow-water equations solve the flow directly (all links of the
@@ -354,7 +354,7 @@ initial terrain z.txt of the resolved levee; the same in both rows).
 - With the virtual wall, the edges made into sites pass water by the Homma formula. With
   `f_br_diag = 1` the diagonal edges touching the sites drop to the same crest too, over the
   half on the side of the site, so the length of the opening per breached cell is one cell width
-  (normal 0.414 + four diagonal halves × 0.146), and with 5 cells the discharge is 0.97 times that
+  (normal 0.414 + four diagonal halves × 0.146), and with 5 cells the discharge is 0.98 times that
   of the resolved levee (table below). With `f_br_diag = 0`,
   which lowers only the normal edges of the sites, the diagonal links between neighbouring
   sites remain walls and the discharge stays at 0.44 times (table below). Even when the landside
@@ -373,17 +373,17 @@ param_supp.txt and param_supp_vwall.txt):
 
 | Width (cells / sites) | Resolved levee Q (m³/s) | Broad-crested weir 1.7·B·H^1.5 (m³/s) | Virtual wall f_br_diag = 0 Q / ratio to resolved | f_br_diag = 1 Q / ratio to resolved |
 |---:|---:|---:|---:|---:|
-| 1 | 34.3 | 37 | 12.7 / 0.37 | 31.8 / 0.93 |
-| 2 | 64.6 | 71 | 25.1 / 0.39 | 60.4 / 0.93 |
-| 3 | 92.2 | 103 | 37.1 / 0.40 | 87.1 / 0.94 |
-| 5 | 138.1 | 162 | 60.5 / 0.44 | 134.3 / 0.97 |
+| 1 | 34.3 | 37 | 12.7 / 0.37 | 31.7 / 0.92 |
+| 2 | 64.6 | 71 | 25.0 / 0.39 | 60.2 / 0.93 |
+| 3 | 92.2 | 103 | 37.0 / 0.40 | 87.0 / 0.94 |
+| 5 | 138.1 | 162 | 60.2 / 0.44 | 134.8 / 0.98 |
 
 The resolved levee gives 0.85-0.93 times the broad-crested weir estimate (B = cells × dx, H = river level
 − floor ≈ 1.5-1.7 m), falling further below the weir formula as the opening widens because the
 landside water level rises (138 against 162 for 5 cells). The discharge of the virtual wall
 with f_br_diag = 0 is nearly proportional to the number of sites and stays at 0.37-0.44 times
 that of the resolved levee (close to the passage-width share of the normal edge, 0.414).
-With f_br_diag = 1 the opened length equals the breach width, and the discharge is 0.93-0.97
+With f_br_diag = 1 the opened length equals the breach width, and the discharge is 0.92-0.98
 times that of the resolved levee for widths of 1-5 cells (the free-overflow coefficient of the
 Homma formula, 0.35, corresponds to 0.91 times the broad-crested weir estimate above). Changing
 the time step from 0.5 s to 0.25 s does not change the discharge.

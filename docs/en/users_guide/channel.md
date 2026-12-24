@@ -542,7 +542,7 @@ a failure (levees must be enabled).
 
 A failure spanning several cells is specified as multiple sites (the breach width is per edge). With the default
 f_br_diag = 1 the diagonal edges at both ends of a site open as well, on the side of the site, and the opened length
-equals the breach width. The discharge is 0.93–0.97 times that of a resolved levee (a levee present as DEM elevation;
+equals the breach width. The discharge is 0.92–0.98 times that of a resolved levee (a levee present as DEM elevation;
 [prescribed bed motion](bedmotion.md) §5) for breaches 1–5 cells wide (measured under the conditions of the supplement
 of [examples/levee_breach](../../../examples/levee_breach/en/README.md), with 10 m cells and 1.5–1.7 m of head). With
 f_br_diag = 0, which lowers only the site edges, the diagonal edges stay walls, so one site opens only about 0.4 dx (the
@@ -562,7 +562,7 @@ time history (both methods are compared in the supplement of
   levee body.
 - Flow through the breach also follows the weir formula (Honma); a breach lowered to the ground flows as a weir whose
   crest is the higher of the landside ground and the bed ([the explanation](channel_models.md) §4).
-- The discharge of a breach lowered to the ground is 3–7 % smaller than that of a resolved levee (under the conditions of
+- The discharge of a breach lowered to the ground is 2–8 % smaller than that of a resolved levee (under the conditions of
   the supplement above). For levees that run between a grid axis and 45°, the opened length of a breach is a little longer
   (1.05 to 1.14 times for 1 to 4 sites at 26.6°; [the explanation](channel_models.md) §4).
 - **Scour does not deepen a breach.** The floor of a breach never goes below the input ground, and a

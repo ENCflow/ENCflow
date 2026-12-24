@@ -489,10 +489,10 @@ the discharge at 100 min is compared):
 
 | Breach width (cells) | Resolved levee Q (m³/s) | f_br_diag = 0 Q / ratio | f_br_diag = 1 Q / ratio |
 |---:|---:|---:|---:|
-| 1 | 34.3 | 12.7 / 0.37 | 31.8 / 0.93 |
-| 2 | 64.6 | 25.1 / 0.39 | 60.4 / 0.93 |
-| 3 | 92.2 | 37.1 / 0.40 | 87.1 / 0.94 |
-| 5 | 138.1 | 60.5 / 0.44 | 134.3 / 0.97 |
+| 1 | 34.3 | 12.7 / 0.37 | 31.7 / 0.92 |
+| 2 | 64.6 | 25.0 / 0.39 | 60.2 / 0.93 |
+| 3 | 92.2 | 37.0 / 0.40 | 87.0 / 0.94 |
+| 5 | 138.1 | 60.2 / 0.44 | 134.8 / 0.98 |
 
 ![Diagonal coupling of breaches and the breach discharge](../../figs/channel_breach_diag_en.svg)
 
@@ -504,7 +504,7 @@ divided by the discharge of the resolved levee.
 The resolved levee gives 0.85–0.93 times the broad-crested weir estimate derived from the critical depth,
 $`Q = (2/3)^{3/2}\sqrt{g}\,B\,H^{3/2} \approx 1.7\,B\,H^{3/2}`$[^chow59] (B = cells × dx, H = river level − floor):
 34 vs 37 for one cell, 138 vs 162 for five; the wider the opening, the more the rising landside level holds it below
-the weir formula. The discharge with f_br_diag = 1 is 3–7 % smaller than that of the resolved levee (the coefficient 0.35
+the weir formula. The discharge with f_br_diag = 1 is 2–8 % smaller than that of the resolved levee (the coefficient 0.35
 of the Honma formula corresponds to 0.91 times the estimate above). It does not change when the time step is changed from
 0.5 s to 0.25 s.
 
@@ -518,7 +518,7 @@ and 90 min).
 | Representation of the levee | Bed | Peak discharge (m³/s) | Total discharge (10⁴ m³) |
 |---|---|---:|---:|
 | Resolved levee | fixed | 138 | 36.2 |
-| Virtual wall | fixed | 135 | 35.3 |
+| Virtual wall | fixed | 135 | 35.4 |
 | Resolved levee (the breach cells are scoured too) | moved by bed load | 302 | 69.0 |
 | Virtual wall | moved by bed load | 121 | 32.0 |
 
