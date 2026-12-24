@@ -169,14 +169,15 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 隣り合う 2 セル (ai,aj)-(bi,bj) の間に、河道の堤防の仮想壁面(fn_bank)か海岸堤防の仮想壁(seawall0・fn_seawall。
-! §134.9)が立っているか。移流項が隣のセルの
+! 隣り合う 2 セル (ai,aj)-(bi,bj) の間に、仮想壁面(河道の堤防 fn_bank、海岸堤防 seawall0・fn_seawall(§134.9)、
+! 水田の区画の畦畔 fn_pd_plot(f_wall_length = 1 だけ。§229))が立っているか。移流項が隣のセルの
 ! 状態を読む判定(流向面の風上の供給元・側方面の平行リンク・斜めエッジの開口率・屈曲の規則の供給元と「線が続く」
 ! 判定・スキーム 1 のセル中心の勾配)で、壁の向こうのセルを、濡れていても乾いたセルと同じに数えないために使う
 ! (developer.md §134。ENCflow 独自)。水平の混合も、壁のエッジを通さない判定に使う(mixing_wall。§187)。
 !   - 壁のエッジは bank_wall が流速・流量を上書きするエッジ(bank_edge。天端が両側の地盤より高い)。破堤サイトは
 !     実効天端(breach_crest)で判定し、天端が地盤まで下がって開いた破堤口は壁と数えない。海岸堤防は seawall_wall が
-!     上書きするエッジ(swall_edge。海側マスクのセルと、天端を持つ陸側セルの間)。壁のある川を角でまたぐ陸どうしの
+!     上書きするエッジ(swall_edge。海側マスクのセルと、天端を持つ陸側セルの間)。水田の畦畔は pwall_apply が上書きする
+!     エッジ(pwall_crest。落水口のエッジを含む)で、破堤口と重なる畦畔は残る。壁のある川を角でまたぐ陸どうしの
 !     閉じた斜めのエッジ(wall_closed。f_wall_length = 1。§203)も壁と数える。水位には依らない
 !     (越流中も壁: 壁のエッジの流量は堰の式で決まり、運動量の式を通らない)。
 !   - 同じセル・8 近傍でない組・確保範囲の外・無効のセルを含む組は偽(呼び出し側の cell_ok・wet_weight が
@@ -193,6 +194,7 @@ pure module function vwall_between(g, s, ai, aj, bi, bj) result(res)
   type(t_state), intent(in) :: s
   integer, intent(in) :: ai, aj, bi, bj
   logical :: res
+  real :: zp                                    ! 畦畔の天端(pwall_crest の出力。使わない)
   res = .false.
   if (.not. chn%have_vwall) return
   if (max(abs(ai - bi), abs(aj - bj)) /= 1) return
@@ -207,14 +209,18 @@ pure module function vwall_between(g, s, ai, aj, bi, bj) result(res)
     res = wall_closed(ai, aj, bi, bj)
     if (res) return
   end if
-  if (.not. chn%have_bank) return
-  res = bank_edge(g, s, ai, aj, bi, bj)
-  if (.not. (res .and. chn%have_breach)) return
-  if (g%rw(ai,aj) > 0) then
-    res = is_wall(breach_crest(ai, aj, bi, bj, g%zbank(ai,aj)), s%z(ai,aj), s%z(bi,bj))
-  else
-    res = is_wall(breach_crest(bi, bj, ai, aj, g%zbank(bi,bj)), s%z(bi,bj), s%z(ai,aj))
+  if (chn%have_bank) then                       ! 河道の堤防(破堤サイトは実効天端)
+    res = bank_edge(g, s, ai, aj, bi, bj)
+    if (res .and. chn%have_breach) then
+      if (g%rw(ai,aj) > 0) then
+        res = is_wall(breach_crest(ai, aj, bi, bj, g%zbank(ai,aj)), s%z(ai,aj), s%z(bi,bj))
+      else
+        res = is_wall(breach_crest(bi, bj, ai, aj, g%zbank(bi,bj)), s%z(bi,bj), s%z(ai,aj))
+      end if
+    end if
+    if (res) return
   end if
+  if (chn%have_pwall .and. opt%f_wall_length > 0) call pwall_crest(g, ai, aj, bi, bj, res, zp)   ! 水田の区画の畦畔(§229)
 end function
 
 

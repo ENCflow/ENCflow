@@ -13,8 +13,8 @@ byte-identical to one rank when an MPI band boundary crosses the channel
 ([parallel execution](../../../docs/en/users_guide/parallel.md)).
 
 In both serial configurations the water volume S in the closed box does not change in the 15 digits printed in
-Log.txt. The difference between the mean levels of the two banks shrinks in 10 minutes from 50 mm to 0.012 mm
-(0.005 mm in the configuration with channel width + section shape σ), and the east bank rises by 23.71 mm to the common
+Log.txt. The difference between the mean levels of the two banks shrinks in 10 minutes from 50 mm to 0.008 mm
+(0.001 mm in the configuration with channel width + section shape σ), and the east bank rises by 23.71 mm to the common
 level of 1.47371 m set by the water volume.
 
 **Contents**
@@ -194,17 +194,17 @@ the printed digits, so zero is drawn at 1e-17.
 | Item | Width only (`result`) | Width + σ (`result_sect`) | Allowed |
 |---|---|---|---|
 | 1 Water volume S | 1.44640625000000 m (same in all 11 rows) | 1.43703125000000 m (same) | relative 1e-12 |
-| 2 Level difference $`d_0 \to d_1`$ | 0.0500 → 0.0000118 m | 0.0500 → 0.0000051 m | $`d_1`$ < 0.025 m |
-| 3 Mean level of the east bank | 1.4500 → 1.4737062 m (+23.71 mm) | 1.4500 → 1.4737088 m (+23.71 mm) | more than +5 mm |
-| For reference: mean level of the west bank | 1.5000 → 1.4737181 m | 1.5000 → 1.4737139 m | common level 1.47371 m |
+| 2 Level difference $`d_0 \to d_1`$ | 0.0500 → 0.0000081 m | 0.0500 → −0.0000014 m | $`d_1`$ < 0.025 m |
+| 3 Mean level of the east bank | 1.4500 → 1.4737100 m (+23.71 mm) | 1.4500 → 1.4737125 m (+23.71 mm) | more than +5 mm |
+| For reference: mean level of the west bank | 1.5000 → 1.4737181 m | 1.5000 → 1.4737111 m | common level 1.47371 m |
 
 - In both configurations the levels of both banks equalise within 0.01 mm to the common level of 1.47371 m set by the
   volume. The rise of the east bank, 23.71 mm, equals the value set by the volume.
 - After 10 minutes the water still moves a little. The levels of the cells spread over 1.4734–1.4741 m
-  (the same with σ), and the maximum velocity in `Log.txt` is 0.0043 m/s (0.0035 m/s with σ).
-- The level maps are written to 0.1 mm, so the values of $`d_1`$, 0.012 and 0.005 mm, are smaller than the output
+  (1.4734–1.4740 m with σ), and the maximum velocity in `Log.txt` is 0.0043 m/s (0.0035 m/s with σ).
+- The level maps are written to 0.1 mm, so the values of $`d_1`$, 0.008 and −0.001 mm, are smaller than the output
   digits. They only show that the difference between the bank means has shrunk below the output resolution.
-- The allowed ranges of items 2 and 3 (25 mm and 5 mm) are wide compared with the results (0.012 mm or less and
+- The allowed ranges of items 2 and 3 (25 mm and 5 mm) are wide compared with the results (0.008 mm or less and
   23.71 mm); they only check the direction of equalisation.
 
 ## Limitations

@@ -3,6 +3,7 @@ submodule(m_swflow_enc) m_swflow_enc_restart
   ! 保存と復元(私有ファイル swflow_enc.dat)
   !   save_state    : エッジ流速 uv・流量 mn と、動的振り替えの表 fwd、動的通水率 cwxd・cwyd、時間中心の履歴を書く
   !   restore_state : 同じ並びで読む
+  !   clear_closed_faces : 復元した値のうち、領域の枠の閉じた面の値を 0 にする(§230.5)
   !   restore_uvmn  : 復元した sx%uv・sx%mn から、セルの s%u・s%v・s%m・s%n・s%vv・s%qq を作り直す
   !   呼ぶのは親 m_swflow_enc の init_enc_status(復元)と m_swflow_enc_dispose(保存)。インターフェースは
   !   親に置く。save の write の並びと restore の read の並びは必ず同時に更新する(§7)
@@ -192,6 +193,7 @@ module subroutine restore_state(p, sx)
   if (is_root) open(newunit=un, file=fname, form='unformatted', status='old')
   call restart_read_edge(un, sx%uv)
   call restart_read_edge(un, sx%mn)
+  call clear_closed_faces(sx)
   if (is_root) then
     ! 動的振り替えの表の有無フラグ(2026-10-04 の形式。版検査済みのため
     ! 欠如はないはずだが、読めなければ「なし」として復元した h から作る)
@@ -249,6 +251,34 @@ module subroutine restore_state(p, sx)
     end if
   end if
   if (is_root) close(un)
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 復元した流速・流量のうち、領域の枠の閉じた面(bc_open_face が選ばない面)の値を 0 にする(§230.5)
+!   計算中は、閉じた面に値を書かない(初めの 0 のまま)。移流項は、面が閉じているかを見ずに、隣の面の流量を側方面の流量として
+!   読む。そこで、保存した計算では開いていて、再開した計算では閉じている面(側方 Neumann の辺に接する計算しないセルの外への
+!   面を開いていた版の状態、辺の境界条件の型を変えた再開)に値が残ると、計算の終わりまで隣の流れに効き続ける。
+!   同じ版・同じ型で再開するときは、閉じた面の値は 0 なので、結果は変わらない
+!----------------------------------------------------------------------
+subroutine clear_closed_faces(sx)
+  type(t_enc_status), intent(inout) :: sx
+  integer :: i, j, k
+  integer :: in, jn
+  integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
+  do j = dcp%jsh, dcp%jeh
+    do i = dcp%ish, dcp%ieh
+      if (i > 1 .and. i < dcp%nx_g .and. j > 1 .and. j < dcp%ny_g) cycle      ! 枠に接するセルだけ
+      do k = 1, 8
+        in = i + din(k)
+        jn = j + djn(k)
+        if (in >= 1 .and. in <= dcp%nx_g .and. jn >= 1 .and. jn <= dcp%ny_g) cycle
+        if (bc_open_face(in, jn)) cycle
+        sx%uv(ke(k), i + die(k), j + dje(k)) = 0.0
+        sx%mn(ke(k), i + die(k), j + dje(k)) = 0.0
+      end do
+    end do
+  end do
 end subroutine
 
 end submodule

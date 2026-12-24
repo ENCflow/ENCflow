@@ -72,7 +72,7 @@ An overview of what has been compared.
 |---|---|---|
 | [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, narrow openings in walls, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city, breaches of levees, a forest on a floodplain |
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
-| [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, tidal response, freshwater lenses, exchange of salt water | Tank experiment of a freshwater lens, observed salt–fresh interface of an island |
+| [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, freshwater lenses, exchange of salt water | Pumping tests of wells (field), tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
 | [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour and through a forest, a dune eroded by a tsunami in a large flume |
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiment of rip currents, empirical relation of littoral drift |
@@ -83,13 +83,14 @@ An overview of what has been compared.
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
 
-Most of the experiments and observations are laboratory experiments and scale models. Only four examples compare directly with field
+Most of the experiments and observations are laboratory experiments and scale models. Only five examples compare directly with field
 observations.
 
 - Tracer released in a canal ([canal_tracer](../../examples/canal_tracer/en/README.md))
 - Freshwater lens of an island ([freshlens_island](../../examples/freshlens_island/en/README.md))
 - Infiltration and runoff of forested slopes and small catchments ([vz_tani2023](../../examples/vz_tani2023/en/README.md))
 - Snow in the mountains of the western US ([snowpack_snotel](../../examples/snowpack_snotel/en/README.md))
+- Pumping tests in aquifers of sand and gravel in the US ([pumping_test](../../examples/pumping_test/en/README.md))
 
 Floods of catchments, snowmelt floods, flooding of cities, tsunami inundation, debris flows, volcanoes and glaciers have not yet been compared
 with field records. Many of these examples simplify the terrain and the forcing to show how things work, and how well they would reproduce a
@@ -113,6 +114,7 @@ the speed at which the flood of a levee breach spreads, and the discharge just a
 | Dam break spreading over a dry bed | Ritter's analytical solution | Centroid of the water within 1.7 %, depth distribution 1.3–2.0 % off. The front lags by 12–18 % (16–30 % with the default `f_front_velocity = 0`) | [test/dryfront](../../test/dryfront/en/README.md) |
 | Small humps travelling on a uniform flow | Linear long-wave theory | With `f_time_center = 1` the crests are 1.6–2.2 % low. With the default the crest going downstream is 12 % high and the one going upstream 5 % low | [test/timecenter](../../test/timecenter/en/README.md) |
 | Uniform flow in a straight channel | Manning's formula | Depth and velocity within 0.1 % (channels 1 and 5 cells wide) | [test/uniflow](../../test/uniflow/en/README.md) |
+| Uniform flow along levees, seawalls and paddy ridges (walls on cell boundaries) | Manning's formula | Discharge within 0.011 %, rows next to a wall included, whatever the water behind it. With `f_wall_length = 0`, 0.77–0.82 times in the land rows next to a wall | [test/uniflow](../../test/uniflow/en/README.md) |
 | Uniform flow in a river with sloping banks, 4–5 cells wide | Manning's formula (sum over the depths) | Discharge 0.94–1.02 times with a flat bed, 0.67–0.92 times with sloping banks (depth 5–17 % larger). 0.79–0.99 times with the settings that match the edge depth | [test/rivsect](../../test/rivsect/en/README.md) |
 | Lateral inflow into a one-cell-wide channel | Ordinary differential equation of spatially varied flow | Depth 0.998–1.000 times. Artificial head loss at a 90° bend 0.000 m | [test/bendloss](../../test/bendloss/en/README.md) |
 | Water surface at a free overfall, and position of a hydraulic jump | 1-D theory of critical flow, gradually varied flow and the hydraulic jump | Pond depth ±1.2 %. The shelf before the drop is 4–10 % deeper, and the jump stands 50–112 m (1–2 cells) upstream | [test/brink](../../test/brink/en/README.md) |
@@ -129,7 +131,7 @@ the speed at which the flood of a levee breach spreads, and the discharge just a
 | Levels of the depression filling in the pre-processing | Independent computation (the same levels by another method) | Difference 0 | [test/filldep](../../test/filldep/en/README.md) |
 | Uniform flow with the drag of vegetation or buildings, and backwater of a forest belt | Balance of forces with the drag, 1-D gradually varied flow equation | Depth and velocity of uniform flow within 1e-4. Height of the backwater within 0.4 % | [test/vegdrag](../../test/vegdrag/en/README.md)<br>[test/bldgdrag](../../test/bldgdrag/en/README.md) |
 | Conveyance of channels made from occupancy fractions on a coarse grid | Manning's uniform flow, independent computation (fine grid) | Discharge 0.90–1.03 times for rivers oblique to the grid (1.6–3 cells wide). 0.40–1.03 times when the channel is chosen by 50 % occupancy | [coarse_channel](../../examples/coarse_channel/en/README.md) |
-| The ten tests of a flood benchmark (UK Environment Agency) | Independent computations (range of the 6–13 participating shallow water models, Néelz and Pender 2013) | Time of the levels inside the range: 99–100 % (sill, plain, valley, town in a cloudburst), at least 81 % (hollows), 0–100 % (hump, gate, river, sewer). Speeds 25–100 % | [ea_2d_benchmark](../../examples/ea_2d_benchmark/en/README.md) |
+| The ten tests of a flood benchmark (UK Environment Agency) | Independent computations (range of the 6–13 participating shallow water models, Néelz and Pender 2013) | Time of the levels inside the range: 99–100 % (sill, plain, valley, town in a cloudburst), at least 81 % (hollows), 0–100 % (hump, gate, river, sewer). Speeds 34–100 % | [ea_2d_benchmark](../../examples/ea_2d_benchmark/en/README.md) |
 | Water passing a sill or a hump, and spreading over a plain | Independent computation (1-D shallow water equations on a fine grid) | Level behind the sill 1 mm off, front on the plain within 1 m (at 390 m). Volume passing the hump +4 %, and +14 % on a finer grid | [ea_2d_benchmark](../../examples/ea_2d_benchmark/en/README.md) |
 | Level of a river 92 m wide on a 20 m grid | Independent computation (1-D gradually varied flow) | 0.6–1.3 m high by default, 0–0.7 m with matched edge depths. Without the advection term, 0.1–0.35 m high at 200 m³/s and within the 1-D spread at 600 m³/s | [ea_2d_benchmark](../../examples/ea_2d_benchmark/en/README.md) |
 
@@ -188,7 +190,7 @@ formulas, and floods of real catchments have not been checked against observatio
 | Vertical unsaturated infiltration and runoff of forested slopes and small catchments (7 events) | Independent computation (HYDRUS-1D, Tani 2023) | Peak discharge −7.2 to +4.0 %. One event computed without baseflow is 30 % low (median) | [vz_tani2023](../../examples/vz_tani2023/en/README.md) |
 | 1-D column of unsaturated soil (Richards equation) | Gravity drainage, steady solution with a fixed pressure | Relative difference within 2e-15. Steady solution with a fixed pressure up to 0.11 mm from a numerical integration | [test/vzcol](../../test/vzcol/en/README.md) |
 | Tank of the storage function method | Exact solution of linear storage, analytical recession, independent computation | Within 3.6e-7 | [test/sfzone](../../test/sfzone/en/README.md) |
-| Outflow from the outlet of a paddy field | Exact solutions of the outlet laws, independent computation | Within 1.3e-4. 8.7e-4 when the plots are resolved on the grid | [test/paddy](../../test/paddy/en/README.md) |
+| Outflow from the outlet of a paddy field | Exact solutions of the outlet laws, independent computation | Within 1.3e-4. 6.7e-4 when the plots are resolved on the grid | [test/paddy](../../test/paddy/en/README.md) |
 | Soil Water Index | Independent computation (the same tanks with a fine time step) | Final value −0.33 %, maximum −0.28 %, time of the maximum 0.8 min off | [test/swi](../../test/swi/en/README.md) |
 | Suppression of evapotranspiration by dry soil | Analytical solution | Relative difference 2.6e-13 | [test/evapdry](../../test/evapdry/en/README.md) |
 | Formulas of potential evapotranspiration, rain–snow partition and snowmelt | Independent computation (the same formulas in Python) | Agree to the printed digits. Whether the formulas of potential evapotranspiration fit observations is not checked | [test/meteo](../../test/meteo/en/README.md)<br>[test/petmelt](../../test/petmelt/en/README.md) |
@@ -221,7 +223,9 @@ Examples that have nothing to compare with yet.
 
 Lateral groundwater flow, bank storage and the tidal response agree with analytical solutions within 1 % (2–4 % under the conditions of the
 examples). The depth of a freshwater lens agrees with observations on average at the size of an island, but its shape does not at the size
-of a laboratory tank, where vertical flow matters.
+of a laboratory tank, where vertical flow matters. With the conductivity found from the tests, the drawdown caused by a pumped well agrees
+with field tests to within about 20 % some distance away from the well at the end of pumping (after 2 to 18 days). For the first one to
+several days it is too small.
 
 ### Compared with analytical solutions and theory
 
@@ -236,6 +240,7 @@ of a laboratory tank, where vertical flow matters.
 | Freshwater lens of an island (steady) | Exact Dupuit–Ghyben–Herzberg solution | Slope of the discharge potential −2.8 % (circular island) and +0.4 % (elliptical island). Water table at the centre 1.1–2.6 % high | [test/freshlens](../../test/freshlens/en/README.md) |
 | Exchange of water through a streambed | Analytical values of the discrete formula | Storage agrees to the 14 printed digits | [test/gwbed](../../test/gwbed/en/README.md) |
 | Pumping from wells, and infiltration reduced by frozen ground | Analytical values | Agree to the printed digits | [test/pump](../../test/pump/en/README.md)<br>[test/frost](../../test/frost/en/README.md) |
+| Drawdown around a pumped well | Solution of Theis (corrected for the thinning of the aquifer) | 0.97–1.02 times (drawdown of 2 cm or more). With cells of 80 m, 0.74–1.15 times from 3 hours to 1 day | [pumping_test](../../examples/pumping_test/en/README.md) |
 | Exchange of fresh and salt water, and a salt current stopped by walls | Analytical values of the end state and of each path | End state within 8.3e-16, balance of the amount of salt 5.2e-8 | [test/salt](../../test/salt/en/README.md)<br>[test/saltledger](../../test/saltledger/en/README.md) |
 | Salt water left behind an underground cutoff wall | Condition of salt water at rest | With `f_salt_sill = 1` it stops 0.001 m above the crest of the wall. With the default 0 it falls to 0.93 m below the crest | [test/gwsill](../../test/gwsill/en/README.md) |
 
@@ -243,6 +248,7 @@ of a laboratory tank, where vertical flow matters.
 
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
+| Drawdown caused by a pumped well (aquifers of sand and gravel) | Three field pumping tests (U.S. Geological Survey) | With K from the tests, the drawdown at the end (2–18 days) is 0.82–1.08 times, away from the well. The level in the well that reaches the bottom, corrected to its radius, agrees within 1 % | The drawdown is too small at first (0.08–0.80 times at 3–6 hours, 0.68–0.94 times at 1–2 days) and near wells that do not reach the bottom (0.63–0.89 times). The recovery is too slow. With K of laboratory tests, the drawdown of one test is about twice as large | [pumping_test](../../examples/pumping_test/en/README.md) |
 | Freshwater lens forming in the sand of a tank | Laboratory experiment (Ishida et al. 2016) | The interface at the centre falls at 0.113 m/h (measured 0.112 m/h) | The interface falls flat and does not take the lens shape of the measurement (fresh water arrives 0.7 h early on average at the centre and 1.9 h early at the edge). Vertical flow and the capillary zone are not represented, so the tank cannot be reproduced | [freshlens_lab](../../examples/freshlens_lab/en/README.md) |
 | Freshwater lens of Tarama Island | Field observation (salt–fresh interface, Ishida et al. 2010) | With mid-range literature values the depth at 19 points is off by +0.02 m on average, RMS 1.5 m | 1.4–2.9 m too shallow at the centre of the island and 1.2–2.8 m too deep at the edge. Within the range of the literature values the mean moves from 6.1 m too deep to 2.1 m too shallow | [freshlens_island](../../examples/freshlens_island/en/README.md) |
 

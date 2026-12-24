@@ -45,7 +45,7 @@
 | [湖と帯水層の交換・湖岸の地下水位](#uc-lake-aquifer) | [構造物](structure.md#湖水位の地下水頭強制dam_gw)+[地下水](gwflow.md) | [test/lake](../../test/lake/README.md) |
 | [流域水収支・地下水涵養量](#uc-water-balance) | [降雨・気象](forcing.md)+[地下水](gwflow.md) | [source_area](../../examples/source_area/README.md)<br>[catchment_metal](../../examples/catchment_metal/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[test/evapdry](../../test/evapdry/README.md)<br>[test/meteo](../../test/meteo/README.md)<br>[test/petmelt](../../test/petmelt/README.md) |
 | [農地の暗渠排水](#uc-tile-drain) | [地下水](gwflow.md) | — |
-| [井戸揚水・地下水位の低下](#uc-well) | [地下水](gwflow.md) | [river_bank_storage](../../examples/river_bank_storage/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/pump](../../test/pump/README.md) |
+| [井戸揚水・地下水位の低下](#uc-well) | [地下水](gwflow.md) | [pumping_test](../../examples/pumping_test/README.md)<br>[river_bank_storage](../../examples/river_bank_storage/README.md)<br>[qanat](../../examples/qanat/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[tidal_aquifer](../../examples/tidal_aquifer/README.md)<br>[test/pump](../../test/pump/README.md) |
 | [カナート(横井戸)の集水と湧出](#uc-qanat) | [地下水](gwflow.md) | [qanat](../../examples/qanat/README.md) |
 | [揚水による地盤沈下](#uc-subsidence) | 未対応 | — |
 
@@ -104,7 +104,10 @@
 <a id="uc-well"></a>**井戸揚水・地下水位の低下**
 - 揚水シンク f_gwpump = 1 に、井戸のセルと流量(gwp_cell・gwp_q0・gwp_val)を与える。
 - 取水はセルの貯留で頭打ちになる(涸れは、終了時に表示される需要と実取水の総括で確かめる)。井戸孔の水理(井戸径・
-  スキン)は表さない。
+  スキン)は表さない。井戸のセルの水位は実際の井戸の水位より高く出るので、汲めるかどうかは直した水位で確かめる
+  ([解説](gwflow_models.md#7-井戸揚水f_gwpump--1))。
+- 透水係数・比湧水量・土層厚は帯水層の値にする(既定は斜面の土層の目安)。汲み始めの 1〜数日は、低下が小さく出る
+  ([pumping_test](../../examples/pumping_test/README.md))。
 
 <a id="uc-qanat"></a>**カナート(横井戸)の集水と湧出、揚水による枯渇**
 - 坑道を管路連続体層のセル列で表す(f_gwconduit = 1。断面積 fn_gwc_cap・床の標高 fn_gwc_bot・通水能 fn_gwc_cnd)。

@@ -112,7 +112,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [wfshoal/](wfshoal/) | 沿岸の波浪場の海浜断面で、浅水変形・砕波・屈折・不規則波の砕波が理論や独立の離散解に合い、台帳が閉じること | 沿岸の波浪場 fn_wavefield | ref・解析 |
 | [wfshadow/](wfshadow/) | 沿岸の波浪場の 2 次元。防波堤の陰と斜めの壁の囲い。独立に実装した掃引解との一致、斜めの壁の遮断、格子方向に揃った波の陰が厳密に鋭い | 沿岸の波浪場 fn_wavefield | ref・解析 |
 | [wfreflect/](wfreflect/) | 沿岸の波浪場の反射の辺で、掃引解・直立壁の解析解と一致して反射でエネルギーが失われず、対称な地形の半分の領域が全体の北半分と一致すること | 沿岸の波浪場 fn_wavefield の wf_bc_side = 3(反射の辺) | ref・解析 |
-| [wfcurrent/](wfcurrent/) | 波浪場の流れへの作用で、セットアップ・沿岸流・ローラーが理論の釣り合いに合い、境界・格子の向き・再開で結果が変わらないこと | 沿岸の波浪場 fn_wavefield の wf_flow・境界 f_bc = 3・f_opening_dynamic | ref・解析 |
+| [wfcurrent/](wfcurrent/) | 波浪場の流れへの作用で、セットアップ・沿岸流・ローラーが理論の釣り合いに合い、境界・岸の表し方・格子の向き・再開で結果が変わらないこと | 沿岸の波浪場 fn_wavefield の wf_flow・境界 f_bc = 3・f_opening_dynamic | ref・解析 |
 | [wfdoppler/](wfdoppler/) | 流れによる波浪場の変化で、逆流・順流の上の作用量の流束がドップラーの分散関係に合い、逆流による阻止の位置と台帳が正しいこと | 沿岸の波浪場 fn_wavefield の f_wf_current | ref・解析 |
 | [wfsed/](wfsed/) | 波浪場による土砂の攪拌と輸送で、平衡濃度と流砂量が独立の式に合い、沿岸漂砂の向き・分布と侵食・回復の向き、土砂の保存が成り立つこと | fn_geomorph の f_wfsed・wfsed_facsk・wfsed_facas、側方 Neumann の辺の土砂 | ref・解析 |
 | [wfswash/](wfswash/) | 遡上域の輸送で、1 回の更新の量が Larson ら (2004) の式と一致し、前浜が平衡勾配へ向かって越えず、閉じた海盆で土砂が保存されること | fn_geomorph の f_wfswash・wfswash_tanbe | 解析・自己検証 |
@@ -162,7 +162,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [dbrock/](dbrock/) | 土石流による岩盤侵食で、自己被覆の解析解に合い、閉じた箱で保存され、出水と土石流の交互計算が続けられること | 地形 f_rockinc の rock_kdb、f_debris | 解析・自己検証 |
 | [wave_shore/](wave_shore/) | 直線の汀線の正弦波状の擾乱が、低角の波では Ashton & Murray (2006) の線形理論の率で消え、高角の波では育つこと | 掃流砂 fn_wave f_wave_longshore wave_lsm | 解析・自己検証 |
 | [wave_river/](wave_river/) | 河口の規則 wave_vmax。河道の淵が波の源になって早瀬に沿岸漂砂が働く問題の再現と、規則で河道がほぼ変わらないこと(海側では波が働く) | 掃流砂 fn_wave wave_vmax | 自己検証 |
-| [uniflow/](uniflow/) | 乾いた地盤に挟まれた幅 1・5 セルの直線水路の等流が、開口の動的振り替えで Manning に一致し、振り替えなしでは流量が足りないこと | ENC の通水能、f_opening_dynamic | 解析 |
+| [uniflow/](uniflow/) | 直線水路の等流と、壁(堤防・畦畔・海岸堤防)に沿う一様な流れが、開口の動的振り替えで Manning に一致すること | ENC の通水能、f_opening_dynamic・f_wall_length | 解析 |
 | [rivsect/](rivsect/) | 横断 4〜5 セルの川の等流の流量を、断面の形と向きを変えてマニングの式と比べ、岸が斜めの川の流量の不足が大きくならないこと | 移流項、エッジ水深 f_hcap_upwind・f_dry_head_cap | 解析 |
 | [suspend/](suspend/) | 浮遊砂の疎通と保存則と、等流の水路の巻き上げと沈降の釣り合いで、平衡濃度が式の値に、適応の減衰率が離散の予測に合うこと | 土砂 f_suspend | 解析 |
 | [suspbeta/](suspbeta/) | van Rijn の巻き上げ関数・濃度分布から求める沈降の係数・砂粒の粗度で、等流の水路の平衡濃度と適応の率が式に合うこと | 土砂 f_esform・f_suspbeta・susp_ck・sed_rn・inflow_cs_eq・f_suspend・f_bedmix・f_berode・f_rockinc | 解析・自己検証 |

@@ -24,11 +24,11 @@ to see; this is not a reproduction of a particular retention basin.
   high crest the overflow starts late and the peak falls by 155 m³/s. None of the ways of letting water in brings the
   peak down to the capacity of the weak section, 1,200 m³/s (the capacity of this storage area is not enough).
 - When the shape of the flood changes, the crest that works best changes. For the long flood, the double peak and the
-  exceeding flood the high crest works best (−143, −173 and −198 m³/s), the mid one gives −69, −138 and −131, and the
-  low one −35, −90 and −106. With the low and mid crests the storage area fills up in the first half of the flood (it
+  exceeding flood the high crest works best (−143, −173 and −198 m³/s), the mid one gives −69, −139 and −132, and the
+  low one −35, −91 and −106. With the low and mid crests the storage area fills up in the first half of the flood (it
   fills too early), and the discharge then jumps up.
 - Natural storage and the open levee take water from the start of the flood, so they lower the peak of the design and
-  larger floods by only 8–57 m³/s. On the other hand, only these two lower the peak of the small flood (900 m³/s; −52
+  larger floods by only 8–56 m³/s. On the other hand, only these two lower the peak of the small flood (900 m³/s; −51
   and −31 m³/s), and each time the storage area stays under water for 22–31 hours. The overflow levees let no water in
   during the small flood.
 - A retention basin also delays the danger. For the design flood, the low crest delays the time at which the capacity
@@ -44,7 +44,7 @@ to see; this is not a reproduction of a particular retention basin.
 - With the overflow levees, the storage area holds water for 37–55 hours from the inflow until it has drained through
   the drain gate. In the double peak, about half of the water is still in the storage area between the two floods (with the mid crest,
   3.0 → 1.5 million m³), and with the low and mid crests the second peak falls less than the first (with the mid crest,
-  −233 → −138 m³/s).
+  −233 → −139 m³/s).
 
 **Contents**
 
@@ -163,18 +163,18 @@ Table 1 Peak discharge at the weak section, m³/s (difference from the run witho
 
 | Flood | No basin | Natural storage | Open levee | Overflow levee, low (3.8 m) | Overflow levee, mid (4.0 m) | Overflow levee, high (4.3 m) |
 |---|---:|---:|---:|---:|---:|---:|
-| Small flood | 898 | 847 (−52) | 867 (−31) | 896 (−2) | 898 (+0) | 898 (+0) |
-| Design flood | 1497 | 1460 (−37) | 1448 (−49) | 1290 (−207) | 1264 (−233) | 1342 (−155) |
-| Long flood | 1499 | 1491 (−8) | 1488 (−12) | 1464 (−35) | 1431 (−69) | 1356 (−143) |
-| Double peak | 1528 | 1495 (−33) | 1482 (−46) | 1438 (−90) | 1390 (−138) | 1356 (−173) |
-| Exceeding flood | 1946 | 1904 (−42) | 1890 (−57) | 1840 (−106) | 1816 (−131) | 1749 (−198) |
+| Small flood | 898 | 847 (−51) | 868 (−31) | 896 (−2) | 898 (+0) | 898 (+0) |
+| Design flood | 1497 | 1459 (−38) | 1449 (−48) | 1290 (−207) | 1264 (−233) | 1342 (−155) |
+| Long flood | 1499 | 1491 (−8) | 1488 (−11) | 1464 (−35) | 1430 (−69) | 1356 (−143) |
+| Double peak | 1528 | 1495 (−34) | 1483 (−46) | 1438 (−91) | 1390 (−139) | 1356 (−173) |
+| Exceeding flood | 1946 | 1904 (−42) | 1890 (−56) | 1840 (−106) | 1815 (−132) | 1749 (−198) |
 
 - Which crest height is good changes with the size and shape of the flood. The crest that suits the design flood (mid)
   fills in the first half of floods with more volume (the long and exceeding floods), and a higher crest can use the
   remaining capacity for the peak.
 - The values for the double peak are the peak of the second flood (1,528 m³/s). The reduction of the first peak is the
   same as for the design flood (−207, −233 and −155 with the low, mid and high crests), but before the second flood
-  (18 hours) water remains in the storage area (1.6, 1.5 and 1.0 million m³), and the second peak falls by −90, −138 and
+  (18 hours) water remains in the storage area (1.6, 1.5 and 1.0 million m³), and the second peak falls by −91, −139 and
   −173.
 
 Table 2 Time at which the discharge at the weak section exceeds the capacity of 1,200 m³/s, h (total time above it, h,
@@ -201,11 +201,11 @@ parentheses), and the time with water in the storage area, h
 
 | Flood | Natural storage | Open levee | Overflow levee, low (3.8 m) | Overflow levee, mid (4.0 m) | Overflow levee, high (4.3 m) |
 |---|---:|---:|---:|---:|---:|
-| Small flood | 1.44 (1.44), 31 h | 1.15 (1.14), 22 h | 0.01 (0.01), 13 h | 0.00 (0.00), 0 h | 0.00 (0.00), 0 h |
-| Design flood | 2.98 (2.97), 35 h | 2.42 (2.42), 26 h | 3.40 (3.39), 42 h | 3.00 (2.33), 42 h | 1.87 (0.90), 37 h |
-| Long flood | 3.04 (3.04), 45 h | 2.51 (2.51), 46 h | 3.78 (3.78), 50 h | 3.71 (3.71), 49 h | 3.09 (2.58), 47 h |
-| Double peak | 3.05 (3.05), 50 h | 2.49 (2.49), 40 h | 3.72 (3.72), 55 h | 3.61 (3.61), 54 h | 2.73 (1.88), 54 h |
-| Exceeding flood | 3.87 (3.86), 36 h | 3.25 (3.25), 26 h | 4.51 (4.51), 44 h | 4.47 (4.46), 44 h | 4.34 (4.33), 44 h |
+| Small flood | 1.44 (1.43), 31 h | 1.15 (1.14), 22 h | 0.01 (0.01), 13 h | 0.00 (0.00), 0 h | 0.00 (0.00), 0 h |
+| Design flood | 2.97 (2.97), 35 h | 2.42 (2.42), 25 h | 3.40 (3.39), 42 h | 3.00 (2.33), 42 h | 1.87 (0.90), 37 h |
+| Long flood | 3.04 (3.04), 44 h | 2.51 (2.51), 45 h | 3.78 (3.78), 50 h | 3.71 (3.71), 49 h | 3.09 (2.58), 47 h |
+| Double peak | 3.04 (3.04), 50 h | 2.49 (2.49), 40 h | 3.72 (3.72), 55 h | 3.61 (3.61), 54 h | 2.73 (1.88), 54 h |
+| Exceeding flood | 3.86 (3.86), 36 h | 3.25 (3.24), 26 h | 4.51 (4.50), 44 h | 4.46 (4.46), 44 h | 4.34 (4.33), 44 h |
 
 - "Time with water" is the number of 30-minute outputs in which the storage exceeds 10,000 m³. Even in the small flood,
   the storage areas of natural storage and the open levee stay under water for about a day (for farmland, frequent
@@ -224,9 +224,9 @@ maximum storage in the storage area, million m³
 |---|---:|---:|---:|---:|---:|---:|
 | Small flood | 898 / 0.00 | 896 / 0.01 | 898 / 0.00 | 898 / 0.00 | 898 / 0.00 | 898 / 0.00 |
 | Design flood | 1497 / 3.94 | 1290 / 3.40 | 1497 / 3.94 | 1264 / 3.00 | 1457 / 3.84 | 1342 / 1.87 |
-| Long flood | 1499 / 3.94 | 1464 / 3.78 | 1499 / 3.94 | 1431 / 3.71 | 1499 / 3.94 | 1356 / 3.09 |
+| Long flood | 1499 / 3.94 | 1464 / 3.78 | 1499 / 3.94 | 1430 / 3.71 | 1499 / 3.94 | 1356 / 3.09 |
 | Double peak | 1528 / 4.00 | 1438 / 3.72 | 1528 / 4.00 | 1390 / 3.61 | 1528 / 4.00 | 1356 / 2.73 |
-| Exceeding flood | 1946 / 4.78 | 1840 / 4.51 | 1946 / 4.78 | 1816 / 4.47 | 1946 / 4.78 | 1749 / 4.34 |
+| Exceeding flood | 1946 / 4.78 | 1840 / 4.51 | 1946 / 4.78 | 1815 / 4.46 | 1946 / 4.78 | 1749 / 4.34 |
 
 The simple storage calculation uses the river level in front of the overflow levee in the run without the basin (probe
 1), follows the level of the storage area (stage–volume from the ground elevation, horizontal water surface) every
@@ -250,7 +250,7 @@ maximum storage in the storage area, million m³
 | Flood | Coefficient 0.35 (Honma) | Coefficient 0.28 |
 |---|---:|---:|
 | Design flood | 1264 / 3.00 | 1275 / 2.78 |
-| Exceeding flood | 1816 / 4.47 | 1801 / 4.44 |
+| Exceeding flood | 1815 / 4.46 | 1801 / 4.43 |
 
 - Making the coefficient 20 % smaller changes the peak by only +11 and −14 m³/s. With less overflow, the level in front
   of the overflow levee falls less and the overflow depth increases, which makes up for the decrease of the overflow

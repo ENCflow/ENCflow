@@ -50,7 +50,7 @@ in Part I of the user's guide.
 | [Lake-aquifer exchange and groundwater levels around lakes](#uc-lake-aquifer) | [Structures](structure.md#forcing-the-groundwater-head-to-the-lake-level-dam_gw) + [Groundwater](gwflow.md) | [test/lake](../../../test/lake/en/README.md) |
 | [Catchment water balance and groundwater recharge](#uc-water-balance) | [Rainfall and weather](forcing.md) + [Groundwater](gwflow.md) | [source_area](../../../examples/source_area/en/README.md)<br>[catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[test/evapdry](../../../test/evapdry/en/README.md)<br>[test/meteo](../../../test/meteo/en/README.md)<br>[test/petmelt](../../../test/petmelt/en/README.md) |
 | [Subsurface drainage of farmland](#uc-tile-drain) | [Groundwater](gwflow.md) | — |
-| [Well pumping and groundwater drawdown](#uc-well) | [Groundwater](gwflow.md) | [river_bank_storage](../../../examples/river_bank_storage/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[test/pump](../../../test/pump/en/README.md) |
+| [Well pumping and groundwater drawdown](#uc-well) | [Groundwater](gwflow.md) | [pumping_test](../../../examples/pumping_test/en/README.md)<br>[river_bank_storage](../../../examples/river_bank_storage/en/README.md)<br>[qanat](../../../examples/qanat/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[test/pump](../../../test/pump/en/README.md) |
 | [Collection and outflow of qanats (horizontal wells)](#uc-qanat) | [Groundwater](gwflow.md) | [qanat](../../../examples/qanat/en/README.md) |
 | [Land subsidence by pumping](#uc-subsidence) | Not supported | — |
 
@@ -121,7 +121,12 @@ in Part I of the user's guide.
 <a id="uc-well"></a>**Well pumping and groundwater drawdown**
 - The pumping sink f_gwpump = 1 with the well cells and rates (gwp_cell, gwp_q0, gwp_val).
 - Abstraction is capped by the storage of the cell (check drying from the demand and actual abstraction summary shown at
-  the end). The hydraulics of the borehole (well radius, skin) are not represented.
+  the end). The hydraulics of the borehole (well radius, skin) are not represented. The water level of the well cell comes out
+  higher than in the real well, so check whether the rate can be pumped with the corrected level
+  ([explanation](gwflow_models.md#7-well-pumping-f_gwpump--1)).
+- Give the conductivity, the specific yield and the soil depth the values of the aquifer (the defaults are meant for the soil on
+  hillslopes). For the first one to several days of pumping, the drawdown comes out too small
+  ([pumping_test](../../../examples/pumping_test/en/README.md)).
 
 <a id="uc-qanat"></a>**Groundwater collection and outflow of qanats (horizontal wells), and their drying up by pumping**
 - Represent the tunnel as a row of cells of the conduit continuum layer (f_gwconduit = 1; cross-section fn_gwc_cap, floor
