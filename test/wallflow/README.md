@@ -301,7 +301,7 @@ reference との比較はしません。合否は `Check_wallflow.py` が上の�
 - [8 近傍と 4 近傍](../../docs/users_guide/connectivity.md) — 角でつながるセルの扱い
 - [中断と再開](../../docs/users_guide/restart.md) — 保存する内容と、続けて回した計算との一致
 - [側方境界条件](../../docs/users_guide/boundary.md) — 型 3 の辺の扱いと、辺を横切る壁
-- developer.md §203(`f_wall_length` の設計と、この検定)・§211(壁の端の流速)・§219(型 3 の辺を横切る壁)・§7.11(再開の判定)
+- developer.md §203(`f_wall_length` の設計と、この検定)・§211(壁の端の流速)・§220(型 3 の辺を横切る壁)・§7.11(再開の判定)
 - [test/overfall](../overfall/README.md)(地形で表した堰・崖の越流)・[test/wallpond](../wallpond/README.md)(堤防のある
   池の静水)・[test/bankhalo](../bankhalo/README.md)(堤防の MPI の一致)
 

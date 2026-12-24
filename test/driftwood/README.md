@@ -511,7 +511,7 @@ reference とは比べません。合否は `Check_driftwood.py`・`Check_woodja
 - [流木モデルの解説](../../docs/users_guide/driftwood_models.md) §1〜§3・§6 — 台帳と移送則、喫水、材積収支、捕捉の規則・集積の抵抗・カルバートの流入口の損失
 - [規定底面運動](../../docs/users_guide/bedmotion.md) §10 — 地盤の変位と、侵食を測る規則の関係
 - [内部水理構造物](../../docs/users_guide/structure.md)(カルバート)、[構造物と境界の水理則の解説](../../docs/users_guide/hydraulics.md) §2
-- developer.md §50(流木モジュール。§50.3 検証の記録、§50.4 喫水の文献照合、§50.6 既定値、§50.7 集積と抵抗、§50.8 カルバートの流入口の損失、§50.10 `dw_jamgrow`、§50.11 流入口の捕捉)、§218(規定底面運動の変位と侵食の基準)、§62(既定値の方針)、§93(急勾配の重力補正)、§28.4(リスタートの継続)、[集積の検討メモ](../../docs/woodjam_plan.md)
+- developer.md §50(流木モジュール。§50.3 検証の記録、§50.4 喫水の文献照合、§50.6 既定値、§50.7 集積と抵抗、§50.8 カルバートの流入口の損失、§50.10 `dw_jamgrow`、§50.11 流入口の捕捉)、§219(規定底面運動の変位と侵食の基準)、§62(既定値の方針)、§93(急勾配の重力補正)、§28.4(リスタートの継続)、[集積の検討メモ](../../docs/woodjam_plan.md)
 - [test/culvert](../culvert/README.md)(集積のないカルバートの流量則)、[test/bldgdebris](../bldgdebris/README.md)(家屋の瓦礫。構成 2 は流木と同時に有効)、[examples/bridge_wood_jam](../../examples/bridge_wood_jam/README.md)(橋に詰まった流木による堰上げと迂回氾濫)
 
 ## 参考文献

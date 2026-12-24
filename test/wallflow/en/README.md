@@ -330,7 +330,7 @@ agreement with the uninterrupted run. If `Run.sh` has been run before in the sam
 - [Eight and four neighbours](../../../docs/en/users_guide/connectivity.md) — how cells that join at corners are treated
 - [Suspend and restart](../../../docs/en/users_guide/restart.md) — what is saved, and the agreement with uninterrupted runs
 - [Boundary conditions](../../../docs/en/users_guide/boundary.md) — how type 3 edges are treated, and walls that cross them
-- developer.md §203 (design of `f_wall_length` and this verification), §211 (velocity at the ends of walls), §219 (walls that cross a type 3
+- developer.md §203 (design of `f_wall_length` and this verification), §211 (velocity at the ends of walls), §220 (walls that cross a type 3
   edge) and §7.11 (the restart item), all in Japanese
 - [test/overfall](../../overfall/en/README.md) (overflow of weirs and cliffs made of terrain cells),
   [test/wallpond](../../wallpond/en/README.md) (still water beside levees), [test/bankhalo](../../bankhalo/en/README.md) (agreement of MPI

@@ -160,7 +160,7 @@
       "target": "docs/en/users_guide/bedmotion.md",
       "source_sha256": "dadd9a7aed6756b274ee23411036dc6df66283036fcd27cf4c5875680eb228f7",
       "target_sha256": "4464c54f5978a0e7674a82fb9e1497153d59bac87c2e19c43b344c0f2abba7e3",
-      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §218): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §219): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -169,7 +169,7 @@
       "target": "docs/en/users_guide/bedmotion_models.md",
       "source_sha256": "ee1dcdf3b465b206cdef4d8abbb7948adcdd9d29c5d69ace209aed0da8a70baf",
       "target_sha256": "d54332c4cf7d8852b54ae166d42cdbd399addfaf889860090b513a0077be7297",
-      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §218): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §219): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
@@ -212,8 +212,8 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "d5bf541b44299bfa322089f7f4e82430985baafca34cc0cc7b188306ed0926ea",
-      "target_sha256": "679f8631dad6914b48fe9b3cae18ed2b23b096843a5b3aa6315d8a034b1114b5",
+      "source_sha256": "3f0f159a3d9795aada96f38f1547d6ce3a345a6b469fbbba870f0f1d967b5a24",
+      "target_sha256": "1882323e5507f955d3f7b775cb07b05c30f422c3931ff239779becf3ef3d0458",
       "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -277,15 +277,15 @@
       "target": "docs/en/users_guide/driftwood.md",
       "source_sha256": "637f2a76fd8e57f652ba8e4349be4c424aa2123d46a18845f748a1200a20db49",
       "target_sha256": "202e3cdfbb63da35c0c54f94b1a41fdff3d89f03bf49d75d65263e860ca3aca4",
-      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §218): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §219): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",
       "target": "docs/en/users_guide/driftwood_models.md",
-      "source_sha256": "8b0c622742f6cb2c4784784adeb09e901eeacb372d3addbf4150b3a1c78f92b2",
-      "target_sha256": "40709e8ac34e1ac812b88be53a9777fa4adab91a960005b1a4749b486cb053f7",
+      "source_sha256": "98bbe379e63649509d08c72a3425ed57581bdc0ef887f97345277881eba11b7c",
+      "target_sha256": "9e7ae7847a254cf262c24b097de24343cdf27596e234156800c1a965b5232c48",
       "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -554,8 +554,8 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "f79d4a41e745b1acaf39521ac8087710d9ffeb4f15a6c4764451d4903b2c29e7",
-      "target_sha256": "b10c4baa4446a816fec6c8f6a2b28d74d5ef8d3c04703332631c4188d9d56bab",
+      "source_sha256": "77ba1fc8c4a999b4f4708d3876c7e49c0cc906d7bab618d3ab815a4203d538c9",
+      "target_sha256": "7c8d961ce6506d33a7a275d2624007a631423146f58e1395b057d9af06419737",
       "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -7790,8 +7790,8 @@
     {
       "source": "test/driftwood/README.md",
       "target": "test/driftwood/en/README.md",
-      "source_sha256": "15702beb26a4e9893e24eadde868eb4dc17d252fed560ac08e62391977476532",
-      "target_sha256": "1d3eacaf36cf77192d7a37b0f9ee939aafdb7672ff5ab0289b4035a488b6416a",
+      "source_sha256": "93eb34c8b86f82cab017334f7ea9e65b9b3c9d2f39cb93f541417b06dce1062f",
+      "target_sha256": "cef6dfb4dbbc99979307bfbf43df2d71eea728bf0fce97ac0f7529916230ce25",
       "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -7943,8 +7943,8 @@
     {
       "source": "test/fixation/README.md",
       "target": "test/fixation/en/README.md",
-      "source_sha256": "f9e5357c09b94153508401f22fe93a778d9486b7e5aadf44c71f2719dea479de",
-      "target_sha256": "1e7a6eca7f2dc0d3e8cdb7c3859a4f204f927c201935a10b5633f6a18c803f29",
+      "source_sha256": "a3d935c9c048254ff5873a71a0bfdc7ca1b59722024f95078082118f374559be",
+      "target_sha256": "aaf4d19d69b364368b042f68701f59b5b2f400f49378a3e215eaec630b3313de",
       "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -10751,8 +10751,8 @@
     {
       "source": "test/wallflow/README.md",
       "target": "test/wallflow/en/README.md",
-      "source_sha256": "1544dd9aa1099ce082bef69c624959a1d89eb5396aadc40e9aa304913c51e3e1",
-      "target_sha256": "a94ac8749553b70d5c32f143be49d396d94ed57299046d9b034d763bc72dd763",
+      "source_sha256": "0a2f1dfffdfaa8c8c8c3ef8cf1aed0d879400d8a7855f8fcf540a20e4c9a114c",
+      "target_sha256": "47ae9d8b5eebe5daf438ff46f6b1931a5209ebe1698cd79a796c661509ed867c",
       "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"

@@ -168,7 +168,7 @@ else
 fi
 
 # 構成7・7′: 構成 1 の地盤を一様に 1 m 沈める・持ち上げる(fn_bedmotion。入力 bm_*.txt は make_bed.py が作る)。
-#   変位は侵食ではないので、台帳は構成 1 と同じ。7a → 7b = 沈下の途中で保存して継続(developer.md §218)
+#   変位は侵食ではないので、台帳は構成 1 と同じ。7a → 7b = 沈下の途中で保存して継続(developer.md §219)
 python3 "$sdir/make_bed.py"
 rm -rf save_subrt
 set -o pipefail

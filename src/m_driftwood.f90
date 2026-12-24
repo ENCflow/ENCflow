@@ -19,7 +19,7 @@ module m_driftwood
   !           写し。z 低下の事実だけを見るため f_fluvial/f_debris/
   !           f_slide/f_release のどの侵食・崩壊とも自動連動。規定底面運動
   !           (fn_bedmotion)の変位は木と地盤が一緒に動くので侵食に数えない:
-  !           m_bedmotion が s%dwz も動かす。§218)
+  !           m_bedmotion が s%dwz も動かす。§219)
   !   停止:   喫水 hf = 円柱の浮力平衡の厳密解(Braudrick & Grant 2000
   !           式(23)(6)。sg・D の線形近似でなく円形セグメント面積で解く)。
   !           h+hs < hf または vv < dw_vstop で hd→wd をレート dw_wstop
