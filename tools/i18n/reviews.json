@@ -221,9 +221,9 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "e0c10513e7c4e88d462dd1afcfefb01036d376b3cfaa9790f6feb28ec5605eb4",
-      "target_sha256": "d9e973501f3be41e264bae1787bfa5bec6d8e18e581764d4c61832bb812c36c7",
-      "reviewer": "Claude (Claude Code session; compared the changed values in both texts)",
+      "source_sha256": "e24dd87f3444cfbe91eda7939a2a69be8c672c0195c6cb4496bb23d6a499934e",
+      "target_sha256": "d66861f632db1fc4f8c1c5b951915bd017ae68844251aeaac6cc85ca375beb73",
+      "reviewer": "Claude (Claude Code session; one recomputed ratio in the table of section 4 was compared in both)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -4433,20 +4433,20 @@
     {
       "source": "examples/paddy_dam/README.md",
       "target": "examples/paddy_dam/en/README.md",
-      "source_sha256": "fbd8fb59ccb796ee70f7f52410e953ca14122c090ef0a732789ea11e896c101c",
-      "target_sha256": "33dc0936497f3b28de8f5c70543dc3b3659e6bc883c0ffee9fde7b6b16ed66a9",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "d20fc5969623b8ba1a9e9805c88757d154fba3f4d87d6b9b408ed00dd390ce04",
+      "target_sha256": "d99aad27c4cf988120720aad372ea08ae26c6cf44fecff06ac2e1c61600d3b45",
+      "reviewer": "Claude (Claude Code session; the recomputed values of representation B in tables 1-5 and in the text were compared in both)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/paddy_dam/figs/drains.png",
       "target": "examples/paddy_dam/en/figs/drains.png",
-      "source_sha256": "c493b407bb6d50eef7f27a9fcacd3b962fe81b05f0ecec3bfc2674fd2d18af90",
-      "target_sha256": "f7dd60c8f92b25dac8f00949ca91a07468325af5f554a4958edae6b7891e381e",
-      "reviewer": "Claude (AI assistant; viewed the Japanese and English figures side by side)",
+      "source_sha256": "a963f4086ede8e368d7f9716aaff934cc88ae1c8dd933520578b3c1488cf5502",
+      "target_sha256": "345f94d66488c465c56d6b6782e16c0b7e86630b4cbf631cd1f394ffbe606fe6",
+      "reviewer": "Claude (Claude Code session; both figures were redrawn from the same results; labels and curves were compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/paddy_dam/figs/maps.png",
@@ -4460,29 +4460,29 @@
     {
       "source": "examples/paddy_dam/figs/scale.png",
       "target": "examples/paddy_dam/en/figs/scale.png",
-      "source_sha256": "c113411c184b953e35b303feb5477b084c83dab64b9f13a6bf6dc3831c589b5b",
-      "target_sha256": "c5becfbe067243d726768e74b83bff1d15f716d0b1a6a2806d282cf263c27541",
-      "reviewer": "Claude (AI assistant; viewed the Japanese and English figures side by side)",
+      "source_sha256": "a241de9c7d3774b0305d631330ee02192bc50992a40782c6e4d01d3c18ff8204",
+      "target_sha256": "9f2080ff49293f619b33cdf79620531320a3b087b397d34f65c7f2927e756cd7",
+      "reviewer": "Claude (Claude Code session; both figures were redrawn from the same results; labels and curves were compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/paddy_dam/figs/series.png",
       "target": "examples/paddy_dam/en/figs/series.png",
-      "source_sha256": "95d7034034ac343f0cc5115e3944bfdbdaf83a3f80c6a86b73a15b72a1003918",
-      "target_sha256": "66182c9e6784a157adbad3172a59012a32968675ff6be731ba5bf79591042a91",
-      "reviewer": "Claude (AI assistant; viewed the Japanese and English figures side by side)",
+      "source_sha256": "63a0fab1701b51fcfb7967dba1b59bfb6e6491d05184df7e6ac5c90cbb2312c4",
+      "target_sha256": "2572eff191b6b1ebbe61e016d3f172c0384203cab294c10fd6002236de9a0d19",
+      "reviewer": "Claude (Claude Code session; both figures were redrawn from the same results; labels and curves were compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/paddy_dam/figs/wq.png",
       "target": "examples/paddy_dam/en/figs/wq.png",
-      "source_sha256": "edf37a4a59d02ad8c9d1b854cf0d4024a74c2cc807fad7364d8e496d9a28ff14",
-      "target_sha256": "b05f1cf2e7b26141920771379e58b2648f9399c52d1df71efeda14a6d5e78c70",
-      "reviewer": "Claude (AI assistant; viewed the Japanese and English figures side by side)",
+      "source_sha256": "8a1267bb8a293f84af3d5b94b20a3e7ff4da7f38799cd48e83b2021d6da4890f",
+      "target_sha256": "d6f748af96f4d480c5f1d63313e4a2d86c34ecf4989fdf5212827f5f94b90718",
+      "reviewer": "Claude (Claude Code session; both figures were redrawn from the same results; labels and curves were compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/qanat/README.md",

@@ -582,7 +582,7 @@ The discharge divided by that of the counterpart:
 |---|---|---|---:|---:|
 | Laboratory experiment with sand levees, 3 tests (levee 0.3 m high, channel bed at the height of the landside)[^rifai19] | fixed | measured discharge (200–600 s) / total outflow | 1.03–1.04 / 1.09–1.11 | 1.02–1.03 / 1.08–1.09 |
 | The same, 3 tests with a sand bed | moved by bed load | the same | 0.99–1.04 / 1.07–1.09 | 0.95–0.99 / 1.01–1.02 |
-| Full-scale flume experiment (levee 3 m high, breach 53 m wide, river bed at the height of the landside)[^kakinuma14] | fixed | observed discharge, 52 m³/s | 0.97 | 0.99 |
+| Full-scale flume experiment (levee 3 m high, breach 53 m wide, river bed at the height of the landside)[^kakinuma14] | fixed | observed discharge, 52 m³/s | 0.97 | 0.98 |
 | The same | moved by bed load | the same (mean of 5–60 min) | 1.01 | 0.63 |
 | River whose bed is 3 m below the landside (levee 3 m high, five cells fail between 70 and 90 min) | fixed | total discharge of the run with a resolved levee | 0.97 | 0.98 |
 | The same | moved by bed load | the same | 0.93 | 0.46 |
