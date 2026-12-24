@@ -320,11 +320,11 @@
     {
       "source": "docs/users_guide/forcing_models.md",
       "target": "docs/en/users_guide/forcing_models.md",
-      "source_sha256": "265e3e75189f3764aaae5a8ea529a69354e1981c44063c74e6e0627608c9073d",
-      "target_sha256": "de28ea8ada2c11674e50f63dc2841adb2bb9226085a80d243b00ceed5151d9eb",
-      "reviewer": "Claude (Claude Code session; only the passages on finding NaN in input distributions changed (OPT = fast builds, configurations ica_nan, ics_nan and temp_nan of test/prmap); the Japanese and English diffs compared line by line)",
+      "source_sha256": "934171d6d0dae027911acb0d2d3a20db9c4f9d5248e62621155aef48d52104a8",
+      "target_sha256": "555689ebaba2ecce07718d076f59a9b7ab5e9616ac461a3fd2d529e825b3027e",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line; then only the section number of the development record changed from 217 to 218 in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/front_lag.md",
@@ -338,9 +338,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "91bb41b13d42e0968800921e77da1b310798a9b85ad20fc4b53067560086302e",
-      "target_sha256": "bd1bfb9f9927878d1cdb3f98e4a3e14498074c548d61acc7b4884a1c90be33b3",
-      "reviewer": "Claude (Claude Code session; merge of main (docs/validation.md and the first_flush example, developer.md §215 and §216) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script))",
+      "source_sha256": "7ac69e540b63040266460b3b04d52bcec374f2347f74da0b54027c9c56eb9631",
+      "target_sha256": "1471e2e2722efe0019b11aa619ade7d1b8c7a570654b0147ad59b1e3251f0f8b",
+      "reviewer": "Claude (Claude Code session; merge of main (the pond fix, developer.md §218) with this branch: the passages that each side changed were read side by side in Japanese and English; after the merge both files are the sum of the changes of both sides (checked by script))",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -725,9 +725,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "4afa71465cca0d0b0abc27130e9bc625ba689b11814118af8ba72f757064d310",
-      "target_sha256": "00e014996f006cb68a72354623a0ea69295c3f10b73cd59f54e3d7a18cc8c950",
-      "reviewer": "Claude (AI assistant); compared the rows and sentences added for the example ea_2d_benchmark line by line: same cases, meaning and numbers; the rest of the page is unchanged from main",
+      "source_sha256": "c0f4cf63deff66606e36f9426ceea908833df63aa8681e7f968a0b89175d386b",
+      "target_sha256": "9ea54bf9d2ea24157470fb542c11e78a647e3b33c58a3a332ec20624fe86419a",
+      "reviewer": "Claude (AI assistant; merge of two reviewed changes: the rows and sentences for the example ea_2d_benchmark as reviewed on main, and the line on test/gwwidth, whose Japanese and English were compared; no other difference from main)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -6521,9 +6521,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "c8f9d960eca9125e2335cc84203ca2a90dc2b4194049ffe363440ee4fbc1ac8e",
-      "target_sha256": "bf446a1f094b2440b4d2796afef24c6ac67f03343b7a7ce4d3d0c9728e527625",
-      "reviewer": "Claude (Claude Code session; merge of main (docs/validation.md and the first_flush example, developer.md §215 and §216) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script))",
+      "source_sha256": "3892318fa14f96c276327763570bc77c9560b6086f03457118508da06010f301",
+      "target_sha256": "a4b6b51322512d3bd4b8f91ae80210f6d72c70892f63f469568211145235faec",
+      "reviewer": "Claude (Claude Code session; merge of main (the pond fix, developer.md §218) with this branch: the passages that each side changed were read side by side in Japanese and English; after the merge both files are the sum of the changes of both sides (checked by script))",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -8582,29 +8582,29 @@
     {
       "source": "test/gwwidth/README.md",
       "target": "test/gwwidth/en/README.md",
-      "source_sha256": "8e746400d552125e5256a354d75208efd34bf4d53695dfd95b605737318295f0",
-      "target_sha256": "95624a917844db97d29db3e14ab537e06f0f1889bf79fc450e2630643f2bac7e",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "61aa017d71e2214fda9deb5d9184c586d2f4e0cc70a108f7499cf280bf975b29",
+      "target_sha256": "74738fc3af2109d9348acb7fab899210e4b8d610fe2aac2853d5c688feef1b9c",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line; then only the section number of the development record changed from 217 to 218 in both files)",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/gwwidth/figs/result.webp",
       "target": "test/gwwidth/en/figs/result.webp",
-      "source_sha256": "5ffa031db580d9d3468f379683943b1e1a8b2f1b5b47833e8635864417033691",
-      "target_sha256": "268792904b1f5d99fcf6d95bb1d0b4f7a89b5bbc5a6b2ba62c594250b6f4a5f8",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "a88f7d6567685b1d36f4aa03760b5dcfa85744b2481c694a451ff674838a222e",
+      "target_sha256": "e0ca71a7792535ab5a2677dd64b8051e602d0258646410d2ea4bf8ed632f0561",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/gwwidth/figs/setup.webp",
       "target": "test/gwwidth/en/figs/setup.webp",
-      "source_sha256": "e266a3c52727399ea3509c7fe54eaf415c06476fc98dd3d330935018bdcca8ee",
-      "target_sha256": "52eac791955a52029462c504ff4f6dbe4b8f18a6729b82831681dd40ec127a86",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "a9f618bb6f1c1c83679df6b9dee6d267dd97a0a1e767d7c5bc27fa5a59cac947",
+      "target_sha256": "9e3c41d2a5b4756bfec5b6b022bd5cac3b78a1d12fc61ced17c5b5b0deecfd4c",
+      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/hillslope/README.md",

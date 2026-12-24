@@ -873,9 +873,10 @@ subroutine m_state_calcstat(s, p, g)
       if (g%sw(i,j) > 0) cycle
       ! ため池・ダムの貯留(hrs)は h と独立に貯水量へ計上する
       ! (h=0 のセルでも貯留は存在する。ゼロ加算はスキップ=従来ケースと
-      !  総和のビット一致を保つ)
+      !  総和のビット一致を保つ)。河道幅のセルのため池の水は、地表水と同じく
+      ! 河道の平面(wfrac)に載る(§218。幅のないセルは wfrac = 1)
       if (s%hrs(i,j) > 0.0) then
-        hsum_j(j) = hsum_j(j) + real(s%hrs(i,j), real64) * s%gv(i,j)
+        hsum_j(j) = hsum_j(j) + real(s%hrs(i,j), real64) * s%gv(i,j) * wfr_of(s, i, j)
       end if
       ! 積雪は乾燥セルにも存在するため h 判定より前に計上する(§31)
       if (allocated(s%swe)) then
@@ -935,9 +936,8 @@ subroutine m_state_calcstat(s, p, g)
       else
         s%cn(i,j) = (s%vv(i,j) + cc) * dtpdx                   ! クーラン数(波速を考慮)
       end if
-      ! 真の貯水量: 空隙率 gv で体積換算した水深(2026-08-08 定義変更。
-      ! gv=1 のケースは従来とビット一致)。河道幅 wfrac は m_state から
-      ! 不可視のため未反映(幅有効時の S は河道セルで過大。§18 の妥協)
+      ! 真の貯水量: 空隙率 gv と河道幅の平面積率 wfrac で体積換算した水深
+      ! (af = gv × wfrac × 湿潤率。gv も幅もないセルは 1)
       hsum_j(j) = hsum_j(j) + real(s%h(i,j), real64) * s%af(i,j)
       hmax = max(hmax, s%h(i,j))
       vvmax = max(vvmax, s%vv(i,j))

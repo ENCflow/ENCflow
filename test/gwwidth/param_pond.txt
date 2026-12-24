@@ -1,0 +1,78 @@
+!======================================================================
+! gwwidth: 河道幅のセルに置いたため池(§218)
+!
+!   param_evap.txt(2 時間の一様降雨 50 mm/h、一定の PET 48 mm/day、地下水の側方流なし)と
+!   同じ谷の、河道の列 10 の 5 つのセル(北の端と、中ほどの 4 つ)に、届いた水を吸って
+!   ためるため池(限界貯留高 1.5 m)を置く。河道幅のセルのため池の水は、地表の水と同じく
+!   河道の平面(セルの 2 割。端のセルは 1 割)に載るので、たまるのは 1 セルに 30 m3、
+!   端のセルで 15 m3。
+!   - ため池は水を移すだけなので、総水量は param_evap.txt と変わらず、総水量 + 蒸発散 =
+!     雨の総量になるはず。ため池の水を幅の割合なしで数えると、雨より 6 割多く出る
+!   - 蒸発散の要求は 地表水 → ため池 → 地下水 の順に引き、減った体積の分だけ減らして次へ
+!     渡す。水は十分あるので、総量は PET × 面積 × 時間 のまま。ため池の段で幅の割合を掛けずに
+!     要求を使い切ると、陸の部分が地下水から蒸発しない
+!======================================================================
+&list_sysparam
+  dt = 0.5                  ! 時間刻み (s)
+  tt_c = "4h"               ! 計算終了時刻
+  dt_disp_c = "30m"         ! 画面表示の間隔
+  dt_file_c = "1h"          ! 分布ファイル出力の間隔
+  dt_recrd_c = "10m"        ! wq.csv・evap.csv の記録間隔
+  fn_geoinfo = '-'
+  fn_channel = '-'
+  fn_gwflow = '-'
+  fn_precip = '-'
+  fn_wq = '-'
+  fn_evap = '-'
+  dir_data = 'data_gwwidth'
+  dir_result = 'result_pond'
+  f_check_cfl = 0
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_output_mode = 2         ! 分布は bil
+  f_out_hrs = 1             ! ため池の貯留水深 Hrs を出す
+/
+
+&list_geoinfo
+  nx = 12
+  ny = 8
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1               ! 地盤高ファイル
+  fn_z = 'z.txt'
+  rn0 = 0.05
+  fn_rw = 'rw.txt'          ! 河道マスク(列 10)
+  sd0 = 0.5                 ! 土層厚 (m)
+  sy0 = 0.1                 ! 有効間隙率(地下の容量 0.05 m)
+  fn_rscap = 'rscap.txt'    ! ため池の限界貯留高(列 10 の行 1・3〜6 に 1.5 m)
+/
+
+&list_channel
+  fn_width = 'width.txt'    ! サブグリッド河道幅 2 m(wfrac = 0.2、端のセルは 0.1)
+/
+
+&list_precip
+  prtype = 1                ! 一様時系列
+  dt_prupdate = 1           ! 更新間隔 (min)
+  prval(:,1) =    0, 50.0   ! (時刻 min, 雨量強度 mm/h)
+  prval(:,2) =  120, 50.0
+  prval(:,3) =  121,  0.0
+  prval(:,4) = 9999,  0.0
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt の浸透
+  f_gwlateral = 0           ! 側方流なし(地下の水はその場に留まる)
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 200.0        ! 浸透能 (mm/h)。土層が満ちるまで雨はすべて浸透する
+/
+
+&list_wq
+  wq_rain_conc = 1.0        ! 雨の濃度 (mg/L)
+/
+
+&list_evap
+  f_evmodel = 1             ! 一定速度
+  evap0 = 48.0              ! PET (mm/day) = 2 mm/h
+/
