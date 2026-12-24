@@ -293,9 +293,9 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "2a574f7632e83d8752e0be7e843679a427e9e2200917c1503636d1cb8f795a5e",
-      "target_sha256": "f708f93dfcf5790e31982cbd8de97fad1ff987a97ce5d89e2868937a87ca98c2",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "e299c9d16b3239edb60c368f95d91336e30189a8b2e574e11fa17c5a5759526f",
+      "target_sha256": "150d066c42f5a7eb6d222beae7e7ebeb552df34e8a0a677cfc2a55fec4531f5d",
+      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221), including the limit on submerged steps, line by line: same meaning, numbers and link targets",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

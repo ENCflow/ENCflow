@@ -326,6 +326,14 @@ by a few cells across.
   upstream depth also damps waves, and this setting removes it where the
   surface is nearly level. When you need a steady result, run longer and check
   that the values no longer change.
+- **Over a submerged steep step, the drop in head departs from the theory in
+  the direction opposite to the defaults.** In a trial with channels one cell
+  wide and steps 3 to 6 m high (the submerged flow of
+  [test/breachflow](../../../test/breachflow/en/README.md), with 1.5 and 3 m
+  of water over the step), the difference in head across the step was up to
+  15 % larger than the theoretical value where the flow climbs the step and up
+  to 30 % smaller where it descends (by 5.1 cm at most). With the defaults it
+  is up to 15 % smaller and up to 14 % larger (by 2.6 cm at most).
 - **Do not combine it with the values of the advection term of earlier
   versions.** In trials on a steep stepped channel (the terrain and discharge
   of [test/cascade](../../../test/cascade/en/README.md)), the largest excess of
