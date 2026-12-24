@@ -133,7 +133,7 @@
 - [00cq](handoff/00cq.md) 通過幅の動的な振り替えの塞がり率が、乾いたセルでは地盤の差の符号だけで 0 か 1 に跳ぶ(2026-12-22。developer.md §201.11)
 - [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer(どちらも 2026-12-23 作成。developer.md §202・§204)の残りと、次の候補
 - [00da](handoff/00da.md) 仮想壁面の破堤口の洗掘を、流量に反映するか(2026-12-23 記録。限界はガイドに書いた。底を地盤に追従させるかどうかは利用者の判断待ち。developer.md §7.10)
-- [00dc](handoff/00dc.md) 検証の一覧(docs/validation.md)に、合流待ちのブランチのケースの行を足す(2026-12-23。developer.md §207)
+- [00dc](handoff/00dc.md) 検証の一覧(docs/validation.md)に、合流待ちのブランチのケースの行を足す(2026-12-23。developer.md §217)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
 - [00s](handoff/00s.md) 流木の集積(構造物での捕捉・集積と流れへの作用。2026-11-12 合意・第 1 段と第 2 段を実装。 developer.md §50.7・§50.8、docs/woodjam_plan.md)の残り
