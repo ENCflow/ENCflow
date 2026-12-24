@@ -1,0 +1,64 @@
+!======================================================================
+! examples/snowpack_snotel: 米国の自動観測網 SNOTEL の 33 地点で、10 年分の積雪水量を計算する(積雪の係数は既定のまま)
+!   1 つのセルが、1 つの観測所の 1 つの水年(10 月 1 日〜9 月 30 日)。東西 33 列 = 観測所、南北 10 行 = 2009〜2018 水年。
+!   日ごとの降水量と日平均気温の分布を読み、降水を雨と雪に分け、雪を積もらせて融かす。セルどうしの間に水は流れない
+!   このファイルは base(既定のまま)の注釈付きの雛形。ほかのケースの param_<ケース>.txt は、make_init.py が積雪の係数・
+!   入力・結果の場所の行を差し替えて書く。入力は make(make_init.py)が input/ に作る
+!======================================================================
+&list_sysparam
+  dt = 1800                 ! 時間刻み (s)
+  t0 = 0                    ! 10 月 1 日 0 時
+  tt_c = "366d"             ! 計算終了(うるう年の分まで。平年の行の 366 日目は使わない)
+  dt_disp_c = "30d"
+  dt_file_c = "1d"          ! 積雪水量の分布 Sw の出力の間隔。Sw0000 が 10 月 1 日 0 時、Sw0001 が 10 月 2 日 0 時
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_precip = '-'
+  fn_meteo = '-'
+  fn_snow = '-'
+  dir_data = 'input'
+  dir_result = 'result_base'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 0               ! 地表水の水深は出さない(積雪水量 Sw は自動で出る)
+  f_out_hmax = 0
+/
+
+&list_geoinfo
+  nx = 33                   ! 観測所(data_snotel/stations.csv の順)
+  ny = 10                   ! 水年(1 行目が 2009 水年 = 2008 年 10 月 1 日〜2009 年 9 月 30 日)
+  dx = 100                  ! 格子の大きさは、積雪水量(単位面積当たりの水の量)に影響しない
+  dy = 100
+  f_ztype = 0               ! 平ら
+  z0 = 0.0
+/
+
+&list_initial
+  f_htype = 0
+  h0 = 0.0                  ! 地表水なし
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'drain.txt' ! 全部のセルを完全排水口にして、雨と融雪水をその場で捨てる(積雪だけを見る)
+  stage_eta(1) = -999.0
+/
+
+&list_precip
+  prtype = 3                ! 分布の列
+  fn_maplist = 'precip.lst' ! 1 日 1 枚。値はその日の降水量 (mm)
+  dt_maplist_c = "1d"
+  dt_mapunit_c = "1d"
+/
+
+&list_meteo
+  fn_tempmap = 'temp.lst'   ! 1 日 1 枚。値はその日の平均気温 (℃)
+  dt_tempmap_c = "1 day"
+/
+
+&list_snow
+  snow_t_snow = 0.0         ! すべて雪になる気温 (℃)(既定)
+  snow_t_rain = 2.0         ! すべて雨になる気温 (℃)(既定)
+  snow_t_melt = 0.0         ! 融雪の閾値 (℃)(既定)
+  snow_ddf = 4.0            ! 度日係数 (mm/℃/日)(既定)
+  fn_snow_swe0 = 'swe0.txt' ! 10 月 1 日 0 時の積雪水量 (mm)。観測の値(ほとんどは 0)
+/
