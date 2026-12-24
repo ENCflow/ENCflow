@@ -39,7 +39,7 @@ in detail. Each of them can be read as an example of its own and run in its own 
 | [5](../test5/en/README.md) | A flood running down a valley after a dam failure | 100 % (4 points) | 42–98 % (4 points) |
 | [6A](../test6/en/README.md) | Dam-break flow hitting a building (laboratory experiment) | 17–100 % (4 points) | 91, 98 % (2 points) |
 | [6B](../test6/en/README.md) | The same flow at full size | 60–100 % (4 points) | 98, 99 % (2 points) |
-| [7](../test7/en/README.md) | A flood spilling from a river onto its floodplains and returning | 0–100 % (13 points) | 25–87 % (5 points) |
+| [7](../test7/en/README.md) | A flood spilling from a river onto its floodplains and returning | 0–100 % (13 points) | 34–87 % (5 points) |
 | [8A](../test8a/en/README.md) | A cloudburst over a town | 99–100 % (4 points) | 93, 100 % (2 points) |
 | [8B](../test8b/en/README.md) | Water spilling from a surcharged sewer | 31–100 % (3 points) | 78 % (1 point) |
 

@@ -171,10 +171,10 @@ Ratios to the measurements. "Volume" is the water released in 0–600 s, the oth
 |---|---:|---:|---:|---:|---:|---:|
 | Test 38, measured terrain (dem) | 0.99 | 1.25 | 0.96 | 0.97 | +0.7 | 73 (74) |
 | Test 38, levee as terrain (terr) | 1.09 | 1.89 | 1.17 | 1.03 | −1.7 | 106 (74) |
-| Test 38, virtual wall (wall) | 1.11 | 1.88 | 1.19 | 1.04 | −1.9 | 103 (74) |
+| Test 38, virtual wall (wall) | 1.11 | 1.89 | 1.19 | 1.04 | −2.0 | 103 (74) |
 | Test 53, measured terrain (dem) | 0.98 | 1.20 | 0.94 | 0.97 | +0.4 | 81 (82) |
 | Test 53, levee as terrain (terr) | 1.15 | 2.30 | 1.14 | 1.07 | −3.7 | 155 (82) |
-| Test 53, virtual wall (wall) | 1.07 | 1.89 | 1.13 | 1.01 | −1.7 | 125 (82) |
+| Test 53, virtual wall (wall) | 1.07 | 1.89 | 1.13 | 1.01 | −1.7 | 124 (82) |
 
 - **With the measured terrain, the discharge after 100 s is 0.94–0.97 times the measured one.** This is about the error of the
   measurements (6–7 %), and the channel level agrees within 1 cm.
@@ -199,11 +199,11 @@ water level over 200–600 s. Each cell lists the levee as terrain (terr) / the 
 | Test | Bottom | Volume, 0–600 s | Discharge, 200–600 s | Channel level (cm) |
 |---:|---|---:|---:|---:|
 | 36 | fixed | 1.09 / 1.09 / 1.08 | 1.02 / 1.03 / 1.02 | −2.7 / −2.6 / −2.2 |
-| 38 | fixed | 1.09 / 1.11 / 1.09 | 1.03 / 1.04 / 1.03 | −1.7 / −1.9 / −1.5 |
-| 39 | fixed | 1.08 / 1.10 / 1.08 | 1.02 / 1.04 / 1.03 | −1.3 / −2.0 / −1.7 |
+| 38 | fixed | 1.09 / 1.11 / 1.09 | 1.03 / 1.04 / 1.03 | −1.7 / −2.0 / −1.5 |
+| 39 | fixed | 1.08 / 1.10 / 1.08 | 1.02 / 1.04 / 1.03 | −1.3 / −2.1 / −1.7 |
 | 52 | sand | 1.13 / 1.07 / 1.01 | 1.02 / 0.99 / 0.95 | −3.9 / −2.0 / 0.0 |
 | 53 | sand | 1.15 / 1.07 / 1.01 | 1.07 / 1.01 / 0.96 | −3.7 / −1.7 / +0.1 |
-| 54 | sand | 1.19 / 1.09 / 1.02 | 1.13 / 1.04 / 0.99 | −4.2 / −1.8 / 0.0 |
+| 54 | sand | 1.19 / 1.09 / 1.02 | 1.13 / 1.04 / 0.99 | −4.2 / −1.7 / 0.0 |
 
 - **In the three tests with a fixed bottom, the three runs differ by about 2 %.** The volume is 1.08–1.11 times and the discharge over
   200–600 s 1.02–1.04 times the measured one.

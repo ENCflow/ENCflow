@@ -3,7 +3,8 @@
 #   ./Run.sh [-u]
 # param.txt(海浜の沿岸流。不規則波・斜め入射・ローラーあり)は reference 比較(Log.txt・
 # E9998.txt・v9998.txt・wavefield.csv、ULP=0)と Check_wfcurrent.py roller。
-# param_setup(セットアップ)・param_flat(一様水深の沿岸流と岸沖の釣り合い)・param_long
+# param_setup(セットアップ)・param_flat(一様水深の沿岸流と岸沖の釣り合い)・param_mask(flat の岸を
+# 計算しないセルで作る。側方 Neumann の辺に無効なセルが接する。§230)・param_long
 # (ローラーなし)・param_rot(90° 回した格子)・param_cur(流れの波への作用 = 段 W3 を加えた
 # 双方向の連成)・param_diff(拡散項。側方 Neumann の辺の拡散 = §90.12)・param_rotdiff(その 90° 回した
 # 格子)・param_mix(砕波による水平混合 wf_break_visc)は Check_wfcurrent.py の検定のみ
@@ -15,7 +16,7 @@ sdir=$(dirname "$(readlink -f "$0")")
 export FILES=${FILES:-"Log.txt E9998.txt v9998.txt wavefield.csv"}
 "$sdir/../Scripts/Run_case.sh" serial "$@" || exit 1
 
-for tag in setup flat long rot cur diff rotdiff mix; do
+for tag in setup flat mask long rot cur diff rotdiff mix; do
     rm -rf result_$tag
     ./encflow param_$tag.txt > Screen_$tag.log 2>&1 || { echo "ERROR: param_$tag run failed" >&2; exit 1; }
 done
@@ -25,6 +26,7 @@ rm -rf result_rt1 result_rt2 save_rt
 
 python3 Check_wfcurrent.py setup result_setup || exit 1
 python3 Check_wfcurrent.py flat result_flat || exit 1
+python3 Check_wfcurrent.py mask result_mask result_flat || exit 1
 python3 Check_wfcurrent.py long result_long || exit 1
 python3 Check_wfcurrent.py roller result result_long || exit 1
 python3 Check_wfcurrent.py rot result result_rot || exit 1

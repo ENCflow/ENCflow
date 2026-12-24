@@ -464,6 +464,9 @@ an alongshore-uniform flow, the following are aligned with the interior faces.
   cell, and the coefficients of the boundary face are copied from the face one cell inward (treating
   the outside as a wall would add the diagonal share of the passage width only to the axis faces of the
   boundary rows).
+- **Shores made of cells that are not computed**: where cells outside the domain mask touch the side, the
+  outside is a continuation of them, and the diagonal boundary face that leads there from the neighbouring
+  cell is closed (like an interior face towards a cell that is not computed).
 - **Advection term**: the control volume of the boundary face is computed with the same formula as an
   interior face, reading positions outside the grid from the mirror cells. The inflow face of a flow
   entering from outside contributes 0, so advection does not accelerate the flow entering through the

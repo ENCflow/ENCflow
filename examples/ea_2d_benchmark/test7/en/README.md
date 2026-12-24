@@ -128,7 +128,8 @@ otherwise the figures supplied with the example stay as they are.
 - **5 to 8 hours**: the first water reaches a hollow outside the levee (point 1), points 5 and 6 near the opening, and points 10 and 11
   behind the culvert. After 7 hours the levee of floodplain 1 and the banks of floodplain 3 begin to be overtopped.
 - **10 to 16 hours**: water that has passed the levee of floodplain 2 collects there, and the three floodplains are connected with the river
-  at almost the same level. At most 5.2 km² are flooded (78 % of the floodplains), with a mean greatest depth of 1.8 m.
+  at almost the same level. At most 5.1 km² are flooded deeper than 0.1 m (78 % of the
+  floodplains), with a mean greatest depth of 1.8 m.
 - **From 18 hours**: the river falls, and the water returns to it through the opening, the culvert and the low parts of the banks.
 - **72 hours**: 0.36, 2.11 and 1.97 million m³ remain on floodplains 1, 2 and 3. The water on floodplain 2 cannot leave because it is below
   the lowest part of the levee (12.5 m).
@@ -154,7 +155,7 @@ Through the opening of floodplain 1, 0.63 million m³ flow from the river to the
 - **At low discharge** the levels are up to 11 to 14 cm above the range (from 31 to 34 hours). This comes from the coarse representation
   of the river bed by 20 m cells, which is examined in [Advection term in the river](#advection-term-in-the-river).
 - **The speed at section M025** is up to 0.17 m/s above the range between 7 and 23 hours. The level is inside the range, so the discharge
-  through this section is larger than in the participating models (929 m³/s after 9 hours; estimated from the ranges of level and speed,
+  through this section is larger than in the participating models (928 m³/s after 9 hours; estimated from the ranges of level and speed,
   756 to 890 m³/s in the models). Less water leaves the river for the floodplain upstream of this section than in the models.
 - **At the start of the run** the speeds are below the range until 0.4 hours, and the levels up to 5 cm above it between 1 and 3 hours. The
   run starts from still water as the report prescribes, but the curves of the speeds of the participating models start from flowing water.
@@ -168,13 +169,13 @@ On its way downstream the peak discharge falls from 1,000 m³/s to 666 m³/s, be
 | Point | Place | Peak level (participating models) | Level after 72 hours | Time inside the range |
 |---|---|---|---|---|
 | 1 | hollow outside the levee of floodplain 1 | 13.48 m (13.34–13.60) | 12.18 m | 100 % |
-| 2 | north of floodplain 1 | 13.23 m (13.15–13.40) | 11.62 m | 93 % |
+| 2 | north of floodplain 1 | 13.22 m (13.15–13.40) | 11.62 m | 93 % |
 | 6 | south end of floodplain 1, near the opening | 13.18 m (13.00–13.29) | 11.31 m | 92 % |
 | 8 | floodplain 2 | 12.75 m (12.33–12.94) | 12.52 m | 100 % |
-| 9 | area enclosed by levees south of floodplain 2 | 11.19 m (11.36–12.79) | 11.19 m | 0 % |
+| 9 | area enclosed by levees south of floodplain 2 | 11.18 m (11.36–12.79) | 11.18 m | 0 % |
 | 11 | floodplain 3, behind the culvert | 12.67 m (12.63–12.90) | dry | 56 % |
 | 12 | west of floodplain 3 | 12.40 m (12.40–12.55) | 11.57 m | 55 % |
-| 14 | east of floodplain 3 | 12.49 m (12.47–12.62) | 11.57 m | 59 % |
+| 14 | east of floodplain 3 | 12.49 m (12.47–12.62) | 11.57 m | 60 % |
 | 17 | south of floodplain 3 | 12.40 m (12.40–12.54) | 11.57 m | 60 % |
 
 - **From the arrival of the water until it begins to fall**, eight of the nine points are inside the range (point 14 is 8 cm too high for
@@ -184,14 +185,14 @@ On its way downstream the peak discharge falls from 1,000 m³/s to 666 m³/s, be
   point becomes almost dry; in the participating models water 0.1 to 0.8 m deep remains.
 - **The levels that remain** are close to those which the report expects from the lowest parts of banks and levees (12.13 m at point 1,
   12.5 m on floodplain 2, 11.5 m on floodplain 3).
-- **Speeds** are inside the range for 25, 69 and 44 % of the time at points 2, 6 and 17. At points 2 and 6 they are up to 0.07 to 0.08 m/s
-  below it, at point 17 up to 0.14 m/s above it when the water arrives. The report, too, states that speeds are unlikely to be accurate in
+- **Speeds** are inside the range for 34, 69 and 43 % of the time at points 2, 6 and 17. At points 2 and 6 they are up to 0.07 to 0.08 m/s
+  below it, at point 17 up to 0.13 m/s above it when the water arrives. The report, too, states that speeds are unlikely to be accurate in
   computations of a river with floodplains and are indicative only.
 
 ### Point 9: flooding decided by a few centimetres of overtopping
 
 The area of point 9 is enclosed by levees, and water enters only when the river is above the low part of the levee (12.49 m). In ENCflow the
-level at section M035 is above it only between 13 and 18 hours, by at most 8 cm. The water that came in stopped at a depth of 0.47 m at
+level at section M035 is above it only between 13 and 18 hours, by at most 8 cm. The water that came in stopped at a depth of 0.46 m at
 point 9. According to the report the river was 8 to 13 cm above the low part in the participating models, too. Yet in four of them the area
 filled to the level of the river, more than 1.8 m deep, while in the other two (SOBEK and XPSTORM) it did not fill.
 
@@ -250,7 +251,7 @@ In the flood run, too, the default setting does not agree (comparison for the fi
 
 | | Time of the levels inside the range (mean of 13 places) | Time of the speeds inside the range (mean of 5 places) | Largest deviation at the four river sections | RMS difference of the levels |
 |---|---|---|---|---|
-| Without the advection term (this example) | 89 % | 51 % | +0.10 m | — |
+| Without the advection term (this example) | 89 % | 53 % | +0.10 m | — |
 | Default (`f_channel_advection = 1`) | 13 % | 55 % | +1.0 m | 0.68 m |
 
 The higher river sends more water over the levees, and at the nine points on the floodplains the levels rise to 0.4 to 2.1 m above the range.

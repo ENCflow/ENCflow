@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/wfcurrent の図: 勾配 1/80 の海浜で、波浪場が流れに及ぼす作用(セットアップ・沿岸流)。
 
-  python3 Fig.py        → figs/setup.webp(配置)・figs/result_setup.webp・figs/result_current.webp(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result_setup.webp・figs/result_current.webp・figs/result_mask.svg(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の地形(z.txt・z_rot.txt)と param*.txt の値から描く。結果図は ./Run.sh の結果
@@ -318,12 +318,61 @@ def result_current():
     F.save(fig, 'result_current.webp')
 
 
+# ---------------------------------------------------------------- 計算しないセルでできた岸(mask。developer.md §230)
+def result_mask():
+    nxm = 123
+    v = np.fromfile(os.path.join(HERE, 'result_mask', 'v9998.bil'), '<f4').reshape(NY, nxm)[:, :NX].astype(float)
+    b = np.fromfile(os.path.join(HERE, 'result_flat', 'v9998.bil'), '<f4').reshape(NY, NX).astype(float)
+    fig, (a, c) = F.figure(1, 2, width=10.6, height=3.9, gridspec_kw=dict(width_ratios=[1.15, 1.0], wspace=0.22))
+
+    # (a) 北東の角の拡大: 岸の列(120)と、計算しない列(121〜)、辺の外の鏡像
+    for i in range(118, 124):
+        for j in range(0, 4):                      # j = 0 は辺の外(鏡像)
+            col = F.GROUND if i > NX else ('#dcebfb' if j == 0 else F.WATER)
+            F.rect(a, i - 0.5, -j - 0.5, 1, 1, col, ec='white', lw=1.0)
+    a.plot([117.5, 123.5], [-0.5, -0.5], color=F.WALL, lw=1.6, ls=(0, (4, 2)), zorder=4)
+    a.plot([NX + 0.5] * 2, [0.5, -3.5], color=F.WALL, lw=2.6, solid_capstyle='butt', zorder=4)
+    for j in (1, 2, 3):
+        a.plot(NX, -j, 'o', ms=5, color=F.FLOW, zorder=6)
+        for di, dj in ((-1, 1), (0, 1)):           # 開いた面(北西・北)
+            F.arrow(a, (NX, -j), (NX + 0.62 * di, -j + 0.62 * dj), lw=1.3)
+        a.plot([NX, NX + 0.42], [-j, -j + 0.42], color=F.SERIES[7], lw=1.6, zorder=6)
+        a.plot([NX + 0.42], [-j + 0.42], marker='x', ms=7, mew=2.0, color=F.SERIES[7], zorder=7)
+    F.label(a, 118.0, 0, T('辺の外\n(鏡像)', 'outside\n(mirror)'), ha='center', va='center')
+    F.label(a, 122.1, -1.5, T('計算しないセル\n(マスク 0)', 'cells outside\nthe mask'), ha='center', va='center')
+    F.note(a, 123.6, -0.5, T('側方\nNeumann\nの辺', 'lateral\nNeumann\nedge'), ha='left', va='center')
+    a.set_xlim(117.4, 124.6)
+    a.set_ylim(-3.6, 0.6)
+    a.set_aspect('equal')
+    a.set_xticks(range(118, 124))
+    a.set_yticks([0, -1, -2, -3])
+    a.set_yticklabels(['0', '1', '2', '3'])
+    a.set_xlabel(T('列 i', 'column i'))
+    a.set_ylabel(T('行 j', 'row j'))
+    a.set_title(T('(a) mask の北東の角。×: 閉じる斜めの面', '(a) NE corner of mask; ×: closed diagonal faces'))
+
+    # (b) 岸の列の沿岸流
+    j = np.arange(1, NY + 1)
+    c.plot(j, -b[:, NX - 1], color=F.SERIES[0], lw=2.0, label=T('flat(岸 = 格子の東の端の壁)', 'flat (shore = east edge of the grid)'))
+    c.plot(j, -v[:, NX - 1], ls='none', marker='o', ms=7, mfc='none', mec=F.SERIES[1], mew=1.6,
+           label=T('mask(岸 = 計算しないセル)', 'mask (shore = cells outside the mask)'))
+    c.set_ylim(0, 0.05)
+    c.set_xlim(0.5, NY + 0.5)
+    c.set_xlabel(T('行 j(北 → 南。1 と 8 が側方 Neumann の辺)', 'row j (north → south; 1 and 8 lie on the lateral Neumann edges)'))
+    c.set_ylabel(T('岸の列の北向きの沿岸流 (m/s)', 'northward current next to the shore (m/s)'))
+    c.legend(loc='upper right')
+    F.grid(c)
+    c.set_title(T('(b) 岸の列(120)の沿岸流', '(b) Current in the column next to the shore (120)'))
+    F.save(fig, 'result_mask.svg')
+
+
 def main():
     setup()
-    need = ['result_setup', 'result_flat', 'result_long', 'result', 'result_cur', 'result_diff', 'result_mix']
+    need = ['result_setup', 'result_flat', 'result_long', 'result', 'result_cur', 'result_diff', 'result_mix', 'result_mask']
     if all(os.path.isfile(os.path.join(HERE, d, 'E9998.bil')) for d in need):
         result_setup()
         result_current()
+        result_mask()
     else:
         print('result_* not found; run ./Run.sh first (only the setup figure was drawn)')
 

@@ -16,7 +16,7 @@ The water-level board and the V-notch agree with the exact solutions to relative
 explicit scheme with dt = 2 s) and with the reference solutions of the same explicit scheme to the order of 10⁻¹⁵; the
 circular and rectangular holes and the separated type agree with the reference solutions by direct quadrature within
 relative 3.2×10⁻⁸. Water is conserved in the closed domain to 6.7×10⁻¹⁵ m. The drainage of a 3000 m² plot of
-representation B agrees with the exact solution of the weir to relative 8.65×10⁻⁴ (43 % of the tolerance 2×10⁻³), the
+representation B agrees with the exact solution of the weir to relative 6.7×10⁻⁴ (34 % of the tolerance 2×10⁻³), the
 check with the smallest margin of all.
 
 **Contents**
@@ -506,13 +506,13 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 | 6. inflow and surface water depth of tw_fill | 1296.000 m³ (difference 0*), 0.338 m (difference 4.8e-10 m*) | 1e-9, 1e-6 m |
 | 6. water balance of tw_flood | 2.3e-14 m | 9e-10 m |
 | 6. ponding depth of tw_drain after 12 h | normal 60.3 mm, paddy-field dam 262.1 mm | normal < 150 mm, normal < paddy-field dam < 300 mm |
-| 7. b_drain, b_rw water-level board vs exact / circular hole vs RK4 | 8.65e-4 / 2.03e-7 | 2e-3 / 2e-3 |
+| 7. b_drain, b_rw water-level board vs exact / circular hole vs RK4 | 6.70e-4 / 1.53e-7 | 2e-3 / 2e-3 |
 | 7. change of depth − rain in b_tight | 7.3e-9 m | 1e-6 m |
 | 7. water conservation of b_over | 2.7e-14 m | 1e-12 m |
-| 7. level difference of b_back / b_ext | 3.6e-8 / 3.3e-7 m (0.16250 / 0.31250 m) | 2e-3 m |
+| 7. level difference of b_back / b_ext | 3.5e-8 / 7.5e-7 m (0.16250 / 0.31250 m) | 2e-3 m |
 | 7. plot depth − 0.05 m in b_bank | 7.5e-10 m | 1e-6 m |
-| 7. depths and back-and-forth / loss of A in b_chain | 0.12500, 0.12500 m, 1.0e-5* | ± 1e-3 m, 1e-3 |
-| 7. volume − 1500 m³ in b_rwc | 1.8e-6 m³ (1891.2 m³ at 6 h when counted over all cells) | 1.5e-2 m³ |
+| 7. depths and back-and-forth / loss of A in b_chain | 0.12500, 0.12500 m, 9.1e-6* | ± 1e-3 m, 1e-3 |
+| 7. volume − 1500 m³ in b_rwc | 2.0e-6 m³ (1891.2 m³ at 6 h when counted over all cells) | 1.5e-2 m³ |
 | 8. concentration of wq_a vs first-order decay | 4.4e-13 | 1e-9 |
 | 8. class 1 at 48 h − 2 mg/L in wq_rain, catch_wq | 2.8e-4 mg/L* (1.999719, 2.000155 mg/L) | 2e-3 mg/L |
 | 8. tank − initial surface concentration in wq_tw | 8.5e-16* (12.5 mg/L) | 1e-6 |
@@ -520,9 +520,9 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 | 8. difference of wq_vs from the continuous solution vs prediction | 2.894e-6, 7.234e-7 (difference from the prediction 6.3e-6*, 3.5e-6*) | 1e-2 |
 | 8. balance of wq.csv (largest over all configurations; catch_wq) | 5.5e-8 | 1e-6 |
 | 9. conservation of solids in sed_tw | 8.0e-10* (14.400000012 m³) | 1e-6 |
-| 9. total bed change of the plot in b_sed | 3.5e-11 m (movement inside the plot 1.78e-2 m) | 1.9e-8 m |
-| 9. total bed change of the plot in b_taueff | 2.6e-12 m (movement inside the plot 1.45e-3 m) | 2.4e-9 m |
-| 9. total bed change of the plot in b_bmix | 1.8e-11 m (movement inside the plot 1.29e-2 m) | 1.4e-8 m |
+| 9. total bed change of the plot in b_sed | 7.7e-11 m (movement inside the plot 1.82e-2 m) | 1.9e-8 m |
+| 9. total bed change of the plot in b_taueff | 2.4e-12 m (movement inside the plot 1.48e-3 m) | 2.5e-9 m |
+| 9. total bed change of the plot in b_bmix | 3.0e-11 m (movement inside the plot 1.34e-2 m) | 1.4e-8 m |
 | 10. substance dropped on the field surface / ratio of concentrations in wq_kd | 1.5e-6 / 3.1e-4 | 1e-4 / 1e-3 |
 | 10. substance / water vs $`c_d`$, ratio vs $`f_d`$ in wq_bkd | 2.6e-4, 2.6e-4 (5 intervals) | 1e-3 |
 | 11. ponding depth, rain and catch of catch, catch_tw | 9.3e-14 | 1e-9 |
@@ -538,11 +538,11 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
   drains slightly faster), and the ponding depth after 12 h is 58.2 mm. The difference 1.1×10⁻⁸ of the circular hole from
   the reference solution is the difference between the table and expansion of the model and the direct quadrature of the
   check.
-- The water-level board of representation B has a systematic difference: the mean depth is 6.6×10⁻⁶–3.3×10⁻⁵ m higher than
-  the exact solution (it drains more slowly), 43 % of the tolerance. developer.md §127.8 attributes it to the drawdown of
+- The water-level board of representation B has a systematic difference: the mean depth is 5.0×10⁻⁶–2.3×10⁻⁵ m higher than
+  the exact solution (it drains more slowly), 34 % of the tolerance. developer.md §127.8 attributes it to the drawdown of
   the water surface where the flow gathers to the outlet cell (the sign of the difference agrees with this). The output
   depth maps are at the 0.1 mm digit, so this case does not isolate the cause. The difference of the circular hole of
-  representation B from RK4 is 2.0×10⁻⁷; the tolerance 2×10⁻³ is shared with the water-level board, so the check is loose
+  representation B from RK4 is 1.5×10⁻⁷; the tolerance 2×10⁻³ is shared with the water-level board, so the check is loose
   for this series.
 - The difference 7.6×10⁻⁷ of H* in steady (15 % of the tolerance) is the relaxation that remains after 48 h (developer.md
   §127.3). The fixed point of the explicit scheme is exactly H*, so it is not a time-step error.
@@ -560,7 +560,7 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
   plot is full. After the plot is full, the substance per water of the decrease in depth is relative 1.8×10⁻⁴ to 2.6×10⁻⁴
   above $`c_d`$ (in the run without `wq_kd` it is within relative 3×10⁻⁷ of the 2 mg/L of the flood water), which looks like
   the same small shift of the dissolved fraction as in the tanks. Thin water at the wetting front (`dd` or less) holds no
-  suspended sediment and its substance leaves as dissolved, so the cumulative ratio is 0.496740, larger than
+  suspended sediment and its substance leaves as dissolved, so the cumulative ratio is 0.496589, larger than
   $`f_d`$ = 0.485437.
 - Class 1 of catch_wq is 2.000155 mg/L at 48 h, slightly above the rain concentration of 2 mg/L (relative 7.8×10⁻⁵). It is
   within the upper bound 2 × (1 + 10⁻³) of the check. It looks like the splitting error in time described in the limits of
@@ -569,9 +569,9 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 - tw_drain and wq_b are qualitative checks without a solution (upper bound, monotonicity and order of the classes; range of
   concentrations and balance). The ponding depths of tw_drain after 12 h are 60.3 mm with normal outlets and 262.1 mm with
   paddy-field dams.
-- In the balances of the closed domains of representation B, 281.25 m³ enters through the outlet in b_back (1.3×10⁻³ m³
-  leaves), and 27.81 m³ through the outlet and 649.43 m³ over the levees in b_ext (21.0 m³ leaves). The plots of b_rwc
-  drain 477.4 m³ into the channel, and 2.0 m³ flows back after the channel level rises above the field surface.
+- In the balances of the closed domains of representation B, 281.25 m³ enters through the outlet in b_back (1.4×10⁻³ m³
+  leaves), and 28.00 m³ through the outlet and 656.31 m³ over the levees in b_ext (28.1 m³ leaves). The plots of b_rwc
+  drain 477.5 m³ into the channel, and 2.0 m³ flows back after the channel level rises above the field surface.
 
 ## Limitations
 

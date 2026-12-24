@@ -344,7 +344,7 @@ initial terrain z.txt of the resolved levee; the same in both rows).
 | Case | Peak discharge through the opening (m³/s) / time (min) | Flood volume (10⁴ m³) | Inundated area (ha; h > 0.01 m) | Maximum inundation depth (m) | Start of inundation at the toe (min) |
 |---|---:|---:|---:|---:|---:|
 | Resolved levee + prescribed bed motion | 138 / 120 | 36.2 | 69.4 | 1.13 | 76 |
-| Virtual wall + &list_channel_breach (f_br_diag = 1) | 133 / 120 | 35.0 | 67.9 | 0.92 | 77 |
+| Virtual wall + &list_channel_breach (f_br_diag = 1) | 133 / 120 | 35.0 | 67.8 | 0.90 | 77 |
 
 - With the resolved levee, once the levee cells drop to the floor the opening becomes
   ordinary cells and the shallow-water equations solve the flow directly (all links of the
@@ -377,10 +377,10 @@ param_supp.txt and param_supp_vwall.txt):
 
 | Width (cells / sites) | Resolved levee Q (m³/s) | Broad-crested weir 1.7·B·H^1.5 (m³/s) | Virtual wall f_br_diag = 0 Q / ratio to resolved | f_br_diag = 1 Q / ratio to resolved |
 |---:|---:|---:|---:|---:|
-| 1 | 34.3 | 37 | 12.7 / 0.37 | 33.7 / 0.98 |
-| 2 | 64.6 | 71 | 25.1 / 0.39 | 63.4 / 0.98 |
-| 3 | 92.2 | 103 | 37.2 / 0.40 | 88.6 / 0.96 |
-| 5 | 138.1 | 162 | 60.6 / 0.44 | 132.6 / 0.96 |
+| 1 | 34.3 | 37 | 12.7 / 0.37 | 33.6 / 0.98 |
+| 2 | 64.6 | 71 | 25.0 / 0.39 | 63.4 / 0.98 |
+| 3 | 92.2 | 103 | 37.1 / 0.40 | 88.8 / 0.96 |
+| 5 | 138.1 | 162 | 60.4 / 0.44 | 132.8 / 0.96 |
 
 The resolved levee gives 0.85-0.93 times the broad-crested weir estimate (B = cells × dx, H = river level
 − floor ≈ 1.5-1.7 m), falling further below the weir formula as the opening widens because the
