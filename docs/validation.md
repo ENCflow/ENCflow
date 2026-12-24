@@ -114,7 +114,7 @@
 | V 字の谷を下る流れの横断分布と流量 | 列ごとの流速が流動深だけで決まる厳密解 | 流量は 4 近傍で 1 % 以内、既定の 8 近傍で 0.84〜0.97 倍 | [test/vchannel](../test/vchannel/README.md) |
 | 急斜面の薄い流れと、掃流による侵食の始まり | 斜面に沿う式・水平投影の式の解析解 | 水深 1.002〜1.004 倍。侵食の始まる位置は +0.5〜+5 % | [test/slopefric](../test/slopefric/README.md) |
 | 急な湖底を渡る長波と、斜面の薄い層の波 | 線形の長波の走時・薄い層の式の波速 | `f_gravity_correction = 3` で走時 0.2〜1.0 %、波速 1.007 倍。既定の 2 は走時が最大 1.10 倍、波速 +16 % | [test/steepwave](../test/steepwave/README.md) |
-| 渦動粘性による噴流の広がり | 拡散方程式の解析解 | 差は最大で初めの流速の 0.14 %(格子幅を半分にすると 0.05 %) | [test/diffusion](../test/diffusion/README.md) |
+| 渦動粘性による噴流の広がりと、壁での反射 | 拡散方程式の解析解 | 差は最大で初めの流速の 0.14 %(格子幅を半分にすると 0.05 %)、壁ぎわで 0.43 % | [test/diffusion](../test/diffusion/README.md) |
 | 前処理の窪地充填の水位 | 独立な計算(同じ水位を別の方法で求める) | 差 0 | [test/filldep](../test/filldep/README.md) |
 | 樹林・家屋の抗力のある等流と、樹林帯の堰上げ | 抗力の釣り合い・1 次元の漸変流の式 | 等流の水深・流速 1e-4 以内。堰上げの高さ 0.4 % 以内 | [test/vegdrag](../test/vegdrag/README.md)<br>[test/bldgdrag](../test/bldgdrag/README.md) |
 | 占有率から作った粗い格子の河道の通水 | Manning の等流・独立な計算(細かい格子) | 格子に斜めの川(幅 1.6〜3 セル)の流量が 0.90〜1.03 倍。占有率 50 % で河道を決めると 0.40〜1.03 倍 | [coarse_channel](../examples/coarse_channel/README.md) |

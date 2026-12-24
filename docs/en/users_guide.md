@@ -70,7 +70,7 @@ field in [Verification and validation](validation.md). The checks and how to run
   - [The lag of a flood front advancing over dry ground](users_guide/front_lag.md) — the theory of the front, how computed fronts deviate, the flows in which the deviation shows and the friction length, the relation to the diffusion wave, the lag in ENCflow, usage and examples
   - [Numerical diffusion by diagonal-edge fluxes](users_guide/diagonal_diffusion.md) — how much crosswind numerical diffusion the diagonal links cause, effects and countermeasures for scalar transport and momentum, choices by case (intermediate to advanced)
   - [Non-hydrostatic correction](users_guide/nonhydrostatic.md) — frequency dispersion, equations of the one-layer model, projection algorithm, active set, breaking, moving bottom, the models it drew on
-  - [Diffusion term](users_guide/diffusion.md) — eddy-viscosity models (constant, zero-equation), nine-point Laplacian, stability condition, shared use with the breaking eddy viscosity
+  - [Diffusion term](users_guide/diffusion.md) — eddy-viscosity models (constant, zero-equation), nine-point Laplacian, treatment of walls, stability condition, shared use with the breaking eddy viscosity
   </details>
 - [Geographic information](users_guide/geoinfo.md) (&list_geoinfo) — grid, terrain, roughness, masks, drag of buildings and forests, ponds, soil layer, seawalls <details><summary>Explanations (1)</summary>
   - [Choosing the drag of trees and forests](users_guide/vegetation.md) — C_D·a from stand data, layer heights, choosing C_D, conversion from permeability K, submergence, porosity, forest-floor roughness, typical values

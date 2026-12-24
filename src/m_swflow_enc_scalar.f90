@@ -140,7 +140,6 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   integer :: im, jm, ing, jng           ! 側方 Neumann の辺の鏡像セル
   real :: mne, fw, winv, cdon, sh, cdn, cuu, rs, qsx, qsy, qdx, qdy
   real :: dco, vhc, vhn, amin, cse
-  real :: pwz                           ! 水田の畦畔の天端(pwall_kind の出力。使わない)
   logical :: wl                         ! 混合を通さない仮想壁面のエッジか(§187)
   integer :: nxc                        ! xrow の列数(7 列以上なら海から入った量を列 7 に分ける)
   real(real64) :: acell8, dmx
@@ -173,7 +172,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
 
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, mne, fw, winv, cdon, &
   !$omp                                      iu, ju, id, jd, iuu, juu, cdn, cuu, im, jm, nmn, qsx, qsy, &
-  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin, wl, pwz) &
+  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin, wl) &
   !$omp   default(none) shared(dcp, g, c1, c, chn, s, p, bcs, dco, sct, geo, sx, use_drift, use_sec, cse, has_cbin, &
   !$omp                        cbin, muscl, has_x, sh, acell8, xrow, nxc, stk, asym, rs)
   do j = dcp%js, dcp%je
@@ -202,15 +201,13 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         ! (矩形換算水深)、通過幅係数は移流と同じ(閉じた開口は通さない)。家屋の空隙率と
         ! 河道の平面積率は小さい側を掛ける(リンクの開いている割合の目安。独自の簡略化)。
         ! 流束は両側のセルから同じ値で数えるので質量を保存し、一様な濃度は一様のまま。
-        ! 仮想壁面のエッジ(河道の堤防・海岸堤防 = vwall_between、水田の畦畔と落水口 = pwall_kind)は、
+        ! 仮想壁面のエッジ(河道の堤防・海岸堤防・水田の畦畔と落水口。mixing_wall)は、
         ! 越流中も通さない(壁を越える水が運ぶ分は下の移流が数える。開いた破堤口は壁でない。§187)
         if (dco > 0.0) then
           if (g%x(in,jn) > 0) then
             wl = .true.
             if (g%sw(in,jn) == 0 .and. s%h(i,j) >= p%dd .and. s%h(in,jn) >= p%dd) then
-              wl = .false.
-              if (chn%have_vwall) wl = vwall_between(g, s, i, j, in, jn)
-              if (chn%have_pwall .and. .not. wl) wl = pwall_kind(g, i, j, k, in, jn, pwz) > 0
+              wl = mixing_wall(g, s, i, j, k, in, jn)
             end if
             if (.not. wl) then
               if (sct%have_sect) then

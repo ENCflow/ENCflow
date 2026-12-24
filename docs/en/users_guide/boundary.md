@@ -476,6 +476,11 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   overflow in the rows at the two opposite edges was 1.21 and 0.50 times that of the inner rows (while the level is below the
   crest, an oblique wall passes no water either; [test/wallflow](../../../test/wallflow/en/README.md)). Keep the reach whose
   overflow you want to examine away from the edge.
+- **Where cells that are not computed (outside the domain mask) touch a lateral Neumann (type 3) edge, the flow next to them is
+  disturbed**: the diagonal faces towards such cells are closed inside the domain but stay open outside a type 3 edge. In a trial
+  of a beach (Δx = 10 m) whose land was left out of the computation with `f_masktype`, the longshore current that should be
+  uniform at −0.20 m/s varied from −0.67 to +0.22 m/s along the column next to the excluded cells. Keep the land in the
+  computation and represent it by its ground elevation, or close it off with a seawall.
 - **Long-wave radiation (type 2) passes without reflection only small-amplitude long waves that reach the edge at normal
   incidence**: a wave arriving obliquely is partly reflected (for a plane linear long wave, 7 % of the amplitude at 30°
   from the normal, 17 % at 45° and 33 % at 60°; the formula is in §5 of the [explanation](hydraulics.md#5-edge-boundaries)).
