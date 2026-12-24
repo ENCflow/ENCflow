@@ -58,9 +58,9 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "7c7665dd26f601448d5af19d21d7e6bc554dfa8e816e35b1c11b56c067fa5e71",
-      "target_sha256": "afa4c707ce95b6d5d522f8a86c191624d193d5662d60964c9ec44dfa64e59fba",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark, and the changes that came from main, line by line: same meaning, numbers and link targets",
+      "source_sha256": "e95f3b3157e5f8649805447c20edcdb07393306027f0390cd8bb4d217df79265",
+      "target_sha256": "369d49f02ea3895df2f44f8684db55c0a06b4b503765481eaa388fb5051d5b08",
+      "reviewer": "Claude (AI assistant); compared the changed notes of the row on driftwood blockage",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -149,9 +149,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "18c214a3176715746ac482215716d4cb41cc4cc6acce6a2cfa847a85ec1b868d",
-      "target_sha256": "50206af20116f06a08278bb043bc70b2db16a7b4910587b8c680ac58c49c856b",
-      "reviewer": "Claude (Claude Code session; compared the merged paragraphs, tables and numbers of both languages)",
+      "source_sha256": "1d5d56b57dbd9594f223c6336c3fa27ba43a523249fe7c19b1969dc4b1559d49",
+      "target_sha256": "958d0b9ed4adb4892697420af5c9d1e88a7bd1e4830eb5d31708f148f535e752",
+      "reviewer": "Claude (Claude Code session; only the cited section number of the development record changed in both)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -284,18 +284,18 @@
     {
       "source": "docs/users_guide/driftwood.md",
       "target": "docs/en/users_guide/driftwood.md",
-      "source_sha256": "637f2a76fd8e57f652ba8e4349be4c424aa2123d46a18845f748a1200a20db49",
-      "target_sha256": "202e3cdfbb63da35c0c54f94b1a41fdff3d89f03bf49d75d65263e860ca3aca4",
-      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §219): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
+      "source_sha256": "f0ca5273dec5597555febdf24de3b59184ea64836d6b2b9d5de2d1248d83ae79",
+      "target_sha256": "c72098909b9d7e7b55f62e9fb02dbf1a25ae25bb543fc67ba8d501615069ad80",
+      "reviewer": "Claude (AI assistant); compared the changed parts of the Japanese and English chapters: the drag of the jam, the table and bullets on choosing the coefficients, the worked example woodjam_flume and the limits",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",
       "target": "docs/en/users_guide/driftwood_models.md",
-      "source_sha256": "98bbe379e63649509d08c72a3425ed57581bdc0ef887f97345277881eba11b7c",
-      "target_sha256": "9e7ae7847a254cf262c24b097de24343cdf27596e234156800c1a965b5232c48",
-      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
+      "source_sha256": "ecc38e5a4144e1d2a8330b89972dd11726456ae5280c9e90e145ac736c1c75d6",
+      "target_sha256": "0ca60bfa5e857616a5b2e0057a2447d09e1bb72fa70def80168571321ee72788",
+      "reviewer": "Claude (AI assistant); compared the changed parts of the Japanese and English explanation pages: section 6 (estimating the backwater, the two formulas of the jam, relation to the lumped formula, table of the coefficients, limits), the row of the parameter table and the footnotes",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -401,9 +401,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "0e70583a50e7a36c70941d2eb21218501442f2048a7e4319cafe42eb362144f5",
-      "target_sha256": "0cade1b4a64b709028221a9f1be2c91db4dec4b43aa5ed90d8647f866f405d91",
-      "reviewer": "Claude (Claude Code session; compared the merged paragraphs, tables and numbers of both languages)",
+      "source_sha256": "4e02d9232654c2339f6703f0c91e33db67fb86ed8f7dac4f5719683b8c6ce412",
+      "target_sha256": "82f52c0231900438b2403b4570e9fe8d2153246eda84737ac3e139e8641a71ff",
+      "reviewer": "Claude (Claude Code session; only the cited section number of the development record changed in both)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -518,9 +518,9 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "afbcf597fe7236f6b8d168c34a4afc23e01e316fe75e9d0f19cfdaa4c7204fe0",
-      "target_sha256": "51dadadf730ff970258e09670e85cb7f32b9d4498e08b9ca0b16f7bb5637aea9",
-      "reviewer": "Claude (Claude Code session; compared the merged paragraphs, tables and numbers of both languages)",
+      "source_sha256": "023c01fa59c558ad31a6946b20952757b3051bbb68e4f22baf47621991cbd877",
+      "target_sha256": "758b12e1976bcd4ddf53749709c544ac41449f6e9937d08d54621b90bd5375f8",
+      "reviewer": "Claude (Claude Code session; only the cited section number of the development record changed in both)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -653,9 +653,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "3ca8cd5ef7e11d2d531948a557a579dc11031c0b5ffb40e0eb48dd7a7b4502fe",
-      "target_sha256": "bfb8e9fb23f4df5be14fb02b1daa8a2a153ebfe7ec102181a3c6b2a2d9b3a2cf",
-      "reviewer": "Claude (AI assistant; merge of two reviewed changes: the Japanese and English files are each exactly the sum of the changes of both sides, checked with git diff)",
+      "source_sha256": "271a8a189dfde2b6f73c13d51264bef8c588d1eea8b489d2349060332a3a7352",
+      "target_sha256": "fa29c5a1b2d0463e1fbef35235b6d3a3d80b3a31a4d7a856dd2b36f6bb8707ec",
+      "reviewer": "Claude (AI assistant); after merging main, compared the parts changed on both sides: levee breach flooding, river-bed change, and wood jams at bridges and dams",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "7e8e2c9c009ac514d0a4bad452601bade07ec0818446067aa273e95612720342",
-      "target_sha256": "e485b652ddb452795e01f260ed2d0a36e559e67dd48dad48650888205bbc2348",
-      "reviewer": "Claude (Claude Code session; share of the ten tests compared with the Japanese page)",
+      "source_sha256": "59a178285115fa9f9e2e2e22277617e07c249050694f5302f880c8768967b16e",
+      "target_sha256": "94eb9168c00c70ae28f91d375cef3efe4adbeff01890fd03ceb8362811f65aab",
+      "reviewer": "Claude (Claude Code session; merge of two branches; the rows changed on either side were compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -788,11 +788,11 @@
     {
       "source": "examples/List_samples/list_driftwood.txt",
       "target": "examples/List_samples/en/list_driftwood.txt",
-      "source_sha256": "288cf4a77f0fd91c0b8f8603e476c36bf3a1e0f06c537c63b67a36530b646276",
-      "target_sha256": "8d520f5244121d4a3642279a4fb9d25eeab85f3f90d6ebbf518ea30ce8298020",
-      "reviewer": "Claude (Claude Code session; dw_jamgrow changed from a step to a continuous function of the jammed amount (developer.md §50.10): the rewritten passages of the Japanese master and the English mirror compared one by one, numbers cross-checked; rest unchanged since the previous record)",
+      "source_sha256": "203832e8f07ad90dc808a8cbe5eb18be07c1d8d533f2f3efb796b53b39793024",
+      "target_sha256": "6f337b78c37ec089f67154ac022912a9939e2328a80b9ffb36982727a9e2103b",
+      "reviewer": "Claude (AI assistant); compared the changed comments of dw_jamcd and dw_jamphi; the values and the commented-out state are the same",
       "method": "assistant",
-      "reviewed_on": "2026-11-13"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/List_samples/list_enc.txt",
@@ -1031,9 +1031,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "517a710a678cf07cc4e41bfcd78d18b9aa471dacd4d0afa99a07a947e7e21a54",
-      "target_sha256": "0cc05ca2b783b6489daa9cd7b0c85f82c050f4026f74c736a659523a50a8a515",
-      "reviewer": "Claude (AI assistant; merge of two reviewed changes: the Japanese and English files are each exactly the sum of the changes of both sides, checked with git diff)",
+      "source_sha256": "0472eef9ef76e5ad15d40bb0fd7e7616803a480d581d9037b0068bffd875b11a",
+      "target_sha256": "ce83aa1ed8e99ec28ecb3184ab3aa9ebf8ceda3a2ca0cbd18849dda5dabedb50",
+      "reviewer": "Claude (AI assistant); after merging main, compared the rows and items added on both sides: breach_flume and woodjam_flume",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -1652,11 +1652,11 @@
     {
       "source": "examples/bridge_wood_jam/README.md",
       "target": "examples/bridge_wood_jam/en/README.md",
-      "source_sha256": "a6f87e683d3210f107e5e8d5f5b0c8399e61097e1226a510362e7e2788d77013",
-      "target_sha256": "b2e442b6eed700779390521a88a51910ba913f7d8df8acc5307a753106f89f59",
-      "reviewer": "Claude (Claude Code session; run-line comments aligned with the English-only console output)",
+      "source_sha256": "5f51dad1de79fe75eb6d9e640e606575919360dfdfafd8b86a4ee274fdb75313",
+      "target_sha256": "77621d6b8bbd2b94ac4812ecddc000c0f2609ee06fbbfe583b9bb81e03af2876",
+      "reviewer": "Claude (AI assistant); compared the changed limits, related documents and references",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "examples/bridge_wood_jam/figs/laws.png",
@@ -6600,6 +6600,15 @@
       "reviewed_on": "2026-10-27"
     },
     {
+      "source": "examples/woodjam_flume/README.md",
+      "target": "examples/woodjam_flume/en/README.md",
+      "source_sha256": "f0d3c68b972a9b8872f2a6c2db29c55e808d56a1ec4cbe20fdef172f496c1aff",
+      "target_sha256": "71e3a65e9994e5e06058590b20bc9c2874d42b618c9f8bffc910c6988a76f94e",
+      "reviewer": "Claude (AI assistant); wrote the English README from the Japanese one for the new example woodjam_flume and compared them section by section: same headings, bullets and table rows, every table value checked by script against the results in both languages",
+      "method": "assistant",
+      "reviewed_on": "2026-12-24"
+    },
+    {
       "source": "test/README.md",
       "target": "test/README.en.md",
       "source_sha256": "3c5ab62145ca2d0ab4da1b4ecb47af8f7336ab3da764cd73dbf80674768d7f1f",
@@ -7916,9 +7925,9 @@
     {
       "source": "test/driftwood/README.md",
       "target": "test/driftwood/en/README.md",
-      "source_sha256": "93eb34c8b86f82cab017334f7ea9e65b9b3c9d2f39cb93f541417b06dce1062f",
-      "target_sha256": "cef6dfb4dbbc99979307bfbf43df2d71eea728bf0fce97ac0f7529916230ce25",
-      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
+      "source_sha256": "e79f07b0d1b216887b0263bee56f2d601ec5be6c4d2f27ade6960e23ffed68bc",
+      "target_sha256": "dcfab72bcf0a21775ddf64a0d6b64e9999aea04eb6e035119d0b452793ffd501",
+      "reviewer": "Claude (AI assistant); compared the changed limits, related documents and footnotes",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -10634,9 +10643,9 @@
     {
       "source": "test/uniflow/README.md",
       "target": "test/uniflow/en/README.md",
-      "source_sha256": "eff3706136d92114816ca465c3f133607c207fc831cdd56a5e7a3f5ccf622799",
-      "target_sha256": "2dfe0c7b729f39bf55c30a91fbe2a957f35f194d1a14ea7b0a1b4a1bc2323120",
-      "reviewer": "Claude (Claude Code session; compared the merged paragraphs, tables and numbers of both languages)",
+      "source_sha256": "b944e75b6e7c1f1d7d7846d0d5baaf9d3288bd2993114cdc65ce437b0f4973ab",
+      "target_sha256": "07c7784a6a02bfa1db93bfcfd782fb34f615e187eed7158c37f1802c315e7bc6",
+      "reviewer": "Claude (Claude Code session; only the cited section number of the development record changed in both)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -11282,9 +11291,9 @@
     {
       "source": "test/wfcurrent/README.md",
       "target": "test/wfcurrent/en/README.md",
-      "source_sha256": "231275e4ca93b964c663426a7722c3536345adf8632362c81bd4ef2c72993373",
-      "target_sha256": "7dcecd793b82da322116340c585d5fbb193895b196f11aa20f2d8d82b52baf17",
-      "reviewer": "Claude (Claude Code session; compared the merged paragraphs, tables and numbers of both languages)",
+      "source_sha256": "3e88482b9c792347b92958cf1232261cb7f89eb29223e7fb87c14e7b2e443352",
+      "target_sha256": "faacb3785274c7d91f73d7144b95781b127f30bd7881c9827b0a4319ad682f2b",
+      "reviewer": "Claude (Claude Code session; only the cited section number of the development record changed in both)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

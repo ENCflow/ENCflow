@@ -560,7 +560,7 @@
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
 | [流木を伴う洪水・土石流](#uc-driftwood) | [流木](driftwood.md)(+[土砂・地形変化](geomorph.md)) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[test/driftwood](../../test/driftwood/README.md) |
-| [橋・堰堤の流木の詰まりと迂回氾濫](#uc-bridge-jam) | [流木](driftwood.md) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md) |
+| [橋・堰堤の流木の詰まりと迂回氾濫](#uc-bridge-jam) | [流木](driftwood.md) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[woodjam_flume](../../examples/woodjam_flume/README.md) |
 | [スリット堰堤・暗渠の流木による閉塞](#uc-culvert-jam) | [流木](driftwood.md)+[構造物](structure.md) | [test/driftwood](../../test/driftwood/README.md) |
 | [海岸林・河畔林の木の流出](#uc-tree-loss) | [木の流出と倒伏](vegloss.md)+[土砂・地形変化](geomorph.md)(+[流木](driftwood.md)) | [tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[test/vegloss](../../test/vegloss/README.md) |
 | [高潮による貯木場からの材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
@@ -577,9 +577,10 @@
   幾何的な判定、衝突力は対象外。
 
 <a id="uc-bridge-jam"></a>**橋・透過型堰堤に流木が詰まって起きる堰上げと迂回氾濫**
-- 橋・堰堤の透過部のセルに捕捉率 fn_dwtrap(与件)。集積の抵抗 f_dwjam = 1(係数 dw_jamcd・dw_jamphi は校正値)。
-  流木なし・f_dwjam = 0・1 の 3 ケースを比べる。
-- 掛かるかどうかは判定しない。集積の形・崩壊と、桁による圧力流れは対象外。実測の堰上げとの照合はまだない。
+- 橋・堰堤の透過部のセルに捕捉率 fn_dwtrap(与件)。集積の抵抗 f_dwjam = 1。流木なし・f_dwjam = 0・1 の 3 ケースを比べる。
+- 抵抗の係数 dw_jamcd・dw_jamphi は校正値。既定は、枝葉と一緒に流れてきて溜まった集積の水路の実験に合う。箱形に隙間なく
+  詰まる最大の場合は、もっと大きい値を使う([係数の選び方](driftwood.md#構造物での捕捉と集積fn_dwtrap))。
+- 掛かるかどうかは判定しない。集積の形・崩壊と、桁による圧力流れは対象外。橋での堰上げは、実測と比べていない。
 
 <a id="uc-culvert-jam"></a>**スリット堰堤の抜き口・暗渠の呑口が流木で塞がって起きる通水量の低下**
 - 開口をカルバートで表し、culv_jam = 1(流入口のセルの流木のうち、カルバートが引いた水の割合が集積し、その実材積から

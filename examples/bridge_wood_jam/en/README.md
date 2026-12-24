@@ -39,8 +39,7 @@ phenomenon easy to see; they do not reproduce any particular river or bridge.
   around the bridge. Flume experiments have examined the blockage of a bridge by a driftwood jam
   and the discharge of the flood flow bypassing the bridge (Okamoto et al. 2018).
 - Flume experiments show that the backwater caused by a jam changes with the amount of wood, how
-  densely it is packed and the speed of the approaching flow (Schalko et al. 2018, Follett et al.
-  2020).
+  densely it is packed and the speed of the approaching flow (Schalko 2018, Follett et al. 2020).
 
 ## Mechanisms needed to reproduce it
 
@@ -251,9 +250,12 @@ integrated over the jam section, and use no simulation results. The dots are the
 
 - **Whether a log gets caught at the bridge is not solved.** The capture ratio is a given. The log
   length and its relation to the span and the clearance of the bridge are not considered.
-- **The drag coefficients of the jam are calibration values.** The drag coefficient 1.0 and the
-  packing ratio 0.3 are provisional, and the model has not yet been compared with measured
-  backwater.
+- **The drag coefficients of the jam are calibration values, and the values that fit depend on how the
+  jam forms.** Compared with flume experiments, the default drag coefficient 1.0 and packing ratio 0.3
+  fit jams formed by wood that arrives together with branches and leaves. They overestimate the
+  backwater for logs only and underestimate it for a jam packed as a box without gaps (example
+  [woodjam_flume](../../woodjam_flume/en/README.md)). In all these experiments the wood collected at a
+  rack across the full width of a flume; jams at bridges have not been compared.
 - **The following behaviour of the jam and the bridge is not represented.**
   - changes in the shape of the jam (growing upstream, floating at the surface, diving under the
     deck)
@@ -306,8 +308,9 @@ integrated over the jam section, and use no simulation results. The dots are the
     of the jam with the solution of the gradually-varied-flow equation, the capture ratio, volume
     conservation
   - [test/bankcap](../../../test/bankcap/en/README.md): channel water does not climb onto a wet bank
-- Other driftwood examples: [timberyard](../../timberyard/en/README.md) (storm surge and timber),
-  [tsunami_town](../../tsunami_town/en/README.md) (tsunami, houses and driftwood)
+- Other driftwood examples: [woodjam_flume](../../woodjam_flume/en/README.md) (backwater of jams compared
+  with flume experiments, choosing the coefficients), [timberyard](../../timberyard/en/README.md) (storm
+  surge and timber), [tsunami_town](../../tsunami_town/en/README.md) (tsunami, houses and driftwood)
 
 ## References
 
@@ -315,7 +318,7 @@ integrated over the jam section, and use no simulation results. The dots are the
   a bridge by a driftwood jam and the discharge of the bypassing flood flow (in Japanese; title
   translated here). *Shizen Saigai Kagaku (Journal of Japan Society for Natural Disaster Science)*,
   36(4), 447–461. (original text not checked)
-- Schalko, I., Schmocker, L., Weitbrecht, V. and Boes, R. M. (2018): Backwater rise due to large wood
-  accumulations. *J. Hydraul. Eng.*, 144(9), 04018056. (original text not checked)
+- Schalko, I. (2018): Modeling hazards related to large wood in rivers. *VAW-Mitteilungen*, 249, ETH Zürich.
+  https://doi.org/10.3929/ethz-b-000293084
 - Follett, E., Schalko, I. and Nepf, H. (2020): Momentum and energy predict the backwater rise generated
-  by a large wood jam. *Geophys. Res. Lett.*, 47(17), e2020GL089346. (original text not checked)
+  by a large wood jam. *Geophys. Res. Lett.*, 47(17), e2020GL089346. (its text has not been read)

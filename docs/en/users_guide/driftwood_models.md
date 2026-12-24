@@ -144,7 +144,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | the two recruitment paths | both default when neither is given | dw_wrec / dw_droot | **method** erosion entrainment never fires unless the terrain moves, so it is harmless; giving only one disables the other (explicit intent respected) |
 | fn_dwtrap | — (enables when given) | map of the capture ratio E | **given** set by the log length and the opening width; the module carries no length (§6) |
 | f_dwjam | 1 | effect of the jam on the flow | **method** 1 = drag in the cells holding the jam; 0 is the ledger only (the flow equals a run without driftwood; for comparison) |
-| dw_jamcd / dw_jamphi | 1.0 / 0.3 | drag coefficient and packing ratio of the jam | **empirical** the structure of the coefficient follows the porous-obstruction formula[^follett20]; the values are provisional, checked neither against the original text nor against measured backwater; to be calibrated (§6) |
+| dw_jamcd / dw_jamphi | 1.0 / 0.3 | drag coefficient and packing ratio of the jam | **empirical** the structure of the coefficient follows the porous-obstruction formula[^follett20]; the values are provisional. Compared with flume experiments[^schalko18vaw], they fit jams formed by wood that arrives together with branches and leaves (11 points), overestimate the backwater for logs only and underestimate it for jams packed as a box. To be calibrated; guide values for each way a jam forms in §6 |
 | dw_jamgrow | none | cells whose jammed amount reaches it get a capture ratio of 1; until then the capture ratio rises in proportion to the jammed amount | **given** approximates wood catching more easily once a jam has started (§6); the guide is a multiple of the packing ratio times the representative diameter (one layer of logs); not given = constant capture ratio |
 
 **Where to look when revising the defaults**
@@ -157,6 +157,8 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - The representative diameter and specific gravity depend on species
   (conifer / broadleaf) and stand age; the same guideline tabulates them in
   its estimation method.
+- The drag coefficient and the packing ratio of a jam follow from how densely it is packed and from
+  the share of branches and leaves ("Basis of the coefficients" in §6).
 
 Verification (developer.md §50.6): in [test/driftwood](../../../test/driftwood/en/README.md)
 an empty &list_driftwood and a configuration with every default written
@@ -224,16 +226,41 @@ w_j = w_{\text{full}} + (A - A^*) \quad (A > A^*),
 $`A^*`$ is the amount that arrives before the capture ratio becomes 1. In the verification
 cases the jammed share is 0.5–1.0 % larger than this solution (§7).
 
-**Drag of the jam.** The jam is treated as a porous obstruction. Following the idea that the
-momentum loss by a wood jam is a drag proportional to the log diameter, the degree of packing
-and the length of the jam[^follett20], a drag of the same form as its structural coefficient
-$`C_A = L\,C_D\,a/(1-\varphi)^3`$ ($`L`$: length of the jam, $`a`$: frontal area per unit
-volume, $`\varphi`$: solid volume fraction; $`a = 4\varphi/(\pi d)`$ for cylinders) is put
-into the semi-implicit term of the momentum equation (the discretization is ENCflow's own).
-The pore velocity inside the jam is $`u/(1-\varphi)`$, so the deceleration with respect to
-the superficial velocity $`u`$ is $`\dfrac{C_D\,a}{2(1-\varphi)^3}|u|u`$. Assuming that the
-jam of a cell occupies the whole depth with the packing ratio $`\varphi`$ and blocks the
-fraction $`(w_j/h)/\varphi`$ of the cell length, the drag term of an edge becomes
+**Estimating the backwater (in general).** Wood packed across the full width of a river becomes a porous
+obstruction that lets little water through, and the water level upstream rises. There are two main ways to
+estimate the rise.
+
+- **Design equations fitted to flume experiments**: the equation of Schalko (2018)[^schalko18vaw] is
+  $`\Delta h/h_0 = 5.4\,F_0\,(L/d)^{1/3}\,\varphi^{4/3}\,(1 + 9\,FM)`$. $`\Delta h`$ is the rise, $`h_0`$ and $`F_0`$ the
+  depth and the Froude number without the jam, $`L`$ the length of the jam, $`d`$ the diameter of the logs,
+  $`\varphi`$ the packing ratio (solid volume of the logs ÷ bulk volume of the jam) and $`FM`$ the volume of
+  branches and leaves ÷ solid volume of the logs. The faster the flow, the denser the jam and the more
+  branches and leaves, the larger the rise.
+- **Momentum balance (lumped formula)**: one formula gives the depth upstream from the momentum lost by the
+  drag of the logs[^follett20]. The properties of the jam are collected in the structural coefficient
+  $`C_A = L\,C_d\,a/(1-\varphi)^3`$, where $`a`$ is the frontal area per unit volume ($`a = 4\varphi/(\pi d)`$ for
+  cylinders) and $`C_d`$ the drag coefficient of a log (about 1 for a rigid cylinder). When the water downstream is
+  shallow enough, the discharge per unit width through a jam that blocks the full depth is
+  $`q = \sqrt{2 g h_1^3/(3\sqrt{3}\,C_A)}`$ ($`h_1`$: depth upstream of the jam)[^follett24].
+
+Both are for jams packed as a box across the full width. The rise of real jams can be smaller.
+
+- **A jam formed by arriving wood** is not a box and keeps places where water passes easily. For design, it has been
+  proposed to take about 3/5 of the value for a box as the average case, and to go down to about 1/3 when the sand of the bed
+  can be scoured as well[^schalko18vaw].
+- **Wood that arrives later** adds little to the rise. Once the first wood has blocked the section of the flow, further wood attaches
+  to the upstream side of the jam and spreads on the surface like a carpet. In flume experiments, the rise was proportional to about
+  the 1/4 power of the amount of wood[^schalko18vaw].
+- **With a jam at a single bridge pier**, water passes at the sides, and formulas for jams across the full width
+  overestimate the rise greatly[^panici26].
+
+**Drag of the jam.** ENCflow puts a drag of the same form as the structural coefficient $`C_A`$ above into the
+semi-implicit term of the momentum equation (the discretization is ENCflow's own). The depth upstream is not
+set by a formula; the flow inside the jam is solved, so floods with a changing discharge and places where water
+spreads over a floodplain can be computed. The pore velocity inside the jam is $`u/(1-\varphi)`$, so the
+deceleration with respect to the superficial velocity $`u`$ is $`\dfrac{C_D\,a}{2(1-\varphi)^3}|u|u`$ ($`C_D`$: drag
+coefficient `dw_jamcd`). Assuming that the jam of a cell occupies the whole depth with the packing ratio
+$`\varphi`$ and blocks the fraction $`(w_j/h)/\varphi`$ of the cell length, the drag term of an edge becomes
 
 ```math
 F_{\text{jam}} = -\,\kappa_0 \min\!\left(\frac{w_e}{h_f},\ \varphi\right)|\mathbf{V}|_e,
@@ -253,6 +280,44 @@ which is the analytical solution used for verification.
 ```math
 \frac{dh}{dx} = \frac{S_0 - \dfrac{n^2 q^2}{h^{10/3}} - \kappa_0 \min\!\left(\dfrac{w}{h},\ \varphi\right)\dfrac{q^2}{g\,h^2}}{1 - \dfrac{q^2}{g\,h^3}}
 ```
+
+**A jam packed over the full depth.** Where $`w/h \ge \varphi`$ holds in the whole jam, the coefficient of the drag is
+the constant $`\kappa_0\varphi`$. Leaving out the slope and the bed friction, integration from the upstream end of a jam of
+length $`L`$ (depth $`h_1`$) to its downstream end (depth $`h_2`$) gives
+
+```math
+\frac{g}{3}\left(h_1^3 - h_2^3\right) - q^2\ln\frac{h_1}{h_2} = \kappa_0\,\varphi\,q^2 L
+```
+
+$`h_2`$ is the larger of the depth downstream and the critical depth. For a jam represented by cells, $`L`$ is the length of
+the number of cells holding wood plus one, because the drag acts on the edges on both sides of those cells. The
+computations of the example [woodjam_flume](../../../examples/woodjam_flume/en/README.md) agree with the depth of this
+formula within −1.5 to +0.8 %.
+
+**A jam set by the amount of wood.** When the wood is not enough to fill the depth ($`w/h < \varphi`$), the coefficient of the drag is
+proportional to $`w/h`$. The same integration gives a formula set only by the solid volume per unit width of the channel,
+$`V_s/B`$, whatever the shape of the jam. A computation in which wood arrives and is captured is usually in this state.
+
+```math
+\frac{g}{4}\left(h_1^4 - h_2^4\right) - q^2\left(h_1 - h_2\right) = \kappa_0\,q^2\,\frac{V_s}{B}
+```
+
+When the water downstream is shallow enough, the depth upstream $`h_1`$ is proportional to the 1/4 power of the amount of wood. In the
+flume experiments, it was not the depth but the rise $`h_1 - h_0`$ that was proportional to about the 1/4 power. The more wood there is,
+the more the rise of this formula therefore exceeds the experiments. The reason is that the wood is assumed to spread evenly over the
+whole depth, and the part that spreads on the surface at the upstream side of the jam is not distinguished.
+
+**Relation to the lumped formula (own derivation).** For the same drag coefficient, the lumped formula of the momentum
+balance above and this formula give different rises.
+
+- When the drag is large and the water downstream is shallow enough (when $`h_2`$ and the logarithm can be left out), the
+  integral above becomes $`q^2 = \dfrac{2 g h_1^3}{3\,C_A}\cdot\dfrac{C_d}{C_D}`$. It gives the same rise as the lumped formula,
+  $`q^2 = \dfrac{2 g h_1^3}{3\sqrt{3}\,C_A}`$, when $`C_D = \sqrt{3}\,C_d \approx 1.73\,C_d`$.
+- The difference comes from the depth whose velocity is used for the drag. The lumped formula follows when the drag is
+  evaluated with the fast flow at the downstream end of the jam and the depth there is taken as the one with the largest
+  discharge, $`h_1/\sqrt{3}`$. The formula here adds up the drag with the depth that changes inside the jam.
+- For a small rise the two formulas are the same ($`C_D = C_d`$). A drag coefficient of 1 in the literature therefore
+  corresponds to about 1–1.73 for `dw_jamcd`.
 
 **Loss at a culvert inlet (own).** The opening of a [culvert](structure.md) is narrower than a
 cell, and the cell flow converging on the inlet is far slower than the flow inside the opening,
@@ -337,20 +402,46 @@ The limits of this formulation are as follows.
 - The jam never shrinks, and the discharge does not fall to zero. When the flow reverses, only
   the jam in the cell group on the higher-water side is read.
 
-**Coefficients and limits.**
+**Basis of the coefficients.** Experiments with jams blocking the full width of a flume[^schalko18vaw][^schalko18] were computed, and the
+coefficients with which the rise agrees with the measurements were sought (example
+[woodjam_flume](../../../examples/woodjam_flume/en/README.md)). $`\varphi`$ is the value of the experiments for jams packed as a box, and the
+default 0.3 for jams formed by arriving wood. The values in the table are medians. The parentheses give the 10–90 % range for boxes, and the
+smallest to the largest value for arriving wood.
 
-- $`C_D`$ and $`\varphi`$ are calibration values. $`\varphi`$ acts through
-  $`(1-\varphi)^3`$, so the sensitivity is large, and flume experiments report that the share
-  of branches, leaves and fine organic matter changes the backwater greatly[^schalko18]. The
-  defaults 1.0 and 0.3 are provisional. The original texts of the two references could not be
-  obtained in this work; the form of the formula and the statements come from secondary
-  material. The lumped formula of the literature (relating the depths upstream and downstream
-  of the jam) and the integral of the distributed drag used here need not give the same
-  backwater for the same coefficient, so calibrated values from the literature cannot be
-  carried over as they are. The model has not yet been compared with measured backwater.
-- The drag is set by the solid volume of the jam. For the same solid volume per unit channel
-  width, changing the placement and the grid spacing changed the backwater by less than 1 %
-  (trial computations during development).
+| Jam | Tests | $`C_D`$ that fits the measurements | Guide value of $`C_D`$ | Rise with the guide value, computed ÷ measured |
+|---|---|---|---|---|
+| box, logs only | 334 | 1.76 (1.22–2.87) | 1.7 | 0.98 (0.71–1.19) |
+| box, with branches and leaves ($`FM`$ = 2–17 %) | 214 | medians of 2.5–9.8 for the classes of the share | $`1.7\,(1 + 35\,FM)`$ | 0.99 (0.72–1.23) |
+| arriving wood, logs only | 30 | 0.29 (0.20–0.64) | 0.3 | 1.01 (0.50–1.39) |
+| arriving wood, with branches and leaves ($`FM`$ = 8 and 16 %) | 11 | 1.09 (0.71–1.50) | 1.0 (default) | 1.01 (0.86–1.21) |
+
+- **1.7 is close to the value for a drag coefficient of 1 of a cylinder in the lumped formula** (relation above).
+- **35 is ENCflow's own fit.** It regards branches and leaves as rods with 1/35 of the thickness of the logs that obstruct the
+  flow with the same drag coefficient as the logs. For the same volume, the frontal area is inversely proportional to the
+  thickness. The value that fits depends on the kind of branches and leaves.
+- **For jams formed by arriving wood, the coefficients that fit are much smaller.** Places where water passes easily remain. The
+  computation assumes that the wood spreads evenly, so the difference can only be expressed by the size of the coefficient.
+- **A single $`C_D`$ cannot express the differences by packing and thickness.** For boxes, the $`C_D`$ that fits the measurements is 2.7 for
+  dense jams ($`\varphi`$ above about 0.36), 1.1 for thin logs (diameter below 3 mm) and 2.5 for thick logs (11.5 mm or more) at the
+  scale 1/30.
+- **The drop at the exit of the jam is included in the coefficient.** In the experiments with boxes, about half of the difference between the
+  depths upstream and downstream remains at the downstream end of the jam. A depth-averaged computation does not represent
+  this drop, so the drag inside the jam is made larger to match.
+
+**Limits.**
+
+- The defaults $`C_D`$ = 1.0 and $`\varphi`$ = 0.3 are provisional. That they fit jams formed by wood arriving together with branches and
+  leaves has been checked with only 11 points from 2 experiments. They overestimate the rise for logs only (median 1.75) and underestimate it
+  for jams packed as a box (0.80 for logs only, 0.34 with branches and leaves). $`\varphi`$ acts through $`(1-\varphi)^3`$, so the
+  sensitivity is large.
+- Whether a jam is packed as a box or collects with places left where water passes easily is not computed. The user decides it when choosing the
+  coefficients ([Choosing the coefficients](driftwood.md#capture-and-jamming-at-structures-fn_dwtrap)).
+- All the guide values are for jams that block the full width. For a jam that blocks only part of the width of a cell, such as one at a single
+  bridge pier, they overestimate the rise.
+- Until the full depth is packed, the drag is set by the solid volume of the jam. For the same solid volume per unit channel
+  width, changing the placement and the grid spacing changed the backwater by less than 1 % (trial computations during
+  development). When the volume is computed from the size of a jam, including the wood piled up above the water makes the
+  backwater too large ([the driftwood chapter](driftwood.md#capture-and-jamming-at-structures-fn_dwtrap)).
 - The drag of the jam is not included in the bed shear (sediment transport), because it is a
   form drag, not a shear acting on the grains.
 - What it cannot do (judging whether a log gets caught, the shape and collapse of the jam,
@@ -361,6 +452,7 @@ The limits of this formulation are as follows.
 
 - [test/driftwood](../../../test/driftwood/en/README.md): volume conservation and deposition for both erosion entrainment and hydraulic recruitment, transport over a slope break of wood recruited hydraulically (wood from erosion entrainment stops nearby because the flow on the test slope is shallower than the draft, so its transport is not checked), and comparison of saved states from split and uninterrupted runs. Capture and jamming at structures are checked in a straight channel: volume conservation (including the jam), agreement of the backwater from the drag of the jam with the solution of the gradually-varied-flow equation above (ratio of the rises 1.005; 0.986 where the packing limit is active), the capture ratio (0.304 for 0.3), the capture ratio rising with the jam through `dw_jamgrow` (jammed shares 0.439 and 0.933 for the solutions 0.4345 and 0.928 above), byte identity of the flow with `f_dwjam = 0` with a run without driftwood, and split continuation. The loss at a culvert inlet is checked in a set-up that drains an upstream pool through a single culvert: the discharge obtained from the decrease of the storage agrees with the discharge law including the loss of the jam at that time (within 0.04 % in the weir regime with $`C_A`$ = 6.2, and within 0.12 % through the full-pipe and weir regimes with $`C_A`$ = 0.74), the flow with `culv_jam = 0` and with `f_dwjam = 0` is byte-identical to a run without driftwood, and split continuation. The capture at the inlet is checked in a set-up with a culvert that draws 15 % of the main flow: the jammed share (0.1510) agrees with the share of the water drawn (0.1512). For the motion of the ground as a whole, lowering or raising the erosion-entrainment set-up uniformly by 1 m with a prescribed bed motion leaves the driftwood ledger equal to that of the run without the motion.
 - [examples/bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md): backwater and bypass flooding from driftwood jammed at a bridge (comparison of no driftwood, a jam that does not act on the flow and a jam with drag; spread from the capture assumption and the packing ratio; the relation between the jam volume and the backwater compared with the gradually-varied-flow formula above).
+- [examples/woodjam_flume](../../../examples/woodjam_flume/en/README.md): the backwater of driftwood jams that block the full width, compared with flume experiments (548 tests with jams packed as a box and 41 points with jams formed by arriving wood). With the default coefficients, the median of computed ÷ measured is 0.80 (logs only) and 0.34 (with branches and leaves) for boxes, and 1.75 (logs only) and 1.01 (with branches and leaves) for arriving wood. How to choose the coefficients for each way a jam forms, effects of the grid and of the placement of the wood, an estimate at the size of a river.
 - [examples/timberyard](../../../examples/timberyard/en/README.md): timber influx from a log yard by storm surge (comparison of countermeasures: delaying the release, moving the yard away, raising the seawall; a supplement compares the deposition parameters; the impact-force postprocessing).
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): coastal forest and log yard in a tsunami, chained with house destruction (supplement).
 
@@ -378,6 +470,9 @@ earlier. No setting reproduces the earlier results. The development record (deve
 [^braudrick00]: Braudrick, C. A. and Grant, G. E. (2000): When do logs move in rivers? *Water Resour. Res.*, 36(2), 571–583. (flume experiments on draft and onset of motion)
 [^nilim904]: NILIM (2016): Guidelines for sabo master planning (debris flow and driftwood), commentary. *NILIM Technical Note*, No. 904 (in Japanese; title translated). (practical values and generation mechanisms)
 [^nilim905]: NILIM (2016): Technical standard for the design of debris-flow and driftwood countermeasures, commentary. *NILIM Technical Note*, No. 905 (in Japanese; title translated). (log impact force, §4.3)
-[^follett20]: Follett, E., Schalko, I. and Nepf, H. (2020): Momentum and energy predict the backwater rise generated by a large wood jam. *Geophys. Res. Lett.*, 47(17), e2020GL089346. (momentum equation treating a jam as a porous obstruction and its structural coefficient; original text not checked)
+[^follett20]: Follett, E., Schalko, I. and Nepf, H. (2020): Momentum and energy predict the backwater rise generated by a large wood jam. *Geophys. Res. Lett.*, 47(17), e2020GL089346. (momentum equation treating a jam as a porous obstruction and its structural coefficient; the text was not read, and the formulas follow Follett et al. 2024)
+[^follett24]: Follett, E., Beven, K., Hankin, B., Mindham, D. and Chappell, N. (2024): The importance of retention times in Natural Flood Management interventions. *Proc. IAHS*, 385, 197–201. doi:10.5194/piahs-385-197-2024. (structural coefficient of a jam and the discharge through a jam that blocks the full depth)
 [^mlit23]: Report of the regional-issue (sabo) programme of the river and sabo technology research and development of the Ministry of Land, Infrastructure, Transport and Tourism, Japan (https://www.mlit.go.jp/river/gijutsu/tiiki_sabou/pdf/r5_tiiki_report4.pdf). The statement on the flume experiment (number of logs caught and captured share) comes from a search summary; the original text has not been checked (title and authors not confirmed either)
-[^schalko18]: Schalko, I., Schmocker, L., Weitbrecht, V. and Boes, R. M. (2018): Backwater rise due to large wood accumulations. *J. Hydraul. Eng.*, 144(9), 04018056. (flume experiments on the backwater due to accumulations; original text not checked)
+[^schalko18]: Schalko, I., Schmocker, L., Weitbrecht, V. and Boes, R. M. (2018): Backwater rise due to large wood accumulations. *J. Hydraul. Eng.*, 144(9), 04018056. (paper on the flume experiments on the backwater due to accumulations; the text was not read, and the contents follow the doctoral thesis, Schalko 2018)
+[^schalko18vaw]: Schalko, I. (2018): Modeling hazards related to large wood in rivers. *VAW-Mitteilungen*, 249, ETH Zürich. doi:10.3929/ethz-b-000293084. (flume experiments on the backwater due to accumulations, design equation, experiments with jams formed by arriving wood and with a movable bed)
+[^panici26]: Panici, D. and de Almeida, G. A. M. (2026): Modelling backwater increase from large wood accumulations at single bridge piers. *J. Fluid Mech.*, 1048, A41. doi:10.1017/jfm.2026.12378. (experiments and formula for the backwater of a jam at a single bridge pier)
