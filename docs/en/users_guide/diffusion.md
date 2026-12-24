@@ -199,7 +199,7 @@ between two cells ([levees, seawalls](channel_models.md), the ridges and
 outlets of [paddy plots](paddy.md)) are dropped in the same way as edges to
 dry neighbours, even when there is water on both sides. The velocities on
 the two sides of the wall do not mix, and the wall gives no friction to a
-flow along it either (a free-slip wall; developer.md §221). What counts is
+flow along it either (a free-slip wall; developer.md §223). What counts is
 only whether a wall stands there, not the water level, so diffusion does not
 pass a wall while water flows over it (the water crossing the wall is given
 by the weir formula). An opened breach does not count as a wall and is
@@ -365,7 +365,7 @@ results of the diffusion term are listed.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
-| 2026-12-24 | The diffusion term does not pass the edges crossed by a virtual wall (river levees, seawalls, ridges and outlets of paddy plots; §3) | Computations with the diffusion term (`f_diffusion_term`) or the breaking eddy viscosity (`nh_break_visc`, `wf_break_visc`) in which there is water on both sides of a virtual wall. Before, the velocities on the two sides of the wall mixed even when no water crossed it. In a 60 s trial with a river 2 m deep (50 m wide) and the water outside its levees both started at 1 m/s (grid spacing 10 m), the velocity of the river cells beside the wall was 0.71 m/s with a constant viscosity of 1 m²/s and 0.40 m/s with 5 m²/s (now 0.98 m/s in both, the same as without the diffusion term). With the zero-equation model (default coefficients) the difference was 0.3 %. Computations without walls, without the diffusion term, or with one side of the walls always dry do not change | §221 |
+| 2026-12-24 | The diffusion term does not pass the edges crossed by a virtual wall (river levees, seawalls, ridges and outlets of paddy plots; §3) | Computations with the diffusion term (`f_diffusion_term`) or the breaking eddy viscosity (`nh_break_visc`, `wf_break_visc`) in which there is water on both sides of a virtual wall. Before, the velocities on the two sides of the wall mixed even when no water crossed it. In a 60 s trial with a river 2 m deep (50 m wide) and the water outside its levees both started at 1 m/s (grid spacing 10 m), the velocity of the river cells beside the wall was 0.71 m/s with a constant viscosity of 1 m²/s and 0.40 m/s with 5 m²/s (now 0.98 m/s in both, the same as without the diffusion term). With the zero-equation model (default coefficients) the difference was 0.3 %. Computations without walls, without the diffusion term, or with one side of the walls always dry do not change | §223 |
 
 The § numbers of the development record refer to docs/developer.md (in Japanese).
 

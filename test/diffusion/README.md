@@ -279,7 +279,7 @@ python3 Fig.py      # 図 1〜3 を figs/ に描く(英語版は python3 Fig.py 
 - [運動方程式の拡散項の解説](../../docs/users_guide/diffusion.md) — 方程式、渦動粘性のモデル、9 点のラプラシアン、
   安定の上限、ほかの検証ケース
 - [浅水流計算](../../docs/users_guide/swflow.md) — `&list_enc` の各項目と既定
-- developer.md §20(拡散項の実装と検証、セルの流速の作り直しの平滑化)、§221(仮想壁面のエッジ)、§7(初期化での
+- developer.md §20(拡散項の実装と検証、セルの流速の作り直しの平滑化)、§223(仮想壁面のエッジ)、§7(初期化での
   エッジの単位幅流量)
 - [test/wallflow](../wallflow/README.md) — 仮想壁面を越える流量と、型 3 の辺を横切る壁
 - [test/creep](../creep/README.md) — 斜面のクリープのガウス形の丘(同じ形の解析解)

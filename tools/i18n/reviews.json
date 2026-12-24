@@ -266,9 +266,9 @@
     {
       "source": "docs/users_guide/diffusion.md",
       "target": "docs/en/users_guide/diffusion.md",
-      "source_sha256": "cdd710b21990fd220f6e29adcd7a8315140c545c523b88cd67719c5cfa8804e5",
-      "target_sha256": "57badd6f8754ef967743c12ea8fa719823c82b8c3e7d4b247d76bc7e6ebbb836",
-      "reviewer": "Claude (Claude Code session; compared the paragraphs on virtual walls and the diffusion term)",
+      "source_sha256": "2bdc3d114ec349f18dfce7f476409e9aadfc93181bd4c8113b98f74a20e3e908",
+      "target_sha256": "db7a54a93c11517206a18848754ac7767e5cb0c617478f7ce9a5fe969227f5fd",
+      "reviewer": "Claude (Claude Code session; the number of the developer note, all other text unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -6521,9 +6521,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "07703b597830a49f4da58f80616480b8ab738c88d2019a6d0d27be3db662c8b7",
-      "target_sha256": "9663c880443925411c8fecaae6781529c9459d0410f3bdcca63aa8c3348a5484",
-      "reviewer": "Claude (Claude Code session; compared the changed row on test/diffusion)",
+      "source_sha256": "4db44c5db2523c055b45b62ac84b38faf62429beb293bc206bf3f34325af6fb9",
+      "target_sha256": "98db2b0b497533f2796f6e21b7b9d05dec9f6fc2bff3cef99d203dde72575ecf",
+      "reviewer": "Claude (Claude Code session; the number of the developer note, all other text unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -7736,9 +7736,9 @@
     {
       "source": "test/diffusion/README.md",
       "target": "test/diffusion/en/README.md",
-      "source_sha256": "4afaae88ff999eec6c5ab6c0c12b0331b51f2849c84ae5401d78e161bc44988d",
-      "target_sha256": "a4133588da1b56f5f0a7fb3266ae72c7cbbacaa6b01adf939ee59fa30de9e7ae",
-      "reviewer": "Claude (Claude Code session; the run time of Run.sh in the section on running, all other text unchanged)",
+      "source_sha256": "7d5cdb1ce0255299f2d29d399342133014099bfc93f78680eb9c36e554035279",
+      "target_sha256": "3ccc0b1a51cda07808633a882d09d959a946dd4f21d35329a8f39c818d922d94",
+      "reviewer": "Claude (Claude Code session; the number of the developer note, all other text unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

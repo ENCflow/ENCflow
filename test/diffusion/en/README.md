@@ -319,7 +319,7 @@ python3 Fig.py      # draws Figures 1 to 3 into figs/ (python3 Fig.py en draws t
 - [Shallow water flow computation](../../../docs/en/users_guide/swflow.md) — the items of `&list_enc` and their
   defaults
 - developer.md §20 (implementation and verification of the diffusion term, smoothing by rebuilding cell velocities),
-  §221 (edges crossed by a virtual wall), §7 (edge discharges per unit width at initialisation)
+  §223 (edges crossed by a virtual wall), §7 (edge discharges per unit width at initialisation)
 - [test/wallflow](../../wallflow/en/README.md) — flow over virtual walls, and walls crossing edges of type 3
 - [test/creep](../../creep/en/README.md) — the Gaussian hill of hillslope creep (an analytical solution of the same
   form)

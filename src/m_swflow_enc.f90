@@ -1024,7 +1024,7 @@ module m_swflow_enc
       logical :: res
     end function
     ! エッジが、水平の混合を通さない仮想壁面か(vwall_between の壁と、水田の畦畔・落水口。スカラーの混合 §187 と
-    ! 運動量の拡散項 §221 が使う)
+    ! 運動量の拡散項 §223 が使う)
     module function mixing_wall(g, s, i, j, k, in, jn) result(res)
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s

@@ -14,7 +14,7 @@ submodule(m_swflow_enc) m_swflow_enc_diff
   !   勾配(get_diff)と違い再正規化はしない: 欠けたエッジ=そのエッジの
   !   拡散フラックスがゼロ(no-flux 閉鎖)が物理的に正しい。欠けるのは、
   !   無効・移動限界未満の近傍へのエッジと、仮想壁面(河道の堤防・海岸堤防・
-  !   水田の畦畔)のエッジ(mixing_wall。水位によらない。§221)。
+  !   水田の畦畔)のエッジ(mixing_wall。水位によらない。§223)。
   !   渦動粘性 ν のモデル(f_diffusion_term):
   !     1: 定数 ν = p_diffusion_nu(init で場を埋め、以後静的)
   !     2: ゼロ方程式 ν = ν0 + α·u*·h(毎ステップ更新。u* は Manning 則
@@ -134,7 +134,7 @@ module subroutine diff_prepare(p, g, s)
     end if
   end if
 
-  walls = chn%have_vwall .or. chn%have_pwall      ! 仮想壁面のある計算か(§221)
+  walls = chn%have_vwall .or. chn%have_pwall      ! 仮想壁面のある計算か(§223)
   !$omp parallel do schedule(dynamic) private(i, j) &
   !$omp   default(none) shared(dcp, g, td_mod, s, p, walls)
   ! 全域窓の端でのみ1行縮める(dcp%js+1 とはしないこと)。
@@ -176,7 +176,7 @@ module subroutine diff_neumann(p, g, s)
   integer :: i, j, k, in, jn, im, jm
   logical :: ok, edge, walls
   real :: wnu, tdx, tdy
-  walls = chn%have_vwall .or. chn%have_pwall      ! 仮想壁面のある計算か(§221)
+  walls = chn%have_vwall .or. chn%have_pwall      ! 仮想壁面のある計算か(§223)
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, im, jm, ok, edge, wnu, tdx, tdy) &
   !$omp   default(none) shared(dcp, g, td_mod, s, p, walls)
   do j = max(dcp%js - 1, dcp%jw1), min(dcp%je + 1, dcp%jw2)
@@ -265,7 +265,7 @@ module subroutine diff_wave_visc(p, g, s)
   end if
 
   ! セルの拡散を求め直す(diff_prepare の主ループと同じ範囲・同じ式)
-  walls = chn%have_vwall .or. chn%have_pwall      ! 仮想壁面のある計算か(§221)
+  walls = chn%have_vwall .or. chn%have_pwall      ! 仮想壁面のある計算か(§223)
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, wnu, tdx, tdy) &
   !$omp   default(none) shared(dcp, g, td_mod, s, p, walls)
   do j = max(dcp%js - 1, dcp%jw1 + 1), min(dcp%je + 1, dcp%jw2 - 1)
