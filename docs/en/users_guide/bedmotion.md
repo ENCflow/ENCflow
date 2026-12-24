@@ -367,9 +367,9 @@ Notes:
   the slope collapse at the angle of repose (`f_repose`) of landform change. In
   two tests of the same example, the width after 10 minutes was
   0.9–1.2 times the measured one (angle of repose 33°). With an angle of repose
-  of 60°, however, the breach stopped at 0.2 to 0.6 times this width in trial runs,
-  and levees of cohesive soil have not been checked, so this cannot be used to
-  predict the breach of a real levee.
+  of 60°, however, the breach stopped at 0.3 to 0.5 times the measured width in
+  trial runs, and levees of cohesive soil have not been checked, so this cannot
+  be used to predict the breach of a real levee.
 - The effective width of a resolved-levee breach is close to the number
   of cells × dx and matches the broad-crested weir estimate 1.7·B·H^1.5.
   A virtual-wall breach with f_br_diag = 1 (diagonal edges lowered too)

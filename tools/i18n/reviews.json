@@ -158,8 +158,8 @@
     {
       "source": "docs/users_guide/bedmotion.md",
       "target": "docs/en/users_guide/bedmotion.md",
-      "source_sha256": "fea6935fe09393a0d82b8a00da5a17a1ceb5dcbd97507a58388b37b602726094",
-      "target_sha256": "1eb9a57ff61e591d96395ae5fe2dcff1a53cac23b47208a9186ecee995416994",
+      "source_sha256": "bb78a176f9c9cc7c12176bb225792c60a961f323352d32bc2d989b99d87c11f0",
+      "target_sha256": "686cceb4311c3f7cff6d94abd514c9acfa8d15f9645b5324505d9bc4ef8441e5",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
