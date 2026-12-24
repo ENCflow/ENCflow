@@ -24,6 +24,11 @@ Python の標準ライブラリだけ)。
   (9) 流速            壁に接する陸のセルで、単位幅流量 ÷ 流速が越流水深 h1 の 1 ± TOL_R 倍(壁の端・角でつながる川・
                       長方形のセル・逆止弁を含む)。軸に沿う壁では、壁に直角な流速が q/(2 h1) の 1 ± TOL_R 倍
                       (畦畔は、区画の角を除いた 18 行)
+  (12) 型 3 の辺      壁が側方 Neumann の辺を横切る計算(南北の辺・東西の辺・f_wall_length = 0)。水位が天端より低い
+                      区画で、壁の向こうの水がちょうど 0。越流する区画で、辺に接する行を含む全部の行の R が 1 ± TOL_R
+                      (= 0 では見ない)で、水深・流速・単位幅流量が真ん中の行と TOL_ROW 以内で同じ。壁で囲んだ水路の
+                      水深と流速が、壁のない区画と TOL_FH・TOL_FV 以内で同じ
+                      ((11) 再開 は restart_check.sh)
 f_wall_length = 0 の記録(判定が違いを見分けることの確認):
   (10) 幅の広い川の堤防の R ≥ O_W、海岸堤防の R ≥ O_S、1 サイトの破堤口の R ≥ O_G、26.6° の漏れ ≥ O_L、反転の割合 ≥ O_R、
       海岸堤防の逆止弁の比 ≥ O_F
@@ -49,6 +54,8 @@ REV_HI, D_HI = 0.2, 0.1       # D_HI は m
 TOL_FL = 0.01
 K_REV = 80                    # 反転の割合を数え始めるステップ
 U_MIN = 1.0e-3                # 流速を判定するセルの流速の下限 (m/s)。壁の辺がどれも閉じている(幅のない)セルを除く
+TOL_ROW = 1.0e-6              # 辺に接する行と内側の行の差 (m, m/s, m²/s)
+TOL_FH, TOL_FV = 0.01, 0.02   # 水路と壁のない区画の差 (m, m/s)
 O_W, O_S, O_G, O_L, O_R, O_F = 1.15, 1.7, 1.7, 0.2, 0.9, 1.4
 
 
@@ -185,6 +192,43 @@ def pump(name):
             for k, x in drained(name).items() if k[0] != "none"}
 
 
+def largest(x):
+    """絶対値の最大。値がないか、数でない値(NaN)があれば inf(判定が外れる)。"""
+    return max((abs(v) if v == v else math.inf for v in x), default=math.inf)
+
+
+def along(name, nx, var="H"):
+    """edge・flow の結果。壁に沿う向きを行に、またぐ向きを列にそろえる(_we は行と列を入れ替えた格子)。"""
+    if name.endswith("_we"):
+        return [list(r) for r in zip(*grid(name, M.N_EDGE, nx, var))]
+    return grid(name, nx, M.N_EDGE, var)
+
+
+def edges(name):
+    """型 3 の辺を横切る壁。(越流する区画の行ごとの R, 真ん中の行との差, 水位が天端より低い区画の陸の水深)の一覧。"""
+    F, r, d, dry = {v: along(name, M.NX_EDGE, v) for v in "Huvmn"}, [], [], []
+    for p in M.EDGE:
+        if p.low:
+            dry += [land(p, F["H"], [a]) for a in range(p.na)]
+            continue
+        L = M.DX * (2 if p.kind == "one8" else 1)
+        r += [land(p, F["H"], [a]) * M.DX**2 / (T_OVER * L * M.honma(M.H1)) for a in range(p.na)]
+        d += [g[a][p.i0 + c] - g[p.na // 2][p.i0 + c] for g in F.values() for a in range(p.na) for c in range(p.nc)]
+    return r, d, dry
+
+
+def canal(name):
+    """型 3 の辺を通る水路の流れ。(種類, 水深の行ごとの一覧, 水路に沿う流速の一覧, 陸の水深の合計)。水路は真ん中の列。"""
+    H, V = along(name, M.NX_FLOW), along(name, M.NX_FLOW, "u" if name.endswith("_we") else "v")
+    out = []
+    for p in M.FLOW:
+        w = [p.i0 + c for c in range(p.nc) if p.water(0, c)]
+        if p.kind == "open":
+            w = [p.i0 + p.nc // 2]
+        out.append((p.kind, [[h[i] for i in w] for h in H], [[v[i] for i in w] for v in V], land(p, H, range(p.na))))
+    return out
+
+
 RESULT = []
 
 
@@ -206,6 +250,8 @@ def main():
         fl = {f: flap("drain_flap_wl%d" % f) for f in (1, 0)}
         pm = pump("drain_pump_wl1")
         ve = {c: wall_velocity(c) for c in ("over_wl1", "over_rect", "over_flap")}
+        ed = {c: edges(c) for c in ("edge_ns", "edge_we", "edge_wl0")}
+        cn = [canal(c) for c in ("flow_ns", "flow_we")]
     except (OSError, EOFError, ValueError) as e:
         print("Check_wallflow: cannot read the results (run ./Run.sh first): %s" % e, file=sys.stderr)
         return 2
@@ -265,6 +311,15 @@ def main():
     judge(9, "velocity in %d land cells at the walls: discharge / velocity %.3f to %.3f of the overflow depth, "
              "velocity normal to the walls along the axes %.3f to %.3f of the theory"
           % (len(dp), min(dp), max(dp), min(nm), max(nm)), max(abs(x - 1.0) for x in dp + nm) <= TOL_R)
+
+    dry = largest([x for v in ed.values() for x in v[2]] + [q[3] for c in cn for q in c])
+    er, er0 = ed["edge_ns"][0] + ed["edge_we"][0], ed["edge_wl0"][0]
+    dr = largest(x for v in ed.values() for x in v[1])
+    dh, dv = (largest(x - o[0] for c in cn for q in c[:-1] for row, o in zip(q[k], c[-1][k]) for x in row) for k in (1, 2))
+    judge(12, "walls across Neumann edges: water behind walls that stand above the water %g m, overflow of every row %.3f to %.3f "
+              "(f=0: %.3f to %.3f), rows differ by %.1e at most, canals differ from open water by %.4f m and %.4f m/s at most"
+          % (dry, min(er), max(er), min(er0), max(er0), dr, dh, dv),
+          dry == 0.0 and largest(x - 1.0 for x in er) <= TOL_R and dr <= TOL_ROW and dh <= TOL_FH and dv <= TOL_FV)
 
     ow = min(v for k, (p, v) in enumerate(old) if p.kind == "wide")
     os_ = min(v for k, (p, v) in enumerate(old) if p.kind == "sea")

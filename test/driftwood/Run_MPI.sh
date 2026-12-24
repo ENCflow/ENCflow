@@ -78,4 +78,13 @@ echo ""
 python3 "$sdir/Check_woodjam.py" share result_jamculvshare || rc=1
 compare_serial save_jamculvshare "configuration 6h"
 
+# 構成7: 構成 1 + 規定底面運動の沈下(変位を侵食に数えない)。構成 1 の結果(上で計算した result/・save/)と比べる
+python3 "$sdir/make_bed.py"
+set -o pipefail
+mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_sub.txt | tee -a Screen.log || exit 1
+set +o pipefail
+echo ""
+python3 "$sdir/Check_bedmotion.py" result_sub save_sub -1 || rc=1
+compare_serial save_sub "configuration 7"
+
 exit $rc

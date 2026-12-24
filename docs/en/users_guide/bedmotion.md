@@ -475,6 +475,18 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - Because the displacement is applied incrementally, it does not conflict
   with sediment/landform change (including f_bedslide) or lava flow moving
   z in the same run.
+- The displacement moves the ground as a whole and is not counted as erosion
+  or deposition. The reference elevations from which erosion is measured —
+  erosion entrainment of [driftwood](driftwood.md) (dw_droot), [trees washed
+  out and overturned](vegloss.md) (fn_vegloss) and [fixation of inner-bank
+  bars](geomorph.md#fixation-of-inner-bank-bars) (f_fixation) — move by the
+  same displacement.
+- Quantities fixed as elevations — the crests of levees and the elevation to
+  which a breach lowers them (converted to elevations at the start even when
+  given as heights above the ground), the inverts of culverts and dams, and
+  the water levels at boundaries — do not move. For a structure that subsides
+  with the ground, give the elevations after the subsidence. The floor of a
+  fully breached opening is the present ground, so it moves with it.
 - A restart continues from the same table, treating the displacement at the
   restart time as already applied (for the caveat about saving and
   restarting exactly at a switch time of the step interpolation, see

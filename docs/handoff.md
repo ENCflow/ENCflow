@@ -118,7 +118,6 @@
 - [00bn](handoff/00bn.md) リファクタリングの残り(developer.md §167〜§172): 段 1 基準ビルドの移行(手順 (4) とチュートリアルまで済み。残りは例題の回し直し)・段 3 写しの統合(済み。残りは速さと、ほかの写し)・段 4 m_swflow_enc.f90 の整理(済み。残りは写しのまとめ直し)
 - [00bt](handoff/00bt.md) 例題 examples/tsunami_harbor(2026-12-18 作成。港に入る津波の水理実験の流れと地形変化。developer.md §181)の残り
 - [00db](handoff/00db.md) 放射の辺が幅の狭い水路で波を反射する(2026-12-22。developer.md §213.5)
-- [00cu](handoff/00cu.md) 流木の侵食連行が、規定底面運動の沈下も侵食に数える(2026-12-23 記録。利用者の判断待ち)
 - [00cw](handoff/00cw.md) 放射条件の辺から、時間変化する入射波を入れる(2026-12-23 提案)
 - [00cx](handoff/00cx.md) 津波による土砂の巻き上げと堆積の残り(奥へ運ばれる砂の量・濃度分布の遅れ・粒径階ごとの浮遊砂。2026-12-22。2026-12-23 に §214 を反映。developer.md §214・§212・§213)
 - [00bu](handoff/00bu.md) 浮遊砂の二次流の輸送 susp_secflow と、急な湾曲での飽和 sec_sat・濃い浮遊砂の上限 susp_cmax(2026-12-19。developer.md §182・§183)の残り
@@ -136,8 +135,8 @@
 - [00co](handoff/00co.md) 段を越える・落ちる流れの f_overfall を既定にするか(2026-12-22。developer.md §201)
 - [00cq](handoff/00cq.md) 通過幅の動的な振り替えの塞がり率が、乾いたセルでは地盤の差の符号だけで 0 か 1 に跳ぶ(2026-12-22。developer.md §201.11)
 - [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush(いずれも 2026-12-23 作成。developer.md §202・§204・§216)の残りと、次の候補
-- [00cz](handoff/00cz.md) 側方 Neumann(型 3)の辺に届く仮想壁面(堤防・海岸堤防・畦畔)が、辺の所で水を止めない(2026-12-23 記録。利用者の判断待ち。developer.md §211.5)
 - [00da](handoff/00da.md) 仮想壁面の全壊した破堤口に残っていること(2026-12-24。流れと土砂の扱いは実装済み。developer.md §221)
+- [00dd](handoff/00dd.md) 運動量の拡散項が、仮想壁面(堤防・海岸堤防・水田の畦畔)の両側の流速を混ぜる(2026-12-24 記録。限界はガイドに書いた。直すかどうかは利用者の判断待ち。developer.md §220.4)
 - [00de](handoff/00de.md) 幅が急に狭まる所(門・開口)を通る流量が、1 割ほど多い(2026-12-23 に例題 ea_2d_benchmark の Test 6 で見つけた。developer.md §217.5)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り

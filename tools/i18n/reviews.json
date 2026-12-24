@@ -158,20 +158,20 @@
     {
       "source": "docs/users_guide/bedmotion.md",
       "target": "docs/en/users_guide/bedmotion.md",
-      "source_sha256": "bb78a176f9c9cc7c12176bb225792c60a961f323352d32bc2d989b99d87c11f0",
-      "target_sha256": "686cceb4311c3f7cff6d94abd514c9acfa8d15f9645b5324505d9bc4ef8441e5",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "b80f3ee1eccb05c84f4625b57f528a2174a91b9e89bd833a91d28d9288929a5b",
+      "target_sha256": "06f68561e3a6af15afcc891c0d41a0319f8bb7615053189218c7faa4d5ac7f0d",
+      "reviewer": "Claude (AI assistant; merge of main (levees at lateral Neumann edges and the prescribed bed motion, developer.md §219 and §220) with this branch: the passages that each side changed were compared in Japanese and English; the merged files are the sum of both sides)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/bedmotion_models.md",
       "target": "docs/en/users_guide/bedmotion_models.md",
-      "source_sha256": "335d17936c2a245c42cbde209a8b43be441afb25b292c2cd7a5b192da1d0697a",
-      "target_sha256": "54cf316dd7203fb7e130ac15c391206b3440233b38047ec0fc5111678df1f7b0",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "ee1dcdf3b465b206cdef4d8abbb7948adcdd9d29c5d69ace209aed0da8a70baf",
+      "target_sha256": "d54332c4cf7d8852b54ae166d42cdbd399addfaf889860090b513a0077be7297",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §219): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/bldgdebris.md",
@@ -194,27 +194,27 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "8cf2292f816ba949af96045b35e2796fbca7c7115b5801b457c9843b4f724b6d",
-      "target_sha256": "e633ce6b136a7934a92c9416e826d9470954a783e1e272d81dcb842a86f0b235",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes that link the example ea_2d_benchmark, and the changes that came from main, line by line: same meaning, numbers and link targets",
+      "source_sha256": "536e0773c6c69a1d90947664bc38bf729c7038ce087b13e5aa685daaa1347a41",
+      "target_sha256": "e896166c1699e5c780c7a83b6821b6b3ad2ecbefeb12d3c656427fd518b9639f",
+      "reviewer": "Claude (Claude Code session; merge of main (the ea_2d_benchmark example, developer.md §217) with this branch: the passages that each side changed were read side by side in Japanese and English; after the merge both files are the sum of the changes of both sides (checked by script))",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "097ec87059841f962c33a264dde86c03210d11e0bed675b883471f2ffdcf5f1b",
-      "target_sha256": "41127fd82feff21e3f1d2ef8b05720376f7f6deb965f450eaf3e8f62a0480430",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "b15bc2a9b88012a9cad73bd9415f17faabe2efddbe7f3ee40957dc22feda5f8f",
+      "target_sha256": "a06814f6ebc23aa7b3a14f10589ca1fb769dbbc575be72f12405c1e0fc56d2c8",
+      "reviewer": "Claude (AI assistant; merge of main (levees at lateral Neumann edges and the prescribed bed motion, developer.md §219 and §220) with this branch: the passages that each side changed were compared in Japanese and English; the merged files are the sum of both sides)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "48f79909c8f7af02375da663199e9f11d7529ff777131ef2f09d5cd165576fb2",
-      "target_sha256": "e36aa747e7fdf6d85ad428fa38b093c3dc6fded3cea6d9b5cc2e4ff3404ef12c",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "639e0736e0b0fef2e97ad33ca0988b82015c33c070bd32dd9d29608d10684072",
+      "target_sha256": "6c0f3f9f69a497b9b35fae938d5a08a0c521295bd68db13894da1ab4500f66ad",
+      "reviewer": "Claude (AI assistant; merge of main (levees at lateral Neumann edges and the prescribed bed motion, developer.md §219 and §220) with this branch: the passages that each side changed were compared in Japanese and English; the merged files are the sum of both sides)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -266,29 +266,29 @@
     {
       "source": "docs/users_guide/diffusion.md",
       "target": "docs/en/users_guide/diffusion.md",
-      "source_sha256": "1ced78c3cc69024bdde5db8d6798433b39d8e0dc8cb0e34ed8b30faf2abaaab5",
-      "target_sha256": "895c5af75d1cbc33ac2a1faf72319e86b2e0c3aae72794beb0976f26e04d2ed2",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings, plus the missing back link on user_routines; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "2daae0834e53b917ad7b517a873c3bb120422d21845b700e6a376d9e1bf7a08a",
+      "target_sha256": "dda5447aca43ec47a6c9ef8182ab7bfb5e495fdacdf8abba0d903c33b410849a",
+      "reviewer": "Claude (Claude Code session; compared the new item on walls on the cell boundaries in §6)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/driftwood.md",
       "target": "docs/en/users_guide/driftwood.md",
-      "source_sha256": "0059ec81c50f69dcbd7ea07b49d0dddbb5e1538b2cb3b889a6c96eca6b15bb1c",
-      "target_sha256": "937472aacd19fc2a569bdc4effa73bc31bc58349e2970df1544030138f0f9615",
-      "reviewer": "Claude (Claude Code session; tsunami_treeloss: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "637f2a76fd8e57f652ba8e4349be4c424aa2123d46a18845f748a1200a20db49",
+      "target_sha256": "202e3cdfbb63da35c0c54f94b1a41fdff3d89f03bf49d75d65263e860ca3aca4",
+      "reviewer": "Claude (Claude Code session; displacement of the prescribed bed motion not counted as erosion by driftwood and by the fixation (developer.md §219): the changed passages, tables and numbers of the Japanese and English files were compared passage by passage)",
       "method": "assistant",
       "reviewed_on": "2026-12-23"
     },
     {
       "source": "docs/users_guide/driftwood_models.md",
       "target": "docs/en/users_guide/driftwood_models.md",
-      "source_sha256": "e24277f22ae32eb726084122a5d827bf4dc5f5ce7799caefceede07a98bfd833",
-      "target_sha256": "1892c3dc88330aa616c7b6758a70d8cf4a7cebcc2569f3c91b40a6f44417ae27",
-      "reviewer": "Claude (Claude Code session; loss of trees by scour and overturning (fn_vegloss) added: the new and changed passages were written in Japanese and English in the same work and compared side by side; numbers and code spans of the changed lines compared by script; no other text changed)",
+      "source_sha256": "98bbe379e63649509d08c72a3425ed57581bdc0ef887f97345277881eba11b7c",
+      "target_sha256": "9e7ae7847a254cf262c24b097de24343cdf27596e234156800c1a965b5232c48",
+      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/dry_head_cap.md",
@@ -338,9 +338,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "29245c31a0137a01032b16229fa111b37a914518ecb7113a9b48921d2dc7c6be",
-      "target_sha256": "e444a1587fd1feebab201771c1c99b72dfe0262c2e9b1ae05b694f31ceb50993",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "7ac69e540b63040266460b3b04d52bcec374f2347f74da0b54027c9c56eb9631",
+      "target_sha256": "1471e2e2722efe0019b11aa619ade7d1b8c7a570654b0147ad59b1e3251f0f8b",
+      "reviewer": "Claude (Claude Code session; merge of main (the pond fix, developer.md §218) with this branch: the passages that each side changed were read side by side in Japanese and English; after the merge both files are the sum of the changes of both sides (checked by script))",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -392,11 +392,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "cb21106e760aa971c29f9f8eb2451885abc9b903180040bf97f65874e7778fc5",
-      "target_sha256": "73f1e30f999a30ef2abf2d217c24b2a821321235eddff69e1657f02541b82f8f",
-      "reviewer": "Claude (Claude Code session; merge of main (restart fix, developer.md §7.11) with this branch: both sides' texts were compared before the merge; after it the Japanese and English files are each the sum of the changes of both sides (checked by script; the lines changed on both sides were combined by hand in both languages), and the merged passages were read)",
+      "source_sha256": "67000a5a6b2571a0e272424c1e6be0671677703eefbb774f3028f44b174845b5",
+      "target_sha256": "6ac8a6caf1ed3659d5b446f1daeed3454119ccf26759868540b402d7b151a347",
+      "reviewer": "Claude (Claude Code session; compared the passages changed for walls that cross a lateral Neumann edge)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "docs/users_guide/initial.md",
@@ -554,9 +554,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "6852091b05dcecca8f129ced857027f1565e87bf4693fec9d47aae23d87d0df2",
-      "target_sha256": "1240d4235989a1a0958efd075a001793d4eddc06e8047af54b2188e126e4bedc",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "c086c195b1e8c0084a50635f9d1836c69ddd4c18054dd9d6c3fe562adea1ac23",
+      "target_sha256": "5786eb7c4b0eb259678f8445e88aea9f84841e663a98482f0f572563da023022",
+      "reviewer": "Claude (AI assistant; merge of main (levees at lateral Neumann edges and the prescribed bed motion, developer.md §219 and §220) with this branch: the passages that each side changed were compared in Japanese and English; the merged files are the sum of both sides)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -6566,9 +6566,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "8441100180f6996f436464b5edd4730e1a6519ea9ab6d6bb9a7b8700050e7959",
-      "target_sha256": "f9555617f16b779e8b0189d8d4468eec6693cd314520627ba98cd61fbbc0ee79",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "52e6ff789e266ea48f2390f30ed852d475820427b0dfe8dcbc3963ebfd3adc96",
+      "target_sha256": "ae2937c878ed278c738cdb0ef7133127f6679d419941c4bba3634421ae6327c9",
+      "reviewer": "Claude (AI assistant; merge of main (levees at lateral Neumann edges and the prescribed bed motion, developer.md §219 and §220) with this branch: the passages that each side changed were compared in Japanese and English; the merged files are the sum of both sides)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
@@ -7871,11 +7871,11 @@
     {
       "source": "test/driftwood/README.md",
       "target": "test/driftwood/en/README.md",
-      "source_sha256": "eda6f8b29606ec6a772f39df061432601455468b094145affc13528f3da298f6",
-      "target_sha256": "b0158affbcc8e4ce8bc4801386069dc623b8c9ca241c5c5d1e0c0639f12f09a7",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "93eb34c8b86f82cab017334f7ea9e65b9b3c9d2f39cb93f541417b06dce1062f",
+      "target_sha256": "cef6dfb4dbbc99979307bfbf43df2d71eea728bf0fce97ac0f7529916230ce25",
+      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/driftwood/figs/driftwood.webp",
@@ -8024,11 +8024,11 @@
     {
       "source": "test/fixation/README.md",
       "target": "test/fixation/en/README.md",
-      "source_sha256": "44d007782d7743e657c591ceb949b3d66ff417db576aa7afa836790e7a429c6c",
-      "target_sha256": "594cb70daeb9c8f60cdfaa9c759b2b34623da31a21671f156b0aa395f3ad0cc7",
-      "reviewer": "Claude (Claude Code session; only the number of a cited section of the development record changed, §206 → §214, in both languages; checked with git diff)",
+      "source_sha256": "a3d935c9c048254ff5873a71a0bfdc7ca1b59722024f95078082118f374559be",
+      "target_sha256": "aaf4d19d69b364368b042f68701f59b5b2f400f49378a3e215eaec630b3313de",
+      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-24"
     },
     {
       "source": "test/fixation/figs/result.webp",
@@ -10832,9 +10832,9 @@
     {
       "source": "test/wallflow/README.md",
       "target": "test/wallflow/en/README.md",
-      "source_sha256": "87a332331cde12484815aca664cf2c6348afe190453cfb44b434ee59049f42ef",
-      "target_sha256": "f94ea2c1fd454a011ef4ab9766763a84af0002329fd6c8723f74f16e96ea762c",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "60e6eccca0d48e4cf01f305d1234ec6f0d691f70fb4da193b370fdbb517ccdfd",
+      "target_sha256": "3bd84c4683a33d26d922409af75b54043d26f38dda6425b64b6d18f0eb2a05c1",
+      "reviewer": "Claude (AI assistant; merge of main (levees at lateral Neumann edges and the prescribed bed motion, developer.md §219 and §220) with this branch: the passages that each side changed were compared in Japanese and English; the merged files are the sum of both sides)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

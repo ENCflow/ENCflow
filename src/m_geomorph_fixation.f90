@@ -12,6 +12,8 @@
 !                    定着が失われる = 植生の枯死・表層の軟化。§84.13)、
 !                    zref = max(zref, z)(定着面への堆積は表層を更新)、
 !                    zref − z > dz_reset なら a = 0、zref = z(表層が剥がれる)
+!     規定底面運動(fn_bedmotion)の変位は定着面も地盤と一緒に動くので、浸食に数えない
+!     (m_bedmotion が zref も動かす。§219)
 !   効果(標高・体積には触れない):
 !     τ*c,eff = τ*c·(1 + c_τ·a_donor) を供給(風上)側セルの掃流砂の閾値と
 !     流砂量式に(calc_fluvial ループ 1)、τ*c,b·(1 + c_τ,b·a_b) を側岸侵食の
@@ -26,8 +28,8 @@
 !     m_swflow_enc は allocated なら g%rn の代わりに読む)。流砂の τ* は g%rn の
 !     まま(植生の抵抗は形状抵抗で粒子にかかるせん断ではない)。a の純関数なので
 !     save せず、restore 後は a から作り直す。
-!   状態: s%fx(帯±ハロ。更新は自帯、末尾で par_halo_cell)と基準高 zref
-!     (私有。自帯のみ使用)。私有 save geomorph_fixation.dat(契約 5。
+!   状態: s%fx(帯±ハロ。更新は自帯、末尾で par_halo_cell)と基準高 zref = s%fxz
+!     (自帯のみ使用)。私有 save geomorph_fixation.dat(契約 5。
 !     m_restart の restart_write/read_cell で 2 面。§83)。
 !   無効時は配列未確保・呼び出しなし(ゼロコスト)。
 !======================================================================
@@ -85,8 +87,8 @@ module subroutine init_fixation(gm, p, g, s, list)
   if (.not. allocated(s%fx)) allocate(s%fx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   ! 基準高は番兵 −huge で始める: 最初の更新で乾燥なら zref = z、湿潤なら
   ! max(zref, z) = z が入り、どちらも分岐なしで初期化される
-  allocate(gm%fix%zref(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = -huge(1.0))
-  if (p%f_state_restore > 0) call restore_fixation(gm, p, g, s)
+  allocate(s%fxz(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = -huge(1.0))
+  if (p%f_state_restore > 0) call restore_fixation(p, g, s)
   ! 動的粗度(fix_cn > 0 のときだけ確保 = 0 なら流れ側は g%rn のまま厳密に不変)。
   ! 初期値(restore 後は復元した a から)をここで作る
   if (gm%fix%cn > 0.0) then
@@ -145,18 +147,18 @@ module subroutine update_fixation(gm, p, g, s, dts)
       if (s%h(i,j) <= p%dd) then
         ! 乾燥: 定着が育つ(厳密解)。定着面 = 現在の地盤
         s%fx(i,j) = 1.0 - (1.0 - s%fx(i,j)) * ef
-        gm%fix%zref(i,j) = s%z(i,j)
+        s%fxz(i,j) = s%z(i,j)
       else
         ! 湿潤: 冠水の継続で定着が減衰し(T_dec)、堆積は定着面を押し上げ、
         ! 定着面からの累積浸食が閾値を超えると表層が剥がれて定着が失われる
         if (decay) then
           if (s%fx(i,j) > 0.0) s%fx(i,j) = s%fx(i,j) * ed
         end if
-        if (s%z(i,j) > gm%fix%zref(i,j)) gm%fix%zref(i,j) = s%z(i,j)
-        if (gm%fix%zref(i,j) - s%z(i,j) > gm%fix%dzreset) then
+        if (s%z(i,j) > s%fxz(i,j)) s%fxz(i,j) = s%z(i,j)
+        if (s%fxz(i,j) - s%z(i,j) > gm%fix%dzreset) then
           if (s%fx(i,j) > 0.0) nreset = nreset + 1
           s%fx(i,j) = 0.0
-          gm%fix%zref(i,j) = s%z(i,j)
+          s%fxz(i,j) = s%z(i,j)
         end if
       end if
     end do
@@ -175,7 +177,7 @@ module subroutine dispose_fixation(gm, p, g, s)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
-  if (p%f_state_save > 0) call save_fixation(gm, p, g, s)
+  if (p%f_state_save > 0) call save_fixation(p, g, s)
   ! ランク局所の台帳
   call par_warn("geomorph: fixation reduced the bed load on " // itoa(gm%fix%nfix) &
                 // " edge-updates and was reset by erosion in " // itoa(gm%fix%nreset) // " cell-updates")
@@ -185,8 +187,7 @@ end subroutine
 !----------------------------------------------------------------------
 ! 内部状態の保存・復元(モデル私有ファイル geomorph_fixation.dat。契約5。§7)
 !----------------------------------------------------------------------
-subroutine save_fixation(gm, p, g, s)
-  type(t_geomorph), intent(in) :: gm
+subroutine save_fixation(p, g, s)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
@@ -199,13 +200,12 @@ subroutine save_fixation(gm, p, g, s)
   end if
   ! 帯配列を窓形に集約しながら rank0 が RLE で書く(§83。書き並びは restore と同時に更新)
   call restart_write_cell(un, s%fx)
-  call restart_write_cell(un, gm%fix%zref)
+  call restart_write_cell(un, s%fxz)
   if (is_root) close(un)
 end subroutine
 
 
-subroutine restore_fixation(gm, p, g, s)
-  type(t_geomorph), intent(inout) :: gm
+subroutine restore_fixation(p, g, s)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(inout) :: s
@@ -222,7 +222,7 @@ subroutine restore_fixation(gm, p, g, s)
   end if
   if (is_root) open(newunit=un, file=fname, form='unformatted', status='old')
   call restart_read_cell(un, s%fx)
-  call restart_read_cell(un, gm%fix%zref)
+  call restart_read_cell(un, s%fxz)
   if (is_root) close(un)
   call par_halo_cell(s%fx)
 end subroutine

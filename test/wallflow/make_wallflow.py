@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/wallflow の入力を作る(Run.sh が呼ぶ。Python の標準ライブラリだけ)。
 
-  python3 make_wallflow.py    data_over/・data_hold/・data_drain/・data_restart/ に地形・初期水位・マスク・破堤の
-                              サイトを書き、param_*.txt の格子がこの幾何と合っているか確かめる(違えば終了コード 1)
+  python3 make_wallflow.py    data_over/・data_hold/・data_drain/・data_restart/・data_edge_*/・data_flow_*/ に地形・初期水位・
+                              マスク・破堤のサイトを書き、param_*.txt の格子がこの幾何と合っているか確かめる(違えば終了コード 1)
 
 仮想壁面(セルの境に立つ堤防・海岸堤防・水田の畦畔)を越える流れの検定(&list_enc の f_wall_length)。1 つの格子に、
 領域外の列で仕切った区画を横に並べる。区画の中の壁は、格子の列(行が進む向き)から角 θ だけ傾いて走る。
@@ -20,6 +20,11 @@ tan θ = 0・1/3・1/2・1 なので、階段の模様は 1・3・2・1 行ご�
   restart  幅 1 セルの川(one8 と同じ形。tan θ = 1/2)1 本だけの格子。河床の動く計算を途中で保存して再開した結果を、
         続けて回した結果と比べる(restart_check.sh)。破堤のサイトと水位規定セルは param_restart_breach.txt に、
         河床を上げて戻す変位は data_restart/ に書く
+  edge  短い計算(10 ステップ)。壁が、側方 Neumann の辺(&list_bound_edge の型 3)を横切る。水位が天端の 0.5 m 上の
+        区画で辺に接する行の越流量を、0.5 m 下の区画(low = True)で壁の向こうへ水が出ないかを見る
+  flow  両岸を堤防か海岸堤防で囲んだ、幅 1・3 セルの水路と、壁のない広い水面(open)。どちらも、水路に沿う一様な流れから
+        始め、型 3 の辺を通る流れの水深と流速を比べる
+        edge と flow は、壁が列に沿って走る格子(_ns。南北の辺が型 3)と、行と列を入れ替えた格子(_we。東西の辺が型 3)を作る
 行の番号 j は入力のファイルの先頭行が 1。
 """
 import math
@@ -51,6 +56,9 @@ NX_SUB = 21                   # sub: 列の数。壁は列 NX_SUB//2 の右
 E_DRAIN = (0.5, 1.0)          # drain: 川・海と陸の水位 (m)。陸の水深は 1 m
 E_RST = 1.2                   # restart: 川の初めの水位 (m)。param_restart_breach.txt
 UP_RST, T_RST = 3.0, (5.0, 20.0, 40.0, 55.0)  # restart: 河床を上げる高さ (m) と、上げ始め・上げ終わり・戻し始め・戻し終わり (s)
+N_EDGE = 12                   # edge・flow: 壁に沿う向きのセルの数
+E_FLOW = 1.0                  # flow: 初めの水位 (m)。天端の 1 m 下
+NC_OPEN = 15                  # flow: 壁のない区画の、またぐ向きのセルの数
 
 
 def honma(h):
@@ -71,11 +79,15 @@ def shift(t, a):
 class Panel:
     """壁に沿う向き a(0〜na-1)と、またぐ向き c の区画。turn = True は行と列を入れ替えて置く。"""
 
-    def __init__(self, kind, t, na, turn=False):
-        self.kind, self.t, self.na, self.turn = kind, t, na, turn
+    def __init__(self, kind, t, na, turn=False, low=False):
+        self.kind, self.t, self.na, self.turn, self.low = kind, t, na, turn, low
         self.nc = shift(t, na - 1) + 2 * MARGIN + (1 if kind in ("one8", "one4", "leak") else 0)
         if kind == "sub":
             self.nc = NX_SUB
+        if kind in ("riv3", "sea3"):
+            self.nc += 3
+        if kind == "open":
+            self.nc = NC_OPEN
         self.nx, self.ny = (na, self.nc) if turn else (self.nc, na)
         self.i0 = 0                             # 区画の左端の列(grid_of が決める)
 
@@ -97,6 +109,10 @@ class Panel:
             return c <= NX_SUB // 2
         if self.kind in ("one8", "leak"):
             return c == w
+        if self.kind in ("riv3", "sea3"):       # 幅 3 セルの水路
+            return w <= c < w + 3
+        if self.kind == "open":
+            return True
         if self.kind == "one4":                 # 角の先のセルを足して、辺でつなぐ
             return c == w or (a + 1 < self.na and w < c <= MARGIN + shift(self.t, a + 1))
         return c < w
@@ -129,7 +145,11 @@ OVER += [Panel("ends", SLOPES[0], sum(STRIPS) + len(STRIPS) - 1, True)]
 HOLD = [Panel("leak", t, N_HOLD) for t in SLOPES] + [Panel("sub", SLOPES[0], N_HOLD)]
 DRAIN = [Panel(k, t, NY) for t in SLOPES for k in ("wide", "sea", "none")]
 RESTART = [Panel("one8", SLOPES[2], NY)]
+EDGE = [Panel(k, SLOPES[0], N_EDGE) for k in ("wide", "one8", "sea")]
+EDGE += [Panel(k, t, N_EDGE, low=True) for k in ("wide", "one8", "sea") for t in SLOPES]
+FLOW = [Panel(k, SLOPES[0], N_EDGE) for k in ("one8", "riv3", "sea3", "open")]
 NX_OVER, NX_HOLD, NX_DRAIN, NX_RST = grid_of(OVER), grid_of(HOLD), grid_of(DRAIN), grid_of(RESTART)
+NX_EDGE, NX_FLOW = grid_of(EDGE), grid_of(FLOW)
 
 
 def gap_sites(p):
@@ -213,6 +233,19 @@ def put_restart(p, a, c):
     return dict(z=Z_WATER if w else Z_LAND, eta=E_RST if w else Z_LAND, rw=1 if w else 0)
 
 
+def put_edge(p, a, c):
+    w = p.water(a, c)
+    r = dict(z=Z_WATER if w else Z_LAND, eta=CREST + (-H1 if p.low else H1) if w else Z_LAND)
+    r["ssw" if p.kind == "sea" else "rw"] = 1 if w else 0
+    return r
+
+
+def put_flow(p, a, c):
+    w = p.water(a, c)
+    return dict(z=Z_WATER if w else Z_LAND, eta=E_FLOW if w else Z_LAND, rw=1 if w and p.kind in ("one8", "riv3") else 0,
+                ssw=1 if w and p.kind == "sea3" else 0)
+
+
 def write_motion(d, rw):
     """restart の規定底面運動: 川のセルの河床を UP_RST だけ上げて、元に戻す。"""
     write(os.path.join(d, "up0.txt"), [[0.0] * len(r) for r in rw])
@@ -244,7 +277,8 @@ def write_channel(path, mode=0):
 
 def check_params():
     """param_*.txt の格子がこの幾何と合っているか。"""
-    want = {"over": (NX_OVER, NY), "hold": (NX_HOLD, N_HOLD), "drain": (NX_DRAIN, NY), "restart": (NX_RST, NY)}
+    want = {"over": (NX_OVER, NY), "hold": (NX_HOLD, N_HOLD), "drain": (NX_DRAIN, NY), "restart": (NX_RST, NY),
+            "edge": (NX_EDGE, N_EDGE), "flow": (NX_FLOW, N_EDGE)}
     ok = True
     for f in sorted(os.listdir(HERE)):
         if not (f.startswith("param_") and f.endswith(".txt")):
@@ -255,6 +289,8 @@ def check_params():
             if len(s) == 2 and s[0].strip() in ("nx", "ny", "dx"):
                 v[s[0].strip()] = float(s[1])
         w = want[f[len("param_"):-4].split("_")[0]]
+        if f[:-4].endswith("_we"):                          # 行と列を入れ替えた格子
+            w = w[::-1]
         if (v["nx"], v["ny"]) != w or v["dx"] != DX:
             print("make_wallflow: %s: the grid %s does not match the geometry %s" % (f, v, w), file=sys.stderr)
             ok = False
@@ -266,10 +302,16 @@ def main():
             ("over", OVER, NX_OVER, NY, put_over, ("z", "eta", "mask", "rw", "ssw", "plot")),
             ("hold", HOLD, NX_HOLD, N_HOLD, put_hold, ("z", "eta", "mask", "rw", "ssw")),
             ("drain", DRAIN, NX_DRAIN, NY, put_drain, ("z", "eta", "mask", "rw", "ssw")),
-            ("restart", RESTART, NX_RST, NY, put_restart, ("z", "eta", "rw"))):
+            ("restart", RESTART, NX_RST, NY, put_restart, ("z", "eta", "rw")),
+            ("edge_ns", EDGE, NX_EDGE, N_EDGE, put_edge, ("z", "eta", "mask", "rw", "ssw")),
+            ("edge_we", EDGE, NX_EDGE, N_EDGE, put_edge, ("z", "eta", "mask", "rw", "ssw")),
+            ("flow_ns", FLOW, NX_FLOW, N_EDGE, put_flow, ("z", "eta", "mask", "rw", "ssw")),
+            ("flow_we", FLOW, NX_FLOW, N_EDGE, put_flow, ("z", "eta", "mask", "rw", "ssw"))):
         d = os.path.join(HERE, "data_" + name)
         os.makedirs(d, exist_ok=True)
         v = fill(panels, nx, ny, put)
+        if name.endswith("_we"):                            # 行と列を入れ替える
+            v = {k: [list(r) for r in zip(*x)] for k, x in v.items()}
         dump(d, v, files)
         if name == "restart":
             write_motion(d, v["rw"])

@@ -123,7 +123,9 @@ developer.md §50.5):
     fn_hinit と同形式)を rank0 が読んで scatter(方式2。§11)。
     森林簿・林相図からの材積換算は前処理(§0 方針11・12。
     utils/GIS 側)。
-  - zref: 侵食連行の基準地形(init 時の s%z の写し)。
+  - zref: 侵食連行の基準地形(init 時の s%z の写し)。規定底面運動の変位(地盤ごとの
+    上下で、侵食ではない)を m_bedmotion が一緒に足すので、共有状態の s%dwz に置く
+    (developer.md §219)。
 - **s%dw_active**(logical。m_driftwood_init が設定。sed_active /
   wq_active と同じ様式)。
 - 単位は材積のみ(単一クラス)。本数・質量への換算は後処理
@@ -160,7 +162,7 @@ developer.md §50.5):
   (fx = min(wst, dw_wrec・dt)。レート式は数値的閉包【独自】、
   閾値は校正パラメータ = developer.md §50.5 の文献照合で確定)。判定水深を h+hs(混合流動深)とするのは
   f_out_dmax と同じ理由(土石流では h のみだと過小)。
-- **(b) 侵食連行**: ecum = max(zref − z, 0)(累積侵食深)が
+- **(b) 侵食連行**: ecum = max(zref − z, 0)(累積侵食深。規定底面運動の変位は数えない)が
   dw_droot(根系深)を超えたセルで wst 全量 → hd。z の低下という
   事実だけを見るため、掃流(f_fluvial)・土石流(f_debris)・崩壊
   (f_slide / f_release)のいずれが原因でも自動で効く

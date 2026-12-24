@@ -99,8 +99,10 @@ the same cross-section. In an axis-aligned one-cell channel the blocked
 diagonal openings go to the normal edge; in a diagonal (8-connected)
 one-cell channel the blocked axis openings go to the diagonal edge. Either
 way the passage width becomes the natural width of the cell (axis: the
-cell width; diagonal: cell area / diagonal path length = 0.707 cell width),
-correcting the under-conveyance of one-cell channels regardless of
+cell width; diagonal: cell area / diagonal path length = 0.707 cell width).
+Where a channel crosses a lateral Neumann edge together with its levees, the
+boundary faces are reallocated by the same rule. This corrects the
+under-conveyance of one-cell channels regardless of
 orientation; 0 means no correction (in experiments outside Run.sh of
 [test/bendloss](../../../test/bendloss/en/README.md), the uniform-flow depths of
 straight and diagonal one-cell channels match the Manning values; there is no
@@ -175,6 +177,12 @@ paddy plots (`fn_pd_plot`); the way the length is shared out is ENCflow's own
   levees the edges are not closed.
 - **Walls that end at the edge of the domain**: there is no diagonal edge beyond the
   end, so its 0.293Δ is added to the axis edge.
+- **Walls that reach a lateral Neumann edge**: the outside of a type 3 edge
+  (`f_bc_* = 3`) is the mirror image of the inside ([structure and boundary
+  hydraulics](hydraulics.md#5-edge-boundaries) §5), so the wall continues straight
+  on outside, normal to the edge. The diagonal boundary faces that cross the wall
+  carry the 0.293Δ, and nothing is added to the axis edge. An overflow that is
+  uniform along the wall is the same in the row at the edge as in the rows inside.
 - **Rectangular cells**: the length covered by a diagonal edge depends on which axis
   the wall follows. It is chosen from the arrangement of water and land in the four
   cells that meet at the corner, and is the mean where the arrangement does not
@@ -211,9 +219,9 @@ divided by the head over the crest within 0.6 %.
   the velocity. The overflow does not change, but the velocity in the cells beside the wall is 0.41 times the right value on a
   grid one row wide, 0.59 to 0.74 times in the end rows of a wall and 0.74 to 0.81 times at the corners of a river (trials with
   the panels of the verification case).
-- **Walls that reach a side of type 3 (lateral Neumann)**: no wall stands on the boundary faces of a side with `f_bc_* = 3`.
-  Water passes to the other side of the wall there even when its level is below the crest
-  ([Boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)). Use type 0 (wall) for the sides that a wall reaches.
+- **Walls that meet a lateral Neumann edge obliquely**: outside the edge the wall is taken to continue normal to it, so the
+  overflow in the row at the edge differs from that of the rows inside (1.21 and 0.50 times in a trial with a levee at 45°;
+  [boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 - **`f_wall_length = 0`**: every edge uses its full passage width, and the edges that cross a river are not closed. One
   cell of a wall along a grid axis then counts as 3 × 0.414Δ = 1.243Δ, and the overflow is, per unit length of the wall,
   1.17 to 1.31 times the value of the formula (0.88 to 1.24 times for a river one cell wide joined only at corners). Use
@@ -300,7 +308,8 @@ boundary faces take $`q_b`$.
   Neumann) get one factor per cell, $`q_b = \min(W/W_n, 1)`$. $`W_n`$ is the
   sum of the open face lengths projected onto the channel direction, so
   the total outflow is $`W u h`$ (the boundary cannot drain the small storage
-  of a narrow channel). Inflow faces keep $`q = 1`$ and deliver the
+  of a narrow channel). On a lateral Neumann edge the diagonal faces blocked by
+  levees (§1) are not counted as open. Inflow faces keep $`q = 1`$ and deliver the
   prescribed discharge.
 - **Insensitivity to the width value.** The width is only ever used in ratios capped at 1 (the plan-area
   fraction and the conveyance cap), so any value beyond the cell size gives strictly
@@ -667,6 +676,7 @@ that concern channels (`f_advection_lateral` and others) are in the table of §9
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-24 | Levees and seawalls that reach a lateral Neumann edge (type 3) also hold water and bed load back on the boundary faces of the edge (the overflow is set by the formula of the wall; §1) | Runs in which a levee (`fn_bank`, `bank0`) or a seawall (`fn_seawall`, `seawall0`) reaches a type 3 edge. Before, water passed round to the other side of the wall at the edge even when its level was below the crest (in a trial with a seawall nine cells long and the sea 0.5 m below the crest, 22 m³ per metre of wall within 40 s; with a level 1 m above the crest the overflow was 1.7 times as large). Runs in which no cell at a type 3 edge has a wall on its sides do not change | | §220 |
 | 2026-12-24 | Edges of a breach whose crest has come down to the ground on both sides are solved by the shallow-water equations with the discharge capped at that of the free overflow, instead of a weir formula with the input ground as the crest. The floor is the present ground, and sediment passes (`f_br_flow = 1`; §4) | Runs with breaches (`&list_channel_breach`) that have sites whose remaining fraction becomes 0. Runs with a moving bed change greatly: before, the sediment from the river piled up on the river side of the breach, and the discharge was 0.63 times the observation under the conditions of the full-scale experiment and 0.46 times that of a resolved levee in the river with a low bed (now 1.01 and 0.90 times). In runs with a fixed bed the discharge changes by about 2 % (the peak of the supplement of examples/levee_breach from 135 to 133 m³/s), and on a low, enclosed landside the largest discharge grows by 4 % | `f_br_flow = 0` | §221 |
 | 2026-12-23 | The floor of a breach (§4), and whether the depth of the section shape is measured from the levee crest (§3), are set by the input ground (`fn_z`) instead of the ground at the moment the run starts | Runs that start from a saved state when the ground moved before the save and the run uses a breach (`&list_channel_breach`) or a levee with a section shape (`p_sect_m` > 0). In a restart (`f_state_restore = 1`) these were set again from the ground at the time of the save, so the run did not agree with the uninterrupted run (the virtual-wall run with bed load of §4, saved at 80–120 min and restarted: the total discharge through the breach grew by 7–27 %, and by 33 % with the movable soil limited to 0.5 m; the section shape differed only when the bed was above the crest at the time of the save). In runs that use a saved state as the initial condition (`f_state_restore = 2`), the floor of the breach changes from the inherited ground to the input ground. Runs that do not use a saved state do not change | | §7.11 |
 | 2026-12-23 | The velocity in the cells beside a wall also counts the part of the wall carried by an axis edge that exceeds its passage width (§1) | Runs in which water overflows walls: the velocity in the cells beside walls that end at the edge of the domain and beside rivers one cell wide joined only at corners, and what is computed from it (advection, sediment, drifting objects, trees and so on). Before, in versions after the change in the next row, the overflow was right but the velocity was 0.41 times the right value on a grid one row wide, 0.59 to 0.74 times in the end rows of a wall and 0.74 to 0.81 times at the corners of a river | | §211 |

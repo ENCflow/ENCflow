@@ -1,0 +1,67 @@
+!======================================================================
+! test/wallflow: 側方 Neumann の辺(型 3)を通って、壁で囲んだ水路に沿う流れ(f_wall_length = 1。既定)
+!   両岸を堤防か海岸堤防で囲んだ、幅 1・3 セルの水路と、壁のない広い水面。どちらも、水路に沿う速さ 1 m/s の
+!   一様な流れから始める。東西の辺は型 3(勾配がゼロ)なので、水路の流れは、壁のない区画の流れと同じになるはず。
+!   入力(data_flow_we/)は make_wallflow.py が作る。判定は Check_wallflow.py
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 0.1
+  t0 = 0
+  tt = 2
+  dt_disp = 2
+  dt_file = 2
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_channel = '-'
+  dir_data = 'data_flow_we'
+  dir_result = 'result_flow_we'
+  dir_save = 'save_flow_we'
+  f_state_save = 1          ! 逐次と MPI の結果のバイト比較(Run_MPI.sh)に使う
+  f_output_mode = 2         ! bil(float32)。Check_wallflow.py が読む
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+  f_check_cfl = 0
+/
+
+&list_enc
+  f_wall_length = 1
+/
+
+&list_initial
+  f_htype = 3
+  fn_hinit = 'eta.txt'      ! 初期の水位(床より低いセルは乾く)
+  u0 = 1.0                  ! 初めの流速 (m/s)。水のあるセルだけ
+/
+
+&list_bound_edge
+  f_bc_w = 3
+  f_bc_e = 3
+  f_bc_s = 0
+  f_bc_n = 0
+/
+
+&list_channel
+  bank0 = 2.0               ! 堤防の天端の標高 (m)
+  f_bank_datum = 2
+/
+
+&list_geoinfo
+  nx = 12
+  ny = 49
+  dx = 10
+  dy = 10
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_rntype = 0
+  rn0 = 0.03
+  rn0_rw = 0.03
+  fn_rw = 'rw.txt'
+  fn_seaside = 'ssw.txt'
+  seawall0 = 2.0            ! 海岸堤防の天端の標高 (m)
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 区画の間の行は領域外
+/

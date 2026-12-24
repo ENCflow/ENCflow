@@ -287,6 +287,14 @@ and the diffusion term is computed when `wf_break_visc > 0` even with
   cell width, so the effect of the term is grid dependent. Use at least about
   10 cells across the channel when the transverse velocity distribution is
   the subject.
+- Where there is water on both sides of a wall on the cell boundaries
+  ([levees, seawalls](channel_models.md), paddy ridges), the diffusion term
+  mixes the velocities across the wall (no water passes). In a trial with a
+  river and the water outside its levee, both 2 m deep and started at 1 m/s
+  (60 s, grid spacing 10 m), the velocity of the river cells beside the wall
+  was lower than without the diffusion term by 0.1 % with the zero-equation
+  model, 15 % with a constant viscosity of 1 m²/s and 53 % with 5 m²/s. When
+  both sides of a wall are under water, use model 2 or a small $`\nu`$.
 
 ## 7. Verification cases
 
