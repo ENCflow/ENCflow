@@ -7115,9 +7115,9 @@
     {
       "source": "test/breachflow/README.md",
       "target": "test/breachflow/en/README.md",
-      "source_sha256": "12417dbdb0ae999dd05e71eecf7720034eaf772cf7649c0b4aa7022e7bf0d053",
-      "target_sha256": "3617ba52cc69a0bd77dcbcdbfa38493e0ad4c02333cd9ed2173f3aaca93c22f8",
-      "reviewer": "Claude (Claude Code session; compared the merged paragraphs, tables and numbers of both languages)",
+      "source_sha256": "513c1f27198530bdc3ff009bdec21b88d6762546ee4e5f05628c7c380d6e0a97",
+      "target_sha256": "3676a0f0405e698b7b75d4128ef9d6689e71ca7b92335cc5ff7052f6dd1577e4",
+      "reviewer": "Claude (Claude Code session; compared the revised bullet on the 5 m grid trial, both ratios 0.95, sentence by sentence)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },

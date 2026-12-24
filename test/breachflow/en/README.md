@@ -241,8 +241,9 @@ on p.
   pass.** The weir floor remains the initial ground, and the discharge does not change even when the bed on both sides of the breach
   is scoured by 1 m. With `f_br_flow = 1`, the breach is scoured down to the level of the river bed and the discharge keeps growing
   (Figures 2(d) and 3).
-- **The breach along a river passes about 10 % less than the terrain levee, and the gap narrows on a finer grid.** In a trial on a 5 m
-  grid (not part of this test), the volume is 0.94 times and the discharge after 50 min 0.95 times the terrain levee.
+- **The breach along a river passes a little less than 10 % too little compared with the terrain levee, and the gap narrows on a finer
+  grid.** In a trial on a 5 m grid (not part of this test), both the volume and the discharge after 50 min are 0.95 times those of the
+  terrain levee.
 - **Water and sediment pass in the same way at an edge of type 3 because the breach is taken to continue outside it.** If no sediment
   passed the boundary faces and the lower limit of the driving force were missing there, the bed of the rows next to the edge would
   differ from the middle row by up to 63 mm (not part of this test).
