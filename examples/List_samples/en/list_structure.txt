@@ -141,7 +141,9 @@
 !                                      elevations (m). Mandatory
 !     culv_length(n)  : pipe length L (m). Default 0 (no friction loss)
 !     culv_manning(n) : in-pipe roughness n. Default 0.02
-!     culv_ce(n)      : entrance loss coefficient. Default 0.5
+!     culv_ce(n)      : entrance loss coefficient. Default 0.5 (0.7 for
+!                       wingwalls parallel to the flow, 0.2 for a rounded or
+!                       bevelled upper edge; example culvert_flume)
 !     culv_cw(n)      : free-overflow weir coefficient C. Default Honma's 0.35 (submerged
 !                       overflow C x 0.91/0.35). The step-drop formula for water flowing
 !                       down stairs into underground spaces, mu = 0.544, is C = 0.385
