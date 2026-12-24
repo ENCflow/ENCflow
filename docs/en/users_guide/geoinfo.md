@@ -340,6 +340,15 @@ cell's surface and does not depict the shape below the ground.
   suffices, the surface depth of the cell becomes 0; otherwise the cell takes in its spare capacity, becomes full, and
   the rest flows on as surface water. Rain is added to the surface after the intake of the step, so it is taken in at
   the next step.
+- The capacity is given as a depth over the area of the cell. In a cell with a [channel width](channel.md)
+  (`fn_width`), the pond holds less water, in proportion to the share of the cell that the channel takes up. With a
+  10 m grid, rscap = 1 m in a channel cell 2 m wide holds 20 m³, not 100 m³. To place a storage tank in the middle of
+  a channel, set the width of that cell to 0 (the whole cell is channel); the capacity is then used as given (example
+  [first_flush](../../../examples/first_flush/en/README.md)). In a cell with building porosity (`fn_gv`), the pond
+  also holds less water, in proportion to the porosity.
+- For a pond in a cell that keeps its channel width, the storage columns on the screen and in Log.txt (`S`, `S_surf`) and
+  `ev_pond_m3` of `evap.csv` count more water than the pond holds. They leave out the share of the width, so in the 2 m wide
+  cell above they count 5 times the water. The water and the matter in the pond itself are computed correctly.
 - Only pump intake and evaporation reduce the storage. A pump whose intake cell is a pond draws from hrs. A pump whose
   representative cell is a pond reads hrs with the depth reference (`f_pump_ref = 1`); the water-level reference
   `f_pump_ref = 0` stops the run at start-up. Evaporation draws from hrs after the surface water is used up
@@ -554,6 +563,7 @@ defaults. The basis of soil thickness and specific yield is also in
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md): an example in which rain and a storm surge together flood a town behind a sea mask and a uniform seawall (seawall0).
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): a tsunami example that auto-generates the domain mask from the sea mask (f_masktype = 2) and represents the buildings by porosity (fn_gv).
 - [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): an example that builds the bed from six surveyed sections of a canal and raises the roughness of the bank cells by the length of the slope (fn_rn). The velocity distribution is compared with measurements.
+- [examples/first_flush](../../../examples/first_flush/en/README.md): an example that uses ponds (fn_rscap) in the channel cells as storage tanks for the first flush of a town, and compares how much less load reaches the river for different volumes and places.
 - Annotated list of all parameters: [examples/List_samples/list_geoinfo.txt](../../../examples/List_samples/en/list_geoinfo.txt)
 - Minimal configuration: [tutorials/wave](../../../tutorials/wave/en/README.md) (grid only + a user routine)
 - Real terrain: [tutorials/chichibu](../../../tutorials/chichibu/en/README.md)

@@ -146,6 +146,8 @@ examples/street_washoff/input_*/
 examples/street_washoff/param_*.txt
 examples/canal_tracer/input_*/
 examples/canal_tracer/param_*.txt
+examples/first_flush/input_*/
+examples/first_flush/param_*.txt
 examples/dambreak_bend/input_*/
 examples/dambreak_bend/param_*.txt
 

@@ -667,6 +667,9 @@ interception ratio (meteorological forcing, evapotranspiration, snow, glaciers a
 - [examples/street_washoff](../../../examples/street_washoff/en/README.md): with a rain distribution made from the
   measurements of 144 gauges (`prtype = 2`) and an initial loss of 0.5 mm set from the rise of the runoff, the runoff of a
   street is compared with measurements.
+- [examples/first_flush](../../../examples/first_flush/en/README.md): maps of the initial loss of a town (1 mm on roofs,
+  pavement and roads; 10 mm in gardens, where 80 % of the later rain also soaks in), and four triangular storms, compared by
+  the load that reaches the river.
 - [examples/source_area](../../../examples/source_area/en/README.md): the same rain falls twice on a mountain headwater
   catchment to show the source area of runoff expanding and shrinking. Evapotranspiration and interception are not
   included, so between the rains the soil water decreases only by drainage to the valley.

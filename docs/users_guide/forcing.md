@@ -551,6 +551,8 @@ vevap に数えます)。
   `prval` の各区間の両端を与えた段で表し、豪雨の間だけ表面流が現れる崖の侵食を見ます。
 - [examples/street_washoff](../../examples/street_washoff/README.md): 雨量計 144 個の実測から作った雨の分布
   (`prtype = 2`)と、流出の立ち上がりから決めた初期損失 0.5 mm で、街路の流出を計測と比べます。
+- [examples/first_flush](../../examples/first_flush/README.md): 市街地の初期損失を、屋根・舗装・道路(1 mm)と庭(10 mm。
+  その後の雨の 8 割がしみ込む)の分布で与え、4 通りの三角形の雨で、川へ出る汚れを比べます。
 - [examples/source_area](../../examples/source_area/README.md): 山地の源流域に同じ雨を 2 回降らせ、流出寄与域の
   広がりと縮みを見ます。蒸発散と遮断は入れていないので、雨の合間に土の水が減るのは谷への排水だけです。
 - [examples/snowmelt_frost](../../examples/snowmelt_frost/README.md): 同じ 200 mm の雪の融雪出水(雨なし)を、地面の
