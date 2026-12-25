@@ -138,7 +138,7 @@
 - [00cq](handoff/00cq.md) 通過幅の動的な振り替えの塞がり率が、乾いたセルでは地盤の差の符号だけで 0 か 1 に跳ぶ(2026-12-22。developer.md §201.11)
 - [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush(いずれも 2026-12-23 作成。developer.md §202・§204・§216)の残りと、次の候補
 - [00da](handoff/00da.md) 仮想壁面の全壊した破堤口に残っていること(2026-12-24。流れと土砂の扱いは実装済み。developer.md §226)
-- [00dh](handoff/00dh.md) 壁の向こうの地盤の高さ、初めの流速があるときの最初の 1 ステップの屈曲の項、test/wfdoppler の reference の更新(2026-12-25 記録。利用者の判断待ち。developer.md §229.4・§238.5・§238.7)
+- [00dh](handoff/00dh.md) 壁の向こうの地盤の高さと、初めの流速があるときの最初の 1 ステップの屈曲の項(2026-12-25 記録。利用者の判断待ち。developer.md §229.4・§238.5)
 - [00de](handoff/00de.md) 壁の角の規則(`f_opening_dynamic = 4`)を既定にするかどうかと、規則で直らない口(2026-12-24。規則は実装済み。developer.md §231・§232)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り

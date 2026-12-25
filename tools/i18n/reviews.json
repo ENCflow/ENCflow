@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "108d132f91596aa5e43f059cf62f8ac1a28fc0730057a07d7a4145bd234d62bb",
-      "target_sha256": "1699e2f87c980e343f86d74e17d1f81e2399a7e9b593178ce349fa33b5bb14ad",
-      "reviewer": "Claude (Claude Code session; compared the rows merged from both branches in both languages)",
+      "source_sha256": "b90807f6f21c02ab682dfbbdd30893bebf33cb7c6fbadd42d31205540b477d74",
+      "target_sha256": "aa2aa26779fbe902d5a496253471f56b81aa7550d36ef40860d2350b36432459",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the value of test/wfdoppler)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -11561,38 +11561,38 @@
     {
       "source": "test/wfdoppler/README.md",
       "target": "test/wfdoppler/en/README.md",
-      "source_sha256": "22956a683d77ec4bb9b4fa3a5d375b49a7cf8ad44aceb1dd3ce4b5cb2dd3184c",
-      "target_sha256": "09c43da4d464a91873b334a4ed77239acf8f84608ddaa143f65dfcb604855024",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English source and own-simplification notes",
+      "source_sha256": "0e007704fecb368a6836d72b8949085a8abfa26e38604d2278d11719f735a9b1",
+      "target_sha256": "5b65b9c44537739d24ae59cb63cc64aaab36b6bc235070da97bb5d86a52e6604",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the values of the introduction, the results table and the list below it)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfdoppler/figs/result_block.webp",
       "target": "test/wfdoppler/en/figs/result_block.webp",
-      "source_sha256": "38ee76beb89fddb249ec1f2ebf07a92e579230e67285b28f7abf97dbd4255a40",
-      "target_sha256": "c3ee2c82c96905ae68c77753aa7591e3cd1be11785a615868796f74672c64a38",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "ff764aabfd6854ad3928eb5bddd9fcee5c3db49fda7b5d6592d97e4eee4e9837",
+      "target_sha256": "a738051c9e584ddc0cbc536089b3e97ccf9f3184af54aa7b933ac066496bdf10",
+      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfdoppler/figs/result_flux.webp",
       "target": "test/wfdoppler/en/figs/result_flux.webp",
-      "source_sha256": "eff9268673e53dfbf7abd8a238a2ca428e0f3c919b3de8db4aa06267a5f46cd9",
-      "target_sha256": "a6e7aa3cae9355e7e815dc485ab50f5a35498e4421d3d83154fcd2122813e130",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "ec7fb39470043d468e1c2b4b532f3e36ecf9ef9090228276605cfc50c5dd828c",
+      "target_sha256": "73bf2436ffe90f0a78064e8afc6e375c6bf0cb48c22a4718900107c5aed19df5",
+      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfdoppler/figs/result_river.webp",
       "target": "test/wfdoppler/en/figs/result_river.webp",
-      "source_sha256": "be9d132dc4470baee4d00e1e9f58df802c00ca2d4baa5b18ee3ccade518118b5",
-      "target_sha256": "f8e3ad9c098b213b5d4113df2f4a80dc9cc825fc8f1a078437576c5030fdb061",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "e21409a44cbc8851d072838a73039bb05a8a861c6da352a25c9e7bab11ddf2b9",
+      "target_sha256": "df06851dd20ea5105f7f9a6ed0b9c1581277e1fd21037543bba0525edea6af29",
+      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfdoppler/figs/setup.webp",

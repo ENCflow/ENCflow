@@ -357,7 +357,7 @@
 | 防波堤の陰に回り込む波 | 独立な計算(同じ離散の式を別の解き方で解く) | 最大 2.8e-5 m(沖の波高 1 m)。幾何光学の解とは、陰の縁で最大 0.074 m 違う | [test/wfshadow](../test/wfshadow/README.md) |
 | 波の反射 | 直立壁の解析解・独立な計算(別の解き方) | 2.4e-8 m・6.3e-8 m 以内。流れと組み合わせると、領域を半分にした計算の流速が、全体の計算と 11〜19 % 違う | [test/wfreflect](../test/wfreflect/README.md) |
 | 波による水位の低下・上昇と沿岸流 | Longuet-Higgins・Stewart の式、Bowen らの式、運動量の釣り合い | 低下 0.17 %、上昇の勾配 0.95〜0.99 倍、沿岸流は最大の流速の 0.9〜2.9 % 以内 | [test/wfcurrent](../test/wfcurrent/README.md) |
-| 流れの上の波の変化 | 波の作用量の保存・波が進めなくなる流速 | 逆流 1.9e-6、順流 1.05e-4 | [test/wfdoppler](../test/wfdoppler/README.md) |
+| 流れの上の波の変化 | 波の作用量の保存・波が進めなくなる流速 | 逆流 1.2e-7、順流 1.05e-4 | [test/wfdoppler](../test/wfdoppler/README.md) |
 | 波による砂の巻き上げと輸送 | 独立な計算(Soulsby 1997・Ruessink ら 2012 の式) | 5e-7 以内(底面の乱れは 1.0e-5) | [test/wfsed](../test/wfsed/README.md) |
 | 波が打ち上がる範囲の砂の輸送 | Larson ら (2004) などの式 | 4.9e-15(格子に 45° の汀線は 2.6e-7 以内) | [test/wfswash](../test/wfswash/README.md) |
 | 汀線の凹凸の減衰と成長 | Ashton・Murray (2006) の線形理論 | 減衰の速さ 1.03 倍、成長の速さ 0.77 倍 | [test/wave_shore](../test/wave_shore/README.md) |
