@@ -50,7 +50,8 @@ class Result:
                 except ValueError:
                     pass
         a = np.array(v)
-        return a[:, 0] * 3600.0, (a[:, 2] + a[:, 3]) * 100.0
+        shift = 0.0 if self.ext == "nest" else self.ext * mi.D0 / np.sqrt(9.8 * mi.H0)   # long: 延ばした区間を長波が通る時間
+        return a[:, 0] * 3600.0 - shift, (a[:, 2] + a[:, 3]) * 100.0
 
     def levels(self):
         """陸のセルに届いた水面の高さ (m)。届かなければ nan"""

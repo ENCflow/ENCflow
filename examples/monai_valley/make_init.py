@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data_noaa")
 D0 = 0.014                                                 # 地形の点の間隔 (m)
 GAUGES = ((5, 4.521, 1.196), (7, 4.521, 1.696), (9, 4.521, 2.196))   # 番号、x、y (m)
+H0 = 0.13535                                               # 沖の端の水深 (m)
 EXT = 300                                                  # long で延ばす長さ(1.4 cm のセルの数。4.2 m)
 I0, J0, NI, NJ = 304, 46, 88, 112                          # 子格子の左上の親セル(1 始まり)と、親セルで数えた大きさ
 _NH = {"f_nonhydrostatic": "1", "nh_hmin": "0.01", "f_nh_slope": "1"}
@@ -33,7 +34,7 @@ CASES = {"base": (1, 0, {}), "c_base": (2, 0, {}),
          "c_n000": (2, 0, {"rn0": "0.0"}), "c_n030": (2, 0, {"rn0": "0.030"}),
          "c_dd1": (2, 0, {"dd": "0.001", "dv": "0.001"}), "c_dd05": (2, 0, {"dd": "0.00005", "dv": "0.00005"}),
          "c_grav2": (2, 0, {"f_gravity_correction": "2"}), "c_dthalf": (2, 0, {"dt": "0.004"}),
-         "c_long": (2, EXT, {}), "c_tc": (2, 0, {"f_time_center": "1"}), "c_front": (2, 0, {"f_front_velocity": "1"}),
+         "c_long": (2, EXT, {"tt": "26.2"}), "c_tc": (2, 0, {"f_time_center": "1"}), "c_front": (2, 0, {"f_front_velocity": "1"}),
          "c_cap2": (2, 0, {"f_hcap_upwind": "2"}), "c_open4": (2, 0, {"f_opening_dynamic": "4"}), "c_head5": (2, 0, {"f_hcap_upwind": "3", "f_dry_head_cap": "5"}),
          "c_nh": (2, 0, _NH), "c_nhbr": (2, 0, _BR), "c_head0": (2, 0, {"f_dry_head_cap": "0"}), "dx7": (1, "nest", {"fn_nest": "nest_dx7.txt"}), "dx7_child": (0.5, 0, {}),
          "c_adv1": (2, 0, {"f_advection_scheme": "2"})}
