@@ -85,6 +85,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [tsunami_mangrove/](tsunami_mangrove/) | マングローブの模型林が津波を弱める水理実験(Tomiczek ら 2020)で、林の背後の水深と建物の力を計測と比べる | 樹木・樹林の抵抗 fn_vegdrag1〜3・fn_vegtop1〜3(根と幹の 3 層)、領域マスク(建物の模型)、水位規定セル &list_bound_stage、自由流出 f_bc_e、プローブ |
 | [rip_current/](rip_current/) | 沿岸砂州の溝と波状の汀線の湾入部に立つ離岸流を、波と流れの片方向・双方向の結合で比べる | 沿岸の波浪場 fn_wavefield(波の外力 wf_flow、流れによる波の変化 f_wf_current、砕波による水平混合 wf_break_visc、反射の辺 wf_bc_side)、背景粘性 f_diffusion_term |
 | [rip_current_lab/](rip_current_lab/) | 溝のある沿岸砂州の水槽実験(Haller ら 2002)を計算し、離岸流の速さと波高・平均水位を計測と比べる | 沿岸の波浪場 fn_wavefield(規則波 wf_wavetype、波の外力 wf_flow、流れによる波の変化 f_wf_current、反射の辺 wf_bc_side)、背景粘性 f_diffusion_term |
+| [longshore_lab/](longshore_lab/) | 斜めの波が起こす沿岸流の水槽実験(Hamilton・Ebersole 2001)を計算し、流速・波高・水位を計測と比べる | 沿岸の波浪場 fn_wavefield(波の外力 wf_flow、砕波による水平混合 wf_break_visc、方向ビン wf_ntheta、側方 Neumann の辺 wf_bc_side)、水槽のポンプの循環(区間流入 &list_bound_inflow と負の内部ソース &list_bound_source) |
 | [meander/](meander/) | 氾濫原の正弦波状の河道が蛇行を発達させる過程。外岸の後退、内岸砂州の成長・定着と氾濫原化を見る | 掃流砂の方向補正 fluv_slope・f_secflow、側岸侵食 f_berode、安息角崩落 f_repose、定着 f_fixation、給砂 |
 | [meander_cutoff/](meander_cutoff/) | 蛇行ループが出水で陸を越える流れや河岸の後退だけで短絡し、旧河道が滞水域になって埋まり始める過程を見る | 同上 + 崩落土塊 f_rockfall、区間流入の時系列 |
 | [delta/](delta/) | 給砂河川が海盆に作る河口デルタ。砂泥比・出水と植生・波・潮汐を一つずつ加え、型ごとに要る機構と形の違いを見る | 容量給砂 fluv_bcfeed、浮遊泥 f_bedfines、定着 f_fixation、沿岸漂砂 fn_wave、波浪場 fn_wavefield、潮位 fn_tide |
@@ -138,6 +139,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 津波 → 幹のまわりの乱れによる林床の侵食 → 根の支えの減少 → 倒木 → 抵抗の減った所への流れの集中 → 倒木の広がりと流木(波の高さと、林床が掘れるかどうかで変わる): [tsunami_treeloss/](tsunami_treeloss/)。
 - 津波の段波 → 斜面の上端の樹林(根と幹の抗力)→ 林の中で遅くなる流れと林の前への反射 → 林の背後の建物に届く水深と力(水理実験の計測との比較。樹林なしでは建物の前面の噴き上がりを表せず、林の背後の水深を 2 倍以上に見積もる): [tsunami_mangrove/](tsunami_mangrove/)。
 - 波の砕波 → 岸沿いの平均水位の上がり方の違い → 溝・湾入部へ集まる沿岸方向の流れ → 離岸流 → 流れに逆らう波の高まりと砕波が離岸流を押し戻す(波と流れの結合の選び方で離岸流の速さが大きく違う。水槽実験の計測との比較): [rip_current/](rip_current/)、[rip_current_lab/](rip_current_lab/)。
+- 斜めに寄せる波の砕波 → 岸に沿う力 → 沿岸流 → 底面の摩擦との釣り合い(大型水槽の実験の計測との比較。どこまでも続く海浜として計算すると沖へ広がりすぎ、水槽の両端とポンプごと計算すると計測に近づく): [longshore_lab/](longshore_lab/)。
 - ダム破壊 → 乾いた水路を進む前縁 → 直角の曲がりの外側の壁で止まって盛り上がる → 下流へ押し出される流れと、上流へ遡る段波(水路実験の計測との比較。前縁の到達は合い、段波は遅れる): [dambreak_bend/](dambreak_bend/)。
 - 給水槽からの急な出水 → 谷を下る洪水 → 建物群の前の跳水 → 道の斜めの波と反射(水理実験の計測との比較。格子の大きさと向きへの依存): [toce_urban/](toce_urban/)。
 - 川の流量の増加 → 道路の盛土のカルバートの流入口の水没 → 上流の水位の上昇(水路実験の計測との比較。水没しないうちは流量が少なめ、深く水没すると多めに出る): [culvert_flume/](culvert_flume/)。

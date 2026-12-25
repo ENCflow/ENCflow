@@ -172,8 +172,13 @@ below.
 
 - **To look at longshore currents**: give a directional spreading (default 20°;
   unidirectional waves with zero spreading refract too slowly and produce a false
-  alongshore force offshore of the surf zone). The cross-shore distribution of the
-  longshore current can be smoothed with the horizontal mixing by wave breaking
+  alongshore force offshore of the surf zone; to compare with a basin experiment with
+  unidirectional waves, keep the spreading at 0 and raise the number of bins to about
+  `wf_ntheta = 240`: [examples/longshore_lab](../../../examples/longshore_lab/en/README.md)).
+  The current takes time to balance the wave force, so run at least three times the time
+  it needs at the depth you want to look at
+  ([explanation](wavefield_models.md#67-time-and-distance-for-a-longshore-current-to-balance-the-wave-force)).
+  The cross-shore distribution of the longshore current can be smoothed with the horizontal mixing by wave breaking
   `wf_break_visc` (&list_enc; its strength is a calibration quantity;
   [horizontal mixing by wave breaking](#horizontal-mixing-by-wave-breaking-wf_break_visc-of-list_enc)).
 - **To combine the change of waves by currents with the wave-driven flow**
@@ -265,6 +270,11 @@ reflection; absorbed in the ledger).
   corners (a diagonal does not pass waves when both cells beside it are cells that waves do not
   pass through; a rule deliberately different from the shallow water flow, which passes water
   through a one-cell-wide diagonal channel).
+- The virtual walls that stand on edges ([seawalls](geoinfo.md#seawall), channel levees and the
+  like) stop only the flow; waves pass through them. Represent a breakwater that is to block
+  waves by the ground elevation. A partition that does not block waves in the first place, such
+  as a thin plate set along the direction of the waves, can be represented by such a wall
+  ([examples/longshore_lab](../../../examples/longshore_lab/en/README.md)).
 
 ### Quasi-steady and unsteady
 
@@ -307,7 +317,10 @@ real diffraction (waves bending into a shadow).
   solutions. Waves that have started breaking do not go on breaking and decaying where the water
   deepens, so the wave height in the trough behind a longshore bar comes out too high (1.0–1.8
   times the measurement in a basin experiment with regular waves;
-  [examples/rip_current_lab](../../../examples/rip_current_lab/en/README.md)).
+  [examples/rip_current_lab](../../../examples/rip_current_lab/en/README.md)). The steepening of the
+  waves just before they break (nonlinear shoaling) is not represented either, so the wave height
+  near the breaker point comes out too low (up to 17 % below the measurement;
+  [examples/longshore_lab](../../../examples/longshore_lab/en/README.md)).
 - The **bottom friction** `wf_fw` defaults to 0 (none).
 
 The formulas are in the [explanation](wavefield_models.md#5-breaking-bottom-friction-and-the-limit).
@@ -747,8 +760,10 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   than Snell's law** (with N_θ = 40 and 20° incidence the direction at the breaker point is
   about 1.5° too large). The alongshore radiation stress S_xy is sensitive to the direction,
   so a false alongshore force appears offshore of the surf zone (about 5% of the force in
-  the surf zone; about 1% with a spreading of 20°). To look at longshore currents, give a
-  directional spreading or increase the number of bins.
+  the surf zone; about 1% with a spreading of 20°). Its size varies with the waves: in an example
+  with regular waves in a basin it is 11 % with 40 bins and 2 % with 240 bins
+  ([examples/longshore_lab](../../../examples/longshore_lab/en/README.md)). To look at longshore
+  currents, give a directional spreading or increase the number of bins.
 - **Sea-mask cells (sw) are outside the wave domain.** Represent the offshore by ordinary
   cells with sea-bed topography and place the incident boundary on the outer sides.
 - Cells with a building porosity gv < 1 and sub-grid channel width / cross-section cells
@@ -771,7 +786,12 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   closed form by 6.3 to 7.7 %, within 1 % with 2; the longshore transport of test/wfsed is about
   3 % smaller than with 2). It is a bias of the friction of diagonal openings, and its cause and a
   remedy are unresolved ([known biases of the passage-width adjustment](passage_width.md#7-limits-and-known-biases-of-the-adjustment)).
-  The beach of test/wfcurrent and examples/delta set 2 explicitly.
+  The beach of test/wfcurrent, examples/delta and examples/longshore_lab set 2 explicitly.
+- **The longshore current seaward of the surf zone can come out too strong and too wide**: when an
+  experiment with irregular waves in a large basin is computed as an endless beach, the maximum
+  velocity is 1.03 times the measured one but lies 2 m farther offshore, and at the outer edge of
+  the surf zone the velocity is 2.4 times the measured one. When the end walls and pumps of the basin
+  are included, it is 1.3 times there ([examples/longshore_lab](../../../examples/longshore_lab/en/README.md)).
 - **Blocked waves are only removed as wave action**; reflection at the blocking point
   (conversion to short waves) is not represented. With one representative period, blocking
   happens to all the energy at once (real waves are blocked from the short components of the
@@ -866,6 +886,10 @@ The following combinations stop the run at the start.
 - [examples/rip_current_lab](../../../examples/rip_current_lab/en/README.md): basin experiments on a
   barred beach with rip channels (Haller et al. 2002) computed with regular waves; the rip speed,
   wave height, mean water level, flux and longshore velocity are compared with the measurements.
+- [examples/longshore_lab](../../../examples/longshore_lab/en/README.md): large-basin experiments on the
+  longshore current driven by oblique waves (Hamilton and Ebersole 2001), computed both as an endless
+  beach and as the whole basin whose pumps recirculate the flow; the longshore current, wave height
+  and mean water level are compared with the measurements.
 - Format examples: [examples/List_samples/en/list_wavefield.txt](../../../examples/List_samples/en/list_wavefield.txt)
 - For test/wfshoal, wfshadow, wfreflect, wfcurrent, wfdoppler and wfsed, the CI (nightly) checks that the
   results with MPI np = 1, 2 and 4 are bit-identical to the serial reference. test/wfswash only

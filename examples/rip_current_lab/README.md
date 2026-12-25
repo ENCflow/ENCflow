@@ -321,6 +321,7 @@ x' < 0 と x' > 0、「溝の沖」と「溝の中」は溝の中心の測線の
 - [沿岸の波浪場](../../docs/users_guide/wavefield.md)(規則波 `wf_wavetype`、波の外力 `wf_flow`、流れによる波の変化
   `f_wf_current`、背景粘性)
 - [沿岸の波浪場の解説](../../docs/users_guide/wavefield_models.md)(式と既定値の出典)
-- 例題 [rip_current](../rip_current/README.md)(野外の規模の、沿岸砂州の溝と波状の汀線の離岸流)
+- 例題 [rip_current](../rip_current/README.md)(野外の規模の、沿岸砂州の溝と波状の汀線の離岸流)、
+  [longshore_lab](../longshore_lab/README.md)(斜めに寄せる波が起こす沿岸流の大型水槽の実験)
 - 検定 [test/wfcurrent](../../test/wfcurrent/README.md)(セットアップ・沿岸流・戻り流れ)、
   [test/wfdoppler](../../test/wfdoppler/README.md)(流れによる波の変化)

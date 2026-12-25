@@ -448,6 +448,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - [test/wqbound](../../../test/wqbound/en/README.md): check that a water-level cell acts as outside water for water-quality substances (it passes on the substance that flows in without storing it, and backflow brings in water at the boundary concentration).
 - [test/nest_identity](../../../test/nest_identity/en/README.md): the `flather` configuration compares a nested boundary driven by a still-water parent with a stand-alone radiation boundary.
 - [test/nhcurrent](../../../test/nhcurrent/en/README.md): prescribed-stage settings that maintain a uniform current and generate a sinusoidal wave.
+- [examples/longshore_lab](../../../examples/longshore_lab/en/README.md): an example that gives the recirculation of the 20 pumps of a basin as pairs of a segment inflow and a negative internal source (extraction of the same discharge).
 - [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): an example with prescribed water level cells at both ends of a canal reach, set to the measured level. The discharge is fitted with the roughness, and the water surface and velocity are compared with measurements.
 - Annotated example of all parameters: [examples/List_samples/list_boundary.txt](../../../examples/List_samples/en/list_boundary.txt)
 - Edge boundaries (walls compared with long-wave radiation): [tutorials/wave](../../../tutorials/wave/en/README.md) Step 3

@@ -517,6 +517,14 @@ varies across the stream.
   (up to 0.54 m²/s; `wf_break_visc = 1`) changed the maximum current by
   −3.3 % and the spread of the profile by +3.8 %. This is consistent with the
   two being of the same order of magnitude.
+  The example of a basin experiment,
+  [longshore_lab](../../../examples/longshore_lab/en/README.md#sensitivity)
+  (Δ = 0.25 m), compares an alongshore-uniform strip with a run without the
+  advection term (`f_govequation = 1`). In a flow that is uniform alongshore
+  the advection term should be zero, so the difference is the size of the
+  numerical diffusion. The maximum current differs by 2 % with irregular waves
+  and by 6 % with regular waves, whose current changes abruptly at the breaker
+  point; just offshore of that point the velocity differs by a factor of 2.
 
 A rule of thumb (an estimate of this page): compare the time
 $`T_d = B^2/D`$ in which a profile of width $`B`$ across the stream is

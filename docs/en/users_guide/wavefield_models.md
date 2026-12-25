@@ -487,6 +487,52 @@ one cell inward can let the inflow keep strengthening at the inflow side of a fl
 alongshore (developer.md §90.16 and §90.19; for the difference from earlier versions, see §8 of
 [Hydraulics of structures and boundaries](hydraulics.md)).
 
+### 6.7 Time and distance for a longshore current to balance the wave force
+
+A longshore current does not reach a steady speed as soon as the wave force acts. It approaches the speed at
+which bed friction balances the force, and this takes some time. For a flow that is uniform alongshore and
+without horizontal mixing, the equation of motion of the alongshore velocity V is
+
+```math
+\frac{\partial V}{\partial t} = \frac{F}{\rho h} - \frac{c_f U}{h}\,V
+```
+
+where F is the alongshore component of the wave force, h the depth, c_f the bed friction coefficient and U the
+friction speed (the current and the orbital velocity of the waves combined). If U is taken as constant, V
+approaches the balanced velocity F/(ρ c_f U) exponentially. The time T this takes, and the distance L the flow
+travels during T, are
+
+```math
+T = \frac{h}{c_f U},\qquad L = V\,T
+```
+
+After three times T, V is 95 % of the balanced velocity. In deeper water there is more water to push and the
+friction coefficient is smaller, so both T and L are longer. A trial calculation with a Manning roughness of 0.02, a wave
+height H_rms of 0.4 times the depth (orbital velocity from the long-wave formula) and V = 0.8 m/s gives the
+following values.
+
+| Depth | Time T | Distance L |
+|---|---|---|
+| 1 m | 4 min | 0.2 km |
+| 2 m | 10 min | 0.5 km |
+| 4 m | 21 min | 1.0 km |
+
+With `wf_flow = 2`, ENCflow uses $`c_f = g n_m^2/h^{1/3}`$ and $`U = \sqrt{|\mathbf u^E|^2 + (1.16\,u_{rms})^2}`$
+(§6.3). T and L can be computed from the depth, the velocity and the near-bed orbital velocity (outputs H, u, v
+and Wu). Use them as follows.
+
+- **Length of the run**: make it at least three times T at the depth you want to look at. In the example of a
+  laboratory basin ([examples/longshore_lab](../../../examples/longshore_lab/en/README.md), test 8E), T is 174 s
+  at a depth of 0.19 m and 621 s at 0.44 m. The velocity reached 95 % of its final value after 570 s and 1440 s
+  (including the 60 s over which the force is ramped up).
+- **Near walls, groynes and inflow ends**: within about three times L of such an end, the longshore current is not
+  in balance with the wave force. The velocity there changes with the conditions at the end (where the wall is, how
+  the inflow is given), so calibrating the roughness on it gives a biased value. When comparing with an experiment
+  in a basin closed by walls at both ends, compare the length of the basin with L.
+
+T and L are rough guides that ignore horizontal mixing, the momentum carried by the cross-shore flow and the
+alongshore slope of the water surface (**original estimate**).
+
 ## 7. Change of waves by currents (f_wf_current)
 
 ### 7.1 Doppler shift and blocking
@@ -920,6 +966,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/wfsed](../../../test/wfsed/en/README.md) | Action on sediment | Compares the transport and equilibrium concentration under stirring with independently assembled formulas of Soulsby (1997), u_a with Ruessink et al. (2012), and longshore transport with CERC. Also checks the direction of erosion and recovery, conservation of sediment and the stirring by breaking turbulence |
 | [test/wfswash](../../../test/wfswash/en/README.md) | Swash-zone transport | Compares the amount of one bed update with the formulas of Larson et al. (2004) and Larson & Wamsley (2007). Also checks no change at the equilibrium slope, the runup limit, a 45° shoreline, the cliff front and conservation of sediment |
 | [examples/delta](../../../examples/delta/en/README.md) | A river delta (wfsed) | A morphological run of 1500 h combining the wave field, process-based sediment transport, swash-zone transport and background viscosity, and the comparison with and without the swash-zone transport |
+| [examples/longshore_lab](../../../examples/longshore_lab/en/README.md) | Large-basin experiments on longshore currents | Compares the cross-shore distributions of the longshore current, wave height and mean water level with the measurements. Also looks at the momentum budget and at the time and distance the current needs to reach balance (§6.7) |
 
 For test/wfshoal, wfreflect, wfcurrent, wfdoppler, wfsed and wfswash, it is also checked that a run
 continued after a restart is byte-identical to an uninterrupted run. For test/wfshoal, wfshadow,
