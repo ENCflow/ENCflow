@@ -123,7 +123,9 @@ shape.
   - The coefficient stays at 0.04 m²/s in `release` and `leak`, where the discharge changes on the way. The strength of the mixing falls to
     about $`0.4\,h\,u_*`$ after the release. In a real river the mixing grows with the discharge. Compared with that, the runs overestimate the
     concentration at the right bank by 10 to 20 % and give less than half of the concentration at the left bank. For this reason the results of
-    the release are shown for the right bank only.
+    the release are shown for the right bank only. With `wq_disp_t` of the
+    [river dispersion](../../../docs/en/users_guide/wq.md#river-dispersion-wq_disp_l-wq_disp_t), the mixing follows the discharge
+    ([Guide for use in other rivers](#guide-for-use-in-other-rivers)).
 - **Edge depth on sloping banks**: `f_hcap_upwind = 3` and `f_dry_head_cap = 5` are used together. They reduce the extra resistance that
   appears in a river with sloping banks and act on the velocity near the banks (`edge0` in [Sensitivity](#sensitivity); [cap of the edge depth, §4.2](../../../docs/en/users_guide/dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope)).
 - **Time**: The time step is 0.4 s (0.35 s in the cases where the discharge reaches 200 m³/s). The flow settles for 40 minutes before the
@@ -421,6 +423,13 @@ time series shifted by 10 minutes each.
   alone spreads the substance to the far bank faster than a real river does. The strength of the mixing in a run can be worked out
   backwards from a run without a mixing coefficient, as in `mix0`. Add only the missing part with `wq_diff`. When the time for which the
   intake stops matters, also run a grid with half the cell size and compare.
+- **Short spills, and rivers whose discharge changes**: Use the
+  [river dispersion](../../../docs/en/users_guide/wq.md#river-dispersion-wq_disp_l-wq_disp_t) in place of `wq_diff`.
+  - For a spill shorter than 10 minutes, add the dispersion along the flow (`wq_disp_l` = 5.93). Without it, the peak concentration is
+    overestimated.
+  - When the discharge changes on the way, give the mixing across the river with `wq_disp_t`. The mixing then follows the depth and the
+    velocity, and the concentration at the far bank can be read as well. Choose the value so that it gives the guide value
+    together with the numerical diffusion of the grid (for the river of this example on the 4 m grid, 0.35 gives about $`0.6\,h\,u_*`$).
 - **Time for the flow to settle**: When a run starts with zero velocity, the water surface oscillates between the upper and the lower end of
   the river. The period is 4 times the length of the river divided by the wave speed $`\sqrt{gh}`$, about 40 minutes here. The friction at
   the bed damps the oscillation, so it lasts longer at a low flow. Before the substance enters, check that the discharge through the
@@ -451,6 +460,7 @@ time series shifted by 10 minutes each.
 - **The spreading along the flow by the velocity difference over the depth is not included.** The time that the pollution takes to pass is
   underestimated. For spills shorter than 10 minutes, the peak concentration is overestimated as well
   ([explanation of the water-quality model, §7.1](../../../docs/en/users_guide/wq_models.md#71-how-a-substance-spreads-in-rivers-and-lakes)).
+  `wq_disp_l` of the [river dispersion](../../../docs/en/users_guide/wq.md#river-dispersion-wq_disp_l-wq_disp_t) adds it.
 - **The exchange of water with the side pools changes with the grid size.** A 4 m grid represents the eddies at the mouth of a pool only
   roughly.
 - **Adsorption, settling and decay are not included.** When hexavalent chromium is reduced to the trivalent form, it attaches to sand and mud.
@@ -505,6 +515,8 @@ time series shifted by 10 minutes each.
 ## Related documents
 
 - [Horizontal mixing in the water-quality chapter](../../../docs/en/users_guide/wq.md#horizontal-mixing-wq_diff) (how to use `wq_diff`)
+- [River dispersion in the water-quality chapter](../../../docs/en/users_guide/wq.md#river-dispersion-wq_disp_l-wq_disp_t) (how to use
+  `wq_disp_l` and `wq_disp_t`, and guide values)
 - [Horizontal mixing in the explanation of the water-quality model](../../../docs/en/users_guide/wq_models.md#7-horizontal-mixing) (mechanisms
   of mixing and dispersion, sources of the coefficients, limits)
 - [Boundary conditions chapter](../../../docs/en/users_guide/boundary.md) (section inflow and prescribed water level cells)

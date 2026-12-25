@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """test/wqsalt の図: 塩分まわりの水質の追加(水平の混合・析出と溶解・海から入る水の濃度・初期濃度の分布)と、
-可能蒸発散の時系列入力を確かめる 15 の構成。
+可能蒸発散の時系列入力を確かめる 16 の構成。
 
-  python3 Fig.py        → figs/setup.webp(混合と初期濃度の 9 構成の配置)・figs/setup_salt.webp(析出・溶解・海・
+  python3 Fig.py        → figs/setup.webp(混合と初期濃度の 10 構成の配置)・figs/setup_salt.webp(析出・溶解・海・
                           蒸発散の構成の配置と外力)・figs/result.webp(理論・式との比較)・figs/result_check.webp
                           (全判定の値と許容)
   python3 Fig.py en     → en/figs/ に英語ラベル版
@@ -307,6 +307,70 @@ def s_mixwd(ax):
     ax.set_title(T('(e) mixwd: 河道の列で仕切る', '(e) mixwd: a column of channel cells'))
 
 
+RIVER = (('東西の川', 'east-west river'), ('曲がる川', 'winding river'), ('斜めの川', 'diagonal river'))
+
+
+def river_band(ax, cells, ny, dx, wid, **kw):
+    """1 セル幅の川の水面。セルの中心を結ぶ折れ線のまわりの幅 wid の帯(両端はセルの半分だけ延ばす)"""
+    pts = [center(i + 1, j + 1, ny, dx, dx) for i, j in cells]
+    ext = [[1.5 * p[k] - 0.5 * q[k] for k in (0, 1)] for p, q in ((pts[0], pts[1]), (pts[-1], pts[-2]))]
+    pts = [ext[0]] + pts + [ext[1]]
+    for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
+        r = wid / 2 / math.hypot(x1 - x0, y1 - y0)
+        px, py = -(y1 - y0) * r, (x1 - x0) * r
+        ax.fill([x0 + px, x1 + px, x1 - px, x0 - px], [y0 + py, y1 + py, y1 - py, y0 - py], color=F.WATER, lw=0, **kw)
+    for x, y in pts[1:-1]:
+        ax.add_patch(Circle((x, y), wid / 2, fc=F.WATER, ec='none', **kw))
+
+
+def s_mixriv(ax, zoom):
+    """mixriv の平面図(ax)と、曲がる川・斜めの川の拡大(zoom)"""
+    p = nml('param_mixriv.txt')
+    nx, ny, dx = int(g(p, 'nx')), int(g(p, 'ny')), g(p, 'dx')
+    rw, wid = txt(g(p, 'fn_rw')), txt(g(p, 'fn_width')).max()
+    lines = CK.rivers([[1.0 if v > 0 else 0.0 for v in r] for r in rw])
+    w, hh = nx * dx, ny * dx
+    F.rect(ax, 0, 0, w, hh, F.HIGH)
+    frame(ax, w, hh)
+    rate, ton, tot = injection(p)
+    for k, cells in enumerate(lines):
+        river_band(ax, cells, ny, dx, 2.0 * wid, zorder=1.3)
+        i, j = (int(v) for v in p['wq_pt_cell'][(1, k + 1)][:2])
+        x, y = center(i, j, ny, dx, dx)
+        source(ax, x, y)
+        F.label(ax, x + 14, y - 14, T(*RIVER[k]), ha='left', va='top')
+    F.label(ax, 0.05 * w, 0.42 * hh, T('乾いた地面\n(高さ 2 m)', 'dry land\n(2 m high)'), ha='left', va='center')
+    F.note(ax, 0, hh + 12, T('深さ %.0f m の静水、D = %g m²/s\n投入は %.0f kg ずつ' % (g(p, 'e0'), g(p, 'wq_diff'), tot / 1000),
+                             'still water %.0f m deep, D = %g m²/s\ninjections of %.0f kg each'
+                             % (g(p, 'e0'), g(p, 'wq_diff'), tot / 1000)), ha='left', va='bottom')
+    plan_axes(ax, w, hh)
+    ax.set_ylim(-10, hh + 95)
+    ax.set_title(T('(j) mixriv: セルより狭い川の中', '(j) mixriv: rivers narrower than the cell'))
+    for a, k, m in zip(zoom, (1, 2), (17, 15)):
+        cells = lines[k]
+        cx, cy = center(cells[m][0] + 1, cells[m][1] + 1, ny, dx, dx)
+        x0, x1, y0, y1 = cx - 2.5 * dx, cx + 2.5 * dx, cy - 1.5 * dx, cy + 1.5 * dx
+        F.rect(a, x0, y0, x1 - x0, y1 - y0, F.HIGH, zorder=1)
+        river_band(a, cells, ny, dx, wid, zorder=2)
+        for u in range(6):
+            a.plot([x0 + u * dx] * 2, [y0, y1], color='white', lw=1.0, zorder=3)
+        for v in range(4):
+            a.plot([x0, x1], [y0 + v * dx] * 2, color='white', lw=1.0, zorder=3)
+        pts = [center(q[0] + 1, q[1] + 1, ny, dx, dx) for q in cells]
+        a.plot([q[0] for q in pts], [q[1] for q in pts], '-o', color=F.SERIES[1], lw=1.4, ms=5, zorder=5)
+        half = [math.hypot(pts[n + 1][0] - pts[n][0], pts[n + 1][1] - pts[n][1]) / 2 for n in range(len(pts) - 1)]
+        for n in range(m - 1, m + 2):
+            if y0 < pts[n][1] < y1:
+                F.label(a, pts[n][0], pts[n][1] - 0.2 * dx, '%.3f' % (wid * (half[n - 1] + half[n]) / dx ** 2),
+                        ha='center', va='top')
+        a.set_aspect('equal')
+        a.set_xlim(x0, x1)
+        a.set_ylim(y0, y1)
+        a.set_xlabel('x (m)')
+        a.set_ylabel('y (m)')
+        a.set_title(T('(j) の拡大: %s' % RIVER[k][0], '(j) close-up: %s' % RIVER[k][1]))
+
+
 def s_c0map(ax):
     p = nml('param_c0map.txt')
     c0 = txt(g(p, 'fn_wq_c0'))
@@ -397,7 +461,7 @@ def s_mixplot(ax):
 
 
 def setup():
-    fig, ax = F.figure(3, 3, width=11.0, height=9.6, gridspec_kw=dict(hspace=0.5, wspace=0.32))
+    fig, ax = F.figure(4, 3, width=11.0, height=13.0, gridspec_kw=dict(hspace=0.5, wspace=0.32))
     s_mix(ax[0, 0])
     s_mixflow(ax[0, 1])
     s_mixwall(ax[0, 2])
@@ -407,6 +471,7 @@ def setup():
     s_mixbank(ax[2, 0])
     s_mixsea(ax[2, 1])
     s_mixplot(ax[2, 2])
+    s_mixriv(ax[3, 0], (ax[3, 1], ax[3, 2]))
     F.save(fig, 'setup.webp')
 
 
@@ -652,6 +717,26 @@ def v_mix(a):
                 led=abs(L['mass_surface_g'][-1] - L['in_point_g'][-1]) / L['in_point_g'][-1])
 
 
+def v_river(a):
+    """川ごとの、出力ごとの川に沿った分散と、判定の量"""
+    res, nx, ny, dx, d = a[0], int(a[1]), int(a[2]), float(a[3]), float(a[4])
+    t1, n1, t2, n2 = float(a[5]), int(a[6]), float(a[7]), int(a[8])
+    c, h = {}, CK.read_bil(os.path.join(HERE, res, 'H%04d.bil' % n2), nx, ny)
+    frac = CK.read_bil(os.path.join(HERE, res, 'A0000.bil'), nx, ny)
+    lines = CK.rivers(h)
+    times = {n: t for n, t in frames(res) if t > 0}
+    for n in times:
+        c[n] = CK.read_bil(os.path.join(HERE, res, 'C%04d.bil' % n), nx, ny)
+    mo = {n: [CK.river_moments(c[n], h, frac, q, dx) for q in lines] for n in times}
+    want = 2.0 * d * (t2 - t1)
+    L = ledger(res)
+    inp = L['in_point_g'][-1]
+    return dict(mo=mo, t=times, var=[abs(q2[1] - q1[1] - want) / want for q1, q2 in zip(mo[n1], mo[n2])],
+                dm=max(abs(q2[0] - q1[0]) / q1[0] for q1, q2 in zip(mo[n1], mo[n2])),
+                dry=np.abs(np.array(c[n2])[np.array(h) <= 0.01]).max(),
+                led=abs(L['mass_surface_g'][-1] - inp) / inp, mass=abs(sum(q[0] for q in mo[n2]) - inp) / inp)
+
+
 def v_uniform(a):
     res, nx, ny, c0 = a[0], int(a[1]), int(a[2]), float(a[3])
     dev = 0.0
@@ -843,13 +928,13 @@ def values():
                 mixwall=v_wall(A['result_mixwall'][1]), mixbank=v_vwall(A['result_mixbank'][1]),
                 mixsea=v_vwall(A['result_mixsea'][1]), mixplot=v_vwall(A['result_mixplot'][1]),
                 mixgv=v_gv(A['result_mixgv'][1]),
-                mixwd=v_gv(A['result_mixwd'][1]), sat=v_sat(A['result_sat'][1]), dis=v_dis(A['result_dis'][1]),
+                mixwd=v_gv(A['result_mixwd'][1]), mixriv=v_river(A['result_mixriv'][1]), sat=v_sat(A['result_sat'][1]), dis=v_dis(A['result_dis'][1]),
                 disk=v_disk(A['result_disk'][1]), inf=v_inf(A['result_inf'][1]), sea=v_sea(A['result_sea'][1]),
                 c0map=v_c0map(A['result_c0map'][1]), evts=v_evts(A['result_evts'][1]))
 
 
 # ---------------------------------------------------------------- 結果図 1: 理論・式との比較
-def r_mix(ax, v):
+def r_mix(ax, v, riv):
     ts = {n: t for n, t in frames('result_mix')}
     ns = sorted(v['mo'])
     t = np.array([ts[n] for n in ns])
@@ -861,15 +946,19 @@ def r_mix(ax, v):
             label=T('理論 $\\sigma^2(t_1) + 2D(t - t_1)$', 'theory $\\sigma^2(t_1) + 2D(t - t_1)$'))
     ax.plot(t, vx, 'o', ms=7, mfc='none', mew=1.4, color=F.SERIES[0], label=T('x 方向', 'x direction'))
     ax.plot(t, vy, '+', ms=9, mew=1.4, color=F.SERIES[1], label=T('y 方向', 'y direction'))
-    F.note(ax, 0.97, 0.05, T('増分の相対差\nx %s・y %s\n共分散の増分 %s' % (sci(v['vx']), sci(v['vy']), sci(v['cov'])),
-                             'relative difference of\nthe increment: x %s, y %s\ncovariance %s'
-                             % (sci(v['vx']), sci(v['vy']), sci(v['cov']))),
+    for k, (mk, ms) in enumerate((('s', 11), ('D', 15), ('o', 24))):
+        ax.plot([riv['t'][n] for n in sorted(riv['mo'])], [riv['mo'][n][k][1] for n in sorted(riv['mo'])], mk, ms=ms,
+                mfc='none', mew=1.2, color=F.SERIES[2 + k], label='mixriv: ' + T(*RIVER[k]))
+    F.note(ax, 0.97, 0.05, T('増分の相対差\nmix %s\nmixriv %s 以下' % (sci(max(v['vx'], v['vy'])), sci(max(riv['var']))),
+                             'relative difference\nof the increment:\nmix %s, mixriv ≤ %s'
+                             % (sci(max(v['vx'], v['vy'])), sci(max(riv['var'])))),
            transform=ax.transAxes, ha='right', va='bottom')
     ax.set_xlabel(T('時刻 (s)', 'time (s)'))
     ax.set_ylabel(T('分布の分散 (m²)', 'variance of the map (m²)'))
-    ax.legend(loc='upper left')
+    ax.set_ylim(100, 1000)
+    ax.legend(loc='upper left', markerscale=0.45)
     F.grid(ax)
-    ax.set_title(T('(a) mix: 分散の増え方', '(a) mix: growth of the variance'))
+    ax.set_title(T('(a) mix・mixriv: 分散の増え方', '(a) mix, mixriv: growth of the variance'))
 
 
 def r_sat(ax, v):
@@ -1007,7 +1096,7 @@ def r_evts(ax, v):
 
 def result(v):
     fig, ax = F.figure(2, 3, width=11.0, height=7.0, gridspec_kw=dict(hspace=0.45, wspace=0.32))
-    r_mix(ax[0, 0], v['mix'])
+    r_mix(ax[0, 0], v['mix'], v['mixriv'])
     r_sat(ax[0, 1], v['sat'])
     r_disk(ax[0, 2], v['disk'], v['dis'])
     r_inf(ax[1, 0], v['inf'])
@@ -1039,7 +1128,13 @@ def rows_left(v):
                 (T('%s: 濃度 − 投入 ÷ 体積' % c, '%s: C − injected ÷ volume' % c), g_['conc'], TOL['gv']),
                 (T('%s: 台帳(地表 − 投入)' % c, '%s: ledger (surface − injected)' % c), g_['led'], TOL['ledger']),
                 (T('%s: 分布の質量 − 投入' % c, '%s: map mass − injected' % c), g_['mass'], TOL['mass'])]
-    return out
+    r = v['mixriv']
+    out += [(T('mixriv: %sの分散の増分' % ja, 'mixriv: variance, %s' % en), q, TOL['var'])
+            for (ja, en), q in zip(RIVER, r['var'])]
+    return out + [(T('mixriv: 川ごとの質量の変化', 'mixriv: change of the river mass'), r['dm'], TOL['mass']),
+                  (T('mixriv: 陸の濃度', 'mixriv: concentration on the land'), r['dry'], 0.0),
+                  (T('mixriv: 台帳(地表 − 投入)', 'mixriv: ledger (surface − injected)'), r['led'], TOL['ledger']),
+                  (T('mixriv: 分布の質量 − 投入', 'mixriv: map mass − injected'), r['mass'], TOL['mass'])]
 
 
 def rows_right(v):
@@ -1090,7 +1185,7 @@ def check_panel(ax, rows, title):
 
 
 def result_check(v):
-    fig, ax = F.figure(1, 2, width=11.0, height=6.8, gridspec_kw=dict(wspace=1.05))
+    fig, ax = F.figure(1, 2, width=11.0, height=8.0, gridspec_kw=dict(wspace=1.05))
     check_panel(ax[0], rows_left(v), T('(a) 水平の混合', '(a) Horizontal mixing'))
     check_panel(ax[1], rows_right(v), T('(b) 初期濃度・海・析出・溶解・浸透・蒸発散',
                                         '(b) Initial values, sea, precipitation, dissolution,\ninfiltration, evaporation'))

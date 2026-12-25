@@ -7,6 +7,7 @@ submodule(m_swflow_enc) m_swflow_enc_scalar
   !   halo_solid_classes・advect_solid_classes・commit_solid_classes・stage_solid_classes:
   !                        粒径階ごとの土砂柱 s%hsk の輸送(geomorph の f_bedmix と f_debris。§139)
   !   sedsec_prepare     : 浮遊砂の二次流の輸送の速度 α_s r (−v, u) をステップの頭に求める(§182)
+  !   disp_prepare       : 水質の分散(流れの方向 D_L・横断 D_T)のセルごとの係数をステップの頭に求める(§243)
   !   呼ぶのは親 m_swflow_enc の m_swflow_enc_calc(ステップの中)と complete(コミット)。インターフェースは
   !   親に置く。私有の状態は持たない: 読むのは引数と、親の変数群 opt・geo・chn・sct・bcs
   !--------------------------------------------------------------------
@@ -15,7 +16,7 @@ submodule(m_swflow_enc) m_swflow_enc_scalar
   use m_geoinfo, only : t_geoinfo
   use m_boundary, only : t_boundary
   use m_state, only : t_state
-  use m_parallel, only : dcp, par_halo_cell
+  use m_parallel, only : dcp, par_halo_cell, par_warn
   use m_secflow, only : secflow_susp   ! 浮遊砂の二次流の輸送の横断流速比 α_s r(§182)
   implicit none
 
@@ -106,6 +107,8 @@ end subroutine
 !       (河道の堤防・海岸堤防・水田の畦畔と落水口)のエッジは移流だけ。§187)。側方 Neumann の辺の外は
 !       鏡像のセルが続くとみなす(斜めの面で、辺に沿った隣のセルとの間に流束が出る。§240)。
 !       0・省略の呼び出しはビット不変。安定条件は init_geometry の後で m_swflow_enc_init が検査する
+!     - disp(任意。水質の分散。§243)が真なら、dcoef と同じリンクに、流れの向きに合わせた分散の流束
+!       (disp_flux)を足す。係数は disp_prepare がステップの頭に求めた sx%dsp。偽・省略の呼び出しはビット不変
 !     - xrow(任意。水質の台帳。§30.9)を渡すと、系外との出入りを自帯の行
 !       部分和(g)に積む: 1 = 海セルへの流出、2 = 開いた辺から外への流出、
 !       3 = 開いた辺から内への流入。数えるのは c1 の更新と同じ流束 × 供給元
@@ -115,7 +118,7 @@ end subroutine
 !       記録場が 7 列以上あれば、海セルから入った量を列 7 に分ける(水質の csea と、海セルが
 !       量を持つ塩水層。§146)。7 列未満(浮遊砂)は列 1 に符号つきで積む
 !----------------------------------------------------------------------
-module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea, secd)
+module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoef, csea, secd, disp)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
@@ -136,6 +139,8 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
                                                      !   省略時 0 = 海セルの c/h。上の契約。§145)
   logical, intent(in), optional :: secd              ! 真なら二次流の輸送 α_s r (−v, u) を足す(浮遊砂。
                                                      !   省略時は偽。上の契約。§182)
+  logical, intent(in), optional :: disp              ! 真なら流れの向きに合わせた分散を足す(水質だけ。
+                                                     !   省略時は偽。上の契約。§243)
   integer :: i, j, k
   integer :: in, jn, ie, je
   integer :: iu, ju, id, jd, iuu, juu   ! 風上・風下・さらに風上のセル(MUSCL。§78)
@@ -148,6 +153,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   real(real64) :: acell8, dmx
   logical :: has_cbin, muscl, nmn, use_eul, okn, okuu, stk, asym, has_x
   logical :: use_sec, use_drift          ! 二次流の輸送を足す(secd)、水と違う流束で運ぶ(eul か secd)
+  logical :: use_disp, use_mix           ! 分散を足す(disp)、勾配に比例する流束を足す(dcoef か disp)
   integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
   real, parameter :: sign_e(1:8) = [1., 1., 1., 1., -1., -1., -1., -1.]
 
@@ -157,6 +163,9 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   if (has_x) nxc = size(xrow, 2)
   dco = 0.0
   if (present(dcoef)) dco = dcoef
+  use_disp = .false.
+  if (present(disp)) use_disp = disp
+  use_mix = dco > 0.0 .or. use_disp
   cse = 0.0
   if (present(csea)) cse = csea
   acell8 = real(g%dx, real64) * real(g%dy, real64)
@@ -177,7 +186,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   !$omp                                      iu, ju, id, jd, iuu, juu, cdn, cuu, im, jm, nmn, qsx, qsy, &
   !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin, qdf, wl) &
   !$omp   default(none) shared(dcp, g, c1, c, chn, s, p, bcs, dco, sct, geo, sx, use_drift, use_sec, cse, has_cbin, &
-  !$omp                        cbin, muscl, has_x, sh, acell8, xrow, nxc, stk, asym, rs)
+  !$omp                        cbin, muscl, has_x, sh, acell8, xrow, nxc, stk, asym, rs, use_disp, use_mix)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%sw(i,j) > 0) cycle
@@ -203,12 +212,15 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         ! 濃度の勾配に比例する拡散の流束 D·h_e·(C_i − C_n)/Δr を足す。界面の水深 h_e は浅い側
         ! (矩形換算水深)、通過幅係数は移流と同じ(閉じた開口は通さない)。家屋の空隙率と
         ! 河道の平面積率は小さい側を掛ける(リンクの開いている割合の目安。独自の簡略化)。
+        ! 河道どうしのリンクは、通過幅係数がすでに川幅で頭打ち(build_channel_frw の幅キャップ)なので、
+        ! 平面積率を掛けない(掛けると川幅を二重に数え、川に沿った混合が 川幅/セルの幅 倍に弱まる。§237.10)。
         ! 流束は両側のセルから同じ値で数えるので質量を保存し、一様な濃度は一様のまま。
         ! 仮想壁面のエッジ(河道の堤防・海岸堤防・水田の畦畔と落水口。mixing_wall)は、
         ! 越流中も通さない(壁を越える水が運ぶ分は下の移流が数える。開いた破堤口は壁でない。§187)
         ! 側方 Neumann の辺の外の隣は、鏡像のセルにする(§240)。辺の法線方向の面と角の外の鏡像は自セルで、
         ! 濃度の差がない。斜めの面では、辺に沿った隣のセルとの間に流束が出る。系外との出入りなので台帳に数える
-        if (dco > 0.0) then
+        ! 分散(disp。§243)は、同じ条件のリンクに、流れの向きに合わせた流束を足す(鏡像のセルの扱いも同じ)
+        if (use_mix) then
           im = in
           jm = jn
           nmn = .false.
@@ -230,9 +242,17 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
               if (chn%have_frw) fw = chn%frw(ke(k),ie,je)
               if (chn%have_fwd) fw = fw * chn%fwd(ke(k),ie,je)
               amin = min(s%gv(i,j), s%gv(im,jm))
-              if (chn%have_width) amin = amin * min(chn%wfrac(i,j), chn%wfrac(im,jm))
-              qdf = dco * min(vhc, vhn) * (c(i,j) / vhc - c(im,jm) / vhn) / geo%w8dr(k) &
-                    * geo%mn2dh(k) * fw * amin
+              if (chn%have_width) then
+                if (g%rw(i,j) <= 0 .or. g%rw(im,jm) <= 0) amin = amin * min(chn%wfrac(i,j), chn%wfrac(im,jm))
+              end if
+              qdf = 0.0
+              if (dco > 0.0) then
+                qdf = dco * min(vhc, vhn) * (c(i,j) / vhc - c(im,jm) / vhn) / geo%w8dr(k) &
+                      * geo%mn2dh(k) * fw * amin
+              end if
+              if (use_disp) then
+                qdf = qdf + amin * disp_flux(p, g, s, sx, c, i, j, k, im, jm, nmn, abs(sx%mn1(ke(k),ie,je)), fw, vhc, vhn)
+              end if
               c1(i,j) = c1(i,j) - qdf * winv / s%gv(i,j)
               if (has_x .and. nmn) then
                 dmx = real(qdf, real64) * acell8
@@ -449,6 +469,199 @@ pure subroutine sed_drift(s, sx, stk, asym, sec, rs, ci, cj, qx, qy)
   qx = s%h(ci,cj) * qx
   qy = s%h(ci,cj) * qy
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 水質の分散のセルごとの係数 sx%dsp をステップの頭に求める(§243)
+!   分散のテンソル D = D_T I + (D_L − D_T) e eᵀ(e は流れの向き。D_L = α_L h u*、D_T = α_T h u*)を、
+!   8 近傍のリンクの重みに分ける。斜めのリンクに S = |D_xy|/(Δx Δy)(D_xy の符号が合う斜めの組だけ)、
+!   軸のリンクに D_xx/Δx² − S と D_yy/Δy² − S を置くと、一様な D で ∇·(D∇C) の 2 次精度の差分になる。
+!   D_L/D_T が 5.83(= 3 + 2√2。Δx = Δy のとき)以下ならどの向きでも重みは 0 以上、それより大きいと、軸にも
+!   45 度にも沿わない流れで軸の重みの片方が負になる(負の重みのリンクは disp_flux が勾配を抑える)。
+!   h u* は運動量のゼロ方程式モデル(m_swflow_enc_diff の f_diffusion_term = 2)と同じ √g n |V| h^(5/6)(Manning 則の
+!   摩擦速度 u* = √g n |V| h^(-1/6))。
+!   陽解法の安定数(8 本のリンクの重みの絶対値の和)が sx%dsp_lim を超えるセルは、分散の全体(重み・D_T・分散の
+!   長さ)を同じ割合で縮める。起きたら最初の 1 度だけ警告し、終了時(m_swflow_enc_dispose)に数をまとめる。
+!   呼ぶのは m_swflow_enc_calc のステップの頭(ハロ交換の直後。この後の continuous がセルの流速を自帯だけ書き換える
+!   ので、移流の直前では帯の境界で新旧の流速が混ざる)。advect_scalar がリンクの両側の値を読むので、自帯と隣の 1 行を、
+!   交換ずみの h・u・v・vv から冗長に求める(追加の交換は不要)。毎ステップ求め直すので保存しない
+!----------------------------------------------------------------------
+module subroutine disp_prepare(p, g, s, sx)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  type(t_enc_status), intent(inout) :: sx
+  integer :: i, j, nlim
+  real :: hus, dt, dd, ex, ey, sxy, snum, smax, vh, sg
+  real, parameter :: r56 = 5.0 / 6.0
+  character(len=400) :: msg
+
+  sg = sqrt(p%gg)
+  nlim = 0
+  smax = 0.0
+  !$omp parallel do schedule(dynamic) private(i, j, hus, dt, dd, ex, ey, sxy, snum, vh) &
+  !$omp                               reduction(+:nlim) reduction(max:smax) &
+  !$omp   default(none) shared(dcp, g, s, p, sx, sct, sg)
+  do j = max(dcp%jw1, dcp%js - 1), min(dcp%jw2, dcp%je + 1)
+    do i = g%wx(1,j), g%wx(2,j)
+      ! 乾湿の移り変わりで前のステップの値が残らないように、毎回消す
+      sx%dsp(:,i,j) = 0.0
+      if (g%x(i,j) <= 0) cycle
+      if (g%sw(i,j) > 0) cycle
+      if (s%h(i,j) < p%dd) cycle
+      if (s%vv(i,j) <= 0.0) cycle
+      hus = sg * g%rn(i,j) * s%vv(i,j) * s%h(i,j)**r56
+      dt = s%cq_dt * hus * p%dt                        ! D_T dt
+      dd = (s%cq_dl - s%cq_dt) * hus * p%dt            ! (D_L − D_T) dt
+      ex = s%u(i,j) / s%vv(i,j)
+      ey = s%v(i,j) / s%vv(i,j)
+      sxy = dd * ex * ey / (g%dx * g%dy)
+      sx%dsp(1,i,j) = (dt + dd * ex * ex) / g%dx**2 - abs(sxy)
+      sx%dsp(2,i,j) = (dt + dd * ey * ey) / g%dy**2 - abs(sxy)
+      sx%dsp(3,i,j) = max(sxy, 0.0)
+      sx%dsp(4,i,j) = max(-sxy, 0.0)
+      sx%dsp(5,i,j) = dt
+      sx%dsp(6,i,j) = dd / s%vv(i,j)
+      vh = s%h(i,j)
+      if (sct%have_sect) vh = sect_v(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
+      sx%dsp(7,i,j) = s%vv(i,j) * vh
+      snum = 2 * sum(abs(sx%dsp(1:4,i,j)))
+      if (snum > sx%dsp_lim) then
+        sx%dsp(1:6,i,j) = sx%dsp(1:6,i,j) * (sx%dsp_lim / snum)
+        if (j >= dcp%js .and. j <= dcp%je) then
+          nlim = nlim + 1
+          smax = max(smax, snum)
+        end if
+      end if
+    end do
+  end do
+  !$omp end parallel do
+
+  if (nlim > 0) then
+    if (sx%dsp_nst == 0) then
+      write(msg, '(a,i0,3(a,g0.4),a)') &
+        "swflow_enc: the dispersion of water quality (wq_disp_l, wq_disp_t) is too large for dt in ", nlim, &
+        " cells at t = ", s%t, " s (stability number up to ", smax, ", limit ", sx%dsp_lim, &
+        "); it is reduced there (reduce dt). Further steps are only counted"
+      call par_warn(trim(msg))
+    end if
+    sx%dsp_nst = sx%dsp_nst + 1
+    sx%dsp_smax = max(sx%dsp_smax, smax)
+  end if
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 水質の分散の流束: リンク k(セル (i,j) から近傍 (in,jn))を通って出ていく量(1 ステップ・セルの平面積あたり。§243)
+!   両側とも水のある陸のセルで、仮想壁面でないリンクだけに呼ばれる。ua = リンクの単位幅流量の絶対値(時刻 n+1。
+!   移流と同じ mn1)、fw = 通過幅係数(frw·fwd)、vhc・vhn = 両側の水深(矩形換算)。空隙率・平面積率は呼ぶ側が掛ける
+!   ので、ここの流量は空隙の中の値で数える(家屋の空隙率がある計算の mn1 は辺の通過率を含む。§148)。
+!   mir = 側方 Neumann の辺の斜めの面(§240)。(in,jn) は鏡像のセル(辺に沿った隣のセル)。リンクの脇の 2 つも、この
+!   2 つのセルの鏡像で、水がある(塞がれない)ので、下の「開いた水面」の形だけで数える。
+!   開いた水面の形と、両側が閉じた 1 本の流路(1 セル幅の川)の形を、横の開口が塞がれている割合で混ぜる(独自):
+!     開いた水面: disp_prepare の 8 近傍の重み × 濃度の差(負の重みは disp_diff が差を抑える)
+!     1 本の流路: 1 次元の分散の式。流れの方向の分 (D_L − D_T) h ΔC/Δr を、リンクを流れる流量で
+!                 ((D_L − D_T)/|V|) |q| ΔC/Δr と書き、等方の分 D_T h ΔC/Δr を足す。流れの向きを使わないので、格子の
+!                 向きと合わない川・曲がる川でも、川に沿った分散が D_L になる(8 近傍の重みでは、閉じたリンクに
+!                 配った分が失われる)。流れのない行き止まりの支流には、流れの方向の分散が入らない
+!   割合は、塞がれた開口を振り替えた通過幅の倍率 b = fw/qw(qw は川幅の頭打ち)から chg = (b − 1)/(b_max − 1)。
+!   開いた水面の重みは (1 − chg) 倍にする。流れの方向の分は、リンクが流れに沿うときだけ補うように、b に単位幅流量の比
+!   ua/|q|(|q| は両側のセルの平均)を掛けた (b ua/|q| − 1)/(c b_max − 1) と chg の小さいほうを掛ける: 1 セル幅の
+!   流路では b = b_max・ua = |q| で 1、流れに横向きのリンクでは、片側の開口が塞がれていても 0(階段状の岸に沿う斜めの
+!   流れで、横に広げない)。c = cos 22.5° は、曲がる川のセルの流速(リンクの流量の組み立て)が数 % ずれる分の余裕
+!----------------------------------------------------------------------
+function disp_flux(p, g, s, sx, c, i, j, k, in, jn, mir, ua, fw, vhc, vhn) result(fd)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  type(t_enc_status), intent(in) :: sx
+  real, intent(in) :: c(dcp%ish:, dcp%jsh:)
+  integer, intent(in) :: i, j, k, in, jn
+  logical, intent(in) :: mir
+  real, intent(in) :: ua, fw, vhc, vhn
+  real :: fd, uq, qw, b, qc, num, den, chg, chf, he, dc, wk, rk
+  integer, parameter :: kd(1:8) = [ 3, 2, 4, 1, 1, 4, 2, 3]   ! リンクの向き → 重みの番号(sx%dsp の 1〜4)
+  real, parameter :: c225 = 0.9238795                         ! cos 22.5°
+
+  fd = 0.0
+  dc = c(i,j) / vhc - c(in,jn) / vhn
+  he = min(vhc, vhn)
+  uq = ua
+  if (chn%have_gvw) uq = ua / gv_edge(s, i, j, in, jn)
+  qw = chn_width_cap(g, i, j, in, jn)
+  b = fw / qw
+  chg = 0.0
+  chf = 0.0
+  if (b > 1.0 .and. geo%bcl(k) > 0.0 .and. .not. mir) then
+    chg = min((b - 1.0) / geo%bcl(k), 1.0)
+    qc = (sx%dsp(7,i,j) + sx%dsp(7,in,jn)) / 2
+    num = b * uq - qc
+    den = (c225 * (1.0 + geo%bcl(k)) - 1.0) * qc
+    if (num >= chg * den) then
+      chf = chg
+    else if (num > 0.0) then
+      chf = num / den
+    end if
+  end if
+  if (chg < 1.0) then
+    wk = (sx%dsp(kd(k),i,j) + sx%dsp(kd(k),in,jn)) / 2
+    if (wk < 0.0) then
+      fd = (1.0 - chg) * min(b, 1.0) * he * wk * disp_diff(p, g, s, c, i, j, k, in, jn, dc)
+    else
+      fd = (1.0 - chg) * min(b, 1.0) * he * wk * dc
+    end if
+  end if
+  if (chg > 0.0) then
+    ! 1 本のリンクで動かす量は、浅い側の水の 1/4 まで(流れが急に変わるステップの安全弁。ふつうは disp_prepare の
+    ! 安定数の上限のほうが先に効く)
+    rk = (chg * (sx%dsp(5,i,j) + sx%dsp(5,in,jn)) * he + chf * (sx%dsp(6,i,j) + sx%dsp(6,in,jn)) * uq) / (2 * geo%w8dr2(k))
+    fd = fd + min(rk, 0.25 * he) * dc
+  end if
+  fd = qw * fd
+end function
+
+
+! 負の重みのリンクで使う濃度の差(自セル − 近傍): リンクの線の上の、1 つ手前と 1 つ先の差の 2 倍までに抑え、どちらかと
+! 符号が違えば 0 にする(minmod。§243)。濃度の低いセルから高いセルへ運ぶ流束なので、抑えないと負の濃度・新しい極大が
+! できる。抑えた流束は「(手前の差か先の差)× 0〜2」と書けるので、8 本の重みの和が安定数の上限の中なら、濃度は周りの
+! 最大・最小を超えない
+function disp_diff(p, g, s, c, i, j, k, in, jn, dc) result(d)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  real, intent(in) :: c(dcp%ish:, dcp%jsh:)
+  integer, intent(in) :: i, j, k, in, jn
+  real, intent(in) :: dc
+  real :: d, sg, a, b
+  sg = sign(1.0, dc)
+  d = 0.0
+  a = 2 * sg * disp_step(p, g, s, c, 2*i-in, 2*j-jn, k, i, j)
+  if (a <= 0.0) return
+  b = 2 * sg * disp_step(p, g, s, c, in, jn, k, 2*in-i, 2*jn-j)
+  if (b <= 0.0) return
+  d = sg * min(abs(dc), a, b)
+end function
+
+
+! 向き k に並ぶ 2 つのセルの濃度の差 C(ia,ja) − C(ib,jb)。どちらかが領域の外・海・乾いたセルか、間に仮想壁面があれば 0
+! 負の重みになるのは軸のリンクだけ(斜めの重みは 0 以上)なので、2 つのセルは同じ行か同じ列に並び、仮想壁面の判定が読むのも
+! この 2 つのセルの行だけ。隣のセルのさらに先でもハロの 2 行に収まり、帯の境で値がそろう
+function disp_step(p, g, s, c, ia, ja, k, ib, jb) result(d)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  real, intent(in) :: c(dcp%ish:, dcp%jsh:)
+  integer, intent(in) :: ia, ja, k, ib, jb
+  real :: d
+  d = 0.0
+  if (min(ia, ib) < 1 .or. max(ia, ib) > g%nx) return
+  if (min(ja, jb) < max(dcp%jsh, 1) .or. max(ja, jb) > min(dcp%jeh, g%ny)) return
+  if (g%x(ia,ja) <= 0 .or. g%x(ib,jb) <= 0) return
+  if (g%sw(ia,ja) > 0 .or. g%sw(ib,jb) > 0) return
+  if (s%h(ia,ja) < p%dd .or. s%h(ib,jb) < p%dd) return
+  if (mixing_wall(g, s, ia, ja, k, ib, jb)) return
+  d = conc(c(ia,ja), s%h(ia,ja), ia, ja) - conc(c(ib,jb), s%h(ib,jb), ib, jb)
+end function
 
 
 !----------------------------------------------------------------------

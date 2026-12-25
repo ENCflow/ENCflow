@@ -819,6 +819,7 @@ method.
 | [Test 6A of ea_2d_benchmark](../../../examples/ea_2d_benchmark/test6/en/README.md) | discharge of the gate ÷ measurement | 1.15 → 1.08 | smaller |
 | [dambreak_bend](../../../examples/dambreak_bend/en/README.md) | position of the bore travelling back from the bend at 14 s | 3.00 → 2.77 m | smaller (measured 2.80 m) |
 | [breach_flume](../../../examples/breach_flume/en/README.md) | volume of water through a breach given only by its width ÷ measurement (tests 38 and 53) | 1.09 → 1.08, 1.15 → 1.14 | slightly smaller |
+| [breach_mississippi](../../../examples/breach_mississippi/en/README.md) | discharge through a breach 5–7 cells wide with the surveyed scour ÷ measurement (resolved levee) | 1.10 → 1.08 | slightly smaller |
 | [toce_urban](../../../examples/toce_urban/en/README.md) | RMSE of the depth among the buildings (inflow Low; aligned, staggered, aligned with side walls, staggered with side walls) | 0.88 → 0.92, 1.05 → 1.04, 0.74 → 0.72, 0.74 → 0.66 cm | larger in one, smaller in three |
 | [breach_forest](../../../examples/breach_forest/en/README.md) | RMSE of the depth on the coarse grids (10 cm without and with trees, 25 cm without and with trees) | 7.4 → 7.6, 4.6 → 5.9, 7.7 → 7.4, 7.0 → 6.0 mm | larger at 10 cm, smaller at 25 cm |
 | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md) | maximum force on a box in the rows of buildings (no forest, 4 rows, 8 rows) | 113 → 131, 81 → 91, 56 → 61 N | larger (measured 100, 60, 46 N) |

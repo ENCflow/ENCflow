@@ -291,8 +291,10 @@ other columns are ratios to the measurements.
 - **The flow is hydrostatic shallow water.** The strongly curved flow over the breach and the internal flow of the falling water are not
   resolved.
 - In this experiment no water accumulates on the floodplain, and the channel bed and floodplain are at the same level. Breaches in which the
-  rising water behind the levee holds back the flow, or in which the river bed is lower than the land, cannot be checked here (the
-  verification case breachflow checks them against theory and against runs with the levee as terrain).
+  rising water behind the levee holds back the flow cannot be checked here (the verification case
+  [breachflow](../../../test/breachflow/en/README.md) checks them against theory and against runs with the levee as terrain). The example
+  [breach_mississippi](../../breach_mississippi/en/README.md) compares a breach of a river whose bed is lower than the land with field
+  measurements.
 - The levee is 0.3 m high and made of cohesionless sand. The depth of scour and the way of collapse do not carry over to cohesive or large
   levees.
 

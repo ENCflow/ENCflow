@@ -583,7 +583,8 @@ roughness `sed_rn` and with `f_suspbeta = 1` below. Its pickup is 10 to 20 times
 flume experiment of a tsunami it brings the concentration and the scour close to the measurements, but in six of the nine
 experiments it carries 1.5 to 2.6 times the measured sand inland: too much
 ([applications §1](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)).
-Do not rely on one formula; read the range over the formulas. The equations and limits are in the
+Do not rely on one formula; read the range over the formulas. In large rivers about 10 m deep, however, the sand concentration
+of 3 comes out about 100 times the measured one, so use 2 there. The equations and limits are in the
 [supplement](sediment.md#pickup-in-fast-flows-f_esform--3), and it is verified by
 [test/suspbeta](../../../test/suspbeta/en/README.md).
 
@@ -1831,6 +1832,21 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   more than twice that with 8 neighbours (22 % against 9 % on the 5 m grid;
   [examples/debris_fan](../../../examples/debris_fan/en/README.md)). Check how the results depend on the grid by
   comparing them with runs that change the grid spacing and orientation.
+- **An underwater channel that gathers the flow can be dug one cell wide and too deep**: a cell that has been dug deeper
+  draws more flow and is dug faster. This positive feedback has no length that sets the width, and the lateral erosion of
+  underwater slopes is not solved, so the width of the channel tends to be set by the grid spacing. The slope correction
+  `fluv_slope` acts on bed load only and does not widen channels in flows with much suspended load
+  ([explanation §3](sediment.md#direction-of-transport-bend-correction)). The slope collapse `f_repose` does nothing until the slope to
+  the neighbouring cell exceeds the angle (30° is a step of 58 m between cells of 100 m). In
+  [examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md), which compares the scour at the levee
+  breach of a large river with a survey, the depth is close to the survey, but the width is one cell (100 m; 350 m on
+  average in the survey) and the volume half the surveyed one. Neither
+  an angle of repose `repose_phi` of 6° nor a width `wet_lw` of 100–200 m for spreading the erosion widened the channel; both only reduced the scoured
+  volume.
+- **The scoured volume depends strongly on the grain size and on small differences of the ground at the start**: in the same example,
+  grain sizes of 0.3, 0.25 and 0.2 mm gave scoured volumes of 0.97, 5.1 and 11.8 million m³, and bumps with a standard deviation of
+  0.1 m added to the ground cut the volume by about half. Do not take the channel of a single run as the result; compare several runs with slightly different
+  grain sizes and ground, and look at the spread.
 - **Accelerating morphological time (`morfac`) is an approximation**: the clocks of the hydraulics, rainfall and
   boundary conditions are not accelerated; one hydraulic run is taken to give the landform change of the same event
   repeated `morfac` times. The history of the forcing over the accelerated period is not represented, and with
@@ -1849,17 +1865,20 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   and the linear theory of longshore transport, where the growth of shoreline instability under high-angle waves is 0.5
   to 0.8 times the theory) and check that the total sediment is conserved ([Tests and examples](#tests-and-examples)
   above, and §9 of the [explanation](sediment.md#9-verification-cases) and
-  [§7 of the debris-flow explanation](massflow.md#7-verification-cases)). Two examples compare with measurements from
+  [§7 of the debris-flow explanation](massflow.md#7-verification-cases)). Three examples compare with measurements from
   flume experiments. In [joganji_flume](../../../examples/joganji_flume/en/README.md) (the NILIM 1/100 movable-bed model
   of the Joganji River), with mixed grain sizes the area of bed change and the eroded volume are close to the
   measurements, while the correlation of where the bed changes is 0.1 to 0.25, and the flow does not gather into a
   thread and incise it. In [debris_fan_flume](../../../examples/debris_fan_flume/en/README.md) (Takahashi, Nakagawa and
   Yamashiki 1991), the length of the fan is within the experimental range, and its width and the thickness at the apex
-  are too large. Observations are compared only as ranges
+  are too large. [breach_flume](../../../examples/breach_flume/en/README.md) (Rifai et al. 2019) compares the level of
+  the bottom of the breach of a sand levee. Observations are compared only as ranges
   ([reservoir_sediment](../../../examples/reservoir_sediment/en/sedimentation.md) compares the shape of reservoir deposits, and
   its foreset slope is several times steeper than observed;
-  [snow_avalanche](../../../examples/snow_avalanche/en/README.md) compares the entrainment rate of avalanches); no test
-  or example compares with surveyed landform change of a real river or slope.
+  [snow_avalanche](../../../examples/snow_avalanche/en/README.md) compares the entrainment rate of avalanches). One example
+  compares with the surveyed landform change of a real river,
+  [breach_mississippi](../../../examples/breach_mississippi/en/README.md), on the scour at the levee breach of a large
+  river (see "An underwater channel" above); no test or example compares with that of a real slope.
 
 ## References
 

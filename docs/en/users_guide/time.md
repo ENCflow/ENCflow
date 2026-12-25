@@ -222,7 +222,7 @@ leave are all multiplied by the same factor.
 | Evapotranspiration | `evap0`, or the values of the time series `evap_val` |
 | Inflow and withdrawal | Discharges of inflow segments and internal sources, of pumps and wells |
 | Infiltration and groundwater | Infiltration capacity (`gw_ksv_mmh` and the like), lateral hydraulic conductivity (`gw_ksh_mmh`) |
-| Water quality | Loads of point and areal sources, decay coefficients, the horizontal mixing coefficient `wq_diff`, the dissolution coefficient `wq_kdis` |
+| Water quality | Loads of point and areal sources, decay coefficients, the horizontal mixing coefficient `wq_diff`, the dissolution coefficient `wq_kdis` (the river dispersion `wq_disp_l` and `wq_disp_t` stay as they are, because it grows in proportion to the velocity) |
 
 Concentrations (rain concentration, boundary inflow concentration, solubility) and the sizes of
 the stores (soil thickness, effective porosity, `evap_hglim`) are not changed. The times of the

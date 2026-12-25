@@ -360,7 +360,17 @@ Notes:
   example [breach_flume](../../../examples/breach_flume/en/README.md), a
   laboratory experiment with sand levees, runs that were given the measured
   topography of the breach yielded a total outflow of 98–99 % of the
-  measurement (two tests).
+  measurement (two tests). In the example
+  [breach_mississippi](../../../examples/breach_mississippi/en/README.md), the
+  breach of a large river, a run that was given the scour surveyed after the
+  flood yielded 1.06 times the measured discharge (sum over 15 days).
+- **Where the line of the levee runs obliquely to the grid, lower also the levee
+  cells that touch the cells of the river only at a corner.** Their ground is at
+  the height of the crest so that no water leaks through the diagonal edges. Left
+  in place, they stand like pillars in the opening and obstruct the flow. In a
+  trial under the conditions of the example breach_mississippi (opening 5 to 6
+  cells wide), the discharge fell by 10 % when three such cells were
+  left (by 4 % with the deep scour given).
 - With a sand levee, the flow itself can also erode and widen the breach. Make
   only the low part of the crest in the terrain, include the body of the levee
   in the soil depth sd, and use [bedload](geomorph.md#bedload-f_fluvial) and
@@ -565,6 +575,11 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   measured width with the floor moved by bed load, that let the flow erode the
   levee, and that use a virtual wall are compared with the measured discharge,
   water level and terrain.
+- [examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md):
+  the breach of a large river whose bed is lower than the land (Mississippi
+  River, 1993). Runs that lower levee cells of 100 m to the measured width of the
+  breach and runs with a virtual wall are compared with the measured discharge
+  and scour.
 
 ## References
 
