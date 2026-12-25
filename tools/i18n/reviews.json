@@ -4449,6 +4449,15 @@
       "reviewed_on": "2026-12-20"
     },
     {
+      "source": "examples/monai_valley/README.md",
+      "target": "examples/monai_valley/en/README.md",
+      "source_sha256": "e6953fe3508f943dcf7b68e0ad138c9f3584e0d6c4ad913aa95f3105eff64861",
+      "target_sha256": "e714fdec03c294868f4c6132f4179a940f589e59d7854cf3be40521e6bf62d77",
+      "reviewer": "Claude (AI assistant; read both languages in full and compared the text and the tables)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
       "source": "examples/monai_valley/figs/gauges.svg",
       "target": "examples/monai_valley/en/figs/gauges.svg",
       "source_sha256": "edb37304716a7e2fb4a99de162f55bff14bb79a6f019e8fc28e0e38d9b4a810a",

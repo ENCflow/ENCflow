@@ -201,10 +201,11 @@ Values are in cm. Those in parentheses are the elevation alone, without the dept
 - **The grid decides the run-up at the end of the valley.** The floor of the valley is only 2 cells wide (1.4 cm grid) in its last
   10 cm, and at its very end neighbouring cells along the valley differ by 1 to 2 cm in elevation. The height reached is cut into
   steps of one cell, so on a coarse grid the front stops short of a step. Each time the spacing is halved the run-up rises by 1.0,
-  0.7 and 0.4 cm; the steps become smaller, but it has not settled at 0.35 cm. If the steps keep shrinking at this rate, it ends
-  up at about 10 cm, the upper end of the six trials (an estimate of this example). The value with 0.7 cm agrees with the measured
-  mean only because the rising values happen to pass it there; it does not mean that 0.7 cm is the right grid. The highest levels
-  at the gauges change by no more than 0.1 times the measured ones with the grid.
+  0.7 and 0.4 cm; the steps become smaller, but it has not settled at 0.35 cm. A trial with 0.175 cm in the valley only (not part
+  of this example) gives 9.7 cm, and judging from the steps it ends up slightly above 10 cm. Without the error of the grid, the
+  computation with these settings would therefore be about 10 % above the measured mean. The value with 0.7 cm agrees with the mean
+  only because the rising values happen to pass it there; it does not mean that 0.7 cm is the right grid. The highest levels at the
+  gauges change by no more than 0.1 times the measured ones with the grid.
 - **Within the range of the literature (0.010 to 0.014) the roughness matters by only ±0.2 cm.** Using a value common for real
   coasts, 0.025 to 0.030, directly in the model lowers the run-up a lot (5.7 cm with 0.030). By the similarity law the roughness of
   the model is $`400^{-1/6} = 0.37`$ times that of the prototype, so 0.012 corresponds to 0.033 in reality.
