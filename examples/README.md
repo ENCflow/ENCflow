@@ -92,6 +92,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [landslide_tsunami/](landslide_tsunami/) | 陸上崩壊・海底地滑り・土石流が水域に突入して起こす津波の発生と伝播を、4 パターンと非静水圧版で比べる | 動く底層 f_bedslide、非静水圧補正 |
 | [tsunami_meander/](tsunami_meander/) | 蛇行水路を遡る段波の水理実験(小林ら 2019・2021)を静水圧と非静水圧で計算し、岸沿いの波高を計測と比べる | 領域マスク(格子の階段の側壁)、初期水位の分布 fn_hinit、非静水圧補正 f_nonhydrostatic・鉛直加速度の移流項 f_nh_advection、プローブ |
 | [monai_valley/](monai_valley/) | 奥尻島モナイの谷を駆け上がった津波の模型実験(Matsuyama・Tanaka 2001)で、水位と遡上高を計測と比べる | 水位規定セル &list_bound_stage(沖の波)、ネスティング fn_nest(谷のまわり)、非静水圧補正 f_nonhydrostatic と砕波の扱い f_nh_breaking、粗度・格子・沖の境界の感度、プローブ |
+| [okushiri_tsunami/](okushiri_tsunami/) | 1993 年の奥尻島の津波を波源から海岸まで入れ子の格子で計算し、現地の遡上高・検潮記録と比べる | ネスティング fn_nest(450 → 150 → 50 m。モナイの谷は 5.6 m まで)、初期水位の分布 fn_hinit(地盤の変位)、長波放射の境界 f_bc_* = 2、格子・粗度・地盤の動かし方の感度、プローブ |
 | [tsunami_harbor/](tsunami_harbor/) | 港に入る津波の水理実験(藤井ら 2009)を計算し、港の水位・流速と防波堤のまわりの地形変化を計測と比べる | 掃流砂 f_fluvial(芦田・道上の式)+ 浮遊砂 f_suspend(板倉・岸の式と、係数を校正する線形の式 f_esform)、移動床の範囲の土層厚 fn_sd、水位規定セル &list_bound_stage、領域マスク(防波堤)、プローブ、二次流の項(f_secflow・susp_secflow・sec_sat)と沈降の係数(f_suspbeta)の感度 |
 | [tsunami_dune/](tsunami_dune/) | 津波が砂の海底と砂丘を削って陸に積もらせる大型水路の実験(Yoshii ら 2017・2018)を計算し、計測と比べる | 掃流砂 f_fluvial(芦田・道上の式)+ 浮遊砂 f_suspend(板倉・岸の式と van Rijn の巻き上げ関数。f_esform)、濃度の鉛直分布から求める沈降の係数 f_suspbeta、固定床の範囲の土層厚 fn_sd、水位規定セル &list_bound_stage、プローブ、砂粒の粗度の感度(sed_rn) |
 | [tsunami_deposit/](tsunami_deposit/) | 津波が砂浜と海底の砂・泥を低地に積もらせる断面で、海岸堤防と海岸林が堆積の量と範囲をどう減らすかを見る | 掃流砂 f_fluvial + 浮遊砂 f_suspend、砂粒の粗度 sed_rn、沈降の係数 f_suspbeta、海岸堤防 fn_seaside・fn_seawall、樹木・樹林の抵抗 fn_vegdrag1、水質の物質で表す泥(沈降 wq_vs・洗い出し wq_wash_kf)、初期水位の分布 fn_hinit、長波放射 f_bc_w |
@@ -148,6 +149,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 断層 → 津波 → 浸水: [tsunami_fault/](tsunami_fault/)、[tsunami_coast/](tsunami_coast/)。
 - ゲート急開の段波 → 蛇行水路の伝播 → 外岸の波高(水理実験の計測との比較。静水圧と非静水圧の使い分け): [tsunami_meander/](tsunami_meander/)。
 - 引き波で始まる津波 → 島のまわりの屈折と回り込み → 狭い谷への集中と遡上(模型実験の計測との比較。谷の奥の遡上高は、谷を細かい格子にするほど高くなる): [monai_valley/](monai_valley/)。
+- 断層による海底の隆起と島の沈下 → 津波 → 島への到達と回り込み → 海岸ごとの遡上(現地の計測との比較。島の全体の平均は合い、東の海岸で高く、北の海岸と狭い谷の奥で低い): [okushiri_tsunami/](okushiri_tsunami/)。
 - 津波の段波 → 防波堤の堤頭の渦 → 港の中の循環流 → 港口の侵食・港の中の堆積・沖への持ち出し(水理実験の計測との比較。巻き上げの式と係数の校正。渦の中心の堆積は表せず、浮遊砂の二次流の輸送を足すと集まりすぎる): [tsunami_harbor/](tsunami_harbor/)。
 - 津波 → 海底と砂丘の砂の巻き上げ → 遡上の先端とともに陸の奥へ → 流れが弱まって沈む → 津波堆積物(水理実験の計測との比較。巻き上げの式と沈降の係数の選び方で、濃度・砂丘の背後の洗掘と、奥へ運ばれる量のどちらが合うかが入れ替わる): [tsunami_dune/](tsunami_dune/)。
 - 津波 → 砂浜・浜堤の侵食と沖の泥の巻き上げ → 海岸堤防の越流・海岸林の抵抗 → 低地の堆積(堤防と海岸林で減る割合と、砂の計算の設定による量の幅): [tsunami_deposit/](tsunami_deposit/)。

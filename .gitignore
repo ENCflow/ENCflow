@@ -182,6 +182,9 @@ examples/monai_valley/data_noaa/
 examples/monai_valley/input_*/
 examples/monai_valley/param_*.txt
 examples/monai_valley/nest_*.txt
+examples/okushiri_tsunami/data_okushiri/
+examples/okushiri_tsunami/input_*/
+examples/okushiri_tsunami/set_*/
 
 # --- BMI adapter (bmi/) ---
 bmi/test_encflow_bmi
