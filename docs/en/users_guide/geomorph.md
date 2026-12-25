@@ -1841,9 +1841,10 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   average in the survey) and the volume half the surveyed one. Neither
   an angle of repose `repose_phi` of 6° nor a width `wet_lw` of 100–200 m for spreading the erosion widened the channel; both only reduced the scoured
   volume.
-- **How far such a channel grows depends on small differences of the ground at the start**: in the same example, bumps with a
-  standard deviation of 0.1 m added to the ground cut the scoured volume by about half. Do not take the channel of a single run as
-  the result; compare several runs with slightly different ground and look at the spread.
+- **The scoured volume depends strongly on the grain size and on small differences of the ground at the start**: in the same example,
+  grain sizes of 0.3, 0.25 and 0.2 mm gave scoured volumes of 0.97, 5.1 and 11.8 million m³, and bumps with a standard deviation of
+  0.1 m added to the ground cut the volume by about half. Do not take the channel of a single run as the result; compare several runs with slightly different
+  grain sizes and ground, and look at the spread.
 - **Accelerating morphological time (`morfac`) is an approximation**: the clocks of the hydraulics, rainfall and
   boundary conditions are not accelerated; one hydraulic run is taken to give the landform change of the same event
   repeated `morfac` times. The history of the forcing over the accelerated period is not represented, and with

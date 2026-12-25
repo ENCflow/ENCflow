@@ -620,7 +620,8 @@ compared with the runs of a resolved levee, not with measurements.
 - **In a river whose bed is lower than the landside, scour can increase the discharge greatly, and the computed scour underestimates
   the increase.** For the breach on the Mississippi River in the table above, the run with a fixed bed gave 0.48 times the measured
   discharge, and the scour surveyed after the flood, given as the ground, 1.07 times. Moving the bed by sediment transport gave 0.54
-  times: the depth of the scour comes close to the survey, but the scour stays one cell wide
+  times: the depth of the scour comes close to the survey, but the scour stays one cell wide. The scoured volume also changes several
+  times over with the assumed grain size
   ([limits of sediment and landform change](geomorph.md#what-it-cannot-do-and-the-limits-of-accuracy)). In the trial with a bed 3 m lower,
   too, moving the bed made the total discharge 1.8–1.9 times as large, and runs with a fixed bed do not include this increase in
   either representation.

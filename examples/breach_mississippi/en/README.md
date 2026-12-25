@@ -29,9 +29,11 @@ boundaries) and as a resolved levee (a levee given as ground elevation).
   one (sum over 15 days). The river level is close to the measured one, so the shortfall comes from the missing scour beyond the breach.
 - With the scour surveyed after the flood it is 1.07 times, and the daily values differ by 14 % on average, close to the error of the
   measurement (about 10 %).
-- With the ground moved by sediment transport it is 0.54 times. The depth of the computed scour is close to the survey, but the scour stays
-  one cell wide (100 m), against 350 m on average in the survey. Another representation of the levee, another time compression or small bumps on
-  the ground at the start still give 0.5 to 0.6 times.
+- With the ground moved by sediment transport it is 0.54 times (sand of 0.25 mm). The depth of the computed scour is close to the survey, but
+  the scour stays one cell wide (100 m), against 350 m on average in the survey.
+- The runs with sediment transport depend strongly on the assumed grain size. With 0.3, 0.25 and 0.2 mm, 0.97, 5.1 and 11.8 million m³ are
+  scoured by August 11, and the discharge is 0.52, 0.64 and 0.87 times the measured one (trials with the time compressed 16 times). With 0.2 mm
+  the discharge comes closer to the measurement because twice the surveyed volume is scoured, not because the shape of the scour is right.
 - The two representations of the levee (virtual wall and resolved levee) differ in discharge by 1 to 5 % where the ground does not move.
 - For a breach of a river whose bed is lower than the land, run both the ground that cannot erode and a ground with an assumed scour, and give
   the discharge as a range. The former underestimates it; the latter, when the scour left after the flood is given from the start,
@@ -181,7 +183,8 @@ by the measured sum (virtual wall, default `f_br_flow = 1`).
   ground where the water returned to it, and this erosion still went on in the last week of August. It is not in the ground given here. Another
   possible reason is that part of the scour had been refilled with sand before the survey.
 - **With ground moved by sediment transport the discharge is 0.54 times the measured one, little better than over ground that cannot
-  erode.** The next section gives the reason.
+  erode.** The next section gives the reason. The value changes a lot with the assumed grain size
+  ([Runs with other conditions](#runs-with-other-conditions)).
 
 Some things do not agree. In the run with the surveyed scour the river level at Commerce is 29 cm lower than measured on average. This low
 level reduces the discharge and is part of why the ratio is close to 1. The drop of about 1 m over some 20 m observed in the breach at the
@@ -274,8 +277,11 @@ reality, instead of the 8 times of this example (virtual wall, sum over the 15 d
 - **Without the scour the discharge is half the measured one.** The discharge through the breach of a river whose bed is lower than the land
   depends on how far the ground is scoured, and cannot be found from the width of the breach alone.
 - **The sediment transport does not reproduce the width of the scour.** The channel deepens while it stays one cell wide, and the discharge
-  grows too little ([Shape of the scour](#shape-of-the-scour)). The length and the volume of the channel change by about a factor of two with the
-  time compression, or with bumps of 0.1 m on the ground at the start ([Runs with other conditions](#runs-with-other-conditions)).
+  grows too little ([Shape of the scour](#shape-of-the-scour)).
+- **The computed scour depends strongly on conditions that are not known.** The scoured volume changes several times over between grain sizes of
+  0.2 and 0.3 mm, and by about a factor of two with bumps of 0.1 m on the ground at the start
+  ([Runs with other conditions](#runs-with-other-conditions)). The report speaks only of "fine to medium sand" and gives no grain size. Do not
+  take the scour of a single run as a prediction.
 - **The widening of the breach is an input.** No formula sets the time, the place or the width of the breach. The report gives only the width,
   so the breach is assumed to open equally to both sides from the middle of the broken stretch. If it opened to one side instead, the flow and
   the scour would concentrate elsewhere.

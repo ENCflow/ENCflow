@@ -1172,7 +1172,9 @@ What it cannot do, and limits of accuracy:
   the formula is the value at the surface of the bed, where most of the sand settles again within a thin dense layer just above
   the bed. The concentration profile of `f_suspbeta` does not represent this layer and overestimates the sand spread over the
   whole depth. In shallow flows, such as the tsunami experiments above, the difference is not noticeable. For large rivers and the
-  breaches of their levees use `f_esform = 2` (in the same conditions 0 for 0.45 mm and 4 to 5 g/L for 0.2 mm).
+  breaches of their levees use `f_esform = 2` (in the same conditions 0 for 0.45 mm and 4 to 5 g/L for 0.2 mm). Its result
+  depends strongly on the grain size, so run several grain sizes and present the results as a range
+  ([an example](geomorph.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 - Combined with the wave-driven sediment (`f_wfsed`), $`\tau_*'`$ includes the part of the waves. The function was made from
   experiments without waves, and the accuracy of this combination has not been checked.
 
