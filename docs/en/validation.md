@@ -78,28 +78,30 @@ An overview of what has been compared.
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, leaking cutoff walls, freshwater lenses, exchange of salt water | Pumping tests of wells (field), observed tide across the cutoff wall of a subsurface dam, tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
-| [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour, through a forest and up a narrow valley, a dune eroded by a tsunami in a large flume |
+| [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour, through a forest and up a narrow valley, a dune eroded by a tsunami in a large flume, run-up of a tsunami on an island (field) |
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
 | [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | Flume experiments on the backwater of driftwood jams |
-| [10. Water quality](#10-water-quality) | Numerical diffusion, complete mixing, precipitation and dissolution of salt, washoff | Washoff of street sediment, tracer in a canal (field) |
+| [10. Water quality](#10-water-quality) | Numerical diffusion, complete mixing, precipitation and dissolution of salt, washoff | Washoff of street sediment, tracer in a canal (field), spreading of a dye in a large river (field) |
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
 
-Most of the experiments and observations are laboratory experiments and scale models. Only eight examples compare directly with field
+Most of the experiments and observations are laboratory experiments and scale models. Only ten examples compare directly with field
 observations.
 
 - Discharge and scour at the levee breach of a large river ([breach_mississippi](../../examples/breach_mississippi/en/README.md))
 - Tides travelling up a river ([delaware_tide](../../examples/delaware_tide/en/README.md))
+- Run-up and tide gauge records of a tsunami at an island ([okushiri_tsunami](../../examples/okushiri_tsunami/en/README.md))
 - Tracer released in a canal ([canal_tracer](../../examples/canal_tracer/en/README.md))
+- Spreading of a dye in a large, gently curving river ([missouri_dye](../../examples/missouri_dye/en/README.md))
 - Freshwater lens of an island ([freshlens_island](../../examples/freshlens_island/en/README.md))
 - Infiltration and runoff of forested slopes and small catchments ([vz_tani2023](../../examples/vz_tani2023/en/README.md))
 - Snow in the mountains of the western US ([snowpack_snotel](../../examples/snowpack_snotel/en/README.md))
 - Pumping tests in aquifers of sand and gravel in the US ([pumping_test](../../examples/pumping_test/en/README.md))
 - Tide across the cutoff wall of a subsurface dam in Okinawa ([subsurface_dam](../../examples/subsurface_dam/en/README.md))
 
-Floods of catchments, snowmelt floods, flooding of cities, tsunami inundation, debris flows, volcanoes and glaciers have not yet been compared
+Floods of catchments, snowmelt floods, flooding of cities (including by tsunamis), debris flows, volcanoes and glaciers have not yet been compared
 with field records. Many of these examples simplify the terrain and the forcing to show how things work, and how well they would reproduce a
 real disaster is not known. For practical use, compare the results with records of the place in question.
 
@@ -324,8 +326,9 @@ damps waves about to break, so undular bores and the run-up of breaking waves co
 computation gives roughly the right water levels and eroded volume, but neither the local scour at the tip of structures nor flow that
 shoots up when it hits a building. The total sand carried inland is 0.6–1.1 times the measured one with the default settings, but it settles
 too far inland, and the amount changes 4–5-fold with the choice of the pickup formula and the settling coefficient. The run-up at the end of
-a narrow valley comes out too low unless several cells span the valley. Records of real tsunamis have not been compared, except for the
-order of magnitude of the thickness of deposits.
+a narrow valley comes out too low unless several cells span the valley. Only one real tsunami, that of 1993 at Okushiri Island, has been
+compared with field data, apart from the order of magnitude of the thickness of deposits. The average run-up around the island agrees with
+the measurements, but some coasts are off by 10–20 %, and at some points the computed run-up is more than three times the measured one.
 
 ### Compared with analytical solutions and theory
 
@@ -346,6 +349,7 @@ order of magnitude of the thickness of deposits.
 | Run-up of a breaking solitary wave on a beach | Empirical relation (run-up law of breaking waves from the experiments of Synolakis 1987) | The breaking switch lowers the excessive run-up from 0.707H to 0.555H | 31 % above the run-up law of 0.424H (+9 % with a finer grid and time step, friction and eddy viscosity). Not judged | [test/nhbreak](../../test/nhbreak/en/README.md) |
 | Bores running up meandering channels | Flume experiments (Kobayashi et al. 2019, 2021) | Broken bores with the hydrostatic model: height within 4 %, arrival within 0.03 s | The first wave of undular bores (relative to the theoretical bore height) is 0.4 too small on average with the hydrostatic model and 0.4 too large with the non-hydrostatic one. It grows along the channel instead of decreasing as measured | [tsunami_meander](../../examples/tsunami_meander/en/README.md) |
 | Tsunami running up a narrow valley (Monai, Okushiri Island) | 1/400 scale model experiment (Matsuyama and Tanaka 2001) | Highest levels 0.95–1.03 times the measured ones. Highest run-up 9 % below the mean, 4 % above it with a 0.35 cm grid around the valley (both within the range of six trials) | Run-up on two lines beside the valley 16 and 8 % too low. The first rise is 0.2–0.3 s late and the train of short waves behind the main wave is missing. The highest run-up has not converged with the grid; with 2.8 cm it is 19 % too low | [monai_valley](../../examples/monai_valley/en/README.md) |
+| Run-up of a tsunami on an island (Okushiri, 1993) | Field measurements: run-up at 120 points, two tide gauges, arrival reported by witnesses | Ratio of measured to computed run-up: mean 1.02 (guide 0.95–1.05), scatter 1.48 (guide 1.45). Arrival at Aonae agrees with the reported 4–5 minutes | 20 % too high on the eastern coast, a little more than 10 % too low on the northern one. 1.6–3.6 times the measured values at Matsue; 19.3 m in the valley of Monai against 31.7 m. Highest level at Esashi 0.7 m too high; arrival in Hokkaido 2–5 min later than reported | [okushiri_tsunami](../../examples/okushiri_tsunami/en/README.md) |
 | Tsunami entering a harbour, and bed changes around the breakwaters | Basin experiment (Fujii et al. 2009) | Eroded volume 68.8 L (measured 66.5 L, no fitted coefficient). Position and depth of the erosion inside the main breakwater and off the entrance | The largest level is 7.9 cm on average, below the measured 9.0 cm. Scour at the tip of the main breakwater 1.4 cm (measured 4.9–5.4 cm). The deposited volume is half of the measured one (80 % with other formulas for pickup and settling) | [tsunami_harbor](../../examples/tsunami_harbor/en/README.md) |
 | Dune eroded by a tsunami, and sand deposited on land | Nine experiments in a 205 m long wave flume (Yoshii et al. 2017, 2018) | Rms difference of the level 0.3–5.0 cm and of the velocity 0.12–0.80 m/s. Total sand carried inland 0.6–1.1 times the measured one (default settings) | The centroid of the deposit lies 5.5 m too far inland on average, and 2–9 times the measured sand overflows the end of the flume. Suspended concentration 0.6–0.7 % (measured 1.8–2.9 %). Scour behind the dune 20 % of the measured one or less | [tsunami_dune](../../examples/tsunami_dune/en/README.md) |
 | Tsunami passing a model mangrove forest | 1/16 scale basin experiment (Tomiczek et al. 2020) | In the 6 trials with a forest, depth behind the forest −6 to −17 % and force on a building +3 to +36 % (drag set from the dimensions of the model) | In the 3 trials without a forest the depth is 2.1–2.6 times and the force 1.1–1.8 times the measured one, so the reduction by the forest does not agree | [tsunami_mangrove](../../examples/tsunami_mangrove/en/README.md) |
@@ -548,8 +552,8 @@ Examples that have nothing to compare with yet.
 ## 10. Water quality
 
 The amount of transported substances is conserved to rounding. The total washoff from a street and the arrival time of a tracer in a canal
-agree with experiments. The turbid first flush and the spreading after a long distance change with the split into components and with the
-grid size.
+agree with experiments. The spreading across a large river is close to the measurements down to 10 km with a mixing coefficient from the
+literature. The turbid first flush and the spreading after a long distance change with the split into components and with the grid size.
 
 ### Compared with analytical solutions and theory
 
@@ -568,6 +572,7 @@ grid size.
 |---|---|---|---|---|
 | Washoff of street sediment by rain | Full-scale street experiment (Naves et al. 2020) | Discharge into the gully pots 1.04–1.11 times (default roughness). Remaining sediment within 6 % in 7 of 10 conditions (coefficients set from the 50 mm/h rain) | The amount of fine sand under weak rain. The turbid first flush (less than half of the measured one with one component, 0.90–1.04 times with two). The sudden fall of the turbidity after the rain stops | [street_washoff](../../examples/street_washoff/en/README.md) |
 | Tracer released in a canal | Field experiment (Coachella Canal 1960, Godfrey and Frederick 1970) | Arrival and peak 2–11 % late (about 20 % at one point). Peak concentration 0.84–1.27 times down to 2.7 km (only the roughness was fitted) | At 5.5 km the peak is 1.3–1.7 times. With the river dispersion the peaks at 0.9–2.7 km are low, 0.74–0.92 times. The close values without it include numerical diffusion standing in for the dispersion | [canal_tracer](../../examples/canal_tracer/en/README.md) |
+| Spreading across a river of a dye released steadily at one point | Field test (Missouri River 1967, Yotsukura et al. 1970) | Started from section 1: standard deviation 0.86–1.22 times the measured one at sections 2–10, bank concentrations 0.84–1.09 times at 10 km (mixing from the literature) | Concentration at the left bank much too low from 3.6 to 6.8 km. Started from the point on the bridge, the plume is 7 % of the width too far to the right. The loss of dye (about 40 %) is not computed. Without a grid error, the left bank at 10 km is 1.4 times | [missouri_dye](../../examples/missouri_dye/en/README.md) |
 
 ### Compared with neither
 

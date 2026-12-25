@@ -1,0 +1,14 @@
+# Missouri River downstream from Blair Highway Bridge, 17 November 1967: the ten cross sections of the dye samples
+# Source: Yotsukura, Fischer and Sayre (1970), USGS Water-Supply Paper 1899-G, table 6, https://pubs.usgs.gov/wsp/1899g/report.pdf
+# x_ft: distance downstream from the injection; width_ft: width of the water surface; recovery: recovery ratio printed in the report, Q/W * integral(c dz) / (c0 q0)
+section,x_ft,width_ft,recovery
+1,1692,665,1.34
+2,3692,735,0.58
+3,5730,689,0.58
+4,8730,644,0.49
+5,11850,627,0.65
+6,15490,733,0.56
+7,18720,657,0.66
+8,22410,657,0.64
+9,27690,605,0.60
+10,32970,509,0.58

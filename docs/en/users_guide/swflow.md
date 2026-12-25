@@ -434,8 +434,12 @@ concern the whole chapter are the following.
   A comparison with the range of the results of other models that solve the
   shallow-water equations (up to 13) is in the example [ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md) (the
   benchmark of two-dimensional models of the UK Environment Agency; the water levels on a flat floodplain and in a valley are
-  within the range, and the discharge through a gate 1 m wide is 1.15 times the measured one). No test or example compares with
-  observations (discharge, extent of inundation) of real catchments or rivers.
+  within the range, and the discharge through a gate 1 m wide is 1.15 times the measured one). Field measurements are used in the
+  examples [breach_mississippi](../../../examples/breach_mississippi/en/README.md) (discharge through a levee breach of a large
+  river, 0.48 times the measured one) and [okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md) (run-up of the
+  1993 tsunami at 120 points on Okushiri Island; the ratio of measured to computed values has a geometric mean of 1.02 and a
+  geometric standard deviation of 1.48). No test or example compares the runoff of a catchment, or a river flood without a
+  levee breach, with observations.
 
 ## References
 

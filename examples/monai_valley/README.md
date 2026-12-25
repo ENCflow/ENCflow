@@ -220,8 +220,8 @@ make figs         # 図(日英)と比較の表(英語)
 ## 限界
 
 - **模型との比較で、実際の津波との比較ではありません。** 現地の遡上高の最大は 31.7 m(模型の 7.9 cm)で、実験の平均
-  9.0 cm(実物の 36 m)より低い値です。この例題は、現地の値とは比べていません。実際の谷には、植生・土砂・地形の細かい凹凸が
-  あります。
+  9.0 cm(実物の 36 m)より低い値です。実際の谷には、植生・土砂・地形の細かい凹凸があります。実際の津波を波源から計算して
+  現地の遡上高と比べるのは、例題 [okushiri_tsunami](../okushiri_tsunami/README.md) です。
 - **沖の波は、実験の水位の記録だけです。** 流速は与えていないので、沖の端の流速は計算が決めます。記録の終わり(22.5 s)より
   後は比べていません。
 - **1 つの波だけです。** 波の高さや周期、谷の形が違う場所で、同じ精度が出るとは限りません。
@@ -258,6 +258,7 @@ make figs         # 図(日英)と比較の表(英語)
 - [非静水圧補正](../../docs/users_guide/nonhydrostatic.md)(砕波の扱いと `f_hcap_upwind`)
 - [急勾配の重力補正](../../docs/users_guide/steep_slope.md)(急な海岸の津波で補正を外す理由)
 - [検証ケース test/nhbreak](../../test/nhbreak/README.md)(砕ける孤立波の遡上)
+- [例題 okushiri_tsunami](../okushiri_tsunami/README.md)(同じ津波を波源から計算し、現地の遡上高と検潮記録と比べる)
 - [例題 tsunami_harbor](../tsunami_harbor/README.md)・[例題 tsunami_mangrove](../tsunami_mangrove/README.md)(津波の水理実験との比較)
 - [例題 tsunami_fault](../tsunami_fault/README.md)(断層から津波を起こす計算)
 - [例題の一覧](../README.md)

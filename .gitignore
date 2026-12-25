@@ -162,6 +162,8 @@ examples/spill_intake/input_*/
 examples/spill_intake/param_*.txt
 examples/delaware_tide/input_*/
 examples/delaware_tide/param_*.txt
+examples/missouri_dye/input_*/
+examples/missouri_dye/param_*.txt
 examples/dambreak_bend/input_*/
 examples/dambreak_bend/param_*.txt
 examples/lava_lab/input_*/
@@ -182,6 +184,9 @@ examples/monai_valley/data_noaa/
 examples/monai_valley/input_*/
 examples/monai_valley/param_*.txt
 examples/monai_valley/nest_*.txt
+examples/okushiri_tsunami/data_okushiri/
+examples/okushiri_tsunami/input_*/
+examples/okushiri_tsunami/set_*/
 
 # --- BMI adapter (bmi/) ---
 bmi/test_encflow_bmi

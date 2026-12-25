@@ -67,6 +67,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [coastal_compound_flood/](coastal_compound_flood/) | 高潮で吐口が閉じ、下水道を通った雨水が低地の枡から噴き出す町の浸水を、豪雨・高潮・高い地下水位を重ねて見る | 管路連続体層 f_gwconduit(海域吐口 fn_gwc_outfall)、管路から汲むポンプ f_pump_src、潮位 fn_tide と防潮堤、Green-Ampt |
 | [street_washoff/](street_washoff/) | 実物大の街路の実験(Naves ら 2020)で、路面の土砂の洗い出しと桝へ入る水の濁りを計測と比べる | 水質 fn_wq(初期プール fn_wq_bd0・雨滴型 wq_wash_kr・せん断型 wq_wash_kf の洗い出し・プールの成分 wq_pool_frac・雨の標識 wq_rain_conc)、降雨の分布 fn_prmap、初期損失 f_icmodel = 2、水位規定セル(雨水桝) |
 | [canal_tracer/](canal_tracer/) | 運河のトレーサ実験(1960 年)で、流した物質の到達時刻・ピークの濃度・通過時間を計測と比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff・川の分散 wq_disp_l)、輸送のスキーム f_scalar_scheme、水位規定セル &list_bound_stage、プローブと測線 |
+| [missouri_dye/](missouri_dye/) | 緩く曲がる川の染料の試験(ミズーリ川、1967 年)で、川幅の方向への広がりを 10 km 先まで計測と比べる | 水質 fn_wq(点源 wq_pt_cell・川の分散 wq_disp_t)、区間流入 &list_bound_inflow、水位規定セル &list_bound_stage、岸の斜面のエッジ水深 f_hcap_upwind = 3、川に沿ってまっすぐに伸ばした長方形の格子 |
 | [spill_intake/](spill_intake/) | 川の水質事故で、汚染が取水口に届く時刻・濃さと取水を止める時間を、岸・流量・ダムの放流を変えて比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff)、区間流入 &list_bound_inflow(流量とダムの放流)、水位規定セル &list_bound_stage(取水堰)、岸の斜面のエッジ水深 f_hcap_upwind = 3、プローブと測線 |
 | [first_flush/](first_flush/) | 市街地の初期雨水をためる量と、貯留槽の置き場所で、川へ出る汚れがどれだけ減るかを比べる | 水質 fn_wq(初期プール fn_wq_bd0・雨滴型 wq_wash_kr の洗い出し・プールの成分 wq_pool_frac)、ため池 fn_rscap(貯留槽)、サブグリッド河道幅 fn_width(側溝と水路)、初期損失 f_icmodel = 2、測線 |
 | [catchment_metal/](catchment_metal/) | 流域の重金属(鉱山の排水・農地の負荷)の行き先と川の濃度を、機構を一つずつ加えて比べ、ため池と蒸発散の効果を見る | 水質 fn_wq(点源・面源・浸透同伴・遅延化 wq_rg・沈降 wq_vs・再懸濁 wq_wash_kf)、Green-Ampt、地下水の側方流、蒸発散 fn_evap |
@@ -92,6 +93,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [landslide_tsunami/](landslide_tsunami/) | 陸上崩壊・海底地滑り・土石流が水域に突入して起こす津波の発生と伝播を、4 パターンと非静水圧版で比べる | 動く底層 f_bedslide、非静水圧補正 |
 | [tsunami_meander/](tsunami_meander/) | 蛇行水路を遡る段波の水理実験(小林ら 2019・2021)を静水圧と非静水圧で計算し、岸沿いの波高を計測と比べる | 領域マスク(格子の階段の側壁)、初期水位の分布 fn_hinit、非静水圧補正 f_nonhydrostatic・鉛直加速度の移流項 f_nh_advection、プローブ |
 | [monai_valley/](monai_valley/) | 奥尻島モナイの谷を駆け上がった津波の模型実験(Matsuyama・Tanaka 2001)で、水位と遡上高を計測と比べる | 水位規定セル &list_bound_stage(沖の波)、ネスティング fn_nest(谷のまわり)、非静水圧補正 f_nonhydrostatic と砕波の扱い f_nh_breaking、粗度・格子・沖の境界の感度、プローブ |
+| [okushiri_tsunami/](okushiri_tsunami/) | 1993 年の奥尻島の津波を波源から海岸まで入れ子の格子で計算し、現地の遡上高・検潮記録と比べる | ネスティング fn_nest(450 → 150 → 50 m。モナイの谷は 5.6 m まで)、初期水位の分布 fn_hinit(地盤の変位)、長波放射の境界 f_bc_* = 2、格子・粗度・地盤の動かし方の感度、プローブ |
 | [tsunami_harbor/](tsunami_harbor/) | 港に入る津波の水理実験(藤井ら 2009)を計算し、港の水位・流速と防波堤のまわりの地形変化を計測と比べる | 掃流砂 f_fluvial(芦田・道上の式)+ 浮遊砂 f_suspend(板倉・岸の式と、係数を校正する線形の式 f_esform)、移動床の範囲の土層厚 fn_sd、水位規定セル &list_bound_stage、領域マスク(防波堤)、プローブ、二次流の項(f_secflow・susp_secflow・sec_sat)と沈降の係数(f_suspbeta)の感度 |
 | [tsunami_dune/](tsunami_dune/) | 津波が砂の海底と砂丘を削って陸に積もらせる大型水路の実験(Yoshii ら 2017・2018)を計算し、計測と比べる | 掃流砂 f_fluvial(芦田・道上の式)+ 浮遊砂 f_suspend(板倉・岸の式と van Rijn の巻き上げ関数。f_esform)、濃度の鉛直分布から求める沈降の係数 f_suspbeta、固定床の範囲の土層厚 fn_sd、水位規定セル &list_bound_stage、プローブ、砂粒の粗度の感度(sed_rn) |
 | [tsunami_deposit/](tsunami_deposit/) | 津波が砂浜と海底の砂・泥を低地に積もらせる断面で、海岸堤防と海岸林が堆積の量と範囲をどう減らすかを見る | 掃流砂 f_fluvial + 浮遊砂 f_suspend、砂粒の粗度 sed_rn、沈降の係数 f_suspbeta、海岸堤防 fn_seaside・fn_seawall、樹木・樹林の抵抗 fn_vegdrag1、水質の物質で表す泥(沈降 wq_vs・洗い出し wq_wash_kf)、初期水位の分布 fn_hinit、長波放射 f_bc_w |
@@ -148,6 +150,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 断層 → 津波 → 浸水: [tsunami_fault/](tsunami_fault/)、[tsunami_coast/](tsunami_coast/)。
 - ゲート急開の段波 → 蛇行水路の伝播 → 外岸の波高(水理実験の計測との比較。静水圧と非静水圧の使い分け): [tsunami_meander/](tsunami_meander/)。
 - 引き波で始まる津波 → 島のまわりの屈折と回り込み → 狭い谷への集中と遡上(模型実験の計測との比較。谷の奥の遡上高は、谷を細かい格子にするほど高くなる): [monai_valley/](monai_valley/)。
+- 断層による海底の隆起と島の沈下 → 津波 → 島への到達と回り込み → 海岸ごとの遡上(現地の計測との比較。島の全体の平均は合い、東の海岸で高く、北の海岸と狭い谷の奥で低い): [okushiri_tsunami/](okushiri_tsunami/)。
 - 津波の段波 → 防波堤の堤頭の渦 → 港の中の循環流 → 港口の侵食・港の中の堆積・沖への持ち出し(水理実験の計測との比較。巻き上げの式と係数の校正。渦の中心の堆積は表せず、浮遊砂の二次流の輸送を足すと集まりすぎる): [tsunami_harbor/](tsunami_harbor/)。
 - 津波 → 海底と砂丘の砂の巻き上げ → 遡上の先端とともに陸の奥へ → 流れが弱まって沈む → 津波堆積物(水理実験の計測との比較。巻き上げの式と沈降の係数の選び方で、濃度・砂丘の背後の洗掘と、奥へ運ばれる量のどちらが合うかが入れ替わる): [tsunami_dune/](tsunami_dune/)。
 - 津波 → 砂浜・浜堤の侵食と沖の泥の巻き上げ → 海岸堤防の越流・海岸林の抵抗 → 低地の堆積(堤防と海岸林で減る割合と、砂の計算の設定による量の幅): [tsunami_deposit/](tsunami_deposit/)。
@@ -182,6 +185,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 雨 → 浸透 → 土層の側方流 → 谷の飽和域の発達・縮小 → 湧出 → 河道 → 出口の流量(等価粗度の地表流と比べる): [source_area/](source_area/)。
 - 雨 → 路面の土砂の洗い出し → 縁石沿いの流れ → 雨水桝へ入る初めの濃い濁り(実物大の街路の実験の計測との比較。係数 1 つでは総量は合うが初めの濃さが足りず、プールを 2 成分に分けると近づく。弱い雨で細砂が動きにくいことは表せない): [street_washoff/](street_washoff/)。
 - 川への物質の流入(事故・投入)→ 流れに運ばれながら広がる → 下流の到達時刻・ピークの濃度・通過時間(運河の実験の計測との比較。短い時間の流入では、川の分散を入れないとピークが格子の幅で変わる。岸から入ると同じ岸の下流で濃い): [canal_tracer/](canal_tracer/)。
+- 川の 1 点に入れ続けた染料 → 流れに運ばれながら川幅の方向へ広がる → 10 km 先でも、両岸の濃度は 5 倍違う: [missouri_dye/](missouri_dye/)。
 - 工場から川への有害な物質の流れ込み → 岸に沿って流れ下る → 下流の取水口に届く(届く時刻は区間の水の量 ÷ 流量で決まり、濃さは同じ岸と対岸で 6 倍違う)→ 取水の停止と再開(止める時間は、流れ込みの長さと川岸のよどみで決まる。ダムの放流は、流れ込んでいる間は薄め、終わった後は速く流し去って、止める時間を縮める): [spill_intake/](spill_intake/)。
 - 夕立 → 屋根・舗装・道路の汚れの洗い出し → 側溝 → 幹線の水路 → 川へ出る初めの濃い流出 → 貯留槽(汚れの多い街区から出口までの遠さと、貯留槽の置き場所で、止まる割合が 2 倍変わる): [first_flush/](first_flush/)。
 - 雨 → 地表流と浸透 → 地下水の流れ → 湧出(基底流)→ 川の重金属の濃度(吸着の遅れ・ため池・粒子態の沈降・蒸発散で変わる): [catchment_metal/](catchment_metal/)。
