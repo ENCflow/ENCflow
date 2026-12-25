@@ -136,7 +136,7 @@
 | [ダムの洪水調節・過去の出水の再現](#uc-dam-control) | [構造物](structure.md) | [test/damops](../../test/damops/README.md) |
 | [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)) | [debris_dam](../../examples/debris_dam/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[dambreak_bend](../../examples/dambreak_bend/README.md)<br>[ea_2d_benchmark/test5](../../examples/ea_2d_benchmark/test5/README.md)<br>[ea_2d_benchmark/test6](../../examples/ea_2d_benchmark/test6/README.md)<br>[test/dambreak](../../test/dambreak/README.md)<br>[test/dryfront](../../test/dryfront/README.md) |
 | [天然ダムの決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
-| [河川堤防の破堤氾濫](#uc-levee-breach) | [河道](channel.md)、または[規定底面運動](bedmotion.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[breach_flume](../../examples/breach_flume/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[ea_2d_benchmark/test4](../../examples/ea_2d_benchmark/test4/README.md)<br>[test/breachflow](../../test/breachflow/README.md)<br>[test/overfall](../../test/overfall/README.md)<br>[test/wallflow](../../test/wallflow/README.md)<br>[test/gateflow](../../test/gateflow/README.md) |
+| [河川堤防の破堤氾濫](#uc-levee-breach) | [河道](channel.md)、または[規定底面運動](bedmotion.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[breach_flume](../../examples/breach_flume/README.md)<br>[breach_mississippi](../../examples/breach_mississippi/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[ea_2d_benchmark/test4](../../examples/ea_2d_benchmark/test4/README.md)<br>[test/breachflow](../../test/breachflow/README.md)<br>[test/overfall](../../test/overfall/README.md)<br>[test/wallflow](../../test/wallflow/README.md)<br>[test/gateflow](../../test/gateflow/README.md) |
 | [市街地を襲う氾濫](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[underground_mall](../../examples/underground_mall/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[ea_2d_benchmark/test8b](../../examples/ea_2d_benchmark/test8b/README.md) |
 | [洪水・土石流による家屋の流失](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
 | [流木を伴う洪水](#uc-driftwood) | [流木](driftwood.md) | [bridge_wood_jam](../../examples/bridge_wood_jam/README.md)<br>[test/driftwood](../../test/driftwood/README.md) |
@@ -229,7 +229,7 @@
 <a id="uc-levee-breach"></a>**河川堤防の破堤氾濫**
 - 堤防が仮想壁面なら、&list_channel_breach の天端の時系列。DEM に堤防が標高として入っている(解像堤防)なら、破堤口の
   セルの地盤高を時刻歴で下げる(make_breach.py が表と窓付き変位ファイルを作る)。家屋の流失は家屋破壊 fn_bldgdebris を重ねる。
-- 決壊口の幅・深さの進行は入力で与える。土砂・地形変化を重ねると、どちらの表し方でも、破堤口の底の洗掘が流量に効く
+- 決壊口の幅・深さの進行は入力で与える。破堤口の底の洗掘は流量に効き、川底が堤内地より低い川では約 2 倍にしうる
   ([破堤の限界](channel.md#破堤の限界))。解像堤防の越水量は、天端が流れの向きに 2 セル以上あれば限界流とほぼ合い、1 セルなら
   f_overfall = 1 にする([越流と段落ち](overflow.md#42-地形で表した堤防で越流が起きたら))。数セルの破堤口で流量が
   多めに出るのは、f_opening_dynamic = 4 で減らせる([通過幅の調整](passage_width.md#corner-rule) §5.4)。
@@ -753,7 +753,7 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [河床変動・河口砂州のフラッシュ](#uc-river-bed) | [土砂・地形変化](geomorph.md)(+[潮位・海面](tide.md)) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[breach_flume](../../examples/breach_flume/README.md)<br>[meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[reservoir_sediment](../../examples/reservoir_sediment/README.md)<br>[test/fluvial](../../test/fluvial/README.md)<br>[test/suspend](../../test/suspend/README.md) |
+| [河床変動・河口砂州のフラッシュ](#uc-river-bed) | [土砂・地形変化](geomorph.md)(+[潮位・海面](tide.md)) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[breach_flume](../../examples/breach_flume/README.md)<br>[breach_mississippi](../../examples/breach_mississippi/README.md)<br>[meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[reservoir_sediment](../../examples/reservoir_sediment/README.md)<br>[test/fluvial](../../test/fluvial/README.md)<br>[test/suspend](../../test/suspend/README.md) |
 | [混合粒径の河床変動・表層の粗粒化](#uc-bedmix) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [joganji_flume](../../examples/joganji_flume/README.md)<br>[debris_fan_flume](../../examples/debris_fan_flume/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bedmix](../../test/bedmix/README.md)<br>[test/dbmix](../../test/dbmix/README.md) |
 | [河口デルタの形成](#uc-delta) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [delta](../../examples/delta/README.md) |
 | [蛇行河道の発達・頸部短絡](#uc-meander) | [土砂・地形変化](geomorph.md) | [meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md)<br>[test/bendsed](../../test/bendsed/README.md)<br>[test/secsusp](../../test/secsusp/README.md)<br>[test/berode](../../test/berode/README.md)<br>[test/fixation](../../test/fixation/README.md) |
