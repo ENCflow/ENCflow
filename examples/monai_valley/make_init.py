@@ -26,14 +26,15 @@ GAUGES = ((5, 4.521, 1.196), (7, 4.521, 1.696), (9, 4.521, 2.196))   # 番号、
 H0 = 0.13535                                               # 沖の端の水深 (m)
 EXT = 300                                                  # long で延ばす長さ(1.4 cm のセルの数。4.2 m)
 I0, J0, NI, NJ = 304, 46, 88, 112                          # 子格子の左上の親セル(1 始まり)と、親セルで数えた大きさ
-_BR = {"f_nonhydrostatic": "1", "nh_hmin": "0.01", "f_nh_slope": "1", "f_hcap_upwind": "2", "f_nh_breaking": "1", "nh_break_visc": "1.44"}
+_NH = {"f_nonhydrostatic": "1", "nh_hmin": "0.01", "f_nh_slope": "1", "f_hcap_upwind": "2"}      # 1 層の非静水圧の補正
+_BR = dict(_NH, f_nh_breaking="1", nh_break_visc="1.44")   # それに、砕波スイッチと砕波の渦粘性
 
 # ケース: (格子の細かさ m = 1.4 cm の何倍か、沖の延長、param.txt から差し替える(ない行は足す)設定)。base は param.txt
 CASES = {"base": (1, 0, {}),
          "long": (1, EXT, {"tt": "26.2"}),
          "dx7": (1, "nest2", {"fn_nest": "nest_dx7.txt"}), "dx7_child": (0.5, 0, {}),
          "dx35": (1, "nest4", {"fn_nest": "nest_dx35.txt"}), "dx35_child": (0.25, 0, {}),
-         "nhbr": (1, 0, _BR),                              # 非静水圧 + 砕波スイッチ + 砕波の渦粘性
+         "nhbr": (1, 0, _BR), "nh": (1, 0, _NH),
          "n000": (1, 0, {"rn0": "0.0"}), "n010": (1, 0, {"rn0": "0.010"}), "n014": (1, 0, {"rn0": "0.014"}),
          "n030": (1, 0, {"rn0": "0.030"}),
          "dthalf": (1, 0, {"dt": "0.002"}), "dx28": (2, 0, {}),
@@ -119,7 +120,7 @@ def write_param(case, shape):
             if ln.startswith("  dir_data = ") and "fn_nest" in s:
                 ln = "  fn_nest = '%s'\n" % s.pop("fn_nest") + ln
             if ln.startswith("&list_enc"):
-                ln += "".join("  %s = %s\n" % (k, s.pop(k)) for k in [k for k in s if k.startswith(("f_nonh", "nh_", "f_nh", "f_front", "p_"))])
+                ln += "".join("  %s = %s\n" % (k, s.pop(k)) for k in [k for k in s if k.startswith(("f_nonh", "nh_", "f_nh"))])
             out.append(ln)
     if m < 1:                                              # 子格子には沖の水位を与えない
         i = next(k for k, ln in enumerate(out) if ln.startswith("&list_bound_stage"))
