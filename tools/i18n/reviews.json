@@ -13,11 +13,11 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "dcb6d74490664273338d93536b14dac48af008ad5c087ac53ad62bc12d2babcb",
-      "target_sha256": "209a4ec34a791c24f4b5e6394749f09ab8b15cd75d51d9253d3b09d6ed53dd54",
-      "reviewer": "Claude (Claude Code session; only the header link, the items \"accountable through sources and verification\" and \"no track record yet\", and the sentence on verification in the license section changed (links to the new list of verification and validation), in both files; the changed lines compared)",
+      "source_sha256": "7f2344fccdd14b16fa63295b7ea5b9695733a32ded1522c786ddf98e862a8236",
+      "target_sha256": "716a94ef6ff29642b703118bf6471f5d9d10ab3577c5cb162ca3aae219214643",
+      "reviewer": "Claude (Claude Code session; only the number of examples in \"why choose ENCflow\" changed (about 80), developer.md §193.21)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "TRADEMARKS.md",
@@ -1031,9 +1031,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "7cba54e38917a5c770e3aa28c1b7a8354f9a9b6e1c027a27e970d45c6db80552",
-      "target_sha256": "2b9ba91f03fe7401f6c85835d2e12789742b6c1270cf1c52afee60c9bf28ec19",
-      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
+      "source_sha256": "b0e36b01f1701af00938cd02aa7ba8f2a3db390bf94eeee145ee2f96c6a49955",
+      "target_sha256": "c13c2f392c59f21d4700c261fd6656f3e47a0393315e4ff215184b48d8264d99",
+      "reviewer": "Claude (Claude Code session; the new paragraph pointing to the use-case gallery at the top of the list compared, the rest is unchanged, developer.md §193.21)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
