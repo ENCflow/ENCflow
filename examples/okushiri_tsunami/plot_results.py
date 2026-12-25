@@ -98,8 +98,12 @@ def fig_setup():
         i, j = mi.PROBE["a"][k]
         a.plot(x[i], y[j], "o", ms=5, mfc="w", mec="k")
         a.annotate(L(*t), (x[i], y[j]), (-5, -2), textcoords="offset points", ha=at, va="top")
+    for k, (name, lon, lat, _) in enumerate(cp.WITNESS[:4]):             # 証言の到達時刻がある、江差と岩内のほかの所
+        p = cp.km(lon, lat, "runup")
+        a.plot(*p, "o", ms=2.5, color="k")
+        a.annotate(L(("須築", "瀬棚", "大成", "島牧")[k], name), p, (3.5, 0), textcoords="offset points", va="center", fontsize=7)
     a.annotate(L("奥尻島\n(格子 b の範囲)", "Okushiri\nIsland (grid b)"), (12, 0), (14, -34), arrowprops=dict(arrowstyle="-", lw=0.8), ha="center", va="center")
-    a.text(58, 45, L("北海道", "Hokkaido"), ha="center", va="center")
+    a.text(77, 10, L("北海道", "Hokkaido"), ha="center", va="center")
     a.set(xlabel=L("東へ (km)", "east (km)"), ylabel=L("北へ (km)", "north (km)"),
           title=L("(a) 津波の初期水位と格子 a の範囲", "(a) initial water level, extent of grid a"))
     fig.colorbar(m, ax=a, label=L("水位の変化 = 地盤の変位 (m)", "change of level = displacement of the bed (m)"), shrink=0.6)
@@ -191,7 +195,7 @@ def levels(case, g, name):
     return np.where(h >= cp.WET, z + h, np.nan)
 
 
-def fig_aonae(minutes=(5, 6, 7, 10, 19), case="base"):
+def fig_aonae(minutes=(5, 7, 10, 12, 14), case="base"):
     z, z0 = cp.bed(case, "c1"), before("c1")
     x, y = cp.centers("c1")
     fig, ax = plt.subplots(2, 3, figsize=(9.2, 5.1), constrained_layout=True, sharex=True, sharey=True)
@@ -199,13 +203,15 @@ def fig_aonae(minutes=(5, 6, 7, 10, 19), case="base"):
     for a, t in zip(ax.flat, list(minutes) + [None]):
         a.imshow(shade, extent=extent("c1"), origin="lower", cmap="gray", vmin=-0.4, vmax=1.15)
         if t is None:
+            a.set_facecolor("#c0c0c0")
             e = np.where(z0 > 0, levels(case, "c1", "H9999"), np.nan)
             top = a.imshow(e, extent=extent("c1"), origin="lower", cmap="Blues", vmin=0, vmax=20, alpha=0.9)
         else:
-            im = a.imshow(levels(case, "c1", "H%04d" % t), extent=extent("c1"), origin="lower", cmap="RdBu_r", vmin=-10, vmax=10, alpha=0.9)
+            for g in ("b", "c1"):                          # c1 の南の端より先は、b の値
+                im = a.imshow(levels(case, g, "H%04d" % t), extent=extent(g), origin="lower", cmap="RdBu_r", vmin=-8, vmax=8)
         a.contour(x, y, z0, [0], colors="k", linewidths=0.8)
         a.set_title(L("%d 分", "%d min") % t if t else L("最大の浸水(陸の最高水位)", "largest flooding (highest level on land)"))
-        a.set(xlim=(4.0, 9.15), ylim=(4.35, 8.7), aspect="equal")
+        a.set(xlim=(4.0, 9.15), ylim=(3.5, 8.7), aspect="equal")
     for a in ax[1]:
         a.set_xlabel(L("東へ (km)", "east (km)"))
     for a in ax[:, 0]:
@@ -308,7 +314,7 @@ def fig_sens():
         a.axvline(1, color=C_OBS, lw=1)
         for i, (_, c) in enumerate(rows):
             a.plot((cp.TAKAHASHI if c is None else k[c])[w][0], i, "D", ms=5.5, color=C_REF if c is None else C_COM)
-        a.set(xlim=(0.68, 1.42), xticks=(0.8, 1, 1.2), title=L(*COAST[w]))
+        a.set(xlim=(0.68, 1.42), xticks=(0.8, 1, 1.2), xticklabels=("0.8", "1", "1.2"), title=L(*COAST[w]))
         style(a)
     p = cp.points()
     for a, w in zip(ax[5:], cp.PLACES):

@@ -5,7 +5,7 @@
 #   make lab      モナイの谷の切り分け(../monai_valley の地形に、base の沖の波を入れる。base の後に行う)
 #   make figs     図(日英)と比較の表(plot_results.py)
 #   make clean    リンクと生成物を削除する(data_okushiri/ は残す)
-# 主な計算は 4 スレッドで約 20 分。感度の計算は 1 スレッドずつ並べると速い: OMP_NUM_THREADS=1 make -j4 sens
+# 所要時間は README。感度の計算は 1 スレッドずつ並べると速い: OMP_NUM_THREADS=1 make -j4 sens
 
 TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin

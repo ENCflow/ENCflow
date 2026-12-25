@@ -254,10 +254,13 @@ the same conditions. The acceptance test is [test/bmi_nest](../../../test/bmi_ne
   and 5 (comparison with a uniform fine grid; figures of the levels, errors,
   one-way band vs Flather and the non-hydrostatic band) is in
   [examples/nest_reflect](../../../examples/nest_reflect/en/README.md).
-- The interface has been checked only for a single wave crossing it in a closed basin with a
-  flat bottom. A step in the terrain or a wet–dry boundary across the interface, a lasting flow
-  through it, ratios above 5, and two-way mode combined with Flather radiation have not been
-  checked (see
+- [examples/okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md) has interfaces that cross a
+  coastline and a sloping sea bed (two-way, ratio 3, 150 m → 50 m). Compared with a run that uses a single
+  50 m grid, the differences of the highest water level gather near the interface. On land, where the highest level
+  is 9–13 m on average, they are 0.1 m (rms) farther than 10 cells inside the interface and 0.9 m within 10
+  cells of it, with a largest value of 6.9 m.
+- A step in the terrain across the interface, a lasting flow through it, ratios above 5, and two-way mode
+  combined with Flather radiation have not been checked (see
   [What this example does not check, and the limits of accuracy](../../../examples/nest_reflect/en/README.md#what-this-example-does-not-check-and-the-limits-of-accuracy)
   in examples/nest_reflect).
 

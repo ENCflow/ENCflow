@@ -14,7 +14,20 @@ measurements.
 
 **Summary of results**:
 
-@@SUMMARY@@
+- **The average over the island agrees, and each coast is off.** The mean ratio K of measured to computed run-up is 1.02 and its
+  scatter κ is 1.48 (the guide of the Japan Society of Civil Engineers is 0.95 to 1.05, and below 1.45). The computation is 20 %
+  too high on the eastern coast, a little more than 10 % too low on the northern coast, and 1.6 to 3.6 times the measured value at
+  Matsue in the south-east. The computation of Takahashi et al. (1994), who made the source model, is off in the same direction on
+  each coast.
+- **The measured 31.7 m in the valley of Monai is not reached.** A grid of 5.6 m gives 19.3 m. The main cause is that the wave off
+  the valley is too low. On the terrain of the scale-model experiment, the wave of the experiment gives 32.7 m and the wave of
+  this example 24.1 m.
+- **The first wave reaches Aonae after 4 to 5 minutes, as witnesses reported.** In the computation it comes from the west at 4.4
+  minutes. The second wave, which came from the south-east about 10 minutes later, appears as the wave reflected at Hatsumatsumae.
+- **At the tide gauge of Esashi the arrival agrees and the wave is 0.7 m too high.** At Iwanai the wave arrives at least 2 minutes
+  earlier than in the record. Compared with the times from witnesses and clocks, it arrives 2 to 5 minutes too late at every
+  place on the coast of Hokkaido, Iwanai included.
+@@SUM_SENS@@
 
 **Contents**
 
@@ -44,9 +57,9 @@ measurements.
   therefore left out because of its class; the values for each class are listed as well.
 - **Tide gauges**: Esashi and Iwanai. The benchmark distributes 23 and 13 points read from a printed figure of the records, so
   the variations of short period are lost.
-- **Arrival time**: from the accounts of witnesses and from clocks stopped by the water, the first wave is taken to have reached
-  Aonae 4 to 5 minutes after the earthquake (Takahashi et al. 1994). The description of the benchmark says that the first wave
-  came from the west and the next one, about 10 minutes later, from the east.
+- **Arrival times**: the times when the waves reached Aonae and six places in Hokkaido are known from the accounts of witnesses and
+  from submerged clocks (Takahashi et al. 1994). At Aonae it was 4 to 5 minutes after the earthquake. The description of the
+  benchmark says that the first wave came from the west and the next one, about 10 minutes later, from the east.
 
 **Positions of the points**: with their longitudes and latitudes placed on the grid as they are, the median distance of the
 points from the coastline is 121 m. A shift of 0.14 km to the east and 0.08 km to the south reduces it to 80 m, and the points
@@ -74,9 +87,9 @@ errors in the conversion between the old Tokyo datum and WGS84.
 - **Checking the positions of the grids**: at the position given in the distributed description, the elevations of d1 differ from
   those of its parent by 14 m (rms). A shift of 417 m to the south and 67 m to the east reduces the difference to 1.7 m, and the
   grid is placed there.
-- **Replacing the parent elevations with the average of the child**: the 450 m and 150 m grids were made from different charts,
-  and the sea bed differs by 126 m (rms) at the same place, where the mean depth is 374 m. Overlapped as they are, the boundary
-  would have a step, so the elevation of a parent cell under a finer grid is the average of the 3 × 3 child cells.
+- **Replacing the parent elevations with the average of the child**: at the same place the sea bed of the 450 m and 150 m grids
+  differs by 126 m (rms; the mean depths are 303 and 374 m). Overlapped as they are, the boundary would have a step, so the
+  elevation of a parent cell under a finer grid is the average of the 3 × 3 child cells.
 - **Filling the gap**: none of the three tables covers the north-western corner of b. The values of a are interpolated bilinearly
   there.
 
@@ -189,21 +202,38 @@ only the table of comparison.
 - The mean ERR is 7.6 % against the points of Tohoku University and 10.8 % against the values of Kato and Tsuji (1994). Both are
   within the guide of 20 %. The seven models in the report have 9 to 19 %.
 - ERR is 0 when the computed mean falls within the measured range, so it is more lenient than K and κ, which compare point by
-  point. It is 0 % even in the region of Matsue (14).
-- ERR is largest in region 6 (the valley of Monai), 68 %.
+  point. It is 0 % even in the region of Matsue (14). With only the cells nearest to the measured points, the mean becomes 13.5 %.
+- ERR is largest in region 6 (the valley of Monai), 68 %. Even with the 5.6 m grid in the valley (case valley) it is 42 %, larger
+  than that of the seven models in the report (0 to 30 %).
 
 ### Waves at Aonae
 
-![Water level around the cape of Aonae 5 to 19 minutes after the earthquake, and the largest flooding](figs/aonae.webp)
+![Water level around the cape of Aonae 5 to 14 minutes after the earthquake, and the largest flooding](figs/aonae.webp)
 
 - **The first wave comes from the west at 4.4 minutes.** The level off the western side of the cape rises to 9.1 m at 5.9
   minutes. The arrival agrees with the 4 to 5 minutes from the witnesses and clocks.
 - **The wave passes around the tip of the cape to the east and gathers on the coast of Hatsumatsumae at about 10 minutes.** The
   highest run-up there is 20.7 m, and the highest measured one is 19.2 m.
-- **Off the eastern side of the cape, waves of 3.8 m and 4.0 m come at 9.2 and 18.4 minutes**, 5 and 14 minutes after the first
-  wave. The material used here does not tell which of them is the wave that "came from the east about 10 minutes later" in the
-  description of the benchmark.
+- **The wave reflected at Hatsumatsumae hits the tip of the cape from the south-east at 14 minutes.** The level at the tip is
+  5.9 m. This is about 10 minutes after the first wave, as the description of the benchmark says of the second wave. In the
+  computation by ALASKA in the report, too, the wave reflected at Hatsumatsumae comes from the south-east at about that time
+  (NTHMP 2012).
 - The highest run-up at Aonae is 17.9 m, above the highest measured one of 15.4 m.
+
+### Arrival times
+
+| Arrival (min) | Aonae, west | Aonae, east | Sukki | Setana | Taisei | Shimamaki | Esashi | Iwanai |
+|---|---|---|---|---|---|---|---|---|
+| Witnesses and clocks (Takahashi et al. 1994) | 4–5 | 4–5 | 3 | 5 | 5 | 5 | 11 | 15 |
+| Computed | 4.4 | 5.1 | 5.1 | 8.4 | 9.1 | 10.1 | 12.9 | 17.2 |
+
+The computed value is the time when the level has changed by 0.5 m. For Aonae it is that of one point offshore on each side of the
+cape. For the six places in Hokkaido (see map (a) above) it is the earliest on the coast within 3 km of the place.
+
+- **Aonae agrees, and everywhere on the coast of Hokkaido the wave arrives 2 to 5 minutes later than reported.** Even with a change
+  of 0.1 m, all places but Esashi (8.7 minutes) are later.
+- **The reason for the delay is not known.** Besides errors in the source and in the reports, the places may differ, because
+  the paper gives only their names.
 
 ### Tide gauges
 
@@ -212,17 +242,23 @@ only the table of comparison.
 | | Esashi | Iwanai |
 |---|---|---|
 | Time when the level first exceeds 0.1 m, record / computed (min) | 16.3 / 16.6 | 20.8 / 17.7 |
+| Time when the level first falls below −0.1 m, record / computed (min) | 9.9 / 9.0 | 32.4 / 32.5 |
 | Highest level, record / computed (m) | 0.93 / 1.65 | 1.40 / 1.09 |
 | Lowest level, record / computed (m) | −1.75 / −2.38 | −1.00 / −1.90 |
 | Time compared (min) | 0–39 | 0–60 |
 
-- **At Esashi the arrival agrees and the height does not.** The first crest is 0.7 m too high and the drawdown at about 35
-  minutes 0.6 m too low.
+- **At Esashi the arrival agrees and the height does not.** The start of the drawdown and the rise that follows agree within a
+  minute. The first crest is 0.7 m too high, and the level in the drawdown at about 35 minutes 0.6 m too low.
 - **At Iwanai the wave arrives too early.** The record has points only at 20 and 26 minutes, so the rise is known only to lie
   between them. Even so, the computed wave arrives at least 2 minutes too early.
+- **The error in the highest level is 77 % at Esashi and 22 % at Iwanai.** For the seven models in the report it is 8 to 99 %
+  (43 % on average) at Esashi and 6 to 59 % (36 %) at Iwanai (NTHMP 2012).
+- **The highest wave at Esashi seems to have come after the end of the distributed record.** The record ends at 39 minutes. The
+  Japan Meteorological Agency gives a tsunami height of 1.75 m or more at Esashi, beyond the measuring range (Hakodate
+  Meteorological Office). The highest computed level in 60 minutes is 2.1 m, at 50 minutes.
 - **The heights are only indicative.** The positions of the gauges are known only to one minute of arc (1.4 to 1.9 km), and the
-  450 m grid has no harbour. Within two cells the highest computed level varies from 1.4 to 3.1 m at Esashi and from 0.9 to
-  1.7 m at Iwanai.
+  450 m grid has no harbour. Within two cells the highest level computed in 60 minutes varies from 1.4 to 3.1 m at Esashi
+  and from 0.9 to 1.7 m at Iwanai.
 
 ### The valley of Monai
 
@@ -233,11 +269,100 @@ only the table of comparison.
 - **The wave off the valley is lower than the wave given in the scale-model experiment.** Its crest is 5.0 m above the initial
   surface, 78 % of the 6.5 m in the experiment (converted to full scale).
 - **Most other models are too low as well.** For the same benchmark, ALASKA gives 17.2 and 21.5 m (5 m grids; two versions of the
-  terrain with slightly different elevations at the shore) and MOST 17.1 m (6 m grid). GeoClaw reaches about 32 m (NTHMP 2012).
+  terrain with slightly different elevations at the shore) and MOST 17.1 m (6 m grid). SELFE differs from the measured value by
+  20 % (grid of about 5 m), and GeoClaw reaches about 32 m (NTHMP 2012).
 
 ## Where the differences come from
 
-@@SENS@@
+### Computations with changed settings
+
+![K by coast and the highest run-up when the settings are changed](figs/sens.svg)
+
+| Case | K | κ | Valley of Monai (m) | Aonae (m) | Hatsumatsumae (m) |
+|---|---|---|---|---|---|
+| Measured | | | 31.7 | 15.4 | 19.2 |
+| base | 1.02 | 1.48 | 15.4 | 17.9 | 20.7 |
+| 50 m on the whole island (fine) | 0.99 | 1.47 | 15.3 | 18.0 | 20.6 |
+| 150 m on the coast of the island (b150) | 1.08 | 1.48 | – | 16.6 | 15.1 |
+| Roughness 0.015 (n015) | 0.98 | 1.48 | 15.8 | 19.2 | 21.3 |
+| Roughness 0.035 (n035) | 1.06 | 1.47 | 14.9 | 16.2 | 19.8 |
+@@ROWS3@@
+
+The vertical lines in the five panels on the left are K = 1, and those in the three panels on the right the highest measured
+values. The grey marks are the computation of Takahashi et al. (1994).
+
+- **The average over the island stays close to the measurement whatever the roughness.** Between 0.015 and 0.035 the run-up
+  changes by 4 % on average in each direction, and K is 0.98 to 1.06. The measurements do not determine the roughness.
+- **With a single 50 m grid over the whole island, K of all points is 0.99.** On the northern and eastern coasts, which had 150 m
+  cells, the run-up is 5 to 6 % higher on average. The northern coast gets closer to the measurement (K = 1.10) and the eastern
+  one farther from it (K = 0.79). The terrain there is interpolated from the 150 m values, so the effect of finer terrain remains
+  unknown.
+- **The interfaces of the nested grids matter only near the edges of the child grids.** Compared with fine, the highest level on
+  land inside c1 and c23 differs by 0.1 m (rms) farther than 10 cells from the edge, and by 0.9 m closer to it. The largest
+  difference, 6.9 m, is at the south-western corner of the island, between c1 and c23.
+- **With 150 m cells on the whole coast of the island the run-up is 5 % lower on average.** The highest run-up at Hatsumatsumae
+  drops from 20.7 to 15.1 m.
+@@FIXBED@@
+@@GRAV2@@
+@@DTHALF@@
+
+### The differences between the coasts, and Matsue
+
+- **Too high in the east and too low in the north: this remains whatever is changed.** @@COAST@@
+- **Other models with the same source are off in the same places.** SELFE has large errors on the eastern coast, and NEOWAVE is too
+  low on the south-western coast from Monai to Aonae (NTHMP 2012).
+- **Takahashi et al. (1994) say that the source has to be adjusted.** Their computation is too high near Esashi in Hokkaido, so
+  the initial tsunami height in the southern part of the south fault has to be smaller, and the adjustment may affect the eastern
+  coast of Okushiri Island too.
+- **Matsue is too high because the waves that pass around the cape gather over a stretch that reaches too far east.** Takahashi
+  et al. (1994) see the high run-up at Hatsumatsumae as a concentration by refraction over the wide shallows south of the cape,
+  which depends on the details of the sea bed and on the direction of the waves. Other grids or roughness
+  values do not remove the difference: it is 1.6 to 3.6 times the measured value with 50 m on the whole island, and 1.6 to 3.3
+  times with a roughness of 0.035.
+- **The seven other models are off most at Matsue, too.** Their ERR in this region is 16 to 161 % (74 % on average; NTHMP 2012).
+- **In the computation of Takahashi et al. (1994) Matsue is not off.** In Figure 15 of the paper the computed run-up at the three
+  points of Matsue is about 5, 7.5 and 10 m, close to the measured 5.0, 6.9 and 8.4 m. Hatsumatsumae is too low instead: 9 to
+  13 m against the measured 19.2 m. The height of the gathered waves differs between models: the highest run-up at Hatsumatsumae
+  is 10.5 m in MOST and 15 m in ALASKA (NTHMP 2012). What makes the difference is not known.
+
+### Why the run-up in the valley of Monai is low
+
+The terrain of the scale-model example [monai_valley](../../monai_valley/en/README.md) is that of the valley in this example,
+apart from small differences in elevation at the shore. Giving two offshore waves to it isolates the effect of the wave.
+
+| Terrain (cells of 5.6 m at full scale) | Offshore wave | Highest run-up above the initial surface |
+|---|---|---|
+| Scale model | Wave of the experiment (crest 6.5 m) | 32.7 m |
+| Scale model | Wave of this example (crest 5.0 m; case lab) | 24.1 m |
+| This example | Wave of this example (case valley) | 20.2 m |
+
+- **The main cause of the low run-up in the valley is the low offshore wave.** Changing the wave alone, with the terrain and the
+  model unchanged, changes the run-up by about 9 m. The valley is not the only low place either: at four of the five other points
+  within 1 km of it (measured 13.7 to 17.7 m) the measured value is 1.3 to 1.6 times the computed one. The fifth nearly agrees.
+- **The small differences in the terrain matter too.** With the same wave the two terrains differ by about 4 m. This includes the
+  difference in the computed area, because the scale model is a tank equivalent to a width of 1.4 km. ALASKA also gives two
+  values, 17.2 and 21.5 m, for the same two terrains.
+- **Roughness and grids do not make up the difference.** With a roughness of 0.015 the run-up is 20.0 m. In the scale-model
+  example a grid four times finer raises it by 14 %.
+- **The 31.7 m in the valley was not considered when the source was chosen.** Takahashi et al. (1994) expect a computation
+  with very fine grids to explain it. In this example a 5.6 m grid does not reach it.
+- **The difference from other models is not explained.** It is not known what separates GeoClaw (about 32 m) and SELFE (20 % off),
+  which are close to the measured value, from ALASKA, MOST and this example, with 17 to 22 m.
+
+### The differences at the tide gauges
+
+- **There are two possible causes of the high wave at Esashi.** The southern part of the source may give too high a wave (as
+  Takahashi et al. 1994 point out, above), and the breakwaters of the harbour are not in the grid. How much
+  each contributes was not separated.
+- **Of the three models with an error below 20 % at Esashi, two used another grid or another way to choose the point.** NEOWAVE has
+  a 150 m grid at Esashi, and ATFM took the best of the 9 points around it. The report does not give the conditions of FUNWAVE
+  (NTHMP 2012). This example takes one point of the 450 m grid and does not choose among points.
+- **The early arrival at Iwanai is common to other models.** NEOWAVE is about 5 minutes earlier than the record, and SELFE is early
+  too. The report considers the record of Iwanai unsuitable for validation: the models resemble each other and differ largely from
+  the record, and the gauge stands inside a harbour of complex shape (NTHMP 2012).
+- **The measured times of arrival have a range of their own.** At Iwanai, the 15 minutes from witnesses and clocks are more than 5
+  minutes earlier than the tide gauge. At Esashi, witnesses and clocks give 11 minutes and the Japan Meteorological Agency about 7
+  (Hakodate Meteorological Office). The record has a small rise of 0.07 m at 7.3 minutes, which the computation does not have.
 
 ## Limitations
 
@@ -253,8 +378,8 @@ only the table of comparison.
 - **There are no coastal structures or buildings.** The resistance of seawalls, breakwaters and houses and the movement of
   debris and sediment are not computed. The harbours are not in the grids either.
 - **The tide is constant at mean sea level.** The tidal variation in this area is 30 to 40 cm (description of the benchmark).
-- **The measured values have a range of their own.** The tide gauge at Esashi went beyond the upper limit of its range
-  (Hakodate Meteorological Office). The meaning of the classes 1 to 3 of the run-up points is not given.
+- **The certainty of the measured values is partly unknown.** The meaning of the classes 1 to 3 of the run-up points is not given.
+  The tide gauge records are values read from printed figures.
 - **The elevation is cut off.** In the distributed tables land higher than 500 m in a, 100 m in b and 50 m in c1 and c23 has a
   constant value. The run-up is below these heights everywhere, so the results are not affected.
 

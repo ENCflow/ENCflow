@@ -41,6 +41,10 @@ REGIONS = ((139.4292117, 42.18818149, (5.6, 9.0), (4.5, 9.0), 5), (139.4111857, 
            (139.5474599, 42.18744879, (3.3, 3.3), (2.7, 5.5), 14), (139.5258982, 42.17101221, (3.4, 3.4), (4.7, 9.9), 11),
            (139.5625242, 42.21198369, (5.0, 5.0), (2.6, 4.9), 15), (139.5190997, 42.11305805, (3.4, 3.4), (4.3, 9.6), 34),
            (139.5210766, 42.15137635, (6.8, 7.7), (3.0, 8.2), 19))
+# 証言と水に浸かった時計による、津波が着いた時刻 (分。Takahashi ら 1994 の表 1) と、地名のおよその位置(経度、緯度)。論文は
+# 地名だけなので、江差と岩内は検潮所、瀬棚と島牧は町と村の中心、須築と大成は地名のあたりの海岸の値
+WITNESS = (("Sukki", 139.83, 42.57, 3), ("Setana", 139.85, 42.45, 5), ("Taisei", 139.85, 42.22, 5), ("Shimamaki", 140.06, 42.70, 5),
+           ("Esashi", 140.13, 41.87, 11), ("Iwanai", 140.50, 42.98, 15))
 MODELS = (("ALASKA", 9), ("ATFM", 15), ("FUNWAVE", 12), ("GEOCLAW", 17), ("MOST", 19), ("NEOWAVE", 17), ("SELFE", 17))   # ERR の平均 (%)
 
 
@@ -176,6 +180,13 @@ def regions(case, tohoku=True):
     return out
 
 
+def err_at_points(case):
+    """区間の海岸全体ではなく、計測点に最も近いセルの値だけで比べた ERR の平均(計測点のある区間)"""
+    p, c = points(), pairs(case)
+    ok, k = np.isfinite(c), region_of(p[:, 0], p[:, 1])
+    return np.mean([err(*((q.min(), q.mean(), q.max()) for q in (p[s, 2], c[s]))) for n in np.unique(k[ok]) for s in [ok & (k == n)]])
+
+
 def highest(case, box, grids=None):
     """範囲 (x0, x1, y0, y1) (km) の最高の遡上高と位置。範囲にセルの中心がなければ(150 m だけの格子の谷筋)nan"""
     c = cells(case, grids)
@@ -195,6 +206,14 @@ def lab():
 
 # 場所ごとの最高の遡上高を読む範囲 (km): モナイの谷(計測点のある谷筋だけ。両隣の崖を入れない)、青苗の岬、初松前
 PLACES = {"valley": (2.90, 3.05, 11.69, 11.75), "aonae": (4.6, 6.0, 4.9, 6.8), "hatsumatsumae": (6.8, 9.2, 7.0, 8.8)}
+TIP = (5.2, 5.6, 4.8, 5.2)                                 # 青苗の岬の先端の海 (km)
+
+
+def tip(minutes, case="base"):
+    """青苗の岬の先端の海の、最も高い水位 (m)。1 分おきの分布(base だけが書く)から"""
+    z, (x, y) = bed(case, "c1"), np.meshgrid(*centers("c1"))
+    s = (z < 0) & (x > TIP[0]) & (x < TIP[1]) & (y > TIP[2]) & (y < TIP[3])
+    return [(z + bil(case, "c1", "H%04d" % t))[s].max() for t in minutes]
 
 
 def align():
@@ -238,6 +257,21 @@ def shifted(case, step=0.1):
     return min(v), max(v)
 
 
+def interface(near=10):
+    """入れ子の c1・c23(base)と、同じ所を 1 枚の格子で解いた値(fine)の、最高水位の差 (m)。どちらでも水の届いたセルを、陸と海、
+    子格子の縁から near セル以内とその内側に分ける(外周の境界帯は除く)。値は (陸, 縁の近く) から差の配列への辞書"""
+    out = {(a, b): [] for a in (True, False) for b in (True, False)}
+    for g in ("c1", "c23"):
+        (i, j), (nx, ny) = mi.GRID[g][4:]
+        i, j = (3 * (p - q) for p, q in zip((i, j), mi.GRID["f"][4]))
+        h, w = bil("base", g), bil("fine", "f")[j:j + ny, i:i + nx]
+        jj, ii = np.mgrid[:ny, :nx]
+        edge = np.minimum.reduce([jj, ii, ny - 1 - jj, nx - 1 - ii])
+        for a, b in out:
+            out[a, b].append((h - w)[((bed("base", g) > 0) == a) & (edge >= BAND) & ((edge < near) == b) & (h >= WET) & (w >= WET)])
+    return {k: np.concatenate(v) for k, v in out.items()}
+
+
 def crest(t, e, t0=0.0, t1=1e9):
     """t0〜t1 分の最高の水位 (m) と時刻 (分)"""
     s = (t >= t0) & (t <= t1)
@@ -246,9 +280,30 @@ def crest(t, e, t0=0.0, t1=1e9):
 
 
 def rise(t, e, level):
-    """水位が最初に level (m) を超える時刻 (分)。前後の点の間は直線とみなす"""
+    """水位が最初に level (m) を超える時刻 (分)。前後の点の間は直線とみなす。超えなければ nan"""
+    if e.max() <= level:
+        return np.nan
     k = np.argmax(e > level)
     return t[k - 1] + (level - e[k - 1]) / (e[k] - e[k - 1]) * (t[k] - t[k - 1])
+
+
+def arrivals(level, near=3.0, case="base"):
+    """北海道の海岸に着く時刻 (分): 地名から near (km) 以内の海岸の海のセル(格子 a)で、水位が初めの値から level (m) より大きく変わる
+    時刻のうち最も早いもの。最後は海岸の全体。1 分おきの分布(base だけが書く)から"""
+    land, (x, y) = bed(case, "a") >= 0, np.meshgrid(*centers("a"))
+    shore = np.zeros_like(land)
+    shore[1:] |= land[:-1]
+    shore[:-1] |= land[1:]
+    shore[:, 1:] |= land[:, :-1]
+    shore[:, :-1] |= land[:, 1:]
+    shore &= ~land & (x > 25)                              # 25 km より東は北海道
+    h = np.array([bil(case, "a", "H%04d" % t)[shore] for t in range(31)])
+    t = np.array([rise(np.arange(31), q, level) for q in abs(h - h[0]).T])
+    out = []
+    for _, lon, lat, _ in WITNESS:
+        px, py = km(lon, lat, "runup")
+        out.append(np.nanmin(t[np.hypot(x[shore] - px, y[shore] - py) < near]))
+    return out + [np.nanmin(t)]
 
 
 def gauge(name):
@@ -276,20 +331,30 @@ def show(cases):
             v = aida_by_coast(c, n)
             print("%-22s" % ("%s, class %s only" % (c, "1-2" if n == 2 else "1")) + "".join("     %.3f / %.3f" % v[k][:2] for k in ("all",) + COASTS))
         print("%s: K of all points moves between %.3f and %.3f when the points are shifted by 0.1 km" % ((c,) + shifted(c)))
-    print("\nhighest run-up (m); mean ERR (%) of the 19 regions against Tohoku Univ. and Kato and Tsuji; crest off the valley (m above the initial surface)")
-    print("%-22s" % "case" + "".join("%10s" % v for v in ("Monai", "Aonae", "Hatsumat.", "ERR Toh.", "ERR K&T", "crest")))
+    print("\nhighest run-up (m); mean ERR (%) of the 19 regions against Tohoku Univ., the same at the measured points only, "
+          "and against Kato and Tsuji; crest off the valley (m above the initial surface)")
+    print("%-22s" % "case" + "".join("%10s" % v for v in ("Monai", "Aonae", "Hatsumat.", "ERR Toh.", "at points", "ERR K&T", "crest")))
     p = points()
     m = [p[(p[:, 0] > x0) & (p[:, 0] < x1) & (p[:, 1] > y0) & (p[:, 1] < y1), 2].max() for x0, x1, y0, y1 in PLACES.values()]
     print("%-22s" % "measured" + "".join("%10.1f" % v for v in m))
     for c in cases:
-        v = [highest(c, PLACES["valley"])[0]] + [np.nan] * 4
+        v = [highest(c, PLACES["valley"])[0]] + [np.nan] * 5
         if whole(c):
-            v = [highest(c, PLACES[k])[0] for k in PLACES] + [100 * np.mean([r[2] for r in regions(c, t)]) for t in (True, False)]
+            toh, kt = (100 * np.mean([r[2] for r in regions(c, t)]) for t in (True, False))
+            v = [highest(c, PLACES[k])[0] for k in PLACES] + [toh, 100 * err_at_points(c), kt]
         t, e = probe(c, "b", 1)
         print("%-22s" % c + "".join("%10s" % ("-" if np.isnan(q) else "%.1f" % q) for q in v) + "%10.2f" % (e - e[0]).max())
     if os.path.exists(os.path.join(HERE, "result_lab", "H9999.bil")):
         v = "" if not done("valley") else "; case valley %.1f" % (highest("valley", PLACES["valley"])[0] - probe("valley", "b", 1)[1][0])
         print("valley of Monai, highest run-up above the initial surface (m): terrain of the laboratory model with the offshore wave of base (lab) %.1f%s" % (lab(), v))
+    if done("base") and done("fine"):
+        v = interface()
+        print("highest level inside c1 and c23, nested (base) - single grid (fine), rms (m), all / within 10 cells of the edge / farther inside: "
+              + "; ".join("%s %.2f / %.2f / %.2f, mean %+.2f, largest %+.1f" % ((n,) + tuple(np.mean(q**2)**0.5 for q in (u, v[a, True], v[a, False])) + (u.mean(), u[abs(u).argmax()]))
+                          for n, a in (("land", True), ("sea", False)) for u in [np.concatenate((v[a, True], v[a, False]))]))
+    if "valley" in cases:
+        print("valley: region 6 of NTHMP (2012), minimum / mean / maximum (m): measured %.1f %.1f %.1f, computed %.1f %.1f %.1f, ERR %.0f %%"
+              % ((lambda q: q[0] + q[1] + (100 * q[2],))(regions("valley")[5])))
     if not main:
         return
     c = main[0]
@@ -308,10 +373,17 @@ def show(cases):
         k = np.argmax(o[1] > 0.1)
         print("%-6s first rise above 0.1 m: tide gauge %4.1f (between the points at %.1f and %.1f), computed %4.1f"
               % (name, rise(*o, 0.1), o[0][k - 1], o[0][k], rise(*v, 0.1)))
-    for k, name in enumerate(("west of the cape of Aonae", "east of the cape of Aonae"), 1):
+        print("%-6s first fall below -0.1 m: tide gauge %4.1f, computed %4.1f" % (name, rise(o[0], -o[1], 0.1), rise(v[0], -v[1], 0.1)))
+    for k, name in enumerate(("west of the cape of Aonae", "east of the cape of Aonae") if "c1" in mi.CASES[c][1] else (), 1):
         t, e = probe(c, "c1", k)
-        print("%-26s first rise above 0.5 m at %4.1f; highest until 8 min %.1f at %.1f; between 8 and 14 min %.1f at %.1f; between 14 and 25 min %.1f at %.1f"
-              % ((name, rise(t, e, 0.5)) + crest(t, e, 0, 8) + crest(t, e, 8, 14) + crest(t, e, 14, 25)))
+        print("%-26s first change by 0.5 m at %4.1f; highest until 8 min %.1f at %.1f; between 8 and 14 min %.1f at %.1f; between 14 and 25 min %.1f at %.1f"
+              % ((name, rise(t, abs(e - e[0]), 0.5)) + crest(t, e, 0, 8) + crest(t, e, 8, 14) + crest(t, e, 14, 25)))
+    if c == "base":
+        m = range(4, 20)
+        print("tip of the cape of Aonae, highest level of the sea every minute:  " + "  ".join("%d min %.1f" % q for q in zip(m, tip(m))))
+        print("arrival (min) on the coast of Hokkaido; computed: the earliest change of the level by 0.5 m (0.1 m) within 3 km of the place")
+        for (name, _, _, w), p, q in zip(WITNESS + (("anywhere", 0, 0, "-"),), arrivals(0.5), arrivals(0.1)):
+            print("%-10s witnesses and clocks %3s   computed %4.1f (%.1f)" % (name, w, p, q))
 
 
 if __name__ == "__main__":
