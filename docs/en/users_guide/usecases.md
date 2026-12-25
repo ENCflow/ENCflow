@@ -191,8 +191,9 @@ in Part I of the user's guide.
 - Give the inflow time series of the main river and the tributary and the level at the downstream end of the main river.
   Tributary levees are terrain (resolved) or, on coarse grids, the subgrid channel fn_width with the virtual walls fn_bank.
   A gate at the confluence is a culvert with a flap gate (culv_flap), and a pumping station is a pump.
-- The backwater profile agrees with the one-dimensional gradually varied flow equation. The junction loss comes out smaller
-  than the one-dimensional momentum theory and depends on the grid.
+- The backwater profile agrees with the one-dimensional gradually varied flow equation. The junction loss comes out small with
+  the default and depends on the grid. If the rise of the level at a junction close to a right angle is what you want, add
+  f_opening_dynamic = 4 ([Passage width](passage_width.md#corner-rule) §5.4).
 - On coarse grids, the way the channel mask is made changes the confluence level and the overtopping volume a lot
   ([Channels](channel.md#making-the-channel-mask-and-width-coarse-grids)).
 

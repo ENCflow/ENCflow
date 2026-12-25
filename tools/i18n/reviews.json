@@ -149,9 +149,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "6e4246f505cac8d52905face2098c69534d588eaf9c02e1a7741f5177db68fac",
-      "target_sha256": "00bb02e22b77604de1f276334d6c410359d79d9898d9ed2316fd1a3018ed01e5",
-      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer-note sections changed, on both sides)",
+      "source_sha256": "2b1fb7c9c183cd67fac5d5da2b2db131294aa4c75535a54f4d0ee426627af033",
+      "target_sha256": "19f25c6a26ef732d9712818b32cb03365ad9d29fe614259d4fb8151ca9bc79b2",
+      "reviewer": "Claude (Claude Code session; compared the paragraphs changed on both sides of the merge of main e788abb41)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -518,9 +518,9 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "c90832f9021d463ecc118056e76fdd4d5f88080ead2aa4447f826996db3d2d6b",
-      "target_sha256": "f5972351d1015590c67cb46532a0bc3033c94784ccd68c77dff620aedc23da08",
-      "reviewer": "Claude (AI assistant; checked the added remark on moving beds in section 5.4 against the source)",
+      "source_sha256": "0186ae428be554d33ca4cbaebacf2a1b053e056a9c9751fd7cba5b7b5dd0bf28",
+      "target_sha256": "d75a497920ec1fe5b94b3ce727f916a817432ca45b04e32b604a3efe8fc358d0",
+      "reviewer": "Claude (Claude Code session; added section 8.3 on what f_opening_dynamic = 4 changes in the examples, and the links to it, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -653,9 +653,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "70f7a301152274f40bbbae473583e2bef9398d70bbe6838c9bbd27ccfd14a915",
-      "target_sha256": "5866918193b474cd47227686503e10d28c1b597ebdf1978238667f48d1768cdc",
-      "reviewer": "Claude (Claude Code session; compared the changed parts: the row and the bullets on a spill into a river; checked that the lines merged from main (subsurface dams, tidal response of coastal aquifers) are the same as in the pair recorded there)",
+      "source_sha256": "cc06ef78dbafa5f5684faaf4d6deb212f2a7415ae44220072510c86ae56f3372",
+      "target_sha256": "6365f4c88efbe97f2d164becdaa7838291d60b000058dc9a77deb0541cf46e65",
+      "reviewer": "Claude (Claude Code session; rewrote the note on the junction loss for the default and f_opening_dynamic = 4, in both files, and compared the changed lines; checked that the lines merged from main (a spill into a river) are the same as in the pair recorded there)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "022796fef87b68c3410651e0535181b095dff935f1597ef39d6ed13951a5fb15",
-      "target_sha256": "a23f4f86c6589114e1fcab7132684f69262a6b4d05ca2bfdc9d3ad4ab4093a8f",
-      "reviewer": "Claude (Claude Code session; after merging two branches, compared the passages that each of them changed in both languages)",
+      "source_sha256": "ef2c00532d5eb5abbc2a026ca8b75fd955857df702d28e6584e8f5b60321597c",
+      "target_sha256": "a324c7c92252668e36ab427d474b35c9c553d505ff8e75ab9573c8f02a3d199f",
+      "reviewer": "Claude (Claude Code session; compared the paragraphs changed on both sides of the merge of main e788abb41)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -2174,11 +2174,11 @@
     {
       "source": "examples/confluence_backwater/README.md",
       "target": "examples/confluence_backwater/en/README.md",
-      "source_sha256": "e27c2b72eca301002812ed08335cc58b8235a01ef1b0700dc10f905d33a8b11b",
-      "target_sha256": "203455f9baae40eb4e35c80836b3db43cdcf9e78da591a11151bb2b858ac0db1",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "59436135ec8cf6fc22269fad9b291cb0a6a180be575cf43b49b24774082d7a12",
+      "target_sha256": "e26eabfdf93aa4a3b468555f88346d54884a2a6b58e189fb0fcd74b87040f405",
+      "reviewer": "Claude (Claude Code session; added the values of supplement 3 with the corner rule f_opening_dynamic = 4 and with a finite-volume solution, and rewrote the conclusion on the junction loss, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/confluence_backwater/figs/backwater.png",
@@ -3992,11 +3992,11 @@
     {
       "source": "examples/levee_breach/README.md",
       "target": "examples/levee_breach/en/README.md",
-      "source_sha256": "d4a5862e40d16f2e32bf12b02dddb884806d87dd384c936fb8e30a18d6419937",
-      "target_sha256": "73fe1c4a8f0e6fa0f653a98ec7ea005c0e8a910b59da0f30ab56461437b90053",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "ff470aa49fa909a3b5ecc124fa9425635082ffa674d49fb6d15696ae0d613e3d",
+      "target_sha256": "0f2b74c133837e14d6c4803881db3fba63d13416bf8cbc4ab1d2f4a6eed1f382",
+      "reviewer": "Claude (Claude Code session; added the values with the corner rule f_opening_dynamic = 4 to the notes on the breach, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/levee_breach/figs/laws.png",
@@ -4982,9 +4982,9 @@
     {
       "source": "examples/sediment_bypass/README.md",
       "target": "examples/sediment_bypass/en/README.md",
-      "source_sha256": "96f318010588cffd147fd00806b6d6fad7303c09c9c4e2d3ef53c544c62ede13",
-      "target_sha256": "1d0f96ee6cf81abd69b706c3e276a3c6dcf47c9b389fe26982a007ce5b1508b4",
-      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
+      "source_sha256": "76b927917f7c96bf8a44241dc118e0c34b960895af30c0f1b7724309f1bc4e71",
+      "target_sha256": "d917895cd4936dcd8f972f10eda9ad9ad2af27a1a1f59ca8a67a3f2bbdbea521",
+      "reviewer": "Claude (Claude Code session; added the table of bypass_flood with the corner rule f_opening_dynamic = 4, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -6269,11 +6269,11 @@
     {
       "source": "examples/tsunami_harbor/README.md",
       "target": "examples/tsunami_harbor/en/README.md",
-      "source_sha256": "b95e4f43df011efbdb96f7c685f1e8328fa1c653020653d00eebd8cdb9282e37",
-      "target_sha256": "453f85dceaf31815a21b8eb237164f490630c302da2423cffcd77ebf291cb16c",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "c13992a94a20f5be1a19e9079f865c054f6da07825cecd5cdbe79ef53ce15013",
+      "target_sha256": "f6014967b09494c7bf2b67502993887a468aaf19655634f4dc76e1868adf1ae3",
+      "reviewer": "Claude (Claude Code session; added the sensitivity case fix_corner with the corner rule f_opening_dynamic = 4, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/tsunami_harbor/figs/bedchange.webp",
@@ -6386,11 +6386,11 @@
     {
       "source": "examples/tsunami_mangrove/README.md",
       "target": "examples/tsunami_mangrove/en/README.md",
-      "source_sha256": "6fee710a2298bf487b7cf8740ed59078af87b82ce6613eb4e0c5a7230be2311a",
-      "target_sha256": "bfca206b1bb29616e236896a37b19ef557e2b0cbfaab5cdad5887a3cf5845054",
-      "reviewer": "Claude (Claude Code session; tsunami_treeloss: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "2850ee688c42c63f7a8ecd1a0aba3619b568badcec7051ad9812180111658012",
+      "target_sha256": "415e2921dd71585f850069b757740c580d42a2e3d1d98b5c30d1691c18716d07",
+      "reviewer": "Claude (Claude Code session; added the three sensitivity cases with the corner rule f_opening_dynamic = 4, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/tsunami_mangrove/figs/force.svg",

@@ -208,12 +208,12 @@ cd examples/tsunami_mangrove
 make              # links to the executables, and the input and settings of all cases (make_init.py)
 make run          # computes the 9 cases (3 forest layouts × 3 waves) in turn
 make figs         # figures (Japanese and English) and tables (English)
-make sens         # the 9 sensitivity cases ("Sensitivity"; optional)
+make sens         # the 12 sensitivity cases ("Sensitivity"; optional)
 ```
 
 On a computer with 4 threads, one case takes about 8 minutes on the 5 cm grid and about 1 minute on the 10 cm grid;
-`make run` (9 cases on the 5 cm grid) takes about 70 minutes, and `make sens` (7 cases on the 5 cm grid and 2 on the
-10 cm grid) about 1 hour.
+`make run` (9 cases on the 5 cm grid) takes about 70 minutes, and `make sens` (10 cases on the 5 cm grid and 2 on the
+10 cm grid) about 1 hour 30 minutes.
 
 Results are written to `result_<case>/` and the screen output to `Screen_<case>.log`. `plot_results.py` uses only the
 cases whose computation has finished for the figures and tables. `data_tomiczek/` is included in the example, so the
@@ -354,7 +354,7 @@ bore; the measured maximum at USWG5 is 0.11 m).
 
 ## Sensitivity
 
-`make sens` computes 9 cases of the ERF2 trials, each changing one setting. The numbers are copied from the tables of
+`make sens` computes 12 cases of the ERF2 trials, each changing one setting. The numbers are copied from the tables of
 `plot_results.py`.
 
 | Case | What is changed |
@@ -364,6 +364,7 @@ bore; the measured maximum at USWG5 is 0.11 m).
 | `m8_erf2_vert` | The frontal area of the roots of the 8-row forest estimated by the lower bound with all the roots parallel to the flow (C_D·a 1.85, 0.95 and 0.40 /m) |
 | `m0_erf2_zp100`, `m8_erf2_zp100` | Platform 1.00 m high (0.993 m in the base cases) |
 | `m0_erf2_dx10`, `m8_erf2_dx10` | 10 cm grid (time step 0.016 s) |
+| `m0_erf2_corner`, `m4_erf2_corner`, `m8_erf2_corner` | The passage-width adjustment with the corner rule for walls (`f_opening_dynamic = 4` in `&list_enc`; the default is 3) |
 
 ![Depth behind the forest and force on the box in the sensitivity cases (ERF2)](figs/sens.svg)
 
@@ -371,8 +372,8 @@ The columns of the figure are, from the left, C_D·a and the frontal area of the
 the 4-row forest, the platform height and the grid with 8 rows, and the platform height and the grid without trees.
 
 Table 4 Sensitivity (ERF2; first-wave maxima and the reduction PD from the trials without trees, RMSE over 25 to 55 s,
-and the onset time of the force on the box; PD of the cases of the platform height and the grid is taken from the case
-without trees with the same setting)
+and the onset time of the force on the box; PD of the cases of the platform height, the grid and the corner rule is taken
+from the case without trees with the same setting)
 
 | Case | USWG5 depth (m) | Box force (N) | PD depth (%) | PD force (%) | RMSE USWG5 (m) | RMSE ADV5 u (m/s) | Force onset (s) |
 |---|---|---|---|---|---|---|---|
@@ -391,6 +392,9 @@ without trees with the same setting)
 | m8_erf2_zp100 | 0.159 | 53.0 | 32 | 50 | 0.019 | 0.067 | 29.09 |
 | m0_erf2_dx10 | 0.214 | 100.0 | - | - | 0.050 | 0.509 | 28.61 |
 | m8_erf2_dx10 | 0.152 | 50.5 | 29 | 50 | 0.019 | 0.087 | 29.09 |
+| m0_erf2_corner | 0.252 | 130.6 | - | - | 0.057 | 0.464 | 28.56 |
+| m4_erf2_corner | 0.204 | 91.1 | 19 | 30 | 0.017 | 0.109 | 28.85 |
+| m8_erf2_corner | 0.168 | 60.9 | 33 | 53 | 0.015 | 0.092 | 29.04 |
 
 - **C_D·a** (cd05, cd2): with C_D·a halved and doubled, the maximum depth behind the forest is 0.212 and 0.182 m with
   4 rows (0.197 m in the base case) and 0.185 and 0.137 m with 8 rows (0.163 m), and the maximum force on the box is
@@ -410,6 +414,15 @@ without trees with the same setting)
   8 rows, and the maximum force on the box by 12 % and 9 % (the force without trees is 100.0 N, close to the measured
   99.7 N). The depth without trees stays 1.9 times the measured one, and the blocking in front of the buildings remains
   on the coarser grid. The force starts to rise 0.05 s later.
+- **Corner rule for walls** (corner): less water rounds the corners of the buildings into the gaps between them, and more
+  piles up in front of them. The maximum force on the box rises to 130.6, 91.1 and 60.9 N without trees, with 4 rows
+  and with 8 rows (113.1, 81.3 and 55.7 N with the default; measured 99.7, 59.6 and 45.8 N) and moves away from the
+  measurement. The maximum depth behind the forest rises to 0.252, 0.204 and 0.168 m (0.242, 0.197 and 0.163 m with the
+  default; measured 0.114, 0.229 and 0.190 m), farther from the measurement without trees and a little closer with trees.
+  The reduction of the force is 30 % with 4 rows and 53 % with 8 rows (28 % and 51 % with the default; measured 40 % and
+  54 %). This setting brings the steady flow through an opening in a wall close to the fine-grid solution
+  ([Passage width](../../../docs/en/users_guide/passage_width.md#corner-rule) §5.4); it does not guarantee that the
+  depth around buildings or the force on them agrees with a measurement.
 
 ## What this model cannot represent, and the limits of accuracy
 

@@ -12,6 +12,7 @@ junction/result_*/
 junction/Screen_*.log
 junction/encflow
 junction/encflow_mpi
+junction/param_*_corner.txt
 junction/__pycache__/
 coarse_check/data_*/
 coarse_check/result_*/
