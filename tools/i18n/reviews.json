@@ -266,8 +266,8 @@
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
       "target": "docs/en/users_guide/diagonal_diffusion.md",
-      "source_sha256": "6e4a33dbd33d63110bcb7ad1eb8dcd8532e7202392a82bb17b6c4af01ef9fbb3",
-      "target_sha256": "b1b0d5b2fd8a1b87ddc735ae1b152c2661237e7f646b8a99fd953ff37f3e52c3",
+      "source_sha256": "e1aefe6e26b145ae4840e45b1ae9bc41152ac3e93c3b602df8e151f39a8f995e",
+      "target_sha256": "cda5492d1c581d9d613ef4da503e5086cdd2e5538410491bb7f14ae5bcdf1921",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"

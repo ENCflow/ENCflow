@@ -554,6 +554,10 @@ How to use it:
   quality.
 - Only the distribution of the discharge changes, so keep `f_scalar_scheme` at
   its default of 3.
+- The computing time increases by about 6 % in the example
+  [breach_mississippi](../../../examples/breach_mississippi/en/README.md), where suspended
+  sediment moves the bed (1 thread). In computations without surface scalars it
+  does not increase even when the setting is 1.
 
 Limits:
 

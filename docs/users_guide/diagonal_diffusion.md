@@ -395,6 +395,8 @@ D_\perp = \tfrac12 \sin\varphi \cos\varphi\,(\cos\varphi - \sin\varphi)\,u\Delta
   効きます。浮遊砂には [`susp_disp_t`](sediment.md#浮遊砂の分散susp_disp_lsusp_disp_t)、水質には
   [`wq_disp_t`](wq.md#川の分散wq_disp_lwq_disp_t) を使います。
 - 流量の配分が変わるだけなので、`f_scalar_scheme` は既定の 3 のまま組み合わせます。
+- 計算時間は、浮遊砂で河床を動かす例題 [breach_mississippi](../../examples/breach_mississippi/README.md) で
+  約 6 % 増えます(1 スレッド)。地表のスカラーのない計算では、1 にしても増えません。
 
 限界:
 
