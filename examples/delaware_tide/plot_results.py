@@ -1,0 +1,393 @@
+#!/usr/bin/env python3
+"""delaware_tide: 計算した潮汐を分潮に分けて、NOAA の観測所の調和定数と比べる(図と数表)
+
+  python3 plot_results.py        日本語の図(figs/)と数表(標準出力。英語。README の表はこれを写したもの)
+  python3 plot_results.py en     英語の図(en/figs/)と同じ数表
+
+  setup.webp      地形と、観測所・境界・流量を入れる所
+  along.svg       川に沿った M2・M4・M6 の振幅と、M2 の遅れ
+  others.svg      S2・N2・K1・O1 の振幅と遅れ
+  level.svg       平均の水位
+  shape.svg       トレントンでの潮位の形(M2・M4・M6 の和)
+  sens.svg        設定を変えたときの、M2・M4・M6 の振幅の変化
+
+量の定義(数表と README):
+  分潮        計測点の水位(標高 z + 水深 h。10 分ごと)に、平均と FIT の分潮の正弦波を最小二乗で当てたときの振幅と遅れ。期間は、
+              助走の 3 日を除いた残り(32 日の計算は 29 日、18 日の計算は 15 日)。FIT には、川の中で生まれる複合の分潮を含める
+  遅れの差    (計算の遅れ − 観測の遅れ)÷ 分潮の角速度(分)。正は計算が遅い
+  距離        下流の境界の観測所から、深さ 3 m より深いセルをたどる最短の道のり
+終わった計算(result_<ケース>/H9999.bil がある)の結果だけを扱う。
+依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
+"""
+import heapq
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "..", "test", "Scripts"))
+import make_init as mi  # noqa: E402
+import figlib as F  # noqa: E402
+
+plt, T = F.plt, F.T
+F.HERE = HERE
+FIGS = os.path.join(HERE, "en", "figs") if F.EN else os.path.join(HERE, "figs")
+SPIN = 72.0                                    # 助走 (h)
+FIT = dict(mi.SPEED, MS4=58.984104, MN4=57.423834, MU2=27.968208, L2=29.528479, MK3=44.025173, MO3=42.92714, MSF=1.0158958,
+           M8=115.93642, **{"2MS6": 87.96821, "2MN6": 86.40794})
+LONG = {"MM": 0.5443747, "2N2": 27.895355}     # 29 日あるときだけ足す
+ROUGH = (("n020", 0.020, "#84b9f3"), ("base", 0.025, "#257de0"), ("n030", 0.030, "#0e3d7e"))
+SENS = (("noflat", T("干潟・湿地なし", "no flats or marshes")), ("hcap", T("エッジ水深をそろえる", "edge depths matched")),
+        ("canal", T("運河を延ばす", "canal extended")), ("m2only", T("M2・M4・M6 だけ", "M2, M4, M6 only")),
+        ("qhalf", T("流量 1/2", "half the flow")), ("qdouble", T("流量 2 倍", "twice the flow")),
+        ("dx100", T("格子 100 m", "100 m grid")), ("n020", "n = 0.020"), ("n030", "n = 0.030"))
+SHORTNAME = {"8537121": "Ship John Shoal", "8551910": "Reedy Point", "8551762": "Delaware City", "8540433": "Marcus Hook",
+             "8538512": "Paulsboro", "8545240": "Philadelphia", "8545530": "Pier 11", "8546252": "Bridesburg",
+             "8538886": "Tacony-Palmyra", "8539094": "Burlington", "8548989": "Newbold", "8539487": "Fieldsboro", "8539993": "Trenton"}
+ST = mi.stations()
+CMP = [k for k, s in enumerate(ST) if s["role"] == "compare"]
+OLD = [k for k, s in enumerate(ST) if s["role"] == "old"]
+
+
+def save(fig, name):
+    os.makedirs(FIGS, exist_ok=True)
+    F.figsave.save(fig, os.path.join(FIGS, name), dpi=F.DPI, bbox_inches="tight")
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------- 計算の読み込みと分潮への分解
+def finished(case):
+    return os.path.isfile(os.path.join(HERE, "result_" + case, "H9999.bil"))
+
+
+def series(case, k):
+    """計測点 k(観測所の並び)の時刻 (h) と水位 (m)"""
+    a = np.genfromtxt(os.path.join(HERE, "result_" + case, "probes", "probe%04d.csv" % (k + 1)), delimiter=",", comments="#")
+    a = a[np.isfinite(a[:, 0])]
+    return a[:, 0], a[:, 2] + a[:, 3]
+
+
+def harmonics(t, eta, t1, names):
+    """(平均, {分潮: (振幅 m, 遅れ 度)})。期間は SPIN 〜 t1 (h)"""
+    k = (t >= SPIN) & (t < t1)
+    w = [np.radians(sp) * t[k] for sp in names.values()]
+    a = np.column_stack([np.ones(k.sum())] + [f(x) for x in w for f in (np.cos, np.sin)])
+    c = np.linalg.lstsq(a, eta[k], rcond=None)[0]
+    return c[0], {m: (np.hypot(c[1 + 2 * i], c[2 + 2 * i]), np.degrees(np.arctan2(c[2 + 2 * i], c[1 + 2 * i])) % 360.0)
+                  for i, m in enumerate(names)}
+
+
+def analyse(case, days=None):
+    """観測所ごとの (平均, {分潮: (振幅, 遅れ)})"""
+    days = days or mi.CASES[case]["days"]
+    names = dict(FIT, **LONG) if days >= 32 else FIT
+    if case == "m2only":
+        names = {c: FIT[c] for c in ("M2", "M4", "M6", "M8")}
+    return [harmonics(*series(case, k), 24.0 * days, names) for k in range(len(ST))]
+
+
+def lag(calc, obs, c):
+    return ((calc[1] - obs[1] + 180.0) % 360.0 - 180.0) / mi.SPEED[c] * 60.0
+
+
+def verr(calc, obs):
+    """振幅と遅れを合わせた誤差 (m): 複素振幅の差の大きさ"""
+    return abs(calc[0] * np.exp(1j * np.radians(calc[1])) - obs[0] * np.exp(1j * np.radians(obs[1])))
+
+
+# ---------------------------------------------------------------- 川に沿った距離
+def distance(g):
+    """下流の境界の計測点からの道のり (km)。16 方向のつながりの最短経路"""
+    ok = g.wet & (g.z < -3.0)
+    pr = mi.probes(g)
+    step = [(a, b) for a in range(-2, 3) for b in range(-2, 3) if (a, b) != (0, 0) and abs(a) + abs(b) != 4 and not (a % 2 == 0 and b % 2 == 0)]
+    d = np.full(ok.shape, np.inf)
+    i, j, _ = pr[0]
+    d[j, i] = 0.0
+    heap = [(0.0, j, i)]
+    while heap:
+        c, j, i = heapq.heappop(heap)
+        if c > d[j, i]:
+            continue
+        for a, b in step:
+            u, v = j + a, i + b
+            if 0 <= u < g.ny and 0 <= v < g.nx and ok[u, v] and c + np.hypot(a, b) < d[u, v]:
+                d[u, v] = c + np.hypot(a, b)
+                heapq.heappush(heap, (d[u, v], u, v))
+    out = []
+    for i, j, _ in pr:                          # 計測点に近い、道のりの決まったセルの値
+        jj, ii = np.nonzero(np.isfinite(d))
+        m = np.argmin(np.hypot(jj - j, ii - i))
+        out.append(d[jj[m], ii[m]] * g.dx / 1000.0)
+    return np.array(out)
+
+
+# ---------------------------------------------------------------- 数表
+def tables(res, km):
+    print("Observed / calculated amplitude (m), ratio, and lag difference (min, positive = the calculation is late)")
+    for case in res:
+        print("\n== %s" % case)
+        print("%-16s %6s " % ("station", "km") + "".join("%-29s" % c for c in mi.SPEED) + "mean (m)")
+        for k, s in enumerate(ST):
+            mean, h = res[case][k]
+            row = ""
+            for c in mi.SPEED:
+                if c in h:
+                    o = s["tide"][c]
+                    row += "%.3f %.3f x%.2f %+4.0f       " % (o[0], h[c][0], h[c][0] / o[0], lag(h[c], o, c))
+            print("%-16s %6.1f %s%+.3f%s" % (SHORTNAME[s["station"]], km[k], row, mean, "" if s["role"] != "old" else "  (old constants)"))
+        print("  summary over the %d stations compared:" % len(CMP))
+        for c in mi.SPEED:
+            if c in res[case][0][1]:
+                r = [res[case][k][1][c][0] / ST[k]["tide"][c][0] for k in CMP]
+                dt = [lag(res[case][k][1][c], ST[k]["tide"][c], c) for k in CMP]
+                e = [verr(res[case][k][1][c], ST[k]["tide"][c]) for k in CMP]
+                print("    %s ratio %.2f-%.2f (mean %.2f), lag %+.0f to %+.0f min (mean %+.0f), vector error rms %.3f m"
+                      % (c, min(r), max(r), np.mean(r), min(dt), max(dt), np.mean(dt), np.sqrt(np.mean(np.square(e)))))
+
+
+# ---------------------------------------------------------------- 図
+def axes(ax, ylabel, title, km):
+    ax.set_title(title, fontsize=9, loc="left")
+    ax.set_ylabel(ylabel)
+    ax.grid(color=F.GRID, lw=0.6)
+    ax.set_axisbelow(True)
+    ax.set_xlim(-4, km.max() + 5)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+
+
+def observed(ax, km, val, label=True):
+    ax.plot(km[[0]], [val[0]], "s", ms=6, mfc="white", mec=F.TEXT, label=T("観測(境界に与えた)", "observed (given at the boundary)") if label else None, zorder=5)
+    ax.plot(km[CMP], val[CMP], "o", ms=6, color=F.TEXT, mec="white", mew=0.8, label=T("観測", "observed") if label else None, zorder=5)
+    ax.plot(km[OLD], val[OLD], "x", ms=6, color=F.TEXT2, label=T("観測(古いか短期の定数)", "observed (old or short record)") if label else None, zorder=5)
+
+
+def fig_setup(g, km):
+    fig, ax = plt.subplots(1, 2, figsize=(11.0, 6.4), gridspec_kw={"width_ratios": [1.15, 1]})
+    x1, y1 = g.x0 + g.nx * g.dx, g.y0 - g.ny * g.dx
+    z = np.where(g.wet, g.z, np.nan)
+    cm = plt.matplotlib.colors.LinearSegmentedColormap.from_list("bed", ["#0b2f63", "#257de0", "#9cc7f5", "#e4f0fc"])
+    im = ax[0].imshow(z, extent=[g.x0 / 1e3, x1 / 1e3, y1 / 1e3, g.y0 / 1e3], cmap=cm, vmin=-14, vmax=0, interpolation="nearest")
+    ax[0].imshow(np.where(g.wet & (g.z >= 0.0), 1.0, np.nan), extent=im.get_extent(), cmap=plt.matplotlib.colors.ListedColormap(["#c9b98f"]), interpolation="nearest")
+    ax[0].set_facecolor("#f4f2ec")
+    side = {"Ship John Shoal": (-88, 5), "Reedy Point": (8, -4), "Delaware City": (8, 2), "Marcus Hook": (-66, 6), "Philadelphia": (9, -8), "Bridesburg": (7, -9),
+            "Tacony-Palmyra": (8, -7), "Burlington": (6, -11), "Newbold": (-50, 6), "Trenton": (-46, -3), "Paulsboro": (3, -12), "Pier 11": (-40, 5), "Fieldsboro": (8, -9)}
+    for (i, j, _), s in zip(mi.probes(g), ST):
+        x, y = (g.x0 + (i + 0.5) * g.dx) / 1e3, (g.y0 - (j + 0.5) * g.dx) / 1e3
+        old = s["role"] == "old"
+        ax[0].plot(x, y, "x" if old else "o", ms=6, color="#d1495b" if not old else F.TEXT2, mec="white" if not old else None, mew=0.8 if not old else 1.4)
+        ax[0].annotate(SHORTNAME[s["station"]], (x, y), xytext=side[SHORTNAME[s["station"]]], textcoords="offset points", fontsize=7.5, color=F.TEXT)
+    for p, name, off in ((mi.TRENTON, T("デラウェア川の流量", "Delaware River inflow"), (-118, -3)), (mi.SCHUYLKILL, T("スクールキル川の流量", "Schuylkill inflow"), (-112, 8))):
+        i, j, _ = g.nearest(*p, 1.0)
+        x, y = (g.x0 + (i + 0.5) * g.dx) / 1e3, (g.y0 - (j + 0.5) * g.dx) / 1e3
+        ax[0].plot(x, y, "v", ms=7, color=F.FLOW, mec="white")
+        ax[0].annotate(name, (x, y), xytext=off, textcoords="offset points", fontsize=7.5, color=F.TEXT)
+    ax[0].annotate(T("下流の境界(潮位を与える)", "downstream boundary (tide given)"), (470.5, y1 / 1e3 + 0.5), xytext=(30, 26), textcoords="offset points", fontsize=7.5,
+                   color=F.TEXT, arrowprops=dict(arrowstyle="-", color=F.TEXT2, lw=0.8))
+    ax[0].annotate(T("運河(西の端は閉じる)", "canal (closed at its west end)"), (447.2, 4378.6), xytext=(6, -34), textcoords="offset points", fontsize=7.5, color=F.TEXT,
+                   arrowprops=dict(arrowstyle="-", color=F.TEXT2, lw=0.8))
+    ax[0].set_xlabel(T("UTM 18N の東西 (km)", "UTM 18N easting (km)"))
+    ax[0].set_ylabel(T("南北 (km)", "northing (km)"))
+    ax[0].set_title(T("(a) 計算する範囲(格子 200 m)。茶色は標高 0〜2 m の干潟・湿地", "(a) The area calculated (200 m grid). Brown: flats and marshes at 0 to 2 m"), fontsize=9, loc="left")
+    fig.colorbar(im, ax=ax[0], shrink=0.6, label=T("河床の標高 (m。NAVD88)", "bed elevation (m, NAVD88)"))
+    # (b)(c) 道のり 4 km ごとの幅と深さ
+    d, ok = channel_profile(g)
+    b = np.arange(0.0, km.max() + 4.0, 4.0)
+    mid, wid, dep, low = [], [], [], []
+    for a in b[:-1]:
+        s = ok & (d >= a) & (d < a + 4.0)
+        if s.any():
+            mid.append(a + 2.0)
+            wid.append(s.sum() * g.dx ** 2 / 4000.0 / 1000.0)
+            dep.append(-g.z[s].mean())
+            low.append(-g.z[s].min())
+    ax[1].remove()
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.15, 1], hspace=0.32, wspace=0.28)
+    p, q = fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, 1])
+    p.semilogy(mid, wid, color=F.SERIES[0], lw=2)
+    axes(p, T("水面の幅 (km)", "width (km)"), T("(b) 標高 0 m より低い所の幅(4 km ごとの平均)", "(b) Width below elevation 0 m (4 km means)"), km)
+    q.plot(mid, dep, color=F.SERIES[0], lw=2, label=T("平均", "mean"))
+    q.plot(mid, low, color=F.TEXT2, lw=1.5, ls="--", label=T("最も深いセル", "deepest cell"))
+    q.invert_yaxis()
+    axes(q, T("深さ (m。標高 0 m から)", "depth (m below 0 m)"), T("(c) 深さ", "(c) Depth"), km)
+    q.legend(fontsize=8, frameon=False)
+    q.set_xlabel(T("下流の境界からの距離 (km)", "distance from the downstream boundary (km)"))
+    save(fig, "setup.webp")
+
+
+def channel_profile(g):
+    """各セルに、最も近い川筋(境界から上流端までの最短の道)の点の距離を割り当てる。(距離 km, 標高 0 m より低い川のセル)"""
+    ok = g.wet & (g.z < -3.0)
+    pr = mi.probes(g)
+    i, j, _ = pr[0]
+    d = np.full(ok.shape, np.inf)
+    d[j, i] = 0.0
+    back, heap = {}, [(0.0, j, i)]
+    while heap:
+        c, j, i = heapq.heappop(heap)
+        if c > d[j, i]:
+            continue
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                u, v = j + a, i + b
+                if (a or b) and 0 <= u < g.ny and 0 <= v < g.nx and ok[u, v] and c + np.hypot(a, b) < d[u, v]:
+                    d[u, v] = c + np.hypot(a, b)
+                    back[u, v] = (j, i)
+                    heapq.heappush(heap, (d[u, v], u, v))
+    jj, ii = np.nonzero(np.isfinite(d))
+    m = np.argmin(np.hypot(jj - pr[-1][1], ii - pr[-1][0]))
+    path = [(jj[m], ii[m])]
+    while path[-1] in back:
+        path.append(back[path[-1]])
+    p = np.array(path)
+    low = np.array(np.nonzero(g.wet & (g.z < 0.0))).T
+    r = np.hypot(low[:, None, 0] - p[None, :, 0], low[:, None, 1] - p[None, :, 1])
+    n = r.argmin(axis=1)
+    out, keep = np.full(ok.shape, np.nan), np.zeros(ok.shape, bool)
+    out[low[:, 0], low[:, 1]] = np.array([d[a, b] for a, b in path])[n] * g.dx / 1000.0
+    near = r.min(axis=1) * g.dx < 9000.0
+    keep[low[near, 0], low[near, 1]] = True
+    return out, keep
+
+
+def fig_along(res, km):
+    fig, ax = plt.subplots(2, 2, figsize=(11.0, 7.0))
+    ax = ax.ravel()
+    for p, (c, what) in enumerate((("M2", 0), ("M2", 1), ("M4", 0), ("M6", 0))):
+        obs = np.array([s["tide"][c][what] for s in ST])
+        if what:
+            obs = (obs - obs[0]) / mi.SPEED[c]
+        observed(ax[p], km, obs, p == 0)
+        for case, n, col in ROUGH:
+            if case in res:
+                v = np.array([r[1][c][what] for r in res[case]])
+                if what:
+                    v = (v - ST[0]["tide"][c][1]) / mi.SPEED[c]
+                ax[p].plot(km, v, "-", lw=2, color=col, label=T("計算 n = %.3f", "calculated, n = %.3f") % n if p == 0 else None, zorder=3)
+        axes(ax[p], T("遅れ (時間)", "lag (h)") if what else T("振幅 (m)", "amplitude (m)"),
+             T("(%s) %s の%s", "(%s) %s %s") % ("abcd"[p], c, T("境界からの遅れ", "lag behind the boundary") if what else T("振幅", "amplitude")), km)
+        ax[p].set_ylim(0, None)
+    for p in (2, 3):
+        ax[p].set_xlabel(T("下流の境界からの距離 (km)", "distance from the downstream boundary (km)"))
+    fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=3, fontsize=8.5, frameon=False)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    save(fig, "along.svg")
+
+
+def fig_others(res, km):
+    fig, ax = plt.subplots(2, 4, figsize=(12.0, 5.6))
+    for p, c in enumerate(("S2", "N2", "K1", "O1")):
+        for w in (0, 1):
+            obs = np.array([s["tide"][c][w] for s in ST])
+            if w:
+                obs = ((obs - obs[0]) % 360.0) / mi.SPEED[c]
+            observed(ax[w, p], km, obs, p == 0 and w == 0)
+            for case, n, col in ROUGH:
+                if case in res:
+                    v = np.array([r[1][c][w] for r in res[case]])
+                    if w:
+                        v = ((v - ST[0]["tide"][c][1] + 20.0) % 360.0 - 20.0) / mi.SPEED[c]
+                    ax[w, p].plot(km, v, "-", lw=1.8, color=col, label=T("計算 n = %.3f", "calculated, n = %.3f") % n if p == 0 and w == 0 else None, zorder=3)
+            axes(ax[w, p], (T("遅れ (時間)", "lag (h)") if w else T("振幅 (m)", "amplitude (m)")) if p == 0 else "", c + (T(" の遅れ", " lag") if w else T(" の振幅", " amplitude")), km)
+            ax[w, p].set_ylim(0, (6.5 if w else (0.2 if p < 2 else 0.15)))
+        ax[1, p].set_xlabel(T("距離 (km)", "distance (km)"))
+    fig.legend(*ax[0, 0].get_legend_handles_labels(), loc="lower center", ncol=6, fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    save(fig, "others.svg")
+
+
+def fig_level(res, km):
+    fig, ax = plt.subplots(figsize=(7.4, 3.9))
+    msl = np.array([float(s["msl_navd88_m"] or "nan") for s in ST])
+    k = np.isfinite(msl)
+    ax.plot(km[k], msl[k], "o", ms=6, color=F.TEXT, mec="white", label=T("観測所の平均海面(1983〜2001 年)", "mean sea level at the stations (1983-2001)"), zorder=5)
+    for case, n, col in ROUGH:
+        if case in res:
+            ax.plot(km, [r[0] for r in res[case]], lw=2, color=col, label=T("計算 n = %.3f", "calculated, n = %.3f") % n)
+    axes(ax, T("平均の水位 (m。NAVD88)", "mean water level (m, NAVD88)"), "", km)
+    ax.set_xlabel(T("下流の境界からの距離 (km)", "distance from the downstream boundary (km)"))
+    ax.legend(fontsize=8, frameon=False)
+    save(fig, "level.svg")
+
+
+def fig_shape(res, km):
+    t = np.linspace(0.0, 12.4206, 300)
+    fig, ax = plt.subplots(1, 3, figsize=(11.5, 3.6), sharey=True)
+    for p, sid in enumerate(("8551910", "8545240", "8539993")):
+        k = [s["station"] for s in ST].index(sid)
+
+        def wave(h):
+            t0 = h["M2"][1] / mi.SPEED["M2"] - 6.2103        # 観測の M2 の満潮を中央に置く
+            return sum(h[c][0] * np.cos(np.radians(mi.SPEED[c] * (t + t_obs) - h[c][1])) for c in ("M2", "M4", "M6")), t0
+        t_obs = ST[k]["tide"]["M2"][1] / mi.SPEED["M2"] - 6.2103
+        ax[p].plot(t, wave(ST[k]["tide"])[0], color=F.TEXT, lw=2, ls="--", label=T("観測の調和定数から", "from the observed constants"))
+        for case, n, col in ROUGH:
+            if case in res:
+                ax[p].plot(t, wave(res[case][k][1])[0], color=col, lw=2, label=T("計算 n = %.3f", "calculated, n = %.3f") % n)
+        axes(ax[p], T("水位(平均から。m)", "level from the mean (m)") if p == 0 else "", "(%s) %s" % ("abc"[p], SHORTNAME[sid]), km)
+        ax[p].set_xlim(0, 12.42)
+        ax[p].set_xlabel(T("時間 (h)", "time (h)"))
+    fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=4, fontsize=8.5, frameon=False)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    save(fig, "shape.svg")
+
+
+def fig_sens(res, km):
+    cases = [c for c in SENS if c[0] in res]
+    fig, ax = plt.subplots(1, 3, figsize=(11.5, 0.42 * len(cases) + 1.7), sharey=True)
+    ks = [[s["station"] for s in ST].index(i) for i in ("8551910", "8545240", "8539993")]
+    y = np.arange(len(cases))[::-1]
+    for p, c in enumerate(("M2", "M4", "M6")):
+        for m, k in enumerate(ks):
+            v = [100.0 * (res[a][k][1][c][0] / reference(res, a)[k][1][c][0] - 1.0) for a, _ in cases]
+            ax[p].plot(v, y + 0.2 * (1 - m), "osD"[m], ms=6.5, color=F.SERIES[m], mec="white", mew=0.8, label=SHORTNAME[ST[k]["station"]] if p == 0 else None)
+        ax[p].axvline(0.0, color=F.TEXT2, lw=1)
+        ax[p].set_yticks(y, [n for _, n in cases])
+        ax[p].grid(color=F.GRID, lw=0.6, axis="x")
+        ax[p].set_axisbelow(True)
+        ax[p].set_title("(%s) %s" % ("abc"[p], c), fontsize=9, loc="left")
+        ax[p].set_xlabel(T("振幅の変化 (%)", "change in amplitude (%)"))
+        for s in ("top", "right"):
+            ax[p].spines[s].set_visible(False)
+    fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=3, fontsize=8.5, frameon=False)
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
+    save(fig, "sens.svg")
+
+
+BASE18 = None
+
+
+def reference(res, case):
+    """比べる相手の base。18 日のケースは、base も同じ期間で分ける"""
+    global BASE18
+    if mi.CASES[case]["days"] >= 32:
+        return res["base"]
+    if BASE18 is None:
+        BASE18 = analyse("base", 18)
+    return BASE18
+
+
+def main():
+    g = mi.Grid(mi.BASE)
+    km = distance(g)
+    fig_setup(g, km)
+    res = {c: analyse(c) for c in ("base", "n020", "n030") + tuple(a for a, _ in SENS if a not in ("n020", "n030")) if finished(c)}
+    if "base" not in res:
+        sys.exit("result_base is missing (make run)")
+    tables(res, km)
+    print("\nbase, 15 days against 29 days (change in amplitude, %; lag, min)")
+    for k, s in enumerate(ST):
+        a, b = analyse("base", 18)[k][1], res["base"][k][1]
+        print("%-16s " % SHORTNAME[s["station"]] + "  ".join("%s %+5.1f %+4.1f" % (c, 100 * (a[c][0] / b[c][0] - 1), lag(a[c], b[c], c)) for c in mi.SPEED))
+    fig_along(res, km)
+    fig_others(res, km)
+    fig_level(res, km)
+    fig_shape(res, km)
+    fig_sens(res, km)
+
+
+if __name__ == "__main__":
+    main()
