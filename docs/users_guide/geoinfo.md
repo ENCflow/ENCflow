@@ -61,6 +61,8 @@
 メタデータから補完しない場合、x方向は **nx と dx または lx**、y方向は
 **ny と dy または ly** を指定します。間隔と領域長の両方を与えた場合は
 `lx = nx × dx`、`ly = ny × dy` の整合が検査され、矛盾すると停止します。
+`dx` と `dy` は違う値にできますが、流れの方向に長いセルでは、段波や洪水の先端が遅れ、川の水位もずれます。
+川に沿って長いセルを使うときも、縦横比は 4 までにします([移流項の解説 §4.4.5](advection.md#445-既定の規則の限界))。
 `f_ztype = 1` の地盤高ファイルでは、bilの `.hdr` またはGeoTIFFのメタデータから
 未指定の格子数を補完できます。m単位の座標参照がある場合は `dx, dy` も補完しますが、
 経緯度ラスタでは計算用の `dx, dy` (m) を別に指定します。`epsg` は必須値ではなく、
@@ -487,7 +489,9 @@ $`C_D a`$ で表します。流速の式に $`-R(h)\,\lvert V\rvert\,V`$ の項�
 - [examples/coastal_compound_flood](../../examples/coastal_compound_flood/): 海域マスクと一律の海岸堤防(seawall0)の内側で、雨と高潮が重なって町が浸水する例題。
 - [examples/tsunami_town](../../examples/tsunami_town/): 海域マスクから領域マスクを自動生成し(f_masktype = 2)、家屋を空隙率(fn_gv)で表す津波の例題。
 - [examples/canal_tracer](../../examples/canal_tracer/README.md): 運河の 6 断面の測量から地盤高を作り、岸のセルの粗度を斜面の長さの分だけ大きくする(fn_rn)例題。流速の分布を実測と比べる。
+- [examples/missouri_dye](../../examples/missouri_dye/README.md): 緩く曲がる川を、川に沿った座標にまっすぐに伸ばし、流れの方向に長いセルの格子で表す例題。地図の形のままの正方形の格子とも比べる。
 - [examples/first_flush](../../examples/first_flush/README.md): 水路のセルに置いたため池(fn_rscap)を、市街地の初期雨水の貯留槽にする例題。容量と置き場所を変えて、川へ出る汚れがどれだけ減るかを比べる。
+- [examples/teton_dam](../../examples/teton_dam/README.md): 10 m の標高から、セルの平均では消える道路・鉄道・堤防の天端を 1 セルの高い地形として残す地盤高(fn_z)を作り、天端を残さない地盤高と浸水の範囲を比べる例題。
 - 全パラメータの注釈付き一覧: [examples/List_samples/list_geoinfo.txt](../../examples/List_samples/list_geoinfo.txt)
 - 最小構成: [tutorials/wave](../../tutorials/wave/)(格子のみ+ユーザールーチン)
 - 実地形: [tutorials/chichibu](../../tutorials/chichibu/)

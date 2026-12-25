@@ -382,8 +382,10 @@ the whole footprint is usable at the same level as the core (at most 6e-4 m).
 - **A flat-bottomed closed basin with a single passing wave**: the depth is uniform (1 m) and a single Gaussian
   wave crosses the interface. Cases where the interface meets a step in the topography or a wet/dry boundary
   (shoreline, run-up), where a flow (tidal current, river flow) keeps passing through the interface, and long runs
-  in which waves cross the interface back and forth many times are not checked. Notes on resolving run-up on land
-  in a child are in the "Notes" of [nesting](../../../docs/en/users_guide/nest.md).
+  in which waves cross the interface back and forth many times are not checked. The example
+  [okushiri_tsunami](../../okushiri_tsunami/en/README.md) compares interfaces that cross a shoreline with a single
+  fine grid. Notes on resolving run-up on land in a child are in the "Notes" of
+  [nesting](../../../docs/en/users_guide/nest.md).
 - **The reflection coefficient is capped by the output step**: the water level is written as 4-digit text (steps
   of 1e-4 m), so the reflection at the interface can only be stated as "below 0.6 % of the incident amplitude"
   (results).

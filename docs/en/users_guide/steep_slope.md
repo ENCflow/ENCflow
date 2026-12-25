@@ -807,11 +807,13 @@ the maximum velocity V9999) with speeds along the slope needs a conversion.
   the surface of deep water is nearly horizontal and the vertical hydrostatic pressure
   (Yuan et al.'s $`g' = g`$) is correct, but ENCflow slows the wave speed by a factor
   $`\cos\theta`$ with $`g_e < g`$. The tsunami examples (examples/tsunami_coast,
-  tsunami_fault) set `f_gravity_correction = 0`. examples/landslide_tsunami, where a
-  landslide enters a lake, has both states in one computation: the flow of the
-  landslide material needs the correction and the waves of the lake do not (the
-  correction on the 0.4 slope edges of the lake shore changed the leading wave from
-  +1.37 to +1.41 m; developer.md §91). On the bank slopes of a river, too, the
+  tsunami_fault, monai_valley, okushiri_tsunami) set `f_gravity_correction = 0`. In
+  okushiri_tsunami the correction makes little difference: the run-up at 120 points
+  changes by 0.08 m (rms), and the wave that reaches a tide gauge after about 17 minutes
+  is 0.1 minutes later. examples/landslide_tsunami, where a landslide enters a lake, has
+  both states in one computation: the flow of the landslide material needs the
+  correction and the waves of the lake do not (the correction on the 0.4 slope edges of
+  the lake shore changed the leading wave from +1.37 to +1.41 m; developer.md §91). On the bank slopes of a river, too, the
   transverse gradient weakens gravity along the river (in a trial with a V-shaped
   river, the discharge falls by about 2 %; developer.md §221). 3 (experimental)
   returns to $`g`$ for a horizontal water surface and handles both in one

@@ -1,0 +1,58 @@
+!======================================================================
+! examples/delaware_tide: デラウェア川の潮汐を、NOAA の観測所の調和定数と比べる
+!   河口の湾の観測所 Ship John Shoal の行に、その観測所の 7 分潮から作った水位を与え、約 150 km 上流のトレントンまで計算する。
+!   このファイルは base(格子 200 m、粗度 0.025)の注釈付きの雛形。ほかのケースの param_<ケース>.txt は、make_init.py が
+!   行を差し替えて書く。入力(地形・潮位・流量・計測点)は make(make_init.py)が input_base/ に作る
+!======================================================================
+&list_sysparam
+  f_govequation = 0         ! 浅水方程式(移流項を含む)
+  dt = 10.0                 ! 時間刻み (s)
+  tt_c = "32 day"           ! 計算の長さ。初めの 3 日は助走、残りの日を分潮に分ける
+  dt_disp_c = "24 hour"
+  dt_file_c = "32 day"      ! 分布は最後だけ出す(比べるのは計測点の時系列)
+  dt_recrd_c = "10 min"     ! 計測点の時系列の間隔
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_boundary = '-'
+  fn_tide = 'input_base/tide.txt'        ! 下流の境界の水位(make_init.py が作る &list_tide)
+  fn_record = 'input_base/record.txt'    ! 観測所の計測点(make_init.py が作る &list_record)
+  dir_data = 'input_base'
+  dir_result = 'result_base'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1
+  f_check_cfl = 0
+/
+
+&list_initial
+  f_htype = 2               ! 水平な水面から始める
+  e0 = 0.0                  ! 標高の基準 NAVD88 の 0 m
+/
+
+&list_geoinfo
+  nx = 396
+  ny = 518
+  dx = 200.0
+  dy = 200.0
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 標高 (m。NAVD88)
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 境界の行と水でつながる、標高 +2 m より低いセルだけを計算する(干潟と湿地を含む)
+  fn_sw = 'sw.txt'          ! 海のセル = 下流の境界の 2 行。ここに潮位を与える
+  f_rntype = 0
+  rn0 = 0.025               ! Manning の粗度係数。文献から決めた値で、観測に合わせていない
+/
+
+&list_enc
+  f_opening_dynamic = 3     ! 既定の値を明示する(既定が変わっても、この例題の結果が変わらないように)
+  f_advection_donor = 4
+  f_dry_head_cap = 4
+  f_hcap_upwind = 1
+/
+
+&list_bound_source
+  fn_src_cell(1) = 'src_delaware.txt'    ! 潮の届く上流の端(トレントンの急流のすぐ下流)
+  fn_src_val(1) = 'q_delaware.txt'       ! 373 m3/s(USGS 01463500 の 2016〜2020 年の平均)
+  fn_src_cell(2) = 'src_schuylkill.txt'  ! 支川スクールキル川
+  fn_src_val(2) = 'q_schuylkill.txt'     ! 104 m3/s(USGS 01474500 の 2016〜2020 年の平均)
+/

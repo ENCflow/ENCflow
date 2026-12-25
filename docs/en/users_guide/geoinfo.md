@@ -69,6 +69,9 @@ columns west to east ([input/output](io.md), [coordinates](coordinates.md)).
 Without metadata-based completion, specify **nx and either dx or lx** for
 x, and **ny and either dy or ly** for y. If both spacing and extent are
 given, the code checks `lx = nx × dx` and `ly = ny × dy` and stops on a conflict.
+`dx` and `dy` may differ, but on cells that are long along the flow, bores and flood fronts lag and
+the water level of rivers is shifted. Keep the aspect ratio within 4, also for long cells along a river
+([Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules)).
 With `f_ztype = 1`, a ground-elevation file's bil `.hdr` or GeoTIFF metadata
 can fill missing cell counts. Metre-based georeferencing can also fill
 `dx, dy`; for a geographic raster, supply the computational `dx, dy` in
@@ -576,7 +579,9 @@ defaults. The basis of soil thickness and specific yield is also in
 - [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md): an example in which rain and a storm surge together flood a town behind a sea mask and a uniform seawall (seawall0).
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): a tsunami example that auto-generates the domain mask from the sea mask (f_masktype = 2) and represents the buildings by porosity (fn_gv).
 - [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): an example that builds the bed from six surveyed sections of a canal and raises the roughness of the bank cells by the length of the slope (fn_rn). The velocity distribution is compared with measurements.
+- [examples/missouri_dye](../../../examples/missouri_dye/en/README.md): an example that straightens a gently curving river into coordinates along the river and represents it with cells that are longer along the flow. It is also compared with a grid of square cells that keeps the shape on the map.
 - [examples/first_flush](../../../examples/first_flush/en/README.md): an example that uses ponds (fn_rscap) in the channel cells as storage tanks for the first flush of a town, and compares how much less load reaches the river for different volumes and places.
+- [examples/teton_dam](../../../examples/teton_dam/en/README.md): an example that makes a ground elevation (fn_z) from 10 m data in which the crests of roads, railways and levees, lost in the cell average, are kept as high ground one cell wide, and compares the flooded area with that on an elevation without the crests.
 - Annotated list of all parameters: [examples/List_samples/list_geoinfo.txt](../../../examples/List_samples/en/list_geoinfo.txt)
 - Minimal configuration: [tutorials/wave](../../../tutorials/wave/en/README.md) (grid only + a user routine)
 - Real terrain: [tutorials/chichibu](../../../tutorials/chichibu/en/README.md)

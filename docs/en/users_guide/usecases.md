@@ -145,7 +145,7 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [River flood inundation (fluvial)](#uc-river-flood) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[coarse_channel](../../../examples/coarse_channel/en/README.md)<br>[confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md)<br>[ea_2d_benchmark/test7](../../../examples/ea_2d_benchmark/test7/en/README.md) |
+| [River flood inundation (fluvial)](#uc-river-flood) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[coarse_channel](../../../examples/coarse_channel/en/README.md)<br>[confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[bridge_wood_jam](../../../examples/bridge_wood_jam/en/README.md)<br>[retention_basin](../../../examples/retention_basin/en/README.md)<br>[teton_dam](../../../examples/teton_dam/en/README.md)<br>[ea_2d_benchmark/test7](../../../examples/ea_2d_benchmark/test7/en/README.md) |
 | [Rain-on-grid inundation](#uc-rain-on-grid) | [Rainfall and weather](forcing.md) (+ [Groundwater](gwflow.md)) | [chichibu_flood](../../../examples/chichibu_flood/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[sewer_hybrid](../../../examples/sewer_hybrid/en/README.md)<br>[coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md)<br>[street_washoff](../../../examples/street_washoff/en/README.md)<br>[first_flush](../../../examples/first_flush/en/README.md)<br>[ea_2d_benchmark/test8a](../../../examples/ea_2d_benchmark/test8a/en/README.md) |
 | [Tributary flooding by backwater at a confluence](#uc-confluence) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) (+ [Channels](channel.md), [Structures](structure.md)) | [confluence_backwater](../../../examples/confluence_backwater/en/README.md)<br>[test/tjunction](../../../test/tjunction/en/README.md) |
 | [Rivers crossing at different levels (inverted siphons, aqueducts)](#uc-river-crossing) | [Channels](channel.md) + [Structures](structure.md#rivers-crossing-at-different-levels-inverted-siphons-aqueducts) | [test/crossing](../../../test/crossing/en/README.md) |
@@ -154,7 +154,7 @@ in Part I of the user's guide.
 | [Resistance of flood-defence forests and riparian forests in channels](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) | [floodplain_forest](../../../examples/floodplain_forest/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Retention basins and detention ponds](#uc-retention) | [Geographic information](geoinfo.md) + [Channels](channel.md) + [Structures](structure.md) | [retention_basin](../../../examples/retention_basin/en/README.md)<br>[detention_infiltration](../../../examples/detention_infiltration/en/README.md) |
 | [Flood control by dams, replay of past floods](#uc-dam-control) | [Structures](structure.md) | [test/damops](../../../test/damops/en/README.md) |
-| [Dam and pond break flooding](#uc-dam-break) | [Channels](channel.md) (+ [Initial conditions](initial.md)) | [debris_dam](../../../examples/debris_dam/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[dambreak_bend](../../../examples/dambreak_bend/en/README.md)<br>[ea_2d_benchmark/test5](../../../examples/ea_2d_benchmark/test5/en/README.md)<br>[ea_2d_benchmark/test6](../../../examples/ea_2d_benchmark/test6/en/README.md)<br>[test/dambreak](../../../test/dambreak/en/README.md)<br>[test/dryfront](../../../test/dryfront/en/README.md) |
+| [Dam and pond break flooding](#uc-dam-break) | [Channels](channel.md) (+ [Initial conditions](initial.md), [Boundary conditions](boundary.md)) | [teton_dam](../../../examples/teton_dam/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[dambreak_bend](../../../examples/dambreak_bend/en/README.md)<br>[ea_2d_benchmark/test5](../../../examples/ea_2d_benchmark/test5/en/README.md)<br>[ea_2d_benchmark/test6](../../../examples/ea_2d_benchmark/test6/en/README.md)<br>[test/dambreak](../../../test/dambreak/en/README.md)<br>[test/dryfront](../../../test/dryfront/en/README.md) |
 | [Outburst floods from landslide dams](#uc-landslide-dam) | [Sediment and landform change](geomorph_applications.md#7-formation-and-breach-of-natural-dams) | [debris_dam](../../../examples/debris_dam/en/README.md) |
 | [Levee breach flooding](#uc-levee-breach) | [Channels](channel.md), or [Prescribed bed motion](bedmotion.md) | [levee_breach](../../../examples/levee_breach/en/README.md)<br>[breach_flume](../../../examples/breach_flume/en/README.md)<br>[breach_mississippi](../../../examples/breach_mississippi/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[ea_2d_benchmark/test4](../../../examples/ea_2d_benchmark/test4/en/README.md)<br>[test/breachflow](../../../test/breachflow/en/README.md)<br>[test/overfall](../../../test/overfall/en/README.md)<br>[test/wallflow](../../../test/wallflow/en/README.md)<br>[test/gateflow](../../../test/gateflow/en/README.md) |
 | [Inundation reaching a town](#uc-urban) | [Geographic information](geoinfo.md) + [Boundary conditions](boundary.md) | [toce_urban](../../../examples/toce_urban/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[underground_mall](../../../examples/underground_mall/en/README.md)<br>[breach_forest](../../../examples/breach_forest/en/README.md)<br>[ea_2d_benchmark/test8b](../../../examples/ea_2d_benchmark/test8b/en/README.md) |
@@ -267,12 +267,16 @@ in Part I of the user's guide.
 <a id="uc-dam-break"></a>**Dam and pond break flooding**
 - Represent the reservoir by channel cells (rw) and the dam body by a levee (bank), and give the failure as the crest time
   series of a breach (&list_channel_breach). The growth of the breach is an input as well (widening by erosion is not
-  predicted).
+  predicted). The time series of the outflow from the dam can also be given as an internal source (&list_bound_source),
+  without solving the reservoir.
 - When the reservoir is solved as terrain cells and the water leaves it up over a step higher than the cell width, use
   f_overfall = 1 of `&list_enc`. With the default the outflow is much too small (15 % of the critical flow in the flume
   example dambreak_bend, whose reservoir bed is lower than the channel bed;
   [Overflow and drops](overflow.md#53-comparison-with-an-experiment-a-step-up-from-a-reservoir-to-a-channel)).
-- The limit that a tip spreading over dry land lags behind is in the key points of [levee breach flooding](#uc-levee-breach).
+- When a flood crosses a wide plain, the discharge downstream tends to be too large and too early, because the grid cannot
+  represent the water that stays behind small dikes on farmland and the like (in the example teton_dam the peak is 2.0 times
+  the record, and 1.2 times if 0.3 m of water is assumed to stay on the land). The limit that a tip spreading over dry land
+  lags behind is in the key points of [levee breach flooding](#uc-levee-breach).
 
 <a id="uc-levee-breach"></a>**Levee breach flooding**
 - For a virtual-wall levee, the crest time series of &list_channel_breach. If the levee is in the DEM as elevation (resolved
@@ -415,7 +419,7 @@ in Part I of the user's guide.
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
 | [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | [street_washoff](../../../examples/street_washoff/en/README.md)<br>[first_flush](../../../examples/first_flush/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[test/wqwash](../../../test/wqwash/en/README.md) |
-| [Arrival time and concentration of a substance spilled into a river](#uc-spill) | [Water quality](wq.md) + [Boundary conditions](boundary.md) | [canal_tracer](../../../examples/canal_tracer/en/README.md)<br>[spill_intake](../../../examples/spill_intake/en/README.md)<br>[test/wqdisp](../../../test/wqdisp/en/README.md)<br>[test/tracer](../../../test/tracer/en/README.md) |
+| [Arrival time and concentration of a substance spilled into a river](#uc-spill) | [Water quality](wq.md) + [Boundary conditions](boundary.md) | [canal_tracer](../../../examples/canal_tracer/en/README.md)<br>[missouri_dye](../../../examples/missouri_dye/en/README.md)<br>[spill_intake](../../../examples/spill_intake/en/README.md)<br>[test/wqdisp](../../../test/wqdisp/en/README.md)<br>[test/tracer](../../../test/tracer/en/README.md) |
 | [Substances running off paddy fields](#uc-paddy) | [Paddy-field storage](paddy.md) + [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
 | [Runoff of E. coli, nutrients, pesticides](#uc-decay) | [Water quality](wq.md) | [test/sewer_wq](../../../test/sewer_wq/en/README.md) |
 | [Catchment transport of heavy metals and sorbing substances](#uc-metals) | [Water quality](wq.md) + [Sediment and landform change](geomorph.md) | [catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[test/kdpart](../../../test/kdpart/en/README.md) |
@@ -442,9 +446,10 @@ in Part I of the user's guide.
 
 <a id="uc-spill"></a>**Arrival time and concentration of a substance spilled into a river (effect on an intake)**
 - Give the amount and the duration with the point-source time series wq_pt_series and read the probe at the intake. The
-  arrival time is the volume of water in the reach divided by the discharge, so first fit the roughness to the discharge and
-  the depth. A substance from a bank stays concentrated along that bank. Read the side where the intake is, with cells within
-  1.5 times the depth (coarser grids remove the difference between the banks; the spill_intake example).
+  arrival time is the volume of water divided by the discharge, so first fit the roughness n to the discharge and the depth.
+  The substance stays on the side where it entered. Keep the cells within 50 n times the depth (coarser grids remove the
+  difference between the banks; the spill_intake example). Straightening a gently curving river saves cells (the
+  missouri_dye example).
 - The concentration is proportional to the amount released. While the amount is unknown, compute 1 kg and multiply later
   (except in runs with the solubility wq_csat). As long as the flow does not change, the results of a release of 1 hour,
   shifted by 1 hour each and added up, give the concentration of a long one.
@@ -757,15 +762,16 @@ in Part I of the user's guide.
 
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
-| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[monai_valley](../../../examples/monai_valley/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
+| [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[monai_valley](../../../examples/monai_valley/en/README.md)<br>[okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
 | [Destruction of houses and debris by tsunamis](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) + [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md) |
 | [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Coastal-forest trees washed away by tsunamis](#uc-tree-loss) | [Trees washed out and overturned](vegloss.md) + [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
 | [Coastal flooding when storm surge and heavy rain coincide](#uc-compound) | [Tide and sea surface](tide.md) + [Boundary conditions](boundary.md) + [Rainfall and weather](forcing.md) | [coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) |
 | [Draining lowlands flooded by tsunamis or surges, and the salt water left](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
-| [Fault tsunamis and coastal uplift and subsidence](#uc-fault-tsunami) | [Prescribed bed motion](bedmotion.md) + [Boundary conditions](boundary.md) | [tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[tsunami_coast](../../../examples/tsunami_coast/en/README.md)<br>[test/nhbottom](../../../test/nhbottom/en/README.md) |
+| [Fault tsunamis and coastal uplift and subsidence](#uc-fault-tsunami) | [Prescribed bed motion](bedmotion.md) + [Boundary conditions](boundary.md) | [tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[tsunami_coast](../../../examples/tsunami_coast/en/README.md)<br>[okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md)<br>[test/nhbottom](../../../test/nhbottom/en/README.md) |
 | [River tsunamis (tsunamis running up rivers)](#uc-river-tsunami) | [Tide and sea surface](tide.md) + [Channels](channel.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md) |
+| [Tides travelling up a river (amplification, lag, shorter-period parts)](#uc-tidal-river) | [Tide and sea surface](tide.md) + [Boundary conditions](boundary.md) | [delaware_tide](../../../examples/delaware_tide/en/README.md) |
 | [Dispersive tsunamis and waves (soliton fission etc.)](#uc-dispersive) | [Shallow water computation](swflow.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md)<br>[monai_valley](../../../examples/monai_valley/en/README.md)<br>[landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[test/nhbore](../../../test/nhbore/en/README.md)<br>[test/nhsolitary](../../../test/nhsolitary/en/README.md)<br>[test/nhshelf](../../../test/nhshelf/en/README.md)<br>[test/nhbreak](../../../test/nhbreak/en/README.md) |
 | [Tsunamis from landslides and submarine slides](#uc-landslide-tsunami) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[test/bedslide](../../../test/bedslide/en/README.md) |
 | [Tsunami deposits (resuspension and deposition in the run-up zone)](#uc-tsunami-deposit) | [Sediment and landform change](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) (+ [Water quality](wq.md)) | [tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_harbor](../../../examples/tsunami_harbor/en/README.md)<br>[test/suspbeta](../../../test/suspbeta/en/README.md) |
@@ -797,11 +803,24 @@ in Part I of the user's guide.
 - Land and sea move with the same displacement, so flooding of subsided lowlands, waves spreading from uplifted areas and their
   overlap in bays are in the same run. The long-wave approximation is enough when the source width ≫ the depth. For the near
   field of narrow displacements use the non-hydrostatic f_nh_bottom.
+- When the duration of the ground motion does not matter, start from the terrain after the displacement and an initial level
+  of the same shape as the displacement (f_htype = 3). Even when the average run-up over an island agrees with the
+  measurements, some coasts are off by 10 to 20 % ([okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md)).
 
 <a id="uc-river-tsunami"></a>**River tsunamis (tsunamis running up rivers)**
 - Give the tsunami waveform to the sea cells at the river mouth.
 - One water level per cell in the channel (no level differences within the cross-section). For soliton fission and undular bores
   during the run-up, see [dispersive tsunamis and waves](#uc-dispersive).
+
+<a id="uc-tidal-river"></a>**Tides travelling up a river (amplification, lag, shorter-period parts)**
+- Give the tide of a station to the sea cells at the downstream end (make_init.py of the example adds up the tidal
+  constituents). Feed the river flow in as internal sources, and include the flats and marshes up to the head of tide
+  (check the low land behind dikes on maps of the wetlands and levees, and leave it out).
+- In a river with sloping banks the default settings add extra resistance, and the tide comes out too small upstream.
+  `f_hcap_upwind = 3` with `f_dry_head_cap = 5` reduces it.
+- The parts with periods of 6 and 4 hours that grow in shallow water depend strongly on the area of the marshes and flats
+  and on the roughness. The 4-hour part tends to come out too large (probably because of the depth-averaged
+  friction). The Earth's rotation, wind, air pressure and the weight of salt water are not included.
 
 <a id="uc-dispersive"></a>**Dispersive tsunamis and waves (soliton fission of river tsunamis, undular bores, solitary waves, near field of short sources and slides)**
 - The non-hydrostatic correction f_nonhydrostatic (research option; hydrostatic by default), with the bed-slope term f_nh_slope,

@@ -391,7 +391,9 @@ B・C・D のセル集合と時系列は namelist に直接記入するほか、
 - [examples/longshore_lab](../../examples/longshore_lab/README.md): 水槽の 20 台のポンプの循環を、区間流入と負の内部ソース(同じ流量の吸い込み)の組で与える例題。
 - [examples/canal_tracer](../../examples/canal_tracer/README.md): 運河の区間の両端を実測の水位の水位規定セル群にし、流量を粗度で合わせて、水面と流速を実測と比べる例題。
 - [examples/monai_valley](../../examples/monai_valley/README.md): 模型実験の沖の水位を水位規定セル群で与える津波の例題。岸で反射した波がこの境界で跳ね返る影響を、沖を延ばした計算で見積もる。
+- [examples/missouri_dye](../../examples/missouri_dye/README.md): 川の流量を、計測した水深と流速の分布の形で、上流端の 1 行ごとの区間流入に分けて与える例題。
 - [examples/spill_intake](../../examples/spill_intake/README.md): 川の流量とダムの放流を区間流入の時系列で与え、取水堰が保つ水位を水位規定セル群で与える例題。
+- [examples/teton_dam](../../examples/teton_dam/README.md): ダムから出る流量と上流の川の流量を内部ソースの時系列で与え、下流の端の辺を自由流出にして、ダムの決壊の洪水を現地の記録と比べる例題。
 - 全パラメータの注釈付き実例: [examples/List_samples/list_boundary.txt](../../examples/List_samples/list_boundary.txt)
 - 辺境界(壁と長波放射の比較): [tutorials/wave](../../tutorials/wave/) Step 3
 - 排水ポンプ・樋門などの構造物は fn_structure 側です([構造物の章](structure.md))。
@@ -446,7 +448,13 @@ B・C・D のセル集合と時系列は namelist に直接記入するほか、
   です。偏りは摩擦でならされ、$`h^{4/3}/(2 g n^2)`$($`h`$ は水深、$`n`$ は Manning の粗度)の 1〜2 倍の距離で消えます。
   幅 12 m・水深 1.55 m・n = 0.020 の平らな水路を 2 m 格子で流した試算では、この長さは 230 m で、流速は 100 m 先で断面の
   平均の 0.86〜1.13 倍、400 m 先で 0.96〜1.04 倍でした。流速の横断の分布が大事なときは、上流端も水位規定セル群にして、
-  流量は粗度で合わせます(例題 [canal_tracer](../../examples/canal_tracer/README.md))。
+  流量は粗度で合わせます(例題 [canal_tracer](../../examples/canal_tracer/README.md))。流量をそのまま与えたいときは、流入のセルを
+  1 つずつ別のグループにして、断面の流量を、水深の 5/3 乗に比例させるか、計測した分布で分けて与えます(グループは 50 まで。例題
+  [missouri_dye](../../examples/missouri_dye/README.md))。
+- **流れの方向に長いセルでは、区間流入のすぐ下流の水面が大きく乱れることがあります**: 幅 24 m・水深約 1.6 m の運河を、流れの方向
+  4 m × 横断 2 m のセルで流した試算では、流入から 20 m までの水深が等流から −1.2〜+0.6 m ずれ、最大の流速が 5 m/s になりました
+  (断面の平均は 0.7 m/s)。2 m の正方形のセルでは −0.2〜+0.3 m でした。上の項目のように流入をセルごとに分けて与えると、長いセルでも
+  等流のまま流れました。
 - **開いた辺から入る水の物質**: 型 2 の辺から入る水は輸送物質にとって清水で、型 3 の辺からは鏡像セルの濃度で入ります。
   辺に濃度を与える設定はありません(物質を含む水は区間流入で入れます。水位規定セル群は水質だけ境界濃度を与えられます)。
 - **確かめた範囲**: [検証・例題](#検証例題)の検定が確かめるのは、区間流入の配分・土砂・給砂(inflowadv・uniflow・

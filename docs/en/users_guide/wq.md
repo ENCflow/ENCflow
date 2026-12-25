@@ -280,8 +280,9 @@ mixing in lakes and the sea) compared with the numerical diffusion of the transp
 upwind and the default MUSCL, along and across the flow), plotted against velocity × grid spacing
 uΔx. A D smaller than the numerical diffusion barely changes the concentration field. For a river
 on a 10 m grid, the transverse numerical diffusion of MUSCL is 4–14 times the transverse mixing of
-the river, so adding wq_diff changes the transverse spread little. With cells of up to 1.5 times
-the depth, the numerical diffusion is smaller than the mixing of a gently curving river, and
+the river, so adding wq_diff changes the transverse spread little. With cells of up to 50 n times
+the depth (n is the Manning roughness; 1.5 times for n = 0.03 and 0.75 times for 0.015), the
+numerical diffusion is smaller than the mixing of a gently curving river, and
 wq_diff can add the missing part (example spill_intake). In a lake, mixing at 1–10 km
 scales exceeds the numerical diffusion and wq_diff works. The MUSCL lines extend ratios measured in
 one channel of test/tracer as a guide.
@@ -336,7 +337,7 @@ length that serves as a guide is in the [supplement](wq_models.md#7-horizontal-m
 
 | How the river is represented | wq_disp_l (along the flow) | wq_disp_t (across the flow) |
 |---|---|---|
-| Many cells across the width (cells of up to 1.5 times the depth) | 5.93 (the part due to the velocity differences over the depth) | 0.15–0.24 in straight channels, 0.6 in gently curving rivers |
+| Many cells across the width (cells of up to 50 n times the depth; n is the roughness) | 5.93 (the part due to the velocity differences over the depth) | 0.15–0.24 in straight channels, 0.6 in gently curving rivers, more in rivers with sharp bends ([supplement](wq_models.md#7-horizontal-mixing) §7.1) |
 | One cell across (catchment runs, for example) | 40–800 in natural rivers (includes the part due to the velocity differences across the river). A formula for an estimate from the width, depth and velocity is in the [supplement](wq_models.md#7-horizontal-mixing) §7.3 | Leave out |
 
 ```
@@ -392,7 +393,9 @@ peak is about 3 times as high.
   substance spreads faster than the given values both along and across the flow. In the canal of the example
   canal_tracer (1.6 m deep), a run given 5.93 and 0.24 on cells of 4 m along the flow × 2 m across actually
   mixed 1.5 times as strongly along the flow and 2.4 times as strongly across it. On cells of 4 m × 1 m, the
-  factors were 1.3 and 1.2.
+  factors were 1.3 and 1.2. In a river about 200 m wide (example missouri_dye; 2.7 m deep, n = 0.015), a run given
+  `wq_disp_t` = 0.6 on cells of 16 m along the flow × 4 m across mixed as strongly as 0.77 at 1–4 km downstream
+  and 0.66 at 5–10 km.
 - Where a river one cell wide bends on the grid, the numerical diffusion of the advection becomes large.
   In the river of [test/wqdisp](../../../test/wqdisp/en/README.md) that repeats two cells east and one cell
   northeast (cells of 50 m, 1.2 m/s), it added about 18 m²/s on balance, and the peak 10 km downstream was
@@ -409,7 +412,9 @@ peak is about 3 times as high.
 Examples: [test/wqdisp](../../../test/wqdisp/en/README.md) (comparison with the theory of the spreading and
 with the one-dimensional analytical solution),
 [examples/canal_tracer](../../../examples/canal_tracer/en/README.md) (a tracer experiment in a canal; with and
-without the dispersion, and different cell sizes).
+without the dispersion, and different cell sizes),
+[examples/missouri_dye](../../../examples/missouri_dye/en/README.md) (a dye test in a large, gently curving river;
+the spreading across the river).
 
 **Outputs for this section**: the [field](#fields) `C0001...`. The two adopted values are printed at the
 start of the run.
@@ -1209,6 +1214,7 @@ Points to note:
 - [test/sewer_wq](../../../test/sewer_wq/en/README.md): regression of sewer surcharge in a town with a conduit network (agreement with the reference results; how the network was built: [examples/sewer_hybrid](../../../examples/sewer_hybrid/)).
 - [examples/street_washoff](../../../examples/street_washoff/en/README.md): washoff of street sediment compared with the measurements of a full-scale street experiment (discharge into the gully pots, mass and places of the sediment left, concentration at the inlets).
 - [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): arrival, peak concentration and passage of a tracer released in a canal, compared with the measurements of an experiment in 1960; also the spreading of a release from the bank.
+- [examples/missouri_dye](../../../examples/missouri_dye/en/README.md): how a dye released steadily into a large, gently curving river spreads across the river, compared with the measurements of a test in 1967 down to 10 km.
 - [examples/spill_intake](../../../examples/spill_intake/en/README.md): when and how concentrated a substance spilled by a factory reaches water intakes 2 km downstream in a synthetic river with bends and pools, and how long the intake must stop, for different discharges, banks, a dam release and dead water along the banks.
 - [examples/first_flush](../../../examples/first_flush/en/README.md): how much less pollution reaches the river from a synthetic town when the first flush is stored, for different volumes and places of the tanks and different distributions of the load.
 - [examples/terminal_lake](../../../examples/terminal_lake/en/README.md): the shrinking of a lake whose inflow decreased and the rise of its salinity, the salt left on the exposed lake bed, and how it dissolves when the level recovers (comparison of mixing, solubility and dissolution rate).
@@ -1259,10 +1265,11 @@ are the following.
   pool (wqwash), Kd two-phase partitioning (kdpart), the growth of the variance by mixing as 2·D·t and precipitation and
   dissolution (wqsalt), the spreading by the river dispersion and the one-dimensional analytical solution (wqdisp), and the
   theoretical value of numerical diffusion (tracer).
-  Two comparisons with measurements have been made: the washoff of street sediment
-  ([example street_washoff](../../../examples/street_washoff/en/README.md)) and a tracer released in a straight canal
-  ([example canal_tracer](../../../examples/canal_tracer/en/README.md)). The water quality of catchments and lakes, and of
-  natural rivers with bends and pools, has not been compared with measurements. For the first flush of a whole town (the
+  Three comparisons with measurements have been made: the washoff of street sediment
+  ([example street_washoff](../../../examples/street_washoff/en/README.md)), a tracer released in a straight canal
+  ([example canal_tracer](../../../examples/canal_tracer/en/README.md)) and the spreading across a large, gently curving river of
+  a dye released steadily ([example missouri_dye](../../../examples/missouri_dye/en/README.md)). The water quality of catchments
+  and lakes, and of rivers with sharp bends or many pools, has not been compared with measurements. For the first flush of a whole town (the
   [example first_flush](../../../examples/first_flush/en/README.md)), the only thing checked is that the runoff fraction,
   the mean concentration and the load to the river fall within measured ranges. For a spill into a river with bends (the
   [example spill_intake](../../../examples/spill_intake/en/README.md)), the mixing across the river was set to the guide value

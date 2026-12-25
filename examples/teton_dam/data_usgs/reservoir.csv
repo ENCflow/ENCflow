@@ -1,0 +1,9 @@
+# Teton Reservoir on 5 June 1976: USGS Open-File Report 77-765, table 7 (furnished by the U.S. Bureau of Reclamation)
+# hour: hours from 0:00. volume_acreft: volume that flowed through the breach since the previous line
+hour,level_ft,volume_acreft
+11.950,5301.7,0
+14.000,5217.0,131000
+14.333,5179.0,42300
+15.917,5110.0,53700
+17.000,5085.0,12100
+20.000,5080.0,2000
