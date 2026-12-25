@@ -4,9 +4,20 @@
 
 A collection of examples for learning how to use ENCflow. Each directory
 holds a README, parameter files, scripts that build the inputs and
-scripts that plot the results. Verification cases with regression
-references are in [test/](../test/README.en.md); step-by-step teaching
-material is in [tutorials/](../tutorials/).
+scripts that plot the results.
+
+**To find an example by the phenomenon you want to compute or the
+feature you want to use, see the
+[use-case gallery](../docs/en/users_guide/usecases.md).**
+For each phenomenon it lists the chapters (features) to use and the
+examples and verification cases that include it. The table below
+introduces each example briefly and does not name every phenomenon it
+includes. To look for the name of a setting (such as `fn_paddy`), search
+this page for it in the "Main features" column of the table.
+
+Verification cases with regression references are in
+[test/](../test/README.en.md); step-by-step teaching material is in
+[tutorials/](../tutorials/).
 [Verification and validation](../docs/en/validation.md) lists, field by
 field, how far the results agree with theory, experiments and field
 observations, where they do not, and which examples have nothing to
