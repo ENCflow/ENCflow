@@ -445,12 +445,13 @@ def fig_setup():
 
 def fig_outflow():
     fig, ax = plt.subplots(figsize=(7.2, 3.6))
-    for k, c, nm in (("step", C_THIRD, L("qstep: 貯水池の記録のまま(区間の平均)", "qstep: reservoir record as is (interval means)")), ("peak", C_SECOND, L("qpeak: 峡谷の最大流量が 13:00 に出たとする三角形", "qpeak: triangle with the canyon peak at 13:00")),
-                     ("hec", C_BASE, L("基本: 貯水池の水位から求められた曲線(HEC、1977)", "base: curve derived from the reservoir levels (HEC, 1977)"))):
+    for k, c, z, nm in (("hec", C_BASE, 4, L("基本: 貯水池の水位から求められた曲線(HEC、1977)", "base: curve derived from the reservoir levels (HEC, 1977)")),
+                        ("step", C_THIRD, 2, L("qstep: 貯水池の記録のまま(区間の平均)", "qstep: reservoir record as is (interval means)")),
+                        ("peak", C_SECOND, 3, L("qpeak: 峡谷の最大流量が 13:00 に出たとする三角形", "qpeak: triangle with the canyon peak at 13:00"))):
         q = np.array(mi.outflow(k))
-        ax.plot(q[:, 0] / 60 + mi.T0, q[:, 1] / 1e3, "-", color=c, lw=2, label=nm)
+        ax.plot(q[:, 0] / 60 + mi.T0, q[:, 1] / 1e3, "-", color=c, lw=2, label=nm, zorder=z)
     q, a, b = OBS_PEAK["Teton Canyon"]
-    ax.errorbar([(a + b) / 2], [q / 1e3], xerr=[[(b - a) / 2]], fmt="o", color=C_MEAS, ms=5, capsize=3, label=L("峡谷(2.5 マイル下流)の最大流量の記録", "recorded peak in the canyon (2.5 miles downstream)"))
+    ax.errorbar([(a + b) / 2], [q / 1e3], xerr=[[(b - a) / 2]], fmt="o", color=C_MEAS, ms=5, capsize=3, zorder=5, label=L("峡谷(2.5 マイル下流)の最大流量の記録", "recorded peak in the canyon (2.5 miles downstream)"))
     ax.axvline(mi.T_BREACH, color=C_NOTE, lw=0.8, ls="--")
     ax.text(mi.T_BREACH - 0.05, 40, L("決壊 11:57", "breach 11:57"), rotation=90, fontsize=7.5, color=C_NOTE, ha="right", va="center")
     ax.set_xlim(11, 20)
@@ -479,6 +480,7 @@ def fig_depth(case="base"):
         d, m = 5 + int(h // 24), h % 24
         ax.set_title(L("6 月 %d 日 %d:%02d" % (d, m, round(m % 1 * 60)), "%d June %d:%02d" % (d, m, round(m % 1 * 60))), fontsize=9)
         km_axes(ax, 397500, 460000, 4803000, 4873000)
+        ax.set_xticks([400, 420, 440])
         ax.label_outer()
     fig.subplots_adjust(wspace=0.06, hspace=0.12, right=0.9)
     cb = fig.colorbar(im, cax=fig.add_axes([0.92, 0.25, 0.014, 0.5]), ticks=[0.1, 0.5, 1, 2, 4])
@@ -495,7 +497,7 @@ def fig_arrival(cases):
     for c, col, ls in (("base", C_BASE, "-"), ("qpeak", C_SECOND, "-"), ("qstep", C_THIRD, "-")):
         if c in cases:
             a = arrivals(c)
-            ax.plot(x, [a[p] for p in names], ls, color=col, lw=2, marker="s", ms=3.5, label=L("この計算: ", "this model: ") + L(*CASE_NAME[c]))
+            ax.plot(x, [a[p] for p in names], ls, color=col, lw=2, marker="s", ms=3.5, label=L("この計算: ", "this model: ") + L(*CASE_NAME[c]) + ("" if c == "base" else L("(200 m 格子)", " (200 m grid)")))
     for est, mfc, nm in ((False, C_MEAS, L("記録(地質調査所)", "record (USGS)")), (True, "white", L("記録(地質調査所。推定)", "record (USGS, estimate)"))):
         q = [(m, t) for p, m, t, e, _ in OBS_ARRIVAL if e == est and p in names and np.isfinite(t)]
         ax.plot(*zip(*q), "o", ms=6, mfc=mfc, mec=C_MEAS, ls="", label=nm, zorder=5)
@@ -512,13 +514,13 @@ def fig_arrival(cases):
     ax.text(0.6, 24.2, L("6 月 6 日", "6 June"), fontsize=7.5, color=C_NOTE)
     ax.set_xlabel(L("ダムからの距離(マイル。先端の道筋に沿う)", "distance from the dam (miles, along the path of the leading edge)"))
     ax.set_ylabel(L("到達した時刻", "clock time of arrival"))
-    ax.legend(fontsize=7.5, loc="lower right")
+    ax.legend(fontsize=7, loc="lower right", handlelength=1.6, borderaxespad=0.3)
     savefig(fig, "arrival.svg")
 
 
 def fig_extent(cases):
     show = [c for c in ("base", "mean") if c in cases]
-    fig, axs = plt.subplots(1, len(show), figsize=(4.9 * len(show), 6.0), squeeze=False, sharey=True)
+    fig, axs = plt.subplots(1, len(show), figsize=(4.9 * len(show), 5.6), squeeze=False, sharey=True)
     for ax, c in zip(axs[0], show):
         g, hm = grid(c), hmax(c)
         ok = g.mask & ~g.river
@@ -528,13 +530,13 @@ def fig_extent(cases):
         ax.imshow(k, extent=ext(g), cmap=ListedColormap([C_HIT, C_EXTRA, C_MISS]), vmin=-0.5, vmax=2.5, interpolation="nearest")
         ax.imshow(np.where(g.river & g.mask, 1.0, np.nan), extent=ext(g), cmap=ListedColormap(["#1b4f91"]), interpolation="nearest")
         a = extent(c, None, hm)
-        ax.set_title(L(*CASE_NAME[c]) + L("\n両方 %.0f、計算だけ %.0f、浸水図だけ %.0f km²", "\nboth %.0f, computed only %.0f, mapped only %.0f km²") % tuple(a[2:]), fontsize=9)
+        ax.set_title(L(*CASE_NAME[c]) + ("" if c == "base" else L("(200 m 格子)", " (200 m grid)")) + L("\n両方 %.0f、計算だけ %.0f、浸水図だけ %.0f km²", "\nboth %.0f, computed only %.0f, mapped only %.0f km²") % tuple(a[2:]), fontsize=9)
         km_axes(ax, 397500, 460000, 4803000, 4873000)
         ax.label_outer()
         label_places(ax, names=("Sugar City", "Rexburg", "Roberts", "Idaho Falls"), size=7)
     fig.legend(handles=[Patch(fc=c, label=t) for c, t in ((C_HIT, L("浸水図と計算の両方", "both")), (C_EXTRA, L("計算だけ", "computed only")), (C_MISS, L("浸水図だけ", "mapped only")), ("#1b4f91", L("河道のセル", "channel cells")))],
                loc="lower center", ncol=4, fontsize=8, frameon=False)
-    fig.subplots_adjust(wspace=0.05, bottom=0.14)
+    fig.subplots_adjust(wspace=0.05, bottom=0.13)
     savefig(fig, "extent.webp")
 
 
@@ -546,8 +548,9 @@ def fig_marks(case="base"):
     ax.axhline(0, color=C_NOTE, lw=0.8)
     k = np.isfinite(d)
     ax.plot(m[k], d[k], "o", ms=4, mfc=C_BASE, mec="white", mew=0.5, label=L("計算 − 痕跡(%d 点)" % k.sum(), "computed minus mark (%d marks)" % k.sum()))
-    lo, hi = min(-2.6, np.nanmin(d) - 0.6), max(3.5, np.nanmax(d) + 0.3)
-    ax.plot(m[~k], np.full((~k).sum(), lo + 0.12), "x", ms=5, color=C_SECOND, label=L("計算では水が来なかった痕跡(%d 点)" % (~k).sum(), "marks not reached in the computation (%d)" % (~k).sum()))
+    lo, hi = np.nanmin(d) - (0.6 if k.all() else 1.2), max(3.5, np.nanmax(d) + 0.3)
+    if not k.all():
+        ax.plot(m[~k], np.full((~k).sum(), lo + 0.12), "x", ms=5, color=C_SECOND, label=L("計算では水が来なかった痕跡(%d 点)" % (~k).sum(), "marks not reached in the computation (%d)" % (~k).sum()))
     for p in ("Teton", "Sugar City", "Rexburg", "Menan bridge", "Roberts", "Idaho Falls", "Shelley gauge"):
         ax.axvline(MILE[p], color=C_GRID, lw=0.7, zorder=0)
         ax.annotate(place(p), (MILE[p], hi), (0, 3), textcoords="offset points", rotation=35, fontsize=7, color=C_NOTE, ha="left", va="bottom", rotation_mode="anchor")
@@ -556,7 +559,7 @@ def fig_marks(case="base"):
     ax.grid(axis="y", color=C_GRID, lw=0.6)
     ax.set_xlabel(L("ダムからの距離(マイル。先端の道筋に沿う)", "distance from the dam (miles, along the path of the leading edge)"))
     ax.set_ylabel(L("最高水位の差 (m)", "difference in peak level (m)"))
-    ax.legend(fontsize=7.5, loc="lower left", bbox_to_anchor=(0.1, 0.05))
+    ax.legend(fontsize=7.5, loc="upper center")
     savefig(fig, "marks.svg")
 
 
@@ -569,7 +572,7 @@ def fig_shelley(cases):
             ax.plot(a[:, 0], a[:, 2], "-", color=col, lw=2, label=L("計算: ", "computed: ") + L(*CASE_NAME[c]))
     ax.set_xticks(range(12, 73, 12), [L("%d 日 %d 時", "%d June %d:00") % (5 + h // 24, h % 24) for h in range(12, 73, 12)], fontsize=7.5)
     ax.set_xlim(12, 73)
-    ax.set_ylim(0, None)
+    ax.set_ylim(0, 5000)
     ax.grid(color=C_GRID, lw=0.6)
     ax.set_ylabel(L("流量 (m³/s)", "discharge (m³/s)"))
     ax.set_xlabel(L("1976 年 6 月", "June 1976"))
