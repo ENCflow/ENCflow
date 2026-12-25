@@ -45,6 +45,7 @@ SHORT = {c: FIT[c] for c in ("M2", "M4", "M6", "M8")}      # 感度のケース(
 FULL = (("base", T("既定(n = 0.025)", "default (n = 0.025)")), ("n020", "n = 0.020"), ("n030", "n = 0.030"), ("hcap", T("エッジ水深をそろえる", "edge depths matched")),
         ("hcap_noflat", T("エッジ水深 + 干潟・湿地なし", "edge depths, no flats or marshes")))
 SENS = (("m2", T("既定(n = 0.025)", "default (n = 0.025)")), ("m2_hcap", T("エッジ水深をそろえる", "edge depths matched")),
+        ("m2_reach", T("エッジ水深 + 区間ごとの粗度", "edge depths, roughness by reach")),
         ("m2_marsh", T("湿地の粗度 0.10", "marsh roughness 0.10")), ("m2_dx100", T("格子 100 m", "100 m grid")),
         ("m2_noflat", T("干潟・湿地なし", "no flats or marshes")), ("m2_canal", T("運河を延ばす", "canal extended")),
         ("m2_qhalf", T("川の流量 1/2", "half the river flow")), ("m2_qdouble", T("川の流量 2 倍", "twice the river flow")))

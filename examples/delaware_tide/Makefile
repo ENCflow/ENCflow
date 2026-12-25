@@ -2,7 +2,7 @@
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力(input_<ケース>/)・設定(param_<ケース>.txt)を作る
 #   make run      7 分潮で 32 日の計算: 粗度の 3 ケース(base = 0.025、n020、n030)、エッジ水深をそろえるケース(hcap)と、そこから
 #                 干潟と湿地を外したケース(hcap_noflat)
-#   make sens     感度のケース(M2・M4・M6 だけの潮位で 6 日。エッジ水深・湿地の粗度・干潟・運河・川の流量)
+#   make sens     感度のケース(M2・M4・M6 だけの潮位で 6 日。エッジ水深・区間ごとの粗度・湿地の粗度・干潟・運河・川の流量)
 #   make fine     感度のケースのうち、格子 100 m のもの(ほかの感度のケースの 7 倍の計算量)
 #   make figs     図(日英)と数表(英語。plot_results.py)
 #   make scan     1 次元の計算の表と、観測の潮から求めた橋の流量・粗度(英語。model_1d.py。ENCflow の結果は使わない)
@@ -13,7 +13,7 @@ TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
 RUNS	= base n020 n030 hcap hcap_noflat
-SENS	= m2 m2_hcap m2_marsh m2_noflat m2_canal m2_qhalf m2_qdouble
+SENS	= m2 m2_hcap m2_reach m2_marsh m2_noflat m2_canal m2_qhalf m2_qdouble
 FINE	= m2_dx100
 
 all: links inputs

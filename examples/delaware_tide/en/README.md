@@ -26,7 +26,7 @@ literature (0.025); it was not changed after seeing the results. Runs with 0.020
 - **The mean water level** rises by 0.23 m from Reedy Point to Trenton (0.20 m observed, 0.30 m with the default setting).
 - **What does not agree**: M4, with a period of 6 hours, is too small (0.80 times), and M6, with a period of 4 hours, is too large (1.47 times). The
   diurnal constituents K1 and O1 are 1.01 and 1.10 times in size, but 41 and 56 minutes late on average.
-- **Causes that were found**: the extra resistance that the default rule for the edge depth adds in a narrow river oblique to the grid, and the muddy
+- **Causes that were found**: the extra resistance that the default rule for the edge depth adds in a narrow river with sloping banks, and the muddy
   bed downstream, which is smoother than 0.025.
 - **A probable cause**: M6 is probably too large because the friction at the bed is taken as the square of the depth-averaged velocity. It is not too
   large in three-dimensional models.
@@ -134,13 +134,14 @@ The cases form two groups.
 | hcap_noflat | Seven constituents, 32 days | hcap without the flats and marshes above −0.5 m |
 | m2 | M2, M4 and M6 only, 6 days | Nothing (reference of the sensitivity cases) |
 | m2_hcap | Same | Setting that matches the edge depths |
+| m2_reach | Same | m2_hcap with the [roughness that fits the observed tide](#roughness-that-fits-the-observed-tide) (one value for each reach) |
 | m2_noflat | Same | Without the flats and marshes above −0.5 m |
 | m2_marsh | Same | Roughness 0.10 on marshes and flats above 0 m |
 | m2_dx100 | Same | 100 m grid |
 | m2_canal | Same | The canal is extended to the station at its western end (Chesapeake City), and the M2 of that station is given there |
 | m2_qhalf, m2_qdouble | Same | River discharge halved and doubled |
 
-The setting that matches the edge depths is what the guide recommends for a river with oblique banks that is only a few cells wide ([The cap on the
+The setting that matches the edge depths is what the guide recommends for a river with sloping banks that is only a few cells wide ([The cap on the
 edge depth, §4.2](../../../docs/en/users_guide/dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope)).
 
 **Separation into constituents.** Sine waves of the constituents and a mean are fitted by least squares to the water level at the recording
@@ -214,7 +215,8 @@ small, the rise and the fall differ less than observed.
 ![Rise of the mean level from Reedy Point](figs/level.svg)
 
 The mean level is higher the farther upstream, because the river needs a slope of the surface to flow against the friction at the bed. The rise up to
-Trenton is 0.30 m with the default setting and 0.23 m with matched edge depths, against 0.20 m observed.
+Trenton is 0.30 m with the default setting and 0.23 m with matched edge depths, against 0.20 m observed. The published mean levels of the two
+stations at Philadelphia, only 2 km apart, also differ by 4 cm, so a difference of a few centimetres is within the spread of the observations.
 
 ## Causes of the differences
 
@@ -222,8 +224,8 @@ The causes were separated with runs that change one condition at a time and with
 
 | Difference | Cause | Evidence |
 |---|---|---|
-| M2 is too small upstream and the mean level rises too much (default setting) | Extra resistance that the default rule for the edge depth adds in an oblique river only a few cells wide | Matching the edge depths brings both closer to the observations. M2 then also agrees with the one-dimensional model |
-| M2 at Marcus Hook is more than a tenth too small even with matched edge depths | One value of the roughness for the whole river | The roughness that fits the observed tide is 0.021 in the muddy reach up to Marcus Hook and 0.024 to 0.032 above it |
+| M2 is too small upstream and the mean level rises too much (default setting) | Extra resistance that the default rule for the edge depth adds in a river with sloping banks that is only a few cells wide | Matching the edge depths brings both closer to the observations. M2 then also agrees with the one-dimensional model |
+| M2 at Marcus Hook is more than a tenth too small even with matched edge depths | One value of the roughness for the whole river | The roughness that fits the observed tide is 0.021 in the muddy reach up to Marcus Hook and 0.024 to 0.032 above it. With these values the shortfall disappears |
 | K1 and O1 arrive late, and M4 is too small | Not known. Both are sensitive to the amount of water that enters and leaves the flats and marshes | In the one-dimensional model without water stored in the marshes, and with the roughness fitted again, K1 and O1 fit, but M4 is too large and the flow through the river drops to 60 to 70 % of the measured flow |
 | M6 is too large, and S2 and N2 are too small compared with M2 | Probably the friction at the bed, taken as the square of the depth-averaged velocity | The one-dimensional model does the same, and both differences shrink when half of its friction is made proportional to the velocity itself. They do not appear in three-dimensional models, which resolve the flow over the depth |
 
@@ -241,10 +243,10 @@ of the water level. Neither the steps of the banks on the grid nor the rules of 
 
 - **The shortfall of M2 comes from the extra resistance of the default edge depth.** In the runs of 6 days, the mean ratio of M2 over the nine
   stations is 0.88 with the default setting, 0.96 with matched edge depths and 0.96 in the one-dimensional model. In the runs of 32 days the three
-  values are 0.86, 0.94 and 0.94. That a river with oblique banks only a few cells wide carries less water than the Manning formula gives is also
+  values are 0.86, 0.94 and 0.94. That a river with sloping banks only a few cells wide carries less water than the Manning formula gives is also
   confirmed in [test/rivsect](../../../test/rivsect/en/README.md).
-- **M2 at Marcus Hook, more than a tenth too small, the small M4 and the large M6 also appear in the one-dimensional model.** Their cause is not the
-  method of ENCflow but the conditions given, or the equations that both computations share.
+- **The one-dimensional model shows the other differences as well: M2 at Marcus Hook more than a tenth too small, a small M4, a large M6, and late K1
+  and O1.** Their cause is not the method of ENCflow but the conditions given, or the equations that both computations share.
 
 ### Roughness that fits the observed tide
 
@@ -262,15 +264,16 @@ of the stations and the elevation data, is as follows (`model_1d.py`).
 - **The lower 68 km are smoother than 0.025.** Within this reach, the bed from 23 to 55 km is mud rich in clay and silt[^drbc]. Published values for
   a mud bed (z₀ = 0.2 mm, and 0.7 mm where sand is mixed in)[^whitehouse] correspond to a roughness of 0.019 to 0.022 at a depth of 8 m, which agrees
   with the values found here.
-- **With this roughness in the one-dimensional model, the shortfall at Marcus Hook disappears** (M2 goes from 0.83 to 1.03 times). At the eight
-  stations other than Trenton, M2 is then 1.00 to 1.04 times the observed value.
+- **With this roughness the shortfall at Marcus Hook disappears.** In the one-dimensional model M2 goes from 0.83 to 1.03 times there, and it is 1.00 to
+  1.04 times at the eight stations other than Trenton. In ENCflow (m2_reach), M2 at Marcus Hook goes from 0.88 to @@RMH times, and the range over the nine
+  stations from 0.88–0.99 to @@RR times.
 - The size of M4 and M6 and the lag of K1 and O1 change little (see the table in the next section). Roughness alone does not remove the remaining
   differences.
 - **Over the lower 112 km the values are in the same order as the roughness that was adjusted in the DRBC model.** There, too, the muddy reach is the
   smoothest (z₀ = 1.2 to 1.6 mm), and the bed becomes rougher upstream, to 2 mm and then 5 mm[^drbc]. Above 112 km they do not agree. The roughness of the
   DRBC rises to 8 to 12 mm, while the one found here drops to 0.024.
 
-These values were found to look for causes and are not used in the ENCflow runs. The error of the method is about 5 % (when the results of a
+These values were found to look for causes. In ENCflow they are used only in the check m2_reach, not in the runs with seven constituents. The error of the method is about 5 % (when the results of a
 one-dimensional run with a roughness of 0.025 take the place of the observations, it returns 0.025 to 0.026).
 
 ### Flats and marshes
@@ -345,6 +348,7 @@ One condition at a time was changed in runs of 6 days that were given only M2, M
 |---|---|---:|---:|---:|---:|---|
 | m2 | None (default setting) | 0.88 (0.80–0.99) | 0.79 | 1.59 | 0.30 | Reference for the other cases |
 | m2_hcap | Matched edge depths | 0.96 (0.88–0.99) | 0.85 | 1.72 | 0.23 | The extra resistance is gone, and M2 and the level come closer to the observations |
+| m2_reach | m2_hcap with a roughness for each reach | @@ | @@ | @@ | @@ | @@REACH |
 | m2_marsh | Marsh roughness 0.10 | 0.88 (0.80–0.99) | 0.82 | 1.59 | 0.30 | The drag of the grass has almost no effect |
 | m2_dx100 | Grid of 100 m (default setting) | @@ | @@ | @@ | @@ | Twice as many cells across the river reduce the extra resistance |
 | m2_noflat | Without the flats and marshes | 0.99 (0.92–1.04) | 1.35 | 1.22 | 0.25 | The stored water makes M2 and M4 smaller and M6 larger |
@@ -458,9 +462,9 @@ The ratios were computed from the amplitudes in the tables of the reports. The p
 ## Related documents
 
 - [Tide and sea surface](../../../docs/en/users_guide/tide.md) — how the tide is given, and how sea cells are treated
-- [The cap on the edge depth](../../../docs/en/users_guide/dry_head_cap.md) — why a river with oblique banks gets extra resistance, and the setting
+- [The cap on the edge depth](../../../docs/en/users_guide/dry_head_cap.md) — why a river with sloping banks gets extra resistance, and the setting
   that matches the edge depths (§4.2)
-- [test/rivsect](../../../test/rivsect/en/README.md) — verification case that compares the discharge of a river with oblique banks with the Manning
+- [test/rivsect](../../../test/rivsect/en/README.md) — verification case that compares the discharge of a river with sloping banks with the Manning
   formula
 - [Geographic input](../../../docs/en/users_guide/geoinfo.md) — roughness maps (`fn_rn`) and the sea mask (`fn_sw`)
 - [estuary_barrage](../../estuary_barrage/en/README.md) — the salt wedge that travels up a tidal river, and an estuary barrage

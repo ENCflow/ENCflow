@@ -35,9 +35,11 @@ CANAL_END = (39.52667, -75.81)                   # 運河の西の端の観測�
 CANAL_TIDE = {"M2": (0.413, 92.4)}               # 同じ観測所の M2(振幅 m、遅れ 度)
 CANAL_Z = -11.6                                  # 運河の底の標高 (m)。平均低低潮位から 35 フィート(DRBC 2024)
 
-BASE = {"dx": 200, "dt": 10.0, "days": 32, "n": 0.025, "ztop": 2.0, "tide": tuple(SPEED), "q": 1.0, "canal": False, "marsh": None, "enc": {}}
+BASE = {"dx": 200, "dt": 10.0, "days": 32, "n": 0.025, "ztop": 2.0, "tide": tuple(SPEED), "q": 1.0, "canal": False, "marsh": None, "reach": None, "enc": {}}
 HCAP = {"f_dry_head_cap": 5, "f_hcap_upwind": 3}
 MARSH_N = 0.10                                   # 標高 0 m より高い所の粗度係数(Chow 1959 の氾濫原の「中くらい〜密な低木、夏」の標準値)
+# 観測の M2 の潮に合う粗度。(区間の始まりの、境界からの距離 km, 粗度係数)。model_1d.py が、調和定数と標高だけから求めた値
+REACH_N = ((0, 0.021), (35, 0.021), (68, 0.028), (99, 0.032), (112, 0.027), (129, 0.024))
 CASES = {
     "base": BASE, "n020": dict(BASE, n=0.020), "n030": dict(BASE, n=0.030),          # 粗度
     "hcap": dict(BASE, enc=HCAP),                                                    # 沈んだ斜面のエッジ水深をそろえる設定
@@ -48,6 +50,7 @@ M2 = dict(BASE, tide=("M2", "M4", "M6"), days=6)
 CASES.update({
     "m2": M2,
     "m2_hcap": dict(M2, enc=HCAP),
+    "m2_reach": dict(M2, enc=HCAP, reach=REACH_N),                                 # m2_hcap で、粗度を区間ごとの値にする
     "m2_marsh": dict(M2, marsh=MARSH_N),                                           # 湿地の草の抵抗
     "m2_noflat": dict(M2, ztop=-0.5),                                              # 干潟と湿地を計算から外す
     "m2_canal": dict(M2, canal=True),                                              # 運河を西の端まで延ばし、そこの潮位を与える
@@ -146,6 +149,15 @@ def level(tide, names, hour):
     return eta * np.minimum(hour / 24.0, 1.0)
 
 
+def by_reach(g, table):
+    """区間ごとの粗度の地図。各セルを、川に沿う道の最も近い点の、境界からの距離で区間に分ける"""
+    from model_1d import path                                   # model_1d は make_init を読み込むので、使うときに読む
+    s, xy = path(g)
+    x = g.x0 + (np.arange(g.nx) + 0.5) * g.dx
+    km = np.array([s[np.hypot(x - xy[:, :1], y - xy[:, 1:]).argmin(axis=0)] / 1000.0 for y in g.rows(g.ny)])
+    return np.array([n for _, n in table])[np.searchsorted([k for k, _ in table], km, side="right") - 1]
+
+
 def build(name):
     case = CASES[name]
     g = Grid(case)
@@ -188,10 +200,12 @@ def build(name):
     sub("rn0", "%.3f" % case["n"])
     for k, v in case["enc"].items():
         sub(k, str(v))
-    if case["marsh"]:
-        np.savetxt(os.path.join(d, "rn.txt"), np.where(g.z > 0.0, case["marsh"], case["n"]), fmt="%.3f")
+    if case["marsh"] or case["reach"]:
+        rn, note = ((np.where(g.z > 0.0, case["marsh"], case["n"]), "標高 0 m より高い湿地と干潟だけ %.2f" % case["marsh"]) if case["marsh"]
+                    else (by_reach(g, case["reach"]), "観測の潮から求めた、区間ごとの値"))
+        np.savetxt(os.path.join(d, "rn.txt"), rn, fmt="%.3f")
         sub("f_rntype", "1")
-        p = p.replace("  rn0 = ", "  fn_rn = 'rn.txt'          ! 標高 0 m より高い湿地と干潟だけ %.2f\n  rn0 = " % case["marsh"])
+        p = p.replace("  rn0 = ", "  fn_rn = 'rn.txt'          ! %s\n  rn0 = " % note)
     p = p.replace("input_base", "input_" + name).replace("result_base", "result_" + name)
     if case["canal"]:
         put("canal.txt", "".join("%d %d\n" % (i + 1, j + 1) for i, j in g.canal))
