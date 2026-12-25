@@ -43,4 +43,13 @@ write("rw_col21.txt", [[1 if i == 20 else 0 for i in range(nx)] for _ in range(n
 write("seaside_east.txt", [[1 if i >= 20 else 0 for i in range(nx)] for _ in range(ny)], "%d")
 write("plot_halves.txt", [[0 if i in (0, nx - 1) or j in (0, ny - 1) else (1 if i < 20 else 2)
                            for i in range(nx)] for j in range(ny)], "%d")
+# --- mixriv: 41 × 48 セル。高さ 2 m の乾いた地面の中に、幅 2 m のサブグリッド河道を 3 本(深さ 1 m の静水)置く ---
+#   東西の川 = 行 3 の全部の列。曲がる川 = (1, 21) から東・東・北東の順に進んで (41, 8) まで(軸と斜めのリンクが混ざる)。
+#   斜めの川 = (6, 46) から (36, 16) までの対角の 31 セル。川の間には陸のセルが 2 つ以上ある
+nxr, nyr = 41, 48
+wet = {(i, 2) for i in range(nxr)} | {(i, 20 - i // 3) for i in range(nxr)} | {(i, 50 - i) for i in range(5, 36)}
+riv = [[1 if (i, j) in wet else 0 for i in range(nxr)] for j in range(nyr)]
+write("rw_rivers.txt", riv, "%d")
+write("width_rivers.txt", [[2.0 * v for v in r] for r in riv], "%.1f")
+write("z_rivers.txt", [[2.0 * (1 - v) for v in r] for r in riv], "%.1f")
 print("wrote", sorted(os.listdir(D)))

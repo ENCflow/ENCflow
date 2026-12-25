@@ -47,10 +47,10 @@ Checking a numerical computation involves two different questions[^ver][^val].
 
 Either one alone is not enough. Solving the governing equations correctly does not make the result agree with reality if the equations do
 not fit the phenomenon. Agreement with an experiment may only mean that two errors cancel. In the canal tracer computation
-([canal_tracer](../../examples/canal_tracer/en/README.md)), for example, the peak concentration is close to the measurement partly
-because numerical diffusion of the grid and too much mixing across the channel hide a spreading that the equations lack (the one caused by
-the velocity difference over the depth). Read a comparison with an experiment together with whether it still agrees when the grid and the
-settings change.
+([canal_tracer](../../examples/canal_tracer/en/README.md)), for example, the peak concentration is close to the measurement even without
+the river dispersion (the spreading caused by the velocity difference over the depth), partly because numerical diffusion of the grid and
+too much mixing across the channel hide the missing dispersion. Read a comparison with an experiment together with whether it still
+agrees when the grid and the settings change.
 
 The numbers and words in the tables follow these rules.
 
@@ -78,7 +78,7 @@ An overview of what has been compared.
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, leaking cutoff walls, freshwater lenses, exchange of salt water | Pumping tests of wells (field), observed tide across the cutoff wall of a subsurface dam, tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
-| [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour and through a forest, a dune eroded by a tsunami in a large flume |
+| [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour, through a forest and up a narrow valley, a dune eroded by a tsunami in a large flume |
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
@@ -320,8 +320,9 @@ The one-layer non-hydrostatic correction reproduces the wave speed and dispersio
 damps waves about to break, so undular bores and the run-up of breaking waves come out too large. For model tsunamis the shallow water
 computation gives roughly the right water levels and eroded volume, but neither the local scour at the tip of structures nor flow that
 shoots up when it hits a building. The total sand carried inland is 0.6–1.1 times the measured one with the default settings, but it settles
-too far inland, and the amount changes 4–5-fold with the choice of the pickup formula and the settling coefficient. Records of real tsunamis
-have not been compared, except for the order of magnitude of the thickness of deposits.
+too far inland, and the amount changes 4–5-fold with the choice of the pickup formula and the settling coefficient. The run-up at the end of
+a narrow valley comes out too low unless several cells span the valley. Records of real tsunamis have not been compared, except for the
+order of magnitude of the thickness of deposits.
 
 ### Compared with analytical solutions and theory
 
@@ -341,6 +342,7 @@ have not been compared, except for the order of magnitude of the thickness of de
 |---|---|---|---|---|
 | Run-up of a breaking solitary wave on a beach | Empirical relation (run-up law of breaking waves from the experiments of Synolakis 1987) | The breaking switch lowers the excessive run-up from 0.707H to 0.555H | 31 % above the run-up law of 0.424H (+9 % with a finer grid and time step, friction and eddy viscosity). Not judged | [test/nhbreak](../../test/nhbreak/en/README.md) |
 | Bores running up meandering channels | Flume experiments (Kobayashi et al. 2019, 2021) | Broken bores with the hydrostatic model: height within 4 %, arrival within 0.03 s | The first wave of undular bores (relative to the theoretical bore height) is 0.4 too small on average with the hydrostatic model and 0.4 too large with the non-hydrostatic one. It grows along the channel instead of decreasing as measured | [tsunami_meander](../../examples/tsunami_meander/en/README.md) |
+| Tsunami running up a narrow valley (Monai, Okushiri Island) | 1/400 scale model experiment (Matsuyama and Tanaka 2001) | Highest levels 0.95–1.03 times the measured ones. Highest run-up 9 % below the mean, 4 % above it with a 0.35 cm grid around the valley (both within the range of six trials) | Run-up on two lines beside the valley 16 and 8 % too low. The first rise is 0.2–0.3 s late and the train of short waves behind the main wave is missing. The highest run-up has not converged with the grid; with 2.8 cm it is 19 % too low | [monai_valley](../../examples/monai_valley/en/README.md) |
 | Tsunami entering a harbour, and bed changes around the breakwaters | Basin experiment (Fujii et al. 2009) | Eroded volume 68.8 L (measured 66.5 L, no fitted coefficient). Position and depth of the erosion inside the main breakwater and off the entrance | The largest level is 7.9 cm on average, below the measured 9.0 cm. Scour at the tip of the main breakwater 1.4 cm (measured 4.9–5.4 cm). The deposited volume is half of the measured one (80 % with other formulas for pickup and settling) | [tsunami_harbor](../../examples/tsunami_harbor/en/README.md) |
 | Dune eroded by a tsunami, and sand deposited on land | Nine experiments in a 205 m long wave flume (Yoshii et al. 2017, 2018) | Rms difference of the level 0.3–5.0 cm and of the velocity 0.12–0.80 m/s. Total sand carried inland 0.6–1.1 times the measured one (default settings) | The centroid of the deposit lies 5.5 m too far inland on average, and 2–9 times the measured sand overflows the end of the flume. Suspended concentration 0.6–0.7 % (measured 1.8–2.9 %). Scour behind the dune 20 % of the measured one or less | [tsunami_dune](../../examples/tsunami_dune/en/README.md) |
 | Tsunami passing a model mangrove forest | 1/16 scale basin experiment (Tomiczek et al. 2020) | In the 6 trials with a forest, depth behind the forest −6 to −17 % and force on a building +3 to +36 % (drag set from the dimensions of the model) | In the 3 trials without a forest the depth is 2.1–2.6 times and the force 1.1–1.8 times the measured one, so the reduction by the forest does not agree | [tsunami_mangrove](../../examples/tsunami_mangrove/en/README.md) |
@@ -553,6 +555,7 @@ grid size.
 | Artificial spreading of a dissolved substance (numerical diffusion) | Theory of the error of the first-order upwind scheme (modified equation) | 1.03–1.07 times along the flow, 0.93 times across it. With the default MUSCL scheme the spreading is 0.07–0.20 times that of the upwind scheme | [test/tracer](../../test/tracer/en/README.md) |
 | Concentration in a dam or pond (completely mixed) | Analytical values | Agree to all printed digits | [test/damwq](../../test/damwq/en/README.md) |
 | Horizontal mixing, precipitation and dissolution of salt and the like | Analytical solutions of diffusion and dissolution | 2.6e-9 and 1.6e-11. Output concentrations exceed the solubility by up to 1.7 % | [test/wqsalt](../../test/wqsalt/en/README.md) |
+| Spreading of a substance in a river (dispersion along and across the flow) | Theory of the spreading, and the analytical solution of one-dimensional advection and dispersion | Five digits in uniform flow. In rivers one cell wide, the peak 10 km downstream is 1.02–1.04 times the solution; 0.82 times in a river that bends on the grid | [test/wqdisp](../../test/wqdisp/en/README.md) |
 | Washoff of substances accumulated on the surface | Exact solution | Within 1e-7. Where the depth is 1 mm or less nothing is washed off, and 8 % more remains in the row at the upstream end | [test/wqwash](../../test/wqwash/en/README.md) |
 | Spreading towards the far bank of a substance that entered a river with bends from one bank | Analytical solution of the diffusion across the river, in terms of the discharge | With the mixing coefficient worked out from the mean position of the distribution, the concentration 1–2 km downstream is within 7 % at the bank of the spill and 0.7–1.2 times at the far bank | [spill_intake](../../examples/spill_intake/en/README.md) |
 
@@ -561,7 +564,7 @@ grid size.
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Washoff of street sediment by rain | Full-scale street experiment (Naves et al. 2020) | Discharge into the gully pots 1.04–1.11 times (default roughness). Remaining sediment within 6 % in 7 of 10 conditions (coefficients set from the 50 mm/h rain) | The amount of fine sand under weak rain. The turbid first flush (less than half of the measured one with one component, 0.90–1.04 times with two). The sudden fall of the turbidity after the rain stops | [street_washoff](../../examples/street_washoff/en/README.md) |
-| Tracer released in a canal | Field experiment (Coachella Canal 1960, Godfrey and Frederick 1970) | Arrival and peak 2–11 % late (about 20 % at one point). Peak concentration 0.84–1.27 times down to 2.7 km (only the roughness was fitted) | At 5.5 km the peak is 1.5–1.7 times and the passage time about half. Even the close values include numerical diffusion standing in for a spreading that the equations lack | [canal_tracer](../../examples/canal_tracer/en/README.md) |
+| Tracer released in a canal | Field experiment (Coachella Canal 1960, Godfrey and Frederick 1970) | Arrival and peak 2–11 % late (about 20 % at one point). Peak concentration 0.84–1.27 times down to 2.7 km (only the roughness was fitted) | At 5.5 km the peak is 1.3–1.7 times. With the river dispersion the peaks at 0.9–2.7 km are low, 0.74–0.92 times. The close values without it include numerical diffusion standing in for the dispersion | [canal_tracer](../../examples/canal_tracer/en/README.md) |
 
 ### Compared with neither
 

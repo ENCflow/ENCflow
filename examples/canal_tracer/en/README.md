@@ -15,20 +15,21 @@ This example computes the experiment with the shallow-water flow and the transpo
 [water quality](../../../docs/en/users_guide/wq.md) module on cells of 4 m × 2 m. Only the roughness was fitted, to the
 discharge. No coefficient was fitted to the concentrations.
 
-The main results are as follows.
+The main results are as follows. The first four are from the computations without the spreading caused by the velocity
+difference over the depth (the dispersion).
 
 - **The arrival and the peak come 2-11 % later than measured.** Only at 0.30 km in test 9 is the delay about 20 %.
 - **Down to 2.7 km the peak concentration is 0.84-1.27 times the measured one.** Farther downstream it is too high: 1.4 times
   at 4.0 km and 1.5-1.7 times at 5.5 km.
 - **The passage time becomes too short downstream.** It is 0.70-1.10 times the measured one down to 0.9 km and about half at
   5.5 km.
-- **The peak comes close partly because two deviations cancel.** A two-dimensional, depth-averaged computation does not
-  include the spreading by the velocity difference over the depth. Numerical diffusion of the grid supplies about half of it,
-  and mixing across the canal that is too fast hides the rest. On cells of
-  1 m across, which removes the excess, the peaks at 0.9-2.7 km rise to 1.3-1.5 times the measured ones.
-- **Without relying on this cancellation, the peak is 0.80-0.89 times the measured one.** This is the result at 0.9-2.7 km on
-  finer cells of 2 m along the flow × 1 m across, with the spreading by the velocity difference over the depth added after the
-  computation. The arrival times agree within 2 %.
+- **The peak comes close partly because two deviations cancel.** Numerical diffusion of the grid supplies about half of the
+  missing dispersion, and mixing across the canal that is too fast hides the rest. On cells of 1 m across, which removes the
+  excess, the peaks at 0.9-2.7 km rise to 1.3-1.5 times the measured ones.
+- **With the dispersion, the peak is nearly the same on every grid.** This computation gives values from the literature to the
+  [river dispersion](../../../docs/en/users_guide/wq.md#river-dispersion-wq_disp_l-wq_disp_t) (`wq_disp_l`, `wq_disp_t`). On
+  three grids, the peaks at 0.9-2.7 km scatter over 1.0-1.8 times the measured ones without it and come together at
+  0.74-0.92 times with it. The arrival times agree within 5 %.
 - **A substance that enters at the left bank stays concentrated there.** At 0.3 km the concentration at the left bank is about
   twice that at the centre after a release on a line across the canal. From 1.8 km on the difference is less than 10 %.
 
@@ -40,6 +41,7 @@ The main results are as follows.
 - [How to run](#how-to-run)
 - [Results](#results)
 - [Sensitivity](#sensitivity)
+- [Computations with the dispersion](#computations-with-the-dispersion)
 - [Guidance for other sites](#guidance-for-other-sites)
 - [Limits of the model and of the accuracy](#limits-of-the-model-and-of-the-accuracy)
 - [Data sources and terms of use](#data-sources-and-terms-of-use)
@@ -127,6 +129,8 @@ The transport is the advection of the depth-averaged concentration C and horizon
 - **Mixing coefficient**: D = 0.0153 m²/s (`wq_diff`). This is a coefficient of mixing across the canal of
   $`0.24\,h\,u_*`$, measured in another straight sand-bed canal (Fischer 1967). The product of depth and shear velocity,
   $`h\,u_*`$ = 0.064 m²/s, comes from the measured depth and slope of the water surface.
+- **Dispersion**: the three cases whose names end in `_disp` use `wq_disp_l` and `wq_disp_t` in place of `wq_diff`
+  ("[Computations with the dispersion](#computations-with-the-dispersion)").
 - **Transport scheme**: the default link-by-link MUSCL scheme (`f_scalar_scheme = 3`).
 - **Time**: the time step is 0.3 s. The flow settles for 1500 s before the release, and the 9600 s after it are computed.
 - **Water level of test 9**: the levels at both ends are 6 cm higher than in test 8, assuming that the normal depth is
@@ -145,13 +149,13 @@ The compared quantities are defined as follows.
 ```bash
 cd examples/canal_tracer
 make                # link to the executable, input and settings (make_init.py)
-make run            # test 8, test 9 and the release at the left bank
+make run            # test 8, test 9, the release at the left bank and test 8 with the dispersion
 make figs tables    # figures (Japanese and English) and tables (English)
-make sens           # the 11 cases of the sensitivity study (optional; "Sensitivity")
+make sens           # the 13 cases of the sensitivity study (optional; "Sensitivity" and "Computations with the dispersion")
 ```
 
-On a computer with 4 cores (Xeon 2.1 GHz, 4 threads), `make run` takes about 45 minutes, `make sens` about 1 hour and
-20 minutes (estimated from short runs) and `make tables` about 2 minutes. The results do not depend on the number of threads.
+On a computer with 4 cores (Xeon 2.1 GHz, 4 threads), `make run` takes about 1 hour, `make sens` about 2 hours
+(estimated from short runs) and `make tables` about 2 minutes. The results do not depend on the number of threads.
 
 The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`. `plot_results.py` uses only the
 finished cases for the figures and tables. The measured values in `data_godfrey1970/` are part of the example, so the
@@ -260,8 +264,8 @@ without the dispersion caused by the velocity difference over the depth, $`5.93\
 
 - **Without this dispersion the peak is about twice the measured one at 0.9-4.0 km.** With it, the ratio is 0.73-1.22. The
   peak of a substance released for a short time depends strongly on the velocity difference between the surface and the bed.
-- **A two-dimensional, depth-averaged computation does not include this dispersion.** Still, the peak of ENCflow is close to
-  the measurement down to 2.7 km.
+- **The computations of tests 8 and 9 do not include this dispersion.** Still, the peak of ENCflow is close to the
+  measurement down to 2.7 km.
 
 To find out why, the auxiliary solution was run in the velocity distribution of ENCflow, and the coefficients that come
 closest to the peaks and passage times of ENCflow were determined. They are the mixing that the computation actually has,
@@ -284,8 +288,9 @@ conditions to those of ENCflow.
 - **Across the canal, the tracer mixes 2.5 times faster than the input.** It mixes with $`0.47\,h\,u_*`$ even without a mixing
   coefficient (`mix0` in Table 7), so most of this is numerical diffusion of the grid. At 0.9-2.7 km the high concentration at
   the centre escapes faster towards the banks, which lowers the peak by a factor of 0.8 (row 3 to row 4). The values in this
-  reach are close to the measurement because the two deviations cancel. "Sensitivity" shows a computation on finer cells
-  in which both are smaller.
+  reach are close to the measurement because the two deviations cancel. Computations on finer cells and with the
+  dispersion are in "[Sensitivity](#sensitivity)" and
+  "[Computations with the dispersion](#computations-with-the-dispersion)".
 - **At 5.5 km three deviations add up.** They are the velocity near the banks, which does not match in the downstream sections
   (1.2 times), the missing dispersion (1.1 times) and the mixing across that is too fast (1.2 times). With mixing that is too
   fast, less tracer lags behind at the banks and the curve spreads too little farther downstream.
@@ -344,7 +349,6 @@ momentum advection.
 | `dy1` | noadv, cells of 1 m across | 26.0 | 0.92 | 1.39 | 1.49 | 1.29 | - | 0.91 | 0.24 | 0.13 |
 | `dy4` | noadv, cells of 4 m across | 25.5 | 0.71 | 1.05 | 1.39 | 1.54 | - | 0.56 | 14 | 0.31 |
 | `fine` | noadv, cells of 2 m along and 1 m across | 26.0 | 0.99 | 1.63 | 1.77 | 1.47 | - | 0.85 | 0.31 | 0.04 |
-| `fine` | noadv, cells of 2 m along and 1 m across, smoothed after the computation | 26.0 | 0.71 | 0.88 | 0.89 | 0.80 | - | 1.20 | - | - |
 
 - **The cell width across the canal matters most.** With 1 m, the mixing across equals the input of $`0.24\,h\,u_*`$, and the
   peaks at 0.9-2.7 km rise to 1.3-1.5 times the measured ones. With 2 m, numerical diffusion also mixes across the canal and
@@ -369,41 +373,59 @@ momentum advection.
   (measured 0.74), and less tracer lags behind at the banks. The peak at 5.5 km changes from 1.53 to 1.94 times the measured
   one.
 
-### Refining both directions and adding the missing dispersion after the computation
+## Computations with the dispersion
 
-In a steady flow the missing dispersion can be added after the computation. The time series of the concentration in a section
-is averaged over time with the weights of a normal distribution with the standard deviation $`\sigma_t`$. $`x`$ is the
-distance from the release line and $`u`$ the mean velocity of the section.
+![Concentration over time and peak concentration on three grids, without and with the dispersion](figs/disp.svg)
 
-```math
-\sigma_t = \sqrt{\frac{2 \cdot 5.93\,h\,u_*\,x}{u^3}}
+These computations add the spreading by the velocity difference over the depth, which a depth-averaged computation loses, with
+the settings of the [river dispersion](../../../docs/en/users_guide/wq.md#river-dispersion-wq_disp_l-wq_disp_t). Two lines
+replace the line of the mixing coefficient `wq_diff`. Both values are from the literature. Neither was fitted to the
+concentrations.
+
+```
+  wq_disp_l = 5.93          ! dispersion along the flow (multiple of h u*; from the velocity difference over the depth, Elder 1959)
+  wq_disp_t = 0.24          ! mixing across the flow (multiple of h u*; Fischer 1967)
 ```
 
-On cells of 2 m along the flow × 1 m across (`fine`), numerical diffusion is small in both directions. The mixing that the
-computation actually has is 0.04 m²/s along the flow and $`0.31\,h\,u_*`$ across it.
+Only these two lines differ between the runs on the three grids of `t8`, `dy1` and `fine` and those with the dispersion
+(`t8_disp`, `dy1_disp`, `fine_disp`).
 
-- As computed, the peaks at 0.9-2.7 km are 1.47-1.77 times the measured ones.
-- After the smoothing they are **0.80-0.89 times**, and the passage times 1.20-1.22 times (the two rows of `fine` in Table 7).
-  The arrival times agree within 2 %.
-- The coefficients are $`0.24\,h\,u_*`$ across the canal and $`5.93\,h\,u_*`$ along the flow, both taken from the literature.
-  None was fitted to the concentrations.
-- The peaks come out low mainly because some numerical diffusion remains on this grid too. The auxiliary solution in the
-  velocity distribution of `fine`, mixed only with the two coefficients from the literature, gives 0.96-1.04 times.
+**Table 8. Without and with the dispersion** (test 8; peak concentration and passage time as ratios to the measurement)
 
-The measured peaks of the two tests themselves differ by a factor of 1.1-1.2 (Table 3, without 0.30 km). The deviation of
-0.80-0.89 times is slightly larger than that.
+| Case | Cells (along × across) | Dispersion | 0.30 km | 0.91 km | 1.83 km | 2.74 km | 5.49 km | Passage, 0.91 km | Passage, 1.83 km | Passage, 2.74 km | Mixing across ÷ (h u*) | Mixing along (m²/s) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `t8` | 4 m × 2 m | no | 0.84 | 1.02 | 1.06 | 1.08 | 1.53 | 1.00 | 0.87 | 0.79 | 0.61 | 0.19 |
+| `t8_disp` | 4 m × 2 m | yes | 0.64 | 0.74 | 0.86 | 0.90 | 1.30 | 1.33 | 1.10 | 0.97 | 0.58 | 0.54 |
+| `dy1` | 4 m × 1 m | no | 0.92 | 1.39 | 1.49 | 1.29 | - | 0.71 | 0.84 | 0.91 | 0.24 | 0.13 |
+| `dy1_disp` | 4 m × 1 m | yes | 0.70 | 0.88 | 0.92 | 0.84 | - | 1.17 | 1.21 | 1.20 | 0.29 | 0.47 |
+| `fine` | 2 m × 1 m | no | 0.99 | 1.63 | 1.77 | 1.47 | - | 0.67 | 0.77 | 0.85 | 0.31 | 0.04 |
+| `fine_disp` | 2 m × 1 m | yes | 0.73 | 0.89 | 0.90 | 0.82 | - | 1.21 | 1.21 | 1.19 | 0.33 | 0.43 |
 
-`fine` covers only the reach to 2.7 km. For 5.5 km, row 2 of Table 5 suggests that the peak would still be about 1.3 times the
-measured one without numerical diffusion, because the velocity near the banks does not match in the downstream sections.
+- **With the dispersion, the peak is nearly the same on every grid.** The peaks at 0.9-2.7 km scatter over 1.02-1.77 times the
+  measured ones without it and lie at 0.74-0.92 times with it.
+- **The rise of the concentration comes closer to the measured shape.** Without the dispersion the front of the substance
+  arrives abruptly (top row of the figure). The passage times at 0.9-2.7 km are 0.67-1.00 times the measured ones without it
+  and 0.97-1.33 times with it.
+- **The peaks come out 8-26 % low mainly because the numerical diffusion of the grid is added to the given mixing.** Compared
+  with the given values ($`0.24\,h\,u_*`$ across and 0.37 m²/s along the flow), the mixing that the computation actually has is
+  2.4 times across and 1.5 times along the flow on cells of 4 m × 2 m, and still 1.4 and 1.2 times on cells of 2 m × 1 m. The
+  auxiliary solution in the velocity distribution of `fine`, mixed only with the two coefficients from the literature, gives
+  peaks of 0.96-1.04 times.
+- **At 0.30 km the peak becomes too low**, 0.64-0.73 times. Shortly after the release the substance is probably not
+  yet mixed over the depth, so the spreading by the velocity difference has not yet taken the form of a dispersion (an
+  assumption).
+- **At 5.5 km the peak is 1.30 times the measured one even with the dispersion**, because the velocity near the banks does not
+  match in the downstream sections (row 2 of Table 5).
 
-Smoothing the result of a grid with a large numerical diffusion would count the spreading twice.
+The measured peaks of the two tests themselves differ by a factor of 1.1-1.2 (Table 3, without 0.30 km). Test 9 and the release at
+the left bank are computed without the dispersion.
 
 ## Guidance for other sites
 
 - **Arrival time**: first fit the roughness to the discharge and the depth (or the fall of the water surface). The arrival
   time follows from the velocity. Its error in this example was 3-9 % (without 0.30 km).
-- **Peak concentration**: when the release is shorter than about 10 minutes, the result depends on the cell size. Compute on
-  cells that are fine both along and across the flow, and add the missing dispersion after the computation ("Sensitivity"). In this
+- **Peak concentration**: when the release is shorter than about 10 minutes, turn on the dispersion and make the cells across
+  the flow finer than the depth ("Computations with the dispersion"). Without it the result depends on the cell size. In this
   example, the cell size alone changed the peaks at 0.9-2.7 km between 0.75 and 1.77 times the measured ones.
 - **Long releases**: when the release lasts 10 minutes or more, this dispersion changes the peak by less than 10 %
   ([table in the explanation](../../../docs/en/users_guide/wq_models.md#71-how-a-substance-spreads-in-rivers-and-lakes)).
@@ -415,11 +437,11 @@ Smoothing the result of a grid with a large numerical diffusion would count the 
 
 ## Limits of the model and of the accuracy
 
-- **The dispersion caused by the velocity difference over the depth is not included.** Numerical diffusion supplies part of
-  it, so the peak concentration and the passage time depend on the cell size. This is also one reason why the values on the
-  grid of this example are close to the measurement.
-- **The mixing coefficient is uniform and the same in every direction.** Different coefficients along and across the flow
-  cannot be given.
+- **Without the dispersion, the peak concentration and the passage time depend on the cell size**, because the numerical
+  diffusion of the grid supplies part of the missing dispersion. This is also one reason why the peaks of tests 8 and 9 are
+  close to the measurement.
+- **With the dispersion, the numerical diffusion of the grid is still added.** In this canal, 1.6 m deep, the mixing across is
+  2.4 times the given value on cells of 2 m across and 1.2-1.4 times on cells of 1 m, and the peaks come out low.
 - **Only a straight canal was tested.** In natural rivers, bends, pools and stagnant zones hold the substance back and
   lengthen the passage time. The peak from the empirical relation for natural rivers (Jobson 1996) is only 0.27-0.43 times
   the value measured in this canal. The accuracy found here does not carry over to natural rivers.
@@ -470,6 +492,8 @@ convert them.
 
 - [Horizontal mixing in the water quality chapter](../../../docs/en/users_guide/wq.md#horizontal-mixing-wq_diff) (use of
   `wq_diff`)
+- [River dispersion in the water quality chapter](../../../docs/en/users_guide/wq.md#river-dispersion-wq_disp_l-wq_disp_t)
+  (use of `wq_disp_l` and `wq_disp_t`, and guide values)
 - [Horizontal mixing in the water-quality models](../../../docs/en/users_guide/wq_models.md#7-horizontal-mixing) (mechanisms of
   mixing and dispersion, sources of the coefficients, limits)
 - [Roughness in the terrain chapter](../../../docs/en/users_guide/geoinfo.md#roughness-manning-coefficient) (roughness of
