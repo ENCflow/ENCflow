@@ -38,6 +38,7 @@ CASES = {"base": (100, "crest", 1.0, "hec", 0, 0),
 STAGES = {"warm": (5, 0, 24, 0, 1, "24 hour", "1 hour"),
           "flood": (2, 0, 11, 2, 1, "30 min", "1 min"),
           "after": (4, 11, 61, 2, 0, "1 hour", "4 min")}
+LONG, SHORT = ("base", "g200", "infil"), 37                    # after を最後(61 h)まで回すケースと、ほかのケースの終わり (h)
 
 # 地点: 名前、種類(river = いちばん近い河道のセル、land = いちばん近い陸のセル)、位置。町は中心と、東西南北へ 800 m の 5 点
 _CROSS = ((0, 0), (0, 800), (0, -800), (800, 0), (-800, 0))
@@ -189,6 +190,8 @@ def write_input(dx, terrain):
 def write_param(case, stage):
     dx, terrain, rough, q, front, infil = CASES[case]
     dt, t0, t1, restore, keep, dt_file, dt_record = STAGES[stage]
+    if stage == "after" and case not in LONG:
+        t1 = SHORT
     k = dx // 100
     inp = "input_%dm%s" % (dx, "" if terrain == "crest" else "_mean")
     sub = {"dt": "%g" % (dt * k), "t0_c": "'%d hour'" % t0, "tt_c": "'%d hour'" % t1, "dt_file_c": "'%s'" % dt_file, "dt_recrd_c": "'%s'" % dt_record,
