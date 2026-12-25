@@ -24,9 +24,9 @@ measurements.
   this example 24.1 m.
 - **The first wave reaches Aonae after 4 to 5 minutes, as witnesses reported.** In the computation it comes from the west at 4.4
   minutes. The second wave, which came from the south-east about 10 minutes later, appears as the wave reflected at Hatsumatsumae.
-- **At the tide gauge of Esashi the arrival agrees and the wave is 0.7 m too high.** At Iwanai the wave arrives at least 2 minutes
-  earlier than in the record. Compared with the times from witnesses and clocks, it arrives 2 to 5 minutes too late at every
-  place on the coast of Hokkaido, Iwanai included.
+- **At the tide gauge of Esashi the arrival agrees and the highest level is 0.7 m too high.** At Iwanai the wave arrives at least
+  2 minutes earlier than in the record. Compared with the times from witnesses and clocks, it arrives 2 to 5 minutes too late at
+  every place on the coast of Hokkaido, Iwanai included.
 @@SUM_SENS@@
 
 **Contents**
@@ -243,19 +243,26 @@ cape. For the six places in Hokkaido (see map (a) above) it is the earliest on t
 |---|---|---|
 | Time when the level first exceeds 0.1 m, record / computed (min) | 16.3 / 16.6 | 20.8 / 17.7 |
 | Time when the level first falls below −0.1 m, record / computed (min) | 9.9 / 9.0 | 32.4 / 32.5 |
-| Highest level, record / computed (m) | 0.93 / 1.65 | 1.40 / 1.09 |
-| Lowest level, record / computed (m) | −1.75 / −2.38 | −1.00 / −1.90 |
-| Time compared (min) | 0–39 | 0–60 |
+| Highest level until 40 min, record / computed (m) | 0.93 / 1.65 | 0.97 / 1.02 |
+| Lowest level until 40 min, record / computed (m) | −1.75 / −2.38 | −1.00 / −1.90 |
+| Highest level until 60 min, record / computed (m) | (record ends at 39 min) / 2.08 | 1.40 / 1.09 |
 
-- **At Esashi the arrival agrees and the height does not.** The start of the drawdown and the rise that follows agree within a
-  minute. The first crest is 0.7 m too high, and the level in the drawdown at about 35 minutes 0.6 m too low.
+- **At Esashi the arrival agrees.** The start of the drawdown and the rise that follows agree within a minute. The crests at about
+  21 and 27 to 29 minutes are close too: 1.02 and 1.14 m against 0.90 and 0.93 m in the record.
+- **The height at Esashi is off at the first crest and in the drawdowns.** The highest computed level is 1.65 m, at 18 minutes.
+  Around that time the record has points only at 15.8 and 19.7 minutes, and it has no such crest. The drawdown between the crests
+  is 0.7 m too low, and that at about 35 minutes 0.6 m.
 - **At Iwanai the wave arrives too early.** The record has points only at 20 and 26 minutes, so the rise is known only to lie
   between them. Even so, the computed wave arrives at least 2 minutes too early.
-- **The error in the highest level is 77 % at Esashi and 22 % at Iwanai.** For the seven models in the report it is 8 to 99 %
-  (43 % on average) at Esashi and 6 to 59 % (36 %) at Iwanai (NTHMP 2012).
-- **The highest wave at Esashi seems to have come after the end of the distributed record.** The record ends at 39 minutes. The
-  Japan Meteorological Agency gives a tsunami height of 1.75 m or more at Esashi, beyond the measuring range (Hakodate
-  Meteorological Office). The highest computed level in 60 minutes is 2.1 m, at 50 minutes.
+- **The error in the highest level until 40 minutes is 27 % at Esashi and 2 % at Iwanai.** It is the difference divided by the
+  range between the highest and lowest levels of the record. For the seven models in the report it is 8 to 99 % (43 % on average)
+  at Esashi and 6 to 59 % (36 %) at Iwanai (Table 1-11 of NTHMP 2012).
+- **Divided by the highest level of the record, the error at Esashi is 79 %.** The formula in the report divides in this way.
+  The values in the table, however, match the highest levels of the models read from Figure 1-13 when the difference is divided by
+  the range of the record, so the comparison above uses the range.
+- **The highest wave at Esashi seems to have come after the end of the distributed record.** The Japan Meteorological Agency
+  gives a tsunami height of 1.75 m or more at Esashi, beyond the measuring range (Hakodate Meteorological Office). The highest
+  computed level is 2.1 m, at 50 minutes, and the seven models in the report range from 1.4 m to more than 4 m.
 - **The heights are only indicative.** The positions of the gauges are known only to one minute of arc (1.4 to 1.9 km), and the
   450 m grid has no harbour. Within two cells the highest level computed in 60 minutes varies from 1.4 to 3.1 m at Esashi
   and from 0.9 to 1.7 m at Iwanai.
@@ -283,7 +290,7 @@ cape. For the six places in Hokkaido (see map (a) above) it is the earliest on t
 | Measured | | | 31.7 | 15.4 | 19.2 |
 | base | 1.02 | 1.48 | 15.4 | 17.9 | 20.7 |
 | 50 m on the whole island (fine) | 0.99 | 1.47 | 15.3 | 18.0 | 20.6 |
-| 150 m on the coast of the island (b150) | 1.08 | 1.48 | – | 16.6 | 15.1 |
+| 150 m on the whole island (b150) | 1.08 | 1.48 | – | 16.6 | 15.1 |
 | Roughness 0.015 (n015) | 0.98 | 1.48 | 15.8 | 19.2 | 21.3 |
 | Roughness 0.035 (n035) | 1.06 | 1.47 | 14.9 | 16.2 | 19.8 |
 @@ROWS3@@
@@ -308,6 +315,9 @@ values. The grey marks are the computation of Takahashi et al. (1994).
 
 ### The differences between the coasts, and Matsue
 
+- **The differences gather on parts of the coast.** Of the 39 points in the north, the 15 around Inaho at the northern tip are off
+  (K = 1.44), and the other 24 agree (K = 1.00). Of the 17 points in the east, the 5 in the south (13 to 14.5 km to the north on
+  the map) are off most (K = 0.67), and K of the rest is 0.92.
 - **Too high in the east and too low in the north: this remains whatever is changed.** @@COAST@@
 - **Other models with the same source are off in the same places.** SELFE has large errors on the eastern coast, and NEOWAVE is too
   low on the south-western coast from Monai to Aonae (NTHMP 2012).
@@ -353,7 +363,8 @@ apart from small differences in elevation at the shore. Giving two offshore wave
 
 - **There are two possible causes of the high wave at Esashi.** The southern part of the source may give too high a wave (as
   Takahashi et al. 1994 point out, above), and the breakwaters of the harbour are not in the grid. How much
-  each contributes was not separated.
+  each contributes was not separated. The crest at 18 minutes falls between two points of the record, so it may also have been
+  missed when the figure was read.
 - **Of the three models with an error below 20 % at Esashi, two used another grid or another way to choose the point.** NEOWAVE has
   a 150 m grid at Esashi, and ATFM took the best of the 9 points around it. The report does not give the conditions of FUNWAVE
   (NTHMP 2012). This example takes one point of the 450 m grid and does not choose among points.

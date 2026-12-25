@@ -419,9 +419,9 @@
     {
       "source": "docs/users_guide/initial.md",
       "target": "docs/en/users_guide/initial.md",
-      "source_sha256": "bf654ada84de0d730d05474f3ba1f7651a364162e95094d2d5857c49aa1ccec2",
-      "target_sha256": "a3eb4f07857cf1f5c254dd5521072a3ebf6ea14cbda3d6cc89bd7d605cce5f7e",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages after the merge: the limits of the initial velocity, and the link of one reference)",
+      "source_sha256": "261f95e1bf9221e4c88979d78ffeb2bacbe2351a36ab4db96f931dfe62446b0c",
+      "target_sha256": "b507779f047bc9267882ebc9d87e103b6ebb0423d54221b2a1010099db14b5e7",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -455,8 +455,8 @@
     {
       "source": "docs/users_guide/nest.md",
       "target": "docs/en/users_guide/nest.md",
-      "source_sha256": "8e864c5c19ff01fe8986641bf4ba629fc729c8dc63532bc028cdc3fc2f7c04b2",
-      "target_sha256": "815ca8f6a8f2f24bdfeb051ecd012e7bf200d4276a410b30b96ffcff1b99cf60",
+      "source_sha256": "af7241e1284f582ec934a5a663d2e8fe71d85161d8f3c35cb6c3c4c7e2920986",
+      "target_sha256": "49f913b465ea7833ad91124c4210429f175b8163053271ea3c18679590944cc8",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -617,8 +617,8 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "a982271c53bdac0c89738811df3bccc994a5e3a521b06103f05754a3c6664b98",
-      "target_sha256": "49c1238216b906c45a9e137430fe922e7a3018c26bd4ff1bd1a72107782c75ad",
+      "source_sha256": "bdb7697aecd64a376b29eb68bcac9ce3335455a146356dff908c564159876ae5",
+      "target_sha256": "d5ee1a9f51ba94d6aa2b7858ac95935d1750b8d2a5679027e78e06a6ab16096b",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -662,9 +662,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "7afb251ecf9405f501a52947aeca4da59b1bea69fdd3cd8ea6eaf90d9dc4b681",
-      "target_sha256": "8b20c01768a354cbdeb1064190cd81a57d8f7261a9e3f440d9f342cba1f9bd03",
-      "reviewer": "Claude (AI assistant; compared the changed rows and items of both edits in Japanese and English after merging main)",
+      "source_sha256": "cb48ae1273d0c3d531ea599f11344abf4ec1459b46640d5b97fa3af7353bade5",
+      "target_sha256": "01fe0546b26dd49df3ba4dbc620e922862dda8104d68befe6a5be5c15ffb1458",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1040,9 +1040,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "cf417bc4e35a07643985a4f3762b32eea9cd9c290e2943f6819389d6464c86aa",
-      "target_sha256": "fd185be45711562c5d0655cf79e48d8f0bc4c56b6b6bc85b7b7b8f3c6ba6027f",
-      "reviewer": "Claude (AI assistant; compared the changed rows and items of both edits in Japanese and English after merging main)",
+      "source_sha256": "2b4ad9541c6a02068e3ecb484022adde56cf6aa957bc52baf2efcfc2a4083776",
+      "target_sha256": "30e0f93c70b9b81cb05dfa63f85de50d21a811bc8298933ceb0b35df3f0bb3be",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -4577,11 +4577,11 @@
     {
       "source": "examples/nest_reflect/README.md",
       "target": "examples/nest_reflect/en/README.md",
-      "source_sha256": "8d44862f04ee402c9c9c48e6f7f2152539da252b816985c012965064fbdafa20",
-      "target_sha256": "e47bd841688a5dbb9e907c00d995b9aa54d7f6838d647df374f1bac77e63bdd5",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "aa663f8fc8a706ec9806149f9660f021c2bdce5216ae21c5ac10ade0985e59ed",
+      "target_sha256": "ea2ad2321d566b09785765ef890a7b47248b087f2891d42d8b9af4b8d2899b7e",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/nest_reflect/figs/error_time.png",

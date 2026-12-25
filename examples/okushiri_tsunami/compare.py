@@ -207,6 +207,8 @@ def lab():
 # 場所ごとの最高の遡上高を読む範囲 (km): モナイの谷(計測点のある谷筋だけ。両隣の崖を入れない)、青苗の岬、初松前
 PLACES = {"valley": (2.90, 3.05, 11.69, 11.75), "aonae": (4.6, 6.0, 4.9, 6.8), "hatsumatsumae": (6.8, 9.2, 7.0, 8.8)}
 TIP = (5.2, 5.6, 4.8, 5.2)                                 # 青苗の岬の先端の海 (km)
+# 外れがまとまっている所: 海岸の区分と範囲 (km)
+PARTS = {"northern tip": ("north", 13.3, 15, 25, 27), "south of the eastern coast": ("east", 10, 12, 10.4, 14.5), "Matsue": ("south", 8.2, 9.4, 7, 10.4)}
 
 
 def tip(minutes, case="base"):
@@ -330,6 +332,14 @@ def show(cases):
         for n in (2, 1):
             v = aida_by_coast(c, n)
             print("%-22s" % ("%s, class %s only" % (c, "1-2" if n == 2 else "1")) + "".join("     %.3f / %.3f" % v[k][:2] for k in ("all",) + COASTS))
+        p, o = points(), pairs(c)
+        k, ok = coast(p[:, 0], p[:, 1]), np.isfinite(o)
+        for name, (w, x0, x1, y0, y1) in PARTS.items():
+            s = ok & (k == w) & (p[:, 0] > x0) & (p[:, 0] < x1) & (p[:, 1] > y0) & (p[:, 1] < y1)
+            q = o[s] / p[s, 2]
+            print("%s, %-26s (%2d points): measured %.1f to %.1f, computed %.1f to %.1f m (%.2f to %.2f times); K %.2f, rest of the %s coast %.2f, all other points %.2f / %.2f"
+                  % (c, name, s.sum(), p[s, 2].min(), p[s, 2].max(), o[s].min(), o[s].max(), q.min(), q.max(), aida(p[s, 2], o[s])[0], w,
+                     aida(*(v[ok & (k == w) & ~s] for v in (p[:, 2], o)))[0], *aida(p[ok & ~s, 2], o[ok & ~s])))
         print("%s: K of all points moves between %.3f and %.3f when the points are shifted by 0.1 km" % ((c,) + shifted(c)))
     print("\nhighest run-up (m); mean ERR (%) of the 19 regions against Tohoku Univ., the same at the measured points only, "
           "and against Kato and Tsuji; crest off the valley (m above the initial surface)")
@@ -370,6 +380,10 @@ def show(cases):
             q = [crest(*u, 0, w) for u in (o, v)] + [crest(u[0], -u[1], 0, w) for u in (o, v)]
             print("%-6s until %2.0f min  highest: tide gauge %5.2f at %4.1f, computed %5.2f at %4.1f   lowest: tide gauge %5.2f at %4.1f, computed %5.2f at %4.1f"
                   % (name, w, *q[0], *q[1], -q[2][0], q[2][1], -q[3][0], q[3][1]))
+            if w <= 40:                                    # NTHMP(2012)の表 1-11 a の値は、式とは違い、記録の最高と最低の差で割ると合う
+                d = q[1][0] - q[0][0]
+                print("%-6s error of the highest level: %.0f %% of the range of the record (as in Table 1-11 a of NTHMP 2012), %.0f %% of its highest level"
+                      % (name, 100 * d / (q[0][0] + q[2][0]), 100 * d / q[0][0]))
         k = np.argmax(o[1] > 0.1)
         print("%-6s first rise above 0.1 m: tide gauge %4.1f (between the points at %.1f and %.1f), computed %4.1f"
               % (name, rise(*o, 0.1), o[0][k - 1], o[0][k], rise(*v, 0.1)))

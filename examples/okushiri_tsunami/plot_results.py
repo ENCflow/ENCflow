@@ -324,7 +324,8 @@ def fig_sens():
         for i, (_, c) in enumerate(rows):
             if c:
                 a.plot(cp.highest(c, cp.PLACES[w])[0], i, "D", ms=5.5, color=C_COM)
-        a.set(xlim=(0, 36), xticks=(0, 15, 30), title=L(*PLACES[w]))
+        name = L(*PLACES[w]).replace("of ", "of\n").replace("Hatsum", "Hatsu-\nm")      # 幅の狭い枠なので、英語の長い名前は 2 行に
+        a.set(xlim=(0, 36), xticks=(0, 15, 30), title=name)
         style(a)
     ax[0].set(yticks=range(len(rows)), yticklabels=[r[0] for r in rows])
     ax[0].invert_yaxis()
