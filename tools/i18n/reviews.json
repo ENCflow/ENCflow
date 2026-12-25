@@ -4638,6 +4638,78 @@
       "reviewed_on": "2026-11-23"
     },
     {
+      "source": "examples/okushiri_tsunami/README.md",
+      "target": "examples/okushiri_tsunami/en/README.md",
+      "source_sha256": "f3f36cb44f879415d43ddc54990e3cce4557213492e96e7c9002edd4eab877a9",
+      "target_sha256": "2d3ab34e1e45e0ee2c6f5304028f3bbc986e33773c78a90fb6d5cec5748a0c2c",
+      "reviewer": "Claude (AI assistant; read both languages in full and compared the text and the tables)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/okushiri_tsunami/figs/aonae.webp",
+      "target": "examples/okushiri_tsunami/en/figs/aonae.webp",
+      "source_sha256": "6fa541b485cface06e5c2b600f58d3d97802c9ebcdd4258846416405ff16ba11",
+      "target_sha256": "44c80a330f426944e2040d7ce300477cce1095b763b51b04b3d4002aa0c5e33d",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/okushiri_tsunami/figs/gauges.svg",
+      "target": "examples/okushiri_tsunami/en/figs/gauges.svg",
+      "source_sha256": "d6189a90a9110e42ca8372f3d2eeff57da2c05d6d2f0ded0a82a3c0ad9766ca2",
+      "target_sha256": "3e0d3dfff9b0c37269301f07d044f2fba126b5c07854283cd914e360769b4b79",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/okushiri_tsunami/figs/regions.svg",
+      "target": "examples/okushiri_tsunami/en/figs/regions.svg",
+      "source_sha256": "aecd7002df9e05eecca334d34ed0e47057dc0797d55153de88e5cc53eca30b6d",
+      "target_sha256": "92c578cbe1675f81967c881f6df0d4581db10e6c91a16259073b0a125e3437ac",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/okushiri_tsunami/figs/runup.svg",
+      "target": "examples/okushiri_tsunami/en/figs/runup.svg",
+      "source_sha256": "6fa18a730c24ec60bad8becbd33996b9c1eb7278535dc549b1586189078e829e",
+      "target_sha256": "fce46162481031a2594df01a3de5d35198094e8f7167eabae77b1f81a643749b",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/okushiri_tsunami/figs/sens.svg",
+      "target": "examples/okushiri_tsunami/en/figs/sens.svg",
+      "source_sha256": "01e87fc19e2b5b87861c57c8de3eb919fd9e4b9b01a97e1f7ca68623fe892a1c",
+      "target_sha256": "3a24de3734ce23dd90e51d19effc58261beacf9d383141e8ce05cffd45d061e2",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/okushiri_tsunami/figs/setup.webp",
+      "target": "examples/okushiri_tsunami/en/figs/setup.webp",
+      "source_sha256": "7afecb3868f431241263e5d886957680ce8e7513815f4c22e21610bff866d909",
+      "target_sha256": "fd3508a77164bba3f7cb4d6af0871d7434c2c52abe93380935e06cbf94aa6101",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/okushiri_tsunami/figs/valley.webp",
+      "target": "examples/okushiri_tsunami/en/figs/valley.webp",
+      "source_sha256": "e7626e8d676537fbdfc725078ff0e7ed07e3ad18c5a408e457649ade463e08af",
+      "target_sha256": "230248e3fb547c75c1b2428d0e6a8ede7922552e214bb54d7b2b2dc921417c49",
+      "reviewer": "Claude (AI assistant); both figures drawn by the same script from the same results; the Japanese and English figures viewed side by side: same plotted data and layout, labels translated",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
       "source": "examples/paddy_basin/README.md",
       "target": "examples/paddy_basin/en/README.md",
       "source_sha256": "da9a4ee1c388eb8c609de3ca77e45d4ce619df1da5ed34df995bf869666d0a50",

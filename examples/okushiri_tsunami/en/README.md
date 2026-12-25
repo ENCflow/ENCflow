@@ -27,7 +27,8 @@ measurements.
 - **At the tide gauge of Esashi the arrival agrees and the highest level is 0.7 m too high.** At Iwanai the wave arrives about
   4 minutes earlier than in the record. Compared with the times from witnesses and clocks, it arrives 2 to 5 minutes too late at
   every place on the coast of Hokkaido, Iwanai included.
-@@SUM_SENS@@
+- **The places that are off stay off whatever is changed.** In seven computations with other grids, roughness, ground motion, slope
+  correction and time step, K of all points is 0.98 to 1.08. The east stays too high, the north too low, and Matsue far off.
 
 **Contents**
 
@@ -166,7 +167,9 @@ make figs         # figures (Japanese and English) and the table of comparison (
 The data are not part of the example. The first `make` downloads them from their sources with `fetch_data.py`, checks them with
 SHA-256 and writes them to `data_okushiri/` (a network connection is needed).
 
-@@TIME@@
+On a computer with four cores, base takes about 18 minutes with four threads, valley 10 to 16 minutes with one thread and lab about 18
+minutes with one thread. The other cases take about 1 hour 45 minutes when four of them run side by side with one thread each
+(`OMP_NUM_THREADS=1 make -j4 sens`).
 
 The results are written to `result_<case>/<grid>/` and the screen output to `Screen_<case>.log`. `python3 compare.py` prints
 only the table of comparison. The wave of the scale-model experiment in the figure of the valley of Monai is drawn only when the data
@@ -306,7 +309,7 @@ initial level is ±0.5 m or more) at the speed of long waves, $`\sqrt{gh}`$ (`py
 | Roughness 0.035 (n035) | 1.06 | 1.47 | 14.9 | 16.2 | 19.8 |
 | The ground does not move (fixbed) | 1.03 | 1.47 | 15.2 | 16.8 | 20.7 |
 | Correction on steep slopes (grav2) | 1.02 | 1.48 | 15.2 | 17.8 | 20.7 |
-@@ROWS1@@
+| Half the time step (dthalf) | 1.02 | 1.47 | 15.3 | 17.8 | 20.6 |
 
 The vertical lines in the five panels on the left are K = 1, and those in the three panels on the right the highest measured
 values. The grey marks are the computation of Takahashi et al. (1994).
@@ -326,14 +329,16 @@ values. The grey marks are the computation of Takahashi et al. (1994).
   (rms) and at most 3.0 m. The highest run-up at Aonae drops from 17.9 to 16.8 m.
 - **The correction on steep slopes (the default) hardly changes the result.** At single points the difference is 0.08 m (rms) and at
   most 0.3 m. The wave reaches Esashi 0.1 minutes later.
-@@DTHALF@@
+- **Halving the time step hardly changes the result.** The difference is within 0.2 m at all points but one. That one (0.9 m) is at
+  the south-western corner of the island, where the difference at the interfaces is largest.
 
 ### The differences between the coasts, and Matsue
 
 - **The differences gather on parts of the coast.** Of the 39 points in the north, the 15 around Inaho at the northern tip are off
   (K = 1.44), and the other 24 agree (K = 1.00). Of the 17 points in the east, the 5 in the south (13 to 14.5 km to the north on
   the map) are off most (K = 0.67), and K of the rest is 0.92.
-- **Too high in the east and too low in the north: this remains whatever is changed.** @@COAST@@
+- **Too high in the east and too low in the north: this remains whatever is changed.** In every case K
+  is 0.79 to 0.89 in the east and 1.10 to 1.18 in the north.
 - **Other models with the same source are off in the same places.** SELFE has large errors on the eastern coast, and NEOWAVE is too
   low on the south-western coast from Monai to Aonae (NTHMP 2012).
 - **Takahashi et al. (1994) say that the source has to be adjusted.** Their computation is too high near Esashi in Hokkaido, so
