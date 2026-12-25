@@ -67,6 +67,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [coastal_compound_flood/](coastal_compound_flood/) | 高潮で吐口が閉じ、下水道を通った雨水が低地の枡から噴き出す町の浸水を、豪雨・高潮・高い地下水位を重ねて見る | 管路連続体層 f_gwconduit(海域吐口 fn_gwc_outfall)、管路から汲むポンプ f_pump_src、潮位 fn_tide と防潮堤、Green-Ampt |
 | [street_washoff/](street_washoff/) | 実物大の街路の実験(Naves ら 2020)で、路面の土砂の洗い出しと桝へ入る水の濁りを計測と比べる | 水質 fn_wq(初期プール fn_wq_bd0・雨滴型 wq_wash_kr・せん断型 wq_wash_kf の洗い出し・プールの成分 wq_pool_frac・雨の標識 wq_rain_conc)、降雨の分布 fn_prmap、初期損失 f_icmodel = 2、水位規定セル(雨水桝) |
 | [canal_tracer/](canal_tracer/) | 運河のトレーサ実験(1960 年)で、流した物質の到達時刻・ピークの濃度・通過時間を計測と比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff・川の分散 wq_disp_l)、輸送のスキーム f_scalar_scheme、水位規定セル &list_bound_stage、プローブと測線 |
+| [missouri_dye/](missouri_dye/) | 緩く曲がる川の染料の試験(ミズーリ川、1967 年)で、川幅の方向への広がりを 10 km 先まで計測と比べる | 水質 fn_wq(点源 wq_pt_cell・川の分散 wq_disp_t)、区間流入 &list_bound_inflow、水位規定セル &list_bound_stage、岸の斜面のエッジ水深 f_hcap_upwind = 3、川に沿ってまっすぐに伸ばした長方形の格子 |
 | [spill_intake/](spill_intake/) | 川の水質事故で、汚染が取水口に届く時刻・濃さと取水を止める時間を、岸・流量・ダムの放流を変えて比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff)、区間流入 &list_bound_inflow(流量とダムの放流)、水位規定セル &list_bound_stage(取水堰)、岸の斜面のエッジ水深 f_hcap_upwind = 3、プローブと測線 |
 | [first_flush/](first_flush/) | 市街地の初期雨水をためる量と、貯留槽の置き場所で、川へ出る汚れがどれだけ減るかを比べる | 水質 fn_wq(初期プール fn_wq_bd0・雨滴型 wq_wash_kr の洗い出し・プールの成分 wq_pool_frac)、ため池 fn_rscap(貯留槽)、サブグリッド河道幅 fn_width(側溝と水路)、初期損失 f_icmodel = 2、測線 |
 | [catchment_metal/](catchment_metal/) | 流域の重金属(鉱山の排水・農地の負荷)の行き先と川の濃度を、機構を一つずつ加えて比べ、ため池と蒸発散の効果を見る | 水質 fn_wq(点源・面源・浸透同伴・遅延化 wq_rg・沈降 wq_vs・再懸濁 wq_wash_kf)、Green-Ampt、地下水の側方流、蒸発散 fn_evap |
@@ -182,6 +183,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 雨 → 浸透 → 土層の側方流 → 谷の飽和域の発達・縮小 → 湧出 → 河道 → 出口の流量(等価粗度の地表流と比べる): [source_area/](source_area/)。
 - 雨 → 路面の土砂の洗い出し → 縁石沿いの流れ → 雨水桝へ入る初めの濃い濁り(実物大の街路の実験の計測との比較。係数 1 つでは総量は合うが初めの濃さが足りず、プールを 2 成分に分けると近づく。弱い雨で細砂が動きにくいことは表せない): [street_washoff/](street_washoff/)。
 - 川への物質の流入(事故・投入)→ 流れに運ばれながら広がる → 下流の到達時刻・ピークの濃度・通過時間(運河の実験の計測との比較。短い時間の流入では、川の分散を入れないとピークが格子の幅で変わる。岸から入ると同じ岸の下流で濃い): [canal_tracer/](canal_tracer/)。
+- 川の 1 点に入れ続けた染料 → 流れに運ばれながら川幅の方向へ広がる → 10 km 先でも、両岸の濃度は 5 倍違う: [missouri_dye/](missouri_dye/)。
 - 工場から川への有害な物質の流れ込み → 岸に沿って流れ下る → 下流の取水口に届く(届く時刻は区間の水の量 ÷ 流量で決まり、濃さは同じ岸と対岸で 6 倍違う)→ 取水の停止と再開(止める時間は、流れ込みの長さと川岸のよどみで決まる。ダムの放流は、流れ込んでいる間は薄め、終わった後は速く流し去って、止める時間を縮める): [spill_intake/](spill_intake/)。
 - 夕立 → 屋根・舗装・道路の汚れの洗い出し → 側溝 → 幹線の水路 → 川へ出る初めの濃い流出 → 貯留槽(汚れの多い街区から出口までの遠さと、貯留槽の置き場所で、止まる割合が 2 倍変わる): [first_flush/](first_flush/)。
 - 雨 → 地表流と浸透 → 地下水の流れ → 湧出(基底流)→ 川の重金属の濃度(吸着の遅れ・ため池・粒子態の沈降・蒸発散で変わる): [catchment_metal/](catchment_metal/)。

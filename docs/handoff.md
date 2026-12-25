@@ -136,7 +136,7 @@
 - [00cn](handoff/00cn.md) examples/tower_karst の基準面の 2 構成の回し直し(崩落の測り方 rf_iso = 2 と dissol_src = 5 の修正を合わせた実行ファイル。2026-12-22。main の取り込み)
 - [00co](handoff/00co.md) 段を越える・落ちる流れの f_overfall を既定にするか(2026-12-22。developer.md §201)
 - [00cq](handoff/00cq.md) 通過幅の動的な振り替えの塞がり率が、乾いたセルでは地盤の差の符号だけで 0 か 1 に跳ぶ(2026-12-22。developer.md §201.11)
-- [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush・examples/spill_intake(developer.md §202・§204・§216・§236)の残りと、次の候補
+- [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush・examples/spill_intake・examples/missouri_dye(developer.md §202・§204・§216・§236・§245)の残りと、次の候補
 - [00da](handoff/00da.md) 仮想壁面の全壊した破堤口に残っていること(2026-12-25。流れと土砂の扱いは実装済み。developer.md §226・§242)
 - [00dh](handoff/00dh.md) 壁の向こうの地盤の高さと、初めの流速があるときの最初の 1 ステップの屈曲の項(2026-12-25 記録。利用者の判断待ち。developer.md §229.4・§240.5)
 - [00de](handoff/00de.md) 壁の角の規則(`f_opening_dynamic = 4`)を既定にするかどうかと、規則で直らない口(2026-12-24。規則は実装済み。developer.md §231・§232)
@@ -144,6 +144,7 @@
 - [00dm](handoff/00dm.md) 水質の輸送の数値拡散を減らすか、川の分散の残り(2026-12-25。developer.md §237.6・§243.7)
 - [00dn](handoff/00dn.md) 例題の Makefile が、途中で止まった計算を「計算済み」とみなす(2026-12-25。例題 examples/teton_dam で発見。developer.md §247.5)
 - [00dp](handoff/00dp.md) 奥尻島の 1993 年の津波を、現地の遡上高と比べる例題(2026-12-25。案 A で作成中。developer.md §244.5)
+- [00dq](handoff/00dq.md) 移流項: 正方形でないセルの斜めのエッジの数え違いを直す(判断待ち。developer.md §246)
 - [00dr](handoff/00dr.md) 横に並んだ河道のセルが、川の水面の面積(貯留)を実際より広く数え、洪水の先端が遅れる(2026-12-25。利用者の判断待ち。developer.md §247.6)
 - [00ds](handoff/00ds.md) 陸の小さいくぼみや土手の内側にたまって動かない水を、セルごとの深さで与える設定(2026-12-25。例題 examples/teton_dam で見えた限界。developer.md §247.7)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…

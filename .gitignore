@@ -160,6 +160,8 @@ examples/first_flush/input_*/
 examples/first_flush/param_*.txt
 examples/spill_intake/input_*/
 examples/spill_intake/param_*.txt
+examples/missouri_dye/input_*/
+examples/missouri_dye/param_*.txt
 examples/dambreak_bend/input_*/
 examples/dambreak_bend/param_*.txt
 examples/lava_lab/input_*/

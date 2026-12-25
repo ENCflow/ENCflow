@@ -1,0 +1,44 @@
+!======================================================================
+! examples/missouri_dye: ミズーリ川の染料の試験(1967 年。Yotsukura・Fischer・Sayre 1970)— 橋の、右岸から 200 ft の所から
+!   幅 200 m・深さ 2.7 m の緩く曲がる川に、橋の 1 点から染料を入れ続け、下流の 10 km までの 10 断面で川幅の方向の濃度の
+!   分布を測った試験を、平面 2 次元の流れと物質の輸送で計算する(README)。
+!   このファイルは bridge(橋の 1 点から入れる。格子は流れの方向 16 m × 横断 4 m)の注釈付きの雛形。ほかのケースの
+!   param_<ケース>.txt は、make_init.py が格子・水質・結果などの行を差し替えて書く。入力は make(make_init.py)が input_16x4/ に作る
+!======================================================================
+&list_sysparam
+  dt = 0.3                  ! 時間刻み (s)
+  t0 = 0
+  tt = 10800                ! 計算終了 (s)。染料の分布は 2 時間で変わらなくなる
+  dt_disp = 900
+  dt_file = 3600            ! 分布の出力 (s)
+  dt_recrd = 600            ! 台帳(wq.csv)の出力 (s)
+  fn_geoinfo = 'input_16x4/geoinfo.txt'     ! 格子・地盤高・粗度(make_init.py)
+  fn_initial = '-'          ! 初期の水深と流速(下の &list_initial)
+  fn_boundary = 'input_16x4/boundary.txt'   ! 上流端の流量と下流端の水位(make_init.py)
+  fn_enc = '-'              ! 流れと輸送のスキーム(下の &list_enc)
+  fn_wq = '-'               ! 染料(下の &list_wq)
+  dir_data = 'input_16x4'
+  dir_result = 'result_bridge'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_u = 1               ! 流速 u・v
+  f_out_v = 1
+/
+
+&list_enc
+  f_scalar_scheme = 3       ! 物質の輸送: リンクごとの MUSCL(既定)
+  f_hcap_upwind = 3         ! 岸の斜面のエッジ水深。下の設定と組で、岸のそばの余分な抵抗を減らす
+  f_dry_head_cap = 5
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h0.txt'       ! 計測の流量のときの水深
+  u0 = 1.75                 ! 流れの方向の流速 (m/s。断面の平均の流速)
+/
+
+&list_wq
+  wq_pt_cell(:,1,1) = 20, 39      ! 染料を入れるセル: 橋の、右岸から 200 ft(61 m)
+  wq_pt_load(1) = 1.9706          ! 染料を入れる速さ (g/s): 15.1 % の液を 13.05 mL/s
+  wq_disp_t = 0.6           ! 横断の混合 (h u* の何倍か)。緩く曲がる自然の川の目安(Fischer ら 1979)
+/

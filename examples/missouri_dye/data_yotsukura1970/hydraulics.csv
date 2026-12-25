@@ -1,0 +1,6 @@
+# Missouri River near Blair, November 1967: the two sections with current-meter measurements
+# Source: Yotsukura, Fischer and Sayre (1970), USGS Water-Supply Paper 1899-G, table 2, https://pubs.usgs.gov/wsp/1899g/report.pdf
+# x_ft: distance downstream from the injection; ustar_fps: shear velocity sqrt(g d s) with the energy slope s = 0.0002
+section,x_ft,date,q_cfs,width_ft,area_ft2,velocity_fps,depth_ft,ustar_fps
+upstream,-1000,1967-11-14,34500,600,6010,5.74,10.0,0.25
+mile645,17500,1967-11-15,33700,740,5870,5.74,7.9,0.23
