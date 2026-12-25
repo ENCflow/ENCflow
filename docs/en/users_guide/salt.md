@@ -54,7 +54,8 @@ that runs up onto land is tracked as salt water.
 - **Salt water drawn in by pumping**: wells (f_gwpump of [Groundwater](gwflow.md)) pump fresh water first and take
   what is lacking from the salt water.
 - **Tidal propagation and subsurface dams**: the tide travelling inland through the aquifer (amplitude decay and phase
-  lag), and salt water held back by a cutoff wall.
+  lag), and salt water held back by a cutoff wall (for a leaking wall, the
+  [thin cutoff wall](gwflow.md#thin-cutoff-wall-f_gwwall1-list_gwflow_wall)).
 
 **What it cannot do** (reasons and effects in [Accuracy and limits of the explanation](salt_models.md#12-accuracy-and-limits))
 
@@ -100,6 +101,7 @@ start from the following (these quantities change with calibration). Notes for e
 | Salt damage in reclaimed land and lowlands (intrusion and drainage) | 1 / 1 | 1025 | the existing salt-water surface (fn_salt_hgs0) | drainage pumps ([structures](structure.md)) + f_salt_struct = 1 | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
 | Stratification of a brackish lake or reservoir (position of the halocline) | 1 / 0 | 1010–1020 | salt_hss0 = thickness of the lower layer | — | — |
 | Cutoff wall of a subsurface dam (saltwater-intrusion prevention or storage type) | 0 / 1 (f_salt_sill = 1) | 1025 | the salt wedge of a run without the wall, or a salinized aquifer | f_gwlateral = 1, the soil depth fn_sd of the wall column, fn_tide | [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) |
+| Cutoff wall that leaks, or that is much thinner than a cell | 0 / 1 | 1025 | as above | f_gwlateral = 1 + the [thin cutoff wall](gwflow.md#thin-cutoff-wall-f_gwwall1-list_gwflow_wall) (f_gwwall = 1), fn_tide | [test/gwwall](../../../test/gwwall/en/README.md) |
 
 - **Salt wedge in a coastal aquifer**: for a sandy aquifer, start from K_sh 3600–36000 mm/h (1e-3 to 1e-2 m/s), sy0
   0.2–0.3 and sd0 = aquifer thickness 5–20 m. Without an existing salt-water surface, start without salt and wait for
@@ -124,8 +126,10 @@ start from the following (these quantities change with calibration). Notes for e
   pumping station drains seawater, specify f_salt_struct = 1. Concentration by evaporation is not represented (follow
   the salinity with [water quality](wq.md)).
 - **Stratification of a brackish lake or reservoir**: with a sharp interface there is no mixed layer or entrainment.
-- **Cutoff wall of a subsurface dam**: set the soil depth of the wall column to "ground − crest"
-  ([Cutoff walls and steps in the aquifer base](#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill)).
+- **Cutoff wall of a subsurface dam**: for a wall that lets no water through, set the soil depth of the wall column to
+  "ground − crest" ([Cutoff walls and steps in the aquifer base](#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill)).
+  To look at the leakage of the wall, and when the cells are much wider than the wall is thick, use the
+  [thin cutoff wall](gwflow.md#thin-cutoff-wall-f_gwwall1-list_gwflow_wall).
 
 ## Overall configuration (&list_salt)
 
@@ -220,9 +224,12 @@ the ledger).
 
 ## Cutoff walls and steps in the aquifer base (f_salt_sill)
 
-The cutoff wall of a subsurface dam (an impermeable wall built in the ground) is represented by raising the aquifer
-base of the wall column to the crest. With the soil-depth distribution fn_sd ([geographic information](geoinfo.md)),
+A cutoff wall that lets no water through (the wall built in the ground for a subsurface dam) can be represented by raising
+the aquifer base of the wall column to the crest. With the soil-depth distribution fn_sd ([geographic information](geoinfo.md)),
 set the wall cells to "ground − crest". Below the crest no water passes; water above the crest crosses the wall.
+A wall that leaks is represented with the [thin cutoff wall](gwflow.md#thin-cutoff-wall-f_gwwall1-list_gwflow_wall)
+(f_gwwall = 1) placed on the faces between cells. It throttles the flow of the salt water with the leakance of the wall too,
+so f_salt_sill is not needed.
 
 | Type | Crest | What it represents |
 |---|---|---|
@@ -251,17 +258,20 @@ sy0), and the volume of the remaining salt water from `vol_gw_m3` of the ledger 
 is [test/gwsill](../../../test/gwsill/en/README.md), and the example that looks at cutoff walls through the tidal
 response is [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md).
 
-**What cannot be done**
+**What this representation cannot do**
 
-- The permeability of the wall (leakage through the wall) cannot be given; below the crest no water passes at all. The
-  permeability itself in the method that estimates the hydraulic conductivity of a cutoff wall from the tidal response
-  (the function-monitoring method of NARO) cannot be reproduced.
+- Leakage through the wall cannot be represented (below the crest no water passes at all). Runs that look at the relation
+  between the hydraulic conductivity of a wall and the tidal response use the
+  [thin cutoff wall](gwflow.md#thin-cutoff-wall-f_gwwall1-list_gwflow_wall) (example
+  [examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md)).
 - The thickness of the wall becomes the cell width. The resistance to flow over the crest is set by the cell width and
   depends on the grid size.
-- The vertical convergence of flow near the crest (vertical flow) and the dilution of the remaining salt water by
-  dispersion are not represented.
 - A wall cannot be built in the middle of a run (the soil depth is restored from the saved state, so a restart cannot
-  add a wall). Runs with and without the wall are compared side by side from the beginning.
+  add a wall). Runs with and without the wall are compared side by side from the beginning. With the thin cutoff wall, a
+  run can be restarted with a wall from the saved state of a run without one.
+
+Neither representation shows the vertical convergence of flow near the crest (vertical flow) or the dilution of the
+remaining salt water by dispersion.
 
 ## Output and monitoring
 
@@ -392,8 +402,9 @@ Handled automatically through the private file `saltwater.dat` (fn_salt must hav
 - **Runs with a moving coastline**: if the sea mask is changed when restarting from a saved state, the newly created
   sea cells do not get the tidal water column. Run a calculation in which a sea-level rise moves the coastline from
   the beginning for each sea level ([handoff 00au](../../handoff/00au.md)).
-- **A cutoff wall cannot be added partway**: runs with and without the wall are compared side by side from the
-  beginning ([the section on cutoff walls](#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill)).
+- **A cutoff wall made by raising the base cannot be added partway**: runs with and without the wall are compared side by
+  side from the beginning ([the section on cutoff walls](#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill)). The
+  [thin cutoff wall](gwflow.md#thin-cutoff-wall-f_gwwall1-list_gwflow_wall) can be added at a restart.
 - **When comparing with earlier versions**: the list of changes that altered results is in
   [the changes that altered results in the explanation](salt_models.md#13-changes-that-altered-results-for-comparing-with-earlier-versions).
 
@@ -449,6 +460,9 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   a cutoff wall, and the rise of the mean water table under a large tide compared with the solution of Philip.
 - [test/gwsill](../../../test/gwsill/en/README.md): salt water below the crest of a cutoff wall does not cross the wall
   (f_salt_sill = 1), and the difference from the default 0.
+- [test/gwwall](../../../test/gwwall/en/README.md): for the thin cutoff wall (f_gwwall = 1), the tidal response of a
+  salt-water aquifer across walls at the coastline and inland compared with the periodic solution, and a check that a wall
+  in the lower half of the aquifer stops a salt wedge.
 - [test/stg](../../../test/stg/en/README.md): giving fn_salt on the legacy STG grid (f_gridsystem = 1) stops the run at
   start-up.
 

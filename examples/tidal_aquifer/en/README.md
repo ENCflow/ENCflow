@@ -15,8 +15,9 @@ aquifer of Ryukyu limestone,
 3. looks at the salt water left inland of a cutoff wall built in an aquifer that is already salinized.
 
 The values are schematic, chosen to make the phenomena easy to see; it does not reproduce a real subsurface dam. The
-permeability of the wall (the leakage through the wall) cannot be given, so the calculation of the hydraulic
-conductivity of the wall from the tidal response itself cannot be done (see "What this model cannot represent" below).
+cutoff wall is taken as a wall that passes no water at all. The example that gives the wall a leakage and compares the
+relation between the tidal response and the hydraulic conductivity of the wall with field observations is
+[subsurface_dam](../../subsurface_dam/en/README.md).
 
 **Key results** (the numbers are under "Results" below)
 
@@ -35,8 +36,9 @@ conductivity of the wall from the tidal response itself cannot be done (see "Wha
 - When a wall is built in a salinized aquifer, 30 % of the inland salt water remains after 10 years (10 % without the
   wall). Still, close to 70 % is pushed above the crest and crosses the wall. Without `f_salt_sill = 1`, which keeps the
   salt water below the crest from crossing the wall, the salt surface next to the wall falls to 2.4 m below the crest.
-- The wall in the model passes no water at all, so obtaining the hydraulic conductivity of the wall from the amplitude
-  ratio (Shirahata et al. 2024) cannot be reproduced.
+- The wall in the model passes no water at all, so the hydraulic conductivity of the wall cannot be obtained from the
+  amplitude ratio (Shirahata et al. 2024) in this example (the example that gives the wall a leakage is
+  [subsurface_dam](../../subsurface_dam/en/README.md)).
 
 **Contents**
 
@@ -329,9 +331,10 @@ by 2.3 % of the initial volume more than with `f_salt_sill = 1`.
   when the water does not flow over the crest. The NARO method obtains the hydraulic conductivity of the wall from this
   amplitude ratio (Shirahata et al. 2024 obtained it again with the reflection at the wall) and detects a loss of
   function by comparison with the intact state. In this example the amplitude ratio is 0 or is decided only by the
-  gap in the wall, so **the calculation of the hydraulic conductivity of the wall from the amplitude ratio cannot be
-  reproduced**. Giving the hydraulic conductivity of the wall needs a map of the lateral hydraulic conductivity (not
-  supported).
+  gap in the wall, so **the hydraulic conductivity of the wall cannot be calculated from the amplitude ratio**. The
+  leakage of a wall can be given with the
+  [thin cutoff wall](../../../docs/en/users_guide/gwflow.md#thin-cutoff-wall-f_gwwall1-list_gwflow_wall) (f_gwwall = 1).
+  The example that uses it for a comparison with observations is [subsurface_dam](../../subsurface_dam/en/README.md).
 - **The wall is one cell wide**: a real wall is a row of soil-cement columns 0.55 m in diameter (Hora subsurface dam on
   Miyako Island; Terui et al. 2025), while in the model it is a wall Δx = 20 m wide. The amplitude seaward of the wall is
   read at the centre of the cell 10 m from the wall.
@@ -345,8 +348,9 @@ by 2.3 % of the initial volume more than with `f_salt_sill = 1`.
   approximation. The resistance to the flow over the wall is decided by the saturated thickness above the crest in the
   wall cell (developer.md §154.2).
 - **The initial condition of the salinized aquifer is assumed**: "salt water up to sea level over the whole land" is not
-  the natural saltwater wedge before the wall is built. ENCflow cannot add a wall in the middle of a run (the soil depth
-  is restored from the saved state), so a run with the wall from the start is used instead. How fast the inland salt
+  the natural saltwater wedge before the wall is built. A wall represented by raising the aquifer base cannot be added in
+  the middle of a run (the soil depth is restored from the saved state), so a run with the wall from the start is used
+  instead. How fast the inland salt
   water drains changes greatly with the recharge, the hydraulic conductivity and the thickness of the aquifer.
 - **The plan runs are salt water over the full thickness**: to look only at the tidal signal, the two plan runs use an
   aquifer of salt water over its full thickness with no recharge. The process of salt water entering through the gap in a
@@ -393,6 +397,7 @@ by 2.3 % of the initial volume more than with `f_salt_sill = 1`.
 - [docs/en/users_guide/salt.md](../../../docs/en/users_guide/salt.md) — fresh and salt water layers (the sea boundary, and the sill of the cutoff wall `f_salt_sill`)
 - [test/gwtide](../../../test/gwtide/en/README.md) — verification against the analytic solutions of the tidal response (semi-infinite aquifer, closed aquifer, cutoff wall, rise of the mean water table)
 - [test/gwsill](../../../test/gwsill/en/README.md) — verification that the salt water below the crest of a cutoff wall does not cross the wall
+- [examples/subsurface_dam](../../subsurface_dam/en/README.md) — the tide across a cutoff wall that leaks, compared with observations at a subsurface dam in Okinawa
 - [examples/freshlens_island](../../freshlens_island/en/README.md) — the freshwater lens of an island of Ryukyu limestone
 - developer.md §154 and §155 (the records of this example and of the sill of the cutoff wall)
 

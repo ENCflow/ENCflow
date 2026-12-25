@@ -7,10 +7,10 @@
 This page gives the equations, the basis of the default values and the
 models referred to for each model of the [groundwater chapter](gwflow.md):
 bucket, Green-Ampt, lateral flow, weathered bedrock layer, conduit
-continuum layer, well pumping, frozen ground and streambed exchange. The implementation is in
+continuum layer, well pumping, frozen ground, streambed exchange and thin cutoff walls. The implementation is in
 `src/m_gwflow*.f90` (one module per model); the design history is in
 docs/handoff_gwflow_tani.md, docs/gwconduit_plan.md and developer.md §16,
-§46, §64 and §192.
+§46, §64, §192 and §231.
 
 **Contents**
 
@@ -23,9 +23,10 @@ docs/handoff_gwflow_tani.md, docs/gwconduit_plan.md and developer.md §16,
 7. [Well pumping (f_gwpump = 1)](#7-well-pumping-f_gwpump--1)
 8. [Infiltration suppression by frozen ground (f_gwfrost = 1)](#8-infiltration-suppression-by-frozen-ground-f_gwfrost--1)
 9. [Streambed exchange (f_gwbed = 1, 2)](#9-streambed-exchange-f_gwbed--1-2)
-10. [Parameters and the basis of their defaults](#10-parameters-and-the-basis-of-their-defaults)
-11. [Verification cases](#11-verification-cases)
-12. [Changes that altered results (for comparing with earlier versions)](#12-changes-that-altered-results-for-comparing-with-earlier-versions)
+10. [Thin cutoff wall (f_gwwall = 1)](#10-thin-cutoff-wall-f_gwwall--1)
+11. [Parameters and the basis of their defaults](#11-parameters-and-the-basis-of-their-defaults)
+12. [Verification cases](#12-verification-cases)
+13. [Changes that altered results (for comparing with earlier versions)](#13-changes-that-altered-results-for-comparing-with-earlier-versions)
 
 ## 1. Common framework
 
@@ -247,14 +248,14 @@ subsurface saltwater zone of the sharp-interface two-layer model use the
 same widths. Without the transfer, in a valley aquifer cut to one or two
 cells wide by an outside mask along the ridges, the groundwater flow down
 the valley comes out smaller (developer.md §16.6; differences from earlier
-versions in §12).
+versions in §13).
 
 **Basis of the default.** $`K_{sh}`$ = 360 mm/h (1e-4 m/s) is about 30 times the $`K_s`$ of a sandy-loam
 matrix (10.9 mm/h[^rawls83]). The effective lateral conductivity of hillslopes including macropore and pipe flow
 can be one to two orders larger than the matrix (a review of flow in macropores[^beven82]; on forested hillslopes,
 water movement in the soil much faster than expected from the conductivity of the matrix has been
 measured[^mosley79]). The value itself is our own guide chosen from this range, and it is a quantity to calibrate
-against the recession of baseflow in dry periods (§10).
+against the recession of baseflow in dry periods (§11).
 
 **Use for aquifers.** In an aquifer of sand or gravel, $`K_{sh}`$ is the hydraulic conductivity of the aquifer, $`s_y`$ its
 specific yield, and $`s_d`$ the thickness from the ground surface to the bottom of the aquifer. Unlike the effective value of
@@ -680,8 +681,155 @@ scheme for a disconnected river, and the refill on connection. [test/gwbank](../
 storage during a flood compared with the solution of Cooper & Rorabaugh (1963)[^cooper63] with no bed resistance and
 with the solution of Hall & Moench for the leakance form (within 0.2 % and 0.6 % of the maximum storage).
 
+## 10. Thin cutoff wall (f_gwwall = 1)
 
-## 10. Parameters and the basis of their defaults
+**Representing a thin wall (in general).** A cutoff wall, such as the body of a subsurface dam, a row of sheet piles or a
+diaphragm wall, is often less than 1 m thick ($`t_w`$), so on a grid of cells several metres to hundreds of metres wide it
+cannot be a cell of its own. If the water stored inside the wall is neglected and the flow inside it is taken as normal to
+the wall, the wall is only a resistance to the flow. The discharge per unit area of the wall $`q_w`$ is proportional to the
+difference between the heads $`H_1`$ and $`H_2`$ on its two sides.
+
+```math
+q_w = \lambda\,(H_1 - H_2),
+\qquad
+\lambda = \frac{K_w}{t_w}
+```
+
+$`K_w`$ is the hydraulic conductivity of the wall, and the factor $`\lambda`$ (leakance) is this conductivity divided by the
+thickness. The resistance is simply added in series to that of the aquifer, so the wall can be put on the face between two
+cells. The Horizontal-Flow Barrier package of MODFLOW[^hsieh93] works in the same way and calls $`\lambda`$ the hydraulic
+characteristic. $`a = K/\lambda`$ is the resistance of the wall expressed as a length of an aquifer of conductivity $`K`$.
+For example, a wall with $`K_w`$ = 1e-8 m/s and $`t_w`$ = 0.55 m, the values used in a model of a subsurface dam in
+Okinawa[^yoshimoto13], resists the flow like 55 km of an aquifer with $`K`$ = 1e-3 m/s.
+
+**Tides across the wall (in general).** When the groundwater level on the seaward side rises and falls with the tide, water
+passing through the wall makes the level on the landward side rise and fall a little too. If the aquifer on the landward side
+continues beyond the reach of the tide, the ratio of the amplitude just landward of the wall to that just seaward of it is
+given by the following formula (our own, derived from the periodic solution of the linearised diffusion equation).
+
+```math
+\frac{\hat h_{in}}{\hat h_{sea}} = \frac{1}{1 + \dfrac{1 + i}{\lambda}\sqrt{\dfrac{\omega\,s_y K}{2\,b}}}
+```
+
+$`\hat h`$ is the complex amplitude of the water level; the modulus of the ratio is the ratio of the amplitudes and its
+argument the lag (Figure 6(a)). $`\omega`$ is the angular frequency, $`s_y`$ the specific yield and $`b`$ the saturated
+thickness. Three rules for reading observations follow from it.
+
+- **The ratio alone does not give the leakance of the wall.** The ratio depends on both $`\lambda`$ and $`K s_y/b`$ of the
+  aquifer. If the conductivity of the aquifer is ten times larger, the $`\lambda`$ found from the same ratio is about 3 times
+  larger (for a small ratio $`\lambda`$ is proportional to $`\sqrt{K s_y/b}`$).
+- **Compare with the groundwater level just seaward of the wall, not with the tide offshore.** The wall reflects the tide, so
+  the amplitude in front of it is 1 to 2 times that without the wall (closer to 2 the farther the wall is from the coast). In
+  one study the conductivity of a wall found without considering the reflection was one to two orders of magnitude smaller
+  than with it[^shirahata24].
+- **The lag never exceeds 1/8 of the period** (1.55 hours for the M2 constituent). This holds for a wall that leaks equally
+  everywhere; the smaller the ratio, the closer the lag is to 1/8 of the period. If the observed lag is much shorter, there is
+  another reason, for example a leak concentrated at one place.
+
+**Flow over the crest (in general).** When the water level is higher than the crest of the wall, the water converges on the
+narrow opening above the crest, passes over it and spreads again. The head lost in this way can be expressed as an extra length
+of the aquifer at the wall. For a thin impervious wall in an aquifer of thickness $`T`$ that leaves only the upper share $`s`$
+open, the extra length $`\ell`$ is as follows (two-dimensional flow with the base and the water table taken as parallel; our own
+derivation by conformal mapping, which agrees with a numerical solution within 0.1 %).
+
+```math
+\ell = \frac{4T}{\pi}\,\ln\frac{1}{\sin(\pi s/2)}
+```
+
+$`\ell`$ is 0.44 $`T`$ when half of the section is open and 2.4 $`T`$ when only a tenth is (black line in Figure 6(b)). In an aquifer
+40 m thick that is about 100 m, very little compared with the 55 km of the wall in the example above. Once the water starts
+to pass over the crest, the resistance of the wall drops to this size.
+
+![Theory of thin cutoff walls and the effect of the grid](../../figs/gwflow_models_wall_en.svg)
+
+**Figure 6:** Theory of thin cutoff walls (graphs drawn from the formulas, not computed results). (a) Ratio of the tidal amplitudes across the wall (top) and lag relative to the period (bottom). The dots are an example aquifer combined with three conductivities $`K_w`$ of the wall. (b) Extra length of the flow over the crest. The black line is the theory; the coloured lines are the treatment that splits the flow above and below the crest cell by cell (formula below). (c) Leakage of a wall oblique to the grid axes, relative to a wall of the real length.
+
+**The thin cutoff wall in ENCflow.** The wall stands on the faces between cells with different numbers in the number map
+`fn_gwwall_zone`. The leakance and the crest elevation of the cell with the larger number are used, and the lateral flow (§4)
+of every link that crosses the face (diagonal links too) is multiplied by a factor $`F`$.
+
+```math
+F = r + (1 - r)\,\frac{\lambda\,d_\perp}{\lambda\,d_\perp + K_{sh}},
+\qquad
+r = \max\left(0,\ \frac{\eta_u - z_c}{\eta_u - z_b}\right)
+```
+
+$`\eta_u`$ is the top of the saturated zone in the cell with the higher head, $`z_c`$ the crest elevation and $`z_b`$ the higher of
+the two aquifer bases. $`r`$ is the share of the saturated zone on the upstream side that lies above the crest; this share flows as
+if there were no wall. The share $`1 - r`$ below the crest flows through the aquifer and the wall in series. $`d_\perp`$ is the grid
+spacing normal to the wall, allocated as in the leakance form of §9. For a wall along a grid axis on a square grid, the
+conductance between the centres of the two cells beside the wall is $`K_{sh}\,b/(\Delta + a)`$ below the crest, the same as the
+resistances in series described above.
+
+- **The flows above and below the crest are split by their shares of the section and added.** This is the same idea as a reservoir
+  model of a subsurface dam[^yoshimoto13], which splits the overflow and the leakage of the wall by the cross-sectional area. The
+  exchange of water between the two parts is not considered. Applying it to the faces of cells, in series with the aquifer, is our
+  own.
+- **Faces whose crest is at or below $`z_b`$ have no wall.** Gaps in the wall and its ends are represented in this way. If no crest
+  is given, $`r`$ = 0 and the water never passes over the wall.
+- **The flow along the wall is the same as without the wall.** Cells beside the wall lose the share of the diagonal links that cross
+  the wall; the lost share is transferred to the axis edges along the wall (`f_gw_opening` = 1; the same rule as the transfer of
+  blocked diagonal shares in §4).
+- **The resistance of a streambed is added in series.** Where the leakance form of the streambed exchange (§9) acts on the same face,
+  the aquifer, the streambed and the wall are three resistances in series.
+- **Salt water and the sea are included.** In the [fresh/salt two-layer model](salt.md) the flow of the salt water is multiplied by a
+  factor of the same form, with the share of the salt layer above the crest. A wall on the boundary with sea cells acts on both the
+  fresh and the salt water of the sea-side boundary.
+- **A wall can be built later.** It consists only of static coefficients made at start-up and is not in the save files, so a run can
+  be restarted from a saved state with, without or with a different wall. It only reduces the flow, so the stability conditions of
+  §4 do not change.
+
+**Oblique walls.** A wall oblique to the grid axes becomes a staircase of cell faces, whose total length is larger than that of the
+wall. With an angle $`\theta`$ (45° or less) to the axis, the water passing through is $`c`$ times that of a wall of the real length
+(our own derivation, by counting the links that cross the wall; Figure 6(c)).
+
+```math
+c(\theta) = \cos\theta + (1 - d)\sin\theta
+```
+
+$`d`$ is `gw_diagratio`. With the default 1/3, $`c`$ is 1.10 at 10°, 1.17 at 20°, at most 1.20 at 34° and 1.18 at 45°. On a grid without
+diagonal links ($`d`$ = 0) it is the length of the staircase itself (1.41 at 45°). To match the leakage, divide the leakance by $`c`$.
+
+**How to use it.** The leakance of the wall is given in 1/day.
+
+- **From design values**: $`\lambda = K_w \times 86400 / t_w`$. For $`K_w`$ = 1e-8 m/s and $`t_w`$ = 0.55 m it is 1.6e-3 1/day.
+- **From observed tides**: use the formula above with the ratio of the amplitudes just on either side of the wall and $`K s_y/b`$ of the
+  aquifer. A ratio smaller than about 0.3 % can be lost in the noise of the observation (as in the observations of the example
+  [subsurface_dam](../../../examples/subsurface_dam/en/README.md)).
+- **A wall that leaks at one place** (a hole, a joint, a borehole): give the leakance $`\lambda = C/(\Delta\,b)`$ to one cell beside the
+  leak, on the side with the larger number. $`C`$ is the conductance of the leak (discharge ÷ difference of the levels on the two sides,
+  m²/s). Since the water converges on one point in the aquifer, head is lost there too. The difference between the level of the leaking
+  cell and the level at a distance $`R`$ from it is as follows for a discharge $`Q`$ (our own derivation for flow that spreads on one
+  side of the wall; it agrees with a numerical solution within 1 % for $`R`$ of 2.5Δ or more).
+
+  $`\Delta H = \dfrac{Q}{\pi K_{sh} b}\,\ln\dfrac{R}{0.40\,\Delta}`$
+
+- **Choosing between this and raising the base**: raising the aquifer base of the cells along the wall
+  ([fresh/salt two-layer chapter](salt.md#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill)) represents only a wall that lets no
+  water through, and the wall is one cell thick. For a wall that leaks, or one thinner than a cell, use the thin cutoff wall of this
+  section.
+
+**Limits.**
+
+- **The resistance of the flow over the crest depends on the cell size.** If the wall leaks little, the computed loss is equivalent to an
+  extra length $`\Delta(1/r - 1)`$. It equals the theoretical $`\ell`$ when $`\Delta`$ is 0.15 to 0.45 times the thickness of the aquifer;
+  larger cells overestimate the loss and smaller cells underestimate it (Figure 6(b)). The overflow itself is usually set by the gradient in
+  the aquifer, so the difference appears mainly in the water level on the landward side of the wall.
+- **When the water stands far above the crest, the flow along the wall is somewhat too large.** The width transferred to the edges along the
+  wall is a constant based on the value below the crest. The conductance along the wall in the cells beside it is up to $`d/2`$ (17 % with the
+  default) too large.
+- **The wall stores no water and has no thickness.** Represent a barrier about as thick as a cell by the conductivity or the base of the cells.
+- **It acts on the soil layer only.** The flows of the weathered bedrock layer (§5) and the conduit continuum layer (§6) pass through the wall.
+- **The discharge through the wall is not written out.** Find it from the water balance, or from the levels on the two sides and $`\lambda`$.
+- $`d_\perp`$ of the diagonal links of rectangular cells ($`\Delta x \ne \Delta y`$) is an approximation.
+
+**Verification.** [test/gwwall](../../../test/gwwall/en/README.md): the tidal response across a semipervious and an impervious wall (amplitude on
+the landward side within 0.52 % and lag within 0.019 hours of the solution), steady flow through the wall, flow parallel to the wall, the leakage
+of a wall at 45°, storage and overflow, and the blocking of a salt wedge, compared with theory.
+[examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md): compared with observed tides across the cutoff wall of a subsurface dam in
+Okinawa.
+
+## 11. Parameters and the basis of their defaults
 
 The labels in the Basis column are explained in [How to read the basis of a default](../users_guide.md#how-to-read-the-basis-of-a-default).
 
@@ -695,9 +843,9 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | dt_gwflow | 0 s | update interval of the groundwater (§1) | **numerical** 0 = every step; the stability conditions (§4, §6) depend on $`\Delta t_s`$ |
 | gw_ksh_mmh | 360 mm/h | lateral saturated conductivity $`K_{sh}`$ (§4) | **calibration** about 30 times a sandy-loam matrix; a starting point chosen from the range of one to two orders above the matrix through macropores and pipe flow[^beven82][^mosley79] |
 | gw_eps | 1e-3 m | regularisation thickness of the dry test and the excess-outflow reduction (§4) | **numerical** like dd of the shallow water solver |
-| gw_diagratio | 1/3 | eight-direction share | **method** isotropic leading error term ([Choosing the diagonal ratio d](diagratio.md), developer.md §98, in Japanese; differences from versions with another default in §12) |
+| gw_diagratio | 1/3 | eight-direction share | **method** isotropic leading error term ([Choosing the diagonal ratio d](diagratio.md), developer.md §98, in Japanese; differences from versions with another default in §13) |
 | gwc_diagratio | 2/(2+√2) | eight-direction share | **derived** same as the ENC core ([ENC grid](encgrid.md) §2); the capacity of a conduit one cell wide does not depend on its direction |
-| f_gw_opening | 1 | transfer of blocked diagonal shares (§4) | **method** 1 = the same rule as the opening correction of the ENC core (share ratio `gw_diagratio`; an original numerical correction) makes the conductance along walls equal to the interior value; 0 = no transfer (differences from versions with another default in §12) |
+| f_gw_opening | 1 | transfer of blocked diagonal shares (§4) | **method** 1 = the same rule as the opening correction of the ENC core (share ratio `gw_diagratio`; an original numerical correction) makes the conductance along walls equal to the interior value; 0 = no transfer (differences from versions with another default in §13) |
 | gw2_depth / gw2_sy / gw2_infil_mmh | 3 m / 0.05 / 1 mm/h | thickness, specific yield and infiltration capacity of the bedrock layer (§5) | **literature value** upper end of the granitic weathered-zone observations[^kosugi06][^katsura08] |
 | gw2_ksh_mmh / gw2_sat0 | 0 / 0 | lateral $`K`$ / initial saturation of layer 2 | **given** 0 = capacity only / **calibration** spin-up for long runs |
 | f_gwc_fluxlaw | 2 | flux law of the conduit layer (§6) | **method** 2: square-root law of turbulent pipe flow (continuum of CFP Mode 2[^shoemaker08]) |
@@ -715,6 +863,9 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | fro_swe0 / fro_fimax / fro_fi0 | 0 / 0 / 0 | snow insulation, cap, initial value | **given** 0 = none; calibration entry for snowmelt events |
 | gwbed_k_mmh / fn_gwbed_k | - | streambed exchange limit $`k_{bed}`$ (§9) | **given** 0 = impervious. Pooled riverbed K[^calver01] spans 0.36-3600 mm/h. No default |
 | gwbed_leak_1d / fn_gwbed_leak | - | leakance $`\lambda = K_b/M`$ (1/day; §9) | **given** 0 = impervious. With $`M`$ = 0.1–1 m, 0.01–900 1/day (our own guide). No default |
+| fn_gwwall_zone | - | number map that sets the position of a thin cutoff wall (§10) | **given** a wall stands on the faces between cells with different numbers |
+| gwwall_leak_1d / fn_gwwall_leak | - | leakance of the wall $`\lambda = K_w/t_w`$ (1/day; §10) | **given** 0 = impervious. 1.6e-3 1/day for $`K_w`$ = 1e-8 m/s and $`t_w`$ = 0.55 m[^yoshimoto13]. No default |
+| gwwall_crest / fn_gwwall_crest | 9999 m | elevation of the crest of the wall (§10) | **given** the default is higher than any groundwater level = the groundwater never passes over the wall |
 
 **Where to look when revising the defaults**
 
@@ -736,7 +887,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - The capacity, conductance density and storage coefficient of the conduit layer are converted from the pipe data
   in pre-processing (§6). Do not leave $`s_y`$ at the default 0.05; give $`c/D`$.
 
-## 11. Verification cases
+## 12. Verification cases
 
 | Case | Content | Point |
 |---|---|---|
@@ -752,15 +903,17 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/frost](../../../test/frost/en/README.md) | infiltration suppression by frost | all 14 digits of the analytical value |
 | [test/gwbed](../../../test/gwbed/en/README.md) | throttling, cut-off and replacement by the streambed exchange limit, and the leakance form | the per-step loss of the floodplain cells matches S_grnd to all 14 digits; gaining increments match the analytical rate. Leakance form: ratio of the head difference within a relative 2e-10, vertical recurrence within 4e-13 |
 | [test/gwbank](../../../test/gwbank/en/README.md) | bank storage during a flood | within 0.2 % and 0.6 % of the maximum storage and 0.7 mm and 2.3 mm of the water table, against the solutions with no bed resistance and with a semipervious bank |
+| [test/gwwall](../../../test/gwwall/en/README.md) | tidal response across a thin cutoff wall, steady flow, overflow and salt wedge | amplitude on the landward side within 0.52 % and lag within 0.019 hours of the solution; leakage factor of a wall at 45° 1.179 (expected 1.179) |
 | [test/gvsed](../../../test/gvsed/en/README.md) | hand-over in cells with a building porosity | the total water is conserved in the exchange between surface and subsurface |
 | [test/gwsect](../../../test/gwsect/en/README.md), [test/gwwidth](../../../test/gwwidth/en/README.md) | hand-over in cells with a cross-section shape or a subgrid channel width | volume is conserved in the exchange between surface, subsurface and conduit layer, and matches the total rain within a relative 2e-8 |
 | [test/lake](../../../test/lake/en/README.md) | seepage between lakes joined by forcing the groundwater head to the lake level (dam_gw) | seepage 0.9450 m³/s (solution 0.94500 m³/s) and groundwater head within 6.6×10⁻⁷ m of the steady Dupuit solution; change of the total water of a closed system 9.8×10⁻¹⁵ m (as a mean depth) |
 | [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) | trunk + branch network conversion | cell-wise sy map |
 | [examples/pumping_test](../../../examples/pumping_test/en/README.md) | lateral flow + well pumping | compared with the records of drawdown and recovery of three pumping tests in the United States; also 0.97 to 1.02 times the solution of Theis |
+| [examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md) | observed tides across thin cutoff walls | ratio of the amplitudes and lag of a sound wall and a pierced wall of a subsurface dam in Okinawa, compared for design values and for values found from observations |
 | [examples/qanat](../../../examples/qanat/en/README.md) | conduit layer + layer 2 + well pumping | collection, conveyance and outlet of a gallery; reduction of its flow by a pumping well |
 | [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) | conduit layer (branch network + trunk + pump well) + sea outfall + Green-Ampt + pumping station | flooding of a coastal town whose outfall is closed by the tide; closure of the water budget; sensitivity to the time step, the pseudo-slot and the grid |
 
-## 12. Changes that altered results (for comparing with earlier versions)
+## 13. Changes that altered results (for comparing with earlier versions)
 
 With the same input, versions before the following dates give different results. As a guide when comparing with
 results run earlier, the main changes in the groundwater chapter are listed (newest first). "Settings that reproduce
@@ -809,3 +962,6 @@ The § numbers of the development record are sections of docs/developer.md.
 [^brunke99]: Brunke, M. (1999): Colmation and depth filtration within streambeds: retention of particles in hyporheic interstices. *Int. Rev. Hydrobiol.*, 84, 99–117.
 [^cooper63]: Cooper, H. H., Jr. and Rorabaugh, M. I. (1963): Ground-water movements and bank storage due to flood stages in surface streams. *USGS Water-Supply Paper*, 1536-J, 343–366. (abstract and introduction checked)
 [^hall72]: Hall, F. R. and Moench, A. F. (1972): Application of the convolution equation to stream-aquifer relationships. *Water Resour. Res.*, 8, 487–493. (bibliography and abstract checked only)
+[^hsieh93]: Hsieh, P. A. and Freckleton, J. R. (1993): Documentation of a computer program to simulate horizontal-flow barriers using the U.S. Geological Survey's modular three-dimensional finite-difference ground-water flow model. *USGS Open-File Report*, 92-477. https://pubs.usgs.gov/of/1992/0477/report.pdf
+[^yoshimoto13]: Yoshimoto, S. (2013): Dynamics of groundwater nitrates in limestone aquifer of the southern Okinawa Island. *Bulletin of the National Institute for Rural Engineering* (Japan), 52, 59–110. https://doi.org/10.24514/00002251 (values of the cutoff wall of the Komesu subsurface dam, and Eq. (23), which splits the section at the crest and adds the two flows)
+[^shirahata24]: Shirahata, K., Fukumoto, Y. and Yoshimoto, S. (2024): An attempt to develop of a method for estimating the hydraulic conductivity of subsurface barrier wall considering the reflection of groundwater tidal response (in Japanese). *Abstracts of the 2024 (73rd) Annual Meeting of the Japanese Society of Irrigation, Drainage and Rural Engineering*, [8-38]. https://soil.en.a.u-tokyo.ac.jp/jsidre/search/PDFs/24/[8-38].pdf

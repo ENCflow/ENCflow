@@ -33,8 +33,8 @@ is in developer.md §47, §146, §149, §151, §154 and §196 (in Japanese).
   salt wedge in an estuary with `salt_ni` and `salt_alpha` on observations. The effective coast for the tide is the
   centre of the sea cell.
 - Limits: the interface is always sharp, and vertical flow, mixing of the layers and salinity are not represented. A
-  freshwater lens has an error of a few percent roughly proportional to the cell size, sea cells stay entirely salt,
-  and a cutoff wall is a step in the base without leakage.
+  freshwater lens has an error of a few percent roughly proportional to the cell size, and sea cells stay entirely salt.
+  A cutoff wall is represented by a step in the base without leakage, or by the resistance of a thin wall.
 
 **Contents**
 
@@ -275,6 +275,14 @@ salt thickness), to the flux of the salt zone at the boundary between river and 
 (keeping the ratio of total and salt on the same edge; [groundwater models](gwflow_models.md) §9). The reallocation of
 diagonal passage widths blocked at the edge of the domain (f_gw_opening) also uses the same table as the total.
 
+**Thin cutoff wall (f_gwwall).** At an edge where a wall stands between two cells, the flux of the salt zone is multiplied by a
+factor of the same form as for the total, $`F = r + (1 - r)f`$ ($`f`$ is the factor for the resistances of the aquifer and the wall
+in series; [groundwater models](gwflow_models.md#10-thin-cutoff-wall-f_gwwall--1) §10). For the total, $`r`$ is the fraction of the
+groundwater above the crest on the side with the higher head; for the salt zone it is the fraction of the salt water above the
+crest on the side with the higher Φs. If the interface is lower than the crest, only the leakage of the wall lets salt water
+through, and the fresh water above the crest flows as if there were no wall. This is our own simplification (developer.md §231, in
+Japanese).
+
 **Steps in the aquifer base (f_salt_sill).** When the aquifer bases of neighbouring cells differ by a step (as when the
 cutoff wall of a subsurface dam is represented by raising the base of the wall cells to the crest), the face of the
 step passes no water, so of the water in the lower cell, the part below the higher base cannot pass the edge. With
@@ -469,8 +477,8 @@ change with the target).
 **Grid size.** The error in the gradient of the discharge potential of a freshwater lens is roughly proportional to
 the cell size (2.75 % with the radius of a circular island resolved by 11 cells and 5.76 % with 5.5 cells;
 [§12](#12-accuracy-and-limits)). To keep the error to a few percent, resolve the radius of the island or the lens with
-10 cells or more. The thickness of a cutoff wall becomes the cell width, so the resistance to flow over the crest also
-changes with the grid size.
+10 cells or more. The resistance to flow over the crest of a cutoff wall changes with the grid size, whether the wall is
+represented by a step in the base or by a thin wall.
 
 **Length of the spin-up.** In the land cells next to the sea, salt water comes in from the sea and goes out again even
 in the steady state ([§6](#6-subsurface-sea-boundary)), so the salt-water volume takes about ten times as long to settle
@@ -516,7 +524,7 @@ like) or through the advection of thin water
 | no mixing of the layers | brackish water at estuaries, mixed layers and entrainment are not represented | match the position of the wedge by calibrating `salt_ni` and `salt_alpha` |
 | error from the grid | the gradient of the discharge potential of a freshwater lens has an error roughly proportional to the cell size. With the radius of a circular island resolved by 11 cells, the gradient is 2.75 % gentler than the exact solution (the curvature at the centre is smaller), and 5.76 % with 5.5 cells. It does not arise where the fresh water reaches the base of the aquifer | the effective position of the staircase coastline lies slightly offshore of the nearest sea-cell centre (on the circular island, 1.023 with the radius to the centre of the outermost land cell taken as 1; the nearest sea-cell centre is at 1.004). The water table at the centre is therefore 1.1 % higher than the exact solution instead (2.6 % on the elliptical island). Allow for errors of a few percent in either direction ([test/freshlens](../../../test/freshlens/en/README.md)) |
 | sea cells are entirely salt | no upper layer of river water spreading offshore ([§6](#6-subsurface-sea-boundary)) | a small inflow under the boundary remains at the offshore end of an estuary |
-| a cutoff wall is a cell with a raised base | the cutoff wall of a subsurface dam is represented by raising the aquifer base of the wall cells to the crest. The permeability of the wall (leakage) cannot be given, and the thickness of the wall becomes the cell width | the resistance to flow over the crest depends on the grid size. Phenomena in which leakage through the wall matters (such as estimating the hydraulic conductivity of a wall from the tidal response) cannot be represented ([fresh/salt two-layer model](salt.md#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill)) |
+| a cutoff wall is a cell with a raised base, or a thin wall | with a raised base, the leakage of the wall cannot be given and the thickness of the wall becomes the cell width. A wall that leaks is represented with the thin cutoff wall (f_gwwall) | with both, the resistance to flow over the crest depends on the grid size ([fresh/salt two-layer model](salt.md#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill), [groundwater models](gwflow_models.md#10-thin-cutoff-wall-f_gwwall--1) §10) |
 | viscosity, concentration | the viscosity of seawater (about 1.075 times that of fresh water) and the concentration of salt by evaporation are not represented | follow the concentration with [water quality](wq.md) |
 | wells take fresh water first | wells pump fresh water first and have no screen depth | the time at which salt water starts to enter the well water does not come out ([handoff 00aq](../../handoff/00aq.md)) |
 | one rule for transfer by structures | `f_salt_struct` is common to all structures, and there is no type that draws from the top first (overflow weirs, skimmers) | for runs in which the intake height differs between structures, show a range with the two ends of the rule (1 and 2) |
@@ -549,7 +557,7 @@ Japanese.
 | 2026-11-30 | the surface gravity current was aligned with the building porosity and the subgrid channel width | the volume of surface salt water in cells with fn_gv and fn_width | | §148.8, §148.9 |
 | 2026-11-29 | the surface–subsurface transfer is converted so that the volumes match also in cells with a building porosity | infiltration and seepage in cells with fn_gv | | §148.7 |
 | 2026-11-28 | the cap on the receiving side of the surface gravity current is counted on the total entering from several directions (§4) | runs in which salt water flows in from the sea and floods land. Before, salt water entering one cell from several directions in excess of its free capacity was removed by the consistency clamp (20 % and 28 % of the inflow in the ledger check) | | §146.5 |
-| 2026-11-05 | the default of `salt_diagratio` changed from 2/(2+√2) to 1/3 (the same as `gw_diagratio`) | the diagonal partitioning of the salt zone and of the lateral flow of the soil layer; the bias by grid orientation disappears (the row of the same date in §12 of the [groundwater supplement](gwflow_models.md)) | `gw_diagratio = 0.5857864` and `salt_diagratio = 0.5857864` (the two must be the same value) | §98 |
+| 2026-11-05 | the default of `salt_diagratio` changed from 2/(2+√2) to 1/3 (the same as `gw_diagratio`) | the diagonal partitioning of the salt zone and of the lateral flow of the soil layer; the bias by grid orientation disappears (the row of the same date in §13 of the [groundwater supplement](gwflow_models.md)) | `gw_diagratio = 0.5857864` and `salt_diagratio = 0.5857864` (the two must be the same value) | §98 |
 | 2026-10-30 | the reallocation of diagonal passage widths blocked at the edge of the domain (`f_gw_opening = 1`) became the default | the conductance of aquifers along walls (the salt zone uses the same table) | `f_gw_opening = 0` | §16.6 |
 | 2026-10-29 | the salt zone is evaluated on the same state and with the same composition as the total; the cap of the river-bed exchange capacity; the sill of the gravity current | salt water was disappearing at seepage faces (16 % in 2 hours in a schematic experiment); salt water crossed levees | | §47.6–§47.8 |
 | 2026-10-29 | when both the surface and the subsurface salt layers are used, the default of `f_salt_exch` became 1 (infiltration takes the salt layer first, seepage the fresh water first; §7) | runs using both layers: salt water of river beds and the land surface enters the ground. Before, all infiltration and seepage was counted as fresh water (salt water by which the depth fell below the salt layer through infiltration disappeared in the consistency clamp) | `f_salt_exch = 0` | §47.5 |

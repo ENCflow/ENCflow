@@ -9,7 +9,7 @@ In four configurations, a minimal input that omits the physical and calibration 
 that every file of the saved state (save) and Log.txt are byte-identical, and that the mark "(default)", printed
 when a default is adopted, appears on 18 lines as expected. How to write the minimal input is in the chapter
 [Groundwater](../../../docs/en/users_guide/gwflow.md#just-try-it-minimal-input), and the basis of the defaults is in
-[Groundwater models](../../../docs/en/users_guide/gwflow_models.md#10-parameters-and-the-basis-of-their-defaults) §10.
+[Groundwater models](../../../docs/en/users_guide/gwflow_models.md#11-parameters-and-the-basis-of-their-defaults) §11.
 
 All four configurations are identical and 18 lines are printed. In the cells that stay ponded, the groundwater storage
 matches the value computed from the defaults to the output digits (in the conduit configuration it is up to 0.1 mm below
@@ -253,7 +253,7 @@ layer in configuration d.
 - Item 2 counts lines only. The breakdown by configuration and the check of the printed values appear only in
   Figure 2 (a) and are not part of pass or fail.
 - The physical validity of the defaults (against soil textures and observations) is outside this test. Their basis is
-  in [Groundwater models](../../../docs/en/users_guide/gwflow_models.md#10-parameters-and-the-basis-of-their-defaults) §10
+  in [Groundwater models](../../../docs/en/users_guide/gwflow_models.md#11-parameters-and-the-basis-of-their-defaults) §11
   and developer.md §64.2. The model equations are checked by [test/frost](../../frost/en/README.md) (frozen soil),
   [test/conduit](../../conduit/en/README.md) (conduit layer), [test/gwlateral](../../gwlateral/en/README.md) (lateral
   flow), [test/gwseep](../../gwseep/en/README.md) (the ledger from infiltration to exfiltration) and others.
@@ -293,8 +293,8 @@ The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 
 - [Groundwater](../../../docs/en/users_guide/gwflow.md#just-try-it-minimal-input) — the minimal input and the default of
   each parameter
-- [Groundwater models](../../../docs/en/users_guide/gwflow_models.md#10-parameters-and-the-basis-of-their-defaults) — the
-  equations of each model (§2–§8) and the basis of the defaults (§10)
+- [Groundwater models](../../../docs/en/users_guide/gwflow_models.md#11-parameters-and-the-basis-of-their-defaults) — the
+  equations of each model (§2–§8) and the basis of the defaults (§11)
 - developer.md §62 (policy on defaults), §64.1 (mechanism), §64.2 (values and basis), §64.3 (this test)
 - Tests of the same type: [test/icevap](../../icevap/en/README.md), [test/lava](../../lava/en/README.md) configuration 3,
   [test/glacier](../../glacier/en/README.md) configuration 3, [test/tide](../../tide/en/README.md) configuration 2,

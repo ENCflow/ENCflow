@@ -90,8 +90,8 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Rainfall and weather](users_guide/forcing.md) (&list_precip / intercept / meteo / evap / snow) — precipitation, interception, air temperature and elevation corrections, evapotranspiration, snow accumulation and snowmelt <details><summary>Explanations (1)</summary>
   - [Rainfall and meteorology models explained](users_guide/forcing_models.md) — interception models, elevation corrections of temperature and precipitation, Hamon and Thornthwaite potential evapotranspiration, rain–snow partition and degree-day snowmelt
   </details>
-- [Groundwater](users_guide/gwflow.md) (&list_gwflow plus model-specific settings) — infiltration, lateral flow, weathered bedrock layer, conduit continuum layer (sewer networks, fractured bedrock), pumping, frozen ground, streambed exchange <details><summary>Explanations (1)</summary>
-  - [Groundwater models](users_guide/gwflow_models.md) — bucket, Green-Ampt, Boussinesq lateral flow, weathered bedrock layer, conduit continuum layer, pumping, frozen ground, streambed exchange
+- [Groundwater](users_guide/gwflow.md) (&list_gwflow plus model-specific settings) — infiltration, lateral flow, weathered bedrock layer, conduit continuum layer (sewer networks, fractured bedrock), pumping, frozen ground, streambed exchange, cutoff walls <details><summary>Explanations (1)</summary>
+  - [Groundwater models](users_guide/gwflow_models.md) — bucket, Green-Ampt, Boussinesq lateral flow, weathered bedrock layer, conduit continuum layer, pumping, frozen ground, streambed exchange, thin cutoff wall
   </details>
 - [Fresh and salt water layers](users_guide/salt.md) (&list_salt) — salt wedges, seawater intrusion, freshwater lenses, tidal propagation and cutoff walls with a sharp interface <details><summary>Explanations (1)</summary>
   - [Fresh and salt water models](users_guide/salt_models.md) — the sharp interface (Ghyben–Herzberg), tidal response, the surface salt layer and its gravity current, subsurface salt and its buoyancy, the sea boundary, surface–subsurface exchange
@@ -124,7 +124,7 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
-- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 923 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 929 parameter names to their chapters
 - [Verification and validation](validation.md) — comparisons with analytical solutions, experiments and field observations: what agrees, what does not, what has not been compared
 
 ---

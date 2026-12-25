@@ -514,8 +514,8 @@ in Part I of the user's guide.
 | [Changes of freshwater lenses and coastal aquifers with sea-level rise](#uc-sea-level-rise) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) + [Suspend and restart](restart.md) | [freshlens_island](../../../examples/freshlens_island/en/README.md) |
 | [Salt-water wedges in estuaries](#uc-salt-wedge) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md)<br>[test/salt](../../../test/salt/en/README.md) |
 | [Estuary barrages and salinization of nearby ground](#uc-barrage) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Tide and sea surface](tide.md) | [estuary_barrage](../../../examples/estuary_barrage/en/README.md) |
-| [Blocking sea-water intrusion and storing groundwater with a subsurface dam (cutoff wall)](#uc-subsurface-dam) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Geographic information](geoinfo.md) | [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[test/gwsill](../../../test/gwsill/en/README.md)<br>[test/gwtide](../../../test/gwtide/en/README.md) |
-| [Tidal response of coastal aquifers](#uc-tidal-aquifer) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) | [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[test/gwtide](../../../test/gwtide/en/README.md) |
+| [Blocking sea-water intrusion and storing groundwater with a subsurface dam (cutoff wall)](#uc-subsurface-dam) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Geographic information](geoinfo.md) | [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[subsurface_dam](../../../examples/subsurface_dam/en/README.md)<br>[test/gwsill](../../../test/gwsill/en/README.md)<br>[test/gwtide](../../../test/gwtide/en/README.md)<br>[test/gwwall](../../../test/gwwall/en/README.md) |
+| [Tidal response of coastal aquifers](#uc-tidal-aquifer) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) + [Groundwater](gwflow.md) | [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md)<br>[subsurface_dam](../../../examples/subsurface_dam/en/README.md)<br>[test/gwtide](../../../test/gwtide/en/README.md)<br>[test/gwwall](../../../test/gwwall/en/README.md) |
 | [Where inundating sea water goes](#uc-saltwater-fate) | [Fresh and salt water layers](salt.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/saltledger](../../../test/saltledger/en/README.md) |
 | [Draining flooded lowlands and aquifer recovery](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Groundwater](gwflow.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/saltledger](../../../test/saltledger/en/README.md) |
 | [Salinity distribution in brackish waters](#uc-brackish) | Not supported | — |
@@ -572,14 +572,18 @@ in Part I of the user's guide.
   agree with the solution of Jacob and Ferris, and the effective coast lies at the centre of the sea cell.
 - Groundwater is a single unconfined layer, so the far-reaching response through the elastic storage of confined aquifers
   and the rise of the mean water table due to a sloping beach are not represented.
+- Instead of the tide of the sea, groundwater levels observed in a well can be given to stage cells, and only the landward side
+  of them computed (the fresh and salt water layers are not needed; example subsurface_dam).
 
 <a id="uc-subsurface-dam"></a>**Blocking sea-water intrusion and storing groundwater with a subsurface dam (cutoff wall)**
-- A cutoff wall is represented by setting the soil depth fn_sd of the wall column to "ground − crest" (no water passes below
-  the crest). With f_salt_sill = 1, salt water below the crest does not pass the wall. The tidal response across the wall
-  is looked at with the setup of [Tidal response of coastal aquifers](#uc-tidal-aquifer).
-- The permeability of the wall (leakage) cannot be given, and the wall is as thick as a cell. The remaining salt water is
-  not diluted by mixing. A wall cannot be built in the middle of a run, so compare runs with and without the wall from the
-  beginning.
+- A wall that lets no water through can be represented by setting the soil depth fn_sd of the wall column to "ground − crest".
+  With f_salt_sill = 1, salt water below the crest does not pass the wall. The wall is as thick as a cell, and it cannot be
+  built in the middle of a run.
+- A wall that leaks, or that is much thinner than a cell, is placed on the faces between cells with the thin cutoff wall
+  (f_gwwall = 1). A run can be restarted with the wall from the saved state of a run without it. The tidal response across the
+  wall is looked at with the setup of [Tidal response of coastal aquifers](#uc-tidal-aquifer).
+- With both, the remaining salt water is not diluted by mixing, and the resistance of the flow over the crest depends on the
+  grid size.
 
 <a id="uc-saltwater-fate"></a>**Where sea water that floods inland goes (areal distribution of salt water)**
 - Inundating sea water is tracked automatically as salt water (Hss output). With subsurface salt water (f_salt_gw = 1) also
