@@ -2775,6 +2775,87 @@
       "reviewed_on": "2026-11-27"
     },
     {
+      "source": "examples/delaware_tide/README.md",
+      "target": "examples/delaware_tide/en/README.md",
+      "source_sha256": "5bda1e5f9d76438268feb626baf20f91b84f4c554cc3920ba5b46d58dff1a727",
+      "target_sha256": "8acd3e1a5b78a859af40c9eed344694c9e57de95b03665b2c931e9c42d255ef8",
+      "reviewer": "Claude (AI assistant; read both languages in full, and compared the numbers of every table row by script)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/along.svg",
+      "target": "examples/delaware_tide/en/figs/along.svg",
+      "source_sha256": "218342553c250c81024b256acc697e592adf670283437768559bd924b3254728",
+      "target_sha256": "dad8b60c587451366aeafa4d4f2706ff4eeda8cec663b09b1d6f6ce08dc85cd6",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/balance.svg",
+      "target": "examples/delaware_tide/en/figs/balance.svg",
+      "source_sha256": "505000f785927fd97626d868e945fed54e27596df00d3ec7332c76b17926a786",
+      "target_sha256": "2fafd63a25776ff874a0714231b9bc497c47f05881e4503fe9afeaeadc0a7d99",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/cause.svg",
+      "target": "examples/delaware_tide/en/figs/cause.svg",
+      "source_sha256": "68868339aff1950b4d5f9c19a1a6635f2553c12966d53456e3bf8f732b956374",
+      "target_sha256": "fb2d4b7c5538c41a42446556bf9707cbe9d6461974b1347020b21c163b72bff1",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/level.svg",
+      "target": "examples/delaware_tide/en/figs/level.svg",
+      "source_sha256": "17f1792d63de9b101e15c07c0dd31c89e769a10e638407ffa6e8be2959d20742",
+      "target_sha256": "65319e187e5a38364d22b0bb36fa7a25b51b312c78c5a9f472baf3c0bed716b4",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/others.svg",
+      "target": "examples/delaware_tide/en/figs/others.svg",
+      "source_sha256": "ce7de5f59a157cb03287e04fd22ba79887f50eed0042e31d3be3a397b4438fde",
+      "target_sha256": "a40ed289036e11dfe4b63af2acfed3ebf287c697641b9a34d825477f01364fcf",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/sens.svg",
+      "target": "examples/delaware_tide/en/figs/sens.svg",
+      "source_sha256": "67c50b848e46f88245fd92cd2b7250acb25450d08a67d84436488f45591c3e06",
+      "target_sha256": "371ebc2b177d156e1d4b20eb5f79e126d13375cc519106840167d0b674af6819",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/setup.webp",
+      "target": "examples/delaware_tide/en/figs/setup.webp",
+      "source_sha256": "6d01da32be72f3c5df1f362adccf59906799a8df4654711a9910fe92edd7f3d7",
+      "target_sha256": "6e952e2392ddc6e4f34c36623f1fb8faa3cd8a78666cb7a3853bc22ecb9dab6b",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/shape.svg",
+      "target": "examples/delaware_tide/en/figs/shape.svg",
+      "source_sha256": "6875cb5adf886181f0520b961ce53e40422185e5a2c3f5c8f487f71ae650b27d",
+      "target_sha256": "9bc74908bd25579453d7db2fc06bfa61743f1aef5bfe39ea73731bd6b3974972",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
       "source_sha256": "747707e347eef474897ecbae49c318bfcf4b603d07a9f864c72ef19d282b03e7",

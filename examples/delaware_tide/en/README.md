@@ -243,8 +243,9 @@ of the water level. Neither the steps of the banks on the grid nor the rules of 
 
 - **The shortfall of M2 comes from the extra resistance of the default edge depth.** In the runs of 6 days, the mean ratio of M2 over the nine
   stations is 0.88 with the default setting, 0.96 with matched edge depths and 0.96 in the one-dimensional model. In the runs of 32 days the three
-  values are 0.86, 0.94 and 0.94. That a river with sloping banks only a few cells wide carries less water than the Manning formula gives is also
-  confirmed in [test/rivsect](../../../test/rivsect/en/README.md).
+  values are 0.86, 0.94 and 0.94. A grid of 100 m with the default setting also comes close, with 0.93 (m2_dx100). That a river with sloping banks
+  only a few cells wide carries less water than the Manning formula gives is also confirmed in
+  [test/rivsect](../../../test/rivsect/en/README.md).
 - **The one-dimensional model shows the other differences as well: M2 at Marcus Hook more than a tenth too small, a small M4, a large M6, and late K1
   and O1.** Their cause is not the method of ENCflow but the conditions given, or the equations that both computations share.
 
@@ -265,16 +266,17 @@ of the stations and the elevation data, is as follows (`model_1d.py`).
   a mud bed (z₀ = 0.2 mm, and 0.7 mm where sand is mixed in)[^whitehouse] correspond to a roughness of 0.019 to 0.022 at a depth of 8 m, which agrees
   with the values found here.
 - **With this roughness the shortfall at Marcus Hook disappears.** In the one-dimensional model M2 goes from 0.83 to 1.03 times there, and it is 1.00 to
-  1.04 times at the eight stations other than Trenton. In ENCflow (m2_reach), M2 at Marcus Hook goes from 0.88 to @@RMH times, and the range over the nine
-  stations from 0.88–0.99 to @@RR times.
+  1.04 times at the eight stations other than Trenton. In ENCflow (m2_reach), M2 at Marcus Hook goes from 0.88 to 1.06 times, slightly too large
+  (0.94–1.07 times over the nine stations).
 - The size of M4 and M6 and the lag of K1 and O1 change little (see the table in the next section). Roughness alone does not remove the remaining
   differences.
 - **Over the lower 112 km the values are in the same order as the roughness that was adjusted in the DRBC model.** There, too, the muddy reach is the
   smoothest (z₀ = 1.2 to 1.6 mm), and the bed becomes rougher upstream, to 2 mm and then 5 mm[^drbc]. Above 112 km they do not agree. The roughness of the
   DRBC rises to 8 to 12 mm, while the one found here drops to 0.024.
 
-These values were found to look for causes. In ENCflow they are used only in the check m2_reach, not in the runs with seven constituents. The error of the method is about 5 % (when the results of a
-one-dimensional run with a roughness of 0.025 take the place of the observations, it returns 0.025 to 0.026).
+These values were found to look for causes. In ENCflow they are used only in the check m2_reach, not in the runs with seven constituents. The error
+of the method is about 5 % (when the results of a one-dimensional run with a roughness of 0.025 take the place of the observations, it returns 0.025
+to 0.026).
 
 ### Flats and marshes
 
@@ -347,16 +349,18 @@ One condition at a time was changed in runs of 6 days that were given only M2, M
 | Case | Change | M2 | M4 | M6 | Level (m) | What it shows |
 |---|---|---:|---:|---:|---:|---|
 | m2 | None (default setting) | 0.88 (0.80–0.99) | 0.79 | 1.59 | 0.30 | Reference for the other cases |
-| m2_hcap | Matched edge depths | 0.96 (0.88–0.99) | 0.85 | 1.72 | 0.23 | The extra resistance is gone, and M2 and the level come closer to the observations |
-| m2_reach | m2_hcap with a roughness for each reach | @@ | @@ | @@ | @@ | @@REACH |
+| m2_hcap | Matched edge depths | 0.96 (0.88–0.99) | 0.85 | 1.72 | 0.23 | The extra resistance is reduced, and M2 and the level come closer to the observations |
+| m2_reach | m2_hcap with a roughness for each reach | 1.03 (0.94–1.07) | 0.90 | 1.72 | 0.27 | M2 at Marcus Hook is no longer too small. M4 and M6 change little |
 | m2_marsh | Marsh roughness 0.10 | 0.88 (0.80–0.99) | 0.82 | 1.59 | 0.30 | The drag of the grass has almost no effect |
-| m2_dx100 | Grid of 100 m (default setting) | @@ | @@ | @@ | @@ | Twice as many cells across the river reduce the extra resistance |
+| m2_dx100 | Grid of 100 m (default setting) | 0.93 (0.87–0.98) | 0.85 | 1.70 | 0.25 | Twice as many cells across the river reduce the extra resistance |
 | m2_noflat | Without the flats and marshes | 0.99 (0.92–1.04) | 1.35 | 1.22 | 0.25 | The stored water makes M2 and M4 smaller and M6 larger |
-| m2_canal | Tide given at the western end of the canal | @@ | @@ | @@ | @@ | @@CANAL |
-| m2_qhalf | Half the river discharge | @@ | @@ | @@ | @@ | @@QHALF |
-| m2_qdouble | Twice the river discharge | @@ | @@ | @@ | @@ | @@QDOUBLE |
+| m2_canal | Tide given at the western end of the canal | 0.87 (0.79–0.95) | 0.77 | 1.53 | 0.30 | M2 at Reedy Point, near the canal, drops by 4 %. The rest hardly changes |
+| m2_qhalf | Half the river discharge | 0.90 (0.85–0.99) | 0.73 | 1.64 | 0.16 | The rise of the mean level is about halved, and M4 drops upstream |
+| m2_qdouble | Twice the river discharge | 0.85 (0.67–0.98) | 0.90 | 1.49 | 0.59 | The rise of the mean level is about doubled, and M2 drops at the upper end |
 
 ![Ratios of the amplitudes of M2, M4 and M6 in all cases](figs/sens.svg)
+
+In the figure, the dots are the means of the nine stations, the horizontal lines their range, and the dashed line (1.0) the observed amplitude.
 
 ## Comparison with other models
 
@@ -424,7 +428,8 @@ The ratios were computed from the amplitudes in the tables of the reports. The p
 - **Seven constituents.** The other constituents with amplitudes of 2 to 6 cm at the boundary station (L2, NU2, K2, P1 and MU2) and the seasonal
   variation are left out.
 - **Mean level at the boundary.** It is not published and was assumed to be 0 m. The mean levels are compared by their rise from Reedy Point.
-- **Constant river discharge.** The variation between floods and droughts is not included.
+- **Constant river discharge.** The variation between floods and droughts is not included. With half and twice the discharge, M4 changes to 0.73 and
+  0.90 times the observed value and the rise of the mean level to 0.16 and 0.59 m (sensitivity runs with the default setting).
 - **One roughness for the whole river.** The real bed changes from mud downstream to sand and gravel upstream.
 
 **Limits of the observations**
