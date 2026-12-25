@@ -79,7 +79,7 @@ An overview of what has been compared.
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, freshwater lenses, exchange of salt water | Pumping tests of wells (field), tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
 | [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour and through a forest, a dune eroded by a tsunami in a large flume |
-| [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiment of rip currents, empirical relation of littoral drift |
+| [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
 | [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | Flume experiments on the backwater of driftwood jams |
@@ -355,7 +355,9 @@ Examples that have nothing to compare with yet.
 
 The transformation of waves, and the changes of level and longshore currents they cause, agree with theory or independent computations
 within a few per cent. For rip currents in an experiment the order of the trials by strength is right and the speed is 60–90 % of the
-measured one. Littoral drift agrees with an empirical relation in order of magnitude only.
+measured one. For the longshore current in an experiment, the computation of the whole basin, given the pumped flow, gives
+0.82–1.06 times the measured velocity in the surf zone, while the computation as an endless beach spreads the current too far
+offshore. Littoral drift agrees with an empirical relation in order of magnitude only.
 
 ### Compared with analytical solutions and theory
 
@@ -375,6 +377,7 @@ measured one. Littoral drift agrees with an empirical relation in order of magni
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Rip currents through the gaps of a sand bar | Basin experiment (Haller et al. 2002, 5 trials) | Order of the 5 trials by the strength of the rip current. Wave height off the bar 0.8–1.2 times | The rip current has 60–89 % of the measured speed. Wave height 1.0–1.8 times in the trough and 0.9–2.2 times in the gap. The shoreward discharge over the bar is 34 % of the measured one or less, or in the opposite direction | [rip_current_lab](../../examples/rip_current_lab/en/README.md) |
+| Longshore current driven by oblique waves | Large-basin experiment (Hamilton and Ebersole 2001, 5 trials) | In the whole basin, computed with the pumped flow given, the velocity in the surf zone is 0.82–1.06 times the measured one in two trials. Height of irregular waves within 1.4 cm | Computed as a uniform beach, the maximum lies 2 m farther offshore and the velocity off the surf zone is 2.4 times the measured one. Regular waves are up to 17 % too low just before breaking. Without pumping, the circulation is 0.6 times the measured one | [longshore_lab](../../examples/longshore_lab/en/README.md) |
 | Total littoral drift | Empirical relation (CERC formula, Komar and Inman 1970) | Direction and order of magnitude | The total is 1.56 times. The empirical relation scatters widely, so 0.2–5 times counts as a pass, which is a weak check | [test/wfsed](../../test/wfsed/en/README.md) |
 
 ### Compared with neither
