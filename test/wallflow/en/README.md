@@ -206,7 +206,7 @@ for one-site breaches, a leak ≥ 0.2 at 26.6°, a share of reversing steps ≥ 
 **12. Walls that cross a type 3 edge.** In the edge panels whose water level is below the crest and in the canals of flow, the water behind
 the walls is exactly 0. In the edge panels with overflow, |R − 1| ≤ 0.01 in every row, including the rows at the edges
 (`f_wall_length = 1`), and the depth (m), velocity (m/s) and unit discharge (m²/s) of every cell are within 10⁻⁶ of the middle row (also
-with `= 0`). The depth and the velocity along the canals of flow are within 0.01 m and 0.02 m/s of the open water.
+with `= 0`). The depth (m) and the velocity (m/s) along the canals of flow are also within 10⁻⁶ of the open water.
 
 The exit code of `Check_wallflow.py` is 0 if all items pass, 1 if an item fails, and 2 if the results to be judged cannot be read. That of
 `restart_check.sh` is 0 if the states agree and 1 if they do not.
@@ -256,7 +256,7 @@ R of the breaches (each entry: 1, 2 and 4 sites):
 | 8. Forced drainage | At most 0.25 % from the theory (pass) | — |
 | 9. Velocity | Discharge / velocity 0.994 to 1.000 times h₁, velocity normal to the walls along the axes 0.998 to 1.000 times the theory (pass) | — |
 | 11. Restart | Identical in both configurations (pass) | — |
-| 12. Walls that cross a type 3 edge | No water behind the walls, R of 0.997 to 0.999 in all rows, differences between the rows within round-off (at most 1e-19), canals at most 0.0070 m and 0.012 m/s from the open water (pass) | No water behind the walls, differences between the rows of at most 4e-8 (pass) |
+| 12. Walls that cross a type 3 edge | No water behind the walls, R of 0.997 to 0.999 in all rows, differences between the rows within round-off (at most 1e-19), difference between the canals and the open water 0 (pass) | No water behind the walls, differences between the rows of at most 4e-8 (pass) |
 
 - With `f_wall_length = 0`, a seawall passes about 1.7 times as much as a levee of the same shape. On the edges of seawalls the
   coefficient that reassigns the openings beside a wall (`f_opening_dynamic`) also multiplies the discharge of the weir formula. With 1 it
@@ -270,15 +270,15 @@ R of the breaches (each entry: 1, 2 and 4 sites):
   version that sets the depth of the cells of prescribed level again, the difference is less than 0.000001 m, and the byte comparison of
   the saved state detects it.
 - Every condition of item 12 fails with a program that does not see the walls on the faces of a type 3 edge. Water then passes behind the
-  wall in the row at the edge although its level is below the crest (over the 10 steps, 1.5 % of the overflow with h₁ = 0.5 m; the flow is
-  still growing), and the flow in the canals differs from the open water by up to 0.16 m in depth and 0.72 m/s in velocity (runs that are
+  wall in the row at the edge although its level is below the crest (over the 10 steps, 1.3 % of the overflow with h₁ = 0.5 m; the flow is
+  still growing), and the flow in the canals differs from the open water by up to 0.19 m in depth and 0.85 m/s in velocity (runs that are
   not part of Run.sh).
 
 ![Plan of a wall that crosses a type 3 edge, and velocity of the flow through canals between walls](figs/edge.svg)
 
 **Figure 3** (a) A wall that crosses a type 3 edge, with the boundary faces and interior edges across it. (b) Velocity along the canals
-(flow_ns after 2 s). The initial velocity of 1 m/s is not given to the faces of the edges, so near the edges the flow has not reached 1 m/s
-after 2 s.
+(flow_ns after 2 s). The flow with an initial velocity of 1 m/s decays to 0.996 m/s by the friction of the bed alone, as if the same
+walls and the same flow continued outside the edges. In every canal it is uniform up to the edges.
 
 ## Limitations
 

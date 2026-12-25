@@ -191,22 +191,22 @@ Table 3. Longshore current V (m/s, positive downstream). "—" marks points with
 
 | x (m) | Still-water depth (m) | 8E measured | 8E beach strip | 8E whole basin | 6N measured | 6N beach strip | 6N whole basin |
 |---|---|---|---|---|---|---|---|
-| 4.12 | 0.037 | 0.194 | 0.206 | 0.177 | 0.281 | 0.291 | 0.259 |
-| 5.72 | 0.091 | 0.313 | 0.289 | 0.255 | 0.403 | 0.404 | 0.361 |
-| 7.12 | 0.137 | 0.337 | 0.325 | 0.279 | 0.424 | 0.468 | 0.405 |
-| 8.62 | 0.187 | 0.304 | 0.345 | 0.276 | 0.373 | 0.491 | 0.396 |
+| 4.12 | 0.037 | 0.194 | 0.207 | 0.177 | 0.281 | 0.293 | 0.259 |
+| 5.72 | 0.091 | 0.313 | 0.290 | 0.255 | 0.403 | 0.406 | 0.361 |
+| 7.12 | 0.137 | 0.337 | 0.325 | 0.279 | 0.424 | 0.469 | 0.405 |
+| 8.62 | 0.187 | 0.304 | 0.345 | 0.276 | 0.373 | 0.492 | 0.396 |
 | 10.12 | 0.237 | 0.270 | 0.346 | 0.248 | 0.310 | 0.469 | 0.330 |
-| 11.52 | 0.284 | 0.227 | 0.335 | 0.207 | 0.160 | 0.325 | 0.226 |
-| 13.12 | 0.337 | — | 0.311 | 0.150 | 0.071 | −0.008 | −0.014 |
-| 13.88 | 0.363 | 0.124 | 0.298 | 0.121 | — | −0.013 | −0.015 |
-| 14.62 | 0.387 | — | 0.284 | 0.094 | 0.022 | −0.017 | −0.016 |
-| 15.62 | 0.421 | — | 0.265 | 0.059 | −0.007 | −0.020 | −0.016 |
-| 16.12 | 0.437 | 0.023 | 0.256 | 0.043 | — | −0.021 | −0.016 |
-| 18.62 | 0.534 | — | 0.214 | −0.021 | −0.024 | −0.037 | −0.017 |
-| 19.95 | 0.608 | −0.077 | 0.197 | −0.035 | — | −0.046 | −0.011 |
+| 11.52 | 0.284 | 0.227 | 0.334 | 0.207 | 0.160 | 0.328 | 0.226 |
+| 13.12 | 0.337 | — | 0.310 | 0.150 | 0.071 | −0.007 | −0.014 |
+| 13.88 | 0.363 | 0.124 | 0.297 | 0.121 | — | −0.013 | −0.015 |
+| 14.62 | 0.387 | — | 0.283 | 0.094 | 0.022 | −0.017 | −0.016 |
+| 15.62 | 0.421 | — | 0.264 | 0.059 | −0.007 | −0.021 | −0.016 |
+| 16.12 | 0.437 | 0.023 | 0.254 | 0.043 | — | −0.021 | −0.016 |
+| 18.62 | 0.534 | — | 0.210 | −0.021 | −0.024 | −0.038 | −0.017 |
+| 19.95 | 0.608 | −0.077 | 0.191 | −0.035 | — | −0.047 | −0.011 |
 
 - **Velocity in the surf zone (x < 11 m)**: the whole-basin computation gives 0.82–0.92 times the measurement in 8E (0.87 on average) and 0.89–1.06
-  times in 6N (0.98 on average). The beach strip gives 0.92–1.28 times in 8E (1.07 on average) and 1.00–1.51 times in 6N (1.19 on average).
+  times in 6N (0.98 on average). The beach strip gives 0.93–1.28 times in 8E (1.07 on average) and 1.01–1.51 times in 6N (1.19 on average).
 - **Position of the maximum**: measured at x = 7.1 m (still-water depth 14 cm) in both tests. All computations put it farther offshore: at x = 7.6 m
   in the whole basin (both tests), and at 9.4 m (8E) and 8.6 m (6N) in the beach strip.
 - **Seaward of the surf zone in 8E**: the measured current weakens quickly offshore of x = 11.5 m and reverses at about x = 17 m. In the
@@ -218,7 +218,7 @@ Table 3. Longshore current V (m/s, positive downstream). "—" marks points with
 - **Wave height**: in 8E the difference is 0.6 cm rms and +1.4 cm at most (x = 7.1 m). In 6N the measured waves grow to 25.4 cm at x = 11.5 m,
   just before they break, but the computed height there is 21.2 cm. Breaking is represented only by "the wave height does not exceed γh", and the
   growth of the waves into high, steep crests before they break (nonlinear shoaling) is not represented.
-- **Mean water level**: the shape, with a fall seaward of the surf zone and a rise at the shore, agrees. The largest difference is 3.4 mm
+- **Mean water level**: the shape, with a fall seaward of the surf zone and a rise at the shore, agrees. The largest difference is 3.5 mm
   in the beach strip and 3.8 mm in the whole basin in 8E, and 6.5 mm and 7.7 mm in 6N (the latter at x = 4.1 m, closest to the shore). Most of the
   difference in 6N arises before the waves break. From x = 18 m to 11.5 m the computed level falls by 5 mm, but the measured one does not (+1 mm). The
   formula of linear wave theory ([test/wfcurrent](../../../test/wfcurrent/en/README.md)) gives a fall of 9 mm even with the measured wave heights; the
@@ -265,8 +265,8 @@ downstream (the slope pushes the flow back).
 
 | Case | Force of the waves | = bed friction | + water-surface slope | + acceleration of the flow | + rest | Level difference over 12 m (mm) |
 |---|---|---|---|---|---|---|
-| 8E strip | 4.56 | 4.35 (95 %) | 0.00 | 0.08 | 0.13 | — |
-| 6N strip | 6.22 | 5.92 (95 %) | 0.00 | −0.01 | 0.32 | — |
+| 8E strip | 4.56 | 4.34 (95 %) | 0.00 | 0.08 | 0.15 | — |
+| 6N strip | 6.23 | 5.94 (95 %) | 0.00 | −0.01 | 0.29 | — |
 | 8E whole basin | 4.55 | 2.49 (55 %) | 1.71 | 0.12 | 0.22 | 0.54 |
 | 6N whole basin | 6.25 | 4.33 (69 %) | −0.07 | 1.56 | 0.43 | −0.02 |
 
@@ -278,7 +278,7 @@ it pushes all the water between the shore and x = 18 m: a slope of 1 mm over 12 
 The distance the flow travels before friction alone balances the force can be estimated as V h/(c_f U), where U is the speed of the current and the
 orbital velocity of the waves combined (derivation in the
 [explanation](../../../docs/en/users_guide/wavefield_models.md#67-time-and-distance-for-a-longshore-current-to-balance-the-wave-force)). With the values
-of the beach strip it is 26–30 m at x = 5.7 m, 60 m at 8.6 m, 70–100 m at 11.5 m and 160 m at 16.1 m (8E). Except close to the shore this is longer than
+of the beach strip it is 27–30 m at x = 5.7 m, 60 m at 8.6 m, 70–100 m at 11.5 m and 160 m at 16.1 m (8E). Except close to the shore this is longer than
 the 31 m of the beach, so the velocity in the basin is not set by the balance of wave force and friction alone: it inherits the flow that enters at the
 upstream end, that is, the pump settings.
 
@@ -323,7 +323,7 @@ Q_r is Q_s less the pumped flow given to the computation (0, 284, 464, 685 and 4
   velocity is 0.76–1.03 times the measured one in 6D and 0.91–0.97 times in 6J.
 - **The pumped flow at which the current becomes uniform alongshore differs.** In the experiment the flow rate in the surf zone is uniform alongshore with
   the setting of 6N (465 L/s); in the computation it is uniform with the larger pumped flow of 6J (685 L/s). From Y31 to Y19 the flow rate between the
-  shore and x = 14.6 m increases by 8 % in 6N and does not change in 6J. The flow rate of the beach strip (638 L/s, or 699 L/s with the 61 L/s carried by
+  shore and x = 14.6 m increases by 8 % in 6N and does not change in 6J. The flow rate of the beach strip (640 L/s, or 701 L/s with the 61 L/s carried by
   the waves) is also close to the pumped flow of 6J. With the settings of this example, the longshore current computed for regular waves is thus about 1.3
   times the measured one (505 L/s) in terms of flow rate.
 - **In 6D, with too little pumping, the return flow offshore lies closer to the shore than measured.** The current reverses at about x = 12 m in both the
@@ -351,17 +351,17 @@ and 0.023 m/s).
 
 | Case | Setting changed | Maximum velocity (m/s) and its position x (m) | Ratio to the measurement for x < 11 m (mean) | Velocity at x = 13.9 m (m/s) | Velocity at 16.1 m (m/s) |
 |---|---|---|---|---|---|
-| `8E` | beach strip (base) | 0.348 (x = 9.4) | 0.92–1.28 (1.07) | 0.298 | 0.256 |
-| `8E_n010` | strip, roughness 0.010 | 0.425 (x = 9.6) | 1.15–1.57 (1.32) | 0.376 | 0.332 |
-| `8E_n014` | strip, roughness 0.014 | 0.288 (x = 9.6) | 0.75–1.06 (0.87) | 0.242 | 0.203 |
-| `8E_mix0` | strip, no breaking-induced mixing | 0.382 (x = 10.1) | 0.95–1.42 (1.12) | 0.315 | 0.206 |
-| `8E_beta05` | strip, roller dissipation coefficient 0.05 | 0.348 (x = 8.4) | 1.01–1.25 (1.12) | 0.268 | 0.223 |
-| `8E_noroller` | strip, no roller | 0.339 (x = 11.1) | 0.82–1.25 (0.97) | 0.321 | 0.292 |
-| `8E_jb07` | strip, breaking formula of Janssen & Battjes | 0.352 (x = 9.1) | 0.94–1.29 (1.08) | 0.292 | 0.247 |
-| `8E_flow1` | strip, wave force only (`wf_flow = 1`) | 0.400 (x = 9.6) | 1.07–1.48 (1.24) | 0.351 | 0.308 |
-| `8E_dyn3` | strip, `f_opening_dynamic = 3` | 0.344 (x = 9.6) | 0.90–1.27 (1.04) | 0.295 | 0.253 |
-| `8E_nt40` | strip, 40 direction bins | 0.354 (x = 8.6) | 1.01–1.28 (1.13) | 0.281 | 0.233 |
-| `8E_dx125` | strip, 12.5 cm grid | 0.352 (x = 9.6) | 0.92–1.30 (1.07) | 0.300 | 0.257 |
+| `8E` | beach strip (base) | 0.347 (x = 9.4) | 0.93–1.28 (1.07) | 0.297 | 0.254 |
+| `8E_n010` | strip, roughness 0.010 | 0.427 (x = 9.4) | 1.16–1.58 (1.33) | 0.372 | 0.326 |
+| `8E_n014` | strip, roughness 0.014 | 0.288 (x = 9.4) | 0.75–1.06 (0.87) | 0.241 | 0.202 |
+| `8E_mix0` | strip, no breaking-induced mixing | 0.382 (x = 10.1) | 0.95–1.42 (1.12) | 0.316 | 0.208 |
+| `8E_beta05` | strip, roller dissipation coefficient 0.05 | 0.348 (x = 8.4) | 1.01–1.25 (1.12) | 0.267 | 0.221 |
+| `8E_noroller` | strip, no roller | 0.338 (x = 10.9) | 0.82–1.24 (0.97) | 0.319 | 0.289 |
+| `8E_jb07` | strip, breaking formula of Janssen & Battjes | 0.351 (x = 9.1) | 0.94–1.29 (1.08) | 0.291 | 0.245 |
+| `8E_flow1` | strip, wave force only (`wf_flow = 1`) | 0.400 (x = 9.6) | 1.08–1.48 (1.24) | 0.350 | 0.306 |
+| `8E_dyn3` | strip, `f_opening_dynamic = 3` | 0.343 (x = 9.6) | 0.90–1.27 (1.04) | 0.294 | 0.251 |
+| `8E_nt40` | strip, 40 direction bins | 0.353 (x = 8.6) | 1.01–1.28 (1.13) | 0.280 | 0.231 |
+| `8E_dx125` | strip, 12.5 cm grid | 0.352 (x = 9.4) | 0.92–1.30 (1.07) | 0.299 | 0.254 |
 | `8E_noadv` | strip, no advection term | 0.353 (x = 9.6) | 0.92–1.30 (1.06) | 0.301 | 0.257 |
 | `8E_basin` | whole basin (base) | 0.281 (x = 7.6) | 0.82–0.92 (0.87) | 0.121 | 0.043 |
 | `8E_basin_nobaffle` | whole basin, no baffles | 0.301 (x = 7.9) | 0.87–1.01 (0.94) | 0.159 | 0.091 |
@@ -370,14 +370,14 @@ and 0.023 m/s).
 | `8E_basin_nowave` | whole basin, no waves (pumped flow only) | 0.242 (x = 8.9) | 0.40–0.86 (0.66) | 0.132 | 0.049 |
 
 - **Roughness**: in the beach strip the velocity increases by 20–30 % with 0.010 and decreases by about 20 % with 0.014 at all depths (the mean ratio to
-  the measurements in the surf zone is 1.32 and 0.87). In the whole basin the velocity in the surf zone changes by 10 % on average (the same ratio is 0.96
+  the measurements in the surf zone is 1.33 and 0.87). In the whole basin the velocity in the surf zone changes by 10 % on average (the same ratio is 0.96
   and 0.78). It changes mainly near the shore (+21 % and −18 % at x = 4.1 m, +3 % and −5 % at 10.1 m) and by 3–4 % the other way at x = 13.9 m, and the
   flow rate at transect Y27 changes by only 2 %. The pumps almost fix the flow rate, and the current reaches the downstream end before it balances the
   force of the waves.
 - **Horizontal mixing by breaking**: without it, the maximum velocity is 10 % larger and shifts offshore to x = 10.1 m. The mixing smooths the peak of
   the velocity and spreads it both toward the shore and offshore. Without it the current offshore of x = 19 m vanishes, but the velocity at x = 13.9 m is even
   larger (0.32 m/s).
-- **Roller**: without it, the maximum shifts offshore to x = 11.1 m and the velocity near the shore falls below the measurements. The roller moves the
+- **Roller**: without it, the maximum shifts offshore to x = 10.9 m and the velocity near the shore falls below the measurements. The roller moves the
   place where the momentum lost by breaking is handed to the water toward the shore. With a dissipation coefficient of 0.05, which makes the roller last
   longer, the maximum is at x = 8.4 m, closer to the measurement.
 - **Friction enhanced by the waves**: `wf_flow = 1` leaves the orbital velocity of the waves out of the friction. The maximum velocity increases to
@@ -394,7 +394,7 @@ and 0.023 m/s).
   x = 4.1 m, the point nearest the shore, is 6 % lower. In 6N, where the velocity changes abruptly at the breaker point, the maximum velocity
   increases from 0.49 to 0.52 m/s without the term, and the velocity just offshore of the breaker point (x = 11.9 m) decreases from 0.15 to 0.08 m/s.
   With a grid of 12.5 cm the maximum velocity of 6N is 0.51 m/s, and the difference from the case without the advection term is about halved.
-- **No setting of the beach strip corrects the offshore tail.** The velocity at x = 13.9 m is 0.24–0.38 m/s, 2–3 times the measurement (0.124 m/s).
+- **No setting of the beach strip corrects the offshore tail.** The velocity at x = 13.9 m is 0.24–0.37 m/s, 2–3 times the measurement (0.124 m/s).
 
 ## What this model cannot represent and the limits of accuracy
 

@@ -103,12 +103,14 @@ end subroutine
 !       列 7 に積む。0・省略の呼び出しはビット不変
 !     - dcoef(任意。水質の水平の混合係数 D。§145)が正なら、両方とも水のある陸のセルの間の
 !       リンクに拡散の流束 D·h_e·ΔC/Δr を足す(海セル・領域外・乾いたセルとの間と、仮想壁面
-!       (河道の堤防・海岸堤防・水田の畦畔と落水口)のエッジは移流だけ。§187)。
+!       (河道の堤防・海岸堤防・水田の畦畔と落水口)のエッジは移流だけ。§187)。側方 Neumann の辺の外は
+!       鏡像のセルが続くとみなす(斜めの面で、辺に沿った隣のセルとの間に流束が出る。§240)。
 !       0・省略の呼び出しはビット不変。安定条件は init_geometry の後で m_swflow_enc_init が検査する
 !     - xrow(任意。水質の台帳。§30.9)を渡すと、系外との出入りを自帯の行
 !       部分和(g)に積む: 1 = 海セルへの流出、2 = 開いた辺から外への流出、
 !       3 = 開いた辺から内への流入。数えるのは c1 の更新と同じ流束 × 供給元
-!       濃度(× セル幾何面積)なので台帳が厳密に閉じる。c1 の更新は変えない
+!       濃度(× セル幾何面積)と、側方 Neumann の辺の面の混合の流束なので、
+!       台帳が厳密に閉じる。c1 の更新は変えない
 !       (渡さない呼び出しはビット不変)。行 j の書き手は 1 スレッド = 競合なし。
 !       記録場が 7 列以上あれば、海セルから入った量を列 7 に分ける(水質の csea と、海セルが
 !       量を持つ塩水層。§146)。7 列未満(浮遊砂)は列 1 に符号つきで積む
@@ -140,6 +142,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   integer :: im, jm, ing, jng           ! 側方 Neumann の辺の鏡像セル
   real :: mne, fw, winv, cdon, sh, cdn, cuu, rs, qsx, qsy, qdx, qdy
   real :: dco, vhc, vhn, amin, cse
+  real :: qdf                           ! 混合の流束(中心 → 近傍が正。水深に直した量。§145)
   logical :: wl                         ! 混合を通さない仮想壁面のエッジか(§187)
   integer :: nxc                        ! xrow の列数(7 列以上なら海から入った量を列 7 に分ける)
   real(real64) :: acell8, dmx
@@ -172,7 +175,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
 
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, mne, fw, winv, cdon, &
   !$omp                                      iu, ju, id, jd, iuu, juu, cdn, cuu, im, jm, nmn, qsx, qsy, &
-  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin, wl) &
+  !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin, qdf, wl) &
   !$omp   default(none) shared(dcp, g, c1, c, chn, s, p, bcs, dco, sct, geo, sx, use_drift, use_sec, cse, has_cbin, &
   !$omp                        cbin, muscl, has_x, sh, acell8, xrow, nxc, stk, asym, rs)
   do j = dcp%js, dcp%je
@@ -203,27 +206,42 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         ! 流束は両側のセルから同じ値で数えるので質量を保存し、一様な濃度は一様のまま。
         ! 仮想壁面のエッジ(河道の堤防・海岸堤防・水田の畦畔と落水口。mixing_wall)は、
         ! 越流中も通さない(壁を越える水が運ぶ分は下の移流が数える。開いた破堤口は壁でない。§187)
+        ! 側方 Neumann の辺の外の隣は、鏡像のセルにする(§240)。辺の法線方向の面と角の外の鏡像は自セルで、
+        ! 濃度の差がない。斜めの面では、辺に沿った隣のセルとの間に流束が出る。系外との出入りなので台帳に数える
         if (dco > 0.0) then
-          if (g%x(in,jn) > 0) then
+          im = in
+          jm = jn
+          nmn = .false.
+          if (g%x(in,jn) <= 0) call bc_neumann_cell(in, jn, nmn, im, jm)
+          if (g%x(in,jn) > 0 .or. (nmn .and. (im /= i .or. jm /= j))) then
             wl = .true.
-            if (g%sw(in,jn) == 0 .and. s%h(i,j) >= p%dd .and. s%h(in,jn) >= p%dd) then
-              wl = mixing_wall(g, s, i, j, k, in, jn)
+            if (g%sw(im,jm) == 0 .and. s%h(i,j) >= p%dd .and. s%h(im,jm) >= p%dd) then
+              wl = mixing_wall(g, s, i, j, k, im, jm)
             end if
             if (.not. wl) then
               if (sct%have_sect) then
                 vhc = sect_v(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
-                vhn = sect_v(s%h(in,jn), sct%sdep(in,jn), sct%sfl(in,jn))
+                vhn = sect_v(s%h(im,jm), sct%sdep(im,jm), sct%sfl(im,jm))
               else
                 vhc = s%h(i,j)
-                vhn = s%h(in,jn)
+                vhn = s%h(im,jm)
               end if
               fw = 1.0
               if (chn%have_frw) fw = chn%frw(ke(k),ie,je)
               if (chn%have_fwd) fw = fw * chn%fwd(ke(k),ie,je)
-              amin = min(s%gv(i,j), s%gv(in,jn))
-              if (chn%have_width) amin = amin * min(chn%wfrac(i,j), chn%wfrac(in,jn))
-              c1(i,j) = c1(i,j) - dco * min(vhc, vhn) * (c(i,j) / vhc - c(in,jn) / vhn) / geo%w8dr(k) &
-                                  * geo%mn2dh(k) * fw * amin * winv / s%gv(i,j)
+              amin = min(s%gv(i,j), s%gv(im,jm))
+              if (chn%have_width) amin = amin * min(chn%wfrac(i,j), chn%wfrac(im,jm))
+              qdf = dco * min(vhc, vhn) * (c(i,j) / vhc - c(im,jm) / vhn) / geo%w8dr(k) &
+                    * geo%mn2dh(k) * fw * amin
+              c1(i,j) = c1(i,j) - qdf * winv / s%gv(i,j)
+              if (has_x .and. nmn) then
+                dmx = real(qdf, real64) * acell8
+                if (dmx > 0.0_real64) then
+                  xrow(j,2) = xrow(j,2) + dmx
+                else
+                  xrow(j,3) = xrow(j,3) - dmx
+                end if
+              end if
             end if
           end if
         end if
@@ -245,7 +263,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
             ! 側方 Neumann の面は内側へ平行移動した内部の面と同じく、自セルと鏡像セルの平均
             ! (斜めの面では鏡像が岸沖に隣のセル。自セルだけだと辺の行の岸沖の輸送が変わる)
             call bc_neumann_cell(in, jn, nmn, im, jm)
-            if (nmn .and. g%x(im,jm) > 0 .and. g%sw(im,jm) <= 0) then
+            if (nmn .and. g%x(im,jm) > 0) then
               call sed_drift(s, sx, stk, asym, use_sec, rs, im, jm, qdx, qdy)
               qsx = (qsx + qdx) / 2
               qsy = (qsy + qdy) / 2
@@ -289,14 +307,15 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
             end if
           else
             ! 側方 Neumann の辺(外に同じ海岸が続く。§90)は鏡像セルの濃度(勾配 0)。
-            ! 鏡像が海セルなら自セル(計算しないセルの外への面は閉じていて、ここに来ない。§230)
+            ! 鏡像が海セルなら、内部の海セルからの面と同じ(csea > 0 は与えた海の濃度。§238)。
+            ! 計算しないセルの外への面は閉じていて、ここに来ない(§230)
             call bc_neumann_cell(in, jn, nmn, im, jm)
             if (nmn) then
-              if (g%x(im,jm) <= 0 .or. g%sw(im,jm) > 0) then
-                im = i
-                jm = j
+              if (cse > 0.0 .and. g%sw(im,jm) > 0) then
+                cdon = cse
+              else if (s%h(im,jm) > 0.0) then
+                cdon = conc(c(im,jm), s%h(im,jm), im, jm)
               end if
-              if (s%h(im,jm) > 0.0) cdon = conc(c(im,jm), s%h(im,jm), im, jm)
             else if (has_cbin) then
               cdon = cbin(i,j)
             end if

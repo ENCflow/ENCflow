@@ -721,24 +721,31 @@ end subroutine
 !     スロットを運ばないため、この冗長書きが RK の他セル面参照の
 !     ランク数不変性の条件になる。南北辺の面はスロット行 0 / ny で
 !     端ランクの単独所有(冗長書き不要)
+!   - 初期化の呼び出し(initial = 真)では、側方 Neumann の面にだけ、運動方程式を
+!     解いた値でなく、初めの流速と、それに見合う流量を置く(init_neumann_face。§240)。
+!     ほかの型の面は、初めの水深から決まる流量(時間ループの中と同じ式)
 !----------------------------------------------------------------------
-module subroutine boundary_uvmn(p, g, b, s, sx)
+module subroutine boundary_uvmn(p, g, b, s, sx, initial)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_boundary), intent(in) :: b
   type(t_state), intent(in) :: s
   type(t_enc_status), intent(inout) :: sx
+  logical, intent(in), optional :: initial    ! 初期化の呼び出しか(省略時は偽)
 
   integer :: i, j
   integer :: ifl, m, k, sd, ie, je
   integer :: ncseg
   real :: qw, qwm, wsum, hmx, frw, alpha, h, hc, he, uve1, mne1
-  logical :: blend
+  logical :: blend, ini
   ! 各辺を横切る面の方位(1番目が法線、2・3番目が斜め)
   integer, parameter :: kfw(1:3) = [4, 1, 6]   ! 西辺(セル (1,j))
   integer, parameter :: kfe(1:3) = [5, 3, 8]   ! 東辺(セル (nx,j))
   integer, parameter :: kfn(1:3) = [2, 1, 3]   ! 北辺(セル (i,1))
   integer, parameter :: kfs(1:3) = [7, 6, 8]   ! 南辺(セル (i,ny))
+
+  ini = .false.
+  if (present(initial)) ini = initial
 
   ! ==== 節1: 外縁4辺の辺境界(簡易流出) ====
   if (bcs%have_open_bc) then
@@ -757,7 +764,7 @@ module subroutine boundary_uvmn(p, g, b, s, sx)
     ! 命令列を変えないよう、振り分けは辺ごとにここで行う(§90)
     if (bcs%f_bc_side(e_side_w) == e_bc_neumann) then
       do j = max(dcp%js - 1, 1), min(dcp%je + 1, dcp%ny_g)
-        call put_neumann_faces(p, g, s, sx, 1, j, kfw)
+        call put_neumann_faces(p, g, s, sx, 1, j, kfw, ini)
       end do
     else if (bcs%f_bc_side(e_side_w) /= e_bc_wall) then
       do j = max(dcp%js - 1, 1), min(dcp%je + 1, dcp%ny_g)
@@ -766,7 +773,7 @@ module subroutine boundary_uvmn(p, g, b, s, sx)
     end if
     if (bcs%f_bc_side(e_side_e) == e_bc_neumann) then
       do j = max(dcp%js - 1, 1), min(dcp%je + 1, dcp%ny_g)
-        call put_neumann_faces(p, g, s, sx, dcp%nx_g, j, kfe)
+        call put_neumann_faces(p, g, s, sx, dcp%nx_g, j, kfe, ini)
       end do
     else if (bcs%f_bc_side(e_side_e) /= e_bc_wall) then
       do j = max(dcp%js - 1, 1), min(dcp%je + 1, dcp%ny_g)
@@ -776,10 +783,11 @@ module subroutine boundary_uvmn(p, g, b, s, sx)
 
     ! 北辺・南辺(行の所有ランクのみ。判定は全ランクが同一コードで実行)
     ! 角の斜め面は複数辺のループが書く(idempotent: 辺の条件が同型なら
-    ! 同値。異なる場合は後に処理される N/S 辺の式が有効になる)
+    ! 同値。異なる場合は後に処理される N/S 辺の式が有効になる)。側方 Neumann の
+    ! 面は前の値から 1 ステップ進めるので、2 回書かない(put_neumann_faces。§240)
     if (bcs%f_bc_side(e_side_n) == e_bc_neumann .and. dcp%js <= 1 .and. 1 <= dcp%je) then
       do i = g%wx(1,1), g%wx(2,1)
-        call put_neumann_faces(p, g, s, sx, i, 1, kfn)
+        call put_neumann_faces(p, g, s, sx, i, 1, kfn, ini)
       end do
     else if (bcs%f_bc_side(e_side_n) /= e_bc_wall .and. dcp%js <= 1 .and. 1 <= dcp%je) then
       do i = g%wx(1,1), g%wx(2,1)
@@ -788,7 +796,7 @@ module subroutine boundary_uvmn(p, g, b, s, sx)
     end if
     if (bcs%f_bc_side(e_side_s) == e_bc_neumann .and. dcp%js <= dcp%ny_g .and. dcp%ny_g <= dcp%je) then
       do i = g%wx(1,dcp%ny_g), g%wx(2,dcp%ny_g)
-        call put_neumann_faces(p, g, s, sx, i, dcp%ny_g, kfs)
+        call put_neumann_faces(p, g, s, sx, i, dcp%ny_g, kfs, ini)
       end do
     else if (bcs%f_bc_side(e_side_s) /= e_bc_wall .and. dcp%js <= dcp%ny_g .and. dcp%ny_g <= dcp%je) then
       do i = g%wx(1,dcp%ny_g), g%wx(2,dcp%ny_g)
@@ -1159,30 +1167,69 @@ end subroutine
 
 !----------------------------------------------------------------------
 ! 側方 Neumann の辺のセル (i,j) の境界面(kf の 3 面)を put_neumann_face で書く。
-! 面の選別は put_bc_faces と同じ(無効・海セル、角の斜め面の両辺 open、スロット行の
-! 書き込み範囲)。従来の型の put_bc_faces とは呼び出し元(boundary_uvmn)で分ける(§90)
+! 面の選別は put_bc_faces と同じ(無効なセル、角の斜め面の両辺 open、スロット行の
+! 書き込み範囲)。海セル(fn_sw)の面だけは、put_bc_faces と違って、ほかのセルと同じに書く: 内部の
+! 面の運動方程式(momentum)が海セルの辺も解いていて、適応的ルンゲクッタの途中の段(calc_kth_flux)が、
+! 相手の海セルに出入りする流量をすべて読むため(書かないと、海のとなりの辺の行だけ値が違う。§238)。
+! 初期化の呼び出し(ini = 真)では、同じ面に、初めの流速と流量を置く(init_neumann_face。§240)。
+! 角の斜めの面は、2 つの辺がどちらも型 3 のときだけ、西・東の辺の番で 1 回書く(北・南の辺の番でも書くと、1 ステップに
+! 2 回進み、摩擦などが 2 倍にかかる)。もう一方が別の型なら、その型の式の値のままにする(辺に沿って、ほかの行・列の面と
+! 同じ値になる。§240)。
+! 従来の型の put_bc_faces とは呼び出し元(boundary_uvmn)で分ける(§90)
 !----------------------------------------------------------------------
-subroutine put_neumann_faces(p, g, s, sx, i, j, kf)
+subroutine put_neumann_faces(p, g, s, sx, i, j, kf, ini)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   type(t_enc_status), intent(inout) :: sx
   integer, intent(in) :: i, j
   integer, intent(in) :: kf(1:3)
-  integer :: m, k, in, jn, ie, je
+  logical, intent(in) :: ini
+  integer :: m, k, in, jn, ie, je, im, jm
+  logical :: ok
 
   if (g%x(i,j) <= 0) return
-  if (g%sw(i,j) > 0) return
   do m = 1, 3
     k = kf(m)
     in = i + din(k)
     jn = j + djn(k)
     if (.not. bc_open_face(in, jn)) cycle
+    if ((in < 1 .or. in > dcp%nx_g) .and. (jn < 1 .or. jn > dcp%ny_g)) then
+      call bc_neumann_cell(in, jn, ok, im, jm)     ! 角の斜めの面(ok = 2 つの辺がどちらも型 3)
+      if (.not. ok .or. din(kf(1)) == 0) cycle
+    end if
     ie = i + die(k)
     je = j + dje(k)
     if (je < dcp%js - 1 .or. je > dcp%je) cycle
-    call put_neumann_face(p, g, s, sx, i, j, k, in, jn, ie, je)
+    if (ini) then
+      call init_neumann_face(p, s, sx, i, j, k, in, jn, ie, je)
+    else
+      call put_neumann_face(p, g, s, sx, i, j, k, in, jn, ie, je)
+    end if
   end do
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 側方 Neumann の境界面の、初めの流速と流量(put_neumann_faces が初期化のときに面ごとに呼ぶ。§240)
+!   内部の面(init_enc_status)と同じ規則で、相手を鏡像セルにする: 流速は、自セルと鏡像セルの初めの流速の平均を
+!   面の向きに射影した値、流量は uv·he(init_edge_mn)。運動方程式を静止から 1 ステップ解いた値を置くと、初めの流速
+!   (u0・v0)を与えた計算で、辺の面だけが止まった状態から始まり、辺が壁のように働いて水位と流れが大きく変わる
+!----------------------------------------------------------------------
+subroutine init_neumann_face(p, s, sx, i, j, k, in, jn, ie, je)
+  type(t_sysparam), intent(in) :: p
+  type(t_state), intent(in) :: s
+  type(t_enc_status), intent(inout) :: sx
+  integer, intent(in) :: i, j, k, in, jn, ie, je
+  integer :: im, jm                ! 鏡像セル
+  real :: ue, ve, uve
+  im = min(max(in, 1), dcp%nx_g)
+  jm = min(max(jn, 1), dcp%ny_g)
+  ue = (s%u(i,j) + s%u(im,jm)) / 2
+  ve = (s%v(i,j) + s%v(im,jm)) / 2
+  uve = ue * geo%n8x(k) + ve * geo%n8y(k)
+  sx%uv(ke(k), ie, je) = sign_e(k) * uve
+  sx%mn1(ke(k), ie, je) = sign_e(k) * init_edge_mn(p, s, i, j, k, im, jm, uve)
 end subroutine
 
 
@@ -1191,14 +1238,16 @@ end subroutine
 !   枠外の相手セルを、辺の法線方向に枠内へ寄せたセル(鏡像。角の外は両方向に寄せる)と
 !   みなし、境界面の運動方程式を内部の面と同じ calc_kth_flux で解く。法線方向の水位・
 !   地盤の勾配が 0 になり、圧力勾配は鏡像セルとの差 = 境界に沿う成分だけが残る。岸沿いに
-!   一様な流れでは内部の面と同じ式になり、流入(負の流速)も許す。鏡像セルが海セルなら
-!   自セル(全方向の勾配 0)。鏡像セルが無効(領域マスクの外など)なら、内部の、無効なセルへの
-!   面と同じく閉じる(bc_open_face が選ばない。§230。自セルに替えて解くと、圧力の勾配が
-!   ないまま波の外力などで流れ続け、岸に沿う流れが壁ぎわで乱れる)。
+!   一様な流れでは内部の面と同じ式になり、流入(負の流速)も許す。鏡像セルが海セル(fn_sw)でも、
+!   内部の陸と海の境の面と同じく、海セルの水位・水深を相手に解く(§238。相手を自セルに替えて
+!   勾配 0 で解くと、辺に接する行だけ海との水位差が足りず、海のとなりの流れが乱れる)。
+!   鏡像セルが無効(領域マスクの外など)なら、内部の、無効なセルへの面と同じく閉じる
+!   (bc_open_face が選ばない。§230。自セルに替えて解くと、圧力の勾配がないまま波の外力などで
+!   流れ続け、岸に沿う流れが壁ぎわで乱れる)。
 !   内部の面(calc_kth_momentum)に合わせる規則:
-!   両側が乾いたときだけ閉じる、適応的ルンゲクッタの判定、過大な流出の抑制(流出は
-!   自セル、流入は鏡像セルが送り手。通過幅係数と動的振り替えの係数 = bc_neumann_fwd を
-!   掛ける)。移流の項は、運動量保存形(f_advection_scheme = 2, 3)なら、この面の検査体積を
+!   両側が乾いたときだけ閉じる、適応的ルンゲクッタの判定、河口の段落ち(rivermouth_drop)、
+!   過大な流出の抑制(流出は自セル、流入は鏡像セルが送り手。通過幅係数と動的振り替えの係数 =
+!   bc_neumann_fwd を掛ける)。移流の項は、運動量保存形(f_advection_scheme = 2, 3)なら、この面の検査体積を
 !   枠外を鏡像で読んで求めた値(m_swflow_enc_adv の adv_neumann。§90.19。辺の法線方向に
 !   一つ内側の内部の面の値を写していた 2026-10-28 までは、流入側で正帰還の発散があった。
 !   §90.16。内部の面のステンシルの枠外も移流の側が鏡像を読む = mirror_cell)。
@@ -1233,10 +1282,6 @@ subroutine put_neumann_face(p, g, s, sx, i, j, k, in, jn, ie, je)
   h = s%h(i,j)
   im = min(max(in, 1), dcp%nx_g)
   jm = min(max(jn, 1), dcp%ny_g)
-  if (g%sw(im,jm) > 0) then
-    im = i
-    jm = j
-  end if
   if (h < p%dd .and. s%h(im,jm) < p%dd) then
     uve1 = 0
     mne1 = 0
@@ -1273,6 +1318,7 @@ subroutine put_neumann_face(p, g, s, sx, i, j, k, in, jn, ie, je)
       end if
     end if
     if (other) then
+      if (opt%f_rivermouth_drop > 0) call rivermouth_drop(p, g, s, i, j, im, jm, uve1, mne1)
       if (chn%have_bank) call bank_wall(p, g, s, i, j, k, im, jm, uve1, mne1)
       if (chn%have_swall) call seawall_wall(p, g, s, i, j, k, im, jm, uve1, mne1)
     end if
@@ -1362,9 +1408,10 @@ end subroutine
 !   辺に沿って隣り合う 2 セルの間に仮想壁面(堤防・海岸堤防)があるとき、壁をまたぐ境界の面はこの面だけ。
 !   壁の式で流量を決める面(put_neumann_face)と、壁の長さ・開口を数える面(m_swflow_enc_channel の
 !   wall_length_init・bank_init・bound_opening など)を、同じ判定でそろえる。鏡像の規則は put_neumann_face と同じ:
-!   鏡像が海セルなら自セル(= 偽)、無効なら閉じた面(= 偽。§230)。辺の法線方向の面と、角の斜めの面は、鏡像が
-!   自セルなので偽。斜めの辺に通過幅のない計算(p_diagratio = 0)も偽。面を put_neumann_face が書くのは辺の型
-!   (f_bc_side)が型 3 のときなので、セル別の面型(区間流入の上書き)ではなく辺の型を見る
+!   鏡像か自セルが海セル(fn_sw)でも、内部の辺と同じに扱い(= 真。§238)、鏡像が無効なら閉じた面(= 偽。§230)。
+!   辺の法線方向の面と、角の斜めの面は、鏡像が自セルなので偽。斜めの辺に通過幅のない計算(p_diagratio = 0)も
+!   偽。面を put_neumann_face が書くのは辺の型(f_bc_side)が型 3 のときなので、セル別の面型(区間流入の上書き)
+!   ではなく辺の型を見る
 !----------------------------------------------------------------------
 pure module subroutine bc_neumann_link(g, i, j, in, jn, ok, im, jm)
   type(t_geoinfo), intent(in) :: g
@@ -1388,11 +1435,11 @@ pure module subroutine bc_neumann_link(g, i, j, in, jn, ok, im, jm)
     return                                  ! 枠の中
   end if
   if (bcs%f_bc_side(sd) /= e_bc_neumann) return
-  if (g%x(i,j) <= 0 .or. g%sw(i,j) > 0) return
+  if (g%x(i,j) <= 0) return
   im = min(max(in, 1), dcp%nx_g)
   jm = min(max(jn, 1), dcp%ny_g)
   if (im == i .and. jm == j) return         ! 法線方向の面・角の斜めの面
-  if (g%x(im,jm) <= 0 .or. g%sw(im,jm) > 0) then
+  if (g%x(im,jm) <= 0) then
     im = i
     jm = j
     return
