@@ -76,7 +76,7 @@ REACHES = ((("ダム〜メナンビュート", "Dam to Menan Buttes"), lambda x,
 CASE_NAME = {"base": ("基本(100 m 格子)", "base (100 m grid)"), "g200": ("200 m 格子", "200 m grid"), "mean": ("平均の標高だけ", "cell means only"),
              "n075": ("粗度 0.75 倍", "roughness x 0.75"), "n125": ("粗度 1.25 倍", "roughness x 1.25"),
              "qstep": ("貯水池の記録のまま", "reservoir record as is"), "qpeak": ("峡谷の最大流量", "peak in the canyon"),
-             "front": ("前縁の流速の設定 1", "front velocity option 1")}
+             "infil": ("土へのしみ込みあり(200 m 格子)", "with infiltration (200 m grid)"), "front": ("前縁の流速の設定 1", "front velocity option 1")}
 
 
 def L(ja, en):
@@ -309,7 +309,7 @@ def tables(cases):
         v += ["%.1f" % (t[:, 2].max() / 1e3), "%+.2f m" % np.nanmedian(d), "%.0f %%" % (100 * (abs(d) < 1).sum() / len(d)), "%.2f" % (a[2] / a[0]), "%.2f" % (a[2] / a[2:].sum()), "%.2f" % (q[:, 2].max() / 1e3), clock(q[q[:, 2].argmax(), 0])]
         print("%-8s" % c + "".join(" %12s" % w for w in v))
     print("\nVolume that passed the Shelley gauge from 5 June 12:15 (million m3), river flow before the flood included")
-    for t in (48.0, 72.0, 82.0):
+    for t in (48.0, 72.0):
         k = np.linspace(12.25, t, 4000)
         s = "until %s: record %.0f" % (clock(t), np.trapezoid(np.interp(k, *SHELLEY.T), k) * 3600 / 1e6)
         for c in cases:
@@ -494,12 +494,12 @@ def fig_marks(case="base"):
 def fig_shelley(cases):
     fig, ax = plt.subplots(figsize=(7.2, 3.8))
     ax.plot(SHELLEY[:, 0], SHELLEY[:, 1], "o", ms=4.5, color=C_MEAS, label=L("記録(シェリー)", "record (Shelley)"), zorder=5)
-    for c, col in (("base", C_BASE), ("mean", C_SECOND), ("n125", C_THIRD)):
+    for c, col in (("base", C_BASE), ("infil", C_THIRD)):
         if c in cases:
             a = series(c, "flux", len(mi.LINES))
             ax.plot(a[:, 0], a[:, 2], "-", color=col, lw=2, label=L("計算: ", "computed: ") + L(*CASE_NAME[c]))
-    ax.set_xticks(range(12, 97, 12), [L("%d 日 %d 時", "%d June %d:00") % (5 + h // 24, h % 24) for h in range(12, 97, 12)], fontsize=7.5)
-    ax.set_xlim(12, 84)
+    ax.set_xticks(range(12, 73, 12), [L("%d 日 %d 時", "%d June %d:00") % (5 + h // 24, h % 24) for h in range(12, 73, 12)], fontsize=7.5)
+    ax.set_xlim(12, 73)
     ax.set_ylim(0, None)
     ax.grid(color=C_GRID, lw=0.6)
     ax.set_ylabel(L("流量 (m³/s)", "discharge (m³/s)"))

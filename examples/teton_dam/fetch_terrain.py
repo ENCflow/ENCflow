@@ -318,13 +318,16 @@ def passes(z, s0, s1):
 
 def crests(dx, z, zc, wet, kind, mask):
     """隣り合うセルの組ごとに、10 m の標高で越えなければならない高さを求め、両側のセルの平均の標高より高ければ、天端を含む陸のセルに記録する。
-    組の両端は、陸のセルでは中央の 10 m のセル、河道のセルでは川(wet)の 10 m のセル"""
+    組の両端は、陸のセルでは中央部でいちばん低い 10 m のセル 1 つ、河道のセルでは川(wet)の 10 m のセル。陸のセルの端が 1 点なので、組をつないだ
+    経路は 10 m の標高でもつながり、堤防がセルの中央を通っていても、抜け道ができない"""
     m, (ny, nx), river = dx // 10, zc.shape, kind > 0
-    big = lambda a: np.repeat(np.repeat(a, m, 0), m, 1)
-    tile = np.zeros((m, m), bool)
-    tile[m * 3 // 10:m - m * 3 // 10, m * 3 // 10:m - m * 3 // 10] = True
-    has = big(river & (blocks(wet.astype(float), m) > 0))
-    core = np.where(has, wet, np.tile(tile, (ny, nx)))
+    a, b = m * 3 // 10, m - 2 * (m * 3 // 10)                  # 中央部の始まりと大きさ
+    k = z.reshape(ny, m, nx, m)[:, a:a + b, :, a:a + b].transpose(0, 2, 1, 3).reshape(ny, nx, b * b).argmin(2)
+    j, i = np.indices((ny, nx))
+    core = np.zeros(z.shape, bool)
+    core[j * m + a + k // b, i * m + a + k % b] = True
+    has = np.repeat(np.repeat(river & (blocks(wet.astype(float), m) > 0), m, 0), m, 1)
+    core = np.where(has, wet, core)
     best, top, low = np.zeros((ny, nx)), z.reshape(ny, m, nx, m).max(axis=(1, 3)), np.where(river, -1e9, zc)
     for dj, di in ((0, 1), (1, 0), (1, 1), (1, -1)):
         h, w = m * (1 + abs(dj)), m * (1 + abs(di))

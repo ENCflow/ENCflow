@@ -24,7 +24,7 @@ links:
 
 inputs: input_100m/record.txt
 
-input_100m/record.txt: make_init.py param.txt
+input_100m/record.txt: make_init.py param.txt $(wildcard terrain/* data_usgs/* data_hec/*)
 	python3 make_init.py
 
 # 計算済み(result_<ケース>_after/H9999.bil がある)のケースは飛ばす。設定を変えたら make clean から。
