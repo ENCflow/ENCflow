@@ -28,7 +28,8 @@ boundaries) and as a resolved levee (a levee given as ground elevation).
 - With the ground as it was before the breach (ground that cannot erode), the discharge through the breach is only 0.48 times the measured
   one (sum over 15 days). The river level is close to the measured one, so the shortfall comes from the missing scour beyond the breach.
 - With the scour surveyed after the flood it is 1.07 times, and the daily values differ by 14 % on average, close to the error of the
-  measurement (about 10 %).
+  measurement (about 10 %). It also depends on the estimated roughness of the land, however: from 0.7 to 1.3 times the roughness coefficient,
+  the discharge goes from 16 % more to 11 % less.
 - With the ground moved by sediment transport it is 0.54 times (sand of 0.25 mm). The depth of the computed scour is close to the survey, but
   the scour stays one cell wide (100 m), against 350 m on average in the survey.
 - The runs with sediment transport depend strongly on the assumed grain size. With 0.3, 0.25 and 0.2 mm, 0.97, 5.1 and 11.8 million m³ are
@@ -178,16 +179,20 @@ by the measured sum (virtual wall, default `f_br_flow = 1`).
   whole flood is also given to the time when it was still being dug. The contraction of the flow at the two ends of the opening, which the
   model does not count ([Passage width](../../../docs/en/users_guide/passage_width.md#limits), section 7), also makes the discharge too large.
   Part of the shortfall at the end of August comes from the compressed time
-  ([Effect of the time compression](#effect-of-the-time-compression)). The rest has not been explained. In the run of that time, 70 % of the
-  fall in the water level occurs beyond the scour, on land under 1 to 2 m of water. According to the report, the falling river also eroded the
-  ground where the water returned to it, and this erosion still went on in the last week of August. It is not in the ground given here. Another
-  possible reason is that part of the scour had been refilled with sand before the survey.
+  ([Effect of the time compression](#effect-of-the-time-compression)). The estimated roughness of the land does not explain it: with 0.7 times
+  the roughness coefficient (a trial with the time compressed 16 times) the ratio still falls, from 1.4 at the end of July to 0.7 on August 25.
+  The rest has not been explained. In the run of that time, 70 % of the fall in the water level occurs beyond the scour, on land under 1 to 2 m of
+  water. According to the report, the falling river also eroded the ground where the water returned to it, and this erosion still went on in the
+  last week of August. It is not in the ground given here. Another possible reason is that part of the scour had been refilled with sand before
+  the survey.
 - **With ground moved by sediment transport the discharge is 0.54 times the measured one, little better than over ground that cannot
   erode.** The next section gives the reason. The value changes a lot with the assumed grain size
   ([Runs with other conditions](#runs-with-other-conditions)).
 
 Some things do not agree. In the run with the surveyed scour the river level at Commerce is 29 cm lower than measured on average. This low
-level reduces the discharge and is part of why the ratio is close to 1. The drop of about 1 m over some 20 m observed in the breach at the
+level reduces the discharge and is part of why the ratio is close to 1. The ratio also depends on the estimated roughness of the land: with 0.7
+times the roughness coefficient the discharge grows by 16 %, and with 1.3 times it falls by 11 %
+([Runs with other conditions](#runs-with-other-conditions)). The drop of about 1 m over some 20 m observed in the breach at the
 end of July does not appear in any of the runs (between two points 100 m apart across the breach the level differs by 0.3 m over ground that
 cannot erode and by 0.1 m with the surveyed scour). The real breach had a ridge left by the riprap, which is not in the ground of the 100 m
 cells.
@@ -271,7 +276,64 @@ reality, instead of the 8 times of this example (virtual wall, sum over the 15 d
 
 ### Runs with other conditions
 
-@@SENS@@
+One condition at a time was changed, and the runs are compared with each other at a time compression of 16. The base runs are wall_fix,
+wall_scour and wall_mov (terr_scour for the corner rule only) at the same compression. The discharge is compared as the sum of the 12 days
+measured until August 11. The runs were made by changing the constants of `make_init.py`, `param.txt` and the values of the ground and the
+roughness; the Makefile does not include them. The width of the breach, the thickness of the sand layer and the roughness of the scoured
+ground were not varied.
+
+**Runs where the ground does not move** (virtual wall unless stated)
+
+| Changed condition | Ground | Change of the discharge (sum of 12 days) | Range of the daily changes |
+|---|---|---|---|
+| Roughness of the land 0.7 / 1.3 times | cannot erode | +8.3 % / −7.7 % | +6.9 % to +10 % / −8.8 % to −6.7 % |
+| Roughness of the land 0.7 / 1.3 times | surveyed scour | +16 % / −11 % | +15 % to +17 % / −12 % to −10 % |
+| Ground within 1 km of the breach 0.3 m lower / higher | cannot erode | +8.1 % / −9.4 % | +7.3 % to +11 % / −12 % to −8.1 % |
+| Cells of 50 m (values of the 100 m cells divided) | cannot erode | −4.6 % (6 days) | −5.7 % to −3.7 % |
+| Cells of 50 m (same) | surveyed scour | −2.3 % (6 days) | −2.5 % to −2.2 % |
+| Corner rule `f_opening_dynamic = 4` (resolved levee) | surveyed scour | −1.5 % | −1.8 % to −0.9 % |
+
+- **Errors in the estimated roughness or ground level cannot explain why the discharge over ground that cannot erode is half the measured one.**
+  The base run gives 0.51 times the measured discharge, and changing the roughness, the ground level or the cell size only moves it between 0.46
+  and 0.55 times.
+- **With the surveyed scour the discharge depends on the roughness of the land.** The 1.11 times of the base run becomes 1.28 times with 0.7
+  times the roughness coefficient and 0.99 times with 1.3 times. How close the run comes to the measurement therefore also depends on the
+  estimated roughness.
+- **The cell size and the corner rule change the discharge by 5 % or less.** The corner rule closes the diagonal flow that cuts the corner of an
+  opening in a wall ([Passage width](../../../docs/en/users_guide/passage_width.md#corner-rule), section 5.4).
+
+**Runs with ground moved by sediment transport** (virtual wall; volume and shape of the scour on August 11; the sand layer is 25 m
+thick, so nothing is scoured deeper than 25.0 m)
+
+| Changed condition | Discharge (ratio to the measurement) | Scoured volume (million m³) | Length / mean width of the channel deeper than 5 m (m) | Deepest scour (m) |
+|---|---:|---:|---:|---:|
+| Base run | 0.64 | 5.1 | 4,220 / 78 | 25.0 |
+| Bumps of 0.1 m on the ground at the start (random set 1) | 0.57 | 2.6 | 2,140 / 108 | 24.4 |
+| Same (random set 2) | 0.56 | 2.9 | 1,960 / 87 | 24.5 |
+| Angle of collapse `repose_phi` 6° (default 30°) | 0.51 | 1.5 | 340 / 88 | 14.5 |
+| Spreading width of the erosion `wet_lw` 100 m | 0.51 | 1.1 | 240 / 124 | 10.4 |
+| Same, 200 m | 0.41 | 0.8 | 100 / 100 | 5.7 |
+| Slope correction of the bed load `fluv_slope = 1` | 0.65 | 5.1 | 4,220 / 78 | 25.0 |
+| Bed load only (no suspended load) | 0.54 | 0.4 | 0 / 0 | 4.0 |
+| Grain size 0.2 mm | 0.87 | 11.8 | 4,440 / 153 | 25.0 |
+| Grain size 0.2 mm, bumps of 0.1 m on the ground at the start (random set 1) | 0.84 | 10.8 | 4,050 / 148 | 25.0 |
+| Grain size 0.3 mm | 0.52 | 1.0 | 340 / 88 | 16.9 |
+
+- **The scoured volume changes more than tenfold with the assumed grain size.** With 0.3 mm hardly any channel forms. With 0.2 mm twice the
+  surveyed volume is scoured, and the channel is 10 m deeper on average and more than twice as long as the surveyed one (with bumps on the ground
+  10.8 million m³ are still scoured, so this is not a difference due to chance). The grain size matters this much because the pickup formula of
+  the suspended load rises steeply once the shear exceeds a certain value. In a flow of 2 m/s, 5 m deep, the sand concentration is 0.02, 1.2 and
+  4.0 g/L for 0.3, 0.25 and 0.2 mm. The report describes the sand only as "fine to medium" (which corresponds to 0.125 to 0.5 mm), so the right
+  grain size cannot be decided.
+- **Small differences of the ground also cut the scoured volume by about half.** In the two runs with random bumps (standard deviation 0.1 m)
+  the channel stops after about 2 km and the discharge is 12 to 13 % smaller. A difference within the range of the base run and these two runs
+  (discharge 0.56 to 0.64 times the measured one, 2.6 to 5.1 million m³ scoured) cannot be ascribed to the changed condition.
+- **None of the settings that are meant to widen a channel widened it.** A lower angle of collapse and a width over which the erosion is spread
+  only reduced the scoured volume. The setting `fluv_slope`, which turns the bed load towards the downslope side, does not change the result
+  here, because most of the sand moves in suspension.
+- **Nearly all the scour comes from the suspended load.** With bed load only, 0.45 million m³ are scoured (less than a tenth of the survey),
+  nowhere deeper than 4 m, and the discharge is only 6 % larger than over ground that cannot erode.
+
 ## What the model does not represent, and limits of accuracy
 
 - **Without the scour the discharge is half the measured one.** The discharge through the breach of a river whose bed is lower than the land

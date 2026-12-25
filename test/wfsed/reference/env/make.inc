@@ -52,7 +52,9 @@ PREC	= double
 #            コードの形・コンパイラの版・CPU で変わる。このビルドの結果は
 #            reference と照合しない(test/Scripts/Compare_ref.sh が照合・
 #            作成・更新を飛ばす。Check_*.py の検定は回る)。速さの差は
-#            計算によって数 %
+#            計算によって数 %。入力の分布の NaN を見つけられることは
+#            gfortran と LLVM flang 20.1 で確かめた(ほかのコンパイラの
+#            O_FAST では未検証。developer.md §169.8)
 #   各コンパイラブロックの O_FAST・O_STRICT に「そのコンパイラの最適化
 #   フラグ」を定義し、FFLAGS には -O 系を直接書かず $(OFLAG) を使うこと。
 #   gfortran 以外の O_STRICT は実機で確かめていない(各ブロックに
@@ -86,6 +88,11 @@ OPT	= strict
 #     日本語コメントを含む行が誤って弾かれるのを防ぐ(生成コードに影響なし)。
 #     ただし行長の検査役もなくなるので、他コンパイラ(nfort 等)のために
 #     1 行 132 バイト以内を目安に保つこと
+#   O_FAST: -Ofast から、NaN と無限大が現れないと仮定する最適化
+#     (-ffinite-math-only)だけを外す。仮定すると ieee_is_nan がいつも偽に
+#     なり、入力の分布(降雨・気温・遮断)の NaN を見つけられない。
+#     -Ofast を -O3 -ffast-math に替えるときは、-fno-finite-math-only を
+#     その後に書く(前に書くと効かない。developer.md §169.8)
 #   O_STRICT: -ffast-math なし(-O3)・FMA の縮約なし(-ffp-contract=off)・
 #     ベクトル化なし(-fno-tree-vectorize)。最後のものが要るのは、gfortran が
 #     -ffast-math なしでも、ベクトル化したループの exp・pow・cos・atan2 を
@@ -93,13 +100,15 @@ OPT	= strict
 #     gfortran 13.3 と 14.2 で結果が一致することを確かめてある(§167.1)
 #   -ffpe-trap=zero,overflow(ゼロ除算とオーバーフローで止める)は O_STRICT に
 #     入れ、fast には付けない。-Ofast は -fno-trapping-math を含み、例外を
-#     起こしうる演算をコンパイラが分岐の前に実行してよいことになるので、
-#     ゼロ除算を分岐で避けている式でも止まることがある(gfortran 14 以降で
-#     実際に止まる。§167.1)
+#     起こしうる演算をコンパイラが分岐の前やベクトルの使わないレーンで
+#     実行してよいことになるので、ゼロ除算を分岐で避けている式でも止まる
+#     ことがある(gfortran 14.2 の test/stg と、AVX2 向けの非静水圧の Jacobi と
+#     底面勾配項の組(gfortran 13.3 でも)で実際に止まった。止まるかは
+#     コンパイラの版と CPU の命令セットで変わる。§167.1・§69.12・§69.13)
 FC	= gfortran
 FC_MPI	= mpifort
 R8	= -fdefault-real-8 -fdefault-double-8
-O_FAST	= -Ofast -march=native -flto=auto
+O_FAST	= -Ofast -fno-finite-math-only -march=native -flto=auto
 O_STRICT	= -O3 -march=native -flto=auto -ffp-contract=off -fno-tree-vectorize -ffpe-trap=zero,overflow
 FFLAGS	= -g -fopenmp $(OFLAG) -Wall -ffree-line-length-none $(RFLAG)
 #FFLAGS	= -g -fopenmp $(OFLAG) -Wall -ffree-line-length-none $(RFLAG) -fcheck=all -fbacktrace
@@ -135,11 +144,18 @@ FFLAGS	= -g -fopenmp $(OFLAG) -Wall -ffree-line-length-none $(RFLAG)
 # LLVM flang-22 + libomp-22-dev
 #FC	= flang-22
 #FC_MPI	= mpifort
-#R8	= -fdefault-real-8
-#O_FAST	= -O3 -ffast-math
+#R8	= -fdefault-real-8 -fdefault-double-8
+#O_FAST	= -O3 -ffast-math -fhonor-nans -fhonor-infinities
+#   (後ろの 2 つは、gfortran の -fno-finite-math-only と同じく、NaN と無限大が
+#    現れないと仮定する最適化だけを外す。ないと、入力の分布の NaN を見落とす
+#    ことがある。-ffast-math の後に書く(前に書くと効かない)。developer.md
+#    §169.8)
 #O_STRICT	= -O3 -ffp-contract=off
-#   (O_STRICT は未検証。LLVM flang は -ffast-math なしでも FMA に縮約するので
-#    -ffp-contract=off を足す)
+#   (O_STRICT は flang 20.1 の逐次で確かめた(x86-64 の Linux。gfortran の
+#    reference と、回した 37 ケースのうち 35 が全桁一致。developer.md §169.4)。
+#    LLVM flang は -ffast-math なしでも FMA に縮約するので -ffp-contract=off を
+#    足す。R8 に -fdefault-double-8 がないと倍精度定数(0.0d0)が 4 倍精度に
+#    なり、コンパイルが通らない)
 #FFLAGS	= -g $(OFLAG) -fopenmp $(RFLAG)
 #LDFLAGS =
 

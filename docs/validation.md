@@ -113,6 +113,7 @@
 | 一様流の上を進む小さな山 | 線形の長波の理論 | `f_time_center = 1` で山の高さが 1.6〜2.2 % 低い。既定は下流へ進む山が 12 % 高く、上流へ進む山が 5 % 低い | [test/timecenter](../test/timecenter/README.md) |
 | 直線水路の等流 | Manning の式 | 水深・流速とも 0.1 % 以内(1 セル幅と 5 セル幅) | [test/uniflow](../test/uniflow/README.md) |
 | 堤防・海岸堤防・畦畔の壁に沿う一様な流れ | Manning の式 | 壁に接する行も流量が 0.011 % 以内で、壁の向こうの水によらない。`f_wall_length = 0` では壁に接する陸の行で 0.77〜0.82 倍 | [test/uniflow](../test/uniflow/README.md) |
+| 開いた辺(側方 Neumann)を斜めに横切る一様な流れ | 底の摩擦だけで減る流れの解析解 | 流速の差 2e-8 m/s 以内で、水深は変わらない。水位を与えたセルの列から流れ出す水の水頭は 0.021 m 高い | [test/stageside](../test/stageside/README.md) |
 | 岸が斜めの川の等流(横断 4〜5 セル) | Manning の式(水深ごとの和) | 流量は床が平らで 0.94〜1.02 倍、岸が斜めだと 0.67〜0.92 倍(水深 5〜17 % 深い)。エッジ水深をそろえる設定なら 0.79〜0.99 倍 | [test/rivsect](../test/rivsect/README.md) |
 | 1 セル幅の河道へ横から入る流れ | 空間変化流の常微分方程式 | 水深 0.998〜1.000 倍。90° の屈曲による余分な損失は 0.000 m | [test/bendloss](../test/bendloss/README.md) |
 | 段落ちの水面形と跳水の位置 | 限界流・不等流・跳水の 1 次元の理論 | 池の水深 ±1.2 %。落ちる手前の棚の上は 4〜10 % 深く、跳水は 50〜112 m(1〜2 セル)上流に立つ | [test/brink](../test/brink/README.md) |
@@ -162,7 +163,6 @@
 - [test/sliver](../test/sliver/README.md) — 幅がほぼ 0 の河道セルを足しても、河道の水位がほとんど変わらない
 - [test/wallpond](../test/wallpond/README.md) — 壁の裏にたまった水が、壁の前の水位を変えない
 - [test/stairbank](../test/stairbank/README.md) — 上げ下げで、同じ流量の水深がそろう(差は最大 0.30 m)。角のセルのせき上げ 1.9〜4.9 m は残る
-- [test/stageside](../test/stageside/README.md) — 水位を与えた列から流れ出す水が、定常で岸沿いに一様になる。水頭は与えた水位より 0.021 m 高い
 - [test/sublattice](../test/sublattice/README.md) — 格子幅の逆回りの渦が減り、滑らかな渦は残る
 - [test/inflowadv](../test/inflowadv/README.md) — 流入の列の流れが揺れず、流入口で水頭がほとんど増えない(最大 0.032 m)
 - [test/stg](../test/stg/README.md) — 旧互換の STG 格子で、雨の水量が保たれる
@@ -360,8 +360,8 @@
 | 防波堤の陰に回り込む波 | 独立な計算(同じ離散の式を別の解き方で解く) | 最大 2.8e-5 m(沖の波高 1 m)。幾何光学の解とは、陰の縁で最大 0.074 m 違う | [test/wfshadow](../test/wfshadow/README.md) |
 | 波の反射 | 直立壁の解析解・独立な計算(別の解き方) | 2.4e-8 m・6.3e-8 m 以内。流れと組み合わせると、領域を半分にした計算の流速が、全体の計算と 11〜19 % 違う | [test/wfreflect](../test/wfreflect/README.md) |
 | 波による水位の低下・上昇と沿岸流 | Longuet-Higgins・Stewart の式、Bowen らの式、運動量の釣り合い | 低下 0.17 %、上昇の勾配 0.95〜0.99 倍、沿岸流は最大の流速の 0.9〜2.9 % 以内 | [test/wfcurrent](../test/wfcurrent/README.md) |
-| 流れの上の波の変化 | 波の作用量の保存・波が進めなくなる流速 | 逆流 1.9e-6、順流 1.05e-4 | [test/wfdoppler](../test/wfdoppler/README.md) |
-| 波による砂の巻き上げと輸送 | 独立な計算(Soulsby 1997・Ruessink ら 2012 の式) | 5e-7 以内(底面の乱れは 1.1e-5) | [test/wfsed](../test/wfsed/README.md) |
+| 流れの上の波の変化 | 波の作用量の保存・波が進めなくなる流速 | 逆流 1.2e-7、順流 1.05e-4 | [test/wfdoppler](../test/wfdoppler/README.md) |
+| 波による砂の巻き上げと輸送 | 独立な計算(Soulsby 1997・Ruessink ら 2012 の式) | 5e-7 以内(底面の乱れは 1.0e-5) | [test/wfsed](../test/wfsed/README.md) |
 | 波が打ち上がる範囲の砂の輸送 | Larson ら (2004) などの式 | 4.9e-15(格子に 45° の汀線は 2.6e-7 以内) | [test/wfswash](../test/wfswash/README.md) |
 | 汀線の凹凸の減衰と成長 | Ashton・Murray (2006) の線形理論 | 減衰の速さ 1.03 倍、成長の速さ 0.77 倍 | [test/wave_shore](../test/wave_shore/README.md) |
 

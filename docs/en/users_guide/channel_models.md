@@ -628,7 +628,8 @@ compared with the runs of a resolved levee, not with measurements.
 - **For such rivers, run both a fixed bed and a ground with an assumed scour, and present the results as a range.** The former
   underestimates the discharge; the latter, given a large scour from the start, overestimates the discharge soon after the breach.
   Surveys of past breaches give an idea of the size of the scour to assume. The one on the Mississippi River was about 20 m deep and
-  about 500 m wide at the breach and extended 2.2 km inland, with a mean width of 350 m[^jacobson97].
+  about 500 m wide at the breach and extended 2.2 km inland, with a mean width of 350 m[^jacobson97]. The discharge with a given scour also
+  depends on the roughness of the land (in this example, from 0.7 to 1.3 times the roughness coefficient, 16 % more to 11 % less).
 - **The sediment of the levee body that falls into the breach is not counted.** A virtual wall has no volume. In the laboratory
   experiment with a sand levee, the floor of the breach was scoured 3–6 cm deeper than measured on average (10–20 % of the height of
   the levee). The same happens when a resolved levee is lowered by prescribed bed motion, because the soil by which it is lowered does
