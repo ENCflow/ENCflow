@@ -130,7 +130,7 @@
 | 2 | mud | param_mud.txt | 1600 × 2600 m、1.5 m | 30 m³/s、泥 0.001 | 泥を増やす | 4000 h | 3.5 時間 |
 | 3 | varq | param_varq.txt | 1200 × 1600 m、1.5 m | 出水 30 / 低水 6 m³/s を 20 分ずつ、泥 0.0005 | 流量の変動 | 4000 h | 2 時間 |
 | 3 | fix | param_fix.txt | 同上 | 同上 | 流量の変動 + 植生の定着(c_τ 3、T_fix 100 h、粗度の増分比 2、冠水の減衰 T_dec 50 h、河岸の係数 0.5)+ 側岸侵食 | 4000 h | 1.5 時間 |
-| 4 | baseqb | param_baseqb.txt | base と同じ | base と同じ。砂は固定給砂 0.00715 m³/s(base の平均) | 波なしの基準(砂の量を決めて与える) | 1500 h | 1 時間 |
+| 4 | baseqb | param_baseqb.txt | base と同じ | base と同じ。砂は固定給砂 0.00715 m³/s(base の平均とほぼ同じ) | 波なしの基準(砂の量を決めて与える) | 1500 h | 1 時間 |
 | 4 | wave | param_wave.txt | 同上 | 同上 | 沖波(有義波高 0.6 m、周期 6 s、東南東から入射角 30°)の沿岸漂砂 | 1500 h | 1 時間 |
 | 5 | wfsed | param_wfsed.txt | 同上 | 同上 | wave と同じ波(方向分散 20°)を、沿岸の波浪場と、波による攪拌・輸送、遡上域の輸送で | 1500 h | 50 分 |
 | 6 | notide | param_notide.txt | base と同じ(南北の辺は側方 Neumann) | baseqb と同じ | 潮汐なしの基準 | 1490 h(morfac 100) | 40 分 |

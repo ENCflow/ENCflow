@@ -2687,9 +2687,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "bf4edd33b0c8fc548d06098e906a71d084df006e1db985f6533aa78bd80e2092",
-      "target_sha256": "070855200c3cbf5e9c8e17f5ba16d8a5358f9f7fce5e3bf9cf4420cd01a1b7cc",
-      "reviewer": "Claude (Claude Code session; stage 1, the run section and the figure names compared with the source after the recalculation with f_dry_head_cap = 2; the other sections unchanged)",
+      "source_sha256": "ecb9b55942ac2c57042e603f933807805a73ead3431378dd30cf77dcb6cf94e1",
+      "target_sha256": "dfcce2c2a18ed02edd98c59abb5a069ff22793c522313e53eb7097657de968da",
+      "reviewer": "Claude (Claude Code session; stage 1, the run section, the figure names and the baseqb row of the case table compared with the source after the recalculation with f_dry_head_cap = 2; the other sections unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
