@@ -1,0 +1,23 @@
+# Miller City (Len Small levee, Mississippi River mile 34), 1993. Jacobson & Oberg (1997), USGS Circular 1120-J, Table 1
+# hour: local time (the report gives the date only; 12 = noon is assumed). width: surveyed width of the levee break
+# rows marked assumed: 07-15 is the time of the break in the report, 07-16 (100 m) is an assumption of this example
+date,hour,width_m,break_discharge_m3s,discharge_rm35_m3s,note
+1993-07-15,13,0,,,break
+1993-07-16,13,100,,,assumed
+1993-07-18,12,113,,,
+1993-07-19,12,120,,,
+1993-07-26,12,472,5570,,
+1993-07-27,12,478,4920,,
+1993-07-28,12,484,5480,,
+1993-07-30,12,532,5580,,
+1993-07-31,12,,5550,24000,
+1993-08-01,12,539,6720,,
+1993-08-03,12,558,6930,,
+1993-08-06,12,587,7100,,
+1993-08-07,12,,8000,,
+1993-08-09,12,,6600,,
+1993-08-10,12,,7560,22900,
+1993-08-11,12,618,6090,,
+1993-08-18,12,,5130,19500,
+1993-08-19,12,,4730,18200,
+1993-08-25,12,625,2890,,

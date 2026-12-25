@@ -392,7 +392,8 @@ experiments on embankments (§1.3).
 
 To lower the crest by erosion, lower the ground of the breach with [prescribed bed motion](bedmotion.md) (example
 [levee_breach](../../../examples/levee_breach/en/README.md)), or solve it with a [movable bed](geomorph.md) (the example
-[breach_flume](../../../examples/breach_flume/en/README.md) compares both with the measurements of a laboratory experiment).
+[breach_flume](../../../examples/breach_flume/en/README.md) compares both with the measurements of a laboratory experiment, and
+[breach_mississippi](../../../examples/breach_mississippi/en/README.md) with field measurements at the breach of a large river).
 
 ### 4.3 Flow crossing at an angle
 
@@ -553,6 +554,8 @@ does not reach half the experimental one. With `f_overfall = 1` the arrival time
   terrain.
 - **[examples/breach_flume](../../../examples/breach_flume/en/README.md)** — the discharge in a laboratory experiment in which a
   sand levee fails by overtopping, computed with a levee made of terrain and with a virtual wall.
+- **[examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md)** — the discharge through the breach of a large
+  river whose bed is lower than the land, computed with a levee made of terrain and with a virtual wall.
 - **[examples/reservoir_sediment](../../../examples/reservoir_sediment/en/README.md)** — the overflow section of a dam made
   of terrain (two-cell crest).
 - **[examples/retention_basin](../../../examples/retention_basin/en/README.md)** — an overflow levee of virtual walls, and
