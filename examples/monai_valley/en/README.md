@@ -18,7 +18,7 @@ has been fitted to the measurements.
 - **The highest run-up, at the end of the valley, depends strongly on the grid.** The measurement is 8.0 to 10.0 cm in six trials,
   9.0 cm on average. The computation gives 7.2 cm with a 2.8 cm grid, 8.2 cm with a 1.4 cm grid (the spacing of the distributed
   terrain), and 8.9 and 9.3 cm with 0.7 and 0.35 cm around the valley. With 1.4 cm or finer it is inside the range of the six trials,
-  but it is still rising at 0.35 cm.
+  but it is still rising at 0.35 cm. Without the error of the grid it would be 10 to 20 % above the mean (an estimate).
 - **The highest levels at the gauges are 0.95 to 1.03 times the measured ones.** The main wave arrives within 0.2 s of the
   measurement; the first rise after the drawdown is 0.2 to 0.3 s late.
 - **The run-up on the two lines beside the valley is too low.** It is 16 % (y = 2.2062 m) and 8 % (y = 2.32 m) below the mean with
@@ -202,10 +202,11 @@ Values are in cm. Those in parentheses are the elevation alone, without the dept
   10 cm, and at its very end neighbouring cells along the valley differ by 1 to 2 cm in elevation. The height reached is cut into
   steps of one cell, so on a coarse grid the front stops short of a step. Each time the spacing is halved the run-up rises by 1.0,
   0.7 and 0.4 cm; the steps become smaller, but it has not settled at 0.35 cm. A trial with 0.175 cm in the valley only (not part
-  of this example) gives 9.7 cm, and judging from the steps it ends up slightly above 10 cm. Without the error of the grid, the
-  computation with these settings would therefore be about 10 % above the measured mean. The value with 0.7 cm agrees with the mean
-  only because the rising values happen to pass it there; it does not mean that 0.7 cm is the right grid. The highest levels at the
-  gauges change by no more than 0.1 times the measured ones with the grid.
+  of this example) gives 9.7 cm. If the steps keep shrinking at the present rate (each 0.6 to 0.75 times the one before), the run-up
+  ends up at 10.2 to 10.7 cm (an estimate of this example). Without the error of the grid, the computation with these settings would
+  therefore be 10 to 20 % above the measured mean and above the upper end of the six trials (10.0 cm). The value with 0.7 cm agrees
+  with the mean only because the rising values happen to pass it there; it does not mean that 0.7 cm is the right grid. The highest
+  levels at the gauges change by no more than 0.1 times the measured ones with the grid.
 - **Within the range of the literature (0.010 to 0.014) the roughness matters by only ±0.2 cm.** Using a value common for real
   coasts, 0.025 to 0.030, directly in the model lowers the run-up a lot (5.7 cm with 0.030). By the similarity law the roughness of
   the model is $`400^{-1/6} = 0.37`$ times that of the prototype, so 0.012 corresponds to 0.033 in reality.

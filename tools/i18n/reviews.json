@@ -743,9 +743,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "84f6db1701c23f160b31b9d32fdf004b425fd6dbe9c4abc0659f4a43d1144cf1",
-      "target_sha256": "3a69de19963a1e33d54073c68fe605eef34ec6308e732e2f862c4b6e4cba6c61",
-      "reviewer": "Claude (AI assistant; compared the changed rows and items of both edits in Japanese and English after merging main)",
+      "source_sha256": "542efc886dc3688eb34f4bc8a42e06ef9f1dee778796b54c142f7b1bfead751a",
+      "target_sha256": "d79c2e451853a0646f429a0e70a5a56a356deba60bf5323411d43b095058c27f",
+      "reviewer": "Claude (AI assistant; compared the changed row in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -4451,8 +4451,8 @@
     {
       "source": "examples/monai_valley/README.md",
       "target": "examples/monai_valley/en/README.md",
-      "source_sha256": "e6953fe3508f943dcf7b68e0ad138c9f3584e0d6c4ad913aa95f3105eff64861",
-      "target_sha256": "e714fdec03c294868f4c6132f4179a940f589e59d7854cf3be40521e6bf62d77",
+      "source_sha256": "4237c529ddf52b660b7ce2d569389b7546305c98f0bd4ad21690a4d1e5b169f8",
+      "target_sha256": "9496b0aad581d10465af70128d41d231f7cefd7507ce1b24ce8fadcc2295d505",
       "reviewer": "Claude (AI assistant; read both languages in full and compared the text and the tables)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
