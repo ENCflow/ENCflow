@@ -499,7 +499,8 @@ does not act in two places.
 **Effect.** In twelve combinations of openings of 1 to 8 cells and walls 1 to 8 cells thick, the discharge coefficient is
 0.96 to 1.06 times that of a shallow water solution on a fine grid (1.07 to 1.75 times with 3; Figure 5(d);
 [test/gateflow](../../../test/gateflow/en/README.md)). In straight channels, on uniform slopes and in valleys, $`c = 0`$ and
-the result is exactly the same as with 3. The remaining differences are in §7.
+the result is exactly the same as with 3. With a moving bed, tiny irregularities of the ground along a bank get a correspondingly
+tiny $`c`$, and the last digits of the results may change. The remaining differences are in §7.
 
 **Where it can be used.** It acts only with the full dynamic wave (`f_govequation = 0`) and the momentum-conserving advection
 schemes (`f_advection_scheme = 2` and `3`); otherwise it is the same as 3 (the start-up message says so). Keep

@@ -518,11 +518,11 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "77b0f104bd1ee13b52e4384866302736d21f207ccd9252afd20fd81a3848776c",
-      "target_sha256": "0a8487270f970073b31db62587848d5c20c9953f37f3f1710a740b73fe8d5db9",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "c90832f9021d463ecc118056e76fdd4d5f88080ead2aa4447f826996db3d2d6b",
+      "target_sha256": "f5972351d1015590c67cb46532a0bc3033c94784ccd68c77dff620aedc23da08",
+      "reviewer": "Claude (AI assistant; checked the added remark on moving beds in section 5.4 against the source)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/record.md",
