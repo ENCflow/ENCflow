@@ -195,8 +195,8 @@ The causes were separated with runs that change one condition at a time and with
 
 ![Effect of the method of computation, and of the flats and marshes](figs/cause.svg)
 
-The upper row of the figure shows the method of computation (runs of 6 days), and the lower row the runs with and without the flats and marshes (32
-days).
+The upper row of the figure shows the method of computation (runs of 6 days), and the lower row the runs with and without the flats and marshes (runs
+of 32 days).
 
 ### Comparison with a one-dimensional model
 
@@ -259,8 +259,9 @@ observations. This cannot be the answer, however.
 - **The flow through the river then falls short of the measured flow.** On 21 August 1957 the U.S. Geological Survey (USGS) measured depth
   and velocity again and again at 34 points across the river from the Delaware Memorial Bridge, 51 km from the boundary, and obtained the flow over
   one tide[^miller]. The flow through the bridge is the change with time of the volume stored above it, so it follows from the predicted tide of that
-  day and the elevation data, whatever the roughness (panel (a) of the figure above). The water that passed the bridge on the ebb and on the flood is 0.91 and 0.83 times the measured amount if water is stored in
-  the marshes, and 0.72 and 0.61 times if it is not. Above the bridge, the marshes do not store too much water; if anything, they store too little.
+  day and the elevation data, whatever the roughness (panel (a) of the figure above). The water that passed the bridge on the ebb and on the flood is
+  0.91 and 0.83 times the measured amount if water is stored in the marshes, and 0.72 and 0.61 times if it is not. Above the bridge, the marshes do
+  not store too much water; if anything, they store too little.
 - **M4 is too large, and M2 arrives 20 minutes too early.**
 
 The cells to compute were chosen only by their elevation and their connection to the river, so they include land that the tide does not reach. Of

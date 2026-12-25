@@ -806,7 +806,8 @@ in Part I of the user's guide.
 
 <a id="uc-tidal-river"></a>**Tides travelling up a river (amplification, lag, shorter-period parts)**
 - Give the tide of a station to the sea cells at the downstream end (make_init.py of the example adds up the tidal
-  constituents). Feed the river flow in as internal sources, and include the flats and marshes up to the head of tide.
+  constituents). Feed the river flow in as internal sources, and include the flats and marshes up to the head of tide
+  (check the low land behind dikes on maps of the wetlands and levees, and leave it out).
 - In a river with sloping banks the default settings add extra resistance, and the tide comes out too small upstream.
   `f_hcap_upwind = 3` with `f_dry_head_cap = 5` reduces it.
 - The parts with periods of 6 and 4 hours that grow in shallow water depend strongly on the area of the marshes and flats

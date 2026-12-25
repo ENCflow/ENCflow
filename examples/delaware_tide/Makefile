@@ -5,7 +5,7 @@
 #   make sens     感度のケース(M2・M4・M6 だけの潮位で 6 日。エッジ水深・湿地の粗度・干潟・運河・川の流量)
 #   make fine     感度のケースのうち、格子 100 m のもの(ほかの感度のケースの 7 倍の計算量)
 #   make figs     図(日英)と数表(英語。plot_results.py)
-#   make scan     1 次元の計算で条件を変えた表(英語。model_1d.py。ENCflow の結果は使わない)
+#   make scan     1 次元の計算の表と、観測の潮から求めた橋の流量・粗度(英語。model_1d.py。ENCflow の結果は使わない)
 #   make clean    リンクと生成物を削除する(data_noaa/ は残す)
 # data_noaa/ は NOAA と USGS の公開データ(README。取り直すのは fetch_noaa.py)
 
