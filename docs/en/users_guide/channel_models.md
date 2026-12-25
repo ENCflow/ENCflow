@@ -270,7 +270,7 @@ boundary faces take $`q_b`$.
 - **Channel cells side by side.** Besides the cells along the flow, $`L_{\mathrm{ch}}`$ also includes the distance to a
   channel cell lying beside it. When a river is represented by two or more rows of cells, $`f_w`$ becomes larger than the
   fraction occupied by the river, the storage increases and the leading edge of a flood is late (for the size of the
-  effect and the choice of the grid see [Channels](channel.md#limits-on-coarse-grids); developer.md §244.6).
+  effect and the choice of the grid see [Channels](channel.md#limits-on-coarse-grids); developer.md §245.6).
 - **Edges where the conveyance cap applies.** The conveyance cap $`q = \min(W/\text{face length}, 1)`$ applies to
   channel–channel edges and to the faces against the sea cells of the sea mask (fn_sw) (the river mouth of a width
   channel = a channel of the same width continuing into the sea), and not to channel–landside edges (the exchange
