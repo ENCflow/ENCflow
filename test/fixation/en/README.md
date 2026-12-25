@@ -65,6 +65,7 @@ the scour at the inflow end, which has no sediment supply, and at the free-outfl
 | susp_on | on + suspended sediment (equilibrium concentration by the linear excess-shear formula; `f_esform = 1`) | 8 |
 | susp_on2 | on + suspended sediment (Itakura–Kishi formula; `f_esform = 2`) | 8 |
 | susp_on3 | on + suspended sediment (pickup function of van Rijn; `f_esform = 3`, default coefficient) | 8 |
+| susp_mix | susp_on + rearranged discharges for the suspended sediment (`f_scalar_flux = 1`) + transverse mixing of natural size, 0.15 h u* (`susp_disp_t = 0.15`) | 11 |
 | sub | on + prescribed bed motion (`fn_bedmotion`): between 20 and 21 minutes, while the bar is submerged, all cells subside equally by 0.2 m (twice dz_reset) | 10 |
 | rt1 → rt2 | rough split into two runs at 10 minutes; rt2 restarts from the save of rt1 | 1, restart agreement |
 
@@ -235,6 +236,17 @@ $`-360\ln(1 - a^{\mathrm{on}})`$.
 \max\left|z^{\mathrm{sub}} - \left(z^{\mathrm{on}} - 0.2\ \mathrm{m}\right)\right| < 10^{-9}\ \mathrm{m}
 ```
 
+**11. Without the transverse mixing by the numerical error, the suspended sediment does not reach the interior of the
+bar** (susp_mix). The mean on the right-hand side is that of the bar of susp_off.
+
+```math
+\min_{\text{bar}}\Delta z \ge 0,
+\qquad
+\overline{\Delta z} > \overline{\Delta z}^{\,\mathrm{off}} + 0.02\ \mathrm{m},
+\qquad
+\max_{\text{rows 14, 15}}\Delta z \le 0.001\ \mathrm{m}
+```
+
 `Run.sh` also checks that `state.dat` and `geomorph_fixation.dat` of `save_rt/`, restarted as rt1 → rt2, are
 byte-identical to the straight run rough. There is no comparison with a reference.
 
@@ -261,6 +273,7 @@ reach, and the grey band marks the rows of the bar.
 | 8 | smallest and mean Δz of the bar (susp_on / susp_on2 / susp_on3) and the mean of susp_off | 0.4, 49.5 mm / 0.4, 58.2 mm / 0.1, 57.0 mm and −1.8 mm | smallest positive, means differ by more than 20 mm | pass |
 | 9 | relative deviation of decay / differences in banks and channel | 6.43e-13 / 0, 0 | below 1e-3 / 0 | pass |
 | 10 | difference of $`a`$ between sub and on / remainder of the ground-level difference after removing the subsidence | 0 / 2.5e-13 m | 1e-9 / 1e-9 m | pass |
+| 11 | smallest and mean Δz of the bar / largest Δz of rows 14 and 15 in susp_mix | 0, 34.7 mm / 0.2 mm | at least 0, means differ by more than 20 mm / at most 1 mm | pass |
 | restart | saves of rt1 → rt2 and rough | byte-identical | identical | pass |
 
 | Configuration | a of the bar (means at 10, 20, 30 minutes) | mean Δz of the bar (mm) | range of Δz of the bar (mm) | Δz of row 12 (mm) | Δz of row 13 (mm) |
@@ -274,6 +287,7 @@ reach, and the grey band marks the rows of the bar.
 | susp_on | 0.811, 0.838, 0.838 | +49.5 | +0.4 to +150.9 | −200.5 | +142.5 |
 | susp_on2 | 0.811, 0.838, 0.838 | +58.2 | +0.4 to +175.1 | −294.1 | +165.6 |
 | susp_on3 | 0.811, 0.846, 0.846 | +57.0 | +0.1 to +187.6 | −951.1 | +166.1 |
+| susp_mix | 0.811, 0.838, 0.838 | +34.7 | 0 to +113.0 | −155.8 | +104.1 |
 
 - At 10 minutes $`a`$ matches the analytic solution within 4.0e-14 in the saved values in every cell of the bar and the
   banks; the error of 2.4e-5 in the text output is the rounding of the 4-decimal print. The banks that stay dry follow the
@@ -298,6 +312,15 @@ reach, and the grey band marks the rows of the bar.
   without fixation (−1.8 mm) is 2.5–3 times the bound of 20 mm. Most of the deposit is in row 13, however; rows 14 and 15
   gain +0.1 to +9 mm, and the smallest gains of +0.1 mm (susp_on3) and +0.4 mm (the other two) are close to the bound
   of 0.
+- **The suspended sediment that settled on this bar was carried there by the numerical error.** In a straight channel
+  hardly any water flows towards the bar, so only transverse mixing can bring suspended sediment onto it. In susp_on,
+  row 13 gains 37 mm and row 14 gains 5 mm more than in on, which has no suspended sediment (+105.0 mm in row 13, deposited
+  from bed load). What carried this sediment is the numerical error by which the diagonal links mix it with the
+  neighbouring rows ([effects of numerical diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact)).
+  In susp_mix, where the error is removed (`f_scalar_flux = 1`) and transverse mixing of natural size (0.15 h u*) is
+  added, row 13 is almost the same as in on (+104.1 mm) and rows 14 and 15 gain at most 0.2 mm. Even with the stronger
+  mixing of 0.6 h u*, row 13 gained 110 mm and row 14 0.3 mm (a computation not included in Run.sh). Sand of 0.2 mm
+  settles before it is mixed into the interior.
 - In susp_on3 the channel is scoured by 0.95 m in row 12 (5 times susp_on, 3 times susp_on2), and the run warns that the
   volume concentration exceeded the dilute limit of 0.1 (at most 0.146). The formula takes the shear by the roughness of
   the grains, but this configuration evaluates it with the roughness of the channel, n = 0.03, so the pickup comes out
@@ -322,6 +345,8 @@ reach, and the grey band marks the rows of the bar.
   trench in row 12) follows from the rules of the model (deposition is not hindered, only erosion is stopped) and is not
   judged. Vertical deposition on bars in real rivers comes mainly from the fine fraction of suspended sediment
   (developer.md §84.7).
+- Item 8 checks only that the fixed bar captures the suspended sediment that arrives. The amount that arrives is set by
+  the mixing of the numerical error (item 11), so the thickness of the deposit is not checked as a prediction.
 - There is a single flood in a straight channel. The development of a meandering channel under repeated floods and low
   water is shown by `param_fix.txt` and `param_fixsusp.txt` of the example
   [examples/meander](../../../examples/meander/en/README.md).
@@ -334,14 +359,14 @@ reach, and the grey band marks the rows of the bar.
 
 ```
 make
-./Run.sh            # serial (12 runs; at most about 9 minutes on 1 thread)
+./Run.sh            # serial (13 runs; at most about 10 minutes on 1 thread)
 ./Run_MPI.sh 2      # MPI (N ranks; default 2)
 python3 Fig.py      # draws Figures 1 and 2 into figs/ (English labels: python3 Fig.py en, into en/figs/)
 ```
 
 There is no comparison with a reference. `Check_fixation.py` and the restart comparison of `Run.sh` judge pass or fail.
 `Run.sh` copies the final states to `save_<configuration>_serial/`, and `Run_MPI.sh` also checks that the MPI
-`state.dat` and `geomorph_fixation.dat` are byte-identical to them (with the default build and np = 2, all 10
+`state.dat` and `geomorph_fixation.dat` are byte-identical to them (with the default build and np = 2, all 11
 configurations agree). A computation not included in Run.sh: the saves of serial and MPI (np = 2, 4) runs built with
 strict math flags (-O2 -ffp-contract=off) are byte-identical (developer.md §84.6, §84.8), and np = 2, 4 are recorded as
 byte-identical to the serial run with the `-Ofast` flags too (§84.13).
@@ -349,9 +374,9 @@ byte-identical to the serial run with the `-Ofast` flags too (§84.13).
 | File | Contents |
 |---|---|
 | `make_init.py` | generates the ground (`zinit.txt`), the initial depth (`hinit.txt`) and the soil thickness (`sdinit.txt`); shares the rows of the channel and the bar and the columns of the judged reach with `Check_fixation.py` and `Fig.py`. With `bm` it also makes the displacement history of configuration sub (`bm_*.txt`) |
-| `param_off.txt` and 11 others | parameters of each configuration |
-| `Run.sh`, `Run_MPI.sh` | generate the inputs, run the 12 configurations, judge, compare the restart |
-| `Check_fixation.py` | the pass criteria (items 1–10) |
+| `param_off.txt` and 12 others | parameters of each configuration |
+| `Run.sh`, `Run_MPI.sh` | generate the inputs, carry out the 13 runs, judge, compare the restart |
+| `Check_fixation.py` | the pass criteria (items 1–11) |
 | `Fig.py` | Figures 1 and 2 |
 | `result_<configuration>/` | output of H, V, Z, Sd and Fx (0, 10, 20, 30 minutes) |
 | `save_<configuration>/` | final state (`state.dat`, `geomorph_fixation.dat`); `save_rt1/` is the save of rt1 at 10 minutes |
@@ -362,12 +387,14 @@ byte-identical to the serial run with the `-Ofast` flags too (§84.13).
   it and choose its values
 - [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — the parameters `f_fixation`, `fix_tfix`,
   `fix_ctau`, `fix_dzreset`, `fix_cn`, `fix_tdec`
+- [Numerical diffusion by diagonal-edge fluxes](../../../docs/en/users_guide/diagonal_diffusion.md) §2, §3 — the numerical
+  error that mixes suspended sediment with the neighbouring rows, and how to remove it
 - [Prescribed bed motion](../../../docs/en/users_guide/bedmotion.md) §10 — displacement of the ground and the rules that
   measure erosion
 - developer.md §84.6 (fixation), §84.8 (capture of suspended sediment and dynamic roughness), §84.13 (decay under water
   and the bank coefficient), §84.12 (checking the coefficients against the literature), §84.7 (conveyance of the rows
   next to the walls), §214 (the pickup function of van Rijn), §219 (displacement of the prescribed bed motion and the
-  reference level of erosion)
+  reference level of erosion), §251 (rearranged discharges and the transverse mixing of suspended sediment)
 - docs/meander_plan.md §3.4 (study of fixation)
 - [test/berode](../../berode/en/README.md), [test/bendsed](../../bendsed/en/README.md),
   [test/repose](../../repose/en/README.md)

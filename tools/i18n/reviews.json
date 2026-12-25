@@ -572,8 +572,8 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "c59f35b69ecaea67e50f49fa74b40c0976883d7035378419fc9fae2cbe784bd8",
-      "target_sha256": "61af66108bf3d5b582f5b949fbbf36cf46c05e43226737e6538e21d45cce65f8",
+      "source_sha256": "df8d8b20b6abd49fe3e1fad1935e9a39e082ccc23b4518af00b8ed7026c5f029",
+      "target_sha256": "fc3a896a7440dd5f267a84c430475650c83538938f05cf301d75368f99a44993",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -743,8 +743,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "fc792a16b77639559c183ca6516f3edc3e0db4266bd6af13fb82c355acdbcdee",
-      "target_sha256": "f0a4f93cf889ab17f441f5e9e4aa825c1d0e3d62ab8e420f746a3e26bf03d5fb",
+      "source_sha256": "e7674b4df3ef2549abaf951de0f200b9b8649478d81e60387a4e0511b4f89876",
+      "target_sha256": "d132ca64e3569d63023249f370f93a8dae436f6e1fc2dcfd1b0250ae58ea3bc0",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -8663,11 +8663,11 @@
     {
       "source": "test/fixation/README.md",
       "target": "test/fixation/en/README.md",
-      "source_sha256": "a3d935c9c048254ff5873a71a0bfdc7ca1b59722024f95078082118f374559be",
-      "target_sha256": "aaf4d19d69b364368b042f68701f59b5b2f400f49378a3e215eaec630b3313de",
-      "reviewer": "Claude (Claude Code session; the two texts differ from the reviewed pair only in the section numbers of the developer notes)",
+      "source_sha256": "75fc6cf5c1f15fea36e67ed44ae81550bb1a91cdfdcbb4ec6bc5a5ed39ed096c",
+      "target_sha256": "8b24b538d064c1bc41598eac3ffcbff63c9035756b9f0712bc221452b4028cba",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/fixation/figs/result.webp",
@@ -10517,11 +10517,11 @@
     {
       "source": "test/secsusp/README.md",
       "target": "test/secsusp/en/README.md",
-      "source_sha256": "a1a563690e729db5d4e4b4d6dd7050266a90e78a54b9c119be349eb69b622824",
-      "target_sha256": "a38abf40bfd1f9bed1af32a53c114f18a4ab33484194eeaf61c1a9d450173873",
-      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
+      "source_sha256": "25c43a417407e86fdfad716bddcf3cad28119693435849fb30b5a179280d0f57",
+      "target_sha256": "d33c612e1b57bd273010f463ad20c10bb25276d05a8eab5c6a98b83859fdef12",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/secsusp/figs/result.webp",
@@ -11318,11 +11318,11 @@
     {
       "source": "test/tracer/README.md",
       "target": "test/tracer/en/README.md",
-      "source_sha256": "1510a06f6c411280a76556a9b58d57c25a1d1c32492e1dafd4ecfa3504a4d94b",
-      "target_sha256": "0480a49a2542ebffd88fd2d78cd09d74da1fa916434c9c8358d024ab30f293e1",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "79d36e6ef7bc795ea1b93b5f837839ec9d18a34f103564025d53b14ac83bbe42",
+      "target_sha256": "3f1afd098776a25cfb97f601fcba95e4eb0c081c6a26fb7a7ef0c757fb2c757b",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/tracer/figs/setup.webp",
@@ -11336,11 +11336,11 @@
     {
       "source": "test/tracer/figs/tracer.webp",
       "target": "test/tracer/en/figs/tracer.webp",
-      "source_sha256": "3603ec0ad02ec22617936ede839d9cf413bacaa7ed63eef06064c012bbec910d",
-      "target_sha256": "0aa4baf1c81a1623d8b6ecb6c1e7a5e57789f34df09afbdf66862dbf594bf276",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "cf632d2495c1bcc4f6599d6867d93f3a92cec252f4c68662913eacddeff90c50",
+      "target_sha256": "0de71c06fe0cb70ddcf770bb9fd49e4b4bf41fecef8a5cc2babc20b2be128779",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/uniflow/README.md",

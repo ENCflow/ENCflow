@@ -29,6 +29,9 @@
 #     (10) 沈下(sub: on + 20〜21 分に全セルを同じだけ D_SUB 動かす規定底面運動。§219): 変位は定着面からの
 #         侵食ではないので、終了時の a が on と TOL_A 以内、地盤高が on + D_SUB と TOL_A 以内(全セル)。
 #         定着面が一緒に動かないと、変位が dz_reset を超えた時に、水没した砂州の a が 0 に戻って削られる
+#     (11) 横の混合の出どころ(susp_mix: susp_on + 運ぶ流量の組み替え f_scalar_flux = 1 + 自然の大きさの横の混合
+#         susp_disp_t = 0.15。§251): 砂州は削られず(Δz >= 0)、平均 Δz は定着なしより DZ_SUSP 以上大きいが、
+#         奥の 2 行には DZ_IN を超えて積もらない(susp_on の奥の堆積は、斜めのエッジの数値の混合が運んだもの)
 #   リスタート往復(rough と同じ設定の rt1 → rt2)と MPI の一致は Run.sh /
 #   Run_MPI.sh が cmp で見る
 import sys, struct, os, math, glob
@@ -38,7 +41,7 @@ from make_init import NX, NY, J1, J2, JB1, JB2, I_RAMP, I_END, D_SUB
 T1, TFIX = 600.0, 0.1 * 3600.0
 DZRESET_WEAK = 0.002
 TOL_A, TOL_TXT, DZ_ERO, NMIN = 1.0e-9, 1.0e-4, 0.005, 10
-RATIO_V, TOL_QSEC, DZ_SUSP, Q_IN = 0.7, 0.05, 0.02, 1.7   # Σ V h dy はセル中心値の近似。既定の f_opening_dynamic = 3 で壁際の行の V が Manning に揃い on +3.4 %
+RATIO_V, TOL_QSEC, DZ_SUSP, DZ_IN, Q_IN = 0.7, 0.05, 0.02, 0.001, 1.7   # Σ V h dy はセル中心値の近似。既定の f_opening_dynamic = 3 で壁際の行の V が Manning に揃い on +3.4 %
 
 
 def read_rec(f):
@@ -179,6 +182,21 @@ for tag in ("susp_on", "susp_on2", "susp_on3"):
     print("(8) suspended sediment %-8s: bar Δz min %.4f (> 0), mean %.4f vs no fixation %.4f (difference > %.2f m) : %s"
           % (tag, min(dzs), sum(dzs) / len(dzs), sum(dz_off) / len(dz_off), DZ_SUSP, "PASS" if g8 else "FAIL"))
     ok = ok and g8
+
+# (11) 計算の誤差の横の混合を除くと、浮遊砂は砂州の奥へ届かない(自然の大きさの横の混合を足しても)
+z1_om, z3_om = load_txt("on", "Z", 1), load_txt("on", "Z", 3)
+rowm = lambda z1, z3, j: sum(at(z3, ij) - at(z1, ij) for ij in bar if ij[1] == j) / sum(1 for ij in bar if ij[1] == j)
+z1m, z3m = load_txt("susp_mix", "Z", 1), load_txt("susp_mix", "Z", 3)
+dzm = {ij: at(z3m, ij) - at(z1m, ij) for ij in bar}
+dz_in = max(v for ij, v in dzm.items() if ij[1] > JB1)
+mean_m = sum(dzm.values()) / len(dzm)
+g11 = min(dzm.values()) >= 0.0 and mean_m > sum(dz_off) / len(dz_off) + DZ_SUSP and dz_in <= DZ_IN
+z1s, z3s = load_txt("susp_on", "Z", 1), load_txt("susp_on", "Z", 3)
+print("(11) no mixing by the scheme (susp_mix): bar Δz min %.4f (>= 0), mean %.4f, inner rows max %.4f (<= %.3f m) : %s"
+      % (min(dzm.values()), mean_m, dz_in, DZ_IN, "PASS" if g11 else "FAIL"))
+print("     row next to the channel, difference from on (no suspended sediment): susp_on %+.4f, susp_mix %+.4f m"
+      % (rowm(z1s, z3s, JB1) - rowm(z1_om, z3_om, JB1), rowm(z1m, z3m, JB1) - rowm(z1_om, z3_om, JB1)))
+ok = ok and g11
 
 # (9) 冠水減衰(decay): 水没した砂州の a は水没時刻から exp(−t/T_dec) で落ち、乾いた河岸は on と同じ
 TDEC = 0.1 * 3600.0

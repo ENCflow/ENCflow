@@ -7,14 +7,16 @@
 In a straight channel with uniform flow, this check measures the numerical diffusion of the computation that carries surface
 scalars (here a water-quality substance) and compares it with the theoretical values from the modified equation of
 first-order upwind (longitudinal $`D = u\Delta x(1 - Cr)/2`$, transverse $`D_y = 0.293\,u\Delta y`$). It also checks how much the
-default per-link MUSCL (`f_scalar_scheme = 3`) reduces it. The mechanism is described in §7 of
+default per-link MUSCL (`f_scalar_scheme = 3`) reduces it, and that rearranging the carrying discharges (`f_scalar_flux = 1`)
+removes the transverse diffusion. The mechanism is described in §7 of
 [advection schemes](../../../docs/en/users_guide/advection.md#7-advection-scheme-of-the-scalar-transport-f_scalar_scheme) and §2.2
 of [numerical diffusion by diagonal-edge fluxes](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-mechanism).
 
 The longitudinal diffusion coefficient of first-order upwind is 1.03–1.07 times the theoretical value and the transverse one
 0.93 times (only the 90 min output of the 20 m grid gives 0.89 times, because part of the front has left through the outlet).
 MUSCL reduces the longitudinal diffusion to 0.07–0.20 times and the transverse one to 0.07 times that of first-order upwind,
-and the concentration does not leave the range 0–100 mg/L.
+and the concentration does not leave the range 0–100 mg/L. With the rearranged discharges added, the transverse diffusion
+becomes 0 and the plume of the point source does not leave the row of the source.
 
 **Contents**
 
@@ -48,7 +50,8 @@ first-order upwind.
 | Physical mixing and decay | none (water-quality default) |
 | Duration and output | configuration A 90 min, concentration maps every 10 min; configuration B 120 min, once at the end |
 
-There are 8 configurations. `f_scalar_scheme` selects the face value of scalars (1: first-order upwind, 3: per-link MUSCL).
+There are 9 configurations. `f_scalar_scheme` selects the face value of scalars (1: first-order upwind, 3: per-link MUSCL).
+Only the last configuration rearranges the carrying discharges so that neighbouring rows do not mix (`f_scalar_flux = 1`).
 
 | Configuration | param | Δx = Δy | dt | `f_scalar_scheme` | Items judged |
 |---|---|---|---|---|---|
@@ -57,6 +60,7 @@ There are 8 configurations. `f_scalar_scheme` selects the face value of scalars 
 | A, Δ 20 m, dt 2 s | `param_a20.txt` | 20 m | 2 s | 1 | 2 |
 | B | `param_b.txt` | 10 m | 1 s | 1 | 3 |
 | MUSCL versions of the four | `param_m.txt`, `param_a10dt2_m.txt`, `param_a20_m.txt`, `param_b_m.txt` | same | same | 3 | 4, 5, 6 |
+| B, MUSCL + rearranged discharges | `param_b_mf.txt` | 10 m | 1 s | 3 | 7 |
 
 The advection term of the flow uses scheme 1 (cell-centred gradient) to keep the flow uniform: segment inflow combined with
 the momentum-conserving advection (schemes 2 and 3) excites a discharge oscillation in a straight channel
@@ -125,6 +129,11 @@ r = \frac{c_{up} - c_{uu}}{c_{dn} - c_{up}},
 \psi(r) = \frac{r + |r|}{1 + |r|}
 ```
 
+**Rearranging the carrying discharges.** The transverse diffusion above does not come from the choice of the face value but
+from giving part of the discharge to the diagonal links. `f_scalar_flux = 1` redistributes only the discharges that carry the
+scalars, without changing the water budget of any cell. For uniform flow along a grid axis everything moves to the axial
+links, so $`D_y`$ = 0. The theory and the check for oblique flow are in [test/scalarflux](../../scalarflux/en/README.md).
+
 **Comparison with physical dispersion.** The friction velocity of this channel is $`u_* = \sqrt{ghS}`$ = 0.094 m/s. The
 longitudinal dispersion coefficient of open channels $`5.93\,h u_*`$[^elder59] is 0.56 m²/s and the transverse mixing
 coefficient $`0.15\,h u_*`$[^fischer79] is 0.014 m²/s; the numerical diffusion of first-order upwind (4.5 m²/s, 2.9 m²/s) is 8 and
@@ -146,7 +155,7 @@ coefficient $`0.15\,h u_*`$[^fischer79] is 0.014 m²/s; the numerical diffusion 
 
 ## Pass criteria
 
-`Run.sh` makes six judgements, and the case passes when all of them hold. Items 2–6 are `Check_tracer.py`.
+`Run.sh` makes seven judgements, and the case passes when all of them hold. Items 2–7 are `Check_tracer.py`.
 
 **1. Agreement with the reference** (`param.txt` only; `../Scripts/Run_case.sh`, `Compare_ref.sh`). Each number of
 `result/Log.txt` and `result/wq.csv` is compared with the number at the same position in `reference/`, and every printed digit
@@ -211,6 +220,15 @@ from 10 to 90 minutes satisfies:
 0 \le C \le 100\,(1 + 10^{-9})
 ```
 
+**7. Rearranging the discharges removes the transverse diffusion** (configuration B with MUSCL and rearranged discharges). The
+same $`D_y`$ as in item 3 is computed, and the concentration must have no negative value.
+
+```math
+\frac{\left| D_y \right|}{0.293\,u\,\Delta y} \le 10^{-3},
+\qquad
+\min C \ge 0
+```
+
 ## Results
 
 ![Results: fronts, ratios to the theory, transverse variance, MUSCL ratios](figs/tracer.webp)
@@ -218,7 +236,8 @@ from 10 to 90 minutes satisfies:
 **Figure 2** (a) Fronts of configuration A (Δ 10 m, dt 1 s) at 30, 60 and 90 minutes. The dashed lines are the erfc shape drawn
 with the measured velocity and the theoretical $`D`$. (b) Ratio of the first-order diffusion coefficient to the theory. The grey
 band is the tolerance of items 2 and 3. (c) Growth of the transverse variance in configuration B. The grey area is ±20 % of the
-theoretical slope (drawn through the fitted line at the middle of the range). (d) Ratio of the MUSCL diffusion coefficient to
+theoretical slope (drawn through the fitted line at the middle of the range). With the rearranged discharges the variance does
+not grow (the green line lies on the horizontal axis). (d) Ratio of the MUSCL diffusion coefficient to
 first-order upwind. The grey areas are the tolerances of items 4 and 5.
 
 | Configuration (first order) | Cr | D (30, 60, 90 min) | Theory | D / theory | Judgement |
@@ -234,6 +253,7 @@ first-order upwind. The grey areas are the tolerances of items 4 and 5.
 | A, Δ 10 m, dt 2 s | 0.40, 0.31, 0.28 m²/s | 0.09, 0.07, 0.07 | 0–100.0000 mg/L | pass (items 4, 6) |
 | A, Δ 20 m, dt 2 s | 1.91, 1.66, 1.63 m²/s | 0.20, 0.18, 0.20 | 0–100.0000 mg/L | pass (items 4, 6) |
 | B (transverse, 120 min) | Dy 0.19 m²/s | 0.07 | minimum 0 | pass (item 5) |
+| B (transverse, 120 min), rearranged discharges | Dy 0 | 0 | minimum 0 | pass (item 7) |
 
 The `Log.txt` and `wq.csv` of `param.txt` are identical to the reference (item 1).
 
@@ -248,6 +268,9 @@ The `Log.txt` and `wq.csv` of `param.txt` are identical to the reference (item 1
   $`\sigma_y`$ = 128 m (13 cells) 3 km below the source (133 m when estimated from the theoretical $`D_y`$ alone).
 - With MUSCL the plume stays within $`\sigma_y`$ = 38 m 3 km downstream. The concentration neither falls below 0 nor exceeds
   100 mg/L. The longitudinal ratio is smallest at Δ 10 m, dt 2 s (0.07) and largest at Δ 20 m (0.20).
+- With the rearranged discharges the substance flows only in the row of the source (row 31), and the concentration of the
+  other rows stays 0. A plume in a real river spreads by turbulence, so with this setting the transverse mixing is given by
+  `wq_disp_t`.
 - The tolerances (±20 %, and 0.5 and 0.2 for MUSCL) are wider than the measured deviations (up to 11 % for first-order upwind,
   0.20 for MUSCL). A change of a few percent is not detected by these judgements.
 
@@ -258,17 +281,19 @@ The `Log.txt` and `wq.csv` of `param.txt` are identical to the reference (item 1
 - The flow is uniform and physical mixing (`wq_diff`) is not used. The check of horizontal mixing is in
   [test/wqsalt](../../wqsalt/en/README.md).
 - Numerical diffusion remains with MUSCL as well (longitudinal 0.3–1.9 m²/s, transverse 0.19 m²/s). The transverse value is
-  14 times the physical value (0.014 m²/s). To look closely at peak concentrations or arrival times of fronts, refine the grid.
+  14 times the physical value (0.014 m²/s). Rearranging the discharges removes only the transverse part and does not reduce
+  the longitudinal one (it leaves it unchanged for flow along the grid). To look closely at peak concentrations or arrival
+  times of fronts, refine the grid.
   Integral quantities such as the total mass are fixed by conservation with either scheme.
 - Transport carried with groundwater remains first-order upwind and is outside this check.
-- Only `param.txt` (configuration A, Δ 10 m, dt 1 s, first-order upwind) is compared with the reference. The other 7
-  configurations are seen only by items 2–6.
+- Only `param.txt` (configuration A, Δ 10 m, dt 1 s, first-order upwind) is compared with the reference. The other 8
+  configurations are seen only by items 2–7.
 
 ## How to run
 
 ```
 make                # links to the executables and the inputs z_*.txt, inflow_b.txt (make_init.py)
-./Run.sh            # serial (8 configurations, about 8 minutes or less). Compares param.txt with the reference, runs the 8 configurations and judges items 2–6
+./Run.sh            # serial (9 configurations, about 10 minutes or less). Compares param.txt with the reference, runs the 9 configurations and judges items 2–7
 ./Run_MPI.sh 2      # MPI (2 ranks; ./Run_MPI.sh 4 for 4 ranks)
 python3 Fig.py      # draws Figures 1 and 2 in figs/ (English version: python3 Fig.py en, in en/figs/)
 ```
@@ -282,9 +307,9 @@ CLAUDE.md).
 | File | Contents |
 |---|---|
 | `make_init.py` | makes the ground levels `z_a10.txt`, `z_a20.txt`, `z_b.txt` and the inflow cells `inflow_b.txt` of configuration B (slope 9e-4) |
-| `param*.txt` | parameters of the 8 configurations (table above) |
-| `Run.sh`, `Run_MPI.sh` | run and judgements (items 1–6 serial, item 1 with MPI) |
-| `Check_tracer.py` | items 2–6 (writes the result tables to standard output) |
+| `param*.txt` | parameters of the 9 configurations (table above) |
+| `Run.sh`, `Run_MPI.sh` | run and judgements (items 1–7 serial, item 1 with MPI) |
+| `Check_tracer.py` | items 2–7 (writes the result tables to standard output) |
 | `reference/` | the `Log.txt`, `wq.csv` and `param.txt` compared against, and the build record (`env/`) |
 | `Fig.py` | Figures 1 and 2 |
 | `result*/` | results (`result` is `param.txt`; maps of concentration C and depth H) |
@@ -294,7 +319,9 @@ CLAUDE.md).
 - [Advection schemes](../../../docs/en/users_guide/advection.md) §7 — `f_scalar_scheme` and the MUSCL face value
 - [Numerical diffusion by diagonal-edge fluxes](../../../docs/en/users_guide/diagonal_diffusion.md) §2, §3 — transverse diffusion from the diagonal split, its effects and countermeasures
 - [Water-quality models](../../../docs/en/users_guide/wq_models.md) §1 — state variables and transport (size of the numerical diffusion)
-- developer.md §78 (design of the per-link MUSCL and the decision to make it the default)
+- developer.md §78 (design of the per-link MUSCL and the decision to make it the default), §251 (rearranging the carrying
+  discharges)
+- [test/scalarflux](../../scalarflux/en/README.md) (rearranging the discharges, and the numerical diffusion of oblique flow)
 - [test/wqsalt](../../wqsalt/en/README.md) (horizontal mixing)
 
 ## References

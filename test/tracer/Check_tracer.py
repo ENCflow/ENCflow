@@ -11,12 +11,16 @@
 #   MUSCL(f_scalar_scheme = 3。result_m*): 同じ量を求め、1 次風上に対する
 #     比が縦断 0.5 以下・横断 0.2 以下であること、濃度場に負値も初期濃度を
 #     超える値も出ないこと(正値性・単調性)を検定する。
+#   組み替え(f_scalar_flux = 1。result_mf_b): 格子に沿う一様流では軸のリンクだけで運ぶ
+#     ので、構成 B の横断の拡散は 0 になる。Dy が理論値 0.293·u·dy の TOL_FLUX 倍以下で
+#     あることを検定する(developer.md §251)。
 # =====================================================================
 import glob, os, sys
 import numpy as np
 
 G = 9.8
 PDIAG = 2.0 / (2.0 + np.sqrt(2.0))      # ENC の斜め成分比(既定)
+TOL_FLUX = 1.0e-3                       # 判定 7: 組み替えた流量での Dy の上限(1 次風上の理論値との比)
 rc = 0
 
 def times(rdir):
@@ -143,5 +147,19 @@ if os.path.isdir("result_m_b") and d_y1 is not None:
           % (t / 60, d_y1, d_y, ratio, "" if ok else " NG", c.min(), sig3))
 else:
     print("missing result_m_b"); rc = 1
+
+print()
+print("--- rearranged discharges (f_scalar_flux = 1) with MUSCL: transverse numerical diffusion of configuration B ---")
+if os.path.isdir("result_mf_b"):
+    t, u, slope, d_y, sig3, c = plume_stats("result_mf_b")
+    ratio = abs(d_y) / ((PDIAG / 2.0) * u * dy)
+    ok = ratio <= TOL_FLUX and c.min() >= 0.0
+    if not ok:
+        rc = 1
+    print("| t (min) | Dy measured (m2/s) | Dy / (0.293·u·dy) | C min | σy at 3 km (m) |")
+    print("|---:|---:|---:|---:|---:|")
+    print("| %.0f | %.2e | %.1e (<= %.0e)%s | %.3e | %.2f |" % (t / 60, d_y, ratio, TOL_FLUX, "" if ok else " NG", c.min() + 0.0, sig3))
+else:
+    print("missing result_mf_b"); rc = 1
 
 sys.exit(rc)

@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-# secsusp 検定(developer.md §182)
-#   6 構成(on・ccw・off・ck・sat・cap)の結果を読み、浮遊砂の二次流の輸送(susp_secflow)と、急な湾曲での
+# secsusp 検定(developer.md §182・§183・§251)
+#   8 構成(on・ccw・off・ck・sat・cap・onf・satf)の結果を読み、浮遊砂の二次流の輸送(susp_secflow)と、急な湾曲での
 #   二次流の飽和(sec_sat。§183)・浮遊砂の体積濃度の上限(susp_cmax。§183)を判定する。
-#     (1) 内向きの流束(on・ck・sat): 半径 R_b の円を 0〜300 s に内向きに横切った浮遊砂の量 I_num(R_b)
+#     (1) 内向きの流束(on・ck・sat・onf・satf): 半径 R_b の円を 0〜300 s に内向きに横切った浮遊砂の量 I_num(R_b)
 #         (外側の領域の河床変化と浮遊砂の量の収支。輸送が保存形なので厳密)を、理論の流束
 #         Q = 2π R_b h C α_s r U(r = N* h/R_b、α_s は濃度分布の係数。sat は r に飽和の補正 f(β) を掛ける。
 #         β の α_U は計算した流速の大きさの半径方向の勾配から)の時間積分 I_th と比べ、
-#         |I_num/I_th − 1| < TOL_FLUX(R_b = 14.0・14.5・15.0 m)
+#         |I_num/I_th − 1| < TOL_FLUX(R_b = 14.0・14.5・15.0 m。satf は TOL_FLUX_SATF)
+#         onf・satf は、流速が運ぶ分の流量を組み替える(f_scalar_flux = 1)ほかは on・sat と同じ
 #     (2) 対照(off): 二次流の輸送なしの |I_num| が、on の I_th の TOL_OFF 倍未満(同じ R_b)
 #     (3) 回る向き(ccw): 逆回りの ccw の I_num が on と一致する(相対 TOL_MIRROR。同じ R_b)。セルごとの
 #         鏡像の一致は見ない(流れの計算自体が、この回る流れで鏡像を相対 1e-5 程度でしか保たない)
-#     (4) 保存(6 構成): Σ (h_s + (1 − λ) Δz) A が、Σ h_s A の TOL_MASS 倍未満
+#     (4) 保存(8 構成): Σ (h_s + (1 − λ) Δz) A が、Σ h_s A の TOL_MASS 倍未満
 #     (5) 上限(cap): 出力のすべての時刻で体積濃度 h_s/(h + h_s) の最大が susp_cmax·(1 + TOL_CAP) 以下で、
 #         少なくとも 1 つの時刻で susp_cmax·(1 − TOL_CAP) 以上(上限が働いた)。判定する円の I_num が on と
 #         相対 TOL_CAPLOC 未満で一致する(上限は内壁の前に集まる所だけに働く)
@@ -28,11 +29,12 @@ import make_init as mi  # noqa: E402
 
 TOL_FLUX, TOL_OFF, TOL_MIRROR, TOL_MASS = 0.05, 0.03, 1.0e-5, 1.0e-10
 TOL_CAP, TOL_CAPLOC = 1.0e-6, 0.01                     # 出力は単精度(相対 6e-8 の丸め)
+TOL_FLUX_SATF = 0.06                                   # satf の許容(14.0 m の円の格子の誤差が大きい。Δx = 0.25 m では 0.4 %)
 RB_JUDGE = (14.0, 14.5, 15.0)                          # 判定する円の半径 (m)
 RB_ALL = tuple(13.0 + 0.5 * k for k in range(9))      # 表と図に載せる半径 13.0〜17.0 m
 K1, K2, DTF = 0, 30, 10.0                              # 積分の区間: 出力番号 0〜30(0〜300 s。10 s ごと)
-TAGS = ("on", "ccw", "off", "ck", "sat", "cap")
-SAT_TAGS = ("sat",)                                    # 二次流の飽和 f(β) を使う構成
+TAGS = ("on", "ccw", "off", "ck", "sat", "cap", "onf", "satf")
+SAT_TAGS = ("sat", "satf")                                    # 二次流の飽和 f(β) を使う構成
 
 _jj, _ii = np.mgrid[1:mi.NY + 1, 1:mi.NX + 1]
 R = np.hypot((_ii - 0.5) * mi.DX - mi.XC, (_jj - 0.5) * mi.DX - mi.YC)
@@ -174,18 +176,19 @@ def ring_profile(tag, k=K2):
 def main():
     ok = True
     tables = {tag: dict((rb, (inum, ith)) for rb, inum, ith in flux_table(tag)) for tag in TAGS}
-    for tag in ("on", "ck", "sat"):
+    for tag in ("on", "ck", "sat", "onf", "satf"):
+        tol = TOL_FLUX_SATF if tag == "satf" else TOL_FLUX
         _, al, fs = theory_flux(tag, K2, 15.0)
-        print("    %-3s α_s (R = 15 m, t = 300 s) = %.3f to %.3f" % (tag, al.min(), al.max()))
+        print("    %-4s α_s (R = 15 m, t = 300 s) = %.3f to %.3f" % (tag, al.min(), al.max()))
         if tag in SAT_TAGS:
-            print("    %-3s f(β) (R = 15 m, t = 300 s) = %.3f to %.3f" % (tag, fs.min(), fs.max()))
+            print("    %-4s f(β) (R = 15 m, t = 300 s) = %.3f to %.3f" % (tag, fs.min(), fs.max()))
         for rb in RB_ALL:
             inum, ith = tables[tag][rb]
             judged = rb in RB_JUDGE
-            good = abs(inum / ith - 1) < TOL_FLUX
+            good = abs(inum / ith - 1) < tol
             mark = ("PASS" if good else "FAIL") if judged else "(info)"
-            print("(1) %-3s R_b = %4.1f m: I_num = %.4e m³, I_th = %.4e m³, ratio = %.3f %s"
-                  % (tag, rb, inum, ith, inum / ith, mark))
+            print("(1) %-4s R_b = %4.1f m: I_num = %.4e m³, I_th = %.4e m³, ratio = %.3f %s"
+                  % (tag, rb, inum, ith, inum / ith, mark + (" (tol %.2f)" % tol if judged else "")))
             if judged:
                 ok = ok and good
     for rb in RB_JUDGE:
@@ -206,7 +209,7 @@ def main():
         tot = AREA * (hs + (1 - mi.POROSITY) * z)[MASK].sum()
         ref = AREA * hs[MASK].sum()
         good = abs(tot) < TOL_MASS * ref
-        print("(4) %-3s Σ(h_s + (1 − λ) Δz) A = %+.2e m³ (Σ h_s A = %.4e m³, tol %.0e) : %s"
+        print("(4) %-4s Σ(h_s + (1 − λ) Δz) A = %+.2e m³ (Σ h_s A = %.4e m³, tol %.0e) : %s"
               % (tag, tot, ref, TOL_MASS, "PASS" if good else "FAIL"))
         ok = ok and good
     fmax = [max_fraction("cap", k) for k in range(K1, K2 + 1)]

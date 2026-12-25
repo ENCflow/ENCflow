@@ -404,7 +404,8 @@ What it cannot do and the limits of accuracy:
   stronger than it really is[^baar19].
 - The verification goes through the secondary-flow transport of suspended sediment (the sat configuration of
   [test/secsusp](../../../test/secsusp/en/README.md): the amount that crossed the judged circles is 1.001–1.039 times
-  the theory with the correction, and 0.44–0.61 times that of the configuration without it). The bed-load direction uses
+  the theory with the correction (0.998–1.011 times with half the grid size), and 0.44–0.61 times that of the
+  configuration without it). The bed-load direction uses
   the same $`r`$, and the bed-load test ([test/bendsed](../../../test/bendsed/en/README.md)) has no configuration with the
   correction.
 
@@ -478,7 +479,12 @@ a \leftarrow 1 - (1 - a)\,e^{-\Delta t_m / T_\mathrm{fix}}
 - **Suspended sediment** (with `f_suspend`): only the entrainment term is reduced by the same ratio
   ($`\tau_{*c,s}(1 + c_\tau a)`$ for the excess-shear form, $`C_{eq}/(1 + c_\tau a)`$ for Itakura–Kishi), and
   settling is unchanged. Fines supplied during floods settle on the fixed bars (the path that raises a bar to
-  floodplain level).
+  floodplain level). Where the flow toward the bar is weak, what carries suspended sediment onto the bar is the transverse
+  mixing, and with the default settings most of it is a numerical error
+  ([effects of numerical diffusion](diagonal_diffusion.md#scalar-impact); the 5 mm and 0.5 mm deposited in the two inner rows
+  of the bar of test/fixation become 0.2 mm or less once the error is removed). When the thickness deposited on a bar matters,
+  remove the error with `f_scalar_flux = 1` and give the natural mixing with
+  [`susp_disp_t`](#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t).
 - **Roughness** (`fix_cn` > 0): the Manning n of the flow friction becomes $`n(1 + c_n a)`$, which slows the flow and
   traps more fines (the form drag of vegetation; the $`\tau_*`$ of the sediment keeps the original n). Typical Manning
   n of vegetation are 0.03 to 0.035 for grass and 0.05 to 0.15 for floodplains with brush or trees, which corresponds
@@ -1431,7 +1437,8 @@ Verification: [test/secsusp](../../../test/secsusp/en/README.md) (in a rotating 
 that crossed circles of radius 14–15 m, at least 2 m from the walls, inward in 300 s is 0.993–1.000 times the theory
 ($`c_k`$ = 0.2) and 0.996–1.025 times ($`c_k`$ = 0.8); without the transport it is at most 0.7 % of the theory, and the
 residual of the total solids is of order 1e-16 m³. On circles near the walls it is smaller than the theory: 0.31 times
-1 m from the inner wall). The configuration with the saturation correction is described under
+1 m from the inner wall). With the discharges carried by the flow velocity rearranged (`f_scalar_flux = 1`) it stays the
+same, 0.989–0.996 times. The configuration with the saturation correction is described under
 [direction of transport](#direction-of-transport-bend-correction) in §3.
 
 ### Dense suspended sediment (susp_cmax)
@@ -2201,7 +2208,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/scalarflux](../../../test/scalarflux/en/README.md) | rearranging the discharge that carries the sand (f_scalar_flux), the dispersion of suspended sediment (susp_disp_t) (§4) | the bed of a trench along the flow stays within 0.03 mm (without the rearrangement it deepens by 0.08 to 0.12 m in 3 minutes); the strength of the mixing across the flow is 0.9995 times the theory |
 | [test/suspbeta](../../../test/suspbeta/en/README.md) | the settling coefficient from the vertical concentration profile (f_suspbeta), the van Rijn pickup function (f_esform = 3), the river transport formula (f_esform = 4) and the grain roughness (sed_rn) (§3, §4) | the equilibrium concentration at 27 points in uniform-flow channels agrees with the formula within 5.1e-6 and the decay rate of the adaptation with the discretised prediction within 3.7e-4; residual of the total solid in a closed box 1.7e-18 m·cell; with a uniform roughness sed_rn and fluv_taufac give the same result within 7.2e-16 m |
 | [test/vegturb](../../../test/vegturb/en/README.md) | the shear that the turbulence in the wakes of stems adds to the sand (fn_vegturb) (§3) | the equilibrium concentration at 12 points in uniform-flow channels agrees with the formula within 2.4e-7 and the bed change by bed load within 5.4e-7; residual of the total sand in a pool 4.3e-15 m·cell |
-| [test/secsusp](../../../test/secsusp/en/README.md) | secondary-flow transport of suspended sediment in a rotating flow in an annular channel, with the saturation correction for sharp bends and the volume-fraction limit (§3, §4) | the amount that crossed circles at least 2 m from the walls inward is 0.993–1.025 times the theory (1.001–1.039 times with the correction), at most 0.7 % without the transport, agreement with the reversed rotation to 5e-8, the amount crossing the circles within 0.13 % when the limit of 0.002 acts, residual of the total solids of order 1e-16 m³ |
+| [test/secsusp](../../../test/secsusp/en/README.md) | secondary-flow transport of suspended sediment in a rotating flow in an annular channel, with the saturation correction for sharp bends and the volume-fraction limit (§3, §4) | the amount that crossed circles at least 2 m from the walls inward is 0.993–1.025 times the theory (1.001–1.039 times with the correction), 0.989–0.996 times with the carrying discharges rearranged (1.002–1.051 times with the correction), at most 0.7 % without the transport, agreement with the reversed rotation to 5e-8, the amount crossing the circles within 0.13 % when the limit of 0.002 acts, residual of the total solids of order 1e-16 m³ |
 | [test/bedfines](../../../test/bedfines/en/README.md) | ledger of fines in the bed (f_bedfines): a dam break in a closed box and a straight channel fed with sediment | with 100 % fines every byte of the saved files matches the run without the ledger; in the closed box the residual of the total solids is 0 and that of the fines 2.1e-14 m³; a purely coarse bed produces no suspended load; the stock of supplied fines equals the deposit to within 2.9e-13 m; with capacity feed the bed elevation and the stock at the inlet do not move |
 | [test/gvsed](../../../test/gvsed/en/README.md) | sediment exchange in cells with a building porosity (fn_gv): suspended load, slope erosion, debris flow, bed load, mixed grain sizes | total solid and total water kept to round-off (3.9e-7 m·cell in the configuration exchanging water with groundwater), the bed side and the flow side of the mixed-size ledgers agree to all digits, np = 1, 2, 4 identical |
 | [test/wash](../../../test/wash/en/README.md) | hillslope erosion under a water mound collapsing in a closed domain with rain | residual of the total solid 0; co-moving update of z and s_d to round-off |
