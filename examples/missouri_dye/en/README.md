@@ -164,7 +164,7 @@ OMP_NUM_THREADS=1 make -j4 sens         # five sensitivity cases (optional)
 OMP_NUM_THREADS=4 make fine             # two more: cells of 2 m across, and the river as on the map (optional)
 ```
 
-On a computer with four cores, `run` takes about 1 hour and 5 minutes, `sens` about 1 hour and 10 minutes, and `fine` about 1 hour and 20 minutes.
+On a computer with four cores, `run` takes about 1 hour and 5 minutes, `sens` about 1 hour and 10 minutes, and `fine` about 1 hour.
 
 The results go to `result_<case>/` and the screen output to `Screen_<case>.log`. `plot_results.py` uses only the finished cases for the figures
 and tables. The measured values in `data_yotsukura1970/` are part of the example, so the report need not be downloaded again.

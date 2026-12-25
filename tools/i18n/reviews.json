@@ -158,8 +158,8 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "bfbe3072fbce715ebcb2a364b201c512464850acc466a9897d1f1f2abd192da0",
-      "target_sha256": "324beed7c7dea78baa7770f69844daa43671cb42e565c2ff8bbf0825f2539b81",
+      "source_sha256": "1c558e4fd8ecb10d04a5e55c5edb79b3effa0826e06035e091892814beceb9b2",
+      "target_sha256": "b407f0609a77d4b23f6dfad8649fbac5bac9173213a335fb4dd4758e65ff5308",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages: canal discharge on long and square cells in 4.4.5)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -1778,8 +1778,8 @@
     {
       "source": "examples/canal_tracer/README.md",
       "target": "examples/canal_tracer/en/README.md",
-      "source_sha256": "1593fbf014916b78442350f9a1339661f988e3c956500a70c0fb935e5d4fca08",
-      "target_sha256": "8a7d989d6a5981559e2b1d7023bb78858eedb93a2090bb573ece7010d82982ea",
+      "source_sha256": "713e1503b6df1bfafc5b9635a8679e3b12360f7da0b8b4da64506ba6f37cf03c",
+      "target_sha256": "de71fac37c64825e1d766571c03a685c100b91d54ebe55aab7ca219986c8da93",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages: limit on the extra resistance)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -4451,9 +4451,9 @@
     {
       "source": "examples/missouri_dye/README.md",
       "target": "examples/missouri_dye/en/README.md",
-      "source_sha256": "5148b95e9a174a5dc086b3024c7ed43df890616fa7e005fb101b825bb988c065",
-      "target_sha256": "87aa78fe349b464bf70a50727a37d70815333e5fd0b8f374d8d8befdc27017b4",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages: the whole page, all numbers and tables)",
+      "source_sha256": "ecaeb7a6ced7fe86904dd97aba151c5f2fa36d3fd3d17a1c16d6ba54e0d8b753",
+      "target_sha256": "37befa669dea655039bba69f5ad10b971e5c67a41556e54b6bebab575ce245e9",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages: the run time; the whole page was compared before)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },

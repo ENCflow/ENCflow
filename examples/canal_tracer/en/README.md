@@ -456,8 +456,8 @@ the left bank are computed without the dispersion.
   reaches the bank is lost ([explanation, §4.4.5](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules)).
   On the grid of this example it amounts to about 2 % of the discharge and is contained in the fitted roughness. It stays this
   small because another error of the advection term, which appears on cells that are long along the flow (the same §4.4.5),
-  cancels it. On square cells of 2 m and 4 m with the same roughness, the discharge does not settle: it kept falling, to 21 to
-  23 m³/s after one hour (trial runs). When you change the grid, leave out the advection term (`noadv` in Table 7) or use the
+  cancels it. On square cells of 2 m and 4 m with the same roughness, the discharge was still falling after one hour, at 21 to
+  23 m³/s (trial runs). When you change the grid, leave out the advection term (`noadv` in Table 7) or use the
   settings that give the edge depth the same value in both directions
   ([the cap on the edge depth, §4.2](../../../docs/en/users_guide/dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope)).
   With these settings, the discharge settled at about 25.5 m³/s on the square cells too. The resistance grows when the cells
