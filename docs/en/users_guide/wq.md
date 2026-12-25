@@ -285,12 +285,11 @@ one channel of test/tracer as a guide.
 - Wind-driven currents and density-driven circulation themselves are not solved. The speed of
   mixing is given data, uniform over the domain (differences by place, depth or velocity
   cannot be given).
-- On links that involve cells with a subgrid channel width, or cells whose building porosity
-  is below 1, the open fraction of the link is estimated by the smaller of the plan-area
-  fractions and porosities of the two sides (a rough guide). In a river narrower than the cell,
-  the mixing along the river is also weakened to "river width ÷ cell size" times the given value
-  (supplement §7.4). The shape of a cell with a cross-section shape enters only through the face
-  depth (the rectangular-equivalent depth).
+- On links that involve cells whose building porosity is below 1, and on links between a channel
+  with a subgrid width and cells that are not channel cells, the open fraction of the link is
+  estimated by the smaller of the porosities and plan-area fractions of the two sides (a rough
+  guide; supplement §7.2). The shape of a cell with a cross-section shape enters only through the
+  face depth (the rectangular-equivalent depth).
 - Numerical diffusion remains even with the default transport scheme (per-link MUSCL), so a
   small D is buried in it (Figure 2; compare with the estimate in §1.2 of the
   [supplement](wq_models.md#12-numerical-diffusion)).

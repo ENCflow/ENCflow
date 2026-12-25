@@ -563,13 +563,17 @@ D\,\Delta t \sum_{k=1}^{8} \frac{l_k}{\Delta r_k} \le \Delta x\,\Delta y
 and a larger value stops at initialization. This condition does not count the passage-width
 factor (an opening correction that can exceed 1), so next to such links the solution can
 overshoot near the limit (the guide values of $`D`$ are normally far below this limit). In cells
-with a subgrid channel width, and in cells whose building porosity is below 1, the area of the
-link is
-multiplied by the smaller of the plan-area fractions and porosities of the two sides (a guide
-to the open fraction of the link; our own simplification, and the stability condition above
-is still sufficient. Conservation of mass and the approach to a uniform concentration are
-checked by the cases mixgv and mixwd of [test/wqsalt](../../../test/wqsalt/en/README.md)).
-The shape of a cell with a cross-section shape enters only through the face depth $`h_e`$ (the
+whose building porosity is below 1, the area of the link is multiplied by the smaller porosity
+of the two sides. On links between a channel with a subgrid width (`fn_width`) and cells that
+are not channel cells, it is also multiplied by the smaller plan-area fraction (a guide to the
+open fraction of the link; our own simplification. Conservation of mass and the approach to a
+uniform concentration are checked by the cases mixgv and mixwd of
+[test/wqsalt](../../../test/wqsalt/en/README.md)). Links between channel cells are not
+multiplied by the plan-area fraction, because their passing-width factor is already limited by
+the river width. In a channel that runs as a single chain of cells, the mixing along the river
+is the given $`D`$ whatever the river width, the direction and the bends (case mixriv of the
+same test; agreement to rounding). The stability condition above is sufficient for all these
+cells. The shape of a cell with a cross-section shape enters only through the face depth $`h_e`$ (the
 rectangular-equivalent depth). Mixing also acts towards water-level cells (water outside the
 system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
 
@@ -581,7 +585,8 @@ system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
 - **Rivers one cell wide** (catchment runs, for example): the velocity differences across the river do not appear in the computation
   either, so give `wq_diff` the coefficient of dispersion along the flow ($`40\,h\,u_*`$ to $`800\,h\,u_*`$ in natural rivers;
   §7.1). In a trial run for a river 2 m deep that flows at 1.2 m/s, on cells of 50 m, $`200\,h\,u_*`$ = 40 m²/s gave a peak 10 km
-  downstream of a 10-minute release that was 1.02 times the analytical solution of one-dimensional advection and dispersion. Without
+  downstream of a 10-minute release that was 1.02 times the analytical solution of one-dimensional advection and dispersion (the
+  same with a river as wide as the cell, 50 m, and with a width of 10 m given by `fn_width`). Without
   it the peak was 2.9 times. `wq_diff` acts on the whole domain, so a lake, or a river divided into many cells across its width, is
   mixed too much in the same run.
 - **Roughness of the bank cells**: the friction of the banks creates the velocity differences across the river. In a
@@ -642,10 +647,6 @@ system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
   river, which weakens the stretching by the velocity differences across the river. In a trial with
   $`D = 5.93\,h\,u_*`$ in the canal of §7.1, the peak was 0.68 times the measured value at 0.3 km and 2.0 times at 5.5 km.
 - **$`D`$ is constant.** It cannot vary with the place, the depth or the velocity.
-- **In a river narrower than the cell (`fn_width`), the mixing along the river is weakened.** It becomes the given value times
-  "river width ÷ cell size", because the coefficient of the flow width and the plan-area fraction applied to the area of the link
-  (§7.2) count the river width twice. In a trial run for the one-cell river of §7.3 with a river width of 10 m in cells of 50 m, the
-  peak 10 km downstream was 2.0 times the analytical solution.
 - **The speed at which a whole lake mixes is set by the choice of $`D`$.** Wind-driven currents and density-driven
   circulation are not solved.
 
@@ -771,7 +772,7 @@ representative values.
 | [test/tracer](../../../test/tracer/en/README.md) | Numerical diffusion of the first-order upwind transport | Spreading of a clean-water front D = u·Δx·(1−Cr)/2 at 1.03–1.07 times the theory, and lateral variance of a steady plume Dy = 0.29·u·Δy at 0.93 times (tolerance ±20 %) |
 | [test/wqbound](../../../test/wqbound/en/README.md) | Exchange with the outside (sea cells, open edges, water-level cells) | Closure of the ledger, backflow from a water-level cell brings in water at the boundary concentration, the distributed source does not enter sea cells, save → restart bit-identical to the straight run |
 | [test/wqstruct](../../../test/wqstruct/en/README.md) | Proportional transfer by structures and withdrawals | Water at 1 mg/L stays at 1 in every compartment, closure of the ledger, out_intake_g = volume of water leaving the system × concentration |
-| [test/wqsalt](../../../test/wqsalt/en/README.md) | Horizontal mixing, precipitation and dissolution, sea concentration, map of the initial concentration | Variance increment = 2·D·t, precipitation by evaporation agrees with the formula, dissolution agrees with $`C_s(1 - e^{-kt/h})`$, dissolution by infiltrating water and the cap on the subsurface concentration, closure of the ledger |
+| [test/wqsalt](../../../test/wqsalt/en/README.md) | Horizontal mixing, precipitation and dissolution, sea concentration, map of the initial concentration | Variance increment = 2·D·t (also along rivers narrower than the cell), precipitation by evaporation agrees with the formula, dissolution agrees with $`C_s(1 - e^{-kt/h})`$, dissolution by infiltrating water and the cap on the subsurface concentration, closure of the ledger |
 | [examples/street_washoff](../../../examples/street_washoff/en/README.md) | Washoff of street sediment (comparison with measurements) | Compares the discharge into the gully pots, the mass and places of the sediment left and the concentration at the inlets with a full-scale street experiment (an example; it also shows where they do not agree) |
 | [examples/canal_tracer](../../../examples/canal_tracer/en/README.md) | Tracer experiment in a canal (comparison with measurements) | Compares the discharge, the water level and the concentration curves at five sections (arrival, peak, passage) with an experiment in a canal 24 m wide (an example; it also shows where they do not agree) |
 | [examples/spill_intake](../../../examples/spill_intake/en/README.md) | Spill in a river with bends (comparison with the analytical solution of diffusion across stream tubes) | Checks how fast a substance entering from one bank spreads to the other, with the mixing coefficient, the numerical diffusion of the grid and the concentration at both banks down to 2 km (an example; no comparison with measurements) |
@@ -788,6 +789,7 @@ is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-25 | Horizontal mixing (`wq_diff`) no longer multiplies the area of the links between channel cells by the plan-area fraction (§7.2) | Runs that combine horizontal mixing with a subgrid channel width (`fn_width`). Before, the river width was counted twice, and the mixing along a river narrower than the cell was weakened by the plan-area fraction (in mixriv of test/wqsalt, the variance along rivers 2 m wide in cells of 10 m grew by 80-113 m² in 400 s; now by the theoretical 400 m²) | §237.10 |
 | 2026-12-21 | The substance of the rain (`wq_rain_conc`, `wq_rain_series`) reaches the surface before the infiltration, and the accompanying infiltration comes before the lateral groundwater flow (§4, §8) | Runs that use a rain concentration with the accompanying infiltration (`f_wq_infil = 1`), and runs that use the accompanying infiltration with lateral groundwater flow (`f_gwlateral = 1`). Before, the substance of the rain was added after the infiltration: one step of the rain's substance was left on the dry surface after the rain stopped (1.39 g in test/evapdry), and while it rained the surface concentration was higher than the concentration of the rain. The lateral flow did not carry the substance that soaked in during the step, and the concentration of the seeping water was slightly off (in test/gwwidth, up to 4.5e-3 off the rain concentration of 1 mg/L; now 0) | §30.13 |
 | 2026-12-20 | A gap in the numbering of the point- and area-source groups, a load on a group without cells, and negative values in the load and concentration time series (`wq_pt_series`, `wq_ar_series`, `wq_in_series`, `wq_rain_series`) stop the run at initialization | Such runs used to go on, leaving out the loads of the groups after a gap and of groups without cells and using the negative values as given; they now stop. With the groups renumbered without gaps and the values set to 0 or more, the results are the same as before | §187.3 |
 | 2026-12-20 | A point or area source whose cells include a sea cell of the sea mask stops the run at initialization, and the distributed source (`fn_wq_map`) is not put into sea cells (sea cells hold no mass; §1) | Computations combining a distributed source with the sea mask: the mass entering through the distributed source is that of the land cells. Before, it also entered sea cells; that part was counted as an input of the ledger but never appeared in the stock, so the ledger did not close, and in runs without `wq_sea_conc` the water entering the land from the sea kept carrying that substance (in param_map.txt of test/wqbound, `in_map_g` was 6333.33 g including the 8 sea cells; now 6166.67 g for the land cells only). Runs with a point or area source on a sea cell stop (with the sea cells removed, the loads of the land cells enter as before) | §187.2 |

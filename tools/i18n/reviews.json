@@ -716,18 +716,18 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "86dfab48d7c2a38696ff4cf774058f277c872c56c1e892bd5fbe1e249f8c316d",
-      "target_sha256": "9546ab6654da68d452e2386604fa8cc09b9427a16cbc1f279e28af9c2162ecbd",
-      "reviewer": "Claude (Claude Code session; compared the changed parts of the section on horizontal mixing: the coefficient for rivers one cell wide, the weakened mixing in rivers narrower than the cell, the length of the release)",
+      "source_sha256": "fede6ee6cf25bcc6137157a154f89ec9c7e6ceffec68c48ffeaa1a40ed856b3b",
+      "target_sha256": "29fc03e7ad8d1f1771f520a809b7e945eed8e40d667f79d9eb002f73f443a6c2",
+      "reviewer": "Claude (Claude Code session; compared the changed passages on mixing in rivers narrower than the cell)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "f5fdba4c7e35a27cd42128184292f1c1a201a247cd4a82536b1b0ec39f655de6",
-      "target_sha256": "8df66f73cc6d48c9f5221d2562a23a27a674d6ad77ee7b858e0b17c5a8eaca8f",
-      "reviewer": "Claude (Claude Code session; compared the changed parts of section 7: the guide length 4 sigma_t in 7.1 (formula and values), rivers one cell wide and the peak of a short release in 7.3, the two limits in 7.4)",
+      "source_sha256": "c275014b16c6bf1d678bad2de5b25e212891acf90f6d05291787cb68716f13c5",
+      "target_sha256": "bdfdaceafbe6d4851095a84f0b5e0b9d7a24186f7fc71401460154db7e77234b",
+      "reviewer": "Claude (Claude Code session; compared the changed passages on mixing in rivers narrower than the cell)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -11849,38 +11849,38 @@
     {
       "source": "test/wqsalt/README.md",
       "target": "test/wqsalt/en/README.md",
-      "source_sha256": "baa6594221af7179bb857a324f04ceee5c8440062902d56fd1312cf05d7297de",
-      "target_sha256": "3d1beea72427629245dc944edafcd80b996ecfeff9836f9e604e76b5e8f7967f",
-      "reviewer": "Claude (Claude Code session; the three virtual-wall configurations mixbank, mixsea and mixplot added to both files: figure caption, item and configuration tables, theory sentence, new criterion 4 with the later criteria renumbered, result row and bullet, limitation, run section and related links; the changed passages compared sentence by sentence and every number, file name and anchor checked to match)",
+      "source_sha256": "1097cc7e18890a885283ad95754b50509916eb91634a65a7703f1fc4d475c8ba",
+      "target_sha256": "7f7549307ff180669f743a7a8fc5a38aaf8ab577c7f76c817f2a125ae70c77a0",
+      "reviewer": "Claude (Claude Code session; compared the changed passages on mixing in rivers narrower than the cell)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wqsalt/figs/result.webp",
       "target": "test/wqsalt/en/figs/result.webp",
-      "source_sha256": "7a2a5f1c3ea13e3b2f5a43d1b3382c6b0c24a3e3d18cb2e8a60b6b08e899426e",
-      "target_sha256": "95f2dac7ae7f4ccdd22a07223af04cb96a26484a895d664aafe6383613099534",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "fccb1f4640680fd8d87a321f33a445eed343afd7bd381c68dba4fdd2f0a0392b",
+      "target_sha256": "5192ea18ed84c215556325322cf92695aa8be51f1363ddb2214469b15d2e1602",
+      "reviewer": "Claude (Claude Code session; drawn by the same Fig.py, compared the labels of the two figures)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wqsalt/figs/result_check.webp",
       "target": "test/wqsalt/en/figs/result_check.webp",
-      "source_sha256": "0af00836f115ee8b10e6553fed0d8cf9008987799efafc931f726f190550cc99",
-      "target_sha256": "bbb692a3b143138f616b6ad03631b0d27c4c0a8a9e52af95a2d5502012a62302",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the case's Fig.py from the same Run.sh results with the rows of the three virtual-wall configurations added; both versions viewed by the main session: same values, tolerances and layout, labels translated)",
+      "source_sha256": "83ec734c8ea72d1a809702be25f75e90ddefbbbc1e6ec83aef568496d9cbd2fb",
+      "target_sha256": "2eaab97d17319851b01f24afeed07b31dd8d3295cd56dc75da7235214d8f7609",
+      "reviewer": "Claude (Claude Code session; drawn by the same Fig.py, compared the labels of the two figures)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wqsalt/figs/setup.webp",
       "target": "test/wqsalt/en/figs/setup.webp",
-      "source_sha256": "e0106d8d7e0527f340779c190bc443dc84784487114dfbd84f651958f1ff92e2",
-      "target_sha256": "edfdb505a72f0bf8a167f7a328bc114923da05e68e7edfcbb620ad8a42c2f014",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures redrawn by the case's Fig.py (python3 -B Fig.py / python3 -B Fig.py en) from the same results with the three virtual-wall panels (g)-(i) added; both versions viewed by the main session: same shapes, walls and layout, labels translated)",
+      "source_sha256": "0347f117fa20894f9ef8f1ffdea35f711be16f0879c20d9f428acb5056f8939e",
+      "target_sha256": "932385c46887433b474e3630ca9d5842a757768c9a555b2bf8226cdef990afe9",
+      "reviewer": "Claude (Claude Code session; drawn by the same Fig.py, compared the labels of the two figures)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wqsalt/figs/setup_salt.webp",

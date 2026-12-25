@@ -200,6 +200,8 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
         ! 濃度の勾配に比例する拡散の流束 D·h_e·(C_i − C_n)/Δr を足す。界面の水深 h_e は浅い側
         ! (矩形換算水深)、通過幅係数は移流と同じ(閉じた開口は通さない)。家屋の空隙率と
         ! 河道の平面積率は小さい側を掛ける(リンクの開いている割合の目安。独自の簡略化)。
+        ! 河道どうしのリンクは、通過幅係数がすでに川幅で頭打ち(build_channel_frw の幅キャップ)なので、
+        ! 平面積率を掛けない(掛けると川幅を二重に数え、川に沿った混合が 川幅/セルの幅 倍に弱まる。§237.10)。
         ! 流束は両側のセルから同じ値で数えるので質量を保存し、一様な濃度は一様のまま。
         ! 仮想壁面のエッジ(河道の堤防・海岸堤防・水田の畦畔と落水口。mixing_wall)は、
         ! 越流中も通さない(壁を越える水が運ぶ分は下の移流が数える。開いた破堤口は壁でない。§187)
@@ -221,7 +223,9 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
               if (chn%have_frw) fw = chn%frw(ke(k),ie,je)
               if (chn%have_fwd) fw = fw * chn%fwd(ke(k),ie,je)
               amin = min(s%gv(i,j), s%gv(in,jn))
-              if (chn%have_width) amin = amin * min(chn%wfrac(i,j), chn%wfrac(in,jn))
+              if (chn%have_width) then
+                if (g%rw(i,j) <= 0 .or. g%rw(in,jn) <= 0) amin = amin * min(chn%wfrac(i,j), chn%wfrac(in,jn))
+              end if
               c1(i,j) = c1(i,j) - dco * min(vhc, vhn) * (c(i,j) / vhc - c(in,jn) / vhn) / geo%w8dr(k) &
                                   * geo%mn2dh(k) * fw * amin * winv / s%gv(i,j)
             end if
