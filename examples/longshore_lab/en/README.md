@@ -22,23 +22,24 @@ made a longshore current that was uniform alongshore, as on a long coast. The co
 - **The wave height and the mean water level agree broadly in both computations.** With irregular waves (test 8E) the wave height differs by at most
   1.4 cm, 6 % of the offshore wave height. With regular waves (test 6N) the growth of the waves just before they break is not represented, and the wave
   height there is up to 17 % too low.
-- **In the computation of the whole basin, the longshore current in the surf zone is 0.87–1.01 times the measured one in 8E and 0.90–1.07 times in
-  6N.** The computation also reproduces the reversal of the current offshore. The pump settings, however, were chosen in the experiment to match the
-  measured current, and the computation is given those settings, so part of this agreement is to be expected. With the same pumped flow but no waves,
-  the current falls to 0.66 times (8E) and 〓 times (6N) the measured one on average.
-- **The whole-basin computation, too, disagrees in places.** In 8E the offshore tail is still too wide, and the flow rate in the surf zone is about
-  20 % larger than measured. In 6N the current keeps growing downstream (the flow rate increases by 14 % over 12 m) and does not become as uniform
-  alongshore as measured.
+- **In the computation of the whole basin, the flow rate of the longshore current in the surf zone is only 4 % (8E) and 8 % (6N) smaller than
+  measured.** The velocity is 0.82–0.92 times the measured one in 8E and 0.89–1.06 times in 6N. The computation also reproduces the reversal of the
+  current offshore. The pump settings, however, were chosen in the experiment to match the measured current, and the computation is given those
+  settings, so part of this agreement is to be expected. With the same pumped flow but no waves, the velocity falls to 〓 times (8E) and 〓 times (6N)
+  the measured one on average.
+- **The flow in the basin changes greatly with details such as the baffles between the wavemakers.** Computed without the baffles, the water that turns
+  offshore returns upstream along the wavemakers, and the flow rate in the surf zone becomes 1.2 times the measured one in 8E, 1.5 times in 6D, with
+  too little pumping, and 2.3 times in the test without pumping.
 - **Computed as a beach without end (the beach strip), the longshore current is stronger than measured and spreads farther offshore.** In 8E the maximum
   velocity is 1.03 times the measured one, but it lies more than 2 m farther offshore, and at the offshore edge of the surf zone (x = 13.9 m) the velocity
   is 2.4 times the measured one.
 - **The two computations differ because the beach of the basin is short: the current reaches the downstream end before it balances the force of the
-  waves.** In the whole-basin computation, bed friction takes up only 65–71 % of the force of the waves; a slight slope of the water surface (less than
+  waves.** In the whole-basin computation, bed friction takes up only 55–69 % of the force of the waves; a slight slope of the water surface (less than
   1 mm over 12 m) and the acceleration of the flow take up the rest. The distance the current travels before it comes close to that balance is estimated
   at 60–160 m except close to the shore, longer than the 31 m of the beach.
 - **In the tests with other pump settings, the current in the surf zone strengthens with the pumped flow as measured, but the flow at which it becomes uniform
   alongshore differs.** With regular waves it is uniform at 465 L/s (6N) in the experiment and at 685 L/s (6J) in the computation, because the computed
-  current is stronger than the measured one. Without pumping, the circulation through the offshore part of the basin is 2.3 times the measured one.
+  current is stronger than the measured one. Without pumping, the circulation through the offshore part of the basin is only 0.6 times the measured one.
 - **The effect of the roughness differs greatly between the two computations.** Changing it from 0.012 to 0.010 or 0.014 changes the longshore current by
   about 20 % in the beach strip, but by only 〓 % in the whole basin. A roughness calibrated to an experiment in a basin therefore depends on the pump
   settings.
@@ -191,34 +192,34 @@ Table 3. Longshore current V (m/s, positive downstream). "—" marks points with
 
 | x (m) | Still-water depth (m) | 8E measured | 8E beach strip | 8E whole basin | 6N measured | 6N beach strip | 6N whole basin |
 |---|---|---|---|---|---|---|---|
-| 4.12 | 0.037 | 0.194 | 0.206 | 〓 | 0.281 | 0.291 | 〓 |
-| 5.72 | 0.091 | 0.313 | 0.289 | 〓 | 0.403 | 0.404 | 〓 |
-| 7.12 | 0.137 | 0.337 | 0.325 | 〓 | 0.424 | 0.468 | 〓 |
-| 8.62 | 0.187 | 0.304 | 0.345 | 〓 | 0.373 | 0.491 | 〓 |
-| 10.12 | 0.237 | 0.270 | 0.346 | 〓 | 0.310 | 0.469 | 〓 |
-| 11.52 | 0.284 | 0.227 | 0.335 | 〓 | 0.160 | 0.325 | 〓 |
-| 13.12 | 0.337 | — | 0.311 | 〓 | 0.071 | −0.008 | 〓 |
-| 13.88 | 0.363 | 0.124 | 0.298 | 〓 | — | −0.013 | 〓 |
-| 14.62 | 0.387 | — | 0.284 | 〓 | 0.022 | −0.017 | 〓 |
-| 15.62 | 0.421 | — | 0.265 | 〓 | −0.007 | −0.020 | 〓 |
-| 16.12 | 0.437 | 0.023 | 0.256 | 〓 | — | −0.021 | 〓 |
-| 18.62 | 0.534 | — | 0.214 | 〓 | −0.024 | −0.037 | 〓 |
-| 19.95 | 0.608 | −0.077 | 0.197 | 〓 | — | −0.046 | 〓 |
+| 4.12 | 0.037 | 0.194 | 0.206 | 0.177 | 0.281 | 0.291 | 0.259 |
+| 5.72 | 0.091 | 0.313 | 0.289 | 0.255 | 0.403 | 0.404 | 0.361 |
+| 7.12 | 0.137 | 0.337 | 0.325 | 0.279 | 0.424 | 0.468 | 0.405 |
+| 8.62 | 0.187 | 0.304 | 0.345 | 0.276 | 0.373 | 0.491 | 0.396 |
+| 10.12 | 0.237 | 0.270 | 0.346 | 0.248 | 0.310 | 0.469 | 0.330 |
+| 11.52 | 0.284 | 0.227 | 0.335 | 0.207 | 0.160 | 0.325 | 0.226 |
+| 13.12 | 0.337 | — | 0.311 | 0.150 | 0.071 | −0.008 | −0.014 |
+| 13.88 | 0.363 | 0.124 | 0.298 | 0.121 | — | −0.013 | −0.015 |
+| 14.62 | 0.387 | — | 0.284 | 0.094 | 0.022 | −0.017 | −0.016 |
+| 15.62 | 0.421 | — | 0.265 | 0.059 | −0.007 | −0.020 | −0.016 |
+| 16.12 | 0.437 | 0.023 | 0.256 | 0.043 | — | −0.021 | −0.016 |
+| 18.62 | 0.534 | — | 0.214 | −0.021 | −0.024 | −0.037 | −0.017 |
+| 19.95 | 0.608 | −0.077 | 0.197 | −0.035 | — | −0.046 | −0.011 |
 
-- **Velocity in the surf zone (x < 11 m)**: the whole-basin computation gives 0.87–1.01 times the measurement in 8E (0.94 on average) and 0.90–1.07
+- **Velocity in the surf zone (x < 11 m)**: the whole-basin computation gives 0.82–0.92 times the measurement in 8E (0.87 on average) and 0.89–1.06
   times in 6N (0.98 on average). The beach strip gives 0.92–1.28 times in 8E (1.07 on average) and 1.00–1.51 times in 6N (1.19 on average).
-- **Position of the maximum**: measured at x = 7.1 m (still-water depth 14 cm) in both tests. All computations put it farther offshore: at x = 7.9 m
-  (8E) and 7.6 m (6N) in the whole basin, and at 9.4 m (8E) and 8.6 m (6N) in the beach strip.
-- **Seaward of the surf zone in 8E**: the measured current weakens quickly offshore of x = 11.5 m and reverses at about x = 17 m. In the beach
-  strip it spreads far offshore: 2.4 times the measurement at x = 13.9 m and 11 times at 16.1 m. In the whole basin it is 1.3 times the
-  measurement at 13.9 m, but 0.091 m/s at 16.1 m (measured: 0.023 m/s), and it reverses farther offshore too, at x = 19 m.
+- **Position of the maximum**: measured at x = 7.1 m (still-water depth 14 cm) in both tests. All computations put it farther offshore: at x = 7.6 m
+  in the whole basin (both tests), and at 9.4 m (8E) and 8.6 m (6N) in the beach strip.
+- **Seaward of the surf zone in 8E**: the measured current weakens quickly offshore of x = 11.5 m and reverses at about x = 17 m. The
+  whole-basin computation reproduces this decrease (0.121 m/s at x = 13.9 m, against 0.124 m/s measured; it reverses at about x = 18 m). In the beach
+  strip the current spreads far offshore: 2.4 times the measurement at x = 13.9 m and 11 times at 16.1 m.
 - **Seaward of the breaker point in 6N**: here it is the computed current that vanishes sooner. The measured one is still 0.071 m/s at x = 13.1 m and
   continues to about x = 15 m. In both the beach strip and the whole basin it is almost zero just offshore of the breaker point (x = 11.5 m).
 - **Wave height**: in 8E the difference is 0.6 cm rms and +1.4 cm at most (x = 7.1 m). In 6N the measured waves grow to 25.4 cm at x = 11.5 m,
   just before they break, but the computed height there is 21.2 cm. Breaking is represented only by "the wave height does not exceed γh", and the
   growth of the waves into high, steep crests before they break (nonlinear shoaling) is not represented.
-- **Mean water level**: the shape, with a fall seaward of the surf zone and a rise at the shore, agrees. The largest difference is 3.4 mm in 8E
-  (in both computations); in 6N it is 6.5 mm in the beach strip and 7.7 mm in the whole basin (at x = 4.1 m, closest to the shore). Most of the
+- **Mean water level**: the shape, with a fall seaward of the surf zone and a rise at the shore, agrees. The largest difference is 3.4 mm
+  in the beach strip and 3.8 mm in the whole basin in 8E, and 6.5 mm and 7.7 mm in 6N (the latter at x = 4.1 m, closest to the shore). Most of the
   difference in 6N arises before the waves break. From x = 18 m to 11.5 m the computed level falls by 5 mm, but the measured one does not (+1 mm). The formula of linear wave
   theory ([test/wfcurrent](../../../test/wfcurrent/en/README.md)) gives a fall of 9 mm even with the measured wave heights; the likely reason is that
   this theory does not fit the high, steep waves just before breaking. The rise from there toward the shore (to x = 5.7 m) is 30 mm in the
@@ -232,16 +233,17 @@ Table 3. Longshore current V (m/s, positive downstream). "—" marks points with
 pumping, test 6N and test 8E. Decreasing y (down in the figure) is downstream. The dashed lines are the four transects compared with the
 measurements, and the three short lines at the right edge are the baffles between the wavemakers.
 
-In test 2, without pumping, the water that flows downstream in the surf zone turns through the offshore part of the basin and returns upstream, and a
-large circulation forms. In 6N and 8E, where the pumps recirculate the flow, the current becomes nearly uniform alongshore and the return flow offshore
-is weak. The computations differ from the measurements in two ways.
+In test 2, without pumping, the water that flows downstream in the surf zone turns offshore at the downstream end and returns upstream, and a large
+circulation forms. The baffle farthest downstream (y = 21.75 m) turns the returning water toward the shore, and upstream of it the water flows just
+offshore of the breaker point. In 6N and 8E, where the pumps recirculate the flow, the current becomes nearly uniform alongshore and the return flow
+offshore is weak. The computations differ from the measurements in two ways.
 
-- **In 8E the return flow offshore is too strong.** The upstream-directed flow rate at transect Y27 is 217 L/s, 1.6 times the value from the
+- **In 8E the return flow offshore is too weak.** The upstream-directed flow rate at transect Y27 is 78 L/s, 0.6 times the value from the
   velocimeters (135 L/s).
-- **In 6N the current in the surf zone keeps growing downstream.** The flow rate from the shore to x = 14.6 m increases by 14 %, from 448 to 509 L/s,
+- **In 6N the current in the surf zone keeps growing downstream.** The flow rate from the shore to x = 14.6 m increases by 8 %, from 444 to 478 L/s,
   over the 12 m from Y31 (upstream) to Y19 (downstream). The measured velocities (table of the paper) integrated over the same range give 501–515 L/s at
-  all four transects. In the computation about 100 L/s, which the pumps do not take in, runs offshore along the wall at the downstream end and
-  returns slowly to the surf zone. In 8E the increase is 3 %.
+  all four transects. In the computation about 80 L/s, which the pumps do not take in, runs offshore along the wall at the downstream end and
+  returns slowly to the surf zone. In 8E the increase is 2 %.
 
 One of the authors' criteria for choosing the pump settings is that the flow rate in the surf zone increases downstream when the pumping is too weak and
 decreases when it is too strong. By this criterion the pump setting of 6N is too weak for the computed beach, which is consistent with the longshore
@@ -263,11 +265,11 @@ downstream (the slope pushes the flow back).
 |---|---|---|---|---|---|---|
 | 8E strip | 4.56 | 4.35 (95 %) | 0.00 | 0.08 | 0.13 | — |
 | 6N strip | 6.22 | 5.92 (95 %) | 0.00 | −0.01 | 0.32 | — |
-| 8E whole basin | 〓 | 〓 | 〓 | 〓 | 〓 | 〓 |
-| 6N whole basin | 〓 | 〓 | 〓 | 〓 | 〓 | 〓 |
+| 8E whole basin | 4.55 | 2.49 (55 %) | 1.71 | 0.12 | 0.22 | 0.54 |
+| 6N whole basin | 6.25 | 4.33 (69 %) | −0.07 | 1.56 | 0.43 | −0.02 |
 
 In the beach strip, bed friction takes up almost all of the force of the waves: on a beach without end there is nothing else to balance it. In the
-whole basin, friction takes up 65 % (8E) and 71 % (6N). In 8E most of the rest is the push of the water surface, which is higher downstream, against the
+whole basin, friction takes up 55 % (8E) and 69 % (6N). In 8E most of the rest is the push of the water surface, which is higher downstream, against the
 flow; in 6N most of it is spent on speeding up the flow downstream (acceleration). The slope amounts to less than 1 mm over 12 m, but it matters because
 it pushes all the water between the shore and x = 18 m: a slope of 1 mm over 12 m gives a force of 3.2 N/m, which is 50–70 % of the force of the waves.
 
@@ -284,7 +286,7 @@ force spent on accelerating the flow, on the other hand, is estimated from the v
 (6N) (slope of a fitted line and its standard error), which is not enough to fill the remaining 40 % or so (1.8 and 2.1 N/m). The rest can be explained
 by either of the following (values with the acceleration taken as zero).
 
-- A slope of the water surface of 0.6–0.7 mm over 12 m. The measured mean water level scatters by ±1.5 mm alongshore, so the measurements cannot
+- A slope of the water surface of 0.6–0.7 mm over 12 m (0.54 mm in the whole-basin computation of 8E). The measured mean water level scatters by ±1.5 mm alongshore, so the measurements cannot
   confirm it (the paper[^ham01] concludes that the mean water level has no measurable alongshore slope in this reach).
 - A friction coefficient 1.5–1.7 times larger. A report that computed the same two tests with a model of alongshore-uniform flow (NMLong-CW)[^tr0222]
   fitted the friction coefficient to the measurements and obtained 0.005, about twice the value in the surf zone in this example (0.0019–0.0030).
@@ -298,39 +300,48 @@ measured. All of these are also seen in the beach strip of this example.
 ![Tests with different pump settings](figs/pumps.svg)
 
 **Figure 4:** (a) Flow rate in the surf zone Q_s and return flow offshore Q_r = Q_s − Q_p at transect Y27. Circles are the measurements (15 tests with
-regular waves), squares the computations and diamonds Q_s computed without the baffles between the wavemakers (tests 2 and 6D). (b)–(d) Longshore current
-at transect Y27 in tests 6D (too little pumping), 6N (the chosen setting) and 6J (too much pumping). Circles are the measurements, orange is the whole-basin
-computation, green in (b) the computation without the baffles, and dashed lines are the pump settings.
+regular waves), squares the computations (tests 2, 6D, 6N and 6J) and diamonds Q_s computed without the baffles between the wavemakers. (b)–(d) Longshore
+current at transect Y27 in tests 6D (too little pumping), 6N (the chosen setting) and 6J (too much pumping). Circles are the measurements, orange is the
+whole-basin computation, green the computation without the baffles, and dashed lines are the pump settings.
 
 Table 5. Flow rates at transect Y27 (L/s) and the point x_0 where the current reverses (m). Q_s is the flow rate from the shore to x_0; the computed
 Q_r is Q_s less the pumped flow given to the computation (0, 284, 464, 685 and 479 L/s).
 
 | Test | Q_p measured | Q_s measured | Q_r measured | Q_s computed | Q_r computed | x_0 computed | Q_s computed without baffles | Q_r without baffles | x_0 without baffles |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | 0 | 268 | 268 | 〓 | 〓 | 〓 | 612 | 612 | 17.6 |
-| 6D | 280 | 362 | 83 | 〓 | 〓 | 〓 | 550 | 266 | 18.4 |
-| 6N | 465 | 505 | 40 | 〓 | 〓 | 〓 | 465 | 1 | 12.6 |
+| 2 | 0 | 268 | 268 | 159 | 159 | 10.9 | 612 | 612 | 17.6 |
+| 6D | 280 | 362 | 83 | 339 | 55 | 11.9 | 550 | 266 | 18.4 |
+| 6N | 465 | 505 | 40 | 463 | −1 | 12.4 | 465 | 1 | 12.6 |
 | 6J | 682 | 785 | 102 | 〓 | 〓 | 〓 | 649 | −36 | 17.4 |
-| 8E | 478 | 545 | 67 | 〓 | 〓 | 〓 | 663 | 184 | 19.1 |
+| 8E | 478 | 545 | 67 | 522 | 43 | 17.6 | 663 | 184 | 19.1 |
 
-- **The direction of the response to the pumped flow is right.** The flow rate Q_s in the surf zone at transect Y27 is, for 6D, 6N and 6J in this order, 362,
-  505 and 785 L/s in the measurements and 〓, 465 and 649 L/s in the computation. In 6J the velocity for x < 11 m is 0.91–0.98 times the measured one.
+- **The response to the pumped flow is close to the measured one.** The flow rate Q_s in the surf zone at transect Y27 is, for 6D, 6N and 6J in this order,
+  362, 505 and 785 L/s in the measurements and 339, 463 and 〓 L/s in the computation (0.94, 0.92 and 〓 times the measured value). For x < 11 m the
+  velocity is 0.76–1.03 times the measured one in 6D and 〓 times in 6J.
 - **The pumped flow at which the current becomes uniform alongshore differs.** In the experiment the flow rate in the surf zone is uniform alongshore with
   the setting of 6N (465 L/s); in the computation it is uniform with the larger pumped flow of 6J (685 L/s). From Y31 to Y19 the flow rate between the
-  shore and x = 14.6 m increases by 14 % in 6N and does not change in 6J. The flow rate of the beach strip (638 L/s, or 699 L/s with the 61 L/s carried by
+  shore and x = 14.6 m increases by 8 % in 6N and 〓 in 6J. The flow rate of the beach strip (638 L/s, or 699 L/s with the 61 L/s carried by
   the waves) is also close to the pumped flow of 6J. With the settings of this example, the longshore current computed for regular waves is thus about 1.3
   times the measured one (505 L/s) in terms of flow rate.
-- **Without pumping (test 2) the circulation is stronger than measured.** The computed Q_s is 612 L/s, 2.3 times the measured one (268 L/s). In the
-  computation the return flow gathers along the wavemakers and reaches 0.38 m/s.
+- **In 6D, with too little pumping, the return flow offshore lies closer to the shore than measured.** The current reverses at about x = 12 m in both the
+  measurement and the computation, but the return flow is strongest at x = 16.1 m (0.09 m/s) in the measurement and at 12.4 m (0.11 m/s) in the
+  computation.
+- **Without pumping (test 2) the circulation is weaker than measured.** The computed Q_s is 159 L/s, 0.6 times the measured one (268 L/s). In the
+  computation much of the returning water joins the current of the surf zone before it reaches transect Y27, so the flow rate in the surf zone grows
+  downstream, from 139 L/s at transect Y35 to 384 L/s at Y19. The report[^tr0122], too, describes the longshore current of test 2 as very nonuniform
+  alongshore in both magnitude and distribution. In this test the flow rate at a single transect depends strongly on where the flow turns.
+- **The baffles between the wavemakers set the path of the return flow.** Without them the return flow gathers along the wavemakers, and Q_s in the surf
+  zone increases to 612 L/s in test 2 (2.3 times the measured one), 550 L/s in 6D (1.5 times) and 663 L/s in 8E (1.2 times). In 6N, where the return flow
+  offshore is weak, it hardly changes (463 and 465 L/s).
 - **Q_r of 6J is negative in the computation** (102 L/s in the measurements). Q_s is obtained from the Eulerian mean velocity, as with the velocimeters, so it
-  does not include the water carried by the waves (Stokes transport; 61 L/s with regular waves and 39 L/s in 8E). With it added, Q_r of 6J is 25 L/s.
+  does not include the water carried by the waves (Stokes transport; 61 L/s with regular waves and 39 L/s in 8E). With it added, Q_r of 6J is 〓 L/s.
 
 ## Sensitivity
 
 ![Distribution of the longshore current with other settings](figs/sensitivity.svg)
 
 **Figure 5:** Differences in the longshore current of test 8E caused by the settings. (a) Roughness in the beach strip, (b) horizontal mixing and roller in the
-beach strip, (c) numerical settings in the beach strip, (d) roughness in the whole basin. Circles are the measurements.
+beach strip, (c) numerical settings in the beach strip, (d) roughness and baffles in the whole basin. Circles are the measurements.
 
 Table 6. Longshore current of the cases with other settings (test 8E; the measured maximum is 0.337 m/s at x = 7.1 m, and the two points offshore are 0.124
 and 0.023 m/s).
@@ -349,7 +360,7 @@ and 0.023 m/s).
 | `8E_nt40` | strip, 40 direction bins | 0.354 (x = 8.6) | 1.01–1.28 (1.13) | 0.281 | 0.233 |
 | `8E_dx125` | strip, 12.5 cm grid | 0.352 (x = 9.6) | 0.92–1.30 (1.07) | 0.300 | 0.257 |
 | `8E_noadv` | strip, no advection term | 0.353 (x = 9.6) | 0.92–1.30 (1.06) | 0.301 | 0.257 |
-| `8E_basin` | whole basin (base) | 〓 | 〓 | 〓 | 〓 |
+| `8E_basin` | whole basin (base) | 0.281 (x = 7.6) | 0.82–0.92 (0.87) | 0.121 | 0.043 |
 | `8E_basin_nobaffle` | whole basin, no baffles | 0.301 (x = 7.9) | 0.87–1.01 (0.94) | 0.159 | 0.091 |
 | `8E_basin_n010` | whole basin, roughness 0.010 | 〓 | 〓 | 〓 | 〓 |
 | `8E_basin_n014` | whole basin, roughness 0.014 | 〓 | 〓 | 〓 | 〓 |
@@ -381,8 +392,9 @@ and 0.023 m/s).
 ## What this model cannot represent and the limits of accuracy
 
 - **Offshore tail of the longshore current**: with every setting of the beach strip, the current seaward of the surf zone is stronger and wider
-  than measured. It weakens in the whole-basin computation, but in test 8E it still reaches farther offshore than measured. When you look at what
-  the weak current offshore carries (the offshore movement of substances or suspended sediment), regard it as too strong.
+  than measured. With the end walls, baffles and pumps of the basin included, it comes close to the measurement in 8E, but the velocity there is set
+  largely by the pumps. This experiment cannot tell how strong the offshore tail is on a long coast. When you look at what the weak current offshore
+  carries (the offshore movement of substances or suspended sediment), bear in mind that it may be too strong.
 - **Growth of regular waves just before breaking**: shoaling is computed with linear wave theory and breaking keeps the wave height below γh, so
   the waves do not grow high and steep just before they break. Near the breaker point the wave height is up to 17 % too low, and before
   breaking the mean water level falls about 6 mm more than measured.

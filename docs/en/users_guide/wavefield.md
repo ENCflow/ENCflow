@@ -790,8 +790,9 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
 - **The longshore current seaward of the surf zone can come out too strong and too wide**: when an
   experiment with irregular waves in a large basin is computed as an endless beach, the maximum
   velocity is 1.03 times the measured one but lies 2 m farther offshore, and at the outer edge of
-  the surf zone the velocity is 2.4 times the measured one. When the end walls and pumps of the basin
-  are included, it is 1.3 times there ([examples/longshore_lab](../../../examples/longshore_lab/en/README.md)).
+  the surf zone the velocity is 2.4 times the measured one. When the end walls, the baffles
+  between the wavemakers and the pumps of the basin are included, the velocity there is almost the
+  same as measured ([examples/longshore_lab](../../../examples/longshore_lab/en/README.md)).
 - **Blocked waves are only removed as wave action**; reflection at the blocking point
   (conversion to short waves) is not represented. With one representative period, blocking
   happens to all the energy at once (real waves are blocked from the short components of the
