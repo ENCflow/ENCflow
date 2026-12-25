@@ -604,7 +604,7 @@ def fig_pumps():
         ax.plot(p[:, 0], p[:, 1], color=C_THIRD, lw=1.5, marker="D", ms=5)
     ax.axhline(0, color=C_EDGE, lw=0.8)
     ax.set_xlim(-20, 740)
-    ax.set_ylim(-80, 990)
+    ax.set_ylim(-80, 860)
     ax.set_xlabel(L("ポンプの流量 Qp (L/s)", "pumped flow rate Qp (L/s)"))
     ax.set_ylabel(L("測線 Y27 の流量 (L/s)", "flow rate at Y27 (L/s)"))
     ax.set_title(L("(a) 砕波帯の流量 Qs と、沖で戻る流量 Qr", "(a) surf-zone flow Qs and return flow Qr"), loc="left", fontsize=9)
@@ -612,7 +612,8 @@ def fig_pumps():
          plt.Line2D([], [], color=C_BASIN, lw=2, marker="s", ms=5), plt.Line2D([], [], color=C_BASIN, lw=2, marker="s", ms=5, mfc="white"),
          plt.Line2D([], [], color=C_THIRD, lw=1.5, marker="D", ms=5)]
     ax.legend(h, [L("Qs 計測", "Qs measured"), L("Qr 計測", "Qr measured"), L("Qs 計算", "Qs computed"), L("Qr 計算", "Qr computed"),
-                  L("Qs 計算、仕切りなし", "Qs computed, no baffles")], frameon=False, fontsize=8, loc="upper left", ncol=2, columnspacing=1.0, handlelength=1.6)
+                  L("Qs 計算、仕切りなし", "Qs computed, no baffles")], frameon=False, fontsize=8, loc="lower left", bbox_to_anchor=(0, 1.08), borderaxespad=0, ncol=3,
+              columnspacing=1.0, handlelength=1.6)                                  # 凡例は図の上に置く
     style(ax)
     for k, t in enumerate(("6D", "6N", "6J")):
         ax = axs[k + 1]
@@ -631,9 +632,11 @@ def fig_pumps():
         ax.set_title("(%s) %s" % ("bcd"[k], {"6D": L("6D: ポンプが少ない", "6D: under-pumped"), "6N": L("6N: 決めた設定", "6N: chosen setting"), "6J": L("6J: ポンプが多い", "6J: over-pumped")}[t]), loc="left", fontsize=9)
         if k == 0:
             ax.set_ylabel(L("測線 Y27 の沿岸流 V (m/s)", "longshore current V at Y27 (m/s)"))
-            ax.legend([plt.Line2D([], [], color=C_NOTE, lw=1.2, ls=(0, (2, 1.5))), plt.Line2D([], [], color=C_THIRD, lw=1.5)],
-                      [L("ポンプの設定", "pump setting"), L("計算、仕切りなし", "computed, no baffles")], frameon=False, fontsize=8, loc="upper right")
         style(ax)
+    h = [plt.Line2D([], [], color=C_MEAS, marker="o", ls="none", ms=5), plt.Line2D([], [], color=C_NOTE, lw=1.2, ls=(0, (2, 1.5))),
+         plt.Line2D([], [], color=C_BASIN, lw=2), plt.Line2D([], [], color=C_THIRD, lw=1.5)]
+    axs[3].legend(h, [L("V 計測", "V measured"), L("ポンプの設定", "pump setting"), L("V 計算", "V computed"), L("V 計算、仕切りなし", "V computed, no baffles")],
+                  frameon=False, fontsize=8, loc="lower right", bbox_to_anchor=(1, 1.08), borderaxespad=0, ncol=2, columnspacing=1.0, handlelength=1.6)
     savefig(fig, "pumps.svg")
 
 
@@ -644,7 +647,7 @@ def fig_sensitivity():
               (L("(c) 数値の設定(帯)", "(c) numerical settings (beach)"), [("8E", L("基本", "base"), C_BEACH), ("8E_dyn3", "f_opening_dynamic = 3", C_BASIN), ("8E_nt40", "wf_ntheta = 40", C_THIRD)]),
               (L("(d) 粗度 n と仕切り(水槽全体)", "(d) Manning n, baffles (basin)"), [("8E_basin_n010", "0.010", "#84b9f3"), ("8E_basin", L("0.012(基本)", "0.012 (base)"), "#257de0"), ("8E_basin_n014", "0.014", "#0e3d7e"),
                                                                                              ("8E_basin_nobaffle", L("0.012、仕切りなし", "0.012, no baffles"), C_THIRD)])]
-    fig, axs = plt.subplots(1, 4, figsize=(11.6, 3.5), sharey=True, gridspec_kw=dict(wspace=0.08))
+    fig, axs = plt.subplots(1, 4, figsize=(11.6, 4.0), sharey=True, gridspec_kw=dict(wspace=0.08))
     for ax, (ttl, cs) in zip(axs, groups):
         for c, lab, col in cs:
             r = res(c)
@@ -653,7 +656,8 @@ def fig_sensitivity():
         measured_v(ax, "8E")
         ax.axhline(0, color=C_EDGE, lw=0.8)
         ax.set_xlim(1.5, 23.25)
-        ax.set_ylim(-0.17, 0.5)
+        ax.set_ylim(-0.17, 0.68)                                                    # 0.5 m/s より上は凡例の場所
+        ax.set_yticks([0.1 * k for k in range(-1, 6)])
         ax.set_xlabel("x (m)")
         ax.set_title(ttl, loc="left", fontsize=9)
         ax.legend(frameon=False, fontsize=8, loc="upper right")

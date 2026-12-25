@@ -2,9 +2,6 @@
 
 English mirror of [examples/longshore_lab/README.md](../README.md).
 
-> **Work in progress**: the whole-basin computations are being repeated with the baffles between the wavemakers. The places marked 〓 and
-> Figures 2–5 are still missing, and the whole-basin values in the text are from the runs before the baffles were added.
-
 When waves approach a coast obliquely and break, they drive a flow along the shore, the longshore current: the alongshore part of the
 momentum that the breaking waves lose pushes the water. The longshore current is one of the main flows that carry sand along a coast.
 
@@ -41,8 +38,8 @@ made a longshore current that was uniform alongshore, as on a long coast. The co
   alongshore differs.** With regular waves it is uniform at 465 L/s (6N) in the experiment and at 685 L/s (6J) in the computation, because the computed
   current is stronger than the measured one. Without pumping, the circulation through the offshore part of the basin is only 0.6 times the measured one.
 - **The effect of the roughness differs greatly between the two computations.** Changing it from 0.012 to 0.010 or 0.014 changes the longshore current by
-  about 20 % in the beach strip, but by only 〓 % in the whole basin. A roughness calibrated to an experiment in a basin therefore depends on the pump
-  settings.
+  about 20 % in the beach strip. In the whole basin the velocity changes mainly near the shore (by 10 % on average in the surf zone), and the flow rate in the
+  surf zone changes by only 2 %. A roughness calibrated to an experiment in a basin therefore depends on the pump settings.
 
 **Contents**
 
@@ -368,13 +365,15 @@ and 0.023 m/s).
 | `8E_noadv` | strip, no advection term | 0.353 (x = 9.6) | 0.92–1.30 (1.06) | 0.301 | 0.257 |
 | `8E_basin` | whole basin (base) | 0.281 (x = 7.6) | 0.82–0.92 (0.87) | 0.121 | 0.043 |
 | `8E_basin_nobaffle` | whole basin, no baffles | 0.301 (x = 7.9) | 0.87–1.01 (0.94) | 0.159 | 0.091 |
-| `8E_basin_n010` | whole basin, roughness 0.010 | 〓 | 〓 | 〓 | 〓 |
-| `8E_basin_n014` | whole basin, roughness 0.014 | 〓 | 〓 | 〓 | 〓 |
+| `8E_basin_n010` | whole basin, roughness 0.010 | 0.306 (x = 7.1) | 0.91–1.10 (0.96) | 0.117 | 0.036 |
+| `8E_basin_n014` | whole basin, roughness 0.014 | 0.257 (x = 8.1) | 0.71–0.88 (0.78) | 0.126 | 0.051 |
 | `8E_basin_nowave` | whole basin, no waves (pumped flow only) | 0.242 (x = 8.9) | 0.40–0.86 (0.66) | 0.132 | 0.049 |
 
-- **Roughness**: in the beach strip the velocity increases by about 20 % with 0.010 and decreases by about 20 % with 0.014 (the mean ratio to the
-  measurements in the surf zone is 1.32 and 0.87). In the whole basin 〓. The current reaches the downstream end before it balances the force of the
-  waves, so the strength of the friction shows little in the velocity.
+- **Roughness**: in the beach strip the velocity increases by 20–30 % with 0.010 and decreases by about 20 % with 0.014 at all depths (the mean ratio to
+  the measurements in the surf zone is 1.32 and 0.87). In the whole basin the velocity in the surf zone changes by 10 % on average (the same ratio is 0.96
+  and 0.78). It changes mainly near the shore (+21 % and −18 % at x = 4.1 m, +3 % and −5 % at 10.1 m) and by 3–4 % the other way at x = 13.9 m, and the
+  flow rate at transect Y27 changes by only 2 %. The pumps almost fix the flow rate, and the current reaches the downstream end before it balances the
+  force of the waves.
 - **Horizontal mixing by breaking**: without it, the maximum velocity is 10 % larger and shifts offshore to x = 10.1 m. The mixing smooths the peak of
   the velocity and spreads it both toward the shore and offshore. Without it the current offshore of x = 19 m vanishes, but the velocity at x = 13.9 m is even
   larger (0.32 m/s).

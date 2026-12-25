@@ -203,11 +203,11 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "e267c5641fa3c28a8b3412bfca9f8548a96267423b93a6a1f54299c0a7d24e2b",
-      "target_sha256": "88c8872ca6078521fed81d4a5d47f176d262fdee25d0c5a2be9f6c7ba6adbfd7",
-      "reviewer": "Claude (Claude Code session; compared the merged paragraphs, tables and numbers of both languages)",
+      "source_sha256": "5e28db6ca8c1fc54d2610720e5c6c696d10e8272d9dbaa08b7b621536bfd54dc",
+      "target_sha256": "e9bd8d5e56bb86858239f996437a5489ed1818946981aa356cae400878dd7007",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/channel.md",
@@ -257,11 +257,11 @@
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
       "target": "docs/en/users_guide/diagonal_diffusion.md",
-      "source_sha256": "1b4693785cea7f6e41022921c9e717f48e990cc15ceefb6dcbe01e1d86dee4ba",
-      "target_sha256": "5c5c4708c525fe37848cec96655a20cf26f13a6ef64c9ee663a87435434229b0",
-      "reviewer": "Claude (Claude Code session; one paragraph on cells longer along the flow added at the end of 2.2 in both files; compared the added text, the formula and the numbers; no other text changed)",
+      "source_sha256": "2ff2ab53625335dca14169c4736431bb63be3e163958509b85862adf4da9805b",
+      "target_sha256": "c1c32ba61603acb204f78c7aff4fc1b837be9134cce29d5138c915f400bffa18",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/diagratio.md",
@@ -347,11 +347,11 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "9755c450f7df28b7e91e7316fb39baf1dceb344389dacdf572ef5c22702b08f3",
-      "target_sha256": "4d3e6c8f7b475ecbeb93f167d291f0deb0375ef1d7b0fe0266a24ad045282022",
-      "reviewer": "Claude (Claude Code session; text of the changed sections compared line by line: uncomputed cells at lateral Neumann sides (developer.md §227))",
+      "source_sha256": "81e48998447b59931a726c03a101f87b080a7344d6f4f86e2c6701ce63e74706",
+      "target_sha256": "01a9de975c3cd3f7049881b3e58167efca7f6d700f850ca96ae35f1c187ad176",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/geomorph.md",
@@ -653,11 +653,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "0d7c86738443bf91368ee3c09c73178019308e857005761b6ef7e0a0b2fb470f",
-      "target_sha256": "5294e14f3c262645c86bc81621abac2b8b3dcc66bc6e9846d639978fb870158c",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "0da52140a1bb8df9b0fda49bcebb8f9df1affcdeea18456f893022ee7a741ca6",
+      "target_sha256": "6e1008363b49caed84dbd372e99c3ee430cb277e64938fe51669b62f530c7ab6",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -698,20 +698,20 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "066bd79d193d455ad78f3b679c97a8e1d2784eedc843f2b54ddde94d445d00ed",
-      "target_sha256": "116d4d9338adb540acb61915e352623f75157e56516a803d9022ce2a82b699df",
-      "reviewer": "Claude (Claude Code session; the same sentences changed in both files: the rip-current use-case bullets, the trough wave-height range and the references of the half-domain caution; compared sentence by sentence, numbers and links checked)",
+      "source_sha256": "74e8b383047abbcfb11cc7e179f842f5828aa9e8efee1eb592f3e885aa969127",
+      "target_sha256": "5537fc075b0e8d8febc283b93450d7c0e45aa9941c19edff04a4a2c49907366f",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "463fe30118bebc315f92fce9b52c6335b42efa6b32e63a5f971a280399a74bb4",
-      "target_sha256": "db6e00027b80ee5b0789a0a93c12a2b896e8243e9998511de0f7da50cc16f9b1",
-      "reviewer": "Claude (Claude Code session; text of the changed sections compared line by line: uncomputed cells at lateral Neumann sides (developer.md §227))",
+      "source_sha256": "b898e9dc7feb630fe1ce5e021da5dc1639a56c59148d3eb9d6908638dc956446",
+      "target_sha256": "82da11519f8e5fa0d0b64160abcd2c6672e16fa9800411539266a9d10d5789ea",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/wq.md",
@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "8ff5e97d9e910b41dedcbfa08093d3f4e7f9040732b7599a7fb2b7561a02f467",
-      "target_sha256": "7fbb949de7ca8a7388564327531fbdf154b0ac65ec2d14a11809678c12497e5f",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "83d25f58dfe2d7b67c9078761a2541ec8f45824860072381778fd53017492cc7",
+      "target_sha256": "c6d0b9ff73344f7a77421752e5d432626e0c4877620cb224c73da712177585a3",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1031,11 +1031,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "fc8278d92ef690c98139c82f79a6f92ab51059a05b76fd66c1ea0c77e47c5548",
-      "target_sha256": "27db17637062318ef6a6531f6a5137f8faf2810b55a3ef60407025202b10fe66",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the row of pumping_test and the entry in the list of linked processes",
+      "source_sha256": "7cba54e38917a5c770e3aa28c1b7a8354f9a9b6e1c027a27e970d45c6db80552",
+      "target_sha256": "2b9ba91f03fe7401f6c85835d2e12789742b6c1270cf1c52afee60c9bf28ec19",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -4062,6 +4062,60 @@
       "reviewed_on": "2026-12-24"
     },
     {
+      "source": "examples/longshore_lab/README.md",
+      "target": "examples/longshore_lab/en/README.md",
+      "source_sha256": "ec5d0803a682290fd470a09ecfc372e3f03f10f3aa2c319d7fab62f8570badd7",
+      "target_sha256": "78e18c19c04cddc352a4c1373eed98ad49acfaf95b47444b117adc73f2b46db2",
+      "reviewer": "Claude (AI assistant); wrote the English README from the Japanese one for the new example longshore_lab and compared them section by section: same headings, bullets and table rows, the values of the tables generated from the results and those of the text recomputed by script in both languages",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/longshore_lab/figs/flow.webp",
+      "target": "examples/longshore_lab/en/figs/flow.webp",
+      "source_sha256": "7285b0863cfc5e6274d390f86fd4e65528c4e292cd096cac8bd6f722302d304e",
+      "target_sha256": "93b95e2744be00bc71ce4daf6bce63cabf124f6e930ce1a5e96a30fd53743db2",
+      "reviewer": "Claude (AI assistant); viewed the Japanese and English figures drawn by plot_results.py from the same results: same panels and curves, translated labels",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/longshore_lab/figs/profiles.svg",
+      "target": "examples/longshore_lab/en/figs/profiles.svg",
+      "source_sha256": "99914bb7abbf5d3d878a6dd3e53292f132d5983c142c5ad7ff3d812e163929ba",
+      "target_sha256": "5c9b16500a4a8fe3aaaa50821bae1ea8b5766a10eba1fc7224374a4e2ba21146",
+      "reviewer": "Claude (AI assistant); viewed the Japanese and English figures drawn by plot_results.py from the same results: same panels and curves, translated labels",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/longshore_lab/figs/pumps.svg",
+      "target": "examples/longshore_lab/en/figs/pumps.svg",
+      "source_sha256": "c21f7ea47b6b7bc3f118da91a71df3ede10bcd8a3f93a47a2b5b7c2a59c3e08f",
+      "target_sha256": "3ed87f9ac22d53028f8db07cba0205b75699fa7b4c4616047c4d1648204e2385",
+      "reviewer": "Claude (AI assistant); viewed the Japanese and English figures drawn by plot_results.py from the same results: same panels and curves, translated labels",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/longshore_lab/figs/sensitivity.svg",
+      "target": "examples/longshore_lab/en/figs/sensitivity.svg",
+      "source_sha256": "0e859c6b69373bf4e8f51b03d6b99339282a8544a38095f5a61ca3c1612d7910",
+      "target_sha256": "8034de9b01e2bfc594b733c240eebccc66733dd38cb95de5564944457dd22b4d",
+      "reviewer": "Claude (AI assistant); viewed the Japanese and English figures drawn by plot_results.py from the same results: same panels and curves, translated labels",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/longshore_lab/figs/setup.svg",
+      "target": "examples/longshore_lab/en/figs/setup.svg",
+      "source_sha256": "0ef612cb19e18f559496ff67b47f2731ad944e94356b034bc634f2026d26bae7",
+      "target_sha256": "4f4a6837522ae9e976ee8e9e03a858d8fa5e90ac5e417c364164266227f5ca25",
+      "reviewer": "Claude (AI assistant); viewed the Japanese and English figures drawn by plot_results.py from the same results: same panels and curves, translated labels",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
       "source": "examples/meander/README.md",
       "target": "examples/meander/en/README.md",
       "source_sha256": "bfe24fd2f7198a41db1ed6fc3683f2116e760caa416eb3db6a6669af6bb58ccb",
@@ -4775,11 +4829,11 @@
     {
       "source": "examples/rip_current_lab/README.md",
       "target": "examples/rip_current_lab/en/README.md",
-      "source_sha256": "80f4fbb35351dd03f37faf593f5ad615e5131ab447be5108ccd392db359567c5",
-      "target_sha256": "50d082a816dc773e7884d3055c98cb989ee548a334ca37f192b306e753f9e9ee",
-      "reviewer": "Claude (Claude Code session; README rewritten in Japanese for the results recomputed with reflecting sides and mirrored in English in the same session; changed paragraphs compared one by one, the section, bullet and table structure and every number checked to match by script and by reading)",
+      "source_sha256": "490f1b86070b4190e1a87e977ba62b9fede98ca7007582329fea635587884e62",
+      "target_sha256": "1e7c2cc185013b4c4859aeb224b3cb66f4cb395524b48539ad4aaa0615886df4",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/rip_current_lab/figs/flow.webp",
@@ -11327,11 +11381,11 @@
     {
       "source": "test/wfcurrent/README.md",
       "target": "test/wfcurrent/en/README.md",
-      "source_sha256": "d00ca1f1dcf5244def694430a9f04a0a1315daee09055ef7963182b29e5d6f55",
-      "target_sha256": "3372dee515568d6cb2f0428d077cd5221d3be378425b811ba012738c8b6380f4",
-      "reviewer": "Claude (Claude Code session; changed section numbers compared)",
+      "source_sha256": "df97a0f15fd99e5b1974e150f381546ce5ab214d8fbfd806fe9adbfccb0cbf30",
+      "target_sha256": "fdb771a8fbd2e2f4a5132033dae793948e6f0561ea25dce2a397f69e574cdbe7",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfcurrent/figs/result_current.webp",

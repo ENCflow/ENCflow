@@ -794,7 +794,8 @@ Stockdon らの振れ幅と組むのは **独自の組み合わせ** です(R �
 test/wfshoal・wfreflect・wfcurrent・wfdoppler・wfsed・wfswash は、再開して続けた結果が通しの計算とバイト一致することも
 確かめています。test/wfshoal・wfshadow・wfreflect・wfcurrent・wfdoppler・wfsed は、MPI の np = 1・2・4 の結果が逐次の
 reference とビット一致することを CI(夜間)で確かめています。test/wfswash は MPI の np = 1 との一致(np ≤ 4)だけを
-確かめ、examples/delta の MPI の結果は確かめていません。
+確かめています。examples/longshore_lab は、水槽の全体の計算(はじめの 60 s)で、np = 2・4 の結果が逐次とバイト一致することを確かめました。
+examples/delta の MPI の結果は確かめていません。
 
 ## 12. 参考にした他モデルと ENCflow 独自の部分
 

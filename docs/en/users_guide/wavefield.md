@@ -895,8 +895,9 @@ The following combinations stop the run at the start.
 - Format examples: [examples/List_samples/en/list_wavefield.txt](../../../examples/List_samples/en/list_wavefield.txt)
 - For test/wfshoal, wfshadow, wfreflect, wfcurrent, wfdoppler and wfsed, the CI (nightly) checks that the
   results with MPI np = 1, 2 and 4 are bit-identical to the serial reference. test/wfswash only
-  checks agreement with MPI np = 1 (np ≤ 4), and the MPI results of the examples (delta, rip_current,
-  rip_current_lab) are not checked.
+  checks agreement with MPI np = 1 (np ≤ 4). Among the examples, the whole-basin computation of
+  longshore_lab was confirmed to be byte-identical to the serial run with np = 2 and 4 (its first 60 s);
+  the MPI results of the others (delta, rip_current, rip_current_lab) are not checked.
   The details of what each case checks are in the
   [explanation](wavefield_models.md#11-verification-cases).
 

@@ -715,7 +715,8 @@ Wsx・Wsy に立ち上げの係数を掛けた値を引きます)。
 - 書式の実例: [examples/List_samples/list_wavefield.txt](../../examples/List_samples/list_wavefield.txt)
 - test/wfshoal・wfshadow・wfreflect・wfcurrent・wfdoppler・wfsed は、MPI の np = 1・2・4 の結果が逐次の reference と
   ビット一致することを CI(夜間)で確かめています。test/wfswash は MPI の np = 1 との一致(np ≤ 4)だけを
-  確かめ、例題(delta・rip_current・rip_current_lab)の MPI の結果は確かめていません。各ケースで確かめていることの詳細は
+  確かめています。例題は、longshore_lab の水槽の全体の計算(はじめの 60 s)で、np = 2・4 の結果が逐次とバイト一致することを
+  確かめました。ほかの例題(delta・rip_current・rip_current_lab)の MPI の結果は確かめていません。各ケースで確かめていることの詳細は
   [解説](wavefield_models.md#11-検証ケース)にあります。
 
 ## 参考文献

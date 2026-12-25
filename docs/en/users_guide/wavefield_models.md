@@ -971,8 +971,9 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 For test/wfshoal, wfreflect, wfcurrent, wfdoppler, wfsed and wfswash, it is also checked that a run
 continued after a restart is byte-identical to an uninterrupted run. For test/wfshoal, wfshadow,
 wfreflect, wfcurrent, wfdoppler and wfsed, the CI (nightly) checks that the results with MPI np = 1, 2 and 4 are
-bit-identical to the serial reference. test/wfswash only checks agreement with MPI np = 1 (np ≤ 4),
-and the MPI results of examples/delta are not checked.
+bit-identical to the serial reference. test/wfswash only checks agreement with MPI np = 1 (np ≤ 4).
+For examples/longshore_lab, the whole-basin computation was confirmed to be byte-identical to the serial run
+with np = 2 and 4 (its first 60 s). The MPI results of examples/delta are not checked.
 
 ## 12. Models the implementation drew on and the parts original to ENCflow
 
