@@ -54,6 +54,9 @@ wave の Step 1 に出てくるクーラン数(`Cn_max` 列)と時間刻み `dt`
 「8 近傍」「4 近傍」「8 連結」「4 連結」といった言葉に戸惑ったら、
 [8 近傍と 4 近傍](users_guide/connectivity.md)(同じく入門。ENC 格子が角で接するセルとも水を
 やり取りすることの意味と、ほかの多くのモデルで格子に斜めの谷にできる疑似窪地)を読んでください。
+水質の例題に出てくる「移流」「拡散」「分散」「数値拡散」といった言葉に戸惑ったら、
+[移流分散方程式と移流・拡散・分散](users_guide/advection_dispersion.md)(同じく入門。川や湖に入った物質の
+広がり方と、計算での扱い)を読んでください。
 
 自分のケースを組むときは、[地理情報](users_guide/geoinfo.md)・
 [初期条件](users_guide/initial.md)・[境界条件](users_guide/boundary.md)・
@@ -82,7 +85,7 @@ wave の Step 1 に出てくるクーラン数(`Cn_max` 列)と時間刻み `dt`
 | [土砂・地形変化](users_guide/geomorph.md) | [土砂輸送と斜面・長期地形過程](users_guide/sediment.md)、[土石流・斜面崩壊・動く底層](users_guide/massflow.md)、[土砂・地形変化の適用例](users_guide/geomorph_applications.md) |
 | [流木](users_guide/driftwood.md)・[家屋破壊・瓦礫](users_guide/bldgdebris.md) | [流木モデル](users_guide/driftwood_models.md)、[家屋破壊・瓦礫モデル](users_guide/bldgdebris_models.md) |
 | [規定底面運動](users_guide/bedmotion.md) | [規定底面運動の解説](users_guide/bedmotion_models.md) |
-| [水質](users_guide/wq.md) | [水質モデル](users_guide/wq_models.md) |
+| [水質](users_guide/wq.md) | [移流分散方程式と移流・拡散・分散](users_guide/advection_dispersion.md)(入門)、[水質モデル](users_guide/wq_models.md) |
 
 あなたが ENCflow を利用する理由は、**複数のプロセスを 1 つの計算の中で
 連鎖させたい**からかもしれません(降雨 → 流出 → 土砂 → 河道、

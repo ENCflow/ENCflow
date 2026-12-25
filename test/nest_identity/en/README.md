@@ -289,7 +289,7 @@ The nightly CI (rest-serial in `nightly.yml`) runs `Run.sh` (not `Run_MPI.sh`).
 | `nestcheck.f90` | Verification driver: `cut` (writes a window of the initial depth of a stand-alone grid with 17 digits) and `run <root param> <i0> <j0> <nb> [tolerance]` (compares at every step) |
 | `cut_chichibu.py` | Cuts windows of elevation, river and basin mask of chichibu verbatim (`data_chichibu_child/`) |
 | `Makefile` | Builds `nestcheck` (`nestcheck_mpi` with MPI) from `libencflow.a` and links `../../bin/encflow` |
-| `nest_<run>.txt` | List of nested grids (the root and one child, and the parent cell on which child cell (1, 1) lies) |
+| `nest_<run>.txt` | List of nested grids (the root and one child, and the parent cell on which child cell (1, 1) lies). In wave (without quotes) and wave_s1 (with quotes) the path of the child starts with `./`, which also confirms that a path containing `/` is read |
 | `param_<run>_root.txt`, `_child.txt`, `_single.txt` | Parameters of parent, child and stand-alone run |
 | `Run.sh`, `Run_MPI.sh`, `Run_nest.sh` | Runs and criteria (the body is `Run_nest.sh`) |
 | `Fig.py` | Figures 1 and 2 |

@@ -109,7 +109,8 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [規定底面運動](users_guide/bedmotion.md)(&list_bedmotion)— 地盤変位の時刻歴で z を強制(断層津波の発生・沿岸の隆起沈降・解像堤防の破堤) <details><summary>解説(1 件)</summary>
   - [規定底面運動の解説](users_guide/bedmotion_models.md) — 変位の時間補間・断層変位場と初期水面・非静水圧との関係・再開と MPI の契約
   </details>
-- [水質](users_guide/wq.md)(&list_wq)— 負荷投入・減衰・沈降・混合と分散・蒸発濃縮・Kd 二相分配・地下水経由・貯水池・洗い出し・下水噴出 <details><summary>解説(1 件)</summary>
+- [水質](users_guide/wq.md)(&list_wq)— 負荷投入・減衰・沈降・混合と分散・蒸発濃縮・Kd 二相分配・地下水経由・貯水池・洗い出し・下水噴出 <details><summary>解説(2 件)</summary>
+  - [移流分散方程式と移流・拡散・分散](users_guide/advection_dispersion.md) — 移流・拡散・分散の違い・川に入った物質の混ざり方・係数の選び方・ピーク濃度の見積もり・数値拡散(入門)
   - [水質モデルの解説](users_guide/wq_models.md) — 一次減衰・沈降と Kd 二相分配・浸透同伴と地下輸送・蓄積と洗い出し・貯水池と下水噴出・混合と分散・蒸発濃縮と析出溶解
   </details>
 - [土壌雨量指数](users_guide/swi.md)(&list_swi)— 土砂災害警戒の実務指標(気象庁3段タンク。専用ラン)

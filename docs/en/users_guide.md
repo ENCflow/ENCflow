@@ -113,7 +113,8 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Prescribed bed motion](users_guide/bedmotion.md) (&list_bedmotion) — forcing z with a time history of ground displacement (tsunami generation from faults, coastal uplift/subsidence, breaching a resolved levee) <details><summary>Explanations (1)</summary>
   - [Prescribed bed motion explained](users_guide/bedmotion_models.md) — time interpolation of the displacement, fault displacement field and initial sea surface, relation to the non-hydrostatic correction, restart and MPI contract
   </details>
-- [Water quality](users_guide/wq.md) (&list_wq) — load input, decay, settling, mixing and dispersion, concentration by evaporation, Kd partitioning, groundwater pathway, reservoirs, washoff, sewer surcharge <details><summary>Explanations (1)</summary>
+- [Water quality](users_guide/wq.md) (&list_wq) — load input, decay, settling, mixing and dispersion, concentration by evaporation, Kd partitioning, groundwater pathway, reservoirs, washoff, sewer surcharge <details><summary>Explanations (2)</summary>
+  - [The advection-dispersion equation: advection, diffusion and dispersion](users_guide/advection_dispersion.md) — how advection, diffusion and dispersion differ, how a substance mixes in a river, choice of the coefficients, estimate of the peak concentration, numerical diffusion (primer)
   - [Water-quality models](users_guide/wq_models.md) — first-order decay, settling and Kd partitioning, transport via groundwater, buildup and washoff, reservoirs and sewer surcharge, mixing and dispersion, evaporative concentration, precipitation and dissolution
   </details>
 - [Soil Water Index](users_guide/swi.md) (&list_swi) — the operational sediment-disaster warning index (JMA 3-tank model; dedicated runs)
