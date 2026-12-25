@@ -364,6 +364,7 @@ OMP_NUM_THREADS=4 make fine             # 横断 2 m の格子と、地図の上
 
 ## 関連文書
 
+- [移流分散方程式と移流・拡散・分散](../../docs/users_guide/advection_dispersion.md)(入門。広がり方の違いと、混ざる 3 つの段階)
 - [水質の章の「川の分散」](../../docs/users_guide/wq.md#川の分散wq_disp_lwq_disp_t)(`wq_disp_l`・`wq_disp_t` の使い方)
 - [水質モデルの解説の「水平の混合」](../../docs/users_guide/wq_models.md#7-水平の混合)(混合の仕組みと目安、格子の数値拡散)
 - [境界条件の章](../../docs/users_guide/boundary.md)(区間流入と水位規定セル)

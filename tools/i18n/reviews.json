@@ -140,18 +140,18 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "ffe3187997300b257f759729d0ae9120a393c6b70817187ec0025b95a707229d",
-      "target_sha256": "46df1d0a185acf4515e4b3693231219e78d2816bd45b037e956449eefbce2050",
-      "reviewer": "Claude (Claude Code session; only the sentence linking to the new list of verification and validation (docs/validation.md) was added, in both files; the changed lines compared)",
+      "source_sha256": "101fa9f77605b26165195cca41a8fb4dc6c260ba42368b14af8dc463d2709eaf",
+      "target_sha256": "2b50b8cbc7ae932a115729ca0e048c8b2c1e8e27ebac333233cb3341c8d24e9d",
+      "reviewer": "Claude (Claude Code session; compared the added pointer to the advection-dispersion primer and the table row)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "775c98acfba8b104be71f1e12b818e14e50fc765a4271e632065a1e4e7b6623d",
-      "target_sha256": "009f706a7c0f647f1f2621521a43ad9a19575b85fc1003def2d96dc0bcc90d3f",
-      "reviewer": "Claude (Claude Code session; compared the changed contents line on the water-quality models)",
+      "source_sha256": "105f5ed0450f8a5f315fe5b519ced3e761f261026ad73a356a2f5a84457a24f1",
+      "target_sha256": "84fee44499bb472197f0d45ec451e0410fb3f0d66014403969b462df59f13009",
+      "reviewer": "Claude (Claude Code session; compared the added contents line of the advection-dispersion primer)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -161,6 +161,15 @@
       "source_sha256": "1c558e4fd8ecb10d04a5e55c5edb79b3effa0826e06035e091892814beceb9b2",
       "target_sha256": "b407f0609a77d4b23f6dfad8649fbac5bac9173213a335fb4dd4758e65ff5308",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages: canal discharge on long and square cells in 4.4.5)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "docs/users_guide/advection_dispersion.md",
+      "target": "docs/en/users_guide/advection_dispersion.md",
+      "source_sha256": "716bdd9ad0606289c0a025a73fb7f2ac282a296ef2603de91897395a5045bd21",
+      "target_sha256": "41037bd0db19c7ee961b5ae2b585b7c21448f8fd155bd6f8f889ce82393a767f",
+      "reviewer": "Claude (Claude Code session; wrote both languages; compared the text, tables, formulas and footnotes section by section)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -662,9 +671,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "c4549e47b66db5921ecdee04d5c89513c172ba674d17039b2fdda5ae9cd1734d",
-      "target_sha256": "a744d5b8a3c6d70a31258160ea8ff5029811d27299664c1b4c0714c83411c186",
-      "reviewer": "Claude (AI assistant; after merging main, compared the merged paragraphs and rows in Japanese and English)",
+      "source_sha256": "4855f8f6789188930ff27e45b8e193c180155db87c7f1bb5d68ea0fa3e2bd525",
+      "target_sha256": "ee1d3ae80141ced7d7730d9667fdf4fdafd06daca4c0861520c9687a68ba3a85",
+      "reviewer": "Claude (Claude Code session; compared the added sentence on the estimates by hand)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -725,18 +734,18 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "e358f203bd5d6da2a6248f2213a3f85b3dd262bfcb4f57a393489036e810c181",
-      "target_sha256": "823533ee25d1b6c157fc4c2974ef89f178ef4a5646520af9535c0d10caae02bd",
-      "reviewer": "Claude (Claude Code session; cell-size guide, mixing at work in missouri_dye, list of examples and scope, against the Japanese diff)",
+      "source_sha256": "bbeb68fab1af684b337eff417a2738323f248cef4871260d5bd443cf86743744",
+      "target_sha256": "d2ccfc0a693fe59cb967125bb2cfac567d3d51843b136bd9d638690a9070037d",
+      "reviewer": "Claude (Claude Code session; compared the added links to the advection-dispersion primer)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "32b1ab5d6b2e396a1c296da967a4dbbc58573aad6d66f7157ab005cfa6ea39fb",
-      "target_sha256": "b24969518e86ed120cfe9373f8483bebc95f99d2d4bf054691bcc89c3fc1b2c9",
-      "reviewer": "Claude (Claude Code session; cell-size limit by roughness, long cells along the flow, sharp-bend value, aspect ratio, against the Japanese diff)",
+      "source_sha256": "b1cf09bb06785136c710a31408f43ea70541a7ad7ecb1e5ea0adc2cc3194c8e0",
+      "target_sha256": "16313c6a0dd941691027ff7ca1b1493a01d1978a8b76140378123d8412f15787",
+      "reviewer": "Claude (Claude Code session; compared the added links to the primer and the changed footnotes)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1778,9 +1787,9 @@
     {
       "source": "examples/canal_tracer/README.md",
       "target": "examples/canal_tracer/en/README.md",
-      "source_sha256": "713e1503b6df1bfafc5b9635a8679e3b12360f7da0b8b4da64506ba6f37cf03c",
-      "target_sha256": "de71fac37c64825e1d766571c03a685c100b91d54ebe55aab7ca219986c8da93",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages: limit on the extra resistance)",
+      "source_sha256": "36221071f78af5023d2a64a0913966185a4d68d17cf63a606124470ac885b263",
+      "target_sha256": "79d2e8252f220157e31f997862678aef552420af2cc95ad8b6b1252be4055124",
+      "reviewer": "Claude (Claude Code session; compared the added link to the advection-dispersion primer)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -4532,9 +4541,9 @@
     {
       "source": "examples/missouri_dye/README.md",
       "target": "examples/missouri_dye/en/README.md",
-      "source_sha256": "ecaeb7a6ced7fe86904dd97aba151c5f2fa36d3fd3d17a1c16d6ba54e0d8b753",
-      "target_sha256": "37befa669dea655039bba69f5ad10b971e5c67a41556e54b6bebab575ce245e9",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages: the run time; the whole page was compared before)",
+      "source_sha256": "0f540147f6f7a62380aabfaed1420769f391450885fc522efc0769d8ba627784",
+      "target_sha256": "488960af9d829cc51123a7f6d06e239afbba768a70785b0b5dd9d855707338b3",
+      "reviewer": "Claude (Claude Code session; compared the added link to the advection-dispersion primer)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -5729,9 +5738,9 @@
     {
       "source": "examples/spill_intake/README.md",
       "target": "examples/spill_intake/en/README.md",
-      "source_sha256": "b8ee24e2506d1d18abb09c1ee905a16696b4a1a8153cb3037da153eefb41924f",
-      "target_sha256": "2b3578191a4f9f041bf132231cec0445bdf961965af1751dc6841c84e987dfb8",
-      "reviewer": "Claude (Claude Code session; cell-size guide by roughness, against the Japanese diff)",
+      "source_sha256": "267f7a2741ebb7f1b897d458b7395a8946aed2f2f87c76863cb9d0c5d8847362",
+      "target_sha256": "8c8a50aaf66bef8ff672acea8c392b1b1afd1dfcff3b02bb045302f1ad2f7912",
+      "reviewer": "Claude (Claude Code session; compared the added link to the advection-dispersion primer)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
