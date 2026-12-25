@@ -366,7 +366,7 @@ def fig_shape(res, km):
         for case, col, name in (("base", F.SERIES[0], T("既定の設定", "default setting")), ("hcap", F.SERIES[1], T("エッジ水深をそろえる設定", "edge depths matched"))):
             if case in res:
                 ax[p].plot(t, wave(res[case][k][1]), color=col, lw=2, label=name)
-        axes(ax[p], T("水位(平均から。m)", "level from the mean (m)") if p == 0 else "", "(%s) %s" % ("abc"[p], SHORTNAME[sid]), km)
+        axes(ax[p], T("平均からの水位 (m)", "level above the mean (m)") if p == 0 else "", "(%s) %s" % ("abc"[p], SHORTNAME[sid]), km)
         ax[p].set_xlim(0, 12.42)
         ax[p].set_xlabel(T("時間 (h)", "time (h)"))
     fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=3, fontsize=8.5, frameon=False)
