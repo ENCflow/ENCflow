@@ -10,12 +10,13 @@ sdir=$(dirname "$(readlink -f "$0")")
 . ../Scripts/mpi_env.sh "$NP"
 
 python3 "$sdir/make_stageside.py" > ss_z.txt || exit 1
+python3 "$sdir/make_stageside.py" sw > ss_sw.txt || exit 1
 
 export ENCFLOW_EXPECT_NP="$NP"
-rm -rf result_s3 result_s4 result_q3 result_q4
+rm -rf result_s3 result_s4 result_q3 result_q4 result_t3 result_t4 result_r3 result_r4
 : > Screen.log
 rc=0
-for c in s3 s4 q3 q4; do
+for c in s3 s4 q3 q4 t3 t4 r3 r4; do
     mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_$c.txt >> Screen.log 2>&1 \
         || { echo "ERROR: param_$c run failed (see Screen.log)" >&2; rc=1; }
 done

@@ -245,7 +245,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
             ! 側方 Neumann の面は内側へ平行移動した内部の面と同じく、自セルと鏡像セルの平均
             ! (斜めの面では鏡像が岸沖に隣のセル。自セルだけだと辺の行の岸沖の輸送が変わる)
             call bc_neumann_cell(in, jn, nmn, im, jm)
-            if (nmn .and. g%x(im,jm) > 0 .and. g%sw(im,jm) <= 0) then
+            if (nmn .and. g%x(im,jm) > 0) then
               call sed_drift(s, sx, stk, asym, use_sec, rs, im, jm, qdx, qdy)
               qsx = (qsx + qdx) / 2
               qsy = (qsy + qdy) / 2
@@ -289,14 +289,15 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
             end if
           else
             ! 側方 Neumann の辺(外に同じ海岸が続く。§90)は鏡像セルの濃度(勾配 0)。
-            ! 鏡像が海セルなら自セル(計算しないセルの外への面は閉じていて、ここに来ない。§230)
+            ! 鏡像が海セルなら、内部の海セルからの面と同じ(csea > 0 は与えた海の濃度。§231)。
+            ! 計算しないセルの外への面は閉じていて、ここに来ない(§230)
             call bc_neumann_cell(in, jn, nmn, im, jm)
             if (nmn) then
-              if (g%x(im,jm) <= 0 .or. g%sw(im,jm) > 0) then
-                im = i
-                jm = j
+              if (cse > 0.0 .and. g%sw(im,jm) > 0) then
+                cdon = cse
+              else if (s%h(im,jm) > 0.0) then
+                cdon = conc(c(im,jm), s%h(im,jm), im, jm)
               end if
-              if (s%h(im,jm) > 0.0) cdon = conc(c(im,jm), s%h(im,jm), im, jm)
             else if (has_cbin) then
               cdon = cbin(i,j)
             end if

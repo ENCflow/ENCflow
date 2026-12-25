@@ -79,6 +79,7 @@ module m_swflow_enc
   ! 公開する。private のままだと gfortran が全呼び出しをインライン化してシンボルを
   ! 消し、submodule からリンクできない(m_boundary の interp_series と同じ事情)
   public :: calc_kth_flux
+  public :: rivermouth_drop              ! 河口の段落ち(submodule m_swflow_enc_bc が参照。private だとリンクできない。§22)
 
   !--------------------------------------------------------------------
   ! モジュール内で共有される構造体と変数の宣言

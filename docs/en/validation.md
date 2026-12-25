@@ -162,7 +162,7 @@ Cases that only check conservation or a property.
 - [test/sliver](../../test/sliver/en/README.md) — Adding channel cells of nearly zero width hardly changes the channel level
 - [test/wallpond](../../test/wallpond/en/README.md) — A pond behind a wall does not change the level in front of it
 - [test/stairbank](../../test/stairbank/en/README.md) — Rising and falling flow have the same depth at the same discharge (at most 0.30 m apart). Corner cells still raise the level by 1.9–4.9 m
-- [test/stageside](../../test/stageside/en/README.md) — Water flowing out of a column with a prescribed level becomes steady and uniform along the banks. Its head is 0.021 m above that level
+- [test/stageside](../../test/stageside/en/README.md) — Water from a column with a prescribed level, or from and into sea cells, becomes steady and uniform along the banks. Its head is 0.021 m above the prescribed level
 - [test/sublattice](../../test/sublattice/en/README.md) — Counter-rotating vortices at the grid scale decay while a smooth vortex remains
 - [test/inflowadv](../../test/inflowadv/en/README.md) — Flow along an inflow boundary does not oscillate and gains hardly any head at the inlet (at most 0.032 m)
 - [test/stg](../../test/stg/en/README.md) — The legacy STG grid conserves the volume of rain

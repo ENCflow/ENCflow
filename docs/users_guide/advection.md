@@ -646,7 +646,7 @@ README に図表と派生ケースの一覧)。既定の §4.4 の規則は、�
 - [test/wetbank](../../test/wetbank/README.md) — 雨で薄く濡れた岸に接する、格子に斜めの 1 セル幅の河道。岸の水膜による余分な水深を見ます(§4.4.4)。
 - [test/cascade](../../test/cascade/README.md) — 急な段々の 1 セル幅の河道。流れの水頭が上流端の水位を超えないことを、`f_dry_head_cap` との組み合わせで見ます。
 - [test/wallpond](../../test/wallpond/README.md) — 河道の堤防の仮想壁面の向こうに静かな池がある直線の河道。河道の水位が、壁の向こうが乾いている計算・堤内地を計算しない計算・解像した堤防の計算と一致することを見ます(§4.4.1。`Check_wallpond.py`)。
-- [test/stageside](../../test/stageside/README.md) — 側方 Neumann の辺に接する、水位規定セルの列や湧き出しの列から、静水の水路へ流れ出す水。定常で、岸沿いに一様なことを見ます(§4.4.3)。
+- [test/stageside](../../test/stageside/README.md) — 側方 Neumann の辺に接する、水位規定セル・湧き出し・海のセルの列から静水の水路へ流れ出す水と、水路から海のセルへ流れ出す水。定常で、岸沿いに一様なことを見ます(§4.4.3)。
 - [test/sublattice](../../test/sublattice/README.md) — 偶数・奇数の副格子で逆回転する斜めの循環が、移流項で減衰することを見ます(§4.2・§4.4.4)。
 - [test/inflowadv](../../test/inflowadv/README.md) — 区間流入の外縁セルの扱い(`f_inflow_edge`。§4.4.1・§8.1)。
 - [test/nest_identity](../../test/nest_identity/README.md)・[test/nhcurrent](../../test/nhcurrent/README.md) — 非静水圧の計算(`f_nonhydrostatic = 1`)。対称な流れの重みが丸め誤差で決まらないこと(§4.4.2 の寄せ)を、ネストの親と子の一致(円形の水の盛り上がり)で、境界として与えたセルの扱い(§4.4.3・§4.4.4)を、両端が水位規定セルの水路の一様流の上の波で確かめます。

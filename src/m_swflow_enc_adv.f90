@@ -1562,9 +1562,9 @@ end subroutine
 !   流入では、内側の面の移流項(枠外寄りの速い流れが運ばれてくる向き)が境界面の流入を
 !   強め、それがまた内側の面の上流の値になる正帰還で発散した(examples/delta の V12 の
 !   当初の構成。§90.16)。
-!   - 面の選別は put_neumann_faces と同じ(有効・海でない枠のセル、bc_open_face の面、
+!   - 面の選別は put_neumann_faces と同じ(有効な枠のセル、bc_open_face の面、
 !     スロット行 js-1..je)。相手 n の鏡像 m は put_neumann_face と同じく枠内へ寄せたセル。
-!     m が無効・海セル、c か m が区間流入のセル、両側が乾燥、通過幅ゼロの方位の面は
+!     m が無効、c か m が海セル・区間流入のセル、両側が乾燥、通過幅ゼロの方位の面は
 !     移流項 0(内部の面の除外条件と同じ)。角の外でもう一方の辺が側方 Neumann でない斜めの
 !     面(bc_neumann_cell が偽)も 0。
 !   - 線 k 上のエッジ、側方面を横切るエッジ、MUSCL と供給元の判定のセルは、枠外の位置を
@@ -1645,7 +1645,6 @@ contains
     logical :: ok
 
     if (g%x(ci,cj) <= 0) return
-    if (g%sw(ci,cj) > 0) return
     do mf = 1, 3
       k = kf(mf)
       in = ci + din(k)
@@ -1655,6 +1654,7 @@ contains
       je = cj + dje(k)
       if (je < dcp%js - 1 .or. je > dcp%je) cycle
       tx%tae(ke8(k),ie,je) = 0.0
+      if (g%sw(ci,cj) > 0) cycle      ! 海セルの面は移流項を持たない(内部の海セルの辺と同じ。§68.35・§231)
       ! 相手 n の鏡像(境界面の運動方程式 put_neumann_face と同じ枠内へ寄せたセル)。角の外で
       ! もう一方の辺が側方 Neumann でない斜めの面(放射・自由流出などの辺との角)は、枠外を
       ! 鏡像で読む検査体積が作れないので移流項 0(一つ内側の面を写していた 2026-10-28 までも、

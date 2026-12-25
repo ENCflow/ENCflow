@@ -77,7 +77,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [sliver/](sliver/) | 幅が 0 に近いサブグリッド河道のセル(占有率の細片)を添えても、河道の水位の変化が許容(2 mm・等流水深の 1 %)に収まること(§137) | 河道(サブグリッド河道幅)・塞がれた開口の動的振り替え | 解析 |
 | [tjunction/](tjunction/) | 1 セル幅の T 字の合流の直上流の本川の水深を 1 次元の運動量の理論と比べ、堰上げが岸の濡れによらず、格子を反転しても同じになること(§110.19・§110.22・§110.25・§113) | 河道・移流スキーム f_advection_lateral・f_advection_donor・f_advection_bend | 解析 |
 | [stairbank/](stairbank/) | 格子に斜めの 1 セル幅の河道と脇の高いセルで、流量を上げ下げしても同じ水深になり、最大流速が壁だけの河道を超えず、壁のセルに水が登らないこと(§112・§113) | 河道・移流スキーム f_advection_donor・f_advection_bend・f_advection_lateral・f_dry_head_cap | 解析 |
-| [stageside/](stageside/) | 東端の列を水位規定セルか湧き出しにした水路で、側方 Neumann の辺に接して流れ出す水が、移流項の規則によらず定常で岸沿いに一様になること(§113.9) | 浅水流・水位規定セル・湧き出し・側方 Neumann・移流スキーム f_advection_bend・f_advection_lateral | 自己検証 |
+| [stageside/](stageside/) | 東端の列を水位規定セル・湧き出し・海のセルにした水路で、側方 Neumann の辺に接して出入りする水が、移流項の規則によらず定常で岸沿いに一様になること(§113.9・§231) | 浅水流・水位規定セル・湧き出し・海のセル・側方 Neumann・移流スキーム f_advection_bend・f_advection_lateral | 自己検証 |
 | [slopefric/](slopefric/) | 急斜面の薄層流の等流と流砂のせん断を、斜面に沿う式・水平投影の式と、斜面の向きや近傍の数を変えて比べること(§91・§93) | 浅水流 f_gravity_correction・掃流砂 f_fluvial | 解析 |
 | [steepwave/](steepwave/) | 水面の勾配の項の可変の重力 g′ で、急な湖岸の湖が静止を保ち、長波の到達時刻と斜面の上の波の速さが理論に合うこと(§100) | 浅水流 f_gravity_correction | 解析 |
 | [dbslope/](dbslope/) | 30° の斜面の混合体流動の等流の深さが、5 つの抵抗則のどれでも、斜面に沿う評価と水平の評価の式に合うこと(§28.18・§101) | 土石流 f_debris・浅水流 f_gravity_correction | 解析 |
