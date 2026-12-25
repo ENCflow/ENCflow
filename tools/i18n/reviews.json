@@ -743,9 +743,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "e849f04ff8d68e4a206d975d106026fe55c01c75371fb09887afae5818f640e4",
-      "target_sha256": "9ff5c9256c5545266eb739fb7237776dc1ef16627739b2f2f85747c0f92a2ab9",
-      "reviewer": "Claude (Claude Code session; compared the new rows and the changed paragraphs after merging both edits)",
+      "source_sha256": "adf9bf37a3da82d7ed1df6d6c0594e1b47e95ee804951e942d0d8e3a0d82bd2e",
+      "target_sha256": "9d9cd9d754b73e967267eb9bbf6bea9ffc88503513b120ac7522b253943c1325",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraph and row on the canal tracer)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1040,9 +1040,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "50062e18077bf4daa60003712796a6d95cb69b33f3e001e94c809895605510ac",
-      "target_sha256": "883f5a883b49c822e520d71c9513ea40c53aa55a8d2af61e02418865bce90e7b",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "42d3c2c57ea2677793af96149cc8e3bd91844f531edb603b2800e2c691d9d796",
+      "target_sha256": "033e03b61bba862f21ccf8c75b93bc03b2af52b0c4c14164f9e517525868bd24",
+      "reviewer": "Claude (Claude Code session; compared the changed row and item on canal_tracer)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1778,11 +1778,29 @@
     {
       "source": "examples/canal_tracer/README.md",
       "target": "examples/canal_tracer/en/README.md",
-      "source_sha256": "f236c984f27fc278fbc05bf7ba92471f1c9dd9f8981c6aa2880d71f07e13b8c1",
-      "target_sha256": "5fc6d762572be965a3f00af5f48b42e39414cf2cd37692b9d22d7ca4a69652cf",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "e94281ba18f7d19843d26a1b849b6b73adf84ab811d52ff715533cd2d12df782",
+      "target_sha256": "1b71150718705d9e5c939951e567950f605c0549b58f8965e247b3c9e81c4a3a",
+      "reviewer": "Claude (Claude Code session; compared the new section, Table 8 and the changed results and limits)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/canal_tracer/figs/disp.svg",
+      "target": "examples/canal_tracer/en/figs/disp.svg",
+      "source_sha256": "230f28e0216cf81022457d1f34cf13a2f60f6078f112917aeadbb4923c8d0a56",
+      "target_sha256": "4dd1943fc16b45a6db836da51293d63869a3f4c89c47eeac345c28fd661f3a13",
+      "reviewer": "Claude (Claude Code session; compared the labels of the figure; both are drawn by plot_results.py from the same results)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/canal_tracer/figs/grid.svg",
+      "target": "examples/canal_tracer/en/figs/grid.svg",
+      "source_sha256": "8a8522f7301079c8a0c3a589be18f38db163a3e35a77ac7d6ee7c828c4db6786",
+      "target_sha256": "d1342af400e70f8304ed21112a8d4fd7e3a55ff78f604a1c7cb117b8ae1b64e9",
+      "reviewer": "Claude (Claude Code session; compared the labels of the figure; both are drawn by plot_results.py from the same results)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/catchment_metal/README.md",
@@ -5441,9 +5459,9 @@
     {
       "source": "examples/spill_intake/README.md",
       "target": "examples/spill_intake/en/README.md",
-      "source_sha256": "1439f7ccf0df6da7bae19f83686b00cd4b28c671a216f788c77f696e15f15e5e",
-      "target_sha256": "775c9f8e2b65156d0786382ada092c36e8717f99a20cc070ed711af9402ccd18",
-      "reviewer": "Claude (Claude Code session; new example; both files compared section by section: all numbers, the tables, the formulas, the commands, the links and the list of contents)",
+      "source_sha256": "1d46b7812eb3bbe3e02c54a1819e4de40ee2ccd7b7c41657770d84b66afefeca",
+      "target_sha256": "d170e876f922b84eb4866caedb2f08f2e8cac1b7205539d0bde3433999136f52",
+      "reviewer": "Claude (Claude Code session; compared the added guidance on the river dispersion)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },

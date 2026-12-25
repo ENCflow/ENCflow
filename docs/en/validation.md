@@ -47,10 +47,10 @@ Checking a numerical computation involves two different questions[^ver][^val].
 
 Either one alone is not enough. Solving the governing equations correctly does not make the result agree with reality if the equations do
 not fit the phenomenon. Agreement with an experiment may only mean that two errors cancel. In the canal tracer computation
-([canal_tracer](../../examples/canal_tracer/en/README.md)), for example, the peak concentration is close to the measurement partly
-because numerical diffusion of the grid and too much mixing across the channel hide a spreading that the equations lack (the one caused by
-the velocity difference over the depth). Read a comparison with an experiment together with whether it still agrees when the grid and the
-settings change.
+([canal_tracer](../../examples/canal_tracer/en/README.md)), for example, the peak concentration is close to the measurement even without
+the river dispersion (the spreading caused by the velocity difference over the depth), partly because numerical diffusion of the grid and
+too much mixing across the channel hide the missing dispersion. Read a comparison with an experiment together with whether it still
+agrees when the grid and the settings change.
 
 The numbers and words in the tables follow these rules.
 
@@ -561,7 +561,7 @@ grid size.
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Washoff of street sediment by rain | Full-scale street experiment (Naves et al. 2020) | Discharge into the gully pots 1.04–1.11 times (default roughness). Remaining sediment within 6 % in 7 of 10 conditions (coefficients set from the 50 mm/h rain) | The amount of fine sand under weak rain. The turbid first flush (less than half of the measured one with one component, 0.90–1.04 times with two). The sudden fall of the turbidity after the rain stops | [street_washoff](../../examples/street_washoff/en/README.md) |
-| Tracer released in a canal | Field experiment (Coachella Canal 1960, Godfrey and Frederick 1970) | Arrival and peak 2–11 % late (about 20 % at one point). Peak concentration 0.84–1.27 times down to 2.7 km (only the roughness was fitted) | At 5.5 km the peak is 1.5–1.7 times and the passage time about half. Even the close values include numerical diffusion standing in for a spreading that the equations lack | [canal_tracer](../../examples/canal_tracer/en/README.md) |
+| Tracer released in a canal | Field experiment (Coachella Canal 1960, Godfrey and Frederick 1970) | Arrival and peak 2–11 % late (about 20 % at one point). Peak concentration 0.84–1.27 times down to 2.7 km (only the roughness was fitted) | At 5.5 km the peak is 1.3–1.7 times. With the river dispersion the peaks at 0.9–2.7 km are low, 0.74–0.92 times. The close values without it include numerical diffusion standing in for the dispersion | [canal_tracer](../../examples/canal_tracer/en/README.md) |
 
 ### Compared with neither
 
