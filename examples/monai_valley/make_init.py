@@ -30,14 +30,16 @@ _NH = {"f_nonhydrostatic": "1", "nh_hmin": "0.01", "f_nh_slope": "1"}
 _BR = dict(_NH, f_hcap_upwind="2", f_nh_breaking="1", nh_break_visc="1.44")
 
 # ケース: (格子の細かさ m = 1.4 cm の何倍か、沖の延長、param.txt から差し替える(ない行は足す)設定)。base は param.txt
-CASES = {"base": (1, 0, {}), "c_base": (2, 0, {}),
-         "c_n000": (2, 0, {"rn0": "0.0"}), "c_n030": (2, 0, {"rn0": "0.030"}),
-         "c_dd1": (2, 0, {"dd": "0.001", "dv": "0.001"}), "c_dd05": (2, 0, {"dd": "0.00005", "dv": "0.00005"}),
-         "c_grav2": (2, 0, {"f_gravity_correction": "2"}), "c_dthalf": (2, 0, {"dt": "0.004"}),
-         "c_long": (2, EXT, {"tt": "26.2"}), "c_tc": (2, 0, {"f_time_center": "1"}), "c_front": (2, 0, {"f_front_velocity": "1"}),
-         "c_cap2": (2, 0, {"f_hcap_upwind": "2"}), "c_open4": (2, 0, {"f_opening_dynamic": "4"}), "c_head5": (2, 0, {"f_hcap_upwind": "3", "f_dry_head_cap": "5"}),
-         "c_nh": (2, 0, _NH), "c_nhbr": (2, 0, _BR), "c_head0": (2, 0, {"f_dry_head_cap": "0"}), "dx7": (1, "nest", {"fn_nest": "nest_dx7.txt"}), "dx7_child": (0.5, 0, {}),
-         "c_adv1": (2, 0, {"f_advection_scheme": "2"})}
+CASES = {"base": (1, 0, {}),
+         "nh": (1, 0, _NH),                                # 非静水圧(底面勾配項つき、砕波スイッチなし)
+         "long": (1, EXT, {"tt": "26.2"}),
+         "dx7": (1, "nest", {"fn_nest": "nest_dx7.txt"}), "dx7_child": (0.5, 0, {}),
+         "nhbr": (1, 0, _BR),                              # 非静水圧 + 砕波スイッチ + 砕波の渦粘性
+         "n000": (1, 0, {"rn0": "0.0"}), "n010": (1, 0, {"rn0": "0.010"}), "n014": (1, 0, {"rn0": "0.014"}),
+         "n030": (1, 0, {"rn0": "0.030"}),
+         "dthalf": (1, 0, {"dt": "0.002"}), "dx28": (2, 0, {}),
+         "cap2": (1, 0, {"f_hcap_upwind": "2"}), "grav2": (1, 0, {"f_gravity_correction": "2"}),
+         "dd1": (1, 0, {"dd": "0.001", "dv": "0.001"})}
 
 
 CHILD = "dx7_child"                                        # dx7 の子格子(親と一緒に計算する)

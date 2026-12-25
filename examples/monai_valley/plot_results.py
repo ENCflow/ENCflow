@@ -36,7 +36,17 @@ plt.rcParams["font.size"] = 8.5
 C_SWE, C_NH, C_BR, C_OBS, C_NOTE, C_GRID = "#257de0", "#f47230", "#00b894", "#191919", "#555555", "#dddddd"
 RUNLINES = (2.2062, 2.32)
 WIN = (4.35, 5.488, 1.2, 2.75)                             # 谷のまわりの図の範囲 (m)
-@@TEXT@@
+# 図に並べるケース: (ケース, 色, (日, 英))
+MAIN = (("base", C_SWE, ("浅水流", "shallow water")), ("nh", C_NH, ("非静水圧", "non-hydrostatic")))
+# ほかのモデルの最大遡上高 (cm)。NTHMP 2012 の本文の値(GeoClaw は 8〜10 cm とだけ書かれているので、範囲の真ん中)
+OTHERS = (("FUNWAVE-TVD", 7.43), ("SELFE", 9.0), ("GeoClaw (8-10)", 9.0), ("MOST", 10.4))
+SENS = {"base": ("基本(1.4 cm、n = 0.012)", "base (1.4 cm, n = 0.012)"), "nh": ("非静水圧", "non-hydrostatic"),
+        "nhbr": ("非静水圧 + 砕波", "non-hydrostatic + breaking"), "dx28": ("格子 2.8 cm", "2.8 cm grid"),
+        "dx7": ("谷のまわり 0.7 cm", "0.7 cm around the gully"), "dthalf": ("時間刻み 1/2", "half the time step"),
+        "n000": ("粗度 0", "n = 0"), "n010": ("粗度 0.010", "n = 0.010"), "n014": ("粗度 0.014", "n = 0.014"),
+        "n030": ("粗度 0.030", "n = 0.030"), "long": ("沖へ 4.2 m 延ばす", "4.2 m longer offshore"),
+        "cap2": ("エッジ水深 = 上流側", "upstream edge depth"), "grav2": ("急斜面の補正あり(既定)", "steep-slope correction (default)"),
+        "dd1": ("限界水深 1 mm(既定)", "depth threshold 1 mm (default)")}
 
 
 def L(ja, en):
@@ -68,11 +78,12 @@ def fig_setup():
         a.plot(gx, gy, "o", ms=5, mfc="w", mec="k")
         a.annotate(str(k), (gx, gy), (-6, 0), textcoords="offset points", ha="right", va="center")
     for v, q in zip(RUNLINES, ("top", "bottom")):
-        a.plot([4.75, 5.47], [v, v], color="#c0392b", lw=1.1)
-        a.text(5.46, v + (0.03 if q == "bottom" else -0.03), "y = %g m" % v, color="#c0392b", ha="right", va=q, fontsize=7)
+        a.plot([4.7, 5.47], [v, v], color="#c0392b", lw=1.1)
+        a.text(4.2, 2.55 if q == "top" else 2.75, "y = %g m" % v, color="#c0392b", ha="right", va="center", fontsize=7.5)
+        a.plot([4.22, 4.7], [2.55 if q == "top" else 2.75, v], color="#c0392b", lw=0.6)
     a.annotate(L("谷(最大遡上)", "gully (highest run-up)"), (5.16, 1.88), (4.05, 0.62), fontsize=8,
                arrowprops=dict(arrowstyle="->", lw=0.9), ha="center")
-    a.text(3.52, 1.62, L("島", "island"), ha="center", va="center", fontsize=8)
+    a.text(3.37, 1.42, L("島", "island"), ha="center", va="center", fontsize=8)
     a.annotate(L("沖の水位を\n与える端", "water level\ngiven here"), (0.02, 1.7), (0.75, 1.7), fontsize=8, va="center", ha="center",
                arrowprops=dict(arrowstyle="->", lw=0.9), color="w")
     a.set(xlabel="x (m)", ylabel="y (m)", aspect="equal", title=L("(a) 模型の地形と計測の位置", "(a) model bed and measuring points"))
@@ -107,7 +118,6 @@ def fig_gauges(cases):
 def fig_maps(case, times):
     r = cp.Result(case)
     z = r.z * 100
-    q = lambda v: (v[0], v[-1])                            # noqa: E731
     ex = (r.x[0] - .007, r.x[-1] + .007, r.y[-1] - .007, r.y[0] + .007)
     fig, ax = plt.subplots(2, 3, figsize=(9.2, 7.6), constrained_layout=True)
     shade = LightSource(315, 45).hillshade(r.z, vert_exag=1.5, dx=mi.D0, dy=mi.D0)
@@ -178,7 +188,7 @@ def fig_sens():
     b.axvline(1, color=C_OBS, lw=1.2)
     for i, c in enumerate(cs):
         r = cp.Result(c)
-        v = r.runup()[0]["max"][0]
+        v = (cp.Result(mi.CHILD) if c == "dx7" else r).runup()[0]["max"][0]
         a.plot(v, i, "D", ms=5.5, color=C_SWE)
         a.text(v + 0.12, i, "%.1f" % v, va="center", fontsize=7.5)
         for k, (mk, col) in enumerate((("o", C_SWE), ("s", C_NH), ("^", C_BR))):
