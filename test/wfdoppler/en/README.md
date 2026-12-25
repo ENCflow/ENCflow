@@ -12,7 +12,7 @@ travelling up the river, and the restart. The mechanisms are in the "Change of w
 [coastal wave field](../../../docs/en/users_guide/wavefield.md) chapter and in §7 of the
 [technical notes](../../../docs/en/users_guide/wavefield_models.md).
 
-Regular waves on the opposing current agree with the conservation of the action flux to a relative 1.92e-6, and on the
+Regular waves on the opposing current agree with the conservation of the action flux to a relative 1.2e-7, and on the
 following current to 1.05e-4 (3.23e-5 with 72 directional bins); the effect of the current makes the energy 1.351 and 0.846
 times the value from shoaling alone. Random waves with a period of 1.5 s are blocked at cell 94 (x = 467.5 m), where the
 current exceeds the deep-water blocking speed g/(4ω) = 0.585 m/s.
@@ -245,13 +245,13 @@ check without it). (d) Velocity in the channel and the blocking speed at the loc
 |---|---|---|---|
 | base | cell where blocking starts / where the height falls below 0.1 $`H_0`$ | 94 / 94 (x = 467.5 m) | difference ≤ 1 |
 | base | maximum wave height beyond blocking (cells 95 to 120) | 0.0026 m | 0.003 m |
-| base | relative difference upstream of breaking (cells 1 to 63) / $`E_1/E(H_0) - 1`$ | 2.28e-3 / 2.3e-3 | 3e-3 / 5e-3 |
-| base | ledger: inflow / outflow / breaking / blocked | 30.11 / 1.934 / 27.25 / 0.922 W | blocked > 0, breaking > blocked |
-| base | ledger imbalance ÷ inflow / uniformity (cells 1 to 93) | 7.8e-9 / 1.1e-6 m | 1e-6 / 1e-4 m |
-| opp | relative difference (cells 1 to 115) / $`E_1/E(H_0) - 1`$ / uniformity | 1.92e-6 (cell 2) / 2.0e-6 / 1.7e-7 m | 1e-5 / 1e-5 / 1e-4 m |
-| fol | relative difference (cells 3 to 117) / uniformity | 1.05e-4 (cell 117) / 8.6e-7 m | 2e-4 / 1e-4 m |
-| fol72 | maximum relative difference / ratio to 40 bins | 3.23e-5 / 3.26 | ratio ≥ 2.59 |
-| opp_u | relative difference from the quasi-steady solution / ledger imbalance ÷ inflow (40 rows) | 2.1e-7 / 2.4e-15 | 1e-6 / 1e-9 |
+| base | relative difference upstream of breaking (cells 1 to 63) / $`E_1/E(H_0) - 1`$ | 2.27e-3 / 2.3e-3 | 3e-3 / 5e-3 |
+| base | ledger: inflow / outflow / breaking / blocked | 30.11 / 1.934 / 27.25 / 0.921 W | blocked > 0, breaking > blocked |
+| base | ledger imbalance ÷ inflow / uniformity (cells 1 to 93) | 5.8e-8 / 0 m | 1e-6 / 1e-4 m |
+| opp | relative difference (cells 1 to 115) / $`E_1/E(H_0) - 1`$ / uniformity | 1.15e-7 (cell 10) / 3.0e-8 / 0 m | 1e-5 / 1e-5 / 1e-4 m |
+| fol | relative difference (cells 3 to 117) / uniformity | 1.05e-4 (cell 117) / 0 m | 2e-4 / 1e-4 m |
+| fol72 | maximum relative difference / ratio to 40 bins | 3.23e-5 / 3.25 | ratio ≥ 2.59 |
+| opp_u | relative difference from the quasi-steady solution / ledger imbalance ÷ inflow (40 rows) | 6.4e-8 / 2.2e-15 | 1e-6 / 1e-9 |
 | nocur | wave height at x = 552.5 m (nocur / base) | 0.0496 / 0.0021 m | ≥ 0.025 / < 0.005 m |
 | zero | maximum difference of the wave height from zero_off | 0 | 0 |
 | river | mean wave height in the channel (with / without the effect) | 0.0000 / 0.0617 m | ≤ 0.004 / ≥ 0.04 m |
@@ -263,8 +263,8 @@ check without it). (d) Velocity in the channel and the blocking speed at the loc
   1.505 times that in cell 1 and 1.351 times the shoaling value without the effect of the current. On the following current (fol)
   U = 0.365 → 0.655 m/s and σ/ω = 0.932 → 0.859, and the energy in cell 117 is 0.938 times that in cell 3 and 0.846 times the
   shoaling value.
-- The relative difference of opp is about 1e-6 everywhere (the cause is not isolated). That of fol grows downstream and reaches 0.53
-  of the tolerance at cell 117 (Figure 2 (b)). With 72 directional bins it is 3.23e-5, and the ratio 3.26 is almost the same as
+- The relative difference of opp is at most 1.2e-7 everywhere. That of fol grows downstream and reaches 0.53
+  of the tolerance at cell 117 (Figure 2 (b)). With 72 directional bins it is 3.23e-5, and the ratio 3.25 is almost the same as
   $`(72/40)^2`$ = 3.24. In the source cell of fol u = 0.181 m/s (half of the neighbour), and the wave height falls from 0.0500 m in
   cell 1 to 0.0475 m in cell 2 (outside the check).
 - In the base, blocking starts where the velocity passes the deep-water blocking speed 0.585 m/s, from 0.5845 m/s in cell 93 to
@@ -276,7 +276,7 @@ check without it). (d) Velocity in the channel and the blocking speed at the loc
   that turns near the blocking point and returns to the incident cell, and is the same size as the increase of the energy in the
   incident cell (2.3e-3). Beyond cell 64 breaking takes the result away from the theory, and the relative difference approaches 1
   (Figure 3 (c); not checked).
-- In the unsteady run (opp_u) the action ledger closes within 2.4e-15 of the inflow in all 40 rows, also while the current spins
+- In the unsteady run (opp_u) the action ledger closes within 2.2e-15 of the inflow in all 40 rows, also while the current spins
   up.
 - At the river mouth the velocity in the channel (mean 0.98 m/s over x = 20 to 80 m) exceeds the blocking speed of 0.972 m/s at the
   local depth of 1.23 m, and the waves stop at the river mouth (as blocking by the dispersion relation, without a cut-off like

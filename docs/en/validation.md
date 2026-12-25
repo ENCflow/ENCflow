@@ -120,6 +120,7 @@ the speed at which the flood of a levee breach spreads, and the discharge just a
 | Small humps travelling on a uniform flow | Linear long-wave theory | With `f_time_center = 1` the crests are 1.6–2.2 % low. With the default the crest going downstream is 12 % high and the one going upstream 5 % low | [test/timecenter](../../test/timecenter/en/README.md) |
 | Uniform flow in a straight channel | Manning's formula | Depth and velocity within 0.1 % (channels 1 and 5 cells wide) | [test/uniflow](../../test/uniflow/en/README.md) |
 | Uniform flow along levees, seawalls and paddy ridges (walls on cell boundaries) | Manning's formula | Discharge within 0.011 %, rows next to a wall included, whatever the water behind it. With `f_wall_length = 0`, 0.77–0.82 times in the land rows next to a wall | [test/uniflow](../../test/uniflow/en/README.md) |
+| Uniform flow that crosses open (lateral Neumann) edges obliquely | Analytical solution of a flow that decays by bed friction alone | Velocity within 2e-8 m/s, depth unchanged. The head of water leaving a column of prescribed level is 0.021 m too high | [test/stageside](../../test/stageside/en/README.md) |
 | Uniform flow in a river with sloping banks, 4–5 cells wide | Manning's formula (sum over the depths) | Discharge 0.94–1.02 times with a flat bed, 0.67–0.92 times with sloping banks (depth 5–17 % larger). 0.79–0.99 times with the settings that match the edge depth | [test/rivsect](../../test/rivsect/en/README.md) |
 | Lateral inflow into a one-cell-wide channel | Ordinary differential equation of spatially varied flow | Depth 0.998–1.000 times. Artificial head loss at a 90° bend 0.000 m | [test/bendloss](../../test/bendloss/en/README.md) |
 | Water surface at a free overfall, and position of a hydraulic jump | 1-D theory of critical flow, gradually varied flow and the hydraulic jump | Pond depth ±1.2 %. The shelf before the drop is 4–10 % deeper, and the jump stands 50–112 m (1–2 cells) upstream | [test/brink](../../test/brink/en/README.md) |
@@ -168,7 +169,6 @@ Cases that only check conservation or a property.
 - [test/sliver](../../test/sliver/en/README.md) — Adding channel cells of nearly zero width hardly changes the channel level
 - [test/wallpond](../../test/wallpond/en/README.md) — A pond behind a wall does not change the level in front of it
 - [test/stairbank](../../test/stairbank/en/README.md) — Rising and falling flow have the same depth at the same discharge (at most 0.30 m apart). Corner cells still raise the level by 1.9–4.9 m
-- [test/stageside](../../test/stageside/en/README.md) — Water flowing out of a column with a prescribed level becomes steady and uniform along the banks. Its head is 0.021 m above that level
 - [test/sublattice](../../test/sublattice/en/README.md) — Counter-rotating vortices at the grid scale decay while a smooth vortex remains
 - [test/inflowadv](../../test/inflowadv/en/README.md) — Flow along an inflow boundary does not oscillate and gains hardly any head at the inlet (at most 0.032 m)
 - [test/stg](../../test/stg/en/README.md) — The legacy STG grid conserves the volume of rain
@@ -371,8 +371,8 @@ offshore. Littoral drift agrees with an empirical relation in order of magnitude
 | Waves spreading into the shadow of a breakwater | Independent computation (the same discrete equations with another solution method) | At most 2.8e-5 m (offshore wave height 1 m). Up to 0.074 m from geometrical optics at the edge of the shadow | [test/wfshadow](../../test/wfshadow/en/README.md) |
 | Reflection of waves | Analytical solution of a vertical wall, independent computation (another solution method) | Within 2.4e-8 m and 6.3e-8 m. Coupled with currents, velocities computed on half of the domain differ from the full domain by 11–19 % | [test/wfreflect](../../test/wfreflect/en/README.md) |
 | Wave set-down, set-up and longshore current | Formulas of Longuet-Higgins and Stewart and of Bowen et al., momentum balance | Set-down 0.17 %, slope of the set-up 0.95–0.99 times, longshore current within 0.9–2.9 % of its maximum | [test/wfcurrent](../../test/wfcurrent/en/README.md) |
-| Change of waves on a current | Conservation of wave action, current speed that blocks the waves | 1.9e-6 on an opposing current, 1.05e-4 on a following current | [test/wfdoppler](../../test/wfdoppler/en/README.md) |
-| Stirring and transport of sand by waves | Independent computation (formulas of Soulsby 1997 and Ruessink et al. 2012) | Within 5e-7 (turbulence at the bed 1.1e-5) | [test/wfsed](../../test/wfsed/en/README.md) |
+| Change of waves on a current | Conservation of wave action, current speed that blocks the waves | 1.2e-7 on an opposing current, 1.05e-4 on a following current | [test/wfdoppler](../../test/wfdoppler/en/README.md) |
+| Stirring and transport of sand by waves | Independent computation (formulas of Soulsby 1997 and Ruessink et al. 2012) | Within 5e-7 (turbulence at the bed 1.0e-5) | [test/wfsed](../../test/wfsed/en/README.md) |
 | Sand transport in the swash zone | Formulas of Larson et al. (2004) and others | 4.9e-15 (within 2.6e-7 for a shoreline at 45° to the grid) | [test/wfswash](../../test/wfswash/en/README.md) |
 | Decay and growth of undulations of a shoreline | Linear theory of Ashton and Murray (2006) | Decay rate 1.03 times, growth rate 0.77 times | [test/wave_shore](../../test/wave_shore/en/README.md) |
 

@@ -686,6 +686,7 @@ end subroutine
 ! 変わった(W4 の海浜の検定で実検出: 沿岸流の行の差が 1 時間で最大の 13%)。
 ! 写す元のエッジはループ 1 が計算済み(北の辺は行 2 のセル、南の辺は行 ny のセルが所有し、
 ! 行 je+1 の冗長計算が含む)。写す元が域外・無効セルにかかる面(角)は従来のまま。
+! 鏡像が海セル(fn_sw)の面は、内部の陸と海の境のエッジと同じく掃流砂を通さない(§238)。
 ! 自セルと鏡像のセルの間に仮想壁面がある面は 0(内部の壁のエッジと同じ。§220。壁が辺に直角にまっすぐなら、写す元の
 ! エッジも壁で 0 なので、変わるのは壁が辺の手前で折れているときだけ)。全壊した破堤口が辺まで続く所では、境界の面も
 ! 通す(m_swflow_enc_edge_bedshare。§226)。
@@ -710,11 +711,16 @@ subroutine neumann_bed_pass(gm, g, s)
         if (g%x(in,jn) > 0) cycle
         call bc_neumann_cell(in, jn, nmn, im, jm)
         if (.not. nmn) cycle
+        if (g%x(im,jm) <= 0) cycle
+        if (g%sw(im,jm) > 0) then                  ! 海セルとの境の面(§238)
+          gm%wrk%q(ke(k), i+die(k), j+dje(k)) = 0.0
+          cycle
+        end if
         it = i + (im - in)
         jt = j + (jm - jn)
         if (it < 1 .or. it > dcp%nx_g .or. jt < 1 .or. jt > dcp%ny_g) cycle
-        if (g%x(it,jt) <= 0 .or. g%x(im,jm) <= 0) cycle
-        if (g%sw(it,jt) > 0 .or. g%sw(im,jm) > 0) cycle
+        if (g%x(it,jt) <= 0) cycle
+        if (g%sw(it,jt) > 0) cycle
         gm%wrk%q(ke(k), i+die(k), j+dje(k)) = gm%wrk%q(ke(k), it+die(k), jt+dje(k))
         w = m_swflow_enc_edge_bedshare(g, s, i, j, im, jm, it, jt)
         if (w /= 1.0) gm%wrk%q(ke(k), i+die(k), j+dje(k)) = gm%wrk%q(ke(k), i+die(k), j+dje(k)) * w
