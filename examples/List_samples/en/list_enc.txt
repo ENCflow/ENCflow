@@ -110,6 +110,17 @@
                             !   blunting concentration fronts, peaks and
                             !   density-driven loads; kept for comparison).
                             !   users_guide/advection.md section 7
+  !f_scalar_flux = 1        ! share of the discharge that carries the scalars
+                            !   (0: the water discharge as it is = default,
+                            !   1: rearranged into the links along the flow
+                            !   without changing the water budget. The
+                            !   artificial mixing with the neighbouring rows
+                            !   disappears in flows along a grid axis or at
+                            !   45 degrees. Use it in computations where
+                            !   suspended sediment moves the bed. In flows near
+                            !   45 degrees the numerical diffusion along the
+                            !   flow increases.
+                            !   users_guide/diagonal_diffusion.md section 3.5)
   !f_advection_donor = 4    ! upwind momentum donors of the momentum-
                             !   conservative advection (schemes 2, 3)
                             !   (0: wet cells on the edge line (the default

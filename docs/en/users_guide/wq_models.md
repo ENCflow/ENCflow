@@ -68,6 +68,13 @@ Integrated quantities are unaffected. How this compares with the
 guide values of the horizontal mixing coefficient is shown in
 [Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff).
 
+`f_scalar_flux = 1` in `&list_enc` (default 0) rearranges the discharge that
+carries the substance into the links along the flow and reduces the lateral
+numerical diffusion. In flows along a grid axis or at 45° it becomes zero, and
+the mixing given across the flow (`wq_disp_t`) appears in the result as it is.
+In flows near 45° the longitudinal numerical diffusion increases
+([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)).
+
 ### 1.3 Boundaries with the outside (sea cells, open edges, water-level cells)
 
 The sea cells of the sea mask (fn_sw) hold no mass (a sea area with the

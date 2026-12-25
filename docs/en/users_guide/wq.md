@@ -395,7 +395,9 @@ peak is about 3 times as high.
   mixed 1.5 times as strongly along the flow and 2.4 times as strongly across it. On cells of 4 m × 1 m, the
   factors were 1.3 and 1.2. In a river about 200 m wide (example missouri_dye; 2.7 m deep, n = 0.015), a run given
   `wq_disp_t` = 0.6 on cells of 16 m along the flow × 4 m across mixed as strongly as 0.77 at 1–4 km downstream
-  and 0.66 at 5–10 km.
+  and 0.66 at 5–10 km. `f_scalar_flux = 1` in `&list_enc` (default 0) reduces the numerical diffusion across the flow (zero in
+  flows along a grid axis or at 45°; [§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). The two
+  examples do not use it.
 - Where a river one cell wide bends on the grid, the numerical diffusion of the advection becomes large.
   In the river of [test/wqdisp](../../../test/wqdisp/en/README.md) that repeats two cells east and one cell
   northeast (cells of 50 m, 1.2 m/s), it added about 18 m²/s on balance, and the peak 10 km downstream was

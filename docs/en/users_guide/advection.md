@@ -691,6 +691,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | f_advection_lateral | 2 | treatment of the water entering through the lateral faces (§4.4.4). 0 and 1 reproduce earlier results (§8.2). 1 and 2 take effect only when `f_advection_donor` is 3 or 4 | **method** counts the junction loss regardless of the wetness of the banks ([test/tjunction](../../../test/tjunction/en/README.md)), removes the artificial brake by a film on banks wetted by rain ([test/wetbank](../../../test/wetbank/en/README.md)), and does not bring the fast velocity of the main stream alongside into an edge passing through a corner cell or a pool ([test/stairbank](../../../test/stairbank/en/README.md)). ENCflow's own |
 | f_inflow_edge | 0 | treatment of the edges touching the outer cells of an inflow section (0: the advection terms of all touching edges are zero; 1 and 2 in §8.1) | **method** the discharge of the outer cells is not consistent as a face flux of the control volume (§4.4.1; [test/inflowadv](../../../test/inflowadv/en/README.md)) |
 | limiter $`\psi`$ (fixed) | van Leer | flux limiter of scheme 3 | **literature value** van Leer[^vanleer79]; inside Sweby's TVD region (§4.3)[^sweby84] |
+| f_scalar_flux | 0 | share of the discharge that carries the scalars (0: the water discharge as it is, 1: rearranged into the links along the flow) | **method** the distribution is that of the N scheme of numerical analysis, the procedure ENCflow's own ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). The lateral numerical diffusion agrees with the theory in [test/scalarflux](../../../test/scalarflux/en/README.md) |
 | f_scalar_scheme | 3 | face value of the scalar transport (suspended sediment, water quality, saline layer, driftwood, building debris) (1: first-order upwind, 3: link-wise MUSCL) | **verification case** measured numerical diffusion in [test/tracer](../../../test/tracer/en/README.md) (longitudinal D 1/5–1/14, lateral Dy 1/14; §7). First order is not the default because its numerical diffusion is proportional to the grid spacing |
 
 ## 6. Verification cases
@@ -754,6 +755,15 @@ flow (the load criteria of driftwood and building debris, the
 concentration-dependent rheology of debris flows, water-quality peaks)
 give higher peaks than with first-order upwind. When using calibrated values
 fitted with the smeared first-order concentration field, see §8.2.
+
+Besides the face value, the share of the discharge can be chosen. `f_scalar_flux = 1`
+(default 0) rearranges the discharge that carries the scalars into the links
+along the flow without changing the water budget. Where the concentration has a
+step across the flow (the edges of a trench, for example), lateral numerical
+diffusion remains even with MUSCL; with the rearrangement it is zero in flows
+along an axis and at 45°. Use it in computations where suspended sediment moves
+the bed ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)).
+
 Groundwater transport is not covered (it stays first-order upwind; design and
 verification in developer.md §78).
 

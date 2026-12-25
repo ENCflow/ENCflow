@@ -337,6 +337,7 @@ the namelist declarations in list_*.f90 (developer.md Sec. 35.1).
 | f_salt_sill | &list_salt | [Fresh and salt water layers](salt.md) |
 | f_salt_struct | &list_salt | [Fresh and salt water layers](salt.md) |
 | f_salt_surf | &list_salt | [Fresh and salt water layers](salt.md) |
+| f_scalar_flux | &list_enc | [Shallow water flow computation](swflow.md) |
 | f_scalar_scheme | &list_enc | [Shallow water flow computation](swflow.md) |
 | f_sdtype | &list_geoinfo | [Geographic information](geoinfo.md) |
 | f_seawall_datum | &list_geoinfo | [Geographic information](geoinfo.md) |
@@ -807,6 +808,8 @@ the namelist declarations in list_*.f90 (developer.md Sec. 35.1).
 | susp_ck | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | susp_cmax | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | susp_d50 | &list_geomorph | [Sediment and landform change](geomorph.md) |
+| susp_disp_l | &list_geomorph | [Sediment and landform change](geomorph.md) |
+| susp_disp_t | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | susp_esa | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | susp_secflow | &list_geomorph | [Sediment and landform change](geomorph.md) |
 | susp_tausc | &list_geomorph | [Sediment and landform change](geomorph.md) |

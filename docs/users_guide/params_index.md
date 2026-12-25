@@ -335,6 +335,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | f_salt_sill | &list_salt | [淡塩2層](salt.md) |
 | f_salt_struct | &list_salt | [淡塩2層](salt.md) |
 | f_salt_surf | &list_salt | [淡塩2層](salt.md) |
+| f_scalar_flux | &list_enc | [浅水流計算](swflow.md) |
 | f_scalar_scheme | &list_enc | [浅水流計算](swflow.md) |
 | f_sdtype | &list_geoinfo | [地理情報](geoinfo.md) |
 | f_seawall_datum | &list_geoinfo | [地理情報](geoinfo.md) |
@@ -805,6 +806,8 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | susp_ck | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | susp_cmax | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | susp_d50 | &list_geomorph | [土砂・地形変化](geomorph.md) |
+| susp_disp_l | &list_geomorph | [土砂・地形変化](geomorph.md) |
+| susp_disp_t | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | susp_esa | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | susp_secflow | &list_geomorph | [土砂・地形変化](geomorph.md) |
 | susp_tausc | &list_geomorph | [土砂・地形変化](geomorph.md) |

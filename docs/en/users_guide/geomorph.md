@@ -560,32 +560,41 @@ exchange with the bed is reduced in proportion to the width.
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| f_esform | 1 | Formula of the equilibrium concentration (pickup). 1: linear excess shear (simple), 2: Itakura-Kishi, 3: van Rijn pickup function (fast flows; see the note below) |
+| f_esform | 1 | Formula of the equilibrium concentration (pickup). 1: linear excess shear (simple), 2: Itakura-Kishi, 3: van Rijn pickup function (fast flows), 4: river transport formula (rivers and levee breaches). See below for how to choose |
 | susp_d50 | 0.0002 | Representative grain size (m). The default is fine sand (representative of suspended load). With mixed grain sizes, the size of class 1 (if left out, the first bmix_d; [Mixed grain sizes](#mixed-grain-sizes-f_bedmix)) |
 | susp_wf | 0 | Settling velocity (m/s). If 0, derived from d50 by the Rubey formula |
 | susp_tausc | 0.05 | Critical dimensionless shear stress for suspension (used by f_esform=1 and 3) |
 | susp_beta | 1.0 | Near-bed concentration coefficient β for settling (a constant) |
 | f_suspbeta | 0 | How β is set. 0: the constant `susp_beta`, 1: from the vertical concentration profile, larger the weaker the flow (see the note below) |
-| susp_esa | 1e-4 (3.3e-4 for f_esform=3) | Equilibrium concentration coefficient of f_esform=1 (a calibration parameter); coefficient α of the pickup function of f_esform=3 (**literature value**). Not used by Itakura-Kishi |
+| susp_esa | 1e-4 (3.3e-4 for f_esform=3, 0.012 for 4) | Equilibrium concentration coefficient of f_esform=1 (a calibration parameter); coefficient α of the formulas of f_esform=3 and 4 (**literature value**). Not used by Itakura-Kishi |
 | susp_secflow | 0 | Secondary-flow transport of suspended sediment. 1: equilibrium (in addition to the depth-mean velocity, carries it toward the inside of bends and eddies with the velocity ratio α_s r). See the note below |
 | susp_ck | 0.2 | c_k of the vertical diffusivity k_z = c_k κ u* h (the vertical concentration profile that sets β of f_suspbeta and the coefficient α_s of susp_secflow). **Literature value** (Fujii et al. 2009[^fujii09], eq. (9)) |
+| susp_disp_t | none | Strength of the mixing of suspended sediment across the flow (how many times the depth × the friction velocity). Typical values are 0.15 to 0.24 in a straight channel and 0.6 in a gently curving river ([explanation](sediment.md#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t)) |
+| susp_disp_l | none | The same for the dispersion along the flow (typical value 5.93). If omitted, the same as susp_disp_t |
 | susp_cmax | none | Upper limit of the suspended volume fraction hs/(h + hs) (0 < c ≤ 1 − fluv_porosity). The excess is moved to the bed at each exchange with the bed. With none there is no limit. See the note below |
 
 The minimal input to "just carry some turbidity" is `f_suspend = 1` and
 `sd0` (grain size defaults to fine sand 0.2 mm; the settling velocity is
 derived automatically by the Rubey formula).
 
-Choose the pickup formula by the velocity of the flow and by the material. The Itakura-Kishi formula (`f_esform = 2`), which
-needs no calibration, suits river sand, and the simple formula (`f_esform = 1`) suits runs that fit the coefficient to
-measurements, and mud. For flows faster than 2 m/s, such as tsunamis and dike breaches, there is the pickup function of van
-Rijn et al. (2019) (`f_esform = 3`)[^vanrijn19], made from experiments at 1.5 to 6 m/s. Use it together with the grain
-roughness `sed_rn` and with `f_suspbeta = 1` below. Its pickup is 10 to 20 times that of the Itakura-Kishi formula. In a
-flume experiment of a tsunami it brings the concentration and the scour close to the measurements, but in six of the nine
-experiments it carries 1.5 to 2.6 times the measured sand inland: too much
-([applications §1](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)).
-Do not rely on one formula; read the range over the formulas. In large rivers about 10 m deep, however, the sand concentration
-of 3 comes out about 100 times the measured one, so use 2 there. The equations and limits are in the
-[supplement](sediment.md#pickup-in-fast-flows-f_esform--3), and it is verified by
+Choose the pickup formula by the flow and by the material.
+
+- **Sand in rivers and in the breaches of their levees**: the river transport formula (`f_esform = 4`), the simple formula of
+  van Rijn[^vanrijnsimple], which gives the equilibrium concentration from the velocity, the depth and the grain size only. It
+  needs neither a calibrated coefficient nor a roughness. Do not use 3 in deep rivers, where its concentration comes out about
+  100 times the measured one ([explanation](sediment.md#river-transport-formula-f_esform--4)).
+- **Sand in shallow, fast flows such as tsunamis**: compute with both 4 and the pickup function of van Rijn et al. (2019)
+  (`f_esform = 3`)[^vanrijn19], made from experiments at 1.5 to 6 m/s, and read the range. Use 3 together with the grain
+  roughness `sed_rn` and with `f_suspbeta = 1` below. In flume experiments of a tsunami both come close to the measured
+  concentration and scour, but in six of the nine experiments they carry too much sand inland, 1.5 to 2.6 times (3) and 1.3 to
+  2.3 times (4) the measurements
+  ([applications §1](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)).
+- **Mud, and runs that fit the coefficient to measurements**: the simple formula (`f_esform = 1`).
+- The Itakura-Kishi formula (`f_esform = 2`) is also for sand and needs no calibration. However, its pickup becomes zero below a
+  certain velocity (about 1.6 m/s at a depth of 3 m, for sand of 0.25 mm and the roughness of the grains), and the result
+  changes greatly with the choice of the grain size.
+
+The equations and limits are in the [supplement](sediment.md#4-suspended-sediment-f_suspend), and they are verified by
 [test/suspbeta](../../../test/suspbeta/en/README.md).
 
 By default suspended sediment settles as if its concentration were uniform over the depth (β = 1). Real sand gathers near
@@ -593,7 +602,8 @@ the bed as the flow weakens, and settles faster at the same depth-mean concentra
 settling coefficient β in every cell from the exponential vertical profile of the concentration (β = a/(1 − e^(−a)),
 a = w_f/(c_k κ u*)). For fine sand of 0.2 mm, β = 3.3 at u* = 0.1 m/s and 10 at 0.03 m/s. Use it in runs in which the flow
 weakens and sand is deposited, such as the far end of a tsunami run-up or a river mouth. The entrainment does not change,
-so the equilibrium depth-mean concentration falls to 1/β (calibrate `susp_esa` again in runs that had it calibrated). The
+so the equilibrium depth-mean concentration falls to 1/β (calibrate `susp_esa` again in runs that had it calibrated; with
+`f_esform = 4` the equilibrium concentration does not change). The
 equilibrium profile is assumed at once, so the settling is overestimated where the flow stops suddenly. It cannot be
 combined with `susp_beta` ≠ 1 or `f_wfsed` (the run stops at the start). The equations and limits are in the
 [supplement](sediment.md#settling-coefficient-and-the-vertical-concentration-profile-f_suspbeta), and it is verified by
@@ -612,10 +622,25 @@ with `f_bedmix`, `f_wfsed` or nesting (`fn_nest`) (the run stops at the start). 
 correction `sec_sat = 1` ([cross-sectional bed shape in bends](#cross-sectional-bed-shape-in-bends)) weakens r. It is
 verified by [test/secsusp](../../../test/secsusp/en/README.md).
 
-Where the depth has a step across the flow, such as at the edge of a trench or a channel, strips one cell wide along the flow are
-scoured deeper than they should be. The transport mixes the sediment with the neighbouring rows, and a finer grid does not remove
-it ([effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)). If a computation that moves the bed with suspended
-sediment shows deep strips one cell wide with rows of deposits on both sides, suspect this error.
+**In computations where suspended sediment moves the bed, use `f_scalar_flux = 1` in `&list_enc`** (the default is 0). By default
+the transport mixes the sediment with the neighbouring rows, so where the depth has a step across the flow, such as at the edge of a
+trench or a channel, strips one cell wide along the flow are scoured deeper than they should be, with rows of deposits on both sides.
+A finer grid does not remove them ([effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)). `f_scalar_flux = 1`
+gathers only the discharge that carries the sand into the links along the flow and suppresses this mixing. The water computation does
+not change. Usage and limits are in [§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux).
+
+```
+&list_sysparam
+  fn_enc = '-'                  ! read &list_enc in this input file
+/
+&list_enc
+  f_scalar_flux = 1
+/
+```
+
+With this setting almost no mixing across the flow is left in the computation. Where the mixing by the turbulence of a river matters
+(rivers with cells of a few metres, the edges of sandbars and vegetation), give it with `susp_disp_t`
+([explanation](sediment.md#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t)).
 
 The model assumes a dilute concentration of suspended sediment; the slower settling and the density effects of dense
 suspensions are not included. If the volume fraction hs/(h + hs) before the exchange with the bed exceeds 0.1 in any cell
@@ -628,7 +653,7 @@ warning appears, first check its cause (the grid, the coefficients, the saturati
 
 ![Behaviour of the suspended-sediment equations: settling velocity (Rubey) and equilibrium concentration (f_esform)](../../figs/geomorph_suspend_en.svg)
 
-Panel (a) is the settling velocity of the Rubey formula, about 2.5 cm/s for the default fine sand of 0.2 mm. At clay sizes the Rubey value is one to two orders of magnitude below the effective settling of mud flocs (10⁻⁴–10⁻³ m/s), so give susp_wf directly for mud ("Mud (cohesive)" in [applications §1](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)). Panel (b) compares the three equilibrium-concentration formulas. Itakura–Kishi (f_esform = 2) is 0 until the upward flux exceeds settling and rises at a larger τ* for coarser grains. The van Rijn pickup function (f_esform = 3) rises steeply from the critical value, and its growth weakens for τ* > 1. The curves are the formulas of the source code for illustrative values, not computed results.
+Panel (a) is the settling velocity of the Rubey formula, about 2.5 cm/s for the default fine sand of 0.2 mm. At clay sizes the Rubey value is one to two orders of magnitude below the effective settling of mud flocs (10⁻⁴–10⁻³ m/s), so give susp_wf directly for mud ("Mud (cohesive)" in [applications §1](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone)). Panel (b) compares the equilibrium concentrations of the three formulas that depend on the shear stress τ* (the river transport formula, f_esform = 4, depends on the velocity and the depth and is not shown). Itakura–Kishi (f_esform = 2) is 0 until the upward flux exceeds settling and rises at a larger τ* for coarser grains. The van Rijn pickup function (f_esform = 3) rises steeply from the critical value, and its growth weakens for τ* > 1. The curves are the formulas of the source code for illustrative values, not computed results.
 
 Sediment inflow from the boundaries (time series of concentration and
 bedload discharge) is given by the segment inflows (inflow_cs /
@@ -1838,12 +1863,14 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   [examples/debris_fan](../../../examples/debris_fan/en/README.md)). Check how the results depend on the grid by
   comparing them with runs that change the grid spacing and orientation.
 - **An underwater channel that gathers the flow can be dug one cell wide and too deep**: a cell that has been dug deeper
-  draws more flow and is dug faster. There are two reasons why the channel does not widen. One is an error of the computation: the
-  transport of the suspended sediment mixes the sand with the neighbouring rows, so the rows at the edge of the channel are dug too deep
-  ([effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)). The other is that the entrainment of the Itakura-Kishi
+  draws more flow and is dug faster. There are three reasons why the channel does not widen, and settings remove two of them. The first
+  is an error of the computation: the transport of the suspended sediment mixes the sand with the neighbouring rows, so the rows at the
+  edge of the channel are dug too deep (removed by `f_scalar_flux = 1`;
+  [effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)). The second is that the entrainment of the Itakura-Kishi
   formula (`f_esform = 2`) becomes zero below a certain velocity (about 1.6 m/s at a depth of 3 m and 2.1 m/s at 13 m, for sand of
-  0.25 mm and the roughness of the grains): once the flow gathers in the channel, the cells beside it are no longer eroded. The lateral
-  erosion of underwater slopes is not solved either. The slope correction
+  0.25 mm and the roughness of the grains): once the flow gathers in the channel, the cells beside it are no longer eroded (removed by
+  `f_esform = 4`). The third is that the lateral erosion of underwater slopes is not solved, and there is no setting for it. The slope
+  correction
   `fluv_slope` acts on bed load only and does not widen channels in flows with much suspended load
   ([explanation §3](sediment.md#direction-of-transport-bend-correction)). The slope collapse `f_repose` does nothing until the slope to
   the neighbouring cell exceeds the angle (30° is a step of 58 m between cells of 100 m). In
@@ -1911,6 +1938,7 @@ chapter are the following.
 [^bdv10]: Blanckaert, K. and de Vriend, H. J. (2010): Meander dynamics: A nonlinear model without curvature restrictions for flow in open-channel bends. *J. Geophys. Res.*, 115, F04011. doi:10.1029/2009JF001301 (The bend parameter of eq. (16) and the nonlinear correction of Fig. 2b. The curve of the correction is read off the figure. developer.md §183)
 [^xbeach]: XBeach documentation, Input parameters (https://xbeach.readthedocs.io/en/latest/input_parameters.html): cmax (upper limit on the sediment concentration; default 0.1)
 [^fujii09]: Fujii, N., Ikeno, M., Sakakiyama, T., Matsuyama, M., Takao, M. and Mukohara, T. (2009): Hydraulic experiment on flow and topography change in harbor due to tsunami and its numerical simulation. *J. JSCE, Ser. B2 (Coastal Eng.)*, 65(1), 291–295 (in Japanese). doi:10.2208/kaigan.65.291 (Eq. (9) gives the vertical diffusivity $`k_z = \kappa u_* (h + \eta) c_k`$ with $`c_k`$ = 0.2, following Fujii et al. 1998)
+[^vanrijnsimple]: van Rijn, L. C.: Simple general formulae for sand transport in rivers, estuaries and coastal waters. <https://www.leovanrijn-sediment.com/papers/Formulaesandtransport.pdf> (critical velocity, eq. (3.5); suspended transport, eq. (6.3a))
 [^vanrijn19]: van Rijn, L. C., Bisschop, R. and van Rhee, C. (2019): Modified sediment pick-up function. *J. Hydraul. Eng.*, 145(1), 06018017. doi:[10.1061/(ASCE)HY.1943-7900.0001549](https://doi.org/10.1061/%28ASCE%29HY.1943-7900.0001549) (Eq. (5); coefficient 0.00033, ±30 %)
 [^parker11]: Parker, G., Shimizu, Y., Wilkerson, G. V., Eke, E. C., Abad, J. D., Lauer, J. W., Paola, C., Dietrich, W. E. and Voller, V. R. (2011): A new framework for modeling the migration of meandering rivers. *Earth Surf. Process. Landforms*, 36(1), 70–86. (A framework that treats the migration of the eroding bank and of the depositing bank with separate relations; checked against the abstract)
 [^am06]: Ashton, A. D. and Murray, A. B. (2006): High-angle wave instability and emergent shoreline shapes: 1. Modeling of sand waves, flying spits, and capes. *J. Geophys. Res.*, 111, F04011. doi:10.1029/2005JF000422 (the CERC formula written with deep-water waves (eq. (2)) and the linear theory of perturbations of a straight shoreline. developer.md §84.15)

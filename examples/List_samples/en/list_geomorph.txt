@@ -208,8 +208,10 @@
   !f_suspend = 1
   !f_esform = 1             ! formula of the equilibrium concentration (pickup) (1: linear in
                             !   excess shear stress (simple), 2: Itakura-Kishi, 3: van Rijn pickup
-                            !   function = fast flows such as tsunamis and dike breaches; combine it
-                            !   with sed_rn and f_suspbeta = 1)
+                            !   function = fast flows such as tsunamis; combine it with sed_rn and
+                            !   f_suspbeta = 1, 4: river transport formula (simple formula of van
+                            !   Rijn) = rivers and levee breaches; uses only the velocity, the depth
+                            !   and the grain size, 0.1 to 2 mm)
   !susp_d50 = 0.0001        ! representative grain size (m). 0 = default 0.0002
                             !   (fine sand). With mixed sizes, leave it out or give the first
                             !   bmix_d (default = the first bmix_d)
@@ -226,12 +228,19 @@
   !susp_esa = 0.001         ! equilibrium concentration coefficient (f_esform=1.
                             !   0 = default 1e-4. A calibration parameter). With f_esform=3,
                             !   coefficient alpha of the pickup function (0 = default 3.3e-4 =
-                            !   literature value)
+                            !   literature value); with 4, coefficient alpha of the transport formula
+                            !   (0 = default 0.012; range in the literature 0.008 to 0.012)
   !susp_secflow = 1         ! secondary-flow transport of suspended sediment (1: equilibrium form;
                             !   carries it toward the inside of bends and eddies with alpha_s r (-v, u) on
                             !   top of the depth-averaged velocity; r uses sec_nstar etc. as f_secflow)
   !susp_ck = 0.2            ! c_k of the vertical diffusivity k_z = c_k kappa u* h of the concentration
                             !   profile that gives beta (f_suspbeta) and alpha_s (default 0.2)
+  !susp_disp_t = 0.24       ! mixing of suspended sediment across the flow (multiple of h u*; 0.15 to
+                            !   0.24 in straight channels, 0.6 in gently curving rivers; none if
+                            !   omitted). Combine it with f_scalar_flux = 1 of list_enc (with the
+                            !   default partition the numerical diffusion of the grid hides it)
+  !susp_disp_l = 5.93       ! the same for the dispersion along the flow (omitted = the same as
+                            !   susp_disp_t; must not be smaller than susp_disp_t)
   !susp_cmax = 0.1          ! upper limit of the suspended volume fraction hs/(h + hs) (the excess goes
                             !   to the bed at each exchange. No limit if omitted; a warning at the end
                             !   when it exceeds 0.1)

@@ -41,7 +41,7 @@ When a section normal to the coast is computed on a grid one row wide, even a lo
 the wave height ([explanation](hydraulics.md#5-edge-boundaries) §5), so place the offshore end far enough away that the
 computation ends before the reflected wave returns to the coast.
 
-- **Sand**: the model's native regime. f_esform=2 (Itakura-Kishi) with
+- **Sand**: the model's native regime. f_esform=2 to 4 with
   susp_wf=0 (Rubey-derived) works without calibration parameters.
   Where the bedload contribution matters (run-up front, shallow
   high-velocity return flow), superpose f_fluvial.
@@ -54,9 +54,12 @@ computation ends before the reflected wave returns to the coast.
   - **Settling**: the default coefficient `susp_beta` = 1 assumes a sand concentration uniform over the depth and
     underestimates the settling where the flow weakens. `f_suspbeta = 1` obtains the coefficient from the strength of the
     flow ([explanation](sediment.md#settling-coefficient-and-the-vertical-concentration-profile-f_suspbeta)).
-  - **Pickup formula**: in flows faster than 2 m/s the pickup of the Itakura-Kishi formula can be too small. `f_esform = 3`
-    is a formula made from experiments at 1.5 to 6 m/s; combine it with the two settings above. Its pickup is 10 to 20 times
-    larger and can also miss on the high side ([explanation](sediment.md#pickup-in-fast-flows-f_esform--3)).
+  - **Pickup formula**: in flows faster than 2 m/s the pickup of the Itakura-Kishi formula (`f_esform = 2`) can be too small.
+    `f_esform = 3` is a formula made from experiments at 1.5 to 6 m/s; combine it with the two settings above. Its pickup is
+    10 to 20 times larger and can also miss on the high side ([explanation](sediment.md#pickup-in-fast-flows-f_esform--3)).
+    The river transport formula, `f_esform = 4`, is used here outside the range of its measurements (depths of 1 m and more),
+    but in the flume experiment below it agrees with the measurements about as well as 3. Compute with both and look at the
+    range ([explanation](sediment.md#river-transport-formula-f_esform--4)).
 - **Mud (cohesive)**: give the effective settling velocity of the flocs directly (on the order of 1e-4 to 1e-3 m/s).
   Flocculation and consolidation are not represented explicitly. There are two ways to set it up.
   - **Mud alone**: reinterpret the suspended sediment as mud. Give the settling velocity as susp_wf (the Rubey derivation
@@ -89,7 +92,9 @@ deposit lies 5.5 m too far inland on average. With `f_suspbeta = 1` the error of
 to 30 to 60 % of the measurement. With either setting the suspended concentration after the front has passed is at most
 40 % of the measured one: the pickup in strong flow is too weak. With `f_esform = 3` in addition, the concentration becomes
 0.9 to 1.0 times the measured one and the scour behind the dune 80 to 90 %, but the sand carried inland is 1.5 to 2.6 times
-the measured one in six of the nine experiments: too much.
+the measured one in six of the nine experiments: too much. In a trial that replaced only the pickup formula by the river
+transport formula (`f_esform = 4`), the concentration was 0.65 to 0.92 times, the scour behind the dune 1.0 to 1.1 times and the
+sand carried inland 1.3 to 2.3 times the measured one (developer.md §250).
 
 [tsunami_deposit](../../../examples/tsunami_deposit/en/README.md) is an idealized section in which a tsunami about 7 m high
 at the shoreline erodes the beach and the beach ridge and deposits sand and mud on the lowland, for the four combinations
