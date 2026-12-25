@@ -130,7 +130,7 @@ def distance(g):
 
 # ---------------------------------------------------------------- 数表
 def tables(res, km):
-    print("Observed / calculated amplitude (m), ratio, and lag difference (min, positive = the calculation is late)")
+    print("Observed / computed amplitude (m), ratio, and lag difference (min, positive = the computation is late)")
     for case in res:
         print("\n== %s" % case)
         print("%-16s %6s " % ("station", "km") + "".join("%-29s" % c for c in mi.SPEED) + "mean (m)")
@@ -164,7 +164,7 @@ def axes(ax, ylabel, title, km):
 
 
 def observed(ax, km, val, label=True):
-    ax.plot(km[[0]], [val[0]], "s", ms=6, mfc="white", mec=F.TEXT, label=T("観測(境界に与えた)", "observed (given at the boundary)") if label else None, zorder=5)
+    ax.plot(km[[0]], [val[0]], "s", ms=6, mfc="white", mec=F.TEXT, clip_on=False, label=T("観測(境界に与えた)", "observed (given at the boundary)") if label else None, zorder=5)
     ax.plot(km[CMP], val[CMP], "o", ms=6, color=F.TEXT, mec="white", mew=0.8, label=T("観測", "observed") if label else None, zorder=5)
     ax.plot(km[OLD], val[OLD], "x", ms=6, color=F.TEXT2, label=T("観測(古いか短期の定数)", "observed (old or short record)") if label else None, zorder=5)
 
@@ -196,7 +196,7 @@ def fig_setup(g, km):
                    path_effects=halo, arrowprops=dict(arrowstyle="-", color=F.TEXT2, lw=0.8))
     ax[0].set_xlabel(T("UTM 18N の東西 (km)", "UTM 18N easting (km)"))
     ax[0].set_ylabel(T("南北 (km)", "northing (km)"))
-    ax[0].set_title(T("(a) 計算する範囲(格子 200 m)。茶色は標高 0〜2 m の干潟・湿地", "(a) The area calculated (200 m grid). Brown: flats and marshes at 0 to 2 m"), fontsize=9, loc="left")
+    ax[0].set_title(T("(a) 計算する範囲(格子 200 m)。茶色は標高 0〜2 m の干潟・湿地", "(a) The computed area (200 m grid). Brown: flats and marshes at 0 to 2 m"), fontsize=9, loc="left")
     fig.colorbar(im, ax=ax[0], shrink=0.6, label=T("河床の標高 (m。NAVD88)", "bed elevation (m, NAVD88)"))
     # (b)(c) 道のり 4 km ごとの幅と深さ
     d, ok = channel_profile(g)
@@ -453,7 +453,7 @@ def fig_sens(res, one, km):
         ax[p].set_axisbelow(True)
         ax[p].tick_params(axis="y", length=0)
         ax[p].set_title("(%s) %s" % ("abc"[p], c), fontsize=9, loc="left")
-        ax[p].set_xlabel(T("振幅の比(計算 ÷ 観測)", "amplitude ratio (calculated / observed)"))
+        ax[p].set_xlabel(T("振幅の比(計算 ÷ 観測)", "amplitude ratio (computed / observed)"))
         ax[p].set_xlim(0, None)
         ax[p].set_ylim(-0.7, len(rows) - 0.3)
         for s in ("top", "right"):

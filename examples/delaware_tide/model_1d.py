@@ -292,7 +292,7 @@ def main():
     below, above = (dict(sec, vol=np.vstack([a["vol"][:k], b["vol"][k:]])) for a, b in ((none, sec), (sec, none)))
     fit, fit0 = balance(sec, none)
     print()
-    print("1D model: amplitude calculated / observed, mean (min-max) of the %d stations compared; mean lag difference (min, positive = late);" % len(P.CMP))
+    print("1D model: amplitude computed / observed, mean (min-max) of the %d stations compared; mean lag difference (min, positive = late);" % len(P.CMP))
     print("mean level at Trenton (m). %.1f km, %d reaches" % (sec["s"][-1] / 1000.0, sec["nb"]))
     with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:         # 条件ごとに独立なので並べて計算する
         for title, setup, rows in (
