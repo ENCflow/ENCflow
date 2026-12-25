@@ -1,0 +1,97 @@
+!======================================================================
+! gwwall 構成 barrier: 薄い止水壁による塩水侵入の抑止(下半分の不透の壁を越えて淡水だけが流れる)
+!   海域セル 2 行の南に長さ 150 m の帯水層を置いた帯 2 本(幅 3 列)。帯水層は底 −20 m、一様な涵養
+!   W = 8e-7 m/s(2.88 mm/h)、K = 1e-3 m/s、有効間隙率 0.1、ε = 0.025。初めは海面まで淡水で満ちていて、
+!   海から塩水くさびが入る。
+!     帯 1: 海岸線から 25 m に不透の壁、天端 −10 m
+!     帯 2: 壁なし
+!   Check_gwwall.py barrier が、壁の海側の界面を Dupuit–Ghyben–Herzberg の定常解と比べ、壁の内陸側に塩水が
+!   入らないことと、天端の上を流れる淡水の水位の段を確かめる。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 15.0                 ! 時間刻み (s)。地下水の側方流の安定条件 16.3 s 以下
+  t0 = 0
+  tt = 2000000              ! 計算終了時刻 (s) = 23 日
+  dt_disp = 200000
+  dt_file = 100000
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  fn_tide = '-'
+  fn_salt = '-'
+  fn_precip = '-'
+  dir_data = 'data_gwwall'
+  dir_result = 'result_barrier'
+  f_output_mode = 2
+  f_out_hg = 1              ! Hg・Hgs の分布
+  f_disp_debug = 1
+  f_check_cfl = 0
+/
+
+&list_enc
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 7
+  ny = 32
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'barrier_z.txt'
+  f_masktype = 1
+  fn_mask = 'barrier_mask.txt'
+  fn_sw = 'barrier_sw.txt'  ! 海域マスク(北端の 2 行)
+  f_rntype = 0
+  rn0 = 0.03
+  f_sdtype = 1
+  fn_sd = 'barrier_sd.txt'  ! 陸 23 m(底 −20 m)
+  sy0 = 0.1
+/
+
+&list_bound
+/
+
+&list_precip
+  prtype = 1
+  prval(:,1) = 0, 2.88      ! 涵養 8e-7 m/s
+/
+
+&list_tide
+  titype = 1
+  ti0 = 0.0                 ! 海面 (m)
+  hsea0 = 1.0
+/
+
+&list_gwflow
+  f_gwvertical = 2
+  f_gwlateral = 1
+  f_gwwall = 1
+  gw_sat0 = 0.869565217391304   ! 初めの地下水位 0 m(20/23)。すべて淡水
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3.6e6
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 3600.0       ! K = 1e-3 m/s
+/
+
+&list_gwflow_wall
+  fn_gwwall_zone = 'barrier_zone.txt'
+  gwwall_leak_1d = 0.0      ! 不透
+  fn_gwwall_crest = 'barrier_crest.txt'
+/
+
+&list_salt
+  f_salt_surf = 0
+  f_salt_gw = 1
+  salt_rhof = 1000.0
+  salt_rhos = 1025.0
+/

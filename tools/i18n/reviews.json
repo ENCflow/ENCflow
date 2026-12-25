@@ -58,9 +58,9 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "8792c2b9dad6906f0eb5578d885782a0dfdbb661e0b1c818b63f90d1839fbbda",
-      "target_sha256": "0403191188939158d4dd5d6bb34fdb88a8e3b8333c1198a12ec3986c95923260",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "277f31f525a8b47d4b3ad4de0e47b5aa6f9fd9e7f31ec9ad65a545c4a9fc2794",
+      "target_sha256": "0e19422832e7ba199de64c758e9811accfb8f409f18ab4985437e1b6c9439fd0",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the groundwater row and the new note on streambed exchange and thin cutoff walls (MODFLOW RIV and HFB); the lines merged from main (wall-corner rule f_opening_dynamic = 4) compared too",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -140,11 +140,11 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "84ae1d20ea6daa38badb698208baf83bfa6425c7d0e37628da9e50d141d4fdf5",
-      "target_sha256": "cef54a7040505f64e4ee219f8f84f0822158e0ce83f91a6f31de2cc49f4abdc4",
-      "reviewer": "Claude (AI assistant; merge of two reviewed changes: checked by script that the changed lines of both sides arrived unchanged in the Japanese and English files)",
+      "source_sha256": "b749eba1f800788083c4730e197780b052caf520bd81b845ea9950317aea2be7",
+      "target_sha256": "693a7ca50e3f465183cdca25c431eec8877439dc3dcb8dce67f411904d889129",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the two contents lines on groundwater and the number of parameters; the lines merged from main (wall-corner rule f_opening_dynamic = 4) compared too",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/advection.md",
@@ -347,9 +347,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "81e48998447b59931a726c03a101f87b080a7344d6f4f86e2c6701ce63e74706",
-      "target_sha256": "01a9de975c3cd3f7049881b3e58167efca7f6d700f850ca96ae35f1c187ad176",
-      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
+      "source_sha256": "e85888db7966a0d2b0c88795759f52699e6ddfc08aa97edf8b4ce02740a6a113",
+      "target_sha256": "d9b82cf4b109a3b21fb452abcfc4729213d4dd5b5f1e227f9d02e36e12929d6a",
+      "reviewer": "Claude (AI assistant); compared the changed parts: two section numbers of the groundwater models page; the bullet merged from main (waves of the nearshore wave field pass through the seawall) compared too",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -383,20 +383,20 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "3b118e2294b3506fbd2d81987a709aa3e72fe07007ab9a6bb78b2561076fb9cd",
-      "target_sha256": "79e3c14de3fe234ecd8987c577f8cc60abdea1a8c81e2de7f803bcaa23745aa9",
-      "reviewer": "Claude (AI assistant); compared the changed parts: well pumping (level of the well cell, values of the aquifer), the row for aquifers of sand and gravel, the note on measured conductivity, the example, the limits and the range of comparison with measurements",
+      "source_sha256": "e5450d3646b6311d28da5240134f1f8f71538cc10461daa5e55ab6c2c74610ba",
+      "target_sha256": "6d24f10f0ae4fae58e83732ca9fecb6466dbdafd8134f0f01c8fe258bff112de",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the new section on the thin cutoff wall (parameters, input, figure, notes, start-up messages), the rows and bullets that refer to it, and the links to the verification case and the example",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "1686f0fb4a0e8822f7592cf774444a5e30f2cf1fc5f1fb35e7cb10033ffd7a57",
-      "target_sha256": "48ceb6c40009e939ac4001e599238ebdf4ccaa8db21e9f5123826f05754993ea",
-      "reviewer": "Claude (AI assistant); compared the changed parts: use for aquifers in section 4, the rewritten section 7 on well pumping (formulas, use, limits), the hint in section 10, the table row of pumping_test in section 11 and the references",
+      "source_sha256": "4df319c6e247e2d344da3f70fbd34d40d4f443721e52784ad682e226aaf4fa43",
+      "target_sha256": "11824e8bbb19f9e5311bb340ee4513cbfad9d9632ba32920c2ab31b04f7ce4cb",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the new section 10 on the thin cutoff wall (general theory, implementation, oblique walls, use, limits; every formula and value), the renumbered sections, the rows of the limits and verification tables, the references, and the number of the development-record section",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/hydraulics.md",
@@ -509,11 +509,11 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "e87a64134f864b843edfc8f83dcccea2d17e566e5e1abb90d9b241d6a52b8f92",
-      "target_sha256": "e53d15818a897d3fec5859d12830eef1da963deb2317a50d177bd95f9222d4d7",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "75f20dd133eb0aef3a6a340262b33b50f5c28c03152986cde94081bd0803757a",
+      "target_sha256": "4097dbe4c8d80530597a3124f0c3aa8852b5800b57039daa937417bf8821a06b",
+      "reviewer": "Claude (AI assistant); compared the changed parts: six new parameters and the number of entries",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/passage_width.md",
@@ -545,20 +545,20 @@
     {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
-      "source_sha256": "490a0f606295b6590edcd275feba4314e15d85fb5f3c872d4261857c9842c7bc",
-      "target_sha256": "c0f4e347407a9e2cc267609d668ac3addcaa616f1f64def7ad7d9250d74e0048",
-      "reviewer": "Claude (Claude Code session; the footnote moved after the parenthetical in the master, compared with the same sentence of the English mirror)",
+      "source_sha256": "96f40a6c35b6f82141378c5543d644fa0c66454dd6519c245a7fc11b01f4edb4",
+      "target_sha256": "d8ff0016f86a2f468a575c22d48742e8e52074bd91b63346aebefdb55e7ac1a5",
+      "reviewer": "Claude (AI assistant); compared the changed parts: which of the two representations of a cutoff wall to use, what the raised base cannot do, and the link to the new verification case",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/salt_models.md",
       "target": "docs/en/users_guide/salt_models.md",
-      "source_sha256": "057a4525996ebb1f89fc6f2dc714095117aeee17af212143d47cde6fd9fd0121",
-      "target_sha256": "0073d1565595fc752bd24a9222db9bdc5ef0f0665796b45847be0c36906ce8b0",
-      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
+      "source_sha256": "314119324dd332ba79b193214033f25556928beefcf66287db6d4babbba13910",
+      "target_sha256": "85962cfb7d626e357f8ac5590f72ae79668ed6ff2583e5171404cdd3ad43467e",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the factor of the thin cutoff wall for the salt zone, the rows on cutoff walls, one section number and the number of the development-record section",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/sediment.md",
@@ -626,11 +626,11 @@
     {
       "source": "docs/users_guide/tide.md",
       "target": "docs/en/users_guide/tide.md",
-      "source_sha256": "4298d94bf59b31707a34e03f971d7f0017073631cf6da7e202dc1fd4d87f2b5c",
-      "target_sha256": "9168c6e3c739d2b58ee9b754813a14e77ee272f3fac87bb70c74f43998a2aea9",
-      "reviewer": "Claude (Claude Code session; titype = 3 checks of handoff 1g added to both files; the changed lines compared sentence by sentence: same values, file names, anchors and formulas, text translated; no other text changed)",
+      "source_sha256": "fe50d37aa84963ccdbb6dcc3b2a45d8293548171822ea50b19821de6f6ea9ad3",
+      "target_sha256": "51450c8c83609fc0b78c9f1ed9888d69528bbcf186b1a12111ddbd4525eb6eb0",
+      "reviewer": "Claude (AI assistant); compared the changed part: the sentence on the example subsurface_dam",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/time.md",
@@ -653,9 +653,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "0da52140a1bb8df9b0fda49bcebb8f9df1affcdeea18456f893022ee7a741ca6",
-      "target_sha256": "6e1008363b49caed84dbd372e99c3ee430cb277e64938fe51669b62f530c7ab6",
-      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
+      "source_sha256": "b5a6789a0da597029303e5ed79c06c2ab6126e416097663d39d5ea3f26ef22b4",
+      "target_sha256": "81f88b93c14a877a2ba255de8d034ce3d8280040e706efa054751bc19df877ed",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the rows and bullets on subsurface dams and on the tidal response of coastal aquifers; the lines merged from main (wall-corner rule f_opening_dynamic = 4, longshore currents) compared too",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "54d197fec0fef79144831342c0fe84f5226053193fed3699e2c652f076cde91c",
-      "target_sha256": "5aefda01cfba746cc27cf34764fa5cd2d743b88e95cf8cf5a35cbb4e50938dde",
-      "reviewer": "Claude (AI assistant); merge of main (entry pages of debris_dam and reservoir_sediment, developer.md §233) with the example longshore_lab (§234): the Japanese and English pages are each exactly the sum of the two sides' changes, checked with git diff",
+      "source_sha256": "037550635997b2018a3961a8075529ce9712ddb39f38a1e17d0ce4a3d1d78247",
+      "target_sha256": "8f5140f45c8a0c67f3ca638e2e826504c74e39f9a996a9ac6fc108ff9523b5e7",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the summary row of section 3, the list of field observations, and the two rows on cutoff walls (every value); the lines merged from main (narrow openings in walls, longshore current in a large basin, links of reservoir_sediment) compared too",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -842,11 +842,11 @@
     {
       "source": "examples/List_samples/list_gwflow.txt",
       "target": "examples/List_samples/en/list_gwflow.txt",
-      "source_sha256": "8dd9a9db53be712e7b3926332ffd49778d2938f5bb6c76176622b72a04899f24",
-      "target_sha256": "3c33aee1d2b5e27531a4aaa441b74b16503d52e9cc5f793b3cc80930939dd47b",
-      "reviewer": "Claude (AI assistant); compared the comments added on the lateral conductivity of aquifers and on the water level of the well cell; values, identifiers and active lines are unchanged",
+      "source_sha256": "10eace0bb95af1e195920c72e7ad129c1bd34d7882bffde52e1824742ff0c263",
+      "target_sha256": "d4504bc21b61d4227a748baa5f6853a70c27bb96e821c85a464dc9d4ea3707eb",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the comments of f_gwwall and of the new group list_gwflow_wall; the values are the same and both files were read by the program",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/List_samples/list_initial.txt",
@@ -914,11 +914,11 @@
     {
       "source": "examples/List_samples/list_salt.txt",
       "target": "examples/List_samples/en/list_salt.txt",
-      "source_sha256": "ff07fef97d50028398ae25b31437412859a33570226852d702714e5cfeb9b59c",
-      "target_sha256": "1374a25a91e1335f560c7aeea601fe58810723624083ebc8b939b101eace2c49",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
+      "source_sha256": "df7d72bff34b3355f884135a97b24c0e53a67ee616e9b9255fd27b52299ae2e5",
+      "target_sha256": "fc1a23da4af64c13188ec9eedaa59a3d459e74c30b8f7822137231e82bb49ee4",
+      "reviewer": "Claude (AI assistant); compared the changed part: the comment of f_salt_sill on thin walls",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/List_samples/list_seawall.txt",
@@ -1031,9 +1031,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "b0e36b01f1701af00938cd02aa7ba8f2a3db390bf94eeee145ee2f96c6a49955",
-      "target_sha256": "c13c2f392c59f21d4700c261fd6656f3e47a0393315e4ff215184b48d8264d99",
-      "reviewer": "Claude (Claude Code session; the new paragraph pointing to the use-case gallery at the top of the list compared, the rest is unchanged, developer.md §193.21)",
+      "source_sha256": "3c1842558b51c47d74778c9516a6949a95efb3b458133a559073b98b75914ee5",
+      "target_sha256": "4e6715783e4268d2c38068e77693aa91948d2dec8ccf3e4c13be189b48e2b432",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the row of subsurface_dam and the entry in the list of linked processes; the lines merged from main (how to find an example, longshore_lab) compared too",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -5502,6 +5502,69 @@
       "reviewed_on": "2026-12-23"
     },
     {
+      "source": "examples/subsurface_dam/README.md",
+      "target": "examples/subsurface_dam/en/README.md",
+      "source_sha256": "f63f517d9787f9ecd603f44bfc3d5709008fbc0a3b3592c083e8fe2b78f44a2f",
+      "target_sha256": "84a698450c107e2e3c79fcc6d77204c310fa958b64a07369ecfd160878d0ef92",
+      "reviewer": "Claude (AI assistant); wrote the English README from the Japanese one for the new example subsurface_dam and compared them section by section: same headings, bullets and table rows, and the same values, formulas and links",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/subsurface_dam/figs/map.webp",
+      "target": "examples/subsurface_dam/en/figs/map.webp",
+      "source_sha256": "0f01639671af71efe9db1edafaebbdf18a8d4cd921b00ccabe159761d2b0ffc2",
+      "target_sha256": "cabfbcc9b3aa3b68006b2011ee9c1bcb27dcaea622c709cf3e53043b79d8c068",
+      "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/subsurface_dam/figs/obs.svg",
+      "target": "examples/subsurface_dam/en/figs/obs.svg",
+      "source_sha256": "798e8884e3a08013f7af0d9d1b53ed5f9105291cbbd4a897518885e1318d9915",
+      "target_sha256": "5bab97020445847cca1ea46f474a2cc7845479790be3519cf8c2514b08aeaa9a",
+      "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/subsurface_dam/figs/opening.svg",
+      "target": "examples/subsurface_dam/en/figs/opening.svg",
+      "source_sha256": "955c525c583a819ec02f570ebc046c13d5c737c835e9ce03a8d58e9519e9efe8",
+      "target_sha256": "4fab0328eb9c9b48ab0e0be2b8f58a62088068410618298720ec9ef05294f51a",
+      "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/subsurface_dam/figs/ratio.svg",
+      "target": "examples/subsurface_dam/en/figs/ratio.svg",
+      "source_sha256": "3c27f7b9bf835c70ee24ccb67ca139c049a2033364bbc3423d51e977efd42965",
+      "target_sha256": "db652bee30ee94cd13909ac23d12e71bc2a67a3ea2ca3e4618b58927e0a82a35",
+      "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/subsurface_dam/figs/series.svg",
+      "target": "examples/subsurface_dam/en/figs/series.svg",
+      "source_sha256": "72008062bd7db99bbcc15e4f1c48321b9ac4ae90adc248c37bd09ffc6513bc9f",
+      "target_sha256": "b892465e0c717e0c055ed8fdc0f79dcd03114c445043dc31e9ec694b483d5e5a",
+      "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/subsurface_dam/figs/setup.svg",
+      "target": "examples/subsurface_dam/en/figs/setup.svg",
+      "source_sha256": "e9122895c6bcf046842ec0559b47ec9251e6c13995f86164cf138fc086a3d99d",
+      "target_sha256": "cfbf2cdee0b7ad493e9195c84f0aa98307f3dd47b4e046660d657c3c22fea023",
+      "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
       "source": "examples/terminal_lake/README.md",
       "target": "examples/terminal_lake/en/README.md",
       "source_sha256": "848657b67ab02829269da8f2eca5f27d988ff967940c547cca733fba885d7d03",
@@ -5549,11 +5612,11 @@
     {
       "source": "examples/tidal_aquifer/README.md",
       "target": "examples/tidal_aquifer/en/README.md",
-      "source_sha256": "0313483dd1652c2cb25af8c054a45038b0f2d0bd6fe6f1a548cad75f90a661fd",
-      "target_sha256": "ff47ed9512c4eb506d52cfedac82c7396c5f0104d584b942ce9e4ad4e3324867",
-      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
+      "source_sha256": "f50084655e95a9347682b2f97d56e9b4931964a90eec8c7f00ed11e621b88045",
+      "target_sha256": "043a6261b740a96ed09a547631f1ea9a6461e1ef494efe6183199bd793dc5415",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the sentences on the leakage of the cutoff wall and the links to the example subsurface_dam",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/tidal_aquifer/figs/dam.png",
@@ -6692,11 +6755,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "d8af77361525e85eef583af10c6b0de8f7c588df4eb0f8345bb62774ccc74e1b",
-      "target_sha256": "235e74bd1c26f0d95256e7e938b361c33c0cd08709cf95fce7ef4a6917574a74",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "14963611f32a645c1f7f5aea63addbeb360ee2c26580bc00721a312ade3c3282",
+      "target_sha256": "194e378120e4ce1fbe3a74d54b652edaa358e5f219dac70b9baeca3363d7b42c",
+      "reviewer": "Claude (AI assistant); compared the changed part: the row of gwwall; the lines merged from main (gateflow) compared too",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/avalanche/README.md",
@@ -8609,11 +8672,11 @@
     {
       "source": "test/gwdefault/README.md",
       "target": "test/gwdefault/en/README.md",
-      "source_sha256": "394270dd22936c90995960b5ae751fe6e31e74a3e3d84e9380f5a6b2e05937e4",
-      "target_sha256": "ced40bab696bd356a84a1d56da64f05f7311fbfdf2fe5ec1d44df81280755de2",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "700e59b639b0162a5800a6b8f84aaac8d03947dc01aff0a89072fd13ec73277d",
+      "target_sha256": "b360186c125366fee513cfd632b667eee2c7296e72cdf136ccba316b919216fb",
+      "reviewer": "Claude (AI assistant); compared the changed parts: three section numbers and links of the groundwater models page",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/gwdefault/figs/result.webp",
@@ -8744,11 +8807,11 @@
     {
       "source": "test/gwsill/README.md",
       "target": "test/gwsill/en/README.md",
-      "source_sha256": "bdc35dc6060a18bebe2c724837da673ee82b47e788fba31e41c929063cfd34fe",
-      "target_sha256": "ea9f9fd610f66ccf5526607411ebcda0e03c60d16ddd65a0fa5e6fa4f50ba86c",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of the Japanese master and the English mirror)",
+      "source_sha256": "e619a6178576ec4c630e7fbc75f5131b617c8fd435fca216c7e02160945d3c68",
+      "target_sha256": "97ce1e1fd1910ddabd43dd036cc2618a324239710fcb457cb623319f5a91d238",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the limitation on the cutoff wall and the open item",
       "method": "assistant",
-      "reviewed_on": "2026-12-21"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/gwsill/figs/gwsill.webp",
@@ -8798,11 +8861,11 @@
     {
       "source": "test/gwtide/README.md",
       "target": "test/gwtide/en/README.md",
-      "source_sha256": "17a5bacf3d069fe654e6b2fd19328da14051245c69e12f5a426d436b35f96696",
-      "target_sha256": "a395db33b99ed130120c2a806f1226467845f371561955b257128b230ab344fb",
-      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
+      "source_sha256": "915b6896081b4bd65907d42d4cbee0f7d5f0b6c0be94c8ac0221e2af9461ed70",
+      "target_sha256": "b04e6c66d2c745e2ddbd7a3b25b2de6daf5d59295fe0f2fa5ef89365652eaf0d",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the limitation on the cutoff wall and the link to gwwall",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/gwtide/figs/gwtide.webp",
@@ -8821,6 +8884,42 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/gwwall/README.md",
+      "target": "test/gwwall/en/README.md",
+      "source_sha256": "6e95494c7249461c4246abdd97bd61efcbcb15496b875c9711f6ad23051e84d2",
+      "target_sha256": "30a4bb7edd473fdcb53c4623393e5b5c773f903eea3f508c26d98ea5522bed07",
+      "reviewer": "Claude (AI assistant); wrote the English README from the Japanese one for the new verification case gwwall and compared them line by line: same headings, bullets and table rows, and the same values, formulas and links",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "test/gwwall/figs/flow.svg",
+      "target": "test/gwwall/en/figs/flow.svg",
+      "source_sha256": "fbc26ec0afbfc3ec872dda0dd9bd46cfb5a833e4e066728528c9b888435f5161",
+      "target_sha256": "9af422c8b921c822434f37fad00c5a63c7d0b4f9fa79b195e2a3a14f138c67a3",
+      "reviewer": "Claude (AI assistant); both versions drawn by the case's Fig.py from the same results and looked at",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "test/gwwall/figs/setup.svg",
+      "target": "test/gwwall/en/figs/setup.svg",
+      "source_sha256": "8a2db8ad0ff9fa2d32763d8e4600317b43b1ede6ce037621b3ce00f471b0d586",
+      "target_sha256": "c923b78b8e9653e99cb97218a4691f9413dacd6a2eb42054236d05038723cc5a",
+      "reviewer": "Claude (AI assistant); both versions drawn by the case's Fig.py from the same results and looked at",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "test/gwwall/figs/tide.svg",
+      "target": "test/gwwall/en/figs/tide.svg",
+      "source_sha256": "16dbad04dea8b1e3ce149fdccccaa5f767f3b9a3acbe45c2497764792e9dc2c7",
+      "target_sha256": "9f1b5780f20bdaccaa1ddd10d29fad520dd024e7d91375f3ee9dfae78b5b44aa",
+      "reviewer": "Claude (AI assistant); both versions drawn by the case's Fig.py from the same results and looked at",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/gwwidth/README.md",

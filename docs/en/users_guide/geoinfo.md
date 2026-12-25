@@ -538,7 +538,7 @@ its product with the channel area fraction).
 The labels in the Basis column are explained in [How to read the basis of a default](../users_guide.md#how-to-read-the-basis-of-a-default). Most of the geographic information is given data
 (topography, masks, distribution files); only the quantities below have
 defaults. The basis of soil thickness and specific yield is also in
-[Groundwater models](gwflow_models.md) §9.
+[Groundwater models](gwflow_models.md) §11.
 
 | Parameter | Default | Meaning | Basis |
 |---|---:|---|---|
@@ -557,7 +557,7 @@ defaults. The basis of soil thickness and specific yield is also in
   table onto a land-use map and write a distribution file; calibrate on
   the arrival times and depths of observed inundation.
 - Read soil thickness and specific yield from texture and terrain (hints
-  in [Groundwater models](gwflow_models.md) §9).
+  in [Groundwater models](gwflow_models.md) §11).
 
 ## Tests and examples
 

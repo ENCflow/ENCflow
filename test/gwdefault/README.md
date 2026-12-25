@@ -5,7 +5,7 @@
 地下水モジュール(`&list_gwflow` 系)の物性・校正値を省いた最小入力と、同じ値をすべて書いた入力を 4 つの構成で
 回し、保存状態(save)の全ファイルと Log.txt がバイト一致すること、既定値を採用した印 "(default)" の表示が期待どおり
 18 行出ることを確かめる検定です。最小入力の書き方は[地下水](../../docs/users_guide/gwflow.md#とりあえず動かしてみる最小入力)の章、
-既定値の根拠は[地下水モデルの解説](../../docs/users_guide/gwflow_models.md#10-パラメータと既定値の根拠) §10 にあります。
+既定値の根拠は[地下水モデルの解説](../../docs/users_guide/gwflow_models.md#11-パラメータと既定値の根拠) §11 にあります。
 
 4 構成とも一致し、表示は 18 行です。湛水し続けたセルの地下の貯留は、既定値から計算した値に出力の桁で合います
 (管路層の構成は理論の上限より最大 0.1 mm 少ない)。ただし、容量の頭打ちにしか使われない 3 つの値
@@ -226,7 +226,7 @@ S_grnd は Log.txt の地下の貯留の領域平均で、構成 b は層 2、�
 - 容量にしか使われない値(上の 3 つ)の既定値は確かめていません。確かめるには、容量に届くまで回す構成が要ります。
 - 項目 2 は行数だけを数えます。構成ごとの内訳と表示の値の照合は図 2 (a) にあるだけで、合否には入りません。
 - 既定値の物理的な妥当性(土性・観測との比較)は、この検定の範囲の外です。根拠は
-  [地下水モデルの解説](../../docs/users_guide/gwflow_models.md#10-パラメータと既定値の根拠) §10 と developer.md §64.2 にあります。
+  [地下水モデルの解説](../../docs/users_guide/gwflow_models.md#11-パラメータと既定値の根拠) §11 と developer.md §64.2 にあります。
   モデルの式は [test/frost](../frost/README.md)(凍土)、[test/conduit](../conduit/README.md)(管路層)、
   [test/gwlateral](../gwlateral/README.md)(側方流動)、[test/gwseep](../gwseep/README.md)(浸透から湧出までの台帳)などで
   確かめます。
@@ -264,7 +264,7 @@ reference との比較はしません。合否は `Run.sh` が項目 1・2 で�
 ## 関連文書
 
 - [地下水](../../docs/users_guide/gwflow.md#とりあえず動かしてみる最小入力) — 最小入力と各パラメータの既定値
-- [地下水モデルの解説](../../docs/users_guide/gwflow_models.md#10-パラメータと既定値の根拠) — 各モデルの式(§2〜§8)と既定値の根拠(§10)
+- [地下水モデルの解説](../../docs/users_guide/gwflow_models.md#11-パラメータと既定値の根拠) — 各モデルの式(§2〜§8)と既定値の根拠(§11)
 - developer.md §62(既定値の方針)・§64.1(仕組み)・§64.2(値と根拠)・§64.3(この検定)
 - 同じ型の検定: [test/icevap](../icevap/README.md)、[test/lava](../lava/README.md) 構成 3、[test/glacier](../glacier/README.md) 構成 3、
   [test/tide](../tide/README.md) 構成 2、[test/driftwood](../driftwood/README.md)・[test/bldgdebris](../bldgdebris/README.md) の構成 4・5
