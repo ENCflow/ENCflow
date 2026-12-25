@@ -1,7 +1,8 @@
 # ENCflow/examples/tsunami_mangrove/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力(input_dx<格子>/)・設定(param_<ケース>.txt)を作る
 #   make run      樹林の 3 つの配置(なし・4 列・8 列)× 3 つの波(ERF1〜ERF3)の 9 ケースを格子 5 cm で計算する
-#   make sens     感度のケース: 樹林の C_D·a を 1/2・2 倍、根の前面の面積の下限の見積もり、棚の高さ 1.00 m、格子 10 cm
+#   make sens     感度のケース: 樹林の C_D·a を 1/2・2 倍、根の前面の面積の下限の見積もり、棚の高さ 1.00 m、格子 10 cm、
+#                 壁の角の規則(f_opening_dynamic = 4)
 #   make figs     図(日英)と数表(英語。plot_results.py)
 #   make clean    リンクと生成物を削除する(data_tomiczek/ は残す)
 # data_tomiczek/ は Tomiczek ら (2020) の実験の計測データ(extract_tomiczek.py で公開のデータから作ったもの。README)
@@ -11,7 +12,7 @@ BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
 RUNS	= m0_erf1 m4_erf1 m8_erf1 m0_erf2 m4_erf2 m8_erf2 m0_erf3 m4_erf3 m8_erf3
 SENS	= m4_erf2_cd05 m4_erf2_cd2 m8_erf2_cd05 m8_erf2_cd2 m8_erf2_vert m0_erf2_zp100 m8_erf2_zp100 \
-	  m0_erf2_dx10 m8_erf2_dx10
+	  m0_erf2_dx10 m8_erf2_dx10 m0_erf2_corner m4_erf2_corner m8_erf2_corner
 
 all: links inputs
 

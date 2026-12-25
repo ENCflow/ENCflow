@@ -666,7 +666,7 @@ def main():
     _, _, har, _ = meas()
     print("## Table 1 Water levels and velocities at the 9 points in the harbor (25 to 100 s)")
     fixrows = []                                   # 表 4 の行(9 点の平均)
-    for c in ("fix", "fix_raw", "fix_dx5"):
+    for c in ("fix", "fix_raw", "fix_corner", "fix_dx5"):
         if not finished(c):
             continue
         st = gauge_stats(c, har)

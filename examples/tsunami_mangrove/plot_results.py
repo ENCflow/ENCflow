@@ -707,7 +707,7 @@ def tables():
             continue
         v = first_peaks(case)
         _, _, dx, tags = mi.parse_case(case)
-        ref = "m0_erf2" + "".join(f"_{t}" for t in ("zp100", "dx10") if t in tags)
+        ref = "m0_erf2" + "".join(f"_{t}" for t in ("zp100", "dx10", "corner") if t in tags)
         if case.startswith("m0") or not finished(ref):
             pds = ["-", "-"]
         else:

@@ -167,7 +167,8 @@
 <a id="uc-confluence"></a>**合流点の背水による支川の氾濫**
 - 本川・支川の流入の時系列と、本川の下流端の水位を与える。支川の堤防は地盤高(解像)か、粗い格子ではサブグリッド河道
   fn_width と仮想壁面 fn_bank。合流点の水門はフラップゲートのカルバート(culv_flap)、排水機場はポンプ。
-- 背水の水面形は 1 次元の漸変流の式と合う。合流の損失は 1 次元の運動量の理論より小さく出て、格子で変わる。
+- 背水の水面形は 1 次元の漸変流の式と合う。合流の損失は、既定では小さく出て、格子で変わる。
+  直角に近い合流の堰上げが目的なら、f_opening_dynamic = 4 を足す([通過幅の調整](passage_width.md#corner-rule) §5.4)。
 - 粗い格子では、河道マスクの作り方で合流点の水位と越水量が大きく変わる
   ([河道](channel.md#河道マスクと河道幅の作り方粗い格子))。
 
@@ -343,7 +344,7 @@
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
 | [汚濁負荷の流出・ファーストフラッシュ](#uc-first-flush) | [水質](wq.md) | [street_washoff](../../examples/street_washoff/README.md)<br>[first_flush](../../examples/first_flush/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[test/wqwash](../../test/wqwash/README.md) |
-| [水質事故などで川に入った物質の到達時刻と濃度](#uc-spill) | [水質](wq.md)+[境界条件](boundary.md) | [canal_tracer](../../examples/canal_tracer/README.md)<br>[test/tracer](../../test/tracer/README.md) |
+| [水質事故などで川に入った物質の到達時刻と濃度](#uc-spill) | [水質](wq.md)+[境界条件](boundary.md) | [canal_tracer](../../examples/canal_tracer/README.md)<br>[spill_intake](../../examples/spill_intake/README.md)<br>[test/tracer](../../test/tracer/README.md) |
 | [水田からの物質の流出](#uc-paddy) | [水田貯留](paddy.md)+[水質](wq.md) | [paddy_dam](../../examples/paddy_dam/README.md) |
 | [大腸菌・栄養塩・農薬などの流出](#uc-decay) | [水質](wq.md) | [test/sewer_wq](../../test/sewer_wq/README.md) |
 | [重金属など吸着性物質の流域輸送](#uc-metals) | [水質](wq.md)+[土砂・地形変化](geomorph.md) | [catchment_metal](../../examples/catchment_metal/README.md)<br>[test/kdpart](../../test/kdpart/README.md) |
@@ -367,9 +368,11 @@
   下水道の中の汚れの動きは、開いた水路で代える。
 
 <a id="uc-spill"></a>**水質事故などで川に入った物質の到達時刻と濃度(取水口への影響)**
-- 点源の時系列 wq_pt_series で量と時間を与え、取水口の位置のプローブで読む。到達時刻は流速で決まるので、先に粗度を流量と
-  水深に合わせる。岸から入った物質は同じ岸の下流で濃いので、取水口のある側の岸で読む。
+- 点源の時系列 wq_pt_series で量と時間を与え、取水口の位置のプローブで読む。到達時刻は「区間の水の量 ÷ 流量」で決まるので、
+  先に粗度を流量と水深に合わせる。岸から入った物質は同じ岸の下流で濃い。取水口のある側の岸で読み、格子の幅は水深の 1.5 倍
+  までにする(粗いと、数値拡散で岸の違いが消える。例題 spill_intake)。
 - 濃度は流した量に比例する。量が分からないうちは 1 kg で計算しておき、後で掛ければよい(溶解度 wq_csat を使う計算を除く)。
+  流れが変わらない間は、1 時間の流入の結果を 1 時間ずつずらして足すと、長い流入の濃度も求まる。
 - 流入が 10 分より短いと、ピークの濃度と通過時間が格子の幅で変わる(例題 canal_tracer)。仕組みと補い方は
   [解説](wq_models.md#7-水平の混合)にある。
 

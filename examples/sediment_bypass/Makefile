@@ -1,6 +1,7 @@
 # ENCflow/examples/sediment_bypass/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、入力・設定(make_init.py)を作る
 #   make run      4 ケースを計算する(計算済みのケースは飛ばす。make -j2 run で 2 本並べる)
+#   make corner   bypass_flood に壁の角の規則(f_opening_dynamic = 4)を足したケースを計算する(README の「幅 1 セルの呑口」)
 #   make figs     図を描き、数表を出す(python3 plot_results.py と python3 plot_results.py en)
 #   make clean    リンクと生成物を削除する
 
@@ -24,6 +25,9 @@ param_nobypass.txt: make_init.py param.txt
 run: all
 	@$(MAKE) --no-print-directory $(foreach c,$(CASES),result_$(c)/Z9998.bil)
 
+corner: all
+	@$(MAKE) --no-print-directory result_bypass_flood_corner/Z9998.bil
+
 result_%/Z9998.bil:
 	@if [ "$*" = bypass ]; then p=param.txt; else p=param_$*.txt; fi; \
 	    echo "--- $*"; ./encflow $$p > Screen_$*.log 2>&1 || { echo "FAIL: $* (Screen_$*.log)"; exit 1; }
@@ -38,4 +42,4 @@ clean:
 	rm -rf result_* data_* __pycache__
 	rm -f encflow Screen_*.log param_*.txt
 
-.PHONY: all links inputs run figs install clean
+.PHONY: all links inputs run corner figs install clean

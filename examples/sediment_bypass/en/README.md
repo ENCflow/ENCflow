@@ -172,6 +172,22 @@ A one-year computation with `dt_geomorph = 1.0` and `fluv_dzmax = 0.5` instead a
 200 m³/s without filling the intake, with almost the same results. When a computation gathers sediment into a
 one-cell-wide channel, check the bed of the intake cell and the count in the warning "fluvial dzmax clip fired".
 
+**The discharge entering the intake is on the large side.** The water coming down the valley rounds the corner of the
+valley wall in front of the diversion weir into the one-cell-wide intake. With the default adjustment of the passage
+widths, a short cut across that corner remains, and the discharge of such a narrow opening comes out large
+([Passage width](../../../docs/en/users_guide/passage_width.md#corner-rule) §5.4). Adding the corner rule for walls
+(`f_opening_dynamic = 4` in `&list_enc`; the default is 3) to `bypass_flood` (`make corner`) changes the results as
+follows.
+
+| `bypass_flood` | Discharge into the tunnel in the big flood | Discharge over the weir | Capacity after 5 years | Deposit in the reservoir (weir to dam) | Deposit in the river upstream of the weir | Water through the tunnel (years 2–5) | Sediment leaving the domain |
+|---|---|---|---|---|---|---|---|
+| Default (3) | about 270 m³/s | 200–260 m³/s | 90 % | 0.28 million m³ (11 %) | 0.14 million m³ (6 %) | 85 % | 83 % |
+| Corner rule (4) | about 260 m³/s | 210–270 m³/s | 89 % | 0.32 million m³ (12 %) | 0.15 million m³ (6 %) | 83 % | 82 % |
+
+The discharge entering the tunnel in the big flood falls by a few percent, and that much more water and sediment enter the
+reservoir. After 5 years the deposit in the reservoir is a little over 10 % larger and the capacity 1 percentage point
+smaller, which does not change the conclusion against the reservoir without SBT (deposit 1.70 million m³, capacity 52 %).
+
 ## Limitations and accuracy
 
 - **No pressurized flow**: the tunnel is a roofless trench, so flow filling the tunnel and pressurized flow at the intake
@@ -183,8 +199,9 @@ one-cell-wide channel, check the bed of the intake cell and the count in the war
 - **No abrasion of the tunnel floor**: the floor is treated as a non-erodible surface, so abrasion by gravel is not
   computed.
 - **Tunnel width of one cell**: the tunnel width is set by the grid spacing. A 5 m wide tunnel needs a 5 m grid (four
-  times the cells and half the time step). The bends of the tunnel are the right-angled corners of the raster, and bend
-  losses are not represented.
+  times the cells and half the time step). The discharge entering the intake is on the large side
+  ([The one-cell-wide intake](#the-one-cell-wide-intake)). The bends of the tunnel are the right-angled corners of the
+  raster, and bend losses are not represented.
 - **Operation and flood shape**: the opening and closing of an intake gate, ordinary low flows, and the rise and recession
   of floods are not included. Floods have only two constant discharges. The effect of an SBT changes greatly with the
   distribution of flood sizes and frequencies (the difference between `bypass` and `bypass_flood`).
@@ -200,6 +217,7 @@ one-cell-wide channel, check the bed of the intake cell and the count in the war
 cd examples/sediment_bypass
 make            # link to the executable in bin/, and the inputs and settings (make_init.py)
 make run        # compute the 4 cases (make -j2 run runs two at a time)
+make corner     # bypass_flood with the corner rule for walls ("The one-cell-wide intake"; optional)
 make figs       # draw the figures (python3 plot_results.py and python3 plot_results.py en)
 python3 plot_results.py   # figures and the numbers for the tables in the README (standard output)
 ```

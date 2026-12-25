@@ -1,0 +1,61 @@
+# ENCflow/examples/spill_intake/Makefile
+#   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力(input_dx<格子>/)・設定(param_<ケース>.txt)を作る
+#   make run      流量・ダムの放流・流れ込む時間・川岸のよどみ(ワンド)を変えた 6 ケース
+#   make sens     10 分間の流れ込み(重ね合わせの確認)と、混合係数・粗度・時間刻み・流れ込む岸・取水・エッジ水深・粗い格子の感度の 10 ケース
+#   make fine     格子を 2 m にしたケース(格子の感度。感度のほかのケースの 8 倍の計算量)
+#   make figs     図(日英。plot_results.py)
+#   make tables   数表(英語。plot_results.py tables)
+#   make clean    リンクと生成物を削除する
+
+TOPDIR	= ../..
+BINDIR	= $(TOPDIR)/bin
+SRCDIR	= $(TOPDIR)/src
+RUNS	= wando leak low normal release high
+SENS	= short mix0 mix10 rough dthalf left intake edge0 coarse8 coarse16
+FINE	= fine
+
+all: links inputs
+
+links:
+	@if [ ! -e $(BINDIR)/encflow ] && [ ! -e $(BINDIR)/encflow_mpi ]; then \
+	    $(MAKE) -C $(SRCDIR) install; \
+	fi
+	@for b in encflow encflow_mpi; do \
+	    if [ -e $(BINDIR)/$$b ]; then ln -sf $(BINDIR)/$$b $$b; \
+	    else rm -f $$b; fi; \
+	done
+
+inputs: input_dx4/z.txt
+
+input_dx4/z.txt: make_init.py param.txt
+	python3 make_init.py
+
+# 計算済み(result_<ケース>/H9999.bil がある)のケースは飛ばす。設定を変えたら make clean から。
+# 1 スレッドのケースを並べると速い(4 コアの計算機では OMP_NUM_THREADS=1 make -j4 run)
+run: all
+	@$(MAKE) --no-print-directory $(foreach c,$(RUNS),result_$(c)/H9999.bil)
+
+sens: all
+	@$(MAKE) --no-print-directory $(foreach c,$(SENS),result_$(c)/H9999.bil)
+
+fine: all
+	@$(MAKE) --no-print-directory $(foreach c,$(FINE),result_$(c)/H9999.bil)
+
+result_%/H9999.bil:
+	@if [ "$*" = normal ]; then p=param.txt; else p=param_$*.txt; fi; \
+	    echo "== $$p"; ./encflow $$p > Screen_$*.log 2>&1 || { tail -n 20 Screen_$*.log; exit 1; }; tail -n 2 Screen_$*.log | head -n 1
+
+figs:
+	python3 plot_results.py
+	python3 plot_results.py en
+
+tables:
+	python3 plot_results.py tables
+
+install: all
+
+clean:
+	rm -rf result_* input_* __pycache__
+	rm -f encflow encflow_mpi Screen_*.log param_*.txt
+
+.PHONY: all links inputs run sens fine figs tables install clean

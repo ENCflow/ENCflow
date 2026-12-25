@@ -1,0 +1,75 @@
+!======================================================================
+! examples/spill_intake: 川の水質事故で、汚染がいつ、どの濃さで取水口に届くか — 流量 100 m3/s、1 時間の流れ込み
+!   取水堰が水位を保つ、幅 64 m の曲がった川(模擬)。右岸の工場から、水に溶けて減らない有害な物質が、1 時間に 100 kg の
+!   速さで流れ込む。2 km 下流の取水口に届く濃度を、平面 2 次元の流れと物質の輸送で計算する(README)。
+!   このファイルは normal(流量 100 m3/s、1 時間の流れ込み)の注釈付きの雛形。ほかのケースの param_<ケース>.txt は、
+!   make_init.py が流量・流れ込み・格子・結果などの行を差し替えて書く。入力は make(make_init.py)が input_dx4/ に作る
+!======================================================================
+&list_sysparam
+  dt = 0.4                  ! 時間刻み (s)。水深 5 m の波の速さ 7 m/s で決まる
+  t0 = 0
+  tt = 13920                ! 計算終了 (s)。物質が流れ込む前の 2400 s で流れを落ち着かせる
+  dt_disp = 600
+  dt_file = 600             ! 分布の出力 (s)
+  dt_recrd = 60             ! プローブ・測線・台帳(wq.csv)の出力 (s)
+  fn_geoinfo = '-'          ! 格子・地盤高・粗度(下の &list_geoinfo)
+  fn_initial = '-'          ! 初めの水深(下の &list_initial)
+  fn_boundary = '-'         ! 川の流量と取水堰の水位(下の 2 つの namelist)
+  fn_record = 'input_dx4/record.txt'       ! 川を横切る 5 つの断面のプローブと測線(make_init.py)
+  fn_enc = '-'              ! エッジ水深と物質の輸送のスキーム(下の &list_enc)
+  fn_wq = '-'               ! 流れ込む物質(下の &list_wq)
+  dir_data = 'input_dx4'
+  dir_result = 'result_normal'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_u = 1               ! 流速 u(東が正)・v(南が正)
+  f_out_v = 1
+/
+
+&list_enc
+  f_scalar_scheme = 3       ! 物質の輸送: リンクごとの MUSCL(既定)
+  f_hcap_upwind = 3         ! 岸の斜面のエッジ水深を、流れの向きによらず同じにする(下の行と組で使う)
+  f_dry_head_cap = 5
+/
+
+&list_geoinfo
+  nx = 49
+  ny = 698
+  dx = 4
+  dy = 4
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 地盤高 (m)。取水堰の水位が 0
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 計算する範囲(1 = 川の中)
+  f_rntype = 0
+  rn0 = 0.03                ! Manning の粗度係数
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h_normal.txt' ! 初めの水深 (m)。流量ごとに、摩擦の勾配をつけた水面から決める
+/
+
+! 上流端: 川の流量を、断面のセルに同じ幅あたりの流量で配る。水深に応じた配分(1・2)は、水面が左右に傾くと高い側に多く配り、
+! 幅の広い川では、水面の横の揺れを育てることがある
+&list_bound_inflow
+  fn_inflow_cell(1) = 'upstream.txt'
+  inflow_val(:,1,1) = 0, 100               ! 時刻 (min), 流量 (m3/s)
+  inflow_val(:,2,1) = 1440, 100
+  inflow_dist(1) = 0
+/
+
+! 下流端: 取水堰が保つ水位
+&list_bound_stage
+  fn_stage_cell(1) = 'weir.txt'
+  stage_eta(1) = 0.0
+/
+
+&list_wq
+  fn_wq_pt_cell(1) = 'factory_R.txt'       ! 物質が流れ込むセル(工場の前の岸)
+  wq_pt_series(:,1,1) = 0.0277775463, 0.000000     ! 流れ込み (経過日, g/s): 1 時間に 100 kg の速さで 3600 s 間
+  wq_pt_series(:,2,1) = 0.0277777778, 27.777778
+  wq_pt_series(:,3,1) = 0.0694442130, 27.777778
+  wq_pt_series(:,4,1) = 0.0694444444, 0.000000
+  wq_diff = 0.04            ! 水平の混合係数 (m2/s)。格子の数値拡散で足りない分を足す(決め方は make_init.py)
+/

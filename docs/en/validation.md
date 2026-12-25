@@ -105,7 +105,7 @@ real disaster is not known. For practical use, compare the results with records 
 
 Depths and velocities of uniform and gradually varied flow agree with theory to about 1 %. The systematic differences are the front advancing
 onto a dry bed (it lags), the discharge over steps higher than a cell width (throttled too much with the default settings), the discharge of
-narrow V-shaped valleys (somewhat small), the loss at confluences (too small), the discharge through narrow openings in a wall (too large with
+narrow V-shaped valleys (somewhat small), the loss at confluences (too small with the default setting), the discharge through narrow openings in a wall (too large with
 the default setting, the more so for narrower openings and thinner walls) and the level of rivers only a few cells wide (too high). In the
 benchmark of the UK Environment Agency, most flood levels lie within the range of the results of other models that solve the same equations.
 Compared with experiments, most depths agree to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests,
@@ -127,7 +127,7 @@ the speed at which the flood of a levee breach spreads, and the discharge just a
 | Discharge through narrow openings in a wall (gates, breaches, gaps between buildings) | Independent computation (shallow water on a fine grid) | 0.96–1.06 times with `f_opening_dynamic = 4`, 0.93–1.23 times in walls oblique to the grid. 1.07–1.75 times with the default 3 | [test/gateflow](../../test/gateflow/en/README.md) |
 | Overflow of levees, seawalls and paddy ridges (walls on cell boundaries) | Weir formula per unit length of the wall | Within 0.5 % of a value that depends only on the direction; for walls oblique to the grid that value is up to 8 % above the formula. Velocity in the land cells beside the wall within 0.6 % | [test/wallflow](../../test/wallflow/en/README.md) |
 | Flow through a levee breached to the ground | Free-overflow formula; energy equation of the flow over a step | Coefficient of falling flow 0.350, as in the formula. Level of submerged flow within 0.026 m. Bed of a channel with a fully breached levee within 2.9 mm of one without a levee | [test/breachflow](../../test/breachflow/en/README.md) |
-| Backwater caused by the loss at a confluence | 1-D momentum theory | Too small: 0.33–0.88 on a scale from 0 (no loss) to 1 (theory). Closer to the theory on finer grids | [test/tjunction](../../test/tjunction/en/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/en/README.md) |
+| Backwater caused by the loss at a confluence | 1-D momentum theory | Too small with the default: 0.33–0.88 at 90° and 135° on a scale from 0 (no loss) to 1 (theory). 0.68–1.31 with `f_opening_dynamic = 4` | [test/tjunction](../../test/tjunction/en/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/en/README.md) |
 | Reach of a tributary affected by the level of the main river (backwater) | 1-D gradually varied flow equation | Depth within 2 cm. Length of the affected reach within one cell (100 m) | [confluence_backwater](../../examples/confluence_backwater/en/README.md) |
 | Cross-channel profile and discharge of flow down a V-shaped valley | Exact solution in which the velocity of each line of cells depends only on its flow depth | Discharge within 1 % with 4 neighbours, 0.84–0.97 times with the default 8 neighbours | [test/vchannel](../../test/vchannel/en/README.md) |
 | Thin flow on a steep slope, and onset of bed-load erosion | Analytical solutions of the along-slope and horizontally projected formulas | Depth 1.002–1.004 times. Position where erosion starts +0.5 to +5 % | [test/slopefric](../../test/slopefric/en/README.md) |
@@ -550,6 +550,7 @@ grid size.
 | Concentration in a dam or pond (completely mixed) | Analytical values | Agree to all printed digits | [test/damwq](../../test/damwq/en/README.md) |
 | Horizontal mixing, precipitation and dissolution of salt and the like | Analytical solutions of diffusion and dissolution | 2.6e-9 and 1.6e-11. Output concentrations exceed the solubility by up to 1.7 % | [test/wqsalt](../../test/wqsalt/en/README.md) |
 | Washoff of substances accumulated on the surface | Exact solution | Within 1e-7. Where the depth is 1 mm or less nothing is washed off, and 8 % more remains in the row at the upstream end | [test/wqwash](../../test/wqwash/en/README.md) |
+| Spreading towards the far bank of a substance that entered a river with bends from one bank | Analytical solution of the diffusion across the river, in terms of the discharge | With the mixing coefficient worked out from the mean position of the distribution, the concentration 1–2 km downstream is within 7 % at the bank of the spill and 0.7–1.2 times at the far bank | [spill_intake](../../examples/spill_intake/en/README.md) |
 
 ### Compared with experiments and field observations
 

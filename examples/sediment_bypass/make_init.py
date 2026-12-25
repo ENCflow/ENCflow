@@ -55,12 +55,14 @@ BIG_MIN = 24.0                  # 1 年のうち大出水の時間(水理の分�
 NYEAR = 5
 
 # ---------------------------------------------------------------- ケース
-#   geom: 地形、flood: 大出水を含む年、note: 設定の 2 行目の説明
+#   geom: 地形、flood: 大出水を含む年、corner: 壁の角の規則(&list_enc の f_opening_dynamic = 4)を足す、note: 設定の 2 行目の説明
 CASES = {
     "bypass": dict(geom="bypass", flood=False, note="SBT あり。代表の出水だけ"),
     "nobypass": dict(geom="nobypass", flood=False, note="SBT なし(堰もトンネルもない)。代表の出水だけ"),
     "bypass_flood": dict(geom="bypass", flood=True, note="SBT あり。毎年 2 日の大出水 500 m³/s を含む"),
     "nobypass_flood": dict(geom="nobypass", flood=True, note="SBT なし。毎年 2 日の大出水 500 m³/s を含む"),
+    "bypass_flood_corner": dict(geom="bypass", flood=True, corner=True,
+                                note="bypass_flood に、壁の角の規則を足す(f_opening_dynamic = 4)"),
 }
 
 
@@ -176,7 +178,11 @@ def write_param(name):
                         "500 のとき 0.45(基本ケースは 0.2 で一定)")
             else:
                 continue
+        if c.get("corner") and key == "fn_initial":
+            out.append("  fn_enc = '-'")
         out.append(line)
+    if c.get("corner"):             # 雛形にない &list_enc を足す(既定の設定で動く雛形のままにする)
+        out += ["", "&list_enc", "  f_opening_dynamic = 4     ! 塞がれた開口の振り替えに、壁の角の規則を足す(既定は 3)", "/"]
     with open(f"param_{name}.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
 
