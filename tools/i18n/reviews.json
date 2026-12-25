@@ -464,8 +464,8 @@
     {
       "source": "docs/users_guide/nest.md",
       "target": "docs/en/users_guide/nest.md",
-      "source_sha256": "af7241e1284f582ec934a5a663d2e8fe71d85161d8f3c35cb6c3c4c7e2920986",
-      "target_sha256": "49f913b465ea7833ad91124c4210429f175b8163053271ea3c18679590944cc8",
+      "source_sha256": "5e2527563aa6f942aedc9c108f1509d115c2975ef11e6dc033e6b0ccaee29ff1",
+      "target_sha256": "d2599c10b84474319a93696fd18a0add6ec328dc05743f9f6b793be565766f8c",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -4784,9 +4784,9 @@
     {
       "source": "examples/okushiri_tsunami/README.md",
       "target": "examples/okushiri_tsunami/en/README.md",
-      "source_sha256": "f3f36cb44f879415d43ddc54990e3cce4557213492e96e7c9002edd4eab877a9",
-      "target_sha256": "2d3ab34e1e45e0ee2c6f5304028f3bbc986e33773c78a90fb6d5cec5748a0c2c",
-      "reviewer": "Claude (AI assistant; read both languages in full and compared the text and the tables)",
+      "source_sha256": "e01f23754f875814735bce611000c875c2907e7f153b62e9649f9c15d35f08fd",
+      "target_sha256": "683bac0876255bd8fb07c9ce28ea8ae9fce827ada771475417a0f1cfff6d914c",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -9662,11 +9662,11 @@
     {
       "source": "test/nest_identity/README.md",
       "target": "test/nest_identity/en/README.md",
-      "source_sha256": "933ac0e9625ff4f4e510443e9fa7bb2b373fbe8f9b41a8113d310739716c4112",
-      "target_sha256": "f967181a8a07e15ede8b46cde51c945df065962da0b0407d9c2bb78b69dfd2df",
+      "source_sha256": "e4f33d57fb292cc5734e3a542bbaa7796636add7b463bf710ffeece2b86abedb",
+      "target_sha256": "6021e85a37c0034adb354bfd50ebc66d446c106cc4253acfbfc5a999de612bf2",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/nest_identity/figs/result.webp",
