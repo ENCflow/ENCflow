@@ -550,6 +550,17 @@ oscillation and no memory, and restarts are exact. Faces of cells that
 touch a wall corner or nodata and lack the interior edge that would pass
 the inflow are closed automatically (developer.md §69.9).
 
+Because the weights follow the current depth, a tilt of the water surface across the river feeds back into the
+distribution. Where the tilt raises the surface by $`\eta'`$, the discharge per unit width increases by
+$`q' = p\,q\,\eta'/h`$ ($`p`$ is the exponent of the weight: 5/3 for mode 2, 1 for mode 1 and 0 for mode 0). The energy that this
+inflow gives to a swing of the surface across the river is $`p`$ times the energy that the flow carries away downstream
+(our own estimate for linear waves). With mode 2, $`p > 1`$, so a swing with the period of a wave that crosses the river and
+returns, $`2B/\sqrt{gh}`$ ($`B`$ is the width), grows unless friction and other losses exceed the gain. The default
+`f_inflow_edge = 0` removes the advection terms in the inflow row ([advection terms, §8.1](advection.md#81-values-chosen-for-a-purpose)), so the
+flow carries the swing away less effectively, and even with mode 1 it can grow slowly. In a trial with a straight channel,
+64 m wide and 3 m deep with a velocity of 0.55 m/s (4 m cells, 30 minutes), the standard deviation of the difference in
+water level between the two sides near the inlet was 6 cm with mode 2, 0.8 cm with mode 1 and 0.03 cm with mode 0.
+
 The velocity of an inflow face is the face discharge $`q_m`$ divided by the
 edge depth (the mass is set by $`q_m`$ alone; the velocity is used by the
 advection and by the reconstruction of the cell velocity). The edge depth
@@ -604,7 +615,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | dam_tadashigaki | min + 0.9(surcharge − min) | start level of the emergency ramp | **customary value** practical placeholder |
 | f_bc_w/e/n/s | 0 | type of the edge boundary (§5) | **method** 0: wall, 1: free outflow (critical drop), 2: radiation, 3: lateral Neumann |
 | bc_eta_* | derived from the initial state | reference level of the radiation | **derived** explicit value > e0 of f_htype=2 > initial level of each boundary cell; the last gives exactly zero radiation flux at t = 0 cell by cell. On restart it is derived again from the restored state ([Suspend and restart](restart.md)) |
-| inflow_dist | 0 | distribution of the segment inflow (§5) | **method** 2 = Manning conveyance[^chow59]; use 2 for river cross-sections |
+| inflow_dist | 0 | distribution of the segment inflow (§5) | **method** 2 = Manning conveyance[^chow59]; use 2 for river cross-sections, and 0 when the water surface near the inlet swings from bank to bank |
 
 **Where to look when revising the defaults**
 

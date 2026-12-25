@@ -475,7 +475,8 @@ direction. $`h`$ is the depth, $`u_*`$ the shear velocity and $`u`$ the mean vel
   within a travel distance of around 100 depths.
 - **Mixing across the river**: the mixing coefficient $`\varepsilon_t`$ is about $`0.15\,h\,u_*`$ in straight
   channels and about $`0.6\,h\,u_*`$ in gently curving natural rivers (both ±50 %)[^fischer79]. The measured value in a
-  straight sand-bed canal 18 m wide was $`0.24\,h\,u_*`$[^fischer67]. A substance entering from the bank needs a distance
+  straight sand-bed canal 18 m wide was $`0.24\,h\,u_*`$[^fischer67], and that in a gently curving reach of the Missouri
+  River, 150-220 m wide, was $`0.6\,h\,u_*`$[^yotsukura70]. A substance entering from the bank needs a distance
   of about $`0.4\,u\,W^2/\varepsilon_t`$ ($`W`$ is the width of the river) to be nearly mixed across the
   river[^fischer79].
 - **Dispersion along the flow**: the differences of the velocity within the section stretch the substance along the
@@ -501,7 +502,12 @@ times higher the peak concentration becomes when this dispersion is left out (th
 | 10 min | 1.00 | 1.00 | 1.01 | 1.03 | 1.10 |
 | 30 min | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 
-This dispersion matters when the release is short. For a release that lasts 10 minutes, the difference is within 10 %.
+This dispersion matters when the release is short. It spreads the time series of the concentration at the distance $`x`$ from the
+release over time by the standard deviation $`\sigma_t = \sqrt{2 \cdot 5.93\,h\,u_*\,x/u^3}`$. When the release lasts longer than
+$`4\sigma_t`$, leaving the dispersion out changes the peak by little more than 10 % at most (an estimate that also covers the case in
+which the spreading by the velocity differences across the river adds to it). $`4\sigma_t`$ is 5 minutes at 1.8 km and 8 minutes at
+5.5 km in this canal, and 11 minutes at 2 km in a river 3 m deep that flows at 0.5 m/s (the example
+[spill_intake](../../../examples/spill_intake/en/README.md)).
 
 In a depth-averaged two-dimensional computation, the velocity differences across the river are solved as the velocity
 distribution, and the dispersion they cause comes out as a result of the computation. The velocity differences over the
@@ -578,6 +584,12 @@ system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
 - **Rivers**: give `wq_diff` the coefficient of mixing across the river. The guide values are $`0.15\,h\,u_*`$ to
   $`0.24\,h\,u_*`$ in straight channels and $`0.6\,h\,u_*`$ in gently curving rivers. The shear velocity is
   $`u_* = \sqrt{g R S}`$ ($`R`$ is the hydraulic radius and $`S`$ the slope of the water surface).
+- **Rivers one cell wide** (catchment runs, for example): the velocity differences across the river do not appear in the computation
+  either, so give `wq_diff` the coefficient of dispersion along the flow ($`40\,h\,u_*`$ to $`800\,h\,u_*`$ in natural rivers;
+  §7.1). In a trial run for a river 2 m deep that flows at 1.2 m/s, on cells of 50 m, $`200\,h\,u_*`$ = 40 m²/s gave a peak 10 km
+  downstream of a 10-minute release that was 1.02 times the analytical solution of one-dimensional advection and dispersion. Without
+  it the peak was 2.9 times. `wq_diff` acts on the whole domain, so a lake, or a river divided into many cells across its width, is
+  mixed too much in the same run.
 - **Roughness of the bank cells**: the friction of the banks creates the velocity differences across the river. In a
   channel with steep banks, raise the roughness of the bank cells by the length of the slope
   ([terrain chapter](geoinfo.md#roughness-manning-coefficient)). In the example canal_tracer, the peak at 5.5 km was
@@ -587,16 +599,34 @@ system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
 - **Comparison with the numerical diffusion**: a $`D`$ smaller than the numerical diffusion of the transport (§1.2) has
   no effect ([Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff)). A guide value for the numerical diffusion across the
   flow with the default scheme on square cells is 0.02-0.04 times velocity × cell size (trial runs: 0.019 times in the plume
-  of a point source in [test/tracer](../../../test/tracer/en/README.md), and about 0.04 times with cells of 2 m in the example
-  canal_tracer). In a straight channel where $`u_*`$ is 6 % of the velocity, it exceeds the actual mixing
-  $`0.24\,h\,u_*`$ when the cells are larger than 0.4-0.8 times the depth. On a grid that divides the river into only a few
-  cells it is larger still, by an order of magnitude (cells of 4 m in the example, 6 cells for the width). It is smaller on
-  cells that are longer along the flow ([explanation of the diagonal links](diagonal_diffusion.md#scalar-mechanism)).
-- **Peak of a short release** (an accident or an injection): when the release is shorter than 10 minutes, the peak depends on
-  the cell size, because numerical diffusion mixes both along the flow and across the river. In the example canal_tracer, the
-  peak at 2.7 km was 1.54, 0.86 and 1.29 times the measured value with cells of 4, 2 and 1 m across the canal (4 m along the
-  flow; computed without the momentum advection). It does not change in one direction, so similar values on two grids do not
-  show that the result is close to the right one.
+  of a point source in [test/tracer](../../../test/tracer/en/README.md), about 0.04 times with cells of 2 m in the example
+  canal_tracer, and 0.024, 0.043 and 0.073 times with cells of 4, 8 and 16 m in the river with bends of the example
+  [spill_intake](../../../examples/spill_intake/en/README.md)). In a straight channel where $`u_*`$ is 6 % of the
+  velocity, it exceeds the actual mixing $`0.24\,h\,u_*`$ when the cells are larger than 0.4-0.8 times the depth. On a
+  grid that divides the river into only a few cells it is larger still, by an order of magnitude (cells of 4 m in the
+  example canal_tracer, 6 cells for the width). It is smaller on cells that are longer along the flow
+  ([explanation of the diagonal links](diagonal_diffusion.md#scalar-mechanism)).
+- **Adding only the missing mixing**: in a river, choose `wq_diff` so that the numerical diffusion and `wq_diff` together give
+  the guide value. First release a substance from a bank with `wq_diff` = 0, and work out the strength of the mixing by the
+  numerical diffusion alone from the distribution of the concentration in a section downstream. Give the difference from the
+  guide value to `wq_diff`. In a gently curving river ($`0.6\,h\,u_*`$), numerical diffusion alone reaches the guide value
+  with cells of about 2 times the depth, and on coarser grids the substance spreads to the far bank too fast. Keep the cells
+  within 1.5 times the depth (trial runs: $`0.33\,h\,u_*`$ with cells of 4 m and $`1.2\,h\,u_*`$ with cells of 8 m in a river
+  3 m deep; the formula and the procedure are in the example [spill_intake](../../../examples/spill_intake/en/README.md)).
+- **Computing both ends of the range**: the guide value for a river has a range, and the concentration at the far bank changes
+  strongly within it. In trial runs for the river of the same example, a change of the strength of the mixing from $`0.33`$
+  to $`0.94\,h\,u_*`$ made the concentration 2 km downstream 0.6 times at the bank of the release and 10 times at the far bank.
+  When a decision depends on the far bank, compute both ends of the range and show the range of the results.
+- **Time that a substance along the bank takes to pass**: the slow flow near the bank decides it, so the cell size also acts through
+  the velocity near the bank. In the river of the example [spill_intake](../../../examples/spill_intake/en/README.md) (3 m deep), a
+  change of the cells from 4 m to 2 m made the flow within 8 m of the banks a little more than 10 % slower, and the time above the
+  water quality standard for a release of 1 hour grew from 68 to 75 minutes (trial runs). When the time matters, also run a grid with
+  half the cell size and compare.
+- **Peak of a short release** (an accident or an injection): when the release is shorter than the guide value of §7.1
+  ($`4\sigma_t`$), the peak depends on the cell size, because numerical diffusion mixes both along the flow and across the
+  river. In the example canal_tracer, the peak at 2.7 km was 1.54, 0.86 and 1.29 times the measured value with cells of 4, 2
+  and 1 m across the canal (4 m along the flow; computed without the momentum advection). It does not change in one
+  direction, so similar values on two grids do not show that the result is close to the right one.
 - **Adding the missing dispersion after the computation**: this works in a steady flow, on a grid that is fine enough in both
   directions to make the numerical diffusion small. Average the time series of the concentration at a probe at the distance
   $`x`$ from the release over time, with the weights of a normal distribution whose standard deviation is
@@ -609,8 +639,8 @@ system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
 
 - **The peak of a substance that entered a river in a short time depends on the cell size.** The dispersion due to the velocity
   differences over the depth is not included, and the numerical diffusion of the grid stands in for part of it. On a fine
-  grid with little numerical diffusion, the peak is too high and the passage too short. When the release lasts 10 minutes or
-  longer, the difference is within 10 % (table of §7.1).
+  grid with little numerical diffusion, the peak is too high and the passage too short. When the release lasts longer
+  than $`4\sigma_t`$, the difference is little more than 10 % at most (§7.1).
 - **A value close to the measurement does not mean that the mixing is right.** At 0.9-2.7 km in the example canal_tracer, the
   missing dispersion along the flow and the excessive mixing across it cancelled out. At 5.5 km they did not, and the peak
   was 1.5 times the measured one.
@@ -618,6 +648,10 @@ system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
   river, which weakens the stretching by the velocity differences across the river. In a trial with
   $`D = 5.93\,h\,u_*`$ in the canal of §7.1, the peak was 0.68 times the measured value at 0.3 km and 2.0 times at 5.5 km.
 - **$`D`$ is constant.** It cannot vary with the place, the depth or the velocity.
+- **In a river narrower than the cell (`fn_width`), the mixing along the river is weakened.** It becomes the given value times
+  "river width ÷ cell size", because the coefficient of the flow width and the plan-area fraction applied to the area of the link
+  (§7.2) count the river width twice. In a trial run for the one-cell river of §7.3 with a river width of 10 m in cells of 50 m, the
+  peak 10 km downstream was 2.0 times the analytical solution.
 - **The speed at which a whole lake mixes is set by the choice of $`D`$.** Wind-driven currents and density-driven
   circulation are not solved.
 
@@ -746,6 +780,7 @@ representative values.
 | [test/wqsalt](../../../test/wqsalt/en/README.md) | Horizontal mixing, precipitation and dissolution, sea concentration, map of the initial concentration | Variance increment = 2·D·t, precipitation by evaporation agrees with the formula, dissolution agrees with $`C_s(1 - e^{-kt/h})`$, dissolution by infiltrating water and the cap on the subsurface concentration, closure of the ledger |
 | [examples/street_washoff](../../../examples/street_washoff/en/README.md) | Washoff of street sediment (comparison with measurements) | Compares the discharge into the gully pots, the mass and places of the sediment left and the concentration at the inlets with a full-scale street experiment (an example; it also shows where they do not agree) |
 | [examples/canal_tracer](../../../examples/canal_tracer/en/README.md) | Tracer experiment in a canal (comparison with measurements) | Compares the discharge, the water level and the concentration curves at five sections (arrival, peak, passage) with an experiment in a canal 24 m wide (an example; it also shows where they do not agree) |
+| [examples/spill_intake](../../../examples/spill_intake/en/README.md) | Spill in a river with bends (comparison with the analytical solution of diffusion across stream tubes) | Checks how fast a substance entering from one bank spreads to the other, with the mixing coefficient, the numerical diffusion of the grid and the concentration at both banks down to 2 km (an example; no comparison with measurements) |
 | [test/paddy](../../../test/paddy/en/README.md) | Pools of the paddy-field tanks and the decrease in depth of plots | Exact solution of first-order decay of the tank concentration, rain substance, concentration of the two-way backflow, settling and two-phase partitioning, save → restart, closure of the ledger |
 
 ## 11. Changes that altered results (for comparing with earlier versions)
@@ -789,6 +824,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press. (transverse mixing coefficient of rivers)
 [^fischer67]: Fischer, H. B. (1967): Transverse mixing in a sand-bed channel. *U.S. Geological Survey Professional Paper*, 575-D, D267–D272. <https://pubs.usgs.gov/pp/0575d/report.pdf> (the Atrisco Feeder Canal, about 0.6 m deep and 18 m wide)
 [^fischer68]: Fischer, H. B. (1968): Methods for predicting dispersion coefficients in natural streams, with applications to lower reaches of the Green and Duwamish Rivers, Washington. *U.S. Geological Survey Professional Paper*, 582-A. <https://pubs.usgs.gov/pp/0582a/report.pdf> (citation of Elder's value, range of the dispersion coefficients of natural rivers, the initial period before complete mixing)
+[^yotsukura70]: Yotsukura, N., Fischer, H. B. and Sayre, W. W. (1970): Measurement of mixing characteristics of the Missouri River between Sioux City, Iowa, and Plattsmouth, Nebraska. *U.S. Geological Survey Water-Supply Paper*, 1899-G. <https://pubs.usgs.gov/wsp/1899g/report.pdf> (dye released at a constant rate, with the concentration measured across the river in 10 sections down to 10 km; the coefficient is accurate to about ±20 %)
 [^elder59]: Elder, J. W. (1959): The dispersion of marked fluid in turbulent shear flow. *J. Fluid Mech.*, 5, 544–560. (dispersion due to the velocity differences over the depth; from the abstract and the citation in Fischer 1968)
 [^godfrey70]: Godfrey, R. G. and Frederick, B. J. (1970): Stream dispersion at selected sites. *U.S. Geological Survey Professional Paper*, 433-K. <https://pubs.usgs.gov/pp/0433k/report.pdf> (tests 8 and 9 in the Coachella Canal)
 [^chagdali21]: Chagdali, E. M., Goeury, C., Fontaine, J., Secher, M., Erpicum, S., Dewals, B. and El Kadi Abderrezzak, K. (2021): Two and three-dimensional numerical modelling of flow patterns in shallow rectangular reservoirs. *TELEMAC User Conference 2021*. <https://orbi.uliege.be/bitstream/2268/308762/1/24_TUC_2021_EL_MEHDI_CHAGDALI.pdf> (defaults of the Elder option of TELEMAC-2D)

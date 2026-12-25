@@ -340,6 +340,13 @@ to reduce concentration of discharge into thin water layers.
   the same unit-width discharge into a corner cell as into the straight part cannot be passed on, and a store-and-release
   oscillation grows (developer.md §69.9, in Japanese). If every cell of the segment is in the same condition, nothing is
   closed.
+- The weights of modes 1 and 2 follow the current depth of the inflow cells. When the water surface tilts across the river,
+  more water enters on the higher side and strengthens the tilt. The water surface near the inlet can then keep swinging
+  from bank to bank, with the period of a wave that crosses the river and returns
+  ([supplement](hydraulics.md#5-edge-boundaries) §5). In the river of the example
+  [spill_intake](../../../examples/spill_intake/en/README.md) (64 m wide, mean depth 3 m), the difference in water level
+  between the two sides kept swinging by about ±30 cm with mode 2, and the swing died out with mode 0. When you use mode
+  1 or 2, place probes on both sides near the inlet, and switch to mode 0 if the surface swings.
 - Discharges are non-negative only (for outflow use prescribed water
   level or extraction).
 - Results near the inlet depend on the treatment of the advection term on the edges touching the segment-inflow cells
@@ -453,6 +460,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - [test/nhcurrent](../../../test/nhcurrent/en/README.md): prescribed-stage settings that maintain a uniform current and generate a sinusoidal wave.
 - [examples/longshore_lab](../../../examples/longshore_lab/en/README.md): an example that gives the recirculation of the 20 pumps of a basin as pairs of a segment inflow and a negative internal source (extraction of the same discharge).
 - [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): an example with prescribed water level cells at both ends of a canal reach, set to the measured level. The discharge is fitted with the roughness, and the water surface and velocity are compared with measurements.
+- [examples/spill_intake](../../../examples/spill_intake/en/README.md): an example that gives the discharge of a river and a dam release as a time series of the section inflow, and the water level held by a weir with prescribed water level cells.
 - Annotated example of all parameters: [examples/List_samples/list_boundary.txt](../../../examples/List_samples/en/list_boundary.txt)
 - Edge boundaries (walls compared with long-wave radiation): [tutorials/wave](../../../tutorials/wave/en/README.md) Step 3
 - Structures such as drainage pumps and sluice gates are on the fn_structure side ([structures chapter](structure.md)).
@@ -515,8 +523,10 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   grid of a nest (`nest_bc = 3`; [nesting](nest.md)).
 - **Internal sources and segment inflow distribute the given discharge by rules**: an internal source has no direction
   (momentum), and a sink takes less than specified once its cells are empty. The distribution of a segment inflow across
-  the section follows the rule of `inflow_dist` and is not the distribution of a computed upstream flow. Results near the
-  inlet depend on that rule and on `f_inflow_edge`, so keep the reach of interest away from the inflow segment
+  the section follows the rule of `inflow_dist` and is not the distribution of a computed upstream flow. Modes 1
+  and 2, which weight the discharge by the depth, can feed a swing of the water surface across the river near the inlet.
+  Results near the inlet depend on that rule and on `f_inflow_edge`, so keep the reach of interest away from the inflow
+  segment
   ([segment inflow](#segment-inflow-list_bound_inflow)).
 - **In a channel whose banks are walls, the velocity downstream of a segment inflow is uneven across the channel**: the
   inflow faces of the cells at the wall corners close and their share of the water goes to the inner cells. Friction evens

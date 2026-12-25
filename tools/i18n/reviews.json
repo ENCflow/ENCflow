@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "751a0d8a13317dcebd659a844288086c0136aeb26826f9dc753b0d051ed137c9",
-      "target_sha256": "a1d8713a538340a39097602f35b13b83ae36a8df0dca9d4b169ded56b64534e8",
-      "reviewer": "Claude (Claude Code session; after merging main, compared the Japanese and English changes from both sides line by line)",
+      "source_sha256": "9c7ccc836e1ea9f7d1f7759ccd5ca8b433eeb62ff612954c1430548c594878d7",
+      "target_sha256": "6dc0463712d87f5920da44c362b9604ed84fbba5e1e787ba8cee18ac3312503e",
+      "reviewer": "Claude (Claude Code session; after merging two branches, compared the passages that each of them changed in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -302,9 +302,9 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "65d83b1f213d59c4aa89a41bc882c2126f976061fc7d14100f9b84f7eff31258",
-      "target_sha256": "3f6cdd2f7ba16efa77547c43a2a4cbb23a153b99b09a8f02165f524b4c349661",
-      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer-note sections changed, on both sides)",
+      "source_sha256": "b53c04e22ac6b220a6ac49bd52c96011056f8c9a9d880cfac7c6fc494ac037a0",
+      "target_sha256": "951742fa6fe35804b7525d7aa51dade6b7efcae068041c0e4fd3d28750002142",
+      "reviewer": "Claude (Claude Code session; after merging two branches, compared the passages that each of them changed in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -401,9 +401,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "86eca268cbb0d2d02851fc015b74c8f767af0bdfa268602c06c009cd96297903",
-      "target_sha256": "7cd71189fb6ad38e831b35bd89d178d8e8ccae7accba7c26ac9aeac653ae996b",
-      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer-note sections changed, on both sides)",
+      "source_sha256": "3f5e6ef6ec4a03c2f7ed2898c27cc6a1191d485147c14680c028a9acac92e2d2",
+      "target_sha256": "8dcb2bd583d0c9f24d68a9e6972f7d06798be7b61977b9bafd7307bd7b1e0c30",
+      "reviewer": "Claude (Claude Code session; after merging two branches, compared the passages that each of them changed in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -653,9 +653,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "b5a6789a0da597029303e5ed79c06c2ab6126e416097663d39d5ea3f26ef22b4",
-      "target_sha256": "81f88b93c14a877a2ba255de8d034ce3d8280040e706efa054751bc19df877ed",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the rows and bullets on subsurface dams and on the tidal response of coastal aquifers; the lines merged from main (wall-corner rule f_opening_dynamic = 4, longshore currents) compared too",
+      "source_sha256": "70f7a301152274f40bbbae473583e2bef9398d70bbe6838c9bbd27ccfd14a915",
+      "target_sha256": "5866918193b474cd47227686503e10d28c1b597ebdf1978238667f48d1768cdc",
+      "reviewer": "Claude (Claude Code session; compared the changed parts: the row and the bullets on a spill into a river; checked that the lines merged from main (subsurface dams, tidal response of coastal aquifers) are the same as in the pair recorded there)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -716,27 +716,27 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "36bfc958ccfdbce802ce775233db60a242f1e770bf213fd1913c3d573be16af7",
-      "target_sha256": "9f72a4fef5ca368a74b5fd28acd4d8d4d6452a11495d8d18e7ef73355356de3f",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the items on horizontal mixing and the ledger columns of the edges)",
+      "source_sha256": "b80f489d5e3a8e3f1d8658511d210ac5006a342c49f18507f629d87a6f92eeed",
+      "target_sha256": "48a2db14ff464415861881132ccf2357cc633d18735e9b71b649d8502d3aa121",
+      "reviewer": "Claude (Claude Code session; after merging two branches, compared the passages that each of them changed in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "9e8f3c06f9af9ad39d274aa488bdcfe8599e1abfdd261e3d42d154db0802d001",
-      "target_sha256": "6509c358f0d61b379243046263beb44df7e9e53011e4d85e95043745a37771e7",
-      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer-note sections changed, on both sides)",
+      "source_sha256": "20d3add682ea7c77e5fe2effb1bdbe2ac131c0bb863ab399443a1ee5c3c95b69",
+      "target_sha256": "c009d1b9ffea466bc8527f7aa8f3cb2d1ae450a12f98be89d838efa1d3df3447",
+      "reviewer": "Claude (Claude Code session; after merging two branches, compared the passages that each of them changed in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "b90807f6f21c02ab682dfbbdd30893bebf33cb7c6fbadd42d31205540b477d74",
-      "target_sha256": "aa2aa26779fbe902d5a496253471f56b81aa7550d36ef40860d2350b36432459",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the value of test/wfdoppler)",
+      "source_sha256": "022796fef87b68c3410651e0535181b095dff935f1597ef39d6ed13951a5fb15",
+      "target_sha256": "a23f4f86c6589114e1fcab7132684f69262a6b4d05ca2bfdc9d3ad4ab4093a8f",
+      "reviewer": "Claude (Claude Code session; after merging two branches, compared the passages that each of them changed in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1031,9 +1031,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "3c1842558b51c47d74778c9516a6949a95efb3b458133a559073b98b75914ee5",
-      "target_sha256": "4e6715783e4268d2c38068e77693aa91948d2dec8ccf3e4c13be189b48e2b432",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the row of subsurface_dam and the entry in the list of linked processes; the lines merged from main (how to find an example, longshore_lab) compared too",
+      "source_sha256": "ef9c11c36db80b296452902051b3244c1c678eecba8c55d498acd7783668bd25",
+      "target_sha256": "abf0e888a13c5c55a9210cd34c97b706f7e05d329dab4071d3bf470c2b74dd84",
+      "reviewer": "Claude (Claude Code session; compared the changed parts: the row of spill_intake and its entry in the list of linked processes; checked that the lines merged from main (subsurface_dam) are the same as in the pair recorded there)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -5365,6 +5365,15 @@
       "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-23"
+    },
+    {
+      "source": "examples/spill_intake/README.md",
+      "target": "examples/spill_intake/en/README.md",
+      "source_sha256": "1439f7ccf0df6da7bae19f83686b00cd4b28c671a216f788c77f696e15f15e5e",
+      "target_sha256": "775c9f8e2b65156d0786382ada092c36e8717f99a20cc070ed711af9402ccd18",
+      "reviewer": "Claude (Claude Code session; new example; both files compared section by section: all numbers, the tables, the formulas, the commands, the links and the list of contents)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/stone_forest/README.md",
