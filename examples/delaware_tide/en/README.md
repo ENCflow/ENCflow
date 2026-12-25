@@ -231,6 +231,9 @@ of the stations and the elevation data, is as follows (`model_1d.py`).
   stations other than Trenton, M2 is then 1.00 to 1.04 times the observed value.
 - The size of M4 and M6 and the lag of K1 and O1 change little (see the table in the next section). Roughness alone does not remove the remaining
   differences.
+- **Over the lower 112 km the values are in the same order as the roughness that was adjusted in the DRBC model.** There, too, the muddy reach is the
+  smoothest (z₀ = 1.2 to 1.6 mm), and the bed becomes rougher upstream, to 2 mm and then 5 mm[^drbc]. Above 112 km they do not agree. The roughness of the
+  DRBC rises to 8 to 12 mm, while the one found here drops to 0.024.
 
 These values were found to look for causes and are not used in the ENCflow runs. The error of the method is about 5 % (when the results of a
 one-dimensional run with a roughness of 0.025 take the place of the observations, it returns 0.025 to 0.026).
@@ -359,7 +362,8 @@ The ratios were computed from the amplitudes in the tables of the reports. The p
   of Trenton, Tacony-Palmyra and Marcus Hook come from observations before that. In the elevation data the channel is at −14 to −15 m, close to
   the depth after the work, but the year of the survey could not be confirmed.
 - **Accuracy of the constants.** Harmonic constants are the average state of several months to 5 years. M4 and M6 change with the river discharge
-  and the season, so they differ from year to year.
+  and the season, so they differ from year to year. K1 and O1 are small, with amplitudes of about 0.1 m. Even between Reedy Point and Delaware City, only
+  2.5 km apart, the amplitude of O1 differs by 18 % and its lag by 27 minutes.
 
 **What cannot be concluded**
 
