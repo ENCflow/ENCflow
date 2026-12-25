@@ -792,7 +792,8 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   velocity is 1.03 times the measured one but lies 2 m farther offshore, and at the outer edge of
   the surf zone the velocity is 2.4 times the measured one. When the end walls, the baffles
   between the wavemakers and the pumps of the basin are included, the velocity there is almost the
-  same as measured ([examples/longshore_lab](../../../examples/longshore_lab/en/README.md)).
+  same as measured, but the pumped flow sets it, so this does not show that the longshore current
+  obtained from the waves is right ([examples/longshore_lab](../../../examples/longshore_lab/en/README.md)).
 - **Blocked waves are only removed as wave action**; reflection at the blocking point
   (conversion to short waves) is not represented. With one representative period, blocking
   happens to all the energy at once (real waves are blocked from the short components of the
