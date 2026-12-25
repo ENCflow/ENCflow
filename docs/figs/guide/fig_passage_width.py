@@ -14,8 +14,11 @@ s = clamp(dz/h_c, 0, 1)(sblk)を断面と、水深との関係のグラフで描
 図 3(passage_width_plane): 3 が塞ぎの高さに使うセル(sblk の io, jo と kap_lat・kap_diag)。(a) 軸エッジ、
 (b) 斜めエッジの平面と、(c) 流れの向きの一様な斜面・横断に傾いた平面・河岸に挟まれた河道の断面での 3 つの量。
 
-図 4(passage_width_compare): 2 と 3 の比較(本文 §5.4 の表の値。test/rockinc の T9・T10 と
+図 4(passage_width_compare): 2 と 3 の比較(本文 §5.3 の表の値。test/rockinc の T9・T10 と
 examples/benchmark/v-shaped の README の値)。データ不要。
+
+図 5(passage_width_corner): 4 が閉じる、壁の角を切る斜めのエッジ(m_swflow_enc の corner_weight・corner_fwd)。(a) 口の角と 3、
+(b) 4、(c) まっすぐな岸の階段(閉じない)、(d) 口を通る流量係数(test/gateflow の README の値)。データ不要。
 """
 from _terms import *
 
@@ -654,7 +657,7 @@ def build_plane(lang):
 
 
 # ---------------------------------------------------------------------------
-# 図 4(passage_width_compare): 2 と 3 の比較(本文 §5.4 の表の値)
+# 図 4(passage_width_compare): 2 と 3 の比較(本文 §5.3 の表の値)
 # ---------------------------------------------------------------------------
 C = {'ja': {
  'a': '(a) 急勾配の等流(T9)', 'b': '(b) 面状流の局所の釣り合い(T10)', 'c': '(c) V 字流域の降雨流出',
@@ -684,7 +687,7 @@ C = {'ja': {
 T9_S = [0.01, 0.05, 0.1, 0.2]
 T9_2C = [1.0136, 1.0697, 1.1406, 1.2832]      # test/rockinc README(水路中央)
 T9_2W = [1.0056, 1.0293, 1.0594, 1.1202]      # 同(壁際の列)
-T9_3C = [1.0000, 1.0000, 1.0000, 1.0000]      # 1.0000〜1.0001(本文 §5.4)
+T9_3C = [1.0000, 1.0000, 1.0000, 1.0000]      # 1.0000〜1.0001(本文 §5.3)
 T10 = {2: [(1.337, 1.379), (1.289, 1.335)], 3: [(0.957, 0.987), (0.952, 0.986)]}   # 0°・45°、L = 10〜50 m
 VS_DX = [20, 10, 5]
 VS_2 = [0.017, 0.027, 0.028]                  # examples/benchmark/v-shaped README(0°)
@@ -734,10 +737,95 @@ def build_compare(lang):
     return fig
 
 
+# ---------------------------------------------------------------------------
+# 図 5(passage_width_corner): 壁の角を切る斜めのエッジ(4 の角の規則。本文 §5.4)
+# ---------------------------------------------------------------------------
+K = {'ja': {
+ 'a': '(a) 口の角: 3(既定)', 'b': '(b) 口の角: 4', 'c': '(c) まっすぐな岸の階段', 'd': '(d) 口を通る流量係数 C',
+ 'wall': '壁', 'bank': '岸',
+ 'na': '壁に沿って来た A の水が、斜めの\nエッジ A–B で角を近道して、向きを\n変える損失を受けずに口へ入る',
+ 'nb': 'A–B を閉じ、その幅を A–Q・Q–B へ\n移す。角を回る水は、口の向きの\n運動量を持たない水として数える',
+ 'nc': 'P が高くても、その隣 A′ も同じに\n高ければ角ではない。A–B は岸に沿う\n流路なので、開いたまま(3 と同じ)',
+ 'dx': '口の幅 (セル)', 'leg': ['3、壁の厚さ 1 セル', '3、壁の厚さ = 口の幅', '4、壁の厚さ 1 セル', '4、壁の厚さ = 口の幅',
+                             '細かい格子の浅水流の解'],
+}, 'en': {
+ 'a': '(a) Corner: 3 (default)', 'b': '(b) Corner: 4', 'c': '(c) Steps of a straight bank',
+ 'd': '(d) Discharge coefficient C of the opening',
+ 'wall': 'wall', 'bank': 'bank',
+ 'na': 'Water that came along the wall (A) takes\na short cut through the diagonal edge A–B\nand enters without the loss of turning',
+ 'nb': 'A–B is closed and its width goes to A–Q\nand Q–B. Water turning the corner brings\nno momentum along the opening',
+ 'nc': 'P is high, but so is A′ beside it: this is\nno corner. A–B is a flow path along the\nbank and stays open (same as 3)',
+ 'dx': 'width of the opening (cells)', 'leg': ['3, one-cell wall', '3, wall as thick as the opening', '4, one-cell wall',
+                                            '4, wall as thick as the opening', 'fine-grid shallow-water solution'],
+}}
+
+GATE_B = [1, 2, 3, 5, 8]                      # test/gateflow README(口の幅 (セル)。壁の厚さ 1 セル、壁の厚さ = 口の幅)
+GATE_C = {(3, 0): [1.457, 1.249, 1.171, 1.057, 0.983], (3, 1): [1.457, 1.011, 0.986, 0.959, 0.950],
+          (4, 0): [0.802, 0.875, 0.884, 0.883, 0.890], (4, 1): [0.802, 0.861, 0.883, 0.877, 0.883]}
+GATE_REF = (0.833, 0.846)                     # 細かい格子の解の範囲(壁の厚さ ÷ 口の幅 0.125〜5)
+REFC = '#a9a7a1'
+
+
+def corner_cells(ax, t, x0, y0, d, kind):
+    """3 × 3 セル。kind = 'a'(3 の口の角)・'b'(4)・'c'(まっすぐな岸の階段)。A = (0, 1)・B = (1, 2)・P = (1, 1)・Q = (0, 2)。"""
+    solid = {(1, 1), (1, 0)} if kind != 'c' else {(1, 1), (1, 0), (0, 0), (2, 1), (2, 0)}
+    for i in range(3):
+        for j in range(3):
+            cell(ax, x0 + i * d, y0 + j * d, d, SOIL if (i, j) in solid else WATER)
+    c = {k: (x0 + (i + .5) * d, y0 + (j + .5) * d) for k, (i, j) in {'A': (0, 1), 'B': (1, 2), 'P': (1, 1), 'Q': (0, 2)}.items()}
+    for a, b in (('A', 'Q'), ('Q', 'B')):
+        line(ax, [c[a], c[b]], BLUE, 6.5 if kind == 'b' else 2.4, z=8)
+    if kind == 'b':
+        line(ax, [c['A'], c['B']], MUTED, 1.2, ls='--', z=8)
+        cross(ax, ((c['A'][0] + c['B'][0]) / 2, (c['A'][1] + c['B'][1]) / 2), 10, lw=2.4)
+    else:
+        line(ax, [c['A'], c['B']], ORANGE, 4.0, z=9)
+    for k in 'AQB':
+        dot(ax, c[k], INKC)
+    for k, (dx, dy) in {'A': (-20, -18), 'Q': (-20, 20), 'B': (20, 20)}.items():
+        text(ax, c[k][0] + dx, c[k][1] + dy, k, 11, ha='center', va='center', weight='bold')
+    text(ax, c['P'][0], c['P'][1], 'P', 11, ha='center', va='center', weight='bold')
+    if kind == 'c':
+        text(ax, x0 + .5 * d, y0 + .5 * d, 'A′', 11, ha='center', va='center', weight='bold')
+        text(ax, x0 + 1.5 * d, y0 + .5 * d, t['bank'], 10, ha='center', va='center')
+    else:
+        text(ax, x0 + 1.5 * d, y0 + .4 * d, t['wall'], 10, ha='center', va='center')
+        arrow(ax, [(c['A'][0], y0 + .08 * d), (c['A'][0], y0 + .92 * d)], BLUE, 1.6, size=10)
+        arrow(ax, [(x0 + 2.1 * d, c['B'][1]), (x0 + 2.92 * d, c['B'][1])], BLUE, 1.6, size=10)
+
+
+def build_corner(lang):
+    t = K[lang]; fig, ax = canvas(570)
+    d = 108
+    for k, kind in enumerate('abc'):
+        x0 = 40 + k * 410
+        text(ax, x0, 30, t[kind], 12, weight='bold')
+        corner_cells(ax, t, x0, 72, d, kind)
+        block(ax, x0, 420, t['n' + kind], 390, 9.4)
+    text(ax, 1262, 30, t['d'], 12, weight='bold')
+    g = plot_axes(fig, 1320, 195, 440, 285)
+    x = list(range(len(GATE_B)))
+    g.axhspan(*GATE_REF, color=REFC, lw=0)
+    for (v, thick), y in GATE_C.items():
+        g.plot(x, y, ls='--' if thick else '-', marker='s' if thick else 'o', color=GREEN if v == 4 else BLUE, lw=2, ms=6,
+               mfc='white' if thick else None)
+    g.set(xlim=(-.3, 4.3), ylim=(.7, 1.55), xticks=x)
+    g.set_xticklabels(GATE_B)
+    g.set_xlabel(t['dx'], fontsize=9.5)
+    style_axes(g)
+    y = 60
+    for lab, col, ls, lw in zip(t['leg'], (BLUE, BLUE, GREEN, GREEN, REFC), ('-', '--', '-', '--', '-'), (2, 2, 2, 2, 5)):
+        line(ax, [(1270, y + 11), (1310, y + 11)], col, lw, ls=ls)
+        text(ax, 1322, y, lab, 9.0)
+        y += 25
+    return fig
+
+
 def draw(lang):
     with drawing_style():
         out = export(build(lang), 'passage_width', lang)
         export(build_reassign(lang), 'passage_width_reassign', lang)
         export(build_plane(lang), 'passage_width_plane', lang)
         export(build_compare(lang), 'passage_width_compare', lang)
+        export(build_corner(lang), 'passage_width_corner', lang)
     return out

@@ -138,7 +138,7 @@
 - [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush(いずれも 2026-12-23 作成。developer.md §202・§204・§216)の残りと、次の候補
 - [00da](handoff/00da.md) 仮想壁面の全壊した破堤口に残っていること(2026-12-24。流れと土砂の扱いは実装済み。developer.md §226)
 - [00dh](handoff/00dh.md) 壁の向こうの地盤の高さ、型 3 の辺に接する海のセル、型 3 の辺の近くの斜めのエッジ(2026-12-24 記録。(1)・(2) の限界はガイドに書いた。直すかどうかは利用者の判断待ち。developer.md §229.4・§229.6・§230.4)
-- [00de](handoff/00de.md) 幅が急に狭まる所(門・開口)を通る流量が、1 割ほど多い(2026-12-23 に例題 ea_2d_benchmark の Test 6 で見つけた。developer.md §217.5)
+- [00de](handoff/00de.md) 壁の角の規則(`f_opening_dynamic = 4`)を既定にするかどうかと、規則で直らない口(2026-12-24。規則は実装済み。developer.md §231・§232)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
 - [00s](handoff/00s.md) 流木の集積(構造物での捕捉・集積と流れへの作用。2026-11-12 合意・第 1 段と第 2 段を実装。 developer.md §50.7・§50.8、docs/woodjam_plan.md)の残り
