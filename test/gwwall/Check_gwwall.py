@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/gwwall の検定: 薄い止水壁(f_gwwall)を理論と比べる(developer.md §233)。
+"""test/gwwall の検定: 薄い止水壁(f_gwwall)を理論と比べる(developer.md §235)。
 
   python3 Check_gwwall.py {tide|steady|bed|plan|none|fill|salt|barrier} <結果のディレクトリ>
 

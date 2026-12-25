@@ -26,7 +26,7 @@ module list_gwflow
     integer :: f_gwbed = 0           ! 河床交換能(0:なし, 1:上限形, 2:漏水係数形(§157)。
                                      ! &list_gwflow_bed。要 fn_rw)。無効時は資源を確保しない
     integer :: f_gwwall = 0          ! 薄い止水壁(0:なし, 1:有効。&list_gwflow_wall。
-                                     ! 要 f_gwlateral=1)。無効時は資源を確保しない(§233)
+                                     ! 要 f_gwlateral=1)。無効時は資源を確保しない(§235)
     real :: dt_gwflow = 0.0          ! 地下水計算の更新時間間隔 (s)。0なら毎ステップ
     real :: gw_sat0 = 0.0            ! 層1(土層)の初期飽和度(0〜1。既定 0 = 空)。初期の地下貯留を
                                      ! hg = gw_sat0・sy0・sd(排水可能な間隙のうち水で満ちた割合)に

@@ -1,5 +1,5 @@
 #!/bin/bash
-# gwwall: MPI 実行 + 検定(薄い止水壁。developer.md §233)
+# gwwall: MPI 実行 + 検定(薄い止水壁。developer.md §235)
 #   ./Run_MPI.sh [ランク数]
 # 逐次(Run.sh)と同じ構成を N ランクで回して同じ検定を行い、同じバイナリの np = 1 と分布出力(Hg・Hgs)と
 # Log.txt をバイト比較する。帯の境は、壁を横切る流れ・45° の階段の壁・流れに平行な壁を横切る。
