@@ -311,9 +311,9 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "81266937bec24210cc3e4946c73b991a254f479c7085a5d5eec05e640783edfa",
-      "target_sha256": "1e0be02b3db8ae978edb1014ee71b17b4e041892803ec060ace4b14dfe51e56d",
-      "reviewer": "Claude (AI assistant; after merging main, compared the lines added for the example delaware_tide in both languages)",
+      "source_sha256": "e375946542c0d3ccde59b7916dba6bc750f11a097d6e4229adb063c09fe45891",
+      "target_sha256": "4faf0ad9599c6edae7655ee0092732c8cb6eb1a3ee855ada7e1e69621e2e39e9",
+      "reviewer": "Claude (AI assistant; compared the changed sentences in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -743,9 +743,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "307e802b272bf3b682e32092572abf611d3772744e6cdb8f08d2ec935dd3da94",
-      "target_sha256": "5c504afabd610ee86a09a65c548bbe6bbc77f11b3ae12075c85a3c81949223d2",
-      "reviewer": "Claude (AI assistant; after merging main, compared the merged paragraphs and rows in Japanese and English)",
+      "source_sha256": "94ac6631961e29727dad28a80049b599d31abb792cfb7910fe4a2ffc7205b60d",
+      "target_sha256": "b6e6edad306724265d0a19aebe4b9309ebd6127d1df45655291c7011d0162772",
+      "reviewer": "Claude (AI assistant; compared the changed sentences in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -2777,8 +2777,8 @@
     {
       "source": "examples/delaware_tide/README.md",
       "target": "examples/delaware_tide/en/README.md",
-      "source_sha256": "5bda1e5f9d76438268feb626baf20f91b84f4c554cc3920ba5b46d58dff1a727",
-      "target_sha256": "8acd3e1a5b78a859af40c9eed344694c9e57de95b03665b2c931e9c42d255ef8",
+      "source_sha256": "157fd02db465cabc73bfd9f56120746f70cdce9f867cbc425776b5b057bb4d4b",
+      "target_sha256": "5b178b30abaeccfe484408207a7cd133d0bfc861487cd51df2a4639bc240616b",
       "reviewer": "Claude (AI assistant; read both languages in full, and compared the numbers of every table row by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"

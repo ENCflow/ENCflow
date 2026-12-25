@@ -18,6 +18,8 @@
               助走の 3 日を除いた残りの 29 日(周期の近い M2 と N2 を分けるのに 27.6 日より長い記録が要る)。FIT には、川の中で
               生まれる複合の分潮を含める。感度のケース(m2*。M2・M4・M6 だけの潮位で 6 日)は、終わりの 2 日に M2・M4・M6・M8 を当てる
   遅れの差    (計算の遅れ − 観測の遅れ)÷ 分潮の角速度(分)。正は計算が遅い
+  誤差        長さが振幅、向きが遅れの矢印(複素振幅)の、計算と観測の差の長さ。9 か所の二乗平均の平方根
+  満ちる時間  M2・M4・M6 の和の、干潮から満潮までの時間
   距離        下流の境界の観測所から、深さ 3 m より深いセルをたどる最短の道のり
 終わった計算(result_<ケース>/H9999.bil がある)の結果だけを扱う。
 依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
@@ -280,6 +282,39 @@ def summary(res):
         print("%-16s%s rise %.2f" % (case, row, rise(r)[CMP[-1]]))
 
 
+def errors(res):
+    """振幅と遅れを合わせた誤差 (cm)。比べる 9 か所の二乗平均の平方根"""
+    print("\nError of amplitude and lag together (cm): rms over the %d stations" % len(CMP))
+    print("%-16s" % "" + "".join("%7s" % c for c in mi.SPEED))
+    for case, r in res.items():
+        e = {c: 100.0 * np.sqrt(np.mean([verr(r[k][1][c], ST[k]["tide"][c]) ** 2 for k in CMP])) for c in mi.SPEED if c in r[0][1]}
+        print("%-16s" % case + "".join("%7.1f" % e[c] if c in e else "%7s" % "-" for c in mi.SPEED))
+
+
+def rising(res):
+    """潮の満ちる時間 (h) と、観測との差のうち M4・M6 による分。M2 に対する大きさと位相を観測のものに置き換えたときの変化で、
+    置き換える順番(M4 が先か、M6 が先か)の 2 通りの平均"""
+    n = {"M2": 1, "M4": 2, "M6": 3}
+    x = np.linspace(0.0, 2.0 * np.pi, 20000, endpoint=False)                    # M2 の位相
+
+    def up(h):
+        e = sum(h[c][0] * np.cos(m * x - np.radians(h[c][1] - m * h["M2"][1])) for c, m in n.items())
+        return (np.argmax(e) - np.argmin(e)) % len(x) / len(x) * 360.0 / mi.SPEED["M2"]
+
+    def swap(h, o, c):
+        return {**h, c: (h["M2"][0] * o[c][0] / o["M2"][0], n[c] * (h["M2"][1] - o["M2"][1]) + o[c][1])}
+    cases = [c for c in ("base", "hcap") if c in res]
+    print("\nTime of rise, low to high water of M2 + M4 + M6 (h); in brackets the parts of the difference due to M4 and M6")
+    print("%-16s%9s" % ("station", "observed") + "".join("%22s" % c for c in cases))
+    for k in CMP:
+        o, row = ST[k]["tide"], ""
+        for c in cases:
+            h = res[c][k][1]
+            a, m4, m6, z = up(h), up(swap(h, o, "M4")), up(swap(h, o, "M6")), up(o)
+            row += "%10.2f (%+.2f %+.2f)" % (a, 0.5 * (a - m4 + m6 - z), 0.5 * (a - m6 + m4 - z))
+        print("%-16s%9.2f" % (SHORTNAME[ST[k]["station"]], up(o)) + row)
+
+
 def lines(ax, res, km, val, label):
     """粗度 0.020〜0.030 の幅(帯)と、既定・エッジ水深をそろえる設定の線。val = 観測所ごとの分潮から描く値を取り出す関数"""
     get = {c: np.array([val(h) for _, h in res[c]]) for c in ("base", "n020", "n030", "hcap") if c in res}
@@ -476,6 +511,8 @@ def main():
         sys.exit("result_base is missing (make run)")
     tables(res, km)
     levels(res)
+    errors(res)
+    rising(res)
     summary(res)
     fig_along(res, km)
     fig_others(res, km)

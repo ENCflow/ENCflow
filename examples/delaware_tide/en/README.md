@@ -24,8 +24,9 @@ literature (0.025); it was not changed after seeing the results. Runs with 0.020
   depths** (mean of nine stations; 0.87 to 0.97 times). It arrives 4 minutes early on average. The growth of the tide in the narrowing river is
   reproduced as well. With the default setting the mean is 0.86 times, and the ratio falls to 0.78 at the upper end.
 - **The mean water level** rises by 0.23 m from Reedy Point to Trenton (0.20 m observed, 0.30 m with the default setting).
-- **What does not agree**: M4, with a period of 6 hours, is too small (0.80 times), and M6, with a period of 4 hours, is too large (1.47 times). The
-  diurnal constituents K1 and O1 are 1.01 and 1.10 times in size, but 41 and 56 minutes late on average.
+- **What does not agree** (means of the nine stations): M4, with a period of 6 hours, is too small (0.80 times) and 25 minutes early. M6, with a
+  period of 4 hours, is too large (1.47 times) and 18 minutes early. The diurnal constituents K1 and O1 are 1.01 and 1.10 times in size, but 41 and
+  56 minutes late. Matching the edge depths reduces the error of M2 and four other constituents, but it increases the error of M4 and M6.
 - **Causes that were found**: the extra resistance that the default rule for the edge depth adds in a narrow river with sloping banks, and the muddy
   bed downstream, which is smoother than 0.025.
 - **A probable cause**: M6 is probably too large because the friction at the bed is taken as the square of the depth-averaged velocity. It is not too
@@ -189,9 +190,9 @@ the lag of M2 (computed − observed; positive means that the computation is lat
 
 - **M2.** With matched edge depths it is 0.87 to 0.97 times the observed value, and smallest at Marcus Hook. With the default setting it
   falls to 0.78 times at Trenton, the upper end. The lag differs by no more than 15 minutes with either setting.
-- **M4.** It is larger than observed at Reedy Point and Delaware City, and smaller from Marcus Hook upstream.
-- **M6.** It is too large at every station, 1.24 to 1.96 times with matched edge depths. M6 itself is only 3 to 9 cm, however, and the error of
-  amplitude and lag together is 4 cm.
+- **M4.** It is larger than observed at Reedy Point and Delaware City, and smaller from Marcus Hook upstream. It arrives earlier than observed with
+  both settings, by 14 minutes (default) and 25 minutes (matched edge depths) on average.
+- **M6.** It is too large at every station, 1.24 to 1.96 times with matched edge depths. Like M4 it arrives early, by 10 and 18 minutes on average.
 - **Effect of the roughness.** With the default setting, M2 is 1.03 times at a roughness of 0.020 and 0.74 times at 0.030. M4 and M6 are also larger
   for a smaller roughness.
 
@@ -204,13 +205,35 @@ against 0.86 times, with the default setting). The cause is probably the same as
 matched edge depths the amplitudes of K1 and O1 are 1.01 and 1.10 times on average. The difference in their lag is largest at Marcus Hook (58 and
 72 minutes) and 41 and 56 minutes on average. With the default setting it grows upstream and is 60 and 76 minutes on average.
 
+### Error of amplitude and lag together
+
+Each constituent is taken as an arrow whose length is the amplitude and whose direction is the lag. The error is the length of the difference between
+the computed and the observed arrow. The table gives the root mean square over the nine stations (cm).
+
+| Case | M2 | S2 | N2 | K1 | O1 | M4 | M6 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| base (default setting, roughness 0.025) | 15.2 | 3.1 | 4.7 | 2.9 | 2.7 | 4.1 | 2.1 |
+| n020 (default setting, roughness 0.020) | 6.3 | 1.4 | 2.2 | 1.9 | 2.2 | 4.8 | 3.3 |
+| n030 (default setting, roughness 0.030) | 28.6 | 4.6 | 6.7 | 4.0 | 3.4 | 5.0 | 1.5 |
+| hcap (matched edge depths, roughness 0.025) | 9.8 | 1.9 | 3.1 | 2.0 | 2.1 | 5.4 | 3.7 |
+| hcap_noflat (hcap without the flats and marshes) | 28.2 | 2.7 | 3.4 | 1.6 | 1.5 | 6.1 | 5.0 |
+
+- **Matching the edge depths increases the error of M4 and M6.** The error of the other five constituents decreases. All parts with periods of half a
+  day or less arrive about 10 minutes earlier, so the difference grows for M4 and M6, which were early already. The amplitude of M6 also grows.
+- **No setting fits every constituent.** The error is smallest in n020 for M2, S2 and N2, in hcap_noflat for K1 and O1, in base for M4 and in n030
+  for M6.
+- **For M2 alone, lowering the roughness to 0.020 reduces the error more than matching the edge depths.** But in the one-dimensional model, which has
+  no extra resistance, M2 is too large at a roughness of 0.020 (1.16 times). That M2 fits in n020 is probably because the extra resistance and the
+  small roughness cancel each other.
+
 ### Shape of the tide and mean level
 
 ![Shape of the tide at three stations](figs/shape.svg)
 
 The lines are the sum of M2, M4 and M6. Because of the parts that grow in shallow water, the tide rises faster than it falls. At Trenton the observed
-tide rises in 5.3 hours and falls in 7.1 hours. The computed one takes about 5.8 and 6.6 hours with either setting. Because M4 is too
-small, the rise and the fall differ less than observed.
+tide rises in 5.3 hours and falls in 7.1 hours. The computed one takes about 5.8 and 6.6 hours with either setting, so the rise and the fall differ
+less than observed. About 60 % of the difference in the time of rise comes from the error of M4 and about 40 % from that of M6 (estimated by
+replacing them with the observed values one at a time).
 
 ![Rise of the mean level from Reedy Point](figs/level.svg)
 
@@ -247,7 +270,9 @@ of the water level. Neither the steps of the banks on the grid nor the rules of 
   only a few cells wide carries less water than the Manning formula gives is also confirmed in
   [test/rivsect](../../../test/rivsect/en/README.md).
 - **The one-dimensional model shows the other differences as well: M2 at Marcus Hook more than a tenth too small, a small M4, a large M6, and late K1
-  and O1.** Their cause is not the method of ENCflow but the conditions given, or the equations that both computations share.
+  and O1.** Their cause is not the method of ENCflow but the conditions given, or the equations that both computations share. This cannot be said with
+  the same confidence for M4. In the one-dimensional model its size varies differently along the river (panel b of the figure above), and it arrives
+  as much as 56 minutes early on average (16 to 28 minutes in ENCflow), so M4 also depends on the method of computation.
 
 ### Roughness that fits the observed tide
 
@@ -282,8 +307,9 @@ to 0.026).
 
 Of the computed area, 499 km² are flats, marshes and low land between 0 and 2 m. Water enters them on the rising tide and leaves them on the falling
 tide. When the flats and marshes are taken out of the computation (hcap_noflat), M4 goes from 0.80 to 1.37 times and M6 from 1.47 to 1.14 times. The
-difference in the lag of K1 and O1 goes from +41 and +56 minutes to −17 and −15 minutes (lower row of the figure above). For M4 as well as for K1 and O1, the
-observations lie between the runs with and without them.
+difference in the lag of K1 and O1 goes from +41 and +56 minutes to −17 and −15 minutes (lower row of the figure above). For M4 as well as for K1
+and O1, the observations lie between the runs with and without them. Without them, however, M2 is 1.07 times and 25 minutes early, and its error
+grows from 9.8 to 28.2 cm.
 
 When the volume stored above −0.5 m is changed in the one-dimensional model, the results change as follows (seven constituents, 32 days; ratios of
 the amplitudes, and differences in the lag from the observations).
@@ -393,8 +419,9 @@ The ratios were computed from the amplitudes in the tables of the reports. The p
 ## Points to note when computing the tide in a river
 
 - **If the river is only a few cells wide, use the setting that matches the edge depths** (`f_hcap_upwind = 3`, `f_dry_head_cap = 5`). With the
-  default setting a smaller roughness can also give the right amplitude of M2 (in this example 1.03 times on average with a roughness of 0.020), but such a roughness stands in for the extra
-  resistance and will not fit wide reaches or other grids.
+  default setting a smaller roughness can also give the right amplitude of M2 (in this example 1.03 times on average with a roughness of 0.020), but
+  such a roughness stands in for the extra resistance and will not fit wide reaches or other grids. The setting improves the constituents with
+  periods of half a day or longer and the mean level. In this example it increased the error of M4 and M6.
 - **Decide whether to include the flats and marshes before the roughness.** M4 changes from 0.80 to 1.37 times. Both choices deviate from the
   observations, so run both and look at the range of the results.
 - **Do not choose the area that the tide reaches by elevation alone.** Low land behind dikes and tide gates then gets in. Check it with maps of the

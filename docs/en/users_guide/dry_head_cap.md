@@ -340,7 +340,9 @@ by a few cells across.
   (a tide travelling 150 km up a river that is only a few cells of 200 m wide
   upstream). Averaged over nine stations, the amplitude of the semidiurnal tide
   was 0.86 times the observed one with the default setting and 0.94 times with
-  this one.
+  this one. The error of the parts with periods of 6 and 4 hours, which grow in
+  shallow water, increased with this setting, however (amplitude and lag
+  together, from 4.1 to 5.4 cm and from 2.1 to 3.7 cm).
 
 **Limits.**
 
