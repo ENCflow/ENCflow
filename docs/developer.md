@@ -163,7 +163,7 @@
 ### ネスティング
 
 - 現行: [ネスティング(多段格子)](users_guide/nest.md)・[ネスティングの解説](users_guide/nest_models.md)。設計の正本は docs/nesting_plan.md
-- 記録: [§71](developer/071.md)・[§72](developer/072.md)・[§73](developer/073.md)・[§74](developer/074.md)・[§75](developer/075.md)・[§167.3](developer/167.md)(複数インスタンスで平衡濃度給砂の係数が最後に初期化した格子の値になる誤りの修正)・[§167.4](developer/167.md)(モジュール変数の台帳の検査を CI へ)・[§171.3](developer/171.md)(m_ffactor の状態を opt%ff へ移し、B 群から外す)・[§247.4](developer/247.md)(海岸線と海底の斜面が掛かる界面の差を、1 枚の細かい格子と比べる。例題 okushiri_tsunami)
+- 記録: [§71](developer/071.md)・[§72](developer/072.md)・[§72.1](developer/072.md)(格子の一覧で、`/` を含むパスを引用符なしで読む)・[§73](developer/073.md)・[§74](developer/074.md)・[§75](developer/075.md)・[§167.3](developer/167.md)(複数インスタンスで平衡濃度給砂の係数が最後に初期化した格子の値になる誤りの修正)・[§167.4](developer/167.md)(モジュール変数の台帳の検査を CI へ)・[§171.3](developer/171.md)(m_ffactor の状態を opt%ff へ移し、B 群から外す)・[§247.4](developer/247.md)(海岸線と海底の斜面が掛かる界面の差を、1 枚の細かい格子と比べる。例題 okushiri_tsunami)
 
 ### BMI(外部連携)
 
