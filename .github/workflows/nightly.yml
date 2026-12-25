@@ -21,11 +21,12 @@
 #                   計算どうしのバイト比較(速さを優先するビルドが検定を通り続けることの検査。developer.md §169)
 #     verify-serial: 毎 push の ci.yml から移した、実行時間の長い検定型(reference を持たない)の 5 ケースに、
 #                   freshlens(2026-11-30)・fluvroute(2026-12-01)・bldgdebris(2026-12-05)・breachflow・gateflow
-#                   (2026-12-24)を足した 10 ケース(VERIFY_CASES)を release 逐次で回す。Run.sh の終了コードで判定(2026-11-27。
-#                   ci.yml の逐次のジョブが 30 分の制限で打ち切られていたため。developer.md §10)
-#     verify-mpi  : そのうち 8 ケース(VERIFY_MPI_CASES。ci.yml で np=2 も回していた tjunction・stairbank に、
-#                   vchannel(2026-11-28)・freshlens・fluvroute・bldgdebris・breachflow・gateflow を足したもの)を release MPI
-#                   np=2 で(ci.yml の MPI のジョブと同じ環境。Run_MPI.sh の終了コードで判定)
+#                   (2026-12-24)・gwwall(2026-12-25)を足した 11 ケース(VERIFY_CASES)を release 逐次で回す。Run.sh の
+#                   終了コードで判定(2026-11-27。ci.yml の逐次のジョブが 30 分の制限で打ち切られていたため。
+#                   developer.md §10)
+#     verify-mpi  : そのうち 9 ケース(VERIFY_MPI_CASES。ci.yml で np=2 も回していた tjunction・stairbank に、
+#                   vchannel(2026-11-28)・freshlens・fluvroute・bldgdebris・breachflow・gateflow・gwwall を足したもの)を
+#                   release MPI np=2 で(ci.yml の MPI のジョブと同じ環境。Run_MPI.sh の終了コードで判定)
 #     rest-ref    : ほかのジョブが回さない、reference を持つ 20 ケース(REST_REF_CASES)を、既定のビルドの逐次で回して
 #                   reference と照合し、続けて MPI np=2 でも照合する(2026-12-19。developer.md §10)
 #     rest-serial : ほかのジョブが回さない検定型の 60 ケース(REST_CASES_1〜3。実行時間がそろうように
@@ -33,7 +34,7 @@
 #                   developer.md §10)
 #                   rest-ref と rest-serial のジョブにだけ numpy を入れる(判定のスクリプトに numpy を使うケースが
 #                   ある)。1 つのケースが落ちても残りのケースを回し、最後に落ちたケースを並べて不合格にする
-#   VERIFY_CASES の 10 ケース:
+#   VERIFY_CASES の 11 ケース:
 #     tjunction は、1 セル幅の T 字の合流(格子の軸に沿う合流と 45° 回した合流)の上流の水深を運動量の理論と比べる
 #     検定(定常・質量の収支・エネルギーが増えないことを判定する。合流の堰上げが岸の濡れによらないこと・理論の中での
 #     位置・格子の向きによらないことは、側方面の扱い f_advection_lateral = 1(古い値の組み合わせ)と、深くて遅い隣の
@@ -78,6 +79,10 @@
 #     細かい格子の解の値の表と比べる検定(逐次 1 スレッドで 4 分ほど。developer.md §232)。逐次と MPI の両方で回す
 #     (np = 2 では口の並びが帯の境界をまたぎ、角の規則が読む隣のセル・辺のハロ交換を通る。逐次の保存状態との比較は
 #     breachflow と同じ)
+#     gwwall は、薄い止水壁(f_gwwall = 1)を挟む潮汐応答・壁を通る定常の流れ・越流・斜めの壁の漏れ・塩水くさびの抑止を、
+#     周期解・厳密解・水の収支と比べる検定(9 構成。逐次 1 スレッドで 40 秒ほど。developer.md §235)。逐次と MPI の両方で
+#     回す(np = 2 では帯の境が、壁を横切る流れと 45° の壁を横切る。Run_MPI.sh は全部の構成を np = 1 と分布出力・Log で
+#     バイト比較する)
 #   手動実行は workflow_dispatch から。
 name: Nightly
 
@@ -97,9 +102,9 @@ env:
   # 毎 push の ci.yml から移した、実行時間の長い検定型のケース(reference を持たない。Run.sh・Run_MPI.sh の終了コードで
   # 判定。developer.md §10)。VERIFY_MPI_CASES は np=2 でも回すもの(ci.yml で np=2 も回していた tjunction・stairbank と vchannel、
   # 淡水レンズの freshlens、掃流砂の配分の fluvroute、家屋破壊・瓦礫の bldgdebris、全壊した破堤口の breachflow、壁の口の
-  # gateflow)
-  VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens fluvroute bldgdebris breachflow gateflow
-  VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens fluvroute bldgdebris breachflow gateflow
+  # gateflow、薄い止水壁の gwwall)
+  VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens fluvroute bldgdebris breachflow gateflow gwwall
+  VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens fluvroute bldgdebris breachflow gateflow gwwall
   # OPT = fast のビルドで回すケース(ci.yml の MPI のジョブの一覧と同じ 47 ケース。reference との照合は飛ばされ、
   # Check_*.py の検定と同じ実行ファイルの計算どうしの比較だけが判定になる。ci.yml に検定型のケースを足したら、
   # ここにも足す)

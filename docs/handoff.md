@@ -105,6 +105,7 @@
 - [00au](handoff/00au.md) 淡水レンズの検定・例題(2026-11-30 作成。developer.md §149)の残り
 - [00av](handoff/00av.md) 掃流砂の 3 件の修正(2026-12-01。developer.md §152)の残り
 - [00ay](handoff/00ay.md) 沿岸帯水層の潮汐応答と地下ダム(2026-12-01。developer.md §154・§155)の残り
+- [00dk](handoff/00dk.md) 薄い止水壁 f_gwwall の残り: 壁を通った水の量の出力、格子によらない越流の抵抗、土層より下の壁(2026-12-25。developer.md §235)
 - [00az](handoff/00az.md) 地下空間の浸水(階を並べた格子と階段の堰・構造物の流量の台帳・カルバートの堰の係数。2026-12-01。developer.md §156)の残り
 - [00ba](handoff/00ba.md) 河床交換能の漏水係数形 f_gwbed = 2 と洪水による河岸貯留の検定 test/gwbank(2026-12-02。developer.md §157)の残り
 - [00bb](handoff/00bb.md) 例題 snowmelt_frost(融雪・凍土と春の出水。2026-12-02。developer.md §159)で見えた凍土・積雪のモデルの限界
@@ -137,7 +138,7 @@
 - [00co](handoff/00co.md) 段を越える・落ちる流れの f_overfall を既定にするか(2026-12-22。developer.md §201)
 - [00cq](handoff/00cq.md) 通過幅の動的な振り替えの塞がり率が、乾いたセルでは地盤の差の符号だけで 0 か 1 に跳ぶ(2026-12-22。developer.md §201.11)
 - [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush(いずれも 2026-12-23 作成。developer.md §202・§204・§216)の残りと、次の候補
-- [00da](handoff/00da.md) 仮想壁面の全壊した破堤口に残っていること(2026-12-25。流れと土砂の扱いは実装済み。developer.md §226・§235)
+- [00da](handoff/00da.md) 仮想壁面の全壊した破堤口に残っていること(2026-12-25。流れと土砂の扱いは実装済み。developer.md §226・§236)
 - [00dh](handoff/00dh.md) 壁の向こうの地盤の高さ、型 3 の辺に接する海のセル、型 3 の辺の近くの斜めのエッジ(2026-12-24 記録。(1)・(2) の限界はガイドに書いた。直すかどうかは利用者の判断待ち。developer.md §229.4・§229.6・§230.4)
 - [00de](handoff/00de.md) 壁の角の規則(`f_opening_dynamic = 4`)を既定にするかどうかと、規則で直らない口(2026-12-24。規則は実装済み。developer.md §231・§232)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…

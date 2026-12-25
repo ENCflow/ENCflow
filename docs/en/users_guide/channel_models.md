@@ -589,7 +589,7 @@ The discharge divided by that of the counterpart:
 | The same river with the landside lowered by 2.5 m and enclosed | fixed | largest discharge of the run with a resolved levee | 0.86 | 0.83 |
 | A real breach of a river whose bed is up to 17 m below the landside (Mississippi River, 1993; breach 470–625 m wide)[^jacobson97] | fixed | total of the discharges measured on 15 days | 0.48 | 0.46 |
 | The same, with the scour surveyed after the flood given from the start | fixed | the same | 1.07 | 0.78 |
-| The same, without the surveyed scour | moved by bed load and suspended load | the same | 0.54 | @@F0MOV@@ |
+| The same, without the surveyed scour | moved by bed load and suspended load | the same | 0.54 | 0.37 |
 
 The rows of the laboratory experiment are the runs of the example [breach_flume](../../../examples/breach_flume/en/README.md), and
 those of the Mississippi River the runs of the example [breach_mississippi](../../../examples/breach_mississippi/en/README.md); both
@@ -604,7 +604,7 @@ compared with the runs of a resolved levee, not with measurements.
 - **In runs with a fixed bed little changes where the water falls through the breach, but a submerged breach changes.** With
   f_br_flow = 0 the cap of §1 holds back the discharge of a submerged breach, and the discharge therefore depends on the time step.
   At the breach on the Mississippi River with the surveyed scour given, it was 0.73 times the discharge with f_br_flow = 1
-  and grew by 16 to 21 % when the time step was halved (a trial; @@DT1EN@@ with f_br_flow = 1). For the low, enclosed landside, the
+  and grew by 16 to 21 % when the time step was halved (a trial; the change was within 1.5 % with f_br_flow = 1). For the low, enclosed landside, the
   momentum of the river flow, which is not counted while the water falls, adds to the difference. The highest level of the landside
   differs from the run with the resolved levee by 0.29 m with f_br_flow = 1 and by 0.45 m with 0.
 - **In the laboratory experiment with sand levees, f_br_flow = 0 comes slightly closer to the measured total outflow.** The sand of

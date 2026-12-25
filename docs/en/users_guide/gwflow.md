@@ -25,6 +25,7 @@ are in [Groundwater models](gwflow_models.md).
 - [Well pumping / groundwater abstraction (f_gwpump=1, &list_gwflow_pump)](#well-pumping--groundwater-abstraction-f_gwpump1-list_gwflow_pump)
 - [Infiltration suppression by frozen ground (f_gwfrost=1, &list_gwflow_frost)](#infiltration-suppression-by-frozen-ground-f_gwfrost1-list_gwflow_frost)
 - [Streambed exchange (f_gwbed=1, 2, &list_gwflow_bed)](#streambed-exchange-f_gwbed1-2-list_gwflow_bed)
+- [Thin cutoff wall (f_gwwall=1, &list_gwflow_wall)](#thin-cutoff-wall-f_gwwall1-list_gwflow_wall)
 - [Recommended values by pattern](#recommended-values-by-pattern)
 - [Output and monitoring](#output-and-monitoring)
 - [Worked examples of the format](#worked-examples-of-the-format)
@@ -84,6 +85,7 @@ a second layer, a conduit continuum layer, and pumping sinks if needed.
 | f_gwpump | 0 | 1: enable well pumping / groundwater abstraction (sink) |
 | f_gwfrost | 0 | 1: enable infiltration suppression by frozen ground (requires air temperature, fn_meteo) |
 | f_gwbed | 0 | Streambed exchange (throttles the exchange between channel cells and groundwater). 1: limit form, 2: leakance form (requires the channel mask fn_rw) |
+| f_gwwall | 0 | 1: enable the thin cutoff wall (a wall on the faces between cells; requires the lateral flow) |
 | dt_gwflow | 0 | Update interval of the groundwater computation (s). 0 or less: every step. A positive value is rounded to every NINT(dt_gwflow/dt) steps (less than dt/2 stops), and each model advances with that interval dts as its time step (rates stay consistent with the thinning). The stability conditions of the lateral flow and the conduit layer depend on dts, so a coarser interval exceeds the limits more easily |
 | gw_sat0 | 0 | Initial saturation of the soil layer (layer 1), in [0,1]. Sets the initial subsurface storage to gw_sat0 × sy0 × soil depth (the water-filled fraction of the drainable pore space; 0 = empty). Available in configurations with a model that uses the soil depth (Green-Ampt, lateral flow, layer 2; the bucket stops). Not used when the run starts from a saved state ([Suspend and restart](restart.md)) |
 
@@ -109,7 +111,7 @@ multiplied by gv and drawn from the subsurface storage. The total of surface and
 Σ hg, is conserved apart from rain, evapotranspiration and the exchange through the boundaries (gw and dbgw of
 [test/gvsed](../../../test/gvsed/en/README.md)). Without the porosity in the conversion of the exchange, the total
 water is not conserved when groundwater flows laterally through house cells (developer.md §148.7; differences from
-earlier versions in §12 of the [supplement](gwflow_models.md)).
+earlier versions in §13 of the [supplement](gwflow_models.md)).
 
 **Initial wetness of the soil layer (gw_sat0)** -- By default the soil layer starts empty (dry). To
 start from a slope wetted by antecedent rain, or from streambed deposits filled with water, give a
@@ -131,6 +133,7 @@ water pressure.
 | Simplest loss model | f_gwvertical=1 (bucket) |
 | River-aquifer exchange (return of floodplain ponding to the channel, lined channels) | Any of the above + f_gwbed=1 (fn_rw) |
 | Bank storage during floods (water entering and leaving the bank aquifer as the river stage rises and falls) | f_gwvertical=2 + f_gwlateral=1 + f_gwbed=2 (fn_rw) |
+| Subsurface dam or sheet-pile cutoff (leakage of the wall and flow over its crest) | f_gwlateral=1 + f_gwwall=1 (+ f_gwvertical=2 for recharge, + [fresh/salt two-layer](salt.md) at the coast) |
 
 **Features of other chapters that act on groundwater**
 
@@ -267,8 +270,8 @@ Green-Ampt refill it from the ponded water in the same step and keep it full
 |---|---|---|
 | gw_ksh_mmh | 360 | Lateral saturated hydraulic conductivity (mm/h). 1e-4 m/s, about 30 times the K_s of a sandy-loam matrix (10.9 mm/h): an effective value for a hillslope including macropore and pipe flow ([basis](gwflow_models.md#4-lateral-flow-f_gwlateral--1)) |
 | gw_eps | 1e-3 | Regularization thickness for the dry test and suppression of excessive outflow (m) |
-| gw_diagratio | 1/3 | Diagonal partitioning (the default 1/3 makes the leading error term isotropic; 0 is equivalent to 4 neighbors; [Choosing the diagonal ratio d](diagratio.md)). The lateral flow in layer 2 and the saltwater zone of the two-layer fresh/salt model use the same passage widths. Differences from versions with another default: [supplement](gwflow_models.md#12-changes-that-altered-results-for-comparing-with-earlier-versions) §12 |
-| f_gw_opening | 1 | Transfer of blocked diagonal shares (1: the passage width of diagonals blocked by outside or sea cells goes to the axis edges, so the conductance along walls equals the interior value; 0: none; [supplement](gwflow_models.md#4-lateral-flow-f_gwlateral--1); differences from versions with another default in §12) |
+| gw_diagratio | 1/3 | Diagonal partitioning (the default 1/3 makes the leading error term isotropic; 0 is equivalent to 4 neighbors; [Choosing the diagonal ratio d](diagratio.md)). The lateral flow in layer 2 and the saltwater zone of the two-layer fresh/salt model use the same passage widths. Differences from versions with another default: [supplement](gwflow_models.md#13-changes-that-altered-results-for-comparing-with-earlier-versions) §13 |
+| f_gw_opening | 1 | Transfer of blocked diagonal shares (1: the passage width of diagonals blocked by outside or sea cells goes to the axis edges, so the conductance along walls equals the interior value; 0: none; [supplement](gwflow_models.md#4-lateral-flow-f_gwlateral--1); differences from versions with another default in §13) |
 
 **Stability conditions** -- The scheme is explicit, so two conditions are checked at initialization and the
 limit of each (dt limit) is printed (formulas in the [supplement](gwflow_models.md#4-lateral-flow-f_gwlateral--1)).
@@ -396,7 +399,7 @@ Applications are expressed by parameter combinations:
 | gwc_nsubmax | 100 | Cap on the number of lateral-conveyance subcycles (runaway guard of the automatic subdivision) |
 | gwc_eps | 1e-3 | Regularization amount for the dry test (m, column equivalent). A cell storing this much or less does not flow laterally and does not discharge from an outfall (it stays as dead water) |
 | gwc_eps_h | 1e-2 | Linearization width of the sqrt law (head difference, m) |
-| gwc_diagratio | 2/(2+sqrt(2)) | Diagonal partitioning of the conduit layer itself (normally no need to change). Independent of `gw_diagratio` of the soil lateral flow. The default is the value that makes the eight passage widths equal, so a conduit one cell wide has the same conveyance (flow for the same gradient) along an axis and along a diagonal (developer.md §98, in Japanese; differences from earlier versions in §12 of the [supplement](gwflow_models.md)) |
+| gwc_diagratio | 2/(2+sqrt(2)) | Diagonal partitioning of the conduit layer itself (normally no need to change). Independent of `gw_diagratio` of the soil lateral flow. The default is the value that makes the eight passage widths equal, so a conduit one cell wide has the same conveyance (flow for the same gradient) along an axis and along a diagonal (developer.md §98, in Japanese; differences from earlier versions in §13 of the [supplement](gwflow_models.md)) |
 
 ![Surface exchange and outfalls of the conduit continuum layer](../../figs/gwflow_conduit_en.svg)
 
@@ -742,6 +745,75 @@ cell is capped at K_sv x the plan area of the cell, so for bank storage make K_s
 
 **Outputs for this section**: no raster output. Check the effect on `Hg0001...` of the channel cells (it stays 0 when k_bed = 0) and on the rise of the channel `H0001...` without rain (gaining river). Read bank storage as the increase of `Hg0001...` of the bank cells from the start (x the cell area) ([Output and monitoring](#output-and-monitoring)).
 
+## Thin cutoff wall (f_gwwall=1, &list_gwflow_wall)
+
+Formulas and theory: [supplement](gwflow_models.md#10-thin-cutoff-wall-f_gwwall--1).
+
+A wall much thinner than a cell, such as the body of a subsurface dam, a row of sheet piles or a diaphragm wall, is put on the faces
+between cells. The wall throttles the lateral flow of the groundwater below its crest with a leakance (hydraulic conductivity of the
+wall ÷ its thickness). Groundwater above the crest flows as if there were no wall.
+
+![How to place a thin cutoff wall, and the flow above and below its crest](../../figs/gwflow_wall_en.svg)
+
+**Figure 6:** Thin cutoff wall (schematic). (a) The number map and the faces where the wall stands (plan). A wall stands on the faces between cells with different numbers, and the values of the cell with the larger number are used. (b) Flow above and below the crest (section).
+
+**Placing the wall**
+
+1. **Position**: make the number map fn_gwwall_zone. A wall stands on every face between cells with different numbers, so for a subsurface
+   dam give 1 to the reservoir area and 0 to the seaward side. Every computed cell (sea cells too) needs a number. No wall stands between
+   two sea cells.
+2. **Leakance**: give λ = K_w ÷ t_w (hydraulic conductivity of the wall ÷ its thickness) in 1/day. If K_w is in m/s, multiply by 86400. For
+   K_w = 1e-8 m/s and t_w = 0.55 m it is 1.6e-3 1/day. With 0 the wall lets no water through.
+3. **Crest**: with the elevation of the crest gwwall_crest, groundwater above it passes over the wall. Without it, groundwater never passes over
+   the wall.
+4. **Differences from place to place**: the leakance and the crest can also be given as maps. Of the two cells beside the wall, the values of the
+   cell with the larger number are used. Faces of cells whose crest is lower than the base of the aquifer (ground elevation − soil depth) have no
+   wall (gaps and ends of the wall).
+
+```
+&list_gwflow
+  f_gwvertical = 2                   ! Green-Ampt
+  f_gwlateral = 1                    ! lateral flow (required)
+  f_gwwall = 1                       ! thin cutoff wall
+/
+&list_gwflow_wall
+  fn_gwwall_zone = 'wall_zone.txt'   ! number map (1 in the reservoir area, 0 on the seaward side)
+  gwwall_leak_1d = 1.6e-3            ! leakance (1/day)
+  gwwall_crest = 4.0                 ! elevation of the crest (m)
+/
+```
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| fn_gwwall_zone | "" | Number map (integers of 0 or more). Required. A wall stands on the faces between cells with different numbers |
+| gwwall_leak_1d | - | Leakance of the wall λ (1/day). 0 is allowed (= impervious). Required unless fn_gwwall_leak is given |
+| fn_gwwall_leak | "" | Map of the leakance (1/day). Takes precedence over the uniform value. Only the values of the cells beside the wall with the larger number are used |
+| gwwall_crest | 9999 | Elevation of the crest of the wall (m). The default is a large value that means groundwater never passes over the wall |
+| fn_gwwall_crest | "" | Map of the crest elevation (m). Takes precedence over the uniform value. The cells used are the same as for the leakance |
+
+- The lateral flow (f_gwlateral=1) is required. Initialization stops when the number map or the leakance is missing, when a cell has a number that is
+  not an integer or has no number, and when the number is the same everywhere, so that there is no boundary.
+- At start-up the number of faces of the wall and their length, the ranges of the leakance and of the crest, and the resistance of the wall as a length
+  of aquifer are printed. Check here that the maps are as intended.
+- The wall acts only on the lateral flow of the soil layer. With the weathered bedrock layer or the conduit continuum layer, the flow in those layers
+  passes through the wall (this is printed).
+- In the [fresh/salt two-layer model](salt.md) the flow of the salt water is throttled in the same way. A wall on the boundary with sea cells acts on
+  the fresh and salt water that enters and leaves through the sea-side boundary (f_salt_gw = 1).
+- The wall is not in the save files, so a run can be restarted with a wall from the saved state of a run without one (for example to compare the times
+  before and after a subsurface dam is built).
+- It only reduces the flow, so the stability condition of the lateral flow does not change.
+
+**Which method to use**: a wall that lets no water through can also be represented by making the soil depth of the cells along the wall smaller, which
+raises the base of the aquifer to the crest ([fresh/salt two-layer](salt.md#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill)). Use the thin
+cutoff wall to look at leakage, and when the cells are much wider than the wall is thick.
+
+**Accuracy**: a wall oblique to the grid axes leaks more because it becomes a staircase of faces (up to 1.2 times). To match the leakage, divide the
+leakance by that factor. The resistance of the flow over the crest depends on the cell size. The formulas and figures of both are in the
+[supplement](gwflow_models.md#10-thin-cutoff-wall-f_gwwall--1).
+
+**Outputs for this section**: no raster output. Check the effect of the wall by the difference of `Hg0001...` between the cells on its two sides. The
+amount of water that passes through the wall is not written out ([Output and monitoring](#output-and-monitoring)).
+
 ## Recommended values by pattern
 
 The defaults are middle-of-the-road values that make the model run.
@@ -782,7 +854,7 @@ psi_f is 0 (a constant infiltration capacity) and sy0 is 0.2)
 | Bank storage during floods | Green-Ampt + lateral + leakance form of the streambed exchange (f_gwbed = 2) | aquifer thickness | soil value (not used on channel cells) | 360-36000 | - | K_b: same guide as k_bed above; λ = K_b/M (M 0.1-1 m). Make the resistance length of the bank a = K_sh/λ at least four times the grid. Verification [test/gwbank](../../../test/gwbank/en/README.md) |
 | Pumping from an aquifer of sand and gravel | Lateral + [well pumping](#well-pumping--groundwater-abstraction-f_gwpump1-list_gwflow_pump) | down to the bottom of the aquifer | - | 1700-9800 (the value of a pumping test if there is one) | - | sy0 0.2-0.3 (smaller to look at the first hours to days of pumping), gw_sat0 = initial thickness of the saturated zone ÷ sd0. Example [pumping_test](../../../examples/pumping_test/en/README.md) |
 | Coastal aquifer saltwater wedge | Lateral + [fresh/salt two-layer](salt.md) | 5-20 | - | 3600-36000 | - | Sandy aquifer K 1e-3-1e-2 m/s, sy0 0.2-0.3 |
-| Tidal response of a coastal aquifer, cutoff wall of a subsurface dam | Lateral + [fresh/salt two-layer](salt.md) (+ tide) | aquifer thickness | - | 3600-36000 | - | The tide reaches groundwater through the sea boundary of the fresh/salt two-layer model (f_salt_gw = 1). A cutoff wall: set the soil depth of the wall column to "ground - crest" (no water passes below the crest; f_salt_sill of the [fresh/salt two-layer](salt.md)). Example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) |
+| Tidal response of a coastal aquifer, cutoff wall of a subsurface dam | Lateral + [fresh/salt two-layer](salt.md) (+ tide) | aquifer thickness | - | 3600-36000 | - | The tide reaches groundwater through the sea boundary of the fresh/salt two-layer model (f_salt_gw = 1). A leaking wall: [thin cutoff wall](#thin-cutoff-wall-f_gwwall1-list_gwflow_wall) (λ is about 1.6e-3 1/day for a design value). A wall that lets no water through can also be represented by setting the soil depth of the wall column to "ground - crest" (f_salt_sill of the [fresh/salt two-layer](salt.md)). Examples [subsurface_dam](../../../examples/subsurface_dam/en/README.md) and [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) |
 | Simplest loss (calibration-driven) | Bucket | - | 5-50 (infil) | - | - | capacity 0.05-0.3 m. The SCS S (0.06-0.17 m for CN 60-80) is a guide |
 
 **Lateral conductivity and the speed of storm runoff**: the K_sh values in the table are a guide
@@ -968,6 +1040,9 @@ The judgement formulas and the results are in the README of each case.
   [test/gwbank](../../../test/gwbank/en/README.md) (bank storage during a flood compared with the analytical
   solutions with no bed resistance (Cooper & Rorabaugh) and with a semipervious bank (Hall & Moench; leakance
   form)).
+- Thin cutoff wall: [test/gwwall](../../../test/gwwall/en/README.md) (the tidal response across a semipervious and an
+  impervious wall, steady flow through the wall, leakage of a wall at 45°, storage and overflow, and the blocking of a
+  salt wedge, compared with theoretical values).
 - Hand-over with other features (conservation of volume): [test/gwseep](../../../test/gwseep/en/README.md)
   (infiltration, lateral subsurface transport and return by seepage of water-quality substances),
   [test/gvsed](../../../test/gvsed/en/README.md) (infiltration, seepage, lateral flow and evapotranspiration, and
@@ -1018,6 +1093,10 @@ The judgement formulas and the results are in the README of each case.
   - [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md): an example looking at the tidal
     response of a coastal aquifer and the tidal method, the tidal response across the cutoff wall of a subsurface
     dam, and the salt water left on the inland side of the wall.
+  - [examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md): compares the tidal response of the
+    groundwater level across the cutoff wall of a subsurface dam in Okinawa with observations at a sound wall and at a
+    wall that is pierced at one place. It also shows how to read the hydraulic conductivity of a wall from the tides, and
+    the limits of doing so.
   - [examples/coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md): with lateral
     flow, well pumping and the fresh/salt two layers, shows that sea water that soaked into the aquifer of a
     lowland flooded by a tsunami remains for years.
@@ -1076,12 +1155,18 @@ frozen ground and streambed exchange. Those that concern the whole chapter are t
 - **Streambed exchange**: the leakance form puts the resistance only on the edges at the rim of the channel and does not
   represent exchange through the whole bed of a wide channel
   ([streambed exchange](#streambed-exchange-f_gwbed1-2-list_gwflow_bed)).
+- **A cutoff wall acts only on the soil layer**: the thin cutoff wall does not stop the flow of the weathered bedrock
+  layer or the conduit continuum layer. Water stored in the wall is not represented, and the amount of water that passes
+  through the wall is not written out. The resistance of the flow over the crest depends on the cell size
+  ([thin cutoff wall](#thin-cutoff-wall-f_gwwall1-list_gwflow_wall)).
 - **What has been verified**: the tests check analytic solutions (the Gaussian spreading of the linearized Boussinesq
   equation, the steady Dupuit solution, the Hantush mound, bank storage after Cooper & Rorabaugh and Hall & Moench, and
   the tidal response after Jacob and Ferris), analytic values for pumping and frozen ground, the equivalence of defaults
-  and the conservation of totals. The only numerical comparison with measured groundwater levels is that with three pumping
+  and the conservation of totals. The only numerical comparisons with measured groundwater levels are those with three pumping
   tests, in which one well was pumped for 2 to 18 days in an unconfined aquifer of sand and gravel
-  ([examples/pumping_test](../../../examples/pumping_test/en/README.md)). Groundwater in the soil on hillslopes, and changes of
+  ([examples/pumping_test](../../../examples/pumping_test/en/README.md)), and with one month of tidal response across the
+  cutoff wall of a subsurface dam in Okinawa
+  ([examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md)). Groundwater in the soil on hillslopes, and changes of
   the groundwater level over seasons or years, are not compared with measurements (examples/source_area does not compare with
   observations either).
 

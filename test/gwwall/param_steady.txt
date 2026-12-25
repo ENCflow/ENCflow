@@ -1,0 +1,82 @@
+!======================================================================
+! gwwall 構成 steady: 薄い止水壁を通る定常の流れと、天端を越える流れ(定常の解との比較)
+!   両端の水位を 12 m と 8 m(帯水層の底から)に固定した長さ 60 m の帯 5 本(幅 3 列。帯 5 だけ x 方向)。
+!   K = 1e-3 m/s。壁は水位 12 m の端から 22.5 m の所に立つ。
+!     帯 1: 半透水の壁 λ = 1e-5 1/s(0.864 1/day。K/λ = 100 m)
+!     帯 2: 不透の壁、天端 10 m(水は天端を越えて流れる)
+!     帯 3: 半透水の壁(帯 1 と同じ λ)、天端 10 m
+!     帯 4: 壁なし(天端の標高を帯水層の底より低くする)
+!     帯 5: 帯 1 と同じ壁を x 方向の帯に置いたもの
+!   Check_gwwall.py steady が、地下水位の分布を、Dupuit の近似の定常解(水位の 2 乗が直線)と比べる。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 20.0                 ! 時間刻み (s)。地下水の側方流の安定条件 25.0 s 以下
+  t0 = 0
+  tt = 300000               ! 計算終了時刻 (s)。定常に達するまで
+  dd = 10.0                 ! 移動限界水深 (m)。水位を与えるセルの水深より大きくして、地表の水を動かさない
+  dt_disp = 50000
+  dt_file = 50000
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_gwflow = '-'
+  dir_data = 'data_gwwall'
+  dir_result = 'result_steady'
+  f_output_mode = 2
+  f_out_hg = 1
+  f_disp_debug = 1
+  f_check_cfl = 0
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 15
+  ny = 17
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'steady_z.txt'
+  f_masktype = 1
+  fn_mask = 'steady_mask.txt'
+  fn_rw = 'steady_rw.txt'   ! 帯の両端のセル(水位を固定する)
+  f_rntype = 0
+  rn0 = 0.03
+  f_sdtype = 1
+  fn_sd = 'steady_sd.txt'   ! 陸 15 m(底 0 m)。端のセルは固定する水位の高さ
+  sy0 = 0.1
+/
+
+&list_bound_edge
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'steady_up.txt'
+  stage_eta(1) = 12.0
+  fn_stage_cell(2) = 'steady_down.txt'
+  stage_eta(2) = 8.0
+/
+
+&list_gwflow
+  f_gwvertical = 2
+  f_gwlateral = 1
+  f_gwwall = 1
+  gw_sat0 = 0.666666666666667   ! 初めの地下水位 10 m
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3.6e6
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 3600.0       ! K = 1e-3 m/s
+/
+
+&list_gwflow_wall
+  fn_gwwall_zone = 'steady_zone.txt'
+  fn_gwwall_leak = 'steady_leak.txt'
+  fn_gwwall_crest = 'steady_crest.txt'
+/
