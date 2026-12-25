@@ -1,0 +1,79 @@
+!======================================================================
+! gwwall 構成 tide: 薄い止水壁を挟む潮汐応答(線形の Boussinesq 方程式の周期解との比較)
+!   幅 3 列・長さ 490 m の帯 3 本(互いに領域外の列で仕切る)。北端の行は水位を与える河道のセルで、
+!   振幅 0.2 m の M2 分潮(周期 12.42 h)を与える。帯水層は底 −40 m・平均水位 0 m、K = 1e-3 m/s、
+!   有効間隙率 0.1(減衰長 75.5 m)。壁は水位を与えるセルの中心から 45 m の所に立つ。
+!     帯 1: 半透水の壁 λ = 2.5e-6 1/s(0.216 1/day。抵抗は帯水層 K/λ = 400 m 分)
+!     帯 2: 不透の壁(λ = 0)
+!     帯 3: 壁なし(天端の標高を帯水層の底より低くする)
+!   Check_gwwall.py tide が、振幅の比と位相の遅れを、壁を挟む 2 つの帯水層の解と比べる。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 格子
+  dt = 31.05                ! 時間刻み (s)。地下水の側方流の安定条件 35.7 s 以下
+  t0 = 0
+  tt = 357696               ! 計算終了時刻 (s) = 8 周期
+  dd = 10.0                 ! 移動限界水深 (m)。水位を与えるセルの水深より大きくして、地表の水を動かさない
+  dt_disp = 44712           ! 画面表示の間隔 (s) = 1 周期
+  dt_file = 621             ! 分布出力の間隔 (s) = 1/72 周期
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_gwflow = '-'
+  dir_data = 'data_gwwall'
+  dir_result = 'result_tide'
+  f_output_mode = 2         ! bil(float32)
+  f_out_hg = 1              ! Hg の分布(地下水位 = 地表 − 土層厚 + Hg / 有効間隙率)
+  f_disp_debug = 1          ! S 列を全有効桁で表示
+  f_check_cfl = 0
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 11
+  ny = 50
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'tide_z.txt'       ! 地盤高 (m)。河道 −1、陸 +2
+  f_masktype = 1
+  fn_mask = 'tide_mask.txt' ! 帯の仕切り(0 の列は領域外)
+  fn_rw = 'tide_rw.txt'     ! 河道マスク(北端の行 = 水位を与えるセル)
+  f_rntype = 0
+  rn0 = 0.03
+  f_sdtype = 1
+  fn_sd = 'tide_sd.txt'     ! 土層厚 (m)。河道 40、陸 42(底 −40 m)
+  sy0 = 0.1                 ! 有効間隙率
+/
+
+&list_bound_edge
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'tide_cells.txt'
+  fn_stage_val(1) = 'tide_stage.txt'   ! 水位(make_input.py)
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(河道のセルを飽和に保つだけに使う)
+  f_gwlateral = 1           ! 非線形 Boussinesq の側方流
+  f_gwwall = 1              ! 薄い止水壁
+  gw_sat0 = 0.952380952380952   ! 初めの地下水位 = 0 m(40/42)
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3.6e6        ! 1 m/s: 河道のセルは最初のステップで満ちる
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 3600.0       ! K = 1e-3 m/s
+/
+
+&list_gwflow_wall
+  fn_gwwall_zone = 'tide_zone.txt'     ! 番号の違うセルの境に壁が立つ(海側 0・内陸側 1)
+  fn_gwwall_leak = 'tide_leak.txt'     ! 漏水係数 λ = K_w/t_w (1/day)
+  fn_gwwall_crest = 'tide_crest.txt'   ! 天端の標高 (m)。帯 3 は帯水層の底より低い = 壁なし
+/

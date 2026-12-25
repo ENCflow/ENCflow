@@ -128,6 +128,17 @@ module m_gwflow_lateral
   !   距離、斜めのリンクは中心間距離/√2。正方格子では界面を横切る全リンクに同じ係数
   !   が掛かり、合計の通水能が帯水層 Δ と河岸の抵抗 K_sh/λ の直列になる)。λ = 0 は不透
   !
+  ! 【薄い止水壁(f_gwwall。§231。2026-12-25)】
+  !   s%gwwlk が確保済みのとき、層1(to_surface)のループ1で、壁のあるエッジ
+  !   (λ >= 0)の Darcy 流量に gw_wall_factor の係数を掛ける: 上流側の水の天端より
+  !   上の割合はそのまま流れ、下の割合は帯水層 K_sh/d⊥ と壁 λ の直列の抵抗を通る
+  !   (λ = 0 は不透)。河床交換能の漏水係数形が同じエッジに掛かるときは、帯水層の
+  !   通しやすさに河床の係数を掛けて 3 つの直列にする。通過幅は、壁を横切る斜めの
+  !   配分を壁沿いの軸エッジへ振り替えた表 s%gwwwl(f_gw_opening = 1 のとき)を
+  !   使う。表は m_gwflow_wall が init で作る静的な量。塩水 zone・海側境界
+  !   (m_saltwater)も同じ関数を使う。層2・管路層は対象外。無効時は分岐に入らない
+  !   (do_wall = .false.)= 従来とビット一致
+  !
   ! 【塞がれた斜めの配分の振り替え(f_gw_opening。§16.6。2026-10-30)】
   !   壁(領域外 x <= 0・海セル sw > 0。側方流の無流束境界)に接するセルには
   !   外へ向かう斜めのリンクがなく、壁沿いの通水能が内部の 1 − d/2 倍
@@ -183,6 +194,7 @@ module m_gwflow_lateral
   public :: gwflow_lateral_geom_get
   public :: gwflow_lateral_layer1_get
   public :: gwflow_lateral_open_get
+  public :: gw_wall_factor
 
   ! 8近傍の規約(m_swflow_enc と同一。din/djn=近傍、die/dje/ke/sign_e=
   ! エッジ成分の格納位置と向き。k=1..4 が所有成分、k=5..8 は近傍の所有)
@@ -723,6 +735,33 @@ end subroutine
 
 
 !----------------------------------------------------------------------
+! 薄い止水壁(f_gwwall。§231)のあるエッジの流量に掛ける係数(0〜1)
+!   F = r + (1 − r)·λ/(λ + g)、 r = (top − crest)/(top − base)
+!   base は両側の帯水層の底の高い方(界面の底)、r は上流側の水のうち天端より上に
+!   ある厚さの割合。天端より上の水は壁がないときと同じに、天端より下の水は帯水層
+!   (g = K_sh/d⊥)と壁(λ)の直列の抵抗を通る。λ = 0 は不透(F = r)。天端が界面の
+!   底以下なら、壁の高さがないので 1。合計・塩水・海側境界の淡水のどれにも、その
+!   水の上面と下面の標高を渡して使う(塩水が下にある 2 層では、合計と塩水の差 =
+!   淡水の流量も、この係数の幾何と一致する)
+!----------------------------------------------------------------------
+pure real function gw_wall_factor(lkw, crest, base, top, gk)
+  real, intent(in) :: lkw            ! 壁の漏水係数 λ (1/s。>= 0)
+  real, intent(in) :: crest          ! 天端の標高 (m)
+  real, intent(in) :: base           ! 流れる水の下面の標高 (m)
+  real, intent(in) :: top            ! 上流側の水の上面の標高 (m)
+  real, intent(in) :: gk             ! 帯水層の側の通しやすさ K_sh/d⊥ (1/s。> 0)
+  real :: r
+  if (crest <= base) then
+    gw_wall_factor = 1.0
+    return
+  end if
+  r = 0.0
+  if (top > crest) r = (top - crest) / (top - base)        ! top > crest > base なので 0 < r < 1
+  gw_wall_factor = r + (1.0 - r) * (lkw / (lkw + gk))
+end function
+
+
+!----------------------------------------------------------------------
 ! Boussinesq 側方流のカーネル(層非依存。1回の呼び出しで dts ぶんの更新)
 !   ループ1: エッジ流量(時刻 n の状態から。書き手はハロ行 je+1 まで)
 !   ループ2: 連続式+飽和超過の引き渡し(lay%to_surface で行き先分岐)
@@ -743,8 +782,9 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   integer :: i, j, k, in, jn, jt
   real :: hgwc, hgwn, hc0, hn0, hgw_up, hgw_e, gq, dh_up, dhg, capc, capn, fx
   real :: qmv, dcm, wm, rgi, qcap, wle, csg, lkb, hg0
+  real :: lkw, gkw, zbc, zbn, top
   real :: rdn(1:4)
-  logical :: do_cg, do_bed, do_open, do_load, do_leak, do_refill, ok
+  logical :: do_cg, do_bed, do_open, do_load, do_leak, do_refill, do_wall, do_wallw, ok
 
   do_cg = present(cg)
   rgi = 1.0
@@ -764,6 +804,10 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   rdn(3) = rdn(3) * sqrt(2.0)
   ! 塞がれた斜めの配分の振り替え(f_gw_opening = 1。§16.6): 表があれば有効通過幅を使う
   do_open = allocated(glt%wlo)
+  ! 薄い止水壁(f_gwwall = 1。§231): 層1のみ。壁を横切る斜めの配分も振り替えた通過幅の表
+  ! s%gwwwl は、f_gw_opening = 1 のときだけある。無効時は分岐に入らない
+  do_wall = lay%to_surface .and. allocated(s%gwwlk)
+  do_wallw = do_wall .and. allocated(s%gwwwl)
   ! 湛水の塩水層の重さ(淡塩2層の両層有効時。§151): 層1の満杯なセルの水頭に s%hload を足す
   ! (呼び手 gwflow_lateral_calc が写しと同時に求めた値)。無効時は分岐に入らない
   do_load = lay%to_surface .and. allocated(s%hload)
@@ -775,9 +819,10 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   !   (冗長計算。全域端では行が存在せず対象外)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) &
-  !$omp   private(i, j, k, in, jn, hgwc, hgwn, hc0, hn0, hgw_up, hgw_e, gq, dh_up, capc, capn, qmv, qcap, wle, lkb) &
+  !$omp   private(i, j, k, in, jn, hgwc, hgwn, hc0, hn0, hgw_up, hgw_e, gq, dh_up, capc, capn, qmv, qcap, wle, lkb, &
+  !$omp           lkw, gkw, zbc, zbn, top) &
   !$omp   default(none) shared(dcp, jt, g, hg, lay, s, do_load, glt, do_open, do_bed, do_leak, rdn, dts, do_cg, csg, &
-  !$omp                        cg, rgi)
+  !$omp                        cg, rgi, do_wall, do_wallw)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -821,8 +866,35 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
                   ! 通過幅(振り替えが有効なら表の有効通過幅)
                   wle = glt%wl(k)
                   if (do_open) wle = glt%wlo(k, i+die(k), j+dje(k))
+                  if (do_wallw) wle = s%gwwwl(k, i+die(k), j+dje(k))
                   ! エッジ流量(書き手 c から k 近傍 n に向かい正)
                   gq = lay%ksh * hgw_e * (hc0 - hn0) * glt%rdr(k) * wle
+                  ! 薄い止水壁(§231): 天端より下を通る割合に、帯水層と壁の直列の抵抗を掛ける
+                  if (do_wall) then
+                    lkw = s%gwwlk(k, i+die(k), j+dje(k))
+                    if (lkw >= 0.0) then
+                      gkw = lay%ksh * rdn(k)
+                      if (do_leak) then
+                        ! 同じエッジに河床の漏水係数形(下)も掛かる: 帯水層・河床・壁の 3 つの直列
+                        if ((g%rw(i,j) > 0) .neqv. (g%rw(in,jn) > 0)) then
+                          if (g%rw(i,j) > 0) then
+                            lkb = s%kbleak(i,j)
+                          else
+                            lkb = s%kbleak(in,jn)
+                          end if
+                          if (lkb > 0.0) gkw = gkw * (lkb / (lkb + gkw))
+                        end if
+                      end if
+                      zbc = s%z(i,j) - s%sd(i,j)
+                      zbn = s%z(in,jn) - s%sd(in,jn)
+                      if (hc0 > hn0) then
+                        top = zbc + hgwc
+                      else
+                        top = zbn + hgwn
+                      end if
+                      gq = gq * gw_wall_factor(lkw, s%gwwcr(k, i+die(k), j+dje(k)), max(zbc, zbn), top, gkw)
+                    end if
+                  end if
                   ! 河床交換能による上限(§16.5): 河道・非河道間のエッジだけ。
                   ! 上限は河道側セルの k_bed × 界面面積(通過幅 × 界面飽和帯厚)
                   if (do_bed) then

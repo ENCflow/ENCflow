@@ -1,0 +1,86 @@
+!======================================================================
+! gwwall 構成 salt: 全層が塩水の帯水層の潮汐と、薄い止水壁(地下の塩水 zone と海側境界に掛かる壁)
+!   海域セル 2 行の南に長さ 350 m の帯水層を置いた帯 4 本(幅 3 列)。帯水層は底 −20 m、海面まで全層が塩水。
+!   潮位は振幅 0.2 m の M2 分潮。K = 1e-3 m/s(淡水)、有効間隙率 0.1、ε = 0.025。
+!     帯 1: 海岸線(海のセルとの境)の半透水の壁 λ = 1e-5 1/s(K/λ = 100 m)
+!     帯 2: 海岸線から 50 m の不透の壁(内陸側は動かない)
+!     帯 3: 壁なし
+!     帯 4: 海岸線から 50 m の不透の壁、天端 −10 m(帯水層の下半分をふさぐ)
+!   Check_gwwall.py salt が、振幅の比と位相の遅れを周期解と比べ、全層が塩水のセルに淡水が生まれないこと
+!   (合計の流量に掛かる壁の係数と、塩水の流量に掛かる係数が一致すること)を確かめる。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 31.05                ! 時間刻み (s)。安定条件 68.2 s の半分以下(海岸のセルの応答の誤差は刻みに比例する)
+  t0 = 0
+  tt = 357696               ! 計算終了時刻 (s) = 8 周期
+  dt_disp = 44712
+  dt_file = 621             ! 分布出力の間隔 (s) = 1/72 周期
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_gwflow = '-'
+  fn_tide = 'data_gwwall/salt_tide.txt'
+  fn_salt = '-'
+  dir_data = 'data_gwwall'
+  dir_result = 'result_salt'
+  f_output_mode = 2
+  f_out_hg = 1              ! Hg・Hgs の分布
+  f_disp_debug = 1
+  f_check_cfl = 0
+/
+
+&list_enc
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 15
+  ny = 37
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'salt_z.txt'
+  f_masktype = 1
+  fn_mask = 'salt_mask.txt'
+  fn_sw = 'salt_sw.txt'     ! 海域マスク(北端の 2 行)
+  f_rntype = 0
+  rn0 = 0.03
+  f_sdtype = 1
+  fn_sd = 'salt_sd.txt'     ! 陸 22 m(底 −20 m)
+  sy0 = 0.1
+/
+
+&list_bound
+/
+
+&list_gwflow
+  f_gwvertical = 2
+  f_gwlateral = 1
+  f_gwwall = 1
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3.6e6
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 3600.0       ! K = 1e-3 m/s(淡水)
+/
+
+&list_gwflow_wall
+  fn_gwwall_zone = 'salt_zone.txt'
+  fn_gwwall_leak = 'salt_leak.txt'
+  fn_gwwall_crest = 'salt_crest.txt'
+/
+
+&list_salt
+  f_salt_surf = 0           ! 地表の塩水層は使わない
+  f_salt_gw = 1             ! 地下の塩水 zone と海側境界
+  salt_rhof = 1000.0
+  salt_rhos = 1025.0
+  fn_salt_hgs0 = 'salt_hgs0.txt'       ! 初めは海面まで全層が塩水
+/

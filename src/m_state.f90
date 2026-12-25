@@ -513,6 +513,17 @@ module m_state
                                         ! 河道・非河道間エッジに直列抵抗の係数を掛け、鉛直
                                         ! 浸透モデルが河道セルの鉛直交換を決める。
                                         ! 確保は gwflow_bed_init(f_gwbed=2 のみ)。§157)
+    real, allocatable :: gwwlk(:,:,:)   ! 薄い止水壁の漏水係数 λ = K_w/t_w (1/s。エッジごと =
+                                        ! 所有4成分。形と格納規約は側方流のエッジ流量と同じ。
+                                        ! 負 = 壁なし)。m_gwflow_wall が init で構築する静的
+                                        ! 係数。層1の側方流・塩水 zone・海側境界が、壁のある
+                                        ! エッジの流量に直列抵抗の係数を掛ける
+                                        ! (m_gwflow_lateral の gw_wall_factor)。確保は
+                                        ! gwflow_wall_init(f_gwwall=1 のみ)。§231)
+    real, allocatable :: gwwcr(:,:,:)   ! 同じ壁の天端の標高 (m。エッジごと。同上)
+    real, allocatable :: gwwwl(:,:,:)   ! 壁を横切る斜めの配分を壁沿いの軸エッジへ振り替えた
+                                        ! 有効通過幅 (m。エッジごと。f_gwwall=1 かつ
+                                        ! f_gw_opening=1 のときだけ確保。同上)
     logical :: gw_refill = .false.      ! 層1の側方流で満ちていたセルが容量を下回ったら、同じ
                                         ! ステップで湛水から補う(鉛直が Green-Ampt のとき。
                                         ! gwflow_greenampt_init が立て、lateral_core が読む。§198)
@@ -1330,6 +1341,9 @@ subroutine m_state_dispose(s, p)
   if (allocated(s%frofac)) deallocate(s%frofac)
   if (allocated(s%kbed)) deallocate(s%kbed)
   if (allocated(s%kbleak)) deallocate(s%kbleak)
+  if (allocated(s%gwwlk)) deallocate(s%gwwlk)
+  if (allocated(s%gwwcr)) deallocate(s%gwwcr)
+  if (allocated(s%gwwwl)) deallocate(s%gwwwl)
   if (allocated(s%gwseal)) deallocate(s%gwseal)
   if (allocated(s%tide)) deallocate(s%tide)
   if (allocated(s%hmax)) deallocate(s%hmax)

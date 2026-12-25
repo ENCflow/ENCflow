@@ -22,6 +22,10 @@ module m_gwflow
   !     f_gwbed=2 は漏水係数形(静的係数 s%kbed = K_b と s%kbleak = λ。側方は
   !     直列抵抗の係数、鉛直はつながった河川で補給を制限せず、切り離された河川で
   !     K_b + λh。Green-Ampt のみ。§157)
+  !   - 加算的な修飾: f_gwwall(薄い止水壁。m_gwflow_wall。番号の地図の境のエッジに
+  !     立て、天端より下の層1の側方流・地下の塩水・海側境界の流量に、帯水層と壁の
+  !     直列抵抗の係数を掛ける。静的係数 s%gwwlk・s%gwwcr・s%gwwwl のみで無効時は
+  !     資源ゼロ。層2・管路層には効かない。§231)
   !   - 鉛直の束縛は t_gwflow の手続きポインタ成分(abstract interface +
   !     nopass)。側方は当面単一モデルのため直接呼び出し(第2の側方
   !     モデルが実在した時点でポインタ束へ昇格する。等価リファクタとして
@@ -49,6 +53,7 @@ module m_gwflow
   use m_gwflow_pump, only : t_gwpump, gwflow_pump_init, gwflow_pump_calc, gwflow_pump_dispose
   use m_gwflow_frost, only : t_frost, gwflow_frost_init, gwflow_frost_calc, gwflow_frost_dispose
   use m_gwflow_bed, only : t_gwbed, gwflow_bed_init, gwflow_bed_dispose
+  use m_gwflow_wall, only : t_gwwall, gwflow_wall_init, gwflow_wall_dispose
   use m_meteo, only : t_meteo
   use m_parallel, only : par_info, par_warn, par_stop, par_allreduce_max, dcp, is_root
   use m_util, only : itoa, rtoa
@@ -122,6 +127,7 @@ module m_gwflow
     type(t_gwpump) :: pump           ! 井戸揚水
     type(t_frost) :: frost           ! 凍土
     type(t_gwbed) :: bed             ! 河床交換能(静的係数 s%kbed の構築のみ)
+    type(t_gwwall) :: wall           ! 薄い止水壁(静的係数 s%gwwlk などの構築のみ)
     logical :: enabled = .false.     ! モジュール有効(鉛直・側方・層2・管路層のいずれか)
     logical :: lat_enabled = .false. ! 側方流動の有効化(f_gwlateral=1)
     logical :: l2_enabled = .false.  ! 風化基岩層の有効化(f_gwlayer2=1)
@@ -129,6 +135,7 @@ module m_gwflow
     logical :: pump_enabled = .false. ! 井戸揚水の有効化(f_gwpump=1)
     logical :: frost_enabled = .false. ! 凍土による浸透抑制の有効化(f_gwfrost=1)
     logical :: bed_enabled = .false. ! 河床交換能の有効化(f_gwbed=1, 2)
+    logical :: wall_enabled = .false. ! 薄い止水壁の有効化(f_gwwall=1)
     integer :: idt_gwflow = 1        ! 更新間隔(ステップ数)
     real :: dts = 0.0                ! 実効時間刻み(p%dt * idt_gwflow)(s)
     logical :: initialized = .false.
@@ -270,6 +277,20 @@ subroutine m_gwflow_init(gw, p, g, s)
                     // "2(bed leakance): " // itoa(list%f_gwbed))
   end select
 
+  ! --- 薄い止水壁(層1の側方流のエッジの係数。無効時は資源ゼロ) ---
+  select case (list%f_gwwall)
+    case (0)
+      gw%wall_enabled = .false.
+    case (1)
+      if (.not. gw%lat_enabled) then
+        call par_stop("list_gwflow: f_gwwall=1 (thin cutoff wall) requires the lateral model (f_gwlateral=1)")
+      end if
+      gw%wall_enabled = .true.
+    case default
+      call par_stop("list_gwflow: f_gwwall must be 0(none) or 1(thin cutoff wall): " &
+                    // itoa(list%f_gwwall))
+  end select
+
   ! すべて 0 なら fn を書いたまま一時無効化する経路
   ! 保存時に有効だった層モデル・凍土を再開時に無効にする設定齟齬を検出する
   ! (全モデル無効の早期 return より前に置き、層だけを外した設定も捕まえる)。
@@ -388,6 +409,14 @@ subroutine m_gwflow_init(gw, p, g, s)
     end if
   end if
   if (gw%lat_enabled) call gwflow_lateral_init(gw%lat, gw%lay1, p, g, s, gw%dts)
+  ! 薄い止水壁は側方流の幾何と層1の係数を使うので、その後に作る
+  if (gw%wall_enabled) then
+    call gwflow_wall_init(gw%wall, gw%lat, gw%lay1, p, g, s)
+    if (gw%l2_enabled .or. gw%c_enabled) then
+      call par_info("gwflow_wall: the wall stands in the soil layer only (the weathered-bedrock layer " &
+                    // "and the conduit layer are not cut off)")
+    end if
+  end if
   if (gw%l2_enabled) call gwflow_layer2_init(gw%l2, gw%lat, p, g, s, gw%dts)
   ! 管路層は層2より後(gwc_leak_layer=2 が層2の有効化・定数を参照する)
   if (gw%c_enabled) call gwflow_conduit_init(gw%cond, gw%lat, gw%l2, p, g, s, gw%dts, needs_sd)
@@ -536,6 +565,7 @@ subroutine m_gwflow_dispose(gw, p, g, s)
   if (gw%pump_enabled) call gwflow_pump_dispose(gw%pump, p, g)       ! 取水総括の表示(内部状態なし)
   if (gw%frost_enabled) call gwflow_frost_dispose(gw%frost, p, g)    ! save は dispose で(契約5)
   if (gw%bed_enabled) call gwflow_bed_dispose(gw%bed)                ! 私有状態なし(s%kbed は m_state が解放)
+  if (gw%wall_enabled) call gwflow_wall_dispose(gw%wall)             ! 私有状態なし(s%gwwlk などは m_state が解放)
   ! 幾何・エッジ作業領域は層間共有のため、どれかが使っていれば破棄する
   if (gw%lat_enabled .or. gw%l2_enabled .or. gw%c_enabled) call gwflow_lateral_dispose(gw%lat, gw%lay1, p)
   gw%init    => null()
@@ -548,6 +578,7 @@ subroutine m_gwflow_dispose(gw, p, g, s)
   gw%pump_enabled = .false.
   gw%frost_enabled = .false.
   gw%bed_enabled = .false.
+  gw%wall_enabled = .false.
   gw%initialized = .false.
 end subroutine
 
