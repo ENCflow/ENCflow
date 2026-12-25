@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/scalarflux の入力を作る(標準ライブラリだけで動く。developer.md §251)。
+"""test/scalarflux の入力を作る(標準ライブラリだけで動く。developer.md §252)。
 
   python3 make_scalarflux.py          全構成の地形・水深・濃度・流入の表(data_scalarflux/)と、設定ファイル
                                       wrk_param_<構成>.txt を作る

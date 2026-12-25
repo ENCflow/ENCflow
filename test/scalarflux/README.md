@@ -185,7 +185,7 @@ python3 Fig.py       # 図(要 numpy・matplotlib。英語版は python3 Fig.py 
 - [土砂輸送の解説の浮遊砂](../../docs/users_guide/sediment.md#4-浮遊砂f_suspend)(巻き上げと沈降、横の混合)
 - [test/tracer](../tracer/README.md)(組み替えなしの数値拡散の計測)、[test/wqdisp](../wqdisp/README.md)(水質の分散)
 - [例題 breach_mississippi](../../examples/breach_mississippi/README.md)(破堤口の先の洗掘)
-- [開発記録 §250・§251](../../docs/developer/251.md)
+- [開発記録 §251・§252](../../docs/developer/252.md)
 
 ## 参考文献
 

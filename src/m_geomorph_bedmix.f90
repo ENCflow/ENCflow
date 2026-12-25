@@ -46,7 +46,7 @@ submodule(m_geomorph) m_geomorph_bedmix
   use m_swflow_enc, only : breach_share   ! 全壊した破堤口として開いている割合(§226)
   use m_swflow_enc, only : m_swflow_enc_edge_bedshare   ! 側方 Neumann の辺の面を横切る壁と破堤口(§220・§226)
   use m_sedform, only : sed_ceq_itakura, sed_ceq_vanrijn, sed_cbar_river, sed_beta_prof   ! 浮遊砂の平衡濃度(§84.9・
-                                                                          ! §214・§251)・沈降の係数(§212)
+                                                                          ! §214・§252)・沈降の係数(§212)
   use m_restart, only : restart_write_cell, restart_read_cell
   use m_sysdep_util, only : sysdep_mkdir
   use m_util, only : itoa, rtoa
@@ -1870,7 +1870,7 @@ module subroutine calc_suspend_bmix(gm, p, g, s, dtw)
         else if (gm%f_esform == 3) then
           ceq = sed_ceq_vanrijn(gm%sgrav, p%gg, gm%sd50, gm%wf, gm%esa, gm%stausc, taus)
         else if (gm%f_esform == 4) then
-          vvs = s%vv(i,j)                       ! 川の流砂量の式(§251)。calc_suspend と同じ
+          vvs = s%vv(i,j)                       ! 川の流砂量の式(§252)。calc_suspend と同じ
           if (ssh) vvs = vvs * sqrt(slope_shear_factor(g, s, i, j))
           ceq = sed_cbar_river(gm%sgrav, p%gg, gm%sd50, gm%esa, vvs, hh)
         else
@@ -1904,7 +1904,7 @@ module subroutine calc_suspend_bmix(gm, p, g, s, dtw)
         end if
         be = gm%beta
         if (gm%bprof) be = sed_beta_prof(gm%wf, gm%sck, p%gg, g%rn(i,j), s%vv(i,j), hh)   ! 濃度分布から(§212)
-        if (gm%f_esform == 4) ceq = be * ceq      ! E = wf·β·C_e·F_1(§251)
+        if (gm%f_esform == 4) ceq = be * ceq      ! E = wf·β·C_e·F_1(§252)
         fx = gm%wf * (ceq - be * cc) * dtw
         if (sct%have_sect) fx = fx * sect_sigma(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
         if (fx > 0.0) then

@@ -1,5 +1,5 @@
 #!/bin/bash
-# scalarflux: 保存 → 再開の確認(Run.sh と Run_MPI.sh が呼ぶ。developer.md §251)
+# scalarflux: 保存 → 再開の確認(Run.sh と Run_MPI.sh が呼ぶ。developer.md §252)
 #   restart_check.sh <実行のコマンド…>    例: restart_check.sh ./encflow
 #                                            restart_check.sh mpirun -np 2 ./encflow_mpi
 # 込み入った流れの池(wrk_param_pond.txt)と、流れに沿う溝(wrk_param_trench45.txt)を、通しの計算と、途中で保存して

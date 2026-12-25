@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# secsusp 検定(developer.md §182・§183・§251)
+# secsusp 検定(developer.md §182・§183・§252)
 #   8 構成(on・ccw・off・ck・sat・cap・onf・satf)の結果を読み、浮遊砂の二次流の輸送(susp_secflow)と、急な湾曲での
 #   二次流の飽和(sec_sat。§183)・浮遊砂の体積濃度の上限(susp_cmax。§183)を判定する。
 #     (1) 内向きの流束(on・ck・sat・onf・satf): 半径 R_b の円を 0〜300 s に内向きに横切った浮遊砂の量 I_num(R_b)

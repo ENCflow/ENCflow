@@ -394,7 +394,7 @@ byte-identical to the serial run with the `-Ofast` flags too (§84.13).
 - developer.md §84.6 (fixation), §84.8 (capture of suspended sediment and dynamic roughness), §84.13 (decay under water
   and the bank coefficient), §84.12 (checking the coefficients against the literature), §84.7 (conveyance of the rows
   next to the walls), §214 (the pickup function of van Rijn), §219 (displacement of the prescribed bed motion and the
-  reference level of erosion), §251 (rearranged discharges and the transverse mixing of suspended sediment)
+  reference level of erosion), §252 (rearranged discharges and the transverse mixing of suspended sediment)
 - docs/meander_plan.md §3.4 (study of fixation)
 - [test/berode](../../berode/en/README.md), [test/bendsed](../../bendsed/en/README.md),
   [test/repose](../../repose/en/README.md)

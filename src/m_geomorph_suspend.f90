@@ -9,7 +9,7 @@ submodule(m_geomorph) m_geomorph_suspend
   use m_swflow_enc, only : sct, sect_v, sect_sigma   ! σ 断面の濃度解釈(sct%have_sect, sct%sdep。§26)
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
   use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_ceq_vanrijn, sed_cbar_river, sed_rubey_wf, &
-                        sed_beta_prof        ! 平衡濃度・沈降速度・沈降の係数の式(§84.9・§212・§214・§251)
+                        sed_beta_prof        ! 平衡濃度・沈降速度・沈降の係数の式(§84.9・§212・§214・§252)
   use m_boundary, only : m_boundary_set_ceq   ! 平衡濃度給砂が使う係数の登録(§84.9・§167)
   use m_swflow_enc, only : m_swflow_enc_set_secflow   ! 浮遊砂の二次流の輸送の設定口(§182)
   use m_util, only : rtoa
@@ -56,7 +56,7 @@ module subroutine init_suspend(gm, p, b, list)
       if (esa <= 0.0) then
         call par_stop("list_geomorph: f_esform=3 requires susp_esa > 0 (coefficient alpha of the pickup function)")
       end if
-    case (4)      ! 川の流砂量の式(van Rijn の簡易式)の平衡濃度(§251)。esa は原式の α。流速・水深・粒径だけを使う
+    case (4)      ! 川の流砂量の式(van Rijn の簡易式)の平衡濃度(§252)。esa は原式の α。流速・水深・粒径だけを使う
       esa = gm_param("susp_esa", list%susp_esa, 0.012, "")
       if (esa <= 0.0) then
         call par_stop("list_geomorph: f_esform=4 requires susp_esa > 0 (coefficient of the transport formula)")
@@ -255,7 +255,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
           ! van Rijn の巻き上げ関数(ceq = E / (ρ_s wf)。§214)
           ceq = sed_ceq_vanrijn(gm%sgrav, p%gg, gm%sd50, gm%wf, gm%esa, gm%stausc, taus)
         else if (gm%f_esform == 4) then
-          ! 川の流砂量の式の平衡の水深平均の濃度 C_e(§251)。下で沈降の係数 β を掛けて E = wf·β·C_e にする。
+          ! 川の流砂量の式の平衡の水深平均の濃度 C_e(§252)。下で沈降の係数 β を掛けて E = wf·β·C_e にする。
           ! 斜面に沿うせん断は、同じ水深で同じせん断になる流速(倍率の平方根)で入れる
           uec = s%vv(i,j)
           if (ssh) uec = uec * sqrt(slope_shear_factor(g, s, i, j))
@@ -306,7 +306,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
         ! 平面積平均のまま(§26 の近似)
         be = gm%beta
         if (gm%bprof) be = sed_beta_prof(gm%wf, gm%sck, p%gg, g%rn(i,j), s%vv(i,j), hh)   ! 濃度分布から(§212)
-        if (gm%f_esform == 4) ceq = be * ceq      ! E = wf·β·C_e(沈降 wf·β·C と C = C_e で釣り合う。§251)
+        if (gm%f_esform == 4) ceq = be * ceq      ! E = wf·β·C_e(沈降 wf·β·C と C = C_e で釣り合う。§252)
         fx = gm%wf * (ceq - be * cc) * dtw
         if (sct%have_sect) fx = fx * sect_sigma(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
         if (fx > 0.0) then

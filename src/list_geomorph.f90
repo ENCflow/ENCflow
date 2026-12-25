@@ -164,7 +164,7 @@ module list_geomorph
     integer :: f_esform = 1          ! 平衡濃度(巻き上げ量)の式(1:超過掃流力線形(簡易), 2:板倉・岸,
                                      ! 3:van Rijn の巻き上げ関数(強い流れの減衰つき。§214),
                                      ! 4:川の流砂量の式(van Rijn の簡易式)。流速・水深・粒径だけから決まる平衡の
-                                     !   水深平均の濃度 C_e に近づける。粗度・susp_tausc・sed_rn は使わない。§251)
+                                     !   水深平均の濃度 C_e に近づける。粗度・susp_tausc・sed_rn は使わない。§252)
     real :: susp_d50 = 0.0           ! 浮遊砂の代表粒径 (m)。0 = 既定 0.0002(§62)
     real :: susp_wf = 0.0            ! 沈降速度 (m/s)。0 なら Rubey 式で d50 から導出
     real :: susp_tausc = 0.05        ! 浮遊の限界無次元掃流力 τ*c
@@ -182,9 +182,9 @@ module list_geomorph
     real :: susp_cmax = -9999.0      ! 浮遊砂の体積濃度 hs/(h + hs) の上限(超えた分はその場で河床へ。
                                      ! −9999 = 上限なし。0 < susp_cmax ≤ 1 − fluv_porosity。§183)
     real :: susp_disp_l = -9999.0    ! 浮遊砂の、流れの方向の分散の係数 α_L(D_L = α_L h u*。無次元。
-                                     ! 省略 = susp_disp_t と同じ = 等方。§251)
+                                     ! 省略 = susp_disp_t と同じ = 等方。§252)
     real :: susp_disp_t = -9999.0    ! 同じく、流れを横切る方向の混合の係数 α_T(D_T = α_T h u*。無次元。
-                                     ! 省略 = 0。両方省略 = なし。§251)
+                                     ! 省略 = 0。両方省略 = なし。§252)
 
     integer :: f_bedfines = 0        ! 河床の細粒分の帳簿(0:無効, 1:有効。f_suspend が必須。§84.10)
                                      ! 浮遊砂の浸食を河床に在庫する細粒分 s%sf(出力 Sf)に限る。

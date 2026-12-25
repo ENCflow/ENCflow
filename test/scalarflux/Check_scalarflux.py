@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/scalarflux の判定(スカラーを運ぶ流量の組み替え f_scalar_flux と、浮遊砂の横の混合 susp_disp_t。developer.md §251)。
+"""test/scalarflux の判定(スカラーを運ぶ流量の組み替え f_scalar_flux と、浮遊砂の横の混合 susp_disp_t。developer.md §252)。
 
   python3 Check_scalarflux.py        result_<構成>/・save_<構成>/ を判定する(構成は make_scalarflux.py の CASES)
 

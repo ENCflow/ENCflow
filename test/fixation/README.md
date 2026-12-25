@@ -349,7 +349,7 @@ reference との比較はしません。合否は `Check_fixation.py` と、`Run
 - [斜めのエッジによる数値拡散](../../docs/users_guide/diagonal_diffusion.md) §2・§3 — 浮遊砂を隣の列と混ぜる計算の誤差と、その除き方
 - [規定底面運動](../../docs/users_guide/bedmotion.md) §10 — 地盤の変位と、侵食を測る規則の関係
 - developer.md §84.6(定着)・§84.8(浮遊砂の捕捉と動的粗度)・§84.13(冠水中の減衰と河岸の係数)・§84.12(係数の
-  文献照合)・§84.7(壁際の行の通水能)・§214(van Rijn の巻き上げ関数)・§219(規定底面運動の変位と侵食の基準)・§251(運ぶ流量の組み替えと浮遊砂の横の混合)
+  文献照合)・§84.7(壁際の行の通水能)・§214(van Rijn の巻き上げ関数)・§219(規定底面運動の変位と侵食の基準)・§252(運ぶ流量の組み替えと浮遊砂の横の混合)
 - docs/meander_plan.md §3.4(定着の検討)
 - [test/berode](../berode/README.md)・[test/bendsed](../bendsed/README.md)・[test/repose](../repose/README.md)
 
