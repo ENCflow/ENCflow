@@ -419,7 +419,7 @@ in Part I of the user's guide.
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
 | [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | [street_washoff](../../../examples/street_washoff/en/README.md)<br>[first_flush](../../../examples/first_flush/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[test/wqwash](../../../test/wqwash/en/README.md) |
-| [Arrival time and concentration of a substance spilled into a river](#uc-spill) | [Water quality](wq.md) + [Boundary conditions](boundary.md) | [canal_tracer](../../../examples/canal_tracer/en/README.md)<br>[spill_intake](../../../examples/spill_intake/en/README.md)<br>[test/tracer](../../../test/tracer/en/README.md) |
+| [Arrival time and concentration of a substance spilled into a river](#uc-spill) | [Water quality](wq.md) + [Boundary conditions](boundary.md) | [canal_tracer](../../../examples/canal_tracer/en/README.md)<br>[spill_intake](../../../examples/spill_intake/en/README.md)<br>[test/wqdisp](../../../test/wqdisp/en/README.md)<br>[test/tracer](../../../test/tracer/en/README.md) |
 | [Substances running off paddy fields](#uc-paddy) | [Paddy-field storage](paddy.md) + [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
 | [Runoff of E. coli, nutrients, pesticides](#uc-decay) | [Water quality](wq.md) | [test/sewer_wq](../../../test/sewer_wq/en/README.md) |
 | [Catchment transport of heavy metals and sorbing substances](#uc-metals) | [Water quality](wq.md) + [Sediment and landform change](geomorph.md) | [catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[test/kdpart](../../../test/kdpart/en/README.md) |
@@ -452,8 +452,10 @@ in Part I of the user's guide.
 - The concentration is proportional to the amount released. While the amount is unknown, compute 1 kg and multiply later
   (except in runs with the solubility wq_csat). As long as the flow does not change, the results of a release of 1 hour,
   shifted by 1 hour each and added up, give the concentration of a long one.
-- When the release is shorter than 10 minutes, the peak concentration and the passage time depend on the cell size (the
-  canal_tracer example). The [explanation](wq_models.md#7-horizontal-mixing) describes why and how to compensate.
+- For the peak and the passage time of a substance that entered in a short time, turn on the
+  [river dispersion](wq.md#river-dispersion-wq_disp_l-wq_disp_t) (wq_disp_l, wq_disp_t). Without it, a fine grid gives too high
+  a peak and too short a passage (the canal_tracer example). In catchment runs that represent the river with one cell across,
+  give the values of natural rivers (40–800).
 
 <a id="uc-decay"></a>**Runoff of E. coli, nutrients, pesticides (first-order approximation)**
 - Match the decay coefficient and the settling velocity to the substance.
