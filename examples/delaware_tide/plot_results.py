@@ -8,8 +8,9 @@
   along.svg       川に沿った M2・M4・M6 の振幅と、M2 の遅れ
   others.svg      S2・N2・K1・O1 の振幅と遅れ
   level.svg       平均の水位の、Reedy Point からの上がり方
-  shape.svg       トレントンでの潮位の形(M2・M4・M6 の和)
+  shape.svg       Reedy Point・Philadelphia・Trenton での潮位の形(M2・M4・M6 の和)
   cause.svg       計算方法の違い(ENCflow の 2 つの設定と 1 次元の計算 model_1d.py)と、干潟・湿地の有無で比べる
+  balance.svg     観測の潮から求めた、記念橋の流量(実測と比べる)と、区間ごとの粗度(model_1d.py)
   sens.svg        全ケースの、M2・M4・M6 の振幅の比(計算 ÷ 観測)
 
 量の定義(数表と README):
@@ -406,6 +407,34 @@ def fig_cause(res, one, km):
     save(fig, "cause.svg")
 
 
+def fig_balance(g, km):
+    """観測の潮から求めた (a) 1957-08-21 に記念橋を通った流量と、USGS の実測、(b) 区間ごとの粗度。干潟と湿地にためる水の有無で 2 通り"""
+    import model_1d as M
+    fig, ax = plt.subplots(1, 2, figsize=(11.0, 3.9))
+    what = ((M.sections(g), F.SERIES[1], T("干潟と湿地に水がたまる", "water stored on flats and marshes")), (M.sections(g, marsh=0.0), F.SERIES[4], T("ためない", "none stored there")))
+    ax[0].axhline(0.0, color=F.TEXT2, lw=0.8)
+    ax[1].axhline(mi.BASE["n"], color=F.TEXT2, lw=1.2, ls="--", label=T("この例題の値(0.025)", "value used in this example (0.025)"))
+    ax[1].fill_between([23, 55], 0.0188, 0.0217, color=F.TEXT2, alpha=0.22, lw=0, label=T("泥の底の文献値", "literature values for a mud bed"))
+    for sec, col, name in what:
+        t, q = M.at_bridge(sec)
+        k = (t > 5.5) & (t < 23.0)
+        ax[0].plot(t[k], q[k] / 1000.0, lw=2, color=col, label=name)
+        fit = M.roughness(sec)
+        ax[1].plot([x for a, b, _ in fit for x in (a, b)], [n for _, _, n in fit for _ in "ab"], lw=2, color=col)
+    t, q = M.measured()
+    ax[0].plot(t, q / 1000.0, "o", ms=6, color=F.TEXT, mec="white", mew=0.8, label=T("USGS の実測", "measured by the USGS"), zorder=5)
+    axes(ax[0], T("流量 (1000 m³/s。正は上流向き)", "flow (1000 m³/s, positive = upstream)"), T("(a) 記念橋(51 km)を通る流量、1957 年 8 月 21 日", "(a) Flow through the Memorial Bridge (51 km), 21 August 1957"), km)
+    ax[0].set_xlim(5.5, 23.0)
+    ax[0].set_xlabel(T("東部標準時 (時)", "Eastern Standard Time (h)"))
+    axes(ax[1], T("粗度", "roughness"), T("(b) 観測の M2 の潮に合う粗度", "(b) Roughness that fits the observed M2 tide"), km)
+    ax[1].set_ylim(0.0, 0.045)
+    ax[1].set_xlabel(T("下流の境界からの距離 (km)", "distance from the downstream boundary (km)"))
+    h = [a.get_legend_handles_labels() for a in ax]
+    fig.legend(h[0][0] + h[1][0], h[0][1] + h[1][1], loc="lower center", ncol=5, fontsize=8.5, frameon=False, columnspacing=1.4)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    save(fig, "balance.svg")
+
+
 def fig_sens(res, one, km):
     """全ケースの、計算 ÷ 観測(比べる 9 か所の平均と、最小〜最大)"""
     rows = [(n, res[c]) for c, n in FULL if c in res] + [None] + [(n, res[c]) for c, n in SENS if c in res] + [(T("1 次元の計算", "1D model"), one)]
@@ -430,7 +459,7 @@ def fig_sens(res, one, km):
         for s in ("top", "right"):
             ax[p].spines[s].set_visible(False)
     gap = y[rows.index(None)]
-    ax[0].text(0.02, len(rows) - 0.35, T("7 分潮、32 日", "7 constituents, 32 days"), fontsize=8, color=F.TEXT2, transform=ax[0].get_yaxis_transform(), va="center")
+    ax[0].text(0.02, len(rows) - 0.45, T("7 分潮、32 日", "7 constituents, 32 days"), fontsize=8, color=F.TEXT2, transform=ax[0].get_yaxis_transform(), va="center")
     ax[0].text(0.02, gap, T("M2・M4・M6 だけ、6 日", "M2, M4 and M6 only, 6 days"), fontsize=8, color=F.TEXT2, transform=ax[0].get_yaxis_transform(), va="center")
     fig.tight_layout()
     save(fig, "sens.svg")
@@ -440,6 +469,7 @@ def main():
     g = mi.Grid(mi.BASE)
     km = distance(g)
     fig_setup(g, km)
+    fig_balance(g, km)
     res = {c: analyse(c) for c in mi.CASES if finished(c)}
     if "base" not in res:
         sys.exit("result_base is missing (make run)")

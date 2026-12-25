@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """delaware_tide: 観測所の調和定数・標高・川の流量を取り寄せ、data_noaa/ に書く(要ネットワーク)
 
-  python3 fetch_noaa.py            下の 4 つのファイルを取り直す
+  python3 fetch_noaa.py            下の 5 つのファイルを取り直す
   python3 fetch_noaa.py tide       調和定数だけ(stations.csv と harmonics.csv)
   python3 fetch_noaa.py dem        標高だけ(dem_100m.txt.gz)
   python3 fetch_noaa.py flow       川の流量だけ(discharge.csv)
+  python3 fetch_noaa.py day        1957 年に流量を測った日の予報潮位だけ(tide_1957.csv)
 
 data_noaa/ のファイルは同梱してあるので、例題を動かすだけなら要らない。元のデータは改訂されることがあるので、取り直すと値が
 同梱のものと変わりうる。
@@ -14,9 +15,14 @@ data_noaa/ のファイルは同梱してあるので、例題を動かすだけ
   dem_100m.txt.gz   100 m 格子の標高(cm、整数。基準は NAVD88)。UTM 18N(EPSG:26918)の東西 446〜528 km、南北 4350〜4455 km。
                     1 行目は北端。+20 m より高い所と、タイルのない所は 2000 とする(計算には使わない)
   discharge.csv     川の流量の年平均(m³/s)
+  tide_1957.csv     1957-08-21 に USGS が記念橋で流量を測った日の、NOAA の予報潮位(平均海面から。m、12 分ごと)。時刻は 21 日 0 時からの
+                    世界時(h)
+  bridge_1957.csv   そのときの実測の流量。Miller (1962)、USGS Water-Supply Paper 1586-C、表 1 を手で写したもの(この
+                    スクリプトでは取らない)。東部標準時(h)、水位(ft)、流量(1000 ft³/s。正は上流向き)
 
 取り寄せ先(どれも米国政府の公開データ):
   調和定数・基準面  NOAA CO-OPS の Metadata API  https://api.tidesandcurrents.noaa.gov/mdapi/prod/
+  予報潮位          NOAA CO-OPS の Data API  https://api.tidesandcurrents.noaa.gov/api/prod/
   標高              NOAA NCEI の画像サービス DEM_all から、1/9 秒格子(CUDEM。doi:10.25921/ds9v-ky35)のタイルだけを使う。
                     25 m で取り、4 × 4 個を平均して 100 m にする
   流量              USGS の Statistics Service(01463500 トレントン、01474500 スクールキル川)
@@ -39,6 +45,8 @@ sys.path.insert(0, HERE)
 from geo import utm_to_latlon  # noqa: E402
 
 MDAPI = "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/%s%s.json?units=metric"
+DAY = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&begin_date=19570821&end_date=19570822"
+       "&datum=MSL&station=%s&time_zone=gmt&units=metric&interval=6&format=csv")
 DEM = "https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_all/ImageServer/exportImage"
 FLOW = ("https://waterservices.usgs.gov/nwis/stat/?format=rdb&sites=01463500,01474500"
         "&statReportType=annual&statTypeCd=mean&parameterCd=00060")
@@ -113,6 +121,13 @@ def flow():
     write("discharge.csv", ["usgs_station", "year", "mean_discharge_m3s"], rows)
 
 
+def day():
+    """比べる観測所のうち、記念橋より上流の潮を決めるのに要る 8 か所(Delaware City より上流)"""
+    ids = [s for s, role, _ in STATIONS if role == "compare" and s != "8551910"]
+    level = [[r[1] for r in csv.reader(io.StringIO(get(DAY % s).decode()))][1:] for s in ids]
+    write("tide_1957.csv", ["utc_h_of_21_aug"] + ids, [["%.1f" % (0.1 * k), *v] for k, v in enumerate(zip(*level)) if 60 <= k <= 330 and k % 2 == 0])
+
+
 def write(name, head, rows):
     with open(os.path.join(OUT, name), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
@@ -123,5 +138,5 @@ def write(name, head, rows):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for name in sys.argv[1:] or ("tide", "dem", "flow"):
-        {"tide": tide, "dem": dem, "flow": flow}[name]()
+    for name in sys.argv[1:] or ("tide", "dem", "flow", "day"):
+        {"tide": tide, "dem": dem, "flow": flow, "day": day}[name]()
