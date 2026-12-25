@@ -64,7 +64,7 @@ English labels; the other result figures have Japanese labels (shared with the J
 
 ## Mechanisms needed for the reproduction
 
-![Schematic of the mechanisms](figs/mechanism.png)
+![Schematic of the mechanisms](figs/mechanism.webp)
 
 Schematic (scales exaggerated; plan views have north up). (a)(b) What happens at a river mouth
 without waves. (c)–(f) The shape of the delta as changed by the sand/mud ratio, vegetation and
@@ -116,7 +116,7 @@ sediment](../../../docs/en/users_guide/geomorph.md#suspended-sediment-f_suspend)
 
 ## Geometry and settings
 
-![Set-up](figs/setup.png)
+![Set-up](figs/setup.webp)
 
 Left: initial terrain and boundaries of base (north up). Middle: section along the channel centre.
 Right: size of the domain of each case (origin at the river mouth).
@@ -172,19 +172,17 @@ the time over which fixation weakens while submerged.
 cd examples/delta
 make                                # links to the executables and the inputs (z_*.txt, sd_*.txt; for the tide, sw_tide.txt, tide_m2.txt)
 ./encflow param.txt                 # base (the others: ./encflow param_sand.txt etc.)
-python3 plot_results.py base        # fig_base_evolution.png, fig_base_final.png, fig_base_timeseries.png, timeseries_base.csv
-python3 plot_results.py mechanism   # schematic of the mechanisms, figs/mechanism.png (uses no results)
-python3 plot_results.py setup       # set-up figure, figs/setup.png
-python3 plot_results.py tide        # for the tidal cases also fig_tide_phases.png (flow in the last cycle), fig_tide_series.png (water level, discharge at the mouth)
-python3 plot_results.py tidecmp     # comparison with no tide, figs/tide_cmp.png and figs/tidedom_cmp.png, with the totals (after the four runs)
+make ens                            # inputs and parameter files of the 6 realizations (run them with ./encflow param_ens_w1.txt etc.)
+python3 plot_results.py base        # figures of one case: evolution of the deposit, final landform, time series (for the tidal cases also the flow in the last cycle, the water level and the discharge)
+python3 plot_results.py tidecmp     # stages 6 and 7: comparison with no tide, figures and totals (after the four runs)
+python3 plot_compare.py             # stages 2-4 and the realizations: figures that set cases side by side, with the totals (only the cases with results)
+python3 plot_compare.py table       # totals of the final landform of all cases (emerged land, maximum radius, shoreline radius, number of distributaries)
+python3 plot_results.py mechanism   # schematic of the mechanisms (uses no results; setup draws the set-up figure)
 ```
 
-Plotting needs Python 3 with NumPy and matplotlib. Adding `en` to the arguments writes figures with
-English labels to en/figs/. plot_results.py draws the time evolution of the deposit thickness, the
-final landform and the time series of one case; `<case>_evolution.png`, `<case>_final.png`,
-`<case>_phases.png` and `<case>_series.png` in figs/ are figures of the same form. The scripts for the figures that set cases side by side
-(sandmud, sandmud_timeseries, fixation, wave_cmp, ensemble) and for the totals of the shoreline
-radius and of the number of distributaries are not included in this example.
+Plotting needs Python 3 with NumPy, matplotlib and Pillow. The figures shown in the Japanese README go to figs/; the
+other figures of plot_results.py go to the case directory as `fig_<case>_…`. With `en` among the arguments the figures have
+English labels (those shown in this README go to en/figs/).
 
 ## Results
 
@@ -202,19 +200,27 @@ within a few %.
 
 ### Stage 1: a river mouth without waves — mouth bar, bifurcation, lobes (base)
 
-![Evolution of base](../figs/base_evolution.png)
+![Evolution of base](figs/base_evolution.webp)
 
-- **Mouth bar and bifurcation**: at 150 h of landform time a mouth bar about 1.5 m thick forms in
-  front of the mouth; at 300 h the flow splits around both sides of the bar and the bar becomes
-  land.
-- **Lobes**: at 600–900 h two distributaries extend obliquely forward and lobes grow. The forward
-  advance levels off at 190 m, after which the lateral lobes grow.
-- **Separation of sand and mud**: at 1500 h there are 15.7×10³ m² of emerged land and 194×10³ m³ of
-  deposit (97 % of the supply). The sediment that entered is 39×10³ m³ of sand and 81×10³ m³ of
-  mud (solid volumes); the sand forms the body of the delta and the mud settles thinly over the
-  prodelta 600–800 m outside it (lower right of the figure below).
+- **Mouth bar and bifurcation**: at 150 h of landform time a mouth bar 1–1.8 m thick forms in front of
+  the mouth. At 300 h the flow splits about equally around both sides of the bar (about 40 % each to
+  the north and to the south, across an arc 100 m from the mouth), and the edges of the bar start to
+  become land.
+- **Lobes and switching of the channels**: from 450 h the balance between north and south breaks; at
+  600–1050 h about 80 % of the water goes to the south, and a lobe extends to the southeast of the
+  mouth. As the lobe grows, the flow changes its direction: at 1200–1350 h the share that goes straight
+  ahead of the mouth rises to 40 %, and at 1500 h 60 % of the water goes to the north and starts to
+  build a new lobe. By 1500 h the land has advanced 230 m from the mouth. The set-up is symmetric
+  between north and south, so the first lean to the south has no meaning of its own (see "The shape
+  differs between realizations" in the notes).
+- **Separation of sand and mud**: at 1500 h there are 14.3×10³ m² of emerged land and 193×10³ m³ of
+  deposit (97 % of the supply). The sediment that entered is 31×10³ m³ of sand and 88×10³ m³ of mud
+  (solid volumes; the capacity feed enters with the composition of the bed at the inlet, so it includes
+  the mud mixed in that bed). The sand forms the body of the delta (90 % of it within 200 m of the
+  mouth), and the mud settles thinly over the prodelta outside it (mean thickness 0.4 m at 300–400 m
+  from the mouth and a little less than 0.1 m at 600–800 m; lower right of the figure below).
 
-![Final landform of base](../figs/base_final.png)
+![Final landform of base](figs/base_final.webp)
 
 base at 1500 h. Upper left: ground elevation; upper right: depth; lower left: velocity; lower
 right: mud fraction of the deposit.

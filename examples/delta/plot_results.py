@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 # examples/delta の図化: 堆積厚(Z − Z0000)の時間発展、最終地形・水深・流速・泥割合、
-#   デルタ体積と前進距離の時系列。使い方: python3 plot_results.py <case>(base|baseqb|sand|mud|varq|fix|wave|wfsed)
-#   result_<case>/ を読み、fig_<case>_evolution.png・fig_<case>_final.png・fig_<case>_timeseries.png と
-#   timeseries_<case>.csv を書く。python3 plot_results.py <case> en で英語ラベル版の PNG を en/figs/ に書く
-#   (basename は同じ。timeseries_<case>.csv はケース直下のまま)。
-#   python3 plot_results.py mechanism は機構の模式図 figs/mechanism.png を、setup は設定の図 figs/setup.png
-#   (make_init.py の初期地形から)を書く。どちらも計算結果を使わない。en を足すと en/figs/ に英語版を書く。
-#   段 6・7(潮汐): python3 plot_results.py tide(tidedom)は上の 3 図に加えて fig_<case>_phases.png(最後の 1 周期の
-#   流れ)と fig_<case>_series.png(水位・河口の流量)を書く。3 図は平均潮位(上げ)のフレームで描く。
-#   python3 plot_results.py tidecmp は潮汐なしの基準との比較図 figs/tide_cmp.png(notide と tide)・
-#   figs/tidedom_cmp.png(smallq と tidedom)(en は en/figs/)と数表を書く。
+#   デルタ体積と前進距離の時系列。使い方: python3 plot_results.py <case> [en](base|baseqb|sand|mud|varq|fix|wave|wfsed|…)
+#   result_<case>/ を読み、<case>_evolution.webp・<case>_final.webp・<case>_timeseries.svg と timeseries_<case>.csv を書く。
+#   README に載せた図(SHOWN)は figs/ に、ほかの図は頭に fig_ を付けてケース直下に書く。引数 en で英語ラベルの図を書く
+#   (README の図は en/figs/、ほかの図は fig_en_ を頭に付けて同じ所)。
+#   python3 plot_results.py mechanism は機構の模式図 figs/mechanism.webp を、setup は設定の図 figs/setup.webp
+#   (make_init.py の初期地形から)を書く。どちらも計算結果を使わない。
+#   段 6・7(潮汐): python3 plot_results.py tide(tidedom)は上の 3 図に加えて <case>_phases.webp(最後の 1 周期の
+#   流れ)と <case>_series.svg(水位・河口の流量)を書く。3 図は平均潮位(上げ)のフレームで描く。
+#   python3 plot_results.py tidecmp は潮汐なしの基準との比較図 figs/tide_cmp.webp(notide と tide)・
+#   figs/tidedom_cmp.webp(smallq と tidedom)と数表を書く。
+#   依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
 import sys, os, csv, glob, re
 import numpy as np
 import matplotlib
@@ -22,7 +23,6 @@ def T(ja, en):
 
 
 ARGS = [a for a in sys.argv[1:] if a != "en"]
-FIGDIR = "en/figs" if EN else "."
 matplotlib.rcParams["axes.unicode_minus"] = False
 if EN:
     matplotlib.rcParams["font.family"] = ["DejaVu Sans"]
@@ -35,6 +35,7 @@ else:
         except Exception:
             pass
 import matplotlib.pyplot as plt
+from plot_compare import savefig         # 図の保存(線の図は .svg、面を塗る図は .webp)
 
 # ---------------------------------------------------------------- 模式図・設定の図(計算結果を使わない)
 #   python3 plot_results.py mechanism|setup [en]。既定は figs/、en では en/figs/ に書く
@@ -327,7 +328,7 @@ def _panel_tide(ax):
 
 
 def mechanism():
-    """機構の模式図(計算結果を使わない)。figs/mechanism.png(en は en/figs/)。"""
+    """機構の模式図(計算結果を使わない)。figs/mechanism.webp(en は en/figs/)。"""
     fig = plt.figure(figsize=(16, 8.4))
     gs = fig.add_gridspec(2, 4, hspace=0.18, wspace=0.06, top=0.9, bottom=0.02, left=0.01, right=0.99)
     _panel_section(fig.add_subplot(gs[0, 0:2]))
@@ -346,14 +347,12 @@ def mechanism():
                          T("泥(濁り・プロデルタ)", "mud (turbid water, prodelta)"), T("植生", "vegetation"),
                          T("波の峰", "wave crests"), T("砂の運ばれる向き", "sand transport")],
                loc="upper center", ncol=8, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, 0.995))
-    os.makedirs(SCHEMDIR, exist_ok=True)
-    fig.savefig(os.path.join(SCHEMDIR, "mechanism.png"), dpi=110)
-    plt.close(fig)
+    savefig(fig, os.path.join(SCHEMDIR, "mechanism.webp"), dpi=110)
 
 
 # ---------------------------------------------------------------- 設定の図(make_init.py の入力から)
 def setup():
-    """設定の図(make_init.py が作る初期地形から)。figs/setup.png(en は en/figs/)。"""
+    """設定の図(make_init.py が作る初期地形から)。figs/setup.webp(en は en/figs/)。"""
     import make_init
     from matplotlib.colors import ListedColormap
     z, sd, rows = make_init.build("base")
@@ -429,9 +428,8 @@ def setup():
     ax.set_xlabel(T("河口からの距離 (m)", "distance from the mouth (m)"))
     ax.set_title(T("ケースごとの領域", "Domain of each case"), fontsize=10)
     ax.grid(alpha=0.3)
-    os.makedirs(SCHEMDIR, exist_ok=True)
-    fig.savefig(os.path.join(SCHEMDIR, "setup.png"), dpi=110)
-    plt.close(fig)
+    savefig(fig, os.path.join(SCHEMDIR, "setup.webp"), dpi=110)
+
 
 # ---------------------------------------------------------------- 段 6(潮汐)の図と集計
 #   tide・tidedom は潮の 1/4 周期ごとに出力する(4 枚で 1 周期: 平均潮位の上げ・満潮・平均潮位の下げ・干潮)。
@@ -505,8 +503,8 @@ def finished(c):
 def tidecmp():
     """潮汐なしの基準と潮汐のケースの最終の堆積厚と地盤高の区分(段 6: notide と tide、段 7: smallq と tidedom)。"""
     from matplotlib.colors import ListedColormap
-    pairs = (("tide_cmp.png", (("notide", T("潮汐なし(notide)", "no tide (notide)")), ("tide", T("潮汐あり(tide)", "with tide (tide)")))),
-             ("tidedom_cmp.png", (("smallq", T("潮汐なし(smallq)", "no tide (smallq)")),
+    pairs = (("tide_cmp.webp", (("notide", T("潮汐なし(notide)", "no tide (notide)")), ("tide", T("潮汐あり(tide)", "with tide (tide)")))),
+             ("tidedom_cmp.webp", (("smallq", T("潮汐なし(smallq)", "no tide (smallq)")),
                                   ("tidedom", T("潮汐あり(tidedom)", "with tide (tidedom)")))))
     for fname, cases in pairs:
         if not all(finished(c) for c, _ in cases):
@@ -552,9 +550,7 @@ def tidecmp():
         cb = fig.colorbar(im2, ax=axs[1, :], shrink=0.8, ticks=[0, 1, 2])
         cb.ax.set_yticklabels([T("−1 m 以下(干潮で水中)", "≤ −1 m (under water at low tide)"), T("−1〜+1 m(潮間帯)", "−1 to +1 m (intertidal)"),
                                T("+1 m 以上(満潮でも陸)", "≥ +1 m (land at high tide)")])
-        os.makedirs(SCHEMDIR, exist_ok=True)
-        fig.savefig(os.path.join(SCHEMDIR, fname), dpi=110)
-        plt.close(fig)
+        savefig(fig, os.path.join(SCHEMDIR, fname), dpi=110)
 
 
 def tide_figures(rdir, frames_all, dx, lch=150.0):
@@ -583,8 +579,7 @@ def tide_figures(rdir, frames_all, dx, lch=150.0):
         ax.set_xlabel("x (m)"); ax.set_ylabel("y (m)")
     fig.colorbar(im, ax=axs, shrink=0.7, label=T("流速 |V| (m/s)。矢印 = 流れの向き。黄土色 = 乾いた所",
                                                  "speed |V| (m/s); arrows = flow direction; tan = dry"))
-    fig.savefig(out("fig_%s_phases.png" % case), dpi=110)
-    plt.close(fig)
+    savefig(fig, out("phases.webp"), dpi=110)
     # 時系列: 水位(観測点)と河口の流量
     fig, axs = plt.subplots(2, 1, figsize=(12, 6.4), sharex=True, constrained_layout=True)
     for k, lab in ((1, T("河口の手前の河道", "channel just inside the mouth")), (2, T("河口の前 100 m", "100 m off the mouth")),
@@ -607,8 +602,7 @@ def tide_figures(rdir, frames_all, dx, lch=150.0):
     axs[1].set_ylabel(T("流量 (m³/s)", "discharge (m³/s)")); axs[1].legend(fontsize=8, loc="lower right"); axs[1].grid(alpha=0.3)
     mf = float(re.search(r"^\s*morfac\s*=\s*([0-9.eE+-]+)", open("param_%s.txt" % case).read(), re.M).group(1))
     axs[1].set_xlabel(T("水理時間 (h)(地形時間 = 水理時間 × morfac %g)", "hydraulic time (h) (landform time = hydraulic time × morfac %g)") % mf)
-    fig.savefig(out("fig_%s_series.png" % case), dpi=110)
-    plt.close(fig)
+    savefig(fig, out("series.svg"), dpi=110)
 
 
 case = ARGS[0] if ARGS else "base"
@@ -616,11 +610,18 @@ if case in ("mechanism", "setup", "tidecmp"):
     {"mechanism": mechanism, "setup": setup, "tidecmp": tidecmp}[case]()
     sys.exit(0)
 d = "result_%s" % case
-os.makedirs(FIGDIR, exist_ok=True)
+SHOWN = ("base_evolution", "base_final", "fix_final", "wave_evolution", "wfsed_evolution", "wfsed_final",
+         "tide_phases", "tide_series", "tidedom_phases", "tidedom_series")      # README に載せた図
 
 
-def out(name):                       # 既定はケース直下(従来どおり)。EN では en/figs/
-    return os.path.join(FIGDIR, name) if EN else name
+def out(name):
+    """図の書き先: README に載せた図は figs/(en は en/figs/)、ほかは fig_<case>_…(en は fig_en_<case>_…)としてケース直下"""
+    full = "%s_%s" % (case, name)
+    if os.path.splitext(full)[0] in SHOWN:
+        return os.path.join(SCHEMDIR, full)
+    return ("fig_en_" if EN else "fig_") + full
+
+
 pfile = {"base": "param.txt"}.get(case, "param_%s.txt" % case)
 ptxt = open(pfile).read()
 def pget(key, default):
@@ -666,7 +667,7 @@ for ax, k in zip(axs.flat, idx):
     ax.set_title(T("地形 %.0f h (水理 %.1f h): Δz (m)", "landform %.0f h (hydraulic %.1f h): Δz (m)") % (t * MORFAC / 3600, t / 3600))
     ax.set_xlabel("x (m)"); ax.set_ylabel("y (m)")
 fig.colorbar(im, ax=axs, shrink=0.8, label="Δz = Z − Z0 (m)")
-fig.savefig(out("fig_%s_evolution.png" % case), dpi=110)
+savefig(fig, out("evolution.webp"), dpi=110)
 
 # --- 最終: 標高・水深・流速・細粒分
 n, t = frames[-1]
@@ -687,7 +688,7 @@ if sf is not None:
     axs[1, 1].set_title(T("堆積物に占める泥(細粒分)の割合 Sf/Δz", "mud (fines) fraction of the deposit Sf/Δz")); fig.colorbar(im, ax=axs[1, 1])
 for ax in axs.flat:
     ax.set_xlabel("x (m)"); ax.set_ylabel("y (m)")
-fig.savefig(out("fig_%s_final.png" % case), dpi=110)
+savefig(fig, out("final.webp"), dpi=110)
 
 # --- 時系列: デルタ体積(堆積 bulk)、陸地の最大前進、陸化面積、浅瀬の面積
 rows = []
@@ -707,7 +708,7 @@ axs[1].plot(rows[:, 0], rows[:, 2], "o-"); axs[1].set_ylabel(T("河口からの�
 axs[2].plot(rows[:, 0], rows[:, 3] / 1e3, "o-", label=T("陸化 (h<0.05)", "emerged land (h<0.05)")); axs[2].plot(rows[:, 0], rows[:, 4] / 1e3, "s-", label=T("浅瀬 (h<0.5)", "shallows (h<0.5)"))
 axs[2].set_ylabel(T("面積 (10³ m²)", "area (10³ m²)")); axs[2].legend()
 for ax in axs: ax.set_xlabel(T("地形時間 (h)", "landform time (h)")); ax.grid(alpha=0.3)
-fig.savefig(out("fig_%s_timeseries.png" % case), dpi=110)
+savefig(fig, out("timeseries.svg"), dpi=110)
 print("final: morph %.0f h, deposit %.0f m3, land advance %.0f m, land area %.0f m2" % (rows[-1, 0], rows[-1, 1], rows[-1, 2], rows[-1, 3]))
 if case in ("tide", "tidedom"):
     tide_figures(d, frames_all, DX, LCH)

@@ -133,7 +133,11 @@ inflow Q and a mud concentration inflow_cs (volume concentration
 reach delivers the equilibrium load); mud: f_suspend with an effective settling
 velocity given directly (susp_wf about 1 mm/s, the cohesive-mud reading) +
 f_bedfines=1 (only deposited mud is resuspended). fluv_slope=1 (spreads sand
-over the bar flanks) and f_repose=1 are essential; f_secflow is not used.
+over the bar flanks) and f_repose=1 are essential; f_secflow is not used. When the
+grid is coarse for the width of the channel (5 m for 30 m in the example), set
+`f_dry_head_cap = 2`: with the default 4, a channel between banks one cell wide runs
+straight offshore, and neither a mouth bar nor a bifurcation forms ("Edges of a channel
+where sand is deposited" in the [limits of the edge-depth cap](dry_head_cap.md#4-limits-of-3)).
 morfac 100-200 for 1000-4000 h of morphological time (a 1000 m wide delta from
 a 30 m wide channel needs about 4000 h and 1e6 m3 of supply; the domain should
 extend 1500 m seaward and +-1300 m sideways). Expected behaviour: the more mud,

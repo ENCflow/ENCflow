@@ -52,7 +52,7 @@
 
 ## 再現に必要な機構
 
-![機構の模式図](figs/mechanism.png)
+![機構の模式図](figs/mechanism.webp)
 
 模式図(縮尺は誇張。平面は上が北)。(a)(b) 波のない河口で起きること。(c)〜(f) 砂泥比・植生・
 波で変わるデルタの形。(g) 潮汐の影響(段 6・7)。括弧内は対応するケース。
@@ -97,7 +97,7 @@
 
 ## 幾何と設定
 
-![設定](figs/setup.png)
+![設定](figs/setup.webp)
 
 左: base の初期地形と境界(上が北)。中: 河道の中心の縦断。右: ケースごとの領域の大きさ(河口を
 原点に)。
@@ -147,19 +147,17 @@ c_τ は定着しきったときの侵食の閾値の増分比(粗度の増分�
 cd examples/delta
 make                                # 実行ファイルへのリンクと入力(z_*.txt・sd_*.txt、潮汐の sw_tide.txt・tide_m2.txt)
 ./encflow param.txt                 # base(ほかは ./encflow param_sand.txt など)
-python3 plot_results.py base        # fig_base_evolution.png・fig_base_final.png・fig_base_timeseries.png・timeseries_base.csv
-python3 plot_results.py mechanism   # 機構の模式図 figs/mechanism.png(計算結果を使わない)
-python3 plot_results.py setup       # 設定の図 figs/setup.png
-python3 plot_results.py tide        # 潮汐のケースは fig_tide_phases.png(最後の 1 周期の流れ)・fig_tide_series.png(水位・河口の流量)も
-python3 plot_results.py tidecmp     # 潮汐なしとの比較図 figs/tide_cmp.png・figs/tidedom_cmp.png と数表(4 ケースの計算の後)
+make ens                            # 実現ごとの違いを見る 6 実現の入力と設定(./encflow param_ens_w1.txt などで回す)
+python3 plot_results.py base        # 1 ケースの図: 堆積厚の時間発展・最終地形・時系列(潮汐のケースは、最後の 1 周期の流れと水位・流量も)
+python3 plot_results.py tidecmp     # 段 6・7 の、潮汐なしとの比較の図と数表(4 ケースの計算の後)
+python3 plot_compare.py             # 段 2〜4 と実現ごとの違いの、ケースを並べた図と数表(結果のあるものだけ)
+python3 plot_compare.py table       # 全ケースの最終の指標の数表(陸化・最大半径・汀線半径・分流路の本数)
+python3 plot_results.py mechanism   # 機構の模式図(計算結果を使わない。setup は設定の図)
 ```
 
-図化には Python 3 と NumPy・matplotlib が要ります。引数に `en` を足すと、英語ラベルの図を
-en/figs/ に書きます。plot_results.py が描くのは 1 ケースの堆積厚の時間発展・最終地形・時系列で、
-figs/ の `<ケース>_evolution.png`・`<ケース>_final.png`・`<ケース>_phases.png`・`<ケース>_series.png` は
-これと同じ形式の図です。ケースを並べた
-比較の図(sandmud・sandmud_timeseries・fixation・wave_cmp・ensemble)と、汀線半径・分流路の本数の
-集計のスクリプトは、この例題に含まれていません。
+図化には Python 3 と NumPy・matplotlib・Pillow が要ります。この README に載せた図は figs/ に、plot_results.py が描く
+ほかの図は `fig_<ケース>_…` の名前でケース直下に書きます。引数に `en` を足すと、英語ラベルの図を書きます
+(README の図は en/figs/)。
 
 ## 結果
 
@@ -173,17 +171,21 @@ figs/ の `<ケース>_evolution.png`・`<ケース>_final.png`・`<ケース>_p
 
 ### 段 1: 波のない河口 — 河口砂州・分岐・ローブ(base)
 
-![base の時間発展](figs/base_evolution.png)
+![base の時間発展](figs/base_evolution.webp)
 
-- **河口砂州と分岐**: 地形 150 h で河口の前に厚さ 1.5 m ほどの河口砂州ができ、300 h で流れが砂州の
-  両脇へ分かれて、砂州が陸になります。
-- **ローブ**: 600〜900 h で 2 本の分流路が斜め前方へ伸び、ローブが育ちます。前方への前進は 190 m で
-  頭打ちになり、その後は側方のローブが育ちます。
-- **砂と泥の分かれ**: 1500 h で陸化 15.7×10³ m²、堆積 194×10³ m³(供給の 97 %)。入った土砂は砂
-  3.9 万 m³・泥 8.1 万 m³(固体の体積)で、砂はデルタの本体に、泥はその外側 600〜800 m の
-  プロデルタに薄く積もります(下の図の右下)。
+- **河口砂州と分岐**: 地形 150 h で河口の前に厚さ 1〜1.8 m の河口砂州ができます。300 h には流れが砂州の
+  両脇へほぼ等しく分かれ(河口から 100 m の円弧で、北と南へ 4 割ずつ)、砂州の縁が陸になり始めます。
+- **ローブと流路の乗り換え**: 450 h から北と南の釣り合いが崩れ、600〜1050 h には水の 8 割前後が南へ
+  回って、河口の南東へローブが伸びます。ローブが育つと流れは向きを変え、1200〜1350 h には河口の正面へ
+  向かう水が 4 割に増え、1500 h には 6 割が北へ向かって、新しいローブを作り始めます。陸は 1500 h までに
+  河口から 230 m 前進します。
+  この設定は北と南が対称なので、先に南へ偏ったことに意味はありません(「注意」の「形は実現ごとに違う」)。
+- **砂と泥の分かれ**: 1500 h で陸化 14.3×10³ m²、堆積 193×10³ m³(供給の 97 %)。入った土砂は砂
+  3.1 万 m³・泥 8.8 万 m³(固体の体積。容量給砂は入口の河床の組成で入るので、河床に混じった泥を含む)で、
+  砂はデルタの本体に(9 割が河口から 200 m 以内)、泥はその外側のプロデルタに薄く積もります(平均の
+  厚さは、河口から 300〜400 m で 0.4 m、600〜800 m で 0.1 m 弱。下の図の右下)。
 
-![base の最終地形](figs/base_final.png)
+![base の最終地形](figs/base_final.webp)
 
 base の地形 1500 h。左上: 地盤高、右上: 水深、左下: 流速、右下: 堆積物に占める泥の割合。
 

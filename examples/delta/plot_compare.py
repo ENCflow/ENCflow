@@ -2,13 +2,13 @@
 """delta のケースを並べた比較の図と指標(各ケースを計算した後に実行する)。
 
   python3 plot_compare.py [en]            # 下の全部(結果のあるものだけ)
-  python3 plot_compare.py sandmud [en]    # 段 2: figs/sandmud.png・sandmud_timeseries.png と数表(sand・mud)
-  python3 plot_compare.py fixation [en]   # 段 3: figs/fixation.png と数表(varq・fixstrong・fix)
-  python3 plot_compare.py wave [en]       # 段 4: figs/wave_cmp.png と数表(baseqb・wave_lsm0・wave)
-  python3 plot_compare.py ensemble [en]   # 実現ごとの違い: figs/ensemble.png と数表(make ens の 6 実現)
+  python3 plot_compare.py sandmud [en]    # 段 2: figs/sandmud.webp・sandmud_timeseries.svg と数表(sand・mud)
+  python3 plot_compare.py fixation [en]   # 段 3: figs/fixation.webp と数表(varq・fixstrong・fix)
+  python3 plot_compare.py wave [en]       # 段 4: figs/wave_cmp.webp と数表(baseqb・wave_lsm0・wave)
+  python3 plot_compare.py ensemble [en]   # 実現ごとの違い: figs/ensemble.webp と数表(make ens の 6 実現)
   python3 plot_compare.py table [en]      # 指標の数表だけ(全ケースの最終の出力)
 
-引数 en で英語ラベルの図を en/figs/ に書く。
+引数 en で英語ラベルの図を en/figs/ に書く。依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
 
 指標の定義(README「結果」の冒頭と同じ。河口 = 海岸線 x = LCH 上の河道の中心):
   陸化        河口より沖(x > LCH)で水深 h < 0.05 m のセルの面積
@@ -37,6 +37,35 @@ FIGDIR = "en/figs" if EN else "figs"
 
 def T(ja, en):
     return en if EN else ja
+
+
+def find_figsave():
+    """test/Scripts/figsave.py を親のディレクトリからたどって読み込む。見つからなければ(スクリプトをリポジトリの外に
+    写したとき)None"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        cand = os.path.join(d, "test", "Scripts")
+        if os.path.isfile(os.path.join(cand, "figsave.py")):
+            sys.path.insert(0, cand)
+            import figsave
+            return figsave
+        up = os.path.dirname(d)
+        if up == d:
+            return None
+        d = up
+
+
+FIGSAVE = find_figsave()
+
+
+def savefig(fig, path, dpi=100):
+    """図を保存して閉じる(線の図は .svg、面を塗る図は .webp。plot_results.py からも使う)"""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    if FIGSAVE is not None:
+        FIGSAVE.save(fig, path, dpi=dpi)
+    else:                        # リポジトリの外: PNG で描く
+        fig.savefig(os.path.splitext(path)[0] + ".png", dpi=dpi)
+    plt.close(fig)
 
 
 if not EN:
@@ -216,15 +245,14 @@ def compare(cases, th, fname, figsize):
         row_print(c.case, c, n, m)
         im = dz_panel(ax, c, n, mtitle(lab, m))
     fig.colorbar(im, ax=axs, shrink=0.7, label="Δz (m)")
-    fig.savefig(os.path.join(FIGDIR, fname), dpi=100)
-    plt.close(fig)
+    savefig(fig, os.path.join(FIGDIR, fname))
     print()
 
 
 def sandmud():
     cs = [(k, lab) for k, lab in (("sand", T("砂の多い sand(泥の流入濃度 0.00015)", "sand-rich (mud inflow conc. 0.00015)")),
                                    ("mud", T("泥の多い mud(泥の流入濃度 0.001)", "mud-rich (mud inflow conc. 0.001)"))) if have(k)]
-    compare(cs, 4000.0, "sandmud.png", (13, 5.5))
+    compare(cs, 4000.0, "sandmud.webp", (13, 5.5))
     if not cs:
         return
     fig, axs = plt.subplots(1, 4, figsize=(18, 4), constrained_layout=True)
@@ -244,22 +272,21 @@ def sandmud():
         a.set_xlabel(T("地形時間 (h)", "landform time (h)"))
         a.grid(alpha=0.3)
         a.legend(fontsize=8)
-    fig.savefig(os.path.join(FIGDIR, "sandmud_timeseries.png"), dpi=100)
-    plt.close(fig)
+    savefig(fig, os.path.join(FIGDIR, "sandmud_timeseries.svg"))
 
 
 def fixation():
     compare([("varq", T("流量の変動だけ(varq)", "discharge variation only (varq)")),
              ("fixstrong", T("参考: 冠水で弱まらない強い定着(c_τ 10、T_fix 20 h)", "reference: strong fixation not weakened when submerged")),
              ("fix", T("定着+冠水の減衰+河岸の係数+側岸侵食(fix)", "fixation + submerged decay + bank coeff. + bank erosion (fix)"))],
-            4000.0, "fixation.png", (18, 5.8))
+            4000.0, "fixation.webp", (18, 5.8))
 
 
 def wave():
     compare([("baseqb", T("波なし(baseqb)", "no waves (baseqb)")),
              ("wave_lsm0", T("参考: 波あり、汀線の向きをセル半径の核で(wave_lsm = 0)", "reference: waves, shoreline orientation with the cell-radius kernel")),
              ("wave", T("波あり(wave。wave_lsm = 10 m)", "waves (wave; wave_lsm = 10 m)"))],
-            1500.0, "wave_cmp.png", (18, 4.6))
+            1500.0, "wave_cmp.webp", (18, 4.6))
 
 
 def ensemble():
@@ -294,8 +321,7 @@ def ensemble():
         ax.set_title(T("実現の間の標準偏差 (m)", "standard deviation between realizations (m)"), fontsize=9)
         fig.colorbar(im2, ax=axs.flat[7], shrink=0.8)
     fig.colorbar(im, ax=axs, shrink=0.6, label="Δz (m)")
-    fig.savefig(os.path.join(FIGDIR, "ensemble.png"), dpi=100)
-    plt.close(fig)
+    savefig(fig, os.path.join(FIGDIR, "ensemble.webp"))
 
 
 def table():
@@ -313,7 +339,6 @@ def table():
 
 
 if __name__ == "__main__":
-    os.makedirs(FIGDIR, exist_ok=True)
     todo = ARGS or ["sandmud", "fixation", "wave", "ensemble"]
     for a in todo:
         {"sandmud": sandmud, "fixation": fixation, "wave": wave, "ensemble": ensemble, "table": table}[a]()
