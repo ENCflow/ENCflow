@@ -402,6 +402,9 @@ def draw_spread(number=9998):
     for key, mark, ls in (("left", "o", "-"), ("right", "s", "--")):
         axes[2].plot(km, [v[key] for v in val["sec1"]], color=C_SEC1, ls=ls, lw=1.8)
         axes[2].plot(km, [v[key] for v in obs], mark, ms=5, color=C_MEAS, mfc=C_MEAS if key == "left" else "white")
+    for mark, ls, face, text in (("o", "-", C_MEAS, L("左岸", "Left bank")), ("s", "--", "white", L("右岸", "Right bank"))):
+        axes[2].plot([], [], color=C_SEC1, ls=ls, lw=1.8, marker=mark, ms=5, mfc=face, mec=C_MEAS, label=text)
+    axes[2].legend(loc="upper left")
     axes[2].set_ylabel(L("岸の濃度 / 断面の平均", "Concentration at the bank / section mean"))
     axes[2].set_title(L("(c) 両岸の濃度", "(c) Concentration at the banks"))
     for ax in axes:
@@ -482,7 +485,7 @@ def tables():
     print(f"{base}: water-surface slope {f['slope']:.6f} (measured {mi.SLOPE}), computed minus assumed water level {f['off'][0]:+.2f} to {f['off'][1]:+.2f} m, "
           f"discharge {f['q'][0]:.1f}-{f['q'][1]:.1f} m3/s (measured {mi.DISCHARGE:.1f}), highest velocity {f['umax']:.2f} m/s")
     p = f["points"]
-    show("Table 1  Velocity 5.3 km below the bridge (m/s)", ["Distance from the left bank (m)", "Measured", "Computed"],
+    show("Velocity 5.3 km below the bridge (m/s; panel (f) of setup.webp)", ["Distance from the left bank (m)", "Measured", "Computed"],
          [[f"{a * FT:.0f}", f"{b * FT:.2f}", f"{c * FT:.2f}"] for a, b, c in p])
     print(f"\nmean of the points {p[:, 1].mean() * FT:.2f} / {p[:, 2].mean() * FT:.2f}, root mean square difference {np.sqrt(((p[:, 1] - p[:, 2]) ** 2).mean()) * FT:.2f} m/s")
     main = [c for c in ("sec1", "bridge") if c in done]
@@ -490,18 +493,22 @@ def tables():
     obs = [val[base][k][0] for k in range(10)]
     cell = lambda q, k, form, s=1.0: " / ".join(format(v * s, form) for v in [obs[k][q]] + [val[c][k][1][q] for c in main])  # noqa: E731
     names = " / ".join(["measured"] + main)
-    show(f"Table 2  Position and spread of the dye ({names})",
+    show(f"Table 1  Position and spread of the dye ({names})",
          ["Section", "Distance (km)", "Centroid, distance from the left bank / width (%)", "Standard deviation (m)"],
          [[f"{k + 1}", f"{mi.XS[k] / 1000:.2f}", cell("centre", k, ".0f", 100 / mi.WS[k]), cell("sigma", k, ".0f")] for k in range(10)])
-    show(f"Table 3  Concentration / section mean ({names})", ["Section", "Distance (km)", "Peak", "Left bank", "Right bank"],
+    show(f"Table 2  Concentration / section mean ({names})", ["Section", "Distance (km)", "Peak", "Left bank", "Right bank"],
          [[f"{k + 1}", f"{mi.XS[k] / 1000:.2f}", cell("peak", k, ".2f"), cell("left", k, ".2f"), cell("right", k, ".2f")] for k in range(10)])
+    for c in main:
+        print(f"\n{c}, computed against measured, sections 1-10: centroid (m) " + " ".join(f"{b['centre'] - a['centre']:+.0f}" for a, b, _ in val[c])
+              + "; ratio of the standard deviation " + " ".join(f"{b['sigma'] / a['sigma']:.2f}" for a, b, _ in val[c])
+              + "; difference in the shape " + " ".join(f"{e:.2f}" for _, _, e in val[c]))
     rows = []
     for c in done:
         a, b, e = scores(c)
         m = mixing(c)
         last = val[c][9][1]
         rows.append([f"`{c}`", f"{100 * a:.1f}", f"{b:.2f}", f"{e:.2f}", f"{m[0]:.2f}", f"{m[1]:.2f}", f"{last['peak']:.2f}", f"{last['left']:.2f}", f"{last['right']:.2f}"])
-    show("Table 4  All cases (sections 2-10)", ["Case", "Difference in the centroid (% of the width)", "Standard deviation, ratio to the measurement",
+    show("Table 3  All cases (sections 2-10)", ["Case", "Difference in the centroid (% of the width)", "Standard deviation, ratio to the measurement",
                                                 "Difference in the shape", "Mixing at work, sections 2-5", "Mixing at work, sections 6-10",
                                                 "Section 10: peak", "Section 10: left bank", "Section 10: right bank"], rows)
     print(f"\nmeasured at section 10: peak {obs[9]['peak']:.2f}, left bank {obs[9]['left']:.2f}, right bank {obs[9]['right']:.2f}")
