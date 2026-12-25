@@ -500,7 +500,8 @@ does not act in two places.
 0.96 to 1.06 times that of a shallow water solution on a fine grid (1.07 to 1.75 times with 3; Figure 5(d);
 [test/gateflow](../../../test/gateflow/en/README.md)). In straight channels, on uniform slopes and in valleys, $`c = 0`$ and
 the result is exactly the same as with 3. With a moving bed, tiny irregularities of the ground along a bank get a correspondingly
-tiny $`c`$, and the last digits of the results may change. The remaining differences are in §7.
+tiny $`c`$, and the last digits of the results may change. The remaining differences are in §7,
+and the changes from 3 to 4 seen in the examples in §8.3.
 
 **Where it can be used.** It acts only with the full dynamic wave (`f_govequation = 0`) and the momentum-conserving advection
 schemes (`f_advection_scheme = 2` and `3`); otherwise it is the same as 3 (the start-up message says so). Keep
@@ -779,7 +780,7 @@ conveyance.
 | Situation | Setting | Reason |
 |---|---|---|
 | Most computations | the defaults (`f_opening_dynamic = 3`; `p_diagratio` and `f_bank_opening` also at their defaults) | §5.3 |
-| An opening a few cells wide in a wall (a gate, a breach, a gap between buildings) is computed from the terrain, without the formula of a structure, and its discharge matters | `f_opening_dynamic = 4` (the three settings of the advection term at their defaults; `f_dry_head_cap` at its default or 5) | §5.4; for the remaining differences see "The corners of narrow openings" in §7 |
+| An opening a few cells wide in a wall (a gate, a breach, a gap between buildings) is computed from the terrain, without the formula of a structure, and its discharge matters; or the rise of the level at a junction close to a right angle matters | `f_opening_dynamic = 4` (the three settings of the advection term at their defaults; `f_dry_head_cap` at its default or 5) | §5.4; for the remaining differences see "The corners of narrow openings" in §7, for the changes in the examples §8.3 |
 | Longshore current along a beach of uniform slope (driven by waves or wind) | `f_opening_dynamic = 2` | first item of §7 |
 | Reassigning only where there is a channel mask | `f_opening_dynamic = 1` | an earlier default; has no effect without a channel mask (`fn_rw`) |
 | Reproducing runs calibrated with an earlier version | the defaults of that version ("Settings that reproduce earlier results" in the table of §11) | return the defaults of the advection term and `f_dry_head_cap` together |
@@ -804,6 +805,42 @@ conveyance.
 - **Computations with sediment**: the reassignment also applies to the
   passage widths of bedload. Calibrate the bed shear stress and sediment
   transport with the setting you will use.
+
+### 8.3 What 4 changes in the examples
+
+The examples in which an opening in a wall, a right-angled junction or the corner of a wall affects the result, recomputed with
+only `f_opening_dynamic` set to 4. Unless they say otherwise, the text and the figures of these examples are computed with
+the default, 3. "Difference" is the difference from the measurement or from a shallow-water solution obtained with another
+method.
+
+| Example | Quantity | 3 → 4 | Difference |
+|---|---|---|---|
+| [confluence_backwater](../../../examples/confluence_backwater/en/README.md), supplement 3 | level of the main river upstream of a right-angled junction (main river 600 and tributary 400 m³/s; 300 and 700 m³/s) | 12.69 → 12.79 m, 12.79 → 12.98 m | smaller (a solution with another method: 12.84 m, 13.04 m) |
+| [Test 6A of ea_2d_benchmark](../../../examples/ea_2d_benchmark/test6/en/README.md) | discharge of the gate ÷ measurement | 1.15 → 1.08 | smaller |
+| [dambreak_bend](../../../examples/dambreak_bend/en/README.md) | position of the bore travelling back from the bend at 14 s | 3.00 → 2.77 m | smaller (measured 2.80 m) |
+| [breach_flume](../../../examples/breach_flume/en/README.md) | volume of water through a breach given only by its width ÷ measurement (tests 38 and 53) | 1.09 → 1.08, 1.15 → 1.14 | slightly smaller |
+| [toce_urban](../../../examples/toce_urban/en/README.md) | RMSE of the depth among the buildings (inflow Low; aligned, staggered, aligned with side walls, staggered with side walls) | 0.88 → 0.92, 1.05 → 1.04, 0.74 → 0.72, 0.74 → 0.66 cm | larger in one, smaller in three |
+| [breach_forest](../../../examples/breach_forest/en/README.md) | RMSE of the depth on the coarse grids (10 cm without and with trees, 25 cm without and with trees) | 7.4 → 7.6, 4.6 → 5.9, 7.7 → 7.4, 7.0 → 6.0 mm | larger at 10 cm, smaller at 25 cm |
+| [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md) | maximum force on a box in the rows of buildings (no forest, 4 rows, 8 rows) | 113 → 131, 81 → 91, 56 → 61 N | larger (measured 100, 60, 46 N) |
+| [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) | maximum level, mean of the 9 points in the harbor | 7.9 → 7.3 cm | larger (measured 9.0 cm) |
+| [levee_breach](../../../examples/levee_breach/en/README.md) | peak discharge through the main breach (15 cells wide) and water into the landside; discharge through the breaches 5 cells and 1 cell wide of the supplement | 630 → 606 m³/s, 4.79 → 4.65 million m³, 138 → 127 m³/s, 34 → 26 m³/s | nothing to compare with |
+| [sediment_bypass](../../../examples/sediment_bypass/en/README.md) | discharge into the one-cell-wide tunnel in the big flood, deposit in the reservoir and its capacity after 5 years | about 270 → about 260 m³/s, 0.28 → 0.32 million m³, 90 → 89 % | nothing to compare with |
+| [timberyard](../../../examples/timberyard/en/README.md) | largest volume of timber in the town behind a tide wall with open gates | 34,158 → 32,041 m³ | nothing to compare with |
+| [tsunami_town](../../../examples/tsunami_town/en/README.md) | debris deposited in the town behind a seawall with openings | 41,566 → 40,449 m³ | nothing to compare with |
+| the terrain of [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) | level just upstream of the dam when 200 m³/s passes through the fully open gate, 2 cells wide (steady trial with water only) | 102.00 → 102.20 m | nothing to compare with |
+
+- **For steady openings and right-angled junctions**, 4 comes closer to the solution on a fine grid or of another method. Use 4
+  when the discharge of an opening or the rise of the level at a junction is what you want.
+- **Against experiments**, the difference shrinks in some examples and grows in others, probably because the difference from a
+  measurement also has causes other than the discharge of the opening (flow that the hydrostatic shallow-water equations cannot
+  represent, the way the boundary is given, friction). In tsunami_harbor less water rounds the corners at the harbor mouth, and a
+  level that was already low falls further. In tsunami_mangrove less water passes between the buildings and more piles up in
+  front of them, and a force that was already large grows. Do not expect 4 to bring a computation around buildings or
+  breakwaters closer to a measurement.
+- **In your own computation**, if an opening or a junction governs the result, run both 3 and 4 and read the difference as the
+  uncertainty due to the way openings are represented. In the examples above it was 1–8 % (25 % at the breach 1 cell wide) for
+  the discharge of an opening, and 3–15 % for the flooding, sedimentation, levels and forces beyond it.
+- The table lists all the examples that were recomputed; the others have not been compared.
 
 <a id="parameters"></a>
 
