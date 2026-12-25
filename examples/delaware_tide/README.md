@@ -182,7 +182,7 @@ make scan         # 1 次元の計算の表と、観測の潮から求めた橋�
 | 上流の M2 が小さく、平均の水位が上がりすぎる(既定の設定) | 幅が数セルの斜めの川に、既定のエッジ水深の規則が付ける余分な抵抗 | エッジ水深をそろえると、どちらも観測に近づく。1 次元の計算の M2 とも合う |
 | Marcus Hook の M2 が、エッジ水深をそろえても 1 割小さい | 粗度を川全体で 1 つの値にしたこと | 観測の潮に合う粗度は、Marcus Hook までの泥の区間で 0.021、その上流で 0.024〜0.032 |
 | K1・O1 が 1 時間ほど遅れ、M4 が小さい | 分かっていない。干潟と湿地に出入りする水の量に敏感 | 湿地に水をためない計算では、K1・O1 は合うが、M4 は大きすぎ、川を通る流量も実測の 6〜7 割に減る |
-| M6 が大きい | 水深方向の流れを解かない計算に共通のずれとみられる | 1 次元の計算と、断面平均の研究でも約 2 倍。3 次元のモデルでは、大きめに出ない |
+| M6 が大きく、S2・N2 が M2 に比べて小さい | 底の摩擦を、水深平均の流速の 2 乗で表していることとみられる | 1 次元の計算でも同じで、摩擦の半分を流速の 1 乗に比例させると、どちらも縮む。水深方向の流れを解く 3 次元のモデルでは起こらない |
 
 ![計算方法の違いと、干潟・湿地の有無の影響](figs/cause.svg)
 
@@ -307,6 +307,8 @@ make scan         # 1 次元の計算の表と、観測の潮から求めた橋�
 - **M2 の振幅だけで合い方を判断しません。** 遅れ・M4・M6・1 日周期の成分・平均の水位は、原因ごとにずれ方が違うので、原因を分ける手がかりになります。
 - **主な分潮は、まとめて与えます。** 底の摩擦は流速の 2 乗に比例するので、分潮どうしが影響し合います。M2・M4・M6 だけを与えた計算は、
   7 分潮の計算より M2 が @@、M6 が @@ 大きく出ました。
+- **M6 と S2・N2 は、割り引いて読みます。** 水深平均の計算では、M6 は大きめに、S2・N2 は M2 に比べて小さめに出ます。粗度を変えても、この組み合わせは
+  直りません。
 - **1 か月より長く計算します。** M2 と N2 は周期が近く、分けるには 27.6 日より長い記録が要ります。15 日の記録で分けると、M2 の振幅が、
   選ぶ期間によって最大 5 % 小さく出ました(1 次元の計算での試算)。
 
@@ -371,6 +373,7 @@ make scan         # 1 次元の計算の表と、観測の潮から求めた橋�
 [^chow]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill.(粗度係数の表。原文は未照合)
 [^alizad]: Alizad, K., Hagen, S. C., Medeiros, S. C., Bilskie, M. V., Morris, J. T., Balthis, L. and Buckel, C. A. (2018): Dynamic responses and implications to coastal wetlands and the surrounding regions under sea level rise. *PLoS ONE*, 13(10), e0205176. <https://doi.org/10.1371/journal.pone.0205176>(湿地の草の量ごとの粗度係数)
 [^dong]: Dong, H., Schuttelaars, H. and De Mulder, T. (2025): A new methodology for explaining nonlinear tidal processes: case study of the Delaware Estuary. *Proceedings of the 41st IAHR World Congress*, 1646–1654. <https://doi.org/10.64697/978-90-835589-7-4_41WC-P1666-cd>
+[^cai]: Cai, H., Toffolon, M., Savenije, H. H. G., Yang, Q. and Garel, E. (2018): Frictional interactions between tidal constituents in tide-dominated estuaries. *Ocean Science*, 14, 769–782. <https://doi.org/10.5194/os-14-769-2018>(弱い成分に効く摩擦の強さは、Jeffreys (1970) などの結果の紹介)
 [^drbc]: Chen, F., Zheng, L., Amidon, T., Suk, N. and Kavanagh, K. B. (2024): *Modeling Eutrophication Processes in the Delaware River Estuary: Three-Dimensional Hydrodynamic Model*. DRBC Report No. 2024-4, Delaware River Basin Commission.
 [^whitehouse]: Whitehouse, R. J. S. and Chesher, T. J. (1994): *Seabed Roughness in Tidal Flows: A Review of Existing Measurements*. Report SR 360, HR Wallingford. <https://eprints.hrwallingford.com/id/eprint/348/>(表 1。Soulsby (1990) の値)
 [^miller]: Miller, E. G. (1962): *Observations of Tidal Flow in the Delaware River*. U.S. Geological Survey Water-Supply Paper 1586-C. <https://doi.org/10.3133/wsp1586C>

@@ -191,7 +191,7 @@ The causes were separated with runs that change one condition at a time and with
 | M2 is too small upstream and the mean level rises too much (default setting) | Extra resistance that the default rule for the edge depth adds in an oblique river only a few cells wide | Matching the edge depths brings both closer to the observations. M2 then also agrees with the one-dimensional model |
 | M2 at Marcus Hook is a tenth too small even with matched edge depths | One value of the roughness for the whole river | The roughness that fits the observed tide is 0.021 in the muddy reach up to Marcus Hook and 0.024 to 0.032 above it |
 | K1 and O1 are about an hour late, and M4 is too small | Not known. Both are sensitive to the amount of water that enters and leaves the flats and marshes | When no water is stored in the marshes, K1 and O1 fit, but M4 is too large and the flow through the river drops to 60 to 70 % of the measured flow |
-| M6 is too large | Probably common to computations that do not resolve the flow over the depth | It is also about twice too large in the one-dimensional model and in a published cross-sectional model. It is not too large in three-dimensional models |
+| M6 is too large, and S2 and N2 are too small compared with M2 | Probably the friction at the bed, taken as the square of the depth-averaged velocity | The one-dimensional model does the same, and both differences shrink when half of its friction is made proportional to the velocity itself. They do not appear in three-dimensional models, which resolve the flow over the depth |
 
 ![Effect of the method of computation, and of the flats and marshes](figs/cause.svg)
 
@@ -333,6 +333,8 @@ The ratios were computed from the amplitudes in the tables of the reports. The p
   each cause, so they help to separate the causes.
 - **Give the main constituents together.** Friction at the bed is proportional to the square of the velocity, so the constituents affect each other.
   With only M2, M4 and M6 given, M2 came out @@ and M6 @@ larger than in the run with seven constituents.
+- **Read M6, S2 and N2 with allowance.** In depth-averaged computations M6 comes out too large, and S2 and N2 too small compared with M2. Changing the
+  roughness does not remove this combination.
 - **Compute more than one month.** M2 and N2 have similar periods, and separating them takes a record longer than 27.6 days. When a record of 15 days
   was separated, the amplitude of M2 came out up to 5 % too small, depending on the period chosen (a trial with the one-dimensional model).
 
@@ -404,6 +406,7 @@ The ratios were computed from the amplitudes in the tables of the reports. The p
 [^chow]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill. (Tables of the roughness coefficient. The original was not consulted.)
 [^alizad]: Alizad, K., Hagen, S. C., Medeiros, S. C., Bilskie, M. V., Morris, J. T., Balthis, L. and Buckel, C. A. (2018): Dynamic responses and implications to coastal wetlands and the surrounding regions under sea level rise. *PLoS ONE*, 13(10), e0205176. <https://doi.org/10.1371/journal.pone.0205176> (roughness coefficients by the amount of marsh grass)
 [^dong]: Dong, H., Schuttelaars, H. and De Mulder, T. (2025): A new methodology for explaining nonlinear tidal processes: case study of the Delaware Estuary. *Proceedings of the 41st IAHR World Congress*, 1646–1654. <https://doi.org/10.64697/978-90-835589-7-4_41WC-P1666-cd>
+[^cai]: Cai, H., Toffolon, M., Savenije, H. H. G., Yang, Q. and Garel, E. (2018): Frictional interactions between tidal constituents in tide-dominated estuaries. *Ocean Science*, 14, 769–782. <https://doi.org/10.5194/os-14-769-2018> (the strength of the friction on weak constituents is cited there from Jeffreys (1970) and others)
 [^drbc]: Chen, F., Zheng, L., Amidon, T., Suk, N. and Kavanagh, K. B. (2024): *Modeling Eutrophication Processes in the Delaware River Estuary: Three-Dimensional Hydrodynamic Model*. DRBC Report No. 2024-4, Delaware River Basin Commission.
 [^whitehouse]: Whitehouse, R. J. S. and Chesher, T. J. (1994): *Seabed Roughness in Tidal Flows: A Review of Existing Measurements*. Report SR 360, HR Wallingford. <https://eprints.hrwallingford.com/id/eprint/348/> (Table 1; values of Soulsby (1990))
 [^miller]: Miller, E. G. (1962): *Observations of Tidal Flow in the Delaware River*. U.S. Geological Survey Water-Supply Paper 1586-C. <https://doi.org/10.3133/wsp1586C>
