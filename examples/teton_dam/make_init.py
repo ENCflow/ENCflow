@@ -21,7 +21,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 X0, Y1, LX, LY = 396000.0, 4874000.0, 64000.0, 72000.0         # 計算格子の北西の角と、大きさ (m)
 FT3, ACREFT = 0.3048 ** 3, 43560 * 0.3048 ** 3                 # ft3、エーカー・フィート → m3
 T0, T_BREACH = 11.0, 11.95                                     # t = 0 と決壊の時刻(6 月 5 日 0 時からの時間)
-DEPTH = 1.4                                                    # 川の初期の水深 (m)(標高データの水面。fetch_terrain.py と同じ値)
 Q_TETON, Q_HENRYS, Q_SNAKE = 27.0, 71.0, 233.0                 # 川の流量 (m3/s)(README の「計算の設定」)
 
 # ケース: (格子間隔 (m), 地形 crest = 盛土の天端を残す・mean = セルの平均の標高だけ, 粗度の倍率, ダムの流量, 乾いた床へ進む前縁の流速 f_front_velocity)
@@ -36,7 +35,7 @@ CASES = {"base": (100, "crest", 1.0, "hec", 0),
 # 段: (時間刻み (s)(100 m 格子の値。200 m 格子は 2 倍), 始まりと終わり (h), 復元, 保存, 分布の出力の間隔, 記録の間隔)
 STAGES = {"warm": (5, 0, 24, 0, 1, "24 hour", "1 hour"),
           "flood": (2, 0, 11, 2, 1, "30 min", "1 min"),
-          "after": (5, 11, 72, 2, 0, "1 hour", "5 min")}
+          "after": (4, 11, 72, 2, 0, "1 hour", "4 min")}
 
 # 地点: 名前、種類(river = いちばん近い河道のセル、land = いちばん近い陸のセル)、位置。町は中心と、東西南北へ 800 m の 5 点
 _CROSS = ((0, 0), (0, 800), (0, -800), (800, 0), (-800, 0))
@@ -80,12 +79,33 @@ def outflow(kind):
         for (a, _), (b, v) in zip(res[:-1], res[1:]):
             f = Q_TETON + v / ((b - a) * 3600)
             q += [((a - T0) * 60 + 0.1, f), ((b - T0) * 60, f)]
-        q.append((q[-1][0] + 0.1, Q_TETON))
     else:
         peak = 2.3e6 * FT3
         t = 2 * total / peak / 3600
         q = [(0, Q_TETON), ((T_BREACH - T0) * 60, Q_TETON), ((13.0 - T0) * 60, peak), ((T_BREACH + t - T0) * 60, Q_TETON)]
-    return q + [(99999, Q_TETON)]
+    return q + [(q[-1][0] + 0.1, Q_TETON), (99999, Q_TETON)]
+
+
+def steady_depth():
+    """川の中心線の点ごとの (x, y, 水深)。与える流量が定常に流れるときの水深で、助走の初めに置く。下流の端は等流とし、上流へ 100 m ずつ、
+    水面の勾配が摩擦の勾配に等しくなる水深を求める(速度水頭は省く。限界水深より浅くしない)"""
+    rows, out = table("terrain", "rivers.csv"), []
+    for name, q in (("Snake River", Q_SNAKE + Q_HENRYS + Q_TETON), ("Henrys Fork", Q_HENRYS + Q_TETON), ("Teton River", Q_TETON), ("South Teton River", Q_TETON)):
+        x, y, bed, w = np.array([[float(r[k]) for k in ("x_m", "y_m", "bed_m", "width_m")] for r in rows if r["river"] == name]).T
+        k, critical = 0.038 * q / w, (q * q / 9.81 / w ** 2) ** (1 / 3)
+        friction = lambda i, h: 100.0 * k[i] ** 2 / h ** (10 / 3)                  # 100 m で下がる水面 (m)
+        h = np.maximum((k / np.sqrt(max((bed[-20] - bed[-1]) / 1900, 1e-4))) ** 0.6, critical)
+        for i in range(len(h) - 2, -1, -1):
+            lo, hi = critical[i], 30.0
+            for _ in range(40):
+                m = (lo + hi) / 2
+                if bed[i] + m - (friction(i, m) + friction(i + 1, h[i + 1])) / 2 > bed[i + 1] + h[i + 1]:
+                    hi = m
+                else:
+                    lo = m
+            h[i] = hi
+        out.append(np.c_[x, y, h])
+    return np.vstack(out)
 
 
 def write_input(dx, terrain):
@@ -108,7 +128,10 @@ def write_input(dx, terrain):
     save("mask.txt", mask, "%d")
     save("rw.txt", river, "%d")
     save("width.txt", np.where(width >= 0.95 * dx, 9999.0, width), "%.1f")
-    save("h0.txt", np.where(kind == 1, DEPTH, 0.0), "%.1f")
+    h0, p = np.zeros((ny, nx)), steady_depth()
+    for j, i in np.argwhere(kind == 1):
+        h0[j, i] = p[((p[:, 0] - x[j, i]) ** 2 + (p[:, 1] - y[j, i]) ** 2).argmin(), 2]
+    save("h0.txt", h0, "%.2f")
 
     rough, s, t = table("data_usgs", "roughness.csv"), 0.0, 0.0  # 粗度: 断面の真ん中からの距離の重みで補間
     for r in rough:
@@ -129,7 +152,8 @@ def write_input(dx, terrain):
     c = np.argwhere(kind == 1)
     henrys = c[c[:, 0].argmin()]                                  # いちばん北の河道のセル
     c = c[Y1 - (c[:, 0] + 0.5) * dx < 4846500]
-    snake = c[c[:, 1].argmax()]                                   # スネーク川の、いちばん東のセル
+    c = c[c[:, 1] >= c[:, 1].max() - 1]
+    snake = c[width[c[:, 0], c[:, 1]].argmax()]                   # スネーク川の上流の端(いちばん東の 2 列)の、いちばん広いセル
     cells("src_dam.txt", dam)
     cells("src_henrys.txt", [henrys])
     cells("src_snake.txt", [snake])

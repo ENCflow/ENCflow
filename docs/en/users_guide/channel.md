@@ -814,7 +814,9 @@ following.
   fine grids, and only steady conveyance and a flood at one confluence have been checked. For breaches, the
   example levee_breach compares with a computation of a resolved levee, and the example breach_flume with the measurements of a
   laboratory experiment with sand levees. The discharge has also been compared with the measurement of a full-scale experiment
-  (a trial; [the explanation](channel_models.md) §4). No test or example compares with observed water levels or discharges of real rivers.
+  (a trial; [the explanation](channel_models.md) §4). For real rivers, the example [teton_dam](../../../examples/teton_dam/en/README.md) compares
+  the high-water marks and the discharge of the flood from a dam failure with the field records. No test or example compares with the observed
+  water levels or discharges of ordinary river floods.
 
 ## References
 

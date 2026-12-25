@@ -431,8 +431,10 @@ concern the whole chapter are the following.
   hydrostatic or the non-hydrostatic computation). A comparison with the range of the results of other models that solve the
   shallow-water equations (up to 13) is in the example [ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md) (the
   benchmark of two-dimensional models of the UK Environment Agency; the water levels on a flat floodplain and in a valley are
-  within the range, and the discharge through a gate 1 m wide is 1.15 times the measured one). No test or example compares with
-  observations (discharge, extent of inundation) of real catchments or rivers.
+  within the range, and the discharge through a gate 1 m wide is 1.15 times the measured one). Only the
+  example [teton_dam](../../../examples/teton_dam/en/README.md), the flood from a dam failure, compares a flood on real rivers and a real plain
+  with field records (arrival times, high-water marks, extent of inundation, discharge). No test or example compares with observations
+  of floods caused by rain in real catchments.
 
 ## References
 

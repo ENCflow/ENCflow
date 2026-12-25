@@ -36,6 +36,8 @@ sens: all
 	@$(MAKE) --no-print-directory $(foreach c,$(SENS),result_$(c)_after/H9999.bil)
 
 # 1 つのケース: 助走 → 決壊から 11 時間 → 続き。段の間は save_<ケース>/ の保存した状態でつなぐ
+# (異常終了した計算も H9999.bil を書くので、失敗したら消して「計算済み」とみなさない)
+.DELETE_ON_ERROR:
 result_%_after/H9999.bil:
 	@for s in warm flood after; do \
 	    echo "== $* $$s"; ./encflow param_$*_$$s.txt > Screen_$*_$$s.log 2>&1 || { tail -n 20 Screen_$*_$$s.log; exit 1; }; \

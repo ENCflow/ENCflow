@@ -39,11 +39,13 @@ NHD = "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer"
 # 川: 名前、上流の端と下流の端の位置(いちばん近い水路の節を使う)
 RIVERS = (("Snake River", (462000, 4827500), (405500, 4802000)), ("Henrys Fork", (453500, 4874000), (423900, 4845600)),
           ("Teton River", (462000, 4863500), (432800, 4861200)), ("South Teton River", (446000, 4860800), (428700, 4855500)))
+SAME = {"Henrys Fork": "Cartier Slough"}                      # 今の本流が、水路網ではこの別の名前の水路を通る(もとの本流は、細い旧河道)
 DEPTH = 1.4            # 標高データの水面から河床までの深さ (m)。1976 年の測量断面 9 つの平均(README)
-# スネーク川の下流(起点から 92.6 km より先)の河床: (距離 km, 標高 m)。後の時代のダムの湛水で水面が高いので、
-# 1976 年の測量断面(22〜26)の川の部分の平均の標高と、滝の上下(108.8・109.1 km)を直線で結ぶ
-SNAKE_BED = ((92.6, 1446.1), (97.6, 1442.1), (108.8, 1430.3), (109.1, 1423.9), (109.5, 1421.7), (116.7, 1411.0), (122.7, 1404.2))
+# スネーク川の下流(起点から 83.4 km より先)の河床: (距離 km, 標高 m)。堰と、後の時代のダムの湛水で水面が高いので、
+# 1976 年の測量断面(21〜26)の川の部分の平均の標高と、滝の上下(108.8・109.1 km)を直線で結ぶ
+SNAKE_BED = ((83.4, 1449.6), (92.6, 1446.1), (97.6, 1442.1), (108.8, 1430.3), (109.1, 1423.9), (109.5, 1421.7), (116.7, 1411.0), (122.7, 1404.2))
 SNAKE_SLOPE = 0.0011   # それより下流の勾配
+LAKE = (115.0, 119.7, 150.0)  # スネーク川のうち、今はダムの湖になっている区間 (km) と、そこの 1976 年の川幅 (m)。幅は測量断面 25 から
 CANYON = (5.8, 18.0)   # 峡谷の区間(テトン川の起点からの距離 km)。ダムのすぐ下から、谷が開ける所まで
 X_DAM = 456420.0       # ダムの下流の端(これより東は計算しない)
 FLOOR = 10.0           # 谷底とみなす高さ(川の水面から m)。峡谷の水深 15〜23 m の半分ほど
@@ -148,16 +150,17 @@ def water_mask():
     return w
 
 
-def centre_line(name, start, end):
-    """名前のある水路をつないで、上流から下流への中心線を 100 m ごとの点にする"""
+def centre_line(name, start, end, w):
+    """名前のある水路をつないで、上流から下流への中心線を 100 m ごとの点にする。流れが分かれる所では、水面の多角形 w の中を通る本流を選ぶ"""
     key = lambda p: (round(p[0]), round(p[1]))
     graph = {}
-    for prop, g in nhd(6, " OR ".join("GNIS_NAME LIKE '%%%s%%'" % n for n in ("Snake River", "Henrys Fork", "Teton River", "Fork Teton")),
+    for prop, g in nhd(6, " OR ".join("GNIS_NAME LIKE '%%%s%%'" % n for n in ("Snake River", "Henrys Fork", "Teton River", "Cartier Slough")),
                        "nhd_line.json"):
-        if prop["gnis_name"] == name:
+        if prop["gnis_name"] in (name, SAME.get(name)):
             for a in g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]:
                 a = np.array(a, float)[:, :2]
-                d = np.hypot(*np.diff(a, axis=0).T).sum()
+                i, j = np.clip((a[:, 0] - X0) / 10, 0, NI - 1).astype(int), np.clip((Y1 - a[:, 1]) / 10, 0, NJ - 1).astype(int)
+                d = np.hypot(*np.diff(a, axis=0).T).sum() * (3 - 2 * w[j, i].mean())      # 水面の外を通る水路は、3 倍の長さとみなす
                 graph.setdefault(key(a[0]), []).append((key(a[-1]), d, a))
                 graph.setdefault(key(a[-1]), []).append((key(a[0]), d, a[::-1]))
     s, t = (min(graph, key=lambda q: (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2) for p in (start, end))
@@ -194,12 +197,13 @@ def rivers(z, w):
     """中心線の点ごとの (川の番号, 距離 km, x, y, 水面, 河床, 川幅) と、川の水面の 10 m のセルごとの、いちばん近い点の番号(川でなければ −1)"""
     rows = []
     for n, (name, a, b) in enumerate(RIVERS):
-        p, km = centre_line(name, a, b)
+        p, km = centre_line(name, a, b, w)
         ws = []
         for x, y in p:                                         # 水面: まわり 11 × 11 の 10 m のセルのうち、川の中の低い方から 1 割の値
             i, j = min(max(int((x - X0) / 10), 5), NI - 6), min(max(int((Y1 - y) / 10), 5), NJ - 6)
             q, k = z[j - 5:j + 6, i - 5:i + 6], w[j - 5:j + 6, i - 5:i + 6]
             ws.append(np.percentile(q[k], 10) if k.sum() > 3 else q.min())
+        ws = np.median(np.lib.stride_tricks.sliding_window_view(np.pad(ws, 5, "edge"), 11), axis=1)          # 橋の下などの、局所的に低い値を除く
         ws = np.minimum.accumulate(ws)                         # 下流へ向かって上がらないようにする
         bed = ws - DEPTH
         if n == 0:
@@ -210,8 +214,12 @@ def rivers(z, w):
         rows += [[n, k, x, y, s, e, 0.0] for k, (x, y), s, e in zip(km, p, ws, bed)]
     r = np.array(rows)
     j, i = np.where(w)
-    k = nearest(r[:, 2:4], X0 + (i + 0.5) * 10, Y1 - (j + 0.5) * 10, 250.0)
+    x, y = X0 + (i + 0.5) * 10, Y1 - (j + 0.5) * 10
+    k = nearest(r[:, 2:4], x, y, 250.0)
     k[z[j, i] > r[k, 4] + CANAL] = -1
+    s = np.where((r[:, 0] == 0) & (r[:, 1] >= LAKE[0]) & (r[:, 1] <= LAKE[1]))[0]           # 今は湖の区間は、中心線から 1976 年の川幅の半分まで
+    t, q = np.arange(s[0], s[-1], 0.1), np.where((k >= s[0]) & (k <= s[-1]))[0]
+    k[q[nearest(np.c_[np.interp(t, s, r[s, 2]), np.interp(t, s, r[s, 3])], x[q], y[q], LAKE[2] / 2) < 0]] = -1
     owner = np.full(w.shape, -1, np.int16)
     owner[j, i] = k
     area = np.bincount(k[k >= 0], minlength=len(r)) * 100.0
