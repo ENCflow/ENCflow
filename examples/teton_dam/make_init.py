@@ -36,7 +36,7 @@ CASES = {"base": (200, "crest", 1.0, "hec", 0, None),
          "hold": (200, "crest", 1.0, "hec", 0, (1000, 0.3)),
          "front": (200, "crest", 1.0, "hec", 1, None)}
 # 段: (時間刻み (s)(200 m 格子の値。100 m 格子は半分), 始まりと終わり (h), 復元, 保存, 分布の出力の間隔, 記録の間隔)
-STAGES = {"warm": (10, 0, 24, 0, 1, "24 hour", "1 hour"),
+STAGES = {"warm": (10, 0, 72, 0, 1, "24 hour", "1 hour"),
           "flood": (4, 0, 11, 2, 1, "30 min", "1 min"),
           "after": (8, 11, 61, 2, 0, "1 hour", "4 min")}
 LONG, SHORT = ("base", "fine", "infil", "hold"), 37            # after を最後(61 h)まで回すケースと、ほかのケースの終わり (h)
