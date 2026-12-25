@@ -178,6 +178,10 @@ examples/ea_2d_benchmark/*/input/
 examples/ea_2d_benchmark/*/input_*/
 examples/ea_2d_benchmark/*/param_*.txt
 examples/ea_2d_benchmark/data_test8/
+examples/monai_valley/data_noaa/
+examples/monai_valley/input_*/
+examples/monai_valley/param_*.txt
+examples/monai_valley/nest_*.txt
 
 # --- BMI adapter (bmi/) ---
 bmi/test_encflow_bmi

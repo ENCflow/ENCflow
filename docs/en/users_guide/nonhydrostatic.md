@@ -871,11 +871,16 @@ The limits given in the sections above are gathered here.
 - **What has been verified**: the [verification cases](#verification-cases) compare with the linear dispersion relation,
   solitary waves, the asymptotic value of an undular bore, the fission on a shelf (the KdV prediction), waves on a uniform
   current and the exact solution for a prescribed uplift, and [test/nhbreak](../../../test/nhbreak/en/README.md) compares
-  the run-up with Synolakis's run-up law from experiments. The comparison with flume experiments is the example
-  [tsunami_meander](../../../examples/tsunami_meander/en/README.md) (bores travelling in meandering channels): the
-  breaking bore agrees with the hydrostatic run, and the first wave of the undular bore is 1.1 to 1.9 times the measured
-  one ([Bores](#bores-dam-break-sudden-gate-opening-the-front-of-a-tsunami-running-up-a-river)). No test or example
-  compares with observations of real tsunamis or of tsunamis running up rivers.
+  the run-up with Synolakis's run-up law from experiments. Two examples compare with flume experiments.
+  - [tsunami_meander](../../../examples/tsunami_meander/en/README.md) (bores travelling in meandering channels): the
+    breaking bore agrees with the hydrostatic run, and the first wave of the undular bore is 1.1 to 1.9 times the measured
+    one ([Bores](#bores-dam-break-sudden-gate-opening-the-front-of-a-tsunami-running-up-a-river)).
+  - [monai_valley](../../../examples/monai_valley/en/README.md) (a tsunami running up a narrow valley): with the breaking
+    switch the train of short waves behind the main wave disappears and the highest run-up is 15 % below the measurement
+    (9 % below in the hydrostatic run). Without the switch a part of the train appears, but the first crest is up to 19 %
+    higher than measured, and on a finer grid the run diverged and stopped in shallow water next to a wall.
+
+  No test or example compares with observations of real tsunamis or of tsunamis running up rivers.
 
 ### Parameters and the basis of their defaults
 
@@ -938,6 +943,9 @@ Settings that use the correction on real and idealised terrain.
   higher and later than measured, and that, for a bore, the breaking switch does not release once it acts and leaves
   a hydrostatic bore. `make adv` runs the configurations with `f_nh_advection = 1`; the first wave at 8 m in the
   straight flume goes from 2.42 to 1.95 times the step (1.31 times in the measurement).
+- [examples/monai_valley](../../../examples/monai_valley/en/README.md) -- scale-model experiment of a tsunami running up a
+  narrow valley, computed with the hydrostatic model and with the non-hydrostatic model with (`nhbr`) and without (`nh28`)
+  the breaking treatment, and compared with the measured levels and run-up.
 
 ## 9. Changes that altered results (for comparing with earlier versions)
 
