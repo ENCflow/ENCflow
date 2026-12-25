@@ -48,6 +48,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [snowpack_snotel/](snowpack_snotel/) | 米国の観測網 SNOTEL の 33 の観測所で 10 年分の積雪水量を計算し、日ごとの観測と比べる | 積雪・融雪 fn_snow(度日係数 snow_ddf・融雪の閾値 snow_t_melt・雨と雪の境)、降水と気温の分布ファイルの列(prtype = 3・fn_tempmap)、初期の積雪水量 fn_snow_swe0、完全排水口 stage_eta |
 | [coarse_channel/](coarse_channel/) | 粗い格子(Δx = 100 m)で川を表す河道マスクと河道幅の作り方を、川幅・向き・屈曲の通水で比べ、選び方をまとめる | 河道マスク fn_rw、サブグリッド河道幅 fn_width、堤防の仮想壁面 fn_bank、降雨 |
 | [confluence_backwater/](confluence_backwater/) | 本川の背水で支川の低い堤防を越えて堤内地が浸水する過程を、出水の組み合わせと対策(かさ上げ・水門とポンプ)で比べる | 浅水流(解像した河道と堤防)、水門(カルバート)とポンプ、粗い格子の河道マスクの作り方 3 通り(河道マスク fn_rw・サブグリッド河道幅 fn_width・堤防の仮想壁面 fn_bank。補足) |
+| [delaware_tide/](delaware_tide/) | デラウェア川をさかのぼる潮汐を、粗度を合わせずに計算し、分潮の振幅と遅れを NOAA の観測所と比べる | 潮位 fn_tide(一様な時系列)、海域マスク fn_sw、内部ソース(川の流量)、エッジ水深 f_hcap_upwind・f_dry_head_cap、粗度の分布 fn_rn、プローブ |
 | [retention_basin/](retention_basin/) | 同じ遊水域に自然の遊水・霞堤・越流堤で川の水を入れ、効く洪水と効かない洪水を比べる | 堤防の仮想壁面 fn_bank(越流堤・霞堤の開口)、越流の係数 bank_cw、排水門(カルバートのフラップ culv_flap)、区間流入・水位規定 |
 | [floodplain_forest/](floodplain_forest/) | 高水敷に円柱の樹林を置いた野外規模の水路実験(Ji ら 2026)で、水位と流速の横断分布を計測と比べる | 樹木・樹林の抵抗 fn_vegdrag1・fn_vegtop1(1 層)、粗度のマップ fn_rn(主流路と高水敷)、区間流入 &list_bound_inflow、水位規定セル &list_bound_stage、拡散項 f_diffusion_term、プローブ・測線 |
 | [breach_forest/](breach_forest/) | 破堤の氾濫流を水害防備林で抑える水槽実験(重枝ら 2002)で、氾濫域の広がりと水深・流速を計測と比べる | 樹木・樹林の抵抗 fn_vegdrag1・fn_vegtop1(1 層)、領域マスク(家屋の模型)、建物空隙率 fn_gv・fn_bb(粗い格子)、初期水深 fn_hinit(貯水槽)、辺境界の自由流出 f_bc_n・f_bc_s・f_bc_e、前縁の流速 f_front_velocity(感度)、プローブ |
@@ -57,6 +58,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [levee_breach/](levee_breach/) | 洪水が堤防の低い所を越水して破堤し、堤内地の氾濫で家屋が押し流される過程と、二線堤の効果を見る | 規定底面運動 fn_bedmotion(破堤)、家屋破壊 fn_bldgdebris(流体力判定)、建物空隙率 fn_gv、河道の破堤(補足) |
 | [breach_flume/](breach_flume/) | 川沿いの砂の堤防が越水で壊れる水路実験(Rifai ら 2019)で、2 通りに表した堤防の破堤口の流量を計測と比べる | 河道の破堤 &list_channel_breach(仮想壁面。全壊した辺の扱い f_br_flow)、規定底面運動 fn_bedmotion(解像堤防)、掃流砂 fn_geomorph(崩落 f_repose)、水位で決まる取水(ポンプ pump_rule)、測線・プローブ |
 | [breach_mississippi/](breach_mississippi/) | 川底が堤内地より低い大河川の破堤(ミシシッピ川、1993 年)で、破堤口の流量を USGS の計測と比べる | 河道の破堤 &list_channel_breach(仮想壁面。全壊した辺の扱い f_br_flow)、規定底面運動 fn_bedmotion(解像堤防)、掃流砂と浮遊砂 fn_geomorph、区間流入、水位規定、測線・プローブ |
+| [teton_dam/](teton_dam/) | 1976 年の米国のティートンダムの決壊の洪水を計算し、到達時刻・水位・浸水の範囲を現地の記録と比べる | 浅水流、内部ソース &list_bound_source(ダムから出る流量)、河道マスク fn_rw・河道幅 fn_width(川と峡谷の谷底)、1 セルの盛土を越える流れ f_overfall(&list_enc)、粗度のマップ fn_rn、土へのしみ込み fn_gwflow(Green-Ampt。2 ケースだけ)、状態の保存と復元 f_state_save・f_state_restore(助走と段つなぎ)、プローブ・測線 |
 | [dambreak_bend/](dambreak_bend/) | 直角に曲がる水路のダム破壊流の実験(Soares Frazão ら 2002)で、前縁・水面・遡る段波を計測と比べる | 段を越える流れ f_overfall・前縁の流速 f_front_velocity(&list_enc)、領域マスク(水路と貯水槽)、初期水深 fn_hinit(貯水槽)、水路の終わりの段落ちと自由流出 f_bc_n、プローブ |
 | [toce_urban/](toce_urban/) | 建物群を洪水が流れる水理実験(Testa ら 2007)の 12 実験を水深計と比べ、格子の大きさと向きの影響を見る | 浅水流(建物と側壁は領域マスクの穴)、内部ソース(流入部の帯)、水位規定の完全排水口、プローブ |
 | [culvert_flume/](culvert_flume/) | 箱形カルバートの流量と上流の水位を、縮尺 1/6 の水路実験(Charbeneau ら 2004)と比べる | 内部水理構造物(カルバートの流入損失係数 culv_ce・堰の係数・流量の台帳)、区間流入の階段状の流量、水位規定の完全排水口、プローブ |
@@ -92,6 +94,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [landslide_tsunami/](landslide_tsunami/) | 陸上崩壊・海底地滑り・土石流が水域に突入して起こす津波の発生と伝播を、4 パターンと非静水圧版で比べる | 動く底層 f_bedslide、非静水圧補正 |
 | [tsunami_meander/](tsunami_meander/) | 蛇行水路を遡る段波の水理実験(小林ら 2019・2021)を静水圧と非静水圧で計算し、岸沿いの波高を計測と比べる | 領域マスク(格子の階段の側壁)、初期水位の分布 fn_hinit、非静水圧補正 f_nonhydrostatic・鉛直加速度の移流項 f_nh_advection、プローブ |
 | [monai_valley/](monai_valley/) | 奥尻島モナイの谷を駆け上がった津波の模型実験(Matsuyama・Tanaka 2001)で、水位と遡上高を計測と比べる | 水位規定セル &list_bound_stage(沖の波)、ネスティング fn_nest(谷のまわり)、非静水圧補正 f_nonhydrostatic と砕波の扱い f_nh_breaking、粗度・格子・沖の境界の感度、プローブ |
+| [okushiri_tsunami/](okushiri_tsunami/) | 1993 年の奥尻島の津波を波源から海岸まで入れ子の格子で計算し、現地の遡上高・検潮記録と比べる | ネスティング fn_nest(450 → 150 → 50 m。モナイの谷は 5.6 m まで)、初期水位の分布 fn_hinit(地盤の変位)、長波放射の境界 f_bc_* = 2、格子・粗度・地盤の動かし方の感度、プローブ |
 | [tsunami_harbor/](tsunami_harbor/) | 港に入る津波の水理実験(藤井ら 2009)を計算し、港の水位・流速と防波堤のまわりの地形変化を計測と比べる | 掃流砂 f_fluvial(芦田・道上の式)+ 浮遊砂 f_suspend(板倉・岸の式と、係数を校正する線形の式 f_esform)、移動床の範囲の土層厚 fn_sd、水位規定セル &list_bound_stage、領域マスク(防波堤)、プローブ、二次流の項(f_secflow・susp_secflow・sec_sat)と沈降の係数(f_suspbeta)の感度 |
 | [tsunami_dune/](tsunami_dune/) | 津波が砂の海底と砂丘を削って陸に積もらせる大型水路の実験(Yoshii ら 2017・2018)を計算し、計測と比べる | 掃流砂 f_fluvial(芦田・道上の式)+ 浮遊砂 f_suspend(板倉・岸の式と van Rijn の巻き上げ関数。f_esform)、濃度の鉛直分布から求める沈降の係数 f_suspbeta、固定床の範囲の土層厚 fn_sd、水位規定セル &list_bound_stage、プローブ、砂粒の粗度の感度(sed_rn) |
 | [tsunami_deposit/](tsunami_deposit/) | 津波が砂浜と海底の砂・泥を低地に積もらせる断面で、海岸堤防と海岸林が堆積の量と範囲をどう減らすかを見る | 掃流砂 f_fluvial + 浮遊砂 f_suspend、砂粒の粗度 sed_rn、沈降の係数 f_suspbeta、海岸堤防 fn_seaside・fn_seawall、樹木・樹林の抵抗 fn_vegdrag1、水質の物質で表す泥(沈降 wq_vs・洗い出し wq_wash_kf)、初期水位の分布 fn_hinit、長波放射 f_bc_w |
@@ -148,6 +151,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 断層 → 津波 → 浸水: [tsunami_fault/](tsunami_fault/)、[tsunami_coast/](tsunami_coast/)。
 - ゲート急開の段波 → 蛇行水路の伝播 → 外岸の波高(水理実験の計測との比較。静水圧と非静水圧の使い分け): [tsunami_meander/](tsunami_meander/)。
 - 引き波で始まる津波 → 島のまわりの屈折と回り込み → 狭い谷への集中と遡上(模型実験の計測との比較。谷の奥の遡上高は、谷を細かい格子にするほど高くなる): [monai_valley/](monai_valley/)。
+- 断層による海底の隆起と島の沈下 → 津波 → 島への到達と回り込み → 海岸ごとの遡上(現地の計測との比較。島の全体の平均は合い、東の海岸で高く、北の海岸と狭い谷の奥で低い): [okushiri_tsunami/](okushiri_tsunami/)。
 - 津波の段波 → 防波堤の堤頭の渦 → 港の中の循環流 → 港口の侵食・港の中の堆積・沖への持ち出し(水理実験の計測との比較。巻き上げの式と係数の校正。渦の中心の堆積は表せず、浮遊砂の二次流の輸送を足すと集まりすぎる): [tsunami_harbor/](tsunami_harbor/)。
 - 津波 → 海底と砂丘の砂の巻き上げ → 遡上の先端とともに陸の奥へ → 流れが弱まって沈む → 津波堆積物(水理実験の計測との比較。巻き上げの式と沈降の係数の選び方で、濃度・砂丘の背後の洗掘と、奥へ運ばれる量のどちらが合うかが入れ替わる): [tsunami_dune/](tsunami_dune/)。
 - 津波 → 砂浜・浜堤の侵食と沖の泥の巻き上げ → 海岸堤防の越流・海岸林の抵抗 → 低地の堆積(堤防と海岸林で減る割合と、砂の計算の設定による量の幅): [tsunami_deposit/](tsunami_deposit/)。
@@ -155,6 +159,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 津波の段波 → 斜面の上端の樹林(根と幹の抗力)→ 林の中で遅くなる流れと林の前への反射 → 林の背後の建物に届く水深と力(水理実験の計測との比較。樹林なしでは建物の前面の噴き上がりを表せず、林の背後の水深を 2 倍以上に見積もる): [tsunami_mangrove/](tsunami_mangrove/)。
 - 波の砕波 → 岸沿いの平均水位の上がり方の違い → 溝・湾入部へ集まる沿岸方向の流れ → 離岸流 → 流れに逆らう波の高まりと砕波が離岸流を押し戻す(波と流れの結合の選び方で離岸流の速さが大きく違う。水槽実験の計測との比較): [rip_current/](rip_current/)、[rip_current_lab/](rip_current_lab/)。
 - 斜めに寄せる波の砕波 → 岸に沿う力 → 沿岸流 → 底面の摩擦との釣り合い(大型水槽の実験の計測との比較。どこまでも続く海浜として計算すると沖へ広がりすぎ、水槽の両端とポンプごと計算すると計測に近づく): [longshore_lab/](longshore_lab/)。
+- ダムの決壊 → 峡谷を抜ける急な出水 → 平野への広がり → 川に沿って下るうちに小さくなる洪水(現地の到達時刻・水位・浸水範囲の記録との比較): [teton_dam/](teton_dam/)。
 - ダム破壊 → 乾いた水路を進む前縁 → 直角の曲がりの外側の壁で止まって盛り上がる → 下流へ押し出される流れと、上流へ遡る段波(水路実験の計測との比較。前縁の到達は合い、段波は遅れる): [dambreak_bend/](dambreak_bend/)。
 - 給水槽からの急な出水 → 谷を下る洪水 → 建物群の前の跳水 → 道の斜めの波と反射(水理実験の計測との比較。格子の大きさと向きへの依存): [toce_urban/](toce_urban/)。
 - 川の流量の増加 → 道路の盛土のカルバートの流入口の水没 → 上流の水位の上昇(水路実験の計測との比較。水没しないうちは流量が少なめ、深く水没すると多めに出る): [culvert_flume/](culvert_flume/)。
@@ -166,6 +171,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 川の洪水 → 自然堤防・霞堤の開口・越流堤から遊水域へ → 下流の危険箇所のピークの低減と遅れ(天端の高さの良し悪しは洪水の形で入れ替わり、二山・計画超過では遊水域が先に満杯になる。越流で川の水位が下がるので、遊水地なしの水位を使う簡便な貯留計算とは越流量が大きく違う): [retention_basin/](retention_basin/)。
 - 川の洪水 → 高水敷の樹林(円柱の抗力)→ 林の中で遅くなった流れが主流路へ移る → 主流路の流速の増加・林の上流のせき上げ・林の後ろの遅い流れ(野外規模の水路の計測との比較。円柱の諸元から決めた抗力では、林の中の流速を計測の 3 倍に計算する): [floodplain_forest/](floodplain_forest/)。
 - 破堤口からの氾濫流 → 破堤口の前の水害防備林(円柱の抗力)→ 林の前のせき上げ・林の脇へ広がる流れ → 家屋の列の手前の流れと氾濫域の広がり(水理実験の計測との比較。乾いた床へ進む前縁が計測より遅れ、林の脇へ広がる流れを表せない): [breach_forest/](breach_forest/)。
+- 湾の潮 → 狭まる川をさかのぼりながらの増幅と、底の摩擦による減衰・遅れ → 浅い所で育つ短い周期の成分 → 干潟と湿地への水の出入りで変わる潮位の形(米国の観測所の調和定数との比較。既定の設定では上流の潮が小さく、エッジ水深をそろえると近づく。4 時間周期の成分は大きく出る): [delaware_tide/](delaware_tide/)。
 - 潮汐 → 塩水くさびの遡上 → 河床からの浸透 → 岸の地盤の塩水化(河口堰で遮断): [estuary_barrage/](estuary_barrage/)。
 - 給砂 → 河口砂州 → 分岐 → ローブ → 植生の定着・波の沿岸漂砂・潮汐でデルタの形が変わる: [delta/](delta/)。
 - 出水の土砂 → 貯水池のデルタの前進と容量の減少 → ゲートで水位を下げた排砂 → 下流への土砂(水位の下げ方・出水の大きさ・池の幅、毎年の排砂で保てる容量): [reservoir_sediment/](reservoir_sediment/)。

@@ -88,11 +88,14 @@ band and sponge. `nest_fb=0` disables child-to-parent replacement. See
 2. The list file (one grid per line; `#` lines are comments):
 
 ```
-# id  parent  param_file           r  r_t  i0  j0
+# id  parent  param_file             r  r_t  i0  j0
 1     0       param_root.txt
-2     1       bay/param_bay.txt    1  1    133 133
-3     2       town/param_town.txt  1  1    40  25
+2     1       'bay/param_bay.txt'    1  1    133 133
+3     2       'town/param_town.txt'  1  1    40  25
 ```
+
+Put a path that contains `/` in quotes. Without them the reading of the line ends at the `/`, and the run stops with
+`i0 j0 ... are required`.
 
 | Column | Meaning |
 |---|---|
@@ -251,10 +254,13 @@ the same conditions. The acceptance test is [test/bmi_nest](../../../test/bmi_ne
   and 5 (comparison with a uniform fine grid; figures of the levels, errors,
   one-way band vs Flather and the non-hydrostatic band) is in
   [examples/nest_reflect](../../../examples/nest_reflect/en/README.md).
-- The interface has been checked only for a single wave crossing it in a closed basin with a
-  flat bottom. A step in the terrain or a wet–dry boundary across the interface, a lasting flow
-  through it, ratios above 5, and two-way mode combined with Flather radiation have not been
-  checked (see
+- [examples/okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md) has interfaces that cross a
+  coastline and a sloping sea bed (two-way, ratio 3, 150 m → 50 m). Compared with a run that uses a single
+  50 m grid, the differences of the highest water level gather near the interface. On land, where the highest level
+  is 9–13 m on average, they are 0.1 m (rms) farther than 10 cells inside the interface and 0.9 m within 10
+  cells of it, with a largest value of 6.9 m.
+- A step in the terrain across the interface, a lasting flow through it, ratios above 5, and two-way mode
+  combined with Flather radiation have not been checked (see
   [What this example does not check, and the limits of accuracy](../../../examples/nest_reflect/en/README.md#what-this-example-does-not-check-and-the-limits-of-accuracy)
   in examples/nest_reflect).
 
@@ -264,6 +270,7 @@ the same conditions. The acceptance test is [test/bmi_nest](../../../test/bmi_ne
 - [test/bmi_nest](../../../test/bmi_nest/en/README.md): acceptance test of a nested system driven through BMI.
 - [examples/nest_reflect](../../../examples/nest_reflect/en/README.md): waves crossing the interface of two-way nests with ratios 3 and 5, compared with a uniform fine grid (figures in the README).
 - [examples/monai_valley](../../../examples/monai_valley/en/README.md): a scale-model experiment of a tsunami running up a narrow valley, computed with a finer child grid around the valley only; the run-up is compared with the measurements.
+- [examples/okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md): a tsunami computed from its source (450 m) to the coast of an island (50 m) with nested grids; the run-up is compared with field measurements and with a run that covers the whole island with a single 50 m grid.
 
 ## References
 

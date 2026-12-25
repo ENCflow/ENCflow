@@ -1,0 +1,62 @@
+!======================================================================
+! examples/okushiri_tsunami: 1993 年北海道南西沖地震の津波を、波源の海から奥尻島の海岸まで、入れ子の格子で計算する(README)
+!   このファイルは、base の一番外の格子 a(450 m。東経 138°30′〜140°33′、北緯 40°31′〜43°18′)の注釈付きの設定。
+!   子格子の設定(set_base/b.txt・c1.txt・c23.txt)と一覧(set_base/nest.txt)、ほかのケースの設定(set_<ケース>/)は、
+!   make_init.py がこのファイルの行を差し替えて書く。入力は make(make_init.py)が input_base/ に作る
+!======================================================================
+&list_sysparam
+  f_govequation = 0         ! 移流項を含む浅水流の式
+  dt = 0.9                  ! 時間刻み (s)。最も深い所(3664 m)の長波のクーラン数 0.38
+  t0 = 0                    ! 地震の発生
+  tt = 3600                 ! 計算終了 (s)。どの格子の時間刻みでも割り切れる値にする
+  dt_disp = 60
+  dt_file = 60              ! 分布の出力は 1 分おき
+  dt_recrd = 9              ! プローブの出力は 9 s おき(子格子は 3 s)
+  fn_enc = '-'              ! 浅水流の計算方式(下の &list_enc)。書かないと &list_enc は読まれない
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_record = '-'
+  fn_nest = 'set_base/nest.txt'  ! 入れ子の格子の一覧
+  dir_data = 'input_base'
+  dir_result = 'result_base/a'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_hmax = 1            ! 最大の水深 H9999
+/
+
+&list_geoinfo
+  nx = 379, ny = 687
+  dx = 450, dy = 450
+  f_ztype = 1
+  fn_z = 'z_a.txt'          ! 地震の後の標高 (m) = 配布された標高 + 地盤の変位。平常の海面が 0
+  f_rntype = 0
+  rn0 = 0.025               ! Manning の粗度。海底の代表値(校正していない)
+/
+
+&list_initial
+  f_htype = 3               ! 初期水位を分布で与える
+  fn_hinit = 'e_a.txt'      ! 地盤の変位 (m)。水面も地盤と同じだけ動いた状態から始める(水深は地震の前と同じ)
+/
+
+&list_bound_edge            ! 4 辺とも長波放射。波を外へ通す(陸の所は壁と同じ)
+  f_bc_w = 2, f_bc_e = 2, f_bc_n = 2, f_bc_s = 2
+/
+
+&list_enc                   ! 既定が変わっても同じ計算になるように、値を書いておく
+  f_gravity_correction = 0  ! 急な斜面の補正を使わない(津波の波の計算。README の「計算の設定」)
+  f_hcap_upwind = 1
+  f_advection_scheme = 3
+  f_advection_donor = 4
+  f_advection_bend = 2
+  f_advection_lateral = 2
+  f_dry_head_cap = 4
+  f_opening_dynamic = 3
+  f_time_center = 0
+/
+
+&list_record                ! 検潮所。番号は (列, 行)。位置は分の単位でしか分からない(README)
+  pbxytype = 0
+  pbxy(:,1) = 302, 354      ! 江差(東経 140°08′、北緯 41°52′)
+  pbxy(:,2) = 370, 79       ! 岩内(東経 140°30′、北緯 42°59′)
+/

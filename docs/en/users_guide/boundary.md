@@ -463,6 +463,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - [examples/monai_valley](../../../examples/monai_valley/en/README.md): a tsunami example that gives the offshore level of a scale-model experiment with prescribed water level cells. A run with a longer offshore part estimates the effect of the waves that return from the shore and are reflected at this boundary.
 - [examples/missouri_dye](../../../examples/missouri_dye/en/README.md): an example that splits the discharge of a river into one section inflow per row of the upstream end, in the shape of the measured depth and velocity.
 - [examples/spill_intake](../../../examples/spill_intake/en/README.md): an example that gives the discharge of a river and a dam release as a time series of the section inflow, and the water level held by a weir with prescribed water level cells.
+- [examples/teton_dam](../../../examples/teton_dam/en/README.md): an example that gives the outflow from a dam and the discharge of the rivers upstream as time series of internal sources, with free outflow on the downstream edge, and compares the flood from a dam failure with field records.
 - Annotated example of all parameters: [examples/List_samples/list_boundary.txt](../../../examples/List_samples/en/list_boundary.txt)
 - Edge boundaries (walls compared with long-wave radiation): [tutorials/wave](../../../tutorials/wave/en/README.md) Step 3
 - Structures such as drainage pumps and sluice gates are on the fn_structure side ([structures chapter](structure.md)).

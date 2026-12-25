@@ -273,6 +273,17 @@ depth during application. The time-history input differs in near-field
 arrival time and wave height (the sizes found in the examples are in
 [the explanation](bedmotion_models.md) §2).
 
+To **start from the state after the ground has finished moving**, you can
+also leave this function out: give the elevation after the displacement and
+an initial water level of the same shape as the displacement
+(`f_htype = 3`, `fn_hinit`). The depth of the sea is the same as before the
+displacement, and only the surface takes its shape (example
+[okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md)). With the
+elevation left as it was before the displacement, the subsidence and uplift of
+the coast are missing from the computation. In this example, where an island
+sinks by 0.3–1.1 m, the run-up differs by 1 % on average and by up to 3 m at
+single points.
+
 ## 5. Application C: breaching a resolved levee
 
 Levees can be represented in two ways: as [virtual walls](channel.md)
@@ -562,6 +573,11 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   fault at the bay mouth (up to 1.0 m uplift of the cape). The disturbance from
   the coastal deformation reaches the shore 7–8 minutes before the offshore
   tsunami, and the subsided plain at the bay head floods earlier.
+- [examples/okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md):
+  the 1993 tsunami around Okushiri Island. A published displacement of the
+  ground is given as the terrain after the displacement and an initial water
+  level (without the function of this chapter), and the run-up is compared
+  with field measurements.
 - [examples/levee_breach](../../../examples/levee_breach/en/README.md):
   overtopping at a low section of the crest breaches a resolved levee (the
   centre deepens first, then the opening widens to 150 m in an hour),

@@ -160,6 +160,8 @@ examples/first_flush/input_*/
 examples/first_flush/param_*.txt
 examples/spill_intake/input_*/
 examples/spill_intake/param_*.txt
+examples/delaware_tide/input_*/
+examples/delaware_tide/param_*.txt
 examples/missouri_dye/input_*/
 examples/missouri_dye/param_*.txt
 examples/dambreak_bend/input_*/
@@ -174,6 +176,8 @@ examples/culvert_flume/param_*.txt
 examples/woodjam_flume/runs/
 examples/pumping_test/runs/
 examples/subsurface_dam/runs/
+examples/teton_dam/input_*/
+examples/teton_dam/param_*.txt
 examples/ea_2d_benchmark/*/input/
 examples/ea_2d_benchmark/*/input_*/
 examples/ea_2d_benchmark/*/param_*.txt
@@ -182,6 +186,9 @@ examples/monai_valley/data_noaa/
 examples/monai_valley/input_*/
 examples/monai_valley/param_*.txt
 examples/monai_valley/nest_*.txt
+examples/okushiri_tsunami/data_okushiri/
+examples/okushiri_tsunami/input_*/
+examples/okushiri_tsunami/set_*/
 
 # --- BMI adapter (bmi/) ---
 bmi/test_encflow_bmi

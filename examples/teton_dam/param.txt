@@ -1,0 +1,78 @@
+!======================================================================
+! examples/teton_dam — 1976 年 6 月 5 日のティートンダム(米国アイダホ州)の決壊による洪水を、200 m 格子で計算する
+!   このファイルは、基本のケース base の 2 段目(決壊の前の 11 時から 22 時までの 11 時間)の、注釈付きの雛形。
+!   1 つのケースは 3 つの段で回す(README の「計算の設定」):
+!     warm   川だけを 72 時間流して、洪水の前の水面を作る(終わりの状態を save_base/ に保存する)
+!     flood  11 時から 11 時間。決壊した水が谷を下り、平野に広がる(時間刻み 4 s)
+!     after  続き。水がスネーク川を下り、シェリーの観測所を過ぎる(時間刻み 8 s)。base・fine・infil・hold は 6 月 8 日 0 時まで、ほかは 7 日 0 時まで
+!   ほかの段とほかのケースの param_<ケース>_<段>.txt は、make_init.py がこのファイルの行を差し替えて書く。
+!   時刻 t = 0 は 6 月 5 日 11:00。決壊は 11:57
+!======================================================================
+&list_sysparam
+  dt = 4                    ! 時間刻み (s)。200 m 格子では、峡谷の最大の流速 13 m/s・水深 30 m で、(流速 + 長波の速さ)× dt / dx ≒ 0.6
+  t0_c = '0 hour'
+  tt_c = '11 hour'          ! 計算終了
+  dt_disp_c = '1 hour'
+  dt_file_c = '30 min'      ! 分布の出力の間隔
+  dt_recrd_c = '1 min'      ! 地点・測線の記録の間隔(到達時刻を読む)
+  fn_geoinfo = '-'          ! 以下 '-' は本ファイル内の各 namelist を読む
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_channel = '-'
+  fn_enc = '-'
+  fn_gwflow = ''            ! 土へのしみ込み。'' は計算しない。ケース infil・hold は '-'(末尾の &list_gwflow を読む)
+  fn_record = 'input_200m/record.txt'   ! 地点と測線(make_init.py が書く)
+  dir_data = 'input_200m'
+  dir_result = 'result_base_flood'
+  dir_save = 'save_base'
+  f_state_restore = 2       ! 助走の終わりの状態から始める(新しい時間軸)
+  f_state_save = 1          ! 終わりの状態を保存する(次の段が読む)
+  f_check_cfl = 1           ! CFL 監視
+  f_output_mode = 2         ! bil(単精度バイナリ。plot_results.py が読む)
+  f_out_h = 1               ! 水深
+  f_out_hmax = 1            ! 最大水深 H9999
+  f_out_hmaxt = 1           ! その時刻 Ht9999
+/
+&list_geoinfo
+  nx = 320
+  ny = 360
+  dx = 200
+  dy = 200
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 標高 (m、NAVD88)。盛土の天端を残した地形。河道のセルは河床の標高
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 計算範囲
+  f_rntype = 1
+  fn_rn = 'rn.txt'          ! マニング粗度。報告書が断面ごとに見積もった値(0.028〜0.047)を距離の重みで補間
+  fn_rw = 'rw.txt'          ! 河道のセル(川と、峡谷の谷底)
+  sd0 = 1                   ! 土層の厚さ (m)。しみ込む量の上限は、これに比湧水量 0.2(既定)を掛けた 0.2 m。ケース hold は 1.5(0.3 m)
+/
+&list_channel
+  fn_width = 'width.txt'    ! 河道の幅 (m)。9999 は格子幅いっぱい
+/
+&list_enc
+  f_overfall = 1            ! 1 セルの盛土(州間高速 15 号・鉄道・堤防)を越える流れを、限界流で頭打ちにする
+  f_front_velocity = 0      ! 乾いた床へ進む前縁の流速。0 は既定、ケース front は 1
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h0.txt'       ! 川の水深。与える流量が定常に流れるときの値(make_init.py の steady_depth)。復元する段では使わない
+/
+&list_bound_edge
+  f_bc_s = 1                ! 南の辺はスネーク川の下流。自由流出
+/
+&list_bound_source
+  fn_src_cell(1) = 'src_dam.txt'        ! ダムのすぐ下の、峡谷の谷底のセル
+  fn_src_val(1) = 'q_hec.txt'           ! ダムから出た流量((時刻 min, 流量 m3/s)。貯水池の水位の記録から求められた曲線)+ 川の 27 m3/s
+  fn_src_cell(2) = 'src_henrys.txt'     ! ヘンリーズフォークの上流の端
+  fn_src_val(2) = 'q_henrys.txt'        ! 71 m3/s(洪水の前の流量)
+  fn_src_cell(3) = 'src_snake.txt'      ! スネーク川の上流の端
+  fn_src_val(3) = 'q_snake.txt'         ! 233 m3/s(シェリーの洪水の前の流量から、ほかの 2 つを引いた値)
+/
+&list_gwflow
+  f_gwvertical = 2          ! ケース infil と hold だけが読む。Green-Ampt 式で、吸引は 0(既定)= 一定の速さ
+/
+&list_gwflow_greenampt
+  fn_gw_ksv = 'ksv_10.txt'  ! しみ込む速さ (mm/h)。陸は 10(浸水域にいちばん多い、シルト質埴壌土の値。README)、河道のセルは 0。
+                            ! ケース hold は 1000(小さい土手の内側にたまって動かない水の代わりに、すぐに取り除く)
+/

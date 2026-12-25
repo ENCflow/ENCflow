@@ -426,9 +426,20 @@ inside channel cells (mean of oblique rivers; section 7 of coarse_channel).
   overflow over the one-cell crests of the fine grid; compared with a fine grid that caps it, 0.87–0.89 times;
   [Overflow and free overfall](overflow.md) §3.2). Read coarse-grid results as whether flooding occurs and as a guide to
   its amount.
-- **Only steady conveyance and the flood at one confluence have been checked**: the delay and attenuation of flood
-  waves (channel storage), meanders, mid-channel bars, reaches of changing width and the connectivity of channel
-  networks have not been checked.
+- **The leading edge of a flood is late where channel cells lie side by side**: in a channel made from the occupied
+  fraction, the area of the water surface (the storage) is counted wider than in the real river, because the length of
+  the channel inside a cell also includes the distance to the channel cell beside it ([explanation](channel_models.md)
+  §2). It is 1.3–1.8 times too wide for a river 1.2 cells wide, 1.0–1.3 times for 3 cells and 1.0–1.2 times for 6 cells
+  (range over the direction and the position relative to the grid). A wider surface needs more water to rise, so the
+  leading edge becomes slower. In a trial with a step of the discharge in a straight river, its speed was 0.64–0.76 times
+  (1.2 cells), 0.83–1.05 times (3 cells) and 0.94–1.03 times (6 cells) the theoretical value for the real width (kinematic
+  wave). A river narrower than a cell, represented by one row of cells, gives 0.94–1.05 times. Where the arrival time of
+  a flood matters, choose a grid on which the river fits into one row of cells, or one on which it is at least 6 cells
+  wide. [examples/teton_dam](../../../examples/teton_dam/en/README.md#effect-of-the-settings) shows a case with a real
+  flood.
+- **Only steady conveyance, the leading edge of a flood in a straight river and the flood at one confluence have been
+  checked**: the attenuation of flood waves, meanders, mid-channel bars, reaches of changing width and the connectivity
+  of channel networks have not been checked.
 - **After changing the method, compare representative reaches by their steady stage**: comparing the steady stage with
   a fine grid or a 1-D computation is the sure way. coarse_channel and coarse_check of confluence_backwater are examples
   of that procedure.
@@ -778,6 +789,7 @@ written as fields.
 - The supplement of [examples/levee_breach](../../../examples/levee_breach/en/README.md): breaches of virtual walls (&list_channel_breach) and of a levee in the DEM ([prescribed bed motion](bedmotion.md)) compared by the discharge of breaches 1–5 cells wide (the basis of f_br_diag).
 - [examples/breach_flume](../../../examples/breach_flume/en/README.md): a laboratory experiment in which a sand levee along a channel fails by overtopping; compares the discharge through the breach, the water level of the channel and the scour of the floor with the measurements, for a virtual wall and a resolved levee.
 - [examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md): the breach of a large river whose bed is lower than the land (Mississippi River, 1993); compares the discharge through the breach, for a virtual wall and a resolved levee, and the scour around it with field measurements by the USGS.
+- [examples/teton_dam](../../../examples/teton_dam/en/README.md): the rivers and the canyon floor that the flood from a dam failure runs down are represented by channel cells. Compares the arrival of the leading edge on a 200 m grid, where the river fits into one row of cells, and on a 100 m grid, where the cells lie side by side.
 - Format samples: [examples/List_samples/list_channel.txt](../../../examples/List_samples/en/list_channel.txt)
 - Seawalls (fn_seawall) are the coastal application of the same
   virtual-wall mechanism, configured in the [geographic information
@@ -818,8 +830,11 @@ following.
   fine grids, and only steady conveyance and a flood at one confluence have been checked. For breaches, the
   example levee_breach compares with a computation of a resolved levee, and the example breach_flume with the measurements of a
   laboratory experiment with sand levees. The discharge has also been compared with the measurement of a full-scale experiment
-  (a trial; [the explanation](channel_models.md) §4), and the example breach_mississippi compares the discharge through the breach of a
-  large river with field measurements. No test or example compares with observed water levels or discharges of a flood without a breach.
+  (a trial; [the explanation](channel_models.md) §4). For real rivers, the example
+  [breach_mississippi](../../../examples/breach_mississippi/en/README.md) compares the discharge through the breach of a large river with field
+  measurements, and the example [teton_dam](../../../examples/teton_dam/en/README.md) compares the high-water marks and the discharge of the flood
+  from a dam failure with the field records. No test or example compares with the observed water levels or discharges of ordinary river floods,
+  without a breach or a dam failure.
 
 ## References
 
