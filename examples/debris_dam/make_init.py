@@ -4,7 +4,7 @@
   python3 make_init.py            すべてのケースの入力(data_<地形>/)と設定(param_<ケース>.txt)、
                                   ケースの依存関係(deps.mk)を書く
   python3 make_init.py list       すべてのケース名を、計算できる順に 1 行ずつ出す
-  python3 make_init.py form       前半(天然ダムの形成と湛水。README.md)のケース名を出す
+  python3 make_init.py form       前半(天然ダムの形成と湛水。formation.md)のケース名を出す
   python3 make_init.py breach     後半(越流・決壊・下流の洪水。breach.md)のケース名を出す
 
 計算は前半と後半に分かれる。前半のケースは、豪雨から崩壊・土石流・せき止めを経て、湛水が天端に届くころ
@@ -169,7 +169,7 @@ def restart(src, tt, rep=None, add=None, save=False):
 
 NO_DEBRIS = {"f_debris": "0", "f_slide": "0", "f_out_hs": "0", "f_out_fs": "0", "f_out_dmax": "0", "f_out_fmax": "0"}
 CASES = {}
-# ---- 前半: 天然ダムの形成と湛水(README.md)
+# ---- 前半: 天然ダムの形成と湛水(formation.md)
 CASES["base"] = case(save=True, tt=T_SAVE)                                         # param.txt そのもの
 CASES["drain"] = case(add={"&list_sysparam": ["fn_structure = '-'"], "culvert": []}, tt=T_CHAIN)   # 仮排水路
 CASES["wet2"] = case(rep={"f_dbwet": "2"}, tt=T_FORM)                             # 保持水を授受しない

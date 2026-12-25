@@ -78,7 +78,7 @@ flow direction and a large drop lies right below it, the overflow comes out larg
 the crest cell is pulled by the steep water-surface gradient of the drop into supercritical flow, and the discharge of
 the edge from the pool onto the crest is not limited by the critical flow for the overflow depth of the pool (the cap
 on climbing edges, [`f_dry_head_cap`](dry_head_cap.md), limits the depth but not the velocity). In a trial for the example
-[reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) (grid spacing 20 m), a 1-cell crest with a
+[reservoir_sediment](../../../examples/reservoir_sediment/en/sedimentation.md) (grid spacing 20 m), a 1-cell crest with a
 60 m wide spillway and a 30 m drop right below it passed 200 m³/s at an overflow depth of 0.53 m. Honma's free-overflow
 formula (above) gives 36 m³/s and the critical flow over a broad crest, $`q = (2/3)^{3/2}\sqrt{g}\,H^{3/2}`$, gives
 39 m³/s, so the overflow was about 5 times larger[^chow59]. With a 2-cell crest, 199 m³/s passed at an overflow depth of

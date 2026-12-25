@@ -320,7 +320,7 @@ All checks pass, the 4 stop configurations stop, and the 3 restart files are bit
   debris flow or the grain sizes of the deposit match experiments or the field. For a comparison with a flume experiment see
   [examples/debris_fan_flume](../../../examples/debris_fan_flume/en/README.md) (with `f_dbsel` the erosion of the thick part of
   the fan is weaker than in the experiment); for a landslide-dam breach see
-  [examples/debris_dam](../../../examples/debris_dam/en/README.md).
+  [examples/debris_dam](../../../examples/debris_dam/en/breach.md).
 - The debris-flow laws stay single size with `db_d50`. They do not represent using the mean grain size of the flow for
   resistance and exchange rates, the rise of concentration when fines become interstitial fluid, or sorting within the flow
   (boulders gathering at the front)

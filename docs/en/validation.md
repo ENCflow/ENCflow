@@ -415,14 +415,14 @@ landforms.
 | Spacing of valleys cut into a cliff | Linear theory (linearisation of the erosion formula of ENCflow's own; the fastest-growing wavelength is 4.4 times the correlation length) | Undulations 4 m long shrink to 0.67 times and those 20 m long grow to 2.59 times. In the example the grown valleys are 5–6 correlation lengths apart | [test/splashlc](../../test/splashlc/en/README.md)<br>[badland](../../examples/badland/en/README.md) |
 | Slopes and stream of a V-shaped valley in rising mountains | Steady formulas of the slope and the stream | Height of the slope within 0.15 %, gradient of the stream within 0.4 % | [mountain_valley](../../examples/mountain_valley/en/README.md) |
 | Progress of the fixation of a bar above the water | Analytical solution of the growth law | 4.0e-14 and 6.4e-13 | [test/fixation](../../test/fixation/en/README.md) |
-| Share of suspended sediment trapped by a reservoir | Settling theory (particles sinking in the flow) | 0.76–0.85 times (0.94–0.96 times without entrainment) | [reservoir_sediment](../../examples/reservoir_sediment/en/README.md) |
+| Share of suspended sediment trapped by a reservoir | Settling theory (particles sinking in the flow) | 0.76–0.85 times (0.94–0.96 times without entrainment) | [reservoir_sediment](../../examples/reservoir_sediment/en/sedimentation.md) |
 
 ### Compared with experiments and field observations
 
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Bed changes of the Joganji River | 1/100 movable-bed model (NILIM) | Median RMSE of the water level 12 mm (depth 2–5 cm). Size of the changes with mixed grain sizes | Places where the bed changes (pointwise correlation 0.1–0.25). The flow does not gather in one thalweg as measured, and the surface becomes too coarse | [joganji_flume](../../examples/joganji_flume/en/README.md) |
-| Shape of the delta that fills a reservoir | Empirical range (observations of Japanese dams, Suetsugi 2022) | Gradient of the top surface 0.30 times that of the original bed (observed 1/4–2/3) | Gradient of the front 1/3, several times steeper than the observed 1/10–1/40 | [reservoir_sediment](../../examples/reservoir_sediment/en/README.md) |
+| Shape of the delta that fills a reservoir | Empirical range (observations of Japanese dams, Suetsugi 2022) | Gradient of the top surface 0.30 times that of the original bed (observed 1/4–2/3) | Gradient of the front 1/3, several times steeper than the observed 1/10–1/40 | [reservoir_sediment](../../examples/reservoir_sediment/en/sedimentation.md) |
 
 ### Compared with neither
 

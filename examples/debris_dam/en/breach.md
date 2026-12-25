@@ -2,25 +2,29 @@
 
 English mirror of examples/debris_dam/breach.md
 
-[日本語](../breach.md) · First half: [from a rain-triggered slope failure to the formation of the natural dam and its lake (README.md)](README.md)
+[日本語](../breach.md) | [entry page of the example](README.md) | First half: [from a rain-triggered slope failure to the formation of the natural dam and its lake](formation.md)
 
-Starting from the state saved by the computation of the first half ([README.md](README.md); the moment when
-the lake approaches the crest), the time is continued and the overtopping, the breach, the flood downstream
-and the damage to the houses of the village are computed (`f_state_restore = 2`;
+Starting from the state saved by the computation of the [first half](formation.md) (the moment when the lake
+approaches the crest), the time is continued and the overtopping, the breach, the flood downstream and the
+damage to the houses of the village are computed (`f_state_restore = 2`;
 [how the first and second halves are connected](README.md#how-the-first-and-second-halves-are-connected)).
 The dam shape is not prescribed: the dam built by the debris flow in the first half is eroded by the overflow
-and breached as it is. The terrain, the grid, the list of cases and how to run them are in the document of the
-first half.
+and breached as it is.
 
-This document first looks at the course of the breach and the damage to the village in the base case, checks
+This page first looks at the course of the breach and the damage to the village in the base case, checks
 the spread of the results with computations whose inflow differs slightly, and compares the conditions that
 make a breach rapid (lake volume, inflow, grain size, laws that carry the sediment), setting them against what
 is known about real natural dams. Finally it looks at the breach of a dam with a range of grain sizes and at
 the coarsening of the remaining dam by the river flow after the breach.
 
+The values are schematic, chosen to make the phenomena easy to see; this is not a reproduction of a
+particular disaster.
+
 **Contents**
 
 - [What happens when real natural dams fail](#what-happens-when-real-natural-dams-fail)
+- [Mechanisms needed for the reproduction](#mechanisms-needed-for-the-reproduction)
+- [Settings](#settings)
 - [Results](#results)
 - [Conditions for a rapid breach (computation and real natural dams)](#conditions-for-a-rapid-breach-computation-and-real-natural-dams)
 - [A graded dam and the coarsening after the breach (coupling with mixed grain sizes)](#a-graded-dam-and-the-coarsening-after-the-breach-coupling-with-mixed-grain-sizes)
@@ -44,6 +48,38 @@ the coarsening of the remaining dam by the river flow after the breach.
   Takaisoyama natural dam in Tokushima, the peak 42 km downstream was about one third of that 5 km downstream;
   Satofuka et al. 2007, as cited by PWRI 2008).
 
+## Mechanisms needed for the reproduction
+
+The failure, the debris flow and the deposition are represented as in the
+[first half](formation.md#mechanisms-needed-for-the-reproduction). The second half adds the following mechanisms (they are
+switched on in the first half too; only the mixed grain sizes are limited to the cases with graded sediment).
+
+| Real phenomenon | Representation in ENCflow | Settings |
+|---|---|---|
+| The overflow erodes the dam and carries the sediment downstream | Erosion law for a saturated deposit, equilibrium concentration on gentle slopes (bedload-like collective flow), bed load, angle-of-repose avalanching of the breach walls | `f_dbimm = 1`, `db_immexp = 2`, `f_fluvial = 1`, `f_repose = 1` |
+| The flood sweeps houses away | Destruction of houses by the load (h + (1 + s) hs) V², and their debris | `fn_bldgdebris` (`f_bdcrit = 2`), `fn_gv` |
+| After the breach, the river flow coarsens the surface (armouring) | Bed load of mixed grain sizes (size classes × an exchange layer and a substrate), continued without the debris-flow model | `f_bedmix = 1`, `bmix_d`, `bmix_frac0`, `bmix_la` |
+| Continuing from the state at the end of the first half | The save of the first half is the initial condition, and the computation goes on from the time of the save | `f_state_restore = 2`, `t0`, `dir_save` |
+
+## Settings
+
+The second half starts from the state that the base case of the first half saved at 200 minutes. A dam 13.4 m high
+blocks the river, and the lake has risen to 0.15 m below its crest (the lake volume up to the crest is 486,000 m³). The rain
+has stopped, and the 40 m³/s of the main river keep flowing into the lake. The comparisons that change the size of the lake,
+the grain size of the sediment or its range start from the final states of first-half runs computed with those conditions.
+
+- **Village**: downstream of x = 2,100 m. A low-water channel 20 m wide and 1.2 m deep (96 m³/s bankfull) and
+  a floodplain 150 m wide on the north bank (1 m higher 100 m away from the bank). The houses are 70 buildings
+  (one building is 20 m × 10 m, 2 cells) in four rows 25, 55, 85 and 115 m from the bank (building porosity
+  0.5; house stock at the default, 0.3 m³/m²). They start to fail at a load (h + (1 + s) hs) V² of 1 m³/s²,
+  and the destructible fraction becomes 1 at 4 m³/s² (the guide values for "debris flows and flood flows
+  striking a village" in [house destruction and debris](../../../docs/en/users_guide/bldgdebris.md) of the
+  users guide).
+
+The figure of the setup and the values of the terrain and of the debris-flow laws are under
+[Common settings](README.md#common-settings) on the entry page of the example. The list of cases and how to run them are also
+there, under [Cases](README.md#cases) and [How to run](README.md#how-to-run).
+
 ## Results
 
 ### The course of the breach (base case)
@@ -58,7 +94,7 @@ Four times around the dam (brown = deposit, blue = water, red = moving sediment)
 points across the valley). (b) Discharge. The dashed vertical line marks the start of overtopping (the time at
 which the discharge just below the dam exceeds a quarter of the inflow).
 
-This continues the four stages of the first half ([README.md](README.md)).
+This continues the four stages of the [first half](formation.md#the-chain-base-case).
 
 5. **Overtopping and breach (from 206 min)**: The lake level passes the crest (65.46 m) at about 206 minutes.
    The overflow starts in the single lowest cell (10 m wide) on the side opposite the tributary; the flow
@@ -185,7 +221,7 @@ discharge × equilibrium concentration) and by whether the river downstream can 
   the slope (with the values of this example, 0.105 at a slope of 0.12 and 0.34 at 0.25). The factor of the
   erosion rate, C∞/(C* − C∞), is 0.21 and 1.28, a sixfold difference. The dam of this example is built by a
   debris flow that deposits, so the slope of its faces is a result, not an input
-  (["How the dam forms" in the first half](README.md#how-the-dam-forms-pore-water-treatment-options-of-the-stability-test-judged-depth-grid-spacing)).
+  (["How the dam forms" in the first half](formation.md#how-the-dam-forms-pore-water-treatment-options-of-the-stability-test-judged-depth-grid-spacing)).
 - **A larger discharge erodes faster**: The erosion rate is proportional to the unit discharge, so once the
   dam is cut and the overflow depth grows, it is cut even faster (positive feedback).
 - **The eroded sediment deposits at the toe**: When the river downstream is gentle, the sediment it cannot
@@ -346,7 +382,8 @@ Here the breach of a dam whose colluvium is split into three size classes with t
 40 cm; fractions 0.50, 0.30 and 0.20; exchange layer 0.4 m thick, the size of the coarsest class; `fill_mix10` of
 the first half) is compared with that of the single size of 10 cm (`fill_d10`). The debris flow of the first half
 only carries the composition, so the two dams are almost the same in shape, and the surface of the graded dam
-keeps the composition of the material ("Ponding" in [README.md](README.md)).
+keeps the composition of the material
+(["Ponding" in the first half](formation.md#ponding-size-of-the-lake-grain-size-of-the-sediment-drain-pipe)).
 
 The computations after the breach (`after_one`, `after_mix`) start from the state saved by the breach runs
 (`breach_d10cm`, `breach_mix10`) at 300 minutes (`f_state_restore = 2`) and keep the main-river discharge of
@@ -447,17 +484,14 @@ of the deposit under the flow (the grey dotted line is the mean of the material)
   after the breach" above).
 
 The limits of the formation and the ponding (how the failure is represented, rain and catchment, time scale,
-countermeasures) are in [README.md](README.md).
+countermeasures) are in the [limits of the first half](formation.md#what-this-model-cannot-represent-first-half).
 
 ## Notes
 
-- **Computing time**: With one thread per case and four cases at a time, each of the 16 cases of the second half
-  takes 20–60 minutes (2 hours for the `f_dbsel` case). A second-half case starts after the first-half case it
-  continues has finished (a little over 5 hours for all 28 cases; "Notes" in [README.md](README.md)).
 - **Reproducibility of the numbers**: Changing only the sixth digit of the inflow changes the peak discharge by
   about 1 % and the discharge after the peak by tens of per cent ("Spread of the results" above). Different
   computers or compilers introduce rounding differences, so even with the same settings the results may differ
-  from the values of this document within this spread.
+  from the values of this page within this spread.
 - **Recomputing only the second half with other settings**: The save of the first half (`save_<case>/`) stays
   until the first half is computed again. To change only the settings of the second half (inflow, choice of laws,
   coefficients), copy `param_breach.txt` or another file, change `dir_result` and the lines you want, and run
