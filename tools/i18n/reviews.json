@@ -158,9 +158,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "1c558e4fd8ecb10d04a5e55c5edb79b3effa0826e06035e091892814beceb9b2",
-      "target_sha256": "b407f0609a77d4b23f6dfad8649fbac5bac9173213a335fb4dd4758e65ff5308",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages: canal discharge on long and square cells in 4.4.5)",
+      "source_sha256": "63d4557cfa6d6946c6982aa01b89276d9cd1d5cf8c6204dc5e1999fbb2fb6e10",
+      "target_sha256": "7145af31c28e2c84639b668214e885efd710618d5acdb5efa513ebb255ef4b46",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, values, formulas and links of both versions side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -266,9 +266,9 @@
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
       "target": "docs/en/users_guide/diagonal_diffusion.md",
-      "source_sha256": "7837e4f688c3a593fbf2a14977521e91942de072cff0a72b0d9c7514968739a8",
-      "target_sha256": "2a3d58bbb862e16441a512ca018f8a2bf7ee2510c65f2b6b95cff5c743e9999d",
-      "reviewer": "Claude (Claude Code session; note on the aspect ratio, against the Japanese diff)",
+      "source_sha256": "ee745db56a32b835b918453cdab5f1ce1f2f8376f4887fcbc30650a11c265241",
+      "target_sha256": "011dfb16b15af52f1398f948af3a52537ba67350dde8fa537b7e855c8f1b03a7",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, values, formulas and links of both versions side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -356,9 +356,9 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "4f26a4fa61801f5d94b52787ac86bb6b9d796a8a08c87e350ffb2576617ab1a9",
-      "target_sha256": "9eb76144b85e171d5c55e9b5d62d3d2de3444f6eba6caa45bbfcf50552a2144d",
-      "reviewer": "Claude (Claude Code session; note on dx and dy, and the example missouri_dye, against the Japanese diff)",
+      "source_sha256": "4bea0a6fa083f44e8924f845047c3fde0dab572a9593bad01b55054c66544b52",
+      "target_sha256": "1172430ad775a179d43a5dac2340101add310882e46c6c51a158e5b71ab8f616",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, values, formulas and links of both versions side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -734,18 +734,18 @@
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "32b1ab5d6b2e396a1c296da967a4dbbc58573aad6d66f7157ab005cfa6ea39fb",
-      "target_sha256": "b24969518e86ed120cfe9373f8483bebc95f99d2d4bf054691bcc89c3fc1b2c9",
-      "reviewer": "Claude (Claude Code session; cell-size limit by roughness, long cells along the flow, sharp-bend value, aspect ratio, against the Japanese diff)",
+      "source_sha256": "2cfb936b6860df661e2bf8290b0c593ef4c23f86900891f30f52fd77559751d8",
+      "target_sha256": "4bb4d28a874fded099411b40a865f3987cf47bef3660e3caaf99bc8b50ad0628",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, values, formulas and links of both versions side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "0ab9b3933f6d6b1fc9134b82d1a6da73ef933288d4aef628cd2a7a282e7e2347",
-      "target_sha256": "ceaf1e2ba8bd4d9d876b4a907c7beef925e03dae66d118c5e6aa439d3dad223d",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages: row of missouri_dye)",
+      "source_sha256": "16355d6a76c78128a41b319442e60c30c85ace0ed3a72245078d5de1c180de37",
+      "target_sha256": "9cd889eba81716377bd94f08fb4d25570879d1b48cd6333a16afe641c11a2451",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, values, formulas and links of both versions side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -6971,9 +6971,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "70198a8b9d06d8c456afd4451186667f5f5c429d4d6a1a34bd753dc28d583ad2",
-      "target_sha256": "b2f4ad10bc1edc130bd04bb50f2c336df2293b2903b94ae382f90cf65c2f8100",
-      "reviewer": "Claude (Claude Code session; compared the row for wqdisp; the number of the development record changed)",
+      "source_sha256": "091c1d4e4eb15493b104b09074d7919bf7269d36527af30291fa689fe0613859",
+      "target_sha256": "b93638aa156daa4bc7f35896980ea78b25f02a4867e9445f508855988205d6bb",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, values, formulas and links of both versions side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -9991,6 +9991,15 @@
       "reviewer": "Claude (AI assistant; compared the Japanese and English figures side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "test/rectcell/README.md",
+      "target": "test/rectcell/en/README.md",
+      "source_sha256": "bda45a6663765254510d7e9b7d887bb32fd67f9e7e9cf992fea9d3b822dea82c",
+      "target_sha256": "e0eaca2c44964f020e190101798ffec910efd23fb7d5b5bf6dc4482391382334",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, values, formulas and links of both versions side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/repose/README.md",

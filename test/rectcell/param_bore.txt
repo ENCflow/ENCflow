@@ -1,0 +1,46 @@
+!======================================================================
+! 平面のダム破壊(湿った平らな床・摩擦なし)。Stoker の解と比べる
+!   この設定は 2 m の正方形のセル。セルの寸法と時間刻みを変えた構成 p_bore_*.txt は、make_rectcell.py が
+!   この設定から作る
+!======================================================================
+&list_sysparam
+  dt = 0.05                 ! 時間刻み (s)。セルの短い辺 (m) の 0.025 倍
+  t0 = 0
+  tt = 20                   ! 計算終了時刻 (s)。段波は約 200 m 進み、両端には届かない
+  dt_disp = 5
+  dt_file = 20
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  dir_result = 'result_bore'
+  f_output_mode = 2         ! 分布は float32(.bil)
+  f_out_h = 1
+  f_out_u = 1
+/
+
+! 移流項は既定(f_advection_scheme = 3・donor = 4・bend = 2・lateral = 2)
+&list_enc
+/
+
+&list_geoinfo
+  nx = 300                  ! 600 m × 24 m
+  ny = 12
+  dx = 2.0                  ! セルの東西の幅 (m)。流れの方向
+  dy = 2.0                  ! セルの南北の幅 (m)
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.0                 ! 摩擦なし
+/
+
+&list_initial
+  h0 = 1.0
+  f_user_routine = "dambreak_step"   ! 西の半分に 10 m、東の半分に 1 m(src/user_initial.f90)
+/
+
+! 南北の辺は側方 Neumann(壁の影響がなく、どの行も同じ流れになる)。東西の辺は壁
+&list_bound_edge
+  f_bc_n = 3
+  f_bc_s = 3
+/

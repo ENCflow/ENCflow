@@ -119,6 +119,7 @@ the discharge through the breach of a river whose bed is lower than the landside
 | Subject | Compared with | Agreement | Cases |
 |---|---|---|---|
 | Dam break on a wet bed (bore) | Stoker's analytical solution | Distance travelled by the bore +1.2 % (−0.3 to +3.4 % depending on the time step), depth behind it −1.5 %, velocity +1.2 %. Not judged | [test/dambreak](../../test/dambreak/en/README.md) |
+| Dam breaks and the uniform flow of a river on cells that are not square | Stoker's analytical solution, the one-dimensional solution with radial symmetry, Manning's formula | Distance travelled by the bore at an aspect ratio of 4: ±1.1 % (plane), −6.0 to +0.3 % (circular; −4.6 to +0.9 % on square cells). River discharge 0.997 times at an aspect ratio of 8 | [test/rectcell](../../test/rectcell/en/README.md) |
 | Dam break spreading over a dry bed | Ritter's analytical solution | Centroid of the water within 1.7 %, depth distribution 1.3–2.0 % off. The front lags by 12–18 % (16–30 % with the default `f_front_velocity = 0`) | [test/dryfront](../../test/dryfront/en/README.md) |
 | Small humps travelling on a uniform flow | Linear long-wave theory | With `f_time_center = 1` the crests are 1.6–2.2 % low. With the default the crest going downstream is 12 % high and the one going upstream 5 % low | [test/timecenter](../../test/timecenter/en/README.md) |
 | Uniform flow in a straight channel | Manning's formula | Depth and velocity within 0.1 % (channels 1 and 5 cells wide) | [test/uniflow](../../test/uniflow/en/README.md) |

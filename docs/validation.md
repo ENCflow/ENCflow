@@ -110,6 +110,7 @@
 | 対象 | 比べる相手 | 合い方 | ケース |
 |---|---|---|---|
 | 濡れた床のダム破壊(段波) | Stoker の解析解 | 段波の進んだ距離 +1.2 %(時間刻みで −0.3〜+3.4 %)、後ろの水深 −1.5 %・流速 +1.2 %。判定しない | [test/dambreak](../test/dambreak/README.md) |
+| 正方形でないセルのダム破壊と川の等流 | Stoker の解析解、放射対称の 1 次元の解、Manning の式 | 縦横比 4 で、段波の進んだ距離は平面で ±1.1 %、円形で −6.0〜+0.3 %(正方形のセルは −4.6〜+0.9 %)。川の流量は縦横比 8 で 0.997 倍 | [test/rectcell](../test/rectcell/README.md) |
 | 乾いた床へ広がるダム破壊 | Ritter の解析解 | 水の重心 1.7 % 以内、水深の分布の差 1.3〜2.0 %。前縁は 12〜18 % 遅れる(既定の `f_front_velocity = 0` は 16〜30 %) | [test/dryfront](../test/dryfront/README.md) |
 | 一様流の上を進む小さな山 | 線形の長波の理論 | `f_time_center = 1` で山の高さが 1.6〜2.2 % 低い。既定は下流へ進む山が 12 % 高く、上流へ進む山が 5 % 低い | [test/timecenter](../test/timecenter/README.md) |
 | 直線水路の等流 | Manning の式 | 水深・流速とも 0.1 % 以内(1 セル幅と 5 セル幅) | [test/uniflow](../test/uniflow/README.md) |

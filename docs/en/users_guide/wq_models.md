@@ -691,8 +691,7 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   | 16 m × 2 m (straightened) | 0.61 $`h\,u_*`$ | 0.60 $`h\,u_*`$ |
 
   The square cells of 8 m are 3 times the depth, 4 times the upper limit above. The narrower the plume of the substance, the
-  stronger the numerical diffusion. Keep the aspect ratio of the cells within 4. On cells that are not square, the water level and
-  the velocity distribution of a river are shifted, and the error grows with the length of the cells along the flow
+  stronger the numerical diffusion. Keep the aspect ratio of the cells within 4
   ([Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules)).
 - **Adding only the missing mixing**: choose the mixing across the river so that it gives the guide value together with the
   numerical diffusion. First release a substance from a bank without any mixing, and work out the strength of the mixing by the
