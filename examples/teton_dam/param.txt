@@ -20,6 +20,7 @@
   fn_boundary = '-'
   fn_channel = '-'
   fn_enc = '-'
+  fn_gwflow = ''            ! 土へのしみ込み。'' は計算しない。ケース infil は '-'(末尾の &list_gwflow を読む)
   fn_record = 'input_100m/record.txt'   ! 地点と測線(make_init.py が書く)
   dir_data = 'input_100m'
   dir_result = 'result_base_flood'
@@ -66,4 +67,10 @@
   fn_src_val(2) = 'q_henrys.txt'        ! 71 m3/s(洪水の前の流量)
   fn_src_cell(3) = 'src_snake.txt'      ! スネーク川の上流の端
   fn_src_val(3) = 'q_snake.txt'         ! 233 m3/s(シェリーの洪水の前の流量から、ほかの 2 つを引いた値)
+/
+&list_gwflow
+  f_gwvertical = 2          ! ケース infil だけが読む。Green-Ampt 式で、吸引は 0(既定)= 一定の速さ。しみ込む量は、土層 1 m × 0.2(既定)= 0.2 m まで
+/
+&list_gwflow_greenampt
+  fn_gw_ksv = 'ksv.txt'     ! しみ込む速さ (mm/h)。陸は 10(浸水域にいちばん多い、シルト質埴壌土の値。README)、河道のセルは 0
 /

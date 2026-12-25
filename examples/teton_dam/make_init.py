@@ -23,15 +23,17 @@ FT3, ACREFT = 0.3048 ** 3, 43560 * 0.3048 ** 3                 # ft3、エーカ
 T0, T_BREACH = 11.0, 11.95                                     # t = 0 と決壊の時刻(6 月 5 日 0 時からの時間)
 Q_TETON, Q_HENRYS, Q_SNAKE = 27.0, 71.0, 233.0                 # 川の流量 (m3/s)(README の「計算の設定」)
 
-# ケース: (格子間隔 (m), 地形 crest = 盛土の天端を残す・mean = セルの平均の標高だけ, 粗度の倍率, ダムの流量, 乾いた床へ進む前縁の流速 f_front_velocity)
-CASES = {"base": (100, "crest", 1.0, "hec", 0),
-         "g200": (200, "crest", 1.0, "hec", 0),
-         "mean": (200, "mean", 1.0, "hec", 0),
-         "n075": (200, "crest", 0.75, "hec", 0),
-         "n125": (200, "crest", 1.25, "hec", 0),
-         "qstep": (200, "crest", 1.0, "step", 0),
-         "qpeak": (200, "crest", 1.0, "peak", 0),
-         "front": (200, "crest", 1.0, "hec", 1)}
+# ケース: (格子間隔 (m), 地形 crest = 盛土の天端を残す・mean = セルの平均の標高だけ, 粗度の倍率, ダムの流量, 乾いた床へ進む前縁の流速 f_front_velocity,
+#          陸の土へしみ込む速さ (mm/h))
+CASES = {"base": (100, "crest", 1.0, "hec", 0, 0),
+         "g200": (200, "crest", 1.0, "hec", 0, 0),
+         "mean": (200, "mean", 1.0, "hec", 0, 0),
+         "n075": (200, "crest", 0.75, "hec", 0, 0),
+         "n125": (200, "crest", 1.25, "hec", 0, 0),
+         "qstep": (200, "crest", 1.0, "step", 0, 0),
+         "qpeak": (200, "crest", 1.0, "peak", 0, 0),
+         "infil": (200, "crest", 1.0, "hec", 0, 10),
+         "front": (200, "crest", 1.0, "hec", 1, 0)}
 # 段: (時間刻み (s)(100 m 格子の値。200 m 格子は 2 倍), 始まりと終わり (h), 復元, 保存, 分布の出力の間隔, 記録の間隔)
 STAGES = {"warm": (5, 0, 24, 0, 1, "24 hour", "1 hour"),
           "flood": (2, 0, 11, 2, 1, "30 min", "1 min"),
@@ -139,6 +141,8 @@ def write_input(dx, terrain):
         s, t = s + w * float(r["n"]), t + w
     for f in sorted({c[2] for c in CASES.values() if c[0] == dx and c[1] == terrain}):
         save("rn%s.txt" % ("" if f == 1.0 else "_%03d" % round(100 * f)), s / t * f, "%.4f")
+    for f in {c[5] for c in CASES.values() if c[0] == dx and c[1] == terrain and c[5] > 0}:
+        save("ksv.txt", np.where(river, 0, f), "%d")              # 土へしみ込む速さ (mm/h)。河道のセルではしみ込まない
 
     def cells(f, c):
         with open(os.path.join(name, f), "w") as fp:
@@ -183,7 +187,7 @@ def write_input(dx, terrain):
 
 
 def write_param(case, stage):
-    dx, terrain, rough, q, front = CASES[case]
+    dx, terrain, rough, q, front, infil = CASES[case]
     dt, t0, t1, restore, keep, dt_file, dt_record = STAGES[stage]
     k = dx // 100
     inp = "input_%dm%s" % (dx, "" if terrain == "crest" else "_mean")
@@ -191,7 +195,7 @@ def write_param(case, stage):
            "fn_record": "'%s/record.txt'" % inp, "dir_data": "'%s'" % inp, "dir_result": "'result_%s_%s'" % (case, stage), "dir_save": "'save_%s'" % case,
            "f_state_restore": str(restore), "f_state_save": str(keep), "nx": "%d" % (LX / dx), "ny": "%d" % (LY / dx), "dx": str(dx), "dy": str(dx),
            "fn_rn": "'rn%s.txt'" % ("" if rough == 1.0 else "_%03d" % round(100 * rough)), "fn_src_val(1)": "'q_%s.txt'" % ("teton" if stage == "warm" else q),
-           "f_front_velocity": str(front)}
+           "f_front_velocity": str(front), "fn_gwflow": "'-'" if infil else "''"}
     out = []
     for line in open(os.path.join(HERE, "param.txt"), encoding="utf-8"):
         m = re.match(r"^(\s*)([\w()]+)(\s*=\s*)([^!\n]*?)(\s*)(!.*)?$", line.rstrip("\n"))
