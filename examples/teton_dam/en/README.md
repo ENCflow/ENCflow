@@ -17,22 +17,22 @@ The outflow from the dam, the terrain and the roughness are taken from the repor
 
 **Summary of results**:
 
-- **The leading edge reaches the towns on the plain later than recorded; farther downstream it agrees, except at Roberts.** Rexburg, about 25 km below the
-  dam, is reached ⟦44⟧ minutes later than recorded by the Bureau of Reclamation. At 4 of the 5 places 36 to 115 km downstream the difference is at most ⟦51⟧
-  minutes. The remaining one, Roberts (69 km), is reached about ⟦2⟧ hours late.
-- **The arrival in the towns depends strongly on the outflow assumed for the first hour.** There is no record of the reservoir level for the first two hours
-  after the breach, and the base case uses a curve estimated by the Corps of Engineers. When the recorded volume is released at a constant rate over
-  these two hours, the delay at Rexburg shrinks to 11 minutes. Neither curve contradicts the records.
+- **The leading edge reaches the towns on the plain later than recorded; farther downstream it agrees, except at Roberts.** Rexburg, about 25 km below
+  the dam, is reached ⟦44⟧ minutes later than recorded by the Bureau of Reclamation. At 4 of the 5 places 36 to 115 km downstream the difference is at
+  most ⟦51⟧ minutes. The remaining one, Roberts (69 km), is reached about ⟦2⟧ hours late.
+- **The arrival in the towns depends strongly on the outflow assumed for the first hour.** There is no record of the reservoir level for the first two
+  hours after the breach, and the base case uses a curve estimated by the Corps of Engineers. When the recorded volume is released at a constant rate
+  over these two hours, the delay at Rexburg shrinks to 11 minutes. Neither curve contradicts the records.
 - **The maximum water levels are about ⟦0.5⟧ m too high on the upper plain.** From the dam to the Menan Buttes, ⟦88⟧ % of the marks are within 1 m.
-- **The flooded area agrees well upstream and is too large downstream.** The computation covers ⟦98⟧ % of the mapped area, and floods another ⟦142⟧ km² that
-  the maps do not show.
-- **The peak discharge downstream is ⟦1.5 to 2.0⟧ times the record and comes ⟦10 to 11⟧ hours early.** The maximum levels at Idaho Falls and below are also ⟦2.2⟧ m
-  too high. In the computation the water leaves the plain too fast. The peak at Shelley stays ⟦1.7 to 2.5⟧ times the record when the outflow curve, the
-  roughness or the infiltration into the soil is changed.
-- **Water that stayed on the plain could explain the disagreement downstream.** According to the report, shallow water collected over wide areas behind
-  small dikes on the farmland, and this made the flood downstream smaller. If 0.3 m of water is assumed to stay on the land, the peak discharge at Shelley falls
-  to 1.2 times the record and the level difference downstream to 0.7 m. No record supports the 0.3 m, however, and with this assumption the leading edge reaches
-  Idaho Falls and Shelley about two hours late.
+- **The flooded area agrees well upstream and is too large downstream.** The computation covers ⟦98⟧ % of the mapped area, and floods another ⟦142⟧
+  km² that the maps do not show.
+- **The peak discharge downstream is ⟦1.5 to 2.0⟧ times the record and comes ⟦10 to 11⟧ hours early.** The maximum levels at Idaho Falls and below are
+  also ⟦2.2⟧ m too high. In the computation the water leaves the plain too fast. The peak at Shelley stays ⟦1.7 to 2.5⟧ times the record when the
+  outflow curve, the roughness or the infiltration into the soil is changed.
+- **Water that stayed on the plain could explain the disagreement downstream.** According to the report, shallow water collected over wide areas
+  behind small dikes on the farmland, and this made the flood downstream smaller. If 0.3 m of water is assumed to stay on the land, the peak discharge
+  at Shelley falls to 1.2 times the record and the level difference downstream to 0.7 m. No record supports the 0.3 m, however, and with this
+  assumption the leading edge reaches Idaho Falls and Shelley about two hours late.
 
 **Contents**
 
@@ -212,13 +212,13 @@ the computation is late. The difference of the one-dimensional computation is th
 
 - **The leading edge reaches the towns on the plain later than recorded.** At Rexburg it is ⟦39⟧ minutes later than the record of the Bureau of
   Reclamation and ⟦89⟧ minutes later than the estimate of the USGS.
-- **The main reason is the outflow assumed for the first hour.** The one-dimensional computation with the same curve is also late, by 40 to 100 minutes at
-  Sugar City and by 60 to 120 minutes at Rexburg (compared with the USGS estimates). In `qstep`, which uses the reservoir record as it is, the
-  difference from the record of the Bureau shrinks to ⟦9 to 12⟧ minutes.
-- **Below the Henrys Fork the arrival agrees within ⟦37⟧ minutes, except at Roberts.** This is small compared with the 14 hours that the flood took from the
-  dam to Shelley.
-- **The flood reaches the town of Roberts ⟦2⟧ hours late.** In the computation it reaches the river about 3 km east of the town at about ⟦21:30⟧, and the town
-  ⟦an hour and a half⟧ later. The report does not say whether its time refers to the town or to the river.
+- **The main reason is the outflow assumed for the first hour.** The one-dimensional computation with the same curve is also late, by 40 to 100
+  minutes at Sugar City and by 60 to 120 minutes at Rexburg (compared with the USGS estimates). In `qstep`, which uses the reservoir record as it is,
+  the difference from the record of the Bureau shrinks to ⟦9 to 12⟧ minutes.
+- **Below the Henrys Fork the arrival agrees within ⟦37⟧ minutes, except at Roberts.** This is small compared with the 14 hours that the flood took
+  from the dam to Shelley.
+- **The flood reaches the town of Roberts ⟦2⟧ hours late.** In the computation it reaches the river about 3 km east of the town at about ⟦21:30⟧, and
+  the town ⟦an hour and a half⟧ later. The report does not say whether its time refers to the town or to the river.
 
 ### Maximum water level
 
@@ -237,15 +237,15 @@ total of the percentages.
 | County line to Shelley | 61 | 0 | +2.15 | 1.97 | 3 % | 15 % |
 | All | 179 | 1 | +0.77 | 1.10 | 31 % | 60 % |
 
-- **Upstream of the Menan Buttes the median difference is ⟦+0.6⟧ m, and ⟦80⟧ % of the marks are within 1 m.** ⟦The difference is small around Rexburg, and larger
-  upstream of Teton and just above the confluence.⟧
-- **Below the county line the computed level is ⟦2.1⟧ m too high (median).** The main reason is that too much water arrives there. When the levels are compared at
-  the times when the computed discharge equals the recorded peak, the difference shrinks from ⟦1.5⟧ to ⟦0.7⟧ m upstream of Idaho Falls, from ⟦2.4⟧ to ⟦1.0⟧ m in the
-  city and below it, and from ⟦1.6⟧ to ⟦−0.2⟧ m near Shelley. The rest probably comes from the way the river is represented, such as the length of the weirs
-  ([limits](#what-this-model-cannot-represent-and-the-limits-of-accuracy)).
-- **The depth in the towns is smaller than the report says.** The computed maximum depth (mean of 5 points) is ⟦2.0⟧ m at Sugar City (the report speaks of a
-  wall of water about 4.6 m high), ⟦1.4⟧ m at Rexburg (1.8–2.4 m) and ⟦1.2⟧ m at Roberts (1.5–1.8 m). Along the road north of Teton (mean of 3 points) it is ⟦4.0⟧ m,
-  close to the "as much as 4.6 m" of the report. The report does not say where and how these depths were measured.
+- **Upstream of the Menan Buttes the median difference is ⟦+0.6⟧ m, and ⟦80⟧ % of the marks are within 1 m.** ⟦The difference is small around Rexburg,
+  and larger upstream of Teton and just above the confluence.⟧
+- **Below the county line the computed level is ⟦2.1⟧ m too high (median).** The main reason is that too much water arrives there. When the levels are
+  compared at the times when the computed discharge equals the recorded peak, the difference shrinks from ⟦1.5⟧ to ⟦0.7⟧ m upstream of Idaho Falls,
+  from ⟦2.4⟧ to ⟦1.0⟧ m in the city and below it, and from ⟦1.6⟧ to ⟦−0.2⟧ m near Shelley. The rest probably comes from the way the river is
+  represented, such as the length of the weirs ([limits](#what-this-model-cannot-represent-and-the-limits-of-accuracy)).
+- **The depth in the towns is smaller than the report says.** The computed maximum depth (mean of 5 points) is ⟦2.0⟧ m at Sugar City (the report
+  speaks of a wall of water about 4.6 m high), ⟦1.4⟧ m at Rexburg (1.8–2.4 m) and ⟦1.2⟧ m at Roberts (1.5–1.8 m). Along the road north of Teton (mean
+  of 3 points) it is ⟦4.0⟧ m, close to the "as much as 4.6 m" of the report. The report does not say where and how these depths were measured.
 
 ### Flooded area and depth
 
@@ -268,11 +268,12 @@ area flooded in both divided by the area flooded in either (1 is a perfect match
 | All | 325 | 462 | 320 | 142 | 5 | 0.98 | 0.68 |
 
 - **Upstream of the Menan Buttes the area agrees well.** ⟦99⟧ % of the mapped area is covered, and the agreement is ⟦0.82⟧.
-- **Farther downstream the water spreads too far.** Of the ⟦142⟧ km² flooded only in the computation, ⟦39⟧ km² are low ground north-west of Roberts. The ground at
-  its entrance is at 1456.8 m, almost the same as the marks around it (1456.3–1456.8 m). A computed level only ⟦0.2–0.7⟧ m higher is enough for the water to enter
-  and to collect over a wide area. ⟦29⟧ km² below the county line are places where the river spills over because its level is too high.
-- **Area over time**: according to the report, more than 92 square miles (238 km²) were flooded about 6 hours after the breach (about 18:00), and about 128
-  square miles (332 km²) by about 18:00 on the next day. In the computation these areas are ⟦249⟧ km² and ⟦460⟧ km².
+- **Farther downstream the water spreads too far.** Of the ⟦142⟧ km² flooded only in the computation, ⟦39⟧ km² are low ground north-west of Roberts.
+  The ground at its entrance is at 1456.8 m, almost the same as the marks around it (1456.3–1456.8 m). A computed level only ⟦0.2–0.7⟧ m higher is
+  enough for the water to enter and to collect over a wide area. ⟦29⟧ km² below the county line are places where the river spills over because its
+  level is too high.
+- **Area over time**: according to the report, more than 92 square miles (238 km²) were flooded about 6 hours after the breach (about 18:00), and
+  about 128 square miles (332 km²) by about 18:00 on the next day. In the computation these areas are ⟦249⟧ km² and ⟦460⟧ km².
 
 ### Discharge
 
@@ -292,23 +293,26 @@ Table 8 Peak discharge.
 **Figure 7:** Discharge at the Shelley gauging station. Black dots: record. Blue: `base`. Green: `infil`, with infiltration into the soil.
 Orange: `hold`, with an assumed 0.3 m of water kept on the land (`infil` and `hold`: 200 m grid).
 
-- **The peak discharge at Teton is ⟦1.5⟧ times the record.** The one-dimensional computation of the Corps of Engineers with the same curve gave 1.7 to 1.8 times.
-  In `qstep`, with the reservoir record as it is, it is ⟦1.08⟧ times. The mean velocity at the peak is ⟦2.97⟧ m/s, against 2.96 m/s in the report.
-- **At the two places downstream the peak discharge is ⟦1.5 and 2.0⟧ times the record and comes ⟦10 to 11⟧ hours early.** The water that collected on the plain
-  returns to the river faster in the computation than it did. At midnight at the start of 7 June the flood water that had not yet passed Shelley was 217 million
-  m³ according to the records, 70 % of the water from the dam. In the computation only ⟦129⟧ million m³ (40 %) are left. Both values assume that the rivers kept
-  their flow of 331 m³/s from before the flood.
-- **The report names the reasons why water stayed on the plain.** Much of the farmland was bordered by irrigation ditches and small dikes, and shallow water
-  collected over wide areas, which reduced the peak discharge and the volume downstream. Part of this water drained slowly back to the rivers, and part was
-  lost to infiltration and evapotranspiration. The base case contains none of these. [Effect of the settings](#effect-of-the-settings) estimates how large they are.
+- **The peak discharge at Teton is ⟦1.5⟧ times the record.** The one-dimensional computation of the Corps of Engineers with the same curve gave 1.7 to
+  1.8 times. In `qstep`, with the reservoir record as it is, it is ⟦1.08⟧ times. The mean velocity at the peak is ⟦2.97⟧ m/s, against 2.96 m/s in the
+  report.
+- **At the two places downstream the peak discharge is ⟦1.5 and 2.0⟧ times the record and comes ⟦10 to 11⟧ hours early.** The water that collected on
+  the plain returns to the river faster in the computation than it did. At midnight at the start of 7 June the flood water that had not yet passed
+  Shelley was 217 million m³ according to the records, 70 % of the water from the dam. In the computation only ⟦129⟧ million m³ (40 %) are left. Both
+  values assume that the rivers kept their flow of 331 m³/s from before the flood.
+- **The report names the reasons why water stayed on the plain.** Much of the farmland was bordered by irrigation ditches and small dikes, and shallow
+  water collected over wide areas, which reduced the peak discharge and the volume downstream. Part of this water drained slowly back to the rivers,
+  and part was lost to infiltration and evapotranspiration. The base case contains none of these. [Effect of the settings](#effect-of-the-settings)
+  estimates how large they are.
 
 ### Computations with other models
 
 This flood has also been computed with other models. How well they agree with the records differs greatly between models and settings.
 
-- **Four one-dimensional models (Land 1980)**: the USGS computed the first 15 km below the dam. The peak discharge at Teton was 0.42 to 1.3 times the record.
-- **Two two-dimensional models (Spero et al. 2022)**: GeoClaw and HEC-RAS were run to 54 km below the dam with a uniform roughness of 0.06. The flood reached Rexburg
-  at 14:30 and 16:25, and the flooded areas were 313 km² and 451 km² (records: 14:30 and 337 km²).
+- **Four one-dimensional models (Land 1980)**: the USGS computed the first 15 km below the dam. The peak discharge at Teton was 0.42 to 1.3 times the
+  record.
+- **Two two-dimensional models (Spero et al. 2022)**: GeoClaw and HEC-RAS were run to 54 km below the dam with a uniform roughness of 0.06. The flood
+  reached Rexburg at 14:30 and 16:25, and the flooded areas were 313 km² and 451 km² (records: 14:30 and 337 km²).
 
 ## Effect of the settings
 
@@ -322,6 +326,7 @@ Reclamation, the other places with that of the USGS.
 | `g200` | +43 | +45 | +39 | +37 | −9 | +120 | −12 | −4 |
 | `mean` | +43 | +45 | +34 | +40 | −10 | +112 | −16 | 0 |
 | `n075` | +35 | +30 | +21 | +13 | −58 | +7 | −156 | −156 |
+| `n125` | +51 | +58 | +56 | +75 | +44 | +224 | +116 | +124 |
 | `qstep` | +17 | +9 | +11 | +13 | −16 | +124 | −8 | 0 |
 | `qpeak` | +26 | +7 | −8 | −9 | −66 | +47 | −80 | −72 |
 | `infil` | +43 | +45 | +39 | +37 | −9 | +128 | −8 | 0 |
@@ -335,64 +340,72 @@ Menan Buttes, downstream the reach from the county line to Shelley.
 | `g200` | 44,800 | +0.58 | +2.15 | 60 % | 462 | 0.68 | 3,790 | 6 June 11:56 |
 | `mean` | 45,100 | +0.48 | +1.78 | 65 % | 467 | 0.68 | 3,300 | 6 June 12:08 |
 | `n075` | 46,200 | +0.30 | +2.25 | 62 % | 454 | 0.69 | 4,720 | 6 June 7:24 |
+| `n125` | 43,500 | +0.78 | +2.26 | 56 % | 468 | 0.68 | 3,180 | 6 June 16:20 |
 | `qstep` | 32,300 | +0.19 | +2.08 | 63 % | 444 | 0.71 | 3,670 | 6 June 12:04 |
 | `qpeak` | 53,000 | +0.79 | +2.10 | 54 % | 468 | 0.68 | 3,690 | 6 June 10:28 |
 | `infil` | 44,800 | +0.52 | +1.78 | 64 % | 443 | 0.71 | 3,240 | 6 June 12:20 |
 | `front` | 44,800 | +0.58 | +2.15 | 60 % | 462 | 0.69 | 3,790 | 6 June 11:56 |
 | Record | 30,000 | – | – | – | 325 | – | 1,910 | 6 June 23:00 |
 
-- **Grid**: the results are almost the same with 100 m and 200 m. The arrival times differ by at most ⟦16⟧ minutes and the peak discharges by at most ⟦3⟧ %.
-  The maximum levels upstream are ⟦0.1⟧ m higher with 200 m.
-- **Crests of embankments and levees**: without them (`mean`) the arrival times change by at most 8 minutes and the levels upstream by 0.1 m. The peak discharge at Shelley is
-  closer to the record without the crests, 1.7 times. This is, however, the result of another error. In `mean`, about three times as much water (63 million m³ at midnight at the
-  start of 7 June) collects on the low ground north-west of Roberts, and that much less arrives downstream. On the flood maps this ground is not flooded.
-- **Roughness**: with 0.75 times the roughness the flood reaches the towns down to Rexburg 8 to 18 minutes earlier. Farther downstream the time gained adds up, and Idaho
-  Falls and Shelley are reached two and a half hours earlier than recorded. The peak discharge at Shelley rises to 2.5 times the record. With 1.25 times, ⟦…⟧. The maximum
-  levels upstream change by ⟦−0.3 m and +0.2 m⟧.
-- **Outflow from the dam**: in `qstep`, with the reservoir record as it is, the difference from the record of the Bureau of Reclamation shrinks to 9 minutes at Sugar City and
-  11 minutes at Rexburg, and the peak discharge at Teton is 1.08 times the record. In `qpeak`, made to match the recorded peak in the canyon, the two towns are also reached within
-  8 minutes of the record, but the peak discharge at Teton rises to 1.8 times the record and the Menan bridge is reached 66 minutes early. None of the three curves agrees with both
-  the peak in the canyon and the peak at Teton. The peak discharge at Shelley is 1.9 to 2.0 times the record with every curve.
-- **Infiltration**: 64 million m³ infiltrate into the soil by the morning of 7 June. This is about the volume lost on the way, 62 million m³, according to the figures of the report
-  (of the 240,000 acre-feet from the dam, 190,000 had passed Shelley by 10 June). Even so, the peak discharge at Shelley is 1.7 times the record and about 11 hours early.
-- **Water held on the plain**: in `hold`, with an assumed 0.3 m of water kept on the land, most of the disagreement downstream disappears. The peak discharge at Shelley falls from
-  2.0 to 1.2 times the record (still about 6 hours early), the level difference below the county line from 2.2 to 0.7 m, and the area flooded only in the computation from 142 to 69 km². The water that had not
-  yet passed Shelley at midnight at the start of 7 June is 216 million m³, almost the same as in the records (217 million m³). The reason named in the report is thus large enough to explain the
-  disagreement. The assumption stands for everything that keeps water on the plain, though. Besides the small dikes, this could be water behind levees that did not fail, or the resistance
-  to shallow flow; the computation cannot tell them apart. The leading edge also becomes too slow, because water is removed wherever it advances (later than recorded by 4 hours 40 minutes at Roberts and by
-  1 hour 52 minutes at Idaho Falls and Shelley). No record supports the 0.3 m, so it is not part of the base case.
-- **Setting for the front**: `f_front_velocity = 1` does not change the results. The arrival times are the same at all 10 places (records every 1 to 4 minutes), and the peak
-  discharges differ by at most 0.02 %.
+- **Grid**: the results are almost the same with 100 m and 200 m. The arrival times differ by at most ⟦16⟧ minutes and the peak discharges by at most
+  ⟦3⟧ %. The maximum levels upstream are ⟦0.1⟧ m higher with 200 m.
+- **Crests of embankments and levees**: without them (`mean`) the arrival times change by at most 8 minutes and the levels upstream by 0.1 m. The peak
+  discharge at Shelley is closer to the record without the crests, 1.7 times. This is, however, the result of another error. In `mean`, about three
+  times as much water (63 million m³ at midnight at the start of 7 June) collects on the low ground north-west of Roberts, and that much less arrives
+  downstream. On the flood maps this ground is not flooded.
+- **Roughness**: with 0.75 times the roughness the flood reaches the towns down to Rexburg 8 to 18 minutes earlier, and Idaho Falls and Shelley about
+  two and a half hours earlier. The peak discharge at Shelley rises to 2.5 times the record. With 1.25 times, the towns down to Rexburg are reached 8
+  to 17 minutes later, and Idaho Falls and Shelley about two hours later; the peak at Shelley falls to 1.7 times the record. The maximum levels
+  upstream are 0.3 m lower with 0.75 times and 0.2 m higher with 1.25 times. Neither factor brings the arrival times, the peak discharge and the
+  levels all closer to the records.
+- **Outflow from the dam**: in `qstep`, with the reservoir record as it is, the difference from the record of the Bureau of Reclamation shrinks to 9
+  minutes at Sugar City and 11 minutes at Rexburg, and the peak discharge at Teton is 1.08 times the record. In `qpeak`, made to match the recorded
+  peak in the canyon, the two towns are also reached within 8 minutes of the record, but the peak discharge at Teton rises to 1.8 times the record and
+  the Menan bridge is reached 66 minutes early. None of the three curves agrees with both the peak in the canyon and the peak at Teton. The peak
+  discharge at Shelley is 1.9 to 2.0 times the record with every curve.
+- **Infiltration**: 64 million m³ infiltrate into the soil by the morning of 7 June. This is about the volume lost on the way, 62 million m³,
+  according to the figures of the report (of the 240,000 acre-feet from the dam, 190,000 had passed Shelley by 10 June). Even so, the peak discharge
+  at Shelley is 1.7 times the record and about 11 hours early.
+- **Water held on the plain**: in `hold`, with an assumed 0.3 m of water kept on the land, most of the disagreement downstream disappears. The peak
+  discharge at Shelley falls from 2.0 to 1.2 times the record (still about 6 hours early), the level difference below the county line from 2.2 to 0.7
+  m, and the area flooded only in the computation from 142 to 69 km². The water that had not yet passed Shelley at midnight at the start of 7 June is
+  216 million m³, almost the same as in the records (217 million m³). The reason named in the report is thus large enough to explain the disagreement.
+  The assumption stands for everything that keeps water on the plain, though. Besides the small dikes, this could be water behind levees that did not
+  fail, or the resistance to shallow flow; the computation cannot tell them apart. The leading edge also becomes too slow, because water is removed
+  wherever it advances (later than recorded by 4 hours 40 minutes at Roberts and by 1 hour 52 minutes at Idaho Falls and Shelley). No record supports
+  the 0.3 m, so it is not part of the base case.
+- **Setting for the front**: `f_front_velocity = 1` does not change the results. The arrival times are the same at all 10 places (records every 1 to 4
+  minutes), and the peak discharges differ by at most 0.02 %.
 
 ## What this model cannot represent, and the limits of accuracy
 
 - **Outflow from the dam**: the growth of the breach is not computed. The outflow is a curve derived from six readings of the reservoir level, and its
-  details between the readings are estimates. The arrival in the towns depends strongly on the shape of this curve
-  ([Effect of the settings](#effect-of-the-settings)).
-- **The elevations were surveyed after the flood**: airborne laser scanning of about 2018–2019. The embankment of US Highway 20 was removed, but other new
-  roads, levees and water held back by later dams remain.
-- **River bed**: it is not visible in the elevation data and is assumed to be 1.4 m below the water surface. Downstream of
-  Roberts it consists of straight lines between surveyed cross-sections 5–11 km apart, with only the weirs on the 1976 maps kept.
+  details between the readings are estimates. The arrival in the towns depends strongly on the shape of this curve ([Effect of the
+  settings](#effect-of-the-settings)).
+- **The elevations were surveyed after the flood**: airborne laser scanning of about 2018–2019. The embankment of US Highway 20 was removed, but other
+  new roads, levees and water held back by later dams remain.
+- **River bed**: it is not visible in the elevation data and is assumed to be 1.4 m below the water surface. Downstream of Roberts it consists of
+  straight lines between surveyed cross-sections 5–11 km apart, with only the weirs on the 1976 maps kept.
 - **Length of the weirs**: a weir is as long as the river is wide. The dam about 2.5 km downstream of the falls at Idaho Falls crosses the river
   obliquely over about 390 m, three times the width of the river. At such places the level upstream comes out higher than in reality at the same
   discharge. At the falls the pool and the low channel beside it are merged into one river, so the levels near the falls cannot be compared.
-- **How embankments are represented**: an embankment or levee some 10–30 m wide becomes as wide as a 100 m cell, which leaves less room for water at its
-  foot. Raising the ground of a whole cell to the crest has also been criticized in the literature
-  ([Overflow and drops](../../../docs/en/users_guide/overflow.md) §2.1). The difference from the terrain with mean elevations only is given in
-  [Effect of the settings](#effect-of-the-settings).
-- **The levees do not fail**: at the confluence they were in fact overtopped over several kilometres and broke. In the computation they keep the height of
-  today's crests.
+- **How embankments are represented**: an embankment or levee some 10–30 m wide becomes as wide as a 100 m cell, which leaves less room for water at
+  its foot. Raising the ground of a whole cell to the crest has also been criticized in the literature ([Overflow and
+  drops](../../../docs/en/users_guide/overflow.md) §2.1). The difference from the terrain with mean elevations only is given in [Effect of the
+  settings](#effect-of-the-settings).
+- **The levees do not fail**: at the confluence they were in fact overtopped over several kilometres and broke. In the computation they keep the
+  height of today's crests.
 - **Water only**: erosion of the canyon, flow with sediment and debris, and the resistance and destruction of buildings are not computed.
-- **Infiltration and evaporation**: not computed in the base case. The report says that part of the water ponded on the fields was lost to infiltration
-  and evapotranspiration. The case `infil` estimates the effect of infiltration.
-- **Small dikes**: according to the report, much of the farmland was bordered by ditches and small dikes. They ponded water over wide areas and reduced
-  the peak discharge and the volume of water downstream. Cells of 100 m can represent only some of the dikes of this size. The case `hold` estimates the effect
-  of the water that stayed.
-- **City of Idaho Falls**: in 1976 the levees were raised with sandbags and protected the city. The computation has no sandbags, and the terrain of the city is
-  that of today.
+- **Infiltration and evaporation**: not computed in the base case. The report says that part of the water ponded on the fields was lost to
+  infiltration and evapotranspiration. The case `infil` estimates the effect of infiltration.
+- **Small dikes**: according to the report, much of the farmland was bordered by ditches and small dikes. They ponded water over wide areas and
+  reduced the peak discharge and the volume of water downstream. Cells of 100 m can represent only some of the dikes of this size. The case `hold`
+  estimates the effect of the water that stayed.
+- **City of Idaho Falls**: in 1976 the levees were raised with sandbags and protected the city. The computation has no sandbags, and the terrain of
+  the city is that of today.
 - **Roughness**: interpolated from one value per cross-section. Differences between towns, fields and rivers are not represented.
-- **Constant river flow**: the flow before the flood is kept throughout the computation. In fact Palisades Dam upstream reduced its release from 396 to 258 m³/s at 13:00
-  on 5 June.
+- **Constant river flow**: the flow before the flood is kept throughout the computation. In fact Palisades Dam upstream reduced its release from 396
+  to 258 m³/s at 13:00 on 5 June.
 - **Only one flood is compared**, a large and fast flood from a dam failure. The same accuracy cannot be assumed for floods caused by rain.
 
 ## Source of the data and terms of use

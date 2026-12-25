@@ -284,17 +284,18 @@ def channel(dx, r, owner, floor, zf):
     for n in range(len(RIVERS)):
         k = np.where((r[:, 0] == n) & ((n != 2) | (r[:, 1] > CANYON[1] - 0.15)))[0]
         p = r[k]
-        wide = p[:, 6].mean() >= dx
-        if wide:                                               # セルより広い川: 水面の占める割合を幅にする
-            f = blocks(((owner >= k[0]) & (owner <= k[-1])).astype(float), m)
+        # セルより広い区間(幅を前後 1 km で平均して決める。平均の幅がセルより狭い川は、川の全体を細いとみなす)
+        wide = (np.convolve(np.pad(p[:, 6], 10, "edge"), np.ones(21) / 21, "valid") >= dx) & (p[:, 6].mean() >= dx)
+        if wide.any():                                         # 広い区間: 水面の占める割合を幅にする
+            f = blocks(np.isin(owner, k[wide]).astype(float), m)
             c = (f >= SHARE) & (kind == 0)
             j, i = np.where(c)
             kind[c], width[c] = 1, f[c] * dx
             bed[c] = p[nearest(p[:, 2:4], X0 + (i + 0.5) * dx, Y1 - (j + 0.5) * dx, 1e9), 5]
-        t = np.arange(0, len(p) - 1, 0.05)                     # セルより細い川: 中心線の通るセルを 1 列に並べ、川幅をそのまま与える
+        t = np.arange(0, len(p) - 1, 0.05)                     # 中心線の通るセルを 1 列に並べる。細い区間は、川幅をそのまま与える
         x, y, b, w = (np.interp(t, np.arange(len(p)), p[:, q]) for q in (2, 3, 5, 6))
         path = []
-        for q in zip(((Y1 - y) // dx).astype(int), ((x - X0) // dx).astype(int), b, w):
+        for q in zip(((Y1 - y) // dx).astype(int), ((x - X0) // dx).astype(int), b, w, wide[np.round(t).astype(int)]):
             if 0 <= q[0] < kind.shape[0] and 0 <= q[1] < kind.shape[1] and (not path or path[-1][:2] != q[:2]):
                 path.append(q)
         out = path[:1]
@@ -302,10 +303,9 @@ def channel(dx, r, owner, floor, zf):
             if a + 1 < len(path) and max(abs(path[a + 1][0] - out[-1][0]), abs(path[a + 1][1] - out[-1][1])) <= 1:
                 continue
             out.append(q)
-        for j, i, b, w in out:
-            if kind[j, i] == 2 or (wide and kind[j, i]):
-                continue
-            kind[j, i], width[j, i], bed[j, i] = 1, max(width[j, i], SHARE * dx if wide else min(w, dx)), min(bed[j, i], b)
+        for j, i, b, w, u in out:                              # 広い区間でも、中心線の通るセルは幅を Δx/2 以上にする(水面の判定から漏れた所で川が切れない)
+            if kind[j, i] != 2:
+                kind[j, i], width[j, i], bed[j, i] = 1, max(width[j, i], dx / 2 if u else min(w, dx)), min(bed[j, i], b)
     return kind, width, bed
 
 

@@ -1,7 +1,7 @@
 # ENCflow/examples/teton_dam/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、入力(input_*/)・設定(param_<ケース>_<段>.txt)を作る
-#   make run      基本のケース(base。100 m 格子)。2 スレッドで約 3 時間
-#   make sens     格子・地形・粗度・ダムからの流出を変えたケース(200 m 格子)。1 スレッドで 1 ケース約 40 分
+#   make run      基本のケース(base。100 m 格子)。2 スレッドで約 2.5 時間
+#   make sens     設定を変えた 9 ケース(200 m 格子。README の表 4)。1 スレッドで 1 ケース 20〜50 分
 #   make figs     図(日英)と数表(英語。plot_results.py)
 #   make clean    リンクと生成物を削除する(terrain/・data_usgs/・data_hec/ は残す)
 # 地形の表 terrain/ は同梱している。作り直すのは fetch_terrain.py(要ネットワーク。README の「データの出典と利用条件」)
