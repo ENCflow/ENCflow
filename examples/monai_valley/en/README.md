@@ -21,8 +21,9 @@ has been fitted to the measurements.
   but it is still rising at 0.35 cm.
 - **The highest levels at the gauges are 0.95 to 1.03 times the measured ones.** The main wave arrives within 0.2 s of the
   measurement; the first rise after the drawdown is 0.2 to 0.3 s late.
-- **The run-up on the two lines beside the valley is too low.** It is 16 % (y = 2.2062 m) and 8 % (y = 2.32 m) below the mean with the
-  1.4 cm grid and still 7 % and 10 % below with 0.35 cm. With the offshore boundary farther away (1.4 cm grid) it is 7 % and 3 % below.
+- **The run-up on the two lines beside the valley is too low.** It is 16 % (y = 2.2062 m) and 8 % (y = 2.32 m) below the mean with
+  the 1.4 cm grid and still 7 % and 10 % below with 0.35 cm. With the offshore boundary farther away (1.4 cm grid) it is 7 % and
+  3 % below.
 - **The train of short waves behind the main wave (crests 0.3 to 0.9 s apart) hardly appears in the computation.** Dispersion
   makes these waves, so a shallow water computation does not have them. The non-hydrostatic correction brings out a part of
   the train, but the treatment of breaking removes it again.
@@ -119,9 +120,9 @@ make figs         # figures (Japanese and English) and the table of comparison (
 The data are not part of the example. The first `make` downloads them from the NOAA page with `fetch_data.py`, checks them with
 SHA-256 and writes them to `data_noaa/` (a network connection is needed).
 
-With four single-thread runs side by side (`OMP_NUM_THREADS=1 make -j4 run sens`) on a computer with 4 cores, base takes
-20 minutes and nhbr about 45 minutes. dx35 takes about 1 hour with 2 threads. The results are written to `result_<case>/` and the screen
-output to `Screen_<case>.log`. `python3 compare.py` prints only the table of comparison.
+With four single-thread runs side by side (`OMP_NUM_THREADS=1 make -j4 run sens`) on a computer with 4 cores, base takes 20
+minutes and nhbr about 45 minutes. dx35 takes about 1 hour with 2 threads. The results are written to `result_<case>/` and the
+screen output to `Screen_<case>.log`. `python3 compare.py` prints only the table of comparison.
 
 ## Results
 
@@ -130,8 +131,8 @@ output to `Screen_<case>.log`. `python3 compare.py` prints only the table of com
 ![Water level around the valley (14.5 to 17.5 s) and the largest wetted area](figs/maps.webp)
 
 At 14.5 s the drawdown has dried the sea floor in front of the shore. The waves that passed both sides of the island climb the
-shore on both sides of the valley (around y = 1.8 m and 2.1 m) at 16.0 s and run up to the end of the valley at 16.5 s. The highest point is at
-x = 5.14 m, y = 1.89 m, within 2 cells of the position in the report (5.1575 m, 1.88 m).
+shore on both sides of the valley (around y = 1.8 m and 2.1 m) at 16.0 s and run up to the end of the valley at 16.5 s. The
+highest point is at x = 5.14 m, y = 1.89 m, within 2 cells of the position in the report (5.1575 m, 1.88 m).
 
 ### Water levels at the gauges
 
@@ -198,12 +199,12 @@ Values are in cm. Those in parentheses are the elevation alone, without the dept
 | `dd = dv = 1` mm (dd1) | 8.25 | 0.95, 1.03, 0.96 |
 
 - **The grid decides the run-up at the end of the valley.** The floor of the valley is only 2 cells wide (1.4 cm grid) in its last
-  10 cm, and at its very end neighbouring cells along the valley differ by 1 to 2 cm in elevation. The height reached is cut into steps of one cell, so on a
-  coarse grid the front stops short of a step. Each time the spacing is halved the run-up rises by 1.0, 0.7 and 0.4 cm; the steps
-  become smaller, but it has not settled at 0.35 cm. If the steps keep shrinking at this rate, it ends up at about 10 cm, the upper end
-  of the six trials (an estimate of this example). The value with 0.7 cm agrees with the measured mean only because the rising values
-  happen to pass it there; it does not mean that 0.7 cm is the right grid. The highest levels at the gauges change by no more than 0.1
-  times the measured ones with the grid.
+  10 cm, and at its very end neighbouring cells along the valley differ by 1 to 2 cm in elevation. The height reached is cut into
+  steps of one cell, so on a coarse grid the front stops short of a step. Each time the spacing is halved the run-up rises by 1.0,
+  0.7 and 0.4 cm; the steps become smaller, but it has not settled at 0.35 cm. If the steps keep shrinking at this rate, it ends
+  up at about 10 cm, the upper end of the six trials (an estimate of this example). The value with 0.7 cm agrees with the measured
+  mean only because the rising values happen to pass it there; it does not mean that 0.7 cm is the right grid. The highest levels
+  at the gauges change by no more than 0.1 times the measured ones with the grid.
 - **Within the range of the literature (0.010 to 0.014) the roughness matters by only ±0.2 cm.** Using a value common for real
   coasts, 0.025 to 0.030, directly in the model lowers the run-up a lot (5.7 cm with 0.030). By the similarity law the roughness of
   the model is $`400^{-1/6} = 0.37`$ times that of the prototype, so 0.012 corresponds to 0.033 in reality.
@@ -218,19 +219,19 @@ Values are in cm. Those in parentheses are the elevation alone, without the dept
   isolate the cause.
 - **The later level at gauge 9** stays 0.4 to 0.5 cm too high on average (17.5 to 20 s) in every case. The motion left in the tank
   (up to 0.5 cm) is as large as the RMS difference (0.3 to 0.4 cm), but the distributed data do not show whether it is the cause.
-- **The train of short waves** is made by dispersion. The steep front of the wave splits into shorter waves that line up behind it;
-  the shallow water equations, which take the pressure as hydrostatic, cannot represent this. In nh28, with the non-hydrostatic
-  correction only, a part of the train appears (figure below). At gauges 7 and 9 a second crest forms right behind the
-  main one (17.3 and 17.4 s), in agreement with the measured 17.3 s, and the crests at gauge 5 increase from three to five. However, nothing is lost by breaking, so the first
-  crest is too high (4.64 cm at gauge 7, 3.90 cm measured), and only one of the five crests that follow from 19.1 s at gauge 7
-  appears. In nhbr the steep front is judged to be breaking and solved hydrostatically, so the train does not grow. Another
-  one-layer non-hydrostatic model, NEOWAVE, is reported to reproduce these small waves generated by the reflection from the coast
-  (chapter 7 of NTHMP 2012).
+- **The train of short waves** is made by dispersion. The steep front of the wave splits into shorter waves that line up behind
+  it; the shallow water equations, which take the pressure as hydrostatic, cannot represent this. In nh28, with the
+  non-hydrostatic correction only, a part of the train appears (figure below). At gauges 7 and 9 a second crest forms right behind
+  the main one (17.3 and 17.4 s), in agreement with the measured 17.3 s, and the crests at gauge 5 increase from three to five.
+  However, nothing is lost by breaking, so the first crest is too high (4.64 cm at gauge 7, 3.90 cm measured), and only one of the
+  five crests that follow from 19.1 s at gauge 7 appears. In nhbr the steep front is judged to be breaking and solved
+  hydrostatically, so the train does not grow. Another one-layer non-hydrostatic model, NEOWAVE, is reported to reproduce these
+  small waves generated by the reflection from the coast (chapter 7 of NTHMP 2012).
 - **On the 1.4 cm grid the non-hydrostatic computation without the breaking treatment does not reach the end.** At 16.3 to 16.5 s
   the water surface diverges in a corner of the tank (x = 5.49 m, y = 0 to 0.24 m, 0.8 cm deep at rest), and the check of the
   Courant number stops the run. It happens when the front of the wave reaches the cells next to the wall, where the drawdown has
-  left only about 0.1 cm of water. Changing the edge depth
-  (`f_hcap_upwind` = 1 or 2) does not help. @@DT_EN@@The check of the train was therefore made on the 2.8 cm grid.
+  left only about 0.1 cm of water. Neither changing the edge depth (`f_hcap_upwind` = 1 or 2) nor halving the time step prevents
+  it, and the cause has not been isolated. The check of the train was therefore made on the 2.8 cm grid.
 - **The time step, the steep-slope correction and `dd`** matter by 0.2 cm or less.
 
 ![Train of waves behind the main wave (measured, shallow water and non-hydrostatic, 2.8 cm grid)](figs/train.svg)

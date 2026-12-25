@@ -320,7 +320,8 @@ damps waves about to break, so undular bores and the run-up of breaking waves co
 computation gives roughly the right water levels and eroded volume, but neither the local scour at the tip of structures nor flow that
 shoots up when it hits a building. The total sand carried inland is 0.6–1.1 times the measured one with the default settings, but it settles
 too far inland, and the amount changes 4–5-fold with the choice of the pickup formula and the settling coefficient. The run-up at the end of
-a narrow valley comes out too low unless several cells span the valley. Records of real tsunamis have not been compared, except for the order of magnitude of the thickness of deposits.
+a narrow valley comes out too low unless several cells span the valley. Records of real tsunamis have not been compared, except for the
+order of magnitude of the thickness of deposits.
 
 ### Compared with analytical solutions and theory
 

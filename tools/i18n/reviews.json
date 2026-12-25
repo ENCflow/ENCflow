@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "9c7ccc836e1ea9f7d1f7759ccd5ca8b433eeb62ff612954c1430548c594878d7",
-      "target_sha256": "6dc0463712d87f5920da44c362b9604ed84fbba5e1e787ba8cee18ac3312503e",
-      "reviewer": "Claude (Claude Code session; after merging two branches, compared the passages that each of them changed in both languages)",
+      "source_sha256": "3d2a3c381b33b105a818ea4135bedb03145d6ca33a36d2d511aa42d85a64c99b",
+      "target_sha256": "131d94b0d03d4fe89c95773b37abfd9c2b5aa8511188e47ff7383e65c95aeb97",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -446,11 +446,11 @@
     {
       "source": "docs/users_guide/nest.md",
       "target": "docs/en/users_guide/nest.md",
-      "source_sha256": "d9d4742648b8d0cd10d8c382d93b930296d64a50d0b1124658719b5041dac2dd",
-      "target_sha256": "37af74d01d4d704b126b0f9ad6e70e10c6721c897ed38e14f476a53ba902de5d",
+      "source_sha256": "255245f6615336431bd7f32ef0048ddfab2ba9ce93c2c259673ab2aee0829066",
+      "target_sha256": "e5c131041bd185c8ba9236126c887110627ef711b2b515b8078afb078f681ec5",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/nest_models.md",
@@ -464,11 +464,11 @@
     {
       "source": "docs/users_guide/nonhydrostatic.md",
       "target": "docs/en/users_guide/nonhydrostatic.md",
-      "source_sha256": "b7efb0eab984e349772d21fbcdeb0ceac461c4266528d0080836606bd8dbdee6",
-      "target_sha256": "f9b86d622a2191f19c65df1f66a49b30d0f66401a1618c70eb68c986ebb729dd",
+      "source_sha256": "1622a062397b985f42e3df4407244f9104d3f04835ece42a7cb9ceb469c216e3",
+      "target_sha256": "52ae9f38b0da8812e5500af2ab218823a1b222d843b13741209a2ab4fbb53faa",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/overflow.md",
@@ -608,11 +608,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "601b41eb7d59d0122dee780183ee7b606f6a5cad1c3d1ca32e8706ad92ebd817",
-      "target_sha256": "ef10c45a2efd7b97f4a70a04139f032c0ca203ed49ca183fd9c2fd6734f144dc",
+      "source_sha256": "a982271c53bdac0c89738811df3bccc994a5e3a521b06103f05754a3c6664b98",
+      "target_sha256": "49c1238216b906c45a9e137430fe922e7a3018c26bd4ff1bd1a72107782c75ad",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -653,8 +653,8 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "8cf2f2c8103d8efec08f540a564c75d5293b97e42cd7e29ba08256c24d12a279",
-      "target_sha256": "d5bd02b3735f159f0e6aed307033c7edae37eb893f1ab8a8f0e4394126b5b1c4",
+      "source_sha256": "17d861ff8b56ab4da1b7d40ff593bfeb76598d605f55fefa12c86be2fe950764",
+      "target_sha256": "dd54af4b451275759f543e90ca0400c4905cb99f8a91782fd40bca3f6520a52a",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -734,8 +734,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "a12b8cbad9db07b2bc3c11cb3c29eaddbfbeb8660307b16de7586d396df1e491",
-      "target_sha256": "753ab1c7f42f5b564165017dda27fbbe57e4890883a8beacf07dde3a05669c00",
+      "source_sha256": "be944d2299d7552656ad13ebaec41505a564ce756ee021d705c7e39eac810ff0",
+      "target_sha256": "dfa9ac7cf7b373ba3851019f9b606a8f1880d9caa9e0c47580c5fd4dadf3e140",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -1031,8 +1031,8 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "50062e18077bf4daa60003712796a6d95cb69b33f3e001e94c809895605510ac",
-      "target_sha256": "883f5a883b49c822e520d71c9513ea40c53aa55a8d2af61e02418865bce90e7b",
+      "source_sha256": "9ae7b5f4b0d8289b79bd1078bf53a59d9b702ec9ac960f62d4c7e3fbff8a62f2",
+      "target_sha256": "940bfdf2735ff4f3c47d00be477703671bc8a33fca426988d3baaba2bdfedab0",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -4420,6 +4420,60 @@
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-20"
+    },
+    {
+      "source": "examples/monai_valley/figs/gauges.svg",
+      "target": "examples/monai_valley/en/figs/gauges.svg",
+      "source_sha256": "edb37304716a7e2fb4a99de162f55bff14bb79a6f019e8fc28e0e38d9b4a810a",
+      "target_sha256": "7b106da71fe6e5f086a0c22d1953cac2e3f3c2731c84ddfd62d120b5707c8882",
+      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/monai_valley/figs/maps.webp",
+      "target": "examples/monai_valley/en/figs/maps.webp",
+      "source_sha256": "1022d0a7fe94de33c7b171585333ed8efa5e283fe942701767836f95096ee98b",
+      "target_sha256": "4e254b7626c3e9be03c6383dc9fb08a4e7b8cd3533918d71b4ffc80fe8bb49e1",
+      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/monai_valley/figs/runup.svg",
+      "target": "examples/monai_valley/en/figs/runup.svg",
+      "source_sha256": "71c1cd24e1828d93ad76476e444db6248d7411ac550fd0e123cb4832974c0614",
+      "target_sha256": "d73a8beac4180ee410965545a5f98cc5cac34f9d2a2555d9846181b86ab1d375",
+      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/monai_valley/figs/sens.svg",
+      "target": "examples/monai_valley/en/figs/sens.svg",
+      "source_sha256": "abdb9e99f91c472d408fb2c4640e7a2d648d2a89f18efae313fc08752c284b8a",
+      "target_sha256": "1925e7899bb3454953334a0ee2525d71706aa251e75b558e677f3aeab0a61e96",
+      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/monai_valley/figs/setup.webp",
+      "target": "examples/monai_valley/en/figs/setup.webp",
+      "source_sha256": "89560f95a2cf14c0388cef04a04ddfc00b4dcb2edd1a8b9fa2ff7fc012bcfda9",
+      "target_sha256": "1397233d095649c7baf7f5ce97d86ec4382f3fd007b1c31f4de45f3eb10fff2c",
+      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/monai_valley/figs/train.svg",
+      "target": "examples/monai_valley/en/figs/train.svg",
+      "source_sha256": "96e85f97145f4213261dda04d01516f9a1d46432677a446241b662968957ed2e",
+      "target_sha256": "0ddda4066131b7298a6f193e9efcf3873ac0829dc3c6fea28ca0cd01ef043f1f",
+      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/mountain_valley/README.md",

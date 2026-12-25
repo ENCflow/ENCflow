@@ -521,9 +521,8 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   analysis before the waves reflected by the prescribed-level cells at the far end return). When an incident wave is given
   with prescribed water level cells, the waves reflected by the coast are reflected again by the same cells (in the
   example [monai_valley](../../../examples/monai_valley/en/README.md), moving the offshore boundary farther away changes the
-  highest run-up by 7 %). The Flather
-  condition, which gives an external level and velocity while letting returning waves pass, exists only for the child
-  grid of a nest (`nest_bc = 3`; [nesting](nest.md)).
+  highest run-up by 7 %). The Flather condition, which gives an external level and velocity while letting returning waves
+  pass, exists only for the child grid of a nest (`nest_bc = 3`; [nesting](nest.md)).
 - **Internal sources and segment inflow distribute the given discharge by rules**: an internal source has no direction
   (momentum), and a sink takes less than specified once its cells are empty. The distribution of a segment inflow across
   the section follows the rule of `inflow_dist` and is not the distribution of a computed upstream flow. Modes 1
