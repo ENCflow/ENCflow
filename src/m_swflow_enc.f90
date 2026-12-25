@@ -541,6 +541,21 @@ module m_swflow_enc
   ! では build_sdep が復元した s%z から同じ D を再現)。非適用セルは screst_none
   real, parameter :: screst_none = -1.0e30
 
+  ! 流れの向きに合わせた分散(§243)の、1 つの物質の係数と作業配列。disp_prepare がステップの頭に w を求め、
+  ! advect_scalar に渡す。w が確保されていなければ分散なし。w は保存しない
+  type t_disp
+    real :: al = 0.0                 ! 流れの方向の分散の係数 α_L(D_L = α_L h u*。無次元)
+    real :: at = 0.0                 ! 横断の方向の分散の係数 α_T(D_T = α_T h u*。<= α_L)
+    real, allocatable :: w(:,:,:)    ! セルごとの係数(第1添字): 1〜4 = 8 近傍のリンクの重み × dt(1 = 東西、
+                                     ! 2 = 南北、3 = i と j が同じ向きに進む斜め、4 = 逆の斜め。無次元)、
+                                     ! 5 = D_T dt (m2)、6 = (D_L − D_T) dt/|V| (m·s。流量に掛けると分散になる長さ)、
+                                     ! 7 = 単位幅流量 |V| vh (m2/s)
+    real :: lim = 0.0                ! 重みの和(陽解法の安定数)の上限(水質は wq_diff の安定数の分だけ下げる)
+    real :: smax = 0.0               ! 上限を超えたセルの、抑える前の安定数の最大(自帯。この実行の中。警告用)
+    integer :: nst = 0               ! 上限を超えたセルのあったステップの数(同上)
+    character(len=64) :: what = ""   ! 警告に書く名前(物質と設定)
+  end type
+
   ! 状態変数の構造体の宣言と定義
   type t_enc_status
     real, allocatable :: uv(:,:,:)   ! セル境界での流速(符合は中心セルから近傍セルに向かい正)
@@ -565,14 +580,7 @@ module m_swflow_enc
     real, allocatable :: sqx(:,:), sqy(:,:)  ! 浮遊砂の二次流の輸送の速度 α_s r (−v, u) (m/s)(湾曲の内側
                                      ! 向き。ステップの頭の水深・流速から sedsec_prepare が求める作業配列で
                                      ! 保存しない。opt%sedsec のときだけ確保。§182)
-    ! --- 水質の分散(s%cq_dl > 0 のときだけ確保。disp_prepare がステップの頭に求め、保存しない。§243)---
-    real, allocatable :: dsp(:,:,:)  ! セルごとの分散の係数(第1添字): 1〜4 = 8 近傍のリンクの重み × dt(1 = 東西、
-                                     ! 2 = 南北、3 = i と j が同じ向きに進む斜め、4 = 逆の斜め。無次元)、
-                                     ! 5 = D_T dt (m2)、6 = (D_L − D_T) dt/|V| (m·s。流量に掛けると分散になる長さ)、
-                                     ! 7 = 単位幅流量 |V| vh (m2/s)
-    real :: dsp_lim = 0.0            ! 重みの和(陽解法の安定数)の上限。wq_diff の安定数の分だけ下げる
-    real :: dsp_smax = 0.0           ! 上限を超えたセルの、抑える前の安定数の最大(自帯。この実行の中。警告用)
-    integer :: dsp_nst = 0           ! 上限を超えたセルのあったステップの数(同上)
+    type(t_disp) :: dsq              ! 水質の分散(s%cq_dl > 0 のときだけ w を確保。§243)
     ! --- スカラーを運ぶ流量の組み替え(f_scalar_flux = 1 で、流れが運ぶ物質があるときだけ確保。scalar_flux がステップごとに
     !     作り直し、保存しない。§248)---
     real, allocatable :: mns(:,:,:)  ! 組み替えた流量(mn1 と同じ並び・単位)。作る途中は、1 ステップに動く水の量(m)。
@@ -1122,7 +1130,7 @@ module m_swflow_enc
 
   ! スカラー輸送(submodule m_swflow_enc_scalar): 柱状量の保存輸送のカーネル advect_scalar、水位規定セルの
   ! 置き直し stage_scalar_reset、粒径階ごとの土砂柱 s%hsk の輸送、浮遊砂の二次流の輸送の速度の準備
-  ! sedsec_prepare(§182)、水質の分散の係数の準備 disp_prepare(§243)、スカラーを運ぶ流量の組み替え scalar_flux
+  ! sedsec_prepare(§182)、分散の係数の準備 disp_prepare(§243)、スカラーを運ぶ流量の組み替え scalar_flux
   ! (§248)。m_swflow_enc_calc と complete が呼ぶ
   interface
     module subroutine stage_scalar_reset(g, b, gv, c, hh, h_is_vh, jlo, jhi, use_cq, xrow)
@@ -1149,7 +1157,7 @@ module m_swflow_enc
       real, intent(in), optional :: dcoef
       real, intent(in), optional :: csea
       logical, intent(in), optional :: secd
-      logical, intent(in), optional :: disp
+      type(t_disp), intent(in), optional :: disp
     end subroutine
     module subroutine scalar_flux(p, g, s, sx)
       type(t_sysparam), intent(in) :: p
@@ -1157,11 +1165,11 @@ module m_swflow_enc
       type(t_state), intent(in) :: s
       type(t_enc_status), intent(inout) :: sx
     end subroutine
-    module subroutine disp_prepare(p, g, s, sx)
+    module subroutine disp_prepare(p, g, s, ds)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
       type(t_state), intent(in) :: s
-      type(t_enc_status), intent(inout) :: sx
+      type(t_disp), intent(inout) :: ds
     end subroutine
     module subroutine sedsec_prepare(p, g, s, sx)
       type(t_sysparam), intent(in) :: p
@@ -1985,7 +1993,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! namelist 由来で全ランク同一 = collective 安全)
   if (opt%sedsec) call sedsec_prepare(p, g, s, sx_mod)
   ! 水質の分散の係数(§243): 同じ理由で、直前に交換した時刻 n の水深・流速から、自帯と隣の 1 行を求める
-  if (allocated(sx_mod%dsp)) call disp_prepare(p, g, s, sx_mod)
+  if (allocated(sx_mod%dsq%w)) call disp_prepare(p, g, s, sx_mod%dsq)
   ! 水位規定セルの輸送物質を「系外の水」の値(境界濃度 × 矩形換算水深)に戻す
   ! (§30.9)。ハロ交換の直後に確保範囲の全行(ハロ行を含む)を同じ式で冗長に
   ! 置き直すので、advect_scalar が読む供給元濃度は全ランクで境界濃度になる。
@@ -2101,10 +2109,10 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   if (s%wq_active) then
     if (allocated(b%cqin)) then
       call advect_scalar(p, g, s, sx_mod, s%cq, sx_mod%cq1, cbin=b%cqin, xrow=s%cqx, dcoef=s%cq_diff, &
-                         csea=s%cq_sea, disp=allocated(sx_mod%dsp))
+                         csea=s%cq_sea, disp=sx_mod%dsq)
     else
       call advect_scalar(p, g, s, sx_mod, s%cq, sx_mod%cq1, xrow=s%cqx, dcoef=s%cq_diff, csea=s%cq_sea, &
-                         disp=allocated(sx_mod%dsp))
+                         disp=sx_mod%dsq)
     end if
   end if
 
@@ -2264,12 +2272,8 @@ subroutine m_swflow_enc_dispose(p)
                     // itoa(sx_mod%tc_ncn) // " steps (max " // tc_ftoa(sx_mod%tc_cnmax) &
                     // "); the time centering is unstable above about 0.5 (reduce dt)")
     end if
-    ! 分散を抑えたステップのまとめ(§243。数は帯ごとに違うので、抑えた全ランクが書く)
-    if (sx_mod%dsp_nst > 0) then
-      call par_warn("swflow_enc: the dispersion of water quality (wq_disp_l, wq_disp_t) was reduced to keep the explicit " &
-                    // "scheme stable in " // itoa(sx_mod%dsp_nst) // " steps (stability number up to " &
-                    // tc_ftoa(sx_mod%dsp_smax) // ", limit " // tc_ftoa(sx_mod%dsp_lim) // "; reduce dt)")
-    end if
+    ! 分散を抑えたステップのまとめ(§243)
+    call disp_report(sx_mod%dsq)
   end if
   call bc_dispose
   call del_enc_status(sx_mod)
@@ -2443,8 +2447,9 @@ subroutine init_enc_status(p, g, s, sx)
   ! 水質の分散の係数(s%cq_dl は m_wq_init が設定済み。§243)。重みの和の上限 0.5 は、陽解法で濃度が周りの最大・
   ! 最小を超えない 1 の半分(移流の分と、負の重みのリンクで勾配を 2 倍まで使う分の余裕)。wq_diff の安定数の分だけ下げる
   if (s%wq_active .and. s%cq_dl > 0.0) then
-    allocate(sx%dsp(1:7, dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
-    sx%dsp_lim = 0.5 * max(1.0 - s%cq_diff * sum(geo%mn2dh(1:8) / geo%w8dr(1:8)), 0.0)
+    call disp_alloc(sx%dsq, s%cq_dl, s%cq_dt, &
+                    0.5 * max(1.0 - s%cq_diff * sum(geo%mn2dh(1:8) / geo%w8dr(1:8)), 0.0), &
+                    "water quality (wq_disp_l, wq_disp_t)")
   end if
   ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§248)。流れが運ぶ物質がなければ確保しない
   if (opt%f_scalar_flux > 0 .and. (s%sed_active .or. s%wq_active .or. s%salt_active .or. s%dw_active &
@@ -2640,6 +2645,30 @@ end function
 
 
 !----------------------------------------------------------------------
+! 流れの向きに合わせた分散(§243)の作業配列の用意と、抑えたステップのまとめ
+!----------------------------------------------------------------------
+subroutine disp_alloc(ds, al, at, lim, what)
+  type(t_disp), intent(inout) :: ds
+  real, intent(in) :: al, at, lim
+  character(len=*), intent(in) :: what
+  ds%al = al
+  ds%at = at
+  ds%lim = lim
+  ds%what = what
+  allocate(ds%w(1:7, dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+end subroutine
+
+! 数は帯ごとに違うので、抑えた全ランクが書く
+subroutine disp_report(ds)
+  type(t_disp), intent(in) :: ds
+  if (ds%nst <= 0) return
+  call par_warn("swflow_enc: the dispersion of " // trim(ds%what) // " was reduced to keep the explicit " &
+                // "scheme stable in " // itoa(ds%nst) // " steps (stability number up to " &
+                // tc_ftoa(ds%smax) // ", limit " // tc_ftoa(ds%lim) // "; reduce dt)")
+end subroutine
+
+
+!----------------------------------------------------------------------
 ! 状態変数の削除
 !----------------------------------------------------------------------
 subroutine del_enc_status(sx)
@@ -2659,7 +2688,7 @@ subroutine del_enc_status(sx)
   if (allocated(sx%hbd1)) deallocate(sx%hbd1)
   if (allocated(sx%sqx)) deallocate(sx%sqx)
   if (allocated(sx%sqy)) deallocate(sx%sqy)
-  if (allocated(sx%dsp)) deallocate(sx%dsp)
+  if (allocated(sx%dsq%w)) deallocate(sx%dsq%w)
   if (allocated(sx%mns)) deallocate(sx%mns)
   if (allocated(sx%sfw)) deallocate(sx%sfw)
   if (allocated(sx%sfk)) deallocate(sx%sfk)

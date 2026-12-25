@@ -7,7 +7,7 @@ submodule(m_swflow_enc) m_swflow_enc_scalar
   !   halo_solid_classes・advect_solid_classes・commit_solid_classes・stage_solid_classes:
   !                        粒径階ごとの土砂柱 s%hsk の輸送(geomorph の f_bedmix と f_debris。§139)
   !   sedsec_prepare     : 浮遊砂の二次流の輸送の速度 α_s r (−v, u) をステップの頭に求める(§182)
-  !   disp_prepare       : 水質の分散(流れの方向 D_L・横断 D_T)のセルごとの係数をステップの頭に求める(§243)
+  !   disp_prepare       : 分散(流れの方向 D_L・横断 D_T)のセルごとの係数をステップの頭に求める(§243)
   !   scalar_flux        : スカラーを運ぶ流量を、隣の列と混ざらないように組み替える(f_scalar_flux = 1。§248)
   !   呼ぶのは親 m_swflow_enc の m_swflow_enc_calc(ステップの中)と complete(コミット)。インターフェースは
   !   親に置く。私有の状態は持たない: 読むのは引数と、親の変数群 opt・geo・chn・sct・bcs
@@ -114,8 +114,9 @@ end subroutine
 !       (河道の堤防・海岸堤防・水田の畦畔と落水口)のエッジは移流だけ。§187)。側方 Neumann の辺の外は
 !       鏡像のセルが続くとみなす(斜めの面で、辺に沿った隣のセルとの間に流束が出る。§240)。
 !       0・省略の呼び出しはビット不変。安定条件は init_geometry の後で m_swflow_enc_init が検査する
-!     - disp(任意。水質の分散。§243)が真なら、dcoef と同じリンクに、流れの向きに合わせた分散の流束
-!       (disp_flux)を足す。係数は disp_prepare がステップの頭に求めた sx%dsp。偽・省略の呼び出しはビット不変
+!     - disp(任意。流れの向きに合わせた分散の表。§243)の w が確保されていれば、dcoef と同じリンクに、分散の流束
+!       (disp_flux)を足す。w は disp_prepare がステップの頭に求めたセルごとの係数。確保していない表・省略の
+!       呼び出しはビット不変
 !     - xrow(任意。水質の台帳。§30.9)を渡すと、系外との出入りを自帯の行
 !       部分和(g)に積む: 1 = 海セルへの流出、2 = 開いた辺から外への流出、
 !       3 = 開いた辺から内への流入。数えるのは c1 の更新と同じ流束 × 供給元
@@ -146,8 +147,8 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
                                                      !   省略時 0 = 海セルの c/h。上の契約。§145)
   logical, intent(in), optional :: secd              ! 真なら二次流の輸送 α_s r (−v, u) を足す(浮遊砂。
                                                      !   省略時は偽。上の契約。§182)
-  logical, intent(in), optional :: disp              ! 真なら流れの向きに合わせた分散を足す(水質だけ。
-                                                     !   省略時は偽。上の契約。§243)
+  type(t_disp), intent(in), optional :: disp         ! 流れの向きに合わせた分散の表(省略・w のない表は
+                                                     !   分散なし。上の契約。§243)
   integer :: i, j, k
   integer :: in, jn, ie, je
   integer :: iu, ju, id, jd, iuu, juu   ! 風上・風下・さらに風上のセル(MUSCL。§78)
@@ -160,7 +161,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   real(real64) :: acell8, dmx
   logical :: has_cbin, muscl, nmn, use_eul, okn, okuu, stk, asym, has_x
   logical :: use_sec, use_drift          ! 二次流の輸送を足す(secd)、水と違う流束で運ぶ(eul か secd)
-  logical :: use_disp, use_mix           ! 分散を足す(disp)、勾配に比例する流束を足す(dcoef か disp)
+  logical :: use_disp, use_mix           ! 分散を足す(disp の w がある)、勾配に比例する流束を足す(dcoef か disp)
   logical :: sfl                         ! 組み替えた流量 sx%mns で運ぶ(f_scalar_flux = 1。§248)
   integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
   real, parameter :: sign_e(1:8) = [1., 1., 1., 1., -1., -1., -1., -1.]
@@ -172,7 +173,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   dco = 0.0
   if (present(dcoef)) dco = dcoef
   use_disp = .false.
-  if (present(disp)) use_disp = disp
+  if (present(disp)) use_disp = allocated(disp%w)
   use_mix = dco > 0.0 .or. use_disp
   cse = 0.0
   if (present(csea)) cse = csea
@@ -195,7 +196,8 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   !$omp                                      iu, ju, id, jd, iuu, juu, cdn, cuu, im, jm, nmn, qsx, qsy, &
   !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin, qdf, wl) &
   !$omp   default(none) shared(dcp, g, c1, c, chn, s, p, bcs, dco, sct, geo, sx, use_drift, use_sec, cse, has_cbin, &
-  !$omp                        cbin, muscl, has_x, sh, acell8, xrow, nxc, stk, asym, rs, use_disp, use_mix, sfl)
+  !$omp                        cbin, muscl, has_x, sh, acell8, xrow, nxc, stk, asym, rs, use_disp, use_mix, sfl, &
+  !$omp                        disp)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%sw(i,j) > 0) cycle
@@ -260,7 +262,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
                       * geo%mn2dh(k) * fw * amin
               end if
               if (use_disp) then
-                qdf = qdf + amin * disp_flux(p, g, s, sx, c, i, j, k, im, jm, nmn, abs(sx%mn1(ke(k),ie,je)), fw, vhc, vhn)
+                qdf = qdf + amin * disp_flux(p, g, s, disp, c, i, j, k, im, jm, nmn, abs(sx%mn1(ke(k),ie,je)), fw, vhc, vhn)
               end if
               c1(i,j) = c1(i,j) - qdf * winv / s%gv(i,j)
               if (has_x .and. nmn) then
@@ -813,7 +815,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 水質の分散のセルごとの係数 sx%dsp をステップの頭に求める(§243)
+! 分散のセルごとの係数 ds%w をステップの頭に求める(§243)
 !   分散のテンソル D = D_T I + (D_L − D_T) e eᵀ(e は流れの向き。D_L = α_L h u*、D_T = α_T h u*)を、
 !   8 近傍のリンクの重みに分ける。斜めのリンクに S = |D_xy|/(Δx Δy)(D_xy の符号が合う斜めの組だけ)、
 !   軸のリンクに D_xx/Δx² − S と D_yy/Δy² − S を置くと、一様な D で ∇·(D∇C) の 2 次精度の差分になる。
@@ -821,17 +823,17 @@ end subroutine
 !   45 度にも沿わない流れで軸の重みの片方が負になる(負の重みのリンクは disp_flux が勾配を抑える)。
 !   h u* は運動量のゼロ方程式モデル(m_swflow_enc_diff の f_diffusion_term = 2)と同じ √g n |V| h^(5/6)(Manning 則の
 !   摩擦速度 u* = √g n |V| h^(-1/6))。
-!   陽解法の安定数(8 本のリンクの重みの絶対値の和)が sx%dsp_lim を超えるセルは、分散の全体(重み・D_T・分散の
+!   陽解法の安定数(8 本のリンクの重みの絶対値の和)が ds%lim を超えるセルは、分散の全体(重み・D_T・分散の
 !   長さ)を同じ割合で縮める。起きたら最初の 1 度だけ警告し、終了時(m_swflow_enc_dispose)に数をまとめる。
 !   呼ぶのは m_swflow_enc_calc のステップの頭(ハロ交換の直後。この後の continuous がセルの流速を自帯だけ書き換える
 !   ので、移流の直前では帯の境界で新旧の流速が混ざる)。advect_scalar がリンクの両側の値を読むので、自帯と隣の 1 行を、
 !   交換ずみの h・u・v・vv から冗長に求める(追加の交換は不要)。毎ステップ求め直すので保存しない
 !----------------------------------------------------------------------
-module subroutine disp_prepare(p, g, s, sx)
+module subroutine disp_prepare(p, g, s, ds)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
-  type(t_enc_status), intent(inout) :: sx
+  type(t_disp), intent(inout) :: ds
   integer :: i, j, nlim
   real :: hus, dt, dd, ex, ey, sxy, snum, smax, vh, sg
   real, parameter :: r56 = 5.0 / 6.0
@@ -842,33 +844,33 @@ module subroutine disp_prepare(p, g, s, sx)
   smax = 0.0
   !$omp parallel do schedule(dynamic) private(i, j, hus, dt, dd, ex, ey, sxy, snum, vh) &
   !$omp                               reduction(+:nlim) reduction(max:smax) &
-  !$omp   default(none) shared(dcp, g, s, p, sx, sct, sg)
+  !$omp   default(none) shared(dcp, g, s, p, ds, sct, sg)
   do j = max(dcp%jw1, dcp%js - 1), min(dcp%jw2, dcp%je + 1)
     do i = g%wx(1,j), g%wx(2,j)
       ! 乾湿の移り変わりで前のステップの値が残らないように、毎回消す
-      sx%dsp(:,i,j) = 0.0
+      ds%w(:,i,j) = 0.0
       if (g%x(i,j) <= 0) cycle
       if (g%sw(i,j) > 0) cycle
       if (s%h(i,j) < p%dd) cycle
       if (s%vv(i,j) <= 0.0) cycle
       hus = sg * g%rn(i,j) * s%vv(i,j) * s%h(i,j)**r56
-      dt = s%cq_dt * hus * p%dt                        ! D_T dt
-      dd = (s%cq_dl - s%cq_dt) * hus * p%dt            ! (D_L − D_T) dt
+      dt = ds%at * hus * p%dt                          ! D_T dt
+      dd = (ds%al - ds%at) * hus * p%dt                ! (D_L − D_T) dt
       ex = s%u(i,j) / s%vv(i,j)
       ey = s%v(i,j) / s%vv(i,j)
       sxy = dd * ex * ey / (g%dx * g%dy)
-      sx%dsp(1,i,j) = (dt + dd * ex * ex) / g%dx**2 - abs(sxy)
-      sx%dsp(2,i,j) = (dt + dd * ey * ey) / g%dy**2 - abs(sxy)
-      sx%dsp(3,i,j) = max(sxy, 0.0)
-      sx%dsp(4,i,j) = max(-sxy, 0.0)
-      sx%dsp(5,i,j) = dt
-      sx%dsp(6,i,j) = dd / s%vv(i,j)
+      ds%w(1,i,j) = (dt + dd * ex * ex) / g%dx**2 - abs(sxy)
+      ds%w(2,i,j) = (dt + dd * ey * ey) / g%dy**2 - abs(sxy)
+      ds%w(3,i,j) = max(sxy, 0.0)
+      ds%w(4,i,j) = max(-sxy, 0.0)
+      ds%w(5,i,j) = dt
+      ds%w(6,i,j) = dd / s%vv(i,j)
       vh = s%h(i,j)
       if (sct%have_sect) vh = sect_v(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
-      sx%dsp(7,i,j) = s%vv(i,j) * vh
-      snum = 2 * sum(abs(sx%dsp(1:4,i,j)))
-      if (snum > sx%dsp_lim) then
-        sx%dsp(1:6,i,j) = sx%dsp(1:6,i,j) * (sx%dsp_lim / snum)
+      ds%w(7,i,j) = s%vv(i,j) * vh
+      snum = 2 * sum(abs(ds%w(1:4,i,j)))
+      if (snum > ds%lim) then
+        ds%w(1:6,i,j) = ds%w(1:6,i,j) * (ds%lim / snum)
         if (j >= dcp%js .and. j <= dcp%je) then
           nlim = nlim + 1
           smax = max(smax, snum)
@@ -879,15 +881,15 @@ module subroutine disp_prepare(p, g, s, sx)
   !$omp end parallel do
 
   if (nlim > 0) then
-    if (sx%dsp_nst == 0) then
+    if (ds%nst == 0) then
       write(msg, '(a,i0,3(a,g0.4),a)') &
-        "swflow_enc: the dispersion of water quality (wq_disp_l, wq_disp_t) is too large for dt in ", nlim, &
-        " cells at t = ", s%t, " s (stability number up to ", smax, ", limit ", sx%dsp_lim, &
+        "swflow_enc: the dispersion of "//trim(ds%what)//" is too large for dt in ", nlim, &
+        " cells at t = ", s%t, " s (stability number up to ", smax, ", limit ", ds%lim, &
         "); it is reduced there (reduce dt). Further steps are only counted"
       call par_warn(trim(msg))
     end if
-    sx%dsp_nst = sx%dsp_nst + 1
-    sx%dsp_smax = max(sx%dsp_smax, smax)
+    ds%nst = ds%nst + 1
+    ds%smax = max(ds%smax, smax)
   end if
 end subroutine
 
@@ -911,17 +913,17 @@ end subroutine
 !   流路では b = b_max・ua = |q| で 1、流れに横向きのリンクでは、片側の開口が塞がれていても 0(階段状の岸に沿う斜めの
 !   流れで、横に広げない)。c = cos 22.5° は、曲がる川のセルの流速(リンクの流量の組み立て)が数 % ずれる分の余裕
 !----------------------------------------------------------------------
-function disp_flux(p, g, s, sx, c, i, j, k, in, jn, mir, ua, fw, vhc, vhn) result(fd)
+function disp_flux(p, g, s, ds, c, i, j, k, in, jn, mir, ua, fw, vhc, vhn) result(fd)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
-  type(t_enc_status), intent(in) :: sx
+  type(t_disp), intent(in) :: ds
   real, intent(in) :: c(dcp%ish:, dcp%jsh:)
   integer, intent(in) :: i, j, k, in, jn
   logical, intent(in) :: mir
   real, intent(in) :: ua, fw, vhc, vhn
   real :: fd, uq, qw, b, qc, num, den, chg, chf, he, dc, wk, rk
-  integer, parameter :: kd(1:8) = [ 3, 2, 4, 1, 1, 4, 2, 3]   ! リンクの向き → 重みの番号(sx%dsp の 1〜4)
+  integer, parameter :: kd(1:8) = [ 3, 2, 4, 1, 1, 4, 2, 3]   ! リンクの向き → 重みの番号(ds%w の 1〜4)
   real, parameter :: c225 = 0.9238795                         ! cos 22.5°
 
   fd = 0.0
@@ -935,7 +937,7 @@ function disp_flux(p, g, s, sx, c, i, j, k, in, jn, mir, ua, fw, vhc, vhn) resul
   chf = 0.0
   if (b > 1.0 .and. geo%bcl(k) > 0.0 .and. .not. mir) then
     chg = min((b - 1.0) / geo%bcl(k), 1.0)
-    qc = (sx%dsp(7,i,j) + sx%dsp(7,in,jn)) / 2
+    qc = (ds%w(7,i,j) + ds%w(7,in,jn)) / 2
     num = b * uq - qc
     den = (c225 * (1.0 + geo%bcl(k)) - 1.0) * qc
     if (num >= chg * den) then
@@ -945,7 +947,7 @@ function disp_flux(p, g, s, sx, c, i, j, k, in, jn, mir, ua, fw, vhc, vhn) resul
     end if
   end if
   if (chg < 1.0) then
-    wk = (sx%dsp(kd(k),i,j) + sx%dsp(kd(k),in,jn)) / 2
+    wk = (ds%w(kd(k),i,j) + ds%w(kd(k),in,jn)) / 2
     if (wk < 0.0) then
       fd = (1.0 - chg) * min(b, 1.0) * he * wk * disp_diff(p, g, s, c, i, j, k, in, jn, dc)
     else
@@ -955,7 +957,7 @@ function disp_flux(p, g, s, sx, c, i, j, k, in, jn, mir, ua, fw, vhc, vhn) resul
   if (chg > 0.0) then
     ! 1 本のリンクで動かす量は、浅い側の水の 1/4 まで(流れが急に変わるステップの安全弁。ふつうは disp_prepare の
     ! 安定数の上限のほうが先に効く)
-    rk = (chg * (sx%dsp(5,i,j) + sx%dsp(5,in,jn)) * he + chf * (sx%dsp(6,i,j) + sx%dsp(6,in,jn)) * uq) / (2 * geo%w8dr2(k))
+    rk = (chg * (ds%w(5,i,j) + ds%w(5,in,jn)) * he + chf * (ds%w(6,i,j) + ds%w(6,in,jn)) * uq) / (2 * geo%w8dr2(k))
     fd = fd + min(rk, 0.25 * he) * dc
   end if
   fd = qw * fd
