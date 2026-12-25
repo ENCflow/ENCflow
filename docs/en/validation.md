@@ -74,7 +74,7 @@ An overview of what has been compared.
 
 | Field | Analytical solutions and theory | Experiments and field observations |
 |---|---|---|
-| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, narrow openings in walls, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city, breaches of levees (models and field), a forest on a floodplain |
+| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, narrow openings in walls, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city, breaches of levees (models and field), a forest on a floodplain, tides travelling up a river (field) |
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, leaking cutoff walls, freshwater lenses, exchange of salt water | Pumping tests of wells (field), observed tide across the cutoff wall of a subsurface dam, tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
@@ -87,10 +87,11 @@ An overview of what has been compared.
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
 
-Most of the experiments and observations are laboratory experiments and scale models. Only seven examples compare directly with field
+Most of the experiments and observations are laboratory experiments and scale models. Only eight examples compare directly with field
 observations.
 
 - Discharge and scour at the levee breach of a large river ([breach_mississippi](../../examples/breach_mississippi/en/README.md))
+- Tides travelling up a river ([delaware_tide](../../examples/delaware_tide/en/README.md))
 - Tracer released in a canal ([canal_tracer](../../examples/canal_tracer/en/README.md))
 - Freshwater lens of an island ([freshlens_island](../../examples/freshlens_island/en/README.md))
 - Infiltration and runoff of forested slopes and small catchments ([vz_tani2023](../../examples/vz_tani2023/en/README.md))

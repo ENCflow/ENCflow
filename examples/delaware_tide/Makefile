@@ -1,6 +1,6 @@
 # ENCflow/examples/delaware_tide/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力(input_<ケース>/)・設定(param_<ケース>.txt)を作る
-#   make run      7 分潮の計算: 粗度の 3 ケース(base = 0.025、n020、n030。32 日)と、エッジ水深をそろえるケース(hcap。18 日)
+#   make run      7 分潮で 32 日の計算: 粗度の 3 ケース(base = 0.025、n020、n030)と、エッジ水深をそろえるケース(hcap)
 #   make sens     感度のケース(M2・M4・M6 だけの潮位で 6 日。エッジ水深・湿地の粗度・干潟・運河・川の流量)
 #   make fine     感度のケースのうち、格子 100 m の 2 つ(ほかの感度のケースの 8 倍の計算量)
 #   make figs     図(日英)と数表(英語。plot_results.py)

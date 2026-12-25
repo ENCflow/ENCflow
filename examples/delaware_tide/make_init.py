@@ -40,7 +40,7 @@ HCAP = {"f_dry_head_cap": 5, "f_hcap_upwind": 3}
 MARSH_N = 0.10                                   # 標高 0 m より高い所の粗度係数(Chow 1959 の氾濫原の「中くらい〜密な低木、夏」の標準値)
 CASES = {
     "base": BASE, "n020": dict(BASE, n=0.020), "n030": dict(BASE, n=0.030),          # 粗度
-    "hcap": dict(BASE, enc=HCAP, days=18),                                           # 沈んだ斜面のエッジ水深をそろえる設定
+    "hcap": dict(BASE, enc=HCAP),                                                    # 沈んだ斜面のエッジ水深をそろえる設定
 }
 # 感度のケース: M2・M4・M6 だけの周期の決まった潮位で 6 日計算し、終わりの 2 日を m2(同じ潮位の基準)と比べる
 M2 = dict(BASE, tide=("M2", "M4", "M6"), days=6)

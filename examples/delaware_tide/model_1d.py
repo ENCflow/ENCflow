@@ -166,7 +166,7 @@ def main():
         kw = dict({"n": 0.025, "names": three, "days": 6}, **kw)
         t, out = run(sc, **kw)
         long = kw["days"] > 6
-        res = at_stations(g, sc, t, out, P.harmonics, P.SPIN if long else 96.0, 24.0 * kw["days"], dict(P.FIT, **P.LONG) if long else P.SHORT)
+        res = at_stations(g, sc, t, out, P.harmonics, P.SPIN if long else 96.0, 24.0 * kw["days"], P.FIT if long else P.SHORT)
         row = ""
         for c in three:
             v = [res[k][1][c][0] / P.ST[k]["tide"][c][0] for k in P.CMP]

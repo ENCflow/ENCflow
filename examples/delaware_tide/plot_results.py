@@ -9,13 +9,13 @@
   others.svg      S2・N2・K1・O1 の振幅と遅れ
   level.svg       平均の水位の、Reedy Point からの上がり方
   shape.svg       トレントンでの潮位の形(M2・M4・M6 の和)
-  cause.svg       M2・M4・M6 の振幅を、ENCflow の 2 つの設定と 1 次元の計算(model_1d.py)で比べる
+  cause.svg       M2・M4・M6 の振幅を、計算方法(ENCflow の 2 つの設定と 1 次元の計算 model_1d.py)と、湿地の扱いで比べる
   sens.svg        全ケースの、M2・M4・M6 の振幅の比(計算 ÷ 観測)
 
 量の定義(数表と README):
   分潮        計測点の水位(標高 z + 水深 h。10 分ごと)に、平均と FIT の分潮の正弦波を最小二乗で当てたときの振幅と遅れ。期間は、
-              助走の 3 日を除いた残り(32 日の計算は 29 日、18 日の計算は 15 日)。FIT には、川の中で生まれる複合の分潮を含める。
-              感度のケース(m2*。M2・M4・M6 だけの潮位で 6 日)は、終わりの 2 日に M2・M4・M6・M8 を当てる
+              助走の 3 日を除いた残りの 29 日(周期の近い M2 と N2 を分けるのに 27.6 日より長い記録が要る)。FIT には、川の中で
+              生まれる複合の分潮を含める。感度のケース(m2*。M2・M4・M6 だけの潮位で 6 日)は、終わりの 2 日に M2・M4・M6・M8 を当てる
   遅れの差    (計算の遅れ − 観測の遅れ)÷ 分潮の角速度(分)。正は計算が遅い
   距離        下流の境界の観測所から、深さ 3 m より深いセルをたどる最短の道のり
 終わった計算(result_<ケース>/H9999.bil がある)の結果だけを扱う。
@@ -38,8 +38,7 @@ F.HERE = HERE
 FIGS = os.path.join(HERE, "en", "figs") if F.EN else os.path.join(HERE, "figs")
 SPIN = 72.0                                    # 助走 (h)
 FIT = dict(mi.SPEED, MS4=58.984104, MN4=57.423834, MU2=27.968208, L2=29.528479, MK3=44.025173, MO3=42.92714, MSF=1.0158958,
-           M8=115.93642, **{"2MS6": 87.96821, "2MN6": 86.40794})
-LONG = {"MM": 0.5443747, "2N2": 27.895355}     # 29 日あるときだけ足す
+           M8=115.93642, MM=0.5443747, **{"2MS6": 87.96821, "2MN6": 86.40794, "2N2": 27.895355})
 SHORT = {c: FIT[c] for c in ("M2", "M4", "M6", "M8")}      # 感度のケース(M2・M4・M6 だけの潮位)
 ROUGH = (("n020", 0.020, "#84b9f3"), ("base", 0.025, "#257de0"), ("n030", 0.030, "#0e3d7e"))
 FULL = (("base", T("既定(n = 0.025)", "default (n = 0.025)")), ("n020", "n = 0.020"), ("n030", "n = 0.030"), ("hcap", T("エッジ水深をそろえる", "edge depths matched")))
@@ -86,14 +85,10 @@ def harmonics(t, eta, t0, t1, names):
                   for i, m in enumerate(names)}
 
 
-def analyse(case, days=None):
+def analyse(case):
     """観測所ごとの (平均, {分潮: (振幅, 遅れ)})"""
-    days = days or mi.CASES[case]["days"]
-    names = dict(FIT, **LONG) if days >= 32 else FIT
-    t0 = SPIN
-    if case.startswith("m2"):
-        names, t0 = SHORT, 96.0
-    return [harmonics(*series(case, k), t0, 24.0 * days, names) for k in range(len(ST))]
+    names, t0 = (SHORT, 96.0) if case.startswith("m2") else (FIT, SPIN)
+    return [harmonics(*series(case, k), t0, 24.0 * mi.CASES[case]["days"], names) for k in range(len(ST))]
 
 
 def lag(calc, obs, c):
@@ -270,6 +265,18 @@ def levels(res):
         print("%-16s" % case + "".join("%16.3f" % rise(r)[k] for k in known))
 
 
+def summary(res):
+    """ケースごとの 1 行: 比べる 9 か所の、振幅の比の平均(最小〜最大)と遅れの差の平均、平均の水位の上がり方"""
+    print("\nSummary: amplitude ratio, mean (min-max) of the %d stations; mean lag difference (min); rise of the mean level from Reedy Point to Trenton (m; observed %.2f)"
+          % (len(CMP), MSL[CMP[-1]] - MSL[REEDY]))
+    for case, r in res.items():
+        row = ""
+        for c in ("M2", "M4", "M6"):
+            v = [r[k][1][c][0] / ST[k]["tide"][c][0] for k in CMP]
+            row += "%s %.2f (%.2f-%.2f) %+4.0f min   " % (c, np.mean(v), min(v), max(v), np.mean([lag(r[k][1][c], ST[k]["tide"][c], c) for k in CMP]))
+        print("%-16s%s rise %.2f" % (case, row, rise(r)[CMP[-1]]))
+
+
 def fig_along(res, km):
     fig, ax = plt.subplots(2, 2, figsize=(11.0, 7.0))
     ax = ax.ravel()
@@ -366,18 +373,23 @@ def one_dimensional(g):
 
 
 def fig_cause(res, one, km):
-    fig, ax = plt.subplots(1, 3, figsize=(11.5, 3.9))
-    for p, c in enumerate(("M2", "M4", "M6")):
-        observed(ax[p], km, np.array([s["tide"][c][0] for s in ST]), p == 0)
-        for r, col, ls, name in ((res["m2"], F.SERIES[0], "-", T("ENCflow(既定)", "ENCflow (default)")),
-                                 (res["m2_hcap"], F.SERIES[1], "-", T("ENCflow(エッジ水深をそろえる)", "ENCflow (edge depths matched)")),
-                                 (one, F.SERIES[2], "--", T("1 次元の計算", "1D model"))):
-            ax[p].plot(km, [v[1][c][0] for v in r], ls, lw=2, color=col, label=name if p == 0 else None, zorder=3)
-        axes(ax[p], T("振幅 (m)", "amplitude (m)") if p == 0 else "", "(%s) %s" % ("abc"[p], c), km)
-        ax[p].set_ylim(0, None)
-        ax[p].set_xlabel(T("下流の境界からの距離 (km)", "distance from the downstream boundary (km)"))
-    fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=3, fontsize=8.5, frameon=False)
-    fig.tight_layout(rect=(0, 0.13, 1, 1))
+    """上の段: 計算方法の違い。下の段: 湿地の扱いの違い"""
+    base = (res["m2"], F.SERIES[0], "-", T("ENCflow(既定)", "ENCflow (default)"))
+    rows = ((base, (res["m2_hcap"], F.SERIES[1], "-", T("ENCflow(エッジ水深をそろえる)", "ENCflow (edge depths matched)")), (one, F.SERIES[2], "--", T("1 次元の計算", "1D model"))),
+            (base, (res["m2_marsh"], F.SERIES[3], "-", T("湿地の粗度を 0.10 にする", "marsh roughness 0.10")),
+             (res["m2_noflat"], F.SERIES[4], "-", T("干潟と湿地を計算から外す", "flats and marshes removed"))))
+    fig, ax = plt.subplots(2, 3, figsize=(11.5, 7.4))
+    for w, row in enumerate(rows):
+        for p, c in enumerate(("M2", "M4", "M6")):
+            observed(ax[w, p], km, np.array([s["tide"][c][0] for s in ST]), w == p == 0)
+            line = [ax[w, p].plot(km, [v[1][c][0] for v in r], ls, lw=2, color=col, zorder=3)[0] for r, col, ls, _ in row]
+            axes(ax[w, p], T("振幅 (m)", "amplitude (m)") if p == 0 else "", "(%s) %s" % ("abcdef"[3 * w + p], c), km)
+            ax[w, p].set_ylim(0, (1.25, 0.26, 0.16)[p])
+            if w:
+                ax[w, p].set_xlabel(T("下流の境界からの距離 (km)", "distance from the downstream boundary (km)"))
+        fig.legend(line, [r[3] for r in row], loc="center", ncol=3, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, (0.525, 0.045)[w]))
+    fig.legend(*ax[0, 0].get_legend_handles_labels(), loc="center", ncol=3, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, 0.015))
+    fig.tight_layout(rect=(0, 0.06, 1, 1), h_pad=4.0)
     save(fig, "cause.svg")
 
 
@@ -405,7 +417,7 @@ def fig_sens(res, one, km):
         for s in ("top", "right"):
             ax[p].spines[s].set_visible(False)
     gap = y[rows.index(None)]
-    ax[0].text(0.02, len(rows) - 0.35, T("7 分潮、18〜32 日", "7 constituents, 18-32 days"), fontsize=8, color=F.TEXT2, transform=ax[0].get_yaxis_transform(), va="center")
+    ax[0].text(0.02, len(rows) - 0.35, T("7 分潮、32 日", "7 constituents, 32 days"), fontsize=8, color=F.TEXT2, transform=ax[0].get_yaxis_transform(), va="center")
     ax[0].text(0.02, gap, T("M2・M4・M6 だけ、6 日", "M2, M4 and M6 only, 6 days"), fontsize=8, color=F.TEXT2, transform=ax[0].get_yaxis_transform(), va="center")
     fig.tight_layout()
     save(fig, "sens.svg")
@@ -419,18 +431,16 @@ def main():
     if "base" not in res:
         sys.exit("result_base is missing (make run)")
     tables(res, km)
-    print("\nbase, 15 days against 29 days (change in amplitude, %; lag, min)")
-    for k, s in enumerate(ST):
-        a, b = analyse("base", 18)[k][1], res["base"][k][1]
-        print("%-16s " % SHORTNAME[s["station"]] + "  ".join("%s %+5.1f %+4.1f" % (c, 100 * (a[c][0] / b[c][0] - 1), lag(a[c], b[c], c)) for c in mi.SPEED))
     levels(res)
+    summary(res)
     fig_along(res, km)
     fig_others(res, km)
     fig_level(res, km)
     fig_shape(res, km)
-    if "m2" in res and "m2_hcap" in res:
+    if all(c in res for c in ("m2", "m2_hcap", "m2_marsh", "m2_noflat")):
         one = one_dimensional(g)
         tables({"1D model": one}, km)
+        summary({"1D model": one})
         fig_cause(res, one, km)
         fig_sens(res, one, km)
 

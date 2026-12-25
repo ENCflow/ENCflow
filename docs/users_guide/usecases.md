@@ -636,6 +636,7 @@
 | [津波・高潮で浸水した低地の排水と塩水](#uc-salinity-recovery) | [淡塩2層](salt.md)+[構造物](structure.md)+[潮位・海面](tide.md) | [coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md) |
 | [断層による津波と沿岸の隆起・沈降](#uc-fault-tsunami) | [規定底面運動](bedmotion.md)+[境界条件](boundary.md) | [tsunami_fault](../../examples/tsunami_fault/README.md)<br>[tsunami_coast](../../examples/tsunami_coast/README.md)<br>[test/nhbottom](../../test/nhbottom/README.md) |
 | [河川津波(津波の河川遡上)](#uc-river-tsunami) | [潮位・海面](tide.md)+[河道](channel.md) | [tsunami_meander](../../examples/tsunami_meander/README.md) |
+| [川をさかのぼる潮汐(増幅・遅れ・短い周期の成分)](#uc-tidal-river) | [潮位・海面](tide.md)+[境界条件](boundary.md) | [delaware_tide](../../examples/delaware_tide/README.md) |
 | [分散性のある津波・波(ソリトン分裂など)](#uc-dispersive) | [浅水流計算](swflow.md) | [tsunami_meander](../../examples/tsunami_meander/README.md)<br>[landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[tsunami_fault](../../examples/tsunami_fault/README.md)<br>[test/nhbore](../../test/nhbore/README.md)<br>[test/nhsolitary](../../test/nhsolitary/README.md)<br>[test/nhshelf](../../test/nhshelf/README.md)<br>[test/nhbreak](../../test/nhbreak/README.md) |
 | [地すべり・海底地すべりによる津波](#uc-landslide-tsunami) | [土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [landslide_tsunami](../../examples/landslide_tsunami/README.md)<br>[test/bedslide](../../test/bedslide/README.md) |
 | [津波堆積物(巻き上げと遡上域への堆積)](#uc-tsunami-deposit) | [土砂・地形変化](geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積)(+[水質](wq.md)) | [tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_harbor](../../examples/tsunami_harbor/README.md)<br>[test/suspbeta](../../test/suspbeta/README.md) |
@@ -667,6 +668,12 @@
 - 河口の海域セルに津波の波形を与える。
 - 河道の中は 1 セル 1 水位(断面の中の水位差は表さない)。遡上中のソリトン分裂・波状段波は
   [分散性のある津波・波](#uc-dispersive)。
+
+<a id="uc-tidal-river"></a>**川をさかのぼる潮汐(増幅・遅れ・短い周期の成分)**
+- 下流の端の海域セルに、観測所の潮位を与える(分潮の和の作り方は例題の make_init.py)。川の流量は内部ソースで入れ、潮の届く
+  上流端まで、干潟と湿地を含めて計算する。
+- 岸が斜めの川では、既定の設定だと余分な抵抗が付き、上流の潮が小さく出る。`f_hcap_upwind = 3`・`f_dry_head_cap = 5` で小さくする。
+- 浅い所で育つ 6 時間・4 時間周期の成分は、湿地・干潟の広さと粗度で大きく変わる。地球の自転・風・気圧・塩水の重さは入らない。
 
 <a id="uc-dispersive"></a>**分散性のある津波・波(河川遡上津波のソリトン分裂、波状段波、孤立波、短い震源・地すべりの近地)**
 - 非静水圧補正 f_nonhydrostatic(研究オプション。既定は静水圧)に、底面勾配項 f_nh_slope・動く底面の加速度項 f_nh_bottom・
