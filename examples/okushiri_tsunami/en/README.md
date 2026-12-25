@@ -24,8 +24,8 @@ measurements.
   this example 24.1 m.
 - **The first wave reaches Aonae after 4 to 5 minutes, as witnesses reported.** In the computation it comes from the west at 4.4
   minutes. The second wave, which came from the south-east about 10 minutes later, appears as the wave reflected at Hatsumatsumae.
-- **At the tide gauge of Esashi the arrival agrees and the highest level is 0.7 m too high.** At Iwanai the wave arrives at least
-  2 minutes earlier than in the record. Compared with the times from witnesses and clocks, it arrives 2 to 5 minutes too late at
+- **At the tide gauge of Esashi the arrival agrees and the highest level is 0.7 m too high.** At Iwanai the wave arrives about
+  4 minutes earlier than in the record. Compared with the times from witnesses and clocks, it arrives 2 to 5 minutes too late at
   every place on the coast of Hokkaido, Iwanai included.
 @@SUM_SENS@@
 
@@ -55,8 +55,8 @@ measurements.
 - **Run-up**: 124 points surveyed by Tohoku University, corrected for the tide. They range from 1.4 to 31.7 m. The
   distributed table marks them with a class from 1 to 3 (102, 15 and 7 points) without saying what it means. No point is
   therefore left out because of its class; the values for each class are listed as well.
-- **Tide gauges**: Esashi and Iwanai. The benchmark distributes 23 and 13 points read from a printed figure of the records, so
-  the variations of short period are lost.
+- **Tide gauges**: Esashi and Iwanai. The benchmark distributes 23 and 13 points read from a printed figure of the records. The
+  points of Iwanai are few, and the shape between the crests and troughs is lost.
 - **Arrival times**: the times when the waves reached Aonae and six places in Hokkaido are known from the accounts of witnesses and
   from submerged clocks (Takahashi et al. 1994). At Aonae it was 4 to 5 minutes after the earthquake. The description of the
   benchmark says that the first wave came from the west and the next one, about 10 minutes later, from the east.
@@ -226,14 +226,22 @@ only the table of comparison.
 |---|---|---|---|---|---|---|---|---|
 | Witnesses and clocks (Takahashi et al. 1994) | 4–5 | 4–5 | 3 | 5 | 5 | 5 | 11 | 15 |
 | Computed | 4.4 | 5.1 | 5.1 | 8.4 | 9.1 | 10.1 | 12.9 | 17.2 |
+| Shortest time from the edge of the source | – | – | 5.7 | 8.9 | 9.0 | 10.4 | 12.8 | 17.0 |
 
 The computed value is the time when the level has changed by 0.5 m. For Aonae it is that of one point offshore on each side of the
-cape. For the six places in Hokkaido (see map (a) above) it is the earliest on the coast within 3 km of the place.
+cape. For the six places in Hokkaido (see map (a) above) it is the earliest on the coast within 3 km of the place. The shortest
+time is that of the fastest path from the edge of the source (the sea where the initial level is ±0.5 m or more) at the speed of
+long waves, $`\sqrt{gh}`$ (`python3 compare.py travel`).
 
 - **Aonae agrees, and everywhere on the coast of Hokkaido the wave arrives 2 to 5 minutes later than reported.** Even with a change
   of 0.1 m, all places but Esashi (8.7 minutes) are later.
-- **The reason for the delay is not known.** Besides errors in the source and in the reports, the places may differ, because
-  the paper gives only their names.
+- **The delay is not an error in how the waves travel in the computation.** The computed arrival agrees with the shortest time
+  within 0.6 minutes. With this source and this terrain, a change of 0.5 m cannot arrive by the reported times. In
+  the computation of Takahashi et al. (1994) with the same source, too, the wave takes about 6 minutes to a point about 20 km off
+  Taisei (Figure 14 of the paper).
+- **Whether the source, the terrain or the reports are the cause was not separated.** The difference would shrink if the real edge
+  of the source were closer to the coast, the sea deeper, or the reported times too early. The places may differ too, because the
+  paper gives only their names.
 
 ### Tide gauges
 
@@ -241,7 +249,7 @@ cape. For the six places in Hokkaido (see map (a) above) it is the earliest on t
 
 | | Esashi | Iwanai |
 |---|---|---|
-| Time when the level first exceeds 0.1 m, record / computed (min) | 16.3 / 16.6 | 20.8 / 17.7 |
+| Time when the level first exceeds 0.1 m, record / computed (min) | 16.3 / 16.6 | 21.8 / 17.7 |
 | Time when the level first falls below −0.1 m, record / computed (min) | 9.9 / 9.0 | 32.4 / 32.5 |
 | Highest level until 40 min, record / computed (m) | 0.93 / 1.65 | 0.97 / 1.02 |
 | Lowest level until 40 min, record / computed (m) | −1.75 / −2.38 | −1.00 / −1.90 |
@@ -250,10 +258,10 @@ cape. For the six places in Hokkaido (see map (a) above) it is the earliest on t
 - **At Esashi the arrival agrees.** The start of the drawdown and the rise that follows agree within a minute. The crests at about
   21 and 27 to 29 minutes are close too: 1.02 and 1.14 m against 0.90 and 0.93 m in the record.
 - **The height at Esashi is off at the first crest and in the drawdowns.** The highest computed level is 1.65 m, at 18 minutes.
-  Around that time the record has points only at 15.8 and 19.7 minutes, and it has no such crest. The drawdown between the crests
-  is 0.7 m too low, and that at about 35 minutes 0.6 m.
-- **At Iwanai the wave arrives too early.** The record has points only at 20 and 26 minutes, so the rise is known only to lie
-  between them. Even so, the computed wave arrives at least 2 minutes too early.
+  At that time the record is at about 0.4 m, on a smooth rise to its crest at 21 minutes (figure of the original record, Figure
+  5-54 of NTHMP 2012). The drawdown between the crests is 0.7 m too low, and that at about 35 minutes 0.6 m.
+- **At Iwanai the wave arrives about 4 minutes too early.** The distributed points are only at 20 and 26 minutes, so the 21.8
+  minutes of the record were read from the same figure of the original record.
 - **The error in the highest level until 40 minutes is 27 % at Esashi and 2 % at Iwanai.** It is the difference divided by the
   range between the highest and lowest levels of the record. For the seven models in the report it is 8 to 99 % (43 % on average)
   at Esashi and 6 to 59 % (36 %) at Iwanai (Table 1-11 of NTHMP 2012).
@@ -261,8 +269,9 @@ cape. For the six places in Hokkaido (see map (a) above) it is the earliest on t
   The values in the table, however, match the highest levels of the models read from Figure 1-13 when the difference is divided by
   the range of the record, so the comparison above uses the range.
 - **The highest wave at Esashi seems to have come after the end of the distributed record.** The Japan Meteorological Agency
-  gives a tsunami height of 1.75 m or more at Esashi, beyond the measuring range (Hakodate Meteorological Office). The highest
-  computed level is 2.1 m, at 50 minutes, and the seven models in the report range from 1.4 m to more than 4 m.
+  gives a tsunami height of 1.75 m or more at Esashi, beyond the measuring range (Hakodate Meteorological Office). The number is
+  the same as that of the deepest drawdown in the record (−1.75 m), however, and may refer to it. The highest computed level is
+  2.1 m, at 50 minutes, and the seven models in the report range from 1.4 m to more than 4 m.
 - **The heights are only indicative.** The positions of the gauges are known only to one minute of arc (1.4 to 1.9 km), and the
   450 m grid has no harbour. Within two cells the highest level computed in 60 minutes varies from 1.4 to 3.1 m at Esashi
   and from 0.9 to 1.7 m at Iwanai.
@@ -293,7 +302,9 @@ cape. For the six places in Hokkaido (see map (a) above) it is the earliest on t
 | 150 m on the whole island (b150) | 1.08 | 1.48 | – | 16.6 | 15.1 |
 | Roughness 0.015 (n015) | 0.98 | 1.48 | 15.8 | 19.2 | 21.3 |
 | Roughness 0.035 (n035) | 1.06 | 1.47 | 14.9 | 16.2 | 19.8 |
-@@ROWS3@@
+| The ground does not move (fixbed) | 1.03 | 1.47 | 15.2 | 16.8 | 20.7 |
+| Correction on steep slopes (grav2) | 1.02 | 1.48 | 15.2 | 17.8 | 20.7 |
+@@ROWS1@@
 
 The vertical lines in the five panels on the left are K = 1, and those in the three panels on the right the highest measured
 values. The grey marks are the computation of Takahashi et al. (1994).
@@ -309,8 +320,10 @@ values. The grey marks are the computation of Takahashi et al. (1994).
   difference, 6.9 m, is at the south-western corner of the island, between c1 and c23.
 - **With 150 m cells on the whole coast of the island the run-up is 5 % lower on average.** The highest run-up at Hatsumatsumae
   drops from 20.7 to 15.1 m.
-@@FIXBED@@
-@@GRAV2@@
+- **Leaving out the subsidence of the ground changes the run-up by only 1 % on average.** At single points the difference is 0.5 m
+  (rms) and at most 3.0 m. The highest run-up at Aonae drops from 17.9 to 16.8 m.
+- **The correction on steep slopes (the default) hardly changes the result.** At single points the difference is 0.08 m (rms) and at
+  most 0.3 m. The wave reaches Esashi 0.1 minutes later.
 @@DTHALF@@
 
 ### The differences between the coasts, and Matsue
@@ -361,17 +374,17 @@ apart from small differences in elevation at the shore. Giving two offshore wave
 
 ### The differences at the tide gauges
 
-- **There are two possible causes of the high wave at Esashi.** The southern part of the source may give too high a wave (as
-  Takahashi et al. 1994 point out, above), and the breakwaters of the harbour are not in the grid. How much
-  each contributes was not separated. The crest at 18 minutes falls between two points of the record, so it may also have been
-  missed when the figure was read.
+- **There are three possible causes of the high wave at Esashi.** The southern part of the source may give too high a wave (as
+  Takahashi et al. 1994 point out, above), the breakwaters of the harbour are not in the grid, and the tide gauge may respond
+  slowly. The GeoClaw chapter of the report suspects a fault or a damped response of the gauge from the strange shape of the
+  record (NTHMP 2012). How much each contributes was not separated.
 - **Of the three models with an error below 20 % at Esashi, two used another grid or another way to choose the point.** NEOWAVE has
   a 150 m grid at Esashi, and ATFM took the best of the 9 points around it. The report does not give the conditions of FUNWAVE
   (NTHMP 2012). This example takes one point of the 450 m grid and does not choose among points.
 - **The early arrival at Iwanai is common to other models.** NEOWAVE is about 5 minutes earlier than the record, and SELFE is early
   too. The report considers the record of Iwanai unsuitable for validation: the models resemble each other and differ largely from
   the record, and the gauge stands inside a harbour of complex shape (NTHMP 2012).
-- **The measured times of arrival have a range of their own.** At Iwanai, the 15 minutes from witnesses and clocks are more than 5
+- **The measured times of arrival have a range of their own.** At Iwanai, the 15 minutes from witnesses and clocks are about 7
   minutes earlier than the tide gauge. At Esashi, witnesses and clocks give 11 minutes and the Japan Meteorological Agency about 7
   (Hakodate Meteorological Office). The record has a small rise of 0.07 m at 7.3 minutes, which the computation does not have.
 

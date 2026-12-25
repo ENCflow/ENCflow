@@ -278,7 +278,11 @@ also leave this function out: give the elevation after the displacement and
 an initial water level of the same shape as the displacement
 (`f_htype = 3`, `fn_hinit`). The depth of the sea is the same as before the
 displacement, and only the surface takes its shape (example
-[okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md)).
+[okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md)). With the
+elevation left as it was before the displacement, the subsidence and uplift of
+the coast are missing from the computation. In this example, where an island
+sinks by 0.3–1.1 m, the run-up differs by 1 % on average and by up to 3 m at
+single points.
 
 ## 5. Application C: breaching a resolved levee
 

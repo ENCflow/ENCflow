@@ -583,10 +583,11 @@ ENCflow の流速 $`\mathbf V = (u, v)`$ は**水平流速**、水深 $`h`$ は*
 - **急な地盤の上の深い水**: $`g_e`$ は地盤の勾配から求めるので、水深によらず掛かります。急な湖岸・
   ダム湖の斜面・急な海岸の上の深い水では、水面はほぼ水平で圧力は鉛直の静水圧(Yuan らの $`g' = g`$)が
   正しいのに、ENCflow は $`g_e < g`$ で波速を $`\cos\theta`$ 倍に遅くします。津波の例題
-  (examples/tsunami_coast・tsunami_fault・monai_valley・okushiri_tsunami)は `f_gravity_correction = 0` にしています。斜面崩壊が湖に
-  突入する examples/landslide_tsunami では、崩壊土砂の流れには補正が要り、湖の波には要らないという、
-  一つの計算の中に両方の状態があります(湖岸 0.4 の斜面の辺の補正で先頭波が +1.37 → +1.41 m。
-  developer.md §91)。川の岸の斜面でも、横断の傾きの分だけ、川に沿う重力が弱まります(V 字の川の試算で、流量が
+  (examples/tsunami_coast・tsunami_fault・monai_valley・okushiri_tsunami)は `f_gravity_correction = 0` にしています。
+  okushiri_tsunami では、補正を入れても違いは小さく、遡上高 120 点の差は RMS で 0.08 m、検潮所に約 17 分で
+  着く波の遅れは 0.1 分です。斜面崩壊が湖に突入する examples/landslide_tsunami では、崩壊土砂の流れには
+  補正が要り、湖の波には要らないという、一つの計算の中に両方の状態があります(湖岸 0.4 の斜面の辺の
+  補正で先頭波が +1.37 → +1.41 m。developer.md §91)。川の岸の斜面でも、横断の傾きの分だけ、川に沿う重力が弱まります(V 字の川の試算で、流量が
   約 2 % 減る。developer.md §221)。3(試作)は水面が水平なら $`g`$ に戻り、一つの計算で両方を扱えます(§2.6)。
 - **3(試作)の限界**: 急な前縁・段波では $`\nabla z\cdot\nabla h`$ の制限が効き、薄層の式からも Yuan らの式
   からも外れます。境界の辺には補正を足していません($`g_e`$ のまま)。混合体流動の降伏(クーロン型)の垂直

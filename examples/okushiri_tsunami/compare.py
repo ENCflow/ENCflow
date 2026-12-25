@@ -3,6 +3,7 @@
 
   python3 compare.py [ケース ...]   比較の表(英語)。ケースを書かなければ、計算の終わったすべてのケース
   python3 compare.py align          計測点を格子の海岸線に合わせる平行移動(下の SHIFT)を求め直す
+  python3 compare.py travel         波源の縁から北海道の海岸まで、長波の速さで進む最短の時間(約 10 秒。base の結果が要る)
 
 計算の遡上高: 計算の間に水深が WET 以上になった陸のセルの、標高と最大の水深の和(水面の高さ)。水の届かない陸に接する海のセル
   (格子より狭い浜や崖)も、最高水位を遡上高とみなす。細かい格子がある所は、その値だけを使う
@@ -11,6 +12,7 @@ K と κ(相田 1977): 比 = 計測 / 計算 の幾何平均と幾何標準偏�
   Takahashi ら(1994)の図 16 から読んだ
 ERR(NTHMP 2012): 19 の区間ごとに、計測と計算の遡上高の最小・平均・最大を比べた相対誤差(下の err)
 """
+import heapq
 import os
 import sys
 
@@ -289,9 +291,8 @@ def rise(t, e, level):
     return t[k - 1] + (level - e[k - 1]) / (e[k] - e[k - 1]) * (t[k] - t[k - 1])
 
 
-def arrivals(level, near=3.0, case="base"):
-    """北海道の海岸に着く時刻 (分): 地名から near (km) 以内の海岸の海のセル(格子 a)で、水位が初めの値から level (m) より大きく変わる
-    時刻のうち最も早いもの。最後は海岸の全体。1 分おきの分布(base だけが書く)から"""
+def hokkaido(case="base", near=3.0):
+    """北海道の海岸に接する海のセル(格子 a)のうち、WITNESS の地名から near (km) 以内のもの(所ごとの真偽の配列)。最後は海岸の全体"""
     land, (x, y) = bed(case, "a") >= 0, np.meshgrid(*centers("a"))
     shore = np.zeros_like(land)
     shore[1:] |= land[:-1]
@@ -299,13 +300,40 @@ def arrivals(level, near=3.0, case="base"):
     shore[:, 1:] |= land[:, :-1]
     shore[:, :-1] |= land[:, 1:]
     shore &= ~land & (x > 25)                              # 25 km より東は北海道
-    h = np.array([bil(case, "a", "H%04d" % t)[shore] for t in range(31)])
-    t = np.array([rise(np.arange(31), q, level) for q in abs(h - h[0]).T])
-    out = []
-    for _, lon, lat, _ in WITNESS:
-        px, py = km(lon, lat, "runup")
-        out.append(np.nanmin(t[np.hypot(x[shore] - px, y[shore] - py) < near]))
-    return out + [np.nanmin(t)]
+    at = [km(lon, lat, "runup") for _, lon, lat, _ in WITNESS]
+    return [shore & (np.hypot(x - px, y - py) < near) for px, py in at] + [shore]
+
+
+def arrivals(level, case="base"):
+    """北海道の海岸に着く時刻 (分): hokkaido のセルで、水位が初めの値から level (m) より大きく変わる時刻のうち最も早いもの。
+    1 分おきの分布(base だけが書く)から"""
+    at = hokkaido(case)
+    h = np.array([bil(case, "a", "H%04d" % t)[at[-1]] for t in range(31)])
+    t = np.full(at[-1].shape, np.nan)
+    t[at[-1]] = [rise(np.arange(31), q, level) for q in abs(h - h[0]).T]
+    return [np.nanmin(t[s]) for s in at]
+
+
+def travel(level, case="base"):
+    """波源の縁(初めの水面が ±level (m) 以上の海)から hokkaido のセルまで、長波の速さ √(g h) で進む最短の時間 (分)。
+    格子 a のセルの中心を 32 方向に結ぶ経路をダイクストラ法でたどる"""
+    z, h, x = bed(case, "a"), bil(case, "a", "H0000"), centers("a")[0]
+    sea, half = z < 0, 500 * (x[1] - x[0]) / np.sqrt(9.81 * np.maximum(h, WET))      # half: 半セルを進む時間 (s)
+    steps = [(j, i, np.hypot(j, i), np.sign(j), np.sign(i)) for j in range(-3, 4) for i in range(-3, 4) if np.gcd(j, i) == 1]
+    best = np.where(sea & (abs(z + h) >= level), 0.0, np.inf)
+    heap = [(0.0, j, i) for j, i in zip(*np.nonzero(best == 0))]
+    while heap:
+        t, j, i = heapq.heappop(heap)
+        if t > best[j, i] or t > 1800:
+            continue
+        for dj, di, d, sj, si in steps:
+            m, n = j + dj, i + di
+            if 0 <= m < z.shape[0] and 0 <= n < z.shape[1] and sea[m, n] and sea[j + sj, i + si]:
+                u = t + d * (half[j, i] + half[m, n])
+                if u < best[m, n]:
+                    best[m, n] = u
+                    heapq.heappush(heap, (u, m, n))
+    return [best[s].min() / 60 for s in hokkaido(case)]
 
 
 def gauge(name):
@@ -404,9 +432,16 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["align"]:
         align()
+    elif a == ["travel"]:
+        if not done("base"):
+            sys.exit("compare.py: travel needs the results of case base")
+        print("shortest time (min) for a long wave from the edge of the source (initial level of 0.5 m or more) to the coast of Hokkaido, "
+              "and the computed arrival (change by 0.5 m)")
+        for (name, _, _, w), p, q in zip(WITNESS, travel(0.5), arrivals(0.5)):
+            print("%-10s witnesses and clocks %3s   shortest %4.1f   computed %4.1f" % (name, w, p, q))
     else:
         a = a or [c for c in mi.CASES if done(c)]
         if not a or any(c not in mi.CASES for c in a):
-            sys.exit("usage: python3 compare.py [case ...]\n       python3 compare.py align\n"
+            sys.exit("usage: python3 compare.py [case ...]\n       python3 compare.py align\n       python3 compare.py travel\n"
                      "prints the comparison with the field measurements for the finished cases")
         show(a)

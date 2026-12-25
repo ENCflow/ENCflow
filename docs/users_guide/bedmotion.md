@@ -249,7 +249,9 @@ cd <ケースの dir_data> && <path>/fault2disp fault2disp.txt
 <strong>地盤が動き終わった状態から始める</strong>なら、この機能を使わずに、標高を変位の後の値、
 初期水位を変位と同じ分布(`f_htype = 3`、`fn_hinit`)で与えることもできます。
 海の水深は変位の前と同じで、水面だけが変位の形になります
-(例題 [okushiri_tsunami](../../examples/okushiri_tsunami/README.md))。
+(例題 [okushiri_tsunami](../../examples/okushiri_tsunami/README.md))。標高を変位の前の値のままにすると、
+海岸の沈下と隆起が計算に入りません。島が 0.3〜1.1 m 沈むこの例題では、遡上高の平均の違いは 1 %、
+点ごとの違いは最大 3 m です。
 
 ## 5. 応用 C: 解像堤防の破堤
 
