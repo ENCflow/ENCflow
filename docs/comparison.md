@@ -301,7 +301,7 @@ Liang ら(2015)、CEM は Ashton ら(2001)と Ashton & Murray(2006)、ROMS は S
 
 ネスティングの出典(2026-10-10 確認):
 [JAGURS の分散・ネスト並列化(PAGEOPH 2015)](https://link.springer.com/doi/10.1007/s00024-015-1049-2) /
-[NEOWAVE の非静水圧ネスト(Yamazaki ら、IJNMF 2011。ファイル名は 2010)](https://uaf.edu/cfos/files/publications/kowalik/Yamazaki_et_al_2010-IJNMF-1.pdf) /
+[NEOWAVE の非静水圧ネスト(Yamazaki ら、IJNMF 2011)](https://doi.org/10.1002/fld.2485) /
 [GeoClaw-Bouss の陰的 AMR(Berger & LeVeque, SISC 2024)](https://faculty.washington.edu/rjl/pubs/mjb-rjl-implicit-2023/index.html) /
 [FUNWAVE-TVD の多格子ネスト(GMD 2022)](https://gmd.copernicus.org/articles/15/5441/2022/) /
 [ネスト Boussinesq(Zhou ら, NHESS 2011)](https://nhess.copernicus.org/articles/11/2677/2011/) /
@@ -346,8 +346,8 @@ Nays2DH。配布形態は同日の Web 検索の結果による(作業環境の�
 手法)と一般的な手法(被害関数の後処理、DEM・粒子法の瓦礫追跡)は配布ソフトではないので、
 §1 の表に載せない。
 
-RSR の出典(2026-11-21 確認):
-[iRIC のソルバ紹介](https://i-ric.org/ja/solvers/rri-on-iric/) /
+RSR の出典(2026-11-21 確認。「RRI on iRIC について」は 2026-12-24 確認):
+[解説の「RRI on iRIC について」](https://v4-rri-doc.readthedocs.io/ja/jp/01_introduction.html) /
 [解説の RSR の章](https://v4-rri-doc.readthedocs.io/ja/jp/02/06_rsr.html) /
 [ソースと利用条件(GitHub iRICsolvers/v4_RRI)](https://github.com/iRICsolvers/v4_RRI)。
 

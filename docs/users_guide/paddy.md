@@ -605,7 +605,7 @@ A のタンクとセルの地表の水のやり取りは、`f_pd_exchange` で 2
 
 ## 参考文献
 
-[^maff2026]: 農林水産省 農村振興局 (2026):「田んぼダム」の手引き(改訂版)と参考資料(水田流出簡易計算プログラムの説明)。https://www.maff.go.jp/j/nousin/mizu/kurasi_agwater/attach/pdf/ryuuiki_tisui-207.pdf(初版は 2022 年 4 月)
+[^maff2026]: 農林水産省 農村振興局 (2026):「田んぼダム」の手引き(改訂版)と参考資料(水田流出簡易計算プログラムの説明)。<https://www.maff.go.jp/j/nousin/mizu/kurasi_agwater/attach/pdf/ryuuiki_tisui-207.pdf>(初版は 2022 年 4 月)
 [^maffplan]: 農林水産省: 土地改良事業計画設計基準 計画「ほ場整備(水田)」。
 [^yoshikawa2009]: 吉川・長尾・三沢 (2009): 農業農村工学会論文集, 77(3), 263–271. doi:10.11408/jsidre.77.263
 [^yoshikawa2010]: 吉川・小出・三沢 (2010): 農業農村工学会論文集, 78(4), 273–279. doi:10.11408/jsidre.78.273

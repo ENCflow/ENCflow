@@ -209,4 +209,4 @@ N が 1 でなければ全部の構成を 1 ランクでも回して結果をバ
 
 ## 参考文献
 
-[^blm14]: Barnes, R., Lehman, C. and Mulla, D. (2014): Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. *Computers & Geosciences*, 62, 117–127. https://doi.org/10.1016/j.cageo.2013.04.024(要旨で確認)
+[^blm14]: Barnes, R., Lehman, C. and Mulla, D. (2014): Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. *Computers & Geosciences*, 62, 117–127. <https://doi.org/10.1016/j.cageo.2013.04.024>(要旨で確認)

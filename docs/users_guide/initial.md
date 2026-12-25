@@ -209,5 +209,5 @@ Planchon and Darboux (2001)[^pd01] の窪地充填も、同じ考え方の系統
 接するセル)、2・3 の河道のセルだけの充填、河道の初期水深の増分 `h0_rw` と、充填水を河床の嵩上げに換える
 `f_fill_depres = 3` は ENCflow 独自の設定です。
 
-[^blm14]: Barnes, R., Lehman, C. and Mulla, D. (2014): Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. *Computers & Geosciences*, 62, 117–127. https://doi.org/10.1016/j.cageo.2013.04.024(要旨で確認)
+[^blm14]: Barnes, R., Lehman, C. and Mulla, D. (2014): Priority-flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. *Computers & Geosciences*, 62, 117–127. <https://doi.org/10.1016/j.cageo.2013.04.024>(要旨で確認)
 [^pd01]: Planchon, O. and Darboux, F. (2001): A fast, simple and versatile algorithm to fill the depressions of digital elevation models. *Catena*, 46(2–3), 159–176.(要旨で確認)
