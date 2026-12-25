@@ -20,7 +20,18 @@ literature (0.025); it was not changed after seeing the results. Runs with 0.020
 
 **Summary of the results**:
 
-- @@
+- **The amplitude of M2, which makes up most of the tide in this river, is 0.94 times the observed one with the setting that matches the edge
+  depths** (mean of nine stations; 0.87 to 0.97 times). It arrives 4 minutes early on average. The growth of the tide in the narrowing river is
+  reproduced as well. With the default setting the mean is 0.86 times, and the ratio falls to 0.78 at the upper end.
+- **The mean water level** rises by 0.23 m from Reedy Point to Trenton (0.20 m observed, 0.30 m with the default setting).
+- **What does not agree**: M4, with a period of 6 hours, is too small (0.80 times), and M6, with a period of 4 hours, is too large (1.47 times). The
+  diurnal constituents K1 and O1 are 1.01 and 1.10 times in size, but 41 and 56 minutes late on average.
+- **Causes that were found**: the extra resistance that the default rule for the edge depth adds in a narrow river oblique to the grid, and the muddy
+  bed downstream, which is smoother than 0.025.
+- **A probable cause**: M6 is probably too large because the friction at the bed is taken as the square of the depth-averaged velocity. It is not too
+  large in three-dimensional models.
+- **Causes that are not known**: those of the small M4 and of the late K1 and O1. Both change strongly with the amount of water stored on the flats
+  and marshes. But when the marshes are reduced until the tide fits, the flow through the river falls short of the flow measured in 1957.
 
 **Contents**
 
@@ -148,7 +159,9 @@ make figs         # figures (Japanese and English) and tables (English)
 make scan         # tables of the one-dimensional model, and the bridge flow and roughness found from the observed tide (no ENCflow results used)
 ```
 
-@@ time
+A run uses one thread. A run with seven constituents takes about @@T7 (hcap_noflat about @@TN), a sensitivity run about @@T6 (m2_noflat about
+@@TM), and the run on the grid of 100 m about @@TF (a guide, from four runs side by side on a virtual machine with 4 cores). The runs do not depend
+on each other, so running them side by side, for example with `OMP_NUM_THREADS=1 make -j4 run`, finishes sooner.
 
 ## Results
 
@@ -162,25 +175,46 @@ the lag of M2 (computed − observed; positive means that the computation is lat
 
 | Station | M2 default | M2 matched | M2 lag default (min) | M2 lag matched (min) | M4 default | M4 matched | M6 default | M6 matched |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| @@ |
+| Reedy Point | 0.98 | 0.96 | +1 | +1 | 1.09 | 1.14 | 1.49 | 1.55 |
+| Delaware City | 0.94 | 0.93 | +1 | 0 | 1.02 | 1.03 | 1.43 | 1.49 |
+| Marcus Hook | 0.84 | 0.87 | +9 | +11 | 0.77 | 0.80 | 1.64 | 1.65 |
+| Philadelphia | 0.86 | 0.95 | +7 | +2 | 0.59 | 0.60 | 1.25 | 1.33 |
+| Bridesburg | 0.86 | 0.97 | +4 | −4 | 0.62 | 0.68 | 1.28 | 1.30 |
+| Tacony-Palmyra | 0.86 | 0.97 | 0 | −10 | 0.62 | 0.70 | 1.28 | 1.27 |
+| Burlington | 0.84 | 0.96 | +2 | −15 | 0.67 | 0.78 | 1.71 | 1.96 |
+| Newbold | 0.82 | 0.94 | +9 | −13 | 0.69 | 0.77 | 1.19 | 1.48 |
+| Trenton | 0.78 | 0.90 | +13 | −11 | 0.58 | 0.67 | 1.01 | 1.24 |
+| Mean | 0.86 | 0.94 | +5 | −4 | 0.74 | 0.80 | 1.37 | 1.47 |
 
-- @@
+- **M2.** With matched edge depths it is 0.87 to 0.97 times the observed value, and smallest at Marcus Hook. With the default setting it
+  falls to 0.78 times at Trenton, the upper end. The lag differs by no more than 15 minutes with either setting.
+- **M4.** It is larger than observed at Reedy Point and Delaware City, and smaller from Marcus Hook upstream.
+- **M6.** It is too large at every station, 1.24 to 1.96 times with matched edge depths. M6 itself is only 3 to 9 cm, however, and the error of
+  amplitude and lag together is 4 cm.
+- **Effect of the roughness.** With the default setting, M2 is 1.03 times at a roughness of 0.020 and 0.74 times at 0.030. M4 and M6 are also larger
+  for a smaller roughness.
 
 ### Other constituents
 
 ![Amplitude and lag of S2, N2, K1 and O1](figs/others.svg)
 
-@@
+With matched edge depths the amplitudes of S2 and N2 are 0.86 and 0.82 times on average, less than the 0.94 times of M2 (0.79 and 0.75 times,
+against 0.86 times, with the default setting). M6 shows a difference of the same kind ([M6, and S2 and N2](#m6-and-s2-and-n2)). With
+matched edge depths the amplitudes of K1 and O1 are 1.01 and 1.10 times on average. The difference in their lag is largest at Marcus Hook (58 and
+72 minutes) and 41 and 56 minutes on average. With the default setting it grows upstream and is 60 and 76 minutes on average.
 
 ### Shape of the tide and mean level
 
 ![Shape of the tide at three stations](figs/shape.svg)
 
-@@
+The lines are the sum of M2, M4 and M6. Because of the parts that grow in shallow water, the tide rises faster than it falls. At Trenton the observed
+tide rises in 5.3 hours and falls in 7.1 hours. The computed one takes about 5.8 and 6.6 hours with either setting. Because M4 is too
+small, the rise and the fall differ less than observed.
 
 ![Rise of the mean level from Reedy Point](figs/level.svg)
 
-@@
+The mean level is higher the farther upstream, because the river needs a slope of the surface to flow against the friction at the bed. The rise up to
+Trenton is 0.30 m with the default setting and 0.23 m with matched edge depths, against 0.20 m observed.
 
 ## Causes of the differences
 
@@ -205,9 +239,10 @@ model averaged across the river (`model_1d.py`) was written separately from ENCf
 For every reach of 1 km, the surface area with the flats and marshes, and the area and the conveyance of the cross sections, are used as tables
 of the water level. Neither the steps of the banks on the grid nor the rules of the ENC grid enter it.
 
-- **The shortfall of M2 comes from the extra resistance of the default edge depth.** The mean ratio of M2 over the nine stations is 0.88 with the
-  default setting, 0.96 with matched edge depths and 0.96 in the one-dimensional model. That a river with oblique banks only a few cells wide
-  carries less water than the Manning formula gives is also confirmed in [test/rivsect](../../../test/rivsect/en/README.md).
+- **The shortfall of M2 comes from the extra resistance of the default edge depth.** In the runs of 6 days, the mean ratio of M2 over the nine
+  stations is 0.88 with the default setting, 0.96 with matched edge depths and 0.96 in the one-dimensional model. In the runs of 32 days the three
+  values are 0.86, 0.94 and 0.94. That a river with oblique banks only a few cells wide carries less water than the Manning formula gives is also
+  confirmed in [test/rivsect](../../../test/rivsect/en/README.md).
 - **M2 at Marcus Hook, more than a tenth too small, the small M4 and the large M6 also appear in the one-dimensional model.** Their cause is not the
   method of ENCflow but the conditions given, or the equations that both computations share.
 
@@ -241,9 +276,9 @@ one-dimensional run with a roughness of 0.025 take the place of the observations
 ### Flats and marshes
 
 Of the computed area, 499 km² are flats, marshes and low land between 0 and 2 m. Water enters them on the rising tide and leaves them on the falling
-tide.
-
-@@
+tide. When the flats and marshes are taken out of the computation (hcap_noflat), M4 goes from 0.80 to 1.37 times and M6 from 1.47 to 1.14 times. The
+difference in the lag of K1 and O1 goes from +41 and +56 minutes to −17 and −15 minutes (lower row of the figure above). For M4 as well as for K1 and O1, the
+observations lie between the runs with and without them.
 
 When the volume stored above −0.5 m is changed in the one-dimensional model, the results change as follows (seven constituents, 32 days; ratios of
 the amplitudes, and differences in the lag from the observations).
@@ -280,18 +315,42 @@ at 0.88 times, and M4 goes from 0.79 to 0.82 times). This value is the normal on
 The cause of the remaining lag of K1 and O1 and of the small M4 is not known. No flow was measured below the bridge, so the amount of water stored
 in the marshes there could not be checked. The marshes were not made smaller to fit the observations, because there is no ground for it.
 
-### The part with a period of 4 hours (M6)
+### M6, and S2 and N2
 
-@@
+M6 grows out of M2 because the friction at the bed is proportional to the square of the velocity. The same friction acts up to 50 % more strongly on a
+weak constituent that rides on the flow of the main one (M2) than on M2 itself[^cai]. In this example, with matched edge depths, M6 is 1.47 times the
+observed value, while S2 and N2 are 0.86 and 0.82 times, less than the 0.94 times of M2. Both differences have the sign that results when the quadratic
+friction acts more strongly than in the real river.
 
-### What was not the cause
+- **The one-dimensional model does the same.** M6 is 1.83 times, and S2 and N2 are 0.84 and 0.80 times (M2 is 0.94 times). The method of ENCflow is
+  therefore not the only reason. In a published computation of the same river with cross-sectional averages[^dong], M6 is also about twice the observed
+  value (a trial calculation of this example, from the average over the river given in the paper and the values at the stations).
+- **The differences do not appear in three-dimensional models**, which resolve the flow over the depth. M6 is 0.6 to 1.5 times
+  (see [the next section](#comparison-with-other-models)). In the DRBC model[^drbc], S2 and N2 are 0.97 to 1.11 times, which agrees as well as M2 does
+  (1.00 to 1.09 times).
+- **They shrink together when the law of friction is weakened.** When half of the friction in the one-dimensional model is made proportional to the
+  velocity itself, M6 drops to 1.26 times, and S2 and N2 are 0.90 and 0.86 times, close to the 0.90 times of M2. The lag of K1 and O1 also shrinks, from 75
+  and 92 minutes to 57 and 68 minutes. M4, however, moves away from the observations, from 0.70 to 0.59 times (a trial).
 
-| Condition | Result |
-|---|---|
-| Drag of the marsh grass (m2_marsh; roughness 0.10 above 0 m) | M2 from 0.88 to 0.88 times, M4 from 0.79 to 0.82 and M6 from 1.59 to 1.59. The mean level does not change either |
-| Canal (m2_canal) | @@ |
-| River discharge (m2_qhalf, m2_qdouble) | @@ |
-| Resolution of the grid (m2_dx100) | @@ |
+Friction taken as the square of the depth-averaged velocity seems to vary more steeply with the velocity than the friction of the real river. The
+reason may be a layer of salt water that weakens the turbulence near the bed, or a velocity profile that changes during the tide, but a depth-averaged
+computation cannot confirm it. In computations with the same law of friction, allow for an M6 that is too large and for S2 and N2 that are too small.
+
+### Sensitivity runs
+
+One condition at a time was changed in runs of 6 days that were given only M2, M4 and M6. The ratios of the amplitudes are means over the nine stations
+(with the range for M2 in parentheses), and the level is the rise from Reedy Point to Trenton (0.20 m observed).
+
+| Case | Change | M2 | M4 | M6 | Level (m) | What it shows |
+|---|---|---:|---:|---:|---:|---|
+| m2 | None (default setting) | 0.88 (0.80–0.99) | 0.79 | 1.59 | 0.30 | Reference for the other cases |
+| m2_hcap | Matched edge depths | 0.96 (0.88–0.99) | 0.85 | 1.72 | 0.23 | The extra resistance is gone, and M2 and the level come closer to the observations |
+| m2_marsh | Marsh roughness 0.10 | 0.88 (0.80–0.99) | 0.82 | 1.59 | 0.30 | The drag of the grass has almost no effect |
+| m2_dx100 | Grid of 100 m (default setting) | @@ | @@ | @@ | @@ | Twice as many cells across the river reduce the extra resistance |
+| m2_noflat | Without the flats and marshes | 0.99 (0.92–1.04) | 1.35 | 1.22 | 0.25 | The stored water makes M2 and M4 smaller and M6 larger |
+| m2_canal | Tide given at the western end of the canal | @@ | @@ | @@ | @@ | @@CANAL |
+| m2_qhalf | Half the river discharge | @@ | @@ | @@ | @@ | @@QHALF |
+| m2_qdouble | Twice the river discharge | @@ | @@ | @@ | @@ | @@QDOUBLE |
 
 ![Ratios of the amplitudes of M2, M4 and M6 in all cases](figs/sens.svg)
 
@@ -305,24 +364,30 @@ model leaves the marshes out of the computed area. How the NOAA model treats the
 |---|---|---:|---:|---:|---:|---:|---:|
 | M2 | NOAA operational model (DBOFS)[^dbofs] | 0.90 | — | 0.95 | 0.97 | — | 0.98 |
 | | DRBC three-dimensional model[^drbc] | 1.09 | 1.01 | 1.00 | 1.03 | 1.01 | — |
-| | This example @@ | | | | | | |
+| | This example (matched) | 0.96 | 0.87 | 0.95 | 0.96 | 0.94 | 0.90 |
 | M4 | DBOFS | 0.91 | — | 0.63 | 1.07 | — | 1.03 |
 | | DRBC | 1.60 | 1.31 | 0.99 | 1.37 | 1.37 | — |
-| | This example @@ | | | | | | |
+| | This example (matched) | 1.14 | 0.80 | 0.60 | 0.78 | 0.77 | 0.67 |
 | M6 | DBOFS | 1.00 | — | 0.86 | 1.52 | — | 0.64 |
 | | DRBC | 0.97 | 0.91 | 0.78 | 0.89 | 0.60 | — |
-| | This example @@ | | | | | | |
+| | This example (matched) | 1.55 | 1.65 | 1.33 | 1.96 | 1.48 | 1.24 |
 
 The ratios were computed from the amplitudes in the tables of the reports. The periods of the observations differ between the reports.
 
-@@
+- **M2** agrees about as well as in the two models whose bed roughness was adjusted.
+- **M4** deviates in a different direction in each model. In the DRBC model, which leaves out the marshes, it is 1.0 to 1.6 times the observed value,
+  close to this example without the flats and marshes (1.66, 1.15, 0.89, 1.59 and 1.57 times at the same five stations). This shows again
+  that the treatment of the marshes decides the size of M4. In all three models the ratio is
+  smallest at Philadelphia, near the place where the observed M4 dips along the river.
+- **M6** is too large at every station only in this example, which averages over the depth.
+- In the two models with an adjusted roughness, M4 still deviates. Adjusting the roughness alone does not correct the parts that grow in shallow water.
 
 ## Points to note when computing the tide in a river
 
 - **If the river is only a few cells wide, use the setting that matches the edge depths** (`f_hcap_upwind = 3`, `f_dry_head_cap = 5`). With the
-  default setting a smaller roughness can also give the right amplitude of M2 (@@ in this example), but such a roughness stands in for the extra
+  default setting a smaller roughness can also give the right amplitude of M2 (in this example 1.03 times on average with a roughness of 0.020), but such a roughness stands in for the extra
   resistance and will not fit wide reaches or other grids.
-- **Decide whether to include the flats and marshes before the roughness.** M4 changes from @@ to @@ times. Both choices deviate from the
+- **Decide whether to include the flats and marshes before the roughness.** M4 changes from 0.80 to 1.37 times. Both choices deviate from the
   observations, so run both and look at the range of the results.
 - **Do not choose the area that the tide reaches by elevation alone.** Low land behind dikes and tide gates then gets in. Check it with maps of the
   wetlands and the levees. In this example, 31 % of the low land between 0 and 0.5 m is land that the tide does not reach (a trial).
@@ -332,7 +397,7 @@ The ratios were computed from the amplitudes in the tables of the reports. The p
 - **Do not judge the agreement by the amplitude of M2 alone.** The lag, M4, M6, the diurnal constituents and the mean level deviate differently for
   each cause, so they help to separate the causes.
 - **Give the main constituents together.** Friction at the bed is proportional to the square of the velocity, so the constituents affect each other.
-  With only M2, M4 and M6 given, M2 came out @@ and M6 @@ larger than in the run with seven constituents.
+  With only M2, M4 and M6 given, M2 came out 2 % and M6 16 % larger than in the run with seven constituents (matched edge depths).
 - **Read M6, S2 and N2 with allowance.** In depth-averaged computations M6 comes out too large, and S2 and N2 too small compared with M2. Changing the
   roughness does not remove this combination.
 - **Compute more than one month.** M2 and N2 have similar periods, and separating them takes a record longer than 27.6 days. When a record of 15 days
