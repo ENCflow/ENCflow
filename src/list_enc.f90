@@ -56,6 +56,12 @@ module list_enc
                                               !   流木・瓦礫)の移流スキーム (1: 1 次風上(旧既定),
                                               !   3: リンクごとの MUSCL + van Leer 面値再構成(既定。
                                               !   2026-10-13 に 1 から昇格。developer.md §78))
+    integer :: f_scalar_flux = 0              ! スカラーを運ぶ流量 (0: 水の計算の、8 本のリンクの流量のまま(既定),
+                                              !   1: セルごとの水の収支を変えずに、隣の列と混ざらないように組み
+                                              !   替えた流量。流れを横切る向きの数値拡散が、軸と 45° の向きで 0、
+                                              !   その間の向きでも 1 次風上で 0.096 u Δ 以下になる。水の計算は
+                                              !   変わらない。斜めのリンク(0 < p_diagratio < 1)が必要。
+                                              !   ENCflow 独自(developer.md §247・§248))
     integer :: f_advection_donor = 4          ! 運動量保存形移流(スキーム 2, 3)の風上供給元
                                               !   (0:線 k 上の湿潤セル(2026-11-09 までの既定),
                                               !   3(2026-11-09 に 0 から昇格。2026-11-21 までの
@@ -283,6 +289,7 @@ subroutine list_enc_read(p, list)
                                         !   合流の不足分。§110.25, 2(既定):1 + 流量の比。§113)
   integer :: f_inflow_edge              ! 区間流入の外縁セルに接するエッジの扱い (0/1/2)
   integer :: f_scalar_scheme            ! スカラー輸送の移流スキーム (1:1次風上, 3:MUSCL)
+  integer :: f_scalar_flux              ! スカラーを運ぶ流量 (0:水の計算のまま, 1:横に混ざらないように組み替える。§248)
   integer :: f_rivermouth_drop          ! 河口から海へ段落ち
   integer :: f_diffusion_term           ! 拡散項の計算 (0:無効, 1:定数, 2:ゼロ方程式)
   real :: p_diagratio                   ! ratio of diagonal component
@@ -331,7 +338,7 @@ subroutine list_enc_read(p, list)
                       f_nh_breaking, nh_break_alpha, nh_break_beta, nh_break_type, nh_break_fr, &
                       nh_break_slope, nh_break_margin, nh_break_visc, nh_bc_margin, f_nh_slope, &
                       f_nh_bottom, wf_break_visc, f_nh_advection, nh_adv_gmax, f_time_center, &
-                      f_front_velocity, f_overfall, f_wall_length
+                      f_front_velocity, f_overfall, f_wall_length, f_scalar_flux
 
   f_gravity_correction = list%f_gravity_correction 
   f_exflux_reduction = list%f_exflux_reduction 
@@ -351,6 +358,7 @@ subroutine list_enc_read(p, list)
   f_advection_lateral = list%f_advection_lateral
   f_inflow_edge = list%f_inflow_edge
   f_scalar_scheme = list%f_scalar_scheme
+  f_scalar_flux = list%f_scalar_flux
   f_diffusion_term = list%f_diffusion_term
   p_diffusion_alpha = list%p_diffusion_alpha
   p_diagratio = list%p_diagratio
@@ -411,6 +419,7 @@ subroutine list_enc_read(p, list)
   list%f_advection_lateral = f_advection_lateral
   list%f_inflow_edge = f_inflow_edge
   list%f_scalar_scheme = f_scalar_scheme
+  list%f_scalar_flux = f_scalar_flux
   list%f_diffusion_term = f_diffusion_term
   list%p_diagratio = min(max(p_diagratio, 0.0), 1.0)                ! 値を0.0~1.0に制限
   list%p_adv_upwind_index = min(max(p_adv_upwind_index, 0.0), 1.0)  ! 値を0.0~1.0に制限

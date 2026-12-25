@@ -27,6 +27,7 @@ module m_swflow_enc
   public :: m_swflow_enc_ctx_alloc, m_swflow_enc_ctx_swap, m_swflow_enc_ctx_dispose   ! 文脈の付け替え(複数インスタンス。§71)
   public :: sblk                      ! 塞がり率(submodule の build_cwd が参照。同下)
   public :: width_closed              ! 幅の極端に狭い河道のセルの判定(submodule の通水率が参照。§137)
+  public :: edge_row_span             ! エッジ行の列範囲(submodule の scalar_flux が参照。同下。§248)
   public :: is_wall                   ! 堤防壁の述語(submodule から参照。private だと
                                       !   gfortran の LTO でシンボル未解決になるため公開)
   public :: m_swflow_enc_set_debris   ! 土石流抵抗則の設定口(m_geomorph の
@@ -125,6 +126,8 @@ module m_swflow_enc
                                             !   塞がりを局所の平面から測る(既定)。§68.14・§68.41)。
                                             !   list_enc の 4 は、init が 3 と fwd_corner に直す
     integer :: f_scalar_scheme                ! スカラー輸送の移流スキーム (1: 1 次風上, 3: MUSCL。§78)
+    integer :: f_scalar_flux = 0              ! スカラーを運ぶ流量 (0: 水の計算の流量 mn1 のまま, 1: 隣の列と混ざらない
+                                            !   ように組み替えた流量 sx%mns。scalar_flux。§248)
     integer :: f_advection_donor              ! 運動量保存形移流の風上供給元 (0:線 k 上の湿潤
                                             !   セル, 3:線 k の供給元の流量が面のセルへの
                                             !   最大の流入リンクの ε 倍未満なら u_e へ寄せ、
@@ -570,6 +573,12 @@ module m_swflow_enc
     real :: dsp_lim = 0.0            ! 重みの和(陽解法の安定数)の上限。wq_diff の安定数の分だけ下げる
     real :: dsp_smax = 0.0           ! 上限を超えたセルの、抑える前の安定数の最大(自帯。この実行の中。警告用)
     integer :: dsp_nst = 0           ! 上限を超えたセルのあったステップの数(同上)
+    ! --- スカラーを運ぶ流量の組み替え(f_scalar_flux = 1 で、流れが運ぶ物質があるときだけ確保。scalar_flux がステップごとに
+    !     作り直し、保存しない。§248)---
+    real, allocatable :: mns(:,:,:)  ! 組み替えた流量(mn1 と同じ並び・単位)。作る途中は、1 ステップに動く水の量(m)。
+                                     !   行と列を 1 つずつ多く持つ(側方 Neumann の辺の外のリンクの値を置く所)
+    real, allocatable :: sfw(:,:,:)  ! 作業配列(1:4, mn1 と同じ範囲)。2 × 2 のセルごとの、移す量
+    integer, allocatable :: sfk(:,:) ! 作業配列。2 × 2 のセルごとの、組み替えてよい組の印(sf_* のビット和)
     real, allocatable :: gzx(:,:), gzy(:,:)  ! セルの地盤の勾配 ∂z/∂x, ∂z/∂y(minmod で制限した
                                      ! 差分。重力補正の cos²θ = 1/(1 + |∇z|²) の接線成分に使う。
                                      ! f_gravity_correction > 0 のときだけ確保。§91)
@@ -1113,7 +1122,8 @@ module m_swflow_enc
 
   ! スカラー輸送(submodule m_swflow_enc_scalar): 柱状量の保存輸送のカーネル advect_scalar、水位規定セルの
   ! 置き直し stage_scalar_reset、粒径階ごとの土砂柱 s%hsk の輸送、浮遊砂の二次流の輸送の速度の準備
-  ! sedsec_prepare(§182)、水質の分散の係数の準備 disp_prepare(§243)。m_swflow_enc_calc と complete が呼ぶ
+  ! sedsec_prepare(§182)、水質の分散の係数の準備 disp_prepare(§243)、スカラーを運ぶ流量の組み替え scalar_flux
+  ! (§248)。m_swflow_enc_calc と complete が呼ぶ
   interface
     module subroutine stage_scalar_reset(g, b, gv, c, hh, h_is_vh, jlo, jhi, use_cq, xrow)
       type(t_geoinfo), intent(in) :: g
@@ -1140,6 +1150,12 @@ module m_swflow_enc
       real, intent(in), optional :: csea
       logical, intent(in), optional :: secd
       logical, intent(in), optional :: disp
+    end subroutine
+    module subroutine scalar_flux(p, g, s, sx)
+      type(t_sysparam), intent(in) :: p
+      type(t_geoinfo), intent(in) :: g
+      type(t_state), intent(in) :: s
+      type(t_enc_status), intent(inout) :: sx
     end subroutine
     module subroutine disp_prepare(p, g, s, sx)
       type(t_sysparam), intent(in) :: p
@@ -1283,6 +1299,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
   if (opt%fwd_corner) opt%f_opening_dynamic = 3
   opt%f_inflow_edge = list%f_inflow_edge
   opt%f_scalar_scheme = list%f_scalar_scheme
+  opt%f_scalar_flux = list%f_scalar_flux
   select case (opt%f_advection_scheme)
     case (1)      ! セル中心勾配(v1。既定)
     case (2)      ! 運動量保存形(Stelling & Duinmeijer)・1次風上
@@ -1518,6 +1535,13 @@ subroutine m_swflow_enc_init(p, g, b, s)
   chn%have_fwd = opt%f_opening_dynamic > 0
   if (opt%f_scalar_scheme /= 1 .and. opt%f_scalar_scheme /= 3) then
     call par_stop("list_enc: f_scalar_scheme must be 1(first-order upwind) or 3(MUSCL)")
+  end if
+  if (opt%f_scalar_flux < 0 .or. opt%f_scalar_flux > 1) then
+    call par_stop("list_enc: f_scalar_flux must be 0(the water discharge on the eight links) or " &
+                  //"1(rearranged to suppress the mixing across the flow)")
+  end if
+  if (opt%f_scalar_flux > 0 .and. opt%p_diagratio <= 0.0) then
+    call par_stop("list_enc: f_scalar_flux = 1 needs the diagonal links (p_diagratio > 0)")
   end if
   ! f_advection_donor = 1(河道セル間のエッジの供給元を河道セルに限る。§68.18)と 2(流入面の風上値を
   ! 全流入リンクの流量で重み付け)は 2026-11-07 に廃止。2 は通過流の運動量を河岸の交換リンクへ持ち込み、
@@ -2036,6 +2060,11 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
     if (scaled) call continuous(p, g, s, sx_mod, nlim)
   end if
 
+  ! スカラーを運ぶ流量を、隣の列と混ざらないように組み替える(f_scalar_flux = 1。§248)。連続式が使った流量(過大な流出の
+  ! 抑制の後)から、ステップに 1 回だけ作り、下のすべての advect_scalar が共有する。時刻 n の s%h を使うので complete より前
+  ! (確保の判定は namelist 由来で全ランク同一 = 中のハロ交換は collective 安全)
+  if (allocated(sx_mod%mns)) call scalar_flux(p, g, s, sx_mod)
+
   ! 浮遊砂柱状量を移流する(連続式と同一のエッジ流量・係数による
   ! 風上輸送。時刻 n の s%h と s%hs が必要なため complete より前に置く)。
   ! 区間流入に濃度時系列があるときは境界流入濃度テーブルを渡す。波浪場が土砂に
@@ -2417,6 +2446,15 @@ subroutine init_enc_status(p, g, s, sx)
     allocate(sx%dsp(1:7, dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     sx%dsp_lim = 0.5 * max(1.0 - s%cq_diff * sum(geo%mn2dh(1:8) / geo%w8dr(1:8)), 0.0)
   end if
+  ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§248)。流れが運ぶ物質がなければ確保しない
+  if (opt%f_scalar_flux > 0 .and. (s%sed_active .or. s%wq_active .or. s%salt_active .or. s%dw_active &
+      .or. s%bd_active)) then
+    allocate(sx%mns(1:4, dcp%ish-1:dcp%ieh+1, dcp%jsh-1:dcp%jeh+1), source = 0.0)
+    allocate(sx%sfw(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
+    allocate(sx%sfk(dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0)
+    call par_info("swflow_enc: f_scalar_flux = 1 (scalars are carried by the discharge rearranged to suppress the mixing " &
+                  //"across the flow)")
+  end if
   ! 粒径階ごとの土砂柱の書き込みバッファ(混合粒径と土石流の併用。s%hsk は m_geomorph_init が確保済み。
   ! hs1 と同じ理由で正準状態の複製で初期化。§139)
   if (allocated(s%hsk)) then
@@ -2622,6 +2660,9 @@ subroutine del_enc_status(sx)
   if (allocated(sx%sqx)) deallocate(sx%sqx)
   if (allocated(sx%sqy)) deallocate(sx%sqy)
   if (allocated(sx%dsp)) deallocate(sx%dsp)
+  if (allocated(sx%mns)) deallocate(sx%mns)
+  if (allocated(sx%sfw)) deallocate(sx%sfw)
+  if (allocated(sx%sfk)) deallocate(sx%sfk)
   if (allocated(sx%gzx)) deallocate(sx%gzx)
   if (allocated(sx%gzy)) deallocate(sx%gzy)
   if (allocated(sx%ghx)) deallocate(sx%ghx)
