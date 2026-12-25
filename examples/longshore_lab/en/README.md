@@ -383,15 +383,17 @@ and 0.023 m/s).
 - **Friction enhanced by the waves**: `wf_flow = 1` leaves the orbital velocity of the waves out of the friction. The maximum velocity increases to
   0.400 m/s.
 - **Breaking formula, `f_opening_dynamic`, direction bins and grid**: another breaking formula changes the maximum velocity by only 1 %. With
-  `f_opening_dynamic = 3` (the default) the velocity is 1–3 % lower. With 40 direction bins the velocity offshore is 6–9 % lower, because of the apparent
-  force where the waves do not break. With a grid of 12.5 cm the maximum velocity is 1 % larger.
-- **Numerical diffusion of the grid**: where the current is uniform alongshore, the advection term should be zero. In the computation, however, the water
-  that passes back and forth through the diagonal edges smooths the cross-shore distribution of the velocity
-  ([explanation](../../../docs/en/users_guide/diagonal_diffusion.md); the strength is about 0.15 × velocity × grid spacing). The difference from the case
-  without the advection term shows its size. In 8E the maximum velocity changes by only 2 %. In 6N, where the velocity changes abruptly at the breaker
-  point, the maximum velocity increases from 0.49 to 0.52 m/s without the term, and the velocity just offshore of the breaker point (x = 11.9 m) decreases
-  from 0.15 to 0.08 m/s. With a grid of 12.5 cm the maximum velocity of 6N is 0.51 m/s, and the difference from the case without the advection term is
-  about halved.
+  `f_opening_dynamic = 3` (the default) the velocity is 1–2 % lower (5 % at x = 4.1 m, the point nearest the shore). With a grid of 12.5 cm the
+  maximum velocity is 1 % larger, and the velocity at x = 4.1 m is 4 % lower. With 40 direction bins the current shifts toward the shore: the velocity
+  is 6–9 % lower offshore (x = 13.9–16.1 m) and 6–16 % higher near the shore (x = 4.1–7.1 m). The refraction lags behind, so the force of the waves
+  comes out too weak offshore and too strong near the shore.
+- **Numerical diffusion of the grid**: where the current is uniform alongshore, the advection term should be zero. In the computation, however, the
+  water that passes back and forth through the diagonal edges smooths the cross-shore distribution of the velocity
+  ([explanation](../../../docs/en/users_guide/diagonal_diffusion.md); the strength is about 0.15 × velocity × grid spacing). The difference from the
+  case without the advection term shows its size. In 8E the change is small: without the term the maximum velocity is 2 % larger, and the velocity at
+  x = 4.1 m, the point nearest the shore, is 6 % lower. In 6N, where the velocity changes abruptly at the breaker point, the maximum velocity
+  increases from 0.49 to 0.52 m/s without the term, and the velocity just offshore of the breaker point (x = 11.9 m) decreases from 0.15 to 0.08 m/s.
+  With a grid of 12.5 cm the maximum velocity of 6N is 0.51 m/s, and the difference from the case without the advection term is about halved.
 - **No setting of the beach strip corrects the offshore tail.** The velocity at x = 13.9 m is 0.24–0.38 m/s, 2–3 times the measurement (0.124 m/s).
 
 ## What this model cannot represent and the limits of accuracy
