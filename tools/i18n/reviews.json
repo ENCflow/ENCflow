@@ -149,9 +149,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "0652e32be127325cc419ab8c80964ce972783b798e229198d6606963b7d99007",
-      "target_sha256": "f1fab79f1f149699447563b7383970c821c2712e5e231e6122fc63d680ef3dc4",
-      "reviewer": "Claude (Claude Code session; after merging main, compared the Japanese and English changes from both sides line by line)",
+      "source_sha256": "f378d22d06c3a04ffce1d94bf52557b1c0fa7ce2014fa8e59bd52041c046932a",
+      "target_sha256": "0128b410e2b08a8a2c8603a3af1ae0963672ab0fea0c55875067790a84cfd76f",
+      "reviewer": "Claude (Claude Code session; only the numbers of the development notes were replaced in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -302,9 +302,9 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "70f74398bc9f1c3ff7e7c865e7708f3fd377dc092769e8fc69388dbc9e25f738",
-      "target_sha256": "bf4cc197ebbd7a443aeecaeb31a6dbb53a87b0df01ff19245a5f80208f285493",
-      "reviewer": "Claude (Claude Code session; after merging main, compared the Japanese and English changes from both sides line by line)",
+      "source_sha256": "1fab067c6a03d36d5446c29046ab56802aab13f7e8d0b2f7ba66f0876c056e3b",
+      "target_sha256": "296e7d2c72accfc10cf494ed3258c85c61660d183333a4a34dfe98c7c3aaace8",
+      "reviewer": "Claude (Claude Code session; only the numbers of the development notes were replaced in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -401,9 +401,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "ae0ffc22719ecd3692fbd502dc89098d25b1dc6547107084ab8f4f453e427255",
-      "target_sha256": "325fcd24954ffb9202e7e5b45223fb61b87096fbd9c4f21e05e3fbdf70c89f8a",
-      "reviewer": "Claude (Claude Code session; after merging main, compared the Japanese and English changes from both sides line by line)",
+      "source_sha256": "84b24ddb5485fd3690c37eca186b8cf802616d552418e7c6d583e9a395fcfcc9",
+      "target_sha256": "43c57841375fae1da42689bcd1909628480da54b122c32e065c9205f4ac96de5",
+      "reviewer": "Claude (Claude Code session; only the numbers of the development notes were replaced in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -725,9 +725,9 @@
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "9fc80d244c1de6dc1dfc00beaecd6eb851461849eae594252353ed0804b9e894",
-      "target_sha256": "f22ae01f43db67905386bd0239cc397c5ccae47ee2385ffe7b0f46564ea16a21",
-      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer notes changed in both files)",
+      "source_sha256": "1cf6c56d10f195028dd8f44ac356a09d9340706f81ed78d6a3e47e9f101aa24e",
+      "target_sha256": "d014726c181427fe76bb3225ce42284db2146311c27fa290a25281ffcff07c9b",
+      "reviewer": "Claude (Claude Code session; only the numbers of the development notes were replaced in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -6692,9 +6692,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "0cb7de9e126fdf1033e56b30d36ffe62972220514ed12d409030cb5e38c98f58",
-      "target_sha256": "97f983adeb05983d2bc0fc11c153f7577258fa404f830edd32ea80a7aa125eee",
-      "reviewer": "Claude (Claude Code session; after merging main, compared the Japanese and English changes from both sides line by line)",
+      "source_sha256": "5b254ed98c414d51d7e2129382e737d3532c45a224762e56c26987556cf8209f",
+      "target_sha256": "732249be36fdaf689d14c49111e3c577f1420fac9ff6671bc6d61f525620b3d1",
+      "reviewer": "Claude (Claude Code session; only the numbers of the development notes were replaced in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -10328,9 +10328,9 @@
     {
       "source": "test/stageside/README.md",
       "target": "test/stageside/en/README.md",
-      "source_sha256": "bc2700ff98a4304ae8a84e3a2e05f1b2deddc62a15f897247720f0ff2196730b",
-      "target_sha256": "a33def8b5e64fd9d208c89013ad6be639663385249bc98d467c38c8bce609644",
-      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer notes changed in both files)",
+      "source_sha256": "5f2ecab44be51d6ade5c3e975a1a83345ee3335184967fa5e986a6d33655aebc",
+      "target_sha256": "488583808867525de480e53edf938241d1e11fd7a91fae5c50429541c5d450e7",
+      "reviewer": "Claude (Claude Code session; only the numbers of the development notes were replaced in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
