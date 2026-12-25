@@ -88,8 +88,9 @@ errors in the conversion between the old Tokyo datum and WGS84.
   those of its parent by 14 m (rms). A shift of 417 m to the south and 67 m to the east reduces the difference to 1.7 m, and the
   grid is placed there.
 - **Replacing the parent elevations with the average of the child**: at the same place the sea bed of the 450 m and 150 m grids
-  differs by 126 m (rms; the mean depths are 303 and 374 m). Overlapped as they are, the boundary would have a step, so the
-  elevation of a parent cell under a finer grid is the average of the 3 × 3 child cells.
+  differs by 126 m (rms; the mean depths are 303 and 374 m), apparently because they were made from different charts (description of
+  the benchmark). Overlapped as they are, the boundary would have a step, so the elevation of a parent cell under a finer grid is
+  the average of the 3 × 3 child cells.
 - **Filling the gap**: none of the three tables covers the north-western corner of b. The values of a are interpolated bilinearly
   there.
 
@@ -168,7 +169,8 @@ SHA-256 and writes them to `data_okushiri/` (a network connection is needed).
 @@TIME@@
 
 The results are written to `result_<case>/<grid>/` and the screen output to `Screen_<case>.log`. `python3 compare.py` prints
-only the table of comparison.
+only the table of comparison. The wave of the scale-model experiment in the figure of the valley of Monai is drawn only when the data
+of monai_valley are there (after `make lab`, for example).
 
 ## Results
 
@@ -411,11 +413,13 @@ apart from small differences in elevation at the shore. Giving two offshore wave
 
 - **Terrain and displacement**: the 14 files on the benchmark page of the NOAA Center for Tsunami Research (Pacific Marine
   Environmental Laboratory of the U.S. National Oceanic and Atmospheric Administration)
-  <https://nctr.pmel.noaa.gov/benchmark/Field/Field_Okushiri/>. They were read from nautical charts and topographic maps for the
-  run-up model workshop of 1995 (Takahashi 1996).
+  <https://nctr.pmel.noaa.gov/benchmark/Field/Field_Okushiri/>. They were made from nautical charts and topographic maps for the
+  run-up model workshop of 1995 (Takahashi 1996). Only the fine grids of the valley of Monai (d1 and e1) come from the data of a
+  surveying company, laid over the coarser grid by matching the shorelines (description of the benchmark).
 - **Measurements**: `FieldData.xlsx` of benchmark problem 9 in the repository of the NTHMP benchmark problems
   <https://github.com/rjleveque/nthmp-benchmark-problems>. The run-up is from the report of Tohoku University (DCRC 1994), and
-  the tide gauge records were read from a figure.
+  the tide gauge records were read from a figure. The "description of the benchmark" in the text is `Description.pdf` in the same
+  place.
 - Both were downloaded in December 2026. Neither source states whether the files may be redistributed, so the example does not
   contain the data, only the script `fetch_data.py` that downloads them. The licence of ENCflow does not apply to these data.
 - The positions, measurements and results of other models in the 19 regions are values from Table 1-11 and Figure 2-24 of the
