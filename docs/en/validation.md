@@ -74,7 +74,7 @@ An overview of what has been compared.
 
 | Field | Analytical solutions and theory | Experiments and field observations |
 |---|---|---|
-| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, narrow openings in walls, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city, breaches of levees, a forest on a floodplain |
+| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, narrow openings in walls, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city, breaches of levees (models and field), a forest on a floodplain |
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, leaking cutoff walls, freshwater lenses, exchange of salt water | Pumping tests of wells (field), observed tide across the cutoff wall of a subsurface dam, tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
@@ -87,9 +87,10 @@ An overview of what has been compared.
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
 
-Most of the experiments and observations are laboratory experiments and scale models. Only six examples compare directly with field
+Most of the experiments and observations are laboratory experiments and scale models. Only seven examples compare directly with field
 observations.
 
+- Discharge and scour at the levee breach of a large river ([breach_mississippi](../../examples/breach_mississippi/en/README.md))
 - Tracer released in a canal ([canal_tracer](../../examples/canal_tracer/en/README.md))
 - Freshwater lens of an island ([freshlens_island](../../examples/freshlens_island/en/README.md))
 - Infiltration and runoff of forested slopes and small catchments ([vz_tani2023](../../examples/vz_tani2023/en/README.md))
@@ -109,7 +110,8 @@ narrow V-shaped valleys (somewhat small), the loss at confluences (too small wit
 the default setting, the more so for narrower openings and thinner walls) and the level of rivers only a few cells wide (too high). In the
 benchmark of the UK Environment Agency, most flood levels lie within the range of the results of other models that solve the same equations.
 Compared with experiments, most depths agree to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests,
-the speed at which the flood of a levee breach spreads, and the discharge just after a breach opens (too large when only its width is given).
+the speed at which the flood of a levee breach spreads, the discharge just after a breach opens (too large when only its width is given), and
+the discharge through the breach of a river whose bed is lower than the landside (half the measured one unless the scour is given).
 
 ### Compared with analytical solutions and theory
 
@@ -150,6 +152,7 @@ the speed at which the flood of a levee breach spreads, and the discharge just a
 | Flood between the buildings of a city | 12 runs of a 1/100 scale model (Testa et al. 2007) | RMSE of the depth at 8 points in the city 0.74–1.32 cm on average (about 20 % of the depth, like the shallow water computations in the literature) | Just below the inlet the depth is 1.2–1.8 times too large. The front is 0.2–1.1 s early. On coarse grids with buildings as porosity, the default drag gives maximum depths 16–30 % low | [toce_urban](../../examples/toce_urban/en/README.md) |
 | Compound channel with a forest of cylinders on the floodplain | Field-scale flume experiment (Ji et al. 2026) | Water level within 3 mm (two roughness values were fitted to the drop of the water level and the share of the discharge) | The velocity inside the forest is 0.14 m/s, 3 times the measured 0.04 m/s. The lateral velocity profile of the main channel also differs | [floodplain_forest](../../examples/floodplain_forest/en/README.md) |
 | Discharge through the breach of a sand levee along a channel | 6 runs of a laboratory experiment (Rifai et al. 2019) | With the measured width given, the discharge after the widening is 0.99–1.13 times the measured one (accurate to 6–7 %). With the measured terrain, the released volume agrees within 2 % | With only the width given, the discharge just after the opening is 1.7–2.4 times and the peak 1.2–1.9 times too large, and the channel level 1–4 cm low. The breach is scoured 3–8 cm too deep in tests with a sand bottom | [breach_flume](../../examples/breach_flume/en/README.md) |
+| Discharge and scour at the levee breach of a large river whose bed is lower than the landside | Field measurements on the Mississippi River in 1993 (USGS; discharge on 15 days, survey of the scour) | With the surveyed scour given, the total discharge is 1.07 times and the daily values differ by 14 % on average (one measurement is accurate to about 10 %) | 0.48 times over ground that cannot erode. With ground moved by sediment transport the depth of the scour is close, but it stays one cell wide (100 m; surveyed mean 350 m) and the discharge is 0.54 times. The scoured volume depends strongly on the assumed grain size | [breach_mississippi](../../examples/breach_mississippi/en/README.md) |
 | Flood from a levee breach and a flood-defence forest | Basin experiment (Shigeeda et al. 2002) | Delay of the front by the forest (0.13 m in both). RMSE of the depth 4–6 mm after 2 s | The front is 0.6–0.8 m behind and the flooded area is 73–76 % of the measured one. The sideways spreading of the flow caused by the forest does not appear | [breach_forest](../../examples/breach_forest/en/README.md) |
 
 ### Compared with neither

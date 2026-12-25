@@ -167,11 +167,11 @@
     {
       "source": "docs/users_guide/bedmotion.md",
       "target": "docs/en/users_guide/bedmotion.md",
-      "source_sha256": "b80f3ee1eccb05c84f4625b57f528a2174a91b9e89bd833a91d28d9288929a5b",
-      "target_sha256": "06f68561e3a6af15afcc891c0d41a0319f8bb7615053189218c7faa4d5ac7f0d",
-      "reviewer": "Claude (AI assistant; merge of main (levees at lateral Neumann edges and the prescribed bed motion, developer.md §219 and §220) with this branch: the passages that each side changed were compared in Japanese and English; the merged files are the sum of both sides)",
+      "source_sha256": "fc6ef482628408a9ec3282ed7c80e9b470106acf08fe1db540cfac7b691745a0",
+      "target_sha256": "d242aef812d1b7badace7a964ac1f5f3d6aa68da842c5c6bd6c5b7e669b4f560",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/bedmotion_models.md",
@@ -212,20 +212,20 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "c5c9cb13729872db44a8efcfb1ac8ea117540f05bdd485ab4257fb8e4cd95a08",
-      "target_sha256": "9688c4ca0ae6707d3b93e9fcb8dcdc638da382a0d16da46c58d5853e2ad1e9a4",
-      "reviewer": "Claude (Claude Code session; the merged Japanese and English texts were compared section by section after both branches had changed the page)",
+      "source_sha256": "cab9f7e5a1c8d1fd033bc9ea53a2cf1836ec0104512c4dd15dc430e109767c6f",
+      "target_sha256": "e8e87eccfe8c13c458fdd04ec212c86bd0e8aba0eca26402eb0c38213dd4e52c",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "8b0b8b8c83e3d077c7141bd33234a84fb1935237ba21fc0e2facd551d1412abf",
-      "target_sha256": "f8cdb07a8cff4cfa186ee1b708ad503c0f2985b833fb7cab17de5b9416afc02b",
+      "source_sha256": "63de148cd3129e2e6157d9c04d670f74bac65a3a430e0626622daa01029fdf9c",
+      "target_sha256": "0cbc11061bfdc5bfb5da0bea5fc612405817b47013fb5c7056ef131c3e1ba3bc",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -356,9 +356,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "3cb69d3c35b77158c4f79dd6a98c0f147a4964f4be83ae205e7c7e258cc268b4",
-      "target_sha256": "4c1c880c5030d7663d1d7842bc863f16cd3283c9196195cdc98f48f13aee4055",
-      "reviewer": "Claude (Claude Code session; compared the new limitation on sand deposited along channel edges and the sentence in the fluv_route paragraph with the Japanese text)",
+      "source_sha256": "8fcaf5a3d83eb5c5292c9dee9a50957adbebcbc1a5b1a83d86c4e162800b94cb",
+      "target_sha256": "954ddce83ce69cdfc7ea312c80a3a612c0a65b399128ef106f170a569b437ac4",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -473,11 +473,11 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "9da213b74d1c08debd3345b20e8f3694cde6a3bad87d1b5cbfb24e2c3f077f9c",
-      "target_sha256": "ffcbe70b1801bc0bdde33da3bdd70096f2d645faab567d6ab285ac7a93a6150a",
+      "source_sha256": "fe02a0d4501db73b0c9991fe185d9dd750f3fbd50d32091107c4e25e26e1d62c",
+      "target_sha256": "1feac02ac69284fc4388e37a9d10965d1c43ec64d1df7d99ed93810556f5bf37",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/paddy.md",
@@ -518,9 +518,9 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "0186ae428be554d33ca4cbaebacf2a1b053e056a9c9751fd7cba5b7b5dd0bf28",
-      "target_sha256": "d75a497920ec1fe5b94b3ce727f916a817432ca45b04e32b604a3efe8fc358d0",
-      "reviewer": "Claude (Claude Code session; added section 8.3 on what f_opening_dynamic = 4 changes in the examples, and the links to it, in both files; the changed lines compared)",
+      "source_sha256": "b94413b28a833bc7bfe5ea6ba82610cdf3ccac5ba4f20cbc0be46330cabb1d13",
+      "target_sha256": "11a0ceab26d4d8f24cff9b0ba6b6ec14e674d03128816422eaa1c39130509c01",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -563,11 +563,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "b66fce20047fd9764893a17251a778f4b29a7df5739056426961e82caee61a4a",
-      "target_sha256": "5786eb7c4b0eb259678f8445e88aea9f84841e663a98482f0f572563da023022",
-      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
+      "source_sha256": "9dee2c367c89aa9c7d14b2a106fdd5e779ada5832eb37007ed384a5b00944572",
+      "target_sha256": "06f3502ba5b0bd3ed4d320bde96088c3323dac9540c0615e7ffd49513d6bce39",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -653,9 +653,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "cc06ef78dbafa5f5684faaf4d6deb212f2a7415ae44220072510c86ae56f3372",
-      "target_sha256": "6365f4c88efbe97f2d164becdaa7838291d60b000058dc9a77deb0541cf46e65",
-      "reviewer": "Claude (Claude Code session; rewrote the note on the junction loss for the default and f_opening_dynamic = 4, in both files, and compared the changed lines; checked that the lines merged from main (a spill into a river) are the same as in the pair recorded there)",
+      "source_sha256": "8cf2f2c8103d8efec08f540a564c75d5293b97e42cd7e29ba08256c24d12a279",
+      "target_sha256": "d5bd02b3735f159f0e6aed307033c7edae37eb893f1ab8a8f0e4394126b5b1c4",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "ef2c00532d5eb5abbc2a026ca8b75fd955857df702d28e6584e8f5b60321597c",
-      "target_sha256": "a324c7c92252668e36ab427d474b35c9c553d505ff8e75ab9573c8f02a3d199f",
-      "reviewer": "Claude (Claude Code session; compared the paragraphs changed on both sides of the merge of main e788abb41)",
+      "source_sha256": "a12b8cbad9db07b2bc3c11cb3c29eaddbfbeb8660307b16de7586d396df1e491",
+      "target_sha256": "753ab1c7f42f5b564165017dda27fbbe57e4890883a8beacf07dde3a05669c00",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1031,9 +1031,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "ef9c11c36db80b296452902051b3244c1c678eecba8c55d498acd7783668bd25",
-      "target_sha256": "abf0e888a13c5c55a9210cd34c97b706f7e05d329dab4071d3bf470c2b74dd84",
-      "reviewer": "Claude (Claude Code session; compared the changed parts: the row of spill_intake and its entry in the list of linked processes; checked that the lines merged from main (subsurface_dam) are the same as in the pair recorded there)",
+      "source_sha256": "50062e18077bf4daa60003712796a6d95cb69b33f3e001e94c809895605510ac",
+      "target_sha256": "883f5a883b49c822e520d71c9513ea40c53aa55a8d2af61e02418865bce90e7b",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1578,6 +1578,15 @@
       "reviewed_on": "2026-11-23"
     },
     {
+      "source": "examples/breach_flume/README.md",
+      "target": "examples/breach_flume/en/README.md",
+      "source_sha256": "976906e01abd60d8b5e8f9e81c9ad1bd81d5c47f11f2599d55b6113d1d3003c2",
+      "target_sha256": "c102cf07986f34e75f55c72d13394e39a58f7aea1203b96fb8420dfcb25dc7e2",
+      "reviewer": "Claude (AI assistant; read both languages in full and compared the text and the tables)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
       "source": "examples/breach_flume/figs/bed.webp",
       "target": "examples/breach_flume/en/figs/bed.webp",
       "source_sha256": "4161df071c1a7d5f2baacc0ed86bb77dd6c95a8331923f926f0675f15052d3f8",
@@ -1648,6 +1657,60 @@
       "reviewer": "Claude (Claude Code session; both figures redrawn by plot_results.py from the same results and viewed side by side: the four panel titles (drag; front velocity and grid; threshold depth of movement dd; coarse grids), axis labels and every legend entry correspond; the lines and markers are the same)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
+    },
+    {
+      "source": "examples/breach_mississippi/README.md",
+      "target": "examples/breach_mississippi/en/README.md",
+      "source_sha256": "65ecee33a9c31c8686afe23262f6c209770b6aed1f0b1e4709de8eda604eed41",
+      "target_sha256": "5bd4e399021a5943b82980e2f6c69017cb4c65243a753c42cbb7799947ac8683",
+      "reviewer": "Claude (AI assistant; read both languages in full and compared the text and the tables)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/breach_mississippi/figs/bed.webp",
+      "target": "examples/breach_mississippi/en/figs/bed.webp",
+      "source_sha256": "fefa6582612b07568900930c4bb2338195602ee0ccb49eba5e88649295f43528",
+      "target_sha256": "b6beefa179d594f19ff7fe62fb7c0e631b5c6ee69234b9c8bc3ec9ddef6b30cc",
+      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/breach_mississippi/figs/cases.svg",
+      "target": "examples/breach_mississippi/en/figs/cases.svg",
+      "source_sha256": "2204c224855a719ecc29f1885e10ffab028ffaf832367d4b7db90f491cc03cd1",
+      "target_sha256": "3e83787f9404a8e361f0eb78a5ee776a6c48ae96774b7aea93a1a7d5af4a9dba",
+      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/breach_mississippi/figs/discharge.svg",
+      "target": "examples/breach_mississippi/en/figs/discharge.svg",
+      "source_sha256": "88ff73f9df68f07cd1a2260614859a4b13d8530d5774508c39ba2d639fd351d2",
+      "target_sha256": "9a4d1fdefeb8565e03adf7cf7ceed4baaa879cb3cd961461fb1ea9055701a99d",
+      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/breach_mississippi/figs/sections.svg",
+      "target": "examples/breach_mississippi/en/figs/sections.svg",
+      "source_sha256": "ca28259c0915ecff58e265c23dbee427328482a641968791510d4f78e55021f8",
+      "target_sha256": "83b6c7218b990222c993add3ecdcba485296f4cdd2b889852d25723e139c99fe",
+      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/breach_mississippi/figs/setup.webp",
+      "target": "examples/breach_mississippi/en/figs/setup.webp",
+      "source_sha256": "2c19087bfa477b631998b4de79c5385d60df028adb7b2256427335e3b5c8bc0c",
+      "target_sha256": "faa02d0156806345eae3b290651d97262b2e765efe5198cddb80faa8029318ee",
+      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/bridge_wood_jam/README.md",

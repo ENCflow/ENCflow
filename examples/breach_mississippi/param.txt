@@ -1,0 +1,62 @@
+!======================================================================
+! examples/breach_mississippi: 川底が堤内地より低い川の破堤(1993 年 7 月、ミシシッピ川、イリノイ州 Miller City)
+!   Len Small 堤防が 7 月 15 日に切れ、川の流量の 2〜3 割が堤内地(Dogtooth Bend)を横切って流れた。USGS が破堤口の
+!   流量を 15 日測っている。破堤口の幅の広がりは計測した値を与え、破堤口を通る流量と、まわりの地盤の洗掘を計算する。
+!   このファイルは wall_mov(堤防は仮想壁面、砂の地盤を流砂で動かす)の注釈付きの雛形。ほかのケースの
+!   param_<ケース>.txt は make_init.py が、入力の場所・計算の長さなどの行を差し替えて書く。入力は make(make_init.py)が
+!   input_<ケース>/ に作る。時間は 8 倍に縮めている(川の流量・水位・破堤幅を 8 倍の速さで変え、河床の変化を 8 倍する)
+!======================================================================
+&list_sysparam
+  dt = 4.2                  ! 時間刻み (s)。0.042 × 格子間隔
+  t0 = 0
+  tt = 453600               ! 計算の終了 (s)。実際の 42 日(7 月 15 日〜8 月 25 日)÷ 8
+  dt_disp = 21600
+  dt_file = 16200           ! 分布の出力の間隔 (s)。実際の 1.5 日
+  dt_recrd = 900            ! 測線の流量とプローブの出力の間隔 (s)。実際の 2 時間
+  fn_geoinfo = '-'          ! 格子・地盤高・粗度・河道(下の &list_geoinfo)
+  fn_initial = '-'          ! 初めの水深(下の &list_initial)
+  fn_boundary = 'input_wall_mov/boundary.txt'   ! 川の流量と水位(make_init.py)
+  fn_channel = 'input_wall_mov/channel.txt'     ! 仮想壁面の堤防と破堤(&list_channel・&list_channel_breach。make_init.py)
+  fn_geomorph = '-'         ! 掃流砂と浮遊砂(下の &list_geomorph)
+  fn_record = 'input_wall_mov/record.txt'       ! 測線(川の流量)とプローブ(水位。make_init.py)
+  dir_data = 'input_wall_mov'
+  dir_result = 'result_wall_mov'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_z = 1               ! 地盤高 Z(洗掘と堆積)
+  f_out_vv = 1              ! 流速 VV
+/
+
+&list_geoinfo
+  nx = 235                  ! 東西のセル数(UTM 16N の E 282.0〜305.5 km)
+  ny = 188                  ! 南北のセル数(N 4097.5〜4116.3 km。北が上)
+  dx = 100                  ! 格子間隔 (m)
+  dy = 100
+  f_masktype = 1
+  fn_mask = 'x.txt'         ! 川・河川敷・堤内地のセル = 1
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 破堤前の地盤高 (m NAVD88)。堤防の高さは含まない
+  f_rntype = 1
+  fn_rn = 'rn.txt'          ! 粗度係数。川は 0.026、ほかは 1992 年の土地被覆から
+  fn_rw = 'rw.txt'          ! 川の側のセル = 1。堤内地との境に仮想壁面が立つ
+  f_sdtype = 1
+  fn_sd = 'sd.txt'          ! 動かせる砂の厚さ (m)。破堤口のまわりで 25、ほかは 0
+/
+
+&list_initial
+  f_htype = 1               ! 初めの水深の分布のファイル
+  fn_hinit = 'h.txt'        ! 水位計の計測を川に沿って内挿した水位(make_init.py)
+/
+
+&list_geomorph
+  f_fluvial = 1             ! 掃流砂による河床の変動
+  f_qbform = 1              ! 芦田・道上の式
+  fluv_d50 = 0.00025        ! 粒径 (m)。氾濫原の堆積物は「fine to medium sand」(報告書)
+  fluv_tausc = 0.05         ! 無次元限界掃流力
+  morfac = 8                ! 河床の変化の加速。時間を縮めた倍率と同じ
+  f_suspend = 1             ! 浮遊砂
+  f_esform = 2              ! 板倉・岸の式。深い川では van Rijn の巻き上げ関数(3)は砂の濃度が大きく出すぎる
+  susp_d50 = 0.00025
+  sed_rn = 0.0122           ! 砂粒の粗度(流砂の式のせん断だけに使う。0.25 mm の砂)
+  f_suspbeta = 1            ! 沈降の係数を、濃度の鉛直分布から求める
+/

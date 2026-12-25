@@ -337,7 +337,8 @@ $`t/E \approx 0.9`$ まで 0.95 を保ち、0.95 で 0.79 になります。本�
 
 洗掘で天端が下がる過程は、[規定底面運動](bedmotion.md)で破堤口の地盤を下げる(例題
 [levee_breach](../../examples/levee_breach/README.md))か、[移動床](geomorph.md)で解きます(例題
-[breach_flume](../../examples/breach_flume/README.md) が、どちらも室内実験の計測と比べます)。
+[breach_flume](../../examples/breach_flume/README.md) が室内実験の計測と、
+[breach_mississippi](../../examples/breach_mississippi/README.md) が大河川の現地の計測と、どちらも比べます)。
 
 ### 4.3 斜めに越える流れ
 
@@ -462,6 +463,8 @@ $`t/E \approx 0.9`$ まで 0.95 を保ち、0.95 で 0.79 になります。本�
 - **[examples/levee_breach](../../examples/levee_breach/README.md)** — 地形で表した堤防の越水と破堤。
 - **[examples/breach_flume](../../examples/breach_flume/README.md)** — 砂の堤防が越水で壊れる室内実験の流量と、地形の堤防・
   仮想壁面の計算。
+- **[examples/breach_mississippi](../../examples/breach_mississippi/README.md)** — 川底が堤内地より低い大河川の破堤口の流量と、
+  地形の堤防・仮想壁面の計算。
 - **[examples/reservoir_sediment](../../examples/reservoir_sediment/README.md)** — 地形で表したダムの越流部(天端 2 セル)。
 - **[examples/retention_basin](../../examples/retention_basin/README.md)** — 仮想壁面の越流堤と `bank_cw` の幅。
 - **[examples/dambreak_bend](../../examples/dambreak_bend/README.md)** — 貯水槽から水路へ上がる高い段(§5.3)。

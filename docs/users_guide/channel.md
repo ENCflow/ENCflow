@@ -500,7 +500,9 @@ D は直接指定しません。河道のセルごとに、次の順で決まり
   開いた直後(60〜100 秒)の流量が計測の 1.7〜1.9 倍になりました。割合は時間をかけて下げてください。
 - 流量は、河床を固定した計算で解像堤防より 2〜4 % 小さめです(上の補足の条件)。堤内地が川底と同じくらい低く、囲まれて水が
   たまる場合は、流量の最大が 14 % 小さく、堤内地の最高水位が 0.29 m 低くなりました(解像堤防と比べた試算)。
-- 川底が堤内地より低い川では、堤防の下が掘れて流量が大きく増えることがあります。河床を固定した計算は、この増加を含みません
+- 川底が堤内地より低い川では、堤防の下が掘れて流量が大きく増えることがあります。河床を固定した計算は、この増加を含みません。
+  ミシシッピ川の破堤の例題 [breach_mississippi](../../examples/breach_mississippi/README.md) では、流量が計測の 0.48 倍でした。
+  流砂で河床を動かしても、洗掘の溝の幅が狭く出て 0.54 倍です。洗掘を仮定した地盤の計算も行い、結果を幅で見てください
   ([解説](channel_models.md) §4)。
 - 格子の軸と 45° の間を走る堤防では、破堤口の開く長さが少し長くなります(26.6° の 1〜4 サイトで 1.05〜1.14 倍。
   [解説](channel_models.md) §4)。
@@ -671,6 +673,7 @@ fn_rn(f_rntype=1)に河道セルごとの n を入れてください(掘り込�
 - [examples/first_flush](../../examples/first_flush/README.md): 10 m の格子の市街地で、街路の側溝(幅 1.0 m)・裏通りの側溝(0.6 m)・幹線の水路(1.5〜3.0 m)を、掘り込みとサブグリッド河道幅(fn_width)で表し、屋根・舗装・道路の水を川まで集める。
 - [examples/levee_breach](../../examples/levee_breach/README.md) の補足: 仮想壁面の破堤(&list_channel_breach)と DEM の堤防の破堤([規定底面運動](bedmotion.md))を、破堤幅 1〜5 セルの流量で比べる(f_br_diag の根拠)。
 - [examples/breach_flume](../../examples/breach_flume/README.md): 川沿いの砂の堤防が越水で壊れる室内実験で、仮想壁面と解像堤防の破堤口の流量・水路の水位・底の洗掘を計測と比べる。
+- [examples/breach_mississippi](../../examples/breach_mississippi/README.md): 川底が堤内地より低い大河川(ミシシッピ川、1993 年)の破堤で、仮想壁面と解像堤防の破堤口の流量と、まわりの洗掘を、USGS の現地の計測と比べる。
 - 書式の実例: [examples/List_samples/list_channel.txt](../../examples/List_samples/list_channel.txt)
 - 海岸堤防(fn_seawall)は同じ仮想壁面機構の海岸応用で、
   [地理情報の章](geoinfo.md)の設定です。
@@ -700,8 +703,9 @@ fn_rn(f_rntype=1)に河道セルごとの n を入れてください(掘り込�
   断面形のセルの水の受け渡し(gwsect)を確かめます。粗い格子での作り方は例題 coarse_channel・confluence_backwater が細かい
   格子と比べ、確かめたのは定常の通水と 1 つの合流点の洪水だけです。破堤は、例題 levee_breach が解像した堤防の計算と、例題
   breach_flume が砂の堤防の室内実験の計測と比べます。実物大の実験の計測とも比べました(試算。[解説](channel_models.md) §4)。
-  実在の川では、例題 [teton_dam](../../examples/teton_dam/README.md) が、ダムの決壊の洪水の最高水位の痕跡と流量を、現地の
-  記録と比べます。ふだんの出水の水位・流量の観測と比べた検定・例題はありません。
+  例題 [breach_mississippi](../../examples/breach_mississippi/README.md) は、大河川の破堤口の流量を現地の計測と比べます。
+  ダムの決壊の洪水では、例題 [teton_dam](../../examples/teton_dam/README.md) が、最高水位の痕跡と流量を現地の記録と比べます。
+  破堤もダムの決壊もないふだんの出水で、川の水位・流量の観測と比べた検定・例題はありません。
 
 ## 参考文献
 

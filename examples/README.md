@@ -56,6 +56,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [detention_infiltration/](detention_infiltration/) | 開発地ごとの調整池・同じ量の浸透施設・出口の調節池で、流域の出口の流量と地下水位による違いを比べる | ダム・湖沼のオリフィス(モード 3。調整池)、浸透能のマップ fn_gw_ksv、Green-Ampt、土層の側方流 f_gwlateral、降雨 |
 | [levee_breach/](levee_breach/) | 洪水が堤防の低い所を越水して破堤し、堤内地の氾濫で家屋が押し流される過程と、二線堤の効果を見る | 規定底面運動 fn_bedmotion(破堤)、家屋破壊 fn_bldgdebris(流体力判定)、建物空隙率 fn_gv、河道の破堤(補足) |
 | [breach_flume/](breach_flume/) | 川沿いの砂の堤防が越水で壊れる水路実験(Rifai ら 2019)で、2 通りに表した堤防の破堤口の流量を計測と比べる | 河道の破堤 &list_channel_breach(仮想壁面。全壊した辺の扱い f_br_flow)、規定底面運動 fn_bedmotion(解像堤防)、掃流砂 fn_geomorph(崩落 f_repose)、水位で決まる取水(ポンプ pump_rule)、測線・プローブ |
+| [breach_mississippi/](breach_mississippi/) | 川底が堤内地より低い大河川の破堤(ミシシッピ川、1993 年)で、破堤口の流量を USGS の計測と比べる | 河道の破堤 &list_channel_breach(仮想壁面。全壊した辺の扱い f_br_flow)、規定底面運動 fn_bedmotion(解像堤防)、掃流砂と浮遊砂 fn_geomorph、区間流入、水位規定、測線・プローブ |
 | [teton_dam/](teton_dam/) | 1976 年の米国のティートンダムの決壊の洪水を計算し、到達時刻・水位・浸水の範囲を現地の記録と比べる | 浅水流、内部ソース &list_bound_source(ダムから出る流量)、河道マスク fn_rw・河道幅 fn_width(川と峡谷の谷底)、1 セルの盛土を越える流れ f_overfall(&list_enc)、粗度のマップ fn_rn、土へのしみ込み fn_gwflow(Green-Ampt。2 ケースだけ)、状態の保存と復元 f_state_save・f_state_restore(助走と段つなぎ)、プローブ・測線 |
 | [dambreak_bend/](dambreak_bend/) | 直角に曲がる水路のダム破壊流の実験(Soares Frazão ら 2002)で、前縁・水面・遡る段波を計測と比べる | 段を越える流れ f_overfall・前縁の流速 f_front_velocity(&list_enc)、領域マスク(水路と貯水槽)、初期水深 fn_hinit(貯水槽)、水路の終わりの段落ちと自由流出 f_bc_n、プローブ |
 | [toce_urban/](toce_urban/) | 建物群を洪水が流れる水理実験(Testa ら 2007)の 12 実験を水深計と比べ、格子の大きさと向きの影響を見る | 浅水流(建物と側壁は領域マスクの穴)、内部ソース(流入部の帯)、水位規定の完全排水口、プローブ |
@@ -159,6 +160,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 斜面崩壊 → 水域突入 → 津波: [landslide_tsunami/](landslide_tsunami/)。
 - 洪水 → 越水 → 破堤 → 氾濫 → 家屋の流失(二線堤で止める): [levee_breach/](levee_breach/)。
 - 越水 → 砂の堤防の決壊(幅は計測の値)→ 破堤口の流れと底の洗掘 → 水路の水位の低下(水路実験の計測との比較。破堤口が広がった後の流量は合い、直後の流量は出すぎる): [breach_flume/](breach_flume/)。
+- 大河川の破堤(幅は計測の値)→ 堤内地の洗掘 → 破堤口の流量の増加 → 川の水位の低下(現地の計測との比較。掘れない地盤では流量が計測の半分、測量した洗掘を与えると 1.07 倍): [breach_mississippi/](breach_mississippi/)。
 - 本川の洪水 → 狭窄部で合流点の水位が上がる → 支川の背水・逆流 → 支川の低い堤防の越水 → 堤内地の浸水(ピークが重なると増える。背水区間の堤防のかさ上げ・水門と排水ポンプで変わる): [confluence_backwater/](confluence_backwater/)。
 - 川の洪水 → 自然堤防・霞堤の開口・越流堤から遊水域へ → 下流の危険箇所のピークの低減と遅れ(天端の高さの良し悪しは洪水の形で入れ替わり、二山・計画超過では遊水域が先に満杯になる。越流で川の水位が下がるので、遊水地なしの水位を使う簡便な貯留計算とは越流量が大きく違う): [retention_basin/](retention_basin/)。
 - 川の洪水 → 高水敷の樹林(円柱の抗力)→ 林の中で遅くなった流れが主流路へ移る → 主流路の流速の増加・林の上流のせき上げ・林の後ろの遅い流れ(野外規模の水路の計測との比較。円柱の諸元から決めた抗力では、林の中の流速を計測の 3 倍に計算する): [floodplain_forest/](floodplain_forest/)。
