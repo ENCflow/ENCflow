@@ -13,7 +13,8 @@
 
 量の定義(数表と README):
   分潮        計測点の水位(標高 z + 水深 h。10 分ごと)に、平均と FIT の分潮の正弦波を最小二乗で当てたときの振幅と遅れ。期間は、
-              助走の 3 日を除いた残り(32 日の計算は 29 日、18 日の計算は 15 日)。FIT には、川の中で生まれる複合の分潮を含める
+              助走の 3 日を除いた残り(32 日の計算は 29 日、18 日の計算は 15 日)。FIT には、川の中で生まれる複合の分潮を含める。
+              感度のケース(m2*。M2・M4・M6 だけの潮位で 6 日)は、終わりの 2 日に M2・M4・M6・M8 を当てる
   遅れの差    (計算の遅れ − 観測の遅れ)÷ 分潮の角速度(分)。正は計算が遅い
   距離        下流の境界の観測所から、深さ 3 m より深いセルをたどる最短の道のり
 終わった計算(result_<ケース>/H9999.bil がある)の結果だけを扱う。
@@ -39,10 +40,10 @@ FIT = dict(mi.SPEED, MS4=58.984104, MN4=57.423834, MU2=27.968208, L2=29.528479, 
            M8=115.93642, **{"2MS6": 87.96821, "2MN6": 86.40794})
 LONG = {"MM": 0.5443747, "2N2": 27.895355}     # 29 日あるときだけ足す
 ROUGH = (("n020", 0.020, "#84b9f3"), ("base", 0.025, "#257de0"), ("n030", 0.030, "#0e3d7e"))
-SENS = (("noflat", T("干潟・湿地なし", "no flats or marshes")), ("hcap", T("エッジ水深をそろえる", "edge depths matched")),
-        ("canal", T("運河を延ばす", "canal extended")), ("m2only", T("M2・M4・M6 だけ", "M2, M4, M6 only")),
-        ("qhalf", T("流量 1/2", "half the flow")), ("qdouble", T("流量 2 倍", "twice the flow")),
-        ("dx100", T("格子 100 m", "100 m grid")), ("n020", "n = 0.020"), ("n030", "n = 0.030"))
+SENS = (("m2_n020", "n = 0.020"), ("m2_n030", "n = 0.030"), ("m2_hcap", T("エッジ水深をそろえる", "edge depths matched")),
+        ("m2_dx100", T("格子 100 m", "100 m grid")), ("m2_dx100_hcap", T("格子 100 m + エッジ水深", "100 m grid + edge depths")),
+        ("m2_noflat", T("干潟・湿地なし", "no flats or marshes")), ("m2_canal", T("運河を延ばす", "canal extended")),
+        ("m2_qhalf", T("川の流量 1/2", "half the river flow")), ("m2_qdouble", T("川の流量 2 倍", "twice the river flow")))
 SHORTNAME = {"8537121": "Ship John Shoal", "8551910": "Reedy Point", "8551762": "Delaware City", "8540433": "Marcus Hook",
              "8538512": "Paulsboro", "8545240": "Philadelphia", "8545530": "Pier 11", "8546252": "Bridesburg",
              "8538886": "Tacony-Palmyra", "8539094": "Burlington", "8548989": "Newbold", "8539487": "Fieldsboro", "8539993": "Trenton"}
@@ -69,9 +70,9 @@ def series(case, k):
     return a[:, 0], a[:, 2] + a[:, 3]
 
 
-def harmonics(t, eta, t1, names):
-    """(平均, {分潮: (振幅 m, 遅れ 度)})。期間は SPIN 〜 t1 (h)"""
-    k = (t >= SPIN) & (t < t1)
+def harmonics(t, eta, t0, t1, names):
+    """(平均, {分潮: (振幅 m, 遅れ 度)})。期間は t0 〜 t1 (h)"""
+    k = (t >= t0) & (t < t1)
     w = [np.radians(sp) * t[k] for sp in names.values()]
     a = np.column_stack([np.ones(k.sum())] + [f(x) for x in w for f in (np.cos, np.sin)])
     c = np.linalg.lstsq(a, eta[k], rcond=None)[0]
@@ -83,9 +84,10 @@ def analyse(case, days=None):
     """観測所ごとの (平均, {分潮: (振幅, 遅れ)})"""
     days = days or mi.CASES[case]["days"]
     names = dict(FIT, **LONG) if days >= 32 else FIT
-    if case == "m2only":
-        names = {c: FIT[c] for c in ("M2", "M4", "M6", "M8")}
-    return [harmonics(*series(case, k), 24.0 * days, names) for k in range(len(ST))]
+    t0 = SPIN
+    if case.startswith("m2"):
+        names, t0 = {c: FIT[c] for c in ("M2", "M4", "M6", "M8")}, 96.0
+    return [harmonics(*series(case, k), t0, 24.0 * days, names) for k in range(len(ST))]
 
 
 def lag(calc, obs, c):
@@ -342,7 +344,7 @@ def fig_sens(res, km):
     y = np.arange(len(cases))[::-1]
     for p, c in enumerate(("M2", "M4", "M6")):
         for m, k in enumerate(ks):
-            v = [100.0 * (res[a][k][1][c][0] / reference(res, a)[k][1][c][0] - 1.0) for a, _ in cases]
+            v = [100.0 * (res[a][k][1][c][0] / res["m2"][k][1][c][0] - 1.0) for a, _ in cases]
             ax[p].plot(v, y + 0.2 * (1 - m), "osD"[m], ms=6.5, color=F.SERIES[m], mec="white", mew=0.8, label=SHORTNAME[ST[k]["station"]] if p == 0 else None)
         ax[p].axvline(0.0, color=F.TEXT2, lw=1)
         ax[p].set_yticks(y, [n for _, n in cases])
@@ -357,24 +359,11 @@ def fig_sens(res, km):
     save(fig, "sens.svg")
 
 
-BASE18 = None
-
-
-def reference(res, case):
-    """比べる相手の base。18 日のケースは、base も同じ期間で分ける"""
-    global BASE18
-    if mi.CASES[case]["days"] >= 32:
-        return res["base"]
-    if BASE18 is None:
-        BASE18 = analyse("base", 18)
-    return BASE18
-
-
 def main():
     g = mi.Grid(mi.BASE)
     km = distance(g)
     fig_setup(g, km)
-    res = {c: analyse(c) for c in ("base", "n020", "n030") + tuple(a for a, _ in SENS if a not in ("n020", "n030")) if finished(c)}
+    res = {c: analyse(c) for c in mi.CASES if finished(c)}
     if "base" not in res:
         sys.exit("result_base is missing (make run)")
     tables(res, km)
@@ -386,7 +375,8 @@ def main():
     fig_others(res, km)
     fig_level(res, km)
     fig_shape(res, km)
-    fig_sens(res, km)
+    if "m2" in res:
+        fig_sens(res, km)
 
 
 if __name__ == "__main__":

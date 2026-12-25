@@ -1,8 +1,8 @@
 # ENCflow/examples/delaware_tide/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力(input_<ケース>/)・設定(param_<ケース>.txt)を作る
-#   make run      粗度の 3 ケース(base = 0.025、n020、n030。格子 200 m、32 日)
-#   make sens     感度のケース(干潟、エッジ水深、運河、分潮、川の流量。格子 200 m、18 日)
-#   make fine     格子 100 m のケース(18 日。ほかのケースの 4 倍以上の計算量)
+#   make run      7 分潮の計算: 粗度の 3 ケース(base = 0.025、n020、n030。32 日)と、エッジ水深をそろえるケース(hcap。18 日)
+#   make sens     感度のケース(M2・M4・M6 だけの潮位で 6 日。粗度・干潟・運河・川の流量・エッジ水深)
+#   make fine     感度のケースのうち、格子 100 m の 2 つ(ほかの感度のケースの 8 倍の計算量)
 #   make figs     図(日英)と数表(英語。plot_results.py)
 #   make clean    リンクと生成物を削除する(data_noaa/ は残す)
 # data_noaa/ は NOAA と USGS の公開データ(README。取り直すのは fetch_noaa.py)
@@ -10,9 +10,9 @@
 TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
-RUNS	= base n020 n030
-SENS	= noflat hcap canal m2only qhalf qdouble
-FINE	= dx100
+RUNS	= base n020 n030 hcap
+SENS	= m2 m2_n020 m2_n030 m2_noflat m2_canal m2_qhalf m2_qdouble m2_hcap
+FINE	= m2_dx100 m2_dx100_hcap
 
 all: links inputs
 
@@ -25,9 +25,9 @@ links:
 	    else rm -f $$b; fi; \
 	done
 
-inputs: input_dx100/record.txt
+inputs: input_m2/record.txt
 
-input_dx100/record.txt: make_init.py param.txt
+input_m2/record.txt: make_init.py param.txt
 	python3 make_init.py
 
 # 計算済み(result_<ケース>/H9999.bil がある)のケースは飛ばす。設定を変えたら make clean から。

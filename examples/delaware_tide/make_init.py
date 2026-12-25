@@ -36,17 +36,22 @@ CANAL_TIDE = {"M2": (0.413, 92.4)}               # 同じ観測所の M2(振幅 
 CANAL_Z = -11.6                                  # 運河の底の標高 (m)。平均低低潮位から 35 フィート(DRBC 2024)
 
 BASE = {"dx": 200, "dt": 10.0, "days": 32, "n": 0.025, "ztop": 2.0, "tide": tuple(SPEED), "q": 1.0, "canal": False, "enc": {}}
-SHORT = dict(BASE, days=18)                       # 感度のケース(助走 3 日と、分潮に分ける 15 日)
+HCAP = {"f_dry_head_cap": 5, "f_hcap_upwind": 3}
 CASES = {
-    "base": BASE,
-    "n020": dict(BASE, n=0.020), "n030": dict(BASE, n=0.030),                      # 粗度
-    "noflat": dict(SHORT, ztop=-0.5),                                               # 干潟と湿地を計算から外す
-    "hcap": dict(SHORT, enc={"f_dry_head_cap": 5, "f_hcap_upwind": 3}),             # 沈んだ斜面のエッジ水深をそろえる設定
-    "canal": dict(SHORT, canal=True),                                               # 運河を西の端まで延ばし、そこの潮位を与える
-    "m2only": dict(SHORT, tide=("M2", "M4", "M6")),                                 # ほかの分潮を省く
-    "qhalf": dict(SHORT, q=0.5), "qdouble": dict(SHORT, q=2.0),                      # 川の流量
-    "dx100": dict(SHORT, dx=100, dt=5.0),                                           # 格子
+    "base": BASE, "n020": dict(BASE, n=0.020), "n030": dict(BASE, n=0.030),          # 粗度
+    "hcap": dict(BASE, enc={"f_dry_head_cap": 5, "f_hcap_upwind": 3}, days=18),      # 沈んだ斜面のエッジ水深をそろえる設定
 }
+# 感度のケース: M2・M4・M6 だけの周期の決まった潮位で 6 日計算し、終わりの 2 日を m2(同じ潮位の基準)と比べる
+M2 = dict(BASE, tide=("M2", "M4", "M6"), days=6)
+CASES.update({
+    "m2": M2,
+    "m2_n020": dict(M2, n=0.020), "m2_n030": dict(M2, n=0.030),
+    "m2_noflat": dict(M2, ztop=-0.5),                                              # 干潟と湿地を計算から外す
+    "m2_canal": dict(M2, canal=True),                                              # 運河を西の端まで延ばし、そこの潮位を与える
+    "m2_qhalf": dict(M2, q=0.5), "m2_qdouble": dict(M2, q=2.0),                    # 川の流量
+    "m2_hcap": dict(M2, enc=HCAP),
+    "m2_dx100": dict(M2, dx=100, dt=5.0), "m2_dx100_hcap": dict(M2, dx=100, dt=5.0, enc=HCAP),      # 格子
+})
 
 
 def read_csv(name):
