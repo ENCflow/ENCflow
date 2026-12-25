@@ -25,7 +25,7 @@ made a longshore current that was uniform alongshore, as on a long coast. The co
 - **In the computation of the whole basin, the flow rate of the longshore current in the surf zone is only 4 % (8E) and 8 % (6N) smaller than
   measured.** The velocity is 0.82–0.92 times the measured one in 8E and 0.89–1.06 times in 6N. The computation also reproduces the reversal of the
   current offshore. The pump settings, however, were chosen in the experiment to match the measured current, and the computation is given those
-  settings, so part of this agreement is to be expected. With the same pumped flow but no waves, the velocity falls to 〓 times (8E) and 〓 times (6N)
+  settings, so part of this agreement is to be expected. With the same pumped flow but no waves, the velocity falls to 0.66 times (8E) and 0.67 times (6N)
   the measured one on average.
 - **The flow in the basin changes greatly with details such as the baffles between the wavemakers.** Computed without the baffles, the water that turns
   offshore returns upstream along the wavemakers, and the flow rate in the surf zone becomes 1.2 times the measured one in 8E, 1.5 times in 6D, with
@@ -159,6 +159,8 @@ replacing lines of it.
 - **Longshore current V**: with `wf_flow = 2` the velocity in the output is that of the mass transport of the water (Lagrangian mean). A
   velocimeter measures the mean at a fixed point, so the value with the speed of the Stokes transport, Wsy, subtracted (Eulerian mean) is compared.
 - **Transects**: the measurement is the mean of Y19, Y23, Y27 and Y31. The whole-basin computation is averaged over the same four transects.
+- **Ratio of the velocities in the surf zone**: the range of the computed value divided by the measured one at the five points with x < 11 m. The value
+  called "on average" is the ratio of the velocities averaged over the five points.
 - **Mean water level**: the offshore side of the beach strip is open, so its reference level differs from that of the basin. The computed level is
   shifted as a whole to match the measurement at x = 18 m (the whole-basin computation is not shifted).
 
@@ -251,10 +253,12 @@ decreases when it is too strong. By this criterion the pump setting of 6N is too
 current of the beach strip being stronger than measured.
 
 **In the control without waves, with the same pumped flow** (`8E_basin_nowave`, `6N_basin_nowave`; broken lines in Figure 2), the
-velocity in the surf zone falls to 〓–〓 times the measured one in 8E (〓 on average) and 〓–〓 times in 6N (〓 on average). The shortfall is larger
+velocity in the surf zone falls to 0.40–0.86 times the measured one in 8E (0.66 on average) and 0.36–0.95 times in 6N (0.67 on average). The shortfall is larger
 closer to the shore. About 70 % of the velocity computed with waves remains without them. In the computation of the whole basin the pumped flow thus sets
 much of the velocity, and the force of the waves matters mainly near the shore. At x = 11.5–13.9 m in 8E the velocity is 0.9–1.1 times the measured one
-even without waves, so the agreement there does not support the computation of the waves.
+even without waves, so the agreement there does not support the computation of the waves. Offshore of the breaker point in 6N (x = 13.1 m) a flow of
+0.124 m/s, more than measured (0.071 m/s), remains without waves and vanishes with them: with waves, the current of the surf zone, which strengthens
+downstream, draws in the water offshore of it near the upstream end (34 L/s between y = 36 and 42.5 m).
 
 ### What balances the force of the waves
 
@@ -314,15 +318,15 @@ Q_r is Q_s less the pumped flow given to the computation (0, 284, 464, 685 and 4
 | 2 | 0 | 268 | 268 | 159 | 159 | 10.9 | 612 | 612 | 17.6 |
 | 6D | 280 | 362 | 83 | 339 | 55 | 11.9 | 550 | 266 | 18.4 |
 | 6N | 465 | 505 | 40 | 463 | −1 | 12.4 | 465 | 1 | 12.6 |
-| 6J | 682 | 785 | 102 | 〓 | 〓 | 〓 | 649 | −36 | 17.4 |
+| 6J | 682 | 785 | 102 | 652 | −33 | 19.4 | 649 | −36 | 17.4 |
 | 8E | 478 | 545 | 67 | 522 | 43 | 17.6 | 663 | 184 | 19.1 |
 
 - **The response to the pumped flow is close to the measured one.** The flow rate Q_s in the surf zone at transect Y27 is, for 6D, 6N and 6J in this order,
-  362, 505 and 785 L/s in the measurements and 339, 463 and 〓 L/s in the computation (0.94, 0.92 and 〓 times the measured value). For x < 11 m the
-  velocity is 0.76–1.03 times the measured one in 6D and 〓 times in 6J.
+  362, 505 and 785 L/s in the measurements and 339, 463 and 652 L/s in the computation (0.94, 0.92 and 0.83 times the measured value). For x < 11 m the
+  velocity is 0.76–1.03 times the measured one in 6D and 0.91–0.97 times in 6J.
 - **The pumped flow at which the current becomes uniform alongshore differs.** In the experiment the flow rate in the surf zone is uniform alongshore with
   the setting of 6N (465 L/s); in the computation it is uniform with the larger pumped flow of 6J (685 L/s). From Y31 to Y19 the flow rate between the
-  shore and x = 14.6 m increases by 8 % in 6N and 〓 in 6J. The flow rate of the beach strip (638 L/s, or 699 L/s with the 61 L/s carried by
+  shore and x = 14.6 m increases by 8 % in 6N and does not change in 6J. The flow rate of the beach strip (638 L/s, or 699 L/s with the 61 L/s carried by
   the waves) is also close to the pumped flow of 6J. With the settings of this example, the longshore current computed for regular waves is thus about 1.3
   times the measured one (505 L/s) in terms of flow rate.
 - **In 6D, with too little pumping, the return flow offshore lies closer to the shore than measured.** The current reverses at about x = 12 m in both the
@@ -336,7 +340,7 @@ Q_r is Q_s less the pumped flow given to the computation (0, 284, 464, 685 and 4
   zone increases to 612 L/s in test 2 (2.3 times the measured one), 550 L/s in 6D (1.5 times) and 663 L/s in 8E (1.2 times). In 6N, where the return flow
   offshore is weak, it hardly changes (463 and 465 L/s).
 - **Q_r of 6J is negative in the computation** (102 L/s in the measurements). Q_s is obtained from the Eulerian mean velocity, as with the velocimeters, so it
-  does not include the water carried by the waves (Stokes transport; 61 L/s with regular waves and 39 L/s in 8E). With it added, Q_r of 6J is 〓 L/s.
+  does not include the water carried by the waves (Stokes transport; 61 L/s with regular waves and 39 L/s in 8E). With it added, Q_r of 6J is 28 L/s.
 
 ## Sensitivity
 
@@ -366,7 +370,7 @@ and 0.023 m/s).
 | `8E_basin_nobaffle` | whole basin, no baffles | 0.301 (x = 7.9) | 0.87–1.01 (0.94) | 0.159 | 0.091 |
 | `8E_basin_n010` | whole basin, roughness 0.010 | 〓 | 〓 | 〓 | 〓 |
 | `8E_basin_n014` | whole basin, roughness 0.014 | 〓 | 〓 | 〓 | 〓 |
-| `8E_basin_nowave` | whole basin, no waves (pumped flow only) | 〓 | 〓 | 〓 | 〓 |
+| `8E_basin_nowave` | whole basin, no waves (pumped flow only) | 0.242 (x = 8.9) | 0.40–0.86 (0.66) | 0.132 | 0.049 |
 
 - **Roughness**: in the beach strip the velocity increases by about 20 % with 0.010 and decreases by about 20 % with 0.014 (the mean ratio to the
   measurements in the surf zone is 1.32 and 0.87). In the whole basin 〓. The current reaches the downstream end before it balances the force of the
