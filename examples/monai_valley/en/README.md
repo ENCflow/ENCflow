@@ -22,11 +22,11 @@ has been fitted to the measurements.
   measurement; the first rise after the drawdown is 0.2 to 0.3 s late.
 - **The run-up on the two lines beside the valley is too low.** It is 16 % (y = 2.2062 m) and 8 % (y = 2.32 m) below the
   mean, and a finer grid does not raise it. With the offshore boundary farther away the differences shrink to 7 % and 3 %.
-- **The train of waves with a period of about 0.5 s seen in the measurement does not appear.** The non-hydrostatic correction
-  hardly changes this in the configuration that treats breaking.
+- **The train of short waves behind the main wave (crests 0.3 to 0.9 s apart) hardly appears in the computation.** The
+  non-hydrostatic correction does not change this in the configuration that treats breaking.
 - **The offshore boundary does not let the waves reflected by the shore pass.** It holds the level at the experimental value.
-  With the boundary 4.2 m farther away the highest run-up rises from 8.2 to 8.8 cm, an effect as large as that of the grid
-  and the roughness.
+  With the boundary 4.2 m farther away the highest run-up rises from 8.2 to 8.8 cm, about as much as when the grid is refined
+  from 1.4 to 0.7 cm.
 
 **Contents**
 
@@ -46,13 +46,13 @@ has been fitted to the measurements.
 - **Model**: the scale is 1/400 both horizontally and vertically. The distributed terrain is a set of points 1.4 cm apart
   covering 5.488 m in x (from offshore to the shore) and 3.402 m in y (across the tank); 1.4 cm is 5.6 m in reality. Both
   sides and the back are impermeable walls. The water at the offshore end is 13.5 cm deep (54 m in reality).
-- **Wave**: the level at the offshore end falls by 1.2 cm and then rises by 1.6 cm, a wave led by a drawdown. The
-  distributed record is 22.5 s long.
+- **Wave**: the level at the offshore end falls by 0.3 cm, rises to 1.6 cm and then falls to −1.2 cm, a wave led by a
+  drawdown. The distributed record is 22.5 s long.
 - **Water levels**: gauges 5, 7 and 9 stand in front of the shore (x = 4.521 m; y = 1.196, 1.696 and 2.196 m). The interval is
   0.05 s.
 - **Run-up**: the highest elevation reached at the end of the valley (x = 5.1575 m, y = 1.88 m) and on two lines (y = 2.2062 m
   and 2.32 m). Table 7-3 of the NTHMP report (2012) lists the values of six repetitions of the same wave.
-- **Scatter of the measurement**: the highest run-up in the six trials is 8.0 to 10.0 cm, ±11 % around the mean. The
+- **Scatter of the measurement**: the highest run-up in the six trials is 8.0 to 10.0 cm, −11 to +12 % of the mean. The
   differences of the computation are read against this range. The criterion for this problem is an error of the highest
   run-up within 10 % (Synolakis et al. 2007).
 
@@ -75,11 +75,11 @@ Three settings differ from the defaults.
 
 - **`dd = dv = 0.0002` m** (default 1 mm): the depth below which water does not move and the lower limit of the depth used
   for the friction. The default 1 mm is 40 cm in reality, so it was reduced to the scale of the model. With the default the
-  highest run-up is 8.3 cm, almost the same.
+  highest run-up is 8.25 cm (8.18 cm in base), almost the same.
 - **`f_gravity_correction = 0`** (default 2): the correction for steep slopes is not used, because it slows waves in deep water
   over steep terrain, which is the situation of a tsunami
   ([gravity correction on steep slopes](../../../docs/en/users_guide/steep_slope.md)). With the default the highest run-up is
-  8.3 cm.
+  8.35 cm.
 - **`fn_enc = '-'`**: makes the program read `&list_enc`. Without it the values in that group are not used.
 
 The other options of `&list_enc` are written in `param.txt` with their default values.
@@ -116,8 +116,8 @@ make figs         # figures (Japanese and English) and the table of comparison (
 The data are not part of the example. The first `make` downloads them from the NOAA page with `fetch_data.py`, checks them with
 SHA-256 and writes them to `data_noaa/` (a network connection is needed).
 
-With four single-thread runs side by side (`OMP_NUM_THREADS=1 make -j4 run sens`) on a computer with 4 cores, base takes about
-20 minutes and nhbr about an hour. dx35 takes @@T35@@ with 2 threads. The results are written to `result_<case>/` and the screen
+With four single-thread runs side by side (`OMP_NUM_THREADS=1 make -j4 run sens`) on a computer with 4 cores, base takes
+20 minutes and nhbr about 45 minutes. dx35 takes @@T35@@ with 2 threads. The results are written to `result_<case>/` and the screen
 output to `Screen_<case>.log`. `python3 compare.py` prints only the table of comparison.
 
 ## Results
@@ -127,7 +127,7 @@ output to `Screen_<case>.log`. `python3 compare.py` prints only the table of com
 ![Water level around the valley (14.5 to 17.5 s) and the largest wetted area](figs/maps.webp)
 
 At 14.5 s the drawdown has dried the sea floor in front of the shore. The waves that passed both sides of the island climb the
-shore north and south of the valley at 16.0 s and run up to the end of the valley at 16.5 s. The highest point is at
+shore on both sides of the valley (around y = 1.8 m and 2.1 m) at 16.0 s and run up to the end of the valley at 16.5 s. The highest point is at
 x = 5.14 m, y = 1.89 m, within 2 cells of the position in the report (5.1575 m, 1.88 m).
 
 ### Water levels at the gauges
@@ -146,8 +146,8 @@ x = 5.14 m, y = 1.89 m, within 2 cells of the position in the report (5.1575 m, 
 - **What agrees**: the arrival and the height of the main wave.
 - **What does not**: the first rise is 0.2 to 0.3 s late. The drawdown is too shallow at gauge 7 (measured −0.7 cm, computed
   −0.3 cm) and too deep at gauge 9 (−0.3 cm and −0.6 cm). After the highest level the computed level at gauge 9 stays 0.5 cm too
-  high on average (17.5 to 20 s). The train of waves with a period of about 0.5 s that arrives at gauge 5 becomes one or two low
-  humps in the computation.
+  high on average (17.5 to 20 s). The two crests at gauge 5 at 17.5 and 18.4 s are in the computation as well, but of the four crests
+  that follow until 20.4 s only one appears. The crest at gauge 7 at 19.1 s is computed 0.2 s later and 0.6 cm lower.
 
 ### Run-up
 
@@ -191,9 +191,9 @@ Values are in cm. Those in parentheses are the elevation alone, without the dept
 | steep-slope correction on (grav2) | 8.35 | 0.95, 1.02, 0.97 |
 | `dd = dv = 1` mm (dd1) | 8.25 | 0.95, 1.03, 0.96 |
 
-- **The grid decides the run-up at the end of the valley.** The floor of the valley is only 1 or 2 cells wide (1.4 cm grid) in its
-  last 10 cm, and neighbouring cells differ by 1 to 2 cm in elevation. The height reached is cut into steps of one cell, so on a
-  coarse grid the front stops short of a step. @@C35@@ The levels at the gauges change by only about 10 % with the grid.
+- **The grid decides the run-up at the end of the valley.** The floor of the valley is only 2 cells wide (1.4 cm grid) in its last
+  10 cm, and at its very end neighbouring cells along the valley differ by 1 to 2 cm in elevation. The height reached is cut into steps of one cell, so on a
+  coarse grid the front stops short of a step. @@C35@@ The highest levels at the gauges change by no more than 0.1 times the measured ones with the grid.
 - **Within the range of the literature (0.010 to 0.014) the roughness matters by only ±0.2 cm.** Using a value common for real
   coasts, 0.025 to 0.030, directly in the model lowers the run-up a lot (5.7 cm with 0.030). By the similarity law the roughness of
   the model is $`400^{-1/6} = 0.37`$ times that of the prototype, so 0.012 corresponds to 0.033 in reality.
@@ -205,8 +205,8 @@ Values are in cm. Those in parentheses are the elevation alone, without the dept
   does not remove the reflection alone, so it does not replace base.
 - **The late first rise and the high level afterwards** hardly change with any setting. The motion left in the tank (up to
   0.5 cm) is as large as the RMS difference (0.3 to 0.4 cm), but the distributed data do not show whether it is the cause.
-- **The train of waves with a period of about 0.5 s** is made by dispersion. The one-layer non-hydrostatic model NEOWAVE is
-  reported to reproduce it (chapter 7 of NTHMP 2012). In nhbr the steep front is judged to be breaking and solved
+- **The train of short waves** is attributed to dispersion. The report on the one-layer non-hydrostatic model NEOWAVE says that it
+  reproduces these small waves generated by the reflection from the coast (chapter 7 of NTHMP 2012). In nhbr the steep front is judged to be breaking and solved
   hydrostatically, so the train does not grow. @@NH@@
 - **The time step, the steep-slope correction and `dd`** matter by 0.2 cm or less.
 

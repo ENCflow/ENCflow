@@ -41,12 +41,12 @@ MAIN = (("base", C_SWE, ("浅水流 1.4 cm", "shallow water, 1.4 cm")), ("dx7", 
         ("nhbr", C_NH, ("非静水圧 + 砕波 1.4 cm", "non-hydrostatic + breaking, 1.4 cm")))
 # ほかのモデルの最大遡上高 (cm)。NTHMP 2012 の本文の値(GeoClaw は 8〜10 cm という範囲だけが書かれている)
 OTHERS = (("FUNWAVE-TVD", 7.43), ("SELFE", 9.0), ("GeoClaw", (8.0, 10.0)), ("MOST", 10.4))
-SENS = {"base": ("基本(1.4 cm、n = 0.012)", "base (1.4 cm, n = 0.012)"), "nhbr": ("非静水圧 + 砕波", "non-hydrostatic + breaking"), "dx28": ("格子 2.8 cm", "2.8 cm grid"),
-        "dx7": ("谷のまわり 0.7 cm", "0.7 cm around the gully"), "dx35": ("谷のまわり 0.35 cm", "0.35 cm around the gully"),
-        "dthalf": ("時間刻み 1/2", "half the time step"),
+SENS = {"base": ("基本(1.4 cm、n = 0.012)", "base (1.4 cm, n = 0.012)"), "dx28": ("格子 2.8 cm", "2.8 cm grid"),
+        "dx7": ("谷のまわり 0.7 cm", "0.7 cm around the valley"), "dx35": ("谷のまわり 0.35 cm", "0.35 cm around the valley"),
         "n000": ("粗度 0", "n = 0"), "n010": ("粗度 0.010", "n = 0.010"), "n014": ("粗度 0.014", "n = 0.014"),
         "n030": ("粗度 0.030", "n = 0.030"), "long": ("沖へ 4.2 m 延ばす", "4.2 m longer offshore"),
-        "cap2": ("エッジ水深 = 上流側", "upstream edge depth"), "grav2": ("急斜面の補正あり(既定)", "steep-slope correction (default)"),
+        "nhbr": ("非静水圧 + 砕波", "non-hydrostatic + breaking"), "cap2": ("エッジ水深 = 上流側", "upstream edge depth"),
+        "dthalf": ("時間刻み 1/2", "half the time step"), "grav2": ("急斜面の補正あり(既定)", "steep-slope correction (default)"),
         "dd1": ("限界水深 1 mm(既定)", "depth threshold 1 mm (default)")}
 
 
@@ -82,7 +82,7 @@ def fig_setup():
         a.plot([4.7, 5.47], [v, v], color="#c0392b", lw=1.1)
         a.text(4.2, 2.55 if q == "top" else 2.75, "y = %g m" % v, color="#c0392b", ha="right", va="center", fontsize=7.5)
         a.plot([4.22, 4.7], [2.55 if q == "top" else 2.75, v], color="#c0392b", lw=0.6)
-    a.annotate(L("谷(最大遡上)", "gully (highest run-up)"), (5.16, 1.88), (4.05, 0.62), fontsize=8,
+    a.annotate(L("谷(最大遡上)", "valley (highest run-up)"), (5.16, 1.88), (4.05, 0.62), fontsize=8,
                arrowprops=dict(arrowstyle="->", lw=0.9), ha="center")
     a.text(3.37, 1.42, L("島", "island"), ha="center", va="center", fontsize=8)
     a.annotate(L("沖の水位を\n与える端", "water level\ngiven here"), (0.02, 1.7), (0.75, 1.7), fontsize=8, va="center", ha="center",
@@ -111,7 +111,7 @@ def fig_gauges(cases):
         a.set_title(L("波高計 %d(y = %.3f m)", "gauge %d (y = %.3f m)") % (n, gy), loc="left", fontsize=9)
         style(a)
     ax[0].text(5, 4.6, L("水槽に残った揺れ\n(計算には入らない)", "residual motion in the tank\n(not in the computation)"), ha="center", va="center", color=C_NOTE, fontsize=7.5)
-    ax[0].legend(loc="upper left", bbox_to_anchor=(0.46, 1.02), frameon=False, fontsize=8)
+    fig.legend(*ax[0].get_legend_handles_labels(), loc="outside upper center", ncol=3, frameon=False, fontsize=8.5)
     ax[-1].set_xlabel(L("時刻 (s)", "time (s)"))
     save(fig, "gauges.svg")
 
@@ -162,7 +162,7 @@ def fig_runup(cases):
             u, _ = cp.runup(c)
             a.plot(i - 0.08 + 0.17 * n, u[k][0], "D", ms=6, color=col, label=L(*lab) if i == 0 else None)
             a.plot([i - 0.08 + 0.17 * n] * 2, u[k], color=col, lw=1.2)
-    a.set(xticks=range(3), xticklabels=[L("最大(谷の奥)", "highest (gully)"), "y = 2.2062 m", "y = 2.32 m"], ylabel=L("遡上高 (cm)", "run-up (cm)"), ylim=(4, 12))
+    a.set(xticks=range(3), xticklabels=[L("最大(谷の奥)", "highest (valley)"), "y = 2.2062 m", "y = 2.32 m"], ylabel=L("遡上高 (cm)", "run-up (cm)"), ylim=(4, 12))
     a.set_title(L("(a) 遡上高", "(a) run-up"), loc="left")
     a.legend(frameon=False, fontsize=7.5, loc="upper right")
     style(a)
@@ -197,10 +197,10 @@ def fig_sens():
         r = cp.Result(c)
         v = cp.runup(c)[0]["max"][0]
         a.plot(v, i, "D", ms=5.5, color=C_SWE)
-        a.text(v + 0.12, i, "%.1f" % v, va="center", fontsize=7.5)
+        a.text(v + 0.13, i, "%.1f" % v, va="center", fontsize=7.5, bbox=dict(fc="w", ec="none", alpha=0.75, pad=0.6))
         for k, (mk, col) in enumerate((("o", C_SWE), ("s", C_NH), ("^", C_BR))):
             b.plot(cp.peak(*r.probe(k + 1))[0] / obs[k], i, mk, ms=5, color=col, label=L("波高計 %d", "gauge %d") % mi.GAUGES[k][0] if i == 0 else None)
-    a.set(yticks=range(len(cs)), yticklabels=[L(*SENS[c]) for c in cs], xlim=(5, 13), xlabel=L("最大遡上高 (cm)", "highest run-up (cm)"),
+    a.set(yticks=range(len(cs)), yticklabels=[L(*SENS[c]) for c in cs], xlim=(5, 11), xlabel=L("最大遡上高 (cm)", "highest run-up (cm)"),
           title=L("(a) 灰色 = 6 回の試行の範囲", "(a) grey = range of six trials"))
     a.invert_yaxis()
     b.set(xlabel=L("最高水位 計算 ÷ 計測", "highest level, computed / measured"), title=L("(b) 波高計", "(b) gauges"))
