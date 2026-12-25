@@ -326,6 +326,8 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
     ! 帯の外側(子の壁面)のエッジを読んでしまう → 3 が必要。
     ! 恒等テスト(test/nest_identity)で確認: wave(スキーム 1)= 2、
     ! chichibu(スキーム 3)= 3 で全ステップビット一致、2 では不一致
+    ! 壁の角の規則(f_opening_dynamic = 4。§232)は、斜めのエッジの重み c を、両端のセルのさらに 1 つ外まで見て決める。
+    ! 風上側 2 本目のエッジの c も読むので、帯は 4 が必要
     if (n%nest_bc == 3) then
       ! Flather 放射(§15): 帯なし。子の開いた辺(f_bc_* = 2)の外縁セルを外部データ付き
       ! 放射境界として登録し、prolong が各サブステップの開始時刻の親の値を書く。
@@ -346,8 +348,12 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
     else
       nb_req = 2
       if (opt%f_advection_scheme >= 2) nb_req = 3
+      if (opt%fwd_corner) nb_req = 4
       if (n%nb == 0) then
         n%nb = nb_req
+      else if (n%nb < nb_req .and. opt%fwd_corner) then
+        call par_stop(trim(tag)//": nest_nb = "//itoa(n%nb)//" is too narrow for f_opening_dynamic = 4 (needs >= "// &
+                      itoa(nb_req)//"; 0 = auto)")
       else if (n%nb < nb_req) then
         call par_stop(trim(tag)//": nest_nb = "//itoa(n%nb)//" is too narrow for f_advection_scheme = "// &
                       itoa(opt%f_advection_scheme)//" (needs >= "//itoa(nb_req)//"; 0 = auto)")

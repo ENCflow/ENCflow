@@ -406,6 +406,18 @@ Notes on the supplement:
   landside cell; the default). With the bed datum (0), the crest in this terrain (3 m
   channel, 3 m levee) would equal the landside ground and the river would overflow along
   the whole length.
+- The discharge through the resolved levee, used here for comparison, is not the exact
+  answer either. In a steady trial of only the river and the levee with dimensions close to
+  this supplement (river discharge 700 m³/s, water level 1.6 to 1.8 m above the landside
+  ground), the discharge through breaches of 1, 2 and 5 cells was about 1.5 times that of a
+  separately written finite-volume solution on a fine grid, because the contraction of the
+  flow at the corners of the breach is represented too weakly
+  ([passage-width adjustment](../../../docs/en/users_guide/passage_width.md#limits)
+  §7). For the resolved levee, `f_opening_dynamic = 4`
+  ([§5.4](../../../docs/en/users_guide/passage_width.md#corner-rule)) reduces this to 1.0 to
+  1.3 times. Breaches in a virtual wall gave 1.4 to 1.5 times under the same conditions, and
+  the setting has no effect on them. The broad-crested weir estimate does not include the
+  contraction either.
 
 ## References
 

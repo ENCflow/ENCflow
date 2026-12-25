@@ -134,7 +134,8 @@ experiment and is the only test in which the results can be compared with measur
 - Around the building, depth and speed agree with the measurements about as well as the participating models do. The RMS differences are 14
   to 18 mm for the depth and 0.12 to 0.22 m/s for the speed.
 - The reservoir empties faster than measured: the discharge through the gate is 1.15 times the measured one. The abrupt contraction at the
-  corners of the gate is represented too weakly, and a finer grid does not cure it.
+  corners of the gate is represented too weakly, and a finer grid does not cure it. The non-default setting `f_opening_dynamic = 4`
+  gives 1.08 times.
 
 More: [test6](../test6/en/README.md).
 
@@ -248,7 +249,8 @@ the environment variable `OMP_NUM_THREADS`.
 These are the limits common to several tests; the page of each test gives its own.
 
 - **The loss at an abrupt contraction, such as a narrow gate or opening, is too small** (Test 6). Where a gate or an opening controls the
-  discharge, too much water flows out, and the level upstream falls too fast.
+  discharge, too much water flows out, and the level upstream falls too fast. `f_opening_dynamic = 4` ([passage-width
+  adjustment](../../../docs/en/users_guide/passage_width.md#corner-rule) §5.4) reduces the excess but does not remove it.
 - **A river only a few cells wide is represented coarsely** (Test 7). To match the level of the river, the advection term was left out in
   its cells.
 - **On a 2 m grid of a town, the levels on the streets carry an error of 1 to 2 cm** (Test 8B). With the default 8 neighbours, water also

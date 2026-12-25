@@ -322,6 +322,10 @@ subroutine adv_prepare_mc(p, g, s, sx, tx)
         ! momentum と同じ除外条件(無効近傍・通過幅ゼロ・両側乾燥)
         if (g%x(in,jn) <= 0) cycle
         if (geo%skip8(k)) cycle
+        ! 壁の角を切るので閉じた斜めの辺(角の規則。§232)も同じ(流速 0。移流項はない)
+        if (opt%fwd_corner) then
+          if (crn_at(i, j, in, jn) >= 1.0) cycle
+        end if
         ! 海セル(sw>0。水位を強制する規定境界。§23)に接するエッジは移流項を
         ! 持たない。海セルの h は見かけ水柱厚 hsea0(一定)で m, n は 0 なので、
         ! そのエッジの検査体積は水量 h̄ も海側面の流束も実際の水柱と無関係に
@@ -402,15 +406,18 @@ subroutine adv_prepare_mc(p, g, s, sx, tx)
         ! 減速だけを消し、他のリンクの水の運動量は持ち込まない(面のセルへの全流入リンクの流量で
         ! 重み付けした平均を風上値にする旧 2 は持ち込むので、河岸の段差をまたぐ交換リンクへ本流の
         ! 運動量が注入されて横流入の水路が深くなり、渦・壁の検定も悪くした。2026-11-07 廃止。§102)
+        ! 角の規則(f_opening_dynamic = 4。§232)は、線 k 上の供給元のエッジが壁の角を切る度合い c だけ、重みを 1 − c 倍に
+        ! し(閉じたエッジの流速 0 を、来る水の流速と数えない)、面値の 2 次の部分に、さらに風上のエッジの 1 − c を掛ける
+        ! (face_open)
         if (qc >= 0) then
           if (ok_from(i, j, i - din(k), j - djn(k))) then
             ubc = face_value(um, ue, umm, far_ok(i - 2 * din(k), j - 2 * djn(k)))
+            if (opt%fwd_corner) ubc = face_open(ubc, um, i - din(k), j - djn(k), i - 2 * din(k), j - 2 * djn(k))
             if (opt%f_advection_donor == 3) then
               wsh = donor_share(i, j, 9 - k)      ! 面のセル c と線 k の供給元 c − d(c の 9 − k 近傍)
-              if (opt%adv_stream) then
-                wsh = stream_share(i, j, 9 - k, qc, wsh)
-                if (wsv) tx%wst(1,k,ie,je) = wsh
-              end if
+              if (opt%adv_stream) wsh = stream_share(i, j, 9 - k, qc, wsh)
+              if (opt%fwd_corner) wsh = wsh * (1.0 - crn_at(i, j, i - din(k), j - djn(k)))
+              if (wsv) tx%wst(1,k,ie,je) = wsh
               if (wsh < 1.0) ubc = ue + wsh * (ubc - ue)
             end if
           else
@@ -418,18 +425,20 @@ subroutine adv_prepare_mc(p, g, s, sx, tx)
           end if
         else
           ubc = face_value(ue, um, up, far_ok(in + din(k), jn + djn(k)))
+          if (opt%fwd_corner) ubc = face_open(ubc, ue, in, jn, in + din(k), jn + djn(k))
         end if
         if (qn >= 0) then
           ubn = face_value(ue, up, um, far_ok(i - din(k), j - djn(k)))
+          if (opt%fwd_corner) ubn = face_open(ubn, ue, i, j, i - din(k), j - djn(k))
         else
           if (ok_from(in, jn, in + din(k), jn + djn(k))) then
             ubn = face_value(up, ue, upp, far_ok(in + 2 * din(k), jn + 2 * djn(k)))
+            if (opt%fwd_corner) ubn = face_open(ubn, up, in + din(k), jn + djn(k), in + 2 * din(k), jn + 2 * djn(k))
             if (opt%f_advection_donor == 3) then
               wsh = donor_share(in, jn, k)        ! 面のセル n と線 k の供給元 n + d(n の k 近傍)
-              if (opt%adv_stream) then
-                wsh = stream_share(in, jn, k, -qn, wsh)
-                if (wsv) tx%wst(2,k,ie,je) = wsh
-              end if
+              if (opt%adv_stream) wsh = stream_share(in, jn, k, -qn, wsh)
+              if (opt%fwd_corner) wsh = wsh * (1.0 - crn_at(in, jn, in + din(k), jn + djn(k)))
+              if (wsv) tx%wst(2,k,ie,je) = wsh
               if (wsh < 1.0) ubn = ue + wsh * (ubn - ue)
             end if
           else
@@ -486,8 +495,8 @@ subroutine adv_prepare_mc(p, g, s, sx, tx)
                    + qlk(i, j, kdm_c(k)) + qlk(in, jn, kdm_n(k))) / geo%w8dr(k)
           end if
         else
-          qtp = axis_open(i, j, k, 1) * 0.5 * (mnk(i, j, kkp(k)) + mnk(in, jn, kkp(k)))
-          qtm = axis_open(i, j, k, -1) * 0.5 * (mnk(i, j, kkm(k)) + mnk(in, jn, kkm(k)))
+          qtp = axis_open(i, j, k, 1) * 0.5 * (cross_flow(i, j, kkp(k)) + cross_flow(in, jn, kkp(k)))
+          qtm = axis_open(i, j, k, -1) * 0.5 * (cross_flow(i, j, kkm(k)) + cross_flow(in, jn, kkm(k)))
         end if
         ! 側方面も同様: 平行な隣接エッジの両セルが有効・湿潤のときだけ
         ! その流速を流入値に使う(壁・乾床側からは ū = u_e。仮想壁面の向こうのセルも
@@ -883,7 +892,8 @@ contains
     h1 = 0.0
     oi = ci + sgn * dti(kk)
     oj = cj
-    if (ok_from(ci, cj, oi, oj) .and. ok_from(ci + din(kk), cj + djn(kk), oi + din(kk), oj + djn(kk))) then
+    if (ok_from(ci, cj, oi, oj) .and. ok_from(ci + din(kk), cj + djn(kk), oi + din(kk), oj + djn(kk)) &
+        .and. .not. crn_shut(oi, oj, kk)) then
       u1 = uvk(oi, oj, kk)
       h1 = 0.5 * (hcell(oi, oj) + hcell(oi + din(kk), oj + djn(kk)))
       usum = usum + u1
@@ -891,7 +901,8 @@ contains
     end if
     oi = ci
     oj = cj + sgn * dtj(kk)
-    if (ok_from(ci, cj, oi, oj) .and. ok_from(ci + din(kk), cj + djn(kk), oi + din(kk), oj + djn(kk))) then
+    if (ok_from(ci, cj, oi, oj) .and. ok_from(ci + din(kk), cj + djn(kk), oi + din(kk), oj + djn(kk)) &
+        .and. .not. crn_shut(oi, oj, kk)) then
       u1 = uvk(oi, oj, kk)
       h1 = 0.5 * (hcell(oi, oj) + hcell(oi + din(kk), oj + djn(kk)))
       usum = usum + u1
@@ -946,15 +957,17 @@ contains
   end function
 
   ! セル (ri, rj) から見て、隣のセル (oi, oj) が運動量の供給元になれるか(cell_ok に、間の仮想壁面を足したもの。
-  ! 壁の向こうのセルは、濡れていても乾いたセルと同じに数えない。§134)
+  ! 壁の向こうのセルは、濡れていても乾いたセルと同じに数えない。§134)。間の斜めのエッジが、壁の角を切るので閉じているとき
+  ! (角の規則の重み c = 1。§232)も、供給元にしない
   pure function ok_from(ri, rj, oi, oj) result(ok)
     integer, intent(in) :: ri, rj, oi, oj
     logical :: ok
     ok = cell_ok(oi, oj)
     if (ok .and. chn%have_vwall) ok = .not. walled(ri, rj, oi, oj)
+    if (ok .and. opt%fwd_corner) ok = crn_at(ri, rj, oi, oj) < 1.0
   end function
 
-  ! wet_weight の、セル (ri, rj) から見た版(間に仮想壁面があれば 0。§134)
+  ! wet_weight の、セル (ri, rj) から見た版(間に仮想壁面があれば 0。§134。角の規則では 1 − c を掛ける。§232)
   pure function wet_from(ri, rj, oi, oj) result(w)
     integer, intent(in) :: ri, rj, oi, oj
     real :: w
@@ -962,6 +975,18 @@ contains
     if (w > 0.0 .and. chn%have_vwall) then
       if (walled(ri, rj, oi, oj)) w = 0.0
     end if
+    if (w > 0.0 .and. opt%fwd_corner) w = w * (1.0 - crn_at(ri, rj, oi, oj))
+  end function
+
+  ! 面値 f = face_value(up, …) の 2 次の部分(f − up)に、さらに風上のエッジ(セル (i1, j1) と (i2, j2) の間)が開いている度合い
+  ! 1 − c を掛ける(角の規則。閉じたエッジの流速 0 を、面値の勾配に数えない。§232)
+  pure function face_open(f, up, i1, j1, i2, j2) result(r)
+    real, intent(in) :: f, up
+    integer, intent(in) :: i1, j1, i2, j2
+    real :: r, w
+    r = f
+    w = 1.0 - crn_at(i1, j1, i2, j2)
+    if (w < 1.0) r = up + w * (f - up)
   end function
 
   ! lateral_u の f_advection_donor = 3 版(developer.md §102)。平行リンクの有効判定(両端セルの cell_ok)
@@ -995,6 +1020,7 @@ contains
     oi = ci + sgn * dti(kk)
     oj = cj
     w1 = min(wet_from(ci, cj, oi, oj), wet_from(ci + din(kk), cj + djn(kk), oi + din(kk), oj + djn(kk)))
+    if (opt%fwd_corner .and. w1 > 0.0) w1 = w1 * (1.0 - crn_at(oi, oj, oi + din(kk), oj + djn(kk)))
     if (w1 > 0.0) then
       u1 = uvk(oi, oj, kk)
       h1 = 0.5 * (hcell(oi, oj) + hcell(oi + din(kk), oj + djn(kk)))
@@ -1004,6 +1030,7 @@ contains
     oi = ci
     oj = cj + sgn * dtj(kk)
     w2 = min(wet_from(ci, cj, oi, oj), wet_from(ci + din(kk), cj + djn(kk), oi + din(kk), oj + djn(kk)))
+    if (opt%fwd_corner .and. w2 > 0.0) w2 = w2 * (1.0 - crn_at(oi, oj, oi + din(kk), oj + djn(kk)))
     if (w2 > 0.0) then
       u2 = uvk(oi, oj, kk)
       h2 = 0.5 * (hcell(oi, oj) + hcell(oi + din(kk), oj + djn(kk)))
@@ -1039,6 +1066,8 @@ contains
   !   斜めエッジ: lateral_u_w の式(重み w1, w2 は R' を掛けたもの)+ (1 − w_rep) Δ。w_rep は平行リンクが面を
   !     代表する度合い(2 本とも使えれば 1。重みの欠ける分・深さ条件で使えない分だけ小さい)。
   ! 重みが 1 の面(薄い水膜を含まない一様な流れ)は lateral_u_w・lateral_u と同じ式・同じ値
+  ! 角の規則(f_opening_dynamic = 4。§232)では、斜めの平行リンクの重みに、そのリンクが壁の角を切らない度合い 1 − c を掛ける
+  ! (閉じたリンクの流速 0 を読まない)
   pure function lateral_u_j(ci, cj, kk, sgn, ue0, he) result(u)
     integer, intent(in) :: ci, cj, kk, sgn
     real, intent(in) :: ue0, he     ! he: 面(エッジ)の検査体積の水深 h̄
@@ -1066,6 +1095,7 @@ contains
     oi = ci + sgn * dti(kk)
     oj = cj
     w1 = min(wet_from(ci, cj, oi, oj), wet_from(ci + din(kk), cj + djn(kk), oi + din(kk), oj + djn(kk)))
+    if (opt%fwd_corner .and. w1 > 0.0) w1 = w1 * (1.0 - crn_at(oi, oj, oi + din(kk), oj + djn(kk)))
     if (w1 > 0.0) w1 = w1 * lateral_rep(ci, cj, kk, sgn, min(hcell(oi, oj), hcell(oi + din(kk), oj + djn(kk))))
     if (opt%adv_latflux .and. w1 > 0.0) w1 = w1 * lateral_flux(ci, cj, kk, sgn, oi, oj)
     if (w1 > 0.0) then
@@ -1077,6 +1107,7 @@ contains
     oi = ci
     oj = cj + sgn * dtj(kk)
     w2 = min(wet_from(ci, cj, oi, oj), wet_from(ci + din(kk), cj + djn(kk), oi + din(kk), oj + djn(kk)))
+    if (opt%fwd_corner .and. w2 > 0.0) w2 = w2 * (1.0 - crn_at(oi, oj, oi + din(kk), oj + djn(kk)))
     if (w2 > 0.0) w2 = w2 * lateral_rep(ci, cj, kk, sgn, min(hcell(oi, oj), hcell(oi + din(kk), oj + djn(kk))))
     if (opt%adv_latflux .and. w2 > 0.0) w2 = w2 * lateral_flux(ci, cj, kk, sgn, oi, oj)
     if (w2 > 0.0) then
@@ -1119,7 +1150,7 @@ contains
   ! 入る先のセルから見たリンクの 8 近傍番号 kl、流量に掛ける係数 wt を返す。
   !   軸エッジ: c・n の ±t 軸リンク(面の半分ずつ = 0.5)と、面を横切る斜めリンク 2 本(全幅 = 1)。流量は
   !     実流量 qlk(側方面の流束 qtp・qtm と同じ組・同じ係数)。
-  !   斜めエッジ: c・n の直交する斜めリンク。流量は単位幅流量 mnk(同上)
+  !   斜めエッジ: c・n の直交する斜めリンク。流量は単位幅流量 cross_flow(同上)
   pure subroutine lateral_links(kk, sgn, nl, oc, kl, wt)
     integer, intent(in) :: kk, sgn
     integer, intent(out) :: nl, oc(1:4), kl(1:4)
@@ -1158,7 +1189,7 @@ contains
         q = -wt * qlk(xi, xj, kl)
       end if
     else
-      q = -mnk(xi, xj, kl)
+      q = -cross_flow(xi, xj, kl)
     end if
   end function
 
@@ -1328,6 +1359,10 @@ contains
   !        運動量 0、または上流側のセルへ入る分を逆向き(135°)と数えると、合流部の池が揺れ続けた(§110.23・
   !        §110.25)ので、斜めのリンクは cos 45° ぶんの運動量を持つと数える(独自の簡略化)。
   ! 流入元が乾燥・無効・海(cell_ok が偽)のリンクは不足分 0(流量は分母に数える)。流入がなければ 0
+  ! 角の規則(f_opening_dynamic = 4。§231.5・§232。ENCflow 独自)は、軸エッジの ω_o に 1 − c を掛ける。c は、流入元のセルと、
+  !   この辺の向こう端のセルを結ぶ斜めのリンク(面を横切る斜めのリンクでは、そのリンク自身)が、壁の角を切る重み。門や
+  !   破堤口の脇で、壁に沿って来て角を回る水は、流入元のセルに、壁へ向かう(= この辺の線と同じ向きの)流れがあっても、
+  !   壁に突き当たって向きを変える水で、並んで流れている水ではない。c = 1 なら、辺の向きの運動量を持たない水として数える
   pure function lateral_join(ci, cj, kk, sgn, ue0) result(d)
     integer, intent(in) :: ci, cj, kk, sgn
     real, intent(in) :: ue0
@@ -1355,6 +1390,13 @@ contains
       cs = 0.0                                    ! cos θ_l(直交するリンクは 0)
       if (l >= 3) cs = abs(geo%n8x(kk) * geo%n8x(kl(l)) + geo%n8y(kk) * geo%n8y(kl(l)))
       lf = line_flow(oi, oj, kb)
+      if (opt%fwd_corner .and. (kk == 2 .or. kk == 4)) then
+        if (l <= 2) then
+          lf = lf * (1.0 - crn_at(oi, oj, ci + (1 - oc(l)) * din(kk), cj + (1 - oc(l)) * djn(kk)))
+        else
+          lf = lf * (1.0 - crn_at(oi, oj, xi, xj))
+        end if
+      end if
       if (lf < 1.0 .and. .not. have_om) then
         om(0) = join_share(ci, cj, kb)
         om(1) = join_share(ci + din(kk), cj + djn(kk), kb)
@@ -1459,6 +1501,33 @@ contains
     end if
   end function
 
+  ! 斜めエッジの側方面を横切る流量: 面のセル (ci, cj) からその kk 近傍(斜め)へ向かうエッジの単位幅流量(mnk)
+  ! 角の規則(f_opening_dynamic = 4。§232)では、壁の角を切るエッジ(重み c)は、mn の 1 − c 倍に、セル (ci, cj) 自身の平均の
+  ! 流量の、kk 方向の成分の c 倍を足す。角を回る水は、閉じたエッジの代わりに軸のエッジを通るので、0 と数えると、横切る水の
+  ! 慣性が抜ける。隣のセルの平均の流量で補うと、天端の薄い水に厚い水の流量が横切ると数えて壊れるので、いつも自分の水深と
+  ! つり合う、自分の流量で補う(§231.11)。平行な隣のエッジや、このエッジ自身の流量を読む所では使わない(補う元のセルが、
+  ! エッジを読む向きで変わり、裏返した計算と結果が合わなくなる)
+  pure function cross_flow(ci, cj, kk) result(q)
+    integer, intent(in) :: ci, cj, kk
+    real :: q, c
+    q = mnk(ci, cj, kk)
+    if (opt%fwd_corner) then
+      c = crn_at(ci, cj, ci + din(kk), cj + djn(kk))
+      if (c > 0.0) q = q * (1.0 - c) + c * cell_flow(ci, cj, kk)
+    end if
+  end function
+
+  ! セル (ci, cj) の平均の単位幅流量の、kk 方向の成分(側方 Neumann の辺の外は鏡像。乾燥・無効・海は 0)
+  pure function cell_flow(ci, cj, kk) result(q)
+    integer, intent(in) :: ci, cj, kk
+    real :: q
+    integer :: mi, mj
+    q = 0.0
+    if (.not. cell_ok(ci, cj)) return
+    call mirror_cell(ci, cj, mi, mj)
+    q = s%m(mi,mj) * geo%n8x(kk) + s%n(mi,mj) * geo%n8y(kk)
+  end function
+
   ! 斜めエッジ kk(1, 3)の sgn = ±1 側の側方面の開口率 φ(§68.43): 面を横切る軸リンク
   ! (c 側 1 本、n 側 1 本)の向こうのセルが有効・海でない・湿潤(cell_ok)でなければ、その
   ! リンクが面の流束に占める割合 cwd(正方セルで 0.293)を 1 から引く。全開で 1、両方塞がれば
@@ -1545,6 +1614,35 @@ contains
   end function
 
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 隣り合う 2 セル (i1,j1)・(i2,j2) を結ぶ斜めのエッジが、壁の角を切る重み c(chn%crn。f_opening_dynamic = 4。§232)
+!   軸のエッジ・隣り合わない 2 セル・確保範囲の外は 0。側方 Neumann の辺の境界の面のスロットは、0 のまま(角の規則を掛けない)。
+!   親の corner_fwd がステップの頭に作る。opt%fwd_corner が真のときだけ呼ぶ
+!----------------------------------------------------------------------
+pure function crn_at(i1, j1, i2, j2) result(c)
+  integer, intent(in) :: i1, j1, i2, j2
+  real :: c
+  integer :: m, ie, je
+  c = 0.0
+  if (abs(i2 - i1) /= 1 .or. abs(j2 - j1) /= 1) return
+  m = 1                                         ! 成分 1: (i,j)-(i+1,j+1)
+  if ((i2 - i1) * (j2 - j1) < 0) m = 2          ! 成分 3: (i,j+1)-(i+1,j)
+  ie = min(i1, i2)
+  je = min(j1, j2)
+  if (ie < dcp%ish - 1 .or. ie > dcp%ieh .or. je < dcp%jsh - 1 .or. je > dcp%jeh) return
+  c = chn%crn(m,ie,je)
+end function
+
+! セル (i,j) から k 近傍(1〜8)へのエッジが、壁の角を切るので閉じているか(c = 1)。閉じたエッジの流速 0 を、平行な流れの流速と
+! 読まないために、側方面の値(lateral_u・lateral_u8)が調べる
+pure function crn_shut(i, j, k) result(res)
+  integer, intent(in) :: i, j, k
+  logical :: res
+  res = .false.
+  if (opt%fwd_corner) res = crn_at(i, j, i + din(k), j + djn(k)) >= 1.0
+end function
 
 
 !----------------------------------------------------------------------
@@ -1865,12 +1963,13 @@ contains
     r = vwall_between(g, s, mri, mrj, moi, moj)
   end function
 
-  ! セル (ri, rj) から見て、隣のセル (oi, oj) が運動量の供給元になれるか(adv_prepare_mc の ok_from と同じ。§134)
+  ! セル (ri, rj) から見て、隣のセル (oi, oj) が運動量の供給元になれるか(adv_prepare_mc の ok_from と同じ。§134・§232)
   pure function ok_from(ri, rj, oi, oj) result(ok)
     integer, intent(in) :: ri, rj, oi, oj
     logical :: ok
     ok = cell_ok(oi, oj)
     if (ok .and. chn%have_vwall) ok = .not. walled(ri, rj, oi, oj)
+    if (ok .and. opt%fwd_corner) ok = crn_at(ri, rj, oi, oj) < 1.0
   end function
 
   ! セルの水深(枠外は鏡像。cell_ok が真のセルにだけ使う)
@@ -1929,7 +2028,8 @@ contains
     h1 = 0.0
     oi = ci + ti
     oj = cj
-    if (ok_from(ci, cj, oi, oj) .and. ok_from(ci + din(kk), cj + djn(kk), oi + din(kk), oj + djn(kk))) then
+    if (ok_from(ci, cj, oi, oj) .and. ok_from(ci + din(kk), cj + djn(kk), oi + din(kk), oj + djn(kk)) &
+        .and. .not. crn_shut(oi, oj, kk)) then
       u1 = uvk8(oi, oj, kk)
       h1 = 0.5 * (hcell(oi, oj) + hcell(oi + din(kk), oj + djn(kk)))
       usum = usum + u1
@@ -1937,7 +2037,8 @@ contains
     end if
     oi = ci
     oj = cj + tj
-    if (ok_from(ci, cj, oi, oj) .and. ok_from(ci + din(kk), cj + djn(kk), oi + din(kk), oj + djn(kk))) then
+    if (ok_from(ci, cj, oi, oj) .and. ok_from(ci + din(kk), cj + djn(kk), oi + din(kk), oj + djn(kk)) &
+        .and. .not. crn_shut(oi, oj, kk)) then
       u1 = uvk8(oi, oj, kk)
       h1 = 0.5 * (hcell(oi, oj) + hcell(oi + din(kk), oj + djn(kk)))
       usum = usum + u1
@@ -2135,6 +2236,7 @@ contains
         if (w < 0.0) then
           w = donor_share(ci, cj, 9 - k)
           if (opt%adv_stream) w = stream_share(ci, cj, 9 - k, qc, w)
+          if (opt%fwd_corner) w = w * (1.0 - crn_at(ci, cj, ci - din(k), cj - djn(k)))
         end if
       end if
       if (w < 1.0) dc = (1.0 - w) * (path_value(ci, cj, k, 1.0, ue) - ue)
@@ -2154,6 +2256,7 @@ contains
         if (w < 0.0) then
           w = donor_share(in, jn, k)
           if (opt%adv_stream) w = stream_share(in, jn, k, -qn, w)
+          if (opt%fwd_corner) w = w * (1.0 - crn_at(in, jn, in + din(k), jn + djn(k)))
         end if
       end if
       if (w < 1.0) dn = (1.0 - w) * (path_value(in, jn, 9 - k, -1.0, ue) - ue)
@@ -2685,12 +2788,13 @@ contains
     r = vwall_between(g, s, mri, mrj, moi, moj)
   end function
 
-  ! セル (ri, rj) から見て、隣のセル (oi, oj) が運動量の供給元になれるか(adv_prepare_mc の ok_from と同じ。§134)
+  ! セル (ri, rj) から見て、隣のセル (oi, oj) が運動量の供給元になれるか(adv_prepare_mc の ok_from と同じ。§134・§232)
   pure function ok_from(ri, rj, oi, oj) result(ok)
     integer, intent(in) :: ri, rj, oi, oj
     logical :: ok
     ok = cell_ok(oi, oj)
     if (ok .and. chn%have_vwall) ok = .not. walled(ri, rj, oi, oj)
+    if (ok .and. opt%fwd_corner) ok = crn_at(ri, rj, oi, oj) < 1.0
   end function
 
   pure function hcell(ci, cj) result(h)
