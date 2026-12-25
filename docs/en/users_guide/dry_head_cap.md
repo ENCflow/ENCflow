@@ -178,6 +178,22 @@ as with 2, water does not climb onto a bank above the water level
   ([Advection schemes](advection.md#445-limits-of-the-default-rules) §4.4.5,
   [test/rivsect](../../../test/rivsect/en/README.md)). 5 together with
   `f_hcap_upwind = 3` makes it smaller (§4.2).
+- **Edges of a channel where sand is deposited.** The cap acts only on the flow of
+  water. With the default distribution of the bed load (`fluv_route = 0`) the
+  sand flux of an edge comes from the velocities and depths of the two cells,
+  so when less water passes over a climbing edge, the sand does not decrease in
+  proportion. Sand keeps reaching the shallow bank just outside the channel, and
+  the bank can grow to the water surface while only one cell wide and close the
+  channel. In a run where a river 30 m wide (6 cells of 5 m) enters the sea, no mouth
+  bar formed, and the channel extended straight offshore between narrow banks.
+  With cells of half the size (2.5 m) the bank stays 0.6–0.7 m below the water
+  surface, and the sand spreads sideways into a mouth bar (whether the cap is 2 or
+  4). On the 5 m grid too, with `f_dry_head_cap = 2`, or with `fluv_route = 1`,
+  which lets the bed load follow the discharge of water through the edge
+  ([sediment and landform change](geomorph.md#bedload-f_fluvial)), the bank does not
+  grow to the surface and a mouth bar forms. In a run where sand is deposited along
+  the edges of a channel, check with a finer grid or with one of these two settings
+  whether the growth of the banks changes (developer.md §241).
 - **Differences from 2.** Compared with 2, the results with 3 change; for
   example, the downstream peak falls by the amount that the step at the onset
   of spilling had added (how to reproduce earlier results is in §7).
@@ -476,14 +492,16 @@ mechanism has not been investigated; developer.md §194.9).
 ## 7. Changes that altered results (for comparing with earlier versions)
 
 With the same input, versions before the following dates give different results. As a guide when comparing with
-results run earlier, the changes to the default of `f_dry_head_cap` are listed (newest first). "Settings that reproduce
-earlier results" state the defaults before that date explicitly. Also return the three switches of the advection term
+results run earlier, the changes to the default and the rules of `f_dry_head_cap` are listed (newest first). "Settings that
+reproduce earlier results" state the defaults before that date explicitly (an empty cell is a change that no setting
+reverts). Also return the three switches of the advection term
 (`f_advection_donor`, `f_advection_bend`, `f_advection_lateral`) to the defaults before that date (returning only one
 gives a combination that is not meant to be used; §8.2 and §9 of [Advection schemes](advection.md)). The development
 record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-25 | with 3 or more, the speed of the flow that enters the donor cell (§3) is taken from the edge upstream on the line also at the boundary faces of a lateral Neumann edge (type 3 of the edge boundaries), reading the mirror outside the grid | the flow near a type 3 edge that a shoreline or a step reaches. Before, this speed was taken as 0, so the cap was stronger only in the row at the edge, and on a beach uniform alongshore the rows differed by 1 mm in depth and 1 cm/s in velocity | | §240 |
 | 2026-11-21 | the default 3 → 4 (together with the change of the three defaults of the advection term) | in a one-cell-wide channel oblique to the grid, water no longer gets too early onto a bank ahead of a diagonal link (§4.1; [test/stairbank](../../../test/stairbank/en/README.md)) | `f_dry_head_cap = 3` (together with `f_advection_donor = 3`, `f_advection_bend = 1` and `f_advection_lateral = 1`) | §112.11, §113, §114 |
 | 2026-11-16 | the default 2 → 3 (together with `f_advection_lateral` 0 → 1) | the time and amount at which channel water starts to spill onto a bank no longer depend on the time step, and the downstream peak falls by the amount that the step at the onset of spilling had added (§5.2). In steep stepped channels, the head of the flow no longer far exceeds the upstream water level (§5.3) | `f_dry_head_cap = 2` (together with `f_advection_donor = 3`, `f_advection_bend = 1` and `f_advection_lateral = 0`) | §110.24, §110.30, §110.32 |
 | 2026-11-13 | the default 1 → 2 | channel water below a thinly wet bank no longer climbs onto it (§5.1). In rain-wetted steep valleys (rainfall runoff on a real DEM) and at run-up fronts the results change (the differences in the Chichibu regression case are in [test/chichibu](../../../test/chichibu/en/README.md)) | `f_dry_head_cap = 1` (together with `f_advection_donor = 3`, `f_advection_bend = 0` and `f_advection_lateral = 0`) | §108 |

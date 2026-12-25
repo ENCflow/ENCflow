@@ -226,12 +226,12 @@ cd examples/tsunami_harbor
 make              # link the executables and build the inputs and settings of all cases (make_init.py)
 make run          # compute fix, mov_ik and mov_lin in turn
 make figs         # figures (Japanese and English) and tables (English)
-make sens         # the 13 sensitivity cases ("Sensitivity"; optional)
+make sens         # the 14 sensitivity cases ("Sensitivity"; optional)
 ```
 
 On a computer with 4 threads, `make run` takes about 35 minutes (fix 5 min, mov_ik 15 min, mov_lin 14 min) and
-`make sens` about 4 hours 55 minutes (on the 5 cm grid, fix_dx5 40 min and mov_lin_dx5 1 hour 45 min; the eleven 10 cm
-cases 2 hours 30 minutes). The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`.
+`make sens` about 5 hours (on the 5 cm grid, fix_dx5 40 min and mov_lin_dx5 1 hour 45 min; the twelve 10 cm
+cases 2 hours 35 minutes). The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`.
 `plot_results.py` uses only the cases whose computation has finished for the figures and tables. The warning
 `geomorph: fluvial supply limiter (soil depth) fired in … cell-updates` at the end of the movable-bed cases counts the
 cell updates in which the bedload outflow from sand thinly deposited on the fixed bed outside the movable bed was held to
@@ -394,11 +394,12 @@ the measured mean is shallower than that of each run because the deepest point d
 
 ## Sensitivity
 
-`make sens` computes 13 cases with changed settings. The values are copied from the tables of `plot_results.py`.
+`make sens` computes 14 cases with changed settings. The values are copied from the tables of `plot_results.py`.
 
 | Case | What is changed |
 |---|---|
 | `fix_raw` | fixed bed; the offshore water level is given without smoothing |
+| `fix_corner` | fixed bed; the passage-width adjustment with the corner rule for walls (`f_opening_dynamic = 4` in `&list_enc`; the default is 3) |
 | `fix_dx5` | fixed bed; 5 cm grid (time step 0.008 s) |
 | `mov_bl` | movable bed; bedload only (suspended load not computed) |
 | `mov_ik_nobl` | movable bed; suspended load (Itakura-Kishi) only (bedload not computed) |
@@ -421,6 +422,7 @@ moving average; the RMSE is over 25 to 100 s, except the last column over 90 to 
 | measured | 9.0 | — | — | — | — |
 | fix | 7.9 | 1.04 | 0.103 | 0.106 | 0.58 |
 | fix_raw | 8.0 | 1.05 | 0.102 | 0.106 | 1.28 |
+| fix_corner | 7.3 | 1.13 | 0.105 | 0.106 | 0.60 |
 | fix_dx5 | 7.5 | 1.13 | 0.107 | 0.116 | 0.59 |
 
 - **Smoothing the offshore water level** (fix_raw): the comparison over 25 to 100 s hardly changes when the water level
@@ -435,6 +437,13 @@ moving average; the RMSE is over 25 to 100 s, except the last column over 90 to 
   7.5 cm (7.9 cm on the 10 cm grid) and the RMSE of the water level 1.13 cm (1.04 cm); the arrival of the bore hardly
   changes (within 0.2 s). The differences of the water levels and the flow in the harbor from the measurement are not
   explained by the grid size.
+- **Corner rule for walls** (fix_corner): it moves the computation away from the measurement. Less water rounds the
+  corners of the two breakwater tips at the mouth into the harbor, and the maximum level drops by 0.3 to 0.8 cm at all 9
+  points (mean 7.3 cm; measured 9.0 cm). The peaks of the strong flows hardly change (u at D04 from 0.64 to 0.63 m/s, v
+  at A12 from −0.37 to −0.41 m/s, u at D12 unchanged at −0.43 m/s). This setting brings the steady flow through an
+  opening in a wall close to the fine-grid solution
+  ([Passage width](../../../docs/en/users_guide/passage_width.md#corner-rule) §5.4), but here it only lowers the level in
+  the same direction as the 5 cm grid does; it does not explain why the level is lower than the measured one.
 
 ![Bed change of the movable-bed sensitivity cases](figs/bedchange_sens.webp)
 
@@ -596,7 +605,9 @@ mean bed change of the 12 points around the centre of the eddy (x 28.1 to 29.6 m
   breakwaters), ±20 % from the mean. The differences between the computation and the measurement should be read against
   this range.
 - **Water level and flow in the harbor**: the maximum water level is a little over 10 % low and the peaks of the strong
-  flows are 50 to 80 % of the measured ones. The weaker flow may also be part of why the erosion at the tips is shallow.
+  flows are 50 to 80 % of the measured ones. Neither a finer grid nor another treatment of the corners at the breakwater
+  tips brings the water level closer to the measurement (fix_dx5 and fix_corner in "Sensitivity"). The weaker flow may
+  also be part of why the erosion at the tips is shallow.
   The boundary is given the 1 s moving average of the water level at the offshore gauge, so the waves with periods shorter
   than 1 s and the 0.4 m offset between the gauge and the boundary have no effect. The measured velocity at AA3 is not
   used, so whether the discharge entering through the boundary is right has not been checked.

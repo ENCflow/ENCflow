@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""confluence_backwater の図と数表(事前に make run・make coarse・make steady・make junction を計算しておく)。
+"""confluence_backwater の図と数表(事前に make run・make coarse・make steady・make junction を計算しておく。
+壁の角の規則の数表は、make junction_corner を計算してあれば出る)。
 
   figs/mechanism.png  支川の背水による氾濫の模式図(縦断と平面。平面は本編の地形を使う。計算結果は使わない)
   figs/setup.png      地形と計測の位置、支川の口の横断、流量の時系列
@@ -735,11 +736,13 @@ def angle_theory(dx, theta, qm, qt, h, x1, x3, h2):
     return hm, he
 
 
-def angle_table():
+def angle_table(tag=""):
+    """合流角のケースの水位・損失の数表。tag = "_corner" は壁の角の規則を足したケース(make junction_corner)"""
     rows = []
     for name, dx, theta, qm, qt in (("a45", 10.0, 45, 600, 400), ("a90", 10.0, 90, 600, 400), ("a135", 10.0, 135, 600, 400),
                                     ("b45", 10.0, 45, 300, 700), ("b90", 10.0, 90, 300, 700), ("b135", 10.0, 135, 300, 700),
                                     ("fa90", 5.0, 90, 600, 400), ("fa135", 5.0, 135, 600, 400)):
+        name += tag
         if not have(name, "junction"):
             continue
         n = jlast(name)
@@ -964,12 +967,14 @@ def tables():
         for name, y0, h0, dmax, ext_c, ext_t, *_ in rows:
             print(f"  {name}: starting point {y0:.0f} m, depth {h0:.3f} m, max difference from the theory {dmax:.3f} m, "
                   f"extent of the backwater (+0.1 m): computed {ext_c:.0f} m, theory {ext_t:.0f} m")
-    rows = angle_table()
-    if rows:
+    for tag, note in (("", ""), ("_corner", "; with the corner rule, f_opening_dynamic = 4")):
+        rows = angle_table(tag)
+        if not rows:
+            continue
         print("== Table 4 Junction angle (main river upstream = level 150 m above the confluence, tributary mouth = level 100 m "
-              "from the mouth; p = (h − no loss)/(momentum − no loss))")
+              f"from the mouth; p = (h − no loss)/(momentum − no loss){note})")
         for r in rows:
-            print(f"  {r['name']:6s} Δx {r['dx']:4.0f} m {r['qm']}:{r['qt']} {r['theta']:3d}°  main river upstream {r['e_main']:.3f} m  "
+            print(f"  {r['name']:12s} Δx {r['dx']:4.0f} m {r['qm']}:{r['qt']} {r['theta']:3d}°  main river upstream {r['e_main']:.3f} m  "
                   f"tributary mouth {r['e_trib']:.3f} m  "
                   f"depth {r['h1']:.3f} (theory: momentum {r['hm']:.3f}, no loss {r['he']:.3f}, p = {r['p']:.2f})  "
                   f"max velocity on the opposite bank {r['vopp']:.2f} m/s  "

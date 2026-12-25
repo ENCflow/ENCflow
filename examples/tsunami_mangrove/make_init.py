@@ -12,6 +12,7 @@
          _vert = 根の前面の面積を、根の鉛直の広がりだけで見積もる(根を流れに平行に置いた下限。既定は向きで平均)
          _zp100 = 棚の高さを 1.00 m にする(既定 0.993 m。1 m は論文の本文の値)
          _dx10 = 格子 10 cm(既定 5 cm)
+         _corner = 壁の角の規則を足す(&list_enc の f_opening_dynamic = 4。既定 3)
   param.txt は m8_erf2(格子 5 cm)の注釈付きの雛形で、ほかのケースの param_<ケース>.txt は、時間刻み・入力・結果の
   場所の行と初期水位の行を差し替えて書く。
 
@@ -76,7 +77,7 @@ CONFIGS = ("m0", "m4", "m8")
 WAVES = ("erf1", "erf2", "erf3")
 CASES = [f"{c}_{w}" for w in WAVES for c in CONFIGS]
 SENS = ["m4_erf2_cd05", "m4_erf2_cd2", "m8_erf2_cd05", "m8_erf2_cd2", "m8_erf2_vert", "m0_erf2_zp100",
-        "m8_erf2_zp100", "m0_erf2_dx10", "m8_erf2_dx10"]
+        "m8_erf2_zp100", "m0_erf2_dx10", "m8_erf2_dx10", "m0_erf2_corner", "m4_erf2_corner", "m8_erf2_corner"]
 WAVE_TITLE = {"erf1": "ERF1(scale factor 400)", "erf2": "ERF2(scale factor 300)",
               "erf3": "ERF3(scale factor 200。林の沖で砕ける)"}
 CONFIG_TITLE = {"m0": "樹林なし", "m4": "4 列 50 本", "m8": "8 列 100 本"}
@@ -84,10 +85,10 @@ CONFIG_TITLE = {"m0": "樹林なし", "m4": "4 列 50 本", "m8": "8 列 100 本
 
 def parse_case(name):
     """ケース名から (配置, 波, 格子, 感度の印の集合) を返す"""
-    m = re.fullmatch(r"(m0|m4|m8)_(erf1|erf2|erf3)((?:_cd05|_cd2|_vert|_zp100|_dx10)*)", name)
+    m = re.fullmatch(r"(m0|m4|m8)_(erf1|erf2|erf3)((?:_cd05|_cd2|_vert|_zp100|_dx10|_corner)*)", name)
     if not m:
         sys.exit(f"make_init.py: unknown case {name}")
-    tags = set(re.findall(r"_(cd05|cd2|vert|zp100|dx10)", m.group(3)))
+    tags = set(re.findall(r"_(cd05|cd2|vert|zp100|dx10|corner)", m.group(3)))
     if m.group(1) == "m0" and tags & {"cd05", "cd2", "vert"}:
         sys.exit(f"make_init.py: case {name} has no forest to scale")
     dx = 0.10 if "dx10" in tags else DX_BASE
@@ -100,7 +101,8 @@ def case_title(name):
     t = f"{CONFIG_TITLE[cfg]}、{WAVE_TITLE[wave].split('(')[0]}"
     t += "".join(s for k, s in (("cd05", "、C_D·a を 1/2"), ("cd2", "、C_D·a を 2 倍"),
                                 ("vert", "、根の前面の面積を鉛直の広がりだけで見積もる"),
-                                ("zp100", "、棚の高さ 1.00 m")) if k in tags)
+                                ("zp100", "、棚の高さ 1.00 m"),
+                                ("corner", "、壁の角の規則(f_opening_dynamic = 4)")) if k in tags)
     return t + f"、格子 {dx * 100:g} cm"
 
 
@@ -342,6 +344,11 @@ def write_param(name, ddir, dx, geo, bfile, swl):
     missing = set(rep) - done
     if missing:
         sys.exit(f"make_init.py: param.txt has no line for {sorted(missing)}")
+    if "corner" in tags:                                       # 雛形にない &list_enc を足す(既定の設定で動く雛形のままにする)
+        k = next(i for i, s in enumerate(out) if s.lstrip().startswith("fn_initial"))
+        out.insert(k, put("  fn_enc = 0", "'-'", "ENC の設定(下の &list_enc)"))
+        out = "\n".join(out).rstrip().splitlines()
+        out += ["", "&list_enc", put("  f_opening_dynamic = 0", "4", "塞がれた開口の振り替えに、壁の角の規則を足す(既定は 3)"), "/"]
     with open(os.path.join(HERE, f"param_{name}.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip() + "\n")
 

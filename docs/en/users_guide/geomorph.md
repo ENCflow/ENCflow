@@ -282,8 +282,10 @@ geometric pass widths. In a flow uniform across the section the bed changes of t
 (when `fluv_diagratio` and `p_diagratio` have the same default value; in [test/fluvroute](../../../test/fluvroute/en/README.md)
 the largest difference is 0.3 mm against a mean bed change of 1.1 mm, excluding the inlet and the outlet), and in the steep
 valley the oscillation hardly grows away from the inlet and the outlet (near both ends second differences remain, and the
-bed just upstream of the outlet falls in steps of two cells). It cannot be combined with the wave-driven bed load
-(`f_wfsed = 1`). The default is 0.
+bed just upstream of the outlet falls in steps of two cells). It also keeps sand from reaching the shallow bank at the
+edge of a channel without the water and building the bank up to the surface ([cap on the edge depth](dry_head_cap.md#4-limits-of-3)
+§4, "Edges of a channel where sand is deposited"). It cannot be combined with the wave-driven bed load (`f_wfsed = 1`).
+The default is 0.
 
 **Cap of the shear on climbing steps (fluv_stepcap).** With `fluv_stepcap = 1`, on edges where the flow climbs a step higher than half the depth of the
 supplying cell (such as a deep pool in front of the crest of a dam or weir), the edge shear is
