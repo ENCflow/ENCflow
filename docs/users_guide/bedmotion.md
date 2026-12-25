@@ -246,6 +246,11 @@ cd <ケースの dir_data> && <path>/fault2disp fault2disp.txt
 保持します。時刻歴ありとの差は震源近傍の到達時刻と波高に現れます
 (例題での大きさは[解説](bedmotion_models.md) §2)。
 
+<strong>地盤が動き終わった状態から始める</strong>なら、この機能を使わずに、標高を変位の後の値、
+初期水位を変位と同じ分布(`f_htype = 3`、`fn_hinit`)で与えることもできます。
+海の水深は変位の前と同じで、水面だけが変位の形になります
+(例題 [okushiri_tsunami](../../examples/okushiri_tsunami/README.md))。
+
 ## 5. 応用 C: 解像堤防の破堤
 
 堤防の表し方は 2 つあります。河道セルと堤内地セルの境界に立てる
@@ -485,6 +490,9 @@ python3 make_breach.py --z z.txt --cols 21 22 --rows 48 52 --floor-col 23 \
   湾口の分岐断層(岬が最大 1.0 m 隆起)の 3 セグメント。沿岸の地盤変動が
   起こす擾乱が沖の津波より 7〜8 分早く海岸に現れ、沈降した湾奥の平野の
   浸水が早まる。
+- [examples/okushiri_tsunami](../../examples/okushiri_tsunami/README.md):
+  1993 年の奥尻島の津波。公表された地盤の変位を、変位の後の地形と初期水位で
+  与え(この章の機能は使わない)、遡上高を現地の計測と比べる。
 - [examples/levee_breach](../../examples/levee_breach/README.md):
   天端の低い区間からの越水で解像堤防が破堤し(中央が先に深くなり、
   1 時間で 150 m に拡幅)、堤内地の氾濫と破堤口近くの家屋の流失に至る。

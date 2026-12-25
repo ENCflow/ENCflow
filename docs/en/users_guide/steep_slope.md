@@ -807,7 +807,7 @@ the maximum velocity V9999) with speeds along the slope needs a conversion.
   the surface of deep water is nearly horizontal and the vertical hydrostatic pressure
   (Yuan et al.'s $`g' = g`$) is correct, but ENCflow slows the wave speed by a factor
   $`\cos\theta`$ with $`g_e < g`$. The tsunami examples (examples/tsunami_coast,
-  tsunami_fault) set `f_gravity_correction = 0`. examples/landslide_tsunami, where a
+  tsunami_fault, monai_valley, okushiri_tsunami) set `f_gravity_correction = 0`. examples/landslide_tsunami, where a
   landslide enters a lake, has both states in one computation: the flow of the
   landslide material needs the correction and the waves of the lake do not (the
   correction on the 0.4 slope edges of the lake shore changed the leading wave from

@@ -224,6 +224,7 @@ object 部に `~grid<k>` を付けます(`surface_water~grid1__depth` = 格子 1
 - [test/bmi_nest](../../test/bmi_nest/): BMI からのネスト系の受け入れ試験。
 - [examples/nest_reflect](../../examples/nest_reflect/): 比 3・5 の双方向ネストで界面を横切る波の検証(一様細格子との比較。README に図)。
 - [examples/monai_valley](../../examples/monai_valley/README.md): 狭い谷を駆け上がる津波の模型実験を、谷のまわりだけ細かい子格子で計算し、遡上高を計測と比べる例題。
+- [examples/okushiri_tsunami](../../examples/okushiri_tsunami/README.md): 津波を波源(450 m)から島の海岸(50 m)まで入れ子の格子で計算し、遡上高を現地の計測と、島の全体を 50 m の 1 枚の格子で計算した値と比べる例題。
 
 ## 参考文献
 

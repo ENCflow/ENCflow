@@ -267,6 +267,7 @@ the same conditions. The acceptance test is [test/bmi_nest](../../../test/bmi_ne
 - [test/bmi_nest](../../../test/bmi_nest/en/README.md): acceptance test of a nested system driven through BMI.
 - [examples/nest_reflect](../../../examples/nest_reflect/en/README.md): waves crossing the interface of two-way nests with ratios 3 and 5, compared with a uniform fine grid (figures in the README).
 - [examples/monai_valley](../../../examples/monai_valley/en/README.md): a scale-model experiment of a tsunami running up a narrow valley, computed with a finer child grid around the valley only; the run-up is compared with the measurements.
+- [examples/okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md): a tsunami computed from its source (450 m) to the coast of an island (50 m) with nested grids; the run-up is compared with field measurements and with a run that covers the whole island with a single 50 m grid.
 
 ## References
 
