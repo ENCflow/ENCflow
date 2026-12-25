@@ -356,11 +356,11 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "4e59cb769a87d9c98e861367803b11dcafe7ad175c4ee83a24e6ed6a8aeb3a4c",
-      "target_sha256": "9ad57117f6f11218e3143fe57155f72cc9bb5fa33c651badfb277419b9e15fa6",
-      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
+      "source_sha256": "ea8b07338c463e77cea6a0d299e7379b935b38756c8259e82f997954694c9b55",
+      "target_sha256": "5a4222116f4d8b9fbfd391f0d22206cc8c5483a707120b745d0cac6d732eb0b9",
+      "reviewer": "Claude (Claude Code session; the link to examples/reservoir_sediment was re-pointed and flushing was added to its row of the example table in both languages, developer.md §233)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
@@ -401,11 +401,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "3a387e5c722fd31f28a517f70a716476dec6b6e7babda68a60e3cd3552871573",
-      "target_sha256": "5d06da75ff1a836afed6dd4ae398b13c51fe2c08ed774c75c568d83dd601d9b4",
-      "reviewer": "Claude (Claude Code session; changed section numbers compared)",
+      "source_sha256": "7fec4224c78cf8e31499f82f6947100cc7c0fae8bd7c5b6bd90ca9d811220c7d",
+      "target_sha256": "1c51cec7cae27702b1cddd12323a2a318ae9ae2804a5a9a205fc2d461bbd72a0",
+      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/initial.md",
@@ -437,11 +437,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "bd81028f631c08fbb2f4e43e343c4a81e2d749b855d5074cf8db0b664128556a",
-      "target_sha256": "9679006300205d1c582443c9a93f7e81ff2070b9923745c037f57e13235fb0d2",
-      "reviewer": "Claude (Claude Code session; merge of main: the edits of both sides are in different places of the page, each pair was compared by its own session, and the merged change equals main's change in both languages; compared by script)",
+      "source_sha256": "59ed39d5810c9c5f7f5fa8b77e07d37ff5c754b81fd114aa54e14683f2c4b6ee",
+      "target_sha256": "5be5e3024dc7c468862ec521b1e5cf8123c1f7f7adcb598994bec279f4cc42da",
+      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "8ff5e97d9e910b41dedcbfa08093d3f4e7f9040732b7599a7fb2b7561a02f467",
-      "target_sha256": "7fbb949de7ca8a7388564327531fbdf154b0ac65ec2d14a11809678c12497e5f",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "f2e806ddb60da5a9eaec7f8a5288746607b07f526becb72a8ded9a5ac0a83840",
+      "target_sha256": "fcba0dc27127dacd723ce4d259385bcd7d455cc8d3e70613c4e56083b73b4cb2",
+      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -2381,20 +2381,20 @@
     {
       "source": "examples/debris_dam/README.md",
       "target": "examples/debris_dam/en/README.md",
-      "source_sha256": "4eb32c2f7731ca4b6797ee41b24e5890e02726d17809de422b337ee127278468",
-      "target_sha256": "52cc9b0f03047610b4161c75766af97afc37bf17faca14581ba84a84c1b75df4",
-      "reviewer": "Claude (Claude Code session; compared the rewritten slide0 explanation in the bullet on the slope-stability options: both now say that without the options the test uses the formula assuming slope-parallel seepage, with the same values and the link to the same guide subsection; the en paragraph was rewrapped; no other text changed)",
+      "source_sha256": "5b64a86d19bcdbaa2ae79d736d61ae760540b29139d88005d03ea3982bb33352",
+      "target_sha256": "1031a013a125f93e54dba24ca6f65e3c0dc2f1dc2f735213ee7ea0bbba618771",
+      "reviewer": "Claude (Claude Code session; entry page written in both languages for the split into entry page, first half and second half, developer.md §233; paragraphs, tables, numbers, links and setting names compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/debris_dam/breach.md",
       "target": "examples/debris_dam/en/breach.md",
-      "source_sha256": "6b264e2ca410b37ab2c0c7f0c1d0618c112d96d7e7ed3a1e219d9b9449c8ba94",
-      "target_sha256": "2bcccf19d6ab145a2edc3d3f9f0806ce30665f0822b0c414899d31acfdd7fb9a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "08b88a05a3cc5274235d98b5bdf822372e0e4bdc3c893b850183f237de359861",
+      "target_sha256": "ec12352c6fbf0487e3ebfa9b75461f87b2be53a5023179c55f0d9d8d961b2e0a",
+      "reviewer": "Claude (Claude Code session; page reorganised in the same way in both languages, developer.md §233: new introduction, mechanisms and settings sections and links compared, the rest of the text is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/debris_dam/figs/breach_seq.png",
@@ -2512,6 +2512,15 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/debris_dam/formation.md",
+      "target": "examples/debris_dam/en/formation.md",
+      "source_sha256": "2607304573e760448637e117a1a9652eb60866484b6c02c5f4a85666896bd4d8",
+      "target_sha256": "4986d3d67a3a7aa56f940e18e85344bf4ee921641e4785f14b1dc4c17c0309f3",
+      "reviewer": "Claude (Claude Code session; page reorganised in the same way in both languages, developer.md §233: new introduction, mechanisms and settings sections and links compared, the rest of the text is unchanged)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/debris_fan/README.md",
@@ -3056,11 +3065,11 @@
     {
       "source": "examples/ea_2d_benchmark/test5/README.md",
       "target": "examples/ea_2d_benchmark/test5/en/README.md",
-      "source_sha256": "c4ceb30441a0ee1bc930a93a3de182b1f206ad941912c75cdd29428217db0847",
-      "target_sha256": "6a0925ffc0ce2c514079e99652843985a840faaf0dee9ae9799b9a921187c329",
-      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "source_sha256": "049465827772722d2ad8c6a0b15adfc8ba636bbeb6286eb44c7292ac02654ced",
+      "target_sha256": "d6d1d4da4bd38fd486a9c176641841934907d06f7d20fcd4d39ced3cd9dc8032",
+      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/ea_2d_benchmark/test5/figs/maps.webp",
@@ -4559,11 +4568,11 @@
     {
       "source": "examples/reservoir_sediment/README.md",
       "target": "examples/reservoir_sediment/en/README.md",
-      "source_sha256": "6128a9c442760e056acd68c19fc20d682a1abaf2385fdd6186a3201c57238b53",
-      "target_sha256": "694e2a79fe8031adcabcbdfc78de5cd1cc6fd3a2bccae19fdcd84666d6a338e5",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "89ed7455565331226184c7c2f16024aba88c16684f6204c73602b7bf22a2ab3e",
+      "target_sha256": "cf9a4e6dc3a25a3fcee95ee6488db984a74a64ec607a147e965c00cf399d7785",
+      "reviewer": "Claude (Claude Code session; entry page written in both languages for the split into entry page, first half and second half, developer.md §233; paragraphs, tables, numbers, links and setting names compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/reservoir_sediment/figs/annual.png",
@@ -4658,11 +4667,20 @@
     {
       "source": "examples/reservoir_sediment/flushing.md",
       "target": "examples/reservoir_sediment/en/flushing.md",
-      "source_sha256": "0673ea009ba73484c44bafe751db5169b6a42c3b1f3b1df2c31d34693b8ab908",
-      "target_sha256": "0e3ea9d5d8ff3c16fde6b02bf855e9841ea55ff7cc11701bb2fed7844a5fbe23",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "a41d1f98151a977a1d67cca2203e7e875039ccdca2e500136260a7d39476b849",
+      "target_sha256": "02806af1b00411f2949f59e28392d4f05dda2dec204d19220971a4df5e7b7e01",
+      "reviewer": "Claude (Claude Code session; page reorganised in the same way in both languages, developer.md §233: new introduction, mechanisms and settings sections and links compared, the rest of the text is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/reservoir_sediment/sedimentation.md",
+      "target": "examples/reservoir_sediment/en/sedimentation.md",
+      "source_sha256": "954e57c14bd0415e40e0f45211810b1e58712878bf25e2d5f04a7bfbc2b14d82",
+      "target_sha256": "0403a854fe501a04b834be4cdc86b653d44afe9da2d3a6b10b6d3adb652c45db",
+      "reviewer": "Claude (Claude Code session; page reorganised in the same way in both languages, developer.md §233: new introduction, mechanisms and settings sections and links compared, the rest of the text is unchanged)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/retention_basin/README.md",
@@ -4910,11 +4928,11 @@
     {
       "source": "examples/sediment_bypass/README.md",
       "target": "examples/sediment_bypass/en/README.md",
-      "source_sha256": "f617331f34c7e6266681fb3fb65f4c3faca49830d32dbd59419f822883007aba",
-      "target_sha256": "56cc35bbba316d2b961184e2a2bbe69622dfab2bb64a22f07a44a41e3143669a",
-      "reviewer": "Claude (Claude Code session; new example sediment_bypass: Japanese and English text compared section by section, same numbers, tables and links)",
+      "source_sha256": "96f318010588cffd147fd00806b6d6fad7303c09c9c4e2d3ef53c544c62ede13",
+      "target_sha256": "1d0f96ee6cf81abd69b706c3e276a3c6dcf47c9b389fe26982a007ce5b1508b4",
+      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/sediment_bypass/figs/capacity.svg",
@@ -7682,11 +7700,11 @@
     {
       "source": "test/dbmix/README.md",
       "target": "test/dbmix/en/README.md",
-      "source_sha256": "35d6a58887f7712dd3ac35156b8b8db0fd9456eba5c7bccdab7ee1e7fc949eac",
-      "target_sha256": "8f9c7b2215dfd95a5954e7b5580118690f094ea22ca7361915be7b71782b3eaf",
-      "reviewer": "Claude (AI assistant); only the cited section number of docs/developer.md changed (200 -> 201) on both sides since the last review",
+      "source_sha256": "22b3b4e2c853d98e8f41000a7f73c851cd8f35c486e83a27f833a098c65a2b8c",
+      "target_sha256": "ed8a18be738c0f7fb877c99d56a99db54202aef55f25122f9c58ec6021aad9c8",
+      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/dbmix/figs/result_checks.webp",

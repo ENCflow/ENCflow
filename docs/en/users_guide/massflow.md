@@ -476,7 +476,7 @@ composition).
 
 The transport capacity of gentle reaches changes several-fold depending on which formula is used down to
 which slope, and the speed of the breach of a natural dam changes accordingly.
-The second half of [examples/debris_dam](../../../examples/debris_dam/en/README.md) compares computations with
+The second half of [examples/debris_dam](../../../examples/debris_dam/en/breach.md) compares computations with
 and without bed load and with and without the equilibrium concentration for gentle slopes (`f_dbimm`); for the
 same dam the peak discharge changes by a factor of 1.7. A formula that connects the two regimes (a
 composition without double counting) is not implemented.
@@ -893,7 +893,7 @@ to the bed, become saturated and be fluidised again, back and forth.
 - 1 judges by the thickness of the sediment on the cell, not by the concentration alone, because with
   the concentration alone a film only a few centimetres thick keeps the unstable layer under it from
   being judged (in a computation that judged by the concentration alone on the failure slope of the
-  [natural-dam example](../../../examples/debris_dam/en/README.md), 13,000 m³ of the 150,000 m³ of colluvium
+  [natural-dam example](../../../examples/debris_dam/en/formation.md), 13,000 m³ of the 150,000 m³ of colluvium
   stayed unjudged under a film a few centimetres thick; developer.md §28.24). 2 is a
   retired value; specifying it stops the run (use 1; differences from earlier versions in §8).
 
@@ -910,7 +910,7 @@ saturated.
 
 Panels (a) and (b) show the safety factor when the judged depth is shallower than the soil layer, and panels (c) and
 (d) the condition under which the step left by fluidising one cell makes its neighbour fail. The curves are the
-formula and the points the computations of the [natural-dam example](../../../examples/debris_dam/en/README.md).
+formula and the points the computations of the [natural-dam example](../../../examples/debris_dam/en/formation.md).
 When choosing the value, note the following.
 
 - **Do not make it large relative to the grid spacing.** Fluidising one cell to a depth $`d_{\max}`$ leaves a step of

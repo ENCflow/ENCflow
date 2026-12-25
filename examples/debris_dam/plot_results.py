@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """debris_dam の図と数表(事前に make run で全ケースを計算しておく。計算結果のないケースは飛ばす)。
 
-前半(天然ダムの形成と湛水。README.md):
+入口(README.md。ほかに sequence.png と hydro.png も載せる):
   figs/setup.png       地形(本川・盆地・支流・崩壊斜面・集落)と縦断(入力だけ。計算結果を使わない)
+前半(天然ダムの形成と湛水。formation.md):
   figs/sequence.png    基本ケースの経過(崩壊の前 → 土石流 → せき止め → 湛水)
   figs/series.png      基本ケースの時系列(雨と崩壊、土砂の行き先、湖の水位と堤体の高さ、流量)
   figs/formation.png   堤体のできかたの比較(間隙水の扱い・斜面安定判定の選択子・判定する深さ・格子間隔)
@@ -16,7 +17,7 @@
   figs/conditions.png  条件を変えた決壊の流量(湛水量・流入量・粒径と侵食係数・土砂を運ぶ式)
   figs/breach_sum.png  ピーク流量と立ち上がりの時間、経験式との比較
   figs/mixed.png       粒度の幅を持つ堤体の決壊と、決壊のあとの 3 時間
-数表(標準出力): 各ケースの指標。README.md・breach.md の表はここから写す。
+数表(標準出力): 各ケースの指標。formation.md・breach.md の表と、README.md の要約の値はここから写す。
 引数 en で英語ラベル版を en/figs/ に描く(データと描画処理は共通)。
 """
 import os

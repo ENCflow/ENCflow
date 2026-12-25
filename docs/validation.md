@@ -397,14 +397,14 @@
 | 崖に刻まれる谷の間隔 | 線形理論(独自の侵食の式の線形化。最も育つ波長は相関長の 4.4 倍) | 波長 4 m の凹凸は 0.67 倍に減り、20 m は 2.59 倍に育つ。例題の育った谷の間隔は相関長の 5〜6 倍 | [test/splashlc](../test/splashlc/README.md)<br>[badland](../examples/badland/README.md) |
 | 隆起する山の、V 字谷の斜面と渓流 | 斜面と渓流の定常の式 | 斜面の高さ 0.15 % 以内、渓流の勾配 0.4 % 以内 | [mountain_valley](../examples/mountain_valley/README.md) |
 | 水の上に出た砂州の定着の進み方 | 成長の式の解析解 | 4.0e-14・6.4e-13 | [test/fixation](../test/fixation/README.md) |
-| 貯水池が濁りを捕まえる割合 | 沈降の理論(流れの中を沈む粒子) | 0.76〜0.85 倍(巻き上げを止めると 0.94〜0.96 倍) | [reservoir_sediment](../examples/reservoir_sediment/README.md) |
+| 貯水池が濁りを捕まえる割合 | 沈降の理論(流れの中を沈む粒子) | 0.76〜0.85 倍(巻き上げを止めると 0.94〜0.96 倍) | [reservoir_sediment](../examples/reservoir_sediment/sedimentation.md) |
 
 ### 実験・現地観測と比べる
 
 | 対象 | 比べる相手 | 合う所 | 合わない所 | ケース |
 |---|---|---|---|---|
 | 常願寺川の河床の変化 | 縮尺 1/100 の移動床の模型(国総研) | 水位の RMSE の中央値 12 mm(水深 2〜5 cm)。混合粒径で計算した変化の大きさ | 変化の起きる場所(点ごとの相関 0.1〜0.25)。計測のように 1 本の澪筋に流れが集まらず、表層の砂礫が粗くなりすぎる | [joganji_flume](../examples/joganji_flume/README.md) |
-| 貯水池にたまる土砂のデルタの形 | 経験則(日本のダムの観測の範囲。末次 2022) | 上面の勾配が、元の河床の 0.30 倍(観測 1/4〜2/3) | 前面の勾配が 1/3 で、観測の 1/10〜1/40 より数倍急 | [reservoir_sediment](../examples/reservoir_sediment/README.md) |
+| 貯水池にたまる土砂のデルタの形 | 経験則(日本のダムの観測の範囲。末次 2022) | 上面の勾配が、元の河床の 0.30 倍(観測 1/4〜2/3) | 前面の勾配が 1/3 で、観測の 1/10〜1/40 より数倍急 | [reservoir_sediment](../examples/reservoir_sediment/sedimentation.md) |
 
 ### 理論とも計測とも比べていないもの
 

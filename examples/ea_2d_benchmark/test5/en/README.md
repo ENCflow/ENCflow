@@ -166,7 +166,7 @@ One thing at a time is changed from the default run, and levels and speeds are c
   judge the hazard, look at the values of the surroundings and not of one point.
 - **The failure of the dam is not computed.** The discharge over time is the value assumed in the report. To compute a discharge from the
   growth of a breach, see [Dams and lakes](../../../../docs/en/users_guide/structure.md#dams-and-lakes-list_struct_dam) and the example
-  [debris_dam](../../../debris_dam/en/README.md).
+  [debris_dam](../../../debris_dam/en/breach.md).
 - **Sediment and driftwood are not included.** In a real failure the valley floor can be eroded and the flow can carry much sediment
   ([Sediment and bed change](../../../../docs/en/users_guide/geomorph.md)).
 - **No water leaves the valley.** The lower end is a wall as well, so the water always collects there. This is a condition of the report.
