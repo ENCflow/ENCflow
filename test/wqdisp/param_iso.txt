@@ -1,0 +1,56 @@
+!======================================================================
+! wqdisp / iso: どの向きにも同じ分散(wq_disp_t だけ)と、一定の混合 wq_diff の重なり
+!   u22 と同じ格子・雲・流れ。wq_disp_l を省くと、どの向きにも D_T で広がる。wq_diff は、その上に足される
+!======================================================================
+&list_sysparam
+  dt = 0.8
+  tt = 80
+  dt_disp = 20
+  dt_file = 20
+  dt_recrd = 20
+  f_govequation = 2         ! 運動波(勾配と摩擦の釣り合いだけ。全面が等流のままになる)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_wq = '-'
+  dir_data = 'data_wqdisp'
+  dir_result = 'result_iso'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+/
+
+&list_enc
+  f_scalar_scheme = 1       ! 1 次風上(線形なので、分散なしの計算との差をとると、格子の数値拡散がちょうど消える)
+/
+
+&list_geoinfo
+  nx = 95
+  ny = 94
+  dx = 10.0
+  dy = 8.0
+  f_ztype = 1
+  fn_z = 'z_u22.txt'          ! 流れの向きへ 3.57e-4 の勾配(make_wqdisp.py)
+  rn0 = 0.03
+/
+
+! 等流の水深と流速(1 m/s)。u は東、v は南が正
+&list_initial
+  f_htype = 0
+  h0 = 2.0
+  u0 = 0.92387953
+  v0 = -0.38268343
+/
+
+! 四方の辺から自由に流出(上流の辺の乱れが雲に届く前に終わる)
+&list_bound_edge
+  f_bc_n = 1
+  f_bc_s = 1
+  f_bc_e = 1
+  f_bc_w = 1
+/
+
+&list_wq
+  fn_wq_c0 = 'c0_u22.txt'     ! 初めの濃度の雲
+  wq_disp_t = 30.0          ! どの向きにも 30 h u* = 5.02 m2/s
+  wq_diff = 5.0             ! 一定の混合 (m2/s)。合わせて 10.02 m2/s
+/

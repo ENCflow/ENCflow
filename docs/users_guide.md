@@ -109,8 +109,8 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [規定底面運動](users_guide/bedmotion.md)(&list_bedmotion)— 地盤変位の時刻歴で z を強制(断層津波の発生・沿岸の隆起沈降・解像堤防の破堤) <details><summary>解説(1 件)</summary>
   - [規定底面運動の解説](users_guide/bedmotion_models.md) — 変位の時間補間・断層変位場と初期水面・非静水圧との関係・再開と MPI の契約
   </details>
-- [水質](users_guide/wq.md)(&list_wq)— 負荷投入・減衰・沈降・水平混合・蒸発濃縮・Kd 二相分配・地下水経由・貯水池・洗い出し・下水噴出 <details><summary>解説(1 件)</summary>
-  - [水質モデルの解説](users_guide/wq_models.md) — 一次減衰・沈降と Kd 二相分配・浸透同伴と地下輸送・蓄積と洗い出し・貯水池と下水噴出・水平の混合・蒸発濃縮と析出溶解
+- [水質](users_guide/wq.md)(&list_wq)— 負荷投入・減衰・沈降・混合と分散・蒸発濃縮・Kd 二相分配・地下水経由・貯水池・洗い出し・下水噴出 <details><summary>解説(1 件)</summary>
+  - [水質モデルの解説](users_guide/wq_models.md) — 一次減衰・沈降と Kd 二相分配・浸透同伴と地下輸送・蓄積と洗い出し・貯水池と下水噴出・混合と分散・蒸発濃縮と析出溶解
   </details>
 - [土壌雨量指数](users_guide/swi.md)(&list_swi)— 土砂災害警戒の実務指標(気象庁3段タンク。専用ラン)
 - [鉛直不飽和浸透(VZ)流出](users_guide/vz.md)(&list_vz / &list_vz_column / &list_vz_zone)— 山地斜面の降雨流出を共有参照柱の 1 次元 Richards 式で求める(谷 2023)
@@ -120,7 +120,7 @@ ENCflow の設定と実行のしかたを調べるためのリファレンスで
 - [用途集](users_guide/usecases.md) — 現象から使う章・例題と、用途ごとの設定の要点を引く(未対応の現象も明示)
 
 **付録**
-- [全パラメータ索引](users_guide/params_index.md) — 全 929 パラメータの名前から章を引く
+- [全パラメータ索引](users_guide/params_index.md) — 全 931 パラメータの名前から章を引く
 - [検証の一覧](validation.md) — 解析解・実験・現地の観測との比較(合う所・合わない所・比べていないもの)
 
 ---

@@ -38,6 +38,10 @@ module list_wq
     real :: wq_vs = -9999.0                        ! 沈降速度 (m/day。地表水と水田のタンク。行き先は f_wq_settle)
     real :: wq_diff = -9999.0                      ! 水平の混合係数 D (m2/s。地表水の濃度の勾配に
                                                    !   比例する拡散。省略 = 混合なし。§145)
+    real :: wq_disp_l = -9999.0                    ! 流れの方向の分散の係数 α_L (D_L = α_L h u*。無次元。
+                                                   !   省略 = wq_disp_t と同じ = 等方。§243)
+    real :: wq_disp_t = -9999.0                    ! 流れに横断する方向の分散の係数 α_T (D_T = α_T h u*。
+                                                   !   無次元。省略 = 0。両方省略 = 分散なし。§243)
     real :: wq_csat = -9999.0                      ! 溶解度(飽和濃度 mg/L)。超えた分と干上がった
                                                    !   セルの物質を表面蓄積プールへ析出させ、未飽和の
                                                    !   水へ溶かす。省略 = 上限なし(§145)
@@ -110,6 +114,7 @@ subroutine list_wq_read(p, list)
   real :: wq_kd
   real :: wq_thalf, wq_k20, wq_vs
   real :: wq_diff, wq_csat, wq_kdis
+  real :: wq_disp_l, wq_disp_t
   integer :: wq_pt_cell(1:2,1:nwqcmax,1:nwqgmax)
   character(len=maxpathlen) :: fn_wq_pt_cell(1:nwqgmax)
   real :: wq_pt_load(1:nwqgmax)
@@ -138,7 +143,7 @@ subroutine list_wq_read(p, list)
   character(len=1024) :: iom
 
   namelist /list_wq/ f_wq, wq_c0, f_wq_infil, wq_rg, wq_kd, wq_thalf, wq_k20, wq_vs, &
-                     wq_diff, wq_csat, wq_kdis, &
+                     wq_diff, wq_disp_l, wq_disp_t, wq_csat, wq_kdis, &
                      fn_wq_c0, wq_sea_conc, &
                      wq_pt_cell, fn_wq_pt_cell, wq_pt_load, wq_pt_series, &
                      wq_ar_cell, fn_wq_ar_cell, wq_ar_load, wq_ar_series, &
@@ -161,6 +166,8 @@ subroutine list_wq_read(p, list)
   wq_k20 = list%wq_k20
   wq_vs = list%wq_vs
   wq_diff = list%wq_diff
+  wq_disp_l = list%wq_disp_l
+  wq_disp_t = list%wq_disp_t
   wq_csat = list%wq_csat
   wq_kdis = list%wq_kdis
   wq_pt_cell = -9999
@@ -210,6 +217,8 @@ subroutine list_wq_read(p, list)
   list%wq_k20 = wq_k20
   list%wq_vs = wq_vs
   list%wq_diff = wq_diff
+  list%wq_disp_l = wq_disp_l
+  list%wq_disp_t = wq_disp_t
   list%wq_csat = wq_csat
   list%wq_kdis = wq_kdis
   allocate(list%wq_pt_cell(1:2,1:nwqcmax,1:nwqgmax), source = wq_pt_cell)

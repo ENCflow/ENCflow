@@ -1,0 +1,63 @@
+!======================================================================
+! wqdisp / river: 1 セル幅の川 5 本に沿って広がる雲
+!   北から順に、(1) セルと同じ幅 10 m の東西の川、(2) 幅 5 m の東西の川、(3) 堤防に挟まれ、両側に水のある陸を持つ
+!   東西の川、(4) 東・東・北東を繰り返して曲がる幅 5 m の川、(5) 北東へ向かう幅 5 m の川。川に沿った勾配はどれも同じ
+!   で、水深 2 m・流速 1 m/s の等流。川に沿って測った雲の広がりを、与えた D_L と比べる。格子の数値拡散は、分散を
+!   書かない同じ計算(wrk_param_riveroff.txt。Run.sh が作る)との差で除く。(3) では、堤防の外の水へ物質が漏れない
+!   ことも見る
+!======================================================================
+&list_sysparam
+  dt = 0.4
+  tt = 80
+  dt_disp = 20
+  dt_file = 20
+  dt_recrd = 20
+  f_govequation = 2         ! 運動波(勾配と摩擦の釣り合いだけ。等流のままになる)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_channel = '-'
+  fn_enc = '-'
+  fn_wq = '-'
+  dir_data = 'data_wqdisp'
+  dir_result = 'result_river'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+/
+
+&list_enc
+  f_scalar_scheme = 1       ! 1 次風上(線形なので、分散なしの計算との差をとると、格子の数値拡散がちょうど消える)
+/
+
+&list_geoinfo
+  nx = 89
+  ny = 138
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z_river.txt'      ! 川は 3.57e-4 の勾配、川の外は 30 m 高い乾いた地面(make_wqdisp.py)
+  fn_rw = 'rw_river.txt'
+  rn0 = 0.03
+/
+
+&list_channel
+  fn_width = 'width_river.txt'  ! 川幅 (m)。0 = セルと同じ幅
+  fn_bank = 'bank_river.txt'    ! 堤防の高さ (m。堤内地から)。川 (3) だけ 5 m
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h0_river.txt'
+  u0 = 1.0                  ! 東向きのリンクと北東向きのリンクの、どちらに沿った成分も 1 m/s になる流速(v は南が正)
+  v0 = -0.41421356
+/
+
+! 川は東の辺から自由に流出
+&list_bound_edge
+  f_bc_e = 1
+/
+
+&list_wq
+  fn_wq_c0 = 'c0_river.txt'     ! 初めの濃度の雲(川に沿った標準偏差 25 m)
+  wq_disp_l = 100.0         ! 流れの方向 D_L = 100 h u* = 16.7 m2/s
+  wq_disp_t = 0.6           ! 横断の方向 D_T = 0.6 h u*(1 セル幅の川の中では、横断の広がりは計算に現れない)
+/
