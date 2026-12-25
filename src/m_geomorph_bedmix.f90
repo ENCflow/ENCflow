@@ -1248,7 +1248,7 @@ subroutine neumann_bed_pass_bmix(gm, g, s)
         call bc_neumann_cell(in, jn, nmn, im, jm)
         if (.not. nmn) cycle
         if (g%x(im,jm) <= 0) cycle
-        if (g%sw(im,jm) > 0) then                  ! 海セルとの境の面(§231)
+        if (g%sw(im,jm) > 0) then                  ! 海セルとの境の面(§235)
           gm%bmx%qk(ke(k), i+die(k), j+dje(k), 1:nc) = 0.0
           cycle
         end if

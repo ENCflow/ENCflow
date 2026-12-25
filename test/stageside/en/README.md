@@ -157,7 +157,7 @@ Near a side, the advection term also reads diagonal faces whose two ends are bot
 side the flow is taken not to vary along the normal of the side, so such a face has the value of the boundary face onto
 which it is shifted along the normal. If the flow is uniform along the side, the face one cell further inside has the same
 value, but otherwise it does not. If different faces were read at the east and west sides and at the north and south sides,
-the two configurations would give different results (developer.md §232).
+the two configurations would give different results (developer.md §236).
 
 **Sea cells.** A sea cell has its level given by the tide, and the continuity equation is not solved there. The edges
 between a sea cell and a land cell have no advection term, and use the apparent water column `hsea0` as the depth on the
@@ -167,7 +167,7 @@ computed with the same equations as an interior diagonal edge between land and s
 level of the cell itself were used in place of the tide (zero gradient), only the diagonal face of the side would lose the
 slope of the water surface in the column next to the sea, and an alongshore flow would form. With that treatment, the
 alongshore velocity reaches 0.16 m/s in `r3` and `r4`, `t3` does not become steady within 60 minutes, and `t4` diverges
-before 20 minutes (developer.md §231).
+before 20 minutes (developer.md §235).
 
 **A uniform flow that crosses the sides obliquely (un4).** If the depth and the velocity over a level bed are uniform, the
 slope of the water surface and the advection term are 0, and only the friction of the bed remains in the momentum equation.
@@ -184,7 +184,7 @@ $`\mathbf{U}`$ decreases without changing its direction, and the depth does not 
 If the boundary faces started without the initial velocity, or advanced a different number of times from the interior faces,
 water would pile up in or drain from the cells next to the sides, and the flow would not stay uniform. This solution is
 obtained when the initial velocity is also placed on the boundary faces with the same formula as on the interior faces, and
-the diagonal faces at the corners (which belong to two sides) also advance only once per time step (developer.md §233).
+the diagonal faces at the corners (which belong to two sides) also advance only once per time step (developer.md §237).
 
 **A beach with a rising and falling sea level (w0, w4).** The topography, the initial state, the sea level and the
 concentration of the sea water do not change along the shore, so the solution does not either while the shoreline moves. At
@@ -352,25 +352,25 @@ of the single-precision output (about 10⁻⁷ m for a depth of 2–3 m).
   The differences between rows are 0 in every column. The diagonal faces at the corners where the long-wave radiation side in the
   west meets the lateral Neumann sides in the north and south have the value of the formula of the west side. If only these corner
   faces were solved with the equations of the lateral Neumann sides, the rows would differ by about 10⁻⁵ m/s in columns 1–5 of `s`,
-  `q` and `t` (developer.md §233).
+  `q` and `t` (developer.md §237).
 - **The configurations with the four values agree with those with the old values to the digits of the single-precision output**
   (item 4). The differences are at most 2.4 × 10⁻⁷ m in depth and 2.4 × 10⁻⁷ m/s in velocity.
 - **The two configurations of the mound of water agree with the rows and columns exchanged** (item 5). The differences in depth and
   velocity are 0 at all six times. Meanwhile the velocity across the sides is not uniform along them: its variation (maximum −
   minimum) is 0.01–0.06 m/s on the side where it is smallest. If the advection term read the diagonal faces outside the sides from
   the boundary face or from the face one cell further inside depending on the direction, the difference between the two
-  configurations would reach 1.2 mm in depth and 1.6 mm/s in velocity within 180 s (developer.md §232).
+  configurations would reach 1.2 mm in depth and 1.6 mm/s in velocity within 180 s (developer.md §236).
 - **The uniform flow decays as in the analytical solution although it crosses the four sides obliquely** (item 6; Figure 4 (a)). At the
   ten times, every 60 s, the velocity differs by at most 1.8 × 10⁻⁸ m/s and the depth by 0. The velocity at 600 s is
   (0.369, 0.185) m/s. If the boundary faces start from a velocity of 0 and the diagonal faces at the corners advance twice per time
   step, the depth falls to 0.54–0.61 m by 600 s and the velocity components are −0.15 to 0.09 m/s, so nothing of the uniform flow is
   left. If the initial velocity is given and only the corner faces advance twice, the depth still falls by 0.11 m and the velocity
-  components are 3–18 % smaller (developer.md §233).
+  components are 3–18 % smaller (developer.md §237).
 - **The flow and the concentration on the beach with a rising and falling sea level are uniform along the shore** (`w0`; items 7 and 8;
   Figure 4 (b), (c)). At all twelve times the differences between rows in depth, velocity and concentration are 0 (the north–south
   velocity is at most 10⁻¹⁶ m/s). The ledger of the substance closes to 2.1 × 10⁻⁸ of the mass that has entered. If the flow upstream
   and the horizontal mixing are not read from the mirror cells at the boundary faces, the rows differ by 1.3 mm in depth, 9.7 mm/s in
-  velocity and 1.2 mg/L in concentration (developer.md §233).
+  velocity and 1.2 mg/L in concentration (developer.md §237).
 - **With the default rules of the advection term (4, 2, 2), small differences between the rows of the beach remain** (`w4`; not judged):
   at most 0.33 mm in depth, 3.4 mm/s in the cross-shore velocity, 3.6 mm/s in the velocity along the shore and 1.4 × 10⁻⁴ mg/L in
   concentration. The reason is that `f_advection_donor = 4` and `f_advection_lateral = 2` do not act at the boundary faces
@@ -455,7 +455,7 @@ run stops (diverges), `Run.sh` goes on to the checks and shows which item failed
 - [Water quality](../../../docs/en/users_guide/wq.md) — concentration of the sea water, horizontal mixing, the ledger of a substance
 - [Tide](../../../docs/en/users_guide/tide.md) — sea cells and the apparent water column
 - [Advection schemes](../../../docs/en/users_guide/advection.md) §4.4 — the rules of the four values, and the treatment and limits of cells given as a boundary
-- developer.md §113.9 (the treatment of cells given as a boundary, and reading the mark of boundary faces from the mirror cells), §90.19 (the advection term of the boundary faces of lateral Neumann sides from a mirrored control volume), §231 (sea cells touching a lateral Neumann side), §232 (the advection term reads the faces outside a lateral Neumann side from the boundary face, whatever the direction) and §233 (the initial velocity, the cap at the waterline, the horizontal mixing and the diagonal corner faces at the boundary faces of lateral Neumann sides)
+- developer.md §113.9 (the treatment of cells given as a boundary, and reading the mark of boundary faces from the mirror cells), §90.19 (the advection term of the boundary faces of lateral Neumann sides from a mirrored control volume), §235 (sea cells touching a lateral Neumann side), §236 (the advection term reads the faces outside a lateral Neumann side from the boundary face, whatever the direction) and §237 (the initial velocity, the cap at the waterline, the horizontal mixing and the diagonal corner faces at the boundary faces of lateral Neumann sides)
 - [test/wfdoppler](../../wfdoppler/en/README.md) (waves on an opposing current in the same channel), [test/nhcurrent](../../nhcurrent/en/README.md) (waves on a uniform current held by stage-prescribed cells at both ends), [test/inflowadv](../../inflowadv/en/README.md) (the rule for edges touching the outer cells of an inflow section)
 
 ## References
