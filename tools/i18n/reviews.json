@@ -2687,11 +2687,11 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "747707e347eef474897ecbae49c318bfcf4b603d07a9f864c72ef19d282b03e7",
-      "target_sha256": "2476765afdbfd981942828a7fbe65b276c0ec722cbcfb778a882182b145cc543",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "0d99f6f102cdeaeddb24aa4058d5c86dc9b7407b0f08c70e1a7c19077310b497",
+      "target_sha256": "49e3597b970b85709d4e12447c53b2738456cba62a94ad5890838844f40c76d1",
+      "reviewer": "Claude (Claude Code session; compared the new note on the mouth bar and f_dry_head_cap)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/delta/figs/mechanism.png",

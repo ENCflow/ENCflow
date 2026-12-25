@@ -608,6 +608,16 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   sea. Represent the area where the delta grows by ordinary cells with an initial water level, and
   hold the sea level with long-wave radiation on the offshore side (`f_bc_e = 2`; the reference
   level is derived automatically from `e0`).
+- **The mouth bar and `f_dry_head_cap`**: this example sets the cap on the water that climbs onto higher ground to
+  `f_dry_head_cap = 2` (the default is 4). With the default, the banks on both sides of the flow leaving the mouth grow to
+  the water surface, a channel between banks one cell wide extends straight offshore, and neither a mouth bar nor a
+  bifurcation forms. The default cap also reduces the water that climbs onto a submerged bank, but it does not reduce the
+  bed load, so sand alone keeps reaching the bank. In runs with cells and time steps of half the size (2.5 m; up to 100 h of
+  landform time) a mouth bar forms with 2 and with the default, and their deposits differ by less than 0.01 m. The straight
+  channel is therefore taken as an artefact of the coarse grid, and this example uses 2, which on the 5 m grid is closer to
+  the 2.5 m result (user's guide, [limits of the cap on the edge
+  depth](../../../docs/en/users_guide/dry_head_cap.md#4-limits-of-3)). In runs that examine when and how much river water
+  spills over its banks, keep the default, with which these do not depend on the time step.
 - **The shape differs between realizations**: no random numbers are used and the computation is
   deterministic, but the distribution of the flow between the two distributaries on either side of
   the mouth bar is an unstable balance, so differences as small as round-off grow exponentially
