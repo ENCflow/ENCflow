@@ -476,7 +476,9 @@ direction. $`h`$ is the depth, $`u_*`$ the shear velocity and $`u`$ the mean vel
 - **Mixing across the river**: the mixing coefficient $`\varepsilon_t`$ is about $`0.15\,h\,u_*`$ in straight
   channels and about $`0.6\,h\,u_*`$ in gently curving natural rivers (both ±50 %)[^fischer79]. The measured value in a
   straight sand-bed canal 18 m wide was $`0.24\,h\,u_*`$[^fischer67], and that in a gently curving reach of the Missouri
-  River, 150-220 m wide, was $`0.6\,h\,u_*`$[^yotsukura70]. A substance entering from the bank needs a distance
+  River, 150-220 m wide, was $`0.6\,h\,u_*`$[^yotsukura70]. Rivers with sharp bends mix faster. In another reach of the
+  Missouri River, which consists mainly of one large, severe bend (sinuosity 2.1), the measured value was
+  $`3.3\,h\,u_*`$[^lau81]. A substance entering from the bank needs a distance
   of about $`0.4\,u\,W^2/\varepsilon_t`$ ($`W`$ is the width of the river) to be nearly mixed across the
   river[^fischer79].
 - **Dispersion along the flow**: the differences of the velocity within the section stretch the substance along the
@@ -670,15 +672,35 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   [spill_intake](../../../examples/spill_intake/en/README.md)). In a straight channel where $`u_*`$ is 6 % of the
   velocity, it exceeds the actual mixing $`0.24\,h\,u_*`$ when the cells are larger than 0.4-0.8 times the depth. On a
   grid that divides the river into only a few cells it is larger still, by an order of magnitude (cells of 4 m in the
-  example canal_tracer, 6 cells for the width). It is smaller on cells that are longer along the flow
-  ([explanation of the diagonal links](diagonal_diffusion.md#scalar-mechanism)).
+  example canal_tracer, 6 cells for the width).
+- **Upper limit of the cell size**: by the guide value above (0.03 times velocity × cell size), the numerical diffusion equals the mixing
+  of a gently curving river, $`0.6\,h\,u_*`$, when the cells are $`20\,u_*/V`$ times the depth. The Manning formula gives
+  $`u_*/V = \sqrt{g}\,n/h^{1/6}`$, so in a river a few metres deep this is about $`50\,n`$ times the depth (1.5 times for $`n`$ = 0.030
+  and 0.75 times for 0.015). The smaller the roughness of a large river, the finer the cells must be relative to the depth.
+- **Cells that are longer along the flow**: when the flow follows an axis of the grid, the numerical diffusion across the flow becomes
+  smaller the longer the cells are along the flow ([explanation of the diagonal links](diagonal_diffusion.md#scalar-mechanism)). A single
+  river that bends gently can be straightened into coordinates along the river for this. In the river of the example
+  [missouri_dye](../../../examples/missouri_dye/en/README.md) (2.7 m deep, n = 0.015), runs given $`0.6\,h\,u_*`$ actually mixed as
+  follows.
+
+  | Cells (along the flow × across) | 1–4 km downstream | 5–10 km downstream |
+  |---|---|---|
+  | 8 m × 8 m (as on the map) | 2.53 $`h\,u_*`$ | 1.70 $`h\,u_*`$ |
+  | 32 m × 8 m (straightened) | 1.37 $`h\,u_*`$ | 0.98 $`h\,u_*`$ |
+  | 16 m × 4 m (straightened) | 0.77 $`h\,u_*`$ | 0.66 $`h\,u_*`$ |
+  | 16 m × 2 m (straightened) | 0.61 $`h\,u_*`$ | 0.60 $`h\,u_*`$ |
+
+  The square cells of 8 m are 3 times the depth, 4 times the upper limit above. The narrower the plume of the substance, the
+  stronger the numerical diffusion. Keep the aspect ratio of the cells within 4. On cells that are not square, the water level and
+  the velocity distribution of a river are shifted, and the error grows with the length of the cells along the flow
+  ([Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules)).
 - **Adding only the missing mixing**: choose the mixing across the river so that it gives the guide value together with the
   numerical diffusion. First release a substance from a bank without any mixing, and work out the strength of the mixing by the
   numerical diffusion alone from the distribution of the concentration in a section downstream. Give the difference from the
-  guide value to `wq_disp_t` or `wq_diff`. In a gently curving river ($`0.6\,h\,u_*`$), numerical diffusion alone reaches the guide value
-  with cells of about 2 times the depth, and on coarser grids the substance spreads to the far bank too fast. Keep the cells
-  within 1.5 times the depth (trial runs: $`0.33\,h\,u_*`$ with cells of 4 m and $`1.2\,h\,u_*`$ with cells of 8 m in a river
-  3 m deep; the formula and the procedure are in the example [spill_intake](../../../examples/spill_intake/en/README.md)).
+  guide value to `wq_disp_t` or `wq_diff`. On a grid whose numerical diffusion alone reaches the guide value, the substance spreads to the
+  far bank too fast, so keep the cells within the upper limit above (trial runs: $`0.33\,h\,u_*`$ with cells of 4 m and
+  $`1.2\,h\,u_*`$ with cells of 8 m in a river 3 m deep with n = 0.030; the formula and the procedure are in the example
+  [spill_intake](../../../examples/spill_intake/en/README.md)).
 - **Computing both ends of the range**: the guide value for a river has a range, and the concentration at the far bank changes
   strongly within it. In trial runs for the river of the same example, a change of the strength of the mixing from $`0.33`$
   to $`0.94\,h\,u_*`$ made the concentration 2 km downstream 0.6 times at the bank of the release and 10 times at the far bank.
@@ -821,7 +843,7 @@ representative values.
 | wq_sea_conc | — | concentration of water entering the land from the sea (mg/L) | **given** the salinity of seawater is about 35 g/L |
 | wq_diff | — | horizontal mixing coefficient $`D`$ (m²/s) (§7) | **calibration** transverse mixing in rivers 0.15–0.6 $`h u_*`$[^fischer79]; 0.24 measured in a straight canal[^fischer67]; lakes and the sea 0.6–100 m²/s for patch sizes of 1–100 km[^okubo71] |
 | wq_disp_l | — | dispersion along the flow ÷ $`h u_*`$ (§7; dimensionless) | **literature value** 5.93 for the part due to the velocity differences over the depth[^elder59][^fischer68]; 40–800 in rivers one cell wide[^fischer68]. The limit of stability and the form for rivers one cell wide are our own |
-| wq_disp_t | — | mixing across the flow ÷ $`h u_*`$ (§7; dimensionless) | **literature value** 0.15–0.6[^fischer79]; 0.24 measured in a straight canal[^fischer67] |
+| wq_disp_t | — | mixing across the flow ÷ $`h u_*`$ (§7; dimensionless) | **literature value** 0.15–0.6[^fischer79]; 0.24 measured in a straight canal[^fischer67]; an example measured in a river with a severe bend, 3.3[^lau81] |
 | wq_csat | — | solubility (mg/L) (§8) | **literature value** sodium chloride 3.6×10⁵[^haynes14], gypsum 2–2.6×10³ |
 | wq_kdis | — (instant) | mass-transfer coefficient of the dissolution of the precipitate (m/day) (§8) | **calibration** no universal value; give it to slow down hardened or covered precipitate |
 
@@ -857,6 +879,7 @@ representative values.
 | [examples/street_washoff](../../../examples/street_washoff/en/README.md) | Washoff of street sediment (comparison with measurements) | Compares the discharge into the gully pots, the mass and places of the sediment left and the concentration at the inlets with a full-scale street experiment (an example; it also shows where they do not agree) |
 | [examples/canal_tracer](../../../examples/canal_tracer/en/README.md) | Tracer experiment in a canal (comparison with measurements) | Compares the discharge, the water level and the concentration curves at five sections (arrival, peak, passage) with an experiment in a canal 24 m wide (an example; it also shows where they do not agree) |
 | [examples/spill_intake](../../../examples/spill_intake/en/README.md) | Spill in a river with bends (comparison with the analytical solution of diffusion across stream tubes) | Checks how fast a substance entering from one bank spreads to the other, with the mixing coefficient, the numerical diffusion of the grid and the concentration at both banks down to 2 km (an example; no comparison with measurements) |
+| [examples/missouri_dye](../../../examples/missouri_dye/en/README.md) | Dye test in a large, gently curving river (comparison with measurements) | Compares the distribution across the river of a dye released steadily from one point, at ten sections down to 10 km (an example; it also shows where they do not agree) |
 | [test/paddy](../../../test/paddy/en/README.md) | Pools of the paddy-field tanks and the decrease in depth of plots | Exact solution of first-order decay of the tank concentration, rain substance, concentration of the two-way backflow, settling and two-phase partitioning, save → restart, closure of the ledger |
 
 ## 11. Changes that altered results (for comparing with earlier versions)
@@ -901,6 +924,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press. (transverse mixing coefficient of rivers)
 [^fischer67]: Fischer, H. B. (1967): Transverse mixing in a sand-bed channel. *U.S. Geological Survey Professional Paper*, 575-D, D267–D272. <https://pubs.usgs.gov/pp/0575d/report.pdf> (the Atrisco Feeder Canal, about 0.6 m deep and 18 m wide)
 [^fischer68]: Fischer, H. B. (1968): Methods for predicting dispersion coefficients in natural streams, with applications to lower reaches of the Green and Duwamish Rivers, Washington. *U.S. Geological Survey Professional Paper*, 582-A. <https://pubs.usgs.gov/pp/0582a/report.pdf> (citation of Elder's value, range of the dispersion coefficients of natural rivers, the initial period before complete mixing)
+[^lau81]: Lau, Y. L. (1981): Dispersion coefficient for natural streams. *National Water Research Institute, Environment Canada* (manuscript). <https://publications.gc.ca/collections/collection_2021/eccc/en36-539/En36-539-89-1981-eng.pdf> (transverse mixing coefficients and sinuosity of five river reaches in Canada; the value for the severe bend of the Missouri River is that of Sayre and Yeh 1973, quoted there)
 [^yotsukura70]: Yotsukura, N., Fischer, H. B. and Sayre, W. W. (1970): Measurement of mixing characteristics of the Missouri River between Sioux City, Iowa, and Plattsmouth, Nebraska. *U.S. Geological Survey Water-Supply Paper*, 1899-G. <https://pubs.usgs.gov/wsp/1899g/report.pdf> (dye released at a constant rate, with the concentration measured across the river in 10 sections down to 10 km; the coefficient is accurate to about ±20 %)
 [^elder59]: Elder, J. W. (1959): The dispersion of marked fluid in turbulent shear flow. *J. Fluid Mech.*, 5, 544–560. (dispersion due to the velocity differences over the depth; from the abstract and the citation in Fischer 1968)
 [^godfrey70]: Godfrey, R. G. and Frederick, B. J. (1970): Stream dispersion at selected sites. *U.S. Geological Survey Professional Paper*, 433-K. <https://pubs.usgs.gov/pp/0433k/report.pdf> (tests 8 and 9 in the Coachella Canal)

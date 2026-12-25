@@ -343,7 +343,7 @@
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
 | [汚濁負荷の流出・ファーストフラッシュ](#uc-first-flush) | [水質](wq.md) | [street_washoff](../../examples/street_washoff/README.md)<br>[first_flush](../../examples/first_flush/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[test/wqwash](../../test/wqwash/README.md) |
-| [水質事故などで川に入った物質の到達時刻と濃度](#uc-spill) | [水質](wq.md)+[境界条件](boundary.md) | [canal_tracer](../../examples/canal_tracer/README.md)<br>[spill_intake](../../examples/spill_intake/README.md)<br>[test/wqdisp](../../test/wqdisp/README.md)<br>[test/tracer](../../test/tracer/README.md) |
+| [水質事故などで川に入った物質の到達時刻と濃度](#uc-spill) | [水質](wq.md)+[境界条件](boundary.md) | [canal_tracer](../../examples/canal_tracer/README.md)<br>[missouri_dye](../../examples/missouri_dye/README.md)<br>[spill_intake](../../examples/spill_intake/README.md)<br>[test/wqdisp](../../test/wqdisp/README.md)<br>[test/tracer](../../test/tracer/README.md) |
 | [水田からの物質の流出](#uc-paddy) | [水田貯留](paddy.md)+[水質](wq.md) | [paddy_dam](../../examples/paddy_dam/README.md) |
 | [大腸菌・栄養塩・農薬などの流出](#uc-decay) | [水質](wq.md) | [test/sewer_wq](../../test/sewer_wq/README.md) |
 | [重金属など吸着性物質の流域輸送](#uc-metals) | [水質](wq.md)+[土砂・地形変化](geomorph.md) | [catchment_metal](../../examples/catchment_metal/README.md)<br>[test/kdpart](../../test/kdpart/README.md) |
@@ -367,9 +367,9 @@
   下水道の中の汚れの動きは、開いた水路で代える。
 
 <a id="uc-spill"></a>**水質事故などで川に入った物質の到達時刻と濃度(取水口への影響)**
-- 点源の時系列 wq_pt_series で量と時間を与え、取水口の位置のプローブで読む。到達時刻は「区間の水の量 ÷ 流量」で決まるので、
-  先に粗度を流量と水深に合わせる。岸から入った物質は同じ岸の下流で濃い。取水口のある側の岸で読み、格子の幅は水深の 1.5 倍
-  までにする(粗いと、数値拡散で岸の違いが消える。例題 spill_intake)。
+- 点源の時系列 wq_pt_series で量と時間を与え、取水口のプローブで読む。到達時刻は「区間の水の量 ÷ 流量」で決まるので、先に
+  粗度 n を流量と水深に合わせる。物質は入った岸の側で濃い。格子の幅は水深の 50 n 倍までにする(粗いと岸の違いが消える。例題
+  spill_intake)。緩く曲がる川は、まっすぐに伸ばすと少ないセルで解ける(例題 missouri_dye)。
 - 濃度は流した量に比例する。量が分からないうちは 1 kg で計算しておき、後で掛ければよい(溶解度 wq_csat を使う計算を除く)。
   流れが変わらない間は、1 時間の流入の結果を 1 時間ずつずらして足すと、長い流入の濃度も求まる。
 - 短い時間に入った物質のピークと通過時間を見るときは、[川の分散](wq.md#川の分散wq_disp_lwq_disp_t)(wq_disp_l・wq_disp_t)を

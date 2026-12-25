@@ -175,7 +175,11 @@ numerical diffusion falls to
 $`D_\perp = (p_d/2)\,u\,\Delta y^2/\Delta x`$. The share of the flux on the
 diagonal links stays the same, and the flow moves to the next row fewer times
 over the same distance. In trial runs with $`\Delta x`$ = 20 m and 40 m at
-$`\Delta y`$ = 10 m, the result was 1.00 times this formula in both.
+$`\Delta y`$ = 10 m, the result was 1.00 times this formula in both. In the
+computation of the flow, other errors grow with the length of the cells (bores
+that lag, and a shift of the resistance of rivers), so keep the aspect ratio
+within 4
+([Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules)).
 
 <a id="orientation"></a>
 
@@ -355,7 +359,7 @@ stays uniform.
   velocity 1.1 m/s, sand of 0.25 mm, simple formula `f_esform = 1`), where
   nothing should change, a trench one cell (100 m) wide deepened by 3.7 m in
   10 days and 2 m of sand settled on both sides. In trenches 3 and 5 cells
-  wide, the rows at the edges deepened by 2.1 to 2.7 m (developer.md §245).
+  wide, the rows at the edges deepened by 2.1 to 2.7 m (developer.md §247).
   Bed load does not do this. If a computation that moves the bed with
   suspended sediment shows deep strips one cell wide along the flow with
   deposits on both sides, suspect this error. There is no setting against it
