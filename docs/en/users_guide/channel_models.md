@@ -587,21 +587,26 @@ The discharge divided by that of the counterpart:
 | River whose bed is 3 m below the landside (levee 3 m high, five cells fail between 70 and 90 min) | fixed | total discharge of the run with a resolved levee | 0.97 | 0.98 |
 | The same | moved by bed load | the same | 0.93 | 0.46 |
 | The same river with the landside lowered by 2.5 m and enclosed | fixed | largest discharge of the run with a resolved levee | 0.86 | 0.83 |
+| A real breach of a river whose bed is up to 17 m below the landside (Mississippi River, 1993; breach 470–625 m wide)[^jacobson97] | fixed | total of the discharges measured on 15 days | 0.48 | 0.46 |
+| The same, with the scour surveyed after the flood given from the start | fixed | the same | 1.07 | 0.78 |
+| The same, without the surveyed scour | moved by bed load and suspended load | the same | 0.54 | @@F0MOV@@ |
 
-The rows of the laboratory experiment are the runs of the example [breach_flume](../../../examples/breach_flume/en/README.md),
-which are given only the measured width of the breach.
-The rows of the full-scale experiment and of the low river are trials; the low river is the computation of the supplement of
-examples/levee_breach with bed load added. The two conditions of the low river are compared with the runs of a resolved levee, not
-with measurements.
+The rows of the laboratory experiment are the runs of the example [breach_flume](../../../examples/breach_flume/en/README.md), and
+those of the Mississippi River the runs of the example [breach_mississippi](../../../examples/breach_mississippi/en/README.md); both
+are given only the measured width of the breach. The rows of the full-scale experiment and of the river whose bed is 3 m lower are
+trials; that river is the computation of the supplement of examples/levee_breach with bed load added, and its two conditions are
+compared with the runs of a resolved levee, not with measurements.
 
 - **In runs with a moving bed the difference is large.** With f_br_flow = 0, the sediment that comes from the river piles up on
   the river side of the breach and obstructs the flow (under the full-scale conditions the discharge falls to 0.6 times the
   observation after 30 minutes and to 0.55 times after an hour), and a step at the height of the input ground remains even where
   the ground beyond the breach is scoured.
-- **In runs with a fixed bed little changes.** The low, enclosed landside is the exception: with f_br_flow = 0 the momentum of the
-  river flow is not counted while the water falls, and once the breach is submerged the discharge depends on the time step through
-  the cap of §1. The highest level of the landside differs from the run with the resolved levee by 0.29 m with f_br_flow = 1 and by
-  0.45 m with 0.
+- **In runs with a fixed bed little changes where the water falls through the breach, but a submerged breach changes.** With
+  f_br_flow = 0 the cap of §1 holds back the discharge of a submerged breach, and the discharge therefore depends on the time step.
+  At the breach on the Mississippi River with the surveyed scour given, it was 0.73 times the discharge with f_br_flow = 1
+  and grew by 16 to 21 % when the time step was halved (a trial; @@DT1EN@@ with f_br_flow = 1). For the low, enclosed landside, the
+  momentum of the river flow, which is not counted while the water falls, adds to the difference. The highest level of the landside
+  differs from the run with the resolved levee by 0.29 m with f_br_flow = 1 and by 0.45 m with 0.
 - **In the laboratory experiment with sand levees, f_br_flow = 0 comes slightly closer to the measured total outflow.** The sand of
   the collapsing levee refills the breach, so the floor in the experiment stays, on average, at about the height of the initial
   ground. f_br_flow = 1 does not count this sand and scours the floor, and more water passes by that much. The discharge over
@@ -612,19 +617,25 @@ with measurements.
 - **A virtual-wall breach can be used in runs with a fixed bed and with a moving bed.** Where the grid is coarser than the width of
   the levee, use a virtual wall. On a grid that represents the levee with two cells or more, a resolved levee ([prescribed bed
   motion](bedmotion.md) §5) can be used as well, and shows the shape of the scour inside the breach in detail.
-- **In a river whose bed is lower than the landside, scour can increase the discharge greatly.** Under the conditions of the low
-  river in the table above, moving the bed made the total discharge 1.9 times as large with the resolved levee and 1.8 times as large with
-  the virtual wall. Runs with a fixed bed do not include this increase in either representation. The discharge under these conditions
-  has not been compared with a measurement, however, so the size of the increase has not been confirmed. The depth of the scour
-  changes with the thickness of the movable soil and with the grain size.
+- **In a river whose bed is lower than the landside, scour can increase the discharge greatly, and the computed scour underestimates
+  the increase.** For the breach on the Mississippi River in the table above, the run with a fixed bed gave 0.48 times the measured
+  discharge, and the scour surveyed after the flood, given as the ground, 1.07 times. Moving the bed by sediment transport gave 0.54
+  times: the depth of the scour comes close to the survey, but the scour stays one cell wide
+  ([limits of sediment and landform change](geomorph.md#what-it-cannot-do-and-the-limits-of-accuracy)). In the trial with a bed 3 m lower,
+  too, moving the bed made the total discharge 1.8–1.9 times as large, and runs with a fixed bed do not include this increase in
+  either representation.
+- **For such rivers, run both a fixed bed and a ground with an assumed scour, and present the results as a range.** The former
+  underestimates the discharge; the latter, given a large scour from the start, overestimates the discharge soon after the breach.
+  Surveys of past breaches give an idea of the size of the scour to assume. The one on the Mississippi River was about 20 m deep and
+  about 500 m wide at the breach and extended 2.2 km inland, with a mean width of 350 m[^jacobson97].
 - **The sediment of the levee body that falls into the breach is not counted.** A virtual wall has no volume. In the laboratory
   experiment with a sand levee, the floor of the breach was scoured 3–6 cm deeper than measured on average (10–20 % of the height of
   the levee). The same happens when a resolved levee is lowered by prescribed bed motion, because the soil by which it is lowered does
   not stay in the breach.
 - **When a levee is breached completely at once, the discharge just after that is too large.** In a real breach it takes time for
   the floor to go down to the base after the opening has widened. Lower the crest fraction over time.
-- **In runs that look at the highest level of a low, enclosed landside, compare with a resolved levee as well** (the last row of
-  the table above).
+- **In runs that look at the highest level of a low, enclosed landside, compare with a resolved levee as well** (the row of
+  the table above with the landside lowered by 2.5 m and enclosed).
 - **For a breach with vertical edges in a levee along a flowing river, the discharge comes out too large.** The contraction of the
   flow at the two ends of the opening is not counted. In trials of steady flow through breaches 1 to 5 cells wide beside a river
   flowing at 3 m/s, the discharge was 1.4 to 1.5 times that of a shallow-water solution on a fine grid. Runs with a resolved levee
@@ -726,3 +737,4 @@ The § numbers of the development record are sections of docs/developer.md.
 [^hecras]: U.S. Army Corps of Engineers, Hydrologic Engineering Center: *HEC-RAS 2D User's Manual*, version 6.5, Hydraulic Structures Inside of 2D Flow Areas. https://www.hec.usace.army.mil/confluence/rasdocs/r2dum/6.5/development-of-a-2d-or-combined-1d-2d-model/hydraulic-structures-inside-of-2d-flow-areas (whether to use the weir formula or the two-dimensional equations at structures inside a two-dimensional computation)
 [^kakinuma14]: Kakinuma, T. (2014): *Study on the breach mechanism of levees in alluvial-fan rivers and its quantitative evaluation* (the title is translated here). Doctoral thesis, Hokkaido University (in Japanese). doi:10.14943/doctoral.r6920. (full-scale breach experiments in the Chiyoda Experimental Channel of the Tokachi River, and computations)
 [^schalk97]: Schalk, G. K. and Jacobson, R. B. (1997): *Scour, sedimentation, and sediment characteristics at six levee-break sites in Missouri from the 1993 Missouri River flood*. U.S. Geological Survey Water-Resources Investigations Report 97-4110. (surveys of the depth, width and volume of the scour at levee breaks)
+[^jacobson97]: Jacobson, R. B. and Oberg, K. A. (1997): Geomorphic changes on the Mississippi River flood plain at Miller City, Illinois, as a result of the flood of 1993. *U.S. Geological Survey Circular*, 1120-J. https://pubs.usgs.gov/publication/cir1120J (measured width and discharge of the breach of 1993, and surveys of the scour and the deposits)

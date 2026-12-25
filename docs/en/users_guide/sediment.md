@@ -397,6 +397,11 @@ What it cannot do and the limits of accuracy:
   [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md#sensitivity): adding the correction to the
   secondary-flow transport of suspended sediment brings the deposition at the centre of the eddy close to the
   measurement), and the strength of the secondary flow itself has not been compared.
+- The slope correction $`\gamma\nabla z`$ changes the direction of bed load only and does not act on suspended sediment. In
+  flows with much suspended load little widens a channel, and it tends to become narrow and deep
+  ([an example](geomorph.md#what-it-cannot-do-and-the-limits-of-accuracy)). The tendency is common in depth-averaged
+  two-dimensional models, and many computations are reported to damp the excessive incision by making the slope effect
+  stronger than it really is[^baar19].
 - The verification goes through the secondary-flow transport of suspended sediment (the sat configuration of
   [test/secsusp](../../../test/secsusp/en/README.md): the amount that crossed the judged circles is 1.001–1.039 times
   the theory with the correction, and 0.44–0.61 times that of the configuration without it). The bed-load direction uses
@@ -2154,6 +2159,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^partheniades65]: Partheniades, E. (1965): Erosion and deposition of cohesive soils. *J. Hydraul. Div. ASCE*, 91(HY1), 105–139.
 [^blanckaert09]: Blanckaert, K. (2009): Saturation of curvature-induced secondary flow, energy losses, and turbulence in sharp open-channel bends: Laboratory experiments, analysis, and modeling. *J. Geophys. Res.*, 114, F03015. doi:10.1029/2008JF001137 (In sharp bends the secondary flow does not grow in proportion to the curvature but levels off: "saturation". As summarised by Blanckaert and de Vriend (2010); the paper itself not checked)
 [^bdv10]: Blanckaert, K. and de Vriend, H. J. (2010): Meander dynamics: A nonlinear model without curvature restrictions for flow in open-channel bends. *J. Geophys. Res.*, 115, F04011. doi:10.1029/2009JF001301 ($`\alpha_s`$ of eq. (15) ($`\alpha_U`$ in this page), the bend parameter $`\beta`$ of eq. (16), and the nonlinear correction of eqs. (17), (18) and Fig. 2b (the solution of the model of Blanckaert and de Vriend 2003 divided by the linear solution of de Vriend 1977). The values of curve 2 are read off the figure. developer.md §183)
+[^baar19]: Baar, A. W., Boechat Albernaz, M., van Dijk, W. M. and Kleinhans, M. G. (2019): Critical dependence of morphodynamic models of fluvial and tidal systems on empirical downslope sediment transport. *Nat. Commun.*, 10, 4903. doi:10.1038/s41467-019-12753-x (how the strength of the slope effect relates to the grid and to the depth of channels)
 [^rz54]: Richardson, J. F. and Zaki, W. N. (1954): Sedimentation and fluidisation: Part I. *Trans. Inst. Chem. Eng.*, 32, 35–53. (Settling velocity $`w = w_0 (1 - C)^{4.65}`$ (at small particle Reynolds numbers); the paper itself not checked)
 [^xbeach]: XBeach documentation, Input parameters (https://xbeach.readthedocs.io/en/latest/input_parameters.html): cmax (upper limit on the sediment concentration; default 0.1)
 [^yamashita22]: Yamashita, K., Yamazaki, Y., Bai, Y., Takahashi, T., Imamura, F. and Cheung, K. F. (2022): Modeling of sediment transport in rapidly-varying flow for coastal morphological changes caused by tsunamis. *Marine Geology*, 449, 106823. doi:10.1016/j.margeo.2022.106823 (the friction velocity that moves the sand uses a grain roughness coefficient $`n_s`$ different from Manning's n; the n = 0.01 of a flume experiment with 0.2 mm sand is estimated as $`k_s^{1/6}/(7.66\sqrt{g})`$ with $`k_s = 2.5\,d_{50}`$)

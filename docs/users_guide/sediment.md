@@ -312,6 +312,9 @@ $`f`$ = 0 です。
 - 補正は湾曲の水路の流れの解析から求めた式です。渦の中で使った例は港の水理実験の 1 例だけで(例題
   [tsunami_harbor](../../examples/tsunami_harbor/README.md#感度) の mov_lin_ssec_sat。浮遊砂の二次流の輸送に補正を足すと、
   渦の中心の堆積が計測に近づく)、二次流の強さそのものは比べていません。
+- 斜面勾配の補正 $`\gamma\nabla z`$ は掃流砂の向きだけを変え、浮遊砂には効きません。浮遊砂の多い流れでは溝を横へ広げる働きが
+  弱く、溝が細く深くなりがちです([例](geomorph.md#できないことと精度の限界))。平面 2 次元のモデルに広く見られる傾向で、
+  斜面勾配の補正を実際より強くして、掘れすぎを抑えた計算が多いことが報告されています[^baar19]。
 - 検証は浮遊砂の二次流の輸送を通したものです([test/secsusp](../../test/secsusp/README.md) の sat の構成。判定する円を
   横切った量が、補正を入れた理論の 1.001〜1.039 倍で、補正のない構成の 0.44〜0.61 倍)。掃流砂の向きは同じ $`r`$ を使い、
   掃流砂の検定([test/bendsed](../../test/bendsed/README.md))には補正ありの構成はありません。
@@ -1681,6 +1684,7 @@ $`\cos\theta\,C\rho_s D^2 (u/h)^2`$ ÷ 岩の抵抗」に比例させる則を�
 [^partheniades65]: Partheniades, E. (1965): Erosion and deposition of cohesive soils. *J. Hydraul. Div. ASCE*, 91(HY1), 105–139.
 [^blanckaert09]: Blanckaert, K. (2009): Saturation of curvature-induced secondary flow, energy losses, and turbulence in sharp open-channel bends: Laboratory experiments, analysis, and modeling. *J. Geophys. Res.*, 114, F03015. doi:10.1029/2008JF001137(急な湾曲で二次流が曲率に比例して強くならず頭打ちになる「飽和」。Blanckaert・de Vriend (2010) の要約による。本文は未照合)
 [^bdv10]: Blanckaert, K. and de Vriend, H. J. (2010): Meander dynamics: A nonlinear model without curvature restrictions for flow in open-channel bends. *J. Geophys. Res.*, 115, F04011. doi:10.1029/2009JF001301(式 (15) の $`\alpha_s`$(この解説の $`\alpha_U`$)、式 (16) の曲げの指標 $`\beta`$、式 (17)・(18) と図 2b の非線形の補正(Blanckaert・de Vriend 2003 のモデルの解を de Vriend 1977 の線形の解で割った比)。曲線 2 の値は図からの読み取り。developer.md §183)
+[^baar19]: Baar, A. W., Boechat Albernaz, M., van Dijk, W. M. and Kleinhans, M. G. (2019): Critical dependence of morphodynamic models of fluvial and tidal systems on empirical downslope sediment transport. *Nat. Commun.*, 10, 4903. doi:10.1038/s41467-019-12753-x(斜面勾配の補正の強さと、格子・溝の深さの関係)
 [^rz54]: Richardson, J. F. and Zaki, W. N. (1954): Sedimentation and fluidisation: Part I. *Trans. Inst. Chem. Eng.*, 32, 35–53.(沈降速度 $`w = w_0 (1 - C)^{4.65}`$(粒子のレイノルズ数の小さい範囲)。本文は未照合)
 [^xbeach]: XBeach の文書 Input parameters(<https://xbeach.readthedocs.io/en/latest/input_parameters.html>)の cmax(浮遊砂の濃度の上限。既定 0.1)
 [^yamashita22]: Yamashita, K., Yamazaki, Y., Bai, Y., Takahashi, T., Imamura, F. and Cheung, K. F. (2022): Modeling of sediment transport in rapidly-varying flow for coastal morphological changes caused by tsunamis. *Marine Geology*, 449, 106823. doi:10.1016/j.margeo.2022.106823(砂を動かす摩擦速度に、Manning の n とは別の砂粒の粗度係数 $`n_s`$ を使う。0.2 mm の砂の水路実験の n = 0.01 を $`k_s^{1/6}/(7.66\sqrt{g})`$・$`k_s = 2.5\,d_{50}`$ で見積もる)

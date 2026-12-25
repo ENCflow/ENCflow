@@ -588,7 +588,10 @@ time history (both methods are compared in the supplement of
   Where the landside is about as low as the river bed and enclosed so that water ponds, the largest discharge was 14 % smaller and
   the highest level of the landside 0.29 m lower (a trial compared with a resolved levee).
 - In a river whose bed is lower than the landside, the ground under the levee can be scoured and the discharge can grow greatly.
-  Runs with a fixed bed do not include this increase ([the explanation](channel_models.md) §4).
+  Runs with a fixed bed do not include this increase. In the example
+  [breach_mississippi](../../../examples/breach_mississippi/en/README.md), a breach on the Mississippi River, they gave 0.48 times the
+  measured discharge. Moving the bed by sediment transport gave 0.54 times, because the computed scour is too narrow. Also run the
+  ground with an assumed scour, and present the results as a range ([the explanation](channel_models.md) §4).
 - For levees that run between a grid axis and 45°, the opened length of a breach is a little longer (1.05 to 1.14 times for 1 to 4
   sites at 26.6°; [the explanation](channel_models.md) §4).
 
@@ -774,6 +777,7 @@ written as fields.
 - [examples/first_flush](../../../examples/first_flush/en/README.md): a town on a 10 m grid, where the ditches of the streets (1.0 m wide) and back streets (0.6 m) and the trunk channel (1.5–3.0 m) are represented by the cut depth and the sub-grid channel width (fn_width) and carry the water of roofs, pavement and roads to the river.
 - The supplement of [examples/levee_breach](../../../examples/levee_breach/en/README.md): breaches of virtual walls (&list_channel_breach) and of a levee in the DEM ([prescribed bed motion](bedmotion.md)) compared by the discharge of breaches 1–5 cells wide (the basis of f_br_diag).
 - [examples/breach_flume](../../../examples/breach_flume/en/README.md): a laboratory experiment in which a sand levee along a channel fails by overtopping; compares the discharge through the breach, the water level of the channel and the scour of the floor with the measurements, for a virtual wall and a resolved levee.
+- [examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md): the breach of a large river whose bed is lower than the land (Mississippi River, 1993); compares the discharge through the breach, for a virtual wall and a resolved levee, and the scour around it with field measurements by the USGS.
 - Format samples: [examples/List_samples/list_channel.txt](../../../examples/List_samples/en/list_channel.txt)
 - Seawalls (fn_seawall) are the coastal application of the same
   virtual-wall mechanism, configured in the [geographic information
@@ -814,7 +818,8 @@ following.
   fine grids, and only steady conveyance and a flood at one confluence have been checked. For breaches, the
   example levee_breach compares with a computation of a resolved levee, and the example breach_flume with the measurements of a
   laboratory experiment with sand levees. The discharge has also been compared with the measurement of a full-scale experiment
-  (a trial; [the explanation](channel_models.md) §4). No test or example compares with observed water levels or discharges of real rivers.
+  (a trial; [the explanation](channel_models.md) §4), and the example breach_mississippi compares the discharge through the breach of a
+  large river with field measurements. No test or example compares with observed water levels or discharges of a flood without a breach.
 
 ## References
 
