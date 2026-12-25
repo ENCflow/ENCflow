@@ -2534,5 +2534,54 @@ class ConsoleTest(unittest.TestCase):
         self.assertEqual(found[1][2], "print (line 9) in a Python heredoc")
 
 
+COUNT_JA = "解説付きの例題が約 20 題あり、"
+COUNT_EN = "there are about 20 explained examples, each"
+
+
+def counts_repo(n, ja=COUNT_JA, en=COUNT_EN):
+    """例題 n 個と、数えないもの(設定の見本・README のないディレクトリ・例題の中のページ・一覧)を持つ作業ディレクトリ"""
+    root = Path(tempfile.mkdtemp())
+    pages = [f"e{k:02d}/README.md" for k in range(n)]
+    for page in pages + ["List_samples/README.md", "no_readme/param.txt", "e00/en/README.md", "e00/test1/README.md",
+                         "README.md", "README.en.md"]:
+        write(root, f"examples/{page}", "x\n")
+    write(root, "README.ja.md", f"# t\n\n- **例題** — 洪水から\n  {ja}どれも\n")
+    write(root, "README.md", f"# t\n\n- **Examples** — from floods,\n  {en} of\n")
+    return root
+
+
+class CountsTest(unittest.TestCase):
+    def test_number_rounded_to_the_nearest_ten_passes(self):
+        for n in (15, 20, 24):
+            errors, notes = check.check_counts(counts_repo(n))
+            self.assertEqual(errors, [], n)
+            self.assertEqual(notes, [f"info: {n} example(s); the READMEs must say about 20"])
+
+    def test_number_that_no_longer_rounds_is_reported_with_line(self):
+        for n, want in ((25, 30), (14, 10)):
+            errors, _ = check.check_counts(counts_repo(n))
+            self.assertEqual(len(errors), 2, n)
+            for rel, e in zip(("README.ja.md", "README.md"), errors):
+                self.assertTrue(e.startswith(f"{rel}:4: says about 20 examples, but examples/ has {n}; write {want} "), e)
+
+    def test_one_language_left_behind(self):
+        errors, _ = check.check_counts(counts_repo(25, ja="解説付きの例題が約 30 題あり、"))
+        self.assertEqual([e.split(":")[0] for e in errors], ["README.md"])
+
+    def test_sentence_may_be_wrapped(self):
+        root = counts_repo(25, ja="解説付きの例題が約\n  30 題あり、", en="there are about 20\n  explained examples, each")
+        errors, _ = check.check_counts(root)
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(errors[0].startswith("README.md:4: says about 20 examples"), errors[0])
+
+    def test_reworded_sentence_and_missing_file(self):
+        root = counts_repo(20, ja="例題が多数あり、")
+        (root / "README.md").unlink()
+        errors, _ = check.check_counts(root)
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(errors[0].startswith("README.ja.md: the sentence that gives the number of examples was not found"))
+        self.assertEqual(errors[1], "README.md: not found")
+
+
 if __name__ == "__main__":
     unittest.main()

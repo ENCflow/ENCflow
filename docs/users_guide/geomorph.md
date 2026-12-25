@@ -1422,7 +1422,7 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
 | 河道 | [meander](../../examples/meander/README.md) | 掃流砂(湾曲部の補正)・浮遊砂・側岸侵食・定着・崩落 | 正弦波状の河道の変形(外岸の後退・内岸の砂州) |
 | 河道 | [meander_cutoff](../../examples/meander_cutoff/README.md) | 掃流砂(湾曲部の補正)・浮遊砂・細粒分の帳簿・崩落 | 蛇行ループの短絡と旧河道の滞水化 |
 | 河道 | [joganji_flume](../../examples/joganji_flume/README.md) | 掃流砂・混合粒径 | 常願寺川の 1/100 移動床模型の計測との比較 |
-| 河道 | [reservoir_sediment](../../examples/reservoir_sediment/README.md) | 掃流砂・浮遊砂・細粒分の帳簿 | 貯水池の 20 年の堆砂の進み方 |
+| 河道 | [reservoir_sediment](../../examples/reservoir_sediment/README.md) | 掃流砂・浮遊砂・細粒分の帳簿 | 貯水池の 20 年の堆砂の進み方と、ゲートを開けた排砂 |
 | 河道 | [sediment_bypass](../../examples/sediment_bypass/README.md) | 掃流砂・浮遊砂・細粒分の帳簿 | 土砂バイパストンネルによる堆砂の軽減 |
 | 河口・沿岸 | [delta](../../examples/delta/README.md) | 掃流砂・浮遊砂・細粒分の帳簿・定着・沿岸漂砂・波浪場 | 河口デルタの形と、砂泥比・植生・波による違い |
 | 河口・沿岸 | [tsunami_harbor](../../examples/tsunami_harbor/README.md) | 掃流砂・浮遊砂 | 津波による港のまわりの侵食と堆積の、水理実験の計測との比較 |
@@ -1496,7 +1496,7 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
   河床の変化の面積と侵食の量が計測に近い一方、変化の場所の相関は 0.1〜0.25 で、流れが澪筋に集まって掘れ込むことは
   再現しません。[debris_fan_flume](../../examples/debris_fan_flume/README.md)(高橋・中川・山敷 1991)では、扇状地の
   長さは実験の範囲に入り、幅と扇頂の厚さは過大です。観測とは範囲で比べるだけで(ダムの堆砂の形を比べる
-  [reservoir_sediment](../../examples/reservoir_sediment/README.md) では前面の勾配が観測より数倍急。雪崩の連行の速さを
+  [reservoir_sediment](../../examples/reservoir_sediment/sedimentation.md) では前面の勾配が観測より数倍急。雪崩の連行の速さを
   比べる [snow_avalanche](../../examples/snow_avalanche/README.md))、実在の河川・斜面の地形変化の測量と比べた検定・例題は
   ありません。
 

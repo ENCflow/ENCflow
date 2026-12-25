@@ -1,0 +1,72 @@
+!======================================================================
+! examples/longshore_lab — ケース 8E: Hamilton・Ebersole (2001) の沿岸流の水槽実験の試験 8E(不規則波)を、
+!   岸沿いに一様で、どこまでも続く海浜として計算する
+!   勾配 1/30 のコンクリートの海浜に、沖の水深 0.667 m で有義波高 0.225 m・ピーク周期 2.5 s の不規則波を、岸の法線から
+!   10° 傾けて入れる。波が砕けて減る分の放射応力が、岸に沿う流れ(沿岸流)を起こす。岸沿いに 4 行だけの帯を
+!   側方 Neumann の辺ではさみ、同じ海浜が両側へ続くものとして解く。
+!   東が岸(陸)、西が沖(造波板)、北が下流(沿岸流の向かう側)。格子の東向きの座標 X と、実験の座標 x(コンクリートの
+!   海浜の上端から沖へ)の関係は x = 23.25 m − X。
+!   地形と、試験 6N(規則波)、水槽の全体を 20 台のポンプごと計算するケース(<試験>_basin)、感度のケースの
+!   param_<ケース>.txt は make_init.py が書く。
+!   README を参照
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0          ! ENC 配置格子
+  dt = 0.05                 ! 時間刻み (s)。水深 0.667 m の長波速度 2.6 m/s で CFL ≈ 0.51
+  t0 = 0
+  tt = 3600                 ! 計算時間 (s)。沖の流れが摩擦と釣り合うまで回す(砕波帯の中は 15 分ほど)
+  dt_disp = 300             ! 画面表示間隔 (s)
+  dt_file = 300             ! 分布出力間隔 (s)
+  dt_recrd = 300
+  fn_geoinfo = '-'          ! 以下 '-' は本ファイル内の各 namelist を読む
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_boundary = '-'
+  fn_wavefield = '-'        ! 沿岸の波浪場(本ファイル末尾の &list_wavefield)
+  dir_data = 'data'         ! 地形(make_init.py が書く)
+  dir_result = 'result_8E'
+  f_check_cfl = 1           ! CFL 監視
+  f_output_mode = 2         ! bil で出力(plot_results.py が読む)
+  f_out_e = 1               ! 水位
+  f_out_u = 1               ! 流速 u・v(wf_flow = 2 では Lagrangian 平均流速 = 水の質量輸送。v は南向きが正)
+  f_out_v = 1
+/
+&list_enc
+  f_opening_dynamic = 2     ! 一様勾配の海浜に沿う流れのため 2 を明示(既定の 3 は沿岸流が弱めに出る。README の「感度」)
+  f_diffusion_term = 2      ! 水深平均の渦動粘性(ゼロ方程式)
+  wf_break_visc = 1.0       ! 砕波による水平混合 ν_w = M h (D/ρ)^(1/3) の M(XBeach の既定と同じ 1)
+/
+&list_initial
+  f_htype = 2               ! 水位固定で初期化: h = max(e0 − z, 0)
+  e0 = 0.0                  ! 静水位 (m)。造波板の前の水深が 0.667 m
+/
+&list_geoinfo
+  nx = 93                   ! x = 23.25(造波板)〜0 m
+  ny = 4                    ! 岸沿いに一様なので 4 行だけ(1 m)
+  dx = 0.25
+  dy = 0.25
+  f_ztype = 1
+  fn_z = 'z_beach.txt'      ! 地盤高(make_init.py。静水面が 0)
+  f_rntype = 0
+  rn0 = 0.012               ! マニング粗度。なめらかなコンクリートの表の値
+/
+&list_bound_edge
+  f_bc_w = 2                ! 西(沖)は長波放射(基準水位 e0)
+  f_bc_n = 3                ! 南北は側方 Neumann(外にも同じ海浜と同じ流れが続く)
+  f_bc_s = 3
+/
+&list_wavefield
+  wf_bc_side = 1, 0, 2, 2   ! 西が入射、東(陸)は吸収、南北は側方 Neumann
+  wf_wavetype = 1           ! 不規則波(砕波は wf_break = 1(既定)の Baldock ら 1998)
+  wf_ntheta = 240           ! 方向ビンの数(1.5° ごと)。単一方向の波なので、既定の 40 では屈折が遅れる
+  wf_hm0 = 0.225            ! 造波板の前の有義波高 (m)(論文の表 1)
+  wf_trep = 2.27            ! 代表周期 (s) = ピーク周期 2.5 s / 1.1(T_m-1,0)
+  wf_dir = 10.0             ! 進む向き(東から反時計回り)= 岸の法線から 10°
+  wf_spread = 0.0           ! 単一方向(実験は長い波峰の波)
+  wf_hmin = 0.01            ! 波を解く最小の水深 (m)。既定 0.1 m は水槽には深すぎる
+  dt_wave = 100             ! 準定常の波浪場の更新間隔 (s)
+  wf_flow = 2               ! 波の外力 + GLM の Stokes 輸送 + 波・流れの底面摩擦
+  f_wf_roller = 1           ! ローラー(既定で有効。明示)
+  wf_tramp = 60             ! 外力の立ち上げ時間 (s)
+  f_wf_outdiag = 1          ! 外力 Wfx・Wfy、Stokes 輸送の速さ Wsx・Wsy なども出力する
+/

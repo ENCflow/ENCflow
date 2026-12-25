@@ -2,9 +2,9 @@
 
 English mirror of examples/reservoir_sediment/flushing.md
 
-[日本語](../flushing.md) · Part 1: [sedimentation (README.md)](README.md)
+[日本語](../flushing.md) | [entry page of the example](README.md) | Part 1: [20 years of sedimentation](sedimentation.md)
 
-From the reservoir after 20 years in part 1 ([README.md](README.md)), the flushing gate of the dam is opened, the water
+From the reservoir after 20 years in [part 1](sedimentation.md), the flushing gate of the dam is opened, the water
 level drawn down, and the flood flow carries the deposits downstream (drawdown flushing). The runs continue from the
 saved state of part 1 (`f_state_restore = 2`). How the gate is opened (full and partial drawdown) and the size of the
 flood are compared, side by side with a control that passes the same flood with the gate closed. The width of the
@@ -18,12 +18,11 @@ The values are schematic, chosen to make the phenomena easy to see; this is not 
 
 - [What happens in real flushing](#what-happens-in-real-flushing)
 - [Mechanisms needed](#mechanisms-needed)
-- [Cases](#cases)
+- [Settings](#settings)
 - [A single flush of the reservoir after 20 years](#a-single-flush-of-the-reservoir-after-20-years)
 - [Width of the channel cut by flushing](#width-of-the-channel-cut-by-flushing)
 - [Capacity kept by flushing every year](#capacity-kept-by-flushing-every-year)
 - [What it cannot do, and the limits of accuracy (flushing)](#what-it-cannot-do-and-the-limits-of-accuracy-flushing)
-- [How to run](#how-to-run)
 
 ## What happens in real flushing
 
@@ -53,7 +52,7 @@ The values are schematic, chosen to make the phenomena easy to see; this is not 
 
 ## Mechanisms needed
 
-On top of the mechanisms of part 1 ([README.md](README.md)):
+On top of the [mechanisms of part 1](sedimentation.md#mechanisms-needed):
 
 | Real phenomenon | How ENCflow represents it | Settings |
 |---|---|---|
@@ -62,17 +61,22 @@ On top of the mechanisms of part 1 ([README.md](README.md)):
 | Flushing is a real-time event | No morphological acceleration | `morfac = 1` |
 | Yearly sedimentation and flushing in turn | Of the 240 hours of floods in a year, the 38 hours of flushing are solved in real time (`morfac = 1`) and the rest with `morfac = 100`, chained by save and restore | `f_state_save = 1`, `f_state_restore = 2` |
 
-## Cases
+## Settings
 
-| Case | Content | Duration |
-|---|---|---|
-| `flush` | Full drawdown: the gate is lowered to the sill at 100 m (the original bed) in 0-12 h, kept open until 40 h, and closed in 40-46 h. Flood of 200 m³/s | 48 h |
-| `partial` | Partial drawdown: to a sill of 115 m (the water level falls to about 117 m) | 48 h |
-| `noflush` | The gate stays closed while the same flood passes (control) | 48 h |
-| `q50` | Full drawdown with a flood of 50 m³/s (the sediment inflow scaled down with the discharge) | 48 h |
-| `wide` | 20 years of sedimentation in a wide reservoir with a 420 m valley floor (capacity 19.3 million m³; same inflow as the base case of part 1) | 20 yr |
-| `wideflush` | Full-drawdown flushing of the `wide` reservoir after 20 years | 48 h |
-| `a1s`-`a5s` | Yearly flushing: no flushing in year 1 (`a1s`). From year 2, the first 38 hours of the floods are a flushing event (`a<n>f`: opened in 0-6 h, kept open until 24 h, closed in 24-30 h, computed until 38 h to refill the reservoir), followed by the remaining 202 hours of floods (`a<n>s`, morphological factor 100). Each year has the same 240 hours of floods as the base case | 5 yr |
+After 20 years the storage capacity of the reservoir is down to 3.0 million m³, and the delta shoulder has come to 930 m from
+the dam. A flood of 200 m³/s passes through it while the 40 m wide flushing gate in the middle of the dam is moved.
+
+- **Full drawdown**: the gate is lowered to the sill at 100 m (the original river bed) in 0-12 h, kept open until 40 h, and
+  closed in 40-46 h. The computation covers 48 h.
+- **Cases for comparison**: partial drawdown, with the gate opened only to a sill of 115 m; the gate kept closed; full drawdown
+  in a flood of 50 m³/s; and a wide reservoir with a 420 m valley floor (20 years of sedimentation with the same inflow, then
+  full drawdown).
+- **Yearly flushing**: from year 2 to year 5, the reservoir is flushed at the start of each year's floods. The gate is opened in
+  0-6 h, kept open until 24 h and closed in 24-30 h, and the reservoir refills by 38 h.
+
+The detailed values of the terrain, the dam and the sediment of the floods are under
+[Common settings](README.md#common-settings) on the entry page of the example. The list of cases and how to run them are also
+there, under [Cases](README.md#cases) and [How to run](README.md#how-to-run).
 
 ## A single flush of the reservoir after 20 years
 
@@ -223,21 +227,6 @@ case.
   with this range in mind.
 - **The chain of yearly flushing covers only 5 years (4 flushes)**: it does not reach the capacity that can be kept in
   the long run (the sustainable capacity).
-
-## How to run
-
-```bash
-cd examples/reservoir_sediment
-make            # inputs and settings (same as part 1)
-make flush      # compute the cases of part 2 (also computes the base case of part 1 they start from; make -j4 flush runs 4 at a time)
-make figs       # draw the figures
-```
-
-The cases of part 2 start from the saved state `save_base/` of the base case of part 1 (the wide reservoir from the
-saved state of `wide`, the yearly flushing from `a1s` in turn). A case that continues and saves again first copies
-`save_<source>/` to `save_<case>/` so as not to overwrite the source (Makefile). On one thread, each 48-hour flushing
-case takes about 45 minutes, the two cases of the wide reservoir about 3 hours together, and the chain of yearly
-flushing about 2.5 hours (a guide from the computer this example was made on).
 
 ## References
 

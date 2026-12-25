@@ -12,7 +12,8 @@
 (d) Ratio d_max/dx above which a saturated neighbour fails, against tan(theta):
     gamma' (d_max/dx + tan(theta)) + gamma_w J > gamma' tan(phi_s), gamma' = gamma_t - gamma_w, for J = 0 (still water)
     and J = tan(theta) (uniform seepage). Points: computed cases of examples/debris_dam (the dam faces have gradients
-    0.12 to 0.14; the base case at 0.3 does not chain, the 5 m grid case g5 at 0.6 does; its README).
+    0.12 to 0.14; the base case at 0.3 does not chain, the 5 m grid case g5 at 0.6 does; its
+    formation.md).
 
 Generate: python docs/figs/make_guide_figs.py massflow_slidedmax
 """
@@ -65,7 +66,7 @@ T = {
               'Δx の 0.3 倍程度までにする。',
     'foot': 'd = min(s_d,\u00a0d_max) は判定する深さと流動化する深さの両方で、既定(0)は全層。残った層は、流動化した土砂が'
             '流れ去ってから(f_slide_noflow = 1 で、載っている土砂が d の半分を切ってから)また判定される。曲線は式の値、'
-            '点は例題 debris_dam の計算(README の表)。',
+            '点は例題 debris_dam の計算(前半のページの表)。',
  },
  'en': {
     'title': 'Depth limit of the stability check (slide_dmax)  |  Saturated thickness judged, and the step against the '
@@ -108,7 +109,7 @@ T = {
     'foot': 'd = min(s_d,\u00a0d_max) is both the judged depth and the fluidised depth; the default (0) is the whole layer. '
             'The rest of the layer is judged again after the fluidised sediment has flowed away (with f_slide_noflow = 1, '
             'once the sediment on it is below half of d). Curves: the formula; points: computations of examples/debris_dam '
-            '(the table of its README).',
+            '(the table on its first-half page).',
  },
 }
 

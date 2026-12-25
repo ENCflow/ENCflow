@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """reservoir_sediment の図と数表(事前に make run で全ケースを計算しておく。計算結果のないケースは飛ばす)。
 
-堆砂(README.md):
+入口(README.md。ほかに profile.png と flush_series.png も載せる):
   figs/setup.png       谷とダムの地形、初めの池(入力だけ。計算結果を使わない)
+堆砂(sedimentation.md):
   figs/profile.png     基本ケースの縦断(1・5・10・15・20 年)と、デルタの上面・前面の勾配の観測の範囲・理論値
   figs/plan.png        20 年後の堆積の厚さ(基本・運用水位を下げた池・細粒分の多い流入)
   figs/storage.png     貯水容量と堆砂量の推移、デルタの肩の位置(基本・運用水位・細粒分・格子 10 m)
@@ -13,7 +14,7 @@
   figs/flush_profile.png 排砂の前後の縦断(全開・半開・閉じたまま・小さな出水)
   figs/flush_plan.png    排砂でできた水路(地盤の変化の平面と横断。基本の池と広い池)
   figs/annual.png        毎年の排砂を続けたときの貯水容量と、年の終わりの堆積(常時満水位の上と下。排砂なしと比べる)
-数表(標準出力): 各ケースの指標。README.md・flushing.md の表はここから写す。
+数表(標準出力): 各ケースの指標。sedimentation.md・flushing.md の表と、README.md の要約の値はここから写す。
 引数 en で英語ラベル版を en/figs/ に描く(データと描画処理は共通)。
 """
 import os
