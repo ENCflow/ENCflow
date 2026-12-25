@@ -460,6 +460,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - [test/nhcurrent](../../../test/nhcurrent/en/README.md): prescribed-stage settings that maintain a uniform current and generate a sinusoidal wave.
 - [examples/longshore_lab](../../../examples/longshore_lab/en/README.md): an example that gives the recirculation of the 20 pumps of a basin as pairs of a segment inflow and a negative internal source (extraction of the same discharge).
 - [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): an example with prescribed water level cells at both ends of a canal reach, set to the measured level. The discharge is fitted with the roughness, and the water surface and velocity are compared with measurements.
+- [examples/monai_valley](../../../examples/monai_valley/en/README.md): a tsunami example that gives the offshore level of a scale-model experiment with prescribed water level cells. A run with a longer offshore part estimates the effect of the waves that return from the shore and are reflected at this boundary.
 - [examples/spill_intake](../../../examples/spill_intake/en/README.md): an example that gives the discharge of a river and a dam release as a time series of the section inflow, and the water level held by a weir with prescribed water level cells.
 - Annotated example of all parameters: [examples/List_samples/list_boundary.txt](../../../examples/List_samples/en/list_boundary.txt)
 - Edge boundaries (walls compared with long-wave radiation): [tutorials/wave](../../../tutorials/wave/en/README.md) Step 3
@@ -518,9 +519,10 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - **Prescribed water level cells reflect waves that reach them from inside**: they hold the water level at the given
   value, so a wave that arrives is reflected there ([test/nhcurrent](../../../test/nhcurrent/en/README.md) ends its
   analysis before the waves reflected by the prescribed-level cells at the far end return). When an incident wave is given
-  with prescribed water level cells, the waves reflected by the coast are reflected again by the same cells. The Flather
-  condition, which gives an external level and velocity while letting returning waves pass, exists only for the child
-  grid of a nest (`nest_bc = 3`; [nesting](nest.md)).
+  with prescribed water level cells, the waves reflected by the coast are reflected again by the same cells (in the
+  example [monai_valley](../../../examples/monai_valley/en/README.md), moving the offshore boundary farther away changes the
+  highest run-up by 7 %). The Flather condition, which gives an external level and velocity while letting returning waves
+  pass, exists only for the child grid of a nest (`nest_bc = 3`; [nesting](nest.md)).
 - **Internal sources and segment inflow distribute the given discharge by rules**: an internal source has no direction
   (momentum), and a sink takes less than specified once its cells are empty. The distribution of a segment inflow across
   the section follows the rule of `inflow_dist` and is not the distribution of a computed upstream flow. Modes 1
