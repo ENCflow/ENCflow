@@ -1040,7 +1040,7 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "2b4ad9541c6a02068e3ecb484022adde56cf6aa957bc52baf2efcfc2a4083776",
+      "source_sha256": "20d5e72fd7875d736db4c0574c973023043e7271ca6423f66b1d8ed0389aeb9f",
       "target_sha256": "30e0f93c70b9b81cb05dfa63f85de50d21a811bc8298933ceb0b35df3f0bb3be",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",

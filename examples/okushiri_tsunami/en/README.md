@@ -229,16 +229,16 @@ only the table of comparison.
 | Shortest time from the edge of the source | – | – | 5.7 | 8.9 | 9.0 | 10.4 | 12.8 | 17.0 |
 
 The computed value is the time when the level has changed by 0.5 m. For Aonae it is that of one point offshore on each side of the
-cape. For the six places in Hokkaido (see map (a) above) it is the earliest on the coast within 3 km of the place. The shortest
-time is that of the fastest path from the edge of the source (the sea where the initial level is ±0.5 m or more) at the speed of
-long waves, $`\sqrt{gh}`$ (`python3 compare.py travel`).
+cape. For the six places in Hokkaido (see map (a) in [Tsunami and measurements](#tsunami-and-measurements)) it is the earliest on
+the coast within 3 km of the place. The shortest time is that of the fastest path from the edge of the source (the sea where the
+initial level is ±0.5 m or more) at the speed of long waves, $`\sqrt{gh}`$ (`python3 compare.py travel`).
 
 - **Aonae agrees, and everywhere on the coast of Hokkaido the wave arrives 2 to 5 minutes later than reported.** Even with a change
   of 0.1 m, all places but Esashi (8.7 minutes) are later.
 - **The delay is not an error in how the waves travel in the computation.** The computed arrival agrees with the shortest time
-  within 0.6 minutes. With this source and this terrain, a change of 0.5 m cannot arrive by the reported times. In
-  the computation of Takahashi et al. (1994) with the same source, too, the wave takes about 6 minutes to a point about 20 km off
-  Taisei (Figure 14 of the paper).
+  within 0.6 minutes. With this source and this terrain, a change of 0.5 m cannot arrive by the reported times. In the computation
+  of Takahashi et al. (1994) with the same source, too, the wave takes about 6 minutes to a point about 20 km off Taisei (Figure 14
+  of the paper).
 - **Whether the source, the terrain or the reports are the cause was not separated.** The difference would shrink if the real edge
   of the source were closer to the coast, the sea deeper, or the reported times too early. The places may differ too, because the
   paper gives only their names.
@@ -339,9 +339,9 @@ values. The grey marks are the computation of Takahashi et al. (1994).
   coast of Okushiri Island too.
 - **Matsue is too high because the waves that pass around the cape gather over a stretch that reaches too far east.** Takahashi
   et al. (1994) see the high run-up at Hatsumatsumae as a concentration by refraction over the wide shallows south of the cape,
-  which depends on the details of the sea bed and on the direction of the waves. Other grids or roughness
-  values do not remove the difference: it is 1.6 to 3.6 times the measured value with 50 m on the whole island, and 1.6 to 3.3
-  times with a roughness of 0.035.
+  which depends on the details of the sea bed and on the direction of the waves. Other grids or roughness values do not remove the
+  difference: the computed run-up is 1.6 to 3.6 times the measured value with 50 m on the whole island, and 1.6 to 3.3 times with a
+  roughness of 0.035.
 - **The seven other models are off most at Matsue, too.** Their ERR in this region is 16 to 161 % (74 % on average; NTHMP 2012).
 - **In the computation of Takahashi et al. (1994) Matsue is not off.** In Figure 15 of the paper the computed run-up at the three
   points of Matsue is about 5, 7.5 and 10 m, close to the measured 5.0, 6.9 and 8.4 m. Hatsumatsumae is too low instead: 9 to
