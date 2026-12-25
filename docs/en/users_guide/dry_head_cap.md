@@ -325,7 +325,12 @@ by a few cells across.
 - **Oscillations of the water surface take longer to settle.** The cap at the
   upstream depth also damps waves, and this setting removes it where the
   surface is nearly level. When you need a steady result, run longer and check
-  that the values no longer change.
+  that the values no longer change. Small oscillations may also never settle:
+  in a trial with a right-angled confluence of channels one cell wide (the
+  terrain and discharges of
+  [test/tjunction](../../../test/tjunction/en/README.md)), a range of up to
+  5 cm in a depth of 6 m was still there after 8 hours (the mean depth just
+  upstream of the confluence was the same as with the defaults within 1 cm).
 - **Over a submerged steep step, the drop in head departs from the theory in
   the direction opposite to the defaults.** In a trial with channels one cell
   wide and steps 3 to 6 m high (the submerged flow of
