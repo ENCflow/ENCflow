@@ -2293,8 +2293,7 @@ subroutine init_enc_status(p, g, s, sx)
   type(t_state), intent(inout) :: s
   type(t_enc_status), intent(out) :: sx
 
-  real :: ue, ve
-  real :: uve, hc, hn, he          ! 初期流量 mn1 = uv·he の評価用
+  real :: ue, ve, uve
   integer :: i, j, k, in, jn, ie, je
 
   ! メモリを確保する
@@ -2370,13 +2369,9 @@ subroutine init_enc_status(p, g, s, sx)
   !   mn = 0)が両側セルに偽の水位差を作って、dt² に比例する 1 回限りの減速
   !   (dt = 0.1 s で 3.5%)を入れていた(test/diffusion で検出。§7)。
   !   初期流速が非零のケースだけが変わる(静止からの計算は mn1 = 0 のまま)。
-  !   he は calc_kth_flux の最終段と同じ規則で評価する: 両側平均 → 上流側
-  !   頭打ち(cap_he_upwind)→ 乾燥セルへのエネルギー頭の頭打ち → 送り手が
-  !   完全に乾いたエッジの零化 → σ の断面積換算。momentum が流速・流量を 0 に
-  !   するエッジ(通過幅ゼロ・両側乾燥)は mn1 = 0。uv 自体は従来どおり
-  !   (初期出力の u, v と移流項の読み値は不変)。規則を変えるときは
-  !   calc_kth_flux と同時に変えること
-  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, ue, ve, uve, hc, hn, he) &
+  !   he は calc_kth_flux の最終段と同じ規則で評価する(init_edge_mn)。uv 自体は
+  !   従来どおり(初期出力の u, v と移流項の読み値は不変)
+  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, ue, ve, uve) &
   !$omp   default(none) shared(dcp, g, s, geo, sx, p, opt, sct, chn)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
@@ -2395,60 +2390,7 @@ subroutine init_enc_status(p, g, s, sx)
         ! セル境界流速の境界法線方向成分を計算する(中心から近傍方向が正)
         uve = ue * geo%n8x(k) + ve * geo%n8y(k)
         sx%uv(k,ie,je) = uve
-        ! 前ステップ流量 mn1 = uv·he(he の規則は calc_kth_flux と同じ)
-        hc = s%h(i,j)
-        hn = s%h(in,jn)
-        if (geo%skip8(k) .or. (hc < p%dd .and. hn < p%dd) .or. uve == 0.0) then
-          sx%mn1(k,ie,je) = 0.0
-          cycle
-        end if
-        he = (hc + hn) / 2
-        if (opt%f_hcap_upwind == 3) then
-          ! 3: 沈んだ斜面を下る辺でゆるめる頭打ち(§221。土石流が有効なら、流れの表面は z + h + hs)
-          if (s%debris_active) then
-            he = cap_he_slope(he, hc, hn, uve, uve, s%z(i,j) + max(s%hs(i,j), 0.0), &
-                              s%z(in,jn) + max(s%hs(in,jn), 0.0), p%gg)
-          else
-            he = cap_he_slope(he, hc, hn, uve, uve, s%z(i,j), s%z(in,jn), p%gg)
-          end if
-        else if (opt%f_hcap_upwind > 0) then
-          he = cap_he_upwind(he, hc, hn, uve)
-        end if
-        if (opt%f_dry_head_cap >= 3) then
-          ! 3: 登る辺の頭打ち(§110.24。calc_kth_flux と同じ規則。初期状態には前ステップの流量がないので、
-          ! 送り手へ入ってくる流れの速さは数えず、この辺の流速だけを使う。土石流が有効なら、水位は
-          ! 流れの表面 z + h + hs)
-          if (s%debris_active) then
-            he = cap_he_climb(he, uve, hc + max(s%hs(i,j), 0.0), hn + max(s%hs(in,jn), 0.0), &
-                              s%z(i,j), s%z(in,jn), p%gg, 0.0, 0.0)
-          else
-            he = cap_he_climb(he, uve, hc, hn, s%z(i,j), s%z(in,jn), p%gg, 0.0, 0.0)
-          end if
-        else if (opt%f_dry_head_cap > 0) then
-          if (uve > 0.0 .and. hn < p%dd) then
-            he = min(he, max(s%z(i,j) + hc + uve**2 / (2 * p%gg) - s%z(in,jn), 0.0))
-          else if (uve < 0.0 .and. hc < p%dd) then
-            he = min(he, max(s%z(in,jn) + hn + uve**2 / (2 * p%gg) - s%z(i,j), 0.0))
-          else if (opt%f_dry_head_cap >= 2) then
-            ! 濡れた受け手でも、その地盤が送り手の水位より高ければ頭打ち(§108。calc_kth_flux と同じ規則。
-            ! 土石流が有効なら、水位は流れの表面 z + h + hs)
-            if (s%debris_active) then
-              he = cap_he_wet(he, uve, hc + max(s%hs(i,j), 0.0), hn + max(s%hs(in,jn), 0.0), &
-                              s%z(i,j), s%z(in,jn), p%gg, &
-                              cap_m2(i, j, k, s%gv(i,j)), cap_m2(in, jn, k, s%gv(in,jn)))
-            else
-              he = cap_he_wet(he, uve, hc, hn, s%z(i,j), s%z(in,jn), p%gg, &
-                          cap_m2(i, j, k, s%gv(i,j)), cap_m2(in, jn, k, s%gv(in,jn)))
-            end if
-          end if
-        end if
-        if ((uve > 0.0 .and. hc <= 0.0) .or. (uve < 0.0 .and. hn <= 0.0)) he = 0.0
-        if (sct%have_sect) then
-          sx%mn1(k,ie,je) = uve * 0.5 * (sect_v(he, sct%sdep(i,j), sct%sfl(i,j)) + sect_v(he, sct%sdep(in,jn), sct%sfl(in,jn)))
-        else
-          sx%mn1(k,ie,je) = uve * he
-        end if
-        if (chn%have_gvw) sx%mn1(k,ie,je) = sx%mn1(k,ie,je) * gv_edge(s, i, j, in, jn)   ! 辺の通過率(§148)
+        sx%mn1(k,ie,je) = init_edge_mn(p, s, i, j, k, in, jn, uve)   ! 前ステップ流量 mn1 = uv·he
       end do
     end do
   end do
@@ -2493,6 +2435,76 @@ subroutine init_enc_status(p, g, s, sx)
   sx%initialized = .true.
 
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 初めの状態のエッジの単位幅流量 uv·he(中心 → 近傍が正。init_enc_status が使う)
+!   he は calc_kth_flux の最終段と同じ規則で評価する: 両側平均 → 上流側の頭打ち(cap_he_upwind・cap_he_slope)→
+!   登る辺・乾燥セルへのエネルギー頭の頭打ち → 送り手が完全に乾いたエッジの零化 → σ の断面積換算 → 辺の通過率。
+!   momentum が流速・流量を 0 にするエッジ(通過幅ゼロ・両側乾燥)は 0。規則を変えるときは calc_kth_flux と
+!   同時に変えること
+!----------------------------------------------------------------------
+pure function init_edge_mn(p, s, i, j, k, in, jn, uve) result(mn)
+  type(t_sysparam), intent(in) :: p
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j     ! 中心セルのインデックス
+  integer, intent(in) :: k        ! 近傍セルの方位
+  integer, intent(in) :: in, jn   ! 近傍セルのインデックス
+  real, intent(in) :: uve         ! 辺の初めの流速(中心 → 近傍が正)
+  real :: mn
+  real :: hc, hn, he
+  mn = 0.0
+  hc = s%h(i,j)
+  hn = s%h(in,jn)
+  if (geo%skip8(k) .or. (hc < p%dd .and. hn < p%dd) .or. uve == 0.0) return
+  he = (hc + hn) / 2
+  if (opt%f_hcap_upwind == 3) then
+    ! 3: 沈んだ斜面を下る辺でゆるめる頭打ち(§221。土石流が有効なら、流れの表面は z + h + hs)
+    if (s%debris_active) then
+      he = cap_he_slope(he, hc, hn, uve, uve, s%z(i,j) + max(s%hs(i,j), 0.0), &
+                        s%z(in,jn) + max(s%hs(in,jn), 0.0), p%gg)
+    else
+      he = cap_he_slope(he, hc, hn, uve, uve, s%z(i,j), s%z(in,jn), p%gg)
+    end if
+  else if (opt%f_hcap_upwind > 0) then
+    he = cap_he_upwind(he, hc, hn, uve)
+  end if
+  if (opt%f_dry_head_cap >= 3) then
+    ! 3: 登る辺の頭打ち(§110.24。calc_kth_flux と同じ規則。初期状態には前ステップの流量がないので、
+    ! 送り手へ入ってくる流れの速さは数えず、この辺の流速だけを使う。土石流が有効なら、水位は
+    ! 流れの表面 z + h + hs)
+    if (s%debris_active) then
+      he = cap_he_climb(he, uve, hc + max(s%hs(i,j), 0.0), hn + max(s%hs(in,jn), 0.0), &
+                        s%z(i,j), s%z(in,jn), p%gg, 0.0, 0.0)
+    else
+      he = cap_he_climb(he, uve, hc, hn, s%z(i,j), s%z(in,jn), p%gg, 0.0, 0.0)
+    end if
+  else if (opt%f_dry_head_cap > 0) then
+    if (uve > 0.0 .and. hn < p%dd) then
+      he = min(he, max(s%z(i,j) + hc + uve**2 / (2 * p%gg) - s%z(in,jn), 0.0))
+    else if (uve < 0.0 .and. hc < p%dd) then
+      he = min(he, max(s%z(in,jn) + hn + uve**2 / (2 * p%gg) - s%z(i,j), 0.0))
+    else if (opt%f_dry_head_cap >= 2) then
+      ! 濡れた受け手でも、その地盤が送り手の水位より高ければ頭打ち(§108。calc_kth_flux と同じ規則。
+      ! 土石流が有効なら、水位は流れの表面 z + h + hs)
+      if (s%debris_active) then
+        he = cap_he_wet(he, uve, hc + max(s%hs(i,j), 0.0), hn + max(s%hs(in,jn), 0.0), &
+                        s%z(i,j), s%z(in,jn), p%gg, &
+                        cap_m2(i, j, k, s%gv(i,j)), cap_m2(in, jn, k, s%gv(in,jn)))
+      else
+        he = cap_he_wet(he, uve, hc, hn, s%z(i,j), s%z(in,jn), p%gg, &
+                        cap_m2(i, j, k, s%gv(i,j)), cap_m2(in, jn, k, s%gv(in,jn)))
+      end if
+    end if
+  end if
+  if ((uve > 0.0 .and. hc <= 0.0) .or. (uve < 0.0 .and. hn <= 0.0)) he = 0.0
+  if (sct%have_sect) then
+    mn = uve * 0.5 * (sect_v(he, sct%sdep(i,j), sct%sfl(i,j)) + sect_v(he, sct%sdep(in,jn), sct%sfl(in,jn)))
+  else
+    mn = uve * he
+  end if
+  if (chn%have_gvw) mn = mn * gv_edge(s, i, j, in, jn)   ! 辺の通過率(§148)
+end function
 
 
 !----------------------------------------------------------------------
