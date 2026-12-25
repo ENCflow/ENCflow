@@ -258,7 +258,7 @@ reference とは比べません。合否は Run.sh(本体は `Run_nest.sh`)の n
 | `nestcheck.f90` | 検証のドライバ。`cut`(単独格子の初期水深の窓を 17 桁で書く)と `run <ルートの param> <i0> <j0> <nb> [許容]`(毎ステップ比べる) |
 | `cut_chichibu.py` | chichibu の地盤高・河道・流域マスクの窓を字句のまま切り出す(`data_chichibu_child/`) |
 | `Makefile` | `nestcheck`(MPI では `nestcheck_mpi`)を `libencflow.a` から作り、`../../bin/encflow` へのリンクを張る |
-| `nest_<構成>.txt` | ネストの格子の一覧(ルートと子 1 つ、子のセル (1, 1) が重なる親のセル) |
+| `nest_<構成>.txt` | ネストの格子の一覧(ルートと子 1 つ、子のセル (1, 1) が重なる親のセル)。`/` を含むパスを読めることも兼ねて確かめるため、wave と wave_s1 は子のパスを `./` から書く(wave は引用符なし、wave_s1 は引用符つき) |
 | `param_<構成>_root.txt`・`_child.txt`・`_single.txt` | 親・子・単独ランのパラメータ |
 | `Run.sh`・`Run_MPI.sh`・`Run_nest.sh` | 実行と判定(本体は `Run_nest.sh`) |
 | `Fig.py` | 図 1・図 2 |

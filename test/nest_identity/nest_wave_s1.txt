@@ -1,3 +1,4 @@
-# id  parent  param_file               r  r_t  i0   j0
+# id  parent  param_file                   r  r_t  i0   j0
+# `/` を含むパスを、引用符で囲んで書いても読めることを兼ねて確かめる(developer.md §72.1)
 1     0       param_wave_s1_root.txt
-2     1       param_wave_s1_child.txt  1  1    133  133
+2     1       './param_wave_s1_child.txt'  1  1    133  133
