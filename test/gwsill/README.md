@@ -215,8 +215,9 @@ Hg・Hgs の分布(`Hg*.bil`)と `Log.txt` がバイト単位で同じことを�
   壁の近くの地下水位を独立の解と比べる検定はありません。
 - **鉛直の流れと混合は表さない**: Dupuit 近似の平面 2 次元で、天端の近くで流れが上下に収束する様子や、分散による混合は
   表しません。天端より下に残った塩水は、薄まらずにいつまでも残ります。
-- **止水壁は不透水の段**: 壁の透水性(漏れ)は与えられず、壁の厚さはセルの幅(20 m)です。壁を越える流れの抵抗は格子の
-  大きさに依存します([解説](../../docs/users_guide/salt_models.md) §12)。
+- **止水壁は不透水の段**: 壁の漏れはなく、壁の厚さはセルの幅(20 m)です。壁を越える流れの抵抗は格子の大きさに依存します
+  ([解説](../../docs/users_guide/salt_models.md) §12)。セルの境に立てる薄い壁が塩水を止めることは、
+  [test/gwwall](../gwwall/README.md) で確かめます。
 - **終わりの値は乾燥判定で決まる**: sill の +0.0010 m は `salt_eps` の値です。
 - **確かめていないこと**: 潮汐(潮位は固定)、平面の広がり(帯は東西に一様)、天端が初めの塩水の上面より十分高い壁。潮汐と
   止水壁は [test/gwtide](../gwtide/README.md) と例題 [tidal_aquifer](../../examples/tidal_aquifer/README.md) で見ます。
@@ -248,7 +249,7 @@ python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py 
 - 例題 [tidal_aquifer](../../examples/tidal_aquifer/README.md) — 沿岸帯水層の潮汐応答と地下ダム
 - [test/gwtide](../gwtide/README.md) — 潮汐応答と止水壁の海側の反射
 - developer.md §154(この規則と検定)・§47.7(上流側の組成で塩水を運ぶ規則)・§155(潮汐応答の検定と例題)
-- [未了の作業 00ay](../../docs/handoff/00ay.md) — `f_salt_sill` の既定と止水壁の透水性
+- [未了の作業 00ay](../../docs/handoff/00ay.md) — `f_salt_sill` の既定
 
 ## 参考文献
 

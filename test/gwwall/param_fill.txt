@@ -1,0 +1,82 @@
+!======================================================================
+! gwwall 構成 fill: 止水壁を立てた後の貯留と越流(構成 fill0 の状態から再開する)
+!   fill0 の終わりの状態から、北端から 95 m の所に不透の薄い止水壁(天端 8 m)を立てて再開する。壁の内陸側では
+!   涵養がすべて貯まり、地下水位が天端に達すると天端を越えて流れ出して、新しい定常になる。
+!   Check_gwwall.py fill が、天端に達するまでの貯留の増え方(涵養の量と等しい)と、越流が続くときの定常の
+!   地下水位を比べる。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 100.0                ! 時間刻み (s)。地下水の側方流の安定条件 125 s 以下
+  t0 = 0
+  tt = 5000000              ! 計算終了時刻 (s) = 58 日
+  dd = 10.0                 ! 移動限界水深 (m)。水位を与えるセルの水深より大きくして、地表の水を動かさない
+  dt_disp = 1000000
+  dt_file = 50000
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_precip = '-'
+  fn_gwflow = '-'
+  dir_data = 'data_gwwall'
+  dir_result = 'result_fill'
+  dir_save = 'result_fill0/save'
+  f_state_restore = 2       ! fill0 の終わりの状態を初期条件に使う(壁は再開のときに加える)
+  f_output_mode = 2
+  f_out_hg = 1
+  f_disp_debug = 1
+  f_check_cfl = 0
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 3
+  ny = 31
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'fill_z.txt'
+  f_masktype = 0
+  fn_rw = 'fill_rw.txt'     ! 北端の行(水位を固定する)
+  f_rntype = 0
+  rn0 = 0.03
+  f_sdtype = 1
+  fn_sd = 'fill_sd.txt'     ! 陸 12 m(底 0 m)
+  sy0 = 0.1
+/
+
+&list_bound_edge
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'fill_cells.txt'
+  stage_eta(1) = 5.0
+/
+
+&list_precip
+  prtype = 1
+  prval(:,1) = 0, 0.36      ! 涵養 1e-7 m/s
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(雨をそのステップで地下へ入れるだけに使う)
+  f_gwlateral = 1
+  f_gwwall = 1              ! 薄い止水壁
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3.6e6
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 3600.0       ! K = 1e-3 m/s
+/
+
+&list_gwflow_wall
+  fn_gwwall_zone = 'fill_zone.txt'     ! 海側 0・内陸側 1
+  gwwall_leak_1d = 0.0      ! 不透
+  gwwall_crest = 8.0        ! 天端の標高 (m)
+/

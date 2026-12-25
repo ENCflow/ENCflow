@@ -1,0 +1,78 @@
+!======================================================================
+! examples/subsurface_dam: 沖縄の地下ダムの止水壁を挟む潮汐応答(壁に直交する帯)
+!   止水壁の内陸側の帯水層を、壁に直交する帯(幅 1 セル・長さ 400 m)で表す。北端の行が壁の海側で、海側の観測井の
+!   水位(2023 年 9 月 11 日からの 35 日間)を与える。壁は厚さ 0 の境で、壁の透水係数 ÷ 厚さを帯ごとに変える。
+!   西の 2 本は通常の止水壁(観測井 Wd)、残りの 6 本は孔のある止水壁(観測井 Ed)の水位で動かす。
+!   data/ の地図と時系列は make_init.py が作る(make)。ほかの帯水層の透水係数の計算 runs/strip/ は、このファイルの行を
+!   差し替えて作る
+!======================================================================
+&list_sysparam
+  dt = 30                   ! 時間刻み (s)。側方流の安定条件の上限(起動時に dt limit と表示される。ここでは 33 s)より小さくする
+  t0 = 0
+  tt = 3024000              ! 計算終了 (s)。35 日
+  dd = 10.0                 ! 移動限界水深 (m)。水位を与えるセルの水深(1.6 m 以下)より大きくして、地表の水を動かさない
+  dt_disp = 432000
+  dt_file = 1800            ! 分布の出力の間隔 (s)。観測と同じ 30 分
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_gwflow = '-'
+  dir_data = 'data'
+  dir_result = 'result_strip'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_hg = 1              ! 地下水の量 Hg の分布(地下水位 = 地表 − 土層厚 + Hg / 有効間隙率)
+  f_out_h = 0
+  f_check_cfl = 0           ! 地表の水は動かないので、クーラン数は確かめない
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 15                   ! 帯 8 本と、間の領域外の列
+  ny = 81                   ! 水位を与える行と、内陸側の 80 行
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'strip_z.txt'      ! 地表の標高 (m)
+  f_masktype = 1
+  fn_mask = 'strip_mask.txt'
+  fn_rw = 'strip_rw.txt'    ! 河道マスク(北端の行 = 水位を与えるセル)
+  f_rntype = 0
+  rn0 = 0.03                ! 粗度係数(地表の流れがないので、結果には効かない)
+  f_sdtype = 1
+  fn_sd = 'strip_sd.txt'    ! 地表から帯水層の底(−40 m)までの厚さ (m)
+  sy0 = 0.09                ! 有効間隙率
+/
+
+&list_bound_edge
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'strip_cells_Wd.txt'   ! 西の 2 本の海側に、観測井 Wd の水位を与える
+  fn_stage_val(1) = 'stage_Wd.txt'
+  fn_stage_cell(2) = 'strip_cells_Ed.txt'   ! 残りの 6 本の海側に、観測井 Ed の水位を与える
+  fn_stage_val(2) = 'stage_Ed.txt'
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(水位を与えるセルの帯水層を満たしておくためだけに使う)
+  f_gwlateral = 1           ! 飽和帯の側方流(非線形 Boussinesq)
+  f_gwwall = 1              ! 薄い止水壁
+  gw_sat0 = 0.9             ! 初めの飽和度。地下水位が海側の水位の平均になる(地表の高さをそう決めてある)
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3.6e6
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 792          ! 帯水層の透水係数 K (mm/h)。2.2e-4 m/s(論文の表 1 から逆算した値)
+/
+
+&list_gwflow_wall
+  fn_gwwall_zone = 'strip_zone.txt'         ! 番号の違うセルの境に壁が立つ(海側 0・内陸側 1)
+  fn_gwwall_leak = 'strip_leak.txt'         ! 漏水係数 = 壁の透水係数 / 厚さ (1/day)。帯ごとに違う値
+  gwwall_crest = 4.0                        ! 天端の標高 (m)。水位は天端に届かない
+/

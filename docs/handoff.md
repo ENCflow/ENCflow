@@ -105,6 +105,7 @@
 - [00au](handoff/00au.md) 淡水レンズの検定・例題(2026-11-30 作成。developer.md §149)の残り
 - [00av](handoff/00av.md) 掃流砂の 3 件の修正(2026-12-01。developer.md §152)の残り
 - [00ay](handoff/00ay.md) 沿岸帯水層の潮汐応答と地下ダム(2026-12-01。developer.md §154・§155)の残り
+- [00dk](handoff/00dk.md) 薄い止水壁 f_gwwall の残り: 壁を通った水の量の出力、格子によらない越流の抵抗、土層より下の壁(2026-12-25。developer.md §235)
 - [00az](handoff/00az.md) 地下空間の浸水(階を並べた格子と階段の堰・構造物の流量の台帳・カルバートの堰の係数。2026-12-01。developer.md §156)の残り
 - [00ba](handoff/00ba.md) 河床交換能の漏水係数形 f_gwbed = 2 と洪水による河岸貯留の検定 test/gwbank(2026-12-02。developer.md §157)の残り
 - [00bb](handoff/00bb.md) 例題 snowmelt_frost(融雪・凍土と春の出水。2026-12-02。developer.md §159)で見えた凍土・積雪のモデルの限界

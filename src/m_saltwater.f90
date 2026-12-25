@@ -58,6 +58,11 @@ module m_saltwater
   !      底層へ移す。塩水 zone の流束が届いた後に配分するのは、側方流が
   !      合計を先に溢れさせ、その分の塩水が (3) で後から届く逐次分割の
   !      ため(先に配分すると届いた塩水が整合クランプで消える。§47.5)
+  !      薄い止水壁(f_gwwall = 1。§235)のあるエッジでは、qs・qb の両方に、塩水の上流側
+  !      (Φs の高い側)の塩水のうち天端より上の割合で決まる係数(gw_wall_factor)を掛ける。
+  !      合計(lateral_core)には全厚で決まる係数が掛かるので、暗黙の淡水流束は、天端より
+  !      上の淡水がそのまま、下の淡水が壁の抵抗を受けて流れる量になる。(4) の塩水と淡水にも
+  !      同じ形で掛ける(海のセルとの境に立てた壁)
   !  (4) 地下の海側境界: 海域セル(sw>0)を「全塩水・水位 = 潮位」の
   !      規定水頭とし、塩水は双方向(hg と hgs を同時更新)、淡水は
   !      流出のみ(海に淡水はない)。等化量で制限し振動を防ぐ。界面厚は
@@ -129,7 +134,7 @@ module m_saltwater
   use m_swflow_enc, only : gv_edge, chn, chn_width_cap   ! 辺の通過率・河道幅のキャップ(重力流。§148.9)
   use m_swflow_enc, only : wall_closed                   ! 壁のある川を角でまたぐ陸どうしの、閉じた斜めの辺(§203)
   use m_gwflow_lateral, only : t_gwlat, t_latlayer, gwflow_lateral_geom_init, &
-                               gwflow_lateral_geom_get, gwflow_lateral_layer1_get, &
+                               gwflow_lateral_geom_get, gwflow_lateral_layer1_get, gw_wall_factor, &
                                gwflow_lateral_open_get
   use m_fileio, only : fileio_read_matrix
   use m_restart, only : restart_write_cell, restart_read_cell
@@ -985,9 +990,10 @@ subroutine gw_salt_zone(sl, g, s, dts)
   integer :: i, j, k, in, jn, jt
   real :: bc, bn, etac, etan, zetac, zetan, psc, psn, bup, bse, btc, btn, btup
   real :: gqs, gqb, dh_up, r, dhs, dhb, capc, fx, fs, qcap, wle, ex, mv, dstep, lkb
+  real :: lkw, gkw, zbe
   real :: rdn(1:4)
   real(real64) :: acell, vs
-  logical :: do_bed, do_open, do_load, do_sill, stepped, do_leak
+  logical :: do_bed, do_open, do_load, do_sill, stepped, do_leak, do_wall, do_wallw
 
   ! 河床交換能(f_gwbed。§16.5・§47.5): 河道・非河道間のエッジの塩水 zone 流束にも
   ! 側方流と同じ形の上限をかける。無効時は分岐に入らない
@@ -1000,6 +1006,9 @@ subroutine gw_salt_zone(sl, g, s, dts)
   rdn(3) = rdn(3) * sqrt(2.0)
   ! 側方流の振り替え(f_gw_opening = 1。§16.6): 合計(lateral_core)と同じ有効通過幅を使う
   do_open = allocated(sl%sw%wlo)
+  ! 薄い止水壁(f_gwwall = 1。§235。ヘッダ (3))。無効時は分岐に入らない
+  do_wall = allocated(s%gwwlk)
+  do_wallw = do_wall .and. allocated(s%gwwwl)
   ! 湛水の塩水層の重さ(§151): 合計(lateral_core)と同じ割増しを満杯なセルの水頭に足す
   do_load = allocated(s%hload)
   ! 帯水層の底の段の敷居(f_salt_sill = 1。§154。ヘッダ (3))。無効時は分岐に入らない
@@ -1007,8 +1016,8 @@ subroutine gw_salt_zone(sl, g, s, dts)
   jt = min(dcp%je + 1, dcp%jeh)
   !$omp parallel do schedule(static) &
   !$omp   private(i, j, k, in, jn, bc, bn, etac, etan, zetac, zetan, psc, psn, &
-  !$omp           bup, bse, btc, btn, btup, gqs, gqb, dh_up, r, qcap, wle, dstep, stepped, lkb) &
-  !$omp   default(none) shared(dcp, jt, g, s, sl, do_load, do_sill, do_open, do_bed, do_leak, rdn, dts)
+  !$omp           bup, bse, btc, btn, btup, gqs, gqb, dh_up, r, qcap, wle, dstep, stepped, lkb, lkw, gkw, zbe) &
+  !$omp   default(none) shared(dcp, jt, g, s, sl, do_load, do_sill, do_open, do_bed, do_leak, rdn, dts, do_wall, do_wallw)
   do j = dcp%js, jt
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1090,8 +1099,31 @@ subroutine gw_salt_zone(sl, g, s, dts)
                   end if
                   wle = sl%sw%wl(k)
                   if (do_open) wle = sl%sw%wlo(k, i+die(k), j+dje(k))
+                  if (do_wallw) wle = s%gwwwl(k, i+die(k), j+dje(k))
                   gqs = sl%sw%ksh * bse * (psc - psn) * sl%sw%rdr(k) * wle
                   gqb = sl%sw%ksh * bse * sl%sw%epsr * (zetac - zetan) * sl%sw%rdr(k) * wle
+                  ! 薄い止水壁(§235): 合計(lateral_core)と同じ形の係数を、塩水の上流側の塩水の
+                  ! 厚さで計算して掛ける(河床の漏水係数形も掛かるエッジでは 3 つの直列)
+                  if (do_wall) then
+                    lkw = s%gwwlk(k, i+die(k), j+dje(k))
+                    if (lkw >= 0.0) then
+                      gkw = sl%sw%ksh * rdn(k)
+                      if (do_leak) then
+                        if ((g%rw(i,j) > 0) .neqv. (g%rw(in,jn) > 0)) then
+                          if (g%rw(i,j) > 0) then
+                            lkb = s%kbleak(i,j)
+                          else
+                            lkb = s%kbleak(in,jn)
+                          end if
+                          if (lkb > 0.0) gkw = gkw * (lkb / (lkb + gkw))
+                        end if
+                      end if
+                      zbe = max(s%z(i,j) - s%sd(i,j), s%z(in,jn) - s%sd(in,jn))
+                      r = gw_wall_factor(lkw, s%gwwcr(k, i+die(k), j+dje(k)), zbe, merge(zetac, zetan, psc > psn), gkw)
+                      gqs = gqs * r
+                      gqb = gqb * r
+                    end if
+                  end if
                   ! 河床交換能による上限: |q_s| <= k_bed(河道側セル)·l_k·b_s,e
                   ! (界面の塩水飽和帯厚 = 塩水を運ぶ面の面積。lateral_core の
                   ! k_bed·l_k·h_e と同型)。qb にも同率を適用(zone 流束の成分)
@@ -1234,6 +1266,7 @@ end subroutine
 !   界面厚は両側の平均を上流側でキャップ(淡水は 0.5·bf。§149.2)。
 !   写しで土層が満杯のセルの陸側の水頭は gw_salt_zone と同じ写し(hgsnap・hsnap)で評価する(§149.6)
 !   湛水深を水頭に含めるセルには、湛水の塩水層の重さ hload も足す(§151)
+!   薄い止水壁が海のセルとの境に立つときは、塩水と淡水にそれぞれ壁の係数を掛ける(§235)
 !----------------------------------------------------------------------
 subroutine gw_sea_exchange(sl, g, s, dts)
   type(t_saltwater), intent(inout) :: sl
@@ -1243,16 +1276,22 @@ subroutine gw_sea_exchange(sl, g, s, dts)
   integer :: i, j, k, in, jn
   real :: base, bc, bsea, bse, zetac, etac, etasea, psc, pssea, capc
   real :: fx, bf
+  real :: lkw, crw, zbf
+  real :: rdn(1:8)
   real(real64) :: acell
-  logical :: do_load
+  logical :: do_load, do_wall
 
   acell = real(g%dx, real64) * real(g%dy, real64)
   ! 湛水の塩水層の重さ(地表と地下の両方の塩水層が有効なとき。§151)
   do_load = allocated(s%hload)
+  ! 薄い止水壁(f_gwwall = 1。§235)。rdn(k) = 界面の法線方向の格子間隔の逆数(gw_salt_zone と同じ)
+  do_wall = allocated(s%gwwlk)
+  rdn(1:8) = sl%sw%rdr(1:8)
+  rdn([1, 3, 6, 8]) = rdn([1, 3, 6, 8]) * sqrt(2.0)
   !$omp parallel do schedule(static) &
   !$omp   private(i, j, k, in, jn, base, bc, bsea, bse, zetac, etac, etasea, &
-  !$omp           psc, pssea, capc, fx, bf) &
-  !$omp   default(none) shared(dcp, g, s, sl, do_load, dts, acell)
+  !$omp           psc, pssea, capc, fx, bf, lkw, crw, zbf) &
+  !$omp   default(none) shared(dcp, g, s, sl, do_load, dts, acell, do_wall, rdn)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%x(i,j) <= 0) cycle
@@ -1293,6 +1332,13 @@ subroutine gw_sea_exchange(sl, g, s, dts)
         psc = etac + sl%sw%epsr * zetac
         pssea = (1.0 + sl%sw%epsr) * etasea              ! 海側 Φs(ζ_sea = η_sea)
         bsea = etasea - base                          ! 海側の塩水飽和厚
+        ! 薄い止水壁(§235)の漏水係数と天端(負 = 壁なし)
+        lkw = -1.0
+        crw = 0.0
+        if (do_wall) then
+          lkw = s%gwwlk(ke(k), i+die(k), j+dje(k))
+          crw = s%gwwcr(ke(k), i+die(k), j+dje(k))
+        end if
         ! 塩水交換(流入正)。界面厚は算術平均を上流側でキャップ
         if (pssea /= psc) then
           if (pssea > psc) then
@@ -1302,6 +1348,10 @@ subroutine gw_sea_exchange(sl, g, s, dts)
           end if
           if (bse > 0.0) then
             fx = sl%sw%ksh * bse * (pssea - psc) * sl%sw%rdr(k) * sl%sw%wl(k) * dts * sl%sw%ainv
+            ! 壁: 上流側(海なら潮位、陸なら界面)より下の塩水のうち、天端より下の割合に抵抗を掛ける
+            if (lkw >= 0.0) then
+              fx = fx * gw_wall_factor(lkw, crw, base, merge(etasea, zetac, pssea > psc), sl%sw%ksh * rdn(k))
+            end if
             ! 等化量・在庫・容量の制限
             fx = sign(min(abs(fx), abs(pssea - psc) * sl%sw%sy / (1.0 + sl%sw%epsr)), fx)
             if (fx > 0.0) then
@@ -1328,6 +1378,11 @@ subroutine gw_sea_exchange(sl, g, s, dts)
         bf = (s%hg(i,j) - s%hgs(i,j)) * sl%sw%syinv
         if (etac > etasea .and. bf > sl%sw%eps) then
           fx = sl%sw%ksh * (0.5 * bf) * (etac - etasea) * sl%sw%rdr(k) * sl%sw%wl(k) * dts * sl%sw%ainv
+          ! 壁: 陸側の淡水(界面の上の厚さ bf)のうち、天端より下の割合に抵抗を掛ける
+          if (lkw >= 0.0) then
+            zbf = base + s%hgs(i,j) * sl%sw%syinv
+            fx = fx * gw_wall_factor(lkw, crw, zbf, zbf + bf, sl%sw%ksh * rdn(k))
+          end if
           fx = min(fx, (etac - etasea) * sl%sw%sy, s%hg(i,j) - s%hgs(i,j))
           if (fx > 0.0) s%hg(i,j) = s%hg(i,j) - fx
         end if

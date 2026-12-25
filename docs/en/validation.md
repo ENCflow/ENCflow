@@ -76,7 +76,7 @@ An overview of what has been compared.
 |---|---|---|
 | [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, narrow openings in walls, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city, breaches of levees, a forest on a floodplain |
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
-| [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, freshwater lenses, exchange of salt water | Pumping tests of wells (field), tank experiment of a freshwater lens, observed salt–fresh interface of an island |
+| [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, leaking cutoff walls, freshwater lenses, exchange of salt water | Pumping tests of wells (field), observed tide across the cutoff wall of a subsurface dam, tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
 | [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour and through a forest, a dune eroded by a tsunami in a large flume |
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
@@ -87,7 +87,7 @@ An overview of what has been compared.
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
 
-Most of the experiments and observations are laboratory experiments and scale models. Only five examples compare directly with field
+Most of the experiments and observations are laboratory experiments and scale models. Only six examples compare directly with field
 observations.
 
 - Tracer released in a canal ([canal_tracer](../../examples/canal_tracer/en/README.md))
@@ -95,6 +95,7 @@ observations.
 - Infiltration and runoff of forested slopes and small catchments ([vz_tani2023](../../examples/vz_tani2023/en/README.md))
 - Snow in the mountains of the western US ([snowpack_snotel](../../examples/snowpack_snotel/en/README.md))
 - Pumping tests in aquifers of sand and gravel in the US ([pumping_test](../../examples/pumping_test/en/README.md))
+- Tide across the cutoff wall of a subsurface dam in Okinawa ([subsurface_dam](../../examples/subsurface_dam/en/README.md))
 
 Floods of catchments, snowmelt floods, flooding of cities, tsunami inundation, debris flows, volcanoes and glaciers have not yet been compared
 with field records. Many of these examples simplify the terrain and the forcing to show how things work, and how well they would reproduce a
@@ -229,7 +230,8 @@ Lateral groundwater flow, bank storage and the tidal response agree with analyti
 examples). The depth of a freshwater lens agrees with observations on average at the size of an island, but its shape does not at the size
 of a laboratory tank, where vertical flow matters. With the conductivity found from the tests, the drawdown caused by a pumped well agrees
 with field tests to within about 20 % some distance away from the well at the end of pumping (after 2 to 18 days). For the first one to
-several days it is too small.
+several days it is too small. The tide across the cutoff wall of a subsurface dam agrees with the observations in some of the runs that
+assume a leak at one place, but the position of the leak is not known, so the agreement does not prove that the assumption is right.
 
 ### Compared with analytical solutions and theory
 
@@ -247,12 +249,14 @@ several days it is too small.
 | Drawdown around a pumped well | Solution of Theis (corrected for the thinning of the aquifer) | 0.97–1.02 times (drawdown of 2 cm or more). With cells of 80 m, 0.74–1.15 times from 3 hours to 1 day | [pumping_test](../../examples/pumping_test/en/README.md) |
 | Exchange of fresh and salt water, and a salt current stopped by walls | Analytical values of the end state and of each path | End state within 8.3e-16, balance of the amount of salt 5.2e-8 | [test/salt](../../test/salt/en/README.md)<br>[test/saltledger](../../test/saltledger/en/README.md) |
 | Salt water left behind an underground cutoff wall | Condition of salt water at rest | With `f_salt_sill = 1` it stops 0.001 m above the crest of the wall. With the default 0 it falls to 0.93 m below the crest | [test/gwsill](../../test/gwsill/en/README.md) |
+| Tide across a leaking cutoff wall, and flow through the wall | Periodic solution for a thin wall, exact steady solution, water balance | Landward amplitude within 0.52 %, lag within 0.019 h, steady water table within 0.0003 m. In the example, the ratio of the landward to the seaward amplitude is 0.997–1.001 times the solution | [test/gwwall](../../test/gwwall/en/README.md)<br>[subsurface_dam](../../examples/subsurface_dam/en/README.md) |
 
 ### Compared with experiments and field observations
 
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Drawdown caused by a pumped well (aquifers of sand and gravel) | Three field pumping tests (U.S. Geological Survey) | With K from the tests, the drawdown at the end (2–18 days) is 0.82–1.08 times, away from the well. The level in the well that reaches the bottom, corrected to its radius, agrees within 1 % | The drawdown is too small at first (0.08–0.80 times at 3–6 hours, 0.68–0.94 times at 1–2 days) and near wells that do not reach the bottom (0.63–0.89 times). The recovery is too slow. With K of laboratory tests, the drawdown of one test is about twice as large | [pumping_test](../../examples/pumping_test/en/README.md) |
+| Tide across the cutoff wall of a subsurface dam (Okinawa) | One month of observed groundwater levels (read from a figure of Shirahata et al. 2024) | Sound wall: design values give an amplitude ratio of 0.06–0.29 %, consistent with the observed 0.3 % or less. Pierced wall: two of four runs with a leak at one place agree in ratio and lag | For the pierced wall taken as leaking uniformly, the lag is 1.5–1.6 h when the ratio agrees, longer than the observed 1.0–1.1 h. The position and discharge of the hole are not published, so it cannot be checked whether the two runs that agree are right | [subsurface_dam](../../examples/subsurface_dam/en/README.md) |
 | Freshwater lens forming in the sand of a tank | Laboratory experiment (Ishida et al. 2016) | The interface at the centre falls at 0.113 m/h (measured 0.112 m/h) | The interface falls flat and does not take the lens shape of the measurement (fresh water arrives 0.7 h early on average at the centre and 1.9 h early at the edge). Vertical flow and the capillary zone are not represented, so the tank cannot be reproduced | [freshlens_lab](../../examples/freshlens_lab/en/README.md) |
 | Freshwater lens of Tarama Island | Field observation (salt–fresh interface, Ishida et al. 2010) | With mid-range literature values the depth at 19 points is off by +0.02 m on average, RMS 1.5 m | 1.4–2.9 m too shallow at the centre of the island and 1.2–2.8 m too deep at the edge. Within the range of the literature values the mean moves from 6.1 m too deep to 2.1 m too shallow | [freshlens_island](../../examples/freshlens_island/en/README.md) |
 

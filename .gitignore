@@ -171,6 +171,7 @@ examples/culvert_flume/input_*/
 examples/culvert_flume/param_*.txt
 examples/woodjam_flume/runs/
 examples/pumping_test/runs/
+examples/subsurface_dam/runs/
 examples/ea_2d_benchmark/*/input/
 examples/ea_2d_benchmark/*/input_*/
 examples/ea_2d_benchmark/*/param_*.txt

@@ -241,8 +241,8 @@ $`\bar\eta = \sqrt{b_0^2 + A^2/2 - a^2/2} - b_0`$ です(図 2 (f) の実線)。
   例題 [tidal_aquifer](../../examples/tidal_aquifer/README.md) で見ます(振幅が海岸の近くで解より 3 % 小さく、減り方と遅れ方から
   求める $`D`$ は 1 % 程度で合います。[未了の作業 00ay](../../docs/handoff/00ay.md))。
 - **帯と真ん中の列**: 判定は 3 列の帯の真ん中の列だけで、平面の広がりや、海岸線が格子に斜めの場合は確かめていません。
-- **止水壁は不透水**: 壁の漏れは与えられず、天端を越える潮汐もこの検定にはありません。止水壁の内陸側の塩水は
-  [test/gwsill](../gwsill/README.md) で確かめます。
+- **止水壁は不透水**: 壁は帯水層の底を上げて表し、漏れはありません。天端を越える潮汐もこの検定にはありません。漏れのある壁を
+  挟む潮汐応答は [test/gwwall](../gwwall/README.md)、止水壁の内陸側の塩水は [test/gwsill](../gwsill/README.md) で確かめます。
 
 ## 実行
 
@@ -269,6 +269,7 @@ python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py 
 - [淡塩2層](../../docs/users_guide/salt.md)・[解説](../../docs/users_guide/salt_models.md) §6(地下の海側境界)
 - [地下水](../../docs/users_guide/gwflow.md)(側方流)・[潮位・海面](../../docs/users_guide/tide.md)
 - 例題 [tidal_aquifer](../../examples/tidal_aquifer/README.md) — 潮汐法と、地下ダムの止水壁を挟む潮汐応答
+- [test/gwwall](../gwwall/README.md) — 漏れのある薄い止水壁を挟む潮汐応答
 - [test/gwsill](../gwsill/README.md)・[test/freshlens](../freshlens/README.md) — 止水壁の内陸側の塩水、島の淡水レンズ
 - developer.md §155(この検定と例題)・§154(止水壁と帯水層の底の段)
 - [未了の作業 00au](../../docs/handoff/00au.md)(海側境界の角の通水能)・[00ay](../../docs/handoff/00ay.md)(潮汐応答と地下ダムの残り)

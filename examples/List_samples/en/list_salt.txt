@@ -63,7 +63,9 @@
   ! of a subsurface dam is represented by setting the soil depth fn_sd of the
   ! wall cells to "ground - crest"). The formula of the total groundwater flow
   ! is not changed (the buoyancy term added to the total uses the salt
-  ! thickness reduced by the step). Requires f_salt_gw=1
+  ! thickness reduced by the step). Requires f_salt_gw=1. A thin wall that leaks
+  ! is given by f_gwwall = 1 of &list_gwflow (it throttles the flow of the salt
+  ! water with the leakance of the wall too, so f_salt_sill is not needed)
   !f_salt_sill = 1
 
   ! Fresh / salt densities (kg/m3); they set eps = (rho_s-rho_f)/rho_f
