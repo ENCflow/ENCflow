@@ -228,6 +228,20 @@ def mark_levels(case, hm=None):
     return np.array(out)
 
 
+def section(case, n=2):
+    """測線 n(既定はテトン)の流量が最大のときの (流れの幅 m, 断面積 m2, 断面の平均流速 m/s)。水深は 30 分ごとの分布から補間"""
+    g, a = grid(case), series(case, "flux", n)
+    t, q = a[a[:, 2].argmax(), [0, 2]]
+    s = (t - mi.T0) / 0.5
+    k, w = int(s), s % 1
+    h = field(case, "flood", "H%04d" % k) * (1 - w) + field(case, "flood", "H%04d" % (k + 1)) * w
+    (xa, ya), (xb, yb) = mi.LINES[n - 1][1:]
+    u = (np.arange(1000) + 0.5) / 1000
+    d = h[((mi.Y1 - ya - (yb - ya) * u) // g.dx).astype(int), ((xa + (xb - xa) * u - mi.X0) // g.dx).astype(int)]
+    ds = np.hypot(xb - xa, yb - ya) / 1000
+    return (d > WET).sum() * ds, (d * (d > WET)).sum() * ds, q / ((d * (d > WET)).sum() * ds)
+
+
 def same_discharge(case, n, q):
     """測線 n の流量が q になった、増えるときと減るときの 2 つの時刻と、そのときの痕跡の位置の水位(1 時間ごとの分布から補間)の平均"""
     a, t0 = series(case, "flux", n), mi.STAGES["after"][1] + mi.T0
@@ -248,6 +262,17 @@ def extent(case, sel=None, hm=None):
     ok = g.mask & ~g.river & (sel(g.x, g.y) if sel else True)
     o, c, a = ok & (g.flood >= 0.5), ok & (hm > WET), g.dx ** 2 / 1e6
     return np.array([o.sum(), c.sum(), (o & c).sum(), (c & ~o).sum(), (o & ~c).sum()]) * a
+
+
+def flooded_by(case, hours):
+    """その時刻(6 月 5 日 0 時からの時間)までに一度でも浸水した陸の面積 (km2)。分布の出力(30 分か 1 時間ごと)から数える"""
+    g, out, wet = grid(case), {}, False
+    for s, every in (("flood", 0.5), ("after", 1.0)):
+        t0, k = mi.STAGES[s][1] + mi.T0, 0
+        while os.path.isfile(os.path.join(rdir(case, s), "H%04d.bil" % k)) and t0 + k * every <= max(hours) + 1e-6:
+            wet = wet | (field(case, s, "H%04d" % k) > WET)
+            out[t0 + k * every], k = (wet & g.mask & ~g.river).sum() * g.dx ** 2 / 1e6, k + 1
+    return [out.get(h, np.nan) for h in hours]
 
 
 # ---------------------------------------------------------------- 数表
@@ -285,6 +310,9 @@ def tables(cases):
             s = s.ljust(24) + "  " if c == cases[0] else s
             s += ("%6.0f %s" % (a[k, 2], clock(a[k, 0]))).ljust(24)
         print("%-30s %s" % (p, s))
+    print("\nSection at Teton at the peak: width of the flow, area, mean velocity (record: 30016 m3/s at 9.70 ft/s = %.2f m/s, that is %.0f m2)" % (9.7 * FT, 30016 / 9.7 / FT))
+    for c in cases:
+        print("%-8s %6.0f m %7.0f m2 %6.2f m/s" % ((c,) + section(c)))
     print("\nHigh-water marks: computed minus observed (m)")
     print("%-10s %-30s %4s %4s %7s %7s %6s %6s %6s" % ("case", "reach", "n", "dry", "mean", "median", "MAE", "<0.5m", "<1m"))
     x, y, o = MARKS.T
@@ -309,6 +337,9 @@ def tables(cases):
         for name, sel in ((("", "all"), None),) + REACHES:
             a = extent(c, sel, hm)
             print("%-10s %-30s %7.0f %9.0f %6.0f %6.0f %7.0f %6.2f %6.2f" % (c, name[1], *a, a[2] / a[0], a[2] / a[2:].sum()))
+    print("\nLand flooded so far (km2) by 18:00 on 5 June (report: more than 92 mi2 = 238 km2) and by 18:00 on 6 June (128 mi2 = 332 km2)")
+    for c in cases:
+        print("%-8s %6.0f %6.0f" % ((c,) + tuple(flooded_by(c, (18.0, 42.0)))))
     print("\nMaximum depth at the towns (m; mean of the points, range)")
     n = 0
     for p, kind, points in mi.PLACES:
