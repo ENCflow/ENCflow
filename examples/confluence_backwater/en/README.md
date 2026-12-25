@@ -147,6 +147,7 @@ make coarse_check       # supplement 1: the 20 cases that locate the stage diffe
 make steady             # supplement 2: the steady case on the main grid (about 3 minutes with 4 threads)
 make junction           # supplement 3: the 9 junction-shape cases (about 2 minutes per case with 4 threads)
 make junction_fine      # supplement 3: the 2 grid-check cases (about 10 minutes per case with 4 threads)
+make junction_corner    # supplement 3: the 8 junction-angle cases with the corner rule for walls (about 35 minutes in all with 4 threads)
 python3 plot_results.py # figs/*.png and tables (argument en draws the English version into en/figs/; cases not computed are skipped)
 ```
 
@@ -447,21 +448,49 @@ the mouth. The downstream uniform-flow velocity is 2.59 m/s.
   stage is only a few centimetres. The flooding is governed by the main-river stage at the confluence, its duration
   and the height of the tributary levees.
 
-**The junction loss depends on the grid and comes out smaller than in 1-D theory**
+**The junction loss depends on the setting and the grid, and comes out small with the default**
 
-| Junction angle (main 600, tributary 400) | p (Δx = 10 m; tributary 5 cells) | p (Δx = 5 m; tributary 10 cells) |
-|---|---:|---:|
-| 90° | 0.33 | 0.46 |
-| 135° | 0.46 | 0.88 |
+The default computation and the computation with the corner rule for walls added to the adjustment of the passage widths
+(`f_opening_dynamic = 4` in `&list_enc`; the default is 3;
+[Passage width](../../../docs/en/users_guide/passage_width.md#corner-rule) §5.4) are compared with a trial in which the
+same terrain is solved with a separately written finite-volume method (the method of
+[test/gateflow](../../../test/gateflow/en/README.md)).
 
-- A finer grid increases the junction loss and brings it closer to 1-D theory. Most of the difference is a
-  discretization error from the treatment of the advection terms within the few cells of the junction (in the test of
-  a junction of 1-cell-wide channels, [test/tjunction](../../../test/tjunction/en/README.md), p of the axis-aligned
-  junction is also 0.47–0.57).
-- Use the 1-D momentum theory to estimate the junction loss (the rise of the stage just upstream of a junction).
-  ENCflow gives it smaller on practical grids, so there is no reason to use a 2-D computation for this purpose.
-  - However, in an acute junction dominated by the tributary, the theory comes out 0.03 m lower than the computation.
-    The 1-D theory is not always on the safe side.
+| Flow ratio (main : tributary) | Junction angle | Grid Δx | Upstream main-river stage (m)<br>default / corner rule / other method | p<br>default / corner rule / other method |
+|---|---|---|---:|---:|
+| 600:400 | 45° | 10 m | 12.64 / 12.64 / (12.69) | 0.11 / 0.24 / — |
+| | 90° | 10 m | 12.69 / 12.79 / 12.84 | 0.33 / 0.86 / 1.29 |
+| | 135° | 10 m | 12.77 / 12.83 / (12.86) | 0.46 / 0.68 / — |
+| 300:700 | 45° | 10 m | 12.56 / 12.58 / (12.61) | — |
+| | 90° | 10 m | 12.79 / 12.98 / 13.04 | 0.44 / 1.31 / 1.85 |
+| | 135° | 10 m | 13.05 / 13.11 / (13.16) | 0.65 / 0.78 / — |
+| 600:400 | 90° | 5 m | 12.71 / 12.82 / 12.85 | 0.46 / 1.05 / 1.44 |
+| | 135° | 5 m | 12.88 / 12.91 / (12.94) | 0.88 / 0.97 / — |
+
+The values in parentheses are for reference: the banks of the tributary at 45° and 135° are walls of steps, which add
+resistance to the tributary in the other method (the stage at the tributary mouth is 0.1–0.5 m higher than in the
+computation with the corner rule). No p is given for 45° dominated by the tributary, where the stage of the theory is lower
+than without a loss.
+
+- **With the default the junction loss comes out small** (the upstream stage is low). At the corner of the tributary mouth a
+  diagonal edge takes a short cut across the corner, and the momentum missing from the water that rounds the corner is not
+  counted either. A finer grid increases the loss (in the test of a junction of 1-cell-wide channels,
+  [test/tjunction](../../../test/tjunction/en/README.md), p of the axis-aligned junction is also 0.47–0.57).
+- **With the corner rule, the stage at right-angled junctions comes closer to the other method.** The difference shrinks from
+  0.15 to 0.05 m for 600:400 (from 0.14 to 0.03 m on the 5 m grid) and from 0.25 to 0.06 m for 300:700. The maximum velocity
+  on the opposite bank also comes closer: 2.81 → 3.16 m/s (3.43 m/s with the other method) and 3.13 → 3.79 m/s (4.22 m/s).
+  The stage at 135° also rises by 0.03 to 0.06 m. At 45° the default is already within 0.05 m of the reference value, and the
+  corner rule raises the stage by no more than 0.02 m.
+- **The 1-D theory (p = 1) is low for right-angled junctions.** The stage of the other method is 0.06 m (600:400) and 0.24 m
+  (300:700) higher than the theory. The theory takes the velocity below the junction as uniform across the river. In the other
+  method the flow is still pressed against the opposite bank 200 m below the junction, and the momentum of the main river is
+  1.12 and 1.35 times that of a uniform flow (with this included in the theory, the difference shrinks to within 2 cm). In an
+  acute junction dominated by the tributary, the theory is also 0.03 m lower than the default computation.
+- **Which to use**: if the rise of the stage just upstream of a junction is what you want, do not use the default as it is; add
+  the corner rule. The 1-D theory serves for a simple estimate but is not always on the safe side.
+- **In flooding with strong backwater the setting makes little difference**: in the computation of supplement 2 (Δx = 20 m),
+  where the stage at the confluence sets the depth of the tributary, the corner rule changes the depth 150 m above the
+  tributary mouth only from 3.29 to 3.27 m.
 - What appears only in 2-D is the stage rise on the outer bank of a bend and the concentration of velocity on the
   opposite bank below a junction. A cross-section-averaged 1-D computation does not show them unless corrected with
   empirical formulas.
@@ -473,9 +502,11 @@ the mouth. The downstream uniform-flow velocity is 2.59 m/s.
   way of [levee_breach](../../levee_breach/en/README.md).
 - **Drainage of the landside is not represented**: of the flood water only the part above the levee crest returns to
   the tributary. There is no drainage of the landside by drains or pumps.
-- **The junction loss comes out small**: as in supplement 3, it is smaller than the 1-D momentum theory even for
-  resolved channels and depends on the grid. Three-dimensional flow that the depth-averaged 2-D equations cannot
-  represent, such as the size of the separation zone and secondary currents, is not included.
+- **The junction loss comes out small with the default setting**: as in supplement 3, it is smaller than the 1-D momentum
+  theory even for resolved channels and depends on the grid. At junctions close to a right angle, the corner rule for walls
+  (`f_opening_dynamic = 4`) brings it closer to the solution of another method. Three-dimensional flow that the
+  depth-averaged 2-D equations cannot represent, such as the size of the separation zone and secondary currents, is not
+  included with any setting.
 - **On a coarse grid the way the channel mask is made governs the result**: as in supplement 1, giving the covered
   fraction as the width as it is turns the narrows along a grid axis into 2 cells of 60 m, and the stage at the
   confluence comes out 0.5 m low. Even when corrected, the stage at the confluence is 0.03–0.12 m higher while the levees

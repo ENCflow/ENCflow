@@ -30,9 +30,9 @@ boundaries) and as a resolved levee (a levee given as ground elevation).
 - With the scour surveyed after the flood it is 1.07 times, and the daily values differ by 14 % on average, close to the error of the
   measurement (about 10 %).
 - With the ground moved by sediment transport it is 0.54 times. The depth of the computed scour is close to the survey, but the scour stays
-  one cell wide (100 m), against 350 m on average in the survey.
-- The two representations of the levee (virtual wall and resolved levee) differ in discharge by 1 to 5 % where the ground does not move and
-  by 10 % where sediment transport moves it.
+  one cell wide (100 m), against 350 m on average in the survey. Another representation of the levee, another time compression or small bumps on
+  the ground at the start still give 0.5 to 0.6 times.
+- The two representations of the levee (virtual wall and resolved levee) differ in discharge by 1 to 5 % where the ground does not move.
 - For a breach of a river whose bed is lower than the land, run both the ground that cannot erode and a ground with an assumed scour, and give
   the discharge as a range. The former underestimates it; the latter, when the scour left after the flood is given from the start,
   overestimates it soon after the breach.
@@ -167,8 +167,9 @@ by the measured sum (virtual wall, default `f_br_flow = 1`).
   measurements of four days. Beyond the breach the water flows for about 2 km at a depth of 2 to 3 m, and the level falls there by 2.0 m
   (July 31). The resistance of this shallow flow sets the discharge. In reality, just this stretch had become a channel 6 to 20 m deep.
 - **The gap widens when the river falls.** On August 25 the river stood 1.7 m lower than at the end of July. The water over the unscoured
-  ground becomes shallow, and the computed discharge drops to 0.12 times the measured one. In the measurements the deep scour kept
-  conveying water, and 2,890 m³/s still flowed.
+  ground becomes shallow, and the computed discharge drops to 0.12 times the measured one. Part of this comes from the compressed time, but
+  without compression it is still estimated at only about 0.2 times ([Effect of the time compression](#effect-of-the-time-compression)). In the
+  measurements the deep scour kept conveying water, and 2,890 m³/s still flowed.
 - **With the surveyed scour the discharge is 1.07 times the measured one.** Neither the roughness nor the formula of the breach was fitted
   to the discharge. The daily values differ by 14 % on average, close to the error of one measurement (about 10 %). The ratio has a trend in
   time, however: from 1.2 at the end of July down to 0.63 on August 25. The excess in July probably arises because the scour left after the
@@ -223,12 +224,17 @@ either side of the levee line). Panel (d) shows the lowest ground along the scou
 
 The table gives the sum of the discharges on the 15 days, divided by the measured sum.
 
-@@CASETAB@@
+| Ground | Virtual wall, `f_br_flow = 1` (default) | Virtual wall, `f_br_flow = 0` | Resolved levee |
+|---|---:|---:|---:|
+| Ground that cannot erode | 0.48 | 0.46 | 0.46 |
+| Surveyed scour | 1.07 | 0.78 | 1.06 |
+| Ground moved by sediment transport | 0.54 | 0.37 | 0.49 |
 
 - **Where the ground does not move, the virtual wall and the resolved levee give nearly the same discharge.** With the resolved levee it is
   only 5 % smaller over ground that cannot erode and 1 % smaller with the surveyed scour. On ground moved by sediment transport it is 10 %
-  smaller. Less is scoured as well (2.0 million m³ against 3.1 million m³ with the virtual wall), and the channel stops after about 900 m. The
-  channel is one cell wide in both.
+  smaller, and less is scoured (2.0 million m³ against 3.1 million m³ with the virtual wall). Small bumps on the ground at the start change the
+  result just as much, however ([Runs with other conditions](#runs-with-other-conditions)), so this difference cannot be ascribed to the
+  representation. The channel is one cell wide in both.
 - **The setting that treats the breach only as a weir (`f_br_flow = 0`) underestimates the discharge of a submerged breach.** Over ground that
   cannot erode it differs from the default by only 5 %, but with the surveyed scour it gives 27 % less. This setting caps the discharge at the
   amount that would remove the difference of the water levels on the two sides within one time step. Where the water in the breach is 6 to
@@ -254,10 +260,11 @@ reality, instead of the 8 times of this example (virtual wall, sum over the 15 d
   compression, but the water stored on the land drains no faster. Its level therefore stays too high and holds back the flow through the breach.
   With the surveyed scour, the discharge on August 25 is 0.58 times the measured one in the run compressed 16 times, 0.63 times for 8 times and
   0.66 times for 4 times; without compression it is estimated at about 0.7 times. Most of the shortfall is therefore not due to the compression.
-  Over ground that cannot erode the values of that day are 0.05, 0.12 and @@FX4@@.
-- **With moving ground the result changes.** The scoured volume is nearly the same until July 28 (2.3 and 2.4 million m³), but after that only the
-  channel of the run with the 16-fold compression keeps growing (2.1 km and 4.2 km long), and 1.7 times as much is scoured. The channel is one cell
-  wide in both. @@RANDOM@@
+  Over ground that cannot erode the values of that day are 0.05, 0.12 and 0.17 times, and the estimate without compression is about 0.2 times.
+- **With moving ground the result changes, but this cannot be ascribed to the compression.** The scoured volume is nearly the same until July 28
+  (2.3 and 2.4 million m³), but after that only the channel of the run with the 16-fold compression keeps growing (2.1 km and 4.2 km long), and
+  1.7 times as much is scoured. The channel is one cell wide in both. With bumps of 0.1 m on the ground at the start, however, the channel stops
+  after about 2 km with the 16-fold compression too, and no more is scoured than in the 8-fold run (next section).
 
 ### Runs with other conditions
 
@@ -267,8 +274,8 @@ reality, instead of the 8 times of this example (virtual wall, sum over the 15 d
 - **Without the scour the discharge is half the measured one.** The discharge through the breach of a river whose bed is lower than the land
   depends on how far the ground is scoured, and cannot be found from the width of the breach alone.
 - **The sediment transport does not reproduce the width of the scour.** The channel deepens while it stays one cell wide, and the discharge
-  grows too little ([Shape of the scour](#shape-of-the-scour)). The width, the length and the volume of the channel also change with the grid
-  and with the time compression ([Effect of the time compression](#effect-of-the-time-compression)).
+  grows too little ([Shape of the scour](#shape-of-the-scour)). The length and the volume of the channel change by about a factor of two with the
+  time compression, or with bumps of 0.1 m on the ground at the start ([Runs with other conditions](#runs-with-other-conditions)).
 - **The widening of the breach is an input.** No formula sets the time, the place or the width of the breach. The report gives only the width,
   so the breach is assumed to open equally to both sides from the middle of the broken stretch. If it opened to one side instead, the flow and
   the scour would concentrate elsewhere.

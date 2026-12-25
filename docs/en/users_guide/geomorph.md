@@ -1839,8 +1839,11 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   [examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md), which compares the scour at the levee
   breach of a large river with a survey, the depth is close to the survey, but the width is one cell (100 m; 350 m on
   average in the survey) and the volume half the surveyed one. Neither
-  an angle of repose `repose_phi` of 6° nor a width `wet_lw` of 100–200 m for spreading the erosion widened the channel; both cut the scoured
-  volume to between a third and a sixth.
+  an angle of repose `repose_phi` of 6° nor a width `wet_lw` of 100–200 m for spreading the erosion widened the channel; both only reduced the scoured
+  volume.
+- **How far such a channel grows depends on small differences of the ground at the start**: in the same example, bumps with a
+  standard deviation of 0.1 m added to the ground cut the scoured volume by about half. Do not take the channel of a single run as
+  the result; compare several runs with slightly different ground and look at the spread.
 - **Accelerating morphological time (`morfac`) is an approximation**: the clocks of the hydraulics, rainfall and
   boundary conditions are not accelerated; one hydraulic run is taken to give the landform change of the same event
   repeated `morfac` times. The history of the forcing over the accelerated period is not represented, and with

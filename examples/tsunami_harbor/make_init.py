@@ -74,16 +74,16 @@ SMOOTH_S = 1.0                 # 沖の水位の中心移動平均の幅 (s)。_
 ESA = 0.0037                   # mov_lin の susp_esa(計測の侵食量に合わせた値。README の「侵食量・堆積量と校正」)
 BASE = "mov_ik"                # param.txt そのもののケース
 CASES = ["fix", "mov_ik", "mov_lin"]
-SENS = ["fix_raw", "mov_bl", "mov_ik_nobl", "mov_ik_beta", "mov_vr_beta", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2",
+SENS = ["fix_raw", "fix_corner", "mov_bl", "mov_ik_nobl", "mov_ik_beta", "mov_vr_beta", "mov_lin_half", "mov_lin_dbl", "mov_lin_b2",
         "mov_lin_sec", "mov_lin_ssec", "mov_lin_ssec_sat", "fix_dx5", "mov_lin_dx5"]
 
 
 def parse_case(name):
     """ケース名から (床, 巻き上げ, 格子, 感度の印の集合) を返す"""
-    m = re.fullmatch(r"(fix|mov_ik|mov_vr|mov_lin|mov_bl)((?:_dx5|_nobl|_b2|_beta|_half|_dbl|_raw|_ssec|_sec|_sat)*)", name)
+    m = re.fullmatch(r"(fix|mov_ik|mov_vr|mov_lin|mov_bl)((?:_dx5|_nobl|_b2|_beta|_half|_dbl|_raw|_corner|_ssec|_sec|_sat)*)", name)
     if not m:
         sys.exit(f"make_init.py: unknown case {name}")
-    tags = set(re.findall(r"_(dx5|nobl|b2|beta|half|dbl|raw|ssec|sec|sat)", m.group(2)))
+    tags = set(re.findall(r"_(dx5|nobl|b2|beta|half|dbl|raw|corner|ssec|sec|sat)", m.group(2)))
     bed = "fix" if m.group(1) == "fix" else "mov"
     pick = {"mov_ik": "ik", "mov_vr": "vr", "mov_lin": "lin"}.get(m.group(1))
     dx = 0.05 if "dx5" in tags else DX_BASE
@@ -104,7 +104,7 @@ def case_title(name):
                                 ("b2", "、沈降の底面濃度係数 2"),
                                 ("beta", "、沈降の底面濃度係数を濃度の鉛直分布から"), ("sec", "、掃流砂の向きの補正(河床勾配と二次流)"),
                                 ("ssec", "、浮遊砂の二次流の輸送"), ("sat", "、急な湾曲での二次流の飽和の補正"),
-                                ("raw", "、沖の水位を平滑化しない"))
+                                ("raw", "、沖の水位を平滑化しない"), ("corner", "、壁の角の規則(f_opening_dynamic = 4)"))
                  if k in tags)
     return t + f"、格子 {dx * 100:g} cm"
 
@@ -336,6 +336,11 @@ def write_param(name, ddir, dx, bed, pick, tags, bfile):
     missing = (set(rep) | {k for k, (v, _) in gm.items() if v is not None}) - done
     if missing:
         sys.exit(f"make_init.py: param.txt has no line for {sorted(missing)}")
+    if "corner" in tags:            # 雛形にない &list_enc を足す(既定の設定で動く雛形のままにする)
+        k = next(i for i, s in enumerate(out) if s.lstrip().startswith("fn_initial"))
+        out.insert(k, put("  fn_enc = 0", "'-'", "ENC の設定(下の &list_enc)"))
+        out = "\n".join(out).rstrip().splitlines()
+        out += ["", "&list_enc", put("  f_opening_dynamic = 0", "4", "塞がれた開口の振り替えに、壁の角の規則を足す(既定は 3)"), "/"]
     with open(os.path.join(HERE, f"param_{name}.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip() + "\n")
 
