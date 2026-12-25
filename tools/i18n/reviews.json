@@ -311,9 +311,9 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "b53c04e22ac6b220a6ac49bd52c96011056f8c9a9d880cfac7c6fc494ac037a0",
-      "target_sha256": "951742fa6fe35804b7525d7aa51dade6b7efcae068041c0e4fd3d28750002142",
-      "reviewer": "Claude (Claude Code session; after merging two branches, compared the passages that each of them changed in both languages)",
+      "source_sha256": "e375946542c0d3ccde59b7916dba6bc750f11a097d6e4229adb063c09fe45891",
+      "target_sha256": "4faf0ad9599c6edae7655ee0092732c8cb6eb1a3ee855ada7e1e69621e2e39e9",
+      "reviewer": "Claude (AI assistant; compared the changed sentences in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -635,9 +635,9 @@
     {
       "source": "docs/users_guide/tide.md",
       "target": "docs/en/users_guide/tide.md",
-      "source_sha256": "fe50d37aa84963ccdbb6dcc3b2a45d8293548171822ea50b19821de6f6ea9ad3",
-      "target_sha256": "51450c8c83609fc0b78c9f1ed9888d69528bbcf186b1a12111ddbd4525eb6eb0",
-      "reviewer": "Claude (AI assistant); compared the changed part: the sentence on the example subsurface_dam",
+      "source_sha256": "c991529a55beb996c8ba3aa6acbf9c18b300631b8dc10537c5fa4a13529e6b94",
+      "target_sha256": "a6aa9f42248dcfd2be70474681640e133a719020e9e92ee490d811745d36b87d",
+      "reviewer": "Claude (AI assistant; after merging main, compared the lines added for the example delaware_tide in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -662,9 +662,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "62a57077411196078aa44eb2179a4ca50340e83bfea0e75b21ceb30795a93ddb",
-      "target_sha256": "84a6b27baece19001e4770e1d0474571d1322543a1e5f6ca491eeb3898a4de2e",
-      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
+      "source_sha256": "c4549e47b66db5921ecdee04d5c89513c172ba674d17039b2fdda5ae9cd1734d",
+      "target_sha256": "a744d5b8a3c6d70a31258160ea8ff5029811d27299664c1b4c0714c83411c186",
+      "reviewer": "Claude (AI assistant; after merging main, compared the merged paragraphs and rows in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -743,9 +743,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "7f5245c0c129fa434e58e1aef7acd8917b0991e58773b6edfa504fb5ba3bdeb4",
-      "target_sha256": "bd78c542cbb041731677a39917b556770ff86ea075093bc697f954fab2ebb606",
-      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
+      "source_sha256": "94ac6631961e29727dad28a80049b599d31abb792cfb7910fe4a2ffc7205b60d",
+      "target_sha256": "b6e6edad306724265d0a19aebe4b9309ebd6127d1df45655291c7011d0162772",
+      "reviewer": "Claude (AI assistant; compared the changed sentences in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1040,9 +1040,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "b384f31a88c9daca25b4ecb320fc9c808faf9cc2e99d41c7148d9b12c826064b",
-      "target_sha256": "459ebbfdcce873268ff0be52270593bf2c84e2a7985a57cd4577547ebc798e44",
-      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
+      "source_sha256": "73c2afae667d47b4d9675a28e8adf9586a460cb44324f86f95ae8582f0b02c09",
+      "target_sha256": "edf8b326e761b52b3e813098e01047532f56e10c3ddf506db9db5516f52e1ee7",
+      "reviewer": "Claude (AI assistant; after merging main, compared the merged paragraphs and rows in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -2773,6 +2773,87 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels checked)",
       "method": "assistant",
       "reviewed_on": "2026-11-27"
+    },
+    {
+      "source": "examples/delaware_tide/README.md",
+      "target": "examples/delaware_tide/en/README.md",
+      "source_sha256": "157fd02db465cabc73bfd9f56120746f70cdce9f867cbc425776b5b057bb4d4b",
+      "target_sha256": "5b178b30abaeccfe484408207a7cd133d0bfc861487cd51df2a4639bc240616b",
+      "reviewer": "Claude (AI assistant; read both languages in full, and compared the numbers of every table row by script)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/along.svg",
+      "target": "examples/delaware_tide/en/figs/along.svg",
+      "source_sha256": "218342553c250c81024b256acc697e592adf670283437768559bd924b3254728",
+      "target_sha256": "dad8b60c587451366aeafa4d4f2706ff4eeda8cec663b09b1d6f6ce08dc85cd6",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/balance.svg",
+      "target": "examples/delaware_tide/en/figs/balance.svg",
+      "source_sha256": "505000f785927fd97626d868e945fed54e27596df00d3ec7332c76b17926a786",
+      "target_sha256": "2fafd63a25776ff874a0714231b9bc497c47f05881e4503fe9afeaeadc0a7d99",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/cause.svg",
+      "target": "examples/delaware_tide/en/figs/cause.svg",
+      "source_sha256": "68868339aff1950b4d5f9c19a1a6635f2553c12966d53456e3bf8f732b956374",
+      "target_sha256": "fb2d4b7c5538c41a42446556bf9707cbe9d6461974b1347020b21c163b72bff1",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/level.svg",
+      "target": "examples/delaware_tide/en/figs/level.svg",
+      "source_sha256": "17f1792d63de9b101e15c07c0dd31c89e769a10e638407ffa6e8be2959d20742",
+      "target_sha256": "65319e187e5a38364d22b0bb36fa7a25b51b312c78c5a9f472baf3c0bed716b4",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/others.svg",
+      "target": "examples/delaware_tide/en/figs/others.svg",
+      "source_sha256": "ce7de5f59a157cb03287e04fd22ba79887f50eed0042e31d3be3a397b4438fde",
+      "target_sha256": "a40ed289036e11dfe4b63af2acfed3ebf287c697641b9a34d825477f01364fcf",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/sens.svg",
+      "target": "examples/delaware_tide/en/figs/sens.svg",
+      "source_sha256": "67c50b848e46f88245fd92cd2b7250acb25450d08a67d84436488f45591c3e06",
+      "target_sha256": "371ebc2b177d156e1d4b20eb5f79e126d13375cc519106840167d0b674af6819",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/setup.webp",
+      "target": "examples/delaware_tide/en/figs/setup.webp",
+      "source_sha256": "6d01da32be72f3c5df1f362adccf59906799a8df4654711a9910fe92edd7f3d7",
+      "target_sha256": "6e952e2392ddc6e4f34c36623f1fb8faa3cd8a78666cb7a3853bc22ecb9dab6b",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delaware_tide/figs/shape.svg",
+      "target": "examples/delaware_tide/en/figs/shape.svg",
+      "source_sha256": "6875cb5adf886181f0520b961ce53e40422185e5a2c3f5c8f487f71ae650b27d",
+      "target_sha256": "9bc74908bd25579453d7db2fc06bfa61743f1aef5bfe39ea73731bd6b3974972",
+      "reviewer": "Claude (AI assistant; same figure drawn by plot_results.py with English text, both looked at)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/delta/README.md",
