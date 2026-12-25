@@ -502,7 +502,12 @@ times higher the peak concentration becomes when this dispersion is left out (th
 | 10 min | 1.00 | 1.00 | 1.01 | 1.03 | 1.10 |
 | 30 min | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 
-This dispersion matters when the release is short. For a release that lasts 10 minutes, the difference is within 10 %.
+This dispersion matters when the release is short. It spreads the time series of the concentration at the distance $`x`$ from the
+release over time by the standard deviation $`\sigma_t = \sqrt{2 \cdot 5.93\,h\,u_*\,x/u^3}`$. When the release lasts longer than
+$`4\sigma_t`$, leaving the dispersion out changes the peak by little more than 10 % at most (an estimate that also covers the case in
+which the spreading by the velocity differences across the river adds to it). $`4\sigma_t`$ is 5 minutes at 1.8 km and 8 minutes at
+5.5 km in this canal, and 11 minutes at 2 km in a river 3 m deep that flows at 0.5 m/s (the example
+[spill_intake](../../../examples/spill_intake/en/README.md)).
 
 In a depth-averaged two-dimensional computation, the velocity differences across the river are solved as the velocity
 distribution, and the dispersion they cause comes out as a result of the computation. The velocity differences over the
@@ -573,6 +578,12 @@ system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
 - **Rivers**: give `wq_diff` the coefficient of mixing across the river. The guide values are $`0.15\,h\,u_*`$ to
   $`0.24\,h\,u_*`$ in straight channels and $`0.6\,h\,u_*`$ in gently curving rivers. The shear velocity is
   $`u_* = \sqrt{g R S}`$ ($`R`$ is the hydraulic radius and $`S`$ the slope of the water surface).
+- **Rivers one cell wide** (catchment runs, for example): the velocity differences across the river do not appear in the computation
+  either, so give `wq_diff` the coefficient of dispersion along the flow ($`40\,h\,u_*`$ to $`800\,h\,u_*`$ in natural rivers;
+  §7.1). In a trial run for a river 2 m deep that flows at 1.2 m/s, on cells of 50 m, $`200\,h\,u_*`$ = 40 m²/s gave a peak 10 km
+  downstream of a 10-minute release that was 1.02 times the analytical solution of one-dimensional advection and dispersion. Without
+  it the peak was 2.9 times. `wq_diff` acts on the whole domain, so a lake, or a river divided into many cells across its width, is
+  mixed too much in the same run.
 - **Roughness of the bank cells**: the friction of the banks creates the velocity differences across the river. In a
   channel with steep banks, raise the roughness of the bank cells by the length of the slope
   ([terrain chapter](geoinfo.md#roughness-manning-coefficient)). In the example canal_tracer, the peak at 5.5 km was
@@ -605,11 +616,11 @@ system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
   change of the cells from 4 m to 2 m made the flow within 8 m of the banks a little more than 10 % slower, and the time above the
   water quality standard for a release of 1 hour grew from 68 to 75 minutes (trial runs). When the time matters, also run a grid with
   half the cell size and compare.
-- **Peak of a short release** (an accident or an injection): when the release is shorter than 10 minutes, the peak depends on
-  the cell size, because numerical diffusion mixes both along the flow and across the river. In the example canal_tracer, the
-  peak at 2.7 km was 1.54, 0.86 and 1.29 times the measured value with cells of 4, 2 and 1 m across the canal (4 m along the
-  flow; computed without the momentum advection). It does not change in one direction, so similar values on two grids do not
-  show that the result is close to the right one.
+- **Peak of a short release** (an accident or an injection): when the release is shorter than the guide value of §7.1
+  ($`4\sigma_t`$), the peak depends on the cell size, because numerical diffusion mixes both along the flow and across the
+  river. In the example canal_tracer, the peak at 2.7 km was 1.54, 0.86 and 1.29 times the measured value with cells of 4, 2
+  and 1 m across the canal (4 m along the flow; computed without the momentum advection). It does not change in one
+  direction, so similar values on two grids do not show that the result is close to the right one.
 - **Adding the missing dispersion after the computation**: this works in a steady flow, on a grid that is fine enough in both
   directions to make the numerical diffusion small. Average the time series of the concentration at a probe at the distance
   $`x`$ from the release over time, with the weights of a normal distribution whose standard deviation is
@@ -622,8 +633,8 @@ system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
 
 - **The peak of a substance that entered a river in a short time depends on the cell size.** The dispersion due to the velocity
   differences over the depth is not included, and the numerical diffusion of the grid stands in for part of it. On a fine
-  grid with little numerical diffusion, the peak is too high and the passage too short. When the release lasts 10 minutes or
-  longer, the difference is within 10 % (table of §7.1).
+  grid with little numerical diffusion, the peak is too high and the passage too short. When the release lasts longer
+  than $`4\sigma_t`$, the difference is little more than 10 % at most (§7.1).
 - **A value close to the measurement does not mean that the mixing is right.** At 0.9-2.7 km in the example canal_tracer, the
   missing dispersion along the flow and the excessive mixing across it cancelled out. At 5.5 km they did not, and the peak
   was 1.5 times the measured one.
@@ -631,6 +642,10 @@ system), and that part goes to `out_stage_g` and `in_stage_g` of the ledger.
   river, which weakens the stretching by the velocity differences across the river. In a trial with
   $`D = 5.93\,h\,u_*`$ in the canal of §7.1, the peak was 0.68 times the measured value at 0.3 km and 2.0 times at 5.5 km.
 - **$`D`$ is constant.** It cannot vary with the place, the depth or the velocity.
+- **In a river narrower than the cell (`fn_width`), the mixing along the river is weakened.** It becomes the given value times
+  "river width ÷ cell size", because the coefficient of the flow width and the plan-area fraction applied to the area of the link
+  (§7.2) count the river width twice. In a trial run for the one-cell river of §7.3 with a river width of 10 m in cells of 50 m, the
+  peak 10 km downstream was 2.0 times the analytical solution.
 - **The speed at which a whole lake mixes is set by the choice of $`D`$.** Wind-driven currents and density-driven
   circulation are not solved.
 

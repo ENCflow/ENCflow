@@ -262,7 +262,9 @@ horizontal mixing by wind and eddies in lakes, bays and wide rivers.
 - The value is a calibrated quantity. Guide values: transverse mixing in rivers is
   0.15–0.6 × depth × shear velocity (straight channels to gently meandering natural rivers);
   horizontal mixing in lakes and the sea grows with the size of the patch, about 0.6 m²/s at
-  1 km, 8 m²/s at 10 km and 100 m²/s at 100 km (sources in the supplement; Figure 2).
+  1 km, 8 m²/s at 10 km and 100 m²/s at 100 km (sources in the supplement; Figure 2). When the
+  run represents a river with one cell across, give the coefficient of dispersion along the flow,
+  which is larger by 2 to 3 orders of magnitude (supplement §7.3).
 - When computing with [time compression](time.md#time-compression-long-term-water-and-salt-balances), multiply D by the same factor.
 
 ![Guide values of the mixing coefficient and the size of the numerical diffusion of the transport](../../figs/wq_mixing_en.svg)
@@ -285,8 +287,10 @@ one channel of test/tracer as a guide.
   cannot be given).
 - On links that involve cells with a subgrid channel width, or cells whose building porosity
   is below 1, the open fraction of the link is estimated by the smaller of the plan-area
-  fractions and porosities of the two sides (a rough guide). The shape of a cell with a
-  cross-section shape enters only through the face depth (the rectangular-equivalent depth).
+  fractions and porosities of the two sides (a rough guide). In a river narrower than the cell,
+  the mixing along the river is also weakened to "river width ÷ cell size" times the given value
+  (supplement §7.4). The shape of a cell with a cross-section shape enters only through the face
+  depth (the rectangular-equivalent depth).
 - Numerical diffusion remains even with the default transport scheme (per-link MUSCL), so a
   small D is buried in it (Figure 2; compare with the estimate in §1.2 of the
   [supplement](wq_models.md#12-numerical-diffusion)).
@@ -294,8 +298,9 @@ one channel of test/tracer as a guide.
   concentration and the passage time depend on the cell size. The spreading along the flow due to
   the velocity difference between the surface and the bed is not included, and the numerical
   diffusion of the grid stands in for part of it. On a fine grid the peak is too high and the
-  passage too short. The difference is small when the release lasts 10 minutes or longer. A larger
-  D is no substitute ([supplement](wq_models.md#7-horizontal-mixing) §7.3 and §7.4).
+  passage too short. The longer the release, the smaller the difference (the length that serves as
+  a guide is in the [supplement](wq_models.md#7-horizontal-mixing) §7.1). A larger D is no
+  substitute (§7.3 and §7.4 there).
 
 Examples: [test/wqsalt](../../../test/wqsalt/en/README.md) (the variance of a substance in still
 water grows as 2·D·t; virtual walls pass no mixing),

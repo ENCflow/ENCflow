@@ -716,18 +716,18 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "f7113b9429520bbafe888e57a5f7234741dc455b5c277f6afff608f444ce5c02",
-      "target_sha256": "e0249c14db9aa235de770f7c586e15a58f0460ea0842766e26be0d301068af5e",
-      "reviewer": "Claude (Claude Code session; compared the changed parts: grid size against depth in the caption of Figure 2, list of examples, what has been checked)",
+      "source_sha256": "86dfab48d7c2a38696ff4cf774058f277c872c56c1e892bd5fbe1e249f8c316d",
+      "target_sha256": "9546ab6654da68d452e2386604fa8cc09b9427a16cbc1f279e28af9c2162ecbd",
+      "reviewer": "Claude (Claude Code session; compared the changed parts of the section on horizontal mixing: the coefficient for rivers one cell wide, the weakened mixing in rivers narrower than the cell, the length of the release)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "7fa0287a52e2643cf4a752055967906587c1e148e83dbe78353c785928b6f5cd",
-      "target_sha256": "dfa05a0659030dad2510a790184e38232b16427d097850329978454b7471a558",
-      "reviewer": "Claude (Claude Code session; compared the changed parts: measured mixing coefficient of the Missouri River in 7.1, numerical diffusion in a river with bends, adding only the missing mixing and computing both ends of the range in 7.3, the row of spill_intake in the table of section 10, and the new footnote)",
+      "source_sha256": "f5fdba4c7e35a27cd42128184292f1c1a201a247cd4a82536b1b0ec39f655de6",
+      "target_sha256": "8df66f73cc6d48c9f5221d2562a23a27a674d6ad77ee7b858e0b17c5a8eaca8f",
+      "reviewer": "Claude (Claude Code session; compared the changed parts of section 7: the guide length 4 sigma_t in 7.1 (formula and values), rivers one cell wide and the peak of a short release in 7.3, the two limits in 7.4)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
