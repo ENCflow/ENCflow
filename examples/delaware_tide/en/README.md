@@ -35,7 +35,6 @@ literature (0.025); it was not changed after seeing the results. Runs with 0.020
 - [What the model does not represent, and limits of accuracy](#what-the-model-does-not-represent-and-limits-of-accuracy)
 - [Sources and terms of use of the data](#sources-and-terms-of-use-of-the-data)
 - [Related documents](#related-documents)
-- [References](#references)
 
 ## The river and the stations
 
@@ -75,4 +74,279 @@ The lag is measured from the station at the boundary. The mean sea level is that
 not published). The figures also show, with a different mark, three stations whose constants are old or come from records of 29 days
 (Paulsboro 1978, Pier 11 1955, Fieldsboro 1984). They are left out of the averages of the ratios.
 
-@@@
+## How the input is made
+
+`fetch_noaa.py` fetches the public data into `data_noaa/`, and `make_init.py` makes the input of every case from them. `data_noaa/` comes with
+the example, so `fetch_noaa.py` need not be run.
+
+| Item | How it is given |
+|---|---|
+| Grid | 200 m, 396 × 518 cells (UTM 18N) |
+| Elevation | NOAA terrain and bathymetry at 1/9 arc-second (CUDEM), averaged to 200 m; vertical datum NAVD88 |
+| Computed cells | 22,711 cells below +2 m that are connected with the downstream boundary by water. Of these, 12,465 cells (499 km²) are tidal flats, marshes and low land between 0 and 2 m, more than the river below 0 m (410 km²) |
+| Downstream boundary | The two rows with Ship John Shoal are sea cells, with the sum of the seven constituents given uniformly; the mean is 0 m |
+| River discharge | 373 m³/s at the upper end and 104 m³/s from the tributary Schuylkill River, both the 2016–2020 means of the USGS gauges, constant |
+| Roughness | 0.025, the same for the river bed, the flats and the marshes |
+| Canal | The canal between Delaware Bay and Chesapeake Bay is closed at the western edge of the area |
+
+- **Why a roughness of 0.025.** For large rivers wider than 30 m the range is 0.025 to 0.060 (Chow 1959)[^chow]. The bed of mud and sand of a
+  tidal river is smoother than that of a river with stones and weeds, so the value at the lower end was chosen. The bed roughness calibrated in
+  the three-dimensional model of the Delaware River Basin Commission (DRBC), z₀ = 1.2 to 12 mm[^drbc], corresponds to a Manning coefficient
+  of 0.023 to 0.033 at a depth of 8 m (an estimate made for this example from the logarithmic velocity profile).
+- **Matching the time.** The origin of the time is an imaginary moment at which the astronomical arguments of all the constituents are 0. The
+  lags of the computed constituents can then be compared directly with the published lags of the stations.
+- **Recording points.** The cell nearest to the station whose bed is below −2 m.
+
+## Settings of the computation
+
+`param.txt` is the annotated template for the case base. The `param_<case>.txt` of the other cases are written by `make_init.py`, which replaces
+lines of it.
+
+| Setting | Value |
+|---|---|
+| Governing equations | Shallow water equations (with the advection term) |
+| Advection and edge depth | Defaults (`f_advection_donor = 4`, `f_opening_dynamic = 3`, `f_dry_head_cap = 4`, `f_hcap_upwind = 1`) |
+| Time step | 10 s (5 s on the 100 m grid) |
+| Length of the run | 32 days: the first 3 days are spin-up, and the other 29 days are separated into constituents |
+| Apparent depth of the sea cells | 8 m (`hsea0`) |
+
+The cases form two groups.
+
+| Case | Constituents given, and length | What is changed |
+|---|---|---|
+| base | Seven constituents, 32 days | Nothing (reference) |
+| n020, n030 | Seven constituents, 32 days | Roughness 0.020 and 0.030 |
+| hcap | Seven constituents, 32 days | Setting that matches the edge depths (`f_hcap_upwind = 3`, `f_dry_head_cap = 5`) |
+| hcap_noflat | Seven constituents, 32 days | hcap without the flats and marshes above −0.5 m |
+| m2 | M2, M4 and M6 only, 6 days | Nothing (reference of the sensitivity cases) |
+| m2_hcap | Same | Setting that matches the edge depths |
+| m2_noflat | Same | Without the flats and marshes above −0.5 m |
+| m2_marsh | Same | Roughness 0.10 on marshes and flats above 0 m |
+| m2_dx100 | Same | 100 m grid |
+| m2_canal | Same | The canal is extended to the station at its western end (Chesapeake City), and the M2 of that station is given there |
+| m2_qhalf, m2_qdouble | Same | River discharge halved and doubled |
+
+The setting that matches the edge depths is what the guide recommends for a river with oblique banks that is only a few cells wide
+([The cap on the edge depth, §4.2](../../../docs/en/users_guide/dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope)).
+
+**Separation into constituents.** Sine waves of the constituents and a mean are fitted by least squares to the water level at the recording
+points (every 10 minutes), which gives the amplitudes and the lags. For the runs with seven constituents, the compound constituents that arise
+in the river (MS4, 2MS6 and others) are fitted together. For the runs of 6 days, M2, M4, M6 and M8 are fitted to the last 2 days.
+
+## How to run
+
+```bash
+cd examples/delaware_tide
+make              # link to the executable, and the input and settings of all cases (make_init.py)
+make run          # the five cases with seven constituents (base, n020, n030, hcap, hcap_noflat)
+make sens         # the sensitivity cases with M2, M4 and M6 only (200 m grid)
+make fine         # the sensitivity cases on the 100 m grid (optional)
+make figs         # figures (Japanese and English) and tables (English)
+make scan         # table of the one-dimensional model under other conditions (no ENCflow results are used)
+```
+
+@@ time
+
+## Results
+
+### M2, M4 and M6 along the river
+
+![Amplitude and lag of M2, and amplitudes of M4 and M6, along the river](figs/along.svg)
+
+The lines are runs with a roughness of 0.025: blue for the default setting, orange for the setting that matches the edge depths. The band is the
+range of the default setting for roughness 0.020 to 0.030. The table gives the ratio of the amplitudes (computed ÷ observed) and the difference in
+the lag of M2 (computed − observed; positive means that the computation is late).
+
+| Station | M2 default | M2 matched | M2 lag default (min) | M2 lag matched (min) | M4 default | M4 matched | M6 default | M6 matched |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| @@ |
+
+- @@
+
+### Other constituents
+
+![Amplitude and lag of S2, N2, K1 and O1](figs/others.svg)
+
+@@
+
+### Shape of the tide and mean level
+
+![Shape of the tide at three stations](figs/shape.svg)
+
+@@
+
+![Rise of the mean level from Reedy Point](figs/level.svg)
+
+@@
+
+## Causes of the differences
+
+The causes were separated with runs that change one condition at a time and with a one-dimensional model written separately from ENCflow.
+
+| Difference | Cause | Evidence |
+|---|---|---|
+| M2 is too small upstream and the mean level rises too much (default setting) | Extra resistance that the default rule for the edge depth adds in an oblique river only a few cells wide | Matching the edge depths brings both closer to the observations. M2 then also agrees with the one-dimensional model |
+| M4 is too small; K1 and O1 are late | Water that enters and leaves the flats and marshes. There seems to be more of it in the computation than in reality | The observations lie between the run that includes all the marshes and the run without them |
+| M6 is too large | Partly the number of constituents given and the marshes. The rest could not be identified | @@ |
+
+![Effect of the method of computation, and of the flats and marshes](figs/cause.svg)
+
+The upper row of the figure shows the method of computation (runs of 6 days), and the lower row the runs with and without the flats and marshes (32
+days).
+
+### Comparison with a one-dimensional model
+
+To tell whether a difference comes from the method of ENCflow or from the terrain, the roughness and the tide that were given, a one-dimensional
+model averaged across the river (`model_1d.py`) was written separately from ENCflow. It uses the same elevation, roughness, tide and discharge.
+For every reach of 1 km, the surface area with the flats and marshes, and the area and the conveyance of the cross sections, are used as tables
+of the water level. Neither the steps of the banks on the grid nor the rules of the ENC grid enter it.
+
+- **The shortfall of M2 comes from the extra resistance of the default edge depth.** The mean ratio of M2 over the nine stations is 0.88 with the
+  default setting, 0.96 with matched edge depths and 0.96 in the one-dimensional model. That a river with oblique banks only a few cells wide
+  carries less water than the Manning formula gives is also confirmed in [test/rivsect](../../../test/rivsect/en/README.md).
+- **M2 at Marcus Hook, more than a tenth too small, the small M4 and the large M6 also appear in the one-dimensional model.** Their cause is not the
+  method of ENCflow but the conditions given, or the equations that both computations share.
+
+### Flats and marshes
+
+Of the computed area, 499 km² are flats, marshes and low land between 0 and 2 m. Water enters them on the rising tide and leaves them on the falling
+tide.
+
+@@
+
+When only the volume stored above −0.5 m is changed in the one-dimensional model, the results change as follows (seven constituents, 32 days;
+ratios of the amplitudes, and differences in the lag from the observations).
+
+| Condition in the one-dimensional model | M2 | M4 | M6 | M2 lag (min) | K1 lag (min) | O1 lag (min) |
+|---|---:|---:|---:|---:|---:|---:|
+| Reference (all of it stored) | 0.94 | 0.70 | 1.83 | +8 | +75 | +92 |
+| Half of it stored | 1.02 | 0.77 | 1.83 | −9 | +32 | +44 |
+| None stored | 1.10 | 1.48 | 1.33 | −28 | −23 | −21 |
+| Reference with roughness 0.020 | 1.16 | 1.02 | 2.09 | −2 | +43 | +56 |
+
+For M4, K1 and O1, the observations all lie between "half" and "none". A smaller roughness also brings M4, K1 and O1 closer to the observations, but
+then M2 is too large and M6 is even farther off.
+
+**Why there is too much of it in the computation is not known.** One suspect was the missing drag of the marsh grass. With a roughness of 0.10 above
+0 m, however, the results hardly change (m2_marsh: M2 stays at 0.88 times, and M4 goes from 0.79 to 0.82 times). This value is the normal one for
+brush on flood plains[^chow] and is larger than the 0.035 to 0.07 used in computations of tidal marshes[^alizad]. The marshes were not made smaller to
+fit the observations, because there is no ground for it.
+
+### The part with a period of 4 hours (M6)
+
+@@
+
+### What was not the cause
+
+| Condition | Result |
+|---|---|
+| Drag of the marsh grass (m2_marsh) | @@ |
+| Canal (m2_canal) | @@ |
+| River discharge (m2_qhalf, m2_qdouble) | @@ |
+| Resolution of the grid (m2_dx100) | @@ |
+
+![Ratios of the amplitudes of M2, M4 and M6 in all cases](figs/sens.svg)
+
+## Comparison with other models
+
+The tide of this river has also been computed with two three-dimensional models, one for operational forecasts and one for studies of the water
+quality. Both cover the river from the ocean to its upper end, and both adjust the bed roughness reach by reach to the observations. The DRBC
+model leaves the marshes out of the computed area. How the NOAA model treats the marshes was not checked.
+
+| Ratio (computed ÷ observed) | Model | Reedy Point | Marcus Hook | Philadelphia | Burlington | Newbold | Trenton |
+|---|---|---:|---:|---:|---:|---:|---:|
+| M2 | NOAA operational model (DBOFS)[^dbofs] | 0.90 | — | 0.95 | 0.97 | — | 0.98 |
+| | DRBC three-dimensional model[^drbc] | 1.09 | 1.01 | 1.00 | 1.03 | 1.01 | — |
+| | This example @@ | | | | | | |
+| M4 | DBOFS | 0.91 | — | 0.63 | 1.07 | — | 1.03 |
+| | DRBC | 1.60 | 1.31 | 0.99 | 1.37 | 1.37 | — |
+| | This example @@ | | | | | | |
+| M6 | DBOFS | 1.00 | — | 0.86 | 1.52 | — | 0.64 |
+| | DRBC | 0.97 | 0.91 | 0.78 | 0.89 | 0.60 | — |
+| | This example @@ | | | | | | |
+
+The ratios were computed from the amplitudes in the tables of the reports. The periods of the observations differ between the reports.
+
+@@
+
+## Points to note when computing the tide in a river
+
+- **If the river is only a few cells wide, use the setting that matches the edge depths** (`f_hcap_upwind = 3`, `f_dry_head_cap = 5`). With the default
+  setting a smaller roughness can also give the right amplitude of M2 (@@ in this example), but such a roughness stands in for the extra resistance
+  and will not fit wide reaches or other grids.
+- **Decide whether to include the flats and marshes before the roughness.** M4 changes from @@ to @@ times. Both choices deviate from the
+  observations, so run both and look at the range of the results.
+- **Do not judge the agreement by the amplitude of M2 alone.** The lag, M4, M6, the diurnal constituents and the mean level deviate differently for each
+  cause, so they help to separate the causes.
+- **Give the main constituents together.** Friction at the bed is proportional to the square of the velocity, so the constituents affect each other.
+  With only M2, M4 and M6 given, M2 came out @@ and M6 @@ larger than in the run with seven constituents.
+- **Compute more than one month.** M2 and N2 have similar periods, and separating them takes a record longer than 27.6 days. When a record of 15 days
+  was separated, M2 came out 5 % too small (a trial with the one-dimensional model).
+
+## What the model does not represent, and limits of accuracy
+
+**Not included in the computation**
+
+- **Wind, air pressure and the density of salt water.** The comparison is with tidal constituents, so the effect of wind and air pressure is
+  small, but not zero. Salt water is heavier than fresh water, so the mean level rises by about 4 cm while the salinity falls by 10 (an estimate
+  for a depth of 10 m). This part is missing from the computed mean level.
+- **Rotation of the Earth.** A travelling tide is higher on the right bank as seen in its direction (the New Jersey side). The difference between
+  the banks is about 3 % where the river is 3 km wide, and about 10 % where the bay is 10 km wide (estimates).
+- **Flow through the canal to Chesapeake Bay.** The western end is closed, so no water is exchanged between the bays.
+
+**Assumptions in what is given**
+
+- **Level at the boundary.** The tide of one station is given uniformly over the whole width.
+- **Seven constituents.** The other constituents with amplitudes of 2 to 6 cm at the boundary station (L2, NU2, K2, P1 and MU2) and the seasonal
+  variation are left out.
+- **Mean level at the boundary.** It is not published and was assumed to be 0 m. The mean levels are compared by their rise from Reedy Point.
+- **Constant river discharge.** The variation between floods and droughts is not included.
+- **One roughness for the whole river.** The real bed changes from mud downstream to sand and gravel upstream.
+
+**Limits of the observations**
+
+- **Period of the observations.** The main channel was deepened from 40 to 45 feet; the work ended in 2016 (from the DRBC report). The constants
+  of Trenton, Tacony-Palmyra and Marcus Hook come from observations before that. In the elevation data the channel is at −14 to −15 m, close to
+  the depth after the work, but the year of the survey could not be confirmed.
+- **Accuracy of the constants.** Harmonic constants are the average state of several months to 5 years. M4 and M6 change with the river discharge
+  and the season, so they differ from year to year.
+
+**What cannot be concluded**
+
+- The run uses a single roughness, so it does not show that "the right roughness of this river is 0.025".
+- The speed of the tidal currents and the pattern of high and low water over the area were not compared with observations.
+- Other tidal rivers will not necessarily be reproduced with the same accuracy. It depends on the extent of the marshes and on the number of
+  cells across the river.
+
+## Sources and terms of use of the data
+
+| Data | Source | Terms of use |
+|---|---|---|
+| Amplitude and lag of the constituents, mean sea level | Stations of the NOAA Center for Operational Oceanographic Products and Services (CO-OPS), fetched from the [Metadata API](https://api.tidesandcurrents.noaa.gov/mdapi/prod/) (`stations.csv`, `harmonics.csv`) | Public domain ([Disclaimers](https://tidesandcurrents.noaa.gov/disclaimers.html): may be used freely by the public unless noted otherwise) |
+| Elevation and bathymetry | Continuously Updated Digital Elevation Model (CUDEM) at 1/9 arc-second, NOAA National Centers for Environmental Information (NCEI); averaged from 11 tiles to 100 m (`dem_100m.txt.gz`) | Not subject to copyright protection within the United States |
+| River discharge | U.S. Geological Survey (USGS), National Water Information System: annual means of the gauges 01463500 (Delaware River at Trenton) and 01474500 (Schuylkill River at Philadelphia) (`discharge.csv`) | Public domain |
+
+- Citation of the elevation data: CIRES at the University of Colorado, Boulder. 2014: *Continuously Updated Digital Elevation Model (CUDEM) – 1/9
+  Arc-Second Resolution Bathymetric-Topographic Tiles*. NOAA National Centers for Environmental Information.
+  <https://doi.org/10.25921/ds9v-ky35> (accessed 2026-12-25)
+- The values in `data_noaa/` were cut out, averaged and converted in units. They are not official products of NOAA or USGS, and must not be used
+  for navigation.
+
+## Related documents
+
+- [Tide and sea surface](../../../docs/en/users_guide/tide.md) — how the tide is given, and how sea cells are treated
+- [The cap on the edge depth](../../../docs/en/users_guide/dry_head_cap.md) — why a river with oblique banks gets extra resistance, and the setting that
+  matches the edge depths (§4.2)
+- [test/rivsect](../../../test/rivsect/en/README.md) — verification case that compares the discharge of a river with oblique banks with the Manning
+  formula
+- [Geographic input](../../../docs/en/users_guide/geoinfo.md) — roughness maps (`fn_rn`) and the sea mask (`fn_sw`)
+- [estuary_barrage](../../estuary_barrage/en/README.md) — the salt wedge that travels up a tidal river, and an estuary barrage
+- [List of verification and validation](../../../docs/en/validation.md)
+
+## References
+
+[^chow]: Chow, V. T. (1959): *Open-Channel Hydraulics*. McGraw-Hill. (Tables of the roughness coefficient. The original was not consulted.)
+[^alizad]: Alizad, K., Hagen, S. C., Medeiros, S. C., Bilskie, M. V., Morris, J. T., Balthis, L. and Buckel, C. A. (2018): Dynamic responses and implications to coastal wetlands and the surrounding regions under sea level rise. *PLoS ONE*, 13(10), e0205176. <https://doi.org/10.1371/journal.pone.0205176> (roughness coefficients by the amount of marsh grass)
+[^dong]: Dong, H., Schuttelaars, H. and De Mulder, T. (2025): A new methodology for explaining nonlinear tidal processes: case study of the Delaware Estuary. *Proceedings of the 41st IAHR World Congress*, 1646–1654. <https://doi.org/10.64697/978-90-835589-7-4_41WC-P1666-cd>
+[^drbc]: Chen, F., Zheng, L., Amidon, T., Suk, N. and Kavanagh, K. B. (2024): *Modeling Eutrophication Processes in the Delaware River Estuary: Three-Dimensional Hydrodynamic Model*. DRBC Report No. 2024-4, Delaware River Basin Commission.
+[^dbofs]: Schmalz, R. A., Jr. (2011): *Skill Assessment of the Delaware River and Bay Operational Forecast System (DBOFS)*. NOAA Technical Memorandum NOS CS 24.

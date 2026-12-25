@@ -8,7 +8,8 @@ ENCflow の base と同じ標高(200 m 格子)・粗度・境界の潮位・流�
 ENCflow の計算方法ではなく、与えた地形・粗度・潮位か、2 乗の摩擦の式にある。
 
   道       境界の観測所から上流端まで、深い所を通る線
-  貯留     すべての計算セル(干潟・湿地・支川を含む)を、最も近い道の点へ割り当て、区間(DS)ごとに、水位と体積の表を作る
+  貯留     すべての計算セル(干潟・湿地・支川を含む)を、最も近い道の点へ割り当て、区間(DS)ごとに、水位と体積の表を作る。
+           標高 MARSH より高いセルの体積は、割合(marsh)を掛けて減らせる(湿地に出入りする水の量の影響を見るため)
   通水能   道に直交する横断を 100 m ごとに取り、Σ h^(5/3) Δy / n。断面積は Σ h Δy。どちらも区間の水位の表
   式       連続式と運動方程式(移流項と Manning の摩擦を含む)。流量と水位を互い違いに置き、時間は陽に進める(摩擦だけ陰的)
 依存: numpy(表は、plot_results.py を通じて matplotlib も)
@@ -16,6 +17,7 @@ ENCflow の計算方法ではなく、与えた地形・粗度・潮位か、2 �
 import heapq
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
@@ -25,6 +27,7 @@ import make_init as mi  # noqa: E402
 
 G, DS = 9.8, 1000.0                              # 重力 (m/s2)、区間の長さ (m)
 E0, DE, NE = -3.0, 0.05, 141                     # 表の水位: E0 から DE きざみで NE 段 (m)
+MARSH = mi.CASES["m2_noflat"]["ztop"]            # 干潟・湿地とみなす標高の下限 (m)
 
 
 def path(g):
@@ -64,8 +67,9 @@ def path(g):
     return t, np.column_stack([np.interp(t, s, xy[:, k]) for k in (0, 1)])
 
 
-def sections(g, reach=9000.0):
-    """区間ごとの表(行 = 区間、列 = 水位): 体積 vol (m3)、断面積 A (m2)、粗度 1 の通水能 K。reach = 道から岸まで探す距離 (m)"""
+def sections(g, marsh=1.0, reach=9000.0):
+    """区間ごとの表(行 = 区間、列 = 水位): 体積 vol (m3)、断面積 A (m2)、粗度 1 の通水能 K。marsh = 標高 MARSH より高いセルの体積に
+    掛ける割合、reach = 道から岸まで探す距離 (m)"""
     s, xy = path(g)
     e, nb = E0 + DE * np.arange(NE), int(s[-1] // DS) + 1
     jj, ii = np.nonzero(g.wet)
@@ -73,7 +77,8 @@ def sections(g, reach=9000.0):
     near = np.concatenate([np.hypot(a[:, None] - xy[None, :, 0], b[:, None] - xy[None, :, 1]).argmin(axis=1)
                            for a, b in zip(np.array_split(x, 40), np.array_split(y, 40))])
     k, z = (s[near] // DS).astype(int), g.z[jj, ii]
-    vol = np.array([[np.maximum(v - z[k == m], 0.0).sum() * g.dx ** 2 for v in e] for m in range(nb)])
+    w = np.where(z > MARSH, marsh, 1.0) * g.dx ** 2
+    vol = np.array([[(np.maximum(v - z[k == m], 0.0) * w[k == m]).sum() for v in e] for m in range(nb)])
     smooth = np.column_stack([np.convolve(np.pad(xy[:, c], 10, mode="edge"), np.ones(21) / 21.0, "valid") for c in (0, 1)])
     tan = np.gradient(smooth, axis=0)
     tan /= np.hypot(*tan.T)[:, None]
@@ -152,26 +157,39 @@ def at_stations(g, sec, t, out, harmonics, t0, t1, names):
     return res
 
 
+def row(job):
+    """条件 1 つの計算をして、表の 1 行を返す"""
+    import plot_results as P
+    g, tag, sec, kw, names, days, t0, fit, lags = job
+    t, out = run(sec, **dict({"n": 0.025, "names": names, "days": days}, **kw))
+    res = at_stations(g, sec, t, out, P.harmonics, t0, 24.0 * days, fit)
+    s = "%-38s" % tag
+    for c in ("M2", "M4", "M6"):
+        v = [res[k][1][c][0] / P.ST[k]["tide"][c][0] for k in P.CMP]
+        s += "  %s %.2f (%.2f-%.2f)" % (c, np.mean(v), min(v), max(v))
+    s += "  lag" + "".join(" %s %+.0f" % (c, np.mean([P.lag(res[k][1][c], P.ST[k]["tide"][c], c) for k in P.CMP])) for c in lags)
+    return "%s  level %+.2f" % (s, res[-1][0])
+
+
 def main():
     import plot_results as P
-    three, seven = ("M2", "M4", "M6"), tuple(mi.SPEED)
-    g, dry = mi.Grid(mi.BASE), mi.Grid(mi.CASES["m2_noflat"])
-    sec, sec_dry = sections(g), sections(dry)
+    g = mi.Grid(mi.BASE)
+    sec, half, none = (sections(g, marsh=f) for f in (1.0, 0.5, 0.0))
     tide = next(s["tide"] for s in P.ST if s["station"] == mi.BOUNDARY)
-    print("1D model: amplitude calculated / observed, mean (min-max) of the %d stations compared; mean level at Trenton (m)" % len(P.CMP))
-    print("%.1f km, %d reaches" % (sec["s"][-1] / 1000.0, sec["nb"]))
-    for tag, sc, kw in (("reference (n 0.025; M2 M4 M6 at the boundary)", sec, {}), ("n 0.015", sec, {"n": 0.015}), ("n 0.020", sec, {"n": 0.020}), ("n 0.030", sec, {"n": 0.030}),
-                        ("no flats or marshes", sec_dry, {}), ("half the river flow", sec, {"q": 0.5}), ("no advection", sec, {"advection": False}),
-                        ("no M4 or M6 at the boundary", sec, {"tide": dict(tide, M4=(0.0, 0.0), M6=(0.0, 0.0))}), ("7 constituents, 32 days", sec, {"names": seven, "days": 32})):
-        kw = dict({"n": 0.025, "names": three, "days": 6}, **kw)
-        t, out = run(sc, **kw)
-        long = kw["days"] > 6
-        res = at_stations(g, sc, t, out, P.harmonics, P.SPIN if long else 96.0, 24.0 * kw["days"], P.FIT if long else P.SHORT)
-        row = ""
-        for c in three:
-            v = [res[k][1][c][0] / P.ST[k]["tide"][c][0] for k in P.CMP]
-            row += "  %s %.2f (%.2f-%.2f)" % (c, np.mean(v), min(v), max(v))
-        print("%-46s%s  %+.2f" % (tag, row, res[-1][0]), flush=True)
+    print("1D model: amplitude calculated / observed, mean (min-max) of the %d stations compared; mean lag difference (min, positive = late);" % len(P.CMP))
+    print("mean level at Trenton (m). %.1f km, %d reaches" % (sec["s"][-1] / 1000.0, sec["nb"]))
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:         # 条件ごとに独立なので並べて計算する
+        for title, setup, rows in (
+                ("M2, M4 and M6 at the boundary, 6 days", (("M2", "M4", "M6"), 6, 96.0, P.SHORT, ("M2",)),
+                 (("reference (n 0.025)", sec, {}), ("n 0.015", sec, {"n": 0.015}), ("n 0.020", sec, {"n": 0.020}), ("n 0.030", sec, {"n": 0.030}),
+                  ("half the storage on flats and marshes", half, {}), ("no storage on flats and marshes", none, {}), ("half the river flow", sec, {"q": 0.5}),
+                  ("no advection", sec, {"advection": False}), ("no M4 or M6 at the boundary", sec, {"tide": dict(tide, M4=(0.0, 0.0), M6=(0.0, 0.0))}))),
+                ("7 constituents at the boundary, 32 days", (tuple(mi.SPEED), 32, P.SPIN, P.FIT, ("M2", "K1", "O1")),
+                 (("reference (n 0.025)", sec, {}), ("n 0.020", sec, {"n": 0.020}), ("half the storage on flats and marshes", half, {}),
+                  ("no storage on flats and marshes", none, {})))):
+            print("\n" + title)
+            for line in pool.map(row, [(g, *r, *setup) for r in rows]):
+                print(line, flush=True)
 
 
 def check():

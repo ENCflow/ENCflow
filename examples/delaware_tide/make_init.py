@@ -41,17 +41,18 @@ MARSH_N = 0.10                                   # 標高 0 m より高い所の
 CASES = {
     "base": BASE, "n020": dict(BASE, n=0.020), "n030": dict(BASE, n=0.030),          # 粗度
     "hcap": dict(BASE, enc=HCAP),                                                    # 沈んだ斜面のエッジ水深をそろえる設定
+    "hcap_noflat": dict(BASE, enc=HCAP, ztop=-0.5),                                  # さらに、干潟と湿地を計算から外す
 }
 # 感度のケース: M2・M4・M6 だけの周期の決まった潮位で 6 日計算し、終わりの 2 日を m2(同じ潮位の基準)と比べる
 M2 = dict(BASE, tide=("M2", "M4", "M6"), days=6)
 CASES.update({
     "m2": M2,
     "m2_hcap": dict(M2, enc=HCAP),
-    "m2_marsh": dict(M2, marsh=MARSH_N), "m2_hcap_marsh": dict(M2, marsh=MARSH_N, enc=HCAP),        # 湿地の草の抵抗
+    "m2_marsh": dict(M2, marsh=MARSH_N),                                           # 湿地の草の抵抗
     "m2_noflat": dict(M2, ztop=-0.5),                                              # 干潟と湿地を計算から外す
     "m2_canal": dict(M2, canal=True),                                              # 運河を西の端まで延ばし、そこの潮位を与える
     "m2_qhalf": dict(M2, q=0.5), "m2_qdouble": dict(M2, q=2.0),                    # 川の流量
-    "m2_dx100": dict(M2, dx=100, dt=5.0), "m2_dx100_hcap": dict(M2, dx=100, dt=5.0, enc=HCAP),      # 格子
+    "m2_dx100": dict(M2, dx=100, dt=5.0),                                          # 格子
 })
 
 
