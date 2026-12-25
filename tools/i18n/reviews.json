@@ -302,9 +302,9 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "1fab067c6a03d36d5446c29046ab56802aab13f7e8d0b2f7ba66f0876c056e3b",
-      "target_sha256": "296e7d2c72accfc10cf494ed3258c85c61660d183333a4a34dfe98c7c3aaace8",
-      "reviewer": "Claude (Claude Code session; only the numbers of the development notes were replaced in both languages)",
+      "source_sha256": "6c23c232b7723c15210449d24f1ddf89a604a6f9ea3cda5911cbdff096bb45f8",
+      "target_sha256": "e3593280bb215bfdcb8609a5834d4da11de6a975ec43b669063a7f97a0289095",
+      "reviewer": "Claude (Claude Code session; compared the new limitation on sand deposited along channel edges and the sentence in the fluv_route paragraph with the Japanese text)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -356,9 +356,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "ea8b07338c463e77cea6a0d299e7379b935b38756c8259e82f997954694c9b55",
-      "target_sha256": "5a4222116f4d8b9fbfd391f0d22206cc8c5483a707120b745d0cac6d732eb0b9",
-      "reviewer": "Claude (Claude Code session; the link to examples/reservoir_sediment was re-pointed and flushing was added to its row of the example table in both languages, developer.md §233)",
+      "source_sha256": "3cb69d3c35b77158c4f79dd6a98c0f147a4964f4be83ae205e7c7e258cc268b4",
+      "target_sha256": "4c1c880c5030d7663d1d7842bc863f16cd3283c9196195cdc98f48f13aee4055",
+      "reviewer": "Claude (Claude Code session; compared the new limitation on sand deposited along channel edges and the sentence in the fluv_route paragraph with the Japanese text)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
