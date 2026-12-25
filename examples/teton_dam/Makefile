@@ -1,8 +1,8 @@
 # ENCflow/examples/teton_dam/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、入力(input_*/)・設定(param_<ケース>_<段>.txt)を作る
-#   make run      基本のケース(base。200 m 格子)。1 スレッドで約 50 分
-#   make sens     設定を変えた 8 ケース(README の表 4)。1 スレッドで 1 ケース 20〜40 分
-#   make fine     格子を 100 m にしたケース。4 スレッドで約 1 時間
+#   make run      基本のケース(base。200 m 格子)。1 スレッドで約 36 分(ほかの 3 ケースと並べたとき)
+#   make sens     設定を変えた 8 ケース(README の表 4)。1 スレッドで 1 ケース 26〜33 分(4 ケースずつ並べたとき)
+#   make fine     格子を 100 m にしたケース。4 スレッドで約 1.4 時間
 #   make figs     図(日英)と数表(英語。plot_results.py)
 #   make clean    リンクと生成物を削除する(terrain/・data_usgs/・data_hec/ は残す)
 # 地形の表 terrain/ は同梱している。作り直すのは fetch_terrain.py(要ネットワーク。README の「データの出典と利用条件」)

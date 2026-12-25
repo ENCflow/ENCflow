@@ -373,6 +373,31 @@ z
     </g>
    </g>
    <g id="line2d_38">
+    <path d="M 61.522973 254.40323 
+L 75.095946 252.703138 
+L 95.726865 245.052418 
+L 114.729027 233.661312 
+L 131.016595 224.14045 
+L 170.649676 211.899298 
+L 214.083189 194.217566 
+L 281.948054 141.512674 
+L 389.988919 109.549598 
+L 434.50827 97.308446 
+" clip-path="url(#pa046123369)" style="fill: none; stroke-dasharray: 2,3.3; stroke-dashoffset: 0; stroke: #257de0; stroke-width: 2"/>
+    <g clip-path="url(#pa046123369)">
+     <use xlink:href="#m36878fcc5f" x="61.522973" y="254.40323" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
+     <use xlink:href="#m36878fcc5f" x="75.095946" y="252.703138" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
+     <use xlink:href="#m36878fcc5f" x="95.726865" y="245.052418" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
+     <use xlink:href="#m36878fcc5f" x="114.729027" y="233.661312" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
+     <use xlink:href="#m36878fcc5f" x="131.016595" y="224.14045" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
+     <use xlink:href="#m36878fcc5f" x="170.649676" y="211.899298" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
+     <use xlink:href="#m36878fcc5f" x="214.083189" y="194.217566" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
+     <use xlink:href="#m36878fcc5f" x="281.948054" y="141.512674" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
+     <use xlink:href="#m36878fcc5f" x="389.988919" y="109.549598" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
+     <use xlink:href="#m36878fcc5f" x="434.50827" y="97.308446" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="line2d_39">
     <path d="M 61.522973 254.57328 
 L 75.095946 252.703138 
 L 95.726865 247.602658 
@@ -405,7 +430,7 @@ z
      <use xlink:href="#mf99d5923d1" x="434.50827" y="128.591424" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
     </g>
    </g>
-   <g id="line2d_39">
+   <g id="line2d_40">
     <path d="M 61.522973 256.103424 
 L 75.095946 254.40323 
 L 95.726865 249.132802 
@@ -438,7 +463,7 @@ z
      <use xlink:href="#m9c0be99783" x="434.50827" y="116.350272" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
     </g>
    </g>
-   <g id="line2d_40">
+   <g id="line2d_41">
     <path d="M 47.95 134.712 
 L 449.71 134.712 
 " clip-path="url(#pa046123369)" style="fill: none; stroke: #555555; stroke-width: 0.8; stroke-linecap: square"/>
@@ -496,7 +521,7 @@ L 449.71 7.2
    <g id="text_30">
     <text style="font-size: 7.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #555555" x="51.207514" y="132.671808" transform="rotate(-0 51.207514 132.671808)">6 月 6 日</text>
    </g>
-   <g id="line2d_41">
+   <g id="line2d_42">
     <defs>
      <path id="md8c9bde0a5" d="M 0 3 
 C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
@@ -518,7 +543,7 @@ z
      <use xlink:href="#md8c9bde0a5" x="434.50827" y="114.31008" style="fill: #191919; stroke: #191919"/>
     </g>
    </g>
-   <g id="line2d_42">
+   <g id="line2d_43">
     <defs>
      <path id="mb8396f38e5" d="M 0 3 
 C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
@@ -539,7 +564,7 @@ z
      <use xlink:href="#mb8396f38e5" x="131.016595" y="240.11852" style="fill: #ffffff; stroke: #191919"/>
     </g>
    </g>
-   <g id="line2d_43">
+   <g id="line2d_44">
     <defs>
      <path id="m4fff235258" d="M -0 3.535534 
 L 3.535534 0 
@@ -559,39 +584,51 @@ z
      <path d="M 286.61 260.124 
 L 446.21 260.124 
 Q 447.61 260.124 447.61 258.724 
-L 447.61 185.924 
-Q 447.61 184.524 446.21 184.524 
-L 286.61 184.524 
-Q 285.21 184.524 285.21 185.924 
+L 447.61 175.424 
+Q 447.61 174.024 446.21 174.024 
+L 286.61 174.024 
+Q 285.21 174.024 285.21 175.424 
 L 285.21 258.724 
 Q 285.21 260.124 286.61 260.124 
 z
 " style="fill: #ffffff; opacity: 0.8; stroke: #cccccc; stroke-linejoin: miter"/>
     </g>
     <g id="patch_8">
-     <path d="M 288.01 193.48318 
-L 299.21 193.48318 
-L 299.21 188.58318 
-L 288.01 188.58318 
+     <path d="M 288.01 182.98318 
+L 299.21 182.98318 
+L 299.21 178.08318 
+L 288.01 178.08318 
 z
 " style="fill: #c9c1b3; fill-opacity: 0.7"/>
     </g>
     <g id="text_31">
-     <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="304.81" y="193.48318" transform="rotate(-0 304.81 193.48318)">1 次元の計算(HEC、1977。粗度 0.03〜0.07)</text>
+     <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="304.81" y="182.98318" transform="rotate(-0 304.81 182.98318)">1 次元の計算(HEC、1977。粗度 0.03〜0.07)</text>
     </g>
-    <g id="line2d_44">
+    <g id="line2d_45">
+     <path d="M 288.01 191.03318 
+L 293.61 191.03318 
+L 299.21 191.03318 
+" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+     <g>
+      <use xlink:href="#m36878fcc5f" x="293.61" y="191.03318" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
+     </g>
+    </g>
+    <g id="text_32">
+     <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="304.81" y="193.48318" transform="rotate(-0 304.81 193.48318)">この計算: 基本</text>
+    </g>
+    <g id="line2d_46">
      <path d="M 288.01 201.53318 
 L 293.61 201.53318 
 L 299.21 201.53318 
-" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+" style="fill: none; stroke-dasharray: 2,3.3; stroke-dashoffset: 0; stroke: #257de0; stroke-width: 2"/>
      <g>
       <use xlink:href="#m36878fcc5f" x="293.61" y="201.53318" style="fill: #257de0; stroke: #257de0; stroke-linejoin: miter"/>
      </g>
     </g>
-    <g id="text_32">
-     <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="304.81" y="203.98318" transform="rotate(-0 304.81 203.98318)">この計算: 基本</text>
+    <g id="text_33">
+     <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="304.81" y="203.98318" transform="rotate(-0 304.81 203.98318)">この計算: 100 m 格子</text>
     </g>
-    <g id="line2d_45">
+    <g id="line2d_47">
      <path d="M 288.01 212.03318 
 L 293.61 212.03318 
 L 299.21 212.03318 
@@ -600,10 +637,10 @@ L 299.21 212.03318
       <use xlink:href="#mf99d5923d1" x="293.61" y="212.03318" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
      </g>
     </g>
-    <g id="text_33">
+    <g id="text_34">
      <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="304.81" y="214.48318" transform="rotate(-0 304.81 214.48318)">この計算: 峡谷の最大流量</text>
     </g>
-    <g id="line2d_46">
+    <g id="line2d_48">
      <path d="M 288.01 222.53318 
 L 293.61 222.53318 
 L 299.21 222.53318 
@@ -612,31 +649,31 @@ L 299.21 222.53318
       <use xlink:href="#m9c0be99783" x="293.61" y="222.53318" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
      </g>
     </g>
-    <g id="text_34">
+    <g id="text_35">
      <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="304.81" y="224.98318" transform="rotate(-0 304.81 224.98318)">この計算: 貯水池の記録のまま</text>
     </g>
-    <g id="line2d_47">
+    <g id="line2d_49">
      <g>
       <use xlink:href="#md8c9bde0a5" x="293.61" y="233.03318" style="fill: #191919; stroke: #191919"/>
      </g>
     </g>
-    <g id="text_35">
+    <g id="text_36">
      <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="304.81" y="235.48318" transform="rotate(-0 304.81 235.48318)">記録(地質調査所)</text>
     </g>
-    <g id="line2d_48">
+    <g id="line2d_50">
      <g>
       <use xlink:href="#mb8396f38e5" x="293.61" y="243.53318" style="fill: #ffffff; stroke: #191919"/>
      </g>
     </g>
-    <g id="text_36">
+    <g id="text_37">
      <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="304.81" y="245.98318" transform="rotate(-0 304.81 245.98318)">記録(地質調査所。推定)</text>
     </g>
-    <g id="line2d_49">
+    <g id="line2d_51">
      <g>
       <use xlink:href="#m4fff235258" x="293.61" y="254.03318" style="fill: #ffffff; stroke: #191919; stroke-linejoin: miter"/>
      </g>
     </g>
-    <g id="text_37">
+    <g id="text_38">
      <text style="font-size: 7px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="304.81" y="256.48318" transform="rotate(-0 304.81 256.48318)">記録(開拓局)</text>
     </g>
    </g>

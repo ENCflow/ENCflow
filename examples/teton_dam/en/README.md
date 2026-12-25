@@ -31,7 +31,7 @@ The outflow from the dam, the terrain and the roughness are taken from the repor
   at Shelley falls to 1.2 times the record and the level difference downstream to 0.7 m. No record supports the 0.3 m, however, and with this
   assumption the leading edge reaches Idaho Falls and Shelley about 1 hour 45 minutes late.
 - **A finer grid does not improve the leading edge downstream.** On a grid of 100 m the results upstream hardly change, but the leading edge reaches
-  Idaho Falls and Shelley about ⟦one and a half hours⟧ late. The river is then wider than a cell, and where channel cells lie side by side ENCflow
+  Idaho Falls and Shelley about one and a half hours late. The river is then wider than a cell, and where channel cells lie side by side ENCflow
   counts the water surface of the river wider than it is.
 
 **Contents**
@@ -142,8 +142,9 @@ which 1.7 times the recorded volume leaves by 14:00.
 
 Each case is computed in three stages. The state at the end of a stage is saved and read by the next (`f_state_save`, `f_state_restore = 2`).
 
-1. `warm`: only the rivers flow for 72 hours, which gives the water surface before the flood. The initial depth is the steady depth for the
-   discharge of the river. It takes about two days until the water given upstream has reached the downstream end and the level has settled.
+1. `warm`: only the rivers flow for 72 hours, which gives the water surface before the flood. The time step is 10 s, and the initial depth is the
+   steady depth for the discharge of the river. It takes about two days until the water given upstream has reached the downstream end and the
+   level has settled.
 2. `flood`: from 11:00 to 22:00. Time step 4 s; points are recorded every minute.
 3. `after`: the rest, until 0:00 on 8 June (`base`, `fine`, `infil`, `hold`) or 0:00 on 7 June (the other cases; the maximum levels have been
    reached by then). The flow is slower, and the time step is 8 s.
@@ -182,7 +183,7 @@ make figs       # figures (Japanese and English) and tables
 ```
 
 On a machine with four cores, `OMP_NUM_THREADS=1 make -j4 run sens`, which computes four cases side by side, took 26 to 36 minutes per case and about
-1 hour 20 minutes for the nine cases. `make fine` takes about ⟦1.3⟧ hours on four threads.
+1 hour 20 minutes for the nine cases. `make fine` takes about 1.4 hours on four threads.
 
 - The terrain tables `terrain/` are included. `fetch_terrain.py` is the script that fetches the elevations and the river network and writes these tables
   again (needs network access).
@@ -333,6 +334,7 @@ Reclamation, the other places with that of the USGS.
 | Case | Teton | Sugar City | Rexburg | Henrys Fork | Menan bridge | Roberts | Idaho Falls | Shelley |
 |---|---|---|---|---|---|---|---|---|
 | `base` | +43 | +45 | +39 | +46 | −7 | +116 | −20 | −16 |
+| `fine` | +41 | +48 | +44 | +56 | +10 | +140 | +88 | +100 |
 | `mean` | +43 | +45 | +33 | +42 | −9 | +108 | −20 | −12 |
 | `n075` | +35 | +30 | +21 | +14 | −56 | +7 | −156 | −160 |
 | `n125` | +51 | +57 | +56 | +79 | +44 | +224 | +116 | +124 |
@@ -348,6 +350,7 @@ Menan Buttes, downstream the reach from the county line to Shelley.
 | Case | Peak discharge at Teton (m³/s) | Level difference upstream (m) | Level difference downstream (m) | Marks within 1 m | Flooded area (km²) | Agreement of the area | Peak discharge at Shelley (m³/s) | Its time |
 |---|---|---|---|---|---|---|---|---|
 | `base` | 44,800 | +0.58 | +2.15 | 60 % | 462 | 0.68 | 3,790 | 6 June 11:52 |
+| `fine` | 45,400 | +0.47 | +1.99 | 65 % | 446 | 0.72 | 3,820 | 6 June 12:32 |
 | `mean` | 45,100 | +0.48 | +1.79 | 65 % | 467 | 0.68 | 3,320 | 6 June 12:04 |
 | `n075` | 46,200 | +0.30 | +2.25 | 62 % | 454 | 0.69 | 4,730 | 6 June 7:20 |
 | `n125` | 43,500 | +0.78 | +2.26 | 56 % | 468 | 0.68 | 3,180 | 6 June 16:16 |
@@ -359,9 +362,9 @@ Menan Buttes, downstream the reach from the county line to Shelley.
 | Record | 30,000 | – | – | – | 325 | – | 1,910 | 6 June 23:00 |
 
 - **Grid**: on the 100 m grid (`fine`) the results upstream hardly change, and the leading edge downstream becomes slower.
-  - The arrival times down to the Menan bridge change by at most ⟦18⟧ minutes and the peak discharges at the six sections by at most ⟦3⟧ %. The
-    maximum levels upstream are ⟦0.1⟧ m lower and the flooded area is ⟦4⟧ % smaller.
-  - In the river below, the leading edge reaches Idaho Falls ⟦100⟧ minutes and Shelley ⟦104⟧ minutes later. This comes from the arrangement of the
+  - The arrival times down to the Menan bridge change by at most 17 minutes and the peak discharges at the six sections by at most 3.4 %. The
+    maximum levels upstream are 0.1 m lower and the flooded area is 4 % smaller, both slightly closer to the records.
+  - In the river below, the leading edge reaches Idaho Falls 108 minutes and Shelley 116 minutes later. This comes from the arrangement of the
     river cells. On the 100 m grid the river is wider than a cell, and two river cells lie side by side. In ENCflow such cells count more water
     surface than the river has: 199 m for a river 140 m wide on average between Roberts and Shelley (138 m on the 200 m grid). A wider surface needs
     more water to rise, and the leading edge becomes slower.
