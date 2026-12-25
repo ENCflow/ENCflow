@@ -149,9 +149,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "f378d22d06c3a04ffce1d94bf52557b1c0fa7ce2014fa8e59bd52041c046932a",
-      "target_sha256": "0128b410e2b08a8a2c8603a3af1ae0963672ab0fea0c55875067790a84cfd76f",
-      "reviewer": "Claude (Claude Code session; only the numbers of the development notes were replaced in both languages)",
+      "source_sha256": "6e4246f505cac8d52905face2098c69534d588eaf9c02e1a7741f5177db68fac",
+      "target_sha256": "00bb02e22b77604de1f276334d6c410359d79d9898d9ed2316fd1a3018ed01e5",
+      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer-note sections changed, on both sides)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -302,9 +302,9 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "6c23c232b7723c15210449d24f1ddf89a604a6f9ea3cda5911cbdff096bb45f8",
-      "target_sha256": "e3593280bb215bfdcb8609a5834d4da11de6a975ec43b669063a7f97a0289095",
-      "reviewer": "Claude (Claude Code session; compared the new limitation on sand deposited along channel edges and the sentence in the fluv_route paragraph with the Japanese text)",
+      "source_sha256": "65d83b1f213d59c4aa89a41bc882c2126f976061fc7d14100f9b84f7eff31258",
+      "target_sha256": "3f6cdd2f7ba16efa77547c43a2a4cbb23a153b99b09a8f02165f524b4c349661",
+      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer-note sections changed, on both sides)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -401,9 +401,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "84b24ddb5485fd3690c37eca186b8cf802616d552418e7c6d583e9a395fcfcc9",
-      "target_sha256": "43c57841375fae1da42689bcd1909628480da54b122c32e065c9205f4ac96de5",
-      "reviewer": "Claude (Claude Code session; only the numbers of the development notes were replaced in both languages)",
+      "source_sha256": "86eca268cbb0d2d02851fc015b74c8f767af0bdfa268602c06c009cd96297903",
+      "target_sha256": "7cd71189fb6ad38e831b35bd89d178d8e8ccae7accba7c26ac9aeac653ae996b",
+      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer-note sections changed, on both sides)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -725,9 +725,9 @@
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "1cf6c56d10f195028dd8f44ac356a09d9340706f81ed78d6a3e47e9f101aa24e",
-      "target_sha256": "d014726c181427fe76bb3225ce42284db2146311c27fa290a25281ffcff07c9b",
-      "reviewer": "Claude (Claude Code session; only the numbers of the development notes were replaced in both languages)",
+      "source_sha256": "9e8f3c06f9af9ad39d274aa488bdcfe8599e1abfdd261e3d42d154db0802d001",
+      "target_sha256": "6509c358f0d61b379243046263beb44df7e9e53011e4d85e95043745a37771e7",
+      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer-note sections changed, on both sides)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -6755,9 +6755,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "7558d89336e359bfa5cbbd19c4afb6c512dc1ce7efdfb28dc4908c3db0cf7f7f",
-      "target_sha256": "4a98219bb82e7347c0eff176b5c425ec232768b419357177cc672e1976c9a268",
-      "reviewer": "Claude (Claude Code session; compared the rows merged from both branches in both languages)",
+      "source_sha256": "118b3726d248c7be95d93da0769cef6c58f2cab91451a898f17f55b72afb231c",
+      "target_sha256": "c1e904585123d239c5a1e71787a4d1e57ed830e5dbe70f7820389eb374d2f83d",
+      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer-note sections changed, on both sides)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -10427,9 +10427,9 @@
     {
       "source": "test/stageside/README.md",
       "target": "test/stageside/en/README.md",
-      "source_sha256": "5f2ecab44be51d6ade5c3e975a1a83345ee3335184967fa5e986a6d33655aebc",
-      "target_sha256": "488583808867525de480e53edf938241d1e11fd7a91fae5c50429541c5d450e7",
-      "reviewer": "Claude (Claude Code session; only the numbers of the development notes were replaced in both languages)",
+      "source_sha256": "6e73073a9a5616634c546b2f82b00c1faab35a2d61f833a6961ee79a3bd6bf33",
+      "target_sha256": "cf3ffd6c7497a0219a3615570ac591e6d3d87790798d0740674749c140e456c9",
+      "reviewer": "Claude (Claude Code session; only the numbers of the cited developer-note sections changed, on both sides)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },

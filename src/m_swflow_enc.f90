@@ -79,7 +79,7 @@ module m_swflow_enc
   ! 公開する。private のままだと gfortran が全呼び出しをインライン化してシンボルを
   ! 消し、submodule からリンクできない(m_boundary の interp_series と同じ事情)
   public :: calc_kth_flux
-  public :: init_edge_mn                 ! 初めの状態のエッジの流量(submodule m_swflow_enc_bc が参照。同上。§238)
+  public :: init_edge_mn                 ! 初めの状態のエッジの流量(submodule m_swflow_enc_bc が参照。同上。§240)
   public :: rivermouth_drop              ! 河口の段落ち(submodule m_swflow_enc_bc が参照。private だとリンクできない。§22)
 
   !--------------------------------------------------------------------
@@ -799,7 +799,7 @@ module m_swflow_enc
       type(t_state), intent(in) :: s
       type(t_enc_status), intent(in) :: sx
     end subroutine
-    ! エッジの時刻 n の流量を、側方 Neumann の辺の外では移流項と同じ規則(mirror_edge)で読む(§238)
+    ! エッジの時刻 n の流量を、側方 Neumann の辺の外では移流項と同じ規則(mirror_edge)で読む(§240)
     pure module function mirror_mn(sx, ci, cj, kk) result(q)
       type(t_enc_status), intent(in) :: sx
       integer, intent(in) :: ci, cj, kk
@@ -899,7 +899,7 @@ module m_swflow_enc
       type(t_boundary), intent(in) :: b
       type(t_state), intent(in) :: s
       type(t_enc_status), intent(inout) :: sx
-      logical, intent(in), optional :: initial    ! 初期化の呼び出しか(省略時は偽。§238)
+      logical, intent(in), optional :: initial    ! 初期化の呼び出しか(省略時は偽。§240)
     end subroutine
     pure module function bc_open_face(in, jn) result(op)
       integer, intent(in) :: in, jn
@@ -1847,7 +1847,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
   ! エッジの強制条件(境界面流量)を初期水深から初期化する(complete が
   ! mn1→mn にコミットするので、初回ステップの RK が読む「前ステップの
   ! 境界流量」が内部エッジ(init_enc_status で初期化)と同格になる)。
-  ! 側方 Neumann の面には、内部エッジと同じく初めの流速を置く(initial。§238)。
+  ! 側方 Neumann の面には、内部エッジと同じく初めの流速を置く(initial。§240)。
   ! リスタート時は呼ばない: 保存された uv/mn に境界面の値が含まれており、
   ! 復元後の h(保存時の連続式適用後)から再計算すると保存時の値
   ! (適用前の h 起源)と食い違い、厳密復元が破れる
@@ -3873,7 +3873,7 @@ end function
 !   大きくならないように。そういう辺は上流側の頭打ち cap_he_upwind でほとんど流れない)。
 !   側方 Neumann の境界面(相手 (in, jn) は鏡像セル。put_neumann_face が k = 1..8 で呼ぶ)では、線 k は枠の外の
 !   位置 (i + din(k), j + djn(k)) を通る。線の上流の辺が枠の外にあれば、移流項と同じ規則(mirror_edge)で、
-!   境界面の値を読む(mirror_mn。§238)。家屋の空隙率では、辺の通過率を求める隣のセルも、枠の外では鏡像で読む
+!   境界面の値を読む(mirror_mn。§240)。家屋の空隙率では、辺の通過率を求める隣のセルも、枠の外では鏡像で読む
 !   f_dry_head_cap = 4(opt%cap_cellmean。developer.md §113。ENCflow 独自): u_a を、送り手のセルの平均の流量
 !   (s%m, s%n。時刻 n)の、辺の向きの成分 ÷ 送り手の水深で、上から止める。上流の辺の単位幅流量は、その連結の
 !   通過幅あたりの値なので、1 セル幅の階段状の河道の対角の連結(通過幅が格子幅の 0.707 倍)では、河道の流速の
@@ -3901,7 +3901,7 @@ pure subroutine cap_approach(p, s, sx, i, j, k, in, jn, uac, uan)
     qa = sx%mn(k, i+die(9-k), j+dje(9-k))
     qb = -sx%mn(k, in+die(k), jn+dje(k))
   else
-    ! 側方 Neumann の境界面(§238)
+    ! 側方 Neumann の境界面(§240)
     qa = -mirror_mn(sx, i, j, 9-k)
     qb = -mirror_mn(sx, i + din(k), j + djn(k), k)
   end if
