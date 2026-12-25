@@ -48,6 +48,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [snowpack_snotel/](snowpack_snotel/) | 米国の観測網 SNOTEL の 33 の観測所で 10 年分の積雪水量を計算し、日ごとの観測と比べる | 積雪・融雪 fn_snow(度日係数 snow_ddf・融雪の閾値 snow_t_melt・雨と雪の境)、降水と気温の分布ファイルの列(prtype = 3・fn_tempmap)、初期の積雪水量 fn_snow_swe0、完全排水口 stage_eta |
 | [coarse_channel/](coarse_channel/) | 粗い格子(Δx = 100 m)で川を表す河道マスクと河道幅の作り方を、川幅・向き・屈曲の通水で比べ、選び方をまとめる | 河道マスク fn_rw、サブグリッド河道幅 fn_width、堤防の仮想壁面 fn_bank、降雨 |
 | [confluence_backwater/](confluence_backwater/) | 本川の背水で支川の低い堤防を越えて堤内地が浸水する過程を、出水の組み合わせと対策(かさ上げ・水門とポンプ)で比べる | 浅水流(解像した河道と堤防)、水門(カルバート)とポンプ、粗い格子の河道マスクの作り方 3 通り(河道マスク fn_rw・サブグリッド河道幅 fn_width・堤防の仮想壁面 fn_bank。補足) |
+| [delaware_tide/](delaware_tide/) | デラウェア川をさかのぼる潮汐を、粗度を合わせずに計算し、分潮の振幅と遅れを NOAA の観測所と比べる | 潮位 fn_tide(一様な時系列)、海域マスク fn_sw、内部ソース(川の流量)、エッジ水深 f_hcap_upwind・f_dry_head_cap、粗度の分布 fn_rn、プローブ |
 | [retention_basin/](retention_basin/) | 同じ遊水域に自然の遊水・霞堤・越流堤で川の水を入れ、効く洪水と効かない洪水を比べる | 堤防の仮想壁面 fn_bank(越流堤・霞堤の開口)、越流の係数 bank_cw、排水門(カルバートのフラップ culv_flap)、区間流入・水位規定 |
 | [floodplain_forest/](floodplain_forest/) | 高水敷に円柱の樹林を置いた野外規模の水路実験(Ji ら 2026)で、水位と流速の横断分布を計測と比べる | 樹木・樹林の抵抗 fn_vegdrag1・fn_vegtop1(1 層)、粗度のマップ fn_rn(主流路と高水敷)、区間流入 &list_bound_inflow、水位規定セル &list_bound_stage、拡散項 f_diffusion_term、プローブ・測線 |
 | [breach_forest/](breach_forest/) | 破堤の氾濫流を水害防備林で抑える水槽実験(重枝ら 2002)で、氾濫域の広がりと水深・流速を計測と比べる | 樹木・樹林の抵抗 fn_vegdrag1・fn_vegtop1(1 層)、領域マスク(家屋の模型)、建物空隙率 fn_gv・fn_bb(粗い格子)、初期水深 fn_hinit(貯水槽)、辺境界の自由流出 f_bc_n・f_bc_s・f_bc_e、前縁の流速 f_front_velocity(感度)、プローブ |

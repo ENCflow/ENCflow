@@ -35,21 +35,22 @@ CANAL_END = (39.52667, -75.81)                   # 運河の西の端の観測�
 CANAL_TIDE = {"M2": (0.413, 92.4)}               # 同じ観測所の M2(振幅 m、遅れ 度)
 CANAL_Z = -11.6                                  # 運河の底の標高 (m)。平均低低潮位から 35 フィート(DRBC 2024)
 
-BASE = {"dx": 200, "dt": 10.0, "days": 32, "n": 0.025, "ztop": 2.0, "tide": tuple(SPEED), "q": 1.0, "canal": False, "enc": {}}
+BASE = {"dx": 200, "dt": 10.0, "days": 32, "n": 0.025, "ztop": 2.0, "tide": tuple(SPEED), "q": 1.0, "canal": False, "marsh": None, "enc": {}}
 HCAP = {"f_dry_head_cap": 5, "f_hcap_upwind": 3}
+MARSH_N = 0.10                                   # 標高 0 m より高い所の粗度係数(Chow 1959 の氾濫原の「中くらい〜密な低木、夏」の標準値)
 CASES = {
     "base": BASE, "n020": dict(BASE, n=0.020), "n030": dict(BASE, n=0.030),          # 粗度
-    "hcap": dict(BASE, enc={"f_dry_head_cap": 5, "f_hcap_upwind": 3}, days=18),      # 沈んだ斜面のエッジ水深をそろえる設定
+    "hcap": dict(BASE, enc=HCAP, days=18),                                           # 沈んだ斜面のエッジ水深をそろえる設定
 }
 # 感度のケース: M2・M4・M6 だけの周期の決まった潮位で 6 日計算し、終わりの 2 日を m2(同じ潮位の基準)と比べる
 M2 = dict(BASE, tide=("M2", "M4", "M6"), days=6)
 CASES.update({
     "m2": M2,
-    "m2_n020": dict(M2, n=0.020), "m2_n030": dict(M2, n=0.030),
+    "m2_hcap": dict(M2, enc=HCAP),
+    "m2_marsh": dict(M2, marsh=MARSH_N), "m2_hcap_marsh": dict(M2, marsh=MARSH_N, enc=HCAP),        # 湿地の草の抵抗
     "m2_noflat": dict(M2, ztop=-0.5),                                              # 干潟と湿地を計算から外す
     "m2_canal": dict(M2, canal=True),                                              # 運河を西の端まで延ばし、そこの潮位を与える
     "m2_qhalf": dict(M2, q=0.5), "m2_qdouble": dict(M2, q=2.0),                    # 川の流量
-    "m2_hcap": dict(M2, enc=HCAP),
     "m2_dx100": dict(M2, dx=100, dt=5.0), "m2_dx100_hcap": dict(M2, dx=100, dt=5.0, enc=HCAP),      # 格子
 })
 
@@ -186,6 +187,10 @@ def build(name):
     sub("rn0", "%.3f" % case["n"])
     for k, v in case["enc"].items():
         sub(k, str(v))
+    if case["marsh"]:
+        np.savetxt(os.path.join(d, "rn.txt"), np.where(g.z > 0.0, case["marsh"], case["n"]), fmt="%.3f")
+        sub("f_rntype", "1")
+        p = p.replace("  rn0 = ", "  fn_rn = 'rn.txt'          ! 標高 0 m より高い湿地と干潟だけ %.2f\n  rn0 = " % case["marsh"])
     p = p.replace("input_base", "input_" + name).replace("result_base", "result_" + name)
     if case["canal"]:
         put("canal.txt", "".join("%d %d\n" % (i + 1, j + 1) for i, j in g.canal))

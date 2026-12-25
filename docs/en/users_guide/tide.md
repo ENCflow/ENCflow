@@ -245,7 +245,10 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 - Build astronomical tides from official tide tables or a nearby tide
   gauge, and storm surges from typhoon-scenario hindcasts (coastal
   inundation studies of the local authority). Always match the datum of
-  the tide level and of the topography.
+  the tide level and of the topography. Where a station publishes the
+  amplitude and lag of its tidal constituents (harmonic constants), the
+  series can be made as the sum of the constituents (see `make_init.py`
+  of the example [delaware_tide](../../../examples/delaware_tide/en/README.md)).
 - Check the sensitivity to hsea0 by comparing the inundation flux across
   a transect for hsea0 = 0.5, 1 and 2 m under the same tide.
 - Water bodies with short natural periods: the tide level changes in steps
@@ -271,6 +274,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
   flooding; it also checks that the same tide given by titype = 2, 3 and 4 agrees, and that a map whose values vary in
   space, times the factor, is placed on the sea cells in the right orientation). Worked examples of the format:
   [examples/List_samples/list_tide.txt](../../../examples/List_samples/en/list_tide.txt).
+- The tide travelling up a river (amplification, lag, and the shorter-period parts that grow in shallow water) compared with field stations: [examples/delaware_tide](../../../examples/delaware_tide/en/README.md).
 - Coupling tide with a conduit outfall and pumping station: [test/coastal_drain](../../../test/coastal_drain/en/README.md).
 - The tide passed into the groundwater of an aquifer (requires the sea boundary of the fresh/salt two-layer model): [test/gwtide](../../../test/gwtide/en/README.md) (comparison with the solution of Jacob and Ferris), [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) (the tidal method and the tidal response across the cutoff wall of a subsurface dam).
   The tide across a cutoff wall that leaks is computed by giving observed groundwater levels to stage cells in
