@@ -707,9 +707,9 @@
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "b898e9dc7feb630fe1ce5e021da5dc1639a56c59148d3eb9d6908638dc956446",
-      "target_sha256": "82da11519f8e5fa0d0b64160abcd2c6672e16fa9800411539266a9d10d5789ea",
-      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
+      "source_sha256": "ca6ae2ba515588631001cdef3c6590f4df5624067cf6a0a881423dc7829d58a2",
+      "target_sha256": "a180fd3a0ac95b38b0d494291177224077465969ceee10ed0dd8165dbd0ae28b",
+      "reviewer": "Claude (Claude Code session; compared the changed values, sentences and curves of both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -4073,9 +4073,9 @@
     {
       "source": "examples/longshore_lab/README.md",
       "target": "examples/longshore_lab/en/README.md",
-      "source_sha256": "c2923a0e7fa3c4c2a261592812127e76ce2f3fa7656cdd9903b9a217321c3d11",
-      "target_sha256": "84f46ce7a97ac82f652d0f16a383493e72ed2702cd2c4b5b3d9ed6c3ee281eef",
-      "reviewer": "Claude (AI assistant); compared the two corrected paragraphs of the sensitivity section in both languages, with the numbers recomputed from the results",
+      "source_sha256": "3f9785d776e035183de1cfe8252ff6ef5834e48666d56af222f16b48d83831be",
+      "target_sha256": "a115f985f6e1325da9c09b5cf213d49877f5794f16bbae9b3ac7aca33798cc43",
+      "reviewer": "Claude (Claude Code session; compared the changed values, sentences and curves of both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -4091,9 +4091,9 @@
     {
       "source": "examples/longshore_lab/figs/profiles.svg",
       "target": "examples/longshore_lab/en/figs/profiles.svg",
-      "source_sha256": "99914bb7abbf5d3d878a6dd3e53292f132d5983c142c5ad7ff3d812e163929ba",
-      "target_sha256": "5c9b16500a4a8fe3aaaa50821bae1ea8b5766a10eba1fc7224374a4e2ba21146",
-      "reviewer": "Claude (AI assistant); viewed the Japanese and English figures drawn by plot_results.py from the same results: same panels and curves, translated labels",
+      "source_sha256": "b594edb620fcab901f436a937248dee4a5d7c4fe3ad49ffa92493e4b45802a2a",
+      "target_sha256": "506d42f6a4925b7b8123da2f7b30a3a85c2c4a294901d58f121a31a5204372fd",
+      "reviewer": "Claude (Claude Code session; compared the changed values, sentences and curves of both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -4109,9 +4109,9 @@
     {
       "source": "examples/longshore_lab/figs/sensitivity.svg",
       "target": "examples/longshore_lab/en/figs/sensitivity.svg",
-      "source_sha256": "0e859c6b69373bf4e8f51b03d6b99339282a8544a38095f5a61ca3c1612d7910",
-      "target_sha256": "8034de9b01e2bfc594b733c240eebccc66733dd38cb95de5564944457dd22b4d",
-      "reviewer": "Claude (AI assistant); viewed the Japanese and English figures drawn by plot_results.py from the same results: same panels and curves, translated labels",
+      "source_sha256": "c5b00fc3a36e40ffc4c7398267a487a5e5921bc0fa73709296b7e5253087d947",
+      "target_sha256": "8bc09bee1d8051ccaa8a3c999c80a8ac201c0f5f037fed307a6328372d0c26c7",
+      "reviewer": "Claude (Claude Code session; compared the changed values, sentences and curves of both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
