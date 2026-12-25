@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "e0d4d121079121ebf0cee5ee24800bc7f51a8ffc6f2b9d77f3c777fd8e9b780f",
-      "target_sha256": "59c520dc96502a8cead3bbbfbeb6da9e3c414a2d370776f1e1e3d11e7c98c6aa",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the new row of test/stageside, moved from the list below the tables)",
+      "source_sha256": "ef6b098795d86a9b6cf989d30e6a36e8133b04e93133b20e52e3a90919251c85",
+      "target_sha256": "b1c15f55b8b16153e87b69436ef924a584285d24a056e5ceea7d9a2ab0d92fd8",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the value of test/wfsed)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -11318,38 +11318,38 @@
     {
       "source": "test/wfcurrent/README.md",
       "target": "test/wfcurrent/en/README.md",
-      "source_sha256": "d00ca1f1dcf5244def694430a9f04a0a1315daee09055ef7963182b29e5d6f55",
-      "target_sha256": "3372dee515568d6cb2f0428d077cd5221d3be378425b811ba012738c8b6380f4",
-      "reviewer": "Claude (Claude Code session; changed section numbers compared)",
+      "source_sha256": "722106a3fe479580a11954633e140047ee56645ec9407122f1c5419ba2cbe587",
+      "target_sha256": "776c91c3b8d9252dcdd25427d57a0647be0a716c089136a5e4a9e9e52e5fe30d",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the values of the results table and the list below it)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfcurrent/figs/result_current.webp",
       "target": "test/wfcurrent/en/figs/result_current.webp",
-      "source_sha256": "5c9b1233df6c5206254b5fd3a7c20f45876011359c2a6d0de53aee16eb5f57ce",
-      "target_sha256": "22aaf5f321a5b7b1efdb31aa1b51e80afaf2db8eaa3029827530f45e5b28fdaf",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "b1005d45777dd9b1484b21060b5b42b9b413e25e887b9e4cee00245994882275",
+      "target_sha256": "58d2f0fcb8aa734785e1bb4a31f17ca90375487920e2c775a1f620332cd244b5",
+      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfcurrent/figs/result_mask.svg",
       "target": "test/wfcurrent/en/figs/result_mask.svg",
-      "source_sha256": "619188831ed3f1ae111c26d1cfef3729e687662f1e1faae55653e5fcafbf5b2c",
-      "target_sha256": "3c1e02794860172e7877352cfe562f4d8d5f0f7f3ee0e58dfb2b0fc9c00db68b",
-      "reviewer": "Claude (Claude Code session; both figures drawn by the same Fig.py from the same results and looked at)",
+      "source_sha256": "b8b1c205a4f4c6078937c8ffac80591d25f680973bae7a3a98f760547b27c100",
+      "target_sha256": "816370ee94622b9c7331183f4d63f0b71c0a4c60cb0f27df69e3ed717c958b77",
+      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfcurrent/figs/result_setup.webp",
       "target": "test/wfcurrent/en/figs/result_setup.webp",
-      "source_sha256": "47752b30bbab020713043a59d109891f5107c22f8d6af2b6f4b63466b87f7bb5",
-      "target_sha256": "f0b7937337a2a5b296d9f61789400b02fdbd1238f37c6f402966bb8582160d96",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "d94c65792eaefe02c3ee7ecdc07ef8846d885147d98158e9cc88c5eb3f7fd48e",
+      "target_sha256": "66aa1871320c9ce6124ebab1716d6cce8f201a5d411e4f0232801433fdf47d62",
+      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfcurrent/figs/setup.webp",
@@ -11462,11 +11462,11 @@
     {
       "source": "test/wfsed/README.md",
       "target": "test/wfsed/en/README.md",
-      "source_sha256": "3f548beaa07becd7728d759649d3f7a60cf10faf5c65bd217397d0be39c655ff",
-      "target_sha256": "316f0c5888d86254a7182d71a49686855ca13cdea7b1be84b88d056adefc324f",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "b964c7ba50bd90c86e38328a823a05f7c68671d5e49221bf3cda35aae2d775d8",
+      "target_sha256": "f189480407cf15abe6cba9f2ef1d617cecf3ee60274302ebc836562dce3c80da",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the values of the introduction, the results table and the list below it)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfsed/figs/result_beach.webp",
@@ -11480,20 +11480,20 @@
     {
       "source": "test/wfsed/figs/result_formula.webp",
       "target": "test/wfsed/en/figs/result_formula.webp",
-      "source_sha256": "522b9374e82af5caf75435c340166588b4b188fce44fc5ed87298e16f2c6132a",
-      "target_sha256": "60c3fe24897e8fdb43de91c018f012da1db5d5043e52ffb5cad5d3ed64caed78",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "4b8ca4825a843b8994b30675f597d2161cdc41c861df662329dd125f92765b92",
+      "target_sha256": "5c928e88c6b527a4c20eea7973b5c369e27f12bc3dca4f31228402d4c4bf62c1",
+      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfsed/figs/result_shore.webp",
       "target": "test/wfsed/en/figs/result_shore.webp",
-      "source_sha256": "6bb3255492bb61d20204ff3d0cb2322d124c8727cca6611bdfae87b68426525f",
-      "target_sha256": "5a6060518a00ab8e7f25850d10c483d3f93bcd3a7bee1c61d82b7e0c87f3cedd",
-      "reviewer": "Claude (Claude Code session; Japanese and English images redrawn by the case's Fig.py from the same default-build (OPT=strict) results; the regions changed from the previous images compared between the two languages by script, and the pairs the script flagged viewed side by side: same shapes, values and layout, labels translated); renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "286d62d4d00fd2bb6e0aa71715539845243b13eb94ba9be099d8f5d0196ef738",
+      "target_sha256": "fb2e7076c90a33e1d0ebb70693c29f6b38f48c0cabe1bebbfcbf772c40cdecfb",
+      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-14"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfsed/figs/setup.webp",
