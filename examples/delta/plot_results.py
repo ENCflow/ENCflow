@@ -572,7 +572,7 @@ def tide_figures(rdir, frames_all, dx, lch=150.0):
         X, Y = np.meshgrid(xx[::st], yy[::st])
         uu, vv = u[::st, ::st], v[::st, ::st]
         ok = wet[::st, ::st] & (np.hypot(uu, vv) > 0.03)
-        ax.quiver(X[ok], Y[ok], uu[ok], vv[ok], color="#c0392b", scale=12, width=0.0022, headwidth=3.5)
+        ax.quiver(X[ok], Y[ok], uu[ok], -vv[ok], color="#c0392b", scale=12, width=0.0022, headwidth=3.5)   # v は南が正。矢印は画面の上(北)が正
         ax.set_xlim(100, 600); ax.set_ylim(ny_ * dx, 0)
         eta = float(np.median(e[:, -10][np.isfinite(e[:, -10])]))
         ax.set_title(T("%s(潮位 %+.2f m)", "%s (tide level %+.2f m)") % (lab, eta), fontsize=10)

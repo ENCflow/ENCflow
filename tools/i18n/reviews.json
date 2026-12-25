@@ -11795,11 +11795,11 @@
     {
       "source": "test/wfreflect/figs/result_coupled.webp",
       "target": "test/wfreflect/en/figs/result_coupled.webp",
-      "source_sha256": "19945327f6a41546046e7ea7e7c6fb0d9adefda57b0bbe3bfe330d69dc1cf2bb",
-      "target_sha256": "9bf5b49dab3c6ca4c65c58f69eed91a7e2ceb7146e19ccab5dcb98fc4f23f515",
-      "reviewer": "Claude (Claude Code session; new figure drawn by Fig.py from the same model results, Japanese and English with the en switch; viewed the two images side by side: same data, values and layout, labels translated)",
+      "source_sha256": "40b4553b32271a1dd76f359f7d61d0aa675ae87e7e655bd8d64683cabea98dbb",
+      "target_sha256": "0088e18974a08fb15068e8b28855ebf36ee93fc8acdaf1d492bc6cf92f3052c2",
+      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results, labels and arrows compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfreflect/figs/result_sym.webp",
