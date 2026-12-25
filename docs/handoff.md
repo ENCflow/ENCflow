@@ -132,7 +132,7 @@
 - [00di](handoff/00di.md) 帯水層の揚水: 遅れて抜ける水と、実際の井戸の水位の出力(2026-12-24。例題 examples/pumping_test で見えた限界。developer.md §228)
 - [00cd](handoff/00cd.md) 方針 14(文書を ENCflow の外でも通用する解説として書く。policy.md。2026-12-20 制定)の既存の解説ページへの遡及
 - [00cl](handoff/00cl.md) 案 A' と修正 X(湛水の下の満ちたセルの補充と浸透の残容量の単位。2026-12-21。developer.md §198.7)で変わった例題の README の数の書き換え
-- [00dj](handoff/00dj.md) 例題 longshore_lab の 6N の帯の計算し直し(側方 Neumann の辺の外の斜めの面の読み方の直しが main に入ったとき。2026-12-25。developer.md §231.8)
+- [00dj](handoff/00dj.md) 例題 longshore_lab の 6N の帯の計算し直し(側方 Neumann の辺の外の斜めの面の読み方の直しが main に入ったとき。2026-12-25。developer.md §233.8)
 - [00cn](handoff/00cn.md) examples/tower_karst の基準面の 2 構成の回し直し(崩落の測り方 rf_iso = 2 と dissol_src = 5 の修正を合わせた実行ファイル。2026-12-22。main の取り込み)
 - [00co](handoff/00co.md) 段を越える・落ちる流れの f_overfall を既定にするか(2026-12-22。developer.md §201)
 - [00cq](handoff/00cq.md) 通過幅の動的な振り替えの塞がり率が、乾いたセルでは地盤の差の符号だけで 0 か 1 に跳ぶ(2026-12-22。developer.md §201.11)
