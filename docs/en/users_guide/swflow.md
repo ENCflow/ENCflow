@@ -430,7 +430,8 @@ concern the whole chapter are the following.
   the cross-section mean wave height is within 4 %, while the undular bore is not matched quantitatively by either the
   hydrostatic or the non-hydrostatic computation) and [monai_valley](../../../examples/monai_valley/en/README.md) (a scale
   model of a tsunami running up a narrow valley; the highest levels are 0.95 to 1.03 times the measured ones, and the run-up at
-  the end of the valley depends on the grid, 9 % below the mean with the 1.4 cm grid). A comparison with the range of the results of other models that solve the
+  the end of the valley depends on the grid: 9 % below the measured mean with a 1.4 cm grid and 4 % above it with 0.35 cm).
+  A comparison with the range of the results of other models that solve the
   shallow-water equations (up to 13) is in the example [ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md) (the
   benchmark of two-dimensional models of the UK Environment Agency; the water levels on a flat floodplain and in a valley are
   within the range, and the discharge through a gate 1 m wide is 1.15 times the measured one). No test or example compares with
