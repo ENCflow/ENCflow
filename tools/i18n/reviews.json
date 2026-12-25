@@ -176,8 +176,8 @@
     {
       "source": "docs/users_guide/bedmotion.md",
       "target": "docs/en/users_guide/bedmotion.md",
-      "source_sha256": "fc6ef482628408a9ec3282ed7c80e9b470106acf08fe1db540cfac7b691745a0",
-      "target_sha256": "d242aef812d1b7badace7a964ac1f5f3d6aa68da842c5c6bd6c5b7e669b4f560",
+      "source_sha256": "ccea261121a888381c2a6405c4fa59ff663bec36f7b91660722a5166ac811951",
+      "target_sha256": "da8374e5aa16e9922e054dbff9872af1030023932969ccb3330968dbde1a0aad",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -599,11 +599,11 @@
     {
       "source": "docs/users_guide/steep_slope.md",
       "target": "docs/en/users_guide/steep_slope.md",
-      "source_sha256": "06faf5f64b44ae29d87eb5c1eafdc3eddefffec11b9e0e4c02f242fe59ab50ae",
-      "target_sha256": "dd873af97f2e0367aaa4b8953937c8931d5a2545b594f2047ebd7e3463eb6afc",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "5d03a5d34f873e98deb0152a0f39efeb5625f97021d240a3ddd1bfa94c92336d",
+      "target_sha256": "95e8825c54d14250b2bb1f9ea58c91e85fc39cc828367a92d9aa28178074acde",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/structure.md",
@@ -743,9 +743,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "542efc886dc3688eb34f4bc8a42e06ef9f1dee778796b54c142f7b1bfead751a",
-      "target_sha256": "d79c2e451853a0646f429a0e70a5a56a356deba60bf5323411d43b095058c27f",
-      "reviewer": "Claude (AI assistant; compared the changed row in Japanese and English)",
+      "source_sha256": "8e78d76113ce32dd49516370579e7d0c2d9b03bde2e03af56249e29de60872f9",
+      "target_sha256": "1836d485858f42fcce5c067c41ea7462eebf6977efebcab2b65547224c5395be",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
