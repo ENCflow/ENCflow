@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "5e28db6ca8c1fc54d2610720e5c6c696d10e8272d9dbaa08b7b621536bfd54dc",
-      "target_sha256": "e9bd8d5e56bb86858239f996437a5489ed1818946981aa356cae400878dd7007",
-      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
+      "source_sha256": "a132e348b117c4e242420258c1cba951b16afebbe6b2ebb54300db01af7593a2",
+      "target_sha256": "ad9d02590ac3d663a7381f96e61aff1e67c996b3fac5c944465f33379a8e851a",
+      "reviewer": "Claude (Claude Code session; compared the changed parts: the entry of spill_intake in the list of examples, the bullet on the feedback of the depth-weighted inflow and the sentence in the limits)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -302,11 +302,11 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "92a1b97ec59f4963d44be6b423531d5b977b25ea127f8c6b66c93d4cc1edce53",
-      "target_sha256": "8596b83b8ba251907ff4738c144f9a2e917b0952d54ea9dd02d17dc57927b876",
-      "reviewer": "Claude (AI assistant; compared the changed passages of the Japanese and English files)",
+      "source_sha256": "bf42a543a3dc890a4bac3aba2b88297657c8f1ef9ddd5064c4603d6df28cc61a",
+      "target_sha256": "f49fcaf6aeaea98ae43ba944f8c7e670db5d74208a0814e9122fa219ee04ea4b",
+      "reviewer": "Claude (Claude Code session; compared the changed part: the example of use in 4.2)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/encgrid.md",
@@ -401,9 +401,9 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "7fec4224c78cf8e31499f82f6947100cc7c0fae8bd7c5b6bd90ca9d811220c7d",
-      "target_sha256": "1c51cec7cae27702b1cddd12323a2a318ae9ae2804a5a9a205fc2d461bbd72a0",
-      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
+      "source_sha256": "d72284f8b49428374d3608f93584818db20f0b5d2a159a85a9527412c66d4f01",
+      "target_sha256": "925055bda3fe6ec9f237be22efcffbce91e67c05680cf7fe4d9f0e5bba2e38ad",
+      "reviewer": "Claude (Claude Code session; compared the changed parts: the paragraph on the feedback of the depth-weighted inflow in section 5 (formulas and trial values) and the row of inflow_dist in the table of section 6)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -653,9 +653,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "b5a6789a0da597029303e5ed79c06c2ab6126e416097663d39d5ea3f26ef22b4",
-      "target_sha256": "81f88b93c14a877a2ba255de8d034ce3d8280040e706efa054751bc19df877ed",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the rows and bullets on subsurface dams and on the tidal response of coastal aquifers; the lines merged from main (wall-corner rule f_opening_dynamic = 4, longshore currents) compared too",
+      "source_sha256": "70f7a301152274f40bbbae473583e2bef9398d70bbe6838c9bbd27ccfd14a915",
+      "target_sha256": "5866918193b474cd47227686503e10d28c1b597ebdf1978238667f48d1768cdc",
+      "reviewer": "Claude (Claude Code session; compared the changed parts: the row and the bullets on a spill into a river; checked that the lines merged from main (subsurface dams, tidal response of coastal aquifers) are the same as in the pair recorded there)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -716,27 +716,27 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "88441d529271230503dde6f13f7a67220c862a62952034206a49420c9fdf1347",
-      "target_sha256": "1b650bdf8a2539ccf1f6587a607b7f60423844d7ae59c8d064119eb6e446f5f3",
-      "reviewer": "Claude (Claude Code session; one paragraph on a tank for the first runoff, one sentence on what was checked and one line in the example list added in both files; compared the added text; no other text changed)",
+      "source_sha256": "86dfab48d7c2a38696ff4cf774058f277c872c56c1e892bd5fbe1e249f8c316d",
+      "target_sha256": "9546ab6654da68d452e2386604fa8cc09b9427a16cbc1f279e28af9c2162ecbd",
+      "reviewer": "Claude (Claude Code session; compared the changed parts of the section on horizontal mixing: the coefficient for rivers one cell wide, the weakened mixing in rivers narrower than the cell, the length of the release)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "7d04620f4e4e4b88c7ef722e1ec5a4033ea4ed2118406e293f6b29e89144ad06",
-      "target_sha256": "ce1d96bc8b457f9371e99ceb02d9d36d6370dbf52303177888f156a7a62490e8",
-      "reviewer": "Claude (Claude Code session; merge of main (tsunami sediment examples and coastal forest loss, developer.md §207–§214) with this branch (first_flush): both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the two sides' changes, checked with git diff)",
+      "source_sha256": "f5fdba4c7e35a27cd42128184292f1c1a201a247cd4a82536b1b0ec39f655de6",
+      "target_sha256": "8df66f73cc6d48c9f5221d2562a23a27a674d6ad77ee7b858e0b17c5a8eaca8f",
+      "reviewer": "Claude (Claude Code session; compared the changed parts of section 7: the guide length 4 sigma_t in 7.1 (formula and values), rivers one cell wide and the peak of a short release in 7.3, the two limits in 7.4)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "037550635997b2018a3961a8075529ce9712ddb39f38a1e17d0ce4a3d1d78247",
-      "target_sha256": "8f5140f45c8a0c67f3ca638e2e826504c74e39f9a996a9ac6fc108ff9523b5e7",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the summary row of section 3, the list of field observations, and the two rows on cutoff walls (every value); the lines merged from main (narrow openings in walls, longshore current in a large basin, links of reservoir_sediment) compared too",
+      "source_sha256": "6d365e4e71d9e12f6abbb30919f278c404657813e2021a383d16f03d599a22e4",
+      "target_sha256": "e89fa2b2737ab429c4a0eab6eb30acfb6a7835b38c9322cb703b470653528641",
+      "reviewer": "Claude (Claude Code session; compared the changed part: the row of spill_intake in the water-quality table for theory; checked that the lines merged from main (cutoff walls) are the same as in the pair recorded there)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1031,9 +1031,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "3c1842558b51c47d74778c9516a6949a95efb3b458133a559073b98b75914ee5",
-      "target_sha256": "4e6715783e4268d2c38068e77693aa91948d2dec8ccf3e4c13be189b48e2b432",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the row of subsurface_dam and the entry in the list of linked processes; the lines merged from main (how to find an example, longshore_lab) compared too",
+      "source_sha256": "ef9c11c36db80b296452902051b3244c1c678eecba8c55d498acd7783668bd25",
+      "target_sha256": "abf0e888a13c5c55a9210cd34c97b706f7e05d329dab4071d3bf470c2b74dd84",
+      "reviewer": "Claude (Claude Code session; compared the changed parts: the row of spill_intake and its entry in the list of linked processes; checked that the lines merged from main (subsurface_dam) are the same as in the pair recorded there)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -5365,6 +5365,15 @@
       "reviewer": "Claude (Claude Code session; examples recomputed with the advection defaults of 2026-11-21: values and figures from the new results, Japanese and English compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-23"
+    },
+    {
+      "source": "examples/spill_intake/README.md",
+      "target": "examples/spill_intake/en/README.md",
+      "source_sha256": "1439f7ccf0df6da7bae19f83686b00cd4b28c671a216f788c77f696e15f15e5e",
+      "target_sha256": "775c9f8e2b65156d0786382ada092c36e8717f99a20cc070ed711af9402ccd18",
+      "reviewer": "Claude (Claude Code session; new example; both files compared section by section: all numbers, the tables, the formulas, the commands, the links and the list of contents)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/stone_forest/README.md",
