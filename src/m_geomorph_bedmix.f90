@@ -1247,11 +1247,16 @@ subroutine neumann_bed_pass_bmix(gm, g, s)
         if (g%x(in,jn) > 0) cycle
         call bc_neumann_cell(in, jn, nmn, im, jm)
         if (.not. nmn) cycle
+        if (g%x(im,jm) <= 0) cycle
+        if (g%sw(im,jm) > 0) then                  ! 海セルとの境の面(§238)
+          gm%bmx%qk(ke(k), i+die(k), j+dje(k), 1:nc) = 0.0
+          cycle
+        end if
         it = i + (im - in)
         jt = j + (jm - jn)
         if (it < 1 .or. it > dcp%nx_g .or. jt < 1 .or. jt > dcp%ny_g) cycle
-        if (g%x(it,jt) <= 0 .or. g%x(im,jm) <= 0) cycle
-        if (g%sw(it,jt) > 0 .or. g%sw(im,jm) > 0) cycle
+        if (g%x(it,jt) <= 0) cycle
+        if (g%sw(it,jt) > 0) cycle
         gm%bmx%qk(ke(k), i+die(k), j+dje(k), 1:nc) = gm%bmx%qk(ke(k), it+die(k), jt+dje(k), 1:nc)
         w = m_swflow_enc_edge_bedshare(g, s, i, j, im, jm, it, jt)
         if (w /= 1.0) gm%bmx%qk(ke(k), i+die(k), j+dje(k), 1:nc) = gm%bmx%qk(ke(k), i+die(k), j+dje(k), 1:nc) * w

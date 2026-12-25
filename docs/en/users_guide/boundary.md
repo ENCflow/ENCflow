@@ -447,8 +447,11 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - [test/sedfeed](../../../test/sedfeed/en/README.md): check that, for a feed at a segment inflow, the capacity feed fixes
   the bed of the inlet and the feed ledger closes to machine precision.
 - [test/stageside](../../../test/stageside/en/README.md): check that water flowing out of a column of prescribed-level
-  cells or of sources next to lateral Neumann edges becomes steady and uniform alongshore (also records the velocity-head
-  limit of prescribed-level cells).
+  cells, sources or sea cells next to lateral Neumann edges, and water flowing into sea cells, becomes steady and uniform
+  alongshore (also records the velocity-head limit of prescribed-level cells), that the result of a collapsing mound of
+  water does not depend on the direction of the lateral Neumann edges, that a uniform flow that crosses the edges obliquely
+  decays by bed friction alone, and that the flow and the concentration on a beach with a rising and falling sea level are
+  uniform alongshore.
 - [test/wfcurrent](../../../test/wfcurrent/en/README.md): check that a wave-driven longshore current passes through
   lateral Neumann edges and that the results do not change with the orientation of the boundaries and the grid or with the way
   the shore is represented.
@@ -487,12 +490,16 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   overflow in the rows at the two opposite edges was 1.21 and 0.50 times that of the inner rows (while the level is below the
   crest, an oblique wall passes no water either; [test/wallflow](../../../test/wallflow/en/README.md)). Keep the reach whose
   overflow you want to examine away from the edge.
-- **Where sea cells (sea mask `fn_sw`) touch a lateral Neumann (type 3) edge, the flow next to them is disturbed at the edge**:
-  the diagonal faces that lead outside the edge do not see the level of the sea cells. In a trial over a flat bed 2 m deep, with
-  the level of the sea cells moving at a period of 1 hour and an amplitude of 0.3 m (Δx = 10 m), the velocity in the column next
-  to the sea cells, which should be uniform at 0.37 m/s, was 0.34 m/s in the row at the edge and 0.42 m/s in the row inside it,
-  and velocities along the shore of up to 0.11 m/s appeared (the levels differed by less than 1 mm). Keep the reach whose tidal
-  flow you want to examine away from the edge.
+- **In the rows at a lateral Neumann (type 3) edge, small differences from the rows further inside can remain even in a flow
+  that is uniform alongshore**: two of the default rules of the advection term, `f_advection_donor = 4` and
+  `f_advection_lateral = 2`, do not act at the faces of the edge ([advection schemes](advection.md) §4.4). The difference
+  appears where the flow changes abruptly next to the edge, as at the shoreline. In a run on a beach whose sea level rises and
+  falls by 0.6 m within 12 minutes, it was at most 0.3 mm in depth and 4 mm/s in velocity (w4 of
+  [test/stageside](../../../test/stageside/en/README.md)). With both set to 0 there is no difference (w0 of the same case).
+  The treatment of step edges (`f_overfall = 1`; [overflow and drops](overflow.md)) does not act at the faces of the edge
+  either. Keep the reach in which you look at differences of this size away from the edge. The old advection scheme
+  (`f_advection_scheme = 1`) takes the advection term as 0 in the cells at the edge, and the difference is far larger (1 m/s
+  in velocity in a trial on a similar beach).
 - **Long-wave radiation (type 2) passes without reflection only small-amplitude long waves that reach the edge at normal
   incidence**: a wave arriving obliquely is partly reflected (for a plane linear long wave, 7 % of the amplitude at 30°
   from the normal, 17 % at 45° and 33 % at 60°; the formula is in §5 of the [explanation](hydraulics.md#5-edge-boundaries)).

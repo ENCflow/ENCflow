@@ -133,13 +133,12 @@
 - [00di](handoff/00di.md) 帯水層の揚水: 遅れて抜ける水と、実際の井戸の水位の出力(2026-12-24。例題 examples/pumping_test で見えた限界。developer.md §228)
 - [00cd](handoff/00cd.md) 方針 14(文書を ENCflow の外でも通用する解説として書く。policy.md。2026-12-20 制定)の既存の解説ページへの遡及
 - [00cl](handoff/00cl.md) 案 A' と修正 X(湛水の下の満ちたセルの補充と浸透の残容量の単位。2026-12-21。developer.md §198.7)で変わった例題の README の数の書き換え
-- [00dj](handoff/00dj.md) 例題 longshore_lab の帯のケースの計算し直し(側方 Neumann の辺の直しが main に入ったとき。2026-12-25。developer.md §234.8)
 - [00cn](handoff/00cn.md) examples/tower_karst の基準面の 2 構成の回し直し(崩落の測り方 rf_iso = 2 と dissol_src = 5 の修正を合わせた実行ファイル。2026-12-22。main の取り込み)
 - [00co](handoff/00co.md) 段を越える・落ちる流れの f_overfall を既定にするか(2026-12-22。developer.md §201)
 - [00cq](handoff/00cq.md) 通過幅の動的な振り替えの塞がり率が、乾いたセルでは地盤の差の符号だけで 0 か 1 に跳ぶ(2026-12-22。developer.md §201.11)
 - [00cr](handoff/00cr.md) 水質の例題 examples/street_washoff・examples/canal_tracer・examples/first_flush・examples/spill_intake(developer.md §202・§204・§216・§236)の残りと、次の候補
-- [00da](handoff/00da.md) 仮想壁面の全壊した破堤口に残っていること(2026-12-24。流れと土砂の扱いは実装済み。developer.md §226)
-- [00dh](handoff/00dh.md) 壁の向こうの地盤の高さ、型 3 の辺に接する海のセル、型 3 の辺の近くの斜めのエッジ(2026-12-24 記録。(1)・(2) の限界はガイドに書いた。直すかどうかは利用者の判断待ち。developer.md §229.4・§229.6・§230.4)
+- [00da](handoff/00da.md) 仮想壁面の全壊した破堤口に残っていること(2026-12-25。流れと土砂の扱いは実装済み。developer.md §226・§242)
+- [00dh](handoff/00dh.md) 壁の向こうの地盤の高さと、初めの流速があるときの最初の 1 ステップの屈曲の項(2026-12-25 記録。利用者の判断待ち。developer.md §229.4・§240.5)
 - [00de](handoff/00de.md) 壁の角の規則(`f_opening_dynamic = 4`)を既定にするかどうかと、規則で直らない口(2026-12-24。規則は実装済み。developer.md §231・§232)
 - [00dl](handoff/00dl.md) 区間流入の水深に応じた配分(inflow_dist = 1・2)が、水面の横揺れを育てる(2026-12-25。例題 examples/spill_intake で発見。developer.md §236.6)
 - [00dm](handoff/00dm.md) スカラー輸送の分散項と、川幅の狭い川で wq_diff の混合が弱まる不具合(2026-12-25。利用者の判断待ち。developer.md §237)
