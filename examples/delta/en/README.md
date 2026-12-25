@@ -633,10 +633,13 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   perturbations of the ground elevation and 1 realization with a correlated perturbation). When
   discussing the average shape, compare statistics over several realizations.
 - **Resolving the distributaries**: resolve the distributaries with a grid spacing of at most 1/5 of
-  their width. Rotating the channel axis by 20° does not change the bifurcation angle, and there is
-  no alignment with the grid diagonals. However, when the banks are stiff and the channel width
-  drops to the grid spacing, the channels appear in 8 directions (a computation with a grid spacing
-  of 2.5 m confirmed that the widths of the main distributaries are preserved to the meter).
+  their width. When the banks are stiff and the channel width drops to the grid spacing, the channels
+  appear in 8 directions. In the trial runs from which this example grew (their set-up differs in
+  details; [record of the trials](../../../docs/delta_plan.md), in Japanese, §2.2 and §2.7), rotating the
+  channel axis by 20° did not change the bifurcation angle, and the channels did not align with the grid
+  diagonals. When the grid spacing was reduced from 5 m to 2.5 m, the width of the channels (median
+  weighted by the discharge) stayed nearly the same, 10 m and 11 m, and the width of the main channel
+  with velocities above 0.5 m/s changed from 10 m to 16 m.
 - **Size of the domain**: leave room in the domain so that a delta growing asymmetrically does not
   reach the walls. mud, which grows largest by 4000 h, extends 1400 m seaward of the mouth and
   ±1300 m sideways.
@@ -733,8 +736,9 @@ deviation between realizations.
     1.6 mm), the per-class supply limiter fires often under the landform acceleration of this example
     (morfac 100). The capacity feed enters with the outflow after the limiter, so the sand that comes in
     is reduced as well: in a trial run of 50 h of landform time, the net deposition is less than 20 % of
-    that with 5 cm and the grid-scale roughness is 3.6 times as large. With 5 cm the limiter fires 1/26
-    as often.
+    that with 5 cm, and stripes along the flow that go up and down from cell to cell form on the channel
+    bed (mean step to the next cell 0.4 m, against less than 0.02 m with 5 cm). With 5 cm the limiter
+    fires 1/35 as often.
   - In the fixed-feed configurations (param_baseqb.txt, param_wave.txt) the composition of the feed
     `inflow_qbfrac(1:3,1)` (e.g. `= 0.2, 0.5, 0.3`) is required. The wave-field configuration
     (param_wfsed.txt; `f_wfsed`, `f_wfswash`) cannot be combined with it.

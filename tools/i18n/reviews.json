@@ -563,11 +563,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "b66fce20047fd9764893a17251a778f4b29a7df5739056426961e82caee61a4a",
-      "target_sha256": "5786eb7c4b0eb259678f8445e88aea9f84841e663a98482f0f572563da023022",
-      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
+      "source_sha256": "de05d2262757da202842b789b5e32a775e60704b9ea84e859bc7197ad80cbefc",
+      "target_sha256": "3288d1890724fb64e16ac6e96968dc44a4afc6a7fb285ff5e46cc46ea8ccba61",
+      "reviewer": "Claude (Claude Code session; the changed value of the limiter count in the exchange-layer paragraph compared with the source; the rest unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -2687,9 +2687,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "ecb9b55942ac2c57042e603f933807805a73ead3431378dd30cf77dcb6cf94e1",
-      "target_sha256": "dfcce2c2a18ed02edd98c59abb5a069ff22793c522313e53eb7097657de968da",
-      "reviewer": "Claude (Claude Code session; stage 1, the run section, the figure names and the baseqb row of the case table compared with the source after the recalculation with f_dry_head_cap = 2; the other sections unchanged)",
+      "source_sha256": "3779a76f894e7eb599a4bf875e0143b9cf4e30d74dd8dd417e3ace39c4765c1d",
+      "target_sha256": "f4d12043aa8298d347ef0ff69a754e967ec8a84517ddbe2bd2f112043e543a0b",
+      "reviewer": "Claude (Claude Code session; stage 1, the run section, the figure names, the baseqb row, the note on resolving the distributaries and the mixed-grain values compared with the source after the recalculation with f_dry_head_cap = 2; the other sections unchanged)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
