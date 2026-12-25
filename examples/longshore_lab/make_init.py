@@ -45,7 +45,7 @@ TESTS = {"8E": (1, 0.225, 2.27, "8E"),       # 不規則波。Hm0 0.225 m、ピ�
 CASES = {"8E": ("8E", "beach", {}, DX), "6N": ("6N", "beach", {}, DX)}
 for _t in ("8E", "6N", "2", "6D", "6J"):
     CASES[_t + "_basin"] = (_t, "basin", {}, DX)
-for _t in ("6D", "2"):                                     # 仕切りを入れない水槽(仕切りの効果を見る)
+for _t in ("8E", "6N", "2", "6D", "6J"):                   # 仕切りを入れない水槽(仕切りの効果を見る)
     CASES[_t + "_basin_nobaffle"] = (_t, "basin", {"fn_seawall": "''", "fn_seaside": "''"}, DX)
 # 感度(設定を 1 つずつ変える。粗度は水槽全体でも変える)
 _S = {"n010": {"rn0": "0.010"}, "n014": {"rn0": "0.014"}, "mix0": {"wf_break_visc": "0.0"},

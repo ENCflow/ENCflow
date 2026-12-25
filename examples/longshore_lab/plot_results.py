@@ -8,7 +8,7 @@
   profiles.svg     沿岸流・波高・平均水位の岸沖分布(試験 8E・6N。計測、帯の計算、水槽の計算)
   flow.webp        水槽の計算の流れ(ポンプなしの試験 2、試験 6N・8E。Lagrangian 平均流速 = 水の質量輸送の速さ)
   pumps.svg        ポンプの流量を変えた試験: 測線 Y27 の流量 Qs・Qr と、沿岸流の岸沖分布(6D・6N・6J)
-  sensitivity.svg  試験 8E の計算の感度(粗度、砕波による水平混合、ローラー、数値の設定。水槽全体の計算の粗度)
+  sensitivity.svg  試験 8E の計算の感度(粗度、砕波による水平混合、ローラー、数値の設定。水槽全体の計算の粗度と仕切り)
 
 量の定義(数表と README):
   V        沿岸流の流速 (m/s)。下流(沿岸流の向かう側)が正。計算では、Lagrangian 平均流速 v から Stokes 輸送の速さ Wsy を
@@ -322,7 +322,7 @@ def table_pumps():
     print("\n== flow rates at Y27 (L/s)   Qp (pumps), Qs (from the shore to where the current reverses), Qr = Qs - Qp; up = total upstream-directed flow"
           "\n   (velocimeters: up = 48 in test 6N and 135 in test 8E) and its part at x > 21 m; wave = carried by the waves (Stokes transport, not included in Qs)")
     lab = {q["test"]: q for q in FLOW if q["test"]}
-    for c in ("2_basin", "2_basin_nobaffle", "6D_basin", "6D_basin_nobaffle", "6N_basin", "6J_basin", "8E_basin"):
+    for c in [q for t in ("2", "6D", "6N", "6J", "8E") for q in (t + "_basin", t + "_basin_nobaffle")]:
         r, t = res(c), mi.CASES[c][0]
         if not c.endswith("nobaffle"):
             print("   test %-3s measured   Qp %3s  Qs %3s  Qr %4s" % (t, lab[t]["Qp_Ls"], lab[t]["Qs_Ls"], lab[t]["Qr_Ls"]))
@@ -598,10 +598,10 @@ def fig_pumps():
         p = np.array(pts)
         ax.plot(p[:, 0], p[:, 1], color=C_BASIN, lw=2.0, marker="s", ms=5)
         ax.plot(p[:, 0], p[:, 1] - p[:, 0], color=C_BASIN, lw=2.0, marker="s", ms=5, mfc="white")
-    pts = [(pump_rate(c), res(c).flow_rate(27.0)[0]) for c in ("2_basin_nobaffle", "6D_basin_nobaffle") if res(c)]
+    pts = [(pump_rate(c), res(c).flow_rate(27.0)[0]) for c in ("2_basin_nobaffle", "6D_basin_nobaffle", "6N_basin_nobaffle", "6J_basin_nobaffle") if res(c)]
     if pts:                                                                         # 造波板の間の仕切りを入れない計算
         p = np.array(pts)
-        ax.plot(p[:, 0], p[:, 1], color=C_THIRD, lw=0, marker="D", ms=5)
+        ax.plot(p[:, 0], p[:, 1], color=C_THIRD, lw=1.5, marker="D", ms=5)
     ax.axhline(0, color=C_EDGE, lw=0.8)
     ax.set_xlim(-20, 740)
     ax.set_ylim(-80, 990)
@@ -610,7 +610,7 @@ def fig_pumps():
     ax.set_title(L("(a) 砕波帯の流量 Qs と、沖で戻る流量 Qr", "(a) surf-zone flow Qs and return flow Qr"), loc="left", fontsize=9)
     h = [plt.Line2D([], [], color=C_MEAS, marker="o", ls="none", ms=5), plt.Line2D([], [], color=C_MEAS, marker="o", ls="none", ms=5, mfc="white"),
          plt.Line2D([], [], color=C_BASIN, lw=2, marker="s", ms=5), plt.Line2D([], [], color=C_BASIN, lw=2, marker="s", ms=5, mfc="white"),
-         plt.Line2D([], [], color=C_THIRD, lw=0, marker="D", ms=5)]
+         plt.Line2D([], [], color=C_THIRD, lw=1.5, marker="D", ms=5)]
     ax.legend(h, [L("Qs 計測", "Qs measured"), L("Qr 計測", "Qr measured"), L("Qs 計算", "Qs computed"), L("Qr 計算", "Qr computed"),
                   L("Qs 計算、仕切りなし", "Qs computed, no baffles")], frameon=False, fontsize=8, loc="upper left", ncol=2, columnspacing=1.0, handlelength=1.6)
     style(ax)
@@ -618,7 +618,7 @@ def fig_pumps():
         ax = axs[k + 1]
         pp = np.array(mi.pumps(t))
         ax.plot(pp[:, 0], pp[:, 1], color=C_NOTE, lw=1.2, ls=(0, (2, 1.5)))
-        r, r0 = res(t + "_basin"), res(t + "_basin_nobaffle") if t == "6D" else None
+        r, r0 = res(t + "_basin"), res(t + "_basin_nobaffle")
         if r0:
             ax.plot(r0.x, r0.at(r0.V, 27.0), color=C_THIRD, lw=1.5)
         if r:
@@ -638,11 +638,12 @@ def fig_pumps():
 
 
 def fig_sensitivity():
-    """試験 8E の計算の感度(帯の 3 組と、水槽全体の粗度)"""
+    """試験 8E の計算の感度(帯の 3 組と、水槽全体の粗度・仕切り)"""
     groups = [(L("(a) 粗度 n(帯)", "(a) Manning n (beach)"), [("8E_n010", "0.010", "#84b9f3"), ("8E", L("0.012(基本)", "0.012 (base)"), "#257de0"), ("8E_n014", "0.014", "#0e3d7e")]),
               (L("(b) 混合とローラー(帯)", "(b) mixing and roller (beach)"), [("8E", L("基本", "base"), C_BEACH), ("8E_mix0", L("砕波の混合なし", "no breaking-induced mixing"), C_BASIN), ("8E_noroller", L("ローラーなし", "no roller"), C_THIRD)]),
               (L("(c) 数値の設定(帯)", "(c) numerical settings (beach)"), [("8E", L("基本", "base"), C_BEACH), ("8E_dyn3", "f_opening_dynamic = 3", C_BASIN), ("8E_nt40", "wf_ntheta = 40", C_THIRD)]),
-              (L("(d) 粗度 n(水槽全体)", "(d) Manning n (whole basin)"), [("8E_basin_n010", "0.010", "#84b9f3"), ("8E_basin", L("0.012(基本)", "0.012 (base)"), "#257de0"), ("8E_basin_n014", "0.014", "#0e3d7e")])]
+              (L("(d) 粗度 n と仕切り(水槽全体)", "(d) Manning n, baffles (basin)"), [("8E_basin_n010", "0.010", "#84b9f3"), ("8E_basin", L("0.012(基本)", "0.012 (base)"), "#257de0"), ("8E_basin_n014", "0.014", "#0e3d7e"),
+                                                                                             ("8E_basin_nobaffle", L("0.012、仕切りなし", "0.012, no baffles"), C_THIRD)])]
     fig, axs = plt.subplots(1, 4, figsize=(11.6, 3.5), sharey=True, gridspec_kw=dict(wspace=0.08))
     for ax, (ttl, cs) in zip(axs, groups):
         for c, lab, col in cs:

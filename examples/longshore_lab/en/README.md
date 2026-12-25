@@ -133,14 +133,14 @@ wave height was measured, circles where the velocity was measured (1/3 of the de
 - **Time**: the beach strip is run for 3600 s, until the flow offshore is steady, and its last values are used. The whole basin is run to
   1200 s, and the mean over 600–1200 s is used, starting 10 minutes after the start of the waves as in the experiments.
 
-Table 2. The cases (32). `param.txt` (test 8E, beach strip) is the annotated template; `make_init.py` writes the other `param_<case>.txt` by
+Table 2. The cases (35). `param.txt` (test 8E, beach strip) is the annotated template; `make_init.py` writes the other `param_<case>.txt` by
 replacing lines of it.
 
 | Case | Computation | Setting changed |
 |---|---|---|
 | `8E`, `6N` | beach strip | — |
 | `8E_basin`, `6N_basin`, `6D_basin`, `6J_basin`, `2_basin` | whole basin | — |
-| `*_basin_nobaffle` | whole basin (6D, 2) | no baffles between the wavemakers (`fn_seawall` and `fn_seaside` left empty) |
+| `*_basin_nobaffle` | whole basin (the five tests) | no baffles between the wavemakers (`fn_seawall` and `fn_seaside` left empty) |
 | `*_basin_nowave` | whole basin (8E, 6N) | no waves (`fn_wavefield` left empty); a control with only the flow of the pumps |
 | `*_n010`, `*_n014` | beach strip (8E, 6N), whole basin (8E) | roughness 0.010, 0.014 |
 | `*_mix0` | beach strip (8E, 6N) | no mixing by breaking (`wf_break_visc = 0`) |
@@ -166,13 +166,13 @@ replacing lines of it.
 ```bash
 cd examples/longshore_lab
 make                       # links, bed, baffles and the settings of all cases (make_init.py)
-make run_beach             # the 21 cases of the beach strip (〓 on one thread)
-make run                   # all 32 cases (〓 on one thread)
+make run_beach             # the 21 cases of the beach strip (about 1.5 hours on one thread)
+make run                   # all 35 cases (about 11 hours on one thread)
 python3 plot_results.py en # figures in en/figs/ and tables (without the argument, the Japanese figures in figs/)
 ```
 
 A single case is run with `./encflow param.txt` (test 8E, beach strip; about 2.5 minutes on one thread) or `./encflow param_8E_basin.txt` (test
-8E, whole basin; about 〓 minutes on one thread).
+8E, whole basin; about 40 minutes on one thread).
 
 ## Results
 
@@ -230,7 +230,7 @@ Table 3. Longshore current V (m/s, positive downstream). "—" marks points with
 
 **Figure 3:** Mean flow over 600–1200 s in the whole-basin computations (velocity of the mass transport of the water). From the left: test 2 without
 pumping, test 6N and test 8E. Decreasing y (down in the figure) is downstream. The dashed lines are the four transects compared with the
-measurements.
+measurements, and the three short lines at the right edge are the baffles between the wavemakers.
 
 In test 2, without pumping, the water that flows downstream in the surf zone turns through the offshore part of the basin and returns upstream, and a
 large circulation forms. In 6N and 8E, where the pumps recirculate the flow, the current becomes nearly uniform alongshore and the return flow offshore
@@ -298,20 +298,20 @@ measured. All of these are also seen in the beach strip of this example.
 ![Tests with different pump settings](figs/pumps.svg)
 
 **Figure 4:** (a) Flow rate in the surf zone Q_s and return flow offshore Q_r = Q_s − Q_p at transect Y27. Circles are the measurements (15 tests with
-regular waves), squares the computations. (b)–(d) Longshore current at transect Y27 in tests 6D (too little pumping), 6N (the chosen setting) and 6J (too
-much pumping). Circles are the measurements, orange the whole-basin computation and dashed lines the pump settings.
+regular waves), squares the computations and diamonds Q_s computed without the baffles between the wavemakers (tests 2 and 6D). (b)–(d) Longshore current
+at transect Y27 in tests 6D (too little pumping), 6N (the chosen setting) and 6J (too much pumping). Circles are the measurements, orange is the whole-basin
+computation, green in (b) the computation without the baffles, and dashed lines are the pump settings.
 
-Table 5. Flow rates at transect Y27 (L/s). Q_s is the flow rate from the shore to where the current reverses.
+Table 5. Flow rates at transect Y27 (L/s) and the point x_0 where the current reverses (m). Q_s is the flow rate from the shore to x_0; the computed
+Q_r is Q_s less the pumped flow given to the computation (0, 284, 464, 685 and 479 L/s).
 
-| Test | Q_p measured | Q_s measured | Q_r measured | Q_p computed | Q_s computed | Q_r computed | x where the computed current reverses (m) |
-|---|---|---|---|---|---|---|---|
-| 2 | 0 | 268 | 268 | 〓 | 〓 | 〓 | 〓 |
-| 2, no baffles | 0 | 268 | 268 | 0 | 612 | 612 | 17.6 |
-| 6D | 280 | 362 | 83 | 〓 | 〓 | 〓 | 〓 |
-| 6D, no baffles | 280 | 362 | 83 | 284 | 550 | 266 | 18.4 |
-| 6N | 465 | 505 | 40 | 〓 | 〓 | 〓 | 〓 |
-| 6J | 682 | 785 | 102 | 〓 | 〓 | 〓 | 〓 |
-| 8E | 478 | 545 | 67 | 〓 | 〓 | 〓 | 〓 |
+| Test | Q_p measured | Q_s measured | Q_r measured | Q_s computed | Q_r computed | x_0 computed | Q_s computed without baffles | Q_r without baffles | x_0 without baffles |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 0 | 268 | 268 | 〓 | 〓 | 〓 | 612 | 612 | 17.6 |
+| 6D | 280 | 362 | 83 | 〓 | 〓 | 〓 | 550 | 266 | 18.4 |
+| 6N | 465 | 505 | 40 | 〓 | 〓 | 〓 | 465 | 1 | 12.6 |
+| 6J | 682 | 785 | 102 | 〓 | 〓 | 〓 | 649 | −36 | 17.4 |
+| 8E | 478 | 545 | 67 | 〓 | 〓 | 〓 | 663 | 184 | 19.1 |
 
 - **The direction of the response to the pumped flow is right.** The flow rate Q_s in the surf zone at transect Y27 is, for 6D, 6N and 6J in this order, 362,
   505 and 785 L/s in the measurements and 〓, 465 and 649 L/s in the computation. In 6J the velocity for x < 11 m is 0.91–0.98 times the measured one.
@@ -347,9 +347,10 @@ and 0.023 m/s).
 | `8E_flow1` | strip, wave force only (`wf_flow = 1`) | 0.400 (x = 9.6) | 1.07–1.48 (1.24) | 0.351 | 0.308 |
 | `8E_dyn3` | strip, `f_opening_dynamic = 3` | 0.344 (x = 9.6) | 0.90–1.27 (1.04) | 0.295 | 0.253 |
 | `8E_nt40` | strip, 40 direction bins | 0.354 (x = 8.6) | 1.01–1.28 (1.13) | 0.281 | 0.233 |
-| `8E_dx125` | strip, 12.5 cm grid | 〓 | 〓 | 〓 | 〓 |
+| `8E_dx125` | strip, 12.5 cm grid | 0.352 (x = 9.6) | 0.92–1.30 (1.07) | 0.300 | 0.257 |
 | `8E_noadv` | strip, no advection term | 0.353 (x = 9.6) | 0.92–1.30 (1.06) | 0.301 | 0.257 |
 | `8E_basin` | whole basin (base) | 〓 | 〓 | 〓 | 〓 |
+| `8E_basin_nobaffle` | whole basin, no baffles | 0.301 (x = 7.9) | 0.87–1.01 (0.94) | 0.159 | 0.091 |
 | `8E_basin_n010` | whole basin, roughness 0.010 | 〓 | 〓 | 〓 | 〓 |
 | `8E_basin_n014` | whole basin, roughness 0.014 | 〓 | 〓 | 〓 | 〓 |
 | `8E_basin_nowave` | whole basin, no waves (pumped flow only) | 〓 | 〓 | 〓 | 〓 |
@@ -367,13 +368,14 @@ and 0.023 m/s).
   0.400 m/s.
 - **Breaking formula, `f_opening_dynamic`, direction bins and grid**: another breaking formula changes the maximum velocity by only 1 %. With
   `f_opening_dynamic = 3` (the default) the velocity is 1–3 % lower. With 40 direction bins the velocity offshore is 6–9 % lower, because of the apparent
-  force where the waves do not break. With a grid of 12.5 cm 〓.
+  force where the waves do not break. With a grid of 12.5 cm the maximum velocity is 1 % larger.
 - **Numerical diffusion of the grid**: where the current is uniform alongshore, the advection term should be zero. In the computation, however, the water
   that passes back and forth through the diagonal edges smooths the cross-shore distribution of the velocity
   ([explanation](../../../docs/en/users_guide/diagonal_diffusion.md); the strength is about 0.15 × velocity × grid spacing). The difference from the case
   without the advection term shows its size. In 8E the maximum velocity changes by only 2 %. In 6N, where the velocity changes abruptly at the breaker
   point, the maximum velocity increases from 0.49 to 0.52 m/s without the term, and the velocity just offshore of the breaker point (x = 11.9 m) decreases
-  from 0.15 to 0.08 m/s.
+  from 0.15 to 0.08 m/s. With a grid of 12.5 cm the maximum velocity of 6N is 0.51 m/s, and the difference from the case without the advection term is
+  about halved.
 - **No setting of the beach strip corrects the offshore tail.** The velocity at x = 13.9 m is 0.24–0.38 m/s, 2–3 times the measurement (0.124 m/s).
 
 ## What this model cannot represent and the limits of accuracy
@@ -393,10 +395,9 @@ and 0.023 m/s).
 - **Details of the basin**: the wave guides at 10° are represented by walls normal to the shore. In the experiments a small reverse flow forms near
   the shoreline at the upstream end, and the velocity closest to the shore is reduced as far as Y31 (in 6N at x = 4.1 m, 0.19 m/s against 0.30–0.34 m/s
   at the other transects); it hardly appears in the computation (0.26 m/s at Y31).
-- **Baffles between the wavemakers**: baffles between the four wavemakers extend toward the shore. Their dimensions are not in the report, so they are not included in the
-  computation. The weak circulation between them (estimated in the report at about 10 L/s in 6N and 60–70 L/s in 8E) does not appear. The baffles must also
-  obstruct the flow along the offshore wall. In the computation 70–80 % of the flow that returns upstream offshore (tests 2 and 8E) runs within a little more
-  than 2 m of the wavemakers. This is probably one of the reasons why the return flow is stronger than measured (not confirmed).
+- **Baffles between the wavemakers**: they are represented by walls without thickness, normal to the shore. In the experiment they follow the direction of the
+  waves, inclined by 10°. Their position and length were read from the plan in the report (Figure 56); the text gives no dimensions. The wave field
+  does not see the baffles, so neither the disturbance of the waves that they prevent nor the damping of the waves along them is computed.
 - **The pump settings are a result of the experiment**: the flow rates were chosen to match the measured longshore current. That the whole-basin
   computation is close to the measurement does not mean that the longshore current was predicted from the force of the waves and the friction
   alone. To judge the ability to obtain the longshore current from the waves, look at the beach strip and at the tests with other pump settings.
