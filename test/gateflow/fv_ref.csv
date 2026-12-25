@@ -1,0 +1,18 @@
+# discharge coefficient of an opening of width b in a wall across a channel of width 5 b (shallow water,
+# flat frictionless bed, free outflow); second-order finite-volume solution (fv2d.f90, make_ref.py)
+wall_thickness_over_b,cells_across_opening,discharge_coefficient
+0.125,8,0.8629
+0.125,16,0.8534
+0.125,32,0.8457
+0.25,8,0.8648
+0.25,16,0.8534
+0.25,32,0.8457
+0.5,8,0.8588
+0.5,16,0.8597
+0.5,32,0.8457
+1,8,0.8525
+1,16,0.8494
+1,32,0.8329
+5,8,0.8525
+5,16,0.8491
+5,32,0.8327

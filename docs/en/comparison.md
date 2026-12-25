@@ -158,7 +158,8 @@ the table of Sec. 2, and the references in Sec. 4.
     [ea_2d_benchmark](../../examples/ea_2d_benchmark/en/README.md) runs the ten cases of the UK Environment Agency's benchmark
     of 2D flood models and compares them with the range of the results of the 6 to 13 models that took part. The levels of the
     floods on a flat floodplain and in a valley lie inside the range. The discharge through a narrow gate, in contrast, is 1.15
-    times the measured one and lies above the range.
+    times the measured one and lies above the range (with the non-default setting `f_opening_dynamic = 4`, it is 1.08 times and
+    lies inside).
 - **A gateway across disciplines (screening)**: ENCflow is a gateway to specialist models, not a replacement for them.
   This is a third axis, apart from "is it more precise than each field's specialist model?" and from the breadth of
   processes in the feature table (Sec. 2).

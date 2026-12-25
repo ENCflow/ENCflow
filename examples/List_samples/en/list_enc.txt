@@ -266,7 +266,14 @@
                             !   (inactive without fn_rw), 2: all edges (the
                             !   default from 2026-10-18 to 31), 3: all edges,
                             !   with the blockage measured above the local
-                            !   plane = default).
+                            !   plane = default, 4: 3 plus closing the diagonal
+                            !   edges that cut the corner of a wall (brings the
+                            !   discharge through openings a few cells wide in a
+                            !   wall, such as gates, breaches and gaps between
+                            !   buildings, close to a fine-grid solution; acts
+                            !   only with f_govequation = 0 and
+                            !   f_advection_scheme = 2 or 3, otherwise the same
+                            !   as 3; test/gateflow)).
                             !   Passage-width shares that cannot be used
                             !   because the diagonal neighbour's ground is
                             !   above the water surface are reassigned to
@@ -285,7 +292,7 @@
                             !   and on coarse grids (0 loses the passage width
                             !   of the rows touching the valley walls)
                             !   (passage-width adjustment page of
-                            !   the user's guide, §7)
+                            !   the user's guide, §5 and §7)
   !f_inflow_edge = 0        ! treatment of the edges touching the outer cells
                             !   of a segment inflow (0: zero advection on all
                             !   of them = default, 1: zero advection only on
