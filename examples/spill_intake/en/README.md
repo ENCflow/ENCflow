@@ -419,7 +419,8 @@ time series shifted by 10 minutes each.
 - **Time for which the intake stops**: Add the spreading of the pollution to the duration of the spill. By the formulas from tracer tests in
   rivers, it is about 40 % of the time of arrival for the mass of this example. In a river with much dead water, do not count from the end
   of the spill, but measure the concentration to decide the restart.
-- **Grid size**: To see the difference between the banks, use a grid of up to 1.5 times the depth. On a coarser grid the numerical diffusion
+- **Grid size**: To see the difference between the banks, use a grid of up to 50 n times the depth (n is the Manning roughness; 1.5 times for
+  the n = 0.030 of this example). On a coarser grid the numerical diffusion
   alone spreads the substance to the far bank faster than a real river does. The strength of the mixing in a run can be worked out
   backwards from a run without a mixing coefficient, as in `mix0`. Add only the missing part with `wq_diff`. When the time for which the
   intake stops matters, also run a grid with half the cell size and compare.
