@@ -24,21 +24,22 @@ T0, T_BREACH = 11.0, 11.95                                     # t = 0 と決壊
 Q_TETON, Q_HENRYS, Q_SNAKE = 27.0, 71.0, 233.0                 # 川の流量 (m3/s)(README の「計算の設定」)
 
 # ケース: (格子間隔 (m), 地形 crest = 盛土の天端を残す・mean = セルの平均の標高だけ, 粗度の倍率, ダムの流量, 乾いた床へ進む前縁の流速 f_front_velocity,
-#          陸の土へしみ込む速さ (mm/h))
-CASES = {"base": (100, "crest", 1.0, "hec", 0, 0),
-         "g200": (200, "crest", 1.0, "hec", 0, 0),
-         "mean": (200, "mean", 1.0, "hec", 0, 0),
-         "n075": (200, "crest", 0.75, "hec", 0, 0),
-         "n125": (200, "crest", 1.25, "hec", 0, 0),
-         "qstep": (200, "crest", 1.0, "step", 0, 0),
-         "qpeak": (200, "crest", 1.0, "peak", 0, 0),
-         "infil": (200, "crest", 1.0, "hec", 0, 10),
-         "front": (200, "crest", 1.0, "hec", 1, 0)}
+#          陸のセルから取り除く水: 速さ (mm/h) と、量の上限 (m)。None は取り除かない)
+CASES = {"base": (100, "crest", 1.0, "hec", 0, None),
+         "g200": (200, "crest", 1.0, "hec", 0, None),
+         "mean": (200, "mean", 1.0, "hec", 0, None),
+         "n075": (200, "crest", 0.75, "hec", 0, None),
+         "n125": (200, "crest", 1.25, "hec", 0, None),
+         "qstep": (200, "crest", 1.0, "step", 0, None),
+         "qpeak": (200, "crest", 1.0, "peak", 0, None),
+         "infil": (200, "crest", 1.0, "hec", 0, (10, 0.2)),
+         "hold": (200, "crest", 1.0, "hec", 0, (1000, 0.3)),
+         "front": (200, "crest", 1.0, "hec", 1, None)}
 # 段: (時間刻み (s)(100 m 格子の値。200 m 格子は 2 倍), 始まりと終わり (h), 復元, 保存, 分布の出力の間隔, 記録の間隔)
 STAGES = {"warm": (5, 0, 24, 0, 1, "24 hour", "1 hour"),
           "flood": (2, 0, 11, 2, 1, "30 min", "1 min"),
           "after": (4, 11, 61, 2, 0, "1 hour", "4 min")}
-LONG, SHORT = ("base", "g200", "infil"), 37                    # after を最後(61 h)まで回すケースと、ほかのケースの終わり (h)
+LONG, SHORT = ("base", "g200", "infil", "hold"), 37            # after を最後(61 h)まで回すケースと、ほかのケースの終わり (h)
 
 # 地点: 名前、種類(river = いちばん近い河道のセル、land = いちばん近い陸のセル)、位置。町は中心と、東西南北へ 800 m の 5 点
 _CROSS = ((0, 0), (0, 800), (0, -800), (800, 0), (-800, 0))
@@ -142,8 +143,9 @@ def write_input(dx, terrain):
         s, t = s + w * float(r["n"]), t + w
     for f in sorted({c[2] for c in CASES.values() if c[0] == dx and c[1] == terrain}):
         save("rn%s.txt" % ("" if f == 1.0 else "_%03d" % round(100 * f)), s / t * f, "%.4f")
-    for f in {c[5] for c in CASES.values() if c[0] == dx and c[1] == terrain and c[5] > 0}:
-        save("ksv.txt", np.where(river, 0, f), "%d")              # 土へしみ込む速さ (mm/h)。河道のセルではしみ込まない
+    for c in CASES.values():
+        if c[0] == dx and c[1] == terrain and c[5]:
+            save("ksv_%d.txt" % c[5][0], np.where(river, 0, c[5][0]), "%d")  # 水を取り除く速さ (mm/h)。河道のセルは 0
 
     def cells(f, c):
         with open(os.path.join(name, f), "w") as fp:
@@ -188,7 +190,7 @@ def write_input(dx, terrain):
 
 
 def write_param(case, stage):
-    dx, terrain, rough, q, front, infil = CASES[case]
+    dx, terrain, rough, q, front, loss = CASES[case]
     dt, t0, t1, restore, keep, dt_file, dt_record = STAGES[stage]
     if stage == "after" and case not in LONG:
         t1 = SHORT
@@ -198,7 +200,9 @@ def write_param(case, stage):
            "fn_record": "'%s/record.txt'" % inp, "dir_data": "'%s'" % inp, "dir_result": "'result_%s_%s'" % (case, stage), "dir_save": "'save_%s'" % case,
            "f_state_restore": str(restore), "f_state_save": str(keep), "nx": "%d" % (LX / dx), "ny": "%d" % (LY / dx), "dx": str(dx), "dy": str(dx),
            "fn_rn": "'rn%s.txt'" % ("" if rough == 1.0 else "_%03d" % round(100 * rough)), "fn_src_val(1)": "'q_%s.txt'" % ("teton" if stage == "warm" else q),
-           "f_front_velocity": str(front), "fn_gwflow": "'-'" if infil else "''"}
+           "f_front_velocity": str(front), "fn_gwflow": "'-'" if loss else "''"}
+    if loss:
+        sub.update({"fn_gw_ksv": "'ksv_%d.txt'" % loss[0], "sd0": "%g" % (loss[1] / 0.2)})     # 0.2 は比湧水量 sy0 の既定
     out = []
     for line in open(os.path.join(HERE, "param.txt"), encoding="utf-8"):
         m = re.match(r"^(\s*)([\w()]+)(\s*=\s*)([^!\n]*?)(\s*)(!.*)?$", line.rstrip("\n"))

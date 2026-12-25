@@ -4,7 +4,7 @@
 !   1 つのケースは 3 つの段で回す(README の「計算の設定」):
 !     warm   川だけを 24 時間流して、洪水の前の水面を作る(終わりの状態を save_base/ に保存する)
 !     flood  11 時から 11 時間。決壊した水が谷を下り、平野に広がる(時間刻み 2 s)
-!     after  続き。水がスネーク川を下り、シェリーの観測所を過ぎる(時間刻み 4 s)。base・g200・infil は 6 月 8 日 0 時まで、ほかは 7 日 0 時まで
+!     after  続き。水がスネーク川を下り、シェリーの観測所を過ぎる(時間刻み 4 s)。base・g200・infil・hold は 6 月 8 日 0 時まで、ほかは 7 日 0 時まで
 !   ほかの段とほかのケースの param_<ケース>_<段>.txt は、make_init.py がこのファイルの行を差し替えて書く。
 !   時刻 t = 0 は 6 月 5 日 11:00。決壊は 11:57
 !======================================================================
@@ -20,7 +20,7 @@
   fn_boundary = '-'
   fn_channel = '-'
   fn_enc = '-'
-  fn_gwflow = ''            ! 土へのしみ込み。'' は計算しない。ケース infil は '-'(末尾の &list_gwflow を読む)
+  fn_gwflow = ''            ! 土へのしみ込み。'' は計算しない。ケース infil・hold は '-'(末尾の &list_gwflow を読む)
   fn_record = 'input_100m/record.txt'   ! 地点と測線(make_init.py が書く)
   dir_data = 'input_100m'
   dir_result = 'result_base_flood'
@@ -45,6 +45,7 @@
   f_rntype = 1
   fn_rn = 'rn.txt'          ! マニング粗度。報告書が断面ごとに見積もった値(0.028〜0.047)を距離の重みで補間
   fn_rw = 'rw.txt'          ! 河道のセル(川と、峡谷の谷底)
+  sd0 = 1                   ! 土層の厚さ (m)。しみ込む量の上限は、これに比湧水量 0.2(既定)を掛けた 0.2 m。ケース hold は 1.5(0.3 m)
 /
 &list_channel
   fn_width = 'width.txt'    ! 河道の幅 (m)。9999 は格子幅いっぱい
@@ -69,8 +70,9 @@
   fn_src_val(3) = 'q_snake.txt'         ! 233 m3/s(シェリーの洪水の前の流量から、ほかの 2 つを引いた値)
 /
 &list_gwflow
-  f_gwvertical = 2          ! ケース infil だけが読む。Green-Ampt 式で、吸引は 0(既定)= 一定の速さ。しみ込む量は、土層 1 m × 0.2(既定)= 0.2 m まで
+  f_gwvertical = 2          ! ケース infil と hold だけが読む。Green-Ampt 式で、吸引は 0(既定)= 一定の速さ
 /
 &list_gwflow_greenampt
-  fn_gw_ksv = 'ksv.txt'     ! しみ込む速さ (mm/h)。陸は 10(浸水域にいちばん多い、シルト質埴壌土の値。README)、河道のセルは 0
+  fn_gw_ksv = 'ksv_10.txt'  ! しみ込む速さ (mm/h)。陸は 10(浸水域にいちばん多い、シルト質埴壌土の値。README)、河道のセルは 0。
+                            ! ケース hold は 1000(小さい土手の内側にたまって動かない水の代わりに、すぐに取り除く)
 /

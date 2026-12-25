@@ -273,7 +273,10 @@ in Part I of the user's guide.
   f_overfall = 1 of `&list_enc`. With the default the outflow is much too small (15 % of the critical flow in the flume
   example dambreak_bend, whose reservoir bed is lower than the channel bed;
   [Overflow and drops](overflow.md#53-comparison-with-an-experiment-a-step-up-from-a-reservoir-to-a-channel)).
-- The limit that a tip spreading over dry land lags behind is in the key points of [levee breach flooding](#uc-levee-breach).
+- When a flood crosses a wide plain, the discharge downstream tends to be too large and too early, because the grid cannot
+  represent the water that stays behind small dikes on farmland and the like (in the example teton_dam the peak is 2.0 times
+  the record, and 1.2 times if 0.3 m of water is assumed to stay on the land). The limit that a tip spreading over dry land
+  lags behind is in the key points of [levee breach flooding](#uc-levee-breach).
 
 <a id="uc-levee-breach"></a>**Levee breach flooding**
 - For a virtual-wall levee, the crest time series of &list_channel_breach. If the levee is in the DEM as elevation (resolved

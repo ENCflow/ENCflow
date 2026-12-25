@@ -78,7 +78,8 @@ SAME_Q = (("Snake River above Idaho Falls", 90500 * mi.FT3, 4821500, 4829500), (
 CASE_NAME = {"base": ("基本(100 m 格子)", "base (100 m grid)"), "g200": ("200 m 格子", "200 m grid"), "mean": ("平均の標高だけ", "cell means only"),
              "n075": ("粗度 0.75 倍", "roughness x 0.75"), "n125": ("粗度 1.25 倍", "roughness x 1.25"),
              "qstep": ("貯水池の記録のまま", "reservoir record as is"), "qpeak": ("峡谷の最大流量", "peak in the canyon"),
-             "infil": ("土へのしみ込みあり(200 m 格子)", "with infiltration (200 m grid)"), "front": ("前縁の流速の設定 1", "front velocity option 1")}
+             "infil": ("土へのしみ込みあり(200 m 格子)", "with infiltration (200 m grid)"),
+             "hold": ("陸に 0.3 m の水が残る(200 m 格子)", "0.3 m of water kept on land (200 m grid)"), "front": ("前縁の流速の設定 1", "front velocity option 1")}
 
 
 def L(ja, en):
@@ -562,7 +563,7 @@ def fig_marks(case="base"):
 def fig_shelley(cases):
     fig, ax = plt.subplots(figsize=(7.2, 3.8))
     ax.plot(SHELLEY[:, 0], SHELLEY[:, 1], "o", ms=4.5, color=C_MEAS, label=L("記録(シェリー)", "record (Shelley)"), zorder=5)
-    for c, col in (("base", C_BASE), ("infil", C_THIRD)):
+    for c, col in (("base", C_BASE), ("infil", C_THIRD), ("hold", C_SECOND)):
         if c in cases:
             a = series(c, "flux", len(mi.LINES))
             ax.plot(a[:, 0], a[:, 2], "-", color=col, lw=2, label=L("計算: ", "computed: ") + L(*CASE_NAME[c]))
