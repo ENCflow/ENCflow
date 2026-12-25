@@ -173,7 +173,11 @@ numerical diffusion falls to
 $`D_\perp = (p_d/2)\,u\,\Delta y^2/\Delta x`$. The share of the flux on the
 diagonal links stays the same, and the flow moves to the next row fewer times
 over the same distance. In trial runs with $`\Delta x`$ = 20 m and 40 m at
-$`\Delta y`$ = 10 m, the result was 1.00 times this formula in both.
+$`\Delta y`$ = 10 m, the result was 1.00 times this formula in both. In the
+computation of the flow, other errors grow with the length of the cells (bores
+that lag, and a shift of the resistance of rivers), so keep the aspect ratio
+within 4
+([Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules)).
 
 <a id="orientation"></a>
 

@@ -135,6 +135,23 @@ def surface(case, number=9998):
     return g.x[k], (np.where(wet, z + h, 0.0).sum(axis=0) / wet.sum(axis=0))[k]
 
 
+def head_loss(case, number=9998, first=1000.0, last=9500.0):
+    """位置 first〜last の (水頭の損失 m, 横断の各点の水深から Manning の式で求めた損失 m, 平均の水深 m)。
+
+    2 つの比が 1 を超える分は、流速の違う流れが混ざり合う抵抗と、格子による余分な抵抗"""
+    g, h, u, v, _ = fields(case, number)
+    z = np.loadtxt(os.path.join(HERE, mi.input_dir(mi.ALL[case]), "z.txt"))
+    xs, dn, row = np.arange(first, last + 1, 50.0), 0.5, []
+    for x in xs:
+        n = np.arange(-mi.width(x) / 2 + dn / 2, mi.width(x) / 2, dn)
+        j, i = g.cell(np.full(n.shape, x), n)
+        j, i = j[h[j, i] > 0.05], i[h[j, i] > 0.05]
+        d, q, s2 = h[j, i], h[j, i] * np.hypot(u[j, i], v[j, i]), u[j, i] ** 2 + v[j, i] ** 2
+        row.append((np.mean(z[j, i] + d) + (q * s2).sum() / q.sum() / (2 * 9.8), (d ** (5 / 3)).sum() * dn / mi.ALL[case]["rn"], d.mean()))
+    head, conveyance, depth = np.array(row).T
+    return head[0] - head[-1], float(np.trapezoid((mi.DISCHARGE / conveyance) ** 2, xs)), depth.mean()
+
+
 def section(case, name, number=9998):
     """流速を測った断面の計算の (左岸からの距離 ft, 水深 ft, 流速 ft/s)。マイル 645 は、左岸の 70 ft を除いて計算している"""
     x, n, h, v, _ = along(case, number)
@@ -512,6 +529,20 @@ def tables():
     show("Table 3  All cases (sections 2-10)", ["Case", "Difference in the centroid (% of the width)", "Standard deviation, ratio to the measurement",
                                                 "Difference in the shape", "Mixing at work, sections 2-5", "Mixing at work, sections 6-10",
                                                 "Section 10: peak", "Section 10: left bank", "Section 10: right bank"], rows)
+    rows = []
+    for c in done:
+        loss, manning, depth = head_loss(c)
+        r = [f"`{c}`", f"{loss:.2f}", f"{manning:.2f}", f"{loss / manning:.2f}", f"{depth:.2f}"]
+        if mi.ALL[c]["map"]:
+            r += ["-"] * 3
+        else:
+            f = flow_check(c)
+            d = f["points"][:, 1] - f["points"][:, 2]
+            r += [f"{f['slope']:.6f}", f"{f['off'][0]:+.2f} to {f['off'][1]:+.2f}", f"{np.sqrt((d ** 2).mean()) * FT:.2f}"]
+        rows.append(r)
+    show("Flow of all cases (head loss between 1.0 and 9.5 km; velocity 5.3 km below the bridge)",
+         ["Case", "Head loss (m)", "Manning formula with the depth at each point (m)", "Ratio", "Mean depth (m)", "Water-surface slope",
+          "Computed minus assumed water level (m)", "Velocity, root mean square difference (m/s)"], rows)
     print(f"\nmeasured at section 10: peak {obs[9]['peak']:.2f}, left bank {obs[9]['left']:.2f}, right bank {obs[9]['right']:.2f}")
     print("\nCoefficient with which the auxiliary solution spreads like the measurement (sections 2-10): " + ", ".join(
         f"{c} {fit_mixing(c, range(2, 11), 'measured'):.2f} h u*" for c in main))

@@ -461,6 +461,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - [examples/longshore_lab](../../../examples/longshore_lab/en/README.md): an example that gives the recirculation of the 20 pumps of a basin as pairs of a segment inflow and a negative internal source (extraction of the same discharge).
 - [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): an example with prescribed water level cells at both ends of a canal reach, set to the measured level. The discharge is fitted with the roughness, and the water surface and velocity are compared with measurements.
 - [examples/monai_valley](../../../examples/monai_valley/en/README.md): a tsunami example that gives the offshore level of a scale-model experiment with prescribed water level cells. A run with a longer offshore part estimates the effect of the waves that return from the shore and are reflected at this boundary.
+- [examples/missouri_dye](../../../examples/missouri_dye/en/README.md): an example that splits the discharge of a river into one section inflow per row of the upstream end, in the shape of the measured depth and velocity.
 - [examples/spill_intake](../../../examples/spill_intake/en/README.md): an example that gives the discharge of a river and a dam release as a time series of the section inflow, and the water level held by a weir with prescribed water level cells.
 - Annotated example of all parameters: [examples/List_samples/list_boundary.txt](../../../examples/List_samples/en/list_boundary.txt)
 - Edge boundaries (walls compared with long-wave radiation): [tutorials/wave](../../../tutorials/wave/en/README.md) Step 3
@@ -536,7 +537,15 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   with a flat channel 12 m wide and 1.55 m deep with n = 0.020 on 2 m cells, this length was 230 m and the velocity was
   0.86-1.13 times the mean of the section at 100 m and 0.96-1.04 times at 400 m. When the velocity distribution across the
   channel matters, use prescribed water level cells at the upstream end too and fit the discharge with the roughness
-  (example [canal_tracer](../../../examples/canal_tracer/en/README.md)).
+  (example [canal_tracer](../../../examples/canal_tracer/en/README.md)). To keep the given discharge as it is, put each
+  inflow cell in a group of its own and divide the discharge of the section among them, in proportion to the 5/3 power of
+  the depth or following a measured distribution (up to 50 groups; example
+  [missouri_dye](../../../examples/missouri_dye/en/README.md)).
+- **On cells that are long along the flow, the water surface just downstream of a segment inflow can be greatly disturbed**:
+  in a trial with a canal 24 m wide and about 1.6 m deep on cells of 4 m along the flow × 2 m across, the depth within 20 m
+  of the inflow departed from uniform flow by −1.2 to +0.6 m, and the largest velocity reached 5 m/s (the mean of the
+  section is 0.7 m/s). On square cells of 2 m the departure was −0.2 to +0.3 m. With the inflow divided among the cells as
+  in the item above, the flow stayed uniform on the long cells too.
 - **Substances in water entering through open edges**: water that enters through a type 2 edge is clean for transported
   substances, and through a type 3 edge it enters with the concentration of the mirror cell. No setting gives a
   concentration to an edge (bring in water carrying substances with a segment inflow; prescribed water level cells take a

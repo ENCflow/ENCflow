@@ -451,10 +451,17 @@ the left bank are computed without the dispersion.
   curves are compared per kilogram. Losses by adsorption or settling were not tested either.
 - **The reach before the tracer is mixed over the depth is not represented.** The experiment released and measured near the
   surface. Over about 100 water depths (some 160 m in this canal) the concentration differs from the depth average.
-- **The flow has extra resistance in a channel with sloping banks.** The computation of the advection term loses too much of
-  the momentum of the water that moves between the bank and the middle
-  ([explanation, §4.4.5](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules)). On the grid of this
-  example it amounts to about 2 % of the discharge and is contained in the fitted roughness. It grows on finer grids.
+- **The flow has extra resistance in a channel with sloping banks.** It is an error of the computation on the diagonal links
+  between the bank and the middle: the edge depth differs between the two directions, and the momentum of the water that
+  reaches the bank is lost ([explanation, §4.4.5](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules)).
+  On the grid of this example it amounts to about 2 % of the discharge and is contained in the fitted roughness. It stays this
+  small because another error of the advection term, which appears on cells that are long along the flow (the same §4.4.5),
+  cancels it. On square cells of 2 m and 4 m with the same roughness, the discharge does not settle: it kept falling, to 21 to
+  23 m³/s after one hour (trial runs). When you change the grid, leave out the advection term (`noadv` in Table 7) or use the
+  settings that give the edge depth the same value in both directions
+  ([the cap on the edge depth, §4.2](../../../docs/en/users_guide/dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope)).
+  With these settings, the discharge settled at about 25.5 m³/s on the square cells too. The resistance grows when the cells
+  across the canal are made finer.
 
 ## Data sources and terms of use
 
