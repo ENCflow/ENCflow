@@ -467,29 +467,43 @@ the same rules as interior faces, and the face closes only when both its own cel
 cell are dry. The advection term of the
 boundary face is computed from its own control volume with the same formula as an interior
 face, and positions outside the grid (where the advection stencils of the boundary face or
-of interior faces leave the grid) read the mirror (developer.md §90.19). Because the outside
-has zero gradient, advection does not accelerate the flow entering through the side. This also
-holds where the flow near the inflow side is not uniform along the side (near a river mouth, a
-delta or a structure, where the current changes the waves, or where the topography changes). For the diffusion
-term, the diffusion of the cells touching the side is computed
+of interior faces leave the grid) read the mirror (developer.md §90.19). A face with both of its
+ends outside the grid is read from the boundary face onto which it is shifted along the normal of
+the side (outside a corner where two type 3 sides meet, the mean of the boundary faces of the two
+sides; developer.md §239). Because the outside has zero gradient, advection does not accelerate the
+flow entering through the side. This also holds where the flow near the inflow side is not uniform
+along the side (near a river mouth, a delta or a structure, where the current changes the waves, or
+where the topography changes). For the diffusion term, the diffusion of the cells touching the side is computed
 with the mirror in place of the neighbours outside the grid, and the boundary face adds the
 mean of the diffusion of its own cell and the mirror cell ([diffusion term](diffusion.md)).
 Scalars such as suspended sediment and water quality enter with the concentration of the mirror
-cell, and bed load copies the flux of the face one cell inside along the normal of the side (all
-with zero gradient). The type serves wave-driven longshore currents ([coastal wave field](wavefield.md)),
+cell, the horizontal mixing of water quality ([water-quality supplement](wq_models.md) §7) acts by the
+difference between the concentrations of the own cell and the mirror cell, and bed load copies the flux of the
+face one cell inside along the normal of the side (all with zero gradient). The initial velocity (`u0`, `v0`)
+is placed on the boundary faces as the mean of the own cell and the mirror cell, as on interior faces, so a
+uniform flow across the side starts as if it continued outside. The type serves wave-driven longshore currents ([coastal wave field](wavefield.md)),
 and in a flow that is uniform alongshore the boundary rows have the same solution as the interior
 rows (developer.md §90).
 Copying the velocity and flux of a boundary face directly from the face one cell inside
 is not used, because it diverges through a positive feedback between the water level of
 the boundary row and the boundary flux.
 
+The diagonal face at a corner where two edges meet is solved once, against its own cell, if both edges are type 3. If the other
+edge is free outflow (type 1) or long-wave radiation (type 2), the formula of that type is used, and if either is a wall, the
+face is closed. A uniform flow that crosses four edges obliquely decays by bed friction alone, and its depth does not change
+(un4 of [test/stageside](../../../test/stageside/en/README.md)).
+
 Where cells that are not computed (outside the domain mask) touch a type 3 edge, the outside is a continuation of them. The
 diagonal boundary face that leads there from the neighbouring cell is closed, like an interior face towards a cell that is not
 computed. On a coast whose land is left out of the computation, a flow that is uniform alongshore therefore has the same
 solution in the boundary rows and the interior rows as well (the mask configuration of
-[test/wfcurrent](../../../test/wfcurrent/en/README.md)). On faces whose mirror is a sea cell (sea mask `fn_sw`), the cell itself
-takes the place of the mirror, so the gradient to the sea level does not enter
-([boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
+[test/wfcurrent](../../../test/wfcurrent/en/README.md)).
+
+Where sea cells (sea mask `fn_sw`) touch a type 3 edge, the same sea continues outside. The diagonal boundary face of the
+column next to the sea cells has a sea cell as its mirror and is solved against the level of the sea with the same formula as
+an interior face between land and sea. That it has no advection term and passes no bed load is also the same as for an interior
+face. If the flow is uniform alongshore, the boundary rows and the interior rows therefore have the same solution in the column
+next to the sea as well (t and r of [test/stageside](../../../test/stageside/en/README.md)).
 
 Where a levee or seawall (a virtual wall on cell boundaries) reaches a type 3 edge, the same wall also stands between the
 mirror cells, so the wall is taken to continue straight on outside, normal to the edge. The cells on the two sides of the
@@ -638,13 +652,17 @@ with `bank_cw` (§1); for seawalls they are fixed.
 ## 8. Changes that altered results (for comparing with earlier versions)
 
 With the same input, versions before the following dates give different results. As a guide when comparing with
-results run earlier, the main changes to structures and boundary conditions are listed (newest first). The change to
-the water-quality mass carried by structures and withdrawals is in the table of §11 of the
-[water-quality supplement](wq_models.md), and the change to levees that reach a lateral Neumann edge (type 3) is in the table of
-§7 of [channels explained](channel_models.md). The development record (developer.md) is in Japanese.
+results run earlier, the main changes to structures and boundary conditions are listed (newest first). The changes to
+the water-quality mass carried by structures and withdrawals and to the horizontal mixing at a lateral Neumann edge (type 3)
+are in the table of §11 of the [water-quality supplement](wq_models.md), the change to levees that reach a type 3 edge in the
+table of §7 of [channels explained](channel_models.md), and the change to a shoreline that meets a type 3 edge in the table of
+§7 of [cap on the edge depth](dry_head_cap.md). The development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-25 | The boundary faces of a lateral Neumann edge (type 3) also start with the initial velocity (`u0`, `v0`) (§5) | Runs with an initial velocity across a type 3 edge. Before, the boundary faces started from a velocity of 0, and the initial flow stopped at the edge as if it met a wall (in un4 of [test/stageside](../../../test/stageside/en/README.md), a depth that should stay at 2 m fell to 0.6 m within 10 minutes). Also in runs that start from still water, if the initial water level was not in balance, the rows at a type 3 edge were one time step ahead of the others (at most 1 cm in depth in a trial with a step of 0.3 m in the water level) | §240 |
+| 2026-12-25 | The diagonal face at a corner next to a lateral Neumann edge (type 3) advances once per time step. If the other edge is free outflow or long-wave radiation, it has the value of the formula of that type (§5) | Runs in which a type 3 edge meets another open edge at a corner. Before, the corner face was advanced twice, once for each of the two edges, so that friction and the like acted twice. The effect is confined to the surroundings of the corner and is normally small (1e-5 m/s in the velocity of the five columns next to the corner in a channel whose type 3 edges meet a radiation edge; up to 3 mm in the depth of the corner cell on uneven ground where a type 3 edge meets a free-outflow edge). It is large in a run whose uniform initial flow crosses four edges (0.11 m less depth after 10 minutes in the same un4) | §240 |
+| 2026-12-25 | Where sea cells (sea mask `fn_sw`) touch a lateral Neumann edge (type 3), the diagonal boundary face of the neighbouring cell is solved against the level of the sea (§5) | Runs in which sea cells touch a type 3 edge and water flows between the sea and the land (a rising and falling tide, a river flowing into the sea and the like). Before, the gradient to the sea level did not enter this face, and the flow next to the sea was disturbed at the edge (in [test/stageside](../../../test/stageside/en/README.md), the velocity along the bank, which should be 0, reached 0.16 m/s where a channel flows into the sea, and a run with inflow from the sea diverged and stopped before 20 minutes with the default advection rules). Bed load no longer leaves the domain through this face either | §238 |
 | 2026-12-24 | Where cells that are not computed (outside the domain mask) touch a lateral Neumann edge (type 3), the diagonal boundary face that leads outside them is closed (§5) | Runs that leave the land or other cells out of the computation with the domain mask, where the rim of the mask reaches a type 3 edge, and that have a flow along the shore driven by the wave force or the like. Before, this face stayed open and the flow next to the excluded cells was disturbed (in the mask configuration of [test/wfcurrent](../../../test/wfcurrent/en/README.md), the longshore current that should be uniform at 0.027 m/s ranged from 0.017 to 0.059 m/s from row to row) | §230 |
 | 2026-12-23 | At the start of a restart (`f_state_restore = 1`), the depth of the prescribed water level cells is not set again from the stage; the run continues from the saved depth ([prescribed water level cells in the boundary chapter](boundary.md#prescribed-water-level-cells-list_bound_stage)) | Restarted runs that combine prescribed water level cells with a process that changes the bed or the depth of those cells (landform change, infiltration, evapotranspiration and so on). Before, the depth of the cells differed from the uninterrupted run by the change of one step, and the difference remained (in the virtual-wall run with bed load of §4 of [Channel models](channel_models.md), the depth differed by up to 5 mm 90–100 minutes after the restart, and by 9 mm with the movable soil limited to 0.5 m) | §7.11 |
 | 2026-12-20 | The volume exchanged between a lake and the groundwater by the lake-level groundwater forcing (`dam_gw`) is computed without multiplying by the building porosity gv of the lake cells (the groundwater amount is per cell area; [forcing the groundwater head to the lake level in the structures chapter](structure.md#forcing-the-groundwater-head-to-the-lake-level-dam_gw)) | Runs that give gv < 1 to the lake cells of `dam_gw`. Before, the volume the lake lost was gv times the volume the groundwater gained, and the difference was created (in the groundwater-forcing setting of test/damops, when the soil of two lake cells with gv 0.5 and 0.8 filled in the first step, the lakes lost 26 m³, the groundwater gained 40 m³ and the total water grew by 14 m³). Runs whose lake cells all have gv = 1 do not change | §192.3 |

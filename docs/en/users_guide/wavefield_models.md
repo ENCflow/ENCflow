@@ -523,7 +523,7 @@ and Wu). Use them as follows.
 
 - **Length of the run**: make it at least three times T at the depth you want to look at. In the example of a
   laboratory basin ([examples/longshore_lab](../../../examples/longshore_lab/en/README.md), test 8E), T is 174 s
-  at a depth of 0.19 m and 621 s at 0.44 m. The velocity reached 95 % of its final value after 570 s and 1440 s
+  at a depth of 0.19 m and 624 s at 0.44 m. The velocity reached 95 % of its final value after 530 s and 1380 s
   (including the 60 s over which the force is ramped up).
 - **Near walls, groynes and inflow ends**: within about three times L of such an end, the longshore current is not
   in balance with the wave force. The velocity there changes with the conditions at the end (where the wall is, how

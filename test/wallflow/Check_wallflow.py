@@ -27,7 +27,7 @@ Python の標準ライブラリだけ)。
   (12) 型 3 の辺      壁が側方 Neumann の辺を横切る計算(南北の辺・東西の辺・f_wall_length = 0)。水位が天端より低い
                       区画で、壁の向こうの水がちょうど 0。越流する区画で、辺に接する行を含む全部の行の R が 1 ± TOL_R
                       (= 0 では見ない)で、水深・流速・単位幅流量が真ん中の行と TOL_ROW 以内で同じ。壁で囲んだ水路の
-                      水深と流速が、壁のない区画と TOL_FH・TOL_FV 以内で同じ
+                      水深と流速も、壁のない区画と TOL_ROW 以内で同じ
                       ((11) 再開 は restart_check.sh)
 f_wall_length = 0 の記録(判定が違いを見分けることの確認):
   (10) 幅の広い川の堤防の R ≥ O_W、海岸堤防の R ≥ O_S、1 サイトの破堤口の R ≥ O_G、26.6° の漏れ ≥ O_L、反転の割合 ≥ O_R、
@@ -54,8 +54,7 @@ REV_HI, D_HI = 0.2, 0.1       # D_HI は m
 TOL_FL = 0.01
 K_REV = 80                    # 反転の割合を数え始めるステップ
 U_MIN = 1.0e-3                # 流速を判定するセルの流速の下限 (m/s)。壁の辺がどれも閉じている(幅のない)セルを除く
-TOL_ROW = 1.0e-6              # 辺に接する行と内側の行の差 (m, m/s, m²/s)
-TOL_FH, TOL_FV = 0.01, 0.02   # 水路と壁のない区画の差 (m, m/s)
+TOL_ROW = 1.0e-6              # 辺に接する行と内側の行の差、水路と壁のない区画の差 (m, m/s, m²/s)
 O_W, O_S, O_G, O_L, O_R, O_F = 1.15, 1.7, 1.7, 0.2, 0.9, 1.4
 
 
@@ -317,9 +316,9 @@ def main():
     dr = largest(x for v in ed.values() for x in v[1])
     dh, dv = (largest(x - o[0] for c in cn for q in c[:-1] for row, o in zip(q[k], c[-1][k]) for x in row) for k in (1, 2))
     judge(12, "walls across Neumann edges: water behind walls that stand above the water %g m, overflow of every row %.3f to %.3f "
-              "(f=0: %.3f to %.3f), rows differ by %.1e at most, canals differ from open water by %.4f m and %.4f m/s at most"
+              "(f=0: %.3f to %.3f), rows differ by %.1e at most, canals differ from open water by %.1e m and %.1e m/s at most"
           % (dry, min(er), max(er), min(er0), max(er0), dr, dh, dv),
-          dry == 0.0 and largest(x - 1.0 for x in er) <= TOL_R and dr <= TOL_ROW and dh <= TOL_FH and dv <= TOL_FV)
+          dry == 0.0 and largest(x - 1.0 for x in er) <= TOL_R and max(dr, dh, dv) <= TOL_ROW)
 
     ow = min(v for k, (p, v) in enumerate(old) if p.kind == "wide")
     os_ = min(v for k, (p, v) in enumerate(old) if p.kind == "sea")

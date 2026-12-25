@@ -11,8 +11,8 @@ Ruessink et al. 2012, the breaking turbulence), the conservation of sediment, an
 are in "Action on sediment" of the [coastal wave field](../../../docs/en/users_guide/wavefield.md#action-on-sediment-f_wfsed)
 chapter and in §8 of the [explanation](../../../docs/en/users_guide/wavefield_models.md#8-action-on-sediment-f_wfsed).
 
-The relative differences from the assembled formulas are 4.9e-7 for the equilibrium concentration, 1.5e-7 for the bed load,
-4.8e-7 for the onshore velocity and 1.1e-5 for the near-bed turbulence (relative to the maximum), all at the rounding level of the
+The relative differences from the assembled formulas are 4.9e-7 for the equilibrium concentration, 1.3e-7 for the bed load,
+4.9e-7 for the onshore velocity and 1.0e-5 for the near-bed turbulence (relative to the maximum), all at the rounding level of the
 single-precision output. The longshore transport on the 1:80 beach is 4.31e-2 m³/s (northward; 96 % is suspended load), 1.56 times
 CERC (Komar & Inman 1970). Under high waves the cross-shore transport is offshore, under low waves it is onshore offshore of the
 surf zone, and the total sediment in a closed basin is conserved to 8.3e-14 of the total.
@@ -284,20 +284,20 @@ in 30 min (not checked).
 | stir | $`u_{rms}`$ / $`\tau_{*w}`$ / $`C_{eq}`$ / model C (middle cell) | 0.1565 m/s / 0.0666 / 3.3241e-5 / 3.3238e-5 | — |
 | stir | max relative difference of the concentration / conservation of the total | 4.9e-7 / 3.1e-12 | 1e-5 / 1e-10 |
 | bed | U / h / mean wave direction / $`q_b`$ (middle cell) | 0.4498 m/s / 2.223 m / 29.76° / 1.0505e-5 m²/s | — |
-| bed | relative difference of the rate / direction difference / increase by the waves | 1.5e-7 / 2.5e-15 rad / at least 2.24 times | 1e-5 / 1e-5 rad / > 1.5 times |
+| bed | relative difference of the rate / direction difference / increase by the waves | 1.3e-7 / 0 rad / at least 2.24 times | 1e-5 / 1e-5 rad / > 1.5 times |
 | base | total longshore transport (bed load + suspended) | −1.5563e-3 + −4.1558e-2 = −4.3114e-2 m³/s | all rows < 0 |
 | base | surf zone / maximum of $`D_b`$ / peak | i = 87–110 / i = 98 / i = 96 | peak in the surf zone |
 | base | maximum offshore (i < 82) ÷ peak | 2.66e-6 ÷ 3.75e-4 m²/s (0.71 %) | 5 % |
-| base | difference of the row totals / row difference of the bed change | 8.0e-6 / 3.5e-6 m | 1e-4 / 1e-5 m |
+| base | difference of the row totals / row difference of the bed change | 6.5e-6 / 3.5e-6 m | 1e-4 / 1e-5 m |
 | base | $`H_{rms}`$ / h / $`\alpha_b`$ at the breaker i = 90 → $`Q_{CERC}`$ / ratio | 0.835 m / 2.549 m / 8.56° → 2.7614e-2 m³/s / 1.56 | 0.2–5 |
 | base | sum of the cross-shore transport in the surf zone / max deposition and erosion | −1.26e-3 m²/s / +0.0015 m (i = 92), −0.0058 m (i = 103) | < 0 / deposition offshore |
 | closed | max bed change / conservation of the total | 0.0060 m / 8.3e-14 | > 1e-3 m / 1e-10 |
-| asym | max relative difference (872 cells) / max $`u_a`$ | 4.8e-7 / 0.0609 m/s (i = 97, h = 1.690 m) | 2e-4 / — |
+| asym | max relative difference (872 cells) / max $`u_a`$ | 4.9e-7 / 0.0609 m/s (i = 97, h = 1.690 m) | 2e-4 / — |
 | storm | max $`q_x`$ in i = 21–111 | −4.12e-6 m²/s | < 0 |
 | calm | min $`q_x`$ in i = 47–90 (44 cells) (surf zone from i = 95) | 8.38e-8 m²/s | > 0 |
-| turb | difference of Wkb / of Wu (relative to the maximum) | 1.1e-5 / 1.4e-6 | 1e-4 / 1e-4 |
+| turb | difference of Wkb / of Wu (relative to the maximum) | 1.0e-5 / 1.2e-6 | 1e-4 / 1e-4 |
 | turb | max $`k_b`$ / its position / max $`D_b`$ | 1.9156e-2 m²/s² / i = 109 (h = 0.30 m) / i = 98 | shoreward |
-| turb | longshore transport / ratio to the base / row difference | −4.3936e-2 m³/s / 1.019 / 6.6e-6 | 1–1.5 / 1e-4 |
+| turb | longshore transport / ratio to the base / row difference | −4.3937e-2 m³/s / 1.019 / 6.6e-6 | 1–1.5 / 1e-4 |
 
 - The 4 regression files agree with the reference in all digits, the 7 restart files are byte-identical, and the 7 invalid settings
   stop.
@@ -348,7 +348,7 @@ in 30 min (not checked).
   longshore transport on the beach is about 3 % less than with 2 (developer.md §68.41; the cause of the bias and a remedy are
   unresolved). This case runs with the default.
 - On lateral Neumann boundary faces the default combination of values of the advection term does not apply, so quantities that
-  should be uniform alongshore show tiny row differences (8.0e-6 in the row totals of longshore transport, 3.5e-6 m in the bed
+  should be uniform alongshore show tiny row differences (6.5e-6 in the row totals of longshore transport, 3.5e-6 m in the bed
   change; [advection scheme](../../../docs/en/users_guide/advection.md) §4.4).
 - The checks of this test do not use `wavefield.csv`, so the correctness of its contents (the wave ledger) is not checked (the
   comparison with the reference only checks that the values do not change).

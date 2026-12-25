@@ -79,6 +79,8 @@ module m_swflow_enc
   ! 公開する。private のままだと gfortran が全呼び出しをインライン化してシンボルを
   ! 消し、submodule からリンクできない(m_boundary の interp_series と同じ事情)
   public :: calc_kth_flux
+  public :: init_edge_mn                 ! 初めの状態のエッジの流量(submodule m_swflow_enc_bc が参照。同上。§240)
+  public :: rivermouth_drop              ! 河口の段落ち(submodule m_swflow_enc_bc が参照。private だとリンクできない。§22)
 
   !--------------------------------------------------------------------
   ! モジュール内で共有される構造体と変数の宣言
@@ -797,6 +799,12 @@ module m_swflow_enc
       type(t_state), intent(in) :: s
       type(t_enc_status), intent(in) :: sx
     end subroutine
+    ! エッジの時刻 n の流量を、側方 Neumann の辺の外では移流項と同じ規則(mirror_edge)で読む(§240)
+    pure module function mirror_mn(sx, ci, cj, kk) result(q)
+      type(t_enc_status), intent(in) :: sx
+      integer, intent(in) :: ci, cj, kk
+      real :: q
+    end function
     module subroutine adv_dispose()
     end subroutine
   end interface
@@ -885,12 +893,13 @@ module m_swflow_enc
       type(t_state), intent(inout) :: s
       type(t_enc_status), intent(inout) :: sx
     end subroutine
-    module subroutine boundary_uvmn(p, g, b, s, sx)
+    module subroutine boundary_uvmn(p, g, b, s, sx, initial)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
       type(t_boundary), intent(in) :: b
       type(t_state), intent(in) :: s
       type(t_enc_status), intent(inout) :: sx
+      logical, intent(in), optional :: initial    ! 初期化の呼び出しか(省略時は偽。§240)
     end subroutine
     pure module function bc_open_face(in, jn) result(op)
       integer, intent(in) :: in, jn
@@ -1838,11 +1847,12 @@ subroutine m_swflow_enc_init(p, g, b, s)
   ! エッジの強制条件(境界面流量)を初期水深から初期化する(complete が
   ! mn1→mn にコミットするので、初回ステップの RK が読む「前ステップの
   ! 境界流量」が内部エッジ(init_enc_status で初期化)と同格になる)。
+  ! 側方 Neumann の面には、内部エッジと同じく初めの流速を置く(initial。§240)。
   ! リスタート時は呼ばない: 保存された uv/mn に境界面の値が含まれており、
   ! 復元後の h(保存時の連続式適用後)から再計算すると保存時の値
   ! (適用前の h 起源)と食い違い、厳密復元が破れる
   if (p%f_state_restore <= 0) then
-    call boundary_uvmn(p, g, b, s, sx_mod)
+    call boundary_uvmn(p, g, b, s, sx_mod, initial=.true.)
   end if
 
   ! 界面エッジ行(js-1, je)の所有成分を南北で補完し合う(時間ループの
@@ -2322,8 +2332,7 @@ subroutine init_enc_status(p, g, s, sx)
   type(t_state), intent(inout) :: s
   type(t_enc_status), intent(out) :: sx
 
-  real :: ue, ve
-  real :: uve, hc, hn, he          ! 初期流量 mn1 = uv·he の評価用
+  real :: ue, ve, uve
   integer :: i, j, k, in, jn, ie, je
 
   ! メモリを確保する
@@ -2399,13 +2408,9 @@ subroutine init_enc_status(p, g, s, sx)
   !   mn = 0)が両側セルに偽の水位差を作って、dt² に比例する 1 回限りの減速
   !   (dt = 0.1 s で 3.5%)を入れていた(test/diffusion で検出。§7)。
   !   初期流速が非零のケースだけが変わる(静止からの計算は mn1 = 0 のまま)。
-  !   he は calc_kth_flux の最終段と同じ規則で評価する: 両側平均 → 上流側
-  !   頭打ち(cap_he_upwind)→ 乾燥セルへのエネルギー頭の頭打ち → 送り手が
-  !   完全に乾いたエッジの零化 → σ の断面積換算。momentum が流速・流量を 0 に
-  !   するエッジ(通過幅ゼロ・両側乾燥)は mn1 = 0。uv 自体は従来どおり
-  !   (初期出力の u, v と移流項の読み値は不変)。規則を変えるときは
-  !   calc_kth_flux と同時に変えること
-  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, ue, ve, uve, hc, hn, he) &
+  !   he は calc_kth_flux の最終段と同じ規則で評価する(init_edge_mn)。uv 自体は
+  !   従来どおり(初期出力の u, v と移流項の読み値は不変)
+  !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, ue, ve, uve) &
   !$omp   default(none) shared(dcp, g, s, geo, sx, p, opt, sct, chn)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
@@ -2424,60 +2429,7 @@ subroutine init_enc_status(p, g, s, sx)
         ! セル境界流速の境界法線方向成分を計算する(中心から近傍方向が正)
         uve = ue * geo%n8x(k) + ve * geo%n8y(k)
         sx%uv(k,ie,je) = uve
-        ! 前ステップ流量 mn1 = uv·he(he の規則は calc_kth_flux と同じ)
-        hc = s%h(i,j)
-        hn = s%h(in,jn)
-        if (geo%skip8(k) .or. (hc < p%dd .and. hn < p%dd) .or. uve == 0.0) then
-          sx%mn1(k,ie,je) = 0.0
-          cycle
-        end if
-        he = (hc + hn) / 2
-        if (opt%f_hcap_upwind == 3) then
-          ! 3: 沈んだ斜面を下る辺でゆるめる頭打ち(§221。土石流が有効なら、流れの表面は z + h + hs)
-          if (s%debris_active) then
-            he = cap_he_slope(he, hc, hn, uve, uve, s%z(i,j) + max(s%hs(i,j), 0.0), &
-                              s%z(in,jn) + max(s%hs(in,jn), 0.0), p%gg)
-          else
-            he = cap_he_slope(he, hc, hn, uve, uve, s%z(i,j), s%z(in,jn), p%gg)
-          end if
-        else if (opt%f_hcap_upwind > 0) then
-          he = cap_he_upwind(he, hc, hn, uve)
-        end if
-        if (opt%f_dry_head_cap >= 3) then
-          ! 3: 登る辺の頭打ち(§110.24。calc_kth_flux と同じ規則。初期状態には前ステップの流量がないので、
-          ! 送り手へ入ってくる流れの速さは数えず、この辺の流速だけを使う。土石流が有効なら、水位は
-          ! 流れの表面 z + h + hs)
-          if (s%debris_active) then
-            he = cap_he_climb(he, uve, hc + max(s%hs(i,j), 0.0), hn + max(s%hs(in,jn), 0.0), &
-                              s%z(i,j), s%z(in,jn), p%gg, 0.0, 0.0)
-          else
-            he = cap_he_climb(he, uve, hc, hn, s%z(i,j), s%z(in,jn), p%gg, 0.0, 0.0)
-          end if
-        else if (opt%f_dry_head_cap > 0) then
-          if (uve > 0.0 .and. hn < p%dd) then
-            he = min(he, max(s%z(i,j) + hc + uve**2 / (2 * p%gg) - s%z(in,jn), 0.0))
-          else if (uve < 0.0 .and. hc < p%dd) then
-            he = min(he, max(s%z(in,jn) + hn + uve**2 / (2 * p%gg) - s%z(i,j), 0.0))
-          else if (opt%f_dry_head_cap >= 2) then
-            ! 濡れた受け手でも、その地盤が送り手の水位より高ければ頭打ち(§108。calc_kth_flux と同じ規則。
-            ! 土石流が有効なら、水位は流れの表面 z + h + hs)
-            if (s%debris_active) then
-              he = cap_he_wet(he, uve, hc + max(s%hs(i,j), 0.0), hn + max(s%hs(in,jn), 0.0), &
-                              s%z(i,j), s%z(in,jn), p%gg, &
-                              cap_m2(i, j, k, s%gv(i,j)), cap_m2(in, jn, k, s%gv(in,jn)))
-            else
-              he = cap_he_wet(he, uve, hc, hn, s%z(i,j), s%z(in,jn), p%gg, &
-                          cap_m2(i, j, k, s%gv(i,j)), cap_m2(in, jn, k, s%gv(in,jn)))
-            end if
-          end if
-        end if
-        if ((uve > 0.0 .and. hc <= 0.0) .or. (uve < 0.0 .and. hn <= 0.0)) he = 0.0
-        if (sct%have_sect) then
-          sx%mn1(k,ie,je) = uve * 0.5 * (sect_v(he, sct%sdep(i,j), sct%sfl(i,j)) + sect_v(he, sct%sdep(in,jn), sct%sfl(in,jn)))
-        else
-          sx%mn1(k,ie,je) = uve * he
-        end if
-        if (chn%have_gvw) sx%mn1(k,ie,je) = sx%mn1(k,ie,je) * gv_edge(s, i, j, in, jn)   ! 辺の通過率(§148)
+        sx%mn1(k,ie,je) = init_edge_mn(p, s, i, j, k, in, jn, uve)   ! 前ステップ流量 mn1 = uv·he
       end do
     end do
   end do
@@ -2522,6 +2474,77 @@ subroutine init_enc_status(p, g, s, sx)
   sx%initialized = .true.
 
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 初めの状態のエッジの単位幅流量 uv·he(中心 → 近傍が正。init_enc_status と、側方 Neumann の境界面の
+! init_neumann_face が使う)
+!   he は calc_kth_flux の最終段と同じ規則で評価する: 両側平均 → 上流側の頭打ち(cap_he_upwind・cap_he_slope)→
+!   登る辺・乾燥セルへのエネルギー頭の頭打ち → 送り手が完全に乾いたエッジの零化 → σ の断面積換算 → 辺の通過率。
+!   momentum が流速・流量を 0 にするエッジ(通過幅ゼロ・両側乾燥)は 0。規則を変えるときは calc_kth_flux と
+!   同時に変えること
+!----------------------------------------------------------------------
+pure function init_edge_mn(p, s, i, j, k, in, jn, uve) result(mn)
+  type(t_sysparam), intent(in) :: p
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j     ! 中心セルのインデックス
+  integer, intent(in) :: k        ! 近傍セルの方位
+  integer, intent(in) :: in, jn   ! 近傍セルのインデックス
+  real, intent(in) :: uve         ! 辺の初めの流速(中心 → 近傍が正)
+  real :: mn
+  real :: hc, hn, he
+  mn = 0.0
+  hc = s%h(i,j)
+  hn = s%h(in,jn)
+  if (geo%skip8(k) .or. (hc < p%dd .and. hn < p%dd) .or. uve == 0.0) return
+  he = (hc + hn) / 2
+  if (opt%f_hcap_upwind == 3) then
+    ! 3: 沈んだ斜面を下る辺でゆるめる頭打ち(§221。土石流が有効なら、流れの表面は z + h + hs)
+    if (s%debris_active) then
+      he = cap_he_slope(he, hc, hn, uve, uve, s%z(i,j) + max(s%hs(i,j), 0.0), &
+                        s%z(in,jn) + max(s%hs(in,jn), 0.0), p%gg)
+    else
+      he = cap_he_slope(he, hc, hn, uve, uve, s%z(i,j), s%z(in,jn), p%gg)
+    end if
+  else if (opt%f_hcap_upwind > 0) then
+    he = cap_he_upwind(he, hc, hn, uve)
+  end if
+  if (opt%f_dry_head_cap >= 3) then
+    ! 3: 登る辺の頭打ち(§110.24。calc_kth_flux と同じ規則。初期状態には前ステップの流量がないので、
+    ! 送り手へ入ってくる流れの速さは数えず、この辺の流速だけを使う。土石流が有効なら、水位は
+    ! 流れの表面 z + h + hs)
+    if (s%debris_active) then
+      he = cap_he_climb(he, uve, hc + max(s%hs(i,j), 0.0), hn + max(s%hs(in,jn), 0.0), &
+                        s%z(i,j), s%z(in,jn), p%gg, 0.0, 0.0)
+    else
+      he = cap_he_climb(he, uve, hc, hn, s%z(i,j), s%z(in,jn), p%gg, 0.0, 0.0)
+    end if
+  else if (opt%f_dry_head_cap > 0) then
+    if (uve > 0.0 .and. hn < p%dd) then
+      he = min(he, max(s%z(i,j) + hc + uve**2 / (2 * p%gg) - s%z(in,jn), 0.0))
+    else if (uve < 0.0 .and. hc < p%dd) then
+      he = min(he, max(s%z(in,jn) + hn + uve**2 / (2 * p%gg) - s%z(i,j), 0.0))
+    else if (opt%f_dry_head_cap >= 2) then
+      ! 濡れた受け手でも、その地盤が送り手の水位より高ければ頭打ち(§108。calc_kth_flux と同じ規則。
+      ! 土石流が有効なら、水位は流れの表面 z + h + hs)
+      if (s%debris_active) then
+        he = cap_he_wet(he, uve, hc + max(s%hs(i,j), 0.0), hn + max(s%hs(in,jn), 0.0), &
+                        s%z(i,j), s%z(in,jn), p%gg, &
+                        cap_m2(i, j, k, s%gv(i,j)), cap_m2(in, jn, k, s%gv(in,jn)))
+      else
+        he = cap_he_wet(he, uve, hc, hn, s%z(i,j), s%z(in,jn), p%gg, &
+                        cap_m2(i, j, k, s%gv(i,j)), cap_m2(in, jn, k, s%gv(in,jn)))
+      end if
+    end if
+  end if
+  if ((uve > 0.0 .and. hc <= 0.0) .or. (uve < 0.0 .and. hn <= 0.0)) he = 0.0
+  if (sct%have_sect) then
+    mn = uve * 0.5 * (sect_v(he, sct%sdep(i,j), sct%sfl(i,j)) + sect_v(he, sct%sdep(in,jn), sct%sfl(in,jn)))
+  else
+    mn = uve * he
+  end if
+  if (chn%have_gvw) mn = mn * gv_edge(s, i, j, in, jn)   ! 辺の通過率(§148)
+end function
 
 
 !----------------------------------------------------------------------
@@ -3351,7 +3374,7 @@ subroutine calc_kth_momentum(p, g, s, sx, i, j, k, have_exflux, have_runge, have
   end if
 
   ! 河口から海への段落ち強制
-  if (opt%f_rivermouth_drop > 0) call rivermouth_drop
+  if (opt%f_rivermouth_drop > 0) call rivermouth_drop(p, g, s, i, j, in, jn, uve1, mne1)
 
   ! 堤防(仮想壁面)エッジの流速・流量の上書き(submodule m_swflow_enc_channel)
   if (chn%have_bank) call bank_wall(p, g, s, i, j, k, in, jn, uve1, mne1)
@@ -3477,29 +3500,38 @@ contains
     if (bc_inflow_cell(iu, ju)) v = max(v, bc_inflow_supply_speed(p, g, s, sx, iu, ju))
   end function
 
-  !--------------------------------------------------------------------
-  ! 河口から海への段落ち強制
-  subroutine rivermouth_drop
-    real :: h
-    if (g%rw(i,j) > 0 .and. g%sw(in,jn) > 0) then
-      ! 中心から近傍に段落ち
-      h = max(s%h(i,j), 0.0)      ! 中心セルの水深
-      uve1 = ((2. / 3.)**(3. / 2)) * sqrt(p%gg * h)
-      mne1 = uve1 * h
-      if (sct%have_sect) mne1 = uve1 * sect_v(h, sct%sdep(i,j), sct%sfl(i,j))   ! 断面積ベース(§68.28)
-      if (chn%have_gvw) mne1 = mne1 * gv_edge(s, i, j, in, jn)                  ! 辺の通過率(§148)
-    else if (g%rw(in,jn) > 0 .and. g%sw(i,j) > 0) then
-      ! 近傍から中心に段落ち
-      h = max(s%h(in,jn), 0.0)    ! 近傍セルの水深
-      uve1 = -((2. / 3.)**(3. / 2)) * sqrt(p%gg * h)
-      mne1 = uve1 * h
-      if (sct%have_sect) mne1 = uve1 * sect_v(h, sct%sdep(in,jn), sct%sfl(in,jn))
-      if (chn%have_gvw) mne1 = mne1 * gv_edge(s, i, j, in, jn)
-    end if
-  end subroutine
-
-
 end subroutine
+
+
+!----------------------------------------------------------------------
+! 河口から海への段落ち強制(f_rivermouth_drop。旧方式)。エッジ (i,j)-(in,jn) の一方が河道セル、もう一方が海セルなら、
+! 計算済みの流速・流量(中心→近傍が正)を、河道セルの水深の自由越流の値に置き換える
+!----------------------------------------------------------------------
+subroutine rivermouth_drop(p, g, s, i, j, in, jn, uve1, mne1)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j       ! 中心セル
+  integer, intent(in) :: in, jn     ! 近傍セル
+  real, intent(inout) :: uve1, mne1
+  real :: h
+  if (g%rw(i,j) > 0 .and. g%sw(in,jn) > 0) then
+    ! 中心から近傍に段落ち
+    h = max(s%h(i,j), 0.0)      ! 中心セルの水深
+    uve1 = ((2. / 3.)**(3. / 2)) * sqrt(p%gg * h)
+    mne1 = uve1 * h
+    if (sct%have_sect) mne1 = uve1 * sect_v(h, sct%sdep(i,j), sct%sfl(i,j))   ! 断面積ベース(§68.28)
+    if (chn%have_gvw) mne1 = mne1 * gv_edge(s, i, j, in, jn)                  ! 辺の通過率(§148)
+  else if (g%rw(in,jn) > 0 .and. g%sw(i,j) > 0) then
+    ! 近傍から中心に段落ち
+    h = max(s%h(in,jn), 0.0)    ! 近傍セルの水深
+    uve1 = -((2. / 3.)**(3. / 2)) * sqrt(p%gg * h)
+    mne1 = uve1 * h
+    if (sct%have_sect) mne1 = uve1 * sect_v(h, sct%sdep(in,jn), sct%sfl(in,jn))
+    if (chn%have_gvw) mne1 = mne1 * gv_edge(s, i, j, in, jn)
+  end if
+end subroutine
+
 
 !----------------------------------------------------------------------
 ! 中心セルi,jからk近傍セルへin,jnの流速uve1と単位幅流量mne1を計算する
@@ -3839,8 +3871,9 @@ end function
 !   向かう速さ」で、一様な流れでは上流の辺の流速に等しい。
 !   送り手から線の上流側へ出ていく向きの流量は 0 と数える。水深は dd で下から止める(薄い送り手で商が
 !   大きくならないように。そういう辺は上流側の頭打ち cap_he_upwind でほとんど流れない)。
-!   側方 Neumann の境界面(相手が鏡像セル。put_neumann_face が k = 1..8 で呼ぶ)は、線の上流の辺を
-!   持たないので 0(この辺の流速だけで頭打ちする)
+!   側方 Neumann の境界面(相手 (in, jn) は鏡像セル。put_neumann_face が k = 1..8 で呼ぶ)では、線 k は枠の外の
+!   位置 (i + din(k), j + djn(k)) を通る。線の上流の辺が枠の外にあれば、移流項と同じ規則(mirror_edge)で、
+!   境界面の値を読む(mirror_mn。§240)。家屋の空隙率では、辺の通過率を求める隣のセルも、枠の外では鏡像で読む
 !   f_dry_head_cap = 4(opt%cap_cellmean。developer.md §113。ENCflow 独自): u_a を、送り手のセルの平均の流量
 !   (s%m, s%n。時刻 n)の、辺の向きの成分 ÷ 送り手の水深で、上から止める。上流の辺の単位幅流量は、その連結の
 !   通過幅あたりの値なので、1 セル幅の階段状の河道の対角の連結(通過幅が格子幅の 0.707 倍)では、河道の流速の
@@ -3858,31 +3891,53 @@ pure subroutine cap_approach(p, s, sx, i, j, k, in, jn, uac, uan)
   integer, intent(in) :: k        ! 近傍セルの方位
   integer, intent(in) :: in, jn   ! 近傍セルのインデックス
   real, intent(out) :: uac, uan   ! 中心セル・近傍セルへ入ってくる流れの速さ(0 以上)
+  real :: qa, qb                   ! 線の上流側から中心セル・近傍セルへ入ってくる単位幅流量(時刻 n。入る向きが正)
+  integer :: ia, ja, ib, jb        ! その辺の、上流側のセル(辺の通過率に使う)
+  integer :: im, jm
+  logical :: ok
   real :: hv
   real :: hve, hvm                 ! 流量を流速に直す水深(家屋の空隙率では、辺は h × 辺の通過率、セルは h × gv。§148)
-  uac = 0.0
-  uan = 0.0
-  if (k > 4) return
-  if (in /= i + din(k) .or. jn /= j + djn(k)) return
+  if (in == i + din(k) .and. jn == j + djn(k)) then
+    qa = sx%mn(k, i+die(9-k), j+dje(9-k))
+    qb = -sx%mn(k, in+die(k), jn+dje(k))
+  else
+    ! 側方 Neumann の境界面(§240)
+    qa = -mirror_mn(sx, i, j, 9-k)
+    qb = -mirror_mn(sx, i + din(k), j + djn(k), k)
+  end if
   hv = s%h(i,j)
   if (sct%have_sect) hv = sect_v(hv, sct%sdep(i,j), sct%sfl(i,j))
   hve = hv
   hvm = hv
   if (chn%have_gvw) then
-    hve = hv * gv_edge(s, i, j, i - din(k), j - djn(k))
+    ia = i - din(k)
+    ja = j - djn(k)
+    call bc_neumann_cell(ia, ja, ok, im, jm)
+    if (ok) then
+      ia = im
+      ja = jm
+    end if
+    hve = hv * gv_edge(s, i, j, ia, ja)
     hvm = hv * s%gv(i,j)
   end if
-  uac = max(sx%mn(k, i+die(9-k), j+dje(9-k)), 0.0) / max(hve, p%dd)
+  uac = max(qa, 0.0) / max(hve, p%dd)
   if (opt%cap_cellmean) uac = min(uac, max(s%m(i,j) * geo%n8x(k) + s%n(i,j) * geo%n8y(k), 0.0) / max(hvm, p%dd))
   hv = s%h(in,jn)
   if (sct%have_sect) hv = sect_v(hv, sct%sdep(in,jn), sct%sfl(in,jn))
   hve = hv
   hvm = hv
   if (chn%have_gvw) then
-    hve = hv * gv_edge(s, in, jn, in + din(k), jn + djn(k))
+    ib = i + 2 * din(k)
+    jb = j + 2 * djn(k)
+    call bc_neumann_cell(ib, jb, ok, im, jm)
+    if (ok) then
+      ib = im
+      jb = jm
+    end if
+    hve = hv * gv_edge(s, in, jn, ib, jb)
     hvm = hv * s%gv(in,jn)
   end if
-  uan = max(-sx%mn(k, in+die(k), jn+dje(k)), 0.0) / max(hve, p%dd)
+  uan = max(qb, 0.0) / max(hve, p%dd)
   if (opt%cap_cellmean) uan = min(uan, max(-(s%m(in,jn) * geo%n8x(k) + s%n(in,jn) * geo%n8y(k)), 0.0) / max(hvm, p%dd))
 end subroutine
 
