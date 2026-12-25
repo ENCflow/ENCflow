@@ -179,21 +179,26 @@ as with 2, water does not climb onto a bank above the water level
   [test/rivsect](../../../test/rivsect/en/README.md)). 5 together with
   `f_hcap_upwind = 3` makes it smaller (§4.2).
 - **Edges of a channel where sand is deposited.** The cap acts only on the flow of
-  water. With the default distribution of the bed load (`fluv_route = 0`) the
-  sand flux of an edge comes from the velocities and depths of the two cells,
-  so when less water passes over a climbing edge, the sand does not decrease in
+  water. With the default distribution of the bed load (`fluv_route = 0`) the sand
+  flux of an edge comes from the velocities and depths of the two cells, so when
+  less water passes over a climbing edge, the sand does not decrease in
   proportion. Sand keeps reaching the shallow bank just outside the channel, and
   the bank can grow to the water surface while only one cell wide and close the
-  channel. In a run where a river 30 m wide (6 cells of 5 m) enters the sea, no mouth
-  bar formed, and the channel extended straight offshore between narrow banks.
-  With cells of half the size (2.5 m) the bank stays 0.6–0.7 m below the water
-  surface, and the sand spreads sideways into a mouth bar (whether the cap is 2 or
-  4). On the 5 m grid too, with `f_dry_head_cap = 2`, or with `fluv_route = 1`,
-  which lets the bed load follow the discharge of water through the edge
-  ([sediment and landform change](geomorph.md#bedload-f_fluvial)), the bank does not
-  grow to the surface and a mouth bar forms. In a run where sand is deposited along
-  the edges of a channel, check with a finer grid or with one of these two settings
-  whether the growth of the banks changes (developer.md §241).
+  channel. In a run where a river 30 m wide (6 cells of 5 m) with a discharge of
+  30 m³/s enters the sea, no mouth bar formed, and the channel extended straight
+  offshore between narrow banks. With cells of half the size (2.5 m) the bank
+  stays 0.6–0.7 m below the water surface, and the sand spreads sideways into a
+  mouth bar (whether the cap is 2 or 4). On the 5 m grid too, with
+  `f_dry_head_cap = 2`, or with `fluv_route = 1`, which lets the bed load follow
+  the discharge of water through the edge ([sediment and landform
+  change](geomorph.md#bedload-f_fluvial)), the bank does not grow to the surface
+  and a mouth bar forms. When the discharge in the same channel is 1/10 (3 m³/s),
+  however, the channel between the banks first grows straight offshore even with 2
+  and even with cells of 2.5 m, and spreads sideways only after the banks break
+  near the mouth. With `fluv_route = 1` it is a fan from the start (which of the
+  two is closer to a real river has not been checked). In a run where sand is
+  deposited along the edges of a channel, check with a finer grid or with one of
+  these two settings whether the growth of the banks changes (developer.md §241).
 - **Differences from 2.** Compared with 2, the results with 3 change; for
   example, the downstream peak falls by the amount that the step at the onset
   of spilling had added (how to reproduce earlier results is in §7).
