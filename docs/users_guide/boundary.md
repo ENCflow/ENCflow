@@ -382,6 +382,7 @@ B・C・D のセル集合と時系列は namelist に直接記入するほか、
 - [test/wqbound](../../test/wqbound/README.md): 水位規定セルが水質の物質にとって系外の水として働くこと(流れ込んだ物質を溜めずに出し、逆流では境界濃度の水を入れる)の検定。
 - [test/nest_identity](../../test/nest_identity/): `flather` 構成で、静水の親格子を使ったネスト境界と単独の放射境界を比較。
 - [test/nhcurrent](../../test/nhcurrent/): 水位規定で一様流と正弦波を与える設定例。
+- [examples/longshore_lab](../../examples/longshore_lab/README.md): 水槽の 20 台のポンプの循環を、区間流入と負の内部ソース(同じ流量の吸い込み)の組で与える例題。
 - [examples/canal_tracer](../../examples/canal_tracer/README.md): 運河の区間の両端を実測の水位の水位規定セル群にし、流量を粗度で合わせて、水面と流速を実測と比べる例題。
 - 全パラメータの注釈付き実例: [examples/List_samples/list_boundary.txt](../../examples/List_samples/list_boundary.txt)
 - 辺境界(壁と長波放射の比較): [tutorials/wave](../../tutorials/wave/) Step 3

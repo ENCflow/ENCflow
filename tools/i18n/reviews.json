@@ -13,11 +13,11 @@
     {
       "source": "README.ja.md",
       "target": "README.md",
-      "source_sha256": "dcb6d74490664273338d93536b14dac48af008ad5c087ac53ad62bc12d2babcb",
-      "target_sha256": "209a4ec34a791c24f4b5e6394749f09ab8b15cd75d51d9253d3b09d6ed53dd54",
-      "reviewer": "Claude (Claude Code session; only the header link, the items \"accountable through sources and verification\" and \"no track record yet\", and the sentence on verification in the license section changed (links to the new list of verification and validation), in both files; the changed lines compared)",
+      "source_sha256": "7f2344fccdd14b16fa63295b7ea5b9695733a32ded1522c786ddf98e862a8236",
+      "target_sha256": "716a94ef6ff29642b703118bf6471f5d9d10ab3577c5cb162ca3aae219214643",
+      "reviewer": "Claude (Claude Code session; only the number of examples in \"why choose ENCflow\" changed (about 80), developer.md §193.21)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "TRADEMARKS.md",
@@ -203,11 +203,11 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "e267c5641fa3c28a8b3412bfca9f8548a96267423b93a6a1f54299c0a7d24e2b",
-      "target_sha256": "88c8872ca6078521fed81d4a5d47f176d262fdee25d0c5a2be9f6c7ba6adbfd7",
-      "reviewer": "Claude (Claude Code session; compared the merged paragraphs, tables and numbers of both languages)",
+      "source_sha256": "5e28db6ca8c1fc54d2610720e5c6c696d10e8272d9dbaa08b7b621536bfd54dc",
+      "target_sha256": "e9bd8d5e56bb86858239f996437a5489ed1818946981aa356cae400878dd7007",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/channel.md",
@@ -257,11 +257,11 @@
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
       "target": "docs/en/users_guide/diagonal_diffusion.md",
-      "source_sha256": "1b4693785cea7f6e41022921c9e717f48e990cc15ceefb6dcbe01e1d86dee4ba",
-      "target_sha256": "5c5c4708c525fe37848cec96655a20cf26f13a6ef64c9ee663a87435434229b0",
-      "reviewer": "Claude (Claude Code session; one paragraph on cells longer along the flow added at the end of 2.2 in both files; compared the added text, the formula and the numbers; no other text changed)",
+      "source_sha256": "2ff2ab53625335dca14169c4736431bb63be3e163958509b85862adf4da9805b",
+      "target_sha256": "c1c32ba61603acb204f78c7aff4fc1b837be9134cce29d5138c915f400bffa18",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/diagratio.md",
@@ -347,20 +347,20 @@
     {
       "source": "docs/users_guide/geoinfo.md",
       "target": "docs/en/users_guide/geoinfo.md",
-      "source_sha256": "d87821efc7204ed015191735aac419e830c58f5158ef1f17c7f9733c880f0ac2",
-      "target_sha256": "84432e02420b285915e5d70363446aad052840fe56f816e619a2cf7ff12fe79f",
-      "reviewer": "Claude (AI assistant); compared the changed parts: two section numbers of the groundwater models page",
+      "source_sha256": "e85888db7966a0d2b0c88795759f52699e6ddfc08aa97edf8b4ce02740a6a113",
+      "target_sha256": "d9b82cf4b109a3b21fb452abcfc4729213d4dd5b5f1e227f9d02e36e12929d6a",
+      "reviewer": "Claude (AI assistant); compared the changed parts: two section numbers of the groundwater models page; the bullet merged from main (waves of the nearshore wave field pass through the seawall) compared too",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "4e59cb769a87d9c98e861367803b11dcafe7ad175c4ee83a24e6ed6a8aeb3a4c",
-      "target_sha256": "9ad57117f6f11218e3143fe57155f72cc9bb5fa33c651badfb277419b9e15fa6",
-      "reviewer": "Claude (AI assistant); only reference links changed: in the Japanese master, a URL that text follows directly is now written as <URL>; each was compared with the same URL in the English mirror, which needs no change; the rest of both files is unchanged since the last record",
+      "source_sha256": "ea8b07338c463e77cea6a0d299e7379b935b38756c8259e82f997954694c9b55",
+      "target_sha256": "5a4222116f4d8b9fbfd391f0d22206cc8c5483a707120b745d0cac6d732eb0b9",
+      "reviewer": "Claude (Claude Code session; the link to examples/reservoir_sediment was re-pointed and flushing was added to its row of the example table in both languages, developer.md §233)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
@@ -392,8 +392,8 @@
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "20fd6af311300827bc1fd997e0d97f67f9420664320d14a54e4349272b7cf630",
-      "target_sha256": "27e8bf0abac881d9f3febd016de029a444237514c20a668610ac5cb914940a7d",
+      "source_sha256": "4df319c6e247e2d344da3f70fbd34d40d4f443721e52784ad682e226aaf4fa43",
+      "target_sha256": "11824e8bbb19f9e5311bb340ee4513cbfad9d9632ba32920c2ab31b04f7ce4cb",
       "reviewer": "Claude (AI assistant); compared the changed parts: the new section 10 on the thin cutoff wall (general theory, implementation, oblique walls, use, limits; every formula and value), the renumbered sections, the rows of the limits and verification tables, the references, and the number of the development-record section",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -401,11 +401,11 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "3a387e5c722fd31f28a517f70a716476dec6b6e7babda68a60e3cd3552871573",
-      "target_sha256": "5d06da75ff1a836afed6dd4ae398b13c51fe2c08ed774c75c568d83dd601d9b4",
-      "reviewer": "Claude (Claude Code session; changed section numbers compared)",
+      "source_sha256": "7fec4224c78cf8e31499f82f6947100cc7c0fae8bd7c5b6bd90ca9d811220c7d",
+      "target_sha256": "1c51cec7cae27702b1cddd12323a2a318ae9ae2804a5a9a205fc2d461bbd72a0",
+      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/initial.md",
@@ -437,11 +437,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "bd81028f631c08fbb2f4e43e343c4a81e2d749b855d5074cf8db0b664128556a",
-      "target_sha256": "9679006300205d1c582443c9a93f7e81ff2070b9923745c037f57e13235fb0d2",
-      "reviewer": "Claude (Claude Code session; merge of main: the edits of both sides are in different places of the page, each pair was compared by its own session, and the merged change equals main's change in both languages; compared by script)",
+      "source_sha256": "59ed39d5810c9c5f7f5fa8b77e07d37ff5c754b81fd114aa54e14683f2c4b6ee",
+      "target_sha256": "5be5e3024dc7c468862ec521b1e5cf8123c1f7f7adcb598994bec279f4cc42da",
+      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -554,8 +554,8 @@
     {
       "source": "docs/users_guide/salt_models.md",
       "target": "docs/en/users_guide/salt_models.md",
-      "source_sha256": "6a04e7f546fc39bf55739b88ccd5c47ed0d919a573c1cb9b0a460d51d7c9551f",
-      "target_sha256": "5b536355c00dcdcf44c4b365fd90c0372980ba5e187b56efa3a99d9724efe165",
+      "source_sha256": "314119324dd332ba79b193214033f25556928beefcf66287db6d4babbba13910",
+      "target_sha256": "85962cfb7d626e357f8ac5590f72ae79668ed6ff2583e5171404cdd3ad43467e",
       "reviewer": "Claude (AI assistant); compared the changed parts: the factor of the thin cutoff wall for the salt zone, the rows on cutoff walls, one section number and the number of the development-record section",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -653,9 +653,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "c12b766ac462e34c58c99e6ce6692c063cda45da8eec1e96ad8925a69cab63fb",
-      "target_sha256": "4f6ff5eea2da939cfc6f60164447147683f364a0d10c533de8f329fde381d774",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the rows and bullets on subsurface dams and on the tidal response of coastal aquifers; the lines merged from main (wall-corner rule f_opening_dynamic = 4) compared too",
+      "source_sha256": "b5a6789a0da597029303e5ed79c06c2ab6126e416097663d39d5ea3f26ef22b4",
+      "target_sha256": "81f88b93c14a877a2ba255de8d034ce3d8280040e706efa054751bc19df877ed",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the rows and bullets on subsurface dams and on the tidal response of coastal aquifers; the lines merged from main (wall-corner rule f_opening_dynamic = 4, longshore currents) compared too",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -698,20 +698,20 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "066bd79d193d455ad78f3b679c97a8e1d2784eedc843f2b54ddde94d445d00ed",
-      "target_sha256": "116d4d9338adb540acb61915e352623f75157e56516a803d9022ce2a82b699df",
-      "reviewer": "Claude (Claude Code session; the same sentences changed in both files: the rip-current use-case bullets, the trough wave-height range and the references of the half-domain caution; compared sentence by sentence, numbers and links checked)",
+      "source_sha256": "74e8b383047abbcfb11cc7e179f842f5828aa9e8efee1eb592f3e885aa969127",
+      "target_sha256": "5537fc075b0e8d8febc283b93450d7c0e45aa9941c19edff04a4a2c49907366f",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/wavefield_models.md",
       "target": "docs/en/users_guide/wavefield_models.md",
-      "source_sha256": "463fe30118bebc315f92fce9b52c6335b42efa6b32e63a5f971a280399a74bb4",
-      "target_sha256": "db6e00027b80ee5b0789a0a93c12a2b896e8243e9998511de0f7da50cc16f9b1",
-      "reviewer": "Claude (Claude Code session; text of the changed sections compared line by line: uncomputed cells at lateral Neumann sides (developer.md §227))",
+      "source_sha256": "b898e9dc7feb630fe1ce5e021da5dc1639a56c59148d3eb9d6908638dc956446",
+      "target_sha256": "82da11519f8e5fa0d0b64160abcd2c6672e16fa9800411539266a9d10d5789ea",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/wq.md",
@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "3f1e7c02707b38dd27f781b207acfe0c50c3ec67b48721e2e6de37064478f12d",
-      "target_sha256": "b5bbb7a962fc0dd0d02fb8d70bf5cfa277cd0f471d13ef7a14665c607b30dda8",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the summary row of section 3, the list of field observations, and the two rows on cutoff walls (every value); the lines merged from main (wall-corner rule f_opening_dynamic = 4) compared too",
+      "source_sha256": "037550635997b2018a3961a8075529ce9712ddb39f38a1e17d0ce4a3d1d78247",
+      "target_sha256": "8f5140f45c8a0c67f3ca638e2e826504c74e39f9a996a9ac6fc108ff9523b5e7",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the summary row of section 3, the list of field observations, and the two rows on cutoff walls (every value); the lines merged from main (narrow openings in walls, longshore current in a large basin, links of reservoir_sediment) compared too",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1031,9 +1031,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "1aaa7f02c804004cccddd97687a3790a0f251427cc317d608bbadd775af45ba5",
-      "target_sha256": "6155c6101b9ddcc46e1f4de2b0f9792ac43f4afb62b1730c5038bcfea0063416",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the row of subsurface_dam and the entry in the list of linked processes",
+      "source_sha256": "3c1842558b51c47d74778c9516a6949a95efb3b458133a559073b98b75914ee5",
+      "target_sha256": "4e6715783e4268d2c38068e77693aa91948d2dec8ccf3e4c13be189b48e2b432",
+      "reviewer": "Claude (AI assistant); compared the changed parts: the row of subsurface_dam and the entry in the list of linked processes; the lines merged from main (how to find an example, longshore_lab) compared too",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -2381,20 +2381,20 @@
     {
       "source": "examples/debris_dam/README.md",
       "target": "examples/debris_dam/en/README.md",
-      "source_sha256": "4eb32c2f7731ca4b6797ee41b24e5890e02726d17809de422b337ee127278468",
-      "target_sha256": "52cc9b0f03047610b4161c75766af97afc37bf17faca14581ba84a84c1b75df4",
-      "reviewer": "Claude (Claude Code session; compared the rewritten slide0 explanation in the bullet on the slope-stability options: both now say that without the options the test uses the formula assuming slope-parallel seepage, with the same values and the link to the same guide subsection; the en paragraph was rewrapped; no other text changed)",
+      "source_sha256": "5b64a86d19bcdbaa2ae79d736d61ae760540b29139d88005d03ea3982bb33352",
+      "target_sha256": "1031a013a125f93e54dba24ca6f65e3c0dc2f1dc2f735213ee7ea0bbba618771",
+      "reviewer": "Claude (Claude Code session; entry page written in both languages for the split into entry page, first half and second half, developer.md §233; paragraphs, tables, numbers, links and setting names compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-18"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/debris_dam/breach.md",
       "target": "examples/debris_dam/en/breach.md",
-      "source_sha256": "6b264e2ca410b37ab2c0c7f0c1d0618c112d96d7e7ed3a1e219d9b9449c8ba94",
-      "target_sha256": "2bcccf19d6ab145a2edc3d3f9f0806ce30665f0822b0c414899d31acfdd7fb9a",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "08b88a05a3cc5274235d98b5bdf822372e0e4bdc3c893b850183f237de359861",
+      "target_sha256": "ec12352c6fbf0487e3ebfa9b75461f87b2be53a5023179c55f0d9d8d961b2e0a",
+      "reviewer": "Claude (Claude Code session; page reorganised in the same way in both languages, developer.md §233: new introduction, mechanisms and settings sections and links compared, the rest of the text is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/debris_dam/figs/breach_seq.png",
@@ -2512,6 +2512,15 @@
       "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same plot_results.py from the same results; labels compared)",
       "method": "assistant",
       "reviewed_on": "2026-11-30"
+    },
+    {
+      "source": "examples/debris_dam/formation.md",
+      "target": "examples/debris_dam/en/formation.md",
+      "source_sha256": "2607304573e760448637e117a1a9652eb60866484b6c02c5f4a85666896bd4d8",
+      "target_sha256": "4986d3d67a3a7aa56f940e18e85344bf4ee921641e4785f14b1dc4c17c0309f3",
+      "reviewer": "Claude (Claude Code session; page reorganised in the same way in both languages, developer.md §233: new introduction, mechanisms and settings sections and links compared, the rest of the text is unchanged)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/debris_fan/README.md",
@@ -3056,11 +3065,11 @@
     {
       "source": "examples/ea_2d_benchmark/test5/README.md",
       "target": "examples/ea_2d_benchmark/test5/en/README.md",
-      "source_sha256": "c4ceb30441a0ee1bc930a93a3de182b1f206ad941912c75cdd29428217db0847",
-      "target_sha256": "6a0925ffc0ce2c514079e99652843985a840faaf0dee9ae9799b9a921187c329",
-      "reviewer": "Claude (AI assistant); compared the added sentences on when the figures are redrawn in both languages: same meaning, same file names; the rest of the page is unchanged",
+      "source_sha256": "049465827772722d2ad8c6a0b15adfc8ba636bbeb6286eb44c7292ac02654ced",
+      "target_sha256": "d6d1d4da4bd38fd486a9c176641841934907d06f7d20fcd4d39ced3cd9dc8032",
+      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/ea_2d_benchmark/test5/figs/maps.webp",
@@ -4062,6 +4071,60 @@
       "reviewed_on": "2026-12-24"
     },
     {
+      "source": "examples/longshore_lab/README.md",
+      "target": "examples/longshore_lab/en/README.md",
+      "source_sha256": "c2923a0e7fa3c4c2a261592812127e76ce2f3fa7656cdd9903b9a217321c3d11",
+      "target_sha256": "84f46ce7a97ac82f652d0f16a383493e72ed2702cd2c4b5b3d9ed6c3ee281eef",
+      "reviewer": "Claude (AI assistant); compared the two corrected paragraphs of the sensitivity section in both languages, with the numbers recomputed from the results",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/longshore_lab/figs/flow.webp",
+      "target": "examples/longshore_lab/en/figs/flow.webp",
+      "source_sha256": "7285b0863cfc5e6274d390f86fd4e65528c4e292cd096cac8bd6f722302d304e",
+      "target_sha256": "93b95e2744be00bc71ce4daf6bce63cabf124f6e930ce1a5e96a30fd53743db2",
+      "reviewer": "Claude (AI assistant); viewed the Japanese and English figures drawn by plot_results.py from the same results: same panels and curves, translated labels",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/longshore_lab/figs/profiles.svg",
+      "target": "examples/longshore_lab/en/figs/profiles.svg",
+      "source_sha256": "99914bb7abbf5d3d878a6dd3e53292f132d5983c142c5ad7ff3d812e163929ba",
+      "target_sha256": "5c9b16500a4a8fe3aaaa50821bae1ea8b5766a10eba1fc7224374a4e2ba21146",
+      "reviewer": "Claude (AI assistant); viewed the Japanese and English figures drawn by plot_results.py from the same results: same panels and curves, translated labels",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/longshore_lab/figs/pumps.svg",
+      "target": "examples/longshore_lab/en/figs/pumps.svg",
+      "source_sha256": "c21f7ea47b6b7bc3f118da91a71df3ede10bcd8a3f93a47a2b5b7c2a59c3e08f",
+      "target_sha256": "3ed87f9ac22d53028f8db07cba0205b75699fa7b4c4616047c4d1648204e2385",
+      "reviewer": "Claude (AI assistant); viewed the Japanese and English figures drawn by plot_results.py from the same results: same panels and curves, translated labels",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/longshore_lab/figs/sensitivity.svg",
+      "target": "examples/longshore_lab/en/figs/sensitivity.svg",
+      "source_sha256": "0e859c6b69373bf4e8f51b03d6b99339282a8544a38095f5a61ca3c1612d7910",
+      "target_sha256": "8034de9b01e2bfc594b733c240eebccc66733dd38cb95de5564944457dd22b4d",
+      "reviewer": "Claude (AI assistant); viewed the Japanese and English figures drawn by plot_results.py from the same results: same panels and curves, translated labels",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/longshore_lab/figs/setup.svg",
+      "target": "examples/longshore_lab/en/figs/setup.svg",
+      "source_sha256": "0ef612cb19e18f559496ff67b47f2731ad944e94356b034bc634f2026d26bae7",
+      "target_sha256": "4f4a6837522ae9e976ee8e9e03a858d8fa5e90ac5e417c364164266227f5ca25",
+      "reviewer": "Claude (AI assistant); viewed the Japanese and English figures drawn by plot_results.py from the same results: same panels and curves, translated labels",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
       "source": "examples/meander/README.md",
       "target": "examples/meander/en/README.md",
       "source_sha256": "bfe24fd2f7198a41db1ed6fc3683f2116e760caa416eb3db6a6669af6bb58ccb",
@@ -4559,11 +4622,11 @@
     {
       "source": "examples/reservoir_sediment/README.md",
       "target": "examples/reservoir_sediment/en/README.md",
-      "source_sha256": "6128a9c442760e056acd68c19fc20d682a1abaf2385fdd6186a3201c57238b53",
-      "target_sha256": "694e2a79fe8031adcabcbdfc78de5cd1cc6fd3a2bccae19fdcd84666d6a338e5",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "89ed7455565331226184c7c2f16024aba88c16684f6204c73602b7bf22a2ab3e",
+      "target_sha256": "cf9a4e6dc3a25a3fcee95ee6488db984a74a64ec607a147e965c00cf399d7785",
+      "reviewer": "Claude (Claude Code session; entry page written in both languages for the split into entry page, first half and second half, developer.md §233; paragraphs, tables, numbers, links and setting names compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/reservoir_sediment/figs/annual.png",
@@ -4658,11 +4721,20 @@
     {
       "source": "examples/reservoir_sediment/flushing.md",
       "target": "examples/reservoir_sediment/en/flushing.md",
-      "source_sha256": "0673ea009ba73484c44bafe751db5169b6a42c3b1f3b1df2c31d34693b8ab908",
-      "target_sha256": "0e3ea9d5d8ff3c16fde6b02bf855e9841ea55ff7cc11701bb2fed7844a5fbe23",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "a41d1f98151a977a1d67cca2203e7e875039ccdca2e500136260a7d39476b849",
+      "target_sha256": "02806af1b00411f2949f59e28392d4f05dda2dec204d19220971a4df5e7b7e01",
+      "reviewer": "Claude (Claude Code session; page reorganised in the same way in both languages, developer.md §233: new introduction, mechanisms and settings sections and links compared, the rest of the text is unchanged)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/reservoir_sediment/sedimentation.md",
+      "target": "examples/reservoir_sediment/en/sedimentation.md",
+      "source_sha256": "954e57c14bd0415e40e0f45211810b1e58712878bf25e2d5f04a7bfbc2b14d82",
+      "target_sha256": "0403a854fe501a04b834be4cdc86b653d44afe9da2d3a6b10b6d3adb652c45db",
+      "reviewer": "Claude (Claude Code session; page reorganised in the same way in both languages, developer.md §233: new introduction, mechanisms and settings sections and links compared, the rest of the text is unchanged)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/retention_basin/README.md",
@@ -4775,11 +4847,11 @@
     {
       "source": "examples/rip_current_lab/README.md",
       "target": "examples/rip_current_lab/en/README.md",
-      "source_sha256": "80f4fbb35351dd03f37faf593f5ad615e5131ab447be5108ccd392db359567c5",
-      "target_sha256": "50d082a816dc773e7884d3055c98cb989ee548a334ca37f192b306e753f9e9ee",
-      "reviewer": "Claude (Claude Code session; README rewritten in Japanese for the results recomputed with reflecting sides and mirrored in English in the same session; changed paragraphs compared one by one, the section, bullet and table structure and every number checked to match by script and by reading)",
+      "source_sha256": "490f1b86070b4190e1a87e977ba62b9fede98ca7007582329fea635587884e62",
+      "target_sha256": "1e7c2cc185013b4c4859aeb224b3cb66f4cb395524b48539ad4aaa0615886df4",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/rip_current_lab/figs/flow.webp",
@@ -4910,11 +4982,11 @@
     {
       "source": "examples/sediment_bypass/README.md",
       "target": "examples/sediment_bypass/en/README.md",
-      "source_sha256": "f617331f34c7e6266681fb3fb65f4c3faca49830d32dbd59419f822883007aba",
-      "target_sha256": "56cc35bbba316d2b961184e2a2bbe69622dfab2bb64a22f07a44a41e3143669a",
-      "reviewer": "Claude (Claude Code session; new example sediment_bypass: Japanese and English text compared section by section, same numbers, tables and links)",
+      "source_sha256": "96f318010588cffd147fd00806b6d6fad7303c09c9c4e2d3ef53c544c62ede13",
+      "target_sha256": "1d0f96ee6cf81abd69b706c3e276a3c6dcf47c9b389fe26982a007ce5b1508b4",
+      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/sediment_bypass/figs/capacity.svg",
@@ -6683,9 +6755,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "70a6e6d77f5c6a79b595cb57bea886e6bf899c66a5f2255878c92b7800c3f673",
-      "target_sha256": "92ee2ac34cda2117d18bded9ae8aa52af598f3232b06633cfc10f9416be5b04c",
-      "reviewer": "Claude (AI assistant); compared the changed part: the row of gwwall; the lines merged from main (wall-corner rule f_opening_dynamic = 4) compared too",
+      "source_sha256": "14963611f32a645c1f7f5aea63addbeb360ee2c26580bc00721a312ade3c3282",
+      "target_sha256": "194e378120e4ce1fbe3a74d54b652edaa358e5f219dac70b9baeca3363d7b42c",
+      "reviewer": "Claude (AI assistant); compared the changed part: the row of gwwall; the lines merged from main (gateflow) compared too",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -7745,11 +7817,11 @@
     {
       "source": "test/dbmix/README.md",
       "target": "test/dbmix/en/README.md",
-      "source_sha256": "35d6a58887f7712dd3ac35156b8b8db0fd9456eba5c7bccdab7ee1e7fc949eac",
-      "target_sha256": "8f9c7b2215dfd95a5954e7b5580118690f094ea22ca7361915be7b71782b3eaf",
-      "reviewer": "Claude (AI assistant); only the cited section number of docs/developer.md changed (200 -> 201) on both sides since the last review",
+      "source_sha256": "22b3b4e2c853d98e8f41000a7f73c851cd8f35c486e83a27f833a098c65a2b8c",
+      "target_sha256": "ed8a18be738c0f7fb877c99d56a99db54202aef55f25122f9c58ec6021aad9c8",
+      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/dbmix/figs/result_checks.webp",
@@ -8816,8 +8888,8 @@
     {
       "source": "test/gwwall/README.md",
       "target": "test/gwwall/en/README.md",
-      "source_sha256": "2345ed8d19b8912c672dc3e650b7831c9d06bab64398b1e859b8b80fbfa05daa",
-      "target_sha256": "331afbf284c42104f5847ca04d9d5f9a0f32b4ae43d58eae834352ed29b6c04c",
+      "source_sha256": "6e95494c7249461c4246abdd97bd61efcbcb15496b875c9711f6ad23051e84d2",
+      "target_sha256": "30a4bb7edd473fdcb53c4623393e5b5c773f903eea3f508c26d98ea5522bed07",
       "reviewer": "Claude (AI assistant); wrote the English README from the Japanese one for the new verification case gwwall and compared them line by line: same headings, bullets and table rows, and the same values, formulas and links",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
@@ -11426,11 +11498,11 @@
     {
       "source": "test/wfcurrent/README.md",
       "target": "test/wfcurrent/en/README.md",
-      "source_sha256": "d00ca1f1dcf5244def694430a9f04a0a1315daee09055ef7963182b29e5d6f55",
-      "target_sha256": "3372dee515568d6cb2f0428d077cd5221d3be378425b811ba012738c8b6380f4",
-      "reviewer": "Claude (Claude Code session; changed section numbers compared)",
+      "source_sha256": "df97a0f15fd99e5b1974e150f381546ce5ab214d8fbfd806fe9adbfccb0cbf30",
+      "target_sha256": "fdb771a8fbd2e2f4a5132033dae793948e6f0561ea25dce2a397f69e574cdbe7",
+      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wfcurrent/figs/result_current.webp",

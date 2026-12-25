@@ -484,6 +484,8 @@ What cannot be done:
 - A seawall that reaches a lateral Neumann edge (`f_bc_* = 3`) is taken to continue straight on outside, normal to the edge.
   Where a seawall meets the edge obliquely, the overflow in the row at the edge differs from that further inside
   ([boundary conditions](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
+- The waves of the [nearshore wave field](wavefield.md#cells-waves-pass-through-and-cells-they-do-not) pass through this wall.
+  The wall stops only the flow.
 - Seawalls are a feature of the ENC grid and cannot be used on the legacy STG grid (the run stops at start-up).
 
 ## Output and monitoring

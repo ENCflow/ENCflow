@@ -4,9 +4,20 @@
 
 A collection of examples for learning how to use ENCflow. Each directory
 holds a README, parameter files, scripts that build the inputs and
-scripts that plot the results. Verification cases with regression
-references are in [test/](../test/README.en.md); step-by-step teaching
-material is in [tutorials/](../tutorials/).
+scripts that plot the results.
+
+**To find an example by the phenomenon you want to compute or the
+feature you want to use, see the
+[use-case gallery](../docs/en/users_guide/usecases.md).**
+For each phenomenon it lists the chapters (features) to use and the
+examples and verification cases that include it. The table below
+introduces each example briefly and does not name every phenomenon it
+includes. To look for the name of a setting (such as `fn_paddy`), search
+this page for it in the "Main features" column of the table.
+
+Verification cases with regression references are in
+[test/](../test/README.en.md); step-by-step teaching material is in
+[tutorials/](../tutorials/).
 [Verification and validation](../docs/en/validation.md) lists, field by
 field, how far the results agree with theory, experiments and field
 observations, where they do not, and which examples have nothing to
@@ -89,6 +100,7 @@ of each example.
 | [tsunami_mangrove/](tsunami_mangrove/en/README.md) | Flume experiment of model mangroves damping a tsunami (Tomiczek et al. 2020) computed to compare the depth behind the forest and the force on a building with the measurements | Vegetation drag fn_vegdrag1-3, fn_vegtop1-3 (three layers for the roots and trunks), domain mask (model buildings), prescribed water level cells &list_bound_stage, free outflow f_bc_e, probes |
 | [rip_current/](rip_current/en/README.md) | Rip currents in a channel cut through a longshore bar and in the embayment of a wavy shoreline, compared between one-way and two-way wave–current coupling | Coastal wave field fn_wavefield (wave forcing wf_flow, current effects on waves f_wf_current, breaking-induced mixing wf_break_visc, reflecting sides wf_bc_side), background viscosity f_diffusion_term |
 | [rip_current_lab/](rip_current_lab/en/README.md) | Basin experiments on a barred beach with rip channels (Haller et al. 2002) computed; the rip speed, wave height and mean water level are compared with the measurements | Coastal wave field fn_wavefield (regular waves wf_wavetype, wave forcing wf_flow, current effects on waves f_wf_current, reflecting sides wf_bc_side), background viscosity f_diffusion_term |
+| [longshore_lab/](longshore_lab/en/README.md) | Basin experiments on the longshore current driven by oblique waves (Hamilton and Ebersole 2001) computed; the velocity, wave height and water level are compared with the measurements | Coastal wave field fn_wavefield (wave forcing wf_flow, breaking-induced mixing wf_break_visc, direction bins wf_ntheta, lateral Neumann sides wf_bc_side), circulation by the pumps of the basin (segment inflow &list_bound_inflow and negative internal sources &list_bound_source) |
 | [meander/](meander/en/README.md) | Meander growth of a sinusoidal channel in a floodplain: outer-bank retreat, inner-bar growth and fixation, and conversion to floodplain | Bed-load direction correction fluv_slope, f_secflow, bank erosion f_berode, angle-of-repose avalanching f_repose, fixation f_fixation, sediment feed |
 | [meander_cutoff/](meander_cutoff/en/README.md) | Meander loops are cut off by overbank flow in a flood or by bank retreat alone; the old loop becomes slack water and starts to fill | same + slump blocks f_rockfall, inflow time series |
 | [delta/](delta/en/README.md) | A river-mouth delta built in a basin by a sediment-feeding river; the sand/mud ratio, floods and vegetation, waves and tides are added one at a time to see which mechanisms each type needs and how the shape differs | capacity feed fluv_bcfeed, suspended mud f_bedfines, fixation f_fixation, longshore transport fn_wave, wave field fn_wavefield, tide level fn_tide |
@@ -142,6 +154,7 @@ one run" (for reference after reading the chapters).
 - Tsunami → scour of the forest floor by the turbulence around the stems → loss of root support → falling trees → flow gathering where the drag is gone → spread of the loss, and driftwood (changes with the wave height and with whether the floor can be eroded): [tsunami_treeloss/](tsunami_treeloss/en/README.md).
 - Tsunami bore → forest at the top of the slope (drag of the roots and trunks) → flow slowed in the forest and reflection in front of it → depth and force reaching the buildings behind the forest (comparison with flume measurements; without trees the jet up the front of the buildings is not represented, and the depth behind the forest comes out more than twice as large): [tsunami_mangrove/](tsunami_mangrove/en/README.md).
 - Wave breaking → alongshore differences in the rise of the mean water level → alongshore flow converging on the channel or the embayment → rip current → waves steepened by and breaking on the opposing current push the rip back (the rip speed differs widely with the choice of wave–current coupling; comparison with basin measurements): [rip_current/](rip_current/en/README.md), [rip_current_lab/](rip_current_lab/en/README.md).
+- Breaking of oblique waves → alongshore force → longshore current → balance with bed friction (comparison with measurements in a large basin; computed as an endless beach the current spreads too far offshore, and computed with the end walls and pumps of the basin it comes closer to the measurements): [longshore_lab/](longshore_lab/en/README.md).
 - Dam break → front advancing in a dry channel → flow stopped and piled up at the outer wall of a right-angle bend → flow pushed out downstream and bore receding upstream (comparison with flume measurements; the arrival of the front agrees, the bore lags): [dambreak_bend/](dambreak_bend/en/README.md).
 - Sudden release from a feeding tank → flood down a valley → hydraulic jump in front of the buildings → oblique waves and reflections in the streets (comparison with flume measurements; dependence on grid size and orientation): [toce_urban/](toce_urban/en/README.md).
 - Rising river discharge → submerged inlet of a culvert in a road embankment → rising headwater (comparison with flume measurements; the discharge is somewhat low before the inlet is submerged and too high under deep submergence): [culvert_flume/](culvert_flume/en/README.md).

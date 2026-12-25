@@ -4,7 +4,7 @@
   python3 make_init.py            すべてのケースの入力(data_<地形>/)と設定(param_<ケース>.txt)、
                                   ケースの依存関係(deps.mk)を書く
   python3 make_init.py list       すべてのケース名を、計算できる順に 1 行ずつ出す
-  python3 make_init.py sed        堆砂(README.md)のケース名を出す
+  python3 make_init.py sed        堆砂(sedimentation.md)のケース名を出す
   python3 make_init.py flush      排砂(flushing.md)のケース名を出す
 
 模擬の貯水池(実在のダムではない。値は日本の急流河川の排砂ゲート付きダムを念頭に置いた模式値)。
@@ -44,7 +44,7 @@ import numpy as np
 LX = 6000.0                          # 谷の長さ(x: 0〜LX)
 S0 = 0.01                            # 元の河床勾配
 X_DAM0, X_DAM1 = 4960.0, 5000.0      # ダムの列(x の範囲。2 列 = 40 m。1 列の天端では、すぐ下流の落差が越流量を
-                                     # 広頂堰の式の約 5 倍にする。2 列なら 0.8〜0.9 倍。README の「限界」)
+                                     # 広頂堰の式の約 5 倍にする。2 列なら 0.8〜0.9 倍。sedimentation.md の「限界」)
 Z_DAM = 100.0                        # ダムの位置の元河床
 CREST = 136.0                        # ダムの天端
 NWL = 130.0                          # 常時満水位(= 越流部の天端)
@@ -95,7 +95,7 @@ def case(name, geom="v20", tt=None, src=None, save=False, ops=None, rep=None, ad
 
 FLUSH_REP = {"morfac": "1.0 ! 地形の時間の倍率なし(排砂の出水を実時間で)", "dt_file": "3600 ! 分布出力 1 時間おき",
              "dt_disp": "3600", "dt_recrd": "300 ! 計測点・流量測線 5 分おき"}
-# 堆砂(README.md)
+# 堆砂(sedimentation.md)
 case("base", save=True)
 case("lowwl", geom="v20lw")
 case("fines", rep={"QB": 0.05, "CS": 0.00125})

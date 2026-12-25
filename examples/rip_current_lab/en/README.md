@@ -387,7 +387,8 @@ into `TESTS` in `make_init.py`.
 - [Coastal wave field](../../../docs/en/users_guide/wavefield.md) (regular waves `wf_wavetype`, wave forcing `wf_flow`,
   change of waves by currents `f_wf_current`, background viscosity)
 - [Coastal wave field explained](../../../docs/en/users_guide/wavefield_models.md) (sources of the formulas and defaults)
-- Example [rip_current](../../rip_current/en/README.md) (rips in a channel of a longshore bar and on a wavy shoreline
-  at field scale)
+- Examples [rip_current](../../rip_current/en/README.md) (rips in a channel of a longshore bar and on a wavy shoreline
+  at field scale) and [longshore_lab](../../longshore_lab/en/README.md) (large-basin experiments on longshore currents driven by
+  oblique waves)
 - Tests [test/wfcurrent](../../../test/wfcurrent/en/README.md) (setup, longshore current, return flow) and
   [test/wfdoppler](../../../test/wfdoppler/en/README.md) (change of waves by currents)
