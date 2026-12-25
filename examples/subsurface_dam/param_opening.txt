@@ -1,0 +1,74 @@
+!======================================================================
+! examples/subsurface_dam: 沖縄の地下ダムの止水壁を挟む潮汐応答(壁の 1 か所だけが水を通す平面)
+!   孔のある止水壁の内陸側の帯水層を、壁に沿って 610 m・内陸へ 300 m の平面で表す。北端の行が壁の海側で、海側の観測井 Ed の
+!   水位を与える。壁は中央の 1 セル(幅 10 m)だけが水を通し、ほかは設計値(1e-8 m/s ÷ 0.55 m)の壁。水を通す所の漏水係数は、
+!   観測の平均の水位差 1.27 m のときに、海岸の湧水を保つための流量 2086 m3/日 が通るように決める(make_init.py)。
+!   ほかの計算 runs/opening/ は、このファイルの行を差し替えて作る
+!======================================================================
+&list_sysparam
+  dt = 12                   ! 時間刻み (s)。側方流の安定条件の上限(ここでは 14.7 s)より小さくする
+  t0 = 0
+  tt = 3024000              ! 計算終了 (s)。35 日
+  dd = 10.0                 ! 移動限界水深 (m)。水位を与えるセルの水深(1.6 m 以下)より大きくして、地表の水を動かさない
+  dt_disp = 432000
+  dt_file = 3600            ! 分布の出力の間隔 (s)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_gwflow = '-'
+  dir_data = 'data'
+  dir_result = 'result_opening'
+  f_output_mode = 2
+  f_out_hg = 1
+  f_out_h = 0
+  f_check_cfl = 0           ! 地表の水は動かないので、クーラン数は確かめない
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 61
+  ny = 31                   ! 水位を与える行と、内陸側の 30 行
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'opening_z.txt'
+  f_masktype = 0
+  fn_rw = 'opening_rw.txt'  ! 河道マスク(北端の行 = 水位を与えるセル)
+  f_rntype = 0
+  rn0 = 0.03
+  f_sdtype = 1
+  fn_sd = 'opening_sd.txt'
+  sy0 = 0.09
+/
+
+&list_bound_edge
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'opening_cells_Ed.txt'
+  fn_stage_val(1) = 'stage_Ed.txt'
+/
+
+&list_gwflow
+  f_gwvertical = 2
+  f_gwlateral = 1
+  f_gwwall = 1
+  gw_sat0 = 0.9
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3.6e6
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 7200         ! 帯水層の透水係数 K (mm/h)。2e-3 m/s
+/
+
+&list_gwflow_wall
+  fn_gwwall_zone = 'opening_zone.txt'
+  fn_gwwall_leak = 'opening_leak_k2.0e-3.txt'   ! 中央の列だけ 6.33 1/day(孔)、ほかは 1.571e-3 1/day(健全な壁)
+  gwwall_crest = 4.0
+/

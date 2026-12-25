@@ -236,9 +236,9 @@ start minus the salt that was above the crest (1 m of the 20 m aquifer, 5 %).
   compares the water table near the wall with an independent solution.
 - **No vertical flow or mixing**: in the Dupuit planar model, the vertical convergence of the flow near the crest and the
   mixing by dispersion are not represented. Salt left below the crest stays forever without dilution.
-- **The cutoff wall is an impermeable step**: the wall's permeability (leakage) cannot be given, and the wall is as thick
-  as a cell (20 m). The resistance of flow over the wall depends on the grid size
-  ([model notes](../../../docs/en/users_guide/salt_models.md) §12).
+- **The cutoff wall is an impermeable step**: the wall does not leak and is as thick as a cell (20 m). The resistance of
+  flow over the wall depends on the grid size ([model notes](../../../docs/en/users_guide/salt_models.md) §12). A thin wall
+  between cells that stops salt water is checked in [test/gwwall](../../gwwall/en/README.md).
 - **The end value is set by the dry threshold**: the +0.0010 m of sill is the value of `salt_eps`.
 - **Not checked**: tides (the tide is fixed), planar spread (the strip is uniform east–west), and walls whose crest is
   well above the initial salt surface. Tides and cutoff walls are covered by [test/gwtide](../../gwtide/en/README.md) and
@@ -273,7 +273,7 @@ and with MPI (np = 2).
 - Example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) — tidal response of a coastal aquifer and a subsurface dam
 - [test/gwtide](../../gwtide/en/README.md) — tidal response and the reflection on the seaward side of a cutoff wall
 - developer.md §154 (this rule and check), §47.7 (salt carried with the upstream composition), §155 (the tidal-response check and example)
-- [Open item 00ay](../../../docs/handoff/00ay.md) — the default of `f_salt_sill` and the permeability of cutoff walls
+- [Open item 00ay](../../../docs/handoff/00ay.md) — the default of `f_salt_sill`
 
 ## References
 

@@ -29,7 +29,7 @@ LIBOBJS	= m_main.o m_sysparam.o m_geoinfo.o m_precip.o m_tide.o m_boundary.o \
 	  m_geomorph_rockinc.o \
 	  m_sedform.o m_secflow.o \
 	  m_gwflow.o m_gwflow_bucket.o m_gwflow_greenampt.o \
-	  m_gwflow_lateral.o m_gwflow_layer2.o m_gwflow_conduit.o m_gwflow_pump.o m_gwflow_frost.o m_gwflow_bed.o m_saltwater.o m_evap.o m_meteo.o m_wq.o m_driftwood.o m_vegloss.o m_bldgdebris.o m_snow.o m_glacier.o m_lavaflow.o m_flow8.o m_bedmotion.o m_swi.o \
+	  m_gwflow_lateral.o m_gwflow_layer2.o m_gwflow_conduit.o m_gwflow_pump.o m_gwflow_frost.o m_gwflow_bed.o m_gwflow_wall.o m_saltwater.o m_evap.o m_meteo.o m_wq.o m_driftwood.o m_vegloss.o m_bldgdebris.o m_snow.o m_glacier.o m_lavaflow.o m_flow8.o m_bedmotion.o m_swi.o \
 	  m_vzflow.o m_vzflow_column.o m_zonerunoff.o m_sfm.o m_paddy.o m_paddy_law.o \
 	  m_wavefield.o \
 	  m_intercept.o m_intercept_fixed.o m_intercept_initloss.o \
@@ -143,8 +143,9 @@ m_geomorph_rockinc.o: m_geomorph.o m_fileio.o m_sysdep_util.o m_util.o $(PAR_OBJ
 list_geomorph.o: m_sysparam.o $(PAR_OBJ)
 m_gwflow.o: m_sysparam.o list_gwflow.o m_state.o m_geoinfo.o m_gwflow_bucket.o \
 	m_gwflow_greenampt.o m_gwflow_lateral.o m_gwflow_layer2.o m_gwflow_conduit.o \
-	m_gwflow_pump.o m_gwflow_frost.o m_gwflow_bed.o m_meteo.o m_util.o $(PAR_OBJ)
+	m_gwflow_pump.o m_gwflow_frost.o m_gwflow_bed.o m_gwflow_wall.o m_meteo.o m_util.o $(PAR_OBJ)
 m_gwflow_bed.o: m_sysparam.o m_state.o m_geoinfo.o m_fileio.o m_util.o $(PAR_OBJ)
+m_gwflow_wall.o: m_sysparam.o m_state.o m_geoinfo.o m_gwflow_lateral.o m_fileio.o m_util.o $(PAR_OBJ)
 m_gwflow_frost.o: m_sysparam.o m_state.o m_geoinfo.o m_meteo.o \
 	m_sysdep_util.o m_util.o $(PAR_OBJ) m_restart.o
 m_gwflow_pump.o: m_sysparam.o m_state.o m_geoinfo.o m_boundary.o m_gwflow_layer2.o \

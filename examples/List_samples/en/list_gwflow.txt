@@ -82,6 +82,13 @@
   !     The vertical part works only with Green-Ampt (not with the bucket))
   !f_gwbed = 1
 
+  ! Enable the thin cutoff wall (a wall on the faces between cells: the
+  ! body of a subsurface dam, sheet piles, etc.)
+  !  0: none (no resources are allocated)
+  !  1: enabled (uses &list_gwflow_wall. Requires the lateral model
+  !     f_gwlateral = 1)
+  !f_gwwall = 1
+
   ! Update time interval of the groundwater computation (s)
   !  0 updates every step
   !  A nonzero value must be at least the time step dt
@@ -488,5 +495,53 @@
   ! Map of the leakance (1/day). Takes precedence over the uniform value.
   ! Only the values on channel cells are used
   !fn_gwbed_leak = "gwbed_leak.txt"
+
+/
+
+
+!======================================================================
+! Thin cutoff wall specific settings (f_gwwall = 1)
+!======================================================================
+!   Puts a wall much thinner than a cell (the body of a subsurface dam,
+!   sheet piles, a diaphragm wall) on the faces between cells, and
+!   throttles the lateral flow of the soil-layer groundwater below the
+!   crest with the leakance lambda = K_w/t_w (1/day; hydraulic
+!   conductivity of the wall / its thickness). Water above the crest
+!   flows as if there were no wall (the idea of HFB of MODFLOW, with a
+!   crest added). In the fresh/salt two-layer model it also acts on the
+!   flow of the salt water. The flow in the weathered bedrock layer and
+!   the conduit continuum layer is not throttled. The wall stores no
+!   water.
+!   Because 0 = impervious is meaningful there is no default for lambda:
+!   either gwwall_leak_1d or fn_gwwall_leak is required. The wall is not
+!   in the saved state, so a run can be restarted with a wall from the
+!   saved state of a run without one.
+!======================================================================
+&list_gwflow_wall
+  ! Number map (integers of 0 or more; required). A wall stands on every
+  ! face between cells with different numbers (for a subsurface dam, 1
+  ! for the reservoir area and 0 for the seaward side). Every computed
+  ! cell, sea cells included, needs a number. No wall between sea cells
+  fn_gwwall_zone = "gwwall_zone.txt"
+
+  ! Uniform leakance lambda = K_w/t_w (1/day). >= 0 (0 = lets no water
+  ! through). For K_w = 1e-8 m/s and t_w = 0.55 m,
+  ! 1e-8*86400/0.55 = 1.6e-3
+  gwwall_leak_1d = 1.6e-3
+
+  ! Map of the leakance (1/day). Takes precedence over the uniform value.
+  ! Of the two cells beside the wall, the value of the cell with the
+  ! larger number is used
+  !fn_gwwall_leak = "gwwall_leak.txt"
+
+  ! Elevation of the crest (m). Groundwater above it passes over the
+  ! wall. The default 9999 means that groundwater never passes over the
+  ! wall. Faces whose crest is at or below the aquifer base have no wall
+  gwwall_crest = 4.0
+
+  ! Map of the crest elevation (m). Takes precedence over the uniform
+  ! value. The cell used is the same as for the leakance. Ends and gaps
+  ! of the wall are given by values lower than the aquifer base
+  !fn_gwwall_crest = "gwwall_crest.txt"
 
 /

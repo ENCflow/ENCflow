@@ -1,0 +1,81 @@
+!======================================================================
+! gwwall 構成 bed: 河床の抵抗と同じ境に立つ薄い止水壁(3 つの抵抗の直列)
+!   構成 steady の帯 1 本で、水位 12 m の端(河道のセル)と隣のセルの境に、河床交換能の漏水係数形
+!   (f_gwbed = 2。λ_b = 2e-5 1/s、K/λ_b = 50 m)と半透水の壁(λ = 1e-5 1/s、K/λ = 100 m)の両方がある。
+!   Check_gwwall.py bed が、流量と水位を、長さ 60 + 50 + 100 m の帯水層の定常解と比べる。
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 20.0                 ! 時間刻み (s)。地下水の側方流の安定条件 25.0 s 以下
+  t0 = 0
+  tt = 300000               ! 計算終了時刻 (s)。定常に達するまで
+  dd = 10.0                 ! 移動限界水深 (m)。水位を与えるセルの水深より大きくして、地表の水を動かさない
+  dt_disp = 50000
+  dt_file = 50000
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_gwflow = '-'
+  dir_data = 'data_gwwall'
+  dir_result = 'result_bed'
+  f_output_mode = 2
+  f_out_hg = 1
+  f_disp_debug = 1
+  f_check_cfl = 0
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 3
+  ny = 13
+  dx = 5.0
+  dy = 5.0
+  f_ztype = 1
+  fn_z = 'bed_z.txt'
+  f_masktype = 0
+  fn_rw = 'bed_rw.txt'   ! 帯の両端のセル(水位を固定する)
+  f_rntype = 0
+  rn0 = 0.03
+  f_sdtype = 1
+  fn_sd = 'bed_sd.txt'   ! 陸 15 m(底 0 m)。端のセルは固定する水位の高さ
+  sy0 = 0.1
+/
+
+&list_bound_edge
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'bed_up.txt'
+  stage_eta(1) = 12.0
+  fn_stage_cell(2) = 'bed_down.txt'
+  stage_eta(2) = 8.0
+/
+
+&list_gwflow
+  f_gwvertical = 2
+  f_gwlateral = 1
+  f_gwbed = 2               ! 河床交換能の漏水係数形
+  f_gwwall = 1
+  gw_sat0 = 0.666666666666667   ! 初めの地下水位 10 m
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3.6e6
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 3600.0       ! K = 1e-3 m/s
+/
+
+&list_gwflow_bed
+  gwbed_k_mmh = 3.6e6
+  fn_gwbed_leak = 'bed_bed.txt'        ! 上流の端は 1.728 1/day、下流の端は抵抗が効かない大きな値
+/
+
+&list_gwflow_wall
+  fn_gwwall_zone = 'bed_zone.txt'
+  gwwall_leak_1d = 0.864    ! 1e-5 1/s
+/

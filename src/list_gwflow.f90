@@ -25,6 +25,8 @@ module list_gwflow
                                      ! &list_gwflow_frost。要 fn_meteo)。無効時は資源を確保しない
     integer :: f_gwbed = 0           ! 河床交換能(0:なし, 1:上限形, 2:漏水係数形(§157)。
                                      ! &list_gwflow_bed。要 fn_rw)。無効時は資源を確保しない
+    integer :: f_gwwall = 0          ! 薄い止水壁(0:なし, 1:有効。&list_gwflow_wall。
+                                     ! 要 f_gwlateral=1)。無効時は資源を確保しない(§235)
     real :: dt_gwflow = 0.0          ! 地下水計算の更新時間間隔 (s)。0なら毎ステップ
     real :: gw_sat0 = 0.0            ! 層1(土層)の初期飽和度(0〜1。既定 0 = 空)。初期の地下貯留を
                                      ! hg = gw_sat0・sy0・sd(排水可能な間隙のうち水で満ちた割合)に
@@ -51,11 +53,12 @@ subroutine list_gwflow_read(p, list)
   integer :: f_gwpump
   integer :: f_gwfrost
   integer :: f_gwbed
+  integer :: f_gwwall
   real :: dt_gwflow
   real :: gw_sat0
 
   namelist /list_gwflow/ f_gwvertical, f_gwlateral, f_gwlayer2, f_gwconduit, &
-                         f_gwpump, f_gwfrost, f_gwbed, dt_gwflow, gw_sat0
+                         f_gwpump, f_gwfrost, f_gwbed, f_gwwall, dt_gwflow, gw_sat0
 
   f_gwvertical = list%f_gwvertical
   f_gwlateral = list%f_gwlateral
@@ -64,6 +67,7 @@ subroutine list_gwflow_read(p, list)
   f_gwpump = list%f_gwpump
   f_gwfrost = list%f_gwfrost
   f_gwbed = list%f_gwbed
+  f_gwwall = list%f_gwwall
   dt_gwflow = list%dt_gwflow
   gw_sat0 = list%gw_sat0
 
@@ -81,6 +85,7 @@ subroutine list_gwflow_read(p, list)
   list%f_gwpump = f_gwpump
   list%f_gwfrost = f_gwfrost
   list%f_gwbed = f_gwbed
+  list%f_gwwall = f_gwwall
   list%dt_gwflow = dt_gwflow
   list%gw_sat0 = gw_sat0
 

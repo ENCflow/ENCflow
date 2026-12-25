@@ -273,8 +273,10 @@ band is the tolerance of criterion 4, and the solid line is the uniform-⟨b²�
   coast, and $`D`$ from the decay and the lag agrees within about 1 %; [open item 00ay](../../../docs/handoff/00ay.md)).
 - **Strip and middle column**: only the middle column of the 3-column strip is judged; planar spreading and coastlines
   oblique to the grid are not checked.
-- **The cutoff wall is impermeable**: leakage through the wall cannot be given, and this check has no tide overtopping the
-  crest. The salt on the inland side of a cutoff wall is checked in [test/gwsill](../../gwsill/en/README.md).
+- **The cutoff wall is impermeable**: the wall is represented by raising the aquifer base and does not leak, and this check has
+  no tide overtopping the crest. The tidal response across a wall that leaks is checked in
+  [test/gwwall](../../gwwall/en/README.md), and the salt on the inland side of a cutoff wall in
+  [test/gwsill](../../gwsill/en/README.md).
 
 ## How to run
 
@@ -302,6 +304,7 @@ with MPI (np = 2).
 - [Fresh/salt two-layer model](../../../docs/en/users_guide/salt.md), [model notes](../../../docs/en/users_guide/salt_models.md) §6 (groundwater sea boundary)
 - [Groundwater](../../../docs/en/users_guide/gwflow.md) (lateral flow), [tide and sea level](../../../docs/en/users_guide/tide.md)
 - Example [tidal_aquifer](../../../examples/tidal_aquifer/en/README.md) — the tidal method and the tidal response across the cutoff wall of a subsurface dam
+- [test/gwwall](../../gwwall/en/README.md) — the tidal response across a thin cutoff wall that leaks
 - [test/gwsill](../../gwsill/en/README.md), [test/freshlens](../../freshlens/en/README.md) — salt on the inland side of a cutoff wall, fresh-water lens of an island
 - developer.md §155 (this check and the example), §154 (cutoff walls and steps in the aquifer base)
 - [Open item 00au](../../../docs/handoff/00au.md) (corner conveyance of the sea boundary), [00ay](../../../docs/handoff/00ay.md) (remaining items on tidal response and subsurface dams)

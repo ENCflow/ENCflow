@@ -109,6 +109,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [freshlens/](freshlens/) | 円・楕円の島の定常の淡水レンズを Dupuit–Ghyben–Herzberg の厳密解と比べ、Strack のポテンシャルの傾きと一次の収束を確かめること(§149) | 淡塩 2 層 fn_salt・f_salt_gw(海側境界)、地下水 f_gwlateral、再開(salt_hgs0) | 解析 |
 | [gwtide/](gwtide/) | 沿岸帯水層の潮汐応答の振幅の減衰と位相の遅れ・端と止水壁での反射・平均水位の上昇が解析解に合うこと(§155) | 淡塩 2 層 fn_salt・f_salt_gw(海側境界)、潮位 fn_tide、地下水 f_gwlateral、止水壁(土層厚 fn_sd) | 解析 |
 | [gwsill/](gwsill/) | 止水壁の天端より下の塩水が壁を越えず、残った塩水が静止すること(既定の 0 との違いも。§154) | 淡塩 2 層 f_salt_sill、止水壁(土層厚 fn_sd)、地下水 f_gwlateral | 解析・自己検証 |
+| [gwwall/](gwwall/) | 漏れのある薄い止水壁を挟む潮汐応答・定常の流れ・越流・塩水くさびの抑止を、周期解と厳密解・水の収支と比べること(§235) | 薄い止水壁 f_gwwall、地下水 f_gwlateral、淡塩 2 層 f_salt_gw、河床交換能 f_gwbed、再開 | 解析 |
 | [wfshoal/](wfshoal/) | 沿岸の波浪場の海浜断面で、浅水変形・砕波・屈折・不規則波の砕波が理論や独立の離散解に合い、台帳が閉じること | 沿岸の波浪場 fn_wavefield | ref・解析 |
 | [wfshadow/](wfshadow/) | 沿岸の波浪場の 2 次元。防波堤の陰と斜めの壁の囲い。独立に実装した掃引解との一致、斜めの壁の遮断、格子方向に揃った波の陰が厳密に鋭い | 沿岸の波浪場 fn_wavefield | ref・解析 |
 | [wfreflect/](wfreflect/) | 沿岸の波浪場の反射の辺で、掃引解・直立壁の解析解と一致して反射でエネルギーが失われず、対称な地形の半分の領域が全体の北半分と一致すること | 沿岸の波浪場 fn_wavefield の wf_bc_side = 3(反射の辺) | ref・解析 |

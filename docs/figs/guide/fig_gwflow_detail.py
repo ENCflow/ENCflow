@@ -12,7 +12,9 @@ h_g/s_y・地下水位 z − s_d + h_g/s_y・容量 s_d s_y の関係(s_d = 1 m�
 クリップ)を日ごとに積算する。(d) は積雪断熱の倍率 exp(−w/w_0)。データ不要。
 図 5(gwflow_bed): 河床交換能の 2 つの形を、3 セル幅の河道の横断で比べる。(a) 上限形、(b) 漏水係数形の
 つながった河川、(c) 同じく切り離された河川(m_gwflow_bed・m_gwflow_lateral・m_gwflow_greenampt)。
-図の番号は gwflow.md の節の順(側方流動・管路連続体層・凍土・河床交換能)。
+図 6(gwflow_wall): 薄い止水壁。(a) 番号の地図と壁の立つ面(番号の大きい側のセルの値を使う。天端が帯水層の底より
+低い面には壁がない)、(b) 天端より上と下の流れの縦断(m_gwflow_wall・m_gwflow_lateral の gw_wall_factor)。
+図の番号は gwflow.md の節の順(側方流動・管路連続体層・凍土・河床交換能・薄い止水壁)。
 """
 from _terms import *
 
@@ -705,6 +707,138 @@ def build_frost(lang):
     return fig
 
 
+# ---------------------------------------------------------------- 図 6 薄い止水壁
+TW = {'ja': {
+ 'a': '(a) 番号の地図と、壁の立つ面(平面)', 'b': '(b) 天端より上と下の流れ(縦断)',
+ 'ka': [('wall', '壁の立つ面(番号の違うセルの間のすべて)'),
+        ('gap', '天端を帯水層の底より低くした面(壁がない = 切れ目)'),
+        ('cell', '漏水係数と天端の値を使うセル(番号の大きい側)'),
+        ('diag', '斜めのリンクも壁を横切る')],
+ 'na': ['番号は、計算するセルのすべて(海のセルも)に 0 以上の整数で与える。地下ダムなら、貯留域を 1、海側を 0 にする。'
+        '海のセルどうしの間には壁を立てない。'],
+ 'ground': '地盤', 'crest': '天端 $z_c$', 'base': '底 $z_b$(高い方)', 'hu': '$H_u$', 'hd': '$H_d$',
+ 'z0': '番号 0(海側)', 'z1': '番号 1(貯留域)', 'wall': '壁 $\\lambda = K_w/t_w$', 'r': '$r$', 'r1': '$1 - r$',
+ 'kb': [('over', '天端より上の割合 $r$: 壁がないときと同じに流れる'),
+        ('through', '天端より下の割合 $1 - r$: 帯水層と壁の抵抗を直列にして流れる')],
+ 'nb': ['割合 $r$ は、水頭の高い側の飽和帯の厚さで決まる。天端を与えなければ $r$ = 0 で、地下水は壁を越えない。'
+        '漏水係数が 0 なら、壁は水を通さない。',
+        '壁は水をためず、厚さはセルの幅に数えない。土層の側方流と、淡塩 2 層の塩水・海との出入りに掛かる'
+        '(風化基岩層・管路連続体層には掛からない)。'],
+ 'foot': '模式図(セルの数・水位・寸法は例)。'},
+ 'en': {
+ 'a': '(a) Number map and the faces with a wall (plan)', 'b': '(b) Flow above and below the crest (section)',
+ 'ka': [('wall', 'faces with a wall (everywhere between different numbers)'),
+        ('gap', 'faces whose crest is below the aquifer base (no wall: a gap)'),
+        ('cell', 'cells whose leakance and crest are used (the larger number)'),
+        ('diag', 'diagonal links cross the wall too')],
+ 'na': ['The numbers are integers from 0 and must be given in every active cell (sea cells included). For a '
+        'subsurface dam, give 1 to the reservoir and 0 to the seaward side. No wall stands between two sea cells.'],
+ 'ground': 'ground', 'crest': 'crest $z_c$', 'base': 'base $z_b$ (the higher)', 'hu': '$H_u$', 'hd': '$H_d$',
+ 'z0': 'number 0 (seaward)', 'z1': 'number 1 (reservoir)', 'wall': 'wall $\\lambda = K_w/t_w$', 'r': '$r$',
+ 'r1': '$1 - r$',
+ 'kb': [('over', 'share $r$ above the crest: flows as without a wall'),
+        ('through', 'share $1 - r$ below the crest: aquifer and wall in series')],
+ 'nb': ['The share $r$ is taken from the saturated thickness on the side with the higher head. Without a crest $r$ = 0 '
+        'and the groundwater never passes over the wall. With a leakance of 0 the wall lets no water through.',
+        'The wall stores no water, and its thickness is not counted in the cell size. It acts on the lateral flow of '
+        'the soil layer and on the salt water and the exchange with the sea of the two-layer salt model (not on the '
+        'weathered-bedrock and conduit layers).'],
+ 'foot': 'Schematic (number of cells, water levels and sizes are examples).'}}
+
+WALL_ZONE = [[1, 1, 1, 1, 1, 1, 1, 1, 1],
+             [1, 1, 1, 1, 1, 1, 1, 1, 1],
+             [0, 0, 0, 1, 1, 1, 1, 1, 1],
+             [0, 0, 0, 0, 0, 0, 1, 1, 1],
+             [0, 0, 0, 0, 0, 0, 0, 0, 0]]
+WALL_GAP = {(4, 2)}            # 天端を底より低くするセル(番号 1 の側。列・行)
+
+
+def wall_plan(ax, X, Y, d):
+    """番号の地図(WALL_ZONE)と、番号の境の面。"""
+    z = np.array(WALL_ZONE); ny, nx = z.shape
+    for j in range(ny):
+        for i in range(nx):
+            near = z[max(j - 1, 0):j + 2, max(i - 1, 0):i + 2]
+            gives = z[j, i] == 1 and near.min() == 0
+            rect(ax, X + i * d, Y + j * d, d, d, SAT if gives else ('#e6eef8' if z[j, i] else 'white'), zorder=1)
+            text(ax, X + (i + .2) * d, Y + (j + .24) * d, str(z[j, i]), 10.5, MUTED, ha='center', va='center')
+    grid(ax, X, Y, nx, ny, d)
+    for j in range(ny):
+        for i in range(nx):
+            for di, dj, seg in ((0, 1, ((0, 1), (1, 1))), (-1, 0, ((0, 0), (0, 1))), (1, 0, ((1, 0), (1, 1)))):
+                a, b = i + di, j + dj
+                if not (0 <= a < nx and 0 <= b < ny) or not z[j, i] > z[b, a]:
+                    continue
+                pts = [(X + (i + s[0]) * d, Y + (j + s[1]) * d) for s in seg]
+                gap = (i, j) in WALL_GAP
+                line(ax, pts, ORANGE, 1.8 if gap else 4.2, ls=(0, (1.2, 2.2)) if gap else '-', z=9)
+    line(ax, [(X + 3.5 * d, Y + 1.5 * d), (X + 2.5 * d, Y + 2.5 * d)], BLUE, 1.4, ls=(0, (4, 2)), z=12)
+    for p in ((3.5, 1.5), (2.5, 2.5)):
+        dot(ax, (X + p[0] * d, Y + p[1] * d), BLUE)
+
+
+def wall_section(ax, X, t):
+    """壁を挟む 2 つの側の縦断。左が海側(番号 0)、右が貯留域(番号 1)。"""
+    x0, xw, x1 = X, X + 330, X + 660
+    yg, yu, yc, yd, zb1, zb0, yr = 96, 160, 214, 268, 398, 424, 452
+    rect(ax, x0, yg, xw - x0, zb0 - yg, SOIL, zorder=1); rect(ax, xw, yg, x1 - xw, zb1 - yg, SOIL, zorder=1)
+    rect(ax, x0, yd, xw - x0, zb0 - yd, SAT, zorder=2); rect(ax, xw, yu, x1 - xw, zb1 - yu, SAT, zorder=2)
+    poly(ax, [(x0, zb0), (xw, zb0), (xw, zb1), (x1, zb1), (x1, yr), (x0, yr)], ROCK, 1)
+    line(ax, [(x0, yg), (x1, yg)], INK, 1.3, z=8)
+    line(ax, [(x0, zb0), (xw, zb0), (xw, zb1), (x1, zb1)], BED, 1.4, z=8)
+    line(ax, [(x0, yd), (xw, yd)], BLUE, 1.4, z=8); line(ax, [(xw, yu), (x1, yu)], BLUE, 1.4, z=8)
+    wt_mark(ax, x0 + 40, yd); text(ax, x0 + 54, yd - 6, t['hd'], 9.8, BLUE, va='bottom')
+    wt_mark(ax, xw + 70, yu); text(ax, xw + 84, yu - 6, t['hu'], 9.8, BLUE, va='bottom')
+    rect(ax, xw - 5, yc, 10, zb1 - yc, ORANGE, zorder=12)
+    line(ax, [(xw - 5, yc), (xw + 190, yc)], ORANGE, 1.0, ls=(0, (3, 2)), z=9)
+    text(ax, xw + 14, yc + 6, t['crest'], 9.8, ORANGE)
+    text(ax, xw - 14, zb1 - 8, t['wall'], 9.8, ORANGE, ha='right', va='bottom')
+    text(ax, x1 - 6, zb1 + 8, t['base'], 9.2, INK, ha='right')
+    text(ax, x0 + 6, yg - 6, t['ground'], 9.2, INK, va='bottom')
+    text(ax, (x0 + xw) / 2, yr + 10, t['z0'], 9.6, MUTED, ha='center'); text(ax, (xw + x1) / 2, yr + 10, t['z1'], 9.6, MUTED, ha='center')
+    arrow(ax, [(xw + 60, (yu + yc) / 2 + 2), (xw - 70, (yu + yc) / 2 + 2)], GREEN, 2.4, size=13, z=14)
+    arrow(ax, [(xw + 60, 330), (xw - 70, 330)], BLUE, 1.6, size=11, z=14)
+    for a, b, k in ((yu, yc, 'r'), (yc, zb1, 'r1')):
+        vdim(ax, xw + 176, a, b, MUTED, 1.0); text(ax, xw + 186, (a + b) / 2, t[k], 9.8, MUTED, va='center')
+    return yr + 40
+
+
+def wall_key(ax, x, y, items, width):
+    """凡例: 壁・切れ目・値を使うセル・斜めのリンク・越える流れ・通り抜ける流れ。次の行の y を返す。"""
+    for kind, label in items:
+        yc = y + 11
+        if kind == 'wall':
+            line(ax, [(x, yc), (x + 44, yc)], ORANGE, 4.2, z=9)
+        elif kind == 'gap':
+            line(ax, [(x, yc), (x + 44, yc)], ORANGE, 1.8, ls=(0, (1.2, 2.2)), z=9)
+        elif kind == 'cell':
+            rect(ax, x + 10, yc - 11, 24, 22, SAT, edge=RULE)
+        elif kind == 'diag':
+            line(ax, [(x, yc), (x + 44, yc)], BLUE, 1.4, ls=(0, (4, 2)), z=9)
+        else:
+            arrow(ax, [(x + 44, yc), (x, yc)], GREEN if kind == 'over' else BLUE, 2.2 if kind == 'over' else 1.6, size=11)
+        y = mparagraph(ax, x + 56, y, label, width - 56, 9.6, INK) + 8
+    return y
+
+
+def build_wall(lang):
+    t = TW[lang]
+    fig, ax = canvas(900)
+    text(ax, 48, 24, t['a'], 12, weight='bold'); text(ax, 960, 24, t['b'], 12, weight='bold')
+    d = 78
+    wall_plan(ax, 48, 76, d)
+    ya = wall_key(ax, 48, 76 + 5 * d + 20, t['ka'], 790)
+    ya = notes(ax, 48, ya + 6, t['na'], 790, 9.4, MUTED)
+    yb = wall_section(ax, 1000, t)
+    yb = wall_key(ax, 960, yb + 8, t['kb'], 790)
+    yb = notes(ax, 960, yb + 6, t['nb'], 790, 9.4, MUTED)
+    y = max(ya, yb) + 10
+    line(ax, [(48, y), (1752, y)], RULE, .9)
+    text(ax, 48, y + 12, t['foot'], 9.0, MUTED)
+    fit_height(fig, ax, y + 48)
+    return fig
+
+
 def draw(lang):
     out = []
     with drawing_style():
@@ -712,4 +846,5 @@ def draw(lang):
         out.append(export(build_conduit(lang), 'gwflow_conduit', lang))
         out.append(export(build_frost(lang), 'gwflow_frost', lang))
         out.append(export(build_bed(lang), 'gwflow_bed', lang))
+        out.append(export(build_wall(lang), 'gwflow_wall', lang))
     return out[-1]

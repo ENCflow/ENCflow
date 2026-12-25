@@ -13,7 +13,10 @@ m_gwflow_lateral の初期化の検査と同じ式)。
 Δs = 10 m・gwc_eps_h = 0.01 m)、(b) 枡 1 個あたりの地表交換(既定の gwc_cw・gwc_co の堰式とオリフィス式)。
 図 5(gwflow_models_linepipe): 1 セル幅の線として置く管。(a) 軸の向き、(b) 斜めの向き(既定の gwc_diagratio
 で 8 本の通過幅はどれも 0.414Δ)、(c) 線に沿って運べる流量(developer.md §125 の値)。
-図の番号は gwflow_models.md の節の順(§1、§3、§4、§6、§6)。データ不要。
+図 6(gwflow_models_wall): 薄い止水壁。(a) 壁を挟む潮汐の振幅の比と遅れ(壁の内側の帯水層が無限に続くときの
+解析解)、(b) 壁の天端を越える流れの余分の長さ(2 次元の理論)とセルごとの扱いの比較、(c) 格子に対して斜めの
+壁の漏れの割り増し(壁を横切るリンクの数え上げ)。
+図の番号は gwflow_models.md の節の順(§1、§3、§4、§6、§6、§10)。データ不要。
 """
 from _terms import *
 from fig_gwflow_detail import fit_height, notes, wt_mark, biarrow, vdim, poly, SAT, ROCK
@@ -606,6 +609,111 @@ def build_linepipe(lang):
     return fig
 
 
+# ---------------------------------------------------------------- 図 6 薄い止水壁
+TIDE = 2 * np.pi / (12.4206 * 3600)                    # M2 の角振動数 (1/s)
+WALL_K, WALL_SY, WALL_B, WALL_T = 1.0e-3, 0.09, 40.0, 0.55     # (a) の例の帯水層と壁の厚さ
+DIAG = 1.0 / 3.0                                       # 斜めの配分(gw_diagratio の既定)
+
+
+def tide_wall(x):
+    """壁を挟む振幅の比と、周期に対する遅れ。x = λ/√(ω s_y K/(2b))。"""
+    ratio = 1 / (1 + (1 + 1j) / x)
+    return np.abs(ratio), -np.angle(ratio) / (2 * np.pi)
+
+
+def over_loss(s):
+    """上の割合 s だけが開いた薄い壁の余分の長さ ℓ/T(平行な底と水面の間の 2 次元の流れ)。"""
+    return 4 / np.pi * np.log(1 / np.sin(np.pi * s / 2))
+
+
+def stair(theta, d):
+    """格子に対して θ(0〜45°)傾いた壁の漏れの、実際の長さの壁に対する倍率。"""
+    return np.cos(theta) + (1 - d) * np.sin(theta)
+
+
+TW = {'ja': {
+ 'a': '(a) 壁を挟む潮汐の比と遅れ', 'b': '(b) 天端を越える流れの余分の長さ', 'c': '(c) 斜めの壁の漏れの割り増し',
+ 'ya1': '振幅の比', 'ya2': '遅れ / 周期', 'xa': '$\\lambda\\,/\\sqrt{\\omega s_y K/(2b)}$',
+ 'eighth': '上限 1/8', 'kw': '$K_w$ = {} m/s',
+ 'xb': '天端より上の割合 $s$', 'yb': '余分の長さ / 厚さ $\\ell/T$', 'theory': '2 次元の理論',
+ 'cell': '$\\Delta(1/s - 1)$、$\\Delta/T$ = {}',
+ 'xc': '格子の軸と壁の角度 $\\theta$ (°)', 'yc': '漏れの倍率 $c$', 'eight': '8 方向のリンク($d$ = 1/3)',
+ 'four': '4 方向のリンクだけ(階段の長さ)',
+ 'na': '点は、帯水層 $K$ = 1e-3 m/s・$s_y$ = 0.09・$b$ = 40 m、壁の厚さ 0.55 m、M2 分潮の例。どこも同じように漏れる壁では、'
+       '遅れは周期の 1/8(M2 で 1.55 時間)を超えない。',
+ 'nb': 'セルごとに天端の上と下を分ける扱い(色の線)の損失はセルの幅に比例するので、理論と等しくなるのは'
+       ' $\\Delta/T$ が 0.15〜0.45 のとき。',
+ 'nc': '壁を横切るリンクを数えた倍率。漏れを壁の実際の長さに合わせるには、漏水係数を $c$ で割る。',
+ 'foot': '式から描いたグラフ(計算結果ではない)。'},
+ 'en': {
+ 'a': '(a) Tidal ratio and lag across the wall', 'b': '(b) Extra length of the flow over the crest',
+ 'c': '(c) Extra leakage of an oblique wall',
+ 'ya1': 'amplitude ratio', 'ya2': 'lag / period', 'xa': '$\\lambda\\,/\\sqrt{\\omega s_y K/(2b)}$',
+ 'eighth': 'limit 1/8', 'kw': '$K_w$ = {} m/s',
+ 'xb': 'share above the crest $s$', 'yb': 'extra length / thickness $\\ell/T$', 'theory': '2-D theory',
+ 'cell': '$\\Delta(1/s - 1)$, $\\Delta/T$ = {}',
+ 'xc': 'angle between wall and grid axis $\\theta$ (°)', 'yc': 'leakage factor $c$', 'eight': 'links in 8 directions ($d$ = 1/3)',
+ 'four': 'links in 4 directions only (staircase length)',
+ 'na': 'Dots: aquifer with $K$ = 1e-3 m/s, $s_y$ = 0.09 and $b$ = 40 m, wall 0.55 m thick, M2 constituent. For a wall that leaks '
+       'uniformly the lag never exceeds 1/8 of the period (1.55 hours for M2).',
+ 'nb': 'Splitting the flow above and below the crest cell by cell (coloured lines) gives a loss proportional to the cell '
+       'size; it equals the theory for $\\Delta/T$ of 0.15 to 0.45.',
+ 'nc': 'Factor obtained by counting the links that cross the wall. Divide the leakance by $c$ to match the leakage of '
+       'the real wall length.',
+ 'foot': 'Graphs drawn from the formulas (not computed results).'}}
+
+
+def build_wall(lang):
+    t = TW[lang]
+    fig, ax = canvas(900)
+    for x, key in ((48, 'a'), (648, 'b'), (1248, 'c')):
+        text(ax, x, 24, t[key], 12, weight='bold')
+    X = np.logspace(-3, 2, 300); ratio, lag = tide_wall(X)
+    a1 = plot_axes(fig, 140, 74, 410, 250); a2 = plot_axes(fig, 140, 350, 410, 120)
+    a1.plot(X, ratio, color=BLUE, lw=2.0); a2.plot(X, lag, color=BLUE, lw=2.0)
+    a2.axhline(1 / 8, color=MUTED, lw=1.0, ls=':')
+    a2.text(80, 1 / 8 + .004, t['eighth'], fontsize=8.8, color=MUTED, ha='right', va='bottom')
+    for kw, label in ((1e-8, '1e-8'), (1e-7, '1e-7'), (1e-6, '1e-6')):
+        xw = kw / WALL_T / np.sqrt(TIDE * WALL_SY * WALL_K / (2 * WALL_B)); rw, lw_ = tide_wall(xw)
+        for a, v in ((a1, rw), (a2, lw_)):
+            a.plot([xw], [v], 'o', ms=6.5, color=BLUE, mec='white', mew=1.2, zorder=6)
+        a1.annotate(t['kw'].format(label), (xw, rw), textcoords='offset points', xytext=(9, -4), fontsize=9, color=INK,
+                    va='top')
+    a1.set_xscale('log'); a1.set_yscale('log'); a2.set_xscale('log')
+    a1.set(xlim=(1e-3, 1e2), ylim=(1.5e-4, 1.5)); a2.set(xlim=(1e-3, 1e2), ylim=(0, .15))
+    a1.set_xticklabels([]); a1.set_ylabel(t['ya1'], fontsize=10); a2.set_ylabel(t['ya2'], fontsize=10)
+    a2.set_xlabel(t['xa'], fontsize=10.5)
+    s = np.linspace(.03, 1, 300)
+    b = plot_axes(fig, 730, 74, 420, 396)
+    cells = ((.1, BLUE), (.4, GREEN), (2.0, ORANGE))
+    for dt, col in cells:
+        b.plot(s, dt * (1 / s - 1), color=col, lw=1.8)
+    b.plot(s, over_loss(s), color=INK, lw=2.6)
+    b.set(xlim=(0, 1), ylim=(0, 4)); b.set_xlabel(t['xb'], fontsize=10); b.set_ylabel(t['yb'], fontsize=10)
+    c = plot_axes(fig, 1330, 74, 420, 396)
+    th = np.linspace(0, 45, 200)
+    c.plot(th, stair(np.radians(th), 0.0), color=MUTED, lw=1.6, ls=(0, (5, 3)))
+    c.plot(th, stair(np.radians(th), DIAG), color=BLUE, lw=2.0)
+    c.set(xlim=(0, 45), ylim=(1, 1.45), xticks=(0, 10, 20, 30, 40)); c.set_xlabel(t['xc'], fontsize=10)
+    c.set_ylabel(t['yc'], fontsize=10)
+    for q in (a1, a2, b, c):
+        q.grid(True, which='major', color=RULE, lw=.6); q.set_axisbelow(True)
+    y0 = 560
+    ya = y0
+    yb = y0
+    for col, lw_, label in [(INK, 2.6, t['theory'])] + [(q[1], 1.8, t['cell'].format(q[0])) for q in cells]:
+        line(ax, [(648, yb + 11), (692, yb + 11)], col, lw_); text(ax, 704, yb, label, 9.6); yb += 30
+    yc = y0
+    for col, lw_, ls, label in ((BLUE, 2.0, '-', t['eight']), (MUTED, 1.6, (0, (5, 3)), t['four'])):
+        line(ax, [(1248, yc + 11), (1292, yc + 11)], col, lw_, ls=ls); text(ax, 1304, yc, label, 9.6); yc += 30
+    y = max(notes(ax, x, v + 8, [t[k]], 510, 9.4, MUTED) for x, v, k in ((48, ya - 8, 'na'), (648, yb, 'nb'), (1248, yc, 'nc')))
+    y += 8
+    line(ax, [(48, y), (1752, y)], RULE, .9)
+    text(ax, 48, y + 12, t['foot'], 9.0, MUTED)
+    fit_height(fig, ax, y + 48)
+    return fig
+
+
 def draw(lang):
     out = []
     with drawing_style():
@@ -614,4 +722,5 @@ def draw(lang):
         out.append(export(build_dtlimit(lang), 'gwflow_models_dtlimit', lang))
         out.append(export(build_conduit_law(lang), 'gwflow_models_conduit_law', lang))
         out.append(export(build_linepipe(lang), 'gwflow_models_linepipe', lang))
+        out.append(export(build_wall(lang), 'gwflow_models_wall', lang))
     return out[-1]
