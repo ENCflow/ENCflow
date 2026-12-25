@@ -10,7 +10,7 @@ bucket, Green-Ampt, lateral flow, weathered bedrock layer, conduit
 continuum layer, well pumping, frozen ground, streambed exchange and thin cutoff walls. The implementation is in
 `src/m_gwflow*.f90` (one module per model); the design history is in
 docs/handoff_gwflow_tani.md, docs/gwconduit_plan.md and developer.md §16,
-§46, §64, §192 and §231.
+§46, §64, §192 and §233.
 
 **Contents**
 

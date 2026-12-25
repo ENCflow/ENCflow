@@ -280,7 +280,7 @@ factor of the same form as for the total, $`F = r + (1 - r)f`$ ($`f`$ is the fac
 in series; [groundwater models](gwflow_models.md#10-thin-cutoff-wall-f_gwwall--1) §10). For the total, $`r`$ is the fraction of the
 groundwater above the crest on the side with the higher head; for the salt zone it is the fraction of the salt water above the
 crest on the side with the higher Φs. If the interface is lower than the crest, only the leakage of the wall lets salt water
-through, and the fresh water above the crest flows as if there were no wall. This is our own simplification (developer.md §231, in
+through, and the fresh water above the crest flows as if there were no wall. This is our own simplification (developer.md §233, in
 Japanese).
 
 **Steps in the aquifer base (f_salt_sill).** When the aquifer bases of neighbouring cells differ by a step (as when the

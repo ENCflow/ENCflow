@@ -128,7 +128,7 @@ module m_gwflow_lateral
   !   距離、斜めのリンクは中心間距離/√2。正方格子では界面を横切る全リンクに同じ係数
   !   が掛かり、合計の通水能が帯水層 Δ と河岸の抵抗 K_sh/λ の直列になる)。λ = 0 は不透
   !
-  ! 【薄い止水壁(f_gwwall。§231。2026-12-25)】
+  ! 【薄い止水壁(f_gwwall。§233。2026-12-25)】
   !   s%gwwlk が確保済みのとき、層1(to_surface)のループ1で、壁のあるエッジ
   !   (λ >= 0)の Darcy 流量に gw_wall_factor の係数を掛ける: 上流側の水の天端より
   !   上の割合はそのまま流れ、下の割合は帯水層 K_sh/d⊥ と壁 λ の直列の抵抗を通る
@@ -735,7 +735,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 薄い止水壁(f_gwwall。§231)のあるエッジの流量に掛ける係数(0〜1)
+! 薄い止水壁(f_gwwall。§233)のあるエッジの流量に掛ける係数(0〜1)
 !   F = r + (1 − r)·λ/(λ + g)、 r = (top − crest)/(top − base)
 !   base は両側の帯水層の底の高い方(界面の底)、r は上流側の水のうち天端より上に
 !   ある厚さの割合。天端より上の水は壁がないときと同じに、天端より下の水は帯水層
@@ -804,7 +804,7 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
   rdn(3) = rdn(3) * sqrt(2.0)
   ! 塞がれた斜めの配分の振り替え(f_gw_opening = 1。§16.6): 表があれば有効通過幅を使う
   do_open = allocated(glt%wlo)
-  ! 薄い止水壁(f_gwwall = 1。§231): 層1のみ。壁を横切る斜めの配分も振り替えた通過幅の表
+  ! 薄い止水壁(f_gwwall = 1。§233): 層1のみ。壁を横切る斜めの配分も振り替えた通過幅の表
   ! s%gwwwl は、f_gw_opening = 1 のときだけある。無効時は分岐に入らない
   do_wall = lay%to_surface .and. allocated(s%gwwlk)
   do_wallw = do_wall .and. allocated(s%gwwwl)
@@ -869,7 +869,7 @@ subroutine lateral_core(glt, g, s, hg, lay, dts, cg, rginv)
                   if (do_wallw) wle = s%gwwwl(k, i+die(k), j+dje(k))
                   ! エッジ流量(書き手 c から k 近傍 n に向かい正)
                   gq = lay%ksh * hgw_e * (hc0 - hn0) * glt%rdr(k) * wle
-                  ! 薄い止水壁(§231): 天端より下を通る割合に、帯水層と壁の直列の抵抗を掛ける
+                  ! 薄い止水壁(§233): 天端より下を通る割合に、帯水層と壁の直列の抵抗を掛ける
                   if (do_wall) then
                     lkw = s%gwwlk(k, i+die(k), j+dje(k))
                     if (lkw >= 0.0) then

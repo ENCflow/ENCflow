@@ -265,7 +265,7 @@ reference は持たず、合否は `Check_gwwall.py` の検定で決まります
 - [地下水モデルの解説 §10](../../docs/users_guide/gwflow_models.md#10-薄い止水壁f_gwwall--1) — 式、斜めの壁と天端を越える流れの精度
 - [地下水の章](../../docs/users_guide/gwflow.md#薄い止水壁f_gwwall1list_gwflow_wall) — `f_gwwall`、`gwwall_leak_1d`、`gwwall_crest`、番号の地図
 - [淡塩2層の章](../../docs/users_guide/salt.md#止水壁と帯水層の底の段f_salt_sill) — 壁の列の底を上げて表す止水壁との使い分け
-- developer.md §231(この機能と検定の記録)
+- developer.md §233(この機能と検定の記録)
 - [test/gwbed](../gwbed/README.md)・[test/gwbank](../gwbank/README.md)(河床交換能の漏水係数形)・[test/gwtide](../gwtide/README.md)
   (潮汐応答)・[test/gwsill](../gwsill/README.md)(底を上げた止水壁の内陸側の塩水)
 - 例題 [subsurface_dam](../../examples/subsurface_dam/README.md)(地下ダムの止水壁を挟む潮汐応答を、観測と比べる)

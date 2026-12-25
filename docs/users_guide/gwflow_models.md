@@ -6,7 +6,7 @@
 風化基岩層、管路連続体層、井戸揚水、凍土、河床交換能、薄い止水壁 — の式と既定値の根拠、
 参考にした他モデルをまとめます。実装は `src/m_gwflow*.f90`
 (モデルごとのモジュール)で、設計の経緯は docs/handoff_gwflow_tani.md、
-docs/gwconduit_plan.md と developer.md §16・§46・§64・§192・§231 にあります。
+docs/gwconduit_plan.md と developer.md §16・§46・§64・§192・§233 にあります。
 
 **目次**
 

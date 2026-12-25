@@ -1,5 +1,5 @@
 #!/bin/bash
-# gwwall: 逐次実行 + 検定(薄い止水壁 f_gwwall を理論と比べる。developer.md §231)
+# gwwall: 逐次実行 + 検定(薄い止水壁 f_gwwall を理論と比べる。developer.md §233)
 #   ./Run.sh
 # reference は持たない(合否は Check_gwwall.py の検定)。
 #   構成 tide(param_tide.txt → result_tide): 半透水・不透の壁を挟む潮汐応答(周期解)

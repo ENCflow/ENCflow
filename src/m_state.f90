@@ -519,7 +519,7 @@ module m_state
                                         ! 係数。層1の側方流・塩水 zone・海側境界が、壁のある
                                         ! エッジの流量に直列抵抗の係数を掛ける
                                         ! (m_gwflow_lateral の gw_wall_factor)。確保は
-                                        ! gwflow_wall_init(f_gwwall=1 のみ)。§231)
+                                        ! gwflow_wall_init(f_gwwall=1 のみ)。§233)
     real, allocatable :: gwwcr(:,:,:)   ! 同じ壁の天端の標高 (m。エッジごと。同上)
     real, allocatable :: gwwwl(:,:,:)   ! 壁を横切る斜めの配分を壁沿いの軸エッジへ振り替えた
                                         ! 有効通過幅 (m。エッジごと。f_gwwall=1 かつ

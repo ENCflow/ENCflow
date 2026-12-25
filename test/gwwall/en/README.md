@@ -301,7 +301,7 @@ serial case and MPI (np = 2). `Check_gwwall.py` runs on the CI machines, so it u
   `gwwall_leak_1d`, `gwwall_crest`, the number map
 - [Chapter on the two-layer salt model](../../../docs/en/users_guide/salt.md#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill) — when to represent a cutoff wall by raising
   the aquifer base of a column of cells instead
-- developer.md §231 (record of this feature and test, in Japanese)
+- developer.md §233 (record of this feature and test, in Japanese)
 - [test/gwbed](../../gwbed/en/README.md), [test/gwbank](../../gwbank/en/README.md) (leakance form of the streambed exchange),
   [test/gwtide](../../gwtide/en/README.md) (tidal response), [test/gwsill](../../gwsill/en/README.md) (salt water inland of
   a cutoff wall made by raising the base)
