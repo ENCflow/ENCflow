@@ -721,24 +721,31 @@ end subroutine
 !     スロットを運ばないため、この冗長書きが RK の他セル面参照の
 !     ランク数不変性の条件になる。南北辺の面はスロット行 0 / ny で
 !     端ランクの単独所有(冗長書き不要)
+!   - 初期化の呼び出し(initial = 真)では、側方 Neumann の面にだけ、運動方程式を
+!     解いた値でなく、初めの流速と、それに見合う流量を置く(init_neumann_face。§233)。
+!     ほかの型の面は、初めの水深から決まる流量(時間ループの中と同じ式)
 !----------------------------------------------------------------------
-module subroutine boundary_uvmn(p, g, b, s, sx)
+module subroutine boundary_uvmn(p, g, b, s, sx, initial)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_boundary), intent(in) :: b
   type(t_state), intent(in) :: s
   type(t_enc_status), intent(inout) :: sx
+  logical, intent(in), optional :: initial    ! 初期化の呼び出しか(省略時は偽)
 
   integer :: i, j
   integer :: ifl, m, k, sd, ie, je
   integer :: ncseg
   real :: qw, qwm, wsum, hmx, frw, alpha, h, hc, he, uve1, mne1
-  logical :: blend
+  logical :: blend, ini
   ! 各辺を横切る面の方位(1番目が法線、2・3番目が斜め)
   integer, parameter :: kfw(1:3) = [4, 1, 6]   ! 西辺(セル (1,j))
   integer, parameter :: kfe(1:3) = [5, 3, 8]   ! 東辺(セル (nx,j))
   integer, parameter :: kfn(1:3) = [2, 1, 3]   ! 北辺(セル (i,1))
   integer, parameter :: kfs(1:3) = [7, 6, 8]   ! 南辺(セル (i,ny))
+
+  ini = .false.
+  if (present(initial)) ini = initial
 
   ! ==== 節1: 外縁4辺の辺境界(簡易流出) ====
   if (bcs%have_open_bc) then
@@ -757,7 +764,7 @@ module subroutine boundary_uvmn(p, g, b, s, sx)
     ! 命令列を変えないよう、振り分けは辺ごとにここで行う(§90)
     if (bcs%f_bc_side(e_side_w) == e_bc_neumann) then
       do j = max(dcp%js - 1, 1), min(dcp%je + 1, dcp%ny_g)
-        call put_neumann_faces(p, g, s, sx, 1, j, kfw)
+        call put_neumann_faces(p, g, s, sx, 1, j, kfw, ini)
       end do
     else if (bcs%f_bc_side(e_side_w) /= e_bc_wall) then
       do j = max(dcp%js - 1, 1), min(dcp%je + 1, dcp%ny_g)
@@ -766,7 +773,7 @@ module subroutine boundary_uvmn(p, g, b, s, sx)
     end if
     if (bcs%f_bc_side(e_side_e) == e_bc_neumann) then
       do j = max(dcp%js - 1, 1), min(dcp%je + 1, dcp%ny_g)
-        call put_neumann_faces(p, g, s, sx, dcp%nx_g, j, kfe)
+        call put_neumann_faces(p, g, s, sx, dcp%nx_g, j, kfe, ini)
       end do
     else if (bcs%f_bc_side(e_side_e) /= e_bc_wall) then
       do j = max(dcp%js - 1, 1), min(dcp%je + 1, dcp%ny_g)
@@ -776,10 +783,11 @@ module subroutine boundary_uvmn(p, g, b, s, sx)
 
     ! 北辺・南辺(行の所有ランクのみ。判定は全ランクが同一コードで実行)
     ! 角の斜め面は複数辺のループが書く(idempotent: 辺の条件が同型なら
-    ! 同値。異なる場合は後に処理される N/S 辺の式が有効になる)
+    ! 同値。異なる場合は後に処理される N/S 辺の式が有効になる)。側方 Neumann の
+    ! 面は前の値から 1 ステップ進めるので、2 回書かない(put_neumann_faces。§233)
     if (bcs%f_bc_side(e_side_n) == e_bc_neumann .and. dcp%js <= 1 .and. 1 <= dcp%je) then
       do i = g%wx(1,1), g%wx(2,1)
-        call put_neumann_faces(p, g, s, sx, i, 1, kfn)
+        call put_neumann_faces(p, g, s, sx, i, 1, kfn, ini)
       end do
     else if (bcs%f_bc_side(e_side_n) /= e_bc_wall .and. dcp%js <= 1 .and. 1 <= dcp%je) then
       do i = g%wx(1,1), g%wx(2,1)
@@ -788,7 +796,7 @@ module subroutine boundary_uvmn(p, g, b, s, sx)
     end if
     if (bcs%f_bc_side(e_side_s) == e_bc_neumann .and. dcp%js <= dcp%ny_g .and. dcp%ny_g <= dcp%je) then
       do i = g%wx(1,dcp%ny_g), g%wx(2,dcp%ny_g)
-        call put_neumann_faces(p, g, s, sx, i, dcp%ny_g, kfs)
+        call put_neumann_faces(p, g, s, sx, i, dcp%ny_g, kfs, ini)
       end do
     else if (bcs%f_bc_side(e_side_s) /= e_bc_wall .and. dcp%js <= dcp%ny_g .and. dcp%ny_g <= dcp%je) then
       do i = g%wx(1,dcp%ny_g), g%wx(2,dcp%ny_g)
@@ -1163,16 +1171,22 @@ end subroutine
 ! 書き込み範囲)。海セル(fn_sw)の面だけは、put_bc_faces と違って、ほかのセルと同じに書く: 内部の
 ! 面の運動方程式(momentum)が海セルの辺も解いていて、適応的ルンゲクッタの途中の段(calc_kth_flux)が、
 ! 相手の海セルに出入りする流量をすべて読むため(書かないと、海のとなりの辺の行だけ値が違う。§231)。
+! 初期化の呼び出し(ini = 真)では、同じ面に、初めの流速と流量を置く(init_neumann_face。§233)。
+! 角の斜めの面は、2 つの辺がどちらも型 3 のときだけ、西・東の辺の番で 1 回書く(北・南の辺の番でも書くと、1 ステップに
+! 2 回進み、摩擦などが 2 倍にかかる)。もう一方が別の型なら、その型の式の値のままにする(辺に沿って、ほかの行・列の面と
+! 同じ値になる。§233)。
 ! 従来の型の put_bc_faces とは呼び出し元(boundary_uvmn)で分ける(§90)
 !----------------------------------------------------------------------
-subroutine put_neumann_faces(p, g, s, sx, i, j, kf)
+subroutine put_neumann_faces(p, g, s, sx, i, j, kf, ini)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
   type(t_enc_status), intent(inout) :: sx
   integer, intent(in) :: i, j
   integer, intent(in) :: kf(1:3)
-  integer :: m, k, in, jn, ie, je
+  logical, intent(in) :: ini
+  integer :: m, k, in, jn, ie, je, im, jm
+  logical :: ok
 
   if (g%x(i,j) <= 0) return
   do m = 1, 3
@@ -1180,11 +1194,42 @@ subroutine put_neumann_faces(p, g, s, sx, i, j, kf)
     in = i + din(k)
     jn = j + djn(k)
     if (.not. bc_open_face(in, jn)) cycle
+    if ((in < 1 .or. in > dcp%nx_g) .and. (jn < 1 .or. jn > dcp%ny_g)) then
+      call bc_neumann_cell(in, jn, ok, im, jm)     ! 角の斜めの面(ok = 2 つの辺がどちらも型 3)
+      if (.not. ok .or. din(kf(1)) == 0) cycle
+    end if
     ie = i + die(k)
     je = j + dje(k)
     if (je < dcp%js - 1 .or. je > dcp%je) cycle
-    call put_neumann_face(p, g, s, sx, i, j, k, in, jn, ie, je)
+    if (ini) then
+      call init_neumann_face(p, s, sx, i, j, k, in, jn, ie, je)
+    else
+      call put_neumann_face(p, g, s, sx, i, j, k, in, jn, ie, je)
+    end if
   end do
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 側方 Neumann の境界面の、初めの流速と流量(put_neumann_faces が初期化のときに面ごとに呼ぶ。§233)
+!   内部の面(init_enc_status)と同じ規則で、相手を鏡像セルにする: 流速は、自セルと鏡像セルの初めの流速の平均を
+!   面の向きに射影した値、流量は uv·he(init_edge_mn)。運動方程式を静止から 1 ステップ解いた値を置くと、初めの流速
+!   (u0・v0)を与えた計算で、辺の面だけが止まった状態から始まり、辺が壁のように働いて水位と流れが大きく変わる
+!----------------------------------------------------------------------
+subroutine init_neumann_face(p, s, sx, i, j, k, in, jn, ie, je)
+  type(t_sysparam), intent(in) :: p
+  type(t_state), intent(in) :: s
+  type(t_enc_status), intent(inout) :: sx
+  integer, intent(in) :: i, j, k, in, jn, ie, je
+  integer :: im, jm                ! 鏡像セル
+  real :: ue, ve, uve
+  im = min(max(in, 1), dcp%nx_g)
+  jm = min(max(jn, 1), dcp%ny_g)
+  ue = (s%u(i,j) + s%u(im,jm)) / 2
+  ve = (s%v(i,j) + s%v(im,jm)) / 2
+  uve = ue * geo%n8x(k) + ve * geo%n8y(k)
+  sx%uv(ke(k), ie, je) = sign_e(k) * uve
+  sx%mn1(ke(k), ie, je) = sign_e(k) * init_edge_mn(p, s, i, j, k, im, jm, uve)
 end subroutine
 
 

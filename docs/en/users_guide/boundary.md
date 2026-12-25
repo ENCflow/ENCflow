@@ -441,8 +441,10 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   the bed of the inlet and the feed ledger closes to machine precision.
 - [test/stageside](../../../test/stageside/en/README.md): check that water flowing out of a column of prescribed-level
   cells, sources or sea cells next to lateral Neumann edges, and water flowing into sea cells, becomes steady and uniform
-  alongshore (also records the velocity-head limit of prescribed-level cells), and that the result of a collapsing mound of
-  water does not depend on the direction of the lateral Neumann edges.
+  alongshore (also records the velocity-head limit of prescribed-level cells), that the result of a collapsing mound of
+  water does not depend on the direction of the lateral Neumann edges, that a uniform flow that crosses the edges obliquely
+  decays by bed friction alone, and that the flow and the concentration on a beach with a rising and falling sea level are
+  uniform alongshore.
 - [test/wfcurrent](../../../test/wfcurrent/en/README.md): check that a wave-driven longshore current passes through
   lateral Neumann edges and that the results do not change with the orientation of the boundaries and the grid or with the way
   the shore is represented.
@@ -479,21 +481,16 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   overflow in the rows at the two opposite edges was 1.21 and 0.50 times that of the inner rows (while the level is below the
   crest, an oblique wall passes no water either; [test/wallflow](../../../test/wallflow/en/README.md)). Keep the reach whose
   overflow you want to examine away from the edge.
-- **A flow across a lateral Neumann (type 3) edge cannot be given by the initial velocity**: the initial velocity (`u0`,
-  `v0`; [initial conditions chapter](initial.md)) does not enter the faces of the edge, which start from a velocity of 0, so
-  the initial flow stops at the edge as if it met a wall. In a trial with a uniform flow of 0.4 m/s over a level bed at a
-  depth of 2 m, a flow that should only decay uniformly by friction (0.38 m/s after 60 s) raised and lowered the water level
-  next to the edges by 0.2 m within 10 s and reversed within a minute. Let a flow that crosses a type 3 edge start from
-  still water, and drive it by waves, wind or other boundary conditions.
 - **In the rows at a lateral Neumann (type 3) edge, small differences from the rows further inside can remain even in a flow
-  that is uniform alongshore**: the first time step of a computation, the cap on the depth at the waterline
-  (`f_dry_head_cap`) and horizontal mixing (`wq_diff`) are treated slightly differently at the faces of the edge and at the
-  faces inside. In trials, the difference was at most 1 cm in depth over the first few seconds of a run whose initial water
-  level has a step of 0.3 m (1 mm after a minute), 1 mm in depth and 1 cm/s in velocity at the waterline of a run in which
-  water climbs a uniform beach, and 1 mg/L in a run with an inflow of sea water with a concentration of 100 mg/L. Keep the
-  reach in which you look at differences of this size away from the edge. The old advection scheme
+  that is uniform alongshore**: two of the default rules of the advection term, `f_advection_donor = 4` and
+  `f_advection_lateral = 2`, do not act at the faces of the edge ([advection schemes](advection.md) §4.4). The difference
+  appears where the flow changes abruptly next to the edge, as at the shoreline. In a run on a beach whose sea level rises and
+  falls by 0.6 m within 12 minutes, it was at most 0.3 mm in depth and 4 mm/s in velocity (w4 of
+  [test/stageside](../../../test/stageside/en/README.md)). With both set to 0 there is no difference (w0 of the same case).
+  The treatment of step edges (`f_overfall = 1`; [overflow and drops](overflow.md)) does not act at the faces of the edge
+  either. Keep the reach in which you look at differences of this size away from the edge. The old advection scheme
   (`f_advection_scheme = 1`) takes the advection term as 0 in the cells at the edge, and the difference is far larger (1 m/s
-  in velocity in the trial on the same beach).
+  in velocity in a trial on a similar beach).
 - **Long-wave radiation (type 2) passes without reflection only small-amplitude long waves that reach the edge at normal
   incidence**: a wave arriving obliquely is partly reflected (for a plane linear long wave, 7 % of the amplitude at 30°
   from the normal, 17 % at 45° and 33 % at 60°; the formula is in §5 of the [explanation](hydraulics.md#5-edge-boundaries)).

@@ -248,12 +248,15 @@ between wet cells (mixing coefficient D). Use it to represent, with one coeffici
 horizontal mixing by wind and eddies in lakes, bays and wide rivers.
 
 - It does not act towards dry cells, the sea cells of the sea mask, or the outside of the domain
-  (a face that passes no water passes no substance). The edges of virtual walls (channel levees,
-  seawalls, and the bunds and outlets of paddy plots) pass no mixing either, even during overflow
-  (advection counts what the water flowing over the wall carries; an open breach is not a wall).
+  (a face that passes no water passes no substance), except at a side Neumann edge (next item). The
+  edges of virtual walls (channel levees, seawalls, and the bunds and outlets of paddy plots) pass no
+  mixing either, even during overflow (advection counts what the water flowing over the wall carries;
+  an open breach is not a wall).
 - A uniform concentration stays uniform, and mass is conserved. It is a transfer within the
   surface, so the ledger columns do not change, but it also acts towards water-level cells
-  (water outside the system), and that part goes to `out_stage_g` and `in_stage_g`.
+  (water outside the system), and that part goes to `out_stage_g` and `in_stage_g`. At a side Neumann
+  edge (type 3), water also mixes with the water that continues outside, and that part goes to
+  `out_edge_g` and `in_edge_g`.
 - It is explicit, so D has an upper limit set by the time step (D ≤ about 0.35 Δx²/Δt on
   the default square grid). A larger value stops at initialization and the limit is printed.
   This limit does not count the passage-width factor (an opening correction that can exceed
@@ -996,7 +999,8 @@ water-quality column (the storage column S of the water budget is unchanged).
   radiation, side Neumann and inflow-segment faces) `out_edge_g`, inflow
   through the same faces `in_edge_g` (mass entering at the boundary inflow
   concentration of an inflow segment and at the mirror-cell concentration of
-  a side-Neumann edge), outflow to water-level cells `out_stage_g` and inflow
+  a side-Neumann edge; the horizontal mixing with the outside of a side-Neumann
+  edge also goes to these two columns), outflow to water-level cells `out_stage_g` and inflow
   from water-level cells `in_stage_g`. The transport computation counts the
   mass crossing each face with the same flux that updates the concentration,
   so the ledger closes ([checking the budget](#checking-the-budget)). Water-level cells

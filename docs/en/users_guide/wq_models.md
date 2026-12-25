@@ -543,7 +543,13 @@ hold water. The edges of virtual walls (channel levees, seawalls, and the bunds 
 paddy plots) pass no mixing, even during overflow (advection counts what the water flowing over
 the wall carries; an open breach is not a wall; [test/wqsalt](../../../test/wqsalt/en/README.md),
 cases mixbank, mixsea and mixplot). The flux is counted with the same value from
-both cells, so mass is conserved and a uniform concentration stays uniform. Whatever the
+both cells, so mass is conserved and a uniform concentration stays uniform. At a lateral Neumann edge (type 3
+of the edge boundaries), the same water is taken to continue outside the grid: at a diagonal boundary face the
+same formula gives the flux from the difference between the concentrations of the cell and the mirror cell
+([hydraulics of structures and boundaries](hydraulics.md) §5). This part is an exchange with the outside of the
+domain, so it goes to `out_edge_g` and `in_edge_g` of the ledger. If the concentration does not change alongshore,
+the row at the edge has the same concentration as the rows further inside (w0 of
+[test/stageside](../../../test/stageside/en/README.md)). Whatever the
 distribution of the passing widths over the 8 neighbours (the diagonal share $`d`$), the
 variance of a distribution in still water grows by $`2Dt`$ in each direction and the covariance
 does not grow ([test/wqsalt](../../../test/wqsalt/en/README.md), case mix; agreement to rounding).
@@ -753,6 +759,7 @@ is in Japanese.
 
 | Date | What changed | Effect on the results | Development record |
 |---|---|---|---|
+| 2026-12-25 | Horizontal mixing (`wq_diff`) also acts at the diagonal boundary faces of a lateral Neumann edge (type 3 of the edge boundaries), and that part goes to `out_edge_g` and `in_edge_g` of the ledger (§7) | Runs with horizontal mixing and a type 3 edge in which the concentration changes in the direction along the edge (cross-shore). Before, the mixing was weaker only in the row at the edge (in w0 of [test/stageside](../../../test/stageside/en/README.md), a beach that receives water of 100 mg/L from the sea, the rows differed by 1.2 mg/L) | §233 |
 | 2026-12-21 | The substance of the rain (`wq_rain_conc`, `wq_rain_series`) reaches the surface before the infiltration, and the accompanying infiltration comes before the lateral groundwater flow (§4, §8) | Runs that use a rain concentration with the accompanying infiltration (`f_wq_infil = 1`), and runs that use the accompanying infiltration with lateral groundwater flow (`f_gwlateral = 1`). Before, the substance of the rain was added after the infiltration: one step of the rain's substance was left on the dry surface after the rain stopped (1.39 g in test/evapdry), and while it rained the surface concentration was higher than the concentration of the rain. The lateral flow did not carry the substance that soaked in during the step, and the concentration of the seeping water was slightly off (in test/gwwidth, up to 4.5e-3 off the rain concentration of 1 mg/L; now 0) | §30.13 |
 | 2026-12-20 | A gap in the numbering of the point- and area-source groups, a load on a group without cells, and negative values in the load and concentration time series (`wq_pt_series`, `wq_ar_series`, `wq_in_series`, `wq_rain_series`) stop the run at initialization | Such runs used to go on, leaving out the loads of the groups after a gap and of groups without cells and using the negative values as given; they now stop. With the groups renumbered without gaps and the values set to 0 or more, the results are the same as before | §187.3 |
 | 2026-12-20 | A point or area source whose cells include a sea cell of the sea mask stops the run at initialization, and the distributed source (`fn_wq_map`) is not put into sea cells (sea cells hold no mass; §1) | Computations combining a distributed source with the sea mask: the mass entering through the distributed source is that of the land cells. Before, it also entered sea cells; that part was counted as an input of the ledger but never appeared in the stock, so the ledger did not close, and in runs without `wq_sea_conc` the water entering the land from the sea kept carrying that substance (in param_map.txt of test/wqbound, `in_map_g` was 6333.33 g including the 8 sea cells; now 6166.67 g for the land cells only). Runs with a point or area source on a sea cell stop (with the sea cells removed, the loads of the land cells enter as before) | §187.2 |

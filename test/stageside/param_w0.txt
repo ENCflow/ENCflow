@@ -1,0 +1,71 @@
+!======================================================================
+! stageside: 潮位が上下する浜の汀線と、側方 Neumann の辺(developer.md §233)
+!   沖行 400 m・岸沿い 100 m(40 × 10 セル、Δx = 10 m)の一様な勾配の浜。東の 3 列が海のセル(海域マスク fn_sw)で、
+!   潮位が 12 分の間に 0 → +0.6 → 0 → −0.6 → 0 m と動き、汀線が浜を上り下りする。東西の辺は壁、南北の辺は側方 Neumann。
+!   海の水の濃度は 100 mg/L、初めの水は 0 で、水平の混合係数は 0.5 m2/s(地形・初期・境界は、どれも岸沿いに一様)。
+!   移流項の規則のうち、側方 Neumann の境界の面で働かない 2 つ(f_advection_donor・f_advection_lateral)を 0 にして、
+!   登るエッジの水深の頭打ち(f_dry_head_cap = 4)と水平の混合が、境界の面でも内部の面と同じに働き、岸沿いに一様な
+!   ままであることを確かめる(Check_stageside.py)。4 つの値の組み合わせの構成は param_w4.txt
+!======================================================================
+&list_sysparam
+  f_gridsystem = 0
+  dt = 0.25
+  t0 = 0
+  tt = 720
+  dt_disp = 120
+  dt_file = 60
+  dt_recrd = 60
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_boundary = '-'
+  fn_tide = '-'
+  fn_wq = '-'
+  dir_result = 'result_w0'
+  f_check_cfl = 1
+  f_output_mode = 3         ! テキストとバイナリ(検定はバイナリ = 単精度を読む)
+  f_out_u = 1
+  f_out_v = 1
+/
+&list_enc
+  f_advection_donor = 0
+  f_advection_bend = 2
+  f_advection_lateral = 0
+  f_dry_head_cap = 4
+/
+&list_initial
+  f_htype = 2
+  e0 = 0.0
+/
+&list_geoinfo
+  nx = 40
+  ny = 10
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'ss_w_z.txt'
+  f_rntype = 0
+  rn0 = 0.025
+  fn_sw = 'ss_w_sw.txt'        ! 海域マスク(東の 3 列)
+/
+&list_bound_edge
+  f_bc_w = 0                ! 西は壁(陸の側)
+  f_bc_e = 0                ! 東は壁(海のセルの列の背)
+  f_bc_n = 3                ! 南北は側方 Neumann(岸沿いに一様)
+  f_bc_s = 3
+/
+&list_tide
+  titype = 2                ! 海のセルの全部に同じ潮位
+  hsea0 = 2.0               ! 海のセルの見かけの水柱
+  dt_tiupdate = 0.01        ! 潮位を更新する間隔(分)
+  tival(1:2,1) = 0, 0.0     ! 時刻(分)と潮位(m)
+  tival(1:2,2) = 3, 0.6
+  tival(1:2,3) = 6, 0.0
+  tival(1:2,4) = 9, -0.6
+  tival(1:2,5) = 12, 0.0
+/
+&list_wq
+  wq_c0 = 0.0               ! 初めの濃度 (mg/L)
+  wq_sea_conc = 100.0       ! 海のセルから入る水の濃度 (mg/L)
+  wq_diff = 0.5             ! 水平の混合係数 (m2/s)
+/

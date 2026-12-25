@@ -79,6 +79,7 @@ module m_swflow_enc
   ! 公開する。private のままだと gfortran が全呼び出しをインライン化してシンボルを
   ! 消し、submodule からリンクできない(m_boundary の interp_series と同じ事情)
   public :: calc_kth_flux
+  public :: init_edge_mn                 ! 初めの状態のエッジの流量(submodule m_swflow_enc_bc が参照。同上。§233)
   public :: rivermouth_drop              ! 河口の段落ち(submodule m_swflow_enc_bc が参照。private だとリンクできない。§22)
 
   !--------------------------------------------------------------------
@@ -791,6 +792,12 @@ module m_swflow_enc
       type(t_state), intent(in) :: s
       type(t_enc_status), intent(in) :: sx
     end subroutine
+    ! エッジの時刻 n の流量を、側方 Neumann の辺の外では移流項と同じ規則(mirror_edge)で読む(§233)
+    pure module function mirror_mn(sx, ci, cj, kk) result(q)
+      type(t_enc_status), intent(in) :: sx
+      integer, intent(in) :: ci, cj, kk
+      real :: q
+    end function
     module subroutine adv_dispose()
     end subroutine
   end interface
@@ -879,12 +886,13 @@ module m_swflow_enc
       type(t_state), intent(inout) :: s
       type(t_enc_status), intent(inout) :: sx
     end subroutine
-    module subroutine boundary_uvmn(p, g, b, s, sx)
+    module subroutine boundary_uvmn(p, g, b, s, sx, initial)
       type(t_sysparam), intent(in) :: p
       type(t_geoinfo), intent(in) :: g
       type(t_boundary), intent(in) :: b
       type(t_state), intent(in) :: s
       type(t_enc_status), intent(inout) :: sx
+      logical, intent(in), optional :: initial    ! 初期化の呼び出しか(省略時は偽。§233)
     end subroutine
     pure module function bc_open_face(in, jn) result(op)
       integer, intent(in) :: in, jn
@@ -1809,11 +1817,12 @@ subroutine m_swflow_enc_init(p, g, b, s)
   ! エッジの強制条件(境界面流量)を初期水深から初期化する(complete が
   ! mn1→mn にコミットするので、初回ステップの RK が読む「前ステップの
   ! 境界流量」が内部エッジ(init_enc_status で初期化)と同格になる)。
+  ! 側方 Neumann の面には、内部エッジと同じく初めの流速を置く(initial。§233)。
   ! リスタート時は呼ばない: 保存された uv/mn に境界面の値が含まれており、
   ! 復元後の h(保存時の連続式適用後)から再計算すると保存時の値
   ! (適用前の h 起源)と食い違い、厳密復元が破れる
   if (p%f_state_restore <= 0) then
-    call boundary_uvmn(p, g, b, s, sx_mod)
+    call boundary_uvmn(p, g, b, s, sx_mod, initial=.true.)
   end if
 
   ! 界面エッジ行(js-1, je)の所有成分を南北で補完し合う(時間ループの
@@ -2438,7 +2447,8 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 初めの状態のエッジの単位幅流量 uv·he(中心 → 近傍が正。init_enc_status が使う)
+! 初めの状態のエッジの単位幅流量 uv·he(中心 → 近傍が正。init_enc_status と、側方 Neumann の境界面の
+! init_neumann_face が使う)
 !   he は calc_kth_flux の最終段と同じ規則で評価する: 両側平均 → 上流側の頭打ち(cap_he_upwind・cap_he_slope)→
 !   登る辺・乾燥セルへのエネルギー頭の頭打ち → 送り手が完全に乾いたエッジの零化 → σ の断面積換算 → 辺の通過率。
 !   momentum が流速・流量を 0 にするエッジ(通過幅ゼロ・両側乾燥)は 0。規則を変えるときは calc_kth_flux と
@@ -3822,8 +3832,9 @@ end function
 !   向かう速さ」で、一様な流れでは上流の辺の流速に等しい。
 !   送り手から線の上流側へ出ていく向きの流量は 0 と数える。水深は dd で下から止める(薄い送り手で商が
 !   大きくならないように。そういう辺は上流側の頭打ち cap_he_upwind でほとんど流れない)。
-!   側方 Neumann の境界面(相手が鏡像セル。put_neumann_face が k = 1..8 で呼ぶ)は、線の上流の辺を
-!   持たないので 0(この辺の流速だけで頭打ちする)
+!   側方 Neumann の境界面(相手 (in, jn) は鏡像セル。put_neumann_face が k = 1..8 で呼ぶ)では、線 k は枠の外の
+!   位置 (i + din(k), j + djn(k)) を通る。線の上流の辺が枠の外にあれば、移流項と同じ規則(mirror_edge)で、
+!   境界面の値を読む(mirror_mn。§233)。家屋の空隙率では、辺の通過率を求める隣のセルも、枠の外では鏡像で読む
 !   f_dry_head_cap = 4(opt%cap_cellmean。developer.md §113。ENCflow 独自): u_a を、送り手のセルの平均の流量
 !   (s%m, s%n。時刻 n)の、辺の向きの成分 ÷ 送り手の水深で、上から止める。上流の辺の単位幅流量は、その連結の
 !   通過幅あたりの値なので、1 セル幅の階段状の河道の対角の連結(通過幅が格子幅の 0.707 倍)では、河道の流速の
@@ -3841,31 +3852,53 @@ pure subroutine cap_approach(p, s, sx, i, j, k, in, jn, uac, uan)
   integer, intent(in) :: k        ! 近傍セルの方位
   integer, intent(in) :: in, jn   ! 近傍セルのインデックス
   real, intent(out) :: uac, uan   ! 中心セル・近傍セルへ入ってくる流れの速さ(0 以上)
+  real :: qa, qb                   ! 線の上流側から中心セル・近傍セルへ入ってくる単位幅流量(時刻 n。入る向きが正)
+  integer :: ia, ja, ib, jb        ! その辺の、上流側のセル(辺の通過率に使う)
+  integer :: im, jm
+  logical :: ok
   real :: hv
   real :: hve, hvm                 ! 流量を流速に直す水深(家屋の空隙率では、辺は h × 辺の通過率、セルは h × gv。§148)
-  uac = 0.0
-  uan = 0.0
-  if (k > 4) return
-  if (in /= i + din(k) .or. jn /= j + djn(k)) return
+  if (in == i + din(k) .and. jn == j + djn(k)) then
+    qa = sx%mn(k, i+die(9-k), j+dje(9-k))
+    qb = -sx%mn(k, in+die(k), jn+dje(k))
+  else
+    ! 側方 Neumann の境界面(§233)
+    qa = -mirror_mn(sx, i, j, 9-k)
+    qb = -mirror_mn(sx, i + din(k), j + djn(k), k)
+  end if
   hv = s%h(i,j)
   if (sct%have_sect) hv = sect_v(hv, sct%sdep(i,j), sct%sfl(i,j))
   hve = hv
   hvm = hv
   if (chn%have_gvw) then
-    hve = hv * gv_edge(s, i, j, i - din(k), j - djn(k))
+    ia = i - din(k)
+    ja = j - djn(k)
+    call bc_neumann_cell(ia, ja, ok, im, jm)
+    if (ok) then
+      ia = im
+      ja = jm
+    end if
+    hve = hv * gv_edge(s, i, j, ia, ja)
     hvm = hv * s%gv(i,j)
   end if
-  uac = max(sx%mn(k, i+die(9-k), j+dje(9-k)), 0.0) / max(hve, p%dd)
+  uac = max(qa, 0.0) / max(hve, p%dd)
   if (opt%cap_cellmean) uac = min(uac, max(s%m(i,j) * geo%n8x(k) + s%n(i,j) * geo%n8y(k), 0.0) / max(hvm, p%dd))
   hv = s%h(in,jn)
   if (sct%have_sect) hv = sect_v(hv, sct%sdep(in,jn), sct%sfl(in,jn))
   hve = hv
   hvm = hv
   if (chn%have_gvw) then
-    hve = hv * gv_edge(s, in, jn, in + din(k), jn + djn(k))
+    ib = i + 2 * din(k)
+    jb = j + 2 * djn(k)
+    call bc_neumann_cell(ib, jb, ok, im, jm)
+    if (ok) then
+      ib = im
+      jb = jm
+    end if
+    hve = hv * gv_edge(s, in, jn, ib, jb)
     hvm = hv * s%gv(in,jn)
   end if
-  uan = max(-sx%mn(k, in+die(k), jn+dje(k)), 0.0) / max(hve, p%dd)
+  uan = max(qb, 0.0) / max(hve, p%dd)
   if (opt%cap_cellmean) uan = min(uan, max(-(s%m(in,jn) * geo%n8x(k) + s%n(in,jn) * geo%n8y(k)), 0.0) / max(hvm, p%dd))
 end subroutine
 

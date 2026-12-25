@@ -149,9 +149,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "c59836f0fa695dd1a5499b052c87285f2df7bd8f67431e7318b8e348f951b729",
-      "target_sha256": "0f8a0c3a448b32527cceebcb9af1f259453e54dbba5077b5be0fd5c3e33a9bb4",
-      "reviewer": "Claude (Claude Code session; compared the changed item on test/stageside and the changed row of the table in section 9)",
+      "source_sha256": "18b2af4c4ca16687619c6cb6fa553234f6c0ea2cdb5d4b84cba2f12a0496ed6a",
+      "target_sha256": "29a4acca30fbccc31f216e5d4c812354c4b2b46b254703bd0bc363888fe9461e",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the entry of test/stageside in the list of verification cases)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "d32bd961e6bc0e7a5b453c7847a9da1890c0b0934179e25bd9a76c4f1cb9a85d",
-      "target_sha256": "6923b4dcabaebe301399d698e8063c0990500e5dcdc4946ace32285638816e06",
-      "reviewer": "Claude (Claude Code session; compared the changed limits on the initial velocity and the rows at a type 3 edge with the Japanese text)",
+      "source_sha256": "d577a2d51b7b7dcfd6ce4d6b39f579d8aebe2a2c397694070e40fc22a9e360a7",
+      "target_sha256": "10d91747a5f7530a940f1006b8db3c98ebe623b75e879bdfdd7bf5bf3fbfc392",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the entry of test/stageside and the limits of the lateral Neumann edges)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -302,11 +302,11 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "e299c9d16b3239edb60c368f95d91336e30189a8b2e574e11fa17c5a5759526f",
-      "target_sha256": "150d066c42f5a7eb6d222beae7e7ebeb552df34e8a0a677cfc2a55fec4531f5d",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221), including the limit on submerged steps, line by line: same meaning, numbers and link targets",
+      "source_sha256": "b0a69fb82e4d1bab9601d4adf36fd63ea0f680a2aded6e73ee2579d447acf085",
+      "target_sha256": "8f419d5321708ecc828240dee11e011a89efce81da7581639445b65fade1f7e4",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the introduction and the new row of the table of changes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/encgrid.md",
@@ -401,18 +401,18 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "c2d1cceb53473bde3be6be69b76049f5439eda6a85b96725790becf6213409f2",
-      "target_sha256": "c64475fb7086c9ae1259d0917f2af7d6bd7eed927b04b17095e8f7c344075951",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both files: how the advection term reads faces outside a type 3 side)",
+      "source_sha256": "7a8b8a7e02f60bcfff2b86e124eb680ebe99a5d23fbf10a5d9c741b17068fbc4",
+      "target_sha256": "fab5f69ccdc9161fddec1e035ddd5900eebd410f5cf39a1538dfba103ed2eeb5",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the lateral Neumann edge and the corner faces in section 5, and the two new rows of the table of changes)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/initial.md",
       "target": "docs/en/users_guide/initial.md",
-      "source_sha256": "58f4cc60d8cffbff1a7cf5f0d41260122aabb06933d7d02b00ecff62ec13935c",
-      "target_sha256": "7ece1691ff2784ce0c65ca806947aeb66d1c7e021fa00331a26ae7fbb4d332fe",
-      "reviewer": "Claude (Claude Code session; compared the changed limits on the initial velocity and the rows at a type 3 edge with the Japanese text)",
+      "source_sha256": "063c3f153a3a8d24cf345fa62efa2e52c1a57d3df4f7dd0415d453a7c5c927bf",
+      "target_sha256": "a3eb4f07857cf1f5c254dd5521072a3ebf6ea14cbda3d6cc89bd7d605cce5f7e",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the limits of the initial velocity)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -716,27 +716,27 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "88441d529271230503dde6f13f7a67220c862a62952034206a49420c9fdf1347",
-      "target_sha256": "1b650bdf8a2539ccf1f6587a607b7f60423844d7ae59c8d064119eb6e446f5f3",
-      "reviewer": "Claude (Claude Code session; one paragraph on a tank for the first runoff, one sentence on what was checked and one line in the example list added in both files; compared the added text; no other text changed)",
+      "source_sha256": "36bfc958ccfdbce802ce775233db60a242f1e770bf213fd1913c3d573be16af7",
+      "target_sha256": "9f72a4fef5ca368a74b5fd28acd4d8d4d6452a11495d8d18e7ef73355356de3f",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the items on horizontal mixing and the ledger columns of the edges)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "7d04620f4e4e4b88c7ef722e1ec5a4033ea4ed2118406e293f6b29e89144ad06",
-      "target_sha256": "ce1d96bc8b457f9371e99ceb02d9d36d6370dbf52303177888f156a7a62490e8",
-      "reviewer": "Claude (Claude Code session; merge of main (tsunami sediment examples and coastal forest loss, developer.md §207–§214) with this branch (first_flush): both sides' texts were compared before the merge; after it the Japanese and English files are each exactly the sum of the two sides' changes, checked with git diff)",
+      "source_sha256": "edd818691194d2dd512026c1a73d78657eb7c73c46e9a301233d3ef992925b34",
+      "target_sha256": "af496e590acac2872f9511fe7eb45e0984a89f226586191af0f8e64f96dbe62f",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: horizontal mixing at a lateral Neumann edge and the new row of the table of changes)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "eacd54feba52171d51a41f06a3d785813f3f49955715edcf8219ee3c4439d7e7",
-      "target_sha256": "b0674964191e668867757f814a6ce01cb5ebe43d71927ebfb573f979c5bcdd4d",
-      "reviewer": "Claude (Claude Code session; compared the changed stageside item)",
+      "source_sha256": "e0d4d121079121ebf0cee5ee24800bc7f51a8ffc6f2b9d77f3c777fd8e9b780f",
+      "target_sha256": "59c520dc96502a8cead3bbbfbeb6da9e3c414a2d370776f1e1e3d11e7c98c6aa",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the new row of test/stageside, moved from the list below the tables)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -6620,9 +6620,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "3095865522d057958068bdc3b4497174b404e907a9d1cbe16f03a0817eefbc5d",
-      "target_sha256": "c298a2a83daad37610f30a90fdeddfa8298b11f2818f8dd2635b566ce53c0541",
-      "reviewer": "Claude (Claude Code session; compared the changed stageside row)",
+      "source_sha256": "16d1e3bcdb6d983121ae491e1255cf87ac323fbb4140806ece16f293e6839ebf",
+      "target_sha256": "8008fb18fbbd2cf75e7bf4a4a24dbcc7b207e02530f43a7c6cce54944fb19173",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the row of test/stageside)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -10229,18 +10229,18 @@
     {
       "source": "test/stageside/README.md",
       "target": "test/stageside/en/README.md",
-      "source_sha256": "72bd73016842d80e03f46100a147a3fb45ead4f34a5b7aa1d49a37e204162e1f",
-      "target_sha256": "4266f5444ec95c4d0216e3d106c43d4298192c3c94bc2d6fc449b3636c018c62",
-      "reviewer": "Claude (Claude Code session; compared the whole English mirror with the Japanese page: added the two configurations of the mound of water, their table, theory, criterion 5, results, limits and files)",
+      "source_sha256": "2d2e14e4fa79a9ddc628cb3e364df82c727f103099ff0f3293519a168783a1a3",
+      "target_sha256": "2ba700e28ba4569fd1fdf8fa72b69648ea3b41fd0932d4760e4e7270e4206e8e",
+      "reviewer": "Claude (Claude Code session; compared the whole English mirror with the Japanese page: the three new configurations un4, w0 and w4, their theory, criteria 6 to 8, results, limits and files)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/stageside/figs/result.webp",
       "target": "test/stageside/en/figs/result.webp",
-      "source_sha256": "9acba5c0334d08bab39b8cd5de31aec80c1303e7d09c3d5eb6b37c93d9ecf534",
-      "target_sha256": "4644b6b70e48a2c817c6407786160c9c7216ff67e9a2a29fa3d6ff32c13c7322",
-      "reviewer": "Claude (Claude Code session; both figures drawn by the same script from the same results, viewed both)",
+      "source_sha256": "273965d039ea400849caaa68dba448b6e44ec4dcd29d17ec3af8a49880da123b",
+      "target_sha256": "7a24872a1f723ea7c62afaf25732b52d1040519a0c3d938a76343213d77e6145",
+      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -10256,9 +10256,18 @@
     {
       "source": "test/stageside/figs/turn.webp",
       "target": "test/stageside/en/figs/turn.webp",
-      "source_sha256": "8dab38dc27fa7b1164614177816ae11d3c71d8dfa2406c242168db36607637a3",
-      "target_sha256": "e8ec375b3b4fe3cc0a1de22e89fed7534e4511836ccf5ad49dc1eafc46a4ef0b",
-      "reviewer": "Claude (Claude Code session; compared the panels, labels and units of the two figures drawn by the same script)",
+      "source_sha256": "2da5db16c44094867412b81d872dd4c2df21ae9cea1ef07164f69469863ce0e2",
+      "target_sha256": "fbf46c0fb7b52d0e4c74201c5b457f5c0f6fbfa9c3e7d368d0f43ba7b12fd13f",
+      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "test/stageside/figs/uniform.svg",
+      "target": "test/stageside/en/figs/uniform.svg",
+      "source_sha256": "8dc5c42226dd143985456fe50091a1a3ec5c4f4029bf1c605dfde050d7f0f3db",
+      "target_sha256": "fe8c46f59f05b673e06b041d6c3189013f644b6768c9fd1defe8d056a91bdbc9",
+      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -10958,20 +10967,20 @@
     {
       "source": "test/wallflow/README.md",
       "target": "test/wallflow/en/README.md",
-      "source_sha256": "60e6eccca0d48e4cf01f305d1234ec6f0d691f70fb4da193b370fdbb517ccdfd",
-      "target_sha256": "3bd84c4683a33d26d922409af75b54043d26f38dda6425b64b6d18f0eb2a05c1",
-      "reviewer": "Claude (AI assistant; merge of main (levees at lateral Neumann edges and the prescribed bed motion, developer.md §219 and §220) with this branch: the passages that each side changed were compared in Japanese and English; the merged files are the sum of both sides)",
+      "source_sha256": "aa6a752d92a2bb29e763ae094b2b261430015746d616efaf4b1d68d8f4cd2110",
+      "target_sha256": "130a5192d39cfc5020598ae539fb521d735fed1e277c109855f7ca8b3541f98e",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: criterion 12, its tolerance and the results)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wallflow/figs/edge.svg",
       "target": "test/wallflow/en/figs/edge.svg",
-      "source_sha256": "7f1e518c6b3e6b7d375cc4bc8ffbddb07a411e8a15926e3a964bc40f03238d7b",
-      "target_sha256": "2c76c2c8bcdd97daca7d30a0f7745b943d89db8122f8952dccf28d9d17938cfc",
-      "reviewer": "Claude (Claude Code session; compared the rendered figures: labels, legend and curves)",
+      "source_sha256": "9db21101d0b4999fa3e9728ddc48b882a60fad19286d64102d3fd2195afd7ba0",
+      "target_sha256": "74c7a6cdccc567d9c888d89ae80198913731fe46a6b306cb271bdadbaab74161",
+      "reviewer": "Claude (Claude Code session; looked at both figures: same data, labels translated)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "test/wallflow/figs/result.svg",

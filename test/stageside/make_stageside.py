@@ -7,9 +7,12 @@ ss_z.txt: 長さ 600 m・幅 40 m(120 × 8 セル、Δx = Δy = 5 m)の水路。
 ss_sw.txt: 海域マスク(1 = 海のセル)。東端の 1 列だけが 1(t3・t4・r3・r4 の構成)。
 ss_mx_z.txt・ss_mx_h.txt: 起伏のある底と、その上の水の山(初期の水深)。200 m × 150 m(40 × 30 セル。mx4 の構成)。
 ss_my_z.txt・ss_my_h.txt: 同じ値を、行と列を入れ替えて書いたもの(30 × 40 セル。my4 の構成)。
+ss_w_z.txt・ss_w_sw.txt: 勾配 1/100 の浜(400 m × 100 m、40 × 10 セル、Δx = 10 m。西端の +1.0 m から東端の −2.9 m へ下がる。
+  南北に一様)と、海域マスク(東の 3 列)。w0・w4 の構成。
 使い方: python3 make_stageside.py > ss_z.txt
         python3 make_stageside.py sw > ss_sw.txt
         python3 make_stageside.py mound       (ss_mx_*.txt・ss_my_*.txt の 4 個を書く)
+        python3 make_stageside.py beach       (ss_w_*.txt の 2 個を書く)
 """
 import math
 import sys
@@ -17,10 +20,16 @@ import sys
 NX, NY, DX = 120, 8, 5.0
 L = NX * DX
 MX, MY = 40, 30                          # 水の山の格子(mx4 の列数・行数)
+WX, WY, WDX, WSEA = 40, 10, 10.0, 3      # 浜の格子(列数・行数・Δx・海のセルの列数)
 
 
 def z(i):
     return -3.0 + 1.5 * (i + 0.5) * DX / L
+
+
+def beach_z(i):
+    """浜の地盤 (m)。i は 0 始まりの列"""
+    return 1.0 - 0.1 * i
 
 
 def mound_bed(x, y):
@@ -42,10 +51,10 @@ def mound():
     return zb, h
 
 
-def write(name, a):
+def write(name, a, fmt="%9.5f"):
     with open(name, "w") as f:
         for row in a:
-            f.write(" ".join("%9.5f" % v for v in row) + "\n")
+            f.write(" ".join(fmt % v for v in row) + "\n")
 
 
 if __name__ == "__main__":
@@ -53,6 +62,9 @@ if __name__ == "__main__":
         for q, a in zip("zh", mound()):
             write("ss_mx_%s.txt" % q, a)
             write("ss_my_%s.txt" % q, zip(*a))          # 行と列を入れ替える
+    elif sys.argv[1:] == ["beach"]:
+        write("ss_w_z.txt", [[beach_z(i) for i in range(WX)]] * WY)
+        write("ss_w_sw.txt", [[int(i >= WX - WSEA) for i in range(WX)]] * WY, "%d")
     else:
         for j in range(NY):
             if sys.argv[1:] == ["sw"]:

@@ -297,6 +297,29 @@ pure subroutine mirror_edge(ci, cj, kk, n, mi, mj)
 end subroutine
 
 
+!----------------------------------------------------------------------
+! セル (ci, cj) からその kk 近傍(kk = 1..8)へ向かうエッジの、時刻 n の単位幅流量(kk の向きが正)を、側方 Neumann の
+! 辺の外では mirror_edge の規則で読む(§233)。値のないエッジ(鏡像のない枠の外)は 0
+!   登る辺の頭打ちが使う、線の上流の辺の流量(cap_approach)を、境界面でも内部の面と同じに求めるためのもの
+!----------------------------------------------------------------------
+pure module function mirror_mn(sx, ci, cj, kk) result(q)
+  type(t_enc_status), intent(in) :: sx
+  integer, intent(in) :: ci, cj, kk
+  real :: q
+  integer :: l, n, ei, ej
+  integer :: mi(1:2), mj(1:2)
+  call mirror_edge(ci, cj, kk, n, mi, mj)
+  q = 0.0
+  do l = 1, n
+    ei = mi(l) + die(kk)
+    ej = mj(l) + dje(kk)
+    if (ei < lbound(sx%mn, 2) .or. ei > ubound(sx%mn, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) cycle
+    q = q + sgn8(kk) * sx%mn(ke8(kk),ei,ej)
+  end do
+  if (n == 2) q = q / 2
+end function
+
+
 !======================================================================
 !======================================================================
 !----------------------------------------------------------------------

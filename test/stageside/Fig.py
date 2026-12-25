@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """test/stageside の図: 境界として与えたセルの列(水位規定セル・湧き出し・海のセル)を通る水と、側方 Neumann の辺。
 
-  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)・figs/turn.webp(行と列を入れ替えた水の山)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)・figs/turn.webp(行と列を入れ替えた水の山)・
+                          figs/uniform.svg(一様な初めの流れと、潮位の上下する浜)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は設定(param_s3.txt・param_q3.txt・param_t3.txt・param_r3.txt)と検定(Check_stageside.py)の定数・河床の式から描く。結果図は ./Run.sh の結果(result_<構成>/ の単精度の
 バイナリ H・u・v の 9998 = 60 分と u0002 = 40 分)を、検定と同じ関数で読み、同じ量(縦断の水位とエネルギー水頭、40 分と
 60 分の流速の差、行の間の差、規則の違う 2 構成の差)を描く。色は東端の列の種類(s・q・t・r)で分ける。水の山の図は、
-make_stageside.py の底と初期の水位の式と、result_mx4/・result_my4/ の 60 秒の H・u・v から描く。
+make_stageside.py の底と初期の水位の式と、result_mx4/・result_my4/ の 60 秒の H・u・v から描く。一様な流れと浜の図は、
+検定と同じ関数で読んだ result_un4/・result_w0/・result_w4/ と、検定の解析解から描く。
 """
 import os
 import re
@@ -270,15 +272,12 @@ def result():
 
     # (e) 岸沿いに一様: 行の間の差(u・h)と |v|(列ごと)
     c1 = cs[1]
-    c1.axvspan(0, (ck.I_UNI - 1) * DX, color=F.WINDOW, lw=0, zorder=0.5)     # 判定の外の列(帯の上に塗る)
     for g in GROUPS:
         c1.plot(XC, pair(g, lambda c: np.maximum(np.ptp(R[c][1], axis=0),
                                                  np.maximum(np.ptp(R[c][0], axis=0), np.max(np.abs(R[c][2]), axis=0)))),
                 color=COL[g], lw=1.0, label=g)
-    logax(c1, ck.TOL_UNI, T('(e) 判定 3: 行の間の差 u・h と |v| の大きい方\n(灰の帯: < %.0e。黄は判定の外の列 1〜%d)'
-                            % (ck.TOL_UNI, ck.I_UNI - 1),
-                            '(e) Item 3: row spread of u, h; |v|\n(grey: < %.0e; yellow: cols '
-                            '1–%d not judged)' % (ck.TOL_UNI, ck.I_UNI - 1)),
+    logax(c1, ck.TOL_UNI, T('(e) 判定 3: 行の間の差 u・h と |v| の\nいちばん大きいもの(灰の帯: < %.0e)' % ck.TOL_UNI,
+                            '(e) Item 3: largest of the row spread of u, h\nand |v| (grey: < %.0e)' % ck.TOL_UNI),
           T('列ごとの最大 (m/s・m)', 'max per column (m/s, m)'))
     c1.legend(loc='upper right', ncol=4, fontsize=7.5)
 
@@ -336,9 +335,81 @@ def turn():
     F.save(fig, 'turn.webp')
 
 
+def uniform():
+    """(a) un4 の流速と解析解。(b) w0 の浜の縦断と水位。(c) w0・w4 の行の間の差"""
+    fig, ax = F.figure(1, 3, width=11.0, height=3.9, gridspec_kw=dict(width_ratios=[1.0, 1.25, 1.0]))
+    fig.subplots_adjust(wspace=0.3)
+
+    # (a) 斜めに横切る一様な流れ: 全セルの最小〜最大(点の縦棒。値の幅が 0 なので、点に見える)と解析解
+    a = ax[0]
+    t = np.linspace(0, ck.UTAGS[-1][1], 200)
+    ex = np.array([ck.decay(x) for x in t])
+    tm = [x for _, x in ck.UTAGS]
+    for k, q, name in ((0, 'u', T('u(東向き)', 'u (eastward)')), (1, 'v', T('v(南向き)', 'v (southward)'))):
+        a.plot(t, ex[:, k], color=F.THEORY, lw=1.0, label=T('解析解(摩擦だけで減る)', 'exact (friction only)') if k == 0 else None)
+        d = [np.array(ck.read('un4', q, tag, ck.UX, ck.UY)) for tag, _ in ck.UTAGS]
+        a.vlines(tm, [x.min() for x in d], [x.max() for x in d], color=COL['sq'[k]], lw=3.0)
+        a.plot(tm, [x.mean() for x in d], ls='none', marker='os'[k], ms=5, mfc='white', mec=COL['sq'[k]], mew=1.5, label=name)
+    a.set_xlim(0, ck.UTAGS[-1][1] * 1.03)
+    a.set_ylim(0, 0.65)
+    a.set_xlabel(T('時刻 (s)', 'time (s)'))
+    a.set_ylabel(T('流速 (m/s)', 'velocity (m/s)'))
+    a.legend(loc='lower left', fontsize=8)
+    a.set_title(T('(a) un4: 一様な初めの流れ', '(a) un4: uniform initial flow'))
+    F.grid(a)
+
+    # (b) 浜の縦断(w0 の 5 行目)
+    b = ax[1]
+    n = ck.WX
+    x = (np.arange(n) + 0.5) * mk.WDX
+    z = np.array([mk.beach_z(i) for i in range(n)])
+    F.section(b, x, z, zmin=-3.2)
+    b.axvspan(x[n - ck.WSEA] - mk.WDX / 2, x[-1] + mk.WDX / 2, color=SEA, alpha=0.45, lw=0, zorder=0.4)
+    for g, k, name in (('s', 3, T('4 分(満ちた後)', '4 min (after high)')), ('q', 5, T('6 分(引く途中)', '6 min (falling)')),
+                       ('t', 9, T('10 分(干いた後)', '10 min (after low)'))):
+        h = np.array(ck.read('w0', 'H', ck.WTAGS[k], n, ck.WY))[ck.WY // 2 - 1]
+        wet = h > 0.01
+        lev = np.where(wet, z + h, np.nan)
+        lev[n - ck.WSEA:] = np.nan
+        xs, es = F.steps(x, lev)
+        b.plot(xs, es, color=COL[g], lw=1.8, label=name, zorder=6)
+    F.label(b, x[n - ck.WSEA] + mk.WDX, -2.95, T('海', 'sea'), ha='center', va='center')
+    b.set_xlim(0, n * mk.WDX)
+    b.set_ylim(-3.2, 1.2)
+    b.set_xlabel('x (m)')
+    b.set_ylabel(T('標高 (m)', 'elevation (m)'))
+    b.legend(loc='lower left', fontsize=8)
+    b.set_title(T('(b) w0: 浜の縦断と水位', '(b) w0: beach profile and water level'))
+    F.grid(b)
+
+    # (c) 行の間の差
+    c = ax[2]
+    c.set_yscale('log')
+    c.set_ylim(FLOOR / 30, 1e-1)
+    F.band(c, FLOOR / 30, ck.TOL_UNI)
+    c.axhline(ck.TOL_UNI, color=F.TEXT2, lw=0.8)
+    tm = np.arange(1, len(ck.WTAGS) + 1)
+    for cfg, ls, mk_ in (('w4', '-', 'o'), ('w0', (0, (4, 2)), 's')):
+        sp = np.array([ck.beach_spread([r]) for r in ck.read_beach(cfg)])
+        for k, g, name in ((0, 's', T('水深 (m)', 'depth (m)')), (1, 'q', T('流速 u (m/s)', 'velocity u (m/s)'))):
+            c.plot(tm, np.maximum(sp[:, k], FLOOR), color=COL[g], lw=1.3, ls=ls, marker=mk_, ms=4, mfc='white',
+                   label='%s: %s' % (cfg, name))
+    c.set_xlim(0, len(ck.WTAGS) + 0.4)
+    c.set_xticks(range(0, len(ck.WTAGS) + 1, 2))
+    c.set_xlabel(T('時刻 (分)', 'time (min)'))
+    c.set_ylabel(T('行の間の差の最大', 'max difference between rows'))
+    c.legend(loc='center right', bbox_to_anchor=(1.0, 0.33), fontsize=7.5)
+    c.set_title(T('(c) 浜の行の間の差(灰の帯: < %.0e)' % ck.TOL_UNI, '(c) beach: row spread (grey: < %.0e)' % ck.TOL_UNI))
+    F.note(c, 0.99, 0.02, T('0 は下端に描く', 'zeros drawn at the bottom'), transform=c.transAxes, ha='right', va='bottom')
+    F.grid(c)
+    F.save(fig, 'uniform.svg')
+
+
 if __name__ == '__main__':
     setup()
     if all(os.path.exists(os.path.join(HERE, 'result_%s' % c)) for c in CONFIGS):
         result()
     if all(os.path.exists(os.path.join(HERE, 'result_%s' % c)) for c in ('mx4', 'my4')):
         turn()
+    if all(os.path.exists(os.path.join(HERE, 'result_%s' % c)) for c in ('un4', 'w0', 'w4')):
+        uniform()

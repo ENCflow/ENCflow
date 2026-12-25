@@ -12,18 +12,26 @@ the sea cells, is computed to the end and becomes steady, is uniform along the b
 two combinations of the advection rules (the old values 3, 1, 1, 3 and the four values 4, 2, 2, 4). In addition, a mound of
 water collapsing in a domain with lateral Neumann edges on all four sides is computed twice, with the rows and columns of
 the grid exchanged, to check that the result does not depend on the direction of the side even where the flow is not
-uniform along it ([Boundary conditions](../../../docs/en/users_guide/boundary.md),
+uniform along it. It also checks that a uniform flow that crosses the four sides obliquely decays by the friction of the
+bed alone, as in the analytical solution, and that on a beach with a rising and falling sea level the flow at the moving
+shoreline and the concentration of a substance carried by the sea water stay uniform along the shore
+([Boundary conditions](../../../docs/en/users_guide/boundary.md),
 [Tide](../../../docs/en/users_guide/tide.md), [Advection schemes](../../../docs/en/users_guide/advection.md) §4.4).
 
-All eight configurations of the channel are computed to the end, the differences between rows are at most 2.4 × 10⁻⁷, and the
-differences between the two combinations of the rules are also at most 2.4 × 10⁻⁷ (both at the digits of the
-single-precision output). The six configurations that flow from east to west are steady (difference in velocity between
-40 and 60 minutes at most 8.3 × 10⁻⁷ m/s). In the two configurations that flow into the sea in the east, an oscillation
-of the channel of 1.8 × 10⁻⁴ m/s remains. The energy head of the water that has flowed out of the column of
-stage-prescribed cells is 0.0207 m higher than the prescribed level (velocity head 0.0210 m). The same holds for water
-flowing in from sea cells. For water flowing out of a still pond the difference would be almost 0; this is the limit of
-using stage-prescribed cells or sea cells in place of a pond. The two configurations of the mound of water agree in every
-digit of the output when the rows and columns are exchanged.
+All eight configurations of the channel are computed to the end, and the differences between rows are 0. The differences
+between the two combinations of the rules are at most 2.4 × 10⁻⁷ (the digits of the single-precision output). The six
+configurations that flow from east to west are steady (difference in velocity between 40 and 60 minutes at most
+6.6 × 10⁻⁷ m/s). In the two configurations that flow into the sea in the east, an oscillation of the channel of
+1.8 × 10⁻⁴ m/s remains. The two configurations of the mound of water agree in every digit of the output when the rows and
+columns are exchanged. The uniform flow agrees with the analytical solution to 1.8 × 10⁻⁸ m/s although it crosses the four
+sides obliquely, and its depth does not change. On the beach with a rising and falling sea level, too, the differences
+between rows are 0. With the default rules of the advection term (4, 2, 2), however, the rows of the beach differ by at most
+0.3 mm in depth and 4 mm/s in velocity.
+
+The energy head of the water that has flowed out of the column of stage-prescribed cells is 0.0207 m higher than the
+prescribed level (velocity head 0.0210 m). The same holds for water flowing in from sea cells. For water flowing out of a
+still pond the difference would be almost 0; this is the limit of using stage-prescribed cells or sea cells in place of a
+pond.
 
 **Contents**
 
@@ -63,8 +71,8 @@ cell itself and the mirror of its neighbour along the side.
 | Time step, duration | Δt = 0.5 s, 60 minutes |
 | Output | depth H and velocities u, v every 20 minutes (text and single-precision binary). The checks read the binary output at 60 minutes (9998) and 40 minutes (0002) |
 
-There are eight configurations of the channel and two of the mound of water (`mx4`, `my4`). Each states the four switches
-of `&list_enc` (none depends on the defaults).
+There are eight configurations of the channel, two of the mound of water (`mx4`, `my4`), one of the uniform flow (`un4`) and
+two of the beach (`w0`, `w4`). Each states the four switches of `&list_enc` (none depends on the defaults).
 
 | Configuration | East column and direction of flow | `f_advection_donor`, `f_advection_bend`, `f_advection_lateral`, `f_dry_head_cap` | Checks |
 |---|---|---|---|
@@ -78,6 +86,9 @@ of `&list_enc` (none depends on the defaults).
 | `r4` | from a source at the west end to the sea cells in the east | 4, 2, 2, 4 | 1, 2, 3, and 4 (with `r3`) |
 | `mx4` | mound of water (40 columns × 30 rows) | 4, 2, 2, 4 | 5 (with `my4`) |
 | `my4` | mound of water (`mx4` with rows and columns exchanged: 30 columns × 40 rows) | 4, 2, 2, 4 | 5 (with `mx4`) |
+| `un4` | uniform flow that crosses the four sides obliquely | 4, 2, 2, 4 | 6 |
+| `w0` | beach with a rising and falling sea level | 0, 2, 0, 4 (without the two rules that do not act at the boundary faces of lateral Neumann sides) | 7, 8 |
+| `w4` | beach with a rising and falling sea level | 4, 2, 2, 4 | (record only) |
 
 ![The two configurations of the mound of water: bed and initial level, and level and velocity at 60 s](figs/turn.webp)
 
@@ -92,6 +103,22 @@ Neumann.
 | Initial state | still water (level 0) with a mound 0.6 m high centred on (80, 82.5), $`0.6 \exp[-((x-80)/45)^2 - ((y-82.5)/35)^2]`$ (m). Velocity 0 |
 | Sides | lateral Neumann on all four sides |
 | Time step, duration, output | Δt = 0.25 s, 180 s. H, u and v every 30 s (the check reads the single-precision binary output at the six times) |
+
+| Item (uniform flow) | Value (`un4`) |
+|---|---|
+| Domain | 150 m × 100 m (30 × 20 cells, Δx = Δy = 5 m). Level bed (−2 m), n = 0.02 |
+| Initial state | uniform flow with a depth of 2 m and a velocity of 0.6 m/s to the east and 0.3 m/s to the south (`h0`, `u0`, `v0`) |
+| Sides | lateral Neumann on all four sides |
+| Time step, duration, output | Δt = 0.25 s, 600 s. H, u and v every 60 s |
+
+| Item (beach) | Value (`w0`, `w4`) |
+|---|---|
+| Domain | 400 m cross-shore × 100 m alongshore (40 × 10 cells, Δx = Δy = 10 m). Slope 1/100, falling from +1.0 m at the west end to −2.9 m at the east end (Figure 4 (b)). n = 0.025 |
+| Sea | the three columns in the east are sea cells. Sea level 0 → +0.6 → 0 → −0.6 → 0 m (straight lines between 0, 3, 6, 9 and 12 minutes) |
+| Initial state | still water (level 0) |
+| Substance | concentration of the sea water 100 mg/L (`wq_sea_conc`), of the initial water 0 mg/L. Horizontal mixing coefficient 0.5 m²/s (`wq_diff`) |
+| Sides | east and west: wall. North and south: lateral Neumann |
+| Time step, duration, output | Δt = 0.25 s, 12 minutes. H, u, v and the concentration every minute, and the substance ledger `wq.csv` |
 
 ## Theory
 
@@ -141,6 +168,32 @@ level of the cell itself were used in place of the tide (zero gradient), only th
 slope of the water surface in the column next to the sea, and an alongshore flow would form. With that treatment, the
 alongshore velocity reaches 0.16 m/s in `r3` and `r4`, `t3` does not become steady within 60 minutes, and `t4` diverges
 before 20 minutes (developer.md §231).
+
+**A uniform flow that crosses the sides obliquely (un4).** If the depth and the velocity over a level bed are uniform, the
+slope of the water surface and the advection term are 0, and only the friction of the bed remains in the momentum equation.
+The same flow continues outside lateral Neumann sides, so this solution also holds across them. The velocity
+$`\mathbf{U}`$ decreases without changing its direction, and the depth does not change.
+
+```math
+\frac{d\mathbf{U}}{dt} = -\frac{g\,n^2\,\lvert\mathbf{U}\rvert\,\mathbf{U}}{h_0^{4/3}}
+\quad\Rightarrow\quad
+\mathbf{U}(t) = \frac{\mathbf{U}_0}{1 + g\,n^2\,\lvert\mathbf{U}_0\rvert\,t\,/\,h_0^{4/3}},
+\qquad h(t) = h_0
+```
+
+If the boundary faces started without the initial velocity, or advanced a different number of times from the interior faces,
+water would pile up in or drain from the cells next to the sides, and the flow would not stay uniform. This solution is
+obtained when the initial velocity is also placed on the boundary faces with the same formula as on the interior faces, and
+the diagonal faces at the corners (which belong to two sides) also advance only once per time step (developer.md §233).
+
+**A beach with a rising and falling sea level (w0, w4).** The topography, the initial state, the sea level and the
+concentration of the sea water do not change along the shore, so the solution does not either while the shoreline moves. At
+the waterline, the depth of an edge that climbs to higher dry ground is capped by the head upstream (`f_dry_head_cap`). If
+the flow and the level upstream are read from the mirror cells, the cap at the boundary faces is the same as at the interior
+faces. The horizontal mixing of the substance acts, at the diagonal boundary faces, by the difference between the
+concentrations of the cell and the mirror cell. Even if the concentration is uniform along the shore, the mirror cell is one
+column further offshore or onshore, so without this part the mixing would be weaker only in the rows next to the sides. The
+substance that is mixed in or out through the boundary faces is counted in the ledger as an exchange through the sides.
 
 **Oscillation between the wall in the west and the sea in the east (r).** The channel of r has a wall at its west end and
 a fixed level at its east end, so the long wave caused by raising the source is reflected at both ends. The longest
@@ -206,15 +259,13 @@ configurations of s, q and t:
 For `r3` and `r4` the bound is 10⁻³ m/s, because the oscillation of the channel still remains at 60 minutes (at most 1/200
 of the steady velocity of 0.2 to 0.8 m/s).
 
-**3. Uniform along the banks** (the 8 configurations of the channel). Over columns 6–120, the differences between rows (maximum − minimum
-in each column) and the magnitude of the north–south velocity. The columns just inside the west side (columns 1–5) are
-excluded, because the corner between the long-wave radiation side and the lateral Neumann sides causes an alongshore
-velocity of about 10⁻⁵ m/s there.
+**3. Uniform along the banks** (the 8 configurations of the channel). The differences between rows (maximum − minimum in each
+column) and the magnitude of the north–south velocity, over all columns.
 
 ```math
-\max_{6 \le i \le 120}\left(\max_j u_{i,j} - \min_j u_{i,j}\right),\quad
-\max_{6 \le i \le 120}\left(\max_j h_{i,j} - \min_j h_{i,j}\right),\quad
-\max_{6 \le i \le 120,\ j}\left|v_{i,j}\right|
+\max_i\left(\max_j u_{i,j} - \min_j u_{i,j}\right),\quad
+\max_i\left(\max_j h_{i,j} - \min_j h_{i,j}\right),\quad
+\max_{i,j}\left|v_{i,j}\right|
 \ < 10^{-6}
 ```
 
@@ -243,10 +294,34 @@ six times, every 30 s.
 
 (The subscripts are the column and the row of the respective grid.)
 
+**6. The uniform flow agrees with the analytical solution** (`un4`). Differences over all cells at the ten times $`t_k`$, every
+60 s. $`U(t)`$ and $`V(t)`$ are the eastward and southward components of the analytical solution.
+
+```math
+\max_{k,i,j}\left|h_{i,j}(t_k) - h_0\right| < 10^{-6}\ \mathrm{m},
+\qquad
+\max_{k,i,j}\left|u_{i,j}(t_k) - U(t_k)\right|,\
+\max_{k,i,j}\left|v_{i,j}(t_k) - V(t_k)\right| < 10^{-6}\ \mathrm{m/s}
+```
+
+**7. The flow on the beach is uniform along the shore** (`w0`). The land columns (columns 1–37) at the twelve times, every
+minute. The formula and the bound (10⁻⁶) are those of item 3.
+
+**8. The concentration on the beach is uniform along the shore, and the ledger of the substance closes** (`w0`). The
+concentration $`C`$ in the columns and at the times of item 7, and, at each time of `wq.csv`, the mass that has entered from the
+sea and through the sides $`M_{\mathrm{in}}`$, the mass that has left $`M_{\mathrm{out}}`$ and the mass on the surface $`M`$.
+
+```math
+\max_i\left(\max_j C_{i,j} - \min_j C_{i,j}\right) < 10^{-4}\ \mathrm{mg/L},
+\qquad
+\frac{\left|M_{\mathrm{in}} - M_{\mathrm{out}} - \left(M(t) - M(0)\right)\right|}{M_{\mathrm{in}}} < 10^{-6}
+```
+
 Recorded values (not judged): for `s3`, `s4`, `t3` and `t4`, $`\Delta H`$ of the theory (the values of row 4); for `q3`
 and `q4`, the difference in level between the source column (column 120) and the neighbouring column (column 119); for
 `r3` and `r4`, the level and the velocity head of column 119; for `mx4`, the variation along each side (maximum − minimum)
-of the velocity across it in the cells touching the side (the smallest of the four sides).
+of the velocity across it in the cells touching the side (the smallest of the four sides); for `w4`, the same differences
+between rows as in items 7 and 8.
 
 ## Results
 
@@ -257,31 +332,49 @@ drawn, because the lines coincide). (a) Profiles of the water level for `s`, `q`
 east end. (b) Profile of the water level for `r`, where water flows out into the sea. (c) Water level (solid) and energy head (dashed
 with dots) near the east end. The energy head of column 119 of `s` and `t` is higher than the given level by $`\Delta H`$. (d)–(f) The
 quantities of items 2–4 for each column (logarithmic; the grey band is the tolerance, and zeros are drawn at the bottom). (d) and (e)
-show the larger of the two configurations with different rules, and the yellow columns 1–5 in (e) are outside the checks.
+show the larger of the two configurations with different rules. In (e) all four pairs are 0, and the lines lie on the bottom.
 
 | Configuration | Item 2: largest velocity change 40 → 60 min (m/s) | Item 3: row spread u (m/s), h (m), largest v (m/s) | Item 4: difference from the old-value configuration h (m), u (m/s) | Velocity (m/s; columns 1, 60, 119, 120; up to column 119 for `t` and `r`) | Records |
 |---|---|---|---|---|---|
-| `s3` | 8.3 × 10⁻⁷ | 1.2 × 10⁻⁷, 0, 6.1 × 10⁻⁸ | — | −0.345, −0.449, −0.642, −0.322 | energy head of column 119 0.2207 m ($`\Delta H`$ = +0.0207 m) |
-| `s4` | 8.3 × 10⁻⁷ | 1.2 × 10⁻⁷, 0, 6.1 × 10⁻⁸ | 0, 6.0 × 10⁻⁸ | −0.345, −0.449, −0.642, −0.322 | same |
-| `q3` | 1.2 × 10⁻⁷ | 8.9 × 10⁻⁸, 0, 6.7 × 10⁻⁸ | — | −0.375, −0.487, −0.694, −0.348 | level of column 120 +0.2179 m, column 119 +0.2176 m |
-| `q4` | 1.8 × 10⁻⁷ | 1.2 × 10⁻⁷, 0, 7.2 × 10⁻⁸ | 2.4 × 10⁻⁷, 6.0 × 10⁻⁸ | −0.375, −0.487, −0.694, −0.348 | same |
-| `t3` | 1.2 × 10⁻⁷ | 8.9 × 10⁻⁸, 2.4 × 10⁻⁷, 6.2 × 10⁻⁸ | — | −0.345, −0.449, −0.685 | energy head of column 119 0.2237 m ($`\Delta H`$ = +0.0237 m) |
-| `t4` | 4.2 × 10⁻⁷ | 8.9 × 10⁻⁸, 2.4 × 10⁻⁷, 6.0 × 10⁻⁸ | 2.4 × 10⁻⁷, 1.8 × 10⁻⁷ | −0.345, −0.449, −0.685 | same |
+| `s3` | 6.6 × 10⁻⁷ | 0, 0, 0 | — | −0.345, −0.449, −0.642, −0.322 | energy head of column 119 0.2207 m ($`\Delta H`$ = +0.0207 m) |
+| `s4` | 6.6 × 10⁻⁷ | 0, 0, 0 | 0, 0 | −0.345, −0.449, −0.642, −0.322 | same |
+| `q3` | 3.0 × 10⁻⁸ | 0, 0, 0 | — | −0.375, −0.487, −0.694, −0.348 | level of column 120 +0.2179 m, column 119 +0.2176 m |
+| `q4` | 3.0 × 10⁻⁸ | 0, 0, 0 | 0, 0 | −0.375, −0.487, −0.694, −0.348 | same |
+| `t3` | 1.2 × 10⁻⁷ | 0, 0, 0 | — | −0.345, −0.449, −0.685 | energy head of column 119 0.2237 m ($`\Delta H`$ = +0.0237 m) |
+| `t4` | 1.8 × 10⁻⁷ | 0, 0, 0 | 2.4 × 10⁻⁷, 2.4 × 10⁻⁷ | −0.345, −0.449, −0.685 | same |
 | `r3` | 1.8 × 10⁻⁴ | 0, 0, 0 | — | 0.197, 0.523, 0.791 | level of column 119 +0.0004 m |
 | `r4` | 1.8 × 10⁻⁴ | 0, 0, 0 | 0, 0 | 0.197, 0.523, 0.791 | same |
 
-The judged values are at least an order of magnitude below the tolerance for item 2 (except for `r`) and item 4 (10⁻⁵) and at most
-a quarter of it for item 3 (10⁻⁶), and are at the digits of the single-precision output (about 10⁻⁷ m for a depth of 2–3 m).
+The judged values of item 2 (except for `r`) and item 4 are at least an order of magnitude below the tolerance of 10⁻⁵, at the digits
+of the single-precision output (about 10⁻⁷ m for a depth of 2–3 m).
 
 - **All eight configurations of the channel are computed to the end, become steady and are uniform along the banks** (items 1–3).
-  Columns 1–5 of `s`, `q` and `t` are outside the checks and have row spreads of about 10⁻⁵ (Figure 3 (e)).
+  The differences between rows are 0 in every column. The diagonal faces at the corners where the long-wave radiation side in the
+  west meets the lateral Neumann sides in the north and south have the value of the formula of the west side. If only these corner
+  faces were solved with the equations of the lateral Neumann sides, the rows would differ by about 10⁻⁵ m/s in columns 1–5 of `s`,
+  `q` and `t` (developer.md §233).
 - **The configurations with the four values agree with those with the old values to the digits of the single-precision output**
-  (item 4). The differences are at most 2.4 × 10⁻⁷ m in depth and 1.8 × 10⁻⁷ m/s in velocity.
+  (item 4). The differences are at most 2.4 × 10⁻⁷ m in depth and 2.4 × 10⁻⁷ m/s in velocity.
 - **The two configurations of the mound of water agree with the rows and columns exchanged** (item 5). The differences in depth and
   velocity are 0 at all six times. Meanwhile the velocity across the sides is not uniform along them: its variation (maximum −
   minimum) is 0.01–0.06 m/s on the side where it is smallest. If the advection term read the diagonal faces outside the sides from
   the boundary face or from the face one cell further inside depending on the direction, the difference between the two
   configurations would reach 1.2 mm in depth and 1.6 mm/s in velocity within 180 s (developer.md §232).
+- **The uniform flow decays as in the analytical solution although it crosses the four sides obliquely** (item 6; Figure 4 (a)). At the
+  ten times, every 60 s, the velocity differs by at most 1.8 × 10⁻⁸ m/s and the depth by 0. The velocity at 600 s is
+  (0.369, 0.185) m/s. If the boundary faces start from a velocity of 0 and the diagonal faces at the corners advance twice per time
+  step, the depth falls to 0.54–0.61 m by 600 s and the velocity components are −0.15 to 0.09 m/s, so nothing of the uniform flow is
+  left. If the initial velocity is given and only the corner faces advance twice, the depth still falls by 0.11 m and the velocity
+  components are 3–18 % smaller (developer.md §233).
+- **The flow and the concentration on the beach with a rising and falling sea level are uniform along the shore** (`w0`; items 7 and 8;
+  Figure 4 (b), (c)). At all twelve times the differences between rows in depth, velocity and concentration are 0 (the north–south
+  velocity is at most 10⁻¹⁶ m/s). The ledger of the substance closes to 2.1 × 10⁻⁸ of the mass that has entered. If the flow upstream
+  and the horizontal mixing are not read from the mirror cells at the boundary faces, the rows differ by 1.3 mm in depth, 9.7 mm/s in
+  velocity and 1.2 mg/L in concentration (developer.md §233).
+- **With the default rules of the advection term (4, 2, 2), small differences between the rows of the beach remain** (`w4`; not judged):
+  at most 0.33 mm in depth, 3.4 mm/s in the cross-shore velocity, 3.6 mm/s in the velocity along the shore and 1.4 × 10⁻⁴ mg/L in
+  concentration. The reason is that `f_advection_donor = 4` and `f_advection_lateral = 2` do not act at the boundary faces
+  (Limitations).
 - **A small oscillation remains in `r`, which flows out into sea cells**, because the oscillation between the wall in the west and
   the sea in the east (Theory) decays slowly by the friction of the bed. The velocities at 40 and 60 minutes differ by
   1.8 × 10⁻⁴ m/s. In a trial continued to 120 minutes, the change per 20 minutes fell to 1.4 × 10⁻⁵, 5.4 × 10⁻⁷ and
@@ -301,16 +394,24 @@ a quarter of it for item 3 (10⁻⁶), and are at the digits of the single-preci
 - In `s` and `q`, the velocity of column 120 is about half that of column 119 (table). Its east face is a wall (velocity 0), so the
   mean velocity of the cell is about half the velocity of its west face.
 
+![un4, w0 and w4: decay of the velocity, profile of the beach with water levels, and differences between rows](figs/uniform.svg)
+
+**Figure 4** The uniform flow, and the beach with a rising and falling sea level. (a) Velocity of `un4`. The black lines are the
+analytical solution and the points the computation (mean of all cells; the differences between cells are far smaller than the
+points). (b) Profile of the beach of `w0` and the water level at 4 minutes (the sea level has passed its highest value and is
+falling), 6 minutes and 10 minutes. The line of the water surface ends at the shoreline. (c) Largest differences between rows of
+`w0` and `w4` (logarithmic; the grey band is the tolerance, and zeros are drawn at the bottom).
+
 ## Limitations
 
 - The depth at the faces next to a sea cell is set by the apparent water column `hsea0` and does not depend on the bed
   elevation of the sea column. In `t3` and `t4`, `hsea0` (1.5 m) is smaller than the depth there (1.7 m), so the velocity of
   column 119 comes out 7 % larger ([Tide](../../../docs/en/users_guide/tide.md)).
 - At the boundary faces of lateral Neumann sides, `f_advection_donor = 4` and `f_advection_lateral = 2` do not act (both
-  are treated as 0). In this channel they do not act at the interior faces either, so no difference appears, but
-  where the flow changes abruptly (a shoreline and the like) next to a lateral Neumann side, a very small alongshore
-  difference spreads from the side ([Advection schemes](../../../docs/en/users_guide/advection.md) §4.4;
-  [test/wfswash](../../wfswash/en/README.md)).
+  are treated as 0). In the configurations of the channel they do not act at the interior faces either, so no difference
+  appears, but where the flow changes abruptly (a shoreline and the like) next to a lateral Neumann side, a small alongshore
+  difference spreads from the side. In `w4`, whose shoreline moves up and down, it is at most 0.3 mm in depth and 4 mm/s in
+  velocity ([Advection schemes](../../../docs/en/users_guide/advection.md) §4.4).
 - When stage-prescribed cells, a source or sea cells are used in place of a still pond (a spring, an outlet, a lake), the acceleration from
   rest of the outflowing water is not counted (the same with the combination of the old values). To count the
   acceleration of water leaving a pond, include the pond in the domain as computed water.
@@ -318,12 +419,11 @@ a quarter of it for item 3 (10⁻⁶), and are at the digits of the single-preci
   confirm that the flow and waves passing the sides are right (that nothing is reflected, for example). All four sides are lateral
   Neumann for the purpose of the check; in an actual computation, use this condition on sides along which the topography and the
   flow do not change alongshore ([Boundary conditions](../../../docs/en/users_guide/boundary.md)).
-- The channel of the checks has only gradually varied subcritical flow (Froude number at most 0.21). The rules for bends,
-  wetting and drying, supercritical flow and edges climbing to higher ground are not exercised by this test.
-- The flow while the level of the sea is rising or falling is not judged (in both t and r, only the time after the level
-  has become constant is examined).
-- The effect of the corner between the long-wave radiation side and the lateral Neumann sides just inside the west side
-  (columns 1–5) is outside the checks.
+- The channel has only gradually varied subcritical flow (Froude number at most 0.21), and the flow on the beach has a Froude
+  number of at most 0.8. The configurations of the beach exercise wetting and drying and edges climbing to higher ground, but
+  this test exercises neither bends nor supercritical flow.
+- The computation of the beach examines only that the result is uniform along the shore. The movement of the shoreline, the
+  height of the run-up and the distribution of the concentration are compared with neither theory nor measurements.
 - The thresholds (10⁻⁵, 10⁻⁶) are regression bounds; the output is single precision, so smaller differences cannot be
   read.
 
@@ -331,9 +431,9 @@ a quarter of it for item 3 (10⁻⁶), and are at the digits of the single-preci
 
 ```
 make
-./Run.sh            # serial (about 2 minutes for the 10 configurations)
+./Run.sh            # serial (about 2 minutes for the 13 configurations)
 ./Run_MPI.sh 2      # MPI (with np = 2, the north side (row 1) and the south side (row 8) belong to different ranks)
-python3 Fig.py      # draws Figures 1 to 3 in figs/ (python3 Fig.py en draws the English version in en/figs/)
+python3 Fig.py      # draws Figures 1 to 4 in figs/ (python3 Fig.py en draws the English version in en/figs/)
 ```
 
 There is no comparison with a reference. `Check_stageside.py` judges pass or fail (the exit code of `Run.sh`). Even if a
@@ -341,19 +441,21 @@ run stops (diverges), `Run.sh` goes on to the checks and shows which item failed
 
 | File | Contents |
 |---|---|
-| `make_stageside.py` | writes the topography of the channel `ss_z.txt`, the sea mask `ss_sw.txt` (argument `sw`), and the bed and initial depth of the mound of water `ss_mx_*.txt` and `ss_my_*.txt` (argument `mound`) |
-| `param_<configuration>.txt` | parameters of each configuration (10 files) |
-| `Run.sh`, `Run_MPI.sh` | generation of the input, runs of the 10 configurations, checks |
-| `Check_stageside.py` | judged items (1–5) and records |
-| `Fig.py` | Figures 1 to 3 |
-| `result_<configuration>/` | results. The checks read H, u and v of the binary output (`.bil`) |
+| `make_stageside.py` | writes the topography of the channel `ss_z.txt`, the sea mask `ss_sw.txt` (argument `sw`), the bed and initial depth of the mound of water `ss_mx_*.txt` and `ss_my_*.txt` (argument `mound`), and the topography and sea mask of the beach `ss_w_*.txt` (argument `beach`) |
+| `param_<configuration>.txt` | parameters of each configuration (13 files) |
+| `Run.sh`, `Run_MPI.sh` | generation of the input, runs of the 13 configurations, checks |
+| `Check_stageside.py` | judged items (1–8) and records |
+| `Fig.py` | Figures 1 to 4 |
+| `result_<configuration>/` | results. The checks read H, u and v of the binary output (`.bil`; on the beach also the concentration C) and the ledger of the beach `wq.csv` |
 
 ## Related documents
 
 - [Boundary conditions](../../../docs/en/users_guide/boundary.md) — lateral Neumann sides (mirror), stage-prescribed cells, sources
+- [Initial conditions](../../../docs/en/users_guide/initial.md) — a uniform initial velocity (`u0`, `v0`)
+- [Water quality](../../../docs/en/users_guide/wq.md) — concentration of the sea water, horizontal mixing, the ledger of a substance
 - [Tide](../../../docs/en/users_guide/tide.md) — sea cells and the apparent water column
 - [Advection schemes](../../../docs/en/users_guide/advection.md) §4.4 — the rules of the four values, and the treatment and limits of cells given as a boundary
-- developer.md §113.9 (the treatment of cells given as a boundary, and reading the mark of boundary faces from the mirror cells), §90.19 (the advection term of the boundary faces of lateral Neumann sides from a mirrored control volume), §231 (sea cells touching a lateral Neumann side) and §232 (the advection term reads the faces outside a lateral Neumann side from the boundary face, whatever the direction)
+- developer.md §113.9 (the treatment of cells given as a boundary, and reading the mark of boundary faces from the mirror cells), §90.19 (the advection term of the boundary faces of lateral Neumann sides from a mirrored control volume), §231 (sea cells touching a lateral Neumann side), §232 (the advection term reads the faces outside a lateral Neumann side from the boundary face, whatever the direction) and §233 (the initial velocity, the cap at the waterline, the horizontal mixing and the diagonal corner faces at the boundary faces of lateral Neumann sides)
 - [test/wfdoppler](../../wfdoppler/en/README.md) (waves on an opposing current in the same channel), [test/nhcurrent](../../nhcurrent/en/README.md) (waves on a uniform current held by stage-prescribed cells at both ends), [test/inflowadv](../../inflowadv/en/README.md) (the rule for edges touching the outer cells of an inflow section)
 
 ## References
