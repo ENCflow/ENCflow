@@ -525,6 +525,8 @@ varies across the stream.
   numerical diffusion. The maximum current differs by 2 % with irregular waves
   and by 6 % with regular waves, whose current changes abruptly at the breaker
   point; just offshore of that point the velocity differs by a factor of 2.
+  With half the grid spacing (Δ = 0.125 m) the difference in the maximum
+  current with regular waves falls to 3 %.
 
 A rule of thumb (an estimate of this page): compare the time
 $`T_d = B^2/D`$ in which a profile of width $`B`$ across the stream is
