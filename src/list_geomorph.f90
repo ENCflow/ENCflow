@@ -162,7 +162,9 @@ module list_geomorph
 
     integer :: f_suspend = 0         ! 浮遊砂(移流+浸食・沈降)(0:無効, 1:有効)
     integer :: f_esform = 1          ! 平衡濃度(巻き上げ量)の式(1:超過掃流力線形(簡易), 2:板倉・岸,
-                                     ! 3:van Rijn の巻き上げ関数(強い流れの減衰つき。§214))
+                                     ! 3:van Rijn の巻き上げ関数(強い流れの減衰つき。§214),
+                                     ! 4:川の流砂量の式(van Rijn の簡易式)。流速・水深・粒径だけから決まる平衡の
+                                     !   水深平均の濃度 C_e に近づける。粗度・susp_tausc・sed_rn は使わない。§251)
     real :: susp_d50 = 0.0           ! 浮遊砂の代表粒径 (m)。0 = 既定 0.0002(§62)
     real :: susp_wf = 0.0            ! 沈降速度 (m/s)。0 なら Rubey 式で d50 から導出
     real :: susp_tausc = 0.05        ! 浮遊の限界無次元掃流力 τ*c
@@ -170,6 +172,7 @@ module list_geomorph
     integer :: f_suspbeta = 0        ! β の決め方(0: 一定 susp_beta, 1: 濃度の鉛直の指数分布から
                                      ! β = a/(1 − e^(−a))、a = w_f/(c_k κ u*)。c_k = susp_ck。§212)
     real :: susp_esa = 0.0           ! 巻き上げの係数。f_esform = 1: C_eq = esa・(τ*/τ*c - 1) の esa(0 = 既定 1e-4)、
+                                     ! 4: 流砂量の式の α(0 = 既定 0.012 = 原式)、
                                      ! 3: 巻き上げ関数の α(0 = 既定 3.3e-4 = 原式)。2 では使わない
     integer :: susp_secflow = 0      ! 浮遊砂の二次流の輸送(0:なし, 1:平衡型。水深平均の流速に加えて
                                      ! α_s r (−v, u) で運ぶ。r = N* h κ は f_secflow と同じ sec_nstar・
@@ -178,6 +181,10 @@ module list_geomorph
                                      ! w_f/(c_k κ u*))。−9999 = 既定 0.2 = 藤井ら 2009 の式 (9)。§182
     real :: susp_cmax = -9999.0      ! 浮遊砂の体積濃度 hs/(h + hs) の上限(超えた分はその場で河床へ。
                                      ! −9999 = 上限なし。0 < susp_cmax ≤ 1 − fluv_porosity。§183)
+    real :: susp_disp_l = -9999.0    ! 浮遊砂の、流れの方向の分散の係数 α_L(D_L = α_L h u*。無次元。
+                                     ! 省略 = susp_disp_t と同じ = 等方。§251)
+    real :: susp_disp_t = -9999.0    ! 同じく、流れを横切る方向の混合の係数 α_T(D_T = α_T h u*。無次元。
+                                     ! 省略 = 0。両方省略 = なし。§251)
 
     integer :: f_bedfines = 0        ! 河床の細粒分の帳簿(0:無効, 1:有効。f_suspend が必須。§84.10)
                                      ! 浮遊砂の浸食を河床に在庫する細粒分 s%sf(出力 Sf)に限る。
@@ -589,7 +596,7 @@ subroutine list_geomorph_read(p, list)
   integer :: f_suspbeta
   real :: susp_esa
   integer :: susp_secflow
-  real :: susp_ck, susp_cmax
+  real :: susp_ck, susp_cmax, susp_disp_l, susp_disp_t
   integer :: f_bedfines
   real :: fines_la, fines_frac0
   integer :: f_bedmix, bmix_hiding
@@ -670,7 +677,8 @@ subroutine list_geomorph_read(p, list)
                            rf_bedrock, rf_bank, rf_iso, rf_frac, &
                            f_fixation, fix_tfix, fix_ctau, fix_dzreset, fix_cn, fix_tdec, fix_ctau_bank, &
                            f_suspend, f_esform, susp_d50, susp_wf, susp_tausc, &
-                           susp_beta, f_suspbeta, susp_esa, susp_secflow, susp_ck, susp_cmax, f_bedfines, fines_la, fines_frac0, &
+                           susp_beta, f_suspbeta, susp_esa, susp_secflow, susp_ck, susp_cmax, susp_disp_l, susp_disp_t, &
+                           f_bedfines, fines_la, fines_frac0, &
                            f_bedmix, bmix_d, bmix_frac0, fn_bmix, bmix_sub0, fn_bmixsub, bmix_la, bmix_hiding, &
                            f_wfsed, &
                            wfsed_facsk, wfsed_facas, f_wfsed_turb, &
@@ -768,6 +776,8 @@ subroutine list_geomorph_read(p, list)
   susp_secflow = list%susp_secflow
   susp_ck = list%susp_ck
   susp_cmax = list%susp_cmax
+  susp_disp_l = list%susp_disp_l
+  susp_disp_t = list%susp_disp_t
   f_bedfines = list%f_bedfines
   fines_la = list%fines_la
   fines_frac0 = list%fines_frac0
@@ -969,6 +979,8 @@ subroutine list_geomorph_read(p, list)
   list%susp_secflow = susp_secflow
   list%susp_ck = susp_ck
   list%susp_cmax = susp_cmax
+  list%susp_disp_l = susp_disp_l
+  list%susp_disp_t = susp_disp_t
   list%f_bedfines = f_bedfines
   list%fines_la = fines_la
   list%fines_frac0 = fines_frac0

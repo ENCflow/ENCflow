@@ -13,11 +13,12 @@ module m_sedform
   use, intrinsic :: iso_fortran_env, only : real64
   implicit none
   private
-  public :: t_ceqpar, sed_ceq, sed_ceq_itakura, sed_ceq_vanrijn, sed_rubey_wf, sed_beta_prof
+  public :: t_ceqpar, sed_ceq, sed_ceq_itakura, sed_ceq_vanrijn, sed_cbar_river, sed_rubey_wf, sed_beta_prof
 
   type t_ceqpar
-    integer :: form = 1              ! 平衡濃度式(1: 超過掃流力線形, 2: 板倉・岸, 3: van Rijn の巻き上げ関数)
-    real :: esa = 0.0                ! 線形式の係数(3 では巻き上げ関数の α)
+    integer :: form = 1              ! 平衡濃度式(1: 超過掃流力線形, 2: 板倉・岸, 3: van Rijn の巻き上げ関数,
+                                     !   4: 川の流砂量の式。4 は掃流力でなく流速と水深から sed_cbar_river で求める)
+    real :: esa = 0.0                ! 線形式の係数(3 では巻き上げ関数の α、4 では流砂量の式の α)
     real :: stausc = 0.05            ! 浮遊の限界無次元掃流力
     real :: sgrav = 1.65             ! 土粒子の水中比重
     real :: d50 = 0.0                ! 浮遊砂の代表粒径 (m)
@@ -40,7 +41,7 @@ module m_sedform
 
 contains
 
-! 平衡濃度(浸食レート E = wf・ceq に相当する濃度換算)
+! 平衡濃度(浸食レート E = wf・ceq に相当する濃度換算)。掃流力 τ* で決まる式(form = 1〜3)だけ
 pure function sed_ceq(par, taus) result(ceq)
   type(t_ceqpar), intent(in) :: par
   real, intent(in) :: taus
@@ -100,6 +101,37 @@ pure function sed_ceq_vanrijn(sgrav, gg, d50, wf, alpha, tausc, taus) result(ceq
   fd = 1.0
   if (taus > 1.0) fd = 1.0 / taus
   ceq = alpha * sqrt(sgrav * gg * d50) * dstar**0.3 * fd * ((taus - tausc) / tausc)**1.5 / wf
+end function
+
+
+!----------------------------------------------------------------------
+! 川の流砂量の式から求める、平衡の水深平均の濃度 C_e = q_s/(U h)(体積。f_esform = 4。§251)
+!   q_s = α U d M_e^2.4 D*^(-0.6)(単位幅あたりの固体の体積 m2/s)、M_e = (U − U_cr)/√(s g d)(U > U_cr。以下では 0)、
+!   U_cr = 0.19 d^0.1 log10(2h/d)(d <= 0.5 mm)、8.5 d^0.6 log10(2h/d)(それより粗い砂。d・h は m、U_cr は m/s)、
+!   D* = d (s g/ν²)^(1/3)
+!   van Rijn の簡易式(Simple general formulae for sand transport in rivers, estuaries and coastal waters の式 (3.5)・
+!   (6.3a) を、波のない流れだけに使う。(3.5) は d90 = 2 d50 と置いた式)。原式の α は 0.012(1984 年の値。同じ文献の
+!   勧める幅は 0.008〜0.012)。使える粒径は 0.1〜2 mm。s は水中比重(原著の s − 1)。
+!   使うのは水深平均の流速 U・水深 h・粒径だけで、粗度と掃流力は使わない。log10 の下限 1(水深が粒径の 5 倍より浅い所で
+!   効く)は、U_cr が 0 以下になるのを避ける独自の扱い
+!----------------------------------------------------------------------
+pure function sed_cbar_river(sgrav, gg, d50, alpha, vv, hh) result(cb)
+  real, intent(in) :: sgrav, gg, d50
+  real, intent(in) :: alpha    ! 係数 α
+  real, intent(in) :: vv, hh   ! 水深平均の流速 U (m/s)・水深 h (m。> 0)
+  real :: cb
+  real :: ucr, sme, dstar
+  cb = 0.0
+  ucr = log10(max(2.0 * hh / d50, 10.0))
+  if (d50 <= 0.5e-3) then
+    ucr = 0.19 * d50**0.1 * ucr
+  else
+    ucr = 8.5 * d50**0.6 * ucr
+  end if
+  if (vv <= ucr) return
+  sme = (vv - ucr) / sqrt(sgrav * gg * d50)
+  dstar = d50 * (sgrav * gg / nu_w**2)**(1.0/3.0)
+  cb = alpha * d50 * sme**2.4 * dstar**(-0.6) / hh
 end function
 
 

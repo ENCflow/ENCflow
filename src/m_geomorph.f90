@@ -498,7 +498,8 @@ module m_geomorph
     real :: dzmax = 0.0              ! 1エッジ・1更新の河床変動上限 (m)
     integer :: f_bcfeed = 0          ! 開境界の掃流砂給砂(0:流入は無給砂, 1:平衡給砂)
     integer :: f_suspend = 0         ! 浮遊砂(0:無効, 1:有効)
-    integer :: f_esform = 1          ! 平衡濃度(巻き上げ量)の式(1:超過掃流力線形, 2:板倉・岸, 3:van Rijn)
+    integer :: f_esform = 1          ! 平衡濃度(巻き上げ量)の式(1:超過掃流力線形, 2:板倉・岸, 3:van Rijn の巻き上げ
+                                     !   関数, 4:川の流砂量の式。§251)
     real :: sd50 = 0.0               ! 浮遊砂の代表粒径 (m)
     real :: stausc = 0.05            ! 浮遊の限界無次元掃流力 τ*c
     real :: wf = 0.0                 ! 沈降速度 (m/s)(指定 or Rubey 式で導出)
@@ -1861,6 +1862,26 @@ subroutine m_geomorph_init(gm, p, g, s, b)
   ! 浮遊砂の沈降速度(f_suspend のみ。m_wq の Kd 分配が粒子態の沈降に
   ! 読む — debris の hs は流動体の固相で対象外。§30.6)
   if (gm%f_suspend > 0) s%sed_wf = gm%wf
+  ! 浮遊砂の、流れの向きに合わせた分散(§251): 流れの方向に D_L = susp_disp_l·h u*、横断の方向に D_T = susp_disp_t·h u*。
+  ! 規則は水質の wq_disp_l・wq_disp_t(m_wq_init)と同じで、susp_disp_l を省くと横断と同じ値(等方)、susp_disp_t を
+  ! 省くと 0。輸送カーネル(swflow_enc の advect_scalar)が読み、陽解法の安定条件もカーネルの側が毎ステップ検査する
+  s%hs_dl = 0.0
+  s%hs_dt = 0.0
+  if (list%susp_disp_l > -9998.0 .or. list%susp_disp_t > -9998.0) then
+    if (gm%f_suspend <= 0) call par_stop("list_geomorph: susp_disp_l and susp_disp_t require f_suspend=1")
+    if (list%susp_disp_t > -9998.0) then
+      if (list%susp_disp_t < 0.0) call par_stop("list_geomorph: susp_disp_t must be >= 0 (coefficient of h u*)")
+      s%hs_dt = list%susp_disp_t
+      s%hs_dl = list%susp_disp_t
+    end if
+    if (list%susp_disp_l > -9998.0) then
+      if (list%susp_disp_l < 0.0) call par_stop("list_geomorph: susp_disp_l must be >= 0 (coefficient of h u*)")
+      if (list%susp_disp_l < s%hs_dt) then
+        call par_stop("list_geomorph: susp_disp_l (along the flow) must be >= susp_disp_t (across the flow)")
+      end if
+      s%hs_dl = list%susp_disp_l
+    end if
+  end if
 
   ! 土砂系の危険度出力の前提検証(§28.9。配列確保は m_state_init 済み)
   if ((p%f_out_hs > 0 .or. p%f_out_dmax > 0 .or. p%f_out_dmaxt > 0) &
@@ -2310,7 +2331,8 @@ end subroutine
 !     E = w_f・C_eq(浸食。可動層 sd の範囲でクランプ)
 !     D = w_f・β・C (沈降。浮遊量 hs の範囲でクランプ。C = hs/h)
 !   C_eq は f_esform で選択(1: 超過掃流力線形 C_eq = esa・(τ*/τ*c − 1)、2: 板倉・岸、
-!   3: van Rijn の巻き上げ関数 C_eq = E/(ρ_s w_f)。式は m_sedform。§84.9・§214)。
+!   3: van Rijn の巻き上げ関数 C_eq = E/(ρ_s w_f)、4: 川の流砂量の式の平衡の水深平均の濃度 C_e から
+!   C_eq = β・C_e。式は m_sedform。§84.9・§214・§251)。
 !   τ* はセル値(rn, vv, h)からマニング閉じで導出(calc_fluvial と同型)。
 !   乾燥セル(h <= dd)は浮遊分を全量河床へ繰り入れる(水のない浮遊砂を
 !   残さない。乾湿の激しい氾濫原で必須の閉じ)。

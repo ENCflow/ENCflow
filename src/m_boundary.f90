@@ -36,7 +36,7 @@ module m_boundary
   use m_parallel, only : par_stop, par_warn, is_root, dcp, &
                        par_allreduce_sumr, par_allreduce_maxi
   use m_util, only : itoa
-  use m_sedform, only : t_ceqpar, sed_ceq, sed_beta_prof    ! 区間流入の平衡濃度給砂(§84.9)
+  use m_sedform, only : t_ceqpar, sed_ceq, sed_cbar_river, sed_beta_prof    ! 区間流入の平衡濃度給砂(§84.9)
   use list_boundary, only : t_list_boundary, list_boundary_read, &
                             nbsrcmax, nsrccmax, nsrcvmax
   use list_geomorph, only : nbmixmax         ! 混合粒径の粒径階の上限(区間流入の給砂の粒径階。§84.19)
@@ -579,10 +579,16 @@ subroutine m_boundary_makebdc(b, p, g, s, gwc)
           b%csin(i2,j2) = 0.0
           if (s%h(i2,j2) <= p%dd) cycle
           hh = max(s%h(i2,j2), p%dv)
-          taus = min(g%rn(i2,j2), b%ceqpar%rns)**2 * s%vv(i2,j2)**2 / (b%ceqpar%sgrav * b%ceqpar%d50 * hh**(1.0/3.0))
-          b%csin(i2,j2) = b%inflow(ifl)%cs_fac * sed_ceq(b%ceqpar, taus)
-          if (b%ceqpar%bprof) b%csin(i2,j2) = b%csin(i2,j2) / sed_beta_prof(b%ceqpar%wf, b%ceqpar%ck, &
-                                                b%ceqpar%gg, g%rn(i2,j2), s%vv(i2,j2), hh)
+          if (b%ceqpar%form == 4) then
+            ! 川の流砂量の式(f_esform = 4)は、水深平均の濃度そのもの(β で割らない。§251)
+            b%csin(i2,j2) = b%inflow(ifl)%cs_fac * sed_cbar_river(b%ceqpar%sgrav, b%ceqpar%gg, b%ceqpar%d50, &
+                                                                  b%ceqpar%esa, s%vv(i2,j2), hh)
+          else
+            taus = min(g%rn(i2,j2), b%ceqpar%rns)**2 * s%vv(i2,j2)**2 / (b%ceqpar%sgrav * b%ceqpar%d50 * hh**(1.0/3.0))
+            b%csin(i2,j2) = b%inflow(ifl)%cs_fac * sed_ceq(b%ceqpar, taus)
+            if (b%ceqpar%bprof) b%csin(i2,j2) = b%csin(i2,j2) / sed_beta_prof(b%ceqpar%wf, b%ceqpar%ck, &
+                                                  b%ceqpar%gg, g%rn(i2,j2), s%vv(i2,j2), hh)
+          end if
           if (bmx) b%csin(i2,j2) = b%csin(i2,j2) * s%bmf(i2,j2,1)
         end do
       end block

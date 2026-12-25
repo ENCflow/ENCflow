@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-# suspbeta 検定(developer.md §212・§214)
+# suspbeta 検定(developer.md §212・§214・§251)
 #   沈降の係数を濃度の鉛直分布から求める浮遊砂(f_suspbeta = 1)と、砂粒の粗度(sed_rn)、van Rijn の巻き上げ関数
-#   (f_esform = 3)を確かめる。
-#   等流の水路(構成 bp・lo・hi・rn・mix・vr・vm。水路 A・B・C)で、3 つの水路のそれぞれについて
-#     (0) 等流・定常: 判定の区間で水深が等流水深に 1 ± TOL_UNI、900 s と 1350 s の h_s の差が相対 TOL_STEADY 以下
-#     (1) 平衡の濃度: J_EQ の区間で C = h_s/h が C_eq(τ*_s) F/β に 1 ± TOL_EQ
+#   (f_esform = 3)、川の流砂量の式の平衡濃度(f_esform = 4)を確かめる。
+#   等流の水路(構成 bp・lo・hi・rn・mix・vr・vm・rv・rvm。水路 A・B・C)で、3 つの水路のそれぞれについて
+#     (0) 等流・定常: 判定の区間で水深が等流水深に 1 ± TOL_UNI、最後の 2 つの出力(900 s と 1350 s。rv・rvm は 1200 s と
+#         1800 s)の h_s の差が相対 TOL_STEADY 以下
+#     (1) 平衡の濃度: J_EQ(rv・rvm は J_EQR)の区間で C = h_s/h が C_eq(τ*_s) F/β に 1 ± TOL_EQ
 #         (τ*_s は min(n, n_s) で、β = a/(1 − e^(−a))、a = w_f/(c_k κ u*) の u* は流れの粗度 n で求める。
-#         F は混合粒径(mix・vm)の粒径階 1 の割合、それ以外は 1。C_eq は簡易式か、van Rijn の巻き上げ関数(vr・vm))
+#         F は混合粒径(mix・vm・rvm)の粒径階 1 の割合、それ以外は 1。C_eq は簡易式か、van Rijn の巻き上げ関数(vr・vm)か、
+#         川の流砂量の式の平衡の水深平均の濃度 C_e(V, h)の β 倍(rv・rvm。このとき平衡は C = C_e F で β によらない))
 #     (2) 適応(bp): 平衡までの不足が流下方向に減る率が、離散の予測(test/suspend と同じ式に β(u*) を
 #         入れたもの)に 1 ± TOL_RATE
-#     (3) 平衡の給砂(rn・vr): J_FEED の区間(入口の直後から)で C が C_eq(τ*_s)/β に 1 ± TOL_FEED
+#     (3) 平衡の給砂(rn・vr・rv): J_FEED の区間(入口の直後から)で C が C_eq/β に 1 ± TOL_FEED
 #   閉じた箱(構成 cons)
 #     (4) 保存: |Σh_s + (1−λ)Σ(z−z0)| < TOL_SUM、共動更新 max|(sd−sd0) − (z−z0)| < TOL_SD、巻き上がりあり
 #   一様な粗度の池(構成 pool・pmix の組)
 #     (5) sed_rn = n_s と fluv_taufac = (n_s/n)² の河床・土層・水深の差が TOL_PAIR 以下で、河床・岸・岩盤が動いた
+#   式の値(計算はしない)
+#     (6) このファイルの川の流砂量の式が、原著の計算例(PRINTED)の限界流速と流砂量に、印刷の桁で合う
 #   式はこのファイルで独立に組む(src の関数は使わない)。設定値は param_*.txt・make_init.py と対で保守する。
 #   使い方: Check_suspbeta.py(カレントの save_<構成>/・result_<構成>/ を読む)
 import math
@@ -31,13 +35,19 @@ DT = 0.3
 INF = float("inf")
 # 平衡濃度の式: 名前、粒径 d (m)、限界無次元掃流力、係数(簡易式の esa、van Rijn の α)
 LIN, VR, VM = ("lin", 2.0e-4, 0.05, 1.0e-4), ("vr", 1.0e-4, 0.095, 3.3e-4), ("vr", 1.0e-4, 0.095, 1.65e-4)
+RIV, RVM = ("riv", 2.0e-4, None, 0.012), ("riv", 2.0e-4, None, 0.008)      # 川の流砂量の式(限界は流速で決まる)
 # 構成: 沈降速度 w_f (m/s)、c_k、砂粒の粗度 n_s、粒径階 1 の割合 F、平衡濃度の式
 CFG = {"bp": (0.005, 0.2, INF, 1.0, LIN), "lo": (0.02, 200.0, INF, 1.0, LIN), "hi": (0.002, 0.0022, INF, 1.0, LIN),
        "rn": (0.005, 0.2, 0.018, 1.0, LIN), "mix": (0.005, 0.2, 0.018, 0.4, LIN),
-       "vr": (0.005, 0.2, 0.018, 1.0, VR), "vm": (0.005, 0.2, 0.018, 0.4, VM)}
-FEED = ("rn", "vr")                                            # 平衡の給砂の構成
+       "vr": (0.005, 0.2, 0.018, 1.0, VR), "vm": (0.005, 0.2, 0.018, 0.4, VM),
+       "rv": (0.005, 0.2, INF, 1.0, RIV), "rvm": (0.005, 0.2, 0.018, 0.4, RVM)}
+FEED = ("rn", "vr", "rv")                                      # 平衡の給砂の構成
+# 原著の計算例(Table 2 の波のない行。h = 5 m・U = 1 m/s・d50 = 0.25 mm、s = 1.65・ρ_s = 2650 kg/m3): α、限界流速 (m/s)、
+# 浮遊砂量 (kg/s/m)
+PRINTED = ((0.012, 0.38, 0.62), (0.008, 0.38, 0.41))
 NAMES = "ABC"
 J_EQ, J_UNI, J_FEED = (90, 120), (10, 120), (2, 120)            # 区間(流下方向のセル番号 = 流下距離 m)
+J_EQR = (90, 110)                                              # 川の流砂量の式の平衡の区間(流速に敏感なので、出口の水面低下の影響を避ける)
 J_ADAPT = ((10, 20), (10, 20), (10, 50))                       # 水路 A・B・C の適応の区間(入口の影響が消えた所から)
 TOL_UNI, TOL_STEADY, TOL_EQ, TOL_RATE, TOL_FEED = 1.0e-5, 1.0e-4, 1.0e-5, 1.0e-3, 1.0e-4
 TOL_SUM, TOL_SD, TOL_PAIR = 1.0e-9, 1.0e-10, 1.0e-12
@@ -90,6 +100,25 @@ def ceq_of(taus, wf, law):
     return c * math.sqrt(SG * GG * d) * dstar ** 0.3 * damp * np.maximum(taus / tausc - 1.0, 0.0) ** 1.5 / wf
 
 
+def jeq(tag):
+    """構成 tag の、平衡の濃度を調べる区間"""
+    return J_EQR if CFG[tag][4][0] == "riv" else J_EQ
+
+
+def ucr_river(d, h):
+    """川の流砂量の式の限界流速 (m/s): 0.19 d^0.1 log10(2h/d)(d <= 0.5 mm)、8.5 d^0.6 log10(2h/d)(それより粗い砂)"""
+    a = 0.19 * d ** 0.1 if d <= 0.5e-3 else 8.5 * d ** 0.6
+    return a * np.log10(2.0 * h / d)
+
+
+def cbar_river(v, h, law):
+    """川の流砂量の式の、平衡の水深平均の濃度 C_e = q_s/(V h)。q_s = α V d M^2.4 D*^(-0.6)、M = (V − V_cr)/√(s g d)"""
+    _, d, _, alpha = law
+    dstar = d * (SG * GG / NU ** 2) ** (1.0 / 3.0)
+    m = np.maximum(v - ucr_river(d, h), 0.0) / math.sqrt(SG * GG * d)
+    return alpha * d * m ** 2.4 * dstar ** -0.6 / h
+
+
 def channel(tag, k):
     """構成 tag の水路 k の、流下方向の分布(辞書)"""
     wf, ck, ns, f1, law = CFG[tag]
@@ -103,9 +132,15 @@ def channel(tag, k):
     beta = beta_of(a)
     # 巻き上げの τ* は砂粒の粗度で。斜面に沿うせん断の倍率 (1 + S²)^(7/6) を含む(sediment.md §1)
     taus = min(n, ns) ** 2 * v ** 2 / (SG * law[1] * h ** (1.0 / 3.0)) * (1.0 + mi.S ** 2) ** (7.0 / 6.0)
-    ceq = ceq_of(taus, wf, law) * f1
+    if law[0] == "riv":
+        # 流速で決まる式は、同じ水深で同じせん断になる流速(斜面に沿うせん断の倍率の平方根を掛ける)で評価する
+        ceq = beta * cbar_river(v * (1.0 + mi.S ** 2) ** (7.0 / 12.0), h, law) * f1
+        lev = v / ucr_river(law[1], h)
+    else:
+        ceq = ceq_of(taus, wf, law) * f1
+        lev = taus
     return dict(h=h, v=v, hs=hs, hs1=hs1, hs2=hs2, hn=hn, n=n, q=mi.Q[k], us=us, a=a, beta=beta,
-                taus=taus, ceq=ceq, c=hs / h, wf=wf)
+                lev=lev, lname="V/V_cr" if law[0] == "riv" else "tau*", ceq=ceq, c=hs / h, wf=wf)
 
 
 def seg(r):
@@ -141,15 +176,17 @@ def check_channels():
         rel = lambda x: float(np.abs(x - 1.0).max())           # noqa: E731
         uni = [rel(d["h"][seg(J_UNI)] / d["hn"]) for d in ds]
         std = [rel(d["hs1"][seg(J_UNI)] / d["hs2"][seg(J_UNI)]) for d in ds]
-        eq = [rel((d["c"] * d["beta"] / d["ceq"])[seg(J_EQ)]) for d in ds]
+        eq = [rel((d["c"] * d["beta"] / d["ceq"])[seg(jeq(tag))]) for d in ds]
+        t2, t3 = (1200, 1800) if CFG[tag][4][0] == "riv" else (900, 1350)
         print("== %s: a = %s, beta = %s" % (tag, ", ".join("%.4g" % d["a"][J_EQ[0]] for d in ds),
                                             ", ".join("%.5g" % d["beta"][J_EQ[0]] for d in ds)))
         check(max(uni) <= TOL_UNI and max(std) <= TOL_STEADY,
-              "(0) uniform and steady: max|h/h_n - 1| = %.1e, hs at 900 s and 1350 s differ by %.1e (limits %.0e, %.0e)"
-              % (max(uni), max(std), TOL_UNI, TOL_STEADY))
+              "(0) uniform and steady: max|h/h_n - 1| = %.1e, hs at %d s and %d s differ by %.1e (limits %.0e, %.0e)"
+              % (max(uni), t2, t3, max(std), TOL_UNI, TOL_STEADY))
         check(max(eq) <= TOL_EQ,
-              "(1) equilibrium: C = C_eq F/beta within %s in channels A, B, C (limit %.0e; tau* = %s)"
-              % (", ".join("%.1e" % e for e in eq), TOL_EQ, ", ".join("%.4f" % d["taus"][J_EQ[0]] for d in ds)))
+              "(1) equilibrium: C = C_eq F/beta within %s in channels A, B, C (limit %.0e; %s = %s)"
+              % (", ".join("%.1e" % e for e in eq), TOL_EQ, ds[0]["lname"],
+                 ", ".join("%.4f" % d["lev"][J_EQ[0]] for d in ds)))
         if tag == "bp":
             for k, d in enumerate(ds):
                 lam, ld, lc = rates(d, k)
@@ -195,9 +232,20 @@ def check_pairs():
                   "(5) the same run moved the bank (%.2e m > 1e-3) and abraded the rock (%.2e m > 1e-6)" % (bank, rock))
 
 
+def check_printed():
+    print("== printed example of the river transport formula (h = 5 m, U = 1 m/s, d50 = 0.25 mm)")
+    for alpha, uc, qs in PRINTED:
+        law = ("riv", 0.25e-3, None, alpha)
+        u, q = float(ucr_river(law[1], 5.0)), float(cbar_river(1.0, 5.0, law)) * 1.0 * 5.0 * 2650.0
+        check(abs(u - uc) <= 0.005 and abs(q - qs) <= 0.005,
+              "(6) alpha = %.3f: critical velocity %.4f m/s (printed %.2f), suspended load %.4f kg/s/m (printed %.2f)"
+              % (alpha, u, uc, q, qs))
+
+
 if __name__ == "__main__":
     check_channels()
     check_cons()
     check_pairs()
+    check_printed()
     print("=== Check_suspbeta.py: %s ===" % ("PASS" if NFAIL == 0 else "FAIL (%d)" % NFAIL))
     sys.exit(1 if NFAIL else 0)

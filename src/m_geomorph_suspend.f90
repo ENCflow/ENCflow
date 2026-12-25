@@ -5,11 +5,11 @@
 !   補助関数は submodule レベルの私有手続き(contained は使わない。§13)
 !======================================================================
 submodule(m_geomorph) m_geomorph_suspend
-  use m_parallel, only : par_info, par_stop, dcp
+  use m_parallel, only : par_info, par_warn, par_stop, dcp, is_root
   use m_swflow_enc, only : sct, sect_v, sect_sigma   ! σ 断面の濃度解釈(sct%have_sect, sct%sdep。§26)
   use m_swflow_enc, only : slope_shear_on, slope_shear_factor   ! 斜面に沿うせん断(§93)
-  use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_ceq_vanrijn, sed_rubey_wf, sed_beta_prof   ! 平衡濃度・沈降速度・
-                                                                                                  ! 沈降の係数の式(§84.9・§212・§214)
+  use m_sedform, only : t_ceqpar, sed_ceq_itakura, sed_ceq_vanrijn, sed_cbar_river, sed_rubey_wf, &
+                        sed_beta_prof        ! 平衡濃度・沈降速度・沈降の係数の式(§84.9・§212・§214・§251)
   use m_boundary, only : m_boundary_set_ceq   ! 平衡濃度給砂が使う係数の登録(§84.9・§167)
   use m_swflow_enc, only : m_swflow_enc_set_secflow   ! 浮遊砂の二次流の輸送の設定口(§182)
   use m_util, only : rtoa
@@ -56,8 +56,28 @@ module subroutine init_suspend(gm, p, b, list)
       if (esa <= 0.0) then
         call par_stop("list_geomorph: f_esform=3 requires susp_esa > 0 (coefficient alpha of the pickup function)")
       end if
+    case (4)      ! 川の流砂量の式(van Rijn の簡易式)の平衡濃度(§251)。esa は原式の α。流速・水深・粒径だけを使う
+      esa = gm_param("susp_esa", list%susp_esa, 0.012, "")
+      if (esa <= 0.0) then
+        call par_stop("list_geomorph: f_esform=4 requires susp_esa > 0 (coefficient of the transport formula)")
+      end if
+      if (list%f_wfsed > 0) then
+        call par_stop("list_geomorph: f_esform=4 cannot be combined with f_wfsed=1 " &
+                      // "(the river transport formula does not include the stirring by waves)")
+      end if
+      if (gm%vtb) then
+        call par_stop("list_geomorph: f_esform=4 cannot be combined with fn_vegturb " &
+                      // "(the river transport formula does not use the bed shear stress)")
+      end if
+      if (is_root .and. (d50 < 0.1e-3 .or. d50 > 2.0e-3)) then
+        call par_warn("list_geomorph: the transport formula of f_esform=4 is for sand of 0.1 to 2 mm; susp_d50 = " &
+                      // rtoa(d50) // " m is outside this range")
+      end if
+      call par_info("geomorph: entrainment E = wf*beta*Ce with the equilibrium depth-mean concentration Ce = qs/(U h) of " &
+                    // "a river transport formula (f_esform = 4; susp_tausc and sed_rn are not used for it)")
     case default
-      call par_stop("list_geomorph: f_esform must be 1(excess-shear linear), 2(Itakura-Kishi) or 3(van Rijn)")
+      call par_stop("list_geomorph: f_esform must be 1(excess-shear linear), 2(Itakura-Kishi), 3(van Rijn pickup) " &
+                    // "or 4(river transport formula)")
   end select
 
   gm%f_esform = list%f_esform
@@ -234,12 +254,18 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
         else if (gm%f_esform == 3) then
           ! van Rijn の巻き上げ関数(ceq = E / (ρ_s wf)。§214)
           ceq = sed_ceq_vanrijn(gm%sgrav, p%gg, gm%sd50, gm%wf, gm%esa, gm%stausc, taus)
+        else if (gm%f_esform == 4) then
+          ! 川の流砂量の式の平衡の水深平均の濃度 C_e(§251)。下で沈降の係数 β を掛けて E = wf·β·C_e にする。
+          ! 斜面に沿うせん断は、同じ水深で同じせん断になる流速(倍率の平方根)で入れる
+          uec = s%vv(i,j)
+          if (ssh) uec = uec * sqrt(slope_shear_factor(g, s, i, j))
+          ceq = sed_cbar_river(gm%sgrav, p%gg, gm%sd50, gm%esa, uec, hh)
         else
           ! 板倉・岸(ceq = q_su / wf)
           ceq = sed_ceq_itakura(gm%sgrav, p%gg, gm%sd50, gm%wf, taus)
         end if
         ! 定着(§84.8): 浸食項(平衡濃度)だけを定着度 a で減らす。沈降は不変。
-        ! f_esform=1・3 は限界掃流力を τ*c,s (1 + c_τ a) に上げ、2(τ*c を持たない)は
+        ! f_esform=1・3 は限界掃流力を τ*c,s (1 + c_τ a) に上げ、2・4(τ*c を持たない)は
         ! ceq に 1/(1 + c_τ a) を乗じる。a = 0 のセルは分岐に入らず厳密に不変
         if (gm%f_fixation > 0 .and. ceq > 0.0) then
           afx = s%fx(i,j)
@@ -280,6 +306,7 @@ module subroutine calc_suspend(gm, p, g, s, dtw)
         ! 平面積平均のまま(§26 の近似)
         be = gm%beta
         if (gm%bprof) be = sed_beta_prof(gm%wf, gm%sck, p%gg, g%rn(i,j), s%vv(i,j), hh)   ! 濃度分布から(§212)
+        if (gm%f_esform == 4) ceq = be * ceq      ! E = wf·β·C_e(沈降 wf·β·C と C = C_e で釣り合う。§251)
         fx = gm%wf * (ceq - be * cc) * dtw
         if (sct%have_sect) fx = fx * sect_sigma(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
         if (fx > 0.0) then
