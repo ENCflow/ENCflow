@@ -281,7 +281,7 @@ The ratios were computed from the amplitudes in the tables of the reports. The p
 - **Give the main constituents together.** Friction at the bed is proportional to the square of the velocity, so the constituents affect each other.
   With only M2, M4 and M6 given, M2 came out @@ and M6 @@ larger than in the run with seven constituents.
 - **Compute more than one month.** M2 and N2 have similar periods, and separating them takes a record longer than 27.6 days. When a record of 15 days
-  was separated, M2 came out 5 % too small (a trial with the one-dimensional model).
+  was separated, the amplitude of M2 came out up to 5 % too small, depending on the period chosen (a trial with the one-dimensional model).
 
 ## What the model does not represent, and limits of accuracy
 
