@@ -390,6 +390,7 @@ B・C・D のセル集合と時系列は namelist に直接記入するほか、
 - [test/nhcurrent](../../test/nhcurrent/): 水位規定で一様流と正弦波を与える設定例。
 - [examples/longshore_lab](../../examples/longshore_lab/README.md): 水槽の 20 台のポンプの循環を、区間流入と負の内部ソース(同じ流量の吸い込み)の組で与える例題。
 - [examples/canal_tracer](../../examples/canal_tracer/README.md): 運河の区間の両端を実測の水位の水位規定セル群にし、流量を粗度で合わせて、水面と流速を実測と比べる例題。
+- [examples/monai_valley](../../examples/monai_valley/README.md): 模型実験の沖の水位を水位規定セル群で与える津波の例題。岸で反射した波がこの境界で跳ね返る影響を、沖を延ばした計算で見積もる。
 - [examples/spill_intake](../../examples/spill_intake/README.md): 川の流量とダムの放流を区間流入の時系列で与え、取水堰が保つ水位を水位規定セル群で与える例題。
 - 全パラメータの注釈付き実例: [examples/List_samples/list_boundary.txt](../../examples/List_samples/list_boundary.txt)
 - 辺境界(壁と長波放射の比較): [tutorials/wave](../../tutorials/wave/) Step 3
@@ -433,7 +434,8 @@ B・C・D のセル集合と時系列は namelist に直接記入するほか、
   [tsunami_deposit](../../examples/tsunami_deposit/README.md))。
 - **水位規定セル群は、内側から届いた波を反射します**: 水位を与えた値に保つので、届いた波はそこで反射します
   ([test/nhcurrent](../../test/nhcurrent/README.md) は、向こうの端の水位規定セル群で反射した波が戻る前に解析を終えます)。
-  入射波を水位規定セル群で与えると、岸で反射して戻る波も同じセルで反射します。外の水位と流速を与えつつ戻る波を通す
+  入射波を水位規定セル群で与えると、岸で反射して戻る波も同じセルで反射します(例題
+  [monai_valley](../../examples/monai_valley/README.md) では、沖の境界を遠ざけると最大の遡上高が 7 % 変わります)。外の水位と流速を与えつつ戻る波を通す
   Flather 条件は、ネスティングの子格子(`nest_bc = 3`)だけにあります([ネスティング](nest.md))。
 - **内部ソースと区間流入は、与えた流量を規則で配ります**: 内部ソースは向き(運動量)を持たず、吸い込みはセルが空に
   なると指定量を下回ります。区間流入の断面への配り方は `inflow_dist` の規則で、上流の流れを解いた分布ではありません。
