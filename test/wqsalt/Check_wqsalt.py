@@ -15,6 +15,11 @@
       水の入る面積の割合(家屋の空隙率 × 河道の平面積率。計算が出力する分布 A0000)の違うセルの間の
       混合: 分布 N で濃度が一様で、その値が投入量 ÷ 水の体積(Σ 割合 × 水深 × セル面積)に合い、
       質量が台帳と合うこと。
+  Check_wqsalt.py river RESDIR NX NY DX D T1 N1 T2 N2 NRIV
+      川幅がセルより狭い川の中の混合: 水のあるセルがつながった NRIV 本の川(1 セル幅。北から順)のそれぞれで、
+      分布 C の番号 N1(時刻 T1)から N2(時刻 T2)の間に、川に沿った分散(セルの質量で重み付け。距離はリンクの
+      長さの和)が 2·D·(T2 − T1) 増え、質量が変わらないこと。乾いた地面の濃度が厳密に 0 で、分布の質量と台帳が
+      投入量と合うこと。
   Check_wqsalt.py sat RESDIR AREA H0 C0 CSAT E DT DD
       蒸発による濃縮と析出(wq_csat): 記録時刻ごとに、水柱の物質 = min(初期量, 溶解度 × その
       ステップの蒸発の前の水深)、析出物 = 残り。AREA は有効セルの面積 (m2)、E は蒸発の速さ (m/s)。
@@ -58,6 +63,11 @@ USAGE = """Check_wqsalt.py: checks of wqsalt (Python standard library only)
   Check_wqsalt.py gv RESDIR NX NY DX N
       mixing between cells of different wetted area fractions (output map A0000): in map N the concentration is
       uniform and equals the load / water volume, and the mass matches the ledger
+  Check_wqsalt.py river RESDIR NX NY DX D T1 N1 T2 N2 NRIV
+      mixing in rivers narrower than the cell: in each of the NRIV one-cell-wide rivers (connected wet cells, from the
+      north) the variance along the river (distance along the links, cells weighted by mass) grows by 2*D*(T2 - T1)
+      from map N1 to N2 and the mass does not change; the concentration on the dry land is exactly 0, and the mass of
+      the map and the ledger match the input
   Check_wqsalt.py sat RESDIR AREA H0 C0 CSAT E DT DD
       concentration and precipitation by evaporation (wq_csat). AREA = area of the active cells (m2),
       E = evaporation rate (m/s)
@@ -151,6 +161,80 @@ def check_mix(args):
     flag = "ok  " if dl <= 1.0e-12 else "FAIL"
     ok = ok and dl <= 1.0e-12
     print(f"  {flag} ledger: surface mass {ms[-1]:.7e} g = input {inp:.7e} g (relative difference {dl:.1e})")
+    return ok
+
+
+def river_moments(c, h, a, cells, dx):
+    """川のセル(西から順の (i, j))に沿った、質量 C·a·h·A の和 [g] と、リンクの長さで測った分散 [m2]"""
+    s, dist = [], 0.0
+    for n, (i, j) in enumerate(cells):
+        if n > 0:
+            dist += dx * ((i - cells[n - 1][0]) ** 2 + (j - cells[n - 1][1]) ** 2) ** 0.5
+        s.append((c[j][i] * a[j][i] * h[j][i] * dx * dx, dist))
+    m = sum(v for v, _ in s)
+    xc = sum(v * x for v, x in s) / m
+    return m, sum(v * (x - xc) ** 2 for v, x in s) / m
+
+
+def rivers(h):
+    """水のあるセルを、8 近傍でつながった 1 セル幅の川に分けて、北から順に、それぞれ西の端から順に並べる"""
+    wet = {(i, j) for j, row in enumerate(h) for i, v in enumerate(row) if v > 0.01}
+    near = lambda q: [(q[0] + di, q[1] + dj) for dj in (-1, 0, 1) for di in (-1, 0, 1)
+                      if (di or dj) and (q[0] + di, q[1] + dj) in wet]
+    ends = sorted(q for q in wet if len(near(q)) == 1)
+    out = []
+    while ends:
+        line = [ends[0]]
+        while True:
+            nxt = [q for q in near(line[-1]) if q not in line]
+            if not nxt:
+                break
+            line.append(nxt[0])
+        ends = [q for q in ends if q not in line]
+        out.append(line)
+    if sum(len(q) for q in out) != len(wet):
+        raise SystemExit("rivers: the wet cells are not separate one-cell-wide rivers")
+    return sorted(out, key=lambda q: min(j for _, j in q))
+
+
+def check_river(args):
+    res, nx, ny, dx, d, t1, n1, t2, n2, nriv = (
+        args[0], int(args[1]), int(args[2]), float(args[3]), float(args[4]), float(args[5]), int(args[6]),
+        float(args[7]), int(args[8]), int(args[9]))
+    a, b = (read_bil(f"{res}/C{n:04d}.bil", nx, ny) for n in (n1, n2))
+    h, frac = read_bil(f"{res}/H{n2:04d}.bil", nx, ny), read_bil(f"{res}/A0000.bil", nx, ny)
+    want = 2.0 * d * (t2 - t1)
+    lines = rivers(h)
+    ok = len(lines) == nriv
+    print(f"  {'ok  ' if ok else 'FAIL'} number of rivers {len(lines)} (expected {nriv})")
+    total = 0.0
+    for n, cells in enumerate(lines):
+        name = f"river {n + 1}"
+        (m1, v1), (m2, v2) = (river_moments(c, h, frac, cells, dx) for c in (a, b))
+        total += m2
+        err = abs(v2 - v1 - want) / want
+        good = err <= TOL_VAR
+        ok = ok and good
+        print(f"  {'ok  ' if good else 'FAIL'} {name} ({len(cells)} cells): increment of the variance along the river "
+              f"{v2 - v1:.6f} m2 (theory 2·D·Δt = {want:.6f}; relative difference {err:.1e})")
+        dm = abs(m2 - m1) / m1
+        good = dm <= TOL_MASS
+        ok = ok and good
+        print(f"  {'ok  ' if good else 'FAIL'} {name}: relative change of the mass of the map {dm:.1e}")
+    dry = max(abs(b[j][i]) for j in range(ny) for i in range(nx) if h[j][i] <= 0.01)
+    good = dry == 0.0
+    ok = ok and good
+    print(f"  {'ok  ' if good else 'FAIL'} max concentration on the dry land {dry:.3e} mg/L (exactly 0)")
+    head, data = read_csv(f"{res}/wq.csv")
+    ms, inp = data[-1][head.index("mass_surface_g")], data[-1][head.index("in_point_g")]
+    dl = abs(ms - inp) / inp
+    good = dl <= 1.0e-12
+    ok = ok and good
+    print(f"  {'ok  ' if good else 'FAIL'} ledger: surface mass {ms:.7e} g = input {inp:.7e} g (relative difference {dl:.1e})")
+    dl = abs(total - inp) / inp
+    good = dl <= TOL_MASS
+    ok = ok and good
+    print(f"  {'ok  ' if good else 'FAIL'} mass of the rivers in the map {total:.7e} g = input (relative difference {dl:.1e})")
     return ok
 
 
@@ -479,6 +563,7 @@ def main():
         raise SystemExit(USAGE)
     mode, args = sys.argv[1], sys.argv[2:]
     table = {"mix": check_mix, "uniform": check_uniform, "wall": check_wall, "vwall": check_vwall, "gv": check_gv,
+             "river": check_river,
              "sat": check_sat, "dis": check_dis, "disk": check_disk, "inf": check_inf,
              "sea": check_sea, "c0map": check_c0map, "evts": check_evts}
     if mode not in table:

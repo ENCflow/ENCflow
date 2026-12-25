@@ -10,6 +10,7 @@
   curves.svg   試験 8・9 の 5 つの断面の、水路の中央の濃度の時間変化
   decay.svg    ピークの濃度と通過時間の、距離による変化
   grid.svg     感度: 格子の幅・混合係数・輸送のスキーム・運動量の移流項・岸のセルの粗度によるピークの濃度の違い
+  disp.svg     水深方向の流速差による分散の有無: いちばん細かい格子の濃度の時間変化と、3 通りの格子のピークの濃度
   bank.svg     左岸から入ったときの、ピークの濃度の横断の分布
   cloud.webp   上から見た濃度の分布(線で入れたときと、左岸から入ったとき)
 
@@ -24,10 +25,6 @@
   格子の計算の実際の混合
              補助の解を ENCflow の流速の分布で解いたときに、2.7 km 先までの断面のピークの濃度と通過時間が ENCflow の値に
              最も近くなる、横断の混合係数と流れの方向の分散係数。入力の混合係数に、格子の数値拡散の分が加わる
-  ならした曲線
-             ENCflow の濃度の時系列を、水深方向の流速差による分散の分だけ、計算の後で時間の方向にならしたもの。標準偏差
-             sqrt(2 D x / u^3) の正規分布で重みをつけて平均する(D = 5.93 h u*。Elder 1959。x は投入の線からの距離、u は
-             断面の平均の流速。流れが定常で、濃度の形がほぼ保たれたまま流れるとき)。数値拡散の小さい fine だけに使う
   経験式     Jobson (1996) の自然の川の式。単位ピーク濃度 857 T^-0.760 (1/s。T はピークの到達時刻 (h)。流量が年平均のとき)
 終わった計算の結果だけを扱う(H9999 がないものは表と図から外す)。
 依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
@@ -79,8 +76,8 @@ def L(ja, en):
     return en if EN else ja
 
 
-# 色: 計測 = 黒、計算 = 青(格子の幅は青の濃淡。細かいほうが濃い)、水深方向の流速差の分散を足したもの = 橙、補助の解の分散
-# なし = 緑、混合係数・輸送のスキーム・岸のセルの粗度 = 紫・灰
+# 色: 計測 = 黒、計算 = 青(格子の幅は青の濃淡。細かいほうが濃い)、水深方向の流速差による分散を入れたもの = 橙、補助の解の
+# 分散なし = 緑、混合係数・輸送のスキーム・岸のセルの粗度 = 紫・灰
 C_MEAS, C_NOTE, C_GRID = "#191919", "#666666", "#e4e4e4"
 C_CALC, C_SHEAR, C_NOSHEAR, C_OTHER = "#257de0", "#f47230", "#00b894", "#6a4ce2"
 C_FINE = {"coarse": "#84b9f3", "base": "#257de0", "fine": "#0f4a96"}
@@ -94,6 +91,8 @@ CHANGE = {"t8": "base, to 5.5 km", "flat": "uniform roughness, to 5.5 km", "shor
           "mix0": "no mixing coefficient", "mix06": "mixing coefficient 0.6 h u*", "upwind": "first-order upwind transport",
           "noadv": "no momentum advection", "dx2": "noadv, cells of 2 m along the flow", "dx8": "noadv, cells of 8 m along the flow",
           "dy1": "noadv, cells of 1 m across", "dy4": "noadv, cells of 4 m across", "fine": "noadv, cells of 2 m along and 1 m across"}
+# 分散の有無の組: (分散なし, 分散あり, 格子の幅 流れの方向 × 横断)
+PAIRS = (("t8", "t8_disp", "4 × 2 m"), ("dy1", "dy1_disp", "4 × 1 m"), ("fine", "fine_disp", "2 × 1 m"))
 
 
 def savefig(fig, name):
@@ -173,20 +172,6 @@ def computed(case):
                 out[x] = (t[s], unit(t[s], (a[s, -2] + b[s, -2]) / 2, opt["test"]))
         CACHE[case] = out
     return CACHE[case]
-
-
-def smooth(t, c, x, test):
-    """濃度の時系列 c(時刻 t。等間隔)を、断面 x (ft) までの水深方向の流速差による分散の分だけならす"""
-    u, hu = st.mean_flow(test)
-    var = 2 * st.ELDER * hu * x * mi.FT / u ** 3                  # 時間の分散 (s2)
-    n = 4 * len(t)                                              # 終わりの折り返しを避けるため 0 を足す
-    f = np.fft.rfftfreq(n, t[1] - t[0])
-    return np.fft.irfft(np.fft.rfft(c, n) * np.exp(-2 * (np.pi * f) ** 2 * var), n)[:len(t)]
-
-
-def smoothed(case):
-    """ENCflow の曲線を、水深方向の流速差による分散の分だけならしたもの。形は computed と同じ"""
-    return {x: (t, smooth(t, c, x, mi.ALL[case]["test"])) for x, (t, c) in computed(case).items()}
 
 
 def auxiliary(test, shear):
@@ -333,8 +318,9 @@ def tables():
          ["Test", "Distance (km)"] + names, [first(k) + cells(m, "passage", ".1f", 1 / 60) for k, m in val.items()])
     print("\nPeak by the empirical relation of Jobson (1996), ratio to the measurement: " + ", ".join(
         f"test {t} {x / KM:.2f} km {jobson(t, m[0]['t_peak']) / m[0]['peak']:.2f}" for (t, x), m in val.items()))
-    done, mixing = (["t8"] if 8 in q else []) + [k for k in mi.SENS if finished(k)], {}
-    for k in done:
+    done, mixing = (["t8"] if 8 in q else []) + [k for k in mi.SENS if finished(k) and not mi.SENS[k]["disp"]], {}
+    pairs = [p for p in PAIRS if finished(p[0]) and finished(p[1])]
+    for k in done + [p[1] for p in pairs]:
         mixing[k] = grid_mixing(k)
         print(f"{k}: the auxiliary solution with the fitted mixing gives {mixing[k][2].min():.2f}-{mixing[k][2].max():.2f} times the "
               "peaks and passage times of ENCflow", file=sys.stderr)
@@ -360,27 +346,36 @@ def tables():
     if done:
         rows = []
         for k in done:
-            across, along, _ = mixing[k]
-            for name, c in [(k, computed(k))] + ([(k, smoothed(k))] if k == "fine" else []):
-                r, raw = {x: metrics(*v) for x, v in c.items()}, c is computed(k)
-                rows.append([name, CHANGE[k] + ("" if raw else ", smoothed after the computation"),
-                             f"{table_file(k, 'flux', 1)[-1, 2]:.1f}"]
-                            + [f"{r[x]['peak'] / ref[x]['peak']:.2f}" if x in r else "-" for x in ref]
-                            + [f"{r[9000]['passage'] / ref[9000]['passage']:.2f}"]
-                            + ([f"{across:.{2 if across < 10 else 0}f}", f"{along:.2f}"] if raw else ["-", "-"]))
+            (across, along, _), m = mixing[k], {x: metrics(*v) for x, v in computed(k).items()}
+            rows.append([k, CHANGE[k], f"{table_file(k, 'flux', 1)[-1, 2]:.1f}"]
+                        + [f"{m[x]['peak'] / ref[x]['peak']:.2f}" if x in m else "-" for x in ref]
+                        + [f"{m[9000]['passage'] / ref[9000]['passage']:.2f}", f"{across:.{2 if across < 10 else 0}f}", f"{along:.2f}"])
         show("Table 7  Sensitivity, test 8: discharge, peak / measured peak, passage time / measured passage time, and the mixing that "
              "the computation actually has", ["Case", "Change", "Discharge (m3/s)"] + [f"{x / KM:.2f} km" for x in ref]
              + ["Passage, 2.74 km", "Mixing across / (h u*)", "Mixing along (m2/s)"], rows)
         print(f"\nDispersion by the vertical velocity profile, 5.93 h u* = {st.ELDER * hu:.2f} m2/s; "
               f"input mixing coefficient {mi.MIX * mi.HU:.4f} m2/s")
+    if pairs:
+        rows, late = [], []
+        for off, on, size in pairs:
+            for k in (off, on):
+                (across, along, _), m = mixing[k], {x: metrics(*v) for x, v in computed(k).items()}
+                rows.append([k, size, "yes" if k == on else "no"]
+                            + [f"{m[x][key] / ref[x][key]:.2f}" if x in m else "-" for key, xs in (("peak", ref), ("passage", NEAR[1:]))
+                               for x in xs] + [f"{across:.2f}", f"{along:.2f}"])
+            late += [m[x]["arrival"] / ref[x]["arrival"] for x in NEAR[1:]]
+        show("Table 8  With and without the dispersion by the vertical velocity profile, test 8: peak / measured peak, passage time / "
+             "measured passage time, and the mixing that the computation actually has",
+             ["Case", "Cells (along × across)", "Dispersion"] + [f"Peak, {x / KM:.2f} km" for x in ref]
+             + [f"Passage, {x / KM:.2f} km" for x in NEAR[1:]] + ["Mixing across / (h u*)", "Mixing along (m2/s)"], rows)
+        print(f"\nArrival with the dispersion at {NEAR[1] / KM:.2f}-{NEAR[-1] / KM:.2f} km: {min(late):.2f}-{max(late):.2f} times the "
+              f"measurement; given: {mi.MIX} h u* across and {st.ELDER * hu:.2f} m2/s along")
     if finished("fine"):
         t, cs = st.curves(8, mi.MIX, st.ELDER, NEAR, flow=grid_flow("fine"))
-        aux, sm = [metrics(t, unit(t, c, 8)) for c in cs], [metrics(*v) for v in smoothed("fine").values()]
-        for name, r in (("fine, smoothed after the computation", sm),
-                        ("Auxiliary solution with the dispersion, in the velocity distribution of fine", aux)):
-            print(f"\n{name}, ratio to the measurement at {', '.join(f'{x / KM:.2f}' for x in NEAR)} km: "
-                  + "; ".join(f"{key} " + " ".join(f"{q[key] / ref[x][key]:.2f}" for x, q in zip(NEAR, r))
-                              for key in ("peak", "passage", "arrival")))
+        print(f"\nAuxiliary solution with the dispersion, in the velocity distribution of fine, ratio to the measurement at "
+              f"{', '.join(f'{x / KM:.2f}' for x in NEAR)} km: "
+              + "; ".join(f"{key} " + " ".join(f"{metrics(t, unit(t, c, 8))[key] / ref[x][key]:.2f}" for x, c in zip(NEAR, cs))
+                          for key in ("peak", "passage", "arrival")))
     # 次の 2 つは、水質モデルの解説(docs/users_guide/wq_models.md)の 7.1 の表と 7.4 の値
     rows = []
     for hold in HOLDS:
@@ -550,9 +545,6 @@ def fig_grid():
         for case, name, col, ls in items:
             if finished(case):
                 ax.plot(km, ratio(computed(case)), color=col, lw=2, ls=ls, marker="o", ms=4.5, label=name)
-                if case == "fine":
-                    ax.plot(km, ratio(smoothed(case)), color=C_SHEAR, lw=2, marker="o", ms=4.5,
-                            label=L("2 × 1 m を、計算の後でならしたもの", "2 × 1 m, smoothed after the computation"))
         ax.set_title(title, fontsize=9)
         ax.set_ylim(0, 2.6)
         ax.legend(loc="lower right" if items[-1][0] == "upwind" else "best", frameon=False, fontsize=8)
@@ -566,6 +558,55 @@ def fig_grid():
                       "without the vertical-shear dispersion"), L("計測と同じ", "equal to the measurement")],
                loc="outside lower center", ncol=2, frameon=False)
     savefig(fig, "grid.svg")
+
+
+def fig_disp():
+    """分散の有無。上: いちばん細かい格子の濃度の時間変化。下: 3 通りの格子のピークの濃度の、計測に対する比"""
+    pairs = [p for p in PAIRS if finished(p[0]) and finished(p[1])]
+    if not pairs:
+        return
+    fig = plt.figure(figsize=(11.4, 6.2), constrained_layout=True)
+    gs = fig.add_gridspec(2, 4, height_ratios=[1, 1.15])
+    m, (off, on, size) = measured(8), pairs[-1]
+    for n, x in enumerate(NEAR):
+        ax = fig.add_subplot(gs[0, n])
+        r, lines = metrics(*m[x]), ((off, C_CALC, "-"), (on, C_SHEAR, "-"))
+        t0, t1 = r["arrival"] - 0.5 * r["passage"], r["arrival"] + 1.6 * r["passage"]
+        for case, col, ls in lines:
+            t, c = computed(case)[x]
+            s = (t > t0 - r["passage"]) & (t < t1 + r["passage"])
+            ax.plot(t[s] / 60, c[s], color=col, lw=2, ls=ls)
+        ax.plot(m[x][0] / 60, m[x][1], ls="none", marker="o", ms=3.6, mfc="white", mec=C_MEAS, mew=0.9)
+        ax.set_xlim(t0 / 60, t1 / 60)
+        ax.set_ylim(0, 1.08 * max(float(q.max()) for q in (m[x][1], computed(off)[x][1], computed(on)[x][1])))
+        ax.set_title(L(f"{x / KM:.2f} km(格子 {size})", f"{x / KM:.2f} km ({size} cells)"), fontsize=9)
+        ax.set_xlabel(L("投入の始まりからの時刻 (分)", "time from the release (min)"))
+        grid(ax)
+        if n == 0:
+            ax.set_ylabel(L("1 kg あたりの濃度 (µg/L)", "concentration per kg (µg/L)"))
+    first = None
+    for n, title in enumerate((L("分散を入れない: 格子によって散らばる", "without the dispersion: scatter by the cell size"),
+                               L("分散を入れる: 格子によらずほぼそろう", "with the dispersion: nearly the same on the three grids"))):
+        ax = first = fig.add_subplot(gs[1, 2 * n:2 * n + 2], sharey=first)
+        ax.axhline(1.0, color=C_MEAS, lw=1.0)
+        for p, col, mk in zip(pairs, C_FINE.values(), "os^"):
+            c = computed(p[n])
+            xs = [x for x in mi.SECTIONS[8] if x in c]
+            ax.plot(np.array(xs) / KM, [metrics(*c[x])["peak"] / metrics(*m[x])["peak"] for x in xs], color=col, lw=2, marker=mk,
+                    ms=5, label=p[2])
+        ax.set_ylim(0, 2.0)
+        ax.set_title(title, fontsize=9)
+        ax.set_xlabel(L("投入の線からの距離 (km)", "distance from the release line (km)"))
+        ax.legend(loc="lower right", frameon=False, fontsize=8, title=L("格子(流れの方向 × 横断)", "cells (along × across)"), title_fontsize=8)
+        grid(ax)
+        if n == 0:
+            ax.set_ylabel(L("ピークの濃度の、計算と計測の比", "peak concentration, computed / measured"))
+    hs = [plt.Line2D([], [], ls="none", marker="o", ms=4, mfc="white", mec=C_MEAS), plt.Line2D([], [], color=C_CALC, lw=2),
+          plt.Line2D([], [], color=C_SHEAR, lw=2)]
+    fig.legend(hs, [L("計測", "measured"), L("ENCflow、分散を入れない", "ENCflow, without the dispersion"),
+                    L("ENCflow、分散を入れる(5.93 h u* と 0.24 h u*)", "ENCflow, with the dispersion (5.93 h u* and 0.24 h u*)")],
+               loc="outside upper center", ncol=3, frameon=False)
+    savefig(fig, "disp.svg")
 
 
 def fig_bank():
@@ -620,5 +661,5 @@ if __name__ == "__main__":
     if MODE == "tables":
         tables()
     else:
-        for draw in (fig_setup, fig_curves, fig_decay, fig_grid, fig_bank, fig_cloud):
+        for draw in (fig_setup, fig_curves, fig_decay, fig_grid, fig_disp, fig_bank, fig_cloud):
             draw()
