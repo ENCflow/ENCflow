@@ -142,6 +142,16 @@ the initial condition (`f_state_restore = 2`). A typical use is to run
 normal flow through the channel first and then start the flood
 scenario. See the [suspending and restarting chapter](restart.md).
 
+**Length of the warm-up**: continue it until the effect of the discharge given upstream has reached the downstream end of the domain and the flow has
+settled. The effect travels down a river at about 5/3 of the flow velocity
+([kinematic wave](shallow_water.md#61-kinematic-wave----gravity-balances-friction)), which is about 115 km per day for a velocity of 0.8 m/s. It takes
+longer where the water has to fill a dry valley floor or depressions on its way. Two things show that the flow has settled: the discharge at every
+section equals the sum of the discharges given upstream of it, and the levels at the points no longer change. If the flood starts before that, results
+such as arrival times judged by the rise of the level are shifted. The example
+[teton_dam](../../../examples/teton_dam/en/README.md#stages-of-a-computation) uses a warm-up of 72 hours for rivers whose longest path is about 145 km.
+With 24 hours, the water of a tributary that carries about 30 % of the flow at a gauging station has only just arrived there, and the level at
+the station rises by 0.26 m before the flood comes.
+
 ## Output and monitoring
 
 The three ways a field gets written (automatic / flag / riding on a flag) and the area basis of column quantities are explained in [Input and output formats](io.md#how-state-variables-are-written); a reverse lookup from the quantity you want to the output is at the end of that section.
@@ -184,6 +194,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - Real-terrain case starting from dry ground with rainfall: [test/chichibu](../../../test/chichibu/en/README.md)
 - Example treating the sea as normal cells with an initial water level specified by `f_htype=2`: [examples/tsunami_fault](../../../examples/tsunami_fault/en/README.md)
 - Example giving a map of the initial water level with `f_htype=3` and `fn_hinit` (initial level of a tsunami): [examples/okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md)
+- Example that starts a flood from the state after a warm-up with the rivers only: [examples/teton_dam](../../../examples/teton_dam/en/README.md#stages-of-a-computation)
 - The spill levels and the outlet rule of depression filling (a pond with a notch, hollows touching the outside of
   the computational area and the grid edge, a long channel to the outlet, a river without a sea, filling of channel
   cells only with 2 and 3, and the stop for a channel that reaches no outlet): [test/filldep](../../../test/filldep/en/README.md)

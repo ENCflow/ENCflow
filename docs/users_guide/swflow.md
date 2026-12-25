@@ -369,9 +369,11 @@ x 方向の単位幅流量 M は東西面(四角)、y 方向の単位幅流量 N
   遡上高は格子に依り、計測の平均と比べて 1.4 cm の格子で 9 % 低く、0.35 cm で 4 % 高い)にあります。浅水流方程式を解く
   ほかのモデル(最多 13)の結果の幅との比較は、例題 [ea_2d_benchmark](../../examples/ea_2d_benchmark/README.md)(英国環境庁の
   2 次元モデルのベンチマーク。平らな氾濫原と谷の水位は幅の中にあり、幅 1 m の門を通る流量は計測の 1.15 倍)にあります。
-  現地の計測と比べるのは、例題 [breach_mississippi](../../examples/breach_mississippi/README.md)(大河川の破堤口の流量。
-  計測の 0.48 倍)と [okushiri_tsunami](../../examples/okushiri_tsunami/README.md)(1993 年の奥尻島の津波の遡上高 120 点。計測と
-  計算の比の幾何平均は 1.02、幾何標準偏差は 1.48)です。流域の流出や、破堤のない川の洪水を観測と比べた検定・例題は
+  現地の計測や記録と比べるのは、例題 [teton_dam](../../examples/teton_dam/README.md)(1976 年の米国のダムの決壊の洪水。先端の到達は、
+  36〜115 km 下流の 5 か所のうち 4 か所で 46 分以内に合い、115 km 下流の最大流量は記録の 2.0 倍)、
+  [breach_mississippi](../../examples/breach_mississippi/README.md)(大河川の破堤口の流量。計測の 0.48 倍)、
+  [okushiri_tsunami](../../examples/okushiri_tsunami/README.md)(1993 年の奥尻島の津波の遡上高 120 点。計測と計算の比の幾何平均は
+  1.02、幾何標準偏差は 1.48)です。雨や雪解けによる流域の流出と、破堤もダムの決壊もない川の洪水を、観測と比べた検定・例題は
   ありません。
 
 ## 参考文献
