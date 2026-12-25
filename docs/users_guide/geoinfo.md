@@ -491,6 +491,7 @@ $`C_D a`$ で表します。流速の式に $`-R(h)\,\lvert V\rvert\,V`$ の項�
 - [examples/canal_tracer](../../examples/canal_tracer/README.md): 運河の 6 断面の測量から地盤高を作り、岸のセルの粗度を斜面の長さの分だけ大きくする(fn_rn)例題。流速の分布を実測と比べる。
 - [examples/missouri_dye](../../examples/missouri_dye/README.md): 緩く曲がる川を、川に沿った座標にまっすぐに伸ばし、流れの方向に長いセルの格子で表す例題。地図の形のままの正方形の格子とも比べる。
 - [examples/first_flush](../../examples/first_flush/README.md): 水路のセルに置いたため池(fn_rscap)を、市街地の初期雨水の貯留槽にする例題。容量と置き場所を変えて、川へ出る汚れがどれだけ減るかを比べる。
+- [examples/teton_dam](../../examples/teton_dam/README.md): 10 m の標高から、セルの平均では消える道路・鉄道・堤防の天端を 1 セルの高い地形として残す地盤高(fn_z)を作り、天端を残さない地盤高と浸水の範囲を比べる例題。
 - 全パラメータの注釈付き一覧: [examples/List_samples/list_geoinfo.txt](../../examples/List_samples/list_geoinfo.txt)
 - 最小構成: [tutorials/wave](../../tutorials/wave/)(格子のみ+ユーザールーチン)
 - 実地形: [tutorials/chichibu](../../tutorials/chichibu/)

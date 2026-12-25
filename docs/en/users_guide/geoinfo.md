@@ -581,6 +581,7 @@ defaults. The basis of soil thickness and specific yield is also in
 - [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): an example that builds the bed from six surveyed sections of a canal and raises the roughness of the bank cells by the length of the slope (fn_rn). The velocity distribution is compared with measurements.
 - [examples/missouri_dye](../../../examples/missouri_dye/en/README.md): an example that straightens a gently curving river into coordinates along the river and represents it with cells that are longer along the flow. It is also compared with a grid of square cells that keeps the shape on the map.
 - [examples/first_flush](../../../examples/first_flush/en/README.md): an example that uses ponds (fn_rscap) in the channel cells as storage tanks for the first flush of a town, and compares how much less load reaches the river for different volumes and places.
+- [examples/teton_dam](../../../examples/teton_dam/en/README.md): an example that makes a ground elevation (fn_z) from 10 m data in which the crests of roads, railways and levees, lost in the cell average, are kept as high ground one cell wide, and compares the flooded area with that on an elevation without the crests.
 - Annotated list of all parameters: [examples/List_samples/list_geoinfo.txt](../../../examples/List_samples/en/list_geoinfo.txt)
 - Minimal configuration: [tutorials/wave](../../../tutorials/wave/en/README.md) (grid only + a user routine)
 - Real terrain: [tutorials/chichibu](../../../tutorials/chichibu/en/README.md)

@@ -1,0 +1,9 @@
+# Arrival of the leading edge computed with a one-dimensional unsteady-flow model: Gundlach and Thomas (1977), HEC Research Document 5, table 4
+# n003 to n007: Manning's roughness 0.03 to 0.07 (clock time on 5 June 1976)
+place,n003,n004,n005,n006,n007
+Teton Canyon,12:06,12:07,12:08,12:09,12:10
+Teton,12:30,12:30,12:30,12:40,12:40
+Sugar City,13:40,14:00,14:20,14:30,14:40
+Rexburg,14:40,15:00,15:20,15:30,15:40
+Henrys Fork gauge,15:40,15:50,16:50,17:10,17:40
+Menan bridge,17:30,17:50,18:30,19:20,20:30
