@@ -160,9 +160,9 @@ make figs         # figures (Japanese and English) and tables (English)
 make scan         # tables of the one-dimensional model, and the bridge flow and roughness found from the observed tide (no ENCflow results used)
 ```
 
-A run uses one thread. A run with seven constituents takes about @@T7 (hcap_noflat about @@TN), a sensitivity run about @@T6 (m2_noflat about
-@@TM), and the run on the grid of 100 m about @@TF (a guide, from four runs side by side on a virtual machine with 4 cores). The runs do not depend
-on each other, so running them side by side, for example with `OMP_NUM_THREADS=1 make -j4 run`, finishes sooner.
+A run uses one thread. A run with seven constituents takes about 6 hours (hcap_noflat about 2.5 hours), a sensitivity run about 1 hour (m2_noflat about
+20 minutes), and the run on the grid of 100 m about 7 hours (a guide, from four runs side by side on a virtual machine with 4 cores). The runs do not
+depend on each other, so running them side by side, for example with `OMP_NUM_THREADS=1 make -j4 run`, finishes sooner.
 
 ## Results
 

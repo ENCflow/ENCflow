@@ -311,9 +311,9 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "b53c04e22ac6b220a6ac49bd52c96011056f8c9a9d880cfac7c6fc494ac037a0",
-      "target_sha256": "951742fa6fe35804b7525d7aa51dade6b7efcae068041c0e4fd3d28750002142",
-      "reviewer": "Claude (Claude Code session; after merging two branches, compared the passages that each of them changed in both languages)",
+      "source_sha256": "81266937bec24210cc3e4946c73b991a254f479c7085a5d5eec05e640783edfa",
+      "target_sha256": "1e0be02b3db8ae978edb1014ee71b17b4e041892803ec060ace4b14dfe51e56d",
+      "reviewer": "Claude (AI assistant; after merging main, compared the lines added for the example delaware_tide in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -635,9 +635,9 @@
     {
       "source": "docs/users_guide/tide.md",
       "target": "docs/en/users_guide/tide.md",
-      "source_sha256": "fe50d37aa84963ccdbb6dcc3b2a45d8293548171822ea50b19821de6f6ea9ad3",
-      "target_sha256": "51450c8c83609fc0b78c9f1ed9888d69528bbcf186b1a12111ddbd4525eb6eb0",
-      "reviewer": "Claude (AI assistant); compared the changed part: the sentence on the example subsurface_dam",
+      "source_sha256": "c991529a55beb996c8ba3aa6acbf9c18b300631b8dc10537c5fa4a13529e6b94",
+      "target_sha256": "a6aa9f42248dcfd2be70474681640e133a719020e9e92ee490d811745d36b87d",
+      "reviewer": "Claude (AI assistant; after merging main, compared the lines added for the example delaware_tide in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -662,9 +662,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "86285295be20dac75158b0324b38525b9dc03f6bffaec9578406760f7c0c7640",
-      "target_sha256": "20e0be72bca3d13585d76da2933e9603a80104612372a15a4ebbfd91243106e9",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "4f8548c97cba12d4f2b17f667a18fab043496f91fb09ba8a7765ea2166ee64d7",
+      "target_sha256": "292eefd74f13eb3567bccf4ebd0ea5161120ebf920474dccff1c325863457fb1",
+      "reviewer": "Claude (AI assistant; after merging main, compared the lines added for the example delaware_tide in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -743,9 +743,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "83541245014403785df656289d9e12db3c33469a2da51b7e64d47f133fa086de",
-      "target_sha256": "332af6086cf2b7475409cd72ba8a720cd5d238423ce56f223b7b09ce6a118e63",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "f48de4b84a8a5b33be972b9215d4aef269c6b8a04c1cd86ecf2eb37e71d94d2d",
+      "target_sha256": "668832c14a05fad9cd80f367844196836718a42b110835836fa8c2bf41767a16",
+      "reviewer": "Claude (AI assistant; after merging main, compared the lines added for the example delaware_tide in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1040,9 +1040,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "361a943918b11beb44e2e5e4667d8e1044ff446356b034704da7439aaf1156e6",
-      "target_sha256": "84f22f141816e498b17b3992cf77452ee52964391cd841862c1abac32634cbe4",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "8cb963de5505b65fc2a7d15da9f4e15832b37ff088abd9f570203fdfa6c2afde",
+      "target_sha256": "6d999f087f09c60f4e5905ad3cb69d3215e92f4ab69dd0a2da64698d4f7e31f1",
+      "reviewer": "Claude (AI assistant; after merging main, compared the lines added for the example delaware_tide in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },

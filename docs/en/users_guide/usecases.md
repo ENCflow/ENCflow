@@ -815,8 +815,8 @@ in Part I of the user's guide.
 - In a river with sloping banks the default settings add extra resistance, and the tide comes out too small upstream.
   `f_hcap_upwind = 3` with `f_dry_head_cap = 5` reduces it.
 - The parts with periods of 6 and 4 hours that grow in shallow water depend strongly on the area of the marshes and flats
-  and on the roughness. The 4-hour part tends to come out too large (depth-averaged friction). The Earth's rotation, wind,
-  air pressure and the weight of salt water are not included.
+  and on the roughness. The 4-hour part tends to come out too large (probably because of the depth-averaged
+  friction). The Earth's rotation, wind, air pressure and the weight of salt water are not included.
 
 <a id="uc-dispersive"></a>**Dispersive tsunamis and waves (soliton fission of river tsunamis, undular bores, solitary waves, near field of short sources and slides)**
 - The non-hydrostatic correction f_nonhydrostatic (research option; hydrostatic by default), with the bed-slope term f_nh_slope,
