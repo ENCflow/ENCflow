@@ -276,7 +276,7 @@ rt2 の最終の保存(state.dat・geomorph_bedmix.dat・swflow_enc.dat)が w3 �
 
 - 極限・式・収支の検定で、実装が式どおりに動くかを見ます。土石流の流れ方や堆積の粒度が実験や現地に合うかは見ません。水路実験との
   比較は [examples/debris_fan_flume](../../examples/debris_fan_flume/README.md)(`f_dbsel` で扇状地の厚い部分の侵食が実験より
-  弱い)、天然ダムの決壊は [examples/debris_dam](../../examples/debris_dam/README.md) です。
+  弱い)、天然ダムの決壊は [examples/debris_dam](../../examples/debris_dam/breach.md) です。
 - 土石流の式は `db_d50` の単一粒径のままで、流れの平均粒径を抵抗と交換速度に使う効果、細粒が間隙流体になって濃度が上がる
   効果、流れの中の粒径選別(先端への巨礫の集中)は表しません([土石流の解説](../../docs/users_guide/massflow.md#混合粒径との併用f_bedmix))。
 - 土石流が止まるまでの、単一粒径の計算との一致は確かめていません(丸めの差が広がるため。上の結果)。止まるまでの過程は、組成と

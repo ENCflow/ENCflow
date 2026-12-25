@@ -1752,7 +1752,7 @@ the stirring and transport by the coastal wave field are in the
 | Rivers | [meander](../../../examples/meander/en/README.md) | bedload (bend correction), suspended sediment, bank erosion, fixation, rockfall | deformation of a sinusoidal channel (outer-bank retreat, inner-bank bars) |
 | Rivers | [meander_cutoff](../../../examples/meander_cutoff/en/README.md) | bedload (bend correction), suspended sediment, ledger of fines, rockfall | cutoff of meander loops and the old channel turning into still water |
 | Rivers | [joganji_flume](../../../examples/joganji_flume/en/README.md) | bedload, mixed grain sizes | comparison with the measurements of the 1/100 movable-bed model of the Joganji River |
-| Rivers | [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) | bedload, suspended sediment, ledger of fines | how 20 years of deposits build up in a reservoir |
+| Rivers | [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) | bedload, suspended sediment, ledger of fines | how 20 years of deposits build up in a reservoir, and flushing with the gate open |
 | Rivers | [sediment_bypass](../../../examples/sediment_bypass/en/README.md) | bedload, suspended sediment, ledger of fines | reducing reservoir sedimentation with a sediment bypass tunnel |
 | River mouths and coasts | [delta](../../../examples/delta/en/README.md) | bedload, suspended sediment, ledger of fines, fixation, longshore transport, wave field | the shape of a river-mouth delta, and how the sand/mud ratio, vegetation and waves change it |
 | River mouths and coasts | [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) | bedload, suspended sediment | erosion and deposition around a harbor by a tsunami, compared with flume measurements |
@@ -1854,7 +1854,7 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   thread and incise it. In [debris_fan_flume](../../../examples/debris_fan_flume/en/README.md) (Takahashi, Nakagawa and
   Yamashiki 1991), the length of the fan is within the experimental range, and its width and the thickness at the apex
   are too large. Observations are compared only as ranges
-  ([reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) compares the shape of reservoir deposits, and
+  ([reservoir_sediment](../../../examples/reservoir_sediment/en/sedimentation.md) compares the shape of reservoir deposits, and
   its foreset slope is several times steeper than observed;
   [snow_avalanche](../../../examples/snow_avalanche/en/README.md) compares the entrainment rate of avalanches); no test
   or example compares with surveyed landform change of a real river or slope.
