@@ -189,8 +189,8 @@ The causes were separated with runs that change one condition at a time and with
 | Difference | Cause | Evidence |
 |---|---|---|
 | M2 is too small upstream and the mean level rises too much (default setting) | Extra resistance that the default rule for the edge depth adds in an oblique river only a few cells wide | Matching the edge depths brings both closer to the observations. M2 then also agrees with the one-dimensional model |
-| M2 at Marcus Hook is a tenth too small even with matched edge depths | One value of the roughness for the whole river | The roughness that fits the observed tide is 0.021 in the muddy reach up to Marcus Hook and 0.024 to 0.032 above it |
-| K1 and O1 are about an hour late, and M4 is too small | Not known. Both are sensitive to the amount of water that enters and leaves the flats and marshes | When no water is stored in the marshes, K1 and O1 fit, but M4 is too large and the flow through the river drops to 60 to 70 % of the measured flow |
+| M2 at Marcus Hook is more than a tenth too small even with matched edge depths | One value of the roughness for the whole river | The roughness that fits the observed tide is 0.021 in the muddy reach up to Marcus Hook and 0.024 to 0.032 above it |
+| K1 and O1 arrive late, and M4 is too small | Not known. Both are sensitive to the amount of water that enters and leaves the flats and marshes | In the one-dimensional model without water stored in the marshes, and with the roughness fitted again, K1 and O1 fit, but M4 is too large and the flow through the river drops to 60 to 70 % of the measured flow |
 | M6 is too large, and S2 and N2 are too small compared with M2 | Probably the friction at the bed, taken as the square of the depth-averaged velocity | The one-dimensional model does the same, and both differences shrink when half of its friction is made proportional to the velocity itself. They do not appear in three-dimensional models, which resolve the flow over the depth |
 
 ![Effect of the method of computation, and of the flats and marshes](figs/cause.svg)
