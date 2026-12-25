@@ -275,6 +275,19 @@ def flooded_by(case, hours):
     return [out.get(h, np.nan) for h in hours]
 
 
+def through_shelley(case, t):
+    """シェリーの観測所を 6 月 5 日 12:15(記録の始まり)から時刻 t までに通った水の量 (百万 m3)。case = None は記録"""
+    a = SHELLEY if case is None else series(case, "flux", len(mi.LINES))[:, [0, 2]]
+    k = np.linspace(SHELLEY[0, 0], t, 4000)
+    return np.trapezoid(np.interp(k, *a.T), k) * 3600 / 1e6 if a[-1, 0] >= t - 0.1 else np.nan
+
+
+def released(kind):
+    """ダムから出た水の量 (百万 m3)。川の流量を除く"""
+    q = mi.outflow(kind)
+    return sum((b[0] - a[0]) * 60 * (a[1] + b[1] - 2 * mi.Q_TETON) / 2 for a, b in zip(q[:-1], q[1:])) / 1e6
+
+
 # ---------------------------------------------------------------- 数表
 def outflow_table():
     """与えた 3 通りの流量の曲線の、最大値と、出た水の量(川の流量を除く)。貯水池の記録と比べる"""
@@ -363,14 +376,14 @@ def tables(cases):
         v = ["%+.0f" % ((arr[c][p] - rec[p]) * 60) if np.isfinite(arr[c][p]) else "-" for p in ("Sugar City", "Rexburg", "Menan bridge", "Roberts")]
         v += ["%.1f" % (t[:, 2].max() / 1e3), "%+.2f m" % np.nanmedian(d), "%.0f %%" % (100 * (abs(d) < 1).sum() / len(d)), "%.2f" % (a[2] / a[0]), "%.2f" % (a[2] / a[2:].sum()), "%.2f" % (q[:, 2].max() / 1e3), clock(q[q[:, 2].argmax(), 0])]
         print("%-8s" % c + "".join(" %12s" % w for w in v))
-    print("\nVolume that passed the Shelley gauge from 5 June 12:15 (million m3), river flow before the flood included")
+    q0 = mi.Q_TETON + mi.Q_HENRYS + mi.Q_SNAKE
+    print("\nVolume that passed the Shelley gauge from 5 June 12:15 (million m3), river flow before the flood included; in brackets: water from the dam that has not passed it yet (river flow %.0f m3/s)" % q0)
     for t in (48.0, 72.0):
-        k = np.linspace(12.25, t, 4000)
-        s = "until %s: record %.0f" % (clock(t), np.trapezoid(np.interp(k, *SHELLEY.T), k) * 3600 / 1e6)
-        for c in cases:
-            a = series(c, "flux", len(mi.LINES))
-            if a[-1, 0] >= t - 0.1:
-                s += ", %s %.0f" % (c, np.trapezoid(np.interp(k, a[:, 0], a[:, 2]), k) * 3600 / 1e6)
+        s = "until %s:" % clock(t)
+        for c in [None] + cases:
+            v = through_shelley(c, t)
+            if np.isfinite(v):
+                s += "  %s %.0f (%.0f)" % (c or "record", v, released(mi.CASES[c][3] if c else "step") - v + q0 * (t - SHELLEY[0, 0]) * 3600 / 1e6)
         print(s)
 
 
