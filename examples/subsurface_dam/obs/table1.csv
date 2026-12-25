@@ -1,0 +1,12 @@
+# 白旗・福元・吉本 (2024) の表 1「計算された地下止水壁の透水係数」(m/s)。解析の長さは 696 時間(29 日)
+# Table 1 of Shirahata, Fukumoto and Yoshimoto (2024): wall hydraulic conductivity (m/s) computed from 696 h of the tidal response
+# neglect = 壁の面での反射を無視、reflect = 反射を考慮 / without and with the reflection at the wall
+pair,start,neglect,reflect
+W,2023-09-11,2.9e-10,5.1e-9
+W,2023-09-16,2.6e-10,3.8e-9
+W,2023-09-21,3.5e-10,8.6e-9
+W,2023-09-26,4.0e-10,1.3e-8
+E,2023-09-11,3.0e-9,5.8e-7
+E,2023-09-16,3.0e-9,5.7e-7
+E,2023-09-21,2.8e-9,5.3e-7
+E,2023-09-26,2.7e-9,4.9e-7
