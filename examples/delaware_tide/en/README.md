@@ -240,7 +240,7 @@ fit the observations, because there is no ground for it.
 
 | Condition | Result |
 |---|---|
-| Drag of the marsh grass (m2_marsh) | @@ |
+| Drag of the marsh grass (m2_marsh; roughness 0.10 above 0 m) | M2 from 0.88 to 0.88 times, M4 from 0.79 to 0.82 and M6 from 1.59 to 1.59. The mean level does not change either |
 | Canal (m2_canal) | @@ |
 | River discharge (m2_qhalf, m2_qdouble) | @@ |
 | Resolution of the grid (m2_dx100) | @@ |
