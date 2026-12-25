@@ -365,7 +365,8 @@ $`u_*`$ は摩擦速度、$`u`$ は断面の平均の流速です。
   100 倍前後を流れる間に、上下の濃度がそろいます。
 - **川幅の方向の混合**: 混合係数 $`\varepsilon_t`$ は、まっすぐな水路で約 $`0.15\,h\,u_*`$、緩く曲がる自然の川で約
   $`0.6\,h\,u_*`$ です(どちらも ±50 %)[^fischer79]。幅 18 m のまっすぐな砂床の運河の実測は
-  $`0.24\,h\,u_*`$ でした[^fischer67]。岸から入った物質が川幅いっぱいにほぼ混ざるには、
+  $`0.24\,h\,u_*`$[^fischer67]、幅 150〜220 m の緩く曲がるミズーリ川の実測は $`0.6\,h\,u_*`$ でした[^yotsukura70]。
+  岸から入った物質が川幅いっぱいにほぼ混ざるには、
   $`0.4\,u\,W^2/\varepsilon_t`$($`W`$ は川幅)ほどの距離がかかります[^fischer79]。
 - **流れの方向の分散**: 断面の中の流速差が、物質を流れの方向に引き伸ばします。水面の近くや川の中央の水は先へ進み、川底や
   岸の近くの水は遅れます。断面の中の混合がこの差をならすので、長く流れると拡散と同じ形に広がります。
@@ -449,10 +450,23 @@ D\,\Delta t \sum_{k=1}^{8} \frac{l_k}{\Delta r_k} \le \Delta x\,\Delta y
   係数に代表させた校正量です。
 - **数値拡散との大小**: 輸送の数値拡散(§1.2)より小さい $`D`$ は効きません([章の図 2](wq.md#水平の混合wq_diff))。既定の
   スキームの横断の数値拡散は、正方形の格子で、流速 × 格子の幅の 0.02〜0.04 倍が目安です(試算。
-  [test/tracer](../../test/tracer/README.md) の点源のプルームで 0.019 倍、例題 canal_tracer の 2 m の格子で約 0.04 倍)。
+  [test/tracer](../../test/tracer/README.md) の点源のプルームで 0.019 倍、例題 canal_tracer の 2 m の格子で約 0.04 倍。例題
+  [spill_intake](../../examples/spill_intake/README.md) の曲がった川では、4 m・8 m・16 m の格子で 0.024・0.043・0.073 倍)。
   $`u_*`$ が流速の 6 % のまっすぐな水路では、格子の幅が水深の 0.4〜0.8 倍を超えると、これが実際の混合 $`0.24\,h\,u_*`$ より
-  大きくなります。川幅を数セルでしか分けられない格子では、さらに桁違いに大きくなります(例題の 4 m の格子。川幅が
-  6 セル)。流れの方向に長い格子では、小さくなります([斜めのリンクの解説](diagonal_diffusion.md#scalar-mechanism))。
+  大きくなります。川幅を数セルでしか分けられない格子では、さらに桁違いに大きくなります(例題 canal_tracer の 4 m の
+  格子。川幅が 6 セル)。流れの方向に長い格子では、小さくなります([斜めのリンクの解説](diagonal_diffusion.md#scalar-mechanism))。
+- **足りない混合だけを足す**: 川では、数値拡散と `wq_diff` の合計が目安の混合になるように決めます。まず `wq_diff` = 0 で岸から
+  物質を流し、下流の断面の濃度の分布から、数値拡散だけで生じる混合の強さを逆算します。目安との差を `wq_diff` に入れます。
+  緩く曲がる川($`0.6\,h\,u_*`$)では、格子の幅が水深の 2 倍ほどになると、数値拡散だけで目安に達し、それより粗いと対岸へ
+  速く広がりすぎます。格子の幅は水深の 1.5 倍までにします(試算。水深 3 m の川の 4 m の格子で $`0.33\,h\,u_*`$、8 m の格子で
+  $`1.2\,h\,u_*`$。逆算の式と手順は例題 [spill_intake](../../examples/spill_intake/README.md))。
+- **目安の幅の両端で計算する**: 川の混合の目安には幅があり、対岸の濃度はその中で大きく変わります。同じ例題の川では、混合の強さを
+  $`0.33`$ から $`0.94\,h\,u_*`$ に変えると、2 km 下流の濃度は、入った岸で 0.6 倍、対岸で 10 倍になりました(試算)。対岸の濃度で
+  判断するときは、幅の両端で計算して、結果の幅を示します。
+- **岸に沿う物質が過ぎる時間**: 岸の近くの遅い流れで決まるので、格子の幅が、岸の近くの流速を通しても効きます。例題
+  [spill_intake](../../examples/spill_intake/README.md) の川(水深 3 m)で格子を 4 m から 2 m にすると、岸から 8 m までの流速が
+  1 割余り遅くなり、1 時間の流入が水質基準を超える時間は 68 分から 75 分に延びました(試算)。時間まで詰めるときは、半分の幅の
+  格子でも計算して比べます。
 - **短い時間の流入のピーク**(事故や投入): 流入が 10 分より短いと、ピークは格子の幅で変わります。数値拡散が、流れの方向にも
   川幅の方向にも混ぜるためです。例題 canal_tracer の 2.7 km 先のピークは、横断の格子幅 4 m・2 m・1 m で、計測の 1.54 倍・
   0.86 倍・1.29 倍でした(流れの方向は 4 m。運動量の移流項を省いた計算)。一方向に変わらないので、2 通りの格子の値が近くても、
@@ -582,6 +596,7 @@ $`\min(c_g/h_g,\ C_s)`$ にします(蒸発で水だけが抜けて溶解度を�
 | [test/wqsalt](../../test/wqsalt/README.md) | 水平の混合、析出と溶解、海の濃度、初期濃度の分布 | 分散の増分 = 2·D·t、蒸発による析出が式に一致、溶解が $`C_s(1 - e^{-kt/h})`$ に一致、浸透水の溶解と地下の濃度の上限、台帳の閉合 |
 | [examples/street_washoff](../../examples/street_washoff/README.md) | 街路の土砂の洗い出し(実測との比較) | 桝への流量、残った土砂の量と場所、桝の入口の濃度を実物大の街路の実験と比べる(例題。合わない点も載せている) |
 | [examples/canal_tracer](../../examples/canal_tracer/README.md) | 運河のトレーサ実験(実測との比較) | 流量・水位と、5 つの断面の濃度の時間変化(到達時刻・ピーク・通過時間)を、幅 24 m の運河の実験と比べる(例題。合わない点も載せている) |
+| [examples/spill_intake](../../examples/spill_intake/README.md) | 曲がった川の水質事故(流管の拡散の解析解との比較) | 岸から入った物質が対岸へ広がる速さを、混合係数・格子の数値拡散と、2 km 先の両岸の濃度で確かめる(例題。計測との比較はない) |
 | [test/paddy](../../test/paddy/README.md) | 水田貯留のタンクのプールと区画の減水深 | タンクの濃度の一次減衰の厳密解、雨の物質、双方向の逆流の濃度、沈降・二相分配、保存 → 再開、台帳の閉合 |
 
 ## 11. 結果が変わった変更(以前の版と比べるとき)
@@ -621,6 +636,7 @@ $`\min(c_g/h_g,\ C_s)`$ にします(蒸発で水だけが抜けて溶解度を�
 [^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press.(川の横断方向の混合係数)
 [^fischer67]: Fischer, H. B. (1967): Transverse mixing in a sand-bed channel. *U.S. Geological Survey Professional Paper*, 575-D, D267–D272. <https://pubs.usgs.gov/pp/0575d/report.pdf>(Atrisco Feeder 運河。深さ約 0.6 m、幅約 18 m)
 [^fischer68]: Fischer, H. B. (1968): Methods for predicting dispersion coefficients in natural streams, with applications to lower reaches of the Green and Duwamish Rivers, Washington. *U.S. Geological Survey Professional Paper*, 582-A. <https://pubs.usgs.gov/pp/0582a/report.pdf>(Elder の値の引用、自然の川の分散係数の範囲、混ざりきるまでの初めの期間)
+[^yotsukura70]: Yotsukura, N., Fischer, H. B. and Sayre, W. W. (1970): Measurement of mixing characteristics of the Missouri River between Sioux City, Iowa, and Plattsmouth, Nebraska. *U.S. Geological Survey Water-Supply Paper*, 1899-G. <https://pubs.usgs.gov/wsp/1899g/report.pdf>(染料を一定の速さで流し、10 km 先までの 10 断面で川幅の方向の濃度を測った試験。係数の精度は ±20 % ほど)
 [^elder59]: Elder, J. W. (1959): The dispersion of marked fluid in turbulent shear flow. *J. Fluid Mech.*, 5, 544–560.(水深方向の流速差による分散。要旨と Fischer 1968 の引用による)
 [^godfrey70]: Godfrey, R. G. and Frederick, B. J. (1970): Stream dispersion at selected sites. *U.S. Geological Survey Professional Paper*, 433-K. <https://pubs.usgs.gov/pp/0433k/report.pdf>(Coachella 運河の試験 8・9)
 [^chagdali21]: Chagdali, E. M., Goeury, C., Fontaine, J., Secher, M., Erpicum, S., Dewals, B. and El Kadi Abderrezzak, K. (2021): Two and three-dimensional numerical modelling of flow patterns in shallow rectangular reservoirs. *TELEMAC User Conference 2021*. <https://orbi.uliege.be/bitstream/2268/308762/1/24_TUC_2021_EL_MEHDI_CHAGDALI.pdf>(TELEMAC-2D の Elder の選択肢の既定値)

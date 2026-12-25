@@ -272,7 +272,9 @@ mixing in lakes and the sea) compared with the numerical diffusion of the transp
 upwind and the default MUSCL, along and across the flow), plotted against velocity × grid spacing
 uΔx. A D smaller than the numerical diffusion barely changes the concentration field. For a river
 on a 10 m grid, the transverse numerical diffusion of MUSCL is 4–14 times the transverse mixing of
-the river, so adding wq_diff changes the transverse spread little. In a lake, mixing at 1–10 km
+the river, so adding wq_diff changes the transverse spread little. With cells of up to 1.5 times
+the depth, the numerical diffusion is smaller than the mixing of a gently curving river, and
+wq_diff can add the missing part (example spill_intake). In a lake, mixing at 1–10 km
 scales exceeds the numerical diffusion and wq_diff works. The MUSCL lines extend ratios measured in
 one channel of test/tracer as a guide.
 
@@ -300,7 +302,9 @@ water grows as 2·D·t; virtual walls pass no mixing),
 [examples/terminal_lake](../../../examples/terminal_lake/en/README.md) (the salinity distribution
 of a lake with and without mixing),
 [examples/canal_tracer](../../../examples/canal_tracer/en/README.md) (comparison with a tracer
-experiment in a canal, including runs with other values of D).
+experiment in a canal, including runs with other values of D),
+[examples/spill_intake](../../../examples/spill_intake/en/README.md) (a spill into a river; how to
+choose D so that, together with the numerical diffusion, the mixing has the guide value).
 
 **Outputs for this section**: the [field](#fields) `C0001...`. The adopted D and the stability
 number (1 or less) are printed at the start of the run.
@@ -1098,6 +1102,7 @@ Points to note:
 - [test/sewer_wq](../../../test/sewer_wq/en/README.md): regression of sewer surcharge in a town with a conduit network (agreement with the reference results; how the network was built: [examples/sewer_hybrid](../../../examples/sewer_hybrid/)).
 - [examples/street_washoff](../../../examples/street_washoff/en/README.md): washoff of street sediment compared with the measurements of a full-scale street experiment (discharge into the gully pots, mass and places of the sediment left, concentration at the inlets).
 - [examples/canal_tracer](../../../examples/canal_tracer/en/README.md): arrival, peak concentration and passage of a tracer released in a canal, compared with the measurements of an experiment in 1960; also the spreading of a release from the bank.
+- [examples/spill_intake](../../../examples/spill_intake/en/README.md): when and how concentrated a substance spilled by a factory reaches water intakes 2 km downstream in a synthetic river with bends and pools, and how long the intake must stop, for different discharges, banks, a dam release and dead water along the banks.
 - [examples/first_flush](../../../examples/first_flush/en/README.md): how much less pollution reaches the river from a synthetic town when the first flush is stored, for different volumes and places of the tanks and different distributions of the load.
 - [examples/terminal_lake](../../../examples/terminal_lake/en/README.md): the shrinking of a lake whose inflow decreased and the rise of its salinity, the salt left on the exposed lake bed, and how it dissolves when the level recovers (comparison of mixing, solubility and dissolution rate).
 - [examples/irrigation_salt](../../../examples/irrigation_salt/en/README.md): salt accumulating in the soil of an irrigated field and the effect of a drain (decades computed with time compression).
@@ -1150,7 +1155,11 @@ are the following.
   ([example canal_tracer](../../../examples/canal_tracer/en/README.md)). The water quality of catchments and lakes, and of
   natural rivers with bends and pools, has not been compared with measurements. For the first flush of a whole town (the
   [example first_flush](../../../examples/first_flush/en/README.md)), the only thing checked is that the runoff fraction,
-  the mean concentration and the load to the river fall within measured ranges.
+  the mean concentration and the load to the river fall within measured ranges. For a spill into a river with bends (the
+  [example spill_intake](../../../examples/spill_intake/en/README.md)), the mixing across the river was set to the guide value
+  in the literature, and the only things checked are that the substance spreads nearly as the theory with this mixing says
+  (0.7 to 1.2 times the concentration at the far bank) and that the median strength of the exchange with the dead water falls
+  within the range of experiments.
 
 ## References
 

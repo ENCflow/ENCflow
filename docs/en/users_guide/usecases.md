@@ -414,7 +414,7 @@ in Part I of the user's guide.
 | Phenomenon | Chapters | Examples and tests |
 |---|---|---|
 | [Pollutant runoff, first flush](#uc-first-flush) | [Water quality](wq.md) | [street_washoff](../../../examples/street_washoff/en/README.md)<br>[first_flush](../../../examples/first_flush/en/README.md)<br>[paddy_dam](../../../examples/paddy_dam/en/README.md)<br>[test/wqwash](../../../test/wqwash/en/README.md) |
-| [Arrival time and concentration of a substance spilled into a river](#uc-spill) | [Water quality](wq.md) + [Boundary conditions](boundary.md) | [canal_tracer](../../../examples/canal_tracer/en/README.md)<br>[test/tracer](../../../test/tracer/en/README.md) |
+| [Arrival time and concentration of a substance spilled into a river](#uc-spill) | [Water quality](wq.md) + [Boundary conditions](boundary.md) | [canal_tracer](../../../examples/canal_tracer/en/README.md)<br>[spill_intake](../../../examples/spill_intake/en/README.md)<br>[test/tracer](../../../test/tracer/en/README.md) |
 | [Substances running off paddy fields](#uc-paddy) | [Paddy-field storage](paddy.md) + [Water quality](wq.md) | [paddy_dam](../../../examples/paddy_dam/en/README.md) |
 | [Runoff of E. coli, nutrients, pesticides](#uc-decay) | [Water quality](wq.md) | [test/sewer_wq](../../../test/sewer_wq/en/README.md) |
 | [Catchment transport of heavy metals and sorbing substances](#uc-metals) | [Water quality](wq.md) + [Sediment and landform change](geomorph.md) | [catchment_metal](../../../examples/catchment_metal/en/README.md)<br>[test/kdpart](../../../test/kdpart/en/README.md) |
@@ -441,10 +441,12 @@ in Part I of the user's guide.
 
 <a id="uc-spill"></a>**Arrival time and concentration of a substance spilled into a river (effect on an intake)**
 - Give the amount and the duration with the point-source time series wq_pt_series and read the probe at the intake. The
-  arrival time is set by the velocity, so first fit the roughness to the discharge and the depth. A substance that entered
-  from a bank stays concentrated along that bank, so read the side where the intake is.
+  arrival time is the volume of water in the reach divided by the discharge, so first fit the roughness to the discharge and
+  the depth. A substance from a bank stays concentrated along that bank. Read the side where the intake is, with cells within
+  1.5 times the depth (coarser grids remove the difference between the banks; the spill_intake example).
 - The concentration is proportional to the amount released. While the amount is unknown, compute 1 kg and multiply later
-  (except in runs with the solubility wq_csat).
+  (except in runs with the solubility wq_csat). As long as the flow does not change, the results of a release of 1 hour,
+  shifted by 1 hour each and added up, give the concentration of a long one.
 - When the release is shorter than 10 minutes, the peak concentration and the passage time depend on the cell size (the
   canal_tracer example). The [explanation](wq_models.md#7-horizontal-mixing) describes why and how to compensate.
 

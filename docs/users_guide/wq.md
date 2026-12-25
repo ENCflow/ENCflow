@@ -222,7 +222,8 @@
 **図 2:** 混合係数 D の目安(川の横断方向の混合、湖・海の水平の混合)と、輸送の数値拡散の大きさ(1 次風上と既定の
 MUSCL の、縦断と横断)を、流速 × 格子幅 uΔx に対して比べたもの。数値拡散より小さい D は、与えても濃度の分布を
 ほとんど変えません。川を格子幅 10 m で解くと、MUSCL の横断の数値拡散が川の横断方向の混合の 4〜14 倍あり、wq_diff を
-足しても横断の広がりはあまり変わりません。湖では広がり 1〜10 km の混合が数値拡散より大きく、wq_diff が効きます。
+足しても横断の広がりはあまり変わりません。格子の幅を水深の 1.5 倍までにすると、数値拡散が緩く曲がる川の混合より小さくなり、
+足りない分を wq_diff で足せます(例題 spill_intake)。湖では広がり 1〜10 km の混合が数値拡散より大きく、wq_diff が効きます。
 MUSCL の線は、test/tracer の 1 つの水路で測った比を延ばした目安です。
 
 **できないこと・精度の限界**
@@ -241,7 +242,8 @@ MUSCL の線は、test/tracer の 1 つの水路で測った比を延ばした�
 
 例題: [test/wqsalt](../../test/wqsalt/)(静水の中の物質の分散が 2·D·t で増える検定。仮想壁面が混合を通さない検定)、
 [examples/terminal_lake](../../examples/terminal_lake/)(混合の有無で湖の塩分の分布が変わる)、
-[examples/canal_tracer](../../examples/canal_tracer/)(運河のトレーサ実験との比較。D を変えた計算もある)。
+[examples/canal_tracer](../../examples/canal_tracer/)(運河のトレーサ実験との比較。D を変えた計算もある)、
+[examples/spill_intake](../../examples/spill_intake/)(川の水質事故。数値拡散と合わせて目安の混合になる D の決め方)。
 
 **この節に関係する出力**: [分布](#分布)の `C0001…`。実行の初めに、採用した D と安定条件の数(1 以下)を表示します。
 
@@ -833,6 +835,7 @@ R > 1 のとき、地下プールの濃度 Cg/Hg は吸着分を含む値で、�
 - [test/sewer_wq](../../test/sewer_wq/): 管路網をもつ市街地の下水噴出の回帰(基準の結果との一致。管路網の作り方は [examples/sewer_hybrid](../../examples/sewer_hybrid/))。
 - [examples/street_washoff](../../examples/street_washoff/): 路面の土砂の洗い出しを、実物大の街路の実験の計測(桝への流量・残った土砂の量と場所・桝の入口の濃度)と比べる例。
 - [examples/canal_tracer](../../examples/canal_tracer/): 運河に投入したトレーサの到達時刻・ピークの濃度・通過時間を、1960 年の実験の計測と比べる例。岸から入ったときの広がり方も計算する。
+- [examples/spill_intake](../../examples/spill_intake/): 曲がりと淵のある模擬の川で、工場から流れ込んだ物質が 2 km 下流の取水口に届く時刻・濃さと、取水を止める時間を、川の流量・取水口の岸・ダムの放流・川岸のよどみを変えて比べる例。
 - [examples/first_flush](../../examples/first_flush/): 模擬の市街地で、初期雨水をためる量・貯留槽の置き場所・汚れの偏りを変えて、川へ出る汚れがどれだけ減るかを比べる例。
 - [examples/terminal_lake](../../examples/terminal_lake/): 流入の減った湖の縮小と塩分の上昇、陸地化した湖底に残る塩、水位が戻ったときの溶け方(混合・溶解度・溶解の速さの比較)。
 - [examples/irrigation_salt](../../examples/irrigation_salt/): 灌漑農地の土にたまる塩と、排水路の効果(数十年を時間の圧縮で計算)。
@@ -871,7 +874,10 @@ R > 1 のとき、地下プールの濃度 Cg/Hg は吸着分を含む値で、�
   ([例題 street_washoff](../../examples/street_washoff/README.md))と、まっすぐな運河に投入したトレーサ
   ([例題 canal_tracer](../../examples/canal_tracer/README.md))の 2 つです。流域・湖と、曲がりや淵のある自然の川の水質は、
   実測と比べていません。町全体の初期雨水([例題 first_flush](../../examples/first_flush/README.md))は、流出の割合・
-  平均の濃度・川へ出る量が実測の範囲に入ることだけを確かめています。
+  平均の濃度・川へ出る量が実測の範囲に入ることだけを、曲がった川の水質事故
+  ([例題 spill_intake](../../examples/spill_intake/README.md))は、川幅の方向の混合を文献の目安に合わせたうえで、物質が
+  その混合の理論とほぼ同じように広がること(対岸の濃度で 0.7〜1.2 倍)と、よどみとの交換の強さの中央値が実験の範囲に入ることだけを
+  確かめています。
 
 ## 参考文献
 

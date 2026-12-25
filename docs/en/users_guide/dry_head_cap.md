@@ -315,6 +315,11 @@ by a few cells across.
   extra resistance, so using it unchanged gives water levels that are too low.
 - `f_hcap_upwind = 3` cannot be used with the kinematic wave without a pressure
   term (`f_govequation = 2` or `3`); the run stops at start-up.
+- Example of use: the example [spill_intake](../../../examples/spill_intake/en/README.md)
+  (a river 64 m wide with bends and pools upstream of a weir, cells of 4 m).
+  With the default setting, the velocity within 4 m of the banks was 9 % lower
+  than with this one, and a substance carried along the bank took 10 % longer
+  to pass.
 
 **Limits.**
 

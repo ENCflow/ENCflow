@@ -546,6 +546,7 @@ grid size.
 | Concentration in a dam or pond (completely mixed) | Analytical values | Agree to all printed digits | [test/damwq](../../test/damwq/en/README.md) |
 | Horizontal mixing, precipitation and dissolution of salt and the like | Analytical solutions of diffusion and dissolution | 2.6e-9 and 1.6e-11. Output concentrations exceed the solubility by up to 1.7 % | [test/wqsalt](../../test/wqsalt/en/README.md) |
 | Washoff of substances accumulated on the surface | Exact solution | Within 1e-7. Where the depth is 1 mm or less nothing is washed off, and 8 % more remains in the row at the upstream end | [test/wqwash](../../test/wqwash/en/README.md) |
+| Spreading towards the far bank of a substance that entered a river with bends from one bank | Analytical solution of the diffusion across the river, in terms of the discharge | With the mixing coefficient worked out from the mean position of the distribution, the concentration 1–2 km downstream is within 7 % at the bank of the spill and 0.7–1.2 times at the far bank | [spill_intake](../../examples/spill_intake/en/README.md) |
 
 ### Compared with experiments and field observations
 
