@@ -393,7 +393,7 @@ def draw_spread(number=9998):
                      label=case_name(case))
     axes[0].plot(km, [100 * v["centre"] / q for v, q in zip(obs, w)], "o", ms=5, color=C_MEAS, label=L("計測", "Measured"))
     axes[0].set_ylabel(L("左岸からの距離 / 川幅 (%)", "Distance from the left bank / width (%)"))
-    axes[0].set_title(L("(a) 重心の位置", "(a) Position of the centroid"))
+    axes[0].set_title(L("(a) 帯の中心(濃度の重心)", "(a) Centre of the plume (centroid)"))
     for case in show:
         axes[1].plot(km, [v["sigma"] for v in val[case]], color=STYLE[case][0], ls=STYLE[case][1], lw=1.8, label=case_name(case))
     axes[1].plot(km, [v["sigma"] for v in obs], "o", ms=5, color=C_MEAS)
@@ -514,12 +514,21 @@ def tables():
     print(f"\nmeasured at section 10: peak {obs[9]['peak']:.2f}, left bank {obs[9]['left']:.2f}, right bank {obs[9]['right']:.2f}")
     print("\nCoefficient with which the auxiliary solution spreads like the measurement (sections 2-10): " + ", ".join(
         f"{c} {fit_mixing(c, range(2, 11), 'measured'):.2f} h u*" for c in main))
+    rows = []                                                                       # 目安の幅(0.6 の ±50 %)で変わる量(補助の解)
+    for mix in (0.3, 0.6, 0.9):
+        t = [stats(*c, w) for c, w in zip(tube(base, mix)[1:], mi.WS[1:])]
+        rows.append([f"{mix:g}", f"{np.exp(np.mean([np.log(v['sigma'] / o['sigma']) for v, o in zip(t, obs[1:])])):.2f}", f"{t[-1]['peak']:.2f}"]
+                    + [" / ".join(f"{v[key]:.2f}" for v in t[3:]) for key in ("left", "right")])
+    rows.append(["(measured)", "1", f"{obs[9]['peak']:.2f}"] + [" / ".join(f"{v[key]:.2f}" for v in obs[4:]) for key in ("left", "right")])
+    show(f"Auxiliary solution on the flow of {base} with the range of the guide value, concentration / section mean",
+         ["Coefficient / (h u*)", "Standard deviation, ratio to the measurement", "Peak at 10 km",
+          "Left bank at " + " / ".join(f"{v / 1000:.1f}" for v in mi.XS[4:]) + " km", "Right bank at the same sections"], rows)
     t = tube(base, mi.MIX, (0.0, [2.0 - mi.width(0.0) / 2], [mi.RATE]))             # 右岸から入れたとき(補助の解だけ)
     print("\nRelease from the right bank at the bridge (auxiliary solution, 0.6 h u*), concentration / section mean at the right / left bank: "
           + ", ".join(f"{mi.XS[k] / 1000:.1f} km {v['right']:.2f} / {v['left']:.3f}"
                       for k, v in ((k, stats(*t[k], mi.WS[k])) for k in (1, 4, 7, 9))))
     print("\nMean concentration (ug/L), measured / computed, and the ratio: " + ", ".join(
-        f"{k + 1}: {obs[k]['mean']:.2f} / {val[base][k][1]['mean']:.2f} = {obs[k]['mean'] / val[base][k][1]['mean']:.2f}" for k in range(10)))
+        f"{k + 1}: {obs[k]['mean']:.2f} / {val[base][k][1]['mean']:.2f} = {obs[k]['mean'] / val[base][k][1]['mean']:.2f}" for k in range(1, 10)))
 
 
 def main():

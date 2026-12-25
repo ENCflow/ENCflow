@@ -336,14 +336,12 @@ def write_param(name, opt, g):
             _, bar, com = tail.partition("!")
             if key == "wq_disp_t" and name in MIX_NOTE:
                 com = MIX_NOTE[name]
-            col = line.index("!") if bar else 0
             new = f"{head}= {val[key]}"
             if name == "bridge" and new.strip() != line.partition("!")[0].strip():
                 sys.exit(f"make_init.py: param.txt has '{line.partition('!')[0].strip()}', expected '{new.strip()}'")
-            line = new
-            if bar:
-                line = line.ljust(max(col, len(line) + 1)) + "! " + com.strip()
+            out.append(new.ljust(max(line.index("!"), len(new) + 1)) + "! " + com.strip() if bar else new)
             done.add(key)
+            continue
         out.append(line)
     if set(val) - done:
         sys.exit(f"make_init.py: param.txt has no line for {sorted(set(val) - done)}")
