@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "3d341c249fe48ed5e99dc38672d77486b3abe352b1d77d7f123814b5b7c22274",
-      "target_sha256": "4dc3281b5cb3a3dd1ec22ccb21e9d2be4db7852bfeb77c0cab2fffa190a850d2",
-      "reviewer": "Claude (Claude Code session; rows changed on both merged sides compared)",
+      "source_sha256": "5e1b6d175d9faca1cfb37a66919f4c0a3c1b76ebb0e2cf7025ce33efc1b114ae",
+      "target_sha256": "6bc6dd592bbc8fbc0609eb1065df983c1ad58e443bff070b2a80ce8f13e7a396",
+      "reviewer": "Claude (Claude Code session; merge of main: both pages are main's reviewed pair plus only the note 'About this list' added after the opening paragraphs (verification carried out with AI agents, no formal peer review, use as a reference), checked with git diff against main)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
     },
