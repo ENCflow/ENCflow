@@ -562,7 +562,7 @@ module m_swflow_enc
     real, allocatable :: sqx(:,:), sqy(:,:)  ! 浮遊砂の二次流の輸送の速度 α_s r (−v, u) (m/s)(湾曲の内側
                                      ! 向き。ステップの頭の水深・流速から sedsec_prepare が求める作業配列で
                                      ! 保存しない。opt%sedsec のときだけ確保。§182)
-    ! --- 水質の分散(s%cq_dl > 0 のときだけ確保。disp_prepare がステップの頭に求め、保存しない。§242)---
+    ! --- 水質の分散(s%cq_dl > 0 のときだけ確保。disp_prepare がステップの頭に求め、保存しない。§243)---
     real, allocatable :: dsp(:,:,:)  ! セルごとの分散の係数(第1添字): 1〜4 = 8 近傍のリンクの重み × dt(1 = 東西、
                                      ! 2 = 南北、3 = i と j が同じ向きに進む斜め、4 = 逆の斜め。無次元)、
                                      ! 5 = D_T dt (m2)、6 = (D_L − D_T) dt/|V| (m·s。流量に掛けると分散になる長さ)、
@@ -737,7 +737,7 @@ module m_swflow_enc
     real :: w8mx(1:8)              ! k軸のフラックスからセル中心でのx方向平均量への寄与率
     real :: w8my(1:8)              ! k軸のフラックスからセル中心でのy方向平均量への寄与率
     real :: mn2dh(1:8)             ! k軸の単位幅流量から中心セルの水深減少量への変換係数
-    real :: bcl(1:8)               ! 両側の開口が塞がれたリンクの通過幅の倍率 − 1(= 自然幅/l8 − 1。§242)
+    real :: bcl(1:8)               ! 両側の開口が塞がれたリンクの通過幅の倍率 − 1(= 自然幅/l8 − 1。§243)
   end type
   type(t_enc_geom), allocatable :: geo
 
@@ -1113,7 +1113,7 @@ module m_swflow_enc
 
   ! スカラー輸送(submodule m_swflow_enc_scalar): 柱状量の保存輸送のカーネル advect_scalar、水位規定セルの
   ! 置き直し stage_scalar_reset、粒径階ごとの土砂柱 s%hsk の輸送、浮遊砂の二次流の輸送の速度の準備
-  ! sedsec_prepare(§182)、水質の分散の係数の準備 disp_prepare(§242)。m_swflow_enc_calc と complete が呼ぶ
+  ! sedsec_prepare(§182)、水質の分散の係数の準備 disp_prepare(§243)。m_swflow_enc_calc と complete が呼ぶ
   interface
     module subroutine stage_scalar_reset(g, b, gv, c, hh, h_is_vh, jlo, jhi, use_cq, xrow)
       type(t_geoinfo), intent(in) :: g
@@ -1769,7 +1769,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
                     //" m2/s (stability number "//trim(adjustl(b2))//", must be <= 1)")
     end block
   end if
-  ! 水質の分散(wq_disp_l・wq_disp_t。§242): 流れの向きに合わせた広がりは斜めのリンクを使うので、4 近傍
+  ! 水質の分散(wq_disp_l・wq_disp_t。§243): 流れの向きに合わせた広がりは斜めのリンクを使うので、4 近傍
   ! (p_diagratio = 0)では等方(D_L = D_T)だけを受け付ける。安定条件は流れで変わるので disp_prepare が毎ステップ見る
   if (s%wq_active .and. s%cq_dl > 0.0) then
     if (s%cq_dl > s%cq_dt .and. geo%l8(1) <= 0.0) then
@@ -1960,7 +1960,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! (この後の continuous がセルの流速を自帯だけ書き換えるので、ステップの頭で求めて持つ。判定は
   ! namelist 由来で全ランク同一 = collective 安全)
   if (opt%sedsec) call sedsec_prepare(p, g, s, sx_mod)
-  ! 水質の分散の係数(§242): 同じ理由で、直前に交換した時刻 n の水深・流速から、自帯と隣の 1 行を求める
+  ! 水質の分散の係数(§243): 同じ理由で、直前に交換した時刻 n の水深・流速から、自帯と隣の 1 行を求める
   if (allocated(sx_mod%dsp)) call disp_prepare(p, g, s, sx_mod)
   ! 水位規定セルの輸送物質を「系外の水」の値(境界濃度 × 矩形換算水深)に戻す
   ! (§30.9)。ハロ交換の直後に確保範囲の全行(ハロ行を含む)を同じ式で冗長に
@@ -2235,7 +2235,7 @@ subroutine m_swflow_enc_dispose(p)
                     // itoa(sx_mod%tc_ncn) // " steps (max " // tc_ftoa(sx_mod%tc_cnmax) &
                     // "); the time centering is unstable above about 0.5 (reduce dt)")
     end if
-    ! 分散を抑えたステップのまとめ(§242。数は帯ごとに違うので、抑えた全ランクが書く)
+    ! 分散を抑えたステップのまとめ(§243。数は帯ごとに違うので、抑えた全ランクが書く)
     if (sx_mod%dsp_nst > 0) then
       call par_warn("swflow_enc: the dispersion of water quality (wq_disp_l, wq_disp_t) was reduced to keep the explicit " &
                     // "scheme stable in " // itoa(sx_mod%dsp_nst) // " steps (stability number up to " &
@@ -2411,7 +2411,7 @@ subroutine init_enc_status(p, g, s, sx)
     allocate(sx%sqx(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
     allocate(sx%sqy(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
   end if
-  ! 水質の分散の係数(s%cq_dl は m_wq_init が設定済み。§242)。重みの和の上限 0.5 は、陽解法で濃度が周りの最大・
+  ! 水質の分散の係数(s%cq_dl は m_wq_init が設定済み。§243)。重みの和の上限 0.5 は、陽解法で濃度が周りの最大・
   ! 最小を超えない 1 の半分(移流の分と、負の重みのリンクで勾配を 2 倍まで使う分の余裕)。wq_diff の安定数の分だけ下げる
   if (s%wq_active .and. s%cq_dl > 0.0) then
     allocate(sx%dsp(1:7, dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)

@@ -220,4 +220,4 @@ python3 Fig.py       # 図(要 numpy・matplotlib。英語版は python3 Fig.py 
 - [水質モデルの解説の水平の混合](../../docs/users_guide/wq_models.md#7-水平の混合)(分散の仕組み・離散化・係数の出典)
 - [例題 canal_tracer](../../examples/canal_tracer/README.md)(運河のトレーサ実験との比べ)
 - [test/wqsalt](../wqsalt/README.md)(一定の混合 `wq_diff` の検定)、[test/tracer](../tracer/README.md)(移流の数値拡散)
-- [開発記録 §242](../../docs/developer/242.md)
+- [開発記録 §243](../../docs/developer/243.md)

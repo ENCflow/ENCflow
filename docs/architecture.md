@@ -260,7 +260,7 @@ saltwater_calc                淡塩2層(地表—地下の交換の淡塩配分
 wq_calc                       水質(発生源・湧出/ため池の同伴・側方の段の補充の浸透の同伴・Kd 分配・沈降・
                               ダム完全混合プール・水田貯留のタンクのプール・溶解度による
                               析出と析出物の溶解。移流・水平の混合(wq_diff)・川の分散(wq_disp_l、wq_disp_t)の
-                              本体は swflow_calc・地下横輸送は gwflow_calc_lat 内。§145・§242)
+                              本体は swflow_calc・地下横輸送は gwflow_calc_lat 内。§145・§243)
 evap_calc                     蒸発散(h・遮断貯留・hg からの蒸発)
 sfm_evap                      貯留関数法の区画セルに残った蒸発散の要求(s%sfe)を区画ごとにタンクから引く
                                 (fn_sfm と fn_evap の両方が有効なときのみ。§106.7)

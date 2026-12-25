@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/wqdisp の判定(水質の分散 wq_disp_l・wq_disp_t。developer.md §242。Python の標準ライブラリだけ)。
+"""test/wqdisp の判定(水質の分散 wq_disp_l・wq_disp_t。developer.md §243。Python の標準ライブラリだけ)。
 
   python3 Check_wqdisp.py        result_<構成>/ を判定する(構成は param_<構成>.txt。名前の末尾の off は分散なし、
                                  rivergv は river に家屋の空隙率 0.5 を足したもの)

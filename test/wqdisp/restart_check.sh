@@ -1,5 +1,5 @@
 #!/bin/bash
-# wqdisp: 保存 → 再開の確認(Run.sh と Run_MPI.sh が呼ぶ。developer.md §242)
+# wqdisp: 保存 → 再開の確認(Run.sh と Run_MPI.sh が呼ぶ。developer.md §243)
 #   restart_check.sh <実行のコマンド…>    例: restart_check.sh ./encflow
 #                                            restart_check.sh mpirun -np 2 ./encflow_mpi
 # 角ばった雲(param_sharp.txt。負の重みを抑える処理も働く)を、80 s の通しの計算と、40 s で保存して 80 s まで続けた計算で

@@ -251,4 +251,4 @@ from the original ones by `cases.sh`.
 - [Example canal_tracer](../../../examples/canal_tracer/en/README.md) (comparison with a tracer experiment in a canal)
 - [test/wqsalt](../../wqsalt/en/README.md) (checks of the constant mixing `wq_diff`), [test/tracer](../../tracer/en/README.md) (numerical diffusion of
   the advection)
-- [Development record §242](../../../docs/developer/242.md) (in Japanese)
+- [Development record §243](../../../docs/developer/243.md) (in Japanese)

@@ -315,7 +315,7 @@ subroutine m_wq_init(wq, p, g, b, s)
     s%cq_diff = list%wq_diff
   end if
 
-  ! --- 流れの向きに合わせた分散(§242)。流れの方向に D_L = wq_disp_l·h u*、横断の方向に D_T = wq_disp_t·h u*。
+  ! --- 流れの向きに合わせた分散(§243)。流れの方向に D_L = wq_disp_l·h u*、横断の方向に D_T = wq_disp_t·h u*。
   !     wq_disp_l を省くと横断と同じ値(等方)、wq_disp_t を省くと 0。輸送カーネル(swflow_enc の advect_scalar)が
   !     読む。陽解法の安定条件は流れで変わるので、カーネルの側が毎ステップ検査する ---
   if (list%wq_disp_t > -9998.0) then

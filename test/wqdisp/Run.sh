@@ -1,5 +1,5 @@
 #!/bin/bash
-# wqdisp: 水質の分散(wq_disp_l・wq_disp_t)の検定(逐次実行。developer.md §242)
+# wqdisp: 水質の分散(wq_disp_l・wq_disp_t)の検定(逐次実行。developer.md §243)
 #   ./Run.sh
 # 10 構成(param_<名前>.txt と、river に家屋の空隙率を足した wrk_param_rivergv.txt)と、分散の行を外した 7 構成
 # (wrk_param_<名前>off.txt)を実行して、Check_wqdisp.py が理論と台帳で判定する。続けて、保存と再開(restart_check.sh)と、誤った設定が開始時に止まることを確かめる。reference は

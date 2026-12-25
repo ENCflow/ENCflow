@@ -550,7 +550,7 @@ module m_state
                                     ! 濃度の勾配に比例する流束を足す(§145)
     real :: cq_dl = 0.0             ! 水質の分散の係数(D ÷ h u*。無次元): 流れの方向 α_L(0 = 分散なし)と、
     real :: cq_dt = 0.0             ! 横断の方向 α_T(<= α_L)。m_wq_init が設定し、swflow_enc の輸送カーネルが
-                                    ! 流れの向きに合わせた分散の流束を足す(§242)
+                                    ! 流れの向きに合わせた分散の流束を足す(§243)
     logical :: sed_active = .false. ! 浮遊砂輸送の有効化(m_geomorph_init が設定。
                                     ! swflow_enc がステップ内で s%hs を移流する)
     real :: sed_sgrav = 0.0         ! 土粒子の水中比重 s(m_geomorph_init が
