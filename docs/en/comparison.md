@@ -351,7 +351,7 @@ should be confirmed on each official site before citing.
 
 Nesting sources (confirmed 2026-10-10):
 [Dispersive, nested and parallel JAGURS (PAGEOPH 2015)](https://link.springer.com/doi/10.1007/s00024-015-1049-2) /
-[Non-hydrostatic nesting in NEOWAVE (Yamazaki et al., IJNMF 2011; the file name says 2010)](https://uaf.edu/cfos/files/publications/kowalik/Yamazaki_et_al_2010-IJNMF-1.pdf) /
+[Non-hydrostatic nesting in NEOWAVE (Yamazaki et al., IJNMF 2011)](https://doi.org/10.1002/fld.2485) /
 [Implicit AMR of GeoClaw-Bouss (Berger & LeVeque, SISC 2024)](https://faculty.washington.edu/rjl/pubs/mjb-rjl-implicit-2023/index.html) /
 [Multi-grid nesting of FUNWAVE-TVD (GMD 2022)](https://gmd.copernicus.org/articles/15/5441/2022/) /
 [Nested Boussinesq (Zhou et al., NHESS 2011)](https://nhess.copernicus.org/articles/11/2677/2011/) /
@@ -403,8 +403,8 @@ al. 2013 and Sklar & Dietrich 2004) and generic methods (post-processing with da
 functions, DEM/particle tracking of debris) are not distributed software and are not
 listed in the table of Sec. 1.
 
-RSR sources (checked 2026-11-21):
-[iRIC solver page](https://i-ric.org/en/solvers/rri-on-iric/) /
+RSR sources (checked 2026-11-21; "About RRI on iRIC" checked 2026-12-24):
+["About RRI on iRIC" in the manual](https://v4-rri-doc.readthedocs.io/ja/en/01_introduction.html) /
 [RSR chapter of the manual](https://v4-rri-doc.readthedocs.io/ja/en/02/06_rsr.html) /
 [source and terms of use (GitHub iRICsolvers/v4_RRI)](https://github.com/iRICsolvers/v4_RRI).
 

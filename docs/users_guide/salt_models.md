@@ -451,7 +451,7 @@ $`D = K(1+\varepsilon)\,b/S_y`$ です(淡水だけの値より 2.5 % 大きい�
 [^bakker13]: Bakker, M., Schaars, F., Hughes, J. D., Langevin, C. D. and Dausman, A. M. (2013): Documentation of the Seawater Intrusion (SWI2) Package for MODFLOW. *U.S. Geological Survey Techniques and Methods*, 6-A46.(2 zone 鋭利界面法の実用実装)
 [^strack76]: Strack, O. D. L. (1976): A single-potential solution for regional interface problems in coastal aquifers. *Water Resources Research*, 12(6), 1165–1174.(淡水と塩水の 2 つの zone を 1 つの放流ポテンシャルで表す定常の解)
 [^jacob50]: Jacob, C. E. (1950): Flow of ground water. Chapter 5 in Rouse, H. (ed.), *Engineering Hydraulics*. John Wiley and Sons, New York.(本文は未照合。Ferris 1951 の引用による。潮汐の解は p. 365)
-[^ferris51]: Ferris, J. G. (1951): Cyclic fluctuations of water level as a basis for determining aquifer transmissibility. 1951 年 8 月の国際測地学・地球物理学連合ブリュッセル総会の論文(国際水文科学協会の論文集に収録)。米国地質調査所が 1952 年 4 月に先に配布した版(16 p. https://pubs.usgs.gov/publication/70133368)で照合(潮汐の解と潮汐法)
+[^ferris51]: Ferris, J. G. (1951): Cyclic fluctuations of water level as a basis for determining aquifer transmissibility. 1951 年 8 月の国際測地学・地球物理学連合ブリュッセル総会の論文(国際水文科学協会の論文集に収録)。米国地質調査所が 1952 年 4 月に先に配布した版(16 p. <https://pubs.usgs.gov/publication/70133368>)で照合(潮汐の解と潮汐法)
 [^philip73]: Philip, J. R. (1973): Periodic nonlinear diffusion: an integral relation and its physical consequences. *Australian Journal of Physics*, 26(4), 513–520.(要旨だけを照合。本文は未照合)
 [^nielsen90]: Nielsen, P. (1990): Tidal dynamics of the water table in beaches. *Water Resources Research*, 26(9), 2127–2134.(書誌だけを確認。本文は未照合)
 [^sharqawy10]: Sharqawy, M. H., Lienhard V, J. H. and Zubair, S. M. (2010): Thermophysical properties of seawater: a review of existing correlations and data. *Desalination and Water Treatment*, 16, 354–380.(海水の粘性)
