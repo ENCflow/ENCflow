@@ -5,7 +5,7 @@
   python3 plot_results.py en     英語の図(en/figs/)
 
   setup.webp      模型の地形と波高計・測線、沖の端に与える水位(入力だけ。計算結果を使わない)
-  gauges.svg      波高計 5・7・9 の水位(計測、浅水流、非静水圧)
+  gauges.svg      波高計 5・7・9 の水位(計測、浅水流、非静水圧 + 砕波)
   maps.webp       谷のまわりの水面の移り変わり(浅水流)と、最大の浸水の範囲
   runup.svg       遡上高(6 回の試行、この例題の計算、ほかのモデルの最大遡上高)
   sens.svg        設定を変えたときの最大遡上高と、波高計の最高水位の比
@@ -36,13 +36,14 @@ plt.rcParams["font.size"] = 8.5
 C_SWE, C_NH, C_BR, C_OBS, C_NOTE, C_GRID = "#257de0", "#f47230", "#00b894", "#191919", "#555555", "#dddddd"
 RUNLINES = (2.2062, 2.32)
 WIN = (4.35, 5.488, 1.2, 2.75)                             # 谷のまわりの図の範囲 (m)
-# 図に並べるケース: (ケース, 色, (日, 英))
-MAIN = (("base", C_SWE, ("浅水流", "shallow water")), ("nh", C_NH, ("非静水圧", "non-hydrostatic")))
-# ほかのモデルの最大遡上高 (cm)。NTHMP 2012 の本文の値(GeoClaw は 8〜10 cm とだけ書かれているので、範囲の真ん中)
-OTHERS = (("FUNWAVE-TVD", 7.43), ("SELFE", 9.0), ("GeoClaw (8-10)", 9.0), ("MOST", 10.4))
-SENS = {"base": ("基本(1.4 cm、n = 0.012)", "base (1.4 cm, n = 0.012)"), "nh": ("非静水圧", "non-hydrostatic"),
-        "nhbr": ("非静水圧 + 砕波", "non-hydrostatic + breaking"), "dx28": ("格子 2.8 cm", "2.8 cm grid"),
-        "dx7": ("谷のまわり 0.7 cm", "0.7 cm around the gully"), "dthalf": ("時間刻み 1/2", "half the time step"),
+# 図に並べるケース: (ケース, 色, (日, 英))。波高計の図は base と nhbr だけ(dx7 は base とほぼ重なる)
+MAIN = (("base", C_SWE, ("浅水流 1.4 cm", "shallow water, 1.4 cm")), ("dx7", C_BR, ("浅水流 0.7 cm", "shallow water, 0.7 cm")),
+        ("nhbr", C_NH, ("非静水圧 + 砕波 1.4 cm", "non-hydrostatic + breaking, 1.4 cm")))
+# ほかのモデルの最大遡上高 (cm)。NTHMP 2012 の本文の値(GeoClaw は 8〜10 cm という範囲だけが書かれている)
+OTHERS = (("FUNWAVE-TVD", 7.43), ("SELFE", 9.0), ("GeoClaw", (8.0, 10.0)), ("MOST", 10.4))
+SENS = {"base": ("基本(1.4 cm、n = 0.012)", "base (1.4 cm, n = 0.012)"), "nhbr": ("非静水圧 + 砕波", "non-hydrostatic + breaking"), "dx28": ("格子 2.8 cm", "2.8 cm grid"),
+        "dx7": ("谷のまわり 0.7 cm", "0.7 cm around the gully"), "dx35": ("谷のまわり 0.35 cm", "0.35 cm around the gully"),
+        "dthalf": ("時間刻み 1/2", "half the time step"),
         "n000": ("粗度 0", "n = 0"), "n010": ("粗度 0.010", "n = 0.010"), "n014": ("粗度 0.014", "n = 0.014"),
         "n030": ("粗度 0.030", "n = 0.030"), "long": ("沖へ 4.2 m 延ばす", "4.2 m longer offshore"),
         "cap2": ("エッジ水深 = 上流側", "upstream edge depth"), "grav2": ("急斜面の補正あり(既定)", "steep-slope correction (default)"),
@@ -135,9 +136,11 @@ def fig_maps(case, times):
             a.contour(r.x, r.y, z, [2, 4, 6, 8, 10, 12], colors=C_NOTE, linewidths=0.5)
             u, at = r.runup()
             a.plot(*at, "o", ms=5, mfc="#c0392b", mec="w")
-            a.annotate("%.1f cm" % u["max"][0], at, (0, 9), textcoords="offset points", ha="center", color="#c0392b")
-            for v in RUNLINES:
+            a.annotate(L("最大 %.1f cm", "highest %.1f cm") % u["max"][0], at, (4.62, 1.35), ha="center", color="#c0392b",
+                       bbox=dict(fc="w", ec="none", pad=1.5), arrowprops=dict(arrowstyle="-", color="#c0392b", lw=0.9))
+            for v, q in zip(RUNLINES, ("top", "bottom")):
                 a.plot([4.9, 5.47], [v, v], color="#c0392b", lw=0.8, ls="--")
+                a.text(5.47, v, "y = %g m " % v, color="#c0392b", ha="right", va=q, fontsize=7)
             a.set_title(L("最大の浸水の範囲(等高線 2 cm)", "largest wetted area (contours 2 cm)"))
         a.set(xlim=WIN[:2], ylim=WIN[2:], aspect="equal")
     for a in ax[1]:
@@ -156,7 +159,7 @@ def fig_runup(cases):
         a.plot([i - 0.3] * 2, [min(v), max(v)], color="#b0b0b0", lw=9, solid_capstyle="butt")
         a.plot(i - 0.3 + np.linspace(-0.03, 0.03, 6), v, "o", ms=3.5, color=C_OBS, label=L("計測(6 回の試行)", "measured (six trials)") if i == 0 else None)
         for n, (c, col, lab) in enumerate(cases):
-            u, _ = cp.Result(c).runup()
+            u, _ = cp.runup(c)
             a.plot(i - 0.08 + 0.17 * n, u[k][0], "D", ms=6, color=col, label=L(*lab) if i == 0 else None)
             a.plot([i - 0.08 + 0.17 * n] * 2, u[k], color=col, lw=1.2)
     a.set(xticks=range(3), xticklabels=[L("最大(谷の奥)", "highest (gully)"), "y = 2.2062 m", "y = 2.32 m"], ylabel=L("遡上高 (cm)", "run-up (cm)"), ylim=(4, 12))
@@ -166,11 +169,15 @@ def fig_runup(cases):
     m = np.mean(cp.RUNUP["max"])
     b.axvspan(0.9 * m, 1.1 * m, color="#e4e4e4", lw=0)
     b.axvline(m, color=C_OBS, lw=1.2)
-    rows = [(n, v, "#8a8a8a") for n, v in OTHERS] + [("ENCflow " + L(*lab), cp.Result(c).runup()[0]["max"][0], col) for c, col, lab in cases]
-    rows.sort(key=lambda r: r[1])
+    rows = [(n, v, "#8a8a8a") for n, v in OTHERS] + [("ENCflow " + L(*lab), cp.runup(c)[0]["max"][0], col) for c, col, lab in cases]
+    rows.sort(key=lambda r: np.mean(r[1]))
     for i, (n, v, col) in enumerate(rows):
-        b.plot(v, i, "D", ms=6, color=col)
-        b.text(v + 0.18, i, "%.1f" % v, va="center", fontsize=7.5)
+        if isinstance(v, tuple):
+            b.plot(v, [i, i], color=col, lw=3)
+            b.text(v[1] + 0.18, i, "%.0f–%.0f" % v, va="center", fontsize=7.5)
+        else:
+            b.plot(v, i, "D", ms=6, color=col)
+            b.text(v + 0.18, i, "%.1f" % v, va="center", fontsize=7.5)
     b.set(yticks=range(len(rows)), yticklabels=[r[0] for r in rows], xlim=(6, 12), xlabel=L("最大遡上高 (cm)", "highest run-up (cm)"))
     b.set_title(L("(b) ほかのモデルと(灰色 = 計測の平均 ±10 %)", "(b) other models (grey = measured mean ±10 %)"), loc="left")
     style(b)
@@ -188,7 +195,7 @@ def fig_sens():
     b.axvline(1, color=C_OBS, lw=1.2)
     for i, c in enumerate(cs):
         r = cp.Result(c)
-        v = (cp.Result(mi.CHILD) if c == "dx7" else r).runup()[0]["max"][0]
+        v = cp.runup(c)[0]["max"][0]
         a.plot(v, i, "D", ms=5.5, color=C_SWE)
         a.text(v + 0.12, i, "%.1f" % v, va="center", fontsize=7.5)
         for k, (mk, col) in enumerate((("o", C_SWE), ("s", C_NH), ("^", C_BR))):
@@ -209,7 +216,7 @@ if __name__ == "__main__":
     fig_setup()
     if cp.done("base"):
         main_cases = [m for m in MAIN if cp.done(m[0])]
-        fig_gauges(main_cases)
+        fig_gauges([m for m in main_cases if m[0] != "dx7"])
         fig_maps("base", (14.5, 15.5, 16.0, 16.5, 17.5))
         fig_runup(main_cases)
         fig_sens()

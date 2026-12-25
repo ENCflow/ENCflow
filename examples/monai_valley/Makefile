@@ -1,6 +1,6 @@
 # ENCflow/examples/monai_valley/Makefile
 #   make          ../../bin/ の実行ファイルへのリンク、データの取得(NOAA。約 5 MB。要ネットワーク)、入力と設定を作る
-#   make run      基本の 2 ケース(base = 浅水流、nh = 非静水圧)
+#   make run      基本の 2 ケース(base = 浅水流、nhbr = 非静水圧 + 砕波)
 #   make sens     設定・格子・境界を変えた計算
 #   make figs     図(日英)と比較の表(plot_results.py)
 #   make clean    リンクと生成物を削除する(data_noaa/ は残す)
@@ -9,7 +9,7 @@
 TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
-RUNS	= base nh
+RUNS	= base nhbr
 SENS	= $(filter-out $(RUNS),$(shell python3 make_init.py list))
 
 all: links inputs
@@ -52,7 +52,7 @@ figs:
 install: all
 
 clean:
-	rm -rf result_* input_* __pycache__ nest_dx7.txt
+	rm -rf result_* input_* __pycache__ nest_*.txt
 	rm -f encflow encflow_mpi Screen_*.log param_*.txt
 
 .PHONY: all links inputs run sens figs install clean

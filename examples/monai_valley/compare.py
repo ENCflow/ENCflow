@@ -50,7 +50,7 @@ class Result:
                 except ValueError:
                     pass
         a = np.array(v)
-        shift = 0.0 if self.ext == "nest" else self.ext * mi.D0 / np.sqrt(9.8 * mi.H0)   # long: 延ばした区間を長波が通る時間
+        shift = 0.0 if mi.nested(self.ext) else self.ext * mi.D0 / np.sqrt(9.8 * mi.H0)   # long: 延ばした区間を長波が通る時間
         return a[:, 0] * 3600.0 - shift, (a[:, 2] + a[:, 3]) * 100.0
 
     def levels(self):
@@ -68,6 +68,11 @@ class Result:
             q = np.argmin(abs(self.y - float(k)))
             out[k] = (100 * np.nanmax(lev[q]), 100 * np.nanmax(gnd[q]))
         return out, (self.x[i], self.y[j])
+
+
+def runup(case):
+    """遡上高。入れ子のケースは子格子で読む"""
+    return Result(mi.CHILD.get(case, case)).runup()
 
 
 def peak(t, e):
@@ -91,7 +96,7 @@ def table(cases):
             p = peak(t, e)
             rms = np.sqrt(np.mean((np.interp(g[q, 0], t, e) - g[q, k]) ** 2))
             s += "         %6.2f  %6.2f  %5.2f %5.2f " % (p[0], p[1], p[0] / obs[k - 1][0], rms)
-        u, at = (Result(mi.CHILD) if c == "dx7" else r).runup()   # 遡上高は子格子で読む
+        u, at = runup(c)
         print(s + "          " + "  ".join("%5.2f (%5.2f)" % u[k] for k in RUNUP) + "  at x = %.3f y = %.3f" % at)
 
 
