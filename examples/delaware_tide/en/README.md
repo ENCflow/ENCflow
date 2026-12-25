@@ -200,7 +200,7 @@ the lag of M2 (computed − observed; positive means that the computation is lat
 ![Amplitude and lag of S2, N2, K1 and O1](figs/others.svg)
 
 With matched edge depths the amplitudes of S2 and N2 are 0.86 and 0.82 times on average, less than the 0.94 times of M2 (0.79 and 0.75 times,
-against 0.86 times, with the default setting). M6 shows a difference of the same kind ([M6, and S2 and N2](#m6-and-s2-and-n2)). With
+against 0.86 times, with the default setting). The cause is probably the same as that of the large M6 ([M6, and S2 and N2](#m6-and-s2-and-n2)). With
 matched edge depths the amplitudes of K1 and O1 are 1.01 and 1.10 times on average. The difference in their lag is largest at Marcus Hook (58 and
 72 minutes) and 41 and 56 minutes on average. With the default setting it grows upstream and is 60 and 76 minutes on average.
 
