@@ -1,0 +1,5 @@
+# Peak discharge computed with a one-dimensional unsteady-flow model: Gundlach and Thomas (1977), HEC Research Document 5, table 5 (1000 ft3/s)
+# n003 to n007: Manning's roughness 0.03 to 0.07
+place,n003,n004,n005,n006,n007
+Teton Canyon,1850,1820,1785,1730,1700
+Teton,1870,1770,1800,1900,1900

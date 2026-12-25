@@ -1,0 +1,8 @@
+# Peak discharges: USGS Open-File Report 77-765, table 6. from_h, to_h: time of the peak (hours from 0:00 on 5 June 1976)
+# indirect = 1: indirect measurement from the marks left by the flood; 0: stage-discharge relation at a gaging station
+place,mile,q_ft3s,from_h,to_h,indirect
+Teton Canyon,2.5,2300000,12.5,13.5,1
+Teton,8.8,1060000,13.0,14.0,1
+Snake River above Idaho Falls,55.7,90500,42.0,42.0,1
+Shelley gauge,71.2,67300,47.0,47.0,0
+Blackfoot gauge,112.1,53500,69.0,69.0,0
