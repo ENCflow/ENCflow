@@ -143,7 +143,6 @@
 - [00dl](handoff/00dl.md) 区間流入の水深に応じた配分(inflow_dist = 1・2)が、水面の横揺れを育てる(2026-12-25。例題 examples/spill_intake で発見。developer.md §236.6)
 - [00dm](handoff/00dm.md) 水質の輸送の数値拡散を減らすか、川の分散の残り(2026-12-25。developer.md §237.6・§243.7)
 - [00dn](handoff/00dn.md) 例題の Makefile が、途中で止まった計算を「計算済み」とみなす(2026-12-25。例題 examples/teton_dam で発見。developer.md §248.5)
-- [00dp](handoff/00dp.md) 奥尻島の 1993 年の津波を、現地の遡上高と比べる例題(2026-12-25。案 A で作成中。developer.md §244.5)
 - [00dq](handoff/00dq.md) 移流項: 正方形でないセルの斜めのエッジの数え違いを直す(判断待ち。developer.md §246)
 - [00dr](handoff/00dr.md) 横に並んだ河道のセルが、川の水面の面積(貯留)を実際より広く数え、洪水の先端が遅れる(2026-12-25。利用者の判断待ち。developer.md §248.6)
 - [00ds](handoff/00ds.md) 陸の小さいくぼみや土手の内側にたまって動かない水を、セルごとの深さで与える設定(2026-12-25。例題 examples/teton_dam で見えた限界。developer.md §248.7)

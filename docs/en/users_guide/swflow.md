@@ -434,10 +434,14 @@ concern the whole chapter are the following.
   A comparison with the range of the results of other models that solve the
   shallow-water equations (up to 13) is in the example [ea_2d_benchmark](../../../examples/ea_2d_benchmark/en/README.md) (the
   benchmark of two-dimensional models of the UK Environment Agency; the water levels on a flat floodplain and in a valley are
-  within the range, and the discharge through a gate 1 m wide is 1.15 times the measured one). Only the
-  example [teton_dam](../../../examples/teton_dam/en/README.md), the flood from a dam failure, compares a flood on real rivers and a real plain
-  with field records (arrival times, high-water marks, extent of inundation, discharge). No test or example compares with observations
-  of floods caused by rain in real catchments.
+  within the range, and the discharge through a gate 1 m wide is 1.15 times the measured one). Field measurements and records are used
+  in the examples [teton_dam](../../../examples/teton_dam/en/README.md) (the flood from a dam failure in the US in 1976; the leading
+  edge arrives within 46 minutes of the record at 4 of the 5 places 36 to 115 km downstream, and the peak discharge 115 km downstream
+  is 2.0 times the record), [breach_mississippi](../../../examples/breach_mississippi/en/README.md) (discharge through a levee breach
+  of a large river, 0.48 times the measured one) and [okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md) (run-up of
+  the 1993 tsunami at 120 points on Okushiri Island; the ratio of measured to computed values has a geometric mean of 1.02 and a
+  geometric standard deviation of 1.48). No test or example compares the runoff of a catchment from rain or snowmelt, or a river flood
+  without a levee breach or a dam failure, with observations.
 
 ## References
 
