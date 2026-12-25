@@ -279,7 +279,7 @@ def draw_setup(case="sec1"):
     for k, x in enumerate(mi.XS, 1):
         a, b = (m.point(x, side * mi.width(x) * 0.5) for side in (1.0, -1.0))
         ax.plot([a[0] / 1000, b[0] / 1000], [a[1] / 1000, b[1] / 1000], color=C_MEAS, lw=1.4)
-        t = m.point(x, 230)
+        t = m.point(x, 230 if k < 10 else 300)
         ax.text(t[0] / 1000, t[1] / 1000, f"{k}", ha="center", va="center", fontsize=8.5, color=C_MEAS)
     s = m.point(0.0, mi.SOURCE - mi.width(0.0) / 2)
     ax.plot(s[0] / 1000, s[1] / 1000, "o", ms=6, color=C_BRIDGE, mec="white", mew=0.8, zorder=5)
@@ -374,8 +374,8 @@ def draw_plume(cases=("bridge", "sec1"), number=9998):
         ax.set_xlim(-0.25, 10.4)
         ax.set_ylabel(L("川幅の方向 (m)", "Across the river (m)"))
         ax.set_title(case_name(case))
-        ax.text(-0.2, 100, L("左岸", "Left bank"), fontsize=8, color=C_NOTE)
-        ax.text(-0.2, -118, L("右岸", "Right bank"), fontsize=8, color=C_NOTE)
+        for side, text in ((1, L("左岸", "Left bank")), (-1, L("右岸", "Right bank"))):              # 断面の番号と重ならない、断面 8 と 9 の間に
+            ax.text(7.6, side * (mi.width(7600.0) / 2 + 6), text, fontsize=8, color=C_NOTE, ha="center", va="bottom" if side > 0 else "top")
     np.atleast_1d(axes)[-1].set_xlabel(L("橋からの距離 (km)", "Distance from the bridge (km)"))
     fig.colorbar(im, ax=axes, shrink=0.8, pad=0.015, label=L("濃度 / 断面の平均", "Concentration / section mean"))
     savefig(fig, "plume.webp")
