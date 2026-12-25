@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """test/stageside の図: 境界として与えたセルの列(水位規定セル・湧き出し・海のセル)を通る水と、側方 Neumann の辺。
 
-  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)
+  python3 Fig.py        → figs/setup.webp(配置)・figs/result.webp(結果)・figs/turn.webp(行と列を入れ替えた水の山)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
-配置図は設定(param_s3.txt・param_q3.txt・param_t3.txt・param_r3.txt)と検定(Check_stageside.py)の定数・河床の式から
-描く(make_stageside.py は import すると地形を印字するので使わない)。結果図は ./Run.sh の結果(result_<構成>/ の単精度の
+配置図は設定(param_s3.txt・param_q3.txt・param_t3.txt・param_r3.txt)と検定(Check_stageside.py)の定数・河床の式から描く。結果図は ./Run.sh の結果(result_<構成>/ の単精度の
 バイナリ H・u・v の 9998 = 60 分と u0002 = 40 分)を、検定と同じ関数で読み、同じ量(縦断の水位とエネルギー水頭、40 分と
-60 分の流速の差、行の間の差、規則の違う 2 構成の差)を描く。色は東端の列の種類(s・q・t・r)で分ける。
+60 分の流速の差、行の間の差、規則の違う 2 構成の差)を描く。色は東端の列の種類(s・q・t・r)で分ける。水の山の図は、
+make_stageside.py の底と初期の水位の式と、result_mx4/・result_my4/ の 60 秒の H・u・v から描く。
 """
 import os
 import re
@@ -21,6 +21,7 @@ sys.path.insert(0, HERE)
 import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
 import Check_stageside as ck  # noqa: E402
+import make_stageside as mk  # noqa: E402
 
 os.chdir(HERE)            # Check_stageside.read は result_<構成>/ を相対パスで読む
 
@@ -296,7 +297,48 @@ def result():
     F.save(fig, 'result.webp')
 
 
+def turn():
+    """水の山の 2 構成: 上は底と初期の水位、下は 60 秒の水位と流速。左は mx4、右は行と列を入れ替えた my4"""
+    zb, h0 = (np.array(a) for a in mk.mound())
+    dx = mk.DX
+    tag = ck.MTAGS[1]                        # 60 秒
+    fig = F.plt.figure(figsize=(9.0, 9.4), constrained_layout=True)
+    gs = fig.add_gridspec(2, 2, width_ratios=[mk.MX, mk.MY])
+    ims = [None, None]
+    for k, (c, z, h) in enumerate((('mx4', zb, h0), ('my4', zb.T, h0.T))):
+        ny, nx = z.shape
+        ext = [0, nx * dx, ny * dx, 0]       # 行 1 が北(上)
+        x, y = (np.arange(nx) + 0.5) * dx, (np.arange(ny) + 0.5) * dx
+        H, u, v = (np.array(ck.read(c, q, tag, nx, ny)) for q in 'Huv')
+        a, b = fig.add_subplot(gs[0, k]), fig.add_subplot(gs[1, k])
+        ims[0] = a.imshow(z, extent=ext, cmap='Greys_r', vmin=-2.4, vmax=-0.7, interpolation='nearest')
+        cs = a.contour(x, y, z + h, levels=[0.1, 0.3, 0.5], colors=F.WATER_LINE, linewidths=1.4)
+        a.clabel(cs, fmt='%.1f', fontsize=8)
+        a.set_title(T('(%s) %s: 底の高さと、初期の水位(青い線、m)', '(%s) %s: bed and initial level (blue, m)') % ('ab'[k], c))
+        ims[1] = b.imshow(z + H, extent=ext, cmap='RdBu_r', vmin=-0.3, vmax=0.3, interpolation='nearest')
+        s = 2
+        q = b.quiver(x[::s], y[::s], u[::s, ::s], v[::s, ::s], color=F.TEXT, angles='xy', scale=9.0, width=0.004)
+        b.quiverkey(q, 0.86, 1.03, 0.5, '0.5 m/s', labelpos='E', fontproperties={'size': 8})
+        b.set_title(T('(%s) %s: 60 秒の水位と流速', '(%s) %s: level, velocity at 60 s') % ('cd'[k], c))
+        for ax in (a, b):
+            ax.set_aspect('equal')
+            ax.set_xlim(0, nx * dx)
+            ax.set_ylim(ny * dx, 0)
+            for sp in ax.spines.values():    # 4 辺とも側方 Neumann(破線)
+                sp.set_visible(True)
+                sp.set_linestyle((0, (4, 3)))
+                sp.set_color(F.TEXT)
+                sp.set_linewidth(1.2)
+            ax.set_xlabel('x (m)')
+            ax.set_ylabel(T('y (m、南向き)', 'y (m, southward)'))
+    fig.colorbar(ims[0], ax=fig.axes[0:4:2], shrink=0.75, label=T('底の高さ (m)', 'bed elevation (m)'))
+    fig.colorbar(ims[1], ax=fig.axes[1:4:2], shrink=0.75, label=T('水位 (m)', 'water level (m)'))
+    F.save(fig, 'turn.webp')
+
+
 if __name__ == '__main__':
     setup()
     if all(os.path.exists(os.path.join(HERE, 'result_%s' % c)) for c in CONFIGS):
         result()
+    if all(os.path.exists(os.path.join(HERE, 'result_%s' % c)) for c in ('mx4', 'my4')):
+        turn()

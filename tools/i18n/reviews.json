@@ -149,9 +149,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "7fe32899b0172e6f9b5af2ad02e3103d79d8167b8c2bf8773bfd5650d4c3e108",
-      "target_sha256": "68b30857ec6d1b63fc1e4ef884863d5095bea3b0e9cfa19fdbfdfe4d333f5b59",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both files: sea cells touching a type 3 side)",
+      "source_sha256": "c59836f0fa695dd1a5499b052c87285f2df7bd8f67431e7318b8e348f951b729",
+      "target_sha256": "0f8a0c3a448b32527cceebcb9af1f259453e54dbba5077b5be0fd5c3e33a9bb4",
+      "reviewer": "Claude (Claude Code session; compared the changed item on test/stageside and the changed row of the table in section 9)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -203,9 +203,9 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "94f53ffa4b119ab465861740c95ae82ff99c3e25465ecf271def922291b3b229",
-      "target_sha256": "22a09a06678cdc5e018fec71642420448317b206354a893bfeed11bdd0f38370",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both files: sea cells touching a type 3 side)",
+      "source_sha256": "d32bd961e6bc0e7a5b453c7847a9da1890c0b0934179e25bd9a76c4f1cb9a85d",
+      "target_sha256": "6923b4dcabaebe301399d698e8063c0990500e5dcdc4946ace32285638816e06",
+      "reviewer": "Claude (Claude Code session; compared the changed limits on the initial velocity and the rows at a type 3 edge with the Japanese text)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -401,20 +401,20 @@
     {
       "source": "docs/users_guide/hydraulics.md",
       "target": "docs/en/users_guide/hydraulics.md",
-      "source_sha256": "fca2c749fc7058fac4807207eefcb108f4bbf758b63d34789ff1935b0587440d",
-      "target_sha256": "c75db0490f0a3b287fce61eff4c5f9d9bfbfb176f239d71706dfcaf108b34d45",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both files: sea cells touching a type 3 side)",
+      "source_sha256": "c2d1cceb53473bde3be6be69b76049f5439eda6a85b96725790becf6213409f2",
+      "target_sha256": "c64475fb7086c9ae1259d0917f2af7d6bd7eed927b04b17095e8f7c344075951",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both files: how the advection term reads faces outside a type 3 side)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/initial.md",
       "target": "docs/en/users_guide/initial.md",
-      "source_sha256": "d6d0a46c1680f9269d84882695bd175c9622f9a243d8f3b0a5eef12cbdaa69aa",
-      "target_sha256": "9a56574a5b5c101c2106b358cc039d9457b5e531191fd78e5d57ece31a01f299",
-      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
+      "source_sha256": "58f4cc60d8cffbff1a7cf5f0d41260122aabb06933d7d02b00ecff62ec13935c",
+      "target_sha256": "7ece1691ff2784ce0c65ca806947aeb66d1c7e021fa00331a26ae7fbb4d332fe",
+      "reviewer": "Claude (Claude Code session; compared the changed limits on the initial velocity and the rows at a type 3 edge with the Japanese text)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/io.md",
@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "ce60bd0541a101647003f37154ecd2e2be06f777b6f8d19cdc6dc6bb53d2c1c0",
-      "target_sha256": "2d41a669fbd1cbec8135455b4bf61a7b76c2d157f6de60e4af9bd82a63f4297e",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both files: sea cells touching a type 3 side)",
+      "source_sha256": "eacd54feba52171d51a41f06a3d785813f3f49955715edcf8219ee3c4439d7e7",
+      "target_sha256": "b0674964191e668867757f814a6ce01cb5ebe43d71927ebfb573f979c5bcdd4d",
+      "reviewer": "Claude (Claude Code session; compared the changed stageside item)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -6620,9 +6620,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "2690c4f6132f37c502dffe85eb705f5c8c7a635533a0bb5542844e30ddb8d6af",
-      "target_sha256": "9bf66781d9005c93500e7692080504bb950b8d44299ffddd336638f1b003f27b",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both files: sea cells touching a type 3 side)",
+      "source_sha256": "3095865522d057958068bdc3b4497174b404e907a9d1cbe16f03a0817eefbc5d",
+      "target_sha256": "c298a2a83daad37610f30a90fdeddfa8298b11f2818f8dd2635b566ce53c0541",
+      "reviewer": "Claude (Claude Code session; compared the changed stageside row)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -10229,9 +10229,9 @@
     {
       "source": "test/stageside/README.md",
       "target": "test/stageside/en/README.md",
-      "source_sha256": "95cf58f246289565115c443de43826853cf9d0b52804c239b1074fb7247e2daa",
-      "target_sha256": "40466d5674aa424fade10acd42c5e43fef9a9d6c2b2044abddeff15749857601",
-      "reviewer": "Claude (Claude Code session; read both files in full side by side)",
+      "source_sha256": "72bd73016842d80e03f46100a147a3fb45ead4f34a5b7aa1d49a37e204162e1f",
+      "target_sha256": "4266f5444ec95c4d0216e3d106c43d4298192c3c94bc2d6fc449b3636c018c62",
+      "reviewer": "Claude (Claude Code session; compared the whole English mirror with the Japanese page: added the two configurations of the mound of water, their table, theory, criterion 5, results, limits and files)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -10250,6 +10250,15 @@
       "source_sha256": "61469e87613b55b2bf5fb1f198e2779227f3e20768ec41a9dcf59f66d4aa2ffb",
       "target_sha256": "431479d7359921c8725fa3ca7b40be0b8a266780ee0c19b051fde8ac0a117757",
       "reviewer": "Claude (Claude Code session; both figures drawn by the same script from the same results, viewed both)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "test/stageside/figs/turn.webp",
+      "target": "test/stageside/en/figs/turn.webp",
+      "source_sha256": "8dab38dc27fa7b1164614177816ae11d3c71d8dfa2406c242168db36607637a3",
+      "target_sha256": "e8ec375b3b4fe3cc0a1de22e89fed7534e4511836ccf5ad49dc1eafc46a4ef0b",
+      "reviewer": "Claude (Claude Code session; compared the panels, labels and units of the two figures drawn by the same script)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },

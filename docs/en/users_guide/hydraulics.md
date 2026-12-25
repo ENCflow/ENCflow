@@ -467,11 +467,13 @@ the same rules as interior faces, and the face closes only when both its own cel
 cell are dry. The advection term of the
 boundary face is computed from its own control volume with the same formula as an interior
 face, and positions outside the grid (where the advection stencils of the boundary face or
-of interior faces leave the grid) read the mirror (developer.md §90.19). Because the outside
-has zero gradient, advection does not accelerate the flow entering through the side. This also
-holds where the flow near the inflow side is not uniform along the side (near a river mouth, a
-delta or a structure, where the current changes the waves, or where the topography changes). For the diffusion
-term, the diffusion of the cells touching the side is computed
+of interior faces leave the grid) read the mirror (developer.md §90.19). A face with both of its
+ends outside the grid is read from the boundary face onto which it is shifted along the normal of
+the side (outside a corner where two type 3 sides meet, the mean of the boundary faces of the two
+sides; developer.md §232). Because the outside has zero gradient, advection does not accelerate the
+flow entering through the side. This also holds where the flow near the inflow side is not uniform
+along the side (near a river mouth, a delta or a structure, where the current changes the waves, or
+where the topography changes). For the diffusion term, the diffusion of the cells touching the side is computed
 with the mirror in place of the neighbours outside the grid, and the boundary face adds the
 mean of the diffusion of its own cell and the mirror cell ([diffusion term](diffusion.md)).
 Scalars such as suspended sediment and water quality enter with the concentration of the mirror

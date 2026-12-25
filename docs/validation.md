@@ -153,7 +153,7 @@
 - [test/sliver](../test/sliver/README.md) — 幅がほぼ 0 の河道セルを足しても、河道の水位がほとんど変わらない
 - [test/wallpond](../test/wallpond/README.md) — 壁の裏にたまった水が、壁の前の水位を変えない
 - [test/stairbank](../test/stairbank/README.md) — 上げ下げで、同じ流量の水深がそろう(差は最大 0.30 m)。角のセルのせき上げ 1.9〜4.9 m は残る
-- [test/stageside](../test/stageside/README.md) — 水位を与えた列や海のセルから出入りする水が、定常で岸沿いに一様になる。水頭は与えた水位より 0.021 m 高い
+- [test/stageside](../test/stageside/README.md) — 与えた水位の列や海のセルに出入りする水は岸沿いに一様で、水頭は 0.021 m 高い。水の山の崩れは格子の向きによらない
 - [test/sublattice](../test/sublattice/README.md) — 格子幅の逆回りの渦が減り、滑らかな渦は残る
 - [test/inflowadv](../test/inflowadv/README.md) — 流入の列の流れが揺れず、流入口で水頭がほとんど増えない(最大 0.032 m)
 - [test/stg](../test/stg/README.md) — 旧互換の STG 格子で、雨の水量が保たれる

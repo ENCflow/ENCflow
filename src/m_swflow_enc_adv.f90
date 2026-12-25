@@ -244,6 +244,59 @@ module function mixing_wall(g, s, i, j, k, in, jn) result(res)
 end function
 
 
+!----------------------------------------------------------------------
+! 移流項が読むエッジの、側方 Neumann の辺の外での読み替え(§90・§232)
+!   セル (ci, cj) からその kk 近傍(kk = 1..8)へ向かうエッジを読むときの、基準セル (mi(1), mj(1)) を返す。
+!   - どちらかの端が格子の枠の中にあれば、そのエッジ(内部の面か境界面)のまま。
+!   - 両端とも枠の外なら、辺の法線方向に枠の方へ平行移動したエッジにする(側方 Neumann の辺の外では、流れが辺の
+!     法線方向に変わらないとみなす)。動かす量は、枠に近い方の端を、その鏡像(bc_neumann_cell が返す、枠の中へ寄せた
+!     セル)に重ねる分。移した先は境界面(辺に平行なエッジは、辺に接する行の内部の面)で、エッジのどちらの端を
+!     基準に呼んでも同じ面になるので、行と列を入れ替えた格子・反転した格子でも同じ結果になる(遠い方の端の鏡像の
+!     分だけ動かすと、境界面より 1 つ内側の面を読む)。
+!   - 側方 Neumann の辺どうしが交わる角の外では、2 つの端の動かす量が同じ大きさで向きの違うエッジがある。そのときは
+!     2 つの辺の境界面の平均を使う(n = 2。もう 1 つの基準セルが (mi(2), mj(2)))。
+!   鏡像のない外(側方 Neumann でない辺の外)にある端は使わない。両端ともそうなら、(ci, cj) のまま返す(値のない
+!   エッジなので 0 と読まれる)
+!----------------------------------------------------------------------
+pure subroutine mirror_edge(ci, cj, kk, n, mi, mj)
+  integer, intent(in) :: ci, cj, kk
+  integer, intent(out) :: n                     ! 読むエッジの数(1、角の外で 2)
+  integer, intent(out) :: mi(1:2), mj(1:2)      ! 読むエッジの基準セル
+  integer :: ei, ej                             ! 遠い側の端(kk 近傍)
+  integer :: ai, aj, bi, bj                     ! 2 つの端の鏡像 → 動かす量
+  integer :: da, db
+  logical :: oka, okb
+  n = 1
+  mi(:) = ci
+  mj(:) = cj
+  if (.not. bcs%have_neumann) return
+  if (ci >= 1 .and. ci <= dcp%nx_g .and. cj >= 1 .and. cj <= dcp%ny_g) return
+  ei = ci + din(kk)
+  ej = cj + djn(kk)
+  if (ei >= 1 .and. ei <= dcp%nx_g .and. ej >= 1 .and. ej <= dcp%ny_g) return
+  call bc_neumann_cell(ci, cj, oka, ai, aj)
+  call bc_neumann_cell(ei, ej, okb, bi, bj)
+  if (.not. oka .and. .not. okb) return
+  ai = ai - ci
+  aj = aj - cj
+  bi = bi - ei
+  bj = bj - ej
+  da = abs(ai) + abs(aj)
+  db = abs(bi) + abs(bj)
+  if (oka .and. okb .and. da == db .and. (ai /= bi .or. aj /= bj)) then
+    n = 2
+    mi(:) = ci + [ai, bi]
+    mj(:) = cj + [aj, bj]
+  else if (oka .and. (.not. okb .or. da <= db)) then
+    mi(:) = ci + ai
+    mj(:) = cj + aj
+  else
+    mi(:) = ci + bi
+    mj(:) = cj + bj
+  end if
+end subroutine
+
+
 !======================================================================
 !======================================================================
 !----------------------------------------------------------------------
@@ -783,21 +836,21 @@ contains
   end subroutine
 
   ! セル (ci, cj) を基準セルとする k 方向エッジの法線流速(確保範囲外は 0)。
-  ! 両端のセルがともに側方 Neumann の辺の外のエッジは、基準セルを鏡像へ平行移動した
-  ! エッジ(枠内か境界面)を読む(枠外と枠内を結ぶエッジは境界面そのもの。§90)
+  ! 両端のセルがともに側方 Neumann の辺の外のエッジは、辺の法線方向に平行移動した境界面を読む
+  ! (mirror_edge。内部の面が読むエッジには、2 つの境界面を平均する角の外のエッジ(n = 2)はない)
   pure function uvk(ci, cj, kk) result(u)
     integer, intent(in) :: ci, cj, kk
     real :: u
-    integer :: ei, ej, mi, mj
-    mi = ci
-    mj = cj
+    integer :: ei, ej, n, mi(1:2), mj(1:2)
+    mi(1) = ci
+    mj(1) = cj
     if (bcs%have_neumann) then
       ei = ci + din(kk)
       ej = cj + djn(kk)
-      if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_cell(ci, cj, mi, mj)
+      if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_edge(ci, cj, kk, n, mi, mj)
     end if
-    ei = mi + die(kk)
-    ej = mj + dje(kk)
+    ei = mi(1) + die(kk)
+    ej = mj(1) + dje(kk)
     if (ei < 0 .or. ei > ubound(sx%uv, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) then
       u = 0.0
     else
@@ -1243,9 +1296,14 @@ contains
     integer, intent(in) :: ci, cj, kk, sgn
     integer, intent(in) :: pi, pj     ! 平行リンクの基準セル
     real :: r, q, qs, qr, a, b, bp, q0, rl, sr, ql(1:4), wt(1:4)
-    integer :: l, nl, oc(1:4), kl(1:4), xi, xj, oi, oj, mi, mj
+    integer :: l, nl, oc(1:4), kl(1:4), xi, xj, oi, oj, mi, mj, n, mei(1:2), mej(1:2)
     r = 1.0
-    a = mnk(pi, pj, kk)
+    if (bcs%have_neumann) then      ! 側方 Neumann の辺の外の平行リンクは、流速(uvk)と同じ境界面を読む(§232)
+      call mirror_edge(pi, pj, kk, n, mei, mej)
+      a = mnk(mei(1), mej(1), kk)
+    else
+      a = mnk(pi, pj, kk)
+    end if
     call lateral_links(kk, sgn, nl, oc, kl, wt)
     qs = 0.0
     do l = 1, nl
@@ -1568,7 +1626,7 @@ end subroutine
 !     移流項 0(内部の面の除外条件と同じ)。角の外でもう一方の辺が側方 Neumann でない斜めの
 !     面(bc_neumann_cell が偽)も 0。
 !   - 線 k 上のエッジ、側方面を横切るエッジ、MUSCL と供給元の判定のセルは、枠外の位置を
-!     鏡像で読む(両端が枠外のエッジは基準セルを鏡像へ平行移動したエッジ。adv_prepare_mc の
+!     鏡像で読む(両端が枠外のエッジは、辺の法線方向に平行移動した境界面。mirror_edge。adv_prepare_mc の
 !     mirror_cell・uvk と同じ規則)。
 !   - 東西辺の共有行 js-1 / je の面は、隣接する両ランクが同じ入力から冗長に計算する(読む
 !     行は j−3..j+3。エッジ流速は交換幅 2 の jsh-1..jeh、流量 mn は js-2..je+1、セルは
@@ -1755,24 +1813,26 @@ contains
   end subroutine
 
   ! セル (ci, cj) からその kk 近傍(kk = 1..8)へ向かうエッジの kk 方向の流速(確保範囲外は 0)。
-  ! 遠端が枠外のエッジは基準セルを鏡像へ平行移動したエッジを読む(基準セルが枠内なら境界面
-  ! そのもの。uvk と同じ規則)
+  ! 両端が枠外のエッジは、辺の法線方向に平行移動した境界面を読む(mirror_edge。uvk と同じ規則。2 つの辺が
+  ! 交わる角の外では、2 つの境界面の平均)
   pure function uvk8(ci, cj, kk) result(u)
     integer, intent(in) :: ci, cj, kk
     real :: u
-    integer :: ei, ej, mi, mj
-    mi = ci
-    mj = cj
+    integer :: ei, ej, l, n, mi(1:2), mj(1:2)
+    n = 1
+    mi(1) = ci
+    mj(1) = cj
     ei = ci + din(kk)
     ej = cj + djn(kk)
-    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_cell(ci, cj, mi, mj)
-    ei = mi + die(kk)
-    ej = mj + dje(kk)
-    if (ei < lbound(sx%uv, 2) .or. ei > ubound(sx%uv, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) then
-      u = 0.0
-    else
-      u = sgn8(kk) * sx%uv(ke8(kk),ei,ej)
-    end if
+    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_edge(ci, cj, kk, n, mi, mj)
+    u = 0.0
+    do l = 1, n
+      ei = mi(l) + die(kk)
+      ej = mj(l) + dje(kk)
+      if (ei < lbound(sx%uv, 2) .or. ei > ubound(sx%uv, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) cycle
+      u = u + sgn8(kk) * sx%uv(ke8(kk),ei,ej)
+    end do
+    if (n == 2) u = u / 2
   end function
 
   ! セル (ci, cj) からその kk 近傍へ向かう ENC エッジの単位幅流量(時刻 n の mn。流出が正。
@@ -1780,19 +1840,21 @@ contains
   pure function mnk8(ci, cj, kk) result(q)
     integer, intent(in) :: ci, cj, kk
     real :: q
-    integer :: ei, ej, mi, mj
-    mi = ci
-    mj = cj
+    integer :: ei, ej, l, n, mi(1:2), mj(1:2)
+    n = 1
+    mi(1) = ci
+    mj(1) = cj
     ei = ci + din(kk)
     ej = cj + djn(kk)
-    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_cell(ci, cj, mi, mj)
-    ei = mi + die(kk)
-    ej = mj + dje(kk)
-    if (ei < lbound(sx%mn, 2) .or. ei > ubound(sx%mn, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) then
-      q = 0.0
-    else
-      q = sgn8(kk) * sx%mn(ke8(kk),ei,ej)
-    end if
+    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_edge(ci, cj, kk, n, mi, mj)
+    q = 0.0
+    do l = 1, n
+      ei = mi(l) + die(kk)
+      ej = mj(l) + dje(kk)
+      if (ei < lbound(sx%mn, 2) .or. ei > ubound(sx%mn, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) cycle
+      q = q + sgn8(kk) * sx%mn(ke8(kk),ei,ej)
+    end do
+    if (n == 2) q = q / 2
   end function
 
   ! セル (ci, cj) からその kk 近傍へ向かう ENC エッジの実流量 mn·l8·frw·fwd(枠外の扱いは
@@ -1800,22 +1862,24 @@ contains
   pure function qlk8(ci, cj, kk) result(q)
     integer, intent(in) :: ci, cj, kk
     real :: q, fw
-    integer :: ei, ej, mi, mj
-    mi = ci
-    mj = cj
+    integer :: ei, ej, l, n, mi(1:2), mj(1:2)
+    n = 1
+    mi(1) = ci
+    mj(1) = cj
     ei = ci + din(kk)
     ej = cj + djn(kk)
-    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_cell(ci, cj, mi, mj)
-    ei = mi + die(kk)
-    ej = mj + dje(kk)
-    if (ei < lbound(sx%mn, 2) .or. ei > ubound(sx%mn, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) then
-      q = 0.0
-    else
+    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_edge(ci, cj, kk, n, mi, mj)
+    q = 0.0
+    do l = 1, n
+      ei = mi(l) + die(kk)
+      ej = mj(l) + dje(kk)
+      if (ei < lbound(sx%mn, 2) .or. ei > ubound(sx%mn, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) cycle
       fw = 1.0
       if (chn%have_frw) fw = chn%frw(ke8(kk), ei, ej)
       if (chn%have_fwd) fw = fw * chn%fwd(ke8(kk), ei, ej)
-      q = sgn8(kk) * sx%mn(ke8(kk),ei,ej) * geo%l8(kk) * fw
-    end if
+      q = q + sgn8(kk) * sx%mn(ke8(kk),ei,ej) * geo%l8(kk) * fw
+    end do
+    if (n == 2) q = q / 2
   end function
 
   ! セルの単位面積あたり水量(水深換算。adv_prepare_mc と同じ)
@@ -2575,80 +2639,89 @@ contains
   pure function uvk8(ci, cj, kk) result(u)
     integer, intent(in) :: ci, cj, kk
     real :: u
-    integer :: ei, ej, mi, mj
-    mi = ci
-    mj = cj
+    integer :: ei, ej, l, n, mi(1:2), mj(1:2)
+    n = 1
+    mi(1) = ci
+    mj(1) = cj
     ei = ci + din(kk)
     ej = cj + djn(kk)
-    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_cell(ci, cj, mi, mj)
-    ei = mi + die(kk)
-    ej = mj + dje(kk)
-    if (ei < lbound(sx%uv, 2) .or. ei > ubound(sx%uv, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) then
-      u = 0.0
-    else
-      u = sgn8(kk) * sx%uv(ke8(kk),ei,ej)
-    end if
+    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_edge(ci, cj, kk, n, mi, mj)
+    u = 0.0
+    do l = 1, n
+      ei = mi(l) + die(kk)
+      ej = mj(l) + dje(kk)
+      if (ei < lbound(sx%uv, 2) .or. ei > ubound(sx%uv, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) cycle
+      u = u + sgn8(kk) * sx%uv(ke8(kk),ei,ej)
+    end do
+    if (n == 2) u = u / 2
   end function
 
   pure function mnk8(ci, cj, kk) result(q)
     integer, intent(in) :: ci, cj, kk
     real :: q
-    integer :: ei, ej, mi, mj
-    mi = ci
-    mj = cj
+    integer :: ei, ej, l, n, mi(1:2), mj(1:2)
+    n = 1
+    mi(1) = ci
+    mj(1) = cj
     ei = ci + din(kk)
     ej = cj + djn(kk)
-    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_cell(ci, cj, mi, mj)
-    ei = mi + die(kk)
-    ej = mj + dje(kk)
-    if (ei < lbound(sx%mn, 2) .or. ei > ubound(sx%mn, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) then
-      q = 0.0
-    else
-      q = sgn8(kk) * sx%mn(ke8(kk),ei,ej)
-    end if
+    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_edge(ci, cj, kk, n, mi, mj)
+    q = 0.0
+    do l = 1, n
+      ei = mi(l) + die(kk)
+      ej = mj(l) + dje(kk)
+      if (ei < lbound(sx%mn, 2) .or. ei > ubound(sx%mn, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) cycle
+      q = q + sgn8(kk) * sx%mn(ke8(kk),ei,ej)
+    end do
+    if (n == 2) q = q / 2
   end function
 
   ! 通過幅 l8·frw·fwd (m)。確保範囲外は 0
   pure function wlk8(ci, cj, kk) result(w)
     integer, intent(in) :: ci, cj, kk
-    real :: w
-    integer :: ei, ej, mi, mj
-    mi = ci
-    mj = cj
+    real :: w, fw
+    integer :: ei, ej, l, n, mi(1:2), mj(1:2)
+    n = 1
+    mi(1) = ci
+    mj(1) = cj
     ei = ci + din(kk)
     ej = cj + djn(kk)
-    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_cell(ci, cj, mi, mj)
-    ei = mi + die(kk)
-    ej = mj + dje(kk)
-    if (ei < lbound(sx%mn, 2) .or. ei > ubound(sx%mn, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) then
-      w = 0.0
-    else
-      w = geo%l8(kk)
-      if (chn%have_frw) w = w * chn%frw(ke8(kk), ei, ej)
-      if (chn%have_fwd) w = w * chn%fwd(ke8(kk), ei, ej)
-    end if
+    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_edge(ci, cj, kk, n, mi, mj)
+    w = 0.0
+    do l = 1, n
+      ei = mi(l) + die(kk)
+      ej = mj(l) + dje(kk)
+      if (ei < lbound(sx%mn, 2) .or. ei > ubound(sx%mn, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) cycle
+      fw = geo%l8(kk)
+      if (chn%have_frw) fw = fw * chn%frw(ke8(kk), ei, ej)
+      if (chn%have_fwd) fw = fw * chn%fwd(ke8(kk), ei, ej)
+      w = w + fw
+    end do
+    if (n == 2) w = w / 2
   end function
 
   ! 実流量 mn·l8·frw·fwd (m3/s。流出が正。adv_neumann_mc の qlk8 と同じ式)
   pure function qlk8(ci, cj, kk) result(q)
     integer, intent(in) :: ci, cj, kk
     real :: q, fw
-    integer :: ei, ej, mi, mj
-    mi = ci
-    mj = cj
+    integer :: ei, ej, l, n, mi(1:2), mj(1:2)
+    n = 1
+    mi(1) = ci
+    mj(1) = cj
     ei = ci + din(kk)
     ej = cj + djn(kk)
-    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_cell(ci, cj, mi, mj)
-    ei = mi + die(kk)
-    ej = mj + dje(kk)
-    if (ei < lbound(sx%mn, 2) .or. ei > ubound(sx%mn, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) then
-      q = 0.0
-    else
+    if (ei < 1 .or. ei > g%nx .or. ej < 1 .or. ej > dcp%ny_g) call mirror_edge(ci, cj, kk, n, mi, mj)
+    q = 0.0
+    do l = 1, n
+      ei = mi(l) + die(kk)
+      ej = mj(l) + dje(kk)
+      if (ei < lbound(sx%mn, 2) .or. ei > ubound(sx%mn, 2) .or. ej < dcp%jsh - 1 .or. ej > dcp%jeh) cycle
       fw = 1.0
       if (chn%have_frw) fw = chn%frw(ke8(kk), ei, ej)
       if (chn%have_fwd) fw = fw * chn%fwd(ke8(kk), ei, ej)
-      q = sgn8(kk) * sx%mn(ke8(kk),ei,ej) * geo%l8(kk) * fw
-    end if
+      q = q + sgn8(kk) * sx%mn(ke8(kk),ei,ej) * geo%l8(kk) * fw
+    end do
+    if (n == 2) q = q / 2
   end function
 
   pure function vol_depth(ci, cj) result(v)

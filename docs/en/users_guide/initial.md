@@ -191,7 +191,8 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 
 - **The initial conditions are used as given.** Whether the distributions of depth, level and velocity are in
   balance is not checked. A uniform depth `h0` on uneven terrain gives a sloping water surface, which starts to flow
-  right after the start. The initial velocity can only be uniform over the domain.
+  right after the start. The initial velocity can only be uniform over the domain, and it cannot give a flow across a
+  lateral Neumann (type 3) edge ([boundary conditions chapter](boundary.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 - **Depression filling is decided by eight-neighbour paths on the grid.** It does not look at the terrain inside a
   cell or the cross-section of a channel, and decides the spill points from the cell ground elevations only. A
   ridge whose cells are offset diagonally by one cell lets water pass diagonally.
