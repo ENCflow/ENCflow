@@ -200,9 +200,12 @@ def build(name):
     sub("rn0", "%.3f" % case["n"])
     for k, v in case["enc"].items():
         sub(k, str(v))
-    if case["marsh"] or case["reach"]:
-        rn, note = ((np.where(g.z > 0.0, case["marsh"], case["n"]), "標高 0 m より高い湿地と干潟だけ %.2f" % case["marsh"]) if case["marsh"]
-                    else (by_reach(g, case["reach"]), "観測の潮から求めた、区間ごとの値"))
+    rn = None                                                   # 粗度の地図(1 つの値のケースでは使わない)
+    if case["marsh"]:
+        rn, note = np.where(g.z > 0.0, case["marsh"], case["n"]), "標高 0 m より高い湿地と干潟だけ %.2f" % case["marsh"]
+    if case["reach"]:
+        rn, note = by_reach(g, case["reach"]), "観測の潮から求めた、区間ごとの値"
+    if rn is not None:
         np.savetxt(os.path.join(d, "rn.txt"), rn, fmt="%.3f")
         sub("f_rntype", "1")
         p = p.replace("  rn0 = ", "  fn_rn = 'rn.txt'          ! %s\n  rn0 = " % note)
