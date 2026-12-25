@@ -426,9 +426,20 @@ inside channel cells (mean of oblique rivers; section 7 of coarse_channel).
   overflow over the one-cell crests of the fine grid; compared with a fine grid that caps it, 0.87–0.89 times;
   [Overflow and free overfall](overflow.md) §3.2). Read coarse-grid results as whether flooding occurs and as a guide to
   its amount.
-- **Only steady conveyance and the flood at one confluence have been checked**: the delay and attenuation of flood
-  waves (channel storage), meanders, mid-channel bars, reaches of changing width and the connectivity of channel
-  networks have not been checked.
+- **The leading edge of a flood is late where channel cells lie side by side**: in a channel made from the occupied
+  fraction, the area of the water surface (the storage) is counted wider than in the real river, because the length of
+  the channel inside a cell also includes the distance to the channel cell beside it ([explanation](channel_models.md)
+  §2). It is 1.3–1.8 times too wide for a river 1.2 cells wide, 1.0–1.3 times for 3 cells and 1.0–1.2 times for 6 cells
+  (range over the direction and the position relative to the grid). A wider surface needs more water to rise, so the
+  leading edge becomes slower. In a trial with a step of the discharge in a straight river, its speed was 0.64–0.76 times
+  (1.2 cells), 0.83–1.05 times (3 cells) and 0.94–1.03 times (6 cells) the theoretical value for the real width (kinematic
+  wave). A river narrower than a cell, represented by one row of cells, gives 0.94–1.05 times. Where the arrival time of
+  a flood matters, choose a grid on which the river fits into one row of cells, or one on which it is at least 6 cells
+  wide. [examples/teton_dam](../../../examples/teton_dam/en/README.md#effect-of-the-settings) shows a case with a real
+  flood.
+- **Only steady conveyance, the leading edge of a flood in a straight river and the flood at one confluence have been
+  checked**: the attenuation of flood waves, meanders, mid-channel bars, reaches of changing width and the connectivity
+  of channel networks have not been checked.
 - **After changing the method, compare representative reaches by their steady stage**: comparing the steady stage with
   a fine grid or a 1-D computation is the sure way. coarse_channel and coarse_check of confluence_backwater are examples
   of that procedure.

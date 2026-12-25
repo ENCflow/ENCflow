@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""teton_dam の図と数表(事前に make run・make sens でケースを計算しておく)。記録は data_usgs/、ほかの計算は data_hec/。
+"""teton_dam の図と数表(事前に make run・make sens・make fine でケースを計算しておく)。記録は data_usgs/、ほかの計算は data_hec/。
 
   python3 plot_results.py        日本語の図(figs/)と数表(標準出力。英語。README の表はこれを写したもの)
   python3 plot_results.py en     英語の図(en/figs/)と同じ数表
@@ -15,7 +15,7 @@
 量の定義(数表と README):
   到達時刻    陸の地点は水深が 0.1 m を超えた時刻、河道の地点は水位が洪水の前より 0.3 m 上がった時刻。町は 5 点(中心と、東西南北へ
               800 m)、テトンは道路に沿う 3 点の、最も早い時刻
-  最高水位    痕跡から 250 m(200 m 格子は 1 セル分)以内の、水が来たセルの、近い方から 3 つの平均。水が来たセルがなければ「乾いた」と数える
+  最高水位    痕跡から 250 m 以内の、水が来たセルの、近い方から 3 つの平均。水が来たセルがなければ「乾いた」と数える
   浸水範囲    河道のセルを除き、浸水図の範囲が半分以上を占めるセルと、最大水深が 0.1 m を超えたセルを比べる
               的中率 = 両方 / 浸水図、CSI = 両方 / (両方 + 計算だけ + 浸水図だけ)
 終わった計算の結果だけを扱う(result_<ケース>_flood/H9999.bil がないケースは、表と図から外す)。
@@ -75,11 +75,11 @@ REACHES = ((("ダム〜メナンビュート", "Dam to Menan Buttes"), lambda x,
            (("郡境〜シェリー", "County line to Shelley"), lambda x, y: y <= 4829500))
 # 最大流量の記録が代表する、痕跡の区間: 測線、最大流量 (m3/s)、y の範囲 (m)。アイダホフォールズの約 75,000 ft3/s は、報告書の本文の見積もり
 SAME_Q = (("Snake River above Idaho Falls", 90500 * mi.FT3, 4821500, 4829500), ("Idaho Falls", 75000 * mi.FT3, 4810500, 4821500), ("Shelley gauge", 67300 * mi.FT3, 4800000, 4810500))
-CASE_NAME = {"base": ("基本(100 m 格子)", "base (100 m grid)"), "g200": ("200 m 格子", "200 m grid"), "mean": ("平均の標高だけ", "cell means only"),
+CASE_NAME = {"base": ("基本", "base"), "fine": ("100 m 格子", "100 m grid"), "mean": ("平均の標高だけ", "cell means only"),
              "n075": ("粗度 0.75 倍", "roughness x 0.75"), "n125": ("粗度 1.25 倍", "roughness x 1.25"),
              "qstep": ("貯水池の記録のまま", "reservoir record as is"), "qpeak": ("峡谷の最大流量", "peak in the canyon"),
-             "infil": ("土へのしみ込みあり(200 m 格子)", "with infiltration (200 m grid)"),
-             "hold": ("陸に 0.3 m の水が残る(200 m 格子)", "0.3 m of water kept on land (200 m grid)"), "front": ("前縁の流速の設定 1", "front velocity option 1")}
+             "infil": ("土へのしみ込みあり", "with infiltration"),
+             "hold": ("陸に 0.3 m の水が残る", "0.3 m of water kept on land"), "front": ("前縁の流速の設定 1", "front velocity option 1")}
 
 
 def L(ja, en):
@@ -219,7 +219,7 @@ def path_mile(x, y):
 def mark_levels(case, hm=None):
     """痕跡の位置での、計算の最高水位(水が来たセルがなければ nan)"""
     g, hm = grid(case), hmax(case) if hm is None else hm
-    lev, wet, out, r = g.z + hm, hm > WET, [], max(250.0, 0.75 * g.dx)
+    lev, wet, out, r = g.z + hm, hm > WET, [], 250.0
     for x, y, _ in MARKS:
         i, j, n = int((x - mi.X0) // g.dx), int((mi.Y1 - y) // g.dx), int(r // g.dx) + 1
         s = (slice(max(j - n, 0), j + n + 1), slice(max(i - n, 0), i + n + 1))
@@ -421,7 +421,7 @@ def label_places(ax, dy=1.0, size=7.5, names=None):
 
 
 def fig_setup():
-    g = Grid(100, "crest")
+    g = Grid(mi.CASES["base"][0], "crest")
     fig, ax = plt.subplots(figsize=(8.2, 8.6))
     ax.imshow(relief(g), extent=ext(g), cmap="gray", vmin=-0.2, vmax=1.15, interpolation="nearest")
     f = np.where(g.mask & (g.flood >= 0.5), 1.0, np.nan)
@@ -494,10 +494,10 @@ def fig_arrival(cases):
     x = np.array([MILE[p] for p in names])
     h = [p for p in names if p in HEC]
     ax.fill_between([MILE[p] for p in h], [HEC[p][0] for p in h], [HEC[p][-1] for p in h], color=C_BAND, alpha=0.7, lw=0, label=L("1 次元の計算(HEC、1977。粗度 0.03〜0.07)", "1-D model (HEC, 1977; roughness 0.03–0.07)"))
-    for c, col, ls in (("base", C_BASE, "-"), ("qpeak", C_SECOND, "-"), ("qstep", C_THIRD, "-")):
+    for c, col, ls in (("base", C_BASE, "-"), ("fine", C_BASE, ":"), ("qpeak", C_SECOND, "-"), ("qstep", C_THIRD, "-")):
         if c in cases:
             a = arrivals(c)
-            ax.plot(x, [a[p] for p in names], ls, color=col, lw=2, marker="s", ms=3.5, label=L("この計算: ", "this model: ") + L(*CASE_NAME[c]) + ("" if c == "base" else L("(200 m 格子)", " (200 m grid)")))
+            ax.plot(x, [a[p] for p in names], ls, color=col, lw=2, marker="s", ms=3.5, label=L("この計算: ", "this model: ") + L(*CASE_NAME[c]))
     for est, mfc, nm in ((False, C_MEAS, L("記録(地質調査所)", "record (USGS)")), (True, "white", L("記録(地質調査所。推定)", "record (USGS, estimate)"))):
         q = [(m, t) for p, m, t, e, _ in OBS_ARRIVAL if e == est and p in names and np.isfinite(t)]
         ax.plot(*zip(*q), "o", ms=6, mfc=mfc, mec=C_MEAS, ls="", label=nm, zorder=5)
@@ -530,7 +530,7 @@ def fig_extent(cases):
         ax.imshow(k, extent=ext(g), cmap=ListedColormap([C_HIT, C_EXTRA, C_MISS]), vmin=-0.5, vmax=2.5, interpolation="nearest")
         ax.imshow(np.where(g.river & g.mask, 1.0, np.nan), extent=ext(g), cmap=ListedColormap(["#1b4f91"]), interpolation="nearest")
         a = extent(c, None, hm)
-        ax.set_title(L(*CASE_NAME[c]) + ("" if c == "base" else L("(200 m 格子)", " (200 m grid)")) + L("\n両方 %.0f、計算だけ %.0f、浸水図だけ %.0f km²", "\nboth %.0f, computed only %.0f, mapped only %.0f km²") % tuple(a[2:]), fontsize=9)
+        ax.set_title(L(*CASE_NAME[c]) + L("\n両方 %.0f、計算だけ %.0f、浸水図だけ %.0f km²", "\nboth %.0f, computed only %.0f, mapped only %.0f km²") % tuple(a[2:]), fontsize=9)
         km_axes(ax, 397500, 460000, 4803000, 4873000)
         ax.label_outer()
         label_places(ax, names=("Sugar City", "Rexburg", "Roberts", "Idaho Falls"), size=7)
