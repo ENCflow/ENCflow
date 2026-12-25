@@ -72,11 +72,13 @@
 2. 一覧ファイル(1 行 1 格子。`#` 行は注釈):
 
 ```
-# id  parent  param_file           r  r_t  i0  j0
+# id  parent  param_file             r  r_t  i0  j0
 1     0       param_root.txt
-2     1       bay/param_bay.txt    1  1    133 133
-3     2       town/param_town.txt  1  1    40  25
+2     1       'bay/param_bay.txt'    1  1    133 133
+3     2       'town/param_town.txt'  1  1    40  25
 ```
+
+`/` を含むパスは引用符で囲みます。囲まないと `/` で行の読み取りが終わり、`i0 j0 ... are required` と表示して止まります。
 
 | 列 | 意味 |
 |---|---|

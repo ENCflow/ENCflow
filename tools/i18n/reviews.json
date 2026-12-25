@@ -455,8 +455,8 @@
     {
       "source": "docs/users_guide/nest.md",
       "target": "docs/en/users_guide/nest.md",
-      "source_sha256": "255245f6615336431bd7f32ef0048ddfab2ba9ce93c2c259673ab2aee0829066",
-      "target_sha256": "e5c131041bd185c8ba9236126c887110627ef711b2b515b8078afb078f681ec5",
+      "source_sha256": "8e864c5c19ff01fe8986641bf4ba629fc729c8dc63532bc028cdc3fc2f7c04b2",
+      "target_sha256": "815ca8f6a8f2f24bdfeb051ecd012e7bf200d4276a410b30b96ffcff1b99cf60",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"

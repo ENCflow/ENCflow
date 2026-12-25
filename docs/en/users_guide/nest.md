@@ -88,11 +88,14 @@ band and sponge. `nest_fb=0` disables child-to-parent replacement. See
 2. The list file (one grid per line; `#` lines are comments):
 
 ```
-# id  parent  param_file           r  r_t  i0  j0
+# id  parent  param_file             r  r_t  i0  j0
 1     0       param_root.txt
-2     1       bay/param_bay.txt    1  1    133 133
-3     2       town/param_town.txt  1  1    40  25
+2     1       'bay/param_bay.txt'    1  1    133 133
+3     2       'town/param_town.txt'  1  1    40  25
 ```
+
+Put a path that contains `/` in quotes. Without them the reading of the line ends at the `/`, and the run stops with
+`i0 j0 ... are required`.
 
 | Column | Meaning |
 |---|---|
