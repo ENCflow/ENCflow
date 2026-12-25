@@ -450,7 +450,8 @@ def draw_grid():
         ax.plot(a, i, "o", ms=8, color="white", mec=C_NOTE, mew=1.6, zorder=3, label=L("断面 2〜5(1〜4 km)", "Sections 2-5 (1-4 km)") if i == 0 else None)
         ax.plot(b, i, "o", ms=8, color=C_NOTE, mec="white", zorder=3, label=L("断面 6〜10(5〜10 km)", "Sections 6-10 (5-10 km)") if i == 0 else None)
     ax.axvline(mi.MIX, color=C_MEAS, lw=1.0, ls="--")
-    ax.text(mi.MIX, len(show) - 0.42, L(" 与えた値 0.6", " Input 0.6"), va="center", fontsize=8, color=C_MEAS)
+    ax.annotate(L("与えた値 0.6", "Input 0.6"), (mi.MIX, len(show) - 0.42), xytext=(4, 0), textcoords="offset points", va="center", fontsize=8,
+                color=C_MEAS)
     ax.set_yticks(range(len(show)), [name[c] for c in show[::-1]])
     ax.set_ylim(-0.6, len(show) - 0.2)
     ax.set_xlim(0, None)
