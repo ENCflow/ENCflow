@@ -12,9 +12,11 @@ transport, tracer experiments, and so on. Substances that evaporation
 concentrates, such as salt, are handled by adding horizontal mixing, a
 solubility and the dissolution of the precipitate
 ([concentration by evaporation, precipitation and dissolution](#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis)).
-Enable it with `fn_wq`. The
-equations of each process and the sources of the representative values are
-in [Water-quality models](wq_models.md).
+Enable it with `fn_wq`. The primer
+[The advection-dispersion equation: advection, diffusion and dispersion](advection_dispersion.md)
+explains from the beginning how advection, diffusion and dispersion differ
+and how a substance spreads. The equations of each process and the sources
+of the representative values are in [Water-quality models](wq_models.md).
 
 **Contents**
 
@@ -242,7 +244,8 @@ cell groups.
 
 ## Horizontal mixing (wq_diff)
 
-Equation and the sources of the guide values: [supplement](wq_models.md#7-horizontal-mixing).
+How mixing works: [primer](advection_dispersion.md#diffusion). Equation and the sources of the guide
+values: [supplement](wq_models.md#7-horizontal-mixing).
 
 With advection alone, the substance only moves with the water and does not mix with the
 neighbouring water (dense water far from an inflow is merely pushed along by the fresh water).
@@ -321,7 +324,8 @@ number (1 or less) are printed at the start of the run.
 
 ## River dispersion (wq_disp_l, wq_disp_t)
 
-Equations, the way of computing and the sources of the guide values: [supplement](wq_models.md#7-horizontal-mixing).
+How dispersion works: [primer](advection_dispersion.md#dispersion). Equations, the way of computing and the
+sources of the guide values: [supplement](wq_models.md#7-horizontal-mixing).
 
 A substance that entered a river moves partly with the fast water near the surface and partly with the
 slow water near the bed, so it is stretched along the flow (dispersion). A depth-averaged computation

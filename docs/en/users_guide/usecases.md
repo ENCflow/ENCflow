@@ -456,7 +456,8 @@ in Part I of the user's guide.
 - For the peak and the passage time of a substance that entered in a short time, turn on the
   [river dispersion](wq.md#river-dispersion-wq_disp_l-wq_disp_t) (wq_disp_l, wq_disp_t). Without it, a fine grid gives too high
   a peak and too short a passage (the canal_tracer example). In catchment runs that represent the river with one cell across,
-  give the values of natural rivers (40–800).
+  give the values of natural rivers (40–800). The arrival time, the mixing distance and the fall of the peak can also be
+  estimated by hand ([primer on advection and dispersion](advection_dispersion.md#peak), section 7).
 
 <a id="uc-decay"></a>**Runoff of E. coli, nutrients, pesticides (first-order approximation)**
 - Match the decay coefficient and the settling velocity to the substance.
