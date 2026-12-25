@@ -5389,6 +5389,9 @@ end subroutine
 !   - 直線の岸を写した階段・一様な斜面・谷では c = 0 で、fwd は 3 と同じ値のまま。
 !   - 相手にするのは、build_fwd が振り替えの対象にする辺だけ(fwd_open。仮想壁面の辺・落水口と、サブグリッド河道のセルと斜面の
 !     セルの間の辺は除く)。側方 Neumann の辺の境界の面も除く: 辺の外には、縁のセルの地形がそのまま続くとみなすので、角がない。
+!   - 壁は、sblk が塞がりと数えるものすべて。仮想壁面の角も、壁の向こうを塞がり率 1 と数える側(堤防の堤内地の側、海岸堤防と
+!     水田の畦畔の両側)から見れば、標高の高いセルの角と同じに扱う。堤防の河道の側から見た角と、仮想壁面に開いた口(破堤口・
+!     海岸堤防の切れ目)の端では、壁に厚さがないか、向こうを数えないので、c = 0(§232.10)。
 !   - 並列: 行 j の成分 1・3 の c は、行 j − 1 .. j + 2 のセルから決まる。各ランクは行 js − 1 .. je を求め(界面の行は、両側の
 !     ランクが同じ入力から同じ値を求める)、行 js − 3 .. js − 2 と je + 1 .. je + 2 を交換で埋める(軸の辺の振り替えが行
 !     js − 2 .. je + 1、移流項が行 js − 3 .. je + 2 を読む)。
@@ -5541,7 +5544,7 @@ contains
     jd = 2*jc - jo
     kp = huge(1.0)
     if (kap_cell(g, id, jd)) kp = s%z(id,jd) + s%z(io,jo) - 2 * s%z(ic,jc)
-    r = sblk(g, s, ic, jc, id, jd, ic, jc, kp)
+    r = sblk(g, s, ic, jc, id, jd, ic, jc, kp, thru)
   end function
 
   ! s_AB: A と B の地盤の段差 ÷ 低い側のセルの水深(流れの深さ。flowdepth)。1 まで
@@ -5659,8 +5662,8 @@ end function
 !   壁に沿う流れを運ばない)。
 !   f_bank_opening = 0 では、河道の堤防の壁を、どちらの側からも見ない(地盤の高さだけで数える)。f_wall_length = 0 では、
 !   堤防の堤内地の側と畦畔を見ない(以前の結果と比べるときの扱い。§229)。
-!   io, jo, kap は build_fwd だけが渡す。thru が真なら、仮想壁面の向こうを塞がりと数えない(逆止弁の開いている壁の
-!   辺。fwd_wall の 2。§203)
+!   io, jo, kap は build_fwd と角の規則(corner_fwd・corner_weight)だけが渡す。thru が真なら、仮想壁面の向こうを
+!   塞がりと数えない(逆止弁の開いている壁の辺。fwd_wall の 2。§203)
 !----------------------------------------------------------------------
 function sblk(g, s, ic, jc, id, jd, io, jo, kap, thru) result(res)
   type(t_geoinfo), intent(in) :: g
@@ -5690,7 +5693,7 @@ function sblk(g, s, ic, jc, id, jd, io, jo, kap, thru) result(res)
   res = 0.0
   if (g%sw(ii,jj) <= 0) then
     ! 幅の極端に狭いサブグリッド河道の斜め先は、領域の外と同じに塞がり 1(§137。幅を 0 に近づけた
-    ! セルが、そのセルの無い構成と同じ振り替えになる)。io, jo を渡すのは build_fwd だけ
+    ! セルが、そのセルの無い構成と同じ振り替えになる)。io, jo を渡すのは build_fwd と角の規則だけ
     if (present(io) .and. chn%have_width) then
       if (corner_closed(g, ic, jc, id, jd, ii, jj, io, jo)) then
         res = 1.0

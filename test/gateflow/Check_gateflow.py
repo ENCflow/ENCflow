@@ -19,8 +19,10 @@ C_ref は、細かい格子の浅水流の解(fv_ref.csv。口を 32 セルで�
                       (1.1・1.5 倍)の E は、領域外の壁の E と TOL_H 以内で一致
   (6) 働かない形      まっすぐな水路・谷・一様な斜面・1 セルだけ突き出た壁の全出力が、f_opening_dynamic = 3 と一致
                       (同じ float32)。流れがなければ判定の意味がないので、どの形でも流速が V_LO 以上になることも確かめる
+  (7) 仮想壁面の壁    壁を仮想壁面(川の堤防・水田の畦畔・海岸堤防)で囲んだ水路の E が、同じ形の、標高の高い壁(E0 の
+                      1.5 倍)の E と TOL_W 以内で一致(= 3 でも同じ)
 f_opening_dynamic = 3 の記録(判定が違いを見分けることの確認):
-  (7) 口が 1・2 セルで壁の厚さが 1 セルの 2 本の C/C_ref が O_LO 以上
+  (8) 口が 1・2 セルで壁の厚さが 1 セルの 2 本の C/C_ref が O_LO 以上
 終了コード: 0 = すべて合格、1 = 不合格がある、2 = 判定する結果が読めない
 """
 import array
@@ -39,9 +41,10 @@ TOL_DIR = 1.0e-4
 OB_LO, TOL_UP = 0.88, 0.02
 TOL_H = 0.03
 V_LO = 1.0
+TOL_W = 1.0e-6
 O_LO = 1.4
 NB_REF = 32                                       # C_ref に使う、口を割るセルの数(fv_ref.csv)
-LAST = {"gate": 9, "oblique": 7, "height": 8, "plain": 4}     # 最後の出力の番号(param_*.txt の tt ÷ dt_file と対)
+LAST = {"gate": 9, "oblique": 7, "height": 8, "vwall": 8, "plain": 4}     # 最後の出力の番号(param_*.txt の tt ÷ dt_file と対)
 VARS = ("H", "u", "v", "m", "n")
 
 
@@ -113,6 +116,7 @@ def main():
         gt = {v: gates("gate", v, ref) for v in (3, 4)}
         ob = {v: gates("oblique", v, ref) for v in (3, 4)}
         ht = {v: gates("height", v, ref) for v in (3, 4)}
+        vw = {v: gates("vwall", v, ref) for v in (3, 4)}
         pl = {v: plain(v) for v in (3, 4)}
     except (OSError, EOFError) as e:
         print("Check_gateflow: cannot read the results: %s" % e, file=sys.stderr)
@@ -137,10 +141,10 @@ def main():
             print("  %4.1f deg %.2f cells:  = 4: %s    = 3: %s"
                   % (ang, w, " ".join("%.2f" % c for c in x[4]), " ".join("%.2f" % c for c in x[3])))
 
-    runs = gt[4] + ob[4] + ht[4]
+    runs = gt[4] + ob[4] + ht[4] + vw[4]
     judge("(1) steady", max(r["std"] for r in runs) <= TOL_STD,
           "range of the upstream head over the last four outputs %.4f <= %g (f_opening_dynamic = 3: %.4f)"
-          % (max(r["std"] for r in runs), TOL_STD, max(r["std"] for r in gt[3] + ob[3] + ht[3])))
+          % (max(r["std"] for r in runs), TOL_STD, max(r["std"] for r in gt[3] + ob[3] + ht[3] + vw[3])))
     x = {v: [r["C"] / r["ref"] for r in gt[v][:n]] for v in (3, 4)}
     judge("(2) openings along the grid", all(abs(c - 1) <= TOL_C for c in x[4]),
           "C / reference %.3f-%.3f within 1 +- %g in %d channels (f_opening_dynamic = 3: %.3f-%.3f)"
@@ -167,8 +171,13 @@ def main():
     judge("(6) shapes the rule must not touch", pl[3] == pl[4] and min(sp) >= V_LO,
           "depth, velocity and discharge identical to f_opening_dynamic = 3: %s; largest speed %s m/s >= %g"
           % (pl[3] == pl[4], " ".join("%.1f" % v for v in sp), V_LO))
+    top = {v: [r["E"] for r in ht[v] if r["wall"] == max(HEIGHTS)][0] for v in (3, 4)}      # 標高の高い壁
+    d = {v: [abs(r["E"] / top[v] - 1) for r in vw[v]] for v in (3, 4)}
+    judge("(7) virtual walls", max(d[3] + d[4]) <= TOL_W,
+          "upstream head for walls made of levees, paddy ridges and seawalls differs from the wall of high ground by %s "
+          "(f_opening_dynamic = 3: %s) <= %.0e" % (" ".join("%.1e" % x for x in d[4]), " ".join("%.1e" % x for x in d[3]), TOL_W))
     z = [r["C"] / r["ref"] for r in gt[3][:n] if r["c"] <= 2 and r["a"] == 1]
-    judge("(7) f_opening_dynamic = 3 (record)", min(z) >= O_LO, "C / reference %s >= %g for openings of 1 and 2 cells in a "
+    judge("(8) f_opening_dynamic = 3 (record)", min(z) >= O_LO, "C / reference %s >= %g for openings of 1 and 2 cells in a "
           "one-cell wall" % (" ".join("%.2f" % c for c in z), O_LO))
     return 0 if ok else 1
 

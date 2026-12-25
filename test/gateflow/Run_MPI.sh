@@ -10,7 +10,7 @@ sdir=$(dirname "$(readlink -f "$0")")
 
 python3 "$sdir/make_gateflow.py" || exit 1
 
-configs="gate_v4 gate_v3 oblique_v4 oblique_v3 height_v4 height_v3 plain_v4 plain_v3"
+configs="gate_v4 gate_v3 oblique_v4 oblique_v3 height_v4 height_v3 vwall_v4 vwall_v3 plain_v4 plain_v3"
 export ENCFLOW_EXPECT_NP="$NP"
 set -o pipefail
 : > Screen.log

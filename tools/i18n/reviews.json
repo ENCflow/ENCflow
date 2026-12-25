@@ -518,8 +518,8 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "ce9eb03887a71b235272dcd5bbc4e9817ffdc9889272aa8bd8013668a4563d22",
-      "target_sha256": "7e5acdba52ce2f57e5f554dceaec24ef4734a1169b24c7787ae789b8e8a54b0e",
+      "source_sha256": "77b0f104bd1ee13b52e4384866302736d21f207ccd9252afd20fd81a3848776c",
+      "target_sha256": "0a8487270f970073b31db62587848d5c20c9953f37f3f1710a740b73fe8d5db9",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"
@@ -8303,8 +8303,8 @@
     {
       "source": "test/gateflow/README.md",
       "target": "test/gateflow/en/README.md",
-      "source_sha256": "9165ab4e0d614e7c089fdfebcf89aea4b030c074f973d0e0d570b76f04088445",
-      "target_sha256": "ae3ee6c83d80006d766d394fa7c75d47fa663951220ba682efa0efcf3ebc3af8",
+      "source_sha256": "06f0ace594fae7ed745a89080f787f07bb4d8b10be577265d0eb904ca7b49d1b",
+      "target_sha256": "ee1ba8c10da467f5830d1ecc1e111c83594604847f1edc5c432c23d3536957e2",
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-24"

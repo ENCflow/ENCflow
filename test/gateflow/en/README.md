@@ -8,8 +8,8 @@ This test compares the steady discharge through a narrow opening (a gate, a leve
 wall with the solution of a separately written finite-volume method on a fine grid. It judges `f_opening_dynamic = 4`
 (`&list_enc`; the "corner rule", which closes the diagonal edges cutting the corner of a wall; [passage-width adjustment
 §5.4](../../../docs/en/users_guide/passage_width.md#corner-rule)) and shows the same quantities for the default 3 for
-reference. It also varies the direction of the opening, its position on the grid and the height of the wall, and checks
-that the rule does nothing extra in straight channels, valleys and on a uniform slope.
+reference. It also varies the direction of the opening, its position on the grid, and the height of the wall and the way it is
+represented, and checks that the rule does nothing extra in straight channels, valleys and on a uniform slope.
 
 With `f_opening_dynamic = 4`, the discharge coefficient is 0.96 to 1.06 times the fine-grid solution in twelve
 combinations of openings of 1 to 8 cells and walls 1 to 8 cells thick. With the default 3, it is 1.07 to 1.75 times,
@@ -38,7 +38,7 @@ through the diagonal edge A–B. 4 closes A–B and moves its width to A–Q and
 around its opening. (f) The same shape shifted by 0.9 cells along the axis. × marks the diagonal edges closed by 4 (none
 in (e)). (g)(h) Two shapes of plain: a straight channel, and walls sticking out from both banks by one cell.
 
-The cell size is Δx = 0.1 m. Four geometries are run with `f_opening_dynamic` = 4 and 3. Within one geometry, the channels
+The cell size is Δx = 0.1 m. Five geometries are run with `f_opening_dynamic` = 4 and 3. Within one geometry, the channels
 are stacked from north to south, separated by rows outside the domain.
 
 | Geometry | Content | Grid | Compared with |
@@ -46,9 +46,10 @@ are stacked from north to south, separated by rows outside the domain.
 | gate | 15 channels with walls along the grid: 12 combinations of the width of the opening and the thickness of the wall, and 3 channels flowing in other directions | 72 × 278 | discharge coefficient |
 | oblique | 17 channels turned as a whole with respect to the grid | 56 × 637 | same as above |
 | height | 8 channels with a 2-cell opening in a wall 2 cells thick, with different heights of the wall | 20 × 87 | upstream total head |
+| vwall | 3 channels of the same shape, with walls enclosed by virtual walls | 20 × 32 | upstream total head |
 | plain | 8 shapes the corner rule must not touch | 42 × 173 | depth, velocity and discharge of `f_opening_dynamic = 3` |
 
-In units of the width b of the opening, the channels of gate, oblique and height have the same shape: a channel 5b wide,
+In units of the width b of the opening, all channels except those of plain have the same shape: a channel 5b wide,
 divided by a wall with an opening of width b in the middle, with 5b in front of the opening and at least 3b behind it (8
 cells for narrow openings). The bed is horizontal and frictionless. A constant discharge enters through the column at the
 upstream end, flows out of the opening onto a dry bed, and the cells at the downstream end are kept empty. The discharge is
@@ -64,14 +65,17 @@ upstream end, flows out of the opening onto a dry bed, and the cells at the down
   of the walls, openings and channels with their stepped edges, counted in cells, equal the intended dimensions.
 - **height**: the wall is made of high cells, 0.2, 0.4, 0.6, 0.8, 0.95, 1.1 and 1.5 times 0.4 m high (the total head that sets
   the discharge). In the last channel, the wall is made of cells outside the domain.
+- **vwall**: the wall is made of dry cells enclosed by virtual walls 5 m high ([channel models](../../../docs/en/users_guide/channel_models.md)
+  §1). The ground of these cells is level with the bed of the channel. The virtual walls are the levees around river cells in the first
+  channel, the ridges of paddy plots in the second, and seawalls facing seaside cells in the third.
 - **plain**: five straight channels (axes at 0°, 18.4°, 26.6°, 36.9° and 45°; the banks are cells outside the domain or cells 1 m
   higher), a V-shaped valley (axis at 26.6°), a uniform slope oblique to the grid, and walls one cell thick sticking out from
   both banks by one cell. The Manning coefficient is 0.01. The first six have beds with slopes of 0.01 to 0.05 and are fed with
   the discharge of uniform flow 0.1 m deep. On the uniform slope (0.03), water 0.1 m deep at the start runs off. The walls
   sticking out stand on a horizontal bed, and their discharge is set in the same way as in gate.
 
-The time step is 0.02 s (0.0125 s for oblique and plain), and gate runs for 36 s, oblique for 28 s, height for 32 s and plain
-for 16 s. All other settings are defaults. `make_gateflow.py` makes the input (`data_<geometry>/`).
+The time step is 0.02 s (0.0125 s for oblique and plain), and gate runs for 36 s, oblique for 28 s, height and vwall for
+32 s and plain for 16 s. All other settings are defaults. `make_gateflow.py` makes the input (`data_<geometry>/`).
 
 ## Theory
 
@@ -129,7 +133,7 @@ distinction.
 `Check_gateflow.py` judges the results of `f_opening_dynamic = 4` on the following items and prints the same quantities for
 `= 3` beside them. E is the mean of the last four outputs, 4 s apart.
 
-**1. Steadiness.** Variation of E over the last four outputs in the channels of gate, oblique and height.
+**1. Steadiness.** Variation of E over the last four outputs in the channels of gate, oblique, height and vwall.
 
 ```math
 \frac{\max E - \min E}{\overline{E}} \le 0.02
@@ -168,7 +172,14 @@ walls that are not overtopped (1.1 and 1.5 times), E is close to that of the wal
 `f_opening_dynamic = 3` in all outputs (the same float32). The check would mean nothing without a flow, so the largest velocity
 must also be at least 1 m/s in every shape.
 
-**7. Record of the default 3.** To confirm that the test can tell the difference, $`C/C_{\mathrm{ref}} \ge 1.4`$ with `= 3` for
+**7. Virtual walls.** E of the three channels of vwall agrees with E of the same shape with a wall of high ground (1.5 times in
+height). The same is judged for `= 3`.
+
+```math
+\left\lvert E/E_{\mathrm{high}} - 1 \right\rvert \le 10^{-6}
+```
+
+**8. Record of the default 3.** To confirm that the test can tell the difference, $`C/C_{\mathrm{ref}} \ge 1.4`$ with `= 3` for
 the openings of 1 and 2 cells in a one-cell wall.
 
 The exit code is 0 = all passed, 1 = something failed, 2 = the results to judge cannot be read.
@@ -219,7 +230,8 @@ C/C_ref of the oblique openings (five positions except at 45°):
 | 5. Height of the wall: E (m) of the five overtopped walls (larger for higher walls) | 0.190, 0.260, 0.324, 0.378, 0.408 | 0.188, 0.254, 0.314, 0.365, 0.371 |
 | 5. The same: E of the two walls not overtopped, difference from the wall outside the domain (±3 %) | +1.2 %, +1.2 % | +0.1 %, +0.3 % |
 | 6. Shapes the rule must not touch: output of the eight shapes (largest velocity at least 1 m/s) | identical to 3 (largest velocities 1.2 to 5.5 m/s) | — |
-| 7. Record of the default 3: C/C_ref of 1- and 2-cell openings in a one-cell wall (at least 1.4) | — | 1.75, 1.48 |
+| 7. Virtual walls: difference of E from the wall of high ground (levees, ridges, seawalls; at most 10<sup>−6</sup>) | 0, 0, 0 | at most 7 × 10<sup>−16</sup> |
+| 8. Record of the default 3: C/C_ref of 1- and 2-cell openings in a one-cell wall (at least 1.4) | — | 1.75, 1.48 |
 
 - **3 passes too much water where the opening is narrow and the wall is thin.** For a one-cell opening, C changes from 1.46 to
   0.99 between walls one and two cells thick. In the fine-grid solution, the thickness of the wall changes C by only 1.6 %.
@@ -234,6 +246,8 @@ C/C_ref of the oblique openings (five positions except at 45°):
 - **The upstream total head changes continuously with the height of the wall.** The less water goes over the wall, the more is
   concentrated in the opening, and the further 3 and 4 are apart. The total head for walls that are not overtopped is higher than for
   the wall of cells outside the domain, by 1.2 % with 4 and 0.1 to 0.3 % with 3.
+- **Walls enclosed by virtual walls and walls of high cells give the same results.** The cells beyond a virtual wall count as blocked,
+  whatever their water level and ground level ([passage-width adjustment §4.3](../../../docs/en/users_guide/passage_width.md#43-blockage-ratio)).
 
 ## Limitations
 
@@ -251,28 +265,30 @@ C/C_ref of the oblique openings (five positions except at 45°):
 - The flow approaches the wall at a right angle in all channels. At a breach of a levee along a river, the fast flow separates at the
   upstream corner, and some excess of the discharge remains with 4
   ([passage-width adjustment §7](../../../docs/en/users_guide/passage_width.md#limits)).
-- The corner rule does not act on virtual walls (levees, breaches, coastal levees). Combinations with a movable bed, debris flows and
-  waves are not tested.
+- The corners of virtual walls on which the corner rule acts are only those seen from the sides on which the cells beyond the wall count
+  as blocked (the landside of levees, both sides of seawalls and paddy ridges). It does not act on corners seen from the river side of
+  levees, or on openings in virtual walls (breaches, gaps in seawalls).
+- Combinations with a movable bed, debris flows and waves are not tested.
 
 ## How to run
 
 ```
 make
-./Run.sh            # serial (8 configurations; about 4 minutes on one thread)
+./Run.sh            # serial (10 configurations; about 4 minutes on one thread)
 ./Run_MPI.sh 2      # MPI (N ranks, default 2); judged by the same Check_gateflow.py and compared byte by byte with the serial state.dat
 python3 Fig.py      # draws Figures 1 and 2 in figs/ (python3 Fig.py en for the English version in en/figs/)
 ```
 
 There is no comparison with a reference. `Check_gateflow.py` judges against the fine-grid solution (`fv_ref.csv`) and the results of
 `f_opening_dynamic = 3`. If `Run.sh` was run first in the same place, `Run_MPI.sh` also compares `save_<configuration>/state.dat` of
-the 8 configurations byte by byte with the serial results (`save_<configuration>_serial/`).
+the 10 configurations byte by byte with the serial results (`save_<configuration>_serial/`).
 
 | File | Content |
 |---|---|
 | `make_gateflow.py` | makes the input; holds the constants of the geometry and conditions, shared with `Check_gateflow.py` and `Fig.py` |
 | `param_<geometry>_v<value>.txt` | parameters of each configuration (`f_opening_dynamic` = 4 and 3) |
-| `Run.sh`, `Run_MPI.sh` | make the input, run the 8 configurations and judge |
-| `Check_gateflow.py` | judgement (items 1 to 7) |
+| `Run.sh`, `Run_MPI.sh` | make the input, run the 10 configurations and judge |
+| `Check_gateflow.py` | judgement (items 1 to 8) |
 | `fv_ref.csv` | C of the fine-grid solution |
 | `fv2d.f90`, `make_ref.py` | programs that recompute this solution (not usually needed; about 30 minutes on 4 threads) |
 | `Fig.py` | Figures 1 and 2 |

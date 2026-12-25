@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """test/gateflow の入力を作る(Run.sh が呼ぶ。Python の標準ライブラリだけ)。
 
-  python3 make_gateflow.py    data_gate/・data_oblique/・data_height/・data_plain/ に地形・マスク・初期水深・境界の
+  python3 make_gateflow.py    data_gate/・data_oblique/・data_height/・data_vwall/・data_plain/ に地形・マスク・初期水深・境界の
                               セルの一覧を書き、param_*.txt の格子がこの幾何と合っているか確かめる(違えば終了コード 1)
 
 壁の口(門・破堤口・建物の間)を通る流れの検定(&list_enc の f_opening_dynamic = 4)。水路(ブロック)を、領域外の行を
-挟んで縦に並べた 4 つの格子:
+挟んで縦に並べた 5 つの格子:
   gate     格子の軸に沿う水路。口の幅 1〜8 セル、壁の厚さ 1〜8 セル
   oblique  口の軸を格子に対して回した水路。口の幅 2.8〜5.7 セル、壁の厚さ = 口の幅。同じ形を、格子の上で少しずつずらして置く
   height   gate の 2 セルの口の、壁の高さを変えたもの(水が壁を越える高さから、越えない高さまで)
+  vwall    gate の 2 セルの口の、壁を仮想壁面で囲んだもの(川の堤防・水田の畦畔・海岸堤防。囲んだ中は乾いたセル)
   plain    角の規則が働かないはずの形(まっすぐな水路・谷・一様な斜面・1 セルだけ突き出た壁)
 水路の形は、口の幅 b を単位にすると同じ: 幅 5b、口の手前 5b、口の先 3b 以上。
 
@@ -29,18 +30,20 @@ E0 = 0.4                      # 流量を決める全水頭 (m)。初期の水�
 C0 = 0.9                      # 流量を決める流量係数: Q = C0 QC b E0^(3/2)
 EMPTY = -9.0                  # 常に空にするセルの水位 (m)
 MASK = None                   # 壁を領域外のセルで表す
+VKINDS = ("levee", "ridge", "seawall")    # 壁を、天端の高い仮想壁面で囲んだ乾いたセルで表す(河道マスク・区画の番号・海側マスク)
 STEP = 1.0 / 1024             # plain の河床の、軸の向き 1 セルあたりの下がり (m)。2 進数で割り切れる値
 SIDE = 1.0 / 32               # plain の谷の側壁の、1 セルあたりの上がり (m)
 H_PL = 0.1                    # plain の初期水深 (m)
 
 
 def gate(v, c, a, wall=MASK, shift=(0, 0)):
-    """口のある水路。口の幅 c|v|・壁の厚さ a|v| セル。wall は壁の高さ ÷ E0(MASK なら領域外)。shift は、形を格子に
-    対して軸の向き・横の向きにずらす量(1/|v| セルの整数倍)。寸法は変わらず、角に当たるセルの並びだけが変わる。"""
+    """口のある水路。口の幅 c|v|・壁の厚さ a|v| セル。wall は壁の高さ ÷ E0(MASK なら領域外、VKINDS のどれかなら
+    仮想壁面)。shift は、形を格子に対して軸の向き・横の向きにずらす量(1/|v| セルの整数倍)。寸法は変わらず、角に当たる
+    セルの並びだけが変わる。"""
     return dict(kind="gate", v=v, c=c, a=a, wall=wall, shift=shift)
 
 
-# ---- 4 つの格子のブロック(上から順に並べる)----
+# ---- 5 つの格子のブロック(上から順に並べる)----
 SIZES = ((1, 1), (1, 2), (1, 3), (1, 5), (2, 1), (2, 2), (3, 1), (3, 3), (5, 1), (5, 5), (8, 1), (8, 8))   # (口, 壁の厚さ)
 TURNS = (((-1, 0), 2, 1), ((0, 1), 3, 3), ((0, -1), 3, 3))     # 向きを変えた水路(西・南・北へ流れる。結果が変わらないことを確かめる)
 SLANTS = (((3, 1), 1, (0, 2, 4, 6, 8)), ((2, 1), 2, (0, 1, 2, 3, 4)), ((4, 3), 1, (0, 5, 10, 15, 20)))    # (軸, c, ずらす量)
@@ -49,6 +52,7 @@ GEOM = {
     "gate": [gate((1, 0), c, a) for c, a in SIZES] + [gate(*t) for t in TURNS],
     "oblique": [gate(v, c, c, shift=(k, 0)) for v, c, ks in SLANTS for k in ks] + [gate((1, 1), c, c) for c in (2, 4)],
     "height": [gate((1, 0), 2, 2, p) for p in HEIGHTS] + [gate((1, 0), 2, 2)],
+    "vwall": [gate((1, 0), 2, 2, k) for k in VKINDS],
     "plain": [dict(kind="channel", v=v, c=c, bank=bank) for v, c, bank in
               (((1, 0), 4, "mask"), ((3, 1), 1, "mask"), ((2, 1), 2, "high"), ((4, 3), 1, "mask"), ((1, 1), 3, "high"))]
     + [dict(kind="valley", v=(2, 1), c=7), dict(kind="plane", v=(3, 1), c=20), dict(kind="stub", v=(1, 0), c=2)],
@@ -111,7 +115,7 @@ def cells(b):
                 wall = b.get("wall")
                 if d["wall"] and wall is MASK:
                     continue
-                if d["wall"]:
+                if d["wall"] and wall not in VKINDS:
                     d["z"] = wall * E0
                 d["h"] = E0 if s < 0 else 0.0
                 d["meas"] = -8 * c * n2 <= s < -6 * c * n2
@@ -182,6 +186,14 @@ def make(name):
     write(d + "/z.txt", z, "%.10f")
     write(d + "/hinit.txt", h, "%.10f")
     write(d + "/mask.txt", mk, "%d")
+    if name == "vwall":                    # 仮想壁面で囲むセル: levee.txt(1 = 川)・ridge.txt(区画の番号)・seawall.txt(1 = 海側)
+        for k in VKINDS:
+            m = [[0] * nx for _ in range(ny)]
+            for b, j0, cs in blocks:
+                for (i, j), c in cs.items():
+                    if b["wall"] == k and c["wall"]:
+                        m[j0 + j][i] = 1 if k != "ridge" or c["r"] < 0 else 2
+            write(d + "/%s.txt" % k, m, "%d")
 
 
 def plain_q(b, nsrc):
