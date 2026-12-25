@@ -10,8 +10,11 @@
 #     支川(幅 40 m)が湾曲の頂点に放射方向から合流する。outer = 北東から(外岸)、inner = 南西から(内岸)、
 #     none = 支川なし。本川 900・支川 100 m3/s(none は本川 1,000)
 #   python3 make_junction.py
+#   python3 make_junction.py corner   合流角の 8 ケースの設定に、壁の角の規則(&list_enc の f_opening_dynamic = 4。
+#     既定は 3)を足した param_<ケース>_corner.txt を書く(make junction_corner が呼ぶ)
 import math
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 S0, RN = 1.0e-3, 0.03
@@ -197,7 +200,25 @@ def write_case(name, title, dt, tt, nx, ny, dx, z, h, kind, main_in, out_cells, 
         f.write(PARAM.format(title=title, dt=dt, tt=tt, name=name, nx=nx, ny=ny, dx=dx, rn=RN, stage=stage, inflow=inflow))
 
 
+def write_corner():
+    """合流角のケースの param_<ケース>.txt に、壁の角の規則を足した設定を書く"""
+    for name in ("a45", "a90", "a135", "b45", "b90", "b135", "fa90", "fa135"):
+        with open(os.path.join(HERE, f"param_{name}.txt")) as f:
+            s = f.read()
+        for old, new in ((f"'result_{name}'", f"'result_{name}_corner'"),
+                         ("  fn_initial = '-'\n", "  fn_enc = '-'\n  fn_initial = '-'\n")):
+            if s.count(old) != 1:
+                sys.exit(f"make_junction.py: param_{name}.txt has no single line with {old.strip()}")
+            s = s.replace(old, new)
+        s += "&list_enc\n  f_opening_dynamic = 4     ! 塞がれた開口の振り替えに、壁の角の規則を足す(既定は 3)\n/\n"
+        with open(os.path.join(HERE, f"param_{name}_corner.txt"), "w") as f:
+            f.write(s)
+
+
 def main():
+    if sys.argv[1:] == ["corner"]:
+        write_corner()
+        return
     for dx, tag, cases, tt, dt in ((10.0, "", (("a", 600.0, 400.0), ("b", 300.0, 700.0)), "2h", "0.5"),
                                    (5.0, "f", (("a", 600.0, 400.0),), "90m", "0.25")):
         nx, ny, j0, ij = angle_geom(dx)

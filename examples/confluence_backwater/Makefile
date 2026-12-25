@@ -7,6 +7,8 @@
 #   make steady    補足: 本編の格子の定常の 1 ケース(背水曲線を 1 次元の理論と比べる。4 スレッドで 3 分前後)
 #   make junction  補足「合流の形と水位」の 9 ケース(Δx = 10 m の定常。1 ケース 4 スレッドで 2 分前後)
 #   make junction_fine  同じ補足の格子の確認 2 ケース(Δx = 5 m。1 ケース 4 スレッドで 10 分前後)
+#   make junction_corner  合流角の 8 ケース(Δx = 10 m の 6 ケースと 5 m の 2 ケース)を、壁の角の規則
+#                  (f_opening_dynamic = 4)を足して計算する(4 スレッドで合わせて 35 分前後)
 #   make clean     リンクと生成物を削除する
 
 TOPDIR	= ../..
@@ -15,6 +17,7 @@ SRCDIR	= $(TOPDIR)/src
 CASES	= trib main early same raise gate
 JCASES	= a45 a90 a135 b45 b90 b135 bend_none bend_outer bend_inner
 JFINE	= fa90 fa135
+JCORNER	= $(foreach c,a45 a90 a135 b45 b90 b135 $(JFINE),$(c)_corner)
 METHODS	= simple occ fixed
 CCHECK	= f_uniform f_constr f_bend f_base f_trib \
 	  $(foreach s,uniform constr bend base trib,$(foreach r,$(METHODS),c_$(s)_$(r)))
@@ -66,11 +69,16 @@ junction: all
 junction_fine: all
 	@cd junction && for c in $(JFINE); do ./encflow param_$$c.txt | tee Screen_$$c.log; done
 
+junction_corner: all
+	@cd junction && python3 make_junction.py corner && \
+	    for c in $(JCORNER); do ./encflow param_$$c.txt | tee Screen_$$c.log; done
+
 install: all
 
 clean:
 	rm -rf result_* data data_coarse_* junction/result_* junction/data coarse_check/result_* coarse_check/data_*
 	rm -f encflow encflow_mpi junction/encflow junction/encflow_mpi Screen*.log junction/Screen*.log
+	rm -f junction/param_*_corner.txt
 	rm -f coarse_check/encflow coarse_check/encflow_mpi coarse_check/Screen*.log
 
-.PHONY: all links inputs run coarse coarse_check steady junction junction_fine install clean
+.PHONY: all links inputs run coarse coarse_check steady junction junction_fine junction_corner install clean

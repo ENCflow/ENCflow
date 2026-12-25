@@ -149,11 +149,11 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "42453ba5b23a84ba2a08c089b59717994e302208af3f65869510d4955562ea38",
-      "target_sha256": "7726b323bc6b3ba4c3eeca7cca0162355e9192e5d76897d1aea95bfbd630cd63",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "915f79948c6cdea687ddc1dd6aacb98d608573867f5b620fa7cd1dbc71becc3d",
+      "target_sha256": "234da1d495ab0ff8dc56e28cc406987c9d230f7ca435deccabbf043b7c513ec8",
+      "reviewer": "Claude (Claude Code session; added the effect of f_opening_dynamic = 4 on right-angled junctions, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "docs/users_guide/advection_donor.md",
@@ -518,9 +518,9 @@
     {
       "source": "docs/users_guide/passage_width.md",
       "target": "docs/en/users_guide/passage_width.md",
-      "source_sha256": "c90832f9021d463ecc118056e76fdd4d5f88080ead2aa4447f826996db3d2d6b",
-      "target_sha256": "f5972351d1015590c67cb46532a0bc3033c94784ccd68c77dff620aedc23da08",
-      "reviewer": "Claude (AI assistant; checked the added remark on moving beds in section 5.4 against the source)",
+      "source_sha256": "0186ae428be554d33ca4cbaebacf2a1b053e056a9c9751fd7cba5b7b5dd0bf28",
+      "target_sha256": "d75a497920ec1fe5b94b3ce727f916a817432ca45b04e32b604a3efe8fc358d0",
+      "reviewer": "Claude (Claude Code session; added section 8.3 on what f_opening_dynamic = 4 changes in the examples, and the links to it, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -653,9 +653,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "70f7a301152274f40bbbae473583e2bef9398d70bbe6838c9bbd27ccfd14a915",
-      "target_sha256": "5866918193b474cd47227686503e10d28c1b597ebdf1978238667f48d1768cdc",
-      "reviewer": "Claude (Claude Code session; compared the changed parts: the row and the bullets on a spill into a river; checked that the lines merged from main (subsurface dams, tidal response of coastal aquifers) are the same as in the pair recorded there)",
+      "source_sha256": "cc06ef78dbafa5f5684faaf4d6deb212f2a7415ae44220072510c86ae56f3372",
+      "target_sha256": "6365f4c88efbe97f2d164becdaa7838291d60b000058dc9a77deb0541cf46e65",
+      "reviewer": "Claude (Claude Code session; rewrote the note on the junction loss for the default and f_opening_dynamic = 4, in both files, and compared the changed lines; checked that the lines merged from main (a spill into a river) are the same as in the pair recorded there)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -734,9 +734,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "6d365e4e71d9e12f6abbb30919f278c404657813e2021a383d16f03d599a22e4",
-      "target_sha256": "e89fa2b2737ab429c4a0eab6eb30acfb6a7835b38c9322cb703b470653528641",
-      "reviewer": "Claude (Claude Code session; compared the changed part: the row of spill_intake in the water-quality table for theory; checked that the lines merged from main (cutoff walls) are the same as in the pair recorded there)",
+      "source_sha256": "9d0977dea0702c1a2a00d7af24610fbf0329caa41c259106fbfdc81a887914ae",
+      "target_sha256": "327508c68a4b8d5e6f78823d299944dbc349fa1aa433e96fd3f85da4316b6dc4",
+      "reviewer": "Claude (Claude Code session; rewrote the row and the summary on the loss at a confluence for the default and f_opening_dynamic = 4, in both files, and compared the changed lines; checked that the line merged from main (spill_intake) is the same as in the pair recorded there)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -2174,11 +2174,11 @@
     {
       "source": "examples/confluence_backwater/README.md",
       "target": "examples/confluence_backwater/en/README.md",
-      "source_sha256": "e27c2b72eca301002812ed08335cc58b8235a01ef1b0700dc10f905d33a8b11b",
-      "target_sha256": "203455f9baae40eb4e35c80836b3db43cdcf9e78da591a11151bb2b858ac0db1",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "59436135ec8cf6fc22269fad9b291cb0a6a180be575cf43b49b24774082d7a12",
+      "target_sha256": "e26eabfdf93aa4a3b468555f88346d54884a2a6b58e189fb0fcd74b87040f405",
+      "reviewer": "Claude (Claude Code session; added the values of supplement 3 with the corner rule f_opening_dynamic = 4 and with a finite-volume solution, and rewrote the conclusion on the junction loss, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/confluence_backwater/figs/backwater.png",
@@ -3992,11 +3992,11 @@
     {
       "source": "examples/levee_breach/README.md",
       "target": "examples/levee_breach/en/README.md",
-      "source_sha256": "d4a5862e40d16f2e32bf12b02dddb884806d87dd384c936fb8e30a18d6419937",
-      "target_sha256": "73fe1c4a8f0e6fa0f653a98ec7ea005c0e8a910b59da0f30ab56461437b90053",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "ff470aa49fa909a3b5ecc124fa9425635082ffa674d49fb6d15696ae0d613e3d",
+      "target_sha256": "0f2b74c133837e14d6c4803881db3fba63d13416bf8cbc4ab1d2f4a6eed1f382",
+      "reviewer": "Claude (Claude Code session; added the values with the corner rule f_opening_dynamic = 4 to the notes on the breach, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/levee_breach/figs/laws.png",
@@ -4982,9 +4982,9 @@
     {
       "source": "examples/sediment_bypass/README.md",
       "target": "examples/sediment_bypass/en/README.md",
-      "source_sha256": "96f318010588cffd147fd00806b6d6fad7303c09c9c4e2d3ef53c544c62ede13",
-      "target_sha256": "1d0f96ee6cf81abd69b706c3e276a3c6dcf47c9b389fe26982a007ce5b1508b4",
-      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
+      "source_sha256": "76b927917f7c96bf8a44241dc118e0c34b960895af30c0f1b7724309f1bc4e71",
+      "target_sha256": "d917895cd4936dcd8f972f10eda9ad9ad2af27a1a1f59ca8a67a3f2bbdbea521",
+      "reviewer": "Claude (Claude Code session; added the table of bypass_flood with the corner rule f_opening_dynamic = 4, in both files; the changed lines compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -6269,11 +6269,11 @@
     {
       "source": "examples/tsunami_harbor/README.md",
       "target": "examples/tsunami_harbor/en/README.md",
-      "source_sha256": "b95e4f43df011efbdb96f7c685f1e8328fa1c653020653d00eebd8cdb9282e37",
-      "target_sha256": "453f85dceaf31815a21b8eb237164f490630c302da2423cffcd77ebf291cb16c",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "c13992a94a20f5be1a19e9079f865c054f6da07825cecd5cdbe79ef53ce15013",
+      "target_sha256": "f6014967b09494c7bf2b67502993887a468aaf19655634f4dc76e1868adf1ae3",
+      "reviewer": "Claude (Claude Code session; added the sensitivity case fix_corner with the corner rule f_opening_dynamic = 4, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/tsunami_harbor/figs/bedchange.webp",
@@ -6386,11 +6386,11 @@
     {
       "source": "examples/tsunami_mangrove/README.md",
       "target": "examples/tsunami_mangrove/en/README.md",
-      "source_sha256": "6fee710a2298bf487b7cf8740ed59078af87b82ce6613eb4e0c5a7230be2311a",
-      "target_sha256": "bfca206b1bb29616e236896a37b19ef557e2b0cbfaab5cdad5887a3cf5845054",
-      "reviewer": "Claude (Claude Code session; tsunami_treeloss: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "2850ee688c42c63f7a8ecd1a0aba3619b568badcec7051ad9812180111658012",
+      "target_sha256": "415e2921dd71585f850069b757740c580d42a2e3d1d98b5c30d1691c18716d07",
+      "reviewer": "Claude (Claude Code session; added the three sensitivity cases with the corner rule f_opening_dynamic = 4, in both files; the changed lines compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/tsunami_mangrove/figs/force.svg",

@@ -255,6 +255,12 @@ stock of each area destroyed into debris.
 - `J_DIKE` and `H_DIKE` in make_terrain.py (position and height of the secondary levee): if it
   is too low, the flood overtops it.
 - `S_EW` and `S_NS` (slopes of the landside): the direction and speed of the spreading flood.
+- `f_opening_dynamic = 4` added to `&list_enc` (the corner rule for walls; the default is 3;
+  [passage-width adjustment](../../../docs/en/users_guide/passage_width.md#corner-rule) §5.4): it
+  counts the contraction of the flow at the corners of the breach, so the discharge falls. In
+  "Breach by overtopping" the peak flow falls from 630 to 606 m³/s, the water into the
+  landside from 4.79 to 4.65 million m³ and the area inundated by 0.5 m or more from 245 to
+  242 ha. The houses swept away and the time when area B reaches 0.5 m do not change.
 
 ## Using make_breach.py (for your own case)
 
@@ -415,7 +421,11 @@ Notes on the supplement:
   ([passage-width adjustment](../../../docs/en/users_guide/passage_width.md#limits)
   §7). For the resolved levee, `f_opening_dynamic = 4`
   ([§5.4](../../../docs/en/users_guide/passage_width.md#corner-rule)) reduces this to 1.0 to
-  1.3 times. Breaches in a virtual wall gave 1.4 to 1.5 times under the same conditions, and
+  1.3 times. Added to the settings of this supplement, it lowers the peak discharge through the
+  opening in the resolved levee from 138 to 127 m³/s and the flood volume from 36.2 to
+  33.4 × 10⁴ m³, and the discharges for widths of 1, 2, 3 and 5 cells in the table of the breach
+  width become 25.6, 53.6, 80.7 and 126.6 m³/s (34.3, 64.6, 92.2 and 138.1 with the
+  default). Breaches in a virtual wall gave 1.4 to 1.5 times under the same conditions, and
   the setting has no effect on them. The broad-crested weir estimate does not include the
   contraction either.
 

@@ -6,6 +6,7 @@
   figs/profile.svg     谷の中心の 5 年後の縦断(4 ケース)とトンネルの敷
   figs/capacity.svg    常時満水位より下の容量の推移と、トンネル・池の流量(SBT ありの 2 ケース)
 数表(標準出力): 各ケースの容量・場所ごとの堆積・トンネルの流量の割合と、トンネルの等流の照合。README の表はここから写す。
+make corner(壁の角の規則を足した bypass_flood)を計算してあれば、数表にその行も出す。
 引数 en で英語ラベル版を en/figs/ に描く(データと描画処理は共通)。
 """
 import os
@@ -72,6 +73,7 @@ X, Y = np.meshgrid(XC, YC)
 DA = M.DX * M.DX
 EXTENT = [0, M.LX, M.YMIN, M.YMAX]
 CASES = ["nobypass", "bypass", "nobypass_flood", "bypass_flood"]
+EXTRA = ["bypass_flood_corner"]  # 数表だけに出すケース(make corner を計算してあれば)
 COL = {"nobypass": "#7f7f7f", "bypass": "#1f5f8b", "nobypass_flood": "#c0392b", "bypass_flood": "#e08e0b"}
 LAB = {"nobypass": ("SBT なし", "no SBT"), "bypass": ("SBT あり", "with SBT"),
        "nobypass_flood": ("SBT なし・大出水あり", "no SBT, big floods"),
@@ -125,10 +127,11 @@ def zones():
 
 def load():
     res = {}
-    for c in CASES:
+    for c in CASES + EXTRA:
         n = nyears(c)
         if n == 0:
-            print(f"skip {c}: no result")
+            if c in CASES:
+                print(f"skip {c}: no result")
             continue
         z0 = rd(c, "Z", 0)
         pool = (X > M.X_W1) & (X < M.X_DAM0) & (np.abs(Y) <= M.WF + 40) & (z0 < M.NWL)
