@@ -8,6 +8,9 @@ wq_mixing: 水平の混合係数の目安と数値拡散の大きさ(章の「�
   1 次風上との比(縦断 0.07〜0.20、横断 0.07。uΔx = 10・20 m²/s の点)を延ばした目安。点は test/tracer の README の
   計測値。物理の目安は、川の横断方向の混合 0.15〜0.6 h u*(Fischer ら 1979。水深 1 m・摩擦速度 0.094 m/s =
   test/tracer の水路の例)と、湖・海の水平の混合 K = 0.0103 ℓ^1.15(cm²/s、ℓ は cm。Okubo 1971)の ℓ = 1・10・100 km。
+wq_dispersion: 川の分散(章の「川の分散」)。(a) 対数則の流速の分布が物質の雲を引き伸ばすしくみ(u = U[1 + (1 + ln z/h) u*/κU]、
+  u*/U = 0.07)と、流れの向きに合わせた 2 つの値の働く方向の模式図。(b) test/wqdisp の構成 long・longoff の、まっすぐな
+  1 セル幅の川の 10 km 先の濃度(計算結果を間引いて埋め込む)と、1 次元の移流分散の解析解。
 wq_evap: 蒸発による濃縮・析出・干上がり・溶解の時間変化(章の「蒸発による濃縮と、析出・溶解」)。解説 §8 の式
   (濃縮 C = c_q/h、溶解度 C_s を超えた分を表面蓄積プール B へ、水深が限界水深以下で全量を B へ、
   溶解 dC/dt = (k/h)(C_s − C))を、水深 1 m・初期濃度 C_s/2 の水が蒸発 10 mm/day で干上がり、120 日目に 0.3 m の
@@ -174,6 +177,144 @@ def build_mixing(lang):
     key(ax, 760, 676, [(GREEN, '-', t['river'], 'band'), (GREEN, ':', t['lake'], 'line')], width=520)
     y = notes(ax, 1150, 92, t['notes'], 602, size=9.4, gap=12)
     yf = footer(ax, max(y, 860) + 6, t['footer'])
+    fit_height(fig, ax, yf)
+    return fig
+
+
+# ---------------------------------------------------------------- wq_dispersion
+# test/wqdisp の構成 long(分散あり)と longoff(なし)の、まっすぐな 1 セル幅の川の 10 km 先の濃度: (時刻 分, mg/L)
+DISP_ON = [
+    (100, 0.00), (102, 0.00), (104, 0.00), (106, 0.00), (108, 0.00), (110, 0.00), (112, 0.00), (114, 0.00),
+    (116, 0.00), (118, 0.01), (120, 0.01), (122, 0.03), (124, 0.06), (126, 0.12), (128, 0.23), (130, 0.39),
+    (132, 0.64), (134, 1.00), (136, 1.48), (138, 2.08), (140, 2.79), (142, 3.60), (144, 4.44), (146, 5.27),
+    (148, 6.03), (150, 6.65), (152, 7.09), (154, 7.31), (156, 7.32), (158, 7.11), (160, 6.71), (162, 6.16),
+    (164, 5.50), (166, 4.80), (168, 4.08), (170, 3.39), (172, 2.76), (174, 2.19), (176, 1.71), (178, 1.30),
+    (180, 0.98), (182, 0.72), (184, 0.52), (186, 0.37), (188, 0.26), (190, 0.18), (192, 0.12), (194, 0.08),
+    (196, 0.05), (198, 0.03), (200, 0.02)]
+DISP_OFF = [
+    (144, 0.00), (145, 0.00), (146, 0.00), (147, 0.00), (148, 0.00), (149, 0.79), (150, 6.63), (151, 13.93),
+    (152, 18.02), (153, 19.85), (154, 20.59), (155, 20.87), (156, 20.96), (157, 20.97), (158, 20.97),
+    (159, 20.28), (160, 14.65), (161, 7.35), (162, 3.20), (163, 1.33), (164, 0.54), (165, 0.21), (166, 0.08),
+    (167, 0.03), (168, 0.01), (169, 0.00), (170, 0.00), (171, 0.00), (172, 0.00), (173, 0.00), (174, 0.00),
+    (175, 0.00), (176, 0.00)]
+# 同じ構成の流速 (m/s)・分散係数 (m²/s)・流れ込んだ間の濃度 (mg/L)・始まりと長さ (分)(test/wqdisp/Check_wqdisp.py の long_theory)
+DISP_THEORY = dict(u=1.1832, d=39.60, c0=21.13, t0=10.0, dur=10.0)
+
+TD = {'ja': {
+    'title': '川の分散(wq_disp_l・wq_disp_t)のしくみと働き',
+    'a': '(a) 広がるしくみと、2 つの値の向き', 'b': '(b) 1 セル幅の川の 10 km 先の濃度',
+    'side': '横から見た川', 'fast': '水面の近くは速い', 'slow': '川底の近くは遅い',
+    'c1': '初めの雲', 'c2': '流速差で伸びる', 'c3': '水深方向に混ざり、長い雲になる',
+    'plan': '上から見た川(格子に斜めの流れ)', 'flow': '流れ',
+    'l': '流れの方向 wq_disp_l × h u*', 't': '横断の方向 wq_disp_t × h u*',
+    'x': '流れ込みの始まりからの時間 (分)', 'y': '濃度 (mg/L)',
+    'on': '分散あり(wq_disp_l = 200)', 'off': '分散なし', 'ex': '1 次元の移流分散の解析解',
+    'notes_a': ['水深平均の計算は、上の図の流速差を失う。分散は、その広がりを、流れの方向の強い混合として足す。',
+                'h u* は水深 × 摩擦速度。計算中の水深・流速・粗度からセルごとに求めるので、向きも強さも流れについて変わる。'],
+    'notes_b': ['深さ 2 m・流速 1.2 m/s の川(幅 50 m、50 m のセル)に、10 分間流れ込んだ物質。'],
+    'footer': '(a) は模式図。(b) は test/wqdisp の構成 long・longoff の計算結果と、同じ条件の解析解。',
+}, 'en': {
+    'title': 'River dispersion (wq_disp_l, wq_disp_t): how it arises and what it does',
+    'a': '(a) Why the substance spreads, and the directions of the two values', 'b': '(b) Concentration 10 km downstream in a river one cell wide',
+    'side': 'River seen from the side', 'fast': 'fast near the surface', 'slow': 'slow near the bed',
+    'c1': 'initial cloud', 'c2': 'stretched by the shear', 'c3': 'mixed over the depth: a long cloud',
+    'plan': 'River seen from above (flow oblique to the grid)', 'flow': 'flow',
+    'l': 'along: wq_disp_l × h u*', 't': 'across: wq_disp_t × h u*',
+    'x': 'time from the start of the release (min)', 'y': 'concentration (mg/L)',
+    'on': 'with the dispersion (wq_disp_l = 200)', 'off': 'without', 'ex': 'analytical solution, 1-D advection and dispersion',
+    'notes_a': ['A depth-averaged computation loses the velocity differences of the upper drawing. The dispersion puts '
+                'their spreading back as a strong mixing along the flow.',
+                'h u* is the depth × the shear velocity, computed in every cell from the depth, velocity and roughness of the '
+                'moment, so the direction and the strength follow the flow.'],
+    'notes_b': ['A substance released for 10 minutes in a river 2 m deep at 1.2 m/s (50 m wide, cells of 50 m).'],
+    'footer': '(a) is schematic. (b) shows the results of the configurations long and longoff of test/wqdisp and the '
+              'analytical solution for the same conditions.',
+}}
+
+
+def dispersion_exact(x, t):
+    """1 次元の移流分散の解析解: 流れ込んだ間の濃度 c0 の流入が dur 分続いたときの、距離 x (m)・時刻 t (分) の濃度(数値積分)。"""
+    q = DISP_THEORY
+    tau = np.linspace(0, 1, 401)[1:] - .5 / 400
+    out = np.zeros_like(t)
+    for f in tau:
+        s = 60.0 * (t - q['t0'] - f * q['dur'])
+        ok = s > 0
+        out[ok] += np.exp(-(x - q['u'] * s[ok]) ** 2 / (4 * q['d'] * s[ok])) / np.sqrt(4 * np.pi * q['d'] * s[ok])
+    return q['c0'] * q['u'] * 60 * q['dur'] * out / len(tau)
+
+
+def build_dispersion(lang):
+    t = TD[lang]
+    fig, ax = canvas(980)
+    text(ax, 48, 24, t['title'], 12.5, weight='bold')
+    text(ax, 48, 74, t['a'], 11, weight='bold')
+    text(ax, 1010, 74, t['b'], 11, weight='bold')
+
+    # (a) 上: 縦断面。対数則の流速の分布(深さ方向 0.02h〜h)で、雲の前後の縁がずれる
+    X0, X1, ZS, ZB = 60, 900, 170, 350
+    text(ax, X0, 118, t['side'], 9.6, MUTED)
+    rect(ax, X0, ZS, X1 - X0, ZB - ZS, fill=WATER, zorder=1)
+    rect(ax, X0, ZB, X1 - X0, 16, fill=BED, zorder=1)
+    line(ax, [(X0, ZS), (X1, ZS)], BLUE, 1.2)
+    zeta = np.linspace(.02, 1, 60)
+    prof = 1 + .07 / .4 * (1 + np.log(zeta))
+    z = ZB - zeta * (ZB - ZS)
+    for q in (.06, .2, .4, .6, .8, .97):
+        v = 1 + .07 / .4 * (1 + np.log(q))
+        yy = ZB - q * (ZB - ZS)
+        arrow(ax, [(X0 + 14, yy), (X0 + 14 + 92 * v, yy)], BLUE, lw=1.3, size=8)
+    line(ax, list(zip(X0 + 14 + 92 * prof, z)), BLUE, 1.2, ls='--')
+
+    def cloud(x0, half, shift, alpha):
+        left = x0 - half + shift * (prof - 1)
+        right = x0 + half + shift * (prof - 1)
+        ax.add_patch(Polygon(list(zip(left, z)) + list(zip(right[::-1], z[::-1])), closed=True, fc=ORANGE, ec='none',
+                             alpha=alpha, zorder=3))
+    cloud(262, 16, 0, .85)
+    cloud(430, 16, 210, .75)
+    for k in range(9):                                   # 混ざって長くなった雲(重ねて、中央ほど濃く)
+        cloud(740, 24 + 14 * k, 40, .13)
+    for x, lab in ((262, t['c1']), (430, t['c2']), (740, t['c3'])):
+        text(ax, x, ZB + 26, lab, 9.2, ha='center')
+    text(ax, 466, ZS - 24, t['fast'], 8.8, BLUE, ha='center')
+    text(ax, 512, ZB - 26, t['slow'], 8.8, BLUE, ha='center')
+
+    # (a) 下: 平面図。格子に斜めの流れの中の雲と、2 つの値の向き
+    GX, GY, D, NX, NY = 60, 470, 60, 14, 5
+    text(ax, X0, 430, t['plan'], 9.6, MUTED)
+    rect(ax, GX, GY, NX * D, NY * D, fill=WATER, alpha=.55, zorder=1)
+    grid(ax, GX, GY, NX, NY, D)
+    a = np.radians(-14)                                  # 図の y は下向きなので、右上がりは負
+    e, n = np.array([np.cos(a), np.sin(a)]), np.array([-np.sin(a), np.cos(a)])
+    q = np.linspace(0, 2 * np.pi, 121)
+    P = np.array([GX + 128, GY + 214]); Q = P + 440 * e
+    ax.add_patch(Polygon([P + 22 * (np.cos(v) * e + np.sin(v) * n) for v in q], closed=True, fc=ORANGE, ec='none', alpha=.85, zorder=4))
+    for r, al in ((1.0, .28), (.66, .32), (.33, .4)):
+        ax.add_patch(Polygon([Q + r * (176 * np.cos(v) * e + 46 * np.sin(v) * n) for v in q], closed=True, fc=ORANGE, ec='none',
+                             alpha=al, zorder=4))
+    arrow(ax, [tuple(P + 40 * e), tuple(Q - 196 * e)], BLUE, lw=1.8)
+    m = P + 118 * e
+    text(ax, m[0], m[1] + 14, t['flow'], 9.4, BLUE, ha='center')
+    for v, L in ((e, 176), (-e, 176), (n, 46), (-n, 46)):
+        arrow(ax, [tuple(Q), tuple(Q + L * v)], INK, lw=1.2, size=9)
+    text(ax, *(Q + 100 * e - 40 * n + np.array([0, -28])), t['l'], 9.8, ha='center')
+    text(ax, *(Q + 62 * n + np.array([60, 4])), t['t'], 9.8, ha='center')
+    y1 = notes(ax, 60, GY + NY * D + 24, t['notes_a'], 840, size=9.4, gap=8)
+
+    # (b) 10 km 先の濃度
+    g = plot_axes(fig, 1090, 130, 650, 480)
+    tm = np.linspace(100, 200, 401)
+    t0 = DISP_THEORY['t0']
+    for rows, col, lw, gid in ((DISP_OFF, MUTED, 1.4, 'without'), (DISP_ON, BLUE, 2.4, 'with')):
+        xs, ys = zip(*rows)
+        g.plot(np.array(xs) - t0, ys, color=col, lw=lw, gid=gid)
+    g.plot(tm - t0, dispersion_exact(10000.0, tm), color=ORANGE, lw=1.4, ls='--', gid='analytical')
+    g.set(xlim=(90, 190), ylim=(0, 24), xlabel=t['x'], ylabel=t['y'])
+    style_axes(g)
+    yk = key(ax, 1090, 690, [(BLUE, '-', t['on'], 'line'), (MUTED, '-', t['off'], 'line'), (ORANGE, '--', t['ex'], 'line')], width=640)
+    y2 = notes(ax, 1090, yk + 8, t['notes_b'], 650, size=9.4, gap=8)
+    yf = footer(ax, max(y1, y2) + 10, t['footer'])
     fit_height(fig, ax, yf)
     return fig
 
@@ -556,6 +697,7 @@ def build_sewer(lang):
 def draw(lang):
     with drawing_style():
         out = export(build_mixing(lang), 'wq_mixing', lang)
+        export(build_dispersion(lang), 'wq_dispersion', lang)
         export(build_evap(lang), 'wq_evap', lang)
         export(build_gwpaths(lang), 'wq_gwpaths', lang)
         export(build_sewer(lang), 'wq_sewer', lang)

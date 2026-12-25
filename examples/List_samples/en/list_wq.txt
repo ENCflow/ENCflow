@@ -140,6 +140,16 @@
   !   grid; a larger value stops at initialization). A calibrated quantity
   !wq_diff = 1.0                    ! horizontal mixing coefficient D (m2/s; omitted = no mixing)
 
+  ! ---- River dispersion (spreading along and across the flow of a substance that entered
+  !      a river in a short time) ----
+  !   The mixing coefficients are multiples of the depth times the shear velocity, h u*, and
+  !   follow the direction of the flow, so they change with the discharge. Guide values: 5.93
+  !   and 0.15 to 0.6 in a river resolved with many cells; 40 to 800 for wq_disp_l alone in a
+  !   river one cell wide. Added to wq_diff when both are given. Where they are too large for
+  !   the time step, they are reduced with a warning
+  !wq_disp_l = 5.93                 ! along the flow (multiple of h u*; omitted = same as wq_disp_t)
+  !wq_disp_t = 0.24                 ! across the flow (same unit; omitted = 0; both omitted = none)
+
   ! ---- Solubility and dissolution of the precipitate (e.g. salt concentrated by evaporation) ----
   !   The excess over the solubility, and the substance of cells that dry up, precipitate into
   !   the surface buildup pool (field B) and dissolve into unsaturated water. Infiltrating water

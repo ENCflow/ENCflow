@@ -113,8 +113,8 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Prescribed bed motion](users_guide/bedmotion.md) (&list_bedmotion) — forcing z with a time history of ground displacement (tsunami generation from faults, coastal uplift/subsidence, breaching a resolved levee) <details><summary>Explanations (1)</summary>
   - [Prescribed bed motion explained](users_guide/bedmotion_models.md) — time interpolation of the displacement, fault displacement field and initial sea surface, relation to the non-hydrostatic correction, restart and MPI contract
   </details>
-- [Water quality](users_guide/wq.md) (&list_wq) — load input, decay, settling, horizontal mixing, concentration by evaporation, Kd two-phase partitioning, groundwater pathway, reservoirs, washoff, sewer surcharge <details><summary>Explanations (1)</summary>
-  - [Water-quality models](users_guide/wq_models.md) — first-order decay, settling and Kd partitioning, transport via groundwater, buildup and washoff, reservoirs and sewer surcharge, horizontal mixing, evaporative concentration, precipitation and dissolution
+- [Water quality](users_guide/wq.md) (&list_wq) — load input, decay, settling, mixing and dispersion, concentration by evaporation, Kd partitioning, groundwater pathway, reservoirs, washoff, sewer surcharge <details><summary>Explanations (1)</summary>
+  - [Water-quality models](users_guide/wq_models.md) — first-order decay, settling and Kd partitioning, transport via groundwater, buildup and washoff, reservoirs and sewer surcharge, mixing and dispersion, evaporative concentration, precipitation and dissolution
   </details>
 - [Soil Water Index](users_guide/swi.md) (&list_swi) — the operational sediment-disaster warning index (JMA 3-tank model; dedicated runs)
 - [Vertical unsaturated flow (VZ) runoff](users_guide/vz.md) (&list_vz / &list_vz_column / &list_vz_zone) — the rainfall-runoff response of mountain hillslopes from the one-dimensional Richards equation on shared reference columns (Tani 2023)
@@ -124,7 +124,7 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Use cases](users_guide/usecases.md) — lookup from a phenomenon to the chapters, the examples and the key settings for that use (unsupported phenomena are listed too)
 
 **Appendix**
-- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 929 parameter names to their chapters
+- [Full parameter index](users_guide/params_index.md) — reverse lookup from all 931 parameter names to their chapters
 - [Verification and validation](validation.md) — comparisons with analytical solutions, experiments and field observations: what agrees, what does not, what has not been compared
 
 ---

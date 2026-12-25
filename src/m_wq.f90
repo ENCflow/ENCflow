@@ -315,6 +315,22 @@ subroutine m_wq_init(wq, p, g, b, s)
     s%cq_diff = list%wq_diff
   end if
 
+  ! --- 流れの向きに合わせた分散(§242)。流れの方向に D_L = wq_disp_l·h u*、横断の方向に D_T = wq_disp_t·h u*。
+  !     wq_disp_l を省くと横断と同じ値(等方)、wq_disp_t を省くと 0。輸送カーネル(swflow_enc の advect_scalar)が
+  !     読む。陽解法の安定条件は流れで変わるので、カーネルの側が毎ステップ検査する ---
+  if (list%wq_disp_t > -9998.0) then
+    if (list%wq_disp_t < 0.0) call par_stop("list_wq: wq_disp_t must be >= 0 (coefficient of h u*)")
+    s%cq_dt = list%wq_disp_t
+    s%cq_dl = list%wq_disp_t
+  end if
+  if (list%wq_disp_l > -9998.0) then
+    if (list%wq_disp_l < 0.0) call par_stop("list_wq: wq_disp_l must be >= 0 (coefficient of h u*)")
+    if (list%wq_disp_l < s%cq_dt) then
+      call par_stop("list_wq: wq_disp_l (along the flow) must be >= wq_disp_t (across the flow)")
+    end if
+    s%cq_dl = list%wq_disp_l
+  end if
+
   ! --- 溶解度と析出物の溶解の速さ(§145)。析出物は表面蓄積プールに置くので、プールを
   !     有効にする(setup_pool)。二相分配 wq_kd との併用は初版では止める(溶解度は溶存態の
   !     濃度の上限で、粒子態との配分の定義が要る) ---

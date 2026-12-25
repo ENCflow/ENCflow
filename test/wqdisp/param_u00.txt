@@ -1,0 +1,58 @@
+!======================================================================
+! wqdisp / u00: 東へ流れる一様流で広がる雲
+!   水深 2 m・流速 1 m/s の等流に、標準偏差 25 m の正規分布の雲を置き、流れの方向と横断の方向に広がる速さを、
+!   与えた D_L・D_T と比べる。格子の数値拡散は、分散を書かない同じ計算(wrk_param_u00off.txt。Run.sh が作る)との
+!   差で除く。係数は、差がはっきり出るように、実際の川の目安(5.93 と 0.15〜0.6)よりずっと大きくしてある
+!======================================================================
+&list_sysparam
+  dt = 0.8
+  tt = 80
+  dt_disp = 20
+  dt_file = 20
+  dt_recrd = 20
+  f_govequation = 2         ! 運動波(勾配と摩擦の釣り合いだけ。全面が等流のままになる)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_wq = '-'
+  dir_data = 'data_wqdisp'
+  dir_result = 'result_u00'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+/
+
+&list_enc
+  f_scalar_scheme = 1       ! 1 次風上(線形なので、分散なしの計算との差をとると、格子の数値拡散がちょうど消える)
+/
+
+&list_geoinfo
+  nx = 84
+  ny = 47
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z_u00.txt'          ! 流れの向きへ 3.57e-4 の勾配(make_wqdisp.py)
+  rn0 = 0.03
+/
+
+! 等流の水深と流速(1 m/s)。u は東、v は南が正
+&list_initial
+  f_htype = 0
+  h0 = 2.0
+  u0 = 1.0
+  v0 = 0.0
+/
+
+! 四方の辺から自由に流出(上流の辺の乱れが雲に届く前に終わる)
+&list_bound_edge
+  f_bc_n = 1
+  f_bc_s = 1
+  f_bc_e = 1
+  f_bc_w = 1
+/
+
+&list_wq
+  fn_wq_c0 = 'c0_u00.txt'     ! 初めの濃度の雲
+  wq_disp_l = 100.0         ! 流れの方向 D_L = 100 h u* = 16.7 m2/s
+  wq_disp_t = 20.0          ! 横断の方向 D_T = 20 h u* = 3.35 m2/s
+/

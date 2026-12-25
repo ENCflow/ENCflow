@@ -1,0 +1,58 @@
+!======================================================================
+! wqdisp / sharp: 角ばった雲と、流れの方向に細長い分散(負の重みを抑える処理)
+!   22.5° の向きの流れ(正方形のセル)に、5 × 5 セルの角ばった雲(100 mg/L)を置く。D_L/D_T = 24.7(実際の川の
+!   目安の 5.93 と 0.24 の比)では、南北のリンクの重みが負になる。濃度が 0〜100 mg/L の外に出ないことと、負の重みを
+!   抑える処理のために横断の広がりがどれだけ増えるかを見る。restart_check.sh は、途中で保存して再開した計算と比べる
+!======================================================================
+&list_sysparam
+  dt = 0.25
+  tt = 80
+  dt_disp = 20
+  dt_file = 20
+  dt_recrd = 20
+  f_govequation = 2         ! 運動波(勾配と摩擦の釣り合いだけ。全面が等流のままになる)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_wq = '-'
+  dir_data = 'data_wqdisp'
+  dir_result = 'result_sharp'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+/
+
+&list_enc
+  f_scalar_scheme = 3       ! リンクごとの MUSCL(既定)
+/
+
+&list_geoinfo
+  nx = 109
+  ny = 68
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z_sharp.txt'        ! 流れの向きへ 3.57e-4 の勾配(make_wqdisp.py)
+  rn0 = 0.03
+/
+
+! 等流の水深と流速(1 m/s)。u は東、v は南が正
+&list_initial
+  f_htype = 0
+  h0 = 2.0
+  u0 = 0.92387953
+  v0 = -0.38268343
+/
+
+! 四方の辺から自由に流出(上流の辺の乱れが雲に届く前に終わる)
+&list_bound_edge
+  f_bc_n = 1
+  f_bc_s = 1
+  f_bc_e = 1
+  f_bc_w = 1
+/
+
+&list_wq
+  fn_wq_c0 = 'c0_sharp.txt'   ! 初めの濃度の雲
+  wq_disp_l = 296.5         ! D_L = 5.93 × 50 h u* = 49.6 m2/s
+  wq_disp_t = 12.0          ! D_T = 0.24 × 50 h u* = 2.01 m2/s
+/

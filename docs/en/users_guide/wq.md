@@ -21,6 +21,7 @@ in [Water-quality models](wq_models.md).
 - [Substance properties](#substance-properties)
 - [How loads are given (superposable)](#how-loads-are-given-superposable)
 - [Horizontal mixing (wq_diff)](#horizontal-mixing-wq_diff)
+- [River dispersion (wq_disp_l, wq_disp_t)](#river-dispersion-wq_disp_l-wq_disp_t)
 - [Single-phase settling (wq_vs)](#single-phase-settling-wq_vs)
 - [Two-phase partitioning of sorbing substances (Kd; e.g. heavy metals)](#two-phase-partitioning-of-sorbing-substances-kd-eg-heavy-metals)
 - [Surface buildup + washoff (nonlinear L-Q)](#surface-buildup--washoff-nonlinear-l-q)
@@ -85,6 +86,8 @@ Equations of decay, settling, partitioning, mixing and precipitation and the sou
 | wq_vs | — | Settling velocity (m/day). Single-phase treatment of total mass ([single-phase settling](#single-phase-settling-wq_vs)); mutually exclusive with wq_kd. Select the destination with f_wq_settle |
 | wq_kd | - | Equilibrium partition coefficient (L/kg). Two-phase dissolved/particulate partitioning ([two-phase partitioning](#two-phase-partitioning-of-sorbing-substances-kd-eg-heavy-metals); requires f_suspend) |
 | wq_diff | — | Horizontal mixing coefficient (m²/s). Adds a diffusion proportional to the concentration difference between wet cells ([horizontal mixing](#horizontal-mixing-wq_diff)). No mixing when omitted |
+| wq_disp_l | — | Strength of the dispersion along the flow (multiple of depth × shear velocity). It decides the peak and the passage time of a substance that entered a river in a short time ([river dispersion](#river-dispersion-wq_disp_l-wq_disp_t)). When omitted, the same as wq_disp_t; no dispersion when both are omitted |
+| wq_disp_t | — | Strength of the mixing across the flow (same unit). 0 when omitted |
 | wq_csat | — | Solubility (mg/L). The excess, and the substance of cells that dry up, precipitate into the surface buildup pool and dissolve into unsaturated water ([concentration by evaporation, precipitation and dissolution](#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis)). No upper limit on the concentration when omitted |
 | wq_kdis | — | Mass-transfer coefficient of the dissolution of the precipitate (m/day). Needs wq_csat. When omitted, precipitate touched by water dissolves instantly up to saturation |
 | f_wq_settle | 0 | Destination of settling. 0: lost to the riverbed, 1: to the surface buildup pool (resuspension cycle). 1 needs a positive wq_vs or wq_kd (stops at initialization otherwise) |
@@ -245,7 +248,9 @@ With advection alone, the substance only moves with the water and does not mix w
 neighbouring water (dense water far from an inflow is merely pushed along by the fresh water).
 With `wq_diff` [m²/s], a diffusive flux proportional to the concentration difference is added
 between wet cells (mixing coefficient D). Use it to represent, with one coefficient, the
-horizontal mixing by wind and eddies in lakes, bays and wide rivers.
+horizontal mixing by wind and eddies in lakes, bays and wide rivers. In rivers, the
+[river dispersion](#river-dispersion-wq_disp_l-wq_disp_t), a mixing that follows the direction and
+the strength of the flow, is also available (when both are given, they are added).
 
 - It does not act towards dry cells, the sea cells of the sea mask, or the outside of the domain
   (a face that passes no water passes no substance), except at a side Neumann edge (next item). The
@@ -265,9 +270,7 @@ horizontal mixing by wind and eddies in lakes, bays and wide rivers.
 - The value is a calibrated quantity. Guide values: transverse mixing in rivers is
   0.15–0.6 × depth × shear velocity (straight channels to gently meandering natural rivers);
   horizontal mixing in lakes and the sea grows with the size of the patch, about 0.6 m²/s at
-  1 km, 8 m²/s at 10 km and 100 m²/s at 100 km (sources in the supplement; Figure 2). When the
-  run represents a river with one cell across, give the coefficient of dispersion along the flow,
-  which is larger by 2 to 3 orders of magnitude (supplement §7.3).
+  1 km, 8 m²/s at 10 km and 100 m²/s at 100 km (sources in the supplement; Figure 2).
 - When computing with [time compression](time.md#time-compression-long-term-water-and-salt-balances), multiply D by the same factor.
 
 ![Guide values of the mixing coefficient and the size of the numerical diffusion of the transport](../../figs/wq_mixing_en.svg)
@@ -287,7 +290,8 @@ one channel of test/tracer as a guide.
 
 - Wind-driven currents and density-driven circulation themselves are not solved. The speed of
   mixing is given data, uniform over the domain (differences by place, depth or velocity
-  cannot be given).
+  cannot be given; a mixing that varies with the depth and the velocity is given by the river
+  dispersion).
 - On links that involve cells whose building porosity is below 1, and on links between a channel
   with a subgrid width and cells that are not channel cells, the open fraction of the link is
   estimated by the smaller of the porosities and plan-area fractions of the two sides (a rough
@@ -296,13 +300,11 @@ one channel of test/tracer as a guide.
 - Numerical diffusion remains even with the default transport scheme (per-link MUSCL), so a
   small D is buried in it (Figure 2; compare with the estimate in §1.2 of the
   [supplement](wq_models.md#12-numerical-diffusion)).
-- For a substance that entered a river in a short time (an accident or an injection), the peak
-  concentration and the passage time depend on the cell size. The spreading along the flow due to
-  the velocity difference between the surface and the bed is not included, and the numerical
-  diffusion of the grid stands in for part of it. On a fine grid the peak is too high and the
-  passage too short. The longer the release, the smaller the difference (the length that serves as
-  a guide is in the [supplement](wq_models.md#7-horizontal-mixing) §7.1). A larger D is no
-  substitute (§7.3 and §7.4 there).
+- It mixes with the same strength in every direction, so it cannot represent how a substance that
+  entered a river in a short time (an accident or an injection) spreads along the flow by the
+  velocity difference between the surface and the bed. A larger D also mixes too fast across the
+  river ([supplement](wq_models.md#7-horizontal-mixing) §7.4). Give the spreading along the flow
+  with the river dispersion.
 
 Examples: [test/wqsalt](../../../test/wqsalt/en/README.md) (the variance of a substance in still
 water grows as 2·D·t; virtual walls pass no mixing),
@@ -315,6 +317,102 @@ choose D so that, together with the numerical diffusion, the mixing has the guid
 
 **Outputs for this section**: the [field](#fields) `C0001...`. The adopted D and the stability
 number (1 or less) are printed at the start of the run.
+
+## River dispersion (wq_disp_l, wq_disp_t)
+
+Equations, the way of computing and the sources of the guide values: [supplement](wq_models.md#7-horizontal-mixing).
+
+A substance that entered a river moves partly with the fast water near the surface and partly with the
+slow water near the bed, so it is stretched along the flow (dispersion). A depth-averaged computation
+loses this spreading. With `wq_disp_l` and `wq_disp_t`, a mixing of different strength along and across
+the flow is added, following the direction of the flow in each cell. The values say how many times the
+depth × shear velocity, h u\*, the mixing coefficients are. h u\* is computed from the depth, the
+velocity and the roughness of the moment, so when the discharge changes, the strength of the mixing
+changes with the flow.
+
+It decides the peak concentration and the passage time of a substance that entered the river in a short
+time, by an accident or an injection. The longer the release, the smaller the difference it makes (the
+length that serves as a guide is in the [supplement](wq_models.md#7-horizontal-mixing) §7.1).
+
+| How the river is represented | wq_disp_l (along the flow) | wq_disp_t (across the flow) |
+|---|---|---|
+| Many cells across the width (cells of up to 1.5 times the depth) | 5.93 (the part due to the velocity differences over the depth) | 0.15–0.24 in straight channels, 0.6 in gently curving rivers |
+| One cell across (catchment runs, for example) | 40–800 in natural rivers (includes the part due to the velocity differences across the river). A formula for an estimate from the width, depth and velocity is in the [supplement](wq_models.md#7-horizontal-mixing) §7.3 | Leave out |
+
+```
+&list_wq
+  wq_disp_l = 5.93               ! dispersion along the flow (multiple of h u*)
+  wq_disp_t = 0.24               ! mixing across the flow (same unit)
+  ! point source: 2 g/s from cell (50,60)
+  wq_pt_cell(:,1,1) = 50, 60
+  wq_pt_load(1) = 2.0
+/
+```
+
+- With `wq_disp_t` alone, the strength is the same in every direction. With `wq_disp_l` alone, the
+  mixing across the flow is 0. A `wq_disp_l` smaller than `wq_disp_t` and negative values stop at
+  initialization.
+- The faces that pass no substance (dry cells, sea cells, virtual walls and so on) and the exchange at
+  side Neumann edges and water-level cells are those of the
+  [horizontal mixing](#horizontal-mixing-wq_diff). A uniform concentration stays uniform, mass is
+  conserved, and the concentration does not become negative.
+- In a river one cell wide, the dispersion along the river has the given strength whatever the
+  direction, the bends and the width (`fn_width`) of the river and the building porosity (`fn_gv`)
+  ([test/wqdisp](../../../test/wqdisp/en/README.md)). With `f_opening_dynamic = 0`, however (also with 1 in a run
+  without the channel mask `fn_rw`), it is weaker in rivers without levees
+  ([supplement](wq_models.md#7-horizontal-mixing) §7.4). The dispersion along the flow does not enter a dead-end
+  branch without flow.
+- In cells where the dispersion is too large for the time step, it is reduced to what can be computed
+  stably, with a warning (at the first time, and a summary at the end). On a square grid it is reduced
+  when the coefficient along the flow exceeds 0.22–0.25 Δx²/Δt (22–25 m²/s with cells of 10 m and 1
+  second, 280–310 m²/s with cells of 50 m and 2 seconds). When the warning appears, use a smaller time
+  step.
+- Leave the values as they are also with
+  [time compression](time.md#time-compression-long-term-water-and-salt-balances): when the velocity
+  grows, the dispersion grows by the same factor.
+- When a river lies in a finer child grid of a [nested run](nest.md), give the values in the parameter
+  files of both the parent and the child.
+
+![How the river dispersion arises, and the concentration 10 km downstream in a river one cell wide](../../figs/wq_dispersion_en.svg)
+
+**Figure 3:** How the river dispersion arises and what it does. (a) The fast water near the surface and
+the slow water near the bed stretch the cloud of the substance along the flow (top). The computation
+spreads it with the strength `wq_disp_l` along the flow and `wq_disp_t` across it, following the
+direction of the flow in each cell (bottom). (b) Concentration 10 km downstream of a release of 10
+minutes in a river one cell wide (cells of 50 m, 2 m deep, 1.2 m/s). With the dispersion, the result
+nearly falls on the analytical solution of one-dimensional advection and dispersion. Without it, the
+peak is about 3 times as high.
+
+**What it cannot do, and limits of accuracy**
+
+- There is one pair of values for the whole domain. A large `wq_disp_l` chosen for a river one cell wide
+  also acts on the floodplain, and on rivers with many cells across, in the same run.
+- The numerical diffusion of the grid is added to the given values
+  ([supplement](wq_models.md#12-numerical-diffusion) §1.2). When the cells are larger than the depth, the
+  substance spreads faster than the given values both along and across the flow. In the canal of the example
+  canal_tracer (1.6 m deep), a run given 5.93 and 0.24 on cells of 4 m along the flow × 2 m across actually
+  mixed 1.5 times as strongly along the flow and 2.4 times as strongly across it. On cells of 4 m × 1 m, the
+  factors were 1.3 and 1.2.
+- Where a river one cell wide bends on the grid, the numerical diffusion of the advection becomes large.
+  In the river of [test/wqdisp](../../../test/wqdisp/en/README.md) that repeats two cells east and one cell
+  northeast (cells of 50 m, 1.2 m/s), it added about 18 m²/s on balance, and the peak 10 km downstream was
+  0.82 times the analytical solution.
+- When `wq_disp_l` is larger than about 6 times `wq_disp_t`, the spreading across the flow becomes larger
+  than the given value in flows that follow neither the axes of the grid nor 45° (the price of keeping
+  the concentration from becoming negative). The increase is larger while the cloud is narrower than a
+  few cells.
+- For about 100 depths downstream of the release, the substance is not yet mixed over the depth, and this
+  form cannot represent it.
+- It acts only on the transport of water quality, not on suspended sediment, the salt-water layer or
+  driftwood.
+
+Examples: [test/wqdisp](../../../test/wqdisp/en/README.md) (comparison with the theory of the spreading and
+with the one-dimensional analytical solution),
+[examples/canal_tracer](../../../examples/canal_tracer/en/README.md) (a tracer experiment in a canal; with and
+without the dispersion, and different cell sizes).
+
+**Outputs for this section**: the [field](#fields) `C0001...`. The two adopted values are printed at the
+start of the run.
 
 ## Single-phase settling (wq_vs)
 
@@ -515,7 +613,7 @@ the field `B0001...` (kg/ha).
 
 ![Concentration, precipitation and drying out by evaporation, and dissolution when water returns](../../figs/wq_evap_en.svg)
 
-**Figure 3:** Concentration by evaporation (①), precipitation (②), drying out (③) and dissolution
+**Figure 4:** Concentration by evaporation (①), precipitation (②), drying out (③) and dissolution
 when water returns (④), with a solubility `wq_csat`. In the example, water 1 m deep at half the
 solubility dries out at an evaporation of 10 mm/day and 0.3 m of water returns on day 120; the
 solid lines omit `wq_kdis` (dissolution up to saturation at once) and the dashed lines use
@@ -624,7 +722,7 @@ concentration that moves with the water is Cg/(R·Hg).
 
 ![Groundwater paths that carry matter and paths that move only water](../../figs/wq_gwpaths_en.svg)
 
-**Figure 4:** Groundwater paths that carry matter (①–④) and paths that move only water (⑤–⑩). The
+**Figure 5:** Groundwater paths that carry matter (①–④) and paths that move only water (⑤–⑩). The
 carrying paths move the same fraction of matter as of the water that flows or is pumped, at the
 concentration that moves with the water underground, Cg/(R·Hg). Paths that move only water change
 the layer-1 concentration in appearance, and water returning to the surface through layer 2 or the
@@ -829,7 +927,7 @@ at what order of magnitude is the contamination".
 
 ![Fixed supply-side concentration approximation of sewer surcharge, and E. coli under decay alone](../../figs/wq_sewer_en.svg)
 
-**Figure 5:** (a) The fixed supply-side concentration approximation. Conduit water is taken to have
+**Figure 6:** (a) The fixed supply-side concentration approximation. Conduit water is taken to have
 a constant concentration `wq_gwc_conc`, and the water volume of surcharge, land-side outfalls and
 pumps drawing from the conduits × that concentration goes onto the surface (ledger `in_gwc_g`). The
 matter entering inlets is removed from the surface (`to_gwc_g`), and sewage that leaves to the sea
@@ -1101,6 +1199,7 @@ Points to note:
 - [test/wqbound](../../../test/wqbound/en/README.md): check that the ledger counts all the substance exchanged with the outside through sea cells, open edges and water-level cells (closure), that backflow from a water-level cell brings in water at the boundary concentration, and that the distributed source does not enter sea cells.
 - [test/tracer](../../../test/tracer/en/README.md): measurement of the numerical diffusion of the scalar transport (first-order upwind and MUSCL): the spreading of a clean-water front and the lateral variance of a steady plume, compared with the values of the modified equation.
 - [test/wqsalt](../../../test/wqsalt/en/README.md): checks of horizontal mixing (the variance grows as 2·D·t), precipitation by evaporation and dissolution of the precipitate (instantaneous and with a rate), dissolution by infiltrating water and the cap on the subsurface concentration, the concentration of water entering from the sea, and the map of the initial concentration.
+- [test/wqdisp](../../../test/wqdisp/en/README.md): checks of the river dispersion: the spreading in uniform flows oblique to the grid and in rivers one cell wide against the theory, and the concentration 10 km downstream against the analytical solution of one-dimensional advection and dispersion.
 - [test/wqwash](../../../test/wqwash/en/README.md): compares the buildup of the surface pool and its washoff by rain and flow with the exact solutions, and checks that one run with the pool split into components equals the sum of one run per component.
 - [test/kdpart](../../../test/kdpart/en/README.md): Kd two-phase partitioning in a suspended-sediment dam break with a point source.
 - [test/gwseep](../../../test/gwseep/en/README.md): budget check of transport through infiltration and lateral groundwater flow.
@@ -1124,6 +1223,7 @@ Points to note:
 
 Details for each function are in the "what it cannot do" lists of the sections
 ([horizontal mixing](#horizontal-mixing-wq_diff),
+[river dispersion](#river-dispersion-wq_disp_l-wq_disp_t),
 [concentration by evaporation](#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis),
 [transfer by structures](#transfer-by-structures-and-withdrawals)) and of
 [sewer surcharge](#sanitary-risk-of-sewer-surcharge-with-the-conduit-continuum-layer). Those that concern the whole chapter
@@ -1138,8 +1238,8 @@ are the following.
   water separated by density are handled by the [fresh-salt two-layer model](salt.md)).
 - **There is numerical diffusion**: numerical diffusion remains with the default transport (MUSCL per link), and the
   arrival time of a concentration front and the peak concentration depend on the cell size (totals and integrals are not
-  affected; [explanation](wq_models.md#1-state-variables-and-transport) §1). A small mixing coefficient wq_diff is buried
-  in the numerical diffusion.
+  affected; [explanation](wq_models.md#1-state-variables-and-transport) §1). A small mixing coefficient wq_diff and a weak
+  river dispersion are buried in the numerical diffusion.
 - **The decay coefficient is constant**: the first-order decay coefficient is a constant value at 20 °C, and changes with
   water temperature or sunlight (including a temperature correction) are not represented
   ([explanation](wq_models.md#2-first-order-decay) §2).
@@ -1157,7 +1257,8 @@ are the following.
 - **What has been verified**: the tests check the closure of the ledger (damwq, wqbound, wqstruct, gwseep, sewer_wq,
   paddy), the exact solution of first-order decay (paddy), the exact solutions of the buildup and washoff of the surface
   pool (wqwash), Kd two-phase partitioning (kdpart), the growth of the variance by mixing as 2·D·t and precipitation and
-  dissolution (wqsalt), and the theoretical value of numerical diffusion (tracer).
+  dissolution (wqsalt), the spreading by the river dispersion and the one-dimensional analytical solution (wqdisp), and the
+  theoretical value of numerical diffusion (tracer).
   Two comparisons with measurements have been made: the washoff of street sediment
   ([example street_washoff](../../../examples/street_washoff/en/README.md)) and a tracer released in a straight canal
   ([example canal_tracer](../../../examples/canal_tracer/en/README.md)). The water quality of catchments and lakes, and of
