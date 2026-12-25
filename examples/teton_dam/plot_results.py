@@ -73,6 +73,8 @@ PLACE_JA = {"Teton Dam": "ティートンダム", "Teton Canyon": "峡谷", "Can
 REACHES = ((("ダム〜メナンビュート", "Dam to Menan Buttes"), lambda x, y: x > 424000),
            (("メナンビュート〜郡境", "Menan Buttes to county line"), lambda x, y: (x <= 424000) & (y > 4829500)),
            (("郡境〜シェリー", "County line to Shelley"), lambda x, y: y <= 4829500))
+# 最大流量の記録が代表する、痕跡の区間: 測線、最大流量 (m3/s)、y の範囲 (m)。アイダホフォールズの約 75,000 ft3/s は、報告書の本文の見積もり
+SAME_Q = (("Snake River above Idaho Falls", 90500 * mi.FT3, 4821500, 4829500), ("Idaho Falls", 75000 * mi.FT3, 4810500, 4821500), ("Shelley gauge", 67300 * mi.FT3, 4800000, 4810500))
 CASE_NAME = {"base": ("基本(100 m 格子)", "base (100 m grid)"), "g200": ("200 m 格子", "200 m grid"), "mean": ("平均の標高だけ", "cell means only"),
              "n075": ("粗度 0.75 倍", "roughness x 0.75"), "n125": ("粗度 1.25 倍", "roughness x 1.25"),
              "qstep": ("貯水池の記録のまま", "reservoir record as is"), "qpeak": ("峡谷の最大流量", "peak in the canyon"),
@@ -226,6 +228,20 @@ def mark_levels(case, hm=None):
     return np.array(out)
 
 
+def same_discharge(case, n, q):
+    """測線 n の流量が q になった、増えるときと減るときの 2 つの時刻と、そのときの痕跡の位置の水位(1 時間ごとの分布から補間)の平均"""
+    a, t0 = series(case, "flux", n), mi.STAGES["after"][1] + mi.T0
+    m, k = a[:, 2].argmax(), len([f for f in os.listdir(rdir(case, "after")) if f.startswith("H0")])
+    if a[m, 2] < q or a[-1, 2] > q:
+        return None
+    lev, times = [], (a[np.where(a[:m + 1, 2] < q)[0][-1] + 1, 0], a[m + np.where(a[m:, 2] < q)[0][0], 0])
+    for t in times:
+        s = min(max(t - t0, 0.0), k - 1.001)
+        two = [mark_levels(case, field(case, "after", "H%04d" % (int(s) + b))) for b in (0, 1)]
+        lev.append(two[0] + (two[1] - two[0]) * (s % 1))
+    return times, (lev[0] + lev[1]) / 2
+
+
 def extent(case, sel=None, hm=None):
     """浸水範囲: (浸水図の面積, 計算の面積, 両方, 計算だけ, 浸水図だけ) km2"""
     g, hm = grid(case), hmax(case) if hm is None else hm
@@ -278,6 +294,14 @@ def tables(cases):
             q = d[sel(x, y)]
             k = np.isfinite(q)
             print("%-10s %-30s %4d %4d %+7.2f %+7.2f %6.2f %5.0f%% %5.0f%%" % (c, name[1], len(q), (~k).sum(), q[k].mean(), np.median(q[k]), abs(q[k]).mean(), 100 * (abs(q[k]) < 0.5).sum() / len(q), 100 * (abs(q[k]) < 1).sum() / len(q)))
+    print("\nMarks along the Snake River: median difference (m) at the maximum level, and when the computed discharge equals the recorded peak")
+    for c in cases:
+        top = mark_levels(c) - o if done(c) else None
+        for p, q, y0, y1 in SAME_Q:
+            r = same_discharge(c, [w[0] for w in mi.LINES].index(p) + 1, q) if done(c) else None
+            if r:
+                k = (y >= y0) & (y < y1) & (x < 425000)
+                print("%-10s %-30s %3d marks, maximum %+.2f, at %4.0f m3/s (%s and %s) %+.2f" % (c, p, k.sum(), np.nanmedian(top[k]), q, *map(clock, r[0]), np.nanmedian((r[1] - o)[k])))
     print("\nInundated area without the channel cells (km2)")
     print("%-10s %-30s %7s %9s %6s %6s %7s %6s %6s" % ("case", "reach", "mapped", "computed", "both", "extra", "missed", "hit", "CSI"))
     for c in cases:
