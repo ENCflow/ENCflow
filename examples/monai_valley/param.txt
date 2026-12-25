@@ -1,0 +1,68 @@
+!======================================================================
+! examples/monai_valley: 1993 年北海道南西沖地震の津波が奥尻島モナイの谷を駆け上がった様子の、縮尺 1/400 の模型実験
+!   (Matsuyama・Tanaka 2001。電力中央研究所の長さ 205 m の造波水路)。沖の端から入った津波が、小さな島の両側を
+!   回って、岸の狭い谷の奥へ駆け上がる(README)。
+!   このファイルは base(格子 1.4 cm、浅水流)の注釈付きの設定。ほかのケースの param_<ケース>.txt は make_init.py が
+!   行を差し替えて書く。入力は make(make_init.py)が input_dx14/ に作る
+!======================================================================
+&list_sysparam
+  f_govequation = 0         ! 移流項を含む浅水流の式
+  dt = 0.004                ! 時間刻み (s)。水深 13.5 cm の長波のクーラン数 0.33
+  t0 = 0                    ! 沖の水位の記録の始まり
+  tt = 25                   ! 計算終了 (s)。沖の水位の記録は 22.5 s まで。比べるのも 22.5 s まで
+  dt_disp = 1
+  dt_file = 0.5             ! 分布の出力は 0.5 s おき
+  dt_recrd = 0.02           ! プローブの出力は 0.02 s おき(計測は 0.05 s おき)
+  dd = 0.0002               ! これより浅いセルからは水を動かさない (m)。既定 1 mm は、模型の薄い遡上には粗い
+  dv = 0.0002               ! 摩擦の計算で使う水深の下限 (m)。dd にそろえる
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_record = '-'
+  dir_data = 'input_dx14'
+  dir_result = 'result_base'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_hmax = 1            ! 最大の水深 H9999
+/
+
+&list_geoinfo
+  nx = 393, ny = 244        ! 配布された地形の点の数
+  dx = 0.014, dy = 0.014    ! 1.4 cm(実物の 5.6 m)
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 標高 (m)。静水面が 0
+  f_rntype = 0
+  rn0 = 0.012               ! Manning の粗度。塗装した合板の文献の値(校正していない)
+/
+
+&list_initial
+  f_htype = 2               ! 初期水位を一様に与える
+  e0 = 0.0
+/
+
+&list_bound_edge            ! 4 辺とも既定の壁(実験も両側と奥は壁)
+/
+
+&list_bound_stage           ! 沖の端(西の 1 列)に、実験の沖の水位を与える
+  fn_stage_cell(1) = 'west.txt'
+  fn_stage_val(1) = 'wave.txt'  ! 時刻は分
+/
+
+&list_enc                   ! 既定が変わっても同じ計算になるように、値を書いておく
+  f_gravity_correction = 0  ! 急な斜面の補正を使わない(津波の波の計算。README の「計算の設定」)
+  f_hcap_upwind = 1
+  f_advection_scheme = 3
+  f_advection_donor = 4
+  f_advection_bend = 2
+  f_advection_lateral = 2
+  f_dry_head_cap = 4
+  f_opening_dynamic = 3
+  f_time_center = 0
+/
+
+&list_record                ! 波高計 5・7・9(x = 4.521 m)。番号は (列, 行)
+  pbxytype = 0
+  pbxy(:,1) = 324, 159      ! 波高計 5: y = 1.196 m
+  pbxy(:,2) = 324, 123      ! 波高計 7: y = 1.696 m
+  pbxy(:,3) = 324, 87       ! 波高計 9: y = 2.196 m
+/
