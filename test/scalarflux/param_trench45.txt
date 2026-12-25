@@ -1,0 +1,60 @@
+!======================================================================
+! scalarflux 構成 trench45: 流れに沿う溝。格子に対して 45° の向き(developer.md §251)
+!   構成 trench0 を 45° 回した配置。溝は、角でつながるセルの対角の列(i = j)で、水路は |i − j| <= 5 の帯。
+!   trench45off では組み替えを切る
+!======================================================================
+&list_sysparam
+  dt = 0.8
+  tt = 360
+  dt_disp = 180
+  dt_file = 180              ! 180 s(水に砂が入り終わった後)と 360 s を比べる
+  dt_recrd = 180
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_geomorph = '-'
+  dir_data = 'data_scalarflux'
+  dir_result = 'result_trench45'
+  dir_save = 'save_trench45'
+  f_state_save = 1           ! 検定は state.dat の水深・浮遊砂・河床(倍精度)を読む
+  f_output_mode = 2          ! bil(float32)
+  f_out_h = 1
+  f_out_z = 1
+  f_out_vv = 1
+  f_out_hs = 1
+/
+&list_enc
+  f_scalar_flux = 1          ! スカラーを運ぶ流量の組み替え
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h_trench45.txt'
+  u0 = 0.704                 ! 等流の流速から始める(水のあるセルだけに働く)
+  v0 = 0.704
+/
+&list_geoinfo
+  nx = 124
+  ny = 124
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z_trench45.txt'
+  f_masktype = 1
+  fn_mask = 'mask_trench45.txt'          ! 計算するのは水路と両岸の 1 列
+  rn0 = 0.04
+  sd0 = 20.0
+/
+&list_bound_edge
+  f_bc_e = 1                 ! 下流端(南東の角)は自由流出(上流端は閉じる)
+  f_bc_s = 1
+/
+&list_geomorph
+  morfac = 10.0              ! 河床の変化を 10 倍に速める(溝が変わらないかを短い時間で見る)
+  f_suspend = 1              ! 浮遊砂だけ
+  f_esform = 1               ! 平衡濃度の式: 掃流力の超過に比例する簡易式
+  susp_esa = 2.0e-5
+  susp_d50 = 0.0002
+  susp_tausc = 0.05
+  susp_wf = 0.05
+/

@@ -1,0 +1,58 @@
+!======================================================================
+! scalarflux 構成 pond: 込み入った流れの中の一様な濃度(developer.md §251)
+!   起伏のある池を、堤防つきの幅 1 セルの川が斜めに横切る。水位の高い角から水が動き、堤防を越え、破堤口を通り、
+!   家屋の間と乾いた所へ広がる。濃度は初めから 100 mg/L で一様なので、流量をどう組み替えても 100 のままになる
+!   (組み替えが、どのセルの水の出入りの合計も変えないことの検定)。格子は 10 m × 8 m。pond4 では
+!   f_opening_dynamic = 4 にする
+!======================================================================
+&list_sysparam
+  dt = 0.4
+  tt = 300
+  dt_disp = 100
+  dt_file = 100
+  dt_recrd = 100
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_wq = '-'
+  fn_channel = '-'
+  dir_data = 'data_scalarflux'
+  dir_result = 'result_pond'
+  dir_save = 'save_pond'
+  f_state_save = 1
+  f_state_restore = 0
+  f_output_mode = 2          ! bil(float32)
+  f_out_h = 1
+/
+&list_enc
+  f_scalar_flux = 1          ! スカラーを運ぶ流量の組み替え
+  f_opening_dynamic = 3      ! 塞がれた通過幅の振り替え(既定)
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h_pond.txt'
+/
+&list_geoinfo
+  nx = 44
+  ny = 34
+  dx = 10.0
+  dy = 8.0
+  f_ztype = 1
+  fn_z = 'z_pond.txt'
+  rn0 = 0.03
+  fn_gv = 'gv_pond.txt'      ! 家屋の空隙率
+  fn_rw = 'rw_pond.txt'      ! 川のセル
+/
+&list_channel
+  fn_bank = 'bank_pond.txt'  ! 堤防の天端の標高 (m)
+  f_bank_datum = 0
+  fn_width = 'width_pond.txt'
+/
+&list_channel_breach
+  br_cell(:,1) = 11, 10, 11, 11
+  br_series(:,1,1) = 0, 1.0
+  br_series(:,2,1) = 2, 0.0  ! 2 分で堤防がなくなる
+/
+&list_wq
+  wq_c0 = 100.0
+/

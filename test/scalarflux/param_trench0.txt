@@ -1,0 +1,58 @@
+!======================================================================
+! scalarflux 構成 trench0: 流れに沿う溝。格子の軸の向き(developer.md §251)
+!   等流の水路(水深 0.5 m)の中央の行に、深さ 0.25 m・幅 1 セルの溝がある。初めから全面が
+!   等流で、流れは溝に沿う。隣の行と砂を混ぜる働きがなければ、どの行も巻き上げと沈降が釣り合い、溝は深くも浅くも
+!   ならない。水路の両端の乱れが判定の区間に届く前に終わる。trench0off では組み替えを切る
+!======================================================================
+&list_sysparam
+  dt = 0.8
+  tt = 360
+  dt_disp = 180
+  dt_file = 180              ! 180 s(水に砂が入り終わった後)と 360 s を比べる
+  dt_recrd = 180
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_geomorph = '-'
+  dir_data = 'data_scalarflux'
+  dir_result = 'result_trench0'
+  dir_save = 'save_trench0'
+  f_state_save = 1           ! 検定は state.dat の水深・浮遊砂・河床(倍精度)を読む
+  f_output_mode = 2          ! bil(float32)
+  f_out_h = 1
+  f_out_z = 1
+  f_out_vv = 1
+  f_out_hs = 1
+/
+&list_enc
+  f_scalar_flux = 1          ! スカラーを運ぶ流量の組み替え
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h_trench0.txt'
+  u0 = 0.996                 ! 等流の流速から始める(水のあるセルだけに働く)
+  v0 = 0.0
+/
+&list_geoinfo
+  nx = 170
+  ny = 11
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z_trench0.txt'
+  rn0 = 0.04
+  sd0 = 20.0
+/
+&list_bound_edge
+  f_bc_e = 1                 ! 下流端は自由流出(上流端は閉じる)
+/
+&list_geomorph
+  morfac = 10.0              ! 河床の変化を 10 倍に速める(溝が変わらないかを短い時間で見る)
+  f_suspend = 1              ! 浮遊砂だけ
+  f_esform = 1               ! 平衡濃度の式: 掃流力の超過に比例する簡易式
+  susp_esa = 2.0e-5
+  susp_d50 = 0.0002
+  susp_tausc = 0.05
+  susp_wf = 0.05
+/

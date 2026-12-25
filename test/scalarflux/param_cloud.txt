@@ -1,0 +1,50 @@
+!======================================================================
+! scalarflux 構成 c<組み替え><スキーム>_<向き>: 一様な流れに乗る物質の雲(developer.md §251)
+!   平らな底・摩擦なしの水域を、一様な流れ(1 m/s、水深 1 m)が横切る。4 辺とも側方 Neumann なので、流れは終わりまで
+!   一様なまま。初めの雲(標準偏差 20 m の正規分布)の広がりは、すべて移流の数値拡散で、1 次風上では理論の式で決まる。
+!   make_scalarflux.py が、向き(u0・v0)・組み替え(f_scalar_flux)・スキーム(f_scalar_scheme)・Δy を構成ごとに書き換えて
+!   wrk_param_<構成>.txt を作る。この設定ファイルの値は、流れの向き 22.5°(東から南へ)・組み替えあり・1 次風上
+!======================================================================
+&list_sysparam
+  dt = 1.0
+  tt = 100
+  dt_disp = 100
+  dt_file = 100
+  dt_recrd = 100
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_wq = '-'
+  dir_data = 'data_scalarflux'
+  dir_result = 'result_cloud'
+  dir_save = 'save_cloud'
+  f_state_save = 0
+  f_output_mode = 2          ! bil(float32)
+  f_out_h = 1
+/
+&list_enc
+  f_scalar_flux = 1          ! スカラーを運ぶ流量の組み替え(0 = なし。既定)
+  f_scalar_scheme = 1        ! 1 次風上(線形なので、広がりを理論と比べられる。既定は 3 = MUSCL)
+/
+&list_initial
+  h0 = 1.0
+  u0 = 0.923879532511287     ! 東向きの流速 (m/s)
+  v0 = 0.382683432365090     ! 南向きの流速 (m/s)
+/
+&list_geoinfo
+  nx = 80
+  ny = 80
+  dx = 10.0
+  dy = 10.0
+  rn0 = 0.0                  ! 摩擦なし(流れは一様なまま変わらない)
+/
+&list_bound_edge
+  f_bc_w = 3                 ! 側方 Neumann: 辺の外にも同じ流れが続く
+  f_bc_e = 3
+  f_bc_n = 3
+  f_bc_s = 3
+/
+&list_wq
+  fn_wq_c0 = 'cloud_s.txt'   ! 初めの雲 (mg/L)
+/

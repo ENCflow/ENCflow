@@ -1,0 +1,76 @@
+!======================================================================
+! scalarflux 構成 mix: 浮遊砂の、流れを横切る方向の混合 susp_disp_t(developer.md §251)
+!   平らな横断の等流の水路(水深 0.5 m)で、中央の行だけ平衡の 2 倍の濃度の砂を入れる。河床は動かさない(morfac = 1e-8)。
+!   余分の砂は流れ下りながら沈み、横へは D_T = susp_disp_t × h u* だけで広がる。中央の行にも平衡の濃度の砂を入れた
+!   mix1 との差をとって、余分の砂だけを取り出す(1 次風上は濃度について線形なので、差は余分の砂だけの計算と同じ)。
+!   mixoff・mixoff1 では、分散の設定はそのままで組み替えを切り、隣の行との数値拡散が加わったときの広がりを見る
+!======================================================================
+&list_sysparam
+  dt = 0.8
+  tt = 1200
+  dt_disp = 600
+  dt_file = 600
+  dt_recrd = 600
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_geomorph = '-'
+  dir_data = 'data_scalarflux'
+  dir_result = 'result_mix'
+  dir_save = 'save_mix'
+  f_state_save = 1           ! 検定は state.dat の水深・浮遊砂(倍精度)を読む
+  f_output_mode = 2          ! bil(float32)
+  f_out_h = 1
+  f_out_z = 0
+  f_out_vv = 1
+  f_out_hs = 1
+/
+&list_enc
+  f_scalar_flux = 1          ! スカラーを運ぶ流量の組み替え
+  f_scalar_scheme = 1        ! 1 次風上(線形なので、広がりを理論と比べられる)
+/
+&list_initial
+  h0 = 0.5
+  u0 = 0.996
+  v0 = 0.0
+/
+&list_geoinfo
+  nx = 60
+  ny = 21
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z_mix.txt'
+  rn0 = 0.04
+  sd0 = 20.0
+/
+&list_bound_inflow
+  fn_inflow_cell(1) = 'in_side_mix.txt'  ! 中央の行のほか
+  inflow_val(:,1,1) = 0, 0.0
+  inflow_val(:,2,1) = 9999, 0.0
+  fn_inflow_cell(2) = 'in_line_mix.txt'  ! 中央の行
+  inflow_val(:,1,2) = 0, 0.0
+  inflow_val(:,2,2) = 9999, 0.0
+  inflow_dist = 0, 0         ! セルごとに同じ流量
+  inflow_cs_eq = 1, 1        ! 流入の砂は流入セルの平衡濃度の inflow_cs_fac 倍
+  inflow_cs_fac = 1.0, 2.0
+/
+&list_bound_stage
+  fn_stage_cell(1) = 'stage_mix.txt'     ! 東端の列: 等流の水位
+  stage_eta(1) = 0.0
+/
+&list_bound_edge
+  f_bc_n = 3                 ! 側方 Neumann: 南北の辺の外にも同じ流れが続く
+  f_bc_s = 3
+/
+&list_geomorph
+  morfac = 1.0e-8            ! 河床の変化を無視できる大きさにする
+  f_suspend = 1
+  f_esform = 1
+  susp_esa = 1.0e-4
+  susp_d50 = 0.0002
+  susp_tausc = 0.05
+  susp_wf = 0.002
+  susp_disp_t = 0.6          ! 流れを横切る方向の混合の係数(D_T = 0.6 h u*。流れの方向も同じ)
+/
