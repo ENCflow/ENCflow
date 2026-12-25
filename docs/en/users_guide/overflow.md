@@ -364,7 +364,7 @@ default 0, blue is 1.
 | Two cells or more in the flow direction | terrain cells | `f_overfall = 1` if the step in front is higher than the cell width or the drop beyond exceeds 10 cell widths |
 | One cell | terrain cells and `f_overfall = 1` | join the crest cells by their sides (note below). Do not use the depth and velocity of the crest cells |
 | Thinner than the grid (channels, coasts, paddy ridges) | virtual walls (`fn_bank`, `fn_seawall`, paddy plots) | the velocity of the river does not affect the overflow. Examine the uncertainty of the overflow coefficient by changing `bank_cw` |
-| Thinner than the grid (road and railway embankments, secondary levees) | an embankment one cell wide and `f_overfall = 1` | virtual walls can be placed only along the edges of channels, the sea mask and paddy plots. The embankment takes up the area of one cell |
+| Thinner than the grid (road and railway embankments, secondary levees) | an embankment one cell wide and `f_overfall = 1` | virtual walls can be placed only along the edges of channels, the sea mask and paddy plots. The embankment takes up the area of one cell. [teton_dam](../../../examples/teton_dam/en/README.md) shows how to keep crests from finer elevation data |
 | Pipes, gates, stairs | culverts | [structures](structure.md) |
 
 **Note: join the crest cells by their sides.** When an oblique levee is a single line of cells and the crest cells touch
@@ -559,6 +559,8 @@ does not reach half the experimental one. With `f_overfall = 1` the arrival time
   the range of `bank_cw`.
 - **[examples/dambreak_bend](../../../examples/dambreak_bend/en/README.md)** — a high step up from a reservoir to a channel
   (§5.3).
+- **[examples/teton_dam](../../../examples/teton_dam/en/README.md)** — the flooded area of a real flood, computed with and without
+  the crests of roads, railways and levees kept as embankments one cell wide.
 
 ## Related documents
 

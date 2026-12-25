@@ -190,11 +190,22 @@ def hour(s):
 HEC = {r["place"]: [hour(r["n00%d" % k]) for k in range(3, 8)] for r in mi.table("data_hec", "arrival.csv")}
 
 
-def path_mile(x, y):
-    """ダムから、洪水の道筋に沿う距離 (mile)。地点(報告書の表 1 に距離がある)を結ぶ折れ線の、いちばん近い点の距離"""
+def flood_path():
+    """洪水の道筋の折れ線 [(x, y, ダムからの距離 (mile))]。地点(報告書の表 1 に距離がある)を結び、シェリーより下流は川の中心線をたどる"""
     p = [(456617, 4861930, 0.0)] + [(*pts[0], MILE[n]) for n, _, pts in mi.PLACES]
+    river = [(float(r["x_m"]), float(r["y_m"]), float(r["km"])) for r in mi.table("terrain", "rivers.csv") if r["river"] == "Snake River"]
+    x, y, m = p[-1]
+    km = min(river, key=lambda r: np.hypot(r[0] - x, r[1] - y))[2]
+    return p + [(a, b, m + (k - km) / 1.609344) for a, b, k in river if k > km][4::5]
+
+
+PATH = flood_path()
+
+
+def path_mile(x, y):
+    """ダムから、洪水の道筋に沿う距離 (mile)。道筋の折れ線の、いちばん近い点の距離"""
     best = (1e18, 0.0)
-    for a, b in zip(p[:-1], p[1:]):
+    for a, b in zip(PATH[:-1], PATH[1:]):
         d = np.array(b[:2], float) - a[:2]
         t = min(max(((x - a[0]) * d[0] + (y - a[1]) * d[1]) / (d @ d), 0.0), 1.0)
         r = np.hypot(x - a[0] - t * d[0], y - a[1] - t * d[1])
@@ -432,7 +443,7 @@ def fig_arrival(cases):
     ax.text(0.6, 24.2, L("6 月 6 日", "6 June"), fontsize=7.5, color=C_NOTE)
     ax.set_xlabel(L("ダムからの距離(マイル。先端の道筋に沿う)", "distance from the dam (miles, along the path of the leading edge)"))
     ax.set_ylabel(L("到達した時刻", "clock time of arrival"))
-    ax.legend(fontsize=7.5, loc="upper left", bbox_to_anchor=(0.0, 0.94))
+    ax.legend(fontsize=7.5, loc="lower right")
     savefig(fig, "arrival.svg")
 
 
@@ -466,17 +477,17 @@ def fig_marks(case="base"):
     ax.axhline(0, color=C_NOTE, lw=0.8)
     k = np.isfinite(d)
     ax.plot(m[k], d[k], "o", ms=4, mfc=C_BASE, mec="white", mew=0.5, label=L("計算 − 痕跡(%d 点)" % k.sum(), "computed minus mark (%d marks)" % k.sum()))
-    lo = -2.6
+    lo, hi = min(-2.6, np.nanmin(d) - 0.6), max(3.5, np.nanmax(d) + 0.3)
     ax.plot(m[~k], np.full((~k).sum(), lo + 0.12), "x", ms=5, color=C_SECOND, label=L("計算では水が来なかった痕跡(%d 点)" % (~k).sum(), "marks not reached in the computation (%d)" % (~k).sum()))
     for p in ("Teton", "Sugar City", "Rexburg", "Menan bridge", "Roberts", "Idaho Falls", "Shelley gauge"):
         ax.axvline(MILE[p], color=C_GRID, lw=0.7, zorder=0)
-        ax.text(MILE[p], 3.4, place(p), rotation=90, fontsize=7, color=C_NOTE, ha="right", va="top")
-    ax.set_xlim(0, 74)
-    ax.set_ylim(lo, 3.5)
+        ax.annotate(place(p), (MILE[p], hi), (0, 3), textcoords="offset points", rotation=35, fontsize=7, color=C_NOTE, ha="left", va="bottom", rotation_mode="anchor")
+    ax.set_xlim(0, 78)
+    ax.set_ylim(lo, hi)
     ax.grid(axis="y", color=C_GRID, lw=0.6)
     ax.set_xlabel(L("ダムからの距離(マイル。先端の道筋に沿う)", "distance from the dam (miles, along the path of the leading edge)"))
     ax.set_ylabel(L("最高水位の差 (m)", "difference in peak level (m)"))
-    ax.legend(fontsize=7.5, loc="lower right")
+    ax.legend(fontsize=7.5, loc="lower left", bbox_to_anchor=(0.1, 0.05))
     savefig(fig, "marks.svg")
 
 
