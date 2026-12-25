@@ -612,6 +612,11 @@ with `f_bedmix`, `f_wfsed` or nesting (`fn_nest`) (the run stops at the start). 
 correction `sec_sat = 1` ([cross-sectional bed shape in bends](#cross-sectional-bed-shape-in-bends)) weakens r. It is
 verified by [test/secsusp](../../../test/secsusp/en/README.md).
 
+Where the depth has a step across the flow, such as at the edge of a trench or a channel, strips one cell wide along the flow are
+scoured deeper than they should be. The transport mixes the sediment with the neighbouring rows, and a finer grid does not remove
+it ([effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)). If a computation that moves the bed with suspended
+sediment shows deep strips one cell wide with rows of deposits on both sides, suspect this error.
+
 The model assumes a dilute concentration of suspended sediment; the slower settling and the density effects of dense
 suspensions are not included. If the volume fraction hs/(h + hs) before the exchange with the bed exceeds 0.1 in any cell
 update, a warning at the end of the run reports the number of such updates with the maximum value and its time (0.1 is
@@ -1833,8 +1838,12 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   [examples/debris_fan](../../../examples/debris_fan/en/README.md)). Check how the results depend on the grid by
   comparing them with runs that change the grid spacing and orientation.
 - **An underwater channel that gathers the flow can be dug one cell wide and too deep**: a cell that has been dug deeper
-  draws more flow and is dug faster. This positive feedback has no length that sets the width, and the lateral erosion of
-  underwater slopes is not solved, so the width of the channel tends to be set by the grid spacing. The slope correction
+  draws more flow and is dug faster. There are two reasons why the channel does not widen. One is an error of the computation: the
+  transport of the suspended sediment mixes the sand with the neighbouring rows, so the rows at the edge of the channel are dug too deep
+  ([effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)). The other is that the entrainment of the Itakura-Kishi
+  formula (`f_esform = 2`) becomes zero below a certain velocity (about 1.6 m/s at a depth of 3 m and 2.1 m/s at 13 m, for sand of
+  0.25 mm and the roughness of the grains): once the flow gathers in the channel, the cells beside it are no longer eroded. The lateral
+  erosion of underwater slopes is not solved either. The slope correction
   `fluv_slope` acts on bed load only and does not widen channels in flows with much suspended load
   ([explanation §3](sediment.md#direction-of-transport-bend-correction)). The slope collapse `f_repose` does nothing until the slope to
   the neighbouring cell exceeds the angle (30° is a step of 58 m between cells of 100 m). In

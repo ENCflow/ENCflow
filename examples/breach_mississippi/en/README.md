@@ -218,9 +218,12 @@ either side of the levee line). Panel (d) shows the lowest ground along the scou
   31 and 3.7 m below it on August 26. The one cell just behind the levee, however, is scoured to the bottom of the assumed sand layer (25 m
   thick; bottom at 74.7 m), so the depth there is set by the input and is not a result.
 - **The width is quite different.** The surveyed scour is 100 to 600 m wide, while the computed channel is one cell wide (100 m) everywhere, with 2 to
-  5 m of sand deposited on both sides. A cell that has been dug deeper draws more flow and is dug still faster. A real scour widens because
-  its underwater slopes collapse and are eroded sideways, and the computation has no such process. The narrow channel conveys too little
-  water, and the discharge does not grow either.
+  5 m of sand deposited on both sides. There are two reasons. One is an error of the computation: the transport of the suspended sediment
+  mixes the sand with the neighbouring rows, so a channel one cell wide is dug deeper than it should be and that sand settles on both sides
+  ([effect of the numerical diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact)). The other is that the entrainment
+  formula (`f_esform = 2`) gives zero below a velocity of about 1.6 to 2.1 m/s: once the flow gathers in the channel, the cells beside it are
+  no longer eroded. A real scour also widens because its underwater slopes collapse and are eroded sideways, and the computation has no such
+  process. The narrow channel conveys too little water, and the discharge does not grow either.
 - Channels that become too narrow and too deep are common in depth-averaged two-dimensional computations of sediment transport. Many are
   reported to damp this by making the effect of the bed slope on the transport stronger than it really is (Baar et al. 2019).
 - Settings that are meant to widen a channel were tried as well. None of them widened it; they only reduced the scour

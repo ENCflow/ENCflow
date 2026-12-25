@@ -266,9 +266,9 @@
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
       "target": "docs/en/users_guide/diagonal_diffusion.md",
-      "source_sha256": "2ff2ab53625335dca14169c4736431bb63be3e163958509b85862adf4da9805b",
-      "target_sha256": "c1c32ba61603acb204f78c7aff4fc1b837be9134cce29d5138c915f400bffa18",
-      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
+      "source_sha256": "035f2c58ac0946d8757d16d7f48f5c30d4f71efe60df6c23730aea75e5be62f3",
+      "target_sha256": "e8ffb78797d83b696b02751fbfcb7e64367e1e423ae2bd9b93d0ded25e6b23a9",
+      "reviewer": "Claude (AI assistant); compared the paragraphs changed for the numerical mixing of suspended sediment (developer.md 245) in both languages",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -365,9 +365,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "8fcaf5a3d83eb5c5292c9dee9a50957adbebcbc1a5b1a83d86c4e162800b94cb",
-      "target_sha256": "954ddce83ce69cdfc7ea312c80a3a612c0a65b399128ef106f170a569b437ac4",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "84f2e07052e500156eecc1e41588f9e22feb68caeb5fa9464a2f866e849775bb",
+      "target_sha256": "5f21a9840d59bc91a7836e644d51f6f07434a91c596f73fd2c19900f873e030e",
+      "reviewer": "Claude (AI assistant); compared the paragraphs changed for the numerical mixing of suspended sediment (developer.md 245) in both languages",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },
@@ -1670,9 +1670,9 @@
     {
       "source": "examples/breach_mississippi/README.md",
       "target": "examples/breach_mississippi/en/README.md",
-      "source_sha256": "65ecee33a9c31c8686afe23262f6c209770b6aed1f0b1e4709de8eda604eed41",
-      "target_sha256": "5bd4e399021a5943b82980e2f6c69017cb4c65243a753c42cbb7799947ac8683",
-      "reviewer": "Claude (AI assistant; read both languages in full and compared the text and the tables)",
+      "source_sha256": "6d50b59d6940c3e40d6fd2a1e56293c75489a1f40cddc56513c18ca8914ec36e",
+      "target_sha256": "82ed83c82ef5f5461c4442f38e417fecb64042786d951abc0f3af797b524bd03",
+      "reviewer": "Claude (AI assistant); compared the paragraphs changed for the numerical mixing of suspended sediment (developer.md 245) in both languages",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
     },

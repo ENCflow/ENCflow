@@ -71,8 +71,10 @@ developers; if you compute with the defaults, §1 and §6 are enough.
   (`f_scalar_scheme = 3`)** reconstructs diagonal links
   along the diagonal too, so the leading crosswind term vanishes; in
   [test/tracer](../../../test/tracer/en/README.md) the crosswind diffusion
-  drops to 1/14. Integral quantities such as totals and deposited volumes
-  are unaffected with either scheme (§3).
+  drops to 1/14. The totals of substances that are only carried by the water
+  are unaffected with either scheme. On a bed that moves with suspended
+  sediment, however, the diffusion affects how much is scoured and in what
+  shape (§3.2).
 - **Momentum**: only the family of links that are oblique to the flow is
   smoothed across the stream, and the cross-stream profile of the cell
   velocity spreads with a coefficient of $`\approx 0.29\,u\Delta`$ with
@@ -335,12 +337,29 @@ stays uniform.
   proportional to the cell size, so changing the grid changes the result,
   which makes it no basis for calibration. This is the main reason why the
   default was made MUSCL.
-- **Integral quantities are unaffected.** Totals, sums of deposited volume
-  and total outflow are fixed by conservation and are not affected by the
-  numerical diffusion. A front advancing onto dry ground carries the
+- **Integral quantities of substances that are only carried are unaffected.**
+  Totals and total outflow are fixed by conservation and are not affected by
+  the numerical diffusion. A front advancing onto dry ground carries the
   concentration of its source as it is, so the longitudinal diffusion acts on
   concentration differences inside the wet area (mixing with clean water,
   point sources, confluences).
+- **On a bed that moves with suspended sediment, the scoured volume and its
+  shape are affected.** The balance of entrainment and settling depends on the
+  sediment concentration in the water. Where the concentration has a step
+  across the flow, such as at the edge of a trench or in a trench one cell
+  wide, the limiter of MUSCL falls back to first-order upwind (§3.4). Sediment
+  picked up in the trench goes out to the neighbouring rows and settles there,
+  and the diluted water of the trench picks up more than it should, so strips
+  one cell wide along the flow keep deepening with rows of deposits on both
+  sides. In a trial with a trench 1 m deep along a uniform flow (depth 3.3 m,
+  velocity 1.1 m/s, sand of 0.25 mm, simple formula `f_esform = 1`), where
+  nothing should change, a trench one cell (100 m) wide deepened by 3.7 m in
+  10 days and 2 m of sand settled on both sides. In trenches 3 and 5 cells
+  wide, the rows at the edges deepened by 2.1 to 2.7 m (developer.md §245).
+  Bed load does not do this. If a computation that moves the bed with
+  suspended sediment shows deep strips one cell wide along the flow with
+  deposits on both sides, suspect this error. There is no setting against it
+  at present, and a finer grid only gives more and narrower strips.
 
 <a id="scalar-muscl"></a>
 
