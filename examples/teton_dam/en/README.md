@@ -358,14 +358,16 @@ Menan Buttes, downstream the reach from the county line to Shelley.
 | `front` | 44,800 | +0.58 | +2.15 | 60 % | 462 | 0.68 | 3,800 | 6 June 12:00 |
 | Record | 30,000 | – | – | – | 325 | – | 1,910 | 6 June 23:00 |
 
-- **Grid**: on the 100 m grid (`fine`) the arrival times down to the Menan bridge change by at most ⟦18⟧ minutes and the peak discharges at the six
-  sections by at most ⟦3⟧ %. The maximum levels upstream are ⟦0.1⟧ m lower and the flooded area is ⟦4⟧ % smaller. In the river below, however, the
-  leading edge reaches Idaho Falls ⟦100⟧ minutes and Shelley ⟦104⟧ minutes later. This comes from the arrangement of the river cells. On the 100 m
-  grid the river is wider than a cell, and two river cells lie side by side. In ENCflow such cells count more water surface than the river has: 199 m
-  for a river 140 m wide on average between Roberts and Shelley (138 m on the 200 m grid). A wider surface needs more water to rise, and the leading
-  edge becomes slower. In a trial with a straight river, too, the leading edge ran at 0.7 to 0.8 times the correct speed when the cells lay side by
-  side ([river channels](../../../docs/en/users_guide/channel.md#limits-on-coarse-grids)). The base case therefore uses the 200 m grid, on which one
-  row of cells represents the river.
+- **Grid**: on the 100 m grid (`fine`) the results upstream hardly change, and the leading edge downstream becomes slower.
+  - The arrival times down to the Menan bridge change by at most ⟦18⟧ minutes and the peak discharges at the six sections by at most ⟦3⟧ %. The
+    maximum levels upstream are ⟦0.1⟧ m lower and the flooded area is ⟦4⟧ % smaller.
+  - In the river below, the leading edge reaches Idaho Falls ⟦100⟧ minutes and Shelley ⟦104⟧ minutes later. This comes from the arrangement of the
+    river cells. On the 100 m grid the river is wider than a cell, and two river cells lie side by side. In ENCflow such cells count more water
+    surface than the river has: 199 m for a river 140 m wide on average between Roberts and Shelley (138 m on the 200 m grid). A wider surface needs
+    more water to rise, and the leading edge becomes slower.
+  - In a trial with a straight river, too, the leading edge ran at 0.7 to 0.8 times the correct speed when the cells lay side by side ([river
+    channels](../../../docs/en/users_guide/channel.md#limits-on-coarse-grids)). The base case therefore uses the 200 m grid, on which one row of
+    cells represents the river.
 - **Crests of embankments and levees**: without them (`mean`) the arrival times change by at most 8 minutes and the levels upstream by 0.1 m. The peak
   discharge at Shelley is closer to the record without the crests, 1.7 times. This is, however, the result of another error. In `mean`, about three
   times as much water (64 million m³ at 0:00 on 7 June) collects on the low ground north-west of Roberts, and that much less arrives downstream. On
@@ -383,16 +385,17 @@ Menan Buttes, downstream the reach from the county line to Shelley.
 - **Infiltration**: 64 million m³ infiltrate into the soil by the morning of 7 June. This is about the volume lost on the way, 62 million m³,
   according to the figures of the report (of the 240,000 acre-feet from the dam, 190,000 had passed Shelley by 10 June). Even so, the peak discharge
   at Shelley is 1.7 times the record and about 11 hours early.
-- **Water held on the plain**: in `hold`, with an assumed 0.3 m of water kept on the land, most of the disagreement downstream disappears. The peak
-  discharge at Shelley falls from 2.0 to 1.2 times the record (still 5.6 hours early), the level difference below the county line from 2.2 to 0.7 m,
-  and the area flooded only in the computation from 142 to 70 km². The water that had not yet passed Shelley at 0:00 on 7 June is 214 million m³,
-  almost the same as in the records (217 million m³). The reason named in the report is thus large enough to explain the disagreement. The assumption
-  stands for everything that keeps water on the plain, though. Besides the small dikes, this could be water behind levees that did not fail, or the
-  resistance to shallow flow; the computation cannot tell them apart. The leading edge also becomes too slow, because water is removed wherever it
-  advances (later than recorded by 4 hours 36 minutes at Roberts, 1 hour 48 minutes at Idaho Falls and 1 hour 44 minutes at Shelley). After the
-  arrival the discharge rises much as in the record (at Shelley it is 500 m³/s above its value at midnight at 6:15; 6:22 in the record). The removed
-  water does not return to the rivers, so from the early morning of 7 June the discharge is smaller than recorded, as in `base`. No record supports
-  the 0.3 m, so it is not part of the base case.
+- **Water held on the plain**: in `hold`, with an assumed 0.3 m of water kept on the land, most of the disagreement downstream disappears. No record
+  supports the 0.3 m, however, so it is not part of the base case.
+  - The peak discharge at Shelley falls from 2.0 to 1.2 times the record (still 5.6 hours early), the level difference below the county line from 2.2
+    to 0.7 m, and the area flooded only in the computation from 142 to 70 km². The water that had not yet passed Shelley at 0:00 on 7 June is 214
+    million m³, almost the same as in the records (217 million m³). The reason named in the report is thus large enough to explain the disagreement.
+  - The assumption stands for everything that keeps water on the plain. Besides the small dikes, this could be water behind levees that did not fail,
+    or the resistance to shallow flow; the computation cannot tell them apart.
+  - The leading edge becomes too slow, because water is removed wherever it advances (later than recorded by 4 hours 36 minutes at Roberts, 1 hour 48
+    minutes at Idaho Falls and 1 hour 44 minutes at Shelley). After the arrival the discharge rises much as in the record (at Shelley it is 500 m³/s
+    above its value at midnight at 6:15; 6:22 in the record).
+  - The removed water does not return to the rivers, so from the early morning of 7 June the discharge is smaller than recorded, as in `base`.
 - **Setting for the front**: `f_front_velocity = 1` does not change the results. The arrival times are the same at all 10 places (records every 1 to 4
   minutes), and the peak discharges differ by at most 0.05 % (3,790 and 3,800 in Table 10 differ by rounding).
 

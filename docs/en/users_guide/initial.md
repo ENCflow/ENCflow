@@ -193,6 +193,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
 - Regression case with an initial water hump over still water: [test/wave](../../../test/wave/en/README.md)
 - Real-terrain case starting from dry ground with rainfall: [test/chichibu](../../../test/chichibu/en/README.md)
 - Example treating the sea as normal cells with an initial water level specified by `f_htype=2`: [examples/tsunami_fault](../../../examples/tsunami_fault/en/README.md)
+- Example that starts a flood from the state after a warm-up with the rivers only: [examples/teton_dam](../../../examples/teton_dam/en/README.md#stages-of-a-computation)
 - The spill levels and the outlet rule of depression filling (a pond with a notch, hollows touching the outside of
   the computational area and the grid edge, a long channel to the outlet, a river without a sea, filling of channel
   cells only with 2 and 3, and the stop for a channel that reaches no outlet): [test/filldep](../../../test/filldep/en/README.md)

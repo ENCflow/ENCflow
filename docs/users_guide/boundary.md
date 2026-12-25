@@ -392,6 +392,7 @@ B・C・D のセル集合と時系列は namelist に直接記入するほか、
 - [examples/canal_tracer](../../examples/canal_tracer/README.md): 運河の区間の両端を実測の水位の水位規定セル群にし、流量を粗度で合わせて、水面と流速を実測と比べる例題。
 - [examples/monai_valley](../../examples/monai_valley/README.md): 模型実験の沖の水位を水位規定セル群で与える津波の例題。岸で反射した波がこの境界で跳ね返る影響を、沖を延ばした計算で見積もる。
 - [examples/spill_intake](../../examples/spill_intake/README.md): 川の流量とダムの放流を区間流入の時系列で与え、取水堰が保つ水位を水位規定セル群で与える例題。
+- [examples/teton_dam](../../examples/teton_dam/README.md): ダムから出る流量と上流の川の流量を内部ソースの時系列で与え、下流の端の辺を自由流出にして、ダムの決壊の洪水を現地の記録と比べる例題。
 - 全パラメータの注釈付き実例: [examples/List_samples/list_boundary.txt](../../examples/List_samples/list_boundary.txt)
 - 辺境界(壁と長波放射の比較): [tutorials/wave](../../tutorials/wave/) Step 3
 - 排水ポンプ・樋門などの構造物は fn_structure 側です([構造物の章](structure.md))。

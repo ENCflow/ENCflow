@@ -789,6 +789,7 @@ written as fields.
 - The supplement of [examples/levee_breach](../../../examples/levee_breach/en/README.md): breaches of virtual walls (&list_channel_breach) and of a levee in the DEM ([prescribed bed motion](bedmotion.md)) compared by the discharge of breaches 1–5 cells wide (the basis of f_br_diag).
 - [examples/breach_flume](../../../examples/breach_flume/en/README.md): a laboratory experiment in which a sand levee along a channel fails by overtopping; compares the discharge through the breach, the water level of the channel and the scour of the floor with the measurements, for a virtual wall and a resolved levee.
 - [examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md): the breach of a large river whose bed is lower than the land (Mississippi River, 1993); compares the discharge through the breach, for a virtual wall and a resolved levee, and the scour around it with field measurements by the USGS.
+- [examples/teton_dam](../../../examples/teton_dam/en/README.md): the rivers and the canyon floor that the flood from a dam failure runs down are represented by channel cells. Compares the arrival of the leading edge on a 200 m grid, where the river fits into one row of cells, and on a 100 m grid, where the cells lie side by side.
 - Format samples: [examples/List_samples/list_channel.txt](../../../examples/List_samples/en/list_channel.txt)
 - Seawalls (fn_seawall) are the coastal application of the same
   virtual-wall mechanism, configured in the [geographic information

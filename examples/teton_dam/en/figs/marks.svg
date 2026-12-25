@@ -504,33 +504,33 @@ L 436.93543 44.425577
    </g>
    <g id="legend_1">
     <g id="patch_8">
-     <path d="M 145.352891 72.926749 
-L 326.757969 72.926749 
-Q 328.257969 72.926749 328.257969 71.426749 
-L 328.257969 49.675577 
-Q 328.257969 48.175577 326.757969 48.175577 
-L 145.352891 48.175577 
-Q 143.852891 48.175577 143.852891 49.675577 
-L 143.852891 71.426749 
-Q 143.852891 72.926749 145.352891 72.926749 
+     <path d="M 250.280352 240.259577 
+L 431.68543 240.259577 
+Q 433.18543 240.259577 433.18543 238.759577 
+L 433.18543 217.008406 
+Q 433.18543 215.508406 431.68543 215.508406 
+L 250.280352 215.508406 
+Q 248.780352 215.508406 248.780352 217.008406 
+L 248.780352 238.759577 
+Q 248.780352 240.259577 250.280352 240.259577 
 z
 " style="fill: #ffffff; opacity: 0.8; stroke: #cccccc; stroke-linejoin: miter"/>
     </g>
     <g id="line2d_29">
      <g>
-      <use xlink:href="#mfbb0e02110" x="154.352891" y="54.249406" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.5"/>
+      <use xlink:href="#mfbb0e02110" x="259.280352" y="221.582234" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.5"/>
      </g>
     </g>
     <g id="text_23">
-     <text style="font-size: 7.5px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="167.852891" y="56.874406" transform="rotate(-0 167.852891 56.874406)">computed minus mark (178 marks)</text>
+     <text style="font-size: 7.5px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="272.780352" y="224.207234" transform="rotate(-0 272.780352 224.207234)">computed minus mark (178 marks)</text>
     </g>
     <g id="line2d_30">
      <g>
-      <use xlink:href="#mbffb4490e6" x="154.352891" y="65.499992" style="fill: #f47230; stroke: #f47230"/>
+      <use xlink:href="#mbffb4490e6" x="259.280352" y="232.83282" style="fill: #f47230; stroke: #f47230"/>
      </g>
     </g>
     <g id="text_24">
-     <text style="font-size: 7.5px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="167.852891" y="68.124992" transform="rotate(-0 167.852891 68.124992)">marks not reached in the computation (1)</text>
+     <text style="font-size: 7.5px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start" x="272.780352" y="235.45782" transform="rotate(-0 272.780352 235.45782)">marks not reached in the computation (1)</text>
     </g>
    </g>
   </g>

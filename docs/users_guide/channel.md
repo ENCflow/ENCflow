@@ -682,6 +682,7 @@ fn_rn(f_rntype=1)に河道セルごとの n を入れてください(掘り込�
 - [examples/levee_breach](../../examples/levee_breach/README.md) の補足: 仮想壁面の破堤(&list_channel_breach)と DEM の堤防の破堤([規定底面運動](bedmotion.md))を、破堤幅 1〜5 セルの流量で比べる(f_br_diag の根拠)。
 - [examples/breach_flume](../../examples/breach_flume/README.md): 川沿いの砂の堤防が越水で壊れる室内実験で、仮想壁面と解像堤防の破堤口の流量・水路の水位・底の洗掘を計測と比べる。
 - [examples/breach_mississippi](../../examples/breach_mississippi/README.md): 川底が堤内地より低い大河川(ミシシッピ川、1993 年)の破堤で、仮想壁面と解像堤防の破堤口の流量と、まわりの洗掘を、USGS の現地の計測と比べる。
+- [examples/teton_dam](../../examples/teton_dam/README.md): ダムの決壊の洪水が下る川と峡谷の谷底を、河道のセルで表す。川が 1 列のセルに収まる 200 m の格子と、セルが横に並ぶ 100 m の格子で、洪水の先端が着く時刻を比べる。
 - 書式の実例: [examples/List_samples/list_channel.txt](../../examples/List_samples/list_channel.txt)
 - 海岸堤防(fn_seawall)は同じ仮想壁面機構の海岸応用で、
   [地理情報の章](geoinfo.md)の設定です。

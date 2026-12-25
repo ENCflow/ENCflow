@@ -174,6 +174,7 @@
 - 静水上の水の山を初期場に与える回帰ケース: [test/wave](../../test/wave/)
 - 乾いた地表+降雨から開始する実地形のケース: [test/chichibu](../../test/chichibu/)
 - 海を通常セルとして解き、初期水位を `f_htype=2` で与える例: [examples/tsunami_fault](../../examples/tsunami_fault/)
+- 川だけを流した助走の終わりの状態から洪水を始める例: [examples/teton_dam](../../examples/teton_dam/README.md#計算の段)
 - 窪地充填の越流点の水位と排水口の規則(切れ目のある池、計算の外・格子の端に接する窪地、排水口まで長い水路、
   海のない川、河道だけの充填 2・3、排水口に届かない川で止まること): [test/filldep](../../test/filldep/)
 

@@ -504,33 +504,33 @@ L 436.96 52.06938
    </g>
    <g id="legend_1">
     <g id="patch_8">
-     <path d="M 164.08 80.56938 
-L 308.08 80.56938 
-Q 309.58 80.56938 309.58 79.06938 
-L 309.58 57.31938 
-Q 309.58 55.81938 308.08 55.81938 
-L 164.08 55.81938 
-Q 162.58 55.81938 162.58 57.31938 
-L 162.58 79.06938 
-Q 162.58 80.56938 164.08 80.56938 
+     <path d="M 287.71 247.90338 
+L 431.71 247.90338 
+Q 433.21 247.90338 433.21 246.40338 
+L 433.21 224.65338 
+Q 433.21 223.15338 431.71 223.15338 
+L 287.71 223.15338 
+Q 286.21 223.15338 286.21 224.65338 
+L 286.21 246.40338 
+Q 286.21 247.90338 287.71 247.90338 
 z
 " style="fill: #ffffff; opacity: 0.8; stroke: #cccccc; stroke-linejoin: miter"/>
     </g>
     <g id="line2d_29">
      <g>
-      <use xlink:href="#mfbb0e02110" x="173.08" y="62.793501" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.5"/>
+      <use xlink:href="#mfbb0e02110" x="296.71" y="230.127501" style="fill: #257de0; stroke: #ffffff; stroke-width: 0.5"/>
      </g>
     </g>
     <g id="text_23">
-     <text style="font-size: 7.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="186.58" y="65.418501" transform="rotate(-0 186.58 65.418501)">計算 − 痕跡(178 点)</text>
+     <text style="font-size: 7.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="310.21" y="232.752501" transform="rotate(-0 310.21 232.752501)">計算 − 痕跡(178 点)</text>
     </g>
     <g id="line2d_30">
      <g>
-      <use xlink:href="#mbffb4490e6" x="173.08" y="74.043501" style="fill: #f47230; stroke: #f47230"/>
+      <use xlink:href="#mbffb4490e6" x="296.71" y="241.377501" style="fill: #f47230; stroke: #f47230"/>
      </g>
     </g>
     <g id="text_24">
-     <text style="font-size: 7.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="186.58" y="76.668501" transform="rotate(-0 186.58 76.668501)">計算では水が来なかった痕跡(1 点)</text>
+     <text style="font-size: 7.5px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="310.21" y="244.002501" transform="rotate(-0 310.21 244.002501)">計算では水が来なかった痕跡(1 点)</text>
     </g>
    </g>
   </g>

@@ -18,10 +18,9 @@
   最高水位    痕跡から 250 m 以内の、水が来たセルの、近い方から 3 つの平均。水が来たセルがなければ「乾いた」と数える
   浸水範囲    河道のセルを除き、浸水図の範囲が半分以上を占めるセルと、最大水深が 0.1 m を超えたセルを比べる
               的中率 = 両方 / 浸水図、CSI = 両方 / (両方 + 計算だけ + 浸水図だけ)
-終わった計算の結果だけを扱う(result_<ケース>_flood/H9999.bil がないケースは、表と図から外す)。
+最後の段まで終わったケースだけを扱う(result_<ケース>_after/H9999.bil がないケースは、表と図から外す)。
 依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
 """
-import csv
 import os
 import sys
 
@@ -428,7 +427,7 @@ def fig_setup():
     f = np.where(g.mask & (g.flood >= 0.5), 1.0, np.nan)
     ax.imshow(f, extent=ext(g), cmap=ListedColormap([C_HIT]), alpha=0.6, interpolation="nearest")
     ax.imshow(np.where(g.river & g.mask, 1.0, np.nan), extent=ext(g), cmap=ListedColormap(["#1b4f91"]), interpolation="nearest")
-    for n, (name, a, b) in enumerate(mi.LINES, 1):
+    for n, (_, a, b) in enumerate(mi.LINES, 1):
         ax.plot([a[0] / 1e3, b[0] / 1e3], [a[1] / 1e3, b[1] / 1e3], "-", color="#c0392b", lw=1.4, zorder=8)
         ax.annotate(str(n), (a[0] / 1e3, a[1] / 1e3), (0, 3) if a[0] == b[0] or n == 2 else (-6, -3), textcoords="offset points", fontsize=8, color="#c0392b", ha="center", zorder=9)
     ax.plot(*MARKS[:, :2].T / 1e3, ".", ms=2.2, color="#191919", zorder=7)
@@ -560,7 +559,7 @@ def fig_marks(case="base"):
     ax.grid(axis="y", color=C_GRID, lw=0.6)
     ax.set_xlabel(L("ダムからの距離(マイル。先端の道筋に沿う)", "distance from the dam (miles, along the path of the leading edge)"))
     ax.set_ylabel(L("最高水位の差 (m)", "difference in peak level (m)"))
-    ax.legend(fontsize=7.5, loc="upper center")
+    ax.legend(fontsize=7.5, loc="lower right")
     savefig(fig, "marks.svg")
 
 
