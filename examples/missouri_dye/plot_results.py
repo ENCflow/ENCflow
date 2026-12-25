@@ -194,9 +194,9 @@ def release(case):
     return g.x[s[0][0] - 1] - g.dx / 2, [g.n[j - 1] for _, j, _ in s], [q for _, _, q in s]
 
 
-def grid_mixing(case, ks):
-    """格子の計算の実際の混合: 断面 ks の標準偏差が計算と最も近くなる、流管の式の混合係数 / (h u*)"""
-    goal = [compare(case, k)[1]["sigma"] for k in ks]
+def fit_mixing(case, ks, to="grid"):
+    """断面 ks の標準偏差が、計算(to = "grid"。実際の混合)か計測(to = "measured")と最も近くなる、流管の式の混合係数 / (h u*)"""
+    goal = [compare(case, k)[to == "grid"]["sigma"] for k in ks]
 
     def miss(mix):
         t = tube(case, mix)
@@ -464,7 +464,7 @@ def mixing(case):
     """実際の混合(断面 2〜5、断面 6〜10)"""
     key = ("mixing", case)
     if key not in CACHE:
-        CACHE[key] = grid_mixing(case, range(2, 6)), grid_mixing(case, range(6, 11))
+        CACHE[key] = fit_mixing(case, range(2, 6)), fit_mixing(case, range(6, 11))
     return CACHE[key]
 
 
@@ -505,6 +505,8 @@ def tables():
                                                 "Difference in the shape", "Mixing at work, sections 2-5", "Mixing at work, sections 6-10",
                                                 "Section 10: peak", "Section 10: left bank", "Section 10: right bank"], rows)
     print(f"\nmeasured at section 10: peak {obs[9]['peak']:.2f}, left bank {obs[9]['left']:.2f}, right bank {obs[9]['right']:.2f}")
+    print("\nCoefficient with which the auxiliary solution spreads like the measurement (sections 2-10): " + ", ".join(
+        f"{c} {fit_mixing(c, range(2, 11), 'measured'):.2f} h u*" for c in main))
     t = tube(base, mi.MIX, (0.0, [2.0 - mi.width(0.0) / 2], [mi.RATE]))             # 右岸から入れたとき(補助の解だけ)
     print("\nRelease from the right bank at the bridge (auxiliary solution, 0.6 h u*), concentration / section mean at the right / left bank: "
           + ", ".join(f"{mi.XS[k] / 1000:.1f} km {v['right']:.2f} / {v['left']:.3f}"
