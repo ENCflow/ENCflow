@@ -1,7 +1,7 @@
 # ENCflow/examples/debris_dam/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力・設定・依存関係(make_init.py)を作る
 #   make run      全ケースを計算する(後半のケースは、再開の元の前半のケースが済んでから。make -j4 run で 4 本並べる)
-#   make form     前半(天然ダムの形成と湛水。README.md)のケースだけを計算する
+#   make form     前半(天然ダムの形成と湛水。formation.md)のケースだけを計算する
 #   make breach   後半(越流・決壊・下流の洪水。breach.md)のケースを計算する(元の前半のケースも計算する)
 #   make figs     図を描く(python3 plot_results.py と python3 plot_results.py en)
 #   make clean    リンクと生成物を削除する

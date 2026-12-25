@@ -233,7 +233,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 |---|---:|---|---|
 | nest_bc | 2 | parent → child boundary method | **verification case** passing level, velocity and edge discharge (2) gives the most consistent interface ([examples/nest_reflect](../../../examples/nest_reflect/en/README.md); 1 is the TUNAMI-type level-only band) |
 | nest_fb | 2 | child → parent replacement | **verification case** the wet-cell average keeps the parent's wet/dry state across a coastline (1:1 self-nesting is bit-identical in [test/nest_identity](../../../test/nest_identity/en/README.md)) |
-| nest_nb | 0 (automatic) | width of the boundary band | **derived** from the stencil of the advection term: 2 for scheme 1, 3 for schemes 2 and 3 (the band covers ±2 edges along the line; [Advection](advection.md) §4.5) |
+| nest_nb | 0 (automatic) | width of the boundary band | **derived** from the stencil of the advection term: 2 for scheme 1, 3 for schemes 2 and 3 (the band covers ±2 edges along the line; [Advection](advection.md) §4.5). 4 with `f_opening_dynamic = 4` (the weight of cutting a corner is decided from cells up to one beyond the edge; [Passage-width adjustment](passage_width.md#corner-rule) §5.4) |
 | nest_ns | 4 | width of the sponge | **empirical** a fraction of the child's wavelength (§5) |
 | nest_nh | 1 | treatment of the non-hydrostatic band | **verification case** with the parent's φ as known values the interior of the 1:1 self-nest of [test/nest_identity](../../../test/nest_identity/en/README.md) matches within 2e-13 m, against 1.4e-2 m when hydrostatic (§3) |
 

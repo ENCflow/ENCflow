@@ -13,7 +13,7 @@ include a big flood exceeding it, to show when the bypass works and when it does
 
 The values are schematic, chosen to make the phenomena easy to see; this is not a reproduction of any particular dam. How
 sediment builds up in a reservoir without a bypass (the shape and advance of the delta, the trapping of fine sediment) is
-treated in detail in [reservoir_sediment](../../reservoir_sediment/en/README.md). The valley, sediment and flood settings of
+treated in detail in [part 1 of reservoir_sediment](../../reservoir_sediment/en/sedimentation.md). The valley, sediment and flood settings of
 this example are taken from that example.
 
 **Contents**
@@ -190,7 +190,7 @@ one-cell-wide channel, check the bed of the intake cell and the count in the war
   distribution of flood sizes and frequencies (the difference between `bypass` and `bypass_flood`).
 - **Phenomena in the reservoir**: plunging of turbid water (density currents), stratification and sorting by grain size are
   not represented (single-size gravel and silt). The delta front is set by the angle of repose and is steeper than
-  observed (limitations of [reservoir_sediment](../../reservoir_sediment/en/README.md)).
+  observed ([limits of reservoir_sediment](../../reservoir_sediment/en/sedimentation.md#what-it-cannot-do-and-the-limits-of-accuracy)).
 - **Morphological factor**: with morfac = 100, short changes within a flood (how fast the forebay fills) are stretched 100
   times in time.
 

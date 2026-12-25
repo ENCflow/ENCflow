@@ -366,6 +366,7 @@ serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
   sides), §90.13 (horizontal mixing by wave breaking), §90.19 (advection term on lateral Neumann boundary faces), §230
   (uncomputed cells that touch a lateral Neumann side), §68.41 (`f_opening_dynamic = 3` and the longshore current on a beach)
   (Japanese)
+- Example [longshore_lab](../../../examples/longshore_lab/en/README.md) — longshore currents driven by oblique waves, compared with experiments in a large basin
 - [test/wfshoal](../../wfshoal/en/README.md) (wave transformation), [test/wfdoppler](../../wfdoppler/en/README.md) (action of the current on the waves), [test/wfsed](../../wfsed/en/README.md) (longshore sediment transport)
 
 ## References

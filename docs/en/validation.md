@@ -74,12 +74,12 @@ An overview of what has been compared.
 
 | Field | Analytical solutions and theory | Experiments and field observations |
 |---|---|---|
-| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city, breaches of levees, a forest on a floodplain |
+| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, narrow openings in walls, confluences, flow with drag, a flood benchmark (comparison with other models) | Dam breaks in a bent channel and at a building, models of a city, breaches of levees, a forest on a floodplain |
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, freshwater lenses, exchange of salt water | Pumping tests of wells (field), tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
 | [5. Tsunamis, bores and non-hydrostatic waves](#5-tsunamis-bores-and-non-hydrostatic-waves) | Standing waves, solitary waves, splitting of waves, waves made by a moving sea bed | Run-up of breaking waves, bores in meandering channels, model tsunamis in a harbour and through a forest, a dune eroded by a tsunami in a large flume |
-| [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiment of rip currents, empirical relation of littoral drift |
+| [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
 | [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | Flume experiments on the backwater of driftwood jams |
@@ -102,13 +102,13 @@ real disaster is not known. For practical use, compare the results with records 
 
 ## 1. Shallow water, channels and inundation
 
-Depths and velocities of uniform and gradually varied flow agree with theory to about 1 %. The systematic differences are the front
-advancing onto a dry bed (it lags), the discharge over steps higher than a cell width (throttled too much with the default settings), the
-discharge of narrow V-shaped valleys (somewhat small), the loss at confluences (too small), the discharge through gates and openings where
-the flow contracts abruptly (about 10 % too large) and the level of rivers only a few cells wide (too high). In the benchmark of the UK
-Environment Agency, most flood levels lie within the range of the results of other models that solve the same equations. Compared with
-experiments, most depths agree to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests, the speed
-at which the flood of a levee breach spreads, and the discharge just after a breach opens (too large when only its width is given).
+Depths and velocities of uniform and gradually varied flow agree with theory to about 1 %. The systematic differences are the front advancing
+onto a dry bed (it lags), the discharge over steps higher than a cell width (throttled too much with the default settings), the discharge of
+narrow V-shaped valleys (somewhat small), the loss at confluences (too small), the discharge through narrow openings in a wall (too large with
+the default setting, the more so for narrower openings and thinner walls) and the level of rivers only a few cells wide (too high). In the
+benchmark of the UK Environment Agency, most flood levels lie within the range of the results of other models that solve the same equations.
+Compared with experiments, most depths agree to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests,
+the speed at which the flood of a levee breach spreads, and the discharge just after a breach opens (too large when only its width is given).
 
 ### Compared with analytical solutions and theory
 
@@ -124,6 +124,7 @@ at which the flood of a levee breach spreads, and the discharge just after a bre
 | Lateral inflow into a one-cell-wide channel | Ordinary differential equation of spatially varied flow | Depth 0.998–1.000 times. Artificial head loss at a 90° bend 0.000 m | [test/bendloss](../../test/bendloss/en/README.md) |
 | Water surface at a free overfall, and position of a hydraulic jump | 1-D theory of critical flow, gradually varied flow and the hydraulic jump | Pond depth ±1.2 %. The shelf before the drop is 4–10 % deeper, and the jump stands 50–112 m (1–2 cells) upstream | [test/brink](../../test/brink/en/README.md) |
 | Discharge over weirs and cliffs made of terrain cells | Critical-flow theory | 0.83–1.02 times with `f_overfall = 1` (1.35 for one low step). With the default 0, 0.10–8.55 times, smaller for higher steps | [test/overfall](../../test/overfall/en/README.md) |
+| Discharge through narrow openings in a wall (gates, breaches, gaps between buildings) | Independent computation (shallow water on a fine grid) | 0.96–1.06 times with `f_opening_dynamic = 4`, 0.93–1.23 times in walls oblique to the grid. 1.07–1.75 times with the default 3 | [test/gateflow](../../test/gateflow/en/README.md) |
 | Overflow of levees, seawalls and paddy ridges (walls on cell boundaries) | Weir formula per unit length of the wall | Within 0.5 % of a value that depends only on the direction; for walls oblique to the grid that value is up to 8 % above the formula. Velocity in the land cells beside the wall within 0.6 % | [test/wallflow](../../test/wallflow/en/README.md) |
 | Flow through a levee breached to the ground | Free-overflow formula; energy equation of the flow over a step | Coefficient of falling flow 0.350, as in the formula. Level of submerged flow within 0.026 m. Bed of a channel with a fully breached levee within 2.9 mm of one without a levee | [test/breachflow](../../test/breachflow/en/README.md) |
 | Backwater caused by the loss at a confluence | 1-D momentum theory | Too small: 0.33–0.88 on a scale from 0 (no loss) to 1 (theory). Closer to the theory on finer grids | [test/tjunction](../../test/tjunction/en/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/en/README.md) |
@@ -354,7 +355,9 @@ Examples that have nothing to compare with yet.
 
 The transformation of waves, and the changes of level and longshore currents they cause, agree with theory or independent computations
 within a few per cent. For rip currents in an experiment the order of the trials by strength is right and the speed is 60–90 % of the
-measured one. Littoral drift agrees with an empirical relation in order of magnitude only.
+measured one. For the longshore current in an experiment, the computation of the whole basin, given the pumped flow, gives
+0.82–1.06 times the measured velocity in the surf zone, while the computation as an endless beach spreads the current too far
+offshore. Littoral drift agrees with an empirical relation in order of magnitude only.
 
 ### Compared with analytical solutions and theory
 
@@ -374,6 +377,7 @@ measured one. Littoral drift agrees with an empirical relation in order of magni
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Rip currents through the gaps of a sand bar | Basin experiment (Haller et al. 2002, 5 trials) | Order of the 5 trials by the strength of the rip current. Wave height off the bar 0.8–1.2 times | The rip current has 60–89 % of the measured speed. Wave height 1.0–1.8 times in the trough and 0.9–2.2 times in the gap. The shoreward discharge over the bar is 34 % of the measured one or less, or in the opposite direction | [rip_current_lab](../../examples/rip_current_lab/en/README.md) |
+| Longshore current driven by oblique waves | Large-basin experiment (Hamilton and Ebersole 2001, 5 trials) | In the whole basin, computed with the pumped flow given, the velocity in the surf zone is 0.82–1.06 times the measured one in two trials. Height of irregular waves within 1.4 cm | Computed as a uniform beach, the maximum lies 2 m farther offshore and the velocity off the surf zone is 2.4 times the measured one. Regular waves are up to 17 % too low just before breaking. Without pumping, the circulation is 0.6 times the measured one | [longshore_lab](../../examples/longshore_lab/en/README.md) |
 | Total littoral drift | Empirical relation (CERC formula, Komar and Inman 1970) | Direction and order of magnitude | The total is 1.56 times. The empirical relation scatters widely, so 0.2–5 times counts as a pass, which is a weak check | [test/wfsed](../../test/wfsed/en/README.md) |
 
 ### Compared with neither
@@ -411,14 +415,14 @@ landforms.
 | Spacing of valleys cut into a cliff | Linear theory (linearisation of the erosion formula of ENCflow's own; the fastest-growing wavelength is 4.4 times the correlation length) | Undulations 4 m long shrink to 0.67 times and those 20 m long grow to 2.59 times. In the example the grown valleys are 5–6 correlation lengths apart | [test/splashlc](../../test/splashlc/en/README.md)<br>[badland](../../examples/badland/en/README.md) |
 | Slopes and stream of a V-shaped valley in rising mountains | Steady formulas of the slope and the stream | Height of the slope within 0.15 %, gradient of the stream within 0.4 % | [mountain_valley](../../examples/mountain_valley/en/README.md) |
 | Progress of the fixation of a bar above the water | Analytical solution of the growth law | 4.0e-14 and 6.4e-13 | [test/fixation](../../test/fixation/en/README.md) |
-| Share of suspended sediment trapped by a reservoir | Settling theory (particles sinking in the flow) | 0.76–0.85 times (0.94–0.96 times without entrainment) | [reservoir_sediment](../../examples/reservoir_sediment/en/README.md) |
+| Share of suspended sediment trapped by a reservoir | Settling theory (particles sinking in the flow) | 0.76–0.85 times (0.94–0.96 times without entrainment) | [reservoir_sediment](../../examples/reservoir_sediment/en/sedimentation.md) |
 
 ### Compared with experiments and field observations
 
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Bed changes of the Joganji River | 1/100 movable-bed model (NILIM) | Median RMSE of the water level 12 mm (depth 2–5 cm). Size of the changes with mixed grain sizes | Places where the bed changes (pointwise correlation 0.1–0.25). The flow does not gather in one thalweg as measured, and the surface becomes too coarse | [joganji_flume](../../examples/joganji_flume/en/README.md) |
-| Shape of the delta that fills a reservoir | Empirical range (observations of Japanese dams, Suetsugi 2022) | Gradient of the top surface 0.30 times that of the original bed (observed 1/4–2/3) | Gradient of the front 1/3, several times steeper than the observed 1/10–1/40 | [reservoir_sediment](../../examples/reservoir_sediment/en/README.md) |
+| Shape of the delta that fills a reservoir | Empirical range (observations of Japanese dams, Suetsugi 2022) | Gradient of the top surface 0.30 times that of the original bed (observed 1/4–2/3) | Gradient of the front 1/3, several times steeper than the observed 1/10–1/40 | [reservoir_sediment](../../examples/reservoir_sediment/en/sedimentation.md) |
 
 ### Compared with neither
 

@@ -1,7 +1,7 @@
 # ENCflow/examples/reservoir_sediment/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力・設定・依存関係(make_init.py)を作る
 #   make run      全ケースを計算する(排砂のケースは、再開の元の堆砂のケースが済んでから。make -j4 run で 4 本並べる)
-#   make sed      堆砂(README.md)のケースだけを計算する
+#   make sed      堆砂(sedimentation.md)のケースだけを計算する
 #   make flush    排砂(flushing.md)のケースを計算する(元の堆砂のケースも計算する)
 #   make figs     図を描く(python3 plot_results.py と python3 plot_results.py en)
 #   make clean    リンクと生成物を削除する

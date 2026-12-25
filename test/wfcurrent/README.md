@@ -323,6 +323,7 @@ python3 Fig.py      # 図 1〜4 を figs/ に描く(英語版は python3 Fig.py 
 - developer.md §90.4・§90.5(段 W2 の実装と検証)・§90.12(側方 Neumann の辺の拡散項)・§90.13(砕波による水平混合)・
   §90.19(側方 Neumann の境界面の移流項)・§230(側方 Neumann の辺に接する計算しないセル)・§68.41(`f_opening_dynamic = 3` と
   海浜の沿岸流)
+- 例題 [longshore_lab](../../examples/longshore_lab/README.md) — 斜めに寄せる波が起こす沿岸流を、大型水槽の実験と比べる
 - [test/wfshoal](../wfshoal/README.md)(波の変形)・[test/wfdoppler](../wfdoppler/README.md)(流れの波への作用)・[test/wfsed](../wfsed/README.md)(沿岸漂砂)
 
 ## 参考文献

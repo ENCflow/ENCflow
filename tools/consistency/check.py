@@ -4,7 +4,8 @@ Python 標準ライブラリのみ。
 
   python3 tools/consistency/check.py [--root DIR] [samples] [tests] [guide] [toc] [imports] [cicases] [lengths]
                                      [usecases] [validation] [emphasis] [testfigs] [math] [dates] [deps] [omp]
-                                     [pagetoc] [anchors] [tables] [footnotes] [ascii] [console] (省略時はすべて)
+                                     [pagetoc] [anchors] [tables] [footnotes] [ascii] [console] [counts]
+                                     (省略時はすべて)
 
 samples: examples/List_samples/list_*.txt と英語ミラー en/list_*.txt の各グループ(`&名前` から
   `/` の行まで。名前の末尾の `_数字` は同じグループの別の例で、その名前の namelist が src に
@@ -206,6 +207,10 @@ console: リポジトリのシェル・Python のスクリプト(git の管理�
   呼び出し側が標準出力をファイルへ向けるデータ(パラメータファイルを書き出す生成スクリプトの print)は、その print(・
   sys.stdout.write( の始まる行、またはシェルのコマンドの行に `# stdout=file` と書いて外す(利用者へのメッセージには
   使わない)。
+counts: README(README.ja.md と英語版 README.md)の「ENCflow を選ぶ理由」に書いた例題の数を、examples/ と照合する(例題が
+  増えても README の数は直し忘れやすい。developer.md §193.22)。例題は examples/ の README.md を持つディレクトリ
+  (List_samples を除く)で、その数を一の位で四捨五入した数を、EXAMPLE_COUNT の文(「例題が約 N 題」・"about N explained
+  examples")に書く。文が見つからないとき(言い回しを変えたとき)も報告する。文は途中で折り返してよい。
 不一致があれば行ごとに報告して終了コード 1。索引・文書を生成・変更はしない(developer.md §35.1)。
 """
 from __future__ import annotations
@@ -277,6 +282,10 @@ INDEX_LIMITS = {"test/README.md": 80, "test/README.en.md": 300,
                 "examples/README.md": 60, "examples/README.en.md": 240}
 INDEX_ROW = re.compile(r"^\|\s*\[([^\]/]+)/?\]\([^)]*\)\s*\|([^|]*)\|")
 TRAILING_SECTIONS = re.compile(r"[((](?:developer\.md )?§[^()()]*[))]$")
+# README に書く例題の数の文。N は例題の数を EXAMPLE_ROUND の単位に四捨五入した数(developer.md §193.22)
+EXAMPLE_COUNT = {"README.ja.md": re.compile(r"例題が\s*約\s*(\d+)\s*題"),
+                 "README.md": re.compile(r"\babout\s+(\d+)\s+explained\s+examples\b")}
+EXAMPLE_ROUND = 10
 # 他モデルとの比較の 2 つの表(提供形態・プロセスカバレッジ)の列ごとの見える字数の上限(リンクは表示の文字だけ数える)。
 # 表は見出しの行で見分ける。英語版は約 3 倍(developer.md §35.18)
 COMPARISON = {"ja": "docs/comparison.md", "en": "docs/en/comparison.md"}
@@ -3471,6 +3480,37 @@ def check_console(root: Path) -> tuple[list[str], list[str]]:
     return errors, notes
 
 
+def example_names(root: Path) -> list[str]:
+    """例題の名前(examples/ の README.md を持つディレクトリ。設定の見本 List_samples を除く)"""
+    top = root / "examples"
+    return sorted(d.name for d in (top.iterdir() if top.is_dir() else [])
+                  if (d / "README.md").is_file() and f"examples/{d.name}" != SAMPLES)
+
+
+def check_counts(root: Path) -> tuple[list[str], list[str]]:
+    errors, notes = [], []
+    n = len(example_names(root))
+    want = (n + EXAMPLE_ROUND // 2) // EXAMPLE_ROUND * EXAMPLE_ROUND
+    for rel, pattern in EXAMPLE_COUNT.items():
+        path = root / rel
+        if not path.exists():
+            errors.append(f"{rel}: not found")
+            continue
+        source = text(path)
+        found = list(pattern.finditer(source))
+        if not found:
+            errors.append(f"{rel}: the sentence that gives the number of examples was not found; if it was reworded, "
+                          f"update EXAMPLE_COUNT in tools/consistency/check.py (developer.md §193.22)")
+        for m in found:
+            if int(m.group(1)) != want:
+                no = source.count("\n", 0, m.start(1)) + 1
+                errors.append(f"{rel}:{no}: says about {m.group(1)} examples, but examples/ has {n}; write {want} "
+                              f"(the number without List_samples, rounded to the nearest {EXAMPLE_ROUND}; "
+                              f"developer.md §193.22)")
+    notes.append(f"info: {n} example(s); the READMEs must say about {want}")
+    return errors, notes
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Consistency checks of the sample settings, the case and example lists, "
                                  "the documents and the scripts (all checks when none is named).")
@@ -3478,12 +3518,12 @@ def main(argv=None) -> int:
     ap.add_argument("what", nargs="*",
                     choices=["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases",
                              "validation", "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc",
-                             "anchors", "tables", "footnotes", "ascii", "console"],
+                             "anchors", "tables", "footnotes", "ascii", "console", "counts"],
                     help="checks to run (default: all)")
     args = ap.parse_args(argv)
     what = args.what or ["samples", "tests", "guide", "toc", "imports", "cicases", "lengths", "usecases",
                          "validation", "emphasis", "testfigs", "math", "dates", "deps", "omp", "pagetoc", "anchors",
-                         "tables", "footnotes", "ascii", "console"]
+                         "tables", "footnotes", "ascii", "console", "counts"]
     errors_all = []
     for name, fn in (("samples", check_samples), ("tests", check_tests), ("guide", check_guide), ("toc", check_toc),
                      ("imports", check_imports), ("cicases", check_cicases), ("lengths", check_lengths),
@@ -3492,7 +3532,7 @@ def main(argv=None) -> int:
                      ("dates", check_dates), ("deps", check_deps), ("omp", check_omp), ("pagetoc", check_pagetoc),
                      ("anchors", check_anchors), ("tables", check_tables), ("footnotes", check_footnotes),
                      ("ascii", check_ascii),
-                     ("console", check_console)):
+                     ("console", check_console), ("counts", check_counts)):
         if name not in what:
             continue
         errors, notes = fn(args.root)

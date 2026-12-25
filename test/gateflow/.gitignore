@@ -1,0 +1,5 @@
+# 生成物(make_gateflow.py が作る入力・計算結果・make_ref.py の作業場所)
+data_*/
+result_*/
+save_*/
+ref_work/
