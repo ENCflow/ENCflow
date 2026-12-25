@@ -111,8 +111,9 @@ def rdir(case, stage):
     return os.path.join(HERE, "result_%s_%s" % (case, stage))
 
 
-def done(case, stage="after"):
-    return os.path.isfile(os.path.join(rdir(case, stage), "H9999.bil"))
+def done(case):
+    """最後の段まで終わったか(Makefile と同じ判定)"""
+    return os.path.isfile(os.path.join(rdir(case, "after"), "H9999.bil"))
 
 
 class Grid:
@@ -145,7 +146,7 @@ def field(case, stage, name):
 
 
 def hmax(case):
-    return np.max([field(case, s, "H9999") for s in ("flood", "after") if done(case, s)], axis=0)
+    return np.maximum(field(case, "flood", "H9999"), field(case, "after", "H9999"))
 
 
 def series(case, kind, n):
@@ -338,9 +339,9 @@ def tables(cases):
             print("%-10s %-30s %4d %4d %+7.2f %+7.2f %6.2f %5.0f%% %5.0f%%" % (c, name[1], len(q), (~k).sum(), q[k].mean(), np.median(q[k]), abs(q[k]).mean(), 100 * (abs(q[k]) < 0.5).sum() / len(q), 100 * (abs(q[k]) < 1).sum() / len(q)))
     print("\nMarks along the Snake River: median difference (m) at the maximum level, and when the computed discharge equals the recorded peak")
     for c in cases:
-        top = mark_levels(c) - o if done(c) else None
+        top = mark_levels(c) - o
         for p, q, y0, y1 in SAME_Q:
-            r = same_discharge(c, [w[0] for w in mi.LINES].index(p) + 1, q) if done(c) else None
+            r = same_discharge(c, [w[0] for w in mi.LINES].index(p) + 1, q)
             if r:
                 k = (y >= y0) & (y < y1) & (x < 425000)
                 print("%-10s %-30s %3d marks, maximum %+.2f, at %4.0f m3/s (%s and %s) %+.2f" % (c, p, k.sum(), np.nanmedian(top[k]), q, *map(clock, r[0]), np.nanmedian((r[1] - o)[k])))
@@ -581,7 +582,7 @@ def fig_shelley(cases):
 
 
 def main():
-    cases = [c for c in mi.CASES if done(c, "flood")]
+    cases = [c for c in mi.CASES if done(c)]
     outflow_table()
     if cases:
         tables(cases)
