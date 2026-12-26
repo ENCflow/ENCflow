@@ -581,8 +581,8 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "abc999f84c4f87cfa82390de9294965e464c8738213d76b3c2007c09f3ae9a0d",
-      "target_sha256": "9d8e6b3555b5848156f02d2e83fcdc17cac5b35cf7ccf530b6d495e0f4c232b1",
+      "source_sha256": "3fda72e1436e979c29598f49c05897db9b9db6869ebab22027ead7414ba2eb2c",
+      "target_sha256": "a5bdf0141f0d551883bde6039208acd15a43ac207aa16f12ee0807a52616448c",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -4307,11 +4307,11 @@
     {
       "source": "examples/meander/README.md",
       "target": "examples/meander/en/README.md",
-      "source_sha256": "bfe24fd2f7198a41db1ed6fc3683f2116e760caa416eb3db6a6669af6bb58ccb",
-      "target_sha256": "46c490fb1347326e2495ec1dd2d2b86ec965a87b49c7cf91ac64c3267f59d41c",
-      "reviewer": "Claude (AI assistant; renumbering only: checked by script that both files differ from the reviewed version only in section and handoff numbers)",
+      "source_sha256": "32fd1a2cd64da7509e8285fcd8e662cb3a8165fe165cfc7a87ce9ccd9130b78c",
+      "target_sha256": "cb9d95a7949f6464c0b7d52cd1bf2d53011bfb0d4ba30b158da5e0133b3ab229",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/meander/figs/feed.png",

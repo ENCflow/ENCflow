@@ -321,7 +321,9 @@ initial floodplain surface (z − z0 > −0.1 m) are excluded.)
   x ≈ 50–100 m, the flow cuts branching grooves into the floodplain. Angle-of-repose avalanching
   (11,857 m³) and the firings of fluv_dzmax (206,170 edges) are the largest of all configurations,
   and the behaviour of this configuration also diverges easily (see "Reproducibility" in the
-  notes).
+  notes). Part of the fines deposited near the banks is carried there by a numerical error, but
+  the narrowing of the channel remains when that error is removed (see
+  "[What this model cannot represent](#what-this-model-cannot-represent-differences-from-the-real-phenomena)").
 
 ### Sediment feed: stopping degradation and raising bars to floodplain level
 
@@ -391,6 +393,17 @@ reads them from the ledgers in the screen output.)
   the streamline curvature, without the lag with which it develops after entering a bend (the
   non-equilibrium adaptation length; in the form of Struiksma et al. 1985, about 10–20 times the
   depth for a Chézy coefficient C = 50 m^1/2/s).
+- **Part of the mixing that carries fines to the banks is a numerical error**: with the default
+  settings, the error of transporting matter on the grid acts as mixing across the flow
+  ([effects of numerical diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact))
+  and carries fines to the slow water near the banks. In the configuration with varying
+  discharge, fixation and suspended fines, removing this error with `f_scalar_flux = 1` in
+  `&list_enc` gives a low-flow width of 15.5 m (13.3 m with the default) and 971 fixed cells
+  (1,249 with the default) at 200 h. Giving the natural transverse mixing of a river as well,
+  with `susp_disp_t = 0.6` in `&list_geomorph`, gives a width of 14.1 m and 965 fixed cells at
+  100 h, between the values with the error only removed (15.4 m, 794) and those of the default
+  (13.0 m, 1,026). The narrowing of the channel by the suspended fines holds with every setting
+  (without them the width is 18.9 m at 100 h and 21.8 m at 200 h).
 - **Two grain components in the bed**: in the configurations of this example bedload and suspended
   sediment have one grain size each, and sorting by grain size and armouring are not represented
   (the ledger of fines treats buried fines as available for entrainment too). The mixed-size bed
