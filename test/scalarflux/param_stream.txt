@@ -1,0 +1,60 @@
+!======================================================================
+! scalarflux 構成 stream: 川より高い両岸(developer.md §252)
+!   岸より 1 m 低い幅 1 セルの川が、北西の角から 45° の向きに流れる。川には濃度 100 mg/L の水を入れる。南西の岸には濃度 0 の
+!   水を薄く流し、水は川をまたぐ斜めのリンクで北東の岸へ渡る。川の水面は岸より低いので、川の物質は岸へ上がらない。
+!   (組み替えが、交差する斜めの流量を、水の届かない高さのセルへ移さないことの検定)。streamoff は、組み替えなし。水の計算は
+!   組み替えの有無によらないので、2 つの計算の終わりの水の状態はバイト一致になる
+!======================================================================
+&list_sysparam
+  dt = 0.4
+  tt = 600
+  dt_disp = 300
+  dt_file = 600
+  dt_recrd = 300
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  fn_wq = '-'
+  dir_data = 'data_scalarflux'
+  dir_result = 'result_stream'
+  dir_save = 'save_stream'
+  f_state_save = 1           ! 検定は state.dat・wq.dat(倍精度)を読む
+  f_output_mode = 2          ! bil(float32)
+  f_out_h = 1
+/
+&list_enc
+  f_scalar_flux = 1          ! スカラーを運ぶ流量の組み替え
+/
+&list_initial
+  h0 = 0.0                   ! 乾いた所に水を入れ始める
+/
+&list_geoinfo
+  nx = 16
+  ny = 16
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z_stream.txt'
+  rn0 = 0.03
+/
+&list_bound_edge
+  f_bc_w = 1                 ! 4 辺とも自由流出
+  f_bc_e = 1
+  f_bc_n = 1
+  f_bc_s = 1
+/
+&list_bound_inflow
+  inflow_cell(:,1,1) = 1, 1  ! 川の上流端
+  inflow_val(:,1,1) = 0, 5.0
+  inflow_val(:,2,1) = 9999, 5.0
+  inflow_cell(:,1,2) = 1, 6  ! 南西の岸(西端の 4 セル)
+  inflow_cell(:,2,2) = 1, 7
+  inflow_cell(:,3,2) = 1, 8
+  inflow_cell(:,4,2) = 1, 9
+  inflow_val(:,1,2) = 0, 0.8
+  inflow_val(:,2,2) = 9999, 0.8
+/
+&list_wq
+  wq_in_conc = 100.0, 0.0    ! 川の水と、岸の水の濃度 (mg/L)
+/

@@ -501,7 +501,10 @@ discharge of the water computation does not change. The procedure is ENCflow's
 own. For every block of 2 × 2 cells it does the following, in this order.
 
 1. If the two crossing diagonal links flow in the same direction, the smaller
-   of the two discharges is moved to the two links along the sides.
+   of the two discharges is moved to the two links along the sides. This is
+   done only if, on both of these links, the water surface of the giving cell
+   (the surface of the flow in a debris flow) is higher than the ground of the
+   receiving one.
 2. Half of the flow that enters through an axis link and leaves through a
    perpendicular axis link is moved to the diagonal link that joins the two
    neighbours directly (the other half is moved by the flow through the
@@ -602,6 +605,13 @@ Limits:
   buildings and structures, part of the mixing with the neighbouring rows
   remains. In a trench along a straight virtual wall, none remains
   (developer.md §251).
+- The rearrangement does not carry a substance to banks higher than the water
+  surface (the condition of step 1). Where a stream one cell wide runs
+  obliquely, thin water on the banks crosses it through the diagonal links,
+  but the substance of the stream does not climb the banks (stream in
+  [test/scalarflux](../../../test/scalarflux/en/README.md)). In turn, on
+  terrain with many steps, more places are left without the rearrangement and
+  keep the mixing.
 - It cannot be used on a grid without diagonal links (`p_diagratio = 0`; the
   run stops at the start).
 
@@ -986,7 +996,7 @@ with a limiter.
 | Case or record | Content | Key points |
 |---|---|---|
 | [test/tracer](../../../test/tracer/en/README.md) | Clean-water front and point-source plume in a straight channel with uniform flow | First-order upwind longitudinal $`u\Delta(1 - Cr)/2`$ and crosswind $`0.293\,u\Delta`$ agree with the theory (ratios 0.93 to 1.05). Crosswind 1/14 with MUSCL |
-| [test/scalarflux](../../../test/scalarflux/en/README.md) | Clouds in a uniform flow (eight directions), trenches along the flow, a uniform concentration in a complex flow | With the rearranged discharge (§3.5), the diffusion across and along the flow agrees with the theory of first-order upwind; the bed of the trench stays within 0.03 mm |
+| [test/scalarflux](../../../test/scalarflux/en/README.md) | Clouds in a uniform flow (eight directions), trenches along the flow, a uniform concentration in a complex flow, a stream one cell wide between high banks, a nested grid | With the rearranged discharge (§3.5), the diffusion across and along the flow agrees with the theory of first-order upwind; the bed of the trench stays within 0.03 mm; the matter in the stream is not carried to banks higher than its water surface |
 | [test/sublattice](../../../test/sublattice/en/README.md) | One-cell gyre and sub-lattice mode in a frictionless closed tank | e-folding time of the sub-lattice mode 87 s (1,094 s with same-parity faces) |
 | [test/dambreak](../../../test/dambreak/en/README.md) | Stoker wet-bed dam break | The treatment of the lateral faces (§4.4 and §4.5) does not change the bore benchmark |
 | [test/diffusion](../../../test/diffusion/en/README.md) | Analytical solution of the diffusion term for a Gaussian jet | Size of the reconstruction smoothing (§4.6) |

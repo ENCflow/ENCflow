@@ -17,13 +17,14 @@ submodule(m_swflow_enc) m_swflow_enc_scalar
   use m_geoinfo, only : t_geoinfo
   use m_boundary, only : t_boundary, e_bc_neumann, e_side_w, e_side_e, e_side_n, e_side_s
   use m_state, only : t_state
-  use m_parallel, only : dcp, par_halo_cell, par_halo_edge, par_warn
+  use m_parallel, only : dcp, par_halo_cell, par_halo_edge, par_edge_merge, par_warn
   use m_secflow, only : secflow_susp   ! 浮遊砂の二次流の輸送の横断流速比 α_s r(§182)
   implicit none
 
-  ! scalar_flux の、2 × 2 のセルごとの印 sx%sfk のビット: 4 つのセルと 6 本の辺がすべて使える(sf_quad)、角のセル
-  ! (a = 左下・b = 右下・c = 左上・d = 右上)のそばの 3 つのセルと 3 本の辺が使える(sf_a〜sf_d)
-  integer, parameter :: sf_quad = 1, sf_a = 2, sf_b = 4, sf_c = 8, sf_d = 16
+  ! scalar_flux の、2 × 2 のセル(a = 左下・b = 右下・c = 左上・d = 右上)ごとの印 sx%sfk のビット。sf_a〜sf_d: 角の
+  ! セルのそばの 3 つのセルと 3 本の辺が使える。sf_xp・sf_xm・sf_yp・sf_ym: 4 つのセルと 6 本の辺がすべて使え、x の正・
+  ! 負、y の正・負の向きの 2 本の辺で、送り手の水面が受け手の地盤より高い
+  integer, parameter :: sf_a = 1, sf_b = 2, sf_c = 4, sf_d = 8, sf_xp = 16, sf_xm = 32, sf_yp = 64, sf_ym = 128
 
 contains
 
@@ -464,7 +465,10 @@ end subroutine
 !   水の収支では打ち消し合うが、物質は隣の列と混ざる。ここでは、リンクの流量を、セルごとの水の収支(出る量 − 入る量)を
 !   変えずに組み替えて、その行き来をなくす。2 × 2 のセルの組 (i,j): a = (i,j)・b = (i+1,j)・c = (i,j+1)・d = (i+1,j+1) で、
 !     (1) 交差する 2 本の斜めの流量のうち、同じ向きに進む分(小さいほうの大きさ m)を、辺に沿う 2 本へ移す
-!         (a → d と c → b なら、a → b と c → d。a → d と b → c なら、a → c と b → d)
+!         (a → d と c → b なら、a → b と c → d。a → d と b → c なら、a → c と b → d)。移す先の 2 本とも、送り手の
+!         水面が受け手の地盤より高いときだけ行う。川を斜めに並ぶ 1 セル幅の列で表すと、川より高い両岸の薄い水が、川を
+!         またぐ斜めのリンクで対岸へ渡る。これを川の流れとの交差とみて解消すると、川の水が、届かない高さの岸へ
+!         運ばれることになる
 !     (2) 軸の辺から入って直角の軸の辺へ出る流れ(a → b → d など)の半分を、2 つの隣を直接結ぶ斜め(a → d)へ移す。
 !         もう半分は、反対側の角のセルを通る流れ(a → c → d)が移す。流れの量は、入る量 × 出る量 ÷ max(その軸から入る
 !         量の合計, 直角の軸へ出る量の合計)
@@ -492,6 +496,8 @@ module subroutine scalar_flux(p, g, s, sx)
   integer :: i, j, k, i1, i2, j1, j2, kk
   integer :: jlo, jhi                    ! 組の行の範囲(1 〜 ny − 1。側方 Neumann の辺では 1 つ外側も)
   real :: ga, gb, gc, gd, fv
+  logical, parameter :: own_s(1:4) = [.false., .false., .false., .true. ]    ! 行 js − 1 の、南の帯のセルの成分
+  logical, parameter :: own_n(1:4) = .false.
 
   ! 開口の動的振り替えの表 fwd の、行 js − 2 の成分 4(build_fwd の冗長構築が作らない)を、隣のランクの値で埋める。
   ! 下の「閉じた開口」の判定が、帯の境でランクによらず同じになるために要る(adv_wide では幅 2 で交換ずみ)
@@ -508,6 +514,9 @@ module subroutine scalar_flux(p, g, s, sx)
     end do
   end do
   !$omp end parallel do
+  ! 隣の帯のセル行 js − 1 の、東西の軸の辺(成分 4)は、その行を持つランクの値にそろえる。格子の外周の面(流出の辺)の
+  ! 値は、行の両側のランクがそれぞれ求めるが、帯の外のエッジの流速を読むので、同じにならないことがある(角の計算が読む)
+  call par_edge_merge(sx%mns, own_s, own_n)
   call par_halo_edge(sx%mns)
 
   ! (1) 組ごとに、使えるかの印と、辺へ移す量を求めてから、辺ごとに足す
@@ -652,7 +661,8 @@ end subroutine
 
 
 ! 組 (i,j) の、組み替えてよい所の印(sf_* のビット和)。水のあるセル(海のセルを含む)どうしで、仮想壁面でなく、開口が
-! 閉じていない辺だけを使う。側方 Neumann の辺の外のセルは、鏡像のセル(1 つ内側)で判定する
+! 閉じていない辺だけを使う。交差の解消は、水を移す先の辺で、送り手の水面が受け手の地盤より高い向きだけ(ステップの頭に
+! 交換した時刻 n の値)。側方 Neumann の辺の外のセルは、鏡像のセル(1 つ内側)で判定する
 function block_state(p, g, s, i, j) result(kk)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
@@ -684,7 +694,12 @@ function block_state(p, g, s, i, j) result(kk)
   cdd = open_link(cc, cd, 5)
   ad = open_link(ca, cd, 8)
   bc = open_link(cb, cc, 6)
-  if (ab .and. ac .and. bd .and. cdd .and. ad .and. bc) kk = kk + sf_quad
+  if (ab .and. ac .and. bd .and. cdd .and. ad .and. bc) then
+    if (above(ca, cb) .and. above(cc, cd)) kk = kk + sf_xp
+    if (above(cb, ca) .and. above(cd, cc)) kk = kk + sf_xm
+    if (above(ca, cc) .and. above(cb, cd)) kk = kk + sf_yp
+    if (above(cc, ca) .and. above(cd, cb)) kk = kk + sf_ym
+  end if
   if (ab .and. ac .and. bc) kk = kk + sf_a
   if (ab .and. bd .and. ad) kk = kk + sf_b
   if (ac .and. cdd .and. ad) kk = kk + sf_c
@@ -707,6 +722,15 @@ contains
     if (chn%have_frw) open_link = chn%frw(ke(k),ie,je) > 0.0
     if (open_link .and. chn%have_fwd) open_link = chn%fwd(ke(k),ie,je) > 0.0
   end function
+
+  ! セル m の水面(土石流が有効なら、流れの表面 z + h + hs)が、セル n の地盤より高いか
+  logical function above(m, n)
+    integer, intent(in) :: m, n
+    real :: es
+    es = s%z(mi(m),mj(m)) + s%h(mi(m),mj(m))
+    if (s%debris_active) es = es + max(s%hs(mi(m),mj(m)), 0.0)
+    above = es > s%z(mi(n),mj(n))
+  end function
 end function
 
 
@@ -714,16 +738,22 @@ end function
 pure subroutine cross_move(sx, i, j)
   type(t_enc_status), intent(inout) :: sx
   integer, intent(in) :: i, j
+  integer :: kk
   real :: d1, d2, m
   sx%sfw(1:2,i,j) = 0.0
-  if (iand(sx%sfk(i,j), sf_quad) == 0) return
+  kk = sx%sfk(i,j)
+  if (iand(kk, sf_xp + sf_xm + sf_yp + sf_ym) == 0) return
   d1 = -sx%mns(1,i,j)                       ! a → d
   d2 = sx%mns(3,i,j)                        ! c → b
   m = sign(min(abs(d1), abs(d2)), d1)
-  if ((d1 > 0.0 .and. d2 > 0.0) .or. (d1 < 0.0 .and. d2 < 0.0)) then
-    sx%sfw(1,i,j) = m
-  else if ((d1 > 0.0 .and. d2 < 0.0) .or. (d1 < 0.0 .and. d2 > 0.0)) then
-    sx%sfw(2,i,j) = m
+  if (d1 > 0.0 .and. d2 > 0.0) then         ! a → b と c → d
+    if (iand(kk, sf_xp) /= 0) sx%sfw(1,i,j) = m
+  else if (d1 < 0.0 .and. d2 < 0.0) then    ! b → a と d → c
+    if (iand(kk, sf_xm) /= 0) sx%sfw(1,i,j) = m
+  else if (d1 > 0.0 .and. d2 < 0.0) then    ! a → c と b → d
+    if (iand(kk, sf_yp) /= 0) sx%sfw(2,i,j) = m
+  else if (d1 < 0.0 .and. d2 > 0.0) then    ! c → a と d → b
+    if (iand(kk, sf_ym) /= 0) sx%sfw(2,i,j) = m
   end if
 end subroutine
 

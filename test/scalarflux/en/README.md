@@ -7,8 +7,9 @@
 Even in a straight flow, the ENC grid exchanges part of the water with the neighbouring rows through the diagonal links, so that matter
 carried by the water (suspended sand, water quality and so on) mixes too much across the flow
 ([explanation](../../../docs/en/users_guide/diagonal_diffusion.md)). `f_scalar_flux = 1` in `&list_enc` rearranges the discharge that
-carries the matter between the links and suppresses this mixing. This test checks it in four settings: clouds of a substance in uniform
-flow, the bed of a trench along the flow, suspended sand with a given lateral mixing, and a uniform concentration in a complex flow.
+carries the matter between the links and suppresses this mixing. This test checks it in five settings: clouds of a substance in uniform
+flow, the bed of a trench along the flow, suspended sand with a given lateral mixing, a uniform concentration in a complex flow, and a
+stream between banks higher than its water surface. It also checks that nested grids and parallel runs do not change the results.
 
 With the rearrangement, the spreading of the cloud across the flow is 0 in flows along the grid axis and at 45°, falls to 0.22–0.33 times
 in the directions between them, and agrees with the theory to the fourth decimal. A trench that deepens by 0.08–0.12 m in 3 minutes
@@ -40,6 +41,12 @@ lateral mixing. Sand of twice the concentration enters only in the middle row (d
 **Figure 2** The pond (pond). (a) Water level at the start and (b) after 300 seconds. Black frames: river one cell wide with levees; red
 line: the levee that disappears at 2 minutes; orange frames: cells with buildings; gray: dry ground.
 
+![Layout: plan and cross-section of the oblique stream between banks higher than its water surface](figs/setup_stream.svg)
+
+**Figure 3** The stream between banks higher than its water surface (stream). (a) Plan. Dark blue: the stream; light blue: the thin water
+on the banks; orange arrow: a diagonal link that connects the cells of the two banks across the stream. (b) Section across the stream
+(after 10 minutes).
+
 | Configuration | Input | What it checks | Grid | Duration |
 |---|---|---|---|---|
 | c01_000 to c01_045 | `param_cloud.txt` | A cloud carried by a uniform flow over a flat bed without friction (1 m deep, 1 m/s). No rearrangement, first-order upwind. Directions 0°, 10°, 22.5°, 35° and 45° | squares of 10 m, 80 × 80 | 100 s, Δt = 1 s |
@@ -50,6 +57,9 @@ line: the levee that disappears at 2 minutes; orange frames: cells with building
 | trench0, trench45 | `param_trench0.txt`, `param_trench45.txt` | A trench 0.25 m deep and one cell wide in a channel of uniform flow (0.5 m deep, slope 0.004, roughness 0.04), along the grid axis and at 45°. The configurations with names ending in off have no rearrangement | squares of 10 m, 170 × 11 and 124 × 124 | 360 s, Δt = 0.8 s |
 | mix, mix1 | `param_mix.txt` | A channel of uniform flow with a level cross-section (0.5 m deep). Sand of twice the equilibrium concentration enters only in the middle row (mix); in mix1 all rows have the equilibrium concentration. `susp_disp_t = 0.6`. mixoff and mixoff1 have no rearrangement | squares of 10 m, 60 × 21 | 20 min, Δt = 0.8 s |
 | pond, pond4 | `param_pond.txt` | A river with levees crosses an uneven pond diagonally; with a levee breach, buildings and dry ground. The concentration is uniform from the start (100 mg/L). pond4 uses `f_opening_dynamic = 4` | 10 m × 8 m, 44 × 34 | 5 min, Δt = 0.4 s |
+| stream | `param_stream.txt` | A stream one cell wide and 1 m below its banks flows at 45°, and thin water on one bank crosses the stream to the other. The water has 100 mg/L in the stream and 0 mg/L on the bank. streamoff has no rearrangement | squares of 10 m, 16 × 16 | 10 min, Δt = 0.4 s |
+| nest | `param_nest.txt` | The terrain and the initial water of the pond with a different (random) concentration in every cell, and a child grid (22 × 22) of the same cell size inside it | 10 m × 8 m, 44 × 34 | 80 s, Δt = 0.4 s |
+| outlet | `param_outlet.txt` | A river with a width leaves through the western edge. The outlet cell lies at the border between the bands of 2 and of 4 ranks. Used only to compare parallel runs | squares of 10 m, 6 × 8 | 1 s, Δt = 0.1 s |
 
 - The cloud is a normal distribution with a standard deviation of 20 m and 100 mg/L at its centre. All four sides are side Neumann edges
   (type 3), so the flow stays uniform to the end, and all the spreading of the cloud is an error of the computed advection (numerical
@@ -59,6 +69,10 @@ line: the levee that disappears at 2 minutes; orange frames: cells with building
   part is where the disturbances from both ends of the channel do not arrive within 360 seconds.
 - In mix the bed is kept from moving (`morfac = 1e-8`). The mixing coefficient of 0.6 is the upper end of the usual range for the lateral
   mixing in rivers (0.15–0.6).
+- In stream, part of the water of the bank does not fall into the stream but crosses it through the diagonal links to the other bank.
+  This is how the ENC grid computes the water where a stream one cell wide runs obliquely; it does not depend on the rearrangement.
+- The child of nest receives the water level, the discharge of the links and the concentration of the parent in a band along its edges
+  (its width is automatic: 4 cells with the rearrangement).
 
 ## Theory
 
@@ -108,6 +122,17 @@ u_* = \sqrt{g}\,n\,U\,h^{-1/6}
 **Uniform concentration.** The rearrangement does not change the water leaving minus the water entering in any cell. The matter carried in
 and out changes in the same proportion as the water, so a uniform concentration stays uniform however complex the flow is.
 
+**Banks higher than the water surface.** In the stream of Figure 3, the links of the stream's flow cross the links that connect the cells
+of the two banks. The rearrangement moves the discharge of two crossing links to the links along the sides and so removes the crossing.
+Here, however, that would carry the water of the stream up to banks higher than its surface. The rearrangement therefore acts only where,
+on the links that receive the discharge, the water surface of the giving cell is higher than the ground of the receiving one. The matter
+of the stream does not climb the banks, and their concentration stays 0. The water is computed before the rearrangement, so its state does
+not depend on it.
+
+**Nested grid.** If the child has the cell size and the time step of the parent, and the values of the parent are put in the band along its
+edges, it computes exactly what the parent computes inside the band. If the band is too narrow, some links inside it would need
+discharges from outside the child grid, and the concentration departs from that of the parent.
+
 ## Checks
 
 The checks are made by `Check_scalarflux.py` (theory, range of the concentration), `restart_check.sh` (restart), `Run.sh` (wrong settings)
@@ -122,15 +147,18 @@ and `Run_MPI.sh` (parallel runs).
 | | trench0off, trench45off | the trench deepens by 0.05 m or more (confirms that this layout detects the extra mixing) |
 | 5 | mix | \|ratio − 1\| ≤ 10⁻³ for the ratio of the coefficient, obtained from the growth of the variance between the 30th and the 50th column, to D_T |
 | 6 | pond, pond4 | in every wet cell, difference between the concentration and 100 mg/L ≤ 10⁻⁴ mg/L; the depth changes by 0.1 m or more in some cell |
-| 7 | pond, trench45 | the final state of a run saved and restarted midway (at 100 s and 180 s) is byte-identical to the straight run |
-| 8 | 4 wrong settings | the run stops at the start and gives the reason (`f_scalar_flux = 2`, a grid without diagonal links `p_diagratio = 0`, a negative mixing coefficient, a coefficient along the flow smaller than the one across it) |
-| 9 | all 35 configurations | the output and saved states of N ranks are byte-identical to the serial run (10 configurations are also compared with 1 rank) |
+| 7 | stream, streamoff | in every cell of the banks, concentration ≤ 10⁻⁶ mg/L; the surface of the stream is 0.2 m or more below the banks, and water has crossed to 20 or more cells of the far bank |
+| | | the final state of the water (`state.dat`, `swflow_enc.dat`) is byte-identical in the two configurations |
+| 8 | nest | in every cell inside the band, the depth and the concentration times the depth are bit-identical to those of the parent at the same place; 100 or more wet cells |
+| 9 | pond, trench45 | the final state of a run saved and restarted midway (at 100 s and 180 s) is byte-identical to the straight run |
+| 10 | 4 wrong settings | the run stops at the start and gives the reason (`f_scalar_flux = 2`, a grid without diagonal links `p_diagratio = 0`, a negative mixing coefficient, a coefficient along the flow smaller than the one across it) |
+| 11 | all 39 configurations | the output and saved states of N ranks are byte-identical to the serial run (11 configurations are also compared with 1 rank) |
 
 ## Results
 
 ![Shape of the clouds, numerical diffusion across the flow against its direction, change of the bed of the trench, spreading of the extra sand](figs/result.svg)
 
-**Figure 3** (a) The clouds after 100 seconds in the flow at 22.5°. The lines are the contours of the concentration at 1 and 2 standard
+**Figure 4** (a) The clouds after 100 seconds in the flow at 22.5°. The lines are the contours of the concentration at 1 and 2 standard
 deviations; the dashed lines are the ellipses of normal distributions with the variances of the theory. (b) Coefficient of the numerical
 diffusion across the flow against the direction of the flow. (c) Change of the bed from 180 to 360 seconds (distribution across the
 flow). (d) Standard deviation of the distribution of the extra sand across the flow.
@@ -149,7 +177,7 @@ equal the theory to the fourth decimal, without and with the rearrangement.
 - The spreading along the flow grows at 35° and 45°, because a diagonal link carries the substance over a longer distance at once and its
   error along the flow is larger by that much. Even so, the peak concentration stays higher with the rearrangement in every direction
   (it starts at 100 mg/L and would stay at 100 without any error).
-- The contours in Figure 3 (a) differ slightly from the dashed ellipses because the distribution after 100 seconds is not normal. The
+- The contours in Figure 4 (a) differ slightly from the dashed ellipses because the distribution after 100 seconds is not normal. The
   variances used in the check agree with the theory.
 
 **The other checks.**
@@ -164,21 +192,29 @@ equal the theory to the fourth decimal, without and with the rearrangement.
 | | trench and rows next to it without the rearrangement: along the axis | −0.117 m, +0.056 m | trench ≤ −0.05 m |
 | | at 45° | −0.080 m, +0.039 m | trench ≤ −0.05 m |
 | 5 | ratio of the lateral mixing coefficient to the theory (0.0405 m²/s) | 0.9995 | 1 ± 10⁻³ |
-| 6 | difference of the concentration in the pond from 100 mg/L, largest change of the depth | 0 mg/L, 0.91 m | 10⁻⁴, at least 0.1 m |
+| 6 | difference of the concentration in the pond from 100 mg/L, largest change of the depth | 0 mg/L, 0.90 m | 10⁻⁴, at least 0.1 m |
+| 7 | largest concentration on the banks: without, with | 0, 0 mg/L | 10⁻⁶ mg/L |
+| | smallest height of the banks above the surface of the stream, wet cells on the far bank | 0.31 m, 35 | at least 0.2 m, at least 20 |
+| 8 | largest difference between child and parent: depth, concentration times depth | 0, 0 | 0 |
 
 - In mix without the rearrangement, the mixing coefficient is 2.0 m²/s, 49 times the given one. Without the rearrangement, the lateral
   mixing of a river is hidden by the numerical diffusion and does not show in the results.
-- The restart (check 7) and the wrong settings (check 8) behave as expected. The parallel run (check 9) with 2 ranks is byte-identical to
-  the serial run and to 1 rank.
+- In stream, the water of the bank falls into the stream and dilutes it from 100 to 87 mg/L, equally without and with the rearrangement.
+- The restart (check 9) and the wrong settings (check 10) behave as expected. The parallel runs (check 11) with 2 and 4 ranks are
+  byte-identical to the serial run and to 1 rank.
 
 ## Limitations
 
 - **In flows along neither the grid axis nor 45°, some of the extra mixing remains**: at most 0.096 UΔ with first-order upwind, and
   10–20 % of that with MUSCL.
 - **The numerical diffusion along the flow is not suppressed.** In directions close to 45° it grows (table above).
-- Only uniform flows are compared with a theory. At the water's edge, and around the ends and corners of levees, buildings and structures,
-  some links are left out of the rearrangement and part of the extra mixing remains. The pond only checks that a uniform concentration is
-  kept.
+- Only uniform flows are compared with a theory. At the water's edge, at banks higher than the water surface, and around the ends and
+  corners of levees, buildings and structures, some links are left out of the rearrangement and part of the extra mixing remains. The pond
+  only checks that a uniform concentration is kept.
+- In outlet, the Runge-Kutta method that skips stages where it can is switched off (`f_adaptive_runge = 0`), because with the default the
+  water itself depends on the number of ranks in this layout (by up to 2×10⁻⁴ of the depth). This is an error unrelated to the
+  rearrangement; it can occur in a run that starts with moving water and has a river with a width leaving through the western or eastern
+  edge.
 - The trench test is a simple condition in which only settling and entrainment balance. Whether the width and depth of a scour channel in
   a real river agree with measurements is the subject of the
   [example breach_mississippi](../../../examples/breach_mississippi/en/README.md).
@@ -191,7 +227,7 @@ equal the theory to the fourth decimal, without and with the rearrangement.
 
 ```bash
 make                 # links to encflow / encflow_mpi
-./Run.sh             # serial, about 30 seconds (4 cores)
+./Run.sh             # serial, about 40 seconds (4 cores)
 ./Run_MPI.sh 2       # MPI
 python3 Fig.py       # figures (needs numpy and matplotlib; python3 Fig.py en for the English ones)
 ```

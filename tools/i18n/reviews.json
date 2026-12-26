@@ -275,8 +275,8 @@
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
       "target": "docs/en/users_guide/diagonal_diffusion.md",
-      "source_sha256": "23a783998224fde67c7470c608f4ff417d52837d724a3341556e8ef718570fa5",
-      "target_sha256": "e7c14f4da55ccd4f2579a32f432acb73fa9c2bbb08d803314c8b84471bec2f83",
+      "source_sha256": "773fb122e7db8cce3d58662fb96aa24d03a06fcc9ff2b2574b1613de3b1bcb80",
+      "target_sha256": "f1fbcfef84a95e5ee169497594a3e19546f6ec838dbda7a64b35dc396d0d6d34",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -464,20 +464,20 @@
     {
       "source": "docs/users_guide/nest.md",
       "target": "docs/en/users_guide/nest.md",
-      "source_sha256": "5e2527563aa6f942aedc9c108f1509d115c2975ef11e6dc033e6b0ccaee29ff1",
-      "target_sha256": "d2599c10b84474319a93696fd18a0add6ec328dc05743f9f6b793be565766f8c",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "7091a0603ff8303f6b310d3602beb69a3b2ef240b1693a958e7397457816ecb4",
+      "target_sha256": "076b99f6602df12ab425d100177051f08a821af662ddbf25fc1c4807f4990ffe",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/nest_models.md",
       "target": "docs/en/users_guide/nest_models.md",
-      "source_sha256": "0636f3f3305cb32ec8a4e9cddc179a5256eeb333f310fce77bb06ad13e410d8e",
-      "target_sha256": "789c17d71e2a096d43ff40d05e4e26ee7995bcb8a2802682a48b63965dc9548e",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "431d0addf4e5a05c01d2269a12c8aef0b069099148ac8c7c826ef0f58ab182a5",
+      "target_sha256": "f1e06248f0ce18f453f4cfe7b45d39bb4b126a9e097189d5fc1e00069ca90d4a",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/nonhydrostatic.md",
@@ -7205,8 +7205,8 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "c2a05adab78c118466334718cccdb30c53f70f36e9c3f9faa70316a5119ebff6",
-      "target_sha256": "0df7a668ad2e5c1606e59216c7765c36405d878414839a7b6264e297eae23043",
+      "source_sha256": "fe79228d31fc6ab0d835978ae8b3ddb807481fd079b8799b52d5b1187c34cc38",
+      "target_sha256": "29b31bb1b53ee9977485e2ec1896f74c4c0ee06fada37df29e1df6edc2107d3c",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -10499,8 +10499,8 @@
     {
       "source": "test/scalarflux/README.md",
       "target": "test/scalarflux/en/README.md",
-      "source_sha256": "1fbc7b007561f0549dc4a85c0cc7b351142c8dd3f513f85fcc860734192f1566",
-      "target_sha256": "51666b41a3a78d9d542b7fad4175db00dcf8d2d64f883a5d8380be291046519b",
+      "source_sha256": "acef8f425c36741a3837fd35b5db75128bedbef36efc7c93498d4c455f8506dd",
+      "target_sha256": "c21bb92a1824fef90def9c3d8ea52c2470af1ec038352e5f092b94b1dab52274",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -10526,11 +10526,20 @@
     {
       "source": "test/scalarflux/figs/setup_pond.webp",
       "target": "test/scalarflux/en/figs/setup_pond.webp",
-      "source_sha256": "4527c06a020c18b82b3735ad512c9e96d2c67e3fcc4145c68ee08085d93ec4b6",
-      "target_sha256": "9df3bde18f0f7d49742343cdc496de5597c6f944adffbc83403cda817e9c481a",
+      "source_sha256": "8522577896ff04745be1ee22c0135aed2471be9fc2bb9c77c45d52c570f87e99",
+      "target_sha256": "72e093bbe6029e83e07e02a410ba9abf69fc33be77e8bcc8cc9ae5664aa6b888",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
+    },
+    {
+      "source": "test/scalarflux/figs/setup_stream.svg",
+      "target": "test/scalarflux/en/figs/setup_stream.svg",
+      "source_sha256": "9c05df0d17553a877e118b2e98c0cf8a1b547eba7e147c491f01f7e3b79b7afe",
+      "target_sha256": "6d2f725a17e71bd6212638f0f7421af1103511a21e28d94ea6d23062ba424edf",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "test/secsusp/README.md",

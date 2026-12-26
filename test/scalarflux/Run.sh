@@ -1,7 +1,7 @@
 #!/bin/bash
 # scalarflux: スカラーを運ぶ流量の組み替え(f_scalar_flux)と浮遊砂の横の混合(susp_disp_t)の検定(逐次実行。developer.md §252)
 #   ./Run.sh
-# make_scalarflux.py が param_*.txt から作る 35 構成を回して(互いに独立なので、コアの数だけ 1 スレッドで同時に)、
+# make_scalarflux.py が param_*.txt から作る 39 構成を回して(互いに独立なので、コアの数だけ 1 スレッドで同時に)、
 # Check_scalarflux.py が理論と比べる。続けて、保存と再開(restart_check.sh)と、誤った設定が開始時に止まることを確かめる。
 # reference は持たない。結果は result_serial/・save_serial/ にも複製する(Run_MPI.sh のバイト比較用)
 sdir=$(dirname "$(readlink -f "$0")")

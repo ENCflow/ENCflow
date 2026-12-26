@@ -5,8 +5,8 @@
                                       wrk_param_<構成>.txt を作る
   python3 make_scalarflux.py list     構成の名前を並べて表示する
 
-設定の本体は param_cloud.txt・param_trench0.txt・param_trench45.txt・param_mix.txt・param_pond.txt で、構成ごとに違う行だけを
-書き換える。定数は Check_scalarflux.py・Fig.py もここから読む
+設定の本体は param_cloud.txt・param_trench0.txt・param_trench45.txt・param_mix.txt・param_pond.txt・param_stream.txt・
+param_nest.txt・param_outlet.txt で、構成ごとに違う行だけを書き換える。定数は Check_scalarflux.py・Fig.py もここから読む
 """
 import math
 import os
@@ -50,6 +50,16 @@ MH, MWF, MAT = 0.5, 0.002, 0.6                   # 水深 (m)、沈降速度 (m/
 
 # ---- 込み入った流れの池: 起伏・堤防つきの斜めの川・破堤口・家屋・乾湿。濃度は初めから一様
 PNX, PNY, PDX, PDY, PC = 44, 34, 10.0, 8.0, 100.0
+
+# ---- 川より高い岸: 45° に走る幅 1 セルの川と、川を横切る向き(北東)へ緩く下がる両岸
+SN, SDX, SSL, SSB, SDEP = 16, 10.0, 4.0e-3, 0.01, 1.0     # 一辺のセル数、格子幅 (m)、川に沿う勾配、岸の横の勾配、川床と岸の高低差 (m)
+
+# ---- 入れ子の格子: 池の地形と初めの水の親と、同じ格子幅の子。子の北西の角のセルの親での位置と、子の列数・行数
+NI, NJ, NNX, NNY = 14, 6, 22, 22
+
+# ---- 帯の境にある川の出口: 出口の側から順に、川のセルの (行, 列)
+ONX, ONY = 6, 8
+ORIV = ((4, 1), (3, 2), (2, 3), (1, 4))
 
 
 def vel(h):
@@ -116,7 +126,38 @@ def pond():
     out("bank_pond.txt", grid(PNX, PNY, lambda j, i: 1.4 if (j, i) in river else -999.0), "%.2f")
 
 
-CASES = list(CLOUD) + ["trench0", "trench0off", "trench45", "trench45off", "mix", "mix1", "mixoff", "mixoff1", "pond", "pond4"]
+def stream():
+    s = lambda j, i: (i + j - 1) * SDX / math.sqrt(2.0)       # noqa: E731  川に沿う距離
+    w = lambda j, i: (i - j) * SDX / math.sqrt(2.0)           # noqa: E731  川からの横の距離(北東が正)
+    out("z_stream.txt", grid(SN, SN, lambda j, i: -SSL * s(j, i) + (0.0 if i == j else SDEP - SSB * w(j, i))))
+
+
+def nest():
+    """濃度の乱数と、親の入力の数の並びから切り出した子の入力"""
+    rng = random.Random(5)
+    out("c_nest.txt", grid(PNX, PNY, lambda j, i: rng.uniform(0.0, 200.0)), "%.4f")
+    for src, name in (("z_pond", "z_nestc"), ("h_pond", "h_nestc"), ("c_nest", "c_nestc")):
+        with open(os.path.join(OUT, src + ".txt")) as f:
+            rows = [r.split() for r in f][NJ - 1:NJ - 1 + NNY]
+        out(name + ".txt", [r[NI - 1:NI - 1 + NNX] for r in rows], "%s")
+    with open(os.path.join(HERE, "wrk_nest.txt"), "w", encoding="utf-8") as f:       # 格子の一覧: 番号、親、設定、比、Δt の比、位置
+        f.write("1 0 wrk_param_nest.txt\n2 1 wrk_param_nestc.txt 1 1 %d %d\n" % (NI, NJ))
+
+
+def outlet():
+    riv = lambda j, i: (j, i) in ORIV                         # noqa: E731
+    bank = lambda j, i: j == 5 and i <= 4                     # noqa: E731  出口の南の、水位の高い岸
+    low = lambda j, i: j == 4 and 2 <= i <= 4                 # noqa: E731  出口の東の低い所
+    out("z_outlet.txt", grid(ONX, ONY, lambda j, i: 0.5 * (i - 1) if riv(j, i) else 1.2 + 0.1 * i if bank(j, i)
+                             else -0.5 if low(j, i) else 3.0), "%.2f")
+    out("h_outlet.txt", grid(ONX, ONY, lambda j, i: 1.0 if riv(j, i) else 0.8 if bank(j, i) else 0.2 if low(j, i) else 0.0), "%.2f")
+    out("c_outlet.txt", grid(ONX, ONY, lambda j, i: 10.0 * i + 7.0 * (j - 1)), "%.1f")
+    out("rw_outlet.txt", grid(ONX, ONY, riv), "%d")
+    out("width_outlet.txt", grid(ONX, ONY, lambda j, i: 6.0 if riv(j, i) else 0.0), "%.1f")
+
+
+CASES = list(CLOUD) + ["trench0", "trench0off", "trench45", "trench45off", "mix", "mix1", "mixoff", "mixoff1", "pond", "pond4",
+                       "stream", "streamoff", "nest", "outlet"]
 
 
 def write(case, base, reps):
@@ -160,6 +201,16 @@ def main():
     pond()
     write("pond", "pond", [])
     write("pond4", "pond", [("  f_opening_dynamic = ", "  f_opening_dynamic = 4")])
+    stream()
+    write("stream", "stream", [])
+    write("streamoff", "stream", off)
+    nest()
+    write("nest", "nest", [])
+    write("nestc", "nest", [("  dir_result = ", "  dir_result = 'result_nest/child'"), ("  dir_save = ", "  dir_save = 'save_nest/child'"),
+                            ("  fn_nest = ", "  fn_nest = ''"), ("  nx = ", "  nx = %d" % NNX), ("  ny = ", "  ny = %d" % NNY)]
+          + [("  %s = " % k, "  %s = '%s_nestc.txt'" % (k, v)) for k, v in (("fn_z", "z"), ("fn_hinit", "h"), ("fn_wq_c0", "c"))])
+    outlet()
+    write("outlet", "outlet", [])
 
 
 if __name__ == "__main__":

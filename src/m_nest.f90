@@ -279,6 +279,7 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
   integer :: r, i, j, nb_req, f, nin, ip, jp
   integer :: nsea(2)                           ! 海セル数 [子の帯, 置換対象の親セル](全ランク和)
   logical :: open(1:4)
+  logical :: sfl                               ! 子が、組み替えた流量で物質を運ぶか(f_scalar_flux = 1。§252)
   character(len=32) :: tag
   character(len=256) :: msg
   associate (n => nt%g(c))
@@ -332,6 +333,8 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
     ! chichibu(スキーム 3)= 3 で全ステップビット一致、2 では不一致
     ! 壁の角の規則(f_opening_dynamic = 4。§232)は、斜めのエッジの重み c を、両端のセルのさらに 1 つ外まで見て決める。
     ! 風上側 2 本目のエッジの c も読むので、帯は 4 が必要
+    ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§252)は、内部のセルに接するリンクの流量を、1 つ外のリンクの流量
+    ! からも作るので、流れが運ぶ物質があるときは、どの場合も 1 セル広げる
     if (n%nest_bc == 3) then
       ! Flather 放射(§15): 帯なし。子の開いた辺(f_bc_* = 2)の外縁セルを外部データ付き
       ! 放射境界として登録し、prolong が各サブステップの開始時刻の親の値を書く。
@@ -353,8 +356,14 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
       nb_req = 2
       if (opt%f_advection_scheme >= 2) nb_req = 3
       if (opt%fwd_corner) nb_req = 4
+      sfl = opt%f_scalar_flux > 0 .and. (sc%sed_active .or. sc%wq_active .or. sc%salt_active .or. sc%dw_active &
+                                         .or. sc%bd_active)
+      if (sfl) nb_req = nb_req + 1
       if (n%nb == 0) then
         n%nb = nb_req
+      else if (n%nb < nb_req .and. sfl) then
+        call par_stop(trim(tag)//": nest_nb = "//itoa(n%nb)//" is too narrow for f_scalar_flux = 1 (needs >= "// &
+                      itoa(nb_req)//"; 0 = auto)")
       else if (n%nb < nb_req .and. opt%fwd_corner) then
         call par_stop(trim(tag)//": nest_nb = "//itoa(n%nb)//" is too narrow for f_opening_dynamic = 4 (needs >= "// &
                       itoa(nb_req)//"; 0 = auto)")

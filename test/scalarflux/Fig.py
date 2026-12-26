@@ -2,7 +2,7 @@
 """test/scalarflux の図: スカラーを運ぶ流量の組み替え(f_scalar_flux)と、浮遊砂の横の混合(susp_disp_t)。
 
   python3 Fig.py        → figs/setup.svg(雲・溝・横の混合の配置)・figs/setup_pond.webp(池の配置)・
-                          figs/result.svg(雲の広がり・溝の河床・横の混合)
+                          figs/setup_stream.svg(水面より高い岸に挟まれた川)・figs/result.svg(雲の広がり・溝の河床・横の混合)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の条件(make_scalarflux.py と data_scalarflux/)から描く。結果図は ./Run.sh の結果(result_<構成>/・
@@ -148,6 +148,55 @@ def setup_pond():
     F.save(fig, 'setup_pond.webp')
 
 
+def setup_stream():
+    n = M.SN
+    h, z = (np.array(a) for a in C.state('stream', n)[:2])
+    fig, (a, b) = F.figure(1, 2, width=10.0, height=4.4, gridspec_kw=dict(width_ratios=[1.0, 1.25]))
+
+    # (a) 平面
+    F.rect(a, 0, 0, n, n, F.GROUND)
+    for j, i in zip(*np.nonzero(h > 1.0e-3)):
+        F.rect(a, i, j, 1, 1, F.WATER_LINE if i == j else F.WATER)
+    F.cellgrid(a, 0, n, 0, n, color='white')
+    F.arrow(a, (-1.6, -1.6), (0.3, 0.3))
+    F.arrow(a, (-2.6, 7.0), (-0.1, 7.0))
+    F.label(a, -1.9, -1.5, T('川の水\n100 mg/L', 'stream water\n100 mg/L'), ha='right', va='center')
+    F.label(a, -2.8, 7.0, T('岸の水\n0 mg/L', 'bank water\n0 mg/L'), ha='right', va='center')
+    k = 7                                        # 川をまたぐリンク: 南西の岸のセル (行 k + 1, 列 k) から北東の岸のセル (行 k, 列 k + 1) へ
+    F.arrow(a, (k + 0.5, k + 1.5), (k + 1.5, k + 0.5), color=F.SERIES[1], lw=2.4)
+    F.note(a, n - 0.4, 0.5, T('北東の岸', 'north-eastern bank'), ha='right', va='top')
+    F.note(a, 0.6, n - 0.5, T('南西の岸', 'south-western bank'), ha='left', va='bottom')
+    a.set_xlim(-0.2, n)
+    a.set_ylim(n, -0.2)
+    a.set_aspect('equal')
+    a.set_xticks([0, 4, 8, 12, 16])
+    a.set_yticks([0, 4, 8, 12, 16])
+    a.set_title(T('(a) 平面(1 マス = 10 m)', '(a) Plan (one square = 10 m)'), pad=14)
+    a.set_xlabel(T('列(縦の目盛りは行。下が南)', 'column (vertical axis: row, south is down)'))
+
+    # (b) 断面: 川のセル (9, 9) と、川からの距離が同じ向きに並ぶ両岸のセル。高さは川の床から
+    m, half = 8, 4
+    cells = [(m - w // 2, m + (w + 1) // 2) for w in range(-half, half + 1)]          # (行, 列)。列 − 行 = w
+    zb = np.array([z[c] + M.SSL * (sum(c) - 2 * m) * M.SDX / SQ2 for c in cells]) - z[m, m]        # 川に沿う勾配の分を除く
+    eta = zb + np.array([h[c] for c in cells])
+    x = np.arange(-half, half + 1)
+    F.section(b, x, zb, eta, zmin=-0.3)
+    F.dim(b, (0, 0), (0, h[m, m]), '%.2f m' % h[m, m], offset=(0.0, 0.0))
+    F.dim(b, (-0.62, eta[half]), (-0.62, zb[half - 1]), '%.2f m' % (zb[half - 1] - eta[half]), offset=(-0.75, -0.02))
+    b.annotate('', xy=(1, eta[half + 1] + 0.03), xytext=(-1, eta[half - 1] + 0.03),
+               arrowprops=dict(arrowstyle='-|>', color=F.SERIES[1], lw=2.2, shrinkA=0, shrinkB=0, mutation_scale=13, connectionstyle='arc3,rad=-0.25'))
+    F.label(b, 0.1, 1.22, T('川をまたぐ斜めのリンク', 'diagonal link across the stream'), ha='center', va='bottom')
+    F.note(b, -half - 0.4, eta[0] + 0.04, T('薄い水(数 mm)', 'thin water (a few mm)'), ha='left', va='bottom')
+    b.set_xlim(-half - 0.5, half + 0.5)
+    b.set_ylim(-0.3, 1.55)
+    b.set_xticks(x)
+    b.set_title(T('(b) 川を横切る断面(10 分後)', '(b) Section across the stream (after 10 minutes)'), pad=14)
+    b.set_xlabel(T('川から数えた列(右が北東)', 'line counted from the stream (right: north-east)'))
+    b.set_ylabel(T('川の床からの高さ (m)', 'height above the bed of the stream (m)'))
+    fig.tight_layout()
+    F.save(fig, 'setup_stream.svg')
+
+
 # ---------------------------------------------------------------------
 # 結果
 # ---------------------------------------------------------------------
@@ -242,4 +291,5 @@ def result():
 if __name__ == '__main__':
     setup()
     setup_pond()
+    setup_stream()
     result()

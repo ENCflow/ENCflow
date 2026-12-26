@@ -1,0 +1,55 @@
+!======================================================================
+! scalarflux 構成 outlet: 帯の境にある川の出口(developer.md §252)
+!   幅 6 m の川(セルは 10 m)が斜めに流れて、西の辺から自由に流れ出る。出口のセルは、2・4 ランクで計算するときの帯の最後の行に
+!   あり、角で曲がる流れの組み替えが、出口の面の流量を読む。結果がランクの数によらないことの検定で、ほかの判定には使わない。
+!   f_adaptive_runge = 0 にするのは、既定(1)では、この配置で、水の計算そのものがランクの数によって変わるため(水深の差は
+!   相対で 2e-4 まで。組み替えとは関係がない、別の誤り。handoff 00dx)
+!======================================================================
+&list_sysparam
+  dt = 0.1
+  tt = 1
+  dt_disp = 1
+  dt_file = 1
+  dt_recrd = 1
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_channel = '-'
+  fn_enc = '-'
+  fn_wq = '-'
+  dir_data = 'data_scalarflux'
+  dir_result = 'result_outlet'
+  dir_save = 'save_outlet'
+  f_state_save = 1
+  f_output_mode = 2          ! bil(float32)
+  f_out_h = 1
+/
+&list_enc
+  f_scalar_flux = 1          ! スカラーを運ぶ流量の組み替え
+  f_adaptive_runge = 0       ! 冒頭の注釈を参照
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h_outlet.txt'
+  u0 = -2.7                  ! 南西向きの速い流れから始める
+  v0 = 2.7
+/
+&list_geoinfo
+  nx = 6
+  ny = 8
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'z_outlet.txt'
+  rn0 = 0.03
+  fn_rw = 'rw_outlet.txt'    ! 川のセル
+/
+&list_channel
+  fn_width = 'width_outlet.txt'
+/
+&list_bound_edge
+  f_bc_w = 1                 ! 自由流出
+/
+&list_wq
+  fn_wq_c0 = 'c_outlet.txt'  ! 初めの濃度 (mg/L)
+/

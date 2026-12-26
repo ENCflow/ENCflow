@@ -1,0 +1,48 @@
+!======================================================================
+! scalarflux 構成 nest: 入れ子の格子(developer.md §252)
+!   池(pond)の地形と初めの水で、濃度をセルごとの乱数にした親(44 × 34)の中に、同じ格子幅・同じ Δt の子(22 × 22)を置く
+!   (親から子への一方向)。子の外周の帯(幅は自動)には、親の水位・リンクの流量・濃度が入る。帯が十分に広ければ、帯の
+!   内側の水深と濃度は、親の同じ場所とビット一致になる(組み替えは 1 つ外のリンクの流量も使うので、帯の幅が 1 セル増える
+!   ことの検定)。make_scalarflux.py が、親と子の設定(wrk_param_nest.txt・wrk_param_nestc.txt)と、格子の一覧 wrk_nest.txt を作る
+!======================================================================
+&list_sysparam
+  dt = 0.4
+  tt = 80
+  dt_disp = 80
+  dt_file = 80
+  dt_recrd = 80
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  fn_wq = '-'
+  fn_nest = 'wrk_nest.txt'
+  dir_data = 'data_scalarflux'
+  dir_result = 'result_nest'
+  dir_save = 'save_nest'
+  f_state_save = 1           ! 検定は state.dat・wq.dat(倍精度)を読む
+  f_output_mode = 2          ! bil(float32)
+  f_out_h = 1
+/
+&list_enc
+  f_scalar_flux = 1          ! スカラーを運ぶ流量の組み替え
+/
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h_pond.txt'
+/
+&list_geoinfo
+  nx = 44
+  ny = 34
+  dx = 10.0
+  dy = 8.0
+  f_ztype = 1
+  fn_z = 'z_pond.txt'
+  rn0 = 0.03
+/
+&list_wq
+  fn_wq_c0 = 'c_nest.txt'    ! 初めの濃度 (mg/L)
+/
+&list_nest
+  nest_bc = 2                ! 帯に水位とリンクの流量を与える(この項は子だけが読む)
+  nest_fb = 0                ! 一方向
+/

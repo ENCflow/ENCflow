@@ -14,6 +14,10 @@
   (5) 横の混合    mix の余分な砂の横断分散の増え方から求めた混合の係数が、D_T = α_T h u* と TOL_D 倍以内で一致
   (6) 一様な濃度  pond・pond4 の濃度が、どの出力でも、水のあるすべてのセルで 100 mg/L から TOL_C mg/L 以内。水が動いて
                   いること(終わりの水位の変化が MIN_H m 以上)も確かめる
+  (7) 川より高い岸  stream の、川の水面より高い岸のどのセルでも、濃度が TOL_B mg/L 以下。川の水面が岸より MIN_B m 以上低く、
+                  岸の水が川を越えて対岸へ渡っていることと、水の計算が組み替えの有無によらない(streamoff と保存した水の
+                  状態がバイト一致)ことも確かめる
+  (8) 入れ子の格子  nest の子の、帯の内側(外周の NB セルを除く)の水深と濃度が、親の同じ場所とビット一致
 終了コード: 0 = すべて合格、1 = 不合格がある
 """
 import array
@@ -32,6 +36,8 @@ TOL_X, TOL_V, TOL_M = 1.0e-6, 1.0e-5, 1.0e-6
 TOL_Z, MIN_Z = 1.0e-4, 0.05
 TOL_D = 1.0e-3
 TOL_C, MIN_H = 1.0e-4, 0.1
+TOL_B, MIN_B, NFAR = 1.0e-6, 0.2, 20              # 岸の濃度の許容 (mg/L)、川の水面と岸の高低差の下限 (m)、対岸の水のあるセルの数の下限
+NB = 4                                           # 子の、親の値を入れる帯の幅(f_scalar_flux = 1 と既定の移流のとき。セル)
 WIN0 = (120, 124)                                # trench0 の判定の区間(列)
 WIN45 = (170, 176)                               # trench45 の判定の区間(i + j)
 WINM = (30, 50)                                  # mix の判定の区間(列)
@@ -53,16 +59,17 @@ def bil(case, name, k, nx):
     return [a[i:i + nx].tolist() for i in range(0, len(a), nx)]
 
 
-def state(case, nx):
-    """save_<case>/state.dat の h, z, hrs, hg, sd, hs の行の並び(倍精度。ゼロ抑制 RLE。developer.md §7)"""
+def state(case, nx, fname="state.dat", narr=6):
+    """save_<case>/<fname> の初めの narr 個の配列の、行の並び(倍精度。ゼロ抑制 RLE。developer.md §7)。state.dat は
+    h, z, hrs, hg, sd, hs の順、wq.dat の 1 つ目は柱状量(濃度 × 水深)"""
     def rec(f):
         n = struct.unpack("<i", f.read(4))[0]
         p = f.read(n)
         assert struct.unpack("<i", f.read(4))[0] == n, "record marker mismatch"
         return p
     out = []
-    with open(os.path.join(HERE, "save_%s" % case, "state.dat"), "rb") as f:
-        for _ in range(6):
+    with open(os.path.join(HERE, "save_%s" % case, fname), "rb") as f:
+        for _ in range(narr):
             n, nrun = struct.unpack("<2q", rec(f))
             runs = struct.unpack("<%dq" % (2 * nrun), rec(f))
             p = rec(f)
@@ -241,10 +248,53 @@ def check_pond():
               "water moved (depth changed by up to %.2f m)" % (case, w, M.PC, TOL_C, wet, dh))
 
 
+# ---------------------------------------------------------------- 川より高い岸
+def stream(case):
+    """川の、水面と両隣の岸の高低差の最小 (m)、川の濃度の最小と最大、岸の濃度の最大 (mg/L)、対岸(北東)の水のあるセルの数"""
+    n = M.SN
+    h, z = state(case, n)[:2]
+    q = state(case, n, "wq.dat", 1)[0]
+    conc = lambda j, i: q[j][i] / h[j][i]                     # noqa: E731
+    gap = min(z[j][i] - z[k][k] - h[k][k] for k in range(n) for j, i in ((k, k + 1), (k + 1, k)) if k + 1 < n)
+    river = [conc(k, k) for k in range(n)]
+    bank = [(j, i) for j in range(n) for i in range(n) if i != j and h[j][i] > 0.0]
+    return gap, min(river), max(river), max(conc(j, i) for j, i in bank), sum(i > j and h[j][i] > 1.0e-3 for j, i in bank)
+
+
+def check_stream():
+    print("== a stream below its banks")
+    for case, name in (("stream", "option on"), ("streamoff", "option off")):
+        gap, lo, hi, bank, far = stream(case)
+        judge(bank <= TOL_B and gap >= MIN_B and far >= NFAR,
+              "(7) %-10s: at most %.1e mg/L on the banks (limit %.0e), %.1f-%.1f mg/L in the stream; its surface is %.2f m below the "
+              "banks, and the water of the bank has crossed it (%d wet cells on the far bank)" % (name, bank, TOL_B, lo, hi, gap, far))
+    same = []
+    for name in ("state.dat", "swflow_enc.dat"):
+        a, b = (open(os.path.join(HERE, "save_%s" % c, name), "rb").read() for c in ("stream", "streamoff"))
+        same.append(a == b)
+    judge(all(same), "(7) the saved state of the water (state.dat, swflow_enc.dat) is identical with and without the option")
+
+
+# ---------------------------------------------------------------- 入れ子の格子
+def check_nest():
+    print("== nested grid of the same cell size")
+    pick = lambda a: [r[M.NI - 1:M.NI - 1 + M.NNX] for r in a[M.NJ - 1:M.NJ - 1 + M.NNY]]      # noqa: E731
+    worst, wet = [], 0
+    for fname in ("state.dat", "wq.dat"):
+        p, c = pick(state("nest", M.PNX, fname, 1)[0]), state(os.path.join("nest", "child"), M.NNX, fname, 1)[0]
+        cells = [(j, i) for j in range(NB, M.NNY - NB) for i in range(NB, M.NNX - NB)]
+        worst.append(max(abs(c[j][i] - p[j][i]) for j, i in cells))
+        wet = sum(c[j][i] > 0.0 for j, i in cells)
+    judge(max(worst) == 0.0 and wet >= 100, "(8) inside the band the child equals the parent (largest difference: depth %.1e m, "
+          "concentration times depth %.1e; %d wet cells)" % (worst[0], worst[1], wet))
+
+
 if __name__ == "__main__":
     check_cloud()
     check_trench()
     check_mix()
     check_pond()
+    check_stream()
+    check_nest()
     print("=== Check_scalarflux.py: %s ===" % ("PASS" if NFAIL == 0 else "FAIL (%d)" % NFAIL))
     sys.exit(1 if NFAIL else 0)
