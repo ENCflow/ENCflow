@@ -323,6 +323,7 @@ of f_overfall = 0 and fine. If `Run.sh` has been run in the same place first, `R
 - [Overflow and free overfall](../../../docs/en/users_guide/overflow.md) — where formulas are used and where the shallow water equations are solved, the equations of `f_overfall` and how to use it
 - [Shallow water flow computation](../../../docs/en/users_guide/swflow.md#tuning-the-enc-computation-list_enc) — the settings of `&list_enc`
 - [Steep-slope gravity correction](../../../docs/en/users_guide/steep_slope.md) — the equations of `f_gravity_correction` and where they apply
+- [Example embankment_flume](../../../examples/embankment_flume/en/README.md) — flow over a road embankment compared with flume experiments (including an embankment one cell wide with `f_overfall`)
 - developer.md §201 (design of `f_overfall` and of this test)
 - [test/brink](../../brink/en/README.md) (free overfall at the outlet of a pond), [test/cascade](../../cascade/en/README.md) (steep stepped channel), [test/dryfront](../../dryfront/en/README.md) (front advancing onto a dry bed)
 

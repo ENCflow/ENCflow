@@ -284,6 +284,7 @@ reference との比較はしません。合否は `Check_overfall.py` が、上�
 - [越流と段落ちの解説](../../docs/users_guide/overflow.md) — どこで公式を使い、どこを浅水流で解くか、`f_overfall` の式と使い分け
 - [浅水流計算](../../docs/users_guide/swflow.md#enc-計算の調整list_enc) — `&list_enc` の設定
 - [急勾配の重力補正](../../docs/users_guide/steep_slope.md) — `f_gravity_correction` の式と適用範囲
+- [例題 embankment_flume](../../examples/embankment_flume/README.md) — 道路の盛土を越える流れを、水路の実験と比べる(1 セルの盛土と `f_overfall` を含む)
 - developer.md §201(`f_overfall` の設計と、この検定)
 - [test/brink](../brink/README.md)(池の出口の段落ち)・[test/cascade](../cascade/README.md)(急な段々の河道)・
   [test/dryfront](../dryfront/README.md)(乾いた床へ進む前縁)

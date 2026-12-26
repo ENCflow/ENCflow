@@ -29,6 +29,9 @@ in docs/developer.md §201.
   from how the ground continues beyond the higher cell, so the flow on uniform steep slopes does not change (§3.3).
 - Leave a levee as terrain if its crest can be represented with two cells or more, and use a virtual wall (`fn_bank` and
   others) if it is thinner than the grid (§4).
+- Compared with an experiment on a road embankment, the free-overflow discharge is within a few per cent with the defaults
+  when the crest has nine cells, and with `f_overfall = 1` when it has one. In submerged overflow the discharge comes out
+  too large and the upstream water level too low (§5.4).
 - The falling nappe, the vortices where it lands and sharp-crested weirs cannot be represented. In an experiment with a
   submerged oblique weir, the computed flow below the weir leans to one side less than in the experiment, and the scour
   right below the weir cannot be computed (§5).
@@ -95,7 +98,8 @@ after the crest.
   this form. The fall is gentle at first: the ratio to free overflow is 0.93 at $`h_2/h_1`$ = 0.8, 0.74 at 0.9 and 0.55
   at 0.95 (formula values).
 - **When part of the velocity head is recovered.** In experiments on smooth embankments, the discharge does not fall
-  until $`t/E`$ reaches about 0.84[^kindsvater64].
+  until $`t/E`$ reaches about 0.84[^kindsvater64]. When the flow is deeply submerged, about 0.4 times the velocity head on
+  the crest is lost (a value obtained from the measurements of the same experiments, §5.4).
 
 A computation with the shallow water equations that also represents the downstream slope on the grid therefore passes more
 water than Honma's submerged formula.
@@ -364,7 +368,7 @@ default 0, blue is 1.
 | Two cells or more in the flow direction | terrain cells | `f_overfall = 1` if the step in front is higher than the cell width or the drop beyond exceeds 10 cell widths |
 | One cell | terrain cells and `f_overfall = 1` | join the crest cells by their sides (note below). Do not use the depth and velocity of the crest cells |
 | Thinner than the grid (channels, coasts, paddy ridges) | virtual walls (`fn_bank`, `fn_seawall`, paddy plots) | the velocity of the river does not affect the overflow. Examine the uncertainty of the overflow coefficient by changing `bank_cw` |
-| Thinner than the grid (road and railway embankments, secondary levees) | an embankment one cell wide and `f_overfall = 1` | virtual walls can be placed only along the edges of channels, the sea mask and paddy plots. The embankment takes up the area of one cell. [teton_dam](../../../examples/teton_dam/en/README.md) shows how to keep crests from finer elevation data |
+| Thinner than the grid (road and railway embankments, secondary levees) | an embankment one cell wide and `f_overfall = 1` | the difference from the experiments on a road embankment is in §5.4. Virtual walls can be placed only along the edges of channels, the sea mask and paddy plots. The embankment takes up the area of one cell. [teton_dam](../../../examples/teton_dam/en/README.md) shows how to keep crests from finer elevation data |
 | Pipes, gates, stairs | culverts | [structures](structure.md) |
 
 **Note: join the crest cells by their sides.** When an oblique levee is a single line of cells and the crest cells touch
@@ -388,7 +392,7 @@ height of 4 m and side slopes of 1:2 (roughness coefficient 0.02; ratio to criti
 Honma's free overflow is 0.91 in this ratio. When the downstream level rises (overflow depth 1 m, cell width 2.5 m,
 `f_overfall = 1`), the ratio stays at 0.95 or more up to $`t/E \approx 0.9`$ and becomes 0.79 at 0.95. This is more than
 Honma's submerged formula because the water level recovers on the downstream slope, the same tendency as in the
-experiments on embankments (§1.3).
+experiments on embankments (§1.3). The difference from those experiments themselves is in §5.4.
 
 To lower the crest by erosion, lower the ground of the breach with [prescribed bed motion](bedmotion.md) (example
 [levee_breach](../../../examples/levee_breach/en/README.md)), or solve it with a [movable bed](geomorph.md) (the example
@@ -534,6 +538,50 @@ In the default computation, the shortfall for a high wall in front (§3.2) appea
 does not reach half the experimental one. With `f_overfall = 1` the arrival times of the front differ from the experiment by
 0.11 s or less (both with `f_front_velocity = 1`).
 
+### 5.4 Comparison with an experiment: a road embankment
+
+The example [embankment_flume](../../../examples/embankment_flume/en/README.md) computes the experiments on 1:9 models of the
+embankment of a two-lane road[^kindsvater64]. In prototype dimensions the embankment is 3.2 m high, the roadway is 9.1 m wide,
+the side slopes are 1:2 and the overflow depth is 0.2 to 2 m. The next table gives the results of the 45 tests that were
+computed with different settings. The discharge is the ratio to the experiment at the same water levels; each range is the
+smallest and the largest of the means over bins of the water level. The difference of the upstream level is computed minus
+measured at the same discharge (smallest and largest, prototype dimensions).
+
+| Representation of the roadway | Discharge, free overflow | Discharge, submerged overflow | Difference of the upstream level: free overflow | Submerged overflow |
+|---|---|---|---|---|
+| 18 cells (cell size 0.5 m) | 0.97 to 1.01 | 1.05 to 1.42 | −1 to +6 cm | −7 to +1 cm |
+| 9 cells (1 m) | 0.97 to 1.02 | 1.04 to 1.23 | −1 to +6 cm | −5 to +1 cm |
+| 3 cells (3 m) | 0.97 to 1.08 | 0.95 to 0.97 | −2 to +6 cm | −1 to +4 cm |
+| 2 cells (4.6 m) | 1.04 to 1.10 | 0.91 to 0.93 | −6 to −1 cm | 0 to +5 cm |
+| 1 cell (9.1 m) | 1.47 to 1.67 | 1.03 to 1.10 | −45 to −5 cm | −5 to 0 cm |
+| 1 cell, `f_overfall = 1` | 1.01 to 1.06 | 1.04 to 1.08 | −1 to 0 cm | −4 to 0 cm |
+| virtual wall (1-cell grid) | 0.90 to 0.95 | 0.71 to 0.85 | 0 to +18 cm | +3 to +20 cm |
+| virtual wall, `bank_cw = 0.385` | 0.98 to 1.05 | 0.77 to 0.86 | −1 to +4 cm | +2 to +14 cm |
+
+![Experiments on a road embankment, and computations with different grids and settings](../../../examples/embankment_flume/en/figs/grid.svg)
+
+**Figure 6:** Discharge over the embankment (ratio to critical flow) against the downstream level (horizontal axis $`t/E`$; the
+closer to 1, the deeper the submergence). Black: experiment, blue: default, orange: `f_overfall = 1` (lower right: virtual
+wall). The points on the left (near 0.5) are free overflow.
+
+- **With a one-cell crest, `f_overfall = 1` is needed.** With the default, the free-overflow discharge is 50 to 70 % too large
+  and the upstream level is up to 45 cm too low (the excess of §3.2).
+- **On a finer grid, submerged overflow moves further from the experiment.** In the experiment, the flow separates at the
+  downstream shoulder with a large eddy below it, and about 0.4 times the velocity head on the crest is lost. The shallow water
+  equations do not contain this loss. What the computation loses comes from the coarseness of the grid: about 0.2 times with
+  nine cells and 0.14 times with 18. The grids with two and three cells are closer to the experiment because they lose 0.5 to
+  0.6 times, close to the loss in the eddy. They will not necessarily agree for embankments of other shapes.
+- **In deep free overflow, the steep-slope gravity correction makes the discharge too small.** Over the upstream slope the water
+  surface is almost level and the water does not flow along the slope, but the correction (`f_gravity_correction = 2`) still acts
+  there ([Steep-slope gravity correction](steep_slope.md#62-what-it-cannot-do-and-accuracy-limits) §6.2). Without the correction,
+  free overflow agrees with the experiment to about 1 % at overflow depths of 0.8 m or more, too.
+- **The difference is small for low embankments and large for rough surfaces.** For embankments 1.6 m and 0.8 m high, the
+  submerged discharge is 0.95 to 1.03 times the measured one. With wire mesh or lead shot on the surface, it is 1.05 to 1.46 times.
+- **A virtual wall gives too little discharge.** Expressed as a coefficient of the same form as Honma's formula, the measured free
+  overflow is 0.36 to 0.40, more than the default 0.35. Honma's formula also starts to reduce the discharge at a lower downstream
+  level (§1.3). With `bank_cw` = 0.385, the value for critical flow, free overflow agrees within 5 %, but submerged overflow stays
+  14 to 23 % too small.
+
 ## 6. Verification cases
 
 - **[test/overfall](../../../test/overfall/en/README.md)** — `f_overfall`. Free overflow and submergence over one-cell and
@@ -562,6 +610,8 @@ does not reach half the experimental one. With `f_overfall = 1` the arrival time
   the range of `bank_cw`.
 - **[examples/dambreak_bend](../../../examples/dambreak_bend/en/README.md)** — a high step up from a reservoir to a channel
   (§5.3).
+- **[examples/embankment_flume](../../../examples/embankment_flume/en/README.md)** — free and submerged overflow of a road
+  embankment, compared with flume experiments (§5.4).
 - **[examples/teton_dam](../../../examples/teton_dam/en/README.md)** — the flooded area of a real flood, computed with and without
   the crests of roads, railways and levees kept as embankments one cell wide.
 

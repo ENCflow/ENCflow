@@ -173,6 +173,8 @@ examples/snowpack_snotel/input_adj/
 examples/snowpack_snotel/param_*.txt
 examples/culvert_flume/input_*/
 examples/culvert_flume/param_*.txt
+examples/embankment_flume/input_*/
+examples/embankment_flume/param_*.txt
 examples/woodjam_flume/runs/
 examples/pumping_test/runs/
 examples/subsurface_dam/runs/

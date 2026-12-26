@@ -48,7 +48,8 @@ $`q`$ は単位幅流量で、切替点 $`h_2/h_1 = 2/3`$ で両式は連続で�
 $`q = (2/3)\,C_d\sqrt{2g}\,h^{3/2}`$)で[^subramanya72]、本間の形の係数 $`C = (2/3)\,C_d`$ は
 $`F`$ = 0.3・0.4・0.5 で 0.38・0.36・0.33 になります(図 3 の (a))。洪水の常流の範囲では本間の 0.35 に近いので既定は
 変えず、天端の形・潜りの扱いを含めた係数の不確かさを、`bank_cw` を変えた計算で確かめます(例題
-[retention_basin](../../examples/retention_basin/README.md))。
+[retention_basin](../../examples/retention_basin/README.md))。値の目安として、道路の盛土の水路の実験では、自由越流の係数は本間の形で
+0.36〜0.40 です(実物の寸法で高さ 3.2 m、越流水深 0.14〜2 m。例題 [embankment_flume](../../examples/embankment_flume/README.md))。
 
 ![堰の式とカルバートの 3 レジーム](../figs/hydraulics_laws.svg)
 
