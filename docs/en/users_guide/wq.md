@@ -392,10 +392,12 @@ peak is about 3 times as high.
   ([supplement](wq_models.md#12-numerical-diffusion) §1.2). When the cells are larger than the depth, the
   substance spreads faster than the given values both along and across the flow. In the canal of the example
   canal_tracer (1.6 m deep), a run given 5.93 and 0.24 on cells of 4 m along the flow × 2 m across actually
-  mixed 1.5 times as strongly along the flow and 2.4 times as strongly across it. On cells of 4 m × 1 m, the
-  factors were 1.3 and 1.2. In a river about 200 m wide (example missouri_dye; 2.7 m deep, n = 0.015), a run given
-  `wq_disp_t` = 0.6 on cells of 16 m along the flow × 4 m across mixed as strongly as 0.77 at 1–4 km downstream
-  and 0.66 at 5–10 km.
+  mixed 1.4 times as strongly along the flow and 3.8 times as strongly across it. On cells of 4 m × 1 m, the
+  factors were 1.1 and 1.3. The values across the flow include the stronger mixing near the banks that comes with the
+  [edge depth setting](dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope)
+  that reduces the extra resistance of the bank slopes. In a river about 200 m wide (example missouri_dye;
+  2.7 m deep, n = 0.015), a run given `wq_disp_t` = 0.6 on cells of 16 m along the flow × 4 m across mixed as
+  strongly as 0.77 at 1–4 km downstream and 0.66 at 5–10 km.
 - Where a river one cell wide bends on the grid, the numerical diffusion of the advection becomes large.
   In the river of [test/wqdisp](../../../test/wqdisp/en/README.md) that repeats two cells east and one cell
   northeast (cells of 50 m, 1.2 m/s), it added about 18 m²/s on balance, and the peak 10 km downstream was

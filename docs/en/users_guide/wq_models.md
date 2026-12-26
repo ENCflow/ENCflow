@@ -564,9 +564,11 @@ the river comes from the computed velocity distribution, provided that the river
 
 The mixing that actually acts in the computation is the given value plus the numerical diffusion of the grid (§1.2). In the canal
 of the example [canal_tracer](../../../examples/canal_tracer/en/README.md) (velocity 0.7 m/s, cells of 4 m along the flow and
-2 m across), a computation with only $`D = 0.24\,h\,u_*`$ = 0.015 m²/s mixed with 0.19 m²/s along the flow and
-$`0.61\,h\,u_*`$ across it. The value along the flow is about half of the dispersion due to the velocity differences over the
-depth, $`5.93\,h\,u_*`$ = 0.37 m²/s.
+2 m across), a computation with only $`D = 0.24\,h\,u_*`$ = 0.015 m²/s mixed with 0.18 m²/s along the flow and
+$`1.01\,h\,u_*`$ across it. The value along the flow is about half of the dispersion due to the velocity differences over the
+depth, $`5.93\,h\,u_*`$ = 0.37 m²/s. The value across the flow includes the stronger mixing near the banks that comes with the
+[edge depth setting](dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope) that reduces the
+extra resistance of the bank slopes ($`0.60\,h\,u_*`$ in a trial run without this setting).
 
 **The constant mixing** is discretized on the same 8-neighbour links as the advection: the flux of link $`k`$
 (passing width $`l_k`$, centre distance $`\Delta r_k`$) is
@@ -661,18 +663,18 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
 - **Roughness of the bank cells**: the friction of the banks creates the velocity differences across the river. In a
   channel with steep banks, raise the roughness of the bank cells by the length of the slope
   ([terrain chapter](geoinfo.md#roughness-manning-coefficient)). In the example canal_tracer, the peak at 5.5 km was
-  1.94 times the measured value without this and 1.53 times with it.
+  2.48 times the measured value without this and 1.84 times with it.
 - **Lakes and the sea**: choose $`D`$ from the empirical law of §7.1 for the size of the patch you want to see. $`D`$
   is a calibrated quantity that represents the mixing by wind, eddies and secondary flow with one coefficient.
 - **Comparison with the numerical diffusion**: a mixing smaller than the numerical diffusion of the transport (§1.2) has
   no effect ([Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff)). A guide value for the numerical diffusion across the
   flow with the default scheme on square cells is 0.02-0.04 times velocity × cell size (trial runs: 0.019 times in the plume
-  of a point source in [test/tracer](../../../test/tracer/en/README.md), about 0.04 times with cells of 2 m in the example
-  canal_tracer, and 0.024, 0.043 and 0.073 times with cells of 4, 8 and 16 m in the river with bends of the example
+  of a point source in [test/tracer](../../../test/tracer/en/README.md), 0.03 times with cells of 4 m along the flow × 2 m across
+  in the example canal_tracer, and 0.024, 0.043 and 0.073 times with cells of 4, 8 and 16 m in the river with bends of the example
   [spill_intake](../../../examples/spill_intake/en/README.md)). In a straight channel where $`u_*`$ is 6 % of the
   velocity, it exceeds the actual mixing $`0.24\,h\,u_*`$ when the cells are larger than 0.4-0.8 times the depth. On a
-  grid that divides the river into only a few cells it is larger still, by an order of magnitude (cells of 4 m in the
-  example canal_tracer, 6 cells for the width).
+  grid that divides the river into only a few cells it is larger still (cells of 4 m in the example canal_tracer, 6 cells
+  for the width).
 - **Upper limit of the cell size**: by the guide value above (0.03 times velocity × cell size), the numerical diffusion equals the mixing
   of a gently curving river, $`0.6\,h\,u_*`$, when the cells are $`20\,u_*/V`$ times the depth. The Manning formula gives
   $`u_*/V = \sqrt{g}\,n/h^{1/6}`$, so in a river a few metres deep this is about $`50\,n`$ times the depth (1.5 times for $`n`$ = 0.030
@@ -713,11 +715,11 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   ($`4\sigma_t`$), turn on the dispersion and make the cells across the flow finer than the depth. Without the dispersion, the peak
   depends strongly on the cell size, because the numerical diffusion of the grid stands in for the missing dispersion. In the example
   canal_tracer, on cells of 4 m × 2 m, 4 m × 1 m and 2 m × 1 m (along the flow × across), the peaks at 0.9–2.7 km scattered over
-  1.02–1.08, 1.29–1.49 and 1.47–1.77 times the measured values without the dispersion. With it they came together at 0.74–0.90,
-  0.84–0.92 and 0.82–0.90 times.
+  0.94–1.20, 1.31–1.44 and 1.51–1.75 times the measured values without the dispersion. With it the difference became smaller:
+  0.71–0.97, 0.87–0.95 and 0.90–0.97 times.
 - **Comparing grids without the dispersion**: the peak does not change in one direction as the grid is refined. In the same canal,
-  the peak at 2.7 km was 1.54, 0.86 and 1.29 times the measured value with cells of 4, 2 and 1 m across the canal (4 m along the
-  flow; computed without the momentum advection). Similar values on two grids do not show that the result is close to the right one.
+  the peak at 2.7 km was 1.91, 1.20 and 1.31 times the measured value with cells of 4, 2 and 1 m across the canal (4 m along the
+  flow). Similar values on two grids do not show that the result is close to the right one.
 
 ### 7.4 Limits
 
@@ -727,7 +729,7 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   lasts longer than $`4\sigma_t`$, the difference is little more than 10 % at most (§7.1).
 - **A value close to the measurement does not mean that the mixing is right.** At 0.9-2.7 km in the example canal_tracer without the
   dispersion, the missing dispersion along the flow and the excessive mixing across it cancelled out. At 5.5 km they did not, and the
-  peak was 1.5 times the measured one.
+  peak was 1.8 times the measured one.
 - **A larger `wq_diff` is no substitute for the dispersion.** It acts with the same size in every direction and also mixes fast across
   the river, which weakens the stretching by the velocity differences across the river. In a trial with
   $`D = 5.93\,h\,u_*`$ in the canal of §7.1, the peak was 0.68 times the measured value at 0.3 km and 2.0 times at 5.5 km.
