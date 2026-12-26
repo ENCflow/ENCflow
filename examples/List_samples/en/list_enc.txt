@@ -219,6 +219,29 @@
                             !   as 0)
                             !   (test/tjunction, test/wetbank, test/stairbank,
                             !   users_guide/advection.md section 4.4)
+  !f_advection_diagonal = 0 ! how the water passing the lateral faces of
+                            !   diagonal edges is counted in the
+                            !   momentum-conservative advection (schemes 2, 3)
+                            !   (0: the discharge of the two diagonal links
+                            !   that cross the face times the mean velocity of
+                            !   the two parallel links = default,
+                            !   1: the water of the links that cross the face is
+                            !   split into exchanges with the control volumes of
+                            !   the parallel edges, and the net discharge from
+                            !   each partner edge is multiplied by the velocity
+                            !   of that edge).
+                            !   With 0, a strong bore that travels obliquely to
+                            !   the grid axes lags, and a flow along the front
+                            !   of a bore or a hydraulic jump that does not
+                            !   exist in reality appears. 1 greatly reduces both,
+                            !   but it changes the results of almost every
+                            !   computation, and makes them worse in a
+                            !   one-cell-wide channel with corner cells and in
+                            !   narrow openings in a wall computed with
+                            !   f_opening_dynamic = 4. Use it with
+                            !   f_govequation = 0, and not together with
+                            !   f_front_velocity = 1 (test/obliquebore,
+                            !   users_guide/advection.md section 8.1)
   !f_dry_head_cap = 4       ! cap the edge depth toward high ground by the
                             !   energy head
                             !   (0: off, 1: only while the receiver is dry, by

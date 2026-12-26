@@ -661,16 +661,23 @@ actual flow easily disagree, so they are treated as follows.
 | Lateral faces of axis edges whose diagonal links are blocked | Unit-width flux times face length is up to 2.4 times the actual flow, turning the oscillation at the mouth of a side valley opening onto ponded water into anti-damping until it diverges | Divide the sum of the actual flows of the links crossing the face by the face length (exactly equal to unit-width flux times face length in uniform flow) | §68.42 |
 | Lateral faces of diagonal edges whose crossing axis links are blocked | The same overestimate (up to 2.4 times) remains | Multiply by the opening ratio of the crossing axis links, $`\varphi = 1 - 0.293 \times`$ (number blocked) | §68.43 |
 
-Replacing the lateral faces of diagonal edges with "the actual flow of the
-crossing links", as for axis edges, delayed the Stoker bore by 1.5 to 5 % in
-every formulation and did not improve with a finer grid, so it was not adopted
-(the momentum inflow to the family of diagonal links is evaluated at the
-position of the axis links, and the velocities of the families separate;
-developer.md §68.43). The current formula samples with the flow of the same
-family and keeps the speed of the bore, but faces where the sign of the flow
-disagrees with reality and the underestimate (dissipative side) on faces where
-the diagonals are blocked and the axis open remain. No case that diverged
-through this path is on record under this treatment.
+On the lateral faces of diagonal edges, a disagreement remains with the
+default settings. The flow crossing the face is represented by the mean of the
+diagonal links that cross it, so there are faces where its sign disagrees with
+reality, and an underestimate (dissipative side) on faces where the diagonals
+are blocked and the axis is open. It also disagrees with the water balance at a
+bore, where the velocity changes within one or two cells, and a bore oblique to
+the grid axes lags ([advection schemes](advection.md#445-limits-of-the-default-rules)
+§4.4.5). No case that diverged through this path is on record under this
+treatment.
+
+With the way of counting that splits the actual flow of the links crossing the
+lateral face into exchanges with the control volumes of the parallel edges
+(`f_advection_diagonal = 1`; [advection schemes](advection.md#81-values-chosen-for-a-purpose)
+§8.1), the flux agrees with the flow of the continuity equation on every face.
+Merely adding up the actual flows face by face, as for axis edges, is not used:
+it does not match which edge the exchange is with, and the Stoker bore lags by
+1.5 to 5 %, which a finer grid does not cure (developer.md §68.43, §251.8).
 
 <a id="momentum-limits"></a>
 
