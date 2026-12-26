@@ -484,7 +484,7 @@ a \leftarrow 1 - (1 - a)\,e^{-\Delta t_m / T_\mathrm{fix}}
   ([effects of numerical diffusion](diagonal_diffusion.md#scalar-impact); the 5 mm and 0.5 mm deposited in the two inner rows
   of the bar of test/fixation become 0.2 mm or less once the error is removed). In the example
   [meander](../../../examples/meander/en/README.md), where suspended sediment settles near the banks and narrows the channel,
-  removing the error widens the low-flow channel from 13.3 m to 15.5 m and reduces the fixed cells by about 20 %. When the
+  removing the error widens the low-flow channel from 13.3 m to 15.1 m and reduces the fixed cells by about 20 %. When the
   thickness deposited on a bar or the width of the low-flow channel matters, remove the error with `f_scalar_flux = 1` and give
   the natural mixing with [`susp_disp_t`](#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t).
 - **Roughness** (`fix_cn` > 0): the Manning n of the flow friction becomes $`n(1 + c_n a)`$, which slows the flow and

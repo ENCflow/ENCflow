@@ -379,7 +379,7 @@ a \leftarrow 1 - (1 - a)\,e^{-\Delta t_m / T_\mathrm{fix}}
   積もります(砂州を氾濫原の高さへ育てる経路)。砂州へ向かう流れが弱い所では、浮遊砂を砂州まで運ぶのは横の混合で、
   既定の設定では、その大半が計算の誤差の混合です([数値拡散の影響](diagonal_diffusion.md#scalar-impact)。test/fixation の
   砂州の奥の 2 列に積もる 5 mm と 0.5 mm は、誤差を除くと 0.2 mm 以下になる)。浮遊砂が岸ぎわに積もって河道が狭くなる
-  例題 [meander](../../examples/meander/README.md) では、誤差を除くと、低水期の河幅が 13.3 m から 15.5 m に広がり、
+  例題 [meander](../../examples/meander/README.md) では、誤差を除くと、低水期の河幅が 13.3 m から 15.1 m に広がり、
   定着するセルが 2 割減ります。砂州に積もる厚さや低水路の幅を論じるときは、`f_scalar_flux = 1` で誤差を除き、自然の
   混合を [`susp_disp_t`](#浮遊砂の分散susp_disp_lsusp_disp_t) で与えます。
 - **粗度**(`fix_cn` > 0): 流れの摩擦項の Manning n を $`n(1 + c_n a)`$ にして流速を落とし、細粒分の捕捉を

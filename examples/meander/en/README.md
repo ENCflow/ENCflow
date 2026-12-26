@@ -398,10 +398,10 @@ reads them from the ledgers in the screen output.)
   ([effects of numerical diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact))
   and carries fines to the slow water near the banks. In the configuration with varying
   discharge, fixation and suspended fines, removing this error with `f_scalar_flux = 1` in
-  `&list_enc` gives a low-flow width of 15.5 m (13.3 m with the default) and 971 fixed cells
+  `&list_enc` gives a low-flow width of 15.1 m (13.3 m with the default) and 967 fixed cells
   (1,249 with the default) at 200 h. Giving the natural transverse mixing of a river as well,
-  with `susp_disp_t = 0.6` in `&list_geomorph`, gives a width of 14.1 m and 965 fixed cells at
-  100 h, between the values with the error only removed (15.4 m, 794) and those of the default
+  with `susp_disp_t = 0.6` in `&list_geomorph`, gives a width of 14.2 m and 975 fixed cells at
+  100 h, between the values with the error only removed (15.6 m, 771) and those of the default
   (13.0 m, 1,026). The narrowing of the channel by the suspended fines holds with every setting
   (without them the width is 18.9 m at 100 h and 21.8 m at 200 h).
 - **Two grain components in the bed**: in the configurations of this example bedload and suspended
