@@ -743,8 +743,8 @@
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "53a21fb5ffa405d2ec23c25a228c1233a44906bc05a38638974cdbe8e10421b4",
-      "target_sha256": "a2eeae9e08e888dd7e0ce70565fe69650de68d90645d0afc72a40c34089b4888",
+      "source_sha256": "ec15516202750bbbe00610f8978918fa9d5324e16b16e1f25aaa416b8912a0ee",
+      "target_sha256": "b8fff9cb55d9748bcc5f42c3249ed3db659ab19988b1152fda3b0e09b0bd26d3",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
