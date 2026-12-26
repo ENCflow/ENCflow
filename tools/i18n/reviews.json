@@ -158,11 +158,11 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "63d4557cfa6d6946c6982aa01b89276d9cd1d5cf8c6204dc5e1999fbb2fb6e10",
-      "target_sha256": "7145af31c28e2c84639b668214e885efd710618d5acdb5efa513ebb255ef4b46",
-      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, values, formulas and links of both versions side by side)",
+      "source_sha256": "f90b3357b3dad792af6366a9a76e385570659c40351ac24bcaa4c7a48640f8f8",
+      "target_sha256": "24bbf909e837b11d887915693363aa6278317fc3ce7329cf66613098729c12ef",
+      "reviewer": "Claude (Claude Code session; compared the rewritten limitation on oblique bores, sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/advection_dispersion.md",
@@ -10229,11 +10229,11 @@
     {
       "source": "test/rectcell/README.md",
       "target": "test/rectcell/en/README.md",
-      "source_sha256": "bda45a6663765254510d7e9b7d887bb32fd67f9e7e9cf992fea9d3b822dea82c",
-      "target_sha256": "e0eaca2c44964f020e190101798ffec910efd23fb7d5b5bf6dc4482391382334",
-      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, values, formulas and links of both versions side by side)",
+      "source_sha256": "c48c797de75ae00b4bf75a684f3149201f5e43f2d8218d6953f88e4fe5d05700",
+      "target_sha256": "7f83ee23a988339ca5665a1af04a1fbebd54cb91432502b82e918e65074aff5a",
+      "reviewer": "Claude (Claude Code session; compared the rewritten limitation on oblique bores, sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "test/repose/README.md",
