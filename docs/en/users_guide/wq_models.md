@@ -716,7 +716,7 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   $`1.2\,h\,u_*`$ with cells of 8 m in a river 3 m deep with n = 0.030; the formula and the procedure are in the example
   [spill_intake](../../../examples/spill_intake/en/README.md)). When the cells cannot be made that fine, use `f_scalar_flux = 1`:
   with cells of 8 m in the same river, the mixing by the numerical diffusion alone falls to $`0.22\,h\,u_*`$, and with
-  `wq_disp_t` = 0.6 the total is $`0.74\,h\,u_*`$ (trial runs).
+  `wq_disp_t` = 0.6 the total is $`0.74\,h\,u_*`$ ($`0.65\,h\,u_*`$ with cells of 4 m; trial runs).
 - **Computing both ends of the range**: the guide value for a river has a range, and the concentration at the far bank changes
   strongly within it. In trial runs for the river of the same example, a change of the strength of the mixing from $`0.33`$
   to $`0.94\,h\,u_*`$ made the concentration 2 km downstream 0.6 times at the bank of the release and 10 times at the far bank.
