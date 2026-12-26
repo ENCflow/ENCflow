@@ -10,6 +10,8 @@
 #   流れ)と <case>_series.svg(水位・河口の流量)を書く。3 図は平均潮位(上げ)のフレームで描く。
 #   python3 plot_results.py tidecmp は潮汐なしの基準との比較図 figs/tide_cmp.webp(notide と tide)・
 #   figs/tidedom_cmp.webp(smallq と tidedom)と数表を書く。
+#   python3 plot_results.py morfac は、段 7 の morfac の確かめ(make morfac の 2 設定の計算の後)の図 figs/tidedom_morfac.webp
+#   と数表を書く。
 #   依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
 import sys, os, csv, glob, re
 import numpy as np
@@ -445,15 +447,17 @@ def read_rec(path):
     return np.array(rows_)
 
 
-def tide_metrics(rdir, pfile_, lch=150.0, mouth_q=30.0):
-    """1 ケースの最終(平均潮位の上げ)の地形の集計と、河口の流量・干潟の潮の出入りの集計。"""
+def tide_metrics(rdir, pfile_, lch=150.0, mouth_q=30.0, nf=None):
+    """1 ケースの最終(平均潮位の上げ)の地形の集計と、河口の流量・干潟の潮の出入りの集計。nf を与えると、最終でなくその
+    フレームの地形を集計する。"""
     ptxt_ = open(pfile_).read()
     dx = float(re.search(r"^\s*lx\s*=\s*([0-9.eE+-]+)", ptxt_, re.M).group(1)) / \
         float(re.search(r"^\s*nx\s*=\s*([0-9.eE+-]+)", ptxt_, re.M).group(1))
     nums = sorted(int(os.path.basename(f)[1:5]) for f in glob.glob(os.path.join(rdir, "Z[0-9][0-9][0-9][0-9].txt"))
                   if int(os.path.basename(f)[1:5]) < 9000)
     tidal = re.search(r"^\s*fn_tide\s*=", ptxt_, re.M) is not None
-    nf = max(k for k in nums if k % TIDE_PH == 0) if tidal else max(nums)   # 潮汐は平均潮位(上げ)の最後
+    if nf is None:
+        nf = max(k for k in nums if k % TIDE_PH == 0) if tidal else max(nums)   # 潮汐は平均潮位(上げ)の最後
     rd = lambda pfx, k: np.loadtxt(os.path.join(rdir, "%s%04d.txt" % (pfx, k)))
     z0, z, h = rd("Z", 0), rd("Z", nf), rd("H", nf)
     sf = rd("Sf", nf)
@@ -553,6 +557,31 @@ def tidecmp():
         savefig(fig, os.path.join(SCHEMDIR, fname), dpi=110)
 
 
+def morfac_check():
+    """段 7 の morfac の確かめ: tidedom の潮 3 周期(地形 8942 h)と同じ地形時間の堆積厚を、morfac 240・120・60 で並べる。"""
+    cases = (("tidedom", 240), ("tidedom_mf120", 120), ("tidedom_mf60", 60))
+    cyc = {m: 3 * 240 // m for _, m in cases}           # 地形 8942 h までの潮の周期の数
+    if not all(os.path.exists(os.path.join("result_%s" % c, "Z%04d.txt" % (TIDE_PH * cyc[m]))) for c, m in cases):
+        print("skip tidedom_morfac.webp (results missing or still running)")
+        return
+    fig, axs = plt.subplots(1, 3, figsize=(15, 3.3), constrained_layout=True, sharey=True)
+    for ax, (c, m) in zip(axs, cases):
+        rdir, nf = "result_%s" % c, TIDE_PH * cyc[m]
+        z0, z, h = (np.loadtxt(os.path.join(rdir, p)) for p in ("Z0000.txt", "Z%04d.txt" % nf, "H%04d.txt" % nf))
+        ny_, nx_ = z.shape; dx = 5.0
+        im = ax.imshow(z - z0, extent=[0, nx_ * dx, ny_ * dx, 0], cmap="RdBu_r", vmin=-2, vmax=2)
+        ax.contour((np.arange(nx_) + 0.5) * dx, (np.arange(ny_) + 0.5) * dx, h, levels=[0.05], colors="k", linewidths=0.6)
+        ax.set_title(T("morfac %d(潮 %d 周期)", "morfac %d (%d tidal cycles)") % (m, cyc[m]), fontsize=11)
+        ax.set_xlabel("x (m)")
+        mt = tide_metrics(rdir, "param_tidedom.txt", nf=nf)
+        print("morfac %3d frame %d: deposit %.0f m3 (sand %.0f, mud %.0f), land(h<0.05) %.0f m2, sand body(>0.3 m) along %.0f m x "
+              "across %.0f m, flats %.0f m2, pi*P/T = %.2f m3/s"
+              % (m, nf, mt["deposit"], mt["sand"], mt["mud"], mt["land"], mt["along"], mt["across"], mt["flat"], mt["q_flat"]))
+    axs[0].set_ylabel("y (m)")
+    fig.colorbar(im, ax=axs, shrink=0.85, label=T("堆積厚 Δz (m)", "deposit thickness Δz (m)"))
+    savefig(fig, os.path.join(SCHEMDIR, "tidedom_morfac.webp"), dpi=110)
+
+
 def tide_figures(rdir, frames_all, dx, lch=150.0):
     """tide の最後の 1 周期の流れ(上げ潮・満潮・下げ潮・干潮)と、水位・河口の流量の時系列。"""
     nf = max(n for n, _ in frames_all if n % TIDE_PH == 0)
@@ -606,8 +635,8 @@ def tide_figures(rdir, frames_all, dx, lch=150.0):
 
 
 case = ARGS[0] if ARGS else "base"
-if case in ("mechanism", "setup", "tidecmp"):
-    {"mechanism": mechanism, "setup": setup, "tidecmp": tidecmp}[case]()
+if case in ("mechanism", "setup", "tidecmp", "morfac"):
+    {"mechanism": mechanism, "setup": setup, "tidecmp": tidecmp, "morfac": morfac_check}[case]()
     sys.exit(0)
 d = "result_%s" % case
 SHOWN = ("base_evolution", "base_final", "fix_final", "wave_evolution", "wfsed_evolution", "wfsed_final",
