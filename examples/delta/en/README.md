@@ -55,9 +55,9 @@ English labels; the other result figures have Japanese labels (shared with the J
   act to stiffen the banks (Lauzon & Murray 2018).
 - **Waves**: oblique waves carry sand along the shore in the surf zone (longshore transport). The
   longshore transport smooths out the protrusion of the mouth, making the front a smooth arc, and
-  extends a spit to the downdrift side. Depending on the ratio of the river sediment supply to the
-  amount the waves can carry away along the shore, a delta changes from a bird's-foot to an arcuate
-  or cuspate shape (Nienhuis et al. 2015). A delta exposed to oblique waves is skewed to the
+  extends a spit to the downdrift side. Depending on the ratio of the river's sand supply to the
+  amount the waves can carry away on both sides of the mouth, a delta changes from a bird's-foot to
+  an arcuate or cuspate shape (Nienhuis et al. 2015). A delta exposed to oblique waves is skewed to the
   downdrift side (Bhattacharya & Giosan 2003). Waves also stir the mud and keep it from settling.
 - **Tides**: at a mouth where the flow reverses with the rise and fall of the tide, bars elongated
   along the flow line up and the mouth widens seaward like a funnel (Dalrymple & Choi 2007).
@@ -295,10 +295,11 @@ default cell-radius kernel (radius 2 cells), so the orientation is set at the gr
 
 wave adds offshore waves (significant wave height 0.6 m, period 6 s, coming from the
 east-southeast at an incidence angle of 30° to the shoreline) to baseqb, the reference without
-waves. The river sand supply is the same (38.6×10³ m³ solid; deposit 195 versus 194×10³ m³), and
-the ratio R of the river sediment supply to the amount the waves can carry along the shore is about
-0.5. The shoreline orientation is taken after smoothing over a length `wave_lsm = 10 m` (twice the
-grid spacing).
+waves. The river sand supply is the same (38.6×10³ m³ solid; deposit 195 versus 194×10³ m³). The
+ratio R (Nienhuis et al. 2015) of this sand supply (0.012 m³/s in bulk) to the largest amount these
+waves can carry away on both sides of the mouth (0.067 m³/s on each side and 0.13 m³/s on both by the
+CERC formula) is about 0.1; it is below 1, so the waves dominate. The shoreline orientation is taken
+after smoothing over a length `wave_lsm = 10 m` (twice the grid spacing).
 
 | | baseqb (no waves) | wave (with waves) | Reference: wave with `wave_lsm = 0` |
 |---|---|---|---|

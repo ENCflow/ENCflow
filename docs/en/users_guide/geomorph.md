@@ -1154,8 +1154,8 @@ lake bottom and deposits there.
 With river sediment alone a delta is either bird-foot (a single realisation)
 or a fan (the ensemble mean). Arcuate and cuspate deltas and the smoothing of
 the shoreline come from the **longshore transport** that waves drive in the
-surf zone (the shape is set by the ratio R = Q_r/Q_w of the river supply to
-the transport the waves can carry; design: [docs/wave_plan.md](../../wave_plan.md),
+surf zone (the shape is set by the ratio R = Q_r/Q_w of the river's sand supply to
+the largest amount the waves can carry away on both sides of the mouth; design: [docs/wave_plan.md](../../wave_plan.md),
 Japanese; decision: developer.md §84.15). This simple mode does not solve the
 waves (solving the waves for process-based transport is `f_wfsed` in the next
 section; how to choose between the two is tabulated in the
@@ -1212,8 +1212,11 @@ transport already includes the transport by the wave-driven longshore current, s
 counted twice). Represent the sea as ordinary cells + an initial water level
 ([river-mouth deltas](geomorph_applications.md#2-river-mouth-deltas) on the applications page). Low-angle waves (|alpha| < about 42 deg) smooth the
 shoreline (diffusion), high-angle waves grow the bulges (spits, asymmetric
-cusps). For a delta the shape follows the ratio of the river supply to Q_s;
-R = Q_r/Q_w < 1 tends to a cuspate delta (Nienhuis et al. 2015[^nienhuis15]). Storms go in
+cusps). For a delta the shape follows the ratio of the river supply Q_r to the largest amount Q_w
+that the waves can carry away on both sides of the mouth (the sum of the maxima of Q_s to the left
+and to the right; for a single wave direction, twice the Q_s at alpha of about 42 deg);
+R = Q_r/Q_w < 1 tends to a cuspate delta (Nienhuis et al. 2015[^nienhuis15]). Q_r counts the
+sediment that stays near the shore (mainly sand); counting the mud as well overestimates R. Storms go in
 `wave_val`, a wave climate in the constants.
 
 **Limits**: shadowing is the simple exposure field (no diffraction), and
