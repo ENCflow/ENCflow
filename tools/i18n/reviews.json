@@ -734,27 +734,27 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "a6338dfd2129294284c1860aba036137c9b01fbcda8cbacf8921bb98e6232ec5",
-      "target_sha256": "461d0396731b24d68fc9e41effa4765430c2b9b0451c4245e84b1dd049145f78",
-      "reviewer": "Claude (Claude Code session; after merging main, compared the passages both sides changed and the values quoted from the recomputed example)",
+      "source_sha256": "ac7c6fdd6b817676667578949c3141b62a80b0128293c3baff067321537db507",
+      "target_sha256": "41e9f91b58238ffa9b7e95d41fce422e7e57ada6b4f4ba0f391e7726b016e51a",
+      "reviewer": "Claude (Claude Code session; numbers and passages compared after the example was recomputed)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "96572aa3c456ea6c815fd8130252b4ead847a9719350f612500a954bdde5be9b",
-      "target_sha256": "3cbd51f005925fb33265c36becf9bd10ce49f59143c322f25c8d2523262331af",
-      "reviewer": "Claude (Claude Code session; after merging main, compared the passages both sides changed and the values quoted from the recomputed example)",
+      "source_sha256": "65d744c4cb7e9a7ddeab8a396ee32b1bdb36f3b3a24821ff5a54601ef16d662c",
+      "target_sha256": "a55c01fa7516ad79bcb4ba109f5cc17a0ce1f1909fc8988cbd50ae2a7bdf0c66",
+      "reviewer": "Claude (Claude Code session; numbers and passages compared after the example was recomputed)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "7a087a7f2e51505f2ba50dba0e628dc2921fce211158e7cb10c1c4abaa9d0a84",
-      "target_sha256": "cd03bad128e7d7a362f17b02ae935beb1397000d7489b59c993e5032bc07d5df",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both versions line by line after the example was recomputed)",
+      "source_sha256": "f958df1539381fbe3085803b9401a3b736795b0b25e06e87b7e2865e8810b467",
+      "target_sha256": "d15ac1aaf52e801091475afcb6f3479eb066a62db623f5cb0cc88a337483dff3",
+      "reviewer": "Claude (Claude Code session; numbers and passages compared after the example was recomputed)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
@@ -4541,56 +4541,56 @@
     {
       "source": "examples/missouri_dye/README.md",
       "target": "examples/missouri_dye/en/README.md",
-      "source_sha256": "0f540147f6f7a62380aabfaed1420769f391450885fc522efc0769d8ba627784",
-      "target_sha256": "488960af9d829cc51123a7f6d06e239afbba768a70785b0b5dd9d855707338b3",
-      "reviewer": "Claude (Claude Code session; compared the added link to the advection-dispersion primer)",
+      "source_sha256": "7a2d2d554e89c818b07507cc78beac57ebda7daab8883d1ebdf871737c6f515d",
+      "target_sha256": "1a370bb6f0c6d1522dcf5e8717e9bee2e6ee5d16f0640a5c842b6e55240dcd5f",
+      "reviewer": "Claude (Claude Code session; numbers and passages compared after the example was recomputed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/missouri_dye/figs/grid.svg",
       "target": "examples/missouri_dye/en/figs/grid.svg",
-      "source_sha256": "933877420b8d6646971191180f28c25ff5bf05a96cd4d3046c28363a3f1abf1a",
-      "target_sha256": "feeb560ce097c7587eac30210a9492f4c67adc72191b5da966f381100082ac3d",
-      "reviewer": "Claude (Claude Code session; same figure drawn by plot_results.py with English text, both looked at)",
+      "source_sha256": "d30b7d6695a2dce5c6d7c931d950f1544b14ca9468c2ac2b182cd99b18d43bb2",
+      "target_sha256": "4fc50c810723d73bbb21657333899616a6164791ce5e6e0d75c4962a36e59ecc",
+      "reviewer": "Claude (Claude Code session; both figures viewed side by side after the example was recomputed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/missouri_dye/figs/plume.webp",
       "target": "examples/missouri_dye/en/figs/plume.webp",
-      "source_sha256": "3b1dd139b5494f9e6bb4787ef03198a7d298569d005fb4a75b9ae9a2483dbb45",
-      "target_sha256": "e7d679c7baaf4b5fea10d5a4d254dcca7df25e2f9e713aa745a5600c3b4989ee",
-      "reviewer": "Claude (Claude Code session; same figure drawn by plot_results.py with English text, both looked at)",
+      "source_sha256": "3225fec37ca9ba27da5a6fd5cbf747257debf18a59d3b56cdc5b3fda754ab817",
+      "target_sha256": "ced1539225a36d8b5c230fe6c5cffa7faeeac66f0ff72bebdf4cd8788882e415",
+      "reviewer": "Claude (Claude Code session; both figures viewed side by side after the example was recomputed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/missouri_dye/figs/profiles.svg",
       "target": "examples/missouri_dye/en/figs/profiles.svg",
-      "source_sha256": "46eb311ada80a4dfda68caec58793e4f0d28832c8cc99997d2753e55a62e812b",
-      "target_sha256": "77e58e0a208bba8fd859018a15b04cb2ddfabc3978244ba3baf23922c32d2271",
-      "reviewer": "Claude (Claude Code session; same figure drawn by plot_results.py with English text, both looked at)",
+      "source_sha256": "b7722081f048a021842fd608832903864a523993a1ac13b9638b79b681e8922f",
+      "target_sha256": "a1a93c2a4f38c3ea727d77a7b15bf96f6f671f829f6606553101320a9732392c",
+      "reviewer": "Claude (Claude Code session; both figures viewed side by side after the example was recomputed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/missouri_dye/figs/setup.webp",
       "target": "examples/missouri_dye/en/figs/setup.webp",
-      "source_sha256": "47f525cd4f78c856f462a2143b996245392280e4be13cef98395d4fd3c387377",
-      "target_sha256": "78b834d8101aa647ef43f21f5e0c919c1482e39c48c3e517117b7cc9b2348203",
-      "reviewer": "Claude (Claude Code session; same figure drawn by plot_results.py with English text, both looked at)",
+      "source_sha256": "99139db114df4103f0efeec83952ef19ac1b7cd238bd58e4b1039adc8223206b",
+      "target_sha256": "aedd4c777732eef4be7f88c9acf8abe669565c8129efdbf29e079df12f735b56",
+      "reviewer": "Claude (Claude Code session; both figures viewed side by side after the example was recomputed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/missouri_dye/figs/spread.svg",
       "target": "examples/missouri_dye/en/figs/spread.svg",
-      "source_sha256": "4b3b373c5ac50cca67e31f828ef7a5c54ddc998cfc9773a0c4ede273621f6792",
-      "target_sha256": "a5a8da333f6fcec6794e98fa3252ecbd62963177b4cd7727bbe69702e384bfe9",
-      "reviewer": "Claude (Claude Code session; same figure drawn by plot_results.py with English text, both looked at)",
+      "source_sha256": "8f2b5949f33bf4effa0a77e02e7448268d998402944ad03d8e7c7ce1777dbd48",
+      "target_sha256": "43a33d711544f634f82562ae6827df864fb9e3f33dc0ed058fe1874788692b3e",
+      "reviewer": "Claude (Claude Code session; both figures viewed side by side after the example was recomputed)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/monai_valley/README.md",

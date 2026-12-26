@@ -692,8 +692,8 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   | Cells (along the flow × across) | 1–4 km downstream | 5–10 km downstream |
   |---|---|---|
   | 8 m × 8 m (as on the map) | 2.53 $`h\,u_*`$ | 1.70 $`h\,u_*`$ |
-  | 32 m × 8 m (straightened) | 1.37 $`h\,u_*`$ | 0.98 $`h\,u_*`$ |
-  | 16 m × 4 m (straightened) | 0.77 $`h\,u_*`$ | 0.66 $`h\,u_*`$ |
+  | 32 m × 8 m (straightened) | 1.35 $`h\,u_*`$ | 0.97 $`h\,u_*`$ |
+  | 16 m × 4 m (straightened) | 0.77 $`h\,u_*`$ | 0.67 $`h\,u_*`$ |
   | 16 m × 2 m (straightened) | 0.61 $`h\,u_*`$ | 0.60 $`h\,u_*`$ |
 
   The square cells of 8 m are 3 times the depth, 4 times the upper limit above. The narrower the plume of the substance, the
