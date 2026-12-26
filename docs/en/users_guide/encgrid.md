@@ -467,6 +467,10 @@ below a drop and the edge depth (side view; schematic; the ratios are from the t
   with `f_dry_head_cap = 2`). The lag and its dependence on direction become smaller, but a step remains at the tip
   and the front still lags (Figure 4 (a); the lag shrinks with a smaller time step), and a front spreading sideways
   to the flow, such as water spreading to the bank beside a channel, behaves as with `= 0`.
+- `f_advection_diagonal = 1` of the advection term ([advection schemes](advection.md#81-values-chosen-for-a-purpose)
+  §8.1) reduces the shortfall of the momentum coming in through the lateral faces in Figure 4 (b) itself, so it, too,
+  makes the lag of the front and its dependence on direction smaller. Use either it or `f_front_velocity = 1`, not
+  both ([The lag of a flood front advancing over dry ground](front_lag.md) §4 and §5).
 - When the cell below a drop is empty, the flux over the drop is about 40 % of the critical flow. This is because the
   edge depth (the average of the depths of the two cells) is half the upwind depth; once water collects below the
   drop, the flux returns to the critical flow (Figure 4 (d)). `f_hcap_upwind = 2` passes the critical flow, but it
@@ -815,6 +819,7 @@ non-hydrostatic correction are in the tables of their own pages.
 | [tutorials/wave](../../../tutorials/wave/en/README.md) | waves in a tank (Steps 1-2) | effect of dt and of the threshold $`\theta`$; reading the Runge and Cn columns |
 | [test/wave](../../../test/wave/en/README.md) | basic regression case | bit reproduction of the default settings (np = 1, 2, 4) |
 | [test/dambreak](../../../test/dambreak/en/README.md) | Stoker's dam-break solution | bore position and intermediate depth within 1.5 % of the analytical solution at the time step of the regression (they change with the time step; §6.4) |
+| [test/obliquebore](../../../test/obliquebore/en/README.md) | bores travelling at 0 to 45° to a grid axis, and an oblique hydraulic jump | with the default the speed of the bore varies with the direction (by 2.0 to 7.1 %); with `f_advection_diagonal = 1` of the advection term it varies by 0.3 to 1.4 % ([advection schemes](advection.md#81-values-chosen-for-a-purpose) §8.1) |
 | [test/dryfront](../../../test/dryfront/en/README.md) | dam break on a dry flat bed (Ritter's solution) and a spreading cylinder of water | with `f_front_velocity = 1` the depth distribution and the centroid are within 3 % of the theory, and the front does not depend on direction; size of the front lag (30 % with the default 0) (§5.3) |
 | [test/chichibu](../../../test/chichibu/en/README.md) | flood on real terrain | grid convergence and MPI agreement of the default settings |
 | [test/diffusion](../../../test/diffusion/en/README.md) | Gaussian jet | size of the smoothing $`(p_d/4)\Delta^2 u''`$ of the velocity reconstruction (§4) and the consistency of the initial flux (§6.1) |

@@ -21,12 +21,12 @@
 #                   計算どうしのバイト比較(速さを優先するビルドが検定を通り続けることの検査。developer.md §169)
 #     verify-serial: 毎 push の ci.yml から移した、実行時間の長い検定型(reference を持たない)の 5 ケースに、
 #                   freshlens(2026-11-30)・fluvroute(2026-12-01)・bldgdebris(2026-12-05)・breachflow・gateflow
-#                   (2026-12-24)・gwwall・rectcell(2026-12-25)を足した 12 ケース(VERIFY_CASES)を release 逐次で回す。Run.sh の
-#                   終了コードで判定(2026-11-27。ci.yml の逐次のジョブが 30 分の制限で打ち切られていたため。
+#                   (2026-12-24)・gwwall・rectcell(2026-12-25)・obliquebore(2026-12-26)を足した 13 ケース(VERIFY_CASES)を
+#                   release 逐次で回す。Run.sh の終了コードで判定(2026-11-27。ci.yml の逐次のジョブが 30 分の制限で打ち切られていたため。
 #                   developer.md §10)
-#     verify-mpi  : そのうち 10 ケース(VERIFY_MPI_CASES。ci.yml で np=2 も回していた tjunction・stairbank に、
-#                   vchannel(2026-11-28)・freshlens・fluvroute・bldgdebris・breachflow・gateflow・gwwall・rectcell を足したもの)を
-#                   release MPI np=2 で(ci.yml の MPI のジョブと同じ環境。Run_MPI.sh の終了コードで判定)
+#     verify-mpi  : そのうち 11 ケース(VERIFY_MPI_CASES。ci.yml で np=2 も回していた tjunction・stairbank に、
+#                   vchannel(2026-11-28)・freshlens・fluvroute・bldgdebris・breachflow・gateflow・gwwall・rectcell・
+#                   obliquebore を足したもの)を release MPI np=2 で(ci.yml の MPI のジョブと同じ環境。Run_MPI.sh の終了コードで判定)
 #     rest-ref    : ほかのジョブが回さない、reference を持つ 20 ケース(REST_REF_CASES)を、既定のビルドの逐次で回して
 #                   reference と照合し、続けて MPI np=2 でも照合する(2026-12-19。developer.md §10)
 #     rest-serial : ほかのジョブが回さない検定型の 60 ケース(REST_CASES_1〜3。実行時間がそろうように
@@ -34,7 +34,7 @@
 #                   developer.md §10)
 #                   rest-ref と rest-serial のジョブにだけ numpy を入れる(判定のスクリプトに numpy を使うケースが
 #                   ある)。1 つのケースが落ちても残りのケースを回し、最後に落ちたケースを並べて不合格にする
-#   VERIFY_CASES の 12 ケース:
+#   VERIFY_CASES の 13 ケース:
 #     tjunction は、1 セル幅の T 字の合流(格子の軸に沿う合流と 45° 回した合流)の上流の水深を運動量の理論と比べる
 #     検定(定常・質量の収支・エネルギーが増えないことを判定する。合流の堰上げが岸の濡れによらないこと・理論の中での
 #     位置・格子の向きによらないことは、側方面の扱い f_advection_lateral = 1(古い値の組み合わせ)と、深くて遅い隣の
@@ -56,7 +56,7 @@
 #     bldgdrag は、家屋の抗力項を含む等流の理論値との比較で、逐次だけで回す(辺ごとの局所の式で、MPI は同じ式を
 #     通るだけなので足さない)
 #     driftwood は、流木の材積保存・集積の抵抗による堰上げの解析解・カルバートの流量則と流入口の捕捉の検定で、
-#     逐次だけで回す(Run_MPI.sh は手元で回す。verify-mpi は制限 30 分に近いので足していない。逐次の保存状態との
+#     逐次だけで回す(Run_MPI.sh は手元で回す。verify-mpi の実行時間を抑えるため足していない。逐次の保存状態との
 #     バイト比較は同じ場所で Run.sh を先に回したときだけで、既定のビルドでは不一致を不合格にする。
 #     test/Scripts/serial_cmp.sh。developer.md §172.2)
 #     freshlens は、円・楕円の島の定常の淡水レンズ(淡塩2層の地下の塩水 zone と海側境界)を Dupuit–Ghyben–Herzberg の
@@ -87,6 +87,10 @@
 #     放射対称の 1 次元の解・マニングの式と比べる検定(13 構成。逐次 1 スレッドで 100 秒ほど。developer.md §246)。移流項の
 #     斜めのエッジの側方面の、縦横比に応じた係数を見張る。逐次と MPI の両方で回す(np = 2 では帯の境が、どの流れの
 #     中ほども横切る。Run_MPI.sh は 4 構成を np = 1 とバイト比較する)
+#     obliquebore は、格子の軸に 0〜45° の向きで進む段波と、斜めに横切る跳水を、Stoker の解に一様な流速を足した解と
+#     比べる検定(29 構成。逐次 1 スレッドで 5 分ほど。developer.md §252)。移流項の選択肢 f_advection_diagonal = 1 の
+#     15 構成を判定し、既定の 0 は誤差を表示する。逐次と MPI の両方で回す(MPI は判定する 15 構成だけ。np = 2 では前線が
+#     帯の境を斜めに横切り、東西に長いセルでは、辺から 3 行先のエッジまで読む所を通る。5 構成を np = 1 とバイト比較する)
 #   手動実行は workflow_dispatch から。
 name: Nightly
 
@@ -106,9 +110,9 @@ env:
   # 毎 push の ci.yml から移した、実行時間の長い検定型のケース(reference を持たない。Run.sh・Run_MPI.sh の終了コードで
   # 判定。developer.md §10)。VERIFY_MPI_CASES は np=2 でも回すもの(ci.yml で np=2 も回していた tjunction・stairbank と vchannel、
   # 淡水レンズの freshlens、掃流砂の配分の fluvroute、家屋破壊・瓦礫の bldgdebris、全壊した破堤口の breachflow、壁の口の
-  # gateflow、薄い止水壁の gwwall、正方形でないセルの rectcell)
-  VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens fluvroute bldgdebris breachflow gateflow gwwall rectcell
-  VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens fluvroute bldgdebris breachflow gateflow gwwall rectcell
+  # gateflow、薄い止水壁の gwwall、正方形でないセルの rectcell、格子に斜めの段波の obliquebore)
+  VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens fluvroute bldgdebris breachflow gateflow gwwall rectcell obliquebore
+  VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens fluvroute bldgdebris breachflow gateflow gwwall rectcell obliquebore
   # OPT = fast のビルドで回すケース(ci.yml の MPI のジョブの一覧と同じ 48 ケース。reference との照合は飛ばされ、
   # Check_*.py の検定と同じ実行ファイルの計算どうしの比較だけが判定になる。ci.yml に検定型のケースを足したら、
   # ここにも足す)
@@ -216,8 +220,9 @@ jobs:
     # 1 量子で不一致になる(developer.md §9・§169.4。ubuntu-latest が 2026-11-05 に 26.04 へ切り替わったときの
     # vzcol の不一致の記録は §10)
     runs-on: ubuntu-24.04
-    # 3 ケースは遅いランナーで約 11 分(developer.md §10)
-    timeout-minutes: 30
+    # rectcell と obliquebore を足す前の 9 ケースで、直近の 3 回が 15〜21 分。11 ケースでは、遅いランナーで 30 分に近づくので、
+    # 制限を 60 分にした(2026-12-26。developer.md §10)
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Install toolchain

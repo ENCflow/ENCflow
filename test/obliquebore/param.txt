@@ -1,0 +1,46 @@
+!======================================================================
+! obliquebore: 格子に斜めに進む段波と、斜めの跳水(developer.md §252)
+!   摩擦のない平らな床の、平面のダム破壊。初めの水深は、領域の中心を通る直線の片側で 10 m、反対側で 1 m。
+!   これに一様な流速(u0・v0)を足すと、解も同じ流速だけ動く。段波の速さで逆向きに流せば、止まった跳水になる。
+!   この設定は、30° の向きに止まった水へ進む段波(still_30)。ほかの構成 p_<構成>.txt は、make_obliquebore.py が
+!   この設定から作る
+!======================================================================
+&list_sysparam
+  dt = 0.05                 ! 時間刻み (s)。セルの短い辺 (m) の 0.025 倍
+  t0 = 0
+  tt = 10                   ! 計算終了時刻 (s)。4 辺の影響は、測る所にまだ届かない
+  dt_disp = 5
+  dt_file = 1
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  dir_data = 'data_still_30'
+  dir_result = 'result_still_30'
+  f_output_mode = 2         ! 分布は float32(.bil)
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+/
+
+! 移流項の規則は既定(f_advection_scheme = 3・donor = 4・bend = 2・lateral = 2)
+&list_enc
+  f_advection_diagonal = 1  ! 斜めのエッジの側方面を、平行なエッジの検査体積とのやり取りで数える(0 = 既定)
+/
+
+&list_geoinfo
+  nx = 170                  ! 340 m × 340 m
+  ny = 170
+  dx = 2.0
+  dy = 2.0
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.0                 ! 摩擦なし
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h0.txt'       ! 直線が通るセルの水深は、両側の面積の割合で決める
+  u0 = 0.0                  ! 一様な初めの流速 (m/s): 東向き
+  v0 = 0.0                  ! 同、南向き
+/
