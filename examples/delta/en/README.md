@@ -173,8 +173,10 @@ cd examples/delta
 make                                # links to the executables and the inputs (z_*.txt, sd_*.txt; for the tide, sw_tide.txt, tide_m2.txt)
 ./encflow param.txt                 # base (the others: ./encflow param_sand.txt etc.)
 make ens                            # inputs and parameter files of the 6 realizations (run them with ./encflow param_ens_w1.txt etc.)
+make morfac                         # settings of stage 7 with morfac lowered to 120 and 60 (run with ./encflow param_tidedom_mf120.txt etc.)
 python3 plot_results.py base        # figures of one case: evolution of the deposit, final landform, time series (for the tidal cases also the flow in the last cycle, the water level and the discharge)
 python3 plot_results.py tidecmp     # stages 6 and 7: comparison with no tide, figures and totals (after the four runs)
+python3 plot_results.py morfac      # stage 7: figure and values of the comparison of morfac (after the 2 runs set up by make morfac)
 python3 plot_compare.py             # stages 2-4 and the realizations: figures that set cases side by side, with the totals (only the cases with results)
 python3 plot_compare.py table       # totals of the final landform of all cases (emerged land, maximum radius, shoreline radius, number of distributaries)
 python3 plot_results.py mechanism   # schematic of the mechanisms (uses no results; setup draws the set-up figure)
@@ -533,31 +535,42 @@ the streaks stretching offshore described below.)
   streak is −0.5 to −1.2 m in the trough and −0.6 to +0.3 m on the banks (the original sea bed is −2.0
   m). The three of the first cycle hardly change after the river water has moved elsewhere. They form
   because a channel that narrows to the grid spacing aligns with the grid directions ("Resolving the
-  distributaries" under "Notes") and because, with the default distribution of the bed load, narrow
+  distributaries" under "Notes") and because, with the default distribution of the bedload, narrow
   banks grow close to the water surface ("The mouth bar and `f_dry_head_cap`" under "Notes"); they are
   not bars elongated by tidal currents. In smallq, without tide, a single channel also grows straight
   offshore from the mouth for 230 m until about 3000 h.
-- **Check with a lower morfac**: runs with morfac 120 and 60 (`morfac` of param_tidedom.txt set to 120
-  and 60, `tt` to 268272 and 536544, giving 6 and 12 tidal cycles) are compared at landform 8942 h
-  (3 tidal cycles of tidedom). In all three runs the top of the delta becomes flats and ebb channels
-  (flats of 42.3, 32.1 and 46.0×10³ m² for morfac 240, 120 and 60), the flow over the flats is weak on
-  the rising tide (in most rising tides 90 % of the cells are at 0.1 m/s or less), and the channels run
-  fast at low tide (median speed 0.45–0.52 m/s). None of them shows the shapes of a tide-dominated
-  delta. Two things differ. The streaks stretching offshore: the two streaks of morfac 240 (previous
-  item) become a single streak reaching x = 430 m with 120, and do not form with 60, where the delta
-  instead spreads compactly to the south-east as far as x = 460 m. Read the streaks as particular to
-  runs with a large morfac. The other is the sand leaving through the north and south sides. With
-  morfac 120, at the low tides of the 4th to 6th tidal cycles the river water flows to the south side
-  along a channel following the coast (0.7–0.9 m/s), and 40 % of the sand fed leaves, mainly through the
-  south side (1 % with 240 and with 60). The flats are narrower accordingly, and the tidal discharge
-  in and out of the flats is 0.94 times the river (1.6 times with 240, 1.5 times with 60). Where the
-  low-tide channels head differs from run to run, as does the split of the flow between distributaries
-  ("The shape differs between realizations" under "Notes"), and these three runs cannot separate the effect of
-  morfac from the difference between realizations. Read the amount of sand leaving through the north
-  and south sides, and the extent of the flats that changes with it, as values that change greatly
-  depending on whether a low-tide channel reaches a side ("Sides crossing the coast" under "Notes").
-  Whether morfac 60 is small enough has not been checked, as there is no run with a still lower
-  morfac.
+- **The shape changes greatly with morfac**: runs with morfac lowered to 120 (6 tidal cycles) and 60 (12
+  tidal cycles) up to the same landform time of 8942 h (3 tidal cycles of tidedom) are compared in the
+  figure and table below (`make morfac` creates the settings). In all three runs the top of the delta
+  turns into flats, the flow on the rising tide is weak (at mean level, 0.16 m/s or less on 90 % of the
+  submerged flats), and the channels run fast at low tide. None of them shows the shapes of a
+  tide-dominated delta. The course and length of the channels, the extent of the flats and the amount of
+  sand leaving through the sides, on the other hand, differ greatly from run to run, and lowering morfac
+  does not bring them closer to a definite shape. The one-cell-wide channel that runs straight offshore
+  becomes longer as morfac is lowered; with 60 it reaches the tidal strip at the offshore end
+  (x = 985 m) at the end of the sixth tidal cycle (the strip does not let the bedload through, so after
+  that the channel bends along the strip). Why it becomes longer with a lower morfac has not been
+  checked. Read the shape of the channels, the extent of the flats and the amount of sand leaving through
+  the sides in this stage as values that show how the mechanisms work, and do not use them as estimates
+  for a real delta.
+
+![Comparison of morfac](figs/tidedom_morfac.webp)
+
+Deposit thickness at landform 8942 h (rising tide at mean level). From the left: morfac 240 (tidedom),
+120 and 60. Black line = shoreline.
+
+| Landform 8942 h | morfac 240 (tidedom) | morfac 120 | morfac 60 |
+|---|---|---|---|
+| Sand / mud kept in the domain (fraction of the supply) | 62 % / 68 % | 98 % / 96 % | 72 % / 75 % |
+| Sand that left through the north and south sides (fraction of the sand fed) | 38 % (mostly south) | 2 % | 28 % (mostly north) |
+| Offshore extent of the sand body (sand 0.3 m or thicker) | 292 m | 408 m | 832 m (to the tidal strip) |
+| Emerged land (depth below 0.05 m at mean tide) | 14.1×10³ m² | 12.8×10³ m² | 13.7×10³ m² |
+| Flats | 25.1×10³ m² | 41.4×10³ m² | 25.2×10³ m² |
+| Tidal discharge in and out of the flats, πP/T | 2.4 m³/s (0.8 times the river) | 4.3 m³/s (1.4 times) | 2.1 m³/s (0.7 times) |
+| Speed in the low-tide channels (median / maximum) | 0.55 / 0.91 m/s | 0.50 / 1.24 m/s | 0.62 / 1.16 m/s |
+
+(Computed as in the table of stage 6. `python3 plot_results.py morfac` draws the figure and prints the
+values. The sand that left is the sand fed minus the sand kept in the domain)
 
 ![Flow in the last cycle](figs/tidedom_phases.webp)
 
@@ -623,7 +636,7 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   `f_dry_head_cap = 2` (the default is 4). With the default, the banks on both sides of the flow leaving the mouth grow to
   the water surface, a channel between banks one cell wide extends straight offshore, and neither a mouth bar nor a
   bifurcation forms. The default cap also reduces the water that climbs onto a submerged bank, but it does not reduce the
-  bed load, so sand alone keeps reaching the bank. In runs with cells and time steps of half the size (2.5 m; up to 100 h of
+  bedload, so sand alone keeps reaching the bank. In runs with cells and time steps of half the size (2.5 m; up to 100 h of
   landform time) a mouth bar forms with 2 and with the default, and their deposits differ by less than 0.01 m. The straight
   channel is therefore taken as an artefact of the coarse grid, and this example uses 2, which on the 5 m grid is closer to
   the 2.5 m result (user's guide, [limits of the cap on the edge
@@ -633,7 +646,7 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   In stage 7, where the river is cut to 1/10, a channel of the same form grows straight at first even with 2 (230 m
   offshore in smallq; between 3000 and 4500 h of landform time the banks break near the mouth and the deposit becomes a
   fan). It also appears when the grid spacing is halved (up to 3000 h; the banks break a little earlier), so this one is
-  not an artefact of the coarse grid but a form given by the default distribution of the bed load (`fluv_route = 0`). With
+  not an artefact of the coarse grid but a form given by the default distribution of the bedload (`fluv_route = 0`). With
   `fluv_route = 1`, which lets the sand follow the discharge of water through each edge, no straight channel forms and the
   deposit is a fan from the start. Which of the two is closer to a real river has not been checked.
 - **The shape differs between realizations**: no random numbers are used and the computation is
@@ -685,23 +698,24 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
 - **Tides and landform acceleration**: morfac shortens time by using the fact that landform change is
   much slower than the flow, and with a periodic forcing such as the tide it can be used only while the
   landform change in one tidal cycle is small (Roelvink 2006). As a compromise with the computing time,
-  the tidal cases of this example keep morfac at 24 (240 in tidedom, whose sediment is 1/10) and solve
-  5 tidal cycles. The sand that enters in one tidal cycle is a quarter of the sand of the final delta of
-  tide, so the landform change in one cycle cannot be called small. In the check of tidedom with
-  morfac 120 and 60 (stage 7), the flats and the difference between the flows on the rising and the
-  falling tide appear in the same way, but the streaks stretching offshore grow long only with
-  morfac 240 and do not form with 60. Read the details of the landform as values that depend on morfac
-  (for the amount of sediment leaving through the north and south sides, see "Sides crossing the
-  coast" below). The references without tide have a steady flow, so they see the same landform time
-  with the cheaper morfac 100 (1000 in smallq).
+  the tidal cases of this example keep morfac at 24 (240 in tidedom, whose sediment is 1/10) and solve 5
+  tidal cycles. The sand that enters in one tidal cycle is a quarter of the sand of the final delta of
+  tide, so the landform change in one cycle cannot be called small. In the check of tidedom with morfac
+  120 and 60 (stage 7), the course and length of the channels, the extent of the flats and the amount of
+  sand leaving through the sides changed greatly, and lowering morfac did not bring them closer to a
+  definite shape. Read the details of the landform as values that depend on morfac (for the amount of
+  sediment leaving through the north and south sides, see "Sides crossing the coast" below). The
+  references without tide have a steady flow, so they see the same landform time with the cheaper morfac
+  100 (1000 in smallq).
 - **How the tidal cases are compared**: the output is every quarter of a tidal cycle (rising mean tide,
   high tide, falling mean tide, low tide). The extent of land changes with the tide level, so the
   deposit, emerged land and so on are compared at the frames of the rising mean tide.
 - **The tidal strip**: the tide is given on a strip of sea mask in the easternmost 3 columns. Suspended
-  sediment that reaches the strip leaves the system, and bedload stops at its edge (the strip is 540 m
-  away even from the tip of the sand body of tidedom, which reaches furthest offshore). The apparent
-  water-column thickness of the strip `hsea0` matches the basin depth (2 m; tide_m2.txt made by
-  make_init.py).
+  sediment that reaches the strip leaves the system, and bedload stops at its edge. The strip is 540 m
+  away even from the tip of the sand body of tidedom, which reaches furthest offshore, but in the check
+  with morfac 60 (stage 7) the channel that grows offshore reached the strip at the end of the sixth
+  tidal cycle. The apparent water-column thickness of the strip `hsea0` matches the basin depth (2 m;
+  tide_m2.txt made by make_init.py).
 - **How the tide level is given**: the tide level is updated every step (`dt_tiupdate = 0.005` min =
   0.3 s, not more than the time step), and the tide table `tival` is given every 4.5 min (tide_m2.txt
   made by make_init.py). The natural period of this basin is 10–18 min (835 m long, 1–3 m deep); with
@@ -713,15 +727,15 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   low tide and the deposit spreads along the coast, so the north and south sides are lateral Neumann
   (`f_bc_n`, `f_bc_s = 3`; the same coast continues outside). With walls, the deposit would hit the
   walls. The references (notide, smallq) use the same sides. The lateral Neumann sides let the river water and
-  sediment that ran along the coast leave as they are (in the last cycle of tide most of the river
-  water leaves through the north and south sides), and depending on the time of the tide they also
-  pass part of the tidal exchange. The flow through the sides adds about 0.03 m/s to the basin and
-  moves no sediment. When a low-tide channel reaches a side along the coast, sand leaves together with
-  the river water. The amount is set by whether the channel reaches the side and differs greatly from
-  run to run (22 % of the sand fed by landform 1490 h in tide of stage 6; by landform 8942 h, 1 % in
-  tidedom of stage 7 and in the check with morfac 60, and 40 % in the check with morfac 120). The
-  domain of this example extends 300 m north and south of the mouth; widening it to the north and
-  south may reduce the amount leaving through the sides (not checked).
+  sediment that ran along the coast leave as they are (at the low tide of the last cycle of tide most of
+  the river water leaves through the north and south sides), and depending on the time of the tide they
+  also pass part of the tidal exchange. Offshore of the delta the flow across the sides is 0.03 m/s or
+  less and moves no sediment. When a low-tide channel reaches a side along the coast, sand leaves together
+  with the river water. The amount is set by whether the channel reaches the side and differs from run to
+  run (18 % of the sand fed by landform 1490 h in tide of stage 6; by landform 8942 h in stage 7, 38 % in
+  tidedom, 2 % in the check with morfac 120 and 28 % in the check with morfac 60). The domain of this
+  example extends 300 m north and south of the mouth; widening it to the north and south may reduce the
+  amount leaving through the sides (not checked).
 
 ![Differences between realizations](../figs/ensemble.png)
 

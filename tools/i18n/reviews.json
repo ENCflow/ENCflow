@@ -2867,11 +2867,110 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "bea09ca45adfdf4d6696d6121d9d70566f13b1c5a0067d5b54646eb84a349ea7",
-      "target_sha256": "8c7cb60dd6af16065d3df844d184b57d4a741660be12a3752d5fae73365579cd",
-      "reviewer": "Claude (Claude Code session; the definition of the ratio R = river sand supply / largest amount carried away on both flanks compared sentence by sentence in ja and en, the other sections unchanged)",
+      "source_sha256": "687ce74c770db11a89bba245b244467bc819bf90c8262b3eb2a28e272e828554",
+      "target_sha256": "150ae0a9f311787c34775ae6572221500cf9a23067c9e0cd866aa2c9e026f6b1",
+      "reviewer": "Claude (Claude Code session; compared the rewritten stage 7 item, the table and the notes)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
+    },
+    {
+      "source": "examples/delta/figs/base_evolution.webp",
+      "target": "examples/delta/en/figs/base_evolution.webp",
+      "source_sha256": "409df3bb952df4b99f93019ea04e0c305793141cf64a4df9d825ec525408fe38",
+      "target_sha256": "f992e6de3ffc95e07531eae9c653186f9a913714be26d333ad347026bc8d1b7a",
+      "reviewer": "Claude (Claude Code session; drawn from the same result_base by the same plot_results.py code with only the labels switched by the en argument; images compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/base_final.webp",
+      "target": "examples/delta/en/figs/base_final.webp",
+      "source_sha256": "df3f21abc14360ba6bcf524ad5806ea28b5cfc1f4fe8b763b1b505f79bedaf71",
+      "target_sha256": "3bd5371a21317526421a34e440d02e4037061715f4eb4d42f84592b43228fd3e",
+      "reviewer": "Claude (Claude Code session; drawn from the same result_base by the same plot_results.py code with only the labels switched by the en argument; images compared visually)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/mechanism.webp",
+      "target": "examples/delta/en/figs/mechanism.webp",
+      "source_sha256": "ed0cf035bcd136e27a9120e45e07a630bfd2567557f5ab22dab15f481fd6c32f",
+      "target_sha256": "59b82c897bf8c7b29eb0022171c5d83414bb50838cd79af548809042f644f82f",
+      "reviewer": "Claude (Claude Code session; drawn by the same plot_results.py code with only the labels switched by the en argument; pixels identical to the PNG figures compared before)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/setup.webp",
+      "target": "examples/delta/en/figs/setup.webp",
+      "source_sha256": "74d2d58bdc941e1bab70d6d7bb707a026c37a7700dd50205024e80bb9020c09b",
+      "target_sha256": "e4863e91af4950f30bdaa5567708868e3e06775a63f4b9cc70edb63bafffd2e8",
+      "reviewer": "Claude (Claude Code session; drawn by the same plot_results.py code with only the labels switched by the en argument; pixels identical to the PNG figures compared before)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/tide_cmp.webp",
+      "target": "examples/delta/en/figs/tide_cmp.webp",
+      "source_sha256": "4901dce397c9da4467c5cdac8ab077ff35724d3d2d3c14edd874938d94d4d017",
+      "target_sha256": "903e63aa92351fd89a339da5cea3196c0b23ac4d4bc6404d9dff8dd73d54ba12",
+      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/tide_phases.webp",
+      "target": "examples/delta/en/figs/tide_phases.webp",
+      "source_sha256": "29654eca54054e2933e9b5593dd7788e01a0b62968bd60f57999afdc27e299da",
+      "target_sha256": "49007ae91a0aa71052b20f8395d998d1d2185ba8a2e777fcc2c9d36010e50c1a",
+      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/tide_series.svg",
+      "target": "examples/delta/en/figs/tide_series.svg",
+      "source_sha256": "eb91827b23a7ce4ccf2472a9d8cb30666b610c2f379c2b029762a2c6b2730892",
+      "target_sha256": "7eaa6e2ed9150ae3c791ba8d4ee5c63a45e5a3465d2175e42deb182af37b51c9",
+      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/tidedom_cmp.webp",
+      "target": "examples/delta/en/figs/tidedom_cmp.webp",
+      "source_sha256": "b66212e4066a7fbee3a42a80cd09a0c30fa858109a15de4b8d05b7311cf31870",
+      "target_sha256": "c6769174990c2ec4ee94e45f2a72b7a4b225e341960720f7ac476c21a509d602",
+      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/tidedom_morfac.webp",
+      "target": "examples/delta/en/figs/tidedom_morfac.webp",
+      "source_sha256": "69193ed697e0d7fc50fa320dee16458fb6f16f04e684fe75d844beaab400cfa7",
+      "target_sha256": "b7fbbcdf29574dcc6d51baae997641f4f96bfdea406fb4af463334156cb0815c",
+      "reviewer": "Claude (Claude Code session; looked at both figures drawn from the same runs)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-26"
+    },
+    {
+      "source": "examples/delta/figs/tidedom_phases.webp",
+      "target": "examples/delta/en/figs/tidedom_phases.webp",
+      "source_sha256": "7a01ac21ed4f0b52c0b5d29b2e4d346a60aaf73fd271501511724df1922ae9ab",
+      "target_sha256": "6dfb4800e767b49fab5c16d5d5b63c3bb196e365b62cb1b89aad4dc267688707",
+      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/tidedom_series.svg",
+      "target": "examples/delta/en/figs/tidedom_series.svg",
+      "source_sha256": "a32cde20c0a5ad322164f89c8c51e292b053e547d3ba45bb149c6d7cc76c9675",
+      "target_sha256": "1776afc71f7b90b4990476fd2669cbf7ee112f7bc77d42907f58a213b8c1cbe2",
+      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-25"
     },
     {
       "source": "examples/delta/figs/wfsed_evolution.png",
@@ -12727,96 +12826,6 @@
       "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
       "method": "assistant",
       "reviewed_on": "2026-12-19"
-    },
-    {
-      "source": "examples/delta/figs/base_evolution.webp",
-      "target": "examples/delta/en/figs/base_evolution.webp",
-      "source_sha256": "409df3bb952df4b99f93019ea04e0c305793141cf64a4df9d825ec525408fe38",
-      "target_sha256": "f992e6de3ffc95e07531eae9c653186f9a913714be26d333ad347026bc8d1b7a",
-      "reviewer": "Claude (Claude Code session; drawn from the same result_base by the same plot_results.py code with only the labels switched by the en argument; images compared visually)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-25"
-    },
-    {
-      "source": "examples/delta/figs/base_final.webp",
-      "target": "examples/delta/en/figs/base_final.webp",
-      "source_sha256": "df3f21abc14360ba6bcf524ad5806ea28b5cfc1f4fe8b763b1b505f79bedaf71",
-      "target_sha256": "3bd5371a21317526421a34e440d02e4037061715f4eb4d42f84592b43228fd3e",
-      "reviewer": "Claude (Claude Code session; drawn from the same result_base by the same plot_results.py code with only the labels switched by the en argument; images compared visually)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-25"
-    },
-    {
-      "source": "examples/delta/figs/mechanism.webp",
-      "target": "examples/delta/en/figs/mechanism.webp",
-      "source_sha256": "ed0cf035bcd136e27a9120e45e07a630bfd2567557f5ab22dab15f481fd6c32f",
-      "target_sha256": "59b82c897bf8c7b29eb0022171c5d83414bb50838cd79af548809042f644f82f",
-      "reviewer": "Claude (Claude Code session; drawn by the same plot_results.py code with only the labels switched by the en argument; pixels identical to the PNG figures compared before)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-25"
-    },
-    {
-      "source": "examples/delta/figs/setup.webp",
-      "target": "examples/delta/en/figs/setup.webp",
-      "source_sha256": "74d2d58bdc941e1bab70d6d7bb707a026c37a7700dd50205024e80bb9020c09b",
-      "target_sha256": "e4863e91af4950f30bdaa5567708868e3e06775a63f4b9cc70edb63bafffd2e8",
-      "reviewer": "Claude (Claude Code session; drawn by the same plot_results.py code with only the labels switched by the en argument; pixels identical to the PNG figures compared before)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-25"
-    },
-    {
-      "source": "examples/delta/figs/tide_cmp.webp",
-      "target": "examples/delta/en/figs/tide_cmp.webp",
-      "source_sha256": "4901dce397c9da4467c5cdac8ab077ff35724d3d2d3c14edd874938d94d4d017",
-      "target_sha256": "903e63aa92351fd89a339da5cea3196c0b23ac4d4bc6404d9dff8dd73d54ba12",
-      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-25"
-    },
-    {
-      "source": "examples/delta/figs/tide_phases.webp",
-      "target": "examples/delta/en/figs/tide_phases.webp",
-      "source_sha256": "29654eca54054e2933e9b5593dd7788e01a0b62968bd60f57999afdc27e299da",
-      "target_sha256": "49007ae91a0aa71052b20f8395d998d1d2185ba8a2e777fcc2c9d36010e50c1a",
-      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-25"
-    },
-    {
-      "source": "examples/delta/figs/tide_series.svg",
-      "target": "examples/delta/en/figs/tide_series.svg",
-      "source_sha256": "eb91827b23a7ce4ccf2472a9d8cb30666b610c2f379c2b029762a2c6b2730892",
-      "target_sha256": "7eaa6e2ed9150ae3c791ba8d4ee5c63a45e5a3465d2175e42deb182af37b51c9",
-      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-25"
-    },
-    {
-      "source": "examples/delta/figs/tidedom_cmp.webp",
-      "target": "examples/delta/en/figs/tidedom_cmp.webp",
-      "source_sha256": "b66212e4066a7fbee3a42a80cd09a0c30fa858109a15de4b8d05b7311cf31870",
-      "target_sha256": "c6769174990c2ec4ee94e45f2a72b7a4b225e341960720f7ac476c21a509d602",
-      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-25"
-    },
-    {
-      "source": "examples/delta/figs/tidedom_phases.webp",
-      "target": "examples/delta/en/figs/tidedom_phases.webp",
-      "source_sha256": "7a01ac21ed4f0b52c0b5d29b2e4d346a60aaf73fd271501511724df1922ae9ab",
-      "target_sha256": "6dfb4800e767b49fab5c16d5d5b63c3bb196e365b62cb1b89aad4dc267688707",
-      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-25"
-    },
-    {
-      "source": "examples/delta/figs/tidedom_series.svg",
-      "target": "examples/delta/en/figs/tidedom_series.svg",
-      "source_sha256": "a32cde20c0a5ad322164f89c8c51e292b053e547d3ba45bb149c6d7cc76c9675",
-      "target_sha256": "1776afc71f7b90b4990476fd2669cbf7ee112f7bc77d42907f58a213b8c1cbe2",
-      "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
-      "method": "assistant",
-      "reviewed_on": "2026-12-25"
     }
   ]
 }
