@@ -129,8 +129,8 @@
 | [降雨をそのまま載せる氾濫(rain-on-grid)](#uc-rain-on-grid) | [降雨・気象](forcing.md)(+[地下水](gwflow.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[street_washoff](../../examples/street_washoff/README.md)<br>[first_flush](../../examples/first_flush/README.md)<br>[ea_2d_benchmark/test8a](../../examples/ea_2d_benchmark/test8a/README.md) |
 | [合流点の背水による支川の氾濫](#uc-confluence) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [confluence_backwater](../../examples/confluence_backwater/README.md)<br>[test/tjunction](../../test/tjunction/README.md) |
 | [川の立体交差(底樋・水路橋)](#uc-river-crossing) | [河道](channel.md)+[構造物](structure.md#川の立体交差底樋水路橋) | [test/crossing](../../test/crossing/README.md) |
-| [道路の盛土とカルバートによる堰上げ](#uc-culvert) | [構造物](structure.md#カルバートlist_struct_culvert)+[地理情報](geoinfo.md) | [culvert_flume](../../examples/culvert_flume/README.md)<br>[ea_2d_benchmark/test7](../../examples/ea_2d_benchmark/test7/README.md)<br>[test/culvert](../../test/culvert/README.md) |
-| [霞堤・越流堤・二線堤・輪中の治水効果](#uc-levee-system) | [河道](channel.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[retention_basin](../../examples/retention_basin/README.md)<br>[test/overfall](../../test/overfall/README.md)<br>[test/wallflow](../../test/wallflow/README.md) |
+| [道路の盛土とカルバートによる堰上げ](#uc-culvert) | [構造物](structure.md#カルバートlist_struct_culvert)+[地理情報](geoinfo.md) | [culvert_flume](../../examples/culvert_flume/README.md)<br>[embankment_flume](../../examples/embankment_flume/README.md)<br>[ea_2d_benchmark/test7](../../examples/ea_2d_benchmark/test7/README.md)<br>[test/culvert](../../test/culvert/README.md) |
+| [霞堤・越流堤・二線堤・輪中の治水効果](#uc-levee-system) | [河道](channel.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[retention_basin](../../examples/retention_basin/README.md)<br>[embankment_flume](../../examples/embankment_flume/README.md)<br>[test/overfall](../../test/overfall/README.md)<br>[test/wallflow](../../test/wallflow/README.md) |
 | [水害防備林・河道内樹林の抵抗](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗) | [floodplain_forest](../../examples/floodplain_forest/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
 | [遊水地・調節池の効果](#uc-retention) | [地理情報](geoinfo.md)+[河道](channel.md)+[構造物](structure.md) | [retention_basin](../../examples/retention_basin/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md) |
 | [ダムの洪水調節・過去の出水の再現](#uc-dam-control) | [構造物](structure.md) | [test/damops](../../test/damops/README.md) |
@@ -180,7 +180,8 @@
 
 <a id="uc-culvert"></a>**道路の盛土とカルバートによる堰上げ**
 - 盛土は地形の高いセルで表し、盛土の両側のセルをカルバートで結ぶ。盛土を越える流れは、天端が 1 セルなら f_overfall = 1
-  ([越流と段落ち](overflow.md#4-使い方))。流木による流入口の詰まりは[暗渠の流木による閉塞](#uc-culvert-jam)。土砂は通らない。
+  ([越流と段落ち](overflow.md#4-使い方))。下流の水位が高いと、越える流量が多めに出る([実験との比較](overflow.md#54-実験との比較-道路の盛土))。
+  流木による流入口の詰まりは[暗渠の流木による閉塞](#uc-culvert-jam)。土砂は通らない。
 - 流量は、流入口が水没しないうちは少なめ、短いカルバートが深く水没すると多めに出る(水路の実験で −14〜+20 %)。流入口の形に
   合う流入損失係数を選ぶ([解説](hydraulics.md#2-カルバート樋管樋門))。
 - 時間刻みが大きいと、警告なしに流量が減る。上限が効かない時間刻みの目安は[構造物の章](structure.md#カルバートlist_struct_culvert)。

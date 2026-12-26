@@ -48,8 +48,9 @@
                             !   = default; uniform flow follows the along-slope
                             !   equations; 3: 2 plus the water-surface gradient
                             !   term with a variable gravity g' (returns to g in
-                            !   deep water with a horizontal surface;
-                            !   experimental; developer.md §100)
+                            !   deep water with a horizontal surface; also right
+                            !   for flow over levees and embankments with side
+                            !   slopes; experimental; developer.md §100)
   !f_overfall = 0           ! flow over and down steps of the terrain (crests of
                             !   levees and weirs, edges of cliffs)
                             !   (0: no special treatment (default), 1: put a
