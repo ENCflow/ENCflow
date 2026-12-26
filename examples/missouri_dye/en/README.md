@@ -27,6 +27,8 @@ The main results are:
   the concentration at the left bank at 10 km drops to about one fifth of the measured one. On square cells of 8 m without straightening the
   river, the numerical diffusion of the grid makes the mixing 3 to 4 times the given value, and the two banks differ only by a factor of
   two.
+- **Rearranging the discharge that carries the dye (`f_scalar_flux = 1`) removes most of this excess mixing.** On the same grid, the spread
+  across the river goes from 1.50 to 1.03 times the measured one.
 - **Some results do not agree.** At the left bank, the computed concentration is much lower than the measured one from 3.6 to 6.8 km below
   the bridge, and 1.4 times the measured one at 10 km. When the run starts from the point on the bridge given in the report, the plume is
   8 % of the width too far to the right.
@@ -163,10 +165,11 @@ make                                    # links to the executables; input and se
 OMP_NUM_THREADS=1 make -j4 run          # the four cases bridge, sec1, straight and nomix, side by side
 make figs tables                        # figures (Japanese and English) and tables
 OMP_NUM_THREADS=1 make -j4 sens         # five sensitivity cases (optional)
-OMP_NUM_THREADS=4 make fine             # two more: cells of 2 m across, and the river as on the map (optional)
+OMP_NUM_THREADS=4 make fine             # three more: cells of 2 m across, and two with the river as on the map (optional)
 ```
 
-On a computer with four cores, `run` takes about 1 hour and 5 minutes, `sens` about 1 hour and 10 minutes, and `fine` about 1 hour.
+On a computer with four cores, `run` takes about 1 hour and 5 minutes, `sens` about 1 hour and 10 minutes, and `fine` about 1 hour and
+10 minutes.
 
 The results go to `result_<case>/` and the screen output to `Screen_<case>.log`. `plot_results.py` uses only the finished cases for the figures
 and tables. The measured values in `data_yotsukura1970/` are part of the example, so the report need not be downloaded again.
@@ -299,6 +302,7 @@ the concentrations at 10 km are divided by the section mean)
 | `long` | Cells of 32 m × 4 m | 5.2 | 0.94 | 0.69 / 0.64 | 2.19 | 1.60 | 0.15 |
 | `fine` | Cells of 16 m × 2 m | 5.3 | 0.90 | 0.61 / 0.60 | 2.27 | 1.58 | 0.13 |
 | `plan8` | River not straightened, square cells of 8 m | 5.2 | 1.50 | 2.53 / 1.70 | 1.30 | 1.30 | 0.62 |
+| `plan8_flux` | `plan8` with the discharge that carries the dye rearranged (`f_scalar_flux = 1`) | 4.1 | 1.03 | 0.94 / 0.74 | 1.91 | 1.35 | 0.18 |
 
 - **The shape of the bed matters most.** With a flat bed (`flat`), the plume stays near the middle of the river, and the concentration at the
   left bank at 10 km is about one fifth of the measured one (0.25 times the section mean). The ratio of the standard deviation is 0.94, so
@@ -317,6 +321,11 @@ the concentrations at 10 km are divided by the section mean)
   the mixing at work is 3 to 4 times the given value (2.53 and 1.70). The spread is 1.50 times the measured one, and the
   concentrations at the two banks at 10 km differ only by a factor of two (measured: five). The left bank at 5 to 6 km comes closer to the
   measurement, but the right bank and the peak move away from it.
+- **On the same grid, rearranging the discharge that carries the dye brings the result close to the measurement (`plan8_flux`).** Without
+  changing the computed water, `f_scalar_flux = 1` carries the dye without the part of the discharge that only goes back and forth between
+  neighbouring rows ([explanation](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)). The mixing at work falls to 1.6 and 1.2
+  times the given value (0.94 and 0.74). The spread is 1.03 times the measured one and the peak at 10 km 1.02 times, about as close as `sec1`
+  on the straightened river. The concentration at the left bank is 1.2 times the measured one, slightly farther off than `sec1` (1.1 times).
 
 ![Spread across the river and mixing at work for different cell sizes](figs/grid.svg)
 
@@ -347,7 +356,8 @@ to the axes of the grid and its banks are stepped.
   square grid the guide is up to 50 n times the depth (n is the Manning roughness; 1.5 times for n = 0.030 and 0.75 times for 0.015;
   [explanation §7.3](../../../docs/en/users_guide/wq_models.md#73-how-to-use-it)). The square cells of 8 m in this example are 3 times the
   depth, 4 times the guide. Cells that are longer along the flow, on a grid that follows the flow, can be coarser. With cells of 16 m × 4 m
-  (1.5 times the depth across the river), the numerical diffusion added 10 to 30 % to the given value.
+  (1.5 times the depth across the river), the numerical diffusion added 10 to 30 % to the given value. If you use square cells larger than the
+  guide, set `f_scalar_flux = 1` to reduce the numerical diffusion (`plan8_flux`: it added 20 to 60 % to the given value).
 - **Aspect ratio of the cells**: Keep cells that are longer along the river within an aspect ratio of 4
   ([Advection schemes §4.4.5](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules)). In this river, even a ratio of 8
   hardly changed the slope of the water surface or the spreading of the dye ([Tables 3 and 4](#sensitivity)). Use square cells for urban areas,

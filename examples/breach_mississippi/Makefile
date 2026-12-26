@@ -1,7 +1,8 @@
 # ENCflow/examples/breach_mississippi/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全ケースの入力(input_<ケース>/)・設定(param_<ケース>.txt)を作る
 #   make run      仮想壁面の 3 ケース(掘れない地盤 fix・測量した洗掘 scour・流砂で動く地盤 mov)を計算する
-#   make sens     解像堤防の 3 ケース(terr_*)と、破堤口の扱いを変えた仮想壁面の 3 ケース(f_br_flow = 0。*_f0)を計算する
+#   make sens     解像堤防の 3 ケース(terr_*)と、破堤口の扱いを変えた仮想壁面の 3 ケース(f_br_flow = 0。*_f0)、砂の運び方と
+#                 浮遊砂の式を変えた 1 ケース(wall_mov_es2)を計算する
 #   make figs     図(日英)と数表(英語。plot_results.py)
 #   make clean    リンクと生成物を削除する(data_millercity/ は残す)
 # data_millercity/ は米国政府の公開データから作った格子と計測値(extract_data.py。README)
@@ -10,7 +11,7 @@ TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
 RUNS	= wall_fix wall_scour wall_mov
-SENS	= terr_fix terr_scour terr_mov wall_fix_f0 wall_scour_f0 wall_mov_f0
+SENS	= terr_fix terr_scour terr_mov wall_fix_f0 wall_scour_f0 wall_mov_f0 wall_mov_es2
 
 all: links inputs
 

@@ -681,13 +681,14 @@ only of the part due to the velocity differences solved by the computation and t
 | $`S`$, losses | `wq_k20`, `wq_thalf` (decay), `wq_vs` (settling) | [Substance properties](wq.md#substance-properties) |
 | $`S`$, additions | point sources, area sources, rain, segment inflows and others | [How loads are given](wq.md#how-loads-are-given-superposable) |
 | scheme of the advection | `f_scalar_scheme` (`&list_enc`) | 1: first-order upwind, 3 (default): second order with a limiter |
+| sharing of the discharge that carries the substance | `f_scalar_flux` (`&list_enc`) | 0 (default): the discharge of the water computation, 1: rearranged onto the links along the flow, which reduces the smearing sideways |
 
 ### How the difficulties are dealt with
 
 | Difficulty of section 8 | What ENCflow does | Explanation |
 |---|---|---|
 | 1 and 2, numerical diffusion and ripples | second order with a limiter (MUSCL on each link; the limiter is van Leer's). It falls back to first-order upwind at the top of a peak, next to dry cells and at the faces of segment inflows | [Advection schemes](advection.md#7-advection-scheme-of-the-scalar-transport-f_scalar_scheme) §7 |
-| 3, oblique flow | carries the substance along links in 8 directions, the four sides and the four diagonals, and sets the face concentration along each of them. In the verification with a flow along an axis, the numerical diffusion across the flow is 0.07 times that of first-order upwind ([test/tracer](../../../test/tracer/en/README.md)) | [Numerical diffusion by diagonal-edge fluxes](diagonal_diffusion.md#scalar-mechanism) |
+| 3, oblique flow | carries the substance along links in 8 directions, the four sides and the four diagonals, and sets the face concentration along each of them. In the verification with a flow along an axis, the numerical diffusion across the flow is 0.07 times that of first-order upwind ([test/tracer](../../../test/tracer/en/README.md)). With `f_scalar_flux = 1` (default 0) it is 0 for flow along an axis and at 45° | [Numerical diffusion by diagonal-edge fluxes](diagonal_diffusion.md#scalar-mechanism), [Rearranging the carrying discharge](diagonal_diffusion.md#scalar-flux) |
 | 4, mixing whose strength depends on the direction | represents it with weights on the 8 links and, where a negative weight is needed, limits the flux with the neighbouring differences of the concentration. No negative concentrations arise, but in places the spreading across the flow becomes larger than the given value | [Water-quality models](wq_models.md#72-what-encflow-computes) §7.2 |
 | 5, restriction of the time step | uses the same time step as the water. If `wq_diff` exceeds the stability limit, the run stops at initialization. In cells where the dispersion exceeds the limit, it is reduced to the limit with a warning | same as above |
 | 6, accounts of the water and the substance | multiplies the flow on the same links that update the depth by the face concentration. A uniform concentration stays uniform, and the mass is conserved to rounding | [Advection schemes](advection.md#7-advection-scheme-of-the-scalar-transport-f_scalar_scheme) §7 |
@@ -754,7 +755,8 @@ The cell size is decided by the following two points.
   about 0.02 to 0.04 times velocity × cell size remains on a square grid. It equals the mixing of a gently curving
   river when the cell size is about $`50\,n`$ times the depth ($`n`$ is the Manning roughness coefficient;
   [Water-quality models](wq_models.md#73-how-to-use-it) §7.3). In the example river ($`n`$ = 0.029) this is about 3 m,
-  which makes the river 10 cells wide.
+  which makes the river 10 cells wide. When the grid cannot be made that fine, `f_scalar_flux = 1` in `&list_enc`
+  reduces this numerical diffusion ([Rearranging the carrying discharge](diagonal_diffusion.md#scalar-flux)).
 - **When the height of the peak of a short inflow matters**: make the duration of the inflow × the velocity at least
   10 cells (our own guide, chosen from the table of section 8). A substance that enters the example river for 10
   minutes is 600 m long, so use cells finer than 60 m.
@@ -797,16 +799,19 @@ README of the example.*
   upwind, $`0.02`$ to $`0.04\,u\,\Delta y`$ with the default scheme;
   [Numerical diffusion by diagonal-edge fluxes](diagonal_diffusion.md#scalar-mechanism)). It is also large where a
   river one cell wide bends on the grid: in one case the peak 10 km downstream fell to 0.82 times the analytical
-  solution ([test/wqdisp](../../../test/wqdisp/en/README.md)).
+  solution ([test/wqdisp](../../../test/wqdisp/en/README.md)). `f_scalar_flux = 1` reduces only the smearing sideways, not
+  the numerical diffusion along the flow (which increases in flow near 45°).
 - **The guide values have a range, and there is one set of values for the whole domain.** The 0.6 for gently curving
   rivers has a range of ±50 %, and the concentration at the far bank changes strongly within it. Compute both ends of
   the range and show the range of the results. A river represented by one cell across its width and its floodplain
   cannot be given different values.
 - **The comparisons with measurements are two: a straight canal and a large, gently curving river.** Rivers with sharp
   bends have not been compared yet.
-- **It acts only on the water quality of surface water.** Suspended sediment, the salt water layer and driftwood have
-  neither the dispersion nor the mixing. A substance underground only moves with the groundwater; the dispersion in
-  groundwater that appears in the table of section 5 is not included.
+- **The settings of this section act only on the water quality of surface water.** For suspended sediment, the same
+  form of dispersion is given with settings of its own
+  ([`susp_disp_l`, `susp_disp_t`](sediment.md#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t)). The salt water
+  layer and driftwood have neither the dispersion nor the mixing. A substance underground only moves with the
+  groundwater; the dispersion in groundwater that appears in the table of section 5 is not included.
 - **One run handles one substance.** Reactions among several substances are not computed.
 
 <a id="limits"></a>

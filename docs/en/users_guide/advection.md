@@ -654,6 +654,7 @@ and a message says so at start-up).
   - **In a circular dam break** (initial depths of 10 m and 1 m, square cells of 2 m), the distance travelled by the bore differs from the solution by +0.9 % along the grid axes and by −4.6 % at 45° ([test/rectcell](../../../test/rectcell/en/README.md)).
   - **What to allow for**: expect the arrival time of a bore or of a flood front to vary by a few per cent with its direction. Behind a strong bore, also expect the direction of the flow to be off by up to 6° (depth behind 2.5 times the depth ahead) to 12° (4 times).
 - On cells that are not square ($`\Delta x \ne \Delta y`$), what has been verified is bores (up to an aspect ratio of 4) and a straight river whose bed slopes smoothly across the channel (up to 8). In both, the errors are about the same as on square cells ([test/rectcell](../../../test/rectcell/en/README.md)). The rules of §4.4.2 to §4.4.4 that act at bends, confluences and steps have not been compared with theory on elongated cells.
+  - **Flow oblique to the long side meets extra resistance**: in trial runs with a uniform flow over a flat bed without friction (depth 1 m, velocity 1 m/s, cells with a long side of 10 m), the velocity fell within 50 s by up to 5 % (aspect ratio 2, at 30° to 50° from the long side) and 6 % (aspect ratio 4, at 15° to 40°). This does not occur on square cells or in flows within 5° of the long side. The cause is that two of the default rules, the weights of `f_advection_donor = 4` (§4.4.2) and $`c_l`$ of `f_advection_bend = 2` (§4.4.3), do not allow for the link width that differs with the direction.
   - **Give the width of one-cell-wide channels** ([`fn_width`](channel.md#subgrid-channel-width)): without it, a one-cell-wide channel is $`\Delta y`$ wide where it runs east-west and $`\Delta x`$ wide where it runs north-south. On elongated cells, the width of the channel therefore changes abruptly by the aspect ratio wherever the flow turns. In a trial that stretched the steep stepped channel of [test/cascade](../../../test/cascade/en/README.md) (50 m cells) east-west by a factor of 4, the channel narrowed from 200 m to 50 m where it turned from north-south to east-west, and the head of the flow there exceeded the water level of the inflow cell by 63 m (5 m on square cells). With a channel width of 45 m given, it no longer exceeded it.
   - **What to do**: when you use long cells along a river, keep the aspect ratio within 4. Use square cells when the domain includes complicated shapes (urban areas, confluences, sharp bends).
 - When stage-prescribed cells or sources are used in place of a still pond (a spring, an outlet), the acceleration from rest of the water flowing out of them is not counted (§4.4.3). To count the acceleration of water flowing out of a pond, include the pond in the domain as computed water. Cells into which structures (culverts, pumps, dams) release water are treated like cells without inflow, and the acceleration from rest is counted (the receiving cell becomes deeper by the velocity head of the outflow).
@@ -724,6 +725,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | f_advection_diagonal | 0 | how the water passing the lateral faces of diagonal edges is counted (§8.1). 0: the mean of the diagonal links that cross the face; 1: split over the control volumes of the parallel edges. 1 can be used only with `f_advection_scheme` 2 or 3 and `f_govequation = 0` | **method** 1 greatly reduces the lag of strong bores oblique to the grid and the spurious flow along their front ([test/obliquebore](../../../test/obliquebore/en/README.md)). The default is 0 because 1 changes the results of almost every computation and makes some of them worse (§8.1). ENCflow's own |
 | f_inflow_edge | 0 | treatment of the edges touching the outer cells of an inflow section (0: the advection terms of all touching edges are zero; 1 and 2 in §8.1) | **method** the discharge of the outer cells is not consistent as a face flux of the control volume (§4.4.1; [test/inflowadv](../../../test/inflowadv/en/README.md)) |
 | limiter $`\psi`$ (fixed) | van Leer | flux limiter of scheme 3 | **literature value** van Leer[^vanleer79]; inside Sweby's TVD region (§4.3)[^sweby84] |
+| f_scalar_flux | 0 | share of the discharge that carries the scalars (0: the water discharge as it is, 1: rearranged into the links along the flow) | **method** the distribution is that of the N scheme of numerical analysis, the procedure ENCflow's own ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). The lateral numerical diffusion agrees with the theory in [test/scalarflux](../../../test/scalarflux/en/README.md) |
 | f_scalar_scheme | 3 | face value of the scalar transport (suspended sediment, water quality, saline layer, driftwood, building debris) (1: first-order upwind, 3: link-wise MUSCL) | **verification case** measured numerical diffusion in [test/tracer](../../../test/tracer/en/README.md) (longitudinal D 1/5–1/14, lateral Dy 1/14; §7). First order is not the default because its numerical diffusion is proportional to the grid spacing |
 
 ## 6. Verification cases
@@ -789,8 +791,17 @@ flow (the load criteria of driftwood and building debris, the
 concentration-dependent rheology of debris flows, water-quality peaks)
 give higher peaks than with first-order upwind. When using calibrated values
 fitted with the smeared first-order concentration field, see §8.2.
-Groundwater transport is not covered (it stays first-order upwind; design and
-verification in developer.md §78).
+
+Besides the face value, the share of the discharge can be chosen. `f_scalar_flux = 1`
+(default 0) rearranges the discharge that carries the scalars into the links
+along the flow without changing the water budget. Where the concentration has a
+step across the flow (the edges of a trench, for example), lateral numerical
+diffusion remains even with MUSCL; with the rearrangement it is zero in flows
+along an axis and at 45°. Use it in computations where suspended sediment moves
+the bed ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)).
+
+Neither setting acts on the transport with the groundwater (it stays first-order
+upwind; design and verification in developer.md §78 and §255).
 
 ## 8. Values other than the defaults
 
