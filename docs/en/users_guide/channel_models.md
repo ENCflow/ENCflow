@@ -593,7 +593,7 @@ The discharge divided by that of the counterpart:
 | The same river with the landside lowered by 2.5 m and enclosed | fixed | largest discharge of the run with a resolved levee | 0.86 | 0.83 |
 | A real breach of a river whose bed is up to 17 m below the landside (Mississippi River, 1993; breach 470–625 m wide)[^jacobson97] | fixed | total of the discharges measured on 15 days | 0.48 | 0.46 |
 | The same, with the scour surveyed after the flood given from the start | fixed | the same | 1.07 | 0.78 |
-| The same, without the surveyed scour (`f_scalar_flux = 1`, `f_esform = 4`) | moved by bed load and suspended load | the same | 0.71 | — |
+| The same, without the surveyed scour (`f_scalar_flux = 1`, `f_esform = 4`) | moved by bed load and suspended load | the same | 0.71 | 0.47 |
 | The same, without the surveyed scour (default transport, Itakura–Kishi formula) | the same | the same | 0.54 | 0.37 |
 
 The rows of the laboratory experiment are the runs of the example [breach_flume](../../../examples/breach_flume/en/README.md), and

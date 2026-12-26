@@ -272,8 +272,11 @@ The table gives the sum of the discharges on the 15 days, divided by the measure
 |---|---:|---:|---:|
 | Ground that cannot erode | 0.48 | 0.46 | 0.46 |
 | Surveyed scour | 1.07 | 0.78 | 1.06 |
-| Ground moved by sediment transport | 0.71 | — | 0.72 |
+| Ground moved by sediment transport | 0.71 | 0.47 | 0.72 |
 | Ground moved by sediment transport (default transport and Itakura–Kishi formula) | 0.54 | 0.37 | 0.49 |
+
+The runs of the last row with `f_br_flow = 0` and with the resolved levee differ from wall_mov_es2 only in the treatment of the breach or in the
+representation of the levee. The Makefile does not include them.
 
 - **The virtual wall and the resolved levee give nearly the same discharge.** With the resolved levee it is only 5 % smaller over ground that
   cannot erode, 1 % smaller with the surveyed scour and 1 % larger on ground moved by sediment transport. The scoured volumes, 5.9 million m³
@@ -285,9 +288,9 @@ The table gives the sum of the discharges on the 15 days, divided by the measure
   amount that would remove the difference of the water levels on the two sides within one time step. Where the water in the breach is 6 to
   20 m deep, a small difference drives a large flow, so the cap sets the discharge, and the difference across the breach grows from 0.1 m to
   0.7 m (July 31). The discharge depends on the time step: in a trial with half the time step (2.1 s) it grew by 16 to 21 % (a change
-  within 1.5 % with the default). On ground moved by sediment transport, with the default transport and the Itakura–Kishi formula, the discharge
-  is 31 % smaller than with the default `f_br_flow`, and about half as much is scoured (1.6 million m³). With this setting the sediment does not
-  pass through the breach either.
+  within 1.5 % with the default). On ground moved by sediment transport the same cap widens the difference across the breach from 0.1 m to 0.4 m
+  (July 31). Although 4.2 million m³ are scoured, the discharge is about the same as over ground that cannot erode and 34 % smaller than with the
+  default. With this setting the sediment does not pass through the breach either.
 
 ### Effect of the time compression
 

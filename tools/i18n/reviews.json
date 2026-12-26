@@ -239,8 +239,8 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "8636b6f04453cc5c5e898d7d25f390bce7a462ea671fdb01bae4bd6de517fa35",
-      "target_sha256": "f3aeb0b5c1c5ea8a6775719fba54577c4878ed6d2e01501f8154985f7e370224",
+      "source_sha256": "6864be3404f2b61025475dea00a04c7f371655f86ff42d9b66b82f8f56f349e7",
+      "target_sha256": "92dc7c2fd6251d3db459fb705b3b9bd4ed22361c9bfeb03ae2d4cd85130ae1b0",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -1679,8 +1679,8 @@
     {
       "source": "examples/breach_mississippi/README.md",
       "target": "examples/breach_mississippi/en/README.md",
-      "source_sha256": "9123bdb224296c9c383d4c58c2676b9bd7948cbe504f04dea947e59c32d0bdbb",
-      "target_sha256": "445c069538274bb94ed8631eeafac252abe3bce40ef66ceb6799c92a8c74bc81",
+      "source_sha256": "a76c3ed27da033da1c007e51eff72caec0802e2d3ee8fe9d3ee88c4e007bc5fa",
+      "target_sha256": "18a7be514f27ee887d609aafe0a0d5bc788a0330696bd11a7b298c6298bc05a5",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -1697,8 +1697,8 @@
     {
       "source": "examples/breach_mississippi/figs/cases.svg",
       "target": "examples/breach_mississippi/en/figs/cases.svg",
-      "source_sha256": "ecdebc8d09397ec901a81ec08047d8ae978e258fcbad2e85187d6b10c8308199",
-      "target_sha256": "25c1e56e3ef8d87f7c3bb7d77e59dbe5cb13835339f9584065f69b318034b7fc",
+      "source_sha256": "167ff58f3d79139718ce61f30e4406f5fc954d5a09cff26b88ba1cba19855d32",
+      "target_sha256": "abfdaa7ed53d182c64c4e71753398294f677cda6ef00e4e749b14b7aba9795cf",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
