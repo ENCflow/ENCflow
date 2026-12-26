@@ -374,8 +374,8 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "159d63c45c3d89873b4ab47030e2c3f2885fc67a1b50d324c56ca7c221ac965d",
-      "target_sha256": "f78fdeb1cfc9b94fc67b0acfc932f219a16b950a66da1b38caf41865581d3e31",
+      "source_sha256": "5a5ba3a5afd6d0c66f322f3c01988a7968722ec0b4794315e7a5cb06f9602b38",
+      "target_sha256": "e6a26307c824e3bac6ff51b50aa6fb6348d9d4de2bd90ce713e6b4f85ce47b16",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -1679,8 +1679,8 @@
     {
       "source": "examples/breach_mississippi/README.md",
       "target": "examples/breach_mississippi/en/README.md",
-      "source_sha256": "9a4be48140640f71346d32c64821f79ef8508513fa1b22def8260d18dc94ed19",
-      "target_sha256": "2599c0fbc8395f4b91a863989def05f2d3d8a99fbf804e69ef18e57f6cd76df2",
+      "source_sha256": "f8a0e13b3a04daa3ea408c8761828c44fc4de93444f78e29af9937535fb570c7",
+      "target_sha256": "308bf66462bf2543471280f002dea83cdf4b8b3b8b5f45e5e90020f7a470c2e6",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"

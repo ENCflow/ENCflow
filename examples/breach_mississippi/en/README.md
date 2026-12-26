@@ -35,10 +35,9 @@ boundaries) and as a resolved levee (a levee given as ground elevation).
 - These runs with sediment transport use two settings of the suspended load that are not the defaults (`f_scalar_flux = 1` and
   `f_esform = 4`). With the default transport and the Itakura–Kishi formula (`f_esform = 2`), the channel deepens while it stays one cell
   (100 m) wide, and the discharge is 0.54 times the measured one.
-- The result with the default transport and the Itakura–Kishi formula depends strongly on the assumed grain size. With 0.3, 0.25 and 0.2 mm,
-  0.97, 5.1 and 11.8 million m³ are scoured by August 11, and the discharge is 0.52, 0.64 and 0.87 times the measured one (trials with the time
-  compressed 16 times). With 0.2 mm the discharge comes closer to the measurement because twice the surveyed volume is scoured, not because the
-  shape of the scour is right.
+- With other assumed grain sizes (0.2 to 0.3 mm) or with bumps of 0.1 m on the ground at the start, the discharge stays within 0.72 to 0.78
+  times the measured one. With the default transport and the Itakura–Kishi formula it changes much more over the same range, from 0.52 to 0.87
+  times (trials with the time compressed 16 times, sum until August 11).
 - The two representations of the levee (virtual wall and resolved levee) differ in discharge by 1 to 5 %.
 - For a breach of a river whose bed is lower than the land, run both the ground that cannot erode and a ground with an assumed scour, and give
   the discharge as a range. The former underestimates it; the latter, when the scour left after the flood is given from the start,
@@ -263,6 +262,7 @@ either side of the levee line). Panel (d) shows the lowest ground along the scou
   than it should be and that sand settles on both sides
   ([effect of the numerical diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact)). The other is that the entrainment of
   this formula is zero below a velocity of about 1.6 to 2.1 m/s: once the flow gathers in the channel, the cells beside it are no longer eroded.
+  [Runs with other conditions](#runs-with-other-conditions) shows the runs in which only one of the two is changed.
 
 ### Representation of the levee and formula of the breach
 
@@ -348,35 +348,54 @@ ground were not varied.
 - **The cell size and the corner rule change the discharge by 5 % or less.** The corner rule closes the diagonal flow that cuts the corner of an
   opening in a wall ([Passage width](../../../docs/en/users_guide/passage_width.md#corner-rule), section 5.4).
 
-**Runs with ground moved by sediment transport** (virtual wall; the suspended load uses the default transport and the Itakura–Kishi formula, as in
-wall_mov_es2; volume and shape of the scour on August 11; the sand layer is 25 m thick, so nothing is scoured deeper than 25.0 m)
+**Runs with ground moved by sediment transport** (virtual wall; volume and shape of the scour on August 11; the sand layer is 25 m thick, so
+nothing is scoured deeper than 25.0 m)
 
-| Changed condition | Discharge (ratio to the measurement) | Scoured volume (million m³) | Length / mean width of the channel deeper than 5 m (m) | Deepest scour (m) |
-|---|---:|---:|---:|---:|
-| Base run | 0.64 | 5.1 | 4,220 / 78 | 25.0 |
-| Bumps of 0.1 m on the ground at the start (random set 1) | 0.57 | 2.6 | 2,140 / 108 | 24.4 |
-| Same (random set 2) | 0.56 | 2.9 | 1,960 / 87 | 24.5 |
-| Angle of collapse `repose_phi` 6° (default 30°) | 0.51 | 1.5 | 340 / 88 | 14.5 |
-| Spreading width of the erosion `wet_lw` 100 m | 0.51 | 1.1 | 240 / 124 | 10.4 |
-| Same, 200 m | 0.41 | 0.8 | 100 / 100 | 5.7 |
-| Slope correction of the bed load `fluv_slope = 1` | 0.65 | 5.1 | 4,220 / 78 | 25.0 |
-| Bed load only (no suspended load) | 0.54 | 0.4 | 0 / 0 | 4.0 |
-| Grain size 0.2 mm | 0.87 | 11.8 | 4,440 / 153 | 25.0 |
-| Grain size 0.2 mm, bumps of 0.1 m on the ground at the start (random set 1) | 0.84 | 10.8 | 4,050 / 148 | 25.0 |
-| Grain size 0.3 mm | 0.52 | 1.0 | 340 / 88 | 16.9 |
+| Changed condition | Discharge (ratio to the measurement) | Scoured volume (million m³) | Length / mean width of the channel deeper than 1 m (m) | Length / mean width of the channel deeper than 5 m (m) | Deepest scour (m) |
+|---|---:|---:|---:|---:|---:|
+| Measurement and survey (surveyed in February 1994) | 1 | 5.6 | 2,170 / 430 | 1,850 / 250 | 20.9 |
+| Base run | 0.74 | 4.5 | 2,070 / 270 | 1,110 / 140 | 25.0 |
+| Bumps of 0.1 m on the ground at the start (random set 1) | 0.74 | 4.7 | 1,930 / 280 | 1,110 / 140 | 25.0 |
+| Same (random set 2) | 0.74 | 4.7 | 2,070 / 270 | 1,110 / 140 | 25.0 |
+| Grain size 0.2 mm | 0.78 | 5.0 | 2,070 / 320 | 1,110 / 140 | 25.0 |
+| Grain size 0.3 mm | 0.72 | 4.1 | 2,030 / 250 | 1,110 / 140 | 25.0 |
+| Coefficient of the formula `susp_esa` 0.008 (0.012 if omitted) | 0.70 | 3.3 | 2,010 / 200 | 820 / 170 | 25.0 |
+| Lateral mixing of the suspended load `susp_disp_t = 0.6` (none if omitted) | 0.74 | 4.6 | 2,070 / 270 | 1,110 / 140 | 25.0 |
+| Angle of collapse `repose_phi` 6° (default 30°) | 0.76 | 4.5 | 1,950 / 310 | 970 / 170 | 17.2 |
+| Bed load only (no suspended load) | 0.54 | 0.4 | 480 / 140 | 0 / 0 | 4.0 |
+| Only the transport back to the default (`f_scalar_flux = 0`) | 0.78 | 5.6 | 2,780 / 190 | 1,810 / 130 | 25.0 |
+| Only the formula changed to Itakura–Kishi (`f_esform = 2`) | 0.45 | 1.3 | 1,550 / 140 | 340 / 88 | 23.9 |
+| Both changed (the settings of wall_mov_es2) | 0.64 | 5.1 | 4,180 / 100 | 4,220 / 78 | 25.0 |
+| Both changed, with bumps of 0.1 m on the ground at the start (random set 1) | 0.57 | 2.6 | 2,380 / 130 | 2,140 / 110 | 24.4 |
 
-- **The scoured volume changes more than tenfold with the assumed grain size.** With 0.3 mm hardly any channel forms. With 0.2 mm twice the
-  surveyed volume is scoured, and the channel is 10 m deeper on average and more than twice as long as the surveyed one (with bumps on the ground
-  10.8 million m³ are still scoured, so this is not a difference due to chance). The grain size matters this much because the pickup formula of
-  the suspended load rises steeply once the shear exceeds a certain value. In a flow of 2 m/s, 5 m deep, the sand concentration is 0.02, 1.2 and
-  4.0 g/L for 0.3, 0.25 and 0.2 mm. The report describes the sand only as "fine to medium" (which corresponds to 0.125 to 0.5 mm), so the right
-  grain size cannot be decided.
-- **Small differences of the ground also cut the scoured volume by about half.** In the two runs with random bumps (standard deviation 0.1 m)
-  the channel stops after about 2 km and the discharge is 12 to 13 % smaller. A difference within the range of the base run and these two runs
-  (discharge 0.56 to 0.64 times the measured one, 2.6 to 5.1 million m³ scoured) cannot be ascribed to the changed condition.
-- **None of the settings that are meant to widen a channel widened it.** A lower angle of collapse and a width over which the erosion is spread
-  only reduced the scoured volume. The setting `fluv_slope`, which turns the bed load towards the downslope side, does not change the result
-  here, because most of the sand moves in suspension.
+- **The results change little with small differences in the assumed grain size or in the ground at the start.** With grains of 0.2 and 0.3 mm the
+  discharge is 0.78 and 0.72 times the measured one and 5.0 and 4.1 million m³ are scoured. The two runs with bumps on the ground at the start
+  both give 0.74 times and 4.7 million m³. The reason is that, with the formula of `f_esform = 4`, the sand concentration
+  depends little on the grain size: in a flow of 2 m/s, 5 m deep, it is 1.1, 1.2 and 1.5 g/L for 0.3, 0.25 and 0.2 mm. The report describes the
+  sand only as "fine to medium" (which corresponds to 0.125 to 0.5 mm), so the grain size is an assumed value.
+- **Changing the coefficient of the formula within the range recommended by its author changes the scoured volume by about 30 %.** With
+  `susp_esa` at 0.008, the lower end of the range (the value used if omitted, 0.012, is the upper end), 3.3 million m³ are scoured and the
+  discharge is 0.70 times.
+- **Lateral mixing of the suspended load changes almost nothing.** With the strength of the lateral mixing in rivers (0.6 times the depth times
+  the friction velocity), the sand spreads by a standard deviation of less than 50 m while the flow covers 2 km, which is narrower than a
+  100 m cell.
+- **Lowering the angle of collapse to 6° widens the channel a little and makes its deepest part shallower.** The mean width of the channel
+  deeper than 1 and 5 m grows from 270 and 140 m to 310 and 170 m, and the deepest scour falls from 25.0 to 17.2 m. The discharge, 0.76 times,
+  changes little. Between cells of 100 m a slope of 30° is a step of 58 m, so nothing collapses with the default angle. The 6° was chosen so
+  that a step of 10.5 m collapses; it is far gentler than the angle of repose of sand (about 30°) and has no physical basis.
+- **For the discharge and the scoured volume alone, the default transport comes closer to the measurement.** The discharge is 0.78 times, and
+  5.6 million m³ are scoured, as in the survey. The mean width of the channel deeper than 1 m, however, narrows to 190 m (270 m in the base run,
+  430 m in the survey). The default transport digs the channel too deep through an error of the computation that mixes the sand with the
+  neighbouring rows, and this error seems to stand in for a process that is missing. In a trial with a breach on flat sandy ground, turning the
+  grid by 45° alone changed the scoured volume of this combination by 14 % (by 1 % or less with the settings of the base run;
+  [development record §251](../../../docs/developer/251.md), in Japanese).
+- **The choice of the pickup formula matters most.** With the Itakura–Kishi formula alone changed, only 1.3 million m³ are scoured, and the
+  discharge, 0.45 times, is smaller than over ground that cannot erode (0.51 times). About 60 % of the scoured sand settles within 800 m of the
+  breach and makes the path of the water shallower.
+- **The run with both changed (the settings of wall_mov_es2) changes greatly with small differences in the conditions.** It seems to scour more
+  than the base run, but the channel is one cell wide and 4 km long. With bumps on the ground at the start the volume halves to 2.6 million m³,
+  and with grains of 0.3 and 0.2 mm it was 0.97 and 11.8 million m³. The value of the Itakura–Kishi formula rises steeply once the shear exceeds
+  a certain value (in the same flow as above, the concentration is 0.02, 1.2 and 4.0 g/L for 0.3, 0.25 and 0.2 mm).
 - **Nearly all the scour comes from the suspended load.** With bed load only, 0.45 million m³ are scoured (less than a tenth of the survey),
   nowhere deeper than 4 m, and the discharge is only 6 % larger than over ground that cannot erode.
 
@@ -386,10 +405,10 @@ wall_mov_es2; volume and shape of the scour on August 11; the sand layer is 25 m
   depends on how far the ground is scoured, and cannot be found from the width of the breach alone.
 - **The sediment transport does not reproduce the extent of the deep channel.** The channel deeper than 5 m is only half as wide and two-thirds
   as long as surveyed, and the discharge grows too little ([Shape of the scour](#shape-of-the-scour)).
-- **The computed scour depends on conditions that are not known.** With the default transport and the Itakura–Kishi formula the scoured volume
-  changes several times over between grain sizes of 0.2 and 0.3 mm, and by about a factor of two with bumps of 0.1 m on the ground at the start
-  ([Runs with other conditions](#runs-with-other-conditions)). The report speaks only of "fine to medium sand" and gives no grain size. Do not
-  take the scour of a single run as a prediction.
+- **The computed scour depends on how the sand is transported and on the formula chosen.** In the table of
+  [runs with other conditions](#runs-with-other-conditions), the runs with suspended load scour 1.3 to 5.6 million m³ and give 0.45 to 0.78
+  times the measured discharge. This single breach cannot tell which combination is right. The grain size is also an assumed value: the report
+  speaks only of "fine to medium sand". Do not take the scour of a single run as a prediction.
 - **The widening of the breach is an input.** No formula sets the time, the place or the width of the breach. The report gives only the width,
   so the breach is assumed to open equally to both sides from the middle of the broken stretch. If it opened to one side instead, the flow and
   the scour would concentrate elsewhere.

@@ -1876,9 +1876,11 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   [examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md), which compares the scour at the levee breach of a
   large river with a survey, removing the first two by the settings widened the area scoured deeper than 1 m from 100 m (one cell) to
   310 m on average (430 m in the survey) and raised the scoured volume from 0.55 to 0.96 times the surveyed one. Even so, the part
-  deeper than 5 m is only half as wide and two-thirds as long as surveyed. In runs without the two settings, neither an angle of
-  repose `repose_phi` of 6° nor a width `wet_lw` of 100–200 m for spreading the erosion widened the channel; both only reduced the
-  scoured volume.
+  deeper than 5 m is only half as wide and two-thirds as long as surveyed. With the two settings, lowering the angle of repose
+  `repose_phi` to 6° (a step of 10.5 m to the neighbouring cell collapses) widened the part deeper than 5 m from 140 to 170 m on average
+  and made the deepest point 17 m instead of 25 m, but 6° is far gentler than the angle of repose of sand (about 30°) and has no
+  physical basis. Without the two settings, neither the lower angle nor a width `wet_lw` of 100–200 m for spreading the erosion widened
+  the channel; both only reduced the scoured volume.
 - **The scoured volume can depend strongly on the grain size and on small differences of the ground at the start**: in runs of the same
   example without the two settings above, grain sizes of 0.3, 0.25 and 0.2 mm gave scoured volumes of 0.97, 5.1 and 11.8 million m³, and
   bumps with a standard deviation of 0.1 m added to the ground cut the volume by about half. With the two settings the same grain sizes
