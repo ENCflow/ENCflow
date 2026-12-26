@@ -14,7 +14,7 @@ submodule(m_swflow_enc) m_swflow_enc_bc
   use m_boundary, only : t_boundary, e_bc_wall, e_bc_outflow, e_bc_radiation, &
                          e_bc_neumann, e_bc_inflow, e_side_w, e_side_e, e_side_n, e_side_s, &
                          dam_operate, dam_sink, dam_draw, e_struct_dam
-  use m_parallel, only : dcp, par_stop, par_allreduce_sumr
+  use m_parallel, only : dcp, par_stop, par_allreduce_sumr, par_allreduce_maxi
   implicit none
 
   ! 境界条件の私有状態(f_bc_side, bt_cell, bc_eta_cell, infl_*)は親モジュールに置く
@@ -62,6 +62,7 @@ module subroutine bc_init(p, g, b)
   bcs%bt_cell(:,e_side_n) = bcs%f_bc_side(e_side_n)
   bcs%bt_cell(:,e_side_s) = bcs%f_bc_side(e_side_s)
   if (bcs%have_neumann) call neumann_void_init(g)
+  call river_exit_init(g)
   ! 外部データ付き放射境界(Flather)の添字表(登録済みなら。nesting_plan §15)
   call bc_ext_init(g, b)
   do ifl = 1, b%ninflow
@@ -130,6 +131,31 @@ module subroutine bc_init(p, g, b)
     end do
   end if
 
+end subroutine
+
+
+!----------------------------------------------------------------------
+! 幅のある川(fn_width)が、西・東の自由流出の辺から出るかを調べる(§255)
+!   流出の面の流速は、上流の川のエッジの、解いたばかりの流速から求める(put_bc_faces の uch)。帯の境の行の面は両側の
+!   ランクが求めるので、隣の帯のエッジも要る。当てはまる計算だけ、時間ループで交換する。川幅は帯の分しか持たないので、
+!   帯ごとに調べて、全ランクで同じ値にする(交換は全ランクがそろって呼ぶ)
+!----------------------------------------------------------------------
+subroutine river_exit_init(g)
+  type(t_geoinfo), intent(in) :: g
+  integer :: n, j
+  n = 0
+  if (chn%have_width) then
+    do j = dcp%js, dcp%je
+      if (bcs%f_bc_side(e_side_w) == e_bc_outflow .and. dcp%ish == 1) then
+        if (g%rw(1,j) > 0 .and. g%wrw(1,j) > 0.0) n = 1
+      end if
+      if (bcs%f_bc_side(e_side_e) == e_bc_outflow .and. dcp%ieh == g%nx) then
+        if (g%rw(g%nx,j) > 0 .and. g%wrw(g%nx,j) > 0.0) n = 1
+      end if
+    end do
+  end if
+  call par_allreduce_maxi(n)
+  bcs%river_exit = n > 0
 end subroutine
 
 
