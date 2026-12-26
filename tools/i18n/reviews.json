@@ -158,9 +158,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "18fbccb62285202bc53f3ffb4a89faf67050eaeff3508b3d88968ffaf62ec525",
-      "target_sha256": "34a20a1b73b5b671ea793b9b6d4754755c21d1340b469a243ff2f6f8d1d88d16",
-      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
+      "source_sha256": "6f287e6c6c80ff18760e7763a7124d727c8cdac67087763056eade5865aa7549",
+      "target_sha256": "4f7eb6ab7e2ebec2d94653584d857fe055cedf935d334e2b9d45936f8635719e",
+      "reviewer": "Claude (Claude Code session; compared the paragraph on weak bores and the catchment flood at the end of 8.1)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },

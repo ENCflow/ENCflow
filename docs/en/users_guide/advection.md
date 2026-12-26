@@ -888,8 +888,11 @@ factor and $`R`$ act with `f_advection_lateral = 2`, and $`R'`$ and $`\Delta_\ma
 - **Narrow openings in a wall computed with `f_opening_dynamic = 4`**: the difference of the discharge through the opening from the solution on a fine grid widens from +3 to +6 % to +6 to +11 % (configuration of [test/gateflow](../../../test/gateflow/en/README.md)).
 - **Water spreading over a dry bed computed with `f_front_velocity = 1`**: the variation with direction of a front that spreads in a circle grows from 4.5 % to 8.9 % (configuration of [test/dryfront](../../../test/dryfront/en/README.md)). `f_front_velocity = 1` is a rule that makes up for the deficit of the lateral faces, so use one or the other, not both.
 
-For weak bores (depth behind up to 1.5 times the depth ahead) and floods in catchments, the difference between 0 and 1 is small, so keep the
-default, which is faster.
+For weak bores (depth behind up to 1.5 times the depth ahead) the difference between 0 and 1 is small. In a flood of a mountain catchment
+(configuration of [test/chichibu](../../../test/chichibu/en/README.md): cells of 100 m, 6 hours) the peak discharges at the four transects
+differ by 1.5 % or less. Among the cells whose maximum depth is 1 m or more, the maximum depth differs by 3 cm in the median and by less than
+20 cm in nine cells out of ten, but where the valley, one to two cells wide, bends sharply, some cells are 2 m deeper with 1. Which of the two
+is closer to reality has not been examined. In such computations, keep the default, which is faster.
 
 ### 8.2 Values that reproduce results of earlier versions
 
