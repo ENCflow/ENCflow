@@ -1862,7 +1862,7 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   more than twice that with 8 neighbours (22 % against 9 % on the 5 m grid;
   [examples/debris_fan](../../../examples/debris_fan/en/README.md)). Check how the results depend on the grid by
   comparing them with runs that change the grid spacing and orientation.
-- **An underwater channel that gathers the flow can be dug one cell wide and too deep**: a cell that has been dug deeper
+- **An underwater channel that gathers the flow is dug narrower and deeper than in reality**: a cell that has been dug deeper
   draws more flow and is dug faster. There are three reasons why the channel does not widen, and settings remove two of them. The first
   is an error of the computation: the transport of the suspended sediment mixes the sand with the neighbouring rows, so the rows at the
   edge of the channel are dug too deep (removed by `f_scalar_flux = 1`;
@@ -1870,19 +1870,19 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   formula (`f_esform = 2`) becomes zero below a certain velocity (about 1.6 m/s at a depth of 3 m and 2.1 m/s at 13 m, for sand of
   0.25 mm and the roughness of the grains): once the flow gathers in the channel, the cells beside it are no longer eroded (removed by
   `f_esform = 4`). The third is that the lateral erosion of underwater slopes is not solved, and there is no setting for it. The slope
-  correction
-  `fluv_slope` acts on bed load only and does not widen channels in flows with much suspended load
+  correction `fluv_slope` acts on bed load only and does not widen channels in flows with much suspended load
   ([explanation §3](sediment.md#direction-of-transport-bend-correction)). The slope collapse `f_repose` does nothing until the slope to
   the neighbouring cell exceeds the angle (30° is a step of 58 m between cells of 100 m). In
-  [examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md), which compares the scour at the levee
-  breach of a large river with a survey, the depth is close to the survey, but the width is one cell (100 m; 350 m on
-  average in the survey) and the volume half the surveyed one. Neither
-  an angle of repose `repose_phi` of 6° nor a width `wet_lw` of 100–200 m for spreading the erosion widened the channel; both only reduced the scoured
-  volume.
-- **The scoured volume depends strongly on the grain size and on small differences of the ground at the start**: in the same example,
-  grain sizes of 0.3, 0.25 and 0.2 mm gave scoured volumes of 0.97, 5.1 and 11.8 million m³, and bumps with a standard deviation of
-  0.1 m added to the ground cut the volume by about half. Do not take the channel of a single run as the result; compare several runs with slightly different
-  grain sizes and ground, and look at the spread.
+  [examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md), which compares the scour at the levee breach of a
+  large river with a survey, removing the first two by the settings widened the area scoured deeper than 1 m from 100 m (one cell) to
+  310 m on average (430 m in the survey) and raised the scoured volume from 0.55 to 0.96 times the surveyed one. Even so, the part
+  deeper than 5 m is only half as wide and two-thirds as long as surveyed. In runs without the two settings, neither an angle of
+  repose `repose_phi` of 6° nor a width `wet_lw` of 100–200 m for spreading the erosion widened the channel; both only reduced the
+  scoured volume.
+- **The scoured volume can depend strongly on the grain size and on small differences of the ground at the start**: in runs of the same
+  example without the two settings above, grain sizes of 0.3, 0.25 and 0.2 mm gave scoured volumes of 0.97, 5.1 and 11.8 million m³, and
+  bumps with a standard deviation of 0.1 m added to the ground cut the volume by about half. Do not take the channel of a single run as
+  the result; compare several runs with slightly different grain sizes and ground, and look at the spread.
 - **Accelerating morphological time (`morfac`) is an approximation**: the clocks of the hydraulics, rainfall and
   boundary conditions are not accelerated; one hydraulic run is taken to give the landform change of the same event
   repeated `morfac` times. The history of the forcing over the accelerated period is not represented, and with

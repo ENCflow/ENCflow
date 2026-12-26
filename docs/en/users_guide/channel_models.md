@@ -593,7 +593,8 @@ The discharge divided by that of the counterpart:
 | The same river with the landside lowered by 2.5 m and enclosed | fixed | largest discharge of the run with a resolved levee | 0.86 | 0.83 |
 | A real breach of a river whose bed is up to 17 m below the landside (Mississippi River, 1993; breach 470–625 m wide)[^jacobson97] | fixed | total of the discharges measured on 15 days | 0.48 | 0.46 |
 | The same, with the scour surveyed after the flood given from the start | fixed | the same | 1.07 | 0.78 |
-| The same, without the surveyed scour | moved by bed load and suspended load | the same | 0.54 | 0.37 |
+| The same, without the surveyed scour (`f_scalar_flux = 1`, `f_esform = 4`) | moved by bed load and suspended load | the same | 0.71 | — |
+| The same, without the surveyed scour (default transport, Itakura–Kishi formula) | the same | the same | 0.54 | 0.37 |
 
 The rows of the laboratory experiment are the runs of the example [breach_flume](../../../examples/breach_flume/en/README.md), and
 those of the Mississippi River the runs of the example [breach_mississippi](../../../examples/breach_mississippi/en/README.md); both
@@ -623,9 +624,11 @@ compared with the runs of a resolved levee, not with measurements.
   motion](bedmotion.md) §5) can be used as well, and shows the shape of the scour inside the breach in detail.
 - **In a river whose bed is lower than the landside, scour can increase the discharge greatly, and the computed scour underestimates
   the increase.** For the breach on the Mississippi River in the table above, the run with a fixed bed gave 0.48 times the measured
-  discharge, and the scour surveyed after the flood, given as the ground, 1.07 times. Moving the bed by sediment transport gave 0.54
-  times: the depth of the scour comes close to the survey, but the scour stays one cell wide. The scoured volume also changes several
-  times over with the assumed grain size
+  discharge, and the scour surveyed after the flood, given as the ground, 1.07 times. Moving the bed by sediment transport gave 0.71
+  times: the scoured volume comes close to the survey, but the channel deeper than 5 m is only half as wide and two-thirds as long as
+  surveyed. This run uses settings for the transport and the formula of the suspended load that are not the defaults
+  (`f_scalar_flux = 1` and `f_esform = 4`); with the default transport and the Itakura–Kishi formula the channel stayed one cell wide
+  and the discharge was 0.54 times. The scoured volume also depends on the assumed grain size
   ([limits of sediment and landform change](geomorph.md#what-it-cannot-do-and-the-limits-of-accuracy)). In the trial with a bed 3 m lower,
   too, moving the bed made the total discharge 1.8–1.9 times as large, and runs with a fixed bed do not include this increase in
   either representation.

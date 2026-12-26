@@ -230,20 +230,20 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "474b861c359cece713bb53172b092315339a84d46b21d99b232184cee739c797",
-      "target_sha256": "cfd7a4b7235e588969373ee1bb7a952a9eb50e419e95072af57f9bbe7e051dd1",
-      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
+      "source_sha256": "b381c71ba427cfa578b7c1a795a18bc8cbaa01258ba5694a9fdcb582b410ccd2",
+      "target_sha256": "19ccbd39520223d17af5255809763493d4beefc35fb8d9429e9e116243fabb20",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "2fab2b52073e52335a06fe5ecddf7199060ce20fc2146370e75de116e048ac51",
-      "target_sha256": "f7dc7cf31fe385eb44b8fdc5e5ea0ec6b5ffa535f71e0c0cbcf092a11cb44ec6",
-      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
+      "source_sha256": "8636b6f04453cc5c5e898d7d25f390bce7a462ea671fdb01bae4bd6de517fa35",
+      "target_sha256": "f3aeb0b5c1c5ea8a6775719fba54577c4878ed6d2e01501f8154985f7e370224",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -374,11 +374,11 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "fddc11f86587abf5faf58b0c9575777219cd1adcc64ac6739dbcb8f571e16c96",
-      "target_sha256": "a785b46f816328f39cb6ca8757d38a10a5e1b30db0417f152e55128225ebc487",
+      "source_sha256": "e32daec27884166f9a05ec643af4596e3f2b17e126ae2fa5074b0615897eafeb",
+      "target_sha256": "177068e0b2cd768616559fea1f3673c5489d4f728c273612df9084b8fdc3737b",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
@@ -752,8 +752,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "e49f5b2b1b258e942e62f3c0fda55086ac1061580b66b0786877337a5a71e018",
-      "target_sha256": "302270da50ddd880456eeb7a570ab31b8a453e5ad9d7e76f6326f75febfac944",
+      "source_sha256": "31d1d8bcf697d2133db4c0053f50dc9e3a121d327c3052952cece8bfd7159112",
+      "target_sha256": "6d7405f72c466881563827cc4f72b9685235068cc121142dc2c07ae3a7a267ca",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -1679,8 +1679,8 @@
     {
       "source": "examples/breach_mississippi/README.md",
       "target": "examples/breach_mississippi/en/README.md",
-      "source_sha256": "6d50b59d6940c3e40d6fd2a1e56293c75489a1f40cddc56513c18ca8914ec36e",
-      "target_sha256": "82ed83c82ef5f5461c4442f38e417fecb64042786d951abc0f3af797b524bd03",
+      "source_sha256": "9123bdb224296c9c383d4c58c2676b9bd7948cbe504f04dea947e59c32d0bdbb",
+      "target_sha256": "445c069538274bb94ed8631eeafac252abe3bce40ef66ceb6799c92a8c74bc81",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -1688,38 +1688,38 @@
     {
       "source": "examples/breach_mississippi/figs/bed.webp",
       "target": "examples/breach_mississippi/en/figs/bed.webp",
-      "source_sha256": "fefa6582612b07568900930c4bb2338195602ee0ccb49eba5e88649295f43528",
-      "target_sha256": "b6beefa179d594f19ff7fe62fb7c0e631b5c6ee69234b9c8bc3ec9ddef6b30cc",
-      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "source_sha256": "630e50b512341b1c4b771520d183bb336ef4d1e7c496cb56e88126ee615a36b1",
+      "target_sha256": "8a5750fc93fae82f009b0454b940e242c8d2c81a49bde3ecff947f0bf0ec08ae",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/breach_mississippi/figs/cases.svg",
       "target": "examples/breach_mississippi/en/figs/cases.svg",
-      "source_sha256": "2204c224855a719ecc29f1885e10ffab028ffaf832367d4b7db90f491cc03cd1",
-      "target_sha256": "3e83787f9404a8e361f0eb78a5ee776a6c48ae96774b7aea93a1a7d5af4a9dba",
-      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "source_sha256": "ecdebc8d09397ec901a81ec08047d8ae978e258fcbad2e85187d6b10c8308199",
+      "target_sha256": "25c1e56e3ef8d87f7c3bb7d77e59dbe5cb13835339f9584065f69b318034b7fc",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/breach_mississippi/figs/discharge.svg",
       "target": "examples/breach_mississippi/en/figs/discharge.svg",
-      "source_sha256": "88ff73f9df68f07cd1a2260614859a4b13d8530d5774508c39ba2d639fd351d2",
-      "target_sha256": "9a4d1fdefeb8565e03adf7cf7ceed4baaa879cb3cd961461fb1ea9055701a99d",
-      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "source_sha256": "6709b3862771612617a2fd0706ba0a7c1a7e3ee7e3872f2f88e8734f50c672ef",
+      "target_sha256": "a0168007b9ee1fd5ecc2453c832a7854bc1cf3287bb32c9ff0def8d67f677afa",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/breach_mississippi/figs/sections.svg",
       "target": "examples/breach_mississippi/en/figs/sections.svg",
-      "source_sha256": "ca28259c0915ecff58e265c23dbee427328482a641968791510d4f78e55021f8",
-      "target_sha256": "83b6c7218b990222c993add3ecdcba485296f4cdd2b889852d25723e139c99fe",
-      "reviewer": "Claude (AI assistant; looked at the Japanese and English figures side by side)",
+      "source_sha256": "f544bee3923d52067073002a12c92875a4ac8de6d6157c67bca14378f2b7137f",
+      "target_sha256": "b6291fb7525817a4f532de176eeeb4ec8ece1d44f7f67c786b07ff235878c9b5",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/breach_mississippi/figs/setup.webp",

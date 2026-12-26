@@ -16,6 +16,7 @@
   fn_geoinfo = '-'          ! 格子・地盤高・粗度・河道(下の &list_geoinfo)
   fn_initial = '-'          ! 初めの水深(下の &list_initial)
   fn_boundary = 'input_wall_mov/boundary.txt'   ! 川の流量と水位(make_init.py)
+  fn_enc = '-'              ! 砂を運ぶ流量の組み替え(下の &list_enc)
   fn_channel = 'input_wall_mov/channel.txt'     ! 仮想壁面の堤防と破堤(&list_channel・&list_channel_breach。make_init.py)
   fn_geomorph = '-'         ! 掃流砂と浮遊砂(下の &list_geomorph)
   fn_record = 'input_wall_mov/record.txt'       ! 測線(川の流量)とプローブ(水位。make_init.py)
@@ -48,6 +49,10 @@
   fn_hinit = 'h.txt'        ! 水位計の計測を川に沿って内挿した水位(make_init.py)
 /
 
+&list_enc
+  f_scalar_flux = 1         ! 浮遊砂を、隣の列と混ぜないように組み替えた流量で運ぶ(0 = 既定。混ざると 1 セル幅の溝が余分に掘れる)
+/
+
 &list_geomorph
   f_fluvial = 1             ! 掃流砂による河床の変動
   f_qbform = 1              ! 芦田・道上の式
@@ -55,8 +60,8 @@
   fluv_tausc = 0.05         ! 無次元限界掃流力
   morfac = 8                ! 河床の変化の加速。時間を縮めた倍率と同じ
   f_suspend = 1             ! 浮遊砂
-  f_esform = 2              ! 板倉・岸の式。深い川では van Rijn の巻き上げ関数(3)は砂の濃度が大きく出すぎる
+  f_esform = 4              ! 川の流砂量の式(van Rijn の簡易式)の値を、浮遊砂の平衡の濃度にする
   susp_d50 = 0.00025
-  sed_rn = 0.0122           ! 砂粒の粗度(流砂の式のせん断だけに使う。0.25 mm の砂)
+  sed_rn = 0.0122           ! 砂粒の粗度(掃流砂の式のせん断だけに使う。0.25 mm の砂)
   f_suspbeta = 1            ! 沈降の係数を、濃度の鉛直分布から求める
 /

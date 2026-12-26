@@ -28,7 +28,7 @@ main.f90 ─ m_main.f90(組み立て・時間ループ・終了処理。複数�
   ├─ 物理プロセス層(fn_* で個別に有効化。無効ならコスト・メモリゼロ)
   │    m_swflow      浅水流の切替器(排他: m_swflow_enc / m_swflow_stg)
   │      m_swflow_enc + submodule: _adv(移流) _bc(境界) _channel(河道・堤防) _diff(拡散)
-  │                     _scalar(柱状量の保存輸送 advect_scalar と粒径階の土砂柱。§171)
+  │                     _scalar(柱状量の保存輸送 advect_scalar、運ぶ流量の組み替え(§252)と、粒径階の土砂柱。§171)
   │                     _restart(流れの状態の保存と復元。§171)
   │                     _nh(1 層非静水圧補正。f_nonhydrostatic。静水圧ステップを predictor に
   │                         した射影。活性集合・砕波スイッチ・底面勾配項・動く底面の加速度項

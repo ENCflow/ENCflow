@@ -601,8 +601,9 @@ time history (both methods are compared in the supplement of
 - In a river whose bed is lower than the landside, the ground under the levee can be scoured and the discharge can grow greatly.
   Runs with a fixed bed do not include this increase. In the example
   [breach_mississippi](../../../examples/breach_mississippi/en/README.md), a breach on the Mississippi River, they gave 0.48 times the
-  measured discharge. Moving the bed by sediment transport gave 0.54 times, because the computed scour is too narrow. Also run the
-  ground with an assumed scour, and present the results as a range ([the explanation](channel_models.md) §4).
+  measured discharge. Moving the bed by sediment transport gave 0.71 times, because the deep part of the computed scour is narrower and
+  shorter than surveyed. Also run the ground with an assumed scour, and present the results as a range
+  ([the explanation](channel_models.md) §4).
 - For levees that run between a grid axis and 45°, the opened length of a breach is a little longer (1.05 to 1.14 times for 1 to 4
   sites at 26.6°; [the explanation](channel_models.md) §4).
 
