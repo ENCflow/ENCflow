@@ -217,7 +217,9 @@ cells.
 ![Change of the ground level: the survey of February 1994, the run with ground moved by sediment transport (July 31 and August 26), and the run with the default transport and the Itakura–Kishi formula](figs/bed.webp)
 
 Panels (b) and (c) show the run with ground moved by sediment transport (wall_mov), and (d) the run with the default transport of the
-suspended load and the Itakura–Kishi formula (wall_mov_es2). The computed values in the table are those of August 26.
+suspended load and the Itakura–Kishi formula (wall_mov_es2). The computed values in the table are those of August 26. The length of the
+channel is the distance from the breach to its farthest point, followed only through the cells scoured deeper than the given depth, and the mean
+width is the area of those cells divided by the length.
 
 | | Survey (February 1994) | Computed (wall_mov) | Computed (wall_mov_es2) |
 |---|---:|---:|---:|

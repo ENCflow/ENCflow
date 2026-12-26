@@ -1881,8 +1881,9 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   scoured volume.
 - **The scoured volume can depend strongly on the grain size and on small differences of the ground at the start**: in runs of the same
   example without the two settings above, grain sizes of 0.3, 0.25 and 0.2 mm gave scoured volumes of 0.97, 5.1 and 11.8 million m³, and
-  bumps with a standard deviation of 0.1 m added to the ground cut the volume by about half. Do not take the channel of a single run as
-  the result; compare several runs with slightly different grain sizes and ground, and look at the spread.
+  bumps with a standard deviation of 0.1 m added to the ground cut the volume by about half. With the two settings the same grain sizes
+  gave 4.1, 4.5 and 5.0 million m³ and the bumps 4.7 million m³, a change of only about a tenth. Do not take the channel of a single run
+  as the result; compare several runs with slightly different grain sizes and ground, and look at the spread.
 - **Accelerating morphological time (`morfac`) is an approximation**: the clocks of the hydraulics, rainfall and
   boundary conditions are not accelerated; one hydraulic run is taken to give the landform change of the same event
   repeated `morfac` times. The history of the forcing over the accelerated period is not represented, and with

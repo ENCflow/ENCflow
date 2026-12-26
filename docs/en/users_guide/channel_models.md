@@ -628,7 +628,7 @@ compared with the runs of a resolved levee, not with measurements.
   times: the scoured volume comes close to the survey, but the channel deeper than 5 m is only half as wide and two-thirds as long as
   surveyed. This run uses settings for the transport and the formula of the suspended load that are not the defaults
   (`f_scalar_flux = 1` and `f_esform = 4`); with the default transport and the Itakura–Kishi formula the channel stayed one cell wide
-  and the discharge was 0.54 times. The scoured volume also depends on the assumed grain size
+  and the discharge was 0.54 times. The scoured volume also depends on the formula of the suspended load and on the assumed grain size
   ([limits of sediment and landform change](geomorph.md#what-it-cannot-do-and-the-limits-of-accuracy)). In the trial with a bed 3 m lower,
   too, moving the bed made the total discharge 1.8–1.9 times as large, and runs with a fixed bed do not include this increase in
   either representation.

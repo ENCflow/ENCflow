@@ -239,8 +239,8 @@
     {
       "source": "docs/users_guide/channel_models.md",
       "target": "docs/en/users_guide/channel_models.md",
-      "source_sha256": "6864be3404f2b61025475dea00a04c7f371655f86ff42d9b66b82f8f56f349e7",
-      "target_sha256": "92dc7c2fd6251d3db459fb705b3b9bd4ed22361c9bfeb03ae2d4cd85130ae1b0",
+      "source_sha256": "c18cd5b79bcd8999ebed518c582ef4d460802de7a1a1ce39db9ec67e2432bcf4",
+      "target_sha256": "29f98bb81f9a3027f9ef92e5ad2d5725e22173cb5f94c9f85b78c7b17c08fec6",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -374,8 +374,8 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "e32daec27884166f9a05ec643af4596e3f2b17e126ae2fa5074b0615897eafeb",
-      "target_sha256": "177068e0b2cd768616559fea1f3673c5489d4f728c273612df9084b8fdc3737b",
+      "source_sha256": "159d63c45c3d89873b4ab47030e2c3f2885fc67a1b50d324c56ca7c221ac965d",
+      "target_sha256": "f78fdeb1cfc9b94fc67b0acfc932f219a16b950a66da1b38caf41865581d3e31",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -752,8 +752,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "31d1d8bcf697d2133db4c0053f50dc9e3a121d327c3052952cece8bfd7159112",
-      "target_sha256": "6d7405f72c466881563827cc4f72b9685235068cc121142dc2c07ae3a7a267ca",
+      "source_sha256": "fe726003ecbe32eb0dc34fe97e863629493af3590cf7d75664eba95a898b681a",
+      "target_sha256": "5617c684b5f73248acd7bc1269c8bd4aecca3b01b2c43d501d7c322b64731615",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -1679,8 +1679,8 @@
     {
       "source": "examples/breach_mississippi/README.md",
       "target": "examples/breach_mississippi/en/README.md",
-      "source_sha256": "a76c3ed27da033da1c007e51eff72caec0802e2d3ee8fe9d3ee88c4e007bc5fa",
-      "target_sha256": "18a7be514f27ee887d609aafe0a0d5bc788a0330696bd11a7b298c6298bc05a5",
+      "source_sha256": "9a4be48140640f71346d32c64821f79ef8508513fa1b22def8260d18dc94ed19",
+      "target_sha256": "2599c0fbc8395f4b91a863989def05f2d3d8a99fbf804e69ef18e57f6cd76df2",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
