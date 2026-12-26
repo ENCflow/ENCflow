@@ -752,8 +752,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "fe726003ecbe32eb0dc34fe97e863629493af3590cf7d75664eba95a898b681a",
-      "target_sha256": "5617c684b5f73248acd7bc1269c8bd4aecca3b01b2c43d501d7c322b64731615",
+      "source_sha256": "741850ce7838d1b3f6331171f01e7ec21ca0d013b0204aaedd1c687b733313ba",
+      "target_sha256": "105e5d872958d9484c765e8d08b2621181f9abceda4381a68e2f4e18e24c2c4d",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"

@@ -115,7 +115,8 @@ the default setting, the more so for narrower openings and thinner walls) and th
 benchmark of the UK Environment Agency, most flood levels lie within the range of the results of other models that solve the same equations.
 Compared with experiments, most depths agree to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests,
 the speed at which the flood of a levee breach spreads, the discharge just after a breach opens (too large when only its width is given), and
-the discharge through the breach of a river whose bed is lower than the landside (half the measured one unless the scour is given).
+the discharge through the breach of a river whose bed is lower than the landside (half the measured one on ground that cannot erode, and
+0.7 times even when sediment transport scours the ground).
 Field records of only two floods have been compared: a levee breach on a large river (the discharge through the breach) and a dam failure.
 For the dam failure, the leading edge agrees within 46 minutes at 4 of the 5 places 36 to 115 km downstream, but the peak discharge
 115 km downstream is about twice the record and comes about 11 hours early. A possible reason is that water which stays on the plain
@@ -415,9 +416,12 @@ Examples that have nothing to compare with yet.
 
 ## 7. Sediment and landform change
 
-The individual formulas of bed load, suspended load, bedrock incision, hillslope creep and weathering behave as their theory says. Compared
-with a movable-bed model, the water level and the size of the changes computed with mixed grain sizes agree, but the places where the
-changes happen do not. The long-term landform examples show how shapes arise and have not been compared with the dimensions or ages of real
+The individual formulas of bed load, suspended load, bedrock incision, hillslope creep and weathering behave as their theory says. However,
+a trench cut into a bed moved by suspended sediment becomes too deep with the default settings, because a numerical error mixes the sand with
+the neighbouring rows (`f_scalar_flux = 1` removes it). Compared with a movable-bed model, the water level and the size of the changes computed
+with mixed grain sizes agree, but the places where the changes happen do not. For the scour at the breach of a large river
+([table in section 1](#1-shallow-water-channels-and-inundation)), the scoured volume is close to the survey, but the deep trench comes out too
+narrow and too short. The long-term landform examples show how shapes arise and have not been compared with the dimensions or ages of real
 landforms.
 
 ### Compared with analytical solutions and theory
@@ -560,7 +564,9 @@ Examples that have nothing to compare with yet.
 
 The amount of transported substances is conserved to rounding. The total washoff from a street and the arrival time of a tracer in a canal
 agree with experiments. The spreading across a large river is close to the measurements down to 10 km with a mixing coefficient from the
-literature. The turbid first flush and the spreading after a long distance change with the split into components and with the grid size.
+literature. On grids too coarse to divide the river width finely, however, it is too large, because a numerical error mixes neighbouring rows.
+Rearranging the discharge that carries the substance (`f_scalar_flux = 1`, default 0) reduces this error. The turbid first flush and the
+spreading after a long distance change with the split into components and with the grid size.
 
 ### Compared with analytical solutions and theory
 
