@@ -2,7 +2,7 @@
 # slide: MPI 実行(N ランク)+ 検定 + 逐次 save とのビット一致確認
 #   ./Run_MPI.sh [N](既定 2)
 # 構成1(release)・構成2(f_slide)・構成3(f_slide=2 診断)・構成4(保持水の授受と初期地下水。
-# 飽和・乾燥の 2 つ)・構成5〜8(斜面安定判定の選択子。make_fs.py の 22 ケース)を実行・比較する
+# 飽和・乾燥の 2 つ)・構成5〜9(斜面安定判定の選択子と、判定するセルのない地形。make_fs.py の 23 ケース)を実行・比較する
 
 NP=${1:-2}
 sdir=$(dirname "$(readlink -f "$0")")
@@ -98,7 +98,7 @@ for c in wet wetdry; do
     fi
 done
 
-# 構成5〜8: 斜面安定判定の選択子(developer.md §28.19)。state.dat と、安全率の出力 Fs0001.bil
+# 構成5〜9: 斜面安定判定の選択子(developer.md §28.19)と、判定するセルのない地形(§255)。state.dat と、安全率の出力 Fs0001.bil
 # (判定だけのケースは state.dat が動かないので、出力そのもののランク数不変を見る)を逐次と比べる
 python3 "$sdir/make_fs.py" || exit 1
 nsame=0
@@ -132,8 +132,9 @@ python3 "$sdir/Check_slide_fs.py" dmax1 fs_d1 || rc=1
 python3 "$sdir/Check_slide_fs.py" wet fs_w1 fs_w0 fs_w2 || rc=1
 python3 "$sdir/Check_slide_fs.py" noflow fs_n1 fs_n0 || rc=1
 python3 "$sdir/Check_slide_fs.py" film fs_f1 fs_f0 fs_k1 fs_k0 || rc=1
+python3 "$sdir/Check_slide_fs.py" flat fs_flat Screen.log || rc=1
 if [ -d save_fs_u0_serial ]; then
-    echo "=== configurations 5-8: state.dat and Fs0001.bil bit-identical to the serial result in $nsame case(s), mismatch in $ndiff case(s) ==="
+    echo "=== configurations 5-9: state.dat and Fs0001.bil bit-identical to the serial result in $nsame case(s), mismatch in $ndiff case(s) ==="
 fi
 
 exit $rc

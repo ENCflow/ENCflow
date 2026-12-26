@@ -57,6 +57,7 @@
 | 6 | `d2`・`d1` | 2 m・0.9、`slide_dmax = 0.5` m | 上から 0.5 m だけ判定・流動化 |
 | 7 | `w1`・`w0`・`w2` | 1 m・1、`f_slide_wet` = 1・0・1、φs = 20°(`w2` は 25°) | 間隙水圧で起きる崩壊に限る |
 | 8 | `n1`・`n0`、`f1`・`f0`・`k1`・`k0` | 2 m・0.9 で `d1` を更新 2 回、2 m・0.8 で膜 0.1・0.3 m を作り更新 3 回 | `f_slide_noflow` = 1・0 |
+| 9 | `flat` | 平らな地形、1 m・1。大きさと時間は構成 5 と同じ | 判定するセルがなくても終わりまで進む |
 
 構成 5 の `gdyn` 以外と `d2` は判定だけ(`f_slide = 2`)で、計算の終わり(1 回目の更新。`m1` は 2 回目)の安全率
 `Fs0001.bil` を比べます。ほかは流動化あり(`f_slide = 1`)です。
@@ -149,7 +150,7 @@ $`\max(0,\ h_w - (s_d - d))`$ とします。`f_slide_wet = 1` は $`h_w = 0`$ �
 
 ## 判定
 
-`Check_slide.py` が構成 1〜4 の最終状態の `state.dat` を、`Check_slide_fs.py` が構成 5〜8 の `state.dat` と
+`Check_slide.py` が構成 1〜4 の最終状態の `state.dat` を、`Check_slide_fs.py` が構成 5〜9 の `state.dat` と
 `Fs0001.bil` を読み、次の不等式で判定します。$`R`$ は崩壊域(i = 5〜15、j = 5〜16)です。
 
 **構成 1(`release`)・構成 4(`wet`)。** 構成 4 は (3) を保持水の台帳に替え、(5) を足します($`S > 0`$ は乾燥だけ)。
@@ -220,6 +221,9 @@ $`\max s_d < 1.2`$、膜のケースは流動化の回数 $`n`$ = 1(`f1`)・2(`f
 ```math
 s_{d0} - \left(n + \tfrac{1}{2}\right) d_{\max} - \tfrac{1}{2} d_{\mathrm{film}} < s_d < s_{d0} - \left(n - \tfrac{1}{2}\right) d_{\max} - \tfrac{1}{2} d_{\mathrm{film}}
 ```
+
+**構成 9(`flat`)。** 安全率の出力がすべてのセルで番兵 −1、$`z`$・$`s_d`$ の変化と $`h_s`$ が 0 で、画面の終わりの表示が、最小の
+安全率を `none (no cell was judged)` と書くことを見ます。
 
 すべての項目が合格なら、Run.sh の最後に `=== slide verification PASS ===` と出ます。
 
@@ -296,6 +300,7 @@ Fs・Sd・H・Hs のフレームが出ます(最終状態は Run.sh の `save_fs
 | `gdyn` | 台帳 | 0 | 固体 0、水 1.1e-13 m³、min dz −5.789 m(流動化 1167 セル回) |
 | `d1` | 低下・sd・hs・hg・h | 0.5・1.5・0.3・0.45・0.09 m | 3.6e-15 m 以下。台帳は固体 0・水 6.8e-13 m³ |
 | `w1`・`w0`・`w2` | 内部の sd | 1・0・0 m | 1・0・0 m(`w1` の dz 3.6e-15 m) |
+| `flat` | 判定したセルの数、z・sd・hs の変化 | 0、0 m | 0、0 m |
 | `n1`・`n0`、`f1`・`f0`・`k1`・`k0` | 内部の sd(縁から 2 列を除く) | > 1.4・< 1.2 m、上の範囲 | 1.500・1.000、1.500・1.000・2.000・1.000 m |
 
 - `le1` の湖の下は静水の値より 0.11 % 小さいだけです。側方の地下水流のある計算では湖の下の地下貯留が 1 ステップに
@@ -330,13 +335,13 @@ Fs・Sd・H・Hs のフレームが出ます(最終状態は Run.sh の `save_fs
 
 ```
 make
-./Run.sh            # 逐次(構成 1〜4 と構成 5〜8 の 22 ケースで約 1 分以下)
+./Run.sh            # 逐次(構成 1〜4 と構成 5〜9 の 23 ケースで約 1 分以下)
 ./Run_MPI.sh 2      # MPI(N ランク。既定 2)
 python3 Fig.py      # 図 1〜4 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
 reference との比較はしません。合否は `Check_slide.py` と `Check_slide_fs.py` が判定します。`Run.sh` は各構成の最終
-状態を `save*_serial/` に写し(構成 2 の Fs9999・D9999・F9999、構成 3 の Fs9999、構成 5〜8 の `Fs0001.bil` も)、
+状態を `save*_serial/` に写し(構成 2 の Fs9999・D9999・F9999、構成 3 の Fs9999、構成 5〜9 の `Fs0001.bil` も)、
 `Run_MPI.sh` は MPI の `state.dat` とこれらの出力を逐次の結果とバイトで比べます。危険度出力は `state.dat` に入らない
 ので、出力ファイルそのものを比べます(developer.md §28.9)。既定のビルドでは違えば不合格で、`make OPT=fast`
 のビルドでは警告だけです(developer.md §172.2)。
@@ -346,8 +351,8 @@ reference との比較はしません。合否は `Check_slide.py` と `Check_sl
 | `param.txt`・`param_fs.txt`・`param_fs2.txt` | 構成 1・2・3 |
 | `param_wet.txt` | 構成 4 の飽和(乾燥の `param_wetdry.txt` は Run.sh が sed で作る) |
 | `make_dbinit.py` | 崩壊深の分布 `dbinit.txt`(構成 1・4) |
-| `make_fs.py` | 構成 5〜8 の入力 `d_fs/` と設定 `p_fs_*.txt`(22 ケース。引数 `list` でケース名を出す) |
-| `Check_slide.py`・`Check_slide_fs.py` | 構成 1〜4、構成 5〜8 の判定(後者は定数を `make_fs.py` と対で持つ) |
+| `make_fs.py` | 構成 5〜9 の入力 `d_fs/` と設定 `p_fs_*.txt`(23 ケース。引数 `list` でケース名を出す) |
+| `Check_slide.py`・`Check_slide_fs.py` | 構成 1〜4、構成 5〜9 の判定(後者は定数を `make_fs.py` と対で持つ) |
 | `Run.sh`・`Run_MPI.sh` | 入力の生成、実行、判定 |
 | `Fig.py` | 図 1〜4(`Check_slide_fs.py` の関数を使う) |
 | `save*/`・`result*/` | 最終状態と出力。`result/` は構成 1・2 が書くので、構成 2 の出力が残る |
@@ -358,7 +363,8 @@ reference との比較はしません。合否は `Check_slide.py` と `Check_sl
 - [混合体流動](../../docs/users_guide/massflow.md) §4(瞬時流動化・斜面安定判定・選択子)・§3(保持水の授受 `f_dbwet = 3`)
 - [土砂・地形変化](../../docs/users_guide/geomorph.md) の「土石流・斜面崩壊」の節 — `fn_dbinit`・`f_slide`・危険度出力 `f_out_fs`
 - [地下水](../../docs/users_guide/gwflow.md) の Green-Ampt の節 — 浸透と初期飽和度 `gw_sat0`
-- developer.md §28.1(構成)・§28.9(危険度出力)・§28.17(保持水の授受と初期地下水)・§28.19(選択子)・§28.20・§28.21(湖の下の水頭)・§28.24・§136(`f_slide_noflow`)
+- developer.md §28.1(構成)・§28.9(危険度出力)・§28.17(保持水の授受と初期地下水)・§28.19(選択子)・§28.20・§28.21(湖の下の水頭)・§28.24・§136(`f_slide_noflow`)・
+  §255.5(判定したセルがないときの終わりの表示)
 - [test/debris](../debris/README.md)(構成 8 の保持水)・[test/dbonset](../dbonset/README.md)(斜面の向きと安全率)・[examples/debris_dam](../../examples/debris_dam/README.md)(天然ダム)
 
 ## 参考文献

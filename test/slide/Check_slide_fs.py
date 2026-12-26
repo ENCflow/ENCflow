@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/slide 構成 5〜8 の検定: 斜面安定判定 f_slide の選択子(developer.md §28.19)。
+"""test/slide 構成 5〜9 の検定: 斜面安定判定 f_slide の選択子(developer.md §28.19)と、判定するセルのない地形(§255)。
 
   Check_slide_fs.py fs <case>              安全率の出力 Fs0001.bil を式の値と比べる(判定だけのケース)
   Check_slide_fs.py pair <case1> <case0>   2 つのケースの Fs が同じ(same)か、違う(differ)かを確かめる
@@ -11,6 +11,7 @@
   Check_slide_fs.py noflow <case1> <case0>        f_slide_noflow
   Check_slide_fs.py film <f1> <f0> <k1> <k0>       f_slide_noflow = 1(薄い膜の下は判定する)
   Check_slide_fs.py ledger <case>          流動化ありの保存則(固体・水)
+  Check_slide_fs.py flat <case> <screen>   平らな地形: 判定するセルがなく、何も動かずに終わりの表示まで進む
 
 fs: 平面の地形 z = Z0 − A x − B y では、内部のセルの最急勾配は tanθ = √(A² + B²)(D∞ は平面で厳密)。
   土層厚 sd と飽和厚 hw = gw_sat0·sd も平面なので、全水頭 H = (z − sd) + hw の最急降下勾配 J も
@@ -326,6 +327,24 @@ def check_ledger(case):
     return sum(0 if ok else 1 for ok in (ok1, ok2, ok3))
 
 
+def check_flat(case, screen):
+    """判定するセルのない平らな地形: 安全率の出力がすべて番兵 −1、地盤・土層厚・混合体が不変で、画面の終わりの表示が
+    最小の安全率を none と書く。"""
+    c = mf.CASES[case]
+    st = read_state(case)
+    fs = read_fs(case)
+    njudged = sum(1 for v in fs if v != -1.0)
+    moved = max(max(abs(v - mf.Z0) for v in st["z"]), max(abs(v - c["sd"]) for v in st["sd"]), max(st["hs"]))
+    text = "geomorph: slide min Fs = none (no cell was judged), fluidized cells = 0"
+    with open(screen, encoding="utf-8", errors="replace") as f:
+        said = any(text in line for line in f)
+    ok1, ok2 = njudged == 0 and moved == 0.0, said
+    print(f"== slide flat: no cell is judged on flat ground, case {case}")
+    print(("  ok   " if ok1 else "  FAIL ") + f"cells judged {njudged} (must be 0), largest change of z, sd, hs = {moved:g} m (must be 0)")
+    print(("  ok   " if ok2 else "  FAIL ") + f"the run {'ends' if ok2 else 'does not end'} with the message: {text}")
+    return (0 if ok1 else 1) + (0 if ok2 else 1)
+
+
 def main():
     mode = sys.argv[1]
     if mode == "fs":
@@ -344,8 +363,10 @@ def main():
         nfail = check_film(*sys.argv[2:6])
     elif mode == "ledger":
         nfail = check_ledger(sys.argv[2])
+    elif mode == "flat":
+        nfail = check_flat(sys.argv[2], sys.argv[3])
     else:
-        sys.exit("usage: Check_slide_fs.py fs|pair|twin|dmax1|wet|noflow|film|ledger ...")
+        sys.exit("usage: Check_slide_fs.py fs|pair|twin|dmax1|wet|noflow|film|ledger|flat ...")
     print(f"=== slide {mode} check {'PASS' if nfail == 0 else f'FAIL ({nfail})'} ===")
     return 1 if nfail else 0
 

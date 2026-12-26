@@ -176,8 +176,12 @@ pure function rtoa(r) result(s)
   real, intent(in) :: r
   character(:), allocatable :: s
   character(len=32) :: buf
-  write(buf,'(f0.5)') r
-  s = trim(buf)
+  if (abs(r) >= 1.0e20 .and. abs(r) <= huge(r)) then
+    write(buf,'(es18.9e3)') r     ! 桁数の多い値は f0.5 だと 32 文字に入らず、書くと異常終了する(§255)
+  else
+    write(buf,'(f0.5)') r
+  end if
+  s = trim(adjustl(buf))
 end function rtoa
 
 

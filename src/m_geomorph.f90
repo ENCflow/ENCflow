@@ -2468,9 +2468,14 @@ subroutine m_geomorph_dispose(gm, p, g, s)
                   // " (check consistency between fn_dbinit and the soil depth input)")
   end if
   if (gm%f_slide > 0) then
-    ! ランク局所の診断(帯内の最小 Fs と流動化セル数)
-    call par_warn("geomorph: slide min Fs = " // rtoa(gm%dbr%fsmin) &
-                  // ", fluidized cells = " // itoa(gm%dbr%nslide))
+    ! ランク局所の診断(帯内の最小 Fs と流動化セル数)。どのセルも判定していなければ(平らな地形・土層がない。並列では
+    ! その帯に斜面がない)最小 Fs は初期値のままなので、値の代わりにそう書く(§255)
+    if (gm%dbr%fsmin < huge(1.0)) then
+      call par_warn("geomorph: slide min Fs = " // rtoa(gm%dbr%fsmin) &
+                    // ", fluidized cells = " // itoa(gm%dbr%nslide))
+    else
+      call par_warn("geomorph: slide min Fs = none (no cell was judged), fluidized cells = " // itoa(gm%dbr%nslide))
+    end if
     ! 選択子で流動化・判定から外した回数(セル × 評価。§28.19。ランク局所の診断)
     if (gm%f_slide_wet == 1) then
       call par_warn("geomorph: slide cells with Fs < 1 left to f_repose because they are unstable " &
