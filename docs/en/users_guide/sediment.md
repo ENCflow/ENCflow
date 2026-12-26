@@ -1267,6 +1267,13 @@ What it cannot do, and limits of accuracy:
 - In long computations of scour on uneven ground, deep strips one or two cells wide appear within a widely scoured area even
   with `f_scalar_flux = 1`, because the erosion of underwater slopes from the side is not computed
   ([example breach_mississippi](../../../examples/breach_mississippi/en/README.md)).
+- The thinner the water, the lower $`U_{cr}`$ is (for sand of 0.25 mm, 0.36 m/s at a depth of 3 m and 0.11 m/s at 3 mm), so
+  sand is entrained even at the tip of the water that has just wetted the ground. In cells so shallow that the fraction settled
+  in one update, $`w_f\beta\Delta t/h`$, exceeds 1, the concentration can rise far above the equilibrium
+  ([because the exchange is updated explicitly](#settling-coefficient-and-the-vertical-concentration-profile-f_suspbeta)).
+  The warning that the volume fraction exceeded 0.1 can come from these thin tips alone (comparing the map output `Hs`
+  (`f_out_hs`) with the depth shows where). In the example breach_mississippi, the fraction exceeds 1 in 32 to 79 % of the wet
+  cells with sand, but they carry only 0.4 to 4 % of the sand.
 - It cannot be combined with the wave-driven sediment (`f_wfsed`) or the turbulence in the wake of trunks (`fn_vegturb`); the
   run stops at the start.
 

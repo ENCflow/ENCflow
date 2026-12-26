@@ -581,11 +581,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "03434a383ff8f9b408ee1d171dfa074db426fc1a531d87003f9c50f0dcc8a560",
-      "target_sha256": "218354656a7b6071bf8317689fd8e836c151db4362883784e1017a0e27f1a2d1",
+      "source_sha256": "abc999f84c4f87cfa82390de9294965e464c8738213d76b3c2007c09f3ae9a0d",
+      "target_sha256": "9d8e6b3555b5848156f02d2e83fcdc17cac5b35cf7ccf530b6d495e0f4c232b1",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/sfm.md",
