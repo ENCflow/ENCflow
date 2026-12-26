@@ -164,6 +164,8 @@ module m_swflow_enc
     logical :: fwd_corner = .false.           ! f_opening_dynamic = 4(§231・§232): 3 の規則に加えて、壁の角を切る斜めの
                                             !   エッジを、角の重み chn%crn の分だけ閉じる(角の規則。corner_fwd と
                                             !   submodule m_swflow_enc_adv)
+    logical :: adv_diagonal = .false.         ! f_advection_diagonal = 1: 斜めエッジの側方面を、平行なエッジの検査体積との
+                                            !   やり取りで数える(diag_side。§251・§252)
     logical :: adv_wide = .false.             ! 運動量保存形移流が、面のセルの隣のセルの 8 リンクの流量を読む
                                             !   (f_advection_lateral >= 1 の line_flow、f_advection_donor = 4 の
                                             !   src_fwd)。mn・fwd・frw をエッジ幅 2 で交換する(init が設定)
@@ -637,6 +639,10 @@ module m_swflow_enc
     real :: qsd = 1.0, qsa = 0.0     ! 面を横切る流量 = qsd × 対角のリンク + qsa × 短い辺の向きの軸リンク
     integer :: ksa(1:8) = 0          ! 対角のリンク(8 近傍番号)と組む、短い辺の向きの軸リンクの 8 近傍番号
     real :: wpi = 0.5, wpj = 0.5     ! 平行リンク 2 本の重み(1 列ずらした方、1 行ずらした方。和は 1)
+    ! f_advection_diagonal = 1(§252)の係数。prj(l) = 軸リンク l(8 近傍番号)の、斜めのエッジの線への射影
+    ! |d_l·d_e|/|d_e|²(x の向きは dx²/dr²、y の向きは dy²/dr²。正方形のセルでは 1/2)
+    real :: prj(1:8) = 0.5
+    logical :: perw = .false.        ! 流れごとの重みの流量の比を、通過幅あたりの流量で取る(正方形でないセルだけ)
     ! 流れごとの重み(f_advection_donor = 4。§113)の幾何の表(1:8, 1:8)。gst(l, kk) × (l 近傍から面のセルへ入る
     ! 実流量)が、その流入が、kk 近傍(線の上流側の隣)から見て前向きの流向面を通る流量に占める分。有効時だけ確保
     real, allocatable :: gst(:,:)
@@ -1392,6 +1398,34 @@ subroutine m_swflow_enc_init(p, g, b, s)
     case default
       call par_stop("list_enc: f_overfall must be 0(none) or 1(hydrostatic force at step edges and " // &
                     "critical flow at one-cell crests)")
+  end select
+  ! 斜めのエッジの側方面を、平行なエッジの検査体積とのやり取りで数える(§252)。運動量保存形の移流項の面の扱いなので、
+  ! スキーム 2・3 と、移流項のある基礎式(f_govequation = 0)でだけ受ける
+  opt%adv_diagonal = list%f_advection_diagonal == 1
+  select case (list%f_advection_diagonal)
+    case (0)      ! 面を横切る対角のリンクの流量 × 平行なリンク 2 本の流速の平均(既定)
+    case (1)
+      if (opt%f_advection_scheme < 2) then
+        call par_stop("list_enc: f_advection_diagonal = 1 requires f_advection_scheme = 2 or 3")
+      end if
+      if (p%f_govequation /= 0) then
+        call par_stop("list_enc: f_advection_diagonal = 1 requires the dynamic wave equation " // &
+                      "(f_govequation = 0)")
+      end if
+      call par_info("swflow_enc: f_advection_diagonal = 1 (the water crossing the side faces of diagonal edges is " // &
+                    "exchanged with the control volumes of the parallel edges, so that the water balance of every " // &
+                    "control volume follows the continuity equation and any two of them exchange the same discharge; " // &
+                    "ENCflow original)")
+      ! 前縁の流速の置き換え(§194)は、0 の側方面の不足を補うための規則なので、組むと、斜めの向きの前縁で余分に働く(§251.6)
+      if (opt%f_front_velocity > 0) then
+        call par_info("swflow_enc: f_front_velocity = 1 was made to offset the deficit of the side faces that " // &
+                      "f_advection_diagonal = 1 removes; with both, fronts spreading over a dry bed depend more on " // &
+                      "the direction of the grid")
+      end if
+    case default
+      call par_stop("list_enc: f_advection_diagonal must be 0(discharge of the crossing diagonal links with the " // &
+                    "mean velocity of the two parallel links) or 1(exchange with the control volumes of the " // &
+                    "parallel edges)")
   end select
   ! 仮想壁面を越える流量の、辺が受け持つ壁の長さ(§203)
   opt%f_wall_length = list%f_wall_length

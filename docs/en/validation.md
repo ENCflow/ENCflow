@@ -109,10 +109,11 @@ real disaster is not known. For practical use, compare the results with records 
 ## 1. Shallow water, channels and inundation
 
 Depths and velocities of uniform and gradually varied flow agree with theory to about 1 %. The systematic differences are the front advancing
-onto a dry bed (it lags), the discharge over steps higher than a cell width (throttled too much with the default settings), the discharge of
-narrow V-shaped valleys (somewhat small), the loss at confluences (too small with the default setting), the discharge through narrow openings in a wall (too large with
-the default setting, the more so for narrower openings and thinner walls) and the level of rivers only a few cells wide (too high). In the
-benchmark of the UK Environment Agency, most flood levels lie within the range of the results of other models that solve the same equations.
+onto a dry bed (it lags), strong bores oblique to the grid axes (they lag with the default settings), the discharge over steps higher than a
+cell width (throttled too much with the default settings), the discharge of narrow V-shaped valleys (somewhat small), the loss at confluences
+(too small with the default setting), the discharge through narrow openings in a wall (too large with the default setting, the more so for
+narrower openings and thinner walls) and the level of rivers only a few cells wide (too high). In the benchmark of the UK Environment Agency,
+most flood levels lie within the range of the results of other models that solve the same equations.
 Compared with experiments, most depths agree to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests,
 the speed at which the flood of a levee breach spreads, the discharge just after a breach opens (too large when only its width is given), and
 the discharge through the breach of a river whose bed is lower than the landside (half the measured one on ground that cannot erode, and
@@ -130,6 +131,7 @@ with short periods (4 and 6 hours) that grow in shallow water and the lag of the
 |---|---|---|---|
 | Dam break on a wet bed (bore) | Stoker's analytical solution | Distance travelled by the bore +1.2 % (−0.3 to +3.4 % depending on the time step), depth behind it −1.5 %, velocity +1.2 %. Not judged | [test/dambreak](../../test/dambreak/en/README.md) |
 | Dam breaks and the uniform flow of a river on cells that are not square | Stoker's analytical solution, the one-dimensional solution with radial symmetry, Manning's formula | Distance travelled by the bore at an aspect ratio of 4: ±1.1 % (plane), −6.0 to +0.3 % (circular; −4.6 to +0.9 % on square cells). River discharge 0.997 times at an aspect ratio of 8 | [test/rectcell](../../test/rectcell/en/README.md) |
+| Bores oblique to the grid axes, and an oblique hydraulic jump | Stoker's analytical solution with a uniform velocity added | `f_advection_diagonal = 1`: bore speed −0.7 to +1.4 %, velocity along the front within 2.9 % of the velocity behind the bore. Default 0: −5.7 to +1.6 %, up to 17 % | [test/obliquebore](../../test/obliquebore/en/README.md) |
 | Dam break spreading over a dry bed | Ritter's analytical solution | Centroid of the water within 1.7 %, depth distribution 1.3–2.0 % off. The front lags by 12–18 % (16–30 % with the default `f_front_velocity = 0`) | [test/dryfront](../../test/dryfront/en/README.md) |
 | Small humps travelling on a uniform flow | Linear long-wave theory | With `f_time_center = 1` the crests are 1.6–2.2 % low. With the default the crest going downstream is 12 % high and the one going upstream 5 % low | [test/timecenter](../../test/timecenter/en/README.md) |
 | Uniform flow in a straight channel | Manning's formula | Depth and velocity within 0.1 % (channels 1 and 5 cells wide) | [test/uniflow](../../test/uniflow/en/README.md) |

@@ -170,9 +170,9 @@ roughness).
 - **The defaults of `f_advection_donor`, `f_advection_bend`, `f_advection_lateral` and `f_dry_head_cap` are values
   meant to be used together.** Changing only one of them gives a combination that is not meant to be used
   ([advection §8.2](advection.md#82-values-that-reproduce-results-of-earlier-versions)).
-- **Values chosen for a purpose**: the edges near a segment inflow (`f_inflow_edge`) and first-order upwind for coarse
-  problems (`f_advection_scheme = 2`) are in [advection §8.1](advection.md#81-values-chosen-for-a-purpose); when to
-  change `f_opening_dynamic` (longshore currents along a beach of uniform slope, narrow openings in a wall and others) is in
+- **Values chosen for a purpose**: strong bores oblique to the grid axes (`f_advection_diagonal`), the edges near a
+  segment inflow (`f_inflow_edge`) and first-order upwind for coarse problems (`f_advection_scheme = 2`) are in
+  [advection §8.1](advection.md#81-values-chosen-for-a-purpose); when to change `f_opening_dynamic` (longshore currents along a beach of uniform slope, narrow openings in a wall and others) is in
   [passage-width adjustment §8.1](passage_width.md#81-choosing-the-settings).
 - **To reproduce results of earlier versions**, see the last row of "Recommended values by pattern" below.
 - **The diffusion term is for** the transverse velocity distribution of channels and circulation in bays.
@@ -184,7 +184,8 @@ roughness).
 - **Cost**: schemes 2 and 3 cost +12–27 % over scheme 1. The rules that act in narrow channels lengthen the computing
   time further in runs with rain ([upwind donors §7](advection_donor.md#7-usage-and-limits)). The diffusion term adds
   no computation when off.
-- **Verification cases**: bores [test/dambreak](../../../test/dambreak/en/README.md), bends, steps and lateral inflow
+- **Verification cases**: bores [test/dambreak](../../../test/dambreak/en/README.md) (along a grid axis) and
+  [test/obliquebore](../../../test/obliquebore/en/README.md) (oblique), bends, steps and lateral inflow
   [test/bendloss](../../../test/bendloss/en/README.md), hillslope flow
   [test/hillslope](../../../test/hillslope/en/README.md), real terrain
   [test/chichibu](../../../test/chichibu/en/README.md). For the diffusion term,
@@ -197,6 +198,7 @@ roughness).
 | f_advection_donor | 4 | on flow-direction faces, apply the velocity of the upwind donor only to the share of the flow it represents. 4: default, 3 and 0: for reproducing earlier versions (1 and 2 were removed). → [advection §4.4.2](advection.md#442-flow-direction-face-weight-of-the-donor-f_advection_donor--4) |
 | f_advection_bend | 2 | on flow-direction faces, build the share the donor does not represent from the water actually entering the face cell (schemes 2 and 3). 2: default, 1 and 0: for reproducing earlier versions. → [advection §4.4.3](advection.md#443-flow-direction-face-the-value-for-the-part-the-donor-does-not-represent-f_advection_bend--2) |
 | f_advection_lateral | 2 | on lateral faces, apply the velocity of the parallel link only to the share representing the water entering from the side, and count the rest as the junction deficit (schemes 2 and 3). 2: default, 1 and 0: for reproducing earlier versions. → [advection §4.4.4](advection.md#444-lateral-face-water-entering-from-the-side-f_advection_lateral--2) |
+| f_advection_diagonal | 0 | how the water passing the lateral faces of diagonal edges is counted (schemes 2 and 3). 0: by the mean of the diagonal links that cross the face (default), 1: split over the control volumes of the parallel edges (strong bores and hydraulic jumps oblique to the grid axes; changes the results of almost every computation and takes more computing time). → [advection §8.1](advection.md#81-values-chosen-for-a-purpose) |
 | f_scalar_scheme | 3 | advection scheme of the scalar transport (suspended sediment, water quality, salt layer, driftwood, debris). 3: link-wise MUSCL (default), 1: first-order upwind (for comparison; large numerical diffusion). → [advection §7](advection.md#7-advection-scheme-of-the-scalar-transport-f_scalar_scheme) |
 | f_scalar_flux | 0 | how the discharge that carries the scalars is shared among the links. 0: the water discharge as it is (default), 1: rearranged into the links along the flow, which suppresses the artificial mixing with the neighbouring rows. Use it in computations where suspended sediment moves the bed. → [numerical diffusion §3.5](diagonal_diffusion.md#scalar-flux) |
 | f_dry_head_cap | 4 | cap the edge depth toward higher ground by the energy head (water surface + velocity head). 4: default (used together with the three values of the advection term), 5: as 4, with the floor on submerged slopes raised to the mean of the two sides (use together with f_hcap_upwind = 3), 0 to 3: for reproducing earlier versions. → [edge-depth cap §2](dry_head_cap.md#2-options) |
@@ -307,6 +309,7 @@ To just try it, one line is enough (CG solver, whole-domain solve, flat-bed one-
 | Reproducing flume experiments of flows spreading over a dry bed (dam breaks, levee-breach floods) | f_front_velocity=1 (&list_enc), a smaller dt | At laboratory scale the lag of a front advancing by inertia shows in the results. 1 reduces the lag and its dependence on the grid direction, and the remaining lag shrinks as dt is reduced (in a dam break over a dry bed, from −20 % to −3 % when dt is quartered). Floods and inundations at field scale can keep the default ([front lag §5](front_lag.md#5-using-encflow)) |
 | Computations in which water crosses levees, weirs or cliffs made of terrain | f_overfall=1 if the crest is one cell long in the flow direction or the step is higher than the cell width | The discharge is too large over a one-cell crest and too small over a high step ([Overflow and free overfall §3.2](overflow.md#32-the-default-treatment-of-terrain-steps)) |
 | Bores, hydraulic jumps, tsunami run-up (flows with discontinuities) | default (f_advection_scheme 3) | Momentum-conservative advection: correct bore speed and no oscillations behind the bore ([advection §5](advection.md#5-properties-and-choice)) |
+| Strong bores and hydraulic jumps oblique to the grid axes (depth behind at least twice the depth ahead), when the arrival time or the flow direction matters | f_advection_diagonal 1 (&list_enc) | With the default, a bore lags by a few per cent depending on its direction, and a flow along the front that does not exist in reality appears behind it. 1 greatly reduces both. It makes the results worse in one-cell-wide channels with corner cells and in narrow openings of a wall computed with f_opening_dynamic 4 ([advection §8.1](advection.md#81-values-chosen-for-a-purpose), [test/obliquebore](../../../test/obliquebore/en/README.md)) |
 | Steep mountain streams and sheet flow on hillslopes (velocity and bed shear stress as in uniform flow) | the default (f_opening_dynamic 3) | The upslope ground of a uniform slope is not counted as a wall, so τ_b of steep, shallow flows agrees with uniform flow within 1 ± 0.5 % (T9 of test/rockinc). Nearly the same as 2 in channels with high banks ([passage-width adjustment §5.3](passage_width.md#53-comparison-of-2-and-3)) |
 | Longshore currents along a beach of uniform slope (wave- or wind-driven) | f_opening_dynamic 2 | For a flow along a slope the open diagonal openings carry a friction bias of first order in Δz/h (the longshore current is 5 % weaker at slope 1/80 with Δx = 10 m; test/wfcurrent). The blocking of the upslope openings by 2 cancels it |
 | An opening a few cells wide in a wall (a gate, a breach, a gap between buildings) computed from the terrain, without the formula of a structure, when its discharge matters | f_opening_dynamic 4 | A diagonal edge takes a short cut across the corner of the wall, so with the default the discharge through the opening is 1.1 to 1.8 times that of a fine-grid solution. 4 closes this edge and gives 0.96 to 1.06 times for openings of 1 to 8 cells ([passage-width adjustment §5.4](passage_width.md#corner-rule), [test/gateflow](../../../test/gateflow/en/README.md)). Represent the wall by the elevation of cells or by cells outside the domain |
@@ -417,8 +420,13 @@ concern the whole chapter are the following.
   along a diagonal carries only 0.71 cell widths at 45°. In channels about as wide as a cell, details of the advection term
   alone change the flood peak by 10 to 20 % in some cases. Check the grid dependence of results against a run on a finer
   grid.
+- **Strong bores oblique to the grid axes lag with the default settings**: when the depth behind the bore is 4 times the
+  depth ahead, the bore lags by up to about 3 % depending on its direction (about 7 % when there is a flow along the
+  front), and the direction of the flow behind it is off by up to 12°. A finer grid does not reduce this. With
+  `f_advection_diagonal = 1` the speeds differ by at most 1.4 %
+  ([advection §4.4.5](advection.md#445-limits-of-the-default-rules) and [§8.1](advection.md#81-values-chosen-for-a-purpose)).
 - **What has been verified**: the tests against analytic and theoretical solutions cover the dam-break bore
-  ([test/dambreak](../../../test/dambreak/en/README.md)), kinematic waves on hillslopes and V-shaped catchments
+  ([test/dambreak](../../../test/dambreak/en/README.md), [test/obliquebore](../../../test/obliquebore/en/README.md)), kinematic waves on hillslopes and V-shaped catchments
   (hillslope, vshaped), the cross-section of flow in a V-shaped channel (vchannel), the numerical dispersion of standing
   waves in a closed tank (nhwave), waves on a current (nhcurrent) and uniform flow in a channel with buildings (bldgdrag)
   (the tests of each term of the ENC grid are in [ENC grid §11](encgrid.md#11-verification-cases), and all cases in

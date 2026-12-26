@@ -133,6 +133,16 @@ module list_enc
                                               !   遅い水が入ってくる辺へ持ち込まない。developer.md
                                               !   §113・§114。ENCflow 独自)。f_advection_donor が 3・4 で
                                               !   なければ、1・2 は効かない(0 と同じ)
+    integer :: f_advection_diagonal = 0       ! 運動量保存形移流(スキーム 2, 3)の、斜めのエッジの側方面の
+                                              !   数え方 (0: 面を横切る対角のリンクの流量に、平行なリンク
+                                              !   2 本の流速の平均を掛ける(既定), 1: 面を横切るリンクの
+                                              !   水を、平行なエッジの検査体積とのやり取りに直し、相手の
+                                              !   エッジごとに差し引きした流量に、そのエッジの流速を掛ける。
+                                              !   水量のつり合いが連続式と、やり取りの量が両側で一致する)。
+                                              !   0 では、格子に斜めに進む段波が遅れ、段波・跳水の前線に
+                                              !   沿う、実際にはない流れが出る(test/obliquebore)。1 は
+                                              !   f_govequation = 0 が必要で、計算時間が増える。ENCflow 独自。
+                                              !   developer.md §251・§252
     integer :: f_dry_head_cap = 4             ! 高い地盤へ向かうエッジ水深のエネルギー頭による
                                               !   頭打ち (0:なし, 1:受け手が乾燥のとき(2026-11-13
                                               !   までの既定), 2:1 に加えて、受け手が濡れていても、
@@ -287,6 +297,8 @@ subroutine list_enc_read(p, list)
                                         !   2(既定):1 + 到着した水の速さからのエネルギー形の加速。§113)
   integer :: f_advection_lateral        ! 側方面で横から入る水の扱い (0:平行リンクの流速, 1:代表性と
                                         !   合流の不足分。§110.25, 2(既定):1 + 流量の比。§113)
+  integer :: f_advection_diagonal       ! 斜めのエッジの側方面の数え方 (0:対角のリンクの流量 × 平行なリンクの流速の平均,
+                                        !   1:平行なエッジの検査体積とのやり取り。§252)
   integer :: f_inflow_edge              ! 区間流入の外縁セルに接するエッジの扱い (0/1/2)
   integer :: f_scalar_scheme            ! スカラー輸送の移流スキーム (1:1次風上, 3:MUSCL)
   integer :: f_scalar_flux              ! スカラーを運ぶ流量 (0:水の計算のまま, 1:横に混ざらないように組み替える。§254)
@@ -338,7 +350,7 @@ subroutine list_enc_read(p, list)
                       f_nh_breaking, nh_break_alpha, nh_break_beta, nh_break_type, nh_break_fr, &
                       nh_break_slope, nh_break_margin, nh_break_visc, nh_bc_margin, f_nh_slope, &
                       f_nh_bottom, wf_break_visc, f_nh_advection, nh_adv_gmax, f_time_center, &
-                      f_front_velocity, f_overfall, f_wall_length, f_scalar_flux
+                      f_front_velocity, f_overfall, f_wall_length, f_scalar_flux, f_advection_diagonal
 
   f_gravity_correction = list%f_gravity_correction 
   f_exflux_reduction = list%f_exflux_reduction 
@@ -356,6 +368,7 @@ subroutine list_enc_read(p, list)
   f_advection_donor = list%f_advection_donor
   f_advection_bend = list%f_advection_bend
   f_advection_lateral = list%f_advection_lateral
+  f_advection_diagonal = list%f_advection_diagonal
   f_inflow_edge = list%f_inflow_edge
   f_scalar_scheme = list%f_scalar_scheme
   f_scalar_flux = list%f_scalar_flux
@@ -417,6 +430,7 @@ subroutine list_enc_read(p, list)
   list%f_advection_donor = f_advection_donor
   list%f_advection_bend = f_advection_bend
   list%f_advection_lateral = f_advection_lateral
+  list%f_advection_diagonal = f_advection_diagonal
   list%f_inflow_edge = f_inflow_edge
   list%f_scalar_scheme = f_scalar_scheme
   list%f_scalar_flux = f_scalar_flux
