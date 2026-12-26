@@ -1684,7 +1684,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   where the outflow was scaled to the soil depth; conservation holds), "bedrock floor clip
   caused a sediment budget imbalance of ..." (volume lost at the bedrock floor; the supply
   limiter leaves only round-off, and the line appears only above 1e-9 m³),
-  "slide min Fs = ..." (run minimum safety factor), "splash exported
+  "slide min Fs = ..." (run minimum safety factor; none if no cell was judged), "splash exported
   sediment volume = ..." (volume exported by dry erosion), "capacity feed (fluv_bcfeed) supplied ... m3
   (solid; net, ...)" (net volume supplied through the inflow faces by the capacity feed; it can be
   negative, because an update in which the inlet cell net-deposits carries sediment out through the

@@ -57,7 +57,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [chichibu_cond/](chichibu_cond/) | 秩父の回帰ケースの、標準の入力版(河床を整えた標高・河道の粗度 0.04)。chichibu の回帰ケースと、入力のこの 2 点だけが違う | 浅水流・河道・降雨・計測 | ref |
 | [chichibu_icmap/](chichibu_icmap/) | 秩父に固定遮断率の勾配マップ。領域マスクの窓が原点から始まらないケースで分布ファイルの帯配布がずれないことを、reference と水収支で確かめる(§82) | 浅水流・降雨・遮断 | ref・解析 |
 | [dambreak/](dambreak/) | 湿潤床のダム破壊。Stoker 解析解による移流スキームの検証 | 浅水流 | ref・解析 |
-| [rectcell/](rectcell/) | 正方形でないセルの、平面と円形のダム破壊と、川底が傾く川の等流の誤差が、正方形のセルと同じ程度に収まること(§246) | 移流項 f_advection_scheme、側方 Neumann | 解析 |
+| [rectcell/](rectcell/) | 正方形でないセルの、ダム破壊・川底が傾く川・斜めの一様な流れ・1 セル幅の曲がった水路の誤差が、正方形のセルと同じ程度に収まること(§246・§255) | 移流項 f_advection_scheme・f_advection_donor・f_advection_bend、側方 Neumann | 解析 |
 | [obliquebore/](obliquebore/) | 格子の軸に 0〜45° の向きで進む段波と、斜めに横切る跳水の速さ・水深・流速が、どの向きでも解に合うこと(§252) | 移流項 f_advection_diagonal | 解析 |
 | [dryfront/](dryfront/) | 乾いた水平な床のダム崩壊の前縁と水深が、格子の軸・45° の水路で Ritter の解に合い、円形の広がりで前縁が向きによらないこと(§194) | 浅水流・前縁の流速 f_front_velocity | 解析 |
 | [timecenter/](timecenter/) | 時間中心を有効にした乾湿のあるダム破壊を reference と比べ、一様流の上の山の高さが時間刻みによらず、クーラン数 0.5 超で警告が出ること(§166) | 浅水流・時間中心 f_time_center・再開・計測 | ref・解析 |
@@ -81,6 +81,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [tjunction/](tjunction/) | 1 セル幅の T 字の合流の直上流の本川の水深を 1 次元の運動量の理論と比べ、堰上げが岸の濡れによらず、格子を反転しても同じになること(§110.19・§110.22・§110.25・§113) | 河道・移流スキーム f_advection_lateral・f_advection_donor・f_advection_bend | 解析 |
 | [stairbank/](stairbank/) | 格子に斜めの 1 セル幅の河道と脇の高いセルで、流量を上げ下げしても同じ水深になり、最大流速が壁だけの河道を超えず、壁のセルに水が登らないこと(§112・§113) | 河道・移流スキーム f_advection_donor・f_advection_bend・f_advection_lateral・f_dry_head_cap | 解析 |
 | [stageside/](stageside/) | 側方 Neumann の辺に接する水位規定セル・湧き出し・海のセルの水と潮の浜が岸沿いに一様で、辺を横切る流れが解析解に合い、水の山の崩れが向きによらないこと(§113.9・§238〜§240) | 浅水流・水位規定セル・湧き出し・海のセル・側方 Neumann・移流スキーム f_advection_bend・f_advection_lateral | 自己検証 |
+| [openside/](openside/) | 有効なセルが届いていない辺を開いても水が動かず、池の口から出る量が口の向きによらず、海のある岸と 1 行だけの格子への流入が答えに合うこと(§255) | 辺境界 f_bc_w ほか・区間流入・海のセル fn_sw・初めの流速 u0 | 解析 |
 | [slopefric/](slopefric/) | 急斜面の薄層流の等流と流砂のせん断を、斜面に沿う式・水平投影の式と、斜面の向きや近傍の数を変えて比べること(§91・§93) | 浅水流 f_gravity_correction・掃流砂 f_fluvial | 解析 |
 | [steepwave/](steepwave/) | 水面の勾配の項の可変の重力 g′ で、急な湖岸の湖が静止を保ち、長波の到達時刻と斜面の上の波の速さが理論に合うこと(§100) | 浅水流 f_gravity_correction | 解析 |
 | [dbslope/](dbslope/) | 30° の斜面の混合体流動の等流の深さが、5 つの抵抗則のどれでも、斜面に沿う評価と水平の評価の式に合うこと(§28.18・§101) | 土石流 f_debris・浅水流 f_gravity_correction | 解析 |
