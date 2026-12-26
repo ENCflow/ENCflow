@@ -29,15 +29,19 @@ data_dx5_r0/z.txt: make_init.py param.txt
 	python3 make_init.py
 
 # 計算済み(result_<case>/D9999.bil がある)のケースは飛ばす。設定を変えたら make clean から
+# D9999.bil は途中で止まった計算も書くので、失敗したら消す(.DELETE_ON_ERROR)
+.DELETE_ON_ERROR:
+
 run: all
-	@for c in $(CASES); do $(MAKE) --no-print-directory result_$$c/D9999.bil; done
+	@for c in $(CASES); do $(MAKE) --no-print-directory result_$$c/D9999.bil || exit 1; done
 
 quick: all
-	@for c in $(QUICK); do $(MAKE) --no-print-directory result_$$c/D9999.bil; done
+	@for c in $(QUICK); do $(MAKE) --no-print-directory result_$$c/D9999.bil || exit 1; done
 
+# tee を通すと計算の失敗が make に伝わらないので、正常に終わったときの行が記録にあることを確かめる
 result_%/D9999.bil:
 	@if [ "$*" = dx5_r0 ]; then p=param.txt; else p=param_$*.txt; fi; \
-	    ./encflow $$p | tee Screen_$*.log
+	    ./encflow $$p | tee Screen_$*.log; grep -q "terminated normally" Screen_$*.log
 
 install: all
 

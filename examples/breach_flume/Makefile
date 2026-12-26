@@ -30,6 +30,9 @@ input_wall_53/z.txt: make_init.py param.txt
 	python3 make_init.py
 
 # 計算済み(result_<ケース>/H9999.bil がある)のケースは飛ばす。設定を変えたら make clean から。
+# H9999.bil は途中で止まった計算も書くので、失敗したら消す(.DELETE_ON_ERROR)
+.DELETE_ON_ERROR:
+
 # 小さい格子なので、1 スレッドのケースを並べて計算するのが速い(README の「実行方法」)
 run: all
 	@$(MAKE) --no-print-directory $(foreach c,$(RUNS),result_$(c)/H9999.bil)
