@@ -1,6 +1,6 @@
 # 水質モデルの解説(水質・負荷流出の補足)
 
-[水質の章へ](wq.md) | [ユーザーガイド目次へ](../users_guide.md)
+[水質の章へ](wq.md) | [ユーザーガイド目次へ](../users_guide.md) | [移流分散方程式の入門](advection_dispersion.md)
 
 [水質・負荷流出の章](wq.md)の各過程 — 輸送、発生源、一次減衰、沈降、
 Kd 二相分配、浸透同伴と地下水経由の輸送、表面蓄積と洗い出し、貯水池、
@@ -355,6 +355,9 @@ $`\Delta c_g = -(1/R)\,c_g\,f/h_g`$($`f`$ は汲んだ水深、$`h_g`$ は汲む
 [test/wqstruct](../../test/wqstruct/README.md)。
 
 ## 7. 水平の混合
+
+物質が広がるしくみを初めから説明した入門は、[移流分散方程式と移流・拡散・分散](advection_dispersion.md)にあります。
+この節には、係数の値と出典、ENCflow の計算のしかた、値の選び方をまとめます。
 
 ### 7.1 川や湖の中で物質が広がる仕組み
 
@@ -731,7 +734,7 @@ $`\min(c_g/h_g,\ C_s)`$ にします(蒸発で水だけが抜けて溶解度を�
 [^egodawatta07]: Egodawatta, P., Thomas, E. and Goonetilleke, A. (2007): Mathematical interpretation of pollutant wash-off from urban road surfaces using simulated rainfall. *Water Res.*, 41(13), 3025–3031.(洗い出せる割合の上限。本文は未読で、要旨と Muthusamy ら 2018 の引用による)
 [^muthusamy18]: Muthusamy, M., Tait, S., Schellart, A., Beg, M. N. A., Carvalho, R. F. and de Lima, J. L. M. P. (2018): Improving understanding of the underlying physical process of sediment wash-off from urban road surfaces. *J. Hydrol.*, 557, 426–433.(1 m² の路面の実験。洗い出せる割合の上限が雨の強さと勾配で変わる)
 [^moe_bath]: 環境省: 水浴場水質判定基準。<https://www.env.go.jp/content/000406324.pdf>(大腸菌数は測定値の最大値で判定し、水質 AA・A・B(適)・C(可)と不適の区分を示す表。測定は JIS K0102-5 5.6.2。2026-12-20 に確認)
-[^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press.(川の横断方向の混合係数)
+[^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press.(川の横断方向の混合係数。原書は未照合で、値は後の文献の引用による)
 [^fischer67]: Fischer, H. B. (1967): Transverse mixing in a sand-bed channel. *U.S. Geological Survey Professional Paper*, 575-D, D267–D272. <https://pubs.usgs.gov/pp/0575d/report.pdf>(Atrisco Feeder 運河。深さ約 0.6 m、幅約 18 m)
 [^fischer68]: Fischer, H. B. (1968): Methods for predicting dispersion coefficients in natural streams, with applications to lower reaches of the Green and Duwamish Rivers, Washington. *U.S. Geological Survey Professional Paper*, 582-A. <https://pubs.usgs.gov/pp/0582a/report.pdf>(Elder の値の引用、自然の川の分散係数の範囲、混ざりきるまでの初めの期間)
 [^lau81]: Lau, Y. L. (1981): Dispersion coefficient for natural streams. *National Water Research Institute, Environment Canada*(原稿). <https://publications.gc.ca/collections/collection_2021/eccc/en36-539/En36-539-89-1981-eng.pdf>(カナダの川の 5 つの区間の横断の混合係数と蛇行度。ミズーリ川の強い曲がりの値は、この文献が引く Sayre・Yeh 1973 による)
@@ -743,7 +746,7 @@ $`\min(c_g/h_g,\ C_s)`$ にします(蒸発で水だけが抜けて溶解度を�
 [^zhao21]: Zhao, Y., Liu, Z., Zhang, P., Galindo-Torres, S. A. and Li, S. Z. (2021): A data-based comparative review and AI-driven symbolic model for longitudinal dispersion coefficient in natural streams. arXiv:2106.11026. <https://arxiv.org/abs/2106.11026>(経験式と 660 組の実測の比べ。Fischer の式は表 2 の 5 番、結果は表 6。一致の指標は、予測と実測の比の常用対数が ±0.3 以内の割合と読んだ)
 [^weickert98]: Weickert, J. (1998): *Anisotropic Diffusion in Image Processing*. Teubner, Stuttgart. <https://www.mia.uni-saarland.de/weickert/Papers/book.pdf>(3 × 3 のセルで重みを負にしない条件。式 3.35・3.36)
 [^sharma07]: Sharma, P. and Hammett, G. W. (2007): Preserving monotonicity in anisotropic diffusion. *J. Comput. Phys.*, 227(1), 123–142. <https://arxiv.org/abs/0707.2616>(向きで違う拡散の中心差分が負の値を生むことと、流束の制限による直し方)
-[^okubo71]: Okubo, A. (1971): Oceanic diffusion diagrams. *Deep-Sea Res.*, 18, 789–802.(広がりの大きさと見かけの拡散係数の経験則)
+[^okubo71]: Okubo, A. (1971): Oceanic diffusion diagrams. *Deep-Sea Res.*, 18, 789–802.(広がりの大きさと見かけの拡散係数の経験則。原論文は未照合)
 [^noyes1897]: Noyes, A. A. and Whitney, W. R. (1897): The rate of solution of solid substances in their own solutions. *J. Am. Chem. Soc.*, 19, 930–934.(溶解の速さが飽和濃度との差に比例する)
 [^haynes14]: Haynes, W. M. (ed.) (2014): *CRC Handbook of Chemistry and Physics*, 95th ed. CRC Press.(無機化合物の水への溶解度。塩化ナトリウムは 25 ℃ で水 100 g に 36.0 g)
 [^zavialov10]: Zavialov and Zavialov (2010): アラル海の湖底の析出物の量の見積もり。EGU General Assembly 2010 の要旨 EGU2010-15141(<https://meetingorganizer.copernicus.org/EGU2010/EGU2010-15141.pdf>。2026-11-28 に Web 検索の結果の要約で確認。本文は未読)。

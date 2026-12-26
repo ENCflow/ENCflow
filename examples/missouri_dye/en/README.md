@@ -404,6 +404,8 @@ The values keep the original units (feet, feet per second, ppb), and `make_init.
 
 ## Related documents
 
+- [The advection-dispersion equation: advection, diffusion and dispersion](../../../docs/en/users_guide/advection_dispersion.md)
+  (primer: the kinds of spreading and the three stages of mixing)
 - [River dispersion in the water-quality chapter](../../../docs/en/users_guide/wq.md#river-dispersion-wq_disp_l-wq_disp_t)
   (how to use `wq_disp_l` and `wq_disp_t`)
 - [Horizontal mixing in the explanation of the water-quality models](../../../docs/en/users_guide/wq_models.md#7-horizontal-mixing)

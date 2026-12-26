@@ -219,16 +219,19 @@ m_parallel の dcp は protected のまま、書き手は m_parallel 内の
   一覧は JAGURS の gridfile と同じ「1 行 1 格子」:
 
   ```
-  # id  parent  param_file              [r  r_t]
-  1     1       param_root.txt
-  2     1       bay/param_bay.txt       5  5
-  3     2       town/param_town.txt     5  5
-  4     1       port/param_port.txt     5  5
+  # id  parent  param_file              r  r_t  i0   j0
+  1     0       param_root.txt
+  2     1       'bay/param_bay.txt'     5  5    133  133
+  3     2       'town/param_town.txt'   5  5    40   25
+  4     1       'port/param_port.txt'   5  5    60   210
   ```
   r(空間比)・r_t(時間比)は省略可(地理参照と dt から導出し、整合を
   検査)。**実装(Phase 1)**: `id parent param_file [r r_t [i0 j0]]`。子は
   i0 j0(子セル (1,1) が整列する親セル)を必須とし、地理参照からの導出は
   未実装(Phase 2 以降。j は北から南へ増える = ファイルの行順)。
+  パスの引用符は、空白かコンマを含まなければ省ける(developer.md §72.1)。
+  上の例は 2026-12-25 に、実装した書式に直した(設計のときの例には i0・j0 が
+  なく、そのまま書くと止まる)。
 - **整列条件**(init で検査、違反は par_stop): 子の dx = 親の dx / r
   (r は正の整数。3 または 5 を推奨)、子の原点が親のセル境界上、子の
   窓が親の内側に **nb + 1 親セル以上のマージン**で収まる、親の dt = r_t
@@ -430,7 +433,7 @@ advance(g):
   fn_nest = "nest.txt"      ! 格子一覧(§3.3)。空 = ネストなし
 ```
 
-格子一覧(nest.txt): `id parent param_file [r r_t]`(§3.3)。
+格子一覧(nest.txt): `id parent param_file [r r_t [i0 j0]]`(§3.3)。
 
 子格子のパラメータに `&list_nest`(fn_nest を持つのはルートだけ。
 子の設定は子のパラメータファイルに書く):

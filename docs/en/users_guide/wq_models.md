@@ -2,7 +2,7 @@
 
 > English mirror of docs/users_guide/wq_models.md. The Japanese file is the master copy.
 
-[Back to the water-quality chapter](wq.md) | [Back to the user's guide index](../users_guide.md)
+[Back to the water-quality chapter](wq.md) | [Back to the user's guide index](../users_guide.md) | [Primer on the advection-dispersion equation](advection_dispersion.md)
 
 This page gives the equations and the sources of the representative values
 for the processes of the [water-quality chapter](wq.md): transport,
@@ -465,6 +465,10 @@ storage). Verification: [test/wqstruct](../../../test/wqstruct/en/README.md).
 
 ## 7. Horizontal mixing
 
+The primer [The advection-dispersion equation: advection, diffusion and dispersion](advection_dispersion.md)
+explains from the beginning how a substance spreads. This section gives the values of the coefficients and their
+sources, how ENCflow computes the mixing, and how to choose the values.
+
 ### 7.1 How a substance spreads in rivers and lakes
 
 A substance that enters a river spreads while it moves with the water. There are three ways of spreading, by
@@ -921,7 +925,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^egodawatta07]: Egodawatta, P., Thomas, E. and Goonetilleke, A. (2007): Mathematical interpretation of pollutant wash-off from urban road surfaces using simulated rainfall. *Water Res.*, 41(13), 3025–3031. (an upper limit of the fraction that can be washed off; the text of the paper has not been read, and this is based on its abstract and the citation in Muthusamy et al. 2018)
 [^muthusamy18]: Muthusamy, M., Tait, S., Schellart, A., Beg, M. N. A., Carvalho, R. F. and de Lima, J. L. M. P. (2018): Improving understanding of the underlying physical process of sediment wash-off from urban road surfaces. *J. Hydrol.*, 557, 426–433. (experiment on 1 m² of road surface; the upper limit of the fraction changes with the rain intensity and the slope)
 [^moe_bath]: Ministry of the Environment of Japan: Criteria for judging the water quality of bathing areas (in Japanese). <https://www.env.go.jp/content/000406324.pdf> (E. coli counts are judged by the maximum of the measured values; the table gives the classes quality AA, A, B (suitable), C (acceptable) and unsuitable. Measured by JIS K0102-5 5.6.2. Checked on 2026-12-20)
-[^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press. (transverse mixing coefficient of rivers)
+[^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press. (transverse mixing coefficient of rivers; the book itself was not checked, the values are from citations in later literature)
 [^fischer67]: Fischer, H. B. (1967): Transverse mixing in a sand-bed channel. *U.S. Geological Survey Professional Paper*, 575-D, D267–D272. <https://pubs.usgs.gov/pp/0575d/report.pdf> (the Atrisco Feeder Canal, about 0.6 m deep and 18 m wide)
 [^fischer68]: Fischer, H. B. (1968): Methods for predicting dispersion coefficients in natural streams, with applications to lower reaches of the Green and Duwamish Rivers, Washington. *U.S. Geological Survey Professional Paper*, 582-A. <https://pubs.usgs.gov/pp/0582a/report.pdf> (citation of Elder's value, range of the dispersion coefficients of natural rivers, the initial period before complete mixing)
 [^lau81]: Lau, Y. L. (1981): Dispersion coefficient for natural streams. *National Water Research Institute, Environment Canada* (manuscript). <https://publications.gc.ca/collections/collection_2021/eccc/en36-539/En36-539-89-1981-eng.pdf> (transverse mixing coefficients and sinuosity of five river reaches in Canada; the value for the severe bend of the Missouri River is that of Sayre and Yeh 1973, quoted there)
@@ -933,7 +937,7 @@ The § numbers of the development record are sections of docs/developer.md.
 [^zhao21]: Zhao, Y., Liu, Z., Zhang, P., Galindo-Torres, S. A. and Li, S. Z. (2021): A data-based comparative review and AI-driven symbolic model for longitudinal dispersion coefficient in natural streams. arXiv:2106.11026. <https://arxiv.org/abs/2106.11026> (empirical formulas compared with 660 sets of measurements. Fischer's formula is No. 5 in Table 2, its results are in Table 6. We read the index of agreement as the share of values whose ratio to the measurement has a common logarithm within ±0.3)
 [^weickert98]: Weickert, J. (1998): *Anisotropic Diffusion in Image Processing*. Teubner, Stuttgart. <https://www.mia.uni-saarland.de/weickert/Papers/book.pdf> (condition for non-negative weights on 3 × 3 cells; Eqs. 3.35 and 3.36)
 [^sharma07]: Sharma, P. and Hammett, G. W. (2007): Preserving monotonicity in anisotropic diffusion. *J. Comput. Phys.*, 227(1), 123–142. <https://arxiv.org/abs/0707.2616> (central differences of a diffusion that depends on the direction produce negative values; the remedy by limiting the flux)
-[^okubo71]: Okubo, A. (1971): Oceanic diffusion diagrams. *Deep-Sea Res.*, 18, 789–802. (empirical law between the size of the patch and the apparent diffusivity)
+[^okubo71]: Okubo, A. (1971): Oceanic diffusion diagrams. *Deep-Sea Res.*, 18, 789–802. (empirical law between the size of the patch and the apparent diffusivity; the original was not checked)
 [^noyes1897]: Noyes, A. A. and Whitney, W. R. (1897): The rate of solution of solid substances in their own solutions. *J. Am. Chem. Soc.*, 19, 930–934. (the rate of dissolution is proportional to the difference from the saturation concentration)
 [^haynes14]: Haynes, W. M. (ed.) (2014): *CRC Handbook of Chemistry and Physics*, 95th ed. CRC Press. (solubility of inorganic compounds in water; sodium chloride 36.0 g per 100 g of water at 25 °C)
 [^zavialov10]: Zavialov and Zavialov (2010): estimate of the amount of precipitate on the bed of the Aral Sea. Abstract EGU2010-15141 of the EGU General Assembly 2010 (<https://meetingorganizer.copernicus.org/EGU2010/EGU2010-15141.pdf>; checked on 2026-11-28 through the summary of a web search result; the text itself was not read).

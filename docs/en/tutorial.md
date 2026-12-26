@@ -64,6 +64,11 @@ If words such as "8-neighbour", "4-neighbour", "8-connected" and
 (also a primer: what it means that the ENC grid exchanges water with cells
 that touch at a corner as well, and the spurious depressions that many other
 models make in valleys oblique to the grid).
+If words that appear in the water-quality examples, such as "advection",
+"diffusion", "dispersion" and "numerical diffusion", puzzle you, read
+[The advection-dispersion equation: advection, diffusion and dispersion](users_guide/advection_dispersion.md)
+(also a primer: how a substance that entered a river or a lake spreads, and
+how the computation handles it).
 
 To assemble your own case, the "just try it (minimal input)" sections
 of [Geographic information](users_guide/geoinfo.md),
@@ -94,7 +99,7 @@ the basis of the defaults, detailed settings).
 | [Sediment and landform change](users_guide/geomorph.md) | [Sediment transport, hillslope and long-term processes](users_guide/sediment.md), [Debris flow, slope failure and moving bed layer](users_guide/massflow.md), [Applications of sediment and landform change](users_guide/geomorph_applications.md) |
 | [Driftwood](users_guide/driftwood.md), [Building destruction and debris](users_guide/bldgdebris.md) | [Driftwood models](users_guide/driftwood_models.md), [Building destruction and debris models](users_guide/bldgdebris_models.md) |
 | [Prescribed bed motion](users_guide/bedmotion.md) | [Prescribed bed motion explained](users_guide/bedmotion_models.md) |
-| [Water quality](users_guide/wq.md) | [Water-quality models](users_guide/wq_models.md) |
+| [Water quality](users_guide/wq.md) | [The advection-dispersion equation: advection, diffusion and dispersion](users_guide/advection_dispersion.md) (primer), [Water-quality models](users_guide/wq_models.md) |
 
 Your reason for using ENCflow may be that you want to **chain several
 processes in one run** (rainfall → runoff → sediment → channel; tsunami
