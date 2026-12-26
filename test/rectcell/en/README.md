@@ -176,6 +176,9 @@ smaller on cells that are longer along the flow.
   bore is 7.4 % too low in the same direction (the runs on 4 m, 1 m and 2 m × 0.5 m cells are not part of `Run.sh`). The cause is that,
   where the bore crosses, the discharge counted on the lateral faces of the advection term of a diagonal edge does not agree with the
   water balance. The size of the lag for each strength of the bore is given in [the scheme of the advection term](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules) §4.4.5.
+  With `f_advection_diagonal = 1` of the advection term (tested in [test/obliquebore](../../obliquebore/en/README.md)), the difference in
+  the distance travelled by the circular bore becomes −1.3 to −0.8 % on square cells of 2 m and −3.3 to +0.2 % on 4 m × 1 m cells (the
+  tables and figures of this page are for the default 0).
 - **Aspect ratios are confirmed only up to 8** (up to 4 for the dam breaks). Before using more elongated cells, compare with a run on
   square cells.
 - **Only a flat bed and a smoothly sloping bed are tested.** This test does not confirm that the rules of the advection term that act

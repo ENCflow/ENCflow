@@ -2,7 +2,7 @@
 
 [ユーザーガイド目次へ](../users_guide.md)
 
-namelist パラメータ名から章を引く索引です(アルファベット順、全 931 項目)。
+namelist パラメータ名から章を引く索引です(アルファベット順、全 932 項目)。
 この索引は list_*.f90 の namelist 宣言から機械抽出で生成されています
 (developer.md §35.1)。
 
@@ -188,6 +188,7 @@ namelist パラメータ名から章を引く索引です(アルファベット�
 | evap_val | &list_evap | [降雨・気象](forcing.md) |
 | f_adaptive_runge | &list_enc | [浅水流計算](swflow.md) |
 | f_advection_bend | &list_enc | [浅水流計算](swflow.md) |
+| f_advection_diagonal | &list_enc | [浅水流計算](swflow.md) |
 | f_advection_donor | &list_enc | [浅水流計算](swflow.md) |
 | f_advection_lateral | &list_enc | [浅水流計算](swflow.md) |
 | f_advection_scheme | &list_enc | [浅水流計算](swflow.md) |

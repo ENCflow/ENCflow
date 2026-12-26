@@ -149,18 +149,18 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "105f5ed0450f8a5f315fe5b519ced3e761f261026ad73a356a2f5a84457a24f1",
-      "target_sha256": "84fee44499bb472197f0d45ec451e0410fb3f0d66014403969b462df59f13009",
-      "reviewer": "Claude (Claude Code session; compared the added contents line of the advection-dispersion primer)",
+      "source_sha256": "6596ca4dfe717b2205258e8c7a20bb533bb6850d66460a54a484dec90dc1bed4",
+      "target_sha256": "012b073fa004a97849277367814e3acbbffb7addb6a315e37299443427ba9505",
+      "reviewer": "Claude (Claude Code session; compared the rows on f_advection_diagonal and test/obliquebore)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "f90b3357b3dad792af6366a9a76e385570659c40351ac24bcaa4c7a48640f8f8",
-      "target_sha256": "24bbf909e837b11d887915693363aa6278317fc3ce7329cf66613098729c12ef",
-      "reviewer": "Claude (Claude Code session; compared the rewritten limitation on oblique bores, sentence by sentence)",
+      "source_sha256": "18fbccb62285202bc53f3ffb4a89faf67050eaeff3508b3d88968ffaf62ec525",
+      "target_sha256": "34a20a1b73b5b671ea793b9b6d4754755c21d1340b469a243ff2f6f8d1d88d16",
+      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
@@ -275,11 +275,11 @@
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
       "target": "docs/en/users_guide/diagonal_diffusion.md",
-      "source_sha256": "ee745db56a32b835b918453cdab5f1ce1f2f8376f4887fcbc30650a11c265241",
-      "target_sha256": "011dfb16b15af52f1398f948af3a52537ba67350dde8fa537b7e855c8f1b03a7",
-      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, values, formulas and links of both versions side by side)",
+      "source_sha256": "55e174570a0ea3574af4cd9735d2e8b8c48d71ba4746403976df6f96b8566aa5",
+      "target_sha256": "942ea3a3e0e40ae7013c5984795f94b7ad569eb839a62b4cb93401990c125ee6",
+      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/diagratio.md",
@@ -329,11 +329,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "faf943ab17d047e32c31abbb32c0b97040a8f2454f79d10a16f259e50a0e3697",
-      "target_sha256": "8f406d6293f1576d9e27c3b73e79e3b6650c12d974d5c7049b1c4332c25c5db9",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the setting that matches the edge depth in both directions (f_hcap_upwind = 3 with f_dry_head_cap = 5; developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "40edaa9457bdbe2c5c5a8609510b2b2a5866f1bb9b8d29d2f548edfa1ca65c95",
+      "target_sha256": "c4ea77cd2d3178b39d42cd2b29dbd721728aaf8cc6f98b7383b7405d095c6218",
+      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -356,11 +356,11 @@
     {
       "source": "docs/users_guide/front_lag.md",
       "target": "docs/en/users_guide/front_lag.md",
-      "source_sha256": "662f954c4b7df368a5757df380b051b6791ef379ccf4c4582b6f75839a6f0aca",
-      "target_sha256": "26ff28fafa32e4b86f7cda751e671acca419b5ca38a4cc51bf728ec5100b6b03",
-      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
+      "source_sha256": "2ac4c0d4493a573bcc99f534d19bb902fde2f47b1754a7edf689fe5887b2ad3c",
+      "target_sha256": "64cb579399e5df9a20e14ebc7c2e36720311bca2498c662ff9fe519ce1fba9b2",
+      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/geoinfo.md",
@@ -527,11 +527,11 @@
     {
       "source": "docs/users_guide/params_index.md",
       "target": "docs/en/users_guide/params_index.md",
-      "source_sha256": "da65ff20f4621a41836cad94e24300717ef3736bf0408049230dee600ea1f287",
-      "target_sha256": "9aecc03df818a2af8b11211b1571991ad86869751863c0a1a1267ca816260328",
-      "reviewer": "Claude (Claude Code session; compared the two new entries and the count)",
+      "source_sha256": "2cf2df8889a2ca51380417d22a35b2d4bf22901767546d8cc8feba65a31013cb",
+      "target_sha256": "23b3e9faf26e005d274e9dfe54d3246f52b5818b8449599470fce482e8bbe17a",
+      "reviewer": "Claude (Claude Code session; compared the rows on f_advection_diagonal and test/obliquebore)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/passage_width.md",
@@ -626,11 +626,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "5f8b15c7425ca29471698c9af7c10db1dc5ae9ee293565e4d8bd04fb1cfcd896",
-      "target_sha256": "9574b97bff1263d1962cef2de61987ae1288c7dc9f647bdf306a6e9544c617ec",
-      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
+      "source_sha256": "a9b011717e89661d8ec730415108aa06b138394e9e5270dd0985cfd7c9d8cf84",
+      "target_sha256": "ef3762f5e1439bfeac12ae60d9258f71d572c84b10f9d1fd459b6f3c906481ba",
+      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -671,11 +671,11 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "4855f8f6789188930ff27e45b8e193c180155db87c7f1bb5d68ea0fa3e2bd525",
-      "target_sha256": "ee1d3ae80141ced7d7730d9667fdf4fdafd06daca4c0861520c9687a68ba3a85",
-      "reviewer": "Claude (Claude Code session; compared the added sentence on the estimates by hand)",
+      "source_sha256": "4fb0fe11cb1e9db89e46f4d16665cbd821a722de156f15b85782729a5371c101",
+      "target_sha256": "7fa2ddce6fba02a1eead960ab6680b4bc6b9603b0ce850d25495ae636544deb9",
+      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/user_routines.md",
@@ -752,9 +752,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "22ca1ce1e33dd8d04cd9b3fa9070d800ba358671306c8c61b3c95c6e808f331e",
-      "target_sha256": "8f3520ffb5e6dbc18e4e3eb1cfb55b49b2b72b6d6e61b97f6e40087e18589cbd",
-      "reviewer": "Claude (Claude Code session; the rewritten introduction of the water-quality field compared, numbers matched)",
+      "source_sha256": "da514c8b37d436817664da43e080efc1f57174a737d102ae942c8b5b30e67bec",
+      "target_sha256": "8ec266f3c0a2c4f19878afc86743efc33baefb0d0bc3612bbc7bc8b5ac8f8ead",
+      "reviewer": "Claude (Claude Code session; compared the rows on f_advection_diagonal and test/obliquebore)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
@@ -815,11 +815,11 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "4e8193b90ccbf32754827218049a44b1126486bd550e89f813c77a5edd0406f7",
-      "target_sha256": "2609402b8ff4d554dcb29289e80e7e9babc7b0cbf03490e77b97346668bbf549",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "e3c42a711d154fd9bbaded5248c0bb1e50c4df3a2eec5f9621e45b7f9149875c",
+      "target_sha256": "1d6622fe3439e7a2c31d238cee3121726208f7bb85caf0d65ed42c60546cf5ff",
+      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/List_samples/list_evap.txt",
@@ -7205,11 +7205,11 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "091c1d4e4eb15493b104b09074d7919bf7269d36527af30291fa689fe0613859",
-      "target_sha256": "b93638aa156daa4bc7f35896980ea78b25f02a4867e9445f508855988205d6bb",
-      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, values, formulas and links of both versions side by side)",
+      "source_sha256": "e65f4335fc7cc6b24b3068254572b476fd203b617ccfe992fa357e17095c5a52",
+      "target_sha256": "4dc417d0d8b0ad8a8db857fe225987303409dd8809f398d54989dc51d34b210f",
+      "reviewer": "Claude (Claude Code session; compared the rows on f_advection_diagonal and test/obliquebore)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "test/avalanche/README.md",
@@ -10038,6 +10038,15 @@
       "reviewed_on": "2026-12-04"
     },
     {
+      "source": "test/obliquebore/README.md",
+      "target": "test/obliquebore/en/README.md",
+      "source_sha256": "b231a47d400ad2060f95f69486863e36865aea6baa740b7a37240cd3ea0df9d4",
+      "target_sha256": "054f777d4da5538bbafc0a8e4353cc2636d1b84efa43e271450ebb6b79befc94",
+      "reviewer": "Claude (Claude Code session; compared the whole page, sentence by sentence)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-26"
+    },
+    {
       "source": "test/overfall/README.md",
       "target": "test/overfall/en/README.md",
       "source_sha256": "23479d32b79ca8bb6282ee08b2995ff3dfc05bf8f809f464d4b52df05d23ff31",
@@ -10229,9 +10238,9 @@
     {
       "source": "test/rectcell/README.md",
       "target": "test/rectcell/en/README.md",
-      "source_sha256": "c48c797de75ae00b4bf75a684f3149201f5e43f2d8218d6953f88e4fe5d05700",
-      "target_sha256": "7f83ee23a988339ca5665a1af04a1fbebd54cb91432502b82e918e65074aff5a",
-      "reviewer": "Claude (Claude Code session; compared the rewritten limitation on oblique bores, sentence by sentence)",
+      "source_sha256": "262bc18139014754bae0c59bdfe4a003c638e127932afacbdc1c8da5d1b05122",
+      "target_sha256": "7d6f534a1a419be8b62ad445687fd3aa3bf7ed2aed0017f51d2beb116ba347d3",
+      "reviewer": "Claude (Claude Code session; compared the changed limitation, sentence by sentence)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
