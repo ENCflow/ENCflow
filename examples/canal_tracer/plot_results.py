@@ -24,7 +24,8 @@
              入れたもの(5.93 h u*)と入れないもの
   格子の計算の実際の混合
              補助の解を ENCflow の流速の分布で解いたときに、2.7 km 先までの断面のピークの濃度と通過時間が ENCflow の値に
-             最も近くなる、横断の混合係数と流れの方向の分散係数。入力の混合係数に、格子の数値拡散の分が加わる
+             最も近くなる、横断の混合係数と流れの方向の分散係数。入力の混合係数に、格子の数値拡散の分が加わる。合わせた後も、
+             ピークか通過時間のどれかが 2 割を超えてずれるケースは、値を載せない(表では -)
   経験式     Jobson (1996) の自然の川の式。単位ピーク濃度 857 T^-0.760 (1/s。T はピークの到達時刻 (h)。流量が年平均のとき)
 終わった計算の結果だけを扱う(H9999 がないものは表と図から外す)。
 依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
@@ -89,8 +90,8 @@ HOLDS = (60.0, 300.0, 600.0, 1800.0)         # 流入の長さの表 (s)
 NEAR = [x for x in mi.SECTIONS[8] if x <= 9000]                    # 短い区間の断面 (ft)
 CHANGE = {"t8": "base, to 5.5 km", "flat": "uniform roughness, to 5.5 km", "short": "base, to 2.7 km",
           "mix0": "no mixing coefficient", "mix06": "mixing coefficient 0.6 h u*", "upwind": "first-order upwind transport",
-          "noadv": "no momentum advection", "dx2": "noadv, cells of 2 m along the flow", "dx8": "noadv, cells of 8 m along the flow",
-          "dy1": "noadv, cells of 1 m across", "dy4": "noadv, cells of 4 m across", "fine": "noadv, cells of 2 m along and 1 m across"}
+          "noadv": "no momentum advection", "dx2": "cells of 2 m along the flow", "dx8": "cells of 8 m along the flow",
+          "dy1": "cells of 1 m across", "dy4": "cells of 4 m across", "fine": "cells of 2 m along and 1 m across"}
 # 分散の有無の組: (分散なし, 分散あり, 格子の幅 流れの方向 × 横断)
 PAIRS = (("t8", "t8_disp", "4 × 2 m"), ("dy1", "dy1_disp", "4 × 1 m"), ("fine", "fine_disp", "2 × 1 m"))
 FLUX = (("t8_flux", "t8_disp_flux", "4 × 2 m, f_scalar_flux = 1"),)       # 物質を運ぶ流量を組み替えた組(表 8 だけに載せる)
@@ -160,6 +161,12 @@ def table_file(case, kind, n):
     return np.loadtxt(name, comments="#", delimiter=",")
 
 
+def discharge(case):
+    """投入から計算の終わりまでの流量の平均 (m3/s。断面 1)"""
+    a = table_file(case, "flux", 1)
+    return a[a[:, 1] * 60.0 >= mi.SPINUP[mi.ALL[case]["reach"]], 2].mean()
+
+
 def computed(case):
     """{断面 ft: (投入の始まりからの時刻 s, 水路の中央の 1 kg あたりの濃度 µg/L)}"""
     if case not in CACHE:
@@ -218,6 +225,14 @@ def grid_mixing(case):
         if np.abs(dp).max() < 0.03:
             break
     return float(np.exp(p[0])), float(np.exp(p[1])), np.exp(trial(p) - goal)
+
+
+def shown(mix):
+    """表に書く (横断の混合, 流れの方向の混合)。補助の解が ENCflow の値と 2 割を超えてずれるときは、値を載せない"""
+    across, along, ratio = mix
+    if max(ratio.max(), 1.0 / ratio.min()) > 1.2:
+        return ["-", "-"]
+    return [f"{across:.2f}", f"{along:.2f}"]
 
 
 def bank_peaks():
@@ -290,7 +305,7 @@ def flow_rows():
 
 def tables():
     tests = [test for test in (8, 9) if finished(f"t{test}")]
-    q = {test: table_file(f"t{test}", "flux", 1)[-1, 2] for test in tests}
+    q = {test: discharge(f"t{test}") for test in tests}
     if 8 in q:
         show("Table 1  Flow of test 8 (measured / computed)",
              ["Section", "Distance (km)", "Fall of the water surface (m)", "Mean velocity (m/s)", "Velocity at the centre (m/s)",
@@ -347,10 +362,10 @@ def tables():
     if done:
         rows = []
         for k in done:
-            (across, along, _), m = mixing[k], {x: metrics(*v) for x, v in computed(k).items()}
-            rows.append([k, CHANGE[k], f"{table_file(k, 'flux', 1)[-1, 2]:.1f}"]
+            m = {x: metrics(*v) for x, v in computed(k).items()}
+            rows.append([k, CHANGE[k], f"{discharge(k):.1f}"]
                         + [f"{m[x]['peak'] / ref[x]['peak']:.2f}" if x in m else "-" for x in ref]
-                        + [f"{m[9000]['passage'] / ref[9000]['passage']:.2f}", f"{across:.{2 if across < 10 else 0}f}", f"{along:.2f}"])
+                        + [f"{m[9000]['passage'] / ref[9000]['passage']:.2f}"] + shown(mixing[k]))
         show("Table 7  Sensitivity, test 8: discharge, peak / measured peak, passage time / measured passage time, and the mixing that "
              "the computation actually has", ["Case", "Change", "Discharge (m3/s)"] + [f"{x / KM:.2f} km" for x in ref]
              + ["Passage, 2.74 km", "Mixing across / (h u*)", "Mixing along (m2/s)"], rows)
@@ -360,10 +375,10 @@ def tables():
         rows, late = [], []
         for off, on, size in pairs:
             for k in (off, on):
-                (across, along, _), m = mixing[k], {x: metrics(*v) for x, v in computed(k).items()}
+                m = {x: metrics(*v) for x, v in computed(k).items()}
                 rows.append([k, size, "yes" if k == on else "no"]
                             + [f"{m[x][key] / ref[x][key]:.2f}" if x in m else "-" for key, xs in (("peak", ref), ("passage", NEAR[1:]))
-                               for x in xs] + [f"{across:.2f}", f"{along:.2f}"])
+                               for x in xs] + shown(mixing[k]))
             late += [m[x]["arrival"] / ref[x]["arrival"] for x in NEAR[1:]]
         show("Table 8  With and without the dispersion by the vertical velocity profile, test 8: peak / measured peak, passage time / "
              "measured passage time, and the mixing that the computation actually has",
@@ -521,12 +536,12 @@ def fig_decay():
 
 def fig_grid():
     near, dash, dots = NEAR, (0, (5, 2.5)), (0, (1.5, 1.8))
-    groups = [(L("流れの方向の格子幅(横断は 2 m。移流項なし)", "cell length along the flow (2 m across; noadv)"), near,
-               [("dx8", "8 m", C_FINE["coarse"], "-"), ("noadv", "4 m", C_FINE["base"], "-"), ("dx2", "2 m", C_FINE["fine"], "-")]),
-              (L("横断の格子幅(流れの方向は 4 m。移流項なし)", "cell width across the canal (4 m along; noadv)"), near,
-               [("dy4", "4 m", C_FINE["coarse"], "-"), ("noadv", "2 m", C_FINE["base"], "-"), ("dy1", "1 m", C_FINE["fine"], "-")]),
-              (L("両方の向きを細かくする(移流項なし)", "finer in both directions (noadv)"), near,
-               [("noadv", "4 × 2 m", C_FINE["base"], "-"), ("fine", "2 × 1 m", C_FINE["fine"], "-")]),
+    groups = [(L("流れの方向の格子幅(横断は 2 m)", "cell length along the flow (2 m across)"), near,
+               [("dx8", "8 m", C_FINE["coarse"], "-"), ("short", "4 m", C_FINE["base"], "-"), ("dx2", "2 m", C_FINE["fine"], "-")]),
+              (L("横断の格子幅(流れの方向は 4 m)", "cell width across the canal (4 m along)"), near,
+               [("dy4", "4 m", C_FINE["coarse"], "-"), ("short", "2 m", C_FINE["base"], "-"), ("dy1", "1 m", C_FINE["fine"], "-")]),
+              (L("両方の向きを細かくする", "finer in both directions"), near,
+               [("short", "4 × 2 m", C_FINE["base"], "-"), ("fine", "2 × 1 m", C_FINE["fine"], "-")]),
               (L("混合係数と輸送のスキーム(格子 4 × 2 m)", "mixing coefficient and transport scheme (4 × 2 m)"), near,
                [("mix0", L("混合なし", "no mixing"), C_OTHER, dots), ("short", "0.24 h u*", C_FINE["base"], "-"),
                 ("mix06", "0.6 h u*", C_OTHER, "-"), ("upwind", L("1 次風上", "first-order upwind"), C_NOTE, dash)]),
@@ -587,7 +602,7 @@ def fig_disp():
             ax.set_ylabel(L("1 kg あたりの濃度 (µg/L)", "concentration per kg (µg/L)"))
     first = None
     for n, title in enumerate((L("分散を入れない: 格子によって散らばる", "without the dispersion: scatter by the cell size"),
-                               L("分散を入れる: 格子によらずほぼそろう", "with the dispersion: nearly the same on the three grids"))):
+                               L("分散を入れる: 格子による違いが小さい", "with the dispersion: less scatter by the cell size"))):
         ax = first = fig.add_subplot(gs[1, 2 * n:2 * n + 2], sharey=first)
         ax.axhline(1.0, color=C_MEAS, lw=1.0)
         for p, col, mk in zip(pairs, C_FINE.values(), "os^"):

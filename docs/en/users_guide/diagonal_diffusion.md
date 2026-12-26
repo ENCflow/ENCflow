@@ -180,11 +180,10 @@ numerical diffusion falls to
 $`D_\perp = (p_d/2)\,u\,\Delta y^2/\Delta x`$. The share of the flux on the
 diagonal links stays the same, and the flow moves to the next row fewer times
 over the same distance. In trial runs with $`\Delta x`$ = 20 m and 40 m at
-$`\Delta y`$ = 10 m, the result was 1.00 times this formula in both. In the
-computation of the flow, other errors grow with the length of the cells (bores
-that lag, and a shift of the resistance of rivers), so keep the aspect ratio
-within 4
-([Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules)).
+$`\Delta y`$ = 10 m, the result was 1.00 times this formula in both. The range
+verified for the computation of the flow, and what to watch for, are in
+[Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules) (keep
+the aspect ratio within 4).
 
 <a id="orientation"></a>
 
@@ -546,8 +545,8 @@ measured ones.
 
 | [River dispersion](wq.md#river-dispersion-wq_disp_l-wq_disp_t) | Not rearranged | Rearranged |
 |---|---|---|
-| given (values from the literature) | 0.74 to 1.30 | 1.00 to 1.12 |
-| not given | 1.02 to 1.53 | 1.52 to 2.04 |
+| given (values from the literature) | 0.71 to 1.47 | 0.98 to 1.27 |
+| not given | 0.94 to 1.84 | 1.59 to 1.89 |
 
 Without the dispersion, rearranging moves the result away from the
 measurement, because the numerical diffusion of the grid had been standing in

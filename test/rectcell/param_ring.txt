@@ -1,0 +1,40 @@
+!======================================================================
+! 円形のダム破壊(湿った平らな床・摩擦なし)。半径 60 m の円の中が 10 m、外が 1 m。放射対称の 1 次元の解と比べる
+!   この設定は 2 m の正方形のセル。セルの寸法と時間刻みを変えた構成 p_ring_*.txt は、make_rectcell.py が
+!   この設定から作る
+!======================================================================
+&list_sysparam
+  dt = 0.05                 ! 時間刻み (s)。セルの短い辺 (m) の 0.025 倍
+  t0 = 0
+  tt = 8                    ! 計算終了時刻 (s)。段波は約 71 m 進み、4 辺には届かない
+  dt_disp = 2
+  dt_file = 8
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_enc = '-'
+  dir_data = 'data_ring_2x2'
+  dir_result = 'result_ring'
+  f_output_mode = 2         ! 分布は float32(.bil)
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+/
+
+&list_enc
+/
+
+&list_geoinfo
+  nx = 150                  ! 300 m × 300 m
+  ny = 150
+  dx = 2.0
+  dy = 2.0
+  f_ztype = 0
+  z0 = 0.0
+  f_rntype = 0
+  rn0 = 0.0
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h0.txt'       ! 円の縁のセルの水深は、円の内と外の面積の割合で決める
+/
