@@ -142,7 +142,7 @@
 - [00de](handoff/00de.md) 壁の角の規則(`f_opening_dynamic = 4`)を既定にするかどうかと、規則で直らない口(2026-12-24。規則は実装済み。developer.md §231・§232)
 - [00dl](handoff/00dl.md) 区間流入の水深に応じた配分(inflow_dist = 1・2)が、水面の横揺れを育てる(2026-12-25。例題 examples/spill_intake で発見。developer.md §236.6)
 - [00dm](handoff/00dm.md) 水質の輸送の数値拡散を減らすか、川の分散の残り(2026-12-25。developer.md §237.6・§243.7)
-- [00dn](handoff/00dn.md) 例題の Makefile が、途中で止まった計算を「計算済み」とみなす(2026-12-25。例題 examples/teton_dam で発見。developer.md §248.5)
+- [00dn](handoff/00dn.md) 9 つの例題の Makefile が、途中で止まった計算を「計算済み」とみなす(2026-12-26。developer.md §248.11)
 - [00do](handoff/00do.md) 例題 delaware_tide の計算の範囲から、潮の入らない低地を外す(2026-12-25。developer.md §249.5)
 - [00dr](handoff/00dr.md) 横に並んだ河道のセルが、川の水面の面積(貯留)を実際より広く数え、洪水の先端が遅れる(2026-12-25。利用者の判断待ち。developer.md §248.6)
 - [00ds](handoff/00ds.md) 陸の小さいくぼみや土手の内側にたまって動かない水を、セルごとの深さで与える設定(2026-12-25。例題 examples/teton_dam で見えた限界。developer.md §248.7)

@@ -31,11 +31,14 @@ input_dx5/z.txt: make_init.py param.txt
 	python3 make_init.py
 
 # 計算済み(result_<ケース>/H9999.bil がある)のケースは飛ばす。設定を変えたら make clean から
+# H9999.bil は途中で止まった計算も書くので、失敗したら消す(.DELETE_ON_ERROR)
+.DELETE_ON_ERROR:
+
 run: all
-	@for c in $(RUNS); do $(MAKE) --no-print-directory result_$$c/H9999.bil; done
+	@for c in $(RUNS); do $(MAKE) --no-print-directory result_$$c/H9999.bil || exit 1; done
 
 sens: all
-	@for c in $(SENS); do $(MAKE) --no-print-directory result_$$c/H9999.bil; done
+	@for c in $(SENS); do $(MAKE) --no-print-directory result_$$c/H9999.bil || exit 1; done
 
 result_%/H9999.bil:
 	@if [ "$*" = m8_erf2 ]; then p=param.txt; else p=param_$*.txt; fi; \
