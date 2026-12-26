@@ -506,6 +506,8 @@ convert them.
 
 ## Related documents
 
+- [The advection-dispersion equation: advection, diffusion and dispersion](../../../docs/en/users_guide/advection_dispersion.md)
+  (primer: the kinds of spreading and the three stages of mixing)
 - [Horizontal mixing in the water quality chapter](../../../docs/en/users_guide/wq.md#horizontal-mixing-wq_diff) (use of
   `wq_diff`)
 - [River dispersion in the water quality chapter](../../../docs/en/users_guide/wq.md#river-dispersion-wq_disp_l-wq_disp_t)

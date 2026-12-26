@@ -142,6 +142,8 @@ contains
 !   コマンドラインのルートのパラメータと同一であること)。子は i0, j0
 !   (子セル (1,1) が整列する親セル)を必須とする(地理参照からの導出は
 !   未実装: Phase 2 以降)。各子のパラメータファイルから &list_nest を読む。
+!   param_file は `/` を含んでも引用符なしで書ける(quote_path。§72.1)。
+!   空白・コンマを含むときは引用符で囲む。
 !----------------------------------------------------------------------
 subroutine nest_read_list(fn, fn_root, nt)
   character(len=*), intent(in) :: fn        ! 一覧ファイル
@@ -149,6 +151,7 @@ subroutine nest_read_list(fn, fn_root, nt)
   type(t_nest), intent(inout) :: nt
   integer :: un, ios, n, k, id, parent, r, rt, i0, j0, nc, c
   character(len=1024) :: line, iom
+  character(len=len(line)+2) :: row     ! 並び読みに渡す行(param_file に引用符を補ったもの)
   character(len=256) :: fnp
   type(t_list_nest) :: lst
 
@@ -176,16 +179,17 @@ subroutine nest_read_list(fn, fn_root, nt)
     if (ios /= 0) exit
     if (is_blank(line)) cycle
     k = k + 1
+    row = quote_path(line)
     r = 1; rt = 1; i0 = 0; j0 = 0
-    read(line, *, iostat=ios) id, parent, fnp, r, rt, i0, j0
+    read(row, *, iostat=ios) id, parent, fnp, r, rt, i0, j0
     if (ios > 0) call par_stop("nest: cannot parse line "//itoa(k)//" of "//trim(fn)//": "//trim(line))
     if (ios < 0) then
       ! 省略形(r 以降なし / i0 j0 なし)を順に試す
       r = 1; rt = 1; i0 = 0; j0 = 0
-      read(line, *, iostat=ios) id, parent, fnp, r, rt
+      read(row, *, iostat=ios) id, parent, fnp, r, rt
       if (ios /= 0) then
         r = 1; rt = 1
-        read(line, *, iostat=ios) id, parent, fnp
+        read(row, *, iostat=ios) id, parent, fnp
         if (ios /= 0) call par_stop("nest: cannot parse line "//itoa(k)//" of "//trim(fn)//": "//trim(line))
       end if
     end if
@@ -1014,6 +1018,30 @@ logical function is_blank(line)
   t = adjustl(line)
   is_blank = (len_trim(t) == 0)
   if (.not. is_blank) is_blank = (t(1:1) == '#' .or. t(1:1) == '!')
+end function
+
+!----------------------------------------------------------------------
+! 一覧の行の 3 番目の語(param_file)が引用符なしで `/` を含むとき、その語を引用符で
+! 囲んだ行を返す(並び読みは、引用符の外の `/` で行の残りを読むのをやめるため)。
+! ほかの行はそのまま返す
+!----------------------------------------------------------------------
+pure function quote_path(line) result(row)
+  character(len=*), intent(in) :: line
+  character(len=len(line)+2) :: row
+  character(len=*), parameter :: sep = " ,"//achar(9)//achar(13)   ! 語の区切り(空白・コンマ・タブ・CR)
+  integer :: i, k, is, ie                                          ! line(is:ie) = k 番目の語
+  row = line
+  ie = 0
+  do k = 1, 3
+    i = verify(line(ie+1:), sep)
+    if (i == 0) return
+    is = ie + i
+    i = scan(line(is:), sep)
+    if (i == 0) i = len(line) - is + 2
+    ie = is + i - 2
+  end do
+  if (scan(line(is:is), "'""") > 0 .or. index(line(is:ie), "/") == 0) return
+  row = line(1:is-1)//'"'//line(is:ie)//'"'//line(ie+1:)
 end function
 
 !----------------------------------------------------------------------

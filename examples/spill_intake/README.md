@@ -448,6 +448,7 @@ $`u`$ は平均の流速、$`W`$ は川幅、$`s`$ は工場からの距離、$`
 
 ## 関連文書
 
+- [移流分散方程式と移流・拡散・分散](../../docs/users_guide/advection_dispersion.md)(入門。広がり方の違いと、混ざる 3 つの段階)
 - [水質の章の水平の混合](../../docs/users_guide/wq.md#水平の混合wq_diff)(`wq_diff` の使い方)
 - [水質の章の川の分散](../../docs/users_guide/wq.md#川の分散wq_disp_lwq_disp_t)(`wq_disp_l`・`wq_disp_t` の使い方と値の目安)
 - [水質モデルの解説の水平の混合](../../docs/users_guide/wq_models.md#7-水平の混合)(混合と分散の仕組み、係数の出典、限界)

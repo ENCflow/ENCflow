@@ -114,9 +114,6 @@ To move the ground over a period of time, use the [prescribed bed motion](../../
 | `f_gravity_correction` | 0 (default 2). In deep water over a steep coast the correction slows the waves ([gravity correction on steep slopes](../../../docs/en/users_guide/steep_slope.md)) |
 | `fn_enc = '-'` | Makes the program read `&list_enc`. Without it the values in that list are not used |
 
-The parameter file names in the list of nested grids (`set_<case>/nest.txt`) contain `/` and are therefore in quotes. Without
-them the reading of the line ends at the `/`.
-
 | Case | What differs from base |
 |---|---|
 | base | (reference; a, b, c1 and c23) |
