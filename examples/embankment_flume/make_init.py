@@ -18,6 +18,13 @@
   g1_wall        道路の幅が 1 セルの格子で、盛土を仮想壁面(本間の式)で表す
   g1_wall385     同、越流の係数を 0.35 から 0.385(限界流に当たる値)に上げる
   gc0・gc3       急斜面の重力の補正を変える(f_gravity_correction = 0・3)
+  g3_gc3・g2_gc3 道路の幅を 3・2 セルにして、f_gravity_correction = 3
+次の組は、その 45 回のうちの自由越流 9 回で、下流の水位を盛土の頂の高さと、頂より P/2 低い所に替える(P = 盛土の高さ)
+  tail           道路の幅 = 9 セル
+  g3_tail・g2_tail・g1_tail・g1_ov_tail  道路の幅 = 3・2・1 セルと、1 セルで f_overfall = 1
+次の組は、報告書の図 1 の 3 回(水が下流側の法面を流れ下る自由越流)の、水面の縦断を比べる
+  prof・prof_gc0・prof_gc3                 道路の幅 = 9 セル。f_gravity_correction = 2(既定)・0・3
+  prof_fine・prof_fine_gc0・prof_fine_gc3  同、18 セル
 
 長さは ft で決め、ファイルには m で書く(報告書の表の単位のまま比べるため)。標高の基準は、盛土の頂(路面の中心)= 0。
 """
@@ -44,7 +51,8 @@ NY = 8                            # 1 本の水路の行の数(基本の格子�
 N_BASE = 9                        # 道路の幅のセルの数
 UP, DOWN = 3, 4                   # 道路の上流・下流に置く長さ(道路の幅の倍数)
 TT, RAMP = 160.0, 30.0            # 計算の時間と、流量を 0 から上げる時間 (s)
-RN = {"A": 0.010, "B": 0.010, "C": 0.010, "D": 0.010, "AA": 0.012, "AC": 0.017}   # 粗度係数(README の「計算の設定」)
+# 粗度係数(README の「計算の設定」)。A6 = 報告書の図 1 の、縮尺 1/6 の模型(形は A と同じ)。0.010 を縮尺の 1/6 乗で 1/9 の寸法に直した値
+RN = {"A": 0.010, "B": 0.010, "C": 0.010, "D": 0.010, "AA": 0.012, "AC": 0.017, "A6": 0.00935}
 DT = {18: 0.01, 9: 0.02, 3: 0.05, 2: 0.05, 1: 0.05}                               # 時間刻み (s)
 MAXLANE = 45                      # 1 回の計算に並べる水路の本数(境界の区間の上限は 50)
 MAXLANE_FINE = 15                 # 同、基本より細かい格子(1 回の計算が長いので、分けて並べる)
@@ -111,6 +119,24 @@ def tests(models, only=None):
     return out
 
 
+def tail_tests():
+    """SUBSET の自由越流 9 回で、下流の水位だけを、盛土の頂の高さ(crest)と、頂より P/2 低い所(low)に替えた 18 回"""
+    out = []
+    for name, f in (("crest", 0.0), ("low", -0.5)):
+        for c in tests(A_MODELS, SUBSET):
+            if c.state == "F":
+                c.t, c.key = f * c.p, f"{c.key}/{name}"
+                out.append(c)
+    return out
+
+
+def profile_tests():
+    """報告書の図 1 の、下流の水位が盛土の頂より低い自由越流の 3 回。縮尺 1/6 の模型の計測で、値は実物の寸法なので、1/9 に縮める"""
+    flows = sorted({tuple(float(r[k]) for k in ("q_cfs_ft", "h_ft", "t_ft")) for r in read_csv("figure1.csv")})
+    return [Test(dict(model="A6", test=k, run=1, q_cfs_ft=q / SCALE ** 1.5, h_ft=h / SCALE, t_ft=t / SCALE, remark="F"))
+            for k, (q, h, t) in enumerate(flows, 1)]
+
+
 A_MODELS = ("A-2", "A-3", "A-4")
 # 組: 名前 → (実験の回, 道路の幅のセルの数, &list_enc の設定, 仮想壁面の越流係数(0 = 地形で表す), 説明)
 GROUPS = {
@@ -128,6 +154,19 @@ GROUPS = {
     "g1_wall385": (None, 1, {}, 0.385, "道路の幅 = 1 セルの格子で、盛土を仮想壁面で表す(越流の係数 0.385)"),
     "gc0": (None, N_BASE, {"f_gravity_correction": 0}, 0.0, "急斜面の重力の補正なし"),
     "gc3": (None, N_BASE, {"f_gravity_correction": 3}, 0.0, "急斜面の重力の補正 3"),
+    "g3_gc3": (None, 3, {"f_gravity_correction": 3}, 0.0, "道路の幅 = 3 セル、急斜面の重力の補正 3"),
+    "g2_gc3": (None, 2, {"f_gravity_correction": 3}, 0.0, "道路の幅 = 2 セル、急斜面の重力の補正 3"),
+    "tail": (tail_tests, N_BASE, {}, 0.0, "下流の水位を変えた自由越流"),
+    "g3_tail": (tail_tests, 3, {}, 0.0, "下流の水位を変えた自由越流。道路の幅 = 3 セル"),
+    "g2_tail": (tail_tests, 2, {}, 0.0, "下流の水位を変えた自由越流。道路の幅 = 2 セル"),
+    "g1_tail": (tail_tests, 1, {}, 0.0, "下流の水位を変えた自由越流。道路の幅 = 1 セル"),
+    "g1_ov_tail": (tail_tests, 1, {"f_overfall": 1}, 0.0, "下流の水位を変えた自由越流。道路の幅 = 1 セル、f_overfall = 1"),
+    "prof": (profile_tests, N_BASE, {}, 0.0, "報告書の図 1 の 3 回"),
+    "prof_gc0": (profile_tests, N_BASE, {"f_gravity_correction": 0}, 0.0, "報告書の図 1 の 3 回。急斜面の重力の補正なし"),
+    "prof_gc3": (profile_tests, N_BASE, {"f_gravity_correction": 3}, 0.0, "報告書の図 1 の 3 回。急斜面の重力の補正 3"),
+    "prof_fine": (profile_tests, 18, {}, 0.0, "報告書の図 1 の 3 回。道路の幅 = 18 セル"),
+    "prof_fine_gc0": (profile_tests, 18, {"f_gravity_correction": 0}, 0.0, "報告書の図 1 の 3 回。道路の幅 = 18 セル、急斜面の重力の補正なし"),
+    "prof_fine_gc3": (profile_tests, 18, {"f_gravity_correction": 3}, 0.0, "報告書の図 1 の 3 回。道路の幅 = 18 セル、急斜面の重力の補正 3"),
 }
 
 
@@ -191,7 +230,8 @@ def write_input(name, group, cs):
         j0 = len(z) + 1
         for wet in [True] * NY + ([False] if k < len(cs) else []):         # 水路の後ろに、計算しないセルを 1 行はさむ
             z.append([f"{v * FT:.6f}" for v in zz])
-            eta.append([f"{c.tail() * FT:.6f}"] * g.nx)                     # 始まりは、下流の水位で水平な静水
+            # 始まりは静水。水位は下流の水位で、それが盛土の頂より低いときは、上流側だけ頂の高さまで張る
+            eta.append([f"{(max(c.tail(), 0.0) if x < 0 else c.tail()) * FT:.6f}" for x in g.xc])
             mask.append(["1" if wet else "0"] * g.nx)
             rn.append([f"{RN[c.kind]:g}"] * g.nx)
             rw.append(["1" if i <= g.nup + n // 2 else "0" for i in range(1, g.nx + 1)])

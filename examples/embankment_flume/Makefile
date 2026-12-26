@@ -10,7 +10,8 @@ TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
 RUNS	= base1 base2 base3
-SENS	= fine1 fine2 fine3 height1 height2 height3 rough1 rough2 rough3 gc0 gc3 g3 g3_ov g2 g2_ov g1 g1_ov g1_wall g1_wall385
+SENS	= fine1 fine2 fine3 height1 height2 height3 rough1 rough2 rough3 gc0 gc3 g3 g3_ov g3_gc3 g2 g2_ov g2_gc3 g1 g1_ov g1_wall g1_wall385 \
+	  tail g3_tail g2_tail g1_tail g1_ov_tail prof prof_gc0 prof_gc3 prof_fine prof_fine_gc0 prof_fine_gc3
 
 all: links inputs
 
@@ -25,7 +26,7 @@ links:
 
 inputs: input_base1/z.txt
 
-input_base1/z.txt: make_init.py param.txt data_usgs/table3.csv
+input_base1/z.txt: make_init.py param.txt data_usgs/table3.csv data_usgs/figure1.csv
 	python3 make_init.py
 
 # 計算済み(result_<計算>/done がある)の計算は飛ばす。設定を変えたら make clean から。

@@ -9,6 +9,7 @@
   submerged.svg 潜り越流の流量と、上流の水位の差(模型 A)
   models.svg    高さと粗さの違う盛土
   grid.svg      道路の幅を 18〜1 セルにした計算と、f_overfall = 1、仮想壁面
+  slopes.svg    急斜面の重力の補正を変えた計算: 上流の水位(上流側の法面)と、下流側の法面の水深
 
 量の定義(数表と README):
   h・t       上流・下流の水位(盛土の頂から測る)。上流は法尻の 0.53 m(1.75 ft)上流、下流は頂の 2.74 m(9 ft)下流で読む
@@ -115,6 +116,25 @@ def theory(q, n, p):
             y = 0.5 * (lo + hi)
             lo, hi = (lo, y) if y + q * q / (2.0 * G * y * y) > e - z[k] else (y, hi)
     return y + z[-1]
+
+
+def theory_down(q, n, p):
+    """頂から下流側の法面を流れ下る定常流の理論: 頂からの距離 x と鉛直の水深 h (m)。頂で限界流になり、斜面に沿う流れの水頭
+    z + d cosθ + V²/2g(d = 地盤に直角な水深、V = 斜面に沿う流速)が、マニングの摩擦の分だけ減る(Chow 1959)"""
+    x = np.linspace(0.0, (mi.L / 2 + (p / FT - mi.DP - mi.DS) / mi.SE) * FT, 3001)
+    z = np.array([mi.profile(v / FT, p / FT) * FT for v in x])
+    yc = (q * q / G) ** (1.0 / 3.0)
+    e, h = 1.5 * yc, [yc]
+    for k in range(1, len(x)):
+        dx = x[k] - x[k - 1]
+        cs = dx / np.hypot(dx, z[k] - z[k - 1])
+        e -= n * n * q * q / (h[-1] * cs) ** (10.0 / 3.0) * dx / cs
+        lo, hi = 1e-4, yc
+        for _ in range(45):                               # 射流の水深 d(二分法)
+            d = 0.5 * (lo + hi)
+            lo, hi = (d, hi) if d * cs + q * q / (2.0 * G * d * d) > e - z[k] else (lo, d)
+        h.append(d / cs)
+    return x, np.array(h)
 
 
 def honma(s, cw=0.35):
@@ -275,7 +295,7 @@ def table_cases():
     print("  " + " " * 8 + "  free flow: " + "  ".join(f"h {a}-{b} mm" for a, b in FREE3) + "   submerged: " + "  ".join(f"t/H {a:.2f}-{b:.2f}" for a, b in SUB3)
           + "   upstream level, calculated - measured (mm, range): free, submerged   submerged: drop h - t, calculated/measured; head loss/velocity head on the crown")
     keys = {c.key for c in PARTS["g1"][1]}
-    for g in ("fine", "base", "g3", "g3_ov", "g2", "g2_ov", "g1", "g1_ov", "g1_wall", "g1_wall385", "gc0", "gc3"):
+    for g in ("fine", "base", "g3", "g3_ov", "g3_gc3", "g2", "g2_ov", "g2_gc3", "g1", "g1_ov", "g1_wall", "g1_wall385", "gc0", "gc3"):
         if group(g) is None:
             continue
         v = [r for r in group(g) if r.test.key in keys]
@@ -293,6 +313,69 @@ def table_loss():
         if w:
             m, c = np.array([r.km for r in w]), np.array([r.kc for r in w])
             print(f"  {k:2s} {len(w):3d}  {m.mean():.2f} +- {m.std(ddof=1):.2f}  ({c.mean():.2f} +- {c.std(ddof=1):.2f})")
+
+
+TAILS = (("base", "tail", "9 cells"), ("g3", "g3_tail", "3 cells"), ("g2", "g2_tail", "2 cells"), ("g1", "g1_tail", "1 cell"), ("g1_ov", "g1_ov_tail", "1 cell, f_overfall = 1"))
+
+
+def table_tail():
+    print("\n8. Free flow of the 9 tests of table 5 with other tailwater levels: discharge at the same upstream level, calculated/measured (range); "
+          "upstream level, calculated - measured (mm, range)")
+    print("  tailwater:                h/2                              at the crown                     P/2 below the crown")
+    keys = {c.key for c in PARTS["g1"][1] if c.state == "F"}
+    for a, b, title in TAILS:
+        if group(a) is None or group(b) is None:
+            continue
+        cols = [[r for r in group(a) if r.test.key in keys]] + [[r for r in group(b) if r.test.key.endswith(k)] for k in ("/crest", "/low")]
+        print(f"  {title:24s}" + "   ".join("{:.2f}-{:.2f} ({:+6.1f}..{:+5.1f} mm)".format(
+            min(r.rc / r.rm for r in w), max(r.rc / r.rm for r in w), *(1000 * f(r.hc - r.hm for r in w) for f in (min, max))) for w in cols))
+
+
+GCS = (("_gc0", 0), ("", 2), ("_gc3", 3))                  # 急斜面の重力の補正: 組の名前の後ろに付く字と、設定の値
+
+
+def profile_points():
+    """報告書の図 1 の計測(流量の小さい順): 頂からの距離 x、水面の高さ、水深 (m。この例題の縮尺)"""
+    out = {}
+    for r in mi.read_csv("figure1.csv"):
+        x, lev, gr = (float(r[k]) * FT / mi.SCALE for k in ("x_ft", "level_ft", "ground_ft"))
+        out.setdefault(float(r["q_cfs_ft"]), []).append((x, lev, lev - gr))
+    return [np.array(out[q]).T for q in sorted(out)]
+
+
+def landside(name):
+    """下流側の法面の水深。流量ごとに (流量, 理論の x と h, 法面のセルの x, {補正: そのセルの水深}, {補正: 縦断の x と h})。
+    セルは、路肩より下流で、水面が最も低くなるセル(跳水の始まり)の手前まで。3 つの補正に共通の範囲"""
+    out = []
+    for c in PARTS[name][1]:
+        q, p = c.q * FT ** 2, c.p * FT
+        sec = {v: section(name + k, c.key) for k, v in GCS}
+        x = sec[2][0]
+        end = min(int(np.argmin(np.where(x > mi.L / 2 * FT, z + h, 9.0))) for _, z, h in sec.values())
+        w = np.arange(len(x))[(x > mi.L / 2 * FT) & (np.arange(len(x)) < end)]
+        out.append((q, theory_down(q, mi.RN[c.kind], p), x[w], {v: h[w] for v, (_, _, h) in sec.items()}, {v: (x, h) for v, (_, _, h) in sec.items()}))
+    return out
+
+
+def table_landside():
+    print("\n9. Flow down the downstream slope (the three discharges of figure 1 of the report): depth, calculated/theory in the cells above the hydraulic jump "
+          "(mean, range, number of cells), and depth at the measured points of the two larger discharges (mm; the theory and the calculations also as ratios to the measured depth)")
+    pts, road = ([(k, x, d) for k, (xs, _, ds) in enumerate(profile_points()) for x, d in zip(xs, ds) if k and a < x * mi.SCALE / FT < b]
+                 for a, b in ((15.5, 99.0), (0.0, 15.5)))
+    for name in ("prof_fine", "prof"):
+        if any(group(name + k) is None for k, _ in GCS):
+            continue
+        v = landside(name)
+        print(f"  {mi.GROUPS[name][1]} cells")
+        for _, g in GCS:
+            r = np.concatenate([h[g] / np.interp(x, *th) for _, th, x, h, _ in v])
+            m = [np.interp(x, *v[k][4][g]) for k, x, _ in pts]
+            print(f"    f_gravity_correction = {g}: {r.mean():.2f} ({r.min():.2f}-{r.max():.2f}, n {len(r)})   at the points: "
+                  + "  ".join(f"{1000 * a:5.1f} ({a / d:.2f})" for a, (_, _, d) in zip(m, pts)) + f"   mean ratio {np.mean([a / d for a, (_, _, d) in zip(m, pts)]):.2f}")
+        print("    on the road, f_gravity_correction = 2: " + "  ".join(f"q {v[k][0]:.3f} x {x:.2f}: {1000 * d:.1f} -> {np.interp(x, *v[k][4][2]) / d:.2f}" for k, x, d in road))
+    t = [np.interp(x, *v[k][1]) for k, x, _ in pts]
+    print("    measured (q in m2/s, x in m): " + "  ".join(f"q {v[k][0]:.3f} x {x:.2f}: {1000 * d:.1f}" for k, x, d in pts))
+    print("    theory: " + "  ".join(f"{1000 * a:5.1f} ({a / d:.2f})" for a, (_, _, d) in zip(t, pts)))
 
 
 def table_theory():
@@ -527,8 +610,58 @@ def fig_grid():
     savefig(fig, "grid.svg")
 
 
+def fig_slopes():
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(9.6, 4.3), width_ratios=(1.0, 1.25))
+    style(ax)
+    ax.axhline(0.0, color=C_EDGE, lw=0.8)
+    show = (("gc0", C_ALT, L("補正なし(0)", "no correction (0)")), ("base", C_CALC, L("補正 2(既定)", "correction 2 (default)")),
+            ("gc3", C_THIRD, L("補正 3(水面の傾きで変わる)", "correction 3 (varies with the surface slope)")))
+    for name, c, text in show:
+        v = sorted(pick(group(name), "F"), key=lambda r: r.hm)
+        x, y = [1000 * r.hm for r in v], [1000 * (r.hc - r.hm) for r in v]
+        if name == "gc0":                                 # 3 とほぼ同じ値なので、輪で描いて 3 の点を中に見せる
+            ax.plot(x, y, ls="", marker="o", ms=8.5, mfc="none", mec=c, mew=1.6, label=text, zorder=2)
+        else:
+            ax.plot(x, y, ls="", marker="o", ms=4.6, mfc=c, mec="white", mew=0.4, label=text, zorder=3)
+    ax.set_xlim(0, 230)
+    ax.set_xlabel(L("越流水深 h (mm)", "head h (mm)"))
+    ax.set_ylabel(L("上流の水位の差 計算 − 実験 (mm)", "upstream level, calculated − measured (mm)"))
+    ax.set_title(L("(a) 上流の水位(自由越流、道路の幅 = 9 セル)", "(a) Upstream level (free flow, road = 9 cells)"), loc="left", fontsize=9)
+    ax.legend(loc="upper left", fontsize=7.8, frameon=False, title=L("急斜面の重力の補正", "steep-slope gravity correction"), title_fontsize=7.8, alignment="left")
+    style(bx)
+    e = mi.L / 2 * FT
+    for k, (q, th, xw, h, full) in enumerate(landside("prof_fine")):
+        if not k:                                         # 最も小さい流量は薄くて見分けにくいので、数表だけに出す
+            continue
+        for w in (th[0] < e - 1e-3, th[0] > e + 1e-3):                  # 路肩の折れでは、地盤に直角な水深を鉛直に直す係数が飛ぶので、線を分ける
+            bx.plot(th[0][w], 1000 * th[1][w], color=C_REF, lw=1.6)
+        for g, c in ((0, C_ALT), (2, C_CALC), (3, C_THIRD)):
+            x, d = full[g]
+            w = (x > 0.0) & (x <= xw[-1] + 1e-9)
+            bx.plot(x[w], 1000 * d[w], color=c, lw=1.6, ls="-" if g != 3 else (0, (3, 2)))
+        x, _, d = profile_points()[k]
+        w = x > 0.0
+        dots(bx, x[w], 1000 * d[w], "m", ms=5.0)
+        bx.annotate(L(f"流量 {q:.3f} m²/s", f"{q:.3f} m²/s"), (0.03, 1000 * np.interp(0.03, *th)), xytext=(4, 9), textcoords="offset points", fontsize=8, color=C_NOTE)
+    bx.axvline(e, color=C_NOTE, lw=0.8, ls=(0, (4, 2)))
+    bx.set_xlim(0.0, 0.95)
+    bx.set_ylim(0.0, 102.0)
+    for x, t in ((0.5 * e, L("道路", "road")), (0.5 * (e + 0.95), L("下流側の法面(1:2)", "downstream slope (1:2)"))):
+        bx.text(x, 3.0, t, ha="center", fontsize=8, color=C_NOTE)
+    bx.set_xlabel(L("頂からの距離 (m)", "distance from the crown (m)"))
+    bx.set_ylabel(L("水深 (mm)", "depth (mm)"))
+    bx.set_title(L("(b) 下流側の法面を流れ下る水の深さ(道路の幅 = 18 セル)", "(b) Depth of the flow down the downstream slope (road = 18 cells)"), loc="left", fontsize=9)
+    line = [plt.Line2D([], [], ls="", marker="o", ms=5, mfc=C_MEAS, mec="white"), plt.Line2D([], [], color=C_REF, lw=1.6)] + [
+        plt.Line2D([], [], color=c, lw=1.6, ls=ls) for c, ls in ((C_ALT, "-"), (C_CALC, "-"), (C_THIRD, (0, (3, 2))))]
+    bx.legend(line, [L("実験", "measured"), L("斜面に沿う流れの理論", "theory of flow along the slope"), L("計算: 補正なし", "calculated: no correction"),
+                     L("計算: 補正 2", "calculated: correction 2"), L("計算: 補正 3", "calculated: correction 3")], loc="upper right", fontsize=7.8, frameon=False)
+    fig.tight_layout(w_pad=2.0)
+    savefig(fig, "slopes.svg")
+
+
 FIGURES = ((fig_setup, ("base",)), (fig_free, ("base",)), (fig_submerged, ("base",)), (fig_models, ("height", "rough")),
-           (fig_grid, ("base", "fine", "g3", "g2", "g1", "g3_ov", "g2_ov", "g1_ov", "g1_wall")))
+           (fig_grid, ("base", "fine", "g3", "g2", "g1", "g3_ov", "g2_ov", "g1_ov", "g1_wall")),
+           (fig_slopes, ("base", "gc0", "gc3", "prof_fine", "prof_fine_gc0", "prof_fine_gc3")))
 
 
 def main():
@@ -549,6 +682,8 @@ def main():
         table_cases()
     table_theory()
     table_loss()
+    table_tail()
+    table_landside()
     for draw, need in FIGURES:
         lack = [n for n in need if group(n) is None]
         if lack:

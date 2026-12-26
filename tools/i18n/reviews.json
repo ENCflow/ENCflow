@@ -491,8 +491,8 @@
     {
       "source": "docs/users_guide/overflow.md",
       "target": "docs/en/users_guide/overflow.md",
-      "source_sha256": "3b88c7f56f19aa63651a25cdf5179f151043a50ae72c1ba0826a9b1dd5fe54bc",
-      "target_sha256": "173d86a444530b059dd3d8706a78e6dab5ffd04179039330da0e3a9ab2fbec1f",
+      "source_sha256": "fd15734c5bb1d72ef6dc618ec63fe8fffb49e0d1d6049ef042991359f6ba8462",
+      "target_sha256": "0da257cfb6ad723bc772eaeac05d5f37b7985d18d4c1cbcf3d9d05d1adc7b179",
       "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -608,8 +608,8 @@
     {
       "source": "docs/users_guide/steep_slope.md",
       "target": "docs/en/users_guide/steep_slope.md",
-      "source_sha256": "625b93f51e4324ade43ca0c1600d5dae2333cdfb802a1136d315649bc927e721",
-      "target_sha256": "8044dd3104dc02973a31ae9486b1f2392fb0295b80987ed3a9c1e922edeb6644",
+      "source_sha256": "5953c75f7f5bcc9b5da40321931a253e52d7ba5705b2b723745eb8c00a351e3a",
+      "target_sha256": "408abc7692f774c111c96fddfe90cd49f0cad049b8a5283d7ff4702c8ded001e",
       "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -626,9 +626,9 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "a9b011717e89661d8ec730415108aa06b138394e9e5270dd0985cfd7c9d8cf84",
-      "target_sha256": "ef3762f5e1439bfeac12ae60d9258f71d572c84b10f9d1fd459b6f3c906481ba",
-      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
+      "source_sha256": "763e16665d2dac7cc32941abd4cf1bb3c6383cf6bc10d2a1e65a96957fea8730",
+      "target_sha256": "7a19e09fbd5b93f5023778e270fb97963f55f71b4e9f89a09d4bc6bfa5bf74ba",
+      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
@@ -752,8 +752,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "c3c8459406771b05d73ffaf49e276cbebcac05f5d33e840de1e58c483d45e95b",
-      "target_sha256": "5eec76b29d77ff4028558e030124269f8b97c9796a9fdfaeb85924fb49d9b05a",
+      "source_sha256": "077c16086dad3cb909bd3b6bbf3cf0e9bb7cc7b2302d2df8b28fb8683aa81776",
+      "target_sha256": "64ebb654e90078a47379dc739eed36c06fca6e486ba913f1c7bd4485bba8cf6c",
       "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -815,9 +815,9 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "e3c42a711d154fd9bbaded5248c0bb1e50c4df3a2eec5f9621e45b7f9149875c",
-      "target_sha256": "1d6622fe3439e7a2c31d238cee3121726208f7bb85caf0d65ed42c60546cf5ff",
-      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
+      "source_sha256": "5c9f3d58ce1e49d2a7a8ae9727e1d9aa21f89e21c00cca8ace6a921fbcd534c1",
+      "target_sha256": "804607adfc1fd7a14c7404b4df482937beeb177b32dfce2fd2fd58fcce0e0928",
+      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
@@ -3587,8 +3587,8 @@
     {
       "source": "examples/embankment_flume/README.md",
       "target": "examples/embankment_flume/en/README.md",
-      "source_sha256": "19ea0fad56fd27cb1dc00e20dbcb1cf4264560446b0501730937edae981d7283",
-      "target_sha256": "a488718fd8a58fdbc031bcdae60f136b76c3f5fe602a30fcdd09d3d4307059a5",
+      "source_sha256": "8734bcb54a4ecb15621e329f4676c526a61940cde89c9c699e97ece188ee107f",
+      "target_sha256": "6b1f309c235c4234b56f026639c5ce115b90a4d2686297ab5e5e4e4f6023f65b",
       "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"

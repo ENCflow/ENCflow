@@ -30,8 +30,9 @@ in docs/developer.md §201.
 - Leave a levee as terrain if its crest can be represented with two cells or more, and use a virtual wall (`fn_bank` and
   others) if it is thinner than the grid (§4).
 - Compared with an experiment on a road embankment, the free-overflow discharge is within a few per cent with the defaults
-  when the crest has nine cells, and with `f_overfall = 1` when it has one. In submerged overflow the discharge comes out
-  too large and the upstream water level too low (§5.4).
+  when the crest has nine cells, and with `f_overfall = 1` when it has one. With a crest of three cells or more,
+  `f_gravity_correction = 3` also gives the right upstream water level for deep overflow. In submerged overflow the
+  discharge comes out too large and the upstream water level too low (§5.4).
 - The falling nappe, the vortices where it lands and sharp-crested weirs cannot be represented. In an experiment with a
   submerged oblique weir, the computed flow below the weir leans to one side less than in the experiment, and the scour
   right below the weir cannot be computed (§5).
@@ -264,7 +265,8 @@ The excess of a one-cell crest grows as the overflow depth becomes smaller relat
   1.06 times critical flow.
 - **One-cell crests.** Water enters the edge cell, thinned and accelerated by the pull, straight from the upstream pond.
   There is no place where the flow becomes critical, so the discharge becomes too large. The correction weakens the pull,
-  but the excess does not go away.
+  but the excess does not go away. When the downstream level is below the crest, the pull is stronger and the excess
+  larger still (§5.4).
 - **High steps.** The correction acts too strongly, the force that pushes the water out approaches 0, and the discharge
   becomes too small (§2.2). `f_gravity_correction = 3` also removes the shortfall for high walls in front, but not the one
   for large drops beyond.
@@ -365,7 +367,7 @@ default 0, blue is 1.
 
 | Width of the crest | Representation | Notes |
 |---|---|---|
-| Two cells or more in the flow direction | terrain cells | `f_overfall = 1` if the step in front is higher than the cell width or the drop beyond exceeds 10 cell widths |
+| Two cells or more in the flow direction | terrain cells | `f_overfall = 1` if the step in front is higher than the cell width or the drop beyond exceeds 10 cell widths. With side slopes and a crest of three cells or more, `f_gravity_correction = 3` gives a better upstream water level (§5.4) |
 | One cell | terrain cells and `f_overfall = 1` | join the crest cells by their sides (note below). Do not use the depth and velocity of the crest cells |
 | Thinner than the grid (channels, coasts, paddy ridges) | virtual walls (`fn_bank`, `fn_seawall`, paddy plots) | the velocity of the river does not affect the overflow. Examine the uncertainty of the overflow coefficient by changing `bank_cw` |
 | Thinner than the grid (road and railway embankments, secondary levees) | an embankment one cell wide and `f_overfall = 1` | the difference from the experiments on a road embankment is in §5.4. Virtual walls can be placed only along the edges of channels, the sea mask and paddy plots. The embankment takes up the area of one cell. [teton_dam](../../../examples/teton_dam/en/README.md) shows how to keep crests from finer elevation data |
@@ -551,6 +553,7 @@ measured at the same discharge (smallest and largest, prototype dimensions).
 |---|---|---|---|---|
 | 18 cells (cell size 0.5 m) | 0.97 to 1.01 | 1.05 to 1.42 | −1 to +6 cm | −7 to +1 cm |
 | 9 cells (1 m) | 0.97 to 1.02 | 1.04 to 1.23 | −1 to +6 cm | −5 to +1 cm |
+| 9 cells, `f_gravity_correction = 3` | 1.01 to 1.04 | 1.06 to 1.21 | −1 to 0 cm | −5 to 0 cm |
 | 3 cells (3 m) | 0.97 to 1.08 | 0.95 to 0.97 | −2 to +6 cm | −1 to +4 cm |
 | 2 cells (4.6 m) | 1.04 to 1.10 | 0.91 to 0.93 | −6 to −1 cm | 0 to +5 cm |
 | 1 cell (9.1 m) | 1.47 to 1.67 | 1.03 to 1.10 | −45 to −5 cm | −5 to 0 cm |
@@ -565,7 +568,10 @@ closer to 1, the deeper the submergence). Black: experiment, blue: default, oran
 wall). The points on the left (near 0.5) are free overflow.
 
 - **With a one-cell crest, `f_overfall = 1` is needed.** With the default, the free-overflow discharge is 50 to 70 % too large
-  and the upstream level is up to 45 cm too low (the excess of §3.2).
+  and the upstream level is up to 45 cm too low (the excess of §3.2). For the free overflow in the table, the downstream
+  level was set to half the overflow depth. When it is below the crest, the default gives 1.5 to 6.3 times the measured
+  discharge, and the error is largest for thin flow. With `f_overfall = 1` it is 0.99 to 1.08 times whatever the
+  downstream level (values of single tests).
 - **On a finer grid, submerged overflow moves further from the experiment.** In the experiment, the flow separates at the
   downstream shoulder with a large eddy below it, and about 0.4 times the velocity head on the crest is lost. The shallow water
   equations do not contain this loss. What the computation loses comes from the coarseness of the grid: about 0.2 times with
@@ -573,8 +579,14 @@ wall). The points on the left (near 0.5) are free overflow.
   0.6 times, close to the loss in the eddy. They will not necessarily agree for embankments of other shapes.
 - **In deep free overflow, the steep-slope gravity correction makes the discharge too small.** Over the upstream slope the water
   surface is almost level and the water does not flow along the slope, but the correction (`f_gravity_correction = 2`) still acts
-  there ([Steep-slope gravity correction](steep_slope.md#62-what-it-cannot-do-and-accuracy-limits) §6.2). Without the correction,
-  free overflow agrees with the experiment to about 1 % at overflow depths of 0.8 m or more, too.
+  there ([Steep-slope gravity correction](steep_slope.md#62-what-it-cannot-do-and-accuracy-limits) §6.2).
+- **With `f_gravity_correction = 3`, deep free overflow agrees, too.** This setting removes the correction where the water surface
+  is level and applies the same correction as 2 where the water runs down along the slope. Free overflow then agrees with the
+  experiment to about 1 % at overflow depths of 0.8 m or more, too. The depth of the water running down the downstream slope is
+  within about 5 % of the experiment with both 2 and 3 (18 cells across the roadway). Without the correction (0), the upstream
+  level is right, but the water on the slope is about 10 % too shallow. Setting 3 agrees better when the crest has three cells or
+  more. With two cells, the default (2) agrees better, because its superfluous correction offsets the excess discharge of the
+  coarse grid.
 - **The difference is small for low embankments and large for rough surfaces.** For embankments 1.6 m and 0.8 m high, the
   submerged discharge is 0.95 to 1.03 times the measured one. With wire mesh or lead shot on the surface, it is 1.05 to 1.46 times.
 - **A virtual wall gives too little discharge.** Expressed as a coefficient of the same form as Honma's formula, the measured free
