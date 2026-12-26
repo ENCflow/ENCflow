@@ -94,7 +94,7 @@ to 30 to 60 % of the measurement. With either setting the suspended concentratio
 0.9 to 1.0 times the measured one and the scour behind the dune 80 to 90 %, but the sand carried inland is 1.5 to 2.6 times
 the measured one in six of the nine experiments: too much. In a trial that replaced only the pickup formula by the river
 transport formula (`f_esform = 4`), the concentration was 0.65 to 0.92 times, the scour behind the dune 1.0 to 1.1 times and the
-sand carried inland 1.3 to 2.3 times the measured one (developer.md §251).
+sand carried inland 1.3 to 2.3 times the measured one (developer.md §253).
 
 [tsunami_deposit](../../../examples/tsunami_deposit/en/README.md) is an idealized section in which a tsunami about 7 m high
 at the shoreline erodes the beach and the beach ridge and deposits sand and mud on the lowland, for the four combinations

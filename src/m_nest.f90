@@ -279,7 +279,7 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
   integer :: r, i, j, nb_req, f, nin, ip, jp
   integer :: nsea(2)                           ! 海セル数 [子の帯, 置換対象の親セル](全ランク和)
   logical :: open(1:4)
-  logical :: sfl                               ! 子が、組み替えた流量で物質を運ぶか(f_scalar_flux = 1。§252)
+  logical :: sfl                               ! 子が、組み替えた流量で物質を運ぶか(f_scalar_flux = 1。§254)
   character(len=32) :: tag
   character(len=256) :: msg
   associate (n => nt%g(c))
@@ -333,7 +333,7 @@ subroutine nest_setup_child(nt, c, pp, gp, sp, pc, gc, sc, bc)
     ! chichibu(スキーム 3)= 3 で全ステップビット一致、2 では不一致
     ! 壁の角の規則(f_opening_dynamic = 4。§232)は、斜めのエッジの重み c を、両端のセルのさらに 1 つ外まで見て決める。
     ! 風上側 2 本目のエッジの c も読むので、帯は 4 が必要
-    ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§252)は、内部のセルに接するリンクの流量を、1 つ外のリンクの流量
+    ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§254)は、内部のセルに接するリンクの流量を、1 つ外のリンクの流量
     ! からも作るので、流れが運ぶ物質があるときは、どの場合も 1 セル広げる
     if (n%nest_bc == 3) then
       ! Flather 放射(§15): 帯なし。子の開いた辺(f_bc_* = 2)の外縁セルを外部データ付き

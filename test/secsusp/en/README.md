@@ -391,7 +391,7 @@ There is no comparison with a reference; `Check_secsusp.py` decides pass or fail
 - [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — the parameters `susp_secflow`, `susp_ck`,
   `sec_sat`, `susp_cmax`
 - developer.md §182 (this feature and this test), §183 (saturation in sharp bends `sec_sat` and the volume-fraction
-  limit `susp_cmax`), §84.3 (secondary-flow term of bed load), §90 (correction of the velocity of suspended sediment), §252
+  limit `susp_cmax`), §84.3 (secondary-flow term of bed load), §90 (correction of the velocity of suspended sediment), §254
   (rearranging the discharges carried by the flow velocity)
 - [test/scalarflux](../../scalarflux/en/README.md) (rearranging the discharges, and the numerical diffusion across the flow)
 - [test/suspend](../../suspend/en/README.md) (conservation and equilibrium of suspended sediment),

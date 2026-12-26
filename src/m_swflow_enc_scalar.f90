@@ -8,7 +8,7 @@ submodule(m_swflow_enc) m_swflow_enc_scalar
   !                        粒径階ごとの土砂柱 s%hsk の輸送(geomorph の f_bedmix と f_debris。§139)
   !   sedsec_prepare     : 浮遊砂の二次流の輸送の速度 α_s r (−v, u) をステップの頭に求める(§182)
   !   disp_prepare       : 分散(流れの方向 D_L・横断 D_T)のセルごとの係数をステップの頭に求める(§243)
-  !   scalar_flux        : スカラーを運ぶ流量を、隣の列と混ざらないように組み替える(f_scalar_flux = 1。§252)
+  !   scalar_flux        : スカラーを運ぶ流量を、隣の列と混ざらないように組み替える(f_scalar_flux = 1。§254)
   !   呼ぶのは親 m_swflow_enc の m_swflow_enc_calc(ステップの中)と complete(コミット)。インターフェースは
   !   親に置く。私有の状態は持たない: 読むのは引数と、親の変数群 opt・geo・chn・sct・bcs
   !--------------------------------------------------------------------
@@ -94,7 +94,7 @@ end subroutine
 !     - 読み: 時刻 n の s%h と c(ハロ行含む。ステップ頭交換が前提)、
 !       sx%mn1(par_edge_merge・boundary_uvmn 適用後 = continuous と同一)。f_scalar_flux = 1 では、
 !       代わりに、scalar_flux が組み替えた sx%mns で運ぶ(セルごとの収支は mn1 と同じなので、一様濃度は
-!       丸めの範囲で一様のまま。壁かどうかと分散の流量は mn1 で判定する。§252)
+!       丸めの範囲で一様のまま。壁かどうかと分散の流量は mn1 で判定する。§254)
 !     - 書き: c1 の自帯 js..je(海・域外セルは書かない。コミットは所有者)
 !     - 源泉・消滅・乾燥時の処遇は所有モジュールの責務(ここは純移流)
 !     - 風上セルが領域外(開境界からの流入)の濃度は 0(清水流入)。ただし
@@ -163,7 +163,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   logical :: has_cbin, muscl, nmn, use_eul, okn, okuu, stk, asym, has_x
   logical :: use_sec, use_drift          ! 二次流の輸送を足す(secd)、水と違う流束で運ぶ(eul か secd)
   logical :: use_disp, use_mix           ! 分散を足す(disp の w がある)、勾配に比例する流束を足す(dcoef か disp)
-  logical :: sfl                         ! 組み替えた流量 sx%mns で運ぶ(f_scalar_flux = 1。§252)
+  logical :: sfl                         ! 組み替えた流量 sx%mns で運ぶ(f_scalar_flux = 1。§254)
   integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
   real, parameter :: sign_e(1:8) = [1., 1., 1., 1., -1., -1., -1., -1.]
 
@@ -278,7 +278,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
           end if
         end if
         if (sfl) then
-          ! 組み替えた流量(§252)。0 になった辺でも、水の流れる辺(mn1 /= 0 = 壁でない)なら、下の波・二次流の輸送は通す
+          ! 組み替えた流量(§254)。0 になった辺でも、水の流れる辺(mn1 /= 0 = 壁でない)なら、下の波・二次流の輸送は通す
           mne = sign_e(k) * sx%mns(ke(k),ie,je)
           if (mne == 0.0) then
             if (.not. use_drift .or. sx%mn1(ke(k),ie,je) == 0.0) cycle
@@ -460,7 +460,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。developer.md §251・§252。ENCflow 独自)
+! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。developer.md §253・§254。ENCflow 独自)
 !   ENC 格子は、軸に沿う一様な流れでも、流量の 0.586 を左右の斜めのリンクで隣の列へ送り、同じ量を隣の列から受け取る。
 !   水の収支では打ち消し合うが、物質は隣の列と混ざる。ここでは、リンクの流量を、セルごとの水の収支(出る量 − 入る量)を
 !   変えずに組み替えて、その行き来をなくす。2 × 2 のセルの組 (i,j): a = (i,j)・b = (i+1,j)・c = (i,j+1)・d = (i+1,j+1) で、

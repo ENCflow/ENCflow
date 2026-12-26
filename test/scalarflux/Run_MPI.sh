@@ -1,5 +1,5 @@
 #!/bin/bash
-# scalarflux: MPI 実行(N ランク)+ 検定 + 保存と再開 + 出力と保存した状態のバイト一致の確認(developer.md §252)
+# scalarflux: MPI 実行(N ランク)+ 検定 + 保存と再開 + 出力と保存した状態のバイト一致の確認(developer.md §254)
 #   ./Run_MPI.sh [N](既定 2)
 # 逐次(Run.sh)と同じ構成を N ランクで回して同じ検定を行い、同じバイナリの np = 1 と、構成 cases_np1(cases.sh)の出力の
 # ファイル(Log.txt・wq.csv・分布。結果のフォルダに写した設定ファイルを除く)と、保存した状態(*.dat)をバイト比較する。

@@ -553,7 +553,7 @@ module m_state
                                     ! 流れの向きに合わせた分散の流束を足す(§243)
     real :: hs_dl = 0.0             ! 浮遊砂の分散の係数(D ÷ h u*。無次元): 流れの方向 α_L(0 = 分散なし)と、
     real :: hs_dt = 0.0             ! 横断の方向 α_T(<= α_L)。m_geomorph_init が設定し(susp_disp_l・susp_disp_t)、
-                                    ! 使い方は cq_dl・cq_dt と同じ(§252)
+                                    ! 使い方は cq_dl・cq_dt と同じ(§254)
     logical :: sed_active = .false. ! 浮遊砂輸送の有効化(m_geomorph_init が設定。
                                     ! swflow_enc がステップ内で s%hs を移流する)
     real :: sed_sgrav = 0.0         ! 土粒子の水中比重 s(m_geomorph_init が

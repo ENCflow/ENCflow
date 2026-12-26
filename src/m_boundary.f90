@@ -580,7 +580,7 @@ subroutine m_boundary_makebdc(b, p, g, s, gwc)
           if (s%h(i2,j2) <= p%dd) cycle
           hh = max(s%h(i2,j2), p%dv)
           if (b%ceqpar%form == 4) then
-            ! 川の流砂量の式(f_esform = 4)は、水深平均の濃度そのもの(β で割らない。§252)
+            ! 川の流砂量の式(f_esform = 4)は、水深平均の濃度そのもの(β で割らない。§254)
             b%csin(i2,j2) = b%inflow(ifl)%cs_fac * sed_cbar_river(b%ceqpar%sgrav, b%ceqpar%gg, b%ceqpar%d50, &
                                                                   b%ceqpar%esa, s%vv(i2,j2), hh)
           else

@@ -247,7 +247,7 @@ either side of the levee line). Panel (d) shows the lowest ground along the scou
 - **The computation has no process that widens the channel.** A real scour widens because its underwater slopes collapse and are eroded
   sideways. In a trial version that also moves sand sideways off the walls of the channel, the channel became about as wide as surveyed down to
   1.2 km from the breach, but only with more than 100 times the strength measured in experiments
-  ([development record §251](../../../docs/developer/251.md), in Japanese). Which process is missing is not known. Channels that become too
+  ([development record §253](../../../docs/developer/253.md), in Japanese). Which process is missing is not known. Channels that become too
   narrow and too deep are common in depth-averaged two-dimensional computations of sediment transport. Many are reported to damp this by making
   the effect of the bed slope on the transport stronger than it really is (Baar et al. 2019).
 - **Two cells of the river bank are scoured to the bottom of the assumed sand layer (25 m thick)**, at 67.2 m and 71.5 m. The depth there is
@@ -388,7 +388,7 @@ nothing is scoured deeper than 25.0 m)
   430 m in the survey). The default transport digs the channel too deep through an error of the computation that mixes the sand with the
   neighbouring rows, and this error seems to stand in for a process that is missing. In a trial with a breach on flat sandy ground, turning the
   grid by 45° alone changed the scoured volume of this combination by 14 % (by 1 % or less with the settings of the base run;
-  [development record §251](../../../docs/developer/251.md), in Japanese).
+  [development record §253](../../../docs/developer/253.md), in Japanese).
 - **The choice of the pickup formula matters most.** With the Itakura–Kishi formula alone changed, only 1.3 million m³ are scoured, and the
   discharge, 0.45 times, is smaller than over ground that cannot erode (0.51 times). About 60 % of the scoured sand settles within 800 m of the
   breach and makes the path of the water shallower.

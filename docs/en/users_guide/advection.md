@@ -791,7 +791,7 @@ along an axis and at 45°. Use it in computations where suspended sediment moves
 the bed ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)).
 
 Neither setting acts on the transport with the groundwater (it stays first-order
-upwind; design and verification in developer.md §78 and §252).
+upwind; design and verification in developer.md §78 and §254).
 
 ## 8. Values other than the defaults
 

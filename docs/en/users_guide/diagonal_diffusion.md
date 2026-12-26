@@ -365,7 +365,7 @@ stays uniform.
   velocity 1.1 m/s, sand of 0.25 mm, simple formula `f_esform = 1`), where
   nothing should change, a trench one cell (100 m) wide deepened by 3.7 m in
   10 days and 2 m of sand settled on both sides. In trenches 3 and 5 cells
-  wide, the rows at the edges deepened by 2.1 to 2.7 m (developer.md §251).
+  wide, the rows at the edges deepened by 2.1 to 2.7 m (developer.md §253).
   Bed load does not do this. If a computation that moves the bed with
   suspended sediment shows deep strips one cell wide along the flow with
   deposits on both sides, suspect this error. A finer grid only gives more
@@ -604,7 +604,7 @@ Limits:
   rearranged. At the water's edge and around the ends and corners of levees,
   buildings and structures, part of the mixing with the neighbouring rows
   remains. In a trench along a straight virtual wall, none remains
-  (developer.md §251).
+  (developer.md §253).
 - The rearrangement does not carry a substance to banks higher than the water
   surface (the condition of step 1). Where a stream one cell wide runs
   obliquely, thin water on the banks crosses it through the diagonal links,
@@ -1004,7 +1004,7 @@ with a limiter.
 | [test/wfshadow](../../../test/wfshadow/en/README.md) | Shadow of a breakwater | The two-link decomposition gives sharp shadows along the grid directions (§5) |
 | developer.md §68.45 | Derivation of the crosswind numerical diffusion of momentum and the jet measurements | 0°, 22.5°, 45°; Δ = 1 and 0.5 m; schemes 2 and 3 |
 | [test/lava](../../../test/lava/en/README.md) configuration 10, developer.md §97 | Sheet flows at 0° and 45° carrying a boundary of lava temperature | Crosswind first-order upwind is 0 at 0° and $`0.357\,u\Delta`$ at 45° (theory 0.354); MUSCL gives 0.09 times first order |
-| developer.md §68.36 to §68.43, §78, §90.2, §90.13, §251, §252 | Sub-lattice mode, lateral-face fluxes, MUSCL for scalars, two-link decomposition, lateral mixing of longshore currents, rearranging the discharge that carries scalars | Master records of the history and verification (in Japanese) |
+| developer.md §68.36 to §68.43, §78, §90.2, §90.13, §253, §254 | Sub-lattice mode, lateral-face fluxes, MUSCL for scalars, two-link decomposition, lateral mixing of longshore currents, rearranging the discharge that carries scalars | Master records of the history and verification (in Japanese) |
 
 ## References
 

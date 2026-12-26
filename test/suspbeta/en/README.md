@@ -318,7 +318,7 @@ cores, one thread each, and copies the final state to `save_<configuration>_seri
   [settling coefficient and the vertical concentration profile](../../../docs/en/users_guide/sediment.md#settling-coefficient-and-the-vertical-concentration-profile-f_suspbeta))
 - [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — parameters `f_esform`, `susp_esa`, `f_suspbeta`,
   `susp_ck`, `sed_rn`
-- developer.md §212 (the settling coefficient, the grain roughness and this test), §214 (the pickup function) and §252 (the river
+- developer.md §212 (the settling coefficient, the grain roughness and this test), §214 (the pickup function) and §254 (the river
   transport formula; all in Japanese)
 - [test/suspend](../../suspend/en/README.md) (equilibrium and adaptation of suspended sediment with a constant coefficient),
   [test/secsusp](../../secsusp/en/README.md) (the secondary-flow transport that uses the same concentration profile),

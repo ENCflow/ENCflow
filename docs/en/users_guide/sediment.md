@@ -1246,7 +1246,7 @@ Usage:
   ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). In a trial of 10 days of flow through a
   breach onto flat sand with both settings, changing the direction of the grid (axis, 45°) and the cell size (100 m, 50 m)
   changed the scoured volume by only 1 % and the width by 5 %. With the Itakura–Kishi formula and the default partition the
-  volume differed by a factor of 1.4 (developer.md §251).
+  volume differed by a factor of 1.4 (developer.md §253).
 - It needs no roughness. The grain roughness `sed_rn` and the critical value `susp_tausc` are not used in this formula.
 - Fixation (`f_fixation`) multiplies $`C_e`$ by $`1/(1 + c_\tau a)`$, as with the Itakura–Kishi formula. The correction for the
   shear along the slope is applied by converting it to the velocity that gives the same shear. It can also be used with mixed

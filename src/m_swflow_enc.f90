@@ -27,7 +27,7 @@ module m_swflow_enc
   public :: m_swflow_enc_ctx_alloc, m_swflow_enc_ctx_swap, m_swflow_enc_ctx_dispose   ! 文脈の付け替え(複数インスタンス。§71)
   public :: sblk                      ! 塞がり率(submodule の build_cwd が参照。同下)
   public :: width_closed              ! 幅の極端に狭い河道のセルの判定(submodule の通水率が参照。§137)
-  public :: edge_row_span             ! エッジ行の列範囲(submodule の scalar_flux が参照。同下。§252)
+  public :: edge_row_span             ! エッジ行の列範囲(submodule の scalar_flux が参照。同下。§254)
   public :: is_wall                   ! 堤防壁の述語(submodule から参照。private だと
                                       !   gfortran の LTO でシンボル未解決になるため公開)
   public :: m_swflow_enc_set_debris   ! 土石流抵抗則の設定口(m_geomorph の
@@ -127,7 +127,7 @@ module m_swflow_enc
                                             !   list_enc の 4 は、init が 3 と fwd_corner に直す
     integer :: f_scalar_scheme                ! スカラー輸送の移流スキーム (1: 1 次風上, 3: MUSCL。§78)
     integer :: f_scalar_flux = 0              ! スカラーを運ぶ流量 (0: 水の計算の流量 mn1 のまま, 1: 隣の列と混ざらない
-                                            !   ように組み替えた流量 sx%mns。scalar_flux。§252)
+                                            !   ように組み替えた流量 sx%mns。scalar_flux。§254)
     integer :: f_advection_donor              ! 運動量保存形移流の風上供給元 (0:線 k 上の湿潤
                                             !   セル, 3:線 k の供給元の流量が面のセルへの
                                             !   最大の流入リンクの ε 倍未満なら u_e へ寄せ、
@@ -581,9 +581,9 @@ module m_swflow_enc
                                      ! 向き。ステップの頭の水深・流速から sedsec_prepare が求める作業配列で
                                      ! 保存しない。opt%sedsec のときだけ確保。§182)
     type(t_disp) :: dsq              ! 水質の分散(s%cq_dl > 0 のときだけ w を確保。§243)
-    type(t_disp) :: dss              ! 浮遊砂の分散(s%hs_dl > 0 のときだけ w を確保。§252)
+    type(t_disp) :: dss              ! 浮遊砂の分散(s%hs_dl > 0 のときだけ w を確保。§254)
     ! --- スカラーを運ぶ流量の組み替え(f_scalar_flux = 1 で、流れが運ぶ物質があるときだけ確保。scalar_flux がステップごとに
-    !     作り直し、保存しない。§252)---
+    !     作り直し、保存しない。§254)---
     real, allocatable :: mns(:,:,:)  ! 組み替えた流量(mn1 と同じ並び・単位)。作る途中は、1 ステップに動く水の量(m)。
                                      !   行と列を 1 つずつ多く持つ(側方 Neumann の辺の外のリンクの値を置く所)
     real, allocatable :: sfw(:,:,:)  ! 作業配列(1:4, mn1 と同じ範囲)。2 × 2 のセルごとの、移す量
@@ -1137,7 +1137,7 @@ module m_swflow_enc
   ! スカラー輸送(submodule m_swflow_enc_scalar): 柱状量の保存輸送のカーネル advect_scalar、水位規定セルの
   ! 置き直し stage_scalar_reset、粒径階ごとの土砂柱 s%hsk の輸送、浮遊砂の二次流の輸送の速度の準備
   ! sedsec_prepare(§182)、分散の係数の準備 disp_prepare(§243)、スカラーを運ぶ流量の組み替え scalar_flux
-  ! (§252)。m_swflow_enc_calc と complete が呼ぶ
+  ! (§254)。m_swflow_enc_calc と complete が呼ぶ
   interface
     module subroutine stage_scalar_reset(g, b, gv, c, hh, h_is_vh, jlo, jhi, use_cq, xrow)
       type(t_geoinfo), intent(in) :: g
@@ -1816,7 +1816,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
     call par_info("swflow_enc: dispersion of water quality, D_L = "//tc_ftoa(s%cq_dl)//" h u* along the flow and D_T = " &
                   //tc_ftoa(s%cq_dt)//" h u* across it")
   end if
-  ! 浮遊砂の分散(geomorph の susp_disp_l・susp_disp_t。§252): 規則は水質と同じ
+  ! 浮遊砂の分散(geomorph の susp_disp_l・susp_disp_t。§254): 規則は水質と同じ
   if (s%sed_active .and. s%hs_dl > 0.0) then
     if (s%hs_dl > s%hs_dt .and. geo%l8(1) <= 0.0) then
       call par_stop("list_geomorph: susp_disp_l > susp_disp_t needs the diagonal links (list_enc: p_diagratio > 0)")
@@ -2006,7 +2006,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! (この後の continuous がセルの流速を自帯だけ書き換えるので、ステップの頭で求めて持つ。判定は
   ! namelist 由来で全ランク同一 = collective 安全)
   if (opt%sedsec) call sedsec_prepare(p, g, s, sx_mod)
-  ! 水質と浮遊砂の分散の係数(§243・§252): 同じ理由で、直前に交換した時刻 n の水深・流速から、自帯と隣の 1 行を求める
+  ! 水質と浮遊砂の分散の係数(§243・§254): 同じ理由で、直前に交換した時刻 n の水深・流速から、自帯と隣の 1 行を求める
   if (allocated(sx_mod%dsq%w)) call disp_prepare(p, g, s, sx_mod%dsq)
   if (allocated(sx_mod%dss%w)) call disp_prepare(p, g, s, sx_mod%dss)
   ! 水位規定セルの輸送物質を「系外の水」の値(境界濃度 × 矩形換算水深)に戻す
@@ -2083,7 +2083,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
     if (scaled) call continuous(p, g, s, sx_mod, nlim)
   end if
 
-  ! スカラーを運ぶ流量を、隣の列と混ざらないように組み替える(f_scalar_flux = 1。§252)。連続式が使った流量(過大な流出の
+  ! スカラーを運ぶ流量を、隣の列と混ざらないように組み替える(f_scalar_flux = 1。§254)。連続式が使った流量(過大な流出の
   ! 抑制の後)から、ステップに 1 回だけ作り、下のすべての advect_scalar が共有する。時刻 n の s%h を使うので complete より前
   ! (確保の判定は namelist 由来で全ランク同一 = 中のハロ交換は collective 安全)
   if (allocated(sx_mod%mns)) call scalar_flux(p, g, s, sx_mod)
@@ -2093,7 +2093,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   ! 区間流入に濃度時系列があるときは境界流入濃度テーブルを渡す。波浪場が土砂に
   ! 作用するなら Euler 平均流速(GLM の wf_flow = 2)と岸向きの速度 u_a で運ぶ(§90)。
   ! 浮遊砂の二次流の輸送(susp_secflow)があれば、ステップの頭に求めた α_s r (−v, u) を足す(§182)。
-  ! 分散(susp_disp_l・susp_disp_t)があれば、流れの向きに合わせた流束を足す(§252)
+  ! 分散(susp_disp_l・susp_disp_t)があれば、流れの向きに合わせた流束を足す(§254)
   if (s%sed_active) then
     if (allocated(s%hsk)) then
       ! 混合粒径と土石流の併用(§139): 粒径階ごとの土砂柱を同じカーネルで 1 本ずつ運び、hs1 をその和にする
@@ -2470,11 +2470,11 @@ subroutine init_enc_status(p, g, s, sx)
                     0.5 * max(1.0 - s%cq_diff * sum(geo%mn2dh(1:8) / geo%w8dr(1:8)), 0.0), &
                     "water quality (wq_disp_l, wq_disp_t)")
   end if
-  ! 浮遊砂の分散の係数(s%hs_dl は m_geomorph_init が設定済み。§252)
+  ! 浮遊砂の分散の係数(s%hs_dl は m_geomorph_init が設定済み。§254)
   if (s%sed_active .and. s%hs_dl > 0.0) then
     call disp_alloc(sx%dss, s%hs_dl, s%hs_dt, 0.5, "suspended sediment (susp_disp_l, susp_disp_t)")
   end if
-  ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§252)。流れが運ぶ物質がなければ確保しない
+  ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§254)。流れが運ぶ物質がなければ確保しない
   if (opt%f_scalar_flux > 0 .and. (s%sed_active .or. s%wq_active .or. s%salt_active .or. s%dw_active &
       .or. s%bd_active)) then
     allocate(sx%mns(1:4, dcp%ish-1:dcp%ieh+1, dcp%jsh-1:dcp%jeh+1), source = 0.0)

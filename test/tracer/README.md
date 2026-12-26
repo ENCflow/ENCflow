@@ -291,7 +291,7 @@ reference は、人間が結果を確かめてから `./Run.sh -u` で作り直�
 - [移流項のスキーム](../../docs/users_guide/advection.md) §7 — `f_scalar_scheme` と MUSCL の面の値
 - [斜めのエッジによる数値拡散](../../docs/users_guide/diagonal_diffusion.md) §2・§3 — 斜めの配分による横断の拡散と、その影響・対策
 - [水質のモデルの解説](../../docs/users_guide/wq_models.md) §1 — 状態量と輸送(数値拡散の目安)
-- developer.md §78(リンクごとの MUSCL の設計と、既定を MUSCL にした判断)・§252(運ぶ流量の組み替え)
+- developer.md §78(リンクごとの MUSCL の設計と、既定を MUSCL にした判断)・§254(運ぶ流量の組み替え)
 - [test/scalarflux](../scalarflux/README.md)(流量の組み替えと、斜めの流れの数値拡散)
 - [test/wqsalt](../wqsalt/README.md)(水平の混合)
 

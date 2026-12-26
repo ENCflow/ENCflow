@@ -61,7 +61,7 @@ module list_enc
                                               !   替えた流量。流れを横切る向きの数値拡散が、軸と 45° の向きで 0、
                                               !   その間の向きでも 1 次風上で 0.096 u Δ 以下になる。水の計算は
                                               !   変わらない。斜めのリンク(0 < p_diagratio < 1)が必要。
-                                              !   ENCflow 独自(developer.md §251・§252))
+                                              !   ENCflow 独自(developer.md §253・§254))
     integer :: f_advection_donor = 4          ! 運動量保存形移流(スキーム 2, 3)の風上供給元
                                               !   (0:線 k 上の湿潤セル(2026-11-09 までの既定),
                                               !   3(2026-11-09 に 0 から昇格。2026-11-21 までの
@@ -289,7 +289,7 @@ subroutine list_enc_read(p, list)
                                         !   合流の不足分。§110.25, 2(既定):1 + 流量の比。§113)
   integer :: f_inflow_edge              ! 区間流入の外縁セルに接するエッジの扱い (0/1/2)
   integer :: f_scalar_scheme            ! スカラー輸送の移流スキーム (1:1次風上, 3:MUSCL)
-  integer :: f_scalar_flux              ! スカラーを運ぶ流量 (0:水の計算のまま, 1:横に混ざらないように組み替える。§252)
+  integer :: f_scalar_flux              ! スカラーを運ぶ流量 (0:水の計算のまま, 1:横に混ざらないように組み替える。§254)
   integer :: f_rivermouth_drop          ! 河口から海へ段落ち
   integer :: f_diffusion_term           ! 拡散項の計算 (0:無効, 1:定数, 2:ゼロ方程式)
   real :: p_diagratio                   ! ratio of diagonal component
