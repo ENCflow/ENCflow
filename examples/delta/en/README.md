@@ -69,7 +69,8 @@ English labels; the other result figures have Japanese labels (shared with the J
 Schematic (scales exaggerated; plan views have north up). (a)(b) What happens at a river mouth
 without waves. (c)–(f) The shape of the delta as changed by the sand/mud ratio, vegetation and
 waves. (g) The influence of tides (stages 6 and 7). The names in parentheses are the corresponding
-cases.
+cases. The panels show the shapes known from real deltas; how far they appear in the runs of this
+example is described in the results of each stage.
 
 **The delta to reproduce, and the mechanisms to add**: starting from a river mouth without waves
 (stage 1), the mechanisms are added one at a time. Every stage from 2 on builds on the mechanisms
@@ -79,7 +80,7 @@ wave field, and stage 7 makes the river of stage 6 smaller).
 | Stage | Phenomenon or delta to reproduce | Mechanisms to add | Main settings | Cases |
 |---|---|---|---|---|
 | 1 | Mouth bar, bifurcation, lobes, avulsion (the basis of a river-dominated delta) | Shallow-water flow, bedload of sand and suspended load of mud, correction of the transport direction by the bed slope, angle-of-repose avalanching. The sea is ordinary cells | `f_fluvial`, `fluv_bcfeed = 1`; `f_suspend`, `inflow_cs`, `f_bedfines`; `fluv_slope = 1`; `f_repose = 1`; `f_htype = 2`, `f_bc_e = 2` | base |
-| 2 | A sandy fan, a muddy bird's-foot | The same mechanisms as stage 1, changing the amount of mud (the inflow concentration) | `inflow_cs` | sand, mud |
+| 2 | A sand-rich fan, and a mud-rich delta with a ragged shoreline | The same mechanisms as stage 1, changing the amount of mud (the inflow concentration) | `inflow_cs` | sand, mud |
 | 3 | Distributaries stabilized by floods and vegetation | Time series of the discharge, fixation by vegetation (weakened when submerged), bank erosion | `inflow_val`; `f_fixation` (`fix_tdec`, `fix_ctau_bank`); `f_berode` | varq, fix |
 | 4 | A wave-influenced delta (arcuate front, spit, skew to the downdrift side) | Longshore transport by oblique waves (an estimate without resolving the waves). The sand supply is given as a fixed amount | `fn_wave` (`wave_lsm`, `wave_vmax`); `inflow_qb`, `fluv_bcfeed = 0` | baseqb, wave |
 | 5 | Stage 4 plus wave refraction, the shadow of the delta, wave-driven flow, stirring of mud, and sand pushed up by the swash | The coastal wave field, stirring and transport by waves, swash-zone transport (in place of the longshore transport of stage 4) | `fn_wavefield` (`wf_flow = 2`, `f_wf_current = 1`); `f_wfsed`; `f_wfswash`; background viscosity `p_diffusion_nu` | wfsed |
@@ -227,35 +228,55 @@ within a few %.
 base at 1500 h. Upper left: ground elevation; upper right: depth; lower left: velocity; lower
 right: mud fraction of the deposit.
 
-### Stage 2: the ratio of sand to mud — fan and bird's-foot (sand, mud)
+### Stage 2: the ratio of sand to mud — the rugosity of the shoreline (sand, mud)
 
-![Sand/mud ratio](../figs/sandmud.png)
+![Sand/mud ratio](figs/sandmud.webp)
 
-Deposit thickness at 4000 h. Left: sand, with more sand; right: mud, with more mud. The sand
-fractions in the figure titles (50 %, 13 %) are rough estimates; the fractions in the table below
-are computed from the amounts that actually entered in the computation.
+Deposit thickness at 4000 h. Left: sand, with more sand; right: mud, with more mud.
 
 | | sand (more sand) | mud (more mud) |
 |---|---|---|
-| Mud inflow concentration (sand fraction of the sediment that entered) | 0.00015 (57 %) | 0.001 (15 %) |
-| Deposit (fraction of the supply) | 247×10³ m³ (98 %) | 816×10³ m³ (97 %) |
-| Emerged land | 47×10³ m² | 241×10³ m² |
-| Shoreline radius, mean ± standard deviation (rugosity) | 295 ± 60 m (0.20) | 533 ± 225 m (0.42) |
-| Distributaries (0.5 R / 0.8 R) | 10 / 6 | 2 / 1 |
+| Mud inflow concentration (sand fraction of the sediment that entered) | 0.00015 (54 %) | 0.001 (9 %) |
+| Deposit (fraction of the supply) | 249×10³ m³ (98 %) | 827×10³ m³ (97 %) |
+| Emerged land | 43×10³ m² | 258×10³ m² |
+| Shoreline radius, mean ± standard deviation (rugosity) | 251 ± 60 m (0.24) | 490 ± 137 m (0.28) |
+| Rugosity, mean of the 10 outputs taken every 400 h | 0.25 | 0.39 |
+| Distributaries (0.5 R / 0.8 R) | 15 / 6 | 11 / 0 |
 
-- **More sand gives a fan**: a nearly semicircular fan with many short distributaries.
-- **More mud gives a bird's-foot**: after splitting once into three, one channel wins and a long,
-  narrow distributary extends 900 m offshore.
-- Even after removing the difference in supply (3.3 times more for mud), the rugosity of the
-  shoreline and the number of distributaries remain as differences in shape. The trend "the more
-  mud, the fewer and longer the distributaries" is the same as in other models (DeltaRCM: Liang et
-  al. 2015; Delft3D: Edmonds & Slingerland 2010, Caldwell & Edmonds 2014) and in flume experiments
-  (Hoyal & Sheets 2009).
+- **More sand gives a fan**: a nearly semicircular fan. The flow leaving the mouth splits at the bars
+  and changes its main direction from north-east (1600 h) to east (2400 h) and south-east
+  (3200–4000 h), building the fan part by part. At 4000 h a main channel about 100 m wide runs to the
+  south-east, and many narrow channels with speeds of 0.2–0.4 m/s remain on the older deposits.
+- **More mud gives a delta with a ragged shoreline**: the flow gathers in one or two main distributaries
+  (roughly 50–100 m wide) and builds lobes while changing its direction: north-east and south-east until
+  1200 h, north-east alone at 1600 h, northward from 2000 to 2800 h, and south-east from 3200 h on. The
+  abandoned distributaries remain as troughs, and finger-like protrusions, formed where the
+  distributaries extended, line the edge of the lobes.
+- **Compared at the same volume of deposit**: 3.4 times more sediment enters in the run with more mud.
+  When both deposits have reached about 250×10³ m³ (4000 h in sand, 1200 h in mud), the emerged land
+  (43 and 45×10³ m²) and the number of distributaries (15 / 6 and 12 / 5) are nearly the same, and the
+  difference is in the rugosity of the shoreline (0.24 and 0.42). Compared at the same time, too, the
+  shoreline of mud is the more ragged one in every output from 800 h on.
+- **The size of the difference changes with time**: at 4000 h the rugosities (0.24 and 0.28) differ less
+  than before, because the flow of mud has moved to the south-east and the land on the south side, which
+  had lagged behind, has grown and filled the large embayment of the shoreline. mud has 0 distributaries
+  at 0.8 R in the table because the main channel to the south-east reaches the open sea before the arc
+  of 0.8 R (radius 600 m; R is set by the northern lobe, which grew earlier).
+- **Comparison with other studies**: that more mud makes the shoreline more ragged, and that the
+  switching of the flow builds lobes in different directions, agrees in tendency with the
+  reduced-complexity model DeltaRCM (Liang et al. 2015). In computations with Delft3D, too (Edmonds &
+  Slingerland 2010, Caldwell & Edmonds 2014), the shoreline is more ragged the more cohesive sediment
+  there is. In laboratory experiments with cohesive sediment (Hoyal & Sheets 2009) the delta also grows
+  by repeated extension of distributaries and switching of the flow. The shape that appears in those
+  computations when there is much mud, a few long distributaries reaching offshore (a bird's-foot), does
+  not appear in this example, however ("Properties of mud" under "What this model cannot represent").
+  This is a comparison of one pair of runs, and the values change from realization to realization ("The
+  shape differs between realizations" in the notes).
 
-![Time series of the sand/mud cases](../figs/sandmud_timeseries.png)
+![Time series of the sand/mud cases](figs/sandmud_timeseries.svg)
 
-From the left: emerged land, maximum radius, number of distributaries (0.5 R), and standard
-deviation of the shoreline radius over time.
+From the left: emerged land, maximum radius, number of distributaries (0.5 R), and rugosity (standard
+deviation ÷ mean of the shoreline radius) over time.
 
 ### Stage 3: floods and vegetation — stable distributaries (varq, fix)
 
@@ -600,9 +621,10 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   layer; the buoyancy effect by which fresh water leaving the mouth spreads over the heavier sea
   water and is carried offshore (Wright 1977) is not resolved.
 - **Properties of mud**: mud is represented by an effective settling velocity (`susp_wf`) and the
-  threshold and rate of resuspension (`susp_tausc`, `susp_esa`). Flocculation, consolidation and
-  the strength that the cohesion of mud gives to banks are not represented directly. These values
-  are calibration parameters.
+  threshold and rate of resuspension (`susp_tausc`, `susp_esa`). These values are calibration
+  parameters. Flocculation, consolidation and the strength that the cohesion of mud gives to banks are
+  not represented directly. This may be one reason why a bird's-foot, with a few long distributaries
+  reaching offshore, does not appear in the mud case of stage 2, but it has not been checked.
 - **Grain sizes**: the sediment of this example consists of only two kinds, sand of one grain size
   (bedload) and one kind of mud (suspended load). A range of sand grain sizes can be given with the
   mixed-size bed (`f_bedmix`), but it cannot be combined with mud (the ledger of fines `f_bedfines`),

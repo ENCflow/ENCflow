@@ -58,11 +58,11 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "3ac2f98dbef72153a56bc4094e3c35904e44be0399acbc0497d5a2f7f09a23e2",
-      "target_sha256": "b8be411e7275c0f6a37c7448bc478d49d3c5c06888f79cd55fa45720958e2bd9",
-      "reviewer": "Claude (Claude Code session; compared the changed table cell on water quality)",
+      "source_sha256": "a718c730f9297f1795b34c47647a2d1d79a380ab78e447034604b034734f5adc",
+      "target_sha256": "8e04494970ac052f993400e2fe46cd3555aee611d25377ba80b9567ada29df96",
+      "reviewer": "Claude (Claude Code session; compared the corrected sentences on the effect of the mud concentration)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/developer.md",
@@ -374,20 +374,20 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "c82db8629699ef2e68aa08308580b87d743ea743ed1acaebbe0a0bb28896a331",
-      "target_sha256": "f4dee3d8c4dcc50b6a33178fbb030d907a917eb5fa88963dcedfd09f7ea9efc8",
-      "reviewer": "Claude (Claude Code session; the definition of the ratio R = river sand supply / largest amount carried away on both flanks compared sentence by sentence in ja and en, the other sections unchanged)",
+      "source_sha256": "c41e0a529b241ceb21861a3354a9819a37eb076582c297badb44985cb26c0637",
+      "target_sha256": "442ef42d96ddf3cad805d5137b0b470827ab44c83e99cbd7300d72e9691c3908",
+      "reviewer": "Claude (Claude Code session; compared the corrected sentences on the effect of the mud concentration)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "d0abe2a79045d93863513c599914cb9c7e0e69443b48454ec193fceb09e595ae",
-      "target_sha256": "ec752013c28eb963e304781645049cd26626341542c8509af893305b3ece9f59",
-      "reviewer": "Claude (Claude Code session; the new sentence on f_dry_head_cap in section 2 compared with the source; the rest unchanged)",
+      "source_sha256": "cc63701b37083924580fc945c920c056c19880f3c59e2163960fa61a0b745927",
+      "target_sha256": "2a6c5c0c71374152e615a0cbbbf531ffc04c690a458224037110cae969518d13",
+      "reviewer": "Claude (Claude Code session; compared the corrected sentences on the effect of the mud concentration)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/glacier.md",
@@ -2867,9 +2867,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "687ce74c770db11a89bba245b244467bc819bf90c8262b3eb2a28e272e828554",
-      "target_sha256": "150ae0a9f311787c34775ae6572221500cf9a23067c9e0cd866aa2c9e026f6b1",
-      "reviewer": "Claude (Claude Code session; compared the rewritten stage 7 item, the table and the notes)",
+      "source_sha256": "8702a09b34eef4d418848c6175a14bea6eb0a89865b533395ee3ffdbc173f7f4",
+      "target_sha256": "df2f977b56f14f8f8da074de0153b33825f13707cdc9d533ff78f1c87c45c317",
+      "reviewer": "Claude (Claude Code session; compared the rewritten section on the sand/mud ratio, its table and figures with the Japanese original)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
@@ -2899,6 +2899,24 @@
       "reviewer": "Claude (Claude Code session; drawn by the same plot_results.py code with only the labels switched by the en argument; pixels identical to the PNG figures compared before)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/sandmud.webp",
+      "target": "examples/delta/en/figs/sandmud.webp",
+      "source_sha256": "313dce281d8b5d006ebc4cba94f89be69ac9a354b05ba66cb9b71ea039d3587e",
+      "target_sha256": "55aac47060dc530f8f561da8aa1f3054c2642e22536174c22326220246f0728c",
+      "reviewer": "Claude (Claude Code session; compared the labels of the two figures)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-26"
+    },
+    {
+      "source": "examples/delta/figs/sandmud_timeseries.svg",
+      "target": "examples/delta/en/figs/sandmud_timeseries.svg",
+      "source_sha256": "9a13e597cfdc4ba61692dcad2ee939b7af56614da92da34891887eaf0a1a9698",
+      "target_sha256": "81c9e753518f122ce35ea5293df92c0f0735e495d10b517c056f37a2775df305",
+      "reviewer": "Claude (Claude Code session; compared the labels of the two figures)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/delta/figs/setup.webp",

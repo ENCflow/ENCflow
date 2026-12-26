@@ -216,8 +216,8 @@ the table of Sec. 2, and the references in Sec. 4.
     [The shallow water equations and the dynamic, diffusion and kinematic waves](users_guide/shallow_water.md).
 - **DeltaRCM (river-mouth deltas)**: the reduced-complexity DeltaRCM suits regime exploration and many-realisation
   statistics; ENCflow suits problems where the flow dynamics matter.
-  - In common: both produce the regimes of river-mouth deltas (bifurcation at the mouth bar, fan versus bird-foot by
-    the sand/mud ratio, channel switching).
+  - In common: both produce the regimes of river-mouth deltas (bifurcation at the mouth bar, channel switching, a
+    shoreline that is more ragged the more mud there is).
   - DeltaRCM: a reduced-complexity model that routes water by random walks and places sand and mud by rules. It suits
     the exploration of regimes and long-term statistics.
   - ENCflow: it produces the same regimes from the shallow-water equations and transport formulae
@@ -227,7 +227,8 @@ the table of Sec. 2, and the references in Sec. 4.
     and the fixation is phenomenological. The advantage lies where the flow dynamics matter (backwater, jets, coupling
     with discharge variation and other processes) and where coefficients must be transferable.
   - Limit: the cost is orders of magnitude higher (grid spacing 5 m, 4000 h of morphological time: 1.5 to 3.5 hours
-    on 4 threads; examples/delta).
+    on 4 threads; examples/delta). The elongated channels that DeltaRCM produces for mud-rich deltas do not appear in
+    the runs of examples/delta.
 - **OpenLISEM and RSR (rainfall runoff and mass flows side by side)**: few models solve rainfall runoff and mass flows
   in one run; besides ENCflow, practically only OpenLISEM (Hazard edition) does.
   - ENCflow: in the post-ashfall rain-triggered mudflow (examples/ashfall_lahar), the runoff computation drives the

@@ -43,9 +43,9 @@ T = {
         ('潮汐', '潮の 1 周期の地形変化が小さくなるまで morfac を下げる。小さな海盆は潮位を毎ステップ更新'),
     ],
     'd': '(d) 泥の濃度と形',
-    'mud_hi': '泥の濃度が高い(0.001 程度)\n→ 少数の細長い分流路(鳥趾状)',
-    'mud_lo': '泥の濃度が低い(0.0002 程度)\n→ 多くの短い分流路(扇状)',
-    'd_note': '形は実現ごとに違う(分岐の不安定性が丸め誤差を増幅する)が、積分量は変わらない。地盤高に数 cm の擾乱を入れた複数実現の統計で論じる。',
+    'mud_hi': '泥の濃度が高い(0.001 程度)\n→ ローブが並び、汀線が入り組む',
+    'mud_lo': '泥の濃度が低い(0.0002 程度)\n→ 半円に近い扇状',
+    'd_note': '形は実現ごとに違う(分岐の不安定性が丸め誤差を増幅する)が、堆積量はほぼ変わらない。地盤高に数 cm の擾乱を入れた複数実現の統計で論じる。',
     'foot': '値は本文と examples/delta の目安(校正で変わる)。区間流入と潮位の与え方は境界条件と潮位の章。',
  },
  'en': {
@@ -74,9 +74,9 @@ T = {
         ('tides', 'lower morfac until one tidal cycle changes the bed little; update the tide every step in small basins'),
     ],
     'd': '(d) Mud concentration and shape',
-    'mud_hi': 'high mud concentration (about 0.001)\n→ few long distributaries (bird-foot)',
-    'mud_lo': 'low mud concentration (about 0.0002)\n→ many short distributaries (fan)',
-    'd_note': 'The shape differs between realizations (the bifurcation instability amplifies round-off), while integral quantities do not; discuss statistics of several realizations with a few-cm perturbation of the bed.',
+    'mud_hi': 'high mud concentration (about 0.001)\n→ lobes and a ragged shoreline',
+    'mud_lo': 'low mud concentration (about 0.0002)\n→ a nearly semicircular fan',
+    'd_note': 'The shape differs between realizations (the bifurcation instability amplifies round-off), while the deposit volume hardly changes; discuss statistics of several realizations with a few-cm perturbation of the bed.',
     'foot': 'Values are guides from the text and examples/delta (they change with calibration). Inflow sections and tides: the boundary-condition and tide chapters.',
  },
 }
@@ -95,21 +95,15 @@ def lobe_fan(ax, x0, yc, r, nch, seed):
                   (x0 + L * np.cos(t), yc + L * np.sin(t))], WATER, 2.0, z=4)
 
 
-def lobe_birdfoot(ax, x0, yc, seed):
-    """Few long distributaries with levee-like bars (plan view)."""
-    paths = [[(x0, yc), (x0 + 60, yc - 6), (x0 + 120, yc - 30), (x0 + 170, yc - 46)],
-             [(x0, yc), (x0 + 70, yc + 8), (x0 + 140, yc + 20), (x0 + 190, yc + 40)]]
-    for p in paths:
-        p = np.asarray(p, float)
-        n = np.array([[0, 0]] + [list(p[k + 1] - p[k]) for k in range(len(p) - 1)], float)
-        for k in range(1, len(n)):
-            n[k] = np.array([-n[k][1], n[k][0]]) / np.hypot(*n[k])
-        n[0] = n[1]
-        up = p + 9 * n; dn = p - 9 * n
-        poly(ax, list(map(tuple, up)) + list(map(tuple, dn[::-1])), MOVING, z=3)
-        line(ax, list(map(tuple, p)), WATER, 2.2, z=4)
-    poly(ax, [(x0, yc - 18), (x0 + 40, yc - 16), (x0 + 50, yc), (x0 + 40, yc + 16), (x0, yc + 18)], MOVING, z=3)
-    line(ax, [(x0, yc), (x0 + 48, yc)], WATER, 2.2, z=4)
+def lobe_ragged(ax, x0, yc):
+    """Lobes with finger-like protrusions, two main distributaries and an abandoned one (plan view)."""
+    edge = [(0, -40), (16, -50), (24, -43), (44, -52), (50, -44), (76, -50), (82, -40), (108, -42), (96, -33), (124, -28),
+            (98, -22), (104, -14), (72, -12), (60, -4), (74, 2), (62, 8), (92, 14), (84, 20), (112, 28), (92, 32), (100, 42),
+            (70, 38), (60, 48), (46, 40), (30, 46), (22, 36), (0, 34)]
+    poly(ax, [(x0 + a, yc + b) for a, b in edge], MOVING, z=3)
+    line(ax, [(x0, yc), (x0 + 26, yc - 8), (x0 + 62, yc - 28), (x0 + 108, yc - 34)], WATER, 3.0, z=4)
+    line(ax, [(x0 + 12, yc - 2), (x0 + 40, yc + 14), (x0 + 96, yc + 25)], WATER, 2.2, z=4)
+    line(ax, [(x0 + 22, yc - 14), (x0 + 28, yc - 30), (x0 + 46, yc - 47)], WATER, 1.1, z=4)
 
 
 def panel_plan(ax, t):
@@ -177,13 +171,13 @@ def panel_items(ax, t):
 
 def panel_shapes(ax, t):
     panel(ax, 35, 545, t['d'])
-    for k, (key, draw) in enumerate((('mud_hi', 'bird'), ('mud_lo', 'fan'))):
+    for k, (key, draw) in enumerate((('mud_hi', 'ragged'), ('mud_lo', 'fan'))):
         bx = 50 + k * 360
         box(ax, bx, 578, 330, 110, face=WATER, z=1)
         box(ax, bx, 578, 40, 110, face=SOIL, edge='#9d8a63', z=1)
         box(ax, bx, 627, 40, 12, face=WATER, z=2)
-        if draw == 'bird':
-            lobe_birdfoot(ax, bx + 40, 633, 4)
+        if draw == 'ragged':
+            lobe_ragged(ax, bx + 40, 633)
         else:
             lobe_fan(ax, bx + 40, 633, 48, 6, 5)
         text(ax, bx, 696, t[key], size=7.8)

@@ -261,13 +261,13 @@ def sandmud():
         rows = []
         for n, t in c.frames[1:]:
             m = metrics(c, n)
-            rows.append((c.morph_h(t), m["area"] / 1e3, m["R"], m["ch05"], m["rsd"]))
+            rows.append((c.morph_h(t), m["area"] / 1e3, m["R"], m["ch05"], m["rsd"] / max(m["rmean"], 1e-9)))
         r = np.array(rows)
         for a, col in zip(axs, (1, 2, 3, 4)):
             a.plot(r[:, 0], r[:, col], "o-", label=lab.split("(")[0])
     for a, yl in zip(axs, (T("陸化 (10³ m²)", "land (10³ m²)"), T("最大半径 R (m)", "max radius R (m)"),
                             T("分流路の本数(0.5 R の円弧)", "channels (arc at 0.5 R)"),
-                            T("汀線半径の標準偏差 (m)", "SD of shoreline radius (m)"))):
+                            T("凹凸比(汀線半径の標準偏差 / 平均)", "rugosity (SD / mean of shoreline radius)"))):
         a.set_ylabel(yl)
         a.set_xlabel(T("地形時間 (h)", "landform time (h)"))
         a.grid(alpha=0.3)

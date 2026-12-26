@@ -945,7 +945,7 @@ bs_eps_s を大きく(0.02 → 0.05)するのが第一の対処です(仕組み�
 
 ## 波浪による沿岸漂砂(fn_wave)
 
-河川の土砂だけでは、デルタは鳥趾状(ケース単体)か扇状(平均)にしかなりません。
+河川の土砂だけでできるデルタは、ローブと分流路で汀線が入り組んだ形(ケース単体)か、扇状(複数の実現の平均)です。
 弧状・カスプ状のデルタや汀線の均しを作るのは、砕波帯で波が起こす**沿岸漂砂**です
 (河川の砂の供給 Q_r と、波が河口の両側へ運び去れる最大の量 Q_w の比 R = Q_r/Q_w で形が決まる。設計の正本は
 [docs/wave_plan.md](../wave_plan.md)、決定は developer.md §84.15)。この簡易モードは波を
@@ -1401,7 +1401,7 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
 | 天然ダムの形成と越流による決壊 | f_dbed=3 + f_dbres=3(f_dbimm=1、db_immexp=2)+ 掃流砂 f_fluvial | — | — | — | 0.01〜0.1 | 35 | 発生は f_slide(湛水域があるので f_slide_seep=1)か fn_dbinit、崩壊土塊の水は f_dbwet=3。決壊の速さは湛水量・下流の法面の勾配・粒径と、緩い区間の土砂を運ぶ式(fluv_taufac 0.5〜0.7 など)に敏感([適用例](geomorph_applications.md#7-天然ダムの形成と決壊)・[examples/debris_dam](../../examples/debris_dam/README.md)) |
 | 簡易土石流(校正重視) | f_dbed=1 + f_dbres=1 | — | — | — | — | 30〜35 | δe・δd で到達距離を校正 |
 | 砂床河川の河床変動 | f_fluvial(+ f_suspend) | — | — | — | 0.0003〜0.001 | — | 浮遊砂の寄与が大きい |
-| 河口デルタ | f_fluvial(容量給砂)+ f_suspend(流入濃度)+ f_bedfines + fluv_slope + f_repose(+ f_fixation) | — | — | — | 砂 0.0005、泥は susp_wf = 1e-3 m/s を直接 | 30 | 海は通常セル+初期水位。泥の濃度 0.0002〜0.001 が扇状と鳥趾状を分ける。morfac 100〜200。examples/delta |
+| 河口デルタ | f_fluvial(容量給砂)+ f_suspend(流入濃度)+ f_bedfines + fluv_slope + f_repose(+ f_fixation) | — | — | — | 砂 0.0005、泥は susp_wf = 1e-3 m/s を直接 | 30 | 海は通常セル+初期水位。泥の濃度を 0.0002 から 0.001 へ上げると、汀線が入り組む。morfac 100〜200。examples/delta |
 | 礫床河川の河床変動 | f_fluvial | — | — | — | 0.02〜0.1 | — | 掃流砂が主 |
 | 長期地形発達 | f_creep + f_wthr + f_uplift | — | — | — | — | — | creep_d 3.2e-11〜1.6e-9 m²/s(0.001〜0.05 m²/yr)、wthr_p0 10〜100 mm/kyr、uplift0 0.1〜5 mm/yr。morfac と組で |
 | 山地渓流の岩盤下刻 | f_fluvial + f_rockinc(+ f_wthr + f_uplift + f_creep) | — | — | — | 0.01〜0.1 | — | H* は礫径〜河床の起伏(数 cm〜数十 cm)。k_p・τ_c は校正(急勾配の τ_b は既定の f_opening_dynamic = 3 で等流の釣り合いに合う)。裸岩は土層 0 の分布で。斜面の土層の供給は creep_hstar > 0 のクリープで(H_c は校正)。docs/mountain_stream_plan.md |

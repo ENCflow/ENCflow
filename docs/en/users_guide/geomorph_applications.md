@@ -141,11 +141,13 @@ where sand is deposited" in the [limits of the edge-depth cap](dry_head_cap.md#4
 morfac 100-200 for 1000-4000 h of morphological time (a 1000 m wide delta from
 a 30 m wide channel needs about 4000 h and 1e6 m3 of supply; the domain should
 extend 1500 m seaward and +-1300 m sideways). Expected behaviour: the more mud,
-the fewer and longer the distributaries (bird-foot); the less mud, the more
-distributaries in a fan. The shape differs between realisations (the
-instability of the bifurcation amplifies round-off) while the integrated
-quantities do not, so argue with the statistics of several realisations with
-a few cm of noise on the bed. To look at the persistence of distributaries,
+the more ragged the shoreline, with lobes and the troughs of abandoned distributaries;
+the less mud, the closer the delta is to a semicircular fan. At the same volume of deposit
+the number of distributaries is nearly the same, and a bird-foot, with a few long
+distributaries reaching offshore, does not appear in the example (stage 2). The shape
+differs between realisations (the instability of the bifurcation amplifies round-off; the
+volume of the deposit hardly changes), so argue with the statistics of several realisations
+with a few cm of noise on the bed. To look at the persistence of distributaries,
 combine alternating floods and low flows with `f_fixation=1`, set `fix_tdec`
 (decay while submerged) to about the duration of a flood and `fix_ctau_bank`
 below the bed c_tau (without the decay an exposed bar becomes permanent and the
