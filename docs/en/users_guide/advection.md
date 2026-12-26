@@ -764,8 +764,8 @@ diffusion remains even with MUSCL; with the rearrangement it is zero in flows
 along an axis and at 45°. Use it in computations where suspended sediment moves
 the bed ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)).
 
-Groundwater transport is not covered (it stays first-order upwind; design and
-verification in developer.md §78).
+Neither setting acts on the transport with the groundwater (it stays first-order
+upwind; design and verification in developer.md §78 and §252).
 
 ## 8. Values other than the defaults
 

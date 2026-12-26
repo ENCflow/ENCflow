@@ -158,11 +158,11 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "63431378a154b5a3584eec27e7c50ea737a843f109ab7ef062208a4a2684be69",
-      "target_sha256": "3ebe01780a35fa08e64c6e6e2f120f42037bcff3fe682f380f65c0faac7fa2e4",
+      "source_sha256": "d67b98bf466c5cb74c1d861ec84931154187fb74145488c1d7b47ede34f1782f",
+      "target_sha256": "0a086d1237c1532cd0549738ab67b593f3342ce6371225d5c3322a5dd2584cfe",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/advection_dispersion.md",
