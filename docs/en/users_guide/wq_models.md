@@ -697,12 +697,14 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   | Cells (along the flow × across) | 1–4 km downstream | 5–10 km downstream |
   |---|---|---|
   | 8 m × 8 m (as on the map) | 2.53 $`h\,u_*`$ | 1.70 $`h\,u_*`$ |
+  | 8 m × 8 m (the same, `f_scalar_flux = 1`) | 0.94 $`h\,u_*`$ | 0.74 $`h\,u_*`$ |
   | 32 m × 8 m (straightened) | 1.37 $`h\,u_*`$ | 0.98 $`h\,u_*`$ |
   | 16 m × 4 m (straightened) | 0.77 $`h\,u_*`$ | 0.66 $`h\,u_*`$ |
   | 16 m × 2 m (straightened) | 0.61 $`h\,u_*`$ | 0.60 $`h\,u_*`$ |
 
   The square cells of 8 m are 3 times the depth, 4 times the upper limit above. The narrower the plume of the substance, the
-  stronger the numerical diffusion. Keep the aspect ratio of the cells within 4. On cells that are not square, the water level and
+  stronger the numerical diffusion. Rearranging the discharge that carries the substance (`f_scalar_flux = 1`, §1.2) reduces the part
+  of the numerical diffusion to 20 % or less on the same grid. Keep the aspect ratio of the cells within 4. On cells that are not square, the water level and
   the velocity distribution of a river are shifted, and the error grows with the length of the cells along the flow
   ([Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules)).
 - **Adding only the missing mixing**: choose the mixing across the river so that it gives the guide value together with the
@@ -726,7 +728,9 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   depends strongly on the cell size, because the numerical diffusion of the grid stands in for the missing dispersion. In the example
   canal_tracer, on cells of 4 m × 2 m, 4 m × 1 m and 2 m × 1 m (along the flow × across), the peaks at 0.9–2.7 km scattered over
   1.02–1.08, 1.29–1.49 and 1.47–1.77 times the measured values without the dispersion. With it they came together at 0.74–0.90,
-  0.84–0.92 and 0.82–0.90 times.
+  0.84–0.92 and 0.82–0.90 times. When the grid cannot be made that fine, turn on the dispersion and also rearrange the discharge that
+  carries the substance (`f_scalar_flux = 1`, §1.2): the same cells of 4 m × 2 m then gave 1.00–1.12 times. Rearranging without the
+  dispersion moves the peaks away from the measurement, to 1.67–2.04 times.
 - **Comparing grids without the dispersion**: the peak does not change in one direction as the grid is refined. In the same canal,
   the peak at 2.7 km was 1.54, 0.86 and 1.29 times the measured value with cells of 4, 2 and 1 m across the canal (4 m along the
   flow; computed without the momentum advection). Similar values on two grids do not show that the result is close to the right one.

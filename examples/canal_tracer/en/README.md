@@ -30,6 +30,9 @@ difference over the depth (the dispersion).
   [river dispersion](../../../docs/en/users_guide/wq.md#river-dispersion-wq_disp_l-wq_disp_t) (`wq_disp_l`, `wq_disp_t`). On
   three grids, the peaks at 0.9-2.7 km scatter over 1.0-1.8 times the measured ones without it and come together at
   0.74-0.92 times with it. The arrival times agree within 5 %.
+- **When the discharge that carries the substance is rearranged as well (`f_scalar_flux = 1`), the peak comes closer to the
+  measurement.** The numerical diffusion across the canal disappears. On the same cells of 4 m × 2 m, the peaks at 0.9-5.5 km
+  are 1.00-1.12 times the measured ones and the passage times at 0.9-2.7 km 0.94-0.98 times.
 - **A substance that enters at the left bank stays concentrated there.** At 0.3 km the concentration at the left bank is about
   twice that at the centre after a release on a line across the canal. From 1.8 km on the difference is less than 10 %.
 
@@ -151,11 +154,11 @@ cd examples/canal_tracer
 make                # link to the executable, input and settings (make_init.py)
 make run            # test 8, test 9, the release at the left bank and test 8 with the dispersion
 make figs tables    # figures (Japanese and English) and tables (English)
-make sens           # the 13 cases of the sensitivity study (optional; "Sensitivity" and "Computations with the dispersion")
+make sens           # the 15 cases of the sensitivity study (optional; "Sensitivity" and "Computations with the dispersion")
 ```
 
-On a computer with 4 cores (Xeon 2.1 GHz, 4 threads), `make run` takes about 1 hour, `make sens` about 2 hours
-(estimated from short runs) and `make tables` about 2 minutes. The results do not depend on the number of threads.
+On a computer with 4 cores (Xeon 2.1 GHz, 4 threads), `make run` takes about 1 hour, `make sens` about 2 and a half
+hours (estimated from short runs) and `make tables` about 2 minutes. The results do not depend on the number of threads.
 
 The results are written to `result_<case>/` and the screen output to `Screen_<case>.log`. `plot_results.py` uses only the
 finished cases for the figures and tables. The measured values in `data_godfrey1970/` are part of the example, so the
@@ -388,7 +391,10 @@ concentrations.
 ```
 
 Only these two lines differ between the runs on the three grids of `t8`, `dy1` and `fine` and those with the dispersion
-(`t8_disp`, `dy1_disp`, `fine_disp`).
+(`t8_disp`, `dy1_disp`, `fine_disp`). The two cases whose names end in `_flux` are `t8` and `t8_disp` with the discharge that
+carries the substance rearranged (`f_scalar_flux = 1` in `&list_enc`;
+[explanation](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)). This setting leaves the water computation as it
+is and carries the substance without the discharges that only go back and forth between neighbouring rows.
 
 **Table 8. Without and with the dispersion** (test 8; peak concentration and passage time as ratios to the measurement)
 
@@ -400,22 +406,35 @@ Only these two lines differ between the runs on the three grids of `t8`, `dy1` a
 | `dy1_disp` | 4 m × 1 m | yes | 0.70 | 0.88 | 0.92 | 0.84 | - | 1.17 | 1.21 | 1.20 | 0.29 | 0.47 |
 | `fine` | 2 m × 1 m | no | 0.99 | 1.63 | 1.77 | 1.47 | - | 0.67 | 0.77 | 0.85 | 0.31 | 0.04 |
 | `fine_disp` | 2 m × 1 m | yes | 0.73 | 0.89 | 0.90 | 0.82 | - | 1.21 | 1.21 | 1.19 | 0.33 | 0.43 |
+| `t8_flux` | 4 m × 2 m (rearranged) | no | 0.96 | 1.67 | 2.04 | 1.92 | 1.52 | 0.53 | 0.55 | 0.63 | 0.21 | 0.07 |
+| `t8_disp_flux` | 4 m × 2 m (rearranged) | yes | 0.71 | 1.00 | 1.12 | 1.06 | 1.12 | 0.97 | 0.94 | 0.98 | 0.24 | 0.39 |
 
-- **With the dispersion, the peak is nearly the same on every grid.** The peaks at 0.9-2.7 km scatter over 1.02-1.77 times the
-  measured ones without it and lie at 0.74-0.92 times with it.
+- **With the dispersion, the peak is nearly the same on every grid.** On the three grids, the peaks at 0.9-2.7 km scatter over
+  1.02-1.77 times the measured ones without it and lie at 0.74-0.92 times with it.
 - **The rise of the concentration comes closer to the measured shape.** Without the dispersion the front of the substance
-  arrives abruptly (top row of the figure). The passage times at 0.9-2.7 km are 0.67-1.00 times the measured ones without it
-  and 0.97-1.33 times with it.
+  arrives abruptly (top row of the figure). On the same three grids, the passage times at 0.9-2.7 km are 0.67-1.00 times the
+  measured ones without it and 0.97-1.33 times with it.
 - **The peaks come out 8-26 % low mainly because the numerical diffusion of the grid is added to the given mixing.** Compared
   with the given values ($`0.24\,h\,u_*`$ across and 0.37 m²/s along the flow), the mixing that the computation actually has is
   2.4 times across and 1.5 times along the flow on cells of 4 m × 2 m, and still 1.4 and 1.2 times on cells of 2 m × 1 m. The
   auxiliary solution in the velocity distribution of `fine`, mixed only with the two coefficients from the literature, gives
   peaks of 0.96-1.04 times.
+- **When the discharge that carries the substance is rearranged as well (`t8_disp_flux`), the coarse grid comes close to the
+  measurement.** The mixing that the computation actually has equals the given value across the canal ($`0.24\,h\,u_*`$) and is
+  close to it along the flow (0.39 m²/s), because the canal follows an axis of the grid and the numerical diffusion across it
+  disappears. The peaks at 0.9-5.5 km are 1.00-1.12 times the measured ones and the passage times at 0.9-2.7 km 0.94-0.98
+  times. This is closer than `fine_disp`, whose cells are half as large in both directions (and which leaves out the momentum
+  advection).
+- **Rearranging without the dispersion (`t8_flux`) moves the result away from the measurement.** The peaks at 0.9-2.7 km are
+  1.7-2.0 times and the passage times 0.5-0.6 times. The peaks of `t8`, without the rearrangement, are close to the measurement
+  because the numerical diffusion of the grid stands in for the missing dispersion. Turn on the dispersion, too, whenever you
+  rearrange.
 - **At 0.30 km the peak becomes too low**, 0.64-0.73 times. Shortly after the release the substance is probably not
   yet mixed over the depth, so the spreading by the velocity difference has not yet taken the form of a dispersion (an
   assumption).
-- **At 5.5 km the peak is 1.30 times the measured one even with the dispersion**, because the velocity near the banks does not
-  match in the downstream sections (row 2 of Table 5).
+- **At 5.5 km the peak is 1.30 times the measured one even with the dispersion (`t8_disp`)**, because the velocity near the
+  banks does not match in the downstream sections (row 2 of Table 5) and because the mixing across the canal is too fast.
+  Rearranging the carrying discharge removes the excess mixing, and the peak becomes 1.12 times.
 
 The measured peaks of the two tests themselves differ by a factor of 1.1-1.2 (Table 3, without 0.30 km). Test 9 and the release at
 the left bank are computed without the dispersion.
@@ -424,9 +443,10 @@ the left bank are computed without the dispersion.
 
 - **Arrival time**: first fit the roughness to the discharge and the depth (or the fall of the water surface). The arrival
   time follows from the velocity. Its error in this example was 3-9 % (without 0.30 km).
-- **Peak concentration**: when the release is shorter than about 10 minutes, turn on the dispersion and make the cells across
-  the flow finer than the depth ("Computations with the dispersion"). Without it the result depends on the cell size. In this
-  example, the cell size alone changed the peaks at 0.9-2.7 km between 0.75 and 1.77 times the measured ones.
+- **Peak concentration**: when the release is shorter than about 10 minutes, turn on the dispersion and either make the cells
+  across the flow finer than the depth or rearrange the discharge that carries the substance (`f_scalar_flux = 1`;
+  "Computations with the dispersion"). Without the dispersion the result depends on the cell size. In this example, the cell
+  size alone changed the peaks at 0.9-2.7 km between 0.75 and 1.77 times the measured ones.
 - **Long releases**: when the release lasts 10 minutes or more, this dispersion changes the peak by less than 10 %
   ([table in the explanation](../../../docs/en/users_guide/wq_models.md#71-how-a-substance-spreads-in-rivers-and-lakes)).
 - **Position of the intake**: a substance that enters at one bank stays concentrated at that bank for several kilometres.
@@ -441,7 +461,10 @@ the left bank are computed without the dispersion.
   diffusion of the grid supplies part of the missing dispersion. This is also one reason why the peaks of tests 8 and 9 are
   close to the measurement.
 - **With the dispersion, the numerical diffusion of the grid is still added.** In this canal, 1.6 m deep, the mixing across is
-  2.4 times the given value on cells of 2 m across and 1.2-1.4 times on cells of 1 m, and the peaks come out low.
+  2.4 times the given value on cells of 2 m across and 1.2-1.4 times on cells of 1 m, and the peaks come out low. Rearranging
+  the discharge that carries the substance removes the part across the canal, because the flow follows an axis of the grid. In a
+  river that flows obliquely, a part remains
+  ([limits in the explanation](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)).
 - **Only a straight canal was tested.** In natural rivers, bends, pools and stagnant zones hold the substance back and
   lengthen the passage time. The peak from the empirical relation for natural rivers (Jobson 1996) is only 0.27-0.43 times
   the value measured in this canal. The accuracy found here does not carry over to natural rivers.

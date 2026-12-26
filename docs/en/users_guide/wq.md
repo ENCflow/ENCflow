@@ -400,8 +400,10 @@ peak is about 3 times as high.
   factors were 1.3 and 1.2. In a river about 200 m wide (example missouri_dye; 2.7 m deep, n = 0.015), a run given
   `wq_disp_t` = 0.6 on cells of 16 m along the flow × 4 m across mixed as strongly as 0.77 at 1–4 km downstream
   and 0.66 at 5–10 km. `f_scalar_flux = 1` in `&list_enc` (default 0) reduces the numerical diffusion across the flow (zero in
-  flows along a grid axis or at 45°; [§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). The two
-  examples do not use it.
+  flows along a grid axis or at 45°; [§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). The
+  values up to here are without it. With 1, the factors of 1.5 and 2.4 above, on cells of 4 m × 2 m in canal_tracer, become 1.04
+  and 1.0. When the river of the example missouri_dye is computed on square cells of 8 m without being straightened, the mixing
+  at work is 2.53 and 1.70, and with 1 it falls to 0.94 and 0.74.
 - Where a river one cell wide bends on the grid, the numerical diffusion of the advection becomes large.
   In the river of [test/wqdisp](../../../test/wqdisp/en/README.md) that repeats two cells east and one cell
   northeast (cells of 50 m, 1.2 m/s), it added about 18 m²/s on balance, and the peak 10 km downstream was
@@ -412,8 +414,9 @@ peak is about 3 times as high.
   few cells.
 - For about 100 depths downstream of the release, the substance is not yet mixed over the depth, and this
   form cannot represent it.
-- It acts only on the transport of water quality, not on suspended sediment, the salt-water layer or
-  driftwood.
+- It acts only on the transport of water quality. For suspended sediment, use
+  [`susp_disp_l` and `susp_disp_t`](sediment.md#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t).
+  It does not act on the salt-water layer or driftwood.
 
 Examples: [test/wqdisp](../../../test/wqdisp/en/README.md) (comparison with the theory of the spreading and
 with the one-dimensional analytical solution),

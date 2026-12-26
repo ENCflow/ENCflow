@@ -528,6 +528,31 @@ MUSCL depend on the size of the cloud.
 | 35° | 0.218 → 0.058 | 0.031 → 0.008 | 0.501 → 0.589 | 0.052 → 0.076 |
 | 45° | 0.146 → 0 | 0.016 → 0 | 0.511 → 0.657 | 0.055 → 0.097 |
 
+In a real river, too, the result comes closer to the measurement. The example
+[missouri_dye](../../../examples/missouri_dye/en/README.md#sensitivity) follows a
+dye released continuously at one point of a large, gently curving river (about
+200 m wide, 2.7 m deep) and compares its spread with measurements down to 10 km.
+With the river as on the map, square cells of 8 m and the published value of the
+lateral mixing (0.6 h u\*), the standard deviation of the plume is 1.50 times the
+measured one without the rearrangement and 1.03 times with it.
+
+For a substance released in a short time, the result comes closer when the
+dispersion along the flow is given as well. The example
+[canal_tracer](../../../examples/canal_tracer/en/README.md#computations-with-the-dispersion)
+computes the concentration of a substance released for 1 minute into a straight
+canal (about 24 m wide, 1.6 m deep) on cells of 4 m × 2 m and compares it with
+measurements. The table gives the peaks at 0.9 to 5.5 km as ratios to the
+measured ones.
+
+| [River dispersion](wq.md#river-dispersion-wq_disp_l-wq_disp_t) | Not rearranged | Rearranged |
+|---|---|---|
+| given (values from the literature) | 0.74 to 1.30 | 1.00 to 1.12 |
+| not given | 1.02 to 1.53 | 1.52 to 2.04 |
+
+Without the dispersion, rearranging moves the result away from the
+measurement, because the numerical diffusion of the grid had been standing in
+for the missing dispersion.
+
 How to use it:
 
 - **Set it to 1 in computations where suspended sediment moves the bed.** The
@@ -552,6 +577,9 @@ How to use it:
   for suspended sediment and
   [`wq_disp_t`](wq.md#river-dispersion-wq_disp_l-wq_disp_t) for water
   quality.
+- **If you look at the peak and the passage time of a substance released in a
+  short time, also give the dispersion along the flow (`wq_disp_l`).** Without
+  it the peak comes out too high and the passage too short (table above).
 - Only the distribution of the discharge changes, so keep `f_scalar_scheme` at
   its default of 3.
 - The computing time increases by about 6 % in the example

@@ -275,11 +275,11 @@
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
       "target": "docs/en/users_guide/diagonal_diffusion.md",
-      "source_sha256": "cbda1fb000373ec736bc3d4a3457e37b63ba6e959138cbc2e45bafb79f981f4c",
-      "target_sha256": "d03e152c3f8c9bc75f32a087a5f8e6267e63fea7ce5a3a5632a385e447294700",
+      "source_sha256": "0b96833adc0b556d5b273d7d94bbbf9ecd788b8aef999eabebf51a817f63325d",
+      "target_sha256": "ffc3506e8e832cca29206ee439ec88f7bf658b315696f380c04be14bae8cecf3",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/diagratio.md",
@@ -734,29 +734,29 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "a2a9b6379506ef8ad867eb7d30da779ba2c84d668bb264d7912e2e69088dcfb0",
-      "target_sha256": "a2a11503c2d3eac65cb0c268bea86a60cb18ec4a9fadd9587182709f5990617e",
+      "source_sha256": "fb2990ffc38d345e55fbccefe970295f7d9a4abe567869b6408db56ea9acb224",
+      "target_sha256": "ff6981cfbe3331f6a841709fd59409c1970d7acb1c738a12c7f8118debf94dcd",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "b0ae06a1d4bb4d4c012675f441ea1b684f9c0c9ed9eb8b8c6851be829590f6d9",
-      "target_sha256": "c716882c77abd669a8abf3dcd73e8a22205bb354d2d21b87daf2e49ea6314ccf",
+      "source_sha256": "f4beb3924a685c2a18690d1b31d4be388388eb263e3a73d05dcc618b93945c04",
+      "target_sha256": "e715db96c3b6064ab740d9ce51d6c2536188712548c41b000fc45cc40d442ee1",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "e7674b4df3ef2549abaf951de0f200b9b8649478d81e60387a4e0511b4f89876",
-      "target_sha256": "d132ca64e3569d63023249f370f93a8dae436f6e1fc2dcfd1b0250ae58ea3bc0",
+      "source_sha256": "e49f5b2b1b258e942e62f3c0fda55086ac1061580b66b0786877337a5a71e018",
+      "target_sha256": "302270da50ddd880456eeb7a570ab31b8a453e5ad9d7e76f6326f75febfac944",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/windows.md",
@@ -1049,11 +1049,11 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "73c2afae667d47b4d9675a28e8adf9586a460cb44324f86f95ae8582f0b02c09",
-      "target_sha256": "edf8b326e761b52b3e813098e01047532f56e10c3ddf506db9db5516f52e1ee7",
-      "reviewer": "Claude (AI assistant; after merging main, compared the merged paragraphs and rows in Japanese and English)",
+      "source_sha256": "243b638819d742751d6735a318845809091e6a2c2d0b820cf8226d09cc58d6c1",
+      "target_sha256": "5081dd1686fc2bdf7f1aa9a0451ce5522209fa1a04ee0e5d857b50e48684d167",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/ashfall_lahar/README.md",
@@ -1679,11 +1679,11 @@
     {
       "source": "examples/breach_mississippi/README.md",
       "target": "examples/breach_mississippi/en/README.md",
-      "source_sha256": "7c0d2f188e3256fbc25ca87e632c2efe8cb74b34d68cd87cbafc6ddbaf62ec60",
-      "target_sha256": "5bd09590e48cf259f44eae0d2200bcf97c2a3e87ac7bf4bcc20c7007bf1c48d7",
+      "source_sha256": "6d50b59d6940c3e40d6fd2a1e56293c75489a1f40cddc56513c18ca8914ec36e",
+      "target_sha256": "82ed83c82ef5f5461c4442f38e417fecb64042786d951abc0f3af797b524bd03",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/breach_mississippi/figs/bed.webp",
@@ -1787,11 +1787,11 @@
     {
       "source": "examples/canal_tracer/README.md",
       "target": "examples/canal_tracer/en/README.md",
-      "source_sha256": "36221071f78af5023d2a64a0913966185a4d68d17cf63a606124470ac885b263",
-      "target_sha256": "79d2e8252f220157e31f997862678aef552420af2cc95ad8b6b1252be4055124",
-      "reviewer": "Claude (Claude Code session; compared the added link to the advection-dispersion primer)",
+      "source_sha256": "da130fd617f960e8761d76ce107f61e09796ea7959f41bee4006ec5458b3864e",
+      "target_sha256": "60fccf12c78faa07151200c3cc6e5ce47438623d36f1ae59b0d8a53f003805e9",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/canal_tracer/figs/disp.svg",
@@ -4541,11 +4541,11 @@
     {
       "source": "examples/missouri_dye/README.md",
       "target": "examples/missouri_dye/en/README.md",
-      "source_sha256": "0f540147f6f7a62380aabfaed1420769f391450885fc522efc0769d8ba627784",
-      "target_sha256": "488960af9d829cc51123a7f6d06e239afbba768a70785b0b5dd9d855707338b3",
-      "reviewer": "Claude (Claude Code session; compared the added link to the advection-dispersion primer)",
+      "source_sha256": "58ed0d757f8752a94b1fbda12d90a813e63c03b0e85ed5f599fd2f3f92986581",
+      "target_sha256": "5b8cc3402985cd5182e8969a11d7b2a25fdc2120198690c26680dba58abf855a",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/missouri_dye/figs/grid.svg",

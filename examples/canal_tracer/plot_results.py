@@ -93,6 +93,7 @@ CHANGE = {"t8": "base, to 5.5 km", "flat": "uniform roughness, to 5.5 km", "shor
           "dy1": "noadv, cells of 1 m across", "dy4": "noadv, cells of 4 m across", "fine": "noadv, cells of 2 m along and 1 m across"}
 # 分散の有無の組: (分散なし, 分散あり, 格子の幅 流れの方向 × 横断)
 PAIRS = (("t8", "t8_disp", "4 × 2 m"), ("dy1", "dy1_disp", "4 × 1 m"), ("fine", "fine_disp", "2 × 1 m"))
+FLUX = (("t8_flux", "t8_disp_flux", "4 × 2 m, f_scalar_flux = 1"),)       # 物質を運ぶ流量を組み替えた組(表 8 だけに載せる)
 
 
 def savefig(fig, name):
@@ -318,9 +319,9 @@ def tables():
          ["Test", "Distance (km)"] + names, [first(k) + cells(m, "passage", ".1f", 1 / 60) for k, m in val.items()])
     print("\nPeak by the empirical relation of Jobson (1996), ratio to the measurement: " + ", ".join(
         f"test {t} {x / KM:.2f} km {jobson(t, m[0]['t_peak']) / m[0]['peak']:.2f}" for (t, x), m in val.items()))
-    done, mixing = (["t8"] if 8 in q else []) + [k for k in mi.SENS if finished(k) and not mi.SENS[k]["disp"]], {}
-    pairs = [p for p in PAIRS if finished(p[0]) and finished(p[1])]
-    for k in done + [p[1] for p in pairs]:
+    done, mixing = (["t8"] if 8 in q else []) + [k for k in mi.SENS if finished(k) and not (mi.SENS[k]["disp"] or mi.SENS[k]["flux"])], {}
+    pairs = [p for p in PAIRS + FLUX if finished(p[0]) and finished(p[1])]
+    for k in done + [k for p in pairs for k in p[:2] if k not in done]:
         mixing[k] = grid_mixing(k)
         print(f"{k}: the auxiliary solution with the fitted mixing gives {mixing[k][2].min():.2f}-{mixing[k][2].max():.2f} times the "
               "peaks and passage times of ENCflow", file=sys.stderr)

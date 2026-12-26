@@ -3,7 +3,8 @@
 #   make run      試験 8(t8)と試験 9(t9)、岸からの流入(bank)、流れの方向の分散を入れた試験 8(t8_disp)を、投入の断面から
 #                 5.5 km 先まで計算する
 #   make sens     感度: 岸の粗度(flat。5.5 km 先まで)と、2.7 km 先までの短い区間で混合係数・輸送のスキーム・格子の幅を
-#                 変えたもの、細かい格子に分散を入れたもの(13 ケース)
+#                 変えたもの、細かい格子に分散を入れたもの、物質を運ぶ流量を組み替えたもの(名前が _flux で終わる 2 ケース。
+#                 5.5 km 先まで)の 15 ケース
 #   make figs     図(日英。plot_results.py)
 #   make tables   数表(英語。plot_results.py tables。約 2 分)
 #   make clean    リンクと生成物を削除する(data_godfrey1970/ は残す)
@@ -13,7 +14,7 @@ TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
 RUNS	= t8 t9 bank t8_disp
-SENS	= flat short mix0 mix06 upwind noadv dx2 dx8 dy1 dy4 fine dy1_disp fine_disp
+SENS	= flat short mix0 mix06 upwind noadv dx2 dx8 dy1 dy4 fine dy1_disp fine_disp t8_flux t8_disp_flux
 
 all: links inputs
 

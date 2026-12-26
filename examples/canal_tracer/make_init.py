@@ -21,6 +21,7 @@
     dy1・dy4     横断の格子幅を 1・4 m にする
     fine         流れの方向 2 m × 横断 1 m にする(両方の向きの数値拡散を小さくする)
   dy1_disp・fine_disp  dy1・fine に、t8_disp と同じ分散を入れる
+  t8_flux・t8_disp_flux  t8・t8_disp で、物質を運ぶ流量を、隣の列と混ざらないように組み替える(f_scalar_flux = 1)
   param.txt は t8 の注釈付きの雛形で、ほかのケースの param_<ケース>.txt は、時間刻み・入力・結果・境界の水位・水質の行を
   差し替えて書く(分散を入れるケースは、wq_diff の行を wq_disp_l・wq_disp_t の 2 行に替える)。
 
@@ -70,7 +71,7 @@ T_AFTER = {18000: 9600.0, 9000: 4800.0}    # 投入の後に計算する時間 (
 DROP = {18000: 0.0, 9000: -0.0261}         # 下流端の水位の、実測の落差からの差 (m。短い区間は t8 の計算の水位に合わせる)
 
 BASE = {"test": 8, "reach": 18000, "dx": 4.0, "dy": 2.0, "dt": 0.3, "mix": MIX, "scheme": 3, "source": "source.txt",
-        "bank_rn": True, "rn": RN, "eq": 0, "disp": False}
+        "bank_rn": True, "rn": RN, "eq": 0, "disp": False, "flux": 0}       # flux は f_scalar_flux
 SHORT = dict(BASE, reach=9000)
 NOADV = dict(SHORT, eq=1)
 CASES = {"t8": BASE, "t9": dict(BASE, test=9), "bank": dict(BASE, source="source_bank.txt"), "t8_disp": dict(BASE, disp=True)}
@@ -79,6 +80,7 @@ SENS = {"flat": dict(BASE, bank_rn=False, rn=0.0212), "short": SHORT,           
         "noadv": NOADV, "dx2": dict(NOADV, dx=2.0, dt=0.25), "dx8": dict(NOADV, dx=8.0),
         "dy1": dict(NOADV, dy=1.0, dt=0.15), "dy4": dict(NOADV, dy=4.0, dt=0.5), "fine": dict(NOADV, dx=2.0, dy=1.0, dt=0.15)}
 SENS.update({k + "_disp": dict(SENS[k], disp=True) for k in ("dy1", "fine")})
+SENS.update({k + "_flux": dict(CASES[k], flux=1) for k in ("t8", "t8_disp")})
 ALL = {**CASES, **SENS}
 TITLE = {"t8": "試験 8(25.5 m3/s)、5.5 km 先まで", "t9": "試験 9(26.9 m3/s)、5.5 km 先まで",
          "bank": "応用: 左岸からの流入、5.5 km 先まで",
@@ -90,7 +92,9 @@ TITLE = {"t8": "試験 8(25.5 m3/s)、5.5 km 先まで", "t9": "試験 9(26.9 m3
          "dy1": "感度: 移流項なし、横断の格子幅 1 m", "dy4": "感度: 移流項なし、横断の格子幅 4 m",
          "fine": "感度: 移流項なし、流れの方向 2 m × 横断 1 m",
          "dy1_disp": "感度: 移流項なし、横断の格子幅 1 m、水深方向の流速差による分散あり",
-         "fine_disp": "感度: 移流項なし、流れの方向 2 m × 横断 1 m、水深方向の流速差による分散あり"}
+         "fine_disp": "感度: 移流項なし、流れの方向 2 m × 横断 1 m、水深方向の流速差による分散あり",
+         "t8_flux": "感度: 物質を運ぶ流量を組み替える、5.5 km 先まで",
+         "t8_disp_flux": "感度: 物質を運ぶ流量を組み替える、水深方向の流速差による分散あり、5.5 km 先まで"}
 
 
 def read_table(name):
@@ -268,6 +272,8 @@ def write_param(name, opt):
                 line = line.ljust(max(col, len(line) + 1)) + "! " + com.strip()
             done.add(key)
         out.append(line)
+        if key == "f_scalar_scheme" and opt["flux"]:     # 運ぶ流量の組み替え
+            out.append("  f_scalar_flux = 1         ! 物質を運ぶ流量: 流れに沿うリンクへ組み替えて、横断の数値拡散を減らす(既定は 0)")
     if set(val) - done:
         sys.exit(f"make_init.py: param.txt has no line for {sorted(set(val) - done)}")
     if name == "t8":                                     # t8 は param.txt をそのまま使う(値の照合だけ)
