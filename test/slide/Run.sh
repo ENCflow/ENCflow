@@ -11,7 +11,7 @@
 #   f_slide_seep(浸透力を全水頭の勾配で)・slide_dmax(深さの上限)・f_slide_wet(間隙水圧の崩壊に限る)・
 #   f_slide_noflow(濃い混合体の下を判定しない。薄い膜の下は判定する)。安全率の出力を式の値と比べる
 #   (Check_slide_fs.py。developer.md §28.19・§28.24)
-# 構成9(同じく make_fs.py の fs_flat): 判定するセルのない平らな地形で、計算が終わりの表示まで進む(developer.md §255)
+# 構成9(同じく make_fs.py の fs_flat): 判定するセルのない平らな地形で、計算が終わりの表示まで進む(developer.md §256)
 # 実行後の save/, save_fs/ などは *_serial/ にも複製する(Run_MPI.sh 用)
 
 sdir=$(dirname "$(readlink -f "$0")")
@@ -66,7 +66,7 @@ echo ""
 python3 "$sdir/Check_slide.py" save_wetdry wet Screen_wetdry.log 0.0 || rc=1
 rm -rf save_wetdry_serial && cp -r save_wetdry save_wetdry_serial
 
-# 構成5〜9: 斜面安定判定の選択子(developer.md §28.19)と、判定するセルのない地形(§255)。安全率の出力(bil)も Run_MPI.sh 用に複製する
+# 構成5〜9: 斜面安定判定の選択子(developer.md §28.19)と、判定するセルのない地形(§256)。安全率の出力(bil)も Run_MPI.sh 用に複製する
 python3 "$sdir/make_fs.py" || exit 1
 for c in $(python3 "$sdir/make_fs.py" list); do
     echo "--- $c"

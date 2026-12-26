@@ -290,6 +290,6 @@ python3 Fig.py    # figures (needs matplotlib and numpy); python3 Fig.py en for 
 - [test/dambreak](../../dambreak/en/README.md): the plane dam break on square cells (comparison of the advection schemes)
 - [test/rivsect](../../rivsect/en/README.md): the uniform flow of a river with sloping banks represented by a few cells
 - [developer.md §246](../../../docs/developer/246.md): derivation of the formulas for diagonal edges and comparison with other options
-- [developer.md §255](../../../docs/developer/255.md): how the discharges and widths of links are compared, and comparison with other options
+- [developer.md §256](../../../docs/developer/256.md): how the discharges and widths of links are compared, and comparison with other options
 
 [^stoker]: Stoker, J. J. (1957) *Water Waves: The Mathematical Theory with Applications*. Interscience Publishers, New York.

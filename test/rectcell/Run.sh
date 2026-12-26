@@ -1,5 +1,5 @@
 #!/bin/bash
-# rectcell: 正方形でないセル(Δx ≠ Δy)の移流項の検定(逐次実行。developer.md §246・§255.2)
+# rectcell: 正方形でないセル(Δx ≠ Δy)の移流項の検定(逐次実行。developer.md §246・§256.2)
 #   ./Run.sh
 # 21 構成(make_rectcell.py の CASES)を計算して、Check_rectcell.py が、ダム破壊の 2 つの解、列ごとのマニングの式、一様な
 # 流れ、不等流の水深で判定する。reference は持たない。結果は result_serial/ にも複製する(Run_MPI.sh のバイト比較用)

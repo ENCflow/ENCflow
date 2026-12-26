@@ -177,7 +177,7 @@ pure function rtoa(r) result(s)
   character(:), allocatable :: s
   character(len=32) :: buf
   if (abs(r) >= 1.0e20 .and. abs(r) <= huge(r)) then
-    write(buf,'(es18.9e3)') r     ! 桁数の多い値は f0.5 だと 32 文字に入らず、書くと異常終了する(§255)
+    write(buf,'(es18.9e3)') r     ! 桁数の多い値は f0.5 だと 32 文字に入らず、書くと異常終了する(§256)
   else
     write(buf,'(f0.5)') r
   end if

@@ -407,7 +407,7 @@ warns (developer.md §172.2).
 - The section "Debris flow / landslide" of [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — `fn_dbinit`, `f_slide`, hazard output `f_out_fs`
 - The Green-Ampt section of [Groundwater](../../../docs/en/users_guide/gwflow.md) — infiltration and initial saturation `gw_sat0`
 - developer.md §28.1 (structure), §28.9 (hazard outputs), §28.17 (retained water and initial groundwater), §28.19 (options), §28.20 and §28.21 (head under a lake), §28.24, §136 (`f_slide_noflow`)
-  and §255.5 (the final message when no cell is judged)
+  and §256.5 (the final message when no cell is judged)
 - [test/debris](../../debris/en/README.md) (retained water in configuration 8), [test/dbonset](../../dbonset/en/README.md) (slope direction and safety factor), [examples/debris_dam](../../../examples/debris_dam/en/README.md) (landslide dam)
 
 ## References

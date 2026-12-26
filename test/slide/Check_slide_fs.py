@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/slide 構成 5〜9 の検定: 斜面安定判定 f_slide の選択子(developer.md §28.19)と、判定するセルのない地形(§255)。
+"""test/slide 構成 5〜9 の検定: 斜面安定判定 f_slide の選択子(developer.md §28.19)と、判定するセルのない地形(§256)。
 
   Check_slide_fs.py fs <case>              安全率の出力 Fs0001.bil を式の値と比べる(判定だけのケース)
   Check_slide_fs.py pair <case1> <case0>   2 つのケースの Fs が同じ(same)か、違う(differ)かを確かめる

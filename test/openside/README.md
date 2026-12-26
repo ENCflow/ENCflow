@@ -121,4 +121,4 @@ python3 Fig.py    # 図(matplotlib・numpy が必要)。python3 Fig.py en で英
 - [test/stageside](../stageside/README.md): 海のセル・水位規定セルの列が、側方 Neumann の辺に接する水路
 - [test/inflowadv](../inflowadv/README.md): 区間流入の運動量
 - [test/scalarflux](../scalarflux/README.md): 幅のある川が辺から流れ出る計算の、並列の一致
-- [developer.md §255](../../docs/developer/255.md): この検定で確かめる直しと、その理由
+- [developer.md §256](../../docs/developer/256.md): この検定で確かめる直しと、その理由

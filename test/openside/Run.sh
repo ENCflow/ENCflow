@@ -1,5 +1,5 @@
 #!/bin/bash
-# openside: 開いた辺と格子の枠の検定(逐次実行。developer.md §255)
+# openside: 開いた辺と格子の枠の検定(逐次実行。developer.md §256)
 #   ./Run.sh
 # 19 構成(make_openside.py の CASES)を計算して、Check_openside.py が、変わらないはずの水・同じになるはずの流れ・水の量で
 # 判定する。続けて、1 セルだけの格子の区間流入が、開始時に止まることを確かめる。reference は持たない。結果は result_serial/ にも

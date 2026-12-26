@@ -252,6 +252,6 @@ python3 Fig.py    # 図(matplotlib・numpy が必要)。python3 Fig.py en で英
 - [test/dambreak](../dambreak/README.md): 正方形のセルの平面のダム破壊(移流項のスキームの比較)
 - [test/rivsect](../rivsect/README.md): 岸が斜めの川を数セルで表したときの等流の流量
 - [developer.md §246](../../docs/developer/246.md): 斜めのエッジの式の導き方と、ほかの案との比較
-- [developer.md §255](../../docs/developer/255.md): リンクの流量と幅の比べかたと、ほかの案との比較
+- [developer.md §256](../../docs/developer/256.md): リンクの流量と幅の比べかたと、ほかの案との比較
 
 [^stoker]: Stoker, J. J. (1957) *Water Waves: The Mathematical Theory with Applications*. Interscience Publishers, New York.

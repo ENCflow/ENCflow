@@ -98,7 +98,7 @@ for c in wet wetdry; do
     fi
 done
 
-# 構成5〜9: 斜面安定判定の選択子(developer.md §28.19)と、判定するセルのない地形(§255)。state.dat と、安全率の出力 Fs0001.bil
+# 構成5〜9: 斜面安定判定の選択子(developer.md §28.19)と、判定するセルのない地形(§256)。state.dat と、安全率の出力 Fs0001.bil
 # (判定だけのケースは state.dat が動かないので、出力そのもののランク数不変を見る)を逐次と比べる
 python3 "$sdir/make_fs.py" || exit 1
 nsame=0

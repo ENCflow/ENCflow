@@ -580,7 +580,7 @@ subroutine m_boundary_makebdc(b, p, g, s, gwc)
           if (s%h(i2,j2) <= p%dd) cycle
           hh = max(s%h(i2,j2), p%dv)
           if (b%ceqpar%form == 4) then
-            ! 川の流砂量の式(f_esform = 4)は、水深平均の濃度そのもの(β で割らない。§254)
+            ! 川の流砂量の式(f_esform = 4)は、水深平均の濃度そのもの(β で割らない。§255)
             b%csin(i2,j2) = b%inflow(ifl)%cs_fac * sed_cbar_river(b%ceqpar%sgrav, b%ceqpar%gg, b%ceqpar%d50, &
                                                                   b%ceqpar%esa, s%vv(i2,j2), hh)
           else
@@ -1432,7 +1432,7 @@ subroutine init_inflow(b, p, g, list)
     end block
 
     !--- 検証と (セル, 辺) エントリの構築(角セルは辺ごとに複製) ---
-    ! 複製は 1 セルに最大 4(角のセルは 2、1 行・1 列だけの格子の端のセルは 3、1 セルだけの格子は 4。§255)
+    ! 複製は 1 セルに最大 4(角のセルは 2、1 行・1 列だけの格子の端のセルは 3、1 セルだけの格子は 4。§256)
     allocate(b%inflow(ifl)%cell(1:2,1:4*ncell))
     allocate(b%inflow(ifl)%side(1:4*ncell))
     m = 0

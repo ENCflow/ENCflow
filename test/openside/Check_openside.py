@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/openside の判定(開いた辺と格子の枠。developer.md §255。Python の標準ライブラリだけ)。
+"""test/openside の判定(開いた辺と格子の枠。developer.md §256。Python の標準ライブラリだけ)。
 
   python3 Check_openside.py [構成…]     result_<構成>/ を判定する(省くと make_openside.py の CASES の全部)
 
