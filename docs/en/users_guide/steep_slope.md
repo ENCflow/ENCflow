@@ -363,8 +363,10 @@ This form has the following properties (checked for ENCflow).
   force of thin flows is the same as with 2.
 - **Horizontal water surface** ($`\nabla\eta = 0`$): $`g'`$ returns to $`g`$, and waves
   in deep water over steep lake shores, reservoir slopes or steep coasts travel at
-  $`\sqrt{gh}`$ ("deep water over a steep bed" in §6.2). Because the force is
-  proportional to $`\nabla\eta`$, a lake at rest stays exactly in balance.
+  $`\sqrt{gh}`$ ("deep water over a steep bed" in §6.2). The water over the upstream
+  slope of a levee or embankment that is overtopped gets no superfluous correction
+  either (§4). Because the force is proportional to $`\nabla\eta`$, a lake at rest
+  stays exactly in balance.
 - **Around a uniform flow**, the coefficient of the force $`-g'\,\partial\eta/\partial n`$
   with respect to the depth gradient is $`g\cos^4\theta`$ downslope and
   $`g\cos^2\theta`$ across the slope, as in the thin-layer equations (§2.1). The
@@ -597,6 +599,15 @@ gradient is used for these reasons:
   1.007 with 3, 1.156 with 2 ($`1/\cos\theta = 1.155`$) and 1.353 with 0
   ($`1/\cos^2\theta = 1.333`$). The thin flow and the onset of bed-load erosion in
   test/slopefric also follow the same along-slope equations with 3 as with 2.
+- **examples/embankment_flume** (compared with an experiment: free overflow over a road embankment
+  with side slopes of 1:2; dimensions of the 1:9 model): over the upstream slope the water is deep
+  and its surface almost level; on the downstream slope a thin sheet of water runs down along the
+  slope. With 9 cells across the roadway, the root-mean-square difference of the upstream level from
+  the experiment (9 tests) is 0.7 mm with 0, 2.9 mm with 2 and 0.7 mm with 3. With 18 cells, the depth
+  on the downstream slope (4 points) is 0.88 to 0.94 times the measured one with 0, 0.95 to 0.98 with 2
+  and 0.95 to 0.99 with 3. Only 3 agrees on both sides. It also agrees better with 3 cells across
+  the roadway (3.0 → 1.6 mm), but with 2 cells the default, 2, agrees better (4.2 mm with 2, 5.4 mm
+  with 3: the superfluous correction of 2 offsets the excess discharge of the coarse grid).
 - **Indications of the impact of 3** (trial computations; the settings of the example
   are unchanged): in the four configurations of examples/landslide_tsunami (lake shore
   gradient 0.4), the waves of the lake with 3 are close to those without correction (0)
@@ -815,7 +826,13 @@ the maximum velocity V9999) with speeds along the slope needs a conversion.
   correction and the waves of the lake do not (the correction on the 0.4 slope edges of
   the lake shore changed the leading wave from +1.37 to +1.41 m; developer.md §91). On the bank slopes of a river, too, the
   transverse gradient weakens gravity along the river (in a trial with a V-shaped
-  river, the discharge falls by about 2 %; developer.md §221). 3 (experimental)
+  river, the discharge falls by about 2 %; developer.md §221). In flow over an
+  embankment, too, the correction acts on the water over the upstream slope (1:2).
+  Compared with an experiment on a road embankment, the free-overflow discharge at
+  overflow depths of 0.9 m or more (prototype dimensions) is 2 to 4 % too small, and
+  it agrees to about 1 % without the correction or with 3. Without the correction, the
+  water running down the downstream slope is about 10 % too shallow (§4; example
+  [embankment_flume](../../../examples/embankment_flume/en/README.md)). 3 (experimental)
   returns to $`g`$ for a horizontal water surface and handles both in one
   computation (§2.6).
 - **Limits of 3 (experimental)**: at steep fronts and bores the limit on
@@ -872,7 +889,7 @@ the maximum velocity V9999) with speeds along the slope needs a conversion.
 | 2 (default) | flow and erosion on steep slopes; computations that use a literature value of Manning's $`n`$ (measured in mild-slope channels; a value for slope-parallel quantities) or literature values for mixture flows (such as the $`\mu`$ and $`\xi`$ of RAMMS) as they are |
 | 1 | computations with a Manning's $`n`$ or parameters of the resistance laws of mixture flows calibrated in a horizontally projected model, and reproducing results computed with the earlier default (§8); a notice is printed at start-up |
 | 0 | computations dominated by deep water over a steep bed (lakes, reservoirs, tsunamis on steep coasts; §6.2), and comparisons with the classical shallow water equations |
-| 3 (experimental) | computations with both flow on steep slopes and waves in deep water over steep lake shores or coasts (a landslide entering a lake, etc.; §2.6). It is not made the default (on gentle slopes the difference from 2 is very small, and there is no check for the situations where it matters; developer.md §100, in Japanese) |
+| 3 (experimental) | computations with both flow on steep slopes and deep water over a steep bed: the discharge over levees and embankments with side slopes that are represented by terrain (crest of 3 cells or more) and the water level upstream of them (compared with an experiment in §4), a landslide entering a lake, etc. (§2.6). It is not made the default (on gentle slopes the difference from 2 is very small, and limits remain, such as boundary edges without the correction and no verification together with non-hydrostatic pressure or debris flows, §6.2; developer.md §100, in Japanese) |
 
 On gentle slopes the differences between 0, 1 and 2 are very small (at a gradient of
 0.1 = 1:10, $`g_e/g = 0.990`$ and the friction factor of 2 for flow in the direction of
