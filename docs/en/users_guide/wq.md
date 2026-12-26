@@ -1158,7 +1158,10 @@ water-quality column (the storage column S of the water budget is unchanged).
   L is the water flux of the transect cells × the concentration of that
   cell (not the upwind concentration that the transport uses at faces), and
   Lcum is an approximation that adds up L at each recording interval, so it
-  does not match the ledger.
+  does not match the ledger. Runs with `f_scalar_flux = 1` also use the water
+  flux before the rearrangement. In a run with cells of 8 m where the substance
+  flows along a bank, the sum of L through a section was 0.97–1.03 times the
+  released mass (0.99–1.01 times without the rearrangement; trial runs).
 
 ### Restart
 

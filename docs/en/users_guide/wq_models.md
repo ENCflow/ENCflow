@@ -683,7 +683,8 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   [spill_intake](../../../examples/spill_intake/en/README.md)). In a straight channel where $`u_*`$ is 6 % of the
   velocity, it exceeds the actual mixing $`0.24\,h\,u_*`$ when the cells are larger than 0.4-0.8 times the depth. On a
   grid that divides the river into only a few cells it is larger still, by an order of magnitude (cells of 4 m in the
-  example canal_tracer, 6 cells for the width).
+  example canal_tracer, 6 cells for the width). Rearranging the discharge that carries the substance (`f_scalar_flux = 1`,
+  §1.2) lowers it to 0.008 and 0.016 times with cells of 8 and 16 m in the river of spill_intake (trial runs).
 - **Upper limit of the cell size**: by the guide value above (0.03 times velocity × cell size), the numerical diffusion equals the mixing
   of a gently curving river, $`0.6\,h\,u_*`$, when the cells are $`20\,u_*/V`$ times the depth. The Manning formula gives
   $`u_*/V = \sqrt{g}\,n/h^{1/6}`$, so in a river a few metres deep this is about $`50\,n`$ times the depth (1.5 times for $`n`$ = 0.030
@@ -713,7 +714,9 @@ times in rivers that bend ([test/wqdisp](../../../test/wqdisp/en/README.md)).
   guide value to `wq_disp_t` or `wq_diff`. On a grid whose numerical diffusion alone reaches the guide value, the substance spreads to the
   far bank too fast, so keep the cells within the upper limit above (trial runs: $`0.33\,h\,u_*`$ with cells of 4 m and
   $`1.2\,h\,u_*`$ with cells of 8 m in a river 3 m deep with n = 0.030; the formula and the procedure are in the example
-  [spill_intake](../../../examples/spill_intake/en/README.md)).
+  [spill_intake](../../../examples/spill_intake/en/README.md)). When the cells cannot be made that fine, use `f_scalar_flux = 1`:
+  with cells of 8 m in the same river, the mixing by the numerical diffusion alone falls to $`0.22\,h\,u_*`$, and with
+  `wq_disp_t` = 0.6 the total is $`0.74\,h\,u_*`$ (trial runs).
 - **Computing both ends of the range**: the guide value for a river has a range, and the concentration at the far bank changes
   strongly within it. In trial runs for the river of the same example, a change of the strength of the mixing from $`0.33`$
   to $`0.94\,h\,u_*`$ made the concentration 2 km downstream 0.6 times at the bank of the release and 10 times at the far bank.

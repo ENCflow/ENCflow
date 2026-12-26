@@ -734,8 +734,8 @@
     {
       "source": "docs/users_guide/wq.md",
       "target": "docs/en/users_guide/wq.md",
-      "source_sha256": "fb2990ffc38d345e55fbccefe970295f7d9a4abe567869b6408db56ea9acb224",
-      "target_sha256": "ff6981cfbe3331f6a841709fd59409c1970d7acb1c738a12c7f8118debf94dcd",
+      "source_sha256": "50c5b0ece43dcc97910075c9ad71f241d5f27cc0f4ff8c66103e5332af877afc",
+      "target_sha256": "093c662a2cc2c64ad88f0c28afbfad25eee9a147af0d94c171046351eb00232b",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
@@ -743,8 +743,8 @@
     {
       "source": "docs/users_guide/wq_models.md",
       "target": "docs/en/users_guide/wq_models.md",
-      "source_sha256": "f4beb3924a685c2a18690d1b31d4be388388eb263e3a73d05dcc618b93945c04",
-      "target_sha256": "e715db96c3b6064ab740d9ce51d6c2536188712548c41b000fc45cc40d442ee1",
+      "source_sha256": "53a21fb5ffa405d2ec23c25a228c1233a44906bc05a38638974cdbe8e10421b4",
+      "target_sha256": "a2eeae9e08e888dd7e0ce70565fe69650de68d90645d0afc72a40c34089b4888",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
