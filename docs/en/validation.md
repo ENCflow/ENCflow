@@ -560,7 +560,10 @@ Examples that have nothing to compare with yet.
 
 The amount of transported substances is conserved to rounding. The total washoff from a street and the arrival time of a tracer in a canal
 agree with experiments. The spreading across a large river is close to the measurements down to 10 km with a mixing coefficient from the
-literature. The turbid first flush and the spreading after a long distance change with the split into components and with the grid size.
+literature. Three things do not agree: the turbid first flush (less than half the measured concentration when the sediment is one component),
+the peak concentration after a long distance (about twice the measured one 5.5 km down the canal; it also changes with the grid size), and the
+concentration at a river bank (a small shift of the plume changes it greatly; 1.4 times the measured one at the left bank at 10 km in the
+large river).
 
 ### Compared with analytical solutions and theory
 

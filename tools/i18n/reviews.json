@@ -752,9 +752,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "f958df1539381fbe3085803b9401a3b736795b0b25e06e87b7e2865e8810b467",
-      "target_sha256": "d15ac1aaf52e801091475afcb6f3479eb066a62db623f5cb0cc88a337483dff3",
-      "reviewer": "Claude (Claude Code session; numbers and passages compared after the example was recomputed)",
+      "source_sha256": "22ca1ce1e33dd8d04cd9b3fa9070d800ba358671306c8c61b3c95c6e808f331e",
+      "target_sha256": "8f3520ffb5e6dbc18e4e3eb1cfb55b49b2b72b6d6e61b97f6e40087e18589cbd",
+      "reviewer": "Claude (Claude Code session; the rewritten introduction of the water-quality field compared, numbers matched)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
