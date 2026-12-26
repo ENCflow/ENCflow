@@ -10499,11 +10499,11 @@
     {
       "source": "test/scalarflux/README.md",
       "target": "test/scalarflux/en/README.md",
-      "source_sha256": "66c1eb5fb74ee496fc20fd73a55c5aaa3c2fae839a3d9861fa23aba29099a3e4",
-      "target_sha256": "0ff252694643451e5fdd2d4620c581ffc4597a9d97e244f713245a9779e2bd9c",
+      "source_sha256": "1fbc7b007561f0549dc4a85c0cc7b351142c8dd3f513f85fcc860734192f1566",
+      "target_sha256": "51666b41a3a78d9d542b7fad4175db00dcf8d2d64f883a5d8380be291046519b",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "test/scalarflux/figs/result.svg",
@@ -11120,11 +11120,11 @@
     {
       "source": "test/suspbeta/README.md",
       "target": "test/suspbeta/en/README.md",
-      "source_sha256": "46c216d9ecbba051a45f6eff8f955bc128fd5a62561b61c496e57e805dc9e4e1",
+      "source_sha256": "83c0bade7c5d2b11b130683da035d4a8ab334ce49e08d6e35829e9b4064562e8",
       "target_sha256": "df5ad78bf45dd13d0a2c66a17f3fd8375c31ac2519514fabb4a6bcc39bcba17e",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "test/suspbeta/figs/result.svg",

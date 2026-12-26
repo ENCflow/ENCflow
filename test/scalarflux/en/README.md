@@ -182,9 +182,10 @@ equal the theory to the fourth decimal, without and with the rearrangement.
 - The trench test is a simple condition in which only settling and entrainment balance. Whether the width and depth of a scour channel in
   a real river agree with measurements is the subject of the
   [example breach_mississippi](../../../examples/breach_mississippi/en/README.md).
-- With rectangular cells there are directions in which a uniform flow slowly breaks down from the corner of the domain where two side
-  Neumann edges meet (at 67.5° and 112.5° with cells of 10 m × 8 m, the depth is off by 0.2 % after 100 s). This is an error of the
-  flow computation and has nothing to do with the rearrangement. The two directions of c11r were chosen so that the flow stays uniform.
+- With rectangular cells, a uniform flow oblique to the long side meets extra resistance, which is an error of the rules of the
+  advection term ([explanation of the advection term, §4.4.5](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules)).
+  With cells of 10 m × 8 m, at 67.5° and 112.5°, the depth in the corners of the domain is off by 0.2 % after 100 s. It has nothing to
+  do with the rearrangement. The two directions of c11r were chosen so that this error does not occur.
 
 ## Run
 
