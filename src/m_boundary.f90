@@ -1432,8 +1432,9 @@ subroutine init_inflow(b, p, g, list)
     end block
 
     !--- 検証と (セル, 辺) エントリの構築(角セルは辺ごとに複製) ---
-    allocate(b%inflow(ifl)%cell(1:2,1:2*ncell))   ! 複製ぶんの余裕
-    allocate(b%inflow(ifl)%side(1:2*ncell))
+    ! 複製は 1 セルに最大 4(角のセルは 2、1 行・1 列だけの格子の端のセルは 3、1 セルだけの格子は 4。§255)
+    allocate(b%inflow(ifl)%cell(1:2,1:4*ncell))
+    allocate(b%inflow(ifl)%side(1:4*ncell))
     m = 0
     do k = 1, ncell
       i = cell(1,k)

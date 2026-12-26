@@ -762,20 +762,22 @@ module subroutine boundary_uvmn(p, g, b, s, sx, initial)
     ! フィルタが書き込み範囲を js-1..je に制限する)
     ! 側方 Neumann(型 3)の辺は put_neumann_faces が書く。従来の型の put_bc_faces の
     ! 命令列を変えないよう、振り分けは辺ごとにここで行う(§90)
-    if (bcs%f_bc_side(e_side_w) == e_bc_neumann) then
+    ! 確保した列(有効なセルのある列 ± 2。§80)が辺に届いていなければ、辺に接する有効なセルはない。
+    ! 辺の列は配列の外なので読まない(読むと別の行のセルのマスクを見て、流域の中の面に流出の流速を書く。§255)
+    if (bcs%f_bc_side(e_side_w) == e_bc_neumann .and. dcp%ish == 1) then
       do j = max(dcp%js - 1, 1), min(dcp%je + 1, dcp%ny_g)
         call put_neumann_faces(p, g, s, sx, 1, j, kfw, ini)
       end do
-    else if (bcs%f_bc_side(e_side_w) /= e_bc_wall) then
+    else if (bcs%f_bc_side(e_side_w) /= e_bc_wall .and. dcp%ish == 1) then
       do j = max(dcp%js - 1, 1), min(dcp%je + 1, dcp%ny_g)
         call put_bc_faces(p, g, s, sx, 1, j, kfw, e_side_w)
       end do
     end if
-    if (bcs%f_bc_side(e_side_e) == e_bc_neumann) then
+    if (bcs%f_bc_side(e_side_e) == e_bc_neumann .and. dcp%ieh == dcp%nx_g) then
       do j = max(dcp%js - 1, 1), min(dcp%je + 1, dcp%ny_g)
         call put_neumann_faces(p, g, s, sx, dcp%nx_g, j, kfe, ini)
       end do
-    else if (bcs%f_bc_side(e_side_e) /= e_bc_wall) then
+    else if (bcs%f_bc_side(e_side_e) /= e_bc_wall .and. dcp%ieh == dcp%nx_g) then
       do j = max(dcp%js - 1, 1), min(dcp%je + 1, dcp%ny_g)
         call put_bc_faces(p, g, s, sx, dcp%nx_g, j, kfe, e_side_e)
       end do

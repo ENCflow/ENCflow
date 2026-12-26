@@ -1,0 +1,50 @@
+!======================================================================
+! 有効なセルが、開いた辺から離れている静止した水。水は動かず、減らない
+!   この設定は、東の辺が自由流出で、有効な列は 1〜15(東の 10 列は計算しない)。辺と境界の型を変えた構成
+!   p_still_*.txt は、make_openside.py がこの設定から作る
+!======================================================================
+&list_sysparam
+  dt = 0.2
+  t0 = 0
+  tt = 20                   ! 計算終了時刻 (s)
+  dt_disp = 10
+  dt_file = 20
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  dir_data = 'data_still_e1'
+  dir_result = 'result_still_e1'
+  f_output_mode = 2         ! 分布は float32(.bil)
+  f_out_h = 1
+  f_out_u = 1
+  f_out_v = 1
+/
+
+&list_enc
+/
+
+&list_geoinfo
+  nx = 25                   ! 250 m × 80 m
+  ny = 8
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 0
+  z0 = 0.0
+  f_masktype = 1
+  fn_mask = 'mask.txt'      ! 有効なセル(1)と計算しないセル(0)
+  f_rntype = 0
+  rn0 = 0.030
+/
+
+&list_initial
+  h0 = 1.0
+/
+
+! 辺の型(0: 壁、1: 自由流出、2: 長波放射、3: 側方 Neumann)
+&list_bound_edge
+  f_bc_w = 0
+  f_bc_e = 1
+  f_bc_n = 0
+  f_bc_s = 0
+/
