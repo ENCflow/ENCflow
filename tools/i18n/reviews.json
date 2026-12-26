@@ -716,11 +716,11 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "74e8b383047abbcfb11cc7e179f842f5828aa9e8efee1eb592f3e885aa969127",
-      "target_sha256": "5537fc075b0e8d8febc283b93450d7c0e45aa9941c19edff04a4a2c49907366f",
-      "reviewer": "Claude (AI assistant); compared the paragraphs, rows and links changed for the example longshore_lab in both languages",
+      "source_sha256": "6518bdc8b500713d9fc4f2f645fa834de54ea0f44816b51ae4fc90314be7f504",
+      "target_sha256": "f5db436407b9fbfdc9ab2d1cf8e1394eef0ee58a06fcec6c0ec703307c64c538",
+      "reviewer": "Claude (Claude Code session; the changed sentences on the delta example, the side walls, the stripes and the swash example compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/wavefield_models.md",
@@ -2867,9 +2867,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "616ca9bc7c29fc1afb93bcb6cd3d01da2053f042bc264028b581c06d09741a2f",
-      "target_sha256": "b1bb7f4fa6f3576bfd306066211a828140702806a9a36da23647a0840d43e9e2",
-      "reviewer": "Claude (Claude Code session; stage 4 section, table, captions, notes and process summary compared sentence by sentence in both languages)",
+      "source_sha256": "fe16c38a6af2e323e09c7fe1c991b4028bb88690eb3f3dc622b9af22ff468167",
+      "target_sha256": "841ce778e78b0fb1d08cd8fe7edef4b645bb95948f23443f29e3726d242cef37",
+      "reviewer": "Claude (Claude Code session; stage 5 section and table, the wave-front item of stage 4, the tide items and the background-viscosity note compared sentence by sentence in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
@@ -3009,22 +3009,22 @@
       "reviewed_on": "2026-12-26"
     },
     {
-      "source": "examples/delta/figs/wfsed_evolution.png",
-      "target": "examples/delta/en/figs/wfsed_evolution.png",
-      "source_sha256": "d4be7eff577aae4ee24d0a4cbeb0fbcd9adc608aa9132b7d5b762e38fb197a98",
-      "target_sha256": "71aa4a483b553eca9137449164279ac198c21ee140f3900535f2b3d916694437",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source": "examples/delta/figs/wfsed_evolution.webp",
+      "target": "examples/delta/en/figs/wfsed_evolution.webp",
+      "source_sha256": "7dc0b617e76e2c98dffcf9a41f8943ecb29e9000520c55857656c3db5e231928",
+      "target_sha256": "69192db3771699e5bc1328f6281ca2b2db824eeb6007ea84320ecd534c7ff4bb",
+      "reviewer": "Claude (Claude Code session; same script and data, titles and labels compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-10-29"
+      "reviewed_on": "2026-12-26"
     },
     {
-      "source": "examples/delta/figs/wfsed_final.png",
-      "target": "examples/delta/en/figs/wfsed_final.png",
-      "source_sha256": "ed9f87e5ebafdf924c148fd536b3fbc96cf547720267304e46a5d7d421b3d872",
-      "target_sha256": "ef4b1359b84cd630f7ef8817887cd0e8eb6a87f6883954e4f26615abbe0fbe53",
-      "reviewer": "Claude (Claude Code session; full-text content and lexical review, no model execution)",
+      "source": "examples/delta/figs/wfsed_final.webp",
+      "target": "examples/delta/en/figs/wfsed_final.webp",
+      "source_sha256": "cff0d811e0b349a93e2e7733120211ca412e0b80da38bdbfe2fff89c473cafc8",
+      "target_sha256": "ec9d2a27d296ecc6a27a7abdb8fd794928de117c6c54221bf88e768505e7283b",
+      "reviewer": "Claude (Claude Code session; same script and data, titles and labels compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-10-29"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/detention_infiltration/README.md",

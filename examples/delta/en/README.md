@@ -62,6 +62,8 @@ English labels; the other result figures have Japanese labels (shared with the J
   downdrift side (Bhattacharya & Giosan 2003). Waves also stir the mud and keep it from settling.
 - **Tides**: at a mouth where the flow reverses with the rise and fall of the tide, bars elongated
   along the flow line up and the mouth widens seaward like a funnel (Dalrymple & Choi 2007).
+  Distributaries subject to tides are reported to migrate more slowly and to be less easily flooded by
+  the river (Hoitink et al. 2017).
 
 ## Mechanisms needed for the reproduction
 
@@ -351,11 +353,11 @@ and are left out of this table.)
 - **With waves (wave), south (updrift) of the mouth**: the longshore transport spreads the sand that
   protrudes in front of the mouth to the south, and a plain with a straight front forms. One third of
   the sand lies south of the mouth even at 600–1050 h, when the main channel points to the north of
-  east. Up to 1200 h the normal of the front points 31–36° south of east, close to the direction the
-  waves come from (30°; the front is parallel to the dashed line in the evolution figure). The CERC
-  transport becomes zero when the front is parallel to the wave crests, so the front settles at an
-  angle that differs from it only by what is needed to carry the sand arriving from the mouth (about
-  2° by our estimate).
+  east. The normal of the front turns from 48° south of east at 300 h towards the direction the waves come
+  from (30°), and points 31–36° south of east at 600–1200 h (the front is parallel to the dashed line in
+  the evolution figure). The CERC transport becomes zero when the front is parallel to the wave crests, so
+  the front settles at an angle that differs from it only by what is needed to carry the sand arriving
+  from the mouth (about 2° by our estimate).
 - **Movement of the main channel**: from 1200 h the main channel of wave points to the east-southeast
   (75 % of the flow at 1500 h), and its outlet crosses the southern front and builds a new lobe. The
   front at 1500 h is therefore ragged (deviation from a straight line 35 m). The position of the main
@@ -403,7 +405,7 @@ direction of the wave crests.
 
 ### Stage 5: resolving the waves — refraction, shadow, longshore current, swash (wfsed)
 
-![Evolution with the coastal wave field](figs/wfsed_evolution.png)
+![Evolution with the coastal wave field](figs/wfsed_evolution.webp)
 
 wfsed gives the same river, feed and waves as wave, not through the CERC-type longshore transport
 (`fn_wave`) but through the coastal wave field (`fn_wavefield`), which resolves the waves, and
@@ -412,50 +414,64 @@ direction of travel 150°, directional spreading 20°) enter from the east side,
 computes refraction, breaking and the shadow of the delta itself. The river-mouth jet stops the
 waves through the change of waves by currents (`f_wf_current = 1`; the counterpart of `wave_vmax`
 in wave). The wave-driven flow (radiation stress with the roller, GLM, wave–current friction;
-`wf_flow = 2`) drives a northward longshore current, and sand and mud are stirred by the orbital
+`wf_flow = 2`) drives a flow along the shore, and sand and mud are stirred by the orbital
 velocity of the waves and carried by the Eulerian mean velocity and the onshore velocity due to
 wave skewness and asymmetry (`f_wfsed = 1`). At the shoreline, the swash-zone transport
 (`f_wfswash = 1`, equilibrium foreshore slope `wfswash_tanbe = 0.1`) pushes the sand of the
 shallows up to the height the swash reaches. On the north and south sides the waves are lateral
 Neumann (the same coast continues outside) and the flow meets walls (as in wave).
 
-| Landform 1500 h | wfsed | Reference: without swash-zone transport (`f_wfswash = 0`) |
-|---|---|---|
-| Deposit (bulk) | 154×10³ m³ (sand 64×10³ m³ = nearly all of the feed; mud 89×10³ m³ = 66 % of the supply) | 154×10³ m³ (sand 64×10³ m³; mud 90×10³ m³ = 67 %) |
-| Emerged land (depth below 0.05 m) | 7.5×10³ m² | 5.3×10³ m² |
-| Mean ground elevation of the land | 0.30 m | 0.08 m |
-| Shallows (depth below 0.5 m) | 19.6×10³ m² | 23.7×10³ m² |
-| Maximum land advance from the river mouth | 142 m | 118 m |
-| Fraction of the deposit north of the channel axis | 0.51 (sand 0.49) | 0.52 (sand 0.51) |
+| Landform 1500 h | wfsed | Reference: without swash-zone transport (`f_wfswash = 0`) | No waves (baseqb) |
+|---|---|---|---|
+| Deposit (bulk) | 140×10³ m³ (sand 64×10³ m³ = 100 % of the supply, mud 76×10³ m³ = 56 %) | 140×10³ m³ (sand 64×10³ m³ = 100 % of the supply, mud 76×10³ m³ = 56 %) | 194×10³ m³ (sand 64×10³ m³ = 100 % of the supply, mud 129×10³ m³ = 96 %) |
+| Emerged land (of which mostly mud) | 9.2×10³ m² (0.7×10³ m²) | 5.0×10³ m² (0.2×10³ m²) | 19.0×10³ m² (6.5×10³ m²) |
+| Mean ground elevation of the land (above still water) | 0.26 m | 0.07 m | 0.05 m |
+| Area shallower than 0.5 m (including land) | 30.2×10³ m² | 37.4×10³ m² | 43.3×10³ m² |
+| Offshore advance (from the original coastline to the farthest land offshore) | 202 m | 138 m | 228 m |
+| Sand platform (at least 0.5 m thick; alongshore × offshore) | 290 × 205 m | 295 × 185 m | 320 × 205 m |
+| Share of the sand (south / in front / north of the mouth) | 31 / 43 / 26 % | 30 / 42 / 28 % | 22 / 33 / 45 % |
 
-(Totals of `python3 plot_results.py wfsed`, with the sand/mud and north/south split and the ground
-elevation of the land computed from the final ground elevation Z, mud thickness Sf and depth H. The
-emerged land and the shallows are the areas of cells seaward of the river mouth. The reference
-column is a run with `f_wfswash` set to 0 in param_wfsed.txt.)
+(The deposit, emerged land and advance are the totals of `python3 plot_results.py wfsed`; the rest was
+computed from the final ground elevation Z, mud thickness Sf and depth H. The mostly-mud land and "in
+front" are taken as in the table of stage 4. The reference column is a run with `f_wfswash` set to 0 in
+param_wfsed.txt.)
 
-- **How the sand spreads**: whereas in wave (CERC) a spit extends north from the mouth bar and the
-  emerged land reaches 31.6×10³ m², in wfsed the sand spreads in front of the mouth as a shallow
-  arcuate platform about 390 m alongshore and 210 m seaward, with little skew to the north
-  (downdrift).
-- **How land forms**: the swash-zone transport piles the sand on the crest of the platform up to
-  the height the swash reaches; land appears at 450 h of landform time and keeps growing until
-  1500 h. The land grows on the crest of the platform on both sides of the mouth (larger on the
-  north side) as a rise averaging 0.30 m (above the still water level, close to the runup limit).
-  The swash zone is about one cell wide, so the edges of the land are ragged at the scale of one
-  cell and shallow pools (one cell) remain inside the land. By the end, the swash-zone transport
-  has moved 2.5×10³ m³ (solid) of sand onto the dry foreshore and 0.4×10³ m³ off it.
-- **Without the swash-zone transport (reference column)**: the sand stays in the shallows; the
-  emerged land is about 30 % smaller at 5.3×10³ m², the land averages 0.08 m in elevation (bar
-  crests at about the still water level), and the shallows are correspondingly wider
-  (23.7×10³ m²). The amount of emerged land depends on the coefficients of the swash-zone transport
-  and on the equilibrium foreshore slope `wfswash_tanbe` (a quantity given from the grain size), so
-  read the shape of the shoreline together with wave (CERC) ("Swash-zone transport" in the
-  [user's guide](../../../docs/en/users_guide/wavefield.md#swash-zone-transport-f_wfswash)).
-- **Mud**: the waves stir the mud and keep it from settling, and it spreads over the whole basin as
-  a thin layer (6 cm on average for x > 500 m). At the end, 22 % of the supply is still suspended in
-  the water and 12 % has left through the open east side (in base 97 % of the supply is deposited).
+- **How the sand spreads**: at first the sand settles towards the north (downdrift) of the mouth. At 450 h
+  the centroid of the sand is on the channel axis in baseqb without waves, 27 m to the south (updrift) in
+  wave with the CERC formula, and 22 m to the north in wfsed. When the waves are resolved, 70 % of the
+  flow leaving the mouth turns north-east (300–450 h) and carries the sand north. From 900 h the main
+  channel turns to the east-southeast and sand also settles on the south side, and by 1500 h the south and
+  the north hold about the same amount. The result is a sand platform in front of the mouth, about as large
+  as in baseqb without waves. Unlike in wave, no plain with a front parallel to the wave crests forms.
+- **The wave-driven flow**: at the start, while the coast is straight, the flow along the shore runs north
+  (downdrift) on both sides of the mouth. Once the platform has formed (from 300 h), the flow parts at the
+  platform: it runs north on the north side and south on the south side (about 0.1–0.3 m/s on both), and
+  turns offshore at the walls on both sides.
+- **How land forms**: the swash-zone transport piles the sand on the crest of the platform up to the
+  height the swash reaches; land begins to appear at 300 h of landform time and keeps growing until 1500 h.
+  It grows on both sides of the mouth (two thirds on the north side) as a rise averaging 0.26 m and reaching
+  0.6–0.8 m above the still water level. The swash zone is about one cell wide, so the edges of the land
+  are ragged at the scale of one cell and shallow pools (mostly one cell) remain inside the land. By the
+  end, the swash-zone transport has moved 2.4×10³ m³ (solid) of sand onto the dry foreshore and
+  0.3×10³ m³ off it.
+- **Without the swash-zone transport (reference column)**: the sand stays in the shallows; the emerged
+  land is about half as large at 5.0×10³ m², the land averages 0.07 m in elevation (bar crests at about
+  the still water level), and the shallows are correspondingly wider. The amount of emerged land depends
+  on the coefficients of the swash-zone transport and on the equilibrium foreshore slope `wfswash_tanbe`
+  (a quantity given from the grain size), so read the shape of the shoreline together with wave (CERC)
+  ("Swash-zone transport" in the [user's
+  guide](../../../docs/en/users_guide/wavefield.md#swash-zone-transport-f_wfswash)).
+- **Half the land of the run without waves**: the emerged land is half that of baseqb. Of the difference,
+  60 % is land that is mostly mud: the waves stir the mud in shallow water and keep it from settling, so
+  the shallows beside the platform do not fill with mud. In wave (CERC) the emerged land is as large as
+  31.2×10³ m² for the opposite reason: that case carries mud along the shore in the same way as sand and
+  fills the shallows with it (stage 4).
+- **Mud**: 56 % of the mud supply is deposited (96 % in baseqb). At the end, 19 % is suspended in the
+  water, and 25 % has left through the open east side. Half of the deposited mud lies near the shore north
+  and south of the platform (within 150 m of the original coastline) and most of the rest on the deeper bed
+  in front of the platform; only a thin layer, 2 cm on average, remains offshore (x > 500 m).
 
-![Final landform with the coastal wave field](figs/wfsed_final.png)
+![Final landform with the coastal wave field](figs/wfsed_final.webp)
 
 wfsed at 1500 h (the panels are arranged as in the final landform of base).
 
@@ -513,9 +529,11 @@ sine, a measure for this example.)
   currents.
 - **The channel at low tide**: even when the sea falls to −1 m at low tide, the water level of the
   channel just inside the mouth stays at −0.57 m (set by the water level of the flow paths beyond the
-  mouth), and the flow there speeds up to 1.8 m/s (0.5 m/s at high tide). The sand that settles in the
-  river channel under the backwater of high tide (0.6 m thick on average over the channel) is washed out
-  by the fast flow from the ebb to low tide.
+  mouth), and the flow there speeds up to 1.8 m/s (0.5 m/s at high tide). Computations with Delft3D
+  also show that at low tide the water surface of the river is drawn down towards the mouth and the flow
+  accelerates there (Leonardi et al. 2013). The sand that settles in the river channel under the backwater
+  of high tide (0.6 m thick on average over the channel) is washed out by the fast flow from the ebb to
+  low tide.
 - **The channel along the coast**: the channel along the coast through which the river flows at low tide
   probably results from the coast of this example being a vertical step that cannot be eroded (land at
   +1.5 m, bed −1.2 m in front of it). Real tidal coasts are gently sloping flats, and the river reaches
@@ -770,10 +788,13 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   example uses 30° to the original shoreline, which smooths the protrusions. As the delta grows,
   however, the angle to the waves exceeds 45° at its northern front (stage 4).
 - **Background viscosity of wfsed**: combining the change of waves by currents with the wave-driven
-  flow makes grid-scale velocity stripes grow in the quiet water offshore, so a small background
-  viscosity (`f_diffusion_term = 2`, `p_diffusion_nu = 0.05` m²/s) stops them ("Grid-scale stripes
-  offshore and background viscosity" in the [user's
-  guide](../../../docs/en/users_guide/wavefield.md#grid-scale-stripes-offshore-and-background-viscosity-with-wf_flow)).
+  flow lets grid-scale velocity stripes grow in the quiet water offshore, so a small background
+  viscosity (`f_diffusion_term = 2`, `p_diffusion_nu = 0.05` m²/s) holds them down
+  ("Grid-scale stripes offshore and background viscosity" in the
+  [user's guide](../../../docs/en/users_guide/wavefield.md#grid-scale-stripes-offshore-and-background-viscosity-with-wf_flow)).
+  Even so, from 1200 h, after the delta has grown, weak stripes appear in the quiet water to its north-east
+  (x 300–490 m); at 1500 h they amount to at most 0.04 m/s in velocity and 3 cm in deposit thickness (the
+  deposit there averages 34 cm).
 - **Tides and landform acceleration**: morfac shortens time by using the fact that landform change is
   much slower than the flow, and with a periodic forcing such as the tide it can be used only while the
   landform change in one tidal cycle is small (Roelvink 2006). As a compromise with the computing time,
