@@ -158,9 +158,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "6f287e6c6c80ff18760e7763a7124d727c8cdac67087763056eade5865aa7549",
-      "target_sha256": "4f7eb6ab7e2ebec2d94653584d857fe055cedf935d334e2b9d45936f8635719e",
-      "reviewer": "Claude (Claude Code session; compared the paragraph on weak bores and the catchment flood at the end of 8.1)",
+      "source_sha256": "1173fdb790182b5c91b4305365433c8855167131a4f507c5dcf3d1ebf652ea19",
+      "target_sha256": "db9825448962f4bb7eedee38f2c34c8feb99c7f502b9d0a23f4dc7e3d5b877a4",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraph of section 8.1: the place where option 1 is 2 m deeper, the trial on a fine grid, the conditioned river bed)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },

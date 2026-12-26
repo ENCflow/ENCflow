@@ -891,8 +891,10 @@ factor and $`R`$ act with `f_advection_lateral = 2`, and $`R'`$ and $`\Delta_\ma
 For weak bores (depth behind up to 1.5 times the depth ahead) the difference between 0 and 1 is small. In a flood of a mountain catchment
 (configuration of [test/chichibu](../../../test/chichibu/en/README.md): cells of 100 m, 6 hours) the peak discharges at the four transects
 differ by 1.5 % or less. Among the cells whose maximum depth is 1 m or more, the maximum depth differs by 3 cm in the median and by less than
-20 cm in nine cells out of ten, but where the valley, one to two cells wide, bends sharply, some cells are 2 m deeper with 1. Which of the two
-is closer to reality has not been examined. In such computations, keep the default, which is faster.
+20 cm in nine cells out of ten, but where the valley, one to two cells wide, bends sharply, some cells are 2 m deeper with 1. This is
+the backwater by the corner cells at a bend listed above, and the level in a trial computation that solves the same valley on a fine grid is closer to the
+default. With a conditioned river bed (configuration of [test/chichibu_cond](../../../test/chichibu_cond/en/README.md)) the difference is small: 4 mm in the
+median, less than 14 cm in nine cells out of ten, and at most 1.2 m. In such computations, keep the default, which is also faster.
 
 ### 8.2 Values that reproduce results of earlier versions
 
