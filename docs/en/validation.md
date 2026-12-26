@@ -128,6 +128,7 @@ with short periods (4 and 6 hours) that grow in shallow water and the lag of the
 | Subject | Compared with | Agreement | Cases |
 |---|---|---|---|
 | Dam break on a wet bed (bore) | Stoker's analytical solution | Distance travelled by the bore +1.2 % (−0.3 to +3.4 % depending on the time step), depth behind it −1.5 %, velocity +1.2 %. Not judged | [test/dambreak](../../test/dambreak/en/README.md) |
+| Dam breaks and the uniform flow of a river on cells that are not square | Stoker's analytical solution, the one-dimensional solution with radial symmetry, Manning's formula | Distance travelled by the bore at an aspect ratio of 4: ±1.1 % (plane), −6.0 to +0.3 % (circular; −4.6 to +0.9 % on square cells). River discharge 0.997 times at an aspect ratio of 8 | [test/rectcell](../../test/rectcell/en/README.md) |
 | Dam break spreading over a dry bed | Ritter's analytical solution | Centroid of the water within 1.7 %, depth distribution 1.3–2.0 % off. The front lags by 12–18 % (16–30 % with the default `f_front_velocity = 0`) | [test/dryfront](../../test/dryfront/en/README.md) |
 | Small humps travelling on a uniform flow | Linear long-wave theory | With `f_time_center = 1` the crests are 1.6–2.2 % low. With the default the crest going downstream is 12 % high and the one going upstream 5 % low | [test/timecenter](../../test/timecenter/en/README.md) |
 | Uniform flow in a straight channel | Manning's formula | Depth and velocity within 0.1 % (channels 1 and 5 cells wide) | [test/uniflow](../../test/uniflow/en/README.md) |
@@ -559,7 +560,10 @@ Examples that have nothing to compare with yet.
 
 The amount of transported substances is conserved to rounding. The total washoff from a street and the arrival time of a tracer in a canal
 agree with experiments. The spreading across a large river is close to the measurements down to 10 km with a mixing coefficient from the
-literature. The turbid first flush and the spreading after a long distance change with the split into components and with the grid size.
+literature. Three things do not agree: the turbid first flush (less than half the measured concentration when the sediment is one component),
+the peak concentration after a long distance (about twice the measured one 5.5 km down the canal; it also changes with the grid size), and the
+concentration at a river bank (a small shift of the plume changes it greatly; 1.4 times the measured one at the left bank at 10 km in the
+large river).
 
 ### Compared with analytical solutions and theory
 
@@ -577,8 +581,8 @@ literature. The turbid first flush and the spreading after a long distance chang
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Washoff of street sediment by rain | Full-scale street experiment (Naves et al. 2020) | Discharge into the gully pots 1.04–1.11 times (default roughness). Remaining sediment within 6 % in 7 of 10 conditions (coefficients set from the 50 mm/h rain) | The amount of fine sand under weak rain. The turbid first flush (less than half of the measured one with one component, 0.90–1.04 times with two). The sudden fall of the turbidity after the rain stops | [street_washoff](../../examples/street_washoff/en/README.md) |
-| Tracer released in a canal | Field experiment (Coachella Canal 1960, Godfrey and Frederick 1970) | Arrival and peak 2–11 % late (about 20 % at one point). Peak concentration 0.84–1.27 times down to 2.7 km (only the roughness was fitted) | At 5.5 km the peak is 1.3–1.7 times. With the river dispersion the peaks at 0.9–2.7 km are low, 0.74–0.92 times. The close values without it include numerical diffusion standing in for the dispersion | [canal_tracer](../../examples/canal_tracer/en/README.md) |
-| Spreading across a river of a dye released steadily at one point | Field test (Missouri River 1967, Yotsukura et al. 1970) | Started from section 1: standard deviation 0.86–1.22 times the measured one at sections 2–10, bank concentrations 0.84–1.09 times at 10 km (mixing from the literature) | Concentration at the left bank much too low from 3.6 to 6.8 km. Started from the point on the bridge, the plume is 7 % of the width too far to the right. The loss of dye (about 40 %) is not computed. Without a grid error, the left bank at 10 km is 1.4 times | [missouri_dye](../../examples/missouri_dye/en/README.md) |
+| Tracer released in a canal | Field experiment (Coachella Canal 1960, Godfrey and Frederick 1970) | Arrival and peak 2–10 % late (about 20 % at one point). Peak concentration 0.79–1.19 times down to 1.8 km (only the roughness was fitted) | The peak is 1.2–1.4 times at 2.7 km and about twice at 5.5 km. With the river dispersion, 0.71–0.97 times at 0.9–2.7 km. The close values without it include numerical diffusion standing in for the dispersion | [canal_tracer](../../examples/canal_tracer/en/README.md) |
+| Spreading across a river of a dye released steadily at one point | Field test (Missouri River 1967, Yotsukura et al. 1970) | Started from section 1: standard deviation 0.86–1.23 times and peak 0.71–1.13 times the measured one at sections 2–10 (mixing from the literature) | Concentration at the left bank much too low from 3.6 to 6.8 km, and 1.4 times the measured one at 10 km. Started from the point on the bridge, the plume is 8 % of the width too far to the right. The loss of dye (about 40 %) is not computed | [missouri_dye](../../examples/missouri_dye/en/README.md) |
 
 ### Compared with neither
 

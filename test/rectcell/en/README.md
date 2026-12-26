@@ -1,0 +1,204 @@
+# test/rectcell — the momentum advection on cells that are not square
+
+> English mirror of test/rectcell/README.md. The Japanese file is the master copy.
+
+[日本語](../README.md)
+
+This test computes flows whose velocity varies from place to place on grids whose cells have different east-west and
+north-south sizes (Δx ≠ Δy), and compares them with solutions. There are three flows: a plane dam break, a circular dam
+break, and the uniform flow of a river whose bed slopes across the channel.
+
+**On elongated cells the errors stay about the same as on square cells.** In the plane dam break, the error of the distance
+travelled by the bore is −1.0 to +1.1 % on cells with an aspect ratio of 4, against +1.0 % on square cells. In the circular
+dam break it is, depending on the direction, −6.0 to +0.3 % on cells with an aspect ratio of 4, against −4.6 to +0.9 % on
+square cells. The discharge of the river is 0.995 to 0.997 times the Manning formula at each of the aspect ratios 1, 4 and 8.
+
+The momentum advection of a diagonal edge changes the links that it reads, and their weights, with the aspect ratio of the
+cells ([Theory](#theory)). Wrong weights cannot be seen in a flow of uniform velocity; they show up as errors that grow with
+the aspect ratio in flows whose velocity varies. This test guards against that.
+
+**Contents**
+
+- [Setup](#setup)
+- [Theory](#theory)
+- [Pass criteria](#pass-criteria)
+- [Results](#results)
+- [Limitations](#limitations)
+- [Running](#running)
+- [Related documents](#related-documents)
+
+## Setup
+
+![Setup: side view of the plane dam break, plan of the circular dam break, cross-section of the river](figs/setup.svg)
+
+**Figure 1** Setup. (a) Plane dam break: the initial water surface (blue) and the solution of Stoker after 20 s (black).
+(b) Circular dam break: the initial circle (dark blue) and the bore after 8 s (black circle). The dashed lines are the
+directions, every 15°, along which the results are read. (c) Cross-section of the river. The depth varies linearly from 1 m at
+the north bank to 3 m at the south bank.
+
+| Item | Plane dam break (`bore`) | Circular dam break (`ring`) | River (`wedge`) |
+|---|---|---|---|
+| Domain | 600 m × 24 m | 280 m × 280 m | 768 m × 116 m (the water surface is 100 m wide) |
+| Initial depth | 10 m in the western half, 1 m in the eastern half | 10 m inside a circle of radius 60 m, 1 m outside | the uniform-flow depth (1 to 3 m) |
+| Bed and roughness | flat, no friction | flat, no friction | slope 0.0005, n = 0.030 |
+| Simulated time | 20 s | 8 s | 900 s |
+| Boundaries | lateral Neumann on the north and south sides (`f_bc_n`, `f_bc_s` = 3), walls on the east and west sides | walls (the bore does not reach them) | fixed water level in the columns at both ends, walls along the banks |
+| Cells (east-west × north-south) | 2 m × 2 m, 4 m × 2 m, 4 m × 1 m, 2 m × 4 m, 1 m × 4 m | 2 m × 2 m, 4 m × 1 m, 1 m × 4 m | 4 m × 4 m, 16 m × 4 m, 32 m × 4 m |
+| Time step | 0.025 (s) times the short side (m) | same | 0.075 (s) times the short side (m) |
+
+The momentum advection uses the default settings. For the plane dam break on 4 m × 1 m cells only, two more configurations
+change the rules of the advection term, because the way the links parallel to the lateral face are read depends on the
+settings. There are 13 configurations in all.
+
+| Name of the configuration | Settings |
+|---|---|
+| `bore_4x1` and the others | default (`f_advection_donor = 4`, `f_advection_bend = 2`, `f_advection_lateral = 2`) |
+| `bore_4x1_donor3` | `f_advection_donor = 3`, `f_advection_bend = 1`, `f_advection_lateral = 0` |
+| `bore_4x1_donor0` | `f_advection_donor = 0`, `f_advection_bend = 0`, `f_advection_lateral = 0` |
+
+The river uses `f_hcap_upwind = 3` together with `f_dry_head_cap = 5`. In a river whose neighbouring columns have different bed
+elevations, the default settings reduce the discharge for a reason other than the advection term
+([test/rivsect](../../rivsect/en/README.md)).
+
+## Theory
+
+### The lateral faces of a diagonal edge
+
+The advection term takes a control volume for each edge and counts the momentum that passes through its faces
+([momentum advection](../../../docs/en/users_guide/advection.md)). For a diagonal edge, the discharge across the lateral faces
+(the faces parallel to the edge) and the velocity of the water coming in are read from the surrounding links.
+
+![Control volume of a diagonal edge and the links crossing its lateral face, on square cells and on cells elongated eastward](figs/faces.svg)
+
+**Figure 2** Control volume of the diagonal edge c–n (yellow) and its lateral face (thick black). (a) On square cells the
+diagonal link d′ (blue) crosses the lateral face at a right angle, and the midpoints of the two parallel links (green) are at the
+same distance from the centre of the face. (b) On elongated cells d′ crosses the face obliquely, and the distances to the two
+midpoints differ.
+
+- **Discharge across the face**: the normal t of the face lies between the direction d′ of the diagonal link and the axis e along
+  the short side (orange). With the short side a, the long side b and the diagonal $`L = \sqrt{\Delta x^2 + \Delta y^2}`$,
+  $`t = \frac{a}{b}\, d' + \frac{b^2 - a^2}{L b}\, e`$. The discharge across the face is the sum of the discharges of the two links with
+  the same coefficients.
+- **Velocity of the water coming in**: the midpoints of the two links are away from the centre of the face, along the line and in
+  opposite directions, by $`\Delta x^2/L`$ and $`\Delta y^2/L`$. The weights that give the value at the centre of the face are
+  $`\Delta y^2/L^2`$ for the link shifted by one column and $`\Delta x^2/L^2`$ for the link shifted by one row.
+
+On square cells the coefficients are 1 and 0, and the weights are 1/2 each. Both follow from geometry; there is nothing to tune.
+
+### Solutions compared with
+
+- **Plane dam break**: the exact solution without friction for a depth of 10 m upstream and 1 m downstream
+  (Stoker 1957[^stoker]). The bore travels at 9.8 m/s, and behind it the depth is 3.96 m and the velocity is 7.34 m/s.
+- **Circular dam break**: the shallow-water equations with radial symmetry,
+
+  $`\displaystyle \frac{\partial h}{\partial t} + \frac{\partial (hu)}{\partial r} = -\frac{hu}{r}, \qquad \frac{\partial (hu)}{\partial t} + \frac{\partial}{\partial r}\left(hu^2 + \frac{g h^2}{2}\right) = -\frac{hu^2}{r}`$
+
+  solved on a grid of 0.37 m (a second-order finite-volume method in `Check_rectcell.py`). With a grid ten times finer, the distance
+  travelled by the bore differs by 0.4 %, and the depth and the velocity behind the bore by 0.2 % or less.
+- **Uniform flow of the river**: if no force acts between the columns, the unit-width discharge of each column is given by the
+  Manning formula, $`q = h^{5/3} S^{1/2} / n`$, from its depth $`h`$ and the slope $`S`$ of the water surface. In the computation, the
+  diagonal links carry water into the neighbouring columns, so some momentum mixes between the columns. The strength of this mixing
+  is proportional to the velocity × Δy²/Δx, and it is weaker on cells that are longer along the flow.
+
+## Pass criteria
+
+`Check_rectcell.py` checks the following five items, using the depth and the velocity at the end of the run.
+
+1. Plane dam break: the distance travelled by the bore, the depth behind the bore and the velocity behind the bore each satisfy
+   $`\lvert \text{computed}/\text{solution} - 1 \rvert \le 0.02`$. The bore is where the depth equals the mean of the depth behind it and
+   1 m; the values behind it are averages over the central half of the stretch from the end of the rarefaction wave to the bore.
+2. Plane dam break: the depth differs by 0.02 m or less between the rows in the middle.
+3. Circular dam break: the same three quantities satisfy $`\lvert \text{computed}/\text{solution} - 1 \rvert \le 0.08`$ in seven directions,
+   every 15°. The values behind the bore are averages from 6 to 20 m behind it.
+4. Circular dam break: the depth on 4 m × 1 m cells and the depth on 1 m × 4 m cells with east-west and north-south swapped differ by
+   $`10^{-4}`$ m or less in every cell.
+5. River: the discharge satisfies $`\lvert \text{computed}/\text{formula} - 1 \rvert \le 0.01`$, and the unit-width discharge of every column
+   satisfies $`\lvert \text{computed}/\text{formula} - 1 \rvert \le 0.05`$. They are averages over the stretch from 0.6 to 0.9 of the length,
+   with the computed slope of the water surface in that stretch.
+
+The tolerances are the errors on square cells (1.4 % in the plane dam break, 4.6 % in the circular one, 0.5 % for the discharge of
+the river and 4.6 % for its columns) plus a margin.
+
+## Results
+
+### Plane dam break
+
+![Depth and velocity after 20 s on square cells and on two kinds of cells with an aspect ratio of 4, with the solution of Stoker](figs/result_bore.svg)
+
+**Figure 3** Depth and velocity after 20 s (around the bore).
+
+| Cells (east-west × north-south) | Distance travelled by the bore | Depth behind the bore | Velocity behind the bore |
+|---|---:|---:|---:|
+| 2 m × 2 m | +1.0 % | −1.4 % | +1.1 % |
+| 4 m × 2 m | −0.8 % | −0.2 % | +0.1 % |
+| 4 m × 1 m | −1.0 % | 0.0 % | −0.1 % |
+| 2 m × 4 m | +0.3 % | −1.2 % | +1.1 % |
+| 1 m × 4 m | +1.1 % | −1.2 % | +1.0 % |
+
+The two configurations with other rules of the advection term give the same values as the default on 4 m × 1 m cells. At the head of
+the bore, every kind of cell produces a peak that the solution does not have (0.6 to 0.7 m in depth), one to three cells wide. The
+peak is there on square cells too and does not depend on the aspect ratio.
+
+### Circular dam break
+
+![Difference from the radial solution in each direction: distance travelled by the bore, depth and velocity behind the bore](figs/result_ring.svg)
+
+**Figure 4** Difference from the radial solution in each direction.
+
+| Cells (east-west × north-south) | Distance travelled by the bore | Depth behind the bore | Velocity behind the bore |
+|---|---:|---:|---:|
+| 2 m × 2 m | −4.6 to +0.9 % | +0.1 to +0.9 % | −0.9 to +1.9 % |
+| 4 m × 1 m | −6.0 to +0.3 % | −1.1 to +2.4 % | −5.0 to +4.0 % |
+| 1 m × 4 m | −6.0 to +0.3 % | −1.1 to +2.4 % | −5.0 to +4.0 % |
+
+The bore is fast along the axes of the grid and slow in oblique directions. It lags by 4.6 % at 45° on square cells, and by 6.0 % at
+30° from the long side on cells with an aspect ratio of 4. The run with east-west and north-south swapped gives the same value in every cell.
+
+### River
+
+![Discharge of each column over the Manning formula on square cells and on cells with aspect ratios of 4 and 8](figs/result_river.svg)
+
+**Figure 5** Ratio of the unit-width discharge of each column to the Manning formula.
+
+| Cells (along the flow × across) | Aspect ratio | Discharge ÷ formula | Ratio of each column |
+|---|---:|---:|---:|
+| 4 m × 4 m | 1 | 0.995 | 0.968 to 1.046 |
+| 16 m × 4 m | 4 | 0.997 | 0.977 to 1.021 |
+| 32 m × 4 m | 8 | 0.997 | 0.984 to 1.012 |
+
+The shallow side carries more than the formula and the deep side less. This comes from the mixing between the columns, and it is
+smaller on cells that are longer along the flow.
+
+## Limitations
+
+- **The lag of the bore in oblique directions hardly shrinks on finer grids.** At 45° it is 5.5 %, 4.6 % and 4.1 % on square cells of
+  4 m, 2 m and 1 m. On cells with an aspect ratio of 4, refining to 2 m × 0.5 m still leaves 5.5 % at 30°, and the velocity behind the
+  bore is 7.4 % too low in the same direction (the runs on 4 m, 1 m and 2 m × 0.5 m cells are not part of `Run.sh`).
+- **Aspect ratios are confirmed only up to 8** (up to 4 for the dam breaks). Before using more elongated cells, compare with a run on
+  square cells.
+- **Only a flat bed and a smoothly sloping bed are tested.** This test does not confirm that the rules of the advection term that act
+  at bends, confluences and steps stay well behaved on elongated cells.
+- **A dam break without friction does not include flow hitting walls or buildings, or flow spreading over a dry bed.**
+
+## Running
+
+```bash
+cd test/rectcell
+make
+./Run.sh          # serial: 13 configurations and the checks (about a minute and a half with 1 thread)
+./Run_MPI.sh 2    # MPI: the same checks, and byte comparison with the serial and the 1-rank results
+python3 Fig.py    # figures (needs matplotlib and numpy); python3 Fig.py en for the English version
+```
+
+`make_rectcell.py` makes the input and the settings of each configuration (`data_*/`, `p_*.txt`) from `param_bore.txt`,
+`param_ring.txt` and `param_wedge.txt`. The test has no reference.
+
+## Related documents
+
+- [Momentum advection schemes](../../../docs/en/users_guide/advection.md): control volumes and faces (§4.2), limitations
+- [Terrain](../../../docs/en/users_guide/geoinfo.md): how to choose the grid sizes dx and dy
+- [test/dambreak](../../dambreak/en/README.md): the plane dam break on square cells (comparison of the advection schemes)
+- [test/rivsect](../../rivsect/en/README.md): the uniform flow of a river with sloping banks represented by a few cells
+- [developer.md §246](../../../docs/developer/246.md): derivation of the formulas and comparison with other options
+
+[^stoker]: Stoker, J. J. (1957) *Water Waves: The Mathematical Theory with Applications*. Interscience Publishers, New York.
