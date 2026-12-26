@@ -57,7 +57,8 @@ English labels; the other result figures have Japanese labels (shared with the J
   longshore transport smooths out the protrusion of the mouth, making the front a smooth arc, and
   extends a spit to the downdrift side. Depending on the ratio of the river's sand supply to the
   amount the waves can carry away on both sides of the mouth, a delta changes from a bird's-foot to
-  an arcuate or cuspate shape (Nienhuis et al. 2015). A delta exposed to oblique waves is skewed to the
+  an arcuate or cuspate shape (Nienhuis et al. 2015). A delta strongly exposed to oblique waves becomes
+  asymmetric across the mouth: the updrift side is sandy, and more of the river's mud settles on the
   downdrift side (Bhattacharya & Giosan 2003). Waves also stir the mud and keep it from settling.
 - **Tides**: at a mouth where the flow reverses with the rise and fall of the tide, bars elongated
   along the flow line up and the mouth widens seaward like a funnel (Dalrymple & Choi 2007).
@@ -82,7 +83,7 @@ wave field, and stage 7 makes the river of stage 6 smaller).
 | 1 | Mouth bar, bifurcation, lobes, avulsion (the basis of a river-dominated delta) | Shallow-water flow, bedload of sand and suspended load of mud, correction of the transport direction by the bed slope, angle-of-repose avalanching. The sea is ordinary cells | `f_fluvial`, `fluv_bcfeed = 1`; `f_suspend`, `inflow_cs`, `f_bedfines`; `fluv_slope = 1`; `f_repose = 1`; `f_htype = 2`, `f_bc_e = 2` | base |
 | 2 | A sand-rich fan, and a mud-rich delta with a ragged shoreline | The same mechanisms as stage 1, changing the amount of mud (the inflow concentration) | `inflow_cs` | sand, mud |
 | 3 | Distributaries stabilized by floods and vegetation | Time series of the discharge, fixation by vegetation (weakened when submerged), bank erosion | `inflow_val`; `f_fixation` (`fix_tdec`, `fix_ctau_bank`); `f_berode` | varq, fix |
-| 4 | A wave-influenced delta (arcuate front, spit, skew to the downdrift side) | Longshore transport by oblique waves (an estimate without resolving the waves). The sand supply is given as a fixed amount | `fn_wave` (`wave_lsm`, `wave_vmax`); `inflow_qb`, `fluv_bcfeed = 0` | baseqb, wave |
+| 4 | A wave-influenced delta (a front smoothed by the waves, different shapes on the two sides of the mouth) | Longshore transport by oblique waves (an estimate without resolving the waves). The sand supply is given as a fixed amount | `fn_wave` (`wave_lsm`, `wave_vmax`); `inflow_qb`, `fluv_bcfeed = 0` | baseqb, wave |
 | 5 | Stage 4 plus wave refraction, the shadow of the delta, wave-driven flow, stirring of mud, and sand pushed up by the swash | The coastal wave field, stirring and transport by waves, swash-zone transport (in place of the longshore transport of stage 4) | `fn_wavefield` (`wf_flow = 2`, `f_wf_current = 1`); `f_wfsed`; `f_wfswash`; background viscosity `p_diffusion_nu` | wfsed |
 | 6 | A tide-influenced delta (flats flooded and exposed by the tide, flow at the mouth changing with the tide) | A time series of the tide level on the offshore side (a strip of sea mask). morfac lowered below that of the cases without tide (in this example the landform change in one tidal cycle cannot be called small); the sides crossing the coast treated as if the coast continued outside | `fn_sw`, `fn_tide` (`titype = 2`), `morfac`, `f_bc_n`, `f_bc_s = 3` | notide, tide |
 | 7 | Towards the tide-dominated side: a delta where the tidal exchange is about as large as the river (flats on top of the delta and ebb channels; the shapes made by tidal currents moving sand back and forth do not appear at the scale of this example) | The same mechanisms as stage 6, with a smaller river discharge and sediment supply (making the tidal exchange relatively larger) | `inflow_val`, `inflow_qb` (river discharge and sediment), `morfac` | smallq, tidedom |
@@ -155,7 +156,7 @@ Right: size of the domain of each case (origin at the river mouth).
 | 2 | mud | param_mud.txt | 1600 × 2600 m, 1.5 m | 30 m³/s, mud 0.001 | more mud | 4000 h | 3.5 h |
 | 3 | varq | param_varq.txt | 1200 × 1600 m, 1.5 m | floods of 30 / low flows of 6 m³/s, 20 min each; mud 0.0005 | variation of the discharge | 4000 h | 2 h |
 | 3 | fix | param_fix.txt | same | same | variation of the discharge + fixation by vegetation (c_τ 3, T_fix 100 h, roughness increment ratio 2, submerged decay T_dec 50 h, bank coefficient 0.5) + bank erosion | 4000 h | 1.5 h |
-| 4 | baseqb | param_baseqb.txt | same as base | same as base; sand as a fixed feed of 0.00715 m³/s (nearly the mean of base) | reference without waves (sand given as a fixed amount) | 1500 h | 1 h |
+| 4 | baseqb | param_baseqb.txt | same as base | same as base; sand as a fixed feed of 0.00715 m³/s (about 1.2 times the sand of base) | reference without waves (sand given as a fixed amount) | 1500 h | 1 h |
 | 4 | wave | param_wave.txt | same | same | longshore transport by offshore waves (significant wave height 0.6 m, period 6 s, from the east-southeast at an incidence angle of 30°) | 1500 h | 1 h |
 | 5 | wfsed | param_wfsed.txt | same | same | the same waves as wave (directional spreading 20°) through the coastal wave field, stirring and transport by waves, and swash-zone transport | 1500 h | 50 min |
 | 6 | notide | param_notide.txt | same as base (north and south sides lateral Neumann) | same as baseqb | reference without tide | 1490 h (morfac 100) | 40 min |
@@ -307,47 +308,98 @@ fixation that does not weaken when submerged); right: fixation + submerged decay
 
 fix at 4000 h (the panels are arranged as in the final landform of base).
 
-### Stage 4: oblique waves — an arcuate delta by longshore transport (baseqb, wave)
+### Stage 4: oblique waves — a plain built on the updrift side by longshore transport (baseqb, wave)
 
-![Without and with waves](../figs/wave_cmp.png)
+![Without and with waves](figs/wave_cmp.webp)
 
 Deposit thickness at 1500 h. Left: without waves (baseqb); middle: reference (wave with
 `wave_lsm = 0`: the depth from which the shoreline orientation is taken is smoothed with the
 default cell-radius kernel (radius 2 cells), so the orientation is set at the grid scale;
-"cell-radius kernel" in the figure title); right: with waves (wave, `wave_lsm = 10 m`).
+"cell-radius kernel" in the figure title); right: with waves (wave, `wave_lsm = 10 m`). Black line:
+depth 0.05 m (edge of the land); blue arrow: direction in which the waves travel. The sea is drawn as
+far as x = 700 m.
 
 wave adds offshore waves (significant wave height 0.6 m, period 6 s, coming from the
 east-southeast at an incidence angle of 30° to the shoreline) to baseqb, the reference without
-waves. The river sand supply is the same (38.6×10³ m³ solid; deposit 195 versus 194×10³ m³). The
-ratio R (Nienhuis et al. 2015) of this sand supply (0.012 m³/s in bulk) to the largest amount these
-waves can carry away on both sides of the mouth (0.067 m³/s on each side and 0.13 m³/s on both by the
-CERC formula) is about 0.1; it is below 1, so the waves dominate. The shoreline orientation is taken
-after smoothing over a length `wave_lsm = 10 m` (twice the grid spacing).
+waves. The river sand supply is the same (38.6×10³ m³ solid). The ratio R (Nienhuis et al. 2015) of
+this sand supply (0.012 m³/s in bulk) to the largest amount these waves can carry away on both sides
+of the mouth (0.067 m³/s on each side and 0.13 m³/s on both by the CERC formula) is about 0.1; it is
+below 1, so the waves dominate. The shoreline orientation is taken after smoothing over a length
+`wave_lsm = 10 m` (twice the grid spacing).
 
-| | baseqb (no waves) | wave (with waves) | Reference: wave with `wave_lsm = 0` |
+| Landform 1500 h | baseqb (no waves) | wave (with waves) | Reference: wave with `wave_lsm = 0` |
 |---|---|---|---|
-| Emerged land | 16.0×10³ m² | 31.6×10³ m² | 37.8×10³ m² |
-| Maximum radius | 246 m | 316 m | 435 m |
-| Shoreline radius mean / standard deviation | 182 / 49 m | 244 / 58 m | 266 / 79 m |
-| Distributaries (0.5 R / 0.8 R) | 5 / 9 | 8 / 4 | 6 / 1 |
+| Deposit (bulk) | 194×10³ m³ | 195×10³ m³ | 195×10³ m³ |
+| Emerged land (of which mostly mud) | 19.0×10³ m² (6.5×10³ m²) | 31.2×10³ m² (16.4×10³ m²) | 32.6×10³ m² (20.3×10³ m²) |
+| Area shallower than 0.5 m (including land) | 43.3×10³ m² | 50.1×10³ m² | 54.4×10³ m² |
+| Offshore advance (from the original shoreline to the farthest land) | 228 m | 238 m | 288 m |
+| Share of the sand (south of the mouth / in front / north) | 22 / 33 / 45 % | 43 / 37 / 20 % | 24 / 45 / 31 % |
+| Area with more than 0.3 m of sand (alongshore × offshore) | 320 × 205 m | 360 × 200 m | 420 × 245 m |
+| Normal of the southern front (from east towards south) and deviation from a straight line: 900 h | 3°, 9 m | 32°, 6 m | 53°, 45 m |
+| The same: 1500 h | 2°, 10 m | 28°, 35 m | 48°, 25 m |
+| Main distributaries (width and share of the flow on the arc 100 m from the mouth) | 70 m (89 %) | 57 m (75 %), 33 m (16 %) | 97 m (89 %) |
 
-- **Without waves (baseqb)**: the mouth bar bifurcates and a lobate delta with a network of
-  distributaries forms.
-- **With waves (wave)**: a spit extends downdrift (north) from the mouth bar, the deposit spreads
-  along the shoreline on both sides of the mouth, and the delta becomes arcuate in front and skewed
-  to the downdrift side (twice the emerged land; the distributaries at 0.8 R drop from 9 to 4). The
-  features of a wave-influenced delta (spit, arcuate front, deposition along the shoreline, fewer
-  distributaries) appear.
-- **Smoothing of the shoreline orientation, `wave_lsm`**: the direction of the longshore transport
-  is set by the shoreline orientation taken from the depth gradient. If it is taken at the grid
-  scale (reference column), the shoreline instability due to high-angle waves grows at the grid
-  scale, finger-like bars parallel to the wave crests line up within the deposit, and the emerged
-  land and the maximum radius are overestimated. Take the shoreline orientation after smoothing
-  over a physical length `wave_lsm` (twice the grid spacing to 1/4 of the surf-zone width).
+("Mostly mud" is the land cells where more than half of the deposit is mud. "In front" is within 50 m
+north and south of the channel axis. The front is the line of 0.5 m depth; a straight line is fitted to
+its part south of the mouth, and the deviation is the rms. In the cases with waves the land extends far
+along the shore, so the maximum radius and the shoreline radius do not represent the size of the delta
+and are left out of this table.)
+
+- **Without waves (baseqb)**: the flow, split at the bar in front of the mouth, later gathers in one
+  main channel (89 % of the flow at 1500 h) and builds a lobe to the east-northeast. Which way the main
+  channel turns differs between realizations ("The shape differs between realizations" in the notes).
+- **With waves (wave), south (updrift) of the mouth**: the longshore transport spreads the sand that
+  protrudes in front of the mouth to the south, and a plain with a straight front forms. One third of
+  the sand lies south of the mouth even at 600–1050 h, when the main channel points to the north of
+  east. Up to 1200 h the normal of the front points 31–36° south of east, close to the direction the
+  waves come from (30°; the front is parallel to the dashed line in the evolution figure). The CERC
+  transport becomes zero when the front is parallel to the wave crests, so the front settles at an
+  angle that differs from it only by what is needed to carry the sand arriving from the mouth (about
+  2° by our estimate).
+- **Movement of the main channel**: from 1200 h the main channel of wave points to the east-southeast
+  (75 % of the flow at 1500 h), and its outlet crosses the southern front and builds a new lobe. The
+  front at 1500 h is therefore ragged (deviation from a straight line 35 m). The position of the main
+  channel differs between realizations, so not all the differences in the sand shares and the front at
+  1500 h are due to the waves. The effect of the waves alone was checked by running 17 h with and
+  without waves from the landforms of wave at 300, 600 and 900 h: the waves spread the sand in front of
+  the mouth to both sides, north and south.
+- **With waves (wave), north (downdrift) of the mouth**: the normal of the front points about 30° north
+  of east, about 60° away from the waves. This exceeds the angle of about 42° at which the transport is
+  largest, so irregularities are not smoothed out (high-angle waves; "Incidence angle of the waves" in
+  the notes), and part of the front lies in the shadow of the delta, where there is no longshore
+  transport. Short hooked bars remain on the front, and no long spit grows along the shore.
+- **How the land grows**: the emerged land is 1.6 times that of baseqb, but the area shallower than 0.5
+  m only 1.2 times. The land grows less by the delta spreading than by the shallows filling up to the
+  water surface: the longshore transport moves sediment regardless of the depth and stops at dry cells,
+  so it fills the shallows up to the surface.
+- **How the mud moves**: this longshore transport moves the sediment with the composition of the bed, so
+  mud deposited in shallow water also moves along the shore and becomes land. Of the land gained over
+  baseqb, 80 % is mostly mud, and in the southern plain mud makes up 80 % of the deposit beyond
+  150 m from the mouth. That part has alternating ridges and troughs one cell wide, parallel to the
+  shore (an apparent pattern set by the grid spacing). Real waves stir the mud and keep it from
+  settling, so this large gain of muddy land is a limitation of a formula that moves mud in the same
+  way as sand (stage 5 computes the stirring of mud by the waves).
+- **Effect of the domain sides**: the southern plain reaches the wall at the southern side at 1200 h,
+  and mud also gathers in front of the northern wall. The land formed in front of the closed walls
+  (2.4×10³ m² farther than 250 m north or south of the mouth) is an apparent form that a real coast does
+  not have.
+- **Compared with real deltas**: as in a delta strongly exposed to oblique waves, the two sides of the
+  mouth differ and a plain spreads on the updrift side. That the updrift side is sandy and the
+  downdrift side muddy (Bhattacharya & Giosan 2003) is not clear, because of the movement of mud
+  described above.
+- **Smoothing of the shoreline orientation, `wave_lsm`**: the direction of the longshore transport is
+  set by the shoreline orientation taken from the depth gradient. If it is taken at the grid scale
+  (reference column), the shoreline instability due to high-angle waves grows at the grid scale: narrow
+  bars roughly parallel to the wave crests line up offshore and reach the wall at the northern side.
+  Take the shoreline orientation after smoothing over a physical length `wave_lsm` (twice the grid
+  spacing to 1/4 of the surf-zone width).
 - The small puddles left within the deposit form because the longshore transport does not move the
   sand of dry cells; angle-of-repose avalanching (`f_repose`) smooths them out.
 
-![Evolution with waves](../figs/wave_evolution.png)
+![Evolution with waves](figs/wave_evolution.webp)
+
+Deposit thickness of wave through time. Blue arrow: direction in which the waves travel; dashed line:
+direction of the wave crests.
 
 ### Stage 5: resolving the waves — refraction, shadow, longshore current, swash (wfsed)
 
@@ -636,9 +688,11 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   have no standard values in the literature and need calibration.
 - **Waves**: wave (CERC type) does not resolve the waves and only gives the longshore transport in
   the shoreline band from the offshore waves. There is no stirring by waves, no cross-shore
-  transport and no wave-driven flow. wfsed resolves wave refraction, breaking and shadow, and the
-  wave-driven flow, stirring and transport, but it does not treat diffraction or reflection, and it
-  does not resolve the swash itself either: the swash-zone transport is given by empirical formulas.
+  transport and no wave-driven flow. The longshore transport moves the sediment with the
+  composition of the bed, so mud deposited in the surf zone is carried along the shore in the same
+  way as sand (stage 4). wfsed resolves wave refraction, breaking and shadow, and the wave-driven
+  flow, stirring and transport, but it does not treat diffraction or reflection, and it does not
+  resolve the swash itself either: the swash-zone transport is given by empirical formulas.
 - **Compressed time**: because the landform change is multiplied by morfac, one cycle of flood and
   low flow (44 min of hydraulic time) corresponds to 147 h of landform time. It does not correspond
   to the frequency or duration of real floods.
@@ -689,9 +743,10 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   with velocities above 0.5 m/s changed from 10 m to 16 m. The channels of the small river of stage 7
   are only one cell wide and do not meet this condition; their straight course comes from the grid
   directions.
-- **Size of the domain**: leave room in the domain so that a delta growing asymmetrically does not
-  reach the walls. mud, which grows largest by 4000 h, extends 1400 m seaward of the mouth and
-  ±1300 m sideways.
+- **Size of the domain**: leave room in the domain so that a delta growing asymmetrically does not reach
+  the walls. mud, which grows largest by 4000 h, extends 1400 m seaward of the mouth and ±1300 m
+  sideways. In stage 4, wave has ±300 m to the sides, and mud moving along the shore reaches the wall at
+  the southern side at 1200 h.
 - **How to give the sand when waves act**: combining the capacity feed (fixing the bed at the inlet
   and letting in as much sand as the flow can carry) with waves makes the sand transport at the
   inlet increase as the waves carry the sand at the mouth away along the shore, so the river sand
@@ -704,14 +759,16 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   (about 1.1 m in this example), the channel is judged to be water reached by the waves, the
   longshore transport acts on shallow bars inside the channel, and the bed can diverge. Set
   `wave_vmax` between the velocity in the channel and that at the delta front (0.5 m/s in this
-  example, against 0.8 m/s in the channel and 0.3 m/s at the front) to exclude fast-flowing cells
-  from the waves (verified in test/wave_river).
+  example, against 0.9 m/s in the channel and 0.1 m/s or less at the front; at the outlets of the main
+  channels the front also exceeds 0.5 m/s, and no longshore transport acts there) to exclude
+  fast-flowing cells from the waves (verified in test/wave_river).
 - **Incidence angle of the waves**: avoid `wave_dir` within ±22.5° of head-on to the channel (the
   reach of the waves is propagated from upwind in 8 directions, so head-on waves enter the channel
   along it). For waves more oblique than about 45°, the protrusions of the shoreline grow instead
   of being smoothed, and a spit keeps extending from the mouth along the wave crests (the high-angle
   wave instability, the mechanism by which real spits and capes form; Ashton et al. 2001). This
-  example uses 30°, which smooths the protrusions.
+  example uses 30° to the original shoreline, which smooths the protrusions. As the delta grows,
+  however, the angle to the waves exceeds 45° at its northern front (stage 4).
 - **Background viscosity of wfsed**: combining the change of waves by currents with the wave-driven
   flow makes grid-scale velocity stripes grow in the quiet water offshore, so a small background
   viscosity (`f_diffusion_term = 2`, `p_diffusion_nu = 0.05` m²/s) stops them ("Grid-scale stripes

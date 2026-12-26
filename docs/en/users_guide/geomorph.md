@@ -1224,7 +1224,13 @@ cross-shore transport (beach face, barriers, dunes), wave set-up and rip
 currents, the cross-shore distribution inside the surf zone and directional
 spectra are not represented. Any water deeper than the surf zone is a wave
 source (a lake gets waves too), so mask water bodies that are not meant to or
-put them in the lee.
+put them in the lee. The CERC formula is for sandy beaches, but on a bed that
+contains mud (the fines ledger `f_bedfines`) the same amount is moved with the
+composition of the bed. Mud deposited along the shore therefore moves in the same
+way as sand, and where the side of the domain is a wall it can pile up in front of
+it and become land (stage 4 of the example [delta](../../../examples/delta/en/README.md)). Waves
+stirring the mud and keeping it from settling are represented by the wave-field
+transport `f_wfsed`.
 
 **Relation to the sea mask**: the cells of the sea mask (fn_sw) are neither a wave
 source nor part of the surf zone (exposure 0), and no longshore transport enters

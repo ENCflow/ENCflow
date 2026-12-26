@@ -37,7 +37,7 @@ else:
         except Exception:
             pass
 import matplotlib.pyplot as plt
-from plot_compare import savefig         # 図の保存(線の図は .svg、面を塗る図は .webp)
+from plot_compare import savefig, wave_arrow, crest_line   # 図の保存(線の図は .svg、面を塗る図は .webp)、波の向きの矢印と、波の峰の向きの線
 
 # ---------------------------------------------------------------- 模式図・設定の図(計算結果を使わない)
 #   python3 plot_results.py mechanism|setup [en]。既定は figs/、en では en/figs/ に書く
@@ -253,25 +253,28 @@ def _panel_veg(ax):
     _label(ax, 5.35, -0.15, T("低水期に現れた砂州に\n植生(緑)が根付く\n→ 削られにくい",
                               "vegetation (green) takes\nroot on bars exposed at\nlow flow → harder to erode"),
            size=8)
-    _label(ax, 5.35, -2.6, T("冠水が続くと弱まる。\n分流路の位置が安定する", "weakens if submerged long;\nchannels stay in place"),
+    _label(ax, 5.35, -2.6, T("冠水が続くと弱まる。\n固まった岸が流れを押さえる", "weakens if submerged long;\nhard banks hold the flow"),
            size=8)
 
 
 def _panel_wave(ax):
     _plan(ax, T("(f) 波の影響(wave・wfsed)", "(f) Wave influence (wave, wfsed)"))
-    # 前縁が滑らかな弧状の陸地と、風下(北)へ伸びる砂嘴
-    th = np.linspace(-np.pi / 2, np.pi / 2, 200)
-    r = 2.0 + 0.55 * np.cos(th - 0.25)
-    xs, ys = 2.0 + r * np.cos(th) * 0.95, -0.15 + 1.25 * r * np.sin(th)
-    ax.add_patch(Polygon(np.c_[xs, ys], closed=True, fc=C_SAND, ec="none", zorder=2))
-    ax.add_patch(Polygon(np.c_[2.0 + 1.3 * (xs - 2.0), -0.15 + 1.22 * (ys + 0.15)], closed=True, fc=C_SAND,
-                         ec="none", alpha=0.32, zorder=1.5))
-    _line(ax, [(2.45, 2.4), (2.55, 3.1), (2.5, 3.8), (2.38, 4.5)], C_SAND, 6, z=2)   # 砂嘴
+    d = np.array([np.cos(np.deg2rad(150)), np.sin(np.deg2rad(150))])     # 波の進む向き(東南東から北西へ)
+    c = np.array([-d[1], d[0]])                                          # 波の峰の向き
+    # 陸地: 風上(南)側は前縁が波の峰に平行な砂の平地、風下(北)側はデルタの陰で短い
+    tip = np.array([4.05, 0.1])
+    foot = tip + (2.0 - tip[0]) / c[0] * c
+    land = _smooth([tip, (4.12, 0.75), (3.75, 1.45), (3.0, 1.9), (2.0, 2.15)])
+    ax.add_patch(Polygon(np.vstack([[2.0, foot[1]], land]), closed=True, fc=C_SAND, ec="none", zorder=2))
+    e = -0.55 * d                                                        # 水中の砂の幅
+    pale = _smooth([tip + e, (4.85, 0.85), (4.35, 1.9), (3.3, 2.5), (2.0, 2.75)])
+    ax.add_patch(Polygon(np.vstack([[2.0, foot[1] - 1.1], pale]), closed=True, fc=C_SAND, ec="none", alpha=0.32,
+                         zorder=1.5))
+    _blob(ax, 2.72, 3.15, 0.6, 0.95, C_MUD, z=1.6, alpha=0.45, seed=41, amp=0.05)             # 砂嘴の陰の泥
+    _line(ax, [(3.75, 1.4), (3.72, 2.3), (3.5, 3.2), (3.15, 4.0)], C_SAND, 6, z=2)               # 砂嘴
     _line(ax, [(2.0, 0.0), (2.8, 0.05), (3.6, 0.15)], C_WATER, 2.6)
-    # 波の峰(進む向き 150°: 東南東から北西へ)
-    d = np.array([np.cos(np.deg2rad(150)), np.sin(np.deg2rad(150))])
-    c = np.array([-d[1], d[0]])
-    clip = Rectangle((6.0, -5.0), 4.0, 8.2, transform=ax.transData)
+    # 波の峰
+    clip = Rectangle((6.6, -5.0), 3.4, 8.2, transform=ax.transData)
     for s in np.arange(-4, 5) * 0.85:
         p0 = np.array([8.4, -0.8]) + s * d
         seg = np.array([p0 - 6 * c, p0 + 6 * c])
@@ -279,21 +282,20 @@ def _panel_wave(ax):
         ln.set_clip_path(clip)
     _arrow(ax, 9.6, 3.55, 9.6 + 2.0 * d[0], 3.55 + 2.0 * d[1], C_WAVE, lw=2.0, ms=13)
     _label(ax, 9.9, 4.95, T("波の進む向き", "wave direction"), size=7.5, ha="right", va="top", color=C_WAVE)
-    # 沿岸漂砂(砕波帯で岸沿いに北へ)
-    for a0, a1 in ((-62, -32), (-12, 18), (30, 58)):
-        t0, t1 = np.deg2rad(a0), np.deg2rad(a1)
-        rr = lambda t: 2.0 + 0.55 * np.cos(t - 0.25) + 0.35
-        p0 = (2.0 + rr(t0) * np.cos(t0) * 0.95, -0.15 + 1.25 * rr(t0) * np.sin(t0))
-        p1 = (2.0 + rr(t1) * np.cos(t1) * 0.95, -0.15 + 1.25 * rr(t1) * np.sin(t1))
-        ax.add_patch(FancyArrowPatch(p0, p1, connectionstyle="arc3,rad=0.15", arrowstyle="-|>",
-                                     mutation_scale=10, color=C_SED, lw=1.8, zorder=6))
-    _arrow(ax, 2.85, 2.5, 2.85, 4.3, C_SED, lw=1.8, ms=10)
-    _label(ax, 3.05, 4.65, T("風下へ砂嘴", "spit grows\ndowndrift"), size=8, va="top")
-    _label(ax, 5.0, 4.75, T("沿岸漂砂\n(砕波帯で\n岸沿いに)", "longshore\ntransport\n(surf zone)"), size=8,
+    # 沿岸漂砂: 河口の前の砂は両側へ。南の海岸では北へ運ばれ、風上側の隅に集まる
+    a, b = tip - 0.3 * d + 0.5 * c, tip - 0.3 * d + 2.3 * c
+    _arrow(ax, a[0], a[1], b[0], b[1], C_SED, lw=1.8)
+    ax.add_patch(FancyArrowPatch((4.5, 0.55), (4.05, 1.85), connectionstyle="arc3,rad=0.25", arrowstyle="-|>",
+                                 mutation_scale=10, color=C_SED, lw=1.8, zorder=6, shrinkA=0, shrinkB=0))
+    _arrow(ax, 4.08, 2.25, 3.62, 3.75, C_SED, lw=1.8)
+    _arrow(ax, 2.35, -4.85, 2.35, -3.9, C_SED, lw=1.8)
+    _label(ax, 3.45, 4.75, T("風下側: 砂嘴と、\nその陰の泥", "downdrift: spit,\nmud in its lee"), size=8, va="top")
+    _label(ax, 4.75, 3.05, T("沿岸漂砂\n(砕波帯で\n岸沿いに)", "longshore\ntransport\n(surf zone)"), size=8,
            color=C_SED, va="top")
-    _arrow(ax, 5.35, 3.35, 4.45, 2.35, C_SED, lw=0.7, ms=6)
-    _label(ax, 2.3, -4.4, T("前縁は滑らかな弧状", "smooth arcuate front"), size=8)
+    _label(ax, 3.0, -3.55, T("風上側: 前縁が波の\n峰に平行な砂の平地", "updrift: sand plain,\nfront parallel\nto the crests"),
+           size=8, va="top")
     _label(ax, 1.0, 4.75, T("↑ 北\n(風下)", "↑ north\n(downdrift)"), size=7.5, color="0.25", va="top", ha="center")
+    _label(ax, 1.0, -4.35, T("↓ 南\n(風上)", "↓ south\n(updrift)"), size=7.5, color="0.25", va="center", ha="center")
 
 
 def _panel_tide(ax):
@@ -693,6 +695,8 @@ for ax, k in zip(axs.flat, idx):
     dz = load("Z", n) - z0; h = load("H", n)
     im = ax.imshow(dz, extent=ext, cmap="RdBu_r", vmin=-2, vmax=2)
     ax.contour(x, y, h, levels=[0.05], colors="k", linewidths=0.6)
+    wave_arrow(ax, ptxt, nx * DX, ny * DX)
+    crest_line(ax, ptxt, LCH + 65.0, ny * DX - 10.0, 0.5 * ny * DX + 20.0, label=(k == idx[0]))
     ax.set_title(T("地形 %.0f h (水理 %.1f h): Δz (m)", "landform %.0f h (hydraulic %.1f h): Δz (m)") % (t * MORFAC / 3600, t / 3600))
     ax.set_xlabel("x (m)"); ax.set_ylabel("y (m)")
 fig.colorbar(im, ax=axs, shrink=0.8, label="Δz = Z − Z0 (m)")

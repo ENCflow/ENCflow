@@ -1014,8 +1014,8 @@ longshore transport acts on bars and riffles inside the channel and the run
 diverges ("Notes" in examples/delta/README.md). With `wave_vmax` set, cells
 whose speed exceeds it are neither a source nor surf zone, so waves do not
 enter the channel. Put the value between the river's flow speed and the speed
-on the shoreline band (check the V output; e.g. 0.5 for 0.8 m/s in the channel
-and 0.3 m/s on the delta front). During a flood the speed rises in front of
+on the shoreline band (check the V output; e.g. 0.5 for 0.9 m/s in the channel
+and 0.1 m/s on the delta front). During a flood the speed rises in front of
 the mouth too, so waves pause there and resume at low flow. Verification:
 [test/wave_river](../../../test/wave_river/en/README.md) (after 5 hours of bed change, the bed of the channel with the
 rule differs from the run without waves by at most 0.0142 m, 0.012 of the 1.18 m difference without the rule; waves

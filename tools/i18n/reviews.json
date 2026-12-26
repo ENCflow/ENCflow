@@ -374,9 +374,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "c41e0a529b241ceb21861a3354a9819a37eb076582c297badb44985cb26c0637",
-      "target_sha256": "442ef42d96ddf3cad805d5137b0b470827ab44c83e99cbd7300d72e9691c3908",
-      "reviewer": "Claude (Claude Code session; compared the corrected sentences on the effect of the mud concentration)",
+      "source_sha256": "5e9b1f1df7a3e07b005e1e8ffa6d4e33d7b0e5264d327c7fcbaa8b434a063f66",
+      "target_sha256": "ef4d3d709560ce9d65fbea6457f137be73a4585d47350266f7631183fcc6d89b",
+      "reviewer": "Claude (Claude Code session; added sentences on mud in the CERC longshore transport compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
@@ -581,11 +581,11 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "76823a74e5fbd322444bd4feed3c0a069cc41f0a507039a01b9da947090797ee",
-      "target_sha256": "025f9410cb955a679b0033529bb15e8f7e761066874fb8f8a8620a6d28069669",
-      "reviewer": "Claude (Claude Code session; changes from both merged branches compared: supply limiter 1/35, slope correction and suspended sediment, sand concentration in deep rivers, two references)",
+      "source_sha256": "697e6855aba0e03e9ebe5d4a4893d550b531f86661e627adf8237b1657090b91",
+      "target_sha256": "e12770c5312d2774e2816b25c1371c394f2733b75491a6e61b09f32b468bfb3c",
+      "reviewer": "Claude (Claude Code session; changed velocities in the wave_vmax example compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "docs/users_guide/sfm.md",
@@ -2867,9 +2867,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "8702a09b34eef4d418848c6175a14bea6eb0a89865b533395ee3ffdbc173f7f4",
-      "target_sha256": "df2f977b56f14f8f8da074de0153b33825f13707cdc9d533ff78f1c87c45c317",
-      "reviewer": "Claude (Claude Code session; compared the rewritten section on the sand/mud ratio, its table and figures with the Japanese original)",
+      "source_sha256": "616ca9bc7c29fc1afb93bcb6cd3d01da2053f042bc264028b581c06d09741a2f",
+      "target_sha256": "b1bb7f4fa6f3576bfd306066211a828140702806a9a36da23647a0840d43e9e2",
+      "reviewer": "Claude (Claude Code session; stage 4 section, table, captions, notes and process summary compared sentence by sentence in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
     },
@@ -2894,11 +2894,11 @@
     {
       "source": "examples/delta/figs/mechanism.webp",
       "target": "examples/delta/en/figs/mechanism.webp",
-      "source_sha256": "ed0cf035bcd136e27a9120e45e07a630bfd2567557f5ab22dab15f481fd6c32f",
-      "target_sha256": "59b82c897bf8c7b29eb0022171c5d83414bb50838cd79af548809042f644f82f",
-      "reviewer": "Claude (Claude Code session; drawn by the same plot_results.py code with only the labels switched by the en argument; pixels identical to the PNG figures compared before)",
+      "source_sha256": "aa445ba975a418f0a7af5d5f506ef72c3cf258e0f3919ea93b35fdf9126bd26c",
+      "target_sha256": "08e8f54086274f6abda596dd33042f69c87fa465a717e7f302c2e33dcd4d54b4",
+      "reviewer": "Claude (Claude Code session; labels of schematics (e) and (f) compared in both figures)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/delta/figs/sandmud.webp",
@@ -2989,6 +2989,24 @@
       "reviewer": "Claude (Claude Code session; both drawn by plot_results.py from the same results, labels compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/wave_cmp.webp",
+      "target": "examples/delta/en/figs/wave_cmp.webp",
+      "source_sha256": "10abb7d268478fbeb30cc3b17dbcf668e1f69c8581e5b9aabc7f5400a265c1f9",
+      "target_sha256": "824132f00cd97811ba0e4c6fb7cce9b9ec05a200ee4dae2c0870762acc9d6323",
+      "reviewer": "Claude (Claude Code session; titles, arrow label and axis labels compared in both figures)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-26"
+    },
+    {
+      "source": "examples/delta/figs/wave_evolution.webp",
+      "target": "examples/delta/en/figs/wave_evolution.webp",
+      "source_sha256": "52bdfe188d18f7a03b27c8dafc78acbf092aaacbdecc807edac8fe7862968026",
+      "target_sha256": "2fec15175590252f48cf360fd1d266f517e3fb6865c36c39c6f81f5788a25281",
+      "reviewer": "Claude (Claude Code session; titles, arrow and crest-line labels and axis labels compared in both figures)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-26"
     },
     {
       "source": "examples/delta/figs/wfsed_evolution.png",
