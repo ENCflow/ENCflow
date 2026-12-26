@@ -58,6 +58,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [chichibu_icmap/](chichibu_icmap/) | 秩父に固定遮断率の勾配マップ。領域マスクの窓が原点から始まらないケースで分布ファイルの帯配布がずれないことを、reference と水収支で確かめる(§82) | 浅水流・降雨・遮断 | ref・解析 |
 | [dambreak/](dambreak/) | 湿潤床のダム破壊。Stoker 解析解による移流スキームの検証 | 浅水流 | ref・解析 |
 | [rectcell/](rectcell/) | 正方形でないセルの、平面と円形のダム破壊と、川底が傾く川の等流の誤差が、正方形のセルと同じ程度に収まること(§246) | 移流項 f_advection_scheme、側方 Neumann | 解析 |
+| [obliquebore/](obliquebore/) | 格子の軸に 0〜45° の向きで進む段波と、斜めに横切る跳水の速さ・水深・流速が、どの向きでも解に合うこと(§252) | 移流項 f_advection_diagonal | 解析 |
 | [dryfront/](dryfront/) | 乾いた水平な床のダム崩壊の前縁と水深が、格子の軸・45° の水路で Ritter の解に合い、円形の広がりで前縁が向きによらないこと(§194) | 浅水流・前縁の流速 f_front_velocity | 解析 |
 | [timecenter/](timecenter/) | 時間中心を有効にした乾湿のあるダム破壊を reference と比べ、一様流の上の山の高さが時間刻みによらず、クーラン数 0.5 超で警告が出ること(§166) | 浅水流・時間中心 f_time_center・再開・計測 | ref・解析 |
 | [hillslope/](hillslope/) | 滑らかな斜面・階段斜面・V 字集水域で、移流スキームの違いによる斜面流の差を、運動学的波の解析解と格子収束で切り分けること | 浅水流 f_advection_scheme・f_govequation・降雨 | 解析(スクリプト) |
