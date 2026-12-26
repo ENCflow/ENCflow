@@ -176,7 +176,7 @@ Table 3. Submerged overflow (model A, 39 tests). The head loss is the difference
 the velocity head at the crown. The report does not give the depth at the crown for submerged overflow; the velocity head there is computed
 from the total head upstream, assuming no loss up to the crown.
 
-| t/H | Tests | Discharge ratio: measured | Calculated | Calculated ÷ measured | Difference of the upstream level | Difference h − t (calculated ÷ measured) | Head loss: measured | Calculated |
+| t/H | Tests | Discharge ratio: measured | Calculated | Calculated ÷ measured | Difference of the upstream level | Difference h − t: measured (calculated ÷ measured) | Head loss: measured | Calculated |
 |---|---|---|---|---|---|---|---|---|
 | 0.80–0.91 | 5 | 0.94 | 0.96 | 1.02 | −1.2 mm | 10.9 mm (0.88) | 0.45 | 0.39 |
 | 0.91–0.93 | 4 | 0.89 | 0.95 | 1.06 | −4.2 mm | 10.7 mm (0.60) | 0.41 | 0.23 |

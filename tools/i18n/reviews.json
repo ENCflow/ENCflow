@@ -3587,8 +3587,8 @@
     {
       "source": "examples/embankment_flume/README.md",
       "target": "examples/embankment_flume/en/README.md",
-      "source_sha256": "888b44d5e1a161c5b20481101d4257dfbee97634b7f84ffb922cc02004697b59",
-      "target_sha256": "f2486b8398ffb07e7999bca10124d1a43aece3edf7cd63f10c8aa73d2577a11e",
+      "source_sha256": "19ea0fad56fd27cb1dc00e20dbcb1cf4264560446b0501730937edae981d7283",
+      "target_sha256": "a488718fd8a58fdbc031bcdae60f136b76c3f5fe602a30fcdd09d3d4307059a5",
       "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
