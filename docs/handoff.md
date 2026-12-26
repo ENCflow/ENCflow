@@ -143,9 +143,11 @@
 - [00dl](handoff/00dl.md) 区間流入の水深に応じた配分(inflow_dist = 1・2)が、水面の横揺れを育てる(2026-12-25。例題 examples/spill_intake で発見。developer.md §236.6)
 - [00dm](handoff/00dm.md) 水質の輸送の数値拡散を減らすか、川の分散の残り(2026-12-25。developer.md §237.6・§243.7)
 - [00dn](handoff/00dn.md) 例題の Makefile が、途中で止まった計算を「計算済み」とみなす(2026-12-25。例題 examples/teton_dam で発見。developer.md §248.5)
-- [00dq](handoff/00dq.md) 移流項: 正方形でないセルの斜めのエッジの数え違いを直す(判断待ち。developer.md §246)
+- [00do](handoff/00do.md) 例題 delaware_tide の計算の範囲から、潮の入らない低地を外す(2026-12-25。developer.md §249.5)
 - [00dr](handoff/00dr.md) 横に並んだ河道のセルが、川の水面の面積(貯留)を実際より広く数え、洪水の先端が遅れる(2026-12-25。利用者の判断待ち。developer.md §248.6)
 - [00ds](handoff/00ds.md) 陸の小さいくぼみや土手の内側にたまって動かない水を、セルごとの深さで与える設定(2026-12-25。例題 examples/teton_dam で見えた限界。developer.md §248.7)
+- [00du](handoff/00du.md) 移流項: 格子の軸に斜めに進む段波が、正方形のセルでも 4〜6 % 遅れる(2026-12-25。検証ケース test/rectcell で発見。未調査。developer.md §246.9)
+- [00dt](handoff/00dt.md) 移流分散方程式の入門ページの参考文献のうち、原典を見ていないもの(2026-12-25。developer.md §250.4)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
 - [00s](handoff/00s.md) 流木の集積(構造物での捕捉・集積と流れへの作用。2026-11-12 合意・第 1 段と第 2 段を実装。 developer.md §50.7・§50.8、docs/woodjam_plan.md)の残り

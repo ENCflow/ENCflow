@@ -456,7 +456,8 @@ in Part I of the user's guide.
 - For the peak and the passage time of a substance that entered in a short time, turn on the
   [river dispersion](wq.md#river-dispersion-wq_disp_l-wq_disp_t) (wq_disp_l, wq_disp_t). Without it, a fine grid gives too high
   a peak and too short a passage (the canal_tracer example). In catchment runs that represent the river with one cell across,
-  give the values of natural rivers (40–800).
+  give the values of natural rivers (40–800). The arrival time, the mixing distance and the fall of the peak can also be
+  estimated by hand ([primer on advection and dispersion](advection_dispersion.md#peak), section 7).
 
 <a id="uc-decay"></a>**Runoff of E. coli, nutrients, pesticides (first-order approximation)**
 - Match the decay coefficient and the settling velocity to the substance.
@@ -771,6 +772,7 @@ in Part I of the user's guide.
 | [Draining lowlands flooded by tsunamis or surges, and the salt water left](#uc-salinity-recovery) | [Fresh and salt water layers](salt.md) + [Structures](structure.md) + [Tide and sea surface](tide.md) | [coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md) |
 | [Fault tsunamis and coastal uplift and subsidence](#uc-fault-tsunami) | [Prescribed bed motion](bedmotion.md) + [Boundary conditions](boundary.md) | [tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[tsunami_coast](../../../examples/tsunami_coast/en/README.md)<br>[okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md)<br>[test/nhbottom](../../../test/nhbottom/en/README.md) |
 | [River tsunamis (tsunamis running up rivers)](#uc-river-tsunami) | [Tide and sea surface](tide.md) + [Channels](channel.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md) |
+| [Tides travelling up a river (amplification, lag, shorter-period parts)](#uc-tidal-river) | [Tide and sea surface](tide.md) + [Boundary conditions](boundary.md) | [delaware_tide](../../../examples/delaware_tide/en/README.md) |
 | [Dispersive tsunamis and waves (soliton fission etc.)](#uc-dispersive) | [Shallow water computation](swflow.md) | [tsunami_meander](../../../examples/tsunami_meander/en/README.md)<br>[monai_valley](../../../examples/monai_valley/en/README.md)<br>[landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[tsunami_fault](../../../examples/tsunami_fault/en/README.md)<br>[test/nhbore](../../../test/nhbore/en/README.md)<br>[test/nhsolitary](../../../test/nhsolitary/en/README.md)<br>[test/nhshelf](../../../test/nhshelf/en/README.md)<br>[test/nhbreak](../../../test/nhbreak/en/README.md) |
 | [Tsunamis from landslides and submarine slides](#uc-landslide-tsunami) | [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md)<br>[test/bedslide](../../../test/bedslide/en/README.md) |
 | [Tsunami deposits (resuspension and deposition in the run-up zone)](#uc-tsunami-deposit) | [Sediment and landform change](geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) (+ [Water quality](wq.md)) | [tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_harbor](../../../examples/tsunami_harbor/en/README.md)<br>[test/suspbeta](../../../test/suspbeta/en/README.md) |
@@ -810,6 +812,16 @@ in Part I of the user's guide.
 - Give the tsunami waveform to the sea cells at the river mouth.
 - One water level per cell in the channel (no level differences within the cross-section). For soliton fission and undular bores
   during the run-up, see [dispersive tsunamis and waves](#uc-dispersive).
+
+<a id="uc-tidal-river"></a>**Tides travelling up a river (amplification, lag, shorter-period parts)**
+- Give the tide of a station to the sea cells at the downstream end (make_init.py of the example adds up the tidal
+  constituents). Feed the river flow in as internal sources, and include the flats and marshes up to the head of tide
+  (check the low land behind dikes on maps of the wetlands and levees, and leave it out).
+- In a river with sloping banks the default settings add extra resistance, and the tide comes out too small upstream.
+  `f_hcap_upwind = 3` with `f_dry_head_cap = 5` reduces it.
+- The parts with periods of 6 and 4 hours that grow in shallow water depend strongly on the area of the marshes and flats
+  and on the roughness. The 4-hour part tends to come out too large (probably because of the depth-averaged
+  friction). The Earth's rotation, wind, air pressure and the weight of salt water are not included.
 
 <a id="uc-dispersive"></a>**Dispersive tsunamis and waves (soliton fission of river tsunamis, undular bores, solitary waves, near field of short sources and slides)**
 - The non-hydrostatic correction f_nonhydrostatic (research option; hydrostatic by default), with the bed-slope term f_nh_slope,

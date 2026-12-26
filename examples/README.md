@@ -48,6 +48,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [snowpack_snotel/](snowpack_snotel/) | 米国の観測網 SNOTEL の 33 の観測所で 10 年分の積雪水量を計算し、日ごとの観測と比べる | 積雪・融雪 fn_snow(度日係数 snow_ddf・融雪の閾値 snow_t_melt・雨と雪の境)、降水と気温の分布ファイルの列(prtype = 3・fn_tempmap)、初期の積雪水量 fn_snow_swe0、完全排水口 stage_eta |
 | [coarse_channel/](coarse_channel/) | 粗い格子(Δx = 100 m)で川を表す河道マスクと河道幅の作り方を、川幅・向き・屈曲の通水で比べ、選び方をまとめる | 河道マスク fn_rw、サブグリッド河道幅 fn_width、堤防の仮想壁面 fn_bank、降雨 |
 | [confluence_backwater/](confluence_backwater/) | 本川の背水で支川の低い堤防を越えて堤内地が浸水する過程を、出水の組み合わせと対策(かさ上げ・水門とポンプ)で比べる | 浅水流(解像した河道と堤防)、水門(カルバート)とポンプ、粗い格子の河道マスクの作り方 3 通り(河道マスク fn_rw・サブグリッド河道幅 fn_width・堤防の仮想壁面 fn_bank。補足) |
+| [delaware_tide/](delaware_tide/) | デラウェア川をさかのぼる潮汐を、粗度を合わせずに計算し、分潮の振幅と遅れを NOAA の観測所と比べる | 潮位 fn_tide(一様な時系列)、海域マスク fn_sw、内部ソース(川の流量)、エッジ水深 f_hcap_upwind・f_dry_head_cap、粗度の分布 fn_rn、プローブ |
 | [retention_basin/](retention_basin/) | 同じ遊水域に自然の遊水・霞堤・越流堤で川の水を入れ、効く洪水と効かない洪水を比べる | 堤防の仮想壁面 fn_bank(越流堤・霞堤の開口)、越流の係数 bank_cw、排水門(カルバートのフラップ culv_flap)、区間流入・水位規定 |
 | [floodplain_forest/](floodplain_forest/) | 高水敷に円柱の樹林を置いた野外規模の水路実験(Ji ら 2026)で、水位と流速の横断分布を計測と比べる | 樹木・樹林の抵抗 fn_vegdrag1・fn_vegtop1(1 層)、粗度のマップ fn_rn(主流路と高水敷)、区間流入 &list_bound_inflow、水位規定セル &list_bound_stage、拡散項 f_diffusion_term、プローブ・測線 |
 | [breach_forest/](breach_forest/) | 破堤の氾濫流を水害防備林で抑える水槽実験(重枝ら 2002)で、氾濫域の広がりと水深・流速を計測と比べる | 樹木・樹林の抵抗 fn_vegdrag1・fn_vegtop1(1 層)、領域マスク(家屋の模型)、建物空隙率 fn_gv・fn_bb(粗い格子)、初期水深 fn_hinit(貯水槽)、辺境界の自由流出 f_bc_n・f_bc_s・f_bc_e、前縁の流速 f_front_velocity(感度)、プローブ |
@@ -66,7 +67,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [underground_mall/](underground_mall/) | 地上の氾濫が階段と斜路から地下街・駅・駐車場の各階へ広がる順序と、止水板の効果を見る | 内部水理構造物(カルバート・堰の係数 culv_cw・開度ルール culv_gate_rule・流量の台帳)、展開配置の領域マスク、区間流入 |
 | [coastal_compound_flood/](coastal_compound_flood/) | 高潮で吐口が閉じ、下水道を通った雨水が低地の枡から噴き出す町の浸水を、豪雨・高潮・高い地下水位を重ねて見る | 管路連続体層 f_gwconduit(海域吐口 fn_gwc_outfall)、管路から汲むポンプ f_pump_src、潮位 fn_tide と防潮堤、Green-Ampt |
 | [street_washoff/](street_washoff/) | 実物大の街路の実験(Naves ら 2020)で、路面の土砂の洗い出しと桝へ入る水の濁りを計測と比べる | 水質 fn_wq(初期プール fn_wq_bd0・雨滴型 wq_wash_kr・せん断型 wq_wash_kf の洗い出し・プールの成分 wq_pool_frac・雨の標識 wq_rain_conc)、降雨の分布 fn_prmap、初期損失 f_icmodel = 2、水位規定セル(雨水桝) |
-| [canal_tracer/](canal_tracer/) | 運河のトレーサ実験(1960 年)で、流した物質の到達時刻・ピークの濃度・通過時間を計測と比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff・川の分散 wq_disp_l)、輸送のスキーム f_scalar_scheme、水位規定セル &list_bound_stage、プローブと測線 |
+| [canal_tracer/](canal_tracer/) | 運河のトレーサ実験(1960 年)で、流した物質の到達時刻・ピークの濃度・通過時間を計測と比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff・川の分散 wq_disp_l)、輸送のスキーム f_scalar_scheme、水位規定セル &list_bound_stage、岸の斜面のエッジ水深 f_hcap_upwind = 3、プローブと測線 |
 | [missouri_dye/](missouri_dye/) | 緩く曲がる川の染料の試験(ミズーリ川、1967 年)で、川幅の方向への広がりを 10 km 先まで計測と比べる | 水質 fn_wq(点源 wq_pt_cell・川の分散 wq_disp_t)、区間流入 &list_bound_inflow、水位規定セル &list_bound_stage、岸の斜面のエッジ水深 f_hcap_upwind = 3、川に沿ってまっすぐに伸ばした長方形の格子 |
 | [spill_intake/](spill_intake/) | 川の水質事故で、汚染が取水口に届く時刻・濃さと取水を止める時間を、岸・流量・ダムの放流を変えて比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff)、区間流入 &list_bound_inflow(流量とダムの放流)、水位規定セル &list_bound_stage(取水堰)、岸の斜面のエッジ水深 f_hcap_upwind = 3、プローブと測線 |
 | [first_flush/](first_flush/) | 市街地の初期雨水をためる量と、貯留槽の置き場所で、川へ出る汚れがどれだけ減るかを比べる | 水質 fn_wq(初期プール fn_wq_bd0・雨滴型 wq_wash_kr の洗い出し・プールの成分 wq_pool_frac)、ため池 fn_rscap(貯留槽)、サブグリッド河道幅 fn_width(側溝と水路)、初期損失 f_icmodel = 2、測線 |
@@ -170,6 +171,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 川の洪水 → 自然堤防・霞堤の開口・越流堤から遊水域へ → 下流の危険箇所のピークの低減と遅れ(天端の高さの良し悪しは洪水の形で入れ替わり、二山・計画超過では遊水域が先に満杯になる。越流で川の水位が下がるので、遊水地なしの水位を使う簡便な貯留計算とは越流量が大きく違う): [retention_basin/](retention_basin/)。
 - 川の洪水 → 高水敷の樹林(円柱の抗力)→ 林の中で遅くなった流れが主流路へ移る → 主流路の流速の増加・林の上流のせき上げ・林の後ろの遅い流れ(野外規模の水路の計測との比較。円柱の諸元から決めた抗力では、林の中の流速を計測の 3 倍に計算する): [floodplain_forest/](floodplain_forest/)。
 - 破堤口からの氾濫流 → 破堤口の前の水害防備林(円柱の抗力)→ 林の前のせき上げ・林の脇へ広がる流れ → 家屋の列の手前の流れと氾濫域の広がり(水理実験の計測との比較。乾いた床へ進む前縁が計測より遅れ、林の脇へ広がる流れを表せない): [breach_forest/](breach_forest/)。
+- 湾の潮 → 狭まる川をさかのぼりながらの増幅と、底の摩擦による減衰・遅れ → 浅い所で育つ短い周期の成分 → 干潟と湿地への水の出入りで変わる潮位の形(米国の観測所の調和定数との比較。既定の設定では上流の潮が小さく、エッジ水深をそろえると近づく。4 時間周期の成分は大きく出る): [delaware_tide/](delaware_tide/)。
 - 潮汐 → 塩水くさびの遡上 → 河床からの浸透 → 岸の地盤の塩水化(河口堰で遮断): [estuary_barrage/](estuary_barrage/)。
 - 給砂 → 河口砂州 → 分岐 → ローブ → 植生の定着・波の沿岸漂砂・潮汐でデルタの形が変わる: [delta/](delta/)。
 - 出水の土砂 → 貯水池のデルタの前進と容量の減少 → ゲートで水位を下げた排砂 → 下流への土砂(水位の下げ方・出水の大きさ・池の幅、毎年の排砂で保てる容量): [reservoir_sediment/](reservoir_sediment/)。

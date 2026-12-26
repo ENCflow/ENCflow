@@ -336,6 +336,13 @@ by a few cells across.
   With the default setting, the velocity within 4 m of the banks was 9 % lower
   than with this one, and a substance carried along the bank took 10 % longer
   to pass.
+- Example with a tide: the example [delaware_tide](../../../examples/delaware_tide/en/README.md)
+  (a tide travelling 150 km up a river that is only a few cells of 200 m wide
+  upstream). Averaged over nine stations, the amplitude of the semidiurnal tide
+  was 0.86 times the observed one with the default setting and 0.94 times with
+  this one. The error of the parts with periods of 6 and 4 hours, which grow in
+  shallow water, increased with this setting, however (amplitude and lag
+  together, from 4.1 to 5.4 cm and from 2.1 to 3.7 cm).
 
 **Limits.**
 
@@ -360,6 +367,16 @@ by a few cells across.
   15 % larger than the theoretical value where the flow climbs the step and up
   to 30 % smaller where it descends (by 5.1 cm at most). With the defaults it
   is up to 15 % smaller and up to 14 % larger (by 2.6 cm at most).
+- **A substance in a bank cell mixes faster into the next cell.** More water
+  moves back and forth between the two. In a trial with a channel of constant
+  cross-section (24 m wide, 1.7 m deep in the middle and 1.1 m in the bank
+  cells; no mixing coefficient; a substance kept entering the bank cell, and
+  the strength of the mixing was found from the amount that crossed into the
+  next cell), the mixing by numerical diffusion of the grid rose from 0.63 to
+  0.92 $`h\,u_*`$ on cells of 4 m × 2 m and from 1.0 to 1.6 $`h\,u_*`$ on
+  square cells of 2 m ($`h\,u_*`$ is the depth times the friction velocity).
+  [Section 7.3 of the water quality explanation](wq_models.md#73-how-to-use-it)
+  describes how to choose the cell size.
 - **Do not combine it with the values of the advection term of earlier
   versions.** In trials on a steep stepped channel (the terrain and discharge
   of [test/cascade](../../../test/cascade/en/README.md)), the largest excess of

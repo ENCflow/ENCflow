@@ -74,7 +74,7 @@ An overview of what has been compared.
 
 | Field | Analytical solutions and theory | Experiments and field observations |
 |---|---|---|
-| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, narrow openings in walls, confluences, flow with drag, a flood benchmark (comparison with other models) | Flood from a dam failure (field), dam breaks in a bent channel and at a building, models of a city, breaches of levees (models and field), a forest on a floodplain |
+| [1. Shallow water, channels and inundation](#1-shallow-water-channels-and-inundation) | Dam breaks, uniform flow, drops and weirs, narrow openings in walls, confluences, flow with drag, a flood benchmark (comparison with other models) | Flood from a dam failure (field), dam breaks in a bent channel and at a building, models of a city, breaches of levees (models and field), a forest on a floodplain, tides travelling up a river (field) |
 | [2. Runoff, evapotranspiration and snow](#2-runoff-evapotranspiration-and-snow) | Runoff of a V-shaped catchment and of slopes, unsaturated infiltration, storage function method, paddy fields, formulas of evapotranspiration and snowmelt | Infiltration and runoff of forested slopes and small catchments, snow in mountains (field) |
 | [3. Groundwater and the fresh–salt two-layer model](#3-groundwater-and-the-freshsalt-two-layer-model) | Bank storage, groundwater mounds, drawdown around a well, tidal response, leaking cutoff walls, freshwater lenses, exchange of salt water | Pumping tests of wells (field), observed tide across the cutoff wall of a subsurface dam, tank experiment of a freshwater lens, observed salt–fresh interface of an island |
 | [4. Structures and urban drainage](#4-structures-and-urban-drainage) | Culverts, flooding down stairs, crossings, dam operation, equilibrium of conduits, a surcharged sewer (comparison with other models) | Flume experiments on the discharge of culverts |
@@ -83,15 +83,16 @@ An overview of what has been compared.
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
 | [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | Flume experiments on the backwater of driftwood jams |
-| [10. Water quality](#10-water-quality) | Numerical diffusion, complete mixing, precipitation and dissolution of salt, washoff | Washoff of street sediment, tracer in a canal (field), spreading of a dye in a large river (field) |
+| [10. Water quality](#10-water-quality) | Numerical diffusion, dispersion in a river and mixing across it, complete mixing, precipitation and dissolution of salt, washoff | Washoff of street sediment, tracer in a canal (field), spreading of a dye in a large river (field) |
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
 
-Most of the experiments and observations are laboratory experiments and scale models. Only ten examples compare directly with field
+Most of the experiments and observations are laboratory experiments and scale models. Only eleven examples compare directly with field
 observations.
 
 - Flood from the failure of a dam in the US ([teton_dam](../../examples/teton_dam/en/README.md))
 - Discharge and scour at the levee breach of a large river ([breach_mississippi](../../examples/breach_mississippi/en/README.md))
+- Tides travelling up a river ([delaware_tide](../../examples/delaware_tide/en/README.md))
 - Run-up and tide gauge records of a tsunami at an island ([okushiri_tsunami](../../examples/okushiri_tsunami/en/README.md))
 - Tracer released in a canal ([canal_tracer](../../examples/canal_tracer/en/README.md))
 - Spreading of a dye in a large, gently curving river ([missouri_dye](../../examples/missouri_dye/en/README.md))
@@ -115,15 +116,19 @@ benchmark of the UK Environment Agency, most flood levels lie within the range o
 Compared with experiments, most depths agree to about 20 %. What does not agree is the slow flow at the inside of bends and inside forests,
 the speed at which the flood of a levee breach spreads, the discharge just after a breach opens (too large when only its width is given), and
 the discharge through the breach of a river whose bed is lower than the landside (half the measured one unless the scour is given).
-Only one flood in the field, from a dam failure, has been compared. The leading edge agrees within 46 minutes at 4 of the 5 places 36 to
-115 km downstream, but the peak discharge 115 km downstream is about twice the record and comes about 11 hours early. A possible reason is that
-water which stays on the plain without moving is not represented (if 0.3 m of water is assumed to stay on the land, the peak is 1.2 times the record).
+Field records of only two floods have been compared: a levee breach on a large river (the discharge through the breach) and a dam failure.
+For the dam failure, the leading edge agrees within 46 minutes at 4 of the 5 places 36 to 115 km downstream, but the peak discharge
+115 km downstream is about twice the record and comes about 11 hours early. A possible reason is that water which stays on the plain
+without moving is not represented (if 0.3 m of water is assumed to stay on the land, the peak is 1.2 times the record).
+For the tide travelling up a river, the amplitude of the main constituent (M2) agrees (0.94 times on average over nine stations), but the parts
+with short periods (4 and 6 hours) that grow in shallow water and the lag of the diurnal constituents do not.
 
 ### Compared with analytical solutions and theory
 
 | Subject | Compared with | Agreement | Cases |
 |---|---|---|---|
 | Dam break on a wet bed (bore) | Stoker's analytical solution | Distance travelled by the bore +1.2 % (−0.3 to +3.4 % depending on the time step), depth behind it −1.5 %, velocity +1.2 %. Not judged | [test/dambreak](../../test/dambreak/en/README.md) |
+| Dam breaks and the uniform flow of a river on cells that are not square | Stoker's analytical solution, the one-dimensional solution with radial symmetry, Manning's formula | Distance travelled by the bore at an aspect ratio of 4: ±1.1 % (plane), −6.0 to +0.3 % (circular; −4.6 to +0.9 % on square cells). River discharge 0.997 times at an aspect ratio of 8 | [test/rectcell](../../test/rectcell/en/README.md) |
 | Dam break spreading over a dry bed | Ritter's analytical solution | Centroid of the water within 1.7 %, depth distribution 1.3–2.0 % off. The front lags by 12–18 % (16–30 % with the default `f_front_velocity = 0`) | [test/dryfront](../../test/dryfront/en/README.md) |
 | Small humps travelling on a uniform flow | Linear long-wave theory | With `f_time_center = 1` the crests are 1.6–2.2 % low. With the default the crest going downstream is 12 % high and the one going upstream 5 % low | [test/timecenter](../../test/timecenter/en/README.md) |
 | Uniform flow in a straight channel | Manning's formula | Depth and velocity within 0.1 % (channels 1 and 5 cells wide) | [test/uniflow](../../test/uniflow/en/README.md) |
@@ -136,7 +141,7 @@ water which stays on the plain without moving is not represented (if 0.3 m of wa
 | Discharge through narrow openings in a wall (gates, breaches, gaps between buildings) | Independent computation (shallow water on a fine grid) | 0.96–1.06 times with `f_opening_dynamic = 4`, 0.93–1.23 times in walls oblique to the grid. 1.07–1.75 times with the default 3 | [test/gateflow](../../test/gateflow/en/README.md) |
 | Overflow of levees, seawalls and paddy ridges (walls on cell boundaries) | Weir formula per unit length of the wall | Within 0.5 % of a value that depends only on the direction; for walls oblique to the grid that value is up to 8 % above the formula. Velocity in the land cells beside the wall within 0.6 % | [test/wallflow](../../test/wallflow/en/README.md) |
 | Flow through a levee breached to the ground | Free-overflow formula; energy equation of the flow over a step | Coefficient of falling flow 0.350, as in the formula. Level of submerged flow within 0.026 m. Bed of a channel with a fully breached levee within 2.9 mm of one without a levee | [test/breachflow](../../test/breachflow/en/README.md) |
-| Backwater caused by the loss at a confluence | 1-D momentum theory | Too small with the default: 0.33–0.88 at 90° and 135° on a scale from 0 (no loss) to 1 (theory). 0.68–1.31 with `f_opening_dynamic = 4` | [test/tjunction](../../test/tjunction/en/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/en/README.md) |
+| Backwater caused by the loss at a confluence (90° and 135°) | 1-D momentum theory; independent computation (finite volumes, 90° only) | 0.33–0.88 times the theory, and 0.14–0.25 m below the independent computation. With `f_opening_dynamic = 4`, 0.68–1.31 times and 0.03–0.06 m below | [test/tjunction](../../test/tjunction/en/README.md)<br>[confluence_backwater](../../examples/confluence_backwater/en/README.md) |
 | Reach of a tributary affected by the level of the main river (backwater) | 1-D gradually varied flow equation | Depth within 2 cm. Length of the affected reach within one cell (100 m) | [confluence_backwater](../../examples/confluence_backwater/en/README.md) |
 | Cross-channel profile and discharge of flow down a V-shaped valley | Exact solution in which the velocity of each line of cells depends only on its flow depth | Discharge within 1 % with 4 neighbours, 0.84–0.97 times with the default 8 neighbours | [test/vchannel](../../test/vchannel/en/README.md) |
 | Thin flow on a steep slope, and onset of bed-load erosion | Analytical solutions of the along-slope and horizontally projected formulas | Depth 1.002–1.004 times. Position where erosion starts +0.5 to +5 % | [test/slopefric](../../test/slopefric/en/README.md) |
@@ -160,6 +165,7 @@ water which stays on the plain without moving is not represented (if 0.3 m of wa
 | Discharge through the breach of a sand levee along a channel | 6 runs of a laboratory experiment (Rifai et al. 2019) | With the measured width given, the discharge after the widening is 0.99–1.13 times the measured one (accurate to 6–7 %). With the measured terrain, the released volume agrees within 2 % | With only the width given, the discharge just after the opening is 1.7–2.4 times and the peak 1.2–1.9 times too large, and the channel level 1–4 cm low. The breach is scoured 3–8 cm too deep in tests with a sand bottom | [breach_flume](../../examples/breach_flume/en/README.md) |
 | Flood from a dam failure (canyon, plain and river, 115 km) | Field records of the 1976 Teton Dam flood (Ray et al. 1978) | Arrival at 4 of the 5 places 36–115 km downstream (within 46 min). Maximum levels (80 % within 1 m) and flooded area in the first 50 km | The towns on the plain are reached 39–45 min late. Downstream the peak discharge is 1.5–2.0 times the record and 10–11 hours early, the level is about 2 m too high, and the water spreads too far | [teton_dam](../../examples/teton_dam/en/README.md) |
 | Discharge and scour at the levee breach of a large river whose bed is lower than the landside | Field measurements on the Mississippi River in 1993 (USGS; discharge on 15 days, survey of the scour) | With the surveyed scour given, the total discharge is 1.07 times and the daily values differ by 14 % on average (one measurement is accurate to about 10 %) | 0.48 times over ground that cannot erode. With ground moved by sediment transport the depth of the scour is close, but it stays one cell wide (100 m; surveyed mean 350 m) and the discharge is 0.54 times. The scoured volume depends strongly on the assumed grain size | [breach_mississippi](../../examples/breach_mississippi/en/README.md) |
+| Tide travelling up a river (Delaware River) | Tidal constituents at nine stations (harmonic constants published by NOAA) | With matched edge depths the amplitude of M2 is 0.94 times on average and its lag differs by −4 minutes. The mean level rises by 0.23 m upstream (0.20 m observed) | M4 (6 hours) is 0.80 times and 25 minutes early, M6 (4 hours) is 1.47 times and 18 minutes early, and K1 and O1 (diurnal) are 41 and 56 minutes late. With the default setting M2 is up to 22 % too small upstream | [delaware_tide](../../examples/delaware_tide/en/README.md) |
 | Flood from a levee breach and a flood-defence forest | Basin experiment (Shigeeda et al. 2002) | Delay of the front by the forest (0.13 m in both). RMSE of the depth 4–6 mm after 2 s | The front is 0.6–0.8 m behind and the flooded area is 73–76 % of the measured one. The sideways spreading of the flow caused by the forest does not appear | [breach_forest](../../examples/breach_forest/en/README.md) |
 
 ### Compared with neither
@@ -554,7 +560,10 @@ Examples that have nothing to compare with yet.
 
 The amount of transported substances is conserved to rounding. The total washoff from a street and the arrival time of a tracer in a canal
 agree with experiments. The spreading across a large river is close to the measurements down to 10 km with a mixing coefficient from the
-literature. The turbid first flush and the spreading after a long distance change with the split into components and with the grid size.
+literature. Three things do not agree: the turbid first flush (less than half the measured concentration when the sediment is one component),
+the peak concentration after a long distance (about twice the measured one 5.5 km down the canal; it also changes with the grid size), and the
+concentration at a river bank (a small shift of the plume changes it greatly; 1.4 times the measured one at the left bank at 10 km in the
+large river).
 
 ### Compared with analytical solutions and theory
 
@@ -562,7 +571,7 @@ literature. The turbid first flush and the spreading after a long distance chang
 |---|---|---|---|
 | Artificial spreading of a dissolved substance (numerical diffusion) | Theory of the error of the first-order upwind scheme (modified equation) | 1.03–1.07 times along the flow, 0.93 times across it. With the default MUSCL scheme the spreading is 0.07–0.20 times that of the upwind scheme | [test/tracer](../../test/tracer/en/README.md) |
 | Concentration in a dam or pond (completely mixed) | Analytical values | Agree to all printed digits | [test/damwq](../../test/damwq/en/README.md) |
-| Horizontal mixing, precipitation and dissolution of salt and the like | Analytical solutions of diffusion and dissolution | 2.6e-9 and 1.6e-11. Output concentrations exceed the solubility by up to 1.7 % | [test/wqsalt](../../test/wqsalt/en/README.md) |
+| Horizontal mixing, precipitation and dissolution of salt and the like | Analytical solutions of diffusion and dissolution | Spreading by mixing within 2.6e-9 (4.0e-8 along rivers narrower than a cell), dissolution within 1.6e-11. Output concentrations exceed the solubility by up to 1.7 % | [test/wqsalt](../../test/wqsalt/en/README.md) |
 | Spreading of a substance in a river (dispersion along and across the flow) | Theory of the spreading, and the analytical solution of one-dimensional advection and dispersion | Five digits in uniform flow. In rivers one cell wide, the peak 10 km downstream is 1.02–1.04 times the solution; 0.82 times in a river that bends on the grid | [test/wqdisp](../../test/wqdisp/en/README.md) |
 | Washoff of substances accumulated on the surface | Exact solution | Within 1e-7. Where the depth is 1 mm or less nothing is washed off, and 8 % more remains in the row at the upstream end | [test/wqwash](../../test/wqwash/en/README.md) |
 | Spreading towards the far bank of a substance that entered a river with bends from one bank | Analytical solution of the diffusion across the river, in terms of the discharge | With the mixing coefficient worked out from the mean position of the distribution, the concentration 1–2 km downstream is within 7 % at the bank of the spill and 0.7–1.2 times at the far bank | [spill_intake](../../examples/spill_intake/en/README.md) |
@@ -572,8 +581,8 @@ literature. The turbid first flush and the spreading after a long distance chang
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Washoff of street sediment by rain | Full-scale street experiment (Naves et al. 2020) | Discharge into the gully pots 1.04–1.11 times (default roughness). Remaining sediment within 6 % in 7 of 10 conditions (coefficients set from the 50 mm/h rain) | The amount of fine sand under weak rain. The turbid first flush (less than half of the measured one with one component, 0.90–1.04 times with two). The sudden fall of the turbidity after the rain stops | [street_washoff](../../examples/street_washoff/en/README.md) |
-| Tracer released in a canal | Field experiment (Coachella Canal 1960, Godfrey and Frederick 1970) | Arrival and peak 2–11 % late (about 20 % at one point). Peak concentration 0.84–1.27 times down to 2.7 km (only the roughness was fitted) | At 5.5 km the peak is 1.3–1.7 times. With the river dispersion the peaks at 0.9–2.7 km are low, 0.74–0.92 times. The close values without it include numerical diffusion standing in for the dispersion | [canal_tracer](../../examples/canal_tracer/en/README.md) |
-| Spreading across a river of a dye released steadily at one point | Field test (Missouri River 1967, Yotsukura et al. 1970) | Started from section 1: standard deviation 0.86–1.22 times the measured one at sections 2–10, bank concentrations 0.84–1.09 times at 10 km (mixing from the literature) | Concentration at the left bank much too low from 3.6 to 6.8 km. Started from the point on the bridge, the plume is 7 % of the width too far to the right. The loss of dye (about 40 %) is not computed. Without a grid error, the left bank at 10 km is 1.4 times | [missouri_dye](../../examples/missouri_dye/en/README.md) |
+| Tracer released in a canal | Field experiment (Coachella Canal 1960, Godfrey and Frederick 1970) | Arrival and peak 2–10 % late (about 20 % at one point). Peak concentration 0.79–1.19 times down to 1.8 km (only the roughness was fitted) | The peak is 1.2–1.4 times at 2.7 km and about twice at 5.5 km. With the river dispersion, 0.71–0.97 times at 0.9–2.7 km. The close values without it include numerical diffusion standing in for the dispersion | [canal_tracer](../../examples/canal_tracer/en/README.md) |
+| Spreading across a river of a dye released steadily at one point | Field test (Missouri River 1967, Yotsukura et al. 1970) | Started from section 1: standard deviation 0.86–1.23 times and peak 0.71–1.13 times the measured one at sections 2–10 (mixing from the literature) | Concentration at the left bank much too low from 3.6 to 6.8 km, and 1.4 times the measured one at 10 km. Started from the point on the bridge, the plume is 8 % of the width too far to the right. The loss of dye (about 40 %) is not computed | [missouri_dye](../../examples/missouri_dye/en/README.md) |
 
 ### Compared with neither
 

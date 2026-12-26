@@ -212,7 +212,9 @@ hsea0 は限界水深 dd の数十倍以上(標準 1 m)から始めてくださ�
 - 天文潮は気象庁の潮位表(主要港の予報値)か近傍検潮所の実測から、
   高潮は台風シナリオの推算結果(自治体の高潮浸水想定の資料)から
   時系列を作ります。潮位と地形の標高基準(T.P.・D.L.・港湾基準面)を
-  必ず揃えてください。
+  必ず揃えてください。分潮の振幅と遅れ(調和定数)が公開されている
+  観測所では、分潮の和から時系列を作れます(例題
+  [delaware_tide](../../examples/delaware_tide/README.md) の `make_init.py`)。
 - hsea0 の感度は、同じ潮位で hsea0 を 0.5 m・1 m・2 m と変えた
   浸水流量(測線)の差で確認できます。
 - 固有周期の短い水域: 潮位は dt_tiupdate ごとに階段状に変わり、tival の点の間は線形補間の
@@ -229,6 +231,7 @@ hsea0 は限界水深 dd の数十倍以上(標準 1 m)から始めてくださ�
 - 動く例題: [test/tide](../../test/tide/)(排水→上げ潮浸水。同じ潮位を titype = 2・3・4 で与えた計算の一致と、場所で値の違う
   分布 × 倍率が正しい向きで海セルに置かれることも確かめる)。
   書式の実例: [examples/List_samples/list_tide.txt](../../examples/List_samples/list_tide.txt)。
+- 川をさかのぼる潮汐(増幅・遅れ・浅い所で育つ短い周期の成分)を、現地の観測所と比べる例題: [examples/delaware_tide](../../examples/delaware_tide/README.md)。
 - 管路層の海域吐口・排水機場と潮位の結合: [test/coastal_drain](../../test/coastal_drain/)。
 - 潮汐が帯水層の地下水へ伝わる計算(淡塩2層の海側境界が要る): [test/gwtide](../../test/gwtide/)(Jacob・Ferris の解との比較)、[examples/tidal_aquifer](../../examples/tidal_aquifer/)(潮汐法と、地下ダムの止水壁を挟む潮汐応答)。
   漏れのある止水壁を挟む潮汐は、観測した地下水位を水位規定セルに与えて計算する [examples/subsurface_dam](../../examples/subsurface_dam/)。

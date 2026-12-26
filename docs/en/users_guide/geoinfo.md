@@ -69,9 +69,9 @@ columns west to east ([input/output](io.md), [coordinates](coordinates.md)).
 Without metadata-based completion, specify **nx and either dx or lx** for
 x, and **ny and either dy or ly** for y. If both spacing and extent are
 given, the code checks `lx = nx × dx` and `ly = ny × dy` and stops on a conflict.
-`dx` and `dy` may differ, but on cells that are long along the flow, bores and flood fronts lag and
-the water level of rivers is shifted. Keep the aspect ratio within 4, also for long cells along a river
-([Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules)).
+`dx` and `dy` may differ. When you use long cells along a river, keep the aspect ratio within 4, and use
+square cells when the domain includes urban areas, confluences or sharp bends. Give the width (`fn_width`)
+of channels one cell wide (for the reasons, see [Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules)).
 With `f_ztype = 1`, a ground-elevation file's bil `.hdr` or GeoTIFF metadata
 can fill missing cell counts. Metre-based georeferencing can also fill
 `dx, dy`; for a geographic raster, supply the computational `dx, dy` in

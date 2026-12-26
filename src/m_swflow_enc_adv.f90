@@ -58,6 +58,25 @@ module subroutine adv_init(p, g, b)
     !   循環に移流項が作用しなかった(§68.36。test/sublattice)
     dr = sqrt(g%dx**2 + g%dy**2)
     tx_mod%w8lt(1:4) = [ g%dx * g%dy / dr, g%dx, g%dx * g%dy / dr, g%dy ]
+    ! 正方形でないセルの、斜めエッジの側方面の係数(§246。ENCflow 独自)。正方形のセルでは、対角のリンク d' が側方面の
+    ! 法線 t の向きで、平行リンク 2 本は面の中心から等しい距離にあるが、dx ≠ dy ではどちらも成り立たない。
+    !   - 面を横切る流量: 辺の短い方 a・長い方 b と、短い辺の向きの軸 e で、t = qsd d' + qsa e。
+    !     qsd = a / b、qsa = (b² − a²) / (b dr)(どちらも 0 以上。t は d' と e の間にある)
+    !   - 平行リンク 2 本は、面の中心から線の方向へ、互いに逆に dx²/dr(1 列ずらした方)と dy²/dr(1 行ずらした方)
+    !     離れている。面の中心での値になる重みは dy²/dr² と dx²/dr²
+    ! 正方形なら 1・0・1/2・1/2 で同じ式になる。dx と dy が丸めの分だけ違う格子は、正方形とみなす
+    if (abs(g%dx - g%dy) > 1.0e-6 * max(g%dx, g%dy)) then
+      tx_mod%rect = .true.
+      tx_mod%qsd = min(g%dx, g%dy) / max(g%dx, g%dy)
+      tx_mod%qsa = abs(g%dx**2 - g%dy**2) / (dr * max(g%dx, g%dy))
+      tx_mod%wpi = g%dy**2 / dr**2
+      tx_mod%wpj = g%dx**2 / dr**2
+      if (g%dx > g%dy) then              ! 短い辺は y
+        tx_mod%ksa = [ 2, 0, 2, 0, 0, 7, 0, 7 ]
+      else
+        tx_mod%ksa = [ 4, 0, 5, 0, 0, 4, 0, 5 ]
+      end if
+    end if
     ! 斜めエッジの側方面を横切る軸リンク 1 本が面の流束に占める割合(流向の方向平均。
     ! 正方セルで ldx = ldy = p_diagratio/2 = 0.293。§68.43 の開口率)
     tx_mod%cwd = 0.5 * (geo%ldx + geo%ldy)
@@ -346,6 +365,8 @@ end function
 !     ū は 1 次風上(u_e か、平行な隣接リンクの流速。斜めエッジでは面の
 !     前後にある反対偶奇の平行リンク 2 本の平均。§68.36)。f_advection_donor = 3
 !     では平行リンクの乾湿判定を dd 未満で連続な重みにする(lateral_u_w。§102)。
+!     正方形でないセルの斜めエッジは、q_t に短い辺の向きの軸リンクの流量を足し、
+!     平行リンク 2 本に位置の重みを掛ける(係数は adv_init。§246)。
 !   - h̄_e = (h_c + h_n)/2(下限 dd/2)。サブグリッド河道(§18・§26)では
 !     水量 h×wfrac(σ 有効時 sect_v(h)×wfrac)を使う(§68.9)。lm は v1 と
 !     同じ流儀で乗じる(輸送項は dtl = dt/lme の減衰を相殺する。§20)。
@@ -573,6 +594,12 @@ subroutine adv_prepare_mc(p, g, s, sx, tx)
         else
           qtp = axis_open(i, j, k, 1) * 0.5 * (cross_flow(i, j, kkp(k)) + cross_flow(in, jn, kkp(k)))
           qtm = axis_open(i, j, k, -1) * 0.5 * (cross_flow(i, j, kkm(k)) + cross_flow(in, jn, kkm(k)))
+          ! 正方形でないセル: 対角のリンクは面の法線の向きでないので、短い辺の向きの軸リンクの流量を足して、法線の向きの
+          ! 成分にする。どちらもリンクの流量なので、壁で塞がれたリンクの分は 0(開口率は対角のリンクの分だけに掛ける。§246)
+          if (tx%rect) then
+            qtp = tx%qsd * qtp + tx%qsa * 0.5 * (mnk(i, j, tx%ksa(kkp(k))) + mnk(in, jn, tx%ksa(kkp(k))))
+            qtm = tx%qsd * qtm + tx%qsa * 0.5 * (mnk(i, j, tx%ksa(kkm(k))) + mnk(in, jn, tx%ksa(kkm(k))))
+          end if
         end if
         ! 側方面も同様: 平行な隣接エッジの両セルが有効・湿潤のときだけ
         ! その流速を流入値に使う(壁・乾床側からは ū = u_e。仮想壁面の向こうのセルも
@@ -950,7 +977,7 @@ contains
   pure function lateral_u(ci, cj, kk, sgn, ue0, he) result(u)
     integer, intent(in) :: ci, cj, kk, sgn
     real, intent(in) :: ue0, he     ! he: 面(エッジ)の検査体積の水深 h̄
-    real :: u, usum, u1, h1
+    real :: u, usum, u1, h1, ua
     integer :: n, oi, oj
     if (kk == 2 .or. kk == 4) then
       oi = ci + sgn * dti(kk)
@@ -964,6 +991,7 @@ contains
     end if
     usum = 0.0
     n = 0
+    ua = ue0
     u1 = ue0
     h1 = 0.0
     oi = ci + sgn * dti(kk)
@@ -973,6 +1001,7 @@ contains
       u1 = uvk(oi, oj, kk)
       h1 = 0.5 * (hcell(oi, oj) + hcell(oi + din(kk), oj + djn(kk)))
       usum = usum + u1
+      ua = u1
       n = n + 1
     end if
     oi = ci
@@ -1000,6 +1029,7 @@ contains
     !     遮ると、水路・池 12 h・Step 5 のすべてが安定(§68.39)
     if (n == 2) then
       u = usum / 2
+      if (tx%rect) u = tx%wpi * ua + tx%wpj * u1      ! 正方形でないセルの位置の重み(§246)
     else if (n == 1 .and. h1 >= 0.5 * he .and. h1 <= 2.0 * he) then
       u = u1
     else
@@ -1070,12 +1100,13 @@ contains
   !   法線エッジ: ū = u_e + w (u_par − u_e)。
   !   斜めエッジ: 2 本の重み w1, w2 で ū = u_e + (w1 f1 (u1 − u_e) + w2 f2 (u2 − u_e)) / max(1, w1 + w2)。
   !     1 本しか無い面の深さ条件(h̄/2 ≤ h1 ≤ 2h̄。§68.37・§68.39)は、もう一方のリンクの重みが欠ける分だけ
-  !     効かせる(f1 = w2 + (1 − w2)·[リンク 1 の深さ条件]、f2 も同様)。
+  !     効かせる(f1 = w2 + (1 − w2)·[リンク 1 の深さ条件]、f2 も同様)。正方形でないセルでは、2 本の割合に
+  !     位置の重み(wpi・wpj)を掛ける。1 本しか使えない面の値は変わらない(§246)。
   ! 重みが 0 か 1 だけの面(dd 未満の水膜を含まない面)は lateral_u と同じ式・同じ値(丸めも同じ)
   pure function lateral_u_w(ci, cj, kk, sgn, ue0, he) result(u)
     integer, intent(in) :: ci, cj, kk, sgn
     real, intent(in) :: ue0, he     ! he: 面(エッジ)の検査体積の水深 h̄
-    real :: u, w1, w2, u1, u2, h1, h2, f1, f2
+    real :: u, w1, w2, u1, u2, h1, h2, f1, f2, s1, s2, ws
     logical :: ok1, ok2
     integer :: oi, oj
     if (kk == 2 .or. kk == 4) then
@@ -1115,6 +1146,7 @@ contains
     ok2 = h2 >= 0.5 * he .and. h2 <= 2.0 * he
     if (w1 >= 1.0 .and. w2 >= 1.0) then           ! 以下 4 つは lateral_u と同じ
       u = (u1 + u2) / 2
+      if (tx%rect) u = tx%wpi * u1 + tx%wpj * u2
     else if (w1 >= 1.0 .and. w2 <= 0.0) then
       u = ue0
       if (ok1) u = u1
@@ -1128,7 +1160,15 @@ contains
       if (ok1) f1 = 1.0
       f2 = w1
       if (ok2) f2 = 1.0
-      u = ue0 + (w1 * f1 * (u1 - ue0) + w2 * f2 * (u2 - ue0)) / max(1.0, w1 + w2)
+      if (tx%rect) then                           ! 正方形でないセル: 使える度合い min(1, w1 + w2) は同じで、2 本の割合を
+        s1 = tx%wpi * w1                          ! wpi w1 : wpj w2 にする(§246。和が 0 に桁落ちするほど小さい重みは中立)
+        s2 = tx%wpj * w2
+        ws = 0.0
+        if (s1 + s2 > 0.0) ws = min(1.0, w1 + w2) / (s1 + s2)
+        u = ue0 + ws * (s1 * f1 * (u1 - ue0) + s2 * f2 * (u2 - ue0))
+      else
+        u = ue0 + (w1 * f1 * (u1 - ue0) + w2 * f2 * (u2 - ue0)) / max(1.0, w1 + w2)
+      end if
     end if
   end function
 
@@ -1147,7 +1187,7 @@ contains
   pure function lateral_u_j(ci, cj, kk, sgn, ue0, he) result(u)
     integer, intent(in) :: ci, cj, kk, sgn
     real, intent(in) :: ue0, he     ! he: 面(エッジ)の検査体積の水深 h̄
-    real :: u, w1, w2, u1, u2, h1, h2, f1, f2, wrep
+    real :: u, w1, w2, u1, u2, h1, h2, f1, f2, wrep, s1, s2, ws
     logical :: ok1, ok2
     integer :: oi, oj
     if (kk == 2 .or. kk == 4) then
@@ -1195,6 +1235,7 @@ contains
     wrep = 0.0
     if (w1 >= 1.0 .and. w2 >= 1.0) then           ! 以下 4 つは lateral_u と同じ
       u = (u1 + u2) / 2
+      if (tx%rect) u = tx%wpi * u1 + tx%wpj * u2
       wrep = 1.0
     else if (w1 >= 1.0 .and. w2 <= 0.0) then
       u = ue0
@@ -1215,18 +1256,29 @@ contains
       if (ok1) f1 = 1.0
       f2 = w1
       if (ok2) f2 = 1.0
-      u = ue0 + (w1 * f1 * (u1 - ue0) + w2 * f2 * (u2 - ue0)) / max(1.0, w1 + w2)
-      wrep = min(1.0, (w1 * f1 + w2 * f2) / max(1.0, w1 + w2))
+      if (tx%rect) then                           ! 正方形でないセル(lateral_u_w と同じ。§246)
+        s1 = tx%wpi * w1
+        s2 = tx%wpj * w2
+        ws = 0.0
+        if (s1 + s2 > 0.0) ws = min(1.0, w1 + w2) / (s1 + s2)
+        u = ue0 + ws * (s1 * f1 * (u1 - ue0) + s2 * f2 * (u2 - ue0))
+        wrep = min(1.0, ws * (s1 * f1 + s2 * f2))
+      else
+        u = ue0 + (w1 * f1 * (u1 - ue0) + w2 * f2 * (u2 - ue0)) / max(1.0, w1 + w2)
+        wrep = min(1.0, (w1 * f1 + w2 * f2) / max(1.0, w1 + w2))
+      end if
     end if
     if (wrep < 1.0) u = u + (1.0 - wrep) * lateral_join(ci, cj, kk, sgn, ue0)
   end function
 
-  ! 側方面を横切って入るリンクの組(lateral_rep・lateral_join が同じ組を使う)。辺 (ci, cj) → kk 近傍
+  ! 側方面を横切って入るリンクの組(lateral_rep・lateral_flux・lateral_join が同じ組を使う)。辺 (ci, cj) → kk 近傍
   ! (kk = 1..4)の sgn = ±1 側の面について、リンクの数 nl、各リンクの「入る先のセル」(oc = 0: c、1: n)、
   ! 入る先のセルから見たリンクの 8 近傍番号 kl、流量に掛ける係数 wt を返す。
   !   軸エッジ: c・n の ±t 軸リンク(面の半分ずつ = 0.5)と、面を横切る斜めリンク 2 本(全幅 = 1)。流量は
   !     実流量 qlk(側方面の流束 qtp・qtm と同じ組・同じ係数)。
-  !   斜めエッジ: c・n の直交する斜めリンク。流量は単位幅流量 cross_flow(同上)
+  !   斜めエッジ: c・n の直交する斜めリンク。流量は単位幅流量 cross_flow(同上)。正方形でないセルでは、c・n の、短い辺の
+  !     向きの軸リンクも足す(係数 qsd・qsa。面の流束と同じ組。細長いセルでは、入ってくる水のほとんどがこの軸リンクを通る
+  !     ので、数えないと、入ってくる水と平行リンクが似ていない面で、平行リンクの流速をそのまま使ってしまう。§246.8)
   pure subroutine lateral_links(kk, sgn, nl, oc, kl, wt)
     integer, intent(in) :: kk, sgn
     integer, intent(out) :: nl, oc(1:4), kl(1:4)
@@ -1249,11 +1301,17 @@ contains
       end if
       oc = [ 0, 1, 0, 0 ]
       wt = [ 1.0, 1.0, 0.0, 0.0 ]
+      if (tx%rect) then
+        nl = 4
+        kl(3:4) = tx%ksa(kl(1:2))
+        oc(4) = 1
+        wt = [ tx%qsd, tx%qsd, tx%qsa, tx%qsa ]
+      end if
     end if
   end subroutine
 
   ! 側方面を横切ってセル (xi, xj) へ、その kl 近傍から入る流量(流入が正。軸エッジは実流量 × wt、斜めエッジは
-  ! 単位幅流量)
+  ! 単位幅流量 × wt)
   pure function lateral_inflow(xi, xj, kk, kl, wt) result(q)
     integer, intent(in) :: xi, xj, kk, kl
     real, intent(in) :: wt
@@ -1265,7 +1323,7 @@ contains
         q = -wt * qlk(xi, xj, kl)
       end if
     else
-      q = -cross_flow(xi, xj, kl)
+      q = -wt * cross_flow(xi, xj, kl)
     end if
   end function
 
@@ -1367,7 +1425,7 @@ contains
       qs = qs + ql(l)
     end do
     if (qs <= 0.0) return
-    ! 面を横切って入る、単位長さあたりの流量。軸エッジは実流量の和 ÷ 面の長さ、斜めエッジは単位幅流量の平均
+    ! 面を横切って入る、単位長さあたりの流量。軸エッジは実流量の和 ÷ 面の長さ、斜めエッジは単位幅流量の、c 側と n 側の平均
     ! (側方面の流束 qtp・qtm と同じ取り方)
     if (kk == 2 .or. kk == 4) then
       q0 = opt%p_adv_donor_eps * qs / geo%w8dr(kk)
@@ -1439,6 +1497,10 @@ contains
   !        8 近傍の格子は、直角の合流を「直交するリンク + 斜めのリンク」の組で表す。斜めのリンクの水を
   !        運動量 0、または上流側のセルへ入る分を逆向き(135°)と数えると、合流部の池が揺れ続けた(§110.23・
   !        §110.25)ので、斜めのリンクは cos 45° ぶんの運動量を持つと数える(独自の簡略化)。
+  !        正方形でないセルの斜めエッジでは、対角のリンクは面に直交しないが、横切る流量には面の法線の向きの成分だけを
+  !        数えているので、同じく 0 とする。短い辺の向きの軸リンクから入る分は、不足分 0(流量は分母に数える)。
+  !        正方形のセルの斜めエッジが、軸リンクから入る水の不足分を数えないのと同じで、数えると、合流の先の池の水位が
+  !        揺れ続けた(§246.8)。
   ! 流入元が乾燥・無効・海(cell_ok が偽)のリンクは不足分 0(流量は分母に数える)。流入がなければ 0
   ! 角の規則(f_opening_dynamic = 4。§231.5・§232。ENCflow 独自)は、軸エッジの ω_o に 1 − c を掛ける。c は、流入元のセルと、
   !   この辺の向こう端のセルを結ぶ斜めのリンク(面を横切る斜めのリンクでは、そのリンク自身)が、壁の角を切る重み。門や
@@ -1465,6 +1527,7 @@ contains
       q = lateral_inflow(xi, xj, kk, kl(l), wt(l))
       if (q <= 0.0) cycle
       qs = qs + q
+      if (l >= 3 .and. (kk == 1 .or. kk == 3)) cycle    ! 正方形でないセルの斜めエッジの、軸リンクから入る分(不足分 0。§246.8)
       oi = xi + din(kl(l))
       oj = xj + djn(kl(l))
       if (.not. cell_ok(oi, oj)) cycle
@@ -1900,6 +1963,10 @@ contains
         ! 逆向きの k = 6, 8 の表は pax_*・nax_* に含む)
         qtp = axis_open8(ci, cj, k, 1) * 0.5 * (mnk8(ci, cj, kp) + mnk8(in, jn, kp))
         qtm = axis_open8(ci, cj, k, -1) * 0.5 * (mnk8(ci, cj, km) + mnk8(in, jn, km))
+        if (tx%rect) then               ! 正方形でないセル(adv_prepare_mc と同じ。§246)
+          qtp = tx%qsd * qtp + tx%qsa * 0.5 * (mnk8(ci, cj, tx%ksa(kp)) + mnk8(in, jn, tx%ksa(kp)))
+          qtm = tx%qsd * qtm + tx%qsa * 0.5 * (mnk8(ci, cj, tx%ksa(km)) + mnk8(in, jn, tx%ksa(km)))
+        end if
       end if
       if (qtp >= 0) then
         ubtp = ue
@@ -2090,7 +2157,7 @@ contains
   pure function lateral_u8(ci, cj, kk, sgn, ue0, he) result(u)
     integer, intent(in) :: ci, cj, kk, sgn
     real, intent(in) :: ue0, he
-    real :: u, usum, u1, h1
+    real :: u, usum, u1, h1, ua
     integer :: n, oi, oj, ti, tj
     if (kk <= 4) then
       ti = sgn * dti(kk)
@@ -2111,6 +2178,7 @@ contains
     end if
     usum = 0.0
     n = 0
+    ua = ue0
     u1 = ue0
     h1 = 0.0
     oi = ci + ti
@@ -2120,6 +2188,7 @@ contains
       u1 = uvk8(oi, oj, kk)
       h1 = 0.5 * (hcell(oi, oj) + hcell(oi + din(kk), oj + djn(kk)))
       usum = usum + u1
+      ua = u1
       n = n + 1
     end if
     oi = ci
@@ -2133,6 +2202,7 @@ contains
     end if
     if (n == 2) then
       u = usum / 2
+      if (tx%rect) u = tx%wpi * ua + tx%wpj * u1      ! 正方形でないセルの位置の重み(§246)
     else if (n == 1 .and. h1 >= 0.5 * he .and. h1 <= 2.0 * he) then
       u = u1
     else

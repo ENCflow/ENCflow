@@ -1,6 +1,6 @@
 # 水質モデルの解説(水質・負荷流出の補足)
 
-[水質の章へ](wq.md) | [ユーザーガイド目次へ](../users_guide.md)
+[水質の章へ](wq.md) | [ユーザーガイド目次へ](../users_guide.md) | [移流分散方程式の入門](advection_dispersion.md)
 
 [水質・負荷流出の章](wq.md)の各過程 — 輸送、発生源、一次減衰、沈降、
 Kd 二相分配、浸透同伴と地下水経由の輸送、表面蓄積と洗い出し、貯水池、
@@ -356,6 +356,9 @@ $`\Delta c_g = -(1/R)\,c_g\,f/h_g`$($`f`$ は汲んだ水深、$`h_g`$ は汲む
 
 ## 7. 水平の混合
 
+物質が広がるしくみを初めから説明した入門は、[移流分散方程式と移流・拡散・分散](advection_dispersion.md)にあります。
+この節には、係数の値と出典、ENCflow の計算のしかた、値の選び方をまとめます。
+
 ### 7.1 川や湖の中で物質が広がる仕組み
 
 川に入った物質は、水と一緒に流れながら広がります。広がる仕組みは、向きで 3 つに分けられます。$`h`$ は水深、
@@ -438,8 +441,10 @@ $`5.93/0.6`$〜$`5.93/0.15`$、つまり 10〜40 倍なので、この制約に�
 
 計算の中で実際に働く混合は、与えた値に格子の数値拡散(§1.2)を加えたものです。例題
 [canal_tracer](../../examples/canal_tracer/README.md) の運河(流速 0.7 m/s、流れの方向 4 m × 横断 2 m の格子)では、
-$`D = 0.24\,h\,u_*`$ = 0.015 m²/s だけを与えた計算が、流れの方向に 0.19 m²/s、横断の方向に $`0.61\,h\,u_*`$ で混ぜていました。
-流れの方向の値は、水深方向の流速差による分散 $`5.93\,h\,u_*`$ = 0.37 m²/s の約半分です。
+$`D = 0.24\,h\,u_*`$ = 0.015 m²/s だけを与えた計算が、流れの方向に 0.18 m²/s、横断の方向に $`1.01\,h\,u_*`$ で混ぜていました。
+流れの方向の値は、水深方向の流速差による分散 $`5.93\,h\,u_*`$ = 0.37 m²/s の約半分です。横断の値は、岸の斜面の余分な抵抗を減らす
+[エッジ水深の設定](dry_head_cap.md#42-5-深く沈んだ斜面で行きと帰りのエッジ水深をそろえる)で、岸の近くの混合が強くなった分を含みます(この設定を使わない
+試算では $`0.60\,h\,u_*`$)。
 
 **一定の混合の離散化**は、移流と同じ 8 近傍のリンクで、リンク $`k`$(通過幅 $`l_k`$、中心間距離 $`\Delta r_k`$)の流束を
 $`D\,h_e\,(C_i - C_n)\,l_k/\Delta r_k`$ とします。界面の水深 $`h_e`$ は両側の矩形換算水深の浅い方、
@@ -509,15 +514,15 @@ D\,\Delta t \sum_{k=1}^{8} \frac{l_k}{\Delta r_k} \le \Delta x\,\Delta y
   そこでは広がりすぎます。
 - **岸のセルの粗度**: 川幅の方向の流速差は、岸の摩擦が作ります。急な岸のある水路では、岸のセルの粗度を斜面の長さの分だけ
   大きくします([地形の章](geoinfo.md#粗度manning-係数))。例題 canal_tracer の 5.5 km 先のピークは、これをしないと計測の
-  1.94 倍、すると 1.53 倍でした。
+  2.48 倍、すると 1.84 倍でした。
 - **湖・海**: 見たい広がりの大きさに合わせて、§7.1 の経験則から選びます。$`D`$ は、風・渦・二次流による混合を 1 つの
   係数に代表させた校正量です。
 - **数値拡散との大小**: 輸送の数値拡散(§1.2)より小さい混合は、与えても効きません([章の図 2](wq.md#水平の混合wq_diff))。既定の
   スキームの横断の数値拡散は、正方形の格子で、流速 × 格子の幅の 0.02〜0.04 倍が目安です(試算。
-  [test/tracer](../../test/tracer/README.md) の点源のプルームで 0.019 倍、例題 canal_tracer の 2 m の格子で約 0.04 倍。例題
+  [test/tracer](../../test/tracer/README.md) の点源のプルームで 0.019 倍、例題 canal_tracer の流れの方向 4 m × 横断 2 m の格子で 0.03 倍。例題
   [spill_intake](../../examples/spill_intake/README.md) の曲がった川では、4 m・8 m・16 m の格子で 0.024・0.043・0.073 倍)。
   $`u_*`$ が流速の 6 % のまっすぐな水路では、格子の幅が水深の 0.4〜0.8 倍を超えると、これが実際の混合 $`0.24\,h\,u_*`$ より
-  大きくなります。川幅を数セルでしか分けられない格子では、さらに桁違いに大きくなります(例題 canal_tracer の 4 m の
+  大きくなります。川幅を数セルでしか分けられない格子では、さらに大きくなります(例題 canal_tracer の 4 m の
   格子。川幅が 6 セル)。
 - **格子の幅の上限**: 数値拡散が、緩く曲がる川の混合 $`0.6\,h\,u_*`$ と並ぶ格子の幅は、上の目安(流速 × 格子の幅の 0.03 倍)から、水深の
   $`20\,u_*/V`$ 倍です。Manning の式では $`u_*/V = \sqrt{g}\,n/h^{1/6}`$ なので、水深が数 m の川では、水深の約 $`50\,n`$ 倍になります
@@ -530,13 +535,12 @@ D\,\Delta t \sum_{k=1}^{8} \frac{l_k}{\Delta r_k} \le \Delta x\,\Delta y
   | 格子(流れの方向 × 横断) | 1〜4 km 先 | 5〜10 km 先 |
   |---|---|---|
   | 8 m × 8 m(地図の上の形のまま) | 2.53 $`h\,u_*`$ | 1.70 $`h\,u_*`$ |
-  | 32 m × 8 m(まっすぐに伸ばす) | 1.37 $`h\,u_*`$ | 0.98 $`h\,u_*`$ |
-  | 16 m × 4 m(まっすぐに伸ばす) | 0.77 $`h\,u_*`$ | 0.66 $`h\,u_*`$ |
+  | 32 m × 8 m(まっすぐに伸ばす) | 1.35 $`h\,u_*`$ | 0.97 $`h\,u_*`$ |
+  | 16 m × 4 m(まっすぐに伸ばす) | 0.77 $`h\,u_*`$ | 0.67 $`h\,u_*`$ |
   | 16 m × 2 m(まっすぐに伸ばす) | 0.61 $`h\,u_*`$ | 0.60 $`h\,u_*`$ |
 
   8 m の正方形の格子は、水深の 3 倍で、上の上限の 4 倍に当たります。物質の帯が狭いうちほど、数値拡散は強く働きます。
-  格子の縦横比は 4 までにします。正方形でない格子では、川の水位と流速の分布がずれ、流れの方向に長いほどずれが大きくなります
-  ([移流項の解説 §4.4.5](advection.md#445-既定の規則の限界))。
+  格子の縦横比は 4 までにします([移流項の解説 §4.4.5](advection.md#445-既定の規則の限界))。
 - **足りない混合だけを足す**: 川幅の方向の混合は、数値拡散との合計が目安になるように決めます。まず混合を与えずに岸から
   物質を流し、下流の断面の濃度の分布から、数値拡散だけで生じる混合の強さを逆算します。目安との差を `wq_disp_t` か `wq_diff` に
   入れます。数値拡散だけで目安に達する格子では、対岸へ速く広がりすぎるので、格子の幅を上の上限までにします(試算。水深 3 m・
@@ -552,9 +556,10 @@ D\,\Delta t \sum_{k=1}^{8} \frac{l_k}{\Delta r_k} \le \Delta x\,\Delta y
 - **短い時間の流入のピーク**(事故や投入): 流入が §7.1 の目安($`4\sigma_t`$)より短いときは、分散を入れ、横断の格子の幅を水深より
   細かくします。分散を入れないと、ピークは格子の幅で大きく変わります。格子の数値拡散が、足りない分散の代わりをするためです。例題
   canal_tracer の 0.9〜2.7 km 先のピークは、4 m × 2 m・4 m × 1 m・2 m × 1 m の格子(流れの方向 × 横断)で、分散を入れないと計測の
-  1.02〜1.08 倍・1.29〜1.49 倍・1.47〜1.77 倍に散らばり、入れると 0.74〜0.90 倍・0.84〜0.92 倍・0.82〜0.90 倍にそろいました。
+  0.94〜1.20 倍・1.31〜1.44 倍・1.51〜1.75 倍に散らばり、入れると 0.71〜0.97 倍・0.87〜0.95 倍・0.90〜0.97 倍と、違いが
+  小さくなりました。
 - **分散を入れずに格子を比べるとき**: ピークは、格子を細かくしても一方向に変わりません。同じ運河で横断の格子の幅を
-  4 m・2 m・1 m にすると、2.7 km 先のピークは計測の 1.54 倍・0.86 倍・1.29 倍でした(流れの方向は 4 m。運動量の移流項を省いた計算)。
+  4 m・2 m・1 m にすると、2.7 km 先のピークは計測の 1.91 倍・1.20 倍・1.31 倍でした(流れの方向は 4 m)。
   2 通りの格子の値が近くても、正しい値に近づいたとは限りません。
 
 ### 7.4 限界
@@ -563,7 +568,7 @@ D\,\Delta t \sum_{k=1}^{8} \frac{l_k}{\Delta r_k} \le \Delta x\,\Delta y
   与えないと、数値拡散が水深方向の流速差による広がりの一部を代わりに生じさせ、細かい格子では、ピークを高く、通過時間を短く
   見積もります。流入が $`4\sigma_t`$ より長ければ、差は 1 割余りまでです(§7.1)。
 - **計測に近い値が出ても、混ざり方まで合っているとは限りません。** 分散を入れない例題 canal_tracer の 0.9〜2.7 km では、流れの方向の
-  分散の不足と、横断の混ざりすぎが打ち消し合っていました。5.5 km 先では打ち消し合わず、ピークが計測の 1.5 倍になりました。
+  分散の不足と、横断の混ざりすぎが打ち消し合っていました。5.5 km 先では打ち消し合わず、ピークが計測の 1.8 倍になりました。
 - **`wq_diff` を大きくしても、分散の代わりになりません。** どの向きにも同じ大きさで働き、川幅の方向にも速く混ぜるので、川幅の方向の
   流速差による引き伸ばしが弱くなります。§7.1 の運河で $`D = 5.93\,h\,u_*`$ とした試算では、ピークが 0.3 km で計測の
   0.68 倍、5.5 km で 2.0 倍でした。
@@ -731,7 +736,7 @@ $`\min(c_g/h_g,\ C_s)`$ にします(蒸発で水だけが抜けて溶解度を�
 [^egodawatta07]: Egodawatta, P., Thomas, E. and Goonetilleke, A. (2007): Mathematical interpretation of pollutant wash-off from urban road surfaces using simulated rainfall. *Water Res.*, 41(13), 3025–3031.(洗い出せる割合の上限。本文は未読で、要旨と Muthusamy ら 2018 の引用による)
 [^muthusamy18]: Muthusamy, M., Tait, S., Schellart, A., Beg, M. N. A., Carvalho, R. F. and de Lima, J. L. M. P. (2018): Improving understanding of the underlying physical process of sediment wash-off from urban road surfaces. *J. Hydrol.*, 557, 426–433.(1 m² の路面の実験。洗い出せる割合の上限が雨の強さと勾配で変わる)
 [^moe_bath]: 環境省: 水浴場水質判定基準。<https://www.env.go.jp/content/000406324.pdf>(大腸菌数は測定値の最大値で判定し、水質 AA・A・B(適)・C(可)と不適の区分を示す表。測定は JIS K0102-5 5.6.2。2026-12-20 に確認)
-[^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press.(川の横断方向の混合係数)
+[^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press.(川の横断方向の混合係数。原書は未照合で、値は後の文献の引用による)
 [^fischer67]: Fischer, H. B. (1967): Transverse mixing in a sand-bed channel. *U.S. Geological Survey Professional Paper*, 575-D, D267–D272. <https://pubs.usgs.gov/pp/0575d/report.pdf>(Atrisco Feeder 運河。深さ約 0.6 m、幅約 18 m)
 [^fischer68]: Fischer, H. B. (1968): Methods for predicting dispersion coefficients in natural streams, with applications to lower reaches of the Green and Duwamish Rivers, Washington. *U.S. Geological Survey Professional Paper*, 582-A. <https://pubs.usgs.gov/pp/0582a/report.pdf>(Elder の値の引用、自然の川の分散係数の範囲、混ざりきるまでの初めの期間)
 [^lau81]: Lau, Y. L. (1981): Dispersion coefficient for natural streams. *National Water Research Institute, Environment Canada*(原稿). <https://publications.gc.ca/collections/collection_2021/eccc/en36-539/En36-539-89-1981-eng.pdf>(カナダの川の 5 つの区間の横断の混合係数と蛇行度。ミズーリ川の強い曲がりの値は、この文献が引く Sayre・Yeh 1973 による)
@@ -743,7 +748,7 @@ $`\min(c_g/h_g,\ C_s)`$ にします(蒸発で水だけが抜けて溶解度を�
 [^zhao21]: Zhao, Y., Liu, Z., Zhang, P., Galindo-Torres, S. A. and Li, S. Z. (2021): A data-based comparative review and AI-driven symbolic model for longitudinal dispersion coefficient in natural streams. arXiv:2106.11026. <https://arxiv.org/abs/2106.11026>(経験式と 660 組の実測の比べ。Fischer の式は表 2 の 5 番、結果は表 6。一致の指標は、予測と実測の比の常用対数が ±0.3 以内の割合と読んだ)
 [^weickert98]: Weickert, J. (1998): *Anisotropic Diffusion in Image Processing*. Teubner, Stuttgart. <https://www.mia.uni-saarland.de/weickert/Papers/book.pdf>(3 × 3 のセルで重みを負にしない条件。式 3.35・3.36)
 [^sharma07]: Sharma, P. and Hammett, G. W. (2007): Preserving monotonicity in anisotropic diffusion. *J. Comput. Phys.*, 227(1), 123–142. <https://arxiv.org/abs/0707.2616>(向きで違う拡散の中心差分が負の値を生むことと、流束の制限による直し方)
-[^okubo71]: Okubo, A. (1971): Oceanic diffusion diagrams. *Deep-Sea Res.*, 18, 789–802.(広がりの大きさと見かけの拡散係数の経験則)
+[^okubo71]: Okubo, A. (1971): Oceanic diffusion diagrams. *Deep-Sea Res.*, 18, 789–802.(広がりの大きさと見かけの拡散係数の経験則。原論文は未照合)
 [^noyes1897]: Noyes, A. A. and Whitney, W. R. (1897): The rate of solution of solid substances in their own solutions. *J. Am. Chem. Soc.*, 19, 930–934.(溶解の速さが飽和濃度との差に比例する)
 [^haynes14]: Haynes, W. M. (ed.) (2014): *CRC Handbook of Chemistry and Physics*, 95th ed. CRC Press.(無機化合物の水への溶解度。塩化ナトリウムは 25 ℃ で水 100 g に 36.0 g)
 [^zavialov10]: Zavialov and Zavialov (2010): アラル海の湖底の析出物の量の見積もり。EGU General Assembly 2010 の要旨 EGU2010-15141(<https://meetingorganizer.copernicus.org/EGU2010/EGU2010-15141.pdf>。2026-11-28 に Web 検索の結果の要約で確認。本文は未読)。
