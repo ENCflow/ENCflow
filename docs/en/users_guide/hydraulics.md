@@ -61,7 +61,9 @@ number of the river flow; the discharge is $`q = (2/3)\,C_d\sqrt{2g}\,h^{3/2}`$)
 in the Honma form, $`C = (2/3)\,C_d`$, is 0.38, 0.36 and 0.33 for $`F`$ = 0.3, 0.4 and 0.5 (Figure 3 (a)). In the subcritical range
 of floods this is close to Honma's 0.35, so the default is unchanged; the uncertainty of the coefficient, including the
 shape of the crest and the treatment of submergence, is checked with runs that change `bank_cw` (example
-[retention_basin](../../../examples/retention_basin/en/README.md)).
+[retention_basin](../../../examples/retention_basin/en/README.md)). As a guide, in flume experiments on a road embankment the
+free-overflow coefficient is 0.36 to 0.40 in the Honma form (prototype height 3.2 m, overflow depth 0.14 to 2 m; example
+[embankment_flume](../../../examples/embankment_flume/en/README.md)).
 
 ![Weir formula and the three culvert regimes](../../figs/hydraulics_laws_en.svg)
 
