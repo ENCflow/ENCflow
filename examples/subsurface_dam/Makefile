@@ -1,15 +1,15 @@
 # ENCflow/examples/subsurface_dam/Makefile
 #   make          ../../bin/ の実行ファイルへのリンクと、全部の計算の設定(runs/<組>/<計算>/param.txt)を作る
 #   make run      全部の組を計算する(4 コアで make -j4 run)
-#   make strip    1 つの組だけを計算する(strip・opening。組の意味は make_init.py と README)
+#   make strip    1 つの組だけを計算する(site・strip。組の意味は make_init.py と README)
 #   make figs     図(日英)と数表(英語。plot_results.py)
 #   make clean    リンクと生成物を削除する(obs/ は残す)
-# obs/ は白旗ら (2024) の図 2 と表 1 から読み取った値(README)
+# obs/ は、論文の図から読み取った値と、気象庁の那覇の潮位(README)
 
 TOPDIR	= ../..
 BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
-SETS	= strip opening
+SETS	= site strip
 
 all: links inputs
 
@@ -22,9 +22,9 @@ links:
 	    else rm -f $$b; fi; \
 	done
 
-inputs: runs/strip/k2.2e-4/param.txt
+inputs: runs/site/winter-k1.1e-3/param.txt
 
-runs/strip/k2.2e-4/param.txt: make_init.py param_strip.txt param_opening.txt obs/wells_2023.csv
+runs/site/winter-k1.1e-3/param.txt: make_init.py param_site.txt param_strip.txt $(wildcard obs/*.csv)
 	python3 make_init.py
 
 # 計算済み(done がある)の計算は飛ばす。設定を変えたら make clean から。
@@ -49,7 +49,7 @@ figs:
 install: all
 
 clean:
-	rm -rf data runs result_strip result_opening __pycache__
+	rm -rf data runs result_site result_strip __pycache__
 	rm -f encflow encflow_mpi
 
 .PHONY: all links inputs run figs install clean $(SETS)

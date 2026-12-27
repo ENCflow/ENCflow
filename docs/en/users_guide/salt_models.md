@@ -141,7 +141,7 @@ D = \frac{\omega\,x^2}{2\,\ln^2(A/A_x)} = \frac{t_0\,x^2}{4\pi\,t_{lag}^2}
 ```
 
 If the values from the two expressions disagree, that is a clue that the assumptions of the linear solution (a uniform
-aquifer, a vertical coast, a small amplitude) do not hold.
+aquifer, horizontal flow, a vertical coast, a small amplitude) do not hold.
 
 **Estimate.** For an aquifer with a hydraulic conductivity of 1×10⁻² m/s, a saturated thickness of 20 m and a specific
 yield of 0.2 ($`D`$ = 1 m²/s) under the M2 tide (period 12.42 hours), $`1/k`$ = 119 m. The amplitude halves every 83 m,
@@ -158,6 +158,16 @@ and the tide arrives 1.98 hours later every 119 m.
 - If the coast slopes, as on a sandy beach, the shoreline moves with the tide, a seepage face forms on the beach at ebb
   tide, and the water table stays above the sea level. The response differs from the solution for a vertical
   coast[^nielsen90].
+- If the aquifer is thick or lets little water through vertically, vertical flow matters and the lag becomes smaller than
+  in the solution above. Depth-averaged equations represent tides well enough in an isotropic aquifer when
+  $`S_y\,\omega\,b/K`$ ($`b`$ is the saturated thickness) is smaller than about 0.2[^nielsen97]. According to the equation for the
+  wave number with vertical flow in the same paper, when this value is 1 the lag per unit distance is 0.81 times that of
+  the solution above, and the decay of the amplitude 1.13 times. When it is 3.4, they are 0.33 and 1.09 times. If the vertical
+  conductivity is smaller than the horizontal one, use the vertical one as $`K`$ here (stretching the vertical coordinate turns the
+  equation into that of an isotropic aquifer). The amplitude changes less than the lag, so when the two values disagree for this
+  reason, the diffusivity found from the amplitude ratio is the more reliable one. In the example
+  [subsurface_dam](../../../examples/subsurface_dam/en/README.md), compared with observations at a subsurface dam in Okinawa, the lags of
+  a calculation fitted to the amplitudes are about 2 hours too long. Vertical flow is one possible reason.
 
 ## 3. Inside a cell: the totals and the salt layers within them
 
@@ -520,7 +530,7 @@ like) or through the advection of thin water
 | Limit | What happens | How to read the results |
 |---|---|---|
 | sharp interface, immediate replacement | the transition zone (dispersion) and the fingering of heavy salt water are not represented | compare the interface with the middle of the transition zone. The volume of usable fresh water of low salinity comes out larger than in models that solve the mixing (about 6 times in analytic solutions of the same type; Tajima et al. 2022, cited by the example [freshlens_island](../../../examples/freshlens_island/en/README.md)). Salinization right below the river bed is on the high side ([§7](#7-exchange-between-the-surface-and-the-subsurface-f_salt_exch)) |
-| no vertical flow (Dupuit approximation) | the rise of the salt-water surface under a well (upconing) appears only as a change of thickness | coarse near wells and over distances comparable to the aquifer thickness |
+| no vertical flow (Dupuit approximation) | the rise of the salt-water surface under a well (upconing) appears only as a change of thickness | coarse near wells and over distances comparable to the aquifer thickness. In a thick aquifer the lag of the tide can be overestimated ([§2](#2-tidal-response-of-coastal-aquifers)) |
 | no mixing of the layers | brackish water at estuaries, mixed layers and entrainment are not represented | match the position of the wedge by calibrating `salt_ni` and `salt_alpha` |
 | error from the grid | the gradient of the discharge potential of a freshwater lens has an error roughly proportional to the cell size. With the radius of a circular island resolved by 11 cells, the gradient is 2.75 % gentler than the exact solution (the curvature at the centre is smaller), and 5.76 % with 5.5 cells. It does not arise where the fresh water reaches the base of the aquifer | the effective position of the staircase coastline lies slightly offshore of the nearest sea-cell centre (on the circular island, 1.023 with the radius to the centre of the outermost land cell taken as 1; the nearest sea-cell centre is at 1.004). The water table at the centre is therefore 1.1 % higher than the exact solution instead (2.6 % on the elliptical island). Allow for errors of a few percent in either direction ([test/freshlens](../../../test/freshlens/en/README.md)) |
 | sea cells are entirely salt | no upper layer of river water spreading offshore ([§6](#6-subsurface-sea-boundary)) | a small inflow under the boundary remains at the offshore end of an estuary |
@@ -574,4 +584,5 @@ The § numbers of the development record are sections of docs/developer.md.
 [^ferris51]: Ferris, J. G. (1951): Cyclic fluctuations of water level as a basis for determining aquifer transmissibility. A paper for the General Assembly of the International Union of Geodesy and Geophysics in Brussels, August 1951 (in the proceedings of the International Association of Scientific Hydrology). Checked against the version that the U.S. Geological Survey distributed in advance in April 1952 (16 p., https://pubs.usgs.gov/publication/70133368) (the tidal solution and the tidal method)
 [^philip73]: Philip, J. R. (1973): Periodic nonlinear diffusion: an integral relation and its physical consequences. *Australian Journal of Physics*, 26(4), 513–520. (only the abstract has been checked; the text has not been checked)
 [^nielsen90]: Nielsen, P. (1990): Tidal dynamics of the water table in beaches. *Water Resources Research*, 26(9), 2127–2134. (only the bibliographic data have been checked; the text has not been checked)
+[^nielsen97]: Nielsen, P., Aseervatham, R., Fenton, J. D. and Perrochet, P. (1997): Groundwater waves in aquifers of intermediate depths. *Advances in Water Resources*, 20, 37–43. https://doi.org/10.1016/S0309-1708(96)00015-2
 [^sharqawy10]: Sharqawy, M. H., Lienhard V, J. H. and Zubair, S. M. (2010): Thermophysical properties of seawater: a review of existing correlations and data. *Desalination and Water Treatment*, 16, 354–380. (viscosity of seawater)
