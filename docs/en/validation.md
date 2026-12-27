@@ -82,7 +82,7 @@ An overview of what has been compared.
 | [6. Coastal waves, currents and littoral drift](#6-coastal-waves-currents-and-littoral-drift) | Shoaling, refraction and breaking, reflection, wave-induced levels and longshore currents, sediment transport formulas | Basin experiments of rip currents and of longshore currents, empirical relation of littoral drift |
 | [7. Sediment and landform change](#7-sediment-and-landform-change) | Hillslope creep, weathering, dissolution, bed load and suspended load, bedrock incision, valley spacing | Movable-bed river model, shape of a reservoir delta (observed range) |
 | [8. Debris flows, slope failure and avalanches](#8-debris-flows-slope-failure-and-avalanches) | Equilibrium concentration, uniform flow, factor of safety, onset of motion, avalanches, erosion of bedrock | Flume experiment of a fan, empirical relations for breach discharge and avalanche run-out |
-| [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | Flume experiments on the backwater of driftwood jams |
+| [9. Driftwood and debris of buildings](#9-driftwood-and-debris-of-buildings) | Backwater and capture of driftwood, clogged culverts, loss of trees | Flume experiments on the backwater of driftwood jams, a wave-basin experiment of boxes carried by a tsunami |
 | [10. Water quality](#10-water-quality) | Numerical diffusion, dispersion in a river and mixing across it, complete mixing, precipitation and dissolution of salt, washoff | Washoff of street sediment, tracer in a canal (field), spreading of a dye in a large river (field) |
 | [11. Glaciers, lava and volcanoes](#11-glaciers-lava-and-volcanoes) | Spreading of an ice dome, spreading and stopping of lava, viscous flow down a slope | Laboratory viscous flow into an obstacle, rate of glacial erosion (measured range) |
 | [12. Nesting, external coupling, and input and output](#12-nesting-external-coupling-and-input-and-output) | Discharge transects, waves crossing nested grids, BMI, GeoTIFF | Not applicable |
@@ -530,9 +530,11 @@ Examples that have nothing to compare with yet.
 
 The backwater of jammed driftwood, the clogging of culverts, and where and when trees are lost to the flow agree with the formulas they
 assume. Compared with flume experiments on the backwater of driftwood jams, the default coefficients fit jams formed by wood that arrives
-together with branches and leaves, but give too low a rise for jams packed as a box and too high a rise for jams of arriving logs only. How
-much wood is captured, the loss of clogged culverts, the way trees fall, and the movement of driftwood and debris have been compared neither
-with experiments nor with the field.
+together with branches and leaves, but give too low a rise for jams packed as a box and too high a rise for jams of arriving logs only.
+Compared with a wave-basin experiment of boxes carried by a tsunami, the debris arrives earlier than the boxes while they move onshore (the
+inertia of the bodies is not included) and moves at almost the same speed while they return offshore. How much wood is captured, the loss of
+clogged culverts, the way trees fall, the movement of driftwood, and the movement of debris in the field have been compared with neither
+experiments nor observations.
 
 ### Compared with analytical solutions and theory
 
@@ -548,6 +550,7 @@ with experiments nor with the field.
 |---|---|---|---|---|
 | Backwater of a driftwood jam packed as a box | 548 flume tests at 1:30 and 1:6 (Schalko 2018) | With the measured packing ratio and fitted drag coefficients (1.7 for logs only, more with the share of branches and leaves), the median ratio is 0.98 and 0.99, and 89 % of the tests are within ±30 % | With the default coefficients, the median ratio is 0.80 for logs only and 0.34 with branches and leaves. The computed depth at the downstream end of the jam is lower | [woodjam_flume](../../examples/woodjam_flume/en/README.md) |
 | Backwater of a driftwood jam formed by arriving wood | 41 points of flume tests of the same study (read from a figure) | For the 11 points with branches and leaves, the ratio with the default coefficients is 0.86–1.21 | For the 30 points with logs only, the median ratio with the default coefficients is 1.75 (a drag coefficient of 0.3 fits). The more wood, the more the computation exceeds the measurements | [woodjam_flume](../../examples/woodjam_flume/en/README.md) |
+| Groups of boxes carried by a tsunami | Wave-basin experiment at about 1:20 with 1, 4 and 9 boxes (Rueben et al. 2014) | Without boxes, the front arrives within 0.3 s. The speed of the boxes returning offshore is within 0.03 m/s of the computed water on average | Moving onshore, the debris arrives 0.9–2.5 s earlier than the boxes (no inertia). Neither the difference by the number of boxes nor the sideways spreading appears | [tsunami_debris](../../examples/tsunami_debris/en/README.md) |
 
 Comparisons with experiments in which wood jams at bridges, with surveys of flood and tsunami debris, and with surveys of trees lost from
 coastal forests are still missing.

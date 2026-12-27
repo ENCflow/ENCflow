@@ -90,6 +90,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [woodjam_flume/](woodjam_flume/) | 流木の集積による堰上げを、水路実験(Schalko 2018)と比べ、集積のでき方ごとの抵抗の係数の目安を出す | 流木 fn_driftwood(集積の抵抗 f_dwjam・dw_jamcd・dw_jamphi、捕捉 fn_dwtrap)、区間流入 &list_bound_inflow・水位規定セル &list_bound_stage、領域マスク |
 | [timberyard/](timberyard/) | 高潮で貯木場の材木が流れ出し、防潮壁を越えて市街地へ入る過程(伊勢湾台風型)と、流出対策の効果を見る | 流木 fn_driftwood(水理的流失・堆積・再流動)、建物空隙率 fn_gv、潮位 fn_tide |
 | [tsunami_town/](tsunami_town/) | 津波で木造家屋が壊れ、瓦礫が内陸へ運ばれて積もり、引き波で海へ出る過程と、防潮堤かさ上げの効果を見る | 家屋破壊・瓦礫 fn_bldgdebris(浸水深判定・空隙率への帰還)、建物空隙率 fn_gv、潮位 fn_tide、流木 fn_driftwood(補足) |
+| [tsunami_debris/](tsunami_debris/) | 津波に流される箱の群れの水槽実験(Rueben ら 2014)を計算し、瓦礫の着く時刻と位置を計測と比べる | 家屋破壊・瓦礫 fn_bldgdebris(水深の判定 f_bdcrit = 1、停止 bd_wstop と再流動 bd_wfloat)、水位規定セル &list_bound_stage、砕石の空隙率 fn_gv と抵抗 fn_vegdrag1、領域マスク(固定の箱)、段波の先端 f_front_velocity の感度、プローブ |
 | [tsunami_fault/](tsunami_fault/) | 断層パラメータから海底変位を作って津波を起こし、静水圧・瞬時変位・非静水圧の違いと座標指定を比べる | 規定底面運動 fn_bedmotion、utils/fault2disp |
 | [tsunami_coast/](tsunami_coast/) | 断層運動による沿岸の沈降・隆起と沖からの津波の到達の時間差が、沈降した湾奥平野の浸水をどう変えるかを見る | 規定底面運動 fn_bedmotion |
 | [landslide_tsunami/](landslide_tsunami/) | 陸上崩壊・海底地滑り・土石流が水域に突入して起こす津波の発生と伝播を、4 パターンと非静水圧版で比べる | 動く底層 f_bedslide、非静水圧補正 |
@@ -158,6 +159,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - 津波 → 砂浜・浜堤の侵食と沖の泥の巻き上げ → 海岸堤防の越流・海岸林の抵抗 → 低地の堆積(堤防と海岸林で減る割合と、砂の計算の設定による量の幅): [tsunami_deposit/](tsunami_deposit/)。
 - 津波 → 幹のまわりの乱れによる林床の侵食 → 根の支えの減少 → 倒木 → 抵抗の減った所への流れの集中 → 倒木の広がりと流木(波の高さと、林床が掘れるかどうかで変わる): [tsunami_treeloss/](tsunami_treeloss/)。
 - 津波の段波 → 斜面の上端の樹林(根と幹の抗力)→ 林の中で遅くなる流れと林の前への反射 → 林の背後の建物に届く水深と力(水理実験の計測との比較。樹林なしでは建物の前面の噴き上がりを表せず、林の背後の水深を 2 倍以上に見積もる): [tsunami_mangrove/](tsunami_mangrove/)。
+- 津波の段波 → 平らな面に並んだ箱が浮いて流される → 奥の砕石の手前で止まる → 引き波で沖へ戻る(水槽実験の計測との比較。計算の瓦礫は水と同じ速さで動くので、岸へ向かう間は箱より早く着き、戻る間の速さは合う): [tsunami_debris/](tsunami_debris/)。
 - 波の砕波 → 岸沿いの平均水位の上がり方の違い → 溝・湾入部へ集まる沿岸方向の流れ → 離岸流 → 流れに逆らう波の高まりと砕波が離岸流を押し戻す(波と流れの結合の選び方で離岸流の速さが大きく違う。水槽実験の計測との比較): [rip_current/](rip_current/)、[rip_current_lab/](rip_current_lab/)。
 - 斜めに寄せる波の砕波 → 岸に沿う力 → 沿岸流 → 底面の摩擦との釣り合い(大型水槽の実験の計測との比較。どこまでも続く海浜として計算すると沖へ広がりすぎ、水槽の両端とポンプごと計算すると計測に近づく): [longshore_lab/](longshore_lab/)。
 - ダムの決壊 → 峡谷を抜ける急な出水 → 平野への広がり → 川に沿って下るうちに小さくなる洪水(現地の到達時刻・水位・浸水範囲の記録との比較): [teton_dam/](teton_dam/)。

@@ -1,0 +1,75 @@
+!======================================================================
+! examples/tsunami_debris: 津波に流される箱(瓦礫の模型)の水槽実験(Rueben ら 2014)— 箱 4 個、格子 10 cm
+!   縮尺 1/20 ほどの海岸の模型の実験(オレゴン州立大学の平面水槽 Directional Wave Basin)。水深 0.91 m の沖から
+!   1/15 と 1/30 の斜面を上がった高さ 1 m の平らな面に、一辺 0.6 m・高さ 0.4 m の合板の箱を置き、津波に見立てた
+!   長波を 1 つ当てて、箱の動きを上から撮った(README)。
+!   このファイルは box4(箱 4 個。論文の構成 3)の注釈付きの雛形。ほかのケースの param_<ケース>.txt は make_init.py が
+!   行を差し替えて書く。入力は make(make_init.py)が input_dx10/ に作る
+!======================================================================
+&list_sysparam
+  dt = 0.0125               ! 時間刻み (s)。dt = 0.125 Δx(格子によらずクーラン数がそろう。最大 0.6 前後)
+  t0 = 20                   ! 計算開始 (s)。時刻は実験の記録の時刻(造波板は 21 秒ごろ動き始める)
+  tt = 60                   ! 計算終了 (s)。段波は 33.6 秒に箱に着き、40 秒ごろ奥で止まり、55 秒ごろまで引いていく
+  dt_disp = 2
+  st_file = 10              ! 分布の出力の始まり(計算開始からの秒数。ここでは 30 秒から)
+  dt_file = 0.25            ! 0.25 秒おき(箱の位置の記録は 0.5 秒おき)
+  dt_recrd = 0.05           ! プローブの出力 (s)
+  fn_geoinfo = '-'          ! 格子・地盤高・粗度・奥の砕石(下の &list_geoinfo)
+  fn_initial = '-'          ! 初期条件(下の &list_initial。静水)
+  fn_boundary = '-'         ! 沖の水位(下の &list_bound_stage)
+  fn_record = 'input_dx10/record.txt'  ! 計測点と、岸沖方向の 1 列のプローブ(make_init.py)
+  fn_enc = '-'              ! 浅水流の計算の設定(下の &list_enc)
+  fn_bldgdebris = '-'       ! 瓦礫(下の &list_bldgdebris)
+  dir_data = 'input_dx10'
+  dir_result = 'result_box4'
+  f_output_mode = 2         ! bil(単精度バイナリ)。出力の量を抑える
+  f_out_h = 1               ! 水深 H
+  f_out_hbd = 1             ! 流動している瓦礫 Bf (m3/m2)
+  f_out_wbd = 1             ! 止まっている瓦礫 Bd (m3/m2)
+/
+
+&list_geoinfo
+  nx = 415
+  ny = 84
+  dx = 0.1
+  dy = 0.1
+  f_ztype = 1
+  fn_z = 'z.txt'            ! 地盤高(水槽の底から。1/15 と 1/30 の斜面と、高さ 1 m の平らな面)
+  f_masktype = 0            ! 0 = 全域を計算(固定の箱があるケースは 1 = マスクで外す)
+  f_rntype = 0
+  rn0 = 0.010               ! Manning の粗度係数(コンクリートの粗さ 0.1〜0.3 mm から 0.008〜0.010)
+  fn_gv = 'gv.txt'          ! 奥の砕石の空隙率 0.4(ほかは 1)
+  fn_vegdrag1 = 'cda.txt'   ! 奥の砕石の抵抗(C_D·a = 42 1/m。Ergun の式の慣性の項。ほかは 0)
+/
+
+&list_initial
+  f_htype = 2               ! 初期水位を一様に与える
+  e0 = 0.9056               ! 静水面の高さ (m。水槽の底から)
+/
+
+&list_bound_edge            ! 四方の枠は壁(既定)
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'stage_cells.txt'  ! 西の枠の列のセル(沖の水位計 WG2 の位置)
+  fn_stage_val(1) = 'stage.txt'         ! 静水面 + WG2 の水位(時刻 min、水位 m)
+/
+
+&list_enc
+  f_front_velocity = 0      ! 乾いた面へ進む段波の先端の流速。0 は既定、ケース box4_front は 1(先端の遅れを減らす)
+/
+
+&list_bldgdebris
+  fn_bdstock = 'stock_box4.txt'  ! 箱の量 (m3/m2。箱のある所で箱の高さ 0.4 m)
+  bd_dlog = 0.2562          ! 代表寸法 (m)。次の比重で、喫水が箱の 0.0403 m になる円柱の直径
+  bd_sg = 0.1007            ! 見かけの比重(14.5 kg / 0.144 m3)
+  f_bdcrit = 1              ! 動き始めの判定は水深
+  bd_hcrit = 0.0403         ! 水深が喫水を超えたら動き始める (m)
+  bd_wdes = 1000            ! 動き始めたら、そのセルの量をすぐに全部流す (m/s)
+  bd_wstop = 10             ! 水深が喫水より浅くなったら、すぐに止まる (m/s)
+  bd_vstop = 0              ! 流速では止めない
+  bd_wfloat = 10            ! 水深が喫水の bd_rfloat 倍を超えたら、また動き始める (m/s。既定 0 = 動かない)
+  bd_rfloat = 1.05
+  bd_vfloat = 0             ! 再び動くのに流速の条件を付けない
+  f_bdgv = 0                ! 瓦礫から流れへの影響を入れない
+/
