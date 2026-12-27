@@ -229,11 +229,21 @@ $`u_e/|\mathbf{V}|_e`$, times the passage width $`L_k`$
 ([ENC grid](encgrid.md) §2): $`Q_k = q_b\,(u_e/|\mathbf{V}|_e)\,L_k`$. With `fluv_route = 1` the advective part is
 distributed along the water edge flux $`Q_{w,k}`$ of the shallow-water solver,
 $`Q_k = (q_b/q_{w,e})\,Q_{w,k} + q_b\,(\text{projection of the direction corrections})\,L_k`$
-($`q_{w,e} = h_e|\mathbf{V}|_e`$; the direction corrections are the secondary-flow and bed-slope terms below). In a
-uniform flow the distribution of the water over the edges equals the passage widths $`L_k`$, so both give the same
-transport. When the 8-direction flow gathers water into a diagonal chain of deep cells, the default form (`fluv_route = 0`) sends sand
-through the axis edges to the shallow cells beside it, and a checkerboard bed oscillation with a two-cell period grows
-in steep rivers (developer.md §152.3; [test/fluvroute](../../../test/fluvroute/en/README.md)). The
+($`q_{w,e} = h_e|\mathbf{V}|_e`$; the direction corrections are the secondary-flow and bed-slope terms below). In a flow
+where depth and velocity are the same everywhere, the distribution of the water over the edges equals the passage widths
+$`L_k`$, so both give the same transport. Where the depth changes from place to place, they differ as follows.
+
+- In the default form (`fluv_route = 0`) the direction of $`\mathbf{V}`$ is tilted toward the deep side of the direction of
+  the discharge ([ENC grid](encgrid.md#4-reconstruction-of-the-cell-velocity) §4), so the sand also drifts toward the
+  deep side. When the 8-direction flow gathers water into a diagonal chain of deep cells, sand is sent through the axis
+  edges to the shallow cells beside it, and a checkerboard bed oscillation with a two-cell period grows in steep rivers
+  (developer.md §152.3; [test/fluvroute](../../../test/fluvroute/en/README.md)).
+- With `fluv_route = 1`, on an edge where the depth differs between the two sides, $`q_{w,e}`$ (the mean depth of the two
+  sides × their mean velocity) is larger than the actual discharge per unit width, so less sand is carried where the
+  depth increases along the flow.
+
+The magnitudes are given under "Distribution of the bed load over the 8 directions" in
+[sediment and landform change](geomorph.md#bedload-f_fluvial). The
 adaptation length of bedload is taken as short compared with the grid, so
 the equilibrium transport is used directly (suspended load, with its long
 adaptation length, is handled by a transport equation instead).

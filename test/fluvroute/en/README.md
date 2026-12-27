@@ -80,7 +80,7 @@ q_w = h_e\,|\mathbf{V}|_e
 
 In both cases the bed moves by the Exner equation[^exner25] $`(1 - \lambda)\,A\,\Delta z = -\Delta t \sum_k G_k`$.
 
-**Agreement in uniform flow.** In a flow that is uniform across, the edge water flux is proportional to the projection
+**Agreement in uniform flow.** In a uniform flow (depth and velocity the same everywhere), the edge water flux is proportional to the projection
 of the flow direction and the passage width (when the diagonal passage width of the shallow-water flow `p_diagratio` and
 that of the bed load `fluv_diagratio` have the same default value). The two splits then give the same flux, and the bed
 change should agree (check 1).
@@ -213,6 +213,10 @@ smaller than the output rounding (1e-4 m) become 0 and are drawn at the bottom. 
   by the geometric passage widths as before.
 - Agreement in uniform flow holds only when `fluv_diagratio` and `p_diagratio` have the same value. With different values,
   the advective part of `fluv_route = 1` follows the water split (`p_diagratio`).
+- The biases of the two splits in flows whose depth changes from place to place (0 makes sand drift toward the deep side
+  where the depth varies across the flow; 1 carries less sand where the depth increases along the flow) are not examined
+  here. Their magnitudes are given under "Distribution of the bed load over the 8 directions" in
+  [sediment and landform change](../../../docs/en/users_guide/geomorph.md#bedload-f_fluvial).
 - It cannot be combined with wave-driven bed load (`f_wfsed = 1`): bed load carried by waves does not follow the water
   flux, so the run stops at initialisation.
 - The default is the former 0. Making 1 the default changes the results of every test and example that uses bed load, so

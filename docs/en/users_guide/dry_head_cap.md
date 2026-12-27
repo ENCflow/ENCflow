@@ -195,8 +195,13 @@ as with 2, water does not climb onto a bank above the water level
   and a mouth bar forms. When the discharge in the same channel is 1/10 (3 m³/s),
   however, the channel between the banks first grows straight offshore even with 2
   and even with cells of 2.5 m, and spreads sideways only after the banks break
-  near the mouth. With `fluv_route = 1` it is a fan from the start (which of the
-  two is closer to a real river has not been checked). In a run where sand is
+  near the mouth. Much of this shape comes from the default distribution, which
+  makes sand drift toward the deep side where the depth varies across the flow
+  ("Distribution of the bed load over the 8 directions" in [sediment and landform
+  change](geomorph.md#bedload-f_fluvial)). In a trial that aligned the direction of
+  the sand with the discharge instead of the cell velocity, and also with
+  `fluv_route = 1`, the straight channel does not last, and the sand spreads
+  sideways early into a fan. In a run where sand is
   deposited along the edges of a channel, check with a finer grid or with one of
   these two settings whether the growth of the banks changes (developer.md §241).
 - **Differences from 2.** Compared with 2, the results with 3 change; for

@@ -320,20 +320,20 @@
     {
       "source": "docs/users_guide/dry_head_cap.md",
       "target": "docs/en/users_guide/dry_head_cap.md",
-      "source_sha256": "c96203f04a6ae32fdd45889d77da94ac05df140ab9752877c2cf0065c2f6f9b0",
-      "target_sha256": "be4ea6c1c19bfac6cdd9962861a82c4ae2fbbd7ece40faf9110d679251b4a13d",
-      "reviewer": "Claude (Claude Code session; page merged from two branches: headings, tables, bullets and numbers compared)",
+      "source_sha256": "b495038f3c5e4227131fcb4c6434765c9e49198aa291dff2cdf7bfa4634422b1",
+      "target_sha256": "488759a3492bc8e0edd367781dabc9a9a749a13b4eaed832e351db0a27a12d8a",
+      "reviewer": "Claude (Claude Code session; compared every changed paragraph, table row and link of this update with the Japanese)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "40edaa9457bdbe2c5c5a8609510b2b2a5866f1bb9b8d29d2f548edfa1ca65c95",
-      "target_sha256": "c4ea77cd2d3178b39d42cd2b29dbd721728aaf8cc6f98b7383b7405d095c6218",
-      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
+      "source_sha256": "44823dc8559c1cd332653e34e80c4184a1386d2ed65e3cd318435571dd6ef7cb",
+      "target_sha256": "9c8c65e17cfd01fa85b4d1636544ee4922a834d7f7245114f62bc84bb76028e6",
+      "reviewer": "Claude (Claude Code session; compared every changed paragraph, table row and link of this update with the Japanese)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -374,9 +374,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "4c5422b7fcd6fc5d0cbd4ba16e25f0f45dad76cf5408c4eb3078493719a9a9ca",
-      "target_sha256": "96da08f0a17e9ad292133fffec41e7e5b473693add570f4a8b0740de0c1cb2a9",
-      "reviewer": "Claude (Claude Code session; page merged from two branches: headings, tables, bullets and numbers compared)",
+      "source_sha256": "b55263bb1f1e652f577e14d0e1c4c12c520f118396bb37112cb36ecfd7dcef48",
+      "target_sha256": "cc8bcf8370c161b48416d89e082a4828f51dc0a2e657571a837b7fa75b58ad86",
+      "reviewer": "Claude (Claude Code session; compared every changed paragraph, table row and link of this update with the Japanese)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -437,11 +437,11 @@
     {
       "source": "docs/users_guide/io.md",
       "target": "docs/en/users_guide/io.md",
-      "source_sha256": "ea356c8630c10bb4a292672c33e6b1ef6127820edf41cdc46740c79417080c4f",
-      "target_sha256": "fe80e7c4f94e49cbaa99612870d310853acc40228e4433582428062f5089f8af",
-      "reviewer": "Claude (AI assistant); compared the Japanese and English changes on the extra resistance of rivers with sloping banks (developer.md §221) line by line: same meaning, numbers and link targets",
+      "source_sha256": "b33cae9c5b1df86f49dffa8c6ea0ac90f5dd84f31733964992801a102910cafc",
+      "target_sha256": "d67cf6d05fb71eb71015974c4543bec9a04f1b93c3c816fe5fb14bcad54c0f8f",
+      "reviewer": "Claude (Claude Code session; compared every changed paragraph, table row and link of this update with the Japanese)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/lavaflow.md",
@@ -581,9 +581,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "f06b4e34b7e7e3a8c42c68078b9321b89893a0f6c7c1fbde2ea6e655f1cd0283",
-      "target_sha256": "ad485810e7d94cf56226182b2e6fbf8d55f8497c2646ba9a6e9d57a9fc6cfbf8",
-      "reviewer": "Claude (Claude Code session; page merged from two branches: headings, tables, bullets and numbers compared)",
+      "source_sha256": "2a36a37246fc2d1cde46d501c1711e0535d6dfbb4fe0d3d13667562d1757094b",
+      "target_sha256": "764de6c35a9e9aae3cd10af7d01a4dd776dccdade4dd0c73e4a08f576b79c66e",
+      "reviewer": "Claude (Claude Code session; compared every changed paragraph, table row and link of this update with the Japanese)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -2867,9 +2867,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "3c117266121c5fa0858c9707323341e9723600f7a455b4e5d33e0c6f48b9fa1a",
-      "target_sha256": "1f877bc129733ca6d928a6333f3e517966b609aeb83fe55125052aa47ae56a6b",
-      "reviewer": "Claude (Claude Code session; compared the new note on the lateral mixing of mud sentence by sentence, with all numbers and links)",
+      "source_sha256": "fa027bbad33a770776f27456b95632dbfc383ac67ba2322ed1222c15b99a035e",
+      "target_sha256": "218452dfaad82cd1d45846ba86c2c958f39f13d874607ab878ef21cd995680df",
+      "reviewer": "Claude (Claude Code session; compared every changed paragraph, table row and link of this update with the Japanese)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -8978,11 +8978,11 @@
     {
       "source": "test/fluvroute/README.md",
       "target": "test/fluvroute/en/README.md",
-      "source_sha256": "ebe863d2c02e16e29a9775581e77aa6c21d2c492e188f5426ba483656a7c83ee",
-      "target_sha256": "50d6e9bb12173aa8addb4491046eb511d77fb311af76a8debc391a736a5d948f",
-      "reviewer": "Claude (Claude Code session; merge of main into the branch: main's edits (in-page table of contents and others) and the branch's edits combined without conflict; the changed lines of both sides compared in the two files; pagetoc and anchors checks pass)",
+      "source_sha256": "6fb94bc94ff6b112447d5e012ccbb8f713f15e3775711d26d02843b6169c41fb",
+      "target_sha256": "f3148f546a4aa6cc90f56eb8740efdb0b3c0021a84936c57b8d8e7d62b0ba685",
+      "reviewer": "Claude (Claude Code session; compared every changed paragraph, table row and link of this update with the Japanese)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/fluvroute/figs/result_cross.webp",
