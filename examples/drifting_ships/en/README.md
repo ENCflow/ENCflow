@@ -302,6 +302,9 @@ one in Table 3 (0–30 s).
 
 - **The finer the grid, the farther seaward the ships from C go.** Each halving of the grid moves their end seaward by 0.5–0.6 m. On the 2
   cm grid they come within 0.3 m of the line that counts as out to sea (x = 4.98 m), but none of them crosses it yet.
+- **The difference arises after the wave maker stops.** At 22 s, when it stops, the positions of the ships from C differ by only 0.03 m
+  between the three grids (medians). In the 38 s that follow, they move 0.3 m towards the shore on the 8 cm grid, 0.2 m seaward on the 4 cm
+  grid, and 0.8 m seaward on the 2 cm grid.
 - **What carries the ships is a mean flow that remains after the wave maker stops.** Beside the flow that enters the bay from the tip of the
   breakwater (red in the figure), a flow returns seaward along the side wall on the side of C (blue). This return flow hardly appears on
   the 8 cm grid, and grows stronger as the grid is refined.
@@ -322,9 +325,9 @@ one in Table 3 (0–30 s).
   the friction of the walls in the experiment. Even if it brings the result closer to the experiment, it does not show that the flow has
   become right.
 - **The formulas of the forces on the ships are not the reason.** The velocities of floating ships and of the water differ by 5–8 % of the
-  speed of the water (root mean square). Halving the drag, doubling the added mass, or using the formula for boxes leaves the mean
-  difference from the experiment at 22–23 points ([Sensitivity](#sensitivity)). The ships are carried by the water, so an error in where
-  they go is an error of the flow.
+  speed of the water (root mean square). Halving the drag, doubling the added mass, or using the formula for boxes shifts the ends of the
+  ships by only 0.07–0.15 m ([Sensitivity](#sensitivity)). The ships are carried by the water, so an error in where they go is an error of
+  the flow.
 - **With a paddle period of 20 s, the value of the paper, still none of the ships from the three circles goes out to sea.** The ships from
   C end at x = 6.15 m, closer to the shore than in the standard computation.
 
@@ -337,33 +340,35 @@ are harder to match than water levels[^lynett].
 ## Sensitivity
 
 Table 8. Runs with other settings, compared for the first 270 ships of `fleet` (uniform placement). "Changed" is the share of the ships
-that end in a region other than in the standard computation.
+that end in a region other than in the standard computation. "Shift" is the median distance between the ends of the same ship in that run and
+in the standard computation.
 
-| Setting | CASE-1, out to sea from A / B / C (%) | Mean difference from the experiment | Changed (%) | CASE-2, out to sea from A / B / C (%) | Mean difference from the experiment | Changed (%) |
-|---|---|---|---|---|---|---|
-| Standard | 16 / 28 / 12 | 21.8 | — | 23 / 35 / 82 | 21.4 | — |
-| Formula for boxes | 24 / 30 / 11 | 23.4 | 6 | 17 / 39 / 83 | 21.3 | 16 |
-| Half the drag | 11 / 22 / 11 | 23.2 | 7 | 20 / 49 / 82 | 23.7 | 19 |
-| Twice the added mass | 11 / 28 / 11 | 22.1 | 4 | 23 / 42 / 81 | 22.6 | 12 |
-| Bed friction coefficient 0.3 | 16 / 28 / 12 | 21.8 | 0 | 23 / 35 / 82 | 21.4 | 6 |
-| No contact between ships | 15 / 28 / 11 | 21.8 | 1 | 20 / 34 / 83 | 20.8 | 5 |
-| 8 cm grid | 17 / 30 / 14 | 21.2 | 10 | 15 / 36 / 80 | 19.3 | 16 |
-| 2 cm grid | 20 / 40 / 23 | 17.6 | 14 | 27 / 35 / 82 | 22.3 | 12 |
-| Period of the paddle 20 s | 15 / 19 / 14 | 23.1 | 9 | 15 / 43 / 81 | 21.0 | 20 |
+| Setting | CASE-1, out to sea from A / B / C (%) | Mean difference from the experiment | Changed (%) | Shift (m) | CASE-2, out to sea from A / B / C (%) | Mean difference from the experiment | Changed (%) | Shift (m) |
+|---|---|---|---|---|---|---|---|---|
+| Standard | 16 / 28 / 12 | 21.8 | — | — | 23 / 35 / 82 | 21.4 | — | — |
+| Formula for boxes | 24 / 30 / 11 | 23.4 | 6 | 0.10 | 17 / 39 / 83 | 21.3 | 16 | 0.51 |
+| Half the drag | 11 / 22 / 11 | 23.2 | 7 | 0.15 | 20 / 49 / 82 | 23.7 | 19 | 0.75 |
+| Twice the added mass | 11 / 28 / 11 | 22.1 | 4 | 0.07 | 23 / 42 / 81 | 22.6 | 12 | 0.42 |
+| Bed friction coefficient 0.3 | 16 / 28 / 12 | 21.8 | 0 | 0.00 | 23 / 35 / 82 | 21.4 | 6 | 0.01 |
+| No contact between ships | 15 / 28 / 11 | 21.8 | 1 | 0.00 | 20 / 34 / 83 | 20.8 | 5 | 0.01 |
+| 8 cm grid | 17 / 30 / 14 | 21.2 | 10 | 0.42 | 15 / 36 / 80 | 19.3 | 16 | 0.52 |
+| 2 cm grid | 20 / 40 / 23 | 17.6 | 14 | 0.47 | 27 / 35 / 82 | 22.3 | 12 | 0.51 |
+| Period of the paddle 20 s | 15 / 19 / 14 | 23.1 | 9 | 0.32 | 15 / 43 / 81 | 21.0 | 20 | 0.81 |
 
 - **Other formulas of the forces change the mean difference from the experiment little.** With the formula for boxes, half the drag, or
-  twice the added mass, 4–7 % of the ships end in another region in CASE-1 and 12–19 % in CASE-2. The share that goes out to sea changes
-  most for B in CASE-2 with half the drag, from 35 % to 49 %. Even so, the mean difference moves by no more than 2.3 points from the
-  standard.
+  twice the added mass, 4–7 % of the ships end in another region in CASE-1 and 12–19 % in CASE-2, and their ends shift by 0.07–0.15 m in
+  CASE-1 and by 0.42–0.75 m in CASE-2. The share that goes out to sea changes most for B in CASE-2 with half the drag, from 35 % to 49 %.
+  Even so, the mean difference moves by no more than 2.3 points from the standard.
 - **The friction coefficient of the bed and the contact between ships matter less.** Raising the friction coefficient from 0.2 to 0.3
   changes the destination of 6 % of the ships in CASE-2 (and of none in CASE-1, where ships do not touch the bed). Leaving out the contact
   between ships changes 1 % in CASE-1 and 5 % in CASE-2.
-- **In CASE-1 the size of the grid matters more than the formulas of the forces.** A 2 cm grid changes the destination of 14 % of the ships.
-  The share that goes out to sea grows in every region (from 12 % to 23 % for C), and the mean difference from the experiment shrinks from
-  21.8 to 17.6 points. In CASE-2 an 8 cm grid changes the destination of 16 % of the ships and a 2 cm grid that of 12 %, but the share that
-  goes out to sea moves by no more than 8 points in any region.
-- **A paddle period of 20 s** changes the destination of 9 % of the ships in CASE-1 and of 20 % in CASE-2. The mean difference from the
-  experiment moves by no more than 1.3 points from the standard.
+- **In CASE-1 the size of the grid matters more than the formulas of the forces.** With grids of 8 and 2 cm the ends shift by 0.42 and 0.47
+  m, three to seven times as far as with the other formulas. On the 2 cm grid the share that goes out to sea grows in every region (from
+  12 % to 23 % for C), and the mean difference from the experiment shrinks from 21.8 to 17.6 points. In CASE-2 an 8 cm
+  grid changes the destination of 16 % of the ships and a 2 cm grid that of 12 %, but the share that goes out to sea moves by no more than
+  8 points in any region.
+- **The period of the paddle matters about as much as the grid.** With 20 s, the ends shift by 0.32 m in CASE-1 and by 0.81 m in CASE-2. The
+  mean difference from the experiment moves by no more than 1.3 points from the standard.
 - **Differences of about 2 % in CASE-2 have no meaning.** Even with the standard settings, the destination of 2 % of the ships changed
   when other ships were computed along with them, because the number of substeps of the ship computation changes.
 

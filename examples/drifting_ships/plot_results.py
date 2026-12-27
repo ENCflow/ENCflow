@@ -751,27 +751,28 @@ def table_place():
 
 def table_sens():
     print("\nSensitivity (the 270 ships of the first 30 trials): out to sea (%) from A, B, C and inner channel (%) from A, B, C;"
-          " mean difference from the experiment (points); ships whose region changes (%)")
+          " mean difference from the experiment (points); ships whose region changes (%); distance between the ends of the same ship in the two runs (m, median)")
     for k in (1, 2):
         if not done(f"{k}_fleet"):
             continue
         f = Swarm(f"{k}_fleet")
         first = f.trial <= mi.TRIALS
         base = np.array([f.off, f.inner])[:, first]
-        moved = lambda off, inner: 100 * (1 - (base == np.array([off, inner])).all(0).mean())      # noqa: E731
-        rows = [("standard", f.share(first), 0.0)]
+        end = lambda s, m: np.array([s.x[-1, m], s.y[-1, m]])                                       # noqa: E731
+        moved = lambda s, m: (100 * (1 - (base == np.array([s.off[m], s.inner[m]])).all(0).mean()), np.median(np.hypot(*(end(s, m) - end(f, first)))))      # noqa: E731
+        rows = [("standard", f.share(first), (0.0, 0.0))]
         if done(f"{k}_force"):                           # base は、標準と同じ船・同じ係数。一緒に載せた船が違うので、1 刻みを分ける数だけが違う
             g = Swarm(f"{k}_force")
             kind = np.array([n.split("-")[0] for n in g.name])
-            rows += [(v, g.share(kind == v), moved(g.off[kind == v], g.inner[kind == v])) for v in mi.VARIANTS]
+            rows += [(v, g.share(kind == v), moved(g, kind == v)) for v in mi.VARIANTS]
         for tag in ("dx8", "dx2", "t20"):
             if done(f"{k}_ships_{tag}"):
                 g = Swarm(f"{k}_ships_{tag}")
-                rows.append((tag, g.share(g.fleet), moved(g.off[g.fleet], g.inner[g.fleet])))
-        rows.append(("all 1080", f.share(), 0.0))
+                rows.append((tag, g.share(g.fleet), moved(g, g.fleet)))
+        rows.append(("all 1080", f.share(), (0.0, 0.0)))
         for name, s, changed in rows:
-            print("CASE-%d %-10s out %3.0f %3.0f %3.0f   inner %3.0f %3.0f %3.0f   difference %4.1f   changed %3.0f" % (
-                k, name, *(s[q][0][0] for q in "ABC"), *(s[q][0][2] for q in "ABC"), np.mean([abs(s[q][0] - reference(k, q, "exp")) for q in "ABC"]), changed))
+            print("CASE-%d %-10s out %3.0f %3.0f %3.0f   inner %3.0f %3.0f %3.0f   difference %4.1f   changed %3.0f   moved %.2f" % (
+                k, name, *(s[q][0][0] for q in "ABC"), *(s[q][0][2] for q in "ABC"), np.mean([abs(s[q][0] - reference(k, q, "exp")) for q in "ABC"]), *changed))
     print("The ships that start in the circles of Figure 4 (out to sea / in the bay / inner channel, %):")
     for k in (1, 2):
         for name, c in [("standard", f"{k}_start")] + [(tag, f"{k}_ships_{tag}") for tag in ("dx8", "dx2", "t20")]:
