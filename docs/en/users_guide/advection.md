@@ -867,16 +867,43 @@ leaves) the contribution of the lateral face is as follows.
 ```math
 A_e \;\ni\; \frac{\ell_m}{\bar h_e\,L_k\,W_k}\,\sum_p Q_p^{+}\,\Bigl[\,w_p\,(u_p - u_e) + (1 - w_p)\,\Delta_\mathrm{join}\Bigr],
 \qquad
-w_p = w_\mathrm{dry}\,R'\,R\;\min\left(1,\ \kappa\,\frac{\lvert a_p\rvert + q_0}{b_p + q_0}\right)
+w_p = w_\mathrm{dry}\,R'\,R\,\chi_p\,\chi_e
 ```
 
-$`u_p`$ is the velocity of the partner edge. $`w_\mathrm{dry}`$, $`R'`$, $`R`$, $`\Delta_\mathrm{join}`$, $`\kappa = 2`$ and $`q_0`$ are those of §4.4.4. The last factor is the weight for a
-partner that carries only a weak flow from the main stream towards a shelf or a pool. $`a_p`$ is the unit-width discharge of the partner edge, and $`b_p`$ the
-larger of the components, along the edge, of the mean discharges of its two end cells ($`a_p`$ counts as 0 when the two point in opposite directions). Without this factor, the water entering from the main stream through
-the lateral face would be counted as entering with the slow velocity of the weak flow, and two depths would exist at the same discharge
-([test/stairbank](../../../test/stairbank/en/README.md)). Of the component, $`b_p`$ counts only the part above 0.25 times the magnitude of the discharge of the cell: an edge almost at a
-right angle to the flow (75° or more) carries little water anyway, so it is not regarded as a weak flow. $`\kappa`$ and 0.25 are empirical values. This
-factor and $`R`$ act with `f_advection_lateral = 2`, and $`R'`$ and $`\Delta_\mathrm{join}`$ with 1 and 2.
+$`u_p`$ is the velocity of the partner edge. $`w_\mathrm{dry}`$, $`R'`$, $`R`$ and $`\Delta_\mathrm{join}`$ are those of §4.4.4, and $`\chi_p`$ and
+$`\chi_e`$ are the weights described next.
+
+*Weights for water that only passes through.* The form above regards the water that comes across as having moved with the velocity of the partner
+edge. Where a corner cell, a shelf or a pool beside a one-cell-wide channel is under water, this does not hold. The flow over an edge that connects a
+channel cell with a cell beside it is weak, yet the main stream passes through the end of its control volume on the channel side.
+
+- **When the partner edge carries the weak flow**: the main stream enters the control volume of the partner through its end and moves across the lateral face to this edge, without flowing over the partner edge. Counting that water as having moved with the slow velocity of the weak flow decelerates the main stream too much, and the water level upstream of the corner rises.
+- **When this edge carries the weak flow**: the main stream enters through the lateral face and leaves through the end, without flowing over this edge. Counting the fast velocity of that water as pushing the flow of this edge speeds up the flow from the side cell to the channel, and water circulates between the side cells and the channel and holds back the main stream.
+
+The fraction of the velocity difference that is received is therefore lowered where the flow over an edge is much smaller than the flow that passes
+through the end.
+
+![Weights for water that only passes through: the partner edge carries the weak flow, and this edge carries the weak flow](../../figs/advection_through_en.svg)
+
+**Figure: weights for water that only passes through.** A one-cell-wide channel (blue) that shifts by one row, and a corner cell under water (light blue). The purple arrows are the main stream. (a) The partner edge p carries the weak flow from the channel to the corner cell. (b) The edge being computed, e, carries the weak flow from the corner cell to the channel.
+(c) The weights as functions of the ratio of the discharges.
+
+```math
+\chi_p = \min\left(1,\ \kappa_p\,\frac{\lvert a_p\rvert + q_0}{b_p + q_0}\right)^{4},\qquad
+\chi_e = \min\left(1,\ \kappa_e\,\frac{\lvert a_e\rvert + q_0}{b_e + q_0}\right)^{4},\qquad
+\kappa_p = 2,\quad \kappa_e = 4
+```
+
+- $`a_p`$ and $`a_e`$ are the unit-width discharges of the partner edge and of this edge. $`q_0`$ is the same small value as in §4.4.4.
+- $`b_p`$ is the unit-width discharge, along the edge, of the flow entering the control volume of the partner through its end faces, and $`b_e`$ that of the flow leaving the control volume of this edge through its end faces. Both are taken from the mean discharges of the end cells, and the larger of the two ends is used.
+- $`b_p`$ and $`b_e`$ count only the part of the component along the edge that exceeds 0.25 times the magnitude of the discharge of the cell. An edge almost at a right angle to the flow (75° or more) carries little water anyway, so it is not regarded as a weak flow.
+
+The weights are a rule of ENCflow's own, and 2, 4, 0.25 and the fourth power are empirical values chosen with trial computations. Without $`\chi_p`$, two depths exist at the same discharge
+([test/stairbank](../../../test/stairbank/en/README.md)). With $`\kappa_e`$ at 2, in a river with sloping banks even the edges returning from the shallow bank to deeper water are regarded as weak
+flows, and the discharge falls by 5 % (a trial with the configuration of [test/rivsect](../../../test/rivsect/en/README.md)). With 6, the backwater of the edges leading to a pool returns. 4 lies between them, with a
+margin of 1.4 to 1.5 times on either side.
+
+$`\chi_p`$, $`\chi_e`$ and $`R`$ act with `f_advection_lateral = 2`, and $`R'`$ and $`\Delta_\mathrm{join}`$ with 1 and 2. On lateral Neumann boundary faces (§4.4.5), $`R'`$, $`R`$ and $`\Delta_\mathrm{join}`$ do not act, and only $`\chi_p`$ and $`\chi_e`$ are applied.
 
 *Rules that change with it.* With 1, two more places change, for axis edges too.
 
@@ -888,26 +915,26 @@ factor and $`R`$ act with `f_advection_lateral = 2`, and $`R'`$ and $`\Delta_\ma
 | Quantity | 0 (default) | 1 |
 |---|---:|---:|
 | spread over the directions of the speed of a strong bore moving into still water (depth behind 4 times the depth ahead; [test/obliquebore](../../../test/obliquebore/en/README.md)) | 3.1 % | 0.4 % |
-| spurious flow along the front behind the same bore (largest, relative to the velocity behind it) | 17 % | 0.2 % |
-| spread over the directions of the speed of an equally strong bore moving into water that flows along the front (same test) | 7.1 % | 1.4 % |
-| error of the velocity along the front behind the same bore (largest, relative to the velocity behind it) | 16 % | 2.9 % |
-| distance travelled by the bore of a circular dam break, difference from the solution (square cells of 2 m; configuration of [test/rectcell](../../../test/rectcell/en/README.md)) | −4.6 to +0.9 % | −1.3 to −0.8 % |
+| spurious flow along the front behind the same bore (largest, relative to the velocity behind it) | 17 % | 0.3 % |
+| spread over the directions of the speed of an equally strong bore moving into water that flows along the front (same test) | 7.1 % | 1.5 % |
+| error of the velocity along the front behind the same bore (largest, relative to the velocity behind it) | 16 % | 3.0 % |
+| distance travelled by the bore of a circular dam break, difference from the solution (square cells of 2 m; configuration of [test/rectcell](../../../test/rectcell/en/README.md)) | −4.6 to +0.9 % | −1.4 to −0.9 % |
 | position of a front advancing over a dry bed, difference from the reference solution (laboratory scale, roughness 0.01; [the lag of a flood front](front_lag.md#3-flows-in-which-the-deviation-shows-and-flows-in-which-it-does-not) §3) | −17 % | −3 % |
-| computing time (relative to 0) | 1 | almost 1 when most of the water is at rest, about 1.2 when water flows over the whole domain, about 1.3 for a mountain catchment under rain |
+| computing time (relative to 0) | 1 | almost 1 when most of the water is at rest, about 1.2 when water flows over the whole domain, 1.2 to 1.3 for a mountain catchment under rain |
 
 *What gets worse.* 1 is not the default because it changes the results of almost every computation and because the following get worse.
 
-- **One-cell-wide channels whose corner cells at the bends are under water**: the backwater by the corner cells (§4.4.5) grows from at most 4.9 m to 6.5 m (configuration of [test/stairbank](../../../test/stairbank/en/README.md)).
-- **Narrow openings in a wall computed with `f_opening_dynamic = 4`**: the difference of the discharge through the opening from the solution on a fine grid widens from +3 to +6 % to +6 to +11 % (configuration of [test/gateflow](../../../test/gateflow/en/README.md)).
+- **One-cell-wide channels whose corner cells at the bends are under water**: the backwater by the corner cells (§4.4.5) grows a little, from at most 4.9 m to 5.2 m (configuration of [test/stairbank](../../../test/stairbank/en/README.md)).
+- **Narrow openings in a wall computed with `f_opening_dynamic = 4`**: the difference of the discharge through the opening from the solution on a fine grid widens from +3 to +6 % to +6 to +10 % (configuration of [test/gateflow](../../../test/gateflow/en/README.md)).
 - **Water spreading over a dry bed computed with `f_front_velocity = 1`**: the variation with direction of a front that spreads in a circle grows from 4.5 % to 8.9 % (configuration of [test/dryfront](../../../test/dryfront/en/README.md)). `f_front_velocity = 1` is a rule that makes up for the deficit of the lateral faces, so use one or the other, not both.
 
-For weak bores (depth behind up to 1.5 times the depth ahead) the difference between 0 and 1 is small. In a flood of a mountain catchment
-(configuration of [test/chichibu](../../../test/chichibu/en/README.md): cells of 100 m, 6 hours) the peak discharges at the four transects
-differ by 1.5 % or less. Among the cells whose maximum depth is 1 m or more, the maximum depth differs by 3 cm in the median and by less than
-20 cm in nine cells out of ten, but where the valley, one to two cells wide, bends sharply, some cells are 2 m deeper with 1. This is
-the backwater by the corner cells at a bend listed above, and the level in a trial computation that solves the same valley on a fine grid is closer to the
-default. With a conditioned river bed (configuration of [test/chichibu_cond](../../../test/chichibu_cond/en/README.md)) the difference is small: 4 mm in the
-median, less than 14 cm in nine cells out of ten, and at most 1.2 m. In such computations, keep the default, which is also faster.
+For weak bores (depth behind up to 1.5 times the depth ahead) the difference between 0 and 1 is small. It is also small in a flood of a mountain
+catchment (configuration of [test/chichibu](../../../test/chichibu/en/README.md): cells of 100 m, 6 hours): the peak discharges at the four transects
+differ by 1.3 % or less. Among the cells whose maximum depth is 1 m or more, the maximum depth differs by 2 cm in the median and by less than
+17 cm in nine cells out of ten. It differs by more than 1 m in 3 of the 2,761 cells (by at most 1.5 m), where the valley floor, one to two cells wide,
+bends sharply or a steep reach falls into a pool (which of 0 and 1 is right there is not known). With a conditioned river bed (configuration of
+[test/chichibu_cond](../../../test/chichibu_cond/en/README.md)) the difference is 3 mm in the median, less than 16 cm in nine cells out of ten, and
+at most 1.2 m. In such computations, keep the default, which is also faster.
 
 ### 8.2 Values that reproduce results of earlier versions
 
@@ -939,6 +966,7 @@ adjustment (`f_opening_dynamic`) is in §7 of [The cap on the edge depth toward 
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-27 | the weights of `f_advection_diagonal = 1` for water that only passes through ($`\chi_p`$ and $`\chi_e`$ of §8.1) were corrected. Before, only the side of the partner edge had a weight, the ratio without the fourth power. The side of this edge now has one too, and both are also applied on lateral Neumann boundary faces | only runs that specify `f_advection_diagonal = 1` (results of the default 0 do not change). The extra backwater by corner cells at bends and by pools beside one-cell-wide channels shrinks (in the configuration of [test/stairbank](../../../test/stairbank/en/README.md), the largest excess over the depth of the channel between walls goes from 6.5 to 5.2 m). The errors of bores and hydraulic jumps oblique to the grid change by 0.4 % or less. On a dry bed with little friction, a front advances 1 to 2 % less far | | §259 |
 | 2026-12-27 | on cells that are not square (Δx ≠ Δy), the rules that compare the discharges and widths of links (θ_l of §4.4.2, the degree of pulling f and c_l of §4.4.3, and ω_o of §4.4.4) remove the differences between directions, such as that of the passage width | runs with Δx ≠ Δy in which water flows obliquely to the long side (results on square cells do not change). The extra resistance disappears: before, a uniform flow over a flat bed without friction (depth 1 m, velocity 1 m/s, cells with a long side of 10 m) slowed down within 50 s by up to 5 % (aspect ratio 2) and 6 % (aspect ratio 4). The largest lag of the bore of a circular dam break on cells with an aspect ratio of 4 falls from 6.0 % to 3.2 % ([test/rectcell](../../../test/rectcell/en/README.md)). Runs whose roughness was fitted to a water level or a discharge need to be fitted again | | §257 |
 | 2026-12-25 | on cells that are not square (Δx ≠ Δy), the flux across the lateral faces of diagonal edges and the weights of the two parallel links follow the aspect ratio of the cells (§4.2; `f_advection_scheme` 2 and 3) | runs with Δx ≠ Δy in which the velocity varies from place to place (results on square cells do not change). On cells long along the flow, bores no longer lag (for an aspect ratio of 4, the error of the distance travelled in 20 s goes from −13 % to −1 %; [test/rectcell](../../../test/rectcell/en/README.md)). In a river whose bed slopes gently across the channel, the extra resistance shrinks and the water level falls. In a channel with steep sloping banks, the part that used to cancel the extra resistance of the banks (§4.4.5) is gone and the discharge falls. Runs whose roughness was fitted to a water level or a discharge need to be fitted again | | §246 |
 | 2026-12-25 | diagonal faces outside a lateral Neumann edge (boundary type 3) are read by the advection term (`f_advection_scheme` 2 and 3) from the boundary face of the edge, whatever the direction of the face ([Hydraulics of structures and boundaries](hydraulics.md#5-edge-boundaries) §5) | runs in which the flow near a type 3 edge is not uniform along the edge. Before, the face one cell inside the boundary face was read for some directions of the face, and a run with the rows and columns of the grid exchanged gave a different result. The change is small (in a trial of 24 small runs that combined topography, rivers, levees and the like at random, the depth changed by less than 0.001 mm in 15 runs and by 0.2–7.5 mm in 9 runs; the largest change was at the corner cell where two type 3 edges meet). In a flow that is uniform along the edge, only the rounding digits change (where a shoreline touches a type 3 edge, the cross-shore velocity at the waterline can change by about 10⁻⁴ m/s) | | §239 |

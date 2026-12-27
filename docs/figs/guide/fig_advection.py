@@ -783,6 +783,102 @@ def build_diagonal(lang):
     return fig
 
 
+TH = {'ja': {
+ 'a': '(a) 相手のエッジ p が細い流れのとき', 'b': '(b) このエッジ e が細い流れのとき', 'c': '(c) 重み',
+ 'corner': '角のセル(水に浸かる)', 'main': '本流', 'face': '側方面', 'end': '端の面',
+ 'la': [('本流(紫)は、端の面から p の検査体積(青)へ入り、p の上を流れずに、側方面から e の検査体積(橙)へ移る。', INK),
+        ('この水を、p の遅い流速で動いていたと数えると、本流のエッジ e が余分に減速する。', INK),
+        (r'→ $a_p$ が $b_p$ よりずっと少なければ、重み $\chi_p$ で減らす。', BLUE)],
+ 'lb': [('本流は、側方面から e の検査体積へ入り、e の上を流れずに、端の面から出ていく。', INK),
+        ('この水の速い流速に押されると数えると、角のセルから河道へ出る流れが速まり、本流をせき止める。', INK),
+        (r'→ $a_e$ が $b_e$ よりずっと少なければ、重み $\chi_e$ で減らす。', ORANGE)],
+ 'cy': r'重み $\chi$',
+ 'lc': ['横軸は、エッジの上の流れの、端の面を通る流れに対する比。',
+        'A: 山地の川の、淵へつながるエッジの例。\nB: 岸が斜めの川で、浅い岸から深い所へ戻るエッジの例。',
+        r'$\kappa_e$ は、A を減らし、B を減らさない値にした。'],
+}, 'en': {
+ 'a': '(a) The partner edge p carries the weak flow', 'b': '(b) This edge e carries the weak flow', 'c': '(c) Weights',
+ 'corner': 'corner cell (under water)', 'main': 'main stream', 'face': 'lateral face', 'end': 'end face',
+ 'la': [('The main stream (purple) enters the control volume of p (blue) through the end face and moves across the lateral face to that of e (orange), without flowing over p.', INK),
+        ('Counting this water as having moved with the slow velocity of p decelerates the main stream at e too much.', INK),
+        (r'→ Where $a_p$ is much smaller than $b_p$, $\chi_p$ reduces it.', BLUE)],
+ 'lb': [('The main stream enters the control volume of e through the lateral face and leaves through the end face, without flowing over e.', INK),
+        ('Counting its fast velocity as pushing e speeds up the flow from the corner cell to the channel, which holds back the main stream.', INK),
+        (r'→ Where $a_e$ is much smaller than $b_e$, $\chi_e$ reduces it.', ORANGE)],
+ 'cy': r'weight $\chi$',
+ 'lc': ['Horizontal axis: flow over the edge relative to the flow through the end face.',
+        'A: an edge leading to a pool in a mountain river.\nB: an edge from the shallow bank back to deeper water in a river with sloping banks.',
+        r'$\kappa_e$ is chosen to reduce A but not B.'],
+}}
+
+
+def build_through(lang):
+    """通り抜ける水の重み(f_advection_diagonal = 1 の χ_p・χ_e)。1 段だけずれる 1 セル幅の河道と、水に浸かった角のセル"""
+    t = TH[lang]; fig, ax = canvas(690)
+    d, y0, W = 140, 108, 1 / np.sqrt(2)
+    tv = np.array([-1, -1]) / np.sqrt(2)                                            # 側方面の外向き(北西)。エッジは北東向き
+
+    def brick(P, a, fc, ec, z, lw=1.8):
+        a = np.asarray(a, float); b = a + [1, -1]
+        ax.add_patch(Polygon(P([a - tv * W / 2, b - tv * W / 2, b + tv * W / 2, a + tv * W / 2]), fc=fc, ec=ec, lw=lw, zorder=z))
+
+    for key, x0, corner in (('a', 60, (1, 0)), ('b', 690, (2, 1))):
+        first = key == 'a'
+        text(ax, x0 - 12, 32, t[key], 12.5, weight='bold')
+        fill = {q: CHAN for q in ((0, 1), (1, 1), (2, 0), (3, 0))}; fill[corner] = FILM
+        cells(ax, x0, y0, d, 4, 2, fill, base=LAND)
+        P = lambda q: np.array([x0, y0]) + np.asarray(q) * d
+        C = lambda i, j: cxy(x0, y0, d, i, j)
+        main, thin = (1.5, 1.5), ((.5, 1.5) if first else (2.5, 1.5))               # 本流・細い流れのエッジの、基準のセルの中心
+        e, p = (main, thin) if first else (thin, main)                              # e は橙、相手 p は青
+        brick(P, p, '#e6f0fb', BLUE, 2.8); brick(P, e, CVF, CVE, 3)
+        side = np.array(e) + tv * W / 2                                             # e と p の間の側方面
+        line(ax, P([side, side + [1, -1]]), CVE, 4.2, z=4)
+        end = np.array(thin) if first else np.array(thin) + [1, -1]                 # 本流が通り抜ける端の面
+        line(ax, P([end - tv * W / 2, end + tv * W / 2]), PURPLE, 4.2, z=5)
+        for a, b in (((0, 1), (1, 1)), ((1, 1), (2, 0)), ((2, 0), (3, 0))):         # 本流
+            flow(ax, C(*a), C(*b), PURPLE, 3.4, 17, s0=12, s1=16)
+        col = BLUE if first else ORANGE                                             # 細い流れ
+        flow(ax, C(0, 1) if first else C(2, 1), C(1, 0) if first else C(3, 0), col, 1.3, 9, s0=24, s1=28)
+        for i in range(4):
+            for j in range(2):
+                dot(ax, C(i, j))
+        me, mp, q = P(np.array(e) + [.5, -.5]), P(np.array(p) + [.5, -.5]), P(end)
+        edge(ax, me, ORANGE, True); edge(ax, mp, BLUE, True)
+        text(ax, *(me + [14, 6]), 'e', 12, color=ORANGE, weight='bold')
+        text(ax, *(mp + [-32, -36]), 'p', 12, color=BLUE, weight='bold')
+        text(ax, *((mp if first else me) + [4, -60]), '$a_p$' if first else '$a_e$', 11, color=col)
+        text(ax, *(P((.06, 1.82))), t['main'], 9.4, color=PURPLE)
+        cx = P((corner[0] + .5, 0))[0]
+        if first:
+            text(ax, cx, y0 - 8, t['corner'], 9, color=MUTED, ha='center', va='bottom')
+            text(ax, *(P((2.31, .05))), t['face'], 9, color=CVT)
+            text(ax, q[0] - 66, q[1] - 96, t['end'], 9, color=PURPLE); text(ax, q[0] - 64, q[1] - 20, '$b_p$', 12, color=PURPLE)
+        else:
+            text(ax, cx, y0 + 2 * d + 6, t['corner'], 9, color=MUTED, ha='center')
+            text(ax, *(P((3.16, .05))), t['face'], 9, color=CVT, ha='right')
+            text(ax, q[0] + 64, q[1] - 63, t['end'], 9, color=PURPLE, ha='right'); text(ax, q[0] + 30, q[1] - 34, '$b_e$', 12, color=PURPLE)
+        yy = y0 + 2 * d + 48
+        for s, c in t['l' + key]:
+            yy = mparagraph(ax, x0 - 12, yy, s, 568, 9.6, c) + 12
+    # (c) 重みの形
+    text(ax, 1330, 32, t['c'], 12.5, weight='bold')
+    pa = plot_axes(fig, 1390, y0, 350, 256)
+    r = np.linspace(0, 1, 401)
+    for kap, col in ((2, BLUE), (4, ORANGE)):
+        pa.plot(r, np.minimum(1, kap * r) ** 4, color=col, lw=2)
+    for x, s in ((1 / 5.6, 'A'), (1 / 2.6, 'B')):
+        pa.axvline(x, color=MUTED, lw=.9, ls=':'); pa.text(x, 1.10, s, fontsize=9.6, color=MUTED, ha='center')
+    pa.text(.43, .22, r'$\chi_p$ ($\kappa_p = 2$)', fontsize=9.6, color=BLUE)
+    pa.text(.006, .74, '$\\chi_e$\n($\\kappa_e = 4$)', fontsize=9, color=ORANGE, bbox=dict(fc='white', ec='none', pad=.5))
+    pa.set(xlim=(0, 1), ylim=(0, 1.08), xticks=[0, .25, .5, .75, 1], yticks=[0, .5, 1])
+    pa.set_xlabel(r'$(\,|a| + q_0)\,/\,(b + q_0)$', fontsize=9.6); pa.set_ylabel(t['cy'], fontsize=9.6)
+    yy = y0 + 256 + 72
+    for s in t['lc']:
+        yy = mparagraph(ax, 1330, yy, s, 440, 9.6) + 12
+    return fig
+
+
 def draw_rules(lang):
     with drawing_style():return export(build_rules(lang),'advection_rules',lang)
 
@@ -803,6 +899,10 @@ def draw_diagonal(lang):
     with drawing_style():return export(build_diagonal(lang),'advection_diagonal',lang)
 
 
+def draw_through(lang):
+    with drawing_style():return export(build_through(lang),'advection_through',lang)
+
+
 def draw(lang):
     draw_muscl(lang)
     draw_rules(lang)
@@ -810,4 +910,5 @@ def draw(lang):
     draw_bend(lang)
     draw_lateral(lang)
     draw_diagonal(lang)
+    draw_through(lang)
     return draw_cv(lang)

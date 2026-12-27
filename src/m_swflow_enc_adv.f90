@@ -16,10 +16,15 @@ submodule(m_swflow_enc) m_swflow_enc_adv
   ! 「κ 倍までの違いは、同じ流れとみなす」。一様な流れで、流れの向きから ±61° 以内の辺の重みが 1 になる値
   ! (stream_share の注。ENCflow 独自。developer.md §113)
   real, parameter :: p_stream_kappa = 2.0
-  ! 相手のエッジの流れが薄いときの重み(partner_rep。f_advection_diagonal = 1)で、セルの流れのうち、エッジの向きに流れて
+  ! 検査体積の端を通り抜けるだけの水の重み(through_rep。f_advection_diagonal = 1)で、セルの流れのうち、エッジの向きに流れて
   ! いると数えない分(流量の大きさに対する割合)。0.25 は、流れとのなす角が 75.5° より大きいリンクを、細い流れと数えない。
   ! 経験値: 0.15〜0.35 で、test/stairbank の上げ下げの差は 0.03〜0.19 m(許容 0.5 m)、前線に沿う流れの誤差は 1.2〜1.5 %(§252)
   real, parameter :: p_partner_across = 0.25
+  ! 同じ重みの、流量の比のしきい。相手のエッジは p_stream_kappa(= 2)、この辺は p_own_kappa。この辺の側を相手と同じ 2 にすると、
+  ! 浅い岸のセルから川の深いセルへ戻る辺まで「細い流れ」と数えて、岸が斜めの川の流量が 5 % 減り(test/rivsect の V 字断面)、
+  ! 強い副格子の渦が消えるのも遅れる。6 にすると、淵へつながる辺のせき上げが戻る。式の中の比は、岸の辺で 1/2.6、淵へつながる辺で
+  ! 1/5.6 で、4 はその間に置いた(余裕は両側とも 1.4〜1.5 倍。ENCflow 独自。経験値。§259)
+  real, parameter :: p_own_kappa = 4.0
   real, parameter :: sgn8(1:8) = [ 1., 1., 1., 1., -1., -1., -1., -1. ]
   integer, parameter :: kkp(1:4) = [ 3, 5, 8, 2 ]   ! +t 側に隣接するセルの 8 近傍番号
   integer, parameter :: kkm(1:4) = [ 6, 4, 1, 7 ]   ! -t 側
@@ -1346,8 +1351,9 @@ contains
   !   - 相手ごとに差し引きしてから、入る分だけに流速の差を掛ける(リンクごとに掛けると、出る分と入る分を別に数えて、余計に
   !     ぼかす)。流速は、相手のエッジの値そのもの(1 次風上)。
   !   - 相手の流速を使う度合い w は、0 の式の平行なリンクと同じ: 両端のセルの乾き・仮想壁面・角の規則、
-  !     f_advection_lateral = 1・2 の代表性 R'(lateral_rep)と流量の似かより R(lateral_flux)。2 では、相手の流れが薄いときの
-  !     重み partner_rep も掛ける。使わない分 1 − w は、f_advection_lateral = 1・2 では合流の不足分 Δ(lateral_join)で数え、
+  !     f_advection_lateral = 1・2 の代表性 R'(lateral_rep)と流量の似かより R(lateral_flux)。2 では、検査体積の端を
+  !     通り抜けるだけの水の重み through_rep も、相手とこの辺の両方について掛ける。使わない分 1 − w は、
+  !     f_advection_lateral = 1・2 では合流の不足分 Δ(lateral_join)で数え、
   !     0 では中立(寄与 0)にする。
   !   - 正方形でないセルの 4 本目の相手(c + 2B か c + 2F)は、c + X か n + X を端に持つエッジで、もう一方の端は、辺から 2 つ先の
   !     行のセル(行 j − 3 まで)になる。帯のハロ(2 行)の外の水深は読めないので、近い側の端だけを、乾き・代表性・平均の流量の
@@ -1357,7 +1363,7 @@ contains
   pure function diag_side(ci, cj, kk, sgn, ue0) result(r)
     integer, intent(in) :: ci, cj, kk, sgn
     real, intent(in) :: ue0
-    real :: r, q(1:4), qs, pf, pb, w, u, rest
+    real :: r, q(1:4), qs, pf, pb, w, u, rest, re, q0
     integer :: lf, lb, lx, ni, nj, m
     integer :: oi(1:4), oj(1:4)       ! 相手のエッジの基準セル
     integer :: ai, aj, ri, rj         ! 相手の基準セルの側の端と、そこを見るセル(c)
@@ -1392,6 +1398,8 @@ contains
     end if
     qs = sum(q, mask = q > 0.0)
     rest = 0.0
+    re = -1.0
+    q0 = 0.0
     do m = 1, 4
       if (q(m) <= 0.0) cycle
       ai = oi(m)
@@ -1431,7 +1439,15 @@ contains
       if (opt%f_advection_lateral == 1 .and. w > 0.0) then
         w = w * lateral_rep(ci, cj, kk, sgn, min(hcell(ai, aj), hcell(bi, bj)))
         if (opt%adv_latflux .and. w > 0.0) w = w * lateral_flux(ci, cj, kk, sgn, oi(m), oj(m))
-        if (opt%adv_latflux .and. w > 0.0) w = w * partner_rep(oi(m), oj(m), kk, qs, ai, aj, bi, bj)
+        if (opt%adv_latflux .and. w > 0.0) then
+          if (re < 0.0) then              ! この辺の側の重みは、相手によらない(初めて要るときに 1 回だけ計算する)
+            q0 = opt%p_adv_donor_eps * qs / geo%w8dr(kk)
+            re = through_rep(p_own_kappa, abs(mnk(ci, cj, kk)), max(0.0, flow_along(ni, nj, kk), -flow_along(ci, cj, kk)), q0)
+          end if
+          w = w * re
+          if (w > 0.0) w = w * through_rep(p_stream_kappa, partner_flow(oi(m), oj(m), kk), &
+                                           max(0.0, flow_along(ai, aj, kk), -flow_along(bi, bj, kk)), q0)
+        end if
       end if
       if (w > 0.0) then
         u = uvk(oi(m), oj(m), kk)
@@ -1442,38 +1458,24 @@ contains
     if (rest > 0.0 .and. opt%f_advection_lateral == 1) r = r + rest * lateral_join(ci, cj, kk, sgn, ue0)
   end function
 
-  ! 相手のエッジの流れが薄いときの重み(diag_side。f_advection_diagonal = 1 と f_advection_lateral = 2。§252。ENCflow 独自)。
-  ! 相手(基準セル (pi, pj))の単位幅流量 a が、両端のセル (ai, aj)・(bi, bj) の平均の流量の、エッジの向きの成分の大きい方 b の
-  ! 1/κ より少ないとき(段・淵へ向かう遅いリンク)、その比で下げる:
-  !     w = min(1, κ (│a│ + q0) / (│b│ + q0))     q0 = ε ×(面を横切って入る、単位長さあたりの流量)、κ = p_stream_kappa
-  !   a と b が逆向きなら a = 0 と数える。下げないと、本流から面を通って入る水が、段・淵へ向かう細い流れの遅い流速で入ると
-  !   数え、同じ流量に 2 つの水深ができる(test/stairbank の zs4・sa4。§251.4)。
-  !   b には、向きの成分のうち、流れの大きさの p_partner_across 倍を超える分だけを数える(flow_along)。流れとほぼ直角なリンクは、
-  !   もともと水をほとんど運ばないので、細いとは数えない。数えると、前線に沿う流れのある段波で、前線を横切る間に成分の向きが
-  !   変わるリンクの重みが落ち、前線に沿う、実際にはない流れが増える(§252)
-  pure function partner_rep(pi, pj, kk, qs, ai, aj, bi, bj) result(w)
-    integer, intent(in) :: pi, pj, kk, ai, aj, bi, bj
-    real, intent(in) :: qs
-    real :: w, a, b, b2, q0
+  ! 相手のエッジ(基準セル (pi, pj))の、単位幅流量の大きさ。側方 Neumann の辺の外は、流速(uvk)と同じ境界面を読む
+  pure function partner_flow(pi, pj, kk) result(a)
+    integer, intent(in) :: pi, pj, kk
+    real :: a
     integer :: n, mei(1:2), mej(1:2)
-    w = 1.0
-    if (bcs%have_neumann) then        ! 側方 Neumann の辺の外は、流速(uvk)と同じ境界面を読む
+    if (bcs%have_neumann) then
       call mirror_edge(pi, pj, kk, n, mei, mej)
       a = mnk(mei(1), mej(1), kk)
       if (n == 2) a = 0.5 * (a + mnk(mei(2), mej(2), kk))
     else
       a = mnk(pi, pj, kk)
     end if
-    b = flow_along(ai, aj, kk)
-    b2 = flow_along(bi, bj, kk)
-    if (abs(b2) > abs(b)) b = b2
-    q0 = opt%p_adv_donor_eps * qs / geo%w8dr(kk)
-    if (a * b < 0.0) a = 0.0
-    if (p_stream_kappa * (abs(a) + q0) < abs(b) + q0) w = p_stream_kappa * (abs(a) + q0) / (abs(b) + q0)
+    a = abs(a)
   end function
 
   ! セル (ci, cj) の平均の単位幅流量の、kk 方向の成分のうち、流量の大きさの p_partner_across 倍を超える分(符号つき。
-  ! 乾燥・無効・海は 0。partner_rep だけが使う)
+  ! 乾燥・無効・海は 0。通り抜ける水の重み through_rep だけが使う)。流れとほぼ直角なエッジは、もともと水をほとんど
+  ! 運ばないので、細い流れとは数えない(数えると、前線に沿う流れのある段波で、前線に沿う、実際にはない流れが増える。§252)
   pure function flow_along(ci, cj, kk) result(q)
     integer, intent(in) :: ci, cj, kk
     real :: q
@@ -2068,6 +2070,33 @@ end function
 
 
 !----------------------------------------------------------------------
+! 検査体積の端を通り抜けるだけの水の重み(diag_side・diag_side8。f_advection_diagonal = 1 と f_advection_lateral = 2。ENCflow 独自)。
+! エッジの流速は、その検査体積を通る水が、エッジの上を流れているときだけ、その水の流速を代表する。1 セル幅の川の脇で、
+! 角のセル・段・淵が水に浸かると、川のセルと脇のセルを結ぶ細い流れのエッジの検査体積の、川の側の端を、本流が通り抜ける。
+!   相手 p が細い流れのとき: 本流は、p の検査体積へ端の面から入り、エッジの上を流れずに、側方面からこの辺へ移る。その水を
+!     p の遅い流速で入ると数えると、本流が余分に減速し、角の上流の水位が上がる
+!   この辺 e が細い流れのとき: 本流は、側方面から e の検査体積へ入り、エッジの上を流れずに、端の面から出ていく。その水の
+!     速い流速が e を押すと数えると、脇のセルから川へ出る流れが速まり、脇のセルと川の間を水が回って、本流を減速させる
+! エッジの単位幅流量の大きさ a が、端の面を通る流量 b の 1/κ より少ないとき、やり取りを、その比の 4 乗で下げる:
+!     w = min(1, κ (a + q0) / (b + q0))^4     q0 = ε ×(側方面から入る、単位長さあたりの流量)
+!     κ(引数 kap)= p_stream_kappa(相手 p)、p_own_kappa(この辺 e)
+!     b = 端の面の、エッジの向きの単位幅流量(flow_along)。相手 p は、2 つの端の面から p の検査体積へ入る向きの大きい方、
+!         この辺 e は、2 つの端の面から e の検査体積を出る向きの大きい方。段波の前線では、前線にある辺から出ていく先の
+!         水がまだ動いていないので、b は小さく、重みは 1 のまま
+!   4 乗は、似ていない所を早く 0 に近づけるための、経験的に選んだ形
+!----------------------------------------------------------------------
+pure function through_rep(kap, a, b, q0) result(w)
+  real, intent(in) :: kap, a, b, q0
+  real :: w
+  w = 1.0
+  if (kap * (a + q0) < b + q0) then
+    w = kap * (a + q0) / (b + q0)
+    w = (w * w) * (w * w)
+  end if
+end function
+
+
+!----------------------------------------------------------------------
 ! 側方 Neumann の境界面の移流項(運動量保存形 f_advection_scheme = 2, 3。§90.19)
 !   adv_prepare の後に親が呼ぶ(bcs%adv_neumann が真 = 側方 Neumann の辺があり、移流項が
 !   運動量保存形のとき。それ以外は呼ばない = ゼロ追加)。
@@ -2439,12 +2468,14 @@ contains
 
   ! 斜めの面 kk(1, 3, 6, 8)の sgn 側から入る水の、Σ(流入の実流量)×(ū − u_e)(f_advection_diagonal = 1。adv_prepare_mc の
   ! diag_side を 8 方向に広げ、枠外を鏡像で読むもの)。境界面では f_advection_lateral の規則を使わない(lateral_u8 と同じ)ので、
-  ! 使えない相手(乾いたセル・仮想壁面の向こう・閉じた角のエッジ)の分は中立
+  ! 使えない相手(乾いたセル・仮想壁面の向こう・閉じた角のエッジ)の分は中立。通り抜けるだけの水の重み through_rep だけは、
+  ! 内部の面と同じに掛ける(掛けないと、辺に沿って一様な流れでも、辺の隣の行だけ違う値になる)
   pure function diag_side8(ci, cj, kk, sgn, ue0) result(r)
     integer, intent(in) :: ci, cj, kk, sgn
     real, intent(in) :: ue0
-    real :: r, q(1:4), pf, pb
+    real :: r, q(1:4), pf, pb, q0, re
     integer :: lf, lb, lx, ni, nj, m, oi(1:4), oj(1:4)
+    integer :: ei, ej                   ! 4 本目の相手の、近い側の端
     if (sgn > 0) then
       lf = pax_c(kk)
       lb = pax_n(kk)
@@ -2466,36 +2497,69 @@ contains
     q(1) = -pf * (qlk8(ci, cj, lf) + 0.5 * (qlk8(ci, cj, lb) + qlk8(ni, nj, lb)))
     q(2) = -pb * (qlk8(ni, nj, lb) + 0.5 * (qlk8(ci, cj, lf) + qlk8(ni, nj, lf)))
     q(3) = -min(pf, pb) * (qlk8(ci, cj, lx) + qlk8(ni, nj, lx))
+    q(4) = 0.0
+    if (pf > pb) q(4) = -(pf - pb) * qlk8(ci, cj, lx)
+    if (pb > pf) q(4) = -(pb - pf) * qlk8(ni, nj, lx)
     oi(1:3) = ci + [ din(lb), din(lf), din(lx) ]
     oj(1:3) = cj + [ djn(lb), djn(lf), djn(lx) ]
     r = 0.0
+    if (.not. any(q > 0.0)) return
+    q0 = 0.0
+    re = 1.0
+    if (opt%adv_latflux) then           ! この辺の側の重み(diag_side と同じ)
+      q0 = opt%p_adv_donor_eps * sum(q, mask = q > 0.0) / geo%w8dr(kk)
+      re = through_rep(p_own_kappa, abs(mnk8(ci, cj, kk)), max(0.0, flow_along(ni, nj, kk), -flow_along(ci, cj, kk)), q0)
+    end if
     do m = 1, 3
       if (q(m) <= 0.0) cycle
       if (.not. ok_from(ci, cj, oi(m), oj(m))) cycle
       if (.not. ok_from(ni, nj, oi(m) + din(kk), oj(m) + djn(kk))) cycle
       if (crn_shut(oi(m), oj(m), kk)) cycle
-      r = r + q(m) * (uvk8(oi(m), oj(m), kk) - ue0)
+      r = r + (q(m) * partner_w8(oi(m), oj(m), kk, oi(m), oj(m), oi(m) + din(kk), oj(m) + djn(kk), q0, re)) &
+              * (uvk8(oi(m), oj(m), kk) - ue0)
     end do
     ! 正方形でないセルの 4 本目の相手(近い側の端は c + X か n + X。遠い側の端は far_ok とエッジの流れで判定する)
+    if (q(4) <= 0.0) return
     if (pf > pb) then
-      q(4) = -(pf - pb) * qlk8(ci, cj, lx)
-      if (q(4) <= 0.0) return
       oi(4) = ci + 2 * din(lb)
       oj(4) = cj + 2 * djn(lb)
-      if (.not. ok_from(ci, cj, ci + din(lx), cj + djn(lx))) return
+      ei = ci + din(lx)
+      ej = cj + djn(lx)
+      if (.not. ok_from(ci, cj, ei, ej)) return
       if (.not. far_ok(oi(4), oj(4))) return
-    else if (pb > pf) then
-      q(4) = -(pb - pf) * qlk8(ni, nj, lx)
-      if (q(4) <= 0.0) return
+    else
       oi(4) = ci + 2 * din(lf)
       oj(4) = cj + 2 * djn(lf)
-      if (.not. ok_from(ni, nj, oi(4), oj(4))) return
+      ei = oi(4)
+      ej = oj(4)
+      if (.not. ok_from(ni, nj, ei, ej)) return
       if (.not. far_ok(oi(4) + din(kk), oj(4) + djn(kk))) return
-    else
-      return
     end if
     if (crn_shut(oi(4), oj(4), kk)) return
-    if (abs(uvk8(oi(4), oj(4), kk)) > 0.0) r = r + q(4) * (uvk8(oi(4), oj(4), kk) - ue0)
+    if (abs(uvk8(oi(4), oj(4), kk)) > 0.0) &
+      r = r + (q(4) * partner_w8(oi(4), oj(4), kk, ei, ej, ei, ej, q0, re)) * (uvk8(oi(4), oj(4), kk) - ue0)
+  end function
+
+  ! 相手のエッジ (pi, pj) → kk 近傍とのやり取りの重み(re × 相手の側の through_rep。(ai, aj)・(bi, bj) は、相手の 2 つの端)
+  pure function partner_w8(pi, pj, kk, ai, aj, bi, bj, q0, re) result(w)
+    integer, intent(in) :: pi, pj, kk, ai, aj, bi, bj
+    real, intent(in) :: q0, re
+    real :: w
+    w = re
+    if (opt%adv_latflux .and. w > 0.0) &
+      w = w * through_rep(p_stream_kappa, abs(mnk8(pi, pj, kk)), max(0.0, flow_along(ai, aj, kk), -flow_along(bi, bj, kk)), q0)
+  end function
+
+  ! セルの平均の単位幅流量の、kk 方向の成分(adv_prepare_mc の flow_along と同じ)
+  pure function flow_along(ci, cj, kk) result(q)
+    integer, intent(in) :: ci, cj, kk
+    real :: q
+    integer :: mi, mj
+    q = 0.0
+    if (.not. cell_ok(ci, cj)) return
+    call mirror_cell(ci, cj, mi, mj)
+    q = s%m(mi,mj) * geo%n8x(kk) + s%n(mi,mj) * geo%n8y(kk)
+    q = sign(max(0.0, abs(q) - p_partner_across * sqrt(s%m(mi,mj)**2 + s%n(mi,mj)**2)), q)
   end function
 
   ! 側方面(sgn = ±1 の t 側)の流入流速(adv_prepare_mc の lateral_u を 8 方向に広げたもの)
