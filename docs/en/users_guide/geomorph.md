@@ -1181,11 +1181,11 @@ lake bottom and deposits there.
 
 ## Wave-driven longshore transport (fn_wave)
 
-With river sediment alone a delta is either bird-foot (a single realisation)
-or a fan (the ensemble mean). Arcuate and cuspate deltas and the smoothing of
+A delta built by river sediment alone has either a shoreline made ragged by lobes and distributaries
+(a single realisation) or the shape of a fan (the ensemble mean). Arcuate and cuspate deltas and the smoothing of
 the shoreline come from the **longshore transport** that waves drive in the
-surf zone (the shape is set by the ratio R = Q_r/Q_w of the river supply to
-the transport the waves can carry; design: [docs/wave_plan.md](../../wave_plan.md),
+surf zone (the shape is set by the ratio R = Q_r/Q_w of the river's sand supply to
+the largest amount the waves can carry away on both sides of the mouth; design: [docs/wave_plan.md](../../wave_plan.md),
 Japanese; decision: developer.md §84.15). This simple mode does not solve the
 waves (solving the waves for process-based transport is `f_wfsed` in the next
 section; how to choose between the two is tabulated in the
@@ -1242,8 +1242,11 @@ transport already includes the transport by the wave-driven longshore current, s
 counted twice). Represent the sea as ordinary cells + an initial water level
 ([river-mouth deltas](geomorph_applications.md#2-river-mouth-deltas) on the applications page). Low-angle waves (|alpha| < about 42 deg) smooth the
 shoreline (diffusion), high-angle waves grow the bulges (spits, asymmetric
-cusps). For a delta the shape follows the ratio of the river supply to Q_s;
-R = Q_r/Q_w < 1 tends to a cuspate delta (Nienhuis et al. 2015[^nienhuis15]). Storms go in
+cusps). For a delta the shape follows the ratio of the river supply Q_r to the largest amount Q_w
+that the waves can carry away on both sides of the mouth (the sum of the maxima of Q_s to the left
+and to the right; for a single wave direction, twice the Q_s at alpha of about 42 deg);
+R = Q_r/Q_w < 1 tends to a cuspate delta (Nienhuis et al. 2015[^nienhuis15]). Q_r counts the
+sediment that stays near the shore (mainly sand); counting the mud as well overestimates R. Storms go in
 `wave_val`, a wave climate in the constants.
 
 **Limits**: shadowing is the simple exposure field (no diffraction), and
@@ -1251,7 +1254,13 @@ cross-shore transport (beach face, barriers, dunes), wave set-up and rip
 currents, the cross-shore distribution inside the surf zone and directional
 spectra are not represented. Any water deeper than the surf zone is a wave
 source (a lake gets waves too), so mask water bodies that are not meant to or
-put them in the lee.
+put them in the lee. The CERC formula is for sandy beaches, but on a bed that
+contains mud (the fines ledger `f_bedfines`) the same amount is moved with the
+composition of the bed. Mud deposited along the shore therefore moves in the same
+way as sand, and where the side of the domain is a wall it can pile up in front of
+it and become land (stage 4 of the example [delta](../../../examples/delta/en/README.md)). Waves
+stirring the mud and keeping it from settling are represented by the wave-field
+transport `f_wfsed`.
 
 **Relation to the sea mask**: the cells of the sea mask (fn_sw) are neither a wave
 source nor part of the surf zone (exposure 0), and no longshore transport enters
@@ -1759,7 +1768,7 @@ When the type of phenomenon is known, start from the following
 | Formation of a natural dam and its breach by overtopping | f_dbed=3 + f_dbres=3 (f_dbimm=1, db_immexp=2) + bed load f_fluvial | - | - | - | 0.01-0.1 | 35 | Trigger with f_slide (f_slide_seep=1 because of the ponded area) or fn_dbinit; water of the failed mass with f_dbwet=3. The speed of the breach is sensitive to the lake volume, the slope of the downstream face, the grain size and the transport law on gentle reaches (fluv_taufac 0.5-0.7 and others) ([applications](geomorph_applications.md#7-formation-and-breach-of-natural-dams), [examples/debris_dam](../../../examples/debris_dam/en/README.md)) |
 | Simple debris flow (calibration-driven) | f_dbed=1 + f_dbres=1 | - | - | - | - | 30-35 | Calibrate the runout with delta_e and delta_d |
 | Bed change of a sand-bed river | f_fluvial (+ f_suspend) | - | - | - | 0.0003-0.001 | - | Large contribution of suspended load |
-| River-mouth delta | f_fluvial (capacity feed) + f_suspend (inflow concentration) + f_bedfines + fluv_slope + f_repose (+ f_fixation) | - | - | - | sand 0.0005; mud via susp_wf = 1e-3 m/s | 30 | Sea as ordinary cells + initial water level. A mud concentration of 0.0002-0.001 separates fan and bird-foot. morfac 100-200. examples/delta |
+| River-mouth delta | f_fluvial (capacity feed) + f_suspend (inflow concentration) + f_bedfines + fluv_slope + f_repose (+ f_fixation) | - | - | - | sand 0.0005; mud via susp_wf = 1e-3 m/s | 30 | Sea as ordinary cells + initial water level. Raising the mud concentration from 0.0002 to 0.001 makes the shoreline more ragged. morfac 100-200. examples/delta |
 | Bed change of a gravel-bed river | f_fluvial | - | - | - | 0.02-0.1 | - | Bedload dominates |
 | Long-term landform evolution | f_creep + f_wthr + f_uplift | - | - | - | - | - | creep_d 3.2e-11-1.6e-9 m²/s (0.001-0.05 m²/yr), wthr_p0 10-100 mm/kyr, uplift0 0.1-5 mm/yr. Together with morfac |
 | Bedrock incision in mountain streams | f_fluvial + f_rockinc (+ f_wthr + f_uplift + f_creep) | - | - | - | 0.01-0.1 | - | H* from the grain size to the bed relief (a few cm to tens of cm). Calibrate k_p and τ_c (on steep slopes τ_b matches the uniform-flow balance with the default f_opening_dynamic = 3). Bare rock via a zero soil-thickness file. Soil supply from the slopes by creep with creep_hstar > 0 (calibrate H_c). docs/mountain_stream_plan.md |

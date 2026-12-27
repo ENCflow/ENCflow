@@ -487,8 +487,8 @@ def flow_map(ax, res, ny, title, vmax, scale):
     im = ax.imshow(sp, extent=[0, L, SNH * SDX, 2 * SNH * SDX], origin='upper', cmap='Oranges', vmin=0.0,
                    vmax=vmax, interpolation='nearest')
     jj, ii = np.meshgrid(np.arange(1, SNH, 2), np.arange(1, SNX, 2), indexing='ij')
-    q = ax.quiver((ii + 0.5) * SDX, 2 * SNH * SDX - (jj + 0.5) * SDX, u[jj, ii], v[jj, ii], color=F.TEXT,
-                  angles='xy', scale_units='xy', scale=scale, width=0.004, headwidth=3.5, headlength=4,
+    q = ax.quiver((ii + 0.5) * SDX, 2 * SNH * SDX - (jj + 0.5) * SDX, u[jj, ii], -v[jj, ii], color=F.TEXT,
+                  angles='xy', scale_units='xy', scale=scale, width=0.004, headwidth=3.5, headlength=4,   # v は南が正
                   headaxislength=3.5, zorder=5)
     ax.set_aspect('equal')
     ax.set_xlim(0, L)
