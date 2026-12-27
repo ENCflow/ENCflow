@@ -407,8 +407,8 @@ def result_maps(V):
         (T('(b) m3 − e1\n(MUSCL・札つき)', '(b) m3 − e1\n(MUSCL, labelled)'), grid2(S['m3']['z']) - grid2(S['e1']['z']), 1e6, 10.0,
          'µm'),
         (T('(c) r1 の地形の変化\n(20 s)', '(c) Bed change of r1\n(20 s)'), grid2(S['r1']['z']) - grid2(z0), 1.0, 1.0, 'm'),
-        (T('(d) r3 − r1\n(20 s。判定しない)', '(d) r3 − r1\n(20 s, not judged)'), grid2(S['r3']['z']) - grid2(S['r1']['z']), 1e3, 1.0,
-         'mm'),
+        (T('(d) r3 − r1\n(20 s。判定しない)', '(d) r3 − r1\n(20 s, not judged)'), grid2(S['r3']['z']) - grid2(S['r1']['z']), 1e14, 2.0,
+         '1e-14 m'),
     ]
     for k, (a, (title, arr, scale, lim, unit)) in enumerate(zip(ax, maps)):
         im = a.imshow(arr * scale, cmap='RdBu_r', vmin=-lim, vmax=lim, extent=[0, LX, LY, 0], origin='upper',

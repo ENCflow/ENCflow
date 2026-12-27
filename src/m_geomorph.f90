@@ -67,6 +67,7 @@ module m_geomorph
   ! シンボルを局所化しリンク不能(§22 の実バグと同型。swflow の sect_* と同じ対処)
   public :: gm_param
   public :: taufac_h                ! 有効掃流力の比(submodule から呼ぶため public。§89.30)
+  public :: route_q                 ! 辺の水の流量に沿う配分で割る、単位幅流量(同上。§152.8)
   public :: step_cap_tau            ! 上り段差の掃流力の上限(submodule から呼ぶため public。§152.2)
   public :: vegturb_tau_e           ! 幹の後流の乱れが辺の掃流力に足す分(submodule から呼ぶため public。§208)
   public :: taueff_fac              ! 芦田・道上の有効掃流力の流砂量の比(submodule から呼ぶ。§121)
@@ -170,6 +171,8 @@ module m_geomorph
     logical :: f_slope = .false.     ! 河床勾配項(長谷川型)
     logical :: stepcap = .false.     ! 上り段差の掃流力の上限(fluv_stepcap = 1。§152.2)
     logical :: route = .false.       ! 移流の成分を浅水流の辺の水の流量に沿って配る(fluv_route = 1。§152.3)
+    real, allocatable :: qc(:,:)     ! セルの単位幅流量の大きさ (m2/s。帯±ハロ。route のときだけ。§152.8)
+    real :: rq(1:8) = 0.0            ! 辺 1 本の流量 (m3/s) から、割る流量の下限を求める係数 (1/m。qc と一緒に求める)
     real :: gcoef = 0.0              ! 1/√(μs μk)(γ = gcoef·√(τ*c/τ*))
     logical :: f_sec = .false.       ! 平衡二次流項(係数は gm%sec)
     real, allocatable :: rsec(:,:)   ! 河床近傍の横断流速比 r = N* h κ(セル。帯±ハロ。
@@ -1177,6 +1180,21 @@ pure function step_cap_tau(flv, zc, zn, hc, hn, vc, vn, ue, rne, sgrav, d, dv) r
       t = taufac_h(flv, hs) * rne**2 * vn**2 / (sgrav * d * hs**(1.0/3.0))
     end if
   end if
+end function
+
+!----------------------------------------------------------------------
+! 辺の水の流量に沿う配分(fluv_route = 1)で、流砂量を割る単位幅流量 q_w (m2/s)(§152.8)
+!   両側のセルの単位幅流量の大きさの平均。辺の流砂量 q_b Q_k / q_w は、定常の一様でない流れ(水深が流れの向きに
+!   変わる所)でも q_b × 水の通る幅になる。両セルの平均の水深と平均の流速の積は、水深が流れの向きに変わる所で
+!   実際の単位幅流量より大きく(深いほうの水深と速いほうの流速を掛けるため)、砂を少なく運ぶ。
+!   辺の流量と釣り合わないほど小さい平均では割らない: 水がその辺だけを通るときのセルの単位幅流量を下限にする
+!----------------------------------------------------------------------
+pure function route_q(qa, qb, qw, rq) result(q)
+  real, intent(in) :: qa, qb       ! 両側のセルの単位幅流量の大きさ (m2/s)(開いた面では、どちらも自セルの値)
+  real, intent(in) :: qw           ! 辺の水の流量 (m3/s)
+  real, intent(in) :: rq           ! 下限の係数(flv%rq)
+  real :: q
+  q = max((qa + qb) / 2, abs(qw) * rq, tiny(1.0))
 end function
 
 !----------------------------------------------------------------------
@@ -2517,6 +2535,7 @@ subroutine m_geomorph_dispose(gm, p, g, s)
   if (allocated(gm%ct)) deallocate(gm%ct)
   if (allocated(gm%ct0)) deallocate(gm%ct0)
   if (allocated(gm%flv%rsec)) deallocate(gm%flv%rsec)
+  if (allocated(gm%flv%qc)) deallocate(gm%flv%qc)
   if (allocated(gm%dbr%fx)) deallocate(gm%dbr%fx)
   if (allocated(gm%dbr%tsel)) deallocate(gm%dbr%tsel)
   if (allocated(gm%dbr%rel)) deallocate(gm%dbr%rel)

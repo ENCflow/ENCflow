@@ -135,7 +135,7 @@
 | 地形で表した堰・崖を越える流量 | 限界流の理論 | `f_overfall = 1` で 0.83〜1.02 倍(低い段の 1 本は 1.35 倍)。既定の 0 は 0.10〜8.55 倍で、段が高いほど小さい | [test/overfall](../test/overfall/README.md) |
 | 壁の狭い口(門・破堤口・建物の間)を通る流量 | 独立な計算(細かい格子の浅水流) | `f_opening_dynamic = 4` で 0.96〜1.06 倍、斜めの壁では 0.93〜1.23 倍。既定の 3 は 1.07〜1.75 倍 | [test/gateflow](../test/gateflow/README.md) |
 | 堤防・海岸堤防・畦畔の壁の越流 | 壁の長さあたりの越流の式 | 向きだけで決まる理論値に 0.5 % 以内。その値は、格子に斜めの壁で式より最大 8 % 大きい。壁ぎわの陸の流速は 0.6 % 以内 | [test/wallflow](../test/wallflow/README.md) |
-| 地盤まで壊れた堤防の破堤口の流れ | 自由越流の式、段を越える流れのエネルギーの式 | 落ちる流れの流量係数が式と同じ 0.350。沈んだ流れの水位 0.026 m 以内。堤防が全壊した水路の河床は、堤防のない水路と 2.9 mm 以内 | [test/breachflow](../test/breachflow/README.md) |
+| 地盤まで壊れた堤防の破堤口の流れ | 自由越流の式、段を越える流れのエネルギーの式 | 落ちる流れの流量係数が式と同じ 0.350。沈んだ流れの水位 0.026 m 以内。堤防が全壊した水路の河床は、堤防のない水路と 0.2 mm 以内 | [test/breachflow](../test/breachflow/README.md) |
 | 合流の損失による堰上げ(90°・135° の合流) | 1 次元の運動量の理論、独立な計算(有限体積法。90° だけ) | 理論の 0.33〜0.88 倍。独立な計算より 0.14〜0.25 m 低い。`f_opening_dynamic = 4` では 0.68〜1.31 倍、0.03〜0.06 m 低い | [test/tjunction](../test/tjunction/README.md)<br>[confluence_backwater](../examples/confluence_backwater/README.md) |
 | 本川の水位が支川に及ぶ範囲(背水) | 1 次元の漸変流の式 | 水深の差 2 cm 以内。及ぶ範囲の差は格子 1 つ分(100 m)以内 | [confluence_backwater](../examples/confluence_backwater/README.md) |
 | V 字の谷を下る流れの横断分布と流量 | 列ごとの流速が流動深だけで決まる厳密解 | 流量は 4 近傍で 1 % 以内、既定の 8 近傍で 0.84〜0.97 倍 | [test/vchannel](../test/vchannel/README.md) |
@@ -420,8 +420,9 @@
 | 斜面クリープ | 線形の拡散の解析解(ガウス形の丘) | 丘の高さの 0.02 %。斜面の向きによる差は 0.3 % 未満 | [test/creep](../test/creep/README.md)<br>[test/stencil9](../test/stencil9/README.md) |
 | 風化がつくる土層と、定常の斜面 | 解析解 | 土層の厚さ 1.6e-15。定常の斜面で土層の厚さ 0.12 %、曲率 1.1 % | [test/hillsoil](../test/hillsoil/README.md) |
 | 石灰岩の溶食 | 水の量から決まる解析値 | 5.5e-8 以内(たまった水の量が変わる構成は 1.2e-6) | [test/dissol](../test/dissol/README.md) |
-| 急勾配の礫床の掃流砂量(抵抗の分割) | 芦田・道上の式 | 0.9993〜1.0004 倍 | [test/taupart](../test/taupart/README.md) |
-| 粒径の混ざった河床の粗粒化(アーマー化) | 静的アーマーの理論、芦田・道上の粒径階ごとの式 | 河床の低下量は一致。流れ出る土砂の量 1.0007〜1.0008 倍 | [test/bedmix](../test/bedmix/README.md) |
+| 急勾配の礫床の掃流砂量(抵抗の分割) | 芦田・道上の式 | 0.9995〜1.0008 倍 | [test/taupart](../test/taupart/README.md) |
+| 掃流砂の配り方(深くなる水路・まっすぐな水路) | 等流の流砂量から決まる堆積の量。断面の形が変わらないこと | 段の下の堆積 1.03 倍。横へ動いた砂(rms)は、水の流量に沿う配り方で 0.6 cm、幾何の通過幅の配り方で 5.0 cm | [test/fluvroute](../test/fluvroute/README.md) |
+| 粒径の混ざった河床の粗粒化(アーマー化) | 静的アーマーの理論、芦田・道上の粒径階ごとの式 | 河床の低下量は一致。流れ出る土砂の量 1.0002 倍 | [test/bedmix](../test/bedmix/README.md) |
 | 等流の水路の浮遊砂 | 平衡濃度の式・濃度が平衡に近づく速さ | 平衡濃度 1.5e-6 以内。近づく速さは離散の式と一致し、連続の解より 1.0〜1.2 % 速い | [test/suspend](../test/suspend/README.md) |
 | 砂の巻き上げの式と濃度の鉛直分布(速い流れ・川) | 平衡濃度の式・濃度が平衡に近づく速さの離散の予測 | 平衡濃度 5.1e-6 以内、近づく速さ 3.7e-4 以内。式そのものは実験と比べていない | [test/suspbeta](../test/suspbeta/README.md) |
 | 流れに沿う溝の河床と、浮遊砂の横の混合(流量の組み替え) | 溝が変わらないこと・拡散の理論 | 溝の変化は 0.03 mm 以内、横の混合は 0.9995 倍。組み替えない既定では、溝が 3 分で 0.08〜0.12 m 深くなる | [test/scalarflux](../test/scalarflux/README.md) |
@@ -432,14 +433,14 @@
 | 崖に刻まれる谷の間隔 | 線形理論(独自の侵食の式の線形化。最も育つ波長は相関長の 4.4 倍) | 波長 4 m の凹凸は 0.67 倍に減り、20 m は 2.59 倍に育つ。例題の育った谷の間隔は相関長の 5〜6 倍 | [test/splashlc](../test/splashlc/README.md)<br>[badland](../examples/badland/README.md) |
 | 隆起する山の、V 字谷の斜面と渓流 | 斜面と渓流の定常の式 | 斜面の高さ 0.15 % 以内、渓流の勾配 0.4 % 以内 | [mountain_valley](../examples/mountain_valley/README.md) |
 | 水の上に出た砂州の定着の進み方 | 成長の式の解析解 | 4.0e-14・6.4e-13 | [test/fixation](../test/fixation/README.md) |
-| 貯水池が濁りを捕まえる割合 | 沈降の理論(流れの中を沈む粒子) | 0.76〜0.85 倍(巻き上げを止めると 0.94〜0.96 倍) | [reservoir_sediment](../examples/reservoir_sediment/sedimentation.md) |
+| 貯水池が濁りを捕まえる割合 | 沈降の理論(流れの中を沈む粒子) | 0.71〜0.80 倍(巻き上げを止めると 0.86〜0.90 倍) | [reservoir_sediment](../examples/reservoir_sediment/sedimentation.md) |
 
 ### 実験・現地観測と比べる
 
 | 対象 | 比べる相手 | 合う所 | 合わない所 | ケース |
 |---|---|---|---|---|
 | 常願寺川の河床の変化 | 縮尺 1/100 の移動床の模型(国総研) | 水位の RMSE の中央値 12 mm(水深 2〜5 cm)。混合粒径で計算した変化の大きさ | 変化の起きる場所(点ごとの相関 0.1〜0.25)。計測のように 1 本の澪筋に流れが集まらず、表層の砂礫が粗くなりすぎる | [joganji_flume](../examples/joganji_flume/README.md) |
-| 貯水池にたまる土砂のデルタの形 | 経験則(日本のダムの観測の範囲。末次 2022) | 上面の勾配が、元の河床の 0.30 倍(観測 1/4〜2/3) | 前面の勾配が 1/3 で、観測の 1/10〜1/40 より数倍急 | [reservoir_sediment](../examples/reservoir_sediment/sedimentation.md) |
+| 貯水池にたまる土砂のデルタの形 | 経験則(日本のダムの観測の範囲。末次 2022) | 上面の勾配が、元の河床の 0.29 倍(観測 1/4〜2/3) | 前面の勾配が 1/4 で、観測の 1/10〜1/40 より数倍急 | [reservoir_sediment](../examples/reservoir_sediment/sedimentation.md) |
 
 ### 理論とも計測とも比べていないもの
 
@@ -453,7 +454,6 @@
 - [test/repose](../test/repose/README.md) — 砂山が崩れて止まる勾配が、安息角を超えない
 - [test/bedfines](../test/bedfines/README.md) — 河床の細粒分の収支が合う
 - [test/sedfeed](../test/sedfeed/README.md) — 流入口から足す土砂の収支が合う
-- [test/fluvroute](../test/fluvroute/README.md) — 水の流れに沿わせた掃流砂が、市松模様の振動を育てない
 - [test/dbmix](../test/dbmix/README.md) — 土石流と混合粒径を組み合わせ、粒径階ごとの収支が合う
 - [test/gvsed](../test/gvsed/README.md) — 家屋の空隙率のあるセルで、土砂と水の収支が合う
 - [test/wash](../test/wash/README.md) — 雨滴と表面の流れによる侵食で、土砂の量が保たれる

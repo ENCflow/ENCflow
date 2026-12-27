@@ -24,7 +24,7 @@ from figlib import T  # noqa: E402
 from make_init import NX, NY, DX, J1, J2, JB1, JB2, S, BAR, H_LOW, I_FIX, I_RAMP, I_END, I_DOWN, sd_of  # noqa: E402
 
 TFIX = TDEC = 360.0                  # param の fix_tfix・fix_tdec = 0.1 h
-DZ_ERO, DZRESET_WEAK = 0.005, 0.002  # Check_fixation.py の DZ_ERO と weak の dz_reset
+DZ_ERO, DZRESET_WEAK = 0.001, 0.002  # Check_fixation.py の DZ_ERO と weak の dz_reset
 Q_LOW, Q_HIGH = 0.1, 1.7             # param の inflow_val(0〜10 分、11 分から)
 IC = 38                              # 配置図の横断の列(判定区間の中)
 MID = slice(I_RAMP, I_END - 1)       # 判定区間の列 I_RAMP+1..I_END−1(0 始まりの添字)
@@ -247,8 +247,8 @@ def result():
                    label=T('セル(72)', 'cells (72)') if k == 0 else None)
         b.plot([k - 0.3, k + 0.3], [v.mean()] * 2, color=F.TEXT, lw=1.8, label=T('平均', 'mean') if k == 0 else None)
         F.note(b, k, 214, '%+.1f' % v.mean(), ha='center', va='top', color=F.TEXT, fontsize=7.5)
-    F.note(b, 2.0, 192, T('判定 3:\non は全セル ≥ 0、\noff は 10 セル以上が\n破線(−5 mm)より下',
-                          'criterion 3:\non ≥ 0 in all cells;\nat least 10 cells of off below\nthe dashed line (−5 mm)'),
+    F.note(b, 2.0, 192, T('判定 3:\non は全セル ≥ 0、\noff は半分以上のセルが\n破線(−1 mm)より下',
+                          'criterion 3:\non ≥ 0 in all cells;\nat least half of off below\nthe dashed line (−1 mm)'),
            ha='center', va='top', fontsize=7)
     b.set_xticks(range(len(tags)))
     b.set_xticklabels([t.replace('susp_', 'susp_\n') for t in tags], fontsize=8)   # 7 つの名前が横に触れない

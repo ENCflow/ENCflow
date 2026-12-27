@@ -13,8 +13,8 @@ rule the channel matches the run without waves and waves still act on the sea si
 [wave-driven longshore transport](../../../docs/en/users_guide/geomorph.md#wave-driven-longshore-transport-fn_wave).
 
 After 5 hours of morphological time, the bed of the channel with the rule (15 m or more upstream of the mouth) differs from
-the run without waves by at most 0.0142 m, 0.012 times the difference of 1.18 m without the rule. On the sea side, the
-total bed difference from the run without waves (sum of the absolute erosion and deposition) is 17.3 m³, 1.7 times the
+the run without waves by at most 0.0097 m, 0.004 times the difference of 2.17 m without the rule. On the sea side, the
+total bed difference from the run without waves (sum of the absolute erosion and deposition) is 13.0 m³, 1.3 times the
 lower limit of 10 m³.
 
 **Contents**
@@ -189,35 +189,37 @@ x, the minimum speed over the 4 channel rows. The dashed line is `wave_vmax`.
 
 | Quantity | Value | Verdict |
 |---|---|---|
-| 1. $`d_1`$ (vmax) | 0.0142 m (x = 61.25 m, j = 40). $`d_1/d_2`$ = 0.012 | pass (< 0.05 m, < 0.05) |
-| 2. $`d_2`$ (novmax) | 1.178 m (x = 58.75 m, j = 39) | pass (> 0.5 m) |
-| 3. $`V_3`$ (vmax) | 17.3 m³. Split (derived): north wall (j = 1–10) 2.3, near the mouth (j = 26–55) 15.0 | pass (> 10 m³) |
-| Sea side of novmax (derived) | 195.4 m³. North wall 10.4, near the mouth 184.5 | not judged |
-| Maximum difference at x = 85–100 m (derived) | vmax 0.043 m, novmax 1.078 m | not judged |
-| Capacity feed (log) | nowave 23.56, novmax 18.55, vmax 23.53 m³ | not judged |
+| 1. $`d_1`$ (vmax) | 0.0097 m (x = 63.75 m, j = 42). $`d_1/d_2`$ = 0.004 | pass (< 0.05 m, < 0.05) |
+| 2. $`d_2`$ (novmax) | 2.171 m (x = 1.25 m, j = 41) | pass (> 0.5 m) |
+| 3. $`V_3`$ (vmax) | 13.0 m³. Split (derived): north wall (j = 1–10) 2.1, near the mouth (j = 26–55) 10.9 | pass (> 10 m³) |
+| Sea side of novmax (derived) | 183.2 m³. North wall 6.4, near the mouth 176.7 | not judged |
+| Maximum difference at x = 85–100 m (derived) | vmax 0.0035 m, novmax 1.133 m | not judged |
+| Capacity feed (log) | nowave 22.9, novmax 467, vmax 22.9 m³ | not judged |
 
-- The bed moves even without waves. The river erodes the riffle by 0.61–0.76 m (mean of the 4 rows) and deposits a net
-  108 m³ on the sea side (up to +0.45 m; Figure 2 (c); derived). The criteria judge differences from this moving bed.
+- The bed moves even without waves. The river erodes the riffle by 0.62–0.75 m (mean of the 4 rows) and deposits a net
+  105 m³ on the sea side (up to +0.47 m; Figure 2 (c); derived). The criteria judge differences from this moving bed.
 - With the rule, the channel upstream of the riffle (x < 35 m) matches the run without waves within 2e-4 m (the output
-  digit is 1e-4 m; derived). The difference grows downstream: 2e-3 to 1.4e-2 m on and just below the riffle
-  (x = 40–62 m), and 0.043 m in the last cell before the mouth (not judged) (Figure 2 (e)).
+  digit is 1e-4 m; derived). The difference is largest on and just below the riffle (x = 40–65 m), 4e-4 to 1e-2 m, and is
+  2e-3 to 8e-3 m from there to the mouth, including the reach that is not judged (Figure 2 (e)).
   - In the outputs at 900 s and 1800 s, the speed of all 160 channel cells (x < 100 m) of vmax exceeds 0.5 m/s (minimum
-    0.75 and 0.77 m/s; derived). At these two times the rule excludes the channel.
+    0.76 and 0.77 m/s; derived). At these two times the rule excludes the channel.
   - The cause of the remaining difference is not isolated. The comment in `Check_wave_river.py` and developer.md §84.15
     regard it as feedback of the changing mouth bar on the riffle erosion through the flow. The initial state is still
     water (speed 0), so until the flow reaches 0.5 m/s the rule does not exclude the channel either.
-  - The capacity feed at the inlet differs by only 0.1 % between vmax and nowave (21 % less without the rule).
-- Without the rule, the channel bed changes by −1.00 to +1.28 m from the initial bed (−0.77 to +0.28 m without waves;
-  derived), and the long profile becomes jagged (Figure 2 (d)). The log reports clipping by the bed-load `fluv_dzmax` on
-  4 edges. At 1800 s the speed drops to 0.5 m/s or less in 18 of the 160 channel cells (derived).
-- The 17.3 m³ on the sea side is 1.7 times the lower limit, a small margin. The sea-side change with the rule is a
-  rearrangement of 8.6 m³ of erosion (almost all near the mouth) and 8.7 m³ of deposition (net +0.08 m³; derived).
+  - The capacity feed at the inlet differs by only 0.1 % between vmax and nowave.
+- Without the rule, the bed change by the waves travels up the channel: it reaches x = 14 m at 900 s and the inlet by
+  1800 s. The bed at 1800 s differs from the initial bed by −0.99 to +2.17 m (−0.77 to +0.30 m without waves), and
+  upstream of the riffle (x < 40 m) it is 1.36 m higher on average (Figure 2 (d); derived). There the depth becomes
+  0.4–0.5 m and the speed 2.5–2.8 m/s (means of the 4 rows; 0.8 m/s without waves), and the capacity feed at the inlet
+  grows to 20 times that without waves. The log reports clipping by the bed-load `fluv_dzmax` on 11634 edges.
+- The 13.0 m³ on the sea side is 1.3 times the lower limit, a small margin. The sea-side change with the rule is a
+  rearrangement of 6.6 m³ of erosion (almost all near the mouth) and 6.4 m³ of deposition (net −0.13 m³; derived).
   Northward longshore transport carries the sediment of the mouth along the beach and deposits it at the north wall
   (up to +0.29 m, x = 103.75 m, j = 2). The sediment moved is what the river has delivered to the sea side.
-- The rule also shadows the river jet at the mouth. At 1800 s in vmax, 41 of the 998 wet cells on the sea side
+- The rule also shadows the river jet at the mouth. At 1800 s in vmax, 34 of the 997 wet cells on the sea side
   (x ≥ 100 m) with depth not exceeding $`h_b`$ have speeds above 0.5 m/s, and waves do not act there. Outside the 4 channel
-  rows, the 90th percentile of the speed of such cells is 0.055 m/s, far from the channel speed (0.77–1.18 m/s; derived).
-- The total longshore transport in the log (vmax 2.37e4 m³, novmax 3.00e4 m³) is the sum of the edge fluxes before the
+  rows, the 90th percentile of the speed of such cells is 0.051 m/s, far from the channel speed (0.77–1.19 m/s; derived).
+- The total longshore transport in the log (vmax 2.37e4 m³, novmax 3.02e4 m³) is the sum of the edge fluxes before the
   supply limit (`m_geomorph_wave.f90`). It also counts fluxes over the beach without soil, so it is much larger than the
   actual bed change.
 - Computations not in Run.sh (developer.md §84.15): with the rule disabled, the `state.dat` of the low run of
@@ -228,7 +230,7 @@ x, the minimum speed over the 4 channel rows. The dashed line is `wave_vmax`.
 ## Limitations
 
 - There is no analytic solution; the differences between configurations are judged against thresholds. The tolerance
-  of 0.05 m in criterion 1 is 3.5 times the remaining difference of 0.014 m, and the margin of criterion 3 is 1.7 times.
+  of 0.05 m in criterion 1 is 5 times the remaining difference of 0.0097 m, and the margin of criterion 3 is 1.3 times.
 - The rule looks only at the speed magnitude (no flow direction, no hysteresis). During floods the waves also stop in
   front of the mouth, and they return at low flow. The user chooses the threshold between the channel speed and the
   nearshore speed and checks it with the speed distribution (output V). At a mouth where the two speeds are close, they

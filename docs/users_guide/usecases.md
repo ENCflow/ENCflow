@@ -555,7 +555,7 @@
 - ダムと排砂ゲートは地形で表す(構造物は土砂を運ばない)。ゲートは規定底面運動(fn_bedmotion)でセルの地盤を下げて開け、
   堆砂の保存から f_state_restore = 2 で続ける。越流部の天端は 2 セル以上にする(1 セルでは越流量が過大。
   2 セルにできなければ f_overfall = 1。[越流と段落ち](overflow.md#41-堤防堰の表し方を選ぶ))。
-- 砂礫は掃流砂 f_fluvial(fluv_route = 1・fluv_stepcap = 1)、シルトは浮遊土砂 f_suspend と f_bedfines、何十年分は morfac。
+- 砂礫は掃流砂 f_fluvial(fluv_slope = 1・fluv_stepcap = 1)、シルトは浮遊土砂 f_suspend と f_bedfines、何十年分は morfac。
 - デルタの前面は安息角で決まり観測より急。濁水の潜り込み(密度流)・成層は表さない
   ([貯水池の濁水の潜り込み](#uc-density-current))。粒径による分級は混合粒径 f_bedmix。
 

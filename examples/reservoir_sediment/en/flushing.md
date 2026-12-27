@@ -31,7 +31,7 @@ The values are schematic, chosen to make the phenomena easy to see; this is not 
   such as dredging, but needs a large volume of water, long periods of drawdown and large low-level outlets in the dam
   (Atkinson 1996). In Japan, Dashidaira Dam on the Kurobe River has flushed since 1991, and since 2001 together with
   Unazuki Dam downstream. The coordinated flushing of 2001 removed 0.59 million m³, with 39 hours of release at
-  Dashidaira (Suetsugu 2022).
+  Dashidaira (Suetsugi 2022).
 - **Width of the flushing channel**: the channel that flushing cuts into the deposits forms by itself, and its width
   correlates well with the flushing discharge alone, with little dependence on slope or sediment properties. A fit to
   data from reservoirs in China and elsewhere gives W = 12.8 Q^0.5 (W: channel width in m, Q: flushing discharge in
@@ -63,7 +63,7 @@ On top of the [mechanisms of part 1](sedimentation.md#mechanisms-needed):
 
 ## Settings
 
-After 20 years the storage capacity of the reservoir is down to 3.0 million m³, and the delta shoulder has come to 930 m from
+After 20 years the storage capacity of the reservoir is down to 2.9 million m³, and the delta shoulder has come to 905 m from
 the dam. A flood of 200 m³/s passes through it while the 40 m wide flushing gate in the middle of the dam is moved.
 
 - **Full drawdown**: the gate is lowered to the sill at 100 m (the original river bed) in 0-12 h, kept open until 40 h, and
@@ -88,45 +88,47 @@ dam (difference from the start of flushing). The dotted vertical lines mark 12 h
 
 | Case | Water level just upstream of the dam | Peak release | Change of deposit in 40 h (bulk) | Change of capacity in 40 h | Deposit below the dam (48 h) |
 |---|---|---|---|---|---|
-| Full drawdown (sill 100 m) | 131.9 → 101.7 m | 360 m³/s | −0.58 million m³ | +0.36 million m³ | 610 m³ |
-| Partial drawdown (sill 115 m) | 131.9 → 117.3 m | 300 m³/s | −0.11 million m³ | −0.064 million m³ | 0.2 m³ |
-| Gate closed | 131.9 → 131.8 m | 204 m³/s | +0.049 million m³ | −0.034 million m³ | 25 m³ |
-| Full drawdown, flood of 50 m³/s | 131.9 → 105.3 m | 204 m³/s | −0.22 million m³ | +0.14 million m³ | 12,400 m³ |
-| Wide reservoir (420 m floor), full drawdown | 132.0 → 101.8 m | 901 m³/s | −0.51 million m³ | +0.34 million m³ | 1,600 m³ |
+| Full drawdown (sill 100 m) | 132.0 → 101.7 m | 360 m³/s | −0.53 million m³ | +0.31 million m³ | 11,000 m³ |
+| Partial drawdown (sill 115 m) | 132.0 → 117.3 m | 300 m³/s | −0.13 million m³ | −0.040 million m³ | 0 |
+| Gate closed | 132.0 → 131.8 m | 205 m³/s | +0.048 million m³ | −0.034 million m³ | 2 m³ |
+| Full drawdown, flood of 50 m³/s | 132.0 → 105.1 m | 200 m³/s | −0.23 million m³ | +0.14 million m³ | 10,200 m³ |
+| Wide reservoir (420 m floor), full drawdown | 132.0 → 101.8 m | 890 m³/s | −0.43 million m³ | +0.28 million m³ | 340 m³ |
 
 Water levels are the initial and the lowest. Deposits are upstream of the dam (reservoir and river upstream). The peak
 release excludes the first 0.5 hours after the restart. The figure above shows the four cases other than the wide
 reservoir.
 
-- **Full drawdown flushes 0.58 million m³ of the 20 years of deposits**: when the gate is lowered to its sill over 12
-  hours, the water level just upstream of the dam falls from 131.9 m to 101.7 m and the reservoir turns back into a
+- **Full drawdown flushes 0.53 million m³ of the 20 years of deposits**: when the gate is lowered to its sill over 12
+  hours, the water level just upstream of the dam falls from 132.0 m to 101.7 m and the reservoir turns back into a
   river. While the level falls, the stored water leaves the reservoir, so the discharge below the dam exceeds the
   flood's 200 m³/s and peaks at 360 m³/s after 4.8 hours (the first of the yearly flushes, at the start of year 2, opens
-  the gate in 6 hours and empties a reservoir still holding much water quickly, giving 927 m³/s: the stored volume and
-  how fast the gate opens set the peak downstream). By 40 hours the deposit upstream of the dam has decreased by 0.58
-  million m³ and 0.36 million m³ of capacity has been recovered (part of it settles again while the gate is closed and
-  the reservoir refills: 0.32 million m³ at 48 hours). This is the same order as the coordinated flushing of Dashidaira
+  the gate in 6 hours and empties a reservoir still holding much water quickly, giving 924 m³/s: the stored volume and
+  how fast the gate opens set the peak downstream). By 40 hours the deposit upstream of the dam has decreased by 0.53
+  million m³ and 0.31 million m³ of capacity has been recovered (part of it settles again while the gate is closed and
+  the reservoir refills: 0.27 million m³ at 48 hours). This is the same order as the coordinated flushing of Dashidaira
   Dam on the Kurobe River in 2001 (0.59 million m³ in 39 hours). The sediment (bulk) per volume of water used (32.2
-  million m³ in 40 hours) is 0.018.
-- **Silt first, gravel later**: of the 0.58 million m³ removed, 0.51 million m³ (89 %) was silt deposited near the dam.
-  As the level falls, the gravel of the delta is pushed downstream from the front and starts to pass the dam at about 19
-  hours; by then 86 % of the decrease of silt had taken place. By 40 hours, when the gate starts to close, 0.11 million
+  million m³ in 40 hours) is 0.016.
+- **Silt first, gravel later**: of the 0.53 million m³ removed, 0.42 million m³ (80 %) was silt deposited near the dam.
+  As the level falls, the gravel of the delta is pushed downstream from the front and starts to pass the dam at about 17
+  hours; by then 89 % of the decrease of silt had taken place. By 40 hours, when the gate starts to close, 0.15 million
   m³ of gravel (including the 0.048 million m³ that flowed in during the flushing) had passed the dam. The release of
-  gravel from 19 to 40 hours is 0.12 million m³ a day, 90 % of what 200 m³/s can carry in a channel with the original
-  bed slope (0.14 million m³ a day by normal flow and MPM): the release of gravel is capped by the transport capacity of
-  the flow.
-- **Partial drawdown even reduces the capacity**: with the sill at 115 m, the water level falls only to 117.3 m, only
-  the delta front and about 1 km downstream of it are cut, and the eroded gravel moves into the deeper part of the
-  reservoir (the silt decreased by 0.16 million m³, but no gravel passed the dam and the gravel increased by the 0.048
-  million m³ of inflow). The capacity decreased by 0.064 million m³ in 40 hours, more than with the gate closed (0.034
-  million m³), as in the caution that with too little drawdown the delta sediment only moves into the deeper part of the
-  reservoir (Lai et al. 2021).
-- **Gate closed**: the same flood passes over the spillway, and the deposit increases by 0.049 million m³ in 40 hours
+  gravel from 17 to 40 hours is 0.16 million m³ a day, 1.2 times what 200 m³/s can carry in a channel with the original
+  bed slope (0.14 million m³ a day by normal flow and MPM), because the channel cut into the deposits is steeper near the
+  dam (0.014-0.019) than the original bed (0.010). The rate at which gravel is released is set by the transport capacity
+  of the flow.
+- **Partial drawdown even reduces the capacity**: with the sill at 115 m, the water level falls only to 117.3 m, about 1
+  km of the delta top at its downstream end is cut, and its gravel moves into the deep part of the reservoir just below
+  the front (the silt decreased by 0.18 million m³, but no gravel passed the dam and the gravel increased by the 0.048
+  million m³ of inflow). Although the deposit decreased by 0.13 million m³, the capacity decreased by 0.040 million
+  m³ in 40 hours, more than with the gate closed (0.034 million m³; at 48 hours 0.068 and 0.040 million m³), as in
+  the caution that with too little drawdown the delta sediment only moves into the deeper part of the reservoir (Lai et
+  al. 2021).
+- **Gate closed**: the same flood passes over the spillway, and the deposit increases by 0.048 million m³ in 40 hours
   (capacity −0.034 million m³).
-- **Full drawdown in a small flood (50 m³/s)**: 0.22 million m³ (of which 0.19 million m³ silt) is flushed and
-  0.14 million m³ of capacity recovered. With the small discharge, 0.012 million m³ of the 0.033 million m³ of gravel
-  that passed the dam deposits in the 1 km of channel below the dam (600 m³ with full drawdown at 200 m³/s),
-  one of the downstream effects of flushing that raise the river bed.
+- **Full drawdown in a small flood (50 m³/s)**: 0.23 million m³ (of which 0.19 million m³ silt) is flushed and
+  0.14 million m³ of capacity recovered. With the small discharge, 30 % (0.010 million m³) of the 0.036 million m³ of
+  gravel that passed the dam deposits in the 1 km of channel below the dam (7 % of the gravel that passed with full
+  drawdown at 200 m³/s), one of the downstream effects of flushing that raise the river bed.
 
 ![Profiles before and after flushing](figs/flush_profile.png)
 
@@ -141,24 +143,21 @@ Left: bed change in 40 hours (red: erosion, blue: deposition). Right: the cross-
 
 - **The channel is narrower than the empirical formula**: the width of the channel cut by full-drawdown flushing (the
   median, over the cross-sections where the lowest elevation across the valley floor fell by 1 m or more, of the width
-  lowered by 0.5 m or more) was 80 m (20-180 m; channel length 2.2 km) in the reservoir with a 140 m valley floor, and
-  120 m (20-260 m; 2.0 km) in the wide reservoir with a 420 m floor. The formula of Atkinson (1996), W = 12.8 Q^0.5,
+  lowered by 0.5 m or more) was 80 m (20-160 m; channel length 2.1 km) in the reservoir with a 140 m valley floor, and
+  120 m (20-220 m; 2.1 km) in the wide reservoir with a 420 m floor. The formula of Atkinson (1996), W = 12.8 Q^0.5,
   gives 181 m for 200 m³/s; the computed channels are 0.44 and 0.66 times that. With a flood of 50 m³/s the width is
   40 m (0.44 times the 91 m of the formula): the smaller the discharge, the narrower the channel, as in the formula.
 - **In the wide reservoir the deposits outside the channel remain**: the channel in the wide reservoir is about 30 % of
-  the valley floor; it crossed the delta front diagonally, and the cross-section also shows a narrow trench along the
-  valley wall (bottom row). The delta deposits outside the channel remain. In 40 hours the deposit decreased by 0.51
-  million m³ and 0.34 million m³ of capacity was recovered (0.58 and 0.36 million m³ in the narrow reservoir). Almost
-  all of the decrease was silt below the delta (0.51 million m³, the same as in the narrow reservoir): in the wide
-  reservoir the 2.5 m of silt on the floor was thinly eroded over a wide area (0.65 m on average over the floor below
-  the delta; in the narrow reservoir 4.0 m of 6.0 m). The delta shoulder is 1.9 km from the dam, and less gravel
-  passed the dam (0.041 million m³) than flowed in during the flushing (0.048 million m³), so the gravel in the reservoir
-  even increased (the amount that passed is about the same as the inflow, and whether the gravel increases or decreases
-  changes with details of the computation; see
-  "[What it cannot do, and the limits of accuracy](#what-it-cannot-do-and-the-limits-of-accuracy-flushing)" below). Of
-  the capacity lost in 20 years, 7.9 % was recovered in the narrow reservoir and 7.5 % in the wide one. Holding more
-  water, the wide reservoir released a peak of 901 m³/s while being drawn down, 2.5 times that of the narrow reservoir
-  (360 m³/s).
+  the valley floor; it winds across the delta top, and below the front the erosion is wide and shallow (bottom row). The
+  delta deposits outside the channel remain. In 40 hours the deposit decreased by 0.43 million m³ and 0.28 million m³
+  of capacity was recovered (0.53 and 0.31 million m³ in the narrow reservoir). Almost all of the decrease was silt
+  below the delta front (0.40 million m³; 0.39 million m³ in the narrow reservoir): in the wide reservoir the 2.6 m of
+  silt on the floor was thinly eroded over a wide area (0.5 m on average over the floor below the front; in the narrow
+  reservoir 3.4 m of 6.2 m). The delta shoulder is 1.9 km from the dam, and the gravel that passed the dam (0.052
+  million m³) is about the same as what flowed in during the flushing (0.048 million m³), so the gravel in the
+  reservoir hardly decreased. Of the capacity lost in 20 years, 6.7 % was recovered in the narrow reservoir and 5.9 % in
+  the wide one. Holding more water, the wide reservoir released a peak of 890 m³/s while being drawn down, 2.5 times
+  that of the narrow reservoir (360 m³/s).
 - **Why narrower than the formula**: the formula is a fit to channels in drawn-down reservoirs whose banks collapsed and
   widened. The side slopes of real flushing channels vary from nearly vertical in consolidated deposits to as low as 2.5
   % in poorly consolidated ones (Atkinson 1996). The banks in this computation collapse only when they exceed the angle
@@ -174,31 +173,32 @@ year 2 to year 5 (`a1s`-`a5s`; 4 flushes). Each year has the same 240 hours of f
 including the 38 hours of flushing, and the state at the end of each year is compared with the same year of the base
 case.
 
-- **Volume removed by one flush**: from the second flush on, the deposit upstream of the dam decreased by a net of about
-  0.09 million m³ in the 38 hours of flushing (0.016 million m³ in the first, when the delta was still far from the dam;
-  without flushing about 0.06 million m³ deposits in the same 38 hours). From the second flush on, about 0.08 million m³
+- **Volume removed by one flush**: from the second flush on, the deposit upstream of the dam decreased by a net of
+  0.10-0.11 million m³ in the 38 hours of flushing (0.026 million m³ in the first, when the delta was still far from the dam;
+  without flushing about 0.06 million m³ deposits in the same 38 hours). From the second flush on, 0.08-0.10 million m³
   of gravel passed the dam per flush (including the 0.046 million m³ that flowed in during the flushing), close to what
   200 m³/s can carry in a channel with the original bed slope in the 18 hours at full drawdown (about 0.10 million m³ by
   normal flow and MPM).
 - **The capacity first decreases, and exceeds that without flushing from year 4**: compared with no flushing, the
-  capacity at the end of each year was −0.063 million m³ in year 2, −0.032 million m³ in year 3, +0.034 million m³ in
-  year 4 and +0.070 million m³ in year 5. Each flush erodes the deposits above the normal water level, on the delta top
-  and in the river upstream of the reservoir (sediment that takes no storage), and part of it does not pass the dam but
-  moves into the deep part of the reservoir, so over the 38 hours of each flush the capacity decreases by 0.02-0.10
-  million m³. The caution about too little drawdown (Lai et al. 2021) applies even at full drawdown while the delta is
-  far from the dam. On the other hand, the gravel of the year's floods first deposits on the delta top lowered by the
-  flushing, and less of it advances into the deep part of the reservoir, so from year 3 the capacity lost in the rest of
-  the year's floods is 70-80 % of that without flushing. This difference accumulates, and the capacity exceeds that
-  without flushing from year 4.
-- **Deposits and the river bed upstream**: after 5 years 1.29 million m³ has deposited, 0.47 million m³ less than
-  without flushing (1.76 million m³), mostly the difference in the deposit above the normal water level (0.29 against
-  0.69 million m³). The deposit in the river upstream of the reservoir is 0.09 million m³ (0.22 million m³ without
-  flushing), and the bed 500 m upstream of the reservoir end does not rise (without flushing it rises by 0.73 m in 5
+  capacity at the end of each year was −0.049 million m³ in year 2, +0.003 million m³ in year 3 (about the same),
+  +0.064 million m³ in year 4 and +0.16 million m³ in year 5. Each flush erodes the deposits above the normal water
+  level, on the delta top and in the river upstream of the reservoir (sediment that takes no storage), and part of it
+  does not pass the dam but moves into the deep part of the reservoir, so over the 38 hours of each flush the capacity
+  decreases by 0.01-0.08 million m³. The caution about too little drawdown (Lai et al. 2021) applies even at full
+  drawdown while the delta is far from the dam. On the other hand, the gravel of the year's floods first deposits on the
+  delta top lowered by the flushing, and less of it advances into the deep part of the reservoir. The capacity lost in
+  the rest of the year's floods (202 hours) is 0.15-0.16 million m³, which from year 3 is 60-70 % of what a whole year
+  takes without flushing (0.23-0.25 million m³). This difference accumulates, and the capacity exceeds that without
+  flushing from year 4.
+- **Deposits and the river bed upstream**: after 5 years 1.22 million m³ has deposited, 0.53 million m³ less than
+  without flushing (1.75 million m³); 70 % of this is the difference in the deposit above the normal water level (0.27
+  against 0.64 million m³). The deposit in the river upstream of the reservoir is 0.09 million m³ (0.20 million m³ without
+  flushing), and the bed 500 m upstream of the reservoir end does not rise (without flushing it rises by 0.50 m in 5
   years). In terms of flood levels upstream the effect is clear.
-- **To keep the capacity**: in 5 years the loss from the original capacity is 1.00 million m³, about 7 % less than
-  without flushing (1.07 million m³), but it continues. The volume removed by one flush (0.09 million m³) is 0.3 times
-  what deposits in the rest of the year's floods (0.32 million m³) (Atkinson's sediment balance ratio SBR ≈ 0.3); to
-  stop the loss, the volume per flush has to be more than three times larger (longer full drawdown, flushing in larger
+- **To keep the capacity**: in 5 years the loss from the original capacity is 0.95 million m³, 14 % less than
+  without flushing (1.11 million m³), but it continues. The volume removed by one flush (0.10-0.11 million m³) is 0.3-0.4
+  times what deposits in the rest of the year's floods (0.31 million m³) (Atkinson's sediment balance ratio SBR ≈ 0.3-0.4);
+  to stop the loss, the volume per flush has to be about three times larger (longer full drawdown, flushing in larger
   floods). In the view of Atkinson (1996), this narrow reservoir, whose flushing width (181 m) exceeds the valley floor
   (140 m), can keep a capacity close to the original if flushing is continued long enough (a long-term capacity ratio
   LTCR near 1), but that presupposes SBR > 1.
@@ -217,20 +217,18 @@ case.
   in poorly consolidated ones, and sand deposits stand in near-vertical walls when drawn down and collapse when
   submerged again (Atkinson 1996). The channel width and the capacity recovered by flushing come out on the small side
   for this reason (see "Width of the channel cut by flushing" above).
-- **The gravel budget and the deposit below the dam are sensitive to details of the computation**: how much gravel
-  passes the dam and how much deposits below it change with details such as how the ledger of fines in the bed treats
-  deposits thinner than the exchange layer. In computations with the same terrain and inflow that change only this
-  treatment, the gravel that passed the dam in full-open flushing becomes 0.14 instead of 0.11 million m³, the deposit
-  below the dam 11,100 instead of 610 m³, and the gravel that passed the dam of the wide reservoir 0.062 instead of 0.041
-  million m³ (the gravel in the reservoir then decreases by 0.014 million m³ instead of increasing) (developer.md
-  §84.24, in Japanese). Read the deposit below the dam in the table and the increase of gravel in the wide reservoir
-  with this range in mind.
+- **The deposit below the dam is only indicative**: the gravel that passes the dam changes little with details of the
+  computation. When only the transport of the silt is changed (`f_scalar_flux = 0`), it becomes 0.164 instead of 0.155
+  million m³ in full-open flushing and 0.049 instead of 0.052 million m³ in the wide reservoir. The deposit below the dam
+  is the difference between the gravel that arrives and the gravel that is carried on downstream, and changes more easily:
+  15,000 instead of 11,000 m³ in full-open flushing and 1,200 instead of 340 m³ in the wide reservoir. Read the deposits
+  below the dam in the table with this range in mind.
 - **The chain of yearly flushing covers only 5 years (4 flushes)**: it does not reach the capacity that can be kept in
   the long run (the sustainable capacity).
 
 ## References
 
-- Suetsugu, T. (2022): Current state and future issues of dam sedimentation, Suiri Kagaku (Water Science), No. 388,
+- Suetsugi, T. (2022): Current state and future issues of dam sedimentation, Suiri Kagaku (Water Science), No. 388,
   pp. 23–56 (in Japanese).
 - Atkinson, E. (1996): The feasibility of flushing sediment from reservoirs. Report OD 137, HR Wallingford, UK.
 - Lai, Y. G., Huang, J. V. and Greimann, B. P. (2021): Best practices of numerically simulating hydraulic flushing –

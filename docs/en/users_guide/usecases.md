@@ -670,7 +670,7 @@ in Part I of the user's guide.
   the ground of its cells with prescribed bed motion (fn_bedmotion), continuing from the saved sedimentation state with
   f_state_restore = 2. Make the spillway crest two cells or more (with one cell the overflow is too large; if two cells are
   not possible, f_overfall = 1; [Overflow and free overfall](overflow.md#41-choosing-how-to-represent-a-levee-or-weir)).
-- Gravel as bed load f_fluvial (fluv_route = 1, fluv_stepcap = 1), silt as suspended load f_suspend with f_bedfines,
+- Gravel as bed load f_fluvial (fluv_slope = 1, fluv_stepcap = 1), silt as suspended load f_suspend with f_bedfines,
   decades with morfac.
 - The delta front is set by the angle of repose and is steeper than observed. Plunging turbid water (density currents)
   and stratification are not represented ([plunging turbid water in reservoirs](#uc-density-current)). Sorting by grain

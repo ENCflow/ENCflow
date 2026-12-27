@@ -9,8 +9,9 @@ does not leave a dry cell and is not carried onto ground higher than the water l
 is the supply limiter: in a cell where the bed load leaving through several edges at once exceeds the soil layer, the bed load of all
 edges leaving that cell is scaled down by the same ratio. With a dam-break flow in a straight channel between dry banks, the case
 checks that the bank ground does not move at all ($`z - z_0 = 0`$) and that the sum of the sediment volume in the closed domain stays
-at rounding level (1.9e-13 m·cell and 8.2e-14 m·cell; tolerance 1e-9), in a configuration with a thick soil layer and in one with
-only 0.5 mm of soil, where the supply limiter acts. The model is described in the chapter
+at rounding level (1.9e-13 m·cell and 5.5e-13 m·cell; tolerance 1e-9), in a configuration with a thick soil layer and in one with
+only 0.5 mm of soil, where the supply limiter acts. The two configurations also distribute the bed load in different ways, both
+chosen so that the banks would move without the bank-face rules. The model is described in the chapter
 [Sediment and landform change](../../../docs/en/users_guide/geomorph.md#bedload-f_fluvial) and in §3 of the
 [notes on sediment transport](../../../docs/en/users_guide/sediment.md#3-bedload-f_fluvial).
 
@@ -50,10 +51,10 @@ row of the channel. (d) List of configurations and common parameters.
 | Time | Δt = 0.05 s for 60 s (1200 steps). Landform update every step, morfac 1 |
 | Output | Final `save*/state.dat` (double precision; read by the checks and the figures), text output at t = 0 and 60 s, maximum depth of the run `H9999.txt` |
 
-| Configuration | Soil depth $`s_{d0}`$ | Criteria |
-|---|---|---|
-| `param.txt` | 10 m (thick enough that the supply limiter never acts; `save/`, `result/`) | 1 to 5 |
-| `param_thin.txt` | 0.5 mm (the supply limiter acts; `save_thin/`, `result_thin/`) | 1 to 5 |
+| Configuration | Soil depth $`s_{d0}`$ | Distribution of the bed load over the 8 directions | Criteria |
+|---|---|---|---|
+| `param.txt` | 10 m (thick enough that the supply limiter never acts; `save/`, `result/`) | Geometric pass widths (`fluv_route = 0`) | 1 to 5 |
+| `param_thin.txt` | 0.5 mm (the supply limiter acts; `save_thin/`, `result_thin/`) | Default (along the water discharge) with the bed-slope term (`fluv_slope = 1`) | 1 to 5 |
 
 The constants of the terrain and the initial depth are in `make_init.py`, and `Check_bankface.py` imports the same constants
 (the `make_init.py` of test/berode has the same contents). $`s_{d0}`$ is written in two places, as `sd0` in `param*.txt` and as the
@@ -72,10 +73,25 @@ q_{b*} = 17\,\tau_*^{3/2}\left(1 - \frac{\tau_{*c}}{\tau_*}\right)\left(1 - \sqr
 q_b = q_{b*}\sqrt{s\,g\,d_{50}^3}
 ```
 
-It is 0 for $`\tau_* \le \tau_{*c}`$. The transport through edge k is $`Q_k = q_b\,(u_e/\lvert\mathbf{V}\rvert_e)\,L_k`$, the rate times
-the projection of the flow direction on the edge normal $`u_e/\lvert\mathbf{V}\rvert_e`$ and the passage width $`L_k`$. On an edge
-between a channel cell and a dry bank cell the averaged depth is half the channel depth, so without the rules bed load would be
-computed from an apparent shear stress.
+It is 0 for $`\tau_* \le \tau_{*c}`$. The two configurations distribute the bed load over the edges in different ways (§3 of the
+[notes](../../../docs/en/users_guide/sediment.md#3-bedload-f_fluvial)). The first formula for the transport $`Q_k`$ of edge k belongs to
+the thick soil (geometric pass widths), the second to the thin soil (along the water discharge, with the bed-slope term).
+
+```math
+Q_k = q_b\,\frac{u_e}{\lvert\mathbf{V}\rvert_e}\,L_k
+```
+
+```math
+Q_k = \frac{q_b}{q_{w,e}}\,Q_{w,k} - q_b\,L_k\,\gamma\,\frac{z_n - z_c}{d_k},
+\qquad
+\gamma = \sqrt{\frac{\tau_{*c}}{\mu_s\,\mu_k\,\tau_*}}
+```
+
+On an edge between a channel cell and a dry bank cell $`q_b`$ is computed too, from an apparent shear stress with half the depth and
+velocity of the channel. No water flows through this edge ($`Q_{w,k} = 0`$), so the term along the water discharge is 0. With the
+geometric widths, the velocity along the channel has a component $`u_e`$ normal to the diagonal edges, and with the bed-slope term the
+step $`z_n - z_c`$ between bank and channel drives bed load from the bank into the channel. Without the following rules these two would
+move the soil of the banks.
 
 **Blocking at bank faces.** Call the cell that the bed load of edge k leaves the supplier u and the cell it enters the receiver r.
 Bed load is taken to roll on the bed surface, and the transport of an edge is set to 0 when either of the following holds.
@@ -147,7 +163,10 @@ not move. $`(s_d - s_{d0}) - (z - z_0)`$ is 0 apart from rounding.
 | s | Submerged specific gravity of the sediment (`fluv_sgrav`) | − |
 | $`d_{50}`$ | Representative grain size (`fluv_d50`) | m |
 | $`q_{b*}`$, $`q_b`$ | Dimensionless transport rate and transport per unit width (solid volume) | −, m²/s |
-| $`Q_k`$, $`L_k`$, $`u_e`$ | Transport through edge k, passage width, velocity component normal to the edge | m³/s, m, m/s |
+| $`Q_k`$, $`L_k`$, $`u_e`$ | Transport through edge k, pass width, velocity component normal to the edge | m³/s, m, m/s |
+| $`Q_{w,k}`$, $`q_{w,e}`$ | Water discharge through edge k, mean of the sizes of the discharge per unit width of the cells on the two sides | m³/s, m²/s |
+| $`z_c`$, $`z_n`$, $`d_k`$ | Ground elevation of the cells before and behind edge k, distance between their centres | m |
+| γ, $`\mu_s`$, $`\mu_k`$ | Coefficient of the bed-slope term, coefficients of static and dynamic friction (defaults 1.0 and 0.45) | − |
 | u, r | Supplier (upwind) and receiver cells of an edge | − |
 | $`d_d`$ | Depth threshold for a dry cell (`dd`) | m |
 | $`V_c`$, $`f_c`$ | Bed load leaving cell c and its scaling factor | m³/s, − |
@@ -204,7 +223,7 @@ maximum depth of the run. (f) Values of criteria 1, 3 and 4. Grey is the pass ra
 | Configuration | (1) volume sum (m·cell) | (2) bank maximum (m) | (3) co-update difference (m) | (4) channel maximum (m) | (5) soil minimum (m) |
 |---|---|---|---|---|---|
 | Thick soil (10 m) | 1.901e-13 | 0 | 1.776e-15 | 1.135e-2 | 9.989 |
-| Thin soil (0.5 mm) | 8.171e-14 | 0 | 4.025e-14 | 6.042e-3 | 0 |
+| Thin soil (0.5 mm) | 5.489e-13 | 0 | 3.847e-14 | 6.166e-3 | 0 |
 | Threshold | < 1e-9 | = 0 | < 1e-10 | > 1e-4 | ≥ 0 |
 
 - Banks: the maximum depth of the run is 1.035 m in the channel (just before the east wall; `H9999.txt`). In every column the bank
@@ -217,23 +236,34 @@ maximum depth of the run. (f) Values of criteria 1, 3 and 4. Grey is the pass ra
   also gains up to 3.75 mm. Scour and deposition are 1.493 m³ each (sum of the change of z; the solid volume is 1 − λ times this), and
   the volume sum (criterion 1) is of order 1e-13 of that, about 107 spacings of a double-precision z (1.8e-15 m). Neither the supply
   limiter nor the `fluv_dzmax` cap acts (no warnings at the end).
-- Thin soil: at x = 2 to 51 m (i = 3 to 51) the soil is nearly used up (4.1 μm or less remains), and in 380 of these cells at x = 13
-  to 51 m ($`s_d \le 10^{-12}`$ m; 377 cells exactly 0) the bedrock is bare. The bed goes down to the bedrock surface
-  ($`z - z_0 = -0.5`$ mm) and stops, and the transported sediment settles at the east wall at x = 55 to 60 m (up to 6.04 mm; the value
-  of criterion 4) and at the west wall at x = 0 to 2 m. Scour and deposition are 0.248 m³ each, 83 % of all the soil in the channel
-  (600 cells × 0.5 mm = 0.300 m³). The supply limiter acts 325,714 times (cell × update; 45 % of the 600 channel cells × 1200
+- Thin soil: at x = 2 to 51 m (i = 3 to 51) the soil is nearly used up (4.4 μm or less remains), and in 384 cells at x = 12 to 52 m
+  ($`s_d \le 10^{-12}`$ m; 381 cells exactly 0) the bedrock is bare. The bed goes down to the bedrock surface
+  ($`z - z_0 = -0.5`$ mm) and stops, and the transported sediment settles at the east wall at x = 55 to 60 m (up to 6.17 mm; the value
+  of criterion 4) and at the west wall at x = 0 to 1 m. Scour and deposition are 0.252 m³ each, 84 % of all the soil in the channel
+  (600 cells × 0.5 mm = 0.300 m³). The supply limiter acts 320,163 times (cell × update; 44 % of the 600 channel cells × 1200
   updates), and the warning about the cut at the bedrock surface (printed when the discarded volume exceeds 1e-9 m³) does not appear.
 - Co-moving update (criterion 3): with thick soil the difference is 1.8e-15 m (1 spacing of z) in 1 cell and exactly 0 in the other
   cells. Both z (9.88 to 12.00 m) and $`s_d`$ (9.989 to 10.008 m) lie between 8 and 16, where the spacing of doubles is the same, so
   adding the same Δz almost always rounds the same way. With thin soil the spacing of $`s_d`$ is finer, and the rounding of z
-  accumulates over 1200 updates to 4.0e-14 m (about 23 spacings of z).
-- The bed change is nearly symmetric about the centre line of the channel; rows j and 21 − j differ by 5.3e-9 m or less (not judged;
+  accumulates over 1200 updates to 3.8e-14 m (about 22 spacings of z).
+- The bed change is nearly symmetric about the centre line of the channel; rows j and 21 − j differ by 5.0e-9 m or less (not judged;
   the cause of the deviation from symmetry has not been isolated).
-- Computations not in Run.sh (values from running the same 2 configurations with code that has neither R1, R2 nor the supply limiter;
-  0.39 mm and 0.57 m³ are also recorded in developer.md §84.2): the $`\max\lvert z - z_0\rvert`$ of the dry banks is 0.39 mm (thick
-  soil) and 0.50 mm (thin soil), and the volume sum of the thin soil is 0.95 m·cell (0.57 m³ of solid volume; the records do not
-  break the discrepancy down, and it is not isolated here), so criteria 1 and 2 fail. In a configuration with a discharge of
-  8 m³/s through the same channel for 120 s, the ground of the dry banks moves by up to 3.9 cm (developer.md §84.2).
+
+**Runs without the rules (not in Run.sh).** Taking the rules out of the program one at a time and running the same settings gives the
+following bank maxima (criterion 2) and volume sums (criterion 1). Bold values fail.
+
+| Rule taken out | Thick soil: bank maximum | Thin soil: bank maximum | Thin soil: volume sum |
+|---|---|---|---|
+| None | 0 | 0 | 5.5e-13 m·cell |
+| R1 (a dry cell supplies nothing) | **5.81 mm** | **0.50 mm** | 2.0e-13 m·cell |
+| R2 (no transport onto ground at or above the supplier's water level) | **6.61 mm** | 0 | 5.5e-13 m·cell |
+| R1 and R2 | **1.17 mm** | **0.50 mm** | 2.0e-13 m·cell |
+| Supply limiter | 0 | 0 | **0.99 m·cell** |
+
+- With thin soil and without R1 the soil of the banks is used up (0.50 mm = the soil depth). Taking out R2 changes nothing there, because
+  the bed-slope term does not drive bed load up onto the higher bank; R2 is checked by the configuration with thick soil.
+- With the default distribution and no bed-slope term, taking out R1 and R2 does not change the results: no water flows through the bank
+  faces, so their bed load is 0 anyway. That setting would pass even with broken rules and is therefore not used for the checks.
 
 ## Limitations
 
@@ -247,6 +277,8 @@ maximum depth of the run. (f) Values of criteria 1, 3 and 4. Grey is the pass ra
   terrain and flow is [test/berode](../../berode/en/README.md).
 - R1 and R2 are ENCflow's own simplification that bed load "does not leave a dry cell and does not climb above the water level"; the
   accuracy of the transport itself near the banks is not checked.
+- The bed-slope term of the thin-soil configuration (`fluv_slope = 1`) is there to drive bed load from the banks into the channel. Its
+  effect itself is not judged here ([test/bendsed](../../bendsed/en/README.md)).
 - The supply limiter scales all outflows of a cell by the same ratio, so the split of the outflow between directions stays at the
   ratio before the limiter.
 - The domain is closed, so outflow through open boundaries and sediment feed are not exercised
@@ -279,7 +311,7 @@ bank and channel (between rows 5 and 6 and between rows 15 and 16) are band boun
 | `save*/state.dat` | Final state (double precision; read by the checks and the figures) |
 | `save*_serial/` | Serial saves copied by `Run.sh` (for the byte comparison of `Run_MPI.sh`) |
 | `result*/` | Text output at t = 0 and 60 s, maximum depth of the run `H9999.txt`, `Log.txt` (Figure 2 (e) reads `Z0000.txt` and `H9999.txt`) |
-| `Screen.log` | Screen output (including the warning with the count of the supply limiter) |
+| `Screen.log` | Screen output (without the warning with the count of the supply limiter, which goes to standard error) |
 
 ## Related documents
 

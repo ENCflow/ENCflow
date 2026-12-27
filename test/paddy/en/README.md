@@ -520,9 +520,9 @@ range, and open markers are items whose value is 0 or below $`10^{-8}`$. * marks
 | 8. difference of wq_vs from the continuous solution vs prediction | 2.894e-6, 7.234e-7 (difference from the prediction 6.3e-6*, 3.5e-6*) | 1e-2 |
 | 8. balance of wq.csv (largest over all configurations; catch_wq) | 5.5e-8 | 1e-6 |
 | 9. conservation of solids in sed_tw | 8.0e-10* (14.400000012 m³) | 1e-6 |
-| 9. total bed change of the plot in b_sed | 7.7e-11 m (movement inside the plot 1.82e-2 m) | 1.9e-8 m |
-| 9. total bed change of the plot in b_taueff | 2.4e-12 m (movement inside the plot 1.48e-3 m) | 2.5e-9 m |
-| 9. total bed change of the plot in b_bmix | 3.0e-11 m (movement inside the plot 1.34e-2 m) | 1.4e-8 m |
+| 9. total bed change of the plot in b_sed | 1.9e-11 m (movement inside the plot 1.90e-2 m) | 2.0e-8 m |
+| 9. total bed change of the plot in b_taueff | 5.1e-12 m (movement inside the plot 1.55e-3 m) | 2.6e-9 m |
+| 9. total bed change of the plot in b_bmix | 2.4e-11 m (movement inside the plot 1.40e-2 m) | 1.5e-8 m |
 | 10. substance dropped on the field surface / ratio of concentrations in wq_kd | 1.5e-6 / 3.1e-4 | 1e-4 / 1e-3 |
 | 10. substance / water vs $`c_d`$, ratio vs $`f_d`$ in wq_bkd | 2.6e-4, 2.6e-4 (5 intervals) | 1e-3 |
 | 11. ponding depth, rain and catch of catch, catch_tw | 9.3e-14 | 1e-9 |
