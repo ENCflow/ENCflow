@@ -366,8 +366,8 @@ Pass or fail is decided by the comparison with the reference (item 1), `Check_wf
 `Run.sh` (items 9 and 10). `Run_MPI.sh` compares the base with the serial reference under the same rule, runs stir, bed, closed, storm,
 calm, turb and the restart on N ranks with the same checks, and compares the distributions of stir, bed, closed and turb (Z, H, u, Hs
 `*9998.bil`) byte for byte with a 1-rank run of the same binary. The reference is regenerated with `./Run.sh -u` only after a human
-has checked the results (absolute rule 1 of CLAUDE.md). CI runs it on every push serially and with MPI (np = 2), and nightly
-serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
+has checked the results (absolute rule 1 of CLAUDE.md). The nightly CI runs it serially, with MPI (np = 1, 2, 4) and with a
+`-fcheck=all` build (it is not in the CI on every push, because it takes long).
 
 | File | Content |
 |---|---|

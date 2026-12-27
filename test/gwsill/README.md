@@ -232,7 +232,8 @@ make
 python3 Fig.py      # 図 1・2 を figs/ に描く(英語版は python3 Fig.py en で en/figs/ に)
 ```
 
-合否は `Check_gwsill.py` が判定します(reference との比較はしない)。毎 push の CI が、逐次と MPI(np = 2)で回します。
+合否は `Check_gwsill.py` が判定します(reference との比較はしない)。夜間の CI が、逐次と MPI(np = 2)で回します
+(時間が長いので、毎 push の CI には入っていません)。
 
 | ファイル | 内容 |
 |---|---|

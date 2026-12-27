@@ -324,8 +324,8 @@ python3 Fig.py      # 図 1〜4 を figs/ に描く(英語版は python3 Fig.py 
 合否は、reference との比較(項目 1)と `Check_wfsed.py`(項目 2〜8)、`Run.sh` の中の比較(項目 9・10)で決めます。`Run_MPI.sh` は、
 基本を逐次の reference と同じ規則で比べ、stir・bed・closed・storm・calm・turb と再開を N ランクで回して同じ判定を行い、
 stir・bed・closed・turb の分布(Z・H・u・Hs の `*9998.bil`)を同じバイナリの 1 ランクの計算とバイト単位で比べます。reference は、
-人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。CI は、毎 push で逐次と MPI(np = 2)、夜間に
-逐次・MPI(np = 1・2・4)・`-fcheck=all` のビルドで回します。
+人間が結果を確かめてから `./Run.sh -u` で作り直します(CLAUDE.md の絶対規律 1)。CI は、夜間に逐次・MPI(np = 1・2・4)・
+`-fcheck=all` のビルドで回します(時間が長いので、毎 push の CI には入っていません)。
 
 | ファイル | 内容 |
 |---|---|

@@ -347,8 +347,8 @@ Pass or fail is decided by the comparison with the reference (item 1), by `Check
 comparisons inside `Run.sh` (items 10 and 11). `Run_MPI.sh` runs long, rot, cur, diff, rotdiff, mix and the restart on N
 ranks with the same criteria, and compares the distributions and `wavefield.csv` of rot, cur, diff, rotdiff, mix and mask
 byte for byte with a 1-rank run of the same binary. The reference is rebuilt with `./Run.sh -u` only after a human has checked
-the results (absolute rule 1 of CLAUDE.md). The CI runs the case on every push serially and with MPI (np = 2), and nightly
-serially, with MPI (np = 1, 2, 4) and with a `-fcheck=all` build.
+the results (absolute rule 1 of CLAUDE.md). The nightly CI runs the case serially, with MPI (np = 1, 2, 4) and with a
+`-fcheck=all` build (it is not in the CI on every push, because it takes long).
 
 | File | Contents |
 |---|---|
