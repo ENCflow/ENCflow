@@ -81,9 +81,9 @@ module subroutine adv_init(p, g, b)
         tx_mod%ksa = [ 4, 0, 5, 0, 0, 4, 0, 5 ]
       end if
       ! 開いたリンクの通過幅は、向きによって違う(縦横比 2 で、x・y・斜めの向きが 0.83:3.41:0.66)。リンクの流量・幅を比べる
-      ! 3 か所(stream_share の θ_l、line_flow、arrival_excess の c_l)は、この違いを除いて比べる(§256.2)。wop は、開いた
-      ! リンクに使う幅で、正方形のセルの通過幅の平均。正方形の大きさは、斜めの 1 セル幅の水路の幅 dx·dy/dr が同じになる
-      ! ようにとる(1 辺 √2·dx·dy/dr)
+      ! 4 か所(stream_share の θ_l、line_flow、path_value の寄せる度合い、arrival_excess の c_l)は、この違いを除いて比べる
+      ! (§256.2)。wop は、開いたリンクに使う幅で、正方形のセルの通過幅の平均。正方形の大きさは、斜めの 1 セル幅の水路の幅
+      ! dx·dy/dr が同じになるようにとる(1 辺 √2·dx·dy/dr)
       tx_mod%wop = g%dx * g%dy / dr * (sqrt(2.0) * (1.0 - opt%p_diagratio) + opt%p_diagratio) / 2
       ! f_advection_diagonal = 1(§252): 軸リンクの、斜めのエッジの線への射影(x の向き dx²/dr²、y の向き dy²/dr²。和は 1)
       if (opt%adv_diagonal) then
@@ -2889,8 +2889,8 @@ contains
     if (qsea > 0.0) e = e * ((qin + qun) / (qin + qun + qsea))
   end function
 
-  ! 到着した水の速さの換算(arrival_excess の c_l)に使う、セル (ci, cj) の l 近傍への連結の幅 (m)。正方形のセルでは、通過幅
-  ! (wlk8)そのもの。正方形でないセルの扱いは developer.md §256.2(ENCflow 独自)。
+  ! 向きの違う連結を比べるとき(arrival_excess の c_l と、path_value の寄せる度合い)に使う、セル (ci, cj) の l 近傍への
+  ! 連結の幅 (m)。正方形のセルでは、通過幅(wlk8)そのもの。正方形でないセルの扱いは developer.md §256.2(ENCflow 独自)。
   !   - 両側が開いた連結の通過幅は、向きによって違う(縦横比 2 で、x・y・斜めの向きが 0.83:3.41:0.66)。開いた水面では、流れの
   !     幅の違いではないので、そのまま比べると、一様な流れでも「広い連結へ出て遅くなる」と数えて、流れに余分な抵抗が付く。
   !   - 両側を壁・高い地盤に塞がれた 1 セル幅の水路では、連結の幅は水路の幅そのもの(x・y・斜めの向きで dy・dx・dx·dy/dr)で、
@@ -2943,6 +2943,9 @@ contains
   !   軸と斜めが交互に並ぶ河道で幅の違いが加減速に数えられ、等流の水深が ±6〜9 % 動く(§110.6 の試作 1)。
   ! - f を 2 度掛ける: 流入のうちこの辺へ出る分(f Q_in)を取り、中立から寄せる度合いにも f を使う。本流の
   !   横から河岸へあふれる辺(f ≪ 1)は中立のまま(本流の運動量を持ち込まない。§102 の旧 2 の失敗の型)。
+  !   正方形でないセルでは、寄せる度合いの f だけを、比べるための幅 W(conv_width)に直した流量 Q_l W_l / w_l(w_l は通過幅)の
+  !   割合で取る(§256.2)。実流量の割合のままだと、開いた水面で、通過幅の広い向きの辺だけが強く寄り、段波の前線で、流れの
+  !   向きが曲がる(縦横比 2 のセルの、長い辺から 15〜30° の向きの段波で、前線に沿う偽の流れが後ろの流速の 1 %)。
   ! - この式は、流出のうち流入で賄われない分(面のセルの貯留・湧き出し・降雨から出る水)を「静止から動き出す
   !   水」と数える(r = Q_in / Q_out とすると ū_p − u_e = f u_e (r h_e / h̆_in − 1))。池の出口では正しく、流出が
   !   流入を上回ると強まり、下回ると弱まる(池の水位の揺れを抑える向き)。しかし、流入のリンクがほとんど
@@ -2978,7 +2981,7 @@ contains
     real, intent(in) :: sg            ! σ(面 c で +1、面 n で −1)
     real, intent(in) :: ue0           ! この辺の流速 u_e(c → n が正)
     real :: u
-    real :: cq(1:8), cs(1:8), cm(1:8), co(1:8), ca(1:8)
+    real :: cq(1:8), cs(1:8), cm(1:8), co(1:8), ca(1:8), cn(1:8)
     real :: q, qin, qs, qm, qout, qsea, qe, qth, we, den, fsh, wgt, se, he, hlim, beta
     integer :: l, mi, mj, oi, oj
     logical :: sea, tin
@@ -3041,6 +3044,13 @@ contains
     ! 中立から寄せる度合い: f ×(流入が流出の ε 倍に満たなければ、その比)×(流入のうち海セルからでない割合)。
     ! 割り算は qin < qth のときだけ(qth > qin > 0。商は 1 未満)
     wgt = fsh
+    if (tx%rect) then                 ! 正方形でないセル: 通過幅を、比べるための幅に直した流量の割合
+      do l = 1, 8
+        cn(l) = 0.0
+        if (co(l) > 0.0) cn(l) = co(l) * (conv_width(ci, cj, l) / wlk8(ci, cj, l))
+      end do
+      wgt = cn(kout) / (((cn(2) + cn(7)) + (cn(4) + cn(5))) + ((cn(1) + cn(8)) + (cn(3) + cn(6))))
+    end if
     qth = opt%p_adv_donor_eps * qout
     if (qin < qth) wgt = wgt * (qin / qth)
     if (opt%adv_stream) then

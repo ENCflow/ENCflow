@@ -12,7 +12,7 @@ the axes of the grid: a uniform flow oblique to the grid, and a channel one cell
 **On elongated cells the errors stay about the same as on square cells.** In the plane dam break, the error of the distance
 travelled by the bore is −1.0 to +1.1 % on cells with an aspect ratio of 4, against +1.0 % on square cells. In the circular
 dam break it is, depending on the direction, −3.2 to +0.3 % on cells with an aspect ratio of 4, against −4.6 to +0.9 % on
-square cells. The discharge of the river is 0.995 to 0.997 times the Manning formula at each of the aspect ratios 1, 4 and 8.
+square cells. The discharge of the river is 0.995 to 0.996 times the Manning formula at each of the aspect ratios 1, 4 and 8.
 The oblique uniform flow keeps its depth and velocity on cells with aspect ratios of 2 and 4. The depth at the upstream end of
 the channel with bends agrees within 2 % with a computation without bend losses.
 
@@ -111,7 +111,9 @@ speed of the water that arrives; [momentum advection](../../../docs/en/users_gui
 they are mistakes a link in a uniform flow for a thin flow, or for a flow that slows down as it enters a wider opening, and adds a
 resistance that does not exist. They are therefore compared as follows (ENCflow's own rule).
 
-- **Discharges** are compared after dividing them by the passage width of the open link.
+- **Discharges** are compared after dividing them by the passage width of the open link. The degree to which the velocity of a
+  face is pulled towards the speed of the arriving water (the share of the edge in the flow out of the face cell) is the
+  exception: its discharges are first converted to those through the “width” of the next item. In open water the two are the same.
 - **Widths** of links in open water are given one value in every direction ($`0.586\,\Delta x \Delta y / L`$). In a channel one cell
   wide with land on both sides, the width of a link is the width of the channel itself ($`\Delta y`$ eastward, $`\Delta x`$ northward and
   $`\Delta x \Delta y / L`$ diagonally). For a link closed on one side only, the degree of closure gives a straight-line interpolation
@@ -199,8 +201,8 @@ peak is there on square cells too and does not depend on the aspect ratio.
 | Cells (east-west × north-south) | Distance travelled by the bore | Depth behind the bore | Velocity behind the bore |
 |---|---:|---:|---:|
 | 2 m × 2 m | −4.6 to +0.9 % | +0.1 to +0.9 % | −0.9 to +1.9 % |
-| 4 m × 1 m | −3.2 to +0.3 % | −1.0 to +2.9 % | −0.8 to +3.5 % |
-| 1 m × 4 m | −3.2 to +0.3 % | −1.0 to +2.9 % | −0.8 to +3.5 % |
+| 4 m × 1 m | −3.2 to +0.3 % | −1.0 to +3.0 % | −0.9 to +3.6 % |
+| 1 m × 4 m | −3.2 to +0.3 % | −1.0 to +3.0 % | −0.9 to +3.6 % |
 
 On square cells the bore is fast along the axes of the grid and lags by 4.6 % at 45°. On cells with an aspect ratio of 4 it lags by 3.2 %
 in the direction of the long side, and stays within 0.3 % of the solution in the direction of the short side. The run with east-west and
@@ -215,8 +217,8 @@ north-south swapped gives the same value in every cell.
 | Cells (along the flow × across) | Aspect ratio | Discharge ÷ formula | Ratio of each column |
 |---|---:|---:|---:|
 | 4 m × 4 m | 1 | 0.995 | 0.968 to 1.046 |
-| 16 m × 4 m | 4 | 0.997 | 0.977 to 1.021 |
-| 32 m × 4 m | 8 | 0.997 | 0.984 to 1.012 |
+| 16 m × 4 m | 4 | 0.996 | 0.976 to 1.021 |
+| 32 m × 4 m | 8 | 0.996 | 0.983 to 1.012 |
 
 The shallow side carries more than the formula and the deep side less. This comes from the mixing between the columns, and it is
 smaller on cells that are longer along the flow.
@@ -257,7 +259,7 @@ river width is given, the width does not depend on the direction, and the depths
   where the bore crosses, the discharge counted on the lateral faces of the advection term of a diagonal edge does not agree with the
   water balance. The size of the lag for each strength of the bore is given in [the scheme of the advection term](../../../docs/en/users_guide/advection.md#445-limits-of-the-default-rules) §4.4.5.
   With `f_advection_diagonal = 1` of the advection term (tested in [test/obliquebore](../../obliquebore/en/README.md)), the difference in
-  the distance travelled by the circular bore becomes −1.3 to −0.8 % on square cells of 2 m and −3.3 to +0.2 % on 4 m × 1 m cells (the
+  the distance travelled by the circular bore becomes −1.3 to −0.8 % on square cells of 2 m and −3.2 to +0.2 % on 4 m × 1 m cells (the
   tables and figures of this page are for the default 0).
 - **Aspect ratios are confirmed only up to 8** (up to 4 except for the river). Before using more elongated cells, compare with a run on
   square cells.

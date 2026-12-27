@@ -158,11 +158,11 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "64d74df7ac40669cd639a202102a760045f54e579cf9a134cf1e4ae4eb2c6de2",
-      "target_sha256": "264fa9240f4a947697df014e23d6f57b6cffe6ad5c7b0b2aba5e541213d748b0",
+      "source_sha256": "df2c99deaa7d4b99baeff37371fa52269e686dbac88fefc7d47e665a59735eae",
+      "target_sha256": "78dbdf2bc272952ced6930b39c7681b819e3c42078c554e063fa3a7d1c3e1f2a",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/advection_dispersion.md",
@@ -752,11 +752,11 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "42d76348cfcdba3e8f500a0269bfb81457abba5f2d2ad06d3aae09fcd0b57a5a",
-      "target_sha256": "e59c8c728e9c0daf259f1b6e120c8b683af0658f028e00fb52d2b1e5f7518030",
+      "source_sha256": "4f7e1862aa0f2df0006dcc81012bfd74c1563a9f15e8c4099cc662f1ce55a2c6",
+      "target_sha256": "3440c5f64fba61364aff8efd6058f34b3056ef4f1096b406319577c273cddcb9",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/windows.md",
@@ -10094,11 +10094,11 @@
     {
       "source": "test/obliquebore/README.md",
       "target": "test/obliquebore/en/README.md",
-      "source_sha256": "b231a47d400ad2060f95f69486863e36865aea6baa740b7a37240cd3ea0df9d4",
-      "target_sha256": "054f777d4da5538bbafc0a8e4353cc2636d1b84efa43e271450ebb6b79befc94",
-      "reviewer": "Claude (Claude Code session; compared the whole page, sentence by sentence)",
+      "source_sha256": "228beb5829c3697aca5f6751c0198b4eb85bd1edab752b274befb030d64597fe",
+      "target_sha256": "6331ae125c7a2f81e7e0155e6e7ae61ad7aff6f3e32efd9c34e37e3a55979e4e",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/openside/README.md",
@@ -10301,11 +10301,11 @@
     {
       "source": "test/rectcell/README.md",
       "target": "test/rectcell/en/README.md",
-      "source_sha256": "089939fb942ef11bd2f60413aeb435344ea6408c94d26f66b61b7af3924e82c6",
-      "target_sha256": "bec92a160b334e66600500a17077567472730e4c0ed522eec57dc99975095a97",
+      "source_sha256": "fdf838a09dd7ae9b1f2e7ebfdfd864e0699e3158c7c93ac376850483d2e3fbb4",
+      "target_sha256": "222f7a6928bc6952d5bff657811088fa863f48421f685f71c44d3e262959042f",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/repose/README.md",

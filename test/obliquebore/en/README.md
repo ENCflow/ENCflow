@@ -100,7 +100,7 @@ $`s_0`$, $`u_{n0}`$ and $`u_{t0}`$ are the values of the solution, and $`S`$, $`
 still water and the depth and the velocity behind it. The speed is the slope of a straight line fitted to the positions at every second
 from 4 to 10 s. The values behind the front are averages from 8 to 16 m behind it after 10 s.
 
-The tolerances are the largest errors with `f_advection_diagonal = 1` (1.4 % for the speed and the values behind the front; 0.7 %, 2.9 % and
+The tolerances are the largest errors with `f_advection_diagonal = 1` (1.4 % for the speed and the values behind the front; 0.6 %, 2.9 % and
 0.5 % for the velocity along the front; 1.4 % for the variation with the direction) plus a margin. For the configurations with
 the default 0 the same values are printed but not judged. If they were, all three flows would fail.
 
@@ -147,10 +147,10 @@ itself.
 
 | Configuration | `f_advection_diagonal` | Speed of the front (%) | Depth behind the front (%) | Velocity along the front (% of the velocity behind the bore) |
 |---|---:|---:|---:|---:|
-| 4 m × 2 m, 30° | 1 | −0.1 | −0.1 | +0.5 |
-| 4 m × 2 m, 30° | 0 (default) | −3.3 | −1.7 | −2.8 |
-| 4 m × 2 m, 60° | 1 | +1.0 | −0.9 | +0.7 |
-| 4 m × 2 m, 60° | 0 (default) | −1.8 | +0.3 | +5.4 |
+| 4 m × 2 m, 30° | 1 | −0.2 | 0.0 | 0.0 |
+| 4 m × 2 m, 30° | 0 (default) | −0.6 | +0.2 | −3.6 |
+| 4 m × 2 m, 60° | 1 | +0.9 | −0.9 | +0.6 |
+| 4 m × 2 m, 60° | 0 (default) | −0.4 | +0.2 | +2.9 |
 
 The run at 60° on 2 m × 4 m cells gives the same value in every cell as the run at 30° on 4 m × 2 m cells (east-west and north-south
 swapped).
