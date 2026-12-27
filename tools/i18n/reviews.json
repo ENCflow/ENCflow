@@ -31,8 +31,8 @@
     {
       "source": "bmi/README.md",
       "target": "bmi/README.en.md",
-      "source_sha256": "9355468cbe688bf21ecc2df68003f7515c36d7713cf6f67c76db138b27d6537a",
-      "target_sha256": "6747d566a159c7a676c0f664b43b2c353600908e08fa9840b325f0974ff66811",
+      "source_sha256": "82898c7fdc64d9590fdf36b05b4119ea5b691d054d7ac7a95842e6713c5e7c38",
+      "target_sha256": "f965517c356e52b4b6be64c5907f68fe251876d3f570b8718591ce8c22ae0d69",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -58,8 +58,8 @@
     {
       "source": "docs/comparison.md",
       "target": "docs/en/comparison.md",
-      "source_sha256": "bc50ebf5034c37076129bd02766960b3c076d4f0d21b90bfb40d9ed8daf6614c",
-      "target_sha256": "9280f33ba1cb1fdbf14e6a3d2d8906cd86e93f245b97d2a88a2a237f5b44f05e",
+      "source_sha256": "a580407572e932ed8ceeb53dd27d62bf77560c142f21546b5a5cb2ab4fa6d957",
+      "target_sha256": "e5b546f9d0a927a2d9ee7adc3895be94a6d0ce2408822fdb1d422697e7e7128c",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -212,8 +212,8 @@
     {
       "source": "docs/users_guide/bldgdebris_models.md",
       "target": "docs/en/users_guide/bldgdebris_models.md",
-      "source_sha256": "d5d80c598f86eb07448cf4ff49d595e4c11bb6653585bec7253d78f6142fd4e6",
-      "target_sha256": "884a55e138f73e3f5ff89a107c673c2e0b5b99aa5401581ea63a1fa9b8ac529f",
+      "source_sha256": "5f99dae08c7ae18dd8c526df51dd1eded831ed0c0278119001f88350dce4c108",
+      "target_sha256": "541c9b72a3ea2f280f19d6af68bc8eacb59d41b7a435b95388a54133bad9eb4a",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -671,9 +671,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "d6583e86cb20971326d9e33bbb7d8f2e2448dbeb8def771a909f614e9193f7a5",
-      "target_sha256": "fa91a18375d43d1af40296e13a204f49b79128b2e73870b792289e9fb0d2ea96",
-      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the bullet on giving the sea level or observed groundwater levels to stage cells",
+      "source_sha256": "bb93ac690c66039a39da8ac7be87eea79ace872530d64b5c7e23eced308899e9",
+      "target_sha256": "cb81c20510eaa153b4761c7a8ea6e107c6d87062c2669f010c2720bc58dc4399",
+      "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -752,9 +752,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "956e2f533a61d50341989cc4c0f639c91b914fcf2d270a5fa036824d3de4a53b",
-      "target_sha256": "875d62ba4582ad6024ccfef1865df1895fec283c83e2755801f7b5e07f825c2c",
-      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the introduction of section 3 and the row of the subsurface dam in Okinawa",
+      "source_sha256": "9d04df151220151d3ba3cc5755762cfa3207e4b9486ff42b4fba5d280cc63ef2",
+      "target_sha256": "e639d31745aeec1af16ba8b8d86051df3f5ad8a234837be9da777f464365bc92",
+      "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -1049,9 +1049,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "e8102cad531e50d1ebdf4eb6f233898c9c9926ab0e8607dfa1187a6732db123d",
-      "target_sha256": "ee8896b64c368c17075812580fb921ae2790be62d94dc9e20f6aa2e1db0e410e",
-      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the row of subsurface_dam and its line in the list of chained processes",
+      "source_sha256": "e6b70385656e8e05b36805950a05baf6ef085a7e839255a297c81ad9ea6e5a07",
+      "target_sha256": "6a4eb9d555015df11b2ba8168992d7b42749bde02ae884f35426b22255acec8c",
+      "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -4811,8 +4811,8 @@
     {
       "source": "examples/moored_ship/README.md",
       "target": "examples/moored_ship/en/README.md",
-      "source_sha256": "68105f21f081dccafefa31b9c039b019c380dee13bcb29a11257014fe111998d",
-      "target_sha256": "a8cf6c61e9e8da06d4d1c3d79230ef8eee9f6840f3e0d3318ebd7756e43ced2f",
+      "source_sha256": "96c338efee5bf671c87e42f09f0c6939c9ce14d450258c9610f4ab215aa911e7",
+      "target_sha256": "ca6715404dba263ce4915c4a7e63fb2d012c57f59638f7c280aba52c6b2583a7",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -6719,8 +6719,8 @@
     {
       "source": "examples/tsunami_debris/README.md",
       "target": "examples/tsunami_debris/en/README.md",
-      "source_sha256": "f2141d1addff31153d939e69d85574dbc4e4df2309bbd8bfbadcdbf33f64d1c0",
-      "target_sha256": "15a694d27229e72c5a99aa4c8dfe16b9fa674f9d519978f5a4bca0e91a70cd3b",
+      "source_sha256": "e95ea1be168d8a29d93060af55a518a8b03f456311a76ff504623bf288c442a4",
+      "target_sha256": "0cf2588844a67259c94ad3f76efb3a035c14e72298a005bcbcb396734f936326",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -7961,8 +7961,8 @@
     {
       "source": "test/bmi_drift/README.md",
       "target": "test/bmi_drift/en/README.md",
-      "source_sha256": "bb27a27409c782c48fc07a3d98a64c18b4c3f031f7ae8fa1d625cd52ff74cb71",
-      "target_sha256": "671fced030cc185a8e1777a7d625063f9775352591bc75525570837be7ddbf5e",
+      "source_sha256": "8c8ed549fd5fd6bfac9dd20789567125a8175bb494b9f58cf173245a254ff1d9",
+      "target_sha256": "bbc404e60b9b6cc2d5ceda4737ac433542923a53baa5713f111bf7e5f52b3d52",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
