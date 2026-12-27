@@ -10,14 +10,16 @@
   maps.webp    瓦礫の分布と、箱の位置
   inertia.svg  箱が水より遅れる理由: 箱の群れを 1 つの剛体とみなした運動方程式
   sens.svg     感度
+  bmi_track.svg・bmi_maps.svg   箱を BMI で 1 個ずつ動かした計算(make bmi)と計測の、箱の平均の位置・広がり・配置
 
 量の定義(数表と README):
   瓦礫の位置   流動・堆積・まだ動き出していない量を合わせた分布の重心。砕石の中の量は空隙率を掛けて数える
   箱の位置     箱の中心の平均(箱 4 個・9 個は全部の平均。構成 4 は 6 回の試行の平均とばらつき)
   先端         水深が 5 mm になる位置(計算)、映像から読んだ位置(計測)
-終わった計算の結果だけを扱う(result_<ケース>/H9999.bil がないものは表と図から外す)。
+終わった計算の結果だけを扱う(result_<ケース>/H9999.bil がないものは表と図から外す。BMI の計算は result_<ケース>/drift.csv)。
 依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
 """
+import csv
 import os
 import sys
 
@@ -25,7 +27,8 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch, Polygon, Rectangle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -415,6 +418,65 @@ def table_sens(runs):
 NAME_EN = {"box1": "1 box", "box4": "4 boxes", "box9": "9 boxes", "box4f": "4 boxes, fixed"}
 
 
+# ---------------------------------------------------------------- 箱を BMI で 1 個ずつ動かした計算
+class Drift:
+    """bmi/python/drift_bodies.py の出力 result_<ケース>/drift.csv。x・y(水槽の座標)・angle (rad) は 箱 × 時刻"""
+
+    def __init__(self, case):
+        self.case, (self.cfg, _, dx) = case, mi.parse_case(case)
+        with open(os.path.join(result_dir(case), "drift.csv"), encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        n = mi.N_SIDE[self.cfg] ** 2
+        if len(rows) % n or [q["name"] for q in rows[-n:]] != [str(k + 1) for k in range(n)]:
+            sys.exit(f"plot_results.py: a box left the grid in {case}")
+        a = {k: np.array([float(q[k]) for q in rows]).reshape(-1, n).T for k in ("t", "x", "y", "angle")}
+        self.t, self.x, self.y = a["t"][0], a["x"] + mi.geometry(dx)[0], a["y"] + mi.Y_S
+        self.angle = np.radians(a["angle"])
+
+    def at(self, t):
+        """時刻 t の位置(箱 × 時刻)"""
+        return [np.array([np.interp(t, self.t, q) for q in v]) for v in (self.x, self.y)]
+
+
+def spread(y):
+    """箱の位置の標準偏差(軸 -2 が箱)。試行が複数あれば、その平均"""
+    s = np.std(y, axis=-2)
+    return s if s.ndim == 1 else s.mean(axis=0)
+
+
+def table_bmi(drifts):
+    tw = np.arange(33.5, 57.01, 0.5)
+    ts, near = (36.5, 38.0, 41.0, 57.0), {v: tw <= v for v in (38.0, 41.0)}
+    print("Table 7  boxes moved one by one through BMI; bmi = drag not returned to the flow, react = drag returned")
+    print("  case              39 m (s)  rmse of the mean x   rmse box by box (m)       mean x (m)          std along y (m)")
+    print("                              33.5-41 s (m)        33.5-38 s   33.5-41 s     41 s    57 s        " + "    ".join(f"{v:g} s" for v in ts))
+    row = lambda lab, v: print(f"  {lab:18s}" + "  ".join(v))                    # noqa: E731
+    k = [int(np.argmin(np.abs(tw - v))) for v in ts]
+    for cfg in ("box1", "box4", "box9", "box4f"):
+        xm, _, bx, by = mean_track(cfg, tw)
+        m = xm.mean(axis=0)
+        far = lambda X, Y: np.sqrt((X - bx.mean(axis=0)) ** 2 + (Y - by.mean(axis=0)) ** 2)      # noqa: E731
+        line = lambda x, y, e, f: [f"{cross(tw, x, 39.0, 33):5.2f}   ", f"{e:>8s}            "] \
+            + [f"{np.sqrt((f[..., q] ** 2).mean()):8.2f}  " if f is not None else "       -  " for q in near.values()] \
+            + [f"   {x[k[2]]:6.2f}  {x[k[3]]:6.2f}    "] + ["  ".join(f"{v:5.2f}" for v in spread(y)[k])]          # noqa: E731
+        row(cfg + " measured", line(m, by, "-", far(bx, by) if len(bx) > 1 else None))
+        for c, d in drifts.items():
+            if d.cfg == cfg:
+                x, y = d.at(tw)
+                row(c, line(x.mean(axis=0), y, f"{rmse(x.mean(axis=0)[near[41.0]], m[near[41.0]]):.2f}", far(x, y)))
+    print("  box4f: time (s) when a box has moved 0.3 m, and its farthest x (m); mean of the two boxes clear of / held by the fixed box")
+
+    def pairs(tr):                                                              # 箱ごとの (t, x, y) の並び → 掛からない 2 個・掛かる 2 個
+        q = np.array([(t[np.argmax(np.hypot(x - x[0], y - y[0]) > 0.3)], x.max(), y[0] + mi.BOX / 2 > mi.FIXED[1]) for t, x, y in tr])
+        return [q[q[:, 2] == k, :2].mean(axis=0) for k in (0, 1)]
+
+    fine = np.arange(33.5, 57.0, 0.01)
+    q = [("measured", np.mean([pairs([(fine, np.interp(fine, t, x), np.interp(fine, t, y)) for t, x, y in tr]) for tr in tracks("box4f")], axis=0))]
+    q += [(c, pairs([(fine, x, y) for x, y in zip(*d.at(fine))])) for c, d in drifts.items() if d.cfg == "box4f"]
+    for lab, v in q:
+        print(f"  {lab:18s}" + "   ".join(f"{a:5.2f}  {b:5.2f}" for a, b in v))
+
+
 # ---------------------------------------------------------------- 図
 def savefig(fig, name):
     os.makedirs(FIGS, exist_ok=True)
@@ -671,8 +733,73 @@ def fig_sens(runs):
     savefig(fig, "sens.svg")
 
 
+def fig_bmi_track(runs, drifts):
+    t, cases = np.arange(33.5, 57.01, 0.5), ("box1", "box4", "box9", "box4f")
+    fig, axs = plt.subplots(2, 4, figsize=(9.8, 5.2), sharex=True, sharey="row", gridspec_kw=dict(height_ratios=[1.45, 1.0]))
+    for j, c in enumerate(cases):
+        xm, _, _, by = mean_track(c, t)
+        ax = axs[0, j]
+        ax.axhspan(mi.X_ROCK, mi.X_END, color=C_GROUND, lw=0, zorder=0)
+        if c in runs:
+            ax.plot(runs[c].t[1:], runs[c].cx[1:], color=C_CALC, lw=1.4, ls="--", label=L("瓦礫の重心(ENCflow)", "centroid of the debris (ENCflow)"))
+        for k, ls, lw, lab in (("bmi", (0, (2, 1.5)), 1.3, L("箱を 1 個ずつ(反作用なし)", "box by box (no reaction)")),
+                               ("react", "-", 2.0, L("箱を 1 個ずつ(反作用あり)", "box by box (with reaction)"))):
+            d = drifts[c + "_" + k]
+            ax.plot(d.t, d.x.mean(axis=0), color=C_ALT, lw=lw, ls=ls, label=lab)
+            if c != "box1":
+                axs[1, j].plot(d.t, spread(d.y), color=C_ALT, lw=lw, ls=ls)
+        ax.plot(t, xm.mean(axis=0), "o", ms=3.6, mfc="white", mec=C_MEAS, mew=1.0, label=L("箱(計測)", "boxes (measured)"))
+        style(ax, "", L("箱の平均の x (m)", "mean x of the boxes (m)") if j == 0 else "", NAME[c])
+        if c != "box1":
+            axs[1, j].plot(t, spread(by), "o", ms=3.6, mfc="white", mec=C_MEAS, mew=1.0)
+        style(axs[1, j], L("時刻 (s)", "time (s)"), L("y の標準偏差 (m)", "std along y (m)") if j == 0 else "")
+    axs[1, 0].text(45, 1.0, L("(1 個なので\n広がりはない)", "(one box:\nno spread)"), ha="center", va="center", color=C_NOTE, fontsize=7.5)
+    axs[0, 0].text(59.6, 43.3, L("砕石", "rubble"), ha="right", va="center", color=C_NOTE, fontsize=7.5)
+    axs[0, 0].set_xlim(33, 60)
+    axs[0, 0].set_ylim(33.5, mi.X_END)
+    axs[1, 0].set_ylim(0, 2.6)
+    h, lab = axs[0, 0].get_legend_handles_labels()
+    fig.legend(h[::-1], lab[::-1], frameon=False, ncol=4, loc="lower center", bbox_to_anchor=(0.5, -0.05), fontsize=8)
+    fig.tight_layout()
+    savefig(fig, "bmi_track.svg")
+
+
+def fig_bmi_maps(drifts):
+    rows = (("box4", (35.0, 36.5, 38.0, 41.0)), ("box9", (35.0, 36.5, 38.0, 41.0)), ("box4f", (34.5, 35.5, 36.5, 38.0)))
+    fig, axs = plt.subplots(len(rows), 4, figsize=(9.8, 7.4), sharex=True, sharey=True)
+    for i, (c, times) in enumerate(rows):
+        d, n = drifts[c + "_react"], mi.N_SIDE[c]
+        col = {2: (C_CALC, C_ALT), 3: (C_CALC, C_THIRD, C_ALT)}[n]            # 初めに並んだ列(沖側から)の色
+        for j, tm in enumerate(times):
+            ax = axs[i, j]
+            ax.add_patch(Rectangle((mi.X_ROCK, mi.Y_S), mi.X_END - mi.X_ROCK, mi.Y_N - mi.Y_S, fc=C_GROUND, ec="none", zorder=0))
+            if c == "box4f":
+                ax.add_patch(Rectangle(mi.FIXED, mi.BOX, mi.BOX, fc=C_REF, ec=C_MEAS, lw=0.8, zorder=4))
+            ang = [np.interp(tm, d.t, q) for q in d.angle]
+            for b, (x, y) in enumerate(zip(*d.at(tm))):
+                co, si, h = np.cos(ang[b]), np.sin(ang[b]), mi.BOX / 2
+                ax.add_patch(Polygon([(x + h * (co * p - si * q), y + h * (si * p + co * q)) for p, q in ((1, 1), (-1, 1), (-1, -1), (1, -1))],
+                                     closed=True, fc="white", ec=col[b // n], lw=1.6, zorder=3))
+            for tr in tracks(c):
+                for b, (tb, x, y) in enumerate(tr):
+                    ax.plot(np.interp(tm, tb, x), np.interp(tm, tb, y), "o", ms=4.0 if c != "box4f" else 3.2, color=col[b // n], mec="white", mew=0.5, zorder=5)
+            ax.set_xlim(33.6, 43.2)
+            ax.set_ylim(mi.Y_S, mi.Y_N)
+            ax.set_aspect("equal")
+            style(ax, "x (m)" if i == len(rows) - 1 else "", "y (m)" if j == 0 else "",
+                  (NAME[c] + L("、", ", ") if j == 0 else "") + L(f"{tm:g} 秒", f"{tm:g} s"))
+            ax.grid(False)
+    h = [Patch(fc="white", ec=C_EDGE, lw=1.6, label=L("箱(計算。反作用あり)", "box (computed, with reaction)")),
+         Line2D([], [], ls="", marker="o", ms=5, color=C_EDGE, label=L("箱の中心(計測。固定の箱がある配置は 6 回)", "box centre (measured; six trials with the fixed box)")),
+         Patch(fc=C_REF, ec=C_MEAS, lw=0.8, label=L("固定の箱", "fixed box")), Patch(fc=C_GROUND, ec="none", label=L("砕石", "rubble"))]
+    fig.legend(handles=h, frameon=False, ncol=4, loc="lower center", bbox_to_anchor=(0.5, -0.035), fontsize=8)
+    fig.tight_layout()
+    savefig(fig, "bmi_maps.svg")
+
+
 def main():
     runs = {c: Run(c) for c in mi.CASES + mi.SENS if done(c)}
+    drifts = {c: Drift(c) for c in mi.BMI if os.path.isfile(os.path.join(result_dir(c), "drift.csv"))}
     if "box4" not in runs:
         sys.exit("plot_results.py: result_box4 is missing (make run)")
     r = runs["box4"]
@@ -682,12 +809,16 @@ def main():
     table_speed(r)
     table_raft(runs)
     table_sens(runs)
+    table_bmi(drifts)
     fig_setup()
     fig_wave(r)
     fig_track(runs)
     fig_maps(runs)
     fig_inertia(runs)
     fig_sens(runs)
+    if all(f"{c}_{k}" in drifts for c in CONFIG for k in ("bmi", "react")):
+        fig_bmi_track(runs, drifts)
+        fig_bmi_maps(drifts)
 
 
 if __name__ == "__main__":

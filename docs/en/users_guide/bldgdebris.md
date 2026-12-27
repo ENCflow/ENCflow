@@ -281,7 +281,8 @@ explained in its README).
   rotation and interaction of individual debris pieces, individual impact forces of debris and
   logs, geometric blockage by debris, fire, and the conversion of deposited debris into terrain
   or re-closure of the void space are out of scope (an explicit limit of the raster
-  representation policy). RC and steel structures are represented as "non-destructible
+  representation policy; to move rectangular objects such as boxes and containers one by one, use
+  [the sample coupled through BMI](bldgdebris_models.md#63-how-to-use-it)). RC and steel structures are represented as "non-destructible
   occupation" through fn_bdfrac; per-structure-type thresholds (multi-class) are a future topic.
   Implementation details: developer.md §63 (Japanese).
 - **Houses also break while they stay flooded**: destruction is a numerical closure (our own)

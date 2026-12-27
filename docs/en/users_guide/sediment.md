@@ -229,11 +229,21 @@ $`u_e/|\mathbf{V}|_e`$, times the passage width $`L_k`$
 ([ENC grid](encgrid.md) §2): $`Q_k = q_b\,(u_e/|\mathbf{V}|_e)\,L_k`$. With `fluv_route = 1` the advective part is
 distributed along the water edge flux $`Q_{w,k}`$ of the shallow-water solver,
 $`Q_k = (q_b/q_{w,e})\,Q_{w,k} + q_b\,(\text{projection of the direction corrections})\,L_k`$
-($`q_{w,e} = h_e|\mathbf{V}|_e`$; the direction corrections are the secondary-flow and bed-slope terms below). In a
-uniform flow the distribution of the water over the edges equals the passage widths $`L_k`$, so both give the same
-transport. When the 8-direction flow gathers water into a diagonal chain of deep cells, the default form (`fluv_route = 0`) sends sand
-through the axis edges to the shallow cells beside it, and a checkerboard bed oscillation with a two-cell period grows
-in steep rivers (developer.md §152.3; [test/fluvroute](../../../test/fluvroute/en/README.md)). The
+($`q_{w,e} = h_e|\mathbf{V}|_e`$; the direction corrections are the secondary-flow and bed-slope terms below). In a flow
+where depth and velocity are the same everywhere, the distribution of the water over the edges equals the passage widths
+$`L_k`$, so both give the same transport. Where the depth changes from place to place, they differ as follows.
+
+- In the default form (`fluv_route = 0`) the direction of $`\mathbf{V}`$ is tilted toward the deep side of the direction of
+  the discharge ([ENC grid](encgrid.md#4-reconstruction-of-the-cell-velocity) §4), so the sand also drifts toward the
+  deep side. When the 8-direction flow gathers water into a diagonal chain of deep cells, sand is sent through the axis
+  edges to the shallow cells beside it, and a checkerboard bed oscillation with a two-cell period grows in steep rivers
+  (developer.md §152.3; [test/fluvroute](../../../test/fluvroute/en/README.md)).
+- With `fluv_route = 1`, on an edge where the depth differs between the two sides, $`q_{w,e}`$ (the mean depth of the two
+  sides × their mean velocity) is larger than the actual discharge per unit width, so less sand is carried where the
+  depth increases along the flow.
+
+The magnitudes are given under "Distribution of the bed load over the 8 directions" in
+[sediment and landform change](geomorph.md#bedload-f_fluvial). The
 adaptation length of bedload is taken as short compared with the grid, so
 the equilibrium transport is used directly (suspended load, with its long
 adaptation length, is handled by a transport equation instead).
@@ -2202,7 +2212,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/bankface](../../../test/bankface/en/README.md) | dam-break flow in a straight channel with dry banks (bed-load cut-off at bank faces and the supply limiter) | the bank ground does not move (z − z0 = 0); sediment volume kept to round-off (also with 0.5 mm of soil, where the supply limiter acts) |
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | sediment supplied through the boundary | the inflow total and the total solid in the domain agree to round-off |
 | [test/sedfeed](../../../test/sedfeed/en/README.md) | three ways of feeding an inflow segment (capacity feed, bed-load discharge, equilibrium concentration of suspended load) | the inlet cell is lowered by 0.452 m without feed, 0 with the capacity feed at factor 1 and 0.400 m at 0.5; the ledgers of the feed and of the outflow through the open boundary close to round-off; inflowing suspended load 0.9971 of the equilibrium concentration |
-| [test/fluvroute](../../../test/fluvroute/en/README.md) | routing of bed load to the edges (fluv_route) | in uniform flow the two routings differ by at most 0.3 mm (mean bed change 1.1 mm); the checkerboard oscillation (rms of the second difference) in a steep valley is 0.0422 m with 0 and 0.0018 m with 1; volume kept to round-off in a closed box |
+| [test/fluvroute](../../../test/fluvroute/en/README.md) | routing of bed load to the edges (fluv_route) | in uniform flow the two routings differ by at most 0.2 mm (mean bed change 1.2 mm); the checkerboard oscillation (rms of the second difference) in a steep valley is 0.0422 m with 0 and 0.0018 m with 1; volume kept to round-off in a closed box |
 | [test/bendsed](../../../test/bendsed/en/README.md) | bed change in a 90° bend (bend correction) | with the correction the bed change on the outer side is 0.076 m lower than on the inner side (0.006 m higher without it); left-right mirror symmetry; dry banks unchanged |
 | [test/berode](../../../test/berode/en/README.md) | bank erosion by a dam-break flow in a straight channel (coupled with fixation and slump blocks) | volume conserved; doubling K_b gives 1.996 times the bank loss; fixation applied to the banks gives 1.3e-4 times, and talus covering the foot 0.004 times |
 | [test/repose](../../../test/repose/en/README.md) | angle-of-repose collapse of a sand pile | a 45° pile relaxes to the repose angle of 30° with the volume conserved |

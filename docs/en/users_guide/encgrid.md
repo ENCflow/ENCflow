@@ -240,6 +240,16 @@ normal edge, $`p_d/2`$ for a diagonal; the weights are in Figure 2 (b)).
   contains a second-order smoothing $`u_c = u + (p_d/4)\Delta^2\,\partial^2 u/\partial y^2 + \cdots`$. This quantity
   appears in the output and the probes; in the Gaussian jet of [test/diffusion](../../../test/diffusion/en/README.md)
   the centre velocity reads 0.14% low at $`\Delta x = 1`$ m (this is not an error of the diffusion term).
+- Where the depth varies across the flow, the direction of $`(u, v)`$ is tilted toward the deep side of the direction of
+  the discharge $`(m, n)`$. The depth of an edge that leads from a shallow cell to a deep cell is capped by the depth of
+  the shallow side (`f_hcap_upwind = 1`, §3), so the same discharge gives a larger velocity, and when only the velocities
+  are combined, a component toward the deep side remains. In a trial with a straight river along the grid (60 m wide, a
+  parabolic section 2 m deep in the middle, 5 m grid) the discharge followed the river, but the velocity was tilted
+  toward the middle by 0.3–1.5° in the 3 rows next to the middle and by 3–8° in the 3 rows next to the bank. With the
+  pair `f_hcap_upwind = 3` and `f_dry_head_cap = 5` the tilt is 25–60 % of this. To look closely at the direction of the
+  flow, use the direction of the discharge (the flow direction Qd, `f_out_qd`, or the components `f_out_m`, `f_out_n`). The effect on the direction of the bed load
+  is described under "Distribution of the bed load over the 8 directions" in
+  [sediment and landform change](geomorph.md#bedload-f_fluvial).
 - This smoothing does not accumulate in time. It is separate from the crosswind numerical diffusion that diagonal
   edges produce through advection ([Numerical diffusion by diagonal-edge fluxes](diagonal_diffusion.md)).
 

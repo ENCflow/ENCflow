@@ -3971,6 +3971,8 @@ subroutine restore_state(wf, p, s, have_diag, have_force)
   if (roller == 1) then
     if (wf%roller) then
       call restart_read_cell(un, wf%er)
+      ! 出力用の写し(Wr)も埋める。準定常では次の波の更新まで diagnose が呼ばれず、0 のまま出力される
+      s%wver(:, dcp%js:dcp%je) = wf%er(:, dcp%js:dcp%je)
     else
       call restart_read_cell(un, tmp)
     end if

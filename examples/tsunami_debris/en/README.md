@@ -5,6 +5,7 @@ English mirror of [examples/tsunami_debris/README.md](../README.md).
 A tsunami carries away the timber of destroyed houses, cars, containers and so on. ENCflow does not follow such debris piece by piece. It
 treats debris as a volume per unit area and carries it at the velocity of the water (`fn_bldgdebris`). This example compares that
 calculation with an experiment at Oregon State University, in which the motion of boxes in a wave basin was filmed (Rueben et al. 2014).
+A calculation that moves the boxes one by one, coupled from outside through BMI, is compared with the same experiment.
 
 The experiment is a model of a coast at a scale of about 1:20. One, four or nine boxes with sides of 0.6 m stand on a flat section 1 m
 above the basin floor, and a single wave representing a tsunami runs over them. Two things are compared: the flow without boxes (bore
@@ -27,6 +28,10 @@ the computed debris.
   however, and the computed debris travels 1.5 times the measured distance.
 - **The sideways spreading does not appear in the calculation.** Across the direction of the wave, 4 boxes spread to a standard deviation of
   1.5 m, whereas the computed debris stays at 0.4 m.
+- **When the boxes are moved one by one, the shoreward motion agrees.** With the force of the boxes on the water included, the error of the
+  mean position is 0.2 m in the three layouts without the fixed box (0.3 to 0.5 m in the flows computed with another grid or another setting
+  of the front). The coefficients come from the literature and are not fitted to the experiment. The sideways spreading, however, is only
+  40 to 70 % of the measured one, and the way back to the sea and the positions of the single boxes around the fixed box do not agree.
 
 At prototype scale the lag is a smaller share of the distance. For a body 5 m long, the estimated lag is 44 m (9 %) while the water
 advances 500 m ([estimate of the lag](../../../docs/en/users_guide/bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water)).
@@ -39,6 +44,7 @@ advances 500 m ([estimate of the lag](../../../docs/en/users_guide/bldgdebris_mo
 - [How to run](#how-to-run)
 - [Results](#results)
 - [Sensitivity](#sensitivity)
+- [Moving the boxes one by one (BMI)](#moving-the-boxes-one-by-one-bmi)
 - [What this model cannot represent, and the limits of accuracy](#what-this-model-cannot-represent-and-the-limits-of-accuracy)
 - [Sources and terms of use of the data](#sources-and-terms-of-use-of-the-data)
 - [Related documents](#related-documents)
@@ -105,6 +111,9 @@ shoreward at the speed $`\sqrt{g h_0} + 3U/2`$ ($`h_0`$ is the still-water depth
 - **Rubble at the far end**: it is represented by a porosity of 0.4 (assumed) and a resistance proportional to the square of the velocity.
   The coefficient is chosen to equal the term with the square of the velocity in the formula for flow through packed beds of Ergun (1952):
   $`C_D a = 3.5\,(1 - p)/d = 42\ \mathrm{m^{-1}}`$, where $`p`$ is the porosity and $`d`$ the diameter of 0.05 m.
+- **Boxes moved one by one**: a list of the position, size and mass of the boxes (`bodies_<layout>.csv`) and a list of the rectangles that stop
+  them (`fixed_<layout>.csv`: the fixed box, the rubble at the far end and the two side walls). Only the
+  [calculation that moves the boxes one by one](#moving-the-boxes-one-by-one-bmi) uses them.
 
 ## Setup of the calculation
 
@@ -146,8 +155,15 @@ make sens       # the 10 sensitivity cases (about 12 minutes for the 5 cm grid)
 ```
 
 ```bash
+make bmi        # the 14 cases that move the boxes one by one (about 2 minutes each; the 2 cases on the 5 cm grid about 12 minutes each)
+```
+
+```bash
 make figs       # figures (Japanese and English) and tables (printed in English)
 ```
+
+`make bmi` builds the shared library of BMI before the calculation. The figures of the boxes moved one by one are drawn only when the results of
+`make bmi` exist.
 
 ## Results
 
@@ -162,7 +178,7 @@ Table 4. Largest level or depth and time of arrival (measured / computed).
 | WG4 | x = 9.55 m | 0.259 / 0.271 | 24.7 / 24.8 |
 | WG6 | x = 19.22 m | 0.397 / 0.301 | 28.1 / 28.3 |
 | USWG3 | x = 30.68 m | 0.158 / 0.151 | 32.4 / 32.3 |
-| USWG4 | x = 31.89 m | 0.131 / 0.126 | 32.8 / 32.6 |
+| USWG4 | x = 31.89 m | 0.131 / 0.126 | 32.7 / 32.6 |
 
 The time of arrival is when the level exceeds 2 cm at the wave gauges, and when the depth exceeds 5 mm at the depth gauges.
 
@@ -197,10 +213,10 @@ Table 6. Position x (m) of the mean of the boxes (measured) and of the centroid 
 |---|---|---|---|---|---|---|---|---|
 | 1 box | 34.64 | measured | 37.4 | 40.5 | 41.6 | 38.9 | 41.6 | 36.9 |
 | | | computed | 38.9 | 42.2 | 42.5 | 42.4 | 42.9 | 36.0 |
-| 4 boxes | 34.94 | measured | 36.9 | 39.5 | 41.3 | 38.5 | 41.4 | 37.6 |
+| 4 boxes | 34.94 | measured | 36.9 | 39.5 | 41.3 | 38.4 | 41.4 | 37.6 |
 | | | computed | 38.9 | 42.2 | 42.5 | 42.3 | 42.9 | 36.0 |
-| 9 boxes | 35.24 | measured | 36.3 | 38.4 | 40.5 | 37.9 | 40.9 | 38.6 |
-| | | computed | 39.0 | 42.2 | 42.5 | 42.3 | 42.9 | 36.0 |
+| 9 boxes | 35.24 | measured | 36.3 | 38.4 | 40.5 | 37.9 | 40.8 | 38.6 |
+| | | computed | 39.0 | 42.1 | 42.5 | 42.3 | 42.9 | 36.0 |
 | 4 boxes and a fixed box | 34.94 | measured | 36.1 | 37.9 | 39.1 | 34.9 | 39.4 | 39.8 |
 | | | computed | 38.4 | 41.2 | 41.5 | 40.3 | 41.6 | 36.4 |
 
@@ -296,7 +312,8 @@ Table 8. Time at which the mean position passes x = 39 m (s). In brackets, the r
 
 The debris calculation of ENCflow does not include this inertia. The formula for how far a body lags behind water that flows at a constant
 velocity, and estimates at prototype scale, are in the
-[explanation](../../../docs/en/users_guide/bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water).
+[explanation](../../../docs/en/users_guide/bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water). The results of moving
+the boxes one by one with the same equation of motion are in [a later section](#moving-the-boxes-one-by-one-bmi).
 
 ### With a fixed box
 
@@ -318,7 +335,7 @@ Table 9. Sensitivity (4 boxes). Apart from the time of the front, the values are
 
 | Case | What is changed | Front reaches x = 39 m at (s) | 36 s | 38 s | Farthest | 57 s |
 |---|---|---|---|---|---|---|
-| (measured) | — | 35.6 | 36.9 | 39.5 | 41.4 | 38.5 |
+| (measured) | — | 35.6 | 36.9 | 39.5 | 41.4 | 38.4 |
 | `box4` | reference calculation | 35.8 | 38.9 | 42.2 | 42.9 | 42.3 |
 | `box4_dx20` | 20 cm grid | 35.4 | 39.9 | 42.3 | 43.1 | 42.6 |
 | `box4_dx5` | 5 cm grid | 36.0 | 38.7 | 42.2 | 43.2 | 42.8 |
@@ -348,22 +365,122 @@ Table 9. Sensitivity (4 boxes). Apart from the time of the front, the values are
   0.01 m/s (`box4_slowstop`), the water becomes deeper before the debris has stopped, and debris that cannot move again still travels to the
   far end.
 
+## Moving the boxes one by one (BMI)
+
+The calculation in [Why the boxes lag](#why-the-boxes-lag) takes the group of boxes as one body, so it does not give the position of each box,
+the collisions, the rotation or the sideways spreading. When these are needed, the boxes are moved outside ENCflow and coupled with the flow
+through BMI (an interface for coupling with other programs). Here the sample for drifting bodies
+[bmi/python/drift_bodies.py](../../../bmi/README.en.md#sample-for-drifting-bodies) is used. The verification case
+[test/bmi_drift](../../../test/bmi_drift/en/README.md) checks that the sample solves its equations correctly.
+
+- **Forces on a box**: drag, the push of the slope of the water surface, and the friction with the floor. They are computed for each box from the
+  flow under it, and the translation and the rotation are solved.
+- **Contact**: the boxes hit each other without rebound. The fixed box, the rubble at the far end and the two side walls are rectangles that do
+  not move. The boxes do not enter the rubble.
+- **Reaction**: the drag on the boxes is returned to the flow by increasing the roughness under them. The calculation is made both without and
+  with it.
+- **Coefficients**: the values from the literature of the section above, not fitted to the experiment. The friction coefficient between boxes
+  (0.3), the assumption that no drag acts on a face shadowed by another box, and the way the reaction is returned are assumptions of the sample.
+
+![Mean position and sideways spreading of the boxes: measured, boxes moved one by one, and computed debris](figs/bmi_track.svg)
+
+Table 10. Boxes moved one by one, compared with the measurements.
+
+| Layout | | Passes x = 39 m at (s) | Error of the mean x (m) | Error per box (m) | Sideways spreading (m) | Mean x at 57 s (m) |
+|---|---|---|---|---|---|---|
+| 1 box | measured | 36.9 | — | — | — | 38.9 |
+| | without reaction | 37.1 | 0.29 | 0.30 | — | 40.8 |
+| | with reaction | 36.9 | 0.24 | 0.24 | — | 39.8 |
+| 4 boxes | measured | 37.6 | — | — | 1.5 | 38.4 |
+| | without reaction | 37.5 | 0.24 | 0.91 | 0.3 | 34.4 |
+| | with reaction | 37.6 | 0.18 | 0.49 | 1.0 | 40.6 |
+| 9 boxes | measured | 38.6 | — | — | 1.9 | 37.9 |
+| | without reaction | 38.0 | 0.48 | 1.02 | 0.5 | 36.4 |
+| | with reaction | 38.4 | 0.18 | 0.61 | 1.1 | 37.1 |
+| 4 boxes and a fixed box | measured | 39.8 | — | 0.26 | 0.7 | 34.9 |
+| | without reaction | 38.9 | 0.37 | 1.50 | 1.6 | 39.0 |
+| | with reaction | 40.3 | 0.24 | 1.89 | 1.3 | 37.5 |
+
+"Error of the mean x" is the root mean square error of the mean x of the boxes from 33.5 to 41 s. "Error per box" is the root mean square of the
+horizontal distance of each box from its measured position over the same time (in the row "measured" of the layout with the fixed box, the scatter
+among the 6 trials). "Sideways spreading" is the standard deviation of y of the boxes at 41 s.
+
+- **The shoreward motion agrees well.** With the reaction, the time of passing x = 39 m differs by at most 0.2 s in the three layouts without the
+  fixed box, and the error of the mean x is 0.2 m (1.3 to 2.5 m for the computed debris). The order, more boxes being slower, is right, too.
+  Without the reaction, the 9 boxes pass 0.6 s early.
+- **The sideways spreading appears when the reaction is included.** In the layouts without the fixed box, the boxes advance in their original
+  arrangement if there is no reaction. With it, the water under the boxes becomes slower and deeper, and the water that flows out to both sides of
+  the group carries the outer boxes sideways. When 4 boxes start to move (34.5 s, in a test calculation on the 20 cm grid), the velocity under the
+  boxes falls from 2.5 to 2.0 m/s, the depth increases from 5.6 to 7.5 cm, and the water on both sides moves outwards at 0.1 m/s.
+- **The spreading is still too small.** At 41 s it is 60 to 70 % of the measured one, and on a 5 cm grid it falls to 40 % (Table 11). In a study that
+  compared several numerical models with another basin experiment, too, the debris of none of the models moved at right angles to the flow where
+  there was no structure (Morita et al. 2022).
+- **The way back to the sea does not agree.** At 57 s the mean x is off by −4.0 to +4.1 m without the reaction and by −0.8 to +2.6 m with it. The
+  returning water is slower the closer it is to the rubble (at 47 s in the calculation, 0.15 m/s at x = 40.5 m and 0.42 m/s at 37.9 m), so a small
+  difference in where the boxes turn back becomes a large one later. In addition, the measured boxes stop at about 55 s, whereas the computed depth
+  there is still larger (4.1 to 4.7 cm) than the draft (4.0 cm), and the computed boxes keep moving.
+
+![Change of the arrangement of the boxes: measured, and computed with the reaction](figs/bmi_maps.svg)
+
+The colours show the row in which a box stood at the start (blue: seaward, orange: shoreward, green: between them).
+
+- **The delay of the boxes caught on the fixed box agrees.** The 2 boxes caught on it start to move later than the other 2, by 1.6 s in the
+  measurements and by 1.2 s (without the reaction) and 1.4 s (with it) in the calculation.
+- **The motion of the single boxes after that does not agree.** The 2 boxes that are not caught advance only to x = 39.1 m on average in the
+  experiment, but up to the rubble (41.8 m) in the calculation. In the calculation, too, streaks of shallow water form downstream of the fixed box.
+  When the 2 measured boxes stopped (38.0 s and 39.5 s), they were inside these streaks: the computed depth there is 3.8 to 4.0 cm, not more than the
+  draft (4.0 cm), against 5.3 to 5.6 cm in the calculation without the fixed box. The measured boxes probably touched the floor there and stopped.
+  The 2 computed boxes pass a little outside the streaks while the depth is still 4.9 cm or more, and do not touch the floor.
+- **The error of the mean x is small because the deviations cancel out.** The 2 boxes that were caught advance to 40.0 m in the experiment, but only to
+  38.0 m in the calculation with the reaction. The error per box is 1.5 to 1.9 m, much larger than the scatter of the trials (0.3 m).
+
+### Effect of the setting of the flow
+
+Table 11. The calculation with other settings of the flow (4 boxes). In the measurements, the boxes pass x = 39 m at 37.6 s and the sideways
+spreading is 1.5 m.
+
+| Flow | | Passes x = 39 m at (s) | Error of the mean x (m) | Error per box (m) | Sideways spreading (m) |
+|---|---|---|---|---|---|
+| Reference (10 cm grid) | without reaction | 37.5 | 0.24 | 0.91 | 0.3 |
+| | with reaction | 37.6 | 0.18 | 0.49 | 1.0 |
+| 5 cm grid | without reaction | 36.9 | 0.66 | 1.18 | 0.3 |
+| | with reaction | 37.9 | 0.28 | 0.74 | 0.6 |
+| 20 cm grid | without reaction | 36.6 | 1.00 | 1.34 | 0.4 |
+| | with reaction | 37.2 | 0.44 | 0.68 | 1.0 |
+| Setting with a faster front | without reaction | 36.6 | 1.06 | 1.38 | 0.3 |
+| | with reaction | 37.3 | 0.46 | 0.64 | 0.9 |
+
+- **With the reaction, the result depends less on the setting of the flow.** Without it, the error of the mean x is 0.24 m in the reference flow and
+  0.66 to 1.06 m in the other three. With it, the errors are 0.18 m and 0.28 to 0.46 m. The speed of the boxes also varies less from setting to
+  setting (at 36.5 s, 1.2 to 1.9 m/s without the reaction and 1.3 to 1.5 m/s with it).
+- **In the flow on the 5 cm grid, the boxes move faster than the water if there is no reaction.** At 36.5 s the boxes move at 1.9 m/s and the water
+  under them at 1.8 m/s, because the steep water surface at the front pushes them, as it does the single box in Table 8. With the reaction, the
+  boxes stay slower than the water (1.3 and 1.6 m/s).
+- **The sideways spreading depends on the grid.** It is 1.0 m on the 20 and 10 cm grids, but 0.6 m on the 5 cm grid. There the water under the boxes
+  moves outwards more slowly (0.02 m/s at 36 s, against 0.07 m/s on the 10 cm grid). A finer grid does not bring the spreading closer to the
+  measured 1.5 m.
+
 ## What this model cannot represent, and the limits of accuracy
 
 - **Inertia of the boxes**: the debris of ENCflow always moves at the velocity of the water. Where water arrives suddenly, it is carried earlier
   and further than in reality. The settings in `&list_bldgdebris` cannot introduce this lag.
 - **Size, number, collisions and rotation of the boxes**: a distribution of volume knows neither the size nor the direction of a single piece.
   That pieces drifting as a group are slower, and that they collide and spread sideways, is not calculated.
-- **Getting caught**: debris that is caught on rubble or on rows of buildings and stops is not included. Places that debris cannot pass must be
-  taken out of the calculated area or made into walls.
+- **Boxes moved one by one**: this calculation includes the inertia, the collisions and the rotation, but only the shoreward motion agrees. The
+  sideways spreading is too small and depends on the cell size. The way back to the sea and the positions of the single boxes around the fixed
+  box do not agree. That the volume occupied by the boxes hinders the flow is not included.
+- **Getting caught**: in the debris calculation, debris that is caught on rubble or on rows of buildings and stops is not included. Places that
+  debris cannot pass must be taken out of the calculated area or made into walls.
 - **Range of the comparison**: only one type of wave and one type of box in one basin. Except for `box4f` there is a single trial, so the scatter
   is not known. Debris from destroyed houses, with all shapes and sizes, is not compared.
 - **Assumed values**: the conversion factor of the wave gauge, the porosity of the rubble and the roughness coefficient were chosen in this
   example. Their effect on the flow until it reaches the boxes is small. The return flow depends on how the rubble is represented
   ([Sensitivity](#sensitivity)).
-- **Effect of the boxes on the flow**: not included. The equation of motion of the boxes also uses the flow without boxes.
+- **Effect of the boxes on the flow**: not included in the debris calculation and in the equation of motion of the group taken as one body (both use
+  the flow without boxes). The reaction in the calculation that moves the boxes one by one is also an approximation: only the drag is replaced by
+  roughness.
 - **Depth and velocity at the bore front**: the position of the front can be compared with measurements, but the depth and velocity where it hits
-  the boxes were not measured. The result of the equation of motion of the boxes depends strongly on the flow there (Table 8).
+  the boxes were not measured. The result of the equation of motion of the boxes depends strongly on the flow there (Tables 8 and 11).
 
 ## Sources and terms of use of the data
 
@@ -381,6 +498,8 @@ positions of the bore front are means of 5 trials; the units of the values are u
 Other references:
 
 - Ergun, S. (1952): Fluid flow through packed columns. *Chemical Engineering Progress*, 48(2), 89–94.
+- Morita, R., Nojima, K., Chida, Y. and Arikawa, T. (2022): Tsunami-Induced Drift Motion and Numerical Simulation Using Various Models. *Journal
+  of Disaster Research*, 17(4), 532–540. [doi:10.20965/jdr.2022.p0532](https://doi.org/10.20965/jdr.2022.p0532)
 - Takabatake, T., Stolle, J., Hiraishi, K., Kihara, N., Nojima, K., Shigihara, Y., Arikawa, T. and Nistor, I. (2021): Inter-Model Comparison
   for Tsunami Debris Simulation. *Journal of Disaster Research*, 16(7), 1030–1044.
   [doi:10.20965/jdr.2021.p1030](https://doi.org/10.20965/jdr.2021.p1030)
@@ -389,5 +508,7 @@ Other references:
 
 - [Building destruction and debris](../../../docs/en/users_guide/bldgdebris.md) — settings and how to read the output
 - [Models of building destruction and debris](../../../docs/en/users_guide/bldgdebris_models.md) — equations, and estimates of the lag behind the water
+- [Sample for drifting bodies](../../../bmi/README.en.md#sample-for-drifting-bodies) — use and input of the script that moves the boxes one by one
+- [test/bmi_drift](../../../test/bmi_drift/en/README.md) — the verification case that compares the sample with theory
 - [tsunami_town](../../tsunami_town/en/README.md) — an example that calculates houses destroyed by a tsunami and where the debris goes, at the scale of a town
 - [Lag of an advancing front](../../../docs/en/users_guide/front_lag.md) — accuracy of the front of water advancing over dry ground

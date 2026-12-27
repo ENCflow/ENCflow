@@ -70,5 +70,10 @@ for f in save_all/state.dat:save_rt/state.dat save_all/swflow_enc.dat:save_rt/sw
     cmp -s "$a" "$b" || { echo "ERROR: restart continuation (np=$np) differs from the straight run: $b" >&2; exit 1; }
     echo "  ok   restart continuation (np=$np) matches the straight run: $b"
 done
+for v in E u v Wh Wa Wu Wb Wfx Wfy Wsx Wsy Wr; do
+    cmp -s result_rt1/${v}9998.bil result_rt2/${v}0000.bil \
+        || { echo "ERROR: the first output after the restart (np=$np) differs from the last one before it: $v" >&2; exit 1; }
+done
+echo "  ok   first output after the restart (np=$np) matches the last one before it (E u v Wh Wa Wu Wb Wfx Wfy Wsx Wsy Wr)"
 
 echo "=== wfcurrent verification PASS ==="

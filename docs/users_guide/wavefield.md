@@ -580,6 +580,9 @@ T = 8 s、20°)では CERC(Komar & Inman 1970)の 1.6 倍程度で、桁が合�
 | Wnu | 砕波による水平混合の渦動粘性 ν_w(&list_enc の `wf_break_visc` > 0)。`f_wf_outdiag = 1` | m²/s |
 | Wkb | 底面の乱れのエネルギー k_b(fn_geomorph の `f_wfsed_turb = 1`)。`f_wf_outdiag = 1`。このとき Wu は乱れを含まない u_rms | m²/s² |
 
+Qbx・Qby・Qsx・Qsy は、地形の更新(`dt_geomorph`)のたびに求めます。計算を始めてから最初の更新まで
+(ふつうは開始の時刻の出力だけ)は、保存した状態から始めるときも 0 です。
+
 **y の成分(Wfy・Wsy・Qby・Qsy)は流速 v と同じ向き(行の増える向き = 南が正)です。** 波向の
 規約(北が正)とは逆なので注意してください。`wf_flow = 2` の流速 u・v は Lagrangian
 平均流速 u^L で、底面の流れ(オイラー流速)は u − Wsx、v − Wsy です(外力の立ち上げ `wf_tramp` の間は、

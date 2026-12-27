@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tsunami_debris: 津波に流される箱(瓦礫の模型)の水槽実験(Rueben ら 2014)の入力と設定を作る
 
-  python3 make_init.py                 CASES と SENS のすべてのケースの入力(input_<格子>/)と設定(param_<ケース>.txt)を書く
+  python3 make_init.py                 CASES・SENS・BMI のすべてのケースの入力(input_<格子>/)と設定(param_<ケース>.txt)を書く
   python3 make_init.py <ケース> ...    指定したケースだけ書く(例: box9 box4_wall)
 
 ケース名は <箱の配置>[_<感度>]。
@@ -15,6 +15,8 @@
              _crit10 = 瓦礫が動き始める水深を 0.10 m にする(既定は喫水の 0.0403 m)
              _nofloat = 止まった瓦礫を再び動かさない(bd_wfloat = 0)
              _slowstop = 止まる速さと再び動く速さを ENCflow の既定(bd_wstop = 0.01、bd_wfloat = 0)にする
+  BMI の計算 <箱の配置>_bmi・<箱の配置>_react = 瓦礫のラスタの代わりに、箱を 1 個ずつ動かす(bmi/python/drift_bodies.py)。
+             _react は、箱が水から受ける抗力を流れに返す。どちらも格子・先端の印を挟める(box4_dx20_react など)
   param.txt は box4(格子 10 cm)の注釈付きの雛形で、ほかのケースの param_<ケース>.txt は、行を差し替えて書く。
 
 座標: 計算領域の x は水槽の x(造波板の中立の位置からの岸向きの距離)から X_WEST を引いた値、y は水槽の y(水槽の中心線
@@ -67,6 +69,7 @@ BASE = "box4"
 CASES = ["box1", "box4", "box9", "box4f"]
 TAGS = ("dx20", "dx5", "front", "n012", "wave95", "wave105", "wall", "crit10", "nofloat", "slowstop")
 SENS = [f"{BASE}_{t}" for t in TAGS]
+BMI = [f"{c}_{k}" for c in ("box1", "box4", "box9", "box4f", "box4_dx20", "box4_front", "box4_dx5") for k in ("bmi", "react")]
 TITLE = {"box1": "箱 1 個", "box4": "箱 4 個", "box9": "箱 9 個", "box4f": "箱 4 個と固定の箱"}
 TAG_TITLE = {"n012": "粗度 0.012", "wave95": "沖の水位の換算の係数を 0.95 倍", "wave105": "沖の水位の換算の係数を 1.05 倍",
              "wall": "奥の砕石の前の面を壁にする", "front": "段波の先端の遅れを減らす設定", "crit10": "動き始める水深 0.10 m",
@@ -75,17 +78,24 @@ TAG_TITLE = {"n012": "粗度 0.012", "wave95": "沖の水位の換算の係数�
 
 def parse_case(name):
     """ケース名から (箱の配置, 感度の印, 格子) を返す"""
-    m = re.fullmatch(r"(box1|box4f|box4|box9)(?:_(%s))?" % "|".join(TAGS), name)
+    m = re.fullmatch(r"(box1|box4f|box4|box9)(?:_(%s))?(?:_(bmi|react))?" % "|".join(TAGS), name)
     if not m:
         sys.exit(f"make_init.py: unknown case {name}")
     tag = m.group(2) or ""
     return m.group(1), tag, {"dx20": 0.20, "dx5": 0.05}.get(tag, 0.10)
 
 
+def bmi_kind(name):
+    """BMI で箱を 1 個ずつ動かすケースなら、反作用を返すか(bmi・react)。それ以外は空"""
+    m = re.search(r"_(bmi|react)$", name)
+    return m.group(1) if m else ""
+
+
 def case_title(name):
     """設定ファイルの見出しに書くケースの説明"""
     cfg, tag, dx = parse_case(name)
-    return TITLE[cfg] + (f"、{TAG_TITLE[tag]}" if tag in TAG_TITLE else "") + f"、格子 {dx * 100:g} cm"
+    kind = {"bmi": "、箱を BMI で 1 個ずつ動かす", "react": "、箱を BMI で 1 個ずつ動かす(流れへの反作用あり)"}.get(bmi_kind(name), "")
+    return TITLE[cfg] + (f"、{TAG_TITLE[tag]}" if tag in TAG_TITLE else "") + f"、格子 {dx * 100:g} cm" + kind
 
 
 def read_csv(name):
@@ -144,6 +154,20 @@ def build_grid(dx, wall):
         save(f"stock_{cfg}.txt", s, "%.5f")
     hole = np.outer((y > FIXED[1]) & (y < FIXED[1] + BOX), (x > FIXED[0]) & (x < FIXED[0] + BOX))
     save("mask_box4f.txt", (~hole).astype(int), "%d")
+    # BMI の見本に渡す物体: 動く箱と、動かない四角(奥の砕石・両側の壁・固定の箱)。座標は計算領域の左下隅から
+    for cfg, n in N_SIDE.items():
+        with open(os.path.join(ddir, f"bodies_{cfg}.csv"), "w", encoding="utf-8") as f:
+            f.write("name,x,y,angle,length,width,mass\n")
+            for k in range(n * n):
+                xb, yb = X_BOX + (k // n + 0.5) * BOX - x_west, Y_BOX + (k % n + 0.5) * BOX - Y_S
+                f.write(f"{k + 1},{xb:.4f},{yb:.4f},0,{BOX:g},{BOX:g},{M_BOX:g}\n")
+        with open(os.path.join(ddir, f"fixed_{cfg}.csv"), "w", encoding="utf-8") as f:
+            f.write("x,y,angle,length,width\n")
+            f.write(f"{(X_ROCK + X_END) / 2 - x_west:.4f},{(Y_N - Y_S) / 2:.4f},0,{X_END - X_ROCK:.4f},{Y_N - Y_S:.4f}\n")
+            for yw in (-0.5, Y_N - Y_S + 0.5):  # 両側の壁(厚さ 1 m)
+                f.write(f"{(X_END - x_west) / 2:.4f},{yw:.4f},0,{X_END - x_west:.4f},1\n")
+            if cfg == "box4f":
+                f.write(f"{FIXED[0] + BOX / 2 - x_west:.4f},{FIXED[1] + BOX / 2 - Y_S:.4f},0,{BOX:g},{BOX:g}\n")
     with open(os.path.join(ddir, "stage_cells.txt"), "w") as f:
         f.writelines(f"1 {j}\n" for j in range(1, ny + 1))
     # プローブ: 計測点の両側のセル中心(x で内挿する)と、岸沖方向の 1 列
@@ -194,6 +218,10 @@ def write_param(name, ddir, nx, ny):
         rep["bd_wfloat"] = ("0", "止まった瓦礫は、また動き始めない(既定)")
     if tag == "slowstop":
         rep["bd_wstop"] = ("0.01", "水深が喫水より浅くなったときに止まる速さ (m/s。既定)")
+    if bmi_kind(name):
+        rep["fn_bldgdebris"] = ("''", "瓦礫のラスタの計算は使わない。箱は bmi/python/drift_bodies.py が動かす(make bmi)")
+        rep["f_out_hbd"] = rep["f_out_wbd"] = ("0", "瓦礫は出力しない")
+        rep["dt_file"] = ("0.5", "0.5 秒おき")
     out = [f"! このファイルは make_init.py が param.txt から生成する(ケース {name})。編集は param.txt と make_init.py で"]
     done, in_note = set(), False
     for line in open(os.path.join(HERE, "param.txt"), encoding="utf-8").read().splitlines():
@@ -225,7 +253,7 @@ def write_param(name, ddir, nx, ny):
 
 
 def main():
-    names = sys.argv[1:] or CASES + SENS
+    names = sys.argv[1:] or CASES + SENS + BMI
     print(f"box: draft = {DRAFT:.4f} m, specific gravity = {SG_BOX:.4f} -> bd_dlog = {log_diameter(DRAFT, SG_BOX):.4f} m; "
           f"rock: C_D a = {CDA_ROCK:g} 1/m")
     built = {}
