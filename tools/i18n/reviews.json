@@ -158,9 +158,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "3026456de92ae87b483bdac041ba7adfb12766206c87f2b9e63b807834198ce5",
-      "target_sha256": "516e5c157558b8efc9e77f11bb55930e88d8b7208aa910390c2fd319e9adf230",
-      "reviewer": "Claude (Claude Code session; compared the new limitation bullet in section 4.4.5 with the Japanese original: numbers, settings, links)",
+      "source_sha256": "ccef578966a900ffc1f10164e76242279b0fa523f12265dad8541303356a6f6f",
+      "target_sha256": "3a5cf5d23156e67f7d7dfb46e7a90cae946f5723cac7bcc697f49d03bfee8510",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, tables, numbers and links of both versions)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -230,11 +230,11 @@
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "b381c71ba427cfa578b7c1a795a18bc8cbaa01258ba5694a9fdcb582b410ccd2",
-      "target_sha256": "19ccbd39520223d17af5255809763493d4beefc35fb8d9429e9e116243fabb20",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "b24c8c5ad6b27961ec6942578464b7ba64d4c138968fff2a2288a84e107d83fc",
+      "target_sha256": "d8313254af8382e89fd94adb3b085a109c57553759399d84c42bbc5741ec1f3b",
+      "reviewer": "Claude (Claude Code session; compared the changed paragraphs, tables, numbers and links of both versions)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/channel_models.md",
