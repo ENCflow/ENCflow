@@ -49,8 +49,8 @@ There are six sediment processes. The bed is 0.5 mm sand (the mixture has 0.2, 0
 
 | Configuration | Sediment process | Flow and waves | Simulated time |
 |---|---|---|---|
-| fluv | bedload (formula of Ashida and Michiue) | initial water level +1.5 m on the west side and −0.5 m on the east side (water overtops the wall) | 300 s |
-| route | bedload routed along the water discharge of the edges (`fluv_route = 1`) | same as fluv | 300 s |
+| fluv | bedload (formula of Ashida and Michiue), distributed on the geometric pass widths (`fluv_route = 0`) | initial water level +1.5 m on the west side and −0.5 m on the east side (water overtops the wall) | 300 s |
+| route | bedload routed along the water discharge of the edges (`fluv_route = 1`, the default way) | same as fluv | 300 s |
 | mix | bedload of a mixture (`f_bedmix = 1`) | same as fluv | 300 s |
 | berode | bank erosion (`f_berode = 1`); bedload stopped by a high critical value | same as fluv | 300 s |
 | wave | wave-driven longshore drift (`fn_wave`; wave height 1 m, period 8 s, towards the north-east); bedload stopped | still water (0 m) | 60 s (`morfac` = 10) |
@@ -142,8 +142,8 @@ sediment on the east side (bulk volume). (g) Absolute sum of the bed change on t
 | Configuration | No wall: sum of the west side (m cell) | Levee: larger of the sums of the west and east sides | Seawall: the same | Largest change of the cells next to the wall (levee west, east / seawall west, east) (mm) | Water that crossed the wall (levee / seawall) (m³) |
 |---|---:|---:|---:|---|---|
 | fluv | −0.225 | 6e-14 | 9e-14 | 7.5, 96 / 6.6, 100 | 30,402 / 30,395 |
-| route | −0.230 | 5e-14 | 1e-13 | 7.4, 95 / 4.8, 114 | 30,402 / 30,395 |
-| mix | −0.214 | 1e-13 | 2e-14 | 6.1, 92 / 5.3, 95 | 30,402 / 30,395 |
+| route | −0.243 | 5e-14 | 6e-14 | 10, 101 / 7.3, 117 | 30,403 / 30,396 |
+| mix | −0.230 | 1e-14 | 4e-14 | 8.4, 96 / 5.9, 111 | 30,402 / 30,395 |
 | berode | −0.00111 | 3e-14 | 4e-14 | 0.9, 12 / 1.2, 11 | 30,398 / 30,389 |
 | wave | −1.24 | 3e-14 | 2e-14 | 280, 291 / 280, 291 | — |
 | swash | −0.0335 | 2e-14 | 2e-14 | 20, 29 / 20, 29 | — |
@@ -160,14 +160,14 @@ sediment on the east side (bulk volume). (g) Absolute sum of the bed change on t
 - Difference between the levee and the seawall: both conserve the volume of sediment. In wave and swash, where no water crosses
   the wall, the bed change with the two walls is the same to within 0.4 mm in every cell. Where water crosses the wall, its
   volume differs by less than 0.1 %, but the scour next to the wall differs somewhat (up to 96 mm and 100 mm on the east side in
-  fluv; in the same cell by up to 24 mm in fluv and 28 mm in route). The reason is that the crest is given in the cells on the
+  fluv; in the same cell by up to 24 mm in fluv and 31 mm in route). The reason is that the crest is given in the cells on the
   west side for the levee and on the east side for the seawall, so that where the crest rises with the ground, the crest of a
   diagonal edge is shifted by one row. In runs with a constant crest (the ground cut off at 0.2 m; not part of Run.sh), the
   depths and the bed of the five processes other than wave agree between the two walls to the digits of the output (0.1 mm). The
   difference that remains in wave (0.4 mm at most) comes from the static correction that returns the share of the diagonal
   openings on the channel side of a levee only ([passage width](../../../docs/en/users_guide/passage_width.md) §4).
 - Runs that are not part of Run.sh (the same 18 configurations with a code that does not look at the edges of the seawall): all six
-  configurations with a seawall fail criterion 1, and the sediment on the east side grows by 21 (fluv), 14 (route), 18 (mix),
+  configurations with a seawall fail criterion 1, and the sediment on the east side grows by 21 (fluv), 22 (route), 19 (mix),
   0.79 (berode), 121 (wave) and 3.4 m³ (swash). The results of the other 12 configurations are unchanged.
 
 ## Limitations

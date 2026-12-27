@@ -85,7 +85,7 @@ def common(z, dt, tt, restore):
 def flood(z, d50, tr, restore, rockmap, upmap=None):
     """出水の計算 1 回 = T_r 年(地形の時間 T_r × F、流れの時間 T_r × F / morfac)"""
     s = common(z, DT_F, tr * F / MORFAC, restore)
-    s += ("&list_geomorph\n  dt_geomorph = 0.0\n  morfac = %.1f\n  f_fluvial = 1\n  fluv_d50 = %.2f\n"
+    s += ("&list_geomorph\n  dt_geomorph = 0.0\n  morfac = %.1f\n  f_fluvial = 1\n  fluv_route = 0\n  fluv_d50 = %.2f\n"
           "  fluv_porosity = 0.4\n  f_rockinc = 1\n  rock_kp = %.3e\n  rock_tauc = %.1f\n  rock_m = %.1f\n"
           "  rock_hstar = %.2f\n  fn_rock = '../%s'\n" % (MORFAC, d50, KP, TAUC, MP, HSTAR, rockmap))
     if upmap:

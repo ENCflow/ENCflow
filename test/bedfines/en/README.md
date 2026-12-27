@@ -14,7 +14,7 @@ model is described in "Ledger of fines in the bed (f_bedfines)" of
 [Sediment and Landform Change](../../../docs/en/users_guide/geomorph.md).
 
 The configuration with 100 % fines matches the run without the ledger in every byte of the saved files; in the closed box
-the residual of the total solids is 0 and that of the fines is 2.1e-14 m³. In a coarse channel fed with fines, the stock
+the residual of the total solids is 1.1e-16 m³ and that of the fines is 2.5e-14 m³. In a coarse channel fed with fines, the stock
 equals the thickness of the deposit to within 2.9e-13 m, and with capacity feed the bed elevation and the stock at the
 inlet do not move at all. In a channel with 50 % fines, the fraction of fines stays within 8.9e-16 of 0.5 in every cell,
 including the thin soil at the downstream end.
@@ -218,30 +218,30 @@ $`0.5\,\Delta z`$, the yellow band is the downstream ramp, and the hatched colum
 |---|---|---|---|
 | (1) | all | $`\max\lvert s_f - s_d\rvert`$ = 0.00e+00, state.dat byte-identical to off | < 1e-12 |
 | (2a) | mix | $`\min(s_f, s_d - s_f)`$ = 5.00e+00 m (smallest $`s_f`$ 4.9975 m) | > −1e-12 |
-| (2b) | mix | residual of total solids 0.00e+00 | < 1e-9 |
-| (2c) | mix | residual of fines 2.14e-14 | < 1e-9 |
+| (2b) | mix | residual of total solids −1.11e-16 | < 1e-9 |
+| (2c) | mix | residual of fines −2.45e-14 | < 1e-9 |
 | (2d) | mix | $`\sum(s_f - s_{f0})`$ = −1.474 m·cell, $`\max h_s`$ = 4.908e-4 m | < −1e-6, > 1e-6 |
-| (2e) | mix | $`\max\lvert z\rvert`$ = 2.483e-3 m | > 1e-6 |
-| (3) | coarse | $`\max\lvert h_s\rvert`$ = 0, $`\max\lvert s_f\rvert`$ = 0, $`\max\lvert z\rvert`$ = 1.534e-3 m | = 0, = 0, > 1e-6 |
+| (2e) | mix | $`\max\lvert z\rvert`$ = 2.501e-3 m | > 1e-6 |
+| (3) | coarse | $`\max\lvert h_s\rvert`$ = 0, $`\max\lvert s_f\rvert`$ = 0, $`\max\lvert z\rvert`$ = 1.548e-3 m | = 0, = 0, > 1e-6 |
 | (4a) | feed | $`\min(z - z_0)`$ = −2.10e-13 m | > −1e-12 |
 | (4b) | feed | $`\max\lvert s_f - (z - z_0)\rvert`$ = 2.91e-13 m | < 1e-9 |
 | (4c) | feed | $`\max s_f`$ = 5.874e-3 m | > 1e-6 |
 | (5) | off, all | `result_off/Sf*`: 0 files, `result_all/Sf*`: 3 files | 0 files, 1 or more |
 | (6a), (6b) | bfeed | at the inlet $`\max\lvert z - z_0\rvert`$ = 0.00e+00, $`\max\lvert s_f - s_{f0}\rvert`$ = 0.00e+00 | < 1e-9 |
 | (6c) | bfeed | $`\min(s_f, s_d - s_f)`$ = 0.00e+00 (cells with soil thickness 0) | > −1e-12 |
-| (6d) | bfeed | $`\max\lvert z - z_0\rvert`$ = 1.837e-2 m, $`\max\lvert s_f - s_{f0}\rvert`$ = 9.186e-3 m | > 1e-6 |
+| (6d) | bfeed | $`\max\lvert z - z_0\rvert`$ = 1.840e-2 m, $`\max\lvert s_f - s_{f0}\rvert`$ = 9.200e-3 m | > 1e-6 |
 | (6e) | bfeed | $`\max\lvert s_f - 0.5\,s_d\rvert`$ = 8.88e-16 m | < 1e-12 |
 | Restart | rt1 → rt2 | state.dat and geomorph_fines.dat byte-identical to mix | byte-identical |
 
 - **Box.** In off and all the bed and the suspended load have the same value in every cell, and
-  $`\sum h_s`$ = 0.8849 m³ balances $`(1-\lambda)\sum z`$ = −0.8849 m³. In mix, erosion is −1.487 m·cell and deposition
-  +0.013 m·cell, and the eroded material is in the water as $`\sum h_s`$ = 0.8844 m³.
+  $`\sum h_s`$ = 0.8849 m³ balances $`(1-\lambda)\sum z`$ = −0.8849 m³. In mix, erosion is −1.492 m·cell and deposition
+  +0.019 m·cell, and the eroded material is in the water as $`\sum h_s`$ = 0.8844 m³.
 - **mix does not test the split of the composition.** As in the special cases of the theory, $`f = 1`$; the coarse part
-  $`s_d - s_f`$ stays within 2.3e-14 m of 5 m in every cell, and $`\lvert \Delta s_f - \Delta z\rvert`$ is within
-  7.3e-15 m. The conservation of fines (2c) becomes the same budget as that of total solids (2b), and only bfeed exercises
+  $`s_d - s_f`$ stays within 1.9e-14 m of 5 m in every cell, and $`\lvert \Delta s_f - \Delta z\rvert`$ is within
+  8.6e-15 m. The conservation of fines (2c) becomes the same budget as that of total solids (2b), and only bfeed exercises
   the split 0 < $`ff`$ < 1.
-- **coarse.** The bed load only moves sediment around inside the box: erosion of −0.320 m·cell balances deposition of
-  +0.320 m·cell (not judged).
+- **coarse.** The bed load only moves sediment around inside the box: erosion of −0.323 m·cell balances deposition of
+  +0.323 m·cell (not judged).
 - **feed.** Fines settle on the mobile columns (columns 6–54), and the stock thins downstream from 5.86 mm in column 6
   to 4.02 mm in column 54 (means of the 10 channel rows). The total stock is 2.205, 2.515 and 2.524 m·cell at 10, 20 and
   30 minutes (from the Sf output), growing by 0.4 % in the last 10 minutes. The stock is thinner than $`L_a`$ = 10 mm,
@@ -251,9 +251,9 @@ $`0.5\,\Delta z`$, the yellow band is the downstream ramp, and the hatched colum
 - **bfeed.** The inlet does not move at all, $`s_f = 0.5\,s_d`$ holds within 8.9e-16 m in every cell, and in cells with
   $`\lvert\Delta z\rvert`$ > 0.1 mm, $`\Delta s_f/\Delta z`$ is 0.500000 to six digits. The channel lowers more downstream
   (−5.9 mm in column 50, −4.9 to −18.4 mm on the downstream ramp, columns 51–54; the maxima of (6d) are ramp cells), and
-  the columns 55–60 with soil thickness 0 receive 0.022–0.024 mm of sediment with 50 % fines. The lost sediment
-  $`(1-\lambda)\sum(z - z_0)`$ = −1.014361519 m³ agrees in all digits with the net outflow through the open boundaries in
-  the log's ledger, 1.014361519 m³.
+  the columns 55–60 with soil thickness 0 receive 0.022–0.023 mm of sediment with 50 % fines. The lost sediment
+  $`(1-\lambda)\sum(z - z_0)`$ = −1.020595759 m³ agrees in all digits with the net outflow through the open boundaries in
+  the log's ledger, 1.020595759 m³.
 
 ## Limitations
 

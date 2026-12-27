@@ -6,7 +6,8 @@
 
 配置図は入力の定数(make_init.py)から描く。結果図は ./Run.sh の結果を読み、検定(Check_sedfeed.py)と同じ量を
 描く: 河床の変化は result_<構成>/Z*.txt(水路の 5 行の平均)と save_<構成>/state.dat の z、開境界の正味の流出と
-給砂の量は Screen_<構成>.log(Run.sh が残す画面出力。検定 7 も読む)、浮遊砂の濃度は result_cseq/H・Hs・V0001.txt。
+給砂の量は Screen_<構成>.log(Run.sh が残す画面出力。検定 7 も読む)、浮遊砂の濃度は save_cseq/state.dat の
+水深・浮遊土砂と result_cseq/V9998.txt(どちらも終了時)。
 しきい値と係数は Check_sedfeed.py の定数の行から読む(Check は import すると判定を回すので import しない)。
 """
 import os
@@ -71,12 +72,17 @@ def read_rle(f, ntot):
     return out
 
 
-def state_z(tag):
-    """save_<tag>/state.dat の河床 z(行 = j、北から)。"""
+def state(tag, n):
+    """save_<tag>/state.dat の n 番目の配列(並びは h, z, hrs, hg, sd, hs。行 = j、北から)。"""
     with open(os.path.join(HERE, 'save_%s' % tag, 'state.dat'), 'rb') as f:
-        read_rle(f, NX * NY)
-        z = read_rle(f, NX * NY)
-    return z.reshape(NY, NX)
+        for _ in range(n):
+            a = read_rle(f, NX * NY)
+    return a.reshape(NY, NX)
+
+
+def state_z(tag):
+    """save_<tag>/state.dat の河床 z。"""
+    return state(tag, 2)
 
 
 def txt(tag, name, k):
@@ -280,7 +286,7 @@ def result_bed():
     b.set_xlabel(T('時刻 (分)', 'time (min)'))
     b.set_ylabel(T('入口セルの Δz (m)', 'Δz of the inlet cells (m)'))
     b.set_title(T('(b) 入口セル(判定 1〜3・6)', '(b) Inlet cells (checks 1–3, 6)'))
-    b.legend(loc='upper right', bbox_to_anchor=(1.0, 0.93))
+    b.legend(loc='upper right', bbox_to_anchor=(1.0, 0.88))
     F.grid(b)
 
     # (c) 開境界の台帳(判定 7)と容量給砂の量
@@ -349,9 +355,8 @@ def result_ledger():
     cb.set_label(T('河床の変化 Δz (m)', 'bed change Δz (m)'))
 
     # (c) 浮遊砂の平衡濃度給砂(判定 5)。流入列の行ごとの値と 5 行の平均
-    h = txt('cseq', 'H', 1)
-    hs = txt('cseq', 'Hs', 1)
-    v = txt('cseq', 'V', 1)
+    h, hs = state('cseq', 1), state('cseq', 6)
+    v = txt('cseq', 'V', 9998)
     rows = np.arange(J1, J2 + 1)
     cc, ce = [], []
     for j in rows:
@@ -369,16 +374,16 @@ def result_ledger():
            label=T('C_eq(流入セルの τ*)', 'C_eq (τ* of the inflow cell)'), zorder=4)
     c.plot(rows, cc, color=F.SERIES[0], lw=0, marker='o', ms=5, label=T('計算の hs/h', 'computed hs/h'), zorder=5)
     for j, x1, x2 in zip(rows, cc, ce):
-        F.note(c, j + 0.12, x1, '%.3f' % (x1 / x2), ha='left', va='center', fontsize=7)
-    F.note(c, J1 - 0.4, 3.056, T('破線・点線: 5 行の平均\n点の横の数字: 行ごとの比\n平均の比 %.4f(判定の値)' % (mcc / mce),
+        F.note(c, j, x1 + 0.0035, '%.4f' % (x1 / x2), ha='center', va='bottom', fontsize=7)
+    F.note(c, J1 - 0.4, 2.754, T('破線・点線: 5 行の平均\n点の上の数字: 行ごとの比\n平均の比 %.4f(判定の値)' % (mcc / mce),
                                  'dashed, dotted: 5-row means\nnumbers: ratio in each row\nratio of the means %.4f (judged)' % (mcc / mce)),
            ha='left', va='bottom', color=F.TEXT)
     c.set_xlim(J1 - 0.5, J2 + 0.6)
     c.set_xticks(rows)
-    c.set_ylim(3.05, 3.25)
+    c.set_ylim(2.75, 2.90)
     c.set_xlabel(T('流入列(列 1)の行 j', 'row j of the inflow column (column 1)'))
     c.set_ylabel(T('濃度 (×10⁻³)', 'concentration (×10⁻³)'))
-    c.set_title(T('(c) cseq: 流入列の濃度(600 s。判定 5)', '(c) cseq: inflow column, 600 s (check 5)'))
+    c.set_title(T('(c) cseq: 流入列の濃度(900 s。判定 5)', '(c) cseq: inflow column, 900 s (check 5)'))
     c.legend(loc='upper left', fontsize=7)
     F.grid(c)
     F.save(fig, 'result_ledger.webp')

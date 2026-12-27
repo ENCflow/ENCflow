@@ -17,8 +17,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_init import NX, NY, DX, XL, JC1, JC2
 
 XM = 15.0        # 河口からこれ以上上流の河道を見る (m)(河口直近は水理的な帰還で数 cm 動く)
-TOL = 0.05       # (1) の許容 (m)(実測 0.014 m。規則なしは 1.178 m)
-RATIO = 0.05     # (1) の novmax に対する比の上限(実測 0.012)
+TOL = 0.05       # (1) の許容 (m)(実測 0.010 m。規則なしは 2.171 m)
+RATIO = 0.05     # (1) の novmax に対する比の上限(実測 0.004)
 DEMO = 0.5       # (2) の下限 (m)
 VSEA = 10.0      # (3) の下限 (m3)
 

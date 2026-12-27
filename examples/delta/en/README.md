@@ -781,11 +781,11 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   In stage 7, where the river is cut to 1/10, a channel of the same form grows straight at first even with 2 (230 m
   offshore in smallq; between 3000 and 4500 h of landform time the banks break near the mouth and the deposit becomes a
   fan). It also appears when the grid spacing is halved (up to 3000 h; the banks break a little earlier), so this one is
-  not an artefact of the coarse grid but a form given by the default distribution of the bedload (`fluv_route = 0`). The
-  default distribution makes sand drift toward the deep side where the depth varies across the flow ("Distribution of the
+  not an artefact of the coarse grid but a form given by the distribution of the bedload used in this example
+  (`fluv_route = 0`), which makes sand drift toward the deep side where the depth varies across the flow ("Distribution of the
   bed load over the 8 directions" in the user's guide, [bedload](../../../docs/en/users_guide/geomorph.md#bedload-f_fluvial)),
   so sand spreads less to the two sides of the flow. In a trial that aligned the direction of the sand with the discharge,
-  and also with `fluv_route = 1`, which lets the sand follow the discharge of water through each edge, the straight channel
+  and also with the default `fluv_route = 1`, which lets the sand follow the discharge of water through each edge, the straight channel
   does not last and the deposit becomes a fan early. The shape and size of the deposit at the mouth in stage 7 are affected
   by this bias. It has not been compared with a real river.
 - **The shape differs between realizations**: no random numbers are used and the computation is
