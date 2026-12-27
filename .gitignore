@@ -179,6 +179,8 @@ examples/tsunami_debris/input_*/
 examples/tsunami_debris/param_*.txt
 examples/moored_ship/input/
 examples/moored_ship/param_*.txt
+examples/drifting_ships/input/
+examples/drifting_ships/param_*.txt
 examples/woodjam_flume/runs/
 examples/pumping_test/runs/
 examples/subsurface_dam/runs/

@@ -28,7 +28,8 @@ All checks pass.
 
 What is checked is only whether the equations are solved correctly. Whether the drag coefficient and the other values suit real
 bodies is the subject of comparisons with experiments: [examples/tsunami_debris](../../../examples/tsunami_debris/en/README.md)
-for boxes and [examples/moored_ship](../../../examples/moored_ship/en/README.md) for ships.
+for boxes, and [examples/moored_ship](../../../examples/moored_ship/en/README.md) (moored) and
+[examples/drifting_ships](../../../examples/drifting_ships/en/README.md) (adrift) for ships.
 
 **Contents**
 
@@ -417,6 +418,7 @@ The CI run on every push (ci.yml) does not include this case; the nightly CI (th
 - [bmi/README.en.md](../../../bmi/README.en.md#sample-for-drifting-bodies), "Sample for drifting bodies" (input and usage)
 - [examples/tsunami_debris](../../../examples/tsunami_debris/en/README.md) (the same sample moves the boxes of a wave-basin experiment)
 - [examples/moored_ship](../../../examples/moored_ship/en/README.md) (the ship sample computes an experiment on a model ship moored to a pier)
+- [examples/drifting_ships](../../../examples/drifting_ships/en/README.md) (the ship sample computes an experiment on a group of ships in a bay carried away by a tsunami)
 - [Explanation of the debris model](../../../docs/en/users_guide/bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water)
   (formula and rough figures for the lag behind the water)
 - [test/bmi_vars](../../bmi_vars/en/README.md) (get and set of BMI variables),

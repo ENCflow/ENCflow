@@ -22,7 +22,8 @@
 
 確かめるのは、式を正しく解いているかだけです。抗力係数などの値が実際の漂流物に合うかは、箱では
 [examples/tsunami_debris](../../examples/tsunami_debris/README.md)、船では
-[examples/moored_ship](../../examples/moored_ship/README.md) が、実験と比べます。
+[examples/moored_ship](../../examples/moored_ship/README.md)(係留)と
+[examples/drifting_ships](../../examples/drifting_ships/README.md)(漂流)が、実験と比べます。
 
 **目次**
 
@@ -371,6 +372,7 @@ python3 Fig.py      # 図 1〜5 を figs/ に描く(英語は python3 Fig.py en 
 - [bmi/README.md](../../bmi/README.md#漂流する物体の見本) の「漂流する物体の見本」(入力と使い方)
 - [examples/tsunami_debris](../../examples/tsunami_debris/README.md)(同じ見本で、水槽の実験の箱を動かす)
 - [examples/moored_ship](../../examples/moored_ship/README.md)(船の見本で、桟橋に係留した船の模型の実験を計算する)
+- [examples/drifting_ships](../../examples/drifting_ships/README.md)(船の見本で、湾に浮かべた船の群れが津波に流される実験を計算する)
 - [瓦礫モデルの解説](../../docs/users_guide/bldgdebris_models.md#6-瓦礫が運ばれる速さと水からの遅れ)(水からの遅れの式と目安)
 - [test/bmi_vars](../bmi_vars/README.md)(BMI の変数の get・set)、[test/bmi_dam](../bmi_dam/README.md)(もう 1 つの連成の見本)
 - developer.md §258(漂流の見本の設計)、§260(船・係留索・風・多数回の計算)

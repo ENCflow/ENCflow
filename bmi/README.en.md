@@ -368,7 +368,7 @@ python3 ../../bmi/python/drift_bodies.py param.txt bodies.csv --fixed fixed.csv 
 | `bodies.csv` | List of the moving bodies. The first line holds the column names `name,x,y,angle,length,width,mass` (name, coordinates of the centre in m, direction of the length in degrees counterclockwise from east, length and width in m, mass in kg). With the extra columns `cd,cm,mu` (drag, inertia and bed friction coefficients) they can differ from body to body |
 | `--fixed` | List of rectangles that do not move (buildings, quays, walls), with the columns `x,y,angle,length,width`. With an extra column `open` set to 1, a rectangle stops the bodies but lets the water through, like a pier on piles |
 | `--reaction` | Returns the drag on the bodies to the flow, as an increment of the roughness of the cells under them (ENC grid only) |
-| `--csv` | Output file (`drift.csv` when omitted): time, name, position, orientation, velocity and spin, velocity and depth of the water under the body, and the share of the weight carried by the bed |
+| `--csv` | Output file (`drift.csv` when omitted): time, name, position, orientation, velocity and spin, velocity and depth of the water under the body, and the share of the weight carried by the bed (the last three are not computed yet at time 0, where they are written as 0, 0 and 1) |
 | `--every` | Output interval (s; 0.5 when omitted) |
 
 The coordinates are those of the BMI grid (origin at the lower-left corner
@@ -385,6 +385,14 @@ program.
   ground level and the edge of the grid do not (a body that leaves the grid
   is no longer computed). For something that also stops the water, such as a
   building, give the same shape through the mask or the ground level too.
+- **Let the rectangles that also stop the water cover the centres of all the
+  dry cells along the wall.** A cell whose centre is outside a rectangle, or
+  exactly on its face, counts as shallow bed. When part of a hull lies over
+  such a cell, the bed is taken to carry part of the weight even of a ship
+  afloat in deep water, and friction may hold the ship at the wall. Move the
+  face of the rectangle slightly towards the water (0.1 mm is enough) and
+  close the gaps at the corners (see `make_init.py` of
+  [examples/drifting_ships](../examples/drifting_ships/en/README.md)).
 - **Choose the coefficients for the objects at hand.** The defaults (drag
   1.5, inertia 1.75, bed friction 0.3) are values from research on tsunami
   debris. For ships, use the sample in the next section. What vehicles need,
@@ -470,9 +478,11 @@ formulas of the same design criteria.
   of fenders (they are treated as a hard wall), and the weight of the lines.
 
 The comparison with theory and with worked examples of the design criteria
-is [test/bmi_drift](../test/bmi_drift/en/README.md), and the comparison with
-a test on a model ship moored to a pier is
-[examples/moored_ship](../examples/moored_ship/en/README.md).
+is [test/bmi_drift](../test/bmi_drift/en/README.md). Two examples compare the
+sample with model tests: a ship moored to a pier
+([examples/moored_ship](../examples/moored_ship/en/README.md)) and a group of
+ships in a bay carried away by a tsunami
+([examples/drifting_ships](../examples/drifting_ships/en/README.md)).
 
 ### Variables and grids of a nested system
 

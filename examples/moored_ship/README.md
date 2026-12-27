@@ -255,6 +255,7 @@ Python 3 と、numpy・matplotlib・Pillow が要ります。1 ケースは 1 �
 
 - [船の漂流と係留の見本の使い方](../../bmi/README.md#船の漂流と係留の見本)(入力の CSV の列、力の式、計算しないもの)
 - [見本を理論値と比べる検証 test/bmi_drift](../../test/bmi_drift/README.md)
+- [津波に流される船の群れの実験 drifting_ships](../drifting_ships/README.md)(係留していない船の行き先)
 - [津波に流される箱の実験 tsunami_debris](../tsunami_debris/README.md)(固定していない物体の漂流)
 - [用途集: 船の漂流と係留](../../docs/users_guide/usecases.md#uc-ships)
 - [瓦礫が運ばれる速さと、水からの遅れ](../../docs/users_guide/bldgdebris_models.md#6-瓦礫が運ばれる速さと水からの遅れ)

@@ -1,0 +1,395 @@
+# drifting_ships — where a group of ships drifts in a tsunami, compared with a model experiment in a bay
+
+> English mirror of [examples/drifting_ships/README.md](../README.md). The Japanese file is the master copy.
+
+When a tsunami arrives, ships without moorings drift with the flow in and out of a bay. Some are carried out to sea, and others run
+aground in shallow water. This example computes an experiment in which a tsunami was sent into a 1:100 model of a bay with nine ships
+afloat (Heo et al. 2015)[^heo], and compares where the ships go. The ships are moved one by one in the flow computed by ENCflow, by
+[`drift_ships.py`](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships), a sample for the coupling through BMI. The same bay is
+also computed with the debris model of ENCflow, to see how moving ships one by one differs from carrying them as a volume.
+
+**Summary of the results**
+
+- **In the shallow case, where ships run aground (CASE-2), the destinations show the same tendency.** For ships whose starting points are
+  known, 60 % of those that start in the circle on the side away from the breakwater go out to sea in the experiment, and 59 % in the
+  computation.
+- **In the deep case, where no ship runs aground (CASE-1), too few ships go out to sea.** Of the ships that start in the same circle, 93 %
+  go out to sea in the experiment, and none in the computation.
+- **The error seems to lie in the computed flow, not in the forces on the ships.** Ships that float follow the water almost as it is (in
+  CASE-1, the velocities of the ships and the water differ by 5–8 % of the speed of the water), and other formulas of the forces hardly
+  change where the ships go. Other motions of the paddle and other grids do not remove the shortfall either
+  ([why too few ships go out to sea in CASE-1](#why-too-few-ships-go-out-to-sea-in-case-1)).
+- **The shares of the 270 ships depend on where the ships are assumed to start**, because the paper does not list their starting points.
+  The mean difference from the experiment is 21–33 points in CASE-1 and 4.7–22 points in CASE-2 (10 points in both cases for the
+  computation of the paper's authors).
+- ⟦debris⟧
+- **The destination of a single ship cannot be told.** In the experiment, even two ships that start within 0.1 m of each other end 0.6–3.5
+  m apart (60–350 m in the field).
+
+**Contents**
+
+- [Experiment](#experiment)
+- [How the input is made](#how-the-input-is-made)
+- [Settings of the computation](#settings-of-the-computation)
+- [How to run](#how-to-run)
+- [Results](#results)
+- [Why too few ships go out to sea in CASE-1](#why-too-few-ships-go-out-to-sea-in-case-1)
+- [Sensitivity](#sensitivity)
+- [Difference from the debris model](#difference-from-the-debris-model)
+- [Maps of where ships go](#maps-of-where-ships-go)
+- [What the model does not represent, and its limits](#what-the-model-does-not-represent-and-its-limits)
+- [Source of the data and terms of use](#source-of-the-data-and-terms-of-use)
+- [Related documents](#related-documents)
+
+## Experiment
+
+![Plan and section of the basin, size of the ship models, starting points in the experiment](figs/setup.svg)
+
+Heo et al. of the National Defense Academy of Japan did the experiment in a wave basin 11 m long and 7 m wide[^heo]. The scale is 1:100,
+and time and speed are reduced by the Froude law (one second in the model is ten seconds in the field, and speeds are ten times higher in
+the field). Values are those of the model unless stated otherwise.
+
+- **Bay**: The entrance is 5.84 m wide. The bay narrows towards the shore and leads to an inner channel 1.75 m wide. The bed of the bay
+  and of the inner channel rises gently at 1:100. A breakwater 2.23 m long stands on one side of the entrance (at the bottom of the
+  figure).
+- **Two cases**: They differ in the level of the still water. In CASE-1 the water is 5.5 cm deep at the wall at the end, and no ship
+  touches the bed. In CASE-2 it is 0 cm deep there, and ships run aground when the water draws down.
+- **Tsunami**: A wave paddle makes a single sine wave with a period of 20 s (200 s in the field) and a height of 3 cm (3 m in the field),
+  beginning with the crest. After the paddle stops, reflected waves keep travelling back and forth in the basin.
+- **Ships**: Nine models (Table 1) float in the bay without moorings. Their positions, headings and types are arranged irregularly, and a
+  camera above the basin records them for 60 s from the start of the wave (10 min in the field). Each case is repeated 30 times, which
+  gives 270 ships in total.
+
+Table 1. Ship models. Field lengths are in parentheses.
+
+| Type | Number | Length (cm) | Width (cm) | Draft (cm) | Mass (g) |
+|---|---|---|---|---|---|
+| Tug | 1 | 28.0 (28 m) | 9.9 | 1.0 | 162.4 |
+| Fishing boat | 2 | 24.6 (25 m) | 5.3 | 1.0 | 71.3–71.6 |
+| Pleasure boat, large | 3 | 19.5 (20 m) | 7.5 | 1.5 | 60.0–61.9 |
+| Pleasure boat, small | 3 | 14.5 (15 m) | 5.7 | 1.0 | 19.3–20.5 |
+
+Three things that can be read from the figures of the paper are compared.
+
+- **Flow**: The water level at P2 offshore and at P7 in the inner channel, and the velocity at P6 behind the breakwater (CASE-1 only;
+  Figure 2 of the paper).
+- **Tracks of ships that start in three circles**: The starting point and the end of the ships that start in the circles of the figure
+  (Figure 4 of the paper). Of the 109 ships in the figure, the 105 whose lines can be told apart are used. The figure does not give the
+  type of the ship or its initial heading.
+- **Shares of the regions where the ships end**: For each region where the ships start (A behind the breakwater, B in the middle of the
+  bay, C on the other side), the share of the ships that end seaward of the line of the breakwater, in the bay, or in the inner channel
+  (Figure 11 of the paper).
+
+The tracks in the paper are not drawn seaward of the line of the breakwater. Ships that crossed the line seem to have been counted as "out
+to sea", so in the computation, too, a ship counts as "out to sea" once its centre has crossed this line.
+
+## How the input is made
+
+`make_init.py` makes the input for the basin, the wave, the ships and the walls from the dimensions in the paper and the values in
+`data_heo/`.
+
+- **Basin**: The 9.2 m × 7 m from the paddle to the wall at the end of the bay are computed on a 4 cm grid. The dimensions are those of
+  Figure 1 of the paper. The figure does not give the thickness of the breakwater, so 10 cm is assumed (judged from the way it is drawn).
+  The roughness coefficient is 0.010 (smooth bed; assumed).
+- **Wave**: The paper does not say how the motion of the paddle varies in time. Its displacement is assumed to be one period of a sine
+  wave, smoothed over the first and last 2 s. The speed of the paddle times the still-water depth is added to or taken from the column of
+  cells next to the paddle (the same way as in the computation of the paper). After one period the paddle is a wall at rest.
+- **Period of the wave**: The paper gives 20 s, but the standard computation uses 22 s with an amplitude of 14.2 cm. These values were
+  chosen to match the first 30 s of the offshore water level (P2) of CASE-1. On an 8 cm grid, 15 combinations of a period of 20–24 s and a
+  smoothing time of 1–3 s were compared, and the amplitude of the best one was corrected by least squares. The same motion is used for
+  CASE-2. Runs with a period of 20 s are in [Sensitivity](#sensitivity).
+- **Ships**: Dimensions, mass and draft are those of Table 1 of the paper. The friction coefficient of the bed is 0.2, as in the
+  computation of the paper.
+- **Placement of the ships**: There are three sets.
+  - `start`: Ships are placed at the 105 starting points read from Figure 4 of the paper. Since the type and the heading are unknown, each
+    of the nine models is placed with two random headings, which gives 18 ships from each starting point (combinations that do not fit
+    beside a wall are left out).
+  - `fleet`: The nine ships of the experiment are placed at uniformly random points of the bay, from the line of the breakwater to the
+    entrance of the inner channel (the area shown in Photo 1 of the paper). There are 120 trials, four times the 30 of the experiment. The
+    paper does not list the positions of the 270 ships.
+  - `place`: One fishing boat is placed in each of the three circles and run 200 times with the option `--trials` of `drift_ships.py`. The
+    point in the circle, the heading and the coefficients of the forces (±20 %) are drawn at random for each trial.
+- **Walls**: The side walls of the bay and the breakwater are given twice, as a mask that stops the water and as rectangles that stop the
+  ships (`walls.csv`). The faces of the rectangles stand 0.1 mm into the water from the line of the wall, so that they cover the centres
+  of all the dry cells along it. (A cell that is not covered counts as shallow bed, and
+  [friction would hold a ship that touches the wall](../../../bmi/README.en.md#sample-for-drifting-bodies).)
+- **Debris model**: Debris is placed at the positions of `fleet`, and at the starting points in the circles of Figure 4, spread over the
+  area of each ship (one ship = 100 cm³). The debris from A, B and C is computed in separate runs, so that its origin is known. All of it
+  floats up in the first step. The draft of the debris is 1 cm. It stops where the water is shallower than that, and floats again where
+  the water gets deeper.
+
+Table 2. Input files.
+
+| File | Content |
+|---|---|
+| `data_heo/ships.csv` | Dimensions of the ship models (Table 1 of the paper) |
+| `data_heo/flow.csv` | Time series of water level and velocity in CASE-1, from the experiment and from the computation of the paper's authors (Figure 2) |
+| `data_heo/tracks.csv` | Starting point, end, most seaward position, and size of the movements towards the shore and out to sea of the 105 ships (Figure 4) |
+| `data_heo/share.csv` | Shares of the regions where the ships end, from the experiment and from the computation of the authors (Figure 11) |
+| `input/tank<case>/` | Terrain, mask, wave and gauges |
+| `input/<case>/ships.csv`, `walls.csv` | Ships, and rectangles that stop them. Passed to `drift_ships.py` |
+| `input/<case>/stock.txt` | Amount of debris placed for the debris model |
+| `param_<case>.txt` | Settings of ENCflow, written by replacing lines of `param.txt` |
+
+## Settings of the computation
+
+ENCflow computes the flow, and [drift_ships.py](../../../bmi/python/drift_ships.py) moves the ships. Each time ENCflow advances by one
+step, the sample takes the depth and the velocity and moves the ships by the same time. The sources of the formulas and coefficients are
+listed at the top of the script.
+
+- **Forces on a ship**: The drag and the added mass depend on the heading and the depth. They come from the formulas of the design
+  criteria for moorings in the US[^ufc159]. Only the length, width, draft and displacement of the ship and the depth of the water enter,
+  and nothing is fitted to this experiment. The formulas summarise the forces on large ships, though, and model ships 15–28 cm long are
+  outside their range.
+- **Running aground**: Where the water is shallower than the draft, the bed carries part of the weight of the ship and friction acts on it
+  (friction coefficient 0.2).
+- **Contact**: Ships of the same trial, and ships and walls, neither overlap nor bounce. Ships of different trials do not affect each
+  other. Each ship of `start` is a trial of its own.
+- **No effect on the flow**: The ships do not push back on the flow (the standard setting). The 1080 ships of 120 trials are therefore
+  carried in a single computation of the flow.
+- **Grid and time step**: 4 cm and 0.008 s. The smallest ship is 3.6 cells long and 1.4 cells wide.
+- **Debris model**: Debris is carried as a distribution of volume at the speed of the water. The size, heading and inertia of the ships
+  and the contact between them are not included.
+
+## How to run
+
+```sh
+make                # link to the executable, and the input and settings of all cases
+make -j4 run        # 6 cases with ships and 12 with the debris model
+make -j4 sens       # sensitivity (eight cases; the two with a 2 cm grid take long)
+make figs           # figures (Japanese and English) and tables (printed on the screen in English)
+```
+
+Python 3 with numpy, matplotlib and Pillow is needed. Each case runs on one thread. The number of threads can be changed, for example with
+`make run OMP_NUM_THREADS=2`.
+
+## Results
+
+### Flow (CASE-1)
+
+![Water level offshore and in the inner channel, and velocity behind the breakwater, over time](figs/flow.svg)
+
+Table 3. Difference from the measured flow: root mean square of the difference divided by that of the measurement, with the correlation
+coefficient in parentheses.
+
+| Computation | Time | Level offshore, P2 | Level in the inner channel, P7 | Velocity u at P6 (towards the shore) | Velocity v at P6 (sideways) |
+|---|---|---|---|---|---|
+| This example | 0–30 s | 0.36 (0.93) | 0.59 (0.93) | 0.80 (0.64) | 0.38 (0.92) |
+| Paper's authors | 0–30 s | 0.60 (0.81) | 0.65 (0.84) | 0.49 (0.84) | 0.43 (0.89) |
+| This example | 30–60 s | 0.87 (0.56) | 0.82 (0.89) | 0.84 (0.50) | 1.07 (0.64) |
+| Paper's authors | 30–60 s | 0.91 (0.41) | 0.80 (0.73) | 0.71 (0.67) | 1.61 (0.46) |
+
+- **The motion of the paddle was fitted to the offshore level (P2).** Its agreement is therefore no verification. P7 and P6, which were
+  not fitted, are.
+- **In the inner channel (P7), the height and the arrival of the surges roughly agree.** The highest level is 3.9 cm in the measurement
+  and 3.6 cm in the computation for the first surge, and 4.2 cm and 4.5 cm for the second. The second surge arrives at 24.5 s in the
+  measurement and at 23.7 s in the computation. During the drawdown, the measured level stays at about −2 to −2.5 cm from 16 to 21 s,
+  while the computed level falls to −5.1 cm. It falls to −4.6 cm in the computation of the paper's authors, too.
+- **Behind the breakwater (P6), the velocity along x has the opposite sign from 22 to 27 s.** It points out to sea in the measurement and
+  towards the shore in the computation.
+- **After 30 s, both this example and the computation of the paper's authors depart from the measurement.** The paper, too, states that
+  the errors grow after the paddle has stopped[^heo].
+
+### Ships that start in the three circles
+
+![Starting points and ends of the ships that start in the three circles of the experiment, and the computed tracks](figs/tracks.webp)
+
+The starting points of these ships are known, so they give the most reliable comparison of where ships go. Ships that go out to sea are
+drawn up to the point where they cross the line of the breakwater.
+
+Table 4. Share of the ships by the region where they end (%), in the order out to sea / in the bay / inner channel. Because of rounding,
+some do not add up to 100.
+
+| Case | Circle of the start | Ships | Experiment | This example | Paper's authors |
+|---|---|---|---|---|---|
+| CASE-1 | A (behind the breakwater) | 13 | 23 / 77 / 0 | 0 / 100 / 0 | 15 / 85 / 0 |
+| | B (middle of the bay) | 35 | 34 / 63 / 3 | 0 / 87 / 13 | 0 / 74 / 26 |
+| | C (other side) | 14 | 93 / 7 / 0 | 0 / 100 / 0 | 43 / 57 / 0 |
+| CASE-2 | A (behind the breakwater) | 14 | 14 / 57 / 29 | 11 / 83 / 6 | 14 / 86 / 0 |
+| | B (middle of the bay) | 19 | 0 / 84 / 16 | 0 / 70 / 30 | 0 / 84 / 16 |
+| | C (other side) | 10 | 60 / 20 / 20 | 59 / 19 / 21 | 50 / 30 / 20 |
+
+- **In CASE-2, the most frequent destination agrees for each of the circles.** Too few of the ships from A and too many of those from B
+  enter the inner channel. With only 10–19 ships per circle, the shares of the experiment also vary by about 10 points by chance.
+- **In CASE-1, no ship goes out to sea in the computation.** In the experiment, 28 of the 62 ships do.
+
+Table 5. Size of the movements of the ships of CASE-1 towards the shore and out to sea (m): median distance along x between two turning
+points, positive towards the shore.
+
+| Circle | | 1st, to the shore | out to sea | 2nd, to the shore | out to sea |
+|---|---|---|---|---|---|
+| A | Experiment | +0.15 | −0.70 | +0.26 | −0.93 |
+| | This example | +0.20 | −0.64 | +0.25 | −0.98 |
+| | Paper's authors | +0.10 | −0.62 | +0.17 | −1.03 |
+| B | Experiment | +0.63 | −1.81 | +1.89 | −1.17 |
+| | This example | +0.61 | −1.76 | +1.72 | −1.25 |
+| | Paper's authors | +0.50 | −1.59 | +1.33 | −0.86 |
+| C | Experiment | +0.42 | −1.23 | +0.67 | −1.43 |
+| | This example | +0.47 | −1.14 | +1.11 | −0.81 |
+| | Paper's authors | +0.37 | −1.02 | +0.59 | −1.21 |
+
+- **The distances over which the water carries the ships back and forth agree for A and B**, within 0.17 m.
+- **The ships from C depart from the experiment in the second cycle.** In the experiment they return only a little towards the shore and
+  then go out to sea (the last movement of C in the experiment is larger than the value in the table, because the tracks end where they
+  cross the line). In the computation they return far towards the shore and stay in the bay.
+- **Ships that start close together end far apart in the experiment, too.** The median distance between the ends of two ships that start
+  within 0.1 m of each other is 0.7–3.5 m in CASE-1 and 0.6–1.9 m in CASE-2. The computed ships spread by a similar 1.0–1.9 m in CASE-2,
+  but by only 0.1–0.2 m in CASE-1. In the computation, ships that do not run aground follow the water almost as it is, and do not show the
+  scatter of the experiment. Differences of the flow from trial to trial and contact with other ships, which may cause this scatter, are
+  not part of this computation.
+
+### Shares of the 270 ships
+
+![Positions of the ships and speed of the flow before the wave and at 10, 20, 30 and 60 s](figs/maps.webp)
+
+![Share of the ships by the region where they end, for each region where they start](figs/share.svg)
+
+These are compared with the shares of the 270 ships in the 30 trials of the experiment. The paper does not list the starting point of each
+ship, so the computed shares depend on where the ships are assumed to start. Two assumptions are shown side by side.
+
+- **Uniform**: 1080 ships placed uniformly from the line of the breakwater to the entrance of the inner channel.
+- **Nearshore**: the 434 of them that start at x > 6.1 m. In the photograph of an example in the paper, all nine ships are in this range.
+  The number of ships that start in circle B of Figure 4 (around x = 7.1 m) is also more than twice the number expected from a uniform
+  placement.
+
+Table 6. Share of the 270 ships by the region where they end (%), in the order out to sea / in the bay / inner channel.
+
+| Case | Region of the start | Experiment | Ships, uniform | Ships, nearshore | Paper's authors |
+|---|---|---|---|---|---|
+| CASE-1 | A | 13 / 86 / 1 | 20 / 80 / 0 | 0 / 100 / 0 | 9 / 88 / 3 |
+| | B | 54 / 45 / 1 | 32 / 66 / 2 | 0 / 96 / 4 | 33 / 57 / 10 |
+| | C | 81 / 19 / 0 | 14 / 86 / 0 | 0 / 100 / 0 | 61 / 39 / 0 |
+| | Mean difference from the experiment | — | 21.2 | 33.1 | 10.0 |
+| CASE-2 | A | 4 / 88 / 8 | 20 / 77 / 4 | 9 / 81 / 10 | 12 / 85 / 3 |
+| | B | 9 / 68 / 23 | 39 / 48 / 14 | 5 / 69 / 25 | 12 / 76 / 12 |
+| | C | 31 / 29 / 40 | 83 / 9 / 9 | 40 / 30 / 30 | 46 / 40 / 14 |
+| | Mean difference from the experiment | — | 21.7 | 4.7 | 10.0 |
+
+- **In CASE-2, the computation with the nearshore placement agrees well with the experiment.** The mean difference is 4.7 points, about
+  the same as the chance variation of the experiment (a standard error of up to about 5 points, if each region has 90 ships). The
+  nearshore placement has not been confirmed as that of the experiment, though. With the uniform placement, too many ships go out to sea.
+- **In CASE-1, neither placement agrees.** In the experiment, ships that start in the nearshore circles also go out to sea. In the
+  computation, only ships placed near the open sea do.
+- **The random placement makes a smaller difference.** When the 1080 ships are divided into four sets of 270, as many as in the
+  experiment, the share that goes out to sea varies by up to 12 points in any region.
+
+## Why too few ships go out to sea in CASE-1
+
+Many of the ships that went out to sea in the experiment moved along the oblique side wall at the top of the figure, on the side away from
+the breakwater. The computed ships do not move in this way. The reason has not been settled, but the following was checked.
+
+- **The formulas of the forces on the ships are not the reason.** The velocities of floating ships and of the water differ by 5–8 % of the
+  speed of the water (root mean square). Halving the drag, doubling the added mass, or using the formula for boxes changes the shares that
+  go out to sea by only ⟦force⟧ points ([Sensitivity](#sensitivity)). The ships are carried by the water, so an error in where they go is
+  an error of the flow.
+- **Neither the motion of the paddle nor the grid is the reason.** With a period of 20 s, the value of the paper, or with a grid of 8 cm
+  or 2 cm, the share of the ships from the three circles that go out to sea is ⟦0⟧ %.
+- **The treatment of the flow next to the side walls does change where the ships go.** A separate program was written with a
+  finite-difference method of the same kind as that of the paper's authors, and particles of water that start in circle C were followed in
+  the same basin with the same wave (a check that is not part of this example; 2 cm grid). On a square grid, an oblique wall becomes a
+  flight of steps. Where these steps take momentum from the flow along the wall, 36 % of the particles go out to sea (43 % of the ships in
+  the computation of the paper's authors). Where they do not, none does, and none does either when the walls are given the friction of the
+  same roughness as the bed.
+- **The treatment of side walls in ENCflow is close to the one in which they take no momentum.** The advection term does not regard the
+  space behind a wall as water at rest
+  ([Advection schemes](../../../docs/en/users_guide/advection.md#44-when-the-upwind-value-does-not-represent-the-entering-water-walls-dry-cells-boundaries),
+  §4.4), and the friction of side walls is not counted.
+
+The momentum taken by the steps is a numerical effect set by the grid, not the friction of the walls in the experiment. Even if it brings
+the destinations closer to the experiment, it does not show that the flow has become right. The measurements in the paper (levels and
+velocity at three points) are not enough to tell how the flow that carried the ships out to sea came about.
+
+What this result does show is that **whether a ship that does not run aground leaves the bay after several cycles depends on small
+differences in the flow and the eddies along the side walls**. Do not use the share of ships that go out to sea from a computation of this
+kind as an estimate without further checks.
+
+## Sensitivity
+
+Table 7. Runs with other settings, compared for the first 270 ships of `fleet` (uniform placement). "Changed" is the share of the ships
+that end in a region other than in the standard computation.
+
+⟦Table 7⟧
+
+## Difference from the debris model
+
+The [debris model](../../../docs/en/users_guide/bldgdebris.md) inside ENCflow carries drifting objects not one by one but as a
+distribution of their volume. Debris was placed at the starting points in the three circles, and at the positions of the 1080 ships of
+`fleet`, in proportion to the area of each ship, and the result was compared with the ships moved one by one. The debris model cannot tell
+the part that went out to sea and came back. The ships are therefore counted by their end positions only here, too.
+
+Table 8. Share of the debris and of the ships from the three circles by the region at the end, counted by the end position only (%), in
+the order out to sea / in the bay / inner channel.
+
+| Case | Circle of the start | Experiment | Debris model | Ships, one by one |
+|---|---|---|---|---|
+| CASE-1 | A | | | |
+
+⟦debris⟧
+
+## Maps of where ships go
+
+![Share of the trials in which a ship passes, and in which a ship is aground at the end](figs/place.webp)
+
+With `--trials` and `--map`, `drift_ships.py` sends the same ship many times with random changes of its starting point, heading and force
+coefficients, and writes gridded maps of the share of the trials in which a ship passes, and of those in which it is aground at the end.
+Here one fishing boat was placed in each of the three circles and sent 200 times.
+
+```sh
+python3 ../../bmi/python/drift_ships.py param_2_place.txt input/2_place/ships.csv --fixed input/2_place/walls.csv \
+    --trials 200 --map result_2_place/drift --csv result_2_place/drift.csv --every 0.5
+```
+
+Table 9. Destinations in 200 trials, and share of the trials in which the ship is aground at the end (%). Destinations are in the order
+out to sea / in the bay / inner channel. The last column shows the ships of the experiment that start in the same circle (Table 4).
+
+| Case | Circle of the start | Destination | Aground | Destination in the experiment |
+|---|---|---|---|---|
+| CASE-1 | A | | | |
+
+- **Shares from 200 trials also vary by chance.** The standard error is 3.5 points for a share of 50 % and 1.5 points for 5 %.
+- **The maps contain only the uncertainty of the starting point, the heading and the force coefficients.** The error of the computed flow
+  is not in them. Of the ships from C in CASE-1, 93 % went out to sea in the experiment, but none does on the map. Do not read the areas
+  without colour as places that ships do not reach.
+
+## What the model does not represent, and its limits
+
+- **The destination of a single ship cannot be told.** In the experiment, too, ships that start close together end far apart. Use the
+  results for the shares of many ships and for a rough idea of where ships tend to pass.
+- **The scatter of the computation is smaller than the real uncertainty.** For ships that do not run aground, the computed destination is
+  almost the same for any starting point nearby and any heading. The errors of the computed flow do not appear in `--trials`.
+- **The friction of side walls and the flow that separates from them are not included.** They affect the share of the ships that go out to
+  sea.
+- **The formulas of the forces are for large ships.** The models of this experiment are small and outside the range of the formulas. In
+  CASE-1 this matters less, because the ships follow the water. Before and after a ship runs aground, the size of the forces does affect
+  its motion.
+- **The ships do not affect the flow.** Many ships that gather in a narrow place and block the flow cannot be represented.
+- **Vertical motion and heel are not included.** Neither are capsizing and flooding of ships that run aground.
+- **The motion of the paddle is an assumption.** It was fitted to the offshore level of CASE-1. The flow of CASE-2 has not been compared
+  with measurements (the paper gives no levels or velocities for CASE-2).
+- **This is a comparison with a 1:100 model.** Records of ships carried by real tsunamis have not been compared. Wind, moorings and
+  steering are not included.
+
+## Source of the data and terms of use
+
+- The experimental values come from the paper by Heo et al. (2015)[^heo]. The paper is open to anyone on J-STAGE.
+- The values in `data_heo/` are those of a table of the paper and values read from its figures. The header of each file says which table
+  or figure they come from. Figures 2 and 4 were read from the coordinates of the lines in the PDF.
+- The copyright of the paper belongs to the Japan Society of Civil Engineers, and its page on J-STAGE carries no statement that allows
+  free use. This example contains no figure, photograph or text of the paper. All figures here are drawn from numbers. Cite the paper when
+  you use the values.
+
+## Related documents
+
+- [How to use the sample for drifting and moored ships](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships) (columns of the
+  CSV files, formulas of the forces, `--trials` and `--map`, what is not computed)
+- [test/bmi_drift, which compares the sample with theory](../../../test/bmi_drift/en/README.md)
+- [moored_ship: a ship moored in the flow of a tsunami](../../moored_ship/en/README.md) (the forces on a ship and the tension of its
+  lines, compared with a model test)
+- [tsunami_debris: a basin experiment of boxes carried by a tsunami](../../tsunami_debris/en/README.md) (the debris model, and boxes moved
+  one by one)
+- [Use cases: drifting and moored ships](../../../docs/en/users_guide/usecases.md#uc-ships)
+- [Building destruction and debris](../../../docs/en/users_guide/bldgdebris.md),
+  [How fast debris is carried, and its lag behind the water](../../../docs/en/users_guide/bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water)
+
+[^heo]: Heo, S., Shigihara, Y., Tada, T. and Hayashi, K. (2015): Hydraulic experiment and verification of numerical simulation for drifting and stranding multiple vessel by tsunami. *Journal of Japan Society of Civil Engineers, Ser. B2 (Coastal Engineering)*, 71(2), I_277–I_282 (in Japanese). <https://doi.org/10.2208/kaigan.71.I_277>
+[^ufc159]: U.S. Department of Defense (2020): *Design: Moorings*. Unified Facilities Criteria UFC 4-159-03. Superseded by a later edition. <https://www.wbdg.org/FFC/DOD/UFC/ufc_4_159_03_2020.pdf>

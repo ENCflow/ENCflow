@@ -312,6 +312,7 @@ the sample and gives an example of how lines part.
 - [How to use the sample for drifting and moored ships](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships) (columns of the CSV files,
   formulas of the forces, what is not computed)
 - [Checks of the sample against theory, test/bmi_drift](../../../test/bmi_drift/en/README.md)
+- [A group of ships carried away by a tsunami, drifting_ships](../../drifting_ships/en/README.md) (where ships without moorings end)
 - [Boxes carried by a tsunami, tsunami_debris](../../tsunami_debris/en/README.md) (drift of bodies that are not moored)
 - [Use cases: drifting and moored ships](../../../docs/en/users_guide/usecases.md#uc-ships)
 - [How fast debris is carried, and its lag behind the water](../../../docs/en/users_guide/bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water)
