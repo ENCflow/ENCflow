@@ -281,7 +281,7 @@
 | [地下調節池・雨水幹線の貯留効果](#uc-storage-tunnel) | [地下水](gwflow.md) | [sewer_hybrid](../../examples/sewer_hybrid/README.md) |
 | [雨水貯留浸透施設・グリーンインフラ](#uc-green-infra) | [構造物](structure.md)+[地下水](gwflow.md) | [detention_infiltration](../../examples/detention_infiltration/README.md)<br>[first_flush](../../examples/first_flush/README.md)<br>[test/gwmound](../../test/gwmound/README.md) |
 | [下水の噴出による氾濫水の衛生リスク](#uc-sewer-hygiene) | [地下水](gwflow.md)+[水質](wq.md) | [test/sewer_wq](../../test/sewer_wq/README.md) |
-| [市街地の家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
+| [市街地の家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[tsunami_town](../../examples/tsunami_town/README.md)<br>[tsunami_debris](../../examples/tsunami_debris/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
 | [地下街・地下鉄駅・地下駐車場への浸水](#uc-underground) | [構造物](structure.md#複数の階をつなぐ地下街地下駐車場) | [underground_mall](../../examples/underground_mall/README.md)<br>[test/floors](../../test/floors/README.md) |
 | [個々の管路・マンホールの水理(1 次元の管網)](#uc-pipe-network) | 未対応 | — |
 
@@ -583,7 +583,7 @@
 | [スリット堰堤・暗渠の流木による閉塞](#uc-culvert-jam) | [流木](driftwood.md)+[構造物](structure.md) | [test/driftwood](../../test/driftwood/README.md) |
 | [海岸林・河畔林の木の流出](#uc-tree-loss) | [木の流出と倒伏](vegloss.md)+[土砂・地形変化](geomorph.md)(+[流木](driftwood.md)) | [tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[test/vegloss](../../test/vegloss/README.md) |
 | [高潮による貯木場からの材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
-| [津波・高潮・洪水による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)(+[流木](driftwood.md)・[潮位・海面](tide.md)) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
+| [津波・高潮・洪水による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)(+[流木](driftwood.md)・[潮位・海面](tide.md)) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[tsunami_debris](../../examples/tsunami_debris/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
 | [船・車両などの漂流と衝突(個々の物体)](#uc-floating-objects) | 未対応 | — |
 
 **要点**
@@ -623,6 +623,8 @@
 - 家屋のストック fn_bdstock(木造率込み)と破壊可能な割合 fn_bdfrac。浸水深(被害関数)か荷重(流木・瓦礫込み)で破壊を判定し、
   空隙率への帰還 f_bdgv で破壊が流れへ返る。
 - 破壊率(Bs)・瓦礫の到達と堆積(Bd9999)・荷重込みの流体力(Fd9999)まで。個別の家屋・瓦礫と衝突力は対象外(衝撃荷重は後処理)。
+- 瓦礫は水と同じ速さで動くので、押し波の間の到達の時刻は早い側、到達の範囲は遠い側の見積もりになる(例題 tsunami_debris。実際の遅れの
+  目安は[瓦礫モデルの解説](bldgdebris_models.md#6-瓦礫が運ばれる速さと水からの遅れ) §6)。
 
 <a id="uc-floating-objects"></a>**船・車両などの漂流と衝突(個々の物体)**
 - 方針の外(ラスタ): 個々の物体は追わず、流木と瓦礫もラスタ場の量として扱う。
@@ -633,8 +635,8 @@
 
 | 現象 | 使う章 | 例題・検証 |
 |---|---|---|
-| [高潮・津波の遡上](#uc-surge-runup) | [潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[monai_valley](../../examples/monai_valley/README.md)<br>[okushiri_tsunami](../../examples/okushiri_tsunami/README.md)<br>[tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/tide](../../test/tide/README.md) |
-| [津波による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)+[潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md) |
+| [高潮・津波の遡上](#uc-surge-runup) | [潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[monai_valley](../../examples/monai_valley/README.md)<br>[okushiri_tsunami](../../examples/okushiri_tsunami/README.md)<br>[tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_debris](../../examples/tsunami_debris/README.md)<br>[tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/tide](../../test/tide/README.md) |
+| [津波による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)+[潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[tsunami_debris](../../examples/tsunami_debris/README.md) |
 | [海岸林による津波の減勢](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗)+[潮位・海面](tide.md) | [tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
 | [津波による海岸林の木の流出](#uc-tree-loss) | [木の流出と倒伏](vegloss.md)+[土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [tsunami_treeloss](../../examples/tsunami_treeloss/README.md) |
 | [高潮による貯木場の材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
