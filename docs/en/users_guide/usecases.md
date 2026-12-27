@@ -705,6 +705,7 @@ in Part I of the user's guide.
 | [Trees of coastal and riparian forests washed away](#uc-tree-loss) | [Trees washed out and overturned](vegloss.md) + [Sediment and landform change](geomorph.md) (+ [Driftwood](driftwood.md)) | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegloss](../../../test/vegloss/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |
 | [Destruction of houses and debris by tsunamis, storm surges and floods](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) (+ [Driftwood](driftwood.md), [Tide and sea surface](tide.md)) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[levee_breach](../../../examples/levee_breach/en/README.md)<br>[debris_dam](../../../examples/debris_dam/en/README.md)<br>[test/bldgdebris](../../../test/bldgdebris/en/README.md) |
+| [Drift of boxes, containers etc. (one by one)](#uc-drifting-boxes) | [Interoperability (BMI)](../../../bmi/README.en.md#sample-for-drifting-bodies) | [tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[test/bmi_drift](../../../test/bmi_drift/en/README.md) |
 | [Drift and impact of ships and vehicles (individual objects)](#uc-floating-objects) | Not supported | — |
 
 **Key points**
@@ -758,8 +759,18 @@ in Part I of the user's guide.
   (example tsunami_debris; for how much real debris lags, see
   [the debris models explained](bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water) §6).
 
+<a id="uc-drifting-boxes"></a>**Drift of boxes, containers and similar objects (one by one)**
+- ENCflow itself does not follow individual objects (raster policy). A Python sample, `drift_bodies.py`, moves rectangular bodies
+  one by one and is coupled with the flow through BMI. The bodies, and the walls and buildings that stop them, are given in CSV files.
+- It solves drag, added mass, bed friction and the contact between bodies. The force by which the bodies push back on the flow is added
+  with `--reaction` (it matters for the sideways spreading). Impact forces are not output. The default coefficients are literature values
+  for tsunami debris.
+- Compared with a wave-basin experiment of boxes, the motion towards the shore agrees; the return with the backwash and the width of the
+  sideways spreading do not ([example](../../../examples/tsunami_debris/en/README.md#moving-the-boxes-one-by-one-bmi)).
+
 <a id="uc-floating-objects"></a>**Drift and impact of ships, vehicles and other objects (individual objects)**
-- Outside the policy (raster): individual objects are not followed; driftwood and debris are also handled as raster fields.
+- Planned (through BMI): the sample for rectangular bodies ([boxes and containers](#uc-drifting-boxes)) still needs direction-dependent
+  drag, the failure of moorings and wind for ships, and the onset of floating and the flooding of the cabin for vehicles.
 - What can be done now: arrival and deposition maps and fluid forces of driftwood and debris ([floods and debris flows with
   driftwood](#uc-driftwood), [destruction of houses and debris](#uc-building-debris)). Impact forces in post-processing.
 
@@ -769,6 +780,7 @@ in Part I of the user's guide.
 |---|---|---|
 | [Run-up of storm surges and tsunamis](#uc-surge-runup) | [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[monai_valley](../../../examples/monai_valley/en/README.md)<br>[okushiri_tsunami](../../../examples/okushiri_tsunami/en/README.md)<br>[tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[timberyard](../../../examples/timberyard/en/README.md)<br>[coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md)<br>[test/tide](../../../test/tide/en/README.md) |
 | [Destruction of houses and debris by tsunamis](#uc-building-debris) | [Building destruction and debris](bldgdebris.md) + [Tide and sea surface](tide.md) | [tsunami_town](../../../examples/tsunami_town/en/README.md)<br>[tsunami_debris](../../../examples/tsunami_debris/en/README.md) |
+| [Boxes and containers carried by a tsunami (one by one)](#uc-drifting-boxes) | [Interoperability (BMI)](../../../bmi/README.en.md#sample-for-drifting-bodies) | [tsunami_debris](../../../examples/tsunami_debris/en/README.md)<br>[test/bmi_drift](../../../test/bmi_drift/en/README.md) |
 | [Attenuation of tsunamis by coastal forests](#uc-vegetation) | [Geographic information](geoinfo.md#drag-of-trees-and-forests) + [Tide and sea surface](tide.md) | [tsunami_mangrove](../../../examples/tsunami_mangrove/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md)<br>[test/vegdrag](../../../test/vegdrag/en/README.md) |
 | [Coastal-forest trees washed away by tsunamis](#uc-tree-loss) | [Trees washed out and overturned](vegloss.md) + [Sediment and landform change](geomorph.md) + [Boundary conditions](boundary.md) | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md) |
 | [Timber washed out of log ponds by storm surges](#uc-timberyard) | [Driftwood](driftwood.md) + [Tide and sea surface](tide.md) | [timberyard](../../../examples/timberyard/en/README.md) |

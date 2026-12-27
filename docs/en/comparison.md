@@ -51,6 +51,7 @@ site before citing.
 | COMCOT | Cornell University (Liu) et al. | Free | Distributed by the developers | Tsunami generation to run-up (nested grids). Okada deformation, time-dependent deformation |
 | JAGURS | JAMSTEC, Baba et al. | Free | Open (GitHub) | Tsunami (dispersion, elastic response of the Earth). Parallel. Time-dependent seafloor deformation |
 | TUNAMI | Tohoku University | Free | Distributed by the developers | One of the standard tsunami propagation/run-up codes. Initial-surface approach |
+| T-STOC (STOC-DM) | Port and Airport Research Institute, Japan | Free | Open (terms not confirmed) | Tsunami computation system. STOC-DM solves the equation of motion of drifting objects |
 | MOST (ComMIT) | NOAA PMEL (NCTR) | Free | Distributed with conditions (via ComMIT; no redistribution without permission) | The operational tsunami forecast model of the US. Three nested grids A/B/C (one-way) |
 | SWASH | TU Delft | Free | Open (GPL) | Multi-layer non-hydrostatic waves, tsunamis and coasts |
 | FUNWAVE-TVD | University of Delaware | Free | Open (GitHub) | Boussinesq-type waves (soliton fission, breaking) |
@@ -114,6 +115,7 @@ or secondary information, so confirm them on each official site before citing.
 | [Driftwood (generation, transport, deposition)](users_guide/driftwood.md) | Partial: raster-field estimate (Eulerian transport of timber volume) | iRIC driftwood modules, IberWood (individual rigid-body tracking), RSR (Eulerian, channel network) | The mainstream tracks individual logs down to the geometry of blockage. ENCflow assesses arrival and deposition potential as maps in a single time evolution with floods and debris flows |
 | [Driftwood blockage (jamming and backwater at bridges, check dams and culverts)](users_guide/driftwood.md#capture-and-jamming-at-structures-fn_dwtrap) | Partial: a cell ledger with the capture ratio as a given and a porous-obstruction drag. Narrow openings as an inlet loss of the culvert | IberWood (individual rigid-body tracking) | Whether a log gets caught is not solved. The jam evolves coupled with the driftwood transport, and backwater and bypass flooding come out of the same run. Calibrated coefficients (guide values from flume tests; not compared at bridges) |
 | [Building destruction and debris (wooden houses, debris transport and deposition)](users_guide/bldgdebris.md) | Partial: raster-field estimate (fragility-type destruction + Eulerian debris transport + void-ratio feedback) | Fragility-function post-processing, DEM and particle-method debris tracking | The practical standard is depth-based fragility post-processing. Original in handling the fate of debris and the added destructive force of driftwood and debris in the same time evolution |
+| [Drifting objects (boxes, containers, ships, followed one by one)](users_guide/bldgdebris_models.md#63-how-to-use-it) | Partial: not in ENCflow itself. A Python sample solving motion, contact and reaction of rectangular bodies, coupled through BMI | T-STOC (STOC-DM), 2-D tsunami models with drifting objects of several institutes | Dedicated models have reproduced ships carried by tsunamis and rated impact probabilities. The sample is compared only with a wave-basin experiment of boxes and lacks moorings, wind and flooding |
 | [Water quality (load runoff, decay, settling, Kd partitioning, in-groundwater transport)](users_guide/wq.md) | Yes, including buildup-washoff, completely mixed reservoirs and river dispersion aligned with the flow | MIKE ECO Lab, Delft3D-WAQ, Iber-WQ, GSSHA | Free and open codes rarely combine hydrology, water quality and hydraulics. Closes the mass budget across surface, subsurface and reservoirs in one code |
 | [Evaporative concentration and salt accumulation (irrigated land, lakes without an outlet)](users_guide/wq.md#concentration-by-evaporation-precipitation-and-dissolution-wq_csat-wq_kdis) | Partial: the salt is tracked as a water-quality substance, precipitated and dissolved by a solubility. Decades are computed by time compression | SaltMod / SahysMod, HYDRUS-1D, MODFLOW+SEAWAT, SUTRA, FEFLOW | One fully mixed soil layer, and the concentration does not act on the flow. A closed ledger follows where the salt goes. No root-zone structure or farmers' responses (Sec. 3) |
 | [Snow accumulation and snowmelt](users_guide/forcing.md#snowpack-and-snowmelt-list_snow) | Yes: degree-day + frozen-ground infiltration suppression | MIKE SHE, GSSHA, SHETRAN | HEC-RAS leaves it to HMS |
@@ -404,6 +406,11 @@ confirmed. Research models in Sec. 2 (methods presented in papers, such as Asahi
 al. 2013 and Sklar & Dietrich 2004) and generic methods (post-processing with damage
 functions, DEM/particle tracking of debris) are not distributed software and are not
 listed in the table of Sec. 1.
+
+Source of the row on drifting objects (checked 2026-12-27): the introduction of the models and the literature review in
+[Takabatake et al. (2021)](https://doi.org/10.20965/jdr.2021.p1030), which compared four computational models of tsunami debris. It states
+that STOC-DM is available as a part of T-STOC (the terms of the distributor have not been confirmed). Of the four models compared, only one
+was run with the force by which the objects push back on the flow.
 
 Streambed exchange and thin cutoff walls in groundwater: the leakance form of the streambed exchange follows the RIV package of
 MODFLOW, and the thin cutoff wall its HFB package (Hsieh & Freckleton 1993); both are given by a leakance (hydraulic conductivity ÷

@@ -302,6 +302,40 @@ with ENCflow("param.txt") as m:
 決め方は ENCflow の出力に残らないので、規則のプログラムは結果と一緒に保存して
 ください。受け入れ試験は [test/bmi_dam](../test/bmi_dam/) です。
 
+### 漂流する物体の見本
+
+[python/drift_bodies.py](python/drift_bodies.py) は、箱・瓦礫などの四角い物体を 1 個ずつ、ENCflow の流れの
+中で動かす見本です(developer.md §258)。本体の瓦礫・流木の機能は、物体をセルごとの量として運び、1 個ずつの
+位置・向き・衝突は扱いません。それが要るときに、計算の外で物体を動かします。
+
+```sh
+python3 ../../bmi/python/drift_bodies.py param.txt bodies.csv --fixed fixed.csv --reaction --csv drift.csv
+```
+
+| 引数 | 内容 |
+| --- | --- |
+| `param.txt` | ENCflow のケース。物体のための設定は要らない |
+| `bodies.csv` | 動く物体の一覧。1 行目が列名 `name,x,y,angle,length,width,mass`(名前、中心の座標 m、長さ方向の向き 度〔東から反時計回り〕、長さと幅 m、質量 kg)。`cd,cm,mu`(抗力・慣性・床の摩擦の係数)の列を足すと、物体ごとに変えられる |
+| `--fixed` | 動かない四角の一覧(建物・岸壁・壁)。列は `x,y,angle,length,width` |
+| `--reaction` | 物体が受けた抗力を、物体の下のセルの粗度の増分に置き換えて、流れに返す(ENC 格子だけ) |
+| `--csv` | 出力のファイル(省略時 `drift.csv`)。時刻・名前・位置・向き・速度・回転、物体の下の水の流速・水深、床が支える重さの割合 |
+| `--every` | 出力の間隔 (s。省略時 0.5) |
+
+座標は BMI の格子と同じ系です(計算領域の左下隅が原点。georef があれば実座標)。ENCflow を 1 ステップ進めるごとに
+水深・流速・標高を get し、抗力・水面の傾き・地面の傾き・床の摩擦・物体どうしの接触から、物体の移動と回転を解きます。
+式と係数の出典、独自の簡略化は、スクリプトの冒頭に書いてあります。`from drift_bodies import run` で、同じ計算を
+プログラムから呼べます。
+
+- **物体を止めるのは、`--fixed` の四角だけです。** マスク・標高の段・格子の縁は、物体を止めません(格子の外へ出た物体は、
+  そこで計算をやめます)。建物のように水も止めるものは、マスクか標高でも同じ形を与えます。
+- **係数は、対象に合わせて決めます。** 既定(抗力係数 1.5、慣性係数 1.75、床の摩擦係数 0.3)は、津波の漂流物の研究の値
+  です。実際の船・車両に必要な、向きごとの抗力・係留・風・浸水は入っていません。
+- **反作用は近似です。** 返すのは抗力だけで、物体が占める体積は数えません。粗度を上書きするので、計算の途中で粗度を変える
+  機能とは一緒に使えません。
+
+理論値との比べは [test/bmi_drift](../test/bmi_drift/)、水槽の実験の箱との比べは
+[examples/tsunami_debris](../examples/tsunami_debris/README.md#箱を-1-個ずつ動かすbmi) です。
+
 ### ネスト系(多段格子)の変数と格子
 
 ルートのパラメータに `fn_nest` があるケース(docs/users_guide/nest.md)は、
@@ -380,6 +414,7 @@ mpirun -np 4 ./test_encflow_bmi_mpi param.txt
 | [python/test_vars.py](python/test_vars.py) | 機能依存の変数の受け入れ試験(変数表の内容・値・再 initialize・hg / swe の set(同値の不変性・違う値の効果)と受理条件。[test/bmi_vars](../test/bmi_vars/) で実行。`Run.sh` が静的ドライバと bmi-tester も含めて一括実行) |
 | [python/test_nest.py](python/test_nest.py) | 多格子公開の受け入れ試験(格子情報・変数表・比 1:1 自己ネストの恒等・再 initialize・同値 set。[test/bmi_nest](../test/bmi_nest/) で実行。`Run.sh` が静的ドライバと bmi-tester も含めて一括実行) |
 | [python/test_dam.py](python/test_dam.py) | ダムの量と外部運転の受け入れ試験(ダムの点の格子・外部から与えた放流量が時系列のダムと全行一致・見本の制御器・外部運転でないダムへの set の無視・get と CSV の一致・体積保存・再 initialize。[test/bmi_dam](../test/bmi_dam/) で実行。`Run.sh` が見本・静的ドライバ・bmi-tester も含めて一括実行) |
+| [test/bmi_drift](../test/bmi_drift/) | [漂流する物体の見本](#漂流する物体の見本)と理論値の比べ(流れからの遅れ・摩擦・水圧・回転・衝突・反作用)。`Run.sh` が一括実行 |
 | `python/check_bmi.sh` | CSDMS 公式適合性テスト bmi-tester の実行スクリプト(param の後に、param が参照する入力ファイルを列挙) |
 
 適合性テストの再現手順:
@@ -402,6 +437,7 @@ cd ../bmi_nest && ./Run.sh          # ネスト系(受け入れ試験 + bmi-test
 | `python/encflow_bmi.py` | bmipy 準拠クラス `EncflowBmi`(bmi-tester・pymt 系ツール用) |
 | `python/live_view.py` | ライブ表示サンプル |
 | `python/dam_control.py` | ダムの外部運転の見本(貯水位を保つ制御器。[ダム](#ダム貯水池の量と外部運転)) |
+| `python/drift_bodies.py` | 四角い物体の漂流の見本([漂流する物体の見本](#漂流する物体の見本)) |
 | `python/test_set_value.py`, `python/test_nest.py`, `python/test_vars.py`, `python/test_dam.py` | 受け入れ試験(上記) |
 
 ## 制約・注意
