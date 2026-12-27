@@ -17,8 +17,8 @@
 #                   +漂流する物体の見本(bmi_drift)と理論値の比べ
 #     gfortran-14 : gfortran 14 の既定のビルドの逐次で reference 全 28 ケースを照合(結果が gfortran の版に
 #                   よらないことの検査。developer.md §169)
-#     fast        : OPT = fast(-Ofast)のビルドの逐次で、49 ケース(FAST_CASES。ci.yml の MPI のジョブの 45 ケースのうち
-#                   openside を除く 44 と、ci.yml から夜間だけに移した wfcurrent・wfsed・gwsill・wqsalt・wqdisp)を回す。
+#     fast        : OPT = fast(-Ofast)のビルドの逐次で、50 ケース(FAST_CASES。ci.yml の MPI のジョブと同じ 45 ケースと、
+#                   ci.yml から夜間だけに移した wfcurrent・wfsed・gwsill・wqsalt・wqdisp)を回す。
 #                   reference との照合は Compare_ref.sh が飛ばすので、判定は Check_*.py の検定と、同じ実行ファイルの
 #                   計算どうしのバイト比較(速さを優先するビルドが検定を通り続けることの検査。developer.md §169)
 #     verify-serial: 毎 push の ci.yml から移した、実行時間の長い検定型(reference を持たない)の 5 ケースに、
@@ -130,10 +130,10 @@ env:
   # 止水壁と塩水の gwsill・水質の wqsalt と wqdisp)
   VERIFY_CASES: tjunction stairbank vchannel bldgdrag driftwood freshlens fluvroute bldgdebris breachflow gateflow gwwall rectcell obliquebore gwsill wqsalt wqdisp
   VERIFY_MPI_CASES: tjunction stairbank vchannel freshlens fluvroute bldgdebris breachflow gateflow gwwall rectcell obliquebore gwsill wqsalt wqdisp
-  # OPT = fast のビルドで回す 49 ケース(ci.yml の MPI のジョブの 45 ケースのうち openside を除く 44 と、ci.yml から夜間だけに
-  # 移した wfcurrent・wfsed・gwsill・wqsalt・wqdisp。reference との照合は飛ばされ、Check_*.py の検定と同じ実行ファイルの
-  # 計算どうしの比較だけが判定になる。ci.yml に検定型のケースを足したら、ここにも足す)
-  FAST_CASES: wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside bankhalo wallpond wallflow sliver damops floors timecenter crossing wqsalt wqwash wqdisp scalarflux saltledger gwtide gwsill gwbed gwbank gwmound lake recordxy filldep petmelt meteo
+  # OPT = fast のビルドで回す 50 ケース(ci.yml の MPI のジョブと同じ 45 ケースと、ci.yml から夜間だけに移した wfcurrent・
+  # wfsed・gwsill・wqsalt・wqdisp。reference との照合は飛ばされ、Check_*.py の検定と同じ実行ファイルの計算どうしの比較だけが
+  # 判定になる。ci.yml に検定型のケースを足したら、ここにも足す)
+  FAST_CASES: wave dambreak frost pump conduit salt vzcol vzzone sfzone prmap wfshoal wfshadow wfreflect wfcurrent wfsed wfswash gwlateral gwtani stg vshaped bankcap brink bankspill chutepool cascade stageside openside bankhalo wallpond wallflow sliver damops floors timecenter crossing wqsalt wqwash wqdisp scalarflux saltledger gwtide gwsill gwbed gwbank gwmound lake recordxy filldep petmelt meteo
   # ほかのジョブが回さない残りのケース(2026-12-19。developer.md §10)。Run.sh を持つケースがどれもいずれかのジョブで
   # 回ることは tools/consistency/check.py の cicases が調べる(新しいケースは、ほかの一覧に入れないならここに足す)。
   # REST_REF_CASES は reference を持つケースで、逐次と MPI np=2 で照合する。REST_CASES_<n> は検定型のケースで、
@@ -453,8 +453,8 @@ jobs:
     if: github.event_name != 'schedule' || github.repository_owner == 'ENCflow'
     # ほかのジョブと同じ環境で回す(このジョブは reference と照合しないので、固定の理由は当たらない)
     runs-on: ubuntu-24.04
-    # ci.yml の逐次のジョブと同じ規模(普通のランナーで回帰が約 13 分。developer.md §10)
-    timeout-minutes: 30
+    # 49 ケースの直近の 15 回が 13〜27 分(中央値 19 分)。制限は 45 分(2026-12-27 に 30 分から。developer.md §10.1)
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Install toolchain
