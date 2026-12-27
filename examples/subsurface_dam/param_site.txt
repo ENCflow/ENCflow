@@ -1,0 +1,75 @@
+!======================================================================
+! examples/subsurface_dam: 米須地下ダムの止水壁を挟む潮汐応答(実際の配置の平面)
+!   海岸線・止水壁・井戸の位置を、論文の図から読み取った配置(obs/site_map.csv)に合わせた、1220 m × 800 m の平面。海岸線のセルに、
+!   那覇で観測された潮位(2023 年 1 月 17 日からの 35 日間)を与え、潮汐が帯水層を伝わって止水壁に届き、壁の内陸側へ
+!   どれだけ漏れるかを見る。止水壁は設計値の壁(1e-8 m/s ÷ 0.55 m)で、東の井戸の組の所の 1 面だけが、壁を貫く穴あき管の分だけ
+!   水を通す。data/ の地図と時系列は make_init.py が作る(make)。ほかの計算 runs/site/ は、このファイルの行を差し替えて作る
+!======================================================================
+&list_sysparam
+  dt = 24                   ! 時間刻み (s)。側方流の安定条件の上限(起動時に dt limit と表示される。ここでは 27.6 s)より小さくする
+  t0 = 0
+  tt = 3024000              ! 計算終了 (s)。35 日
+  dd = 10.0                 ! 移動限界水深 (m)。水位を与えるセルの水深(3 m 以下)より大きくして、地表の水を動かさない
+  dt_disp = 432000
+  dt_file = 3600            ! 分布の出力の間隔 (s)
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_gwflow = '-'
+  dir_data = 'data'
+  dir_result = 'result_site'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_hg = 1              ! 地下水の量 Hg の分布(地下水位 = 地表 − 土層厚 + Hg / 有効間隙率)
+  f_out_h = 0
+  f_check_cfl = 0           ! 地表の水は動かないので、クーラン数は確かめない
+/
+
+&list_initial
+/
+
+&list_geoinfo
+  nx = 122
+  ny = 80
+  dx = 10.0
+  dy = 10.0
+  f_ztype = 1
+  fn_z = 'site_z.txt'       ! 地表の標高 (m)。海のセルは、水位を与えるセルの底
+  f_masktype = 1
+  fn_mask = 'site_mask.txt' ! 陸と、陸に接する海のセル
+  fn_rw = 'site_rw.txt'     ! 河道マスク(海のセル = 水位を与えるセル)
+  f_rntype = 0
+  rn0 = 0.03                ! 粗度係数(地表の流れがないので、結果には効かない)
+  f_sdtype = 1
+  fn_sd = 'site_sd.txt'     ! 地表から帯水層の底(−40 m)までの厚さ (m)
+  sy0 = 0.09                ! 有効間隙率
+/
+
+&list_bound_edge
+/
+
+&list_bound_stage
+  fn_stage_cell(1) = 'site_cells_sea.txt'   ! 海のセル
+  fn_stage_val(1) = 'stage_winter.txt'      ! 那覇の潮位(毎時の値を、3 次式で 10 分間隔に補った値)
+/
+
+&list_gwflow
+  f_gwvertical = 2          ! Green-Ampt(水位を与えるセルの帯水層を満たしておくためだけに使う)
+  f_gwlateral = 1           ! 飽和帯の側方流(非線形 Boussinesq)
+  f_gwwall = 1              ! 薄い止水壁
+  gw_sat0 = 0.9             ! 初めの飽和度。地下水位が標高 0 m になる(地表の高さをそう決めてある)
+/
+
+&list_gwflow_greenampt
+  gw_ksv_mmh = 3.6e6
+  gw_psif = 0.0
+/
+
+&list_gwflow_lateral
+  gw_ksh_mmh = 3960         ! 帯水層の透水係数 K (mm/h)。1.1e-3 m/s(壁の海側の井戸の振幅に合わせた値)
+/
+
+&list_gwflow_wall
+  fn_gwwall_zone = 'site_zone.txt'          ! 番号の違うセルの境に壁が立つ(海側 0・貯留域 1)
+  fn_gwwall_leak = 'site_leak_winter.txt'   ! 漏水係数 (1/day)。壁は 1.571e-3、穴あき管の面は 0.324(0.0015 m2/s ÷ 10 m ÷ 40 m)
+  gwwall_crest = 4.0                        ! 天端の標高 (m)。水位は天端に届かない
+/
