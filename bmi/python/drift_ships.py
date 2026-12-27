@@ -41,7 +41,8 @@
                 写し、船の名前は「名前/回の番号」になる。出発点が、ほかの船か固定の四角に重なったら、選び直す(水深は見ない)。
                 --seed は乱数の種。--reaction とは一緒に使えない
     --map       割合の地図 <名前>_pass.bil(その回に船が上を通った回の割合)と <名前>_stop.bil(終わりに、船が座礁して止まっていた回の
-                割合)を書く。ENCflow の出力と同じ形式(float32、北の行から)で、.hdr を付ける
+                割合)を書く。座礁 = 床が、船の重さの 0.1 % より多くを支えている。ENCflow の出力と同じ形式(float32、北の行から)で、.hdr を
+                付ける
     drift.csv   出力。船と箱の動き(列は drift_bodies.py と同じ)
     tension.csv 出力。時刻 t (s) ごとの、綱 1 本の張力 tension (N) と、切れた(外した)か parted(0・1)
 
@@ -107,6 +108,7 @@ WIND_SIDE, WIND_BOW, WIND_STERN = 0.92, 0.70, 0.60       # 風の力の係数(�
 # 上部構造の位置ごとの、前後の力が 0 になる角 (度) と、回す力の式の値(0 になる角 (度)、その前と後の山の高さ)
 HOUSE = {"mid": (90.0, 90.0, 0.1, 0.1), "stern": (80.0, 130.0, 0.13, 0.025), "bow": (100.0, 105.0, 0.18, 0.12)}
 REST = 1.0e-3                    # 止まっているとみなす速さ (m/s)
+AGROUND = 1.0e-3                 # 座礁とみなす、床が支える重さの割合の下限(浮いている船の丸め誤差を除く)
 TENSION_COLUMNS = ("t", "ship", "line", "tension", "parted")
 
 
@@ -386,7 +388,7 @@ class Share:
 
 def resting(S):
     """座礁して止まっているか(船ごと)"""
-    return (S.aground > 0.0) & (np.hypot(*S.v.T) < REST)
+    return (S.aground > AGROUND) & (np.hypot(*S.v.T) < REST)
 
 
 def tally(S, ships, trials):

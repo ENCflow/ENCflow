@@ -474,7 +474,7 @@ if r.returncode == 0:
         core = (u <= a - 1e-5) & (v <= b - 1e-5)
         edge = ((u <= a + g * (abs(c) + abs(s)) + 1e-5) & (v <= b + g * (abs(c) + abs(s)) + 1e-5)
                 & (np.abs(X - x) <= g + abs(c) * a + abs(s) * b + 1e-5) & (np.abs(Y - y) <= g + abs(s) * a + abs(c) * b + 1e-5))
-        still = float(q["t"]) == 4.0 and float(q["aground"]) > 0.0 and math.hypot(float(q["vx"]), float(q["vy"])) < 1e-3
+        still = float(q["t"]) == 4.0 and float(q["aground"]) > 1e-3 and math.hypot(float(q["vx"]), float(q["vy"])) < 1e-3
         count[name] += still
         for m in range(1 + still):
             if float(q["t"]) > 0.0:                       # 地図は、毎ステップの後の位置で数える
@@ -484,11 +484,14 @@ if r.returncode == 0:
     head = dict(ln.split() for ln in open("wrk_map_stop.hdr", encoding="ascii"))
     gone = n - len({q["name"] for q in rows if float(q["t"]) == 4.0 and q["name"].startswith("crate")})
     data["E4"] = share
+shelf = np.repeat([[0.0] * 4 + [0.095] * 4], 4, 0)          # 静水に止まっている 2 隻。深い所の船は浮き、浅い所(水深 5 mm)の船は座礁
+calm = S.Ships([dict(name=k, x=x, y=1, angle=20, length=0.246, width=0.053, mass=0.0716, draft=0.01) for k, x in (("deep", 0.8), ("shoal", 3.2))])
+calm.step(D.Flow(0.25, 0.25, 0.5, 0.5, 0.1 - shelf, 0 * shelf, 0 * shelf, shelf), 0.01)
 want = dict(NROWS=ny, NCOLS=nx, NBITS=32, TOTALROWBYTES=4 * nx, ULXMAP=0.5 * dx, ULYMAP=(ny - 0.5) * dx, XDIM=dx, YDIM=dx)
 judge("E4", share is not None and (share >= low.mean(1) - 1e-6).all() and (share <= high.mean(1) + 1e-6).all() and all(float(head[k]) == v for k, v in want.items())
       and head["PIXELTYPE"] == "FLOAT" and 0 < count["barge"] < n and count["ferry"] == count["crate"] == 0 and gone > 0
       and "ship barge: 12 trials, 0 left the grid, %d aground and at rest" % count["barge"] in r.stdout and "ship crate: 12 trials, %d left the grid" % gone in r.stdout
-      and "line bow of ferry: parted in" in r.stdout,
+      and "line bow of ferry: parted in" in r.stdout and list(S.resting(calm)) == [False, True],
       "share maps of 12 trials agree with a recount of the drift output (%d cells passed, %d with a ship at rest); %d of 12 barges at rest, %d of 12 crates left the grid"
       % ((share[0] > 0).sum() if share is not None else 0, (share[1] > 0).sum() if share is not None else 0, count["barge"], gone if share is not None else 0))
 
