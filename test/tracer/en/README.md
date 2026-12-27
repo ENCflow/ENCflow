@@ -323,7 +323,7 @@ CLAUDE.md).
 - [Numerical diffusion by diagonal-edge fluxes](../../../docs/en/users_guide/diagonal_diffusion.md) §2, §3 — transverse diffusion from the diagonal split, its effects and countermeasures
 - [Water-quality models](../../../docs/en/users_guide/wq_models.md) §1 — state variables and transport (size of the numerical diffusion)
 - developer.md §78 (design of the per-link MUSCL and the decision to make it the default), §255 (rearranging the carrying
-  discharges), §260 (the decision to make the rearrangement the default)
+  discharges), §261 (the decision to make the rearrangement the default)
 - [test/scalarflux](../../scalarflux/en/README.md) (rearranging the discharges, and the numerical diffusion of oblique flow)
 - [test/wqsalt](../../wqsalt/en/README.md) (horizontal mixing)
 

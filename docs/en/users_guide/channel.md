@@ -311,7 +311,9 @@ flooding at a confluence is supplement 1 of
    as adding cells at the steps is needed.
 3. For a river narrower than one cell, do not use the covered fraction: make the centreline a line of one cell per
    column ([8-connected](connectivity.md)) and give the river width as it is. Laying the centreline segments on cells
-   with Bresenham's line drawing or similar makes this mechanical.
+   with Bresenham's line drawing or similar makes this mechanical. At a bend of a steep river the level can stay high
+   in a line of single cells after a flood; in a trial it was less likely to stay when the channel was made from the
+   covered fraction ([limits of the advection term](advection.md#445-limits-of-the-default-rules)).
 4. Where a reach runs along a grid axis with its banks inside cells, add up the covered fraction column (or row) by
    column and pack it, from the cell nearest the centreline, into "resolved cells + one cell of the remaining width".
    For example, a river 120 m wide centred on a cell boundary splits by covered fraction into two cells of 60 m + 60 m;
@@ -367,6 +369,25 @@ Make the cells covered 50 % or more channel cells and give no channel width (no 
 conveyance changes greatly in oblique rivers, bends and widths that are not a multiple of the cell size. Since the
 direction of the error changes from place to place, errors can cancel and seem to fit. Use it only for first rough
 estimates, and remake the reaches whose stage you read with the recommended method.
+
+A one-cell-wide channel mask made from the flow lines of the elevation is also this simple method if no channel width is
+given. In reaches diagonal to the grid the passage width is 0.71 of the cell size, so for a river about as wide as a cell
+the flood level comes out too high in many places. In a trial that ran a constant discharge, equivalent to a basin-mean
+rainfall of 72 mm/h, through ten reaches of the 100 m grid of Chichibu, the mean difference of the water level from a
+fine-grid solution (a grid that follows the line of the river; river width 100 m) was as follows (developer.md §260.9).
+
+| Reach | One-cell-wide channel mask alone | Recommended method |
+|---|---:|---:|
+| Tributaries (7 reaches) | +0.2 to +0.6 m | −0.3 to 0.0 m |
+| Main river, reach with a series of pools | +2.4 m | +0.8 m |
+| Main river, flat reach with both banks widely submerged | −0.1 m (highs and lows cancel) | −1.5 m |
+| From a large tributary into the lower main river | +1.8 m | −0.1 m |
+
+In the flat reach with both banks widely submerged the recommended method gave too low a level, probably because a river at
+45° to the grid carries too much ([limits on coarse grids](#limits-on-coarse-grids)).
+
+At a bend of a one-cell-wide river the level can also stay high after the discharge has gone down
+([limits of the advection term](advection.md#445-limits-of-the-default-rules)).
 
 ### Guide to the errors
 
