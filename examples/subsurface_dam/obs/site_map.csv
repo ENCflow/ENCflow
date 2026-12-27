@@ -1,0 +1,51 @@
+# Shirahata, K., Yoshimoto, S., Fukumoto, Y. (2025) "Method for the function monitoring of coastal underground irrigation dams"
+# (4th World Irrigation Forum, Kuala Lumpur, W.1.1.01)の図 2(観測井の配置図)から読み取った位置 (m)
+# Positions (m) read off Fig. 2 (location map) of Shirahata, Yoshimoto and Fukumoto (2025)
+# 原点 = 西の井戸の組、x = 東、y = 北。縮尺は図の 200 m の棒から決めた(1 画素 = 1.3 m)/ origin = west pair, x east, y north, scaled
+# with the 200-m bar of the figure (1 pixel = 1.3 m)
+# shoreline = 海岸線、dam = 地下ダムの軸(止水壁)、well = 井戸の組(止水壁を挟む 2 本。間隔は約 4 m)、spring = 海岸の湧水
+feature,name,x,y
+shoreline,,145.2,-79.4
+shoreline,,147.9,-75.5
+shoreline,,163.6,-66.3
+shoreline,,180.6,-57.2
+shoreline,,196.3,-54.6
+shoreline,,217.2,-50.0
+shoreline,,249.9,-55.2
+shoreline,,265.6,-32.3
+shoreline,,304.9,-25.8
+shoreline,,338.9,-16.6
+shoreline,,401.7,-4.2
+shoreline,,441.0,6.9
+shoreline,,467.1,14.8
+shoreline,,499.8,23.9
+shoreline,,535.8,37.0
+shoreline,,543.9,22.0
+shoreline,,565.3,33.8
+shoreline,,565.9,44.9
+shoreline,,603.2,59.3
+shoreline,,714.0,103.1
+shoreline,,749.8,124.7
+shoreline,,774.6,139.1
+shoreline,,821.7,147.3
+shoreline,,856.4,164.6
+shoreline,,876.0,171.8
+shoreline,,915.3,171.8
+shoreline,,918.6,186.6
+shoreline,,936.5,187.5
+shoreline,,938.2,200.6
+shoreline,,955.2,208.4
+dam,,-56.3,-0.5
+dam,,0.0,0.0
+dam,,270.9,122.7
+dam,,318.0,137.1
+dam,,592.8,216.9
+dam,,823.0,252.9
+dam,,847.9,256.2
+dam,,870.2,341.9
+dam,,948.7,394.3
+well,W,0.0,0.0
+well,C,316.7,136.7
+well,E,824.4,253.1
+spring,,660.8,98.5
+spring,,837.4,157.4

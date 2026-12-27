@@ -877,8 +877,8 @@ K_sh × 土層厚で、K_sh の値は、土層厚と sy0 を決めて初めて�
 - 沿岸の帯水層:
   - [examples/tidal_aquifer](../../examples/tidal_aquifer/): 沿岸帯水層の潮汐応答と潮汐法、地下ダムの止水壁を挟む
     潮汐応答と、止水壁の内陸側に残る塩水を見る例。
-  - [examples/subsurface_dam](../../examples/subsurface_dam/README.md): 沖縄の地下ダムの止水壁を挟む地下水位の潮汐応答を、
-    健全な壁と、一部を貫通させた壁の観測と比べる例。壁の透水係数を潮汐から読む方法と、その限界も見る。
+  - [examples/subsurface_dam](../../examples/subsurface_dam/README.md): 沖縄の地下ダムで、海から止水壁の内陸側まで伝わる
+    潮汐を、通常の壁と、穴あき管の貫く壁の観測と比べる例。壁の透水係数を潮汐から読む方法と、その限界も見る。
   - [examples/coastal_salinity_recovery](../../examples/coastal_salinity_recovery/): 側方流・井戸揚水と淡塩2層で、
     津波で浸水した低地の帯水層に、しみ込んだ海水が何年も残ることを見る例。
 - 石灰岩の溶食(浸透と管路層を水の受け皿に使う):
@@ -897,7 +897,8 @@ K_sh × 土層厚で、K_sh の値は、土層厚と sy0 を決めて初めて�
 - **浅い地下水だけを扱います**: 土層と、必要なら風化基岩層の 2 層で、天然の被圧帯水層と深い地下水は対象外です。
 - **側方流は Dupuit の近似です**: 飽和帯の水平の流れを全水頭の差で解き(Boussinesq 方程式)、水深方向の流れの成分と
   不飽和帯の水平の流れは表しません。湛水は飽和したセルでだけ側方流の水頭に加えます
-  ([解説](gwflow_models.md#4-側方流動f_gwlateral--1) §4)。陽解法なので、更新の間隔に 2 つの安定条件があります。拡散の条件を
+  ([解説](gwflow_models.md#4-側方流動f_gwlateral--1) §4)。厚い帯水層では、潮汐の遅れを長く見積もることがあります
+  ([淡塩2層の解説](salt_models.md#2-沿岸帯水層の潮汐応答) §2)。陽解法なので、更新の間隔に 2 つの安定条件があります。拡散の条件を
   超えると初期化で止まり、勾配の条件は超えても警告だけで、急な斜面のセルの Hg が負になることがあります
   ([側方流動](#側方流動f_gwlateral1list_gwflow_lateral)の「安定条件」)。
 - **湛水の下の満ちた土層の補充**: 湛水の下で満ちたセルが側方流で水を失うと、同じステップで湛水から補います(浸透として
@@ -926,8 +927,8 @@ K_sh × 土層厚で、K_sh の値は、土層厚と sy0 を決めて初めて�
 - **確かめた範囲**: 検定は、解析解(線形化した Boussinesq 方程式のガウス形の広がり、Dupuit の定常解、Hantush の
   盛り上がり、Cooper & Rorabaugh と Hall & Moench の河岸貯留、Jacob・Ferris の潮汐応答)、揚水と凍土の解析値、
   既定値の同値と総量の保存を確かめます。実測の地下水位と数値で比べたのは、砂礫の不圧帯水層で 1 本の井戸を 2〜18 日
-  汲んだ 3 つの揚水試験([examples/pumping_test](../../examples/pumping_test/README.md))と、沖縄の地下ダムの止水壁を挟む
-  1 か月の潮汐応答([examples/subsurface_dam](../../examples/subsurface_dam/README.md))だけです。斜面の土層の地下水と、
+  汲んだ 3 つの揚水試験([examples/pumping_test](../../examples/pumping_test/README.md))と、沖縄の地下ダムの潮汐応答
+  ([examples/subsurface_dam](../../examples/subsurface_dam/README.md)。海から止水壁までの遅れは合わない)だけです。斜面の土層の地下水と、
   季節や年の単位の地下水位の変化は、実測と比べていません(examples/source_area も観測とは比べていません)。
 
 ## 参考文献

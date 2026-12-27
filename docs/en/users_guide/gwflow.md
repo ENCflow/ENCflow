@@ -1093,10 +1093,10 @@ The judgement formulas and the results are in the README of each case.
   - [examples/tidal_aquifer](../../../examples/tidal_aquifer/en/README.md): an example looking at the tidal
     response of a coastal aquifer and the tidal method, the tidal response across the cutoff wall of a subsurface
     dam, and the salt water left on the inland side of the wall.
-  - [examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md): compares the tidal response of the
-    groundwater level across the cutoff wall of a subsurface dam in Okinawa with observations at a sound wall and at a
-    wall that is pierced at one place. It also shows how to read the hydraulic conductivity of a wall from the tides, and
-    the limits of doing so.
+  - [examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md): follows the tide from the sea to the landward
+    side of the cutoff wall of a subsurface dam in Okinawa, and compares it with observations at the ordinary wall and
+    where a perforated pipe passes through the wall. It also shows how to read the hydraulic conductivity of a wall from
+    the tides, and the limits of doing so.
   - [examples/coastal_salinity_recovery](../../../examples/coastal_salinity_recovery/en/README.md): with lateral
     flow, well pumping and the fresh/salt two layers, shows that sea water that soaked into the aquifer of a
     lowland flooded by a tsunami remains for years.
@@ -1122,10 +1122,11 @@ frozen ground and streambed exchange. Those that concern the whole chapter are t
 - **Lateral flow uses the Dupuit approximation**: the horizontal flow of the saturated zone is solved from differences of
   the total head (the Boussinesq equation), without the vertical component of the flow or horizontal flow in the
   unsaturated zone. Ponded water is added to the head of lateral flow only in saturated cells
-  ([explanation](gwflow_models.md#4-lateral-flow-f_gwlateral--1) §4). The scheme is explicit, so the update interval has two
-  stability conditions. Exceeding the diffusion condition stops the run at initialization; exceeding the slope condition
-  only gives a warning, and Hg can become negative in cells of steep slopes ("Stability conditions" in
-  [Lateral flow](#lateral-flow-f_gwlateral1-list_gwflow_lateral)).
+  ([explanation](gwflow_models.md#4-lateral-flow-f_gwlateral--1) §4). In a thick aquifer the lag of the tide can be
+  overestimated ([fresh/salt two-layer models](salt_models.md#2-tidal-response-of-coastal-aquifers) §2). The scheme is
+  explicit, so the update interval has two stability conditions. Exceeding the diffusion condition stops the run at
+  initialization; exceeding the slope condition only gives a warning, and Hg can become negative in cells of steep slopes
+  ("Stability conditions" in [Lateral flow](#lateral-flow-f_gwlateral1-list_gwflow_lateral)).
 - **Refill of the full soil layer under ponded water**: when a full cell under ponded water loses water to the lateral flow,
   it is refilled from the ponded water in the same step (the refill counts as infiltration). This is our own treatment,
   which regards the ponded water above a full soil layer as connected to the groundwater and does not limit the inflow to the
@@ -1164,11 +1165,10 @@ frozen ground and streambed exchange. Those that concern the whole chapter are t
   the tidal response after Jacob and Ferris), analytic values for pumping and frozen ground, the equivalence of defaults
   and the conservation of totals. The only numerical comparisons with measured groundwater levels are those with three pumping
   tests, in which one well was pumped for 2 to 18 days in an unconfined aquifer of sand and gravel
-  ([examples/pumping_test](../../../examples/pumping_test/en/README.md)), and with one month of tidal response across the
-  cutoff wall of a subsurface dam in Okinawa
-  ([examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md)). Groundwater in the soil on hillslopes, and changes of
-  the groundwater level over seasons or years, are not compared with measurements (examples/source_area does not compare with
-  observations either).
+  ([examples/pumping_test](../../../examples/pumping_test/en/README.md)), and with the tidal response at a subsurface dam in
+  Okinawa ([examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md); the lag from the sea to the cutoff wall
+  does not agree). Groundwater in the soil on hillslopes, and changes of the groundwater level over seasons or years, are not
+  compared with measurements (examples/source_area does not compare with observations either).
 
 ## References
 

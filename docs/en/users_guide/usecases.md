@@ -586,8 +586,8 @@ in Part I of the user's guide.
   agree with the solution of Jacob and Ferris, and the effective coast lies at the centre of the sea cell.
 - Groundwater is a single unconfined layer, so the far-reaching response through the elastic storage of confined aquifers
   and the rise of the mean water table due to a sloping beach are not represented.
-- Instead of the tide of the sea, groundwater levels observed in a well can be given to stage cells, and only the landward side
-  of them computed (the fresh and salt water layers are not needed; example subsurface_dam).
+- If salt water is not separated, the sea level, or the groundwater level observed in a well, can be given to stage cells instead
+  (the fresh and salt water layers are not needed; example subsurface_dam). In a thick aquifer the lag can come out too long.
 
 <a id="uc-subsurface-dam"></a>**Blocking sea-water intrusion and storing groundwater with a subsurface dam (cutoff wall)**
 - A wall that lets no water through can be represented by setting the soil depth fn_sd of the wall column to "ground − crest".
