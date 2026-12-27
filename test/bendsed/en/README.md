@@ -12,7 +12,7 @@ solution: the criteria are the sign of the difference between the mean bed chang
 arc, the mirror symmetry of the left and right bends, and the dry banks staying unchanged. The equations are in the
 [sediment transport supplement](../../../docs/en/users_guide/sediment.md) §3.
 
-With the correction, the mean bed change of the outer half ends 0.076 m below that of the inner half (the criterion's
+With the correction, the mean bed change of the outer half ends 0.078 m below that of the inner half (the criterion's
 boundary is 0.05 m); without it, it ends 0.006 m above (the inner half is scoured more). Left and right differ by
 round-off of order 1e-14 m, and the dry banks do not move at all.
 
@@ -101,13 +101,15 @@ defaults $`\mu_s = 1.0`$, $`\mu_k = 0.45`$ and $`N_* = 7.0`$ follow Asahi et al.
 by central differences only in cells whose four neighbours are all wet; along the banks, in boundary columns and at the
 waterline $`r = 0`$. It is evaluated only when $`\lvert\mathbf V\rvert > 0.01`$ m/s and capped at $`\lvert r\rvert \le 1`$.
 
-**Edge flux.** The flux of edge $`k`$ is the component of the corrected direction along the edge times the passage
-width $`L_k`$. $`\hat{\mathbf t}`$, $`\hat{\mathbf n}`$ and $`r`$ are means of the two cells, and the bed slope is the
+**Edge flux.** In the flux of edge $`k`$, the part carried by the flow is distributed along the water discharge
+$`Q_{w,k}`$ of the edge in the shallow-water solver (the default of `fluv_route`), and the direction corrections are added
+as their components along the edge times the passage width $`L_k`$. $`q_{w,e}`$ is the mean of the sizes of the discharge
+per unit width of the two cells, $`\hat{\mathbf n}`$ and $`r`$ are means of the two cells, and the bed slope is the
 direct difference across the edge (the central-difference gradient does not see the two-cell checkerboard, so a
 checkerboard would not decay; developer.md §84.3).
 
 ```math
-Q_k = q_b\,L_k\left[\left(\hat{\mathbf t} + \bar r\,\hat{\mathbf n}\right)\cdot\hat{\mathbf e}_k - \gamma\,\frac{z_n - z_c}{d_k}\right]
+Q_k = \frac{q_b}{q_{w,e}}\,Q_{w,k} + q_b\,L_k\left[\bar r\,\hat{\mathbf n}\cdot\hat{\mathbf e}_k - \gamma\,\frac{z_n - z_c}{d_k}\right]
 ```
 
 $`\hat{\mathbf e}_k`$ is the unit vector of the edge and $`d_k`$ the distance between the cell centres. Bed load rolls
@@ -143,6 +145,7 @@ coordinates, the bed changes are mirrors too.
 | $`\mu_s`$, $`\mu_k`$ | static and kinetic friction coefficients (1.0, 0.45) | — |
 | $`r`$, $`N_*`$, $`\kappa`$ | strength of the secondary-flow term, its coefficient (7.0), streamline curvature | —, —, 1/m |
 | $`L_k`$, $`d_k`$ | passage width of the edge and distance between the cell centres | m |
+| $`Q_{w,k}`$, $`q_{w,e}`$ | water discharge of the edge, and mean of the sizes of the discharge per unit width of the two cells | m³/s, m²/s |
 | $`n`$ | transverse distance from the centreline (positive on the inner side; used by the criteria) | m |
 
 ## Pass criteria
@@ -194,23 +197,23 @@ inner and outer means used by the criteria.
 
 | Configuration | Outer mean Δz (m) | Inner mean Δz (m) | Difference C (m) | Mirror difference (m) | Largest on dry banks (m) | Result |
 |---|---:|---:|---:|---:|---:|---|
-| left_on, right_on | −0.0524 | +0.0234 | −0.0758 | 5.3e-15 | 0 | pass (criteria 1, 3, 4) |
-| left_off, right_off | −0.0132 | −0.0188 | +0.0056 | 1.1e-14 | 0 | pass (criteria 2, 3, 4) |
+| left_on, right_on | −0.0542 | +0.0238 | −0.0780 | 7.1e-15 | 0 | pass (criteria 1, 3, 4) |
+| left_off, right_off | −0.0130 | −0.0192 | +0.0062 | 8.9e-15 | 0 | pass (criteria 2, 3, 4) |
 
-- With the correction, the bin next to the inner bank ($`n`$ = 4–5 m) rises by +0.096 m and the bin next to the outer
-  bank ($`n`$ = −5 to −4 m) falls by −0.077 m. The transverse profile crosses zero near $`n \approx 2`$ m
+- With the correction, the bin next to the inner bank ($`n`$ = 4–5 m) rises by +0.099 m and the bin next to the outer
+  bank ($`n`$ = −5 to −4 m) falls by −0.082 m. The transverse profile crosses zero near $`n \approx 2`$ m
   (Figure 2 (c)).
 - Without the correction, the bed falls almost uniformly across the channel by about −0.02 m, and the inner mean is
   scoured 0.006 m more than the outer mean. Criterion 2 has a small margin: a slight change in the shape of the
   uncorrected profile could flip its sign.
-- Criterion 1 has a margin of 0.026 m (about half of the 0.05 m boundary).
-- The mean bed change over the arc is −0.018 m with the correction and −0.016 m without. There is no sediment feed
-  upstream, so the whole channel degrades slightly. The net bed load leaving through the exit is 10.17 m³ with the
-  correction and 10.01 m³ without (the `net bed load out` line of the screen output).
-- The inflow cells (the west column) receive no feed and are scoured by −0.32 to −0.35 m with the correction and
-  −0.34 to −0.38 m without. They lie outside the averaging section.
+- Criterion 1 has a margin of 0.028 m (about 60 % of the 0.05 m boundary).
+- The mean bed change over the arc is −0.019 m with the correction and −0.016 m without. There is no sediment feed
+  upstream, so the whole channel degrades slightly. The net bed load leaving through the exit is 11.24 m³ with the
+  correction and 10.62 m³ without (the `net bed load out` line of the screen output).
+- The inflow cells (the west column) receive no feed and are scoured by −0.33 to −0.34 m with the correction and
+  −0.35 to −0.36 m without. They lie outside the averaging section.
 - The cells next to the stair-stepped banks of the arc scatter from cell to cell, with or without the correction
-  (Figure 2 (a), (b); the minimum and maximum over the arc section are −0.34 and +0.27 m with the correction and −0.36
+  (Figure 2 (a), (b); the minimum and maximum over the arc section are −0.35 and +0.26 m with the correction and −0.36
   and +0.22 m without). The criteria average over the section and do not look at this scatter cell by cell.
 - The mirror difference is about 1e-14 m (the same order with a `make OPT=fast` build). The positive feedback of the
   bed change can amplify round-off differences, so the tolerance is set to 1e-4 m (developer.md §84.3).
@@ -221,7 +224,7 @@ inner and outer means used by the criteria.
   work of developer.md §84.3).
   - An estimate with the initial depth 0.6 m, velocity 1.0 m/s and radius of curvature 25 m gives $`\tau_* = 0.65`$,
     $`\gamma = 0.41`$ and $`r = 0.17`$, so $`r/\gamma \approx 0.4`$.
-  - The transverse slope after 600 s (the difference of the two bins next to the banks divided by 9 m) is 0.019, far
+  - The transverse slope after 600 s (the difference of the two bins next to the banks divided by 9 m) is 0.020, far
     from equilibrium. A quantitative comparison needs a long run with fixed banks.
 - There is one bend shape (width-to-depth ratio 17, ratio of radius to width 2.5) and one grid orientation. A comparison
   with the grid rotated by 45° has not been made.

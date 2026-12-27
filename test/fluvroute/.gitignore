@@ -6,3 +6,5 @@ inflow_*.txt
 result_*/
 save_*/
 Screen*.log
+bc_*.txt
+mask_*.txt

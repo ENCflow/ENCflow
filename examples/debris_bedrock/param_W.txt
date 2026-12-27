@@ -46,6 +46,7 @@
   dt_geomorph = 0.0
   morfac = 1.0
   f_fluvial = 1             ! 清水の出水(裸岩なので掃流砂は動かない)
+  fluv_route = 0            ! 掃流砂を幾何の通過幅で配る(既定は、水の流量に沿わせる 1)。README の結果はこの値で計算した
   fluv_d50 = 0.1
   fluv_porosity = 0.4
   f_rockinc = 1

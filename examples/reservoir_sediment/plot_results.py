@@ -232,12 +232,12 @@ def report_te(cases):
         dep = CSTAR * (zb - za)[up].sum() * c.area
         dst = (hb - ha)[up].sum() * c.area
         inflow = M.Q_BASE * M.CS_BASE * 43200.0
-        te = (dep + dst) / inflow
+        te = dep / inflow                                       # te_values と同じ数え方(河床に積もった量)
         apool, epool = pool_area(c, c.frame("E", 18), zb)
         anwl = float(c.pool.sum() * c.area)
         th = 1 - np.exp(-wf * apool / M.Q_BASE)
         th0 = 1 - np.exp(-wf * anwl / M.Q_BASE)
-        print(f"   {n}: w_f = {wf:g} m/s, trap efficiency {te:.3f}, theory (area at the flood pool level {epool:.2f} m, {apool:,.0f} m²) {th:.3f}, "
+        print(f"   {n}: w_f = {wf:g} m/s, trap efficiency {te:.3f} (with the change of the turbidity left in the water {(dep + dst) / inflow:.3f}), theory (area at the flood pool level {epool:.2f} m, {apool:,.0f} m²) {th:.3f}, "
               f"(area at the normal water level {anwl:,.0f} m²) {th0:.3f}")
 
 
@@ -361,7 +361,7 @@ def fig_profile(cases):
     ax.set_ylim(95, 150)
     ax.set_xlabel("x (m)")
     ax.set_ylabel(T("標高 (m)", "elevation (m)"))
-    ax.set_title(T("(b) 20 年後のデルタの形と観測の範囲(末次 2022)・理論値", "(b) delta after 20 yr, observed ranges (Suetsugu 2022) and theory"),
+    ax.set_title(T("(b) 20 年後のデルタの形と観測の範囲(末次 2022)・理論値", "(b) delta after 20 yr, observed ranges (Suetsugi 2022) and theory"),
                  loc="left")
     ax.legend(loc="upper right", fontsize=7.5)
     fig.savefig(f"{FIGDIR}/profile.png", dpi=110, bbox_inches="tight")
@@ -429,10 +429,12 @@ def fig_storage(cases):
     axs[2].set_xlabel(T("年", "years"))
     axs[2].set_ylabel(T("ダムの上流にたまった割合(かさ / 供給)", "fraction retained upstream of the dam (bulk / supply)"))
     axs[2].set_title(T("(c) 捕捉率(累積)", "(c) trap efficiency (cumulative)"), loc="left")
+    axs[0].set_ylim(-0.3, 9.6)   # 上に凡例の場所を空ける(線に重ねない)
+    axs[1].set_ylim(0, 3.7)
     axs[2].set_ylim(0, 1.05)
-    for ax in axs:
+    for ax, loc in zip(axs, ("upper right", "upper right", "lower left")):
         ax.grid(alpha=0.3)
-        ax.legend(fontsize=8)
+        ax.legend(fontsize=8, loc=loc)
     fig.savefig(f"{FIGDIR}/storage.png", dpi=110, bbox_inches="tight")
     plt.close(fig)
 
@@ -446,6 +448,8 @@ def pool_area(c, e, z):
 
 
 def te_values(cases):
+    """濁りの捕捉率: 後半の 12 時間に、ダムより上流の河床に積もった量 / 流入。
+    水中に残る濁りの増減は数えない(ダムの手前の流れの遅い所で、36 時間たってもゆっくり減り続けるため)。"""
     out = []
     for n in ("te1", "te3", "te8"):
         c = cases[n]
@@ -453,11 +457,8 @@ def te_values(cases):
             continue
         wf = float(dict(_param_lines(c))["susp_wf"])
         za, zb = c.frame("Z", 12), c.frame("Z", 18)
-        ha, hb = c.frame("Hs", 12), c.frame("Hs", 18)
         up = np.broadcast_to(c.up[None, :], za.shape)
-        dep = CSTAR * (zb - za)[up].sum() * c.area
-        dst = (hb - ha)[up].sum() * c.area
-        te = (dep + dst) / (M.Q_BASE * M.CS_BASE * 43200.0)
+        te = CSTAR * (zb - za)[up].sum() * c.area / (M.Q_BASE * M.CS_BASE * 43200.0)
         apool, _ = pool_area(c, c.frame("E", 18), zb)
         out.append((n, wf, te, apool))
     return out
@@ -824,7 +825,8 @@ def fig_annual(cases):
     ax.set_ylabel(T("貯水容量(常時満水位より下)(百万 m³)", "capacity below the normal water level (million m³)"))
     ax.set_title(T("(a) 貯水容量", "(a) storage capacity"), loc="left")
     ax.grid(alpha=0.3)
-    ax.legend(fontsize=8)
+    ax.set_ylim(top=7.85)        # 上に凡例の場所を空ける(線に重ねない)
+    ax.legend(fontsize=8, loc="upper right")
     ax = axs[1]
     cap0 = a[0, 1]
     ends = a[a[:, 3] == 1]

@@ -9,7 +9,7 @@
 #         テキスト出力で印字精度 1e-4)
 #     (2) 常に湿潤な河道セルの a は厳密に 0(全出力)
 #     (3) 効果: on(c_τ = 100)の砂州は出水で全セル Δz >= 0(定着セルからの
-#         流出はゼロ)、off の砂州は NMIN セル以上が Δz < −DZ_ERO
+#         流出はゼロ)、off の砂州は NMIN セル以上(72 セルの半分)が Δz < −DZ_ERO
 #     (4) リセット: weak(c_τ = 0.5, dz_reset = 0.002)の砂州で a = 0 に
 #         戻ったセルが 1 以上あり、終了時の全セルで zref − z <= dz_reset
 #         (リセットの不変条件)
@@ -17,7 +17,7 @@
 #     (6) 無効時の痕跡なし: result_off に Fx 出力がない(配列未確保)
 #     (7) 粗度(rough: c_n = 2): 出水時(1800 s)の定着砂州上の流速が on の
 #         RATIO_V 倍未満、断面流量 Σ V h dy は両構成とも Q_in に ±TOL_QSEC(セル中心の
-#         V・h による近似。既定の壁際の行の通水能補正 f_opening_dynamic = 3 で on +3.4 %)
+#         V・h による近似。既定の壁際の行の通水能補正 f_opening_dynamic = 3 で on +2.7 %)
 #     (8) 浮遊砂(susp_off / susp_on / susp_on2 / susp_on3: 出水時に濃度 0.002 で給砂):
 #         定着ありの砂州は出水で全セル正味堆積(Δz > 0)、平均 Δz が定着なしより
 #         DZ_SUSP 以上大きい(f_esform = 1・2・3 のどれも)
@@ -40,8 +40,8 @@ from make_init import NX, NY, J1, J2, JB1, JB2, I_RAMP, I_END, D_SUB
 
 T1, TFIX = 600.0, 0.1 * 3600.0
 DZRESET_WEAK = 0.002
-TOL_A, TOL_TXT, DZ_ERO, NMIN = 1.0e-9, 1.0e-4, 0.005, 10
-RATIO_V, TOL_QSEC, DZ_SUSP, DZ_IN, Q_IN = 0.7, 0.05, 0.02, 0.001, 1.7   # Σ V h dy はセル中心値の近似。既定の f_opening_dynamic = 3 で壁際の行の V が Manning に揃い on +3.4 %
+TOL_A, TOL_TXT, DZ_ERO, NMIN = 1.0e-9, 1.0e-4, 0.001, 36
+RATIO_V, TOL_QSEC, DZ_SUSP, DZ_IN, Q_IN = 0.7, 0.05, 0.02, 0.001, 1.7   # Σ V h dy はセル中心値の近似。既定の f_opening_dynamic = 3 で壁際の行の V が Manning に揃い on +2.7 %
 
 
 def read_rec(f):

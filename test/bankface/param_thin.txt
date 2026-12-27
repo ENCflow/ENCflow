@@ -6,6 +6,9 @@
 !   検定(Check_bankface.py): 体積保存・乾いた河岸の不変(厳密 0)・
 !   共動更新・活性・可動層下限。param_thin.txt は土層 0.5 mm で供給量
 !   制限を発動させ、同じ検定を通す(制限なしでは床クリップで体積が消える)
+!   水の流れない河岸の面に流砂を作る 2 つの設定を、1 つずつ使う(developer.md
+!   §152.10): param.txt は幾何の通過幅の配り方(fluv_route = 0)、param_thin.txt は
+!   水の流量に沿う既定の配り方と河床勾配の補正(fluv_slope = 1)
 !======================================================================
 &list_sysparam
   f_gridsystem = 0
@@ -51,7 +54,8 @@
 &list_geomorph
   dt_geomorph = 0.0
   morfac = 1.0
-  f_fluvial = 1
+  f_fluvial = 1             ! 配り方は既定(水の流量に沿う)
+  fluv_slope = 1            ! 河床勾配の補正(河岸の段差が、河岸から水路へ向かう流砂を作る)
   f_qbform = 1
   fluv_d50 = 0.001
   fluv_tausc = 0.05

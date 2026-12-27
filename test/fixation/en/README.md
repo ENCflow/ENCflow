@@ -14,7 +14,7 @@ by agreement with the configuration without the subsidence. The equations are in
 
 The degree of fixation of the dry bar and banks at 10 minutes matches the analytic value 0.811124 within 4.0e-14 in the
 saved values, and the decay of the submerged bar matches the analytic solution within a relative 6.4e-13. During the
-20 minutes of the flood, the bar without fixation loses 6.5 mm on average, and the bar fixed with c_τ = 100 is not eroded
+20 minutes of the flood, the bar without fixation loses 2.5 mm on average, and the bar fixed with c_τ = 100 is not eroded
 in a single cell. Lowering the ground uniformly by 0.2 m during the flood leaves the degree of fixation and the change of
 the ground equal, to round-off, to those of the run without the subsidence.
 
@@ -109,7 +109,7 @@ deposition) exceeds dz_reset.
 a \to 0\quad\left(\text{when}\ z_{\mathrm{ref}} - z > dz_{\mathrm{reset}}\right)
 ```
 
-The dimensionless shear stress on the bar during the flood, estimated from the cell values, is about 0.1–0.2 and exceeds
+The dimensionless shear stress on the bar during the flood, estimated from the cell values, is 0.11–0.18 and exceeds
 τ*c = 0.05. With c_τ = 100 and $`a \approx 0.84`$ the threshold becomes 4.2 and the bar is not eroded; with c_τ = 0.5 it is
 0.071 and the bar is eroded.
 
@@ -176,12 +176,13 @@ Each item is judged by the following inequality.
 
 **2. $`a`$ of the always-wet channel is 0** (outputs of on and weak at 10, 20 and 30 minutes, and the final saved values): $`\max_{\text{channel}}\lvert a\rvert = 0`$.
 
-**3. The fixed bar is not eroded** (on and off). $`N`$ is the number of bar cells.
+**3. The fixed bar is not eroded** (on and off). $`N`$ is the number of bar cells; 36 is half of the bar cells of the judged
+reach.
 
 ```math
 \min_{\text{bar}}\Delta z^{\mathrm{on}} \ge 0,
 \qquad
-N\left(\Delta z^{\mathrm{off}} < -0.005\ \mathrm{m}\right) \ge 10
+N\left(\Delta z^{\mathrm{off}} < -0.001\ \mathrm{m}\right) \ge 36
 ```
 
 **4. $`a`$ returns to 0 when the bar is eroded** (final saved values of weak).
@@ -265,63 +266,65 @@ reach, and the grey band marks the rows of the bar.
 |---|---|---|---|---|
 | 1 | error of $`a`$ at 10 minutes (saved / text) | 4.04e-14 / 2.44e-5 | 1e-9 / 1e-4 | pass |
 | 2 | largest $`a`$ in the channel | 0 | 0 | pass |
-| 3 | smallest Δz of the bar in on / cells below −5 mm in off | 0 / 41 cells (mean −6.5 mm) | at least 0 / at least 10 | pass |
-| 4 | cells with a = 0 in weak / largest z_ref − z | 24 / 1.977 mm | at least 1 / at most 2 mm | pass |
+| 3 | smallest Δz of the bar in on / cells below −1 mm in off | 0 / 58 cells (mean −2.5 mm) | at least 0 / at least 36 | pass |
+| 4 | cells with a = 0 in weak / largest z_ref − z | 11 / 1.992 mm | at least 1 / at most 2 mm | pass |
 | 5 | range of $`a`$ | 0–0.9933 | 0–1 | pass |
 | 6 | Fx output and saved file of off | none | none | pass |
-| 7 | ratio of the bar speeds / section discharge | 0.237/0.480 = 0.494 / on 1.758, rough 1.716 m³/s | below 0.7 / 1.7 ± 5 % | pass |
-| 8 | smallest and mean Δz of the bar (susp_on / susp_on2 / susp_on3) and the mean of susp_off | 0.4, 49.5 mm / 0.4, 58.2 mm / 0.1, 57.0 mm and −1.8 mm | smallest positive, means differ by more than 20 mm | pass |
+| 7 | ratio of the bar speeds / section discharge | 0.241/0.509 = 0.474 / on 1.745, rough 1.712 m³/s | below 0.7 / 1.7 ± 5 % | pass |
+| 8 | smallest and mean Δz of the bar (susp_on / susp_on2 / susp_on3) and the mean of susp_off | 0.5, 40.6 mm / 0.6, 53.4 mm / 0.1, 57.2 mm and +2.9 mm | smallest positive, means differ by more than 20 mm | pass |
 | 9 | relative deviation of decay / differences in banks and channel | 6.43e-13 / 0, 0 | below 1e-3 / 0 | pass |
 | 10 | difference of $`a`$ between sub and on / remainder of the ground-level difference after removing the subsidence | 0 / 2.5e-13 m | 1e-9 / 1e-9 m | pass |
-| 11 | smallest and mean Δz of the bar / largest Δz of rows 14 and 15 in susp_mix | 0, 34.7 mm / 0.2 mm | at least 0, means differ by more than 20 mm / at most 1 mm | pass |
+| 11 | smallest and mean Δz of the bar / largest Δz of rows 14 and 15 in susp_mix | 0, 25.5 mm / 0.2 mm | at least 0, means differ by more than 20 mm / at most 1 mm | pass |
 | restart | saves of rt1 → rt2 and rough | byte-identical | identical | pass |
 
 | Configuration | a of the bar (means at 10, 20, 30 minutes) | mean Δz of the bar (mm) | range of Δz of the bar (mm) | Δz of row 12 (mm) | Δz of row 13 (mm) |
 |---|---|---:|---|---:|---:|
-| off | — | −6.5 | −15.4 to +0.1 | −1.8 | −10.9 |
-| on | 0.811, 0.838, 0.838 | +35.0 | 0 to +115.8 | −126.4 | +105.0 |
-| weak | 0.811, 0.675, 0.559 | +4.6 | −52.3 to +43.4 | −40.3 | +37.3 |
-| decay | 0.811, 0.185, 0.035 | +35.0 | 0 to +115.8 | −126.5 | +105.0 |
-| rough | 0.811, 0.839, 0.839 | +9.1 | 0 to +34.9 | −41.0 | +27.4 |
-| susp_off | — | −1.8 | −9.9 to +5.2 | −41.1 | +3.6 |
-| susp_on | 0.811, 0.838, 0.838 | +49.5 | +0.4 to +150.9 | −200.5 | +142.5 |
-| susp_on2 | 0.811, 0.838, 0.838 | +58.2 | +0.4 to +175.1 | −294.1 | +165.6 |
-| susp_on3 | 0.811, 0.846, 0.846 | +57.0 | +0.1 to +187.6 | −951.1 | +166.1 |
-| susp_mix | 0.811, 0.838, 0.838 | +34.7 | 0 to +113.0 | −155.8 | +104.1 |
+| off | — | −2.5 | −6.1 to +0.4 | −6.2 | −3.2 |
+| on | 0.811, 0.838, 0.838 | +25.9 | 0 to +82.5 | −89.5 | +77.7 |
+| weak | 0.811, 0.803, 0.709 | +6.4 | −42.6 to +36.2 | −36.7 | +28.4 |
+| decay | 0.811, 0.185, 0.035 | +25.9 | 0 to +82.5 | −89.5 | +77.7 |
+| rough | 0.811, 0.839, 0.839 | +6.9 | 0 to +25.3 | −29.4 | +20.6 |
+| susp_off | — | +2.9 | −5.1 to +16.5 | −47.7 | +13.7 |
+| susp_on | 0.811, 0.838, 0.838 | +40.6 | +0.5 to +118.3 | −160.9 | +114.7 |
+| susp_on2 | 0.811, 0.838, 0.838 | +53.4 | +0.6 to +157.3 | −266.1 | +149.4 |
+| susp_on3 | 0.811, 0.845, 0.845 | +57.2 | +0.1 to +187.9 | −949.3 | +166.5 |
+| susp_mix | 0.811, 0.838, 0.838 | +25.5 | 0 to +79.9 | −115.1 | +76.3 |
 
 - At 10 minutes $`a`$ matches the analytic solution within 4.0e-14 in the saved values in every cell of the bar and the
   banks; the error of 2.4e-5 in the text output is the rounding of the 4-decimal print. The banks that stay dry follow the
   analytic solution at 20 and 30 minutes too (0.964326, 0.993262). $`a`$ of the bar in on stops at 0.830–0.846, and the
   times of submersion obtained back from it are 638–673 s (while the inflow rises and just after).
-- In off, 41 of the 72 cells are eroded deeper than 5 mm, most of all in row 13 next to the channel (row mean −10.9 mm).
-- In on, bed load carried from the channel settles on row 13, the channel side of the bar (row mean +105 mm, at most
-  +116 mm), and the neighbouring channel row 12 is scoured by 126 mm. A fixed cell accepts deposition but not erosion, so a
-  single flood of 20 minutes builds a ridge about 0.1 m high along the edge of the bar with a trench beside it. The flow
-  gathers in row 12 (speed 0.905 m/s; 0.740 m/s in off), and the ground of bar rows 14 and 15 does not change. This shape
+- In off, 58 of the 72 cells are eroded deeper than 1 mm, and 5 of them deeper than 5 mm. Row 13 next to the channel is
+  eroded most (row mean −3.2 mm; −2.3 and −2.1 mm in rows 14 and 15).
+- In on, bed load carried from the channel settles on row 13, the channel side of the bar (row mean +78 mm, at most
+  +83 mm), and the neighbouring channel row 12 is scoured by 90 mm. A fixed cell accepts deposition but not erosion, so a
+  single flood of 20 minutes builds a ridge about 0.08 m high along the edge of the bar with a trench beside it. The flow
+  gathers in row 12 (speed 0.874 m/s; 0.748 m/s in off), and the ground of bar rows 14 and 15 does not change. This shape
   is not judged.
-- In weak, all 24 cells of bar row 14 are eroded and reset to $`a = 0`$ (Δz from −52 to −15 mm). The cells not reset have
-  Δz from +4 to +43 mm and $`a`$ of 0.83–0.85, so the open and filled circles of Figure 2 (b) separate cleanly. The largest
-  $`z_{\mathrm{ref}} - z`$, 1.977 mm, lies just below the bound of 2 mm that the reset rule keeps.
+- In weak, 7 cells of bar row 14 and 4 cells of row 15 are eroded and reset to $`a = 0`$ (Δz from −43 to −3 mm). The cells
+  not reset have Δz from −2 to +36 mm and $`a`$ of 0.83–0.85, so the open circles of Figure 2 (b) lie below the filled ones.
+  The largest $`z_{\mathrm{ref}} - z`$, 1.992 mm, lies just below the bound of 2 mm that the reset rule keeps.
 - The bar of decay is not eroded even when $`a`$ has decayed to 0.033–0.037, and its ground in the judged reach equals that
-  of on within 0.04 mm. The dimensionless shear stress on the bar (at most 0.155 by the estimate) does not reach the
+  of on within 0.1 mm. The dimensionless shear stress on the bar (at most 0.161 by the estimate) does not reach the
   decayed threshold $`0.05(1 + 100 \times 0.033) = 0.21`$, so this test checks the decay law but not the decay acting on
   erosion.
-- The speed on the bar in rough is 0.494 times that in on. The section discharge approximated with the cell-centre values
-  is +3.4 % in on, +1.0 % in rough and +0.5 % in off, so on keeps a margin of 1.6 % to the allowance of 5 %.
-- With suspended sediment, the fixed bar gains in every cell (means +49.5 to +58.2 mm), and the difference from the bar
-  without fixation (−1.8 mm) is 2.5–3 times the bound of 20 mm. Most of the deposit is in row 13, however; rows 14 and 15
-  gain +0.1 to +9 mm, and the smallest gains of +0.1 mm (susp_on3) and +0.4 mm (the other two) are close to the bound
+- The speed on the bar in rough is 0.474 times that in on. The section discharge approximated with the cell-centre values
+  is +2.7 % in on, +0.7 % in rough and +0.6 % in off, so on keeps a margin of 2.3 % to the allowance of 5 %.
+- With suspended sediment, the fixed bar gains in every cell (means +40.6 to +57.2 mm), and the difference from the bar
+  without fixation (+2.9 mm) is 1.9–2.7 times the bound of 20 mm. The bar without fixation gains in row 13 (+14 mm) and is
+  eroded in rows 14 and 15 (−3.0 and −2.0 mm). On the fixed bar too, most of the deposit is in row 13; rows 14 and 15 gain
+  +0.1 to +10 mm, and the smallest gains of +0.1 mm (susp_on3) and +0.5 and +0.6 mm (the other two) are close to the bound
   of 0.
 - **The suspended sediment that settled on this bar was carried there by the numerical error.** In a straight channel
   hardly any water flows towards the bar, so only transverse mixing can bring suspended sediment onto it. In susp_on,
-  row 13 gains 37 mm and row 14 gains 5 mm more than in on, which has no suspended sediment (+105.0 mm in row 13, deposited
+  row 13 gains 37 mm and row 14 gains 6 mm more than in on, which has no suspended sediment (+77.7 mm in row 13, deposited
   from bed load). What carried this sediment is the numerical error by which the diagonal links mix it with the
   neighbouring rows ([effects of numerical diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact)).
   In susp_mix, where the error is removed (`f_scalar_flux = 1`) and transverse mixing of natural size (0.15 h u*) is
-  added, row 13 is almost the same as in on (+104.1 mm) and rows 14 and 15 gain at most 0.2 mm. Even with the stronger
-  mixing of 0.6 h u*, row 13 gained 110 mm and row 14 0.3 mm (a computation not included in Run.sh). Sand of 0.2 mm
+  added, row 13 is almost the same as in on (+76.3 mm) and rows 14 and 15 gain at most 0.2 mm. Even with the stronger
+  mixing of 0.6 h u*, row 13 gained 82 mm and row 14 0.4 mm (a computation not included in Run.sh). Sand of 0.2 mm
   settles before it is mixed into the interior.
-- In susp_on3 the channel is scoured by 0.95 m in row 12 (5 times susp_on, 3 times susp_on2), and the run warns that the
+- In susp_on3 the channel is scoured by 0.95 m in row 12 (6 times susp_on, 4 times susp_on2), and the run warns that the
   volume concentration exceeded the dilute limit of 0.1 (at most 0.146). The formula takes the shear by the roughness of
   the grains, but this configuration evaluates it with the roughness of the channel, n = 0.03, so the pickup comes out
   large (by an estimate at a speed of 0.9 m/s and a depth of 0.3 m, about 6 times that with the grain roughness of
@@ -330,8 +333,8 @@ reach, and the grey band marks the rows of the bar.
   fixed bar; the scour of the channel is not judged.
 - In sub the submerged bar subsides by 0.2 m within one minute, and yet its $`a`$ keeps the mean of 0.838 and the change of
   the ground is that of on. A program that does not move the fixed surface with the ground counts this subsidence as
-  erosion: $`a`$ returned to 0 in every cell of the bar, which was then eroded like a bar without fixation (smallest Δz
-  −5.8 mm after removing the subsidence; a computation not included in Run.sh).
+  erosion: $`a`$ returned to 0 in every cell of the bar, and 30 of the 72 cells were then eroded by more than 1 mm (smallest
+  Δz −3.3 mm after removing the subsidence; a computation not included in Run.sh).
 - Outside the judged reach, the column just downstream of the non-erodible columns (column 6) is scoured in the flood
   (0.29 m in on), and the largest depth in the screen output (0.57 m at 30 minutes of on) is there. The ramps reduce this
   scour but do not remove it (a reach that is not judged).
