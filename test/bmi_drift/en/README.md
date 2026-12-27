@@ -6,10 +6,11 @@
 
 [bmi/python/drift_bodies.py](../../../bmi/python/drift_bodies.py) is a sample that moves rectangular bodies such as boxes and
 debris, one by one, in the flow of ENCflow, and [bmi/python/drift_ships.py](../../../bmi/python/drift_ships.py) adds the forces
-on ships and mooring lines to it
+on ships, mooring lines, wind and runs with many trials to it
 ([bmi/README.en.md, "Sample for drifting bodies"](../../../bmi/README.en.md#sample-for-drifting-bodies)). This case checks that
-computation on problems whose answers are known. There are two sets of checks, for boxes (A and B) and for ships (C and D). A and
-C give the flow by formula and check only the side of the bodies; B and D check runs coupled with ENCflow through BMI.
+computation on problems whose answers are known. There are three sets of checks, for boxes (A and B), for ships (C and D), and for
+wind and many trials (E). A, C and E1–E3 give the flow by formula and check only the side of the bodies; B, D and E4 check runs
+coupled with ENCflow through BMI.
 
 All checks pass.
 
@@ -20,6 +21,10 @@ All checks pass.
 - **Ships**: The forces of the flow agree with the worked examples of a design manual to within 0.3 %. The first acceleration of
   a released ship (longitudinal, lateral and turning) is the same as the formulas in all of 13 directions. The periods of a
   moored ship agree with theory to within 0.01 %, and the time at which rising water parts the lines to within two time steps.
+- **Wind and many trials**: The shape of the force of a side wind agrees with the values of a figure of the design manual to
+  within 0.0005 (with the force of a wind at right angles to the ship as 1). The speed of a ship driven over still water by a side
+  wind agrees with theory to within 0.01 %. When 8 trials with different starting points are computed in one run, every ship moves
+  as in a run with its trial alone.
 
 What is checked is only whether the equations are solved correctly. Whether the drag coefficient and the other values suit real
 bodies is the subject of comparisons with experiments: [examples/tsunami_debris](../../../examples/tsunami_debris/en/README.md)
@@ -66,6 +71,9 @@ $`b_z`$ of the fairlead above the water are given, the length of the line change
 | Ship in C | Length $`L`$ = 100 m, width $`B`$ = 16 m, draft $`T`$ = 6 m, block coefficient $`C_b`$ = 0.7 (displacement 6720 t). Water depth $`d`$ = 9 m. C1 alone uses the two ships of the worked examples |
 | Flow in C | Uniform depth, velocity and ground level given at 4 × 4 points 200 m apart (ENCflow is not used) |
 | Ship in D | A model ship (length 2 m, width 0.4 m, draft 0.1 m, 56 kg) moored by two sets of lines in the pool of B, with a 0.6 m box floating nearby |
+| Ship in E1 and E2 | The ship of C, given areas above the water (side 900 m², front 180 m²) and heights of the top of the hull and of the superstructure (5 m and 15 m) |
+| Runs of E3 | Two model ships as in D and a 0.6 m box, with starting points, headings and coefficients changed in 8 trials. The flow runs towards an open pier with a speed that varies from place to place, and the wind is steady |
+| Runs of E4 | In the pool of B, a model ship on one line, a heavy barge on the bed and a box near the edge, in 12 trials. The wind changes its direction on the way |
 
 ## Theory
 
@@ -189,6 +197,43 @@ to slide at $`(F_l - \mu_b F_t)/(C_{ml}\,m)`$.
 rest, there is no bounce, so both move at $`C_{ml}/(C_{ml} + C_{mt})\,V_0`$. The total momentum including the added mass (with a mass
 that depends on the direction) and the total angular momentum do not change.
 
+### Wind and many trials (E)
+
+Let $`W`$ be the speed of the wind relative to the ship, and $`\varphi`$ the angle between the heading and the direction towards
+which the wind blows (0 = wind from the stern). The lateral force is given by the following formula of section 4-4 of UFC
+4-159-03.
+
+```math
+F_w = \tfrac12\rho_a W^2\,C_w A'\,\frac{\sin\varphi - 0.05\sin 5\varphi}{0.95},\qquad
+A' = \left(\frac{h_s}{10}\right)^{2/7} A_s + \left(\frac{h_h}{10}\right)^{2/7} A_h
+```
+
+$`\rho_a`$ is the density of air, 1.221 kg/m³, and $`C_w`$ is 0.92. $`A_h`$ and $`A_s`$ are the areas (m²) of the hull and of the
+superstructure seen from the side, and $`h_h`$ and $`h_s`$ their representative heights (m). The wind speed is that at a height of
+10 m. The longitudinal force and the turning moment also follow the formulas of that section. Equation 4-3 of the manual is printed
+without the 5 of $`5\varphi`$, but it is this form, with the 5, that fits the values of Figure 4-4 in the same section.
+
+**E1, force of the wind.** Wind blows on a moving ship from various directions, and the force is compared with formulas written
+separately from the sample. The shape of the lateral force is compared with the values of Figure 4-4, and the correction for height
+with the worked example of a destroyer in the same manual.
+
+**E2, ship driven by the wind alone.** When a side wind of speed $`W_0`$ blows on a ship that keeps its heading on still water, the
+ship settles at the speed $`U`$ at which the force of the wind and the drag of the water balance. $`C_t`$ is the expression in the
+brackets of the formula for $`F_t`$ above (the lateral drag coefficient). The deeper the water, the smaller $`C_t`$, and the faster
+the ship drifts.
+
+```math
+U = \frac{r}{1 + r}\,W_0,\qquad r = \sqrt{\frac{\rho_a\,C_w A'}{\rho\,C_t\,L T}}
+```
+
+**E3, independence of the trials.** A run with many trials (`--trials`) puts the ships of all trials into one run of the flow.
+Ships of different trials do not collide with each other, nor do they change the flow, so they should move as in a run with one
+trial alone.
+
+**E4, share maps.** A value of a map (`--map`) is the share of the trials in which any part of the ship covered the cell. When the
+rectangles of the ships are drawn again from the output of the motion (CSV) and counted, the value should be at least the share for
+"cells whose centre is under the ship" and at most the share for "cells touched by the ship at all".
+
 ### Symbols
 
 | Symbol | Meaning | Unit |
@@ -198,6 +243,7 @@ that depends on the direction) and the total angular momentum do not change.
 | $`D`$, $`T`$ | Draft of a box $`m/(\rho a^2)`$, draft of a ship | m |
 | $`Re`$ | Reynolds number of the longitudinal velocity and the ship length, $`\lvert V_l\rvert L/\nu`$ ($`\nu`$ = 1.2e-6 m²/s) | — |
 | $`\rho`$, $`g`$ | Density of water 1000 kg/m³, gravitational acceleration 9.8 m/s² | — |
+| $`W`$, $`W_0`$ | Speed of the wind relative to the ship, speed of the wind relative to the ground | m/s |
 | $`\eta`$, $`z`$ | Level of the water surface, level of the ground | m |
 
 ## Pass criteria
@@ -233,7 +279,11 @@ case passes if all of the following hold. There is no comparison with a referenc
 | C8 | Difference of the speeds of the two ships after the collision (relative to the speed before it) from theory ≤ 1e-4. Change of the momentum and angular momentum ≤ 1e-10 in a square and an oblique (60 degrees) collision (relative to the momentum before it) |
 | C9 | A run of `drift_ships.py` with boxes only is bit-identical to `drift_bodies.py` after 300 steps |
 | D1 | The output of the command (`--csv` and `--tension`) for a moored ship and a box has the same number of rows as the result of the function with the same input, and the values differ by ≤ 1e-5 (tensions relative to 100 N). Only the weak stern line parts, and the bow line holds |
-| D2 | For six inputs (no draft, a draft that is too small, a kind that is neither ship nor box, a line to a ship that does not exist, a missing file for the curve of a line, a line without strength) it stops with exit code 1 and the expected message, and writes no CSV |
+| D2 | For 13 wrong inputs it stops with exit code 1 and the expected message, and writes no CSV: no draft, a draft that is too small or a wrong kind of ship; a line with an unknown ship, no file for its curve or no strength; one height for the wind without the other, an unknown place of the superstructure or a wrong form of the wind; `--trials` with the column `group`, a negative range, no free place for a ship, or with `--reaction` |
+| E1 | A wind of 20 m/s from 24 directions on a ship moving obliquely, for three places of the superstructure. Difference of the longitudinal and lateral forces and of the moment ÷ length from separately written formulas ≤ 1e-12 (relative to $`\tfrac12\rho_a W_0^2`$ × side area). Difference of the shape of the lateral force from the values of Figure 4-4 (19 points from 0 to 90 degrees) ≤ 6e-4. Difference of the height correction of the destroyer ($`A'`$ ÷ side area) from the worked example ≤ 5e-4 |
+| E2 | Relative error of the speed at which a ship that keeps its heading settles in a side wind of 20 m/s against theory ≤ 1e-4 (draft ÷ depth = 0.95, 0.8, 0.67, 0.5 and 0.2). For a ship free to turn, after it has settled, the sums of the forces and of the moments ÷ length, by separately written formulas, ≤ 1e-5 × the lateral force of the wind. For a wind that turns through north from 350 to 10 degrees, difference of the components on the way from theory ≤ 1e-12 m/s |
+| E3 | The starting points, headings and coefficients of 4000 trials are uniform random numbers in the circle and in their ranges (means and correlations off by ≤ 4 standard errors, variances by ≤ 10 %). The same seed gives the same values. Difference of the motion of 8 trials computed in one run from runs with one trial alone ≤ 1e-9 m. At the end no bodies of the same trial overlap, and some bodies of different trials do |
+| E4 | In every cell of the two maps, the share for "cells whose centre is under the body", counted from the output of the motion, ≤ the value of the map ≤ the share for "cells touched at all". The size and position in the `.hdr` files are those of the grid of the pool. The numbers of ships at rest and of ships that left the grid, printed on the screen, are the same as in the output of the motion |
 
 ## Results
 
@@ -292,6 +342,25 @@ line.
 - **In C6 the tension first drops to 0 when the water starts to rise.** At first the fairlead is 2 m below the bollard, and the
   rising water brings it closer, so the line goes slack. The line tightens again when the fairlead is 1.7 m above the bollard.
 
+![Force of the wind, speed of a ship driven by a side wind, and tracks of the ships of many trials computed in one run](figs/result_trials.svg)
+
+**Figure 5** Wind and many trials (E). (a) Force of the wind. Crosses are the values of Figure 4-4 of the design manual. The
+longitudinal force and the turning moment are multiplied by 3. (b) Speed of a ship driven over still water by a side wind of
+20 m/s. (c) Tracks of the ships of 8 trials computed in one run. Rectangles are the final positions, circles the runs with one
+trial alone.
+
+| Check | Quantity | Computed | Theory or design manual |
+|---|---|---|---|
+| E1 | Height correction of the destroyer ($`A'`$ ÷ side area) | 0.9397 | 0.940 |
+| E2 | Speed in a side wind (draft ÷ depth = 0.95, 0.8, 0.67, 0.5, 0.2) | 0.422, 0.480, 0.541, 0.634, 0.821 m/s | Same |
+| E3 | Difference between 8 trials in one run and one trial alone | 0 m | 0 m |
+| E4 | Number of cells passed by a ship and of cells with a ship at rest (in any of the 12 trials) | 617, 111 | Within the range of the recount |
+
+- **In E2 the ship that is free to turn settles almost broadside to the wind (87 degrees).** Its superstructure is towards the
+  stern. At this heading the turning moments of the wind and of the drag of the water balance.
+- **At the end of E3, 51 pairs of bodies of different trials overlap.** They do not affect each other, so this is the correct
+  motion. There is no overlap within a trial.
+
 ## Limitations
 
 - What is checked is only that the equations are solved correctly. This test cannot check the values of the drag, inertia and
@@ -306,11 +375,16 @@ line.
 - The checks of the ships do not show the accuracy outside the range of the force formulas (a flow of 1.5 m/s or less, and wide
   water), nor the influence of what is not in the formulas (a ship that blocks a channel, heel, the reaction of fenders, the weight
   of the lines).
+- For the force of the wind, only the agreement with the formulas of the design manual is checked. There is no comparison with
+  measurements on ships driven by wind.
+- **When one trial of `--trials` is computed alone, the positions change slightly.** The number of parts into which one step of the
+  flow is divided is set by the fastest ship and is the same for all ships. For the 2 m ships of E3 the difference is at most
+  0.5 mm. Check E3 uses the same number of parts in both runs.
 - The flow in the A checks does not change in time. The motion in a rapidly changing flow, such as when a bore passes, is not
   checked here. [examples/tsunami_debris](../../../examples/tsunami_debris/en/README.md) has a comparison with a wave-basin
   experiment.
-- The pool and the bodies of checks A, B and D have the size of a wave-basin experiment. Only the ship of checks C has a real size.
-  Vehicles are outside the scope of this test.
+- The bodies of checks A, B, D, E3 and E4 have the size of a wave-basin experiment. Only the ship of checks C, E1 and E2 has a real
+  size. Vehicles are outside the scope of this test.
 - Nested grids, grids with geographic coordinates and the STG grid are not checked. The reaction works only on the ENC grid.
 - Serial only (the shared library read by Python is a serial build).
 
@@ -319,7 +393,7 @@ line.
 ```
 make                # make the link to encflow (Check_mode.sh in Run.sh also makes it)
 ./Run.sh            # serial only: build bmi/, a run without BMI, the two sets of checks. About 30 s
-python3 Fig.py en   # draw Figures 1–4 into en/figs/ (python3 Fig.py draws the Japanese ones into figs/)
+python3 Fig.py en   # draw Figures 1–5 into en/figs/ (python3 Fig.py draws the Japanese ones into figs/)
 ```
 
 The CI run on every push (ci.yml) does not include this case; the nightly CI (the bmi job of nightly.yml) runs `./Run.sh`.
@@ -329,13 +403,14 @@ The CI run on every push (ci.yml) does not include this case; the nightly CI (th
 | `Run.sh` | Build, runs and checks in one go |
 | `param.txt` | Settings of the pool |
 | `Check_bmi_drift.py` | The checks of the boxes (A1–A9, B1–B6) |
-| `Check_ships.py` | The checks of the ships (C1–C9, D1, D2) |
-| `Fig.py` | Figures 1–4 |
+| `Check_ships.py` | The checks of the ships, of wind and of many trials (C1–C9, D1, D2, E1–E4) |
+| `Fig.py` | Figures 1–5 |
 | `result/`, `Screen_encflow.log` | Results and screen output of the run without BMI |
-| `wrk_param_*.txt`, `result_oneway/`, `result_work/`, `result_ships/` | Settings of the B and D checks (only `dir_result` differs) and their results |
+| `wrk_param_*.txt`, `result_oneway/`, `result_work/`, `result_ships/` | Settings of the B, D and E4 checks (only `dir_result` differs) and their results |
 | `wrk_bodies.csv`, `wrk_fixed.csv`, `wrk_drift.csv` | Bodies, fixed rectangle and output of check B4 |
 | `wrk_ships.csv`, `wrk_lines.csv`, `wrk_pier.csv`, `wrk_ships_drift.csv`, `wrk_tension.csv` | Ship and box, mooring lines, pier, output of the motion and output of the tensions of check D1 |
-| `wrk_check.npz`, `Screen_check.log`, `wrk_ships.npz`, `Screen_ships.log` | Values for Figures 3 and 4, and the screen output of the checks |
+| `wrk_fleet.csv`, `wrk_line.csv`, `wrk_wind.csv`, `wrk_fleet_drift.csv`, `wrk_map_*.bil` | Ships and box, line, wind, output of the motion and share maps of check E4 |
+| `wrk_check.npz`, `Screen_check.log`, `wrk_ships.npz`, `Screen_ships.log` | Values for Figures 3 to 5, and the screen output of the checks |
 
 ## Related documents
 
@@ -346,7 +421,7 @@ The CI run on every push (ci.yml) does not include this case; the nightly CI (th
   (formula and rough figures for the lag behind the water)
 - [test/bmi_vars](../../bmi_vars/en/README.md) (get and set of BMI variables),
   [test/bmi_dam](../../bmi_dam/en/README.md) (another sample of coupling)
-- developer.md §258 (design of the drift sample), §260 (ships and mooring lines)
+- developer.md §258 (design of the drift sample), §260 (ships, mooring lines, wind and many trials)
 
 [^ufc159]: U.S. Department of Defense (2020): *Design: Moorings*. Unified Facilities Criteria UFC 4-159-03, 12 March 2020 (superseded by a later edition). <https://www.wbdg.org/FFC/DOD/UFC/ufc_4_159_03_2020.pdf>
 [^ufc152]: U.S. Department of Defense (2017): *Design: Piers and Wharves*. Unified Facilities Criteria UFC 4-152-01, 24 January 2017, Change 1, 28 August 2024 (superseded by a later edition). <https://wbdg.org/FFC/DOD/UFC/ufc_4_152_01_2017_c1.pdf>

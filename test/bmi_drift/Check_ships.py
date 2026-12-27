@@ -9,6 +9,9 @@
      C9 箱だけの計算は、drift_bodies.py と同じ
   D. BMI で ENCflow とつなぐ(param.txt の池)
      D1 係留した船と漂う箱。コマンドの出力と、関数の結果     D2 誤った入力で止まる
+  E. 風と、多数回の計算
+     E1 風の力                                 E2 風だけで流される船
+     E3 出発点・向き・係数の乱数と、回の独立   E4 割合の地図(BMI で ENCflow とつなぐ)
   使い方: python3 Check_ships.py(Run.sh が回す)。図のための値を wrk_ships.npz に書く
 """
 import csv
@@ -62,6 +65,17 @@ def drag(ul, ut, size=(L, B, T, MASS / RHO), d=DEPTH, mid=0.98, propeller=0.0):
     q = 0.5 * RHO * math.hypot(ul, ut)
     return (q * ul * (0.1 * b * t + (1.7 * t * ln + volume / t) * cf + propeller), q * ut * ln * t * cy,
             ln * (-0.291 + 0.00353 * math.degrees(math.atan2(abs(ut), ul))))
+
+
+def gust(wl, wt, side, front, hull, top, house="mid"):
+    """設計基準の式(見本とは別に書いたもの): 船の軸で見た、船に対する風速 → 縦・横の力 (N) とモーメント (N m)"""
+    zero, turn, low, high = dict(stern=(80, 130, 0.13, 0.025), mid=(90, 90, 0.1, 0.1), bow=(100, 105, 0.18, 0.12))[house]
+    sin, cos = (lambda a: math.sin(math.radians(a))), (lambda a: math.cos(math.radians(a)))
+    way, q, sign = math.degrees(math.atan2(abs(wt), wl)), 0.5 * 1.221 * (wl * wl + wt * wt), math.copysign(1.0, wt)
+    cy = 0.92 * ((0.05 * (top + hull)) ** (2.0 / 7.0) * (side - hull * L) + (0.05 * hull) ** (2.0 / 7.0) * hull * L) / side
+    return (q * front * (0.6 * cos(90.0 * way / zero) if way < zero else 0.7 * cos(90.0 + 90.0 * (way - zero) / (180.0 - zero))),
+            sign * q * side * cy * (sin(way) - 0.05 * sin(5.0 * way)) / 0.95,
+            sign * q * side * L * (-low * sin(180.0 * way / turn) if way < turn else high * sin(180.0 * (way - turn) / (180.0 - turn))))
 
 
 def axes(b, w):
@@ -303,20 +317,180 @@ judge("D1", len(got) == len(rows) + 1 == 19 and len(pulls) == len(b.pulls) + 1 =
 
 # --- D2 誤った入力で止まる ---------------------------------------------------------------------------------------------------
 good = open("wrk_ships.csv", encoding="utf-8").read(), open("wrk_lines.csv", encoding="utf-8").read()
+more = lambda key, value: good[0].replace("draft,kind", "draft,kind," + key).replace("0.1,\n", "0.1,,%s\n" % value)  # noqa: E731
 ok = []
-for ships, lines, message in ((good[0].replace(",56,0.1,", ",56,,"), good[1], "ship ship needs a draft"),
-                              (good[0].replace(",56,0.1,", ",56,0.05,"), good[1], "the draft must be positive"),
-                              (good[0].replace(",,box", ",,raft"), good[1], "kind must be ship or box"),
-                              (good[0], good[1].replace("ship,bow", "boat,bow"), "there must be one ship named boat"),
-                              (good[0], good[1].replace("nylon_8strand,20", "hemp,20"), "hemp"),
-                              (good[0], good[1].replace("nylon_8strand,20", "nylon_8strand,"), "needs a strength")):
+for ships, lines, options, message in (
+        (good[0].replace(",56,0.1,", ",56,,"), good[1], "", "ship ship needs a draft"),
+        (good[0].replace(",56,0.1,", ",56,0.05,"), good[1], "", "the draft must be positive"),
+        (good[0].replace(",,box", ",,raft"), good[1], "", "kind must be ship or box"),
+        (good[0], good[1].replace("ship,bow", "boat,bow"), "", "there must be one ship named boat"),
+        (good[0], good[1].replace("nylon_8strand,20", "hemp,20"), "", "hemp"),
+        (good[0], good[1].replace("nylon_8strand,20", "nylon_8strand,"), "", "needs a strength"),
+        (more("side,hull", "0.5,0.1"), good[1], "--wind 8,0", "give both hull and top, or neither"),
+        (more("side,house", "0.5,roof"), good[1], "--wind 8,0", "house must be mid, stern or bow"),
+        (good[0], good[1], "--wind 8", "No such file"),
+        (more("group", "2"), good[1], "--trials 3", "the column group cannot be used with it"),
+        (more("spread", "-1"), good[1], "--trials 3", "spread and turn must not be negative"),
+        (more("spread", "0.1").replace("ship,10,8.5", "ship,14,13"), good[1], "--trials 3", "ship ship: no free place to start"),
+        (good[0], good[1], "--trials 3 --reaction", "the drag cannot be returned to the flow when several trials share it")):
     for name, text in (("wrk_ships_bad.csv", ships), ("wrk_lines_bad.csv", lines)):
         with open(name, "w", encoding="utf-8") as f:
             f.write(text)
-    r = subprocess.run([sys.executable, SAMPLE, "wrk_param_ships.txt", "wrk_ships_bad.csv", "--lines", "wrk_lines_bad.csv", "--csv", "wrk_ships_none.csv"],
-                       capture_output=True, text=True)
+    r = subprocess.run([sys.executable, SAMPLE, "wrk_param_ships.txt", "wrk_ships_bad.csv", "--lines", "wrk_lines_bad.csv", "--fixed", "wrk_pier.csv",
+                        "--csv", "wrk_ships_none.csv"] + options.split(), capture_output=True, text=True)
     ok.append(r.returncode == 1 and message in r.stderr and not os.path.exists("wrk_ships_none.csv"))
 judge("D2", all(ok), "wrong input stops with a message: %d of %d" % (sum(ok), len(ok)))
+
+# --- E1 風の力 -------------------------------------------------------------------------------------------------------------
+above = dict(side=900.0, front=180.0, hull=5.0, top=15.0)  # 水面より上の、横・前から見た面積 (m2) と、船体・上部構造の頂部の高さ (m)
+
+
+def blown(angle, wind, v=(0.0, 0.0), **k):
+    """船の軸で見た、風の力(縦・横)とモーメント ÷ 船の長さ(½ ρ_a (風速)² × 横の面積に対する比)と、その船"""
+    b = S.Ships([ship(angle=angle, **dict(above, **k))], wind=S.read_wind(wind))
+    b.v[0] = v
+    F, M = np.zeros((1, 2)), np.zeros(1)
+    b.blow(F, M)
+    return np.append(axes(b, F[0]), M[0] / L) / (0.5 * 1.221 * float(wind.split(",")[0]) ** 2 * b.sail[0, 2] / L), b
+
+
+e, rows = 0.0, []
+for house in ("stern", "mid", "bow"):
+    for way in range(0, 360, 15):                         # 動いている船(斜めの船首)に、24 の方位から
+        got, b = blown(20.0, "20,%d" % way, (0.5, -0.3), house=house)
+        a = math.radians(way)
+        th = np.array(gust(*axes(b, (-20.0 * math.sin(a) - 0.5, -20.0 * math.cos(a) + 0.3)), house=house, **above)) / (1.0, 1.0, L)
+        e = max(e, np.abs(got - th / (0.5 * 1.221 * 400.0 * 900.0)).max())
+for deg in range(0, 181, 5):                              # 止まっている船(船首が東)に、船尾(西)から船首(東)まで
+    rows.append([deg, *blown(0.0, "10,%d" % (270 - deg), house="stern")[0]])
+rows = np.array(rows)
+shape = rows[:19, 2] / rows[18, 2]                        # 横の力の、90 度の値に対する比(0〜90 度)
+table = (0, 0.069, 0.142, 0.222, 0.308, 0.402, 0.500, 0.599, 0.695, 0.782, 0.856, 0.915, 0.957, 0.984, 0.998, 1.003, 1.003, 1.001, 1.000)      # 図 4-4
+b = S.Ships([ship(length=161.2, width=16.76, draft=6.4, mass=7.73e6, side=2239.1, hull=1036.1 / 161.2, top=23.9)])       # 図 4-5 の駆逐艦
+cy = b.sail[0, 1] / (0.92 * 2239.1)
+data["E1"] = rows.T
+data["E1_line"] = np.array([[q, *(np.array(gust(10.0 * math.cos(math.radians(q)), 10.0 * math.sin(math.radians(q)), house="stern", **above))
+                                   / (0.5 * 122.1 * 900.0) / (1.0, 1.0, L))] for q in range(0, 181)]).T
+data["E1_table"] = np.array([np.arange(0, 91, 5), np.array(table) * rows[18, 2]])
+judge("E1", e <= 1e-12 and np.abs(shape - table).max() <= 6e-4 and abs(cy - 0.940) <= 5e-4,
+      "wind on a moving ship: 72 cases within %.0e of the formulas; published shape within %.4f, published coefficient %.4f C (0.940 C)"
+      % (e, np.abs(shape - table).max(), cy))
+
+# --- E2 風だけで流される船 ---------------------------------------------------------------------------------------------------
+rows = []
+for d in (6.3, 7.5, 9.0, 12.0, 30.0):                     # 静かな水。向きを保った船に、横から 20 m/s の風。水深 5 通り
+    b = S.Ships([ship(angle=90.0, **above)], wind=S.read_wind("20,270"))
+    for _ in range(120):
+        b.step(field(h=d), 4.0)
+        b.angle[:], b.spin[:] = math.pi / 2, 0.0
+    r = math.sqrt(gust(0.0, 1.0, **above)[1] / drag(0.0, 1.0, d=d)[1])                       # 水に対する速さ ÷ 風に対する速さ
+    rows.append((T / d, b.v[0, 0], 20.0 * r / (1.0 + r)))
+data["E2"] = np.array(rows).T
+data["E2_line"] = np.array([[q, *(20.0 * r / (1.0 + r) for r in [math.sqrt(gust(0.0, 1.0, **above)[1] / drag(0.0, 1.0, d=T / q)[1])])]
+                            for q in np.linspace(0.02, 1.0, 99)]).T
+e = max(abs(a / b - 1.0) for _, a, b in rows)
+b = S.Ships([ship(angle=30.0, house="stern", **above)], wind=S.read_wind("20,270"))            # 自由に回る船の、落ち着いた先
+for _ in range(800):
+    b.step(field(), 3.0)
+fl, ft, m = gust(*axes(b, (20.0 - b.v[0, 0], -b.v[0, 1])), house="stern", **above)
+dl, dt, arm = drag(*axes(b, -b.v[0]))
+off = max(abs(fl + dl), abs(ft + dt), abs(m + dt * arm) / L) / abs(ft)
+with open("wrk_wind.csv", "w", encoding="utf-8") as f:    # 北をまたいで回る風
+    f.write("t,speed,from\n0,10,350\n100,10,10\n")
+wind = S.read_wind("wrk_wind.csv")
+mid = np.array([np.interp(50.0, wind[0], q) for q in wind[1:]])
+judge("E2", e <= 1e-4 and off <= 1e-5 and np.abs(mid - (0.0, -10.0 * math.cos(math.radians(10.0)))).max() <= 1e-12,
+      "ship adrift in still water, 20 m/s wind from the side: %s m/s for draft/depth 0.95-0.2 (theory %s); free to turn: settles at a heading of %.1f deg, "
+      "forces out of balance by %.0e" % (" ".join("%.3f" % q[1] for q in rows), " ".join("%.3f" % q[2] for q in rows), math.degrees(b.angle[0]), off))
+
+# --- E3 出発点・向き・係数の乱数と、回の独立 -------------------------------------------------------------------------------------
+N, keys = 4000, ("f_drag", "f_mass", "f_wind", "mu")
+rows, _ = S.repeat([ship(x=1000.0, y=500.0, angle=30.0, spread=80.0, turn=20.0, vary=0.3, mu=0.4), ship(name="calm")], (), (), N, 2)
+q = np.array([[(r["x"] - 1000.0) / 40.0, (r["y"] - 500.0) / 40.0, (r["angle"] - 30.0) / 20.0 * math.sqrt(3.0)]
+              + [(r[k] / (0.4 if k == "mu" else 1.0) - 1.0) / 0.3 * math.sqrt(3.0) for k in keys] for r in rows[::2]])      # どれも平均 0・分散 1
+r2 = (q[:, 0] ** 2 + q[:, 1] ** 2) / 4.0                  # (半径 ÷ spread)²。円の中に一様なら、0〜1 の一様な数
+z = np.abs(np.append(q.mean(0), (r2.mean() - 0.5) * math.sqrt(12.0))).max() * math.sqrt(N)
+co = np.abs(np.corrcoef(q.T) - np.eye(7)).max() * math.sqrt(N)
+fair = z <= 4.0 and co <= 4.0 and np.abs(q.var(0) - 1.0).max() <= 0.1 and 0.99 < r2.max() <= 1.0 and np.abs(q[:, 2:]).max() <= math.sqrt(3.0)
+same = S.repeat([ship(spread=80.0)], (), (), 5, 7) == S.repeat([ship(spread=80.0)], (), (), 5, 7) != S.repeat([ship(spread=80.0)], (), (), 5, 8)
+same = same and all(r["x"] == 0.0 and r["angle"] == 0.0 and "mu" not in r for r in rows[1::2])
+wall = [dict(x=8.0, y=0.0, angle=10.0, length=0.6, width=8.0, open=1)]
+model = dict(length=2.0, width=0.4, mass=56.0, draft=0.1, spread=0.8, turn=90.0, vary=0.3)
+crew, _ = S.repeat([dict(model, name="a", x=2.0, y=-0.5), dict(model, name="b", x=3.5, y=1.0),
+                    dict(name="box", kind="box", x=0.0, y=0.4, length=0.6, width=0.6, mass=14.5, spread=0.5, turn=45.0, vary=0.3)], wall, (), 8, 3)
+X, Y = np.meshgrid(np.arange(-20, 60) * 0.25, np.arange(-32, 32) * 0.25)
+flow = D.Flow(-5.0, -8.0, 0.25, 0.25, np.full(X.shape, 0.3), 0.8 - 0.05 * X, 0.1 * np.sin(Y), np.zeros(X.shape))
+
+
+def sail(rows):
+    b = S.Ships(rows, wall, wind=S.read_wind("3,200"))
+    b.substeps = lambda dt: 3                             # 時間の分け方は、いちばん速い船で決まるので、そろえて比べる
+    out = []
+    for _ in range(300):
+        b.step(flow, 0.02)
+        out.append(np.column_stack([b.p, b.angle]))
+    return np.array(out)
+
+
+p = sail(crew)
+alone = [sail([r for r in crew if r["group"] == k]) for k in (1, 3)]                          # 1 回分だけの計算
+e = max(np.abs(q - p[:, 3 * k - 3:3 * k]).max() for k, q in zip((1, 3), alone))
+apart = np.abs(np.concatenate([sail([r]) for r in crew[6:9]], 1) - p[:, 6:9]).max()            # 1 隻だけの計算(同じ回の船とは当たる)
+box = [D.rectangle(dict(r, x=q[0], y=q[1], angle=math.degrees(q[2]))) for r, q in zip(crew, p[-1])]
+over = [0, 0]                                             # 終わりに重なっている組(違う回、同じ回)
+for i in range(len(box)):
+    for j in range(i):
+        hit = D.contact(box[i], box[j], 0.0)
+        over[crew[i]["group"] == crew[j]["group"]] += hit is not None and min(w[2] for w in hit[2]) < -0.02
+data["E3"], data["E3_alone"] = p, np.concatenate(alone, 1)
+judge("E3", fair and same and e <= 1e-9 and apart > 0.1 and over[1] == 0 and over[0] > 0,
+      "4000 random starts are uniform in the circle (largest deviation %.1f standard errors); 8 trials in one run: each as if alone (within %.0e m), "
+      "%d overlaps between trials, %d within a trial" % (max(z, co), e, over[0], over[1]))
+
+# --- E4 割合の地図 -----------------------------------------------------------------------------------------------------------------
+with open("wrk_fleet.csv", "w", encoding="utf-8") as f:   # 流れる船、底に着いた重いはしけ、風で東の縁から出ていく箱
+    f.write("name,x,y,angle,length,width,mass,draft,kind,spread,turn,vary,side,front,hull,top,house\n"
+            "ferry,8,7,20,2,0.4,56,0.1,,1.5,90,0.2,0.5,0.1,0.15,0.4,stern\nbarge,12,12,0,2,0.6,500,0.45,,1,180,0.6,,,,,\n"
+            "crate,19.5,3,0,0.6,0.6,14.5,,box,0.3,45,0.2,0.5,0.5,,,\n")
+with open("wrk_wind.csv", "w", encoding="utf-8") as f:
+    f.write("t,speed,from\n0,8,250\n4,8,290\n")
+with open("wrk_line.csv", "w", encoding="utf-8") as f:
+    f.write("ship,name,x,y,bx,by,curve,strength\nferry,bow,8,3,0.9,0,nylon_8strand,20\n")
+r = subprocess.run([sys.executable, SAMPLE, "wrk_param_ships.txt", "wrk_fleet.csv", "--fixed", "wrk_pier.csv", "--lines", "wrk_line.csv", "--wind", "wrk_wind.csv",
+                    "--trials", "12", "--seed", "5", "--map", "wrk_map", "--csv", "wrk_fleet_drift.csv", "--tension", "wrk_fleet_tension.csv", "--every", "0"],
+                   capture_output=True, text=True)
+nx, ny, dx, n = 80, 68, 0.25, 12
+X, Y = np.meshgrid((np.arange(nx) + 0.5) * dx, (np.arange(ny) + 0.5) * dx)
+low, high = (np.zeros((2, n, ny, nx), bool) for _ in (0, 1))                                  # 確かに下にあるセル(中心)と、少しでも触れるセル
+count, share, head = dict(ferry=0, barge=0, crate=0), None, {}
+if r.returncode == 0:
+    rows = D.read_table("wrk_fleet_drift.csv")
+    for q in rows:
+        name, k = q["name"].split("/")
+        a, b = dict(ferry=(1.0, 0.2), barge=(1.0, 0.3), crate=(0.3, 0.3))[name]
+        x, y, w = float(q["x"]), float(q["y"]), math.radians(float(q["angle"]))
+        c, s, g = math.cos(w), math.sin(w), 0.5 * dx
+        u, v = np.abs(c * (X - x) + s * (Y - y)), np.abs(-s * (X - x) + c * (Y - y))
+        core = (u <= a - 1e-5) & (v <= b - 1e-5)
+        edge = ((u <= a + g * (abs(c) + abs(s)) + 1e-5) & (v <= b + g * (abs(c) + abs(s)) + 1e-5)
+                & (np.abs(X - x) <= g + abs(c) * a + abs(s) * b + 1e-5) & (np.abs(Y - y) <= g + abs(s) * a + abs(c) * b + 1e-5))
+        still = float(q["t"]) == 4.0 and float(q["aground"]) > 0.0 and math.hypot(float(q["vx"]), float(q["vy"])) < 1e-3
+        count[name] += still
+        for m in range(1 + still):
+            if float(q["t"]) > 0.0:                       # 地図は、毎ステップの後の位置で数える
+                low[m, int(k) - 1] |= core
+                high[m, int(k) - 1] |= edge
+    share = np.stack([np.fromfile("wrk_map_%s.bil" % k, "<f4").reshape(ny, nx)[::-1] for k in ("pass", "stop")])      # 北の行から
+    head = dict(ln.split() for ln in open("wrk_map_stop.hdr", encoding="ascii"))
+    gone = n - len({q["name"] for q in rows if float(q["t"]) == 4.0 and q["name"].startswith("crate")})
+    data["E4"] = share
+want = dict(NROWS=ny, NCOLS=nx, NBITS=32, TOTALROWBYTES=4 * nx, ULXMAP=0.5 * dx, ULYMAP=(ny - 0.5) * dx, XDIM=dx, YDIM=dx)
+judge("E4", share is not None and (share >= low.mean(1) - 1e-6).all() and (share <= high.mean(1) + 1e-6).all() and all(float(head[k]) == v for k, v in want.items())
+      and head["PIXELTYPE"] == "FLOAT" and 0 < count["barge"] < n and count["ferry"] == count["crate"] == 0 and gone > 0
+      and "ship barge: 12 trials, 0 left the grid, %d aground and at rest" % count["barge"] in r.stdout and "ship crate: 12 trials, %d left the grid" % gone in r.stdout
+      and "line bow of ferry: parted in" in r.stdout,
+      "share maps of 12 trials agree with a recount of the drift output (%d cells passed, %d with a ship at rest); %d of 12 barges at rest, %d of 12 crates left the grid"
+      % ((share[0] > 0).sum() if share is not None else 0, (share[1] > 0).sum() if share is not None else 0, count["barge"], gone if share is not None else 0))
 
 np.savez("wrk_ships.npz", **data)
 print("=== Check_ships: %s ===" % ("PASS" if not bad else "FAIL (%s)" % " ".join(bad)))

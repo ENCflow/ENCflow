@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """test/bmi_drift の図: 物体・船の力の数え方と、BMI でつなぐ池(配置図)、理論値との比べ(結果図)。
 
-  python3 Fig.py        → figs/setup.svg・figs/setup_ships.svg・figs/result.svg・figs/result_ships.svg
+  python3 Fig.py        → figs/setup.svg・figs/setup_ships.svg・figs/result.svg・figs/result_ships.svg・figs/result_trials.svg
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 結果図は、./Run.sh の後に残る wrk_check.npz(Check_bmi_drift.py が書く)と wrk_ships.npz(Check_ships.py が書く)から描く。
@@ -343,7 +343,67 @@ def result_ships():
     F.save(fig, 'result_ships.svg')
 
 
+def result_trials():
+    q = np.load(os.path.join(HERE, 'wrk_ships.npz'))
+    fig, ax = F.figure(1, 3, width=11.0, height=3.9)
+    fig.subplots_adjust(wspace=0.3, bottom=0.14, top=0.9)
+
+    # (a) 風の力
+    a = ax[0]
+    a.set_title(T('(a) 風の力(E1)', '(a) Force of the wind (E1)'), fontsize=9.5)
+    d, line = q['E1'], q['E1_line']
+    for k, (f, c, m, name) in enumerate(((3.0, F.SERIES[0], 'o', T('縦 × 3', 'longitudinal × 3')), (1.0, F.SERIES[1], 's', T('横', 'lateral')),
+                                         (3.0, F.SERIES[2], '^', T('回転 ÷ 長さ × 3', 'turning ÷ length × 3')))):
+        a.plot(line[0], f * line[1 + k], color=F.THEORY, lw=0.9, label=T('式', 'formula') if k == 0 else None, zorder=2)
+        a.plot(d[0][::2], f * d[1 + k][::2], ls='none', marker=m, ms=5, color=c, mec='white', mew=0.6, label=name, zorder=4)
+    a.plot(*q['E1_table'][:, 1::2], ls='none', marker='x', ms=6, mew=1.4, color=F.TEXT, label=T('設計基準の数値(図 4-4)', 'values of the manual (Fig. 4-4)'), zorder=5)
+    a.axhline(0, color=F.TEXT2, lw=0.6)
+    a.set_xlabel(T('船首の向きと、風の向かう向きの間の角 φ (度)', 'angle φ between heading and wind (deg)'))
+    a.set_ylabel(T('力 / (½ρₐW² × 横の面積)', 'force / (½ρₐW² × side area)'))
+    a.set_xlim(0, 180)
+    a.set_xticks(range(0, 181, 30))
+    a.set_ylim(-0.6, 1.75)
+    a.legend(fontsize=7.5, frameon=False, loc='upper left', ncol=1)
+
+    # (b) 風だけで流される速さ
+    a = ax[1]
+    a.set_title(T('(b) 20 m/s の横風で流される速さ(E2)', '(b) Drift in a 20 m/s side wind (E2)'), fontsize=9.5)
+    a.plot(*q['E2_line'], color=F.THEORY, lw=0.9, label=T('理論', 'theory'))
+    a.plot(q['E2'][0], q['E2'][1], ls='none', marker='o', ms=5.5, color=F.SERIES[0], mec='white', mew=0.6, label=T('計算', 'computed'))
+    a.set_xlabel(T('喫水 / 水深', 'draft / depth'))
+    a.set_ylabel(T('速さ (m/s)', 'speed (m/s)'))
+    a.set_xlim(0, 1)
+    a.set_ylim(0, 1)
+    a.legend(fontsize=8, frameon=False, loc='lower left')
+
+    # (c) 回の独立
+    a = ax[2]
+    a.set_title(T('(c) 8 回を 1 度に計算した軌跡(E3)', '(c) Tracks of 8 trials in one run (E3)'), fontsize=9.5)
+    a.set_aspect('equal')
+    p, one = q['E3'], q['E3_alone']
+    body(a, 8.0, 0.0, 10.0, 0.6, 8.0, fc='#cfcbc3', ec=F.WALL, lw=0.9, zorder=3)
+    for i in range(p.shape[1]):                           # 軌跡と、終わりの位置
+        kept = i // 3 in (0, 2)
+        c, k = F.SERIES[0] if kept else '#aab4c0', 4 if kept else 2
+        a.plot(p[:, i, 0], p[:, i, 1], color=c, lw=1.4 if kept else 0.9, zorder=k,
+               label={0: T('1・3 回目', 'trials 1 and 3'), 3: T('ほかの 6 回', 'the other 6 trials')}.get(i))
+        body(a, *p[-1, i, :2], math.degrees(p[-1, i, 2]), *((0.6, 0.6) if i % 3 == 2 else (2.0, 0.4)), fc='none', ec=c, lw=1.2 if kept else 0.8, zorder=k)
+    a.plot(one[::60, :, 0].ravel(), one[::60, :, 1].ravel(), ls='none', marker='o', ms=4.6, mfc='none', mec=F.SERIES[1], mew=1.2, zorder=5,
+           label=T('1 回分だけの計算', 'one trial at a time'))
+    F.label(a, 8.35, -4.05, T('杭の桟橋', 'open pier'), ha='right', va='bottom', bbox=None, fontsize=8)
+    a.set_xlabel('x (m)')
+    a.set_ylabel('y (m)')
+    a.set_xlim(-1, 9.4)
+    a.set_ylim(-4.4, 6.6)
+    a.legend(fontsize=7.5, frameon=False, loc='upper left')
+    for a in ax.flat:
+        F.grid(a)
+        a.tick_params(labelsize=8)
+    F.save(fig, 'result_trials.svg')
+
+
 setup()
 setup_ships()
 result()
 result_ships()
+result_trials()

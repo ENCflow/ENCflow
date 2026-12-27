@@ -5,7 +5,8 @@
 #   1. bmi/ をビルド(libencflow_bmi.so)
 #   2. ./encflow param.txt — BMI を使わない計算(判定 B2 の比べる相手。result/)
 #   3. python3 Check_bmi_drift.py — 箱。判定 A1〜A9(流れを式で与える)と B1〜B6(BMI で ENCflow とつなぐ)
-#      python3 Check_ships.py — 船と係留索。判定 C1〜C9(流れを式で与える)と D1・D2(BMI で ENCflow とつなぐ)
+#      python3 Check_ships.py — 船と係留索。判定 C1〜C9(流れを式で与える)と D1・D2(BMI で ENCflow とつなぐ)、風と多数回の
+#                               計算の E1〜E4
 #   設定は param.txt の dir_result だけを変えた wrk_param_oneway.txt・wrk_param_work.txt・wrk_param_ships.txt(result_*/)。
 #   逐次のみ(Python 用の共有ライブラリは逐次ビルド)。
 cd "$(dirname "$0")" || exit 1

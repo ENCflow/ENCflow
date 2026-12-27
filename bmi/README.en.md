@@ -406,21 +406,32 @@ and the comparison with the boxes of a wave-basin experiment is in
 
 [python/drift_ships.py](python/drift_ships.py) extends the sample above to
 ships (developer.md §260). It adds forces that depend on the heading of the
-ship and on the depth, and mooring lines (stretch, tension, parting). Ships
-and boxes can be mixed in one run.
+ship and on the depth, mooring lines (stretch, tension, parting), and the
+force of the wind. Ships and boxes can be mixed in one run.
 
 ```sh
 python3 ../../bmi/python/drift_ships.py param.txt ships.csv --fixed pier.csv --lines lines.csv --csv drift.csv --tension tension.csv
 ```
 
+It can also put many trials, with different starting points and
+coefficients, into one run of the flow, and write maps of the share of the
+trials in which a ship passes.
+
+```sh
+python3 ../../bmi/python/drift_ships.py param.txt ships.csv --fixed pier.csv --wind 15,270 --trials 100 --map drift
+```
+
 | Argument | Meaning |
 | --- | --- |
-| `ships.csv` | List of the ships, with the columns `name,x,y,angle,length,width,mass,draft` (angle is the heading of the bow, draft is in m). A row with `box` in the column `kind` is a box of the sample above. The other columns, for changing the coefficients and so on, are at the top of the script |
+| `ships.csv` | List of the ships, with the columns `name,x,y,angle,length,width,mass,draft` (angle is the heading of the bow, draft is in m). A row with `box` in the column `kind` is a box of the sample above. For a ship that feels the wind, give `side,front` (areas above the water, seen from the side and from the front, in m²). The other columns, for changing the coefficients and so on, are at the top of the script |
 | `--fixed` | List of rectangles that do not move, with the same columns as in the sample above |
 | `--lines` | List of the mooring lines, with the columns `ship,x,y,bx,by,curve,strength` (name of the ship, coordinates of the bollard in m, fairlead as seen from midship in m, type of the line or a CSV of stretch and tension, strength of one line in N). The columns `number` (number of lines), `t0` (initial tension), `release` (time at which the line is cast off) and `z,bz` (heights of the bollard and of the fairlead) can be added, among others |
+| `--wind` | Wind speed at a height of 10 m (m/s) and the direction it blows from (degrees; north = 0, east = 90), written like `15,270`. For a wind that changes in time, a CSV with the columns `t,speed,from` (t in seconds) |
+| `--trials` | Number of trials. In each trial the values are changed with random numbers within the columns `spread` (radius for the starting point, m), `turn` (range of the heading, ± degrees) and `vary` (relative range of the drag, the added mass, the force of the wind and the bed friction coefficient) of `ships.csv`. The ships are named "name/number of the trial". `--seed` is the seed of the random numbers |
+| `--map` | Share maps `<name>_pass.bil` (share of the trials in which a ship passed over the cell) and `<name>_stop.bil` (share of the trials in which a ship lay aground and at rest there at the end), in the format of the output of ENCflow, with `.hdr` files |
 | `--csv` | Output of the motion of the ships and boxes (`drift.csv` when omitted), with the same columns as in the sample above |
 | `--tension` | Output of the line tensions (`tension.csv` when omitted): time, ship, line, tension of one line (N), and whether it has parted |
-| `--reaction`, `--every` | Same as in the sample above |
+| `--reaction`, `--every` | Same as in the sample above. `--reaction` cannot be used with `--trials` |
 
 The forces of the flow on a ship are the drag, split into the longitudinal
 part (along the heading) and the lateral part, a moment that turns the ship
@@ -432,6 +443,8 @@ depth is to 1, the larger the lateral force. The tension of a line follows
 from its stretch curve. A line loaded beyond its strength parts, and a ship
 that has lost its lines drifts with the flow. When the depth becomes smaller
 than the draft, the ship touches the bed and is stopped by the friction.
+The force of the wind follows from the areas above the water, by the
+formulas of the same design criteria.
 
 - **The tensions of the lines are not a conservative estimate.** In a test on
   a model ship moored to a pier, they were 0.5 to 0.9 times the measured ones
@@ -446,9 +459,15 @@ than the draft, the ship touches the bed and is stopped by the friction.
   faster than this.
 - **A single run cannot tell where a drifting ship will end up.** A small
   difference in the initial position or heading changes the destination.
-- **Not computed**: rudder and propeller, wind, capsizing, flooding and
-  sinking, motion by short waves, the reaction of fenders (they are treated
-  as a hard wall), and the weight of the lines.
+  Compute many trials with `--trials` and look at the shares. The shares
+  contain only the scatter due to the values that were changed, not the
+  errors of the computed flow or of the force formulas themselves.
+- **In a run with many trials, ships of different trials do not collide.**
+  Ships of the same trial do. No trial includes the effect of the ships on
+  the flow.
+- **Not computed**: rudder and propeller, capsizing, flooding and sinking,
+  motion by short waves, currents and waves raised by the wind, the reaction
+  of fenders (they are treated as a hard wall), and the weight of the lines.
 
 The comparison with theory and with worked examples of the design criteria
 is [test/bmi_drift](../test/bmi_drift/en/README.md), and the comparison with

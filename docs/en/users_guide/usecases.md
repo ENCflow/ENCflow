@@ -771,13 +771,14 @@ in Part I of the user's guide.
 
 <a id="uc-ships"></a>**Drifting and moored ships (one by one)**
 - `drift_ships.py`, which extends the sample for boxes to ships, is coupled with the flow through BMI. It solves the drag and added mass,
-  which depend on the heading and the depth, the tension and parting of mooring lines, and grounding. Wind, capsizing and flooding, and
-  the reaction of fenders are not included.
+  which depend on the heading and the depth, the tension and parting of mooring lines, the force of the wind, and grounding. Capsizing
+  and flooding, and the reaction of fenders are not included.
 - Compute a moored ship without `--reaction` (with it, part of the force is counted twice). The tensions of the lines are not a
   conservative estimate (0.5 to 0.9 times the measured ones in a model test;
   [example](../../../examples/moored_ship/en/README.md#why-the-tensions-are-too-small)).
 - The destination of a drifting ship changes with a small difference in its initial position and heading. Do not expect a single run to
-  tell it; vary the conditions and look at the spread.
+  tell it; compute many trials with different starting points and coefficients (`--trials`), and look at maps of the share of the trials
+  in which a ship passes or runs aground (`--map`). The shares do not contain the errors of the computed flow.
 
 <a id="uc-floating-objects"></a>**Drift of vehicles, and impact forces of drifting objects**
 - Planned (through BMI): for vehicles, the onset of floating and the buoyancy until the water enters the cabin have to be added to the

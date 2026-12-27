@@ -162,6 +162,12 @@ def contact(A, B, reach):
     return (n[0], n[1], out) if out else None
 
 
+def rectangle(b):
+    """物体・固定の四角の辞書 b を、四角 (x, y, cos, sin, 長さ/2, 幅/2) にする"""
+    a = math.radians(float(b.get("angle") or 0))
+    return float(b["x"]), float(b["y"]), math.cos(a), math.sin(a), float(b["length"]) / 2, float(b["width"]) / 2
+
+
 class Bodies:
     """長方形の物体の群れ。body = dict(name, x, y, angle, length, width, mass[, cd, cm, mu])、fixed = 動かない四角の並び。
 
@@ -200,10 +206,10 @@ class Bodies:
             raise ValueError("the draft must be positive and at least mass / (%g length width)" % RHO)
         self.size = np.sqrt(self.area)
         self.radius = np.hypot(self.half[:, 0], self.half[:, 1])
-        self.fixed = [(float(b["x"]), float(b["y"]), math.cos(math.radians(float(b.get("angle") or 0))),
-                       math.sin(math.radians(float(b.get("angle") or 0))), float(b["length"]) / 2, float(b["width"]) / 2) for b in fixed]
+        self.fixed = [rectangle(b) for b in fixed]
         self.open = np.array([float(b.get("open") or 0) > 0 for b in fixed], bool)     # 水を通す四角
         self.iterations = iterations
+        self.mates = None                                 # 近いかどうかを調べる組(_pairs が作る)
         self._grid(points)
         self.water, self.depth = np.zeros((self.n, 2)), np.zeros(self.n)
         self.aground = np.ones(self.n)
@@ -224,7 +230,7 @@ class Bodies:
     def keep(self, ok):
         """ok が真の物体だけを残す(格子の外へ出た物体の計算をやめる)"""
         self.names = [q for q, k in zip(self.names, ok) if k]
-        self.n = len(self.names)
+        self.n, self.mates = len(self.names), None
         for k in self.KEEP:
             setattr(self, k, getattr(self, k)[ok])
 
@@ -242,13 +248,19 @@ class Bodies:
 
     def _pairs(self, shapes):
         """近い組 (a, b) の番号の配列。a は動く物体、b はほかの物体か固定の四角(動く物体どうしは a と b の両方の順で入る)"""
+        if self.mates is None:                            # 調べる組: 同じ回の物体と、固定の四角
+            mates = []
+            for g in np.unique(self.group):
+                i = np.nonzero(self.group == g)[0]
+                a, b = np.meshgrid(i, np.append(i, np.arange(self.n, len(shapes))), indexing="ij")
+                mates.append(np.stack([a, b])[:, a != b])
+            mates = np.concatenate(mates, 1)
+            self.mates = mates[:, np.argsort(mates[0], kind="stable")]
+        a, b = self.mates
         q = np.array(shapes)
         r = np.hypot(q[:, 4], q[:, 5])
-        d = np.hypot(q[:self.n, None, 0] - q[:, 0], q[:self.n, None, 1] - q[:, 1])
-        near = d < r[:self.n, None] + r + SHADE * self.size[:, None]
-        near[np.arange(self.n), np.arange(self.n)] = False
-        near[:, :self.n] &= self.group[:, None] == self.group
-        return np.nonzero(near)
+        near = np.hypot(q[a, 0] - q[b, 0], q[a, 1] - q[b, 1]) < r[a] + r[b] + SHADE * self.size[a]
+        return a[near], b[near]
 
     def _open(self, shapes, near, side):
         """線(帯)の上流側の面のすぐ外に、別の物体があれば 0、なければ 1。side は長さ方向・幅方向の相対流速の符号(物体 × 2)"""
@@ -417,9 +429,11 @@ class Bodies:
                             kick(a, -j * nx, -j * ny, -j * m[0])
                             kick(b, j * nx, j * ny, j * m[1])
         floor = [[0.0, 0.0, 0.0] for _ in range(n)]
+        busy = {self.group[k[0]] for k in con}            # 接触のある回。ほかの回の床の摩擦は、1 回で決まる
         rub = [i for i in range(n) if fric[i] > 0.0]
-        for _ in range(self.iterations if con else 1):
-            for i in rub:
+        again = [i for i in rub if self.group[i] in busy]
+        for turn in range(self.iterations if con else 1):
+            for i in again if turn else rub:
                 w, J, lim = V[i], floor[i], fric[i]
                 ox, oy, oz = J
                 jx, jy = ox - w[0] / IM[i], oy - w[1] / IM[i]
@@ -516,6 +530,8 @@ def run(param, bodies, fixed=(), reaction=False, every=0.0, watch=None):
     中心が格子の外へ出た物体は、そこで計算をやめる(記録もそこまで。最後の物体が出たら、粗度を元に戻す)。
     """
     B = bodies if isinstance(bodies, Bodies) else Bodies(bodies, fixed)
+    if reaction and np.ptp(B.group) > 0:
+        raise ValueError("the drag cannot be returned to the flow when several trials share it")
     rows = []
     with ENCflow(param) as m:
         (dy, dx), (yo, xo), (ny, nx) = m.grid_spacing, m.grid_origin, m.grid_shape
