@@ -106,7 +106,7 @@ field in [Verification and validation](validation.md). The checks and how to run
   - [Driftwood models explained](users_guide/driftwood_models.md) — transfer rules of the three ledgers, draft, area bases and volume budget, sources of the practical values, capture at structures and the drag of the jam
   </details>
 - [Building destruction and debris](users_guide/bldgdebris.md) (&list_bldgdebris) — destruction of wooden houses by inundation flows and driftwood, debris transport and deposition, feedback to the void ratio (raster-field estimate) <details><summary>Explanations (1)</summary>
-  - [Building destruction and debris models explained](users_guide/bldgdebris_models.md) — destruction criterion and ramp, destruction rate, void-ratio feedback, volume budget, thresholds versus the literature
+  - [Building destruction and debris models explained](users_guide/bldgdebris_models.md) — destruction criterion and rate, void-ratio feedback, volume budget, thresholds versus the literature, lag behind the water
   </details>
 - [Glaciers](users_guide/glacier.md) (&list_glacier) — accumulation, melt, ice flow, basal sliding and glacial erosion, avalanche redistribution
 - [Lava flows](users_guide/lavaflow.md) (&list_lavaflow) — vent effusion, Bingham viscous spreading, stopping and solidification (as topography), flows that stop as they cool (temperature)

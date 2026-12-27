@@ -1,0 +1,14 @@
+# 出典: Cox, D. and Amini, M. (2022): Experimental Investigation of Tsunami Inundation and Debris Movement in a Large-Scale Wave Basin. DesignSafe-CI, doi:10.17603/ds2-40x3-ne17 (PRJ-3389)。利用条件: Open Data Commons Attribution。このファイルは元のデータを加工して作った(examples/tsunami_debris/extract_rueben.py)
+# 文献: Rueben, M., Cox, D., Holman, R., Shin, S. and Stanley, J. (2014): Optical Measurements of Tsunami Inundation and Debris Movement in a Large-Scale Wave Basin. Journal of Waterway, Port, Coastal, and Ocean Engineering, 04014029, doi:10.1061/(ASCE)WW.1943-5460.0000267
+# 箱を置かない試行の、USWG4・ADV2 の位置の水面の流速(MPIV_analysis_error_bars.csv)。映像の粒子画像流速測定の値で、err は元のデータの誤差の幅 (m/s)
+t,u,err
+33.42,2.443,0.134
+33.62,2.278,0.118
+33.82,2.059,0.118
+34.02,1.947,0.121
+34.22,1.757,0.088
+34.42,1.679,0.084
+34.62,1.543,0.067
+34.82,1.436,0.046
+35.02,1.359,0.052
+35.22,1.258,0.062

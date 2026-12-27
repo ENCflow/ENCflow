@@ -261,6 +261,10 @@ one-way coupling with driftwood, water-volume conservation under void-ratio
 feedback, and split-run continuation. [test/gvchange](../../../test/gvchange/en/README.md)
 provides unit checks of the void-ratio update procedure.
 
+The speed and position of carried debris are compared with a wave-basin experiment of boxes
+carried by a tsunami (example [examples/tsunami_debris](../../../examples/tsunami_debris/en/README.md);
+scale of about 1:20, 1, 4 and 9 boxes).
+
 ## Worked example: tsunami run-up into a town with house destruction and debris
 
 An idealized experiment of a tsunami running up into a coastal town,
@@ -296,11 +300,19 @@ explained in its README).
 - **Judged on cell averages**: the criterion uses the cell-average depth and velocity (the
   values in the voids between houses), not the local values in front of a house or in streets
   where the flow concentrates. How the damage changes with the cell size has not been checked.
+- **Debris moves at the speed of the water**: the lag caused by the inertia of the pieces, collisions and
+  sideways spreading are not included. Where the water arrives suddenly, debris is carried earlier and
+  farther than in reality. In a wave-basin experiment at a scale of about 1:20 (example
+  [tsunami_debris](../../../examples/tsunami_debris/en/README.md)), it arrived 0.9–2.5 s earlier than the
+  groups of boxes, with no difference by the number of boxes. In a slowly varying flow, the boxes move at
+  almost the speed of the water. The size of the lag depends on the length of the body and the distance
+  travelled ([guide to the lag](bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water)).
 - **What has been verified**: test/bldgdebris checks debris-volume conservation, one-way
   coupling with driftwood, water-volume conservation under the void-ratio feedback and
-  split-run continuation; the extent of destruction and the reach of debris have not been
-  compared with observed damage. The thresholds, the rate and the default stock are guides from
-  the literature and experience, to be recalibrated for each region
+  split-run continuation. The transport is compared only with the wave-basin experiment above. The
+  extent of destruction and the reach of debris have not been compared with observed damage. The
+  thresholds, the rate and the default stock are guides from the literature and experience, to be
+  recalibrated for each region
   ([explanation §5](bldgdebris_models.md#5-parameters-and-the-basis-of-their-defaults)).
 - **The load criterion is an average load**: the load of `f_bdcrit = 2` is the average
   hydrodynamic force of a flow carrying floating material, not the impact or damming force of a

@@ -601,6 +601,10 @@ timber impact forces.
   (they have neither resistance nor volume); only jammed driftwood with `f_dwjam = 1` does (the resistance of capture
   cells and the loss at the inlet of culverts with `culv_jam = 1`). The resistance of a flow laden with driftwood itself
   is not represented ([combinations and restrictions](#combinations-and-restrictions)).
+- **Driftwood moves at the speed of the water**: the lag caused by the inertia of the wood is not included. Where the water
+  arrives suddenly, wood is carried earlier and farther than in reality. A comparison of debris, which is carried in the
+  same way, with a wave-basin experiment of boxes carried by a tsunami, and a guide to the lag are in
+  [the debris models explained §6](bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water).
 - **Driftwood is a volume of one representative log**: diameter and specific gravity are one set for a representative
   log, and the distribution of lengths and thicknesses and branches and leaves are not distinguished. Whether wood is
   mobilized, stops or refloats is decided by the draft of the representative log and by thresholds of depth and velocity
