@@ -721,6 +721,9 @@ The parameters of the action on sediment and of the swash-zone transport
 | Wnu | Eddy viscosity ν_w of the horizontal mixing by wave breaking (`wf_break_visc` > 0 of &list_enc). `f_wf_outdiag = 1` | m²/s |
 | Wkb | Near-bed turbulence energy k_b (`f_wfsed_turb = 1` of fn_geomorph). `f_wf_outdiag = 1`. Wu is then u_rms without turbulence | m²/s² |
 
+Qbx, Qby, Qsx and Qsy are computed at each bed update (`dt_geomorph`). From the start of the run to the first
+update (normally only in the output at the start time) they are 0, also when the run starts from a saved state.
+
 **The y components (Wfy, Wsy, Qby, Qsy) have the same sign convention as the velocity v (the
 direction of increasing row index = south is positive).** Note that this is opposite to
 the convention of the wave direction (north positive). With `wf_flow = 2` the velocities
