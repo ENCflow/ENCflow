@@ -2,7 +2,8 @@
 """test/rectcell の図: 正方形でないセルの移流項。
 
   python3 Fig.py        → figs/setup.svg(配置)・figs/faces.svg(斜めのエッジの検査体積)・figs/result_bore.svg(平面のダム破壊)・
-                          figs/result_ring.svg(円形のダム破壊)・figs/result_river.svg(川底が横断方向に傾く川)
+                          figs/result_ring.svg(円形のダム破壊)・figs/result_river.svg(川底が横断方向に傾く川)・
+                          figs/result_bend.svg(曲がった水路)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の条件(make_rectcell.py)から、検査体積の図は幾何だけから描く。結果の図は ./Run.sh の結果(result_<構成>/)を、
@@ -54,7 +55,8 @@ def points(lo, hi, t):
 # 配置図
 # ---------------------------------------------------------------------
 def setup():
-    fig, (a, b, c) = F.figure(1, 3, width=11.0, height=3.7, gridspec_kw=dict(width_ratios=[1.35, 1.0, 1.15], wspace=0.28))
+    fig, axes = F.figure(2, 3, width=11.0, height=7.6, gridspec_kw=dict(width_ratios=[1.35, 1.0, 1.15], wspace=0.28, hspace=0.36))
+    (a, b, c), (d, e, f) = axes
 
     # (a) 平面のダム破壊: 初めの水面と、終わりの時刻の解
     hw = M.BORE_L / 2
@@ -76,8 +78,8 @@ def setup():
     rf = C.ring_front(C.radial())[1]
     b.plot(rf * np.cos(q), rf * np.sin(q), color=F.THEORY, lw=1.3)
     for th in C.ANGLES:
-        d = math.radians(th)
-        b.plot([0, rf * math.cos(d)], [0, rf * math.sin(d)], color=F.TEXT2, lw=0.7, ls=(0, (3, 2)))
+        r = math.radians(th)
+        b.plot([0, rf * math.cos(r)], [0, rf * math.sin(r)], color=F.TEXT2, lw=0.7, ls=(0, (3, 2)))
     F.label(b, 0, -28, T('水深 %.0f m', 'depth %.0f m') % M.HI, ha='center')
     F.label(b, 0, -100, T('水深 %.0f m', 'depth %.0f m') % M.HO, ha='center')
     F.label(b, -58, rf - 12, T('%.0f 秒後の段波', 'bore after %.0f s') % M.RING_T, ha='center')
@@ -101,6 +103,43 @@ def setup():
     c.set_title(T('(c) 川の横断(下流を向いて見た形)', '(c) River cross-section (looking downstream)'))
     c.set_xlabel(T('北岸からの距離 (m)', 'distance from the north bank (m)'))
     c.set_ylabel(T('水面からの高さ (m)', 'height above the surface (m)'))
+
+    # (d) 格子に斜めの一様な流れ(4 m × 2 m のセル)
+    name = 'uni_4x2_50'
+    (nx, ny), (_, dx, dy, _) = M.size(name), M.parse(name)
+    F.rect(d, 0, 0, M.UNI_L, M.UNI_L, '#eaf3fd')
+    for i in range(nx + 1):
+        d.plot([i * dx] * 2, [0, M.UNI_L], color=F.GRID, lw=0.6)
+    for j in range(ny + 1):
+        d.plot([0, M.UNI_L], [j * dy] * 2, color=F.GRID, lw=0.6)
+    _, u0, v0 = M.uni_flow(name)
+    for x in (6, 18, 30, 42):
+        for y in (9, 24, 39):
+            F.arrow(d, (x - 4 * u0, y + 4 * v0), (x + 4 * u0, y - 4 * v0), color=F.SERIES[0], lw=1.6)
+    d.set_xlim(0, M.UNI_L)
+    d.set_ylim(0, M.UNI_L)
+    d.set_aspect('equal')
+    d.set_title(T('(d) 斜めの一様な流れ(平面。50 度の向き)', '(d) Oblique uniform flow (plan, at 50 deg)'))
+    d.set_xlabel(T('東西の距離 (m)', 'distance eastward (m)'))
+    d.set_ylabel(T('南北の距離 (m)', 'distance northward (m)'))
+
+    # (e)(f) 曲がった水路(平面)。4 m × 2 m と 4 m × 1 m のセル
+    for ax, name, tag in ((e, 'bend_4x2', 'e'), (f, 'bend_4x1', 'f')):
+        (nx, ny), (_, dx, dy, _) = M.size(name), M.parse(name)
+        cells = M.bend_line(name)[0]
+        for i, j in cells:
+            F.rect(ax, (i - 1) * dx, -j * dy, dx, dy, F.WATER, ec=F.WATER_LINE, lw=0.6)
+        xy = [((i - 0.5) * dx, -(j - 0.5) * dy) for i, j in cells]
+        ax.plot(*zip(*xy), color=F.TEXT, lw=1.0)
+        F.arrow(ax, xy[-2], (xy[-1][0] + 0.9 * dx, xy[-1][1]), color=F.TEXT, lw=1.4)
+        ax.plot([xy[0][0]], [xy[0][1]], marker='o', ms=5, color=F.SERIES[1], zorder=6)
+        F.label(ax, xy[0][0], xy[0][1] + 1.2 * dy, T('流入', 'inflow'), ha='center')
+        ax.set_xlim(0, nx * dx)
+        ax.set_ylim(-ny * dy, 0)
+        F.grid(ax)
+        ax.set_title(T('(%s) 曲がった水路(平面。%g m × %g m)', '(%s) Bent channel (plan, %g m × %g m)') % (tag, dx, dy))
+        ax.set_xlabel(T('東西の距離 (m)', 'distance eastward (m)'))
+        ax.set_ylabel(T('南北の距離 (m)', 'distance northward (m)'))
     F.save(fig, 'setup.svg')
 
 
@@ -227,9 +266,25 @@ def result_river():
     F.save(fig, 'result_river.svg')
 
 
+def result_bend():
+    fig, axes = F.figure(1, 3, width=11.0, height=3.7, sharey=True)
+    title = {'bend_4x2': T('4 m × 2 m', '4 m × 2 m'), 'bend_4x1': T('4 m × 1 m', '4 m × 1 m'),
+             'bend_4x1_river': T('4 m × 1 m、川幅 %g m', '4 m × 1 m, river width %g m') % M.BEND_R}
+    for k, (ax, name) in enumerate(zip(axes, M.BEND)):
+        s, h, ref = C.bend(name)
+        ax.plot(s, ref, color=F.THEORY, lw=1.4, label=T('曲がりの損失のない不等流', 'varied flow without bend losses'))
+        ax.plot(s, h, color=F.SERIES[0], lw=0, marker='o', ms=4.2, mec='white', mew=0.5, label=T('計算', 'computed'))
+        ax.set_xlim(-2, s[-1] + 2)
+        panel(ax, '(%s) %s' % ('abc'[k], title[name]), T('上流端からの距離 (m)', 'distance from the upstream end (m)'), T('水深 (m)', 'depth (m)') if k == 0 else '')
+    axes[0].set_ylim(0.0, None)
+    axes[0].legend(loc='lower left')
+    F.save(fig, 'result_bend.svg')
+
+
 if __name__ == '__main__':
     setup()
     faces()
     result_bore()
     result_ring()
     result_river()
+    result_bend()

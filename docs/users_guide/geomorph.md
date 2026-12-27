@@ -1379,7 +1379,7 @@ sd と z を下げる)、崖錐が尽きた残りを基岩に当てます(残渣
   in … cell-updates」(土層厚による供給量制限が働いたセルの延べ数。保存則は保たれる)、
   「bedrock floor clip caused a sediment budget imbalance of …」(岩盤床で
   失われた体積。供給量制限があるので丸め誤差の分しか生じず、1e-9 m³ を超えたときだけ出る)、「slide min Fs = …」(期間
-  最小の安全率)、「splash exported sediment volume = …」(乾式侵食で
+  最小の安全率。判定したセルが 1 つもなければ none)、「splash exported sediment volume = …」(乾式侵食で
   系外へ出た体積)、「capacity feed (fluv_bcfeed) supplied … m3 (solid; net, …)」(容量給砂で流入面から
   供給した正味の体積。入口のセルが正味に堆積した更新では流入面から持ち出すので、負にもなる)、
   「bed-load feed (inflow_qb) added …」(inflow_qb で流入セルに加えた体積)。動く底層の「bedslide plunge speeds …」「bedslide subcycles total …」は画面(標準出力)に出ます。

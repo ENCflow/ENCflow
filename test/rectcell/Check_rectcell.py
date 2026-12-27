@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/rectcell の判定(正方形でないセルの移流項。developer.md §246。Python の標準ライブラリだけ)。
+"""test/rectcell の判定(正方形でないセルの移流項。developer.md §246・§257.2。Python の標準ライブラリだけ)。
 
   python3 Check_rectcell.py        result_<構成>/ を判定する(構成は make_rectcell.py の CASES)
 
@@ -12,6 +12,8 @@
                       TOL_P 倍以内で一致
   (4) 縦と横の入れ替え ring_4x1 と、東西と南北を入れ替えた ring_1x4 の水深が TOL_T m 以内で同じ
   (5) 傾いた川底の川  流量が、列ごとのマニングの式の流量の TOL_Q 倍以内、どの列の単位幅流量も TOL_C 倍以内で一致
+  (6) 斜めの一様な流れ 水深 (m) と流速 (m/s) が、どのセルでも、初めの値から TOL_U 以内(一様なまま続く)
+  (7) 曲がった水路    1 セル幅の水路の、上流端の隣のセルの水深が、曲がりの損失のない不等流の水深の TOL_H 倍以内で一致
 終了コード: 0 = すべて合格、1 = 不合格がある、2 = 判定する結果が読めない
 """
 import array
@@ -30,6 +32,8 @@ TOL_P = 0.08
 TOL_T = 1.0e-4
 TOL_Q = 0.01
 TOL_C = 0.05
+TOL_U = 1.0e-5
+TOL_H = 0.04
 G = M.G
 _ok = True
 
@@ -213,6 +217,48 @@ def wedge(name):
     return sum(map(sum, q)) / sum(map(sum, man)), col
 
 
+# --- 格子に斜めの一様な流れ ---------------------------------------------------------------------
+def uni(name):
+    """一様な流れ: 初めの値からの差の最大(水深 m、流速の 2 成分 m/s)と、領域の平均の速さ・向きの変化(割合、°)"""
+    a, u0, v0 = M.uni_flow(name)
+    H, U, V = (field(name, q) for q in "Huv")
+    d = max(max(abs(h - M.UNI_H), abs(u - u0), abs(v - v0)) for r in zip(H, U, V) for h, u, v in zip(*r))
+    u, v = mean(mean(r) for r in U), mean(mean(r) for r in V)
+    return d, math.hypot(u, v) / M.UNI_U - 1, math.degrees(math.atan2(v, u)) - a
+
+
+# --- 1 セル幅の曲がった水路(曲がりの損失のない不等流)-------------------------------------------
+BEND_DOWN = 6                                            # 計算の水深から始めるセル(下流端から数えて)
+
+
+def bend(name):
+    """曲がった水路: 上流端からの距離 (m)、計算の水深 (m)、不等流の水深 (m)。不等流は、比エネルギーの式
+      z_k + h_k + u_k²/2g = z_{k+1} + h_{k+1} + u_{k+1}²/2g + L (S_k + S_{k+1})/2,  u = Q/(b h),  S = n² u² / h^(4/3)
+    を、下流端から BEND_DOWN 番目のセルの計算の水深から、上流へ解く。b は、セルから下流へ出る連結の幅"""
+    cells, s, length, width, q = M.bend_line(name)
+    H = field(name, "H")
+    h = [H[j - 1][i - 1] for i, j in cells]
+    b = width + [width[-1]]
+    z = [-M.BEND_S * v for v in s]
+    ref = list(h)
+    for k in range(len(cells) - 1 - BEND_DOWN, -1, -1):
+        def head(m, x):
+            return z[m] + x + (q / b[m] / x) ** 2 / (2 * G)
+
+        def slope(m, x):
+            return (M.BEND_N * q / b[m]) ** 2 / x ** (10.0 / 3.0)
+
+        lo, hi = (q * q / b[k] ** 2 / G) ** (1.0 / 3.0), 10.0                          # 限界水深より深い側(常流)
+        for _ in range(60):
+            x = 0.5 * (lo + hi)
+            if head(k, x) - length[k] * 0.5 * (slope(k, x) + slope(k + 1, ref[k + 1])) > head(k + 1, ref[k + 1]):
+                hi = x
+            else:
+                lo = x
+        ref[k] = x
+    return s, h, ref
+
+
 def main():
     pc = lambda v: "%+.1f %%" % (100 * v)  # noqa: E731
     print("plane dam break against the solution of Stoker (tolerance %.0f %%)" % (100 * TOL_B))
@@ -234,6 +280,14 @@ def main():
         q, col = wedge(c)
         judge(abs(q - 1) <= TOL_Q and max(abs(v - 1) for v in col) <= TOL_C, "%-16s total discharge %.3f, columns %.3f to %.3f times the formula"
               % (c, q, min(col), max(col)))
+    print("uniform flow oblique to the grid: every cell keeps the initial depth and velocity (tolerance %.0e)" % TOL_U)
+    for c in M.UNI:
+        d, e, a = uni(c)
+        judge(d <= TOL_U, "%-16s largest difference %.1e, mean speed %+.4f %%, direction %+.4f deg" % (c, d, 100 * e, a))
+    print("channel of one cell with bends against the gradually varied flow without bend losses (tolerance %.0f %%)" % (100 * TOL_H))
+    for c in M.BEND:
+        _, h, ref = bend(c)
+        judge(abs(h[1] / ref[1] - 1) <= TOL_H, "%-16s depth at the upstream end %.3f m, %s of the solution %.3f m" % (c, h[1], pc(h[1] / ref[1] - 1), ref[1]))
     return 0 if _ok else 1
 
 
