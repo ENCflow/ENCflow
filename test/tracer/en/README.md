@@ -7,8 +7,9 @@
 In a straight channel with uniform flow, this check measures the numerical diffusion of the computation that carries surface
 scalars (here a water-quality substance) and compares it with the theoretical values from the modified equation of
 first-order upwind (longitudinal $`D = u\Delta x(1 - Cr)/2`$, transverse $`D_y = 0.293\,u\Delta y`$). It also checks how much the
-default per-link MUSCL (`f_scalar_scheme = 3`) reduces it, and that rearranging the carrying discharges (`f_scalar_flux = 1`)
-removes the transverse diffusion. The mechanism is described in §7 of
+default per-link MUSCL (`f_scalar_scheme = 3`) reduces it, and that the default rearrangement of the carrying discharges
+(`f_scalar_flux = 1`) removes the transverse diffusion. The rearrangement would erase the transverse diffusion to be measured, so
+all configurations except the one that checks it run without it (`f_scalar_flux = 0`). The mechanism is described in §7 of
 [advection schemes](../../../docs/en/users_guide/advection.md#7-advection-scheme-of-the-scalar-transport-f_scalar_scheme) and §2.2
 of [numerical diffusion by diagonal-edge fluxes](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-mechanism).
 
@@ -51,7 +52,9 @@ first-order upwind.
 | Duration and output | configuration A 90 min, concentration maps every 10 min; configuration B 120 min, once at the end |
 
 There are 9 configurations. `f_scalar_scheme` selects the face value of scalars (1: first-order upwind, 3: per-link MUSCL).
-Only the last configuration rearranges the carrying discharges so that neighbouring rows do not mix (`f_scalar_flux = 1`).
+Only the last configuration rearranges the carrying discharges so that neighbouring rows do not mix (`f_scalar_flux = 1`, the
+default calculation). The other 8 configurations do not rearrange them (`f_scalar_flux = 0`), in order to measure the transverse
+diffusion caused by the share of the diagonal edges.
 
 | Configuration | param | Δx = Δy | dt | `f_scalar_scheme` | Items judged |
 |---|---|---|---|---|---|
@@ -130,7 +133,7 @@ r = \frac{c_{up} - c_{uu}}{c_{dn} - c_{up}},
 ```
 
 **Rearranging the carrying discharges.** The transverse diffusion above does not come from the choice of the face value but
-from giving part of the discharge to the diagonal links. `f_scalar_flux = 1` redistributes only the discharges that carry the
+from giving part of the discharge to the diagonal links. `f_scalar_flux = 1` (the default) redistributes only the discharges that carry the
 scalars, without changing the water budget of any cell. For uniform flow along a grid axis everything moves to the axial
 links, so $`D_y`$ = 0. The theory and the check for oblique flow are in [test/scalarflux](../../scalarflux/en/README.md).
 
@@ -269,8 +272,8 @@ The `Log.txt` and `wq.csv` of `param.txt` are identical to the reference (item 1
 - With MUSCL the plume stays within $`\sigma_y`$ = 38 m 3 km downstream. The concentration neither falls below 0 nor exceeds
   100 mg/L. The longitudinal ratio is smallest at Δ 10 m, dt 2 s (0.07) and largest at Δ 20 m (0.20).
 - With the rearranged discharges the substance flows only in the row of the source (row 31), and the concentration of the
-  other rows stays 0. A plume in a real river spreads by turbulence, so with this setting the transverse mixing is given by
-  `wq_disp_t`.
+  other rows stays 0. A plume in a real river spreads by turbulence, so in the default calculation the transverse mixing is
+  given by `wq_disp_t`.
 - The tolerances (±20 %, and 0.5 and 0.2 for MUSCL) are wider than the measured deviations (up to 11 % for first-order upwind,
   0.20 for MUSCL). A change of a few percent is not detected by these judgements.
 
@@ -280,9 +283,9 @@ The `Log.txt` and `wq.csv` of `param.txt` are identical to the reference (item 1
   (§2.3 of [numerical diffusion by diagonal-edge fluxes](../../../docs/en/users_guide/diagonal_diffusion.md#orientation)).
 - The flow is uniform and physical mixing (`wq_diff`) is not used. The check of horizontal mixing is in
   [test/wqsalt](../../wqsalt/en/README.md).
-- Numerical diffusion remains with MUSCL as well (longitudinal 0.3–1.9 m²/s, transverse 0.19 m²/s). The transverse value is
-  14 times the physical value (0.014 m²/s). Rearranging the discharges removes only the transverse part and does not reduce
-  the longitudinal one (it leaves it unchanged for flow along the grid). To look closely at peak concentrations or arrival
+- Numerical diffusion remains with MUSCL as well (longitudinal 0.3–1.9 m²/s; transverse 0.19 m²/s without the rearrangement).
+  This transverse value is 14 times the physical value (0.014 m²/s). Rearranging the discharges removes only the transverse part
+  and does not reduce the longitudinal one (it leaves it unchanged for flow along the grid). To look closely at peak concentrations or arrival
   times of fronts, refine the grid.
   Integral quantities such as the total mass are fixed by conservation with either scheme.
 - Transport carried with groundwater remains first-order upwind and is outside this check.
@@ -320,7 +323,7 @@ CLAUDE.md).
 - [Numerical diffusion by diagonal-edge fluxes](../../../docs/en/users_guide/diagonal_diffusion.md) §2, §3 — transverse diffusion from the diagonal split, its effects and countermeasures
 - [Water-quality models](../../../docs/en/users_guide/wq_models.md) §1 — state variables and transport (size of the numerical diffusion)
 - developer.md §78 (design of the per-link MUSCL and the decision to make it the default), §255 (rearranging the carrying
-  discharges)
+  discharges), §260 (the decision to make the rearrangement the default)
 - [test/scalarflux](../../scalarflux/en/README.md) (rearranging the discharges, and the numerical diffusion of oblique flow)
 - [test/wqsalt](../../wqsalt/en/README.md) (horizontal mixing)
 

@@ -178,11 +178,9 @@ def write_param(name):
                         "500 のとき 0.45(基本ケースは 0.2 で一定)")
             else:
                 continue
-        if c.get("corner") and key == "fn_initial":
-            out.append("  fn_enc = '-'")
         out.append(line)
-    if c.get("corner"):             # 雛形にない &list_enc を足す(既定の設定で動く雛形のままにする)
-        out += ["", "&list_enc", "  f_opening_dynamic = 4     ! 塞がれた開口の振り替えに、壁の角の規則を足す(既定は 3)", "/"]
+        if c.get("corner") and line.startswith("&list_enc"):
+            out.append("  f_opening_dynamic = 4     ! 塞がれた開口の振り替えに、壁の角の規則を足す(既定は 3)")
     with open(f"param_{name}.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
 

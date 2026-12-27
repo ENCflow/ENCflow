@@ -14,8 +14,8 @@ model is described in "Ledger of fines in the bed (f_bedfines)" of
 [Sediment and Landform Change](../../../docs/en/users_guide/geomorph.md).
 
 The configuration with 100 % fines matches the run without the ledger in every byte of the saved files; in the closed box
-the residual of the total solids is 0 and that of the fines is 2.1e-14 m³. In a coarse channel fed with fines, the stock
-equals the thickness of the deposit to within 2.9e-13 m, and with capacity feed the bed elevation and the stock at the
+the residual of the total solids is 0 and that of the fines is 2.8e-13 m³. In a coarse channel fed with fines, the stock
+equals the thickness of the deposit to within 3.2e-13 m, and with capacity feed the bed elevation and the stock at the
 inlet do not move at all. In a channel with 50 % fines, the fraction of fines stays within 8.9e-16 of 0.5 in every cell,
 including the thin soil at the downstream end.
 
@@ -219,12 +219,12 @@ $`0.5\,\Delta z`$, the yellow band is the downstream ramp, and the hatched colum
 | (1) | all | $`\max\lvert s_f - s_d\rvert`$ = 0.00e+00, state.dat byte-identical to off | < 1e-12 |
 | (2a) | mix | $`\min(s_f, s_d - s_f)`$ = 5.00e+00 m (smallest $`s_f`$ 4.9975 m) | > −1e-12 |
 | (2b) | mix | residual of total solids 0.00e+00 | < 1e-9 |
-| (2c) | mix | residual of fines 2.14e-14 | < 1e-9 |
-| (2d) | mix | $`\sum(s_f - s_{f0})`$ = −1.474 m·cell, $`\max h_s`$ = 4.908e-4 m | < −1e-6, > 1e-6 |
-| (2e) | mix | $`\max\lvert z\rvert`$ = 2.483e-3 m | > 1e-6 |
+| (2c) | mix | residual of fines 2.81e-13 | < 1e-9 |
+| (2d) | mix | $`\sum(s_f - s_{f0})`$ = −1.474 m·cell, $`\max h_s`$ = 4.913e-4 m | < −1e-6, > 1e-6 |
+| (2e) | mix | $`\max\lvert z\rvert`$ = 2.484e-3 m | > 1e-6 |
 | (3) | coarse | $`\max\lvert h_s\rvert`$ = 0, $`\max\lvert s_f\rvert`$ = 0, $`\max\lvert z\rvert`$ = 1.534e-3 m | = 0, = 0, > 1e-6 |
-| (4a) | feed | $`\min(z - z_0)`$ = −2.10e-13 m | > −1e-12 |
-| (4b) | feed | $`\max\lvert s_f - (z - z_0)\rvert`$ = 2.91e-13 m | < 1e-9 |
+| (4a) | feed | $`\min(z - z_0)`$ = −3.16e-13 m | > −1e-12 |
+| (4b) | feed | $`\max\lvert s_f - (z - z_0)\rvert`$ = 3.16e-13 m | < 1e-9 |
 | (4c) | feed | $`\max s_f`$ = 5.874e-3 m | > 1e-6 |
 | (5) | off, all | `result_off/Sf*`: 0 files, `result_all/Sf*`: 3 files | 0 files, 1 or more |
 | (6a), (6b) | bfeed | at the inlet $`\max\lvert z - z_0\rvert`$ = 0.00e+00, $`\max\lvert s_f - s_{f0}\rvert`$ = 0.00e+00 | < 1e-9 |

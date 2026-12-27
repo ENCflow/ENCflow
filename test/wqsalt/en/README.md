@@ -14,7 +14,7 @@ with analytical solutions, formulas and conservation. There is no comparison wit
 The variance increment of a substance in still water agrees with the theoretical 400 m² to a relative 2.6e-9 in two
 dimensions and within 4.0e-8 along rivers narrower than the cell, dissolution
 with a rate agrees with the analytical solution within 1.6e-11 of the solubility, and the ledger closures are off by at most
-4.0e-8 (water entering from the sea). The smallest margin to a tolerance is the check of the amount of rain that soaks in
+3.0e-8 (water entering from the sea). The smallest margin to a tolerance is the check of the amount of rain that soaks in
 (1.4 % from the nominal 36 mm against a tolerance of 3 %). Among the properties that are not judged, the output
 concentration exceeds the solubility by up to 1.7 % (sat), and the cumulative evaporation in the middle of a cycle is
 larger than the integral by half a step (evts).
@@ -477,7 +477,7 @@ The rows "mixwall: concentration east" (east of the ridge), "mixbank, mixsea, mi
 | inf | Rain that soaked in | 36.500 mm (1.4 % from the nominal 36 mm) | ≤ 3 % | Pass |
 | inf | Subsurface mass, storage and precipitate | 10.95 (west) and 0.50 kg/m² (east) entered the ground; 8.2500 and 0.3560 kg/m² in the well cells (Cg 1.5e-8, Hg 2.1e-8, B 1.6e-9) | ≤ 2e-6 | Pass |
 | inf | Removal by wells, overall closure, dissolution = infiltration | 284.40 kg (1.4e-8), 7.8e-10, 0 | ≤ 3e-7 | Pass |
-| sea | Deviation of the concentration, ledger | 0 (184 land cells, 3 outputs), 4.0e-8 (in 1.0100e9 g, out 8.0993e8 g) | ≤ 1e-5, 3e-7 | Pass |
+| sea | Deviation of the concentration, ledger | 0 (184 land cells, 3 outputs), 3.0e-8 (in 1.0096e9 g, out 8.0948e8 g) | ≤ 1e-5, 3e-7 | Pass |
 | c0map | Deviation of the concentration | 0 (3 outputs) | ≤ 1e-5 | Pass |
 | evts | Cumulative evaporation, storage height | 240.00000 m³ (12 h) and 480.00000 m³ (24 h), 0.952 m (difference 0) | ≤ 3e-7, 1e-12 m | Pass |
 

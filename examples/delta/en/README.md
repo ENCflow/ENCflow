@@ -814,12 +814,12 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   directions.
 - **Lateral mixing of the mud**: the mud carried by the flow also mixes with the neighbouring columns through
   a numerical error (user's guide, [effects of numerical
-  diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact)). This example keeps the default
-  distribution of the discharge that carries the mud (`f_scalar_flux = 0` in `&list_enc`). In a run of base
-  with `f_scalar_flux = 1`, which suppresses this mixing, the deposit (154×10³ m³) and the emerged land
+  diffusion](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-impact)). This example carries the mud with
+  the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`). In a run of base with the
+  default setting (1), which suppresses this mixing, the deposit (154×10³ m³) and the emerged land
   (10.7×10³ m²) at 1200 h hardly change, but the flow leans to one side later. Of the flow that splits to
   the north and south at the mouth, the larger share is 50 % at 600 h (65–80 % in base and the 6
-  realizations with the default setting) and 57 % at 1200 h (61–91 %). This is a comparison with a single
+  realizations with the setting of this example) and 57 % at 1200 h (61–91 %). This is a comparison with a single
   run; it has not been checked with perturbations of the ground elevation.
 - **Size of the domain**: leave room in the domain so that a delta growing asymmetrically does not reach
   the walls. mud, which grows largest by 4000 h, extends 1400 m seaward of the mouth and ±1300 m

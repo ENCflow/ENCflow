@@ -81,6 +81,9 @@ centre line and the tunnel invert.
   (porosity 0.4).
 - **Initial state**: the reservoir at the normal water level of 120 m; the river upstream of the weir, the tunnel and the
   river below the dam start dry. The east edge of the domain is a free outflow; the other edges are walls.
+- **Discharge that carries the sediment**: the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`).
+  The default 1 suppresses the numerical mixing of sediment with the neighbouring rows in flows oblique to the grid
+  ([numerical diffusion §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)).
 - **Time step and terrain update**: the terrain is updated every step (`dt_geomorph = 0.25`), and the limit on the bed
   change per edge per update, `fluv_dzmax`, is 0.2 m (default 0.05 m; the reason is in
   [the one-cell-wide intake](#the-one-cell-wide-intake)).

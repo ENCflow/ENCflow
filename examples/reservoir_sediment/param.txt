@@ -15,6 +15,7 @@
   dt_file = 8640            ! 分布出力 1 年おき(Z0001 が 1 年後、Z0020 が 20 年後)
   dt_recrd = 600            ! 計測点・流量測線 10 分おき(地形の時間では 1000 分)
   fn_geoinfo = '-'
+  fn_enc = '-'
   fn_initial = '-'
   fn_boundary = '-'
   fn_geomorph = '-'
@@ -28,6 +29,11 @@
   f_out_hs = 1              ! 浮遊土砂の柱状量 Hs(= 水深 × 濃度)。河床の細粒分 Sf は自動で出る
   f_state_save = 1          ! 終わりの状態を保存する(排砂のケースの初期条件)
   dir_save = 'save_base'
+/
+
+&list_enc
+  f_scalar_flux = 0         ! 土砂を、水の計算の流量のまま運ぶ。README の結果はこの値で計算した
+                            !   (既定の 1 は、土砂が隣の列と混ざるのを抑える)
 /
 
 &list_initial

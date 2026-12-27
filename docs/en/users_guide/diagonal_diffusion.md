@@ -75,11 +75,12 @@ developers; if you compute with the defaults, §1 and §6 are enough.
   are unaffected with either scheme. On a bed that moves with suspended
   sediment, however, the diffusion affects how much is scoured and in what
   shape (§3.2).
-- **Rearranging the carrying discharge**, `f_scalar_flux = 1` (default 0),
+- **Rearranging the carrying discharge** (the default, `f_scalar_flux = 1`)
   leaves the water computation as it is and gathers only the discharge that
   carries the scalars into the links along the flow. The crosswind numerical
-  diffusion becomes zero in flows along an axis and at 45°. Use it in
-  computations where suspended sediment moves the bed (§3.5).
+  diffusion becomes zero in flows along an axis and at 45°. In computations
+  where the natural mixing across the flow matters, give the dispersion
+  yourself (§3.5).
 - **Momentum**: only the family of links that are oblique to the flow is
   smoothed across the stream, and the cross-stream profile of the cell
   velocity spreads with a coefficient of $`\approx 0.29\,u\Delta`$ with
@@ -357,20 +358,21 @@ stays uniform.
   shape are affected.** The balance of entrainment and settling depends on the
   sediment concentration in the water. Where the concentration has a step
   across the flow, such as at the edge of a trench or in a trench one cell
-  wide, the limiter of MUSCL falls back to first-order upwind (§3.4). Sediment
-  picked up in the trench goes out to the neighbouring rows and settles there,
-  and the diluted water of the trench picks up more than it should, so strips
-  one cell wide along the flow keep deepening with rows of deposits on both
-  sides. In a trial with a trench 1 m deep along a uniform flow (depth 3.3 m,
+  wide, the limiter of MUSCL falls back to first-order upwind (§3.4). Without
+  the rearranged discharge (`f_scalar_flux = 0`), sediment picked up in the
+  trench goes out to the neighbouring rows and settles there, and the diluted
+  water of the trench picks up more than it should, so strips one cell wide
+  along the flow keep deepening with rows of deposits on both sides. In a trial with a trench 1 m deep along a uniform flow (depth 3.3 m,
   velocity 1.1 m/s, sand of 0.25 mm, simple formula `f_esform = 1`), where
   nothing should change, a trench one cell (100 m) wide deepened by 3.7 m in
   10 days and 2 m of sand settled on both sides. In trenches 3 and 5 cells
   wide, the rows at the edges deepened by 2.1 to 2.7 m (developer.md §254).
-  Bed load does not do this. If a computation that moves the bed with
-  suspended sediment shows deep strips one cell wide along the flow with
-  deposits on both sides, suspect this error. A finer grid only gives more
-  and narrower strips. With the rearranged discharge (§3.5), the change of
-  the trench in the same trial is 0.03 m or less.
+  A finer grid only gives more and narrower strips. Bed load does not do this.
+  The default computation rearranges the carrying discharge (§3.5), and the
+  change of the trench in the same trial is 0.03 m or less. In flows between
+  an axis and 45°, however, part of the mixing remains. If a computation that
+  moves the bed with suspended sediment shows deep strips one cell wide along
+  the flow with deposits on both sides, suspect this error.
 
 <a id="scalar-muscl"></a>
 
@@ -471,7 +473,7 @@ remains.
 
 <a id="scalar-flux"></a>
 
-### 3.5 Countermeasure: rearranging the carrying discharge (f_scalar_flux = 1)
+### 3.5 Countermeasure: rearranging the carrying discharge (f_scalar_flux, default)
 
 MUSCL corrects the values at the faces, but the partition stays the same:
 58.6 % of the discharge leaves along the diagonals and the same amount comes
@@ -495,9 +497,10 @@ decomposition of the coastal wave field (§5), and its crosswind coefficient is
 D_\perp = \tfrac12 \sin\varphi \cos\varphi\,(\cos\varphi - \sin\varphi)\,u\Delta
 ```
 
-`f_scalar_flux = 1` in `&list_enc` rearranges the discharges of the links to
-this distribution, only in the step that carries the surface scalars. The
-discharge of the water computation does not change. The procedure is ENCflow's
+`f_scalar_flux = 1` in `&list_enc` (the default on grids with diagonal links)
+rearranges the discharges of the links to this distribution, only in the step
+that carries the surface scalars. The discharge of the water computation does
+not change. The procedure is ENCflow's
 own. For every block of 2 × 2 cells it does the following, in this order.
 
 1. If the two crossing diagonal links flow in the same direction, the smaller
@@ -540,7 +543,7 @@ measured one without the rearrangement and 1.03 times with it.
 
 For a substance released in a short time, the result comes closer when the
 dispersion along the flow is given as well. The example
-[canal_tracer](../../../examples/canal_tracer/en/README.md#computations-with-the-dispersion)
+[canal_tracer](../../../examples/canal_tracer/en/README.md#computations-with-other-dispersion-and-transport)
 computes the concentration of a substance released for 1 minute into a straight
 canal (about 24 m wide, 1.6 m deep) on cells of 4 m × 2 m and compares it with
 measurements. The table gives the peaks at 0.9 to 5.5 km as ratios to the
@@ -548,8 +551,8 @@ measured ones.
 
 | [River dispersion](wq.md#river-dispersion-wq_disp_l-wq_disp_t) | Not rearranged | Rearranged |
 |---|---|---|
-| given (values from the literature) | 0.71 to 1.47 | 0.98 to 1.27 |
-| not given | 0.94 to 1.84 | 1.59 to 1.89 |
+| given (values from the literature) | 0.71 to 1.45 | 0.98 to 1.26 |
+| not given | 0.94 to 1.80 | 1.59 to 1.88 |
 
 Without the dispersion, rearranging moves the result away from the
 measurement, because the numerical diffusion of the grid had been standing in
@@ -557,17 +560,28 @@ for the missing dispersion.
 
 How to use it:
 
-- **Set it to 1 in computations where suspended sediment moves the bed.** The
-  trench of §3.2 no longer deepens or fills, along an axis or at 45° (within
-  0.03 mm in test/scalarflux). The width of a trench also depends on the
-  formula of the entrainment
+- **It works without any setting.** The default of `f_scalar_flux` is −1
+  (auto): 1 on grids with diagonal links (`p_diagratio` > 0, the default) and 0
+  on four-neighbour grids (`p_diagratio = 0`).
+- On a bed that moves with suspended sediment, the trench of §3.2 no longer
+  deepens or fills, along an axis or at 45° (within 0.03 mm in
+  test/scalarflux). The width of a trench also depends on the formula of the
+  entrainment
   ([river transport formula](sediment.md#river-transport-formula-f_esform--4)).
-- The surface scalars (§3.1) are all carried by the same discharge, so the
-  results of water quality, the salt layer, driftwood, debris and the sediment
-  of debris flows change together.
-- `&list_enc` is read only by computations with `fn_enc` in `&list_sysparam`.
-  When the setting is active, the log has a line beginning with
-  `swflow_enc: f_scalar_flux = 1`.
+- The surface scalars (§3.1) are all carried by the same discharge, so it acts
+  on water quality, the salt layer, driftwood, debris and the sediment of
+  debris flows as well.
+- `f_scalar_flux = 0` computes without the rearrangement. Use it to reproduce
+  the results of earlier versions and to compare the arrival time of a front in
+  an oblique flow (see the limits below). `&list_enc` is read only by
+  computations with `fn_enc` in `&list_sysparam`. The line of the log beginning
+  with `swflow_enc: f_scalar_flux = 1` (or `= 0`) tells which one was used
+  (there is no such line in computations without surface scalars or on
+  four-neighbour grids).
+- **Coefficients calibrated together with the numerical diffusion of the grid
+  need a new calibration.** Dispersion and sediment transport coefficients
+  fitted to measurements without the rearrangement contain a share of the extra
+  mixing across the flow.
 - **Give the natural mixing across the flow yourself if you need it.** With the
   rearrangement, almost no mixing across the flow is left in the computation.
   The mixing by the turbulence of a river is 0.15 to 0.6 times the depth × the
@@ -584,10 +598,11 @@ How to use it:
   it the peak comes out too high and the passage too short (table above).
 - Only the distribution of the discharge changes, so keep `f_scalar_scheme` at
   its default of 3.
-- The computing time increases by about 6 % in the example
+- In the example
   [breach_mississippi](../../../examples/breach_mississippi/en/README.md), where suspended
-  sediment moves the bed (1 thread). In computations without surface scalars it
-  does not increase even when the setting is 1.
+  sediment moves the bed, the computing time is about 6 % longer than without
+  the rearrangement (1 thread). In computations without surface scalars it does
+  not change.
 
 Limits:
 
@@ -600,6 +615,18 @@ Limits:
   which carry it farther in one step. If you discuss the arrival time of a
   concentration front or a length along the flow in an oblique flow, compare
   with a computation without the rearrangement.
+- **In a flow that spreads radially, the error does not decrease.** A mound of
+  water collapses and spreads over a flat bed, carrying a round patch of a
+  substance until its radius has about doubled (a trial). The difference from
+  transport without mixing (the sum of the absolute differences ÷ the total)
+  is 0.47, 0.28, 0.18 and 0.11 without the rearrangement and 0.45, 0.28, 0.19
+  and 0.12 with it, for initial radii of 1.5, 3, 6 and 12 cells. The thin edge
+  (one tenth of the concentration) reaches 4–25 % farther at 45° than along
+  the axes (1–7 % without the rearrangement). Around a point source of a
+  single cell, less arrives at the neighbours along the axes and more at the
+  neighbours at 45° ([test/kdpart](../../../test/kdpart/en/README.md#limitations)).
+  If you look at concentrations within a few cells of a point source, refine
+  the grid.
 - Only blocks of wet cells without virtual walls or closed openings are
   rearranged. At the water's edge and around the ends and corners of levees,
   buildings and structures, part of the mixing with the neighbouring rows
@@ -612,8 +639,8 @@ Limits:
   [test/scalarflux](../../../test/scalarflux/en/README.md)). In turn, on
   terrain with many steps, more places are left without the rearrangement and
   keep the mixing.
-- It cannot be used on a grid without diagonal links (`p_diagratio = 0`; the
-  run stops at the start).
+- It cannot be used on a grid without diagonal links (`p_diagratio = 0`): the
+  default becomes 0 there, and a run with an explicit 1 stops at the start.
 
 <a id="scalar-limits"></a>
 
@@ -927,7 +954,7 @@ with a limiter.
 | Case | What happens | Implemented countermeasure (default) | Remaining limits and what users can do |
 |---|---|---|---|
 | Fronts, plumes and peaks of water quality, suspended sediment, the salt-water layer, driftwood and debris | First-order upwind diffuses by $`0.293\,u\Delta`$ crosswind and $`u\Delta/2`$ longitudinally; peaks drop and the answer changes with the grid | Link-wise MUSCL (`f_scalar_scheme = 3`; §3.3) | First order at extrema, boundaries, wet/dry fronts and coasts. Check thin structures by refining the grid |
-| Edges of trenches and channels on a bed that moves with suspended sediment | The concentration has a step across the flow, so MUSCL falls back to first order, and the mixing with the neighbouring rows keeps scouring strips one cell wide (§3.2) | Rearranging the carrying discharge (`f_scalar_flux = 1`; default 0; §3.5) | Up to $`0.096\,u\Delta`$ remains in directions between an axis and 45°. The diffusion along the flow does not decrease |
+| Edges of trenches and channels on a bed that moves with suspended sediment | The concentration has a step across the flow, so MUSCL falls back to first order, and the mixing with the neighbouring rows keeps scouring strips one cell wide (§3.2) | Rearranging the carrying discharge (`f_scalar_flux = 1`; §3.5) | Up to $`0.096\,u\Delta`$ remains in directions between an axis and 45°. The diffusion along the flow does not decrease |
 | Reproducing existing calculations calibrated with first-order upwind | -- | The previous results with `f_scalar_scheme = 1` | Concentration-dependent processes change in the direction of lower peaks |
 | Advective transport with groundwater, $`c_g`$ | First-order upwind diffusion | Deliberately kept first order (stands in for physical dispersion; §3.4) | Explicit dispersivity and MUSCL in the same future work |
 | Lava temperature | With first-order upwind, 4-neighbour diffusion (no diffusion from diagonal edges; crosswind 0 along the axes and $`0.354\,u\Delta`$ at 45°); the length of a flow that stops as it cools and is uniform across depends on the cell size (less so with irregularities; §3.4) | Link-wise MUSCL (`f_lvtemp_scheme = 3`; crosswind 0.09 times first order at 45°, creates no new temperature extrema; §3.4) | The limiter falls back to first order near temperature extrema, so temperature structures a few cells wide are blunted. `f_lvtemp_scheme = 1` (with `lv_diagratio = 0` for the flow) gives the results of the earlier default. The flow is on 8 neighbours by default (`lv_diagratio = 1/3`; §7), with the same MUSCL on the diagonal edges |
@@ -939,11 +966,11 @@ with a limiter.
 
 **How to choose.**
 
-- Use `f_advection_scheme = 3` and `f_scalar_scheme = 3` (both the default).
-  In computations where suspended sediment moves the bed, add
-  `f_scalar_flux = 1` (§3.5). There is no setting that makes the crosswind
-  numerical diffusion of the velocity smaller than
-  this; only the cell size acts (the 4-neighbour grid with `p_diagratio = 0`
+- Use `f_advection_scheme = 3`, `f_scalar_scheme = 3` and the rearranged
+  discharge as they are (all are defaults). If a computation needs the natural
+  mixing of a substance across the flow, give it with the dispersion
+  coefficients (§3.5). There is no setting that makes the crosswind numerical
+  diffusion of the velocity smaller than this; only the cell size acts (the 4-neighbour grid with `p_diagratio = 0`
   removes the diffusion along the axes, but it grows in oblique directions and
   the conveyance of oblique flows is lost; §2.3,
   [Passage-width adjustment](passage_width.md)).
@@ -1011,7 +1038,7 @@ with a limiter.
 | [test/wfshadow](../../../test/wfshadow/en/README.md) | Shadow of a breakwater | The two-link decomposition gives sharp shadows along the grid directions (§5) |
 | developer.md §68.45 | Derivation of the crosswind numerical diffusion of momentum and the jet measurements | 0°, 22.5°, 45°; Δ = 1 and 0.5 m; schemes 2 and 3 |
 | [test/lava](../../../test/lava/en/README.md) configuration 10, developer.md §97 | Sheet flows at 0° and 45° carrying a boundary of lava temperature | Crosswind first-order upwind is 0 at 0° and $`0.357\,u\Delta`$ at 45° (theory 0.354); MUSCL gives 0.09 times first order |
-| developer.md §68.36 to §68.43, §78, §90.2, §90.13, §254, §255 | Sub-lattice mode, lateral-face fluxes, MUSCL for scalars, two-link decomposition, lateral mixing of longshore currents, rearranging the discharge that carries scalars | Master records of the history and verification (in Japanese) |
+| developer.md §68.36 to §68.43, §78, §90.2, §90.13, §254, §255, §260 | Sub-lattice mode, lateral-face fluxes, MUSCL for scalars, two-link decomposition, lateral mixing of longshore currents, rearranging the discharge that carries scalars | Master records of the history and verification (in Japanese) |
 
 ## References
 

@@ -68,11 +68,14 @@ Integrated quantities are unaffected. How this compares with the
 guide values of the horizontal mixing coefficient is shown in
 [Figure 2 of the chapter](wq.md#horizontal-mixing-wq_diff).
 
-`f_scalar_flux = 1` in `&list_enc` (default 0) rearranges the discharge that
-carries the substance into the links along the flow and reduces the lateral
-numerical diffusion. In flows along a grid axis or at 45° it becomes zero, and
-the mixing given across the flow (`wq_disp_t`) appears in the result as it is.
-In flows near 45° the longitudinal numerical diffusion increases
+The lateral values up to here are for a substance carried with the discharge of
+the water computation as it is (`f_scalar_flux = 0` in `&list_enc`). The default
+computation rearranges the discharge that carries the substance into the links
+along the flow and reduces the lateral numerical diffusion further. In flows
+along a grid axis or at 45° it becomes zero, and the mixing given across the
+flow (`wq_disp_t`) appears in the result as it is; if none is given, the
+substance hardly spreads sideways. In flows near 45° the longitudinal numerical
+diffusion increases
 ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)).
 
 ### 1.3 Boundaries with the outside (sea cells, open edges, water-level cells)
@@ -371,7 +374,7 @@ experiment, choose as follows.
   1.7 to 2.4 times that of the experiment.
 - **For the high concentration at the start**, split the pool into a component washed off quickly and one washed off slowly
   (`wq_pool_frac`). For the mixed sediment of the experiment, with 12 % at 500 /m and 88 % at 60 /m, the concentration at
-  the start in the rains of 50 and 80 mm/h was 0.90 to 1.04 times the measured one (0.75 to 0.84 times with one
+  the start in the rains of 50 and 80 mm/h was 0.88 to 1.02 times the measured one (0.74 to 0.83 times with one
   component). To search for the fractions that match observations, run each component once as a single component, then
   multiply by the fractions and add; no further run is needed.
 - **To estimate the volume that stores the first runoff at the outlet of a town**, the change of the concentration at the outlet of a
@@ -387,7 +390,7 @@ experiment, choose as follows.
   formula that computes the limit.
 - **The sudden drop of the turbidity after the rain stops** does not come out with washoff alone. It does when settling is
   added (`wq_vs` and `f_wq_settle = 1`), but in the computation of this experiment the mass left on the street then became
-  1/7 of the measured one.
+  15 % of the measured one.
 - **The immobility of fine sand in weak rain** cannot be represented, because the raindrop term has no threshold of motion.
 
 ## 6. Reservoirs, ponds, sewer surcharge, structures and withdrawals
@@ -575,11 +578,11 @@ the river comes from the computed velocity distribution, provided that the river
 
 The mixing that actually acts in the computation is the given value plus the numerical diffusion of the grid (§1.2). In the canal
 of the example [canal_tracer](../../../examples/canal_tracer/en/README.md) (velocity 0.7 m/s, cells of 4 m along the flow and
-2 m across), a computation with only $`D = 0.24\,h\,u_*`$ = 0.015 m²/s mixed with 0.18 m²/s along the flow and
-$`1.01\,h\,u_*`$ across it. The value along the flow is about half of the dispersion due to the velocity differences over the
-depth, $`5.93\,h\,u_*`$ = 0.37 m²/s. The value across the flow includes the stronger mixing near the banks that comes with the
-[edge depth setting](dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope) that reduces the
-extra resistance of the bank slopes ($`0.60\,h\,u_*`$ in a trial run without this setting).
+2 m across), a computation given $`5.93\,h\,u_*`$ = 0.37 m²/s along the flow and $`0.24\,h\,u_*`$ across it mixed with 0.39 m²/s
+along the flow and $`0.19\,h\,u_*`$ across it. These are close to the given values because the default transport removes the
+numerical diffusion across the flow that comes from the water going back and forth through the diagonal links
+([explanation of the numerical diffusion, §3.5](diagonal_diffusion.md#scalar-flux)). When the substance is carried by the discharges
+of the water as they are (`f_scalar_flux = 0`), the mixing is 0.52 m²/s along the flow and $`0.91\,h\,u_*`$ across it.
 
 **The constant mixing** is discretized on the same 8-neighbour links as the advection: the flux of link $`k`$
 (passing width $`l_k`$, centre distance $`\Delta r_k`$) is

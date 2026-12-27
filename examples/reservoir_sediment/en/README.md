@@ -108,6 +108,11 @@ Top: terrain and the initial reservoir (depth in blue). Bottom: longitudinal pro
   (solid) a year, or 430,000 m³ in bulk with a porosity of 0.4.
 - **Initial state**: the reservoir at the normal water level of 130 m; the river upstream of it and the channel below
   the dam start dry. Inflow at the upstream end and free outflow on the domain edges.
+- **Discharge that carries the sediment**: the discharges of the water computation (`f_scalar_flux = 0` in `&list_enc`).
+  The default 1 suppresses the numerical mixing of sediment with the neighbouring rows in flows oblique to the grid
+  ([numerical diffusion §3.5](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)). With the
+  default 1, the capacity of the base case after 20 years goes from 3.00 to 3.07 million m³ and the distance from the
+  delta shoulder to the dam from 930 to 937 m.
 - **Functions used**: the gravel moves as bed load (`f_fluvial`) and the silt as suspended load (`f_suspend`), and the
   slumping of the delta front is angle-of-repose avalanching (`f_repose`). The dam is terrain, and the gate is opened and
   closed by prescribed bed motion (`fn_bedmotion`). The tables of phenomena and settings are on the pages of

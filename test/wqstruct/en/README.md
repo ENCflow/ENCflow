@@ -244,13 +244,13 @@ ledger checks (criteria 3, 4, 7; logarithmic). The grey bars are the tolerance o
 | Item | Configuration | Computed | Tolerance | Verdict |
 |---|---|---|---|---|
 | Regression (Log.txt, wq.csv) | param.txt | identical | ULP = 0 | pass |
-| 1. Surface concentration (1 h, 2 h) | param.txt | 0.999968 to 1.000000, 0.999978 to 1.000000 mg/L | 1 ± 1e-3 | pass |
+| 1. Surface concentration (1 h, 2 h) | param.txt | 0.999965 to 1.000000, 0.999975 to 1.000000 mg/L | 1 ± 1e-3 | pass |
 | 2. Pond concentration (2 h) | param.txt | 1.000100 mg/L | 1 ± 1e-3 | pass |
 | 3. Ledger closure | param.txt | 0 (in the printed digits) | ≤ 1e-6 | pass |
 | 4. out_intake_g and the water that left | param.txt | 504.0000 g, 504.000000 m³ (relative 4.6e-13) | ≤ 1e-6 | pass |
 | 5. Depth change of the compartments | param.txt | smallest size 0.080 m (J, K), N 0.000 m | ≥ 0.05 m, N ≤ 1e-6 m | pass |
-| 1. Surface concentration (1 h, 2 h) | param_gw.txt | 1.000000 to 1.000013 mg/L (both times) | 1 ± 1e-3 | pass |
-| 6. Groundwater concentration (1 h, 2 h) | param_gw.txt | 0.999962 to 1.000310, 0.999964 to 1.000202 mg/L | 1 ± 1e-3 | pass |
+| 1. Surface concentration (1 h, 2 h) | param_gw.txt | 1.000000 to 1.000014, 1.000000 to 1.000015 mg/L | 1 ± 1e-3 | pass |
+| 6. Groundwater concentration (1 h, 2 h) | param_gw.txt | 0.999962 to 1.000310, 0.999965 to 1.000202 mg/L | 1 ± 1e-3 | pass |
 | 3. Ledger closure | param_gw.txt | 3.9e-8 | ≤ 1e-6 | pass |
 | 4. out_intake_g and the well pumping | param_gw.txt | 28.7960 g, 28.800000 m³ (relative 1.4e-4) | ≤ 1e-3 | pass |
 | 7. in_gwc_g and the water drawn from the conduit | param_gw.txt | 36.000000 g, 36.000001 m³ (relative 4.0e-8) | ≤ 1e-6 | pass |

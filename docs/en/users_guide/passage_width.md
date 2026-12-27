@@ -826,8 +826,8 @@ method.
 | [tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) | maximum level, mean of the 9 points in the harbor | 7.9 → 7.3 cm | larger (measured 9.0 cm) |
 | [levee_breach](../../../examples/levee_breach/en/README.md) | peak discharge through the main breach (15 cells wide) and water into the landside; discharge through the breaches 5 cells and 1 cell wide of the supplement | 630 → 606 m³/s, 4.79 → 4.65 million m³, 138 → 127 m³/s, 34 → 26 m³/s | nothing to compare with |
 | [sediment_bypass](../../../examples/sediment_bypass/en/README.md) | discharge into the one-cell-wide tunnel in the big flood, deposit in the reservoir and its capacity after 5 years | about 270 → about 260 m³/s, 0.28 → 0.32 million m³, 90 → 89 % | nothing to compare with |
-| [timberyard](../../../examples/timberyard/en/README.md) | largest volume of timber in the town behind a tide wall with open gates | 34,158 → 32,041 m³ | nothing to compare with |
-| [tsunami_town](../../../examples/tsunami_town/en/README.md) | debris deposited in the town behind a seawall with openings | 41,566 → 40,449 m³ | nothing to compare with |
+| [timberyard](../../../examples/timberyard/en/README.md) | largest volume of timber in the town behind a tide wall with open gates | 34,244 → 32,137 m³ | nothing to compare with |
+| [tsunami_town](../../../examples/tsunami_town/en/README.md) | debris deposited in the town behind a seawall with openings | 41,140 → 40,031 m³ | nothing to compare with |
 | the terrain of [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) | level just upstream of the dam when 200 m³/s passes through the fully open gate, 2 cells wide (steady trial with water only) | 102.00 → 102.20 m | nothing to compare with |
 
 - **For steady openings and right-angled junctions**, 4 comes closer to the solution on a fine grid or of another method. Use 4

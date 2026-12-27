@@ -46,11 +46,11 @@ Checking a numerical computation involves two different questions[^ver][^val].
 | What it does not show | Whether the equations fit the phenomenon | Which of these causes the difference, and whether the agreement holds outside the conditions compared |
 
 Either one alone is not enough. Solving the governing equations correctly does not make the result agree with reality if the equations do
-not fit the phenomenon. Agreement with an experiment may only mean that two errors cancel. In the canal tracer computation
-([canal_tracer](../../examples/canal_tracer/en/README.md)), for example, the peak concentration is close to the measurement even without
-the river dispersion (the spreading caused by the velocity difference over the depth), partly because numerical diffusion of the grid and
-too much mixing across the channel hide the missing dispersion. Read a comparison with an experiment together with whether it still
-agrees when the grid and the settings change.
+not fit the phenomenon. Agreement with an experiment may only mean that two errors cancel. When the canal tracer example
+([canal_tracer](../../examples/canal_tracer/en/README.md)), for instance, is computed without the river dispersion (the spreading caused by
+the velocity difference over the depth) and without rearranging the discharges that carry the tracer, the peak concentration comes close to
+the measurement: numerical diffusion of the grid and too much mixing across the channel hide the missing dispersion. Read a comparison with
+an experiment together with whether it still agrees when the grid and the settings change.
 
 The numbers and words in the tables follow these rules.
 
@@ -399,7 +399,7 @@ offshore. Littoral drift agrees with an empirical relation in order of magnitude
 | Reflection of waves | Analytical solution of a vertical wall, independent computation (another solution method) | Within 2.4e-8 m and 6.3e-8 m. Coupled with currents, velocities computed on half of the domain differ from the full domain by 11–19 % | [test/wfreflect](../../test/wfreflect/en/README.md) |
 | Wave set-down, set-up and longshore current | Formulas of Longuet-Higgins and Stewart and of Bowen et al., momentum balance | Set-down 0.17 %, slope of the set-up 0.95–0.99 times, longshore current within 0.9–2.9 % of its maximum | [test/wfcurrent](../../test/wfcurrent/en/README.md) |
 | Change of waves on a current | Conservation of wave action, current speed that blocks the waves | 1.2e-7 on an opposing current, 1.05e-4 on a following current | [test/wfdoppler](../../test/wfdoppler/en/README.md) |
-| Stirring and transport of sand by waves | Independent computation (formulas of Soulsby 1997 and Ruessink et al. 2012) | Within 5e-7 (turbulence at the bed 1.0e-5) | [test/wfsed](../../test/wfsed/en/README.md) |
+| Stirring and transport of sand by waves | Independent computation (formulas of Soulsby 1997 and Ruessink et al. 2012) | Within 6e-7 (turbulence at the bed 1.2e-5) | [test/wfsed](../../test/wfsed/en/README.md) |
 | Sand transport in the swash zone | Formulas of Larson et al. (2004) and others | 4.9e-15 (within 2.6e-7 for a shoreline at 45° to the grid) | [test/wfswash](../../test/wfswash/en/README.md) |
 | Decay and growth of undulations of a shoreline | Linear theory of Ashton and Murray (2006) | Decay rate 1.03 times, growth rate 0.77 times | [test/wave_shore](../../test/wave_shore/en/README.md) |
 
@@ -423,9 +423,9 @@ Examples that have nothing to compare with yet.
 
 ## 7. Sediment and landform change
 
-The individual formulas of bed load, suspended load, bedrock incision, hillslope creep and weathering behave as their theory says. However,
-a trench cut into a bed moved by suspended sediment becomes too deep with the default settings, because a numerical error mixes the sand with
-the neighbouring rows (`f_scalar_flux = 1` removes it). Compared with a movable-bed model, the water level and the size of the changes computed
+The individual formulas of bed load, suspended load, bedrock incision, hillslope creep and weathering behave as their theory says. The
+discharges that carry the suspended sediment are rearranged so that the sand of a trench along the flow does not mix with the neighbouring rows
+(`f_scalar_flux`, the default). Compared with a movable-bed model, the water level and the size of the changes computed
 with mixed grain sizes agree, but the places where the changes happen do not. For the scour at the breach of a large river
 ([table in section 1](#1-shallow-water-channels-and-inundation)), the scoured volume is close to the survey, but the deep trench comes out too
 narrow and too short. The long-term landform examples show how shapes arise and have not been compared with the dimensions or ages of real
@@ -444,7 +444,7 @@ landforms.
 | Pickup formulas of sand and the vertical concentration profile (fast flows, rivers) | Equilibrium concentration formula, discretised prediction of the rate of approach to it | Equilibrium concentration within 5.1e-6, rate of approach within 3.7e-4. The formulas themselves are not compared with measurements | [test/suspbeta](../../test/suspbeta/en/README.md) |
 | Bed of a trench along the flow and mixing of suspended sediment across it (rearranged discharge) | That the trench does not change; theory of diffusion | The trench changes by at most 0.03 mm and the mixing is 0.9995 times the theory. With the default share the trench deepens by 0.08–0.12 m in 3 minutes | [test/scalarflux](../../test/scalarflux/en/README.md) |
 | Sand moved by the turbulence in the wakes of stems | Formulas of the equilibrium concentration and of bed load | Equilibrium concentration within 2.4e-7, bed change by bed load within 5.4e-7. The formula of the coefficient itself is not compared with measurements | [test/vegturb](../../test/vegturb/en/README.md) |
-| Suspended sediment carried by the secondary flow of a bend | Theoretical flux (formula applied to the computed flow) | 0.993–1.039 times; 0.989–1.051 with the carrying discharge rearranged. The larger deviations are grid errors (within 1.1 % on half the grid size). Smaller than the theory near the walls | [test/secsusp](../../test/secsusp/en/README.md) |
+| Suspended sediment carried by the secondary flow of a bend | Theoretical flux (formula applied to the computed flow) | 0.989–1.051 times; 0.993–1.039 without rearranging the carrying discharge. The larger deviations are grid errors (within 1.1 % on half the grid size). Smaller than the theory near the walls | [test/secsusp](../../test/secsusp/en/README.md) |
 | Incision of bedrock by flowing water | Analytical solution of the self-cover, steady long profile | Self-cover 4.1e-8. The steady slope is 0.5–2.2 % gentler. Incision rate of the example within 2.2 % | [test/rockinc](../../test/rockinc/en/README.md)<br>[bedrock_cover](../../examples/bedrock_cover/en/README.md) |
 | Erosion by rain of cliffs and slopes without surface flow (a formula of ENCflow's own) | Independent computation (1-D recomputation), analytical solution of each column | Agree to the printed digit (0.1 mm) | [test/splash](../../test/splash/en/README.md)<br>[test/splashstrata](../../test/splashstrata/en/README.md)<br>[test/splashsat](../../test/splashsat/en/README.md) |
 | Spacing of valleys cut into a cliff | Linear theory (linearisation of the erosion formula of ENCflow's own; the fastest-growing wavelength is 4.4 times the correlation length) | Undulations 4 m long shrink to 0.67 times and those 20 m long grow to 2.59 times. In the example the grown valleys are 5–6 correlation lengths apart | [test/splashlc](../../test/splashlc/en/README.md)<br>[badland](../../examples/badland/en/README.md) |
@@ -543,7 +543,7 @@ field have been compared with neither experiments nor observations.
 
 | Subject | Compared with | Agreement | Cases |
 |---|---|---|---|
-| Backwater and capture of accumulated driftwood | Gradually varied flow with resistance, solution of the capture rule | Rise of the water level 0.986–1.005 times. Captured share 1.005–1.013 times | [test/driftwood](../../test/driftwood/en/README.md) |
+| Backwater and capture of accumulated driftwood | Gradually varied flow with resistance, solution of the capture rule | Rise of the water level 0.986–1.005 times. Captured share 1.005–1.009 times | [test/driftwood](../../test/driftwood/en/README.md) |
 | Discharge of a culvert clogged by driftwood | Discharge law including the loss | Within 0.04–0.11 % | [test/driftwood](../../test/driftwood/en/README.md) |
 | Where and when trees are lost by scour or by the force of the flow | Formulas of the root depth, the root strength and the moment of the flow | The places agree, the times agree within one step (5 s), and so does the volume handed to the driftwood. The formulas themselves are not compared with experiments | [test/vegloss](../../test/vegloss/en/README.md) |
 | Lag, friction and collisions of boxes moved one by one (BMI sample) | Solutions of the equation of motion, total hydrostatic force, conservation of momentum | The lag behind the flow agrees within 0.1–0.4 %. When the drag is returned to the flow, the momentum lost by the water is 0.92–1.00 times its impulse | [test/bmi_drift](../../test/bmi_drift/en/README.md) |
@@ -599,7 +599,7 @@ large river).
 
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
-| Washoff of street sediment by rain | Full-scale street experiment (Naves et al. 2020) | Discharge into the gully pots 1.04–1.11 times (default roughness). Remaining sediment within 6 % in 7 of 10 conditions (coefficients set from the 50 mm/h rain) | The amount of fine sand under weak rain. The turbid first flush (less than half of the measured one with one component, 0.90–1.04 times with two). The sudden fall of the turbidity after the rain stops | [street_washoff](../../examples/street_washoff/en/README.md) |
+| Washoff of street sediment by rain | Full-scale street experiment (Naves et al. 2020) | Discharge into the gully pots 1.04–1.11 times (default roughness). Remaining sediment within 6 % in 7 of 10 conditions (coefficients set from the 50 mm/h rain) | The amount of fine sand under weak rain. The turbid first flush (less than half of the measured one with one component, 0.88–1.02 times with two). The sudden fall of the turbidity after the rain stops | [street_washoff](../../examples/street_washoff/en/README.md) |
 | Tracer released in a canal | Field experiment (Coachella Canal 1960, Godfrey and Frederick 1970) | Arrival and peak 2–10 % late (about 20 % at one point). Peak concentration 0.79–1.19 times down to 1.8 km (only the roughness was fitted) | The peak is 1.2–1.4 times at 2.7 km and about twice at 5.5 km. With the river dispersion, 0.71–0.97 times at 0.9–2.7 km (0.98–1.11 with the carrying discharge rearranged as well). The close values without it are partly due to numerical diffusion | [canal_tracer](../../examples/canal_tracer/en/README.md) |
 | Spreading across a river of a dye released steadily at one point | Field test (Missouri River 1967, Yotsukura et al. 1970) | Started from section 1: standard deviation 0.86–1.23 times and peak 0.71–1.13 times the measured one at sections 2–10 (mixing from the literature) | Concentration at the left bank much too low from 3.6 to 6.8 km, and 1.4 times the measured one at 10 km. Started from the point on the bridge, the plume is 8 % of the width too far to the right. The loss of dye (about 40 %) is not computed | [missouri_dye](../../examples/missouri_dye/en/README.md) |
 

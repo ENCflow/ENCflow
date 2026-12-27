@@ -281,14 +281,17 @@ the strength of the flow, is also available (when both are given, they are added
 **Figure 2:** Guide values of the mixing coefficient D (transverse mixing in rivers, horizontal
 mixing in lakes and the sea) compared with the numerical diffusion of the transport (first-order
 upwind and the default MUSCL, along and across the flow), plotted against velocity × grid spacing
-uΔx. A D smaller than the numerical diffusion barely changes the concentration field. For a river
-on a 10 m grid, the transverse numerical diffusion of MUSCL is 4–14 times the transverse mixing of
-the river, so adding wq_diff changes the transverse spread little. With cells of up to 50 n times
-the depth (n is the Manning roughness; 1.5 times for n = 0.03 and 0.75 times for 0.015), the
-numerical diffusion is smaller than the mixing of a gently curving river, and
-wq_diff can add the missing part (example spill_intake). In a lake, mixing at 1–10 km
-scales exceeds the numerical diffusion and wq_diff works. The MUSCL lines extend ratios measured in
-one channel of test/tracer as a guide.
+uΔx. A D smaller than the numerical diffusion barely changes the concentration field. The lines for
+the direction across the flow give the largest value, reached where the flow is oblique to the grid. Where the flow
+follows an axis of the grid or a direction of 45°, the numerical diffusion across it is almost 0
+and the given mixing appears in the result as it is. For a river on a 10 m grid, where the flow is
+oblique, the transverse numerical diffusion of MUSCL is 3–11 times the transverse mixing of the
+river, so a given mixing changes the transverse spread little. With cells of up to 100 n times the
+depth (n is the Manning roughness; 3 times for n = 0.03 and 1.5 times for 0.015), the numerical
+diffusion is smaller than the mixing of a gently curving river even there. In a lake, mixing at
+1–10 km scales exceeds the numerical diffusion and wq_diff works. The MUSCL values were measured
+with a cloud of 2 cells (standard deviation) in uniform flow and are a guide
+([supplement](diagonal_diffusion.md#scalar-flux) §3.5).
 
 **What it cannot do, and limits of accuracy**
 
@@ -314,10 +317,8 @@ Examples: [test/wqsalt](../../../test/wqsalt/en/README.md) (the variance of a su
 water grows as 2·D·t; virtual walls pass no mixing),
 [examples/terminal_lake](../../../examples/terminal_lake/en/README.md) (the salinity distribution
 of a lake with and without mixing),
-[examples/canal_tracer](../../../examples/canal_tracer/en/README.md) (comparison with a tracer
-experiment in a canal, including runs with other values of D),
-[examples/spill_intake](../../../examples/spill_intake/en/README.md) (a spill into a river; how to
-choose D so that, together with the numerical diffusion, the mixing has the guide value).
+[examples/canal_tracer](../../../examples/canal_tracer/en/README.md) (a tracer experiment in a
+canal, compared also with runs that use only D in place of the river dispersion).
 
 **Outputs for this section**: the [field](#fields) `C0001...`. The adopted D and the stability
 number (1 or less) are printed at the start of the run.
@@ -426,7 +427,9 @@ with the one-dimensional analytical solution),
 [examples/canal_tracer](../../../examples/canal_tracer/en/README.md) (a tracer experiment in a canal; with and
 without the dispersion, and different cell sizes),
 [examples/missouri_dye](../../../examples/missouri_dye/en/README.md) (a dye test in a large, gently curving river;
-the spreading across the river).
+the spreading across the river),
+[examples/spill_intake](../../../examples/spill_intake/en/README.md) (a spill into a winding river; different
+mixing across the river and cell sizes).
 
 **Outputs for this section**: the [field](#fields) `C0001...`. The two adopted values are printed at the
 start of the run.
@@ -1161,10 +1164,13 @@ water-quality column (the storage column S of the water budget is unchanged).
   L is the water flux of the transect cells × the concentration of that
   cell (not the upwind concentration that the transport uses at faces), and
   Lcum is an approximation that adds up L at each recording interval, so it
-  does not match the ledger. Runs with `f_scalar_flux = 1` also use the water
-  flux before the rearrangement. In a run with cells of 8 m where the substance
-  flows along a bank, the sum of L through a section was 0.97–1.03 times the
-  released mass (0.99–1.01 times without the rearrangement; trial runs).
+  does not match the ledger. By default the transport carries substances
+  with discharges rearranged so that they do not mix with the neighbouring
+  columns ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)),
+  while L is computed from the water discharges before the rearrangement. In a
+  run with cells of 8 m where the substance flows along a bank, the sum of L
+  through a section was 0.97–1.03 times the released mass (0.99–1.01 times with
+  `f_scalar_flux = 0`, without the rearrangement; trial runs).
 
 ### Restart
 

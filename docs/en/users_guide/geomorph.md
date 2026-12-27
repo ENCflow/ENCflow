@@ -644,25 +644,15 @@ with `f_bedmix`, `f_wfsed` or nesting (`fn_nest`) (the run stops at the start). 
 correction `sec_sat = 1` ([cross-sectional bed shape in bends](#cross-sectional-bed-shape-in-bends)) weakens r. It is
 verified by [test/secsusp](../../../test/secsusp/en/README.md).
 
-**In computations where suspended sediment moves the bed, use `f_scalar_flux = 1` in `&list_enc`** (the default is 0). By default
-the transport mixes the sediment with the neighbouring rows, so where the depth has a step across the flow, such as at the edge of a
-trench or a channel, strips one cell wide along the flow are scoured deeper than they should be, with rows of deposits on both sides.
-A finer grid does not remove them ([effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)). `f_scalar_flux = 1`
-gathers only the discharge that carries the sand into the links along the flow and suppresses this mixing. The water computation does
-not change. Usage and limits are in [§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux).
-
-```
-&list_sysparam
-  fn_enc = '-'                  ! read &list_enc in this input file
-/
-&list_enc
-  f_scalar_flux = 1
-/
-```
-
-With this setting almost no mixing across the flow is left in the computation. Where the mixing by the turbulence of a river matters
-(rivers with cells of a few metres, the edges of sandbars and vegetation), give it with `susp_disp_t`
-([explanation](sediment.md#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t)).
+**If a computation needs the mixing of the suspended sediment across the flow, give it with `susp_disp_t`**
+([explanation](sediment.md#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t)). The default computation rearranges the discharge
+that carries the sand into the links along the flow (`f_scalar_flux` in `&list_enc`;
+[§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)) and contains almost no mixing across it. Where the mixing
+by the turbulence of a river matters (rivers with cells of a few metres, the edges of sandbars and vegetation), the sand does not spread
+sideways unless you give it. Without the rearrangement (`f_scalar_flux = 0`), an error of the grid mixes the sand with the neighbouring
+rows: where the depth has a step across the flow, such as at the edge of a trench or a channel, strips one cell wide along the flow are
+scoured deeper than they should be, and a finer grid does not remove them
+([effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)).
 
 The model assumes a dilute concentration of suspended sediment; the slower settling and the density effects of dense
 suspensions are not included. If the volume fraction hs/(h + hs) before the exchange with the bed exceeds 0.1 in any cell
@@ -1898,13 +1888,13 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   the depth increases along the flow. When you look at how sand spreads at bars or river mouths, run both and compare
   ([Bedload](#bedload-f_fluvial), "Distribution of the bed load over the 8 directions").
 - **An underwater channel that gathers the flow is dug narrower and deeper than in reality**: a cell that has been dug deeper
-  draws more flow and is dug faster. There are three reasons why the channel does not widen, and settings remove two of them. The first
-  is an error of the computation: the transport of the suspended sediment mixes the sand with the neighbouring rows, so the rows at the
-  edge of the channel are dug too deep (removed by `f_scalar_flux = 1`;
-  [effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)). The second is that the entrainment of the Itakura-Kishi
-  formula (`f_esform = 2`) becomes zero below a certain velocity (about 1.6 m/s at a depth of 3 m and 2.1 m/s at 13 m, for sand of
-  0.25 mm and the roughness of the grains): once the flow gathers in the channel, the cells beside it are no longer eroded (removed by
-  `f_esform = 4`). The third is that the lateral erosion of underwater slopes is not solved, and there is no setting for it. The slope
+  draws more flow and is dug faster. There are three reasons why the channel does not widen: two depend on the settings and one is a
+  process that is not solved. The first is that the entrainment of the Itakura-Kishi formula (`f_esform = 2`) becomes zero below a
+  certain velocity (about 1.6 m/s at a depth of 3 m and 2.1 m/s at 13 m, for sand of 0.25 mm and the roughness of the grains): once the
+  flow gathers in the channel, the cells beside it are no longer eroded (removed by `f_esform = 4`). The second is that, in computations
+  with `f_scalar_flux = 0`, an error that mixes the sand with the neighbouring rows digs the rows at the edge of the channel too deep
+  (suppressed in the default computation; [effect of the numerical diffusion](diagonal_diffusion.md#scalar-impact)). The third is that
+  the lateral erosion of underwater slopes is not solved, and there is no setting for it. The slope
   correction `fluv_slope` acts on bed load only and does not widen channels in flows with much suspended load
   ([explanation §3](sediment.md#direction-of-transport-bend-correction)). The slope collapse `f_repose` does nothing until the slope to
   the neighbouring cell exceeds the angle (30° is a step of 58 m between cells of 100 m). In

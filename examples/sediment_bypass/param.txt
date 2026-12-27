@@ -16,6 +16,7 @@
   dt_file = 8640            ! 分布出力 1 年おき(Z0001 が 1 年後、Z0005 が 5 年後)
   dt_recrd = 300            ! 計測点・流量測線 5 分おき
   fn_geoinfo = '-'
+  fn_enc = '-'
   fn_initial = '-'
   fn_boundary = '-'
   fn_geomorph = '-'
@@ -27,6 +28,11 @@
   f_out_e = 1               ! 水位 E
   f_out_vv = 1              ! 流速の大きさ V
   f_out_hs = 1              ! 浮遊土砂の柱状量 Hs
+/
+
+&list_enc
+  f_scalar_flux = 0         ! 土砂を、水の計算の流量のまま運ぶ。README の結果はこの値で計算した
+                            !   (既定の 1 は、土砂が隣の列と混ざるのを抑える)
 /
 
 &list_initial

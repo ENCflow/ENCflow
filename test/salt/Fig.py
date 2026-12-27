@@ -585,7 +585,8 @@ def result_exch():
         ax.text(n + 0.12, fr[t], '%.5f' % fr[t] if t in ('C2', 'C3') else '%.4f' % fr[t], ha='left', va='center',
                 fontsize=7.5, color=F.TEXT)
     c1.set_ylim(0.986, 1.0015)
-    c2.set_ylim(0, 0.15)
+    top = 1.6 * fr['C4b']
+    c2.set_ylim(-0.1 * top, top)
     for ax in (c1, c2):
         ax.set_xlim(-0.5, len(tags) - 0.4)
         ax.set_xticks(range(len(tags)))
@@ -594,22 +595,27 @@ def result_exch():
     c1.spines['bottom'].set_visible(False)
     c1.tick_params(axis='x', length=0)
     c2.set_xticklabels(tags)
-    c2.annotate('', xy=(3, fr['C4b'] + 0.022), xytext=(2, fr['C4a'] + 0.022),
+    c2.annotate('', xy=(3, fr['C4b'] + 0.15 * top), xytext=(2, fr['C4a'] + 0.15 * top),
                 arrowprops=dict(arrowstyle='-|>', color=F.TEXT2, lw=0.9, mutation_scale=9))
-    F.note(c2, 2.45, (fr['C4a'] + fr['C4b']) / 2 + 0.03, T('C4b > C4a(判定 5)', 'C4b > C4a (criterion 5)'),
+    F.note(c2, 2.4, (fr['C4a'] + fr['C4b']) / 2 + 0.17 * top, T('C4b > C4a(判定 5)', 'C4b > C4a (criterion 5)'),
            ha='right', va='bottom')
     c1.legend(loc='lower right', fontsize=7.5)
     c2.set_ylabel(T('窪地の水の Hss/H', 'Hss/H of the pond water'))
-    c2.yaxis.set_label_coords(-0.2, 1.1)
+    c2.yaxis.set_label_coords(-0.21, 1.1)
     c1.set_title(T('(c) 窪地(z = −0.5 m)の塩水割合(%.0f s)' % tt, '(c) salt fraction in the pond (z = −0.5 m) at %.0f s' % tt))
 
-    # (d) 地表の塩水の体積の時系列
+    # (d) 地表の塩水の体積の時系列(C4a・C4b は桁が違うので、中の小さい図に描く)
+    ins = d.inset_axes([0.56, 0.13, 0.40, 0.33])
     for n, (tag, dd, _) in enumerate(EXCH):
         lg = ledger('result_' + dd)
-        d.plot(lg['time_s'] / 3600.0, lg['vol_surf_m3'], color=F.SERIES[n], lw=1.4, ls='--' if tag == 'C3' else '-',
-               label=tag)
-    d.set_xlim(0, tt / 3600.0)
-    d.set_ylim(0, None)
+        (d if tag in ('C2', 'C3') else ins).plot(lg['time_s'] / 3600.0, lg['vol_surf_m3'], color=F.SERIES[n], lw=1.4,
+                                                 ls='--' if tag == 'C3' else '-', label=tag)
+    for ax in (d, ins):
+        ax.set_xlim(0, tt / 3600.0)
+        ax.set_ylim(0, None)
+    ins.tick_params(labelsize=7)
+    ins.legend(loc='upper left', fontsize=7)
+    F.grid(ins)
     d.set_xlabel(T('時刻 (h)', 'time (h)'))
     d.set_ylabel(T('地表の塩水の体積 (m³)(salt.csv)', 'surface salt volume (m³) (salt.csv)'))
     d.legend(loc='upper left')

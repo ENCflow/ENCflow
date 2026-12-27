@@ -254,7 +254,7 @@ the row through the centre of the mound of water.
 | 3. Equilibrium feed, rn | 4.0e-6, 2.1e-6, 4.1e-6 | pass |
 | 3. Equilibrium feed, vr | 5.9e-6, 3.1e-6, 2.4e-6 | pass |
 | 3. Equilibrium feed, rv | 1.5e-5, 7.2e-6, 7.2e-6 | pass |
-| 4. Residual of the total solid; co-update difference (cons) | −1.7e-18 m·cell; 9.8e-15 m ($`\max h_s`$ = 1.7e-5 m) | pass |
+| 4. Residual of the total solid; co-update difference (cons) | 1.7e-18 m·cell; 9.4e-15 m ($`\max h_s`$ = 1.6e-5 m) | pass |
 | 5. Difference of the pool pair; largest change of the floor, bank and bedrock | 7.2e-16 m; 14 mm, 15 mm, 0.016 mm | pass |
 | 5. Difference of the pmix pair; largest change of the floor | 2.2e-16 m; 0.34 mm | pass |
 | 6. Printed example: critical velocity; suspended load ($`\alpha`$ = 0.012, 0.008) | 0.3815 m/s (printed 0.38); 0.618, 0.412 kg/s/m (printed 0.62, 0.41) | pass |

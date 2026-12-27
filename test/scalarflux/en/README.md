@@ -6,7 +6,7 @@
 
 Even in a straight flow, the ENC grid exchanges part of the water with the neighbouring rows through the diagonal links, so that matter
 carried by the water (suspended sand, water quality and so on) mixes too much across the flow
-([explanation](../../../docs/en/users_guide/diagonal_diffusion.md)). `f_scalar_flux = 1` in `&list_enc` rearranges the discharge that
+([explanation](../../../docs/en/users_guide/diagonal_diffusion.md)). `f_scalar_flux = 1` (the default) in `&list_enc` rearranges the discharge that
 carries the matter between the links and suppresses this mixing. This test checks it in five settings: clouds of a substance in uniform
 flow, the bed of a trench along the flow, suspended sand with a given lateral mixing, a uniform concentration in a complex flow, and a
 stream between banks higher than its water surface. It also checks that nested grids and parallel runs do not change the results.
@@ -135,7 +135,7 @@ discharges from outside the child grid, and the concentration departs from that 
 
 ## Checks
 
-The checks are made by `Check_scalarflux.py` (theory, range of the concentration), `restart_check.sh` (restart), `Run.sh` (wrong settings)
+The checks are made by `Check_scalarflux.py` (theory, range of the concentration), `restart_check.sh` (restart), `Run.sh` (handling of the settings)
 and `Run_MPI.sh` (parallel runs).
 
 | | Configurations | Check |
@@ -151,7 +151,8 @@ and `Run_MPI.sh` (parallel runs).
 | | | the final state of the water (`state.dat`, `swflow_enc.dat`) is byte-identical in the two configurations |
 | 8 | nest | in every cell inside the band, the depth and the concentration times the depth are bit-identical to those of the parent at the same place; 100 or more wet cells |
 | 9 | pond, trench45 | the final state of a run saved and restarted midway (at 100 s and 180 s) is byte-identical to the straight run |
-| 10 | 4 wrong settings | the run stops at the start and gives the reason (`f_scalar_flux = 2`, a grid without diagonal links `p_diagratio = 0`, a negative mixing coefficient, a coefficient along the flow smaller than the one across it) |
+| 10 | 4 wrong settings | the run stops at the start and gives the reason (`f_scalar_flux = 2`, `f_scalar_flux = 1` on a grid without diagonal links `p_diagratio = 0`, a negative mixing coefficient, a coefficient along the flow smaller than the one across it) |
+| | c11_022 without a line for `f_scalar_flux`, and the same on the four-neighbour grid (`p_diagratio = 0`) | the output is byte-identical to that of the runs with `f_scalar_flux = 1` and `0`, respectively |
 | 11 | all 39 configurations | the output and saved states of N ranks are byte-identical to the serial run (11 configurations are also compared with 1 rank) |
 
 ## Results
@@ -200,7 +201,7 @@ equal the theory to the fourth decimal, without and with the rearrangement.
 - In mix without the rearrangement, the mixing coefficient is 2.0 m²/s, 49 times the given one. Without the rearrangement, the lateral
   mixing of a river is hidden by the numerical diffusion and does not show in the results.
 - In stream, the water of the bank falls into the stream and dilutes it from 100 to 87 mg/L, equally without and with the rearrangement.
-- The restart (check 9) and the wrong settings (check 10) behave as expected. The parallel runs (check 11) with 2 and 4 ranks are
+- The restart (check 9) and the handling of the settings (check 10) behave as expected. The parallel runs (check 11) with 2 and 4 ranks are
   byte-identical to the serial run and to 1 rank.
 
 ## Limitations
@@ -208,6 +209,8 @@ equal the theory to the fourth decimal, without and with the rearrangement.
 - **In flows along neither the grid axis nor 45°, some of the extra mixing remains**: at most 0.096 UΔ with first-order upwind, and
   10–20 % of that with MUSCL.
 - **The numerical diffusion along the flow is not suppressed.** In directions close to 45° it grows (table above).
+- Flows that spread radially are not tested. The error is about the same as without the rearrangement (the limits in
+  [§3.5 of the explanation](../../../docs/en/users_guide/diagonal_diffusion.md#scalar-flux)).
 - Only uniform flows are compared with a theory. At the water's edge, at banks higher than the water surface, and around the ends and
   corners of levees, buildings and structures, some links are left out of the rearrangement and part of the extra mixing remains. The pond
   only checks that a uniform concentration is kept.
@@ -236,7 +239,7 @@ python3 Fig.py       # figures (needs numpy and matplotlib; python3 Fig.py en fo
 - [test/tracer](../../tracer/en/README.md) (measurement of the numerical diffusion without the rearrangement),
   [test/wqdisp](../../wqdisp/en/README.md) (dispersion of water quality)
 - [Example breach_mississippi](../../../examples/breach_mississippi/en/README.md) (scour beyond a levee breach)
-- [Developer record §254, §255](../../../docs/developer/255.md), [§257.4](../../../docs/developer/257.md) (the river outlet in parallel runs)
+- [Developer record §254, §255](../../../docs/developer/255.md), [§257.4](../../../docs/developer/257.md) (the river outlet in parallel runs), [§260](../../../docs/developer/260.md) (the decision to make it the default)
 
 ## References
 

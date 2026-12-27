@@ -127,7 +127,8 @@ module m_swflow_enc
                                             !   list_enc の 4 は、init が 3 と fwd_corner に直す
     integer :: f_scalar_scheme                ! スカラー輸送の移流スキーム (1: 1 次風上, 3: MUSCL。§78)
     integer :: f_scalar_flux = 0              ! スカラーを運ぶ流量 (0: 水の計算の流量 mn1 のまま, 1: 隣の列と混ざらない
-                                            !   ように組み替えた流量 sx%mns。scalar_flux。§255)
+                                            !   ように組み替えた流量 sx%mns。scalar_flux。§255)。list_enc の -1(自動。
+                                            !   既定)は、init が 0 か 1 に直す(§260)
     integer :: f_advection_donor              ! 運動量保存形移流の風上供給元 (0:線 k 上の湿潤
                                             !   セル, 3:線 k の供給元の流量が面のセルへの
                                             !   最大の流入リンクの ε 倍未満なら u_e へ寄せ、
@@ -1587,13 +1588,15 @@ subroutine m_swflow_enc_init(p, g, b, s)
   if (opt%f_scalar_scheme /= 1 .and. opt%f_scalar_scheme /= 3) then
     call par_stop("list_enc: f_scalar_scheme must be 1(first-order upwind) or 3(MUSCL)")
   end if
-  if (opt%f_scalar_flux < 0 .or. opt%f_scalar_flux > 1) then
-    call par_stop("list_enc: f_scalar_flux must be 0(the water discharge on the eight links) or " &
-                  //"1(rearranged to suppress the mixing across the flow)")
+  if (opt%f_scalar_flux < -1 .or. opt%f_scalar_flux > 1) then
+    call par_stop("list_enc: f_scalar_flux must be 0(the water discharge on the eight links), " &
+                  //"1(rearranged to suppress the mixing across the flow) or -1(auto: 1 with the diagonal links)")
   end if
   if (opt%f_scalar_flux > 0 .and. opt%p_diagratio <= 0.0) then
     call par_stop("list_enc: f_scalar_flux = 1 needs the diagonal links (p_diagratio > 0)")
   end if
+  ! 自動(既定。§260): 組み替えは斜めのリンクを使うので、斜めのリンクがない 4 近傍では 0
+  if (opt%f_scalar_flux < 0) opt%f_scalar_flux = merge(1, 0, opt%p_diagratio > 0.0)
   ! f_advection_donor = 1(河道セル間のエッジの供給元を河道セルに限る。§68.18)と 2(流入面の風上値を
   ! 全流入リンクの流量で重み付け)は 2026-11-07 に廃止。2 は通過流の運動量を河岸の交換リンクへ持ち込み、
   ! 横流入・渦・壁の検定を悪くした。1 は効果の大部分が 3 に含まれ(秩父 100 m で 1 + 3 は 3 より +3%)、
@@ -2520,14 +2523,19 @@ subroutine init_enc_status(p, g, s, sx)
   if (s%sed_active .and. s%hs_dl > 0.0) then
     call disp_alloc(sx%dss, s%hs_dl, s%hs_dt, 0.5, "suspended sediment (susp_disp_l, susp_disp_t)")
   end if
-  ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§255)。流れが運ぶ物質がなければ確保しない
-  if (opt%f_scalar_flux > 0 .and. (s%sed_active .or. s%wq_active .or. s%salt_active .or. s%dw_active &
-      .or. s%bd_active)) then
-    allocate(sx%mns(1:4, dcp%ish-1:dcp%ieh+1, dcp%jsh-1:dcp%jeh+1), source = 0.0)
-    allocate(sx%sfw(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
-    allocate(sx%sfk(dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0)
-    call par_info("swflow_enc: f_scalar_flux = 1 (scalars are carried by the discharge rearranged to suppress the mixing " &
-                  //"across the flow)")
+  ! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。§255)。流れが運ぶ物質がなければ確保しない。斜めのリンクのある計算で
+  ! 既定から 0 に変えたときは、横の混合が格子の幅で増えることを書く(4 近傍の自動の 0 では書かない。§260)
+  if (s%sed_active .or. s%wq_active .or. s%salt_active .or. s%dw_active .or. s%bd_active) then
+    if (opt%f_scalar_flux > 0) then
+      allocate(sx%mns(1:4, dcp%ish-1:dcp%ieh+1, dcp%jsh-1:dcp%jeh+1), source = 0.0)
+      allocate(sx%sfw(1:4, dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0.0)
+      allocate(sx%sfk(dcp%ish-1:dcp%ieh, dcp%jsh-1:dcp%jeh), source = 0)
+      call par_info("swflow_enc: f_scalar_flux = 1 (scalars are carried by the discharge rearranged to suppress the mixing " &
+                    //"across the flow)")
+    else if (opt%p_diagratio > 0.0) then
+      call par_info("swflow_enc: f_scalar_flux = 0 (scalars are carried by the water discharge of the eight links, which " &
+                    //"mixes them across the flow in proportion to the cell size; the default until 2026-12-28)")
+    end if
   end if
   ! 粒径階ごとの土砂柱の書き込みバッファ(混合粒径と土石流の併用。s%hsk は m_geomorph_init が確保済み。
   ! hs1 と同じ理由で正準状態の複製で初期化。§139)

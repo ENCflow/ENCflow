@@ -512,8 +512,8 @@ def eqfig():
            label=T('構成 11(100〜220 m の平均)', 'config 11 (mean over 100–220 m)'))
     c6 = max(dev7[-1][CE.J1 - 1:CE.J2].max(), dev11[-1][CE.J1 - 1:CE.J2].max())   # 水路 6(C∞ = 0)の max |C|
     a.plot([tan[~pos7][0]], [1.25e-3], ls='none', marker='v', ms=8, mfc='none', mec=F.SERIES[0], mew=1.4)
-    F.label(a, tan[~pos7][0] * 1.15, 1.25e-3, T('構成 7・11 の 0.02: C∞ = 0、|C| ≤ %.0e' % c6,
-                                                'configs 7, 11 at 0.02: C∞ = 0, |C| ≤ %.0e' % c6),
+    F.label(a, tan[~pos7][0] * 1.15, 1.25e-3, T('構成 7・11 の 0.02: C∞ = 0、|C| ≤ %.1e' % c6,
+                                                'configs 7, 11 at 0.02: C∞ = 0, |C| ≤ %.1e' % c6),
             ha='left', va='center', fontsize=7)
     tb30 = CE.SGRAV * TANPHI30 / (6.7 + CE.SGRAV)          # φ = 30° の石礫型と未成熟の境の勾配
     tb35 = CE.SGRAV * CE.TANPHI / (6.7 + CE.SGRAV)
@@ -548,8 +548,8 @@ def eqfig():
            label=T('構成 10、f_dbimm = 1', 'config 10, f_dbimm = 1'))
     c.plot(kx[:-1] + 0.24, d11[:-1], ls='none', marker='D', ms=5.5, color=F.SERIES[3], mec='white', mew=0.6,
            label=T('構成 11(φ = 30°)', 'config 11 (φ = 30°)'))
-    F.note(c, 6 - 0.3, 3e-16, T('構成 7・11 の水路 6 は\n|C| ≤ 1e-12 を判定\n(|C| ≤ %.0e)' % max(d7[-1], d11[-1]),
-                                'configs 7, 11, channel 6:\n|C| ≤ 1e-12 judged\n(|C| ≤ %.0e)' % max(d7[-1], d11[-1])),
+    F.note(c, 6 - 0.3, 3e-16, T('構成 7・11 の水路 6 は\n|C| ≤ 1e-12 を判定\n(|C| ≤ %.1e)' % max(d7[-1], d11[-1]),
+                                'configs 7, 11, channel 6:\n|C| ≤ 1e-12 judged\n(|C| ≤ %.1e)' % max(d7[-1], d11[-1])),
            ha='right', va='bottom', fontsize=7)
     c.set_yscale('log')
     c.set_ylim(1e-17, 1e-6)

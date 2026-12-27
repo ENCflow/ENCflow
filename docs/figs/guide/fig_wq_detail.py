@@ -4,9 +4,9 @@ fig_wq_models.py。
 Regenerate only these figures with make_guide_figs.py wq_detail.
 
 wq_mixing: 水平の混合係数の目安と数値拡散の大きさ(章の「水平の混合」)。横軸は流速 × 格子幅 uΔx。1 次風上の縦断
-  uΔx(1 − Cr)/2(Cr = 0.1)と横断 0.293 uΔy は test/tracer の理論値、MUSCL の帯と線は test/tracer で測った
-  1 次風上との比(縦断 0.07〜0.20、横断 0.07。uΔx = 10・20 m²/s の点)を延ばした目安。点は test/tracer の README の
-  計測値。物理の目安は、川の横断方向の混合 0.15〜0.6 h u*(Fischer ら 1979。水深 1 m・摩擦速度 0.094 m/s =
+  uΔx(1 − Cr)/2(Cr = 0.1)は test/tracer の理論値。1 次風上の横断と MUSCL の帯・線は、標準偏差 2 セルの雲を一様な
+  流れに乗せて測った値(test/scalarflux。diagonal_diffusion.md §3.5 の表の、運ぶ流量を組み替えたもの)で、横断は向きに
+  よる最大(22.5°)。点は test/tracer の README の縦断の計測値(f_scalar_flux = 0)。物理の目安は、川の横断方向の混合 0.15〜0.6 h u*(Fischer ら 1979。水深 1 m・摩擦速度 0.094 m/s =
   test/tracer の水路の例)と、湖・海の水平の混合 K = 0.0103 ℓ^1.15(cm²/s、ℓ は cm。Okubo 1971)の ℓ = 1・10・100 km。
 wq_dispersion: 川の分散(章の「川の分散」)。(a) 対数則の流速の分布が物質の雲を引き伸ばすしくみ(u = U[1 + (1 + ln z/h) u*/κU]、
   u*/U = 0.07)と、流れの向きに合わせた 2 つの値の働く方向の模式図。(b) test/wqdisp の構成 long・longoff の、まっすぐな
@@ -91,48 +91,50 @@ TM = {'ja': {
     'title': '水平の混合係数 D(wq_diff)の目安と、輸送の数値拡散の大きさ',
     'x': '流速 × 格子幅  uΔx (m²/s)', 'y': '拡散係数 (m²/s)',
     'up_l': '1 次風上・縦断  uΔx(1 − Cr)/2(Cr = 0.1)',
-    'up_t': '1 次風上・横断  0.29 uΔy(斜めのリンクの配分)',
-    'mu_l': 'MUSCL(既定)・縦断: 1 次風上の 0.07〜0.20 倍',
-    'mu_t': 'MUSCL・横断: 1 次風上の 0.07 倍',
-    'meas': 'test/tracer の計測値(u = 1 m/s、Δx = 10・20 m)',
+    'up_t': '1 次風上・横断: 斜めの流れで最大 0.096 uΔx',
+    'mu_l': 'MUSCL(既定)・縦断: 0.02〜0.10 uΔx',
+    'mu_t': 'MUSCL(既定)・横断: 斜めの流れで最大 0.016 uΔx',
+    'meas': 'test/tracer の縦断の計測値(u = 1 m/s、Δx = 10・20 m。f_scalar_flux = 0)',
     'river': '川の横断方向の混合 0.15〜0.6 h u*(水深 1 m・摩擦速度 0.094 m/s の例)',
     'lake': '湖・海の水平の混合(Okubo 1971。広がり ℓ = 1・10・100 km)',
     'km': ['1 km', '10 km', '100 km'],
     'notes': [
         '数値拡散より小さい D は、与えても濃度の分布をほとんど変えない(数値拡散に埋もれる)。数値拡散は流れのある'
-        '所にだけ生じ、流れに比例する。',
-        '川: u = 1 m/s を Δx = 10 m で解くと uΔx = 10 m²/s。MUSCL でも横断の数値拡散(約 0.2 m²/s)が川の横断方向の'
-        '混合(0.014〜0.056 m²/s)の 4〜14 倍あり、wq_diff を足しても横断の広がりはあまり変わらない。',
+        '所にだけ生じ、流れに比例する。横断の分は、流れが格子の軸か 45° に沿えばほぼ 0。',
+        '川: u = 1 m/s を Δx = 10 m で解くと uΔx = 10 m²/s。斜めに流れる所では、MUSCL の横断の数値拡散(最大 0.16 m²/s)が'
+        '川の横断方向の混合(0.014〜0.056 m²/s)の 3〜11 倍あり、混合を与えても横断の広がりはあまり変わらない。',
         '湖: 流れ 0.05 m/s を Δx = 100 m で解くと uΔx = 5 m²/s。MUSCL の数値拡散(0.1〜0.5 m²/s)より広がり 1〜10 km の'
         '混合(0.6〜8 m²/s)が大きく、wq_diff が効く。止まった水では数値拡散は 0。',
-        'MUSCL の比は、test/tracer の 1 つの水路で測った値を延ばした目安(前線の鋭さで変わる)。斜めの流れでは横断の'
-        '値が変わる。',
+        'MUSCL の値は、標準偏差 2 セルの雲を一様な流れに乗せて測った目安(test/scalarflux)で、雲の大きさで変わる。物質を水の'
+        '流量のまま運ぶと(f_scalar_flux = 0)、横断は 0.016〜0.059 uΔx(1 次風上で 0.15〜0.31 uΔx)になる。',
     ],
-    'footer': '1 次風上の線は修正方程式の理論値(test/tracer の README)。物理の目安は解説 §7 の出典の式。'
+    'footer': '1 次風上の縦断の線は修正方程式の理論値(test/tracer の README)。物理の目安は解説 §7 の出典の式。'
               '陽解法の上限 D ≤ 約 0.35 Δx²/Δt(正方形の格子)はこの図にない。',
 }, 'en': {
     'title': 'Horizontal mixing coefficient D (wq_diff): guide values and the numerical diffusion of the transport',
     'x': 'velocity × grid spacing  uΔx (m²/s)', 'y': 'diffusion coefficient (m²/s)',
     'up_l': 'first-order upwind, along the flow  uΔx(1 − Cr)/2 (Cr = 0.1)',
-    'up_t': 'first-order upwind, across  0.29 uΔy (diagonal links)',
-    'mu_l': 'MUSCL (default), along: 0.07–0.20 of the upwind value',
-    'mu_t': 'MUSCL, across: 0.07 of the upwind value',
-    'meas': 'measured in test/tracer (u = 1 m/s, Δx = 10 and 20 m)',
+    'up_t': 'first-order upwind, across: up to 0.096 uΔx (oblique flow)',
+    'mu_l': 'MUSCL (default), along: 0.02–0.10 uΔx',
+    'mu_t': 'MUSCL (default), across: up to 0.016 uΔx (oblique flow)',
+    'meas': 'measured along the flow in test/tracer (u = 1 m/s, Δx = 10 and 20 m; f_scalar_flux = 0)',
     'river': 'transverse mixing in rivers 0.15–0.6 h u* (example: depth 1 m, friction velocity 0.094 m/s)',
     'lake': 'horizontal mixing in lakes and seas (Okubo 1971; scale ℓ = 1, 10, 100 km)',
     'km': ['1 km', '10 km', '100 km'],
     'notes': [
         'A D smaller than the numerical diffusion barely changes the concentration field (it is buried). Numerical '
-        'diffusion arises only where water flows, in proportion to the velocity.',
-        'River: u = 1 m/s on Δx = 10 m gives uΔx = 10 m²/s. Even with MUSCL the transverse numerical diffusion '
-        '(about 0.2 m²/s) is 4–14 times the transverse mixing of the river (0.014–0.056 m²/s), so adding wq_diff '
-        'changes the transverse spread little.',
+        'diffusion arises only where water flows, in proportion to the velocity. The part across the flow is almost 0 '
+        'where the flow follows an axis of the grid or 45°.',
+        'River: u = 1 m/s on Δx = 10 m gives uΔx = 10 m²/s. Where the flow is oblique to the grid, the transverse '
+        'numerical diffusion of MUSCL (up to 0.16 m²/s) is 3–11 times the transverse mixing of the river '
+        '(0.014–0.056 m²/s), so a given mixing changes the transverse spread little.',
         'Lake: a current of 0.05 m/s on Δx = 100 m gives uΔx = 5 m²/s. Mixing at 1–10 km scales (0.6–8 m²/s) exceeds '
         'the MUSCL numerical diffusion (0.1–0.5 m²/s), so wq_diff works. In still water the numerical diffusion is 0.',
-        'The MUSCL ratios were measured in one channel of test/tracer and are extended here as a guide (they depend on '
-        'how sharp the front is). Diagonal flows change the transverse values.',
+        'The MUSCL values were measured with a cloud of 2 cells (standard deviation) in uniform flow (test/scalarflux) and '
+        'depend on the size of the cloud. With f_scalar_flux = 0 the values across the flow are 0.016–0.059 uΔx '
+        '(0.15–0.31 uΔx for first-order upwind).',
     ],
-    'footer': 'The upwind lines are the modified-equation values (test/tracer README). The physical guides are the '
+    'footer': 'The upwind line along the flow is the modified-equation value (test/tracer README). The physical guides are the '
               'formulas cited in §7 of the supplement. The explicit limit D ≤ about 0.35 Δx²/Δt (square grid) is not '
               'shown.',
 }}
@@ -140,10 +142,8 @@ TM = {'ja': {
 # test/tracer README の結果の表(uΔx, D)。1 次風上の縦断は Cr = 0.1・0.2 の 2 つの時間刻みを含む
 TRACER_UP_L = [(10, 4.77), (10, 4.68), (10, 4.65), (10, 4.26), (10, 4.18), (10, 4.21),
                (20, 9.57), (20, 9.39), (20, 8.01)]
-TRACER_UP_T = [(10, 2.72)]
 TRACER_MU_L = [(10, .85), (10, .76), (10, .76), (10, .40), (10, .31), (10, .28),
                (20, 1.91), (20, 1.66), (20, 1.63)]
-TRACER_MU_T = [(10, .19)]
 
 
 def okubo(l_m):
@@ -158,25 +158,25 @@ def build_mixing(lang):
     g = plot_axes(fig, 130, 84, 960, 520)
     ud = np.logspace(-1, 3, 200)
     g.plot(ud, 0.45 * ud, color=BLUE, lw=2.0, gid='upwind-along')
-    g.plot(ud, 0.293 * ud, color=BLUE, lw=1.8, ls='--', gid='upwind-across')
-    g.fill_between(ud, 0.028 * ud, 0.096 * ud, color=ORANGE, alpha=.28, lw=0, gid='muscl-along')
-    g.plot(ud, 0.0205 * ud, color=ORANGE, lw=1.8, ls='--', gid='muscl-across')
+    g.plot(ud, 0.096 * ud, color=BLUE, lw=1.8, ls='--', gid='upwind-across')
+    g.fill_between(ud, 0.021 * ud, 0.097 * ud, color=ORANGE, alpha=.28, lw=0, gid='muscl-along')
+    g.plot(ud, 0.016 * ud, color=ORANGE, lw=1.8, ls='--', gid='muscl-across')
     g.axhspan(0.15 * 0.094, 0.6 * 0.094, color=GREEN, alpha=.22, lw=0, gid='river-transverse')
     for (l, lab) in zip((1e3, 1e4, 1e5), t['km']):
         k = okubo(l)
         g.axhline(k, color=GREEN, lw=1.4, ls=':', gid=f'okubo-{lab}')
         g.text(.12, k * 1.12, lab, color=GREEN, fontsize=9, va='bottom', ha='left')
-    for pts, col in [(TRACER_UP_L, BLUE), (TRACER_UP_T, BLUE), (TRACER_MU_L, ORANGE), (TRACER_MU_T, ORANGE)]:
+    for pts, col in [(TRACER_UP_L, BLUE), (TRACER_MU_L, ORANGE)]:
         xs, ys = zip(*pts)
         g.plot(xs, ys, 'o', ms=5, color=col, mec='white', mew=.8, zorder=6)
     g.set(xscale='log', yscale='log', xlim=(.1, 1e3), ylim=(1e-3, 1e3), xlabel=t['x'], ylabel=t['y'])
     style_axes(g)
-    key(ax, 130, 676, [(BLUE, '-', t['up_l'], 'line'), (BLUE, '--', t['up_t'], 'line'),
-                       (ORANGE, '-', t['mu_l'], 'band'), (ORANGE, '--', t['mu_t'], 'line'),
-                       (MUTED, '-', t['meas'], 'dot')], width=600)
+    yk = key(ax, 130, 676, [(BLUE, '-', t['up_l'], 'line'), (BLUE, '--', t['up_t'], 'line'),
+                            (ORANGE, '-', t['mu_l'], 'band'), (ORANGE, '--', t['mu_t'], 'line'),
+                            (MUTED, '-', t['meas'], 'dot')], width=610)
     key(ax, 760, 676, [(GREEN, '-', t['river'], 'band'), (GREEN, ':', t['lake'], 'line')], width=520)
     y = notes(ax, 1150, 92, t['notes'], 602, size=9.4, gap=12)
-    yf = footer(ax, max(y, 860) + 6, t['footer'])
+    yf = footer(ax, max(y, yk) + 6, t['footer'])
     fit_height(fig, ax, yf)
     return fig
 
