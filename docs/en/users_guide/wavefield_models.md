@@ -628,12 +628,13 @@ outside that premise.
 
 The countermeasure is to add background viscosity through a setting ("Grid-scale stripes offshore
 and background viscosity" in the chapter). In the configuration of wfsed of examples/delta (made a
-fixed bed to isolate the cause), the stripes did not grow with a background viscosity
-ν0 = 0.05 m²/s, the mean velocity within 3 cells of the shoreline did not change, and the maximum of
-the river-mouth jet changed by −1% (−6% with 0.2 m²/s). A structural countermeasure that removes
-scales shorter than the wavelength from the current passed to the waves also stopped the stripes in
-a prototype, but it is not adopted, because the setting already stops them and the choice of the
-smoothing width would need discussion (developer.md §90.20).
+fixed bed to isolate the cause; 3 hours of hydraulic time), the stripes did not grow with a background
+viscosity ν0 = 0.05 m²/s, the mean velocity within 3 cells of the shoreline did not change, and the
+maximum of the river-mouth jet changed by −1% (−6% with 0.2 m²/s). When the bed is allowed to change
+and the run is continued to 15 hours, weak stripes appear even with 0.05 m²/s (same section of the
+chapter). A structural countermeasure that removes scales shorter than the wavelength from the current
+passed to the waves also stopped the stripes in a prototype, but it is not adopted, because the setting
+keeps them small and the choice of the smoothing width would need discussion (developer.md §90.20).
 
 ### 7.4 Cost and convergence
 

@@ -138,20 +138,31 @@ inflow Q and a mud concentration inflow_cs (volume concentration
 reach delivers the equilibrium load); mud: f_suspend with an effective settling
 velocity given directly (susp_wf about 1 mm/s, the cohesive-mud reading) +
 f_bedfines=1 (only deposited mud is resuspended). fluv_slope=1 (spreads sand
-over the bar flanks) and f_repose=1 are essential; f_secflow is not used.
+over the bar flanks) and f_repose=1 are essential; f_secflow is not used. When the
+grid is coarse for the width of the channel (5 m for 30 m in the example), set
+`f_dry_head_cap = 2`: with the default 4, a channel between banks one cell wide runs
+straight offshore, and neither a mouth bar nor a bifurcation forms ("Edges of a channel
+where sand is deposited" in the [limits of the edge-depth cap](dry_head_cap.md#4-limits-of-3)).
 morfac 100-200 for 1000-4000 h of morphological time (a 1000 m wide delta from
 a 30 m wide channel needs about 4000 h and 1e6 m3 of supply; the domain should
 extend 1500 m seaward and +-1300 m sideways). Expected behaviour: the more mud,
-the fewer and longer the distributaries (bird-foot); the less mud, the more
-distributaries in a fan. The shape differs between realisations (the
-instability of the bifurcation amplifies round-off) while the integrated
-quantities do not, so argue with the statistics of several realisations with
-a few cm of noise on the bed. To look at the persistence of distributaries,
+the more ragged the shoreline, with lobes and the troughs of abandoned distributaries;
+the less mud, the closer the delta is to a semicircular fan. At the same volume of deposit
+the number of distributaries is nearly the same, and a bird-foot, with a few long
+distributaries reaching offshore, does not appear in the example (stage 2). The shape
+differs between realisations (the instability of the bifurcation amplifies round-off; among
+the 6 realisations of the example the volume of the deposit hardly changes, but the land area
+differs by 16 % and the maximum radius by 11 %), so argue with the statistics of several
+realisations with a few cm of noise on the bed. To look at the effect of banks hardened by vegetation,
 combine alternating floods and low flows with `f_fixation=1`, set `fix_tdec`
 (decay while submerged) to about the duration of a flood and `fix_ctau_bank`
-below the bed c_tau (without the decay an exposed bar becomes permanent and the
-distributaries collapse to grid-width channels). Resolve the distributaries
-with at least width/5 cells. To add a tide, place a strip of sea mask along the offshore side and give
+below the bed c_tau. In stage 3 of the example, the natural levees that emerged and became
+fixed held the flow from both sides, and the flow gathered in one distributary (two without
+fixation; the volume of the deposit and the area of emerged land were nearly the same).
+In a reference run with strong fixation and no decay, the levees did not break, and the end of
+the channel straight ahead of the mouth split into four narrow distributaries, which extended
+offshore like branches (a shape close to a bird-foot). Resolve the distributaries with cells of
+1/5 of their width or less. To add a tide, place a strip of sea mask along the offshore side and give
 the [tide level](tide.md) (fn_tide), and lower morfac so that the landform
 change in one tidal cycle stays small (as a compromise with the computing
 time, stages 6 and 7 of the example stop at 5 tidal cycles with morfac 24 and

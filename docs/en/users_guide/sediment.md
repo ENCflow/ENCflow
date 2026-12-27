@@ -917,7 +917,7 @@ panel (b) is the hiding function ("Transport rate" below).
   for gravel beds; for sand beds with dunes, there is a practice of relating the exchange-layer thickness
   to the dune height, as the depth mixed by passing dunes[^chavarrias19]. With a large landform acceleration
   (morfac) the per-class supply limiter fires often with the default thickness (in trial runs of the
-  examples meander, meander_cutoff and delta, 5 cm made it fire 1/10 to 1/26 as often).
+  examples meander, meander_cutoff and delta, 5 cm made it fire 1/10 to 1/35 as often).
 - **Limits of accuracy**: (1) the results depend on the exchange-layer thickness $`L_a`$ (an empirical,
   numerical parameter). (2) The Hirano active-layer equations can lose hyperbolicity (become ill-posed), for
   example when the bed degrades into a finer substrate, and oscillations are then known to grow faster as the
@@ -1022,8 +1022,8 @@ longshore transport acts on bars and riffles inside the channel and the run
 diverges ("Notes" in examples/delta/README.md). With `wave_vmax` set, cells
 whose speed exceeds it are neither a source nor surf zone, so waves do not
 enter the channel. Put the value between the river's flow speed and the speed
-on the shoreline band (check the V output; e.g. 0.5 for 0.8 m/s in the channel
-and 0.3 m/s on the delta front). During a flood the speed rises in front of
+on the shoreline band (check the V output; e.g. 0.5 for 0.9 m/s in the channel
+and 0.1 m/s on the delta front). During a flood the speed rises in front of
 the mouth too, so waves pause there and resume at low flow. Verification:
 [test/wave_river](../../../test/wave_river/en/README.md) (after 5 hours of bed change, the bed of the channel with the
 rule differs from the run without waves by at most 0.0142 m, 0.012 of the 1.18 m difference without the rule; waves
