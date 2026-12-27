@@ -198,10 +198,11 @@ to the farthest land; and the number of distributaries is the number of channels
 radius 0.5 R and 0.8 R centred on the mouth. All figures have north up; the colour is the change in
 ground elevation (deposit thickness) and the black line is the shoreline.
 
-Because the shape of the delta differs between realizations (see "The shape differs between
-realizations" in the notes), recomputing with the same settings changes the positions of the lobes
-and the number of distributaries, and the deposit, emerged land and maximum radius can change
-within a few %.
+The shape of the delta differs between realizations (see "The shape differs between realizations" under
+"Notes"). Even a small change of the settings or the grid changes the positions of the lobes and the
+number of distributaries. Among 6 realizations with small perturbations of the ground elevation (1200 h),
+the deposit differs by only 0.6 %, but the emerged land differs by 16 % and the maximum radius by 11 %
+(maximum minus minimum, divided by the mean). Read the differences between the cases against this spread.
 
 ### Stage 1: a river mouth without waves — mouth bar, bifurcation, lobes (base)
 
@@ -323,9 +324,10 @@ channels one or two cells wide.)
   symmetrically to the north and south; at 4000 h the flow is concentrated in one of them, on the south side
   (2.5 times the flow of the second one, on the arc 300 m from the mouth). The form, a few long and narrow
   distributaries reaching offshore, comes close to a bird's-foot (the land fills 13 % of the half disc with the
-  maximum radius, against 23 % in varq and 17 % in fix). The deposit (274×10³ m³) is nearly the same, and the
-  emerged land is 15 % smaller than in varq. Real vegetation weakens under long submergence, so fix is given a
-  decay while submerged, `fix_tdec`, of about the duration of a flood.
+  maximum radius, against 23 % in varq and 17 % in fix). The deposit (274×10³ m³) is nearly the same. The
+  emerged land is 15 % smaller than in varq, but this difference is about as large as the differences between
+  realizations ("The shape differs between realizations" in the notes). Real vegetation weakens under long
+  submergence, so fix is given a decay while submerged, `fix_tdec`, of about the duration of a flood.
 - **Comparison with other studies**: in computations with the simplified model DeltaRCM, vegetation makes
   the shoreline more ragged and the channels deeper, narrower and less mobile (Lauzon & Murray 2018). In
   this example, too, during the flood at 4000 h the shoreline of fix is more ragged than that of varq, the
@@ -406,7 +408,9 @@ and are left out of this table.)
 - **How the land grows**: the emerged land is 1.6 times that of baseqb, but the area shallower than 0.5
   m only 1.2 times. The land grows less by the delta spreading than by the shallows filling up to the
   water surface: the longshore transport moves sediment regardless of the depth and stops at dry cells,
-  so it fills the shallows up to the surface.
+  so it fills the shallows up to the surface. At 1200 h the emerged land is 19×10³ m² in wave and 13×10³
+  m² in baseqb; this difference is larger than the spread among the 6 realizations of the base
+  configuration (10.0–11.7×10³ m²; "The shape differs between realizations" in the notes).
 - **How the mud moves**: this longshore transport moves the sediment with the composition of the bed, so
   mud deposited in shallow water also moves along the shore and becomes land. Of the land gained over
   baseqb, 80 % is mostly mud, and in the southern plain mud makes up 80 % of the deposit beyond
@@ -494,11 +498,13 @@ param_wfsed.txt.)
   (a quantity given from the grain size), so read the shape of the shoreline together with wave (CERC)
   ("Swash-zone transport" in the [user's
   guide](../../../docs/en/users_guide/wavefield.md#swash-zone-transport-f_wfswash)).
-- **Half the land of the run without waves**: the emerged land is half that of baseqb. Of the difference,
-  60 % is land that is mostly mud: the waves stir the mud in shallow water and keep it from settling, so
-  the shallows beside the platform do not fill with mud. In wave (CERC) the emerged land is as large as
-  31.2×10³ m² for the opposite reason: that case carries mud along the shore in the same way as sand and
-  fills the shallows with it (stage 4).
+- **Half the land of the run without waves**: the emerged land is half that of baseqb (at 1200 h, too,
+  it is 4 against 13×10³ m², and this difference is larger than the spread of 10.0–11.7×10³ m² among the
+  6 realizations of the base configuration). Of the difference, 60 % is land that is mostly mud: the
+  waves stir the mud in shallow water and keep it from settling, so the shallows beside the platform do
+  not fill with mud. In wave (CERC) the emerged land is as large as 31.2×10³ m² for the opposite reason:
+  that case carries mud along the shore in the same way as sand and fills the shallows with it (stage
+  4).
 - **Mud**: 56 % of the mud supply is deposited (96 % in baseqb). At the end, 19 % is suspended in the
   water, and 25 % has left through the open east side. Half of the deposited mud lies near the shore north
   and south of the platform (within 150 m of the original coastline) and most of the rest on the deeper bed
@@ -779,13 +785,19 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   `fluv_route = 1`, which lets the sand follow the discharge of water through each edge, no straight channel forms and the
   deposit is a fan from the start. Which of the two is closer to a real river has not been checked.
 - **The shape differs between realizations**: no random numbers are used and the computation is
-  deterministic, but the distribution of the flow between the two distributaries on either side of
-  the mouth bar is an unstable balance, so differences as small as round-off grow exponentially
-  (10–40 times every 150 h, saturating at 900 h). Which side the lobe grows on can change with the
-  compiler or the thread count. Although the shape differs between realizations, the deposit,
-  emerged land and maximum radius differ by only a few % (figure below: 5 realizations with ±2 cm
-  perturbations of the ground elevation and 1 realization with a correlated perturbation). When
-  discussing the average shape, compare statistics over several realizations.
+  deterministic, but the distribution of the flow between the two distributaries on either side of the
+  mouth bar is an unstable balance, so differences as small as round-off grow exponentially. In base the
+  largest difference between the bed elevation and its north–south mirror image grows from 0.0002 m at
+  150 h to 0.03 m at 300 h, 1 m at 450 h and 1.9 m at 600 h, and levels off there. With the default
+  build (`OPT = strict`) the results do not depend on the number of threads, but in a build with
+  optimizations that change floating-point values (`OPT = fast`) the side on which the lobe grows can
+  change. Among 6 realizations with perturbations of the ground elevation (figure below; 1200 h) the
+  deposit ranges over 153.0–153.9×10³ m³, the emerged land over 10.0–11.7×10³ m², the maximum radius
+  over 219–245 m and the number of distributaries (0.5 R) over 6–10, and the main channel turns north in
+  five of them and south in one. The rugosity scatters widely at 1200 h (0.24–0.39), but its mean over
+  the 7 outputs from 300 to 1200 h is 0.26–0.33, and the differences between the cases of stages 2 and 3
+  (time means of 0.25 and 0.39, 0.22 and 0.45) are larger than this spread. When discussing the average
+  shape, compare statistics over several realizations.
 - **Resolving the distributaries**: resolve the distributaries with a grid spacing of at most 1/5 of
   their width. When the banks are stiff and the channel width drops to the grid spacing, the channels
   appear in 8 directions. In the trial runs from which this example grew (their set-up differs in
@@ -872,7 +884,7 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   example extends 300 m north and south of the mouth; widening it to the north and south may reduce the
   amount leaving through the sides (not checked).
 
-![Differences between realizations](../figs/ensemble.png)
+![Differences between realizations](figs/ensemble.webp)
 
 The same configuration as base at 1200 h. Top row and the left two of the bottom row:
 6 realizations with perturbations of the ground elevation (w1–w5 with white ±2 cm perturbations,

@@ -150,9 +150,10 @@ the more ragged the shoreline, with lobes and the troughs of abandoned distribut
 the less mud, the closer the delta is to a semicircular fan. At the same volume of deposit
 the number of distributaries is nearly the same, and a bird-foot, with a few long
 distributaries reaching offshore, does not appear in the example (stage 2). The shape
-differs between realisations (the instability of the bifurcation amplifies round-off; the
-volume of the deposit hardly changes), so argue with the statistics of several realisations
-with a few cm of noise on the bed. To look at the effect of banks hardened by vegetation,
+differs between realisations (the instability of the bifurcation amplifies round-off; among
+the 6 realisations of the example the volume of the deposit hardly changes, but the land area
+differs by 16 % and the maximum radius by 11 %), so argue with the statistics of several
+realisations with a few cm of noise on the bed. To look at the effect of banks hardened by vegetation,
 combine alternating floods and low flows with `f_fixation=1`, set `fix_tdec`
 (decay while submerged) to about the duration of a flood and `fix_ctau_bank`
 below the bed c_tau. In stage 3 of the example, the natural levees that emerged and became

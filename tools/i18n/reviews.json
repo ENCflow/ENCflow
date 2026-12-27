@@ -383,9 +383,9 @@
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "b48f98082913a114ff679fc61b02b534a358f481cdd4bd2ecc3ca14912836ba9",
-      "target_sha256": "1efc3d5c27a6c03246bde2d0f6e617fb8c270d37c9ed9fee1d7dd0e3314d1914",
-      "reviewer": "Claude (Claude Code session; page merged from two branches: headings, tables, bullets and numbers compared)",
+      "source_sha256": "d94d9d70aadc9ac5a37d2a43727f0114c795eba09bb07c0f6932a3d26ae9385c",
+      "target_sha256": "8ab705eb00775ced7bc65a918c354233e8f95fbc35f26ee49e912bdf9ff84fa5",
+      "reviewer": "Claude (Claude Code session; compared the changed passages sentence by sentence, all numbers, links and figure panels)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -2867,9 +2867,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "c0c57fae247e7a423ca666b683dd912b076fe3e288e2a84fa8cf8212e54d1ff9",
-      "target_sha256": "d0baf51b516a2028d35407c0bb762dc66249ab79c75d71ae0e827765cf3b7f33",
-      "reviewer": "Claude (Claude Code session; stage 3 recomputed: text, table and numbers compared)",
+      "source_sha256": "1ba565115843ce009bfcfd18a2945c760702eb1d1635d380b1487665cee7806d",
+      "target_sha256": "1adb19b6f8b8fa4d6c122bffa4ef08d55257a68215baaa3844c69fee932ddd27",
+      "reviewer": "Claude (Claude Code session; compared the changed passages sentence by sentence, all numbers, links and figure panels)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -2890,6 +2890,15 @@
       "reviewer": "Claude (Claude Code session; drawn from the same result_base by the same plot_results.py code with only the labels switched by the en argument; images compared visually)",
       "method": "assistant",
       "reviewed_on": "2026-12-25"
+    },
+    {
+      "source": "examples/delta/figs/ensemble.webp",
+      "target": "examples/delta/en/figs/ensemble.webp",
+      "source_sha256": "4a65f93811fcac78ae46bdb7b6be60f1a44f52e72bbd77b623104df33b7bed3c",
+      "target_sha256": "4b562baa49a0823d42f983f519565abace83a53290e80a1aead693b80771ff72",
+      "reviewer": "Claude (Claude Code session; compared the changed passages sentence by sentence, all numbers, links and figure panels)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/delta/figs/fix_final.webp",
