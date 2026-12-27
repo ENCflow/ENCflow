@@ -243,6 +243,11 @@ matplotlib.
 - **Bed shear stress on steep slopes**: on steep slopes the bed shear stress comes out larger
   depending on the grid (developer.md §89.4, in Japanese; about 1 % at the slope 0.01 of this
   example).
+- **No bed-slope term**: the example does not use the bed-slope term of the bed-load direction, `fluv_slope`. No gravel moves
+  sideways in a straight channel one cell wide, so the term is not needed, and the capacity q_c of the theory does not contain it
+  either. With the term, 0.8 % less gravel leaves through the free-outflow southern end than passes the edges inside the channel,
+  and at the supply ratio 0.8 gravel keeps piling up from the southern end instead of settling at the steady state of the theory
+  (cover 1.6 cm; [details §3](../../../docs/en/users_guide/sediment.md#bed-update-exner-equation)).
 - **Reference of the supply ratio**: the q_c used as the reference of the supply ratio r is an
   estimate (1.81×10⁻³ m²/s) and differs by 1 % from the capacity of the computed uniform flow
   (1.83×10⁻³ m²/s). The theory lines in the figures use the values from the computed hydraulics.

@@ -1283,8 +1283,8 @@ What it cannot do, and limits of accuracy:
   its accuracy is still about an order of magnitude.
 - An example outside the range: in a trial without fitting in the flume experiment of a tsunami (example
   [tsunami_dune](../../../examples/tsunami_dune/en/README.md); depths of 0.1 to 0.5 m, velocities of 2 to 4 m/s), the
-  concentration was 0.65 to 0.92 times and the scour behind the dune 1.0 to 1.1 times the measurements, while the erosion of
-  the dune (1.2 to 2.1 times) and the sand carried inland (1.3 to 2.3 times in six of the nine experiments) were too large.
+  concentration was 0.63 to 0.91 times and the scour behind the dune 0.98 to 1.05 times the measurements, while the erosion of
+  the dune (1.2 to 2.2 times) and the sand carried inland (1.3 to 2.3 times in six of the nine experiments) were too large.
 - It is not a formula made from measured pickup. The entrainment is worked back from the equilibrium concentration and the
   settling, so where the flow strengthens suddenly, the rate of entrainment depends on the choice of β.
 - In long computations of scour on uneven ground, deep strips one or two cells wide appear within a widely scoured area even

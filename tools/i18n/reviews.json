@@ -383,9 +383,9 @@
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "d94d9d70aadc9ac5a37d2a43727f0114c795eba09bb07c0f6932a3d26ae9385c",
-      "target_sha256": "8ab705eb00775ced7bc65a918c354233e8f95fbc35f26ee49e912bdf9ff84fa5",
-      "reviewer": "Claude (Claude Code session; compared the changed passages sentence by sentence, all numbers, links and figure panels)",
+      "source_sha256": "d84aaea7eaf8125480c4032920314687647b04762d1a0b322e69470b22227c8e",
+      "target_sha256": "9c48b355171b658e6dab499a5eddc28e3247bedd17eee7aa7269ad39f1c28d8f",
+      "reviewer": "Claude (Claude Code session; the changed values compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -581,9 +581,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "5f9f68fbb03d93eabb966a1588c3abcd732670d034fff0bd3a1002b43c05e3c3",
-      "target_sha256": "47810906d8a3ec19fbdc399c9be5cbf1475843ddc6933e2de7f89b8f1145a20f",
-      "reviewer": "Claude (Claude Code session; limits at free-outflow faces, bypass-tunnel values and gravel through the gate; the changed paragraphs and table rows compared in both languages)",
+      "source_sha256": "824278122eb87e45e9e01b2eaaf0fe5a7b86c03686072c6a08f816949c89708c",
+      "target_sha256": "21fd8f97ba72908667314c113394f95f3dfd2b407379324423a0cabf5915cafc",
+      "reviewer": "Claude (Claude Code session; the changed values compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -752,9 +752,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "da195d7d232e7ba93e710d20edf79fc58cfa2fefa104c9fc7149158f7cdff394",
-      "target_sha256": "5c22a847269843c55c86e760cd40e476458701a92ec05cfe7f926a06943ecefe",
-      "reviewer": "Claude (Claude Code session; the two reservoir_sediment rows with the new values compared in both languages)",
+      "source_sha256": "055224d02b6416f631a68736962fe4e5570d76817418e5255d209fd825005789",
+      "target_sha256": "23def89a6b9c6517df988ea5cd8279fb9903f3844e0cb805ac256979dcfcdc2e",
+      "reviewer": "Claude (Claude Code session; the changed values compared in both languages)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -1427,11 +1427,11 @@
     {
       "source": "examples/bedrock_cover/README.md",
       "target": "examples/bedrock_cover/en/README.md",
-      "source_sha256": "72b26f47cac8b42d726f08e183e068cfb2c47b729b85825df94a6a9bbece5119",
-      "target_sha256": "5e51c8d142efd0c62eaae728c169c2cff12482a97c33db7d275c562cbd6f81cf",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "fdf8dc05e8d064bff6e5bc183b74af094075052c79d6bb87b9c0da6be41882cd",
+      "target_sha256": "c695cd43f462dc4e9e94156fbbb924beb1f2ae4a2fc38e1aee1a10bd14ee7e66",
+      "reviewer": "Claude (Claude Code session; the new note on the bed-slope term compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/bedrock_cover/figs/cover.png",
@@ -6818,56 +6818,56 @@
     {
       "source": "examples/tsunami_dune/README.md",
       "target": "examples/tsunami_dune/en/README.md",
-      "source_sha256": "bc966bcf750265a4ba01af326e75b500b08fc001ee596997855d7a752f90ef38",
-      "target_sha256": "8dda560347a4a45c2bc411bc9a7fb101357ae4dbaa6858322191a709badd0b00",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "223a9bf2e333cc19f5a769bc07ff0f99e37c8127120cf1c049fd50fe4d2ca997",
+      "target_sha256": "de613be7a6c7b6512cdf39c6655ddb9dc876ca7922b9ca73dc60f6899743648a",
+      "reviewer": "Claude (Claude Code session; the changed values compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/tsunami_dune/figs/amounts.svg",
       "target": "examples/tsunami_dune/en/figs/amounts.svg",
-      "source_sha256": "3e4cb7e30b56f63791272fe8a5bf37feea188b614ef6cfc0a55da05b16258c81",
-      "target_sha256": "cf11bff334f75f84c3393eeee53d530a4dd42343c901c7fde6f9a746a94c5114",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "ba14495ab96530d462a209ad01464b0fb2e149f60cb0d82b05408a235b9f9c74",
+      "target_sha256": "7d00a08baebaf2c4f696d1aac1e50700c828c674bf9e51ac4b3416e0b641eb46",
+      "reviewer": "Claude (Claude Code session; the redrawn figures compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/tsunami_dune/figs/bedchange.svg",
       "target": "examples/tsunami_dune/en/figs/bedchange.svg",
-      "source_sha256": "6f57924bfc02cd36278184b07267def22edf47803f8f089e35dee5d37964f9c7",
-      "target_sha256": "ceb7ecb13d0d61004317d9081ed4a8cb2bb3c6ecd367c181408543d55cd6af46",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "74fa09b1657bc5fb3cd4a080f88705ee333fc1e12b2f48b179ec93233e9244b1",
+      "target_sha256": "955500d3ffa27a54767843bf9c2cb095e73a4fdf0e7a284c930e96395b7940f3",
+      "reviewer": "Claude (Claude Code session; the redrawn figures compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/tsunami_dune/figs/concentration.svg",
       "target": "examples/tsunami_dune/en/figs/concentration.svg",
-      "source_sha256": "092272e3bb83da7ecc59fe3f7e465821dfae11e38f514ef367c5a436b8d07586",
-      "target_sha256": "49cfb2c9e826b3d7a18761222846c470f346ec78efc73f80d4d98fb76e60b609",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "8d71edc6affa39e4d50762c6beeef3a9161806f38028dd281c38d585d25c426b",
+      "target_sha256": "4112ac888dca06f481168f30307d82d31890c5667c6ec5ba770c8f90a79d1263",
+      "reviewer": "Claude (Claude Code session; the redrawn figures compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/tsunami_dune/figs/deposits.svg",
       "target": "examples/tsunami_dune/en/figs/deposits.svg",
-      "source_sha256": "d5e28996ec950cf0212f8b6a9a8109d2967eee2315ce8749e97d6a3056d7b094",
-      "target_sha256": "ad7310876666266519be1ecbc80c2bfb87943a44b9670a4c6514fb64b28f204e",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "78b2f2cd1b37d339902d4654b908777b7ab3837df25c2eeb7adafb811b9e0a29",
+      "target_sha256": "fdd2172c5e8d50e575ece5b98e6dde8a62e23a5b21b147b695f792da102456f9",
+      "reviewer": "Claude (Claude Code session; the redrawn figures compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/tsunami_dune/figs/evolution.webp",
       "target": "examples/tsunami_dune/en/figs/evolution.webp",
-      "source_sha256": "cdef82263bbd0302b8b1f392391daf1847e1803d00d3549c8986b4c01615bd03",
-      "target_sha256": "98b95c2cc1098d8cac9a1568bc293782e616cf0d2717fcdeaf427b32752285df",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "5865b876ee99662dd302f3bdf9290132a5b05e5cf84c160073704db58e148101",
+      "target_sha256": "6426e4cf809932ec9eb59a558d7315858f54c76a5100b6ad7876f37b86eeb580",
+      "reviewer": "Claude (Claude Code session; the redrawn figures compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/tsunami_dune/figs/hydro.svg",
@@ -6881,11 +6881,11 @@
     {
       "source": "examples/tsunami_dune/figs/sensitivity.svg",
       "target": "examples/tsunami_dune/en/figs/sensitivity.svg",
-      "source_sha256": "4e5074b5168fa9bdb11d33979c8129286254d2c545b314c2e68576cfe6579f70",
-      "target_sha256": "9549f581bed9695da5dac7ca515d3b303b9efae518371355b27be9ad4e764404",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same model results; both rendered and viewed side by side: same plotted data and layout, labels translated)",
+      "source_sha256": "dc6092dab706a022b6090d76aa87c9f39c096f0e057eef10463f2b4d7a46e711",
+      "target_sha256": "f595fff0c0230a827e777028c65f7f1ae5467fe9326a48c1dfe42e03f859f237",
+      "reviewer": "Claude (Claude Code session; the redrawn figures compared in both languages)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/tsunami_dune/figs/setup.svg",
