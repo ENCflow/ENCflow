@@ -299,6 +299,15 @@ other side. The boundary faces are treated as follows (panel (c)).
 - **Free-outflow and radiation open boundaries**: the outflow is at capacity, from the hydraulics of the inner cell.
   The inflow is 0 by default (no feed) and at capacity with `fluv_bcfeed = 1` (the supply through the inflow face
   equals the net outflow of the inflow cell times `fluv_bcfeed_fac`; factor 1 fixes the bed of the inlet).
+  The outflow faces do not include the [corrections of the direction](#direction-of-transport-bend-correction) (the bed-slope
+  term `fluv_slope` and the secondary flow `f_secflow`). In a run with the bed-slope term, in uniform flow on a slope $`S`$, less
+  sand passes the outlet than the edges inside, by the fraction $`\gamma S`$. In a steep river whose sand is close to the
+  capacity, this difference can start a deposit at the outlet that keeps spreading upstream. It happens where the flow at the
+  outlet is faster than the speed of the free overfall (a Froude number above 0.54). In a trial with gravel rivers (10 mm,
+  equilibrium feed, dimensionless shear stress 0.18), the downstream end rose in a little over 8 days (morphological time) by
+  0.7 m on a slope of 1/140, 1.6 m on 1/100 and 2.7 m on 1/50, while it did not change without the term. On 1/200
+  and gentler slopes, the difference with and without the term was 2 to 4 cm. When you use the term, check that no deposit keeps growing at
+  the downstream end.
 - **Faces of an inflow segment** (the normal faces of the inflow cells and, on a wall edge, the diagonal faces opened
   for the segment): they let no water out, so no bed load flows out through them either (developer.md §19.12).
   Besides the capacity feed above, an inflow segment can be fed with a bed-load discharge series `inflow_qb` (a source
