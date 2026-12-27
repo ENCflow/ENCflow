@@ -246,7 +246,7 @@ def write_ships(name, case, what, tag):
 
 # ---------------------------------------------------------------- 瓦礫モデル
 def write_stock(name, dx, ships):
-    """船が水面を占める面積を、瓦礫の量 (m3/m2) にして input/<ケース>/stock.txt に書く。1 隻 = 1e-4 m3(share の列があれば、その割合)"""
+    """瓦礫を、船が水面を占める面に広げて置いた量 (m3/m2) を input/<ケース>/stock.txt に書く。1 隻につき 1e-4 m3(share があれば、その割合)"""
     _, m = basin(dx)
     ny, nx = m.shape
     sub, total = 8, np.zeros(m.shape)                     # セルを 8 × 8 に分けて、船の面積を数える

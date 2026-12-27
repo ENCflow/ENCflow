@@ -9,6 +9,7 @@
   maps.webp    流れと、9 隻 × 30 回の船の位置
   share.svg    終わりに船のいた領域の割合(実験、船の計算、瓦礫モデル、論文の著者の計算)
   tracks.webp  実験の出発点から流した船の軌跡と、終わりの位置
+  debris.webp  実験の出発点から流した瓦礫(瓦礫モデル)と船の、位置の時間の変化
   place.webp   3 か所の船が通る割合・座礁する割合の地図(drift_ships.py の --map)
 
 量の定義(数表と README):
@@ -172,7 +173,7 @@ class Swarm:
 
 
 def debris(case):
-    """瓦礫モデルの、出発した領域 case の最後の文字から流した瓦礫の行き先 (沖, 湾, 奥) (%)。終わりの分布と、沖の量の最大"""
+    """瓦礫モデルの 1 ケースの、瓦礫の行き先 (沖, 湾, 奥) (%) と、沖にある量の、途中の最大 (%)"""
     g = Grid(case)
     total, off = None, 0.0
     for t in sorted(g.no):
@@ -411,6 +412,41 @@ def fig_tracks():
                         Line2D([], [], marker=".", ls="", ms=6, color=C_CALC, label=L("計算の終わりの位置", "computed end"))],
                loc="lower center", ncol=4, frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.015))
     save(fig, "tracks.webp")
+
+
+def fig_debris(times=(12, 18, 23, 60)):
+    """同じ出発点から流した、瓦礫の分布(瓦礫モデル)と船の位置。瓦礫は、その回の全量に対する 1 セルの量の割合で描く"""
+    cases = [k for k in (1, 2) if done(f"{k}_start") and all(done(f"{k}_debris{s}_start") for s in "ABC")]
+    if not cases:
+        return
+    fig, axes = plt.subplots(len(cases), len(times), figsize=(9.6, 2.45 * len(cases)), sharex=True, sharey=True, squeeze=False)
+    fig.subplots_adjust(left=0.055, right=0.905, top=0.93, bottom=0.105, wspace=0.05, hspace=0.06)
+    levels = (0.01, 0.03, 0.1, 0.3, 1, 3, 10)
+    norm, cmap = BoundaryNorm(levels, len(levels) - 1), ListedColormap(plt.get_cmap("Oranges")(np.linspace(0.18, 0.85, len(levels) - 1)))
+    for n, (row, k) in enumerate(zip(axes, cases)):
+        g, f = [Grid(f"{k}_debris{s}_start") for s in "ABC"], Swarm(f"{k}_start")
+        for ax, t in zip(row, times):
+            near = min(g[0].no, key=lambda w: abs(w - t))
+            a = sum(q.read("Bf", near) + q.read("Bd", near) for q in g)
+            a = 100.0 * a / a.sum()
+            im = ax.imshow(np.ma.masked_where(~g[0].mask | (a < levels[0]), a), origin="lower", extent=(0, mi.NX_M, 0, mi.WIDTH), cmap=cmap, norm=norm, interpolation="nearest", zorder=2)
+            basin(ax)
+            basin(ax, "none")
+            i = int(np.argmin(abs(f.t - t)))
+            ax.plot(f.x[i], f.y[i], ".", ms=2.2, mew=0, color=C_CALC, zorder=6)
+            ax.set_xlim(2.4, 9.25)
+            ax.set_ylim(0.4, 6.6)
+            clean(ax, False)
+            if n == 0:
+                ax.set_title(L(f"{t} 秒", f"{t} s"), fontsize=9)
+        row[0].set_ylabel(f"CASE-{k}\ny (m)")
+    for ax in axes[-1]:
+        ax.set_xlabel("x (m)")
+    cax = fig.add_axes((0.918, 0.14, 0.012, 0.52))
+    fig.colorbar(im, cax=cax, ticks=levels, format="%g", spacing="uniform").set_label(L("瓦礫(1 セルの量 ÷ 全量、%)", "debris (amount in a cell / total, %)"))
+    fig.legend(handles=[Line2D([], [], ls="", marker=".", ms=5, mew=0, color=C_CALC, label=L("船", "ships")), Patch(fc=cmap(3), label=L("瓦礫", "debris"))],
+               loc="upper left", frameon=False, fontsize=8, bbox_to_anchor=(0.903, 0.95), handlelength=1.2)
+    save(fig, "debris.webp")
 
 
 def fig_place():
@@ -696,6 +732,7 @@ def main():
         fig_share(tab)
     if done("1_start") or done("2_start"):
         fig_tracks()
+    fig_debris()
     if done("1_place") or done("2_place"):
         fig_place()
 

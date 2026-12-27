@@ -15,14 +15,16 @@ also computed with the debris model of ENCflow, to see how moving ships one by o
   computation.
 - **In the deep case, where no ship runs aground (CASE-1), too few ships go out to sea.** Of the ships that start in the same circle, 93 %
   go out to sea in the experiment, and none in the computation.
-- **The error seems to lie in the computed flow, not in the forces on the ships.** Ships that float follow the water almost as it is (in
-  CASE-1, the velocities of the ships and the water differ by 5–8 % of the speed of the water), and other formulas of the forces hardly
-  change where the ships go. Other motions of the paddle and other grids do not remove the shortfall either
+- **The error seems to lie in the computed flow, not in the forces on the ships.** The ships of CASE-1 follow the water almost exactly
+  (the velocities of the ships and the water differ by 5–8 % of the speed of the water), and other formulas of the forces change the
+  destination of only 4–7 % of the ships. Other motions of the paddle and other grids do not remove the shortfall either
   ([why too few ships go out to sea in CASE-1](#why-too-few-ships-go-out-to-sea-in-case-1)).
 - **The shares of the 270 ships depend on where the ships are assumed to start**, because the paper does not list their starting points.
   The mean difference from the experiment is 21–33 points in CASE-1 and 4.7–22 points in CASE-2 (10 points in both cases for the
   computation of the paper's authors).
-- ⟦debris⟧
+- **The debris model gives nearly the same result in CASE-1**, because the same flow carries the objects in both computations. In CASE-2
+  the two part in the first backwash: of what starts in the circle on the other side, 59 % of the ships but only 35 % of the debris goes
+  out to sea ([Difference from the debris model](#difference-from-the-debris-model)).
 - **The destination of a single ship cannot be told.** In the experiment, even two ships that start within 0.1 m of each other end 0.6–3.5
   m apart (60–350 m in the field).
 
@@ -113,10 +115,10 @@ to sea", so in the computation, too, a ship counts as "out to sea" once its cent
   ships (`walls.csv`). The faces of the rectangles stand 0.1 mm into the water from the line of the wall, so that they cover the centres
   of all the dry cells along it. (A cell that is not covered counts as shallow bed, and
   [friction would hold a ship that touches the wall](../../../bmi/README.en.md#sample-for-drifting-bodies).)
-- **Debris model**: Debris is placed at the positions of `fleet`, and at the starting points in the circles of Figure 4, spread over the
-  area of each ship (one ship = 100 cm³). The debris from A, B and C is computed in separate runs, so that its origin is known. All of it
-  floats up in the first step. The draft of the debris is 1 cm. It stops where the water is shallower than that, and floats again where
-  the water gets deeper.
+- **Debris model**: 100 cm³ of debris per ship (or per starting point) is placed at the starting points in the circles of Figure 4 and at
+  the positions of the ships of `fleet`, spread over the water that the ship covers. The debris from A, B and C is computed in separate
+  runs, so that its origin is known. All of it floats up in the first step. The draft of the debris is 1 cm. It stops at once where the
+  water is shallower than that, and floats again where the water gets deeper.
 
 Table 2. Input files.
 
@@ -234,7 +236,7 @@ points, positive towards the shore.
   cross the line). In the computation they return far towards the shore and stay in the bay.
 - **Ships that start close together end far apart in the experiment, too.** The median distance between the ends of two ships that start
   within 0.1 m of each other is 0.7–3.5 m in CASE-1 and 0.6–1.9 m in CASE-2. The computed ships spread by a similar 1.0–1.9 m in CASE-2,
-  but by only 0.1–0.2 m in CASE-1. In the computation, ships that do not run aground follow the water almost as it is, and do not show the
+  but by only 0.1–0.2 m in CASE-1. In the computation, ships that do not run aground follow the water almost exactly, and do not show the
   scatter of the experiment. Differences of the flow from trial to trial and contact with other ships, which may cause this scatter, are
   not part of this computation.
 
@@ -243,6 +245,9 @@ points, positive towards the shore.
 ![Positions of the ships and speed of the flow before the wave and at 10, 20, 30 and 60 s](figs/maps.webp)
 
 ![Share of the ships by the region where they end, for each region where they start](figs/share.svg)
+
+The bars "debris, uniform" in the figure are the shares computed with the debris model, counted by the end position only
+([Difference from the debris model](#difference-from-the-debris-model)).
 
 These are compared with the shares of the 270 ships in the 30 trials of the experiment. The paper does not list the starting point of each
 ship, so the computed shares depend on where the ships are assumed to start. Two assumptions are shown side by side.
@@ -279,9 +284,9 @@ Many of the ships that went out to sea in the experiment moved along the oblique
 the breakwater. The computed ships do not move in this way. The reason has not been settled, but the following was checked.
 
 - **The formulas of the forces on the ships are not the reason.** The velocities of floating ships and of the water differ by 5–8 % of the
-  speed of the water (root mean square). Halving the drag, doubling the added mass, or using the formula for boxes changes the shares that
-  go out to sea by only ⟦force⟧ points ([Sensitivity](#sensitivity)). The ships are carried by the water, so an error in where they go is
-  an error of the flow.
+  speed of the water (root mean square). Halving the drag, doubling the added mass, or using the formula for boxes leaves the mean
+  difference from the experiment at 22–23 points ([Sensitivity](#sensitivity)). The ships are carried by the water, so an error in where
+  they go is an error of the flow.
 - **Neither the motion of the paddle nor the grid is the reason.** With a period of 20 s, the value of the paper, or with a grid of 8 cm
   or 2 cm, the share of the ships from the three circles that go out to sea is ⟦0⟧ %.
 - **The treatment of the flow next to the side walls does change where the ships go.** A separate program was written with a
@@ -308,23 +313,66 @@ kind as an estimate without further checks.
 Table 7. Runs with other settings, compared for the first 270 ships of `fleet` (uniform placement). "Changed" is the share of the ships
 that end in a region other than in the standard computation.
 
-⟦Table 7⟧
+| Setting | CASE-1, out to sea from A / B / C (%) | Mean difference from the experiment | Changed (%) | CASE-2, out to sea from A / B / C (%) | Mean difference from the experiment | Changed (%) |
+|---|---|---|---|---|---|---|
+| Standard | 16 / 28 / 12 | 21.8 | — | 23 / 35 / 82 | 21.4 | — |
+| Formula for boxes | 24 / 30 / 11 | 23.4 | 6 | 17 / 39 / 83 | 21.3 | 16 |
+| Half the drag | 11 / 22 / 11 | 23.2 | 7 | 20 / 49 / 82 | 23.7 | 19 |
+| Twice the added mass | 11 / 28 / 11 | 22.1 | 4 | 23 / 42 / 81 | 22.6 | 12 |
+| Bed friction coefficient 0.3 | 16 / 28 / 12 | 21.8 | 0 | 23 / 35 / 82 | 21.4 | 6 |
+| No contact between ships | 15 / 28 / 11 | 21.8 | 1 | 20 / 34 / 83 | 20.8 | 5 |
+| 8 cm grid | 17 / 30 / 14 | 21.2 | 10 | 15 / 36 / 80 | 19.3 | 16 |
+| 2 cm grid | ⟦ ⟧ | ⟦ ⟧ | ⟦ ⟧ | ⟦ ⟧ | ⟦ ⟧ | ⟦ ⟧ |
+| Period of the paddle 20 s | 15 / 19 / 14 | 23.1 | 9 | 15 / 43 / 81 | 21.0 | 20 |
+
+- **Other formulas of the forces change the mean difference from the experiment little.** With the formula for boxes, half the drag, or
+  twice the added mass, 4–7 % of the ships end in another region in CASE-1 and 12–19 % in CASE-2. The share that goes out to sea changes
+  most for B in CASE-2 with half the drag, from 35 % to 49 %. Even so, the mean difference moves by no more than 2.3 points from the
+  standard.
+- **The friction coefficient of the bed and the contact between ships matter less.** Raising the friction coefficient from 0.2 to 0.3
+  changes the destination of 6 % of the ships in CASE-2 (and of none in CASE-1, where ships do not touch the bed). Leaving out the contact
+  between ships changes 1 % in CASE-1 and 5 % in CASE-2.
+- **The grid and the motion of the paddle matter as much as the formulas of the forces.** ⟦grid⟧
+- **Differences of about 2 % in CASE-2 have no meaning.** Even with the standard settings, the destination of 2 % of the ships changed
+  when other ships were computed along with them, because the number of substeps of the ship computation changes.
 
 ## Difference from the debris model
 
 The [debris model](../../../docs/en/users_guide/bldgdebris.md) inside ENCflow carries drifting objects not one by one but as a
 distribution of their volume. Debris was placed at the starting points in the three circles, and at the positions of the 1080 ships of
-`fleet`, in proportion to the area of each ship, and the result was compared with the ships moved one by one. The debris model cannot tell
-the part that went out to sea and came back. The ships are therefore counted by their end positions only here, too.
+`fleet`, with the same amount for each ship, and the result was compared with the ships moved one by one.
 
-Table 8. Share of the debris and of the ships from the three circles by the region at the end, counted by the end position only (%), in
-the order out to sea / in the bay / inner channel.
+![Positions of the debris (debris model) and of the ships (moved one by one) over time, sent from the three circles of the experiment](figs/debris.webp)
+
+Table 8. Share of the debris and of the ships from the three circles by the region at the end (%), in the order out to sea / in the bay /
+inner channel. The debris model cannot tell the part that went out to sea and came back, so in both computations only the end position
+counts.
 
 | Case | Circle of the start | Experiment | Debris model | Ships, one by one |
 |---|---|---|---|---|
-| CASE-1 | A | | | |
+| CASE-1 | A (behind the breakwater) | 23 / 77 / 0 | 1 / 99 / 0 | 0 / 100 / 0 |
+| | B (middle of the bay) | 34 / 63 / 3 | 0 / 77 / 23 | 0 / 87 / 13 |
+| | C (other side) | 93 / 7 / 0 | 0 / 100 / 0 | 0 / 100 / 0 |
+| | Mean difference from the experiment | — | 33.2 | 33.4 |
+| CASE-2 | A (behind the breakwater) | 14 / 57 / 29 | 0 / 80 / 19 | 10 / 84 / 6 |
+| | B (middle of the bay) | 0 / 84 / 16 | 0 / 94 / 6 | 0 / 70 / 30 |
+| | C (other side) | 60 / 20 / 20 | 35 / 32 / 33 | 59 / 19 / 21 |
+| | Mean difference from the experiment | — | 13.0 | 9.3 |
 
-⟦debris⟧
+- **In CASE-1 the debris model and the ships moved one by one give nearly the same result.** The shares by the region at the end differ by
+  2.4 points on average. Floating ships follow the water almost exactly, and debris is carried at the speed of the water. Too little goes
+  out to sea from circle C in both, so changing to the debris model does not bring the result closer to the experiment.
+- **In CASE-2 the two part in the first backwash.** Up to 12 s, while the water runs up, the mean positions of the debris and of the ships
+  differ by no more than 0.12 m. In the backwash (13–21 s), ships that come out to depths of 4–9 cm keep moving seaward at 0.08–0.10 m/s
+  by their momentum although the water there has almost stopped, while the debris slows down with the water. Where the water becomes
+  shallower than the draft, the debris stops at once, while the ships keep sliding, pushed by the flow. The difference remains to the end:
+  59 % of the ships from circle C go out to sea, but only 35 % of the debris.
+- **Which of the two is closer to the experiment depends on the comparison.** For CASE-2 in Table 8, the ships are closer. With the
+  positions of `fleet`, compared with the shares of the 270 ships of the experiment, the debris is closer (mean difference 14.0 points for
+  the debris and 18.6 for the ships, also counted by the end position only). This experiment alone cannot tell which computation is right.
+- **When to use which**: The debris model needs nothing but ENCflow (no Python) and suits large numbers of drifting objects when only
+  their overall spread matters. Use `drift_ships.py` to include the size, heading and moorings of a ship, or to see where a ship tends to
+  pass and to run aground.
 
 ## Maps of where ships go
 
@@ -344,7 +392,12 @@ out to sea / in the bay / inner channel. The last column shows the ships of the 
 
 | Case | Circle of the start | Destination | Aground | Destination in the experiment |
 |---|---|---|---|---|
-| CASE-1 | A | | | |
+| CASE-1 | A (behind the breakwater) | 1 / 99 / 0 | 0 | 23 / 77 / 0 |
+| | B (middle of the bay) | 0 / 91 / 9 | 0 | 34 / 63 / 3 |
+| | C (other side) | 0 / 100 / 0 | 0 | 93 / 7 / 0 |
+| CASE-2 | A (behind the breakwater) | 22 / 78 / 0 | 0 | 14 / 57 / 29 |
+| | B (middle of the bay) | 0 / 74 / 26 | 14 | 0 / 84 / 16 |
+| | C (other side) | 80 / 10 / 10 | 1 | 60 / 20 / 20 |
 
 - **Shares from 200 trials also vary by chance.** The standard error is 3.5 points for a share of 50 % and 1.5 points for 5 %.
 - **The maps contain only the uncertainty of the starting point, the heading and the force coefficients.** The error of the computed flow
