@@ -305,8 +305,8 @@ python3 Fig.py      # 図 1〜4 を figs/ に描く(英語版は python3 Fig.py 
 合否は、reference との比較(項目 1)と `Check_wfcurrent.py`(項目 2〜9・12)、`Run.sh` の中の比較(項目 10・11)で決めます。
 `Run_MPI.sh` は、long・rot・cur・diff・rotdiff・mix と再開を N ランクで回して同じ判定を行い、rot・cur・diff・rotdiff・mix・mask の
 分布と `wavefield.csv` を同じバイナリの 1 ランクの計算とバイト単位で比べます。reference は、人間が結果を確かめてから `./Run.sh -u` で
-作り直します(CLAUDE.md の絶対規律 1)。CI は、毎 push で逐次と MPI(np = 2)、夜間に逐次・MPI(np = 1・2・4)・
-`-fcheck=all` のビルドで回します。
+作り直します(CLAUDE.md の絶対規律 1)。CI は、夜間に逐次・MPI(np = 1・2・4)・`-fcheck=all` のビルドで回します
+(時間が長いので、毎 push の CI には入っていません)。
 
 | ファイル | 内容 |
 |---|---|

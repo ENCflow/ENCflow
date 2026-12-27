@@ -9545,11 +9545,11 @@
     {
       "source": "test/gwsill/README.md",
       "target": "test/gwsill/en/README.md",
-      "source_sha256": "e619a6178576ec4c630e7fbc75f5131b617c8fd435fca216c7e02160945d3c68",
-      "target_sha256": "97ce1e1fd1910ddabd43dd036cc2618a324239710fcb457cb623319f5a91d238",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the limitation on the cutoff wall and the open item",
+      "source_sha256": "29065975f4b31dae285780711b86ee37f959b64b9f9c0095c6de0fe185697567",
+      "target_sha256": "64bd5ad66ca2df0b6b1ad9baa74e2889ff405108a223bd0daa87e4100cefdbe1",
+      "reviewer": "Claude (AI assistant); compared the changed parts: which CI job runs the case",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/gwsill/figs/gwsill.webp",
@@ -12326,9 +12326,9 @@
     {
       "source": "test/wfcurrent/README.md",
       "target": "test/wfcurrent/en/README.md",
-      "source_sha256": "b7418b5fad696180ffbbbe8dc855a614d38a152f49658a8186519b1d41c0a80f",
-      "target_sha256": "18127e0ed98c189040ef3b94f5bfb9e20fcc897a066eaa38637c96d9d010e2eb",
-      "reviewer": "Claude (Claude Code session; compared item 10 and the results bullet on the restart)",
+      "source_sha256": "7887314f6c3838c20236e42a759bd70f9ec2ccf11c811a8bd011039a7a165e9d",
+      "target_sha256": "b79e17f864240a4d25aa9a880c000b09526e8af608afcfe373867700b9c397e1",
+      "reviewer": "Claude (AI assistant); compared the changed parts: which CI job runs the case",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -12470,11 +12470,11 @@
     {
       "source": "test/wfsed/README.md",
       "target": "test/wfsed/en/README.md",
-      "source_sha256": "b964c7ba50bd90c86e38328a823a05f7c68671d5e49221bf3cda35aae2d775d8",
-      "target_sha256": "f189480407cf15abe6cba9f2ef1d617cecf3ee60274302ebc836562dce3c80da",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both pages side by side: the values of the introduction, the results table and the list below it)",
+      "source_sha256": "6758c3151bf6593c09e823b461ebed7d4d685b137695deb370769d022acc60a5",
+      "target_sha256": "679ba797214e3949ec79e51a286c7894081dea26bdc7c068e0e6085acd11fb59",
+      "reviewer": "Claude (AI assistant); compared the changed parts: which CI job runs the case",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/wfsed/figs/result_beach.webp",
