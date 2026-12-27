@@ -267,6 +267,8 @@ Compared with a wave-basin experiment of boxes carried by a tsunami[^rueben14] (
   mean position of the boxes on their way to the shore agrees with an error of 0.2 m where there is no fixed obstacle (0.3 to 0.5 m with
   other settings of the flow). The sideways spreading appears when the force on the flow is included, but it is only 40 to 70 % of the measured
   one and depends on the cell size. The way back to the sea does not agree ([comparison in the example](../../../examples/tsunami_debris/en/README.md#moving-the-boxes-one-by-one-bmi)).
+  For ships there is a sample with forces that depend on the heading and the depth, and with mooring lines, `bmi/python/drift_ships.py`
+  ([usage](../../../bmi/README.en.md#sample-for-drifting-and-moored-ships)).
 - **For a single object, a post-process is enough.** Integrate the equation of 6.1 in time in the computed depth and velocity
   (`plot_results.py` of the example does this).
 
@@ -283,7 +285,7 @@ Compared with a wave-basin experiment of boxes carried by a tsunami[^rueben14] (
 - [test/bldgdebris](../../../test/bldgdebris/en/README.md): debris-volume conservation, one-way coupling with driftwood, water-volume conservation under void-ratio feedback, split-run continuation.
 - [test/gvchange](../../../test/gvchange/en/README.md): unit checks of the void-ratio update procedure.
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): tsunami run-up into a town (damage and the fate of the debris with the tsunami height, a raised seawall and closing its opening; a supplement compares without/with driftwood, depth/load criterion, feedback on/off).
-- [test/bmi_drift](../../../test/bmi_drift/en/README.md): the BMI sample that moves bodies one by one, checked against theoretical values such as the lag formula of 6.1, the distance to stop by friction and the speeds before and after a collision (§6.3).
+- [test/bmi_drift](../../../test/bmi_drift/en/README.md): the BMI sample that moves bodies one by one, checked against theoretical values such as the lag formula of 6.1, the distance to stop by friction, the speeds before and after a collision and the forces on a ship (§6.3).
 - [examples/tsunami_debris](../../../examples/tsunami_debris/en/README.md): comparison with a wave-basin experiment of boxes carried by a tsunami (§6.2, §6.3).
 
 ## References

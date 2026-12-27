@@ -12,7 +12,8 @@ ENCflow を 1 ステップ進めるごとに水深・流速・標高を get し�
                 (# の行は飛ばす)。x・y は中心の座標 (m。BMI の格子と同じ系 = 計算領域の左下隅が原点か、georef の実座標)、
                 angle は長さ方向の向き(度。東から反時計回り)、length・width は長さと幅 (m)、mass は質量 (kg)
     fixed.csv   動かない四角(建物・岸壁・奥の壁)。列は x,y,angle,length,width。物体を止めるのはここに書いた四角だけで、マスクや
-                標高の段、格子の縁は物体を止めない。水を止めるには、ENCflow の側でもマスクや標高で同じ形を与える
+                標高の段、格子の縁は物体を止めない。水を止めるには、ENCflow の側でもマスクや標高で同じ形を与える。続けて open の
+                列を置いて 1 と書いた四角は、杭の桟橋のように、物体は止めるが水は通す
     drift.csv   出力。時刻ごと・物体ごとに 1 行。時刻 t (s)、名前、中心 x・y (m)、向き angle(度。何回転しても続きの値)、速度 vx・vy
                 (m/s)、回転 spin(度/s)、物体の下の水の流速 water_vx・water_vy (m/s) と水深 depth (m)、床が支える重さの割合 aground
 
@@ -37,8 +38,11 @@ ENCflow 独自の簡略化:
     - 反作用は抗力だけ。流れの向きの成分を、粗度の増分に置き換える(流れを速める向きには返せない)。水面の傾き・付加質量の
       反作用と、物体が占める体積は入れない。元の粗度は計算の初めに 1 回だけ読むので、計算の途中で粗度を変える機能とは
       一緒に使えない
+    - 返した抗力が物体の両側につくる水面の差は、水面の傾きの力にも入る。抗力係数は両側の圧力の差を含む値なので、水に対して止まって
+      いる物体(係留された船や、壁に当たった物体)では、力の一部を二重に数える
     - 物体どうし・物体と固定の四角の間の摩擦係数 0.3(仮定)
-この見本は四角い箱で確かめたもの(test/bmi_drift、examples/tsunami_debris)で、船の操縦性・係留、車両の浸水などは入っていない。
+この見本は四角い箱で確かめたもの(test/bmi_drift、examples/tsunami_debris)。船の力の式と係留索は、これを広げた drift_ships.py に
+ある。船の操縦性、車両の浸水などは入っていない。
 依存: numpy
 """
 import argparse
@@ -159,7 +163,15 @@ def contact(A, B, reach):
 
 
 class Bodies:
-    """長方形の物体の群れ。body = dict(name, x, y, angle, length, width, mass[, cd, cm, mu])、fixed = 動かない四角の並び"""
+    """長方形の物体の群れ。body = dict(name, x, y, angle, length, width, mass[, cd, cm, mu])、fixed = 動かない四角の並び。
+
+    船などの箱でない物体のために、次の列も使える(drift_ships.py が使う): cd_l・cm_l = 長さ方向だけの係数(省略すると cd・cm と
+    同じ)、draft = 喫水(省略すると箱の喫水)、group = 計算の回の番号(番号の違う物体は、互いにぶつからない)。fixed の open が 1 の
+    四角は、杭の桟橋のように、物体は止めるが水は通す。力の式を変えるときは、coefficient・tune・external などを差し替える。
+    """
+
+    KEEP = ("p", "angle", "half", "mass", "cd", "cm", "mu", "v", "spin", "area", "draft", "cb", "group", "size", "radius", "arm",
+            "water", "depth", "aground", "drag")          # 物体ごとの配列(keep が減らす)
 
     def __init__(self, bodies, fixed=(), points=6, iterations=12):
         def column(key, default=None):
@@ -176,19 +188,27 @@ class Bodies:
         self.mass = column("mass")
         if not ((self.half > 0).all() and (self.mass > 0).all()):
             raise ValueError("the length, width and mass of the bodies must be positive")
-        self.cd, self.cm, self.mu = column("cd", CD), column("cm", CM), column("mu", MU)
+        self.cd, self.cm = (np.stack([np.where(np.isnan(q), k, q), k], 1)              # (長さ方向, 幅方向)
+                            for q, k in ((column("cd_l", math.nan), column("cd", CD)), (column("cm_l", math.nan), column("cm", CM))))
+        self.mu, self.group = column("mu", MU), column("group", 0.0)
         self.v, self.spin = np.zeros((self.n, 2)), np.zeros(self.n)
         self.area = 4.0 * self.half[:, 0] * self.half[:, 1]
-        self.draft = self.mass / (RHO * self.area)
+        q, box = column("draft", math.nan), self.mass / (RHO * self.area)
+        self.draft = np.where(np.isnan(q), box, q)
+        self.cb = np.where(np.isnan(q), 1.0, box / self.draft)                         # 方形係数(排水量 ÷ 長さ × 幅 × 喫水)
+        if not ((self.draft > 0) & (self.cb <= 1.0 + 1e-6)).all():
+            raise ValueError("the draft must be positive and at least mass / (%g length width)" % RHO)
         self.size = np.sqrt(self.area)
         self.radius = np.hypot(self.half[:, 0], self.half[:, 1])
         self.fixed = [(float(b["x"]), float(b["y"]), math.cos(math.radians(float(b.get("angle") or 0))),
                        math.sin(math.radians(float(b.get("angle") or 0))), float(b["length"]) / 2, float(b["width"]) / 2) for b in fixed]
+        self.open = np.array([float(b.get("open") or 0) > 0 for b in fixed], bool)     # 水を通す四角
         self.iterations = iterations
         self._grid(points)
         self.water, self.depth = np.zeros((self.n, 2)), np.zeros(self.n)
         self.aground = np.ones(self.n)
         self.drag = np.zeros((self.n, 2))                 # 抗力(直前の step の平均。N。反作用に使う)
+        self.time = 0.0                                   # 時刻 (s)。step が進める
 
     def _grid(self, m):
         """物体の下の標本点。長さ方向(w = 0)・幅方向(w = 1)に走る m 本の線の、両端を含む m + 1 点(半分の長さ・幅を 1 とする)"""
@@ -205,8 +225,7 @@ class Bodies:
         """ok が真の物体だけを残す(格子の外へ出た物体の計算をやめる)"""
         self.names = [q for q, k in zip(self.names, ok) if k]
         self.n = len(self.names)
-        for k in ("p", "angle", "half", "mass", "cd", "cm", "mu", "v", "spin", "area", "draft", "size", "radius", "arm",
-                  "water", "depth", "aground", "drag"):
+        for k in self.KEEP:
             setattr(self, k, getattr(self, k)[ok])
 
     def window(self, x0, y0, dx, dy, nx, ny):
@@ -228,12 +247,16 @@ class Bodies:
         d = np.hypot(q[:self.n, None, 0] - q[:, 0], q[:self.n, None, 1] - q[:, 1])
         near = d < r[:self.n, None] + r + SHADE * self.size[:, None]
         near[np.arange(self.n), np.arange(self.n)] = False
+        near[:, :self.n] &= self.group[:, None] == self.group
         return np.nonzero(near)
 
     def _open(self, shapes, near, side):
         """線(帯)の上流側の面のすぐ外に、別の物体があれば 0、なければ 1。side は長さ方向・幅方向の相対流速の符号(物体 × 2)"""
         q = np.array(shapes)[:, :, None]
         a, b = near
+        if self.open.any():                               # 水を通す四角は、陰を作らない
+            shade = ~np.concatenate([np.zeros(self.n, bool), self.open])[b]
+            a, b = a[shade], b[shade]
         (xa, ya, ca, sa), (xb, yb, cb, sb, bx, by) = q[a, :4].transpose(1, 0, 2), q[b].transpose(1, 0, 2)
         out = np.ones((self.n, 2, self.m))
         for w in (0, 1):
@@ -244,6 +267,20 @@ class Bodies:
                 dx, dy = xa + ca * lx - sa * ly - xb, ya + sa * lx + ca * ly - yb
                 np.minimum.at(out[:, w], a, 1.0 - ((np.abs(cb * dx + sb * dy) <= bx) & (np.abs(-sb * dx + cb * dy) <= by)))
         return out
+
+    # 箱でない物体のために、差し替えられる所(箱では、一定の係数を使い、ほかは何もしない)
+    def coefficient(self, h, rel):
+        """帯ごとの抗力係数(物体 × 向き × 線)。h は線の上の点の水深、rel は物体の軸で見た相対流速(長さ方向, 幅方向)"""
+        return self.cd[:, :, None]
+
+    def tune(self, h, e, z):
+        """標本点(物体 × 向き × 線 × 点)の水深・水面・地面から、付加質量の係数 cm などを直す"""
+
+    def external(self, F, T):
+        """水と地面のほかから受ける力・モーメント(係留索など)を、F・T に足す"""
+
+    def note(self, t):
+        """run が記録するたびに呼ばれる"""
 
     def forces(self, flow, shapes=None, near=None):
         """水と地面から受ける力 (N)・モーメント (N m)・押しのけている水の質量 (kg)・抗力 (N)"""
@@ -262,13 +299,14 @@ class Bodies:
         seg = r * 0.5 * (lo + np.minimum(hi, d0)) + (1.0 - r) * d0
         dm = seg.mean(3)                                  # 線に沿う平均
         mean = dm.mean((1, 2))
-        mw = RHO * self.area * mean
+        mw = RHO * self.area * mean * self.cb
         wd = d * self.wt                                  # 流速の平均の重み
         w = 1.0 / np.maximum(wd.sum(3), H_DRY)
         us, vs = (u * wd).sum(3) * w, (v * wd).sum(3) * w
         w = (1.0 / np.maximum(2 * m * mean, H_DRY))[:, None, None]
         self.water = np.stack([(us * dm * w).sum((1, 2)), (vs * dm * w).sum((1, 2))], 1)
         self.depth = (h * self.wt).sum(3).mean((1, 2))
+        self.tune(h, e, z)
         up = np.maximum(self.mass - mw, 0.0)              # 水に支えられていない質量
         self.aground = up / self.mass
         # 水面の傾き(付加質量を含む): 線ごとに d dη を積分する。乾いた端の水面は、水のある端より高くしない(岸で静水が押さない)
@@ -276,7 +314,7 @@ class Bodies:
         de, dry = np.diff(e, axis=3), h <= H_DRY
         de = np.where(dry[..., 1:], np.minimum(de, 0.0), de)
         de = np.where(dry[..., :-1], np.maximum(de, 0.0), de)
-        f = -self.cm[:, None, None] * RHO * G * width * (seg * de).sum(3)
+        f = -(self.cm * self.cb[:, None])[:, :, None] * RHO * G * width * (seg * de).sum(3)
         # 地面の傾き
         f -= (up * G / m)[:, None, None] * (z[..., -1] - z[..., 0]) / (2.0 * self.half[:, :, None])
         # 抗力: 線(帯)ごとの、物体の軸で見た相対流速(中央の、回転による動きを含む)
@@ -288,7 +326,7 @@ class Bodies:
         rel[0][:, 0] += np.where(wet[:, 0], self.spin[:, None] * off[:, 0], 0.0)
         rel[1][:, 1] -= np.where(wet[:, 1], self.spin[:, None] * off[:, 1], 0.0)
         face = np.stack([rel[0][:, 0], rel[1][:, 1]], 1)  # 面に直角な成分
-        q = 0.5 * RHO * self.cd[:, None, None] * width * d.max(3) * np.hypot(*rel) * face
+        q = 0.5 * RHO * self.coefficient(h, rel) * width * d.max(3) * np.hypot(*rel) * face
         if near[0].size:
             q = q * self._open(shapes, near, np.sign(face.mean(2)))
         f += q
@@ -297,27 +335,37 @@ class Bodies:
         (fl, fb), (ql, qb) = f.sum(2).T, q.sum(2).T
         return np.stack([c * fl - s * fb, s * fl + c * fb], 1), T, mw, np.stack([c * ql - s * qb, s * ql + c * qb], 1)
 
-    def step(self, flow, dt):
-        """dt 秒進める。1 回の移動が、物体のいちばん短い辺の STEP 倍を超えないように分ける"""
+    def substeps(self, dt):
+        """dt 秒を分ける数。1 回の移動が、物体のいちばん短い辺の STEP 倍を超えないようにする"""
         fast = max(np.hypot(*self.v.T).max(), np.hypot(*self.water.T).max())
-        sub = min(20, max(1, math.ceil(dt * fast / (STEP * 2.0 * self.half.min()))))
+        return min(20, max(1, math.ceil(dt * fast / (STEP * 2.0 * self.half.min()))))
+
+    def step(self, flow, dt):
+        """dt 秒進める"""
+        sub = self.substeps(dt)
         self.drag[:] = 0.0
         for _ in range(sub):
             shapes = self._shapes()
             near = self._pairs(shapes)
             F, T, mw, drag = self.forces(flow, shapes, near)
+            self.external(F, T)
             self.drag += drag / sub
             dts = dt / sub
-            M = self.mass + (self.cm - 1.0) * mw
+            Ml, M = (self.mass + (self.cm[:, k] - 1.0) * mw for k in (0, 1))              # 付加質量を含む、長さ方向・幅方向の質量
             inertia = M * (self.half ** 2).sum(1) / 3.0
             self.v += dts * F / M[:, None]
+            dm = 1.0 / Ml - 1.0 / M
+            if dm.any():                                  # 長さ方向は、幅方向と質量が違う分を足す
+                axis = np.stack([np.cos(self.angle), np.sin(self.angle)], 1)
+                self.v += (dts * dm * (axis * F).sum(1))[:, None] * axis
             self.spin += dts * T / inertia
-            push = self._solve(dts, 1.0 / M, 1.0 / inertia, self.mu * np.maximum(self.mass - mw, 0.0) * G * dts, shapes, near)
+            push = self._solve(dts, 1.0 / M, dm, 1.0 / inertia, self.mu * np.maximum(self.mass - mw, 0.0) * G * dts, shapes, near)
             self.p += dts * self.v + push
             self.angle += dts * self.spin
+            self.time += dts
 
-    def _solve(self, dt, im, ii, fric, shapes, near):
-        """床の摩擦と接触の撃力で速度を直し、重なりを戻す移動 (m) を返す"""
+    def _solve(self, dt, im, dm, ii, fric, shapes, near):
+        """床の摩擦と接触の撃力で速度を直し、重なりを戻す移動 (m) を返す。im は質量の逆数、dm は長さ方向の逆数と im の差"""
         n = self.n
         con = []
         for a, b in zip(near[0].tolist(), near[1].tolist()):
@@ -332,13 +380,42 @@ class Bodies:
                 con.append([a, b, nx, ny, px - shapes[a][0], py - shapes[a][1], px - shapes[b][0], py - shapes[b][1], gap, small, 0.0, 0.0])
         nf = len(shapes) - n
         V = [[self.v[i, 0], self.v[i, 1], self.spin[i]] for i in range(n)] + [[0.0, 0.0, 0.0] for _ in range(nf)]
-        IM, II = im.tolist() + [0.0] * nf, ii.tolist() + [0.0] * nf
+        IM, DM, II = (q.tolist() + [0.0] * nf for q in (im, dm, ii))
+
+        def kick(i, jx, jy, jz):
+            """物体 i に、撃力 (jx, jy) と、そのモーメント jz を加える"""
+            w = V[i]
+            w[0] += jx * IM[i]
+            w[1] += jy * IM[i]
+            w[2] += jz * II[i]
+            if DM[i]:
+                c, s = shapes[i][2:4]
+                q = DM[i] * (c * jx + s * jy)
+                w[0] += q * c
+                w[1] += q * s
+
         pre = []
         for a, b, nx, ny, ax, ay, bx, by, gap, *_ in con:
             ra, rb = ax * ny - ay * nx, bx * ny - by * nx
             ta, tb = ax * nx + ay * ny, bx * nx + by * ny               # 接線 (−ny, nx) の腕
-            pre.append((ra, rb, ta, tb, 1.0 / (IM[a] + IM[b] + II[a] * ra * ra + II[b] * rb * rb),
-                        1.0 / (IM[a] + IM[b] + II[a] * ta * ta + II[b] * tb * tb), -max(gap, 0.0) / dt))
+            dn = sum(DM[k] * (nx * shapes[k][2] + ny * shapes[k][3]) ** 2 for k in (a, b))
+            pre.append((ra, rb, ta, tb, 1.0 / (IM[a] + IM[b] + II[a] * ra * ra + II[b] * rb * rb + dn),
+                        1.0 / (IM[a] + IM[b] + II[a] * ta * ta + II[b] * tb * tb + (DM[a] + DM[b] - dn)), -max(gap, 0.0) / dt))
+        if any(DM):                                       # 船の、2 点で当たる組は、2 点の撃力をまとめて解いた値から始める(船首で当たると、
+            for (k, p), (l, q) in zip(zip(con, pre), zip(con[1:], pre[1:])):       # 2 点が船の長さに比べて近く、1 点ずつでは収束が遅い)
+                a, b, nx, ny = k[:4]
+                if l[:2] == [a, b] and (DM[a] or DM[b]):
+                    va, vb = V[a], V[b]
+                    c = (p[0] - q[0]) * (II[a] * p[0]) + (p[1] - q[1]) * (II[b] * p[1])
+                    k1, k2, k3 = 1.0 / p[4], 1.0 / q[4], 1.0 / p[4] - c                 # 2 点の、自分と相手への効き方
+                    g, h = (w[6] - (vb[0] - va[0]) * nx - (vb[1] - va[1]) * ny - vb[2] * w[1] + va[2] * w[0] for w in (p, q))
+                    det = k1 * k2 - k3 * k3
+                    g, h = (k2 * g - k3 * h) / det, (k1 * h - k3 * g) / det
+                    if g > 0.0 and h > 0.0:
+                        for w, m, j in ((k, p, g), (l, q, h)):
+                            w[10] = j
+                            kick(a, -j * nx, -j * ny, -j * m[0])
+                            kick(b, j * nx, j * ny, j * m[1])
         floor = [[0.0, 0.0, 0.0] for _ in range(n)]
         rub = [i for i in range(n) if fric[i] > 0.0]
         for _ in range(self.iterations if con else 1):
@@ -346,13 +423,15 @@ class Bodies:
                 w, J, lim = V[i], floor[i], fric[i]
                 ox, oy, oz = J
                 jx, jy = ox - w[0] / IM[i], oy - w[1] / IM[i]
+                if DM[i]:
+                    c, s = shapes[i][2:4]
+                    q = (1.0 / IM[i] - 1.0 / (IM[i] + DM[i])) * (c * w[0] + s * w[1])
+                    jx, jy = jx + q * c, jy + q * s
                 q = math.hypot(jx, jy)
                 if q > lim:
                     jx, jy = jx * lim / q, jy * lim / q
                 jz = min(lim * self.arm[i], max(-lim * self.arm[i], oz - w[2] / II[i]))
-                w[0] += (jx - ox) * IM[i]
-                w[1] += (jy - oy) * IM[i]
-                w[2] += (jz - oz) * II[i]
+                kick(i, jx - ox, jy - oy, jz - oz)
                 J[:] = jx, jy, jz
             for k, (ra, rb, ta, tb, mn, mt, bias) in zip(con, pre):
                 a, b, nx, ny = k[0], k[1], k[2], k[3]
@@ -360,21 +439,13 @@ class Bodies:
                 old = k[10]
                 k[10] = max(0.0, old + mn * (bias - (vb[0] - va[0]) * nx - (vb[1] - va[1]) * ny - vb[2] * rb + va[2] * ra))
                 j = k[10] - old
-                va[0] -= j * nx * IM[a]
-                va[1] -= j * ny * IM[a]
-                va[2] -= j * ra * II[a]
-                vb[0] += j * nx * IM[b]
-                vb[1] += j * ny * IM[b]
-                vb[2] += j * rb * II[b]
+                kick(a, -j * nx, -j * ny, -j * ra)
+                kick(b, j * nx, j * ny, j * rb)
                 old, lim = k[11], MU_BODY * k[10]
                 k[11] = min(lim, max(-lim, old - mt * ((va[0] - vb[0]) * ny + (vb[1] - va[1]) * nx + vb[2] * tb - va[2] * ta)))
                 j = k[11] - old
-                va[0] += j * ny * IM[a]
-                va[1] -= j * nx * IM[a]
-                va[2] -= j * ta * II[a]
-                vb[0] -= j * ny * IM[b]
-                vb[1] += j * nx * IM[b]
-                vb[2] += j * tb * II[b]
+                kick(a, j * ny, -j * nx, -j * ta)
+                kick(b, -j * ny, j * nx, j * tb)
         for i in range(n):
             self.v[i], self.spin[i] = V[i][:2], V[i][2]
         push = np.zeros((n, 2))
@@ -440,10 +511,11 @@ def inside(shape, px, py):
 def run(param, bodies, fixed=(), reaction=False, every=0.0, watch=None):
     """param のケースを最後まで進めながら物体を動かし、(時刻ごとの記録, Bodies) を返す。
 
-    every: 記録の間隔 (s。0 なら毎ステップ)。watch(model, bodies) は毎ステップの後に呼ぶ関数(検証・表示用)。
+    bodies: 物体の辞書の並びか、作っておいた Bodies(drift_ships.py の船など。fixed は使わない)。every: 記録の間隔 (s。0 なら
+    毎ステップ)。watch(model, bodies) は毎ステップの後に呼ぶ関数(検証・表示用)。
     中心が格子の外へ出た物体は、そこで計算をやめる(記録もそこまで。最後の物体が出たら、粗度を元に戻す)。
     """
-    B = Bodies(bodies, fixed)
+    B = bodies if isinstance(bodies, Bodies) else Bodies(bodies, fixed)
     rows = []
     with ENCflow(param) as m:
         (dy, dx), (yo, xo), (ny, nx) = m.grid_spacing, m.grid_origin, m.grid_shape
@@ -457,17 +529,19 @@ def run(param, bodies, fixed=(), reaction=False, every=0.0, watch=None):
         B._grid(int(min(24, max(6, math.ceil(2.0 * B.half.max() / min(dx, dy))))))
         X, Y = np.meshgrid(x0 + np.arange(nx) * dx, y0 + np.arange(ny) * dy)
         solid = np.zeros((ny, nx), bool)
-        for q in B.fixed:
-            solid |= inside(q, X, Y)
+        for q, through in zip(B.fixed, B.open):
+            if not through:
+                solid |= inside(q, X, Y)
         rough = m.get2d(VAR_MANNING_N) if reaction else None      # 元の粗度
 
         def record():
             for i in range(B.n):
                 rows.append((m.time, B.names[i], B.p[i, 0], B.p[i, 1], math.degrees(B.angle[i]), B.v[i, 0], B.v[i, 1],
                              math.degrees(B.spin[i]), B.water[i, 0], B.water[i, 1], B.depth[i], B.aground[i]))
+            B.note(m.time)
 
         record()
-        t_next = m.time + every
+        B.time, t_next = m.time, m.time + every
         while m.time < m.end_time - 0.5 * m.time_step:
             dt = m.time_step
             m.update()
@@ -492,11 +566,27 @@ def run(param, bodies, fixed=(), reaction=False, every=0.0, watch=None):
     return rows, B
 
 
+def write_rows(path, rows):
+    """run の記録を CSV に書く"""
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(CSV_COLUMNS)
+        for r in rows:
+            w.writerow(["%.6g" % r[0], r[1]] + ["%.6f" % q for q in r[2:]])
+
+
+def report(B):
+    """物体の最後の位置と速さを端末に出す"""
+    for i in range(B.n):
+        print("body %s: x %.3f, y %.3f, angle %.1f deg, speed %.3f m/s, %.0f %% of the weight on the bed"
+              % (B.names[i], B.p[i, 0], B.p[i, 1], math.degrees(B.angle[i]), math.hypot(*B.v[i]), 100.0 * B.aground[i]))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Example of rigid rectangular bodies drifting in ENCflow through BMI (developer.md, section 258).")
     ap.add_argument("param", help="parameter file of the case")
     ap.add_argument("bodies", help="CSV of the bodies: name,x,y,angle,length,width,mass[,cd,cm,mu]")
-    ap.add_argument("--fixed", help="CSV of fixed rectangles: x,y,angle,length,width")
+    ap.add_argument("--fixed", help="CSV of fixed rectangles: x,y,angle,length,width[,open]")
     ap.add_argument("--reaction", action="store_true", help="return the drag to the flow as extra roughness under the bodies")
     ap.add_argument("--csv", default="drift.csv", help="output (default: drift.csv)")
     ap.add_argument("--every", type=float, default=0.5, help="output interval (s)")
@@ -506,14 +596,8 @@ def main(argv=None):
     except (BmiError, OSError, KeyError, ValueError) as e:
         print("drift_bodies: %s: %s" % (type(e).__name__, e), file=sys.stderr)
         return 1
-    with open(a.csv, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(CSV_COLUMNS)
-        for r in rows:
-            w.writerow(["%.6g" % r[0], r[1]] + ["%.6f" % q for q in r[2:]])
-    for i in range(B.n):
-        print("body %s: x %.3f, y %.3f, angle %.1f deg, speed %.3f m/s, %.0f %% of the weight on the bed"
-              % (B.names[i], B.p[i, 0], B.p[i, 1], math.degrees(B.angle[i]), math.hypot(*B.v[i]), 100.0 * B.aground[i]))
+    write_rows(a.csv, rows)
+    report(B)
     return 0
 
 

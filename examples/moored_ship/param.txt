@@ -1,0 +1,53 @@
+!======================================================================
+! examples/moored_ship: 桟橋に係留した船の模型に、津波に見立てた往復流を当てる実験(米山ほか 2010)— 周期 85 秒、最大流速 255 mm/s
+!   縮尺 1/50 の水路(幅 7.5 m、水深 0.30 m)の、船を置いた平らな区間 10.5 m だけを計算する。両端の列で水を出し入れして、
+!   中央の流速を u = A sin(2πt/T) にする。船と係留索は、BMI で bmi/python/drift_ships.py が動かす(make run。README)
+!   このファイルは注釈付きの雛形。実際に使う param_<ケース>.txt は make_init.py が行を差し替えて書く
+!======================================================================
+&list_sysparam
+  dt = 0.05                 ! 時間刻み (s)。長波の速さ 1.7 m/s で、クーラン数は 0.17
+  t0 = 0
+  tt = 425                  ! 計算終了 (s)。実験と同じ 5 周期
+  dt_disp = 42.5
+  dt_file = 21.25           ! 分布の出力 (s)。1/4 周期おき
+  fn_geoinfo = '-'          ! 格子・地盤高・粗度(下の &list_geoinfo)
+  fn_initial = '-'          ! 初期条件(下の &list_initial)
+  fn_boundary = '-'         ! 両端の列での水の出し入れ(下の &list_bound_source)
+  fn_enc = '-'              ! 浅水流の計算の設定(下の &list_enc。既定)
+  dir_data = 'input'
+  dir_result = 'result'
+  f_output_mode = 2         ! bil(単精度バイナリ)
+  f_out_h = 1               ! 水深 H
+  f_out_u = 1               ! 流速 U・V
+  f_out_v = 1
+/
+
+&list_geoinfo
+  nx = 21
+  ny = 15
+  dx = 0.5
+  dy = 0.5
+  f_ztype = 0
+  z0 = 0                    ! 平らな床
+  f_masktype = 0
+  f_rntype = 0
+  rn0 = 0.010               ! Manning の粗度係数(滑らかな床。仮定)
+/
+
+&list_initial
+  f_htype = 3               ! 初期水位の分布。往復流の理論の t = 0 の水面(流速 0・加速度最大)に傾けておく
+  fn_hinit = 'level.txt'
+/
+
+&list_bound_edge            ! 四方の枠は壁(既定)
+/
+
+&list_bound_source          ! 西の端の列で水を入れ、同じ量を東の端の列で抜く(負のときは逆)
+  fn_src_cell(1) = 'west.txt'
+  fn_src_val(1) = 'q_west.txt'          ! 時刻 (min)、流量 (m3/s)
+  fn_src_cell(2) = 'east.txt'
+  fn_src_val(2) = 'q_east.txt'
+/
+
+&list_enc
+/

@@ -585,7 +585,8 @@
 | [高潮による貯木場からの材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
 | [津波・高潮・洪水による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)(+[流木](driftwood.md)・[潮位・海面](tide.md)) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[tsunami_debris](../../examples/tsunami_debris/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[test/bldgdebris](../../test/bldgdebris/README.md) |
 | [箱・コンテナなどの漂流(1 個ずつ追う)](#uc-drifting-boxes) | [外部連携(BMI)](../../bmi/README.md#漂流する物体の見本) | [tsunami_debris](../../examples/tsunami_debris/README.md)<br>[test/bmi_drift](../../test/bmi_drift/README.md) |
-| [船・車両などの漂流と衝突(個々の物体)](#uc-floating-objects) | 未対応 | — |
+| [船の漂流と係留(1 隻ずつ追う)](#uc-ships) | [外部連携(BMI)](../../bmi/README.md#船の漂流と係留の見本) | [moored_ship](../../examples/moored_ship/README.md)<br>[test/bmi_drift](../../test/bmi_drift/README.md) |
+| [車両の漂流、漂流物の衝突の力](#uc-floating-objects) | 未対応 | — |
 
 **要点**
 
@@ -635,9 +636,16 @@
 - 箱の水槽実験との比べでは、岸へ向かう動きは合い、引き波で戻る動きと横への広がりの幅は合わない
   ([例題](../../examples/tsunami_debris/README.md#箱を-1-個ずつ動かすbmi))。
 
-<a id="uc-floating-objects"></a>**船・車両などの漂流と衝突(個々の物体)**
-- 計画中(外部連携): 四角い物体の見本([箱・コンテナなどの漂流](#uc-drifting-boxes))に、船では向きごとの抗力・係留が切れる条件・風、
-  車では浮き始めと浸水を足す必要がある。
+<a id="uc-ships"></a>**船の漂流と係留(1 隻ずつ追う)**
+- 箱の見本を船に広げた `drift_ships.py` を、BMI で流れの計算とつなぐ。向きと水深で変わる抗力と付加質量、係留索の張力と切断、座礁までを
+  解く。風、横倒しと浸水、防舷材の反力は入らない。
+- 係留中の船は `--reaction` を付けずに計算する(付けると、力の一部を二重に数える)。綱の張力は安全側の見積もりにならない
+  (模型の実験で計測の 0.5〜0.9 倍。[例題](../../examples/moored_ship/README.md#張力が小さく出る理由))。
+- 流された船の行き先は、初めの位置と向きのわずかな違いで変わる。1 回の計算で言い当てようとせず、条件を振って幅を見る。
+
+<a id="uc-floating-objects"></a>**車両の漂流、漂流物の衝突の力**
+- 計画中(外部連携): 車両では、浮き始めと、水が車の中に入るまでの浮力を、四角い物体の見本([箱・コンテナなどの漂流](#uc-drifting-boxes))に
+  足す必要がある。
 - 今できること: 流木と瓦礫の到達・堆積のマップと流体力([流木を伴う洪水・土石流](#uc-driftwood)、
   [家屋の破壊と瓦礫](#uc-building-debris))。衝撃力は後処理。
 
@@ -648,6 +656,7 @@
 | [高潮・津波の遡上](#uc-surge-runup) | [潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[monai_valley](../../examples/monai_valley/README.md)<br>[okushiri_tsunami](../../examples/okushiri_tsunami/README.md)<br>[tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_debris](../../examples/tsunami_debris/README.md)<br>[tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[timberyard](../../examples/timberyard/README.md)<br>[coastal_salinity_recovery](../../examples/coastal_salinity_recovery/README.md)<br>[test/tide](../../test/tide/README.md) |
 | [津波による家屋の破壊と瓦礫](#uc-building-debris) | [家屋破壊・瓦礫](bldgdebris.md)+[潮位・海面](tide.md) | [tsunami_town](../../examples/tsunami_town/README.md)<br>[tsunami_debris](../../examples/tsunami_debris/README.md) |
 | [津波に流される箱・コンテナ(1 個ずつ追う)](#uc-drifting-boxes) | [外部連携(BMI)](../../bmi/README.md#漂流する物体の見本) | [tsunami_debris](../../examples/tsunami_debris/README.md)<br>[test/bmi_drift](../../test/bmi_drift/README.md) |
+| [津波で動く船と係留索の張力(1 隻ずつ追う)](#uc-ships) | [外部連携(BMI)](../../bmi/README.md#船の漂流と係留の見本) | [moored_ship](../../examples/moored_ship/README.md)<br>[test/bmi_drift](../../test/bmi_drift/README.md) |
 | [海岸林による津波の減勢](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗)+[潮位・海面](tide.md) | [tsunami_mangrove](../../examples/tsunami_mangrove/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_treeloss](../../examples/tsunami_treeloss/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
 | [津波による海岸林の木の流出](#uc-tree-loss) | [木の流出と倒伏](vegloss.md)+[土砂・地形変化](geomorph.md)+[境界条件](boundary.md) | [tsunami_treeloss](../../examples/tsunami_treeloss/README.md) |
 | [高潮による貯木場の材木の流入](#uc-timberyard) | [流木](driftwood.md)+[潮位・海面](tide.md) | [timberyard](../../examples/timberyard/README.md) |
