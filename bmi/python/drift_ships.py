@@ -427,7 +427,7 @@ def main(argv=None):
     ap.add_argument("--reaction", action="store_true", help="return the drag to the flow as extra roughness under the bodies")
     ap.add_argument("--trials", type=int, default=0, help="number of trials with random starts, headings and coefficients (columns spread, turn, vary)")
     ap.add_argument("--seed", type=int, default=1, help="seed of the random numbers of the trials (default: 1)")
-    ap.add_argument("--map", help="write MAP_pass.bil and MAP_stop.bil: share of the trials in which a ship passed over a cell or came to rest on it")
+    ap.add_argument("--map", help="write MAP_pass.bil and MAP_stop.bil: share of the trials in which a ship passed over a cell, or lay aground on it at the end")
     ap.add_argument("--csv", default="drift.csv", help="output of the motion (default: drift.csv)")
     ap.add_argument("--tension", default="tension.csv", help="output of the line tensions (default: tension.csv)")
     ap.add_argument("--every", type=float, default=0.5, help="output interval (s)")
