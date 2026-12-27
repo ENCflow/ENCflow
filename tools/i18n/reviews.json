@@ -3099,6 +3099,87 @@
       "reviewed_on": "2026-12-02"
     },
     {
+      "source": "examples/drifting_ships/README.md",
+      "target": "examples/drifting_ships/en/README.md",
+      "source_sha256": "c06ab8db6d5f55c6d8d9748e69b24e56b38ad55b9660fd75465f7bf89d382ce4",
+      "target_sha256": "ca29503c7d5dda565939cb762a23893b88b79ed6655e245bd493387281a073c0",
+      "reviewer": "Claude (AI assistant; compared the Japanese and English text and the numbers)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "examples/drifting_ships/figs/debris.webp",
+      "target": "examples/drifting_ships/en/figs/debris.webp",
+      "source_sha256": "cb9eec53173c78e17573249cc659700c97c244d2e3b12a5eaa4399f8207b0981",
+      "target_sha256": "71a97b19a8d3358c2dc136c98a189112f48f9061d835a7abedacfbe751638172",
+      "reviewer": "Claude (AI assistant; compared the labels of the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "examples/drifting_ships/figs/flow.svg",
+      "target": "examples/drifting_ships/en/figs/flow.svg",
+      "source_sha256": "70bc0232e1a57ae67b32bc29f8db388a2160e488aed3ccda4a5582b9ea37def0",
+      "target_sha256": "48c3cb02a74f26d5a2826028e2a4e0a1e3a24fcfb3fabd76ede8889bf9fa9597",
+      "reviewer": "Claude (AI assistant; compared the labels of the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "examples/drifting_ships/figs/grid.webp",
+      "target": "examples/drifting_ships/en/figs/grid.webp",
+      "source_sha256": "ba53fde189c386d9d34b6162e777fe13eb2a4e70b034df8414c257f5e7fa4d4d",
+      "target_sha256": "69fee56103f816ba4ca9645f9bf92ff6c54f12c9482c810d6a5b4b829669ff13",
+      "reviewer": "Claude (AI assistant; compared the labels of the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "examples/drifting_ships/figs/maps.webp",
+      "target": "examples/drifting_ships/en/figs/maps.webp",
+      "source_sha256": "3642f0c93b08be143e535c6bb46b079154bafe51248af1b1109f1781c05c5d57",
+      "target_sha256": "68a82d0e10a3a7c5c287d393d421ade97096a61a725fec3c092cd265ec1adcb9",
+      "reviewer": "Claude (AI assistant; compared the labels of the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "examples/drifting_ships/figs/place.webp",
+      "target": "examples/drifting_ships/en/figs/place.webp",
+      "source_sha256": "fb7da70ad44fe3f5e7e4c69cee8dd391d51e11491515ad9e5c5e4a07f0c8bff5",
+      "target_sha256": "c9094ab2d013f05d74bb21d39dbbd86aaeb8dc8a2f1822bd3eb2f00419ca7c55",
+      "reviewer": "Claude (AI assistant; compared the labels of the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "examples/drifting_ships/figs/setup.svg",
+      "target": "examples/drifting_ships/en/figs/setup.svg",
+      "source_sha256": "85789a2a07144acaaf8d5d27698f3910678d934c814455aa4744b21f4486ecdb",
+      "target_sha256": "ad99327d47e079c84d777db1180d6ec7e02a38dc40fb505d69ee7f39c09364ce",
+      "reviewer": "Claude (AI assistant; compared the labels of the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "examples/drifting_ships/figs/share.svg",
+      "target": "examples/drifting_ships/en/figs/share.svg",
+      "source_sha256": "9f4cacd324fde206cbd1f76e900adc37c76ff3337ba6093141f37289e87fbab0",
+      "target_sha256": "7fd598afc83519d04c5f7a2dc33fdc771d5ac736cbbdea542f87d629d08c3eb8",
+      "reviewer": "Claude (AI assistant; compared the labels of the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "examples/drifting_ships/figs/tracks.webp",
+      "target": "examples/drifting_ships/en/figs/tracks.webp",
+      "source_sha256": "eaf8ea0cc1bf7b0f030e5e82f8d4c5b88cdef3e13d3e4fb02ba83619f1d3766a",
+      "target_sha256": "46679a3ee27cedfce45deb600eb29806b5480c3c6c7fea75b9de34dbaaba74ff",
+      "reviewer": "Claude (AI assistant; compared the labels of the Japanese and English figures side by side)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
       "source": "examples/ea_2d_benchmark/README.md",
       "target": "examples/ea_2d_benchmark/en/README.md",
       "source_sha256": "e5663421fedf9010e0581bd886b82a282a93c6174c4976e51eccd836a951e916",
