@@ -401,20 +401,20 @@
     {
       "source": "docs/users_guide/gwflow.md",
       "target": "docs/en/users_guide/gwflow.md",
-      "source_sha256": "e5450d3646b6311d28da5240134f1f8f71538cc10461daa5e55ab6c2c74610ba",
-      "target_sha256": "6d24f10f0ae4fae58e83732ca9fecb6466dbdafd8134f0f01c8fe258bff112de",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the new section on the thin cutoff wall (parameters, input, figure, notes, start-up messages), the rows and bullets that refer to it, and the links to the verification case and the example",
+      "source_sha256": "0242d1adaa2cde54593e95f76e6f322c6da4f9e9729bf7bc038daa9babc5d4a2",
+      "target_sha256": "64db5b4e13ba1d3b9fcb188fad37d2678607728ca4ee22ddddf1223798aedb9f",
+      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the entry of the example subsurface_dam, the limit on vertical flow, and the sentence on what has been compared with measurements",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/gwflow_models.md",
       "target": "docs/en/users_guide/gwflow_models.md",
-      "source_sha256": "4df319c6e247e2d344da3f70fbd34d40d4f443721e52784ad682e226aaf4fa43",
-      "target_sha256": "11824e8bbb19f9e5311bb340ee4513cbfad9d9632ba32920c2ab31b04f7ce4cb",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the new section 10 on the thin cutoff wall (general theory, implementation, oblique walls, use, limits; every formula and value), the renumbered sections, the rows of the limits and verification tables, the references, and the number of the development-record section",
+      "source_sha256": "ee27d06b978f799ae6ef9b15a91abae04f35bf5c5cf97a9f2089ff168a4118e2",
+      "target_sha256": "c3cc724359c01bef8715015c3f15f508b3a282beb4033e8b8f0b1bf5cfb1670d",
+      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: section 10 (rules for reading tides across a wall, vertical flow, the two steps of use, limits, verification), its row in the table of section 12, and the new references; same values, formulas and links",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/hydraulics.md",
@@ -572,11 +572,11 @@
     {
       "source": "docs/users_guide/salt_models.md",
       "target": "docs/en/users_guide/salt_models.md",
-      "source_sha256": "314119324dd332ba79b193214033f25556928beefcf66287db6d4babbba13910",
-      "target_sha256": "85962cfb7d626e357f8ac5590f72ae79668ed6ff2583e5171404cdd3ad43467e",
-      "reviewer": "Claude (AI assistant); compared the changed parts: the factor of the thin cutoff wall for the salt zone, the rows on cutoff walls, one section number and the number of the development-record section",
+      "source_sha256": "ccf81e75140862bdb261eeeb9d95db09ee79d7feeccdf973071fd1a6ee546a96",
+      "target_sha256": "8daecd504c13c55452c6af90f1d092b666619ecde6aeb4aa750251c66dcdbe28",
+      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the bullet on vertical flow and the tidal method in section 2, the row on vertical flow in the table of limits, and the new reference",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/sediment.md",
@@ -644,11 +644,11 @@
     {
       "source": "docs/users_guide/tide.md",
       "target": "docs/en/users_guide/tide.md",
-      "source_sha256": "c991529a55beb996c8ba3aa6acbf9c18b300631b8dc10537c5fa4a13529e6b94",
-      "target_sha256": "a6aa9f42248dcfd2be70474681640e133a719020e9e92ee490d811745d36b87d",
-      "reviewer": "Claude (AI assistant; after merging main, compared the lines added for the example delaware_tide in both languages)",
+      "source_sha256": "39fcdad3184ca38305bbb7a237b5a0054eed311ce5554249ce8e6a14a2dfdba1",
+      "target_sha256": "65124bcf717ea2134e3576aa89764571674d1a517b8be103e58bed0b96593f80",
+      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the sentence on the tide across a leaking cutoff wall",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/time.md",
@@ -671,9 +671,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "8190e5281b7def038152e149562f9a6cded8bce1729897307806e0f877ef7df7",
-      "target_sha256": "84d47b64496933af6d36d34feb6c7fe36b302f2a98ae2ba5a30ee4085d50fb58",
-      "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
+      "source_sha256": "d6583e86cb20971326d9e33bbb7d8f2e2448dbeb8def771a909f614e9193f7a5",
+      "target_sha256": "fa91a18375d43d1af40296e13a204f49b79128b2e73870b792289e9fb0d2ea96",
+      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the bullet on giving the sea level or observed groundwater levels to stage cells",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -752,9 +752,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "e1884f8fcc1909b764089a0547f384531d5cd2ab1ec21b461345a7ee94183443",
-      "target_sha256": "052562191fb7f1d4ef8280e5813cc65f79df04291118a7180eec413238cb3dc8",
-      "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
+      "source_sha256": "956e2f533a61d50341989cc4c0f639c91b914fcf2d270a5fa036824d3de4a53b",
+      "target_sha256": "875d62ba4582ad6024ccfef1865df1895fec283c83e2755801f7b5e07f825c2c",
+      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the introduction of section 3 and the row of the subsurface dam in Okinawa",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -1049,9 +1049,9 @@
     {
       "source": "examples/README.md",
       "target": "examples/README.en.md",
-      "source_sha256": "c18feb8e21cc80d4378e8eca98c4a510ad10658e8c69bead359572db7d9ee307",
-      "target_sha256": "bd8a4a9a30160ec8f04486b711d84606edfac7b4b5df7d28517e3a1f764751a3",
-      "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
+      "source_sha256": "e8102cad531e50d1ebdf4eb6f233898c9c9926ab0e8607dfa1187a6732db123d",
+      "target_sha256": "ee8896b64c368c17075812580fb921ae2790be62d94dc9e20f6aa2e1db0e410e",
+      "reviewer": "Claude (AI assistant); compared the changed parts in both languages: the row of subsurface_dam and its line in the list of chained processes",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -6080,65 +6080,74 @@
     {
       "source": "examples/subsurface_dam/README.md",
       "target": "examples/subsurface_dam/en/README.md",
-      "source_sha256": "f63f517d9787f9ecd603f44bfc3d5709008fbc0a3b3592c083e8fe2b78f44a2f",
-      "target_sha256": "84a698450c107e2e3c79fcc6d77204c310fa958b64a07369ecfd160878d0ef92",
-      "reviewer": "Claude (AI assistant); wrote the English README from the Japanese one for the new example subsurface_dam and compared them section by section: same headings, bullets and table rows, and the same values, formulas and links",
+      "source_sha256": "ca877607d993a55f46056ac825bb8958a675b835e34fff49506f4137e1c39765",
+      "target_sha256": "2e694ceb2537544b98bc7e20a917d3219e4e489f88762f5aa1dfddcafb5e15dd",
+      "reviewer": "Claude (AI assistant); wrote both versions and compared them section by section: same headings, bullets, table rows and figures, and the same values, formulas and links",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/subsurface_dam/figs/map.webp",
       "target": "examples/subsurface_dam/en/figs/map.webp",
-      "source_sha256": "0f01639671af71efe9db1edafaebbdf18a8d4cd921b00ccabe159761d2b0ffc2",
-      "target_sha256": "cabfbcc9b3aa3b68006b2011ee9c1bcb27dcaea622c709cf3e53043b79d8c068",
+      "source_sha256": "7f510683c414d891e3abab1c72060b36d8aa7a0e738fb7fbab928c04767fac6d",
+      "target_sha256": "595618d810f3032250d0e888fa944225f6c1db1c44d4c6b4280c12af9f97d617",
       "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/subsurface_dam/figs/obs.svg",
       "target": "examples/subsurface_dam/en/figs/obs.svg",
-      "source_sha256": "798e8884e3a08013f7af0d9d1b53ed5f9105291cbbd4a897518885e1318d9915",
-      "target_sha256": "5bab97020445847cca1ea46f474a2cc7845479790be3519cf8c2514b08aeaa9a",
+      "source_sha256": "e29ab49656f0d66d77593f812622751d44b8b9c45ebb2cfeffed9064505681be",
+      "target_sha256": "fd742cc59a38fd2effce07555fda3083ed1e821a0d14a7297474cf0017b336fb",
       "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
-      "source": "examples/subsurface_dam/figs/opening.svg",
-      "target": "examples/subsurface_dam/en/figs/opening.svg",
-      "source_sha256": "955c525c583a819ec02f570ebc046c13d5c737c835e9ce03a8d58e9519e9efe8",
-      "target_sha256": "4fab0328eb9c9b48ab0e0be2b8f58a62088068410618298720ec9ef05294f51a",
+      "source": "examples/subsurface_dam/figs/pipe.svg",
+      "target": "examples/subsurface_dam/en/figs/pipe.svg",
+      "source_sha256": "9537db43796b45eb9441b67ccc60d1606c4bf82d8ee0f66580d3a3895c32f150",
+      "target_sha256": "3d9cf52598b9b1100a0ae21057402a876630e129f72f60eb0901aa6e3b968b6a",
       "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/subsurface_dam/figs/ratio.svg",
       "target": "examples/subsurface_dam/en/figs/ratio.svg",
-      "source_sha256": "3c27f7b9bf835c70ee24ccb67ca139c049a2033364bbc3423d51e977efd42965",
-      "target_sha256": "db652bee30ee94cd13909ac23d12e71bc2a67a3ea2ca3e4618b58927e0a82a35",
+      "source_sha256": "8d3d9ae265818ea30cb687f8178986d5ad1ab451384da1efe0ef25f2971cbcdc",
+      "target_sha256": "8f811ba707f2b3239fd5c1cb56ece4d40608b3cdd90a586683593f7f42ddf519",
       "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "examples/subsurface_dam/figs/seaward.svg",
+      "target": "examples/subsurface_dam/en/figs/seaward.svg",
+      "source_sha256": "90808af12a060117117534a3f7686f2c1394ac79c37429cc8cbc54221dffa270",
+      "target_sha256": "4d153a62fe8470af101ad72086f6779a4751ed17b2955a04d94505e874fcea15",
+      "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/subsurface_dam/figs/series.svg",
       "target": "examples/subsurface_dam/en/figs/series.svg",
-      "source_sha256": "72008062bd7db99bbcc15e4f1c48321b9ac4ae90adc248c37bd09ffc6513bc9f",
-      "target_sha256": "b892465e0c717e0c055ed8fdc0f79dcd03114c445043dc31e9ec694b483d5e5a",
+      "source_sha256": "8166d1577cc0b97da7d5111acaa07c39f1ed6c12e3b26741efc02bf91fc772cd",
+      "target_sha256": "c4aa3bcf9363356da33ce305c184b031508853b818c1e58dd6121fbb2b3198a7",
       "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/subsurface_dam/figs/setup.svg",
       "target": "examples/subsurface_dam/en/figs/setup.svg",
-      "source_sha256": "e9122895c6bcf046842ec0559b47ec9251e6c13995f86164cf138fc086a3d99d",
-      "target_sha256": "cfbf2cdee0b7ad493e9195c84f0aa98307f3dd47b4e046660d657c3c22fea023",
+      "source_sha256": "566a8346223d2eea15abe213f54ebf3656897d8b037f16a54605fc74c2b7c3ca",
+      "target_sha256": "29f1e463096b9d13e2a9c45821ca13dd9eab9160e2b862af1d6ccd1c2269666c",
       "reviewer": "Claude (AI assistant); both versions drawn by the example's plot_results.py from the same results and looked at",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/terminal_lake/README.md",
