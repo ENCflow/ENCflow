@@ -185,7 +185,7 @@ coefficient in parentheses.
   not fitted, are.
 - **In the inner channel (P7), the height and the arrival of the surges roughly agree.** The highest level is 3.9 cm in the measurement
   and 3.6 cm in the computation for the first surge, and 4.2 cm and 4.5 cm for the second. The second surge arrives at 24.5 s in the
-  measurement and at 23.7 s in the computation. During the drawdown, the measured level stays at about −2 to −2.5 cm from 16 to 21 s,
+  measurement and at 23.6 s in the computation. During the drawdown, the measured level stays between −1.5 and −2.6 cm from 16 to 21 s,
   while the computed level falls to −5.1 cm. It falls to −4.6 cm in the computation of the paper's authors, too.
 - **Behind the breakwater (P6), the velocity along x has the opposite sign from 22 to 27 s.** It points out to sea in the measurement and
   towards the shore in the computation.

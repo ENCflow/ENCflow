@@ -478,7 +478,8 @@ spreading is 1.5 m.
   ([Sensitivity](#sensitivity)).
 - **Effect of the boxes on the flow**: not included in the debris calculation and in the equation of motion of the group taken as one body (both use
   the flow without boxes). The reaction in the calculation that moves the boxes one by one is also an approximation: only the drag is replaced by
-  roughness.
+  roughness. For a box that is stopped by a fixed box, part of the force is counted twice, because the surface slope made by the returned drag also
+  pushes the box.
 - **Depth and velocity at the bore front**: the position of the front can be compared with measurements, but the depth and velocity where it hits
   the boxes were not measured. The result of the equation of motion of the boxes depends strongly on the flow there (Tables 8 and 11).
 
