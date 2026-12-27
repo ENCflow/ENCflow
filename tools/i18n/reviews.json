@@ -158,9 +158,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "d1eb65a62fed7092440e61467557d80fce8ce2a38dea37b6f335d03aa42daff2",
-      "target_sha256": "b82517382cfa1e25b177f5f346ace7da204603ef0800dd6f5be79e521b5df211",
-      "reviewer": "Claude (Claude Code session; merge of two reviewed changes: the comparison rules for cells that are not square and the new weights of f_advection_diagonal = 1; the merged rows and the recomputed values compared in both languages; the link to the development record renumbered in both)",
+      "source_sha256": "3026456de92ae87b483bdac041ba7adfb12766206c87f2b9e63b807834198ce5",
+      "target_sha256": "516e5c157558b8efc9e77f11bb55930e88d8b7208aa910390c2fd319e9adf230",
+      "reviewer": "Claude (Claude Code session; compared the new limitation bullet in section 4.4.5 with the Japanese original: numbers, settings, links)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
