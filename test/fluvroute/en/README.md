@@ -1,4 +1,4 @@
-# test/fluvroute — Two ways of distributing bed load (fluv_route): following the water flux carries the right amount of sand in the right direction where the depth varies, grows no checkerboard oscillation, and conserves volume
+# test/fluvroute — Two ways of distributing bed load (fluv_route): following the water flux carries the right amount of sand in the right direction where the depth varies, grows no checkerboard oscillation, conserves volume, and leaves no sand piled up at a free-outflow edge
 
 > English mirror of test/fluvroute/README.md. The Japanese file is the master copy.
 
@@ -6,10 +6,11 @@
 
 This case tests the two ways of distributing bed load over the edges of the 8 directions. `fluv_route = 1` distributes it
 along the water flux of the shallow-water edges, and `fluv_route = 0` by the transport direction and the geometric passage
-widths. The default is 1. The case compares the amount and the direction of the sand that the two ways carry in a uniform flow, in a channel
-with a step and in a straight channel of parabolic cross-section, compares the 2-cell checkerboard oscillation of the bed
-in a steep valley whose inflow is uneven across, and checks that a closed box conserves the sediment volume. The rules are
-in "Distribution of the bed load over the 8 directions" in
+widths. The default is 1. The case compares the amount and the direction of the sand that the two ways carry in a uniform
+flow, in a channel with a step and in a straight channel of parabolic cross-section, compares the 2-cell checkerboard
+oscillation of the bed in a steep valley whose inflow is uneven across, and checks that a closed box conserves the
+sediment volume. In steep straight channels it checks that the sand leaves through a free-outflow edge as it does in
+uniform flow and does not pile up at the outlet. The rules are in "Distribution of the bed load over the 8 directions" in
 [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) and in §3 of
 [the sediment transport supplement](../../../docs/en/users_guide/sediment.md).
 
@@ -20,8 +21,10 @@ channel of parabolic cross-section, following the water flux nearly keeps the sh
 lateral redistribution 0.0055 m), while the geometric way shifts sand to the deep side (0.0502 m). In the steep valley, the
 rms of the 2nd difference of the valley floor after 2 hours, in the stretch without the inlet and the downstream end, is
 0.0422 m with the geometric way and 0.0033 m when the water flux is followed. Near the two ends, the per-column rms reaches
-0.14 m on the inlet side and 0.035 m on the downstream side even when the water flux is followed. The closed box conserves
-the sediment volume to a relative 2.0e-13.
+0.14 m on the inlet side and 0.036 m on the downstream side even when the water flux is followed. The closed box conserves
+the sediment volume to a relative 2.0e-13. The beds of four steep channels (slopes 1/50 to 1/143) move by less than 11 mm, up to
+the outlet, during 20 hours of feeding the bed-load rate of uniform flow (for the one channel narrower than a cell, the value of
+its downstream half).
 
 **Contents**
 
@@ -51,6 +54,13 @@ uniform across (walls on the north and south edges) becomes 4 m deeper at x = 40
 parabola with a water surface 60 m wide and a depth of 2 m at the centre. The channel runs straight along the grid, and it is
 deepened before the downstream end to hold the sand that leaves.
 
+![Setup: plan of the four steep straight channels](figs/setup_steep.svg)
+
+**Figure 3** Plan of the steep channels (steep1 and steepm1). Four straight channels lie side by side: three are one cell
+(10 m) wide and differ only in slope, and one is a river 4 m wide, narrower than a cell (`fn_width`). The depth is that of uniform
+flow with the same bed shear stress in every channel. All four flows are fast enough to pass the free-outflow edge at their own
+speed (see Theory).
+
 | Item | uni0, uni1 | cross0, cross1 | box1 |
 |---|---|---|---|
 | Domain | 1200 m × 180 m (60 × 9 cells, Δx = 20 m) | 2000 m × 300 m (100 × 15 cells, Δx = 20 m) | 400 m × 200 m (40 × 20 cells, Δx = 10 m) |
@@ -74,7 +84,18 @@ deepened before the downstream end to hold the sand that leaves.
 | Bed load | MPM, d50 = 2 mm, τ*c = 0.05, capacity feed, bed-slope direction correction (`fluv_slope = 1`) | MPM, d50 = 2 mm, τ*c = 0.05, capacity feed; no direction correction |
 | Time | Δt = 0.4 s, morphology updated every 2 s, 2 hours (40 hours of bed time with `morfac = 20`) | Δt = 0.25 s, morphology updated every 0.5 s, 1 hour (`morfac = 1`) |
 
-There are 9 configurations. The digit is the value of `fluv_route`; `cross0` refers to `param_cross0.txt` and
+| Item | steep1, steepm1 |
+|---|---|
+| Domain | 1000 m × 90 m (100 × 9 cells, Δx = 10 m); only the four channels in rows 2, 4, 6 and 8 are computed |
+| Terrain | channels of slope 1/50, 1/100, 1/143 and 1/100; the fourth is 4 m wide (the others 10 m) |
+| Roughness | n = 0.04 |
+| Soil thickness | 5 m |
+| Boundaries | Q = 1.5, 3.4, 5.1 and 1.3 m³/s from the west end of each channel, free outflow on the east edge |
+| Initial state | uniform-flow depths 0.15, 0.30, 0.43 and 0.30 m |
+| Bed load | Ashida–Michiue, τ*c = 0.05, equilibrium feed, bed-slope direction correction (`fluv_slope = 1`); grain size 10 mm in steep1, and an equal mixture of 5 mm and 20 mm in steepm1 (mixed sizes, `f_bedmix = 1`) |
+| Time | Δt = 0.25 s, morphology updated every step, 1 hour (20 hours of bed time with `morfac = 20`) |
+
+There are 11 configurations. The digit is the value of `fluv_route`; `cross0` refers to `param_cross0.txt` and
 `result_cross0/`.
 
 | Configuration | `fluv_route` | Check |
@@ -84,6 +105,7 @@ There are 9 configurations. The digit is the value of `fluv_route`; `cross0` ref
 | box1 | not written (the default, which becomes 1) | 3 |
 | step0, step1 | 0, 1 | 4 |
 | para0, para1 | 0, 1 | 5 |
+| steep1, steepm1 | 1 | 6 |
 
 ## Theory
 
@@ -145,6 +167,24 @@ of the discharge: the depth of an edge from a shallow cell to a deep cell is cap
 velocities of the 8 directions are combined. Following the water flux uses the discharge itself and is not affected by this
 lean.
 
+**The outlet of a steep channel.** When the bed-load rate of uniform flow is fed into a channel of uniform slope, depth and
+width, every section carries the same amount, so the bed does not move. The bed-slope term only multiplies the bed load of every
+edge that descends downstream by the same factor $`1 + \gamma S`$, so adding it changes nothing.
+
+```math
+G = q_b\,B\,(1 + \gamma S),
+\qquad
+\gamma = \sqrt{\frac{\tau_{*c}}{\mu_s\,\mu_k\,\tau_*}}
+```
+
+A free-outflow edge has no cell outside, so the slope at its face is taken from the edge one cell inside in the direction normal
+to the boundary (the same bed is assumed to continue outside; specific to ENCflow). Without this term at the face, only
+$`1/(1 + \gamma S)`$ of the sand leaves at the outlet, and the missing part settles in the last cell. Where the velocity of the
+uniform flow is higher than that of a drop over a free-outflow edge, $`(2/3)^{3/2}\sqrt{g h}`$ (Froude number 0.544), the water
+passes the edge at its own speed and does not fix the height of the bed, so even a small difference keeps piling up. The Froude
+numbers of the four channels of steep are 0.82, 0.65, 0.58 and 0.65 (check 6). With mixed sizes the same holds for the bed load of
+each size ($`\tau_{*c}`$ and $`\tau_*`$ are the values of that size).
+
 **Checkerboard oscillation.** On the ENC grid the diagonal edges join cells of the same parity. The 8-direction flow can
 gather water into a chain of deep cells joined diagonally, but the geometric way does not look at which edge the water
 passes, so it sends the bed load of the flow gathered in the chain through the axial edges to the shallow cells beside
@@ -185,11 +225,14 @@ cell area is constant).
 | $`\delta`$ | amplitude of the 2-cell component | m |
 | $`q_{b0}`$, $`T_g`$, $`V_\mathrm{th}`$ | bed-load rate of the uniform flow above the step of step, bed time (40 hours), amount of sand that settles below the step (per metre of width) | m²/s, s, m² |
 | $`V^{(r)}`$, $`s^{(r)}`$ | computed amount of sand below the step (step), rms of the lateral redistribution (para) | m², m |
+| $`G`$, $`B`$, $`S`$, $`h`$, $`g`$ | bed load through a channel of steep, channel width, slope, water depth, gravity | m³/s, m, —, m, m/s² |
+| $`\gamma`$, $`\mu_s`$, $`\mu_k`$ | coefficient of the bed-slope term, static and dynamic friction coefficients of the sand (`fluv_mus` and `fluv_muk`; default 1.0 and 0.45) | — |
+| $`\tau_*`$, $`\tau_{*c}`$ | dimensionless bed shear stress and its critical value | — |
 
 ## Pass criteria
 
 $`\Delta z^{(r)}`$ is the 60-minute bed change of configuration uni*r* (`Z0002.txt` − `Z0000.txt`; the output has 4
-decimals), and $`z`$ is the bed output (for cross the 2-hour `Z0004.txt`; for box1, step and para the end save
+decimals), and $`z`$ is the bed output (for cross the 2-hour `Z0004.txt`; for box1, step, para and steep the end save
 `state.dat`).
 
 **1. In uniform flow the bed changes of the two ways agree** (uni0, uni1). Over columns 21–55 (without the inlet
@@ -242,27 +285,41 @@ s^{(1)} < 0.01\ \mathrm{m},
 s^{(0)} > 0.03\ \mathrm{m}
 ```
 
+**6. In steep straight channels the bed does not move up to the free-outflow edge** (steep1, steepm1). The bed change of the four
+channels must be small. In the channel 4 m wide, the bed near the inlet is scoured (see Results), so only its downstream half
+(columns 51–100) is checked.
+
+```math
+\max \left|z - z_0\right| < 0.02\ \mathrm{m}
+```
+
 ## Results
 
 ![Results: bed change in the steep valley and rms of the 2nd difference](figs/result_cross.webp)
 
-**Figure 3** Steep valley (cross). (a)(b) Bed change after 2 hours. The check-2 rms window lies between the dashed lines.
+**Figure 4** Steep valley (cross). (a)(b) Bed change after 2 hours. The check-2 rms window lies between the dashed lines.
 With the geometric way (a), a checkerboard pattern grows downstream of the inlet and just upstream of the downstream end.
 (c) rms of the 2nd difference per column (7 floor rows; log scale). The yellow band is the check-2 window; the two ends
 outside it are drawn too. (d) Window rms in time. The check uses the 2-hour value.
 
 ![Results: bed change in uniform flow, difference between the two ways, and bed change in the closed box](figs/result_uni_box.webp)
 
-**Figure 4** (a) 60-minute bed change of uni (mean of the 9 rows). The yellow band is the check-1 window. (b) Difference
+**Figure 5** (a) 60-minute bed change of uni (mean of the 9 rows). The yellow band is the check-1 window. (b) Difference
 between the two ways (largest of the 9 rows per column; log scale). The grey band is the check-1 tolerance. Differences
 smaller than the output rounding (1e-4 m) become 0 and are drawn at the bottom. (c) Bed change of box1 after 5 minutes.
 
 ![Results: long profile of the bed in the channel with a step, and bed change across the straight channel](figs/result_depth.svg)
 
-**Figure 5** Channels whose depth varies. (a) Long profile of the bed of step after 40 hours of bed time (mean of the 9
+**Figure 6** Channels whose depth varies. (a) Long profile of the bed of step after 40 hours of bed time (mean of the 9
 rows). (b) Lateral redistribution across para after 1 hour (what remains of the bed change after the mean change of the
 cross-section is subtracted; mean of x = 150–450 m). The geometric way digs the columns just inside the banks and piles that
 sand up around the middle.
+
+![Results: bed change of the four steep channels](figs/result_steep.svg)
+
+**Figure 7** Bed change of the steep channels after 20 hours of bed time. (a) steep1 (10 mm). (b) steepm1 (mixed sizes). The grey
+band is the check-6 tolerance. The dotted part of the channel 4 m wide is its upstream half, which is not checked (the values near
+the inlet lie outside the frame).
 
 | Check | Configurations | Value | Result |
 |---|---|---|---|
@@ -271,35 +328,43 @@ sand up around the middle.
 | 3 | box1 | $`\sum (z - z_0)`$ = 2.3e-13 m (relative 2.0e-13 to the sum of absolute values, 1.184 m), largest change 0.0042 m | pass |
 | 4 | step0, step1 | sand below the step 222.0 m² (0) and 220.6 m² (1), ratio 0.994; ratios to the theory of 214.6 m² 1.035 and 1.028 | pass |
 | 5 | para0, para1 | rms of the lateral redistribution 0.0502 m (0) and 0.0055 m (1) | pass |
+| 6 | steep1 | largest bed change 0.0038, 0.0029 and 0.0010 m (slopes 1/50, 1/100 and 1/143), 0.0093 m (1/100, 4 m wide) | pass |
+| 6 | steepm1 | 0.0024, 0.0009 and 0.0024 m, and 0.0102 m, in the same order | pass |
 
-- Near the inlet of uni (columns 2–5), the difference between the two ways reaches 1.2e-2 m (Figure 4 (b)). At the
+- Near the inlet of uni (columns 2–5), the difference between the two ways reaches 1.2e-2 m (Figure 5 (b)). At the
   downstream end (column 60) it is 1.0e-4 m. Near the inlet there is the transient of the capacity feed; the bed rises by up
   to 0.019 m in the mean of the 9 rows (column 4) and by 0.063 m (0) and 0.075 m (1) in single cells. Inside the
   window, both fall by 0.0012 m on average.
 - The capacity feed of uni supplies 2798.30 and 2778.14 m³, and the net outflow through the open boundaries
   (out − in) is −104.93 and −109.76 m³ (screen output; negative means deposited in the domain).
 - The oscillation of the geometric way (cross0) lies in about 220 m from the inlet (columns 2–11; per-column rms
-  0.03–0.22 m) and in about 120 m before the downstream end (columns 95–99; 0.03–0.23 m); the floor between them is smooth
-  (Figure 3 (c)). Columns 5–11 give 99.9 % of the sum of squares of the window rms. The window rms keeps growing:
+  0.03–0.22 m) and in about 120 m before the downstream end (columns 95–99; 0.03–0.25 m); the floor between them is smooth
+  (Figure 4 (c)). Columns 5–11 give 99.9 % of the sum of squares of the window rms. The window rms keeps growing:
   0.0015, 0.0085, 0.0228 and 0.0422 m every 30 minutes.
 - When the water flux is followed (cross1), the 2nd difference is also larger at the two ends outside the window:
-  0.06–0.14 m in columns 2–4 just below the inlet and up to 0.035 m in columns 92–99 before the downstream end. The window rms
+  0.06–0.14 m in columns 2–4 just below the inlet and up to 0.036 m in columns 92–99 before the downstream end. The window rms
   also grows slowly: 0.0008, 0.0015, 0.0023 and 0.0033 m. The check looks only at the 2-hour window value.
 - Besides the oscillation, the two ways change the cross shape of the floor and the sediment budget (not checked). At
   x = 390 m (column 20), the centre row rises by 0.18 m with 0 and 0.05 m with 1, and the two edge rows of the floor fall by
-  0.16 m and 0.11 m. The net outflow through the open boundaries is 730.30 m³ and 1437.03 m³ (capacity feed 5545.15 m³ and
-  5476.61 m³; screen output), and the mean change of the floor is −0.0043 m and −0.0086 m.
+  0.16 m and 0.11 m. The net outflow through the open boundaries is 1003.22 m³ and 1722.24 m³ (capacity feed 5545.45 m³ and
+  5476.93 m³; screen output), and the mean change of the floor is −0.0060 m and −0.0103 m.
 - The front of the sand of step advances to 54–58 m from the step, and the rows differ by 3 m (0) and 5 m (1). Without the
   bed-slope direction correction (`fluv_slope = 0`), the front does not advance uniformly across when the water flux is
   followed: on a 5 m grid the rows differ by 47 m (4 m with the geometric way; developer.md §152.8). Use `fluv_route = 1`
   together with the bed-slope correction.
 - In the 5 columns just upstream of the front of step, the bed goes up and down every 1–2 columns within a range of 0.9 m with
-  either way (Figure 5 (a); the initial step is 4 m high). It does not affect the amount that reaches the bed below the step
+  either way (Figure 6 (a); the initial step is 4 m high). It does not affect the amount that reaches the bed below the step
   (check 4), so the reason is not examined here.
 - With the geometric way, para is dug by 4.8 and 9.8 cm in the 2 columns just inside the banks and rises by 1.8–4.1 cm around
   the middle. When the water flux is followed, every column falls by 0.1–1.4 cm (the mean of the cross-section falls by 0.6 cm
   with either way). Refining the grid to 2.5 m does not remove the scour of the 2 columns just inside the banks (6.4 and 9.2 cm;
   developer.md §152.8).
+- The bed change of steep grows slowly from the middle of the channel towards the outlet (Figure 7). Without the bed-slope term at
+  the free-outflow face, the same runs pile up 0.13 to 0.61 m in the last cell (developer.md §152.14).
+- In the channel 4 m wide of steep, the bed just below the inlet is scoured by 0.45 m (0.49 m in steepm1). The face of an
+  inflow segment opens over the full width of the cell, not over the river width, so the velocity in the inflow cell (0.67
+  m/s) is lower than that of uniform flow (1.12 m/s), and too little sand passes from it to the next cell. The scour
+  spreads slowly downstream; after 20 hours it is 1.0 cm in column 50, half-way along the channel (0.6 cm in steepm1).
 - The depth in the uni window is 0.506 m (0) and 0.505 m (1), 5 % shallower than the Manning uniform depth of 0.53 m.
   This case looks only at the difference between the two ways, so this is not checked (the uniform-flow depth is
   checked by [test/uniflow](../../uniflow/en/README.md)).
@@ -322,9 +387,13 @@ sand up around the middle.
   `fluv_route = 1`, the per-column rms at these two ends reaches 42 times (column 2 on the inlet side) and 11 times (column 99
   on the downstream side) the window value (see Results). The suppression of the oscillation by `fluv_route = 1` is confirmed
   only in the window without the two ends.
-- MPI: `./Run_MPI.sh 2` compares the state.dat of the 9 configurations with the serial run byte by byte. In runs not included in
-  `Run.sh`, the 5 configurations with `fluv_route = 1` also agree with the serial run on 1 and 4 ranks (developer.md §152.9). When
-  ranks × threads exceeds the number of cores, the run becomes so slow that it seems to hang (see
+- Check 6 looks only at steep channels, whose flow passes the free-outflow edge at its own speed. In milder channels, with
+  a Froude number below 0.544, the water leaves over a drop, so the flow speeds up before the outlet and the bed is
+  scoured and falls (by 0.5 to 2.6 m in 8 days in trials with the same gravel and slopes of 1/200 to 1/1000; developer.md
+  §152.12). Do not read the bed near the outlet.
+- MPI: `./Run_MPI.sh 2` compares the state.dat of the 11 configurations with the serial run byte by byte. On 1 and 4 ranks the
+  11 configurations also agree with the serial run (developer.md §152.14; not included in `Run.sh`). When ranks × threads exceeds
+  the number of cores, the run becomes so slow that it seems to hang (see
   [Troubleshooting in the installation guide](../../../docs/en/install.md#7-troubleshooting)).
 - box1 uses only the way that follows the water flux. Volume conservation of the geometric way is checked by fluv of
   [test/wallsed](../../wallsed/en/README.md), on each side of a beach divided by a wall.
@@ -333,9 +402,9 @@ sand up around the middle.
 
 ```
 make
-./Run.sh            # serial (9 runs; about 6 minutes on 1 thread)
+./Run.sh            # serial (11 runs; about 6 minutes on 1 thread)
 ./Run_MPI.sh 2      # MPI (the same checks and bit-identity with the serial save; keep ranks x OMP_NUM_THREADS <= cores)
-python3 Fig.py      # draws Figures 1–5 into figs/ (python3 Fig.py en draws the English version into en/figs/)
+python3 Fig.py      # draws Figures 1–7 into figs/ (python3 Fig.py en draws the English version into en/figs/)
 ```
 
 There is no comparison with a reference. `Check_fluvroute.py` decides pass or fail. `Run.sh` copies the saves to
@@ -346,10 +415,10 @@ has no serial saves, so it looks only at the checks.
 | File | Contents |
 |---|---|
 | `make_init.py` | generates the terrain, soil thickness, initial depth, computed cells, inflow cells and boundary conditions; shares its constants with `Check_fluvroute.py` and `Fig.py` |
-| `param_<configuration>.txt` | parameters of each configuration (9) |
-| `Run.sh`, `Run_MPI.sh` | input generation, the 9 runs, checks |
-| `Check_fluvroute.py` | checks 1–5 |
-| `Fig.py` | Figures 1–5 |
+| `param_<configuration>.txt` | parameters of each configuration (11) |
+| `Run.sh`, `Run_MPI.sh` | input generation, the 11 runs, checks |
+| `Check_fluvroute.py` | checks 1–6 |
+| `Fig.py` | Figures 1–7 |
 | `Screen_<configuration>.log` | screen output of each configuration (the lines of the capacity feed and of the net outflow through the open boundaries) |
 | `result_<configuration>/`, `save_<configuration>/` | results and the end save |
 
@@ -357,7 +426,7 @@ has no serial saves, so it looks only at the checks.
 
 - [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) — the `fluv_route` parameter and "Distribution of the bed load over the 8 directions"
 - [The sediment transport supplement](../../../docs/en/users_guide/sediment.md) §3 — transport formulas, edge fluxes, the Exner equation
-- developer.md §152.3 (formula, implementation, tests) and §152.8 (what the flux is divided by, and the survey of the biases of the two ways)
+- developer.md §152.3 (formula, implementation, tests), §152.8 (what the flux is divided by, and the survey of the biases of the two ways), and §152.12 and §152.14 (the faces of a free-outflow edge)
 - [test/fluvial](../../fluvial/en/README.md), [test/bedmix](../../bedmix/en/README.md) (mixed-size bed load), [test/uniflow](../../uniflow/en/README.md)
 
 ## References

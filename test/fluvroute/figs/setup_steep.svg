@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1143px" height="387px" viewBox="0 0 686.16 232.56" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 232.56 
+L 686.16 232.56 
+L 686.16 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 36.2 196.36 
+L 678.96 196.36 
+L 678.96 21.998828 
+L 36.2 21.998828 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 85.224068 191.647536 
+L 629.935932 191.647536 
+L 629.935932 50.273613 
+L 85.224068 50.273613 
+z
+" clip-path="url(#pc234e444d1)" style="fill: #ddd7cb"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 85.224068 81.69004 
+L 629.935932 81.69004 
+L 629.935932 65.981826 
+L 85.224068 65.981826 
+z
+" clip-path="url(#pc234e444d1)" style="fill: #b6d5f8"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 85.224068 113.106467 
+L 629.935932 113.106467 
+L 629.935932 97.398254 
+L 85.224068 97.398254 
+z
+" clip-path="url(#pc234e444d1)" style="fill: #b6d5f8"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 85.224068 144.522895 
+L 629.935932 144.522895 
+L 629.935932 128.814681 
+L 85.224068 128.814681 
+z
+" clip-path="url(#pc234e444d1)" style="fill: #b6d5f8"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 85.224068 171.226858 
+L 629.935932 171.226858 
+L 629.935932 164.943573 
+L 85.224068 164.943573 
+z
+" clip-path="url(#pc234e444d1)" style="fill: #b6d5f8"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m4027a7dddc" d="M 0 0 
+L 0 3.5 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m4027a7dddc" x="85.224068" y="196.36" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="85.224068" y="211.278945" transform="rotate(-0 85.224068 211.278945)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="194.166441" y="196.36" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="194.166441" y="211.278945" transform="rotate(-0 194.166441 211.278945)">200</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="303.108814" y="196.36" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="303.108814" y="211.278945" transform="rotate(-0 303.108814 211.278945)">400</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="412.051186" y="196.36" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="412.051186" y="211.278945" transform="rotate(-0 412.051186 211.278945)">600</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="520.993559" y="196.36" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="520.993559" y="211.278945" transform="rotate(-0 520.993559 211.278945)">800</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m4027a7dddc" x="629.935932" y="196.36" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="629.935932" y="211.278945" transform="rotate(-0 629.935932 211.278945)">1000</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="357.58" y="224.278945" transform="rotate(-0 357.58 224.278945)">x (m)  ― Δx = 10 m、100 × 9 セル。n = 0.04、芦田・道上、河床勾配の項あり</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <defs>
+       <path id="m2b4ea8645b" d="M 0 0 
+L -3.5 0 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="36.2" y="191.647536" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #191919" x="29.2" y="195.607009" transform="rotate(-0 29.2 195.607009)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m2b4ea8645b" x="36.2" y="50.273613" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #191919" x="29.2" y="54.233085" transform="rotate(-0 29.2 54.233085)">90</text>
+     </g>
+    </g>
+    <g id="text_10">
+     <text style="font-size: 9px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="15.118945" y="109.179414" transform="rotate(-90 15.118945 109.179414)">y (m)</text>
+    </g>
+   </g>
+   <g id="patch_8">
+    <path d="M 36.2 196.36 
+L 36.2 21.998828 
+" style="fill: none; stroke: #666666; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 36.2 196.36 
+L 678.96 196.36 
+" style="fill: none; stroke: #666666; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 44.370678 73.835933 
+Q 63.163237 73.835933 80.166942 73.835933 
+" style="fill: none; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 75.766942 71.635933 
+L 80.166942 73.835933 
+L 75.766942 76.035933 
+z
+" style="fill: #1757ac; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 633.204203 73.835933 
+Q 651.996763 73.835933 669.000468 73.835933 
+" style="fill: none; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 664.600468 71.635933 
+L 669.000468 73.835933 
+L 664.600468 76.035933 
+z
+" style="fill: #1757ac; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 44.370678 105.252361 
+Q 63.163237 105.252361 80.166942 105.252361 
+" style="fill: none; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 75.766942 103.052361 
+L 80.166942 105.252361 
+L 75.766942 107.452361 
+z
+" style="fill: #1757ac; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 633.204203 105.252361 
+Q 651.996763 105.252361 669.000468 105.252361 
+" style="fill: none; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 664.600468 103.052361 
+L 669.000468 105.252361 
+L 664.600468 107.452361 
+z
+" style="fill: #1757ac; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 44.370678 136.668788 
+Q 63.163237 136.668788 80.166942 136.668788 
+" style="fill: none; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 75.766942 134.468788 
+L 80.166942 136.668788 
+L 75.766942 138.868788 
+z
+" style="fill: #1757ac; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 633.204203 136.668788 
+Q 651.996763 136.668788 669.000468 136.668788 
+" style="fill: none; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 664.600468 134.468788 
+L 669.000468 136.668788 
+L 664.600468 138.868788 
+z
+" style="fill: #1757ac; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 44.370678 168.085215 
+Q 63.163237 168.085215 80.166942 168.085215 
+" style="fill: none; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 75.766942 165.885215 
+L 80.166942 168.085215 
+L 75.766942 170.285215 
+z
+" style="fill: #1757ac; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 633.204203 168.085215 
+Q 651.996763 168.085215 669.000468 168.085215 
+" style="fill: none; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 664.600468 165.885215 
+L 669.000468 168.085215 
+L 664.600468 170.285215 
+z
+" style="fill: #1757ac; stroke: #1757ac; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #191919" x="41.647119" y="43.02939" transform="rotate(-0 41.647119 43.02939)">区間流入と平衡給砂</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #191919" x="673.512881" y="43.02939" transform="rotate(-0 673.512881 43.02939)">自由流出</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="357.58" y="43.02939" transform="rotate(-0 357.58 43.02939)">水路の間は計算しないセル</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 10px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: start" x="36.2" y="15.998828" transform="rotate(-0 36.2 15.998828)">steep: 急なまっすぐな水路 4 本(平面。縦を誇張)</text>
+   </g>
+   <g id="text_15">
+    <g id="patch_18">
+     <path d="M 283.02 78.395933 
+L 432.14 78.395933 
+L 432.14 69.275933 
+L 283.02 69.275933 
+z
+" style="fill: #ffffff; opacity: 0.85"/>
+    </g>
+    <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="357.58" y="76.874996" transform="rotate(-0 357.58 76.874996)">勾配 1/50、水深 0.15 m、流量 1.5 m³/s</text>
+   </g>
+   <g id="text_16">
+    <g id="patch_19">
+     <path d="M 281.02 109.812361 
+L 434.14 109.812361 
+L 434.14 100.692361 
+L 281.02 100.692361 
+z
+" style="fill: #ffffff; opacity: 0.85"/>
+    </g>
+    <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="357.58" y="108.291423" transform="rotate(-0 357.58 108.291423)">勾配 1/100、水深 0.30 m、流量 3.4 m³/s</text>
+   </g>
+   <g id="text_17">
+    <g id="patch_20">
+     <path d="M 281.02 141.228788 
+L 434.14 141.228788 
+L 434.14 132.108788 
+L 281.02 132.108788 
+z
+" style="fill: #ffffff; opacity: 0.85"/>
+    </g>
+    <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="357.58" y="139.707851" transform="rotate(-0 357.58 139.707851)">勾配 1/143、水深 0.43 m、流量 5.1 m³/s</text>
+   </g>
+   <g id="text_18">
+    <g id="patch_21">
+     <path d="M 261.02 172.645215 
+L 454.14 172.645215 
+L 454.14 163.525215 
+L 261.02 163.525215 
+z
+" style="fill: #ffffff; opacity: 0.85"/>
+    </g>
+    <text style="font-size: 8px; font-family: 'IPAGothic', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="357.58" y="171.124278" transform="rotate(-0 357.58 171.124278)">勾配 1/100(川幅 4 m)、水深 0.30 m、流量 1.3 m³/s</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pc234e444d1">
+   <rect x="36.2" y="21.998828" width="642.76" height="174.361172"/>
+  </clipPath>
+ </defs>
+</svg>

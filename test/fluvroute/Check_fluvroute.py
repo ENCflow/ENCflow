@@ -20,10 +20,14 @@
 #       断面の平均の変化を引いた残り(横への配り直し)の rms が、fluv_route = 1 で TOL_PARA 未満。0 で PARA_GEOM を超える
 #       のは、幾何の配分がセルの流速の向き(水深が横に変わる所で、流量の向きより深い側へ傾く)に従うため(§152.8)で、
 #       性質の再現を見る
+#   (6) 急なまっすぐな水路の自由流出の端(steep1 = 単一粒径、steepm1 = 混合粒径。河床勾配の項を使う): 流れも砂も一様なので、
+#       河床は端のセルまで動かないはず。4 本の水路(勾配 1/50・1/100・1/143 と、川幅 4 m の 1/100)の河床の変化の最大が
+#       TOL_STEEP 未満。流出の面に河床勾配の項が入らないと、端のセルから上流へ積もる(§152.14)。川幅 4 m の水路は、流入の
+#       流速がセルの幅で決まるので、流入口の下流が掘れる。そこを除いて、列 STEEP_I1 から下流を見る
 import math, sys, os, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_init import (NX_U, NY_U, NX_C, NY_C, W_CROSS, NX_B, NY_B, Z_B, NX_S, NY_S, DX_S, X_STEP, Q_S, N_S, H0_S, D50_S,
-                       NX_P, NY_P, DX_P, B_P, para_n, z_of)
+                       NX_P, NY_P, DX_P, B_P, NX_T, NY_T, para_n, width_of, z_of)
 
 UNI_I1, UNI_I2 = 21, 55          # 一様な流れの比較の列(1 始まり。流入口の過渡と下流端を除く)
 TOL_UNI, TOL_EQ = 1.0e-3, 5.0e-3
@@ -34,6 +38,7 @@ TOL_STEP, TOL_QB = 0.02, 0.10
 T_STEP = 7200.0 * 20.0           # 地形の時間 (s)(tt × morfac)
 PARA_X1, PARA_X2, PARA_DX = 150.0, 450.0, 10.0     # 断面の平均をとる区間 (m) と区切り
 TOL_PARA, PARA_GEOM = 1.0e-2, 3.0e-2
+TOL_STEEP, STEEP_I1 = 2.0e-2, 51
 
 
 def read_rec(f):
@@ -152,6 +157,18 @@ g = lat[1] < TOL_PARA and lat[0] > PARA_GEOM
 print("(5) para: rms of the lateral redistribution in a straight channel after 1 hour = %.4f m (fluv_route = 1, < %.3f) / %.4f m (0, > %.3f): %s"
       % (lat[1], TOL_PARA, lat[0], PARA_GEOM, "PASS" if g else "FAIL"))
 ok = ok and g
+
+# ---- (6) 急なまっすぐな水路の自由流出の端
+for c in ("steep1", "steepm1"):
+    z = load_state_z(c, NX_T, NY_T)
+    top = []
+    for j in range(2, NY_T, 2):
+        i1 = STEEP_I1 if width_of("steep", 1, j) > 0.0 else 1
+        top.append(max(abs(z[j - 1][i - 1] - z_of("steep", i, j)) for i in range(i1, NX_T + 1)))
+    g = max(top) < TOL_STEEP
+    print("(6) %s: largest bed change in the 4 uniform steep channels with a free outflow %s m (< %.2f): %s"
+          % (c, " / ".join("%.4f" % v for v in top), TOL_STEEP, "PASS" if g else "FAIL"))
+    ok = ok and g
 
 print("=== fluvroute check %s ===" % ("PASS" if ok else "FAIL"))
 sys.exit(0 if ok else 1)

@@ -286,9 +286,8 @@ the edges in the 8 directions. The default (−1 = automatic) is 1, which follow
     sand front that advances into deep water (such as the brink of a delta) advances unevenly from row to row. In the channel
     with the step (90 m wide, 5 m grid), the position of the front differed between the rows by 47 m without the term (4 m with
     0), and by 4 m or less for both with the term. A straight channel one cell wide, where no sand moves sideways, does not need it.
-  - The sand that leaves through a free-outflow edge does not include the bed-slope term. In a steep river (a Froude number
-    above 0.54 at the outlet) whose sand is close to the capacity, a run with the term can keep building a deposit at the
-    downstream end ([details §3](sediment.md#bed-update-exner-equation)).
+  - The bed near a free-outflow edge is scoured and falls in a gentle river, and rises where a steep river leaves obliquely.
+    Keep the reach of interest away from the edge ([details §3](sediment.md#bed-update-exner-equation)).
   - In a river oblique to the grid, sand is redistributed sideways in the rows at the staircase banks. In a trial with the
     straight river below placed obliquely to the grid, the redistribution was 1–3 cm in 1 hour (50–60 % of that with 0).
   - When `fluv_route = 1` is written in a run with `f_wfsed = 1`, the run stops at the start.

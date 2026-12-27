@@ -8,3 +8,5 @@ save_*/
 Screen*.log
 bc_*.txt
 mask_*.txt
+rw_*.txt
+width_*.txt

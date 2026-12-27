@@ -9,8 +9,11 @@
 #          沿う配分が、幾何の配分と同じ量(q_b × 幅)の砂を下流へ運ぶことを見る(§152.8)
 #   para : 格子に沿うまっすぐな水路(放物線の断面、一様な勾配。等流の水深から始める)。流れは曲がらないので、砂は横へ
 #          動かず、断面の形が保たれるはず(§152.8)。下流の 100 m は水路の中だけを深くして、出てくる砂をためる
-#   python3 make_init.py <z|sd|h|mask|inflow> <uni|cross|box|step|para> > file
-#   python3 make_init.py bc <step|para> > file     境界条件のファイル(区間流入・下流の辺の規定水位)
+#   steep: 幅 1 セルの急なまっすぐな水路 4 本(勾配 S_T・川幅 W_T。等流の水深から始める)。流入口は平衡給砂、下流の端は
+#          自由流出。流れも砂も一様なので、河床は動かないはず(河床勾配の項を足しても。§152.14)
+#   python3 make_init.py <z|sd|h|mask|inflow> <uni|cross|box|step|para|steep> > file
+#   python3 make_init.py <rw|width> steep > file       川のセル・川幅(4 本目の水路だけ)
+#   python3 make_init.py bc <step|para|steep> > file   境界条件のファイル(区間流入。step・para は下流の辺の規定水位も)
 import math
 import sys
 
@@ -33,6 +36,10 @@ NX_P, NY_P, DX_P = 140, 22, 5.0
 S_P, N_P, D_P, B_P, SD_P = 0.002, 0.03, 2.0, 30.0, 5.0
 EDGE_P = 42.0                                                                # 計算する幅の半分 (m)
 X_POOL, H_POOL, DH_P = 580.0, 8.0, 0.2                                       # 下流の深みの始まり・深さ・下流の水位の余裕 (m)
+# steep(行 2・4・6・8 が水路。水深は hS = HS_T の等流)
+NX_T, NY_T, DX_T = 100, 9, 10.0
+S_T, W_T = (0.02, 0.01, 0.007, 0.01), (DX_T, DX_T, DX_T, 4.0)                # 水路ごとの勾配・川幅 (m)
+HS_T, N_T, SD_T = 0.003, 0.04, 5.0                                           # 水深 × 勾配 (m)・粗度・土層厚 (m)
 
 
 def grid(kind):
@@ -40,7 +47,26 @@ def grid(kind):
         return NX_U, NY_U
     if kind == "cross":
         return NX_C, NY_C
-    return {"box": (NX_B, NY_B), "step": (NX_S, NY_S), "para": (NX_P, NY_P)}[kind]
+    return {"box": (NX_B, NY_B), "step": (NX_S, NY_S), "para": (NX_P, NY_P), "steep": (NX_T, NY_T)}[kind]
+
+
+def steep_s(j):
+    """steep の行 j の勾配(水路でない行は 0)"""
+    return S_T[j // 2 - 1] if j % 2 == 0 else 0.0
+
+
+def steep_q(j):
+    """steep の行 j の等流の流量 (m3/s)"""
+    return (HS_T / steep_s(j)) ** (5.0 / 3.0) * math.sqrt(steep_s(j)) / N_T * W_T[j // 2 - 1]
+
+
+def width_of(kind, i, j):
+    """steep の川幅 (m)(セルより狭い水路だけ。ほかは 0 = 幅を与えない)"""
+    return W_T[j // 2 - 1] if j % 2 == 0 and W_T[j // 2 - 1] < DX_T else 0.0
+
+
+def rw_of(kind, i, j):
+    return 1 if width_of(kind, i, j) > 0.0 else 0
 
 
 def para_n(j):
@@ -81,6 +107,8 @@ def z_of(kind, i, j):
         return 10.0 - S_S * x if x < X_STEP else 10.0 - S_S * X_STEP - H_STEP
     if kind == "para":
         return 100.0 - S_P * (i - 0.5) * DX_P + D_P * (para_n(j) / B_P) ** 2 - para_low(i, j)
+    if kind == "steep":
+        return 50.0 - steep_s(j) * (i - 0.5) * DX_T
     return Z_B
 
 
@@ -94,10 +122,14 @@ def sd_of(kind, i, j):
         return SD_S
     if kind == "para":
         return SD_P if mask_of(kind, i, j) and (i - 0.5) * DX_P > 60.0 else 0.0
+    if kind == "steep":
+        return SD_T if mask_of(kind, i, j) else 0.0
     return SD0
 
 
 def mask_of(kind, i, j):
+    if kind == "steep":
+        return 1 if j % 2 == 0 else 0
     return 1 if kind != "para" or abs(para_n(j)) <= EDGE_P else 0
 
 
@@ -112,6 +144,8 @@ def h_of(kind, i, j):
         if low > 0.0:
             return max(100.0 - S_P * (i - 0.5) * DX_P + D_P - z_of(kind, i, j), 0.0)
         return max(D_P * (1.0 - (para_n(j) / B_P) ** 2), 0.0) if mask_of(kind, i, j) else 0.0
+    if kind == "steep":
+        return HS_T / steep_s(j) if mask_of(kind, i, j) else 0.0
     return 0.0
 
 
@@ -134,6 +168,14 @@ def main():
             print(i, j)
         return
     nx, ny = grid(kind)
+    if what == "bc" and kind == "steep":
+        print("&list_bound_inflow")
+        for n, j in enumerate([j for j in range(1, ny + 1) if mask_of(kind, 1, j)], 1):
+            print("  inflow_cell(1:2,1,%d) = 1, %d" % (n, j))
+            print("  inflow_val(1:2,1,%d) = 0, %.6f\n  inflow_val(1:2,2,%d) = 99999, %.6f\n  inflow_dist(%d) = 0"
+                  % (n, steep_q(j), n, steep_q(j), n))
+        print("/\n&list_bound_edge\n  f_bc_e = 1\n/")
+        return
     if what == "bc":
         eta = 10.0 - S_S * X_STEP + H0_S if kind == "step" else 100.0 - S_P * (NX_P - 0.5) * DX_P + D_P + DH_P
         q = Q_S * NY_S * DX_S if kind == "step" else q_para()
@@ -144,9 +186,9 @@ def main():
             print("  stage_cell(:,1,%d) = %d, %d\n  stage_eta(%d) = %.6f" % (n, nx, j, n, eta))
         print("/")
         return
-    f = {"z": z_of, "sd": sd_of, "h": h_of, "mask": mask_of}[what]
-    d = {"step": "%.6f", "para": "%.6f"}.get(kind, "%.4f")
-    if what == "mask":
+    f = {"z": z_of, "sd": sd_of, "h": h_of, "mask": mask_of, "rw": rw_of, "width": width_of}[what]
+    d = {"step": "%.6f", "para": "%.6f", "steep": "%.6f"}.get(kind, "%.4f")
+    if what in ("mask", "rw"):
         d = "%d"
     for j in range(1, ny + 1):
         print(" ".join(d % f(kind, i, j) for i in range(1, nx + 1)))

@@ -67,6 +67,7 @@ module m_geomorph
   ! シンボルを局所化しリンク不能(§22 の実バグと同型。swflow の sect_* と同じ対処)
   public :: gm_param
   public :: taufac_h                ! 有効掃流力の比(submodule から呼ぶため public。§89.30)
+  public :: outface_dir             ! 流出の面の、流砂の向きの補正の成分(submodule から呼ぶため public)
   public :: route_q                 ! 辺の水の流量に沿う配分で割る、単位幅流量(同上。§152.8)
   public :: step_cap_tau            ! 上り段差の掃流力の上限(submodule から呼ぶため public。§152.2)
   public :: vegturb_tau_e           ! 幹の後流の乱れが辺の掃流力に足す分(submodule から呼ぶため public。§208)
@@ -1145,6 +1146,54 @@ pure function taufac_h(flv, hh) result(f)
   else
     f = flv%taufac
   end if
+end function
+
+!----------------------------------------------------------------------
+! 自由流出・放射の辺の面での、流砂の向きの補正の成分(外向きが正。単一粒径と混合粒径が共用。§152.14)
+!   内部の辺では、流砂の向きに二次流の項と河床勾配の項 −γ ∇z が入る(calc_fluvial の dirp − ue/vve)。面にも同じ成分を
+!   入れないと、出口の辺だけが内部の辺より少なく運び、急な川では出口から堆積が上流へ広がる(§152.12)。
+!   河床勾配の項: 辺の法線の向きに 1 つ内側のセルとの勾配(外にも同じ勾配の河床が続くとみなす。側方 Neumann の辺の
+!   neumann_bed_pass と同じ考え)の、面の向きの成分。辺に沿う勾配の分は、両側の斜めの面で打ち消し合うので入れない。
+!   内側のセルが掃流砂の通わない相手(inner_slope)なら 0。二次流の項: 自セルの値。独自
+!   (ut, vt) は砂を運ぶ流速の向き(流速 / 速さ)、gam は γ。通過幅の係数は呼び出し側が掛ける
+!----------------------------------------------------------------------
+pure function outface_dir(flv, p, g, s, i, j, in, jn, k, ut, vt, gam) result(c)
+  type(t_fluvial), intent(in) :: flv
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j, in, jn, k
+  real, intent(in) :: ut, vt, gam
+  real :: c
+  c = 0.0
+  if (flv%f_sec) c = flv%rsec(i,j) * (ut * flv%ey(k) - vt * flv%ex(k))
+  if (.not. flv%f_slope) return
+  if (in < 1) then                    ! 西の辺: 1 つ内側は東のセル
+    c = c + gam * inner_slope(i+1, j) / g%dx * abs(flv%ex(k))
+  else if (in > dcp%nx_g) then        ! 東
+    c = c + gam * inner_slope(i-1, j) / g%dx * abs(flv%ex(k))
+  end if
+  if (jn < 1) then                    ! 北
+    c = c + gam * inner_slope(i, j+1) / g%dy * abs(flv%ey(k))
+  else if (jn > dcp%ny_g) then        ! 南
+    c = c + gam * inner_slope(i, j-1) / g%dy * abs(flv%ey(k))
+  end if
+contains
+  ! 1 つ内側のセルとの河床の高さの差(正 = 外へ下る)。掃流砂の通わない相手なら 0
+  pure function inner_slope(ii, ji) result(dz)
+    integer, intent(in) :: ii, ji
+    real :: dz
+    dz = 0.0
+    if (ii < 1 .or. ii > dcp%nx_g .or. ji < 1 .or. ji > dcp%ny_g) return
+    if (g%x(ii,ji) <= 0) return
+    if (g%sw(ii,ji) > 0) return
+    if (s%h(ii,ji) <= p%dd) return
+    if (g%bank_active) then
+      if ((g%rw(ii,ji) > 0) .neqv. (g%rw(i,j) > 0)) return
+    end if
+    if (s%z(i,j) >= s%z(ii,ji) + s%h(ii,ji)) return      ! 内側から端のセルへ運べない段(内部の辺の河岸面の遮断と同じ)
+    dz = s%z(ii,ji) - s%z(i,j)
+  end function
 end function
 
 !----------------------------------------------------------------------

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""test/fluvroute の図: 掃流砂を浅水流の辺の水の流量に沿って配る fluv_route の 5 つの構成。
+"""test/fluvroute の図: 掃流砂を浅水流の辺の水の流量に沿って配る fluv_route の 6 つの構成。
 
-  python3 Fig.py        → figs/setup.webp・figs/setup_depth.svg(配置)・figs/result_cross.webp・figs/result_uni_box.webp・
-                          figs/result_depth.svg(結果)
+  python3 Fig.py        → figs/setup.webp・figs/setup_depth.svg・figs/setup_steep.svg(配置)・figs/result_cross.webp・
+                          figs/result_uni_box.webp・figs/result_depth.svg・figs/result_steep.svg(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
 
 配置図は入力の定数(make_init.py)から描く。結果図は ./Run.sh の結果を読み、検定(Check_fluvroute.py)と同じ量を
 描く: 急勾配の水路の谷底の地盤高の 2 階差分の rms(result_cross*/Z*.txt)、一様な流れの 60 分の河床変化の差
 (result_uni*/Z0000・Z0002.txt)、閉じた箱の土砂の体積(save_box1/state.dat の z)、段のある水路の段の下にたまった砂と
-まっすぐな水路の横への配り直し(save_step*・save_para*/state.dat の z)。しきい値と区間は
+まっすぐな水路の横への配り直し(save_step*・save_para*/state.dat の z)、急な水路の河床の変化(save_steep*/state.dat の z)。しきい値と区間は
 Check_fluvroute.py の定数の行から読む(Check は import すると判定を回すので import しない)。
 """
 import os
@@ -25,14 +25,15 @@ import figlib as F  # noqa: E402
 from figlib import T  # noqa: E402
 from make_init import (NX_U, NY_U, DX, S_U, SD0, NX_C, NY_C, W_CROSS, CROSS, WALL,  # noqa: E402
                        NX_B, NY_B, DX_B, Z_B, H_HI, H_LO, SD_B, NX_S, NY_S, DX_S, S_S, N_S, Q_S, X_STEP, H_STEP, H0_S,
-                       NX_P, NY_P, DX_P, S_P, N_P, D_P, B_P, para_n, q_para, z_of)
+                       NX_P, NY_P, DX_P, S_P, N_P, D_P, B_P, para_n, q_para, NX_T, NY_T, DX_T, S_T, W_T, HS_T, N_T,
+                       steep_q, z_of)
 
 
 def check_constants():
     """Check_fluvroute.py の定数の行(区間・しきい値)だけを読む。"""
     ns = {}
     for line in open(os.path.join(HERE, 'Check_fluvroute.py'), encoding='utf-8'):
-        if re.match(r'^(UNI_I1|TOL_UNI|ALT_ROUTE|ALT_I1|TOL_VOL|TOL_STEP|T_STEP|PARA_X1|TOL_PARA)\b', line):
+        if re.match(r'^(UNI_I1|TOL_UNI|ALT_ROUTE|ALT_I1|TOL_VOL|TOL_STEP|T_STEP|PARA_X1|TOL_PARA|TOL_STEEP)\b', line):
             exec(line.split('#')[0], ns)
     return ns
 
@@ -435,9 +436,72 @@ def result_depth():
     F.save(fig, 'result_depth.svg')
 
 
+def steep_name(k):
+    """steep の水路 k の名前(勾配。セルより狭い水路は川幅も)"""
+    w = T('(川幅 %.0f m)' % W_T[k], ' (%.0f m wide)' % W_T[k]) if W_T[k] < DX_T else ''
+    return T('勾配 1/%.0f' % (1 / S_T[k]), 'slope 1/%.0f' % (1 / S_T[k])) + w
+
+
+def setup_steep():
+    """急な水路 4 本(steep)の配置(平面。縦を誇張)。"""
+    fig, a = F.figure(1, 1, width=9.6, height=3.3)
+    L, W = NX_T * DX_T, NY_T * DX_T
+    F.rect(a, 0, 0, L, W, F.GROUND)
+    for k, s in enumerate(S_T):
+        j = 2 * (k + 1)
+        y = W - (j - 0.5) * DX_T
+        F.rect(a, 0, y - W_T[k] / 2, L, W_T[k], F.WATER)
+        F.arrow(a, (-75, y), (-6, y))
+        F.arrow(a, (L + 6, y), (L + 75, y))
+        F.label(a, L / 2, y, steep_name(k) + T('、水深 %.2f m、流量 %.1f m³/s', ', depth %.2f m, discharge %.1f m³/s') % (HS_T / s, steep_q(j)),
+                ha='center', va='center')
+    F.note(a, -80, W + 4, T('区間流入と平衡給砂', 'inflow with equilibrium feed'), ha='left', va='bottom', color=F.TEXT)
+    F.note(a, L + 80, W + 4, T('自由流出', 'free outflow'), ha='right', va='bottom', color=F.TEXT)
+    F.note(a, L / 2, W + 4, T('水路の間は計算しないセル', 'no computation between the channels'), ha='center', va='bottom')
+    a.set_xlim(-90, L + 90)
+    a.set_ylim(-3, W + 18)
+    a.set_yticks([0, W])
+    a.set_ylabel('y (m)')
+    a.set_xlabel(T('x (m)  ― Δx = %.0f m、%d × %d セル。n = %.2f、芦田・道上、河床勾配の項あり' % (DX_T, NX_T, NY_T, N_T),
+                   'x (m)  ― Δx = %.0f m, %d × %d cells; n = %.2f, Ashida–Michiue, with the bed-slope term' % (DX_T, NX_T, NY_T, N_T)))
+    a.set_title(T('steep: 急なまっすぐな水路 4 本(平面。縦を誇張)', 'steep: four steep straight channels (plan; vertical scale exaggerated)'))
+    fig.tight_layout()
+    F.save(fig, 'setup_steep.svg')
+
+
+def result_steep():
+    """判定 6(自由流出の辺から等流のまま砂が出る)。"""
+    fig, ax = F.figure(1, 2, width=11.0, height=3.7, sharey=True)
+    x = (np.arange(NX_T) + 0.5) * DX_T
+    tol = C['TOL_STEEP'] * 1000
+    for a, c, lab in ((ax[0], 'steep1', T('(a) steep1(粒径 1 cm)', '(a) steep1 (10 mm)')),
+                      (ax[1], 'steepm1', T('(b) steepm1(粒径 5 mm と 2 cm の混合)', '(b) steepm1 (mixture of 5 mm and 20 mm)'))):
+        z = state_z(c, NX_T, NY_T)
+        a.axhspan(-tol, tol, color=F.BAND, lw=0, zorder=0, label=T('判定 6 の許容 ±%.0f mm' % tol, 'check 6 tolerance ±%.0f mm' % tol))
+        a.axhline(0, color=F.THEORY, lw=0.9, ls=(0, (4, 2)), label=T('動かない(理論)', 'no change (theory)'))
+        for k in range(len(S_T)):
+            j = 2 * (k + 1)
+            d = (z[j - 1] - np.array([z_of('steep', i + 1, j) for i in range(NX_T)])) * 1000
+            i1 = C['STEEP_I1'] if W_T[k] < DX_T else 1          # 判定する区間(実線)
+            if i1 > 1:
+                a.plot(*F.steps(x[:i1 - 1], d[:i1 - 1]), color=F.SERIES[k], lw=0.9, ls=(0, (1.5, 1.5)), zorder=3)
+            a.plot(*F.steps(x[i1 - 1:], d[i1 - 1:]), color=F.SERIES[k], lw=1.5, zorder=3, label=steep_name(k))
+        a.set_xlim(0, NX_T * DX_T)
+        a.set_ylim(-1.5 * tol, 2.0 * tol)                       # 上の余白に凡例を置く
+        a.set_xlabel(T('x (m)(右端が自由流出の辺)', 'x (m) (the right end is the free-outflow edge)'))
+        a.set_title(lab)
+        F.grid(a)
+    ax[0].set_ylabel(T('河床の変化 (mm)', 'bed change (mm)'))
+    ax[1].legend(loc='upper right', fontsize=7.5, ncol=2)
+    fig.tight_layout()
+    F.save(fig, 'result_steep.svg')
+
+
 if __name__ == '__main__':
     setup()
     setup_depth()
+    setup_steep()
     result_cross()
     result_uni_box()
     result_depth()
+    result_steep()
