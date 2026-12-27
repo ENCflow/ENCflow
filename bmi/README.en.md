@@ -470,6 +470,12 @@ formulas of the same design criteria.
   Compute many trials with `--trials` and look at the shares. The shares
   contain only the scatter due to the values that were changed, not the
   errors of the computed flow or of the force formulas themselves.
+- **Where drifting ships go depends on the size of the grid.** Ships are
+  carried by the eddies near breakwaters and shores and by the flow along the
+  shore, and both come out too weak on a coarse grid. Comparing water levels
+  with measurements does not reveal this. Also run the case with the grid
+  halved, and confirm that the destinations do not change
+  ([example](../examples/drifting_ships/en/README.md#why-too-few-ships-go-out-to-sea-in-case-1)).
 - **In a run with many trials, ships of different trials do not collide.**
   Ships of the same trial do. No trial includes the effect of the ships on
   the flow.

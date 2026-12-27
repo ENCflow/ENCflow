@@ -15,9 +15,11 @@ also computed with the debris model of ENCflow, to see how moving ships one by o
   computation.
 - **In the deep case, where no ship runs aground (CASE-1), too few ships go out to sea.** Of the ships that start in the same circle, 93 %
   go out to sea in the experiment, and none in the computation.
-- **The error seems to lie in the computed flow, not in the forces on the ships.** The ships of CASE-1 follow the water almost exactly
-  (the velocities of the ships and the water differ by 5–8 % of the speed of the water), and other formulas of the forces change the
-  destination of only 4–7 % of the ships. Other motions of the paddle and other grids do not remove the shortfall either
+- **The shortfall seems to come from the coarseness of the grid on which the flow is computed, not from the forces on the ships.** The
+  ships of CASE-1 follow the water almost exactly (the velocities of the ships and the water differ by 5–8 % of the speed of the water),
+  and other formulas of the forces change the destination of only 4–7 % of the ships. As the grid is refined from 8 to 4 and 2 cm (8, 4
+  and 2 m in the field), the ships from the circle on the other side end 1.4, 0.9 and 0.3 m short of the line that counts as out to sea.
+  Even so, none crosses the line, and the result has not converged with the grid
   ([why too few ships go out to sea in CASE-1](#why-too-few-ships-go-out-to-sea-in-case-1)).
 - **The shares of the 270 ships depend on where the ships are assumed to start**, because the paper does not list their starting points.
   The mean difference from the experiment is 21–33 points in CASE-1 and 4.7–22 points in CASE-2 (10 points in both cases for the
@@ -149,7 +151,8 @@ listed at the top of the script.
   other. Each ship of `start` is a trial of its own.
 - **No effect on the flow**: The ships do not push back on the flow (the standard setting). The 1080 ships of 120 trials are therefore
   carried in a single computation of the flow.
-- **Grid and time step**: 4 cm and 0.008 s. The smallest ship is 3.6 cells long and 1.4 cells wide.
+- **Grid and time step**: 4 cm and 0.008 s. The smallest ship is 3.6 cells long and 1.4 cells wide. This grid is still too coarse to
+  reproduce where the ships of CASE-1 go ([reason](#why-too-few-ships-go-out-to-sea-in-case-1)).
 - **Debris model**: Debris is carried as a distribution of volume at the speed of the water. The size, heading and inertia of the ships
   and the contact between them are not included.
 
@@ -163,7 +166,8 @@ make figs           # figures (Japanese and English) and tables (printed on the 
 ```
 
 Python 3 with numpy, matplotlib and Pillow is needed. Each case runs on one thread. The number of threads can be changed, for example with
-`make run OMP_NUM_THREADS=2`.
+`make run OMP_NUM_THREADS=2`. On a computer with four cores, `make -j4 run` takes about an hour and a half, and `make -j4 sens` two to three
+hours. `make figs` uses only the cases that have results (`grid.webp`, the figure on the size of the grid, needs those of `make sens`).
 
 ## Results
 
@@ -281,36 +285,58 @@ Table 6. Share of the 270 ships by the region where they end (%), in the order o
 ## Why too few ships go out to sea in CASE-1
 
 Many of the ships that went out to sea in the experiment moved along the oblique side wall at the top of the figure, on the side away from
-the breakwater. The computed ships do not move in this way. The reason has not been settled, but the following was checked.
+the breakwater. The computed ships take the same side, but do not reach the line that counts as out to sea within the 60 s. What matters
+most is the coarseness of the grid: on a coarse grid, the flow that carries ships seaward along the side wall comes out too weak.
 
+![Mean flow after the wave maker stops, and tracks of the ships from circle C, on grids of 8, 4 and 2 cm](figs/grid.webp)
+
+Table 7. Grid size and the ships from the three circles in CASE-1. The mean velocity is that after the wave maker stops (22–60 s), averaged
+over x = 5.5–6.5 m within 0.6 m of the side wall on the side of C, and is positive towards the shore. The difference of the levels is the
+one in Table 3 (0–30 s).
+
+| Grid (in the field) | Median of x at the end, A / B / C (m) | Ships from B that end in the inner channel (%) | Mean velocity along the side wall (cm/s) | Difference from the measured levels, P2 / P7 |
+|---|---|---|---|---|
+| 8 cm (8 m) | 5.16 / 7.00 / 6.38 | 3 | +0.4 | 0.36 / 0.57 |
+| 4 cm (4 m, standard) | 5.22 / 7.20 / 5.92 | 13 | −0.4 | 0.36 / 0.59 |
+| 2 cm (2 m) | 5.34 / 7.32 / 5.30 | 39 | −1.6 | 0.36 / 0.58 |
+
+- **The finer the grid, the farther seaward the ships from C go.** Each halving of the grid moves their end seaward by 0.5–0.6 m. On the 2
+  cm grid they come within 0.3 m of the line that counts as out to sea (x = 4.98 m), but none of them crosses it yet.
+- **What carries the ships is a mean flow that remains after the wave maker stops.** Beside the flow that enters the bay from the tip of the
+  breakwater (red in the figure), a flow returns seaward along the side wall on the side of C (blue). This return flow hardly appears on
+  the 8 cm grid, and grows stronger as the grid is refined.
+- **The result has not converged with the grid.** Halving the grid does not make the shift of the end smaller (0.46 m from 8 to 4 cm, 0.62
+  m from 4 to 2 cm).
+- **Comparing water levels does not reveal that the grid is too coarse.** The differences from the measured levels off the bay (P2) and in
+  the inner channel (P7) are nearly the same on the three grids.
+- **Refining the grid does not bring everything closer to the experiment.** Of the ships from circle B, 3 % end in the inner channel in the
+  experiment, but in the computation the share grows as the grid is refined, to 39 % on the 2 cm grid. None of the ships from circles A
+  and B goes out to sea on any of the grids (23 and 34 % do in the experiment).
+- **The treatment of the side walls also changes where the ships go.** In the computation of the paper's authors, on a grid of the same 2 cm,
+  43 % of the ships from circle C go out to sea. To check this, a separate program was written with a finite-difference method of the same
+  kind, and particles of water were followed. An oblique side wall becomes a flight of steps on a square grid. Where these steps take
+  momentum from the flow, 36 % of the particles go out to sea, and where they do not, none does. The ends differ by only about 0.2 m: the
+  particles either cross the line or stop just short of it. ENCflow is close to the second treatment
+  ([Advection schemes](../../../docs/en/users_guide/advection.md#44-when-the-upwind-value-does-not-represent-the-entering-water-walls-dry-cells-boundaries),
+  §4.4), and does not count the friction of side walls either. The momentum taken by the steps is a numerical effect set by the grid, not
+  the friction of the walls in the experiment. Even if it brings the result closer to the experiment, it does not show that the flow has
+  become right.
 - **The formulas of the forces on the ships are not the reason.** The velocities of floating ships and of the water differ by 5–8 % of the
   speed of the water (root mean square). Halving the drag, doubling the added mass, or using the formula for boxes leaves the mean
   difference from the experiment at 22–23 points ([Sensitivity](#sensitivity)). The ships are carried by the water, so an error in where
   they go is an error of the flow.
-- **Neither the motion of the paddle nor the grid is the reason.** With a period of 20 s, the value of the paper, or with a grid of 8 cm
-  or 2 cm, the share of the ships from the three circles that go out to sea is ⟦0⟧ %.
-- **The treatment of the flow next to the side walls does change where the ships go.** A separate program was written with a
-  finite-difference method of the same kind as that of the paper's authors, and particles of water that start in circle C were followed in
-  the same basin with the same wave (a check that is not part of this example; 2 cm grid). On a square grid, an oblique wall becomes a
-  flight of steps. Where these steps take momentum from the flow along the wall, 36 % of the particles go out to sea (43 % of the ships in
-  the computation of the paper's authors). Where they do not, none does, and none does either when the walls are given the friction of the
-  same roughness as the bed.
-- **The treatment of side walls in ENCflow is close to the one in which they take no momentum.** The advection term does not regard the
-  space behind a wall as water at rest
-  ([Advection schemes](../../../docs/en/users_guide/advection.md#44-when-the-upwind-value-does-not-represent-the-entering-water-walls-dry-cells-boundaries),
-  §4.4), and the friction of side walls is not counted.
+- **With a paddle period of 20 s, the value of the paper, still none of the ships from the three circles goes out to sea.** The ships from
+  C end at x = 6.15 m, closer to the shore than in the standard computation.
 
-The momentum taken by the steps is a numerical effect set by the grid, not the friction of the walls in the experiment. Even if it brings
-the destinations closer to the experiment, it does not show that the flow has become right. The measurements in the paper (levels and
-velocity at three points) are not enough to tell how the flow that carried the ships out to sea came about.
-
-What this result does show is that **whether a ship that does not run aground leaves the bay after several cycles depends on small
-differences in the flow and the eddies along the side walls**. Do not use the share of ships that go out to sea from a computation of this
-kind as an estimate without further checks.
+What this result shows is that **a grid fine enough to represent eddies and the flow along the side walls is needed to compute whether a
+ship that does not run aground leaves the bay after several cycles**. Water levels that agree with measurements do not mean that ships go to
+the right places. Unless you have confirmed that halving the grid does not change where the ships go, do not use the computed share of ships
+that go out to sea as an estimate. For tsunamis in real harbors too, it has been pointed out that velocities need relatively fine grids and
+are harder to match than water levels[^lynett].
 
 ## Sensitivity
 
-Table 7. Runs with other settings, compared for the first 270 ships of `fleet` (uniform placement). "Changed" is the share of the ships
+Table 8. Runs with other settings, compared for the first 270 ships of `fleet` (uniform placement). "Changed" is the share of the ships
 that end in a region other than in the standard computation.
 
 | Setting | CASE-1, out to sea from A / B / C (%) | Mean difference from the experiment | Changed (%) | CASE-2, out to sea from A / B / C (%) | Mean difference from the experiment | Changed (%) |
@@ -322,7 +348,7 @@ that end in a region other than in the standard computation.
 | Bed friction coefficient 0.3 | 16 / 28 / 12 | 21.8 | 0 | 23 / 35 / 82 | 21.4 | 6 |
 | No contact between ships | 15 / 28 / 11 | 21.8 | 1 | 20 / 34 / 83 | 20.8 | 5 |
 | 8 cm grid | 17 / 30 / 14 | 21.2 | 10 | 15 / 36 / 80 | 19.3 | 16 |
-| 2 cm grid | ⟦ ⟧ | ⟦ ⟧ | ⟦ ⟧ | ⟦ ⟧ | ⟦ ⟧ | ⟦ ⟧ |
+| 2 cm grid | 20 / 40 / 23 | 17.6 | 14 | 27 / 35 / 82 | 22.3 | 12 |
 | Period of the paddle 20 s | 15 / 19 / 14 | 23.1 | 9 | 15 / 43 / 81 | 21.0 | 20 |
 
 - **Other formulas of the forces change the mean difference from the experiment little.** With the formula for boxes, half the drag, or
@@ -332,7 +358,12 @@ that end in a region other than in the standard computation.
 - **The friction coefficient of the bed and the contact between ships matter less.** Raising the friction coefficient from 0.2 to 0.3
   changes the destination of 6 % of the ships in CASE-2 (and of none in CASE-1, where ships do not touch the bed). Leaving out the contact
   between ships changes 1 % in CASE-1 and 5 % in CASE-2.
-- **The grid and the motion of the paddle matter as much as the formulas of the forces.** ⟦grid⟧
+- **In CASE-1 the size of the grid matters more than the formulas of the forces.** A 2 cm grid changes the destination of 14 % of the ships.
+  The share that goes out to sea grows in every region (from 12 % to 23 % for C), and the mean difference from the experiment shrinks from
+  21.8 to 17.6 points. In CASE-2 an 8 cm grid changes the destination of 16 % of the ships and a 2 cm grid that of 12 %, but the share that
+  goes out to sea moves by no more than 8 points in any region.
+- **A paddle period of 20 s** changes the destination of 9 % of the ships in CASE-1 and of 20 % in CASE-2. The mean difference from the
+  experiment moves by no more than 1.3 points from the standard.
 - **Differences of about 2 % in CASE-2 have no meaning.** Even with the standard settings, the destination of 2 % of the ships changed
   when other ships were computed along with them, because the number of substeps of the ship computation changes.
 
@@ -344,7 +375,7 @@ distribution of their volume. Debris was placed at the starting points in the th
 
 ![Positions of the debris (debris model) and of the ships (moved one by one) over time, sent from the three circles of the experiment](figs/debris.webp)
 
-Table 8. Share of the debris and of the ships from the three circles by the region at the end (%), in the order out to sea / in the bay /
+Table 9. Share of the debris and of the ships from the three circles by the region at the end (%), in the order out to sea / in the bay /
 inner channel. The debris model cannot tell the part that went out to sea and came back, so in both computations only the end position
 counts.
 
@@ -367,7 +398,7 @@ counts.
   by their momentum although the water there has almost stopped, while the debris slows down with the water. Where the water becomes
   shallower than the draft, the debris stops at once, while the ships keep sliding, pushed by the flow. The difference remains to the end:
   59 % of the ships from circle C go out to sea, but only 35 % of the debris.
-- **Which of the two is closer to the experiment depends on the comparison.** For CASE-2 in Table 8, the ships are closer. With the
+- **Which of the two is closer to the experiment depends on the comparison.** For CASE-2 in Table 9, the ships are closer. With the
   positions of `fleet`, compared with the shares of the 270 ships of the experiment, the debris is closer (mean difference 14.0 points for
   the debris and 18.6 for the ships, also counted by the end position only). This experiment alone cannot tell which computation is right.
 - **When to use which**: The debris model needs nothing but ENCflow (no Python) and suits large numbers of drifting objects when only
@@ -387,7 +418,7 @@ python3 ../../bmi/python/drift_ships.py param_2_place.txt input/2_place/ships.cs
     --trials 200 --map result_2_place/drift --csv result_2_place/drift.csv --every 0.5
 ```
 
-Table 9. Destinations in 200 trials, and share of the trials in which the ship is aground at the end (%). Destinations are in the order
+Table 10. Destinations in 200 trials, and share of the trials in which the ship is aground at the end (%). Destinations are in the order
 out to sea / in the bay / inner channel. The last column shows the ships of the experiment that start in the same circle (Table 4).
 
 | Case | Circle of the start | Destination | Aground | Destination in the experiment |
@@ -410,8 +441,8 @@ out to sea / in the bay / inner channel. The last column shows the ships of the 
   results for the shares of many ships and for a rough idea of where ships tend to pass.
 - **The scatter of the computation is smaller than the real uncertainty.** For ships that do not run aground, the computed destination is
   almost the same for any starting point nearby and any heading. The errors of the computed flow do not appear in `--trials`.
-- **The friction of side walls and the flow that separates from them are not included.** They affect the share of the ships that go out to
-  sea.
+- **On the 4 cm grid, eddies and the flow along the side walls come out too weak.** The share of the ships that go out to sea without
+  running aground is underestimated ([reason](#why-too-few-ships-go-out-to-sea-in-case-1)). The friction of side walls is not included.
 - **The formulas of the forces are for large ships.** The models of this experiment are small and outside the range of the formulas. In
   CASE-1 this matters less, because the ships follow the water. Before and after a ship runs aground, the size of the forces does affect
   its motion.
@@ -445,4 +476,5 @@ out to sea / in the bay / inner channel. The last column shows the ships of the 
   [How fast debris is carried, and its lag behind the water](../../../docs/en/users_guide/bldgdebris_models.md#6-how-fast-debris-is-carried-and-its-lag-behind-the-water)
 
 [^heo]: Heo, S., Shigihara, Y., Tada, T. and Hayashi, K. (2015): Hydraulic experiment and verification of numerical simulation for drifting and stranding multiple vessel by tsunami. *Journal of Japan Society of Civil Engineers, Ser. B2 (Coastal Engineering)*, 71(2), I_277–I_282 (in Japanese). <https://doi.org/10.2208/kaigan.71.I_277>
+[^lynett]: Lynett, P. J., Borrero, J., Son, S., Wilson, R. and Miller, K. (2014): Assessment of the tsunami-induced current hazard. *Geophysical Research Letters*, 41, 2048–2055. <https://doi.org/10.1002/2013GL058680>
 [^ufc159]: U.S. Department of Defense (2020): *Design: Moorings*. Unified Facilities Criteria UFC 4-159-03. Superseded by a later edition. <https://www.wbdg.org/FFC/DOD/UFC/ufc_4_159_03_2020.pdf>

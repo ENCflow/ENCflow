@@ -31,8 +31,8 @@
     {
       "source": "bmi/README.md",
       "target": "bmi/README.en.md",
-      "source_sha256": "82898c7fdc64d9590fdf36b05b4119ea5b691d054d7ac7a95842e6713c5e7c38",
-      "target_sha256": "f965517c356e52b4b6be64c5907f68fe251876d3f570b8718591ce8c22ae0d69",
+      "source_sha256": "45b414a194cdeb2515af9b5b683eeda23f9b14cb19f00f6818444473b0a8c9af",
+      "target_sha256": "b4de90211227ac7c9fa2d07a8c7bd75ebe39ad24db9ae5eb36362ae4159897f8",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -212,8 +212,8 @@
     {
       "source": "docs/users_guide/bldgdebris_models.md",
       "target": "docs/en/users_guide/bldgdebris_models.md",
-      "source_sha256": "5f99dae08c7ae18dd8c526df51dd1eded831ed0c0278119001f88350dce4c108",
-      "target_sha256": "541c9b72a3ea2f280f19d6af68bc8eacb59d41b7a435b95388a54133bad9eb4a",
+      "source_sha256": "fd833e17d621ecc780f6a58770b5b7884b2f9d0e0f1fc2d9d5f722997ffdae16",
+      "target_sha256": "ae78e979810e162bdb2e8b3dd91aafd1efc77ae05f765d94fe4922661c8889f8",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -671,8 +671,8 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "bb93ac690c66039a39da8ac7be87eea79ace872530d64b5c7e23eced308899e9",
-      "target_sha256": "cb81c20510eaa153b4761c7a8ea6e107c6d87062c2669f010c2720bc58dc4399",
+      "source_sha256": "051ed016bb3428f50592a1a9303f3a3dd936ba562daa0b02cfa18278c2bd0ba6",
+      "target_sha256": "4361e50a6833ab1772b7b0be6e050269e4b2211af15df56150360620d95a17b6",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
@@ -752,8 +752,8 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "9d04df151220151d3ba3cc5755762cfa3207e4b9486ff42b4fba5d280cc63ef2",
-      "target_sha256": "e639d31745aeec1af16ba8b8d86051df3f5ad8a234837be9da777f464365bc92",
+      "source_sha256": "baa1684cf4ee0885b983b5f923451321903fb30f1c9fd484e06b47a640ad859a",
+      "target_sha256": "dd4f12dc4a79c0d6862ff2c56f4ebd9e38d67ee882103b6f810f50731b8497ee",
       "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"

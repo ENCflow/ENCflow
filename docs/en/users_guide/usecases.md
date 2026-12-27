@@ -776,10 +776,11 @@ in Part I of the user's guide.
 - Compute a moored ship without `--reaction` (with it, part of the force is counted twice). The tensions of the lines are not a
   conservative estimate (0.5 to 0.9 times the measured ones in a model test;
   [example](../../../examples/moored_ship/en/README.md#why-the-tensions-are-too-small)).
-- The destination of a drifting ship changes with a small difference in its initial position and heading. Do not expect a single run to
-  tell it; compute many trials with different starting points and coefficients (`--trials`), and look at maps of the share of the trials
-  in which a ship passes or runs aground (`--map`). The shares do not contain the errors of the computed flow; in a model bay, too few ships
-  went out to sea in one of the two cases ([example](../../../examples/drifting_ships/en/README.md#why-too-few-ships-go-out-to-sea-in-case-1)).
+- The destination of a drifting ship changes with a small difference in its initial position and heading. Compute many trials with
+  different starting points and coefficients (`--trials`), and map the share of the trials in which a ship passes or runs aground (`--map`).
+  On a coarse grid, the eddies and the flow along the shore come out too weak, and ships go to the wrong places (water levels do not
+  reveal this). Confirm that halving the grid does not change where they go
+  ([example](../../../examples/drifting_ships/en/README.md#why-too-few-ships-go-out-to-sea-in-case-1)).
 
 <a id="uc-floating-objects"></a>**Drift of vehicles, and impact forces of drifting objects**
 - Planned (through BMI): for vehicles, the onset of floating and the buoyancy until the water enters the cabin have to be added to the

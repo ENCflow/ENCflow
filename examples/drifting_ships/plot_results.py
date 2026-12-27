@@ -9,6 +9,7 @@
   maps.webp    流れと、9 隻 × 30 回の船の位置
   share.svg    終わりに船のいた領域の割合(実験、船の計算、瓦礫モデル、論文の著者の計算)
   tracks.webp  実験の出発点から流した船の軌跡と、終わりの位置
+  grid.webp    格子の大きさ(8・4・2 cm)と、造波が終わった後の平均の流れ・C の円から出た船の動き(CASE-1。make sens の結果も使う)
   debris.webp  実験の出発点から流した瓦礫(瓦礫モデル)と船の、位置の時間の変化
   place.webp   3 か所の船が通る割合・座礁する割合の地図(drift_ships.py の --map)
 
@@ -79,6 +80,8 @@ TRACKS = mi.read_csv("tracks.csv")
 FLOW = {k: np.array([r[k] for r in mi.read_csv("flow.csv")]) for k in mi.read_csv("flow.csv")[0]}
 T_END = 60.0
 SHOREWARD = 6.1                                            # 論文の写真-1 の 9 隻は、どれもこれより岸寄りにある (m)
+GRIDS = ((8, "1_ships_dx8"), (4, "1_start"), (2, "1_ships_dx2"))         # 格子の大きさ (cm) と、図-4 の円から船を流した CASE-1 の計算
+ALONG = (5.5, 6.5, 0.6)                                    # 側壁に沿う流れを平均する範囲。x の両端と、C の側の側壁からの幅 (m)
 
 
 # ---------------------------------------------------------------- 計算の結果
@@ -414,6 +417,54 @@ def fig_tracks():
     save(fig, "tracks.webp")
 
 
+def after(t):
+    """造波板が止まった後の時刻か"""
+    return t > mi.PADDLE["period"] - 0.1
+
+
+def mean_flow(case):
+    """造波板が止まった後の、流速の時間平均 (格子, u, v)。v は北向きが正"""
+    g = Grid(case)
+    t = [w for w in g.no if after(w)]
+    return g, sum(g.read("u", w) for w in t) / len(t), -sum(g.read("v", w) for w in t) / len(t)
+
+
+def fig_grid():
+    """格子の大きさで変わる、平均の流れと、C の円から出た船(出発点ごとに 1 隻)"""
+    levels = (-6, -3, -1.5, -0.5, 0.5, 1.5, 3, 6)
+    cmap = ListedColormap(("#257de0", "#6aabf1", "#b6d5f8", "#efefef", "#fac7c3", "#f28f8b", "#dc3c3d"))
+    norm = BoundaryNorm(levels, cmap.N)
+    fig, axes = plt.subplots(1, len(GRIDS), figsize=(9.6, 3.9), sharex=True, sharey=True)
+    fig.subplots_adjust(left=0.055, right=0.90, top=0.92, bottom=0.17, wspace=0.05)
+    for ax, (cm, c) in zip(axes, GRIDS):
+        (g, u, v), f = mean_flow(c), Swarm(c)
+        im = ax.imshow(np.ma.masked_where(~g.mask, 100.0 * u), origin="lower", extent=(0, mi.NX_M, 0, mi.WIDTH), cmap=cmap, norm=norm, interpolation="nearest", zorder=2)
+        k = round(0.32 / g.dx)
+        q = np.s_[k // 2::k, k // 2::k]
+        X, Y = np.meshgrid(g.x, g.y)
+        ax.quiver(X[q][g.mask[q]], Y[q][g.mask[q]], u[q][g.mask[q]], v[q][g.mask[q]], color=C_NOTE, scale=0.6, width=0.0035, zorder=5)
+        basin(ax, "none")
+        ax.plot([mi.WATER] * 2, [mi.INNER[0], mi.SIDE[1]], color=C_MEAS, lw=0.9, ls="--", zorder=6)
+        area, number = starts_of(f, 1)
+        for n in np.unique(number[area == "CS"]):
+            i = np.flatnonzero(number == n)[0]
+            ax.plot(f.x[after(f.t), i], f.y[after(f.t), i], color=C_MEAS, lw=0.7, alpha=0.7, zorder=7)
+            ax.plot(f.x[-1, i], f.y[-1, i], "o", ms=4, mfc=C_MEAS, mec="white", mew=0.6, zorder=8)
+        ax.set_xlim(4.4, 9.25)
+        ax.set_ylim(0.5, 6.5)
+        clean(ax, False)
+        ax.set_title(L(f"格子 {cm} cm", f"{cm} cm grid"), fontsize=9)
+        ax.set_xlabel("x (m)")
+    axes[0].set_ylabel("y (m)")
+    cax = fig.add_axes((0.912, 0.25, 0.013, 0.55))
+    fig.colorbar(im, cax=cax, ticks=levels, format="%g", spacing="uniform", extend="both").set_label(L("平均の岸沖の流速 (cm/s、岸向きが正)", "mean cross-shore velocity\n(cm/s, + towards the shore)"))
+    fig.legend(handles=[Line2D([], [], color=C_MEAS, lw=0.9, alpha=0.7, label=L("C の円から出た船の軌跡(造波が終わった後)", "tracks of ships from circle C (after the wave maker stops)")),
+                        Line2D([], [], ls="", marker="o", ms=4, mfc=C_MEAS, mec="white", label=L("終わりの位置", "end")),
+                        Line2D([], [], color=C_MEAS, lw=0.9, ls="--", label=L("この線を越えると「沖」", "line that counts as out to sea"))],
+               loc="lower center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=(0.48, -0.02))
+    save(fig, "grid.webp")
+
+
 def fig_debris(times=(12, 18, 23, 60)):
     """同じ出発点から流した、瓦礫の分布(瓦礫モデル)と船の位置。瓦礫は、その回の全量に対する 1 セルの量の割合で描く"""
     cases = [k for k in (1, 2) if done(f"{k}_start") and all(done(f"{k}_debris{s}_start") for s in "ABC")]
@@ -671,6 +722,20 @@ def table_moves():
                       + ("   (%d of %d tracks end at the line)" % (sum(r["xmin_exp"] < 5.0 for r in q), len(q)) if name == "exp" else ""))
 
 
+def table_grid():
+    """格子の大きさと、CASE-1 の円から出た船の終わりの位置・C の側の側壁に沿う平均の流れ"""
+    print("\nGrid size and the ships that start in the circles of Figure 4 in CASE-1: x at the end (m, median of the ships) from A, B, C; where the ships from B end (%%);"
+          " mean cross-shore velocity (cm/s, + towards the shore) after the wave maker stops, at x = %g-%g m within %g m of the side wall on the side of C" % ALONG)
+    for cm, c in GRIDS:
+        if done(c):
+            f = Swarm(c)
+            area = starts_of(f, 1)[0]
+            g, u, _ = mean_flow(c)
+            X, Y = np.meshgrid(g.x, g.y)
+            m = g.mask & (X > ALONG[0]) & (X < ALONG[1]) & (Y > mi.shore(X)[1] - ALONG[2])
+            print("%d cm: x at the end %s | from B %s | mean velocity %+.1f" % (cm, " ".join("%.2f" % np.median(f.x[-1, area == a]) for a in AREA), show(circles(f, 1)["BS"]), 100.0 * u[m].mean()))
+
+
 def table_place():
     print("\nOne ship in each of the three places, 200 trials (out to sea / in the bay / inner channel, %; aground at the end, %)")
     for k in (1, 2):
@@ -725,6 +790,7 @@ def main():
     table_moves()
     table_place()
     table_sens()
+    table_grid()
     fig_setup()
     if done("1_fleet"):
         fig_flow()
@@ -732,6 +798,8 @@ def main():
         fig_share(tab)
     if done("1_start") or done("2_start"):
         fig_tracks()
+    if all(done(c) for _, c in GRIDS):
+        fig_grid()
     fig_debris()
     if done("1_place") or done("2_place"):
         fig_place()
