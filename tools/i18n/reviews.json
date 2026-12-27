@@ -158,9 +158,9 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "28b211f8ec25b9be446834b14bd392c0677e3ff9e4ecae3e84c9e44e386a53f3",
-      "target_sha256": "0420b53d13f0b0f2b65da3e8a87649a1fa34e92d96fd736ce9e94c3b0833f4a8",
-      "reviewer": "Claude (Claude Code session; read section 8.1, its figure and the row of 2026-12-27 in both languages, and compared the values with the results of the final build; then only the section number of the development record changed in both)",
+      "source_sha256": "c5cced461ae9bf3ab164327e45074f3b6b4335aaaa12e3bf891496f4608e4c9e",
+      "target_sha256": "006b4185dd460ec6ae72f6d129d65c8a610c763d1f442437b8802e184ab87aca",
+      "reviewer": "Claude (Claude Code session; compared the sentence on the conditioned river bed in section 8.1 with the Japanese original)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },

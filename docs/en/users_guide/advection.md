@@ -930,8 +930,9 @@ For weak bores (depth behind up to 1.5 times the depth ahead) the difference bet
 catchment (configuration of [test/chichibu](../../../test/chichibu/en/README.md): cells of 100 m, 6 hours): the peak discharges at the four transects
 differ by 1.3 % or less. Among the cells whose maximum depth is 1 m or more, the maximum depth differs by 2 cm in the median and by less than
 17 cm in nine cells out of ten. It differs by more than 1 m in 3 of the 2,761 cells (by at most 1.5 m), where the valley floor, one to two cells wide,
-bends sharply or a steep reach falls into a pool (which of 0 and 1 is right there is not known). In such computations, keep the default, which is
-also faster.
+bends sharply or a steep reach falls into a pool (which of 0 and 1 is right there is not known). With a conditioned river bed (configuration of
+[test/chichibu_cond](../../../test/chichibu_cond/en/README.md)) the difference is 3 mm in the median, less than 16 cm in nine cells out of ten, and
+at most 1.2 m. In such computations, keep the default, which is also faster.
 
 ### 8.2 Values that reproduce results of earlier versions
 
