@@ -713,18 +713,35 @@ given by the following formula (our own, derived from the periodic solution of t
 
 $`\hat h`$ is the complex amplitude of the water level; the modulus of the ratio is the ratio of the amplitudes and its
 argument the lag (Figure 6(a)). $`\omega`$ is the angular frequency, $`s_y`$ the specific yield and $`b`$ the saturated
-thickness. Three rules for reading observations follow from it.
+thickness. This is a solution of depth-averaged equations, which consider horizontal flow only. Four rules for reading
+observations follow from it.
 
 - **The ratio alone does not give the leakance of the wall.** The ratio depends on both $`\lambda`$ and $`K s_y/b`$ of the
   aquifer. If the conductivity of the aquifer is ten times larger, the $`\lambda`$ found from the same ratio is about 3 times
   larger (for a small ratio $`\lambda`$ is proportional to $`\sqrt{K s_y/b}`$).
-- **Compare with the groundwater level just seaward of the wall, not with the tide offshore.** The wall reflects the tide, so
-  the amplitude in front of it is 1 to 2 times that without the wall (closer to 2 the farther the wall is from the coast). In
-  one study the conductivity of a wall found without considering the reflection was one to two orders of magnitude smaller
-  than with it[^shirahata24].
+- **Find the properties of the aquifer first, from the sea level and a well in front of the wall.** The decrease of the amplitude
+  from the sea to that well gives the diffusivity of the aquifer $`D = K b/s_y`$
+  ([fresh/salt two-layer models](salt_models.md#2-tidal-response-of-coastal-aquifers) §2; include the reflection by the wall). With
+  $`r_w`$ the ratio of the amplitudes across the wall, the formula above becomes $`\lambda \approx r_w\,(s_y/b)\,\sqrt{\omega D}`$ for
+  a small ratio (7 % too small when the ratio is one tenth). The only uncertainty left is then that of $`s_y/b`$.
+- **Take the ratio of the wall relative to the groundwater level just seaward of the wall, not to the tide offshore.** The wall
+  reflects the tide, so the amplitude in front of it is 1 to 2 times that without the wall (closer to 2 the farther the wall is
+  from the coast). In one study the conductivity of a wall found without considering the reflection was one to two orders of
+  magnitude smaller than with it[^shirahata24]. A value without the reflection is an "apparent" one, used to notice a change of the
+  wall by comparing it with the usual value[^shirahata25].
 - **The lag never exceeds 1/8 of the period** (1.55 hours for the M2 constituent). This holds for a wall that leaks equally
-  everywhere; the smaller the ratio, the closer the lag is to 1/8 of the period. If the observed lag is much shorter, there is
-  another reason, for example a leak concentrated at one place.
+  everywhere; the smaller the ratio, the closer the lag is to 1/8 of the period. If the observed lag is much shorter, there are two
+  possible reasons: the leak is concentrated at one place, or the aquifer lets little water through vertically. The lag alone
+  cannot tell them apart.
+
+**Vertical flow (in general).** Depth-averaged equations represent tides well enough in an isotropic aquifer when
+$`s_y\,\omega\,b/K`$ is smaller than about 0.2[^nielsen97]. In a thick aquifer, or one that lets little water through vertically, the
+water at depth cannot fully exchange with the water table and responds quickly, like a confined aquifer. The mean level over the
+depth therefore moves earlier than in depth-averaged equations. In a trial calculation (linear periodic solution on a section 40 m
+thick, with a specific yield of 0.09 and a horizontal conductivity of 1.2e-3 m/s), the lag on the landward side of a wall that leaks
+equally everywhere (mean level over the depth on both sides of the wall) is 1.4 hours when the vertical conductivity equals the
+horizontal one, 1.0 hours when it is 1/4 of it and 0.6 hours when it is 1/8. The lag of the water table, in contrast, grows to 1.7 to
+2.5 hours. How a lag should be read depends on the depth at which the well measures the level.
 
 **Flow over the crest (in general).** When the water level is higher than the crest of the wall, the water converges on the
 narrow opening above the crest, passes over it and spreads again. The head lost in this way can be expressed as an extra length
@@ -793,9 +810,10 @@ diagonal links ($`d`$ = 0) it is the length of the staircase itself (1.41 at 45�
 **How to use it.** The leakance of the wall is given in 1/day.
 
 - **From design values**: $`\lambda = K_w \times 86400 / t_w`$. For $`K_w`$ = 1e-8 m/s and $`t_w`$ = 0.55 m it is 1.6e-3 1/day.
-- **From observed tides**: use the formula above with the ratio of the amplitudes just on either side of the wall and $`K s_y/b`$ of the
-  aquifer. A ratio smaller than about 0.3 % can be lost in the noise of the observation (as in the observations of the example
-  [subsurface_dam](../../../examples/subsurface_dam/en/README.md)).
+- **From observed tides**: this takes two steps. First, in a calculation driven by the sea level, choose the conductivity of the aquifer
+  so that the amplitude in the well in front of the wall agrees. Then use the formula above to find the leakance from the ratio of the
+  amplitudes just on either side of the wall. A ratio smaller than about 0.3 to 0.4 % can be lost in the noise of the observation (as in the
+  observations of the example [subsurface_dam](../../../examples/subsurface_dam/en/README.md)).
 - **A wall that leaks at one place** (a hole, a joint, a borehole): give the leakance $`\lambda = C/(\Delta\,b)`$ to one cell beside the
   leak, on the side with the larger number. $`C`$ is the conductance of the leak (discharge ÷ difference of the levels on the two sides,
   m²/s). Since the water converges on one point in the aquifer, head is lost there too. The difference between the level of the leaking
@@ -804,6 +822,10 @@ diagonal links ($`d`$ = 0) it is the length of the staircase itself (1.41 at 45�
 
   $`\Delta H = \dfrac{Q}{\pi K_{sh} b}\,\ln\dfrac{R}{0.40\,\Delta}`$
 
+- **Do not estimate the amount of leakage with a $`C`$ found from tides**: if the flow in a pipe or a crack is turbulent and the discharge is
+  proportional to the square root of the level difference, $`C`$ for small oscillations is half of discharge ÷ level difference (our own
+  derivation, by differentiating that relation). With the ratio of a well away from the leak, $`C`$ comes out smaller still. In the example
+  [subsurface_dam](../../../examples/subsurface_dam/en/README.md), the discharge found in this way was 5 to 22 % of the published one.
 - **Choosing between this and raising the base**: raising the aquifer base of the cells along the wall
   ([fresh/salt two-layer chapter](salt.md#cutoff-walls-and-steps-in-the-aquifer-base-f_salt_sill)) represents only a wall that lets no
   water through, and the wall is one cell thick. For a wall that leaks, or one thinner than a cell, use the thin cutoff wall of this
@@ -818,6 +840,9 @@ diagonal links ($`d`$ = 0) it is the length of the staircase itself (1.41 at 45�
 - **When the water stands far above the crest, the flow along the wall is somewhat too large.** The width transferred to the edges along the
   wall is a constant based on the value below the crest. The conductance along the wall in the cells beside it is up to $`d/2`$ (17 % with the
   default) too large.
+- **Vertical flow is not represented.** In an aquifer that lets little water through vertically, the lag of the tide is overestimated (see
+  the general part above). In the example [subsurface_dam](../../../examples/subsurface_dam/en/README.md), the amplitudes from the sea to the
+  wall agree, but the lags are about 2 hours longer than observed.
 - **The wall stores no water and has no thickness.** Represent a barrier about as thick as a cell by the conductivity or the base of the cells.
 - **It acts on the soil layer only.** The flows of the weathered bedrock layer (§5) and the conduit continuum layer (§6) pass through the wall.
 - **The discharge through the wall is not written out.** Find it from the water balance, or from the levels on the two sides and $`\lambda`$.
@@ -826,8 +851,8 @@ diagonal links ($`d`$ = 0) it is the length of the staircase itself (1.41 at 45�
 **Verification.** [test/gwwall](../../../test/gwwall/en/README.md): the tidal response across a semipervious and an impervious wall (amplitude on
 the landward side within 0.52 % and lag within 0.019 hours of the solution), steady flow through the wall, flow parallel to the wall, the leakage
 of a wall at 45°, storage and overflow, and the blocking of a salt wedge, compared with theory.
-[examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md): compared with observed tides across the cutoff wall of a subsurface dam in
-Okinawa.
+[examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md): the tide that travels from the sea to the landward side of the cutoff wall of
+a subsurface dam in Okinawa, compared with observations (the amplitudes agree, the lags do not).
 
 ## 11. Parameters and the basis of their defaults
 
@@ -909,7 +934,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/lake](../../../test/lake/en/README.md) | seepage between lakes joined by forcing the groundwater head to the lake level (dam_gw) | seepage 0.9450 m³/s (solution 0.94500 m³/s) and groundwater head within 6.6×10⁻⁷ m of the steady Dupuit solution; change of the total water of a closed system 9.8×10⁻¹⁵ m (as a mean depth) |
 | [examples/sewer_hybrid](../../../examples/sewer_hybrid/en/README.md) | trunk + branch network conversion | cell-wise sy map |
 | [examples/pumping_test](../../../examples/pumping_test/en/README.md) | lateral flow + well pumping | compared with the records of drawdown and recovery of three pumping tests in the United States; also 0.97 to 1.02 times the solution of Theis |
-| [examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md) | observed tides across thin cutoff walls | ratio of the amplitudes and lag of a sound wall and a pierced wall of a subsurface dam in Okinawa, compared for design values and for values found from observations |
+| [examples/subsurface_dam](../../../examples/subsurface_dam/en/README.md) | observed tides across thin cutoff walls | amplitudes and lags from the shore to the wall of a subsurface dam in Okinawa, and ratio of the amplitudes and lag across its ordinary wall and across the wall pierced by a perforated pipe, compared with observations |
 | [examples/qanat](../../../examples/qanat/en/README.md) | conduit layer + layer 2 + well pumping | collection, conveyance and outlet of a gallery; reduction of its flow by a pumping well |
 | [examples/coastal_compound_flood](../../../examples/coastal_compound_flood/en/README.md) | conduit layer (branch network + trunk + pump well) + sea outfall + Green-Ampt + pumping station | flooding of a coastal town whose outfall is closed by the tide; closure of the water budget; sensitivity to the time step, the pseudo-slot and the grid |
 
@@ -965,3 +990,5 @@ The § numbers of the development record are sections of docs/developer.md.
 [^hsieh93]: Hsieh, P. A. and Freckleton, J. R. (1993): Documentation of a computer program to simulate horizontal-flow barriers using the U.S. Geological Survey's modular three-dimensional finite-difference ground-water flow model. *USGS Open-File Report*, 92-477. https://pubs.usgs.gov/of/1992/0477/report.pdf
 [^yoshimoto13]: Yoshimoto, S. (2013): Dynamics of groundwater nitrates in limestone aquifer of the southern Okinawa Island. *Bulletin of the National Institute for Rural Engineering* (Japan), 52, 59–110. https://doi.org/10.24514/00002251 (values of the cutoff wall of the Komesu subsurface dam, and Eq. (23), which splits the section at the crest and adds the two flows)
 [^shirahata24]: Shirahata, K., Fukumoto, Y. and Yoshimoto, S. (2024): An attempt to develop of a method for estimating the hydraulic conductivity of subsurface barrier wall considering the reflection of groundwater tidal response (in Japanese). *Abstracts of the 2024 (73rd) Annual Meeting of the Japanese Society of Irrigation, Drainage and Rural Engineering*, [8-38]. https://soil.en.a.u-tokyo.ac.jp/jsidre/search/PDFs/24/[8-38].pdf
+[^shirahata25]: Shirahata, K., Yoshimoto, S. and Fukumoto, Y. (2025): Method for the function monitoring of coastal underground irrigation dams. *4th World Irrigation Forum*, Kuala Lumpur, 7–13 September 2025, ST-1.1, W.1.1.01.
+[^nielsen97]: Nielsen, P., Aseervatham, R., Fenton, J. D. and Perrochet, P. (1997): Groundwater waves in aquifers of intermediate depths. *Advances in Water Resources*, 20, 37–43. https://doi.org/10.1016/S0309-1708(96)00015-2

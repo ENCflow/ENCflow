@@ -1,0 +1,53 @@
+# Shirahata, K., Yoshimoto, S., Fukumoto, Y. (2025) "Method for the function monitoring of coastal underground irrigation dams"
+# (4th World Irrigation Forum, Kuala Lumpur, W.1.1.01)の図 5 と図 6 から読み取った、潮汐の成分の大きさ
+# (2023 年 1 月 10 日から約 100 日の観測) / Tidal components read off Figs. 5 and 6 (about 100 days of observation from 10 January 2023)
+# amplitude = 海側の井戸の分潮の振幅 (m)(図 5 下。2112 時間のスペクトル。K1 は P1 を、S2 は K2 を含む)
+# ratio     = M2 分潮の振幅の比 内陸側 ÷ 海側 (%)(図 6 上。item は 696 時間の区間の番号)
+# k_app     = 反射を考えない「見かけ」の壁の透水係数 (m/s)(図 6 下)
+# amplitude: amplitude (m) in the seaward wells (Fig. 5, bottom; spectrum of 2112 h; K1 includes P1, S2 includes K2)
+# ratio: M2 amplitude ratio, inland / seaward (%) (Fig. 6, top; item = number of the 696-h span)
+# k_app: apparent hydraulic conductivity of the wall (m/s), neglecting the reflection (Fig. 6, bottom)
+kind,where,item,value
+amplitude,Wd,O1,0.085
+amplitude,Wd,K1,0.082
+amplitude,Wd,M2,0.186
+amplitude,Wd,S2,0.101
+amplitude,Cd,O1,0.083
+amplitude,Cd,K1,0.083
+amplitude,Cd,M2,0.174
+amplitude,Cd,S2,0.090
+amplitude,Ed,O1,0.116
+amplitude,Ed,K1,0.119
+amplitude,Ed,N2,0.067
+amplitude,Ed,M2,0.305
+amplitude,Ed,S2,0.167
+ratio,W,1,0.11
+ratio,W,2,0.16
+ratio,W,3,0.11
+ratio,W,4,0.07
+ratio,W,5,0.27
+ratio,C,1,0.11
+ratio,C,2,0.18
+ratio,C,3,0.41
+ratio,C,4,0.30
+ratio,C,5,0.44
+ratio,E,1,4.33
+ratio,E,2,3.85
+ratio,E,3,2.77
+ratio,E,4,2.04
+ratio,E,5,2.29
+k_app,W,1,3.190e-10
+k_app,W,2,3.570e-10
+k_app,W,3,3.120e-10
+k_app,W,4,2.740e-10
+k_app,W,5,4.260e-10
+k_app,C,1,3.730e-10
+k_app,C,2,4.110e-10
+k_app,C,3,5.550e-10
+k_app,C,4,4.940e-10
+k_app,C,5,5.700e-10
+k_app,E,1,1.650e-09
+k_app,E,2,1.536e-09
+k_app,E,3,1.262e-09
+k_app,E,4,1.065e-09
+k_app,E,5,1.133e-09
