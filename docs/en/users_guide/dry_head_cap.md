@@ -344,8 +344,8 @@ by a few cells across.
 - Example of use: the example [spill_intake](../../../examples/spill_intake/en/README.md)
   (a river 64 m wide with bends and pools upstream of a weir, cells of 4 m).
   With the default setting, the velocity within 4 m of the banks was 9 % lower
-  than with this one, and a substance carried along the bank took 10 % longer
-  to pass.
+  than with this one, and a substance carried along the bank took about 10 %
+  longer to pass.
 - Example with a tide: the example [delaware_tide](../../../examples/delaware_tide/en/README.md)
   (a tide travelling 150 km up a river that is only a few cells of 200 m wide
   upstream). Averaged over nine stations, the amplitude of the semidiurnal tide

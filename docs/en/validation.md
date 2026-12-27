@@ -576,12 +576,12 @@ Examples that have nothing to compare with yet.
 ## 10. Water quality
 
 The amount of transported substances is conserved to rounding. The total washoff from a street and the arrival time of a tracer in a canal
-agree with experiments. The spreading across a large river is close to the measurements down to 10 km with a mixing coefficient from the
-literature. On grids too coarse to divide the river width finely, however, it is too large, because a numerical error mixes neighbouring rows.
-Rearranging the discharge that carries the substance (`f_scalar_flux = 1`, default 0) reduces this error. Three things do not agree: the turbid first flush (less than half the measured concentration when the sediment is one component),
-the peak concentration after a long distance (about twice the measured one 5.5 km down the canal; it also changes with the grid size), and the
-concentration at a river bank (a small shift of the plume changes it greatly; 1.4 times the measured one at the left bank at 10 km in the
-large river).
+agree with experiments. With only the coefficients of dispersion and mixing from the literature, the peak concentration of the canal tracer
+(at 0.9–2.7 km) and the spreading across a large river (down to 10 km) are close to the measurements. On grids too coarse to divide the river
+width finely, however, numerical errors add to the spreading. Three things do not agree: the turbid first flush (less than half the measured
+concentration when the sediment is one component), the peak concentration after a long distance (1.3–1.4 times the measured one 5.5 km down
+the canal), and the concentration at a river bank (a small shift of the plume changes it greatly; 1.3 times the measured one at the
+left bank at 10 km in the large river).
 
 ### Compared with analytical solutions and theory
 
@@ -593,15 +593,15 @@ large river).
 | Horizontal mixing, precipitation and dissolution of salt and the like | Analytical solutions of diffusion and dissolution | Spreading by mixing within 2.6e-9 (4.0e-8 along rivers narrower than a cell), dissolution within 1.6e-11. Output concentrations exceed the solubility by up to 1.7 % | [test/wqsalt](../../test/wqsalt/en/README.md) |
 | Spreading of a substance in a river (dispersion along and across the flow) | Theory of the spreading, and the analytical solution of one-dimensional advection and dispersion | Five digits in uniform flow. In rivers one cell wide, the peak 10 km downstream is 1.02–1.04 times the solution; 0.82 times in a river that bends on the grid | [test/wqdisp](../../test/wqdisp/en/README.md) |
 | Washoff of substances accumulated on the surface | Exact solution | Within 1e-7. Where the depth is 1 mm or less nothing is washed off, and 8 % more remains in the row at the upstream end | [test/wqwash](../../test/wqwash/en/README.md) |
-| Spreading towards the far bank of a substance that entered a river with bends from one bank | Analytical solution of the diffusion across the river, in terms of the discharge | With the mixing coefficient worked out from the mean position of the distribution, the concentration 1–2 km downstream is within 7 % at the bank of the spill and 0.7–1.2 times at the far bank | [spill_intake](../../examples/spill_intake/en/README.md) |
+| Spreading towards the far bank of a substance that entered a river with bends from one bank | Analytical solution of the diffusion across the river, in terms of the discharge | With the mixing coefficient worked out from the mean position of the distribution, the concentration 1–2 km downstream is within 13 % at the bank of the spill and 0.8–1.3 times at the far bank | [spill_intake](../../examples/spill_intake/en/README.md) |
 
 ### Compared with experiments and field observations
 
 | Subject | Compared with | What agrees | What does not agree | Cases |
 |---|---|---|---|---|
 | Washoff of street sediment by rain | Full-scale street experiment (Naves et al. 2020) | Discharge into the gully pots 1.04–1.11 times (default roughness). Remaining sediment within 6 % in 7 of 10 conditions (coefficients set from the 50 mm/h rain) | The amount of fine sand under weak rain. The turbid first flush (less than half of the measured one with one component, 0.88–1.02 times with two). The sudden fall of the turbidity after the rain stops | [street_washoff](../../examples/street_washoff/en/README.md) |
-| Tracer released in a canal | Field experiment (Coachella Canal 1960, Godfrey and Frederick 1970) | Arrival and peak 2–10 % late (about 20 % at one point). Peak concentration 0.79–1.19 times down to 1.8 km (only the roughness was fitted) | The peak is 1.2–1.4 times at 2.7 km and about twice at 5.5 km. With the river dispersion, 0.71–0.97 times at 0.9–2.7 km (0.98–1.11 with the carrying discharge rearranged as well). The close values without it are partly due to numerical diffusion | [canal_tracer](../../examples/canal_tracer/en/README.md) |
-| Spreading across a river of a dye released steadily at one point | Field test (Missouri River 1967, Yotsukura et al. 1970) | Started from section 1: standard deviation 0.86–1.23 times and peak 0.71–1.13 times the measured one at sections 2–10 (mixing from the literature) | Concentration at the left bank much too low from 3.6 to 6.8 km, and 1.4 times the measured one at 10 km. Started from the point on the bridge, the plume is 8 % of the width too far to the right. The loss of dye (about 40 %) is not computed | [missouri_dye](../../examples/missouri_dye/en/README.md) |
+| Tracer released in a canal | Field experiment (Coachella Canal 1960, Godfrey and Frederick 1970) | From 0.9 km on, arrival and peak only 1–7 % late. Peak concentration 0.98–1.23 times at 0.9–2.7 km (dispersion and mixing from the literature; only the roughness was fitted) | The peak is 0.73 times at 0.3 km (in one of the two tests) and 1.26–1.38 times at 5.5 km. The arrival at 0.3 km is 15–17 % late in one test. Without the river dispersion the peak is 1.59–1.88 times | [canal_tracer](../../examples/canal_tracer/en/README.md) |
+| Spreading across a river of a dye released steadily at one point | Field test (Missouri River 1967, Yotsukura et al. 1970) | Started from section 1: standard deviation 0.81–1.11 times and peak 0.82–1.21 times the measured one at sections 2–10 (mixing from the literature) | Concentration at the left bank much too low from 3.6 to 6.8 km, and 1.3 times the measured one at 10 km. Started from the point on the bridge, the plume is 7.5 % of the width too far to the right. The loss of dye (about 40 %) is not computed | [missouri_dye](../../examples/missouri_dye/en/README.md) |
 
 ### Compared with neither
 

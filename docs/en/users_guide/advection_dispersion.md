@@ -751,18 +751,19 @@ in the file given by `fn_wq`.
 
 The cell size is decided by the following two points.
 
-- **When the mixing across the river matters**: with the default scheme, too, a numerical diffusion across the flow of
-  about 0.02 to 0.04 times velocity × cell size remains on a square grid. It equals the mixing of a gently curving
-  river when the cell size is about $`50\,n`$ times the depth ($`n`$ is the Manning roughness coefficient;
-  [Water-quality models](wq_models.md#73-how-to-use-it) §7.3). In the example river ($`n`$ = 0.029) this is about 3 m,
-  which makes the river 10 cells wide. When the grid cannot be made that fine, `f_scalar_flux = 1` in `&list_enc`
-  reduces this numerical diffusion ([Rearranging the carrying discharge](diagonal_diffusion.md#scalar-flux)).
+- **When the mixing across the river matters**: in a river that follows neither an axis of the grid nor 45°, a numerical
+  diffusion across the flow of about 0.01 to 0.02 times velocity × cell size remains. It equals the mixing of a gently
+  curving river when the cell size is about $`100\,n`$ times the depth ($`n`$ is the Manning roughness coefficient;
+  [Water-quality models](wq_models.md#73-how-to-use-it) §7.3). In the example river ($`n`$ = 0.029) this is about 6 m.
+  The river would then be only 5 cells wide, however, and the difference between the velocities at the banks and in the
+  middle would become too small. Also divide the width into 10 cells or more (our own guide). In the example river this
+  gives 3 m.
 - **When the height of the peak of a short inflow matters**: make the duration of the inflow × the velocity at least
   10 cells (our own guide, chosen from the table of section 8). A substance that enters the example river for 10
   minutes is 600 m long, so use cells finer than 60 m.
 
 When both matter, use the finer of the two. Then, with the dispersion turned on, compare with a run of half the cell
-size to check the result. Without the dispersion, the height of the peak may not approach a definite value even when
+size to check the result. Without the dispersion, the height of the peak does not come closer to the measurement when
 the grid is refined ([Water-quality models](wq_models.md#73-how-to-use-it) §7.3).
 
 ### Seeing it in examples
@@ -775,11 +776,11 @@ forms a plume along the right bank and is not mixed over the full width even 2 k
 
 | Example | When something is changed | What it shows |
 |---|---|---|
-| Time of arrival 2 km downstream of a spill into a river ([examples/spill_intake](../../../examples/spill_intake/en/README.md#sensitivity)) | **A case with no difference.** When the mixing across the river is raised from $`0.33\,h\,u_*`$ to $`0.94\,h\,u_*`$, the mean time of arrival of the substance is 67 and 66 minutes | the time of arrival is set by the advection |
-| Concentrations at the two banks of the same river (same example) | **A case with a difference.** The same change makes the concentration at the far bank 10 times as high and lowers that at the bank of the spill to 0.6 times | how much reaches the far bank is set by the mixing across the river alone |
-| Tracer released for 1 minute into a canal ([examples/canal_tracer](../../../examples/canal_tracer/en/README.md#computations-with-the-dispersion)) | **A case with a difference.** Without the dispersion, the peaks at 0.9 to 2.7 km scatter over 0.94 to 1.75 times the measured ones, depending on the cell size. With it they lie at 0.71 to 0.97 times | the peak of a short inflow is set by the dispersion along the flow. Without it, the numerical diffusion of the grid stands in for it |
+| Time of arrival 2 km downstream of a spill into a river ([examples/spill_intake](../../../examples/spill_intake/en/README.md#sensitivity)) | **A case with no difference.** When the coefficient of the mixing across the river is raised from 0.3 to 1.0, the mean time of arrival of the substance is 68 and 66 minutes | the time of arrival is set by the advection |
+| Concentrations at the two banks of the same river (same example) | **A case with a difference.** The same change makes the concentration at the far bank 9.3 times as high and lowers that at the bank of the spill to 0.51 times | how much reaches the far bank is set by the mixing across the river alone |
+| Tracer released for 1 minute into a canal ([examples/canal_tracer](../../../examples/canal_tracer/en/README.md#computations-with-other-dispersion-and-transport)) | **A case with a difference.** Without the dispersion, the peaks at 0.9 to 2.7 km are 1.52–2.25 times the measured ones on every grid. With it they lie at 0.96–1.11 times | the peak of a short inflow is set by the dispersion along the flow. Refining the grid does not make up for leaving it out |
 | Release lasting 30 minutes in the same canal (trial calculation in [Water-quality models](wq_models.md#71-how-a-substance-spreads-in-rivers-and-lakes) §7.1) | **A case with no difference.** Leaving out the dispersion does not change the peak (1.00 times) | when the inflow is long, dispersion does not affect the height of the peak |
-| Dye in a large, gently curving river ([examples/missouri_dye](../../../examples/missouri_dye/en/README.md)) | **A case with a difference.** With $`0.15\,h\,u_*`$, the guide value for straight channels, as the mixing across the river, the width of the plume is only 0.64 times the measured one. With $`0.6\,h\,u_*`$, the guide value for gently curving rivers, it is 0.97 times | choose the coefficient by the shape of the river. The guide value of 0.6 is itself based partly on this test, however, so this is not an independent prediction |
+| Dye in a large, gently curving river ([examples/missouri_dye](../../../examples/missouri_dye/en/README.md)) | **A case with a difference.** With $`0.15\,h\,u_*`$, the guide value for straight channels, as the mixing across the river, the width of the plume is only 0.47 times the measured one. With $`0.6\,h\,u_*`$, the guide value for gently curving rivers, it is 0.89 times | choose the coefficient by the shape of the river. The guide value of 0.6 is itself based partly on this test, however, so this is not an independent prediction |
 | Shrinking salt lake ([examples/terminal_lake](../../../examples/terminal_lake/en/README.md)) | **A case with a difference.** Without the mixing, 97 % of the salt is left behind on the lake bed that has become land in year 8. With it, 1 % | in a lake with weak flow, the horizontal mixing plays the leading part |
 | Scheme of the advection ([test/tracer](../../../test/tracer/en/README.md)) | **A case with a difference.** With first-order upwind, the width of the plume 3 km downstream (standard deviation) grows from 38 m to 128 m | even without any physical mixing, the scheme alone changes the spreading |
 
@@ -787,7 +788,7 @@ forms a plume along the right bank and is not mixed over the full width even 2 k
 
 *Measurements (circles) and computations of the tracer experiment in the canal. The upper row shows the concentration
 over time, and the lower row the peaks for each cell size as ratios to the measured ones. The computation does not
-match the measurements exactly even with the dispersion; at 5.5 km the ratio is 1.47. The reasons are given in the
+match the measurements exactly even with the dispersion; at 5.5 km the ratio is 1.26. The reasons are given in the
 README of the example.*
 
 ### Limits that remain with the dispersion
