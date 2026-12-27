@@ -236,7 +236,7 @@ python3 Fig.py       # figures (needs numpy and matplotlib; python3 Fig.py en fo
 - [test/tracer](../../tracer/en/README.md) (measurement of the numerical diffusion without the rearrangement),
   [test/wqdisp](../../wqdisp/en/README.md) (dispersion of water quality)
 - [Example breach_mississippi](../../../examples/breach_mississippi/en/README.md) (scour beyond a levee breach)
-- [Developer record §254, §255](../../../docs/developer/255.md), [§256.4](../../../docs/developer/256.md) (the river outlet in parallel runs)
+- [Developer record §254, §255](../../../docs/developer/255.md), [§257.4](../../../docs/developer/257.md) (the river outlet in parallel runs)
 
 ## References
 

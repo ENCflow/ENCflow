@@ -276,7 +276,7 @@ module m_swflow_enc
     logical, allocatable :: nm_void(:,:)      ! 辺に接するそのセルの位置((j,W/E)・(i,N/S)。接するときだけ
                                             !   確保。bc_open_face が、その外への面を閉じる)
     logical :: river_exit = .false.           ! 幅のある川が、西・東の自由流出の辺から出るか(全ランク同値。bc_init が
-                                            !   設定)。真なら、エッジの流速の隣の行を毎ステップ交換する(§256)
+                                            !   設定)。真なら、エッジの流速の隣の行を毎ステップ交換する(§257)
     integer, allocatable :: bt_cell(:,:)      ! 外縁面の型(セル別。(j,W/E)・(i,N/S)。
                                             !   辺の型を初期値とし流入区間が上書き)
     real, allocatable :: bc_eta_cell(:,:)     ! 放射境界の基準水位(セル別)
@@ -641,8 +641,8 @@ module m_swflow_enc
     real :: qsd = 1.0, qsa = 0.0     ! 面を横切る流量 = qsd × 対角のリンク + qsa × 短い辺の向きの軸リンク
     integer :: ksa(1:8) = 0          ! 対角のリンク(8 近傍番号)と組む、短い辺の向きの軸リンクの 8 近傍番号
     real :: wpi = 0.5, wpj = 0.5     ! 平行リンク 2 本の重み(1 列ずらした方、1 行ずらした方。和は 1)
-    real :: wop = 0.0                ! 開いたリンクに使う幅 (m)。到着した水の速さの換算に使う(conv_width。§256.2)
-    real :: rth(1:8,1:8) = 1.0       ! rth(l, kk) = 連結 kk と l の流量の比を、正方形のセルの比に直す係数(stream_share の θ_l。§256.2)
+    real :: wop = 0.0                ! 開いたリンクに使う幅 (m)。到着した水の速さの換算に使う(conv_width。§257.2)
+    real :: rth(1:8,1:8) = 1.0       ! rth(l, kk) = 連結 kk と l の流量の比を、正方形のセルの比に直す係数(stream_share の θ_l。§257.2)
     ! f_advection_diagonal = 1(§252)の係数。prj(l) = 軸リンク l(8 近傍番号)の、斜めのエッジの線への射影
     ! |d_l·d_e|/|d_e|²(x の向きは dx²/dr²、y の向きは dy²/dr²。正方形のセルでは 1/2)
     real :: prj(1:8) = 0.5
@@ -1923,7 +1923,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
   call breach_init(p, g, chlist)
 
   ! 初期条件を設定する。初めのエッジの流速・流量は、帯の境で隣の帯のセルの値を読む。ここまでの初期化には自分の帯の行だけを
-  ! 書くもの(海のセルの地盤と水深を決める m_tide_init)があるので、先に交換する(§256)
+  ! 書くもの(海のセルの地盤と水深を決める m_tide_init)があるので、先に交換する(§257)
   call par_halo_cell(s%h)
   call par_halo_cell(s%z)
   call par_halo_cell(s%u)
@@ -1963,7 +1963,7 @@ subroutine m_swflow_enc_init(p, g, b, s)
   ! 行 js-1 の k=4 等)はこれがないと 0 のまま: 初期流速が非零のケースで
   ! 非静水圧補正の u^n の複製(nh_prepare)がランク依存になる実バグ
   ! (test/nhbreak の np=2。2026-10-05)。逐次では no-op。
-  ! 境界の面は川の流速を読むので、時間ループと同じく、境界の面を置く前に行う(§256)
+  ! 境界の面は川の流速を読むので、時間ループと同じく、境界の面を置く前に行う(§257)
   call par_edge_merge(sx_mod%uv,  esync_s, esync_n)
   call par_edge_merge(sx_mod%mn1, esync_s, esync_n)
   if (bcs%river_exit) call par_halo_edge(sx_mod%uv)
@@ -2103,7 +2103,7 @@ subroutine m_swflow_enc_calc(p, g, b, s, ierror)
   call par_edge_merge(sx_mod%uv,  esync_s, esync_n)
   call par_edge_merge(sx_mod%mn1, esync_s, esync_n)
   ! 川の出口の面の流速は、出口のセルに上流から入る川のエッジの、時刻 n+1 の流速から求める(put_bc_faces)。帯の境の行の
-  ! 出口は両側のランクが求めるので、隣の帯のエッジもそろえる(§256)
+  ! 出口は両側のランクが求めるので、隣の帯のエッジもそろえる(§257)
   if (bcs%river_exit) call par_halo_edge(sx_mod%uv)
 
   ! エッジの流速・流量への強制条件をセットする(辺境界の流出、

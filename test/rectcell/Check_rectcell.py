@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/rectcell の判定(正方形でないセルの移流項。developer.md §246・§256.2。Python の標準ライブラリだけ)。
+"""test/rectcell の判定(正方形でないセルの移流項。developer.md §246・§257.2。Python の標準ライブラリだけ)。
 
   python3 Check_rectcell.py        result_<構成>/ を判定する(構成は make_rectcell.py の CASES)
 

@@ -2469,7 +2469,7 @@ subroutine m_geomorph_dispose(gm, p, g, s)
   end if
   if (gm%f_slide > 0) then
     ! ランク局所の診断(帯内の最小 Fs と流動化セル数)。どのセルも判定していなければ(平らな地形・土層がない。並列では
-    ! その帯に斜面がない)最小 Fs は初期値のままなので、値の代わりにそう書く(§256)
+    ! その帯に斜面がない)最小 Fs は初期値のままなので、値の代わりにそう書く(§257)
     if (gm%dbr%fsmin < huge(1.0)) then
       call par_warn("geomorph: slide min Fs = " // rtoa(gm%dbr%fsmin) &
                     // ", fluidized cells = " // itoa(gm%dbr%nslide))

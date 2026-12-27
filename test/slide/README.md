@@ -364,7 +364,7 @@ reference との比較はしません。合否は `Check_slide.py` と `Check_sl
 - [土砂・地形変化](../../docs/users_guide/geomorph.md) の「土石流・斜面崩壊」の節 — `fn_dbinit`・`f_slide`・危険度出力 `f_out_fs`
 - [地下水](../../docs/users_guide/gwflow.md) の Green-Ampt の節 — 浸透と初期飽和度 `gw_sat0`
 - developer.md §28.1(構成)・§28.9(危険度出力)・§28.17(保持水の授受と初期地下水)・§28.19(選択子)・§28.20・§28.21(湖の下の水頭)・§28.24・§136(`f_slide_noflow`)・
-  §256.5(判定したセルがないときの終わりの表示)
+  §257.5(判定したセルがないときの終わりの表示)
 - [test/debris](../debris/README.md)(構成 8 の保持水)・[test/dbonset](../dbonset/README.md)(斜面の向きと安全率)・[examples/debris_dam](../../examples/debris_dam/README.md)(天然ダム)
 
 ## 参考文献

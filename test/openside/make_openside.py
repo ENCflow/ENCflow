@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test/openside の入力(data_<構成>/)と設定(p_<構成>.txt)を作る(Python の標準ライブラリだけ。developer.md §256)。
+"""test/openside の入力(data_<構成>/)と設定(p_<構成>.txt)を作る(Python の標準ライブラリだけ。developer.md §257)。
 
   python3 make_openside.py
 

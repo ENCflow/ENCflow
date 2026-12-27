@@ -130,4 +130,4 @@ python3 Fig.py    # figures (needs matplotlib and numpy); python3 Fig.py en for 
 - [test/stageside](../../stageside/en/README.md): a channel in which columns of sea cells or of fixed-stage cells touch a lateral Neumann side
 - [test/inflowadv](../../inflowadv/en/README.md): momentum of the section inflow
 - [test/scalarflux](../../scalarflux/en/README.md): parallel agreement of a run in which a river with a width leaves through a side
-- [developer.md §256](../../../docs/developer/256.md) (in Japanese): the corrections that this test checks, and the reasons
+- [developer.md §257](../../../docs/developer/257.md) (in Japanese): the corrections that this test checks, and the reasons
