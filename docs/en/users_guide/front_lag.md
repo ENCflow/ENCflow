@@ -251,10 +251,16 @@ arrival times.
 | [teton_dam](../../../examples/teton_dam/en/README.md) | Flood from a dam failure running 115 km over a plain and down a river (37 hours) | 200 m | Arrival times (10 places), maximum levels (179 marks), flooded area, peak discharges | Arrival times are the same (records every 1–4 min). Maximum levels differ by at most 3 mm, 462.2 → 461.7 km², peak discharges by at most 0.05 % |
 | [breach_forest](../../../examples/breach_forest/en/README.md) (laboratory) | Flume experiment on a breach flood and a flood-defence forest (1.75 s) | 1 cm | Front position, flooded area | 2.27 → 2.69 m (experiment 2.88 m), 3.44 → 4.03 m² (experiment 4.60 m²) |
 | [dambreak_bend](../../../examples/dambreak_bend/en/README.md) (laboratory) | Experiment of a dam-break flow in a channel with a right-angle bend (16 s) | 2.06 cm | Arrival times of the front at 6 points on the axis of the channel (1.85 to 6.49 m from the gate) | lag behind the experiment of 0.23 to 0.31 s → within 0.11 s (arrivals in the experiment at 0.68 to 3.59 s) |
+| [tsunami_debris](../../../examples/tsunami_debris/en/README.md) (laboratory) | Wave-basin experiment of a tsunami bore, broken on a slope, advancing over a dry flat section (40 s) | 10 cm | Arrival times of the front at 5 places on the flat section (over 8 m) | From 0.03 s early to 0.30 s late against the experiment → 0.13 to 0.30 s early (arrivals in the experiment at 33.1 to 36.5 s) |
 
 In the field-scale examples, the speed of the tip is set by friction and the resistance of buildings, so the results
-are the same whatever `f_front_velocity` is. In the laboratory flumes of the last two rows, the lag of the front
-becomes a difference in the results as it is.
+are the same whatever `f_front_velocity` is.
+
+The last three rows are at laboratory scale. In the two dam-break flows, the lag of the front becomes a difference in
+the results as it is, and 1 is closer to the experiments. In tsunami_debris, where a broken bore advances over a dry
+flat section, the front falls behind little by little with 0 and is too fast with 1, and it cannot be said which is
+closer. In this example, the different depth and velocity at the front also strongly affect the computed motion of
+boxes carried by the water ([Table 8 of the example](../../../examples/tsunami_debris/en/README.md#why-the-boxes-lag)).
 
 ### Settings that reduce the lag
 
@@ -266,6 +272,9 @@ becomes a difference in the results as it is.
 - Use it for laboratory-scale computations (reproducing hydraulic experiments) and when looking at arrival times very
   close to where the water comes out. For floods from levee breaches, tsunami inundation and basin floods at field
   scale, the results hardly change from the default.
+- The front can also become too fast (tsunami_debris in the table above). Where there are no measurements and the
+  arrival of the front or the motion of things pushed by it matters, compute with both 0 and 1 and take the
+  difference as a measure of the uncertainty.
 - The advection setting `f_advection_diagonal = 1` ([advection schemes](advection.md#81-values-chosen-for-a-purpose)
   §8.1) also reduces the lag. Do not use it together with `f_front_velocity = 1`; choose one of them (with both at 1, a
   note is printed at start-up).
@@ -303,6 +312,8 @@ that sets the flow at a front edge from the theory, and the results of `f_front_
   ([teton_dam](../../../examples/teton_dam/en/README.md)). The arrival times depend strongly on how the outflow from the dam changes with
   time, so the lag of the front could not be checked on its own.
 - Even with `f_front_velocity = 1`, the lag of a front spreading sideways to the direction of flow remains.
+- Only one example compares a bore broken on a slope and advancing over a dry surface with an experiment
+  ([tsunami_debris](../../../examples/tsunami_debris/en/README.md)).
 - The front with `f_advection_diagonal = 1` has been checked only in the one-dimensional channels of §2 and §3 and in
   the configurations of [test/dryfront](../../../test/dryfront/en/README.md). It has not been compared in the examples
   of §5.
@@ -319,6 +330,8 @@ that sets the flow at a front edge from the theory, and the results of `f_front_
 - [examples/breach_forest](../../../examples/breach_forest/en/README.md) (a laboratory-scale flood example)
 - [examples/dambreak_bend](../../../examples/dambreak_bend/en/README.md) (an example of a dam-break flow in a laboratory
   channel)
+- [examples/tsunami_debris](../../../examples/tsunami_debris/en/README.md) (an example of a wave-basin experiment with a
+  tsunami bore advancing over a dry surface and boxes carried by it)
 - docs/developer.md §191.5 and §194 (how the front lag arises, the design of `f_front_velocity`, the estimates on this
   page)
 

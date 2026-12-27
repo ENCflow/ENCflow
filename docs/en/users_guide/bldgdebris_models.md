@@ -6,7 +6,8 @@
 
 This page gives the destruction criterion and rate, the feedback to the
 void ratio, the area bases and the volume budget, the correspondence of the
-thresholds with the literature and the basis of the defaults for the
+thresholds with the literature, the basis of the defaults and the speed at
+which debris is carried (how far it lags behind the water) for the
 [building destruction and debris chapter](bldgdebris.md). The draft and the
 basic transfer rules are shared with
 [Driftwood models explained](driftwood_models.md). The implementation is in
@@ -20,7 +21,8 @@ developer.md §63 (in Japanese).
 3. [Area bases and volume budget](#3-area-bases-and-volume-budget)
 4. [Thresholds and the literature](#4-thresholds-and-the-literature)
 5. [Parameters and the basis of their defaults](#5-parameters-and-the-basis-of-their-defaults)
-6. [Verification cases](#6-verification-cases)
+6. [How fast debris is carried, and its lag behind the water](#6-how-fast-debris-is-carried-and-its-lag-behind-the-water)
+7. [Verification cases](#7-verification-cases)
 
 ## 1. Destruction criterion and rate
 
@@ -159,11 +161,122 @@ Verification (developer.md §63.9): in [test/bldgdebris](../../../test/bldgdebri
 an empty &list_bldgdebris with gv.txt and a configuration with every
 default written explicitly give byte-identical saved states.
 
-## 6. Verification cases
+## 6. How fast debris is carried, and its lag behind the water
+
+### 6.1 A body pushed by water lags behind the water
+
+A body at rest does not reach the speed of the water at once, even when it floats. It is pushed by a force that depends on the difference of
+the speeds (the drag), and approaches the speed of the water gradually. For a body that starts to float at rest in a flow of constant speed
+$`U`$, the equation of motion is
+
+```math
+C_M\,m\,\frac{dv}{dt} = \frac{1}{2}\,\rho\,C_D\,A\,(U - v)^2
+```
+
+where $`v`$ is the speed of the body, $`m`$ its mass, $`A`$ the submerged area seen from the direction of the flow, $`\rho`$ the density of
+water and $`C_D`$ the drag coefficient. The inertia coefficient $`C_M`$ (1 + the added-mass coefficient) expresses that the body behaves as
+if it were heavier, by the surrounding water that has to move with it.
+
+With $`X = U t`$, the distance that the water has moved, the solution is
+
+```math
+v = U\left(1 - \frac{1}{1 + X/L_r}\right),
+\qquad
+X - x = L_r \ln\left(1 + \frac{X}{L_r}\right),
+\qquad
+L_r = \frac{2\,C_M\,m}{\rho\,C_D\,A} = \frac{2\,C_M\,\ell}{C_D}
+```
+
+$`X - x`$ is the distance by which the body lags behind the water. The last equality holds for a floating box ($`m = \rho A \ell`$, with
+$`\ell`$ the length along the flow).
+
+- **The lag is set by the length along the flow.** Neither the draft, nor the specific gravity, nor the speed of the flow enters $`L_r`$. A
+  longer body is heavier for the area on which it is pushed, so it needs a longer distance to pick up speed.
+- **When the water has moved by $`L_r`$, the body moves at half the speed of the water.** It reaches 90 % when the water has moved 9 times
+  $`L_r`$.
+- **The lag distance keeps growing, but its share shrinks.** It grows only logarithmically, so the farther a body is carried, the closer it
+  follows the water.
+
+The equation without the added mass ($`C_M = 1`$) has been reported to match the measured speed of model debris pushed by a bore well
+[^shafiei16]. The form with $`C_M`$ and the formula of the lag distance are our own derivation by integrating it.
+
+A study that compared four computational models of tsunami debris[^takabatake21] gives a guide to the coefficients. The drag coefficient is
+1.5 in three of the models (in one of them, 3.0 only when the water first hits), and the inertia coefficient is 1.75 to 3.0 in two of them.
+With $`C_D = 1.5`$ and $`C_M = 1.75`$, $`L_r`$ is 2.3 times the length of the body.
+
+Table: guide to the distance by which a body lags behind the water ($`C_D = 1.5`$, $`C_M = 1.75`$; estimates). In parentheses, the share of
+the distance that the water has moved.
+
+| Length of the body | After the water has moved 20 m | 100 m | 500 m | 2,000 m |
+|---|---|---|---|---|
+| 2 m | 8 m (39 %) | 15 m (15 %) | 22 m (4 %) | 28 m (1 %) |
+| 5 m | 12 m (58 %) | 26 m (26 %) | 44 m (9 %) | 60 m (3 %) |
+| 10 m | 14 m (72 %) | 39 m (39 %) | 73 m (15 %) | 104 m (5 %) |
+
+The coefficients are uncertain. In the same study, the inertia coefficient multiplies the difference between the accelerations of the water
+and the body. If it is read as an added-mass coefficient, $`C_M = 2.75`$, $`L_r`$ is 3.7 times the length of the body, and the lag after the
+water has moved 100–500 m is 1.2–1.4 times the values in the table. The study also notes that computing the front of the tsunami correctly
+matters for reproducing how debris starts to move.
+
+Real debris also departs from the water for other reasons.
+
+- **Friction with the ground**: while the water is shallower than the draft, the debris drags on the ground and hardly moves.
+- **Clusters**: pieces that lie side by side first move as one block, so they lag like a long body. In a wave-basin experiment, more boxes
+  moved more slowly[^rueben14]. In an experiment with model shipping containers, more containers travelled a shorter distance and spread over
+  a wider angle (Nistor et al. 2016, cited from a review[^nistor17]).
+- **Sideways spreading**: a survey of the containers and ships that drifted out of ports in the 2011 Tohoku tsunami found that most of them
+  stayed well within a sector of ±22.5° about the direction normal to the shore (Naito et al. 2014, cited from a review[^nistor17]).
+
+### 6.2 How ENCflow treats it
+
+The moving debris $`h_{bd}`$ is carried by the discharge of the water. Its speed is always that of the water, which corresponds to
+$`L_r = 0`$ in the formulas above. The size of the pieces, their inertia, collisions, orientation and sideways spreading are not included (the
+moving wood of the [driftwood module](driftwood_models.md) is carried in the same way).
+
+Compared with a wave-basin experiment of boxes carried by a tsunami[^rueben14] (example
+[tsunami_debris](../../../examples/tsunami_debris/en/README.md); scale of about 1:20), this treatment gives the following.
+
+- **Where the water arrives suddenly, it carries the debris too early and too far.** The debris passes a point about 4 m ahead of the place
+  where 1, 4 or 9 boxes of 0.6 m were put 0.9, 1.6 and 2.5 s earlier than in the experiment. The difference by the number of boxes does not
+  appear.
+- **In a slowly varying flow it agrees well.** While the boxes move back offshore, their speed and the speed of the water differ by no more
+  than 0.03 m/s on average.
+- **The sideways spreading does not appear.** The boxes of the experiment spread within ±22.5° (the direction from the start to the farthest
+  point, without a fixed obstacle). The computed debris goes straight ahead.
+- **The equation with inertia explains most of the lag.** When the group of boxes is treated as one body and the equation of motion is solved
+  in the computed flow with the coefficients above, the error of the position until about the farthest point falls from 1.3–2.5 m to
+  0.2–0.3 m. This error depends, however, on the computed front of the bore: with another grid or another setting of the front
+  (`f_front_velocity`), it can reach 1.1–1.3 m.
+
+### 6.3 How to use it
+
+- **Read the arrival time as an early estimate and the reach as a far estimate.** While the tsunami runs up, real debris lags behind the
+  computed debris.
+- **Whether the lag matters depends on the length of the body and the distance travelled.** It matters much when you look at the time a 10 m
+  long block takes to reach a building 100 m away. When you look at the extent of the debris, the distance carried is too long by about 10–20 %
+  over a few hundred metres, and by a few percent over a few kilometres.
+- **When you look at how far debris may drift sideways, allow a margin outside the computed extent.** A sector of ±22.5° from the source
+  towards the land is one guide (6.1).
+- **When you use the speed of the water as the impact speed, note whether the flow accelerates or decelerates there.** Where the water speeds
+  up, it is an upper estimate. Where the water slows down abruptly, as just in front of a building, a real body can be faster than the water
+  because of its inertia.
+- **The arrival time and speed of individual floating objects** are the task of a model that tracks each object. You can also solve the
+  equation above as a post-process from the computed depth and velocity (`plot_results.py` of the example does this).
+
+### 6.4 Limits
+
+- The guide above is for a box that floats from the start in a flow of constant speed. It does not apply as it is to the timber of houses
+  that break up while they are carried, or to objects that soak up water and sink.
+- The comparison with an experiment covers only boxes of one size in a basin at a scale of about 1:20. The debris movement of a real tsunami
+  has not been compared.
+- The effect of debris on the flow (resistance, damming) is included neither for moving nor for deposited debris.
+
+## 7. Verification cases
 
 - [test/bldgdebris](../../../test/bldgdebris/en/README.md): debris-volume conservation, one-way coupling with driftwood, water-volume conservation under void-ratio feedback, split-run continuation.
 - [test/gvchange](../../../test/gvchange/en/README.md): unit checks of the void-ratio update procedure.
 - [examples/tsunami_town](../../../examples/tsunami_town/en/README.md): tsunami run-up into a town (damage and the fate of the debris with the tsunami height, a raised seawall and closing its opening; a supplement compares without/with driftwood, depth/load criterion, feedback on/off).
+- [examples/tsunami_debris](../../../examples/tsunami_debris/en/README.md): comparison with a wave-basin experiment of boxes carried by a tsunami (§6.2).
 
 ## References
 
@@ -172,3 +285,7 @@ default written explicitly give byte-identical saved states.
 [^koshimura09]: Koshimura, S., Oie, T., Yanagisawa, H. and Imamura, F. (2009): Developing fragility functions for tsunami damage estimation using numerical model and post-tsunami data from Banda Aceh, Indonesia. *Coastal Eng. J.*, 51(3), 243–273.
 [^fema12]: FEMA (2012): Guidelines for Design of Structures for Vertical Evacuation from Tsunamis, Second Edition. *FEMA P-646*. (debris factor k_s and individual impact loads)
 [^nilim905]: NILIM (2016): Technical standard for the design of debris-flow and driftwood countermeasures, commentary. *NILIM Technical Note*, No. 905 (in Japanese; title translated). (log impact force, §4.3)
+[^shafiei16]: Shafiei, S., Melville, B. W., Shamseldin, A. Y., Beskhyroun, S. and Adams, K. N. (2016): Measurements of tsunami-borne debris impact on structures using an embedded accelerometer. *J. Hydraul. Res.*, 54(4), 435–449. doi:10.1080/00221686.2016.1170071 (secondary citation: from Eq. (6) and its explanation in the review by Nistor et al. 2017)
+[^takabatake21]: Takabatake, T., Stolle, J., Hiraishi, K., Kihara, N., Nojima, K., Shigihara, Y., Arikawa, T. and Nistor, I. (2021): Inter-Model Comparison for Tsunami Debris Simulation. *J. Disaster Res.*, 16(7), 1030–1044. doi:10.20965/jdr.2021.p1030 (drag, inertia and ground friction coefficients in Table 1)
+[^rueben14]: Rueben, M., Cox, D., Holman, R., Shin, S. and Stanley, J. (2014): Optical Measurements of Tsunami Inundation and Debris Movement in a Large-Scale Wave Basin. *J. Waterway, Port, Coastal, Ocean Eng.*, 04014029. doi:10.1061/(ASCE)WW.1943-5460.0000267
+[^nistor17]: Nistor, I., Goseberg, N. and Stolle, J. (2017): Tsunami-Driven Debris Motion and Loads: A Critical Review. *Front. Built Environ.*, 3:2. doi:10.3389/fbuil.2017.00002 (review of the motion of tsunami debris and its loads)

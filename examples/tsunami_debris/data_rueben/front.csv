@@ -1,0 +1,30 @@
+# 出典: Cox, D. and Amini, M. (2022): Experimental Investigation of Tsunami Inundation and Debris Movement in a Large-Scale Wave Basin. DesignSafe-CI, doi:10.17603/ds2-40x3-ne17 (PRJ-3389)。利用条件: Open Data Commons Attribution。このファイルは元のデータを加工して作った(examples/tsunami_debris/extract_rueben.py)
+# 文献: Rueben, M., Cox, D., Holman, R., Shin, S. and Stanley, J. (2014): Optical Measurements of Tsunami Inundation and Debris Movement in a Large-Scale Wave Basin. Journal of Waterway, Port, Coastal, and Ocean Engineering, 04014029, doi:10.1061/(ASCE)WW.1943-5460.0000267
+# 段波の先端の岸沖方向の位置(edgesInterp.mat)。箱を置かない 5 つの試行(Kinematics Trial 15・28・32・37・42)の映像から読んだ値の平均。沿岸方向は y -4.76〜-2.28 m の 125 点の平均
+# sd_trial: 試行の間の標準偏差 (m)。sd_y: 沿岸方向の標準偏差 (m)
+t,x,sd_trial,sd_y
+31.76,29.119,0.116,0.103
+31.96,29.299,0.074,0.053
+32.16,29.727,0.087,0.035
+32.36,30.386,0.118,0.047
+32.56,31.089,0.109,0.046
+32.76,31.777,0.105,0.045
+32.96,32.455,0.100,0.039
+33.16,33.088,0.100,0.042
+33.36,33.665,0.104,0.050
+33.56,34.191,0.109,0.053
+33.76,34.682,0.106,0.064
+33.96,35.164,0.110,0.068
+34.16,35.653,0.116,0.078
+34.36,36.149,0.118,0.083
+34.56,36.647,0.125,0.088
+34.76,37.144,0.121,0.091
+34.96,37.622,0.115,0.091
+35.16,38.094,0.117,0.107
+35.36,38.559,0.114,0.119
+35.56,39.018,0.101,0.123
+35.76,39.471,0.091,0.129
+35.96,39.932,0.092,0.137
+36.16,40.388,0.096,0.150
+36.36,40.818,0.110,0.168
+36.56,41.241,0.112,0.181
