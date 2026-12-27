@@ -3,7 +3,8 @@
 #   make run      橋の 1 点から入れた計算(bridge)と、断面 1 で測った分布から始めた計算(sec1。混合係数をまっすぐな水路の値に
 #                 した straight、与えない nomix を含む)
 #   make sens     感度: 川底・粗度・横断の運動量の混合・粗い格子(5 ケース)
-#   make fine     感度: 横断の格子幅を 2 m にしたケースと、地図の上の形のまま 8 m の正方形の格子にしたケース
+#   make fine     感度: 横断の格子幅を 2 m にしたケースと、地図の上の形のまま 8 m の正方形の格子にした 2 ケース(plan8_flux は
+#                 染料を運ぶ流量を組み替える)
 #   make figs     図(日英。plot_results.py)
 #   make tables   数表(英語。plot_results.py tables)
 #   make clean    リンクと生成物を削除する(data_yotsukura1970/ は残す)
@@ -14,7 +15,7 @@ BINDIR	= $(TOPDIR)/bin
 SRCDIR	= $(TOPDIR)/src
 RUNS	= bridge sec1 straight nomix
 SENS	= flat rough visc coarse long
-FINE	= plan8 fine
+FINE	= plan8 plan8_flux fine
 
 all: links inputs
 
@@ -33,6 +34,9 @@ input_16x4/z.txt: make_init.py param.txt
 	python3 make_init.py
 
 # 計算済み(result_<ケース>/H9999.bil がある)のケースは飛ばす。設定を変えたら make clean から。
+# H9999.bil は途中で止まった計算も書くので、失敗したら消す(.DELETE_ON_ERROR)
+.DELETE_ON_ERROR:
+
 # 1 スレッドのケースを並べると速い(4 コアの計算機では OMP_NUM_THREADS=1 make -j4 run)
 run: all
 	@$(MAKE) --no-print-directory $(foreach c,$(RUNS),result_$(c)/H9999.bil)

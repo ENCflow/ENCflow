@@ -677,6 +677,112 @@ def build_lateral(lang):
     return fig
 
 
+DG = {'ja': {
+ 'a': '(a) f_advection_diagonal = 0(既定)', 'b': '(b) f_advection_diagonal = 1',
+ 'comp': '北が上。N・W・NW は北・西・北西',
+ 'par': '平行なリンク', 'face': '側方面',
+ 'la': [(r'流量: 面を横切る対角のリンク 2 本(紫)の平均に、開口率 $\varphi$ を掛ける', PURPLE),
+        (r'　　$q_t = \varphi\,(q_{c\to\mathrm{NW}} + q_{n\to\mathrm{NW}})\,/\,2$', PURPLE),
+        (r'入る水の流速: 平行なリンク 2 本(緑)の平均', GREEN),
+        ('段波を横切る所では、検査体積の水量のつり合いとも、', INK),
+        ('隣の検査体積が数える流量とも合わない', INK)],
+ 'head': ('相手のエッジ(どれも北東向き)', '相手との間を通る流量'),
+ 'lb': [(BLUE, 'c の西隣のセルから出るもの', r'$\frac{1}{2}\,q_{c\to\mathrm{N}} + \frac{1}{4}\,(q_{c\to\mathrm{W}} + q_{n\to\mathrm{W}})$'),
+        (PURPLE, 'c の北隣のセルから出るもの', r'$\frac{1}{2}\,q_{n\to\mathrm{W}} + \frac{1}{4}\,(q_{c\to\mathrm{N}} + q_{n\to\mathrm{N}})$'),
+        (GREEN, 'c の北西のセルから出るもの', r'$\frac{1}{2}\,(q_{c\to\mathrm{NW}} + q_{n\to\mathrm{NW}})$')],
+ 'lc': ['相手ごとに、出る水と入る水を差し引きする。差し引きが入る向きの相手からだけ、流速の差を受け取る。',
+        '相手の側も、同じ流量を、逆の向きに数える。',
+        '6 本のリンクの流量は、この割合で分けると、検査体積の水量のつり合いも厳密に満たす(反対の側も同じ)。'],
+}, 'en': {
+ 'a': '(a) f_advection_diagonal = 0 (default)', 'b': '(b) f_advection_diagonal = 1',
+ 'comp': 'North is up',
+ 'par': 'parallel links', 'face': 'lateral face',
+ 'la': [(r'Discharge: mean of the two diagonal links that cross the face (purple)', PURPLE),
+        (r'  times the open fraction $\varphi$:  $q_t = \varphi\,(q_{c\to\mathrm{NW}} + q_{n\to\mathrm{NW}})\,/\,2$', PURPLE),
+        (r'Velocity of entering water: mean of the two parallel links (green)', GREEN),
+        ('Across a bore this agrees neither with the water balance of the control', INK),
+        ('volume nor with the discharge that the neighbouring volume counts.', INK)],
+ 'head': ('Partner edge (all to the north-east)', 'Discharge exchanged with it'),
+ 'lb': [(BLUE, 'from the cell west of c', r'$\frac{1}{2}\,q_{c\to\mathrm{N}} + \frac{1}{4}\,(q_{c\to\mathrm{W}} + q_{n\to\mathrm{W}})$'),
+        (PURPLE, 'from the cell north of c', r'$\frac{1}{2}\,q_{n\to\mathrm{W}} + \frac{1}{4}\,(q_{c\to\mathrm{N}} + q_{n\to\mathrm{N}})$'),
+        (GREEN, 'from the cell north-west of c', r'$\frac{1}{2}\,(q_{c\to\mathrm{NW}} + q_{n\to\mathrm{NW}})$')],
+ 'lc': ['Outflow and inflow are netted for each partner. Velocity differences come only from partners whose net exchange is inflow.',
+        'The partner counts the same discharge with the opposite sign.',
+        'With these fractions the six links also satisfy the water balance of the control volume exactly (the other side is the same).'],
+}}
+
+
+def build_diagonal(lang):
+    """側方面の数え方の 2 つの選択肢(f_advection_diagonal)。正方形のセルの、北東へ向かうエッジの北西の側"""
+    t = DG[lang]; fig, ax = canvas(690)
+    d = 118
+    c, n = np.array([1.5, 2.5]), np.array([2.5, 1.5])
+    dv = (n - c) / np.linalg.norm(n - c); tv = np.array([dv[1], -dv[0]]); W = 1 / np.sqrt(2)      # tv は北西向き(側方面の外向き)
+
+    def brick(ax, P, a, fc, ec, z=3, lw=1.8):
+        a = np.asarray(a, float); b = a + [1, -1]
+        ax.add_patch(Polygon(P([a - tv * W / 2, b - tv * W / 2, b + tv * W / 2, a + tv * W / 2]), fc=fc, ec=ec, lw=lw, zorder=z))
+
+    def names(ax, C):
+        p = C(1, 2); text(ax, p[0] - 4, p[1] + 12, 'c', 12, weight='bold')
+        p = C(2, 1); text(ax, p[0] + 12, p[1] - 6, 'n', 12, weight='bold')
+
+    # (a) 既定
+    text(ax, 48, 32, t['a'], 12.5, weight='bold')
+    x0, y0 = 90, 92
+    cells(ax, x0, y0, d, 3, 3)
+    P = lambda q: np.array([x0, y0]) + np.asarray(q) * d
+    C = lambda i, j: cxy(x0, y0, d, i, j)
+    brick(ax, P, c, CVF, CVE)
+    line(ax, P([c + tv * W / 2, n + tv * W / 2]), CVE, 4.2, z=4)
+    for a, b in [((1, 2), (0, 1)), ((2, 1), (1, 0))]:
+        flow(ax, C(*a), C(*b), PURPLE, 2.0, 12, s0=16, s1=22)
+    for q in [(1, 2), (2, 1)]:
+        edge(ax, P(q), GREEN, True)
+    edge(ax, P((2, 2)), ORANGE, True)
+    text(ax, *(P((2, 2)) + [12, 10]), 'e', 12, color=ORANGE, weight='bold')
+    names(ax, C)
+    text(ax, *(P((0.06, 2.12))), t['par'], 9, color=GREEN)
+    line(ax, [P((0.6, 2.13)), P((0.92, 2.03))], MUTED, .8)
+    text(ax, *(P((3, 0.1)) + [12, 0]), t['face'], 9, color=CVT)
+    line(ax, [P((3, 0.2)) + [8, 0], P(n + tv * W / 2 - dv * .12)], MUTED, .8)
+    text(ax, 48, y0 + 3 * d + 14, t['comp'], 8.6, color=MUTED)
+    rows(ax, 48, y0 + 3 * d + 56, t['la'], 9.6, 34)
+    # (b) 1
+    X = 800
+    text(ax, X - 42, 32, t['b'], 12.5, weight='bold')
+    x0 = X
+    cells(ax, x0, y0, d, 3, 3)
+    P = lambda q: np.array([x0, y0]) + np.asarray(q) * d
+    for a, fc, ec in [((.5, 2.5), '#e6f0fb', BLUE), ((1.5, 1.5), '#f4e8f7', PURPLE), ((.5, 1.5), '#e8f3e4', GREEN)]:
+        brick(ax, P, a, fc, ec, z=2.8, lw=1.3)
+    brick(ax, P, c, CVF, CVE)
+    for i in range(3):
+        for j in range(3):
+            dot(ax, cxy(x0, y0, d, i, j))
+    C = lambda i, j: cxy(x0, y0, d, i, j)
+    for a, b in [((1, 2), (0, 2)), ((1, 2), (1, 1)), ((2, 1), (1, 1)), ((2, 1), (2, 0)), ((1, 2), (0, 1)), ((2, 1), (1, 0))]:
+        flow(ax, C(*a), C(*b), INK, 1.5, 11, s0=16, s1=20)
+    edge(ax, P((2, 2)), ORANGE, True)
+    text(ax, *(P((2, 2)) + [12, 10]), 'e', 12, color=ORANGE, weight='bold')
+    for q, col in [((1, 2), BLUE), ((2, 1), PURPLE), ((1, 1), GREEN)]:
+        edge(ax, P(q), col, True)
+    names(ax, C)
+    tx = X + 3 * d + 60
+    text(ax, tx, y0 + 4, t['head'][0], 9.8, weight='bold')
+    text(ax, tx + 26, y0 + 40, t['head'][1], 9.4, color=MUTED)
+    for i, (col, who, q) in enumerate(t['lb']):
+        yy = y0 + 92 + i * 88
+        rect(ax, tx, yy + 4, 14, 58, col)
+        text(ax, tx + 26, yy, who, 9.8, color=col)
+        text(ax, tx + 26, yy + 32, q, 11.5)
+    y = y0 + 3 * d + 56
+    for s in t['lc']:
+        block(ax, X - 42, y, s, 1000, 9.6)
+        y += 62 if lang == 'en' else 48
+    return fig
+
+
 def draw_rules(lang):
     with drawing_style():return export(build_rules(lang),'advection_rules',lang)
 
@@ -693,10 +799,15 @@ def draw_lateral(lang):
     with drawing_style():return export(build_lateral(lang),'advection_lateral',lang)
 
 
+def draw_diagonal(lang):
+    with drawing_style():return export(build_diagonal(lang),'advection_diagonal',lang)
+
+
 def draw(lang):
     draw_muscl(lang)
     draw_rules(lang)
     draw_stream(lang)
     draw_bend(lang)
     draw_lateral(lang)
+    draw_diagonal(lang)
     return draw_cv(lang)

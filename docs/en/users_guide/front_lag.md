@@ -32,7 +32,8 @@ recorded in docs/developer.md §191.5 and §194.
   is missing there). With $`\Phi`$ below 0.1 the lag exceeds 5 %; above 0.25 it is 2 % or less (estimates).
 - In the field-scale examples, the spread of the flood and its arrival times hardly change with `f_front_velocity`.
   At laboratory scale, setting `f_front_velocity = 1` and making the time step smaller reduces the lag (3 % at a
-  Courant number of 0.14).
+  Courant number of 0.14). On a bed with friction, the advection setting `f_advection_diagonal = 1` also removes most
+  of the lag. Use one or the other of the two, not both.
 
 **Contents**
 
@@ -92,8 +93,9 @@ difference is relative to the distance the theoretical front has travelled from 
 | Theory (Ritter's solution) | 2.50 m | — |
 | A common finite volume method (HLL[^toro01], second order) | 2.44 m | −2.7 % |
 | A common finite volume method (HLL, first order) | 2.30 m | −8 % |
+| ENCflow (`f_advection_diagonal = 1`) | 2.03 m | −19 % |
 | ENCflow (`f_front_velocity = 1`) | 2.00 m | −20 % |
-| ENCflow (`f_front_velocity = 0`, default) | 1.66 m | −34 % |
+| ENCflow (default; both 0) | 1.66 m | −34 % |
 | ENCflow (without the advection term: `f_govequation = 1`, local inertia) | 1.05 m | −58 % |
 
 Every computation deviates in the lagging form, to different degrees. With a common finite volume method (HLL), the
@@ -111,17 +113,17 @@ computed on the same grid with the same time step. The reference is a common fin
 order) on a grid ten times finer (Ritter's solution only for the frictionless laboratory row), and the difference is
 relative to the distance $`X`$ the reference front has travelled from the dam.
 
-| Scale | $`n`$ | $`X`$ | $`\Phi`$ | HLL (second order) | HLL (first order) | ENCflow `= 0` (default) | ENCflow `= 1` |
-|---|---|---|---|---|---|---|---|
-| Laboratory | 0 | 2.50 m | 0 | −2.7 % | −8 % | −34 % | −20 % |
-| Field | 0 | 2,500 m | 0 | −6 % | −11 % | −32 % | −21 % |
-| Field | 0.002 | 1,740 m | 0.016 | 0.0 % | −0.6 % | −15 % | −5 % |
-| Laboratory | 0.01 | 1.87 m | 0.016 | −0.6 % | −1.1 % | −17 % | −3 % |
-| Field | 0.005 | 1,380 m | 0.08 | +0.6 % | +1.3 % | −7 % | −2 % |
-| Laboratory | 0.03 | 1.40 m | 0.11 | −0.2 % | +0.5 % | −5 % | −0.2 % |
-| Field | 0.01 | 1,080 m | 0.25 | +1.2 % | +2 % | −1.5 % | +0.3 % |
-| Field | 0.03 | 650 m | 1.3 | +1.8 % | +5 % | +0.2 % | +0.2 % |
-| Field | 0.05 | 500 m | 2.8 | +1.9 % | +8 % | −0.1 % | +1.9 % |
+| Scale | $`n`$ | $`X`$ | $`\Phi`$ | HLL (second order) | HLL (first order) | ENCflow (default) | ENCflow (`f_front_velocity = 1`) | ENCflow (`f_advection_diagonal = 1`) |
+|---|---|---|---|---|---|---|---|---|
+| Laboratory | 0 | 2.50 m | 0 | −2.7 % | −8 % | −34 % | −20 % | −19 % |
+| Field | 0 | 2,500 m | 0 | −6 % | −11 % | −32 % | −21 % | −24 % |
+| Field | 0.002 | 1,740 m | 0.016 | 0.0 % | −0.6 % | −15 % | −5 % | −8 % |
+| Laboratory | 0.01 | 1.87 m | 0.016 | −0.6 % | −1.1 % | −17 % | −3 % | −3 % |
+| Field | 0.005 | 1,380 m | 0.08 | +0.6 % | +1.3 % | −7 % | −2 % | +0.6 % |
+| Laboratory | 0.03 | 1.40 m | 0.11 | −0.2 % | +0.5 % | −5 % | −0.2 % | −0.2 % |
+| Field | 0.01 | 1,080 m | 0.25 | +1.2 % | +2 % | −1.5 % | +0.3 % | +1.2 % |
+| Field | 0.03 | 650 m | 1.3 | +1.8 % | +5 % | +0.2 % | +0.2 % | +0.2 % |
+| Field | 0.05 | 500 m | 2.8 | +1.9 % | +8 % | −0.1 % | +1.9 % | +1.9 % |
 
 - For the same $`\Phi`$, the deviation is about the same at different scales (the two rows with 0.016). What sets the
   deviation is not the scale but how strongly friction acts. Even at field scale, without friction the front lags as
@@ -204,6 +206,20 @@ acceleration recovers in between, so a smaller time step reduces it. In the comp
 Courant number of 0.56, −11 % at 0.28 and −3 % at 0.14. With the default 0, a smaller time step does not change the
 lag (−34 %).
 
+The advection setting `f_advection_diagonal = 1` reduces the shortfall on the diagonal edges itself. It counts the
+momentum entering through the side faces with the water that the links crossing the face actually carry
+([advection schemes](advection.md#81-values-chosen-for-a-purpose) §8.1), and uses no special rule for the front. On a
+bed with friction, as in the table of §3, it removes most of the lag, and the result is close to that of
+`f_front_velocity = 1`. The lag that remains on a frictionless bed is the step-shaped deviation above. Unlike with
+`f_front_velocity = 1`, a smaller time step does not reduce it (−21 % even with a quarter of the time step of the
+computation of §2).
+
+The variation with direction of the front of water spreading in a circle (configuration of
+[test/dryfront](../../../test/dryfront/en/README.md)) is 19.9 % with the default, 4.5 % with `f_front_velocity = 1` and
+1.1 % with `f_advection_diagonal = 1`. With both at 1 it grows to 8.9 %. `f_front_velocity = 1` is a rule that makes up
+for the shortfall on the diagonal edges, so without the shortfall it presumably acts too strongly in the diagonal
+directions (not checked).
+
 In flows where friction acts, as in the table of §3, the lag of the default computation exceeds 5 % with $`\Phi`$
 below 0.1, and above 0.25 it is 2 % or less, about the same as one grid cell (10 m out of 500 to 1,080 m). With
 $`\Phi`$ of 0.25 or more, the ENCflow front is as close to the reference as the HLL computations on the same grid
@@ -250,6 +266,14 @@ becomes a difference in the results as it is.
 - Use it for laboratory-scale computations (reproducing hydraulic experiments) and when looking at arrival times very
   close to where the water comes out. For floods from levee breaches, tsunami inundation and basin floods at field
   scale, the results hardly change from the default.
+- The advection setting `f_advection_diagonal = 1` ([advection schemes](advection.md#81-values-chosen-for-a-purpose)
+  §8.1) also reduces the lag. Do not use it together with `f_front_velocity = 1`; choose one of them (with both at 1, a
+  note is printed at start-up).
+  - `f_front_velocity = 1` replaces only the velocity on front edges. The smaller the time step, the smaller the lag, so
+    it suits laboratory-scale computations in which the time step can be made small.
+  - `f_advection_diagonal = 1` gives the smallest variation with direction for water spreading in a circle, and also
+    greatly reduces the lag of bores oblique to the grid axes, so it suits dam-break computations in which the water
+    spreads in many directions. It changes almost every result, not only the front, and lengthens the computing time.
 - Compute floods over dry ground and run-up with the default dynamic wave (`f_govequation = 0`), whose front is closer
   to theory than that of the equations that drop the advection term.
 - With the default `f_front_velocity = 0`, neither 4 neighbours without the diagonal edges (`p_diagratio = 0`) nor a
@@ -279,10 +303,15 @@ that sets the flow at a front edge from the theory, and the results of `f_front_
   ([teton_dam](../../../examples/teton_dam/en/README.md)). The arrival times depend strongly on how the outflow from the dam changes with
   time, so the lag of the front could not be checked on its own.
 - Even with `f_front_velocity = 1`, the lag of a front spreading sideways to the direction of flow remains.
+- The front with `f_advection_diagonal = 1` has been checked only in the one-dimensional channels of §2 and §3 and in
+  the configurations of [test/dryfront](../../../test/dryfront/en/README.md). It has not been compared in the examples
+  of §5.
 
 ## Related pages
 
 - [ENC grid and time integration](encgrid.md) §5.3 (definition and conditions of `f_front_velocity`)
+- [Advection schemes](advection.md#81-values-chosen-for-a-purpose) §8.1 (the formula of `f_advection_diagonal` and what
+  gets worse with it)
 - [The shallow water equations and the dynamic, diffusion and kinematic waves](shallow_water.md) (the advection term
   and choosing approximate equations)
 - [The cap on the edge depth toward higher ground](dry_head_cap.md) (why `f_dry_head_cap = 2` cannot be combined)

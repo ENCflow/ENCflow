@@ -61,14 +61,15 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [teton_dam/](teton_dam/) | 1976 年の米国のティートンダムの決壊の洪水を計算し、到達時刻・水位・浸水の範囲を現地の記録と比べる | 浅水流、内部ソース &list_bound_source(ダムから出る流量)、河道マスク fn_rw・河道幅 fn_width(川と峡谷の谷底)、1 セルの盛土を越える流れ f_overfall(&list_enc)、粗度のマップ fn_rn、土へのしみ込み fn_gwflow(Green-Ampt。2 ケースだけ)、状態の保存と復元 f_state_save・f_state_restore(助走と段つなぎ)、プローブ・測線 |
 | [dambreak_bend/](dambreak_bend/) | 直角に曲がる水路のダム破壊流の実験(Soares Frazão ら 2002)で、前縁・水面・遡る段波を計測と比べる | 段を越える流れ f_overfall・前縁の流速 f_front_velocity(&list_enc)、領域マスク(水路と貯水槽)、初期水深 fn_hinit(貯水槽)、水路の終わりの段落ちと自由流出 f_bc_n、プローブ |
 | [toce_urban/](toce_urban/) | 建物群を洪水が流れる水理実験(Testa ら 2007)の 12 実験を水深計と比べ、格子の大きさと向きの影響を見る | 浅水流(建物と側壁は領域マスクの穴)、内部ソース(流入部の帯)、水位規定の完全排水口、プローブ |
+| [embankment_flume/](embankment_flume/) | 道路の盛土を越える流量と上流の水位を、縮尺 1/9 の水路実験(Kindsvater 1964)と比べる | 段を越える流れ f_overfall・急斜面の重力の補正 f_gravity_correction(&list_enc)、仮想壁面 fn_rw と越流の係数 bank_cw(&list_channel)、区間流入、水位規定、プローブ |
 | [culvert_flume/](culvert_flume/) | 箱形カルバートの流量と上流の水位を、縮尺 1/6 の水路実験(Charbeneau ら 2004)と比べる | 内部水理構造物(カルバートの流入損失係数 culv_ce・堰の係数・流量の台帳)、区間流入の階段状の流量、水位規定の完全排水口、プローブ |
 | [qanat/](qanat/) | 山麓の扇状地の地下水を集めるカナート(横坑)の湧出と、近くの揚水井でそれが細り枯れる過程を見る | 管路連続体層 f_gwconduit(交換能のマップ fn_gwc_leak・開放の吐口 fn_gwc_outfall)、層2 f_gwlayer2、井戸揚水 f_gwpump |
 | [sewer_hybrid/](sewer_hybrid/) | 幹線 1 本と枝管網を同じ管路連続体層で表し、都市の雨水が下水道を流れて噴出・排水される様子を見る模式実験 | 管路連続体層 f_gwconduit |
 | [underground_mall/](underground_mall/) | 地上の氾濫が階段と斜路から地下街・駅・駐車場の各階へ広がる順序と、止水板の効果を見る | 内部水理構造物(カルバート・堰の係数 culv_cw・開度ルール culv_gate_rule・流量の台帳)、展開配置の領域マスク、区間流入 |
 | [coastal_compound_flood/](coastal_compound_flood/) | 高潮で吐口が閉じ、下水道を通った雨水が低地の枡から噴き出す町の浸水を、豪雨・高潮・高い地下水位を重ねて見る | 管路連続体層 f_gwconduit(海域吐口 fn_gwc_outfall)、管路から汲むポンプ f_pump_src、潮位 fn_tide と防潮堤、Green-Ampt |
 | [street_washoff/](street_washoff/) | 実物大の街路の実験(Naves ら 2020)で、路面の土砂の洗い出しと桝へ入る水の濁りを計測と比べる | 水質 fn_wq(初期プール fn_wq_bd0・雨滴型 wq_wash_kr・せん断型 wq_wash_kf の洗い出し・プールの成分 wq_pool_frac・雨の標識 wq_rain_conc)、降雨の分布 fn_prmap、初期損失 f_icmodel = 2、水位規定セル(雨水桝) |
-| [canal_tracer/](canal_tracer/) | 運河のトレーサ実験(1960 年)で、流した物質の到達時刻・ピークの濃度・通過時間を計測と比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff・川の分散 wq_disp_l)、輸送のスキーム f_scalar_scheme、水位規定セル &list_bound_stage、プローブと測線 |
-| [missouri_dye/](missouri_dye/) | 緩く曲がる川の染料の試験(ミズーリ川、1967 年)で、川幅の方向への広がりを 10 km 先まで計測と比べる | 水質 fn_wq(点源 wq_pt_cell・川の分散 wq_disp_t)、区間流入 &list_bound_inflow、水位規定セル &list_bound_stage、岸の斜面のエッジ水深 f_hcap_upwind = 3、川に沿ってまっすぐに伸ばした長方形の格子 |
+| [canal_tracer/](canal_tracer/) | 運河のトレーサ実験(1960 年)で、流した物質の到達時刻・ピークの濃度・通過時間を計測と比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff・川の分散 wq_disp_l)、輸送のスキーム f_scalar_scheme、運ぶ流量の組み替え f_scalar_flux、水位規定セル &list_bound_stage、岸の斜面のエッジ水深 f_hcap_upwind = 3、プローブと測線 |
+| [missouri_dye/](missouri_dye/) | 緩く曲がる川の染料の試験(ミズーリ川、1967 年)で、川幅の方向への広がりを 10 km 先まで計測と比べる | 水質 fn_wq(点源 wq_pt_cell・川の分散 wq_disp_t)、運ぶ流量の組み替え f_scalar_flux、区間流入 &list_bound_inflow、水位規定セル &list_bound_stage、岸の斜面のエッジ水深 f_hcap_upwind = 3、川に沿ってまっすぐに伸ばした長方形の格子 |
 | [spill_intake/](spill_intake/) | 川の水質事故で、汚染が取水口に届く時刻・濃さと取水を止める時間を、岸・流量・ダムの放流を変えて比べる | 水質 fn_wq(点源の時系列 wq_pt_series・水平の混合 wq_diff)、区間流入 &list_bound_inflow(流量とダムの放流)、水位規定セル &list_bound_stage(取水堰)、岸の斜面のエッジ水深 f_hcap_upwind = 3、プローブと測線 |
 | [first_flush/](first_flush/) | 市街地の初期雨水をためる量と、貯留槽の置き場所で、川へ出る汚れがどれだけ減るかを比べる | 水質 fn_wq(初期プール fn_wq_bd0・雨滴型 wq_wash_kr の洗い出し・プールの成分 wq_pool_frac)、ため池 fn_rscap(貯留槽)、サブグリッド河道幅 fn_width(側溝と水路)、初期損失 f_icmodel = 2、測線 |
 | [catchment_metal/](catchment_metal/) | 流域の重金属(鉱山の排水・農地の負荷)の行き先と川の濃度を、機構を一つずつ加えて比べ、ため池と蒸発散の効果を見る | 水質 fn_wq(点源・面源・浸透同伴・遅延化 wq_rg・沈降 wq_vs・再懸濁 wq_wash_kf)、Green-Ampt、地下水の側方流、蒸発散 fn_evap |
@@ -162,6 +163,7 @@ ENCflow の特徴である「複数プロセスを 1 つの計算で連鎖させ
 - ダムの決壊 → 峡谷を抜ける急な出水 → 平野への広がり → 川に沿って下るうちに小さくなる洪水(現地の到達時刻・水位・浸水範囲の記録との比較): [teton_dam/](teton_dam/)。
 - ダム破壊 → 乾いた水路を進む前縁 → 直角の曲がりの外側の壁で止まって盛り上がる → 下流へ押し出される流れと、上流へ遡る段波(水路実験の計測との比較。前縁の到達は合い、段波は遅れる): [dambreak_bend/](dambreak_bend/)。
 - 給水槽からの急な出水 → 谷を下る洪水 → 建物群の前の跳水 → 道の斜めの波と反射(水理実験の計測との比較。格子の大きさと向きへの依存): [toce_urban/](toce_urban/)。
+- 川の水位の上昇 → 道路の盛土の越流 → 下流の水位の上昇 → 潜り越流と上流の水位の上昇(水路実験の計測との比較。自由越流は合い、潜り越流は流量が多めに出る): [embankment_flume/](embankment_flume/)。
 - 川の流量の増加 → 道路の盛土のカルバートの流入口の水没 → 上流の水位の上昇(水路実験の計測との比較。水没しないうちは流量が少なめ、深く水没すると多めに出る): [culvert_flume/](culvert_flume/)。
 - 斜面崩壊 → 水域突入 → 津波: [landslide_tsunami/](landslide_tsunami/)。
 - 洪水 → 越水 → 破堤 → 氾濫 → 家屋の流失(二線堤で止める): [levee_breach/](levee_breach/)。

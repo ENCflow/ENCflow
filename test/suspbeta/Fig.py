@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """test/suspbeta の図: 沈降の係数 β を濃度の鉛直分布から求める浮遊砂(f_suspbeta)・砂粒の粗度(sed_rn)・
-van Rijn の巻き上げ関数(f_esform = 3)。
+van Rijn の巻き上げ関数(f_esform = 3)・川の流砂量の式の平衡濃度(f_esform = 4)。
 
   python3 Fig.py        → figs/setup.svg(配置)・figs/result.svg(結果)
   python3 Fig.py en     → en/figs/ に英語ラベル版
@@ -135,8 +135,8 @@ def result():
     same = [tag for tag in ds if tag not in ('lo', 'hi')]     # a(水深・勾配・w_f・c_k)が同じ構成は、点が重なるので同じ印
     for t, (tags, mk) in enumerate(((same, 'o'), (['lo'], 'v'), (['hi'], '^'))):
         for tag in tags:
-            xa = [q['a'][C.seg(C.J_EQ)].mean() for q in ds[tag]]
-            yb = [(q['ceq'] / q['c'])[C.seg(C.J_EQ)].mean() for q in ds[tag]]
+            xa = [q['a'][C.seg(C.jeq(tag))].mean() for q in ds[tag]]
+            yb = [(q['ceq'] / q['c'])[C.seg(C.jeq(tag))].mean() for q in ds[tag]]
             a.plot(xa, yb, ls='none', marker=mk, ms=8, color=F.SERIES[t], mec='white', mew=0.8, zorder=5 + t,
                    label=T('構成 ', 'config. ') + T('・', ', ').join(tags) if tag == tags[0] else None)
     a.set_xscale('log')
@@ -172,7 +172,7 @@ def result():
     rows = []
     for tag, chans in ds.items():
         rows.append((T('平衡 ', 'equilibrium ') + tag,
-                     [np.abs((q['c'] * q['beta'] / q['ceq'])[C.seg(C.J_EQ)] - 1).max() for q in chans], C.TOL_EQ))
+                     [np.abs((q['c'] * q['beta'] / q['ceq'])[C.seg(C.jeq(tag))] - 1).max() for q in chans], C.TOL_EQ))
     rows.append((T('適応の率 bp', 'decay rate bp'),
                  [abs(np.divide(*C.rates(q, k)[:2]) - 1) for k, q in enumerate(ds['bp'])], C.TOL_RATE))
     for tag in C.FEED:

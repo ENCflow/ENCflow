@@ -71,8 +71,15 @@ developers; if you compute with the defaults, §1 and §6 are enough.
   (`f_scalar_scheme = 3`)** reconstructs diagonal links
   along the diagonal too, so the leading crosswind term vanishes; in
   [test/tracer](../../../test/tracer/en/README.md) the crosswind diffusion
-  drops to 1/14. Integral quantities such as totals and deposited volumes
-  are unaffected with either scheme (§3).
+  drops to 1/14. The totals of substances that are only carried by the water
+  are unaffected with either scheme. On a bed that moves with suspended
+  sediment, however, the diffusion affects how much is scoured and in what
+  shape (§3.2).
+- **Rearranging the carrying discharge**, `f_scalar_flux = 1` (default 0),
+  leaves the water computation as it is and gathers only the discharge that
+  carries the scalars into the links along the flow. The crosswind numerical
+  diffusion becomes zero in flows along an axis and at 45°. Use it in
+  computations where suspended sediment moves the bed (§3.5).
 - **Momentum**: only the family of links that are oblique to the flow is
   smoothed across the stream, and the cross-stream profile of the cell
   velocity spreads with a coefficient of $`\approx 0.29\,u\Delta`$ with
@@ -173,11 +180,10 @@ numerical diffusion falls to
 $`D_\perp = (p_d/2)\,u\,\Delta y^2/\Delta x`$. The share of the flux on the
 diagonal links stays the same, and the flow moves to the next row fewer times
 over the same distance. In trial runs with $`\Delta x`$ = 20 m and 40 m at
-$`\Delta y`$ = 10 m, the result was 1.00 times this formula in both. In the
-computation of the flow, other errors grow with the length of the cells (bores
-that lag, and a shift of the resistance of rivers), so keep the aspect ratio
-within 4
-([Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules)).
+$`\Delta y`$ = 10 m, the result was 1.00 times this formula in both. The range
+verified for the computation of the flow, and what to watch for, are in
+[Advection schemes §4.4.5](advection.md#445-limits-of-the-default-rules) (keep
+the aspect ratio within 4).
 
 <a id="orientation"></a>
 
@@ -197,13 +203,15 @@ Japanese) are:
 |---|---:|---:|---:|---:|---:|---:|---:|
 | ENC (finite volume on eight links), first-order upwind | 0.293 | 0.312 | 0.308 | 0.293 | 0.287 | 0.249 | 0.146 |
 | 4-neighbour grid, first-order upwind | 0 | 0.099 | 0.153 | 0.216 | 0.231 | 0.296 | 0.354 |
-| Two-link decomposition, first-order upwind (§5) | 0 | 0.069 | 0.088 | 0.096 | 0.096 | 0.079 | 0 |
+| Two-link decomposition, first-order upwind (§5). The rearranged discharge for scalars (§3.5) gives the same | 0 | 0.069 | 0.088 | 0.096 | 0.096 | 0.079 | 0 |
 
 The 4-neighbour grid has no crosswind diffusion in a flow along an axis and
 the largest at 45° (the well-known "grid orientation" error). ENC has about
 0.29 even in a flow along an axis and half of that at 45°. The dependence on
 the direction (the ratio of the largest to the smallest) is smaller than for
-the 4-neighbour grid, but **it is not zero in any direction**. The diagonal
+the 4-neighbour grid, but **it is not zero in any direction** (for scalars,
+rearranging the carrying discharge makes it zero along an axis and at 45°;
+§3.5). The diagonal
 links of ENC are there to connect one-cell-wide diagonal valleys and to give
 the correct conveyance of oblique flows
 ([Passage-width adjustment](passage_width.md) §6); the price is that they
@@ -339,12 +347,30 @@ stays uniform.
   proportional to the cell size, so changing the grid changes the result,
   which makes it no basis for calibration. This is the main reason why the
   default was made MUSCL.
-- **Integral quantities are unaffected.** Totals, sums of deposited volume
-  and total outflow are fixed by conservation and are not affected by the
-  numerical diffusion. A front advancing onto dry ground carries the
+- **Integral quantities of substances that are only carried are unaffected.**
+  Totals and total outflow are fixed by conservation and are not affected by
+  the numerical diffusion. A front advancing onto dry ground carries the
   concentration of its source as it is, so the longitudinal diffusion acts on
   concentration differences inside the wet area (mixing with clean water,
   point sources, confluences).
+- **On a bed that moves with suspended sediment, the scoured volume and its
+  shape are affected.** The balance of entrainment and settling depends on the
+  sediment concentration in the water. Where the concentration has a step
+  across the flow, such as at the edge of a trench or in a trench one cell
+  wide, the limiter of MUSCL falls back to first-order upwind (§3.4). Sediment
+  picked up in the trench goes out to the neighbouring rows and settles there,
+  and the diluted water of the trench picks up more than it should, so strips
+  one cell wide along the flow keep deepening with rows of deposits on both
+  sides. In a trial with a trench 1 m deep along a uniform flow (depth 3.3 m,
+  velocity 1.1 m/s, sand of 0.25 mm, simple formula `f_esform = 1`), where
+  nothing should change, a trench one cell (100 m) wide deepened by 3.7 m in
+  10 days and 2 m of sand settled on both sides. In trenches 3 and 5 cells
+  wide, the rows at the edges deepened by 2.1 to 2.7 m (developer.md §254).
+  Bed load does not do this. If a computation that moves the bed with
+  suspended sediment shows deep strips one cell wide along the flow with
+  deposits on both sides, suspect this error. A finer grid only gives more
+  and narrower strips. With the rearranged discharge (§3.5), the change of
+  the trench in the same trial is 0.03 m or less.
 
 <a id="scalar-muscl"></a>
 
@@ -443,11 +469,157 @@ remains.
   of the heat advection" in [Lava flow](lavaflow.md), developer.md §97, in
   Japanese).
 
+<a id="scalar-flux"></a>
+
+### 3.5 Countermeasure: rearranging the carrying discharge (f_scalar_flux = 1)
+
+MUSCL corrects the values at the faces, but the partition stays the same:
+58.6 % of the discharge leaves along the diagonals and the same amount comes
+in along them. Where the concentration has a step across the flow (the edges
+of a trench, a trench one cell wide, the edges of a plume), the limiter falls
+back to first-order upwind, and this exchange with the neighbouring rows turns
+into mixing.
+
+The water computation does not need this exchange. Only the difference between
+what leaves a cell and what enters it decides the depth, so the discharges of
+the links may be rearranged as long as this difference stays the same. For a
+uniform flow $`(u, v)`$ ($`u \ge v \ge 0`$, square cells), one axis link with
+$`u - v`$ and one diagonal link with $`v`$ give the same budget. In numerical
+analysis this distribution is known as the N scheme; among the linear schemes
+that create no new maximum or minimum, it has the smallest crosswind numerical
+diffusion[^sidilkover95]. It is also the distribution of the two-link
+decomposition of the coastal wave field (§5), and its crosswind coefficient is
+(φ is the angle from the nearest axis, 0 to 45°)
+
+```math
+D_\perp = \tfrac12 \sin\varphi \cos\varphi\,(\cos\varphi - \sin\varphi)\,u\Delta
+```
+
+`f_scalar_flux = 1` in `&list_enc` rearranges the discharges of the links to
+this distribution, only in the step that carries the surface scalars. The
+discharge of the water computation does not change. The procedure is ENCflow's
+own. For every block of 2 × 2 cells it does the following, in this order.
+
+1. If the two crossing diagonal links flow in the same direction, the smaller
+   of the two discharges is moved to the two links along the sides. This is
+   done only if, on both of these links, the water surface of the giving cell
+   (the surface of the flow in a debris flow) is higher than the ground of the
+   receiving one.
+2. Half of the flow that enters through an axis link and leaves through a
+   perpendicular axis link is moved to the diagonal link that joins the two
+   neighbours directly (the other half is moved by the flow through the
+   opposite corner cell).
+3. Step 2 creates new crossings, so step 1 is done once more.
+
+No step changes the difference between what leaves a cell and what enters it,
+or increases the total that leaves. The total amount of the substance is
+therefore conserved, a uniform concentration stays uniform, and the condition
+on the time step does not become stricter.
+
+[test/scalarflux](../../../test/scalarflux/en/README.md) measures the numerical
+diffusion with a cloud of two cells in standard deviation in a uniform flow
+(without → with the rearrangement, in units of $`u\Delta`$). The values of
+first-order upwind agree with the theory to five decimal places. The values of
+MUSCL depend on the size of the cloud.
+
+| Flow direction | Crosswind, first-order upwind | Crosswind, MUSCL | Along the flow, first-order upwind | Along the flow, MUSCL |
+|---|---|---|---|---|
+| 0° | 0.293 → 0 | 0.059 → 0 | 0.450 → 0.450 | 0.036 → 0.021 |
+| 10° | 0.312 → 0.069 | 0.059 → 0.013 | 0.455 → 0.460 | 0.038 → 0.026 |
+| 22.5° | 0.287 → 0.096 | 0.048 → 0.016 | 0.475 → 0.508 | 0.044 → 0.047 |
+| 35° | 0.218 → 0.058 | 0.031 → 0.008 | 0.501 → 0.589 | 0.052 → 0.076 |
+| 45° | 0.146 → 0 | 0.016 → 0 | 0.511 → 0.657 | 0.055 → 0.097 |
+
+In a real river, too, the result comes closer to the measurement. The example
+[missouri_dye](../../../examples/missouri_dye/en/README.md#sensitivity) follows a
+dye released continuously at one point of a large, gently curving river (about
+200 m wide, 2.7 m deep) and compares its spread with measurements down to 10 km.
+With the river as on the map, square cells of 8 m and the published value of the
+lateral mixing (0.6 h u\*), the standard deviation of the plume is 1.50 times the
+measured one without the rearrangement and 1.03 times with it.
+
+For a substance released in a short time, the result comes closer when the
+dispersion along the flow is given as well. The example
+[canal_tracer](../../../examples/canal_tracer/en/README.md#computations-with-the-dispersion)
+computes the concentration of a substance released for 1 minute into a straight
+canal (about 24 m wide, 1.6 m deep) on cells of 4 m × 2 m and compares it with
+measurements. The table gives the peaks at 0.9 to 5.5 km as ratios to the
+measured ones.
+
+| [River dispersion](wq.md#river-dispersion-wq_disp_l-wq_disp_t) | Not rearranged | Rearranged |
+|---|---|---|
+| given (values from the literature) | 0.71 to 1.47 | 0.98 to 1.27 |
+| not given | 0.94 to 1.84 | 1.59 to 1.89 |
+
+Without the dispersion, rearranging moves the result away from the
+measurement, because the numerical diffusion of the grid had been standing in
+for the missing dispersion.
+
+How to use it:
+
+- **Set it to 1 in computations where suspended sediment moves the bed.** The
+  trench of §3.2 no longer deepens or fills, along an axis or at 45° (within
+  0.03 mm in test/scalarflux). The width of a trench also depends on the
+  formula of the entrainment
+  ([river transport formula](sediment.md#river-transport-formula-f_esform--4)).
+- The surface scalars (§3.1) are all carried by the same discharge, so the
+  results of water quality, the salt layer, driftwood, debris and the sediment
+  of debris flows change together.
+- `&list_enc` is read only by computations with `fn_enc` in `&list_sysparam`.
+  When the setting is active, the log has a line beginning with
+  `swflow_enc: f_scalar_flux = 1`.
+- **Give the natural mixing across the flow yourself if you need it.** With the
+  rearrangement, almost no mixing across the flow is left in the computation.
+  The mixing by the turbulence of a river is 0.15 to 0.6 times the depth × the
+  friction velocity[^fischer79]. At a depth of 3 m and a velocity of 2 m/s, it
+  spreads a substance by about 20 m while the water travels 2 km (an estimate),
+  which can be left out with cells of 100 m but matters with cells of a few
+  metres. Use
+  [`susp_disp_t`](sediment.md#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t)
+  for suspended sediment and
+  [`wq_disp_t`](wq.md#river-dispersion-wq_disp_l-wq_disp_t) for water
+  quality.
+- **If you look at the peak and the passage time of a substance released in a
+  short time, also give the dispersion along the flow (`wq_disp_l`).** Without
+  it the peak comes out too high and the passage too short (table above).
+- Only the distribution of the discharge changes, so keep `f_scalar_scheme` at
+  its default of 3.
+- The computing time increases by about 6 % in the example
+  [breach_mississippi](../../../examples/breach_mississippi/en/README.md), where suspended
+  sediment moves the bed (1 thread). In computations without surface scalars it
+  does not increase even when the setting is 1.
+
+Limits:
+
+- In flows that follow neither an axis nor 45°, crosswind numerical diffusion
+  remains (up to $`0.096\,u\Delta`$ where the scheme falls back to first-order
+  upwind).
+- **The numerical diffusion along the flow does not decrease.** In flows near
+  45° it increases, as the table shows (1.3 times with first-order upwind,
+  1.8 times with MUSCL), because the discharge gathers in the diagonal links,
+  which carry it farther in one step. If you discuss the arrival time of a
+  concentration front or a length along the flow in an oblique flow, compare
+  with a computation without the rearrangement.
+- Only blocks of wet cells without virtual walls or closed openings are
+  rearranged. At the water's edge and around the ends and corners of levees,
+  buildings and structures, part of the mixing with the neighbouring rows
+  remains. In a trench along a straight virtual wall, none remains
+  (developer.md §254).
+- The rearrangement does not carry a substance to banks higher than the water
+  surface (the condition of step 1). Where a stream one cell wide runs
+  obliquely, thin water on the banks crosses it through the diagonal links,
+  but the substance of the stream does not climb the banks (stream in
+  [test/scalarflux](../../../test/scalarflux/en/README.md)). In turn, on
+  terrain with many steps, more places are left without the rearrangement and
+  keep the mixing.
+- It cannot be used on a grid without diagonal links (`p_diagratio = 0`; the
+  run stops at the start).
+
 <a id="scalar-limits"></a>
 
-### 3.5 Remaining limits and how to use it
+### 3.6 Remaining limits and how to use it
 
-- Use the default (3). `f_scalar_scheme = 1` is for reproducing or comparing
+- Use the default scheme (3). `f_scalar_scheme = 1` is for reproducing or comparing
   with existing calibrations fitted to the blunted concentration field of
   first-order upwind (switching back to 1 changes processes in which the
   concentration feeds back to the flow in the direction of lower peaks).
@@ -455,9 +627,12 @@ remains.
   extrema or overshoots are possible (none were seen in the measurements).
 - If you discuss the shape of plumes a few cells wide or of thin
   concentration fronts, refine the grid and check how the result changes.
-  Surface scalars have no physical dispersion term either (horizontal
+  By default, no scalar has a physical dispersion term (horizontal
   dispersion consists only of the numerical diffusion and the advective
-  dispersion by the non-uniformity of the flow field).
+  dispersion by the non-uniformity of the flow field). It can be added with
+  the [river dispersion](wq.md#river-dispersion-wq_disp_l-wq_disp_t)
+  for water quality and the
+  [dispersion of suspended sediment](sediment.md#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t).
 - Where the lateral spreading of a deposit is decided by the flow (momentum
   and pressure), as on a debris-flow fan, the numerical diffusion of the
   scalar hardly changes the spreading. In
@@ -662,16 +837,23 @@ actual flow easily disagree, so they are treated as follows.
 | Lateral faces of axis edges whose diagonal links are blocked | Unit-width flux times face length is up to 2.4 times the actual flow, turning the oscillation at the mouth of a side valley opening onto ponded water into anti-damping until it diverges | Divide the sum of the actual flows of the links crossing the face by the face length (exactly equal to unit-width flux times face length in uniform flow) | §68.42 |
 | Lateral faces of diagonal edges whose crossing axis links are blocked | The same overestimate (up to 2.4 times) remains | Multiply by the opening ratio of the crossing axis links, $`\varphi = 1 - 0.293 \times`$ (number blocked) | §68.43 |
 
-Replacing the lateral faces of diagonal edges with "the actual flow of the
-crossing links", as for axis edges, delayed the Stoker bore by 1.5 to 5 % in
-every formulation and did not improve with a finer grid, so it was not adopted
-(the momentum inflow to the family of diagonal links is evaluated at the
-position of the axis links, and the velocities of the families separate;
-developer.md §68.43). The current formula samples with the flow of the same
-family and keeps the speed of the bore, but faces where the sign of the flow
-disagrees with reality and the underestimate (dissipative side) on faces where
-the diagonals are blocked and the axis open remain. No case that diverged
-through this path is on record under this treatment.
+On the lateral faces of diagonal edges, a disagreement remains with the
+default settings. The flow crossing the face is represented by the mean of the
+diagonal links that cross it, so there are faces where its sign disagrees with
+reality, and an underestimate (dissipative side) on faces where the diagonals
+are blocked and the axis is open. It also disagrees with the water balance at a
+bore, where the velocity changes within one or two cells, and a bore oblique to
+the grid axes lags ([advection schemes](advection.md#445-limits-of-the-default-rules)
+§4.4.5). No case that diverged through this path is on record under this
+treatment.
+
+With the way of counting that splits the actual flow of the links crossing the
+lateral face into exchanges with the control volumes of the parallel edges
+(`f_advection_diagonal = 1`; [advection schemes](advection.md#81-values-chosen-for-a-purpose)
+§8.1), the flux agrees with the flow of the continuity equation on every face.
+Merely adding up the actual flows face by face, as for axis edges, is not used:
+it does not match which edge the exchange is with, and the Stoker bore lags by
+1.5 to 5 %, which a finer grid does not cure (developer.md §68.43, §251.8).
 
 <a id="momentum-limits"></a>
 
@@ -745,6 +927,7 @@ with a limiter.
 | Case | What happens | Implemented countermeasure (default) | Remaining limits and what users can do |
 |---|---|---|---|
 | Fronts, plumes and peaks of water quality, suspended sediment, the salt-water layer, driftwood and debris | First-order upwind diffuses by $`0.293\,u\Delta`$ crosswind and $`u\Delta/2`$ longitudinally; peaks drop and the answer changes with the grid | Link-wise MUSCL (`f_scalar_scheme = 3`; §3.3) | First order at extrema, boundaries, wet/dry fronts and coasts. Check thin structures by refining the grid |
+| Edges of trenches and channels on a bed that moves with suspended sediment | The concentration has a step across the flow, so MUSCL falls back to first order, and the mixing with the neighbouring rows keeps scouring strips one cell wide (§3.2) | Rearranging the carrying discharge (`f_scalar_flux = 1`; default 0; §3.5) | Up to $`0.096\,u\Delta`$ remains in directions between an axis and 45°. The diffusion along the flow does not decrease |
 | Reproducing existing calculations calibrated with first-order upwind | -- | The previous results with `f_scalar_scheme = 1` | Concentration-dependent processes change in the direction of lower peaks |
 | Advective transport with groundwater, $`c_g`$ | First-order upwind diffusion | Deliberately kept first order (stands in for physical dispersion; §3.4) | Explicit dispersivity and MUSCL in the same future work |
 | Lava temperature | With first-order upwind, 4-neighbour diffusion (no diffusion from diagonal edges; crosswind 0 along the axes and $`0.354\,u\Delta`$ at 45°); the length of a flow that stops as it cools and is uniform across depends on the cell size (less so with irregularities; §3.4) | Link-wise MUSCL (`f_lvtemp_scheme = 3`; crosswind 0.09 times first order at 45°, creates no new temperature extrema; §3.4) | The limiter falls back to first order near temperature extrema, so temperature structures a few cells wide are blunted. `f_lvtemp_scheme = 1` (with `lv_diagratio = 0` for the flow) gives the results of the earlier default. The flow is on 8 neighbours by default (`lv_diagratio = 1/3`; §7), with the same MUSCL on the diagonal edges |
@@ -756,8 +939,10 @@ with a limiter.
 
 **How to choose.**
 
-- Use the defaults (`f_advection_scheme = 3`, `f_scalar_scheme = 3`). There
-  is no setting that makes the crosswind numerical diffusion smaller than
+- Use `f_advection_scheme = 3` and `f_scalar_scheme = 3` (both the default).
+  In computations where suspended sediment moves the bed, add
+  `f_scalar_flux = 1` (§3.5). There is no setting that makes the crosswind
+  numerical diffusion of the velocity smaller than
   this; only the cell size acts (the 4-neighbour grid with `p_diagratio = 0`
   removes the diffusion along the axes, but it grows in oblique directions and
   the conveyance of oblique flows is lost; §2.3,
@@ -818,6 +1003,7 @@ with a limiter.
 | Case or record | Content | Key points |
 |---|---|---|
 | [test/tracer](../../../test/tracer/en/README.md) | Clean-water front and point-source plume in a straight channel with uniform flow | First-order upwind longitudinal $`u\Delta(1 - Cr)/2`$ and crosswind $`0.293\,u\Delta`$ agree with the theory (ratios 0.93 to 1.05). Crosswind 1/14 with MUSCL |
+| [test/scalarflux](../../../test/scalarflux/en/README.md) | Clouds in a uniform flow (eight directions), trenches along the flow, a uniform concentration in a complex flow, a stream one cell wide between high banks, a nested grid | With the rearranged discharge (§3.5), the diffusion across and along the flow agrees with the theory of first-order upwind; the bed of the trench stays within 0.03 mm; the matter in the stream is not carried to banks higher than its water surface |
 | [test/sublattice](../../../test/sublattice/en/README.md) | One-cell gyre and sub-lattice mode in a frictionless closed tank | e-folding time of the sub-lattice mode 87 s (1,094 s with same-parity faces) |
 | [test/dambreak](../../../test/dambreak/en/README.md) | Stoker wet-bed dam break | The treatment of the lateral faces (§4.4 and §4.5) does not change the bore benchmark |
 | [test/diffusion](../../../test/diffusion/en/README.md) | Analytical solution of the diffusion term for a Gaussian jet | Size of the reconstruction smoothing (§4.6) |
@@ -825,11 +1011,12 @@ with a limiter.
 | [test/wfshadow](../../../test/wfshadow/en/README.md) | Shadow of a breakwater | The two-link decomposition gives sharp shadows along the grid directions (§5) |
 | developer.md §68.45 | Derivation of the crosswind numerical diffusion of momentum and the jet measurements | 0°, 22.5°, 45°; Δ = 1 and 0.5 m; schemes 2 and 3 |
 | [test/lava](../../../test/lava/en/README.md) configuration 10, developer.md §97 | Sheet flows at 0° and 45° carrying a boundary of lava temperature | Crosswind first-order upwind is 0 at 0° and $`0.357\,u\Delta`$ at 45° (theory 0.354); MUSCL gives 0.09 times first order |
-| developer.md §68.36 to §68.43, §78, §90.2, §90.13 | Sub-lattice mode, lateral-face fluxes, MUSCL for scalars, two-link decomposition, lateral mixing of longshore currents | Master records of the history and verification (in Japanese) |
+| developer.md §68.36 to §68.43, §78, §90.2, §90.13, §254, §255 | Sub-lattice mode, lateral-face fluxes, MUSCL for scalars, two-link decomposition, lateral mixing of longshore currents, rearranging the discharge that carries scalars | Master records of the history and verification (in Japanese) |
 
 ## References
 
 [^vanleer79]: van Leer, B. (1979): Towards the ultimate conservative difference scheme V. A second-order sequel to Godunov's method. *J. Comput. Phys.*, 32, 101–136. (MUSCL and the limiter)
 [^elder59]: Elder, J. W. (1959): The dispersion of marked fluid in turbulent shear flow. *J. Fluid Mech.*, 5, 544–560. (depth-averaged eddy viscosity $`\kappa u_* h/6`$)
 [^fischer79]: Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J. and Brooks, N. H. (1979): *Mixing in Inland and Coastal Waters*. Academic Press. (measured range of transverse mixing coefficients)
+[^sidilkover95]: Sidilkover, D. and Roe, P. L. (1995): Unification of some advection schemes in two dimensions. ICASE Report No. 95-10, NASA CR-195044. <https://ntrs.nasa.gov/citations/19950017045> (the distribution of the N scheme)
 [^tarboton97]: Tarboton, D. G. (1997): A new method for the determination of flow directions and upslope areas in grid digital elevation models. *Water Resour. Res.*, 33(2), 309–319. (D∞)

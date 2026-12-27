@@ -25,12 +25,16 @@ data/z_bar_dx5.txt: make_init.py param.txt
 	python3 make_init.py
 
 # 計算済み(result_<ケース>/E9998.bil がある)のケースは飛ばす。設定を変えたら make clean から
-run: all
-	@for c in $$(python3 make_init.py list); do $(MAKE) --no-print-directory result_$$c/E9998.bil; done
+# E9998.bil は途中で止まった計算も書くので、失敗したら消す(.DELETE_ON_ERROR)
+.DELETE_ON_ERROR:
 
+run: all
+	@for c in $$(python3 make_init.py list); do $(MAKE) --no-print-directory result_$$c/E9998.bil || exit 1; done
+
+# tee を通すと計算の失敗が make に伝わらないので、正常に終わったときの行が記録にあることを確かめる
 result_%/E9998.bil:
 	@if [ "$*" = bar ]; then p=param.txt; else p=param_$*.txt; fi; \
-	    ./encflow $$p | tee Screen_$*.log
+	    ./encflow $$p | tee Screen_$*.log; grep -q "terminated normally" Screen_$*.log
 
 figs:
 	python3 plot_results.py

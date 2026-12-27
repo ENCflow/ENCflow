@@ -8,11 +8,11 @@
 &list_sysparam
   dt = 0.3                  ! 時間刻み (s)
   t0 = 0
-  tt = 11100                ! 計算終了 (s)。投入の前の 1500 s(短い区間は 900 s)で流れを落ち着かせる
+  tt = 13200                ! 計算終了 (s)。投入の前の 3600 s で流れを落ち着かせる
   dt_disp = 600
   dt_file = 600             ! 分布の出力 (s)
   dt_recrd = 10             ! プローブ・測線・台帳(wq.csv)の出力 (s)
-  f_govequation = 0         ! 流れの式: 運動量の移流項を入れる(既定)。1 で省く(感度の noadv など)
+  f_govequation = 0         ! 流れの式: 運動量の移流項を入れる(既定)。1 で省く(感度の noadv)
   fn_geoinfo = 'input_dx4dy2/geoinfo.txt'     ! 格子・地盤高・粗度(make_init.py)
   fn_initial = '-'          ! 初期の水深と流速(下の &list_initial)
   fn_boundary = '-'         ! 上流端と下流端の水位(下の &list_bound_stage)
@@ -28,6 +28,8 @@
 
 &list_enc
   f_scalar_scheme = 3       ! 物質の輸送: リンクごとの MUSCL(既定)
+  f_hcap_upwind = 3         ! 岸の斜面のエッジ水深。下の設定と組で、岸のそばの余分な抵抗を減らす
+  f_dry_head_cap = 5
 /
 
 &list_initial
@@ -46,9 +48,9 @@
 
 &list_wq
   fn_wq_pt_cell(1) = 'source.txt'             ! トレーサを入れるセル(make_init.py)
-  wq_pt_series(:,1,1) = 0.0173608796, 0.000000     ! 投入 (経過日, g/s): 流れが落ち着いてから 60 s 間、合わせて 1 kg
-  wq_pt_series(:,2,1) = 0.0173609954, 16.666667
-  wq_pt_series(:,3,1) = 0.0180553241, 16.666667
-  wq_pt_series(:,4,1) = 0.0180554398, 0.000000
+  wq_pt_series(:,1,1) = 0.0416664352, 0.000000     ! 投入 (経過日, g/s): 流れが落ち着いてから 60 s 間、合わせて 1 kg
+  wq_pt_series(:,2,1) = 0.0416665509, 16.666667
+  wq_pt_series(:,3,1) = 0.0423608796, 16.666667
+  wq_pt_series(:,4,1) = 0.0423609954, 0.000000
   wq_diff = 0.0153          ! 水平の混合係数 (m2/s)。横断の混合 0.24 h u*(Fischer 1967)
 /

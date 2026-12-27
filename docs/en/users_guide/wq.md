@@ -396,10 +396,17 @@ peak is about 3 times as high.
   ([supplement](wq_models.md#12-numerical-diffusion) §1.2). When the cells are larger than the depth, the
   substance spreads faster than the given values both along and across the flow. In the canal of the example
   canal_tracer (1.6 m deep), a run given 5.93 and 0.24 on cells of 4 m along the flow × 2 m across actually
-  mixed 1.5 times as strongly along the flow and 2.4 times as strongly across it. On cells of 4 m × 1 m, the
-  factors were 1.3 and 1.2. In a river about 200 m wide (example missouri_dye; 2.7 m deep, n = 0.015), a run given
-  `wq_disp_t` = 0.6 on cells of 16 m along the flow × 4 m across mixed as strongly as 0.77 at 1–4 km downstream
-  and 0.66 at 5–10 km.
+  mixed 1.4 times as strongly along the flow and 3.8 times as strongly across it. On cells of 4 m × 1 m, the
+  factors were 1.1 and 1.3. The values across the flow include the stronger mixing near the banks that comes with the
+  [edge depth setting](dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope)
+  that reduces the extra resistance of the bank slopes. In a river about 200 m wide (example missouri_dye;
+  2.7 m deep, n = 0.015), a run given `wq_disp_t` = 0.6 on cells of 16 m along the flow × 4 m across mixed as
+  strongly as 0.77 at 1–4 km downstream and 0.67 at 5–10 km. `f_scalar_flux = 1` in `&list_enc` (default 0)
+  reduces the numerical diffusion across the flow (zero in flows along a grid axis or at 45°;
+  [§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). The values up to here are
+  without it. With 1, the factors of 1.4 and 3.8 above, on cells of 4 m × 2 m in canal_tracer, become 1.1
+  and 0.8. When the river of the example missouri_dye is computed on square cells of 8 m without being
+  straightened, the mixing at work is 2.53 and 1.70, and with 1 it falls to 0.94 and 0.74.
 - Where a river one cell wide bends on the grid, the numerical diffusion of the advection becomes large.
   In the river of [test/wqdisp](../../../test/wqdisp/en/README.md) that repeats two cells east and one cell
   northeast (cells of 50 m, 1.2 m/s), it added about 18 m²/s on balance, and the peak 10 km downstream was
@@ -410,8 +417,9 @@ peak is about 3 times as high.
   few cells.
 - For about 100 depths downstream of the release, the substance is not yet mixed over the depth, and this
   form cannot represent it.
-- It acts only on the transport of water quality, not on suspended sediment, the salt-water layer or
-  driftwood.
+- It acts only on the transport of water quality. For suspended sediment, use
+  [`susp_disp_l` and `susp_disp_t`](sediment.md#dispersion-of-suspended-sediment-susp_disp_l-susp_disp_t).
+  It does not act on the salt-water layer or driftwood.
 
 Examples: [test/wqdisp](../../../test/wqdisp/en/README.md) (comparison with the theory of the spreading and
 with the one-dimensional analytical solution),
@@ -1153,7 +1161,10 @@ water-quality column (the storage column S of the water budget is unchanged).
   L is the water flux of the transect cells × the concentration of that
   cell (not the upwind concentration that the transport uses at faces), and
   Lcum is an approximation that adds up L at each recording interval, so it
-  does not match the ledger.
+  does not match the ledger. Runs with `f_scalar_flux = 1` also use the water
+  flux before the rearrangement. In a run with cells of 8 m where the substance
+  flows along a bank, the sum of L through a section was 0.97–1.03 times the
+  released mass (0.99–1.01 times without the rearrangement; trial runs).
 
 ### Restart
 

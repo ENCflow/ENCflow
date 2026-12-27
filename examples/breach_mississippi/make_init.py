@@ -34,11 +34,13 @@ BREAK = np.array([[288477.0, 4109182.8], [288823.8, 4108597.3]])   # 破堤し�
 # 川の距離(Ohio 川との合流点からのマイル)。水位計: Commerce, Price Landing, Thompson Landing, Birds Point
 GAUGE_RM = np.array([39.5, 28.2, 20.2, 2.0])
 
-# ケース: 堤防の表し方(wall / terr)、地盤(fix 掘れない / scour 測量した洗掘を与える / mov 流砂で動かす)、f_br_flow
+# ケース: 堤防の表し方(wall / terr)、地盤(fix 掘れない / scour 測量した洗掘を与える / mov 流砂で動かす)、f_br_flow。
+# 名前の末尾が _es2 のケースは、砂を運ぶ流量を組み替えず(f_scalar_flux = 0)、浮遊砂を板倉・岸の式(f_esform = 2)で計算する
 CASES = {
     'wall_fix': ('wall', 'fix', 1), 'wall_scour': ('wall', 'scour', 1), 'wall_mov': ('wall', 'mov', 1),
     'terr_fix': ('terr', 'fix', 1), 'terr_scour': ('terr', 'scour', 1), 'terr_mov': ('terr', 'mov', 1),
     'wall_fix_f0': ('wall', 'fix', 0), 'wall_scour_f0': ('wall', 'scour', 0), 'wall_mov_f0': ('wall', 'mov', 0),
+    'wall_mov_es2': ('wall', 'mov', 1),
 }
 PERIOD = {'fix': (23.0, 56.0), 'scour': (23.0, 56.0), 'mov': (14.0, 56.0)}     # 計算する期間(日)
 
@@ -265,14 +267,18 @@ def write_param(name, g, levee, bed, days):
     skip = False
     for line in open(os.path.join(HERE, 'param.txt')):
         s = line.strip()
-        if bed != 'mov' and (s.startswith('fn_geomorph') or s.startswith('f_sdtype') or s.startswith('fn_sd')):
+        if bed != 'mov' and s.startswith(('fn_geomorph', 'fn_enc', 'f_sdtype', 'fn_sd')):
             continue
-        if bed != 'mov' and s.startswith('&list_geomorph'):
+        if bed != 'mov' and s.startswith(('&list_geomorph', '&list_enc')):
             skip = True
         if not skip:
             line = line.replace('input_wall_mov', 'input_' + name).replace('result_wall_mov', 'result_' + name)
             if s.startswith('tt '):
                 line = '  tt = %g\n' % (days * 86400 / TC)
+            if name.endswith('_es2') and s.startswith('f_scalar_flux'):
+                line = '  f_scalar_flux = 0\n'
+            if name.endswith('_es2') and s.startswith('f_esform'):
+                line = '  f_esform = 2\n'
             p.append(line)
             if s.startswith('fn_channel') and levee == 'terr':
                 p.append("  fn_bedmotion = 'input_%s/bedmotion.txt'\n" % name)

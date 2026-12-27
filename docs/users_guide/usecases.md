@@ -129,12 +129,12 @@
 | [降雨をそのまま載せる氾濫(rain-on-grid)](#uc-rain-on-grid) | [降雨・気象](forcing.md)(+[地下水](gwflow.md)) | [chichibu_flood](../../examples/chichibu_flood/README.md)<br>[paddy_dam](../../examples/paddy_dam/README.md)<br>[sewer_hybrid](../../examples/sewer_hybrid/README.md)<br>[coastal_compound_flood](../../examples/coastal_compound_flood/README.md)<br>[street_washoff](../../examples/street_washoff/README.md)<br>[first_flush](../../examples/first_flush/README.md)<br>[ea_2d_benchmark/test8a](../../examples/ea_2d_benchmark/test8a/README.md) |
 | [合流点の背水による支川の氾濫](#uc-confluence) | [地理情報](geoinfo.md)+[境界条件](boundary.md)(+[河道](channel.md)・[構造物](structure.md)) | [confluence_backwater](../../examples/confluence_backwater/README.md)<br>[test/tjunction](../../test/tjunction/README.md) |
 | [川の立体交差(底樋・水路橋)](#uc-river-crossing) | [河道](channel.md)+[構造物](structure.md#川の立体交差底樋水路橋) | [test/crossing](../../test/crossing/README.md) |
-| [道路の盛土とカルバートによる堰上げ](#uc-culvert) | [構造物](structure.md#カルバートlist_struct_culvert)+[地理情報](geoinfo.md) | [culvert_flume](../../examples/culvert_flume/README.md)<br>[ea_2d_benchmark/test7](../../examples/ea_2d_benchmark/test7/README.md)<br>[test/culvert](../../test/culvert/README.md) |
-| [霞堤・越流堤・二線堤・輪中の治水効果](#uc-levee-system) | [河道](channel.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[retention_basin](../../examples/retention_basin/README.md)<br>[test/overfall](../../test/overfall/README.md)<br>[test/wallflow](../../test/wallflow/README.md) |
+| [道路の盛土とカルバートによる堰上げ](#uc-culvert) | [構造物](structure.md#カルバートlist_struct_culvert)+[地理情報](geoinfo.md) | [culvert_flume](../../examples/culvert_flume/README.md)<br>[embankment_flume](../../examples/embankment_flume/README.md)<br>[ea_2d_benchmark/test7](../../examples/ea_2d_benchmark/test7/README.md)<br>[test/culvert](../../test/culvert/README.md) |
+| [霞堤・越流堤・二線堤・輪中の治水効果](#uc-levee-system) | [河道](channel.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[retention_basin](../../examples/retention_basin/README.md)<br>[embankment_flume](../../examples/embankment_flume/README.md)<br>[test/overfall](../../test/overfall/README.md)<br>[test/wallflow](../../test/wallflow/README.md) |
 | [水害防備林・河道内樹林の抵抗](#uc-vegetation) | [地理情報](geoinfo.md#樹木樹林の抵抗) | [floodplain_forest](../../examples/floodplain_forest/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[test/vegdrag](../../test/vegdrag/README.md) |
 | [遊水地・調節池の効果](#uc-retention) | [地理情報](geoinfo.md)+[河道](channel.md)+[構造物](structure.md) | [retention_basin](../../examples/retention_basin/README.md)<br>[detention_infiltration](../../examples/detention_infiltration/README.md) |
 | [ダムの洪水調節・過去の出水の再現](#uc-dam-control) | [構造物](structure.md) | [test/damops](../../test/damops/README.md) |
-| [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)・[境界条件](boundary.md)) | [teton_dam](../../examples/teton_dam/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[dambreak_bend](../../examples/dambreak_bend/README.md)<br>[ea_2d_benchmark/test5](../../examples/ea_2d_benchmark/test5/README.md)<br>[ea_2d_benchmark/test6](../../examples/ea_2d_benchmark/test6/README.md)<br>[test/dambreak](../../test/dambreak/README.md)<br>[test/dryfront](../../test/dryfront/README.md) |
+| [ダム・ため池の決壊氾濫](#uc-dam-break) | [河道](channel.md)(+[初期条件](initial.md)・[境界条件](boundary.md)) | [teton_dam](../../examples/teton_dam/README.md)<br>[debris_dam](../../examples/debris_dam/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[dambreak_bend](../../examples/dambreak_bend/README.md)<br>[ea_2d_benchmark/test5](../../examples/ea_2d_benchmark/test5/README.md)<br>[ea_2d_benchmark/test6](../../examples/ea_2d_benchmark/test6/README.md)<br>[test/dambreak](../../test/dambreak/README.md)<br>[test/obliquebore](../../test/obliquebore/README.md)<br>[test/dryfront](../../test/dryfront/README.md) |
 | [天然ダムの決壊洪水](#uc-landslide-dam) | [土砂・地形変化](geomorph_applications.md#7-天然ダムの形成と決壊) | [debris_dam](../../examples/debris_dam/README.md) |
 | [河川堤防の破堤氾濫](#uc-levee-breach) | [河道](channel.md)、または[規定底面運動](bedmotion.md) | [levee_breach](../../examples/levee_breach/README.md)<br>[breach_flume](../../examples/breach_flume/README.md)<br>[breach_mississippi](../../examples/breach_mississippi/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[ea_2d_benchmark/test4](../../examples/ea_2d_benchmark/test4/README.md)<br>[test/breachflow](../../test/breachflow/README.md)<br>[test/overfall](../../test/overfall/README.md)<br>[test/wallflow](../../test/wallflow/README.md)<br>[test/gateflow](../../test/gateflow/README.md) |
 | [市街地を襲う氾濫](#uc-urban) | [地理情報](geoinfo.md)+[境界条件](boundary.md) | [toce_urban](../../examples/toce_urban/README.md)<br>[levee_breach](../../examples/levee_breach/README.md)<br>[underground_mall](../../examples/underground_mall/README.md)<br>[breach_forest](../../examples/breach_forest/README.md)<br>[ea_2d_benchmark/test8b](../../examples/ea_2d_benchmark/test8b/README.md) |
@@ -180,7 +180,8 @@
 
 <a id="uc-culvert"></a>**道路の盛土とカルバートによる堰上げ**
 - 盛土は地形の高いセルで表し、盛土の両側のセルをカルバートで結ぶ。盛土を越える流れは、天端が 1 セルなら f_overfall = 1
-  ([越流と段落ち](overflow.md#4-使い方))。流木による流入口の詰まりは[暗渠の流木による閉塞](#uc-culvert-jam)。土砂は通らない。
+  ([越流と段落ち](overflow.md#4-使い方))。下流の水位が高いと、越える流量が多めに出る([実験との比較](overflow.md#54-実験との比較-道路の盛土))。
+  流木による流入口の詰まりは[暗渠の流木による閉塞](#uc-culvert-jam)。土砂は通らない。
 - 流量は、流入口が水没しないうちは少なめ、短いカルバートが深く水没すると多めに出る(水路の実験で −14〜+20 %)。流入口の形に
   合う流入損失係数を選ぶ([解説](hydraulics.md#2-カルバート樋管樋門))。
 - 時間刻みが大きいと、警告なしに流量が減る。上限が効かない時間刻みの目安は[構造物の章](structure.md#カルバートlist_struct_culvert)。
@@ -704,8 +705,8 @@
 - 浮遊砂 f_suspend と掃流砂 f_fluvial。海は海域マスクでなく(地形変化が働かない)、通常セルと初期水位 f_htype で表す。
   津波は水位規定セルか、沖に置いた水の山で入れ、沖の辺は長波放射(幅 1 行の断面では波の 4 割が反射する)。巻き上げられる
   層は土層厚 sd。
-- 砂は板倉・岸式(f_esform = 2)なら校正が要らない。積もる量は砂粒の粗度 sed_rn・沈降の係数 f_suspbeta・速い流れの
-  巻き上げの式 f_esform = 3 で数倍変わるので、設定による幅で読む(tsunami_dune・tsunami_deposit)。単一粒径なので
+- 砂の巻き上げの式は、f_esform = 2〜4 なら校正が要らない。積もる量は、式と、砂粒の粗度 sed_rn・沈降の係数 f_suspbeta で
+  数倍変わるので、設定による幅で読む(tsunami_dune・tsunami_deposit)。単一粒径なので
   厚さと範囲まで(内陸への細粒化は表さない)。泥は浮遊砂の読み替えか、砂と同時なら水質の物質 1 つ。
 - 水理実験との比べでは、板倉・岸式は強い流れの巻き上げが足りず、f_esform = 3 は濃度と洗掘が合うが陸へ運ぶ砂が
   多すぎる(tsunami_dune)。港の中の堆積は計測の 6 割ほど(f_esform = 3 と f_suspbeta = 1 で同じくらい)で、渦の中心に

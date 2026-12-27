@@ -1,0 +1,3 @@
+# make_rectcell.py が Run.sh・Run_MPI.sh の頭で書く入力と設定(生成物)
+data_*/
+p_*.txt

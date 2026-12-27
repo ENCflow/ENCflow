@@ -57,6 +57,8 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [chichibu_cond/](chichibu_cond/) | 秩父の回帰ケースの、標準の入力版(河床を整えた標高・河道の粗度 0.04)。chichibu の回帰ケースと、入力のこの 2 点だけが違う | 浅水流・河道・降雨・計測 | ref |
 | [chichibu_icmap/](chichibu_icmap/) | 秩父に固定遮断率の勾配マップ。領域マスクの窓が原点から始まらないケースで分布ファイルの帯配布がずれないことを、reference と水収支で確かめる(§82) | 浅水流・降雨・遮断 | ref・解析 |
 | [dambreak/](dambreak/) | 湿潤床のダム破壊。Stoker 解析解による移流スキームの検証 | 浅水流 | ref・解析 |
+| [rectcell/](rectcell/) | 正方形でないセルの、平面と円形のダム破壊と、川底が傾く川の等流の誤差が、正方形のセルと同じ程度に収まること(§246) | 移流項 f_advection_scheme、側方 Neumann | 解析 |
+| [obliquebore/](obliquebore/) | 格子の軸に 0〜45° の向きで進む段波と、斜めに横切る跳水の速さ・水深・流速が、どの向きでも解に合うこと(§252) | 移流項 f_advection_diagonal | 解析 |
 | [dryfront/](dryfront/) | 乾いた水平な床のダム崩壊の前縁と水深が、格子の軸・45° の水路で Ritter の解に合い、円形の広がりで前縁が向きによらないこと(§194) | 浅水流・前縁の流速 f_front_velocity | 解析 |
 | [timecenter/](timecenter/) | 時間中心を有効にした乾湿のあるダム破壊を reference と比べ、一様流の上の山の高さが時間刻みによらず、クーラン数 0.5 超で警告が出ること(§166) | 浅水流・時間中心 f_time_center・再開・計測 | ref・解析 |
 | [hillslope/](hillslope/) | 滑らかな斜面・階段斜面・V 字集水域で、移流スキームの違いによる斜面流の差を、運動学的波の解析解と格子収束で切り分けること | 浅水流 f_advection_scheme・f_govequation・降雨 | 解析(スクリプト) |
@@ -166,7 +168,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | [uniflow/](uniflow/) | 直線水路の等流と、壁(堤防・畦畔・海岸堤防)に沿う一様な流れが、開口の動的振り替えで Manning に一致すること | ENC の通水能、f_opening_dynamic・f_wall_length | 解析 |
 | [rivsect/](rivsect/) | 横断 4〜5 セルの川の等流の流量を、断面の形と向きを変えてマニングの式と比べ、岸が斜めの川の流量の不足が大きくならないこと | 移流項、エッジ水深 f_hcap_upwind・f_dry_head_cap | 解析 |
 | [suspend/](suspend/) | 浮遊砂の疎通と保存則と、等流の水路の巻き上げと沈降の釣り合いで、平衡濃度が式の値に、適応の減衰率が離散の予測に合うこと | 土砂 f_suspend | 解析 |
-| [suspbeta/](suspbeta/) | van Rijn の巻き上げ関数・濃度分布から求める沈降の係数・砂粒の粗度で、等流の水路の平衡濃度と適応の率が式に合うこと | 土砂 f_esform・f_suspbeta・susp_ck・sed_rn・inflow_cs_eq・f_suspend・f_bedmix・f_berode・f_rockinc | 解析・自己検証 |
+| [suspbeta/](suspbeta/) | van Rijn の巻き上げ関数・川の流砂量の式・濃度分布から求める沈降の係数・砂粒の粗度で、等流の水路の平衡濃度と適応の率が式に合うこと | 土砂 f_esform・f_suspbeta・susp_ck・sed_rn・inflow_cs_eq・f_suspend・f_bedmix・f_berode・f_rockinc | 解析・自己検証 |
 | [vegturb/](vegturb/) | 幹の後流の乱れを足したせん断で、樹林のある等流の水路の浮遊砂の平衡濃度と、辺の掃流砂の収支が式の値に合うこと | 土砂 fn_vegturb・f_suspend・f_fluvial・f_bedmix・fluv_stepcap・sed_rn、樹木の抵抗 fn_vegdrag1 | 解析・自己検証 |
 | [secsusp/](secsusp/) | 円環の水路を回る流れで、浮遊砂が二次流の輸送で内側へ運ばれる量が、計算の流れで評価した理論の流束に合うこと | 土砂 susp_secflow・susp_ck・sec_sat・susp_cmax・f_suspend | 解析 |
 | [wash/](wash/) | 一様な雨と閉領域のダム破壊を重ね、雨滴侵食と面状侵食が働くことと、固体の総量が保存されること | 土砂 f_wash・f_suspend | 解析 |
@@ -197,6 +199,7 @@ reference の更新(`-u`)は結果の妥当性を人間が確認してから行�
 | **水質** | | | |
 | [damwq/](damwq/) | ダムの完全混合の放流と、ため池への同伴で運ばれる水質の物質の台帳が閉じて完全混合の解析値に合い、一様な濃度が保たれること | 水質 fn_wq・ダム・ため池 | ref・解析 |
 | [tracer/](tracer/) | スカラー輸送(1 次風上)の数値拡散の計測。清水前線の広がり(縦断)と定常プルームの横断分散を修正方程式の理論値と比較 | 水質(スカラー移流) | ref・解析 |
+| [scalarflux/](scalarflux/) | 物質を運ぶ流量の組み替えで、流れを横切る余分な広がりが理論どおりに減り、流れに沿う溝の河床が変わらず、与えた横の混合だけが残ること(§255) | スカラー輸送 f_scalar_flux・f_scalar_scheme、水質 fn_wq_c0、浮遊砂 susp_disp_t、堤防・破堤・家屋の空隙率、川幅、入れ子、再開 | 解析 |
 | [gwseep/](gwseep/) | 水質の物質が浸透・地下の側方流動・湧出で地表へ戻る経路で、質量が保存されて台帳が閉じること | 水質 fn_wq・地下水 | ref・解析 |
 | [kdpart/](kdpart/) | 溶存態と粒子態の平衡分配で、投入した物質が地表・地下・沈降に過不足なく分かれ、Kd を上げると沈降が増えること | 水質 wq_kd・f_wq_settle・浮遊砂 | ref・解析 |
 | [wqbound/](wqbound/) | 海セル・開いた辺・水位規定セルとの出入りで水質の台帳が閉じ、規定セルの水を系外の水として扱い、保存 → 再開が一致すること | 水質・境界条件・再開 | ref・解析 |

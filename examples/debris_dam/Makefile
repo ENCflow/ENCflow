@@ -29,6 +29,9 @@ deps.mk: make_init.py param.txt
 -include deps.mk
 
 # 計算済み(result_<ケース>/Z9998.bil がある)のケースは飛ばす。設定を変えたら make clean から
+# Z9998.bil は途中で止まった計算も書くので、失敗したら消す(.DELETE_ON_ERROR)
+.DELETE_ON_ERROR:
+
 run: all
 	@$(MAKE) --no-print-directory $(foreach c,$(CASES_ALL),result_$(c)/Z9998.bil)
 

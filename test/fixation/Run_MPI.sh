@@ -18,7 +18,7 @@ mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_off.txt | tee Screen.log || ex
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_on.txt | tee -a Screen.log || exit 1
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_weak.txt | tee -a Screen.log || exit 1
 mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_decay.txt | tee -a Screen.log || exit 1
-for c in rough susp_off susp_on susp_on2 susp_on3 sub; do
+for c in rough susp_off susp_on susp_on2 susp_on3 susp_mix sub; do
     mpirun -np "$NP" $MPIRUN_OPTS ./encflow_mpi param_$c.txt | tee -a Screen.log || exit 1
 done
 rm -rf save_rt
@@ -38,7 +38,7 @@ for f in state.dat geomorph_fixation.dat; do
         rc=1
     fi
 done
-for c in off on weak decay rough susp_off susp_on susp_on2 susp_on3 sub; do
+for c in off on weak decay rough susp_off susp_on susp_on2 susp_on3 susp_mix sub; do
     if [ -d save_${c}_serial ]; then
         for f in state.dat geomorph_fixation.dat; do
             [ -e save_$c/$f ] || continue

@@ -6,8 +6,8 @@
 
 This page explains how the advection (inertia) term of the momentum equation of the shallow water computation is
 discretised. It explains the equations, schemes and rules behind `f_advection_scheme`, `f_advection_donor`,
-`f_advection_bend` and `f_advection_lateral` of the [shallow water chapter](swflow.md), in enough detail to understand
-what the settings mean.
+`f_advection_bend`, `f_advection_lateral` and `f_advection_diagonal` of the [shallow water chapter](swflow.md), in
+enough detail to understand what the settings mean.
 
 - The opening section "The default computation in brief" and §1–§4 describe the computation that runs with the default settings.
 - §5–§7 compare the properties of the schemes, list the verification cases and describe the scalar transport.
@@ -45,6 +45,7 @@ The defaults of the settings that concern the advection term are as follows.
 | `f_advection_bend` | 2 | on a flow-direction face, the part the donor does not represent is built from the water that actually enters the face cell | §4.4.3 |
 | `f_advection_lateral` | 2 | on a lateral face, the velocity of the parallel link is used only for the part of the water entering from the side that it represents, and the rest is counted by the junction deficit | §4.4.4 |
 | `p_adv_donor_eps` | 0.1 | the ratio $`\varepsilon`$ below which the three rules above regard a quantity as negligible | §4.4.2–§4.4.4 |
+| `f_advection_diagonal` | 0 | the water passing the lateral faces of diagonal edges is counted by the mean of the diagonal links that cross the face (1 is another way of counting, for strong bores that travel obliquely) | §4.2, §8.1 |
 | `f_inflow_edge` | 0 | edges touching the outer cells of an inflow section have no advection term | §4.4.1 |
 | `f_scalar_scheme` | 3 | the face concentrations of the scalar transport (suspended sediment, water quality and so on) also use link-wise MUSCL | §7 |
 
@@ -267,7 +268,7 @@ A_e = -\,\frac{1}{\bar h_e\,L_k\,W_k}\,\sum_{f}\,Q_f\,\bigl(\bar u_f - u_e\bigr)
 $`\bar h_e`$ is the depth of the control volume and $`L_k W_k`$ its area. This
 form has two merits.
 
-- Momentum is conserved discretely. The same mass fluxes $`Q_f`$ as in the continuity equation are used, so when summed over all edges the face fluxes cancel and no momentum is lost across a discontinuity. Without a Riemann solver, bores and hydraulic jumps travel at the correct speed for every Froude number (adopted by SWASH, D-Flow FM and 3Di)[^sd03].
+- Momentum is conserved discretely. The same mass fluxes $`Q_f`$ as in the continuity equation are used, so when summed over all edges the face fluxes cancel and no momentum is lost across a discontinuity. Without a Riemann solver, bores and hydraulic jumps travel at the correct speed for every Froude number (adopted by SWASH, D-Flow FM and 3Di)[^sd03]. On the ENC grid, only the default way of counting on the lateral faces of diagonal edges does not satisfy this condition exactly, and strong bores oblique to the grid axes therefore lag by up to a few per cent (§4.4.5, §8.1).
 - The direction is intuitive. With first-order upwinding ($`\bar u_f`$ = the velocity on the inflow side) an outflow face has $`\bar u_f = u_e`$ and contributes nothing; only the inflow faces pull $`u_e`$ toward the velocity of the water that enters. Nothing flows in from a wall or a dry bed (§4.4 treats faces whose upwind value does not represent the entering water).
 
 ### 4.2 Control volume and faces
@@ -300,9 +301,9 @@ unit width $`q`$ times the length of the face).
 - Flow-direction faces $`c`$, $`n`$ (through the cell centres, with normal $`\mathbf{n}_k`$): the cell flux projected onto line $`k`$, $`q_c = m_c\,n^x_k + n_c\,n^y_k`$, and likewise $`q_n`$; $`Q = q\,W_k`$. This is exactly the cell-average flux the ENC continuity equation sees, and in one dimension it equals the "mean of the two edges on the line" of S&D.
 - Lateral faces $`\pm t`$ (parallel to line $`k`$): the sum of the actual discharges of the ENC links that cross the face, divided by the face length, $`q_{t\pm}`$ (positive outward); $`Q = q_{t\pm}\,L_k`$.
   - For axis edges it uses the discharge the continuity equation passes through each link (unit-width flux $`mn`$ × passage width × reassignment factor of blocked diagonal openings; see the [ENC grid chapter](encgrid.md) and `f_opening_dynamic`): half of each parallel axis link of c and n (the dotted lines in figure (b)) plus the full diagonal links (±t, +k) of c and (±t, −k) of n. In uniform flow this equals the mean of the edges before and after the face, and a link blocked by terrain or a wall contributes zero.
-  - For diagonal edges it is the mean of the unit-width fluxes $`mn`$ of the two diagonal links that cross the face (those leaving c and n across the edge; the dotted lines in figure (c)), multiplied by the open fraction of the two axis links that cross the face (0.29 less per link whose far cell is invalid or dry; 0.41 with both blocked).
+  - For diagonal edges it is the mean of the unit-width fluxes $`mn`$ of the two diagonal links that cross the face (those leaving c and n across the edge; the dotted lines in figure (c)), multiplied by the open fraction of the two axis links that cross the face (0.29 less per link whose far cell is invalid or dry; 0.41 with both blocked). On cells that are not square, they are combined with the axis links along the short side ("Diagonal edges on cells that are not square" below).
   - The actual discharges are used instead of projecting the cell flux at the face centre so that no flux is counted on faces blocked by terrain where no water actually passes (counting it lets the advection term, amplified by $`1/\bar h_e`$ in a thin control volume, blow up).
-- The upwind velocity $`\bar u_{t\pm}`$ of an inflow through a lateral face is the value of the parallel neighbouring edge for axis edges, and for diagonal edges the mean of the two parallel links of the opposite parity before and after the face. On a face where only one of the two exists, its value is used only when its depth (the mean of its two end cells) is 1/2 to 2 times $`\bar h_e`$; otherwise the face is treated like a wall, $`\bar u_t = u_e`$.
+- The upwind velocity $`\bar u_{t\pm}`$ of an inflow through a lateral face is the value of the parallel neighbouring edge for axis edges, and for diagonal edges the mean of the two parallel links of the opposite parity before and after the face (on cells that are not square, a mean weighted by the distance from the centre of the face). On a face where only one of the two exists, its value is used only when its depth (the mean of its two end cells) is 1/2 to 2 times $`\bar h_e`$; otherwise the face is treated like a wall, $`\bar u_t = u_e`$.
 
 The implemented expression expands to the following ($`q_c`$ positive from
 $`c`$ to $`n`$, $`q_{t\pm}`$ positive outward).
@@ -322,6 +323,33 @@ area of the cell ($`h \times`$ channel width fraction, or the equivalent depth
 when the cross-section σ is active) replaces $`h`$, so that it stays
 consistent with $`q`$. $`\ell_m`$ is the same effective inertia coefficient as
 in scheme 1.
+
+**Diagonal edges on cells that are not square.** On square cells, the diagonal links that cross a lateral face are normal to
+the face, and the midpoints of the two parallel links are at the same distance from the centre of the face. On cells that are
+not square ($`\Delta x \ne \Delta y`$), neither holds.
+
+![Links crossing the lateral face of a diagonal edge, and the parallel links, on square and elongated cells](../../../test/rectcell/en/figs/faces.svg)
+
+**Figure: lateral face and links of a diagonal edge.** Control volume of edge c–n (yellow) and its lateral face (thick black; t is the normal). (a) On square cells the diagonal link d′ (blue) crosses the face at a right angle, and the midpoints of the two parallel links (green) are at the same distance from the centre of the face. (b) On elongated cells d′ crosses the face obliquely, and the axis link e along the short side (orange) leaves on the same side. The distances to the two midpoints become $`\Delta x^2/\Delta r`$ and $`\Delta y^2/\Delta r`$.
+
+The flux across the face and the velocity of the entering water are therefore obtained as follows.
+
+```math
+q_t = \frac{a}{b}\,\varphi\,\frac{q_{d',c} + q_{d',n}}{2} + \frac{b^2 - a^2}{b\,\Delta r}\,\frac{q_{e,c} + q_{e,n}}{2},
+\qquad
+\bar u_t = \frac{\Delta y^2\,u_{i} + \Delta x^2\,u_{j}}{\Delta r^2}
+```
+
+$`a`$ and $`b`$ are the lengths of the short and the long side of the cell. $`q_{d'}`$ and $`q_e`$ are the unit-width fluxes of the
+diagonal link and of the axis link along the short side, and the links leaving c and n on the side of the face are averaged.
+$`\varphi`$ is the open fraction above, and $`u_i`$ and $`u_j`$ are the velocities of the parallel links shifted by one column and by one
+row. The normal t lies between d′ and e, so the coefficients are never negative. On square cells the coefficients are 1 and 0 and the
+weights are 1/2 each, which gives the expressions in the list above. The coefficients and the weights follow from the geometry
+alone; there is nothing to tune. The flux is built from the discharges that actually pass so that a blocked link contributes zero
+(ENCflow's own; verified in [test/rectcell](../../../test/rectcell/en/README.md)).
+
+There is another way of counting for the lateral faces of diagonal edges (`f_advection_diagonal = 1`). It is meant for
+strong bores and hydraulic jumps oblique to the grid axes, and is explained in §8.1.
 
 ### 4.3 Face velocities: first-order upwind (scheme 2) and MUSCL (scheme 3)
 
@@ -562,8 +590,8 @@ w_t = w_\mathrm{dry}\,R'\,R
 ```
 
 For a diagonal edge, the same weight is applied to each of the two parallel links before and after the face (§4.2),
-the results are averaged, and the part that cannot be used is counted with the same junction deficit. The weight is the
-product of three factors.
+the results are averaged (on cells that are not square, with the weights of §4.2), and the part that cannot be used is
+counted with the same junction deficit. The weight is the product of three factors.
 
 - Dryness $`w_\mathrm{dry} = \min(1,\ h/dd)`$: decided by $`h`$, the shallower of the depths of the two end cells of the parallel link. It is 1 at $`dd`$ and above and 0 when dry, continuous in between (the value does not jump at the moment a film drops below $`dd`$). It is 0 outside the domain, for invalid and sea cells, and behind virtual wall faces.
 - Representativeness $`R'`$: when the water of the parallel link is thinner than $`\varepsilon`$ times both the source cell of the entering water and this edge itself, it is regarded as not representing the entering water (a film on a bank wetted by rain). It is 1 when the entering water itself is thin (inflow from a film on the bank) and when this edge itself is thin (the tip of a bore or of run-up).
@@ -586,6 +614,7 @@ $`\kappa = 2`$.
 - $`R`$ reduces only the direction in which the parallel link is faster (the direction in which bringing it in would accelerate the flow). The direction in which the parallel link is slower (a brake) is not reduced, because where the discharge changes abruptly along the flow (the front of a bore), the difference between the discharge of the upstream source cell and that of the parallel link would be counted as "not similar" and the error in the bore position would grow ([test/dambreak](../../../test/dambreak/en/README.md)).
 - It is not reduced either when the parallel link flows against this edge (when $`s = q_e\,\mathrm{sign}(a_p)/\lvert a_p\rvert`$ is negative, $`R \leftarrow 1 - (1 - R)\max(0,\ 1 + \kappa s)`$, with $`q_e`$ the unit-width discharge of this edge). The velocity of an opposing parallel link is in the decelerating direction, and reducing it too would stop the advection term from damping a circulation that rotates oppositely on the two parities of the grid ([test/sublattice](../../../test/sublattice/en/README.md)).
 - Links whose source is a dry cell or a sea cell count as 1 in both $`R'`$ and $`R`$. Links whose source is a cell given as a boundary (stage-prescribed cell, source cell) count as 1 in $`R`$ (the mean discharge of a given cell has no link for the part entering from outside, so it cannot be compared like an interior cell).
+- For a diagonal edge on cells that are not square, the two axis links along the short side also count as links entering across the face (with their discharge multiplied by the coefficient of §4.2). In the junction deficit below, the water entering through these axis links stays neutral (it contributes 0 to $`\Delta_\mathrm{join}`$), because counting it as a deceleration keeps the pond at a confluence in rough terrain oscillating (developer.md §246.8).
 - The open fraction multiplied onto the lateral fluxes of diagonal edges (§4.2) also takes the same $`R'`$, using the depth of the cell beyond the axis links crossing the face. An axis link flanking a bank film is not counted as passing the same unit-width discharge as a tributary.
 
 **Junction deficit.** The part the parallel link does not represent is counted for each entering link as follows.
@@ -619,11 +648,15 @@ and a message says so at start-up).
     - **Use the same edge depth in both directions** (`f_hcap_upwind = 3` together with `f_dry_head_cap = 5`; [The cap on the edge depth toward higher ground](dry_head_cap.md#42-5-the-same-edge-depth-in-both-directions-on-a-deeply-submerged-slope) §4.2): this reduces the part of cause 1. For uniform flow in a straight river, the discharge becomes 0.82 to 0.99 times for the trapezoid and 0.79 to 0.93 times for the V shape. In the trial with the real river, the difference from the one-dimensional computation went from 0.6–1.3 m to 0–0.7 m.
     - **Leave out the advection term in the channel cells** (`f_channel_advection = 0`, which needs a bank crest `fn_bank`; [Channels](channel.md#limits-on-coarse-grids)): this removes the part of cause 2. In the same trial, the level was then only 0.1 to 0.35 m higher at 200 m³/s, and at 600 m³/s it lay within the range (0.3 to 0.7 m) over which the one-dimensional computation changes with the way the conveyance is obtained. The slope of the water surface across a bend and the losses at confluences and sudden expansions are then not computed either.
     - **Fit the roughness again**: when you use neither setting, and for the error that remains with them, fit the roughness to the discharge or the water level. The extra resistance changes with the setting and the cell size, so fit it again when you change either (the example [canal_tracer](../../../examples/canal_tracer/en/README.md); developer.md §204 and §221).
-- On cells that are not square ($`\Delta x \ne \Delta y`$), the inertia of the diagonal edges is miscounted where the velocity changes from place to place. The discharge across the side faces of a diagonal edge, and the velocity of the water that enters through them, are obtained with formulas that are correct only on square cells (developer.md §246).
-  - **Bores and flood fronts**: they lag more, the longer the cells are along the flow. In a trial of a dam break with depths of 10 m and 1 m on cells of aspect ratio 4 (4 m along the flow × 1 m across), the bore travelled 13 % less than in theory within 20 seconds, and the velocity behind it was 10 % lower. With aspect ratio 2, the velocity behind the bore was 4 to 5 % lower. On square cells the error is about 1 % ([test/dambreak](../../../test/dambreak/en/README.md)).
-  - **Flow whose velocity changes across the river**: the resistance changes, which shifts the water level and the velocity distribution. In a river whose bed slopes gently towards the banks, extra resistance raises the water level, and the velocity distribution across the river becomes too flat. In a river about 200 m wide and 3 m deep (the example [missouri_dye](../../../examples/missouri_dye/en/README.md)), the head loss was 1.08 times the value of the Manning formula with the depth at each point for aspect ratio 1, 1.13 to 1.21 times for 4 and 1.37 to 1.54 times for 8. For the same aspect ratio, a finer grid does not make it smaller. In a channel with steep banks, it cancels the extra resistance of sloping banks (the item above), and the resistance comes out smaller than on square cells. In a canal 24 m wide (the example [canal_tracer](../../../examples/canal_tracer/en/README.md)), the discharge settled at 25.5 m³/s on cells of 4 m × 2 m, while on square cells of 2 m and 4 m with the same roughness it was still falling after one hour, at 21 to 23 m³/s.
-  - **Where it does not occur**: on square cells, and in flow of uniform velocity over a flat bed.
-  - **What to do**: use square cells for bores, runup and the arrival time of a flood front. When you use long cells along a river, keep the aspect ratio within 4 and, if the water level matters, fit the roughness to the water level again.
+- A bore that travels obliquely to the grid axes lags. Where the bore crosses the control volume of a diagonal edge, the discharge counted on the lateral faces (§4.2) agrees neither with the water balance of the control volume nor with the discharge counted by the neighbouring control volume (developer.md §251). With `f_advection_diagonal = 1` (§8.1), both the lag and the spurious flow described next become much smaller.
+  - **The lag is set by the strength of the bore, and refining the grid does not reduce it.** For a straight bore moving into still water on a level bed, the speed in the slowest direction (about 34° from a grid axis) is lower than the solution: by 0.6 % when the depth behind the bore is 1.5 times the depth ahead, by 1.6 % at 2.5 times, by 3.2 % at 4 times and by 4.2 % at 6 times (test calculations). Along the grid axes the difference from the solution is within 0.4 % at every strength.
+  - **A flow along the front that does not exist in reality appears behind the bore.** Relative to the velocity towards the front, it reaches 2.5 % when the depth behind the bore is 1.5 times the depth ahead, 10 % at 2.5 times and 21 % at 4 times. The same error appears where a flow crosses a hydraulic jump obliquely (relative to the velocity behind the jump, up to 2.5 % at an upstream Froude number of 2 and 14 % at 3). Both are test calculations. For a bore moving into still water, it does not appear along the grid axes or at 45° (verified in [test/obliquebore](../../../test/obliquebore/en/README.md)).
+  - **In a circular dam break** (initial depths of 10 m and 1 m, square cells of 2 m), the distance travelled by the bore differs from the solution by +0.9 % along the grid axes and by −4.6 % at 45° ([test/rectcell](../../../test/rectcell/en/README.md)).
+  - **What to allow for**: expect the arrival time of a bore or of a flood front to vary by a few per cent with its direction. Behind a strong bore, also expect the direction of the flow to be off by up to 6° (depth behind 2.5 times the depth ahead) to 12° (4 times).
+- On cells that are not square ($`\Delta x \ne \Delta y`$), what has been verified is bores (up to an aspect ratio of 4) and a straight river whose bed slopes smoothly across the channel (up to 8). In both, the errors are about the same as on square cells ([test/rectcell](../../../test/rectcell/en/README.md)). The rules of §4.4.2 to §4.4.4 that act at bends, confluences and steps have not been compared with theory on elongated cells.
+  - **Flow oblique to the long side meets extra resistance**: in trial runs with a uniform flow over a flat bed without friction (depth 1 m, velocity 1 m/s, cells with a long side of 10 m), the velocity fell within 50 s by up to 5 % (aspect ratio 2, at 30° to 50° from the long side) and 6 % (aspect ratio 4, at 15° to 40°). This does not occur on square cells or in flows within 5° of the long side. The cause is that two of the default rules, the weights of `f_advection_donor = 4` (§4.4.2) and $`c_l`$ of `f_advection_bend = 2` (§4.4.3), do not allow for the link width that differs with the direction.
+  - **Give the width of one-cell-wide channels** ([`fn_width`](channel.md#subgrid-channel-width)): without it, a one-cell-wide channel is $`\Delta y`$ wide where it runs east-west and $`\Delta x`$ wide where it runs north-south. On elongated cells, the width of the channel therefore changes abruptly by the aspect ratio wherever the flow turns. In a trial that stretched the steep stepped channel of [test/cascade](../../../test/cascade/en/README.md) (50 m cells) east-west by a factor of 4, the channel narrowed from 200 m to 50 m where it turned from north-south to east-west, and the head of the flow there exceeded the water level of the inflow cell by 63 m (5 m on square cells). With a channel width of 45 m given, it no longer exceeded it.
+  - **What to do**: when you use long cells along a river, keep the aspect ratio within 4. Use square cells when the domain includes complicated shapes (urban areas, confluences, sharp bends).
 - When stage-prescribed cells or sources are used in place of a still pond (a spring, an outlet), the acceleration from rest of the water flowing out of them is not counted (§4.4.3). To count the acceleration of water flowing out of a pond, include the pond in the domain as computed water. Cells into which structures (culverts, pumps, dams) release water are treated like cells without inflow, and the acceleration from rest is counted (the receiving cell becomes deeper by the velocity head of the outflow).
 - $`\kappa = 2`$ and the forms of $`\omega_l`$, $`c_l`$ and $`r_l`$ are not derived from theory (changing $`\kappa`$ within 1 to 2 hardly changes the results). `p_adv_donor_eps` has not been checked outside 0.05 to 0.2 (table in §5).
 - On side Neumann boundary faces, `f_advection_donor = 4` and `f_advection_lateral = 2` do not act (both are treated like 0; the rules of `f_advection_bend` do act). Therefore, even in flow uniform along the shore, where the flow changes abruptly (as at the shoreline), tiny alongshore differences spread from the side Neumann edges (in the configuration of [test/wfswash](../../../test/wfswash/en/README.md) with a foreshore gentler than equilibrium, the difference between rows is 1.8e-9 m against a bed change of 0.24 m).
@@ -663,7 +696,7 @@ has the figures, tables and the list of derived cases). The default rules of §4
 
 **Guidance.**
 
-- Bores, hydraulic jumps, tsunami run-up and other flows with discontinuities: the default (3).
+- Bores, hydraulic jumps, tsunami run-up and other flows with discontinuities: the default (3). When the arrival time or the flow direction of a strong bore oblique to the grid axes (depth behind the bore at least twice the depth ahead) matters, add `f_advection_diagonal = 1` (§8.1).
 - Rainfall runoff on a real DEM with a channel mask: keep the defaults (3 and the rules of §4.4, `f_opening_dynamic = 3`, `f_dry_head_cap = 4`). Roughness calibrated with scheme 1 needs recalibration.
 - Inundation, incised terrain and dam breaks without a channel mask: keep the defaults. Use `f_hcap_upwind = 2` only when a sharp bore front on a wet bed is wanted.
 - A river or canal with sloping banks represented by a few cells across, when the stage matters: keep the defaults of the advection term and use `f_hcap_upwind = 3` together with `f_dry_head_cap = 5` (§4.4.5).
@@ -689,15 +722,19 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | p_adv_donor_eps | 0.1 | threshold $`\varepsilon`$ of the rules of §4.4.2–§4.4.4 (whether a ratio of discharges or of depths is negligible) | **empirical** the peak at transect 4 of the 200 m grid of Chichibu changes by −0.3 % at 0.05 and by +0.5 % at 0.2 (§7 of [the explanation](advection_donor.md)). Values outside 0.05–0.2 have not been checked |
 | f_advection_bend | 2 | value of a flow-direction face for the part the donor does not represent (§4.4.3). 0 and 1 reproduce earlier results (§8.2) | **method** the edge just after a bend receives the momentum of the flow from upstream ([test/brink](../../../test/brink/en/README.md): in a channel whose link just before the drop is diagonal, the energy head on the apron does not exceed that of the pond; in a channel whose link at the foot of the drop is diagonal, the hydraulic jump stands at the same position as in the straight channel), and the edges of a face cell where inflows merge do not accelerate beyond the energy of the water that entered ([test/stairbank](../../../test/stairbank/en/README.md)). No loss at a bend in uniform flow. ENCflow's own |
 | f_advection_lateral | 2 | treatment of the water entering through the lateral faces (§4.4.4). 0 and 1 reproduce earlier results (§8.2). 1 and 2 take effect only when `f_advection_donor` is 3 or 4 | **method** counts the junction loss regardless of the wetness of the banks ([test/tjunction](../../../test/tjunction/en/README.md)), removes the artificial brake by a film on banks wetted by rain ([test/wetbank](../../../test/wetbank/en/README.md)), and does not bring the fast velocity of the main stream alongside into an edge passing through a corner cell or a pool ([test/stairbank](../../../test/stairbank/en/README.md)). ENCflow's own |
+| f_advection_diagonal | 0 | how the water passing the lateral faces of diagonal edges is counted (§8.1). 0: the mean of the diagonal links that cross the face; 1: split over the control volumes of the parallel edges. 1 can be used only with `f_advection_scheme` 2 or 3 and `f_govequation = 0` | **method** 1 greatly reduces the lag of strong bores oblique to the grid and the spurious flow along their front ([test/obliquebore](../../../test/obliquebore/en/README.md)). The default is 0 because 1 changes the results of almost every computation and makes some of them worse (§8.1). ENCflow's own |
 | f_inflow_edge | 0 | treatment of the edges touching the outer cells of an inflow section (0: the advection terms of all touching edges are zero; 1 and 2 in §8.1) | **method** the discharge of the outer cells is not consistent as a face flux of the control volume (§4.4.1; [test/inflowadv](../../../test/inflowadv/en/README.md)) |
 | limiter $`\psi`$ (fixed) | van Leer | flux limiter of scheme 3 | **literature value** van Leer[^vanleer79]; inside Sweby's TVD region (§4.3)[^sweby84] |
+| f_scalar_flux | 0 | share of the discharge that carries the scalars (0: the water discharge as it is, 1: rearranged into the links along the flow) | **method** the distribution is that of the N scheme of numerical analysis, the procedure ENCflow's own ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)). The lateral numerical diffusion agrees with the theory in [test/scalarflux](../../../test/scalarflux/en/README.md) |
 | f_scalar_scheme | 3 | face value of the scalar transport (suspended sediment, water quality, saline layer, driftwood, building debris) (1: first-order upwind, 3: link-wise MUSCL) | **verification case** measured numerical diffusion in [test/tracer](../../../test/tracer/en/README.md) (longitudinal D 1/5–1/14, lateral Dy 1/14; §7). First order is not the default because its numerical diffusion is proportional to the grid spacing |
 
 ## 6. Verification cases
 
-The main checks with the default settings (numbers and figures in the README of each case).
+The main checks. Unless noted otherwise they use the default settings (numbers and figures in the README of each case).
 
 - [test/dambreak](../../../test/dambreak/en/README.md) — Stoker's wet-bed dam break (flat, frictionless; $`h_l = 10`$ m, $`h_r = 1`$ m). The bore position, the depth and velocity of the intermediate state and the L1 error are compared with the analytical solution (`Check_stoker.py`). Source of the bore row in §5.
+- [test/rectcell](../../../test/rectcell/en/README.md) — a plane and a circular dam break and the uniform flow of a river whose bed slopes across the channel, on cells that are not square (aspect ratios 2 to 8). Checks that the errors of the distance travelled by the bore, of the depth and velocity behind it and of the discharge of the river stay about the same as on square cells (§4.2; `Check_rectcell.py`).
+- [test/obliquebore](../../../test/obliquebore/en/README.md) — bores travelling at 0 to 45° to a grid axis, and a stationary hydraulic jump that the flow crosses obliquely. Compares the speed of the bore and the spurious flow along its front with Stoker's solution (with a uniform flow added). It verifies `f_advection_diagonal = 1` (§8.1) and shows the errors of the default beside it (`Check_obliquebore.py`).
 - [test/bendloss](../../../test/bendloss/en/README.md) — one-cell-wide channels: straight vs. bent (bend loss), stepped beds (dissipation at steps), lateral inflow (physical solution of spatially varied flow).
 - [test/brink](../../../test/brink/en/README.md) — free overfall at a pond outlet in a one-cell-wide channel. Compares the pond profile and the supercritical flow on the apron with the 1-D theory (critical flow, gradually varied flow) and the position of the hydraulic jump with the momentum relation, and checks that with the edge just after a bend (§4.4.3) the energy head on the apron does not exceed that of the pond, and that the water surface of a junction pond settles to a steady state (`Check_brink.py`).
 - [test/stairbank](../../../test/stairbank/en/README.md) — a one-cell-wide channel oblique to the grid with shelves or corner cells beside it. Checks that the depths agree when the discharge is raised and lowered, that the largest velocity in the domain does not exceed that of a channel with walls only, and the size of the backwater by corner cells (§4.4.2–§4.4.5).
@@ -754,8 +791,17 @@ flow (the load criteria of driftwood and building debris, the
 concentration-dependent rheology of debris flows, water-quality peaks)
 give higher peaks than with first-order upwind. When using calibrated values
 fitted with the smeared first-order concentration field, see §8.2.
-Groundwater transport is not covered (it stays first-order upwind; design and
-verification in developer.md §78).
+
+Besides the face value, the share of the discharge can be chosen. `f_scalar_flux = 1`
+(default 0) rearranges the discharge that carries the scalars into the links
+along the flow without changing the water budget. Where the concentration has a
+step across the flow (the edges of a trench, for example), lateral numerical
+diffusion remains even with MUSCL; with the rearrangement it is zero in flows
+along an axis and at 45°. Use it in computations where suspended sediment moves
+the bed ([§3.5 of the page on numerical diffusion](diagonal_diffusion.md#scalar-flux)).
+
+Neither setting acts on the transport with the groundwater (it stays first-order
+upwind; design and verification in developer.md §78 and §255).
 
 ## 8. Values other than the defaults
 
@@ -790,6 +836,77 @@ level; $`z + h + h_s`$ for debris flows).
 the one line of the face value (§4.3). It can be used instead of 3 in coarse problems that tolerate an overshoot at
 the bore front (table of §5). The rules of §4.4 act as in 3.
 
+**Lateral faces of diagonal edges (`f_advection_diagonal`).** Choose 1 when the arrival time and the flow direction of a
+strong bore or a hydraulic jump oblique to the grid axes matter. With the default 0 such a bore lags, and a flow along
+the front that does not exist in reality appears behind it (§4.4.5). 1 is a way of counting that greatly reduces both.
+It can be used with `f_advection_scheme` 2 and 3 and the dynamic wave (`f_govequation = 0`).
+
+*Cause of the error.* The form of §4.1 was derived from the conservative form of momentum by using the water balance of
+the control volume (the difference between the water entering and leaving through the faces equals the increase of the
+water inside). In addition, the momentum of the whole domain is conserved only when neighbouring control volumes count
+the discharge between them with the same value. The default lateral faces of diagonal edges satisfy neither, because the
+discharge of the face is estimated from the diagonal links that cross it, and the discharge that actually passes
+through the axis links is not added. (The lateral faces of axis edges add up the actual discharge of every link that
+crosses the face, so they satisfy both exactly.) In a smooth flow the error becomes small as the grid is refined. At a
+bore the values jump within one or two cells, so the error remains however fine the grid is.
+
+![Two ways of counting the water that passes the lateral face of a diagonal edge](../../figs/advection_diagonal_en.svg)
+
+**Figure: two ways of counting the water that passes the lateral face of a diagonal edge.** Square cells; the north-western side of the control volume (orange) of edge e (c → n), which points north-east. (a) The default. The discharge is the mean of the two diagonal links that cross the lateral face (purple), and the velocity of the entering water is the mean of the two parallel links (green). (b) 1. The discharges of the six links that leave c and n towards the north-western side are split into exchanges with the control volumes of three parallel edges (blue, purple, green).
+
+*The formula of 1.* The water carried by the links is split over the control volumes of the parallel edges. The fractions
+in figure (b) follow from requiring that the water balance holds in every control volume and that any two control volumes
+count the discharge between them with the same value; there is nothing to adjust. (On cells that are not square the
+fractions change with the aspect ratio and there is one more partner. The derivation and the general form are in
+developer.md §251.4.) For each partner $`p`$ the outflow and the inflow are netted, and with the entering part $`Q_p^{+}`$ (m³/s; 0 for a partner towards which water
+leaves) the contribution of the lateral face is as follows.
+
+```math
+A_e \;\ni\; \frac{\ell_m}{\bar h_e\,L_k\,W_k}\,\sum_p Q_p^{+}\,\Bigl[\,w_p\,(u_p - u_e) + (1 - w_p)\,\Delta_\mathrm{join}\Bigr],
+\qquad
+w_p = w_\mathrm{dry}\,R'\,R\;\min\left(1,\ \kappa\,\frac{\lvert a_p\rvert + q_0}{b_p + q_0}\right)
+```
+
+$`u_p`$ is the velocity of the partner edge. $`w_\mathrm{dry}`$, $`R'`$, $`R`$, $`\Delta_\mathrm{join}`$, $`\kappa = 2`$ and $`q_0`$ are those of §4.4.4. The last factor is the weight for a
+partner that carries only a weak flow from the main stream towards a shelf or a pool. $`a_p`$ is the unit-width discharge of the partner edge, and $`b_p`$ the
+larger of the components, along the edge, of the mean discharges of its two end cells ($`a_p`$ counts as 0 when the two point in opposite directions). Without this factor, the water entering from the main stream through
+the lateral face would be counted as entering with the slow velocity of the weak flow, and two depths would exist at the same discharge
+([test/stairbank](../../../test/stairbank/en/README.md)). Of the component, $`b_p`$ counts only the part above 0.25 times the magnitude of the discharge of the cell: an edge almost at a
+right angle to the flow (75° or more) carries little water anyway, so it is not regarded as a weak flow. $`\kappa`$ and 0.25 are empirical values. This
+factor and $`R`$ act with `f_advection_lateral = 2`, and $`R'`$ and $`\Delta_\mathrm{join}`$ with 1 and 2.
+
+*Rules that change with it.* With 1, three more places change, for axis edges too.
+
+- $`\theta_l`$ of §4.4.2 takes the ratio of the discharges per passage width. It is the same on square cells. On elongated cells, links within a uniform flow are no longer regarded as weak flows.
+- $`\omega_o`$ of §4.4.4 compares the inflow of the source cell in the same direction with the largest of the inflows and outflows of its eight links (with 0, the largest of the inflows). In a cell that water only leaves, the value no longer depends on an inflow of the size of round-off.
+- $`\omega_X`$ of §4.4.4 is 0 when the upstream neighbour on the line of the edge is a wall, a dry cell or a cell behind a virtual wall face (with 0 it can become 1 in a cell without inflow).
+
+*Effect.*
+
+| Quantity | 0 (default) | 1 |
+|---|---:|---:|
+| spread over the directions of the speed of a strong bore moving into still water (depth behind 4 times the depth ahead; [test/obliquebore](../../../test/obliquebore/en/README.md)) | 3.1 % | 0.4 % |
+| spurious flow along the front behind the same bore (largest, relative to the velocity behind it) | 17 % | 0.2 % |
+| spread over the directions of the speed of an equally strong bore moving into water that flows along the front (same test) | 7.1 % | 1.4 % |
+| error of the velocity along the front behind the same bore (largest, relative to the velocity behind it) | 16 % | 2.9 % |
+| distance travelled by the bore of a circular dam break, difference from the solution (square cells of 2 m; configuration of [test/rectcell](../../../test/rectcell/en/README.md)) | −4.6 to +0.9 % | −1.3 to −0.8 % |
+| position of a front advancing over a dry bed, difference from the reference solution (laboratory scale, roughness 0.01; [the lag of a flood front](front_lag.md#3-flows-in-which-the-deviation-shows-and-flows-in-which-it-does-not) §3) | −17 % | −3 % |
+| computing time (relative to 0) | 1 | almost 1 when most of the water is at rest, about 1.2 when water flows over the whole domain, about 1.3 for a mountain catchment under rain |
+
+*What gets worse.* 1 is not the default because it changes the results of almost every computation and because the following get worse.
+
+- **One-cell-wide channels whose corner cells at the bends are under water**: the backwater by the corner cells (§4.4.5) grows from at most 4.9 m to 6.5 m (configuration of [test/stairbank](../../../test/stairbank/en/README.md)).
+- **Narrow openings in a wall computed with `f_opening_dynamic = 4`**: the difference of the discharge through the opening from the solution on a fine grid widens from +3 to +6 % to +6 to +11 % (configuration of [test/gateflow](../../../test/gateflow/en/README.md)).
+- **Water spreading over a dry bed computed with `f_front_velocity = 1`**: the variation with direction of a front that spreads in a circle grows from 4.5 % to 8.9 % (configuration of [test/dryfront](../../../test/dryfront/en/README.md)). `f_front_velocity = 1` is a rule that makes up for the deficit of the lateral faces, so use one or the other, not both.
+
+For weak bores (depth behind up to 1.5 times the depth ahead) the difference between 0 and 1 is small. In a flood of a mountain catchment
+(configuration of [test/chichibu](../../../test/chichibu/en/README.md): cells of 100 m, 6 hours) the peak discharges at the four transects
+differ by 1.5 % or less. Among the cells whose maximum depth is 1 m or more, the maximum depth differs by 3 cm in the median and by less than
+20 cm in nine cells out of ten, but where the valley, one to two cells wide, bends sharply, some cells are 2 m deeper with 1. This is
+the backwater by the corner cells at a bend listed above, and the level in a trial computation that solves the same valley on a fine grid is closer to the
+default. With a conditioned river bed (configuration of [test/chichibu_cond](../../../test/chichibu_cond/en/README.md)) the difference is small: 4 mm in the
+median, less than 14 cm in nine cells out of ten, and at most 1.2 m. In such computations, keep the default, which is also faster.
+
 ### 8.2 Values that reproduce results of earlier versions
 
 The following values are earlier defaults. Each is described by what it removes from the default computation.
@@ -820,6 +937,7 @@ adjustment (`f_opening_dynamic`) is in §7 of [The cap on the edge depth toward 
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-25 | on cells that are not square (Δx ≠ Δy), the flux across the lateral faces of diagonal edges and the weights of the two parallel links follow the aspect ratio of the cells (§4.2; `f_advection_scheme` 2 and 3) | runs with Δx ≠ Δy in which the velocity varies from place to place (results on square cells do not change). On cells long along the flow, bores no longer lag (for an aspect ratio of 4, the error of the distance travelled in 20 s goes from −13 % to −1 %; [test/rectcell](../../../test/rectcell/en/README.md)). In a river whose bed slopes gently across the channel, the extra resistance shrinks and the water level falls. In a channel with steep sloping banks, the part that used to cancel the extra resistance of the banks (§4.4.5) is gone and the discharge falls. Runs whose roughness was fitted to a water level or a discharge need to be fitted again | | §246 |
 | 2026-12-25 | diagonal faces outside a lateral Neumann edge (boundary type 3) are read by the advection term (`f_advection_scheme` 2 and 3) from the boundary face of the edge, whatever the direction of the face ([Hydraulics of structures and boundaries](hydraulics.md#5-edge-boundaries) §5) | runs in which the flow near a type 3 edge is not uniform along the edge. Before, the face one cell inside the boundary face was read for some directions of the face, and a run with the rows and columns of the grid exchanged gave a different result. The change is small (in a trial of 24 small runs that combined topography, rivers, levees and the like at random, the depth changed by less than 0.001 mm in 15 runs and by 0.2–7.5 mm in 9 runs; the largest change was at the corner cell where two type 3 edges meet). In a flow that is uniform along the edge, only the rounding digits change (where a shoreline touches a type 3 edge, the cross-shore velocity at the waterline can change by about 10⁻⁴ m/s) | | §239 |
 | 2026-12-24 | cells behind the ridges of paddy plots (representation B) are also counted like dry cells in the neighbour tests of the advection term (§4.4.1) | runs with water on both sides of a ridge. Made together with the change of the passage width of rows next to a wall ([passage widths](passage_width.md#changes) §11) | `f_wall_length = 0` (the width used for the discharge over walls and the passage width of rows next to a wall also return to the earlier treatment) | §229 |
 | 2026-11-26 | cells behind the virtual wall faces of channel levees and the virtual walls of coastal levees are counted like dry cells in the neighbour tests of the advection term (§4.4.1) | runs with water behind virtual wall faces or virtual walls. The still water behind the walls had decelerated the channel (in a straight two-cell channel the conveying width was 0.92 times the channel width, and in a 45° one-cell staircase channel the level was 0.14 m higher; [test/wallpond](../../../test/wallpond/en/README.md)) | | §134 |

@@ -7,7 +7,7 @@
   setup.webp      計算の範囲の地形・堤防・破堤口・水位計と、破堤口を横切る断面(川底と堤内地の高さ)
   discharge.svg   川の流量・破堤口の幅(入力)と、破堤口の流量の時間変化(計測と計算)
   cases.svg       堤防の表し方・破堤口の扱いごとの、破堤口の流量の時間変化
-  bed.webp        地盤高の変化(洪水の後の測量と、砂の地盤を動かした計算)
+  bed.webp        地盤高の変化(洪水の後の測量、砂の地盤を動かした計算、砂の運び方と浮遊砂の式を変えた計算)
   sections.svg    破堤口の横断の水深(ADCP の計測と計算。深い順に並べる)と、洗掘の溝に沿う最も低い地盤高(1994 年 2 月の
                   測量と計算)
 
@@ -16,7 +16,10 @@
   破堤口の流量   川の横断の流量(Powers 島の堤防の西を含む)の、破堤口の上流 − 下流
   比             計測した日の正午の、計算 / 計測。「合計の比」は、比べる日の計算の合計 / 計測の合計
   洗掘の量       破堤口から 6 km 以内で、初めの地盤高より低くなった分の体積(堤内地・河川敷と、川岸の砂のセル)
-  溝の平均の幅   5 m より深く掘れたセルの面積 / 溝の長さ(channel の説明)
+  溝の平均の幅   1 m・5 m より深く掘れたセルの面積 / 溝の長さ(channel の説明)
+  距離ごとの量   溝に沿う堤防からの距離(along の説明)で分けた、洗掘の量
+  通水能         溝を横切る 600 m の線に沿う、水深の 5/3 乗の合計。粗度と水面勾配が同じなら流量に比例する
+  市松の凹凸     堆積した砂の、1 セルおきに交互に変わる成分(checker の説明)
 終わった計算の結果ディレクトリだけを扱う(H9999.bil がないものは表と図から外す)。
 依存: numpy, matplotlib, Pillow(図の保存。test/Scripts/figsave.py)
 """
@@ -154,6 +157,55 @@ def channel(d, depth=5.0):
     return length, len(dist) * mi.DX ** 2 / length
 
 
+def along():
+    """セルごとの、洗掘の溝に沿う堤防からの距離 (m。川の側が負): 測量した断面をたどる線(scour_path)の、最も近い点の値"""
+    g, (s, X, _) = grid(), scour_path()
+    out = np.full(g["E"].shape, np.nan)
+    k = near()
+    out[k] = s[((g["E"][k][:, None] - X[:, 0]) ** 2 + (g["N"][k][:, None] - X[:, 1]) ** 2).argmin(1)]
+    return out
+
+
+BANDS = (-np.inf, 0.0, 300.0, 700.0, 1200.0, 1800.0, 2600.0, np.inf)            # 距離の区切り (m)
+
+
+def by_distance(d):
+    """溝に沿う距離 BANDS ごとの、洗掘の量 (百万 m3)"""
+    s, k = along(), near() & (d < 0)
+    return [(-d[k & (s >= a) & (s < b)]).sum() * mi.DX ** 2 / 1e6 for a, b in zip(BANDS, BANDS[1:])]
+
+
+def checker(d):
+    """堆積した砂の市松模様の強さ: 3 × 3 セルの窓(重み 1-2-1 の積)ごとに、厚さを 平均 + a × (±1 の市松) とみたときの a を求め、平均の
+    厚さが 0.3 m 以上の窓について (a の 2 乗平均の平方根 m, 平均の厚さ m, |a| が平均の厚さの半分を超える窓の割合) を返す"""
+    w = np.outer([1, 2, 1], [1, 2, 1]) / 16.0
+    j, i = np.indices(d.shape)
+
+    def win(v):
+        return sum(w[m, n] * v[m:v.shape[0] - 2 + m, n:v.shape[1] - 2 + n] for m in range(3) for n in range(3))
+    mean, a = win(d), win(np.where((i + j) % 2 == 0, d, -d))
+    k = (win(near().astype(float)) > 0.999) & (mean > 0.3)
+    return np.sqrt((a[k] ** 2).mean()), mean[k].mean(), (np.abs(a[k]) > 0.5 * mean[k]).mean()
+
+
+def profile(case, d, points=(-300, -100, 100, 300, 600, 900, 1200, 1500, 1800, 2200, 2700)):
+    """日 d の、溝に沿う points(堤防からの距離 m。川の側が負)での、溝を横切る 600 m の線の (平均の水位 m, 通水能 1000 m^(8/3))。
+    水位は水深の重みを付けた平均"""
+    s, X, _ = scour_path()
+    t = np.gradient(X, axis=0)
+    t /= np.hypot(*t.T)[:, None]
+    n, _ = output_at(case, d)
+    h, z = field(case, "H", n), field(case, "Z", n)
+    out = []
+    for p in points:
+        k = np.abs(s - p).argmin()
+        Y = X[k] + np.array([-t[k, 1], t[k, 0]]) * np.arange(-300.0, 301.0, 25.0)[:, None]
+        c = cell(Y[:, 0], Y[:, 1])
+        w = np.where(h[c] > 0.05, h[c], 0.0)
+        out.append((((h + z)[c] * w).sum() / w.sum() if w.any() else np.nan, (w ** (5 / 3)).sum() * 25.0 / 1000.0))
+    return points, out
+
+
 def base(case):
     """初めの地盤高。解像堤防の堤防のセルは、堤防を除いた地盤高にする"""
     g = grid()
@@ -232,10 +284,25 @@ def tables():
                 z = field(c, "Z", n)
                 e = z - base(c)
                 print("  %-8s %6.2f %6.2f %7.1f" % ((label(d),) + scour(e) + (np.where(near() & (e < -1), z, np.inf).min(),)))
-    print("volume scoured (million m3); area scoured deeper than 1, 5, 10 m (ha); length and mean width (m) of the channel deeper than 5 m")
-    for c in ["survey"] + [c for c in cases if mi.CASES[c][1] == "mov"]:
-        d = survey() if c == "survey" else field(c, "Z", times(c)[-1][0]) - base(c)
-        print("  %-14s %6.2f %5d %4d %4d %8.0f %5.0f" % ((c, scour(d)[0]) + tuple((near() & (d < -v)).sum() for v in (1, 5, 10)) + channel(d)))
+    print("volume scoured (million m3); area scoured deeper than 1, 5, 10 m (ha); length and mean width (m) of the channel deeper than 1 m and 5 m")
+    ends = {c: survey() if c == "survey" else field(c, "Z", times(c)[-1][0]) - base(c)
+            for c in ["survey"] + [c for c in cases if mi.CASES[c][1] == "mov"]}
+    for c, d in ends.items():
+        print("  %-14s %6.2f %5d %4d %4d %8.0f %5.0f %8.0f %5.0f" % ((c, scour(d)[0]) + tuple((near() & (d < -v)).sum() for v in (1, 5, 10))
+                                                                     + channel(d, 1.0) + channel(d, 5.0)))
+    print("9 August: water level (m) and conveyance (1000 m^(8/3)) at distances from the levee along the scour (m)")
+    print("  %-14s " % "" + " ".join("%6d" % p for p in profile(cases[0], 39.5)[0]))
+    for c in cases:
+        r = profile(c, 39.5)[1]
+        print("  %-14s " % c + " ".join("%6.2f" % v[0] for v in r) + "\n  %-14s " % "" + " ".join("%6.1f" % v[1] for v in r))
+    print("checkerboard in the deposit: rms amplitude (m), mean thickness (m), share of the 3 x 3 windows where the amplitude exceeds half the mean")
+    for c, d in ends.items():
+        if c != "survey":
+            print("  %-14s %.2f %.2f %.2f" % ((c,) + checker(d)))
+    print("volume scoured (million m3) by the distance from the levee along the scour (m)")
+    print("  %-14s " % "" + " ".join("%12s" % ("%.0f to %.0f" % v) for v in zip(BANDS, BANDS[1:])))
+    for c, d in ends.items():
+        print("  %-14s " % c + " ".join("%12.2f" % v for v in by_distance(d)))
 
 
 # ---------------------------------------------------------------- 図
@@ -487,16 +554,21 @@ DNORM = BoundaryNorm(DLEV, DMAP.N)
 def bed(case="wall_mov"):
     g = grid()
     fields = [(L("(a) 1994 年 2 月の測量(洗掘だけ)", "(a) Survey of February 1994 (scour only)"), survey())]
-    for d, ja, en in ((30.5, "(b) 計算、7 月 31 日", "(b) Computed, 31 July"), (56.0, "(c) 計算、8 月 26 日", "(c) Computed, 26 August")):
-        n, _ = output_at(case, d)
-        fields.append((L(ja, en), field(case, "Z", n) - base(case)))
+    for c, d, ja, en in ((case, 30.5, "(b) 計算、7 月 31 日", "(b) Computed, 31 July"),
+                         (case, 56.0, "(c) 計算、8 月 26 日", "(c) Computed, 26 August"),
+                         ("wall_mov_es2", 56.0, "(d) 既定の運び方と板倉・岸の式、8 月 26 日", "(d) Default transport, Itakura-Kishi, 26 August")):
+        if done(c):
+            n, _ = output_at(c, d)
+            fields.append((L(ja, en), field(c, "Z", n) - base(c)))
     e = (mi.E0 + mi.DX * np.arange(g["nx"] + 1)) / 1e3
     n = (mi.N0 - mi.DX * np.arange(g["ny"] + 1)) / 1e3
     lines = {}
     for r in mi.table("levees.csv"):
         lines.setdefault(r["line"], []).append((float(r["easting_m"]) / 1e3, float(r["northing_m"]) / 1e3))
-    fig, axs = plt.subplots(1, 3, figsize=(12.0, 4.9), sharey=True, gridspec_kw=dict(wspace=0.05))
-    for ax, (title, d) in zip(axs, fields):
+    fig, axs = plt.subplots(2, 2, figsize=(9.4, 9.2), sharex=True, sharey=True, gridspec_kw=dict(wspace=0.05, hspace=0.16))
+    for ax in axs.flat[len(fields):]:
+        ax.set_visible(False)
+    for ax, (title, d) in zip(axs.flat, fields):
         im = ax.pcolormesh(e, n, np.ma.masked_where(g["code"] == 0, d), cmap=DMAP, norm=DNORM)
         ax.plot(*np.array(lines["main"]).T, color=C_WALL, lw=1.3)
         ax.plot(*np.array(lines["break"]).T, color=C_BREAK, lw=2.6, solid_capstyle="butt")
@@ -504,9 +576,11 @@ def bed(case="wall_mov"):
         ax.set_ylim(4106.0, 4111.0)
         ax.set_aspect("equal")
         ax.set_title(title)
+    for ax in axs[1]:
         ax.set_xlabel(L("東の座標 (km)", "easting (km)"))
-    axs[0].set_ylabel(L("北の座標 (km)", "northing (km)"))
-    cb = fig.colorbar(im, ax=axs, fraction=0.02, pad=0.012, ticks=DLEV)
+    for ax in axs[:, 0]:
+        ax.set_ylabel(L("北の座標 (km)", "northing (km)"))
+    cb = fig.colorbar(im, ax=axs, fraction=0.03, pad=0.015, ticks=DLEV)
     cb.set_label(L("地盤高の変化 (m)。負が洗掘", "change of the ground level (m), negative = scour"))
     savefig(fig, "bed.webp")
 
@@ -525,7 +599,7 @@ def sections_figure(case="wall_mov"):
         m = np.sort(a[:, 1])[::-1]
         ax.step(np.arange(len(m) + 1) * 25.0, np.r_[m, m[-1]], where="post", color=C_MEAS, lw=1.8, label=L("計測(ADCP)", "measured (ADCP)"))
         ax.set_xlim(0, 720)
-        ax.set_ylim(26, 0)
+        ax.set_ylim(36, 0)
         ax.set_title("(%s) %s" % ("abc"[k], label(d) if EN else "%d 月 %d 日" % ((datetime(1993, 7, 1) + timedelta(days=d)).month, (datetime(1993, 7, 1) + timedelta(days=d)).day)))
         ax.set_xlabel(L("深い順に並べた幅 (m)", "width, in order of depth (m)"))
         if k:

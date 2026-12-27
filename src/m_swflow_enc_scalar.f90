@@ -7,18 +7,24 @@ submodule(m_swflow_enc) m_swflow_enc_scalar
   !   halo_solid_classes・advect_solid_classes・commit_solid_classes・stage_solid_classes:
   !                        粒径階ごとの土砂柱 s%hsk の輸送(geomorph の f_bedmix と f_debris。§139)
   !   sedsec_prepare     : 浮遊砂の二次流の輸送の速度 α_s r (−v, u) をステップの頭に求める(§182)
-  !   disp_prepare       : 水質の分散(流れの方向 D_L・横断 D_T)のセルごとの係数をステップの頭に求める(§243)
+  !   disp_prepare       : 分散(流れの方向 D_L・横断 D_T)のセルごとの係数をステップの頭に求める(§243)
+  !   scalar_flux        : スカラーを運ぶ流量を、隣の列と混ざらないように組み替える(f_scalar_flux = 1。§255)
   !   呼ぶのは親 m_swflow_enc の m_swflow_enc_calc(ステップの中)と complete(コミット)。インターフェースは
   !   親に置く。私有の状態は持たない: 読むのは引数と、親の変数群 opt・geo・chn・sct・bcs
   !--------------------------------------------------------------------
   use, intrinsic :: iso_fortran_env, only : real64
   use m_sysparam, only : t_sysparam   ! 親経由のホスト結合は nvfortran バグ回避のため直接 use(§13)
   use m_geoinfo, only : t_geoinfo
-  use m_boundary, only : t_boundary
+  use m_boundary, only : t_boundary, e_bc_neumann, e_side_w, e_side_e, e_side_n, e_side_s
   use m_state, only : t_state
-  use m_parallel, only : dcp, par_halo_cell, par_warn
+  use m_parallel, only : dcp, par_halo_cell, par_halo_edge, par_edge_merge, par_warn
   use m_secflow, only : secflow_susp   ! 浮遊砂の二次流の輸送の横断流速比 α_s r(§182)
   implicit none
+
+  ! scalar_flux の、2 × 2 のセル(a = 左下・b = 右下・c = 左上・d = 右上)ごとの印 sx%sfk のビット。sf_a〜sf_d: 角の
+  ! セルのそばの 3 つのセルと 3 本の辺が使える。sf_xp・sf_xm・sf_yp・sf_ym: 4 つのセルと 6 本の辺がすべて使え、x の正・
+  ! 負、y の正・負の向きの 2 本の辺で、送り手の水面が受け手の地盤より高い
+  integer, parameter :: sf_a = 1, sf_b = 2, sf_c = 4, sf_d = 8, sf_xp = 16, sf_xm = 32, sf_yp = 64, sf_ym = 128
 
 contains
 
@@ -86,7 +92,9 @@ end subroutine
 !     - c は柱状量(セル平面積あたりの量。貯留の意味論は h と同一)。
 !       単位は所有者が決める(線形輸送のため単位不問)。濃度 = c/h は導出量
 !     - 読み: 時刻 n の s%h と c(ハロ行含む。ステップ頭交換が前提)、
-!       sx%mn1(par_edge_merge・boundary_uvmn 適用後 = continuous と同一)
+!       sx%mn1(par_edge_merge・boundary_uvmn 適用後 = continuous と同一)。f_scalar_flux = 1 では、
+!       代わりに、scalar_flux が組み替えた sx%mns で運ぶ(セルごとの収支は mn1 と同じなので、一様濃度は
+!       丸めの範囲で一様のまま。壁かどうかと分散の流量は mn1 で判定する。§255)
 !     - 書き: c1 の自帯 js..je(海・域外セルは書かない。コミットは所有者)
 !     - 源泉・消滅・乾燥時の処遇は所有モジュールの責務(ここは純移流)
 !     - 風上セルが領域外(開境界からの流入)の濃度は 0(清水流入)。ただし
@@ -107,8 +115,9 @@ end subroutine
 !       (河道の堤防・海岸堤防・水田の畦畔と落水口)のエッジは移流だけ。§187)。側方 Neumann の辺の外は
 !       鏡像のセルが続くとみなす(斜めの面で、辺に沿った隣のセルとの間に流束が出る。§240)。
 !       0・省略の呼び出しはビット不変。安定条件は init_geometry の後で m_swflow_enc_init が検査する
-!     - disp(任意。水質の分散。§243)が真なら、dcoef と同じリンクに、流れの向きに合わせた分散の流束
-!       (disp_flux)を足す。係数は disp_prepare がステップの頭に求めた sx%dsp。偽・省略の呼び出しはビット不変
+!     - disp(任意。流れの向きに合わせた分散の表。§243)の w が確保されていれば、dcoef と同じリンクに、分散の流束
+!       (disp_flux)を足す。w は disp_prepare がステップの頭に求めたセルごとの係数。確保していない表・省略の
+!       呼び出しはビット不変
 !     - xrow(任意。水質の台帳。§30.9)を渡すと、系外との出入りを自帯の行
 !       部分和(g)に積む: 1 = 海セルへの流出、2 = 開いた辺から外への流出、
 !       3 = 開いた辺から内への流入。数えるのは c1 の更新と同じ流束 × 供給元
@@ -139,8 +148,8 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
                                                      !   省略時 0 = 海セルの c/h。上の契約。§145)
   logical, intent(in), optional :: secd              ! 真なら二次流の輸送 α_s r (−v, u) を足す(浮遊砂。
                                                      !   省略時は偽。上の契約。§182)
-  logical, intent(in), optional :: disp              ! 真なら流れの向きに合わせた分散を足す(水質だけ。
-                                                     !   省略時は偽。上の契約。§243)
+  type(t_disp), intent(in), optional :: disp         ! 流れの向きに合わせた分散の表(省略・w のない表は
+                                                     !   分散なし。上の契約。§243)
   integer :: i, j, k
   integer :: in, jn, ie, je
   integer :: iu, ju, id, jd, iuu, juu   ! 風上・風下・さらに風上のセル(MUSCL。§78)
@@ -153,7 +162,8 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   real(real64) :: acell8, dmx
   logical :: has_cbin, muscl, nmn, use_eul, okn, okuu, stk, asym, has_x
   logical :: use_sec, use_drift          ! 二次流の輸送を足す(secd)、水と違う流束で運ぶ(eul か secd)
-  logical :: use_disp, use_mix           ! 分散を足す(disp)、勾配に比例する流束を足す(dcoef か disp)
+  logical :: use_disp, use_mix           ! 分散を足す(disp の w がある)、勾配に比例する流束を足す(dcoef か disp)
+  logical :: sfl                         ! 組み替えた流量 sx%mns で運ぶ(f_scalar_flux = 1。§255)
   integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
   real, parameter :: sign_e(1:8) = [1., 1., 1., 1., -1., -1., -1., -1.]
 
@@ -164,7 +174,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   dco = 0.0
   if (present(dcoef)) dco = dcoef
   use_disp = .false.
-  if (present(disp)) use_disp = disp
+  if (present(disp)) use_disp = allocated(disp%w)
   use_mix = dco > 0.0 .or. use_disp
   cse = 0.0
   if (present(csea)) cse = csea
@@ -181,12 +191,14 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
   use_sec = .false.
   if (present(secd)) use_sec = secd
   use_drift = use_eul .or. use_sec
+  sfl = allocated(sx%mns)
 
   !$omp parallel do schedule(dynamic) private(i, j, k, in, jn, ie, je, mne, fw, winv, cdon, &
   !$omp                                      iu, ju, id, jd, iuu, juu, cdn, cuu, im, jm, nmn, qsx, qsy, &
   !$omp                                      ing, jng, okn, okuu, qdx, qdy, dmx, vhc, vhn, amin, qdf, wl) &
   !$omp   default(none) shared(dcp, g, c1, c, chn, s, p, bcs, dco, sct, geo, sx, use_drift, use_sec, cse, has_cbin, &
-  !$omp                        cbin, muscl, has_x, sh, acell8, xrow, nxc, stk, asym, rs, use_disp, use_mix)
+  !$omp                        cbin, muscl, has_x, sh, acell8, xrow, nxc, stk, asym, rs, use_disp, use_mix, sfl, &
+  !$omp                        disp)
   do j = dcp%js, dcp%je
     do i = g%wx(1,j), g%wx(2,j)
       if (g%sw(i,j) > 0) cycle
@@ -251,7 +263,7 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
                       * geo%mn2dh(k) * fw * amin
               end if
               if (use_disp) then
-                qdf = qdf + amin * disp_flux(p, g, s, sx, c, i, j, k, im, jm, nmn, abs(sx%mn1(ke(k),ie,je)), fw, vhc, vhn)
+                qdf = qdf + amin * disp_flux(p, g, s, disp, c, i, j, k, im, jm, nmn, abs(sx%mn1(ke(k),ie,je)), fw, vhc, vhn)
               end if
               c1(i,j) = c1(i,j) - qdf * winv / s%gv(i,j)
               if (has_x .and. nmn) then
@@ -265,8 +277,16 @@ module subroutine advect_scalar(p, g, s, sx, c, c1, cbin, share, eul, xrow, dcoe
             end if
           end if
         end if
-        mne = sign_e(k) * sx%mn1(ke(k),ie,je)
-        if (mne == 0.0) cycle
+        if (sfl) then
+          ! 組み替えた流量(§255)。0 になった辺でも、水の流れる辺(mn1 /= 0 = 壁でない)なら、下の波・二次流の輸送は通す
+          mne = sign_e(k) * sx%mns(ke(k),ie,je)
+          if (mne == 0.0) then
+            if (.not. use_drift .or. sx%mn1(ke(k),ie,je) == 0.0) cycle
+          end if
+        else
+          mne = sign_e(k) * sx%mn1(ke(k),ie,je)
+          if (mne == 0.0) cycle
+        end if
         if (use_drift) then
           ! 水の流束(GLM の質量輸送 h u^L)から h (r u^S − u_a ê_θ)(両セルの平均。境界面は
           ! 自セル)を引いた h (u^E + u_a ê_θ) で運ぶ。Stokes 輸送は谷より上に集中し、浮遊砂は
@@ -440,6 +460,359 @@ end subroutine
 
 
 !----------------------------------------------------------------------
+! スカラーを運ぶ流量の組み替え(f_scalar_flux = 1。developer.md §254・§255。ENCflow 独自)
+!   ENC 格子は、軸に沿う一様な流れでも、流量の 0.586 を左右の斜めのリンクで隣の列へ送り、同じ量を隣の列から受け取る。
+!   水の収支では打ち消し合うが、物質は隣の列と混ざる。ここでは、リンクの流量を、セルごとの水の収支(出る量 − 入る量)を
+!   変えずに組み替えて、その行き来をなくす。2 × 2 のセルの組 (i,j): a = (i,j)・b = (i+1,j)・c = (i,j+1)・d = (i+1,j+1) で、
+!     (1) 交差する 2 本の斜めの流量のうち、同じ向きに進む分(小さいほうの大きさ m)を、辺に沿う 2 本へ移す
+!         (a → d と c → b なら、a → b と c → d。a → d と b → c なら、a → c と b → d)。移す先の 2 本とも、送り手の
+!         水面が受け手の地盤より高いときだけ行う。川を斜めに並ぶ 1 セル幅の列で表すと、川より高い両岸の薄い水が、川を
+!         またぐ斜めのリンクで対岸へ渡る。これを川の流れとの交差とみて解消すると、川の水が、届かない高さの岸へ
+!         運ばれることになる
+!     (2) 軸の辺から入って直角の軸の辺へ出る流れ(a → b → d など)の半分を、2 つの隣を直接結ぶ斜め(a → d)へ移す。
+!         もう半分は、反対側の角のセルを通る流れ(a → c → d)が移す。流れの量は、入る量 × 出る量 ÷ max(その軸から入る
+!         量の合計, 直角の軸へ出る量の合計)
+!     (3) (2) で新しい交差ができるので、(1) をもう一度行う
+!   一様な流れでは、8 本の配分が「軸の 1 本と斜めの 1 本」になる。数値解析の N スキームの配分で、値が負にならない線形の
+!   スキームの中で、流れを横切る向きの数値拡散が最も小さい(Sidilkover・Roe 1995)。軸と 45° の向きで 0、1 次風上の
+!   最大で 0.096 u Δ(21° の向き)。どの段もセルから出る量の合計を増やさないので、時間刻みの条件は厳しくならない。
+!   組み替えるのは、水のあるセル(海のセルを含む)どうしで、仮想壁面と閉じた開口を含まない組だけ。(2) は、角のセルの
+!   そばの 3 つのセルと 3 本の辺が使えれば行う(反対側の角のセルが乾いていれば、半分だけ移る)。
+!   領域の外周の面は、側方 Neumann の辺(外に同じ流れが続く。§90)でだけ、外の行・列に 1 つ内側のセルとリンクの値を
+!   置いた組で、内部と同じに組み替える(岸に沿って一様な流れで、辺の行だけ混ざり方が違わないように)。2 つの辺が交わる
+!   領域の角の組と、ほかの型の辺の面は、そのまま(流入は規定の濃度、流出は自分の濃度で運ぶので、隣の列と混ざらない)。
+!   量は、1 ステップに動く水の量(セルの平面積あたりの厚さ。連続式の mn1·mn2dh·frw·fwd と同じ)で数えるので、正方形でない
+!   セル・サブグリッド河道幅・開口の補正があっても、水の収支を変えない。
+!   辺ごとに、寄与する 2 つの組の分を決まった順に足す(組ごとに量を先に求める)ので、スレッド数・ランク数によらず
+!   ビット単位で同じになる。
+!   読む行: 自帯の行 js − 1 〜 je の流量を求めるのに、エッジ行 js − 2 〜 je + 1(幅 1 の交換)と、セル行 js − 2 〜 je + 2
+!   (ステップの頭に交換した時刻 n の水深)を使う。東西の軸の辺(成分 4)は、読まれる行 js 〜 je だけを仕上げる
+!----------------------------------------------------------------------
+module subroutine scalar_flux(p, g, s, sx)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  type(t_enc_status), intent(inout) :: sx
+  integer :: i, j, k, i1, i2, j1, j2, kk
+  integer :: jlo, jhi                    ! 組の行の範囲(1 〜 ny − 1。側方 Neumann の辺では 1 つ外側も)
+  real :: ga, gb, gc, gd, fv
+  logical, parameter :: own_s(1:4) = [.false., .false., .false., .true. ]    ! 行 js − 1 の、南の帯のセルの成分
+  logical, parameter :: own_n(1:4) = .false.
+
+  ! 開口の動的振り替えの表 fwd の、行 js − 2 の成分 4(build_fwd の冗長構築が作らない)を、隣のランクの値で埋める。
+  ! 下の「閉じた開口」の判定が、帯の境でランクによらず同じになるために要る(adv_wide では幅 2 で交換ずみ)
+  if (chn%have_fwd .and. .not. opt%adv_wide) call par_halo_edge(chn%fwd)
+
+  ! 流量を、1 ステップに動く水の量に直す(確定したエッジ行 js − 1 〜 je)。隣のランクの行を受け取る
+  !$omp parallel do schedule(static) private(i, j, k, i1, i2) default(none) shared(dcp, g, sx)
+  do j = dcp%js - 1, dcp%je
+    call edge_row_span(g, j, i1, i2)
+    do i = i1, i2
+      do k = 1, 4
+        sx%mns(k,i,j) = sx%mn1(k,i,j) * flux_vol(k, i, j)
+      end do
+    end do
+  end do
+  !$omp end parallel do
+  ! 隣の帯のセル行 js − 1 の、東西の軸の辺(成分 4)は、その行を持つランクの値にそろえる。格子の外周の面(流出の辺)の
+  ! 値は、行の両側のランクがそれぞれ求めるが、帯の外のエッジの流速を読むので、同じにならないことがある(角の計算が読む)
+  call par_edge_merge(sx%mns, own_s, own_n)
+  call par_halo_edge(sx%mns)
+
+  ! (1) 組ごとに、使えるかの印と、辺へ移す量を求めてから、辺ごとに足す
+  jlo = 1
+  jhi = g%ny - 1
+  if (bcs%have_neumann) then
+    if (bcs%f_bc_side(e_side_n) == e_bc_neumann) jlo = 0
+    if (bcs%f_bc_side(e_side_s) == e_bc_neumann) jhi = g%ny
+  end if
+  j1 = max(dcp%js - 2, jlo)
+  j2 = min(dcp%je + 1, jhi)
+  !$omp parallel do schedule(static) private(i, j, i1, i2) default(none) shared(j1, j2, p, g, s, sx)
+  do j = j1, j2
+    call block_span(g, j, i1, i2)
+    do i = i1, i2
+      sx%sfk(i,j) = block_state(p, g, s, i, j)
+      call cross_move(sx, i, j)
+    end do
+  end do
+  !$omp end parallel do
+  call cross_apply(g, sx, max(dcp%js - 2, 0), min(dcp%je + 1, g%ny))
+  if (bcs%have_neumann) call ghost_links(g, sx)
+
+  ! (2) 角を回り込む流れ: 組ごとに、4 つの角のセルを通る分(a: c → a → b が正、b: a → b → d が正、c: a → c → d が正、
+  !     d: c → d → b が正)を求めてから、辺ごとに足す
+  j1 = max(dcp%js - 1, jlo)
+  j2 = min(dcp%je, jhi)
+  !$omp parallel do schedule(static) private(i, j, i1, i2, kk) default(none) shared(j1, j2, g, sx)
+  do j = j1, j2
+    call block_span(g, j, i1, i2)
+    do i = i1, i2
+      sx%sfw(1:4,i,j) = 0.0
+      kk = sx%sfk(i,j)
+      if (kk == 0) cycle
+      if (iand(kk, sf_a) /= 0) sx%sfw(1,i,j) = corner(sx, i, j, 1, 1)
+      if (iand(kk, sf_b) /= 0) sx%sfw(2,i,j) = corner(sx, i+1, j, -1, 1)
+      if (iand(kk, sf_c) /= 0) sx%sfw(3,i,j) = corner(sx, i, j+1, 1, -1)
+      if (iand(kk, sf_d) /= 0) sx%sfw(4,i,j) = corner(sx, i+1, j+1, -1, -1)
+    end do
+  end do
+  !$omp end parallel do
+  !$omp parallel do schedule(static) private(i, j, i1, i2, ga, gb, gc, gd) default(none) shared(dcp, g, sx)
+  do j = dcp%js - 1, dcp%je
+    call edge_row_span(g, j, i1, i2)
+    do i = i1, i2
+      ga = sx%sfw(1,i,j)
+      gb = sx%sfw(2,i,j)
+      gc = sx%sfw(3,i,j)
+      gd = sx%sfw(4,i,j)
+      ! 正の向きは、成分 1: d → a、2: c → a、3: c → b、4: b → a
+      sx%mns(1,i,j) = sx%mns(1,i,j) - (gb + gc)
+      sx%mns(3,i,j) = sx%mns(3,i,j) + (ga + gd)
+      if (i > dcp%ish - 1) sx%mns(2,i,j) = sx%mns(2,i,j) + ((gc - ga) + (sx%sfw(2,i-1,j) - sx%sfw(4,i-1,j)))
+      if (j >= dcp%js) sx%mns(4,i,j) = sx%mns(4,i,j) + ((ga + gb) + (sx%sfw(3,i,j-1) + sx%sfw(4,i,j-1)))
+    end do
+  end do
+  !$omp end parallel do
+
+  ! (3) = (1) をもう一度
+  !$omp parallel do schedule(static) private(i, j, i1, i2) default(none) shared(j1, j2, g, sx)
+  do j = j1, j2
+    call block_span(g, j, i1, i2)
+    do i = i1, i2
+      call cross_move(sx, i, j)
+    end do
+  end do
+  !$omp end parallel do
+  call cross_apply(g, sx, dcp%js - 1, dcp%je)
+
+  ! 単位幅流量(mn1 と同じ単位)に戻す。閉じた開口の辺は元の値(組み替えていない)
+  !$omp parallel do schedule(static) private(i, j, k, i1, i2, fv) default(none) shared(dcp, g, sx)
+  do j = dcp%js - 1, dcp%je
+    call edge_row_span(g, j, i1, i2)
+    do i = i1, i2
+      do k = 1, 4
+        fv = flux_vol(k, i, j)
+        if (fv > 0.0) then
+          sx%mns(k,i,j) = sx%mns(k,i,j) / fv
+        else
+          sx%mns(k,i,j) = sx%mn1(k,i,j)
+        end if
+      end do
+    end do
+  end do
+  !$omp end parallel do
+end subroutine
+
+
+! 単位幅流量から 1 ステップに動く水の量(セルの平面積あたりの厚さ)への換算(連続式と同じ: mn2dh × 通過幅係数)
+pure function flux_vol(k, ie, je) result(fv)
+  integer, intent(in) :: k, ie, je
+  real :: fv
+  fv = geo%mn2dh(k)
+  if (chn%have_frw) fv = fv * chn%frw(k,ie,je)
+  if (chn%have_fwd) fv = fv * chn%fwd(k,ie,je)
+end function
+
+
+! 組の行 j の、列の範囲(どちらかのセル行の x 窓に入る列。格子の外のセルを含む組は、側方 Neumann の辺だけ)
+pure subroutine block_span(g, j, i1, i2)
+  type(t_geoinfo), intent(in) :: g
+  integer, intent(in) :: j
+  integer, intent(out) :: i1, i2
+  integer :: ilo, ihi
+  ilo = 1
+  ihi = g%nx - 1
+  if (bcs%have_neumann) then
+    if (bcs%f_bc_side(e_side_w) == e_bc_neumann) ilo = 0
+    if (bcs%f_bc_side(e_side_e) == e_bc_neumann) ihi = g%nx
+  end if
+  i1 = g%nx + 1
+  i2 = 0
+  if (j >= 1) then
+    i1 = g%wx(1,j) - 1
+    i2 = g%wx(2,j)
+  end if
+  if (j + 1 <= g%ny) then
+    i1 = min(i1, g%wx(1,j+1) - 1)
+    i2 = max(i2, g%wx(2,j+1))
+  end if
+  i1 = max(i1, ilo)
+  i2 = min(i2, ihi)
+end subroutine
+
+
+! 側方 Neumann の辺の外にある、辺に平行なリンクの量を、1 つ内側の行・列の値で埋める((2) の、外のセルの角が読む)。
+! 行 0・列 0 の成分 4・2 は使われていない所、行 ny + 1・列 nx + 1 は mns に余分に確保した所
+subroutine ghost_links(g, sx)
+  type(t_geoinfo), intent(in) :: g
+  type(t_enc_status), intent(inout) :: sx
+  if (bcs%f_bc_side(e_side_w) == e_bc_neumann .and. dcp%ish == 1) sx%mns(2,0,:) = sx%mns(2,1,:)
+  if (bcs%f_bc_side(e_side_e) == e_bc_neumann .and. dcp%ieh == g%nx) then
+    sx%mns(2,g%nx+1,:) = sx%mns(2,g%nx,:)
+    sx%mns(4,g%nx+1,:) = sx%mns(4,g%nx,:)
+  end if
+  if (bcs%f_bc_side(e_side_n) == e_bc_neumann .and. dcp%jsh == 1) sx%mns(4,:,0) = sx%mns(4,:,1)
+  if (bcs%f_bc_side(e_side_s) == e_bc_neumann .and. dcp%jeh == g%ny) then
+    sx%mns(2,:,g%ny+1) = sx%mns(2,:,g%ny)
+    sx%mns(4,:,g%ny+1) = sx%mns(4,:,g%ny)
+  end if
+end subroutine
+
+
+! 組 (i,j) の、組み替えてよい所の印(sf_* のビット和)。水のあるセル(海のセルを含む)どうしで、仮想壁面でなく、開口が
+! 閉じていない辺だけを使う。交差の解消は、水を移す先の辺で、送り手の水面が受け手の地盤より高い向きだけ(ステップの頭に
+! 交換した時刻 n の値)。側方 Neumann の辺の外のセルは、鏡像のセル(1 つ内側)で判定する
+function block_state(p, g, s, i, j) result(kk)
+  type(t_sysparam), intent(in) :: p
+  type(t_geoinfo), intent(in) :: g
+  type(t_state), intent(in) :: s
+  integer, intent(in) :: i, j
+  integer :: kk
+  integer, parameter :: ke(1:8) = [ 1, 2, 3, 4, 4, 3, 2, 1]
+  integer, parameter :: ca = 1, cb = 2, cc = 3, cd = 4            ! 4 つのセルの番号
+  integer, parameter :: cx(1:4) = [0, 1, 0, 1], cy(1:4) = [0, 0, 1, 1]
+  integer :: mi(1:4), mj(1:4)                                     ! 4 つのセル(格子の外は鏡像)
+  logical :: ot(1:4), wet(1:4)                                    ! 格子の外か、水があるか
+  logical :: ab, ac, bd, cdd, ad, bc
+  integer :: n
+  kk = 0
+  if ((i < 1 .or. i >= g%nx) .and. (j < 1 .or. j >= g%ny)) return  ! 2 つの辺が交わる領域の角
+  do n = 1, 4
+    mi(n) = i + cx(n)
+    mj(n) = j + cy(n)
+    ot(n) = mi(n) < 1 .or. mi(n) > g%nx .or. mj(n) < 1 .or. mj(n) > g%ny
+    wet(n) = .true.
+    if (ot(n)) call bc_neumann_cell(i + cx(n), j + cy(n), wet(n), mi(n), mj(n))
+    if (wet(n)) wet(n) = g%x(mi(n),mj(n)) > 0
+    if (wet(n)) wet(n) = s%h(mi(n),mj(n)) >= p%dd
+  end do
+  if (count(wet) < 3) return
+  ab = open_link(ca, cb, 5)
+  ac = open_link(ca, cc, 7)
+  bd = open_link(cb, cd, 7)
+  cdd = open_link(cc, cd, 5)
+  ad = open_link(ca, cd, 8)
+  bc = open_link(cb, cc, 6)
+  if (ab .and. ac .and. bd .and. cdd .and. ad .and. bc) then
+    if (above(ca, cb) .and. above(cc, cd)) kk = kk + sf_xp
+    if (above(cb, ca) .and. above(cd, cc)) kk = kk + sf_xm
+    if (above(ca, cc) .and. above(cb, cd)) kk = kk + sf_yp
+    if (above(cc, ca) .and. above(cd, cb)) kk = kk + sf_ym
+  end if
+  if (ab .and. ac .and. bc) kk = kk + sf_a
+  if (ab .and. bd .and. ad) kk = kk + sf_b
+  if (ac .and. cdd .and. ad) kk = kk + sf_c
+  if (bd .and. cdd .and. bc) kk = kk + sf_d
+contains
+  ! セル m から k の向きのセル n へのリンクが使えるか。両端とも格子の外のリンクは、鏡像どうしのリンクで判定する
+  logical function open_link(m, n, k)
+    integer, intent(in) :: m, n, k
+    integer :: ie, je
+    open_link = wet(m) .and. wet(n)
+    if (.not. open_link) return
+    open_link = .not. mixing_wall(g, s, mi(m), mj(m), k, mi(n), mj(n))
+    if (.not. open_link) return
+    ie = i + cx(m) + die(k)
+    je = j + cy(m) + dje(k)
+    if (ot(m) .and. ot(n)) then
+      ie = mi(m) + die(k)
+      je = mj(m) + dje(k)
+    end if
+    if (chn%have_frw) open_link = chn%frw(ke(k),ie,je) > 0.0
+    if (open_link .and. chn%have_fwd) open_link = chn%fwd(ke(k),ie,je) > 0.0
+  end function
+
+  ! セル m の水面(土石流が有効なら、流れの表面 z + h + hs)が、セル n の地盤より高いか
+  logical function above(m, n)
+    integer, intent(in) :: m, n
+    real :: es
+    es = s%z(mi(m),mj(m)) + s%h(mi(m),mj(m))
+    if (s%debris_active) es = es + max(s%hs(mi(m),mj(m)), 0.0)
+    above = es > s%z(mi(n),mj(n))
+  end function
+end function
+
+
+! (1) の移す量: 組 (i,j) の交差する斜めの流量の、同じ向きに進む分。sfw(1) = x の向きの 2 辺へ、sfw(2) = y の向きの 2 辺へ
+pure subroutine cross_move(sx, i, j)
+  type(t_enc_status), intent(inout) :: sx
+  integer, intent(in) :: i, j
+  integer :: kk
+  real :: d1, d2, m
+  sx%sfw(1:2,i,j) = 0.0
+  kk = sx%sfk(i,j)
+  if (iand(kk, sf_xp + sf_xm + sf_yp + sf_ym) == 0) return
+  d1 = -sx%mns(1,i,j)                       ! a → d
+  d2 = sx%mns(3,i,j)                        ! c → b
+  m = sign(min(abs(d1), abs(d2)), d1)
+  if (d1 > 0.0 .and. d2 > 0.0) then         ! a → b と c → d
+    if (iand(kk, sf_xp) /= 0) sx%sfw(1,i,j) = m
+  else if (d1 < 0.0 .and. d2 < 0.0) then    ! b → a と d → c
+    if (iand(kk, sf_xm) /= 0) sx%sfw(1,i,j) = m
+  else if (d1 > 0.0 .and. d2 < 0.0) then    ! a → c と b → d
+    if (iand(kk, sf_yp) /= 0) sx%sfw(2,i,j) = m
+  else if (d1 < 0.0 .and. d2 > 0.0) then    ! c → a と d → b
+    if (iand(kk, sf_ym) /= 0) sx%sfw(2,i,j) = m
+  end if
+end subroutine
+
+
+! (1) の適用: エッジ行 j1 〜 j2 の流量を、両側の組が移す量で書き換える。東西の軸の辺(成分 4)は、南北の両側の組が
+! そろう行 j1 + 1 から
+subroutine cross_apply(g, sx, j1, j2)
+  type(t_geoinfo), intent(in) :: g
+  type(t_enc_status), intent(inout) :: sx
+  integer, intent(in) :: j1, j2
+  integer :: i, j, i1, i2
+  !$omp parallel do schedule(static) private(i, j, i1, i2) default(none) shared(j1, j2, g, sx, dcp)
+  do j = j1, j2
+    call edge_row_span(g, j, i1, i2)
+    do i = i1, i2
+      sx%mns(1,i,j) = sx%mns(1,i,j) + (sx%sfw(1,i,j) + sx%sfw(2,i,j))
+      sx%mns(3,i,j) = sx%mns(3,i,j) - (sx%sfw(1,i,j) - sx%sfw(2,i,j))
+      if (i > dcp%ish - 1) sx%mns(2,i,j) = sx%mns(2,i,j) - (sx%sfw(2,i,j) + sx%sfw(2,i-1,j))
+      if (j > j1) sx%mns(4,i,j) = sx%mns(4,i,j) - (sx%sfw(1,i,j) + sx%sfw(1,i,j-1))
+    end do
+  end do
+  !$omp end parallel do
+end subroutine
+
+
+! (2) の、角のセル (ci,cj) を回り込む流れの半分。mx = +1: x の隣は東、−1: 西。my = +1: y の隣は北、−1: 南。
+!   符号は、x の正の向きに進む流れ(a: 北 → 東、b: 西 → 北、c: 南 → 東、d: 西 → 南)が正。側方 Neumann の辺の外の
+!   セルでは、その外側のリンクも同じ値とみなす(添字の下限で止める。上限の側は ghost_links が埋める)
+pure function corner(sx, ci, cj, mx, my) result(gq)
+  type(t_enc_status), intent(in) :: sx
+  integer, intent(in) :: ci, cj, mx, my
+  real :: gq
+  real :: ew, ee, ns, nn          ! 西から入る・東へ出る・南から入る・北へ出る量
+  real :: ox, oy                  ! x の隣・y の隣へ出る量(負 = 入る量)
+  real :: tin, tou
+  gq = 0.0
+  ew = -sx%mns(4,max(ci-1,dcp%ish-1),cj)
+  ee = -sx%mns(4,ci,cj)
+  ns = -sx%mns(2,ci,max(cj-1,dcp%jsh-1))
+  nn = -sx%mns(2,ci,cj)
+  ox = ee
+  if (mx < 0) ox = -ew
+  oy = nn
+  if (my < 0) oy = -ns
+  if (ox > 0.0 .and. oy < 0.0) then         ! y の隣から入り、x の隣へ出る
+    tin = max(ns, 0.0) + max(-nn, 0.0)
+    tou = max(ee, 0.0) + max(-ew, 0.0)
+  else if (ox < 0.0 .and. oy > 0.0) then    ! x の隣から入り、y の隣へ出る
+    tin = max(ew, 0.0) + max(-ee, 0.0)
+    tou = max(nn, 0.0) + max(-ns, 0.0)
+  else
+    return
+  end if
+  gq = 0.5 * abs(ox) * (abs(oy) / max(tin, tou))
+  if (real(mx) * ox < 0.0) gq = -gq
+end function
+
+
+!----------------------------------------------------------------------
 ! advect_scalar の補助手続き(引数渡しの submodule レベルの手続き。§13)
 !----------------------------------------------------------------------
 ! 浮遊砂が水の質量輸送 h u^L から差し引く輸送 h (r u^S − u_a ê_θ − α_s r (−v, u))(eul・secd。§90・§182)
@@ -472,7 +845,7 @@ end subroutine
 
 
 !----------------------------------------------------------------------
-! 水質の分散のセルごとの係数 sx%dsp をステップの頭に求める(§243)
+! 分散のセルごとの係数 ds%w をステップの頭に求める(§243)
 !   分散のテンソル D = D_T I + (D_L − D_T) e eᵀ(e は流れの向き。D_L = α_L h u*、D_T = α_T h u*)を、
 !   8 近傍のリンクの重みに分ける。斜めのリンクに S = |D_xy|/(Δx Δy)(D_xy の符号が合う斜めの組だけ)、
 !   軸のリンクに D_xx/Δx² − S と D_yy/Δy² − S を置くと、一様な D で ∇·(D∇C) の 2 次精度の差分になる。
@@ -480,17 +853,17 @@ end subroutine
 !   45 度にも沿わない流れで軸の重みの片方が負になる(負の重みのリンクは disp_flux が勾配を抑える)。
 !   h u* は運動量のゼロ方程式モデル(m_swflow_enc_diff の f_diffusion_term = 2)と同じ √g n |V| h^(5/6)(Manning 則の
 !   摩擦速度 u* = √g n |V| h^(-1/6))。
-!   陽解法の安定数(8 本のリンクの重みの絶対値の和)が sx%dsp_lim を超えるセルは、分散の全体(重み・D_T・分散の
+!   陽解法の安定数(8 本のリンクの重みの絶対値の和)が ds%lim を超えるセルは、分散の全体(重み・D_T・分散の
 !   長さ)を同じ割合で縮める。起きたら最初の 1 度だけ警告し、終了時(m_swflow_enc_dispose)に数をまとめる。
 !   呼ぶのは m_swflow_enc_calc のステップの頭(ハロ交換の直後。この後の continuous がセルの流速を自帯だけ書き換える
 !   ので、移流の直前では帯の境界で新旧の流速が混ざる)。advect_scalar がリンクの両側の値を読むので、自帯と隣の 1 行を、
 !   交換ずみの h・u・v・vv から冗長に求める(追加の交換は不要)。毎ステップ求め直すので保存しない
 !----------------------------------------------------------------------
-module subroutine disp_prepare(p, g, s, sx)
+module subroutine disp_prepare(p, g, s, ds)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
-  type(t_enc_status), intent(inout) :: sx
+  type(t_disp), intent(inout) :: ds
   integer :: i, j, nlim
   real :: hus, dt, dd, ex, ey, sxy, snum, smax, vh, sg
   real, parameter :: r56 = 5.0 / 6.0
@@ -501,33 +874,33 @@ module subroutine disp_prepare(p, g, s, sx)
   smax = 0.0
   !$omp parallel do schedule(dynamic) private(i, j, hus, dt, dd, ex, ey, sxy, snum, vh) &
   !$omp                               reduction(+:nlim) reduction(max:smax) &
-  !$omp   default(none) shared(dcp, g, s, p, sx, sct, sg)
+  !$omp   default(none) shared(dcp, g, s, p, ds, sct, sg)
   do j = max(dcp%jw1, dcp%js - 1), min(dcp%jw2, dcp%je + 1)
     do i = g%wx(1,j), g%wx(2,j)
       ! 乾湿の移り変わりで前のステップの値が残らないように、毎回消す
-      sx%dsp(:,i,j) = 0.0
+      ds%w(:,i,j) = 0.0
       if (g%x(i,j) <= 0) cycle
       if (g%sw(i,j) > 0) cycle
       if (s%h(i,j) < p%dd) cycle
       if (s%vv(i,j) <= 0.0) cycle
       hus = sg * g%rn(i,j) * s%vv(i,j) * s%h(i,j)**r56
-      dt = s%cq_dt * hus * p%dt                        ! D_T dt
-      dd = (s%cq_dl - s%cq_dt) * hus * p%dt            ! (D_L − D_T) dt
+      dt = ds%at * hus * p%dt                          ! D_T dt
+      dd = (ds%al - ds%at) * hus * p%dt                ! (D_L − D_T) dt
       ex = s%u(i,j) / s%vv(i,j)
       ey = s%v(i,j) / s%vv(i,j)
       sxy = dd * ex * ey / (g%dx * g%dy)
-      sx%dsp(1,i,j) = (dt + dd * ex * ex) / g%dx**2 - abs(sxy)
-      sx%dsp(2,i,j) = (dt + dd * ey * ey) / g%dy**2 - abs(sxy)
-      sx%dsp(3,i,j) = max(sxy, 0.0)
-      sx%dsp(4,i,j) = max(-sxy, 0.0)
-      sx%dsp(5,i,j) = dt
-      sx%dsp(6,i,j) = dd / s%vv(i,j)
+      ds%w(1,i,j) = (dt + dd * ex * ex) / g%dx**2 - abs(sxy)
+      ds%w(2,i,j) = (dt + dd * ey * ey) / g%dy**2 - abs(sxy)
+      ds%w(3,i,j) = max(sxy, 0.0)
+      ds%w(4,i,j) = max(-sxy, 0.0)
+      ds%w(5,i,j) = dt
+      ds%w(6,i,j) = dd / s%vv(i,j)
       vh = s%h(i,j)
       if (sct%have_sect) vh = sect_v(s%h(i,j), sct%sdep(i,j), sct%sfl(i,j))
-      sx%dsp(7,i,j) = s%vv(i,j) * vh
-      snum = 2 * sum(abs(sx%dsp(1:4,i,j)))
-      if (snum > sx%dsp_lim) then
-        sx%dsp(1:6,i,j) = sx%dsp(1:6,i,j) * (sx%dsp_lim / snum)
+      ds%w(7,i,j) = s%vv(i,j) * vh
+      snum = 2 * sum(abs(ds%w(1:4,i,j)))
+      if (snum > ds%lim) then
+        ds%w(1:6,i,j) = ds%w(1:6,i,j) * (ds%lim / snum)
         if (j >= dcp%js .and. j <= dcp%je) then
           nlim = nlim + 1
           smax = max(smax, snum)
@@ -538,15 +911,15 @@ module subroutine disp_prepare(p, g, s, sx)
   !$omp end parallel do
 
   if (nlim > 0) then
-    if (sx%dsp_nst == 0) then
+    if (ds%nst == 0) then
       write(msg, '(a,i0,3(a,g0.4),a)') &
-        "swflow_enc: the dispersion of water quality (wq_disp_l, wq_disp_t) is too large for dt in ", nlim, &
-        " cells at t = ", s%t, " s (stability number up to ", smax, ", limit ", sx%dsp_lim, &
+        "swflow_enc: the dispersion of "//trim(ds%what)//" is too large for dt in ", nlim, &
+        " cells at t = ", s%t, " s (stability number up to ", smax, ", limit ", ds%lim, &
         "); it is reduced there (reduce dt). Further steps are only counted"
       call par_warn(trim(msg))
     end if
-    sx%dsp_nst = sx%dsp_nst + 1
-    sx%dsp_smax = max(sx%dsp_smax, smax)
+    ds%nst = ds%nst + 1
+    ds%smax = max(ds%smax, smax)
   end if
 end subroutine
 
@@ -570,17 +943,17 @@ end subroutine
 !   流路では b = b_max・ua = |q| で 1、流れに横向きのリンクでは、片側の開口が塞がれていても 0(階段状の岸に沿う斜めの
 !   流れで、横に広げない)。c = cos 22.5° は、曲がる川のセルの流速(リンクの流量の組み立て)が数 % ずれる分の余裕
 !----------------------------------------------------------------------
-function disp_flux(p, g, s, sx, c, i, j, k, in, jn, mir, ua, fw, vhc, vhn) result(fd)
+function disp_flux(p, g, s, ds, c, i, j, k, in, jn, mir, ua, fw, vhc, vhn) result(fd)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_state), intent(in) :: s
-  type(t_enc_status), intent(in) :: sx
+  type(t_disp), intent(in) :: ds
   real, intent(in) :: c(dcp%ish:, dcp%jsh:)
   integer, intent(in) :: i, j, k, in, jn
   logical, intent(in) :: mir
   real, intent(in) :: ua, fw, vhc, vhn
   real :: fd, uq, qw, b, qc, num, den, chg, chf, he, dc, wk, rk
-  integer, parameter :: kd(1:8) = [ 3, 2, 4, 1, 1, 4, 2, 3]   ! リンクの向き → 重みの番号(sx%dsp の 1〜4)
+  integer, parameter :: kd(1:8) = [ 3, 2, 4, 1, 1, 4, 2, 3]   ! リンクの向き → 重みの番号(ds%w の 1〜4)
   real, parameter :: c225 = 0.9238795                         ! cos 22.5°
 
   fd = 0.0
@@ -594,7 +967,7 @@ function disp_flux(p, g, s, sx, c, i, j, k, in, jn, mir, ua, fw, vhc, vhn) resul
   chf = 0.0
   if (b > 1.0 .and. geo%bcl(k) > 0.0 .and. .not. mir) then
     chg = min((b - 1.0) / geo%bcl(k), 1.0)
-    qc = (sx%dsp(7,i,j) + sx%dsp(7,in,jn)) / 2
+    qc = (ds%w(7,i,j) + ds%w(7,in,jn)) / 2
     num = b * uq - qc
     den = (c225 * (1.0 + geo%bcl(k)) - 1.0) * qc
     if (num >= chg * den) then
@@ -604,7 +977,7 @@ function disp_flux(p, g, s, sx, c, i, j, k, in, jn, mir, ua, fw, vhc, vhn) resul
     end if
   end if
   if (chg < 1.0) then
-    wk = (sx%dsp(kd(k),i,j) + sx%dsp(kd(k),in,jn)) / 2
+    wk = (ds%w(kd(k),i,j) + ds%w(kd(k),in,jn)) / 2
     if (wk < 0.0) then
       fd = (1.0 - chg) * min(b, 1.0) * he * wk * disp_diff(p, g, s, c, i, j, k, in, jn, dc)
     else
@@ -614,7 +987,7 @@ function disp_flux(p, g, s, sx, c, i, j, k, in, jn, mir, ua, fw, vhc, vhn) resul
   if (chg > 0.0) then
     ! 1 本のリンクで動かす量は、浅い側の水の 1/4 まで(流れが急に変わるステップの安全弁。ふつうは disp_prepare の
     ! 安定数の上限のほうが先に効く)
-    rk = (chg * (sx%dsp(5,i,j) + sx%dsp(5,in,jn)) * he + chf * (sx%dsp(6,i,j) + sx%dsp(6,in,jn)) * uq) / (2 * geo%w8dr2(k))
+    rk = (chg * (ds%w(5,i,j) + ds%w(5,in,jn)) * he + chf * (ds%w(6,i,j) + ds%w(6,in,jn)) * uq) / (2 * geo%w8dr2(k))
     fd = fd + min(rk, 0.25 * he) * dc
   end if
   fd = qw * fd

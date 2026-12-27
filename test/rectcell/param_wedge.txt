@@ -1,0 +1,53 @@
+!======================================================================
+! 川底が横断方向に傾く、まっすぐな川の等流(水深が北岸 1 m → 南岸 3 m)。列ごとのマニングの式の流量と比べる
+!   この設定は 4 m の正方形のセル。セルの寸法と時間刻みを変えた構成 p_wedge_*.txt は、make_rectcell.py が
+!   この設定から作る
+!======================================================================
+&list_sysparam
+  dt = 0.3                  ! 時間刻み (s)。セルの短い辺 (m) の 0.075 倍
+  t0 = 0
+  tt = 900                  ! 計算終了時刻 (s)
+  dt_disp = 300
+  dt_file = 900
+  fn_geoinfo = '-'
+  fn_initial = '-'
+  fn_boundary = '-'
+  fn_enc = '-'
+  dir_data = 'data_wedge_4x4'
+  dir_result = 'result_wedge'
+  f_output_mode = 2         ! 分布は float32(.bil)
+  f_out_h = 1
+  f_out_u = 1
+/
+
+&list_enc
+  f_hcap_upwind = 3         ! 隣り合う列の川底の高さが違うので、斜めのエッジの水深を行きと帰りでそろえる
+  f_dry_head_cap = 5        ! (test/rivsect の 2 つ目の原因の誤差を除き、移流項だけを見る)
+/
+
+&list_geoinfo
+  nx = 192                  ! 768 m × 116 m(両岸に陸のセルを 2 行ずつ)
+  ny = 29
+  dx = 4.0
+  dy = 4.0
+  f_ztype = 1
+  fn_z = 'z.txt'
+  f_masktype = 1
+  fn_mask = 'mask.txt'
+  f_rntype = 0
+  rn0 = 0.030
+/
+
+&list_initial
+  f_htype = 1
+  fn_hinit = 'h0.txt'       ! 等流の水深
+  u0 = 1.1                  ! 初めの流速 (m/s)。横断の分布は、計算の中でできる
+/
+
+! 上流端・下流端の列の水位を、等流の水面の高さに保つ
+&list_bound_stage
+  fn_stage_cell(1) = 'up.txt'
+  stage_eta(1) = 0.0        ! make_rectcell.py が書き換える
+  fn_stage_cell(2) = 'down.txt'
+  stage_eta(2) = 0.0        ! make_rectcell.py が書き換える
+/

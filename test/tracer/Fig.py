@@ -295,6 +295,9 @@ def result():
     c.plot(xl / 1000, slope * xl + icpt, color=F.THEORY, lw=0.9, ls=(0, (4, 2)),
            label=T('1 次式のあてはめ(勾配 %.2f m)' % slope, 'linear fit (slope %.2f m)' % slope))
     c.plot(xsm / 1000, s2m, color=F.SERIES[1], lw=1.5, label=T('MUSCL(勾配 %.2f m)' % slm, 'MUSCL (slope %.2f m)' % slm))
+    _, _, slf, _, xsf, s2f, _ = plume_stats('result_mf_b')
+    c.plot(xsf / 1000, s2f, color=F.SERIES[2], lw=2.0, clip_on=False,
+           label=T('MUSCL + 流量の組み替え(勾配 %.2f m)' % slf, 'MUSCL + rearranged discharges (slope %.2f m)' % slf))
     c.set_xlim(0, 3.3)
     c.set_ylim(0, 1.15 * max(s2.max(), (y_mid + 1.2 * th * (xl - xm_)).max()))
     c.set_xlabel(T('点源からの流下距離 (km)', 'distance below the source (km)'))

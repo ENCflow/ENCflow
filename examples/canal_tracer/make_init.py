@@ -16,11 +16,11 @@
     mix0・mix06  混合係数 wq_diff を 0・0.6 h u*(蛇行する川の値)にする(基準は 0.24 h u*)
     upwind       物質の輸送を 1 次風上(f_scalar_scheme = 1)にする
     noadv        流れの計算で、運動量の移流項を省く(f_govequation = 1)
-  noadv から格子の幅だけを変える(移流項を入れたままだと、岸の斜面の余分な抵抗が格子の幅で変わり、流量がそろわない)
     dx2・dx8     流れの方向の格子幅を 2・8 m にする
     dy1・dy4     横断の格子幅を 1・4 m にする
     fine         流れの方向 2 m × 横断 1 m にする(両方の向きの数値拡散を小さくする)
   dy1_disp・fine_disp  dy1・fine に、t8_disp と同じ分散を入れる
+  t8_flux・t8_disp_flux  t8・t8_disp で、物質を運ぶ流量を、隣の列と混ざらないように組み替える(f_scalar_flux = 1)
   param.txt は t8 の注釈付きの雛形で、ほかのケースの param_<ケース>.txt は、時間刻み・入力・結果・境界の水位・水質の行を
   差し替えて書く(分散を入れるケースは、wq_diff の行を wq_disp_l・wq_disp_t の 2 行に替える)。
 
@@ -60,25 +60,25 @@ UP, DOWN = 120.0, 200.0                    # 投入の断面より上流と、�
 BANK = 1.0                                 # 岸の高さ (水面から。m)
 OFFSET = 1.5                               # 投入の線の端から岸までの距離 (m)
 COVER = 0.4                                # 岸のセルを水路に入れる、水路にかかる割合の下限
-RN = 0.0207                                # Manning の n(試験 8 の流量に合わせた値。格子 4 m × 2 m)
+RN = 0.0201                                # Manning の n(試験 8 の流量に合わせた値。格子 4 m × 2 m)
 RISE9 = 0.060                              # 試験 9 の水位の上昇 (m。等流の水深が流量の 0.6 乗に比例するとして)
 HU = 0.0637                                # 平均の水深 × 摩擦速度 (m2/s。README の「計算の設定」)
 MIX = 0.24                                 # 横断の混合係数 / (h u*)(Fischer 1967)
 SHEAR = 5.93                               # 水深方向の流速差による分散係数 / (h u*)(Elder 1959)
-SPINUP = {18000: 1500.0, 9000: 900.0}      # 投入の前に流れを落ち着かせる時間 (s)
+SPINUP = {18000: 3600.0, 9000: 3600.0}     # 投入の前に流れを落ち着かせる時間 (s)
 T_AFTER = {18000: 9600.0, 9000: 4800.0}    # 投入の後に計算する時間 (s)
-DROP = {18000: 0.0, 9000: -0.0261}         # 下流端の水位の、実測の落差からの差 (m。短い区間は t8 の計算の水位に合わせる)
+DROP = {18000: 0.0, 9000: -0.0326}         # 下流端の水位の、実測の落差からの差 (m。短い区間は t8 の計算の水位に合わせる)
 
 BASE = {"test": 8, "reach": 18000, "dx": 4.0, "dy": 2.0, "dt": 0.3, "mix": MIX, "scheme": 3, "source": "source.txt",
-        "bank_rn": True, "rn": RN, "eq": 0, "disp": False}
+        "bank_rn": True, "rn": RN, "eq": 0, "disp": False, "flux": 0}       # flux は f_scalar_flux
 SHORT = dict(BASE, reach=9000)
-NOADV = dict(SHORT, eq=1)
 CASES = {"t8": BASE, "t9": dict(BASE, test=9), "bank": dict(BASE, source="source_bank.txt"), "t8_disp": dict(BASE, disp=True)}
-SENS = {"flat": dict(BASE, bank_rn=False, rn=0.0212), "short": SHORT,            # flat の n は、一様な粗度で流量に合わせた値
+SENS = {"flat": dict(BASE, bank_rn=False, rn=0.0209), "short": SHORT,            # flat の n は、一様な粗度で流量に合わせた値
         "mix0": dict(SHORT, mix=0.0), "mix06": dict(SHORT, mix=0.6), "upwind": dict(SHORT, scheme=1),
-        "noadv": NOADV, "dx2": dict(NOADV, dx=2.0, dt=0.25), "dx8": dict(NOADV, dx=8.0),
-        "dy1": dict(NOADV, dy=1.0, dt=0.15), "dy4": dict(NOADV, dy=4.0, dt=0.5), "fine": dict(NOADV, dx=2.0, dy=1.0, dt=0.15)}
+        "noadv": dict(SHORT, eq=1), "dx2": dict(SHORT, dx=2.0, dt=0.25), "dx8": dict(SHORT, dx=8.0),
+        "dy1": dict(SHORT, dy=1.0, dt=0.15), "dy4": dict(SHORT, dy=4.0, dt=0.5), "fine": dict(SHORT, dx=2.0, dy=1.0, dt=0.15)}
 SENS.update({k + "_disp": dict(SENS[k], disp=True) for k in ("dy1", "fine")})
+SENS.update({k + "_flux": dict(CASES[k], flux=1) for k in ("t8", "t8_disp")})
 ALL = {**CASES, **SENS}
 TITLE = {"t8": "試験 8(25.5 m3/s)、5.5 km 先まで", "t9": "試験 9(26.9 m3/s)、5.5 km 先まで",
          "bank": "応用: 左岸からの流入、5.5 km 先まで",
@@ -86,11 +86,13 @@ TITLE = {"t8": "試験 8(25.5 m3/s)、5.5 km 先まで", "t9": "試験 9(26.9 m3
          "flat": "感度: 粗度を一様にした計算、5.5 km 先まで",
          "short": "試験 8、2.7 km 先まで(感度の基準)", "mix0": "感度: 混合なし", "mix06": "感度: 混合係数 0.6 h u*",
          "upwind": "感度: 物質の輸送を 1 次風上", "noadv": "感度: 運動量の移流項なし",
-         "dx2": "感度: 移流項なし、流れの方向の格子幅 2 m", "dx8": "感度: 移流項なし、流れの方向の格子幅 8 m",
-         "dy1": "感度: 移流項なし、横断の格子幅 1 m", "dy4": "感度: 移流項なし、横断の格子幅 4 m",
-         "fine": "感度: 移流項なし、流れの方向 2 m × 横断 1 m",
-         "dy1_disp": "感度: 移流項なし、横断の格子幅 1 m、水深方向の流速差による分散あり",
-         "fine_disp": "感度: 移流項なし、流れの方向 2 m × 横断 1 m、水深方向の流速差による分散あり"}
+         "dx2": "感度: 流れの方向の格子幅 2 m", "dx8": "感度: 流れの方向の格子幅 8 m",
+         "dy1": "感度: 横断の格子幅 1 m", "dy4": "感度: 横断の格子幅 4 m",
+         "fine": "感度: 流れの方向 2 m × 横断 1 m",
+         "dy1_disp": "感度: 横断の格子幅 1 m、水深方向の流速差による分散あり",
+         "fine_disp": "感度: 流れの方向 2 m × 横断 1 m、水深方向の流速差による分散あり",
+         "t8_flux": "感度: 物質を運ぶ流量を組み替える、5.5 km 先まで",
+         "t8_disp_flux": "感度: 物質を運ぶ流量を組み替える、水深方向の流速差による分散あり、5.5 km 先まで"}
 
 
 def read_table(name):
@@ -268,6 +270,8 @@ def write_param(name, opt):
                 line = line.ljust(max(col, len(line) + 1)) + "! " + com.strip()
             done.add(key)
         out.append(line)
+        if key == "f_scalar_scheme" and opt["flux"]:     # 運ぶ流量の組み替え
+            out.append("  f_scalar_flux = 1         ! 物質を運ぶ流量: 流れに沿うリンクへ組み替えて、横断の数値拡散を減らす(既定は 0)")
     if set(val) - done:
         sys.exit(f"make_init.py: param.txt has no line for {sorted(set(val) - done)}")
     if name == "t8":                                     # t8 は param.txt をそのまま使う(値の照合だけ)

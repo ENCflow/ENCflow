@@ -544,7 +544,7 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   [missouri_dye](../../../examples/missouri_dye/en/README.md)).
 - **On cells that are long along the flow, the water surface just downstream of a segment inflow can be greatly disturbed**:
   in a trial with a canal 24 m wide and about 1.6 m deep on cells of 4 m along the flow × 2 m across, the depth within 20 m
-  of the inflow departed from uniform flow by −1.2 to +0.6 m, and the largest velocity reached 5 m/s (the mean of the
+  of the inflow departed from uniform flow by −1.2 to +1.1 m, and the largest velocity reached 5 m/s (the mean of the
   section is 0.7 m/s). On square cells of 2 m the departure was −0.2 to +0.3 m. With the inflow divided among the cells as
   in the item above, the flow stayed uniform on the long cells too.
 - **Substances in water entering through open edges**: water that enters through a type 2 edge is clean for transported
