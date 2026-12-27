@@ -161,6 +161,6 @@ python3 Fig.py    # 図(matplotlib・numpy が必要)。python3 Fig.py en で英
 - [test/dambreak](../dambreak/README.md): 格子の軸の向きの段波(移流項のスキームの比較)
 - [test/rectcell](../rectcell/README.md): 円形のダム破壊と、正方形でないセル
 - [test/dryfront](../dryfront/README.md): 乾いた床へ進む前縁
-- [developer.md §251](../../docs/developer/251.md)・[§252](../../docs/developer/252.md)・[§258](../../docs/developer/258.md): 誤差の原因と式の導き方、選択肢の中身、通り抜ける水の重み
+- [developer.md §251](../../docs/developer/251.md)・[§252](../../docs/developer/252.md)・[§259](../../docs/developer/259.md): 誤差の原因と式の導き方、選択肢の中身、通り抜ける水の重み
 
 [^stoker]: Stoker, J. J. (1957) *Water Waves: The Mathematical Theory with Applications*. Interscience Publishers, New York.

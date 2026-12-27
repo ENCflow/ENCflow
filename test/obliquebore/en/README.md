@@ -194,7 +194,7 @@ reference.
 - [test/dambreak](../../dambreak/en/README.md): bores along a grid axis (comparison of the advection schemes)
 - [test/rectcell](../../rectcell/en/README.md): the circular dam break, and cells that are not square
 - [test/dryfront](../../dryfront/en/README.md): fronts advancing over a dry bed
-- [developer.md §251](../../../docs/developer/251.md), [§252](../../../docs/developer/252.md) and [§258](../../../docs/developer/258.md): cause of
+- [developer.md §251](../../../docs/developer/251.md), [§252](../../../docs/developer/252.md) and [§259](../../../docs/developer/259.md): cause of
   the errors, derivation of the formulas, what the option contains, and the weights for water that only passes through
 
 [^stoker]: Stoker, J. J. (1957) *Water Waves: The Mathematical Theory with Applications*. Interscience Publishers, New York.
