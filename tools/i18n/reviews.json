@@ -10094,8 +10094,8 @@
     {
       "source": "test/obliquebore/README.md",
       "target": "test/obliquebore/en/README.md",
-      "source_sha256": "228beb5829c3697aca5f6751c0198b4eb85bd1edab752b274befb030d64597fe",
-      "target_sha256": "6331ae125c7a2f81e7e0155e6e7ae61ad7aff6f3e32efd9c34e37e3a55979e4e",
+      "source_sha256": "866d720b32cf194920d55c12c6b41601a3fa802f8ad4ba219aa54e575c87b216",
+      "target_sha256": "9521f82f852335324ac708bcb81a01029acd46ac24c20ca278d44a4936e7d410",
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
