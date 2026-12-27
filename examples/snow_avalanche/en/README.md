@@ -312,7 +312,7 @@ momentum of the entrained snow (`f_dbmom = 0`; `nomom`, `deep_nomom`).
 | Maximum speed at the gully mouth (m/s) | 18 | 20 | 21 |
 | Tip of the deposit, s (m) | 1,168 | 1,243 | 1,273 |
 | Sight angle α (°) | 24.5 | 23.5 | 23.1 |
-| Deposit area on the fan (10³ m²) | 16.2 | 37.3 | 50.1 |
+| Deposit area on the fan (10³ m²) | 16.2 | 37.3 | 50.0 |
 | Maximum deposit thickness on the fan (m) | 1.93 | 1.79 | 2.22 |
 | Width of the deposit on the fan (m) | 105 | 185 | 235 |
 
@@ -392,7 +392,7 @@ more in the bottom row).
 | Largest maximum speed at the houses (m/s) | 16 | 0 | 18 | – (flow depth below 0.5 m) |
 | Snow that entered the right-bank side of the dam line (m³) | 16,100 | 20 | 28,300 | 460 |
 | Distance of the tip of the deposit from the apex (m) | 293 | 317 | 323 | 351 |
-| Maximum deposit thickness (m) | 1.8 | 4.3 | 2.2 | 4.8 |
+| Maximum deposit thickness (m) | 1.8 | 4.0 | 2.2 | 4.6 |
 
 - **The base avalanche is deflected**: the flow leaving the gully (flow depth 10.4 m, 20 m/s) runs up
   the upstream face of the dam, becomes a flow along the dam and turns to the left. The snow on the face
@@ -402,7 +402,7 @@ more in the bottom row).
   it overtops the crest over the first 200 m (a maximum flow depth of 2.0 m on the crest) and 460 m³
   (0.9 % of the flowing snow) falls to the right-bank side. The snow that overtops spreads thinly and is
   0.3 m deep at the positions of the houses behind the dam (it does not reach 0.5 m).
-- **The deflected flow gathers and runs farther**: the flow along the dam deposits up to 4.3 m in front
+- **The deflected flow gathers and runs farther**: the flow along the dam deposits up to 4.0 m in front
   of the dam, passes the end of the dam and reaches 317 m from the apex (24 m farther than without the
   dam). In the avalanches at Flateyri too, the flow along the dam gathered into a narrow stream and its
   runout increased (Jóhannesson 2001). A deflecting dam is a structure that changes where the avalanche
@@ -440,8 +440,8 @@ the gully direction (0° and 45°) and with and without the dynamic reassignment
 | Maximum speed in the gully (m/s) | 21.6 | 23.0 | 24.3 | 22.5 | 23.8 | 23.1 | 23.0 |
 | Maximum flow depth in the gully (m) | 11.4 | 12.4 | 11.3 | 12.1 | 11.4 | 12.9 | 12.2 |
 | Tip of the deposit, s (m) | 1,225 | 1,243 | 1,256 | 1,243 | 1,243 | 1,248 | 1,238 |
-| Deposit area on the fan (10³ m²) | 34.4 | 37.3 | 39.0 | 36.2 | 34.1 | 38.2 | 36.3 |
-| Maximum deposit thickness (m) | 1.99 | 1.79 | 1.80 | 1.76 | 1.94 | 1.75 | 1.85 |
+| Deposit area on the fan (10³ m²) | 35.1 | 37.3 | 39.0 | 36.2 | 34.1 | 38.2 | 36.3 |
+| Maximum deposit thickness (m) | 1.94 | 1.79 | 1.80 | 1.76 | 1.94 | 1.75 | 1.85 |
 | Width of the deposit (m) | 190 | 185 | 198 | 182 | 170 | 195 | 185 |
 
 (The time step of the cases with another grid spacing or direction is 0.005Δx. "In the gully" is
@@ -452,17 +452,17 @@ s = 500 to 900 m.)
   speed in the gully within 1 %.
 - **Grid spacing**: on a finer grid the flow is faster and the deposit reaches farther and wider. The
   arrival at the gully mouth is at 47.2, 42.5 and 40.1 s, the maximum speed in the gully 21.6, 23.0 and
-  24.3 m/s, the tip of the deposit at s = 1,225, 1,243 and 1,256 m and the area 34.4, 37.3 and
+  24.3 m/s, the tip of the deposit at s = 1,225, 1,243 and 1,256 m and the area 35.1, 37.3 and
   39.0 × 10³ m²; the change per halving of the grid spacing becomes smaller (4.7 s and 2.4 s in the
-  arrival, 18 m and 14 m in the tip, 8 % and 5 % in the area). The 8-neighbour grid estimates the flow in
+  arrival, 18 m and 14 m in the tip, 6 % and 5 % in the area). The 8-neighbour grid estimates the flow in
   a gully a few cells wide somewhat too slow, with an error roughly proportional to the grid spacing (in
   a uniform V-channel with a flow 8 cells wide the discharge is 7 to 11 % below the exact solution;
   [test/vchannel](../../../test/vchannel/en/README.md)). The flow in the gully of this example is 60 m
   wide: 6, 12 and 24 cells on the 10, 5 and 2.5 m grids.
 - **Gully direction**: at 22.5° the arrival at the gully mouth is 0.2 s earlier, the maximum speed in
   the gully 2 % lower and the deposit area 3 % smaller. At 45° the arrival is 1.1 s earlier, the maximum
-  speed in the gully 3 % higher and the maximum flow depth 8 % smaller; the deposit on the fan is 8 %
-  narrower, its maximum thickness 8 % larger and its area 9 % smaller. The tip of the deposit agrees
+  speed in the gully 4 % higher and the maximum flow depth 8 % smaller; the deposit on the fan is 8 %
+  narrower, its maximum thickness 8 % larger and its area 8 % smaller. The tip of the deposit agrees
   within 1 m for the three directions.
 
 **Dynamic reassignment of blocked openings and the gully direction** (figure (d), (e)). By default
@@ -480,7 +480,7 @@ reaching the fan decreases by 7 to 9 % on the 5 m grid without the reassignment)
 |---|---|---|---|---:|---:|---:|---:|---:|
 | `nosnow` | none | 0° | none | 40.2 | 27.0 | 5.3 | 1,168 | 16.2 |
 | `nosnow_r45` | none | 45° | none | 39.6 | 30.1 | 4.3 | 1,169 | 15.0 |
-| `nosnow_open3` | none | 0° | default | 39.9 | 27.5 | 6.2 | 1,178 | 18.7 |
+| `nosnow_open3` | none | 0° | default | 39.9 | 27.5 | 6.2 | 1,178 | 18.6 |
 | `nosnow_open3_r45` | none | 45° | default | 39.6 | 29.8 | 3.7 | 1,172 | 15.7 |
 | `base` | 1 m | 0° | none | 42.5 | 23.0 | 12.4 | 1,243 | 37.3 |
 | `r45` | 1 m | 45° | none | 41.4 | 23.8 | 11.4 | 1,243 | 34.1 |
@@ -671,8 +671,8 @@ and e_d of SamosAT) is not included.
   and that are dry. The maximum speed is read from V9999 in the cells whose maximum flow depth D9999 is
   0.5 m or more.
 - **Time to stop**: a Voellmy fluid keeps moving slowly where the surface slope exceeds μ. The snow
-  still flowing after 4 minutes is 1 to 4 % of the flowing snow (6 % on the 10 m grid), and 4 to 5 %
-  in the cases with the deflecting dam (the margin of the thick deposit in front of the dam). The deposit
+  still flowing after 4 minutes is 1 to 4 % of the flowing snow (5 % on the 10 m grid). In the cases with the
+  deflecting dam it is 3 to 4 % and lies at the margin of the thick deposit in front of the dam. The deposit
   indicators do not include the flowing snow.
 - **Entrained snow volume**: it is counted from the lowering of the snow surface at its lowest in the
   outputs every 5 seconds.

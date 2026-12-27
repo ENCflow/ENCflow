@@ -1733,47 +1733,47 @@
     {
       "source": "examples/bridge_wood_jam/README.md",
       "target": "examples/bridge_wood_jam/en/README.md",
-      "source_sha256": "5f51dad1de79fe75eb6d9e640e606575919360dfdfafd8b86a4ee274fdb75313",
-      "target_sha256": "77621d6b8bbd2b94ac4812ecddc000c0f2609ee06fbbfe583b9bb81e03af2876",
-      "reviewer": "Claude (AI assistant); compared the changed limits, related documents and references",
+      "source_sha256": "82f139147e83478cdf62f7ea7c324b8f985a3b0a64122556f9134569a5bc0daa",
+      "target_sha256": "8701e9d5f808496b02bfa56ea21a497d4ad1c8fa1674ebee6647fe4b6a255fc8",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/bridge_wood_jam/figs/laws.png",
       "target": "examples/bridge_wood_jam/en/figs/laws.png",
-      "source_sha256": "77082d113f34782fb8a322865b40a341012c0aa43818a5a56711847b29a3e375",
-      "target_sha256": "a3ab6ba580931734f0e3d668ac4be29acdee24bef7976cfa45b51f444ad0f3c7",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results; labels checked)",
+      "source_sha256": "25f6855195dbcbe34c5a99e00da9e84152c7c4e6680916f56371e443fda41dc0",
+      "target_sha256": "56d2a3cc33d8a84aef13649b9df7abaea36c0a855cce18076f8a680ee5a0b174",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/bridge_wood_jam/figs/maps.png",
       "target": "examples/bridge_wood_jam/en/figs/maps.png",
-      "source_sha256": "ed423af9dcfbd855a96853d20772f8dc2183a3336bb6e5d035f4e2c52218b136",
-      "target_sha256": "dcae0102a8ca926c285d6dda7fffc92614d75a41566979b651c6296c9ccef4ba",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results; labels checked)",
+      "source_sha256": "82f7f1ddbd8b408d421092254036433785491b997ab6ffaa134d44418dbd0484",
+      "target_sha256": "6a312bae9e8981bb15474af9917f1907e08c6cdd84942ffb464d285e2927fcf3",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/bridge_wood_jam/figs/sens.png",
       "target": "examples/bridge_wood_jam/en/figs/sens.png",
-      "source_sha256": "75d2ceb609e2f4c93eff68946d7b865b55ff5a125ca89e50de04515d55477607",
-      "target_sha256": "48c75987713818c3b44d64400ed9b114360006ae43e65f4707d073adba7f1a6f",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results; labels checked)",
+      "source_sha256": "53f93ddba07f28562d7ab00507d3a14abf704ab9df54d2fc5a25c9e2db055e96",
+      "target_sha256": "d2941cabcfa66e264d9da9d977416c09477c363c52332f0052a6228eab852784",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/bridge_wood_jam/figs/series.png",
       "target": "examples/bridge_wood_jam/en/figs/series.png",
-      "source_sha256": "7e78c24e6dfd9e831d6a0ed1bc195faf013591c47a1919d9a73512c369a650a8",
-      "target_sha256": "4ded950324efbc89bbcdd847dccd7f09d5ca59c3a114470cdf485484d7800aa8",
-      "reviewer": "Claude (Claude Code session; Japanese and English figures drawn by the same script from the same results; labels checked)",
+      "source_sha256": "843f20d008cc8ae1847ec5a3cbd03bdeca28d4f1899d9b24b708ce2dfdd8ab3d",
+      "target_sha256": "c4af0c5d51264203abebef94e5a36e8dbbaa9dfeb3b436e268ef3f84a2be1947",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-21"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/bridge_wood_jam/figs/setup.png",
@@ -5738,20 +5738,20 @@
     {
       "source": "examples/snow_avalanche/README.md",
       "target": "examples/snow_avalanche/en/README.md",
-      "source_sha256": "1705cd84b7e4b1702cb97179ee1a203009b32ad4793494abba60b17b1f9d81a4",
-      "target_sha256": "45149b8d456f8d732bd324ce22dd98a7dc0f39138d335ddf9ca6f0f95cd6f72e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "d27f05bfcf255ed3f7470e086c7cc1ec141a9837c7dc490a8e6536fe762ee79f",
+      "target_sha256": "59e24b792084e25f0b585624555412fd5cf93b063c4a2db8d47b96dcab41bb06",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/snow_avalanche/figs/dam.png",
       "target": "examples/snow_avalanche/en/figs/dam.png",
-      "source_sha256": "27cc99e544f47eb11bf9e8cbe0992b1c7a008663f0e2e7e493c2321789c66bf3",
-      "target_sha256": "cc3e4c5bf93c4c107424c8ae6f936f75435f7a3d6c1b2728ca08d8fb0bea5b75",
-      "reviewer": "Claude (Claude Code session; both language versions redrawn by plot_results.py from the recomputed runs; the English figure was viewed and its labels and values compared with the Japanese figure)",
+      "source_sha256": "7544802baedadeeef46f6960d5e71b337f1bf657d725fd57b84b4e7a8a9a137b",
+      "target_sha256": "fb07997bc4c12bb1152d4d579589936f0e652b5ee2d95644b37c9e86f65b5f91",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/snow_avalanche/figs/entrain.png",
@@ -5774,20 +5774,20 @@
     {
       "source": "examples/snow_avalanche/figs/grid.png",
       "target": "examples/snow_avalanche/en/figs/grid.png",
-      "source_sha256": "9aeddc7cf51178162ef80fb3057fb2df41cbc837d1955bff6c06b8a06a9b028d",
-      "target_sha256": "2f02ba9152a62e3d212e24328c6f4e772a8d4d5f2c422ab4337cef77a5ebb2dc",
-      "reviewer": "Claude (Claude Code session; both language versions redrawn by plot_results.py from the recomputed runs; the English figure was viewed and its labels and values compared with the Japanese figure)",
+      "source_sha256": "d9c9f839c5b89e7e715c78d78c5868d0a50018fca05f68e4ba11ef6eed11a50f",
+      "target_sha256": "e09895ac9fda997cdf4b998894c9765272f47920ed95085579b0c23a0fbaae56",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/snow_avalanche/figs/limits.png",
       "target": "examples/snow_avalanche/en/figs/limits.png",
-      "source_sha256": "4438deae22a387400d2a37666a44b64bc0bca2f672f12d32c09ac2c7c6a75e12",
-      "target_sha256": "4670d3f448eb3b458ae1fa0d967582d62c0f4ce942320740f43e4a0039e7c47f",
-      "reviewer": "Claude (Claude Code session; both language versions redrawn by plot_results.py from the recomputed runs; the English figure was viewed and its labels and values compared with the Japanese figure)",
+      "source_sha256": "d6febc9560d99331b60507db8e8e94600432062a3fb194f46882e83f0ad0447b",
+      "target_sha256": "5f2d9b3ccd11c5989ef56496d2669404351ca29787e82e752a1ec003dccf3aff",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
-      "reviewed_on": "2026-11-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/snow_avalanche/figs/mechanism.png",
