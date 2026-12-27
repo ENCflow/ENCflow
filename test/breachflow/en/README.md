@@ -15,11 +15,11 @@ of the domain when the breach reaches it.
 With `f_br_flow = 1`, the discharge coefficient of the falling flow is 0.350, the theoretical value, in all 18 channels, and the
 head difference of the submerged flow is within 0.026 m of the theory. The coefficient of the falling flow is also 0.350 when it is
 solved with the kinematic wave (`f_govequation = 2`). Once a levee that crosses a channel obliquely is fully
-breached, the bed level agrees within 3 mm with the run without a levee. For the breach along a river, the volume of water that
-leaves for the land is 0.92 times that of the run with the levee as terrain: a little less than 10 % too little on a 10 m grid. For a breach that
-reaches edges of type 3, all rows along the levee have the same bed level within 0.2 mm. With
+breached, the bed level agrees within 0.2 mm with the run without a levee. For the breach along a river, the volume of water that
+leaves for the land is 0.94 times that of the run with the levee as terrain: 6 % too little on a 10 m grid. For a breach that
+reaches edges of type 3, all rows along the levee have the same depth and bed level (in single-precision output). With
 `f_br_flow = 0`, the head difference of the submerged flow is up to 7.7 times the theory, and the volume of the breach with a
-moving bed is 0.45 times the reference.
+moving bed is 0.46 times the reference.
 
 **Contents**
 
@@ -219,12 +219,12 @@ on p.
 | 1. Coefficient of the falling flow | 0.350 (pass) | 0.294–0.350 |
 | 2. Head difference of the submerged flow | at most 0.026 m from the theory (pass) | 1.2–7.7 times the theory |
 | 3. Steadiness | at most 0.004 m (pass) | — |
-| 4. Bed compared with the channel without a levee | at most 1.4 mm with the levee at right angles, 2.9 mm with the oblique one; the bed moves by up to 0.81 m (pass) | — |
-| 5. Breach along a river: volume | 522,000 m³, 0.92 times the terrain levee (565,000 m³) (pass) | 255,000 m³, 0.45 times |
-| 5. Discharge after 50 min | 296 m³/s, 0.91 times the terrain levee (327 m³/s) (pass) | 118 m³/s, 0.36 times |
-| 5. Lowest bed | 7.7 m below the initial land (terrain levee: 6.7 m) (pass) | 3.9 m below |
+| 4. Bed compared with the channel without a levee | at most 0.05 mm with the levee at right angles, 0.19 mm with the oblique one; the bed moves by up to 0.82 m (pass) | — |
+| 5. Breach along a river: volume | 535,000 m³, 0.94 times the terrain levee (571,000 m³) (pass) | 261,000 m³, 0.46 times |
+| 5. Discharge after 50 min | 308 m³/s, 0.92 times the terrain levee (334 m³/s) (pass) | 122 m³/s, 0.36 times |
+| 5. Lowest bed | 7.9 m below the initial land (terrain levee: 7.4 m) (pass) | 4.0 m below |
 | 7. Coefficient of the falling flow with the kinematic wave | 0.350, depth changing by at most 0.004 m (pass) | — |
-| 8. Difference between rows for the breach that reaches edges of type 3 | at most 1.6 mm in depth and 0.14 mm in bed level for both levee directions; the bed of the pairs moves by up to 0.09–0.14 m (pass) | — |
+| 8. Difference between rows for the breach that reaches edges of type 3 | 0 in depth and in bed level for both levee directions; the bed of the pairs moves by up to 0.12–0.15 m (pass) | — |
 
 ![Results: bed 50 min into the run with a breach along a river, for the levee as terrain, f_br_flow = 1 and f_br_flow = 0](figs/bed.webp)
 
@@ -242,11 +242,13 @@ on p.
   is scoured by 1 m. With `f_br_flow = 1`, the breach is scoured down to the level of the river bed and the discharge keeps growing
   (Figures 2(d) and 3).
 - **The breach along a river passes a little less than 10 % too little compared with the terrain levee, and the gap narrows on a finer
-  grid.** In a trial on a 5 m grid (not part of this test), both the volume and the discharge after 50 min are 0.95 times those of the
-  terrain levee.
+  grid.** In trials without a mobile layer in the row with the given water level at the downstream end of the river (not part of this
+  test), the volume is 0.94 times and the discharge after 50 min 0.93 times those of the terrain levee on the 10 m grid, and 0.95 and
+  0.96 times on a 5 m grid. With the mobile layer kept, on a 5 m grid the bed of this row is scoured down to the bottom of the layer
+  (20 m), the river level falls, and the ratios are 0.90 and 0.92 (see Limits).
 - **Water and sediment pass in the same way at an edge of type 3 because the breach is taken to continue outside it.** If no sediment
   passed the boundary faces and the lower limit of the driving force were missing there, the bed of the rows next to the edge would
-  differ from the middle row by up to 63 mm (not part of this test).
+  differ from the middle row by up to 63 mm (not part of this test; bed load on the geometric pass widths, `fluv_route = 0`).
 
 ## Limits
 
@@ -255,15 +257,19 @@ on p.
 - The free-overflow coefficient 0.35 does not depend on the shape of the breach or on the lateral contraction. The coefficient of a
   real breach can differ from this value.
 - Item 4 is one condition: the dynamic wave with bed load and the bed-slope correction (`fluv_slope = 1`). With `fluv_slope = 0`, bed
-  undulations of ±0.3 m from one cell to the next grow with or without the levee (the difference due to the levee is within 4 mm; not
-  part of this test).
-- In the last 9 cells, which item 4 leaves out, the runs with and without the oblique levee differ by up to 0.24 m. The water falls
-  there into the deep pond, the bed moves by up to 5.9 m, and tiny initial differences grow large. A run without a levee in which a
-  single cell in the middle of the channel starts 2 mm higher shows a difference of up to 0.25 m in the same place (not part of this
+  undulations of ±0.3 m from one cell to the next along the flow grow with or without the levee (the difference due to the levee is
+  within 1.1 mm; not part of this test).
+- In the last 9 cells, which item 4 leaves out, the runs with and without the levee differ by up to 6 mm. The water falls
+  there into the deep pond, the bed moves by up to 5.6 m, and tiny initial differences grow large. A run without a levee in which a
+  single cell in the middle of the channel starts 2 mm higher shows a difference of up to 9 mm in the same place (not part of this
   test).
 - When item 8 is solved with the dynamic wave, the default, the bed of the rows next to the edge differs from the middle row by up to
-  26 mm because the advection term at an edge of type 3 is an approximation. In the same run without a levee, the difference is up to
-  50 mm in the two pairs whose river bed is as high as the land or lower (neither run is part of this test).
+  0.4 mm because the advection term at an edge of type 3 is an approximation. In the same run without a levee, the difference is up to
+  10 mm in the pair whose river bed is 3 m higher than the land (the bed moves by up to 1.7 m) and within 0.3 mm in the other two
+  pairs (neither run is part of this test).
+- At the downstream end of the river in item 5, the row with the given water level borders the free-outflow edge. The water added to
+  keep the level leaves across the edge and takes sediment with it, so the bed of this row is scoured by up to 6.8 m in 50 min. On the
+  10 m grid this changes the ratios of item 5 by less than 0.01 (difference from the trials without a mobile layer in this row).
 - Edges that are not fully breached (crest ratio above 0) use the weir formula and stop sediment whatever `f_br_flow` is. The soil of
   the levee that is breaching is counted neither as fill of the breach nor as sediment carried downstream.
 - The widening of the breach is not computed. The width and the time are input.

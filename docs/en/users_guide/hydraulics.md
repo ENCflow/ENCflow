@@ -519,7 +519,7 @@ an overflow 1 m above the crest for 40 s, the depths of the rows differed by 0.2
 Where a fully breached opening ([channels explained](channel_models.md) §4) reaches a type 3 edge, the levee that continues outside is
 taken to have the same opening. These diagonal boundary faces are then solved like the diagonal edges of a breach inside, and bed load
 passes them. In a flow that is uniform along the levee, the bed of the boundary rows is also the same as that of the interior rows
-([test/breachflow](../../../test/breachflow/en/README.md); within 0.2 mm with the diffusion wave, which has no advection term). With
+([test/breachflow](../../../test/breachflow/en/README.md); no difference with the diffusion wave, which has no advection term, and within 0.4 mm with the dynamic wave). With
 the setting that does not open the diagonal edges of a breach (`f_br_diag = 0`), these faces remain walls, as they do inside.
 
 ![Projection of the critical velocity of free outflow onto the three open faces, radiation, and the mirror cells of the side Neumann condition](../../figs/hydraulics_edge_en.svg)

@@ -6,7 +6,7 @@
 
 This case tests the two ways of distributing bed load over the edges of the 8 directions. `fluv_route = 1` distributes it
 along the water flux of the shallow-water edges, and `fluv_route = 0` by the transport direction and the geometric passage
-widths. The case compares the amount and the direction of the sand that the two ways carry in a uniform flow, in a channel
+widths. The default is 1. The case compares the amount and the direction of the sand that the two ways carry in a uniform flow, in a channel
 with a step and in a straight channel of parabolic cross-section, compares the 2-cell checkerboard oscillation of the bed
 in a steep valley whose inflow is uneven across, and checks that a closed box conserves the sediment volume. The rules are
 in "Distribution of the bed load over the 8 directions" in
@@ -81,7 +81,7 @@ There are 9 configurations. The digit is the value of `fluv_route`; `cross0` ref
 |---|---|---|
 | uni0, uni1 | 0, 1 | 1 |
 | cross0, cross1 | 0, 1 | 2 |
-| box1 | 1 | 3 |
+| box1 | not written (the default, which becomes 1) | 3 |
 | step0, step1 | 0, 1 | 4 |
 | para0, para1 | 0, 1 | 5 |
 
@@ -212,7 +212,8 @@ r^{(1)} < 0.005\ \mathrm{m},
 r^{(0)} > 0.02\ \mathrm{m}
 ```
 
-**3. The closed box conserves the sediment volume, and the sediment moves** (box1).
+**3. The closed box conserves the sediment volume, and the sediment moves** (box1). The screen output at the start must also
+show that a run without `fluv_route` uses 1.
 
 ```math
 \left|\sum (z - z_0)\right| < 10^{-10}\sum \left|z - z_0\right|,
@@ -312,8 +313,9 @@ sand up around the middle.
 - In a channel oblique to the grid, a redistribution of 1–3 cm remains in the columns at the staircase banks even when the
   water flux is followed (50–60 % of that of the geometric way; developer.md §152.8). This case looks only at a channel along
   the grid.
-- It cannot be combined with wave-driven bed load (`f_wfsed = 1`): bed load carried by waves does not follow the water
-  flux, so the run stops at initialisation.
+- Following the water flux cannot be combined with wave-driven bed load (`f_wfsed = 1`), because bed load carried by waves does
+  not follow the water flux. When `fluv_route` is not written it becomes 0 automatically, and when 1 is written the run stops at
+  initialisation.
 - Check 2 looks at the reproduction of a property, not at a comparison with a theoretical solution. The thresholds are
   regression bounds for one grid, discharge and grain size, and runs longer than 2 hours are not examined.
 - The check-2 window leaves out 4 columns on the inlet side and 11 columns on the downstream side. Even with
@@ -324,8 +326,8 @@ sand up around the middle.
   `Run.sh`, the 5 configurations with `fluv_route = 1` also agree with the serial run on 1 and 4 ranks (developer.md §152.9). When
   ranks × threads exceeds the number of cores, the run becomes so slow that it seems to hang (see
   [Troubleshooting in the installation guide](../../../docs/en/install.md#7-troubleshooting)).
-- box1 uses only `fluv_route = 1`. Volume conservation of the geometric way is checked by
-  [test/fluvial](../../fluvial/en/README.md).
+- box1 uses only the way that follows the water flux. Volume conservation of the geometric way is checked by fluv of
+  [test/wallsed](../../wallsed/en/README.md), on each side of a beach divided by a wall.
 
 ## How to run
 

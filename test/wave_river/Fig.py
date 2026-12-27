@@ -251,13 +251,13 @@ def result():
         f.plot(XC[xm2], vv[:, xm2].min(axis=0), color=F.SERIES[k], lw=1.1 if k != 2 else 1.6,
                ls='-' if k != 2 else (0, (4, 2)), label=tag)
     f.axhline(VMAX, color=F.THEORY, lw=0.9, ls='--', label='wave_vmax = 0.5 m/s')
-    F.note(f, 2, 1.12, T('nowave と vmax はほぼ重なる', 'nowave and vmax nearly coincide'), ha='left', va='bottom', fontsize=7)
+    F.note(f, 6, 0.9, T('nowave と vmax はほぼ重なる', 'nowave ≈ vmax'), ha='left', va='bottom', fontsize=7)
     f.set_xlim(0, XL)
-    f.set_ylim(0, 1.6)
+    f.set_ylim(0, 4.0)
     f.set_xlabel('x (m)')
     f.set_ylabel(T('流速 |V| の河道の 4 行の最小 (m/s)', 'min of |V| over the 4 channel rows (m/s)'))
     f.set_title(T('(f) 河道の流速(5 h 後)', '(f) Channel velocity (after 5 h)'), fontsize=9.5)
-    f.legend(loc='lower right', fontsize=7, ncol=2)
+    f.legend(loc='upper right', fontsize=7, ncol=2)
     F.grid(f)
     F.save(fig, 'result.webp')
 

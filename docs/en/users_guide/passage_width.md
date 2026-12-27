@@ -757,11 +757,14 @@ conveyance.
   along the diagonal, by 10 % on the 5 m grid and by 20 to 30 % on the 10 m
   grid (3 % in the sediment reaching the fan, and within 2 s in the arrival
   at the apex).
-- **Split of bedload**: bedload uses the reassignment table of the water as
-  it is. If `fluv_diagratio` differs from `p_diagratio`, the splits disagree
-  and the bedload capacity of a one-cell-wide channel becomes 2.41 times as
-  large. Keep `fluv_diagratio` at its default (the same value as
-  `p_diagratio`) (developer.md §89.4).
+- **Split of bedload**: by default (`fluv_route = 1`) bedload follows the water
+  discharge, so the reassignment of the water acts on the sand as well. The
+  distribution on the geometric passage widths (`fluv_route = 0`) and the
+  direction corrections of 1 use the reassignment table of the water as it is.
+  If `fluv_diagratio` differs from `p_diagratio`, these splits disagree; with
+  `fluv_route = 0` and `fluv_diagratio = 0`, the bedload capacity of a
+  one-cell-wide channel becomes 2.41 times as large. Keep `fluv_diagratio` at
+  its default (the same value as `p_diagratio`) (developer.md §89.4 and §152.10).
 - **Carrying over calibrated values**: changing the reassignment setting
   changes velocities, bed shear stress and sediment run-out. Roughness and
   sediment coefficients calibrated with another setting cannot be used as
@@ -802,9 +805,9 @@ conveyance.
   narrow opening) and look at the differences in the quantities of interest (peak discharge, arrival
   time, maximum velocity, sediment run-out). If the differences are small
   for your purpose, the defaults are fine.
-- **Computations with sediment**: the reassignment also applies to the
-  passage widths of bedload. Calibrate the bed shear stress and sediment
-  transport with the setting you will use.
+- **Computations with sediment**: changing the reassignment setting also
+  changes the distribution of bedload (§7). Calibrate the bed shear stress and
+  sediment transport with the setting you will use.
 
 ### 8.3 What 4 changes in the examples
 

@@ -298,34 +298,34 @@ the channel).
 
 | Configuration | Σ(z − z₀) (m³) | Bank loss V (m³) | Δz of the banks next to the channel (mm) | Co-moving difference (m) | Result |
 |---|---:|---:|---|---:|---|
-| kb1 | −1.0e-13 | 0.36568 | −5.96 to −0.07 | 0 | pass (1, 2, 4) |
-| kb2 | −1.2e-13 | 0.72985 | −11.88 to −0.14 | 1.8e-15 | pass (1, 2, 4); ratio 1.9959 (3) |
-| fix0 | −1.0e-13 | 0.36568 | same as kb1 (z difference 0) | — | pass (5) |
-| fix1 | −6.7e-13 | 0.00005 | −0.01 to 0 | — | pass (5; 1.3e-4 times kb1) |
+| kb1 | +7.6e-13 | 0.36565 | −5.95 to −0.07 | 1.8e-15 | pass (1, 2, 4) |
+| kb2 | −8.9e-15 | 0.72976 | −11.88 to −0.14 | 1.8e-15 | pass (1, 2, 4); ratio 1.9958 (3) |
+| fix0 | +7.6e-13 | 0.36565 | same as kb1 (z difference 0) | — | pass (5) |
+| fix1 | −1.4e-13 | 0.00005 | −0.01 to 0 | — | pass (5; 1.3e-4 times kb1) |
 
 | Configuration | Σ(z − z₀) (m³) | Co-moving difference (m) | Rockfall ledger R (m³) | Bank-erosion ledger B (m³) | Final talus Σht (m³) | Result |
 |---|---:|---:|---:|---:|---:|---|
-| slump | −1.7e-13 | 1.8e-15 | 30.290 | 0.00096 | 20.634 | pass (6, 7, 8) |
-| slump0 | +2.7e-14 | 1.8e-15 | 30.122 | 0.26654 | 20.467 | pass (6; control of 7) |
+| slump | −3.8e-13 | 1.8e-15 | 30.163 | 0.00096 | 21.167 | pass (6, 7, 8) |
+| slump0 | +2.7e-13 | 1.8e-15 | 30.055 | 0.26555 | 21.061 | pass (6; control of 7) |
 
 - All 120 bank cells next to the channel are eroded and the banks away from it do not move at all. The lowering is
-  largest near the initial step in the water surface (x = 31.5 m; −5.96 mm for kb1) and smallest at the ends of the
+  largest near the initial step in the water surface (x = 31.5 m; −5.95 mm for kb1) and smallest at the ends of the
   domain (−0.07 mm).
-- The loss ratio is 1.9959; its deviation from 2 ($`\lvert V_{\mathrm{kb2}}/V_{\mathrm{kb1}}/2 - 1\rvert`$ = 0.0021) is
+- The loss ratio is 1.9958; its deviation from 2 ($`\lvert V_{\mathrm{kb2}}/V_{\mathrm{kb1}}/2 - 1\rvert`$ = 0.0021) is
   a tenth of the tolerance. With twice K_b more sediment accumulates at the toe and the flow changes slightly, so the
   ratio is slightly below 2.
 - The ground of fix0 does not differ from kb1 by a single bit. The bank loss of fix1 is 5e-5 m³: the banks are eroded
   only in the first few steps, while their $`a`$ is still small.
-- In slump and slump0 the 2 m banks exceed H_c = 1.5 m and collapse at once; the bank rows move by −0.252 m on
-  average and the toe rows by +0.250 m. After the collapse the step is 1.48–1.50 m high, matching H_c (Figure 2 (c)).
-- Talus lies only in the toe rows, 0.10–0.25 m thick after 60 s. It is thinnest near the initial step
-  (x = 31–33 m), where the flow is fastest. Of the 30.29 m³ that collapsed, outflows such as bed load have carried away
-  9.66 m³ (criterion 8: 20.634 < 30.290).
+- In slump and slump0 the 2 m banks exceed H_c = 1.5 m and collapse at once; the bank rows move by −0.251 m on
+  average and the toe rows by +0.252 m (slump). After the collapse the step is 1.48–1.50 m high, matching H_c (Figure 2 (c)).
+- Talus lies only in the toe rows, 0.11–0.25 m thick after 60 s. It is thinnest near the initial step
+  (x = 31–33 m), where the flow is fastest. Of the 30.16 m³ that collapsed, outflows such as bed load have carried away
+  9.00 m³ (criterion 8: 21.167 < 30.163).
 - With shielding (slump), the talus at the toe stays at or above h_cover = 0.1 m along the whole reach (minimum
-  0.100 m), and the bank faces are fully shielded. The bank-erosion ledger is 0.0036 times that without shielding
-  (limit of criterion 7: 0.1). The bank erosion of slump0 without shielding (0.267 m³) is smaller than that of kb1
+  0.109 m), and the bank faces are fully shielded. The bank-erosion ledger is 0.0036 times that without shielding
+  (limit of criterion 7: 0.1). The bank erosion of slump0 without shielding (0.266 m³) is smaller than that of kb1
   without collapse (0.366 m³).
-- The minimum talus of slump only just reaches h_cover; with a slightly stronger flow the shielding would become
+- The minimum talus of slump exceeds h_cover by less than 10 %; with a slightly stronger flow the shielding would become
   partial. The test does not judge the amount of bank erosion under partial shielding.
 
 ![Combined with avalanching: cross-section of the banks after 60 s, and the volumes moved by rockfall and avalanching from 10 s to 60 s](figs/repose.svg)
@@ -337,19 +337,19 @@ by the flow are removed only by avalanching in rep35 and only by rockfall in rep
 
 | Configuration | Startup warning | Rockfall ledger R (10 s → 60 s) | Avalanching ledger A (10 s → 60 s) | Result |
 |---|---|---|---|---|
-| rep35, rep35_t10 (φ_r = 35°) | printed (1 line each) | 1.53862 → 1.53862 m³ (same set of lines) | 76.92451 → 77.22000 m³ (+0.29549) | pass (9; ε = 2.1e-5 m) |
-| rep60, rep60_t10 (φ_r = 60°) | not printed | 25.89616 → 26.07469 m³ (+0.17853) | 4.21288 → 4.21288 m³ (same set of lines) | pass (9) |
+| rep35, rep35_t10 (φ_r = 35°) | printed (1 line each) | 1.53862 → 1.53862 m³ (same set of lines) | 76.73118 → 76.81604 m³ (+0.08486) | pass (9; ε = −5.9e-5 m) |
+| rep60, rep60_t10 (φ_r = 60°) | not printed | 25.85648 → 25.95067 m³ (+0.09419) | 4.21290 → 4.21290 m³ (same set of lines) | pass (9) |
 | repwin32 (window r_c = 3 m, φ_r = 32°) | printed (1 line) | — (one step) | — | pass (9) |
 | repwin40 (window r_c = 1 m, φ_r = 40°) | printed (1 line) | — (one step) | — | pass (9) |
 | repwin40r3 (window r_c = 3 m, φ_r = 40°) | not printed | — (one step) | — | pass (9) |
 
 - In rep35 the initial 2 m banks exceed H_c, so rockfall occurs, but avalanching relaxes the steps at the same time and
-  rockfall stops at 1.54 m³ (avalanching has moved 76.9 m³ by 10 s). From 10 s to 60 s avalanching removes 0.295 m³ of the
+  rockfall stops at 1.54 m³ (avalanching has moved 76.7 m³ by 10 s). From 10 s to 60 s avalanching removes 0.085 m³ of the
   steps the flow cuts by scouring the toe, and the rockfall ledger does not change, line by line. After 60 s the banks are
-  a staircase of steps no higher than 0.70 m (Figure 3 (a)), and steps to neighbouring cells exceed tan 35°·d_k by at most
-  2.1e-5 m (the rest of the relaxation).
+  a staircase of steps no higher than 0.70 m (Figure 3 (a)), and every step to a neighbouring cell stays at least
+  5.9e-5 m below tan 35°·d_k (ε is negative).
 - In rep60 avalanching relaxes only steps above 1.73 m, so it moves 4.21 m³ at first and stops, and rockfall brings the
-  banks to steps of H_c (25.90 m³ by 10 s). From 10 s to 60 s rockfall removes 0.179 m³ of the steps the flow cuts
+  banks to steps of H_c (25.86 m³ by 10 s). From 10 s to 60 s rockfall removes 0.094 m³ of the steps the flow cuts
   (Figure 3 (b)).
 - The three window configurations check only whether the startup warning is printed. It is printed for repwin32
   regardless of H_c (φ_r ≤ φ_t) and for repwin40 (tan 40°·r_c = 0.84 m ≤ H_c), and not for repwin40r3 with the window

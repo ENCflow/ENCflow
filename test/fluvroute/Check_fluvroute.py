@@ -8,9 +8,9 @@
 #       (流下方向の 2 階差分の rms)が、fluv_route = 1 で ALT_ROUTE 未満、0 で ALT_GEOM を超える。
 #       0 の振動は、8 方向の流れが斜めの鎖のセルに水を集め、掃流砂を幾何の通過幅で横の浅いセルへ送る正帰還
 #       (§152.3)。この検定は性質の再現を見るもので、理論解との比較ではない
-#   (3) 閉じた箱のダム破壊流(box1。fluv_route = 1 に河床勾配・二次流の向きの補正を重ねる): 土砂の体積
+#   (3) 閉じた箱のダム破壊流(box1。fluv_route を書かず、河床勾配・二次流の向きの補正を重ねる): 土砂の体積
 #       Σ(z − z0) が保存される(save_box1/state.dat の z。|Σ(z − z0)| < TOL_VOL × Σ|z − z0|)。土砂が動いたこと
-#       (max |Δz| > DZ_MOVE)も確かめる
+#       (max |Δz| > DZ_MOVE)と、既定が 1 になったこと(開始時の画面 Screen_box1.log の行)も確かめる
 #   (4) 流れに沿って水深が増える、横断方向に一様な水路(step0・step1): 段(x = X_STEP)の下にたまった砂の量が、2 つの配分で
 #       TOL_STEP 以内に一致する。横に一様な流れでは、幾何の配分は流下方向に q_b × 幅の砂を運ぶので、辺の水の流量に沿う
 #       配分も同じ量を運ぶはず(割る単位幅流量 q_w が、水深の変わる所でも実際の単位幅流量に等しいこと。§152.8)。
@@ -113,9 +113,11 @@ zb = load_state_z("box1", NX_B, NY_B)
 dsum = sum(zb[j][i] - Z_B for j in range(NY_B) for i in range(NX_B))
 dabs = sum(abs(zb[j][i] - Z_B) for j in range(NY_B) for i in range(NX_B))
 dmax = max(abs(zb[j][i] - Z_B) for j in range(NY_B) for i in range(NX_B))
-g = dmax > DZ_MOVE and abs(dsum) < TOL_VOL * dabs
-print("(3) box1: Σ(z − z0) = %.1e m·cell (Σ|z − z0| = %.3f, relative %.1e < %.0e), max |Δz| = %.4f m (> %.0e) : %s"
-      % (dsum, dabs, abs(dsum) / max(dabs, 1e-300), TOL_VOL, dmax, DZ_MOVE, "PASS" if g else "FAIL"))
+auto = "(fluv_route = 1)" in open("Screen_box1.log", encoding="utf-8", errors="replace").read()
+g = dmax > DZ_MOVE and abs(dsum) < TOL_VOL * dabs and auto
+print("(3) box1: Σ(z − z0) = %.1e m·cell (Σ|z − z0| = %.3f, relative %.1e < %.0e), max |Δz| = %.4f m (> %.0e), default routing %s : %s"
+      % (dsum, dabs, abs(dsum) / max(dabs, 1e-300), TOL_VOL, dmax, DZ_MOVE,
+         "= 1" if auto else "is not 1", "PASS" if g else "FAIL"))
 ok = ok and g
 
 # ---- (4) 流れに沿って水深が増える水路の、段の下にたまった砂の量(幅 1 m あたり)

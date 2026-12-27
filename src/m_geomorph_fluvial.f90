@@ -137,11 +137,12 @@ module subroutine init_fluvial(gm, p, g, list)
     call par_info("geomorph: step cap on: on edges where the flow climbs a step higher than half the depth " &
                   // "of the supplying cell, the edge tau* is capped by the supplying cell's own value")
   end if
-  ! 辺の水の流量に沿う配分(§152.3)。既定 0 は従来の幾何の通過幅(fluv_diagratio)の配分
-  if (list%fluv_route < 0 .or. list%fluv_route > 1) then
-    call par_stop("list_geomorph: fluv_route must be 0 or 1")
+  ! 辺の水の流量に沿う配分(§152.3・§152.10)。既定 -1 は自動 = 1。波浪場の掃流砂(f_wfsed = 1)は水の流量に沿わないので、
+  ! そのときだけ 0(幾何の通過幅 fluv_diagratio の配分)にする
+  if (list%fluv_route < -1 .or. list%fluv_route > 1) then
+    call par_stop("list_geomorph: fluv_route must be 0, 1 or -1 (automatic)")
   end if
-  gm%flv%route = (list%fluv_route > 0)
+  gm%flv%route = (list%fluv_route > 0 .or. (list%fluv_route < 0 .and. list%f_wfsed <= 0))
   if (gm%flv%route) then
     if (list%f_wfsed > 0) then
       call par_stop("list_geomorph: fluv_route = 1 cannot be combined with f_wfsed = 1 " &
@@ -150,6 +151,13 @@ module subroutine init_fluvial(gm, p, g, list)
     call par_info("geomorph: bed load routed along the water edge fluxes (fluv_route = 1): " &
                   // "q_b / q_w x the edge discharge (q_w: mean of the unit discharges of the two cells), " &
                   // "direction corrections on the geometric pass widths")
+    if (list%fluv_slope <= 0) then
+      call par_info("geomorph: note: with fluv_route = 1, turn on the bed-slope term as well (fluv_slope = 1): " &
+                    // "without it a sediment front that enters deep water becomes uneven across the flow")
+    end if
+  else if (list%fluv_route < 0) then
+    call par_info("geomorph: bed load routed on the geometric pass widths (fluv_route = 0, " &
+                  // "because the wave-driven bed load f_wfsed = 1 does not follow the water edge fluxes)")
   end if
   if (list%f_secflow < 0 .or. list%f_secflow > 1) then
     call par_stop("list_geomorph: f_secflow must be 0(none) or 1(equilibrium)")

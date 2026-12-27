@@ -540,7 +540,8 @@ the start so that the same transport is not counted twice), nor with debris flow
 bedrock incision (`f_rockinc`), mixed grain sizes (`f_bedmix`), the resistance partition
 `f_taupart = 2`, the step cap `fluv_stepcap = 1` or the 8-direction distribution of the bed load
 `fluv_route = 1` (the run stops at the start; the reasons are in
-[sediment and morphology](geomorph.md#stirring-and-transport-by-the-coastal-wave-field-f_wfsed)).
+[sediment and morphology](geomorph.md#stirring-and-transport-by-the-coastal-wave-field-f_wfsed); when `fluv_route` is not
+written, it becomes 0 automatically).
 
 - **Stirring**: the orbital velocity of the waves at the bed raises the dimensionless shear
   stress of the bed load formula and of the equilibrium concentration of suspended load to the

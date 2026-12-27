@@ -323,12 +323,12 @@ def repose():
         xb = xk + (m - 0.5) * w
         b.bar(xb, v, width=w, color=col, label=lab)
         for x, y in zip(xb, v):
-            F.note(b, x, y + 0.006, '%.3f' % y, ha='center', va='bottom')
+            F.note(b, x, y + 0.002, '%.3f' % y, ha='center', va='bottom')
     b.set_xticks(xk)
     b.set_xticklabels([T('rep35(φ_r = 35°)\n注意が出る', 'rep35 (φ_r = 35°)\nwarned'),
                        T('rep60(φ_r = 60°)\n注意なし', 'rep60 (φ_r = 60°)\nno warning')])
     b.set_xlim(-0.6, 1.6)
-    b.set_ylim(0, 0.36)
+    b.set_ylim(0, 0.13)
     b.set_ylabel(T('10〜60 s に動いた体積 (m³、かさ)', 'volume moved in 10–60 s (m³, bulk)'))
     b.set_title(T('(b) 流れが作った段差を崩したのはどちらか', '(b) Which process removed the steps cut by the flow'))
     b.legend(loc='upper center', fontsize=7.5)

@@ -108,7 +108,7 @@ python3 plot_results.py   # 図化(用意されている例題のみ)
 | [meander/](meander/) | 氾濫原の正弦波状の河道が蛇行を発達させる過程。外岸の後退、内岸砂州の成長・定着と氾濫原化を見る | 掃流砂の方向補正 fluv_slope・f_secflow、側岸侵食 f_berode、安息角崩落 f_repose、定着 f_fixation、給砂 |
 | [meander_cutoff/](meander_cutoff/) | 蛇行ループが出水で陸を越える流れや河岸の後退だけで短絡し、旧河道が滞水域になって埋まり始める過程を見る | 同上 + 崩落土塊 f_rockfall、区間流入の時系列 |
 | [delta/](delta/) | 給砂河川が海盆に作る河口デルタ。砂泥比・出水と植生・波・潮汐を一つずつ加え、型ごとに要る機構と形の違いを見る | 容量給砂 fluv_bcfeed、浮遊泥 f_bedfines、定着 f_fixation、沿岸漂砂 fn_wave、波浪場 fn_wavefield、潮位 fn_tide |
-| [reservoir_sediment/](reservoir_sediment/) | ダム貯水池の 20 年の堆砂(デルタの前進・容量の減り方)と、ゲートを開けた排砂・毎年の排砂で保てる容量を見る | 掃流砂 f_fluvial(fluv_route・fluv_stepcap)+ 浮遊土砂 f_suspend・f_bedfines、安息角崩落 f_repose、地形の時間の倍率 morfac、規定底面運動のゲート fn_bedmotion、保存と再開 f_state_restore = 2 |
+| [reservoir_sediment/](reservoir_sediment/) | ダム貯水池の 20 年の堆砂(デルタの前進・容量の減り方)と、ゲートを開けた排砂・毎年の排砂で保てる容量を見る | 掃流砂 f_fluvial(fluv_slope・fluv_stepcap)+ 浮遊土砂 f_suspend・f_bedfines、安息角崩落 f_repose、地形の時間の倍率 morfac、規定底面運動のゲート fn_bedmotion、保存と再開 f_state_restore = 2 |
 | [sediment_bypass/](sediment_bypass/) | 土砂バイパストンネルで池の堆砂がどれだけ減るかを、トンネルの容量を超える大出水の有無で比べる | 掃流砂 f_fluvial + 浮遊土砂 f_suspend・f_bedfines、分派堰とトンネル(地形の溝)、地形の時間の倍率 morfac、流量と給砂の時系列 fn_inflow_val・fn_inflow_qb |
 | [badland/](badland/) | 台地と急崖への降雨で谷が刻まれるバッドランドの形成。谷の自己形成と谷間隔の選択則、鋭い稜線の発達を見る | 乾式斜面侵食 f_splash(spl_lc・spl_zbase) |
 | [badland_storm/](badland_storm/) | 浸透能が低く豪雨時だけ表面流が現れる崖で、乾式侵食が止まるか、ガリー網に変わるかを見る(badland の対照) | f_splash + f_wash・f_suspend、Green-Ampt、降雨時系列 |
