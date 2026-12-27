@@ -65,6 +65,7 @@ SHADE = 1.0 / 6.0                # 陰とみなすすき間(物体の大きさ �
 STEP = 0.02                      # 1 回に動く距離と、接触を調べ始めるすき間の上限(いちばん短い辺に対する比)
 H_DRY = 1.0e-4                   # これより浅いセルは乾いているとみなす (m)
 N_MAX = 1.0                      # 反作用で増やす粗度の上限 (s/m^(1/3))
+CHUNK = 1 << 14                  # 流れの値を一度に内挿する点の数(CPU のキャッシュに収めて速くする。結果は変わらない)
 # ENC 格子の辺(東西・南北・2 つの斜め)の両側のセルと、セルの流速 u・v の中での重み(既定の通過幅。docs/users_guide/encgrid.md)
 EDGES = ((np.s_[:, :-1], np.s_[:, 1:], 2 ** 0.5 - 1, 0.0), (np.s_[:-1, :], np.s_[1:, :], 0.0, 2 ** 0.5 - 1),
          (np.s_[:-1, :-1], np.s_[1:, 1:], 1 - 0.5 ** 0.5, 1 - 0.5 ** 0.5), (np.s_[:-1, 1:], np.s_[1:, :-1], 1 - 0.5 ** 0.5, 1 - 0.5 ** 0.5))
@@ -100,14 +101,24 @@ class Flow:
 
     def at(self, px, py):
         """点の (水深, 流速 x・y, 水面, 地面)。双線形の内挿で、流速は水深で重み付けする"""
+        px, py = np.broadcast_arrays(px, py)
+        x, y = px.ravel(), py.ravel()
+        out = np.empty((5, x.size))
+        for n in range(0, x.size, CHUNK):
+            w = np.s_[n:n + CHUNK]
+            out[:, w] = self._at(x[w], y[w])
+        return out.reshape((5,) + px.shape)
+
+    def _at(self, x, y):
+        """at の、1 列に並べた点での計算"""
         _, ny, nx = self.f.shape
-        a = np.clip((px - self.x0) / self.dx, 0.0, nx - 1.0 - 1e-9)
-        b = np.clip((py - self.y0) / self.dy, 0.0, ny - 1.0 - 1e-9)
+        a = np.clip((x - self.x0) / self.dx, 0.0, nx - 1.0 - 1e-9)
+        b = np.clip((y - self.y0) / self.dy, 0.0, ny - 1.0 - 1e-9)
         i, j = a.astype(int), b.astype(int)
-        a, b = a - i, b - j
-        f = self.f
-        h, hu, hv, e, z = ((f[:, j, i] * (1 - a) + f[:, j, i + 1] * a) * (1 - b)
-                           + (f[:, j + 1, i] * (1 - a) + f[:, j + 1, i + 1] * a) * b)
+        a, b, k = a - i, b - j, j * nx + i
+        c, d = 1 - a, 1 - b
+        sw, se, nw, ne = k, k + 1, k + nx, k + nx + 1     # 点を囲む 4 つのセル(窓の中の通し番号)
+        h, hu, hv, e, z = ((q.take(sw) * c + q.take(se) * a) * d + (q.take(nw) * c + q.take(ne) * a) * b for q in self.f)
         w = np.where(h > H_DRY, 1.0 / np.maximum(h, H_DRY), 0.0)
         return h, hu * w, hv * w, e, z
 
