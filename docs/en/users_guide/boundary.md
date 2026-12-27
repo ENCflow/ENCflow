@@ -543,10 +543,12 @@ The three ways a field gets written (automatic / flag / riding on a flag) and th
   the depth or following a measured distribution (up to 50 groups; example
   [missouri_dye](../../../examples/missouri_dye/en/README.md)).
 - **On cells that are long along the flow, the water surface just downstream of a segment inflow can be greatly disturbed**:
-  in a trial with a canal 24 m wide and about 1.6 m deep on cells of 4 m along the flow × 2 m across, the depth within 20 m
-  of the inflow departed from uniform flow by −1.2 to +1.1 m, and the largest velocity reached 5 m/s (the mean of the
-  section is 0.7 m/s). On square cells of 2 m the departure was −0.2 to +0.3 m. With the inflow divided among the cells as
-  in the item above, the flow stayed uniform on the long cells too.
+  in a trial with a canal 24 m wide and about 1.6 m deep (both banks are walls at the edge of the domain) on cells of 4 m
+  along the flow × 2 m across, run for 15 minutes with the inflow distributed by conveyance (`inflow_dist = 2`), the depth
+  within 20 m of the inflow departed from uniform flow by −1.4 to +2.8 m, and the largest velocity reached 5.0 m/s (the mean
+  of the section is 0.7 m/s). With the inflow distributed evenly (0) the departure was −0.3 to +0.3 m, but the largest
+  velocity was 4.6 m/s. On square cells of 2 m it was −0.4 to +0.4 m and 2.2 m/s with 2. With the inflow divided among the
+  cells as in the item above, the departure on the long cells was 0.02 m once the starting wave had left.
 - **Substances in water entering through open edges**: water that enters through a type 2 edge is clean for transported
   substances, and through a type 3 edge it enters with the concentration of the mirror cell. No setting gives a
   concentration to an edge (bring in water carrying substances with a segment inflow; prescribed water level cells take a

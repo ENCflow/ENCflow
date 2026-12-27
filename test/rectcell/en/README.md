@@ -111,16 +111,22 @@ speed of the water that arrives; [momentum advection](../../../docs/en/users_gui
 they are mistakes a link in a uniform flow for a thin flow, or for a flow that slows down as it enters a wider opening, and adds a
 resistance that does not exist. They are therefore compared as follows (ENCflow's own rule).
 
-- **Discharges** are compared after dividing them by the passage width of the open link. The degree to which the velocity of a
-  face is pulled towards the speed of the arriving water (the share of the edge in the flow out of the face cell) is the
-  exception: its discharges are first converted to those through the “width” of the next item. In open water the two are the same.
+- **Discharges** are converted according to their use.
+  - How thin the flow into a face cell is: the ratio of the discharges of two neighbouring links is multiplied by a factor that
+    makes the ratio in a uniform flow the same as on square cells (0.707). The factor follows from the passage widths of the two
+    links and the angle between them.
+  - Whether the cell the water comes from has flow in the same direction: discharges are compared after dividing them by the
+    passage width of the open link.
+  - The degree to which the velocity of a face is pulled towards the speed of the arriving water (the share of the edge in the
+    flow out of the face cell): the discharges are first converted to those through the “width” of the next item.
 - **Widths** of links in open water are given one value in every direction ($`0.586\,\Delta x \Delta y / L`$). In a channel one cell
   wide with land on both sides, the width of a link is the width of the channel itself ($`\Delta y`$ eastward, $`\Delta x`$ northward and
   $`\Delta x \Delta y / L`$ diagonally). For a link closed on one side only, the degree of closure gives a straight-line interpolation
   between the two.
 
-The second rule removes the dependence on the direction in open water, and keeps the difference in velocity that comes from the
-difference in width in a channel with bends. On square cells both rules are the same as using the passage widths as they are.
+The rule for widths removes the dependence on the direction in open water, and keeps the difference in velocity that comes from the
+difference in width in a channel with bends. On square cells all the rules are the same as using the discharges and the passage
+widths as they are.
 
 ### Solutions compared with
 
@@ -201,8 +207,8 @@ peak is there on square cells too and does not depend on the aspect ratio.
 | Cells (east-west × north-south) | Distance travelled by the bore | Depth behind the bore | Velocity behind the bore |
 |---|---:|---:|---:|
 | 2 m × 2 m | −4.6 to +0.9 % | +0.1 to +0.9 % | −0.9 to +1.9 % |
-| 4 m × 1 m | −3.2 to +0.3 % | −1.0 to +3.0 % | −0.9 to +3.6 % |
-| 1 m × 4 m | −3.2 to +0.3 % | −1.0 to +3.0 % | −0.9 to +3.6 % |
+| 4 m × 1 m | −3.2 to +0.3 % | −1.1 to +3.1 % | −0.9 to +3.7 % |
+| 1 m × 4 m | −3.2 to +0.3 % | −1.1 to +3.1 % | −0.9 to +3.7 % |
 
 On square cells the bore is fast along the axes of the grid and lags by 4.6 % at 45°. On cells with an aspect ratio of 4 it lags by 3.2 %
 in the direction of the long side, and stays within 0.3 % of the solution in the direction of the short side. The run with east-west and

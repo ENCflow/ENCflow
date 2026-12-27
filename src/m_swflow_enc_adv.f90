@@ -48,7 +48,7 @@ module subroutine adv_init(p, g, b)
   type(t_sysparam), intent(in) :: p
   type(t_geoinfo), intent(in) :: g
   type(t_boundary), intent(in) :: b
-  real :: dr
+  real :: dr, c, rs
   integer :: l, kk, n, i, j
   if (p%initialized) continue  ! 引数未使用の警告を抑制
   if (opt%f_advection_scheme >= 2) then
@@ -85,6 +85,22 @@ module subroutine adv_init(p, g, b)
       ! (§256.2)。wop は、開いたリンクに使う幅で、正方形のセルの通過幅の平均。正方形の大きさは、斜めの 1 セル幅の水路の幅
       ! dx·dy/dr が同じになるようにとる(1 辺 √2·dx·dy/dr)
       tx_mod%wop = g%dx * g%dy / dr * (sqrt(2.0) * (1.0 - opt%p_diagratio) + opt%p_diagratio) / 2
+      ! rth(l, kk) は θ_l の係数。隣り合う軸と斜めのリンクの流量の比 Q_kk / Q_l は、リンク l の向きの一様な流れで
+      ! r0 = l8(kk) cosφ / l8(l)(φ は 2 本のなす角)。正方形のセルの値 rs = (p/2) / (1−p)(l が軸)・(1−p) / p(l が斜め)
+      ! にそろえる: rth = rs / r0。長い辺の向きの軸リンクが l なら 1。同じ種類(軸どうし・斜めどうし)の組と、逆向きの組は 1
+      if (opt%p_diagratio > 0.0 .and. opt%p_diagratio < 1.0) then
+        do kk = 1, 8
+          do l = 1, 8
+            if (geo%l8(l) <= 0.0 .or. geo%l8(kk) <= 0.0) cycle
+            if ((din(l) * djn(l) == 0) .eqv. (din(kk) * djn(kk) == 0)) cycle
+            c = geo%n8x(l) * geo%n8x(kk) + geo%n8y(l) * geo%n8y(kk)
+            if (c <= 0.0) cycle
+            rs = opt%p_diagratio / 2 / (1.0 - opt%p_diagratio)
+            if (din(l) * djn(l) /= 0) rs = (1.0 - opt%p_diagratio) / opt%p_diagratio
+            tx_mod%rth(l,kk) = rs * geo%l8(l) / (geo%l8(kk) * c)
+          end do
+        end do
+      end if
       ! f_advection_diagonal = 1(§252): 軸リンクの、斜めのエッジの線への射影(x の向き dx²/dr²、y の向き dy²/dr²。和は 1)
       if (opt%adv_diagonal) then
         tx_mod%prj(4:5) = g%dx**2 / (g%dx**2 + g%dy**2)
@@ -789,8 +805,10 @@ contains
   !     辺が流れの向きから ±45° 以内なら 0.707 以上になる。κ = 2 は、しきいを 0.5(±61° 以内)に置いて、一様で
   !     ない流れにも余裕を持たせた値(p_stream_kappa。1〜2 で結果はほとんど変わらない。§112.11)。格子で
   !     解像された流れは w = 1(3・0 と同じ)になり、線 k の連結がほとんど水を運ばない面だけが中立へ寄る。
-  !     正方形でないセルでは、連結の通過幅が違うので、一様な流れでも実流量の比は 1/κ を下回り得る(線 k の連結が「細い
-  !     流れ」になる)。そのため、通過幅あたりの流量 Q_l / l8(l) の比で比べる(§251.5・§256.2)。
+  !     正方形でないセルでは、連結の通過幅と向きが違うので、一様な流れでも実流量の比は 1/κ を下回り得る(短い辺の向きの
+  !     流れで、斜めの連結が「細い流れ」になる)。そのため、連結 l の向きの一様な流れでの比を、正方形のセルの 0.707 に
+  !     そろえてから比べる(係数 tx%rth。§251.5・§256.2)。通過幅あたりの流量の比で比べると、長い辺の向きの流れでも、斜めの
+  !     連結の比が 0.707 より大きくなって(縦横比 2 で 0.894)、岸の遅い水を数えすぎ、流れに沿って余分な抵抗が増える。
   !   - ω_o: 斜めの流入元のセルへの流入のうち、辺の向きに前向きの連結から入った割合(src_fwd)。1 なら、斜めの
   !     流れは、同じ河道の階段を辺の向きに流れてきた水で、線 k の連結の遅い流速を掛けない。0 なら、別の向きから
   !     来た水(支川)が斜めに入るので、直交して入る流れと同じ扱い(w_3)にする。これがないと、45° 回した合流で、
@@ -826,7 +844,7 @@ contains
     real, intent(in) :: w3            ! 3 の重み(donor_share)
     real :: w
     real :: ql(1:8), qo(1:8), fl(1:8), wl(1:8), q, qin, qth, isg, oh, th, num, den
-    real :: rw                        ! 通過幅の比(正方形でないセルで、θ_l の流量の比を、通過幅あたりで取る。正方形なら 1)
+    real :: rw                        ! 流量の比を、正方形のセルの比に直す係数(tx%rth。正方形なら 1)
     integer :: l
     w = w3
     if (qf <= 0.0) return
@@ -856,7 +874,7 @@ contains
       else if (tx%gst(l,kk) > 0.0) then
         th = 1.0
         rw = 1.0
-        if (tx%rect) rw = geo%l8(l) / geo%l8(kk)
+        if (tx%rect) rw = tx%rth(l,kk)
         if (p_stream_kappa * ql(kk) * rw < ql(l)) then
           th = p_stream_kappa * ql(kk) * rw / ql(l)
           th = th + (1.0 - th) * (1.0 - src_fwd(ci + din(l), cj + djn(l), kk)) * w3
@@ -3101,7 +3119,7 @@ contains
     real, intent(in) :: w3            ! 3 の重み(donor_share)
     real :: w
     real :: ql(1:8), qo(1:8), fl(1:8), wl(1:8), q, qin, qth, isg, oh, th, num, den
-    real :: rw                        ! 通過幅の比(正方形でないセルで、θ_l の流量の比を、通過幅あたりで取る。正方形なら 1)
+    real :: rw                        ! 流量の比を、正方形のセルの比に直す係数(tx%rth。正方形なら 1)
     integer :: l
     w = w3
     if (qf <= 0.0) return
@@ -3131,7 +3149,7 @@ contains
       else if (tx%gst(l,kk) > 0.0) then
         th = 1.0
         rw = 1.0
-        if (tx%rect) rw = geo%l8(l) / geo%l8(kk)
+        if (tx%rect) rw = tx%rth(l,kk)
         if (p_stream_kappa * ql(kk) * rw < ql(l)) then
           th = p_stream_kappa * ql(kk) * rw / ql(l)
           th = th + (1.0 - th) * (1.0 - src_fwd(ci + din(l), cj + djn(l), kk)) * w3
