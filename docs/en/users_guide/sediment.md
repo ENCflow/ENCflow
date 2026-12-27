@@ -229,8 +229,8 @@ $`u_e/|\mathbf{V}|_e`$, times the passage width $`L_k`$
 ([ENC grid](encgrid.md) §2): $`Q_k = q_b\,(u_e/|\mathbf{V}|_e)\,L_k`$. With `fluv_route = 1` the advective part is
 distributed along the water edge flux $`Q_{w,k}`$ of the shallow-water solver,
 $`Q_k = (q_b/q_{w,e})\,Q_{w,k} + q_b\,(\text{projection of the direction corrections})\,L_k`$
-($`q_{w,e} = h_e|\mathbf{V}|_e`$; the direction corrections are the secondary-flow and bed-slope terms below). In a flow
-where depth and velocity are the same everywhere, the distribution of the water over the edges equals the passage widths
+($`q_{w,e}`$ is the mean of the sizes of the discharge per unit width of the cells on the two sides; the direction
+corrections are the secondary-flow and bed-slope terms below). In a flow where depth and velocity are the same everywhere, the distribution of the water over the edges equals the passage widths
 $`L_k`$, so both give the same transport. Where the depth changes from place to place, they differ as follows.
 
 - In the default form (`fluv_route = 0`) the direction of $`\mathbf{V}`$ is tilted toward the deep side of the direction of
@@ -238,9 +238,10 @@ $`L_k`$, so both give the same transport. Where the depth changes from place to 
   deep side. When the 8-direction flow gathers water into a diagonal chain of deep cells, sand is sent through the axis
   edges to the shallow cells beside it, and a checkerboard bed oscillation with a two-cell period grows in steep rivers
   (developer.md §152.3; [test/fluvroute](../../../test/fluvroute/en/README.md)).
-- With `fluv_route = 1`, on an edge where the depth differs between the two sides, $`q_{w,e}`$ (the mean depth of the two
-  sides × their mean velocity) is larger than the actual discharge per unit width, so less sand is carried where the
-  depth increases along the flow.
+- With `fluv_route = 1` the sand follows the direction of the discharge. Because $`q_{w,e}`$ equals the actual discharge per
+  unit width, the amount of sand carried in a flow that is uniform across is the same as in the default form even where the
+  depth changes along the flow. Without the bed-slope term, a sand front that advances into deep water advances unevenly
+  from row to row.
 
 The magnitudes are given under "Distribution of the bed load over the 8 directions" in
 [sediment and landform change](geomorph.md#bedload-f_fluvial). The
@@ -2212,7 +2213,7 @@ The labels in the Basis column are explained in [How to read the basis of a defa
 | [test/bankface](../../../test/bankface/en/README.md) | dam-break flow in a straight channel with dry banks (bed-load cut-off at bank faces and the supply limiter) | the bank ground does not move (z − z0 = 0); sediment volume kept to round-off (also with 0.5 mm of soil, where the supply limiter acts) |
 | [test/sedinflow](../../../test/sedinflow/en/README.md) | sediment supplied through the boundary | the inflow total and the total solid in the domain agree to round-off |
 | [test/sedfeed](../../../test/sedfeed/en/README.md) | three ways of feeding an inflow segment (capacity feed, bed-load discharge, equilibrium concentration of suspended load) | the inlet cell is lowered by 0.452 m without feed, 0 with the capacity feed at factor 1 and 0.400 m at 0.5; the ledgers of the feed and of the outflow through the open boundary close to round-off; inflowing suspended load 0.9971 of the equilibrium concentration |
-| [test/fluvroute](../../../test/fluvroute/en/README.md) | routing of bed load to the edges (fluv_route) | in uniform flow the two routings differ by at most 0.2 mm (mean bed change 1.2 mm); the checkerboard oscillation (rms of the second difference) in a steep valley is 0.0422 m with 0 and 0.0018 m with 1; volume kept to round-off in a closed box |
+| [test/fluvroute](../../../test/fluvroute/en/README.md) | routing of bed load to the edges (fluv_route) | in uniform flow the two routings differ by at most 0.1 mm (mean bed change 1.2 mm); in a channel whose depth grows from 1.7 m to 5.7 m, the sand that reaches the bed below the step differs by 0.6 % (3 % from the theory based on the uniform-flow transport rate); in a straight channel of parabolic cross-section the sand moved sideways (rms) is 0.0502 m with 0 and 0.0055 m with 1; the checkerboard oscillation (rms of the second difference) in a steep valley is 0.0422 m with 0 and 0.0033 m with 1; volume kept to round-off in a closed box |
 | [test/bendsed](../../../test/bendsed/en/README.md) | bed change in a 90° bend (bend correction) | with the correction the bed change on the outer side is 0.076 m lower than on the inner side (0.006 m higher without it); left-right mirror symmetry; dry banks unchanged |
 | [test/berode](../../../test/berode/en/README.md) | bank erosion by a dam-break flow in a straight channel (coupled with fixation and slump blocks) | volume conserved; doubling K_b gives 1.996 times the bank loss; fixation applied to the banks gives 1.3e-4 times, and talus covering the foot 0.004 times |
 | [test/repose](../../../test/repose/en/README.md) | angle-of-repose collapse of a sand pile | a 45° pile relaxes to the repose angle of 30° with the volume conserved |
@@ -2258,6 +2259,7 @@ development record (developer.md) is in Japanese.
 
 | Date | What changed | Effect on the results | Settings that reproduce earlier results | Development record |
 |---|---|---|---|---|
+| 2026-12-27 | With `fluv_route = 1`, which distributes the bed load along the water flux, the discharge per unit width q_w that divides the sand of an edge is the mean of the sizes of the discharge per unit width of the cells on the two sides (§3) | Runs with `fluv_route = 1`. Until then the divisor was the mean depth of the two sides × their mean velocity, which carried less sand where the depth increases along the flow and made the bed upstream of a step wavy with a two-cell period (in the channel with a step of test/fluvroute, the sand that reached the bed below the step was 0.935 times that with `fluv_route = 0`; it is 0.994 times now). No change in a flow of uniform depth and velocity | | §152.9 |
 | 2026-12-24 | The fixation surface of inner bars (`f_fixation`) moves with the displacement of the prescribed bed motion (`fn_bedmotion`) (§3) | Runs that combine the fixation with a prescribed bed motion in which submerged cells subside by more than `fix_dzreset` (default 0.1 m). Until then the subsidence was counted as erosion, and the fixation degree of submerged fixed cells returned to 0 although nothing had been eroded (in configuration sub of test/fixation the fixation degree of the submerged bar was 0; now its mean is 0.838, as in the run without the subsidence). Dry cells and uplifts do not change | | §219 |
 | 2026-12-23 | At the edges of a seawall (`fn_seawall`, `seawall0`), sediment that moves along the bed (bed load, bank erosion, longshore and swash-zone transport by waves) stops, as at the levees of channels (§3) | Runs that combine a seawall with these processes. Until then the sediment passed the wall by the same formula as without a wall wherever the water level was above the ground behind the wall, even with no water flowing over the crest (in the bed-load configuration of test/wallsed the sediment on the landward side grew by 131 m³; now by 0). In the example tsunami_deposit, where a tsunami overtops the levee, the sand deposited on the lowland differs by 0.2 % or less | | §207 |
 | 2026-12-20 | The default way of measuring the free-face height in the window version of rockfall becomes the drop within the disc of radius r_c (default of `rf_iso` 1 → 2; rule 1 of [Rockfall and talus](#rockfall-and-talus-f_rockfall)) | Runs with the window version (`rf_rc` > 0) of rockfall (`f_rockfall`). Before, the drops to the window cells were converted to the distance r_c, and on a convex shoulder that steepens outward a slope descending diagonally read too high (on the plateau with a convex shoulder of test/rockfall, the upper contours of the collapsed plateau lie 0.76–0.97 m further in along the diagonals than along the axes; with the disc they differ by at most 0.16 m with direction). On the window version of the plateau of test/rockfall, the volume moved by rockfall goes from 2358.92 to 2371.45 m³ and the plateau top (z ≥ 9.5 m) from 225 to 221 cells. The neighbour version (`rf_rc` = 0) does not change | `rf_iso = 1` | §197.12 |

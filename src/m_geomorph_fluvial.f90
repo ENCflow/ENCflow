@@ -15,7 +15,8 @@ submodule(m_geomorph) m_geomorph_fluvial
   use m_swflow_enc, only : chn, bcs, bc_open_face, bc_neumann_cell, bc_inflow_nooutflow, &
                           slope_shear_on, slope_shear_factor, slope_shear_factor_e
   use m_swflow_enc, only : gv_edge   ! 家屋の空隙率の辺の通過率(水の辺の流量と同じ。§148.4)
-  use m_swflow_enc, only : m_swflow_enc_edge_flux   ! 辺の水の流量(fluv_route = 1。§152.3)
+  use m_swflow_enc, only : m_swflow_enc_edge_flux, m_swflow_enc_cell_flux   ! 辺の水の流量とセルの単位幅流量(fluv_route = 1。
+                                                    !   §152.3・§152.8)
   use m_util, only : rtoa
   use m_secflow, only : secflow_ratio   ! 平衡二次流の横断流速比 r = N* h κ(§84.3)
   implicit none
@@ -147,7 +148,8 @@ module subroutine init_fluvial(gm, p, g, list)
                     // "(the wave-driven bed load is not carried by the water edge flux)")
     end if
     call par_info("geomorph: bed load routed along the water edge fluxes (fluv_route = 1): " &
-                  // "q_b / q_w x the edge discharge, direction corrections on the geometric pass widths")
+                  // "q_b / q_w x the edge discharge (q_w: mean of the unit discharges of the two cells), " &
+                  // "direction corrections on the geometric pass widths")
   end if
   if (list%f_secflow < 0 .or. list%f_secflow > 1) then
     call par_stop("list_geomorph: f_secflow must be 0(none) or 1(equilibrium)")
@@ -225,6 +227,8 @@ module subroutine init_fluvial(gm, p, g, list)
   allocate(gm%flv%voutrow(dcp%js:dcp%je), source = 0.0_real64)
   ! 二次流の横断流速比(帯±ハロ。有効時のみ)
   if (gm%flv%f_sec) allocate(gm%flv%rsec(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
+  ! 辺の水の流量に沿う配分で割る、セルの単位幅流量(帯±ハロ。有効時のみ。§152.8)
+  if (gm%flv%route) allocate(gm%flv%qc(dcp%ish:dcp%ieh, dcp%jsh:dcp%jeh), source = 0.0)
 end subroutine
 
 
@@ -302,6 +306,12 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
   if (gm%flv%f_sec) then
     call secflow_ratio(gm%sec, p, g, s%h, s%u, s%v, s%vv, gm%flv%rsec)
     call par_halo_cell(gm%flv%rsec)
+  end if
+
+  ! --- 辺の水の流量に沿う配分: セルの単位幅流量(自帯で評価 → ハロ交換。§152.8) ---
+  if (gm%flv%route) then
+    call m_swflow_enc_cell_flux(g, s, gm%flv%qc, gm%flv%rq)
+    call par_halo_cell(gm%flv%qc)
   end if
 
   ! --- ループ1: エッジの掃流砂フラックス(各成分の書き手は一意) ---
@@ -436,13 +446,15 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                   if (gm%flv%route) then
                     ! 辺の水の流量に沿う配分(§152.3): 移流の成分は q_b/q_w × 辺の水の流量 Q_k(浅水流の辺の流量。
                     ! 通過幅・開口・河道幅・家屋の空隙率を含む)。向きの補正(二次流・河床勾配)の成分
-                    ! dirp − ue/vve だけを幾何の通過幅で配り、通過幅係数をここで掛ける
+                    ! dirp − ue/vve だけを幾何の通過幅で配り、通過幅係数をここで掛ける。q_w は両セルの単位幅流量の
+                    ! 平均(route_q。水深が流れの向きに変わっても、定常の流れで Q_k / q_w が水の通る幅になる。§152.8)
                     gqx = qb * (dirp - ue / vve) * gm%flv%wl(k)
                     if (chn%have_frw) gqx = gqx * chn%frw(k, i+die(k), j+dje(k))
                     if (chn%have_fwd) gqx = gqx * chn%fwd(k, i+die(k), j+dje(k))
                     if (chn%have_gvw) gqx = gqx * gv_edge(s, i, j, in, jn)
                     if (wbr < 1.0) gqx = gqx * wbr         ! 破堤口の端。Q_k は開いた分の流量を既に含む
-                    gq = qb / max(hhe * vve, tiny(1.0)) * m_swflow_enc_edge_flux(i, j, in, jn) + gqx
+                    qwf = m_swflow_enc_edge_flux(i, j, in, jn)
+                    gq = qb / route_q(gm%flv%qc(i,j), gm%flv%qc(in,jn), qwf, gm%flv%rq(k)) * qwf + gqx
                   else
                     gq = qb * dirp * gm%flv%wl(k)
                   end if
@@ -609,7 +621,8 @@ module subroutine calc_fluvial(gm, p, g, s, dts)
                 qb = qbs * gm%flv%qbcoef
                 if (wfon) qb = qb * fadv
                 if (gm%flv%route) then
-                  gq = qb / max(hhe * vve, tiny(1.0)) * qwf   ! 面の水の流量は家屋の空隙率を含む
+                  ! 面の水の流量は家屋の空隙率を含む。割る流量は自セルの値
+                  gq = qb / route_q(gm%flv%qc(i,j), gm%flv%qc(i,j), qwf, gm%flv%rq(k)) * qwf
                 else
                   gq = qb * (ue / vve) * gm%flv%wl(k)
                 end if

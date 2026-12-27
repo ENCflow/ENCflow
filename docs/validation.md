@@ -421,6 +421,7 @@
 | 風化がつくる土層と、定常の斜面 | 解析解 | 土層の厚さ 1.6e-15。定常の斜面で土層の厚さ 0.12 %、曲率 1.1 % | [test/hillsoil](../test/hillsoil/README.md) |
 | 石灰岩の溶食 | 水の量から決まる解析値 | 5.5e-8 以内(たまった水の量が変わる構成は 1.2e-6) | [test/dissol](../test/dissol/README.md) |
 | 急勾配の礫床の掃流砂量(抵抗の分割) | 芦田・道上の式 | 0.9993〜1.0004 倍 | [test/taupart](../test/taupart/README.md) |
+| 掃流砂の配り方(深くなる水路・まっすぐな水路) | 等流の流砂量から決まる堆積の量。断面の形が変わらないこと | 段の下の堆積 1.03 倍。横へ動いた砂(rms)は、水の流量に沿う配り方で 0.6 cm、幾何の通過幅の配り方で 5.0 cm | [test/fluvroute](../test/fluvroute/README.md) |
 | 粒径の混ざった河床の粗粒化(アーマー化) | 静的アーマーの理論、芦田・道上の粒径階ごとの式 | 河床の低下量は一致。流れ出る土砂の量 1.0007〜1.0008 倍 | [test/bedmix](../test/bedmix/README.md) |
 | 等流の水路の浮遊砂 | 平衡濃度の式・濃度が平衡に近づく速さ | 平衡濃度 1.5e-6 以内。近づく速さは離散の式と一致し、連続の解より 1.0〜1.2 % 速い | [test/suspend](../test/suspend/README.md) |
 | 砂の巻き上げの式と濃度の鉛直分布(速い流れ・川) | 平衡濃度の式・濃度が平衡に近づく速さの離散の予測 | 平衡濃度 5.1e-6 以内、近づく速さ 3.7e-4 以内。式そのものは実験と比べていない | [test/suspbeta](../test/suspbeta/README.md) |
@@ -453,7 +454,6 @@
 - [test/repose](../test/repose/README.md) — 砂山が崩れて止まる勾配が、安息角を超えない
 - [test/bedfines](../test/bedfines/README.md) — 河床の細粒分の収支が合う
 - [test/sedfeed](../test/sedfeed/README.md) — 流入口から足す土砂の収支が合う
-- [test/fluvroute](../test/fluvroute/README.md) — 水の流れに沿わせた掃流砂が、市松模様の振動を育てない
 - [test/dbmix](../test/dbmix/README.md) — 土石流と混合粒径を組み合わせ、粒径階ごとの収支が合う
 - [test/gvsed](../test/gvsed/README.md) — 家屋の空隙率のあるセルで、土砂と水の収支が合う
 - [test/wash](../test/wash/README.md) — 雨滴と表面の流れによる侵食で、土砂の量が保たれる

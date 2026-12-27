@@ -438,6 +438,7 @@ landforms.
 | Soil produced by weathering, and a steady hillslope | Analytical solution | Soil thickness 1.6e-15. On the steady hillslope 0.12 % for the soil thickness and 1.1 % for the curvature | [test/hillsoil](../../test/hillsoil/en/README.md) |
 | Dissolution of limestone | Analytical values set by the amount of water | Within 5.5e-8 (1.2e-6 in the set-up whose ponded water changes) | [test/dissol](../../test/dissol/en/README.md) |
 | Bed load on a steep gravel bed (partitioning of the resistance) | Formula of Ashida and Michiue | 0.9993–1.0004 times | [test/taupart](../../test/taupart/en/README.md) |
+| Distribution of the bed load (a channel that becomes deeper, a straight channel) | Amount of deposit that follows from the uniform-flow transport rate; the cross-section keeps its shape | Deposit below the step 1.03 times. Sand moved sideways (rms): 0.6 cm when it follows the water flux, 5.0 cm with the geometric passage widths | [test/fluvroute](../../test/fluvroute/en/README.md) |
 | Coarsening of a bed of mixed grain sizes (armouring) | Theory of static armour, class-wise formula of Ashida and Michiue | Lowering of the bed agrees. Sediment outflow 1.0007–1.0008 times | [test/bedmix](../../test/bedmix/en/README.md) |
 | Suspended sediment in a uniform channel flow | Equilibrium concentration, rate of approach to equilibrium | Equilibrium concentration within 1.5e-6. The rate of approach matches the discrete formula and is 1.0–1.2 % faster than the continuous solution | [test/suspend](../../test/suspend/en/README.md) |
 | Pickup formulas of sand and the vertical concentration profile (fast flows, rivers) | Equilibrium concentration formula, discretised prediction of the rate of approach to it | Equilibrium concentration within 5.1e-6, rate of approach within 3.7e-4. The formulas themselves are not compared with measurements | [test/suspbeta](../../test/suspbeta/en/README.md) |
@@ -470,7 +471,6 @@ Cases that only check conservation or a property.
 - [test/repose](../../test/repose/en/README.md) — A collapsing sand cone stops at a slope no steeper than the angle of repose
 - [test/bedfines](../../test/bedfines/en/README.md) — The balance of fine sediment in the bed closes
 - [test/sedfeed](../../test/sedfeed/en/README.md) — The balance of sediment fed at the inflow closes
-- [test/fluvroute](../../test/fluvroute/en/README.md) — Bed load routed along the water flow does not grow a checkerboard oscillation
 - [test/dbmix](../../test/dbmix/en/README.md) — The balance of each grain size closes when debris flow and mixed grain sizes are combined
 - [test/gvsed](../../test/gvsed/en/README.md) — Sediment and water balances close in cells with building porosity
 - [test/wash](../../test/wash/en/README.md) — Erosion by raindrops and sheet flow conserves sediment
