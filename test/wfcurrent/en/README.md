@@ -233,6 +233,9 @@ lateral Neumann sides (mirror cells; specific to ENCflow) gives the same solutio
 
 **10. Restart** (`Run.sh`). `state.dat`, `swflow_enc.dat` and `wavefield.dat` in `save_rt/` and `E9998.bil`,
 `v9998.bil` and `Wr9998.bil` in `result_rt2/` of rt1 → rt2 are identical byte for byte to the straight run (`save_all/`, `result/`).
+In addition, the distributions written at the time of the restart (90 s; the next update of the waves is at 120 s; number 0000 in
+`result_rt2/`) are identical byte for byte to those written at the end of the first part (number 9998 in `result_rt1/`) for all 12
+quantities of the water level, the velocities and the wave output (E, u, v, Wh, Wa, Wu, Wb, Wfx, Wfy, Wsx, Wsy, Wr).
 
 **11. Invalid setting** (`Run.sh`). `wf_flow = 3` stops with the message "wf_flow must be 0".
 
@@ -275,8 +278,8 @@ tolerance ±5 % on the beach; dashed: ±2 % for flat). (d) Longshore current of 
 | mix | Wnu difference ÷ max ν_w / integral ratio / peak reduction / spread | 2.9e-7 / 1.0055 / 3.2 % / +3.7 % | 1e-4 / ±2 % / 1 to 30 % / 2 % |
 | rot, rotdiff | Water-level difference / v difference | 4.10e-6, 8.08e-6 m / 1.00e-4, 9.25e-5 m/s | 1e-4 m / 2.29e-4, 2.21e-4 m/s |
 
-- The four regression files agree with the reference in every digit, the six restart files are identical byte for byte,
-  and `wf_flow = 3` stops.
+- The four regression files agree with the reference in every digit, the six restart files and the 12 distributions at the
+  time of the restart are identical byte for byte, and `wf_flow = 3` stops.
 - The slope ratio K is 0.1766 at the offshore end (x = 985 m, h = 1.44 m) and 0.1834 at the shoreward end (x = 1095 m,
   h = 0.32 m); the shallower, the closer to the shallow-water limit 0.1858 of Bowen et al. (Figure 2 (d)).
 - In flat the friction of the undertow carries 23 to 24 % of the set-up gradient. The GLM velocity $`u^L`$ is 4e-7 m/s and

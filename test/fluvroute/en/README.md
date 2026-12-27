@@ -12,8 +12,8 @@ sediment volume. The rules are in "Distribution of the bed load over the 8 direc
 [Sediment and landform change](../../../docs/en/users_guide/geomorph.md) and in §3 of
 [the sediment transport supplement](../../../docs/en/users_guide/sediment.md).
 
-In the uniform flow, the difference between the 60-minute bed changes is 3.0e-4 m in the stretch without the inlet and
-the downstream end (the bed change itself is 1.1 mm on average). In the steep valley, the rms of the 2nd difference of the
+In the uniform flow, the difference between the 60-minute bed changes is 2.0e-4 m in the stretch without the inlet and
+the downstream end (the bed change itself is 1.2 mm on average). In the steep valley, the rms of the 2nd difference of the
 valley floor after 2 hours, in the stretch without the inlet and the downstream end, is 0.0422 m with the former split and
 0.0018 m with the split along the edge water fluxes. Near the two ends, the per-column rms reaches 0.10 m on the inlet side
 and 0.03 m on the downstream side even with the split along the edge water fluxes. The closed box conserves the sediment
@@ -80,7 +80,7 @@ q_w = h_e\,|\mathbf{V}|_e
 
 In both cases the bed moves by the Exner equation[^exner25] $`(1 - \lambda)\,A\,\Delta z = -\Delta t \sum_k G_k`$.
 
-**Agreement in uniform flow.** In a flow that is uniform across, the edge water flux is proportional to the projection
+**Agreement in uniform flow.** In a uniform flow (depth and velocity the same everywhere), the edge water flux is proportional to the projection
 of the flow direction and the passage width (when the diagonal passage width of the shallow-water flow `p_diagratio` and
 that of the bed load `fluv_diagratio` have the same default value). The two splits then give the same flux, and the bed
 change should agree (check 1).
@@ -181,16 +181,16 @@ smaller than the output rounding (1e-4 m) become 0 and are drawn at the bottom. 
 
 | Check | Configurations | Value | Result |
 |---|---|---|---|
-| 1 | uni0, uni1 | largest difference 3.0e-4 m (columns 21–55), mean size of the bed change 0.0011, 0.0011 m | pass |
+| 1 | uni0, uni1 | largest difference 2.0e-4 m (columns 21–55), mean size of the bed change 0.0012, 0.0012 m | pass |
 | 2 | cross0, cross1 | rms 0.0422 m (0), 0.0018 m (1) | pass |
 | 3 | box1 | $`\sum (z - z_0)`$ = −4.9e-13 m (relative 4.2e-13 to the sum of absolute values, 1.180 m), largest change 0.0042 m | pass |
 
-- Outside the check-1 window of uni, the difference between the two splits is larger: up to 2.3e-2 m near the inlet
-  (columns 2–5) and 7.9e-3 m at the downstream end (column 60) (Figure 3 (b)). Near the inlet there is the transient of the
+- Near the inlet of uni (columns 2–5), the difference between the two splits reaches 2.3e-2 m (Figure 3 (b)). At the
+  downstream end (column 60) it is 3.0e-4 m. Near the inlet there is the transient of the
   capacity feed; the bed rises by up to 0.019 m in the mean of the 9 rows (column 4) and by 0.063 m (0) and 0.086 m (1) in
-  single cells. Inside the window, both fall by 0.0011 m on average.
-- The capacity feed of uni supplies 2798.46 and 2789.77 m³, and the net outflow through the open boundaries
-  (out − in) is −170.26 and −186.07 m³ (screen output; negative means deposited in the domain).
+  single cells. Inside the window, both fall by 0.0012 m on average.
+- The capacity feed of uni supplies 2798.30 and 2789.66 m³, and the net outflow through the open boundaries
+  (out − in) is −104.93 and −118.26 m³ (screen output; negative means deposited in the domain).
 - The oscillation of the former split (cross0) lies in about 220 m from the inlet (columns 2–11; per-column rms
   0.03–0.22 m) and in about 120 m before the downstream end (columns 95–99; 0.03–0.23 m); the floor between them is smooth
   (Figure 2 (c)). Columns 5–11 give 99.9 % of the sum of squares of the window rms. The window rms keeps growing:
@@ -213,6 +213,10 @@ smaller than the output rounding (1e-4 m) become 0 and are drawn at the bottom. 
   by the geometric passage widths as before.
 - Agreement in uniform flow holds only when `fluv_diagratio` and `p_diagratio` have the same value. With different values,
   the advective part of `fluv_route = 1` follows the water split (`p_diagratio`).
+- The biases of the two splits in flows whose depth changes from place to place (0 makes sand drift toward the deep side
+  where the depth varies across the flow; 1 carries less sand where the depth increases along the flow) are not examined
+  here. Their magnitudes are given under "Distribution of the bed load over the 8 directions" in
+  [sediment and landform change](../../../docs/en/users_guide/geomorph.md#bedload-f_fluvial).
 - It cannot be combined with wave-driven bed load (`f_wfsed = 1`): bed load carried by waves does not follow the water
   flux, so the run stops at initialisation.
 - The default is the former 0. Making 1 the default changes the results of every test and example that uses bed load, so

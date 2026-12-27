@@ -269,23 +269,45 @@ concentrates in the channel width and changes the riverbed there
 ([the channel chapter](channel.md)). Bed load is never carried onto a neighbouring cell whose
 ground is above the water surface (a bank face), and a dry cell never supplies bed load (§84.2).
 
-**Distribution of the bed load over the 8 directions (fluv_route).** By default the bed load is distributed over the
-8 directions by the projection of the flow direction on each edge and the geometric pass widths (`fluv_diagratio`),
-without looking at which edges the water actually passes. The 8-direction flow can gather water into a diagonal chain
-of deep cells (cells of the same parity); the bed load is then sent through the axis edges to the shallow cells beside
-the chain, where it deposits, and the deep chain gets deeper, a positive feedback. In steep rivers (Froude number
-0.7-0.9) whose inflow or valley floor is uneven across the section, a checkerboard bed oscillation with a two-cell
-period grows from the inlet or on the top of a delta (it does not occur with 4-direction flow, `p_diagratio = 0`;
-§152.3). With `fluv_route = 1` the advective part is distributed along the water edge fluxes of the shallow-water
-solver (q_b/q_w × the edge discharge, q_w = h|V|), and only the bed-slope and secondary-flow direction terms on the
-geometric pass widths. In a flow uniform across the section the bed changes of the two distributions differ little
-(when `fluv_diagratio` and `p_diagratio` have the same default value; in [test/fluvroute](../../../test/fluvroute/en/README.md)
-the largest difference is 0.3 mm against a mean bed change of 1.1 mm, excluding the inlet and the outlet), and in the steep
-valley the oscillation hardly grows away from the inlet and the outlet (near both ends second differences remain, and the
-bed just upstream of the outlet falls in steps of two cells). It also keeps sand from reaching the shallow bank at the
-edge of a channel without the water and building the bank up to the surface ([cap on the edge depth](dry_head_cap.md#4-limits-of-3)
-§4, "Edges of a channel where sand is deposited"). It cannot be combined with the wave-driven bed load (`f_wfsed = 1`).
-The default is 0.
+**Distribution of the bed load over the 8 directions (fluv_route).** There are two ways to distribute the bed load over
+the edges in the 8 directions. Both have a bias, so in a run that looks at how sand spreads sideways, as at bars, river
+mouths and valley floors, run both and check that the result you look at does not change. The default is 0.
+
+- **0 (default)**: projects the direction of the cell velocity on each edge and multiplies by the geometric pass width
+  (`fluv_diagratio`). It does not look at which edges the water actually passes.
+  - **Where the depth varies across the flow, sand drifts toward the deep side.** This happens even where the flow does
+    not bend, because the direction of the cell velocity is tilted toward the deep side of the direction of the discharge
+    ([ENC grid §4](encgrid.md#4-reconstruction-of-the-cell-velocity)). In a trial with a straight river along the grid
+    (60 m wide, a parabolic section 2 m deep in the middle, slope 0.002, 5 m grid), the bed, whose cross-section should
+    keep its shape, fell by 5–10 cm in the 2 rows next to the bank and rose by 2–4 cm in the middle part in 1 hour
+    (without the bed-slope term). On a 2.5 m grid the change in the middle part falls to 2 cm or less, but the 2 rows next
+    to the bank still fall by 6–9 cm. The bias makes it harder for sand to spread out of the channel. The pair
+    `f_hcap_upwind = 3` and `f_dry_head_cap = 5` in &list_enc reduces it to 40 %.
+  - **In steep rivers a checkerboard oscillation with a two-cell period can grow.** The 8-direction flow can gather water
+    into a diagonal chain of deep cells (cells of the same parity); the bed load is then sent through the axis edges to
+    the shallow cells beside the chain, where it deposits, and the deep chain gets deeper. At Froude numbers of 0.7–0.9,
+    where the inflow or the valley floor is uneven across the section, it grows from the inlet or on the top of a delta
+    (it does not occur with 4-direction flow, `p_diagratio = 0`; §152.3).
+- **1**: distributes the advective part along the water edge fluxes of the shallow-water solver (q_b/q_w × the edge
+  discharge, q_w = the mean depth of the two sides × their mean velocity), and only the bed-slope and secondary-flow
+  direction terms on the geometric pass widths. The drift of sand toward the deep side falls to 10 % of that with 0 in the
+  straight river above (30–50 % in rivers oblique to the grid), and the oscillation in steep rivers hardly grows away
+  from the inlet and the outlet ([test/fluvroute](../../../test/fluvroute/en/README.md)). It also keeps sand from reaching the shallow
+  bank at the edge of a channel without the water and building the bank up to the surface
+  ([cap on the edge depth](dry_head_cap.md#4-limits-of-3) §4, "Edges of a channel where sand is deposited").
+  - **Where the depth increases along the flow, less sand is carried.** On an edge where the depth changes, the mean
+    depth × the mean velocity is larger than the actual discharge per unit width. In a trial with a channel that has a
+    step from a depth of 1.7 m to 5.7 m, 4–7 % less sand than with 0 reached the foot of the step (13–16 % without the
+    bed-slope term), and on a 10 m grid the bed upstream of the step became wavy from cell to cell with an amplitude of
+    6 cm.
+  - **Use it together with the bed-slope term (`fluv_slope = 1`).** Without the term, a sand front that advances into
+    deep water (such as the brink of a delta) advances unevenly from row to row. In the same channel (90 m wide, 5 m
+    grid), the position of the front differed between the rows by 27 m without the term (4 m with 0), and by 4 m for both
+    with the term.
+  - It cannot be combined with the wave-driven bed load (`f_wfsed = 1`).
+
+In a uniform flow (depth and velocity the same everywhere) the two distributions are the same (when `fluv_diagratio` and
+`p_diagratio` have the same default value).
 
 **Cap of the shear on climbing steps (fluv_stepcap).** With `fluv_stepcap = 1`, on edges where the flow climbs a step higher than half the depth of the
 supplying cell (such as a deep pool in front of the crest of a dam or weir), the edge shear is
@@ -1871,6 +1893,10 @@ in [Bedrock incision](#bedrock-incision-by-flowing-water-f_rockinc), and the che
   more than twice that with 8 neighbours (22 % against 9 % on the 5 m grid;
   [examples/debris_fan](../../../examples/debris_fan/en/README.md)). Check how the results depend on the grid by
   comparing them with runs that change the grid spacing and orientation.
+- **Both ways of distributing the bed load over the 8 directions have a bias**: the default `fluv_route = 0` drives sand
+  toward the deep side where the depth varies across the flow (banks, edges of a channel), and 1 carries less sand where
+  the depth increases along the flow. When you look at how sand spreads at bars or river mouths, run both and compare
+  ([Bedload](#bedload-f_fluvial), "Distribution of the bed load over the 8 directions").
 - **An underwater channel that gathers the flow is dug narrower and deeper than in reality**: a cell that has been dug deeper
   draws more flow and is dug faster. There are three reasons why the channel does not widen, and settings remove two of them. The first
   is an error of the computation: the transport of the suspended sediment mixes the sand with the neighbouring rows, so the rows at the

@@ -10,7 +10,8 @@
 # 格子)・param_mix(砕波による水平混合 wf_break_visc)は Check_wfcurrent.py の検定のみ
 # (reference 非依存)。param_rt1 → param_rt2
 # の再開の継続が通し計算(param.txt)と state.dat・swflow_enc.dat・wavefield.dat・最終分布で
-# バイト一致すること、param_bad(wf_flow = 3)が停止することを確かめる
+# バイト一致すること、再開の直後(次の波の更新より前)に書く分布が前半の終わりの分布とバイト一致
+# すること、param_bad(wf_flow = 3)が停止することを確かめる
 # wavefield.csv は収支の残差・反復回数の列を含む全列を照合する
 sdir=$(dirname "$(readlink -f "$0")")
 export FILES=${FILES:-"Log.txt E9998.txt v9998.txt wavefield.csv"}
@@ -44,6 +45,12 @@ for f in save_all/state.dat:save_rt/state.dat save_all/swflow_enc.dat:save_rt/sw
     cmp -s "$a" "$b" || { echo "ERROR: restart continuation differs from the straight run: $b" >&2; exit 1; }
     echo "  ok   restart continuation matches the straight run: $b"
 done
+# 再開の直後の分布(90 s。波の更新 60 s と 120 s の間)= 前半の終わりの分布
+for v in E u v Wh Wa Wu Wb Wfx Wfy Wsx Wsy Wr; do
+    cmp -s result_rt1/${v}9998.bil result_rt2/${v}0000.bil \
+        || { echo "ERROR: the first output after the restart differs from the last one before it: $v" >&2; exit 1; }
+done
+echo "  ok   first output after the restart matches the last one before it (E u v Wh Wa Wu Wb Wfx Wfy Wsx Wsy Wr)"
 
 rm -rf result_bad
 if ./encflow param_bad.txt > Screen_bad.log 2>&1; then
