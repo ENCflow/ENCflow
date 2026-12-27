@@ -374,9 +374,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "6175f32d54a370fea3353da2ea5ff0b5bea12e7cb8d3f36de002a4163fa08126",
-      "target_sha256": "1333669190556dad6604f8d44e81c633c27808d1e987111d9e36a9c0f62b5c83",
-      "reviewer": "Claude (Claude Code session; compared the merged pair: the bed-load routing paragraph of the work branch and the slide min Fs wording of main)",
+      "source_sha256": "fa74d46f9e703f8f52e10ccb5461547ea3cf9f49dec8c255949479f8b9ad8766",
+      "target_sha256": "a24e8ac138bf4bc947f0e1493c8aa5cc28c9011fc2b76f34ed4a3a93a70c58ed",
+      "reviewer": "Claude (Claude Code session; compared the changed passages on fluv_route: the divisor q_w, sand amount at the step, bias in oblique rivers, limits)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -581,9 +581,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "125e6f7497d1c7a76824df78de58d8882fb0f2c97eaaf567a19a1b9f368224a2",
-      "target_sha256": "5b2c1a27264be6abf00856d8706b38c95f80e6659c4bc50dfbd55ffc93e820dc",
-      "reviewer": "Claude (Claude Code session; compared the numbers of the uniform-flow configurations of test/fluvroute in both languages)",
+      "source_sha256": "3ab91c6c2e39c2fbc29c8c713047d02db156a2c03055b355d8e1bd0ed83d2b86",
+      "target_sha256": "83900d4bd136f18e3c592d25311f76c843096539d4ab398eca4cc6b07bf7792d",
+      "reviewer": "Claude (Claude Code session; compared the changed passages of section 3 on q_w, the row of the test case and the new row of the table of changed results)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -752,9 +752,9 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "14850ad8b8a84054975a41bbb0c9f150f30665b820b93df66d0637ee516d478d",
-      "target_sha256": "e932e974a2dfbb79df1c557dfe92934f7daf1bc934d8220b624f8e471417667b",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "c67b56e6ef21f0206696cee25a0d9997972e50518f5914a5c6e1f7e128e10aa3",
+      "target_sha256": "d4eb2acec4cc7b7b3683f95f4ae8c22b9f06b2b458d82183916cf2e30d168a72",
+      "reviewer": "Claude (Claude Code session; compared the new row of the bed-load distribution and the removed item)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -7421,9 +7421,9 @@
     {
       "source": "test/README.md",
       "target": "test/README.en.md",
-      "source_sha256": "f8d085ca510c279ddd13b4d9f7550726e042fd3164b1ce9321cd4a6bff9a0097",
-      "target_sha256": "fc4f0014bce8fb5cbf16fcccb1afa34632388c797937f49d9013ff5d0d368145",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "e937307c6b12cafdabb42b417d7cc4b9635b345496439649791ca81f1c43f66b",
+      "target_sha256": "d964ff741e1e113014e1b92dda7980424856a0c27dc1cf47419c35c90d6be17d",
+      "reviewer": "Claude (Claude Code session; compared the changed row of fluvroute)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -8978,27 +8978,36 @@
     {
       "source": "test/fluvroute/README.md",
       "target": "test/fluvroute/en/README.md",
-      "source_sha256": "0b9e4c84b0358cd190bd5889f0a3bd7cf74cb246c11bb68645e6fb4869c12556",
-      "target_sha256": "5f2cf4d2fb7bfbc4c279ddf6ced66ecd6da9c96d73c6a1752bfa7bbd7f312e76",
-      "reviewer": "Claude (Claude Code session; compared the numbers of the uniform-flow configurations of test/fluvroute in both languages)",
+      "source_sha256": "365f6c1f9ee30b0c187c12458261bc7a71d2c2cefb668e5c54421e8f434b64a2",
+      "target_sha256": "56c4bb14f1df5ed6d6fcf6899278bf83e0dcbdafc74707bdc06e89c10e23ba8a",
+      "reviewer": "Claude (Claude Code session; compared the whole page: setup, theory, criteria, values, limitations, how to run)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/fluvroute/figs/result_cross.webp",
       "target": "test/fluvroute/en/figs/result_cross.webp",
-      "source_sha256": "e02a5b3fde23625c664b5b80487234a67f1dd23f988d6b0b54ce52cac66fc92d",
-      "target_sha256": "23805b7fddf962bfa9b65a744de978be6b02c33ed8b305443882447e049d99d3",
-      "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
+      "source_sha256": "7e3b7aa68cfbba25dca65070ab01b06bdc70bccb85ab6a2819faf18a325446d2",
+      "target_sha256": "186280b23a2c1a65e4933dd287c782948e84b23a743aac10c5e4bee48ba9eb07",
+      "reviewer": "Claude (Claude Code session; same script and data; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-04"
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "test/fluvroute/figs/result_depth.svg",
+      "target": "test/fluvroute/en/figs/result_depth.svg",
+      "source_sha256": "328602936194833d68bf75ea825a5b0d727bebc46eadc3ce9c37e6afee7891c8",
+      "target_sha256": "77de504c007a2ab09ec8f5e88b2cee1b441b2a97d59ffebe9864d731ec1a24c0",
+      "reviewer": "Claude (Claude Code session; same script and data; labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/fluvroute/figs/result_uni_box.webp",
       "target": "test/fluvroute/en/figs/result_uni_box.webp",
-      "source_sha256": "140d8b70420fe8b1a72ce7699c33fb80f2245a32b6f39824c86ab80204ec1b24",
-      "target_sha256": "441dc3a0fa479f81f3c6c8e9e1ac7e3b92087361681a22bb11d655ab3fef4a81",
-      "reviewer": "Claude (Claude Code session; looked at both figures side by side)",
+      "source_sha256": "c70ac69832f0a9d0f9a90c022fc4da70b87f691ad8801ba4878bd90fcb62197d",
+      "target_sha256": "09c920f029cdc9b74d1ad2c1be58bdd59be5c15e8b12b59b8cb8ce2e530d3df6",
+      "reviewer": "Claude (Claude Code session; same script and data; labels compared)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -9010,6 +9019,15 @@
       "reviewer": "Figure drawn by the case's Fig.py (ja/en); both versions viewed by the main session; renamed on 2026-12-16 to the lossless WebP with the same pixels as the reviewed PNG (developer.md §34.14), not reviewed again",
       "method": "assistant",
       "reviewed_on": "2026-12-04"
+    },
+    {
+      "source": "test/fluvroute/figs/setup_depth.svg",
+      "target": "test/fluvroute/en/figs/setup_depth.svg",
+      "source_sha256": "a722aa41570ef2d95494b6790b2aa28bf77cb370a979449ae0873bdcd59a07b6",
+      "target_sha256": "0b6c91e8bd87783eeb14082df882bd7e1627400439c7ca19c5c636c248e5cfee",
+      "reviewer": "Claude (Claude Code session; same script and data; labels compared)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/fluxline/README.md",
@@ -11984,20 +12002,20 @@
     {
       "source": "test/wallsed/README.md",
       "target": "test/wallsed/en/README.md",
-      "source_sha256": "e1032030399d99b89a1b70afb0e7f20a907f39bac0938af21b767488caedd53e",
-      "target_sha256": "b7f3a46e897c718b47c4fce3f8dd217aeb23cda6032be925c3e7f8670916fdc4",
-      "reviewer": "Claude (Claude Code session; compared the merged paragraphs, tables and numbers of both languages)",
+      "source_sha256": "003a1b57c31657453f231fe715962c2426db877fb2b618af261e8baf49976249",
+      "target_sha256": "18a8edb91198e1f881003a4f02f8512f9506ccfeee75b3cb4c1e2614841dc9cd",
+      "reviewer": "Claude (Claude Code session; compared the changed values of the route configuration)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/wallsed/figs/result.webp",
       "target": "test/wallsed/en/figs/result.webp",
-      "source_sha256": "f3ba1d8485d87fb0fb1822c74cf82ae3f5edd288f5e6df160e653cb4cd562162",
-      "target_sha256": "d610f0e4c0eca0aeb923ef3488cb7adf3fd21b90f95094ba504a99e269a32de9",
-      "reviewer": "Claude (Claude Code session; both figures drawn by the same Fig.py from the same results and looked at)",
+      "source_sha256": "3ae98da0f618ab116b11ca36e2235e068f74b02be552fae8fa3bf5cbacd120a3",
+      "target_sha256": "6d005a458ae4ef5e5bbbed0011085dd551d8f0c6ee326c3c5783da4755aed413",
+      "reviewer": "Claude (Claude Code session; same script and data; labels compared)",
       "method": "assistant",
-      "reviewed_on": "2026-12-24"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/wallsed/figs/setup.webp",
