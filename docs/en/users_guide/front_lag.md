@@ -33,7 +33,7 @@ recorded in docs/developer.md §191.5 and §194.
 - In the field-scale examples, the spread of the flood and its arrival times hardly change with `f_front_velocity`.
   At laboratory scale, setting `f_front_velocity = 1` and making the time step smaller reduces the lag (3 % at a
   Courant number of 0.14). On a bed with friction, the advection setting `f_advection_diagonal = 1` also removes most
-  of the lag. Use one or the other of the two, not both.
+  of the lag in most cases. Use one or the other of the two, not both.
 
 **Contents**
 
@@ -116,10 +116,10 @@ relative to the distance $`X`$ the reference front has travelled from the dam.
 | Scale | $`n`$ | $`X`$ | $`\Phi`$ | HLL (second order) | HLL (first order) | ENCflow (default) | ENCflow (`f_front_velocity = 1`) | ENCflow (`f_advection_diagonal = 1`) |
 |---|---|---|---|---|---|---|---|---|
 | Laboratory | 0 | 2.50 m | 0 | −2.7 % | −8 % | −34 % | −20 % | −19 % |
-| Field | 0 | 2,500 m | 0 | −6 % | −11 % | −32 % | −21 % | −24 % |
-| Field | 0.002 | 1,740 m | 0.016 | 0.0 % | −0.6 % | −15 % | −5 % | −8 % |
+| Field | 0 | 2,500 m | 0 | −6 % | −11 % | −32 % | −21 % | −26 % |
+| Field | 0.002 | 1,740 m | 0.016 | 0.0 % | −0.6 % | −15 % | −5 % | −9 % |
 | Laboratory | 0.01 | 1.87 m | 0.016 | −0.6 % | −1.1 % | −17 % | −3 % | −3 % |
-| Field | 0.005 | 1,380 m | 0.08 | +0.6 % | +1.3 % | −7 % | −2 % | +0.6 % |
+| Field | 0.005 | 1,380 m | 0.08 | +0.6 % | +1.3 % | −7 % | −2 % | −0.9 % |
 | Laboratory | 0.03 | 1.40 m | 0.11 | −0.2 % | +0.5 % | −5 % | −0.2 % | −0.2 % |
 | Field | 0.01 | 1,080 m | 0.25 | +1.2 % | +2 % | −1.5 % | +0.3 % | +1.2 % |
 | Field | 0.03 | 650 m | 1.3 | +1.8 % | +5 % | +0.2 % | +0.2 % | +0.2 % |
@@ -209,10 +209,10 @@ lag (−34 %).
 The advection setting `f_advection_diagonal = 1` reduces the shortfall on the diagonal edges itself. It counts the
 momentum entering through the side faces with the water that the links crossing the face actually carry
 ([advection schemes](advection.md#81-values-chosen-for-a-purpose) §8.1), and uses no special rule for the front. On a
-bed with friction, as in the table of §3, it removes most of the lag, and the result is close to that of
-`f_front_velocity = 1`. The lag that remains on a frictionless bed is the step-shaped deviation above. Unlike with
-`f_front_velocity = 1`, a smaller time step does not reduce it (−21 % even with a quarter of the time step of the
-computation of §2).
+bed with friction it removes most of the lag in most rows of the table of §3, and the result is close to that of
+`f_front_velocity = 1` (at field scale with $`n`$ = 0.002 the lag only falls from −15 % to −9 %). The lag that remains
+on a frictionless bed is the step-shaped deviation above. Unlike with `f_front_velocity = 1`, a smaller time step does
+not reduce it (−21 % even with a quarter of the time step of the computation of §2).
 
 The variation with direction of the front of water spreading in a circle (configuration of
 [test/dryfront](../../../test/dryfront/en/README.md)) is 19.9 % with the default, 4.5 % with `f_front_velocity = 1` and

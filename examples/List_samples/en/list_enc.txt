@@ -247,10 +247,11 @@
                             !   of a bore or a hydraulic jump that does not
                             !   exist in reality appears. 1 greatly reduces both,
                             !   but it changes the results of almost every
-                            !   computation, and makes them worse in a
-                            !   one-cell-wide channel with corner cells and in
-                            !   narrow openings in a wall computed with
-                            !   f_opening_dynamic = 4. Use it with
+                            !   computation. It makes them worse in narrow
+                            !   openings in a wall computed with
+                            !   f_opening_dynamic = 4, and slightly increases
+                            !   the backwater in a one-cell-wide channel with
+                            !   corner cells. Use it with
                             !   f_govequation = 0, and not together with
                             !   f_front_velocity = 1 (test/obliquebore,
                             !   users_guide/advection.md section 8.1)

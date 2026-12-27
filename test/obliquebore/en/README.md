@@ -9,13 +9,13 @@ obliquely, and compares them with the solution. It judges the results of the adv
 lists the errors of the default (0) in the same tables.
 
 **With `f_advection_diagonal = 1`, both the speed of the bore and the flow behind it are close to the solution in every
-direction.** The speed differs from the solution by −0.7 to +1.4 %, and within one kind of flow it varies with the direction by
-0.3 to 1.4 %. With the default the difference is −5.7 to +1.6 %, and it varies by 2.0 to 7.1 %. The spurious flow along the
+direction.** The speed differs from the solution by −0.8 to +1.4 %, and within one kind of flow it varies with the direction by
+0.3 to 1.5 %. With the default the difference is −5.7 to +1.6 %, and it varies by 2.0 to 7.1 %. The spurious flow along the
 front that the default produces behind the bore (up to 17 % of the velocity behind it, for a bore moving into still water) is
-0.2 % or less.
+0.3 % or less.
 
 With either setting, an error remains in the bore that has a flow along its front. With `f_advection_diagonal = 1` the
-velocity along the front is off by up to 2.9 % ([Limitations](#limitations)).
+velocity along the front is off by up to 3.0 % ([Limitations](#limitations)).
 
 **Contents**
 
@@ -100,8 +100,8 @@ $`s_0`$, $`u_{n0}`$ and $`u_{t0}`$ are the values of the solution, and $`S`$, $`
 still water and the depth and the velocity behind it. The speed is the slope of a straight line fitted to the positions at every second
 from 4 to 10 s. The values behind the front are averages from 8 to 16 m behind it after 10 s.
 
-The tolerances are the largest errors with `f_advection_diagonal = 1` (1.4 % for the speed and the values behind the front; 0.7 %, 2.9 % and
-0.5 % for the velocity along the front; 1.4 % for the variation with the direction) plus a margin. For the configurations with
+The tolerances are the largest errors with `f_advection_diagonal = 1` (1.4 % for the speed and the values behind the front; 0.8 %, 3.0 % and
+0.5 % for the velocity along the front; 1.5 % for the variation with the direction) plus a margin. For the configurations with
 the default 0 the same values are printed but not judged. If they were, all three flows would fail.
 
 ## Results
@@ -117,9 +117,9 @@ The values on square cells are as follows (directions 0, 15, 30 and 45° in this
 
 | Flow | `f_advection_diagonal` | Speed of the front (%) | Depth behind the front (%) | Velocity along the front (% of the velocity behind the bore) |
 |---|---:|---|---|---|
-| `still` | 1 | +1.4, +1.2, +1.1, +1.0 | −1.1, −1.0, −0.9, −0.9 | 0.0, 0.0, −0.2, 0.0 |
+| `still` | 1 | +1.4, +1.2, +1.0, +1.0 | −1.2, −1.0, −0.8, −0.9 | 0.0, 0.0, −0.3, 0.0 |
 | `still` | 0 (default) | +1.6, +0.5, −1.6, −0.3 | −1.3, −0.3, +1.4, +0.1 | 0.0, −13.4, −17.5, 0.0 |
-| `along` | 1 | +0.7, +0.1, −0.7, −0.2 | −0.5, −0.2, +0.4, +0.1 | −1.3, −1.1, −2.9, −1.2 |
+| `along` | 1 | +0.7, 0.0, −0.8, +0.1 | −0.5, −0.2, +0.4, −0.2 | −1.2, −1.3, −3.0, −1.2 |
 | `along` | 0 (default) | +1.3, −1.2, −4.8, −5.7 | −1.1, +0.8, +4.0, +5.1 | +1.0, −8.5, −15.7, −3.8 |
 | `jump` | 1 | −0.2, −0.2, 0.0, −0.3 | −0.3, −0.2, −0.5, −0.2 | 0.0, +0.2, −0.5, +0.2 |
 | `jump` | 0 (default) | −0.3, −0.8, −1.5, −2.2 | −0.3, +0.1, +0.9, +1.7 | +0.6, −2.3, −4.7, −0.1 |
@@ -147,9 +147,9 @@ itself.
 
 | Configuration | `f_advection_diagonal` | Speed of the front (%) | Depth behind the front (%) | Velocity along the front (% of the velocity behind the bore) |
 |---|---:|---:|---:|---:|
-| 4 m × 2 m, 30° | 1 | −0.1 | −0.1 | +0.5 |
+| 4 m × 2 m, 30° | 1 | −0.1 | −0.1 | +0.6 |
 | 4 m × 2 m, 30° | 0 (default) | −3.3 | −1.7 | −2.8 |
-| 4 m × 2 m, 60° | 1 | +1.0 | −0.9 | +0.7 |
+| 4 m × 2 m, 60° | 1 | +0.9 | −0.9 | +0.8 |
 | 4 m × 2 m, 60° | 0 (default) | −1.8 | +0.3 | +5.4 |
 
 The run at 60° on 2 m × 4 m cells gives the same value in every cell as the run at 30° on 4 m × 2 m cells (east-west and north-south
@@ -158,11 +158,11 @@ swapped).
 ## Limitations
 
 - **In the bore that has a flow along its front, an error of 1 to 3 % remains in the velocity along the front** (`along`). The largest is
-  2.9 %, at 30°. About 1 % of it arises because the rules of the advection term that leave out values which do not represent the entering
+  3.0 %, at 30°. About 1 % of it arises because the rules of the advection term that leave out values which do not represent the entering
   water ([Advection schemes](../../../docs/en/users_guide/advection.md#44-when-the-upwind-value-does-not-represent-the-entering-water-walls-dry-cells-boundaries)
   §4.4) act a little at the front. With all of these rules switched off, 1.8 % remains (a run that is not part of `Run.sh`).
 - **The errors that remain do not shrink on a finer grid.** On cells of 1 m, the speed of the bore at 30° differs by +1.1 % for `still` and
-  −0.6 % for `along`, and the velocity along the front for `along` by 3.1 %, almost the same as on cells of 2 m (runs that are not part of
+  −0.7 % for `along`, and the velocity along the front for `along` by 3.2 %, almost the same as on cells of 2 m (runs that are not part of
   `Run.sh`). The errors of the default 0 remain in the same way (−1.5 %, −4.7 % and 16 % in the same order).
 - **A bore along a grid axis, too, travels 1.4 % too fast into still water.** This error does not depend on `f_advection_diagonal`, and it is
   about as large as that of the bore in [test/dambreak](../../dambreak/en/README.md).
@@ -194,7 +194,7 @@ reference.
 - [test/dambreak](../../dambreak/en/README.md): bores along a grid axis (comparison of the advection schemes)
 - [test/rectcell](../../rectcell/en/README.md): the circular dam break, and cells that are not square
 - [test/dryfront](../../dryfront/en/README.md): fronts advancing over a dry bed
-- [developer.md §251](../../../docs/developer/251.md) and [§252](../../../docs/developer/252.md): cause of the errors and derivation of the
-  formulas, and what the option contains
+- [developer.md §251](../../../docs/developer/251.md), [§252](../../../docs/developer/252.md) and [§256](../../../docs/developer/256.md): cause of
+  the errors, derivation of the formulas, what the option contains, and the weights for water that only passes through
 
 [^stoker]: Stoker, J. J. (1957) *Water Waves: The Mathematical Theory with Applications*. Interscience Publishers, New York.

@@ -158,11 +158,11 @@
     {
       "source": "docs/users_guide/advection.md",
       "target": "docs/en/users_guide/advection.md",
-      "source_sha256": "756cc01441e997e8fcb054c51f215c6f52c5c952557872a47141b7e478d8bece",
-      "target_sha256": "4945c0fdcdb3cfe9b1284145d1cb22959aafd794da86247ea62653cd5775fb62",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "1c4e76b8df1cb040294213663a785bf62ecfa5e3547f5c55cbceb4f4bebe8ecd",
+      "target_sha256": "15368c5e33d598f55d58948070774a3b97adad2a7379412ef98673f310196e4e",
+      "reviewer": "Claude (Claude Code session; read section 8.1, its figure and the row of 2026-12-27 in both languages, and compared the values with the results of the final build)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/advection_dispersion.md",
@@ -329,11 +329,11 @@
     {
       "source": "docs/users_guide/encgrid.md",
       "target": "docs/en/users_guide/encgrid.md",
-      "source_sha256": "40edaa9457bdbe2c5c5a8609510b2b2a5866f1bb9b8d29d2f548edfa1ca65c95",
-      "target_sha256": "c4ea77cd2d3178b39d42cd2b29dbd721728aaf8cc6f98b7383b7405d095c6218",
-      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
+      "source_sha256": "01f70ca3f47244bb974b8c25afd73701521406f0a646ddf54dc5250cec8429a6",
+      "target_sha256": "8aaa49e210abf6f3e435508cdb6bba6cfb6eb0d841ef74f2e4889521a46f33b7",
+      "reviewer": "Claude (Claude Code session; compared the values, signs and wording changed for the new weights of f_advection_diagonal = 1, both languages, against the results of the final build)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/forcing.md",
@@ -356,11 +356,11 @@
     {
       "source": "docs/users_guide/front_lag.md",
       "target": "docs/en/users_guide/front_lag.md",
-      "source_sha256": "2ac4c0d4493a573bcc99f534d19bb902fde2f47b1754a7edf689fe5887b2ad3c",
-      "target_sha256": "64cb579399e5df9a20e14ebc7c2e36720311bca2498c662ff9fe519ce1fba9b2",
-      "reviewer": "Claude (Claude Code session; compared the parts on f_advection_diagonal and test/obliquebore, sentence by sentence)",
+      "source_sha256": "c9afadd6baf34ceb7549a0305e1f698343c18912eb0dc2f7dbc5fc80a8933950",
+      "target_sha256": "19b9a055752940449d122d39ed1639dc5f9b0b1089e5275cb3573f81651a597a",
+      "reviewer": "Claude (Claude Code session; compared the values, signs and wording changed for the new weights of f_advection_diagonal = 1, both languages, against the results of the final build)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/geoinfo.md",
@@ -626,11 +626,11 @@
     {
       "source": "docs/users_guide/swflow.md",
       "target": "docs/en/users_guide/swflow.md",
-      "source_sha256": "e6d7d169dff8e52e3773e4e3ef68a5e113ae34e75747d9ddd42b95dd6d5432be",
-      "target_sha256": "776a9c9e83ce0c04e9a443bc9ebd21c766638ceeb5ec53ea60a40d863b3b63d9",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "e8e83a3768820e9c0f25a7f2c41b575547dae8aa3c592a0827b724c7941d7ae0",
+      "target_sha256": "5c45ee5722ed23bb56a3e2b47c0e85240308ba2c9c2ae4bdeb20bb72de49ad38",
+      "reviewer": "Claude (Claude Code session; compared the values, signs and wording changed for the new weights of f_advection_diagonal = 1, both languages, against the results of the final build)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/swi.md",
@@ -752,11 +752,11 @@
     {
       "source": "docs/validation.md",
       "target": "docs/en/validation.md",
-      "source_sha256": "a0aaa07b5ec6eb1dc37d1f183658f870b43a2150ce57f0dcc1c1313e94f28f6a",
-      "target_sha256": "b9f98a632883bbbd176a95b204e9476184668636a300182289cfaaa6a18f00de",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "871caddf83bb5dd485afb43831153813075b48490a51b868f51b1af15471f586",
+      "target_sha256": "740aa16945c6842a0c884c0b953631b3987f11cb9ee4bc9cea43e44cc750a6b5",
+      "reviewer": "Claude (Claude Code session; compared the values, signs and wording changed for the new weights of f_advection_diagonal = 1, both languages, against the results of the final build)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/windows.md",
@@ -815,11 +815,11 @@
     {
       "source": "examples/List_samples/list_enc.txt",
       "target": "examples/List_samples/en/list_enc.txt",
-      "source_sha256": "ac8d304c28247ef00c0cf8da52e7fc051a06c21513f3f99e37061560f664d606",
-      "target_sha256": "33040613293d69d45de0e069e278b7fd64376a7a7712ab7aff8019c59df38082",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "f22c0f3187f86ff283cad2c6fa617ac9a43172c327091c5742f2138b9a442329",
+      "target_sha256": "279786838d59a61ea0aa31e5228426dd2f72559270165a44a08db55044743f12",
+      "reviewer": "Claude (Claude Code session; compared the values, signs and wording changed for the new weights of f_advection_diagonal = 1, both languages, against the results of the final build)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/List_samples/list_evap.txt",
@@ -10184,11 +10184,11 @@
     {
       "source": "test/obliquebore/README.md",
       "target": "test/obliquebore/en/README.md",
-      "source_sha256": "b231a47d400ad2060f95f69486863e36865aea6baa740b7a37240cd3ea0df9d4",
-      "target_sha256": "054f777d4da5538bbafc0a8e4353cc2636d1b84efa43e271450ebb6b79befc94",
-      "reviewer": "Claude (Claude Code session; compared the whole page, sentence by sentence)",
+      "source_sha256": "75c1bbf5dcfe780c82716f9d10806653f710f7118750acee3b36b49c3bab2cfb",
+      "target_sha256": "2c53dd2a2b83f21e9ecf0663b5a550d1afb0d2e0b2ee91ec808470d2c64a0f62",
+      "reviewer": "Claude (Claude Code session; compared the values, signs and wording changed for the new weights of f_advection_diagonal = 1, both languages, against the results of the final build)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/overfall/README.md",
@@ -10382,11 +10382,11 @@
     {
       "source": "test/rectcell/README.md",
       "target": "test/rectcell/en/README.md",
-      "source_sha256": "262bc18139014754bae0c59bdfe4a003c638e127932afacbdc1c8da5d1b05122",
-      "target_sha256": "7d6f534a1a419be8b62ad445687fd3aa3bf7ed2aed0017f51d2beb116ba347d3",
-      "reviewer": "Claude (Claude Code session; compared the changed limitation, sentence by sentence)",
+      "source_sha256": "d9fa092bde3f99c8c70a5b8cef490f56cae11d9e21f218d4e855f9c80830dc19",
+      "target_sha256": "06fa136e59cb0f50e86a7379f835c17cc4be6c728efd3f76b664b5dc93a2c8c8",
+      "reviewer": "Claude (Claude Code session; compared the values, signs and wording changed for the new weights of f_advection_diagonal = 1, both languages, against the results of the final build)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/repose/README.md",
