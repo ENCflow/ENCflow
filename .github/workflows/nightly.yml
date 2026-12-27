@@ -14,6 +14,7 @@
 #                   1 つのジョブでは遅いランナーで GitHub の 1 ジョブの上限 360 分に迫るため。developer.md §10)
 #     bmi         : CSDMS bmi-tester 適合性+BMI 経由実行の逐次 reference 一致
 #                   +多格子(bmi_nest)・機能依存変数(bmi_vars)・ダム(bmi_dam)の受け入れ試験
+#                   +漂流する物体の見本(bmi_drift)と理論値の比べ
 #     gfortran-14 : gfortran 14 の既定のビルドの逐次で reference 全 28 ケースを照合(結果が gfortran の版に
 #                   よらないことの検査。developer.md §169)
 #     fast        : OPT = fast(-Ofast)のビルドの逐次で、ci.yml の MPI のジョブと同じ 49 ケース(FAST_CASES)を回す。
@@ -514,4 +515,11 @@ jobs:
           set -e
           . "$HOME/bmi-venv/bin/activate"
           cd test/bmi_dam
+          ./Run.sh
+      # 四角い物体の漂流の見本(bmi/python/drift_bodies.py)と理論値の比べ(developer.md §258)
+      - name: BMI sample of drifting bodies vs theory (bmi_drift)
+        run: |
+          set -e
+          . "$HOME/bmi-venv/bin/activate"
+          cd test/bmi_drift
           ./Run.sh
