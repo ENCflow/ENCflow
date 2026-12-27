@@ -848,7 +848,7 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   skewness for swell that is narrow in direction.
 - **When only a cross-shore profile is computed, make it one cell wide.** With a width of several
   cells along the shore, small differences between neighbouring cells grow even with side Neumann
-  edges, and storm waves can stop the run (after 6 to 10 hours in trial calculations with a width of
+  edges, and storm waves can stop the run (after 9 to 10 hours in trial calculations with a width of
   4 cells and waves 2 m high; [primer](coastal_sediment.md#encflow)).
 - Suspended sediment is carried by the Eulerian mean velocity, so where a shallow cell close to
   drying touches a deep cell, sediment can leave the shallow cell against the direction of the

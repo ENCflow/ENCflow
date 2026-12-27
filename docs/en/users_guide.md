@@ -173,6 +173,10 @@ such as rainfall, add its `fn_XXX` entry to `&list_sysparam`.
 - Settings in the **same file**: `fn_XXX="-"`
 - Settings in a **separate file**: `fn_XXX="filename"`
 
+Settings written in `&list_XXX` are read only if the matching `fn_XXX` is given
+(`&list_geoinfo` is the exception). No message tells you when it is missing, so
+if a change of settings changes nothing in the result, check `fn_XXX` first.
+
 ![Start small and add features as needed](../figs/config_structure_en.svg)
 
 *Left: a minimal setup with flat terrain. Right: adding rainfall. Leave out the settings for features you do not use.*

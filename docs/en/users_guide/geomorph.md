@@ -1328,7 +1328,9 @@ is read as a shoreline).
 - Use `f_wave_shadow = 1` to reduce the flux in the lee of submerged bars.
 - On a coast where the sand moves to the left as seen facing the sea, set `wave_bslp = 0`. The local slope term, which is
   meant to smooth small irregularities, works the wrong way when the drift goes to the left and builds ridges parallel to
-  the shore ([primer](coastal_sediment.md#encflow)).
+  the shore ([primer](coastal_sediment.md#encflow)). Where the sand moves both to the left and to the right, as at a delta,
+  compute with both 5 and 0 and look at the difference in shape: the area of the land and the shape of the front depend on
+  how this term is treated (notes of the example [delta](../../../examples/delta/en/README.md#notes)).
 
 The reasons and verification are in the [supplement](sediment.md#wave-driven-longshore-transport-fn_wave).
 

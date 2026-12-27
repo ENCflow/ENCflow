@@ -407,12 +407,15 @@ and are left out of this table.)
   of east, about 60° away from the waves. This exceeds the angle of about 42° at which the transport is
   largest, so irregularities are not smoothed out (high-angle waves; "Incidence angle of the waves" in
   the notes), and part of the front lies in the shadow of the delta, where there is no longshore
-  transport. Short hooked bars remain on the front, and no long spit grows along the shore.
-- **How the land grows**: the emerged land is 1.6 times that of baseqb, but the area shallower than 0.5
-  m only 1.2 times. The land grows less by the delta spreading than by the shallows filling up to the
-  water surface: the longshore transport moves sediment regardless of the depth and stops at dry cells,
-  so it fills the shallows up to the surface. At 1200 h the emerged land is 19×10³ m² in wave and 13×10³
-  m² in baseqb; this difference is larger than the spread among the 6 realizations of the base
+  transport. Short hooked bars remain on the front, and no long spit grows along the shore. The shape
+  of this side, however, depends on how the local slope term of the longshore transport is treated
+  ("Shape of the front and `wave_bslp`" in the notes).
+- **How the land grows**: the emerged land is 1.6 times that of baseqb (this ratio, too, is expected
+  to depend on how `wave_bslp` is treated), but the area shallower than 0.5 m only 1.2 times. The
+  land grows less by the delta spreading than by the shallows filling up to the water surface: the
+  longshore transport moves sediment regardless of the depth and stops at dry cells, so it fills the
+  shallows up to the surface. At 1200 h the emerged land is 19×10³ m² in wave and 13×10³ m² in
+  baseqb; this difference is larger than the spread among the 6 realizations of the base
   configuration (10.0–11.7×10³ m²; "The shape differs between realizations" in the notes).
 - **How the mud moves**: this longshore transport moves the sediment with the composition of the bed, so
   mud deposited in shallow water also moves along the shore and becomes land. Of the land gained over
@@ -850,6 +853,28 @@ Arranged as in the figure of stage 6. Except while the river water fills the cha
   wave instability, the mechanism by which real spits and capes form; Ashton et al. 2001). This
   example uses 30° to the original shoreline, which smooths the protrusions. As the delta grows,
   however, the angle to the waves exceeds 45° at its northern front (stage 4).
+- **Shape of the front and `wave_bslp`**: the longshore transport of wave in stage 4 contains a local slope
+  term that smooths irregularities about one cell wide (`wave_bslp`, default 5). Where the sand moves
+  to the left as seen facing the sea, this term does the opposite and makes the irregularities grow
+  (the [primer on coasts and river mouths](../../../docs/en/users_guide/coastal_sediment.md#encflow)
+  in the user's guide). In this example these are the places where the sand moves north: the original
+  shore and the front north of the mouth. In trial calculations up to 500 h of landform time, changing
+  the treatment of this term gives the following.
+
+  | Landform time 500 h | `wave_bslp = 5` (default) | `wave_bslp = 0` (no term) | Formula changed to smooth also where the sand moves to the left |
+  |---|---|---|---|
+  | Deposit (bulk) | 61×10³ m³ | 61×10³ m³ | 61×10³ m³ |
+  | Normal of the southern front (from east towards south) and deviation from a straight line | 37°, 8 m | 37°, 7 m | 32°, 23 m |
+  | Emerged land (of which south of the axis of the mouth) | 5.0×10³ m² (3.0×10³ m²) | 6.0×10³ m² (2.8×10³ m²) | 3.2×10³ m² (0.8×10³ m²) |
+  | Seaward advance (to the farthest land) | 120 m | 155 m | 185 m |
+  | Shape north of the mouth | small patches of land along the front | one body of land jutting out to sea | a narrow spit growing straight to the north-east |
+
+  The formula in the last column was changed for the trial and cannot be chosen by a setting. What
+  does not change among the three is the amount of the deposit and that the southern front faces the
+  side from which the waves come. Of the results of stage 4, read the shape of the northern side (no
+  long spit), the area of the land and the straightness of the southern front as things that depend
+  on how this term is treated. Each column is a single run, so the differences also contain those
+  between realizations.
 - **Background viscosity of wfsed**: combining the change of waves by currents with the wave-driven
   flow lets grid-scale velocity stripes grow in the quiet water offshore, so a small background
   viscosity (`f_diffusion_term = 2`, `p_diffusion_nu = 0.05` m²/s) holds them down

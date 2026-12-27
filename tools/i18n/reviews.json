@@ -149,9 +149,9 @@
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "ef32f4ff0f3a8ad28acda80c658d9294208b0cfc3bdd3887891cc536662223f8",
-      "target_sha256": "ae6573bf9471033fed2f5f6f49347dc76959f32c93fd0b2835b8210b1cf621d4",
-      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
+      "source_sha256": "55f4f68b45343133e3113dbc09da4e05f4eb0fb0e79aec482584b2e001b220a2",
+      "target_sha256": "21082ab1272bf70b2ea28ff9295f171a265560454569bb598f201faeb797ec74",
+      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -248,9 +248,9 @@
     {
       "source": "docs/users_guide/coastal_sediment.md",
       "target": "docs/en/users_guide/coastal_sediment.md",
-      "source_sha256": "ddc6866f36abc64c91c2ac98662c5bfb66c3f836c5565a36d060efb99311db9b",
-      "target_sha256": "cb5ffa238fb13fccd34fb938e58483339bb41b07d8e5862c70e93a0cb94b3675",
-      "reviewer": "Claude (Claude Code session; new page: the whole English text read against the Japanese; headings, links, numbers, formulas, tables and setting blocks compared by script)",
+      "source_sha256": "5ee574173585bf5f746b3a9fafbd7c6727259325684e4f49aae24d8ce98fad28",
+      "target_sha256": "925f5653c56ffc58c611eb82794b7de3b882ab5b18dd3de50e9064074a790fcd",
+      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -284,9 +284,9 @@
     {
       "source": "docs/users_guide/debris_flow.md",
       "target": "docs/en/users_guide/debris_flow.md",
-      "source_sha256": "9c795d8790449195816dad9fa4d99265b55835c7650ab9250dca12c85ccde68f",
-      "target_sha256": "464710cf11b90b6c7eb9f6ddd82641090ead5d621dd8a9a73af249291e53a4dc",
-      "reviewer": "Claude (Claude Code session; new page: the whole English text read against the Japanese; headings, links, numbers, formulas, tables and setting blocks compared by script)",
+      "source_sha256": "8be7ca4e784498d11ba5b5b70020fd496e32091cd5dbcdfb8ab7b0944a47cc45",
+      "target_sha256": "39154cb18910ad0354f317aa487c510b31aa01eebaf182049e577089deeedf64",
+      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -392,9 +392,9 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "bcfe60c13e1bbc282b9429b8cf6cca12b731aa6603f414368c5ea124ef9c8038",
-      "target_sha256": "0181c553b2a3186e5006da33aa1440e022a007ad3126323f36f4b03a967d0cd6",
-      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
+      "source_sha256": "69153a8e9671687f742ada3ba19a67473a171897e098fdd828d42dcf563546f4",
+      "target_sha256": "013b807488e181c291524791a2788ef0481183f168a1757a5d3479c558441f0d",
+      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -410,9 +410,9 @@
     {
       "source": "docs/users_guide/geomorph_guide.md",
       "target": "docs/en/users_guide/geomorph_guide.md",
-      "source_sha256": "08b9e634464cbdf30018dff1f570d252823c639dd9b9dfac47f41f62b18e006f",
-      "target_sha256": "f2864b410474b9f6742a86a5b81c258172d4f834030ba81625a54fd8cd5cd84d",
-      "reviewer": "Claude (Claude Code session; new page: the whole English text read against the Japanese; headings, links, numbers, formulas, tables and setting blocks compared by script)",
+      "source_sha256": "0d2fae3bfb362166de677118b8d962c2a0bfbf2eeab5d170bf8518d3a85d9f7b",
+      "target_sha256": "d39d371dceefe30fa89e8b6624661013a837bda2486879332f531ea0f409dccd",
+      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -473,9 +473,9 @@
     {
       "source": "docs/users_guide/landscape.md",
       "target": "docs/en/users_guide/landscape.md",
-      "source_sha256": "da796cd1a2ab68661bf396eac2bbc2ef5c5fe144b409913d3a04bf503511d9bc",
-      "target_sha256": "05b89a086011fe21f53668c233b890b5e9bc9e9e9a212dd14fc6f13b61447a7c",
-      "reviewer": "Claude (Claude Code session; new page: the whole English text read against the Japanese; headings, links, numbers, formulas, tables and setting blocks compared by script)",
+      "source_sha256": "68188c3722096267f71a228ac891c8680d235398b4155647782f53e79c0681be",
+      "target_sha256": "4b59db562ca7ea309f531ded904621b71faa9d445536fb3963e3484a6c4d7ea0",
+      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -599,18 +599,18 @@
     {
       "source": "docs/users_guide/river_banks.md",
       "target": "docs/en/users_guide/river_banks.md",
-      "source_sha256": "493db131dd1eef610af53a4d34eaa5fe19d87d0b63cfcb34885c1abe1d8b937d",
-      "target_sha256": "228f2aded2b3596f6aaf8d82e91a7d7e0407af1766fa3dfb07bc4518362d220e",
-      "reviewer": "Claude (Claude Code session; new page: the whole English text read against the Japanese; headings, links, numbers, formulas, tables and setting blocks compared by script)",
+      "source_sha256": "60984494d550d309cc866e2c38a150baa9da4892fac1fa47cb38a8e4ede6f0ce",
+      "target_sha256": "7020fc8d1cf556b0185702d315dd991be5026727797db4a9ffdf7e1bfe5bc442",
+      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/river_sediment.md",
       "target": "docs/en/users_guide/river_sediment.md",
-      "source_sha256": "b6fc0f246fc3d88be05b40dd888b20d701de5b2cca51a086ea4bd78dc01630c5",
-      "target_sha256": "a5e0f6875551de13c778c7f22b2a4f911986d5547e7a417a9acba13b841c8ac7",
-      "reviewer": "Claude (Claude Code session; new page: the whole English text read against the Japanese; headings, links, numbers, formulas, tables and setting blocks compared by script)",
+      "source_sha256": "711f40160096cb38f0eaad5acf54207e83c217788d4a539034e1927814b7c92d",
+      "target_sha256": "1111cea1c84d89f5b12fa36dde6e79c111dfe43c0e23e818cb90b25704bb75bc",
+      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -770,9 +770,9 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "7d2f3269658ea8ca43bc30ada31427b8bddbf2b67cd1142c6d12e414ece1bd0b",
-      "target_sha256": "63a2dfa4666f286c0cd170c5c258934452900b997bf4549148dcd2fa46ae552d",
-      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
+      "source_sha256": "63757ef5829cd889920dba8ec8e16fab3c827cbe4081480b99620807b1d9e509",
+      "target_sha256": "494603d9935c9893dfef027c2ccf58a505189b7c97c18279a29e0a718b5d28c0",
+      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -2921,9 +2921,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "1d4f479d21163ab826edb189bb06bccf5479dd8dd6f7e0e936ce881cccb9d608",
-      "target_sha256": "ad09ebea531a89a1396aae97898cb816ef5846f561fc62ee58503c383d456fef",
-      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
+      "source_sha256": "87635450fee2c4144cfb4aeb22d11076060d26f351f0fbe7e5f91e2b813391cd",
+      "target_sha256": "25712986f7804f576e15f98f19b2df557ae866942c4cb80666d0a9ff8cd598b5",
+      "reviewer": "Claude (Claude Code session; every changed paragraph, list item, table row and setting block printed side by side and compared in both languages: same meaning, numbers, settings and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },

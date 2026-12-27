@@ -42,7 +42,7 @@ T = {
         'c_sub': '例の川の試算。(a) は出水(水深 4 m、流速 1.6 m/s)を 1 とした比。掃流砂は MPM 式、浮遊砂は van Rijn の簡易式。(b) は、ふだんの流れ。',
         'c_a': '(a) 流速が変わると、運べる量はどれだけ変わるか', 'c_ax': '流速(出水の流速を 1 とした比)', 'c_ay': '運べる量の比',
         'c_al': ['礫 10 mm\n(掃流砂)', '細かい砂 0.2 mm\n(浮遊砂)', '粗い砂 1 mm\n(掃流砂)'],
-        'c_an': '流速が 1 割増えると、\n粗い砂は 1.3 倍、\n細かい砂は 1.5 倍、\n礫は 2 倍',
+        'c_an': '流速が 1 割増えると、\n粗い砂は 1.4 倍、\n細かい砂は 1.5 倍、\n礫は 2 倍',
         'c_b': '(b) 澄んだ水が砂の川底へ入ってから、濃くなるまで', 'c_bx': '流れた距離 (m)', 'c_by': '濃さ / 運べる量の濃さ',
         'c_bl': ['細かい砂 0.2 mm', '細かい砂 0.1 mm', 'シルト 0.02 mm'],
         # 4 bed
@@ -91,7 +91,7 @@ T = {
         'c_sub': 'Estimates for the example river. (a) Ratio to the flood (depth 4 m, 1.6 m/s). Bed load: MPM; suspended load: simplified van Rijn. (b) Usual flow.',
         'c_a': '(a) How capacity changes with velocity', 'c_ax': 'velocity (flood velocity = 1)', 'c_ay': 'ratio of capacity',
         'c_al': ['gravel 10 mm\n(bed load)', 'fine sand 0.2 mm\n(suspended)', 'coarse sand 1 mm\n(bed load)'],
-        'c_an': '10 % more velocity:\ncoarse sand x 1.3,\nfine sand x 1.5,\ngravel x 2',
+        'c_an': '10 % more velocity:\ncoarse sand x 1.4,\nfine sand x 1.5,\ngravel x 2',
         'c_b': '(b) Clear water entering a sandy reach', 'c_bx': 'distance travelled (m)', 'c_by': 'concentration / that at capacity',
         'c_bl': ['fine sand 0.2 mm', 'fine sand 0.1 mm', 'silt 0.02 mm'],
         'b_title': 'The bed rises or falls by the difference between in and out',

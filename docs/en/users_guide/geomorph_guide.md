@@ -228,7 +228,7 @@ For the change of a gravel bed, the following input is all you need.
   …                     ! the other settings are those of a flow computation
 /
 &list_geoinfo
-  sd0 = 5.0             ! thickness of the erodible soil (m); nothing can be eroded where it is 0
+  sd0 = 5.0             ! thickness of the erodible soil (m); always write a value larger than 0
   …
 /
 &list_geomorph
@@ -236,6 +236,10 @@ For the change of a gravel bed, the following input is all you need.
   fluv_d50 = 0.01       ! grain size of the bed (m)
 /
 ```
+
+A group `&list_…` is read only if `&list_sysparam` has the `fn_…` line for it (`&list_geoinfo` is read without one).
+No message tells you when the line is missing. If a change of settings changes nothing in the result, look for this
+line first.
 
 To narrow down which `f_…` to choose, first settle the following three points with the yardsticks of section 3.
 
@@ -251,7 +255,8 @@ To narrow down which `f_…` to choose, first settle the following three points 
 
 The next tables are the starting points for each phenomenon. Run the computation with only the features in the column
 "Start with", look at the result, and then add the features of the column "Consider adding" one at a time. The names
-of the features link to how to write their settings.
+of the features link to how to write their settings. The features that do not start until you write certain values are
+collected in the [table of section 5](#required).
 
 <a id="select-river"></a>
 
@@ -263,8 +268,8 @@ The modes of transport, the threshold of motion and the reason why the bed rises
 | Phenomenon | Start with | Consider adding | Examples, verification cases |
 |---|---|---|---|
 | Rise and fall of a bed of gravel or coarse sand | [bed load](geomorph.md#bedload-f_fluvial) `f_fluvial` | sediment feed at the inlet `fluv_bcfeed`, mixed grain sizes `f_bedmix` | [joganji_flume](../../../examples/joganji_flume/en/README.md) |
-| Change of a bed of fine sand | `f_fluvial` + [suspended load](geomorph.md#suspended-sediment-f_suspend) `f_suspend` | a transport formula for rivers `f_esform = 4`, less numerical diffusion `f_scalar_flux = 1` | [breach_mississippi](../../../examples/breach_mississippi/en/README.md) |
-| Passage and deposition of mud (wash load) | `f_suspend` (give the settling velocity of the mud, `susp_wf`) | [ledger of the fines](geomorph.md#ledger-of-fines-in-the-bed-f_bedfines) `f_bedfines` | [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) |
+| Change of a bed of fine sand | `f_fluvial` + [suspended load](geomorph.md#suspended-sediment-f_suspend) `f_suspend` | a transport formula for rivers `f_esform = 4`, less smearing of the concentration by numerical error `f_scalar_flux = 1` (in `&list_enc`; write `fn_enc = '-'` in `&list_sysparam` too) | [breach_mississippi](../../../examples/breach_mississippi/en/README.md) |
+| Passage and deposition of mud (wash load) | `f_suspend` (give the settling velocity of the mud, `susp_wf`, and the concentration that flows in, `inflow_cs`) + [ledger of the fines](geomorph.md#ledger-of-fines-in-the-bed-f_bedfines) `f_bedfines` (counts the mud settled on the bed separately from the original sand and gravel) | `f_fluvial` if the sand and gravel of the bed move as well | [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) |
 | Sedimentation and flushing of reservoirs | `f_fluvial` + `f_suspend` + `f_bedfines` | acceleration `morfac`, opening and closing of gates [`fn_bedmotion`](bedmotion.md) | [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md)<br>[sediment_bypass](../../../examples/sediment_bypass/en/README.md) |
 | The surface of the bed becomes coarse (armouring) | `f_fluvial` + [mixed grain sizes](geomorph.md#mixed-grain-sizes-f_bedmix) `f_bedmix` | — | [joganji_flume](../../../examples/joganji_flume/en/README.md)<br>[test/bedmix](../../../test/bedmix/en/README.md) |
 
@@ -277,11 +282,11 @@ breach are explained in the [primer](river_banks.md).
 
 | Phenomenon | Start with | Consider adding | Examples, verification cases |
 |---|---|---|---|
-| Bars and shifting channels, retreat of sand and gravel banks | `f_fluvial` + [collapse at the angle of repose](geomorph.md#bank-retreat-and-collapse) `f_repose` | slope correction `fluv_slope`, blocks of collapsed soil `f_rockfall` (`rf_bank = 1`) | [meander](../../../examples/meander/en/README.md) |
-| Retreat of cohesive banks | `f_fluvial` + [bank erosion](geomorph.md#bank-retreat-and-collapse) `f_berode` | `f_repose` | [meander](../../../examples/meander/en/README.md)<br>[test/berode](../../../test/berode/en/README.md) |
-| Growth and cutoff of meanders | `f_fluvial` + `f_repose` + [secondary flow in bends](geomorph.md#cross-sectional-bed-shape-in-bends) `f_secflow` | [fixation of bars](geomorph.md#fixation-of-inner-bank-bars) `f_fixation`, `f_suspend` and `f_bedfines` | [meander](../../../examples/meander/en/README.md)<br>[meander_cutoff](../../../examples/meander_cutoff/en/README.md) |
+| Bars and shifting channels, retreat of sand and gravel banks | `f_fluvial` + slope correction `fluv_slope` + collapse at the [angle of repose](river_banks.md#banks) (the steepest angle at which sand stays up) [`f_repose`](geomorph.md#bank-retreat-and-collapse) | in bends, `f_secflow` below | [meander](../../../examples/meander/en/README.md) |
+| Retreat of cohesive banks | `f_fluvial` + [bank erosion](geomorph.md#bank-retreat-and-collapse) `f_berode` | `f_repose`; for banks that fall in blocks, [`f_rockfall`](geomorph.md#rockfall-and-talus-f_rockfall) (`rf_bank = 1`) | [meander](../../../examples/meander/en/README.md)<br>[test/berode](../../../test/berode/en/README.md) |
+| Growth and cutoff of meanders | `f_fluvial` + `f_repose` + [secondary flow in bends](geomorph.md#cross-sectional-bed-shape-in-bends) `f_secflow` and `fluv_slope` (used as a pair) | [fixation of bars](geomorph.md#fixation-of-inner-bank-bars) `f_fixation`, `f_suspend` and `f_bedfines` | [meander](../../../examples/meander/en/README.md)<br>[meander_cutoff](../../../examples/meander_cutoff/en/README.md) |
 | Failure of a levee (breach) and the flooding | [breach](channel.md#breach-list_channel_breach) `&list_channel_breach`, or [`fn_bedmotion`](bedmotion.md#5-application-c-breaching-a-resolved-levee), which lowers the ground of the levee | [destruction of houses](bldgdebris.md) `fn_bldgdebris` | [levee_breach](../../../examples/levee_breach/en/README.md) |
-| Erosion and deposition around a levee breach | the row above + `f_fluvial` + `f_suspend` | `f_esform = 4`, `f_scalar_flux = 1` | [breach_mississippi](../../../examples/breach_mississippi/en/README.md)<br>[breach_flume](../../../examples/breach_flume/en/README.md) |
+| Erosion and deposition around a levee breach | the row above + `f_fluvial` + `f_suspend` | the transport formula for rivers `f_esform = 4`, and `f_scalar_flux = 1` in `&list_enc` (write `fn_enc = '-'` too) | [breach_mississippi](../../../examples/breach_mississippi/en/README.md)<br>[breach_flume](../../../examples/breach_flume/en/README.md) |
 
 <a id="select-debris"></a>
 
@@ -292,12 +297,12 @@ Why rain makes slopes fail, when a failure turns into a debris flow, and where i
 
 | Phenomenon | Start with | Consider adding | Examples, verification cases |
 |---|---|---|---|
-| Finding slopes that are likely to fail in rain | [debris flow](geomorph.md#debris-flow--landslide-f_debris--fn_dbinit--f_slide) `f_debris` + judgement only, `f_slide = 2` + [groundwater](gwflow.md) `fn_gwflow` | — | [test/slide](../../../test/slide/en/README.md) |
-| Failed soil becomes a debris flow and runs down | `f_debris` + place and depth of the failure [`fn_dbinit`](geomorph.md#how-to-trigger) | [resistance law](geomorph.md#resistance-and-erosion-deposition-laws) `f_dbres`, erosion and deposition law `f_dbed`, failure by rain `f_slide = 1` | [debris_fan](../../../examples/debris_fan/en/README.md) |
-| Landslide dams and their failure | `f_debris` + `f_fluvial` | `f_slide = 1` | [debris_dam](../../../examples/debris_dam/en/README.md) |
-| Lahars, mudflows | `f_debris` (`f_dbres` 4 or 1) | rain [`fn_precip`](forcing.md), inflow that contains sediment `inflow_cs` | [ashfall_lahar](../../../examples/ashfall_lahar/en/README.md) |
-| Snow avalanches, debris avalanches, pyroclastic flows | `f_debris` (`f_dbres` 4 or 5) | taking up the sediment or snow of the track `f_dbed` | [snow_avalanche](../../../examples/snow_avalanche/en/README.md)<br>[test/volcano](../../../test/volcano/en/README.md) |
-| Tsunamis caused by slope failures | [moving bed layer](geomorph.md#moving-bed-layer--landslide-tsunami-f_bedslide) `f_bedslide` | a debris flow that enters the water from the land `f_debris` | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) |
+| Finding slopes that are likely to fail in rain | [debris flow](geomorph.md#debris-flow--landslide-f_debris--fn_dbinit--f_slide) `f_debris` (`f_dbed = 0`) + judgement only, `f_slide = 2` + rain [`fn_precip`](forcing.md) + [groundwater](gwflow.md) `fn_gwflow`; `f_out_fs = 1` writes the factor of safety | — | [test/slide](../../../test/slide/en/README.md) |
+| Failed soil becomes a debris flow and runs down | `f_debris` + place and depth of the failure [`fn_dbinit`](geomorph.md#how-to-trigger) | [resistance law](geomorph.md#resistance-and-erosion-deposition-laws) `f_dbres`, erosion and deposition law `f_dbed`, returning stopped sediment to the ground `f_dbstop`, failure by rain `f_slide = 1` | [debris_fan](../../../examples/debris_fan/en/README.md) |
+| Landslide dams and their failure | `f_debris` + place and depth of the failure `fn_dbinit` (or failure by rain `f_slide = 1`) + `f_fluvial` | treatment of the water in the failed soil `f_dbwet` | [debris_dam](../../../examples/debris_dam/en/README.md) |
+| Lahars, mudflows | `f_debris` (`f_dbres` 4 or 1) + rain `fn_precip` (or an inflow that contains sediment, `inflow_cs`) | infiltration of the rain `fn_gwflow`, `f_dbstop` | [ashfall_lahar](../../../examples/ashfall_lahar/en/README.md) |
+| Snow avalanches, debris avalanches, pyroclastic flows | `f_debris` (`f_dbres` 4 or 5, `f_dbed = 0`) + place and depth of the failure `fn_dbinit` | taking up the snow or sediment of the track `f_dbed = 4`, `f_dbstop` | [snow_avalanche](../../../examples/snow_avalanche/en/README.md)<br>[test/volcano](../../../test/volcano/en/README.md) |
+| Tsunamis caused by slope failures | a mass of soil that runs along the bottom of the water ([moving bed layer](geomorph.md#moving-bed-layer--landslide-tsunami-f_bedslide)) `f_bedslide` + place and depth of the failure `fn_bsinit` | a debris flow that enters the water from the land `f_debris` (write the water depth of the handover, `bs_hplunge`, too) | [landslide_tsunami](../../../examples/landslide_tsunami/en/README.md) |
 
 <a id="select-coast"></a>
 
@@ -308,11 +313,11 @@ How waves carry sand, why the shoreline moves and what decides the shape of a de
 
 | Phenomenon | Start with | Consider adding | Examples, verification cases |
 |---|---|---|---|
-| Deltas, river-mouth bars | `f_fluvial` + `f_suspend` + `f_bedfines` | sediment feed at the inlet `fluv_bcfeed`, acceleration `morfac`, fixation `f_fixation` | [delta](../../../examples/delta/en/README.md) |
-| Change of the overall shape of a beach (shoreline) | `f_fluvial` + [longshore drift](geomorph.md#wave-driven-longshore-transport-fn_wave) `fn_wave` | treatment of river mouths `wave_vmax` | [delta](../../../examples/delta/en/README.md)<br>[test/wave_shore](../../../test/wave_shore/en/README.md) |
-| Movement of sand where the waves break, erosion and recovery of beaches | [wave field](wavefield.md) `fn_wavefield` + [`f_wfsed`](wavefield.md#action-on-sediment-f_wfsed) + `f_fluvial` | [transport in the swash zone](wavefield.md#swash-zone-transport-f_wfswash) `f_wfswash` | [test/wfsed](../../../test/wfsed/en/README.md)<br>[test/wfswash](../../../test/wfswash/en/README.md)<br>[delta](../../../examples/delta/en/README.md) |
-| Sand and mud carried by tsunamis and storm surges | `f_fluvial` + `f_suspend` | roughness of the sand grains `sed_rn`, [water quality](wq.md) `fn_wq` to carry mud | [tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) |
-| Trees of a coastal forest washed away by a tsunami | the row above + [loss of trees](vegloss.md) `fn_vegloss` | [driftwood](driftwood.md) `fn_driftwood` | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md) |
+| Deltas, river-mouth bars | `f_fluvial` + sediment feed at the inlet `fluv_bcfeed` + `f_suspend` + `f_bedfines` | `fluv_slope`, `f_repose`, acceleration `morfac`, fixation `f_fixation` | [delta](../../../examples/delta/en/README.md) |
+| Amounts of sand gained and lost by drift along a shore (the movement of the shoreline is converted from the amount of sand) | `f_fluvial` + [longshore drift](geomorph.md#wave-driven-longshore-transport-fn_wave) `fn_wave` | length over which the direction of the shore is read `wave_lsm`, treatment of river mouths `wave_vmax` | [delta](../../../examples/delta/en/README.md)<br>[test/wave_shore](../../../test/wave_shore/en/README.md) |
+| Movement of sand where the waves break, erosion and recovery of beaches | [wave field](wavefield.md) `fn_wavefield` (with the currents driven by the waves, `wf_flow = 2`) + [`f_wfsed`](wavefield.md#action-on-sediment-f_wfsed) + `f_fluvial` + `f_suspend` | [transport in the swash zone](wavefield.md#swash-zone-transport-f_wfswash) `f_wfswash` | [test/wfsed](../../../test/wfsed/en/README.md)<br>[test/wfswash](../../../test/wfswash/en/README.md)<br>[delta](../../../examples/delta/en/README.md) |
+| Sand and mud carried by tsunamis and storm surges | `f_fluvial` + `f_suspend` | entrainment formula `f_esform`, roughness of the sand grains `sed_rn`, [water quality](wq.md) `fn_wq` to carry mud | [tsunami_dune](../../../examples/tsunami_dune/en/README.md)<br>[tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)<br>[tsunami_harbor](../../../examples/tsunami_harbor/en/README.md) |
+| Trees of a coastal forest washed away by a tsunami | the row above + [drag of trees](vegetation.md) `fn_vegdrag1` + [loss of trees](vegloss.md) `fn_vegloss` | [driftwood](driftwood.md) `fn_driftwood` | [tsunami_treeloss](../../../examples/tsunami_treeloss/en/README.md) |
 
 <a id="select-landscape"></a>
 
@@ -323,13 +328,13 @@ Erosion by rain, why hills become round and how a river cuts into rock are expla
 | Phenomenon | Start with | Consider adding | Examples, verification cases |
 |---|---|---|---|
 | Erosion and turbid runoff of bare land and fields with water running over them | [hillslope erosion](geomorph.md#hillslope-erosion-f_wash) `f_wash` + `f_suspend` + rain [`fn_precip`](forcing.md) | infiltration of the rain [`fn_gwflow`](gwflow.md) | [test/wash](../../../test/wash/en/README.md)<br>[badland_storm](../../../examples/badland_storm/en/README.md) |
-| Valleys cut into a cliff without visible flow of water | [dry-slope erosion](geomorph.md#dry-slope-erosion-f_splash) `f_splash` + `fn_precip` | `f_creep` | [badland](../../../examples/badland/en/README.md)<br>[badland_round](../../../examples/badland_round/en/README.md) |
+| Valleys cut into a cliff without visible flow of water | [dry-slope erosion](geomorph.md#dry-slope-erosion-f_splash) `f_splash` (write `spl_cb`, which makes valleys grow, too) + rain `fn_precip` + `fn_gwflow` to let the rain soak in | `spl_lc`, which sets the spacing of the valleys, `f_creep` | [badland](../../../examples/badland/en/README.md)<br>[badland_round](../../../examples/badland_round/en/README.md) |
 | Ridges and hills become round | [creep](geomorph.md#hillslope-creep-f_creep) `f_creep` | weathering `f_wthr` | [test/creep](../../../test/creep/en/README.md)<br>[badland_round](../../../examples/badland_round/en/README.md) |
-| Incision of a river bed of rock | `f_fluvial` + [bedrock incision](geomorph.md#bedrock-incision-by-flowing-water-f_rockinc) `f_rockinc` | erosion by debris flows `rock_kdb` | [bedrock_cover](../../../examples/bedrock_cover/en/README.md)<br>[debris_bedrock](../../../examples/debris_bedrock/en/README.md) |
+| Incision of a river bed of rock | `f_fluvial` + [bedrock incision](geomorph.md#bedrock-incision-by-flowing-water-f_rockinc) `f_rockinc` | what debris flows cut is found in a separate computation (`f_debris` + `rock_kdb` of `f_rockinc`) | [bedrock_cover](../../../examples/bedrock_cover/en/README.md)<br>[debris_bedrock](../../../examples/debris_bedrock/en/README.md) |
 | Growth of mountains and valleys | `f_fluvial` + `f_rockinc` + [uplift](geomorph.md#long-term-landform-evolution-f_wthr--f_uplift) `f_uplift` + `morfac` | `f_creep`, `f_wthr` | [mountain_valley](../../../examples/mountain_valley/en/README.md) |
 | Rockfall from cliffs and their retreat | [rockfall and talus](geomorph.md#rockfall-and-talus-f_rockfall) `f_rockfall` | `f_splash`, `f_creep` | [mesa](../../../examples/mesa/en/README.md) |
-| Limestone landforms | [dissolution](geomorph.md#limestone-dissolution-f_dissol) `f_dissol` | `f_rockfall`, `f_uplift` | [karst](../../../examples/karst/en/README.md)<br>[tower_karst](../../../examples/tower_karst/en/README.md)<br>[stone_forest](../../../examples/stone_forest/en/README.md) |
-| Valleys carved by glaciers | [glacier](glacier.md) `fn_glacier` | — | [glacier_valley](../../../examples/glacier_valley/en/README.md) |
+| Limestone landforms | [dissolution](geomorph.md#limestone-dissolution-f_dissol) `f_dissol` + rain `fn_precip` + groundwater `fn_gwflow` (without it, `dissol_src = 2`) | `f_rockfall`, `f_uplift` | [karst](../../../examples/karst/en/README.md)<br>[tower_karst](../../../examples/tower_karst/en/README.md)<br>[stone_forest](../../../examples/stone_forest/en/README.md) |
+| Valleys carved by glaciers | [glacier](glacier.md) `fn_glacier` (sliding `f_glslide = 1`, erosion `f_glero = 1`) + precipitation `fn_precip` + air temperature [`fn_meteo`](forcing.md#meteorological-forcing-field-list_meteo) + snow [`fn_snow`](forcing.md#snowpack-and-snowmelt-list_snow) | — | [glacier_valley](../../../examples/glacier_valley/en/README.md) |
 
 Guide values for the coefficients and the grain sizes are in [Recommended values by
 pattern](geomorph.md#recommended-values-by-pattern) of the chapter. Combinations across chapters, and phenomena not
@@ -346,9 +351,33 @@ Besides the input of the flow computation, four things have to be decided.
 | What to decide | Setting | If it is omitted |
 |---|---|---|
 | Grain size | `fluv_d50` for bed load; `susp_d50` for suspended load, or for mud the settling velocity `susp_wf` | gravel of 1 cm for bed load, sand of 0.2 mm for suspended load. Always replace them with the values of the place in question |
-| Thickness of the erodible soil | `sd0` (uniform) or `fn_sd` (distribution). Where it is 0 nothing can be eroded, as on rock or a revetment | the run stops at the start |
+| Thickness of the erodible soil | `sd0` (uniform), or `f_sdtype = 1` with `fn_sd` (distribution). Where a distribution is 0 nothing can be eroded, as on rock or a revetment | the run stops at the start |
 | Sediment entering from upstream | [sediment feed](geomorph.md#transport-formula-and-bed-update) `fluv_bcfeed`, [sediment of the inflow](boundary.md#segment-inflow-list_bound_inflow) `inflow_qb` and `inflow_cs` | water without sediment enters, and the bed at the inlet is scoured and falls |
 | Length of time | end of the computation `tt`, and the acceleration [`morfac`](geomorph.md#run-control-common-to-all-processes) | no acceleration (`morfac = 1`) |
+
+<a id="required"></a>
+
+### Values you must write when you add a feature
+
+The following features stop at the start of the run unless these values are written. The values depend on the place or
+the material, so there is no stand-in for them.
+
+| Feature | Values you must write | Meaning |
+|---|---|---|
+| Ledger of the fines `f_bedfines` | `fines_la` | thickness of the layer in which mud mixes with the grains of the bed (m); a few cm to 0.1 m |
+| Mixed grain sizes `f_bedmix` | `bmix_d`, and `bmix_frac0` (or `fn_bmix`) | 2 to 8 grain sizes (m) from fine to coarse, and the share of each (adding up to 1) |
+| Bank erosion `f_berode` | `berode_kb` | coefficient of the speed at which the flow erodes the bank (m/s); fit it to the retreat observed in the past |
+| Fixation `f_fixation` | `fix_tfix`, `fix_ctau` | time after drying until the ground is fixed (hours), and how much harder it becomes to move |
+| Rockfall `f_rockfall` | `rf_hc` | height at which a cliff or a bank starts to fall in blocks (m) |
+| Bedrock incision `f_rockinc` | `rock_hstar`, and `rock_beta` or `rock_kp` with `rock_tauc` | thickness of gravel that hides the rock (m), and the strength of abrasion by gravel or of plucking by the flow |
+| Moving bed layer `f_bedslide` | `fn_bsinit` (or `bs_hplunge`) | distribution of the place and depth of the failure (or the water depth at which it takes over from a debris flow) |
+| Longshore drift `fn_wave` | `wave_h0`, `wave_t` (or the time series `wave_val`) | height (m) and period (s) of the waves offshore |
+| Transport in the swash zone `f_wfswash` | `wfswash_tanbe` | slope of the beach face in equilibrium |
+| Loss of trees `fn_vegloss` | `vl_mcrit` or `vl_droot` | the strength that fells a tree, or the depth of the roots |
+
+The other coefficients run with their defaults if you do not write them, and the values used are shown with
+`(default)`. A default is a starting point. Always replace the values that depend on the place, such as the grain
+size.
 
 ### Features that go together and features that do not
 
@@ -358,7 +387,7 @@ reason.
 | Rule | Reason |
 |---|---|
 | Suspended load `f_suspend` and debris flow `f_debris` cannot be used together | both keep the amount of sediment in the water in the same variable |
-| Hillslope erosion `f_wash` and the ledger of the fines `f_bedfines` need `f_suspend` | the eroded soil is carried away in suspension |
+| Hillslope erosion `f_wash` and the ledger of the fines `f_bedfines` need `f_suspend` | both work on top of the computation of the sediment suspended in the water |
 | `f_berode`, `f_fixation`, `f_bedmix` and `fn_wave` need `f_fluvial` | they are built on the computation of bed load |
 | The judgement of slope failure `f_slide` and the failure depth `fn_dbinit` need `f_debris` | the failed soil is handed to the computation of debris flow |
 | `f_wfsed` of the wave field and longshore drift `fn_wave` cannot be used together | the same movement of sand would be counted twice |
@@ -428,7 +457,7 @@ not.
 | Scour where a levee of a large river broke ([breach_mississippi](../../../examples/breach_mississippi/en/README.md)) | the volume of soil eroded is 0.96 times the surveyed one | the channel deeper than 5 m is half as wide and two thirds as long as in the survey |
 | Model of a river ([joganji_flume](../../../examples/joganji_flume/en/README.md)) | the area over which the bed changed, and the amount of soil eroded | the places where it changed (correlation coefficient 0.1 to 0.25) |
 | Flume experiment of a fan built by debris flows ([debris_fan_flume](../../../examples/debris_fan_flume/en/README.md)) | the length of the fan and the sediment concentration of the flow | the width, and the thickness at the head of the fan, are too large |
-| Large flume experiment of a dune eroded by a tsunami ([tsunami_dune](../../../examples/tsunami_dune/en/README.md)) | the total amount of sand carried inland (0.6 to 1.1 times the measured one) | the concentration of the suspended sand (40 % of the measured one or less) |
+| Large flume experiment of a dune eroded by a tsunami ([tsunami_dune](../../../examples/tsunami_dune/en/README.md)) | the total amount of sand carried inland (0.6 to 1.1 times the measured one with `f_esform = 2`) | the concentration of the suspended sand (40 % of the measured one or less) and the place where it settles. With another formula (`f_esform = 3`) the concentration agrees, but in most of the experiments 1.5 to 2.6 times too much sand is carried |
 
 Comparisons of this kind are listed by field in the [verification and validation
 list](../validation.md#7-sediment-and-landform-change). The landform change of real slopes, and records of real debris
@@ -458,15 +487,16 @@ well.
 
 ### Examples to run first
 
-They are listed from the shortest run to the longest. For all of them the input is ready to use.
+They are listed from the shortest run to the longest. The parameter files of all of them are ready to use. For the
+examples, first run `make`, which writes the terrain and the other input (Python is needed).
 
 | Example | What to look at | Approximate run time |
 |---|---|---|
 | [test/fluvial](../../../test/fluvial/en/README.md) | a mound of water collapses, scours the sand of the bed and drops it all around | 10 seconds (1 thread) |
 | [test/slide](../../../test/slide/en/README.md) | the judgement whether a slope with rising groundwater fails | 13 seconds (1 thread) |
-| [debris_fan](../../../examples/debris_fan/en/README.md) | failed soil runs down a valley and is deposited in a residential area on the fan | 2 minutes (4 threads) |
-| [badland](../../../examples/badland/en/README.md) | valleys are cut into a cliff and their spacing becomes regular | 1.5 minutes (2 threads) |
+| [badland](../../../examples/badland/en/README.md) | valleys are cut into a cliff and their spacing becomes regular | 1 to 1.5 minutes |
 | [breach_flume](../../../examples/breach_flume/en/README.md) | water spills out of a gap in a levee and scours the sandy bed | 1 to 2 minutes (1 thread) |
+| [debris_fan](../../../examples/debris_fan/en/README.md) | failed soil runs down a valley and is deposited in a residential area on the fan | 2 minutes (4 threads) |
 | [meander](../../../examples/meander/en/README.md) | a river increases its bends; the outer bank retreats and sand settles at the inner bank | 15 minutes per case (4 threads) |
 | [reservoir_sediment](../../../examples/reservoir_sediment/en/README.md) | 20 years of sand and mud settle in a reservoir | 45 minutes (1 thread) |
 | [delta](../../../examples/delta/en/README.md) | sand settles at a river mouth, and the flow branches and builds a delta | 1 hour (4 threads) |

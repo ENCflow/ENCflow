@@ -190,7 +190,7 @@
   …                     ! ほかの設定は、流れの計算と同じ
 /
 &list_geoinfo
-  sd0 = 5.0             ! 掘れる土の厚さ (m)。0 なら掘れない
+  sd0 = 5.0             ! 掘れる土の厚さ (m)。必ず 0 より大きい値を書く
   …
 /
 &list_geomorph
@@ -198,6 +198,9 @@
   fluv_d50 = 0.01       ! 川底の粒の大きさ (m)
 /
 ```
+
+`&list_…` の組は、`&list_sysparam` に、それを読む `fn_…` の行があるときだけ読まれます(`&list_geoinfo` は、行がなくても読まれます)。書き忘れても、
+メッセージは出ません。設定を変えても結果が変わらないときは、まず、この行があるかを見ます。
 
 どの `f_…` を選ぶかは、3 節のものさしで、まず次の 3 つを決めると絞れます。
 
@@ -212,7 +215,7 @@
 | | 何年〜何百年 | 地形変化を速める(`morfac` を 1 より大きくする) |
 
 次の表は、現象ごとの出発点です。「まず使う機能」だけで動かし、結果を見てから、「足すことを考える機能」を 1 つずつ足します。機能の名前から、
-設定の書き方へ行けます。
+設定の書き方へ行けます。値を書かないと計算が始まらない機能は、[5 節の表](#required)にまとめました。
 
 <a id="select-river"></a>
 
@@ -223,8 +226,8 @@
 | 見たい現象 | まず使う機能 | 足すことを考える機能 | 例題・検証ケース |
 |---|---|---|---|
 | 礫や粗い砂の川底の上昇・低下 | [掃流砂](geomorph.md#掃流砂f_fluvial) `f_fluvial` | 入口からの給砂 `fluv_bcfeed`、混合粒径 `f_bedmix` | [joganji_flume](../../examples/joganji_flume/README.md) |
-| 細かい砂の川底の変化 | `f_fluvial` + [浮遊砂](geomorph.md#浮遊砂f_suspend) `f_suspend` | 川の流砂量の式 `f_esform = 4`、数値拡散を抑える `f_scalar_flux = 1` | [breach_mississippi](../../examples/breach_mississippi/README.md) |
-| 泥(ウォッシュロード)の通過と堆積 | `f_suspend`(泥の沈降速度 `susp_wf` を与える) | [細粒分の帳簿](geomorph.md#河床の細粒分の帳簿f_bedfines) `f_bedfines` | [reservoir_sediment](../../examples/reservoir_sediment/README.md) |
+| 細かい砂の川底の変化 | `f_fluvial` + [浮遊砂](geomorph.md#浮遊砂f_suspend) `f_suspend` | 川の流砂量の式 `f_esform = 4`、濃さが計算の誤差でにじむのを抑える `f_scalar_flux = 1`(`&list_enc`。`&list_sysparam` に `fn_enc = '-'` も書く) | [breach_mississippi](../../examples/breach_mississippi/README.md) |
+| 泥(ウォッシュロード)の通過と堆積 | `f_suspend`(泥の沈む速さ `susp_wf` と、流れ込む濃さ `inflow_cs` を与える)+ [細粒分の帳簿](geomorph.md#河床の細粒分の帳簿f_bedfines) `f_bedfines`(川底にたまった泥の量を、もとの砂礫と分けて数える) | 川底の砂礫も動かすなら `f_fluvial` | [reservoir_sediment](../../examples/reservoir_sediment/README.md) |
 | 貯水池の堆砂と排砂 | `f_fluvial` + `f_suspend` + `f_bedfines` | 加速 `morfac`、ゲートの開閉 [`fn_bedmotion`](bedmotion.md) | [reservoir_sediment](../../examples/reservoir_sediment/README.md)<br>[sediment_bypass](../../examples/sediment_bypass/README.md) |
 | 川底の表面が粗くなる(アーマー化) | `f_fluvial` + [混合粒径](geomorph.md#混合粒径f_bedmix) `f_bedmix` | — | [joganji_flume](../../examples/joganji_flume/README.md)<br>[test/bedmix](../../test/bedmix/README.md) |
 
@@ -236,11 +239,11 @@
 
 | 見たい現象 | まず使う機能 | 足すことを考える機能 | 例題・検証ケース |
 |---|---|---|---|
-| 砂州と川筋の移動、砂礫の河岸の後退 | `f_fluvial` + [安息角の崩れ](geomorph.md#河岸の後退と崩落) `f_repose` | 斜面の補正 `fluv_slope`、崩れた土の塊 `f_rockfall`(`rf_bank = 1`) | [meander](../../examples/meander/README.md) |
-| 粘る土の河岸の後退 | `f_fluvial` + [側岸侵食](geomorph.md#河岸の後退と崩落) `f_berode` | `f_repose` | [meander](../../examples/meander/README.md)<br>[test/berode](../../test/berode/README.md) |
-| 蛇行の発達と短絡 | `f_fluvial` + `f_repose` + [湾曲の二次流](geomorph.md#湾曲部の横断形状) `f_secflow` | [砂州の定着](geomorph.md#内岸砂州の定着) `f_fixation`、`f_suspend` と `f_bedfines` | [meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md) |
+| 砂州と川筋の移動、砂礫の河岸の後退 | `f_fluvial` + 斜面の補正 `fluv_slope` + [安息角](river_banks.md#banks)(砂が崩れずにいられる、いちばん急な角度)の崩れ [`f_repose`](geomorph.md#河岸の後退と崩落) | 曲がりがあるなら、下の `f_secflow` | [meander](../../examples/meander/README.md) |
+| 粘る土の河岸の後退 | `f_fluvial` + [側岸侵食](geomorph.md#河岸の後退と崩落) `f_berode` | `f_repose`、塊で落ちる岸なら [`f_rockfall`](geomorph.md#崩落と崖錐f_rockfall)(`rf_bank = 1`) | [meander](../../examples/meander/README.md)<br>[test/berode](../../test/berode/README.md) |
+| 蛇行の発達と短絡 | `f_fluvial` + `f_repose` + [湾曲の二次流](geomorph.md#湾曲部の横断形状) `f_secflow` と `fluv_slope`(2 つは組で使う) | [砂州の定着](geomorph.md#内岸砂州の定着) `f_fixation`、`f_suspend` と `f_bedfines` | [meander](../../examples/meander/README.md)<br>[meander_cutoff](../../examples/meander_cutoff/README.md) |
 | 堤防の決壊(破堤)と氾濫 | [破堤](channel.md#破堤list_channel_breach) `&list_channel_breach` か、堤防の地盤を下げる [`fn_bedmotion`](bedmotion.md#5-応用-c-解像堤防の破堤) | [家屋の破壊](bldgdebris.md) `fn_bldgdebris` | [levee_breach](../../examples/levee_breach/README.md) |
-| 破堤した所のまわりの侵食と堆積 | 上の行 + `f_fluvial` + `f_suspend` | `f_esform = 4`、`f_scalar_flux = 1` | [breach_mississippi](../../examples/breach_mississippi/README.md)<br>[breach_flume](../../examples/breach_flume/README.md) |
+| 破堤した所のまわりの侵食と堆積 | 上の行 + `f_fluvial` + `f_suspend` | 川の流砂量の式 `f_esform = 4`、`&list_enc` の `f_scalar_flux = 1`(`fn_enc = '-'` も書く) | [breach_mississippi](../../examples/breach_mississippi/README.md)<br>[breach_flume](../../examples/breach_flume/README.md) |
 
 <a id="select-debris"></a>
 
@@ -250,12 +253,12 @@
 
 | 見たい現象 | まず使う機能 | 足すことを考える機能 | 例題・検証ケース |
 |---|---|---|---|
-| 雨で崩れやすい斜面を探す | [土石流](geomorph.md#土石流斜面崩壊f_debris--fn_dbinit--f_slide) `f_debris` + 判定だけの `f_slide = 2` + [地下水](gwflow.md) `fn_gwflow` | — | [test/slide](../../test/slide/README.md) |
-| 崩れた土が土石流になって流れ下る | `f_debris` + 崩れる場所と深さ [`fn_dbinit`](geomorph.md#発生のさせ方) | [抵抗則](geomorph.md#抵抗則と侵食堆積の式) `f_dbres`、侵食・堆積の式 `f_dbed`、雨で崩す `f_slide = 1` | [debris_fan](../../examples/debris_fan/README.md) |
-| 天然ダムと、その決壊 | `f_debris` + `f_fluvial` | `f_slide = 1` | [debris_dam](../../examples/debris_dam/README.md) |
-| ラハール・泥流 | `f_debris`(`f_dbres` は 4 か 1) | 雨 [`fn_precip`](forcing.md)、土砂を含む流入 `inflow_cs` | [ashfall_lahar](../../examples/ashfall_lahar/README.md) |
-| 雪崩、岩屑なだれ、火砕流 | `f_debris`(`f_dbres` は 4 か 5) | 走路の土砂や雪を取り込む `f_dbed` | [snow_avalanche](../../examples/snow_avalanche/README.md)<br>[test/volcano](../../test/volcano/README.md) |
-| 斜面の崩れが起こす津波 | [動く底層](geomorph.md#動く底層地滑り津波f_bedslide) `f_bedslide` | 陸から水に入る土石流 `f_debris` | [landslide_tsunami](../../examples/landslide_tsunami/README.md) |
+| 雨で崩れやすい斜面を探す | [土石流](geomorph.md#土石流斜面崩壊f_debris--fn_dbinit--f_slide) `f_debris`(`f_dbed = 0`)+ 判定だけの `f_slide = 2` + 雨 [`fn_precip`](forcing.md) + [地下水](gwflow.md) `fn_gwflow`。安全率は `f_out_fs = 1` で出力 | — | [test/slide](../../test/slide/README.md) |
+| 崩れた土が土石流になって流れ下る | `f_debris` + 崩れる場所と深さ [`fn_dbinit`](geomorph.md#発生のさせ方) | [抵抗則](geomorph.md#抵抗則と侵食堆積の式) `f_dbres`、侵食・堆積の式 `f_dbed`、止まった土砂を地面に戻す `f_dbstop`、雨で崩す `f_slide = 1` | [debris_fan](../../examples/debris_fan/README.md) |
+| 天然ダムと、その決壊 | `f_debris` + 崩れる場所と深さ `fn_dbinit`(か、雨で崩す `f_slide = 1`)+ `f_fluvial` | 崩れた土に含まれる水の扱い `f_dbwet` | [debris_dam](../../examples/debris_dam/README.md) |
+| ラハール・泥流 | `f_debris`(`f_dbres` は 4 か 1)+ 雨 `fn_precip`(か、土砂を含む流入 `inflow_cs`) | 雨のしみ込み `fn_gwflow`、`f_dbstop` | [ashfall_lahar](../../examples/ashfall_lahar/README.md) |
+| 雪崩、岩屑なだれ、火砕流 | `f_debris`(`f_dbres` は 4 か 5、`f_dbed = 0`)+ 崩れる場所と深さ `fn_dbinit` | 走路の雪や土砂を取り込む `f_dbed = 4`、`f_dbstop` | [snow_avalanche](../../examples/snow_avalanche/README.md)<br>[test/volcano](../../test/volcano/README.md) |
+| 斜面の崩れが起こす津波 | 水の底を走る土の塊([動く底層](geomorph.md#動く底層地滑り津波f_bedslide))`f_bedslide` + 崩れる場所と深さ `fn_bsinit` | 陸から水に入る土石流 `f_debris`(引き渡す水深 `bs_hplunge` も書く) | [landslide_tsunami](../../examples/landslide_tsunami/README.md) |
 
 <a id="select-coast"></a>
 
@@ -265,11 +268,11 @@
 
 | 見たい現象 | まず使う機能 | 足すことを考える機能 | 例題・検証ケース |
 |---|---|---|---|
-| デルタ・河口砂州 | `f_fluvial` + `f_suspend` + `f_bedfines` | 入口からの給砂 `fluv_bcfeed`、加速 `morfac`、定着 `f_fixation` | [delta](../../examples/delta/README.md) |
-| 浜の全体の形(汀線)の移り変わり | `f_fluvial` + [沿岸漂砂](geomorph.md#波浪による沿岸漂砂fn_wave) `fn_wave` | 河口の扱い `wave_vmax` | [delta](../../examples/delta/README.md)<br>[test/wave_shore](../../test/wave_shore/README.md) |
-| 波の砕ける所の砂の動き、浜の侵食と回復 | [波浪場](wavefield.md) `fn_wavefield` + [`f_wfsed`](wavefield.md#土砂への作用f_wfsed) + `f_fluvial` | [遡上域の輸送](wavefield.md#遡上域の輸送f_wfswash) `f_wfswash` | [test/wfsed](../../test/wfsed/README.md)<br>[test/wfswash](../../test/wfswash/README.md)<br>[delta](../../examples/delta/README.md) |
-| 津波・高潮が運ぶ砂と泥 | `f_fluvial` + `f_suspend` | 砂粒の粗度 `sed_rn`、泥を運ぶ[水質](wq.md) `fn_wq` | [tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_harbor](../../examples/tsunami_harbor/README.md) |
-| 津波で海岸林の木が流される | 上の行 + [木の流出](vegloss.md) `fn_vegloss` | [流木](driftwood.md) `fn_driftwood` | [tsunami_treeloss](../../examples/tsunami_treeloss/README.md) |
+| デルタ・河口砂州 | `f_fluvial` + 入口からの給砂 `fluv_bcfeed` + `f_suspend` + `f_bedfines` | `fluv_slope`、`f_repose`、加速 `morfac`、定着 `f_fixation` | [delta](../../examples/delta/README.md) |
+| 岸に沿って動く砂の、たまる量と減る量(汀線の動きは、砂の量から換算する) | `f_fluvial` + [沿岸漂砂](geomorph.md#波浪による沿岸漂砂fn_wave) `fn_wave` | 海岸の向きを読む長さ `wave_lsm`、河口の扱い `wave_vmax` | [delta](../../examples/delta/README.md)<br>[test/wave_shore](../../test/wave_shore/README.md) |
+| 波の砕ける所の砂の動き、浜の侵食と回復 | [波浪場](wavefield.md) `fn_wavefield`(波が作る流れも解く `wf_flow = 2`)+ [`f_wfsed`](wavefield.md#土砂への作用f_wfsed) + `f_fluvial` + `f_suspend` | [遡上域の輸送](wavefield.md#遡上域の輸送f_wfswash) `f_wfswash` | [test/wfsed](../../test/wfsed/README.md)<br>[test/wfswash](../../test/wfswash/README.md)<br>[delta](../../examples/delta/README.md) |
+| 津波・高潮が運ぶ砂と泥 | `f_fluvial` + `f_suspend` | 巻き上げの式 `f_esform`、砂粒の粗度 `sed_rn`、泥を運ぶ[水質](wq.md) `fn_wq` | [tsunami_dune](../../examples/tsunami_dune/README.md)<br>[tsunami_deposit](../../examples/tsunami_deposit/README.md)<br>[tsunami_harbor](../../examples/tsunami_harbor/README.md) |
+| 津波で海岸林の木が流される | 上の行 + [樹木の抵抗](vegetation.md) `fn_vegdrag1` + [木の流出](vegloss.md) `fn_vegloss` | [流木](driftwood.md) `fn_driftwood` | [tsunami_treeloss](../../examples/tsunami_treeloss/README.md) |
 
 <a id="select-landscape"></a>
 
@@ -280,13 +283,13 @@
 | 見たい現象 | まず使う機能 | 足すことを考える機能 | 例題・検証ケース |
 |---|---|---|---|
 | 雨水が流れる裸地・畑の侵食と濁水 | [斜面浸食](geomorph.md#斜面浸食f_wash) `f_wash` + `f_suspend` + 雨 [`fn_precip`](forcing.md) | 雨のしみ込み [`fn_gwflow`](gwflow.md) | [test/wash](../../test/wash/README.md)<br>[badland_storm](../../examples/badland_storm/README.md) |
-| 水の流れが見えない崖に刻まれる谷 | [乾式斜面侵食](geomorph.md#乾式斜面侵食f_splash) `f_splash` + `fn_precip` | `f_creep` | [badland](../../examples/badland/README.md)<br>[badland_round](../../examples/badland_round/README.md) |
+| 水の流れが見えない崖に刻まれる谷 | [乾式斜面侵食](geomorph.md#乾式斜面侵食f_splash) `f_splash`(谷を育てる `spl_cb` も書く)+ 雨 `fn_precip` + 雨をしみ込ませる `fn_gwflow` | 谷の間隔を決める `spl_lc`、`f_creep` | [badland](../../examples/badland/README.md)<br>[badland_round](../../examples/badland_round/README.md) |
 | 尾根や丘が丸くなる | [クリープ](geomorph.md#斜面クリープf_creep) `f_creep` | 風化 `f_wthr` | [test/creep](../../test/creep/README.md)<br>[badland_round](../../examples/badland_round/README.md) |
-| 岩の川底が掘れる | `f_fluvial` + [岩盤下刻](geomorph.md#流水による岩盤下刻f_rockinc) `f_rockinc` | 土石流による侵食 `rock_kdb` | [bedrock_cover](../../examples/bedrock_cover/README.md)<br>[debris_bedrock](../../examples/debris_bedrock/README.md) |
+| 岩の川底が掘れる | `f_fluvial` + [岩盤下刻](geomorph.md#流水による岩盤下刻f_rockinc) `f_rockinc` | 土石流が削る分は、別の計算(`f_debris` + `f_rockinc` の `rock_kdb`)で求める | [bedrock_cover](../../examples/bedrock_cover/README.md)<br>[debris_bedrock](../../examples/debris_bedrock/README.md) |
 | 山と谷の発達 | `f_fluvial` + `f_rockinc` + [隆起](geomorph.md#長期地形発達f_wthr--f_uplift) `f_uplift` + `morfac` | `f_creep`、`f_wthr` | [mountain_valley](../../examples/mountain_valley/README.md) |
 | 崖の崩落と後退 | [崩落と崖錐](geomorph.md#崩落と崖錐f_rockfall) `f_rockfall` | `f_splash`、`f_creep` | [mesa](../../examples/mesa/README.md) |
-| 石灰岩の地形 | [溶食](geomorph.md#石灰岩の溶食f_dissol) `f_dissol` | `f_rockfall`、`f_uplift` | [karst](../../examples/karst/README.md)<br>[tower_karst](../../examples/tower_karst/README.md)<br>[stone_forest](../../examples/stone_forest/README.md) |
-| 氷河が削る谷 | [氷河](glacier.md) `fn_glacier` | — | [glacier_valley](../../examples/glacier_valley/README.md) |
+| 石灰岩の地形 | [溶食](geomorph.md#石灰岩の溶食f_dissol) `f_dissol` + 雨 `fn_precip` + 地下水 `fn_gwflow`(使わないなら `dissol_src = 2`) | `f_rockfall`、`f_uplift` | [karst](../../examples/karst/README.md)<br>[tower_karst](../../examples/tower_karst/README.md)<br>[stone_forest](../../examples/stone_forest/README.md) |
+| 氷河が削る谷 | [氷河](glacier.md) `fn_glacier`(滑り `f_glslide = 1`、侵食 `f_glero = 1`)+ 降水 `fn_precip` + 気温 [`fn_meteo`](forcing.md#気象強制場list_meteo) + 積雪 [`fn_snow`](forcing.md#積雪融雪list_snow) | — | [glacier_valley](../../examples/glacier_valley/README.md) |
 
 係数と粒径の目安は、章の[パターン別の推奨値](geomorph.md#パターン別の推奨値)にあります。章をまたぐ組み合わせと、ここに挙げていない
 現象は、[用途集](usecases.md)から探せます。
@@ -302,9 +305,31 @@
 | 決めること | 設定 | 書かないとき |
 |---|---|---|
 | 粒の大きさ | 掃流砂は `fluv_d50`。浮遊砂は `susp_d50`、泥は沈む速さ `susp_wf` | 掃流砂は 1 cm の礫、浮遊砂は 0.2 mm の砂。対象の場所の値に、必ず直す |
-| 掘れる土の厚さ | `sd0`(一様)か `fn_sd`(分布)。0 の所は、岩や護岸のように掘れない | 計算の始めに止まる |
+| 掘れる土の厚さ | `sd0`(一様)か、`f_sdtype = 1` と `fn_sd`(分布)。分布が 0 の所は、岩や護岸のように掘れない | 計算の始めに止まる |
 | 上流から入る土砂 | [給砂](geomorph.md#流砂量式と河床の更新) `fluv_bcfeed`、[流入の土砂](boundary.md#区間流入list_bound_inflow) `inflow_qb`・`inflow_cs` | 土砂を含まない水が入る。入口の川底は掘れて下がる |
 | 見る時間 | 計算の終わり `tt` と、加速 [`morfac`](geomorph.md#実行制御全プロセス共通) | 加速しない(`morfac = 1`) |
+
+<a id="required"></a>
+
+### 機能を足すときに、必ず書く値
+
+次の機能は、値を書かないと、計算の始めに止まります。場所や材料で決まる値なので、仮の値を用意していません。
+
+| 機能 | 必ず書く値 | 意味 |
+|---|---|---|
+| 細粒分の帳簿 `f_bedfines` | `fines_la` | 泥と川底の粒が混ざる層の厚さ (m)。数 cm〜0.1 m |
+| 混合粒径 `f_bedmix` | `bmix_d` と、`bmix_frac0`(か `fn_bmix`) | 粒の大きさ (m) を細かい順に 2〜8 つと、それぞれの割合(合計 1) |
+| 側岸侵食 `f_berode` | `berode_kb` | 流れが岸を削る速さの係数 (m/s)。過去の岸の後退に合わせる |
+| 定着 `f_fixation` | `fix_tfix`、`fix_ctau` | 乾いてから定着するまでの目安の時間(時間)と、定着した所が動きにくくなる度合い |
+| 崩落 `f_rockfall` | `rf_hc` | 崖や岸が、塊で落ち始める高さ (m) |
+| 岩盤下刻 `f_rockinc` | `rock_hstar` と、`rock_beta` か `rock_kp`・`rock_tauc` | 岩が砂利で隠れる厚さの目安 (m) と、砂利がすり減らす強さ、流れがはがす強さ |
+| 動く底層 `f_bedslide` | `fn_bsinit`(か `bs_hplunge`) | 崩れる場所と深さの分布(か、土石流から引き継ぐ水深) |
+| 沿岸漂砂 `fn_wave` | `wave_h0`、`wave_t`(か、時系列 `wave_val`) | 沖の波の高さ (m) と周期 (秒) |
+| 遡上域の輸送 `f_wfswash` | `wfswash_tanbe` | 波打ち際の、つり合ったときの勾配 |
+| 木の流出 `fn_vegloss` | `vl_mcrit` か `vl_droot` | 木を倒す力の大きさか、根の深さ |
+
+これ以外の係数は、書かなければ既定値で動き、使った値が `(default)` を付けて表示されます。既定値は出発点です。粒の大きさのような、場所で決まる値は、
+必ず直します。
 
 ### 一緒に使う機能、使えない機能
 
@@ -313,7 +338,7 @@
 | 決まり | 理由 |
 |---|---|
 | 浮遊砂 `f_suspend` と土石流 `f_debris` は、一緒に使えない | どちらも、水に含まれる土砂の量を同じ変数で持つ |
-| 斜面浸食 `f_wash` と細粒分の帳簿 `f_bedfines` には、`f_suspend` が要る | 削った土を、濁りとして流す |
+| 斜面浸食 `f_wash` と細粒分の帳簿 `f_bedfines` には、`f_suspend` が要る | どちらも、水に浮いた土砂の計算に乗る機能 |
 | `f_berode`・`f_fixation`・`f_bedmix`・`fn_wave` には、`f_fluvial` が要る | 掃流砂の計算に乗る機能 |
 | 崩壊の判定 `f_slide` と、崩壊の深さ `fn_dbinit` には、`f_debris` が要る | 崩れた土を、土石流の計算に渡す |
 | 波浪場の `f_wfsed` と、沿岸漂砂の `fn_wave` は、一緒に使えない | 同じ砂の動きを、二重に数えてしまう |
@@ -370,7 +395,7 @@ ENCflow の計算を計測と比べた例でも、合う所と合わない所が
 | 大河川の堤防が切れた所の洗掘([breach_mississippi](../../examples/breach_mississippi/README.md)) | 掘れた土の量が、測量の 0.96 倍 | 5 m より深い溝は、幅が測量の半分、長さが 3 分の 2 |
 | 川の模型([joganji_flume](../../examples/joganji_flume/README.md)) | 川底が変わった面積と、削れた土の量 | 変わった場所(相関係数 0.1〜0.25) |
 | 土石流がつくる扇状地の水路実験([debris_fan_flume](../../examples/debris_fan_flume/README.md)) | 扇状地の長さ、流れの土砂の濃さ | 幅と、扇の頂の厚さが大きすぎる |
-| 津波が砂丘を削る大型水路の実験([tsunami_dune](../../examples/tsunami_dune/README.md)) | 奥へ運ばれた砂の総量(計測の 0.6〜1.1 倍) | 浮いている砂の濃さ(計測の 4 割以下) |
+| 津波が砂丘を削る大型水路の実験([tsunami_dune](../../examples/tsunami_dune/README.md)) | 奥へ運ばれた砂の総量(`f_esform = 2` で、計測の 0.6〜1.1 倍) | 浮いている砂の濃さ(計測の 4 割以下)と、積もる場所。別の式(`f_esform = 3`)では濃さは合うが、運ばれる量が、多くの実験で 1.5〜2.6 倍になる |
 
 こうした比べを分野ごとに並べた[検証の一覧](../validation.md#7-土砂地形変化)があります。実際の斜面の地形変化や、実際の土石流・雪崩の記録とは、まだ
 比べていません。
@@ -397,15 +422,15 @@ ENCflow の計算を計測と比べた例でも、合う所と合わない所が
 
 ### 最初に動かす例
 
-短い計算から順に並べました。どれも、入力がそのまま用意されています。
+短い計算から順に並べました。設定ファイルは、どれも用意されています。例題は、先に `make` で地形などの入力を作ります(Python が要ります)。
 
 | 例 | 見るもの | 計算時間の目安 |
 |---|---|---|
 | [test/fluvial](../../test/fluvial/README.md) | 水の山が崩れて、川底の砂が削れ、周りに積もる | 10 秒(1 スレッド) |
 | [test/slide](../../test/slide/README.md) | 地下水が上がった斜面が、崩れるかどうかの判定 | 13 秒(1 スレッド) |
-| [debris_fan](../../examples/debris_fan/README.md) | 崩れた土が谷を下り、扇状地の住宅地に積もる | 2 分(4 スレッド) |
-| [badland](../../examples/badland/README.md) | 崖に谷が刻まれ、間隔がそろっていく | 1 分半(2 スレッド) |
+| [badland](../../examples/badland/README.md) | 崖に谷が刻まれ、間隔がそろっていく | 1〜1 分半 |
 | [breach_flume](../../examples/breach_flume/README.md) | 堤防の切れた所から水があふれ、砂の底が掘れる | 1〜2 分(1 スレッド) |
+| [debris_fan](../../examples/debris_fan/README.md) | 崩れた土が谷を下り、扇状地の住宅地に積もる | 2 分(4 スレッド) |
 | [meander](../../examples/meander/README.md) | 川が曲がりを大きくし、外岸が下がって内岸に砂がたまる | 1 ケース 15 分(4 スレッド) |
 | [reservoir_sediment](../../examples/reservoir_sediment/README.md) | 貯水池に 20 年分の砂と泥がたまる | 45 分(1 スレッド) |
 | [delta](../../examples/delta/README.md) | 河口に砂がたまり、流れが枝分かれしてデルタになる | 1 時間(4 スレッド) |

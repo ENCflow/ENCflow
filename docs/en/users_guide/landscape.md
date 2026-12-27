@@ -54,8 +54,9 @@ The height of the ground changes by addition and subtraction.
 \frac{\partial z}{\partial t} = U - E
 ```
 
-$`z`$ is the height of the ground, $`U`$ the rate at which it rises from below (**uplift**), and $`E`$ the rate at
-which the surface is worn away (**erosion**). Where eroded soil settles, the rate of deposition is added.
+$`z`$ is the height of the ground, and $`\partial z/\partial t`$ on the left is the rate at which it changes. $`U`$ is
+the rate at which the ground rises from below (**uplift**), and $`E`$ the rate at which the surface is worn away
+(**erosion**). Where eroded soil settles, the rate of deposition is added.
 
 - If $`U`$ is larger, the ground becomes higher.
 - If $`E`$ is larger, it becomes lower.
@@ -193,6 +194,9 @@ A step 5 m high becomes gentler as follows (panel (b) of the figure; $`D`$ = 0.0
 | 10,000 years | 0.20 |
 | 100,000 years | 0.063 |
 
+The slope of 0.63 after 1,000 years is steeper than the limiting slope (about 0.6) described just below. On such steep
+ground the soil moves faster than the proportional formula says, so a real step becomes gentle sooner.
+
 Old shore steps cut by waves and steps made by faults become round in good agreement with this calculation, which
 gives a clue to their age.[^hanks84] The shape, however, tells only the product of $`D`$ and the number of years. One
 of the two has to be known from another source.
@@ -318,9 +322,10 @@ at which the rock is cut takes the following form.[^sklar04]
 \frac{E}{E_{\max}} = 4\,r\,(1 - r)
 ```
 
-$`r`$ is the amount of gravel supplied divided by the amount that the flow can carry. **The rock is cut fastest when
-half of the bed is covered** (panel (b) of the figure). When a cliff collapses upstream and the gravel increases, the
-cutting of the rock can therefore become faster or slower.
+$`E`$ is the rate at which the rock is cut, and $`E_{\max}`$ the rate when it is cut fastest. $`r`$ is the amount of
+gravel supplied divided by the amount that the flow can carry. **The rock is cut fastest when half of the bed is
+covered** (panel (b) of the figure). When a cliff collapses upstream and the gravel increases, the cutting of the rock
+can therefore become faster or slower.
 
 ### The work is done only on flood days
 
@@ -430,8 +435,8 @@ overhangs of cliffs and the cavities underground are replaced by separate rules.
 
 ## 10. ENCflow adds up the processes and speeds up only the clock of the ground
 
-ENCflow has a feature for each process, and you switch on only the ones you use. All of them move the same ground
-height and the same soil thickness, so their effects add up.
+ENCflow has a feature for each process, and you switch on only the ones you use. Every feature moves the height of the
+ground, the soil thickness, or both, so their effects add up.
 
 ![The clock of the water and the clock of the ground, and the surfaces that each feature moves](../../figs/landscape_step_en.svg)
 
@@ -439,9 +444,9 @@ height and the same soil thickness, so their effects add up.
 |---|---|---|---|
 | Uplift ([section 1](#balance)) | [`f_uplift`](geomorph.md#long-term-landform-evolution-f_wthr--f_uplift) | raises the ground and the rock surface by the same amount | not needed |
 | Erosion by raindrops and rills ([section 2](#rain)) | [`f_wash`](geomorph.md#hillslope-erosion-f_wash) and `f_suspend` | in cells with water, loosens the soil according to the intensity of the rain and the force of the flow. The flow carries the loosened soil and drops it where the flow is slow | needed |
-| Creep ([section 3](#creep)) | [`f_creep`](geomorph.md#hillslope-creep-f_creep) | $`q = D\,S`$ of section 3. The faster increase on steep slopes is not included | not needed |
+| Creep ([section 3](#creep)) | [`f_creep`](geomorph.md#hillslope-creep-f_creep) | $`q = D\,S`$ of section 3. The faster increase on steep slopes is not included. It moves only the height of the ground and leaves the soil thickness unchanged; with `creep_hstar`, only soil moves | not needed |
 | Weathering ([section 4](#soil)) | [`f_wthr`](geomorph.md#long-term-landform-evolution-f_wthr--f_uplift) | with the formula of section 4, lowers only the rock surface and makes the soil thicker | not needed |
-| Valleys in cliffs where no water is seen on the ground ([section 5](#valley)) | [`f_splash`](geomorph.md#dry-slope-erosion-f_splash) | on slopes where all the rain soaks in, erodes according to the rain, the slope and how sharply the ground is hollowed. The eroded soil leaves the computation. **Our own formula** | only rain |
+| Valleys in cliffs where no water is seen on the ground ([section 5](#valley)) | [`f_splash`](geomorph.md#dry-slope-erosion-f_splash) | on slopes where all the rain soaks in, erodes according to the rain, the slope and how sharply the ground is hollowed. The eroded soil leaves the computation. **Our own formula** | rain and [infiltration](gwflow.md) |
 | Incision by rivers ([section 6](#bedrock)) | [`f_rockinc`](geomorph.md#bedrock-incision-by-flowing-water-f_rockinc) and `f_fluvial` | adds the pulling off of blocks and the wear by gravel, and takes off the covered share | needed |
 | Retreat of cliffs ([section 7](#cliff)) | [`f_rockfall`](geomorph.md#rockfall-and-talus-f_rockfall) | lets cliffs higher than a limit collapse, and piles the fallen rock at their foot | not needed |
 | Dissolution of limestone ([section 7](#cliff)) | [`f_dissol`](geomorph.md#limestone-dissolution-f_dissol) | lowers the ground in proportion to the amount of water that soaks in | [groundwater](gwflow.md) or rain |
@@ -461,8 +466,8 @@ In computations where flowing water carries the soil, keep the height moved in o
 
 | Symbol | Setting | Output |
 |---|---|---|
-| height of the ground $`z`$ | `fn_z` | `Z0001…` (`f_out_z = 1`) |
-| soil thickness $`H`$ | `sd0`, `fn_sd` | `Sd0001…`. The rock surface is Z − Sd |
+| height of the ground $`z`$ | `f_ztype = 1` with `fn_z` | `Z0001…` (`f_out_z = 1`) |
+| soil thickness $`H`$ | `sd0` (uniform), or `f_sdtype = 1` with `fn_sd` (distribution) | `Sd0001…`. The rock surface is Z − Sd |
 | uplift rate $`U`$ | `uplift0` (mm per year). The multiplier for each place is `fn_uplift` | included in the height of the ground |
 | creep coefficient $`D`$ | `creep_d` (m²/s). 0.005 m²/yr is 1.6 × 10⁻¹⁰ | included in the height of the ground |
 | rate at which soil forms $`P_0`$, scale of the thickness $`H_*`$ | `wthr_p0` (mm in 1,000 years), `wthr_sdstar` (m) | included in the soil thickness |
@@ -490,7 +495,7 @@ In computations where flowing water carries the soil, keep the height moved in o
 | Thickness of the soil on a slope | B with `f_wthr = 1` and `creep_hstar` | only soil moves, and it stops where the rock is bare |
 | A river cuts into rock, a step moves upstream | `f_fluvial = 1`, `f_rockinc = 1`, water and gravel from upstream | start with a river one cell wide |
 | Mountains and valleys over long times | C. The two rows above (soil thickness, incision by a river) plus `f_uplift = 1`, with the coefficients converted to flood time | the river works only during floods |
-| Valleys that grow in a cliff where all the rain soaks in | `f_splash = 1`, `spl_cb`, `spl_lc`, rain | `spl_lc` sets the spacing of the valleys |
+| Valleys that grow in a cliff where all the rain soaks in | `f_splash = 1`, `spl_cb` (how much more strongly hollows are eroded), `spl_lc`, rain, [infiltration](gwflow.md) (at a rate larger than the intensity of the rain) | it does not act where water stands deeper than 1 mm. `spl_lc` sets the spacing of the valleys |
 | Plateau with a cap of hard rock | the row above plus `spl_strata`, `f_rockfall`, `f_creep` | how easily the rock is eroded changes with height |
 | Limestone plateau | `f_dissol = 1`, groundwater | dolines also need settings for the holes underground ([karst](../../../examples/karst/en/README.md)) |
 
@@ -500,6 +505,7 @@ water and soil leave through the eastern side.
 ```
 &list_sysparam
   dt          = 0.05       ! a thin flow needs small steps (s)
+  fn_boundary = '-'        ! reads &list_bound_edge below; without it water and soil do not leave
   fn_geomorph = '-'
   fn_precip   = '-'
   f_out_z     = 1          ! height of the ground
@@ -709,9 +715,9 @@ mountain_valley](../../../examples/mountain_valley/en/README.md)
 
 In all of them, soil moves down by its weight, but the speeds differ. In **creep**, the grains move one by one, a few
 mm or so per year, and corners become round while the slope keeps its form. In a **landslide** of the slow kind, the
-ground slides gradually as one mass, a few mm to a few m per day. In a **slope failure**, it collapses at once, within
-seconds to minutes. Landslides and slope failures are the subject of the [primer on slope failures and debris
-flows](debris_flow.md). The orders of magnitude of the speeds are our own guide values.
+ground slides gradually as one mass, a few cm to a few m per year (a few m per day when it is fast). In a **slope
+failure**, it collapses at once, within seconds to minutes. Slope failures are the subject of the [primer on slope
+failures and debris flows](debris_flow.md). The orders of magnitude of the speeds are our own guide values.
 
 ### A.4 The empirical formula for the yearly loss, and the computation of this page
 

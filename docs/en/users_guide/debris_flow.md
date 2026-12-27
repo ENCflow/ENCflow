@@ -194,7 +194,9 @@ The ways in which debris flows start are divided into three.[^zencho06]
 
 Of the volume of deposited soil, about 60 % is grains and 40 % pores. Let us express the **concentration** of a flow
 as the share of the total volume that the soil grains take up. Then soil whose pores are filled with water has a
-concentration of 0.6. At this concentration the grains are packed together, and the soil does not flow.
+concentration of 0.6. At this concentration the grains are packed together. On a steep slope the water in the pores
+supports them and the soil starts to move, but to keep flowing down to the gentler part of a valley the mixture has to
+become thinner.
 
 In Japan, the planning of sabo works (erosion and sediment control) takes the concentration of debris flows to be 0.30
 to 0.54.[^nilim904] For 1 m³ of soil (0.6 m³ of grains) to become a flow with a concentration of 0.45, it needs 0.33
@@ -229,10 +231,16 @@ of deposited soil (0.6).[^tny91] For the example valley the values are as follow
 |---|---|---|
 | 15° | 0.38 | 8.1 m/s (29 km/h) |
 | 10° | 0.20 | 6.6 m/s (24 km/h) |
-| 5° | 0.09 | 4.7 m/s (17 km/h) |
+| 5° | 0.05 | 4.7 m/s (17 km/h) |
+
+The formula above is for a flow whose grains are spread over its whole depth. On slopes gentler than about 8° the
+grains gather near the bed, and the concentration that can be carried is smaller than the formula gives.[^tny91] At 5°
+it is 0.05, not the 0.09 of the formula (solid line in panel (a) of the figure; the dashed line carries the formula
+above on to gentle slopes).
 
 The formula used in sabo planning has the same form, but it takes the water in the pores to be heavier because fine
-soil is mixed into it. Its values are therefore higher: 0.53 at 15° and 0.30 at 10°.[^nilim904]
+soil is mixed into it. Its values are therefore higher: 0.53 at 15° and 0.29 at 10° (planning uses 0.30 as the lower
+limit).[^nilim904]
 
 **A flow less concentrated than this erodes the valley floor and becomes more concentrated; a flow more concentrated
 than this drops the surplus sediment.** This decides both that a debris flow grows on its way down and that it stops
@@ -284,7 +292,7 @@ It stops where the slope eases and the valley opens.
 ![Long section and plan view of the place where a debris flow stops](../../figs/debrisflow_stop_en.svg)
 
 1. **Where the slope eases, the surplus sediment settles.** When the flow leaves the valley of 15° for the fan of 5°,
-   the concentration it can carry falls from 0.38 to 0.09. The sediment it can no longer carry settles on the bed.
+   the concentration it can carry falls from 0.38 to 0.05. The sediment it can no longer carry settles on the bed.
 2. **Spreading makes it thin and slow.** When the flow widens at the valley mouth, its depth decreases. The speed goes
    with the power 2/3 of the depth, so it drops to 0.6 times when the depth is halved.
 3. **When the water drains away, it can no longer move.** When the water in the pores runs out ahead, the grains lose
@@ -409,7 +417,7 @@ goes, use 4 to 7.
 
 | Symbol on this page | Setting or output of ENCflow | Note |
 |---|---|---|
-| Thickness of the soil $`D`$ | `sd0` (uniform) or `fn_sd` (distribution) | the upper limit both of the depth of the failure and of the depth that can be eroded from the valley floor |
+| Thickness of the soil $`D`$ | `sd0` (uniform), or `f_sdtype = 1` with `fn_sd` (distribution) | the upper limit both of the depth of the failure and of the depth that can be eroded from the valley floor |
 | Cohesion $`c`$ | `slide_c` (Pa) | default 0. For 3 kPa write 3000 |
 | Friction angle $`\phi`$ | `slide_phi` for the check of the slope, `db_phi` for the flow (degrees) | defaults 30 and 35. The two are given separately |
 | Unit weight of the soil $`\gamma`$ | `slide_gamma` (N/m³) | default 18000 |
@@ -424,10 +432,10 @@ goes, use 4 to 7.
 
 | Pair | Suited to | What decides how it stops |
 |---|---|---|
-| `f_dbres = 3`, `f_dbed = 3` (Takahashi–Nakagawa) | debris flows rich in stones | the grain size `db_d50` and the coefficient of deposition. Nothing settles while the flow is fast; it settles once the flow slows down |
+| `f_dbres = 3`, `f_dbed = 3` (Takahashi–Nakagawa) | debris flows rich in stones | the grain size `db_d50` and the coefficient of deposition. Nothing settles while the flow is fast; it settles once the flow slows down. To follow the flow to slopes gentler than about 8°, `f_dbimm = 1` uses the concentration of a flow whose grains gather near the bed |
 | `f_dbres = 2`, `f_dbed = 2` (Egashira) | debris flows with stones of a few cm or more | only the concentration and the slope; there is no coefficient to fit |
 | `f_dbres = 1`, `f_dbed = 1` (default) | simple estimates | the friction of the grains and the coefficients of erosion and deposition |
-| `f_dbres = 4` (Voellmy). `f_dbed` is 1 for mudflows, 4 for snow avalanches, and 0 or 4 for debris avalanches | mudflows, snow avalanches, debris avalanches | the friction coefficient `db_mu` and the turbulence coefficient `db_xi`[^voellmy55] |
+| `f_dbres = 4` (Voellmy). `f_dbed` is 1 or 2 for mudflows, 4 for snow avalanches, and 0 or 4 for debris avalanches | mudflows, snow avalanches, debris avalanches | the friction coefficient `db_mu` and the turbulence coefficient `db_xi`[^voellmy55] |
 | `f_dbres = 5`, `f_dbed = 0` | pyroclastic flows | a constant retarding force `db_tauy` |
 
 The values for each phenomenon are in the [recommended values](geomorph.md#recommended-values-by-pattern) of the
@@ -437,7 +445,7 @@ chapter.
 
 | Difficulty of section 8 | What ENCflow does | Explanation |
 |---|---|---|
-| 1 thickness and strength of the soil | nothing. The thickness can be given as a distribution (`fn_sd`). Run computations with different values and look at the range | — |
+| 1 thickness and strength of the soil | nothing. The thickness can be given as a distribution (`f_sdtype = 1` with `fn_sd`). Run computations with different values and look at the range | — |
 | 2 judging one cell at a time | the support of the soil around a cell is not counted (the result errs towards failure). For a deep failure, decide its shape and give it with `fn_dbinit` | [Triggering](massflow.md#4-triggering) |
 | 3 switching the resistance | the formula is switched according to the concentration and the ratio of the depth to the grain size. Dilute flows go back to the ordinary resistance of water | [Resistance laws](massflow.md#2-resistance-laws-f_dbres) |
 | 4 stopping | where the flow is slow, the pull is compared with the friction to decide whether it moves or stays at rest. With `f_dbstop = 1`, sediment that has stopped goes back to the ground | [Rest and onset of motion](massflow.md#2-resistance-laws-f_dbres) |
@@ -450,11 +458,11 @@ chapter.
 
 | Situation | Settings | Reason |
 |---|---|---|
-| Finding dangerous slopes | `f_debris = 1`, `f_slide = 2`, `f_dbed = 0`, `f_out_fs = 1`, with rain and groundwater | looks only at the factor of safety, without moving the ground |
+| Finding dangerous slopes | `f_debris = 1`, `f_slide = 2`, `f_dbed = 0`, `f_out_fs = 1`, with rain `fn_precip` and groundwater `fn_gwflow` | looks only at the factor of safety, without moving the ground |
 | Seeing where failed soil goes | `f_debris = 1`, `fn_dbinit`, a pair of `f_dbres` and `f_dbed`, `f_dbstop = 1`, `f_dbwet = 1` | the place and the volume of the failure are decided first, and only the flow is computed |
 | Computing everything from the rain | `f_debris = 1`, `f_slide = 1`, rain and groundwater, a pair of `f_dbres` and `f_dbed`, `f_dbstop = 1`, `f_dbwet = 2` or 3 | the place and the time of the failure, and the water held in the soil, follow from the computation of the rain |
 | Breach of a landslide dam | in addition `f_fluvial = 1` | where the overtopping water erodes as a dilute flow, the ordinary sediment transport of rivers handles it |
-| Mudflows and lahars | `f_dbres = 4`, `f_dbed = 1` | for a flow of fine soil, resistance formulas that depend on the grain size cannot be used |
+| Mudflows and lahars | `f_dbres = 4`, `f_dbed = 1` or 2 | for a flow of fine soil, resistance formulas that depend on the grain size cannot be used |
 
 To **find dangerous slopes**, start from the following settings. The table of section 2 was computed with these
 settings and with `gw_ksh_mmh` set to 100, 1000 and 3600.
@@ -494,10 +502,25 @@ settings and with `gw_ksh_mmh` set to 100, 1000 and 3600.
 ```
 
 To **see where failed soil goes**, prepare the distribution of the failure depth `dbinit.txt` and start from the
-following settings. They are for a debris flow rich in stones. The thickness of the soil (`sd0` or `fn_sd`) must be at
-least as large as the depth of the failure. If the valley floor is given a thickness, it can be eroded too.
+following settings. They are for a debris flow rich in stones. The thickness of the soil must be at least as large as
+the depth of the failure. If the valley floor is given a thickness, it can be eroded too.
 
 ```
+&list_sysparam
+  fn_geomorph = '-'         ! reads &list_geomorph below
+  fn_initial  = '-'         ! reads &list_initial below
+  f_out_z     = 1           ! writes the height of the ground
+  …
+/
+&list_geoinfo
+  f_sdtype = 1
+  fn_sd    = 'sd.txt'       ! distribution of the soil thickness (m); where it is 0 there is rock and nothing is eroded
+  …
+/
+&list_initial
+  f_htype  = 1
+  fn_hinit = 'hinit.txt'    ! distribution of the depth of water added to the failed soil (m); without it only the pore water flows
+/
 &list_geomorph
   f_debris  = 1
   fn_dbinit = 'dbinit.txt'  ! failure depth (m) in every cell; turned into a flow at the start
@@ -513,15 +536,15 @@ least as large as the depth of the failure. If the valley floor is given a thick
 
 Changing these settings one at a time in the valley of the example
 [debris_fan](../../../examples/debris_fan/en/README.md) gives the following results (trial calculation; 10 m grid,
-after 10 minutes). 100,000 m³ of soil fails, runs down a valley whose slope eases from 12° to 7°, and comes out onto
-the fan. The valley floor is rock and cannot be eroded. The added water is given as the initial depth of water at the
-place of the failure (`fn_hinit`).
+after 10 minutes). 100,000 m³ of soil fails, runs down a valley whose slope eases from 16° to 10°, and comes out onto
+a fan that eases from 10° to 2°. The valley floor is rock and cannot be eroded. The added water, 33,000 m³, is given
+as the initial depth of water at the place of the failure (`fn_hinit`).
 
 | What is changed | Front of the deposit 10 cm or more thick (distance from the valley mouth) | Houses reached by a flow 1 m or more deep (out of 173) |
 |---|---|---|
 | The settings above as they are | 241 m | 44 |
 | Half the failed volume | 199 m | 13 |
-| The failed soil holds only the water in its pores (without the 33,000 m³ of added water) | 135 m | 4 |
+| The failed soil holds only the water in its pores (without the added water) | 135 m | 4 |
 | Friction angle `db_phi` of 30 degrees | 249 m | 53 |
 | Size of the stones `db_d50` of 0.05 m | 135 m | 22 |
 | Default pair of laws (1 and 1), with the default coefficients | 170 m | 0 |
@@ -547,10 +570,10 @@ ponds upstream (100 to 200 minutes). The terrain is schematic; the example does 
 
 | Example | When something is changed | What it shows |
 |---|---|---|
-| Height of a landslide dam ([debris_dam](../../../examples/debris_dam/en/formation.md)) | **A case with a difference.** When the treatment of the water in the pores of the soil is changed, the dam of 13.4 m becomes 8.6–9.2 m high. On a 5 m grid, no setting gives a dam as high as that on the 10 m grid | how the water drains where the flow stops decides the shape of the deposit. A finer grid does not necessarily give a more correct result |
+| Height of a landslide dam ([debris_dam](../../../examples/debris_dam/en/formation.md)) | **A case with a difference.** When the treatment of the water in the pores of the soil is changed, the dam of 13.4 m becomes 8.6–9.2 m high. On a 5 m grid, no setting gives a dam as high as that on the 10 m grid | both the water that the failed soil carries out and the water that enters the pores where the soil stops change the place and the shape of the deposit. A finer grid does not necessarily give a more correct result |
 | Breach of a landslide dam ([debris_dam](../../../examples/debris_dam/en/breach.md)) | **A case with a difference.** With different amounts of ponded water, the peak outflow is 289–748 m³/s. When the grain size is raised from 3 cm to 10 cm, it falls from 476 to 298 m³/s | the amount of water and the grain size matter |
 | Orientation of the valley and the grid ([debris_fan](../../../examples/debris_fan/en/README.md#valley-orientation-and-grid-coarseness-enc-eight-neighbours-and-four-neighbours)) | **A case with no difference.** When the flow can also move diagonally (the default of ENCflow), the sediment that reaches the fan on a 10 m grid is 0.98–1.00 times that on a 2.5 m grid, whatever the orientation of the valley | with 3 cells across a valley floor 30 m wide, the amount that arrives does not change. When the flow can move only along the rows and columns, it drops to 0.73–0.94 times |
-| Mudflow of volcanic ash and a sabo dam ([ashfall_lahar](../../../examples/ashfall_lahar/en/README.md)) | **A case with a difference.** A dam 5 m high just upstream of the valley mouth reduces the sediment deposited on the fan from 1,093 m³ to 302 m³ | the reduction is only what the dam holds back upstream. The space upstream fills up to the crest in 52 minutes, and after that sediment passes over the dam as well. Unless the deposit is removed, less can be held back in the next rain |
+| Mudflow of volcanic ash and a sabo dam ([ashfall_lahar](../../../examples/ashfall_lahar/en/README.md)) | **A case with a difference.** A dam 5 m high just upstream of the valley mouth reduces the sediment deposited on the fan from 1,093 m³ to 302 m³ | the reduction (791 m³) is about half of what the dam holds back upstream (1,652 m³), because about 1,000 m³ stays in the valley even without the dam. The space upstream fills with sediment up to the crest 42 minutes after the rain begins (52 minutes after the start of the run), and after that sediment passes over the dam as well. Unless the deposit is removed, less can be held back in the next rain |
 | Fan of a flume experiment ([debris_fan_flume](../../../examples/debris_fan_flume/en/README.md)) | a case compared with an experiment. The amount and the concentration of the flow and the length of the fan (85 cm) agree. The width is 1.3–1.5 times that of the experiment, and the greatest thickness 1.4–1.7 times | even when the reach agrees, the spreading and the thickness do not necessarily agree |
 
 ### Limits that remain with this computation

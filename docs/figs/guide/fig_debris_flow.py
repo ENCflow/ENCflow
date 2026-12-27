@@ -5,7 +5,8 @@ Seven figures, no ENCflow output: (1) the three kinds of sediment disaster and h
 fail, (4) three ways a debris flow starts and the water it needs, (5) the concentration a slope can carry and the speed of
 the front, (6) where a debris flow stops, (7) the chain of calculations in ENCflow.
 The curves are the formulas quoted in the page: the factor of safety of an infinite slope, the equilibrium concentration of a
-stony debris flow (Takahashi) and the front speed of the Japanese design guideline (NILIM Technical Note 904).
+stony debris flow (Takahashi; on gentle slopes the smaller value for grains gathered near the bed) and the front speed of the
+Japanese design guideline (NILIM Technical Note 904).
 
 Regenerate only this page with make_guide_figs.py debris_flow.
 `python3 fig_debris_flow.py` prints the estimates quoted in the page.
@@ -55,7 +56,7 @@ T = {
         'm_s': '土の粒 0.6', 'm_p': 'すき間の水 0.4', 'm_add': '加わった水', 'm_u': 'm³',
         # 5 concentration and speed
         'c_title': '谷の勾配が、支えられる濃さと、流れの速さを決める',
-        'c_sub': '(a) は石礫型の平衡濃度の式(摩擦の角度 35°)。(b) は、砂防の計画で使う速さの式(先頭の抵抗係数 0.10)。',
+        'c_sub': '(a) は平衡濃度の式(摩擦の角度 35°。破線は、石の多い流れの式を、緩い所まで延ばしたもの)。(b) は、砂防の計画で使う速さの式(先頭の抵抗係数 0.10)。',
         'c_a': '(a) 支えられる濃さ', 'c_b': '(b) 先頭の速さ', 'c_x': '谷底の勾配(度)', 'c_y': '濃さ(土の粒の体積の割合)', 'c_v': '速さ (m/s)',
         'c_dep': 'これより濃い流れは、\n土砂を落とす', 'c_ero': 'これより薄い流れは、\n底を削って濃くなる', 'c_cap': '上限(積もった土の 0.9 倍)',
         'c_h': ['深さ 1 m', '2 m', '3 m'],
@@ -105,7 +106,7 @@ T = {
         'm_b': '(b) Volume added by water', 'm_rows': ['Soil before failure', 'Debris flow, 0.45', 'Debris flow, 0.30'],
         'm_s': 'grains 0.6', 'm_p': 'pore water 0.4', 'm_add': 'added water', 'm_u': 'm³',
         'c_title': 'The slope sets the concentration it can carry and the speed',
-        'c_sub': '(a) Equilibrium concentration of a stony debris flow (friction angle 35°). (b) Speed formula used in planning (resistance 0.10 at the front).',
+        'c_sub': '(a) Equilibrium formula, friction angle 35° (dashed: the stony-flow form on gentle slopes). (b) Speed formula used in planning (resistance 0.10).',
         'c_a': '(a) Concentration it can carry', 'c_b': '(b) Speed of the front', 'c_x': 'Slope of the valley floor (degrees)', 'c_y': 'Concentration (share of grains by volume)', 'c_v': 'Speed (m/s)',
         'c_dep': 'thicker than this:\nit drops sediment', 'c_ero': 'thinner than this:\nit scours the bed', 'c_cap': 'upper limit (0.9 of the deposit)',
         'c_h': ['1 m deep', '2 m', '3 m'],
@@ -139,6 +140,12 @@ def c_equilibrium(slope, phi=35., cap=0.54, s=S_REL):
     """Concentration of a stony debris flow in equilibrium with the slope (Takahashi)."""
     t, p = np.tan(np.radians(slope)), math.tan(math.radians(phi))
     return np.minimum(t / (s * (p - t)), cap)
+
+
+def c_gentle(slope):
+    """The same, with 6.7 c^2 where that is smaller: on gentle slopes the grains gather near the bed (Takahashi and others, 1991)."""
+    c = c_equilibrium(slope)
+    return np.minimum(c, 6.7 * c ** 2)
 
 
 def front_speed(slope, depth, kn=0.10):
@@ -472,12 +479,14 @@ def build_conc(lang):
     text(ax, 48, 126, t['c_a'], 10.5, weight='bold')
     pa = plot_axes(fig, 126, 174, 590, 424)
     s = np.linspace(0, 24, 400)
-    c = c_equilibrium(s)
+    c = c_gentle(s)
     pa.fill_between(s, c, 0.62, color='#f2e7d5', lw=0, zorder=1)
     pa.fill_between(s, 0, c, color='#e4edf9', lw=0, zorder=1)
     pa.plot(s, c, color=VIOLET, lw=2.6, zorder=5)
+    low = s < 8.6
+    pa.plot(s[low], c_equilibrium(s[low]), color=VIOLET, lw=1.4, ls=(0, (4, 3)), zorder=4)
     for d in (5, 10, 15):
-        v = float(c_equilibrium(d))
+        v = float(c_gentle(d))
         pa.plot([d], [v], 'o', ms=8.5, mfc=ORANGE, mec=WHITE, mew=1.4, zorder=8)
         pa.text(d + 0.45, v - 0.022, '%.2f' % v, fontsize=9.6, weight='bold', color=INK, va='center', zorder=9)
     pa.text(4.2, 0.43, t['c_dep'], fontsize=9.8, color=INK, ha='left', va='center')
@@ -699,8 +708,8 @@ if __name__ == '__main__':
         print('  no cohesion, friction %d deg: fails above %.1f deg when filled' % (p, math.degrees(math.atan((1 - 1000 * G / 18000) * math.tan(math.radians(p))))))
     for sl in (3, 5, 10, 15, 20):
         cd = RHO_M * math.tan(math.radians(sl)) / ((RHO_S - RHO_M) * (math.tan(math.radians(35)) - math.tan(math.radians(sl))))
-        print('valley %d deg: equilibrium concentration %.2f (guideline values %.2f), front speed %s m/s for 1, 2, 3 m'
-              % (sl, c_equilibrium(sl), cd, ', '.join('%.1f' % front_speed(sl, d) for d in (1, 2, 3))))
+        print('valley %d deg: equilibrium concentration %.2f (stony formula %.2f, guideline values %.2f), front speed %s m/s for 1, 2, 3 m'
+              % (sl, c_gentle(sl), c_equilibrium(sl), cd, ', '.join('%.1f' % front_speed(sl, d) for d in (1, 2, 3))))
     for c in (0.54, 0.45, 0.30, 0.20):
         print('soil with 0.6 of grains to concentration %.2f: %.2f m3 of water added, %.2f m3 in all, density %.2f' % (c, 0.6 / c - 1, 0.6 / c, 1 + S_REL * c))
     print('failure 20 m x 40 m x 1 m = 800 m3; 500 m of valley at 0.3, 2.5, 9.9 m3/m: %d, %d, %d m3' % (150, 1250, 4950))

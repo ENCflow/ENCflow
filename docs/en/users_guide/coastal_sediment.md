@@ -205,10 +205,11 @@ movement of the shoreline.[^larson87]
 \frac{\partial y}{\partial t} = -\frac{1}{D}\,\frac{\partial Q}{\partial x}
 ```
 
-$`y`$ is the position of the shoreline (positive seaward) and $`x`$ the position along the shore. $`D`$ is the height
-over which sand moves, from the top of the berm, the step on the beach, down to the closure depth of [section
-5](#profile). Where $`Q`$ increases in the direction of the drift, more sand leaves than arrives, and the shoreline
-retreats.
+$`y`$ is the position of the shoreline (positive seaward) and $`x`$ the position along the shore.
+$`\partial y/\partial t`$ is the speed at which the shoreline moves seaward, and $`\partial Q/\partial x`$ tells how
+much $`Q`$ grows as one goes along the shore. $`D`$ is the height over which sand moves, from the top of the berm, the
+step on the beach, down to the closure depth of [section 5](#profile). Where $`Q`$ increases in the direction of the
+drift, more sand leaves than arrives, and the shoreline retreats.
 
 > **A calculation by hand.** 200,000 m³ of sand a year enter a reach 1 km long, and 250,000 m³ leave it. The missing
 > 50,000 m³ come from a beach 1 km long and 8 m high, so the shoreline retreats by 50,000 ÷ (1,000 × 8) = 6 m in a
@@ -227,7 +228,8 @@ solution of the equation above;[^larson87] angle of the breaking waves 5°, $`D`
 | 3 years | 92 m | 30 m |
 | 10 years | 168 m | 94 m |
 
-- The movement is fastest at the beginning; it doubles when the time becomes 4 times as long.
+- At the groin the movement is fastest at the beginning; it doubles when the time becomes 4 times as long. Places
+  farther away start to move later.
 - The influence spreads further with the years. After 10 years, even the shoreline 4 km away has moved by 8 m.
 - At a groin that juts out 100 m, the accumulated sand reaches the tip in about 4 years. From then on, part of the
   sand passes to the down-drift side.
@@ -237,10 +239,15 @@ longshore drift decreases in this shadow, so sand piles up there and the shoreli
 
 ### Waves at large angles make a bulge grow
 
-Where the shoreline has a bulge, the waves arrive at different angles on its two sides. When the angle of the waves in
-deep water is below 42°, more sand leaves the tip of the bulge than reaches it, and the bulge is smoothed out. Above
-42° the opposite happens: sand gathers at the tip and the bulge grows.[^am06] Some long, narrow **spits** and some
-rows of capes grow in this way.
+Where the shoreline has a bulge, the waves arrive at different angles on its two sides. The angle becomes smaller on
+the side from which the waves come and larger on the far side.
+
+- **When the angle of the waves in deep water is below 42°**, the far side, with its larger angle, carries more sand.
+  Sand is lost from the tip of the bulge, and the bulge is smoothed out.
+- **Above 42°**, the angle on the far side moves still farther away from 42°, the angle that carries the most. The far
+  side carries less, so sand gathers at the tip and the bulge grows.[^am06]
+
+Some long, narrow **spits** and some rows of capes grow in this way.
 
 <a id="profile"></a>
 
@@ -463,7 +470,7 @@ sea](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-proc
 | ratio of the breaking height to the depth | A: `wave_gamma`, B: `wf_gamma` | default 0.78 for both |
 | waves that change from day to day | A: `wave_val`, B: `wf_val` | times are written in minutes |
 | shoreline | the line on which the height of the ground `Z0001…` (`f_out_z = 1`) equals the sea level | the shoreline itself is not kept as a line |
-| longshore drift $`Q`$ | B: add up `Qby…` and `Qsy…` of `f_wf_outdiag = 1` from the shore seaward | volume of the grains only. Divide by 0.6 for the volume including the pores |
+| longshore drift $`Q`$ | B: with `f_wf_outdiag = 1`, add up the component along the shore from the shore seaward: `Qby…` and `Qsy…` (positive towards the south) if the coast runs north–south, `Qbx…` and `Qsx…` if it runs east–west | volume of the grains only. Divide by 0.6 for the volume including the pores |
 
 ### How the difficulties are dealt with
 
@@ -471,7 +478,7 @@ sea](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-proc
 |---|---|---|
 | 1, waves cannot be followed one by one | A leaves them to the formula. B solves the strength and the direction of the waves averaged over many of them. The imbalance of the to-and-fro movement is supplied with the coefficients `wfsed_facsk` and `wfsed_facas` | [the sand formulas of B](wavefield_models.md#8-action-on-sediment-f_wfsed) |
 | 2, small difference | fit the coefficients to records of how the beach erodes and recovers | [how to fit the coefficients](wavefield.md#calibrating-beach-erosion-and-recovery) |
-| 3, narrow surf zone | nothing is done about it. Use a grid with at least 8 cells across the surf zone | — |
+| 3, narrow surf zone | nothing is done about it. Use a grid with about 14 cells across the surf zone. In the trial calculation of the groin below, 7 cells give 30 % too little sand | — |
 | 4, staircase shoreline | A reads the orientation of the shore from the depth smoothed over the length `wave_lsm`. B solves the waves and does not read the orientation of the shore | [how A reads the orientation](sediment.md#wave-driven-longshore-transport-fn_wave) |
 | 5, days with high waves | give a time series of the waves. Its times are counted in the time of the landform (the default in A; `wf_clock = 1` in B) | — |
 | 6, compressed time | compare runs with different `morfac` and look for a factor that does not change the answer | [acceleration](sediment.md#1-common-framework) |
@@ -484,17 +491,19 @@ sea](geomorph.md#representing-the-sea-and-where-sediment-goes-common-to-all-proc
 |---|---|---|
 | amount of sand that piles up around a groin or a breakwater | A. `f_fluvial = 1`, `fn_wave`, `wave_lsm`, `f_repose = 1` | fast, because the waves are not solved. For amounts over months to years |
 | profile of a beach cut by a storm | B. `fn_wavefield`, `wf_flow = 2`, `f_wfsed = 1`, `f_fluvial = 1`, `f_suspend = 1`. A strip one cell wide, perpendicular to the shore | solves the return flow offshore. If the coast is uniform, the profile alone is enough |
-| waves, currents and sand around a breakwater | the same B, used in plan | solves the shadow of the waves and the currents in the shadow |
-| land that forms at a river mouth | C. `f_fluvial = 1`, `fluv_bcfeed = 1`, `f_suspend = 1`, `f_bedfines = 1`, `fluv_slope = 1`, `f_repose = 1`, `morfac` | the sand rolls and the mud is suspended. Sand that comes from upstream is needed, too. The pattern is in the [applications](geomorph_applications.md#2-river-mouth-deltas) |
-| river mouth with waves | add A to C (`wave_vmax` is needed). To see the shadow of the waves and the stirring of mud by waves as well, add B instead | A is light, but it carries mud in the same way as sand |
-| sand carried by a tsunami or a storm surge | C. `f_fluvial = 1`, `f_suspend = 1`, `sed_rn`, `f_esform`, `f_suspbeta`. `morfac` stays at 1 | the flow changes fast, so the landform alone is not sped up |
+| waves, currents and sand around a breakwater | the same B, used in plan | solves the shadow of the waves and the currents in the shadow. The bending of the waves into the shadow (diffraction) is not included |
+| land that forms at a river mouth | C. `f_fluvial = 1`, `fluv_bcfeed = 1`, `f_suspend = 1`, `f_bedfines = 1` (write `fines_la` too), `fluv_slope = 1`, `f_repose = 1`, `morfac`. Give the mud of the river with its concentration `inflow_cs` and its settling velocity `susp_wf` | the sand rolls and the mud is suspended. Sand that comes from upstream is needed, too. The pattern is in the [applications](geomorph_applications.md#2-river-mouth-deltas) |
+| river mouth with waves | add A to C (`wave_vmax` is needed). Instead of `fluv_bcfeed = 1`, fix the amount of river sand (`fluv_bcfeed = 0` and `inflow_qb`), and keep the river bed on the land from being eroded with a soil thickness of 0. To see the shadow of the waves and the stirring of mud by waves as well, add B instead of A | if as much sand as the flow can carry is fed in, more sand comes from the river the more the waves carry away from its mouth. A is light, but it carries mud in the same way as sand |
+| sand carried by a tsunami or a storm surge | C. `f_fluvial = 1`, `f_suspend = 1`, `sed_rn`, `f_esform = 3` with `f_suspbeta = 1` (compute with `f_esform = 4` as well). `morfac` stays at 1 | the flow changes fast, so the landform alone is not sped up |
 
 For **the surroundings of a groin** (A), start from the following settings. The land is in the north and the sea in
 the south, and the offshore edge is the southern side. The groin is represented by high cells with a soil thickness of
-0 (`fn_z`, `fn_sd`).
+0 (`f_ztype = 1` with `fn_z`, `f_sdtype = 1` with `fn_sd`).
 
 ```
 &list_sysparam
+  fn_initial  = '-'        ! reads &list_initial below; without it there is no water in the sea
+  fn_boundary = '-'        ! reads &list_bound_edge below; without it all four sides are walls
   fn_geomorph = '-'
   fn_wave     = '-'
   f_out_z     = 1          ! height of the ground
@@ -523,8 +532,8 @@ the south, and the offshore edge is the southern side. The groin is represented 
 ```
 
 With these settings, a groin 120 m long was placed on the example beach (5 m grid, slope of the sea bed 1/40) and
-exposed to the same waves for 2 days (trial calculation). The amounts of sand are the differences from a run without
-the groin.
+exposed to the same waves for 2 days (trial calculation). The 2 days are time of the landform; what is computed is
+1/40 of them, 72 minutes (`tt = 4320`). The amounts of sand are the differences from a run without the groin.
 
 | Time | Sand piled up on the up-drift side | Sand lost on the down-drift side | Formula of section 3 |
 |---|---|---|---|
@@ -535,25 +544,31 @@ the groin.
 - **The amount of sand comes to about 90 % of the formula.** The change in the height of the sea bed is also close to
   the theory of section 4: after 1 day, 100 m from the groin, the water has become 0.35 m shallower, against 0.39 m in
   theory.
-- **The position of the shoreline does not agree.** Within 20 m of the groin it advances by as much as 50 to 80 m, but
-  beyond that the sea bed only becomes shallower and the shoreline does not move. In theory it advances by 31 m at the
-  groin and by 16 m at a distance of 100 m. The reason is that A has no computation that redistributes the sand from
-  offshore up to the shoreline. To find the movement of the shoreline, divide the gain of sand per metre of shore by
-  the height over which sand moves ($`D`$).
+- **The position of the shoreline does not agree.** After 1 day it has advanced by as much as 50 to 80 m within 20 m
+  of the groin, but beyond that the sea bed only becomes shallower and the shoreline does not move. In theory (taking
+  the 1.8 m moved by A as the height over which sand moves) it advances by 31 m at the groin and by 16 m at a distance
+  of 100 m. The reason is that A has no computation that redistributes the sand from offshore up to the shoreline. To
+  find the movement of the shoreline, divide the gain of sand per metre of shore by the height over which sand moves
+  ($`D`$).
 - **The amount changes with the number of cells in the surf zone.** The surf zone is 72 m wide. The 5 m grid, with 14
   cells in it, gave 90 % of the formula; a 10 m grid, with 7 cells, gave 70 %.
 - **Do not read the heights cell by cell.** Ridges and troughs parallel to the shore grow even far from the groin,
-  where nothing should change (up to 0.9 m after 2 days). The 0.35 m above is an average across the surf zone.
+  where nothing should change (about 1 m after 2 days). The 0.35 m above is an average across the surf zone.
+- **Do not read the two lateral ends of the domain, either.** The lateral sides let no longshore drift through, so the
+  up-drift end is eroded and sand piles up at the down-drift end. Keep the groin far from the ends.
 - **On a coast where the sand moves to the left as seen facing the sea, add `wave_bslp = 0`.** The term that smooths
   small ridges and troughs works the other way round when the sand moves to the left, and makes them grow. With the
   default, troughs and ridges 2 m deep formed within half a day on a straight coast without a groin. With 0, the
-  amounts of sand gained and lost around a groin agree within 1 % between the two directions (trial calculation).
+  amounts of sand gained and lost around a groin agree within 1 % between the two directions (trial calculation). The
+  ridges of about 1 m mentioned above remain even with 0.
 
 For **the profile of a beach cut by a storm** (B), start from the following settings. West is offshore and east is
 land, and the domain is a strip one cell wide, perpendicular to the shore.
 
 ```
 &list_sysparam
+  fn_initial   = '-'       ! reads &list_initial below
+  fn_boundary  = '-'       ! reads &list_bound_edge below
   fn_geomorph  = '-'
   fn_wavefield = '-'
   f_out_z      = 1
@@ -598,8 +613,8 @@ land, and the domain is a strip one cell wide, perpendicular to the shore.
 
 When the storm waves act for 1 day and then the usual waves for 10 days on the profile of the example beach (depth
 offshore 12 m, slope of the sea bed 1/40, slope at the water's edge 1/12), the result is as follows (trial
-calculation). The values are the sand lost from the part shallower than 3 m (including the dry beach), per metre of
-shore.
+calculation). The days are time of the landform; what is computed is 1/5 of them (`tt = 190080`). The values are the
+sand lost from the part shallower than 3 m (including the dry beach), per metre of shore.
 
 | Coefficients of the push towards the shore (`wfsed_facsk` and `wfsed_facas`, both with the same value) | After the storm | After 10 days of usual waves |
 |---|---|---|
@@ -622,13 +637,14 @@ shore.
   (7 m in this trial calculation) are therefore underestimated.
 - **Make the strip one cell wide.** With a width of 4 cells, even with the lateral sides set to "the same coast
   continues" (`f_bc_n = 3`, `f_bc_s = 3`), small differences between neighbouring cells grew along the shore, and the
-  run stopped after 6 to 10 hours (storm with a wave height of 2 m).
-- **Do not add the angle-of-repose avalanching (`f_repose`).** With it, the step does collapse, but the run on a 2.5 m
-  grid stopped after half a day of the storm. On a 5 m grid with the coefficient 0.05, the run finished, but the sand
-  on the sea bed had grown to 88 times its initial amount. The reason is that a very shallow cell at the water's edge
-  can give away more sand than it holds, and that there is no limit to prevent this ([restrictions of the coastal wave
-  field](wavefield.md#waves-and-sediment)). Without the avalanching, this happened in none of the trial calculations,
-  and the sand lost in the storm differs by only 1 % between the 5 m and the 2.5 m grid.
+  run stopped after 9 to 10 hours (storm with a wave height of 2 m).
+- **For this beach profile, do not add the angle-of-repose avalanching (`f_repose`).** With it, the step does
+  collapse, but the run on a 2.5 m grid stopped after half a day of the storm. On a 5 m grid with the coefficient
+  0.05, the run finished, but the sand on the sea bed had grown to 88 times its initial amount. The reason is that a
+  very shallow cell at the water's edge can give away more sand than it holds, and that there is no limit to prevent
+  this ([restrictions of the coastal wave field](wavefield.md#waves-and-sediment)). Without the avalanching, this
+  happened in none of the trial calculations, and the sand lost in the storm differs by only 1 % between the 5 m and
+  the 2.5 m grid.
 - **At the end, check that the amount of sand adds up.** If the messages at the end include
   `suspended volume fraction exceeded 0.1` with a maximum (`max`) close to 1, do not use the run.
 - **Do not read the cells next to the offshore edge.** Spurious sand piles up in the cells that touch the offshore
@@ -638,20 +654,26 @@ For **the sand carried by a tsunami** (C), set the sand as follows. The settings
 flood by a tsunami](boundary.md), and the sea is represented by ordinary cells, not by the sea mask.
 
 ```
+&list_sysparam
+  fn_geomorph = '-'        ! reads &list_geomorph below
+  f_out_z     = 1
+  …                        ! the other settings are those of the tsunami flow
+/
 &list_geomorph
   f_fluvial  = 1           ! rolling sand. morfac is not written (it stays at 1)
   fluv_d50   = 0.0002
   fluv_slope = 1           ! makes grains roll more easily down a slope
   f_suspend  = 1           ! suspended sand
   susp_d50   = 0.0002
-  f_esform   = 2           ! entrainment formula. Compute with 3 and 4 as well, and compare
-  !f_suspbeta = 1          ! settling rate from the sand profile over the depth. Compare with and without
+  f_esform   = 3           ! entrainment formula. Compute with 4 as well and look at the range
+  f_suspbeta = 1           ! settling rate from the sand profile over the depth; goes with f_esform = 3
   sed_rn     = 0.012       ! grain roughness: leaves the drag of grass and houses out of the force
   f_repose   = 1
 /
 ```
 
-The soil thickness (`sd0` or `fn_sd`) tells where there is sand to erode. Set it to 0 on roads and levees.
+The soil thickness (`sd0`, or `f_sdtype = 1` with `fn_sd`) tells where there is sand to erode. Set it to 0 on roads
+and levees.
 
 ### Seeing it in examples
 
@@ -660,13 +682,16 @@ The soil thickness (`sd0` or `fn_sd`) tells where there is sand to erode. Set it
 *Example in which oblique waves are added to the delta of the same river (stage 4 of
 [examples/delta](../../../examples/delta/en/README.md)). Left: without waves. Right: with waves (A). Middle: for
 reference, a run without the length over which the depth is smoothed to read the orientation of the shore
-(`wave_lsm`). In the right panel, a plain with a straight front forms south of the river mouth (the side from which
-the waves come).*
+(`wave_lsm`). In the right panel, a plain spreads south of the river mouth (the side from which the waves come). Its
+front stayed almost parallel to the crests of the waves until about 1,200 hours. At the time shown (1,500 hours) the
+main channel of the river has crossed it, and the edge has become ragged. North of the mouth the sand moves to the
+left, so the caution about `wave_bslp` above applies: the shape of the northern side and the area of the land depend
+on how this term is treated ([notes of the example](../../../examples/delta/en/README.md#notes)).*
 
 | Example | When something is changed | What it shows |
 |---|---|---|
 | delta under oblique waves (stage 4 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** When waves are added, the sand that settles on the side from which they come rises from 22 % to 43 % of the total, and the area of the land becomes 1.6 times as large | the waves can carry 10 times as much as the river delivers ($`R`$ = 0.1), so the sand is spread to both sides |
-| the same waves computed with A and with B (stage 5 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** The area of the land with B is 30 % of that with A. Switching off the swash-zone transport in B halves it again | A carries mud along the shore in the same way as sand and fills the shallows. The choice of the formulas changes the answer as much as the presence of the waves |
+| the same waves computed with A and with B (stage 5 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** The area of the land with B is 30 % of that with A. Switching off the swash-zone transport in B halves it again | compared with the computation without waves, the area of the land is 1.6 times as large with A and half as large with B. A carries mud along the shore in the same way as sand and fills the shallows; B stirs the mud and keeps it from settling. The choice of the formulas decides even whether the land grows or shrinks |
 | delta of a river rich in mud (stages 1 and 2 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** With more mud, the raggedness of the front rises from 0.25 to 0.39 (the irregularity of the edge divided by its mean size) | the change goes in the direction described in section 6. The bird-foot shape of the Mississippi River, however, does not appear |
 | delta with a tide, computed with acceleration (stage 7 of [delta](../../../examples/delta/en/README.md)) | **A case with a difference.** When `morfac` is lowered from 240 to 120 and 60, the share of the sand that stays is 62, 98 and 72 %, and the extent of the sand is 292, 408 and 832 m | lowering the factor does not bring the answers closer to one value. With this combination of tide and factors, the extent of the sand cannot be read |
 | tsunami and a coastal levee ([tsunami_deposit](../../../examples/tsunami_deposit/en/README.md)) | **A case with a difference.** A levee 6.2 m high reduces the sand left on the lowland to 18 %. When the settings of the sand are changed, the amount of sand varies by a factor of more than 3, but the share left with the levee stays between 14 and 21 % | the ratio with and without a measure can be stated with more confidence than the amount of sand itself |
@@ -675,13 +700,16 @@ the waves come).*
 ### Limits that remain with this computation
 
 - **A moves only the sand where the water is shallower than the depth at which the waves break.** On the example beach
-  this is 1.8 m, less than the closure depth of 6 m, so for the same amount of sand the height of the sea bed and the
-  shoreline change about 4 times as fast as in reality. Compare amounts of sand (m³), not heights or distances.
+  this is a height of 1.8 m, about a quarter of the $`D`$ (8 m) of section 4, so for the same amount of sand the sea
+  bed within it rises and falls about 4 times as fast as in reality. The shoreline moves only right beside the groin,
+  as in the trial calculation above. Compare amounts of sand (m³), not heights or distances.
 - **A does not compute the movement between the shore and deeper water.** Neither the erosion by a storm nor the berm
   appears. The shadow of the waves is set only by the direction from which they come; the waves that bend into the
   shadow are not included.
 - **The answer of B is set by the coefficients of the push towards the shore.** Before they have been fitted to
   records, a run cannot tell whether a beach will stay or disappear.
+- **B does not solve the bending of the waves into the shadow (diffraction), either.** The blurred edge of the shadow
+  behind a breakwater is a numerical error ([representing waves](wavefield.md#representing-waves-and-the-domain)).
 - **B does not solve the swash at the water's edge.** `f_wfswash = 1` adds one formula for it, but it acts only in the
   cells right next to the shoreline ([swash-zone transport](wavefield.md#swash-zone-transport-f_wfswash)).
 - **There is only one grain size.** Tsunami sand that becomes finer further inland, or coarse grains that gather at

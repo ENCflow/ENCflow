@@ -420,11 +420,11 @@ def build_bend(lang):
     text(ax, cx, cy - ri + 46, t['v_in'], 9.4, ha='center', va='center')
     text(ax, *arc(ri + 34, math.radians(74)), t['v_bar'], 9.4, ha='center', va='center')
     text(ax, *arc(ro - 26, math.radians(76)), t['v_pool'], 9.4, ha='center', va='center')
-    # (b) section: inner bank left, outer bank right
+    # (b) section seen looking downstream, as (a) flows from left to right with the outer bank at the top: outer bank left, inner right
     xb = 690
     text(ax, xb, 128, t['v_b'], 10.5, weight='bold')
     rect(ax, xb, 168, 762, 312, WHITE, GRID, 1.1, z=0)
-    X = lambda v: xb + v
+    X = lambda v: xb + 762 - v                                      # v from the inner bank
     bed = [(0, 236), (84, 236), (112, 300), (190, 330), (330, 356), (470, 392), (580, 430), (636, 436), (664, 380), (676, 226), (762, 226)]
     b = [(X(p), q) for p, q in bed]
     poly(ax, b + [(X(762), 479), (X(0), 479)], SOIL, z=3)
@@ -439,15 +439,15 @@ def build_bend(lang):
     ker = np.hanning(25); ker /= ker.sum()
     pad = np.vstack([np.repeat(sm[:1], 12, 0), sm, np.repeat(sm[-1:], 12, 0)])
     sm = np.column_stack([np.convolve(pad[:, i], ker, 'valid') for i in (0, 1)])
-    sm[:, 0] += xb
+    sm[:, 0] = X(sm[:, 0])
     line(ax, sm[:86], BLUE, 2.6, z=9)
     arrow(ax, [tuple(sm[62]), tuple(sm[70])], BLUE, 2.6, size=17, z=10)
     line(ax, sm[86:196], BLUE, 2.0, ls=(0, (4, 3)), z=9)
     arrow(ax, [tuple(sm[190]), tuple(sm[199])], BLUE, 2.0, size=15, z=10)
     arrow(ax, [(X(398), 392), (X(292), 366)], SOIL_EDGE, 3.0, size=17, z=11)
     arrow(ax, [(X(430), 402), (X(536), 436)], ORANGE, 3.0, size=17, z=11)
-    text(ax, X(18), 182, t['v_in'], 9.4)
-    text(ax, X(744), 182, t['v_out'], 9.4, ha='right')
+    text(ax, X(18), 182, t['v_in'], 9.4, ha='right')
+    text(ax, X(744), 182, t['v_out'], 9.4)
     text(ax, X(384), 206, t['v_ws'], 9.0, color=MUTED, ha='center')
     y = 508
     for kind, lab in (('surf', t['v_top']), ('bed', t['v_low']), ('sand', t['v_s1']), ('grav', t['v_s2'])):

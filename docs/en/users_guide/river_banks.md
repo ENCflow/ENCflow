@@ -170,9 +170,9 @@ shape of the bed settles at the slope where the flow that carries the sand inwar
 outwards balance.
 
 When the flood of the example river runs through a bend with a radius of 200 m for 20 hours (sand of 1 mm, trial
-calculation), the bed of the inner half of the river becomes about 1 m higher than that of the outer half. Without
-these two effects, when the sand is carried only in the direction of the depth-averaged flow, the difference is 0.1 to
-0.45 m. The settings are in section 9.
+calculation), the bed of the inner half of the river becomes about 1 m higher than that of the outer half (after 20
+hours the tilt is still growing). Without these two effects, when the sand is carried only in the direction of the
+depth-averaged flow, the difference is 0.1 to 0.45 m. The settings are in section 9.
 
 Two points need care.
 
@@ -436,7 +436,7 @@ and the change of the ground around it are computed.
 |---|---|---|
 | Bars and pools in bends | [`fluv_slope = 1` and `f_secflow = 1`](geomorph.md#cross-sectional-bed-shape-in-bends) | The direction in which the sand moves is turned inwards by the secondary flow and down the slope by gravity |
 | Collapse of a bank of sand or gravel | [`f_repose = 1`](geomorph.md#bank-retreat-and-collapse) | Where the slope to the next cell exceeds the angle of repose `repose_phi`, the excess is moved to the lower cell |
-| Retreat of a bank of cohesive soil | [`f_berode = 1`](geomorph.md#bank-retreat-and-collapse) | The cell of the bank is lowered at a rate proportional to the strength of the flow at the toe, and the eroded soil is placed at the toe |
+| Retreat of a bank of cohesive soil | [`f_berode = 1`](geomorph.md#bank-retreat-and-collapse) | The cell of the bank is lowered at a rate that depends on how far the strength of the flow at the toe exceeds a limit, and the eroded soil is placed at the toe |
 | Blocks that fall from the bank | [`f_rockfall = 1`, `rf_bank = 1`](geomorph.md#rockfall-and-talus-f_rockfall), `berode_hcover` | The part above the limiting height falls. While it covers the toe, the erosion of the bank stops |
 | Bars that become land | [`f_fixation = 1`](geomorph.md#fixation-of-inner-bank-bars) | Fixation advances while the bar is dry, and the sand moves less easily in the next flood |
 | Levee | `bank0` or `fn_bank` in [`&list_channel`](channel.md#giving-the-crest) | A wall on the boundary between a river cell and a land-side cell. It also stops the erosion of the bank |
@@ -470,8 +470,8 @@ load from the next update on.
 | Strength of the pull of gravity | `fluv_mus`, `fluv_muk` | Defaults 1.0 and 0.45 |
 | Angle of repose | `repose_phi` | Default 30° |
 | Rate at which the flow erodes the bank | `berode_kb` (m/s), `berode_tausc` | `berode_kb` must be given (a calibration value) |
-| Height at which blocks fall, $`H_c`$ | `rf_hc` | Must be given. The trial calculation of section 4 is the starting point |
-| Time until a bar becomes land | `fix_tfix` (hours), `fix_ctau` | Both must be given. The former is a guide to the time from drying to fixation |
+| Height at which blocks fall, $`H_c`$ | `rf_hc` | Must be given. The trial calculation of section 4 is the starting point. Together with `f_repose`, make it smaller than tan(angle of repose) × cell width (2.9 m for 30° and 5 m) |
+| Time until a bar becomes land | `fix_tfix` (hours), `fix_ctau` | Both must be given. The former is a guide to the time from drying to fixation. The latter is not a time: it sets how many times higher the threshold of motion of the sand becomes where the bar is fixed (1 + `fix_ctau` times) |
 | Width and time of the breach | `br_cell`, `br_series` | Times in minutes; the remaining fraction of the crest goes from 1 to 0 |
 | Change of the bed and the banks | Ground elevation `Z0001…` (`f_out_z = 1`) | `Z0001… − Z0000` |
 | Degree of fixation, thickness of the fallen blocks | `Fx0001…`, `Ht0001…` | Written only when the feature is used |
@@ -496,14 +496,20 @@ load from the next update on.
 | Bars of a straight river | `f_fluvial = 1`, `fluv_slope = 1` | Without the correction for gravity, nothing works to remove the bumps |
 | Pools and bars of a winding river | Add `f_secflow = 1` to the above | The two are used as a pair. With only one of them, the slope of the bed across the river does not come to a balance |
 | Retreat of a bank of sand or gravel | Add `f_repose = 1` to the above | Once the toe is scoured, the collapse alone makes the bank retreat. Do not add `berode_kb`, which would count the same retreat twice |
-| Retreat of a bank of cohesive soil | Add `f_berode = 1` to the above | For a bank that falls in blocks, also `f_rockfall = 1` and `rf_bank = 1` |
+| Retreat of a bank of cohesive soil | Add `f_berode = 1` to the above | For a bank that falls in blocks, also `f_rockfall = 1` and `rf_bank = 1`. If `rf_hc` is too large, `f_repose` brings the slope down first and no block falls (table above) |
 | Meandering over many years | Add a discharge that alternates between floods and low water, `f_fixation = 1` and `morfac` to the above | Under a constant discharge the bars do not become land, and the river only widens |
-| Flooding from a levee breach | `&list_channel`, `&list_channel_breach` | Keep the ground fixed at first, and compare several widths and times |
-| Scour and deposition around a breach | Add `f_fluvial = 1`, `f_suspend = 1`, `f_esform = 4` and, in `&list_enc`, `f_scalar_flux = 1` to the above | Most of the soil that is dug away is sand carried in suspension. The formula and the way the sand is carried change the shape of the channel |
+| Flooding from a levee breach | `&list_channel`, `&list_channel_breach` (write `fn_channel = '-'` in `&list_sysparam` too) | Keep the ground fixed at first, and compare several widths and times |
+| Scour and deposition around a breach | Add `f_fluvial = 1`, `f_suspend = 1`, `f_esform = 4` and, in `&list_enc`, `f_scalar_flux = 1` (write `fn_enc = '-'` too) to the above | Most of the soil that is dug away is sand carried in suspension. The formula and the way the sand is carried change the shape of the channel |
 
 For **one flood in a winding river**, start from the following settings.
 
 ```
+&list_sysparam
+  fn_enc      = '-'     ! reads &list_enc below; without it f_inflow_edge has no effect
+  fn_geomorph = '-'     ! reads &list_geomorph below
+  f_out_z     = 1       ! writes the height of the bed
+  …                     ! the other settings are those of the flow computation
+/
 &list_enc
   f_inflow_edge = 2     ! keeps the bed right beside the inlet from being scoured on and on
   …
@@ -523,21 +529,35 @@ For **one flood in a winding river**, start from the following settings.
 ```
 
 When the flood of the example river runs for 20 hours with these settings through a bend of 90° with a radius of 200
-m, the following can be seen (5 m cells, trial calculation).
+m, the following can be seen (trial calculation; 5 m cells, that is, 6 cells across the bed of 30 m, coarser than the
+guide of section 8).
 
 - **The bed on the inside of the bend becomes about 1 m higher than on the outside.** Without `fluv_slope` and
-  `f_secflow` the difference is 0.1 to 0.45 m.
-- **The width of the water surface grows from 40 m to 48 or 49 m.** Without the two it is 40 to 43 m. The width grows
-  because the outer toe is scoured and the bank collapses.
+  `f_secflow` the difference is 0.1 to 0.45 m. These are the values after 20 hours; the difference is still growing.
+- **The width of the water surface grows from 40 m (the bed of 30 m and the slopes of the two banks) to 48 or 49 m.**
+  Without the two it is 40 to 43 m. The width grows because the outer toe is scoured and the bank collapses.
 - **If the initial bank is steep, it collapses as soon as the run starts.** When a bank 4.6 m high was raised within
   one cell (5 m), its slope was 43°, above the angle of repose of 30°, and 7,000 m³ collapsed at once. The bed rose by
   1 to 2 m, and the result is of no use. With steps of 2.3 m per cell (25°) this did not happen.
 
-For **a levee breach**, start from the following settings. The river cells are marked with `fn_rw`.
+For **a levee breach**, start from the following settings.
 
 ```
+&list_sysparam
+  fn_enc      = '-'     ! reads &list_enc below; without it f_scalar_flux has no effect
+  fn_boundary = '-'     ! reads &list_bound_inflow below
+  fn_channel  = '-'     ! reads &list_channel and &list_channel_breach below
+  fn_geomorph = '-'     ! reads &list_geomorph below
+  f_out_z     = 1       ! writes the height of the ground
+  …
+/
 &list_enc
   f_scalar_flux = 1     ! keeps numerical error from smearing the suspended load sideways
+  …
+/
+&list_geoinfo
+  fn_rw = 'rw.txt'      ! 1 for the cells of the river, 0 elsewhere
+  sd0   = 15.0          ! thickness of the erodible soil (m), of the river bed and the land side
   …
 /
 &list_bound_inflow
@@ -565,11 +585,13 @@ For **a levee breach**, start from the following settings. The river cells are m
 /
 ```
 
-The table of section 6 is the result of these settings (10 m cells; the 40 m in the middle break in the first 10
-minutes and the remaining 30 m in the next 50 minutes).
+The table of section 6 is the result of these settings (10 m cells, with 3 cells across the river; the 40 m in the
+middle break in the first 10 minutes and the remaining 30 m in the next 50 minutes).
 
-- **Compare it with a computation on fixed ground.** Without `&list_geomorph` and `inflow_cs` the ground stays fixed.
-  Read the outflow as the range between the two.
+- **Compare it with a computation on fixed ground.** Without `fn_geomorph` in `&list_sysparam` and without `inflow_cs`
+  the ground stays fixed. In a river whose bed is lower than the land side, as in this example, the outflow can fall
+  short even with moving ground. Add a computation on ground with an assumed scour as well, and read the outflow from
+  the range (the example of the Mississippi River below).
 - **Give the sand from upstream with the concentration before the breach.** `inflow_cs_eq = 1`, which brings in the
   concentration that suits the flow at the inlet, brings in too much sand, because the flow at the inlet, too, becomes
   faster when the breach lowers the water surface. In a trial calculation the bed near the inlet rose by 1.4 m. The
@@ -587,27 +609,27 @@ suspension. The river is 20 m wide at the start, and the cells are 2 m.*
 
 | Example | When something is changed | What it shows |
 |---|---|---|
-| Fixation of the bars in a meandering river ([meander](../../../examples/meander/en/README.md#varying-discharge-and-fixation-the-inner-bank-becomes-land)) | **A case with a difference.** Under a constant discharge the river widens from 20 m to 31 m in 200 hours. With a varying discharge and fixation it stays at 22 m | Whether the growth of the land on the inside keeps up with the retreat on the outside decides whether the river widens or moves |
+| Fixation of the bars in a meandering river ([meander](../../../examples/meander/en/README.md#varying-discharge-and-fixation-the-inner-bank-becomes-land)) | **A case with a difference.** Under a constant discharge the river widens from 20 m to 31 m in 200 hours. With a varying discharge alone it becomes 24 m, and with fixation as well 22 m | Most of the smaller widening comes from halving the time of strong flow. With fixation, land stays on the inside and the river moves while keeping its width (its centre moves 17 m instead of 9 m) |
 | Soil of the banks of the same river ([same example](../../../examples/meander/en/README.md#constant-discharge-outer-bank-retreat-and-widening)) | **A case with a difference.** With banks of cohesive soil it is 27 m. When blocks may fall as well, it is 32 m, no different from banks of sand (31 m) | The height set for the falling blocks can matter more than the strength of the bank |
-| Shielding of the toe in the same river (same as above) | **A case with no difference.** When fallen blocks are made to cover the toe, the volume that the flow erodes from the banks goes from 403 m³ to 435 m³ and does not decrease | Under these conditions the flow clears the blocks quickly |
+| Shielding of the toe in the same river (same as above) | **A case with no difference.** When the falling of blocks and the cover they give to the toe are both added, the volume that the flow erodes from the banks goes from 403 m³ to 435 m³ and does not decrease | Under these conditions the blocks protect the toe only a little |
 | Cutoff of a bend ([meander_cutoff](../../../examples/meander_cutoff/en/README.md#with-a-flood-overbank-flow-cuts-shortcuts)) | **A case with a difference.** With a flood peak of 40 m³/s the bend is cut off; with 25 m³/s it is not | The amount of water that flows over the neck decides whether it can carve a short cut |
 | Flooding from a levee breach ([levee_breach](../../../examples/levee_breach/en/README.md#results)) | **A case with a difference.** With overtopping alone, 100,000 m³ of water enters the land side. With a breach it is 4.79 million m³, and 2.57 million m³ if the breach comes 1 hour later | A different time of the breach can halve or double the volume of the flood |
 | Laboratory experiment with a sand levee ([breach_flume](../../../examples/breach_flume/en/README.md#discharge-and-channel-level-tests-38-and-53)) | **A case with a difference.** With only the measured width given, the discharge just after the breach (60–100 s) is 1.7–2.4 times the measured one. With the height of the floor also given as measured, it is 1.2 times | The flow just after the breach is set by how much of the floor is still left |
-| The same experiment after the widening (same as above) | **A case with no difference.** The discharge over 200–600 s is 0.97–1.13 times the measured one, whichever way the breach is given | Once the breach has widened fully, its discharge is set almost by the width alone (where the river bed and the land side are at the same height) |
+| The same experiment after the widening (same as above) | **A case with no difference.** The discharge over 200–600 s is 0.97–1.13 times the measured one, whichever way the breach is given | Once the breach has widened fully, its discharge is set almost entirely by the flow that enters the channel (80 to 90 % of it). The way the breach is given shows in the water level of the channel rather than in the discharge |
 
 ![Example of the breach on the Mississippi River. The survey after the flood and the computed change of the bed](../../../examples/breach_mississippi/en/figs/bed.webp)
 
 *The breach on the Mississippi River in 1993
 ([examples/breach_mississippi](../../../examples/breach_mississippi/en/README.md#shape-of-the-scour)). (a) is the
-survey, (b) and (c) are the computation with the settings of section 9, and (d) is a computation with another way of
-carrying the suspended load and another formula. The volume and the area of the scour are close to the survey, but the
-deep channel comes out narrower and shorter than surveyed.*
+survey, (b) and (c) are the computation with `f_scalar_flux = 1` and `f_esform = 4`, and (d) is a computation with
+another way of carrying the suspended load and another formula. The volume and the area of the scour are close to the
+survey, but the deep channel comes out narrower and shorter than surveyed.*
 
 | How the ground is given for the Mississippi River in 1993 | Discharge through the breach (ratio to the measurement) |
 |---|---|
 | Ground that cannot be eroded | 0.48 times |
-| Ground moved by sediment transport (settings of section 9) | 0.71 times |
-| Same moving ground, with `f_scalar_flux` at its default and `f_esform` at 2 | 0.54 times |
+| Ground moved by sediment transport (`f_scalar_flux = 1`, `f_esform = 4`; the river bed does not move, and no sand comes from upstream) | 0.71 times |
+| Same moving ground, with `f_scalar_flux = 0` (default) and `f_esform = 2` (Itakura–Kishi formula) | 0.54 times |
 | Scour measured after the flood, given from the start | 1.07 times |
 
 In this river, whose bed is lower than the land side, the discharge fell short of the measurement even with moving
@@ -673,8 +695,8 @@ As long as a depth-averaged flow and empirical transport formulas are used, the 
 - When a levee breaks, a **scour hole** is dug right behind it, and sand settles further on. In a river whose bed is
   lower than the land side, the more is dug away, the more water flows out.
 - In ENCflow, the correction for bends, the collapse of the banks and the fixation of the bars are added to bed load.
-  For a levee breach, give the time and the width, compute both with ground that cannot be eroded and with ground that
-  can, and present the result as a range.
+  For a levee breach, give the time and the width. Compute the outflow with ground that cannot be eroded, with ground
+  moved by sediment transport and with ground with an assumed scour, and present the result as a range.
 
 [Back to the figure of section 1](#forms) · [Guide map to sediment and landform change](geomorph_guide.md) · [River
 sediment and bed change](river_sediment.md) · [Sediment and landform chapter](geomorph.md) · [Levee breaches in the
