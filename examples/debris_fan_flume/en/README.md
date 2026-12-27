@@ -411,6 +411,7 @@ thick and the fan too wide does not change with any of these settings.
 
 ## Related documents
 
+- [Slope failures and debris flows](../../../docs/en/users_guide/debris_flow.md) (primer: the concentration and speed of debris flows, and where they stop)
 - [Debris flow, slope failure and the moving bed layer](../../../docs/en/users_guide/massflow.md) (coupling with mixed grain sizes, the Takahashi–Nakagawa laws)
 - [Sediment transport](../../../docs/en/users_guide/sediment.md#mixed-grain-sizes-f_bedmix) (formulas and limits of mixed grain sizes)
 - Verification [test/dbmix](../../../test/dbmix/en/README.md) (conservation in the combination, agreement with the single size, and the selector that limits the erosion to the movable classes)

@@ -2,7 +2,7 @@
 
 > English mirror of docs/users_guide/sediment.md. The Japanese file is the master copy.
 
-[Back to the sediment chapter](geomorph.md) | [Back to the user's guide index](../users_guide.md)
+[Back to the sediment chapter](geomorph.md) | [Back to the user's guide index](../users_guide.md) | Primers: [river sediment](river_sediment.md), [bars and banks](river_banks.md), [coasts and river mouths](coastal_sediment.md), [slopes and long times](landscape.md)
 
 This page gives the equations and the basis of the default values for the
 processes of the [sediment and landform chapter](geomorph.md) that move
@@ -1012,7 +1012,10 @@ roughly reproduced ([test/wave_shore](../../../test/wave_shore/en/README.md): wi
 the high-angle growth rate 0.77 of theory, the latter slowing to 0.52 in the second
 2.5 h; grid-scale power 27 % → 4 %). Use
 2Δx up to about a quarter of the surf-zone width W_b. Irregularities shorter than
-σ are smoothed by the local slope term β (`wave_bslp`, default 5).
+σ are smoothed by the local slope term β (`wave_bslp`, default 5). When the drift goes to
+the left as seen facing the sea, however, this term works the wrong way and makes the
+irregularities grow, so set `wave_bslp = 0` there ([trial calculation of longshore
+drift](coastal_sediment.md#encflow)).
 
 **Shadowing by submerged bars (`f_wave_shadow`)** reduces longshore transport
 on the beach in the lee of a bar (mouth bar, lobe, breakwater). A wave that has

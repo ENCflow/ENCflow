@@ -324,6 +324,7 @@ The files in `data_rifai/` were derived from the following data.
 
 ## Related documents
 
+- [Bars, meanders, banks and levees](../../../docs/en/users_guide/river_banks.md) (primer: how levees breach, and the scour and deposits around the opening)
 - Breaches in the [channel chapter](../../../docs/en/users_guide/channel.md) (settings of `&list_channel_breach`) and the
   [channel models page](../../../docs/en/users_guide/channel_models.md#4-breach) (formulas and choice of the representation)
 - [Prescribed bed motion](../../../docs/en/users_guide/bedmotion.md) (breach of a levee given as terrain)

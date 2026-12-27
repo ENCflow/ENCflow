@@ -527,6 +527,7 @@ y 8〜9 m)の 12 点の地形変化の平均です。
 
 ## 関連文書
 
+- [海岸と河口の土砂](../../docs/users_guide/coastal_sediment.md)(入門。津波が砂を運ぶしくみ)
 - [土砂・地形変化の章](../../docs/users_guide/geomorph.md)(掃流砂・浮遊砂の設定)
 - [土砂輸送と斜面・長期地形過程の解説 §4](../../docs/users_guide/sediment.md#4-浮遊砂f_suspend)(浮遊砂の交換式・板倉・岸の式・Rubey の式)
 - [土砂・地形変化の適用例 §1](../../docs/users_guide/geomorph_applications.md#1-津波堆積物津波高潮による巻き上げと遡上域への堆積)(津波・高潮による巻き上げと堆積の組み方)

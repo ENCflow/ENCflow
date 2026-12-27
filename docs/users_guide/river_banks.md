@@ -257,9 +257,10 @@ $`c`$ は土の粘着力、$`\phi`$ は内部摩擦角、$`\gamma`$ は土 1 m³
 
 ### どう広がるか
 
-実物大の水路の実験では、越水が始まってから広がり始めるまでに、流量 70 m³/s で 36 分、35 m³/s で 95 分かかりました。その間は、裏の斜面と天端の角が
-削られるだけです。天端の全体が崩れると、急に広がり始め、そのほとんどは**下流側**へ進みました[^shimada11]。川の流れは、下流へ向かう勢いを持ったまま
-切れた所へ入り、下流側の端に強く当たります。砂の堤防の室内実験でも、側面の足元が削られ、上が崩れることをくり返して、下流の向きに広がりました[^rifai17]。
+実物大の水路の実験では、越水が始まってから広がり始めるまでに、流量 70 m³/s で 13 分、35 m³/s で 16 分かかりました。その間は、裏の斜面と天端の角が
+削られるだけです。広がりが急に速くなったのは、それぞれ 23 分後と 32 分後で、そこからは、ほとんどが**下流側**へ進みました(時刻は、論文の図から
+読み取った値)[^shimada11]。川の流れは、下流へ向かう勢いを持ったまま切れた所へ入り、下流側の端に強く当たります。砂の堤防の室内実験でも、側面の
+足元が削られ、上が崩れることをくり返して、下流の向きに広がりました[^rifai17]。
 
 ### まわりの地面は、どう変わるか
 
@@ -518,7 +519,7 @@ y = 1.6\,(\log_{10} x)^{3.8} + 62
 ### この計算に残る限界
 
 - **破堤の時刻・場所・幅は、予測しません。** 堤防も流れに削らせた計算では、砂の堤防の実験の 10 分後の幅が、計測の 0.9〜1.2 倍になりました。ただし、
-  崩れる角度を 33° から 60° に変えると 0.3〜0.5 倍になり、広がる向きも計測と違います
+  崩れる角度を 33° から 60° に変えると 0.3〜0.5 倍になります。広がる向きも、計測と違います
   ([breach_flume](../../examples/breach_flume/README.md#堤防も流れに削らせたとき))。合ったことを、予測できる証拠とは言えません。
 - **崩れた堤防の土を、数えません。** 仮想壁面には体積がなく、解像堤防では、下げた分の土が消えます。砂の堤防の実験では、切れた所の底が、計測より
   3〜8 cm(堤防の高さは 30 cm)低くなりました。
@@ -616,10 +617,10 @@ y = 1.6\,(\log_{10} x)^{3.8} + 62
 [^usgs77]: Brice, J. (1977): Lateral migration of the middle Sacramento River, California. *U.S. Geological Survey Water-Resources Investigations*, 77-43. doi:10.3133/wri7743.(要旨による。岸の侵食は年に 15 フィート)
 [^gay98]: Gay, G. R. ほか (1998): Evolution of cutoffs across meander necks in Powder River, Montana, USA. *Earth Surf. Process. Landforms*, 23(7), 651–662.(要旨による)
 [^kinu16]: 鬼怒川堤防調査委員会 (2016): 鬼怒川堤防調査委員会報告書. 国土交通省 関東地方整備局. <https://www.ktr.mlit.go.jp/ktr_content/content/000643703.pdf>(3 章。左岸 21.0 km 付近の決壊)
-[^mlit20]: 国土交通省 (2020): 令和元年台風第 19 号の被災を踏まえた河川堤防に関する技術検討会 資料. <https://www.mlit.go.jp/river/shinngikai_blog/teibou_kentoukai/dai01kai/pdf/sankou1.pdf>
-[^shimada11]: 島田友典・横山洋・平井康幸・三宅洋 (2011): 千代田実験水路における氾濫域を含む越水破堤実験. 土木技術資料, 53(6), 18–21. <https://www.pwrc.or.jp/thesis_shouroku/thesis_pdf/1106-P018-021_shimada.pdf>
+[^mlit20]: 国土交通省 (2020): 令和元年台風第 19 号の被災を踏まえた河川堤防に関する技術検討会報告書. <https://www.mlit.go.jp/river/shinngikai_blog/teibou_kentoukai/dai01kai/pdf/sankou1.pdf>
+[^shimada11]: 島田友典・横山洋・平井康幸・三宅洋 (2011): 千代田実験水路を用いた越水破堤実験. 土木技術資料, 53(6), 18–21. <https://www.pwrc.or.jp/thesis_shouroku/thesis_pdf/1106-P018-021_shimada.pdf>
 [^rifai17]: Rifai, I. ほか (2017): Overtopping induced failure of noncohesive, homogeneous fluvial dikes. *Water Resources Research*, 53(4), 3373–3386. doi:10.1002/2016WR020053.(要旨による)
-[^sato16]: 佐藤善輝・宮地良典・卜部厚志・小松原純子・納谷友規 (2016): 平成 27 年 9 月関東・東北豪雨による茨城県常総市の洪水被害. GSJ 地質ニュース, 5(1), 1–6. <https://www.gsj.jp/data/gcn/gsj_cn_vol5.no1_1-6.pdf>
+[^sato16]: 佐藤善輝・宮地良典・田辺晋・小松原純子・納谷友規 (2016): 茨城県常総市における平成 27 年 9 月関東・東北豪雨により発生した洪水堆積物の調査. GSJ 地質ニュース, 5(1), 1–6. <https://www.gsj.jp/data/gcn/gsj_cn_vol5.no1_1-6.pdf>
 [^schalk97]: Schalk, G. K. and Jacobson, R. B. (1997): Scour, sedimentation, and sediment characteristics at six levee-break sites in Missouri from the 1993 Missouri River flood. *U.S. Geological Survey Water-Resources Investigations Report*, 97-4110.
 [^jacobson97]: Jacobson, R. B. and Oberg, K. A. (1997): Geomorphic changes on the Mississippi River flood plain at Miller City, Illinois, as a result of the flood of 1993. *U.S. Geological Survey Circular*, 1120-J. <https://pubs.usgs.gov/publication/cir1120J>
 [^weircalc]: 幅の広い堰を越える流れの、最大の流量の計算。水面と地面の差を H = 3 m とすると、水深は H の 3 分の 2 の 2 m、流速は √(9.81 × 2) = 4.4 m/s、幅 1 m あたりの流量は 8.8 m²/s

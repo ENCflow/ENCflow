@@ -59,6 +59,9 @@ chosen to make the phenomena easy to see, not a reproduction of any particular c
   2011). This example computes with the total-resistance stress, and a supplement compares it with
   the resistance partitioning by relative depth.
 
+The balance of uplift and erosion, the movement of soil on slopes, and how rivers wear down rock are explained from the beginning in the primer
+[Erosion of slopes and landforms over long times](../../../docs/en/users_guide/landscape.md).
+
 ## Mechanisms needed for the reproduction
 
 ![Schematic of the mechanisms](figs/mechanism.png)

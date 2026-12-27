@@ -140,18 +140,18 @@
     {
       "source": "docs/tutorial.md",
       "target": "docs/en/tutorial.md",
-      "source_sha256": "101fa9f77605b26165195cca41a8fb4dc6c260ba42368b14af8dc463d2709eaf",
-      "target_sha256": "2b50b8cbc7ae932a115729ca0e048c8b2c1e8e27ebac333233cb3341c8d24e9d",
-      "reviewer": "Claude (Claude Code session; compared the added pointer to the advection-dispersion primer and the table row)",
+      "source_sha256": "68d45a29cdd5ec5920d83229a4595e02b3466efdb2dc2162737e20f8731d7945",
+      "target_sha256": "f9531aefb6889eb39fa53e73078c5775d2932f88eac5e0f018418599dab1d913",
+      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide.md",
       "target": "docs/en/users_guide.md",
-      "source_sha256": "9e498d6761a03d2ae77c94832fc9ad7f89d8f4fce6ad58775ecb51b196399f35",
-      "target_sha256": "84e6588cf439a201714708702f66626b511cb07718a073825ea2404565351711",
-      "reviewer": "Claude (AI assistant; compared the changed paragraphs and rows in Japanese and English)",
+      "source_sha256": "ef32f4ff0f3a8ad28acda80c658d9294208b0cfc3bdd3887891cc536662223f8",
+      "target_sha256": "ae6573bf9471033fed2f5f6f49347dc76959f32c93fd0b2835b8210b1cf621d4",
+      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -221,20 +221,20 @@
     {
       "source": "docs/users_guide/boundary.md",
       "target": "docs/en/users_guide/boundary.md",
-      "source_sha256": "3517bb51f59938e5053626e7c03bdac628f5dd0401aaf7197583911dc0062c04",
-      "target_sha256": "a19877d6c357edc58233135cb36e801639f22e4656b762c96eaf8c8c5a3befec",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "db16161807c31b2482d2485b53a6251d009aced33505ea1cb6134fd0b1af70e8",
+      "target_sha256": "fdea8af1eca9a19b8218bbe9d6ddce2bc3608cecdee73cbed1e31570e4e36eeb",
+      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/channel.md",
       "target": "docs/en/users_guide/channel.md",
-      "source_sha256": "b381c71ba427cfa578b7c1a795a18bc8cbaa01258ba5694a9fdcb582b410ccd2",
-      "target_sha256": "19ccbd39520223d17af5255809763493d4beefc35fb8d9429e9e116243fabb20",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "50fa7af01da57e37e71fd44c1e5b310611434651b8f5b623fab96fcb37660e6a",
+      "target_sha256": "4e252732dafd17c9e97e9f77f5dffc431060e0a5b5e646b76fe6f2b443b63d0c",
+      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/channel_models.md",
@@ -244,6 +244,15 @@
       "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
       "method": "assistant",
       "reviewed_on": "2026-12-26"
+    },
+    {
+      "source": "docs/users_guide/coastal_sediment.md",
+      "target": "docs/en/users_guide/coastal_sediment.md",
+      "source_sha256": "ddc6866f36abc64c91c2ac98662c5bfb66c3f836c5565a36d060efb99311db9b",
+      "target_sha256": "cb5ffa238fb13fccd34fb938e58483339bb41b07d8e5862c70e93a0cb94b3675",
+      "reviewer": "Claude (Claude Code session; new page: the whole English text read against the Japanese; headings, links, numbers, formulas, tables and setting blocks compared by script)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/connectivity.md",
@@ -271,6 +280,15 @@
       "reviewer": "Claude (Claude Code session; the formula in the heading of step 3 replaced by words in both files (クーラン数が 1 / the Courant number is 1); compared side by side)",
       "method": "assistant",
       "reviewed_on": "2026-12-21"
+    },
+    {
+      "source": "docs/users_guide/debris_flow.md",
+      "target": "docs/en/users_guide/debris_flow.md",
+      "source_sha256": "9c795d8790449195816dad9fa4d99265b55835c7650ab9250dca12c85ccde68f",
+      "target_sha256": "464710cf11b90b6c7eb9f6ddd82641090ead5d621dd8a9a73af249291e53a4dc",
+      "reviewer": "Claude (Claude Code session; new page: the whole English text read against the Japanese; headings, links, numbers, formulas, tables and setting blocks compared by script)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/diagonal_diffusion.md",
@@ -374,18 +392,27 @@
     {
       "source": "docs/users_guide/geomorph.md",
       "target": "docs/en/users_guide/geomorph.md",
-      "source_sha256": "6175f32d54a370fea3353da2ea5ff0b5bea12e7cb8d3f36de002a4163fa08126",
-      "target_sha256": "1333669190556dad6604f8d44e81c633c27808d1e987111d9e36a9c0f62b5c83",
-      "reviewer": "Claude (Claude Code session; compared the merged pair: the bed-load routing paragraph of the work branch and the slide min Fs wording of main)",
+      "source_sha256": "bcfe60c13e1bbc282b9429b8cf6cca12b731aa6603f414368c5ea124ef9c8038",
+      "target_sha256": "0181c553b2a3186e5006da33aa1440e022a007ad3126323f36f4b03a967d0cd6",
+      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/geomorph_applications.md",
       "target": "docs/en/users_guide/geomorph_applications.md",
-      "source_sha256": "d94d9d70aadc9ac5a37d2a43727f0114c795eba09bb07c0f6932a3d26ae9385c",
-      "target_sha256": "8ab705eb00775ced7bc65a918c354233e8f95fbc35f26ee49e912bdf9ff84fa5",
-      "reviewer": "Claude (Claude Code session; compared the changed passages sentence by sentence, all numbers, links and figure panels)",
+      "source_sha256": "dcf8791764a7023e21473ce35e4ea04c38ca88ba12c9a29e71a16ccd176262aa",
+      "target_sha256": "bad10ee842c7b9fd516655e53cfac22a77ee369c74bb020dd21b641f5436129c",
+      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "docs/users_guide/geomorph_guide.md",
+      "target": "docs/en/users_guide/geomorph_guide.md",
+      "source_sha256": "08b9e634464cbdf30018dff1f570d252823c639dd9b9dfac47f41f62b18e006f",
+      "target_sha256": "f2864b410474b9f6742a86a5b81c258172d4f834030ba81625a54fd8cd5cd84d",
+      "reviewer": "Claude (Claude Code session; new page: the whole English text read against the Japanese; headings, links, numbers, formulas, tables and setting blocks compared by script)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -444,6 +471,15 @@
       "reviewed_on": "2026-12-27"
     },
     {
+      "source": "docs/users_guide/landscape.md",
+      "target": "docs/en/users_guide/landscape.md",
+      "source_sha256": "da796cd1a2ab68661bf396eac2bbc2ef5c5fe144b409913d3a04bf503511d9bc",
+      "target_sha256": "05b89a086011fe21f53668c233b890b5e9bc9e9e9a212dd14fc6f13b61447a7c",
+      "reviewer": "Claude (Claude Code session; new page: the whole English text read against the Japanese; headings, links, numbers, formulas, tables and setting blocks compared by script)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
       "source": "docs/users_guide/lavaflow.md",
       "target": "docs/en/users_guide/lavaflow.md",
       "source_sha256": "8a1feed76da09d68a1d5b6e46bae9a79dbae839612705770913d8658f23029a8",
@@ -455,11 +491,11 @@
     {
       "source": "docs/users_guide/massflow.md",
       "target": "docs/en/users_guide/massflow.md",
-      "source_sha256": "59ed39d5810c9c5f7f5fa8b77e07d37ff5c754b81fd114aa54e14683f2c4b6ee",
-      "target_sha256": "5be5e3024dc7c468862ec521b1e5cf8123c1f7f7adcb598994bec279f4cc42da",
-      "reviewer": "Claude (Claude Code session; the links to examples/debris_dam and examples/reservoir_sediment were re-pointed to the same pages in both languages, developer.md §233)",
+      "source_sha256": "334419030b0b4ce66497ab0cf4db117a3c04b7418a82e1b6dfcc902a66d02c36",
+      "target_sha256": "aabb7d8e4f64101a08ed7e0afa7dfd5eb6c47b1afcad4ea172ced53ce7f96b58",
+      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "docs/users_guide/nest.md",
@@ -561,6 +597,24 @@
       "reviewed_on": "2026-12-25"
     },
     {
+      "source": "docs/users_guide/river_banks.md",
+      "target": "docs/en/users_guide/river_banks.md",
+      "source_sha256": "493db131dd1eef610af53a4d34eaa5fe19d87d0b63cfcb34885c1abe1d8b937d",
+      "target_sha256": "228f2aded2b3596f6aaf8d82e91a7d7e0407af1766fa3dfb07bc4518362d220e",
+      "reviewer": "Claude (Claude Code session; new page: the whole English text read against the Japanese; headings, links, numbers, formulas, tables and setting blocks compared by script)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
+      "source": "docs/users_guide/river_sediment.md",
+      "target": "docs/en/users_guide/river_sediment.md",
+      "source_sha256": "b6fc0f246fc3d88be05b40dd888b20d701de5b2cca51a086ea4bd78dc01630c5",
+      "target_sha256": "a5e0f6875551de13c778c7f22b2a4f911986d5547e7a417a9acba13b841c8ac7",
+      "reviewer": "Claude (Claude Code session; new page: the whole English text read against the Japanese; headings, links, numbers, formulas, tables and setting blocks compared by script)",
+      "method": "assistant",
+      "reviewed_on": "2026-12-27"
+    },
+    {
       "source": "docs/users_guide/salt.md",
       "target": "docs/en/users_guide/salt.md",
       "source_sha256": "96f40a6c35b6f82141378c5543d644fa0c66454dd6519c245a7fc11b01f4edb4",
@@ -581,9 +635,9 @@
     {
       "source": "docs/users_guide/sediment.md",
       "target": "docs/en/users_guide/sediment.md",
-      "source_sha256": "125e6f7497d1c7a76824df78de58d8882fb0f2c97eaaf567a19a1b9f368224a2",
-      "target_sha256": "5b2c1a27264be6abf00856d8706b38c95f80e6659c4bc50dfbd55ffc93e820dc",
-      "reviewer": "Claude (Claude Code session; compared the numbers of the uniform-flow configurations of test/fluvroute in both languages)",
+      "source_sha256": "dca04185839fb0357b8b3367b0d9c932b4d537f089dd7e68adde12bb83e52f12",
+      "target_sha256": "c7c167726c4800bd8223d28f28e3f5825c59ac785ff09a994f793aab9e0758e4",
+      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -671,9 +725,9 @@
     {
       "source": "docs/users_guide/usecases.md",
       "target": "docs/en/users_guide/usecases.md",
-      "source_sha256": "352da24b7089fd613d05c261f4360d3b837b2355c872090f1c47e00a0ed49224",
-      "target_sha256": "d420abc5f3666ed66d90216e97d20bfb485a445c9a01fb2ef478e7fa8336a992",
-      "reviewer": "Claude (AI assistant; compared the changed parts of the Japanese and English text)",
+      "source_sha256": "487a00674b90ed10a9465e22e7f062537cda2c00fee59a1e3e5257adb6db39d9",
+      "target_sha256": "0a06a21ccfcbf9ed4600b4639760ce3b8d20b7ce69c2c96b10fbe91da37ed4c0",
+      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -716,9 +770,9 @@
     {
       "source": "docs/users_guide/wavefield.md",
       "target": "docs/en/users_guide/wavefield.md",
-      "source_sha256": "d06774933aa9883f71e7d2314b0b7f69e417df2f79540d15ca9a1fdcdb6571e8",
-      "target_sha256": "df41f1ceab82235f93653812e19ef904722db8a1b059ced876701b2aef5c95d7",
-      "reviewer": "Claude (Claude Code session; compared the paragraph on when Qbx, Qby, Qsx and Qsy are 0)",
+      "source_sha256": "7d2f3269658ea8ca43bc30ada31427b8bddbf2b67cd1142c6d12e414ece1bd0b",
+      "target_sha256": "63a2dfa4666f286c0cd170c5c258934452900b997bf4549148dcd2fa46ae552d",
+      "reviewer": "Claude (Claude Code session; the changed lines compared one by one in both languages: links to the new primers on sediment and the cautions from the trial calculations; same meaning, numbers and link targets)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -1058,11 +1112,11 @@
     {
       "source": "examples/ashfall_lahar/README.md",
       "target": "examples/ashfall_lahar/en/README.md",
-      "source_sha256": "4b86981e4d4cea0a64488e65df207b18adebc615bca633c4b2d4338499224853",
-      "target_sha256": "e7c6f87dd1d9e27188aed889f93d6da32e36e8d1097c41e8a9ad7e0b94206b2f",
-      "reviewer": "Claude (Claude Code session; compared the changed values in the main table, the fan-apex and check-dam paragraphs, the grid-direction table and the dam-height sensitivity item line by line)",
+      "source_sha256": "0d3f34e0c76bf34feb19b070bf87fc9ed55e4d4143136a9c9e6b9b8339cc5f40",
+      "target_sha256": "90c3a21918de1fcf1ce41dc73feb140a28a1db99e6ebd4ba2f087e898efdbe9f",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/ashfall_lahar/figs/laws.png",
@@ -1157,11 +1211,11 @@
     {
       "source": "examples/badland/README.md",
       "target": "examples/badland/en/README.md",
-      "source_sha256": "6cbc3e8071cf71355a78e7d1f25e512bb7634d37a7d4781fd538cd62737f4bc8",
-      "target_sha256": "62059484c5a2b7189f5c6c032bd348e7ef50c0c565920bf797cffd8777bf84d1",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "a23d3fe40bc09c55dfb4c5893840a37965d8ae7c9965b2f7ee6f818b34e2b9b6",
+      "target_sha256": "6290cd97816a0d1d5e96c2504f5eb88e476c6237fc15f08f206c51097618d1eb",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/badland/figs/main_features.png",
@@ -1220,11 +1274,11 @@
     {
       "source": "examples/badland_round/README.md",
       "target": "examples/badland_round/en/README.md",
-      "source_sha256": "3e55be352e8eff96c310735fed476ff963c4c1173c864f1fe1fea0f8285f71ba",
-      "target_sha256": "453c0ecbad47528d20960657eea88b20f273ad8647fd1de9d7db790bf6e2256a",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "7c81e9404cce58f81548c9fb74daded6dddaf877429ca6f3d0a221cb35f6e8f5",
+      "target_sha256": "16283e3245e2cd32f327b1b2c8bd07d69c9022d0523e05478360638c03a14210",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/badland_round/figs/maps.png",
@@ -1328,11 +1382,11 @@
     {
       "source": "examples/badland_storm/README.md",
       "target": "examples/badland_storm/en/README.md",
-      "source_sha256": "e8c36a3f43c5f3e80fdb4fdb5ad413e1fbbc115ad6824d2cc298ab4b550ab63d",
-      "target_sha256": "244452dec8759cc62d2cf96b9b3a6b320e3278c83885272e2fafff169b5282a0",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "719cdc474b268b2b913a40cc4688bdd6ea4f5719a79615983e1e3c31f2811274",
+      "target_sha256": "af48deb28f7af0b51df4f0621272f3f4a4cd6a45734549e18a64a605a6273064",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/badland_storm/figs/flow.png",
@@ -1427,11 +1481,11 @@
     {
       "source": "examples/bedrock_cover/README.md",
       "target": "examples/bedrock_cover/en/README.md",
-      "source_sha256": "72b26f47cac8b42d726f08e183e068cfb2c47b729b85825df94a6a9bbece5119",
-      "target_sha256": "5e51c8d142efd0c62eaae728c169c2cff12482a97c33db7d275c562cbd6f81cf",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "aaa32ca6993c56e407990f3869df18047af5cfa2ac06f679be499640fabfb121",
+      "target_sha256": "cb4f4f53c0ac43133c5910b8b13364669efb50558a32bce8fbbe9edfb334e817",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/bedrock_cover/figs/cover.png",
@@ -1598,11 +1652,11 @@
     {
       "source": "examples/breach_flume/README.md",
       "target": "examples/breach_flume/en/README.md",
-      "source_sha256": "976906e01abd60d8b5e8f9e81c9ad1bd81d5c47f11f2599d55b6113d1d3003c2",
-      "target_sha256": "c102cf07986f34e75f55c72d13394e39a58f7aea1203b96fb8420dfcb25dc7e2",
-      "reviewer": "Claude (AI assistant; read both languages in full and compared the text and the tables)",
+      "source_sha256": "f608f59ce20983c3ef33ce3d568846740b1b9d7a2f9c85c46c6cd715b74270af",
+      "target_sha256": "c1d0abd34326c5bde52adac2e08b5dfe795c58af6737ecc3686bd74125943075",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/breach_flume/figs/bed.webp",
@@ -1679,11 +1733,11 @@
     {
       "source": "examples/breach_mississippi/README.md",
       "target": "examples/breach_mississippi/en/README.md",
-      "source_sha256": "4406a8601296e02181aa0274bb79c0f523eee33f44ae74e6d4d90275d690e5df",
-      "target_sha256": "9c67b62ca20babfd56bf219c8b86ca155ee9e7184665cbbe4f48c78167a4d419",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "8ea420379b769e56d22bd2e7d35aec3838106b6b1530ece2f2ed83d092e16290",
+      "target_sha256": "e416931c17ba2b6348d4b825858eeaecba305fb8e096d774c1d8859a5b6df793",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/breach_mississippi/figs/bed.webp",
@@ -2390,11 +2444,11 @@
     {
       "source": "examples/debris_bedrock/README.md",
       "target": "examples/debris_bedrock/en/README.md",
-      "source_sha256": "7957f7a9f7c6e489b8f48648d0cc06602e786a92120ed8ddccb282786862c5e9",
-      "target_sha256": "abf4e27ff6542f51cce27d36e94f54aa6c397930f9935605f95f529b6ff52d93",
-      "reviewer": "Claude (Claude Code session; compared the changed erosion and mobile-layer values in the tables and text line by line)",
+      "source_sha256": "adbc36e4775b5076e77f744f0fb6a944e2ec21094d50d4748621b13780951979",
+      "target_sha256": "b9038129cce974dfcab0a337cbb5c89c106b3fe6a742f475497d88a63e2bf466",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/debris_bedrock/figs/cover.png",
@@ -2480,11 +2534,11 @@
     {
       "source": "examples/debris_dam/README.md",
       "target": "examples/debris_dam/en/README.md",
-      "source_sha256": "5b64a86d19bcdbaa2ae79d736d61ae760540b29139d88005d03ea3982bb33352",
-      "target_sha256": "1031a013a125f93e54dba24ca6f65e3c0dc2f1dc2f735213ee7ea0bbba618771",
-      "reviewer": "Claude (Claude Code session; entry page written in both languages for the split into entry page, first half and second half, developer.md §233; paragraphs, tables, numbers, links and setting names compared)",
+      "source_sha256": "49a3b6bb6de8079cd69ff91505db7fae29f615fc5c5ab7a4a085c98f949f6339",
+      "target_sha256": "abf0c6d97305f6cbe6da54d16ad22687fc5628cf0b148cdb91eaca5cf6500d4d",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/debris_dam/breach.md",
@@ -2624,11 +2678,11 @@
     {
       "source": "examples/debris_fan/README.md",
       "target": "examples/debris_fan/en/README.md",
-      "source_sha256": "fe473c269df63d3fc5d97ace1716352e972a77d83530f7df3b229fe0ffa01085",
-      "target_sha256": "848fb690ceb0335665f17c7dd11f69d5180b8b49ac2c89397b6d9b2c1d8d8f2d",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "2814dce721dcd24ff9b3d5c32175e8923220bee7d20677b4e53900e14d9b15dc",
+      "target_sha256": "d7f217668eec42ff624fcd92b7860ecb0deff290e31f339e06006bedb94cd428",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/debris_fan/figs/dependence.png",
@@ -2723,11 +2777,11 @@
     {
       "source": "examples/debris_fan_flume/README.md",
       "target": "examples/debris_fan_flume/en/README.md",
-      "source_sha256": "98946b90f090731191203cb21adb7ecc58c345f36b1acd189ea8d4311cbd3a25",
-      "target_sha256": "4f0ed4fd07282507d3cc78cf8b86463a7f863dfbbf373daa362af097d75b870c",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "d71819329289fd90ca5b35271a3523179bfd01c43e2badac3e9e690e4b4c98ba",
+      "target_sha256": "46f928f122e1c75f312f14fb3edb95b9ccbf47b3e5e93eac3b4fc84372814197",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/debris_fan_flume/figs/armour.png",
@@ -2867,9 +2921,9 @@
     {
       "source": "examples/delta/README.md",
       "target": "examples/delta/en/README.md",
-      "source_sha256": "fa027bbad33a770776f27456b95632dbfc383ac67ba2322ed1222c15b99a035e",
-      "target_sha256": "218452dfaad82cd1d45846ba86c2c958f39f13d874607ab878ef21cd995680df",
-      "reviewer": "Claude (Claude Code session; compared every changed paragraph, table row and link of this update with the Japanese)",
+      "source_sha256": "1d4f479d21163ab826edb189bb06bccf5479dd8dd6f7e0e936ce881cccb9d608",
+      "target_sha256": "ad09ebea531a89a1396aae97898cb816ef5846f561fc62ee58503c383d456fef",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
       "reviewed_on": "2026-12-27"
     },
@@ -4073,11 +4127,11 @@
     {
       "source": "examples/joganji_flume/README.md",
       "target": "examples/joganji_flume/en/README.md",
-      "source_sha256": "69fe1968cbe5de944486f55e88f6afaa87e7aa0ed9879462c7cd82dcfa5d6915",
-      "target_sha256": "54f590231b3da29e6b99efdbdbee3614c19f793f8bdf2b62a2a4c2817c599390",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "19b99d6119e0f6a8007e13bd8d19049040c19bfc0ef9877d3bdc0801c43a424e",
+      "target_sha256": "8cb1fb33640d1b20f6956d11429e840191f0c4db134b172c54f8c7f5e0f73960",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/joganji_flume/figs/bedchange.png",
@@ -4136,11 +4190,11 @@
     {
       "source": "examples/karst/README.md",
       "target": "examples/karst/en/README.md",
-      "source_sha256": "774d900c2aec8525515853c3be645bb04e766955b85e0127a254ac15577c3fd5",
-      "target_sha256": "50a135d22a54aa1788b1c90bd7520444a66717a43703e6bb8c3c6e8ebd36dfd3",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "f0fb75d280cd8b59f75e96ae6a22548feb9f19fa57a77d91f02f5bbe9b22e946",
+      "target_sha256": "402627ff4aeb72f29bee85a65db6c9235814071f9f51195f87b5a64ac529e11a",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/karst/figs/evolution.png",
@@ -4325,11 +4379,11 @@
     {
       "source": "examples/levee_breach/README.md",
       "target": "examples/levee_breach/en/README.md",
-      "source_sha256": "ff470aa49fa909a3b5ecc124fa9425635082ffa674d49fb6d15696ae0d613e3d",
-      "target_sha256": "0f2b74c133837e14d6c4803881db3fba63d13416bf8cbc4ab1d2f4a6eed1f382",
-      "reviewer": "Claude (Claude Code session; added the values with the corner rule f_opening_dynamic = 4 to the notes on the breach, in both files; the changed lines compared)",
+      "source_sha256": "6f9eeec2e6ed794cab2e4d6b151dabc64a55845b97ec92be875dc441d025a96c",
+      "target_sha256": "5d90e7504f12951aef4869841933b0e51655235a84cb41986f7ab1ca840e5d76",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/levee_breach/figs/laws.png",
@@ -4460,11 +4514,11 @@
     {
       "source": "examples/meander/README.md",
       "target": "examples/meander/en/README.md",
-      "source_sha256": "866908b6bdc5486923287dd7c166ec29f7ba65026919b64a7744e13ea87d41f7",
-      "target_sha256": "2bcf7c5602781a76eef7f880f70e4c948beaa3265427a208e2602be7677a86e5",
-      "reviewer": "Claude (Claude Code session; compared the changed passages of both languages and their numbers)",
+      "source_sha256": "3a8a64f1f197a8730f0b04020627d0531dffbebba61fd2048a3e831db7ed4875",
+      "target_sha256": "d88b2534b88b043dbb6256050ea80863e87d819c922f9f7e66a4d8866e6570b1",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-26"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/meander/figs/feed.png",
@@ -4532,11 +4586,11 @@
     {
       "source": "examples/meander_cutoff/README.md",
       "target": "examples/meander_cutoff/en/README.md",
-      "source_sha256": "84aa1ee9006ef7d4e82534a25b63332e900331de70770b331fd705a737e57b98",
-      "target_sha256": "faafc8cac65722999978f3c684ebf86c730c7ef521983cb5de1965f79dc96c89",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "cad63b7e208c88363c56ac26b086a6ac9d25871564386c4acd0314a9006f9e30",
+      "target_sha256": "6c93a4a6cdc86d68f9bd5247882d2d0f51ba63e91978ed9a53f8de5cb517dcf7",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-19"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/meander_cutoff/figs/final_slump_fines.png",
@@ -4586,11 +4640,11 @@
     {
       "source": "examples/mesa/README.md",
       "target": "examples/mesa/en/README.md",
-      "source_sha256": "0d652b9ce8e80578e0a0754b42f1b7ac5ca66a9fec39fb173713cd538a2eb38a",
-      "target_sha256": "8b182fa05c4030958e2c7095562f6e3c3f192238fce45173ea9552ba418bae7f",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the only change is a section number in the English file, sec. 176.11 to sec. 197.11, matching the Japanese file's §197.11 after the renumbering of the branch's developer sections)",
+      "source_sha256": "5a82f2bd605d4e6f0520aa93d1c957ba5ad605e538388c07f1bf420daf2815f9",
+      "target_sha256": "a514a9904d5f39405aa491db8ed26e534944a4f02122d8f4f9bd32307160906c",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/mesa/figs/maps.png",
@@ -4811,11 +4865,11 @@
     {
       "source": "examples/mountain_valley/README.md",
       "target": "examples/mountain_valley/en/README.md",
-      "source_sha256": "9ed61c0aaf479af9b614afbef48dee0418ae7a7168ea1313277778a0b21dd586",
-      "target_sha256": "51d29d3ab4442954723e51956879e752d4582d4e29899b20032a538d68abd878",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "6c23722300150b738b5ce291a1b9c137b60e363ee11f8fa8ea8bff1474ce8711",
+      "target_sha256": "750ecb58e220a8389ac7e0d027271bcf3ea3a8636b5e215bdf5b469956de010c",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/mountain_valley/figs/channel.png",
@@ -5144,11 +5198,11 @@
     {
       "source": "examples/reservoir_sediment/README.md",
       "target": "examples/reservoir_sediment/en/README.md",
-      "source_sha256": "89ed7455565331226184c7c2f16024aba88c16684f6204c73602b7bf22a2ab3e",
-      "target_sha256": "cf9a4e6dc3a25a3fcee95ee6488db984a74a64ec607a147e965c00cf399d7785",
-      "reviewer": "Claude (Claude Code session; entry page written in both languages for the split into entry page, first half and second half, developer.md §233; paragraphs, tables, numbers, links and setting names compared)",
+      "source_sha256": "412a2494e97eaab33660544684d651c0bff4cf7a52012d6dc8de2dde7db13e8f",
+      "target_sha256": "1a8ec52d7c652a2dd0968c1665699dd0e14a76c74b75ac8d70ff26086b76c8eb",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/reservoir_sediment/figs/annual.png",
@@ -5504,11 +5558,11 @@
     {
       "source": "examples/sediment_bypass/README.md",
       "target": "examples/sediment_bypass/en/README.md",
-      "source_sha256": "76b927917f7c96bf8a44241dc118e0c34b960895af30c0f1b7724309f1bc4e71",
-      "target_sha256": "d917895cd4936dcd8f972f10eda9ad9ad2af27a1a1f59ca8a67a3f2bbdbea521",
-      "reviewer": "Claude (Claude Code session; added the table of bypass_flood with the corner rule f_opening_dynamic = 4, in both files; the changed lines compared)",
+      "source_sha256": "f5c9c94366c19ccec53e3ce1bcdba31cb4083499649db8837bcd91b668de806b",
+      "target_sha256": "6985c549930268be2c9fedf6d8df91d3c5d35b42db4aed2093cd97f6219794b8",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/sediment_bypass/figs/capacity.svg",
@@ -5639,11 +5693,11 @@
     {
       "source": "examples/snow_avalanche/README.md",
       "target": "examples/snow_avalanche/en/README.md",
-      "source_sha256": "1705cd84b7e4b1702cb97179ee1a203009b32ad4793494abba60b17b1f9d81a4",
-      "target_sha256": "45149b8d456f8d732bd324ce22dd98a7dc0f39138d335ddf9ca6f0f95cd6f72e",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "4275da6b3a96b885eaad6b89c6fd3fb74634460ff7b576c5597873f0c93be07f",
+      "target_sha256": "614b9822c77b093004753e6dfba2cf655752bd67bb2b64a900bd1615353a399b",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/snow_avalanche/figs/dam.png",
@@ -5900,11 +5954,11 @@
     {
       "source": "examples/stone_forest/README.md",
       "target": "examples/stone_forest/en/README.md",
-      "source_sha256": "52b175c94dd9c6ecd78a58c19d5e944316ae0f6f945fda6bbfdd8997ab771c81",
-      "target_sha256": "eaecf92021fb6524811e929a39b8df1b0a0a49cc565a80b4ef14d145e8b8cf1d",
-      "reviewer": "Claude (AI assistant; compared the Japanese and English diffs line by line)",
+      "source_sha256": "328a58e3dc8152017f545d8a222cad6642e9aaa7d3404aa3ecd61589d89ff284",
+      "target_sha256": "de2e68685c8c0eb7588763c5dbcb5d23e0bb42928d8cd04ab513f8d96839c519",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-20"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/stone_forest/figs/maps.png",
@@ -6458,11 +6512,11 @@
     {
       "source": "examples/tower_karst/README.md",
       "target": "examples/tower_karst/en/README.md",
-      "source_sha256": "d784377c5e5da04e8d9de7cee00b00b92bf592f9d5bbc35f3c48288e3d8af8c7",
-      "target_sha256": "c6f99c64fd09ab8f883eafd9e4b4bd141f12525271f5af6b9a46f00432efdaf7",
-      "reviewer": "Claude (Claude Code session; merge of main e2a53e7e into the work branch: the changes of each side in the Japanese and English files compared hunk by hunk by a Claude subagent, numbers, code spans, identifiers and footnote keys of the changed lines compared by script)",
+      "source_sha256": "f4fea3f4fe3644110b6c0f091b44fc371924c49ce1219c1dd3732559c65c105f",
+      "target_sha256": "cdd3c66135c6e291cef5ef95a43570de9e404534e8167c922b79bfa88e822d26",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-22"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/tower_karst/figs/hydrograph.png",
@@ -6746,11 +6800,11 @@
     {
       "source": "examples/tsunami_deposit/README.md",
       "target": "examples/tsunami_deposit/en/README.md",
-      "source_sha256": "11dcf35d73c044cf3f0a34076b4a130034087dc5346055374181ce562cbc0887",
-      "target_sha256": "f54c13123a05b5755af27e5c8e736e901e40f7d2e3d09755c91c4ea2f62067af",
-      "reviewer": "Claude (Claude Code session; results recomputed after the change of the velocity beside virtual walls: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "a956e38033125bfb466404085976dceda32e75cde406e6a5bd8214e443c79d20",
+      "target_sha256": "6be1e9de5f8fdaace2c934652b67efa431e53129b70d6c65ebfc758566fd2d48",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/tsunami_deposit/figs/budget.svg",
@@ -6809,11 +6863,11 @@
     {
       "source": "examples/tsunami_dune/README.md",
       "target": "examples/tsunami_dune/en/README.md",
-      "source_sha256": "bc966bcf750265a4ba01af326e75b500b08fc001ee596997855d7a752f90ef38",
-      "target_sha256": "8dda560347a4a45c2bc411bc9a7fb101357ae4dbaa6858322191a709badd0b00",
-      "reviewer": "Claude (Claude Code session; the van Rijn pickup function f_esform = 3: the changed passages were written in Japanese and English in the same work and compared side by side; numbers, code spans and footnote keys of the changed lines compared by script; no other text changed)",
+      "source_sha256": "4751180989a366a5507e5988cedc77dccaf0769a1c1e2c51c052719bc978b754",
+      "target_sha256": "656d92c016961b1dc4d100fcb6a717b43ce6e010f6196047628b6f98249ef37b",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-23"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/tsunami_dune/figs/amounts.svg",
@@ -6944,11 +6998,11 @@
     {
       "source": "examples/tsunami_harbor/README.md",
       "target": "examples/tsunami_harbor/en/README.md",
-      "source_sha256": "c13992a94a20f5be1a19e9079f865c054f6da07825cecd5cdbe79ef53ce15013",
-      "target_sha256": "f6014967b09494c7bf2b67502993887a468aaf19655634f4dc76e1868adf1ae3",
-      "reviewer": "Claude (Claude Code session; added the sensitivity case fix_corner with the corner rule f_opening_dynamic = 4, in both files; the changed lines compared)",
+      "source_sha256": "28c7cecbefab7189ad5e0737f0e8b4cf885c8fdd176fa10a1519f4159aff5db6",
+      "target_sha256": "e726803e2c8de9b687def1a69f2c7fe1dd4ad6ff5d63234ce53ff78cd78b1c6e",
+      "reviewer": "Claude (Claude Code session; the only change is the added link to the new primer; compared in both languages: same place, same meaning, same target section)",
       "method": "assistant",
-      "reviewed_on": "2026-12-25"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "examples/tsunami_harbor/figs/bedchange.webp",
@@ -12191,11 +12245,11 @@
     {
       "source": "test/wave_shore/README.md",
       "target": "test/wave_shore/en/README.md",
-      "source_sha256": "872e991dd8cf972002b961fe2ba7a668e73e5f5a276a26aa8252a3b6dfa49ae1",
-      "target_sha256": "90f68026c62f54f5354d34681239ed02deb3ce2790cfbbae6ae410ccd6519bb2",
-      "reviewer": "Claude (Claude Code session; in-page table of contents added to both files from each file's own ## headings; the two lists were checked to match item by item and every anchor to resolve; no other text changed)",
+      "source_sha256": "ec9ba796fea8cfbd2a401669506121ef4e91e76e0e416ec9206e0306471809d8",
+      "target_sha256": "91578da3360a52b0ccfe9921189e445a2b5372190a445d14ff709bf376e8cd09",
+      "reviewer": "Claude (Claude Code session; the only change is the added limitation on drift to the left; compared in both languages: same meaning and link targets)",
       "method": "assistant",
-      "reviewed_on": "2026-12-17"
+      "reviewed_on": "2026-12-27"
     },
     {
       "source": "test/wave_shore/figs/result.webp",

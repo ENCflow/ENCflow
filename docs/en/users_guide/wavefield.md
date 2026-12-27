@@ -9,7 +9,9 @@ and swell) on the same grid and in the same time evolution as the shallow water 
 Offshore waves (height, period, direction of travel, directional spreading) enter from
 the outer sides of the domain, and the model computes shoaling (the change of wave
 height with depth), refraction (bending towards shallower water), breaking, bottom
-friction and the shadows behind breakwaters and islands.
+friction and the shadows behind breakwaters and islands. How waves carry sand, and how to
+choose the features for it, is explained in the primer [Sediment on coasts and at river
+mouths](coastal_sediment.md).
 
 **Contents**
 
@@ -567,7 +569,11 @@ with low waves and long-period swell the onshore velocity wins offshore of the s
 returns onshore (storm and calm of test/wfsed; the balance is sketched in (g) of the cross-shore
 figure in [action on the flow](#action-on-the-flow-wf_flow)). Which one wins is sensitive to the skewness and
 asymmetry coefficients `wfsed_facsk` and `wfsed_facas` (default 0.1), so these two are the
-calibration parameters when the morphological change is to be matched.
+calibration parameters when the morphological change is to be matched. With the default of 0.1,
+sand can keep being lost even in the usual waves after a storm. In a trial calculation, a beach
+profile of 0.2 mm sand was exposed to a storm with waves 3 m high for 1 day and then to waves 1 m
+high for 10 days; the sand returned to its original amount with both coefficients set to 0.2
+(only the amount returns; ridges remain on the bed. [Primer](coastal_sediment.md#encflow)).
 
 ### Output of longshore transport and comparison with CERC
 
@@ -840,10 +846,20 @@ approaches 0 as `wf_tol` is reduced. The unsteady imbalance is (change of storag
   behind the onshore velocity (Ruessink et al. 2012) is based on field observations on beaches with
   bed slopes milder than 1/30, and its use on steeper beds is not advised. It may underestimate the
   skewness for swell that is narrow in direction.
+- **When only a cross-shore profile is computed, make it one cell wide.** With a width of several
+  cells along the shore, small differences between neighbouring cells grow even with side Neumann
+  edges, and storm waves can stop the run (after 6 to 10 hours in trial calculations with a width of
+  4 cells and waves 2 m high; [primer](coastal_sediment.md#encflow)).
 - Suspended sediment is carried by the Eulerian mean velocity, so where a shallow cell close to
   drying touches a deep cell, sediment can leave the shallow cell against the direction of the
-  water. There is no limit that keeps a cell from giving more than it holds (in a trial of
-  examples/delta the largest fraction lost in one step was 4.9 %; developer.md §90.15).
+  water. There is no limit that keeps a cell from giving more than it holds. In a trial of
+  examples/delta the largest fraction lost in one step was 4.9 % (developer.md §90.15). In trial
+  calculations of a beach profile with the angle-of-repose collapse `f_repose` added, however, the
+  step at the water's edge collapsed, very shallow cells formed, and they kept giving more sediment
+  than they held. The run on a 2.5 m grid stopped after half a day of the storm. The run on a 5 m
+  grid finished, but the sediment on the sea bed had grown to 88 times its initial amount
+  (developer.md §260.5). If the messages at the end include
+  `suspended volume fraction exceeded 0.1` with a maximum (`max`) close to 1, do not use the run.
 
 ### Settings that cannot be combined
 

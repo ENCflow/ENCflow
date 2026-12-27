@@ -662,6 +662,7 @@ The files in `data_fujii/` were made by processing the following data.
 
 ## Related documents
 
+- [Sediment on coasts and at river mouths](../../../docs/en/users_guide/coastal_sediment.md) (primer: how tsunamis carry sand)
 - [Chapter on sediment and landform change](../../../docs/en/users_guide/geomorph.md) (settings of bedload and suspended load)
 - [Sediment transport, hillslope and long-term processes §4](../../../docs/en/users_guide/sediment.md#4-suspended-sediment-f_suspend) (exchange of suspended sediment, Itakura-Kishi, Rubey's formula)
 - [Applications of sediment and landform change §1](../../../docs/en/users_guide/geomorph_applications.md#1-tsunami-deposits-resuspension-by-tsunamis-and-storm-surges-and-deposition-in-the-run-up-zone) (how to set up pickup and deposition by tsunamis and storm surges)

@@ -323,6 +323,7 @@ C2・C3・C7・C8・C13 の 5 つの実験で、設定を 1 つずつ変えた�
 
 ## 関連文書
 
+- [海岸と河口の土砂](../../docs/users_guide/coastal_sediment.md)(入門。津波が砂を運ぶしくみ)
 - [土砂・地形変化](../../docs/users_guide/geomorph.md)(掃流砂・浮遊砂の設定の表)
 - [土砂輸送の解説](../../docs/users_guide/sediment.md)(巻き上げの式 `f_esform`、沈降の係数 `f_suspbeta`、砂粒の粗度 `sed_rn`)
 - [土砂・地形変化の適用例](../../docs/users_guide/geomorph_applications.md)(津波堆積物の計算の組み方)

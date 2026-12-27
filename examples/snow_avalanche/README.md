@@ -552,6 +552,7 @@ Fischer ら 2015)・AvaFrame com1DFA・DAN3D が採っています。RAMMS の 2
 
 ## 関連文書
 
+- [斜面の崩壊と土石流](../../docs/users_guide/debris_flow.md)(入門。土石流のしくみと、雪崩との違い)
 - [土砂・地形変化の適用例の雪崩](../../docs/users_guide/geomorph_applications.md#5-雪崩流れ型) — 読み替えの表と設定の型
 - [土石流・斜面崩壊・動く底層の解説](../../docs/users_guide/massflow.md) — Voellmy 則(§2)と、連行・連行する流動深の下限・
   取り込んだ質量の運動量(§3)の式

@@ -474,6 +474,7 @@ domain in the United States ([explanation by the USGS](https://www.usgs.gov/info
 
 ## Related documents
 
+- [Bars, meanders, banks and levees](../../../docs/en/users_guide/river_banks.md) (primer: how levees breach, and the scour and deposits around the opening)
 - [Breaches in the supplement on channels](../../../docs/en/users_guide/channel_models.md#4-breach) — equations of the flow and the sediment at
   fully breached edges, comparison with experiments and resolved levees, choice of the representation and limits
 - [Channels and levees](../../../docs/en/users_guide/channel.md) — virtual-wall levees and `&list_channel_breach`

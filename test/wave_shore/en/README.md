@@ -364,6 +364,10 @@ ends are wall effects. (d) The 3 quantities of criterion 5 and their ratios.
   directional spreading are not represented. What the breakwater check confirms is the pattern of a one-line model
   without diffraction (the lee rests, the updrift edge accretes, the downdrift side erodes); the formation of a salient
   in the centre of the lee is not reproduced.
+- The drift goes in one direction only, to the right as seen facing the sea (west with this terrain). When the drift
+  goes to the left, the local slope term works the wrong way and makes ridges parallel to the shore grow, and this test
+  does not show it (`wave_bslp = 0` avoids it; [trial calculation in the
+  primer](../../../docs/en/users_guide/coastal_sediment.md#encflow), developer.md §260.5).
 - Shadowing works only when the lee of the bar lies within the surf zone (a trough deeper than the surf zone becomes a
   wave source again; developer.md §84.15). The beach slope, wave height, period and `morfac` are one set.
 - The river-mouth rule is in [test/wave_river](../../wave_river/en/README.md), the application to a delta in

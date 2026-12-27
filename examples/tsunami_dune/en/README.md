@@ -375,6 +375,7 @@ computation and the figures do not need the original data.
 
 ## Related documents
 
+- [Sediment on coasts and at river mouths](../../../docs/en/users_guide/coastal_sediment.md) (primer: how tsunamis carry sand)
 - [Sediment and terrain change](../../../docs/en/users_guide/geomorph.md) (tables of the bedload and suspended-load
   settings)
 - [Sediment transport](../../../docs/en/users_guide/sediment.md) (formulas of the pickup laws `f_esform`, the settling

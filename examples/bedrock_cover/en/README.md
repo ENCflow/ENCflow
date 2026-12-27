@@ -56,6 +56,9 @@ not a reproduction of any particular river.
   flows (at the reference site of Sklar & Dietrich 2004, an incision of 20.5 mm/yr during floods
   is about 0.9 mm/yr as an annual mean).
 
+How a river wears down rock with its gravel is explained from the beginning in the primer
+[Erosion of slopes and landforms over long times](../../../docs/en/users_guide/landscape.md#bedrock).
+
 ## Mechanisms needed for the reproduction
 
 ![Schematic of the mechanisms](figs/mechanism.png)

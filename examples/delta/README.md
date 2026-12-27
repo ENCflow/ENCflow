@@ -52,6 +52,8 @@
   漏斗状に広がります(Dalrymple & Choi 2007)。潮汐の影響を受ける分流路は、位置が動きにくく、川の出水でも
   あふれにくくなるとされます(Hoitink ら 2017)。
 
+デルタができるしくみは、入門[海岸と河口の土砂](../../docs/users_guide/coastal_sediment.md#delta)で、初めから説明しています。
+
 ## 再現に必要な機構
 
 ![機構の模式図](figs/mechanism.webp)

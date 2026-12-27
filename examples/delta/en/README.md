@@ -64,6 +64,9 @@ reproduce any particular delta.
   Distributaries subject to tides are reported to migrate more slowly and to be less easily flooded by
   the river (Hoitink et al. 2017).
 
+How deltas form is explained from the beginning in the primer
+[Sediment on coasts and at river mouths](../../../docs/en/users_guide/coastal_sediment.md#delta).
+
 ## Mechanisms needed for the reproduction
 
 ![Schematic of the mechanisms](figs/mechanism.webp)

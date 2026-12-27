@@ -37,7 +37,7 @@
 
 ## 1. 地形は、持ち上がる速さと削られる速さの差で決まる
 
-山は、止まって見えて、下から持ち上がる岩が、上から削られ続けています。
+山は止まって見えますが、下から持ち上がる岩が、上から削られ続けています。
 
 ![地面を動かす 8 つの過程と、その速さの比較](../figs/landscape_overview.svg)
 
@@ -389,7 +389,7 @@ ENCflow では、過程ごとに機能があり、使うものだけを有効に
 地形は、水の計算の何回かに 1 回、更新します(`dt_geomorph`。書かなければ毎回)。`morfac` を書くと、1 回の更新を、その倍の長さに数えます。`morfac = 100`
 なら、水の計算の 1 日で、地形は 100 日分進みます。雨と流れの時計は、速まりません。1 時間の雨は、1 時間の雨のままです。
 
-隆起・風化・クリープだけなら、水の流れを解く必要がないので、`morfac` を 100 万倍より大きくできます。上限を決めるのは、クリープの式の計算の限界です。
+隆起・風化・クリープだけなら、水の流れを解く必要がないので、`morfac` を 100 万倍より大きくできます。上限は、クリープの計算が乱れずに進む、1 回の更新の長さで決まります。
 水の流れが土を運ぶ計算では、1 回の更新で動く高さが、水深より十分に小さくなるようにします。
 
 ### 記号と、設定・出力との対応
@@ -424,9 +424,9 @@ ENCflow では、過程ごとに機能があり、使うものだけを有効に
 | 段や尾根が丸くなる | B。`f_creep = 1`、`morfac` | 水は要らない |
 | 斜面の土の厚さ | B に、`f_wthr = 1` と `creep_hstar` | 土だけが動き、岩がむき出しになれば止まる |
 | 川が岩を掘る、段が上流へ進む | `f_fluvial = 1`、`f_rockinc = 1`、上流から水と砂利 | 幅 1 セルの川から始める |
-| 山と谷の、長い時間 | C。上の 2 つに `f_uplift = 1` を足し、係数を洪水の時間に直す | 川が働くのは、洪水のときだけ |
+| 山と谷の、長い時間 | C。上の 2 行(土の厚さ、川の下刻)に `f_uplift = 1` を足し、係数を洪水の時間に直す | 川が働くのは、洪水のときだけ |
 | 雨がすべてしみ込む崖に育つ谷 | `f_splash = 1`、`spl_cb`、`spl_lc`、雨 | 谷の間隔は、`spl_lc` が決める |
-| かたい岩の載った台地 | 上に `spl_strata`・`f_rockfall`・`f_creep` | 高さごとに、削れやすさを変える |
+| かたい岩の載った台地 | 上の行に、`spl_strata`・`f_rockfall`・`f_creep` を足す | 高さごとに、削れやすさを変える |
 | 石灰岩の台地 | `f_dissol = 1`、地下水 | ドリーネには、地下の穴の設定も要る([karst](../../examples/karst/README.md)) |
 
 **裸の斜面に降る、1 回の雨**(A)なら、次の設定から始めます。東へ下る斜面で、東の辺から水と土が出ていきます。
@@ -624,7 +624,7 @@ ENCflow では、過程ごとに機能があり、使うものだけを有効に
 ### A.5 つり合い・定常・平衡
 
 「定常」「平衡」「つり合い」は、どれも、時間がたっても変わらない状態を指しますが、何が変わらないのかが、場面で違います。このページのつり合いは、
-**高さと形が変わらない**ことです。岩と土は、動き続けています。川の土砂の入門の[つり合い](river_sediment.md)は、川底の高さが変わらない状態を指し、入る
+**高さと形が変わらない**ことです。岩と土は、動き続けています。川の土砂の入門の[つり合い](river_sediment.md#bed)は、川底の高さが変わらない状態を指し、入る
 砂と出る砂が同じです。
 
 ### A.6 隆起と、地面の上昇
@@ -674,7 +674,7 @@ ENCflow では、過程ごとに機能があり、使うものだけを有効に
 [^snyder00]: Snyder, N. P., Whipple, K. X., Tucker, G. E. and Merritts, D. J. (2000): Landscape response to tectonic forcing: Digital elevation model analysis of stream profiles in the Mendocino triple junction region, northern California. *Geological Society of America Bulletin*, 112(8), 1250–1263. doi:[10.1130/0016-7606(2000)112<1250:LRTTFD>2.3.CO;2](https://doi.org/10.1130/0016-7606%282000%29112%3C1250%3ALRTTFD%3E2.3.CO%3B2)(要旨による。指数は約 0.43)
 [^stock03]: Stock, J. D. and Dietrich, W. E. (2003): Valley incision by debris flows: Evidence of a topographic signature. *Water Resources Research*, 39(4), 1089. doi:10.1029/2001WR001057.(要旨による)
 [^whipple00]: Whipple, K. X., Hancock, G. S. and Anderson, R. S. (2000): River incision into bedrock: Mechanics and relative efficacy of plucking, abrasion, and cavitation. *Geological Society of America Bulletin*, 112(3), 490–503. doi:[10.1130/0016-7606(2000)112<490:RIIBMA>2.0.CO;2](https://doi.org/10.1130/0016-7606%282000%29112%3C490%3ARIIBMA%3E2.0.CO%3B2)(要旨による)
-[^sklar01]: Sklar, L. S. and Dietrich, W. E. (2001): Sediment and rock strength controls on river incision into bedrock. *Geology*, 29(12), 1087–1090. doi:[10.1130/0091-7613(2001)029<1087:SARSCO>2.0.CO;2](https://doi.org/10.1130/0091-7613%282001%29029%3C1087%3ASARSCO%3E2.0.CO%3B2)(要旨による。水槽の実験)
+[^sklar01]: Sklar, L. S. and Dietrich, W. E. (2001): Sediment and rock strength controls on river incision into bedrock. *Geology*, 29(12), 1087–1090. doi:[10.1130/0091-7613(2001)029<1087:SARSCO>2.0.CO;2](https://doi.org/10.1130/0091-7613%282001%29029%3C1087%3ASARSCO%3E2.0.CO%3B2)(要旨による。岩をすり減らす室内の実験)
 [^sklar04]: Sklar, L. S. and Dietrich, W. E. (2004): A mechanistic model for river incision into bedrock by saltating bed load. *Water Resources Research*, 40, W06301. doi:10.1029/2003WR002496.(覆われた分だけ削れなくなるという仮定は式 (7)、値の例は表 3)
 [^sklar06]: Sklar, L. S. and Dietrich, W. E. (2006): The role of sediment in controlling steady-state bedrock channel slope: Implications of the saltation–abrasion incision model. *Geomorphology*, 82, 58–83. doi:10.1016/j.geomorph.2005.08.019.(1 年に 16 日という洪水の割合)
 [^howard94]: Howard, A. D. (1994): A detachment-limited model of drainage basin evolution. *Water Resources Research*, 30(7), 2261–2285. doi:10.1029/94WR00757.(要旨による)

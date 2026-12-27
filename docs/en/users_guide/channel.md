@@ -515,7 +515,9 @@ set by the rectangular-equivalent depth v_h ([Output and monitoring](#output-and
 ## Breach (&list_channel_breach)
 
 Lowers the effective crest of a levee along a time series to represent
-a failure (levees must be enabled).
+a failure (levees must be enabled). How levees breach, and how the ground
+around the opening is scoured and covered with sand, is explained in
+section 6 of the primer [Bars, meanders, banks and levees](river_banks.md#breach).
 
 ```
 &list_channel_breach

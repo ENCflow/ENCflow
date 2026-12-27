@@ -140,7 +140,7 @@ $`V`$ は、水深の方向に平均した流速です。こする力は流速�
 
 - **同じ川でも、粒によって違う。** 例の川では、0.02 mm のシルトは水と一緒に流れ、0.5 mm の砂は転がったり浮いたりし、1 mm の砂は転がります。
 - **同じ粒でも、川によって違う。** 1 mm の砂は、例の川では転がり、急な谷川では浮きます。「砂だから掃流砂」とは言えません。
-- **細かい粒は、動き出したとたんに浮く。** 図の左下では、「止まっている」と「水と一緒に流れる」の境目がほとんど重なります。0.1 mm より細かい粒には、
+- **細かい粒は、動き出したとたんに浮く。** 図の左下では、「止まっている」の境目と「水と一緒に流れる」の境目が、ほとんど重なります。0.1 mm より細かい粒には、
   川底を転がる段階がありません。
 
 図は、ばらばらの粒の式から作りました。粘土の多い泥は、粒どうしがくっつくので、図より強い流れにならないと動き出しません。
@@ -318,7 +318,7 @@ $`w_s`$ は沈む速さ、$`C`$ は今の濃さ、$`C_e`$ は運べる量に当�
 
 1 年に運ばれる量のうち、どれだけが浮いて運ばれるかは、川によって大きく違います。礫の川では、流域が大きいほど浮く割合が増え、大きな流域では掃流砂が
 1 % ほどになります。砂の川では、大きな流域でも、掃流砂が 3〜5 割を占めることがあります[^turowski10]。また、量が多いものが、川底を変えるとは
-限りません。ウォッシュロードは、量が多くても、流れの速い川の川底は、ほとんど変えません。
+限りません。ウォッシュロードは、量が多くても、流れの速い川では、川底をほとんど変えません。
 
 川幅の方向に、砂州ができたり、岸が崩れたりする変化は、[砂州・蛇行と河岸の入門](river_banks.md)で扱います。
 
@@ -589,7 +589,7 @@ ENCflow は、土砂の計算を 2 つに分けています。川底を動く掃
 [^gomez89]: Gomez, B. and Church, M. (1989): An assessment of bed load sediment transport formulae for gravel bed rivers. *Water Resources Research*, 25(6), 1161–1186. doi:10.1029/WR025i006p01161.(本文は未照合。12 の式の比べの結論は、Barry ら(2004)の引用による)
 [^exner25]: Exner, F. M. (1925): Über die Wechselwirkung zwischen Wasser und Geschiebe in Flüssen. *Sitzungsber. Akad. Wiss. Wien, Math.-Naturwiss. Kl.*, 134, 165–204.(原論文は未照合)
 [^perera23]: Perera, D., Williams, S. and Smakhtin, V. (2023): Present and future losses of storage in large reservoirs due to sedimentation: a country-wise global assessment. *Sustainability*, 15(1), 219. doi:10.3390/su15010219.(150 か国の 47,403 のダム。容量の合計が 6.3 兆 m³ から 4.7 兆 m³ に減る見積もり。要旨による)
-[^ww84]: Williams, G. P. and Wolman, M. G. (1984): Downstream effects of dams on alluvial rivers. *U.S. Geological Survey Professional Paper*, 1286. doi:10.3133/pp1286.(21 のダムの下流、287 断面。要約による)
+[^ww84]: Williams, G. P. and Wolman, M. G. (1984): Downstream effects of dams on alluvial rivers. *U.S. Geological Survey Professional Paper*, 1286. doi:10.3133/pp1286.(21 のダムの下流、287 断面。要旨による)
 [^egiazaroff65]: Egiazaroff, I. V. (1965): Calculation of nonuniform sediment concentrations. *J. Hydraul. Div. ASCE*, 91(HY4), 225–247. doi:10.1061/JYCEAJ.0001277.(遮蔽係数の原式。原典の本文は未見で、芦田・道上 1972 の引用による)
 [^hirano71]: 平野宗夫 (1971): Armoring をともなう河床低下について. 土木学会論文報告集, 195, 55–65. doi:10.2208/jscej1969.1971.195_55.(交換層の考え方と、粒径階ごとの連続式)
 [^turowski10]: Turowski, J. M., Rickenmann, D. and Dadson, S. J. (2010): The partitioning of the total sediment load of a river into suspended load and bedload: a review of empirical data. *Sedimentology*, 57(4), 1126–1146. doi:10.1111/j.1365-3091.2009.01140.x.(要旨による)

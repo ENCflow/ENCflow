@@ -227,6 +227,7 @@ The reasons, and the other limits, are given in the
 
 ## Related pages
 
+- [Slope failures and debris flows](../../../docs/en/users_guide/debris_flow.md) (primer: how a failure turns into a debris flow, and where landslide dams fit in)
 - [debris_fan](../../debris_fan/en/README.md) — a debris flow from a slope failure down a valley to a residential area on the
   fan; the grid spacing, and the dependence on the direction of the valley.
 - [debris_fan_flume](../../debris_fan_flume/en/README.md) — comparison with a flume experiment on a fan built by a debris flow

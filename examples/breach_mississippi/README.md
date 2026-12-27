@@ -410,6 +410,7 @@ make sens         # 解像堤防の 3 ケース、f_br_flow = 0 の 3 ケース�
 
 ## 関連文書
 
+- [砂州・蛇行と、河岸・堤防の崩れ](../../docs/users_guide/river_banks.md)(入門。堤防が切れるしくみと、口のまわりの洗掘・堆積)
 - [破堤の解説](../../docs/users_guide/channel_models.md#4-破堤) — 全壊した辺の流れと土砂の式、実験・解像堤防との比べ、使い分けと限界
 - [河道と堤防](../../docs/users_guide/channel.md) — 仮想壁面の堤防と `&list_channel_breach` の使い方
 - [規定底面運動](../../docs/users_guide/bedmotion.md) — 解像堤防を時刻歴で下げる方法

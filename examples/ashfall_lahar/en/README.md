@@ -51,6 +51,9 @@ make the phenomena visible, and do not reproduce a particular volcano.
   reduces the sediment that reaches the fan. Once full, sediment also passes over the dam,
   so the stored sediment is removed to keep the space empty (sediment excavation).
 
+How debris flows work, and how lahars differ, is explained from the beginning in the primer
+[Slope failures and debris flows](../../../docs/en/users_guide/debris_flow.md#kin).
+
 ## Mechanisms needed for the reproduction
 
 ![Schematic of the mechanisms](figs/mechanism.png)

@@ -96,7 +96,13 @@ field in [Verification and validation](validation.md). The checks and how to run
 - [Fresh and salt water layers](users_guide/salt.md) (&list_salt) — salt wedges, seawater intrusion, freshwater lenses, tidal propagation and cutoff walls with a sharp interface <details><summary>Explanations (1)</summary>
   - [Fresh and salt water models](users_guide/salt_models.md) — the sharp interface (Ghyben–Herzberg), tidal response, the surface salt layer and its gravity current, subsurface salt and its buoyancy, the sea boundary, surface–subsurface exchange
   </details>
-- [Sediment and landform change](users_guide/geomorph.md) (&list_geomorph) — creep, bedload and meandering, suspended load, hillslope erosion, debris flow, rockfall, moving bed layer, longshore drift, weathering, uplift, bedrock incision, dissolution <details><summary>Explanations (3)</summary>
+- [Sediment and landform change](users_guide/geomorph.md) (&list_geomorph) — creep, bedload and meandering, suspended load, hillslope erosion, debris flow, rockfall, moving bed layer, longshore drift, weathering, uplift, bedrock incision, dissolution <details><summary>Explanations (9)</summary>
+  - [A guide map to sediment and landform change](users_guide/geomorph_guide.md) — phenomena from the mountains to the sea, four common questions, tables from the phenomenon to the features, combinations, how far to trust the results, examples to run first (primer)
+  - [Sediment carried by rivers and the change of the bed](users_guide/river_sediment.md) — bed load, suspended load and wash load, the threshold of motion, transport capacity, why the bed rises and falls, armouring (primer)
+  - [Bars, meanders and the collapse of banks and levees](users_guide/river_banks.md) — how bars form, the flow in bends, the collapse of banks, meandering and braided rivers, levee breaches and scour holes (primer)
+  - [Slope failures and debris flows](users_guide/debris_flow.md) — why slopes fail in rain, when a failure becomes a debris flow, concentration and speed, where it stops, relatives such as lahars and avalanches (primer)
+  - [Sediment on coasts and at river mouths](users_guide/coastal_sediment.md) — the parts of waves and currents, longshore drift, movement of the shoreline, beach erosion and recovery, deltas, sand carried by tsunamis (primer)
+  - [Erosion of slopes and landforms over long times](users_guide/landscape.md) — erosion by rain, creep, soil thickness, how valleys grow, how rivers cut rock, cliffs and limestone (primer)
   - [Sediment transport, hillslope and long-term processes](users_guide/sediment.md) — creep, bedload and mixed grain sizes, longshore transport, suspended sediment, hillslope erosion, dry-slope erosion, rockfall and talus, weathering and uplift, dissolution, bedrock incision, MORFAC
   - [Debris flow, slope failure and moving bed layer](users_guide/massflow.md) — single-layer mixture, resistance laws, erosion and deposition laws, triggering and the safety factor, moving bed layer, curvature term, the models referred to
   - [Applications of sediment and landform change](users_guide/geomorph_applications.md) — setups for tsunami deposits, river-mouth deltas, volcanic flows, lahars, snow avalanches, sabo facilities and natural dams
@@ -332,6 +338,8 @@ not used in ordinary computations with real data.
 
 A short table of only the common combinations. Each phenomenon links to its key points and caveats in
 [Use cases](users_guide/usecases.md), which has the full list by field (with examples, and the phenomena not yet supported).
+Sediment and landform change covers many kinds of phenomena; the [guide map](users_guide/geomorph_guide.md) helps you
+choose the features together with an explanation of how the phenomena work.
 
 | What you want to do | Chapters |
 |---|---|

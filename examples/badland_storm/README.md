@@ -38,6 +38,8 @@ f_wash と[浮遊砂](../../docs/users_guide/geomorph.md#浮遊砂f_suspend) f_s
 - **リルには幅がある**: リルやガリーは流量に応じた幅(数十 cm〜数 m)を持ちます。格子より
   狭い流れの集中をどう扱うかで、計算されるガリーの間隔が変わります。
 
+谷ができて育つしくみは、入門[斜面の侵食と長い時間の地形](../../docs/users_guide/landscape.md#valley)で、初めから説明しています。
+
 ## 再現に必要な機構
 
 ![機構の模式図](figs/mechanism.png)

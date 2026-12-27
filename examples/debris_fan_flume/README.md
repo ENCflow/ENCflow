@@ -333,6 +333,7 @@ ENCflow の既定の併用では、緩い勾配の土砂の多い流れ(掃流�
 
 ## 関連文書
 
+- [斜面の崩壊と土石流](../../docs/users_guide/debris_flow.md)(入門。土石流の濃さと速さ、止まる場所のしくみ)
 - [土石流・斜面崩壊・動く底層の解説](../../docs/users_guide/massflow.md)(混合粒径との併用、高橋・中川の式)
 - [土砂輸送の解説](../../docs/users_guide/sediment.md#混合粒径f_bedmix)(混合粒径の式と限界)
 - 検定 [test/dbmix](../../test/dbmix/README.md)(併用の保存と、単一粒径との一致、侵食を動ける粒径階に限る選択子)

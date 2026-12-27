@@ -292,6 +292,7 @@ make sens         # ほかの試験・f_br_flow = 0・ero の 16 ケース(任�
 
 ## 関連文書
 
+- [砂州・蛇行と、河岸・堤防の崩れ](../../docs/users_guide/river_banks.md)(入門。堤防が切れるしくみと、口のまわりの洗掘・堆積)
 - [河道の章の破堤](../../docs/users_guide/channel.md)(`&list_channel_breach` の設定)と[河道の解説](../../docs/users_guide/channel_models.md#4-破堤)(式と使い分け)
 - [規定底面運動の章](../../docs/users_guide/bedmotion.md)(解像堤防の破堤)
 - [河床変動の章](../../docs/users_guide/geomorph.md)(掃流砂と崩落)

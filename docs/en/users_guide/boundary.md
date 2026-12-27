@@ -271,6 +271,10 @@ inflow volume is not preserved in that cell's budget.
   from its value at the saved time, and the restarted run agrees with the
   straight run (for the difference from earlier versions see the
   [supplement](hydraulics.md) §8).
+- **Bed load does not leave through stage cells.** It deposits on the bed of the stage cells, which become shallower
+  and collect still more (1 m per hour in a trial calculation of the outlet of a river). At a downstream end through
+  which sand should leave, use the long-wave radiation of an [edge boundary](#edge-boundaries-list_bound_edge)
+  (`f_bc_* = 2`, with the outside water level in `bc_eta_*`; [primer](river_sediment.md#encflow)).
 - **Stage cells cannot be placed on sea-mask (fn_sw) cells** (the same
   holds for internal sources and inflow segments; the run is stopped at
   initialisation with an error). The level of a sea cell is forced by the
@@ -368,6 +372,10 @@ If nothing is specified, the inflow is clear water.
 | Grain-size composition of the feed | `inflow_qbfrac(:,n)` or `fn_inflow_qbmix(n)` | needed for a feed with mixed grain sizes (`f_bedmix = 1`) |
 | Grain-size composition of the inflowing sediment | `inflow_csfrac(:,n)` or `fn_inflow_csfrac(n)` | needed for inflowing sediment when mixed grain sizes and debris flow are combined (`f_bedmix = 1`, `f_debris = 1`) |
 
+- The feed at the equilibrium concentration (`inflow_cs_eq = 1`) brings in too much sand when the flow in the inflow
+  cells is faster than farther downstream. The surplus deposits just beyond the inlet, so keep the reach of interest away
+  from it. In a trial calculation of a straight channel, it took about 1 km for the concentration to approach the value
+  halfway along ([primer](river_sediment.md#encflow)).
 - With mixed grain sizes (`f_bedmix = 1` on the geomorph side), the equilibrium concentration is also multiplied by the
   class-1 fraction of the exchange layer of the inflow cell (as the entrainment from the bed is;
   [mixed grain sizes](geomorph.md#mixed-grain-sizes-f_bedmix)).

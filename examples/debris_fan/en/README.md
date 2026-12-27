@@ -72,6 +72,9 @@ schematic values chosen to make the phenomena visible, and do not reproduce the 
   much the results depend on the choice of grid is a prerequisite for using the computation in
   hazard assessment.
 
+How failed soil turns into a debris flow, runs and stops is explained from the beginning in the primer
+[Slope failures and debris flows](../../../docs/en/users_guide/debris_flow.md).
+
 ## Mechanisms needed for the reproduction
 
 ![From the collapse to the fan](figs/mechanism.png)

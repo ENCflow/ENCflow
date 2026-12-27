@@ -42,6 +42,9 @@ this example are taken from that example.
 
 What is written here is a general description. This example does not use the dimensions of any real facility.
 
+How a river carries sediment and how the sediment fills a reservoir are explained from the beginning in the primer
+[River sediment and bed change](../../../docs/en/users_guide/river_sediment.md).
+
 ## Mechanisms needed
 
 | Real phenomenon | How ENCflow represents it | Settings |
