@@ -112,7 +112,6 @@
 - [00bc](handoff/00bc.md) 川の立体交差(底樋・水路橋)のガイド(2026-12-02。developer.md §161)の残り
 - [00bd](handoff/00bd.md) 例題 retention_basin・detention_infiltration と検定 test/gwmound(遊水地・雨水貯留浸透。2026-12-02。developer.md §162)の残り
 - [00bf](handoff/00bf.md) 検証ケースの README を図と数式で書き直す作業(2026-12-04。developer.md §35.19)で見つかったこと
-- [00bi](handoff/00bi.md) 細粒分の帳簿の利用可能率の変更(2026-12-05。developer.md §84.20)で、f_bedfines を使う例題の再計算が要る
 - [00bj](handoff/00bj.md) 時間中心のフラグ `f_time_center`(2026-12-05。developer.md §166)の残り: 既定を見直すときの材料、警告と回帰ケースの残り、段波、確かめていない組み合わせ
 - [00bk](handoff/00bk.md) 非静水圧の鉛直加速度の移流項 `f_nh_advection`(2026-12-04。developer.md §165.7〜165.9)の残り
 - [00bm](handoff/00bm.md) 弱く砕ける波状段波: 非静水圧のまま波の山の砕波を渦粘性で減衰させる案(砕波スイッチの置き換え。developer.md §165 の案 C)
@@ -148,6 +147,7 @@
 - [00du](handoff/00du.md) 移流項: 斜めのエッジの側方面の新しい数え方(f_advection_diagonal = 1)を既定にするかどうかと、残っている弱点(2026-12-26。選択肢としては実装済み。利用者の決定待ち。developer.md §251・§252)
 - [00dt](handoff/00dt.md) 移流分散方程式の入門ページの参考文献のうち、原典を見ていないもの(2026-12-25。developer.md §250.4)
 - [00dv](handoff/00dv.md) 物質を運ぶ流量の組み替え(f_scalar_flux = 1)を既定にするか(2026-12-26。利用者の判断待ち。developer.md §255.7)
+- [00dy](handoff/00dy.md) 準定常の波浪場を再開すると、次の波の更新まで、診断の出力 Wr(ローラーのエネルギー)が 0 になる(2026-12-26 記録。例題 delta の段 5 の設定で発見。developer.md §241.7)
 - [00w](handoff/00w.md) 移流項: 屈曲直後の辺の風上値(f_advection_bend)、濡れた谷壁の辺による側方面の減速と合流の損失(f_advection_lateral)、…
 - [00v](handoff/00v.md) 秩父の河道マスクを標高の落水線に載せ直した(2026-11-13。利用者の指摘と決定「河道マスクは、全ての解像度で 落水線ベースで。ただし、元のファイルは保存しておく」。developer.md §109)の残り
 - [00s](handoff/00s.md) 流木の集積(構造物での捕捉・集積と流れへの作用。2026-11-12 合意・第 1 段と第 2 段を実装。 developer.md §50.7・§50.8、docs/woodjam_plan.md)の残り
@@ -160,7 +160,6 @@
 - [00m](handoff/00m.md) 拡散型プロセスの 4 近傍の異方性(developer.md §96、landslide_tsunami_plan.md §11.1。2026-11-05 合意)の残り
 - [00l](handoff/00l.md) 急勾配の摩擦と水平流速・斜面方向の流速の扱い(2026-11-04 に解説 docs/steep_slope_design.md を作成し、2026-11-05 にユーザーガイド users_guide/steep_slope.md へ移した。…
 - [00f](handoff/00f.md) BMI チュートリアル tutorials/bmi(2026-10-24 新設)の残り
-- [00g](handoff/00g.md) examples の英語ラベル図(2026-10-25。tutorials/test と同じ方式)
 - [00r](handoff/00r.md) 貯留関数法の区画流出 fn_sfm(2026-11-11。developer.md §106)の残り
 - [00h](handoff/00h.md) 鉛直不飽和浸透(VZ)流出モデル fn_vz(2026-10-26。docs/vz_plan.md、§87)の残り
 - [00c](handoff/00c.md) 方針 13(説明責任。policy.md。2026-10-24 制定)の既存部分への遡及
