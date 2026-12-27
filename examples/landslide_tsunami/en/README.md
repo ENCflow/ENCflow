@@ -131,8 +131,8 @@ of the flat lake bottom (x ≈ 300 m); in B0 (mixture only) it piles up within
 | Case | Deposition in the shoreline zone (x 200–275 m) | Lake bottom (275–350 m) | Runout | Leading wave x=298 m | x=548 m |
 |---|---|---|---|---|---|
 | A debris avalanche | 213 m³ | 18,820 m³ | 332 m | +1.41 m (13 s) | +0.76 m (25 s) |
-| B debris flow → handover | 1,360 m³ | 16,176 m³ | 332 m | +1.05 m (22 s) | +0.49 m (34 s) |
-| B0 mixture only | 8,623 m³ | 0 m³ | 232 m | +0.65 m (23 s) | +0.33 m (35 s) |
+| B debris flow → handover | 1,294 m³ | 16,276 m³ | 332 m | +1.02 m (22 s) | +0.48 m (34 s) |
+| B0 mixture only | 8,685 m³ | 0 m³ | 232 m | +0.65 m (23 s) | +0.33 m (35 s) |
 | C submarine landslide | 1 m³ | 17,495 m³ | 348 m | +1.57 m (2 s) / −1.20 m | +0.71 m (15 s) / −0.53 m |
 
 Interpretation:
@@ -140,8 +140,8 @@ Interpretation:
 - **A and B have almost the same underwater runout** (332 m for both). A moves at the
   terminal velocity from right after release, so it reaches the shoreline
   early (8 s); B flows down the land as a mixture with inertia and hands
-  over after plunging (15 s). B leaves 1,360 m³ in the shoreline zone before
-  the handover, and its leading wave is +1.05 m against +1.41 m for A.
+  over after plunging (15 s). B leaves 1,294 m³ in the shoreline zone before
+  the handover, and its leading wave is +1.02 m against +1.41 m for A.
   Most of the shoreline-zone volume is mixture that stopped in the two cells
   next to the shoreline, and it is sensitive to where the handover boundary
   falls (changing numerical options such as those of the advection term moves
@@ -149,7 +149,7 @@ Interpretation:
 - **B0 does not run underwater.** The mixture loses its driving once the
   water surface becomes flat, so a wave from the increase in column height
   right after plunging (+0.65 m) appears but the sediment stays at the
-  shoreline (the "free surface" of 3.1 m at x = 212 m is not water but a
+  shoreline (the "free surface" of 3.0 m at x = 212 m is not water but a
   piled-up sediment column). To use the terrain results (position and
   thickness of the deposit), use B or A.
 - **In C the trough leads.** The bottom drops at the scar (x 220–290 m) and
@@ -176,7 +176,7 @@ acceleration term, blue/green = non-hydrostatic + acceleration term).
 |---|---|---|---|---|---|
 | A hydrostatic | +1.55@8s / -1.06 | +1.41@13s / -0.39 | +1.01@18s / -0.27 | +0.76@25s / -0.25 | 18,458 / 652 |
 | A non-hydrostatic (no acceleration term) | +1.60@8s / -1.05 | +1.65@15s / -1.36 | +0.72@20s / -0.65 | +0.40@27s / -0.37 | 18,423 / 687 |
-| A non-hydrostatic + acceleration term | +1.54@8s / -1.04 | +1.07@15s / -0.72 | +0.64@20s / -0.54 | +0.36@27s / -0.30 | 16,852 / 2,258 |
+| A non-hydrostatic + acceleration term | +1.54@8s / -1.04 | +1.07@15s / -0.72 | +0.64@20s / -0.54 | +0.36@27s / -0.30 | 16,859 / 2,251 |
 | C hydrostatic | +1.43@14s / -2.76 | +1.57@2s / -1.20 | +1.15@7s / -0.63 | +0.71@15s / -0.53 | 19,099 / 11 |
 | C non-hydrostatic (no acceleration term) | +1.54@14s / -3.02 | +1.96@2s / -2.07 | +0.65@18s / -0.91 | +0.44@25s / -0.50 | 19,088 / 22 |
 | C non-hydrostatic + acceleration term | +1.41@16s / -2.43 | +1.02@12s / -1.29 | +0.54@17s / -0.78 | +0.36@25s / -0.43 | 16,614 / 2,496 |

@@ -212,20 +212,20 @@ Table 6. Position x (m) of the mean of the boxes (measured) and of the centroid 
 | Case | Start | | 36 s | 38 s | 40 s | 57 s | Farthest | Passes x = 39 m at (s) |
 |---|---|---|---|---|---|---|---|---|
 | 1 box | 34.64 | measured | 37.4 | 40.5 | 41.6 | 38.9 | 41.6 | 36.9 |
-| | | computed | 38.9 | 42.2 | 42.5 | 42.4 | 42.9 | 36.0 |
+| | | computed | 38.9 | 42.2 | 42.5 | 42.4 | 43.0 | 36.0 |
 | 4 boxes | 34.94 | measured | 36.9 | 39.5 | 41.3 | 38.4 | 41.4 | 37.6 |
-| | | computed | 38.9 | 42.2 | 42.5 | 42.3 | 42.9 | 36.0 |
+| | | computed | 38.9 | 42.2 | 42.5 | 42.4 | 42.9 | 36.0 |
 | 9 boxes | 35.24 | measured | 36.3 | 38.4 | 40.5 | 37.9 | 40.8 | 38.6 |
-| | | computed | 39.0 | 42.1 | 42.5 | 42.3 | 42.9 | 36.0 |
+| | | computed | 39.0 | 42.1 | 42.5 | 42.4 | 42.9 | 36.0 |
 | 4 boxes and a fixed box | 34.94 | measured | 36.1 | 37.9 | 39.1 | 34.9 | 39.4 | 39.8 |
-| | | computed | 38.4 | 41.2 | 41.5 | 40.3 | 41.6 | 36.4 |
+| | | computed | 38.4 | 41.2 | 41.5 | 40.5 | 41.6 | 36.4 |
 
 - **The computed debris travels just behind the bore front.** It passes x = 39 m 0.3 s after the computed front. The boxes of the experiment
   pass it 1.4 to 3.0 s after the front.
 - **The effect of the number of boxes does not appear in the calculation.** In the experiment 1, 4 and 9 boxes are slower in this order and
   their farthest position is less far. In the calculation they are all the same.
-- **The computed debris enters the rubble.** Its centroid reaches 42.9 m. Real boxes cannot enter the rubble.
-- **The computed debris returns over a shorter distance.** It stays in and in front of the rubble and returns only 0.6 m by 57 s. The boxes of
+- **The computed debris enters the rubble.** Its centroid reaches 42.9 to 43.0 m. Real boxes cannot enter the rubble.
+- **The computed debris returns over a shorter distance.** It stays in and in front of the rubble and returns only 0.5 m by 57 s. The boxes of
   the experiment return 2.7 to 2.9 m (4.5 m with the fixed box).
 
 ![Distribution of the debris and the measured box centres](figs/maps.webp)
@@ -233,7 +233,7 @@ Table 6. Position x (m) of the mean of the boxes (measured) and of the centroid 
 - **The computed debris gathers in a narrow band.** Just behind the front, the volume per unit area exceeds 40 cm, the height of the boxes. A
   distribution of volume has no size as a real box does, and can pile up in one place.
 - **The boxes spread sideways, but the computed debris does not.** At 40 s the standard deviation of y is 1.5 m for 4 boxes and 1.8 m for 9. In
-  the calculation it is 0.4 and 0.6 m, almost the same as at the start. Seen from the starting points, the farthest positions of all 4 and
+  the calculation it is 0.4 and 0.5 m, almost the same as at the start. Seen from the starting points, the farthest positions of all 4 and
   all 9 boxes of the experiment lie within ±22.5° of the shoreward direction. This is as large as the fan proposed from surveys of containers
   and ships that drifted from ports in the 2011 tsunami
   ([explanation](../../../docs/en/users_guide/bldgdebris_models.md#61-a-body-pushed-by-water-lags-behind-the-water)).
@@ -325,7 +325,7 @@ computed debris is hardly caught on the fixed box; 14 % of it stops and stays in
 fast as without the fixed box, and the centroid travels 1.5 times the measured distance.
 
 The 6 trials differ by 0.5 m in the farthest position (39.1 to 39.6 m) and by 1.4 m at 57 s (34.2 to 35.6 m). The differences between the
-calculation and the measurements (2.1 and 5.4 m) are much larger than this scatter, so they are not a matter of chance.
+calculation and the measurements (2.2 and 5.6 m) are much larger than this scatter, so they are not a matter of chance.
 
 ## Sensitivity
 
@@ -336,17 +336,17 @@ Table 9. Sensitivity (4 boxes). Apart from the time of the front, the values are
 | Case | What is changed | Front reaches x = 39 m at (s) | 36 s | 38 s | Farthest | 57 s |
 |---|---|---|---|---|---|---|
 | (measured) | — | 35.6 | 36.9 | 39.5 | 41.4 | 38.4 |
-| `box4` | reference calculation | 35.8 | 38.9 | 42.2 | 42.9 | 42.3 |
+| `box4` | reference calculation | 35.8 | 38.9 | 42.2 | 42.9 | 42.4 |
 | `box4_dx20` | 20 cm grid | 35.4 | 39.9 | 42.3 | 43.1 | 42.6 |
-| `box4_dx5` | 5 cm grid | 36.0 | 38.7 | 42.2 | 43.2 | 42.8 |
+| `box4_dx5` | 5 cm grid | 36.0 | 38.7 | 42.1 | 43.2 | 42.9 |
 | `box4_front` | setting with a faster bore front (`f_front_velocity = 1`) | 35.3 | 39.8 | 42.2 | 42.6 | 41.9 |
 | `box4_n012` | roughness coefficient 0.012 | 35.9 | 39.0 | 42.2 | 43.2 | 42.9 |
-| `box4_wave95` | conversion factor of the offshore wave gauge × 0.95 | 36.0 | 38.6 | 41.8 | 42.8 | 42.2 |
-| `box4_wave105` | the same × 1.05 | 35.5 | 39.4 | 42.3 | 43.0 | 42.4 |
-| `box4_wall` | a wall at the front of the rubble instead of the rubble | 35.8 | 38.9 | 42.1 | 42.1 | 40.7 |
+| `box4_wave95` | conversion factor of the offshore wave gauge × 0.95 | 36.0 | 38.6 | 41.8 | 42.8 | 42.3 |
+| `box4_wave105` | the same × 1.05 | 35.5 | 39.4 | 42.3 | 43.1 | 42.5 |
+| `box4_wall` | a wall at the front of the rubble instead of the rubble | 35.8 | 38.9 | 42.1 | 42.1 | 40.9 |
 | `box4_crit10` | debris starts to move at a depth of 0.10 m | 35.8 | 34.9 | 34.9 | 34.9 | 34.9 |
 | `box4_nofloat` | stopped debris does not move again | 35.8 | 35.7 | 35.8 | 35.8 | 35.8 |
-| `box4_slowstop` | rates of stopping and moving again as in the defaults of ENCflow | 35.8 | 38.9 | 41.5 | 42.3 | 42.1 |
+| `box4_slowstop` | rates of stopping and moving again as in the defaults of ENCflow | 35.8 | 38.9 | 41.5 | 42.4 | 42.2 |
 
 - **Whatever is changed in the flow, the debris is ahead of the boxes.** At 36 s the centroid is 1.7 to 3.0 m further shoreward than the mean of
   the boxes in every case.
@@ -355,7 +355,7 @@ Table 9. Sensitivity (4 boxes). Apart from the time of the front, the values are
   cancel out.
 - **A wall instead of the rubble makes the return flow arrive early.** The return flow reaches x = 31.89 m (the depth exceeds 1.2 cm again) at
   48.7 s in the measurements, at 48.3 s with the rubble represented by porosity and resistance, and at 47.5 s with a wall. On the other hand,
-  the debris returns 1.4 m with the wall and 0.6 m with the rubble; the measured 2.9 m is closer to the former. With a wall, the debris cannot
+  the debris returns 1.1 m with the wall and 0.5 m with the rubble; the measured 2.9 m is closer to the former. With a wall, the debris cannot
   enter the rubble, as is true of real boxes.
 - **The settings of the debris cannot remove the difference.** The depth at the boxes rises to about 7 cm as soon as the front arrives, and
   stays below 8 to 9 cm after that. If the depth at which debris starts to move is raised to 7 cm, it therefore starts only about 0.04 s later,

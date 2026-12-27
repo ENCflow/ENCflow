@@ -133,10 +133,10 @@ backwash). Right: where the debris is at 60 minutes (1000 m³).
 
 | Case | Max inundation depth in the town (max / mean) | Area flooded ≥ 2 m | Houses destroyed (all / seaward / middle / inland) | Deposited in the town | Deposited on the beach and sea | Carried offshore |
 |---|---:|---:|---:|---:|---:|---:|
-| Tsunami +4 m, seawall +2 m | 4.74 / 3.09 m | 82 % | 87 / 100 / 100 / 60 % | 84,315 m³ | 4,236 m³ | 12,384 m³ |
-| Tsunami +3 m, seawall +2 m | 2.83 / 1.59 m | 38 % | 50 / 94 / 47 / 8 % | 28,474 m³ | 4,032 m³ | 23,804 m³ |
-| Seawall +3 m, opening open | 3.83 / 2.32 m | 78 % | 83 / 100 / 100 / 49 % | 41,566 m³ | 2,352 m³ | 47,050 m³ |
-| Seawall +3 m, opening closed | 3.02 / 1.77 m | 49 % | 74 / 100 / 99 / 21 % (66 / 100 / 80 / 16 % at 35 min) | 86,719 m³ | 52 m³ | 0 |
+| Tsunami +4 m, seawall +2 m | 4.74 / 3.09 m | 82 % | 87 / 100 / 100 / 60 % | 84,221 m³ | 4,009 m³ | 12,661 m³ |
+| Tsunami +3 m, seawall +2 m | 2.83 / 1.59 m | 38 % | 50 / 94 / 47 / 8 % | 28,399 m³ | 3,876 m³ | 24,036 m³ |
+| Seawall +3 m, opening open | 3.83 / 2.32 m | 78 % | 83 / 100 / 100 / 49 % | 41,140 m³ | 2,191 m³ | 47,764 m³ |
+| Seawall +3 m, opening closed | 3.02 / 1.77 m | 49 % | 74 / 100 / 99 / 21 % (66 / 100 / 80 / 16 % at 35 min) | 86,714 m³ | 57 m³ | 0 |
 
 Seaward = x 270-500 m, middle = 500-800 m, inland = 800-1,200 m (including the part of the
 high ground that is not flooded). "Houses destroyed" is the fraction of the house stock turned
@@ -147,7 +147,7 @@ floating at 60 minutes (0 to thousands of m³) is left out of the table.
   overtops the seawall by 2 m, runs up the slope of the high ground to ground level +5.9 m
   (x 1,085 m), and 82 % of the town is flooded 2 m or more. Houses on the seaward side and in the
   middle are all destroyed, and inland (including the high ground) 60 % break. Most of the
-  destroyed houses (84 thousand m³) settle in the town, and 12 thousand m³ (12 % of the destroyed
+  destroyed houses (84 thousand m³) settle in the town, and 13 thousand m³ (12 % of the destroyed
   amount) goes offshore with the backwash.
 - **The maximum depth exceeds the limit set by the offshore level**: if the town only filled
   quietly, the depth could not exceed 3.5 m, the difference between the offshore level +4 m and
@@ -164,7 +164,7 @@ floating at 60 minutes (0 to thousands of m³) is left out of the table.
 - **Raising the seawall does little while the opening is open**: even with the crest raised to
   +3 m, the tsunami enters through the 120 m opening, 78 % of the town is flooded 2 m or more and
   83 % of the houses break. The backwash also gathers at the opening and flows out fast, carrying
-  nearly half of the debris (47 thousand m³) offshore.
+  nearly half of the debris (48 thousand m³) offshore.
 - **Closing the opening as well protects the inland area**: only the water overtopping the
   seawall by 1 m enters, and the inland destruction falls to 21 %. The debris stays almost
   entirely behind the seawall and none goes offshore. However, the water that entered stays
@@ -260,10 +260,10 @@ From the ledger (bldgdebris.csv), left: remaining house stock; right: floating d
 
 | Case | Houses destroyed (all / seaward / middle / inland) | Max inundation depth in the town (max / mean) | Debris carried offshore |
 |---|---:|---:|---:|
-| Main (depth criterion) | 87 / 100 / 100 / 60 % | 4.74 / 3.09 m | 12,384 m³ |
-| Porosity not raised by destruction | 88 / 100 / 100 / 64 % | 5.35 / 3.65 m | 28,557 m³ |
-| Load hV² criterion | 68 / 95 / 86 / 21 % | 4.69 / 3.03 m | 7,676 m³ |
-| Load criterion + driftwood | 68 / 96 / 86 / 21 % | 4.69 / 3.03 m | 7,691 m³ |
+| Main (depth criterion) | 87 / 100 / 100 / 60 % | 4.74 / 3.09 m | 12,661 m³ |
+| Porosity not raised by destruction | 88 / 100 / 100 / 64 % | 5.35 / 3.65 m | 29,219 m³ |
+| Load hV² criterion | 68 / 95 / 86 / 21 % | 4.69 / 3.03 m | 7,918 m³ |
+| Load criterion + driftwood | 68 / 96 / 86 / 21 % | 4.69 / 3.03 m | 7,933 m³ |
 
 - **Porosity feedback**: when the sites of destroyed houses let the flow through, the water
   spreads over a larger area and the level falls (maximum inundation depth 5.35 → 4.74 m, mean
@@ -271,9 +271,9 @@ From the ledger (bldgdebris.csv), left: remaining house stock; right: floating d
   and the water also runs higher up the slope of the high ground (ground +6.2 m against +5.9 m).
   The difference in destroyed houses is small (88 % against 87 % overall, 64 % against 60 %
   inland), while more than twice as much debris goes offshore without the feedback (29 thousand
-  against 12 thousand m³). With output every 30 seconds, the flow in the town (x 270-800 m) nearly
+  against 13 thousand m³). With output every 30 seconds, the flow in the town (x 270-800 m) nearly
   stops around 26 minutes, when the run-up turns into the backwash, in the case with the feedback
-  (mean velocity 0.1 m/s), and two thirds of the floating debris settles in the town within a
+  (mean velocity 0.1 m/s), and nearly 60 % of the floating debris settles in the town within a
   minute and a half. Without the feedback the flow in the town does not stop during this time
   (mean 0.7 m/s or more), and the debris still afloat is carried offshore by the backwash.
   Which is closer to a real disaster area depends on whether the sites of destroyed houses become
