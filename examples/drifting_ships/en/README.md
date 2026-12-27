@@ -308,6 +308,11 @@ one in Table 3 (0–30 s).
 - **What carries the ships is a mean flow that remains after the wave maker stops.** Beside the flow that enters the bay from the tip of the
   breakwater (red in the figure), a flow returns seaward along the side wall on the side of C (blue). This return flow hardly appears on
   the 8 cm grid, and grows stronger as the grid is refined.
+- **A computation on a coarse grid resembles that of a more viscous water.** Adding an eddy viscosity of 24 cm²/s on the 4 cm grid
+  (`f_diffusion_term = 1`, `p_diffusion_nu = 2.4e-3`) changes the mean velocity along the side wall from −0.4 to +0.2 cm/s, close to the
+  value on the 8 cm grid (+0.4). This viscosity is about 100 times the turbulent mixing estimated from the bed friction
+  ([zero-equation model](../../../docs/en/users_guide/diffusion.md), 0.2–0.3 cm²/s). Neither adding the zero-equation model nor changing
+  the advection scheme to first-order upwind changes the value on the 4 cm grid. None of the settings tried can stand in for a finer grid.
 - **The result has not converged with the grid.** Halving the grid does not make the shift of the end smaller (0.46 m from 8 to 4 cm, 0.62
   m from 4 to 2 cm).
 - **Comparing water levels does not reveal that the grid is too coarse.** The differences from the measured levels off the bay (P2) and in
